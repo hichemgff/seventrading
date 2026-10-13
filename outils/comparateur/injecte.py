@@ -27,6 +27,10 @@ css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.
 js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
+# Le monde Minotor (outils/monde/), le jeu de l'Empire : après le Mode Trading.
+MO = ICI.parent / 'monde'
+css = css + (MO / 'monde.css').read_text(encoding='utf-8')
+js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-auto.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-mer.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js', 'monde-enseignes.js', 'monde-missions.js', 'monde-empire.js', 'monde-deco.js', 'monde-defis.js'))
 # La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
 # Comparer les séances et le Classement (comparer.*). Les styles passent juste avant responsive.css (donc
 # avant or-verre / or-rare), le code après le Mode Trading et l'équation, comparer.js en dernier.
@@ -36,6 +40,28 @@ _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8
 assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
 css = css.replace(_resp, _cm_css + _resp, 1)
 js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').read_text(encoding='utf-8')
+# Les comptes (outils/comptes/) : Challenges, Financés, Live — le pupitre, la barre, les cartes, la liste,
+# la fiche. Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
+# que la couche v2, plus bas dans la page, enveloppe ensuite).
+CO = ICI.parent / 'comptes'
+css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css', 'detail.css')) + _resp, 1)
+js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js', 'detail.js'))
+# Le Dictionnaire (outils/apprendre/) : le lexique du trader, les cartes mémoire et le quiz. Styles avant
+# responsive.css (donc avant or-verre / or-rare), code à la fin (lexique.js d'abord : les données).
+AP = ICI.parent / 'apprendre'
+css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').read_text(encoding='utf-8')
+# La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
+# comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
+EM = ICI.parent / 'empire'
+css = css.replace(_resp, (EM / 'empire.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (EM / 'empire.js').read_text(encoding='utf-8')
+# Les cycles d'achat (outils/cycles/) : la page « Cycles » (vue sim) en salle de contrôle — le pupitre, le panier, les
+# cartes des prop firms, le plan. Styles avant responsive.css (donc avant or-verre / or-rare / vert), code après les
+# autres modules : il remplace renderSim dans le nouveau design (l'ancien thème garde le sien).
+CY = ICI.parent / 'cycles'
+css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (CY / 'cycles.js').read_text(encoding='utf-8')
 # L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : après tous les modules,
 # dont ils lisent les données (comparateur, Discipline, comptes linkés…).
 js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.js').read_text(encoding='utf-8')
@@ -44,6 +70,9 @@ VX = ICI.parent / 'vocal'
 css = css.replace(_resp, (VX / 'vocal.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
 
+# Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
+# matière du certificat — en tout dernier, après or-rare et le monde.
+css = css + (ICI.parent / 'couleurs' / 'vert.css').read_text(encoding='utf-8')
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
      + js + '</script>\n<!--/CPF-JS-->\n')

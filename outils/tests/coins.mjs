@@ -10,7 +10,7 @@ await empireGros(p);
 await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'hichemgff@gmail.com'};try{appliquerAccesAdmin()}catch(e){}});
 const ferme=()=>p.evaluate(()=>{document.querySelectorAll('.modal-overlay.active,.settings-overlay.active,[id$=overlay].on,[id$=overlay].active').forEach(m=>{if(!/login|boot/.test(m.id))m.classList.remove('active','on')});try{closeModal()}catch(e){}});
 const etats=[];
-const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
+const vues=['home','dashboard','goals','dico','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
 etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
 etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);
@@ -23,7 +23,7 @@ etats.push(['profil commu',"switchView('commu');sfProfil(sfMoi())"]);
 etats.push(['guides',"switchView('comparateur');cpfAller('guides')"],['guide apex',"switchView('comparateur');cpfAller('guide','apex')"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
 // L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
-etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";document.querySelector('#acc2 .a2o').scrollIntoView()"]);
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";(document.querySelector('#acc2 .a2o')||document.querySelector('#obj-acc')).scrollIntoView()"]);
 const total={};
 for(const [nom,js] of etats){
   await ferme();
@@ -88,7 +88,7 @@ for(const v of vues){
     const carte=e=>{const s=getComputedStyle(e);const bg=!/rgba\([^)]*,\s*0\)$|transparent/.test(s.backgroundColor)||s.backgroundImage!=='none';const b=parseFloat(s.borderTopWidth)>0&&!/, 0\)$/.test(s.borderTopColor);return (bg||b)&&e.getBoundingClientRect().width>60};
     const out=[];
     document.querySelectorAll('.view.active *').forEach(e=>{
-      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m,.cpx-tl-b,.cpx-ctr-b,.cpx-fm-r,.cpx-fr-l,.cpx-sty-r,.cpx-lec-j,.cpx-cw-bar')||e.tagName==='SPAN')return;
+      if(!e.getClientRects().length||!carte(e)||e.closest('.st-bar,.hacc-bar,.cyc-tabs,.pf2-gam,.sf-post,.acc-seg,.cpf-tabs,.acc-target-bar,.per-bar,.mc-card,.sf-av,.cpf-range-t,.cpf-adm-sec,.sv-m,.cpx-tl-b,.cpx-ctr-b,.cpx-fm-r,.cpx-fr-l,.cpx-sty-r,.cpx-lec-j,.cpx-cw-bar,.cpt-pst-r,.st2-ja-r,.a2-ca-dd')||e.tagName==='SPAN')return;
       // Un puits creusé des statistiques (.st2-puits) n'est pas une carte : c'est le fond d'un graphique.
       const kids=[...e.children].filter(c=>c.getClientRects().length&&carte(c)&&!c.matches('.st2-puits')&&parseFloat(getComputedStyle(c).borderTopLeftRadius)>=6);
       const r=e.getBoundingClientRect(),a=kids.reduce((s,c)=>{const q=c.getBoundingClientRect();return s+q.width*q.height},0);

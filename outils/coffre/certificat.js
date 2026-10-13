@@ -29,13 +29,15 @@ function vcDonnees(type,id){
     var brut=Number(row.brut)||0;
     var memes=D.pays.filter(function(x){return vcTxt(x.f)===vcTxt(p.f)});
     var rang=memes.indexOf(p)+1, cumul=memes.slice(0,rang).reduce(function(s,x){return s+x.v},0);
-    return {type:'pay',id:id,titre:'PAYOUT',sous:'CERTIFICAT',label:'Montant du payout',montant:p.v,firme:p.f,compte:p.c||'—',date:p.date,
+    // Le record : le plus gros payout, comme dans la vitrine (le seul certificat en or).
+    var gros=D.pays.reduce(function(b,x){return !b||x.v>b.v?x:b},null), rec=p===gros;
+    return {type:'pay',id:id,record:rec,titre:'PAYOUT',sous:'CERTIFICAT',label:rec?'Ton plus gros payout':'Montant du payout',montant:p.v,firme:p.f,compte:p.c||'—',date:p.date,
       lignes:[['Prop firm',vcTxt(p.f)||'—'],['Compte',p.c||'—'],['Date',vcJour(p.date)],
         ['Payout',rang===1?'1ᵉʳ chez '+vcTxt(p.f):rang+'ᵉ chez '+vcTxt(p.f)],
         brut>p.v?['Profit split',Math.round(p.v/brut*100)+' %']:['Au total',(D.pays.indexOf(p)+1)+(D.pays.indexOf(p)?'ᵉ':'ᵉʳ')+' payout'],
         ['Cumul chez elle',vcMontant(cumul)]],
       serie:'MT-'+String(p.date).slice(0,4)+'-P'+vcSerie(id),
-      partage:'Nouveau payout chez '+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
+      partage:(rec?'Record de payout chez ':'Nouveau payout chez ')+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
   }
   var A=data.accounts||{}, a=A[id];
   if(!a)return null;
@@ -84,65 +86,105 @@ function vcEspace(x,t,px,y,esp,align){
 }
 function vcAjuste(x,police,taille,texte,max,min){var t=taille;do{x.font=police.replace('§',t);if(x.measureText(texte).width<=max)break;t-=2}while(t>(min||10));return t}
 
+/* Les deux tons du certificat (choix de l'utilisateur) : le vert de la carte certificat pour les payouts et les
+   challenges validés — fond noir, lueur verte dans le coin, liseré vert net, contenu blanc, montant en vert plein,
+   jamais de dégradé sur le vert —, et l'or pour le seul record (le plus gros payout). La marque garde son or. */
+function vcTon(C){
+  if(C.record)return {or:true,fond:'#0a0908',l1:['rgba(231,194,90,.26)','rgba(231,194,90,.07)','rgba(231,194,90,0)'],l2:['rgba(212,175,55,.12)','rgba(212,175,55,0)'],
+    rayon:'#F3DC8A',cadre:function(x){return vcOr(x,0,0,VC_W,VC_H)},filet:'rgba(243,220,138,.28)',equerre:'rgba(243,220,138,.85)',tuile:'rgba(243,220,138,.4)',lettre:'#F3DC8A',
+    sous:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},crochet:'rgba(243,220,138,.9)',ruban:['#C9A23C','#6E5212'],anneau:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},halo:'rgba(231,194,90,.55)',
+    disque:['#2b2414','#14110c','#0b0a08'],cercle:'rgba(243,220,138,.5)',crans:['rgba(243,220,138,.7)','rgba(243,220,138,.3)'],
+    montant:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},lueurM:'rgba(231,194,90,.35)',trait:'rgba(243,220,138,.22)',info0:'#F3DC8A',signe:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},
+    story:'rgba(231,194,90,.22)',lien:'rgba(243,220,138,.85)'};
+  return {or:false,fond:'#070908',l1:['rgba(47,203,110,.2)','rgba(47,203,110,.05)','rgba(47,203,110,0)'],l2:['rgba(47,203,110,.07)','rgba(47,203,110,0)'],
+    rayon:'#2FCB6E',cadre:function(){return 'rgba(47,203,110,.55)'},filet:'rgba(47,203,110,.2)',equerre:'rgba(47,203,110,.55)',tuile:'rgba(47,203,110,.45)',lettre:'#F2F2F4',
+    sous:function(){return '#4BE08A'},crochet:'rgba(47,203,110,.55)',ruban:['#1E8E50','#0B2416'],
+    anneau:function(x,a,b,c,d){var g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'#1E8E50');g.addColorStop(.55,'#135A33');g.addColorStop(1,'#0B2416');return g},halo:'',
+    disque:['#0f1a13','#0b120d','#080a09'],cercle:'rgba(47,203,110,.45)',crans:['rgba(47,203,110,.55)','rgba(47,203,110,.25)'],
+    montant:function(){return '#4BE08A'},lueurM:'',trait:'rgba(47,203,110,.28)',info0:'#FFFFFF',signe:function(x,a,b,c,d){return vcBlanc(x,a,b,c,d)},
+    story:'rgba(47,203,110,.16)',lien:'rgba(237,237,240,.8)'};
+}
+/* Le taureau en blanc (sur la médaille verte, le contenu est blanc) : ses détails gardés, l'or ramené à l'argent. */
+function vcTaureauBlanc(img,t){
+  var c=document.createElement('canvas');c.width=c.height=t;var x=c.getContext('2d');x.drawImage(img,0,0,t,t);
+  try{var d=x.getImageData(0,0,t,t),p=d.data;
+    for(var i=0;i<p.length;i+=4){var l=.299*p[i]+.587*p[i+1]+.114*p[i+2], v=Math.min(255,60+l*1.05);p[i]=v;p[i+1]=v;p[i+2]=Math.min(255,v+4)}
+    x.putImageData(d,0,0)}catch(e){x.globalCompositeOperation='source-in';x.fillStyle='#F2F2F4';x.fillRect(0,0,t,t)}
+  return c;
+}
 async function vcDessiner(C){
   await vcPolices();
+  var P=vcTon(C);
   var seal=document.querySelector('#jd-seal image');
   var bull=await vcImage(seal?seal.getAttribute('href'):'');
   var logo=await vcImage(typeof jdFirmeLogo==='function'?jdFirmeLogo(C.firme):'');
   var cv=document.createElement('canvas');cv.width=VC_W;cv.height=VC_H;
   var x=cv.getContext('2d'), W=VC_W, H=VC_H, M=92;
   x.textBaseline='alphabetic';
-  // Le fond : noir chaud, lueurs d'or, rayons
-  x.fillStyle='#0a0908';x.fillRect(0,0,W,H);
-  var g=x.createRadialGradient(W*.86,H*.14,10,W*.86,H*.14,W*.9);g.addColorStop(0,'rgba(231,194,90,.26)');g.addColorStop(.45,'rgba(231,194,90,.07)');g.addColorStop(1,'rgba(231,194,90,0)');
+  // Le fond : noir, la lueur du coin (verte, ou d'or pour le record), des rayons à peine visibles
+  x.fillStyle=P.fond;x.fillRect(0,0,W,H);
+  var g=x.createRadialGradient(W*.86,H*.14,10,W*.86,H*.14,W*.9);g.addColorStop(0,P.l1[0]);g.addColorStop(.45,P.l1[1]);g.addColorStop(1,P.l1[2]);
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  g=x.createRadialGradient(W*.1,H*.98,10,W*.1,H*.98,W*.7);g.addColorStop(0,'rgba(212,175,55,.12)');g.addColorStop(1,'rgba(212,175,55,0)');
+  g=x.createRadialGradient(W*.1,H*.98,10,W*.1,H*.98,W*.7);g.addColorStop(0,P.l2[0]);g.addColorStop(1,P.l2[1]);
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.save();x.globalAlpha=.05;x.strokeStyle='#F3DC8A';x.lineWidth=2;
+  x.save();x.globalAlpha=.05;x.strokeStyle=P.rayon;x.lineWidth=2;
   for(var r=0;r<9;r++){x.beginPath();x.moveTo(W*.86,H*.14);var a=Math.PI*(.62+r*.07);x.lineTo(W*.86+Math.cos(a)*2200,H*.14+Math.sin(a)*2200);x.stroke()}
   x.restore();
-  // Le cadre : un filet d'or, un filet fin, des équerres aux coins
-  x.lineWidth=2.5;x.strokeStyle=vcOr(x,0,0,W,H);vcRR(x,34,34,W-68,H-68,30);x.stroke();
-  x.lineWidth=1;x.strokeStyle='rgba(243,220,138,.28)';vcRR(x,50,50,W-100,H-100,22);x.stroke();
-  x.strokeStyle='rgba(243,220,138,.85)';x.lineWidth=3;
+  // Le cadre : un liseré net, un filet fin, des équerres aux coins
+  x.lineWidth=2.5;x.strokeStyle=P.cadre(x);vcRR(x,34,34,W-68,H-68,30);x.stroke();
+  x.lineWidth=1;x.strokeStyle=P.filet;vcRR(x,50,50,W-100,H-100,22);x.stroke();
+  x.strokeStyle=P.equerre;x.lineWidth=3;
   [[60,60,1,1],[W-60,60,-1,1],[60,H-60,1,-1],[W-60,H-60,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*26);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*26,c[1]);x.stroke()});
 
-  // L'en-tête : la marque à gauche, la firme à droite
+  // L'en-tête : la marque à gauche (MINOTOR blanc, TRADING or : la marque), la firme à droite
   if(bull)x.drawImage(bull,M,92,78,78);
   x.font='600 33px '+VC_MARQUE;x.fillStyle=vcBlanc(x,M+96,100,M+96,140);vcEspace(x,'MINOTOR',M+98,132,7);
   x.font='600 14px Geist, system-ui, sans-serif';x.fillStyle='rgba(243,220,138,.8)';vcEspace(x,'TRADING',M+100,160,9.5);
   var T=96, lx=W-M-T;
-  x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.4)';x.stroke();x.clip();
+  x.save();vcRR(x,lx,86,T,T,24);x.fillStyle='#121110';x.fill();x.lineWidth=1.5;x.strokeStyle=P.tuile;x.stroke();x.clip();
   if(logo){var s=T*.68;x.drawImage(logo,lx+(T-s)/2,86+(T-s)/2,s,s)}
-  else{x.font='700 40px Geist, sans-serif';x.fillStyle='#F3DC8A';x.textAlign='center';x.fillText(vcTxt(C.firme).charAt(0)||'?',lx+T/2,86+T/2+14);x.textAlign='left'}
+  else{x.font='700 40px Geist, sans-serif';x.fillStyle=P.lettre;x.textAlign='center';x.fillText(vcTxt(C.firme).charAt(0)||'?',lx+T/2,86+T/2+14);x.textAlign='left'}
   x.restore();
   x.font='600 15px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.textAlign='right';vcEspace(x,(vcTxt(C.firme)||'').toUpperCase().slice(0,26),W-M,212,2.5,'right');x.textAlign='left';
 
-  // Le titre : un mot en grand, un mot d'or entre crochets
+  // Le titre : un mot en grand, un mot entre équerres (vert plein, ou or pour le record)
   var t1=vcAjuste(x,'400 §px Michroma, Cinzel, sans-serif',140,C.titre,W-2*M,60);
   x.font='400 '+t1+'px Michroma, Cinzel, sans-serif';x.fillStyle='#FFFFFF';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;x.fillText(C.titre,M-4,410);x.shadowBlur=0;
   x.font='400 62px Michroma, Cinzel, sans-serif';
   var w2=x.measureText(C.sous).width, bx=M, by=440, bw=w2+56, bh=96;
-  x.fillStyle=vcOr(x,bx,by,bx+bw,by+bh);x.fillText(C.sous,bx+28,by+74);
-  x.strokeStyle='rgba(243,220,138,.9)';x.lineWidth=3;
+  x.fillStyle=P.sous(x,bx,by,bx+bw,by+bh);x.fillText(C.sous,bx+28,by+74);
+  x.strokeStyle=P.crochet;x.lineWidth=3;
   [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*22);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*22,c[1]);x.stroke()});
 
-  // La médaille, à droite : anneau d'or, crans, le taureau au cœur, deux rubans
+  // La médaille, à droite : anneau (le dégradé vert → noir de la carte certificat, ou l'or), crans, le taureau, deux rubans
   var mx=W-M-140, my=752, mr=136;
   x.save();
-  x.fillStyle='rgba(143,106,23,.9)';
   [[-1],[1]].forEach(function(s){s=s[0];x.beginPath();x.moveTo(mx+s*40,my+mr-30);x.lineTo(mx+s*84,my+mr+62);x.lineTo(mx+s*58,my+mr+50);x.lineTo(mx+s*42,my+mr+76);x.lineTo(mx+s*4,my+mr-10);x.closePath();
-    var rg=x.createLinearGradient(mx,my+mr,mx+s*90,my+mr+130);rg.addColorStop(0,'#C9A23C');rg.addColorStop(1,'#6E5212');x.fillStyle=rg;x.fill()});
-  x.shadowColor='rgba(231,194,90,.55)';x.shadowBlur=60;
-  x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fillStyle=vcOr(x,mx-mr,my-mr,mx+mr,my+mr);x.fill();x.shadowBlur=0;
-  x.beginPath();x.arc(mx,my,mr-14,0,Math.PI*2);var ig=x.createRadialGradient(mx,my-40,10,mx,my,mr);ig.addColorStop(0,'#2b2414');ig.addColorStop(.7,'#14110c');ig.addColorStop(1,'#0b0a08');x.fillStyle=ig;x.fill();
-  x.strokeStyle='rgba(243,220,138,.5)';x.lineWidth=1.5;x.beginPath();x.arc(mx,my,mr-24,0,Math.PI*2);x.stroke();
+    var rg=x.createLinearGradient(mx,my+mr,mx+s*90,my+mr+130);rg.addColorStop(0,P.ruban[0]);rg.addColorStop(1,P.ruban[1]);x.fillStyle=rg;x.fill()});
+  if(P.halo){x.shadowColor=P.halo;x.shadowBlur=60}
+  x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fillStyle=P.anneau(x,mx-mr,my-mr,mx+mr,my+mr);x.fill();x.shadowBlur=0;
+  x.beginPath();x.arc(mx,my,mr-14,0,Math.PI*2);var ig=x.createRadialGradient(mx,my-40,10,mx,my,mr);ig.addColorStop(0,P.disque[0]);ig.addColorStop(.7,P.disque[1]);ig.addColorStop(1,P.disque[2]);x.fillStyle=ig;x.fill();
+  x.strokeStyle=P.cercle;x.lineWidth=1.5;x.beginPath();x.arc(mx,my,mr-24,0,Math.PI*2);x.stroke();
   for(var k=0;k<60;k++){var an=k/60*Math.PI*2, l=k%5===0?12:6;x.beginPath();x.moveTo(mx+Math.cos(an)*(mr-30),my+Math.sin(an)*(mr-30));x.lineTo(mx+Math.cos(an)*(mr-30-l),my+Math.sin(an)*(mr-30-l));
-    x.strokeStyle=k%5===0?'rgba(243,220,138,.7)':'rgba(243,220,138,.3)';x.lineWidth=k%5===0?2:1;x.stroke()}
-  if(bull){x.shadowColor='rgba(231,194,90,.6)';x.shadowBlur=26;x.drawImage(bull,mx-72,my-76,144,144);x.shadowBlur=0}
+    x.strokeStyle=k%5===0?P.crans[0]:P.crans[1];x.lineWidth=k%5===0?2:1;x.stroke()}
+  if(bull){
+    if(P.or){x.shadowColor='rgba(231,194,90,.6)';x.shadowBlur=26;x.drawImage(bull,mx-72,my-76,144,144);x.shadowBlur=0}
+    else x.drawImage(vcTaureauBlanc(bull,288),mx-72,my-76,144,144);
+  }
   x.restore();
+  // Le record : une pastille d'or au-dessus de la médaille
+  if(C.record){
+    x.font='700 19px Geist, sans-serif';
+    var rt='RECORD', rw=0;for(var q=0;q<rt.length;q++)rw+=x.measureText(rt[q]).width+(q<rt.length-1?5:0);
+    var pw=rw+74, ph=44, px=mx-pw/2, py=my-mr-ph-30;
+    vcRR(x,px,py,pw,ph,ph/2);x.fillStyle='rgba(231,194,90,.14)';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.7)';x.stroke();
+    var sx=px+28, sy=py+ph/2;x.beginPath();
+    for(var e=0;e<10;e++){var ra=e%2?5.2:12, aa=-Math.PI/2+e*Math.PI/5;x[e?'lineTo':'moveTo'](sx+Math.cos(aa)*ra,sy+Math.sin(aa)*ra)}
+    x.closePath();x.fillStyle=vcOr(x,sx-12,sy-12,sx+12,sy+12);x.fill();
+    x.fillStyle=vcOr(x,px,py,px+pw,py+ph);vcEspace(x,rt,sx+20,py+ph/2+7,5);
+  }
 
-  // Décerné à, puis le montant
+  // Décerné à, puis le montant (vert plein, ou or pour le record)
   var colW=W-2*M-310;
   x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,'DÉCERNÉ À',M,650,4);
   var nom=String(C.nomAffiche||vcNomTrader());
@@ -151,31 +193,34 @@ async function vcDessiner(C){
   x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,C.label.toUpperCase(),M,812,4);
   var mt=vcMontant(C.montant);
   var tm=vcAjuste(x,'800 §px Geist, sans-serif',112,mt,colW,48);
-  x.font='800 '+tm+'px Geist, sans-serif';x.fillStyle=vcOr(x,M,830,M,930);x.shadowColor='rgba(231,194,90,.35)';x.shadowBlur=30;x.fillText(mt,M-4,922);x.shadowBlur=0;
+  x.font='800 '+tm+'px Geist, sans-serif';x.fillStyle=P.montant(x,M,830,M,930);
+  if(P.lueurM){x.shadowColor=P.lueurM;x.shadowBlur=30}
+  x.fillText(mt,M-4,922);x.shadowBlur=0;
 
   // Les informations, sur deux rangées de trois
-  x.fillStyle='rgba(243,220,138,.22)';x.fillRect(M,985,W-2*M,1);
+  x.fillStyle=P.trait;x.fillRect(M,985,W-2*M,1);
   var cw=(W-2*M)/3;
   C.lignes.forEach(function(li,i){
     var cx=M+(i%3)*cw, cy=i<3?1030:1122;
     x.font='600 13.5px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,li[0].toUpperCase(),cx,cy,3);
     var tv=vcAjuste(x,'600 §px Geist, sans-serif',29,li[1],cw-24,16);
-    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?'#F3DC8A':'#FFFFFF';x.fillText(li[1],cx,cy+40);
+    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?P.info0:'#FFFFFF';x.fillText(li[1],cx,cy+40);
   });
 
   // La signature et le numéro
-  x.fillStyle='rgba(243,220,138,.22)';x.fillRect(M,1192,W-2*M,1);
+  x.fillStyle=P.trait;x.fillRect(M,1192,W-2*M,1);
   x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'VÉRIFIÉ PAR',M,1226,3);
-  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=vcOr(x,M,1240,M+300,1280);x.fillText('Minotor Trading',M,1268);
+  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=P.signe(x,M,1240,M+300,1280);x.fillText('Minotor Trading',M,1268);
   x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'N° DE CERTIFICAT',W-M,1226,3,'right');
   x.font='500 22px "Geist Mono", Geist, monospace';x.fillStyle='rgba(255,255,255,.88)';x.textAlign='right';x.fillText(C.serie,W-M,1262);x.textAlign='left';
   return cv;
 }
 /* La story : le certificat posé sur un fond, la marque en haut, une invitation en bas. */
-async function vcStory(cert){
+async function vcStory(cert,C){
+  var P=vcTon(C||{});
   var W=1080,H=1920, cv=document.createElement('canvas');cv.width=W;cv.height=H;var x=cv.getContext('2d');
-  x.fillStyle='#070605';x.fillRect(0,0,W,H);
-  var g=x.createRadialGradient(W/2,H*.45,20,W/2,H*.45,W);g.addColorStop(0,'rgba(231,194,90,.22)');g.addColorStop(1,'rgba(231,194,90,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle=P.or?'#070605':'#050706';x.fillRect(0,0,W,H);
+  var g=x.createRadialGradient(W/2,H*.45,20,W/2,H*.45,W);g.addColorStop(0,P.story);g.addColorStop(1,P.story.replace(/[\d.]+\)$/,'0)'));x.fillStyle=g;x.fillRect(0,0,W,H);
   var s=.9, w=VC_W*s, h=VC_H*s, X=(W-w)/2, Y=(H-h)/2+20;
   x.save();x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=80;x.shadowOffsetY=30;vcRR(x,X,Y,w,h,28);x.fillStyle='#000';x.fill();x.restore();
   x.save();vcRR(x,X,Y,w,h,28);x.clip();x.drawImage(cert,X,Y,w,h);x.restore();
@@ -187,7 +232,7 @@ async function vcStory(cert){
   x.fillStyle=vcBlanc(x,0,200,0,240);var w1=vcEspace(x,'MINOTOR',d0,232,e1);
   x.fillStyle=vcOr(x,300,200,780,260);vcEspace(x,'TRADING',d0+w1+gap,232,e1);
   x.font='500 30px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.fillText('Suivi par Minotor Trading',W/2,H-210);
-  x.font='600 28px Geist, sans-serif';x.fillStyle='rgba(243,220,138,.85)';x.fillText('minotortrading.com',W/2,H-160);
+  x.font='600 28px Geist, sans-serif';x.fillStyle=P.lien;x.fillText('minotortrading.com',W/2,H-160);
   return cv;
 }
 /* Un dessin par tour : si un autre est demandé entre-temps (nom, format), le
@@ -197,7 +242,7 @@ async function vcRendre(){
   var C=vcDonnees(VC.type,VC.id);if(!C)return null;
   C.nomAffiche=VC.nom;
   var cv=await vcDessiner(C);
-  if(format==='story')cv=await vcStory(cv);
+  if(format==='story')cv=await vcStory(cv,C);
   var blob=await new Promise(function(ok){cv.toBlob(ok,'image/png')});
   if(tour!==VC.tour)return null;
   if(VC.url)URL.revokeObjectURL(VC.url);
@@ -217,11 +262,12 @@ async function vcOuvrir(type,id){
     ov.addEventListener('click',function(e){if(e.target===ov)vcFermer()});
     document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('on')){e.stopPropagation();vcFermer()}},true)}
   var D=vcDonnees(type,id);if(!D)return;
+  ov.classList.toggle('or',!!D.record);ov.classList.toggle('vert',!D.record);
   var peutPartager=!!(navigator.canShare&&navigator.share);
   ov.innerHTML='<div class="vc">'
     +'<div class="vc-img"><div class="vc-cadre'+(VC.format==='story'?' story':'')+'"><span class="vc-att">Le certificat se dessine…</span></div></div>'
     +'<aside class="vc-r">'
-      +'<header><div><em>'+(type==='chal'?'Challenge validé':'Certificat de payout')+'</em><b>'+a2E(vcTxt(D.firme)||'Minotor')+' · '+vcMontant(D.montant)+'</b><span>'+a2E(D.compte)+(D.date?' · '+a2E(vcJour(D.date)):'')+'</span></div>'
+      +'<header><div><em>'+(type==='chal'?'Challenge validé':D.record?'Certificat de payout · record':'Certificat de payout')+'</em><b>'+a2E(vcTxt(D.firme)||'Minotor')+' · '+vcMontant(D.montant)+'</b><span>'+a2E(D.compte)+(D.date?' · '+a2E(vcJour(D.date)):'')+'</span></div>'
         +'<button type="button" class="vc-x" aria-label="Fermer" onclick="vcFermer()">'+vtIco('fermer')+'</button></header>'
       +'<div class="vc-champ"><span>Format</span><div class="vc-seg" role="tablist">'
         +'<button type="button" role="tab" class="'+(VC.format==='post'?'on':'')+'" onclick="vcFormat(\'post\')">Publication 4:5</button>'

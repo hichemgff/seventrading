@@ -10,7 +10,9 @@ await p.route('**/api/bougies**',r=>{
   const tf=u.searchParams.get('tf'), pas={'1m':60,'5m':300,'15m':900,'1h':3600}[tf]||300;
   const de=Math.floor(+u.searchParams.get('de')/pas)*pas, a=+u.searchParams.get('a');
   const b=[];let px=21000;
-  for(let t=de;t<=a;t+=pas){const o=21000+Math.sin(t/1800)*20;const c=21000+Math.sin((t+pas)/1800)*20;b.push([t,o,Math.max(o,c,21045),Math.min(o,c,20995),c])}
+  // une marche au hasard, mèches courtes (les anciennes mèches allaient de 20995 à 21045 : des barres, pas des bougies)
+  let g=7;const rnd=()=>{g=(g*16807)%2147483647;return g/2147483647};let c0=21000;
+  for(let t=de;t<=a;t+=pas){const o=c0, c=o+(rnd()-.5)*12, h=Math.max(o,c)+rnd()*4, l=Math.min(o,c)-rnd()*4;b.push([t,o,h,l,c]);c0=c}
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({sym:u.searchParams.get('sym'),tf:tf==='1m'?'1m':tf,demande:tf,bougies:b})});
 });
 await p.evaluate(()=>{

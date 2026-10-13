@@ -33,7 +33,7 @@ html.mt-actif,html.mt-actif body{overflow:hidden!important}
   background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(8,8,9,.8);border:1px solid rgba(255,255,255,.12);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 #mt-lance .mt-l-i svg{width:19px;height:19px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#mt-lance .mt-l-i::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:#2FCB6E;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px #2FCB6E;animation:mtPouls 2s ease-in-out infinite}
+#mt-lance .mt-l-i::after{content:'';position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:rgba(47,203,110,.55);box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(47,203,110,.45);animation:mtPouls 2s ease-in-out infinite}
 #mt-lance .mt-l-t{display:flex;flex-direction:column;line-height:1.15}
 #mt-lance .mt-l-t b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:#F4F4F6}
 #mt-lance .mt-l-f{box-sizing:border-box;width:30px;height:30px;padding:8px;margin-left:6px;border-radius:9px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;
@@ -124,7 +124,7 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(242,85,90,
 .mt-pil.gris{color:var(--mt-mu)}
 .mt-pil.ambre{color:#FFD08A;background:rgba(245,165,36,.12);border-color:rgba(245,165,36,.42)}.mt-pil.ambre b{color:#FFD08A}
 .mt-pil.rouge{color:#FFC2C4;background:rgba(242,85,90,.16);border-color:rgba(242,85,90,.6)}.mt-pil.rouge b{color:#fff}
-.mt-pil.vert{color:#B5F7CF;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.42)}
+.mt-pil.vert{color:#4BE08A;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.42)}
 .mt-pil.bt{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;
   color:var(--mt-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .15s,border-color .15s}
 .mt-pil.bt:hover{background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--mt-c,#fff) 55%,rgba(255,255,255,.12))}
@@ -352,7 +352,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-zone svg{width:15px;height:15px;margin-top:2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .mt-zone b{color:#fff;font-weight:600}
 .mt-zone-ok{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mt-mu)}
-.mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:var(--mt-vert-t);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:rgba(47,203,110,.45);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* ── Le calendrier Forex Factory, jour par jour (dans le bloc du chrono) ──
    Les jours en pastilles (lettre, date, un point rouge par annonce forte), le bouton des filtres et son panneau,
    puis la liste du jour : heure, impact, devise, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
@@ -535,7 +535,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-cpt-r svg{width:14px;height:14px;margin-top:1px;flex:0 0 auto;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round}
 
 /* ── Ta discipline ── */
-.mt-dsc-sc.plein{color:#B5F7CF;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.45)!important}.mt-dsc-sc.plein b{color:#D9FBE7}
+.mt-dsc-sc.plein{color:#4BE08A;background:rgba(47,203,110,.12);border-color:rgba(47,203,110,.45)!important}.mt-dsc-sc.plein b{color:#4BE08A}
 .mt-ses{margin-bottom:4px}
 .mt-ses-l{position:relative;height:28px;border-radius:9px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);margin-top:24px}
 .mt-ses-l>i{position:absolute;top:6px;bottom:6px;border-radius:5px}
@@ -661,7 +661,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-mv-g>i.jour{top:11px;bottom:11px;border-radius:4px;background:rgba(255,255,255,.35)}
 .mt-mv-g>i.ref{width:1px;background:rgba(255,255,255,.45)}
 .mt-mv-g>b{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #0d0d10;box-shadow:0 0 0 1px #fff,0 0 12px rgba(255,255,255,.6)}
-.mt-mv-g>b.pos{background:var(--mt-vert);box-shadow:0 0 0 1px var(--mt-vert),0 0 12px rgba(47,203,110,.7)}
+.mt-mv-g>b.pos{background:var(--mt-vert);box-shadow:0 0 0 1px var(--mt-vert),0 0 12px rgba(47,203,110,.45)}
 .mt-mv-g>b.neg{background:var(--mt-rouge);box-shadow:0 0 0 1px var(--mt-rouge),0 0 12px rgba(242,85,90,.7)}
 .mt-mv-e{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--mt-mu2);padding:0 calc(16.66% - 20px)}
 .mt-mv p{margin:8px 0 0;font-size:12.5px;color:var(--mt-mu);line-height:1.5}

@@ -26,8 +26,8 @@ ok(E[0]==='ACC-01-C:eod:1800:49000','EOD après une perte puis un gain du jour :
 ok(E[1]==='ACC-02-C:eod:2000:49000','EOD au lendemain d\'un record = drawdown de base : '+E[1]);
 ok(E[2]==='ACC-03-C:eod:3000:50000','EOD verrouillé au solde de départ : '+E[2]);
 ok(E[3]==='ACC-04-C:trailing:1700:48600:à saisir','trailing : dernière saisie, séance suivante à saisir : '+E[3]);
-const cartes=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].map(c=>c.dataset.name+'|'+c.offsetWidth+'x'+c.offsetHeight+'|'+(c.querySelector('.acc-dd')||{}).textContent));
-ok(cartes.every(c=>/\|Drawdown/.test(c))&&cartes.filter(c=>!c.startsWith('ACC-03-C')).every(c=>c.includes('|320x599|')),'ligne drawdown sur chaque carte, 320×599 (hors mode boss, déjà plus haut) : '+cartes.join(' ; '));
+const cartes=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].map(c=>c.dataset.name+'|'+c.offsetWidth+'x'+c.offsetHeight+'|'+(c.querySelector('.cpt-ln')||{}).textContent));
+ok(cartes.every(c=>/\|Drawdown/.test(c))&&cartes.every(c=>c.includes('|320x599|')),'ligne drawdown sur chaque carte, 320×599 (mode boss compris) : '+cartes.join(' ; '));
 await p.screenshot({path:S+'shots/dd_cartes_'+W+'.png'});
 // La fiche : panneau EOD
 await p.evaluate(()=>openAccountPage('ACC-01-C'));await p.waitForTimeout(600);
@@ -77,9 +77,7 @@ ok(po.sortis===500&&po.flag===true&&po.pan.join()==='Solde=$52,000,Payouts retir
 await p.evaluate(()=>{const e=document.getElementById('acc-dd');e.scrollIntoView({block:'start'});window.scrollBy(0,-100)});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/dd_retraits_'+W+'.png'});
 await p.evaluate(()=>{closeAccountPage();openPhase('live')});await p.waitForTimeout(1800);
-// (les soldes des cartes comptent à l'arrivée : on attend la fin du compte, sous charge il dépasse 1,8 s)
-await p.waitForFunction(()=>{const c=document.querySelector('.account-card .acc-balance');return c&&c.textContent==='$52,000'},null,{timeout:6000}).catch(()=>{});
-const cl=await p.evaluate(()=>{const c=document.querySelector('.account-card');return {bal:c.querySelector('.acc-balance').textContent,apex:/Buffer[\s\S]*\$51,600/.test(c.innerText),h:c.offsetHeight}});
+const cl=await p.evaluate(()=>{const c=document.querySelector('.account-card');return {bal:c.querySelector('.cpt-solde b').textContent,apex:/Buffer[\s\S]*\$51,600/.test(c.innerText),h:c.offsetHeight}});
 ok(cl.bal==='$52,000'&&cl.apex,'carte live : solde net du payout, buffer dans le bloc Apex : '+JSON.stringify(cl));
 await p.screenshot({path:S+'shots/dd_live_'+W+'.png'});
 // Le payout de la séance effacé (le seul du compte) : la carte ne dit plus « Payout sorti »
@@ -92,8 +90,7 @@ await p.evaluate(()=>{closeAccountPage()});await p.waitForTimeout(300);
 await p.evaluate(()=>{const d=getUserData();d.accounts['ACC-09-F']={propFirm:'Tradeify',size:50000,phase:'funded',state:'active',displayName:'Tradeify financé',buffer:1000,
   challenge:{target:3000,days:[]},funded:{target:250,phaseTotal:2600,days:[Object.assign(emptyDay(),{date:todayISO(),pl:1800,status:'validated',validated:true,payout:300})]}};openPhase('funded')});
 await p.waitForTimeout(1800);
-await p.waitForFunction(()=>{const c=document.querySelector('.account-card[data-name="ACC-09-F"] .acc-balance');return c&&c.textContent==='$51,500'},null,{timeout:6000}).catch(()=>{});
-const tf=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="ACC-09-F"]');return {bal:c.querySelector('.acc-balance').textContent,ligne:(c.querySelector('.acc-dd')||{}).textContent}});
+const tf=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="ACC-09-F"]');return {bal:c.querySelector('.cpt-solde b').textContent,ligne:(c.querySelector('.cpt-ln')||{}).textContent}});
 ok(tf.bal==='$51,500'&&/Payout n°\d|Buffer ✓/.test(tf.ligne)&&/Retirable \$500/.test(tf.ligne),'carte financée : cycle buffer → payout et retirable : '+JSON.stringify(tf));
 await p.screenshot({path:S+'shots/dd_finance_'+W+'.png'});
 // Assistant : type Live, drawdown trailing

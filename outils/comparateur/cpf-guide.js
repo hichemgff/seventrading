@@ -170,7 +170,7 @@ function cpfFaqAuto(f){
    navigation qui suit la lecture, puis dix sections qui apparaissent au défilement, chacune
    avec ses graphiques : cartes des formules, tuiles par taille, drawdown dessiné, horloge de
    clôture, frise du financé, notes en anneaux… Rien ne bouge en mouvement réduit. */
-var CPX_PC=['#2FCB6E','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
+var CPX_PC=['#1D7443','#A58BFF','#F0B44C','#5B9DFF','#FF6FB1','#4FD1E8'];
 var CPX_GI={
   prix:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.5c-.6-.9-1.5-1.3-2.5-1.3-1.5 0-2.6.8-2.6 1.9 0 2.7 5.2 1.3 5.2 4 0 1.1-1.1 1.9-2.6 1.9-1.1 0-2-.4-2.6-1.3M12 6.5v1.7M12 15.8v1.7"/>',
   dd:'<path d="M3 6l5 5 4-3 5 6 4-3"/><path d="M3 19h18" stroke-dasharray="2 3"/>',

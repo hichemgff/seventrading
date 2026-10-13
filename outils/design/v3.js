@@ -246,6 +246,7 @@
     ['a','Comptabilité','compta',function(){switchView('compta-global')}],
     ['n','Mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
+    ['d','Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
   ];
   // Les mêmes icônes au trait que la palette (⌘K).
@@ -269,6 +270,7 @@
     menu:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/>',
     aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01"/>',
     fermer:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
+    livre:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
     clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>',
     boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
   };
@@ -301,7 +303,7 @@
     aide(false);if(a)(window.jdTransition||function(f){f()})(a[3]);
   });
   function aide(on){boite.classList.toggle('on',!!on)}
-  var puce=document.createElement('div');puce.className='v2-g';puce.innerHTML='<kbd>G</kbd><span>Aller à… H, C, F, R, K, O, E, S, M, A, N, V, U</span>';
+  var puce=document.createElement('div');puce.className='v2-g';puce.innerHTML='<kbd>G</kbd><span>Aller à… H, C, F, R, K, O, E, S, M, A, N, V, D, U</span>';
   document.body.appendChild(puce);
   var arme=0;
   function desarme(){arme=0;puce.classList.remove('on')}

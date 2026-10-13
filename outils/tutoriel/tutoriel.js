@@ -348,6 +348,7 @@ function tuPoser(L){
 /* Faire entrer la cible dans l'écran : la page, ou le menu qui défile. */
 async function tuCadrer(e,cibles){
   if(!cibles.length)return;
+  await tuPosee(cibles);
   var side=document.getElementById('sidebar'), r=tuUnion(cibles), vh=innerHeight;
   var haut=tuHautSur(), bas=tuMobile()?Math.min(vh*.5,330)+28:24;
   if(side&&side.contains(cibles[0])&&cibles[0]!==side){
@@ -371,7 +372,20 @@ async function tuCadrer(e,cibles){
   if(Math.abs(dy)>2){
     window.scrollBy({top:dy,behavior:'auto'});
     await tuAttendre(tuCalme()?30:120);
+    // L'apparition au défilement fait glisser une carte qui entre dans l'écran : une fois posée, elle ne doit pas
+    // finir sous la barre du haut.
+    await tuPosee(cibles);
+    var r2=tuUnion(cibles);
+    if(r2.top<haut+4&&r2.height<=vh-haut){window.scrollBy({top:r2.top-haut-12,behavior:'auto'});await tuAttendre(tuCalme()?30:60)}
   }
+}
+/* Une cible qui glisse encore (entrée animée d'une vue, apparition au défilement) : on attend qu'elle soit posée avant
+   de la mesurer (seules les animations qui ont une fin, 1,2 s au plus). */
+async function tuPosee(cibles){
+  if(tuCalme())return;
+  var anims=[];
+  cibles.forEach(function(c){if(c&&c.getAnimations)c.getAnimations().forEach(function(a){var t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():null;if(t&&isFinite(t.endTime))anims.push(a.finished.catch(function(){}))})});
+  if(anims.length)await Promise.race([Promise.all(anims),tuAttendre(1200)]);
 }
 /* Le haut sûr : sous la barre (et la bande défilante). */
 function tuHautSur(){

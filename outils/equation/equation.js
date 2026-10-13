@@ -2199,6 +2199,12 @@ function eqDefile(){
    un fin anneau découpé par famille, à sa couleur, et son nom : un clic mène à la section. Dedans, le score. */
 function eqRoueHTML(S){
   var c=150,r=104,ep=28,segs='',anneau='',defs='',noms='';
+  // Un segment = une petite carte certificat : un secteur à fond sombre, une lueur au bord extérieur et un liseré net.
+  var R1=r+ep/2, R2=r-ep/2;
+  var secteur=function(a0,a1){var A=pt(a0,R1),B=pt(a1,R1),C2=pt(a1,R2),D=pt(a0,R2);
+    return 'M'+f2(A[0])+' '+f2(A[1])+' A'+R1+' '+R1+' 0 0 1 '+f2(B[0])+' '+f2(B[1])+' L'+f2(C2[0])+' '+f2(C2[1])+' A'+R2+' '+R2+' 0 0 0 '+f2(D[0])+' '+f2(D[1])+' Z'};
+  var lueur=function(id,rgb,a){return '<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="150" cy="150" r="'+R1+'"><stop offset="'+(R2/R1).toFixed(3)+'" stop-color="rgb('+rgb+')" stop-opacity=".05"/><stop offset="1" stop-color="rgb('+rgb+')" stop-opacity="'+a+'"/></radialGradient>'};
+  defs+=lueur('eq-cg-v','47,203,110',.2)+lueur('eq-cg-a','245,165,36',.22)+lueur('eq-cg-r','242,85,90',.24);
   var pt=function(a,rr){var t=(a-90)*Math.PI/180;return [c+rr*Math.cos(t),c+rr*Math.sin(t)]},f2=function(x){return x.toFixed(2)};
   var arc=function(a0,a1,rr,rev){var A=pt(rev?a1:a0,rr),B=pt(rev?a0:a1,rr);
     return 'M'+f2(A[0])+' '+f2(A[1])+' A'+rr+' '+rr+' 0 '+(Math.abs(a1-a0)>180?1:0)+' '+(rev?0:1)+' '+f2(B[0])+' '+f2(B[1])};
@@ -2207,7 +2213,7 @@ function eqRoueHTML(S){
     var cls=lock?'lock':e.conseil?'conseil':e.niv==null?'vide':'n'+e.niv;
     var tip=p.name+' · '+F.nom.toLowerCase()+' : '+(lock?'non négociable, à chaque entrée':e.conseil?'un conseil, non noté'+(e.auto&&e.auto.val?' — '+eqMin1(e.auto.val):''):e.niv==null?'à régler':p.opts[e.niv]);
     segs+='<g class="eq-seg '+cls+(e.estAuto?' auto':'')+' f-'+F.id+'" style="--i:'+i+'" data-tip="'+eqE(tip)+'" onclick="eqVers(\''+id+'\')">'
-      +'<path d="'+arc(i*30+2.2,i*30+27.8,r)+'" stroke-width="'+ep+'"/>'
+      +'<path d="'+secteur(i*30+2.2,i*30+27.8)+'"/>'
       +'<g class="eq-seg-i" transform="translate('+f2(m[0]-6.6)+' '+f2(m[1]-6.6)+') scale(.55)">'+(EQ_ICO[lock?'cadenas':(M.i||'cible')]||'')+'</g></g>';
   });
   var d=0;

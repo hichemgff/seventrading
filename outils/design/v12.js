@@ -1,3 +1,16 @@
+/* Le dégradé des anneaux (choix de l'utilisateur : « le dégradé vert noir en plein de la carte challenge validé ») :
+   des dégradés SVG communs, du vert (ou du rouge) au presque noir, en diagonale comme la carte certificat. vert.css
+   les pose sur les anneaux par --ve-an / --re-an (avec une couleur pleine de secours). */
+(function(){
+  function poser(){
+    if(document.getElementById('jd-an-v'))return;
+    var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+    var g=function(id,a,b,c){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>'};
+    d.innerHTML='<svg width="0" height="0" focusable="false"><defs>'+g('jd-an-v','#1E8E50','#135A33','#0B2416')+g('jd-an-r','#C23E45','#7E262B','#2E1012')+'</defs></svg>';
+    document.body.appendChild(d);
+  }
+  if(document.body)poser();else document.addEventListener('DOMContentLoaded',poser);
+})();
 /* ═══ LE FILET DE SÉCURITÉ DES COINS ARRONDIS ═══
    Les vieux composants dessinés par le code (et ceux qui n'apparaissent qu'avec
    certaines données) peuvent encore arriver avec des angles vifs. Après chaque

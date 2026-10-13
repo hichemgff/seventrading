@@ -116,7 +116,7 @@
 .cm-quand{flex-basis:100%;font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-serie{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px 0 5px;border-radius:999px;font-size:11.5px;font-weight:650;color:#fff;
   background:rgba(47,203,110,.1);border:1px solid rgba(47,203,110,.32);vertical-align:middle}
-.cm-serie svg{width:13px;height:13px;color:var(--cm-v-l)}
+.cm-serie svg{width:13px;height:13px;color:rgba(47,203,110,.55)}
 .cm-menu{position:relative;flex:0 0 auto}
 .cm-menu-b{border-color:transparent;background:transparent;box-shadow:none}
 .cm-menu-b svg{width:19px;height:19px}
@@ -167,7 +167,7 @@
 .cm-anim.cm-vu .cm-prs span{opacity:1;transform:none;transition:opacity .5s 1.2s,transform .6s 1.2s var(--cm-ressort)}
 .cm-deja .cm-prs span{transition:none!important}
 /* La courbe : une seule couleur pleine, l'aire translucide, le point de tête qui bat. */
-.cm-cv{position:relative;color:var(--cm-v)}
+.cm-cv{position:relative;color:#2FCB6E}
 .cm-cv.baisse{color:var(--cm-r)}
 .cm-cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:none;clip-path:inset(-20px 100% -20px 0);transition:clip-path 1.5s var(--cm-doux)}
 .cm-vu .cm-cv svg,.cm-deja .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}
@@ -420,7 +420,7 @@ html.sf-bloque{overflow:hidden}
 .cm-tr-p{width:72%;height:5px;margin-top:2px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
 .cm-tr-p i{display:block;height:100%;border-radius:inherit;background:#E6E1D3}
 .cm-tr-n{font-style:normal;font-size:11.5px;font-weight:600;color:var(--cm-mu)}
-.cm-tr-ok{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--cm-v-l)}
+.cm-tr-ok{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--cm-v-l)}.cm-tr-ok svg{color:rgba(47,203,110,.55)}
 .cm-tr-ok svg{width:13px;height:13px;stroke-width:2.4}
 /* Les exploits, la semaine, les graphiques */
 .cm-ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}

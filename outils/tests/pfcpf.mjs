@@ -30,7 +30,7 @@ const verif=await p.evaluate(()=>{
   return r.join('\n')+'\nApex 25K reset gardé : '+cat.APEXSTANDARD.offres.find(o=>o.taille===25000).reset;
 });
 console.log(verif);
-console.log('logos :',await p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .pf2')].map(c=>c.querySelector('.pf2-t b').textContent+(c.querySelector('.pf2-logo.img img')?'🖼':'—')).join(' · ')));
+console.log('logos :',await p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .cy2-f')].map(c=>c.querySelector('.cy2-f-t b').textContent+(c.querySelector('.cy2-f-lg.img img')?'🖼':'—')).join(' · ')));
 await p.evaluate(()=>document.getElementById('sim-cartes').scrollIntoView()); await p.waitForTimeout(300);
 await shot('1-cartes');
 console.log('sections retirées (historique, catalogue) :',await p.evaluate(()=>!document.getElementById('sim-cat')&&!document.getElementById('sim-histoire')&&!/historique en dit|Le catalogue/.test(document.getElementById('view-sim').innerText)));
@@ -48,7 +48,9 @@ console.log('déliée :',await p.evaluate(()=>{const g=getUserData().catalogue.E
 // Le comparateur change un prix : la page Propfirms suit
 await p.evaluate(async()=>{const f=JSON.parse(JSON.stringify(CPF_DEPART.firmes.find(x=>x.id==='apex')));f.evals[0].tailles[0].promo=11.11;__db['firmes/apex']=f;await cpfCharger(true)});
 await p.waitForTimeout(300);
-console.log('prix suivi :',await p.evaluate(()=>getUserData().catalogue.APEXSTANDARD.offres.find(o=>o.taille===25000).prix+' (comparateur 11.11) · carte : '+[...document.querySelectorAll('#sim-cartes .pf2-tl')].map(b=>b.textContent).find(t=>/11[.,]11/.test(t))));
+// la carte d'Apex montre la gamme standard (une autre a pu être choisie plus haut)
+await p.evaluate(()=>{const g=simGroupes(getUserData().catalogue).find(x=>x.gammes.some(y=>y.k==='APEXSTANDARD'));if(g)simPick(g.nom,'APEXSTANDARD',null)});await p.waitForTimeout(300);
+console.log('prix suivi :',await p.evaluate(()=>getUserData().catalogue.APEXSTANDARD.offres.find(o=>o.taille===25000).prix+' (comparateur 11.11) · carte : '+[...document.querySelectorAll('#sim-cartes .cy2-tl')].map(b=>b.textContent).find(t=>/11[.,]11/.test(t))));
 console.log('fenêtres natives :',natives);
 console.log('erreurs :',errs.length?errs.join('\n'):'aucune');
 await fin();

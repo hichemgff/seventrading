@@ -146,7 +146,7 @@ function kalCodeHTML(k,J){
   var y=+k.slice(0,4), m=+k.slice(5,7), nb=new Date(y,m,0).getDate(), mx=1, h='';
   for(var d=1;d<=nb;d++){var o=J[k+'-'+String(d).padStart(2,'0')];if(o&&o.n)mx=Math.max(mx,Math.abs(o.pl))}
   for(d=1;d<=nb;d++){var iso=k+'-'+String(d).padStart(2,'0'), o2=J[iso], t=o2&&o2.n;
-    h+='<i class="'+(t?(o2.pl>=0?'p':'n'):'')+'" data-iso="'+iso+'" style="--h:'+(t?Math.max(6,Math.abs(o2.pl)/mx*100):0).toFixed(0)+'%;--d:'+d+'"></i>'}
+    h+='<i class="'+(t?(o2.pl>0?'p':o2.pl<0?'n':'z'):'')+'" data-iso="'+iso+'" style="--h:'+(t?Math.max(6,Math.abs(o2.pl)/mx*100):0).toFixed(0)+'%;--d:'+d+'"></i>'}
   return '<div class="kal-code" aria-hidden="true">'+h+'</div>';
 }
 /* Les liens : survoler la courbe montre le jour (viseur, bulle) et allume sa case et sa barre ;
@@ -220,7 +220,8 @@ function kalMoisHTML(k,opt){
   var nVal=jm.reduce(function(s,o){return s+o.val.length},0), nCra=jm.reduce(function(s,o){return s+o.cra.length},0);
   var trades=trad.reduce(function(s,o){return s+o.trades},0), gagn=trad.reduce(function(s,o){return s+o.gagnants},0);
   var pv=trad.length?Math.round(verts/trad.length*100):0;
-  var anneau='<svg class="kal-anneau" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'+(pv?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+pv+' '+(100-pv)+'" stroke-dashoffset="25"/>':'')+'</svg>';
+  // Un mois sans séance : l'anneau reste neutre (son fond rouge dirait des jours perdus).
+  var anneau='<svg class="kal-anneau'+(trad.length?'':' vide')+'" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'+(pv?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+pv+' '+(100-pv)+'" stroke-dashoffset="25"/>':'')+'</svg>';
   if(mini){
     var kpisM='<div class="kal-mk"><span class="'+(pl>=0?'v':'r')+'"><small>P&L du mois</small><b>'+kalM(pl)+'</b></span>'
       +'<span><small>Jours verts</small><b>'+(trad.length?pv+' %':'—')+'</b></span>'
@@ -229,8 +230,10 @@ function kalMoisHTML(k,opt){
   }
   var mxj=Math.max(1,best?Math.abs(best.pl):0,pire?Math.abs(pire.pl):0);
   var pips=trad.slice(-10).map(function(o){return '<i class="'+(o.pl>0?'p':'n')+'"></i>'}).join('');
-  var kpis=mini?kpisM:'<section class="kal-kpis kal-hero kal-salle '+(pl>=0?'pos':'neg')+'">'
-    +'<div data-carre class="kal-k vedette '+(pl>=0?'pos':'neg')+'">'
+  // À zéro : l'équilibre (orange) si le mois a été tradé, sinon un mois qui n'a pas commencé (neutre).
+  var tonM=pl>0?'pos':pl<0?'neg':trad.length?'eq':'vide';
+  var kpis=mini?kpisM:'<section class="kal-kpis kal-hero kal-salle '+tonM+'">'
+    +'<div data-carre class="kal-k vedette '+tonM+'">'
       +'<span class="kal-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
       +'<span class="kal-s-mot" aria-hidden="true">'+esc(monthLabel(k).split(' ')[0])+'</span>'
       +'<div class="kal-v-t"><span><i class="kal-s-live"></i>P&L de trading · '+esc(monthLabel(k))+'</span><b class="kal-nb" data-v="'+pl+'">'+kalM(pl)+'</b>'
@@ -239,10 +242,10 @@ function kalMoisHTML(k,opt){
     +'</div>'
     +'<div data-carre class="kal-k kal-i-an"><span>Jours gagnants</span><div class="kal-k-a">'+anneau+'<b>'+(trad.length?pv+'<small>%</small>':'—')+'</b></div><em><i class="v">'+verts+' verts</i> · <i class="r">'+rouges+' rouges</i>'+(trades?' · '+Math.round(gagn/trades*100)+' % des trades':'')+'</em></div>'
     +'<div data-carre class="kal-k kal-i-bp"><span>Meilleur · pire jour</span>'
-      +'<div class="kal-bp"><button type="button" class="v" '+(best?'onclick="'+ouvre+'(\''+best.iso+'\')"':'disabled')+'><i style="--l:'+(best?Math.abs(best.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(best?kalM(best.pl):'—')+'</b><small>'+(best?'le '+new Date(best.iso+'T00:00:00').getDate():'')+'</small></button>'
-      +'<button type="button" class="r" '+(pire?'onclick="'+ouvre+'(\''+pire.iso+'\')"':'disabled')+'><i style="--l:'+(pire?Math.abs(pire.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(pire?kalM(pire.pl):'—')+'</b><small>'+(pire?'le '+new Date(pire.iso+'T00:00:00').getDate():'')+'</small></button></div></div>'
+      +'<div class="kal-bp"><button type="button" class="'+(best&&best.pl<0?'r':best&&best.pl>0?'v':'z')+'" '+(best?'onclick="'+ouvre+'(\''+best.iso+'\')"':'disabled')+'><i style="--l:'+(best?Math.abs(best.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(best?kalM(best.pl):'—')+'</b><small>'+(best?'le '+new Date(best.iso+'T00:00:00').getDate():'')+'</small></button>'
+      +'<button type="button" class="'+(pire&&pire.pl<0?'r':'z')+'" '+(pire?'onclick="'+ouvre+'(\''+pire.iso+'\')"':'disabled')+'><i style="--l:'+(pire?Math.abs(pire.pl)/mxj*100:0).toFixed(0)+'%"></i><b>'+(pire?kalM(pire.pl):'—')+'</b><small>'+(pire?'le '+new Date(pire.iso+'T00:00:00').getDate():'')+'</small></button></div></div>'
     +'<div data-carre class="kal-k serie'+(serie?' vive':'')+'"><span>Série verte</span><b>'+kalIco('flamme')+serie+'<small>'+(serie>1?'jours':'jour')+'</small></b><span class="kal-pips" aria-hidden="true">'+pips+'</span><em>record du mois : '+bestSerie+' jour'+(bestSerie>1?'s':'')+'</em></div>'
-    +(KAL.couches.argent?'<div data-carre class="kal-k kal-i-ar"><span>Argent réel</span><b class="kal-nb '+(pay-dep>=0?'v':'r')+'" data-v="'+(pay-dep)+'">'+kalM(pay-dep)+'</b><span class="kal-ar" aria-hidden="true"><i class="p" style="--l:'+(pay+dep?pay/(pay+dep)*100:0).toFixed(0)+'%"></i><i class="d" style="--l:'+(pay+dep?dep/(pay+dep)*100:0).toFixed(0)+'%"></i></span><em>'+kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés</em></div>':'')
+    +(KAL.couches.argent?'<div data-carre class="kal-k kal-i-ar"><span>Argent réel</span><b class="kal-nb '+(pay-dep>0?'v':pay-dep<0?'r':pay||dep?'eq':'')+'" data-v="'+(pay-dep)+'">'+kalM(pay-dep)+'</b><span class="kal-ar" aria-hidden="true"><i class="p" style="--l:'+(pay+dep?pay/(pay+dep)*100:0).toFixed(0)+'%"></i><i class="d" style="--l:'+(pay+dep?dep/(pay+dep)*100:0).toFixed(0)+'%"></i></span><em>'+kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés</em></div>':'')
     +(KAL.couches.jalons?'<div data-carre class="kal-k kal-i-jl"><span>Jalons</span><b class="jal"><i class="v">'+kalIco('ok')+nVal+'</i><i class="r">'+kalIco('x')+nCra+'</i></b><em>validés · cramés</em></div>':'')
     +'</section>';
   // La grille
@@ -263,7 +266,7 @@ function kalMoisHTML(k,opt){
       if(o&&KAL.couches.jalons&&o.val.length)ic+='<i class="kal-val" data-tip="'+esc(o.val.map(function(x){return x.nom}).join(', '))+' validé'+(o.val.length>1?'s':'')+'">'+kalIco('ok')+(o.val.length>1?o.val.length:'')+'</i>';
       if(o&&KAL.couches.jalons&&o.cra.length)ic+='<i class="kal-cra" data-tip="'+esc(o.cra.map(function(x){return x.nom}).join(', '))+' cramé'+(o.cra.length>1?'s':'')+'">'+kalIco('x')+(o.cra.length>1?o.cra.length:'')+'</i>';
       if(note&&(note.txt||note.tag))ic+='<i class="kal-not" data-tip="'+esc((note.tag?(KAL_TAGS.find(function(t){return t[0]===note.tag})||['',''])[1]+(note.txt?' — ':''):'')+String(note.txt||'').slice(0,80))+'">'+kalIco('note')+'</i>';
-      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o&&o.n?(o.pl>=0?' pos':' neg'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+(it>.62?' fort':'')+'" data-iso="'+iso+'" style="--i:'+it.toFixed(3)+';--w:'+(ligne+i)+';--c:'+i+';--r:'+ligne+'" onclick="'+ouvre+'(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(o&&o.n?' : '+esc(kalM(o.pl)):'')+'">'
+      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o&&o.n?(o.pl>0?' pos':o.pl<0?' neg':' eq'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+(it>.62?' fort':'')+'" data-iso="'+iso+'" style="--i:'+it.toFixed(3)+';--w:'+(ligne+i)+';--c:'+i+';--r:'+ligne+'" onclick="'+ouvre+'(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(o&&o.n?' : '+esc(kalM(o.pl)):'')+'">'
         +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'
           +(risk?'<i class="kal-risk '+risk+'" data-tip="Discipline : '+(risk==='ok'?'journée respectée':risk==='ko'?'non respectée':risk==='mid'?'partielle':'journée ouverte')+'"></i>':'')
           +(mac.length?'<span class="kal-mac">'+mac.map(function(x){return '<em>'+esc(x)+'</em>'}).join('')+'</span>':'')+'</span>'
@@ -275,7 +278,7 @@ function kalMoisHTML(k,opt){
       c.setDate(c.getDate()+1);
     }
     h+='<div class="kal-ligne" style="--l:'+(ligne++)+'">'+cases
-      +'<button type="button" class="kal-sem'+(sn?(sp>=0?' pos':' neg'):'')+'" onclick="jumpWeek(\''+wk+'\')" data-tip="Voir les objectifs de cette semaine"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?kalM(sp,true):'—')+'</b><i class="kal-sem-b" aria-hidden="true">'+bs.join('')+'</i><em>'+(sn?sn+' j · '+sv+' vert'+(sv>1?'s':''):'')+'</em></button></div>';
+      +'<button type="button" class="kal-sem'+(sn?(sp>0?' pos':sp<0?' neg':' eq'):'')+'" onclick="jumpWeek(\''+wk+'\')" data-tip="Voir les objectifs de cette semaine"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?kalM(sp,true):'—')+'</b><i class="kal-sem-b" aria-hidden="true">'+bs.join('')+'</i><em>'+(sn?sn+' j · '+sv+' vert'+(sv>1?'s':''):'')+'</em></button></div>';
   }
   if(mini)return kpis+'<section class="kal-grille mini">'+h+'</section>';
   return kpis+'<div class="kal-scene'+(relief?' relief':'')+'"><section class="kal-grille">'+h+'</section></div>'
@@ -295,17 +298,17 @@ function kalAnneeHTML(an){
       var iso=k+'-'+String(d).padStart(2,'0'), o=J[iso];
       var it=o&&o.n?Math.min(1,Math.abs(o.pl)/mx):0;
       if(o&&o.n){mp+=o.pl;mn++;if(o.pl>0)nv++}
-      cases+='<i class="'+(o&&o.n?(o.pl>=0?'pos':'neg'):'')+(iso===todayISO()?' auj':'')+'" style="--i:'+it.toFixed(3)+'"'+(o&&o.n?' data-tip="'+esc(d+' '+monthLabel(k).split(' ')[0].toLowerCase()+' : '+kalM(o.pl))+'"':'')+'></i>';
+      cases+='<i class="'+(o&&o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+(iso===todayISO()?' auj':'')+'" style="--i:'+it.toFixed(3)+'"'+(o&&o.n?' data-tip="'+esc(d+' '+monthLabel(k).split(' ')[0].toLowerCase()+' : '+kalM(o.pl))+'"':'')+'></i>';
     }
     tot+=mp;nj+=mn;if(mn)parMois.push({k:k,pl:mp,n:mn});
-    mois.push('<button type="button" class="kal-mo" style="--m:'+(m-1)+'" onclick="kalAllerMois(\''+k+'\')"><span class="kal-mo-h"><b>'+esc(monthLabel(k).split(' ')[0])+'</b><em class="'+(mn?(mp>=0?'v':'r'):'')+'">'+(mn?kalM(mp,true):'—')+'</em></span>'
+    mois.push('<button type="button" class="kal-mo" style="--m:'+(m-1)+'" onclick="kalAllerMois(\''+k+'\')"><span class="kal-mo-h"><b>'+esc(monthLabel(k).split(' ')[0])+'</b><em class="'+(mn?(mp>0?'v':mp<0?'r':'eq'):'')+'">'+(mn?kalM(mp,true):'—')+'</em></span>'
       +'<span class="kal-mo-j"><u>L</u><u>M</u><u>M</u><u>J</u><u>V</u><u>S</u><u>D</u></span><span class="kal-mo-g">'+cases+'</span>'
       +'<span class="kal-mo-p">'+(mn?cpPlur(mn,'jour tradé','jours tradés'):'Aucune séance')+'</span></button>');
   }
   var bm=parMois.reduce(function(b,o){return !b||o.pl>b.pl?o:b},null), pm=parMois.reduce(function(b,o){return !b||o.pl<b.pl?o:b},null);
   var mv=parMois.filter(function(o){return o.pl>0}).length;
   var nomM=function(o){return o?monthLabel(o.k).split(' ')[0]:''};
-  return '<section class="kal-kpis an"><div class="kal-k vedette '+(tot>=0?'pos':'neg')+'"><span>P&L de trading '+an+'</span><b class="kal-nb" data-v="'+tot+'">'+kalM(tot)+'</b><em>'+cpPlur(nj,'jour tradé','jours tradés')+(nj?' · '+Math.round(nv/nj*100)+' % de jours verts':'')+'</em></div>'
+  return '<section class="kal-kpis an"><div class="kal-k vedette '+(tot>0?'pos':tot<0?'neg':nj?'eq':'vide')+'"><span>P&L de trading '+an+'</span><b class="kal-nb" data-v="'+tot+'">'+kalM(tot)+'</b><em>'+cpPlur(nj,'jour tradé','jours tradés')+(nj?' · '+Math.round(nv/nj*100)+' % de jours verts':'')+'</em></div>'
     +'<div class="kal-k"><span>Meilleur mois</span><b class="v">'+(bm?kalM(bm.pl):'—')+'</b><em>'+esc(nomM(bm))+'</em></div>'
     +'<div class="kal-k"><span>Pire mois</span><b class="'+(pm&&pm.pl<0?'r':'')+'">'+(pm?kalM(pm.pl):'—')+'</b><em>'+esc(nomM(pm))+'</em></div>'
     +'<div class="kal-k"><span>Mois gagnants</span><b>'+mv+' / '+parMois.length+'</b><em>moy. '+(parMois.length?kalM(tot/parMois.length):'—')+' par mois</em></div></section>'
@@ -401,7 +404,7 @@ function kalPanneau(iso,garder){
     +'<div class="kal-p-nav"><button type="button" class="kal-rond" onclick="kalPanneauDecaler(-1)" aria-label="Jour précédent" data-tip="Jour précédent (←)">'+kalIco('g')+'</button><button type="button" class="kal-rond" onclick="kalPanneauDecaler(1)" aria-label="Jour suivant" data-tip="Jour suivant (→)">'+kalIco('d')+'</button>'
       +'<button type="button" class="kal-rond" onclick="kalFermer()" aria-label="Fermer" data-tip="Fermer (Échap)">'+kalIco('x')+'</button></div></header>'
     +'<div class="kal-p-corps">'
-    +'<div class="kal-p-net '+(o.n?(o.pl>=0?'pos':'neg'):'')+'"><span>P&L de trading</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
+    +'<div class="kal-p-net '+(o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+'"><span>P&L de trading</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
     +sec('Séances <i>'+o.comptes.length+'</i>',se)
     +sec('Argent',arg)
     +sec('Jalons',jal)

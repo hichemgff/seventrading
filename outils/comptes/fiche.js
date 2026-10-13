@@ -1,0 +1,374 @@
+/* ═══ MINOTOR — LA FICHE D'UN COMPTE, en salle de contrôle (outils/comptes/fiche.js) ═══
+   Le haut de la fiche devient un pupitre (choix de l'utilisateur : la fiche refaite avec les cartes,
+   style instrument de bord + salle de contrôle) : le nom, l'état (ou le mode boss), l'action utile et
+   le menu ⋯ ; le cadran du compte en grand, le solde qui compte, les trois instruments de la carte ;
+   « le parcours » (départ → mode boss → objectif, ou buffer → payout n°N) avec « tu es ici » ; puis la
+   bande des chiffres de séance (#modal-kpi, mêmes libellés qu'avant). Les sections qui suivent
+   (progression, paramètres, reste à faire, drawdown ou retraits, règles, carnet, séances) gardent leur
+   code et prennent la matière de la maison : plaques de verre, titres à icône, plus d'or. */
+var CPT_FIC={vue:''};
+function cptSerieVerte(E){
+  var m=0,c=0;E.jours.forEach(function(d){var v=parseFloat(d.pl)||0;if(v>0){c++;if(c>m)m=c}else c=0});
+  var cours=0;for(var i=E.jours.length-1;i>=0;i--){if((parseFloat(E.jours[i].pl)||0)>0)cours++;else break}
+  return {max:m,cours:cours};
+}
+/* Le parcours : les étapes du compte sur une piste, et où il en est. */
+function cptParcoursHTML(E){
+  var C=E.cyc, N=[], f=E.pct;
+  if(C){
+    if(C.B>0){
+      var T=C.B+C.P, b=T>0?C.B/T*100:0;
+      f=T>0?Math.max(0,Math.min(100,C.gain/T*100)):0;
+      N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:b,l:'Buffer',v:'+'+cptM(C.B),ok:C.gain>=C.B},
+        {at:100,l:E.apex?'Payout':'Payout n°'+C.n,v:'+'+cptM(T),ok:C.gain>=T}];
+    }else{
+      f=C.pct;
+      N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:100,l:'Payout n°'+C.n,v:'+'+cptM(C.P),ok:C.etape==='dispo'}];
+    }
+  }else{
+    if(E.st==='passed')f=100;
+    N=[{at:0,l:'Départ',v:cptM(E.size)},{at:50,l:'Mode boss',v:E.cible>0?cptM(E.size+E.cible/2):'—',ok:E.pct>=50||E.st==='passed'},
+      {at:100,l:'Objectif',v:E.cible>0?cptM(E.cibleBal):'à fixer',ok:E.fait||E.st==='passed'}];
+  }
+  f=Math.max(0,Math.min(100,f||0));
+  var moi=E.st==='blown'?'Tombé ici':E.st==='passed'?'Validé':(f>=100?'Arrivé':'Tu es ici');
+  return '<div class="cpt-pc cpt-'+E.st+'" style="--f:'+f.toFixed(1)+'">'
+    +'<span class="cpt-pc-moi" style="--at:'+f.toFixed(1)+'"><em>'+moi+'</em><b>'+Math.round(f)+' %</b></span>'
+    +'<i class="cpt-pc-r" aria-hidden="true"></i><i class="cpt-pc-v" aria-hidden="true"></i>'
+    +N.map(function(n,i){return '<span class="cpt-pc-n'+(n.ok?' ok':'')+(i===0?' g':i===N.length-1?' d':'')+'" style="--at:'+n.at.toFixed(1)+'"><i aria-hidden="true"></i><em>'+cptE(n.l)+'</em><b>'+n.v+'</b></span>'}).join('')
+    +'</div>';
+}
+function cptFaitHTML(lab,val,sub,cls){
+  return '<span class="cpt-ff'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
+}
+function cptFicheHeroHTML(E){
+  var n=cptJs(E.n), a=E.a, C=E.cyc;
+  var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
+  var plS=cptPctSolde(E), pv=cptPlCadran(E);
+  var sv=cptSerieVerte(E), der=E.der, dv=der?parseFloat(der.pl)||0:0;
+  var f=[];
+  f.push(cptFaitHTML('Dernière séance',der?cptS(dv):'—',der&&der.date?cptDate(der.date,true):(der?'':'aucune encore'),der?(dv>0?'v':dv<0?'r':''):''));
+  if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore'),sv.cours?'v':''));
+  else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max?'séance'+(sv.max>1?'s':'')+' verte'+(sv.max>1?'s':'')+' d’affilée':'aucune'));
+  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':'au-delà du buffer',E.nPay||C.libre>0?'v':''));
+  else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
+  else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
+  return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+    +'<div class="cpt-fh-tete">'
+      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
+      +'<div class="cpt-fh-bd">'+cptBandeHTML(E)+'</div>'
+      +'<div class="cpt-fh-act">'+cptActionHTML(E,true)
+        +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
+    +'</div>'
+    +'<div class="cpt-fh-corps">'
+      +'<div class="cpt-fh-g">'+cptCadranHTML(E)
+        +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
+      +'<div class="cpt-fh-c">'
+        +'<span class="cpt-fh-lab"><i class="cpt-s-live"></i>Solde du compte</span>'
+        +'<b class="cpt-fh-solde" data-v="'+Math.round(E.solde)+'">'+cptM(E.solde)+'</b>'
+        +'<span class="cpt-fh-pl"><b class="'+(pv>0?'hausse':pv<0?'baisse':'')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
+          +'<i>départ '+cptM(E.size)+'</i>'+(E.poP>0?'<i>'+cptM(E.poP)+' retirés</i>':'')+(E.deb>0?'<i>'+cptM(E.deb)+' payés avec le solde</i>':'')+(E.po>0?'<i>P&amp;L des séances '+cptS(E.total)+'</i>':'')+'</span>'
+        +'<div class="cpt-fh-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'
+      +'</div>'
+      +'<div class="cpt-fh-d">'
+        +'<span class="cpt-fh-lab">Le parcours</span>'
+        +cptParcoursHTML(E)
+        +'<div class="cpt-fh-faits" data-carre>'+f.join('')+'</div>'
+      +'</div>'
+    +'</div>';
+}
+/* La bande des chiffres de séance : les mêmes libellés qu'avant (Séances, Moyenne par séance…). */
+function cptFicheKpiHTML(E){
+  var pls=E.jours.map(function(d){return parseFloat(d.pl)||0});
+  var best=pls.length?Math.max.apply(null,pls):0, pire=pls.length?Math.min.apply(null,pls):0;
+  var moy=pls.length?pls.reduce(function(a,b){return a+b},0)/pls.length:0;
+  var neg=pls.filter(function(v){return v<0}).length, C=E.cyc;
+  var k=function(lab,val,sub,cls){return '<div class="kpi'+(cls?' '+cls:'')+'"><div class="kpi-lbl">'+lab+'</div><div class="kpi-val">'+val+'</div><div class="kpi-sub">'+sub+'</div></div>'};
+  var dern;
+  if(C)dern=C.etape==='dispo'?k('Payout n°'+C.n,'✓ Disponible','retirable '+cptM(C.libre),'v')
+    :k(C.etape==='buffer'?'Avant le buffer':'Avant le payout n°'+C.n,cptM(E.reste),'cible '+cptM(E.cibleBal));
+  else if(E.st==='blown')dern=k('Objectif',E.cible>0?cptM(E.cible):'—',E.cible>0?'non atteint · '+Math.round(E.pct)+' % faits':'—');
+  else dern=E.fait||E.st==='passed'?k('Objectif','✓ Atteint','objectif '+cptM(E.cible),'v')
+    :k('Reste à faire',E.cible>0?cptM(E.reste):'—',E.cible>0?'sur un objectif de '+cptM(E.cible):'objectif à fixer plus bas');
+  return k('Séances',String(E.nSe),E.nG+' positive'+(E.nG>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':''))
+    +k('Moyenne par séance',pls.length?cptS(moy):'—',pls.length?'sur '+pls.length+' séance'+(pls.length>1?'s':''):'aucune séance saisie',moy>0?'v':moy<0?'r':'')
+    +k('Meilleure séance',pls.length?cptS(best):'—',pls.length?'le plus gros gain':'—',best>0?'v':'')
+    +k('Pire séance',pls.length?cptS(pire):'—',pls.length?(pire<0?'la plus grosse perte':'aucune perte'):'—',pire<0?'r':'')
+    +dern;
+}
+/* Le rendu, à la place de ficheHero (même contrat : le haut, la bande, puis le graphique). */
+function cptFicheRendre(pd,cible){
+  var data=getUserData(), nom=currentAccount;
+  if(!data||!nom||!data.accounts[nom])return false;
+  var E=cptEtat(nom,data,currentPhase);
+  var h=document.getElementById('modal-hero'), k=document.getElementById('modal-kpi');
+  if(!h||!k)return false;
+  h.className='fc-hero cpt-fh '+E.ton+(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'')+' cpt-'+E.st;
+  h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
+  h.innerHTML=cptFicheHeroHTML(E);
+  k.className='kpi-grid fc-kpi cpt-fk';
+  k.setAttribute('data-carre','');
+  k.innerHTML=cptFicheKpiHTML(E);
+  var cle=nom+'|'+currentPhase, neuf=CPT_FIC.vue!==cle;CPT_FIC.vue=cle;
+  if(neuf&&!cptCalme()){
+    h.classList.add('cpt-entree');k.classList.add('cpt-entree');
+    setTimeout(function(){h.classList.remove('cpt-entree');k.classList.remove('cpt-entree')},2400);
+    // openAccountPage redessine la fiche juste après openModal : les chiffres comptent sur la dernière.
+    setTimeout(function(){var h2=document.getElementById('modal-hero');if(h2)h2.querySelectorAll('.cpt-fh-solde[data-v],.cpt-pl[data-v]').forEach(function(x,i){cptCompter(x,i*120+90)})},40);
+  }
+  cptFicheLier(h);
+  try{cptResteViz(E)}catch(e){console.warn('reste',e)}
+  try{cptCalRendre(E)}catch(e){console.warn('calendrier',e)}
+  // La suite de la fiche (detail.js) : sommaire, courbe du compte, ordre des sections.
+  if(typeof cpdRendre==='function'){try{cpdRendre(E)}catch(e){console.warn('fiche',e)}}
+  else try{ficheChart(pd,pd.days||[],cible)}catch(e){console.warn('ficheChart',e)}
+  return true;
+}
+function cptFicheLier(h){
+  if(cptCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
+  h.onpointermove=function(e){var r=h.getBoundingClientRect();h.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));h.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3))};
+}
+/* Après une action lancée depuis la fiche (menu ⋯, action utile) : la fiche suit l'état du compte,
+   ou se ferme si le compte a été supprimé. */
+function cptFicheSuivre(){
+  var d=getUserData(), n=currentAccount;
+  if(!d||!n)return;
+  if(!d.accounts[n]){setTimeout(function(){if(currentAccount===n&&!getUserData().accounts[n])closeAccountPage()},0);return}
+  var a=d.accounts[n];
+  if((a.phase||'challenge')!==currentPhase)return;
+  try{updateModalSummary()}catch(_){}
+  try{renderAccountLife(a,n)}catch(_){}
+}
+/* La matière des sections : titres à icône, libellés en français (une fois par ouverture). */
+var CPT_FIC_IC={'Progression des séances':'courbe','Paramètres du compte':'reglages','Réglages du compte':'reglages','Séances':'liste'};
+CPT_IC.reglages='<path d="M3 4.5h6.2M12.2 4.5H13M3 11.5h1.4M7.4 11.5H13"/><circle cx="10.7" cy="4.5" r="1.5"/><circle cx="5.9" cy="11.5" r="1.5"/>';
+function cptFicheHabiller(){
+  var b=document.getElementById('modal-hero');b=b&&b.closest('.modal-body');if(!b)return;
+  b.querySelectorAll(':scope > .section-title').forEach(function(t){
+    if(t.querySelector('.cpt-st-i'))return;
+    var txt=(t.firstChild&&t.firstChild.nodeType===3?t.firstChild.textContent:t.textContent).trim();
+    var ic=CPT_FIC_IC[txt]||'fiche';
+    t.insertAdjacentHTML('afterbegin','<span class="cpt-st-i" aria-hidden="true">'+cptIco(ic)+'</span>');
+    t.classList.add('cpt-st');
+  });
+  var r=b.querySelector('.acc-rules-title');if(r&&r.textContent!=='Règles du compte')r.textContent='Règles du compte';
+  var ra=b.querySelector('.acc-rules-add');if(ra&&!ra.querySelector('.cpt-ic'))ra.innerHTML=cptIco('plus')+'<span>Ajouter une règle</span>';
+  var m=b.querySelector('#modal-remaining .mr-tag');if(m)m.textContent='Reste à faire';
+  var s=b.querySelector('.modal-summary .summary-label');if(s)s.textContent='Total réalisé';
+  var bl=b.querySelector('#modal-buffer-config .target-config-label');if(bl)bl.textContent='Buffer et payout (Apex)';
+  var bs=b.querySelector('#modal-buffer-sub');if(bs)bs.textContent='Buffer = le filet de sécurité · Payout = buffer + retrait souhaité';
+}
+/* « Prochain payout » d'un financé : la même course que le cycle (buffer + payout visé, sur le gain
+   encore dans le compte), sinon il disait « atteint » quand le cycle disait « Payout dans $539 ». */
+function cptJaugeTitre(h){
+  return String(h||'').replace('<div class="section-title">Prochain payout</div>',
+    '<div class="section-title cpt-st"><span class="cpt-st-i" aria-hidden="true">'+cptIco('coffre')+'</span>Prochain payout</div>');
+}
+(function(){
+  var oH=window.ficheHero, oO=window.openModal;
+  if(typeof oH==='function')window.ficheHero=function(pd,total,cible,pct){
+    if(!cptV2()){var h=document.getElementById('modal-hero');if(h&&h.classList.contains('cpt-fh'))h.className='fc-hero';var k=document.getElementById('modal-kpi');if(k)k.className='kpi-grid fc-kpi';return oH.apply(this,arguments)}
+    try{if(cptFicheRendre(pd,cible))return}catch(e){console.warn('fiche',e)}
+    return oH.apply(this,arguments);
+  };
+  var oJ=window.jaugeHTML;
+  if(typeof oJ==='function')window.jaugeHTML=function(nom,ph,cible,total){
+    if(!cptV2())return oJ.apply(this,arguments);
+    try{
+      var a=(getUserData().accounts||{})[nom];
+      if(ph==='funded'&&a){var C=fundedCycle(a,a.funded||{days:[]},null);
+        if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.B+C.P,C.gain);
+        return cptJaugeTitre(oJ.call(this,nom,ph,C.B+C.P,C.gain))}
+    }catch(e){console.warn('jauge',e)}
+    return cptJaugeTitre(oJ.apply(this,arguments));
+  };
+  if(typeof oO==='function')window.openModal=function(){
+    var r=oO.apply(this,arguments);
+    try{if(cptV2())cptFicheHabiller()}catch(e){console.warn('fiche',e)}
+    return r;
+  };
+})();
+
+/* ══ La fiche s'anime (choix de l'utilisateur : « le détail, beaucoup visuel, avec des animations ») ══
+   Chaque bloc paraît quand on le voit (IntersectionObserver → .vu), et ce qu'il contient ne s'anime
+   qu'à ce moment-là : barres qui poussent, anneaux qui se tracent, chiffres qui comptent, tuiles en
+   cascade. Un bloc déjà vu pendant cette ouverture de la fiche ne rejoue pas quand il est redessiné
+   (une saisie dans une séance ne fait pas tout clignoter). Rien en mouvement réduit. */
+CPT_FIC.vus={};
+CPT_IC.couches='<path d="M8 2.6l5.4 2.9L8 8.4 2.6 5.5z"/><path d="M2.6 8.2L8 11.1l5.4-2.9"/><path d="M2.6 10.9L8 13.8l5.4-2.9"/>';
+CPT_IC.bouclier='<path d="M8 2.2l4.8 1.8v3.7c0 3-2 5.2-4.8 6.1-2.8-.9-4.8-3.1-4.8-6.1V4z"/><path d="M8 5.6v3.2M8 10.6v.1"/>';
+CPT_IC.regle='<rect x="2.6" y="2.6" width="10.8" height="10.8" rx="2.4"/><path d="M5.4 8.1l1.8 1.8 3.5-3.8"/>';
+function cptRvCle(e){
+  if(e.classList.contains('day-card'))return 'j:'+(e.id||'');
+  if(e.id)return '#'+e.id;
+  if(e.parentNode&&e.parentNode.id==='acc-dd')return 'dd:'+Array.prototype.indexOf.call(e.parentNode.children,e);
+  return e.className.split(' ')[0];
+}
+var CPT_RV=null;
+function cptFicheRv(){
+  var b=document.getElementById('modal-hero');b=b&&b.closest('.modal-body');if(!b)return;
+  var l=b.querySelectorAll(':scope>#cpd-courbe,:scope>#cpt-fcal,:scope>.cfg-grid,#modal-remaining,#acc-dd>*,.acc-rules-section,#acc-jauge>.jg,#acc-jauge>.cpd,#tv-sec,#modal-days>.day-card,#modal-days>.fc-vide,.modal-summary');
+  var calme=cptCalme()||!('IntersectionObserver' in window)||!cptV2();
+  if(!CPT_RV&&!calme)CPT_RV=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;CPT_RV.unobserve(x.target);cptVoir(x.target)})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
+  var rang=0;
+  l.forEach(function(e){
+    if(e.classList.contains('cpt-rv'))return;
+    e.classList.add('cpt-rv');
+    var k=cptRvCle(e);
+    if(calme||CPT_FIC.vus[k]){e.classList.add('vu','deja');return}
+    // Les séances arrivent en cascade, celles qu'on voit ensemble l'une après l'autre.
+    if(e.classList.contains('day-card'))e.style.setProperty('--rv',(rang++%8));
+    CPT_RV.observe(e);
+  });
+}
+function cptVoir(e){
+  CPT_FIC.vus[cptRvCle(e)]=1;
+  e.classList.add('vu');
+  // Les plaques de detail.js : une fois l'arrivée jouée, un nouveau dessin (saisie, largeur) ne la rejoue pas.
+  if(e.classList.contains('cpd'))setTimeout(function(){e.classList.add('fini')},3400);
+  e.querySelectorAll('.mr-val,.dd-v,#modal-total').forEach(function(x,i){cptCompterTexte(x,180+i*90)});
+  // L'anneau du prochain payout se trace quand on le voit.
+  e.querySelectorAll('.jg-v[data-off]').forEach(function(c){
+    var plein=parseFloat(c.style.strokeDasharray)||0;if(!plein)return;
+    c.style.transition='none';c.style.strokeDashoffset=String(plein);void c.getBoundingClientRect();c.style.transition='';
+    setTimeout(function(){c.style.strokeDashoffset=c.getAttribute('data-off')},120);
+  });
+}
+// Un nombre dans un texte (« $3,000 », « +$876 », « −$1,200 ») monte de zéro jusqu'à lui.
+function cptCompterTexte(el,delai){
+  var fin=el.textContent, m=fin.match(/\d[\d,]*(\.\d+)?/);
+  if(!m)return;
+  var brut=m[0], cible=parseFloat(brut.replace(/,/g,''));
+  if(!isFinite(cible)||cible<2)return;
+  var dec=(brut.split('.')[1]||'').length, sep=brut.indexOf(',')>=0, t0=0, D=1000, ecrit=null;
+  var fmt=function(v){var s=v.toFixed(dec);if(sep)s=s.replace(/\B(?=(\d{3})+(?!\d))/g,',');return s};
+  el.textContent=fin.replace(brut,fmt(0));ecrit=el.textContent;
+  setTimeout(function(){requestAnimationFrame(function pas(t){
+    if(!el.isConnected||el.textContent!==ecrit)return;
+    if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), q=1-Math.pow(1-k,4);
+    el.textContent=k<1?fin.replace(brut,fmt(cible*q)):fin;ecrit=el.textContent;
+    if(k<1)requestAnimationFrame(pas);
+  })},delai||0);
+}
+/* Le reste à faire en image : la barre de ce qui est fait, et pour un financé la même course que
+   le cycle (sinon le panneau disait « atteint » quand le cycle disait « Payout dans $539 »). */
+function cptResteViz(E){
+  var h=document.getElementById('modal-remaining');if(!h)return;
+  var v=h.querySelector('.cpt-mr-viz');
+  if(!v){v=document.createElement('div');v.className='cpt-mr-viz';v.setAttribute('data-carre','');var g=h.querySelector('.modal-remaining-grid');h.insertBefore(v,g?g.nextSibling:null)}
+  var C=E.cyc, tot, fait, pct;
+  if(C){
+    tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0;
+    var $=function(id){return document.getElementById(id)};
+    if($('mr-total'))$('mr-total').textContent=cptM(tot);
+    if($('mr-done')){$('mr-done').textContent=cptS(fait);$('mr-done').style.color=fait>=0?'#9effd0':'#ff9ba4'}
+    if($('mr-left'))$('mr-left').textContent=fait>=tot?'✓ ATTEINT':cptM(tot-fait);
+    h.querySelectorAll('.mr-cell.highlight').forEach(function(c){c.classList.toggle('reached',fait>=tot)});
+    var hint=document.getElementById('mr-hint');
+    if(hint)hint.textContent=(E.apex?'Jusqu’au payout Apex':'Jusqu’au payout n°'+C.n)+(C.B>0?', buffer compris':'')+' · sur le gain encore dans le compte';
+  }else{tot=E.cible;fait=E.total;pct=E.pct;var hint2=document.getElementById('mr-hint');if(hint2)hint2.textContent='Recalcul automatique selon tes P&L saisis'}
+  var rep=C&&C.B>0&&tot>0?C.B/tot*100:(C?null:50);
+  v.innerHTML='<span class="cpt-mr-l"><b>'+Math.round(pct)+' %</b> fait'+(pct>=100?'':' · '+Math.round(100-pct)+' % à faire')+'</span>'
+    +'<span class="cpt-mr-t'+(fait<0?' neg':'')+'"><i class="cpt-mr-f" style="--w:'+pct.toFixed(1)+'%"></i>'
+      +(rep!=null?'<i class="cpt-mr-rep" style="--at:'+rep.toFixed(1)+'%" data-tip="'+(C?'Buffer':'Mode boss (50 %)')+'"></i>':'')+'</span>';
+}
+/* Les règles du compte : une icône selon leur nature. */
+function cptReglesHabiller(){
+  document.querySelectorAll('#acc-rules-grid .acc-rule').forEach(function(r,i){
+    if(r.querySelector('.cpt-rl-i'))return;
+    var k=r.classList.contains('clip')?'couches':r.classList.contains('danger')?'bouclier':'regle';
+    r.insertAdjacentHTML('afterbegin','<span class="cpt-rl-i" aria-hidden="true">'+cptIco(k)+'</span>');
+    r.style.setProperty('--k',i);
+    var x=r.querySelector('.acc-rule-del[title]');if(x){x.setAttribute('data-tip','Supprimer la règle');x.setAttribute('aria-label','Supprimer la règle');x.removeAttribute('title')}
+  });
+}
+/* Les séances : une barre de chaleur derrière chaque ligne, à la mesure de son P&L. */
+function cptSeancesHabiller(){
+  var d=getUserData(), a=d&&currentAccount&&d.accounts[currentAccount], pd=a&&a[currentPhase];if(!pd)return;
+  var mx=1;(pd.days||[]).forEach(function(j){mx=Math.max(mx,Math.abs(parseFloat(j.pl)||0))});
+  (pd.days||[]).forEach(function(j,i){
+    var c=document.getElementById('dc-'+i);if(!c)return;
+    var s=c.querySelector('.dc-sum');if(!s)return;
+    var v=parseFloat(j.pl)||0, m=s.querySelector('.cpt-dc-mag');
+    if(!m){m=document.createElement('i');m.className='cpt-dc-mag';m.setAttribute('aria-hidden','true');s.insertBefore(m,s.firstChild)}
+    m.className='cpt-dc-mag '+(v>0?'g':v<0?'p':'z');m.style.setProperty('--mag',(Math.abs(v)/mx*100).toFixed(1)+'%');
+  });
+}
+(function(){
+  var oR=window.renderDays, oA=window.renderAccountRules, oU=window.updateModalSummary, oP=window.openAccountPage;
+  if(typeof oR==='function')window.renderDays=function(){var r=oR.apply(this,arguments);try{if(cptV2()){cptSeancesHabiller();cptFicheRv()}}catch(e){console.warn('séances',e)}return r};
+  if(typeof oA==='function')window.renderAccountRules=function(){var r=oA.apply(this,arguments);try{if(cptV2())cptReglesHabiller()}catch(e){}return r};
+  if(typeof oU==='function')window.updateModalSummary=function(){var r=oU.apply(this,arguments);try{if(cptV2()){cptFicheRv();cptSeancesHabiller()}}catch(e){console.warn('fiche',e)}return r};
+  // Une nouvelle ouverture de fiche rejoue l'arrivée de chaque bloc.
+  if(typeof oP==='function')window.openAccountPage=function(){
+    CPT_FIC.vus={};
+    var b=document.getElementById('modal-hero');b=b&&b.closest('.modal-body');
+    if(b)b.querySelectorAll('.cpt-rv').forEach(function(e){e.classList.remove('cpt-rv','vu','deja');if(CPT_RV)CPT_RV.unobserve(e)});
+    var r=oP.apply(this,arguments);
+    try{if(cptV2())setTimeout(cptFicheRv,30)}catch(e){}
+    return r;
+  };
+})();
+
+/* ── Les séances au calendrier (dessin : cpdCalHTML de detail.js, mois par mois) ── */
+function cptAllerSeance(i){
+  var c=document.getElementById('dc-'+i);if(!c)return;
+  if(!c.classList.contains('open')&&typeof jourBascule==='function')jourBascule(i);
+  c.scrollIntoView({block:'center',behavior:cptCalme()?'auto':'smooth'});
+  c.classList.remove('cpt-eclaire');void c.offsetWidth;c.classList.add('cpt-eclaire');
+  setTimeout(function(){c.classList.remove('cpt-eclaire')},1600);
+}
+function cptCalRendre(E){
+  var cc=document.querySelector('#modal-hero')&&document.querySelector('#modal-hero').closest('.modal-body');
+  if(!cc)return;
+  var h=document.getElementById('cpt-fcal');
+  if(!h){h=document.createElement('section');h.id='cpt-fcal';h.className='cpd cpd-cal';h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
+    var av=document.getElementById('cpd-courbe')||cc.querySelector(':scope>.chart-card');if(!av)return;av.parentNode.insertBefore(h,av.nextSibling)}
+  var html=cpdCalHTML(E,h.clientWidth||cc.clientWidth||1000);
+  h.style.display=html?'':'none';
+  if(h.dataset.sig!==html){h.innerHTML=html;h.dataset.sig=html}
+}
+
+/* ══ La barre du haut de la fiche (choix de l'utilisateur : « ça fait tache, upgrade le design ») ══
+   Le logo de la firme, le nom du compte, sa phase en pastille, la firme et la taille ; puis la vie du compte
+   en frise — Créé le → Passé le → Cramé le (mêmes champs date et même setAccountDate qu'avant), la durée —,
+   et « Dupliquer » en bouton de verre. L'ancien thème garde la barre d'origine. */
+(function(){
+  var orig=window.renderAccountLife;
+  if(typeof orig!=='function')return;
+  function jours(a,b){return Math.max(0,Math.round((new Date(b)-new Date(a))/86400000))}
+  window.renderAccountLife=function(acc,name){
+    if(!cptV2())return orig.apply(this,arguments);
+    var host=document.getElementById('acc-life'), bar=host&&host.closest('.acc-page-bar');
+    if(!host||!bar)return orig.apply(this,arguments);
+    bar.classList.add('cpt-bar2');
+    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
+    var st=acc.state==='blown'?' ko':acc.state==='passed'?' ok':'';
+    // l'identité : logo, nom (le titre commence toujours par le nom), phase, firme · taille
+    var t=document.getElementById('acc-page-title');
+    if(t){
+      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner';
+      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'
+        +'<small><em class="cpt-bar-ph '+ph[1]+st+'">'+ph[0]+(acc.state==='blown'?' · cramé':acc.state==='passed'?' · validé':'')+'</em>'
+        +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';
+    }
+    // la vie du compte en frise
+    var E=[['createdAt','Créé le','new'],['passedAt','Passé le','ok'],['blownAt','Cramé le','ko']];
+    var html='<div class="cpt-vie" data-carre role="group" aria-label="La vie du compte">'+E.map(function(e,k){
+      var v=String(acc[e[0]]||'').slice(0,10), on=!!v;
+      return (k?'<i class="cpt-vie-l'+(on?' on '+e[2]:'')+'" aria-hidden="true"></i>':'')
+        +'<label class="cpt-vie-e '+e[2]+(on?' on':'')+'"><span class="cpt-vie-p" aria-hidden="true"></span>'
+        +'<span class="cpt-vie-t">'+e[1]+'</span>'
+        +'<input type="date" class="life-in d-'+e[2]+'" value="'+cptE(v)+'" aria-label="'+e[1]+'" '
+        +'onchange="setAccountDate(\''+cptE(name)+'\',\''+e[0]+'\',this.value,this)"/></label>';
+    }).join('');
+    var fin=acc.passedAt||acc.blownAt, dur=acc.createdAt?jours(acc.createdAt,fin||new Date().toISOString().slice(0,10)):null;
+    html+=(dur!=null?'<span class="cpt-vie-d"><span class="cpt-vie-t">'+(fin?'Durée':'En cours depuis')+'</span><span class="cpt-vie-n"><b>'+dur+'</b> jour'+(dur>1?'s':'')+'</span></span>':'')+'</div>';
+    host.innerHTML=html;
+    // Dupliquer : icône, bulle maison
+    var dup=bar.querySelector('.acc-dup');
+    if(dup&&!dup.dataset.cpt){dup.dataset.cpt='1';dup.removeAttribute('title');dup.setAttribute('data-tip','Créer un ou plusieurs comptes identiques');dup.innerHTML=cptIco('copie')+'<span>Dupliquer</span>'}
+    var bk=bar.querySelector('.acc-back:not(.acc-dup)');
+    if(bk&&!bk.dataset.cpt){bk.dataset.cpt='1';bk.innerHTML='<svg class="cpt-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 3.4L5.2 8l4.6 4.6"/></svg><span>Retour</span>'}
+  };
+})();

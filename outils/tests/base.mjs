@@ -3,12 +3,16 @@ import http from 'http'; import fs from 'fs'; import {execFileSync} from 'child_
 import {fileURLToPath} from 'url'; import path from 'path';
 export const S=path.dirname(fileURLToPath(import.meta.url))+'/';
 const INDEX=path.resolve(S,'../../index.html');
-export const DECALAGE=Number(process.env.JD_PORT)||0;
+export const DECALAGE=(Number(process.env.JD_PORT)||0)+(Number(process.env.JD_PORT_DECALE)||0);
 fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:true});
 export async function ouvrir(port,W,H,gl,extra){
-  // JD_PORT décale tous les ports : deux copies du dépôt peuvent lancer le même test en même temps.
+  // JD_PORT (ou JD_PORT_DECALE) décale tous les ports : deux copies du dépôt peuvent lancer le même test en même temps.
   port+=DECALAGE;
-  const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
+  // La page, et les fichiers servis à côté d'elle par Vercel (3d/ : les personnages du monde).
+  const RACINE=path.dirname(INDEX), TYPES={'.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json'};
+  const srv=http.createServer((q,r)=>{const u=decodeURIComponent((q.url||'/').split('?')[0]);
+    if(/^\/3d\/[\w\/.-]+$/.test(u)&&!u.includes('..')){const f=path.join(RACINE,u);if(fs.existsSync(f)&&fs.statSync(f).isFile()){r.setHeader('content-type',TYPES[path.extname(f)]||'application/octet-stream');return r.end(fs.readFileSync(f))}r.statusCode=404;return r.end()}
+    r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:(gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]).concat(extra||[])});
   const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));

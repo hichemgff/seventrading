@@ -7,7 +7,7 @@ const {p,errs,fin}=await ouvrir(8460+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
 await empireGros(p);
 await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'eyniss.bouzned@gmail.com'}});
-const etats=[['accueil',"switchView('home')"],['tableau de bord',"switchView('dashboard')"],['objectifs',"switchView('goals')"],
+const etats=[['accueil',"switchView('home')"],['tableau de bord',"switchView('dashboard')"],['objectifs',"switchView('goals')"],['dictionnaire',"switchView('dico')"],
   ['compta',"switchView('compta-global')"],['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
   ['discipline',"switchView('risk')"],['calendrier',"switchView('calendar')"],['empire',"switchView('empire')"],['macro',"switchView('macro')"],
   ['comparateur',"switchView('comparateur');cpfAller('liste')"],['guides',"switchView('comparateur');cpfAller('guides')"],

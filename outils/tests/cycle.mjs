@@ -16,15 +16,17 @@ const poser=(gain,retraits,extra)=>p.evaluate(([gain,retraits,extra])=>{
     funded:{target:300,phaseTotal:1500,days:jours,retraits:retraits.map((m,i)=>({id:'r'+i,date:'2026-09-2'+i,montant:m}))},challenge:{target:1500,days:[]}},extra||{});
   applyPhase('funded');switchView('dashboard');
 },[gain,retraits,extra||null]);
+// La carte (outils/comptes/) : le solde, puis les trois instruments (l'étape et sa cible, le reste,
+// le retirable), la ligne du cycle, le cadran (son avancement, et la phrase sous le P&L).
 const lire=()=>p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="TPT-T"]');if(!c)return null;
-  const cells=[...c.querySelectorAll('.acc-target-cell')].map(e=>e.textContent.replace(/\s+/g,' ').trim());
+  const cells=['Solde '+c.querySelector('.cpt-solde b').textContent].concat([...c.querySelectorAll('.cpt-k')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));
   const r=c.getBoundingClientRect();
-  return {boss:(c.querySelector('.acc-boss')||{}).textContent||'',cells,meta:(c.querySelector('.acc-target-meta')||{}).textContent||'',
-    fill:parseFloat(c.querySelector('.acc-target-fill').style.width),ring:(c.querySelector('.v7-ring text')||{}).textContent||'',h:Math.round(r.height),w:Math.round(r.width)}});
+  return {boss:(c.querySelector('.acc-boss')||{}).textContent||'',cells,meta:(c.querySelector('.cpt-ln')||{}).textContent||'',
+    fill:+c.dataset.pct,ring:(c.querySelector('.cpt-ce em')||{}).textContent||'',h:Math.round(r.height),w:Math.round(r.width)}});
 await poser(2754,[987],{buffer:1500});await p.waitForTimeout(900);
 let r=await lire();
 ok(r&&/Payout n°2/.test(r.cells[1])&&/27,487/.test(r.cells[1])&&/720/.test(r.cells[2]),'buffer passé, payout retiré : objectif « Payout n°2 » $27,487, reste $720 ('+r.cells.join(' | ')+')');
-ok(Math.round(r.fill)===27&&r.ring==='27%','l’anneau suit le payout en cours : '+r.ring);
+ok(Math.round(r.fill)===27&&/^27 %/.test(r.ring),'le cadran suit le payout en cours : '+r.ring);
 ok(!r.boss,'pas de mode boss à 27 %');
 ok(/Buffer ✓/.test(r.meta)&&/Retirable \$267/.test(r.meta),'ligne du bas : '+r.meta);
 await p.screenshot({path:S+'shots/cycle_payout.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
@@ -33,27 +35,38 @@ await poser(3300,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire()
 ok(/Payout dans\s*\$174/.test(r.boss)&&!/%/.test(r.boss),'mode boss en route : « '+r.boss+' »');
 // Payout disponible : l'anneau se valide, pas de mode boss
 await poser(3700,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(r.ring==='✓'&&/dispo/i.test(r.cells[2])&&!r.boss&&/Payout n°2 dispo/.test(r.meta),'payout disponible : ✓, « '+r.meta+' », pas de mode boss '+JSON.stringify([r.ring,r.cells[2],r.boss]));
+ok(/^✓/.test(r.ring)&&/dispo/i.test(r.cells[2])&&!r.boss&&/Payout n°2 dispo/.test(r.meta),'payout disponible : ✓, « '+r.meta+' », pas de mode boss '+JSON.stringify([r.ring,r.cells[2],r.boss]));
 // Après le retrait, le cycle repart vers le payout n°3
 await poser(3700,[987,1200],{buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/Payout n°3/.test(r.cells[1])&&r.ring!=='✓','après le retrait : cap sur le payout n°3 ('+r.ring+')');
+ok(/Payout n°3/.test(r.cells[1])&&!/^✓/.test(r.ring),'après le retrait : cap sur le payout n°3 ('+r.ring+')');
 // Avant le buffer
 await poser(1300,[],{buffer:1500});await p.waitForTimeout(700);r=await lire();
 ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1])&&/Buffer dans\s*\$200/.test(r.boss),'avant le buffer : « '+r.cells[1]+' », boss « '+r.boss+' »');
 // Payout visé saisi
 await poser(2754,[987],{payoutVise:2000,buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/28,500/.test(r.cells[1])&&r.ring==='13%','payout visé de $2,000 : objectif $28,500, anneau '+r.ring);
-// Sans buffer saisi : aucune étape buffer (choix de l'utilisateur)
+ok(/28,500/.test(r.cells[1])&&/^13 %/.test(r.ring),'payout visé de $2,000 : objectif $28,500, cadran '+r.ring);
+// Sans buffer saisi : la règle de la firme (comparateur) — Take Profit Trader PRO : buffer = drawdown, 1 500 $ sur un 25K
 await poser(1300,[]);await p.waitForTimeout(700);r=await lire();
-ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss)&&/Payout n°1/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'sans buffer : cap sur le payout n°1 ('+r.cells.join(' | ')+' · '+r.meta+')');
-await poser(973,[104]);await p.waitForTimeout(700);r=await lire();
-ok(!/Buffer/.test(r.cells.join(' ')+r.meta)&&/Payout n°2/.test(r.meta),'sans buffer, après un payout : « '+r.meta+' » ('+r.cells.join(' | ')+')');
+ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'sans buffer saisi : la règle de TPT (buffer $1,500) ('+r.cells.join(' | ')+' · '+r.meta+')');
+// Le cas de l'utilisateur : +2 902 $, 987 $ retirés (609 + 378), solde 26 915 $ → retirable 415 $ (au-dessus des 1 500 $)
+await poser(2902,[609,378]);await p.waitForTimeout(700);r=await lire();
+const pv=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="TPT-T"]');return (c.querySelector('.cpt-pl')||{}).textContent||''});
+ok(/26,915/.test(r.cells[0])&&r.cells.some(x=>/Retirable\s*\$415/.test(x))&&/1,915/.test(pv),'TPT 25K, solde $26,915 : retirable $415, anneau '+pv+' ('+r.cells.join(' | ')+')');
+// 0 saisi : aucun buffer, choisi (aucune étape buffer)
+await poser(1300,[],{buffer:0});await p.waitForTimeout(700);r=await lire();
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss)&&/Payout n°1/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'buffer à 0 : cap sur le payout n°1 ('+r.cells.join(' | ')+' · '+r.meta+')');
+await poser(973,[104],{buffer:0});await p.waitForTimeout(700);r=await lire();
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta)&&/Payout n°2/.test(r.meta),'buffer à 0, après un payout : « '+r.meta+' » ('+r.cells.join(' | ')+')');
+// Une firme sans règle de buffer : rien
+await poser(1300,[],{propFirm:'Firme inconnue',displayName:'Inconnue 25K'});await p.waitForTimeout(700);r=await lire();
+ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss),'firme sans règle : aucune étape buffer ('+r.cells.join(' | ')+')');
 await p.screenshot({path:S+'shots/cycle_sansbuffer.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
 // La carte garde sa taille
 // Apex : le payout dispo est le vrai montant, et repart après un retrait
 await poser(2400,[],{propFirm:'Apex',displayName:'Apex 25K'});await p.waitForTimeout(700);r=await lire();
 ok(/Payout dispo : \$1,300/.test(r.meta)||/1,300/.test(r.meta),'Apex : « '+r.meta+' »');
 await poser(2400,[1300],{propFirm:'Apex',displayName:'Apex 25K'});await p.waitForTimeout(700);r=await lire();
-ok(!/Payout dispo/.test(r.meta)&&r.ring!=='✓','Apex après retrait : la course repart ('+r.meta+')');
+ok(!/Payout dispo/.test(r.meta)&&!/^✓/.test(r.ring),'Apex après retrait : la course repart ('+r.meta+')');
+ok(r.h===599&&r.w===320,'la carte garde sa taille : '+r.w+'×'+r.h);
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));
 await fin();

@@ -667,14 +667,14 @@ await p.waitForFunction(()=>document.querySelectorAll('#eq .eq-src.ok').length==
 
 // ══════════ 3. L'écran ══════════
 const s0=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:e.classList.contains('on'),pos:getComputedStyle(e).position,z:+getComputedStyle(e).zIndex,
-  tuiles:document.querySelectorAll('#eq .eq-t').length,lock:document.querySelectorAll('#eq .eq-t.eq-lock').length,segs:document.querySelectorAll('#eq .eq-seg').length,segL:document.querySelectorAll('#eq .eq-seg.lock').length,
+  tuiles:document.querySelectorAll('#eq .eq-t').length,lock:document.querySelectorAll('#eq .eq-t.eq-lock').length,segs:document.querySelectorAll('#eq .eq-seg').length,segL:document.querySelectorAll('#eq .eq-seg.lock').length,strokeL:[...new Set([...document.querySelectorAll('#eq .eq-seg.lock')].map(g=>getComputedStyle(g.querySelector('path')).stroke))],
   segC:[...document.querySelectorAll('#eq .eq-seg.conseil')].map(g=>g.className.baseVal.match(/f-(\w+)/)[1]+':'+getComputedStyle(g.querySelector('path')).stroke+':'+g.getAttribute('data-tip')),tConseil:document.querySelectorAll('#eq .eq-t.conseil').length,
   ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.body).overflow,date:document.querySelector('#eq .eq-date span').textContent,
   srcs:[...document.querySelectorAll('#eq .eq-src')].map(s=>s.className.split(' ')[1]+':'+s.textContent),titles:document.querySelectorAll('#eq [title]').length,
   selects:document.querySelectorAll('#eq select').length,cases:[...document.querySelectorAll('#eq input[type=checkbox]')].length}});
 ok(s0.on&&s0.pos==='fixed'&&s0.z>=2000&&!s0.ancien,'l’écran s’ouvre en plein écran, au-dessus de l’app');
 ok(s0.tuiles===12&&s0.lock===2&&s0.tConseil===1&&s0.segs===12&&s0.segL===2,'douze paramètres : 9 tuiles notées, la branche en conseil, 2 verrouillées ; la roue garde ses 12 segments, dont 2 au cadenas');
-ok(s0.segC.length===1&&/^comptes:rgb\(228, 231, 236\):Branche de l'arbre · tes comptes : un conseil, non noté — attends T2 → T4$/.test(s0.segC[0]),'la roue : la branche en segment neutre, dans « Tes comptes » (« '+(s0.segC[0]||'').split(':').slice(2).join(':')+' »)');
+ok(s0.segC.length===1&&s0.strokeL.length===1&&s0.segC[0]==='comptes:'+s0.strokeL[0]+":Branche de l'arbre · tes comptes : un conseil, non noté — attends T2 → T4",'la roue : la branche en segment neutre, dans « Tes comptes » (« '+(s0.segC[0]||'').split(':').slice(2).join(':')+' »)');
 ok(/Aujourd’hui/.test(s0.date)&&/mercredi 14 octobre/.test(s0.date),'la journée : '+s0.date);
 ok(s0.scroll==='hidden','la page derrière ne défile plus');
 ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cinq sources au vert : '+s0.srcs.join(' | '));

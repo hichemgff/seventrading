@@ -8,7 +8,7 @@ await p.route(/flag-icons/,r=>r.continue());
 await empireGros(p);
 await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'eyniss.bouzned@gmail.com'}});
 const etats=[['accueil',"switchView('home')"],['accueil 1 compte',"switchView('home');a2Filtre&&a2Filtre('li')"],['challenges',"switchView('dashboard');openPhase('challenge')"],['financés',"switchView('dashboard');openPhase('funded')"],
- ['objectifs',"switchView('goals')"],['compta',"switchView('compta-global')"],['mois',"switchView('compta-mensuel')"],['stats',"switchView('stats')"],['cycles',"switchView('sim')"],
+ ['objectifs',"switchView('goals')"],['dictionnaire',"switchView('dico')"],['dico fiche',"switchView('dico');dicoOuvrir('cpi')"],['compta',"switchView('compta-global')"],['mois',"switchView('compta-mensuel')"],['stats',"switchView('stats')"],['cycles',"switchView('sim')"],
  ['coffre',"switchView('payout')"],['discipline',"switchView('risk')"],['calendrier',"switchView('calendar')"],['empire',"switchView('empire')"],['macro',"switchView('macro')"],
  ['commu',"switchView('commu')"],['comparateur',"switchView('comparateur');cpfAller('liste')"],['comparaison',"switchView('comparateur');cpfAller('liste');var O=cpfOffres('eval');cpf.sel=[O[0].id,O[3].id];cpfModal(true)"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],

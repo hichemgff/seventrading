@@ -21,7 +21,7 @@ const ferme=()=>p.evaluate(()=>{
   document.documentElement.classList.remove('cpf-bloque');
 });
 const etats=[];
-const vues=['home','dashboard','goals','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
+const vues=['home','dashboard','goals','dico','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
 etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
 etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);
@@ -49,7 +49,7 @@ etats.push(['mode trading',"mtOuvrir()"]);
 etats.push(['mode trading bibliothèque',"mtOuvrir();mtBibOuvrir()"]);
 etats.push(['mode trading blocs ajoutés',"mtOuvrir();['vix','cpi','fg','secteurs','relatif','ndxlg'].forEach(function(i){mtBibAjouter(i)})"]);
 // L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
-etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";document.querySelector('#acc2 .a2o').scrollIntoView()"]);
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";(document.querySelector('#acc2 .a2o')||document.querySelector('#obj-acc')).scrollIntoView()"]);
 const bilan=[];
 let n=0;
 for(const [nom,js] of etats){
