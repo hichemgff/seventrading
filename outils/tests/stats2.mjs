@@ -6,7 +6,10 @@
 // taille après une perte, perte max du jour, horaires de la Discipline, règle de constance), puis à l'écran ;
 // les seuils d'échantillon ; la période qui pilote tout et sa jumelle ; dédoublonnage des comptes linkés,
 // heure de Paris ; le clavier ; rien de natif, aucun title, rien ne déborde, cibles de 40 px au doigt,
-// mouvement réduit.
+// mouvement réduit. Et le style d'Apple venu de main : le pupitre au verre du site et son mot géant (le seul de la
+// page), l'anneau d'Activité de la réussite et des issues, les plaques sans liseré, lueur ni mot géant, aucune matière
+// certificat, le vert et le rouge seulement pour un gain ou une perte (aucun texte vert sans chiffre, aucun point
+// d'état, aucun liseré), les barres de Swift Charts sans cercle autour de la meilleure ni de la pire colonne.
 //   node stats2.mjs [1440 900]   puis   node stats2.mjs 390 844   et   node stats2.mjs 360 740
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440), H=+(process.argv[3]||900);
@@ -178,20 +181,26 @@ const org=await p.evaluate(()=>{const h=document.getElementById('st2');
 ok(org.casse==='non'&&['st2-dock,st2-verdict,st2-faire,st2-rub','st2-tete,st2-dock,st2-verdict,st2-faire,st2-rub'].includes(org.enf.join()),'dans l’ordre : la barre, l’essentiel, le mot du coach, la rubrique ('+org.enf.join(', ')+')');
 ok(org.rub.join()==='st2-gain'&&org.panel==='tabpanel'&&org.lab==='st2-tab-gain','une seule rubrique ouverte, « Est-ce que je gagne ? » par défaut (tabpanel)');
 ok(org.h1===1&&org.h2,'un seul h1, chaque section a son h2');
+// Les plaques au style Apple : ni liseré du haut, ni lueur, ni sol, ni mot géant (un seul mot géant : celui du pupitre).
+ok(await p.evaluate(()=>{const P=[...document.querySelectorAll('#st2 .st2-pl,#st2 .st2-bloc,#st2 .st2-ct')];
+  return P.length>0&&!document.querySelector('#st2 .st2-pl-dec,#st2 .st2-pl .mot,#st2 .st2-s-fond,#st2 .st2-s-live')&&document.querySelectorAll('#st2 .st2-s-mot').length===1
+    &&P.every(s=>['::before','::after'].every(ps=>{const b=getComputedStyle(s,ps);return b.content==='none'||b.display==='none'}))}),'plaques, blocs et cartes au style Apple : ni liseré, ni lueur, ni mot géant (un seul, celui du pupitre)');
 
-// 3. Les onglets des rubriques : un tablist, une question chacun, la réponse en point de couleur.
+// 3. Les onglets des rubriques : un tablist (le sélecteur segmenté d'Apple), une question chacun, la réponse dans le
+// libellé accessible (plus de point de couleur : le vert ne dit qu'un gain).
 const tabs=await p.evaluate(()=>{const D=window._st2D, l=[...document.querySelectorAll('#st2 .st2-nav [role=tab]')];
   return {list:document.querySelector('#st2 .st2-nav-in').getAttribute('role'),n:l.length,
     ids:l.map(b=>b.getAttribute('data-rub')).join(),txt:l.map(b=>b.textContent.trim()).join('|'),
     sel:l.filter(b=>b.getAttribute('aria-selected')==='true').map(b=>b.id),ti:l.map(b=>b.tabIndex).join(),
     ctrl:l.every(b=>b.getAttribute('aria-controls')==='st2-rub'),
     lab:l.map(b=>b.getAttribute('aria-label')),
-    pts:l.every(b=>{const V=st2RubVerdict(D,b.getAttribute('data-rub'));return b.querySelector('.st2-nav-pt').classList.contains('st2-pt-'+V.ton)&&b.getAttribute('aria-label')===st2RubDe(b.getAttribute('data-rub')).tab+' : '+V.court}),
-    // le point garde sa couleur sur l'onglet choisi comme sur les autres
-    coul:l.every(b=>{const V=st2RubVerdict(D,b.getAttribute('data-rub'));return getComputedStyle(b.querySelector('.st2-nav-pt')).backgroundColor===({pos:'rgb(48, 209, 88)',neg:'rgb(255, 69, 58)',nul:'rgb(255, 159, 67)',vide:'rgb(72, 72, 77)'})[V.ton]})}});
+    labOk:l.every(b=>{const V=st2RubVerdict(D,b.getAttribute('data-rub'));return b.getAttribute('aria-label')===st2RubDe(b.getAttribute('data-rub')).tab+' : '+V.court}),
+    // aucun point d'état ni rien de vert, de rouge ou d'orange dans les onglets
+    sansPt:!document.querySelector('#st2 .st2-nav .st2-nav-pt')&&l.every(b=>[b,...b.querySelectorAll('*')].every(e=>{const c=getComputedStyle(e);
+      return ![c.backgroundColor,c.color].some(x=>/rgb\((48, 209, 88|255, 69, 58|255, 159, 67)\)/.test(x))}))}});
 ok(tabs.list==='tablist'&&tabs.n===5&&tabs.ids===RUBS.join(),'cinq onglets dans un tablist : '+tabs.txt);
 ok(tabs.sel.join()==='st2-tab-gain'&&tabs.ti==='0,-1,-1,-1,-1'&&tabs.ctrl,'un seul onglet sélectionné, tabindex itinérant, aria-controls');
-ok(tabs.pts&&tabs.coul,'chaque onglet dit sa réponse : point de couleur (onglet choisi compris) et libellé accessible ('+tabs.lab.join(' · ')+')');
+ok(tabs.labOk&&tabs.sansPt,'chaque onglet dit sa réponse dans son libellé accessible, sans point de couleur ('+tabs.lab.join(' · ')+')');
 const pil=await p.evaluate(()=>{const on=document.querySelector('#st2 .st2-nav button.on'),pl=document.querySelector('#st2 .st2-nav-pil');const m=(pl.style.transform||'').match(/translateX\(([-\d.]+)px\)/);
   return !!on&&!!m&&Math.abs(+m[1]-on.offsetLeft)<1.5&&Math.abs(parseFloat(pl.style.width)-on.offsetWidth)<1.5});
 ok(pil,'la pastille se pose sous l’onglet choisi');
@@ -215,13 +224,17 @@ ok(await p.evaluate(()=>[...document.querySelectorAll('#st2-verdict .st2-k i.st2
 const pu=await p.evaluate(()=>{const v=document.getElementById('st2-verdict'),D=window._st2D,E=D.EJ,E0=D.EJ0,Sr=D._sr;
   const net=v.querySelector('.st2-net'),chip=v.querySelector('.st2-s-cmp'),c=getComputedStyle(net).color;
   const cb=[...v.querySelectorAll('.st2-cb i')],tr=cb.filter(i=>/\b(g|p|z)\b/.test(i.className));
-  return {salle:v.classList.contains('st2-salle'),fond:['sol','halo','rayon'].every(k=>v.querySelector('.st2-s-fond .'+k)),live:!!v.querySelector('.st2-s-live'),
+  const an=v.querySelector('.st2-k-an.ap-an'), arcs=an?[...an.querySelectorAll('circle.ap-an-v')]:[], Et=D.T.length?D.ET:D.EJ;
+  return {salle:v.classList.contains('st2-salle'),decor:!!v.querySelector('.st2-s-fond,.st2-s-live,.sol,.halo,.rayon'),
+    anneau:!!an&&!an.querySelector('line')&&arcs.length===[Et.g,Et.p,Et.n-Et.g-Et.p].filter(x=>x>0).length&&arcs.every(a=>/ap-t-(pos|neg|ora)/.test(a.getAttribute('class'))),
+    parts:arcs.map(a=>(a.getAttribute('class').match(/ap-t-(\w+)/)||[])[1]).join('+'),
     mot:(v.querySelector('.st2-s-mot')||{}).textContent,net:+net.dataset.v,E:E.net,coul:c,
     chip:chip?chip.textContent:'',chipCl:chip?chip.className:'',d:E.net-E0.net,attendu:ST2_F.usd(E.net-E0.net),
     verdict:(v.querySelector('h2.st2-ve-v')||{}).textContent,
     cols:Sr.cols.length,cb:cb.length,tr:tr.length,jours:Sr.cols.filter(o=>o.n>0).length,J:D.J.length,
     ligne:!!v.querySelector('.st2-sc svg path.ligne'),gh:!!v.querySelector('.st2-sc svg path.gh'),J0:(D.J0||[]).length}});
-ok(pu.salle&&pu.fond&&pu.live&&pu.mot==='30 jours','le pupitre en salle de contrôle, le mot de la période « '+pu.mot+' »');
+ok(pu.salle&&!pu.decor&&pu.mot==='30 jours','pupitre au style Apple : le verre du site et le mot de la période « '+pu.mot+' », ni sol, ni halo, ni faisceau, ni point « en direct »');
+ok(pu.anneau,'trades gagnants : l’anneau d’Activité, en parts pleines ('+pu.parts+'), sans cran');
 ok(Math.abs(pu.net-pu.E)<0.005&&(pu.E>0?/48, 209, 88/.test(pu.coul):pu.E<0?/255, 69, 58/.test(pu.coul):/255, 182, 107/.test(pu.coul)),'net du pupitre = D.EJ.net ('+pu.net+'), en '+(pu.E>0?'vert':pu.E<0?'rouge':'orange'));
 ok(pu.chip.includes(pu.attendu)&&(Math.abs(pu.d)<50||(pu.d>0?/mieux/:/moins/).test(pu.chipCl))&&/(▲|▼)/.test(pu.chip),'écart à la jumelle : '+pu.chip.trim());
 ok(/^Tu (progresses|recules|tiens ton niveau)\.$/.test(pu.verdict)||/Première|trop courte/.test(pu.verdict),'la phrase du verdict : « '+pu.verdict+' »');
@@ -344,9 +357,11 @@ const dg=await p.evaluate(()=>{
     const bars=[...g.querySelectorAll('.st2-dg-c>i.p,.st2-dg-c>i.n')];
     const petites=bars.filter(b=>b.getBoundingClientRect().height<2.9).length;
     const arr=bars.every(b=>{const c=getComputedStyle(b),p=b.classList.contains('p');
-      const loin=parseFloat(p?c.borderTopLeftRadius:c.borderBottomLeftRadius), pres=parseFloat(p?c.borderBottomLeftRadius:c.borderTopLeftRadius);return loin>=5&&pres<=1.5});
+      const loin=parseFloat(p?c.borderTopLeftRadius:c.borderBottomLeftRadius), pres=parseFloat(p?c.borderBottomLeftRadius:c.borderTopLeftRadius);return loin>=3.5&&loin<=4.5&&pres<=1.5});
     const cale=bars.every(b=>{const r=b.getBoundingClientRect();return b.classList.contains('p')?Math.abs(r.bottom-zr.top)<2.5:Math.abs(r.top-zr.top)<2.5});
-    out[sel]={zero:!!z&&parseFloat(getComputedStyle(z).borderTopWidth)>=1,ys,petites,arr,cale};
+    const top=g.querySelector('.st2-dg-c>i.top'), pire=g.querySelector('.st2-dg-c>i.pire');
+    out[sel]={zero:!!z&&parseFloat(getComputedStyle(z).borderTopWidth)>=1,ys,petites,arr,cale,
+      top:top?getComputedStyle(top).outlineStyle:'',pire:pire?getComputedStyle(pire).outlineStyle:''};
   });
   const ax=[...document.querySelectorAll('#st2-quand .st2-ho-ax span:not(.mi)')].map(e=>e.textContent);
   const D=window._st2D, Q=(innerWidth<=640||ST2.horl==='60')?3600:900;
@@ -354,7 +369,8 @@ const dg=await p.evaluate(()=>{
   out.ax=ax;out.heures=h1-h0+1;
   out.paris=D.T.every(t=>t.pSec===((coachSec(t.t0)+7*3600)%86400));return out});
 const H1=dg['#st2-quand .st2-ho-gr'], J1=dg['#st2-quand .st2-jw-gr'];
-ok(H1&&H1.zero&&H1.ys.includes('$0')&&!H1.petites&&H1.arr&&H1.cale,'horloge : zéro net, graduations ('+(H1&&H1.ys.join(' '))+'), barres à l’échelle posées sur le zéro');
+ok(H1&&H1.zero&&H1.ys.includes('$0')&&!H1.petites&&H1.arr&&H1.cale,'horloge : zéro net, graduations ('+(H1&&H1.ys.join(' '))+'), barres à l’échelle (arrondies de 4 px loin du zéro) posées sur le zéro');
+ok(H1&&J1&&[H1.top,H1.pire,J1.top,J1.pire].every(x=>!/solid|dashed|dotted|double/.test(x)),'horloge et jours : ni cercle sur la meilleure colonne, ni sur la pire (le style Apple)');
 ok(dg.ax.length===dg.heures||(W<=640&&dg.ax.length>=Math.ceil(dg.heures/2)),'horloge : les heures sur l’axe ('+dg.ax.join(' ')+')');
 ok(J1&&J1.zero&&J1.ys.includes('$0')&&!J1.petites&&J1.arr&&J1.cale,'jours de la semaine : le même langage');
 ok(dg.paris,'chaque trade est placé à l’heure de Paris (+7 h depuis Chicago)');
@@ -385,6 +401,16 @@ const vc=await p.evaluate(()=>{const D=window._st2D, C=st2Constance(D);
 ok(vc.r.length===3&&/Challenge/.test(vc.r[0])&&/Financé/.test(vc.r[1])&&/Live/.test(vc.r[2])&&vc.pf>=3,'comptes : 3 anneaux ('+vc.r.join(' · ')+'), '+vc.pf+' prop firms');
 ok(JSON.stringify(vc.cs)===JSON.stringify(vc.att)&&vc.hors===0,'règle de constance : les comptes en cours de la période, leur part de la meilleure journée ('+(vc.cs.join(' · ')||'aucun')+')');
 ok(vc.lg===0,'aucun logo de firme étiré');
+// Les anneaux d'issue : l'anneau d'Activité d'Apple (apAnneau), sans pointillés ; leur cœur (le pourcentage, « N en
+// cours », « Aucun … ») tient dans le disque libre sous l'arc.
+const anx=await p.evaluate(()=>[...document.querySelectorAll('#st2-comptes .st2-ring')].map(r=>{
+  const a=r.querySelector('.ap-an'), c=a&&a.querySelector('.ap-an-c');if(!a)return {ok:false,n:'sans anneau d’Activité'};
+  const q=a.getBoundingClientRect(), cx=q.left+q.width/2, cy=q.top+q.height/2, cir=a.querySelector('circle.ap-an-p');
+  const ep=+(cir&&cir.getAttribute('stroke-width'))||12, rin=(50-ep)/50*q.width/2;
+  const pointilles=[...a.querySelectorAll('circle.ap-an-p')].some(x=>{const d=getComputedStyle(x).strokeDasharray;return d&&d!=='none'});
+  let loin=0;if(c)[...c.children].forEach(e=>{const b=e.getBoundingClientRect();[[b.left,b.top],[b.right,b.top],[b.left,b.bottom],[b.right,b.bottom]].forEach(([x,y])=>{loin=Math.max(loin,Math.hypot(x-cx,y-cy))})});
+  return {ok:!pointilles&&!!c&&loin<=rin+1,n:((r.querySelector('.st2-ring-l')||{}).textContent||'').split(' ')[0],loin:Math.round(loin),rin:Math.round(rin)}}));
+ok(anx.length===3&&anx.every(x=>x.ok),'anneaux d’issue : l’anneau d’Activité, sans pointillés, le cœur dans le disque sous l’arc ('+anx.map(x=>x.n+' '+x.loin+' / '+x.rin+' px').join(' · ')+')');
 
 // 9. Le détail se déplie (souris et clavier), et se souvient.
 await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(200);
@@ -609,7 +635,7 @@ await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-rub="quand"]').
 const anc=await p.evaluate(()=>{const s=document.getElementById('st2-quand').getBoundingClientRect(),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:s.top,b:b.bottom}});
 ok(anc.s>=anc.b+6&&anc.s<=anc.b+40,'un onglet amène sa rubrique juste sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
 
-// 23. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, la matière du certificat.
+// 23. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, le style Apple.
 for(const id of RUBS){
   await p.evaluate(id=>{window.__ouvrir(id);document.querySelectorAll('#st2-'+id+' [data-det][aria-expanded="false"]').forEach(b=>b.click());window.scrollTo(0,0)},id);await p.waitForTimeout(300);
   const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-nav,.a2-rail,[data-st2-rail],.st2-s-fond,.st2-s-mot,.st2-pl-dec')})
@@ -654,17 +680,32 @@ for(const id of RUBS){
     document.querySelectorAll('#st2 *').forEach(e=>{if(e.closest('.jd-flogo,.st2-or'))return;voir(e);voir(e,'::before');voir(e,'::after')});
     return {bad:[...new Set(bad)],maxA:maxA.toFixed(2)}});
   ok(!pal.bad.length,id+' : palette (graphiques pleins, vert profond ≤ '+pal.maxA+' ailleurs, aucun blanc en accent, aucun or plein)'+(pal.bad.length?' : '+pal.bad.slice(0,8).join(' | '):''));
-  const cert=await p.evaluate(()=>{
+  // Plus de matière certificat (le style Apple, choix de l'utilisateur : la matière certificat — fond noir, lueur verte ou
+  // rouge dans le coin — « à laisser que pour les cards challenge certificat ») ; le vert et le rouge ne disent qu'un gain
+  // ou une perte : aucun texte vert ou rouge sans chiffre, aucun point d'état, aucun liseré, aucune bordure colorée.
+  const ap=await p.evaluate(()=>{
     const rgba=s=>(String(s).match(/rgba?\([^)]+\)/g)||[]).map(x=>{const v=x.replace(/rgba?\(|\)/g,'').split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}});
-    const teinte=c=>{const mx=Math.max(c.r,c.g,c.b),mn=Math.min(c.r,c.g,c.b);if(mx-mn<40)return '';return c.g===mx&&c.g-c.r>60?'vert':c.r===mx&&c.r-c.g>60?'rouge':''};
-    const bad=[];let n=0;
-    document.querySelectorAll('#st2 *').forEach(e=>{const c=getComputedStyle(e);if(!/radial-gradient/.test(c.backgroundImage))return;
-      const t=rgba(c.backgroundImage).find(x=>x.a>=.1&&teinte(x));if(!t||!e.offsetParent)return;n++;
-      [e,...e.querySelectorAll('*')].forEach(x=>{if(x.closest('.jd-flogo'))return;const txt=[...x.childNodes].some(k=>k.nodeType===3&&k.textContent.trim());const ic=x.tagName==='svg';
-        if(!txt&&!ic)return;const k=getComputedStyle(x);if(k.display==='none'||!x.getClientRects().length)return;
-        const col=rgba(k.color)[0];if(col&&teinte(col))bad.push((e.className||e.tagName).toString().slice(0,26)+' › '+(x.textContent.trim()||x.tagName).slice(0,22)+' '+k.color)})});
-    return {n,bad:[...new Set(bad)]}});
-  ok(!cert.bad.length,id+' : sur la matière du certificat ('+cert.n+'), texte, chiffres et icônes en blanc'+(cert.bad.length?' : '+cert.bad.slice(0,6).join(' | '):''));
+    const teinte=c=>{if(!c)return '';const mx=Math.max(c.r,c.g,c.b),mn=Math.min(c.r,c.g,c.b);if(mx-mn<40)return '';return c.g===mx&&c.g-c.r>60?'vert':c.r===mx&&c.r-c.g>60?'rouge':''};
+    const GAIN=/[▲↑+∞]|\d|validé|payé|gagn|positi|réussi|atteint|avance|respect|vert|tenu|parfait|rentable|hausse|au-dessus/i;
+    const PERTE=/[▼↓−-]|\d|cramé|perd|négati|manqué|rouge|baisse|en dessous|perte|stop|liquid|danger/i;
+    const nom=e=>((e.getAttribute&&e.getAttribute('class'))||e.tagName).toString().slice(0,30);
+    const cert=[], acc=[];
+    document.querySelectorAll('#st2 *').forEach(e=>{if(e.closest('.jd-flogo')||!e.getClientRects().length)return;const c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||+c.opacity<.15)return;
+      if(/radial-gradient/.test(c.backgroundImage)&&rgba(c.backgroundImage).some(x=>x.a>=.1&&teinte(x)))cert.push(nom(e));
+      if(e instanceof SVGElement)return;
+      const own=[...e.childNodes].filter(k=>k.nodeType===3).map(k=>k.nodeValue).join('').trim(), t=teinte(rgba(c.color)[0]);
+      if(own&&t&&!(t==='vert'?GAIN:PERTE).test(own)&&!/^[+−\-]?[$€%.,\u202f\s]?$/.test(own))acc.push('texte '+t+' sans chiffre « '+own.slice(0,30)+' »');
+      const r=e.getBoundingClientRect();
+      // (le point d'une courbe dit le gain ou la perte de sa valeur : il n'est pas un point d'état)
+      if(Math.abs(r.width-r.height)<2&&r.width<=14&&parseFloat(c.borderTopLeftRadius)>=r.width*.35&&teinte(rgba(c.backgroundColor)[0])&&!e.closest('.st2-sc,.st2-co-gr'))acc.push('point d’état '+nom(e));
+      const bords=['Top','Right','Bottom','Left'].filter(k=>(parseFloat(c['border'+k+'Width'])||0)>=.8&&c['border'+k+'Style']!=='none'&&teinte(rgba(c['border'+k+'Color'])[0]));
+      if(bords.length)acc.push('bordure '+bords.join('+').toLowerCase()+' colorée '+nom(e));
+      ['::before','::after'].forEach(ps=>{const q=getComputedStyle(e,ps);if(q.content==='none'||q.display==='none')return;const h=parseFloat(q.height)||0,w=parseFloat(q.width)||0;
+        if(h>0&&h<=3.5&&w>=Math.min(60,r.width*.5)&&teinte(rgba(q.backgroundColor)[0]))acc.push('liseré '+ps+' '+nom(e))});
+    });
+    return {cert:[...new Set(cert)],acc:[...new Set(acc)]}});
+  ok(!ap.cert.length,id+' : aucune matière certificat (lueur verte ou rouge)'+(ap.cert.length?' : '+ap.cert.slice(0,6).join(' | '):''));
+  ok(!ap.acc.length,id+' : le vert et le rouge ne disent qu’un gain ou une perte (ni texte sans chiffre, ni point d’état, ni liseré, ni bordure colorée)'+(ap.acc.length?' : '+ap.acc.slice(0,6).join(' | '):''));
   ok(await p.evaluate(()=>!document.querySelector('#view-stats [title],#view-stats select,#view-stats input,#view-stats textarea')),id+' : aucun title, rien de natif');
 }
 
@@ -751,10 +792,10 @@ await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(
 const pe=await p.evaluate(()=>{const v=document.getElementById('st2-verdict');const lec=[...v.querySelectorAll('.st2-ks4 .st2-k-l')].map(e=>e.textContent);
   const tab=document.getElementById('st2-tab-edge');const regu=document.querySelector('#st2-b-regu p.st2-lec').textContent;
   st2Onglet('erreurs');const rep=document.querySelector('#st2-erreurs p.st2-rep').textContent;st2Onglet('edge');const eq=document.querySelector('#st2-b-equation p.st2-lec').textContent;
-  return {lec,lab:tab.getAttribute('aria-label'),pt:tab.querySelector('.st2-nav-pt').className,regu,rep,eq,faire:document.querySelector('#st2-faire .st2-ct.faire').textContent,ech:!!document.querySelector('#st2-b-equation .st2-ech'),
+  return {lec,lab:tab.getAttribute('aria-label'),regu,rep,eq,faire:document.querySelector('#st2-faire .st2-ct.faire').textContent,ech:!!document.querySelector('#st2-b-equation .st2-ech'),
     vert:!!v.querySelector('.st2-ks4 .st2-k-l :is(.st2-up,.st2-dn)'),ton:document.getElementById('st2-edge').classList.contains('t-vide')}});
 ok(/^Trop peu de trades pour conclure \(6\)/.test(pe.lec[0])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[1])&&/sur 6 trades : à confirmer\.$/.test(pe.lec[2])&&!pe.vert,'6 trades : l’essentiel ne conclut pas (« '+pe.lec[0]+' », « '+pe.lec[1]+' »), aucune lecture en couleur');
-ok(/trop tôt pour juger/.test(pe.lab)&&/st2-pt-vide/.test(pe.pt)&&/Trop peu de trades pour conclure/.test(pe.eq)&&pe.ech&&pe.ton,'l’onglet Edge : « '+pe.lab+' », point gris, la rubrique au ton neutre, l’équation « à confirmer »');
+ok(/trop tôt pour juger/.test(pe.lab)&&/Trop peu de trades pour conclure/.test(pe.eq)&&pe.ech&&pe.ton,'l’onglet Edge : « '+pe.lab+' », la rubrique au ton neutre, l’équation « à confirmer »');
 ok(/Trop peu de journées pour juger ta régularité \(2\)/.test(pe.regu),'2 journées : la régularité ne se juge pas');
 ok(/il faut 30 trades pour les voir/.test(pe.rep)&&/Rien ne fuit|Garde ta recette/.test(pe.faire),'aucune erreur chiffrée sous 30 trades ; « À faire » ne force rien');
 await cap('petit','#st2-verdict');

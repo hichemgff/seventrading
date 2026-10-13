@@ -1,18 +1,21 @@
 /* ═══ MINOTOR — LA FICHE D'UN COMPTE, en salle de contrôle (outils/comptes/fiche.js) ═══
    Le haut de la fiche devient un pupitre (choix de l'utilisateur : la fiche refaite avec les cartes,
-   style instrument de bord + salle de contrôle) : le nom, l'état (ou le mode boss), l'action utile et
-   le menu ⋯ ; le cadran du compte en grand, le solde qui compte, les trois instruments de la carte ;
-   « le parcours » (départ → mode boss → objectif, ou buffer → payout n°N) avec « tu es ici » ; puis la
-   bande des chiffres de séance (#modal-kpi, mêmes libellés qu'avant). Les sections qui suivent
-   (progression, paramètres, reste à faire, drawdown ou retraits, règles, carnet, séances) gardent leur
-   code et prennent la matière de la maison : plaques de verre, titres à icône, plus d'or. */
+   style instrument de bord + salle de contrôle), passé au style d'Apple (13 octobre 2026) : le nom, l'état (ou le
+   mode boss), l'action utile et le menu ⋯ ; la médaille des cartes en grand (200 px, sans le taureau : le cadran à
+   graduations « n'a plus de sens »), le solde qui compte, les trois instruments de la carte ; « le parcours »
+   (départ → mode boss → objectif, ou buffer → payout n°N) en piste d'Apple avec « Tu es ici » ; puis la bande des
+   chiffres de séance (#modal-kpi, mêmes libellés qu'avant). Les sections qui suivent (progression, paramètres, reste
+   à faire, drawdown ou retraits, règles, carnet, séances) gardent leur code et prennent la matière de la maison
+   (detail.js). */
 var CPT_FIC={vue:''};
 function cptSerieVerte(E){
   var m=0,c=0;E.jours.forEach(function(d){var v=parseFloat(d.pl)||0;if(v>0){c++;if(c>m)m=c}else c=0});
   var cours=0;for(var i=E.jours.length-1;i>=0;i--){if((parseFloat(E.jours[i].pl)||0)>0)cours++;else break}
   return {max:m,cours:cours};
 }
-/* Le parcours : les étapes du compte sur une piste, et où il en est. */
+/* Le parcours : les étapes du compte sur la piste d'Apple (apProg : capsule opaque, la part faite pleine — en vert,
+   en gris pour un compte cramé), des repères gris aux étapes intermédiaires, « Tu es ici » en pastille au-dessus ;
+   une étape atteinte a son ✓ (plus de pastille verte à liseré ni de curseur qui pulse). */
 function cptParcoursHTML(E){
   var C=E.cyc, N=[], f=E.pct;
   if(C){
@@ -32,10 +35,13 @@ function cptParcoursHTML(E){
   }
   f=Math.max(0,Math.min(100,f||0));
   var moi=E.st==='blown'?'Tombé ici':E.st==='passed'?'Validé':(f>=100?'Arrivé':'Tu es ici');
+  // près d'un bout, la pastille s'aligne sur lui (elle ne sort jamais du pupitre)
+  var al=f<14?' g':f>86?' d':'';
   return '<div class="cpt-pc cpt-'+E.st+'" style="--f:'+f.toFixed(1)+'">'
-    +'<span class="cpt-pc-moi" style="--at:'+f.toFixed(1)+'"><em>'+moi+'</em><b>'+Math.round(f)+' %</b></span>'
-    +'<i class="cpt-pc-r" aria-hidden="true"></i><i class="cpt-pc-v" aria-hidden="true"></i>'
-    +N.map(function(n,i){return '<span class="cpt-pc-n'+(n.ok?' ok':'')+(i===0?' g':i===N.length-1?' d':'')+'" style="--at:'+n.at.toFixed(1)+'"><i aria-hidden="true"></i><em>'+cptE(n.l)+'</em><b>'+n.v+'</b></span>'}).join('')
+    +'<span class="cpt-pc-moi ap-badge'+al+'" style="--at:'+f.toFixed(1)+'"><em>'+moi+'</em><b>'+Math.round(f)+' %</b></span>'
+    +apProg(f/100,{t:E.st==='blown'?'neu':'pos',h:6,cls:'cpt-pc-p',lib:Math.round(f)+' % du parcours'})
+    +N.map(function(n,i){return (i&&i<N.length-1?'<i class="cpt-pc-t" style="--at:'+n.at.toFixed(1)+'" aria-hidden="true"></i>':'')
+      +'<span class="cpt-pc-n'+(n.ok?' ok':'')+(i===0?' g':i===N.length-1?' d':'')+'" style="--at:'+n.at.toFixed(1)+'"><em>'+(n.ok&&i?'✓ ':'')+cptE(n.l)+'</em><b>'+n.v+'</b></span>'}).join('')
     +'</div>';
 }
 function cptFaitHTML(lab,val,sub,cls){
@@ -46,14 +52,18 @@ function cptFicheHeroHTML(E){
   var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
   var plS=cptPctSolde(E), pv=cptPlCadran(E);
   var sv=cptSerieVerte(E), der=E.der, dv=der?parseFloat(der.pl)||0:0;
+  // Les trois faits : le chiffre en vert ou en rouge seulement quand c'est un gain ou une perte (la dernière séance,
+  // le retirable) ; une série, un nombre de payouts restent en blanc.
   var f=[];
   f.push(cptFaitHTML('Dernière séance',der?cptS(dv):'—',der&&der.date?cptDate(der.date,true):(der?'':'aucune encore'),der?(dv>0?'v':dv<0?'r':''):''));
-  if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore'),sv.cours?'v':''));
-  else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max?'séance'+(sv.max>1?'s':'')+' verte'+(sv.max>1?'s':'')+' d’affilée':'aucune'));
-  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':'au-delà du buffer',E.nPay||C.libre>0?'v':''));
+  if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore')));
+  else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max>1?'vertes d’affilée':sv.max?'une séance verte':'aucune'));   // court : la colonne est étroite
+  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':C.B>0?'au-delà du buffer':'maintenant',!E.nPay&&C.libre>0?'v':''));
   else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
   else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
-  return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
+  // Le mot de la taille en géant : le seul de la page (permis dans le pupitre du haut), immobile ; plus de sol, de
+  // halo ni de faisceau, plus de liseré.
+  return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i></span>'
     +'<div class="cpt-fh-tete">'
       +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
       +'<div class="cpt-fh-bd">'+cptBandeHTML(E)+'</div>'
@@ -61,12 +71,12 @@ function cptFicheHeroHTML(E){
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
     +'</div>'
     +'<div class="cpt-fh-corps">'
-      +'<div class="cpt-fh-g">'+cptCadranHTML(E)
-        +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
+      +'<div class="cpt-fh-g">'+cptMedailleHTML(E,E.n,'xl')+'</div>'
       +'<div class="cpt-fh-c">'
-        +'<span class="cpt-fh-lab"><i class="cpt-s-live"></i>Solde du compte</span>'
+        +'<span class="cpt-fh-lab">Solde du compte</span>'
         +'<b class="cpt-fh-solde" data-v="'+Math.round(E.solde)+'">'+cptM(E.solde)+'</b>'
-        +'<span class="cpt-fh-pl"><b class="'+(pv>0?'hausse':pv<0?'baisse':'')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
+        // le grand chiffre de la carte (P&L du challenge, gain encore dans le compte d'un financé), sous le solde
+        +'<span class="cpt-fh-pl"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'" data-tip="'+(C?'Gain encore dans le compte':'P&amp;L du challenge')+'">'+cptS(pv)+'</b><i>'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i>'
           +'<i>départ '+cptM(E.size)+'</i>'+(E.poP>0?'<i>'+cptM(E.poP)+' retirés</i>':'')+(E.deb>0?'<i>'+cptM(E.deb)+' payés avec le solde</i>':'')+(E.po>0?'<i>P&amp;L des séances '+cptS(E.total)+'</i>':'')+'</span>'
         +'<div class="cpt-fh-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'
       +'</div>'
@@ -84,11 +94,12 @@ function cptFicheKpiHTML(E){
   var moy=pls.length?pls.reduce(function(a,b){return a+b},0)/pls.length:0;
   var neg=pls.filter(function(v){return v<0}).length, C=E.cyc;
   var k=function(lab,val,sub,cls){return '<div class="kpi'+(cls?' '+cls:'')+'"><div class="kpi-lbl">'+lab+'</div><div class="kpi-val">'+val+'</div><div class="kpi-sub">'+sub+'</div></div>'};
+  // (un ✓ dit qu'une étape est atteinte : en blanc, le vert reste aux gains)
   var dern;
-  if(C)dern=C.etape==='dispo'?k('Payout n°'+C.n,'✓ Disponible','retirable '+cptM(C.libre),'v')
+  if(C)dern=C.etape==='dispo'?k('Payout n°'+C.n,'✓ Disponible','retirable '+cptM(C.libre))
     :k(C.etape==='buffer'?'Avant le buffer':'Avant le payout n°'+C.n,cptM(E.reste),'cible '+cptM(E.cibleBal));
   else if(E.st==='blown')dern=k('Objectif',E.cible>0?cptM(E.cible):'—',E.cible>0?'non atteint · '+Math.round(E.pct)+' % faits':'—');
-  else dern=E.fait||E.st==='passed'?k('Objectif','✓ Atteint','objectif '+cptM(E.cible),'v')
+  else dern=E.fait||E.st==='passed'?k('Objectif','✓ Atteint','objectif '+cptM(E.cible))
     :k('Reste à faire',E.cible>0?cptM(E.reste):'—',E.cible>0?'sur un objectif de '+cptM(E.cible):'objectif à fixer plus bas');
   return k('Séances',String(E.nSe),E.nG+' positive'+(E.nG>1?'s':'')+' · '+neg+' négative'+(neg>1?'s':''))
     +k('Moyenne par séance',pls.length?cptS(moy):'—',pls.length?'sur '+pls.length+' séance'+(pls.length>1?'s':''):'aucune séance saisie',moy>0?'v':moy<0?'r':'')
@@ -114,19 +125,16 @@ function cptFicheRendre(pd,cible){
     h.classList.add('cpt-entree');k.classList.add('cpt-entree');
     setTimeout(function(){h.classList.remove('cpt-entree');k.classList.remove('cpt-entree')},2400);
     // openAccountPage redessine la fiche juste après openModal : les chiffres comptent sur la dernière.
-    setTimeout(function(){var h2=document.getElementById('modal-hero');if(h2)h2.querySelectorAll('.cpt-fh-solde[data-v],.cpt-pl[data-v]').forEach(function(x,i){cptCompter(x,i*120+90)})},40);
+    setTimeout(function(){var h2=document.getElementById('modal-hero');if(!h2)return;
+      h2.querySelectorAll('.cpt-fh-solde[data-v],.cpt-pl[data-v]').forEach(function(x,i){cptCompter(x,i*120+90)});
+      h2.querySelectorAll('.cpt-md-n[data-v]').forEach(function(x){cptCompterN(x,200)})},40);
   }
-  cptFicheLier(h);
   try{cptResteViz(E)}catch(e){console.warn('reste',e)}
   try{cptCalRendre(E)}catch(e){console.warn('calendrier',e)}
   // La suite de la fiche (detail.js) : sommaire, courbe du compte, ordre des sections.
   if(typeof cpdRendre==='function'){try{cpdRendre(E)}catch(e){console.warn('fiche',e)}}
   else try{ficheChart(pd,pd.days||[],cible)}catch(e){console.warn('ficheChart',e)}
   return true;
-}
-function cptFicheLier(h){
-  if(cptCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  h.onpointermove=function(e){var r=h.getBoundingClientRect();h.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));h.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3))};
 }
 /* Après une action lancée depuis la fiche (menu ⋯, action utile) : la fiche suit l'état du compte,
    ou se ferme si le compte a été supprimé. */
@@ -330,9 +338,11 @@ function cptCalRendre(E){
 }
 
 /* ══ La barre du haut de la fiche (choix de l'utilisateur : « ça fait tache, upgrade le design ») ══
-   Le logo de la firme, le nom du compte, sa phase en pastille, la firme et la taille ; puis la vie du compte
-   en frise — Créé le → Passé le → Cramé le (mêmes champs date et même setAccountDate qu'avant), la durée —,
-   et « Dupliquer » en bouton de verre. L'ancien thème garde la barre d'origine. */
+   Le logo de la firme, le nom du compte, sa phase en pastille grise (la phase n'est plus une couleur) — « Validé »
+   en vert, « Cramé » en rouge à côté —, la firme et la taille ; puis la vie du compte en frise — Créé le → Passé le
+   → Cramé le (mêmes champs date et même setAccountDate qu'avant), points et traits gris —, la durée, et
+   « Dupliquer » en bouton de verre. Le titre se lit « Nom — Phase » (le fil d'Ariane de la barre haute le reprend :
+   des séparateurs pour les lecteurs, invisibles à l'écran). L'ancien thème garde la barre d'origine. */
 (function(){
   var orig=window.renderAccountLife;
   if(typeof orig!=='function')return;
@@ -343,14 +353,14 @@ function cptCalRendre(E){
     if(!host||!bar)return orig.apply(this,arguments);
     bar.classList.add('cpt-bar2');
     var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
-    var st=acc.state==='blown'?' ko':acc.state==='passed'?' ok':'';
     // l'identité : logo, nom (le titre commence toujours par le nom), phase, firme · taille
     var t=document.getElementById('acc-page-title');
     if(t){
-      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner';
-      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'
-        +'<small><em class="cpt-bar-ph '+ph[1]+st+'">'+ph[0]+(acc.state==='blown'?' · cramé':acc.state==='passed'?' · validé':'')+'</em>'
-        +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';
+      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner', sep=function(s){return '<span class="cpt-bar-sr">'+s+'</span>'};
+      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'+sep(' — ')
+        +'<small>'+cptBadge(ph[0],'','cpt-bar-ph '+ph[1])
+        +(acc.state==='blown'?sep(' · ')+cptBadge('Cramé','neg','cpt-bar-st'):acc.state==='passed'?sep(' · ')+cptBadge('Validé','pos','cpt-bar-st'):'')
+        +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':sep(' · ')+'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';
     }
     // la vie du compte en frise
     var E=[['createdAt','Créé le','new'],['passedAt','Passé le','ok'],['blownAt','Cramé le','ko']];

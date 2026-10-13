@@ -78,7 +78,7 @@ css = css + (ICI.parent / 'couleurs' / 'vert.css').read_text(encoding='utf-8')
 css = css + (ICI.parent / 'apple' / 'apple.css').read_text(encoding='utf-8')
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
-     + js + '</script>\n<!--/CPF-JS-->\n')
+     + (ICI.parent / 'apple' / 'apple-ui.js').read_text(encoding='utf-8') + js + '</script>\n<!--/CPF-JS-->\n')
 if '<!--CPF-->' in h:
   h = re.sub(r'<!--CPF-->\n.*?<!--/CPF-->\n', lambda m: A, h, count=1, flags=re.S)
   h = re.sub(r'<!--CPF-JS-->\n.*?<!--/CPF-JS-->\n', lambda m: B, h, count=1, flags=re.S)

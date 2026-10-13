@@ -1,8 +1,9 @@
 // Objectifs : la page (#obj) et la fenêtre Configurer (#obj-cfg). Objectifs d'autrefois repris
-// (sans période, sans sens), le pupitre (mot géant, sol, halo, faisceau, point en direct, cadran à
-// 48 crans et repère du rythme, temps de la période, code-barres des 16 semaines qui ouvre la période,
-// une seule action en verre doré, quatre instruments), les cartes-instruments (cadran, dépassement,
-// courbe avec viseur et bulle, trois instruments, détail par firme), période ‹ › et Semaine / Mois
+// (sans période, sans sens), le pupitre au style d'Apple (le mot géant, plus de sol, de halo, de faisceau
+// ni de point « en direct » ; l'anneau d'Activité de la période sans crans ni repère du rythme, temps de la
+// période, les barres des 16 semaines qui ouvrent la période, une seule action dorée, quatre instruments),
+// les cartes (anneau plein au-delà de la cible, sans anneau intérieur, au ton de l'état, sans liseré ni
+// matière certificat ; courbe avec viseur et bulle, trois instruments, détail par firme), période ‹ › et Semaine / Mois
 // (groupe de choix maison, au clavier), historique en mosaïque (liens avec le code-barres), série,
 // plaques qui paraissent au défilement, l'arrivée animée, création depuis la bibliothèque (portée
 // prop firm, taille, cible − / +), modification au clic, Échap avec changements, suppression en
@@ -44,8 +45,9 @@ const F=await p.evaluate(()=>{
 });
 await p.evaluate(()=>{switchView('goals')});await p.waitForTimeout(1400);
 const nbC=()=>p.evaluate(()=>document.querySelectorAll('#obj .obj-carte').length);
-// Sur la matière du certificat (fond sombre, lueur et liseré du ton), le texte, les chiffres et les icônes sont blancs ;
-// le chiffre au centre d'un cadran, posé sur la lueur du ton, aussi. Rend la liste de ce qui reste en couleur.
+// La matière du certificat (fond sombre, lueur et liseré du ton) ne reste qu'aux cartes certificat de la vitrine : la page
+// n'en a plus (style Apple). Rend leur nombre et, s'il en restait, ce qui y serait encore en couleur ; le chiffre au centre
+// d'un anneau est blanc.
 const blancCert=()=>p.evaluate(()=>{
   const rgb=c=>{const m=(c||'').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);return m?{r:+m[1],g:+m[2],b:+m[3],a:m[4]==null?1:+m[4]}:null};
   const teinte=c=>{const k=rgb(c);return !!k&&k.a>.05&&Math.max(k.r,k.g,k.b)-Math.min(k.r,k.g,k.b)>36};   // une couleur, pas un blanc ni un gris
@@ -79,26 +81,29 @@ ok(/g2:/.test(c0)&&/g3:/.test(c0),'états des cartes : '+c0);
 ok(await p.evaluate(()=>document.querySelectorAll('#obj .obj-carte[data-goal="old1"] .obj-courbe svg .li').length===1&&!!document.querySelector('#obj .obj-carte[data-goal="g3"] .obj-jours')),'courbe jour par jour, pastilles de saisie pour l’objectif manuel');
 // 1 bis. Le pupitre : mot géant, sol, halo, faisceau, point « en direct », cadran à 48 crans, temps, code-barres
 const pu=await p.evaluate(()=>{const s=document.querySelector('#obj .obj-salle');if(!s)return null;
-  const pct=+(s.querySelector('.obj-an-c b span')||{}).textContent;
-  return {mot:(s.querySelector('.obj-s-mot')||{}).textContent,deco:['.obj-s-fond .sol','.obj-s-fond .halo','.obj-s-fond .rayon','.obj-s-live'].every(q=>s.querySelector(q)),
-    crans:s.querySelectorAll('.obj-cad .cr line').length,on:s.querySelectorAll('.obj-cad .cr line.on').length,pct,ry:!!s.querySelector('.obj-cad .ry'),
+  const pct=+(s.querySelector('.obj-an-c b span')||{}).textContent, v=s.querySelector('.obj-cad .ap-an circle.ap-an-v');
+  return {mot:(s.querySelector('.obj-s-mot')||{}).textContent,deco:!['.obj-s-fond','.obj-s-live','.obj-s-fond .sol'].some(q=>s.querySelector(q)),
+    an:!!s.querySelector('.obj-cad .ap-an'),crans:s.querySelectorAll('.obj-cad svg line').length,arc:v?(v.getAttribute('stroke-dasharray')?Math.round(parseFloat(v.getAttribute('stroke-dasharray'))):100):0,pct,ry:!!s.querySelector('.obj-cad .ry'),
     cb:s.querySelectorAll('.obj-cb-b').length,cbSel:(s.querySelector('.obj-cb-b.sel')||{dataset:{}}).dataset.c,temps:s.querySelectorAll('.obj-temps-b i').length,
     radio:(s.querySelector('.obj-rail')||{getAttribute:()=>''}).getAttribute('role'),checked:[...s.querySelectorAll('.obj-rail [role=radio]')].map(b=>b.getAttribute('aria-checked')).join(','),
     dore:[...document.querySelectorAll('#obj .obj-btn.dore')].map(b=>b.textContent.trim()).join(','),carre:s.hasAttribute('data-carre')}});
-ok(pu&&/^Semaine \d+$/.test(pu.mot)&&pu.deco&&pu.carre,'pupitre : mot géant « '+(pu&&pu.mot)+' », sol, halo, faisceau, point en direct');
-ok(pu&&pu.crans===48&&pu.on===Math.round(pu.pct/100*48)&&pu.ry,'cadran de la période : 48 crans, '+(pu&&pu.on)+' allumés pour '+(pu&&pu.pct)+' %, repère du rythme');
+ok(pu&&/^Semaine \d+$/.test(pu.mot)&&pu.deco&&pu.carre,'pupitre : mot géant « '+(pu&&pu.mot)+' », plus de sol, de halo, de faisceau ni de point « en direct »');
+ok(pu&&pu.an&&pu.crans===0&&!pu.ry&&pu.arc===pu.pct,'anneau d’Activité de la période : '+(pu&&pu.arc)+' % pour '+(pu&&pu.pct)+' %, sans crans ni repère du rythme');
 ok(pu&&pu.cb===16&&pu.cbSel===F.lun&&pu.temps===5,'code-barres des 16 semaines (la semaine affichée choisie), le temps en 5 séances');
 ok(pu&&pu.radio==='radiogroup'&&pu.checked==='true,false','Semaine / Mois : groupe de choix maison ('+(pu&&pu.checked)+')');
 ok(pu&&pu.dore==='Configurer','une seule action principale en verre doré : '+(pu&&pu.dore));
 // Les cartes-instruments : cadran, dépassement, repère du rythme, trois instruments, cible sur la courbe, détail par firme
-const ca=await p.evaluate(()=>{const c=document.querySelector('#obj .obj-carte[data-goal="old1"]');
-  return {cad:c.querySelectorAll('.obj-c-g .cr line').length,on:c.querySelectorAll('.obj-c-g .cr line.on').length,xv:!!c.querySelector('.obj-c-g .xv'),ry:!!c.querySelector('.obj-c-g .ry'),
+const ca=await p.evaluate(()=>{const c=document.querySelector('#obj .obj-carte[data-goal="old1"]'), c2=document.querySelector('#obj .obj-carte[data-goal="g2"]');
+  const v=c.querySelector('.obj-c-g .ap-an circle.ap-an-v'), v2=c2.querySelector('.obj-c-g .ap-an circle.ap-an-v');
+  const lis=e=>{const t=getComputedStyle(e,'::before');return t.borderTopStyle!=='none'&&parseFloat(t.borderTopWidth)>0&&+t.opacity>0};
+  return {plein:!!v&&!v.getAttribute('stroke-dasharray'),crans:c.querySelectorAll('.obj-c-g svg line').length,xv:!!c.querySelector('.obj-c-g .xv'),ry:!!c.querySelector('.obj-c-g .ry'),
     cks:c.querySelectorAll('.obj-cks .obj-ck').length,lab:(c.querySelector('.obj-cv-lab')||{}).textContent,split:c.querySelectorAll('.obj-split>div').length,
-    lis:getComputedStyle(c,'::before').borderTopColor,g2:getComputedStyle(document.querySelector('#obj .obj-carte[data-goal="g2"]'),'::before').borderTopColor}});
-ok(ca.cad===48&&ca.on===48&&ca.xv&&ca.ry&&ca.cks===3&&/^Cible \$1,500$/.test(ca.lab)&&ca.split===2,'carte-instrument : cadran plein et dépassement, repère du rythme, 3 instruments, « '+ca.lab+' » sur la courbe, détail par firme');
-ok(/48, 209, 88/.test(ca.lis)&&/255, 159, 67/.test(ca.g2),'liseré du haut selon l’état : vert profond atteint ('+ca.lis+'), orange en retard ('+ca.g2+')');
+    t1:v&&v.getAttribute('class'),t2:v2&&v2.getAttribute('class'),s1:getComputedStyle(c.querySelector('.obj-st')).color,s2:getComputedStyle(c2.querySelector('.obj-st')).color,
+    lis:lis(c)||lis(c2),dec:!!document.querySelector('#obj .obj-c-dec,#obj .obj-c-mot')}});
+ok(ca.plein&&ca.crans===0&&!ca.xv&&!ca.ry&&ca.cks===3&&/^Cible \$1,500$/.test(ca.lab)&&ca.split===2,'carte : anneau plein au-delà de la cible (sans anneau intérieur, sans crans ni repère du rythme), 3 instruments, « '+ca.lab+' » sur la courbe, détail par firme');
+ok(/ap-t-pos/.test(ca.t1)&&/ap-t-ora/.test(ca.t2)&&/48, 209, 88/.test(ca.s1)&&/255, 159, 67/.test(ca.s2)&&!ca.lis&&!ca.dec,'l’état se lit sur l’anneau et la pastille (vert atteint, orange en retard) ; plus de liseré ni de mot géant dans les cartes');
 let bc=await blancCert();
-ok(bc.n>=8&&!bc.l.length,'semaine : sur les '+bc.n+' matières certificat, texte et icônes en blanc ; chiffres des cadrans en blanc'+(bc.l.length?' — '+bc.l.join(' | '):''));
+ok(bc.n===0&&!bc.l.length,'semaine : plus aucune matière certificat ('+bc.n+'), chiffres des anneaux en blanc'+(bc.l.length?' — '+bc.l.join(' | '):''));
 // La courbe : un viseur et la bulle du jour au survol
 await p.locator('#obj .obj-carte[data-goal="old1"] .obj-cv').scrollIntoViewIfNeeded();await p.waitForTimeout(150);
 const cvb=await p.locator('#obj .obj-carte[data-goal="old1"] .obj-cv').boundingBox();
@@ -126,7 +131,7 @@ const m1=await p.evaluate(()=>({c:[...document.querySelectorAll('#obj .obj-carte
 ok(m1.c==='g4,g5'&&m1.pick,'mode Mois : '+m1.t+' · '+m1.c);
 ok(m1.logo&&/Apex/i.test(m1.ap)&&+m1.v5>=1,'portée prop firm : logo et nom ('+m1.ap.replace(/\s+/g,' ')+'), valeur '+m1.v5);
 bc=await blancCert();
-ok(bc.n>=3&&!bc.l.length,'mois : sur les '+bc.n+' matières certificat, texte et icônes en blanc'+(bc.l.length?' — '+bc.l.join(' | '):''));
+ok(bc.n===0&&!bc.l.length,'mois : plus aucune matière certificat ('+bc.n+')'+(bc.l.length?' — '+bc.l.join(' | '):''));
 await p.waitForTimeout(700);await shot('mois');
 await p.click('#obj .obj-rail button:nth-child(1)');await p.waitForTimeout(400);
 // Au clavier : les flèches passent d'une période à l'autre, le focus reste sur le choix
@@ -179,7 +184,7 @@ ok(!r3.ouvert&&r3.n===4&&r3.g===1,'enregistré : la fenêtre se ferme, 4 cartes'
 await p.click('#obj .obj-carte[data-goal="old1"] .obj-c-t');await p.waitForSelector('#obj-cfg.on');await p.waitForTimeout(300);
 ok(await p.evaluate(()=>OBJ.cfg.sel==='old1'&&document.querySelector('#obj-cfg .cpa-tabs button.on').innerText.trim()==='Réglages'),'clic sur la carte : ses réglages');
 bc=await blancCert();
-ok(!bc.l.length,'fenêtre : texte et icônes en blanc sur le certificat de l’aperçu'+(bc.l.length?' — '+bc.l.join(' | '):''));
+ok(bc.n===0&&!bc.l.length,'fenêtre : plus de matière certificat dans l’aperçu ('+bc.n+')'+(bc.l.length?' — '+bc.l.join(' | '):''));
 await p.fill('#obj-f-nom','Payouts de la semaine');await p.click('#obj-cfg .obj-cible .cpa-qte button:first-child');await p.waitForTimeout(200);
 await p.keyboard.press('Escape');await p.waitForTimeout(300);
 const e1=await p.evaluate(()=>({conf:!!document.querySelector('.jda-ov'),t:(document.querySelector('.jda-ov .jda-t')||{}).innerText,ouvert:!!document.querySelector('#obj-cfg.on')}));

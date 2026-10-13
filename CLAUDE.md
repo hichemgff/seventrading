@@ -131,8 +131,8 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   blanc, un **trait de lumière verte** qui en fait le tour (`.ab-run`), le **taureau Minotor** (`--au-logo`, le boss
   c'est le Minotaure) dans un disque noir qui respire, un arc vert qui tourne autour (`.ab-ring`), « BOSS » en blanc,
   la **barre de la dernière ligne droite** (`.ab-hp`, `--pr` = avancement, vert plein, crans de 10 %, point de tête qui
-  pulse) avec **le coup de la dernière séance** (`--coup`, vert pâle qui flashe), le reste en vert ; carte au liseré
-  vert et au halo qui respire, anneau de la carte en vert ; le niveau (50 / 75 / 90 %, `niv-N`, I à III dans la
+  pulse) avec **le coup de la dernière séance** (`--coup`, vert pâle qui flashe), le reste en vert ; la carte, elle, n'a ni liseré ni halo (style d'Apple : `comptes.css` lui rend le filet du verre et coupe `ab-halo` de
+  `v4.css`), sa médaille garde le ton du compte ; le niveau (50 / 75 / 90 %, `niv-N`, I à III dans la
   bulle) accélère tout (`--ab-t`). Test : `cycle.mjs`.
   **Payé avec le solde** (`payerAvecSolde`, choix de l'utilisateur : « j'ai payé le compte du 09/10 avec l'argent de mon
   solde ») : un achat réglé avec l'argent d'un financé (un compte, un reset…) — bouton de la plaque Retraits et menu ⋯ —
@@ -383,7 +383,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   - Les tableaux en listes de macOS, des barres de défilement fines, **l'anneau de focus clair** (`outline-color`, plus l'or).
 - **`symboles.js`** — **les icônes façon SF Symbols** : `JD_SF` (145 tracés pleins sur la grille 56 × 56 de Framework7 Icons
   5.0.5, licence MIT recopiée en tête du fichier) et `jdSF(nom, classe)`. Fabriqué par
-  `python3 -I outils/apple/symboles.py <dossier svg de framework7-icons>` (la liste `NOMS`, tracés à deux décimales). Injecté
+  `python3 -I outils/apple/symboles.py <dossier svg de framework7-icons>` (la liste `NOMS`, tracés à deux décimales ; le `transform="translate(…)"` d'un tracé ou de son `<g>` est appliqué aux coordonnées — sinon une quinzaine de symboles, `money_dollar_circle`, `building_2`, `layers`… sortaient décalés en haut à gauche). Injecté
   **en tête** du bloc `JD-V2-JS` (`outils/design/injecte.py`) : le menu latéral (`JD_V2_SF` de `v2-body.js`), la palette
   (`ICO_SF` d'`index.html`) et l'aide (`ICA_SF` de `v3.js`) s'en servent d'eux-mêmes.
 - **`apple.js`** puis **`apple-icones.js`**, à la fin du bloc `JD-V2-JS` (le dernier de la page, après tous les modules) : la
@@ -392,6 +392,50 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   son symbole dans le `<svg>` du module (un `<svg class="jd-sfi">` intérieur à 88 % de la case, `path.jd-sfp` plein), qui
   garde sa classe et sa taille ; une entrée sans équivalent garde son tracé ; l'admin et le monde gardent les leurs. Une
   nouvelle icône : un nom de `JD_SF` dans la table (et dans `NOMS`, puis relancer `symboles.py`, s'il manque).
+- **Les vrais SF Symbols** (demandés par l'utilisateur) : **impossibles sur un site**. La licence d'Apple les réserve aux apps
+  de ses plateformes (images « fournies par le système » des accords Xcode et SDK d'Apple ; un site n'y entre pas), et ce sont
+  des caractères privés que seule la police SF des développeurs sait dessiner : ni Windows, ni Android, ni même un Mac ou un
+  iPhone ordinaire ne les afficherait (des carrés vides). Le jeu de Framework7 (MIT, dessiné pour leur ressembler) reste.
+- **`apple-ui.js`, le socle** (deuxième passe du 13 octobre 2026, captures à l'appui : « le vert n'est pas une couleur
+  d'accent ! le vert doit être représenté que pour du gain ou positif », « la matière certificat, à laisser que pour les cards
+  challenge certificat, ça fait trop sinon », « je veux pas de transparent sur les bougies ou barres de progression », les
+  ronds à crans, les frises et les cartes à liseré « pas au style d'Apple »). Injecté **en tête** du bloc `CPF-JS`
+  (`outils/comparateur/injecte.py`) ; styles `.ap-*` à la fin d'`apple.css` :
+  - `apAnneau(p, {t, ep, w, c, tip, lib})` — **l'anneau d'Activité** : trait épais, bouts ronds, départ à midi, piste opaque
+    `#2C2C2E`, couleur pleine, il se trace à l'arrivée ; `apAnneau([{v, t}, …])` = l'anneau partagé (gagnés / perdus) façon
+    Swift Charts. **Plus aucun anneau à crans, graduations, aiguille, bouton au bout de l'arc, lueur ni bague qui tourne.**
+  - `apJauge(v, max, {note})` (une note sur 10 dans un petit anneau : vert de 7 à 10, orange de 4 à 6, rouge en dessous),
+    `apProg(p, {t, h})` (la piste d'Apple : capsule opaque, part faite pleine), `apBarres(L, {w, h, gap, max, r})` (barres pleines
+    aux coins arrondis autour d'une ligne de zéro en filet plein ; un zéro = un petit trait orange), `apSpark(L, {w, h, base})`
+    (la petite courbe de la Bourse : trait plein, ligne de départ en filet), `apTon(x)`.
+  - Tons : `.ap-t-pos` (un gain, `#30D158`), `.ap-t-neg` (une perte, `#FF453A`), `.ap-t-ora` (équilibre, retard, `#FF9F43`),
+    `.ap-t-neu` (ni gain ni perte, le gris d'Apple `#8E8E93`), `.ap-t-bl`.
+  - **La liste des Réglages d'iOS** : `.ap-gr` > `.ap-gr-t` (titre), `.ap-gr-b` (le bloc) > `.ap-li` (`.ap-tu` tuile grise de
+    30 px au symbole blanc, `.ap-li-t` avec `<b>` / `<em>`, `.ap-li-v` la valeur, `.ap-li-ch` le chevron ; séparateur fin à 60 px),
+    `.ap-gr-p` (la note) ; **la pastille** `.ap-badge` (capsule `#2C2C2E`) ; **la page de calendrier** `.ap-date`.
+- **Les règles du style Apple** (elles priment sur les choix plus anciens qui les contredisent, ci-dessous) :
+  - **Le vert `#30D158` ne dit qu'un gain ou une valeur positive** (montant, %, barre, point, courbe d'un gain ; la progression
+    d'un compte en gain ou d'un objectif atteint ; « Validé », « Payé ») — **jamais un accent** : ni point d'état (« en direct »,
+    « à jour »), ni icône, ni bordure, liseré, lueur, anneau autour d'un logo, tuile d'icône, fond de pastille / case / carte, ni
+    couleur de phase (Financé n'est plus vert, Live plus violet en accent). Le rouge `#FF453A` de même pour une perte ;
+    l'orange pour l'équilibre et le retard ; l'or pour la marque et l'action principale ; **tout le reste aux couleurs de libellé
+    d'Apple** (blanc, `rgba(235,235,245,.6)`, gris opaques `#1C1C1E` / `#2C2C2E` / `#3A3A3C`, gris système `#8E8E93`).
+    Une couleur d'identité (rubrique, firme) ne va plus sur une bordure : au plus dans une tuile d'icône.
+  - **Les cartes** : le verre sombre, sans liseré coloré, sans lueur de coin, sans bordure verte / rouge, **sans mot géant ni
+    numéro en filigrane à l'intérieur** (le mot géant reste permis une fois par page, dans le pupitre du haut), sans pointillés
+    (sauf une zone de dépôt), sans hachures, sans décor qui tourne, respire ou balaie.
+  - **La matière certificat** (fond noir, lueur verte dans le coin, liseré vert) : **seulement** les cartes certificat de la
+    vitrine (`.a2-ce`) et la fenêtre du certificat (`#vc-ov`). `apple.css` rend neutres `--vc-f`, `--vc-b`, `--rc-*`, `--cg-*`,
+    `--cr-*` partout ailleurs, `--ve` / `--ve-t` (liserés, bords) = filet blanc à 10 %, `--ve-p` (points, icônes) = `#8E8E93`,
+    `--ve-an` / `--re-an` (anneaux) = le vert / le rouge pleins ; le mode boss (`.acc-boss`) garde son vert.
+  - **Graphiques et jauges pleins, jamais translucides** : barres, bougies, pistes, anneaux, traits ; pistes opaques `#2C2C2E` ;
+    « rien » = pas de barre (ou un trait gris), jamais une barre vide en contour ou en pointillés.
+  - **La bande défilante** façon Bourse : logos sans anneau de couleur, petites courbes pleines, séparateur gris.
+  - Restent tels quels (choix de l'utilisateur) : la médaille E des comptes (sans le taureau), la porte du coffre, la vitrine des
+    certificats, le graphique « cours et volume », le mode boss, les interrupteurs verts d'iOS, la coche verte d'une règle tenue.
+  - **Le contrôle `apple.mjs`** (`node apple.mjs 1440 900 [seul=vue,…] [cat=…] [detail]`) : vue par vue, ce qui sort encore du
+    style — `accent` (vert / rouge hors d'un gain / d'une perte), `certificat` (lueur), `liseré`, `crans`, `translucide`,
+    `filigrane`, `icone` (icône au trait qui n'est pas un symbole) ; détail dans `shots/apple.json`.
 
 ## La Communauté (dans `index.html`, hors couche v2)
 
@@ -401,98 +445,38 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   `responsive.css`, JS après l'Équation). Il **redéfinit** `socComparerHTML`, `socClassementHTML`, `rpBarre`,
   `rpMaj`, `wowCineOuvrir` / `wowCineFermer`, `scMonter`, `scMaj`, `scMonterTout`, `socMemeBougieHTML` et
   `socConsensusHTML` (une déclaration plus tardive remplace celle d'`index.html` : modifier le module, pas ces
-  fonctions-là dans `index.html`). Comparer a pour identité le violet `#A852F1`. En tête, **un pupitre**
-  (`.cc-tete` : le jour, ses chiffres — traders, trades, comptes, de … à … —, le numéro du jour géant en
-  contour, sol et halo) et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une puce par jour
-  (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à
-  deux traders en violet, interrupteur « Seulement les jours communs » (`CC.communs`), flèches ‹ › et
-  défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **un menu déroulant par trader**
-  du jour (`.cc-tr`, toi d'abord puis par pseudo) : avatar (`sfAvatar`) cerclé de **sa couleur**, pseudo,
-  comptes, trades, **net du jour publié** (la vraie somme des comptes, vert / rouge plein), **frise** de
-  ses trades sur l'axe commun du jour (heure de Paris, `ccBornes`, `ccAxeHTML` éclairci par requête de
-  conteneur), chevron ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié
-  (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule maison **Regroupé / Par compte**
-  (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un
-  compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte
-  avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, bulle : les
-  comptes) dans la **liste des trades** sous le graphique (heure de Paris ; survoler une ligne allume le
-  trade, `ccSurligne`) — **jamais d'étiquette « ×N » sur les graphiques** (retirée, choix de l'utilisateur) ; un seul graphique
-  (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme).
-  Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est
-  habillé (`rpBarre` : bouton violet, piste maison, heure de Paris `E.dec`, net à l'instant, **vitesse en
-  pastilles** ×1 ×2 ×5 `ccVitesse`, Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` (avatar,
-  net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ;
-  ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par
-  jour, stable d'un jour à l'autre. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et
-  le consensus (verdict, barre longs / shorts, 8 niveaux puis la suite) partent des trades regroupés.
-  Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le
-  graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive`) ; le rejeu (`rpEtat`) n'affiche
-  que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ;
-  cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq →
-  MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`).
+  fonctions-là dans `index.html`). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : plus de violet d'identité (ni bordure, ni liseré, ni anneau, ni lueur), sélecteurs segmentés au pouce gris, pastilles grises, vert / rouge pleins pour les seuls résultats. En tête, **une plaque de verre** (`.cc-tete` : le jour, ses chiffres — traders, trades, comptes, de … à … — ; plus de numéro géant, de sol, de halo ni de point « en direct » ; « Jour commun » en pastille grise) et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une case grise par jour (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à deux traders un peu plus clairs, le jour choisi au pouce gris, aujourd'hui marqué d'un petit point gris, interrupteur d'iOS « Seulement les jours communs » (`CC.communs`), flèches ‹ › et défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **un menu déroulant par trader** du jour (`.cc-tr`, carte de verre sans liseré, toi d'abord puis par pseudo) : avatar (`sfAvatar`, sans anneau), **sa couleur** en pastille de légende (`.cc-pt`) devant le pseudo, comptes, trades, **net du jour publié** (la vraie somme des comptes, vert / rouge plein), **frise** de ses trades en barres pleines sur l'axe commun du jour (heure de Paris, `ccBornes`, `ccAxeHTML` éclairci par requête de conteneur), chevron ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule **Regroupé / Par compte** en sélecteur segmenté (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, pastille grise, bulle : les comptes) dans la **liste des trades** sous le graphique (heure de Paris ; Long / Short en pastilles grises ; survoler une ligne allume le trade, `ccSurligne`) — **jamais d'étiquette « ×N » sur les graphiques** (retirée, choix de l'utilisateur) ; un seul graphique (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme). Le graphique (`.sg.sg-com`) : sans liseré, réticule gris, son état (« tracé simplifié », « affiché en 5m ») en gris. Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est habillé (`rpBarre` : la barre de lecture d'Apple — bouton de verre, piste opaque #3A3A3C, part lue #AEAEB2, pouce blanc —, heure de Paris `E.dec`, net à l'instant, **vitesse** ×1 ×2 ×5 en sélecteur segmenté `ccVitesse`, Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` sur fond noir (avatar, net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ; ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par jour, stable d'un jour à l'autre — **seulement en pastille de légende et sur le graphique**. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et le consensus (verdict, barre longs / shorts en gris, 8 niveaux puis la suite) partent des trades regroupés. Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive` ; la légende Achat / Vente garde le bleu et le rouge de ses marques) ; le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`, en traits pleins).
   Test : `sccmp.mjs` (1440 900, 1280 800, 390 844, 360 740).
-- **Le Classement** (même module, `socClassementHTML`, identité lavande `#C2B5FD`) : un pupitre (titre
-  selon le critère, **« Ta place »** `ccClMoiHTML` — rang, « sur N », un clic amène à ta ligne qui
-  s'allume `ccClVoirMoi` ; sinon la raison : profil privé, pas de pseudo, case décochée), la période
-  (Aujourd'hui · Cette semaine · Ce mois · Depuis le début, `soc.periode`) et le critère en pastilles :
-  **Payouts** (au nombre de payouts, à égalité au montant — jamais affiché —, puis aux jours verts) ou
-  **Jours verts** (`CC.critere`). **Podium** 2-1-3 (médailles d'or, d'argent, de bronze `.cc-med` — l'un
-  des rares ors permis —, marches de verre), puis la suite (`.cc-cl-l` : rang, avatar, valeur, jours
-  verts, **bande des jours** vert / rouge / vide avec un point blanc les jours de payout, série verte)
-  et les non classés de la période. **Aucun montant** : couleurs et nombres seulement ; profils privés
-  et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil. Test : `sccl.mjs`.
+- **Le Classement** (même module, `socClassementHTML` ; au style d'Apple, plus de lavande d'identité) : une plaque de verre (titre selon le critère, **« Ta place »** `ccClMoiHTML` en tuile grise — rang, « sur N », un clic amène à ta ligne qui s'allume en gris `ccClVoirMoi` ; sinon la raison : profil privé, pas de pseudo, case décochée ; plus de mot géant « Podium »), la période (Aujourd'hui · Cette semaine · Ce mois · Depuis le début, `soc.periode`) et le critère en sélecteurs segmentés : **Payouts** (au nombre de payouts, à égalité au montant — jamais affiché —, puis aux jours verts) ou **Jours verts** (`CC.critere`). **Podium** 2-1-3 (médailles d'or, d'argent, de bronze `.cc-med` — l'un des rares ors permis —, sans lueur ; avatars sans anneau ; marches de verre unies `.cc-pod-m`, 96 / 72 / 54 px, 78 / 58 / 44 au téléphone), puis la suite (`.cc-cl-l`, bandes de verre : rang en gris, avatar, valeur, jours verts, **bande des jours** en barres pleines vert / rouge / gris avec un point blanc les jours de payout, série verte à la flamme grise) et les non classés de la période. **Aucun montant** : couleurs et nombres seulement ; profils privés et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil. Test : `sccl.mjs`.
 - **Le module de la Communauté** (`outils/communaute/` : `socle.css`, `fil.css`, `fil.js`, refonte demandée par
   l'utilisateur : « un truc exceptionnel », au langage de Minotor) — injecté par `python3 outils/comparateur/injecte.py`
   (styles avant `responsive.css`, code après l'équation). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
-  `#cm` (`data-casse="non"`) ; `--ct` et `data-onglet` = la rubrique ouverte.
-- **Le pupitre** (`#cm-seuil`, un seul par page — Classement et Comparer n'en ajoutent pas) : « En direct », date et
-  heure de lecture, la phrase du jour (`cmSeuilPhrase`), le jour de la semaine géant en contour, la recherche de traders
-  (`#sf-q`, `sfChercher`, liste `.cm-res` : flèches, Entrée, Échap), **quatre instruments sans aucun montant**
-  (`cmPouls` → `cmSeuilInstrHTML` : ont tradé aujourd'hui, pile d'avatars cerclés vert / rouge ; le moral du jour, barre
-  pleine vert / rouge ; posts du jour dont séances ; payouts de la semaine, en nombre — un profil privé n'y est jamais
-  compté ni montré), puis **les rubriques** en rail à pastille glissante (`#cm-tabs`, `cmTabsMaj`, `cmPil` ; flèches,
-  Début, Fin), chacune à sa couleur d'identité (`CM_TON` : Le Fil azur `#4D9DFF`, Mon profil magenta `#F26BC9`,
-  Classement lavande `#C2B5FD`, Comparer violet `#A852F1` ; pastille des demandes d'abonnement sur Mon profil), et **le
-  pouls** (`#cm-pouls` : un événement des 7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post —,
-  pause au survol, clic = le profil, la story ou le post). Au téléphone : rubriques sous le titre, instruments et pouls
-  sur le Fil seulement, heure de l'événement sous sa phrase.
-- **Ta présence** (`#soc-profil`, `socProfilHTML`, sur Classement et Comparer, à la couleur de la rubrique) : **repliée en une
-  ligne de résumé** dès que le pseudo est choisi (pseudo, Classement, Comparer, story en pastilles ; « Régler » la déplie, «
+  `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie.
+- **Le pupitre** (`#cm-seuil`, un seul par page — Classement et Comparer n'en ajoutent pas) : une plaque de verre (plus de liseré, de sol, de halo ni de rayon) — « En direct » (point gris fixe), date et heure de lecture, la phrase du jour (`cmSeuilPhrase`), le jour de la semaine en grand (`#cm-s-mot`, le seul mot géant de la page, immobile), la recherche de traders en capsule grise (`#sf-q`, `sfChercher`, liste `.cm-res` : flèches, Entrée, Échap), **quatre instruments sans aucun montant** (`cmPouls` → `cmSeuilInstrHTML` : ont tradé aujourd'hui, pile d'avatars sans anneau ; le moral du jour, barre pleine vert / rouge ; posts du jour dont séances ; payouts de la semaine, en nombre — un profil privé n'y est jamais compté ni montré), puis **les rubriques** en sélecteur segmenté d'Apple (`#cm-tabs`, `cmTabsMaj`, `cmPil` : piste grise, pouce #5C5C61 ; flèches, Début, Fin ; pastille des demandes d'abonnement sur Mon profil), et **le pouls** (`#cm-pouls` : un événement des 7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post —, pause au survol, clic = le profil, la story ou le post ; points de page gris #48484A, celui du moment #AEAEB2). Au téléphone : rubriques sous le titre, instruments et pouls sur le Fil seulement, heure de l'événement sous sa phrase.
+- **Ta présence** (`#soc-profil`, `socProfilHTML`, sur Classement et Comparer, en verre neutre (tuile grise, sans liseré)) : **repliée en une
+  ligne de résumé** dès que le pseudo est choisi (pseudo, Classement, Comparer, story en pastilles grises — une coche ou une croix, plus de point de couleur ; « Régler » la déplie, «
   Replier » / « Enregistrer » la replie, `cmPresBascule`, `CM.presOuv`) ; dépliée : pseudo,
-  interrupteurs maison `#soc-visible` / `#soc-cmp`, « Ma story » en trois choix (`#soc-story`, champ caché), Enregistrer ;
+  interrupteurs maison `#soc-visible` / `#soc-cmp`, « Ma story » en sélecteur segmenté de trois choix (`#soc-story`, champ caché), Enregistrer ;
   redessinée seulement si ses réglages changent (`dataset.sig`). Profil privé : bandeau `.soc-prive-b` et « Passer en
   public » (`socPasserPublic`, `jdConfirmer`) ; il sort du classement et de « Comparer ». Les séances partagées
   (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus anciens partent (Firestore refuse un document
   de plus de 1 Mo). Signalements des admins : `#soc-signal` (`socSignauxHTML`). Test : `socprive.mjs` (et 390 844).
-- **Le Fil** (`sf*`, `sfRendre` → `.cm-fil`, azur ; rail à droite dès 870 px de conteneur) : stories (anneau azur qui
-  tourne tant qu'elle n'est pas vue ; visionneuse `#sf-story.cm-sv` : barres, clavier, net seulement si le trader l'a
-  choisi), compositeur `.cm-compo` (compteur, ⌘ / Ctrl + Entrée, séance jointe en aperçu, graphique, « Publier » en verre
-  doré ; sans pseudo, une invitation), filtres Pour toi / Abonnements / Enregistrés / Mes posts et `#tag`, nouveaux posts
-  `#sf-neuf`, posts `article.cm-post#sf-p-<pid>` (série, Suivre, menu maison `cmMenu` : partager, signaler, supprimer ;
-  « Lire la suite » ; séance jointe `.cm-act` : net publié, trades, réussite, durée, courbe pleine vert / rouge, records ;
-  respect au double-tap avec éclat azur, commentaires, enregistrer). Apparition au défilement (`sfAnimer` : le post dès
-  que son haut entre, la courbe quand on la voit ; une fois par post, `CM.vus`). Rail : demandes d'abonnement
-  (`sfDemandesHTML`, `sfRepondre`), Ta semaine (barres, sans montant), Payouts du mois (lavande : le **nombre** de payouts du
-  mois, jamais le montant, comme le Classement), Traders à suivre. Le repli de `sfPublier` (republier sans le champ refusé) reste.
-- **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf`, magenta) : bandeau — **couverture** à la teinte choisie
-  (`CM_COUV`, 8 teintes) sur laquelle se posent ses séances publiées et ses graphiques (`svMosaiqueHTML`), blason
-  (`svBouclier`, anneau azur s'il a une story), « Trader vérifié », privé, ville, « Trade depuis », bio, tags, Suivre /
-  Modifier le profil, partager ; posts, abonnés, abonnements, respects ; **4 dernières semaines** en pastilles vert / rouge.
-  Onglets Aperçu, Trophées n/10, Abonnements, Records, Posts. Aperçu : trophées, exploits, cette semaine (barres, ses
-  graphiques), l'année de trading (séances / jours verts / payouts, par semaine ou par mois), activités façon Strava
+- **Le Fil** (`sf*`, `sfRendre` → `.cm-fil` ; rail à droite dès 870 px de conteneur) : stories (anneau gris plein tant qu'elle n'est pas vue — #8E8E93, puis #3A3A3C —, immobile ; visionneuse `#sf-story.cm-sv` sur #1C1C1E : barres grises, clavier, net seulement si le trader l'a choisi), compositeur `.cm-compo` (**la barre de saisie d'iMessage** : la carte de verre est le champ, sans liseré, `#sf-ta` transparent ; compteur, ⌘ / Ctrl + Entrée, « Ma séance » / « Graphique » en puces de verre aux symboles blancs, séance jointe en aperçu, « Publier » en capsule d'or ; sans pseudo, une invitation), filtres Pour toi / Abonnements / Enregistrés / Mes posts en sélecteur segmenté et `#tag` (blanc, gras), nouveaux posts `#sf-neuf` (capsule de verre), posts `article.cm-post#sf-p-<pid>` (série en pastille grise à la flamme, Suivre en verre, menu maison `cmMenu` opaque : partager, signaler, supprimer ; « Lire la suite » ; séance jointe `.cm-act` sur remplissage gris : net publié vert / rouge, trades, réussite, durée à filets, courbe façon Bourse — trait plein vert / rouge, ligne de départ en filet, ni aire ni point —, records en pastilles grises ; respect au double-tap avec un cœur blanc, sans étincelles ; respect et enregistrer remplis de blanc ; commentaires au champ en capsule). Apparition au défilement (`sfAnimer` : le post dès que son haut entre, la courbe quand on la voit ; une fois par post, `CM.vus`). Rail : demandes d'abonnement (`sfDemandesHTML`, `sfRepondre`), Ta semaine (barres pleines, sans montant), Payouts du mois (rangs en pastilles grises : le **nombre** de payouts du mois, jamais le montant, comme le Classement), Traders à suivre. Le repli de `sfPublier` (republier sans le champ refusé) reste.
+- **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf`) : bandeau de verre sans liseré — **couverture** en nappe douce de la teinte choisie (`CM_COUV`, 8 teintes) sur laquelle se posent ses séances publiées et ses graphiques (`svMosaiqueHTML`), blason (`svBouclier`, gris #48484A, anneau #AEAEB2 s'il a une story), « Trader vérifié », privé, ville, « Trade depuis », bio, tags, Suivre (capsule d'or) / Modifier le profil (verre), partager ; posts, abonnés, abonnements, respects ; **4 dernières semaines** en pastilles pleines vert / rouge (des jours de gain ou de perte ; point blanc les jours de payout). Onglets Aperçu, Trophées n/10, Abonnements, Records, Posts (sélecteur segmenté). Aperçu : trophées en tuiles grises (gagné : disque #48484A au symbole blanc), exploits et records en tuiles grises, cette semaine (barres pleines, ses graphiques), l'année de trading (barres pleines : séances en gris, jours verts et payouts en vert ; par semaine ou par mois), activités façon Strava
   (séance publiée : net, trades, réussite, durée, records s'il y en a, courbe) ; à droite ses prop firms et **Côte à
   côte** (4 semaines, records, par année). Profil privé non suivi : `.cm-pf-verrou` (le nom, les nombres, « Demander à
   suivre »). **Aucun montant** hors séance publiée (`data-montant="seance"`) : les payouts se comptent, jamais en dollars (Payouts du
   mois, Records « Payouts encaissés »).
-- **Modifier le profil** (`spEditer`, feuille `#sf-prof .cm-sheet`, en bas d'écran au téléphone) : photo (le brouillon
-  survit au recadrage, `CM.brouillon`), ville, bio (160), style (8 tags), couverture, Confidentialité (`#sp-prive`,
+- **Modifier le profil** (`spEditer`, feuille de verre `#sf-prof .cm-sheet` sans liseré, en bas d'écran au téléphone) : photo (le brouillon
+  survit au recadrage, `CM.brouillon`), ville, bio (160), style (8 tags au pouce gris), couverture, Confidentialité (`#sp-prive`,
   `#sp-cmp`, story) ; Échap ou × avec des changements → `jdConfirmer` (« Abandonner » / « Continuer »).
 - Pièges : les classes courtes globales (`.or`, `.rouge`, `.pf`, `html.v2 .up`, `.pos` / `.neg`) — les modificateurs du
   module s'appellent `cm-dore`, `cm-danger`, `cm-mg`, `hausse` / `baisse` ; les champs se surchargent par `#view-commu` /
   `#sf-prof` ; le corps d'une feuille (`.cm-sheet-b`) garde ses blocs à leur hauteur (un interrupteur à hauteur minimale
-  s'y laisserait écraser) ; dans le profil, `data-carre` sur l'histogramme.
+  s'y laisserait écraser) ; dans le profil, `data-carre` sur l'histogramme ; une règle `… svg{width}` du module ne règle
+  que la case d'une icône d'`apple-icones.js` (le symbole intérieur `svg.jd-sfi` porte sa taille en style).
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
 
@@ -712,7 +696,7 @@ dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre 
 Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
 d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
 **sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
-PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclare `v2.css` passe (couche `v2fort`) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css`. Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
@@ -837,26 +821,11 @@ n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets ga
 dans `localStorage` `jd-cpta`). Les chiffres montent à l'arrivée (`window.cpEntree`
 posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
 Test : `compta.mjs` (et 390 844).
-**Refaite façon salle de contrôle** (choix de l'utilisateur : « beaucoup mieux visuellement, des animations ») :
-le bilan et les tuiles ne font plus qu'**un pupitre** `.cp-salle` (`.cp-hero`, `pos` / `neg` / `nul` → `--t`, blanc
-quand le net est nul) — **même verre gris que les cartes du reste du site** (`--lg-*`, comme la grille du calendrier, les cartes des firmes, le graphique et le journal ; pas de noir plein, choix de l'utilisateur), sol en perspective qui défile, halo qui suit la souris, faisceau, **mot géant** en
-contour (« Bilan », l'année, « 12 mois » ou le mois), point « en direct » ; à gauche le net en grand (`.cp-net`, qui
-compte), « pour 1 $ investi », barres Encaissé / Dépensé, état de rentabilité ; à droite **la courbe du net cumulé**
-(`cpSeries` → `cpCourbeHTML` : un point par mois — ou par jour en « Mois par mois » — qui a bougé, viseur `.cp-c-x` et
-bulle `.cp-c-tip`) et **le code-barres** (`cpCodeHTML` : payouts au-dessus de zéro, dépenses en dessous ; survol =
-le point de la courbe ; clic en vue globale = ce mois dans « Mois par mois »). Cinq instruments sans cadre (`data-carre`) :
-payouts reçus et dépenses (12 dernières colonnes en mini-barres `.cp-mb`), **pour 1 $ investi** (jauge et trait du
-seuil de rentabilité `.cp-jg`), réussite (anneau), part des firmes. **Par prop firm** : carte de verre au liseré du haut
-vert / rouge, rang en filigrane (`.cp-f-rg`), logo, comptes · payouts, ×ROI, net en grand qui compte, **balance**
-`.cp-f-bal` (dépensé en rouge vers la gauche, reçu en vert vers la droite, depuis un axe central), % validés et
-payés ; elle s'incline vers la souris avec un projecteur (`cpLier`). **Animations** (`cpAnimer`, à l'arrivée, au
-changement de période ou de mois — pas quand on filtre une firme ou qu'on cherche) : mot qui se resserre, sol qui
-se pose, courbe qui se trace, barres qui poussent, chiffres qui comptent, instruments, firmes et lignes du journal
-en cascade ; changer de mois tourne la page (`cp-glisse-d/g`). Rien en mouvement réduit.
+**Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026 : « le vert n'est pas une couleur d'accent ! le vert doit être représenté que pour du gain ou positif ») : le bilan et les tuiles ne font qu'**un pupitre** `.cp-salle` (`.cp-hero`, ton `pos` / `neg` / `nul` / `vide`) dans **le verre sombre du site** (`--lg-*`) — plus de point « en direct », de sol, de halo ni de faisceau ; seul **le mot géant** reste (« Bilan », l'année, « 12 mois » ou le mois, `.cp-s-mot`, le seul de la page). À gauche le net en grand (`.cp-net`, qui compte : vert en gain, rouge en perte, orange à l'équilibre), l'écart avec le mois d'avant en capsule grise (`.cp-cmp`, texte vert / rouge), « pour 1 $ investi », Encaissé / Dépensé en **pistes d'Apple** (`cpPiste` → `apProg` : capsule opaque #2C2C2E, part pleine), l'état de rentabilité en capsule grise (`.cp-etat` : seul son texte est vert, rouge ou orange) ; à droite **la courbe du net cumulé** façon Bourse (`cpSeries` → `cpCourbeHTML` : trait plein vert / rouge selon le net, ligne de zéro en filet plein, ni aire ni point au bout — les points ne servent qu'au viseur gris `.cp-c-x` et à la bulle `.cp-c-tip`) et **le code-barres** (`cpCodeHTML` : barres pleines, payouts au-dessus de zéro, dépenses en dessous ; survol = le point de la courbe ; clic en vue globale = ce mois dans « Mois par mois »). Cinq instruments sans cadre (`data-carre`), icônes en tuiles grises au symbole blanc : payouts reçus et dépenses (12 dernières colonnes en mini-barres pleines `.cp-mb`, **chacune à sa propre échelle**, un mois vide en petit trait gris), **pour 1 $ investi** (piste : la part de tes frais que les payouts couvrent, pleine une fois rentabilisé), **réussite** (`cpAnneau` → l'anneau d'Activité `apAnneau` en deux parts : évaluations validées en vert, cramées en rouge, le taux en blanc au centre), part des firmes (piste du reçu sur le demandé). **Par prop firm** (`.cp-f`) : carte de verre **sans liseré, lueur, rang en filigrane ni inclinaison** — logo, comptes · payouts, ×ROI et % validés / payés en pastilles grises, net en grand vert / rouge qui compte, **balance** `.cp-f-bal` en barres pleines (dépensé en rouge vers la gauche, reçu en vert vers la droite, depuis un axe central). Rail des mois de « Mois par mois » : barres pleines, mois choisi au pouce gris, le mois en cours marqué d'un petit point gris. Graphique `renderMoneyChart` : réticule gris, sans halo. **Le journal** : onglets en sélecteur segmenté, recherche au symbole loupe ; colonne Statut (`cpStatutHTML`) en capsule grise au symbole façon SF Symbols (`CP_SF`, `cpEtatIco` : horloge, coche, flamme, dollar ; lien en blanc) — seul le texte dit l'issue : vert pour Validé et Payé ×N, rouge pour Cramé, gris pour En cours et À préciser ; menu du statut en verre, coche blanche. `cpLier` ne relie plus que la courbe et les barres (plus de halo qui suit la souris ni de carte qui s'incline). **Animations** (`cpAnimer`, à l'arrivée, au changement de période ou de mois — pas quand on filtre une firme ou qu'on cherche) : mot qui se resserre, courbe qui se trace, barres et pistes qui poussent, anneau qui se dessine, chiffres qui comptent, instruments, firmes et lignes du journal en cascade ; changer de mois tourne la page (`cp-glisse-d/g`). Rien en mouvement réduit.
 **Le centre d'ajout** (`outils/compta/ajout.js` et `ajout.css`, `cpaOuvrir(onglet, kind, mode)`) :
 boutons « Importer », « + Dépense » et « + Payout » de l'en-tête (« + Ligne » du journal = ligne vide
 d'autrefois). Deux modes (`CPA.mode`, bascule Dépenses / Payouts dans l'en-tête de la
-fenêtre). **Payouts** : saisie rapide (logos, comptes financés/Live de la firme en
+fenêtre). Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : la bascule Dépenses / Payouts (`.cpa-mode`), les onglets et les choix (`.cpa-seg`) sont des sélecteurs segmentés d'Apple (piste grise, pouce #5C5C61 — ni rouge ni vert) ; firmes en tuiles à logo (anneau gris quand elle est choisie), comptes, groupes, types et quantités en pastilles grises (pouce gris une fois cochées), coche et lien en symboles blancs (`jdSF`) ; récapitulatif du bas (`.cpa-recap`) en verre flouté de barre d'outils ; un montant n'est vert (payout) ou rouge (dépense) que s'il n'est pas nul ; l'orange pour ce qui manque (`.cpa-manque`, fichier illisible) ; zone de dépôt en pointillés neutres, lignes du lot sur remplissage gris, le « + » d'une ligne en bouton de verre (`.cpa-rond`), le message de fin en capsule de verre ; « Chaque mois » au symbole `arrow_2_circlepath` (clé `cycle` de `CPA_ICO` : `rep` est traduit en « divide » par `apple-icones.js`). L'or ne reste qu'à « Enregistrer » (`.cp-btn.cp-or`). **Payouts** : saisie rapide (logos, comptes financés/Live de la firme en
 pastilles — `cpaComptesFinances` —, date, **demandé** ou **reçu** : l'autre se calcule avec
 `splitDefaut` ; la ligne garde le demandé saisi et sort du compte par
 `cptaLigneVersCompte`), reçus & certificats, tableau collé ; pas d'onglet « Depuis mes
@@ -919,49 +888,8 @@ Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « 
 de Paris, ordre mélangé, toutes vues avant qu'une revienne ; grand guillemet d'or, Cormorant Garamond
 italique — `#jd-police-citation` —, auteur en or, pas de cadre) ; `renderHome` le remplit — le bénéfice net a
 son sélecteur **Ce mois · Cette année · Depuis le début** (`homeNetRendre` / `homeNetPer`, `homeFiltre.mode`
-= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil vert / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Ton net te paie : mois de loyer ×35 · Voyage 40 % » (`echFait` : net de la période en € — taux Before 30 ou défaut — ÷ prix du repère ; ×N = N fois, sous une fois la part déjà payée en %, jamais « 0,4 » qui ne se comprend pas) ; chaque repère est un **médaillon** (`echAnneau`, `.ech3`, choix de l'utilisateur) : anneau d'or de 52 px qui se remplit de la part payée à l'arrivée, chiffre au centre, libellé dessous ; plein (×N), il brille et sa bague de crans tourne (rien en mouvement réduit), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ton net paie » en direct, phrase qui explique le calcul, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte
-`#acc2` : **Le trésor** (le bandeau arc-en-ciel « Équation du risque » qui le précédait est retiré, choix de
-l'utilisateur : l'équation est dans le menu, rubrique Ma journée) — **même pupitre que le trésor du coffre-fort** (choix de l'utilisateur : `.a2-tresor.vt-salle`, sol en perspective,
-halo `vtLier`, mot « Coffre » ; la porte `vtCadranHTML` à gauche, à droite les 12 derniers mois en grand `.vt-tr-n` et la vitrine,
-en bas la bande de cinq instruments `.vt-ks` — moyenne, record, le dernier, rythme, pour 1 $ investi ; styles du coffre étendus
-à `#acc2` dans `coffre.css`) — le coffre (cadran SVG : total au centre, les 12 derniers mois en
-aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` →
-`jdDemander`), quatre **tuiles vivantes** (`.a2-tk`, choix de l'utilisateur : « trop plat ») — icône teintée qui respire, couleur par sens (vert = ce qui rentre, bleu = la moyenne, vert / rouge selon la rentabilité), montants qui comptent à l'arrivée (`vt-compte`), et un petit graphique : 12 derniers mois en barres, moyenne et dernier en jauge sur le record, « pour 1 $ investi » en jauge avec le seuil de rentabilité —, **la vitrine** (un
-certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
-(la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
-carte par compte, `a2CarteHTML`, **en instrument de bord** : verre gris du site, liseré du haut vert en gain / rouge en
-perte / violet live, taille géante en contour (`.a2-ca-mot`), logo, nom, phase ; **la médaille** des cartes du tableau de bord (choix de
-l'utilisateur : `cptMedailleHTML`, réduite à 80 %, dans `.a2-ca-hr`) : le compte est lu comme sur la carte du tableau de bord
-(`cptEtat`) — **le grand chiffre** (P&L du challenge, ou gain encore dans le compte d'un financé) qui compte (`.a2-nb`),
-sa phrase (`cptSousCadran`) et **le solde** sur une ligne (`.a2-ca-so`, sans son %) ; plus de piste ; **le graphique « cours
-et volume »** (`cptCourbeHTML`, `.cpt-skw`) des cartes du tableau de bord (leurs `div` passées en `span` : un bouton ne
-contient que des `span`), à la couleur pleine du compte (`--cs`) ; sans le module des comptes, la petite courbe
-d'autrefois (`.a2-ca-sk`) ; bande de trois instruments
-à filets : Reste (challenge) ou Payouts ×N (financé), Drawdown (sinon % de séances gagnantes), Séances ; inclinaison et
-projecteur au survol (`a2LierCartes`) ; filtre Tous / Challenges /
-Financés / Live `a2Filtre` (gardé dans `jd-acc2-f`, caché s'il n'y a qu'une phase) ; 7 cartes puis
-« + N, voir tous » ; moins de 4 cartes → carte « Ajouter un compte » ; clic = fiche ; en tête deux pastilles :
-% de challenges validés (sur les terminés) et % de financés payés, lus par `cpIndexComptes` — l'ancien
-entonnoir « De l'achat au payout » est retiré, choix de l'utilisateur) ; **Tes séances** (30
-dernières tous comptes confondus, **en cinq cartes vivantes** `.a2-st` : Gagnantes en anneau, Net qui compte avec sa
-courbe, Série en cours en pastilles, Meilleure, Pire ; barres vert / rouge qui poussent dans une carte de verre et les
-5 dernières en petites cartes à liseré vert / rouge, en cascade) ; **le mois en grand** (`#kal-home`, toute la largeur :
-`kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief, un clic
-sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (semaine et mois **en cours**, `objCleAuj` ; les cartes-instruments de la page
-Objectifs, voir plus bas). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher). Plus de
-lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du
-jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
-**Tes comptes en cours, tes séances, tes objectifs refaits en pupitres** (choix de l'utilisateur : « refaire » comme les
-autres sections ; matière du trésor : `vt-salle` + `a2-pu`, sol, halo qui suit la souris `a2PuLier`, faisceau, mot géant
-`a2PuFond`) : **Comptes** — « En direct », titre et taux (`.a2-taux`), le P&L en cours qui compte et ce qui se passe (prêts,
-mode boss), le filtre de phase, **la course** (`.a2-co` : chaque compte en pion à logo à son avancement vers l'objectif ou le
-prochain payout, couloirs dont l'écart suit la largeur, zone Mode boss, clic = la fiche), cinq instruments à filets (en cours,
-mode boss, prêts, le plus proche, reste à faire), puis les cartes (`.a2-cas-w`) ; **Séances** — le net des 30 dernières qui
-compte, l'anneau des gagnantes en tube, les barres des séances et la courbe du cumul en gris discret (`.a2-se-cum`), cinq
-instruments (série et ses pastilles, meilleure, pire, moyenne, gagnantes), les cinq dernières en petites cartes à page de
-date ; **Objectifs** — **les cartes-instruments de la page Objectifs elles-mêmes** (choix de l'utilisateur : `objCarteHTML(objEtat(g))`
-dans `#obj-acc`, les styles d'`objectifs.css` valent pour `:is(#obj,#obj-acc)` ; sans le module, de petites cartes à cadran `.a2-gk-*`),
-« Tout voir », les séances restantes. Rien en mouvement réduit.
+= mois / annee / tout, gardé dans `jd-home-filtre` ; seul le bandeau se redessine). **Sous le net** (refait à la demande de l'utilisateur, seule autre partie touchée) : l'opération du net sur une plaque de verre `.hn-eq` (Payouts reçus − Dépenses, puis « Pour 1 $ dépensé : $X reçus », fil vert / rouge de leur part en bas) et la ligne des repères `.ech2` (`echHTML`) : « Ton net te paie : mois de loyer ×35 · Voyage 40 % » (`echFait` : net de la période en € — taux Before 30 ou défaut — ÷ prix du repère ; ×N = N fois, sous une fois la part déjà payée en %, jamais « 0,4 » qui ne se comprend pas) ; chaque repère est un **médaillon** (`echAnneau`, `.ech3`, choix de l'utilisateur) : l'anneau d'Activité de 52 px (piste opaque `#2C2C2E`, arc plein au vert d'un gain) qui se remplit de la part payée à l'arrivée, chiffre au centre, libellé dessous ; plein (×N), le chiffre passe en vert — plus de lueur ni de bague de crans qui tourne (style Apple : dans le bandeau, seuls les verts d'accent sont partis, avec les deux icônes de l'opération du net `.hn-eq-c`, désormais des pastilles grises), crayon → fenêtre maison `echOuvrir` (libellé, prix en €, « Ton net paie » en direct, phrase qui explique le calcul, idées toutes prêtes, rien d'enregistré avant « Enregistrer ») ; sans repère : bouton « Traduire mon net en choses concrètes ». Plus de boutons « Voir autrement » / « Repères » (`echAlt`/`echEdit` retirés). `renderHome` appelle ensuite `acc2Rendre(data)`, qui dessine l'hôte `#acc2`, **au style d'Apple** (13 octobre 2026 : le vert ne dit qu'un gain ; plus de point « en direct », de liseré, de pion cerclé de couleur, de sol, de halo, de faisceau, de projecteur ni d'inclinaison ; les pièces du socle `apple-ui.js`) : **Le trésor** (le bandeau arc-en-ciel « Équation du risque » qui le précédait est retiré, choix de l'utilisateur : l'équation est dans le menu, rubrique Ma journée) — **le même pupitre que le trésor du coffre-fort** (`.a2-tresor.vt-salle`, styles du coffre étendus à `#acc2` dans `coffre.css`) : le mot « Coffre » (le seul mot géant de la page, dans ce pupitre du haut), la porte `vtCadranHTML` à gauche (total au centre, les 12 derniers mois en aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par `a2Objectif` → `jdDemander`), à droite les 12 derniers mois en grand (`.vt-tr-n`, vert plein sans lueur) et **la vitrine** (un certificat par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`), en bas la bande de cinq instruments du coffre (`.vt-ks` : moyenne, record, le dernier, rythme, pour 1 $ investi — trois puis deux de 641 à 1 180 px, deux par ligne au téléphone, le cinquième sur toute la largeur ; voir « Le coffre-fort ») ; la part de chaque prop firm en barre est retirée (choix de l'utilisateur) ; **Tes comptes en cours** (une carte par compte, `a2CarteHTML` : le verre gris du site, sans liseré ni taille géante en filigrane, logo, nom, la phase en pastille grise `.ap-badge` ; **la médaille** des cartes du tableau de bord (choix de l'utilisateur : `cptMedailleHTML`, réduite à 80 %, dans `.a2-ca-hr` ; sa couleur `--cs` suit le P&L : vert, rouge, orange à l'équilibre, gris avant la première séance — plus de violet pour le live) : le compte est lu comme sur la carte du tableau de bord (`cptEtat`) — **le grand chiffre** (P&L du challenge, ou gain encore dans le compte d'un financé) qui compte (`.a2-nb`), à la couleur de son propre signe (`hausse` / `baisse` / `egal`), sa phrase (`cptSousCadran`) et **le solde** sur une ligne (`.a2-ca-so`, sans son %) ; **le graphique « cours et volume »** (`cptCourbeHTML`, `.cpt-skw`) des cartes du tableau de bord (leurs `div` passées en `span` : un bouton ne contient que des `span`) ; sans le module des comptes, la petite courbe de la Bourse (`apSpark`, `.a2-ca-sk`) ; bande de trois instruments à filets : Reste (challenge) ou Payouts ×N (financé), Drawdown (piste grise `apProg`, rouge sous 25 %) ou part des séances gagnantes (piste verte), Séances ; filtre Tous / Challenges / Financés / Live `a2Filtre` (gardé dans `jd-acc2-f`, caché s'il n'y a qu'une phase) ; 7 cartes puis « + N, voir tous » ; moins de 4 cartes → carte « Ajouter un compte » (rond gris au « + » blanc, même verre que les cartes) ; clic = fiche ; en tête deux capsules grises : % de challenges validés (sur les terminés) et % de financés payés, lus par `cpIndexComptes` — l'ancien entonnoir « De l'achat au payout » est retiré, choix de l'utilisateur) ; **Tes séances** (les 30 dernières, tous comptes confondus) ; **le mois en grand** (`#kal-home`, toute la largeur : `kalAccueil` → `kalMoisHTML(k,{accueil:true})`, le format de la page Calendrier sans relief ni mot géant, un clic sur un jour l'ouvre dans le calendrier) ; **Tes objectifs** seulement s'il y en a (semaine et mois **en cours**, `objCleAuj` ; les cartes-instruments de la page Objectifs, voir plus bas). Bulles maison `.a2-tt` (`data-a2`, survol ou toucher ; un gain en vert, une perte en rouge, l'équilibre en orange). Plus de lingots 3D (`v5.js` ne les pose plus : il lui faut `#h-milestones`, retiré), plus de « Suivi du jour », « Argent réel », « Flux », grille de cartes ni filtre de période. Pas de bento.
+**Tes comptes en cours, tes séances, tes objectifs en pupitres** (`vt-salle` + `a2-pu`, le verre du site ; chacun son titre et une phrase grise `.a2-pu-sous` — plus de « En direct » ni de mot géant) : **Comptes** — titre et nombre (`.a2-n`, pastille grise), les taux (`.a2-taux`), le P&L en cours qui compte et ce qui se passe (prêts, mode boss), le filtre de phase, **la course** (`.a2-co` : chaque compte en pion neutre — le logo tel quel sur un disque gris, sans anneau de couleur — à son avancement vers l'objectif ou le prochain payout, lu comme la carte du tableau de bord : un Apex sur tout son palier, `pctTout` ; couloirs dont l'écart suit la largeur, zone « Mode boss » grise et pleine, piste en filet plein, clic = la fiche), cinq instruments à filets (en cours, mode boss, prêts, le plus proche, reste à faire ; tuiles d'icône grises au symbole blanc), puis les cartes (`.a2-cas-w`) ; **Séances** — le net des 30 dernières qui compte, l'anneau d'Activité partagé (`apAnneau` : gagnantes en vert, à l'équilibre en orange, perdantes en rouge ; la part des gagnantes au centre), les barres pleines des séances (`rect.g` / `.r` / `.z` ; au survol, les autres passent à une teinte pleine plus sombre) et la courbe du cumul en trait gris plein, sans point au bout (`.a2-se-cum`), sans cadre autour ; cinq instruments (série et ses pastilles, meilleure, pire, moyenne, gagnantes) ; les cinq dernières sur leur page de calendrier d'Apple (`.ap-date` : jour, date, mois) avec leur résultat en vert / rouge / orange, au gris d'Apple, sans bordure colorée ; **Objectifs** — **les cartes-instruments de la page Objectifs elles-mêmes** (choix de l'utilisateur : `objCarteHTML(objEtat(g))` dans `#obj-acc`, les styles d'`objectifs.css` valent pour `:is(#obj,#obj-acc)` ; sans le module, de petites cartes à l'anneau d'Activité `.a2-gk-*`), « Tout voir », les séances restantes. Rien en mouvement réduit.
 Test : `accueil.mjs` (et 390 844).
 
 ### La Discipline, ex-Risk Management (`outils/discipline/discipline.js` et `discipline.css`)
@@ -969,24 +897,17 @@ Test : `accueil.mjs` (et 390 844).
 Le menu « Risk Management » s'appelle **Discipline** (vue `risk`, `#nav-risk`, palette, aide, calendrier :
 couche « Discipline »). La vue n'a plus qu'un hôte `#dsc`, dessiné par `dscRendre` (appelé par `renderRisk`) :
 en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Aujourd'hui, as-tu tenu parole ? », « Le bilan
-du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (vert si
-parfait), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
+du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (une case
+par règle), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
 parfaits sur 30 jours) ; puis une carte **« Pour tous les comptes »** et **une carte par compte** (logo, phase,
 mini-anneau, « Tout cocher », « Régler », petite croix en haut à droite `dscEffacerCarte` qui efface les règles
 de la carte après confirmation — un compte : ses règles propres, ses horaires et sa taille ; « Pour tous » : les
-règles générales) où l'on coche le soir (`dscCocher`, cases d'or) ; **le mot du soir**
+règles générales) où l'on coche le soir (`dscCocher`, le rond plein des Rappels d'Apple) ; **le mot du soir**
 (la conclusion ; plus de boutons de verdict, choix de l'utilisateur : le verdict Respecté / Partiel / Non
 respecté suit toujours les cases — `vAuto` — et s'affiche en pastille sous l'anneau) ; les **cinq dernières semaines** (clic = le jour) et **règle par règle** (30 jours,
 de la plus difficile). Un jour parfait = toutes les cases, ou jugé « Respecté ». `openRiskDay(k)` ouvre la
 Discipline à cette date (`dscOuvrirJour`) ; l'ancienne vue `riskday` n'est plus utilisée.
-**Refaite façon salle de contrôle** (choix de l'utilisateur : « comme les autres ») : en-tête (le jour ‹ ›, « Aujourd'hui »,
-« Configurer » en verre doré), **le pupitre** `.dsc-salle` (verre gris, sol, halo, faisceau, nom du jour géant en contour, point
-« en direct » : la question du soir, le score « N / M » qui compte, « Tout est respecté » ; **le cadran du jour**, une case par
-règle ; la courbe et le code-barres des 35 derniers jours ; cinq instruments : série, moyenne, jours parfaits, règles du jour,
-comptes suivis), puis la checklist du soir en plaques (« Pour tous les comptes », une par compte : cases en cartes, anneau, Tout
-cocher, Régler, ×), le mot du soir, les cinq dernières semaines et la règle par règle en plaques qui paraissent au défilement
-(`.dsc-rv` → `.vu` / `.fini`). Cocher allume la ligne, sa case du cadran et le score ; arrivée et changement de jour animés ;
-rien en mouvement réduit. Contenu blanc sur la matière du certificat, éléments au vert sombre.
+**Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026 ; avant : la salle de contrôle) : en-tête (le jour ‹ ›, « Aujourd'hui », « Configurer » en capsule teintée d'or, seule action principale) ; **le pupitre** `.dsc-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le nom du jour en mot géant, le seul de la page ; la question du soir, le score « N / M » qui compte, « Tout est respecté », « Toutes tes règles sont tenues » et le verdict en pastilles `.ap-badge`) ; **l'anneau du jour** (`dscCadranHTML` → `dscCasesHTML` : l'anneau d'Activité découpé en une case par règle, depuis midi, bouts ronds, espacées — tenue en vert plein, pas tenue d'un jour passé en rouge, à cocher #3A3A3C, à venir #2C2C2E ; ni bague, ni point de tête, ni lueur ; au survol d'une case ou de sa règle, les autres passent à leur teinte sombre, jamais d'opacité ; le mini-anneau des cartes `dscMiniHTML` au même dessin) ; les 35 derniers jours : la courbe (trait plein, points pleins dans le SVG) et les barres pleines sur une ligne de zéro pleine (sans bilan : un petit trait gris), légende pleine (`dscLegendeHTML`) ; cinq instruments à filets (série en petits carrés pleins, moyenne sur `apProg`, jours parfaits dans `apAnneau`, règles du jour, comptes suivis). La checklist du soir : une carte de verre par compte (logo, mini-anneau, Tout cocher, Régler, ×), les règles en liste d'Apple avec le rond plein des Rappels (`.dsc-co.dsc-ck`, vert et coche blanche quand c'est tenu) ; le mot du soir (« Enregistré » en gris) ; les cinq dernières semaines (une case par jour : son numéro et la barre pleine de son bilan à la couleur de son état ; le jour affiché plus clair, aujourd'hui sur le pouce gris) et la règle par règle (une ligne de liste et sa piste `apProg`), en plaques qui paraissent au défilement (`.dsc-rv` → `.vu` / `.fini`), sans mot géant, rang ni liseré. Plus aucune matière certificat. Cocher allume la ligne, sa case de l'anneau et le score ; arrivée et changement de jour : l'anneau se trace, les pistes se remplissent ; rien en mouvement réduit.
 **Données** (inchangées pour l'historique) : `data.risk.days[iso] = {checks, conclusion, verdict, vAuto}` ;
 `data.risk.comptes[n] = {horaires, clip, parJour}` (fenêtres horaires et contrats max d'un compte, exception
 par jour de la semaine) ; **`data.risk.regles`** = une seule liste `{id, label, desc, accounts (vide = tous),
@@ -994,7 +915,7 @@ jours (vide = tous)}`, reprise une fois des listes par jour de la semaine d'autr
 gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un jour où il a été coché).
 **« Configurer »** (`dscCfgOuvrir(mode, sel, onglet)`) : la fenêtre de verre du centre d'ajout (classes
 `cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte**. Onglets (choix de l'utilisateur) : **Règles**
-(la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D en or),
+(la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D sur le pouce gris ; « Ajoutée » en gris, « Réglé » éteint — un choix déjà en vigueur —, la répartition des tailles en barres pleines grises),
 les mêmes des deux côtés ; par compte, d'abord **Choix du compte** (pastilles des comptes actifs par phase, groupe
 linké d'un clic, « Continuer vers les règles » ; les autres onglets rappellent les comptes choisis `.dsc-pour`,
 « Changer »). Plus d'onglet « Horaires & contrats » (choix de l'utilisateur) : les fenêtres et la taille d'un compte
@@ -1285,30 +1206,53 @@ blocs des taux, la bibliothèque, les 36 types dans la salle, réglages, sources
 
 ### La page de l'Empire (`outils/empire/empire.js` et `empire.css`)
 
-Refaite à la demande de l'utilisateur (« dans le style des autres sections, elle n'est pas du tout bonne ») : avec le
-nouveau design, `renderEmpire` dessine l'hôte `#emp` (`data-casse="non"`, `empRendre`) ; l'ancien thème garde la carte
-d'autrefois (`mapx*`, `#emp-host`, arrêtée et vidée en v2). Préfixe `emp-`, état `EMP`. **Le pupitre** `.emp-salle` (verre
-gris, mot « Empire » géant en contour, sol qui défile, halo qui suit la souris, point « en direct ») : le **niveau** et le
-**titre** (le plus haut personnage débloqué de `MD_SKINS`), la **barre d'XP** vers le niveau suivant (`mdNiveau` — le seul
-repère d'or, en verre doré), l'âge de l'empire (`empAge`, la règle de `mapxAge`), l'action principale **« Entrer dans
-l'empire en 3D »** (`m3Ouvrir` → `mdOuvrir`, verre doré) et « Mes comptes » ; à droite **la ligne d'horizon** (un édifice
-par compte, du premier au dernier, 140 au plus : hauteur selon la taille, étages et fenêtres ; chantier en pointillé qui
-se remplit jusqu'à l'avancement, validé / financé à la matière certificat, payé au toit vert, live violet, ruine rouge
-déchiquetée ; au-delà de 48 comptes, deux rangées qui se chevauchent `.dense` / `.arr` ; un clic = la fiche) ; cinq
-instruments à filets : édifices, payouts (le reçu du registre, vert), séances (`statsCalc()` **sans argument**), conquête
-(validés / challenges terminés), or (`mdOr`, sinon le net réel). **Les plaques** `.emp-pl` : **Ce qui se construit**
-(chantiers du plus avancé, validés, financés — payouts du registre rattachés par `mapxDonnees` —, ruines et leur raison ;
-une ligne = la fiche), **Les missions du jour** (`mdmListe`, habitudes du jour et de la semaine seulement, « Y aller » →
-`empAller` ; une mission remplie hors du monde est « Remplie », son XP se reçoit dans l'empire), **Tes terres** (une carte
-par prop firm de `mapxDonnees().terrs` : net, balance dépensé / reçu, % validés, ×ROI ; 6 puis « Voir les N terres »),
-**À débloquer** (personnages débloqués, les trois plus proches avec leur progression, **d'où vient ton XP** — la part de
-chaque fait lue sur `mdNiveau` lui-même), **La chronique** (`mapxDonnees().evts`, 8 puis 60 ; frise des 12 derniers mois :
-victoires / chutes). Sans le monde chargé, le niveau, l'or, les personnages et les missions s'effacent sans rien casser.
-Compte neuf : pupitre vide (« Ajouter un compte » en action principale, le 3D à côté), « Comment l'empire grandit » en
-quatre gestes, les personnages à débloquer. Arrivée (`window.empEntree` posé par `switchView`) : mot qui se resserre, sol,
-édifices qui montent, barres qui poussent, chiffres qui comptent, plaques en cascade ; rien en mouvement réduit. En
-sortant du monde, la page se redessine (crochet `MD_CROCHETS.fermer`). Injecté par `python3 outils/comparateur/injecte.py`
-(styles avant `responsive.css`, code après les comptes). Test : `empire.mjs` (1440 900, 1280 800, 390 844, 360 740).
+Refaite une deuxième fois, **au style d'Apple** (choix de l'utilisateur, 13 octobre 2026 : « Empire, faut me refaire toute la
+page », « c'est pas dans l'esprit du site » ; la salle de contrôle d'avant — pupitre, sol, halo, mot géant, matière certificat,
+édifices à fenêtres, ruines déchiquetées — est retirée : ne pas y revenir). Avec le nouveau design, `renderEmpire` dessine l'hôte
+`#emp` (`data-casse="non"`, `empRendre`) ; l'ancien thème garde la carte d'autrefois (`mapx*`, `#emp-host`, arrêtée et vidée en
+v2). Préfixe `emp-`, état `EMP` (`chron`, `terres`, `ouv` = listes dépliées, `cap`). Les pièces du socle (`apAnneau`, `apProg`,
+`.ap-gr` / `.ap-li` / `.ap-tu`, `.ap-badge`, `.ap-date`), le verre sombre du site, les symboles `JD_SF` par `empSF` (`EMP_SFX`,
+vide : `symboles.py` place déjà chaque tracé sur la grille 56 × 56) ; mise en page par requêtes de conteneur `emp`. Le vert ne dit qu'un
+gain (payouts, net positif, validé ou payé), le rouge une perte ou une ruine, l'or seulement l'action principale ; le reste blanc
+ou gris.
+- **L'en-tête** : « Empire » en grand titre, sa phrase grise.
+- **La carte héros** `#emp-salle.emp-hero` (zones : l'anneau, le titre, l'âge, les actions) : le **niveau** dans l'anneau d'XP
+  (`apAnneau(N.p)`, gris neutre, « Niveau » et le chiffre au centre), le **titre** (le plus haut personnage débloqué de
+  `MD_SKINS`), « 10 059 XP · encore 601 XP avant le niveau 14 » (`mdNiveau`), l'âge de l'empire (`empAge`, la règle de
+  `mapxAge`) en `.ap-badge` grise puis sa phrase (seul son montant en vert / rouge), l'action principale **« Entrer dans
+  l'empire en 3D »** (`.emp-b1`, capsule teintée d'or `--ov-*` ; `m3Ouvrir` → `mdOuvrir`) et « Mes comptes » (`.emp-b2`, capsule
+  de verre d'`apple.css`).
+- **Cinq tuiles neutres** `.emp-k` (chiffre `.emp-k-v` blanc) : édifices, payouts (le reçu du registre, en vert, « $ pour 1 $
+  investi »), séances (`statsCalc()` **sans argument**), conquête (validés / challenges terminés, l'anneau partagé validés vert /
+  tombés rouge), or (`mdOr`, sinon le net réel).
+- **Ce qui se construit** `#emp-cite` : **la ligne d'horizon** (`empHorizonHTML`, `.emp-bat`) — une barre pleine par compte, du
+  premier au dernier, autant que la largeur en permet (`empCap` : 3 px au moins, 2 px entre deux, 140 au plus ; « les N derniers
+  sur M » ; redessinée quand la largeur change), haute comme la taille du compte : chantier = piste `#2C2C2E` et sa part bâtie
+  `#636366` à la hauteur de son avancement, financé en cours gris `#8E8E93`, validé ou payé vert, ruine rouge et basse ; au survol
+  les autres passent à une teinte pleine plus sombre (jamais d'opacité), bulle `data-tip`, clic = la fiche. Puis quatre listes
+  groupées (2 × 2, une colonne sous 700 px) : chantiers (avancement `apProg` gris, %), validés (date, P&L du challenge), financés
+  (payouts du registre rattachés par `mapxDonnees`, en vert), ruines (raison, date) ; 4 lignes puis « Afficher les N autres » /
+  « Réduire » (`EMP.ouv`, le focus reste sur la ligne) ; une ligne = la fiche (`empOuvrir`).
+- **Les missions du jour** `#emp-mis` (`mdmListe`, jour et semaine seulement) : à faire, la ligne entière mène (« Y aller › » →
+  `empAller` ; au téléphone le chevron seul, le libellé reste lu) ; faite / remplie / pas de séance / pas cette fois en
+  `.ap-badge` ; progression `apProg` et « 0 / 3 » ; dans l'en-tête l'anneau du jour (vert seulement quand tout est fait).
+- **Tes terres** `#emp-terres` : une ligne par prop firm (`mapxDonnees().terrs`, du meilleur net au moins bon) — logo, comptes ·
+  debout · payouts, reçu (vert) au-dessus de dépensé (rouge) en barres pleines à la même échelle (sous le nom quand la page fait
+  moins de 780 px), le net vert / rouge, « % validés · ×ROI » ; 6 puis « Voir les N terres ».
+- **À débloquer** `#emp-deb` : les personnages en tuiles (le symbole de ce qui les débloque, cadenas sinon), les trois plus
+  proches (`apProg`), d'où vient ton XP (la part de chaque fait lue sur `mdNiveau` lui-même).
+- **La chronique** `#emp-chron` : les 12 derniers mois en barres pleines (victoires vertes au-dessus, chutes rouges en dessous,
+  chaque moitié haute comme son plus grand mois), **les temps forts** (premier édifice, meilleur mois, plus gros payout, mois le
+  plus dur), puis les événements (`mapxDonnees().evts`, 8 puis 60), chacun sur sa page de calendrier `.ap-date` (le jour écrit
+  en capitales), un payout en vert, clic = la fiche.
+- **Compte neuf** : la carte héros (« Ajouter un compte » en action principale, le 3D à côté), « Comment l'empire grandit » en
+  quatre lignes (`.emp-pa`), les personnages à débloquer. Sans le monde chargé, niveau, or, personnages et missions s'effacent
+  sans rien casser.
+- **Arrivée** (`window.empEntree` posé par `switchView`, classe `emp-entree` 2,6 s) : cartes en fondu qui monte, anneaux qui se
+  tracent, pistes qui se remplissent, barres qui poussent, chiffres qui comptent ; un redessin (liste dépliée) ne rejoue rien ;
+  rien en mouvement réduit. En sortant du monde, la page se redessine (crochet `MD_CROCHETS.fermer`). Injecté par
+  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code après les comptes). Test : `empire.mjs` (1440 900,
+  1280 800, 390 844, 360 740) ; `apple.mjs seul=empire` : rien.
 
 ### Le monde Minotor, le jeu de l'Empire (`outils/monde/`)
 
@@ -1839,121 +1783,45 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
   point / 5 $ le tick de 0,25, MNQ 2 $ / 0,50 $, ES 50 $ / 12,50 $, MES 5 $ / 1,25 $, YM 5 $, RTY 5 $ le tick de 0,10, CL
   10 $ le tick, GC 10 $ le tick ; heures en New York et Paris. Un terme ajouté : identifiant unique, liens qui existent
   (le test le vérifie), apostrophes typographiques.
-- **Le pupitre** `.dc2-salle` (verre gris, sol, halo `--mx/--my`, faisceau, mot « LEXIQUE » géant en contour ; `--t` = la
-  couleur de la catégorie du terme du jour) : titre, la recherche `#dc2-q` (combobox ; n'est jamais redessinée, garde la main ;
-  liste `.dc2-res` : flèches, Entrée = la fiche, Échap = ferme puis vide ; sans accents ni casse, nom > anglais > mots >
+- **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : cartes de verre neutres (ni liseré, ni lueur, ni bordure à la couleur
+  de la catégorie) ; la couleur d'une catégorie (`--c`) ne va que dans sa tuile d'icône (`dicoCatLib` → `.dc2-pil` > `.dc2-ct` : le
+  symbole à sa couleur sur #2C2C2E, le nom en gris — terme du jour, fiche, carte mémoire, quiz) ou dans son point (`span.dc2-pt`, comme
+  celui d'un calendrier d'Apple — cartes, pastilles, paquets, suggestions, termes liés ; un `<i>` perdrait son fond dans les pastilles
+  d'apple.css) ; vert et rouge pleins seulement pour juste / faux ; pas d'or.
+- **Le pupitre** `.dc2-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le mot « LEXIQUE » géant, le
+  seul de la page ; le terme du jour sur une plaque grise) : titre, la recherche `#dc2-q` (la capsule de recherche d'Apple, combobox ; n'est jamais redessinée, garde la main ;
+  liste `.dc2-res` au popover de verre épais : flèches, Entrée = la fiche, Échap = ferme puis vide ; sans accents ni casse, nom > anglais > mots >
   définition, `dicoScore` ; surlignage `dicoMarque`), « Cartes mémoire » / « Quiz » (défilent jusqu'au coin), **le terme du
   jour** (`dicoDuJour` : un par jour de Paris, `(jour × 97 + 13) mod N`, tous vus avant qu'un revienne) et cinq instruments
   (termes appris, à revoir aujourd'hui, série de jours, meilleur quiz, favoris).
-- **Les termes** : catégories en pastilles avec leur nombre (+ Favoris), index A → Z (lettres vides éteintes ; un clic déplie
+- **Les termes** : catégories en pastilles grises d'Apple avec leur point et leur nombre (le pouce gris quand elle est choisie ; + Favoris), index A → Z sur une piste grise (lettres vides éteintes ; un clic déplie
   tout et y va), cartes `.dc2-c` rangées par lettre (36 puis « Voir les N autres » sans filtre ; une recherche les range par
-  pertinence), étoile `dicoFav`. **La fiche** `#dc2-fiche` (posée sur `body`, z-index 2300, panneau à droite, bas d'écran sous
-  700 px) : catégorie, rang dans la liste, définition, exemple, termes liés cliquables, « Dans Minotor » (ferme et ouvre l'écran),
+  pertinence), étoile `dicoFav`. **La fiche** `#dc2-fiche` (la feuille de verre épais d'Apple, sans mot géant ni liseré, posée sur `body`, z-index 2300, panneau à droite, bas d'écran sous
+  700 px) : catégorie, rang dans la liste, définition, l'exemple sur une plaque grise, les termes liés en capsules grises à point, « Dans Minotor » en ligne des Réglages (tuile grise, chevron ; ferme et ouvre l'écran),
   état de la carte mémoire, Précédent / Suivant (et ← →), favori ; Échap, piège du focus, retour du focus.
 - **Le coin apprentissage** : **cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord puis des nouvelles tirées
-  du jour ; paquet par catégorie ; la carte se retourne en 3D — Espace / clic —, « Je savais » (vert) = `n+1`, revient dans
-  `DICO_INTERV[n]` jours (1, 3, 7, 16, 35, 90), « À revoir » (rouge) = `n=0`, revient aujourd'hui et en fin de série ;
+  du jour ; paquet par catégorie ; la carte se retourne en 3D — Espace / clic ; faces neutres #1C1C1E, l'avancement sur `apProg` —, « Je savais » en vert plein = `n+1`, revient dans
+  `DICO_INTERV[n]` jours (1, 3, 7, 16, 35, 90), « À revoir » en rouge plein = `n=0`, revient aujourd'hui et en fin de série ;
   **apprise** à `n ≥ 2`) et **le quiz** (`dicoQzLancer` : 10 termes au hasard, distracteurs de la même catégorie, une question
   sur deux « quel terme ? » — le terme est masqué dans la définition, `dicoMasque` — ou « que veut dire ? » ; touches 1 à 4 ;
-  correction expliquée à chaque question, score en anneau, « Nouveau record », correction complète erreurs d'abord,
+  correction expliquée à chaque question ; l'avancement en dix cases pleines (juste vert, faux rouge, en cours gris) ; une réponse = une ligne grise, la bonne et la mauvaise avec le rond plein d'Apple (`dicoMarqueRep` : vert et coche, rouge et croix, symbole blanc) ; le terme masqué en pavé gris ; le score dans l'anneau d'Activité `apAnneau` (justes en vert, fausses en rouge, séparées, bouts ronds) ; « Nouveau record » en `.ap-badge` ; la correction complète en liste, erreurs d'abord, avec les mêmes ronds, « Tu as répondu » en gris,
   « Revoir mes erreurs en cartes »). Vert / rouge pleins seulement pour juste / faux ; pas d'or.
 - **Données** : `data.apprendre = {favs:[id], cartes:{id:{n, prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der,
   max}}` (`dicoD`, écrit par `saveUserData`) ; la série compte les jours où une carte a été répondue ou un quiz fini.
-- Animations à l'arrivée (`window.dicoEntree` posé par `switchView` : mot, sol, cascade des cartes, instruments ; cascade au
-  changement de catégorie `.dc2-casc`), retournement des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px.
-  Injecté par `python3 outils/comparateur/injecte.py` (CSS avant `responsive.css`, JS à la fin). Test : `dico.mjs`.
+- Animations à l'arrivée (`window.dicoEntree` posé par `switchView`) : le mouvement d'Apple, fondus et glissés courts (mot, cartes en
+  cascade, instruments ; cascade au changement de catégorie `.dc2-casc`) ; les pistes ne se remplissent qu'à l'arrivée ; retournement
+  des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
+  `responsive.css`, JS à la fin). Test : `dico.mjs`.
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
-La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre` (appelé par
-`renderGoals`, qui garde la migration des objectifs d'autrefois et la pastille `#nav-goals` — semaine et mois **en cours**).
-**Refaite façon salle de contrôle** (choix de l'utilisateur : « comme les autres »). **Données inchangées** : `data.goals =
-[{id, period:'week'|'month', periodKey, label, source, firm, size, dir, target, current, log}]`, mesures par `goalValue` /
-`goalSeries` / `goalPace` / `goalSplit` / `goalHint` d'`index.html` (`GOAL_SOURCES`) ; un objectif vaut pour **une seule
-période**. **Le pupitre** `.obj-salle` (verre gris, `data-carre`, mot géant « Semaine 42 » ou le mois en contour `objMot`,
-sol, halo `--mx/--my`, faisceau, point « en direct » au ton de la période) : Semaine / Mois en `role=radiogroup` maison
-(flèches, `OBJ.per`, `objMode`), ‹ › (`objDecaler`), calendrier maison (`#gl-week-pick` / `#gl-month-pick`), « Cette semaine »
-/ « Ce mois », « en cours » (`.obj-maint`) ; **le cadran de la période** (`objCadranHTML` : 48 crans allumés selon `objBilan` —
-moyenne des avancements, un plafond tenu compte la part de la période passée —, repère du rythme orange, dépassement en anneau
-intérieur, chiffre blanc qui compte), titre selon l'état, le temps de la période en segments (`objTempsHTML`), « Configurer »
-(seule action en verre doré), « + Objectif », « Reprendre la semaine d'avant » (`objReprendre`, `objAReprendre`) ; à droite
-**le code-barres** des 16 semaines / 12 mois (`objCodeHTML`, barres au trait, `data-tip`, clic = `objAller`, survol = la case
-de l'historique `.lie`) ; quatre instruments à filets (atteints, en bonne voie, en retard / manqués, **série** `objSerie` — une
-période sans objectif ne la casse pas). **Une carte-instrument par objectif** (`objCarteHTML`, état `objEtat` : atteint · en
-avance / dans le rythme · en retard · manqué · plafond tenu / dépassé · à venir) : liseré du haut (bordure) au ton de l'état,
-bandeau d'état, logo `fLogo` ou icône de la mesure, portée en pastilles, cadran à 48 crans, valeur / cible, **courbe du cumul
-jour par jour** avec le rythme et la cible, viseur et bulle (`objCourbeHTML`, `objCourbeLier`), trois instruments
-(`objCksHTML` : reste / marge, par séance `objParSeance`, au rythme actuel), détail par prop firm, saisie manuelle en pastilles
-par séance → `jdDemander` (`objSaisir` → `setGoalDay`) ; clic ou « Régler » = ses réglages, × → `jdConfirmer`
-(`objSupprimer`) ; tuile « Ajouter un objectif » (`.obj-plus`). **Les plaques** `.obj-pl` (paraissent au défilement, `objRv` :
-`.vu` puis `.fini`) : **l'historique** en cases certificat (gagnée, partielle orange, manquée, en cours, sans objectif ; clic =
-la période) et **la mesure par mesure** (périodes closes, un objectif libre sous son nom ; en pied « La mieux tenue » /
-« Celle qui te résiste »). Période vide : **trois suggestions** (`objSuggestions`, `objPropose` sur les 6 périodes closes),
-« Ajouter les trois », la bibliothèque, « Reprendre » ; période passée vide : retour à la période en cours. **Couleurs** :
-éléments au vert sombre du certificat (variables de `vert.css`), orange pour le retard et le partiel, rouge pour le manqué ;
-**sur la matière du certificat, texte, chiffres et icônes en blanc**, comme le chiffre au centre des cadrans ; le vert pâle /
-rouge seulement sur les chiffres posés sur le verre gris. **Arrivée** (`window.objEntree` posé par `switchView`, `objAnimer`) :
-cascade, crans, arcs, courbes, barres, chiffres qui comptent (`objCompter`) ; changer de période tourne la page
-(`obj-glisse-d/g`, rotation qui ne déborde jamais) ; rien en mouvement réduit. **« Configurer »** (`objCfgOuvrir({per, ong,
-id})`, `#obj-cfg`, classes `cpa-*`) : bascule Semaine / Mois (`.obj-c-mode`) et ‹ › de la période, onglets **Bibliothèque**
-(`OBJ_BIBLIO` : Argent, Comptes, Discipline, Libre ; « Déjà là · régler »), **Mes objectifs**, **Réglages** (nom, mesure,
-sens, prop firm en logos + « Une autre prop firm… », taille, cible − / + `objCfgPas`, « Proposé »), aperçu de la carte à
-droite ; tout sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » ; Échap ou × avec des changements → `jdConfirmer` ;
-au téléphone, les trois onglets tiennent sur la ligne. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek`
-(calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil : voir « L'accueil » (les cartes-instruments de cette page) ; venu d'une carte qui passe l'id
-d'un objectif, `objAller(per, k, id)` ouvre la période et **la carte de l'objectif vient au milieu de l'écran et s'allume**
-(`objViser`, `.obj-carte.vise::before` : anneau au vert du certificat qui respire deux fois ; fixe en mouvement réduit). Injecté par
-`python3 outils/comparateur/injecte.py` (CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
+La vue `goals` (« Objectifs ») n'a plus qu'un hôte `#obj` (`data-casse="non"`), dessiné par `objRendre` (appelé par `renderGoals`, qui garde la migration des objectifs d'autrefois et la pastille `#nav-goals` — semaine et mois **en cours**). **Données inchangées** : `data.goals = [{id, period:'week'|'month', periodKey, label, source, firm, size, dir, target, current, log}]`, mesures par `goalValue` / `goalSeries` / `goalPace` / `goalSplit` / `goalHint` d'`index.html` (`GOAL_SOURCES`) ; un objectif vaut pour **une seule période**. **Au style Apple** (choix de l'utilisateur, 13 octobre 2026 : le vert seulement pour ce qui est atteint, l'orange pour le retard et le partiel, le rouge pour le manqué, tout le reste dans les gris d'Apple ; anneaux `apAnneau`, pistes `apProg` et pastilles `.ap-badge` du socle `apple-ui.js`, par `objAn`, `objPg`, `objBadge` — un repli au même balisage sans le socle). **Le pupitre** `.obj-salle` (le verre gris du site, `data-carre` ; ni sol, ni halo, ni faisceau, ni point « en direct ») : « Objectifs » et la pastille « en cours » (`.obj-maint.ap-badge`), Semaine / Mois en `role=radiogroup` maison (le sélecteur segmenté d'Apple ; flèches, `OBJ.per`, `objMode`), ‹ › (`objDecaler`), calendrier maison (`#gl-week-pick` / `#gl-month-pick`), « Cette semaine » / « Ce mois » (au téléphone, une capsule pleine largeur sous la navigation ; sous 400 px la période se lit « 12 au 16 oct. », « Semaine du » dans `.pre`) ; **l'anneau de la période** (`objAn` → `apAnneau`, comme l'anneau d'Activité : un seul arc, la moyenne des avancements `objBilan` — un plafond tenu compte la part de la période passée —, au ton de l'état : vert en bonne voie ou gagnée, orange à rattraper, rouge manquée, gris sans objectif ; ni crans, ni repère du rythme, ni anneau de dépassement ; au centre le % qui compte, « N / M atteints » et l'état en `.ap-badge`), titre selon l'état, le temps de la période en segments gris pleins (`objTempsHTML`), « Configurer » (seule action en verre doré, quand la période a des objectifs), « + Objectif », « Reprendre la semaine d'avant » (`objReprendre`, `objAReprendre`) ; à droite **les barres** des 16 semaines / 12 mois (`objCodeHTML` : barres pleines aux coins arrondis — gagnée verte, partielle orange, manquée rouge, en cours `#8E8E93`, à venir `#48484A`, sans objectif un petit trait gris —, la période affichée sur un fond gris clair, `data-tip`, clic = `objAller`, survol = la case de l'historique `.lie` ; étiquettes jamais coupées, une sur quatre au téléphone ; légende en petites barres `objLegHTML`) et, derrière elles, **le mot géant** de la page (« Semaine 42 » ou le mois, `objMot` : le seul de la page, lettres pleines très discrètes d'`apple.css`, immobile, à la largeur de sa colonne — `.obj-s-d` est un conteneur, `18cqi` — : il ne passe plus sous le texte) ; quatre instruments à filets (tuile d'icône grise, petites barres ou piste pleines : atteints, en bonne voie, en retard / manqués, **série** `objSerie` — une période sans objectif ne la casse pas —, son chiffre vert s'il y en a une). **Une carte par objectif** (`objCarteHTML`, état `objEtat` : atteint · en avance / dans le rythme · en retard · manqué · plafond tenu / dépassé · à venir) : le verre gris, **sans liseré, sans lueur, sans mot géant** ; l'état en `.ap-badge` (`objBadge` : le texte vert, orange ou rouge sur la pastille grise), logo `fLogo` sur tuile sombre ou icône de la mesure sur tuile grise, portée en pastilles, **l'anneau** au ton de l'état (plein au-delà de la cible), valeur / cible et % au centre, **la courbe du cumul jour par jour** au trait plein du ton de l'état (`--cl`), le rythme en pointillés gris, la cible en filet gris avec sa pastille (« Cible $1,500 », « Plafond $400 »), aujourd'hui en filet, ni aire ni points (viseur gris et bulle de verre au survol, `objCourbeHTML`, `objCourbeLier`) ; une mesure « à l'instant » en piste ; trois instruments (`objCksHTML` : reste / marge, par séance `objParSeance`, au rythme actuel ; leur sous-texte passe à la ligne), détail par prop firm en pistes, saisie manuelle en pastilles grises par séance → `jdDemander` (`objSaisir` → `setGoalDay`) ; clic ou « Régler » = ses réglages, × (bouton de verre rond) → `jdConfirmer` (`objSupprimer`) ; tuile « Ajouter un objectif » (`.obj-plus`). **Les plaques** `.obj-pl` (verre gris, tuile d'icône grise, sans liseré ni mot géant ; paraissent au défilement, `objRv` : `.vu` puis `.fini`) : **l'historique** en cases grises (période, date, petite piste et score à la couleur de l'issue — gagnée, partielle, manquée —, en cours en gris, sans objectif un tiret ; la période affichée en filet gris clair ; clic = la période ; compteurs en `.ap-badge`) et **la mesure par mesure** (périodes closes, un objectif libre sous son nom : piste verte dès 75 %, orange dès 40 %, rouge en dessous, une petite barre par période ; en pied « La mieux tenue » / « Celle qui te résiste » en tuiles neutres, le % à sa couleur). Période vide : **trois suggestions** (`objSuggestions`, `objPropose` sur les 6 périodes closes ; tuiles grises), « Ajouter les trois » (verre doré), la bibliothèque, « Reprendre » ; période passée vide : retour à la période en cours. **Plus de matière certificat ni de vert d'accent** : texte blanc / gris, le vert, l'orange et le rouge pleins ne vont qu'aux chiffres, aux arcs, aux pistes, aux barres et aux pastilles d'état. Venu d'une carte qui passe l'id d'un objectif, `objAller(per, k, id)` ouvre la période et **la carte vient au milieu de l'écran et s'allume** (`objViser`, `.obj-carte.vise::before` : un anneau gris clair qui respire deux fois ; fixe en mouvement réduit). **Arrivée** (`window.objEntree` posé par `switchView`, `objAnimer`) : les cartes montent, les anneaux (`ap-an-in`) et les pistes (`ap-pg-in`, seulement à l'arrivée ou quand leur plaque paraît — jamais à chaque enregistrement) se remplissent, les courbes se tracent, les barres poussent, les chiffres comptent (`objCompter`) ; changer de période tourne la page (`obj-glisse-d/g`, rotation qui ne déborde jamais) ; rien en mouvement réduit. **« Configurer »** (`objCfgOuvrir({per, ong, id})`, `#obj-cfg`, classes `cpa-*`) : bascule Semaine / Mois (`.obj-c-mode`) et ‹ › de la période, onglets **Bibliothèque** (`OBJ_BIBLIO` : Argent, Comptes, Discipline, Libre ; tuiles grises, « Déjà là · régler »), **Mes objectifs** (lignes grises, piste au ton de l'état), **Réglages** (nom, mesure, sens en sélecteur segmenté, prop firm en logos + « Une autre prop firm… », taille, cible − / + `objCfgPas`, « Proposé »), aperçu de la carte à droite ; tout sur une copie (`OBJ.cfg.B`), « Enregistrer mes objectifs » ; Échap ou × avec des changements → `jdConfirmer` ; au téléphone, les trois onglets tiennent sur la ligne. `addGoal(period)` (palette) ouvre la bibliothèque ; `jumpWeek` (calendrier) et la palette posent `OBJ.per`. Le bloc « Tes objectifs » de l'accueil : voir « L'accueil » (les cartes de cette page, dans `#obj-acc`). Injecté par `python3 outils/comparateur/injecte.py` (CSS avant `or-verre.css`). Test : `obj.mjs` (1440, puis 390, 360, 1280).
 
 ### Le coffre-fort (`outils/coffre/coffre.js` et `coffre.css`)
 
-La vue `payout` (« Coffre-fort ») n'a plus qu'un hôte `#vt-host` dessiné par `vtRendre` (appelé par
-`renderVault` avec le nouveau design ; l'ancien rendu reste en `.vt-v1` pour l'ancien thème). Données
-de `vtDonnees` (= `a2Donnees` du tableau de bord, plus les preuves et les firmes). Trois sections :
-**Le trésor** (le cadran du tableau de bord en plus grand, dégradés `vt-cf-*` à part ; tuiles : 12 mois,
-ce mois-ci et l'écart, moyenne, record, le dernier, rythme entre deux payouts, pour 1 $ investi,
-justifiés x / y, part des firmes ; **la courbe du trésor** cumulée, un point par payout ; **la vitrine**
-avec un **sceau d'or** quand le payout a sa preuve — clic = visionneuse —, sinon un trombone
-`vtPreuve` qui range le fichier relié, `d.payout`) ; **Les compartiments** (un coffre par prop firm,
-couleur `jdFirmeCouleur` : n°, part du trésor, total, 12 mois en barres, record, moyenne, dépensé chez
-elle, net, ×ROI, part retenue (demandé − reçu) ou comptes payés, comptes en pastilles, anneau des
-justifiés) ; **Les justificatifs** (rangés par mois, tuile de dépôt en tête, cartes avec aperçu — PDF
-rendus par pdf.js 3.11.174 de cdnjs, cache `VT_TH` —, étiquette Justificatif / Preuve / Facture, firme,
-montant, date modifiables via `editDoc`, actions en icônes : ouvrir, `docToPayout`, `delDoc`). Une
-preuve se relie au payout par `d.payout`, sinon toute seule : même firme, même montant (reçu ou demandé,
-2 % près), la plus proche en date. Visionneuse maison `vtOuvrir` (Télécharger, Échap). Un fichier lâché
-n'importe où sur la vue entre au coffre. Le trésor du tableau de bord a un bouton « Ouvrir le
-coffre-fort ». Injecté par `python3 outils/comparateur/injecte.py`. Test : `coffre.mjs` (et 390 844).
-**Le cadran** (`vtCadranHTML(D, tipFn)`, partagé avec le trésor du tableau de bord) : une porte de coffre
-vivante — 12 segments d'or (un par mois, plus clairs quand le mois a rapporté, vides discrets, repère du
-mois en cours), une bague de crans qui tourne (90 s), un reflet qui fait le tour (7 s), l'objectif en
-anneau, le total qui monte de 0 (`vtCompter`) et brille ; les segments se dessinent à l'arrivée
-(`vt-entree` / `a2-entree`, rejouée si on revient après 4 s, `VT_DER`). **Mois par mois** (`vtMoisHTML`, sous les huit tuiles 4 × 2 — 2 × 4 par requête de conteneur quand c'est
-étroit) : au style du rail des mois de la comptabilité, 12 colonnes `.vt-mb` (fines barres d'or, montant
-au-dessus, mois en cours en or, meilleur mois encadré), un clic ouvre le mois dans la comptabilité.
-**Retirés, choix de l'utilisateur : la courbe du trésor et le « chemin des paliers »** (styles qui
-n'allaient pas avec le site — ne pas les remettre). Le cadran prend des identifiants de dégradés uniques
-(`VT_UID`) : celui du tableau de bord, caché plus haut dans la page, captait sinon les `url(#…)` et
-le segment d'or ne s'affichait pas. **Refait façon salle de contrôle** (choix de l'utilisateur) : le trésor est un **pupitre** `.vt-salle`
-(verre gris du site, sol en perspective, halo qui suit la souris `vtLier`, mot « Coffre » géant en contour) — à gauche **la porte
-du coffre** (`vtCadranHTML`, `.vt-cf2`, aussi sur l'accueil), à droite les 12 derniers mois en grand (vert, qui comptent,
-`.vt-tr-n`), ce mois-ci et l'écart, puis mois par mois **sans cadre** (barres vert plein, meilleur mois plus clair) ; en bas
-**six instruments en bande à filets** (moyenne, record — seul repère d'or : filet d'or en haut —, le dernier, rythme avec ses
-barres d'écart `.vt-ry`, pour 1 $ investi avec jauge et seuil `.vt-jg`, justifiés en jauge). **La porte** (choix de l'utilisateur : « remets la couleur en or, le fond noir était mieux ») : les mois en
-**éventails de cinq fines aiguilles d'or** (plus longues au centre, longueur selon le montant, or plein, pointe claire
-`.vt-sg-pt` ; `.vt-sg-v` = une aiguille ; plus de lingots rectangulaires, « la forme fait moche », choix de l'utilisateur), liseré moleté
-d'or qui tourne lentement, **porte noire** à bord d'or (dégradés `fond` / `bord` / `coeur` propres à chaque cadran), huit
-verrous d'or qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, rivets, disque à combinaison qui tourne puis s'arrête
-(`.vt-cf-crans`, index doré), objectif en anneau ; **le mois en cours** = son nom dans une capsule d'or (`.vt-sg-cap`) et une
-petite aiguille (`.vt-cf-aig`) — plus de triangle flou (« horrible »). Une version en verre gris et lingots verts a été
-essayée puis refusée : ne pas y revenir. **Le survol d'un mois** (choix de l'utilisateur : « tout s'éclaire, ça rend pas bien ») : ses aiguilles
-restent fines et passent en ivoire, ses crans vides s'allument, les autres mois s'estompent (`.vt-cf2:has(.vt-sg:hover)`) —
-jamais de trait épaissi ni de grand halo. **La vitrine** : présentoir, chaque certificat se reflète (`-webkit-box-reflect`), s'incline
-vers la souris avec un projecteur, arrive en se retournant. **Les compartiments** : liseré du haut à la couleur de la firme,
-rang en filigrane (`.vt-cp-rg`), petite roue de porte qui tourne au survol (`.vt-cp-porte`), total en vert qui compte, barres
-pleines à la couleur de la firme, inclinaison et projecteur. **Les justificatifs** : la fente du coffre (`.vt-fente`, une
-feuille y glisse en boucle). **La vitrine** est une section à part (`vtVitrineHTML`), onglets **Payouts** / **Challenges validés**
-(`VT_VIT`, gardé dans `jd-vt-vit` ; challenges = comptes `state:'passed'`, date `passedAt`, `vcChallenges`).
+La vue `payout` (« Coffre-fort ») n'a plus qu'un hôte `#vt-host` dessiné par `vtRendre` (appelé par `renderVault` avec le nouveau design ; l'ancien rendu reste en `.vt-v1` pour l'ancien thème). Données de `vtDonnees` (= `a2Donnees` du tableau de bord, plus les preuves et les firmes). **Au style d'Apple** (13 octobre 2026, captures à l'appui : la frise du rythme, le « Compartiment n° 01 » et le mois « $789 oct » encadré de vert « faut changer ») : le verre sombre du site, des tuiles d'icône grises au symbole blanc (`vtSym` → `jdSF`, sinon le tracé d'autrefois `vtIco`), des barres et des pistes pleines (`apProg`, `apBarres`), le vert pour un gain seulement ; plus de liseré, de lueur, de roue qui tourne, de numéro en filigrane, de frise, de sol, de halo, de faisceau, d'inclinaison ni de projecteur. Seules la porte du coffre et la vitrine des certificats gardent leur dessin (choix de l'utilisateur). Quatre sections :
+**Le trésor**, le pupitre du haut `.vt-salle` (le mot « Coffre » géant y reste, une fois par page, immobile) — à gauche **la porte du coffre** (`vtCadranHTML`, `.vt-cf2`, aussi sur l'accueil ; voir plus bas), à droite « Les 12 derniers mois » en grand (`.vt-tr-n`, vert plein sans lueur, qui compte), ce mois-ci et l'écart (▲ vert / ▼ rouge), puis **mois par mois** (`vtMoisHTML`, au style du rail des mois de la comptabilité : 12 colonnes `.vt-mb`, barres pleines vertes — un payout est un gain —, le montant au-dessus, une ligne de zéro en filet plein d'un bout à l'autre, le mois en cours en blanc ; **le meilleur mois** n'est plus encadré : son montant en gras blanc et une petite étiquette grise « Meilleur » au-dessus (`.vt-mb.max`), collée au bord du rail aux extrémités ; sur un rail de moins de 400 px, seul son montant reste ; un clic ouvre le mois dans la comptabilité) ; en bas **six instruments en bande à filets** `.vt-ks` (séparateurs `#38383A`) : moyenne, record (sans filet ni étiquette d'or), le dernier, **rythme** (le chiffre « tous les N j » et, dessous, les écarts entre les derniers payouts — 10 au plus — en barres grises pleines, `vtRythmeHTML` → `apBarres`, une bulle par écart ; plus de frise), pour 1 $ investi (vert ou rouge, la piste d'Apple et le repère gris du seuil de rentabilité, `vtRoiHTML`), justifiés x / y (piste grise, `vtPisteHTML`) — six en ligne, trois sous 1 180 px, deux au téléphone. **La vitrine**, section à part (`vtVitrineHTML`, onglets **Payouts** / **Challenges validés** — `VT_VIT`, gardé dans `jd-vt-vit` ; challenges = comptes `state:'passed'`, date `passedAt`, `vcChallenges`) : un **sceau d'or** quand le payout a sa preuve — clic = visionneuse —, sinon un trombone `vtPreuve` qui range le fichier relié (`d.payout`) ; présentoir : chaque certificat se reflète (`-webkit-box-reflect`), s'incline vers la souris avec un projecteur (`vtLier`, seulement pour la vitrine), arrive en se retournant ; la flèche « Précédents » ne tourne que le dessin du bouton (`button:first-child>svg` : sinon le symbole intérieur `svg.jd-sfi` sortait de sa case). **Les compartiments** (`vtFirmesHTML`) : une **carte d'Apple** par prop firm, au gris d'Apple (`rgba(118,118,128,.14)`) posé sur la plaque, sans bordure — le logo tel quel, le nom, « N payouts · dernier le … », le total en vert qui compte et **la part du trésor** en pastille grise au bout de la ligne (« 48 % du trésor », `.vt-cp-part.ap-badge`), **les 12 mois en barres pleines vertes** sur une ligne de zéro en filet plein (`.vt-cp-mo` > `.vt-cp-c` : une colonne par mois et sa bulle ; un mois sans payout n'a pas de barre ; au survol, les autres barres passent au vert sombre `#18692C`), la grille record, moyenne, dépensé, net (vert / rouge), pour 1 $ investi, part retenue (demandé − reçu) ou comptes payés, puis les comptes payés en capsules grises (×N) et **les justifiés** (« 1/13 justifié » et une piste grise) ; plus de liseré à la couleur de la firme, de roue `.vt-cp-porte`, de rang en filigrane `.vt-cp-rg` ni de plaque « Compartiment n° ». **Les justificatifs** : rangés par mois ; la zone de dépôt en tête (la seule bordure en pointillés permise, tuile grise au symbole « déposer » ; plus de fente animée ni de lueur d'or) ; cartes au gris d'Apple avec aperçu (PDF rendus par pdf.js 3.11.174 de cdnjs, cache `VT_TH` ; fond `#1C1C1E`, plus de hachures) ; étiquette Justificatif / Preuve / Facture en capsule grise posée sur l'aperçu ; firme, montant (blanc), date modifiables via `editDoc` ; actions en boutons ronds : ouvrir, `docToPayout`, `delDoc` ; le payout relié en capsule grise. Une preuve se relie au payout par `d.payout`, sinon toute seule : même firme, même montant (reçu ou demandé, à 2 % près), la plus proche en date. Visionneuse maison `vtOuvrir` (Télécharger, Échap). Un fichier lâché n'importe où sur la vue entre au coffre (la capsule « Lâche pour ranger dans le coffre » en verre gris). Le trésor du tableau de bord a un bouton « Ouvrir le coffre-fort ». Injecté par `python3 outils/comparateur/injecte.py`. Test : `coffre.mjs` (et 390 844).
+**La porte du coffre** (inchangée, choix de l'utilisateur) — **Le cadran** (`vtCadranHTML(D, tipFn)`, partagé avec le trésor du tableau de bord) : une porte de coffre vivante — 12 segments d'or (un par mois, plus clairs quand le mois a rapporté, vides discrets, repère du mois en cours), une bague de crans qui tourne (90 s), un reflet qui fait le tour (7 s), l'objectif en anneau, le total qui monte de 0 (`vtCompter`) et brille ; les segments se dessinent à l'arrivée (`vt-entree` / `a2-entree`, rejouée si on revient après 4 s, `VT_DER`). **Retirés, choix de l'utilisateur : la courbe du trésor et le « chemin des paliers »** (styles qui n'allaient pas avec le site — ne pas les remettre). Le cadran prend des identifiants de dégradés uniques (`VT_UID`) : celui du tableau de bord, caché plus haut dans la page, captait sinon les `url(#…)` et le segment d'or ne s'affichait pas. **La porte** (choix de l'utilisateur : « remets la couleur en or, le fond noir était mieux ») : les mois en **éventails de cinq fines aiguilles d'or** (plus longues au centre, longueur selon le montant, or plein, pointe claire `.vt-sg-pt` ; `.vt-sg-v` = une aiguille ; plus de lingots rectangulaires, « la forme fait moche », choix de l'utilisateur), liseré moleté d'or qui tourne lentement, **porte noire** à bord d'or (dégradés `fond` / `bord` / `coeur` propres à chaque cadran), huit verrous d'or qui se ferment à l'arrivée (`.vt-cf-vb`), métal brossé, rivets, disque à combinaison qui tourne puis s'arrête (`.vt-cf-crans`, index doré), objectif en anneau ; **le mois en cours** = son nom dans une capsule d'or (`.vt-sg-cap`) et une petite aiguille (`.vt-cf-aig`) — plus de triangle flou (« horrible »). Une version en verre gris et lingots verts a été essayée puis refusée : ne pas y revenir. **Le survol d'un mois** (choix de l'utilisateur : « tout s'éclaire, ça rend pas bien ») : ses aiguilles restent fines et passent en ivoire, ses crans vides s'allument, les autres mois s'estompent (`.vt-cf2:has(.vt-sg:hover)`) — jamais de trait épaissi ni de grand halo.
 **Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
 `vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais
 certificats des prop firms, au dessin de Minotor, **dessinés en canvas** (`vcDessiner`, 1080 × 1350 ;
@@ -1974,41 +1842,8 @@ le compositeur du Fil). Un dessin par tour (`VC.tour`), polices attendues une fo
 
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
-La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par
-`renderCalendar` ; `calRendre('hcal')` d'autrefois reste pour l'accueil). Centré sur le
-**P&L de trading** : chaque case = somme des séances (`pd.days` de tous les comptes) en carte de
-chaleur vert / rouge (intensité `--i` = |P&L| / plus gros jour), nombre de trades et % gagnants
-(carnet `pd.tv.trades`), puis pastilles : payout, dépense, validé, cramé, note ; point de la
-Discipline ; annonces macro (`macroDe` : CPI, PPI, NFP, FOMC ; `MACRO_CAL` tenu jusqu'au 31 décembre 2026, d'après le BLS et la Fed). Colonne **Semaine** (total, jours,
-verts ; clic = objectifs de la semaine). Chiffres du mois : P&L, jours gagnants (anneau), meilleur et
-pire jour, série verte, argent réel, jalons. **Portée** : tous, Challenges, Financés, Live ou un compte (bouton du rail → liste maison `kalCompteMenu`, recherche, logos, par phase) ;
-**couches** (Argent, Jalons, Discipline, Annonces, Notes) ; vue **Année** (12 mosaïques, meilleur / pire
-mois). Un clic sur un jour ouvre le **panneau du jour** `#kal-p` (séances par compte → fiche, argent,
-jalons, Discipline → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans
-`data.calNotes[iso]`, « + Dépense » / « + Payout » datés → centre d'ajout). Clavier : ← / → (mois, ou
-jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). **Relief 3D** (bouton de l'en-tête, `KAL.relief`, `kalRelief`) : le mois incliné
-(`.kal-scene.relief`), chaque jour tradé monte en tour `.kal-tour` (hauteur selon |P&L|). Le même
-dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : en grand, toute la
-largeur, format `accueil` sans relief ; un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est
-l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
-**Refait façon salle de contrôle** (choix de l'utilisateur : « un design plus poussé », « il manque d'animation ») :
-en haut **un seul pupitre** `.kal-salle` (le bandeau `.kal-k.vedette` + cinq instruments sans cadre, séparés par des
-filets, `data-carre`) — **même verre gris que les cartes du reste du site** (`--lg-*` ; pas de noir plein, choix de l'utilisateur), sol en perspective qui défile (`.kal-s-fond .sol`), halo qui suit la souris
-(`--mx/--my`), faisceau, **nom du mois géant** en contour (`.kal-s-mot`), point « en direct », P&L du mois en grand
-(vert ou rouge, `--t`) qui compte (`.kal-nb[data-v]`, `data-c` = format court) ; à droite **la courbe du cumul**
-(`kalCourbeHTML` : viseur `.kal-v-x` et bulle `.kal-v-tip` au survol, clic = le jour) et **le code-barres des jours**
-(`kalCodeHTML`, une barre par jour autour de zéro). Instruments : anneau des jours gagnants, meilleur / pire jour en
-barres, série verte (flamme qui vacille, pastilles des 10 dernières séances), argent réel (barre reçu / dépensé),
-jalons. **Les liens** (`kalLier`) : survoler la courbe, une barre ou une case allume le même jour partout (`.lie`,
-`data-iso`) ; la case s'incline vers la souris (`--rx/--ry`) avec un projecteur (`--spot`). Cases : grand numéro fin,
-P&L, anneau de réussite des trades (`.kal-j-r`), lueur qui monte du bas (`.kal-j-niv`, reflet sur les jours forts
-`.fort`), aujourd'hui = liseré blanc qui tourne (`--kal-a`). Semaines : sept petites barres (`.kal-sem-b`).
-**Animations** (`kalAnimer`, seulement à l'arrivée `window.kalEntree`, au changement de mois `window.kalDir` ou de
-vue — pas quand on change de portée ou de couche) : mot du mois qui se resserre, sol qui se pose, courbe qui se trace,
-barres qui poussent, cases qui s'allument en diagonale (`--r`, `--c`), faisceau qui balaie la grille, page qui se
-retourne dans le sens du mois choisi (`kal-glisse-d/g`), mois de l'année en cascade. Rien en mouvement réduit.
-Plus d'or dans le calendrier : aujourd'hui et la sélection en blanc, annonces en rouge, payouts en vert. Le même
-pupitre s'affiche sur l'accueil (`#kal-home`).
+La vue `calendar` n'a plus qu'un hôte `#kal`, dessiné par `kalRendre` (appelé par `renderCalendar` ; `calRendre('hcal')` d'autrefois reste pour l'accueil). Centré sur le **P&L de trading** : chaque case = somme des séances (`pd.days` de tous les comptes), son P&L en vert / rouge (orange à l'équilibre), nombre de trades et % gagnants (carnet `pd.tv.trades`), sinon de séances, puis des pastilles grises : payout (montant vert), dépense (montant rouge), validé (vert), cramé (rouge), note ; le symbole gris de la Discipline (`kalRiskHTML` : ✓ respectée, − partielle, × non respectée, un rond si elle est ouverte) ; annonces macro en pastille grise au texte blanc (`macroDe` : CPI, PPI, NFP, FOMC ; `MACRO_CAL` tenu jusqu'au 31 décembre 2026, d'après le BLS et la Fed). Colonne **Semaine** (total à sa couleur, une barre pleine par jour autour de zéro, jours, verts ; clic = objectifs de la semaine). **Portée** : tous, Challenges, Financés, Live ou un compte (bouton du rail → liste maison `kalCompteMenu`, recherche, logos, par phase) ; **couches** (Argent, Jalons, Discipline, Annonces, Notes) ; vue **Année** (12 mois en pastilles rondes pleines — vert, rouge, orange, gris sans séance, aujourd'hui cerclé —, meilleur / pire mois). Un clic sur un jour ouvre le **panneau du jour** `#kal-p` (verre sombre, listes groupées à la manière d'Apple `.kal-p-g` : séances par compte → fiche, argent, jalons et Discipline sur tuiles grises, Discipline → `jourVersRisk`, **note du jour** et étiquettes Repos / Jour de news / Revue / Absent dans `data.calNotes[iso]`, « + Dépense » / « + Payout » datés → centre d'ajout). Clavier : ← / → (mois, ou jour quand le panneau est ouvert), Échap. État dans `KAL` (`localStorage` `jd-kal`). **Relief 3D** (bouton de l'en-tête, `KAL.relief`, `kalRelief`) : le mois incliné (`.kal-scene.relief`), chaque jour tradé monte en tour pleine `.kal-tour` (vert, rouge ou orange, hauteur selon |P&L|, sans lueur). Le même dessin sert aussi à **l'accueil** (`#kal-home`, `kalAccueil` via `renderHomeCal` : en grand, toute la largeur, format `accueil` sans relief ni mot géant ; un clic ouvre le jour dans le calendrier). **Before 30 n'est pas touché** : c'est l'espace de Hichem (l'associé), son calendrier reste celui d'origine. Test : `kal.mjs` (et 390 844).
+**Au style Apple** (choix de l'utilisateur, 13 octobre 2026) : en haut **un seul pupitre** `.kal-salle` (le bandeau `.kal-k.vedette` et les instruments des couches choisies, sans cadre, séparés par des filets, `data-carre` ; autant de colonnes que d'instruments `--kn`, la dernière rangée se partage la largeur) — le verre gris du site, **ni sol, ni halo, ni faisceau, ni point « en direct »** ; le **nom du mois géant** (`.kal-s-mot`, le seul de la page, immobile ; pas sur l'accueil), le P&L du mois en grand (blanc sans séance, sinon vert, rouge ou orange) qui compte (`.kal-nb[data-v]`, `data-c` = format court) ; à droite **la courbe du cumul** (`kalCourbeHTML` : un trait plein vert ou rouge selon le signe sur la ligne du zéro `#3A3A3C`, sans aire ni point final ; viseur `.kal-v-x` et bulle `.kal-v-tip` au survol, clic = le jour) et **les barres des jours** (`kalCodeHTML` : une barre pleine aux coins arrondis par jour autour de zéro, un petit trait orange pour un jour à 0 $ ; un mois sans séance n'a que la phrase sur la ligne du zéro). Instruments : **jours gagnants** en anneau `apAnneau` (verts, à l'équilibre, rouges) et son %, « N verts · M rouges » colorés seulement s'il y en a ; meilleur / pire jour en pistes `apProg` (un clic : ce jour) ; série verte (flamme grise, les 10 dernières séances en petites barres pleines, record) ; argent réel (une piste partagée reçu vert / dépensé rouge) ; jalons (✓ / × gris, nombres colorés). **Les liens** (`kalLier`) : survoler la courbe, une barre ou une case allume le même jour partout (`.lie`, `data-iso`) ; plus d'inclinaison ni de projecteur. Cases : grand numéro fin, fond gris (plus clair quand le jour est tradé, et au survol), **aujourd'hui = son numéro sur le disque gris des sélecteurs d'Apple (#5C5C61), chiffre blanc** (le blanc n'est pas un accent), la sélection en filet gris clair, les jours hors du mois estompés ; plus de carte de chaleur (`--i`), de lueur (`.kal-j-niv`) ni d'anneau de réussite (`.kal-j-r`). Au téléphone, les pastilles deviennent de petites barres pleines. **Animations** (`kalAnimer`, seulement à l'arrivée `window.kalEntree`, au changement de mois `window.kalDir` ou de vue — pas quand on change de portée ou de couche) : mot du mois qui se resserre, courbe qui se trace, barres qui poussent, anneau (`ap-an-in`) et pistes (`ap-pg-in`), cases qui s'allument en diagonale (`--r`, `--c` : elles montent, sans rotation ni faisceau), page qui se retourne dans le sens du mois choisi (`kal-glisse-d/g`), mois de l'année en cascade. Rien en mouvement réduit. Pas d'or ni de vert d'accent : le vert, le rouge et l'orange pleins ne vont qu'aux montants, aux barres, aux arcs et aux pistes (payouts en vert, dépenses en rouge, annonces en gris). Le même pupitre s'affiche sur l'accueil (`#kal-home`).
 
 ### Le responsive (`outils/responsive/responsive.css`)
 
@@ -2076,7 +1911,7 @@ le viseur gris plein `#5A5A61` ; l'étiquette de la dernière valeur en pastille
 d'une courbe** passe par `jdDecoupeSigne` (`comptes.js`, aussi utilisé par la fiche et les Statistiques) : chaque tronçon prend
 la couleur de son signe, seul l'endroit où la courbe croise zéro change de couleur à la hauteur du zéro (un découpage à la hauteur
 du zéro teintait des deux couleurs un tronçon qui longe zéro). Restent translucides : les lisérés et la matière du certificat,
-les points « en direct » et les pastilles d'état, les cases du calendrier (chaleur). Les chiffres prennent le même vert, plein.
+les points « en direct » et les pastilles d'état. Les chiffres prennent le même vert, plein.
 Tests : `vert.mjs` (les couleurs pleines des graphiques passent, `PLEINS`), la palette de `stats2.mjs` (un vert translucide sur
 une barre ou un point est signalé).
 
@@ -2090,6 +1925,10 @@ ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduir
 
 ### Le vert du certificat, partout (`outils/couleurs/vert.css`)
 
+**Remplacé en partie par le style Apple (13 octobre 2026, voir « Le style Apple ») :** la matière certificat ne reste qu'aux cartes
+certificat (`.a2-ce`, `#vc-ov`) et le vert ne dit plus qu'un gain — `apple.css` neutralise les variables de ce fichier partout
+ailleurs. Ce qui suit décrit `vert.css` tel qu'il est écrit (ses sélecteurs servent encore à forcer les couleurs pleines).
+
 Choix de l'utilisateur, en trois temps (« remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette
 couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » et
 « arrête de mettre en accent le blanc… breakeven orange… le rond en vert comme j'aime ») :
@@ -2102,12 +1941,11 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   règle chiffrée : canal vert × opacité ≤ 124 (`#30D158` jusqu'à 59 %) ; jamais de `#30D158` plein ni d'aplat vert. Matières : la carte
   certificat (fond noir, lueur verte dans le coin, liseré `--ve` : `--vc-f` / `--vc-b`) et la barre au trait (un trait net
   `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#FF453A` : en transparence sur les éléments, plein en texte).
-- Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitres des
-  comptes, de la comptabilité et du calendrier (point « en direct », courbe, ses points, son aire).
+- Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : il n'en reste
+  qu'aux Statistiques (`#st2`) ; les comptes et la comptabilité n'en ont plus (style Apple).
 - **Sur un fond vert sombre, le contenu est blanc** (quatrième demande : « quand il y a le fond vert sombre, pas besoin de
   mettre le texte ou l'icône en vert aussi — mets-le en blanc pour que ça ressorte mieux, sinon ça fait trop de vert ») :
-  pastilles et étiquettes du certificat, tuiles d'icône, cases du calendrier (accueil, page, fiche), cartes de trade,
-  crans de la note, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
+  pastilles et étiquettes du certificat, tuiles d'icône, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
   texte, chiffres et icônes en blanc `#F2F2F4` ; le vert reste au liseré, à la lueur et aux petits points d'état. Même règle
   pour le rouge (section 11 de `vert.css`). Les chiffres gardent leur vert / rouge sur le verre gris neutre (cartes, pupitres).
   **Jamais de noir sur du vert** (choix de l'utilisateur : « jamais de noir sur du vert, toujours du blanc ») : sur un fond vert ou
@@ -2119,7 +1957,7 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   `#08240F`, rouge `#CC372E` → `#80231D` → `#2E0C0A`, secours `#9E2B24`) — cadrans des comptes, de
   l'accueil, de la fiche, anneaux des pages ; un seul trait, **sans lueur ni double cercle** — l'effet « tube » (liseré +
   cœur sombre) a été essayé puis refusé (« flou », « horrible ») : ne pas y revenir. Les pastilles d'état (« Financé », « Au-dessus
-  de la base ») et le montant d'une séance validée : texte blanc.
+  de la base ») : texte blanc.
 - **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
   profond, couleur de famille ou gris discret) ; le texte courant reste blanc / gris ; le point final d'une courbe a un
   anneau sombre, pas blanc.
@@ -2134,8 +1972,7 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   verrouillés et branche (conseil) en gris ; les points d'état de l'équation (niveaux, pastilles, sources, feux) gardent leur
   rouge / ambre / vert — seul le vert passe au vert profond (`.n2`, `.ok`, `.vert`) ; la pastille « Conseil » a un point gris ; la tuile du cadenas (`.eq-lock-i`) garde l'argent de sa famille « À chaque
   entrée » (une identité en argent, pas un blanc d'accent) ; « Feu vert » en pastille certificat.
-- La tuile « Rythme » (coffre et accueil, `vtRythmeHTML`) : la frise des 8 derniers payouts le long du temps (`.vt-fr` : un
-  point par payout, le dernier allumé, pointillé jusqu'à aujourd'hui), plus la barre grise d'autrefois.
+- La tuile « Rythme » (coffre et accueil, `vtRythmeHTML`) : au style d'Apple, le chiffre et les écarts entre les derniers payouts en barres grises pleines (`apBarres`) ; plus de frise (« pas Apple »).
 Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après `or-rare.css`) ; chaque règle est forcée par
 `html.v2 :is(<sélecteurs>,#vc#vc#vc#vc)` (quatre identifiants : elle passe devant les règles des modules, même en
 `!important`), un pseudo-élément après la parenthèse (`:is(…)::before`). Le monde (`#md`), l'écran d'accès, le bilan,
@@ -2150,8 +1987,7 @@ icône sombres sur un fond vert ou rouge), `blanc` (le blanc en accent) ; `seul=
 
 Choix de l'utilisateur : « de l'or un peu trop partout, ça fait pas classe — rare, léger, équilibré ». L'or ne reste
 que pour **la marque** (logo, MINOTOR TRADING), **l'action principale** d'un écran (boutons de verre doré
-d'`or-verre.css`) et **un seul repère par section** (le cadran du coffre, le record — certificat `.a2-ce.rec`,
-tuile `.vt-k.rec`, meilleur mois `.vt-mb.top` —, la médaille du classement, le mode boss, le code promo, la note
+d'`or-verre.css`) et **un seul repère par section** (le cadran du coffre, le record — certificat `.a2-ce.rec` ; la tuile « Record » du trésor et le meilleur mois du coffre n'en ont plus, style Apple —, la médaille du classement, le mode boss, le code promo, la note
 Minotor, la carte de l'Empire, les jauges de la phase challenge). Tout le reste est neutre : **chiffres en blanc**
 (trésor, vitrine, compartiments, tuiles, objectifs, verdict, cartes de compte), étiquettes au-dessus des titres en
 gris, **onglets et périodes choisis en verre clair** (plus de pastille dorée), icônes dans des tuiles à filet
@@ -2179,34 +2015,36 @@ jauge « moyen » de la lecture Minotor) — vert pour le haut, rouge pour le ba
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 
 « Le cockpit », **refait pour l'ergonomie et la lisibilité** (choix de l'utilisateur, 13 octobre 2026 : « c'est trop fouillis »,
-« des statistiques hyper pertinentes pour le trading » — même matière, autre organisation). La vue `stats` n'a qu'un hôte `#st2`
-(`data-casse="non"`), dessiné par `st2Rendre` (appelé par `renderStats`) ; tout le code est préfixé `st2`. Les calculs passent une
-fois par rendu par `st2Donnees(data)` (`D`) : période `D.B` (`st2Bornes`), séances `D.S` / `D.S0` / `D.Sall`, journées `D.J` (tous
-comptes additionnés à une date), trades `D.Tc` (toutes les copies : l'argent) et `D.T` (une décision par trade : les comportements ;
-rang et revanche marqués par `st2Marquer`, `D.mq`), edge `D.EJ` / `D.ET` (`st2Edge` : réussite, échec `tauxP`, gain et perte
-moyens, ratio, **équilibre** `seuil` = 100 / (1 + ratio), profit factor, espérance, recul, séries, concentration `top1` / `top3` /
-`n80`), constats `D.cts`, firmes `D.F`. **La période pilote toute la page** (rail 30 jours · Ce mois · 3 mois · Cette année ·
-Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, mois teintés par leur net) et se compare à sa **période jumelle** (les
-30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le début », tes 30 derniers jours contre les 30 d'avant : `D.tend`,
-`st2Base`). État dans `ST2` (`localStorage` `jd-st2` : période, rubrique ouverte `rub`, détails dépliés `det`, pas de la courbe…).
+« des statistiques hyper pertinentes pour le trading » — l'organisation), **au style d'Apple** (la matière, voir plus bas). La vue
+`stats` n'a qu'un hôte `#st2` (`data-casse="non"`), dessiné par `st2Rendre` (appelé par `renderStats`) ; tout le code est préfixé
+`st2`. Les calculs passent une fois par rendu par `st2Donnees(data)` (`D`) : période `D.B` (`st2Bornes`), séances `D.S` / `D.S0` /
+`D.Sall`, journées `D.J` (tous comptes additionnés à une date), trades `D.Tc` (toutes les copies : l'argent) et `D.T` (une décision
+par trade : les comportements ; rang et revanche marqués par `st2Marquer`, `D.mq`), edge `D.EJ` / `D.ET` (`st2Edge` : réussite,
+échec `tauxP`, gain et perte moyens, ratio, **équilibre** `seuil` = 100 / (1 + ratio), profit factor, espérance, recul, séries,
+concentration `top1` / `top3` / `n80`), constats `D.cts`, firmes `D.F`. **La période pilote toute la page** (rail 30 jours · Ce mois ·
+3 mois · Cette année · Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, une case grise par mois, son net en vert ou en
+rouge) et se compare à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le début », tes 30
+derniers jours contre les 30 d'avant : `D.tend`, `st2Base`). État dans `ST2` (`localStorage` `jd-st2` : période, rubrique ouverte
+`rub`, détails dépliés `det`, pas de la courbe…).
 **L'ordre de lecture**, de haut en bas : la barre collante (titre, période, **les cinq onglets**), **l'essentiel**, **le mot du
 coach**, puis **une seule rubrique ouverte** (`#st2-rub`, `role=tabpanel`). Plus de longue page à neuf plaques ni de sommaire qui
 suit la lecture.
-- **Les onglets** (`ST2_RUBS`, `st2NavHTML`, `role=tablist`, tabindex itinérant ; flèches, Début, Fin déplacent le focus, Entrée
-  ou Espace ouvre la rubrique, `st2Onglet`) : **Résultat** « Est-ce que je gagne ? », **Edge** « Où est mon edge ? », **Horaires**
-  « Quand je gagne, quand je perds ? », **Erreurs** « Mes erreurs qui coûtent », **Comptes** « Mes comptes et prop firms ». Chaque
-  onglet porte **le point de sa réponse** (`st2RubVerdict` : vert, rouge, orange = l'équilibre, gris = rien à conclure encore,
-  `t-vide`) et sa réponse courte en libellé accessible ; l'onglet choisi garde son point (`or-rare.css` grisait les pastilles d'un
-  onglet choisi). Ouvrir une rubrique ne redessine que son panneau (`st2Onglet` ; un réglage : `st2RubMaj` ; un bloc : `st2BlocMaj`) ;
-  la page vient à la rubrique sous la barre (`st2DocY` : la place d'un élément sans ses décalages d'entrée). Au téléphone : les
-  cinq noms sans icône, le rail défile, l'onglet choisi au milieu.
-- **L'essentiel** (`#st2-verdict.st2-salle`, la salle de contrôle) : le net qui compte, son écart à la jumelle, « Tu progresses /
-  recules / tiens ton niveau » et ce qui a le plus bougé, la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le
-  code-barres des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par
-  journée) : **l'espérance**, **le profit factor** (« Pour 1 $ perdu, tu gagnes $X »), **les trades gagnants face à l'équilibre**
-  que demande ton ratio gain / perte, **le plus gros recul** et le temps pour le rattraper (`st2Recul`) — chacun avec sa phrase et
-  son écart à la jumelle ; sous le seuil d'échantillon, la phrase dit « à confirmer », sans couleur. Au téléphone : le net et sa
-  phrase, les quatre chiffres, puis la courbe.
+- **Les onglets** (`ST2_RUBS`, `st2NavHTML`, `role=tablist` dans le sélecteur segmenté d'Apple, tabindex itinérant ; flèches,
+  Début, Fin déplacent le focus, Entrée ou Espace ouvre la rubrique, `st2Onglet`) : **Résultat** « Est-ce que je gagne ? »,
+  **Edge** « Où est mon edge ? », **Horaires** « Quand je gagne, quand je perds ? », **Erreurs** « Mes erreurs qui coûtent »,
+  **Comptes** « Mes comptes et prop firms ». La réponse de chaque rubrique (`st2RubVerdict`) se lit dans son libellé accessible
+  (« Edge : négatif, −$5.31 par trade », « trop tôt pour juger ») et en tête de la rubrique — **plus de point de couleur** dans
+  les onglets (le style Apple : le vert ne dit qu'un gain) ; son ton (`t-pos`, `t-neg`, `t-nul`, `t-vide` = rien à conclure
+  encore) reste sur la plaque. Ouvrir une rubrique ne redessine que son panneau (`st2Onglet` ; un réglage : `st2RubMaj` ; un
+  bloc : `st2BlocMaj`) ; la page vient à la rubrique sous la barre (`st2DocY` : la place d'un élément sans ses décalages
+  d'entrée). Au téléphone : les cinq noms sans icône, le rail défile, l'onglet choisi au milieu.
+- **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, « Tu progresses / recules /
+  tiens ton niveau » et ce qui a le plus bougé, la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
+  des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par journée) :
+  **l'espérance**, **le profit factor** (« Pour 1 $ perdu, tu gagnes $X »), **les trades gagnants face à l'équilibre** que demande
+  ton ratio gain / perte (dans l'anneau d'Activité), **le plus gros recul** et le temps pour le rattraper (`st2Recul`) — chacun
+  avec sa phrase et son écart à la jumelle ; sous le seuil d'échantillon, la phrase dit « à confirmer », sans couleur. Au
+  téléphone : le net et sa phrase, les quatre chiffres, puis la courbe.
 - **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** (le geste qui vise la fuite n°1, sa règle,
   d'où il vient ; « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles` — la seule action
   dorée ; « Toutes tes erreurs ») et **À garder** (la force n°1). `st2CoachMaj` les redessine après un ajout.
@@ -2233,35 +2071,79 @@ suit la lecture.
     nombre de contrats, et la taille qui grossit juste après une perte) ; **ta perte max du jour** (`st2Dll` : la part du
     `dailyLoss` du compte prise au pire point réalisé de chaque séance, frôlée dès 80 %, atteinte à 100 %) ; quand tu tiens tes
     règles ; ta note ; plusieurs comptes le même jour.
-  - **Comptes** : ce que deviennent tes comptes (anneaux Challenge / Financé / Live : taux sur les comptes terminés, sinon « N en
-    cours ») ; **la règle de constance** (`st2Constance` : la part de la meilleure journée dans le gain de chaque compte en cours
-    de la période, depuis l'ouverture pour un challenge, depuis le dernier payout pour un financé ; la règle lue dans le
-    comparateur, `st2RegleConstance` — constance d'une évaluation, cohérence d'un financé —, sinon les repères usuels 30 / 40 /
-    50 % « selon la firme ») ; combien de temps tient un compte ; par taille ; par prop firm.
+  - **Comptes** : ce que deviennent tes comptes (anneaux d'Activité Challenge / Financé / Live : taux sur les comptes terminés,
+    sinon « N en cours ») ; **la règle de constance** (`st2Constance` : la part de la meilleure journée dans le gain de chaque
+    compte en cours de la période, depuis l'ouverture pour un challenge, depuis le dernier payout pour un financé ; la règle lue
+    dans le comparateur, `st2RegleConstance` — constance d'une évaluation, cohérence d'un financé —, sinon les repères usuels
+    30 / 40 / 50 % « selon la firme ») ; combien de temps tient un compte ; par taille ; par prop firm.
 - **Le coach** (`st2Coach`) : des constats chiffrés (fuite, force, piste), chacun avec sa rubrique et son bloc (`rub`, `bloc`), son
   échantillon minimal (`seuil`), « solide » à 30 cas ; dont la taille qui grossit après une perte, les trades hors de tes horaires,
   la perte max du jour frôlée. Le gros chiffre d'un constat dit la même chose que son titre (`fig`). Rien de prédit (ni Monte Carlo,
   ni chances de passer), aucun conseil d'achat ou de vente, pas d'entonnoir, plus de section « Ton profil ».
+**Au style d'Apple** (13 octobre 2026, règles communes du chantier iOS 26 / macOS 26 ; il remplace la « salle de contrôle »
+d'avant) : le pupitre `#st2-verdict.st2-salle` a le verre du site et **le mot géant de la période** (`.st2-s-mot`, le seul de la
+page), plus de sol, de halo, de faisceau ni de point « en direct » ; l'écart face à la jumelle en capsule grise ; la courbe du
+cumul en trait plein (la jumelle en tirets gris `#636366`, ligne de zéro en filet plein `#3A3A3C`, aucun point : au survol, le
+viseur — trait gris plein `#5A5A61` et point plein au signe du jour) ; **le code-barres des journées** (barres pleines arrondies,
+`--cb` ; la ligne de zéro en filet plein posée par `.st2-cb::before` ; un jour sans séance = petit trait gris ; au survol, les
+autres barres passent à leur teinte pleine plus sombre) ; la réussite dans **l'anneau d'Activité** (`st2Anneau` → `apAnneau` :
+gagnants en vert, perdants en rouge, à zéro en orange ; l'équilibre est dit à côté du chiffre et dans la phrase — plus de cran).
+**La couleur ne reste qu'aux montants** (le vert d'un gain, le rouge d'une perte, l'orange de l'équilibre) : les phrases (réponses
+des rubriques, conclusions des blocs, bulles) mettent en gras blanc ce qui n'est pas un chiffre (« **Oui** : **+$1,234** »,
+« Ta meilleure heure : **15:30 – 16:30** (+$420) ») ; un écart « ▲ +$12 » reste d'un bloc avec sa couleur (`st2Nw`). **Les
+plaques** (`st2SecHTML`) : le verre du site, **sans liseré, lueur ni mot géant**, la question à côté d'une tuile grise `#3A3A3C` au
+symbole blanc ; **les blocs** et les cartes du coach en gris très léger (`--st2-enc-f` / `--st2-enc-b`), jamais la matière
+certificat ; les pastilles d'état sont celles d'Apple (`.ap-badge` : « À jour » sans point vert, « Échantillon court », « N trades
+· à confirmer », « Solide » / « À confirmer (N) ») ; symboles façon SF Symbols (`st2Ico` passe par `jdSF` pour `ratio`, `esper`,
+`brut`, `import`, `regu`, `serie`, `taille`, `stop`, `nombre`, `instr` — `ST2_SF` ; `#st2 svg>svg.jd-sfi` garde 88 % de la case) ;
+barre collante et onglets aux gris d'Apple (piste `rgba(118,118,128,.24)`, pouce `#5C5C61`). **Le coach** : cartes neutres, tuile
+d'icône grise, le gros chiffre vert ou rouge **seulement** s'il dit un gain (+$…) ou une perte (−$…), blanc sinon (`st2CtCls`) ;
+**une seule action dorée**, « Ajouter à ma Discipline » de la carte « À faire » ; dans le classement des erreurs, « Ajouter cette
+règle » est une capsule de verre. **Les listes** (le classement des erreurs, la règle de constance, les prop firms) : **des listes
+groupées d'Apple** (un bloc arrondi, des lignes séparées par un filet), le rang dans un disque gris. **Les graphiques** : le plus
+gros recul de la courbe = un filet gris au niveau du sommet (`.st2-co-rec-h`) puis un trait rouge plein jusqu'au creux
+(`.st2-co-rec`), son montant en capsule grise ; sous l'eau, des barres rouges pleines ; la régularité en traits pleins (un par
+journée) sur une bande grise, la moitié centrale en capsule `#2C2C2E`, la médiane ; la perte max du jour en barres pleines (grises,
+orange dès 80 %, rouges à 100 %) sous deux repères en filets gris pleins (plus de pointillés colorés) ; **les graphiques
+divergents** (`st2DivHTML`, `st2Echelle` : horloge, jours de la semaine, rapport de la semaine) en barres pleines aux coins de 4 px
+(1,5 px contre le zéro), **ni cercle d'or sur la meilleure colonne, ni cercle rouge sur la pire** (son jour en gras blanc), rien
+pour une colonne vide, aujourd'hui à peine éclairé ; l'horloge : la règle d'arrêt en trait gris plein `#8E8E93` et pastille grise ;
+les lignes divergentes en demi-pistes opaques autour du centre (`.st2-dv-p` > `.cg` les pertes, `.cd` les gains ; une ligne
+« trop peu » en gris `#636366`) ; long / short (et dans / hors horaires) en gris neutres (`#AEAEB2` / `#636366` : ni un gain ni
+une perte) ; les durées et la règle de constance en capsules pleines sur des pistes `#2C2C2E` (la règle de la firme en repère
+orange). **Tes comptes** : **anneaux d'Activité** (`st2AnneauHTML` → `apAnneau` : réussis en vert, cramés en rouge, le taux au
+centre en blanc ; sans compte terminé, la piste seule et « N en cours » ; sans compte, « Aucun … ») ; la durée de vie en piste de
+8 px, la plage des comptes tombés en capsule rouge pleine (6 % au moins), une encoche à la médiane ; « où tombe un challenge » en
+piste d'Apple neutre (`apProg`, `.st2-pos-pg`) ; les firmes : validés `#248A3D` / payés `#30D158` / cramés `#FF453A` / en cours
+`#636366`. « Partager » (rapport de la semaine) est une capsule de verre. Page vierge : le fantôme en gris. Les règles
+d'`or-rare.css` qui visaient les anciennes formes sont neutralisées dans `stats.css` (bloc « 13 bis », `html.v2 #st2[data-casse] …`).
 `statsCalc(per)` prend la période en argument (`{de,a}`) ; **l'Empire l'appelle sans argument** (toute l'histoire). **Dédoublonnage**
 (`st2Trades`, mémorisé ; `saveUserData` vide la mémoire, `window._st2T=null`) : un CSV importé depuis un groupe linké est copié dans
 chaque compte avec les mêmes `id` — une seule décision, jamais entre comptes indépendants. **Heure de Paris** : `st2Paris` convertit
 l'heure du relevé (`data.tvFuseau`), décalage lu une fois par semaine dans le cache `ST2_OFF`, jamais d'`Intl` par trade. Pendant un
 rendu, `firmGroupOf` est mémorisé (`st2AvecCache`). La barre collante vit dans un dock `.st2-dock` collé sous la bande défilante ;
-collée (`#st2.st2-colle`), un voile opaque masque ce qui défile derrière. Graphiques divergents communs (`st2DivHTML`, `st2Echelle`).
-Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`) ; au clavier, la bulle suit l'élément quand la page défile pour le montrer.
-Plaques de verre (`st2SecHTML`) qui paraissent au défilement (`st2Reveler`) ; contenu blanc sur la matière du certificat. Arrivée
-(`stEntree` posé par `switchView`) : cascade, tracés, chiffres qui montent ; `saveUserData` → `st2Planifier` (un rendu sans
-animation, défilement et focus gardés). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30 derniers
-jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais coller
-`B.lib` derrière une préposition ; un montant ne se coupe jamais après son signe (`st2Nw`), un pourcentage garde son espace
-insécable. Compte neuf : page vierge `#st2-vierge`. Rien en mouvement réduit. Injecté par `python3 outils/comparateur/injecte.py`.
-Test : `stats2.mjs` (1440 900, 390 844, 360 740).
+collée (`#st2.st2-colle`), un voile opaque masque ce qui défile derrière. Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`) ; au
+clavier, la bulle suit l'élément quand la page défile pour le montrer. La rubrique paraît au défilement (`st2Reveler`). Arrivée
+(`stEntree` posé par `switchView`) : cascade, tracés, anneaux qui se tracent, chiffres qui montent ; `saveUserData` → `st2Planifier`
+(un rendu sans animation, défilement et focus gardés). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30
+derniers jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais
+coller `B.lib` derrière une préposition ; un montant ne se coupe jamais après son signe (`st2Nw`), un pourcentage garde son espace
+insécable. Le cœur des anneaux d'issue reste dans le disque libre sous l'arc (contrôlé par le test). Compte neuf : page vierge
+`#st2-vierge`. Rien en mouvement réduit. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (1440 900,
+390 844, 360 740).
 
 ### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
 
 Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », puis « même la page challenge,
-financé, live » et « le détail, beaucoup visuel, avec des animations ») ; style choisi : **instrument de bord +
-salle de contrôle** ; cartes gardées à 320 × 599 ; **une seule action visible, le reste dans un menu ⋯**.
+financé, live » et « le détail, beaucoup visuel, avec des animations ») ; cartes gardées à 320 × 599 ; **une seule action
+visible, le reste dans un menu ⋯**. **Au style d'Apple** depuis le 13 octobre 2026 (chantier du style Apple) : le verre sombre
+des cartes, **sans liseré, lueur, bordure verte ni mot géant dans une carte** ; les anneaux, pistes et barres du socle
+(`apAnneau`, `apProg`, `apBarres` d'`outils/apple/apple-ui.js`), pleins et opaques ; les états en pastilles `.ap-badge`
+(`cptBadge(texte, ton, classe)` : `pos` vert, `neg` rouge, sinon gris) ; **le vert et le rouge ne disent qu'un gain et une
+perte — la phase n'est plus une couleur** (Financé n'est plus vert ni Live violet : la pastille grise de la phase suffit) ;
+un seul mot géant par pupitre (le nom de la page ; la taille du compte sur la fiche), en lettres pleines discrètes
+d'`apple.css`. Plus de sol en perspective, de halo qui suit la souris, de faisceau, de point « en direct » ni de cadran à
+graduations (`cptCadranHTML`, `cptPisteHTML`, `cptSalleLier`, `cptFicheLier` retirés).
 Fichiers : `comptes.js` / `comptes.css` (la page, les cartes, la liste, le menu) et `fiche.js` / `fiche.css` (la fiche),
 injectés par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code en dernier). Dans le nouveau
 design, `renderAccounts` et `carteCompte` d'`index.html` sont remplacés (`cptRendre`, `cptCarteHTML` ; l'ancien thème
@@ -2271,131 +2153,104 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
 - **Un compte** (`cptEtat`) : les calculs de la carte d'origine — objectif du challenge, cycle du financé
   (`fundedCycle` : buffer → payout n°N → disponible, Apex), mode boss (50 % → 100 %, niveaux 1-3, « Payout dans $X »),
   drawdown **seulement à l'essai** (`ESSAI_DD`), carnet (`tvStats`), dernière séance, financé né d'un challenge validé
-  (`sourceChallengeName` → « Voir le financé »), ton : vert en gain, rouge en perte, violet live, gris cramé (`t-pos`…),
-  **orange à l'équilibre** (`t-nul` : P&L nul après des séances) et **neutre** pour un compte qui n'a pas encore tradé
-  (`t-vide` : chiffre blanc, éléments au vert profond ; aussi le pupitre des financés sans payout retiré).
+  (`sourceChallengeName` → « Voir le financé »), ton (`E.ton`, lu sur le grand chiffre : le gain encore dans le compte d'un financé / live, le P&L d'un challenge) :
+  vert en gain (`t-pos`, aussi un challenge validé), rouge en perte (`t-neg`), gris cramé (`t-off`), **orange à l'équilibre**
+  (`t-nul` : P&L nul après des séances) et **neutre** pour un compte qui n'a pas encore tradé (`t-vide` : chiffre blanc,
+  médaille grise ; aussi le pupitre des financés sans payout retiré) ; plus de `t-li` : un live se lit à son gain, comme un
+  financé. Le ton ne colore que la médaille, la courbe et les chiffres : la carte reste neutre.
   Classes de signe `hausse` / `baisse` (jamais `.pos` / `.neg` : règles globales en `!important`).
-- **La page** : la barre de phase d'avant, puis **le pupitre** `#cpt-salle` (mot de la page géant en contour, sol en
-  perspective, halo qui suit la souris, « Ajouter un compte » en verre doré et « Lier des comptes » ; challenges : P&L
-  des challenges en cours ; financés / live : payouts retirés ; **la course** `cptCourseHTML` — chaque compte en cours
-  posé à son avancement (logo cerclé de son ton, couloirs `cptLargPiste` pour ne pas se chevaucher, zone « Mode boss »
-  de 50 à 100 %, clic = la fiche) ; cinq instruments : réussite / en cours / validés / cramés / reste à faire, ou
-  retirable / payouts prêts / en cours / payés / cramés) ; sans aucun compte, le pupitre dit quoi faire et la barre se
-  cache. Dans la course, « Mode boss » a sa propre rangée (les pions ne la touchent plus) et le logo d'un pion reste un
-  rond de 20 px (`flex:0 0 20px` : il s'étirait en ovale). **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme,
-  « 50K »), Afficher (Tous, En cours, Validés — challenges seulement —, Cramés, Payout), Grouper (Mois, Semaine,
-  Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections** (`.acc-grp.cpt-sec`) : l'en-tête est
-  **une plaque de verre** (`cptSecTeteHTML`, choix de l'utilisateur : « ça faut me le styliser ») — liseré du haut et lueur
-  de coin au ton de son P&L (`pos` / `neg` / `nul` orange), nom et « N comptes », **anneau des issues** (`.cpt-sec-an` :
-  validés — payés pour un financé — en vert, cramés en rouge, et le taux), états en pastilles à point, accordés (« 1 cramé » ;
-  « N en mode boss », « à valider » dans « En cours »), **la bande des comptes en histogramme** autour de zéro (`.cpt-sec-b` :
-  une barre pleine par compte, gain au-dessus, perte en dessous, zéro en orange, bulle `data-tip`, barres plus larges
-  quand il y a peu de comptes `--bw`, qui poussent à l'arrivée), puis « P&L du mois » à droite.
-  États vides en français. L'arrivée (`cptAnimer` : cadrans, courbes, chiffres) seulement en changeant de page ou de
+- **La page** : la barre de phase d'avant, puis **le pupitre** `#cpt-salle` (verre du site ; le nom de la page en mot géant,
+  le seul de la page ; « Ajouter un compte » en capsule teintée d'or et « Lier des comptes » en verre ; challenges : P&L des
+  challenges en cours ; financés / live : payouts retirés ; le grand chiffre en vert / rouge / orange, blanc à zéro ; **la
+  course** `cptCourseHTML` — chaque compte en cours posé à son avancement : son logo dans un rond gris (plus de cercle au ton
+  du compte ; logo de 20 px, `flex:0 0 20px`), une tige grise, couloirs `cptLargPiste` pour ne pas se chevaucher, piste
+  opaque, repères gris 0 / 25 / 50 / 75 % et l'objectif (ou le payout), zone « Mode boss » grise de 50 à 100 % sur sa propre
+  rangée, clic = la fiche ; cinq instruments à filets : **Réussite** en `apAnneau` (validés en vert, cramés en rouge) / en
+  cours / validés (vert s'il y en a) / cramés (rouge s'il y en a) / reste à faire, ou retirable (vert s'il y en a) / payouts
+  prêts / en cours / **payés** en `apAnneau` / cramés) ; sans aucun compte, le pupitre dit quoi faire et la barre se cache.
+  **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme, « 50K » ; elle part
+  de 200 px, la barre tient sur une ligne à 1 440 px), Afficher (Tous, En cours, Validés — challenges seulement —, Cramés,
+  Payout), Grouper (Mois, Semaine, Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections**
+  (`.acc-grp.cpt-sec`) : l'en-tête est **une plaque du verre du site**, sans liseré ni lueur (`cptSecTeteHTML`, choix de
+  l'utilisateur : « ça faut me le styliser ») — chevron dans un rond gris, nom et « N comptes » (le nombre en pastille),
+  **anneau des issues** `apAnneau` (`.cpt-sec-an` : validés en vert, cramés en rouge ; pour un financé, la part des comptes
+  payés) et son taux, états en pastilles grises `.ap-badge`, accordés (« 1 cramé » ; « N en mode boss », « à valider » dans
+  « En cours »), **la bande des comptes** en `apBarres` (`svg.cpt-sec-b` : une barre pleine par compte, 40 au plus, gain
+  au-dessus de zéro, perte en dessous, bulle `data-tip` « nom · P&L », plus larges quand il y a peu de comptes, qui poussent
+  à l'arrivée ; cachée sous 640 px), puis son P&L à droite (« P&L du mois », « P&L en cours » ; vert / rouge / orange).
+  États vides en français. L'arrivée (`cptAnimer` : médailles, courbes, chiffres) seulement en changeant de page ou de
   phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
 - **Le grand chiffre** (carte, fiche, accueil) : pour un financé / live, **le gain encore dans le compte** (solde −
-  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que la piste mesure — plus le P&L total des séances,
+  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que la médaille et le parcours mesurent — plus le P&L total des séances,
   qui ne disait rien une fois des payouts retirés (choix de l'utilisateur) ; le % à côté du solde aussi (`cptPctSolde`) ; la
   fiche garde « P&L des séances » dans la ligne sous le solde. Pour un challenge, son P&L (le même nombre).
-- **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,
-  sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
-  « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
-  (en « Aucun ») et **⋯** ; **la médaille** (choix de l'utilisateur, proposition E parmi cinq, après « le rond dans les cartes fait chronomètre » ;
-  `cptMedailleHTML`, `.cpt-md` dans `.cpt-hr` ; `cptCadranHTML` ne sert plus qu'à la fiche) : un disque au dégradé du ton du
-  compte (vert → noir en gain, rouge en perte, violet live, orange à l'équilibre, gris cramé), le taureau blanc au centre
-  (`--au-logo`), l'arc d'avancement (`--p`, `@property --md-a`) et ses deux capuchons, un reflet qui passe en boucle (décalé
-  d'une carte à l'autre, `--md-d`), le % qui compte (`cptCompterN`) et son mot (`cptMedailleMot` : mode boss, de $3K, buffer,
-  payout n°N, payout prêt, validé, cramé ; « — » sans objectif) ; à côté, « P&L du challenge » / « Gain dans le compte », **le
-  chiffre en grand qui compte, en blanc** (`.cpt-pl`, plus petit au-delà de $99,999) et le solde avec son % ; la piste
-  (`cptPisteHTML`) n'est plus sur la carte ; **le graphique « cours et volume »** (choix de l'utilisateur, proposition 5 ;
+- **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : le verre du site, **sans liseré, lueur ni mot géant** ;
+  bandeau du haut (le **mode boss** `.acc-boss` tel quel — la carte n'a pour autant ni bord vert ni halo —, sinon l'état
+  `.cpt-bd` en pastille `.ap-badge` et sa précision en gris : En cours + séance, Prêt, Objectif atteint, Payout n°N
+  disponible et son montant en vert, Validé le… · financé créé, Cramé le… et « Pourquoi ? » (bulle de la raison) ;
+  « Payé ×N » / « Payout sorti » en pastille à droite), logo (`cptLogo`, un sigle gris sans logo), nom (un vrai bouton :
+  le clavier ouvre la fiche par lui), firme · taille, poignée (en « Aucun ») et **⋯** ; **la médaille** (choix de
+  l'utilisateur, proposition E parmi cinq, après « le rond dans les cartes fait chronomètre » ; `cptMedailleHTML(E, clé,
+  classe)`, `.cpt-md` dans `.cpt-hr`, `--md-w` = 120 px) : un disque au dégradé du ton du compte (vert → noir en gain, rouge
+  en perte, orange à l'équilibre, gris pour un compte neuf ou cramé), l'arc d'avancement (`--p`, `@property --md-a`) et ses
+  deux capuchons, un reflet qui passe en boucle (décalé d'une carte à l'autre, `--md-d`) et, au centre, **le % qui compte**
+  (`cptCompterN`, `.cpt-md-n`) et son mot (`cptMedailleMot` : mode boss, de $3K, buffer, payout n°N, payout prêt, validé,
+  cramé ; « — » sans objectif) — **plus de taureau** (l'utilisateur : « ça faut enlever le logo car ça rentre pas ») ; à
+  côté, « P&L du challenge » / « Gain dans le compte », **le chiffre en grand qui compte, en blanc** (`.cpt-pl`, plus petit
+  au-delà de $99,999) et le solde avec son % ; **le graphique « cours et volume »** (choix de l'utilisateur, proposition 5 ;
   `cptCourbeHTML`, `.cpt-cv5`, 132 px) : le P&L cumulé en ligne pleine découpée au signe (vert au-dessus de zéro, rouge
   dessous), le volume des séances en barres sous la courbe (vert / rouge), une échelle à droite (`cptPasAxe`, `cptKAxe` ;
   une étiquette s'efface près d'une pastille), l'objectif (challenge, ou l'étape du cycle d'un financé) en pointillé avec sa
-  pastille sur l'échelle — hors de l'échelle, « Objectif $3K ↑ » épinglé en haut à gauche (`.cpt-epi`, 32 % de marge) —, la
-  dernière valeur en pastille sur l'échelle avec son pointillé, le point de fin ; dates de la première et de la dernière
-  séance dessous ; arrivée en volet (`cpt-devoile`) ; au survol, le réticule (`.cpt-sk-x`, `.cpt-sk-y`, la valeur sur
-  l'échelle `.cpt-sk-v`) et la légende en haut à gauche (`.cpt-sk-b` : « Séance N · date », le résultat, le %) ; clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
-  la ligne du cycle (mêmes mots que `cycleLigneCarte`), du drawdown ou de la dernière séance (`.cpt-ln`) ; le carnet
-  en trois pastilles (`.cpt-tv`) ou le **code-barres des séances** (`.cpt-cb`) ; **l'action utile** (`.cpt-act` :
-  Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
+  pastille sur l'échelle — hors de l'échelle, « Objectif $3K ↑ » épinglé en haut à gauche en **pastille grise** (`.cpt-epi`,
+  32 % de marge) —, la dernière valeur en pastille pleine sur l'échelle (`.cpt-tg`, chiffre blanc sur vert / rouge) avec
+  son pointillé, le point de fin sans anneau (`.cpt-cvp.fin`) ; dates de la première et de la dernière séance dessous ;
+  arrivée en volet (`cpt-devoile`) ; au survol, le réticule (`.cpt-sk-x`, `.cpt-sk-y`, la valeur sur l'échelle
+  `.cpt-sk-v`) et la légende en haut à gauche (`.cpt-sk-b` : « Séance N · date », le résultat, le %) ; clic = agrandir ;
+  d'un compte cramé, en gris ; **trois instruments** à filets (`cptKsCellules` ; le drawdown de l'essai en `apProg`, rouge
+  sous 25 %, orange sous 50 % ; seul un retirable positif est vert) ; la ligne du cycle (mêmes mots que `cycleLigneCarte`),
+  du drawdown ou de la dernière séance (`.cpt-ln` : un montant ne se coupe jamais, la phrase de gauche cède) ; le carnet en
+  trois pastilles (`.cpt-tv` : trades, % gagnés en `apAnneau` vert / rouge, longs / shorts en barre fendue pleine grise —
+  une direction n'est pas un gain) ou le **code-barres des séances** (`.cpt-cb` : les 36 dernières en `apBarres`, pleines
+  autour de zéro, et « N séances ») ; **l'action utile** (`.cpt-act`, capsule de verre d'Apple, `.vif` un peu plus
+  claire : Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
 - **Le menu ⋯** (`cptMenu`, `.cpt-menu` posé sur `body`, `role=menu`, flèches / Début / Fin / Échap / Tab) : selon
   l'état — challenge passé, marque payout (`basculerPayout`), payout (`signalerPayout`), compte cramé, dupliquer,
   agrandir la courbe, ouvrir la fiche, supprimer ; validé : voir le financé, annuler la validation, supprimer
   définitivement ; cramé : restaurer, racheter le même compte (`dupliquerCompte`), supprimer définitivement.
-- **La liste** (`.cpt-tab`, `cptLigneTabHTML`) : une bande de verre par compte (logo, nom, état, solde, P&L,
-  avancement, prochaine étape, séances, dernière séance, ⋯), triable (`cptTrier`, `jd-cpt-tri`) ; un groupe linké
-  y est un cadre pointillé avec « Ouvrir le groupe ». `accVue('vue','liste')` y mène aussi.
+- **La liste** (`.cpt-tab`, `cptLigneTabHTML`) : une bande de verre par compte (logo, nom, état en pastille `.ap-badge` —
+  Validé, Atteint, Payé ×N en vert, Cramé en rouge, En cours, Mode boss, Payout prêt en gris —, solde, P&L, **avancement en
+  `apProg`** — vert, gris pour un cramé — et son %, prochaine étape, séances, dernière séance, ⋯ dans sa colonne `c-act`),
+  triable (`cptTrier`, `jd-cpt-tri`) ; un groupe linké y est une plaque grise avec « Ouvrir le groupe ».
+  `accVue('vue','liste')` y mène aussi.
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
-  plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état ou boss,
-  action utile et ⋯ — sans « Ouvrir la fiche » —, cadran de 232 px avec bague qui tourne, solde qui compte, les trois
-  instruments, **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer → payout n°N —
-  avec « Tu es ici », trois faits : dernière séance, série verte, retirable / drawdown / gagnantes) ; **la bande des
-  chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou l'étape du
-  cycle) ; le reste de la fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et
-  allumée `cptAllerSeance`) ; le reste à faire en barre (`cptResteViz`) ; icônes des
-  règles ; barre de chaleur derrière chaque séance (`cptSeancesHabiller`) ; titres de section à icône, « Règles du
-  compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
+  plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou
+  boss, action utile et ⋯ — sans « Ouvrir la fiche » — ; **la médaille de la carte en grand** (`cptMedailleHTML(E, E.n,
+  'xl')`, 200 px, 190 au téléphone), à la place du cadran à graduations et bague qui tourne (l'utilisateur : « ça faut
+  changer, ça n'a plus de sens ») ; « Solde du compte » (sans point) qui compte, le gain en vert / rouge et son %, le
+  départ ; les trois instruments ; **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer →
+  payout n°N — : une piste `apProg` (verte, grise pour un cramé), un repère gris à chaque étape intermédiaire, « ✓ » devant
+  une étape atteinte, « Tu es ici · N % » (« Tombé ici », « Validé ») en pastille `.ap-badge` qui se cale au bord près des
+  extrémités ; trois faits : dernière séance (vert / rouge), série verte (ou meilleure série, « vertes d'affilée »),
+  retirable / payouts / gagnantes — leur précision sur deux lignes au plus ; la taille du compte en mot géant, seul décor) ;
+  **la bande des chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou
+  l'étape du cycle ; neutre, vert / rouge seulement pour un gain / une perte, « ✓ Atteint » en blanc) ; le reste de la
+  fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et allumée `cptAllerSeance`) ; le
+  reste à faire, les règles et le journal : voir « Sous le pupitre » ; titres de section à icône (tuile grise, symbole
+  blanc), « Règles du compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
   alors (animations en pause tant qu'il n'est pas vu ; barres, anneaux, chiffres `cptCompterTexte`, cascades) ; un bloc
   déjà vu pendant cette ouverture ne rejoue pas quand une saisie le redessine. Pour un financé, **le reste à faire, le
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
   le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
-- **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ;
-  l'ancien thème retrouve le contenu d'origine) : en-tête à logo et phase, rail Courbe / Séances / Répartition (`.chart-tab`,
-  `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`,
-  `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances en barres (`cpgBarres`), la répartition
-  (`cpgRepart`), toutes les séances en cartes à page de date.
+- **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ; l'ancien thème retrouve le contenu d'origine), au style Apple : en-tête à logo, la phase en pastille grise `.ap-badge` (sans point), le sélecteur segmenté Courbe / Séances / Répartition (`.chart-tab`, `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`, `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances (`cpgBarres`) et la répartition (`cpgRepart`) en barres pleines SVG tracées en pourcentages, toutes les séances en cartes neutres à page de calendrier d'Apple (le P&L seul en couleur).
 - **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
-  Retour, le logo de la firme, le nom, la phase en pastille (Challenge / Financé / Live, « · cramé » / « · validé ») et la firme · taille
-  si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le → Cramé le, points et traits qui
-  s'allument, mêmes champs `life-in` et `setAccountDate`), la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une
-  étape par ligne. Le titre commence toujours par le nom du compte.
-- **Sous le pupitre** (`detail.js` / `detail.css`, choix de l'utilisateur : du haut il n'aime que le pupitre, le reste
-  était « trop plat ») : tout est refait dans la même matière (plaques `.cpd` : verre gris, liseré à la couleur du compte,
-  mot géant en contour, sol), vert / rouge pleins, pas d'or. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est
-  bon — un champ en saisie garderait sinon la main ; l'ancien thème retrouve l'ordre d'origine `cpdRestaurer`) : pupitre,
-  bande des chiffres, **sommaire collant** `#cpd-nav` (Courbe · Payouts pour un financé · Calendrier · Carnet · Séances ·
-  Réglages, pastille glissante, suit la lecture ; `cpdAller` vise la vraie place d'un bloc pas encore paru), **la courbe
-  du compte** `#cpd-courbe` (remplace `ficheChart`, l'ancien `.chart-card` est caché : cumul séance après séance — pour
-  un financé le gain encore dans le compte, qui redescend d'un losange à chaque payout —, objectif et mode boss ou buffer
-  et payout n°N, seuil de liquidation en marches à l'essai, sommet, **plus gros recul** lu sur le trading seul
-  `cpdRecul`, barres des séances ; au dessin « cours et volume » des cartes (choix de l'utilisateur) : échelle à droite,
-  volume des séances en barres, objectif et dernière valeur en pastilles sur l'échelle, fil de la dernière valeur, réticule
-  (`cpd-vx`, `cpd-vy`, valeur `.cpd-et.vt`) et légende épinglée en haut à gauche (`.cpd-tip`) ; clic / Entrée = la séance ;
-  « Tableau » ; cinq instruments), le
-  **prochain payout** (financé, `cpdJaugeHTML` à la place de `jaugeHTML` : cadran à crans, progression, séances à ton
-  rythme en pastilles, date en page de calendrier, rythme en barres), **le calendrier mois par mois** `#cpt-fcal`
-  (`cpdCalHTML` : deux mois côte à côte, un au téléphone, ‹ › ; une case par jour tradé avec son P&L et son rang, losange
-  les jours de payout, total de la semaine ; dessous par jour de la semaine et semaine par semaine), **le carnet**
-  (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2 — valent aussi pour le carnet d'une
-  séance : net et cascade brut → frais → net, réussite en crans, long / short, balance gain / perte, dix mesures, **trade
-  par trade en barres** (`.cpd-tpt`, d'après la capture de l'utilisateur) — une barre par trade partie de zéro, verte
-  au-dessus, rouge en dessous, graduations à gauche, quadrillage discret, heures en bas, trade nul en petit cadre pointillé,
-  survol = barre cernée et bulle du carnet (`.cpd-wf-c.tv-bar`) ; ni courbe à aire (« pire qu'avant ») ni cascade — et,
-  pour une séance (16 trades au plus), une carte par trade `.cpd-tr` (▲ Long en vert, ▼ Short en rouge) —, séances à code-barres), **le journal des séances**
-  (`jourResume` enveloppé, `cpdResume` : page de calendrier de la date, petite courbe de la séance `cpdSpark`, note en
-  dix crans — vert de 7 à 10, **orange de 4 à 6**, rouge en dessous, choix de l'utilisateur —, P&L et sa barre d'ampleur ; fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip` (dont le micro `.dm.vxk` d'une séance qui a des vocaux),
-  **vrai logo YouTube** `CPD_YT` pour une vidéo YouTube, note en crans, P&L et cumul) ; **la séance dépliée en plaques**
-  (`cpdSeancesHabiller` réarrange le DOM après chaque `renderDays` : en tête le résultat — P&L en grand, état —, la date
-  et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).
-  **Plus de capture du graphique** (choix de l'utilisateur : le graphique de la séance la remplace) : le champ reste
-  caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre (piste neutre et part faite au trait, `--pf`), puis les
-  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Drawdown, retraits et règles en plaques**
-  (choix de l'utilisateur : « pas au niveau du design du reste de la page ») : `ddPanneauHTML` / `retraitsPanneauHTML` enveloppés
-  (`cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et mêmes gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`,
-  `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : en-tête (type en rail, base en champ « $ »), le restant en grand (vert, ambre sous 50 %,
-  rouge sous 25 %) et son état en pastille, **le matelas en 40 crans** (quart de danger souligné de rouge, repères 25 / 50 %, liquidation
-  et base dessous), quatre instruments (seuil, solde, plus haut solde de clôture / dernière saisie / base, plus bas atteint), **le matelas
-  séance après séance** (`cpdDdHisto` : ce qu'il restait à la clôture, barres au trait argent / ambre / rouge, seuils en pointillés, clic =
-  la séance), saisie trailing, explication. Retraits : buffer et payout visé en tête, solde / retirés / retirable / prochaine étape, une
-  ligne certificat par payout (page de date, n°, séance, montant, part « pour toi », retirer). Règles : la section d'index.html devient une
-  plaque (`cpdReglesRendre`, mot « Règles »), cartes à icône certificat (clip vert, danger rouge), numéro en filigrane, champs éditables
-  soulignés au survol, retirer au survol. **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#30D158` franc (le vert d'Apple), liseré
-  vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
-  jamais un voile vert délavé derrière une ligne ; **sur toute la fiche, le vert plein ne reste que sur les chiffres** :
-  cartes, cases du calendrier, pastilles et icônes à la matière du certificat (`--cg-f` / `--cg-b`, rouge `--cr-*`), barres en
-  trait net autour d'un fond à peine teinté (`--cg-barf` / `--cg-bart`) ; **le blanc n'est pas une couleur d'accent** (Long en vert, Short en rouge). Chaque plaque s'anime une fois
-  à l'arrivée (`.vu`, puis `.fini` : un nouveau dessin ne rejoue rien). Test : `fichedetail.mjs` (et 390 844).
+  Retour, le logo de la firme, le nom, la phase en pastille grise (Challenge / Financé / Live) et l'issue en pastille (Validé
+  en vert, Cramé en rouge) — séparateurs « — » / « · » cachés (`.cpt-bar-sr`) : le fil d'Ariane lit « Apex 150K — Challenge
+  · Cramé » —, la firme · taille si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le
+  → Cramé le, points creux gris qui se remplissent, traits gris qui s'allument, mêmes champs `life-in` et `setAccountDate`),
+  la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une étape par ligne. Le titre commence toujours par le
+  nom du compte.
+- **Sous le pupitre** (`detail.js` / `detail.css`) — **le style Apple** (choix de l'utilisateur, 13 octobre 2026) : des **plaques de verre sombre** `.cpd` (matière `--lg-*`, 24 px) **sans liseré, sans lueur, sans sol ni mot géant** (`.cpd-dec` caché), titrées à la manière d'Apple (`cpdTete` : tuile grise de 32 px au symbole blanc `cpdIco` → `jdSF` par `CPD_SF`, titre en 17 px, phrase en gris) ; dedans, des blocs au remplissage gris d'Apple et les composants du socle (`apAnneau`, `apJauge`, `apProg`, `apBarres`, `apSpark`, `.ap-date`, `.ap-badge`, appelés par `cpdAp`). Vert = un gain, rouge = une perte, orange = l'équilibre, le reste aux libellés d'Apple. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est bon ; l'ancien thème retrouve ordre et blocs d'origine par `cpdRestaurer`, appelé depuis `ficheHero`) : pupitre, bande des chiffres, **sommaire collant** `#cpd-nav` (verre flottant, pouce gris qui glisse, suit la lecture ; `cpdAller`), **la courbe du compte** `#cpd-courbe` (remplace `ficheChart` : cumul séance après séance — pour un financé le gain encore dans le compte, qui redescend d'un losange gris à chaque payout —, objectif, mode boss, buffer et payout n°N en pointillés gris, seuil de liquidation en marches rouges à l'essai, plus gros recul `cpdRecul` en zone grise ; le dessin « cours et volume » : échelle à droite, volume en barres pleines, repères en pastilles grises, la dernière valeur en pastille pleine verte / rouge au chiffre blanc, réticule `#5A5A61`, légende `.cpd-tip` (bulle de macOS), au survol les autres barres en teinte pleine sourde ; légende en traits `cpdLgSw` ; clic / Entrée = la séance ; « Tableau » ; cinq instruments), le **prochain payout** (financé, `cpdJaugeHTML` : le reste au cœur de l'anneau d'Activité, progression `apProg`, séances à ton rythme, date sur la page de calendrier `cpdPage`, rythme en `apBarres`), **le calendrier mois par mois** `#cpt-fcal` (`cpdCalHTML` : cases grises d'Apple, le P&L seul en couleur, aujourd'hui en capsule grise, losange gris les jours de payout ; par jour de la semaine et semaine par semaine en barres pleines autour d'un zéro gris), **le carnet** (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2, aussi pour le carnet d'une séance : net et cascade brut → frais → net, **la réussite dans l'anneau d'Activité** à trois arcs, **le sens des positions en gris** (▲ Long / ▼ Short ne sont ni un gain ni une perte), gain moyen contre perte moyenne, dix mesures, **trade par trade en barres pleines** (`.cpd-tpt`, SVG en pourcentages, quadrillage plein discret, une colonne de survol par trade `.tv-bar.cpd-wf-c` qui garde la bulle du carnet, `cpdViserBarre`) et, pour une séance, **une carte neutre par trade** `.cpd-tr` ; **séance par séance** en liste groupée (code-barres `apBarres` dans une colonne de 120 px, chevron gris)), **le journal des séances** (`jourResume` enveloppé, `cpdResume`) **en liste d'Apple** (page de calendrier, « S3 », le jour — au téléphone le seul nom du jour —, l'état en mot sans point, icônes grises à `data-tip` dont le micro `.dm.vxk` et le **vrai logo YouTube** `CPD_YT`, la petite courbe `apSpark`, **la note en jauge** `apJauge` — vert de 7 à 10, orange de 4 à 6, rouge en dessous —, P&L, cumul, chevron) ; **la séance dépliée en groupes gris** (`cpdSeancesHabiller` après chaque `renderDays` : le résultat — P&L en grand, l'état en **sélecteur segmenté** Positive / Breakeven / Négative —, la date et son relevé, la note — sa jauge, son mot, les dix notes en sélecteur, seule la choisie porte le pouce gris `.cpd-sel` —, horaires et vidéo, notes et vocaux, le graphique de la séance, **le détail de la séance** en groupe repliable — « ✗ Effacer le CSV » en capsule de verre, les frais en ligne d'Apple, « Ta signature » en pastilles grises (tenu en vert, pas tenu en rouge) —, l'équation de la séance). **Plus de capture du graphique** (le graphique de la séance la remplace) : le champ reste caché, un CSV lâché sur une séance va dans son carnet. Le total en piste d'Apple (`--pf`), puis **les réglages en liste des Réglages d'iOS** (`cpdReglagesHabiller` : tuile grise `.cpd-tu`, libellé et précision, champ à droite, dessous au téléphone), **le reste à faire** (trois chiffres, puis la piste `apProg` avec le repère du mode boss ou du buffer en filet gris : `cpdResteRendre` redessine ce que `cptResteViz` pose ; plus de carte verte ni de piste hachurée), le drawdown d'un challenge, les règles. **Drawdown et retraits** (`ddPanneauHTML` / `retraitsPanneauHTML` enveloppés : `cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`, `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : type en sélecteur segmenté, base en champ « $ », le restant en grand (vert, orange sous 50 %, rouge sous 25 %) et son état en pastille grise, **le matelas en piste d'Apple** (filets à 25 et 50 %), quatre instruments, **le matelas séance après séance** (`cpdDdHisto` : barres pleines SVG, seuils légendés dans la marge de droite, une colonne-bouton par séance = la séance), saisie trailing, explication. Retraits : **une ligne de liste par payout** (page de date, n°, séance, montant en vert et « pour toi », croix ronde grise) ; « Payés avec le solde » de même, montant en rouge. **Les règles du compte en liste des Réglages d'iOS** (`cpdReglesRendre`, `cpdReglesHabiller` : une ligne par règle — tuile grise au symbole blanc selon `CPD_RG_SF`, libellé et précision, valeur à droite, croix au survol, toujours là au doigt —, « Ajouter une règle » en dernière ligne ; les champs d'`index.html` restent éditables d'un clic). Les chevrons de repli de la fiche : le chevron gris d'Apple. Sur la page d'un groupe linké, les notes sur 10 du journal en sélecteur segmenté. Chaque plaque se pose une fois quand on la voit (`.vu`, puis `.fini`), rien en mouvement réduit ; `vert.css` ne touche plus ces vues. Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
 `seances.mjs`, `lien.mjs` (et 390 844).
 
@@ -2484,15 +2339,8 @@ une liste maison (`.pf2-gam.liste`). Plus d'éditeur de catalogue à l'écran :
 sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
-**La page Cycles refaite en salle de contrôle** (`outils/cycles/cycles.js` et `cycles.css`, préfixe `cy2-`, choix de
-l'utilisateur : « comme les autres ») : dans le nouveau design, `renderSim` dessine **le pupitre** (les cycles en pilules,
-ce que coûte le cycle qui compte, en €, l'économie des codes promo, « Ajouter des comptes » ; la composition du cycle par firme
-en barres à sa couleur ; « Tout le plan » et un histogramme par cycle, un clic l'ouvre ; six instruments : comptes, remise,
-resets, activations, HT / TVA, abonnements − / +), **le panier** (une bande par ligne : logo, formule · taille, part du cycle,
-quantité − / +, total) et **les prop firms** (une carte à la couleur de la firme : comptes en cours et leurs états, formule,
-tailles avec prix à code — prix et remise en blanc sur une firme au vert, `--cy-px`). L'ancien thème garde l'ancienne page.
-Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
-**La caisse** (nouveau design, `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
+**La page Cycles au style d'Apple** (`outils/cycles/cycles.js` et `cycles.css`, préfixe `cy2-` ; choix de l'utilisateur, 13 octobre 2026 ; avant : la salle de contrôle) : dans le nouveau design, `renderSim` dessine l'en-tête (« Le comparateur » en capsule de verre), **le pupitre** `#cy2-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le nom du cycle en mot géant, le seul de la page, à une taille qui suit sa longueur `--n` pour tenir ; les cycles en sélecteur segmenté d'Apple — les mêmes `.cyc-tabs .cyc-t`, glisser-déposer, Alt+← →, le cycle choisi sur le pouce gris —, « + Cycle », Renommer et Supprimer en boutons ronds de verre ; ce que coûte le cycle en grand qui compte, ≈ en € ; l'économie des codes promo en vert sur le chiffre seul ; « Ajouter des comptes » en capsule teintée d'or ; la composition : la barre du cycle en segments pleins gris, puis une ligne par firme — son logo tel quel, son nom, sa barre pleine grise (un coût n'est ni un gain ni une perte), sa part ; au survol, les autres barres passent à leur teinte sombre ; « Tout le plan » : une colonne par cycle, une barre pleine grise, le cycle affiché sur le pouce gris ; six instruments à filets, tuiles d'icône grises, remise et activations sur `apProg`), **le panier** `#cy2-pan` (la liste groupée d'iOS : une ligne par achat, colonnes alignées d'une ligne à l'autre par `subgrid` — logo, firme, formule · taille, sa part sur la piste grise, quantité − / +, total et détail, × ; « Vider le panier » en capsule teintée de rouge, `jdConfirmer`) et **les prop firms** (une carte d'Apple neutre par firme : ni liseré, ni lueur, ni rang en filigrane, ni inclinaison — le logo dit la firme ; sans logo, son sigle sur une tuile à sa couleur, grise si la firme est verte ou rouge, `cy2TeinteHex` → `--ft` ; un filet un peu plus clair quand elle est dans le cycle ; ce que tu détiens chez elle en pastilles grises, validés en vert et cramés en rouge sur le mot seul ; formules en sélecteur segmenté jusqu'à trois, au-delà la liste maison au bouton menu d'iOS `.cy2-f-chev` ; tailles en tuiles grises au prix du comparateur en vert, la choisie sur le pouce gris et son prix en blanc ; code promo en verre doré ; ce que la firme pèse dans le cycle en pastilles grises). Le plan, cycle par cycle (`#sim-recap`) : une ligne de liste par cycle et sa piste pleine grise. L'ancien thème garde l'ancienne page. Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
+**La caisse** (d'avant la page Cycles d'aujourd'hui, qui ne la montre plus ; le code reste : `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
 en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
 du panier (logo, firme, formule · taille, quantité − / +, total et détail, ×) ou un panier vide
@@ -2515,7 +2363,7 @@ node svabo.mjs           # profils privés, demandes d'abonnement
 node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
 node socprive.mjs        # profil privé : bandeau du classement / Comparer, « Passer en public », taille du partage
-node commu.mjs 1440 900   # Communauté : rubriques et couleurs, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
+node commu.mjs 1440 900   # Communauté : rubriques en sélecteur segmenté d'Apple (pouce gris, ni couleur d'identité ni liseré), compositeur en barre de saisie, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node cycles.mjs          # la page Cycles en salle de contrôle : pupitre, panier, cartes des prop firms
@@ -2541,7 +2389,7 @@ node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discre
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
-node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, crans, trade par trade), journal des séances, prochain payout, aucune bulle title (et 390 844)
+node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, anneau de réussite, trade par trade), journal des séances (notes en jauge), prochain payout, aucune bulle title (et 390 844)
 node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe ; P&L négatif, le signe devant le dollar (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
@@ -2557,7 +2405,7 @@ node bilan.mjs            # bilan pour le comptable : périodes, €, sections, 
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
-node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres, le coach, les onglets au clavier, chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline, palette, rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
+node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
@@ -2572,7 +2420,7 @@ node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, totems, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée, missions (lues dans les données, jamais le risque, mission du monde au portique), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), défis (portes, record publié, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
-node empire.mjs 1440 900  # la page de l'Empire : menu, un seul hôte, niveau / titre / XP du monde, instruments justes, ligne d'horizon, ce qui se construit, missions, terres (nets = payouts − dépenses), chronique, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
+node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
@@ -2585,6 +2433,7 @@ node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, b
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
+node apple.mjs 1440 900   # le style Apple, vue par vue : vert / rouge en accent, matière certificat hors des certificats, liserés, crans, marques translucides, filigranes, icônes au trait (seul=vue,… cat=… detail)
 node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS : le vert #30D158 et le rouge #FF453A d'Apple, et leurs teintes de survol) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
