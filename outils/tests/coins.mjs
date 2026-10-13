@@ -35,7 +35,7 @@ for(const [nom,js] of etats){
     const nomE=e=>(e.tagName.toLowerCase()+(e.id?'#'+e.id:'')+(typeof e.className==='string'&&e.className.trim()?'.'+e.className.trim().split(/\s+/).filter(c=>!/^(on|active|open|show)$/.test(c)).slice(0,2).join('.'):''));
     document.querySelectorAll('body *').forEach(e=>{
       if(/^(NAV|TABLE|TBODY|THEAD|TFOOT|TR|TD|TH|INPUT|SELECT|TEXTAREA|IMG|CANVAS|SVG|VIDEO|IFRAME|HR|PATH|G|RECT|LINE|TEXT|CIRCLE|OPTION|LABEL|I|B|EM|SPAN|STRONG|SMALL|U)$/i.test(e.tagName))return;
-      if(e.closest('svg,.mapx-scene,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip'))return;
+      if(e.closest('svg,.mapx-scene,#boot-overlay,#login-overlay,.jd-cf-pop,.jd-cal,.cpf-tip,[data-carre]'))return;   // data-carre : carré par choix (un graphique), comme pour le filet de v12.js
       const r=e.getBoundingClientRect(); if(r.width<70||r.height<26)return;
       if(r.width>=innerWidth-4)return;
       const s=getComputedStyle(e); if(s.display==='none'||s.visibility==='hidden'||+s.opacity<0.05)return;

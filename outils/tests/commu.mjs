@@ -1,7 +1,8 @@
 // La Communauté refaite : le socle (pupitre « En direct », rubriques, recherche, présence, signalements),
 // le Fil et les profils. Vérifie, à chaque largeur :
-//   · les quatre couleurs d'identité des rubriques (celles de la charte, distinctes, ni vert, ni rouge,
-//     ni or / ambre, ni turquoise) et la pastille glissante qui prend celle de la rubrique choisie ;
+//   · le style d'Apple (13 octobre 2026) : les rubriques en sélecteur segmenté (le pouce gris glisse sous la
+//     rubrique choisie, symboles blancs ou gris), plus de couleur d'identité sur un bord ni de liseré (pupitre,
+//     compositeur, bandeau d'un profil, ta présence), le champ du compositeur transparent dans sa carte ;
 //   · aucun montant dans le pupitre ; sur les profils, un montant n'apparaît que dans une séance publiée
 //     par le trader ou un payout (data-montant) ; un profil privé verrouillé ne montre rien ;
 //   · aucune boîte native, aucun attribut title, aucun <select> ni case à cocher visible ;
@@ -136,19 +137,19 @@ const controle=async(etape,o={})=>{
 
 // 1. Le socle : les rubriques et leurs couleurs, le pupitre sans montant.
 const T=await p.evaluate(()=>{
-  const nav=document.getElementById('cm-tabs'),b=[...nav.querySelectorAll('button[data-t]')];
-  return {c:b.map(x=>[x.dataset.t,getComputedStyle(x).getPropertyValue('--c').trim().toUpperCase()]),pc:getComputedStyle(nav).getPropertyValue('--pc').trim().toUpperCase(),
+  const nav=document.getElementById('cm-tabs'),b=[...nav.querySelectorAll('button[data-t]')],pil=nav.querySelector('.cm-pil'),se=document.getElementById('cm-seuil');
+  return {t:b.map(x=>x.dataset.t).join(','),ic:b.map(x=>getComputedStyle(x.querySelector('svg')).color),
     on:(nav.querySelector('button.on')||{}).dataset.t,sel:(nav.querySelector('[aria-selected=true]')||{}).dataset.t,
-    pil:getComputedStyle(nav.querySelector('.cm-pil')).opacity,seuil:document.getElementById('cm-seuil').innerText,
+    pil:getComputedStyle(pil).opacity,pilF:getComputedStyle(pil).backgroundColor,pilB:parseFloat(getComputedStyle(pil).borderTopWidth)||0,
+    lis:getComputedStyle(se,'::after').content,bord:getComputedStyle(se).borderTopColor,seuil:se.innerText,
     instr:document.querySelectorAll('#cm-s-instr .cm-in').length,pouls:(document.querySelector('#cm-pouls .cm-pouls-e')||{}).innerText||''};
 });
-const attendu={fil:'#4D9DFF',profil:'#F26BC9',classement:'#C2B5FD',comparer:'#A852F1'};
-ok(T.c.every(([t,c])=>attendu[t]===c),'couleurs de la charte : '+T.c.map(x=>x.join(' ')).join(', '));
-const teinte=h=>{const r=parseInt(h.slice(1,3),16)/255,g=parseInt(h.slice(3,5),16)/255,b=parseInt(h.slice(5,7),16)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;
-  if(!d)return {h:0,s:0};let x=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;x*=60;if(x<0)x+=360;return {h:x,s:d/(1-Math.abs(mx+mn-1))}};
-const interdite=c=>{const {h,s}=teinte(c);return s>.25&&(h<16||h>344||(h>=30&&h<=60)||(h>=85&&h<=200))};
-ok(new Set(T.c.map(x=>x[1])).size===4&&T.c.every(x=>!interdite(x[1])),'quatre couleurs distinctes, aucune verte, rouge, or ou turquoise');
-ok(T.on==='fil'&&T.sel==='fil'&&T.pc==='#4D9DFF'&&+T.pil>.9,'Le Fil choisi : la pastille glissante prend l’azur ('+T.pc+')');
+// Une couleur neutre : blanc, gris ou noir (les canaux ne s'écartent pas), quelle que soit l'opacité.
+const neutre=c=>{const m=(String(c).match(/[\d.]+/g)||[]).map(Number);return m.length>=3&&Math.max(m[0],m[1],m[2])-Math.min(m[0],m[1],m[2])<=12};
+const sansLis=v=>/^(none|normal)$/.test(String(v||'none'));
+ok(T.t==='fil,profil,classement,comparer'&&T.ic.every(neutre),'les quatre rubriques, symboles blancs ou gris (plus de couleur d’identité) : '+T.ic.join(' · '));
+ok(T.on==='fil'&&T.sel==='fil'&&T.pilF==='rgb(92, 92, 97)'&&!T.pilB&&+T.pil>.9,'Le Fil choisi : le pouce gris d’Apple glisse dessous ('+T.pilF+')');
+ok(sansLis(T.lis)&&neutre(T.bord),'le pupitre : du verre sans liseré ni bord coloré');
 ok(T.instr===4&&!/\$|€/.test(T.seuil),'le pupitre : 4 instruments, aucun montant (« '+T.seuil.replace(/\s+/g,' ').slice(0,90)+'… »)');
 ok(/a |enchaîne/.test(T.pouls),'le pouls : '+T.pouls.replace(/\s+/g,' '));
 await shot('fil');
@@ -161,7 +162,10 @@ await p.keyboard.press('End');
 ok(await p.evaluate(()=>document.activeElement.dataset.t)==='comparer','Fin : « Comparer les séances »');
 // Le compositeur, le menu d'un post, la recherche, une story.
 await p.evaluate(()=>{window.scrollTo(0,0);sfComposer(true)});await p.waitForTimeout(900);
-ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.cm-compo')).getPropertyValue('--c').trim().toUpperCase()==='#4D9DFF'&&!!document.querySelector('.cm-compo .cm-act')),'le compositeur à l’azur, la séance jointe');
+const co=await p.evaluate(()=>{const c=document.querySelector('.cm-compo'),s=getComputedStyle(c),t=getComputedStyle(document.getElementById('sf-ta'));
+  return {lis:getComputedStyle(c,'::before').content,b:s.borderTopColor,ta:t.backgroundColor,act:!!c.querySelector('.cm-act'),
+    puces:[...c.querySelectorAll('.cm-chip svg')].map(x=>getComputedStyle(x).color)}});
+ok(sansLis(co.lis)&&neutre(co.b)&&co.ta==='rgba(0, 0, 0, 0)'&&co.puces.every(neutre)&&co.act,'le compositeur : la carte de verre est le champ (sans liseré, champ transparent, symboles blancs), la séance jointe');
 await controle('le compositeur');
 await p.evaluate(()=>{const b=document.querySelector('.cm-post .cm-menu-b');b.scrollIntoView({block:'center'});b.click()});await p.waitForTimeout(300);
 ok(await p.evaluate(()=>!!document.querySelector('.cm-menu.on [role=menuitem]')),'le menu d’un post s’ouvre (liste maison)');
@@ -193,9 +197,9 @@ for(const t of ['apercu','trophees','abonnements','records','posts']){
   ok(!m.length,'profil de SniperNQ, onglet '+t+' : aucun montant hors séance publiée'+(m.length?' — '+m.join(' | '):''));
   if(t==='apercu'||t==='records')await controle('profil, '+t);
 }
-const pf=await p.evaluate(()=>({c:getComputedStyle(document.querySelector('.cm-pf-hero')).getPropertyValue('--c').trim().toUpperCase(),
-  pc:getComputedStyle(document.querySelector('.cm-pf-tabs')).getPropertyValue('--pc').trim().toUpperCase()}));
-ok(pf.c==='#F26BC9'&&pf.pc==='#F26BC9','le profil au magenta (bandeau et onglets)');
+const pf=await p.evaluate(()=>{const h=document.querySelector('.cm-pf-hero');
+  return {lis:getComputedStyle(h,'::before').content,b:getComputedStyle(h).borderTopColor,pil:getComputedStyle(document.querySelector('.cm-pf-tabs .cm-pil')).backgroundColor}});
+ok(sansLis(pf.lis)&&neutre(pf.b)&&pf.pil==='rgb(92, 92, 97)','le profil : bandeau de verre sans liseré ni couleur, onglets au pouce gris');
 await p.evaluate(()=>{sf.svTab='apercu';sf.profil='u2';renderCommu()});await p.waitForTimeout(600);
 const m2=await p.evaluate(()=>({m:__cm.montants('.cm-pf'),s:document.querySelectorAll('.cm-pf [data-montant=seance]').length}));
 ok(!m2.m.length&&m2.s===0,'profil d’Eyniss (aucune séance publiée) : aucun montant');
@@ -225,10 +229,11 @@ await controle('profil privé');
 
 // 3. Ta présence (Classement) : interrupteurs maison, aucune case visible.
 await p.evaluate(()=>{getUserData().social.prive=false;socOnglet('classement')});await p.waitForTimeout(1500);
-const pr=await p.evaluate(()=>({c:getComputedStyle(document.querySelector('.cm-pres')).getPropertyValue('--c').trim().toUpperCase(),
-  sw:document.querySelectorAll('.cm-pres label.cm-sw input[role=switch]').length,st:(document.getElementById('soc-story')||{}).value,
-  pc:getComputedStyle(document.getElementById('cm-tabs')).getPropertyValue('--pc').trim().toUpperCase()}));
-ok(pr.c==='#C2B5FD'&&pr.pc==='#C2B5FD'&&pr.sw===2&&pr.st==='res','Ta présence à la lavande du Classement, deux interrupteurs, la story en pastilles');
+const pr=await p.evaluate(()=>{const s=document.querySelector('.cm-pres');
+  return {lis:getComputedStyle(s,'::before').content,b:getComputedStyle(s).borderTopColor,i:getComputedStyle(s.querySelector('.cm-pres-i')).backgroundColor,
+    sw:document.querySelectorAll('.cm-pres label.cm-sw input[role=switch]').length,st:(document.getElementById('soc-story')||{}).value,
+    pil:getComputedStyle(document.querySelector('#cm-tabs .cm-pil')).backgroundColor}});
+ok(sansLis(pr.lis)&&neutre(pr.b)&&neutre(pr.i)&&pr.pil==='rgb(92, 92, 97)'&&pr.sw===2&&pr.st==='res','Ta présence : du verre sans couleur (tuile grise), deux interrupteurs, la story en pastilles');
 await shot('classement');
 await controle('Ta présence');
 // Ta présence repliée dès que le pseudo est choisi : une ligne de résumé ; « Régler » la déplie, « Replier » la replie.
@@ -246,7 +251,7 @@ await controle('fil vide');
 await p.evaluate(()=>{getUserData().social.pseudo=window.__ps;soc.posts=null;renderCommu()});await p.waitForTimeout(1500);
 // Moins de mouvement : rien ne bouge.
 await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');socOnglet('fil')});await p.waitForTimeout(800);
-ok(await p.evaluate(()=>getComputedStyle(document.querySelector('#cm-seuil .sol')).animationName==='none'&&getComputedStyle(document.querySelector('.cm-ring:not(.vu)')||document.body,'::before').animationName==='none'),'mouvement réduit : le sol et les anneaux s’arrêtent');
+ok(await p.evaluate(()=>getComputedStyle(document.getElementById('cm-s-mot')).animationName==='none'&&getComputedStyle(document.querySelector('.cm-ring:not(.vu)')||document.body,'::before').animationName==='none'),'mouvement réduit : le jour du pupitre et les anneaux des stories restent immobiles');
 ok(natives===0,'aucune boîte native');
 console.log(errs.length?errs.slice(0,5).join('\n'):'NO ERRORS');
 await fin();

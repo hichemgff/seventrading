@@ -1,10 +1,11 @@
-// La page « Cycles » (vue sim) refaite en salle de contrôle (outils/cycles/) : ouverte par le menu, un pupitre
-// data-casse="non" (cycles en pastilles — mêmes .cyc-tabs .cyc-t —, total du cycle qui compte, ≈ en euros,
-// « N comptes chez M prop firms », composition par firme au trait, « Tout le plan » en colonnes, six instruments),
-// le panier en bandes de verre (− / + / ×, le focus reste sur le geste), « Vider le panier » par une fenêtre de la
-// maison, l'état vide (« Voir les prop firms »), une plaque par prop firm (liseré, rang, formules en rail ou liste
-// maison, tailles au prix du comparateur en vert, code promo en verre doré, + à la matière du certificat), le plan
-// cycle par cycle ; renommer et supprimer un cycle en fenêtres maison ; les plaques paraissent au défilement ;
+// La page « Cycles » (vue sim) au style d'Apple (outils/cycles/) : ouverte par le menu, un pupitre data-casse="non"
+// (cycles en sélecteur segmenté — mêmes .cyc-tabs .cyc-t —, total du cycle qui compte, ≈ en euros, « N comptes chez
+// M prop firms », composition par firme en barres pleines et grises, « Tout le plan » en colonnes, six instruments),
+// le panier en liste groupée (− / + / ×, le focus reste sur le geste), « Vider le panier » par une fenêtre de la
+// maison, l'état vide (« Voir les prop firms »), une carte d'Apple neutre par prop firm (ni liseré, ni lueur, ni rang
+// en filigrane, ni inclinaison ; formules en rail ou liste maison, tailles au prix du comparateur en vert, la taille
+// choisie sur le pouce gris, code promo en verre doré), le plan cycle par cycle (pistes pleines, plus de liseré au
+// spectre) ; renommer et supprimer un cycle en fenêtres maison ; les plaques paraissent au défilement ;
 // rien ne déborde, aucune bulle title ni case native, cibles de 40 px au doigt ; rien ne bouge en mouvement réduit ;
 // l'ancien thème garde son rendu ; aucune fenêtre native, aucune erreur.
 //   node cycles.mjs            (1440 × 900)
@@ -121,12 +122,14 @@ const F=await p.evaluate(()=>{const qa=s=>[...document.querySelectorAll(s)];cons
   const cartes=qa('#sim-cartes .cy2-f'), tl=document.querySelector('#sim-cartes .cy2-tl:not(.on) .px'), tlOn=document.querySelector('#sim-cartes .cy2-tl.on .px'), code=document.querySelector('#sim-cartes .cpf-code');
   const cs=code&&getComputedStyle(code);
   return {n:cartes.length,g:G.length,noms:cartes.map(x=>x.querySelector('.cy2-f-t b').textContent).join('|')===G.map(g=>g.nom).join('|'),
-    rang:cartes.map(x=>x.querySelector('.cy2-f-dec .rg').textContent).slice(0,3).join(','),fc:cartes.every(x=>/^#|rgb/.test(x.style.getPropertyValue('--fc'))),
+    rang:cartes.filter(x=>x.querySelector('.cy2-f-dec,.rg')).length,fc:cartes.every(x=>/^#|rgb/.test(x.style.getPropertyValue('--fc'))),
+    // la couleur de la firme ne va plus sur la bordure : un filet blanc translucide, le même pour toutes (plus clair si la firme est dans le cycle)
+    bords:[...new Set(cartes.map(x=>getComputedStyle(x).borderTopColor))],
     logos:cartes.filter(x=>x.querySelector('.cy2-f-lg.img img')).length,prix:tl&&getComputedStyle(tl).color,prixOn:tlOn&&getComputedStyle(tlOn).color,
     code:cs&&{col:cs.color,bg:cs.backgroundImage.slice(0,60)},chips:qa('#sim-cartes .cy2-f-chips i.x').length,
     listes:qa('#sim-cartes .cy2-f-gam.liste select').length,listesMaison:qa('#sim-cartes .cy2-f-gam.liste select.jd-sel').length,rails:qa('#sim-cartes .cy2-f-gam:not(.liste)').length}});
 ok(F.n===F.g&&F.noms,'une plaque par firme, dans l’ordre ('+F.n+')');
-ok(F.rang==='01,02,03'&&F.fc,'rang en filigrane et couleur de chaque firme ('+F.rang+')');
+ok(F.rang===0&&F.fc&&F.bords.length<=2&&F.bords.every(b=>/^rgba\(255, 255, 255, 0?\.\d+\)$/.test(b)),'cartes neutres : ni rang en filigrane, ni bordure à la couleur de la firme '+JSON.stringify(F.bords));
 ok(F.logos>=F.n-1,'les logos du comparateur ('+F.logos+' / '+F.n+')');
 ok(F.prix==='rgb(48, 209, 88)','le prix des tailles en vert (le vert d’Apple), comme dans le comparateur (sur le verre gris)');
 ok(F.prixOn==='rgb(242, 242, 244)','la taille choisie est teintée : son prix passe en blanc (pas de vert sur le vert)');
@@ -157,11 +160,11 @@ const li=await p.evaluate(()=>{const s=[...document.querySelectorAll('#sim-carte
 await p.waitForTimeout(350);
 const li2=await p.evaluate(nom=>{const c=document.querySelector('#sim-cartes .cy2-f[data-cy-f="'+nom+'"]');const s=c.querySelector('.cy2-f-gam.liste select');return {v:s.options[s.selectedIndex].text,note:c.querySelector('.cy2-f-note').textContent}},li.nom);
 ok(li2.v===li.v&&li2.note.includes(li.v),'choisir une formule dans la liste : '+li2.v+' — '+li2.note);
-// Incliner une plaque vers la souris (souris seulement)
+// Le style d'Apple : une carte ne s'incline plus vers la souris (souris seulement)
 if(W>=860){
   const bb=await (await p.$('#sim-cartes .cy2-f')).boundingBox();
   await p.mouse.move(bb.x+bb.width*.8,bb.y+bb.height*.2);await p.mouse.move(bb.x+bb.width*.85,bb.y+bb.height*.25);await p.waitForTimeout(150);
-  ok(await p.evaluate(()=>!!document.querySelector('#sim-cartes .cy2-f').style.getPropertyValue('--rx')),'la plaque s’incline vers la souris (projecteur)');
+  ok(await p.evaluate(()=>{const c=document.querySelector('#sim-cartes .cy2-f');return !c.style.getPropertyValue('--rx')&&getComputedStyle(c).transform==='none'}),'la carte ne s’incline pas vers la souris (le style d’Apple)');
   await p.mouse.move(5,5);
 }
 
@@ -172,10 +175,11 @@ await p.evaluate(()=>{[...document.querySelectorAll('#sim-cartes .cy2-f')].pop()
 const rv2=await p.evaluate(()=>[...document.querySelectorAll('#sim-cartes .cy2-f')].pop().classList.contains('vu'));
 ok(rv2,'la dernière plaque paraît quand on la voit'+(rv.vu?' (déjà vue : sans rejouer)':' (cachée avant)'));
 const pl=await p.evaluate(()=>{const s=document.getElementById('cy2-plan');if(!s)return null;s.scrollIntoView({block:'center'});
-  return {lignes:s.querySelectorAll('.cy2-pl-r').length,tot:s.querySelector('.cy2-pl-t b').textContent,lis:s.querySelectorAll('.cy2-pl-lis i').length,
+  return {lignes:s.querySelectorAll('.cy2-pl-r').length,tot:s.querySelector('.cy2-pl-t b').textContent,lis:s.querySelectorAll('.cy2-pl-lis,.cy2-pl-dec').length,
+    pistes:s.querySelectorAll('.cy2-pl-r .ap-pg').length,
     att:simFmt(getUserData().cycles.liste.reduce((t,x)=>t+panierCalc(x).net,0))}});
 await p.waitForTimeout(700);
-ok(pl&&pl.lignes===3&&pl.tot===pl.att&&pl.lis>0,'le plan, cycle par cycle : 3 lignes, total '+(pl&&pl.tot)+', liseré au spectre du plan');
+ok(pl&&pl.lignes===3&&pl.tot===pl.att&&pl.lis===0&&pl.pistes===3,'le plan, cycle par cycle : 3 lignes, une piste pleine chacune, total '+(pl&&pl.tot)+', plus de liseré au spectre');
 await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=500){scrollTo(0,y);await new Promise(r=>setTimeout(r,40))}scrollTo(0,0)});
 await p.waitForTimeout(1500);
 await shot('page');

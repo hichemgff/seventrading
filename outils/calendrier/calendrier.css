@@ -1,237 +1,341 @@
 /* ══════════════════════════════════════════════════════════════════
-   CALENDRIER (outils/calendrier/calendrier.js)
-   Verre de la maison, carte de chaleur verte / rouge, blanc pour aujourd'hui
-   et la sélection, annonces en rouge. Animations à l'arrivée (kalAnimer).
+   CALENDRIER (outils/calendrier/calendrier.js) — la page (#kal), le même mois sur l'accueil (#kal-home), le panneau
+   du jour (#kal-p).
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026 : « ça fait pas Apple, je veux plus ce vert ») :
+   - une case = le remplissage gris d'Apple, un peu plus clair pour un jour tradé ; le P&L seul en vert / rouge (orange
+     à zéro) ; plus de liseré, de lueur, de fond ni de chaleur vert / rouge, plus d'inclinaison ni de projecteur ;
+   - l'argent en pastilles grises au montant coloré, les annonces (CPI, NFP…) en pastilles grises au texte blanc
+     (une annonce n'est pas une perte), la Discipline en petit symbole gris ;
+   - aujourd'hui : son numéro dans un disque clair au chiffre sombre ; la sélection : un filet gris clair ;
+   - le pupitre : l'anneau d'Activité partagé (jours gagnants), les pistes pleines (meilleur / pire jour, argent réel),
+     les barres pleines aux coins arrondis autour d'une ligne de zéro en filet plein, la courbe en trait plein sans aire ;
+     aucun point « en direct », aucun décor (sol, halo, faisceau) ; le mot géant du mois reste, le seul de la page.
+   Aucune marque translucide ; toute ombre passe en !important (v2.css les retire).
    ══════════════════════════════════════════════════════════════════ */
-.kal,.kal-p{--k-in:48,209,88;--k-out:255,69,58;--k-or:#D4AF37;--k-or-l:#F3DC8A;--k-mute:rgba(237,237,237,.56);--k-mute2:rgba(237,237,237,.38);
+.kal,.kal-p{--k-mute:rgba(235,235,245,.6);--k-mute2:rgba(235,235,245,.42);--k-g:#30D158;--k-r:#FF453A;--k-o:#FF9F43;--k-n:#8E8E93;
+  --k-fill:rgba(118,118,128,.1);--k-fill2:rgba(118,118,128,.2);--k-fill-h:rgba(118,118,128,.3);--k-ln:rgba(84,84,88,.36);
   --k-verre:var(--lg-teinte,rgba(15,15,17,.66));--k-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
-  --k-filet:var(--lg-filet,rgba(255,255,255,.09));--k-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12));--k-ombre:var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8));
-  color:#EDEDED;font-variant-numeric:tabular-nums}
+  --k-filet:var(--lg-filet,rgba(255,255,255,.09));--k-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12));
+  color:#FFFFFF;font-variant-numeric:tabular-nums}
 .kal *,.kal-p *{box-sizing:border-box}
 .kal svg,.kal-p svg{flex:0 0 auto}
-.kal-sur{font-size:12px;font-weight:500;color:var(--k-mute);margin-bottom:6px;text-transform:capitalize}
+.kal-sur{font-size:12.5px;font-weight:500;color:var(--k-mute);margin-bottom:6px;text-transform:capitalize}
+/* les symboles du socle (jdSF) : la couleur du texte qui les porte, sauf mention */
+:is(.kal,.kal-p) svg.kal-sf{width:12px;height:12px}
+/* Sans le socle (l'ancien thème) : l'anneau et les pistes restent lisibles. */
+:is(.kal,.kal-p) .ap-an{position:relative;display:inline-grid;place-items:center;width:var(--ap-an-w,64px);aspect-ratio:1}
+:is(.kal,.kal-p) .ap-an>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+:is(.kal,.kal-p) .ap-an circle{fill:none}
+:is(.kal,.kal-p) .ap-an circle.ap-an-p{stroke:#2C2C2E}
+:is(.kal,.kal-p) .ap-an circle.ap-an-v{stroke:var(--ap-c,#8E8E93);stroke-linecap:round}
+:is(.kal,.kal-p) .ap-pg{display:block;position:relative;overflow:hidden;border-radius:999px;background:#2C2C2E;height:var(--ap-pg-h,6px)}
+:is(.kal,.kal-p) .ap-pg>i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);border-radius:inherit;background:var(--ap-c,#8E8E93)}
+:is(.kal,.kal-p) .ap-t-pos{--ap-c:#30D158}:is(.kal,.kal-p) .ap-t-neg{--ap-c:#FF453A}:is(.kal,.kal-p) .ap-t-ora{--ap-c:#FF9F43}:is(.kal,.kal-p) .ap-t-neu{--ap-c:#8E8E93}
 
 /* En-tête */
 .kal-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap;margin:0 0 16px}
-.kal-tete h1{margin:0;font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.025em;color:#fff}
-.kal-tete p{margin:6px 0 0;font-size:13px;color:var(--k-mute)}
+.kal-tete h1{margin:0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#FFFFFF}
+.kal-tete p{margin:6px 0 0;font-size:13.5px;color:var(--k-mute)}
 .kal-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.kal-per{min-width:150px;text-align:center;font-size:16px;font-weight:600;color:#fff}
-.kal-rond{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer;color:#eee;
-  background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:background .2s,transform .2s}
+.kal-per{min-width:150px;text-align:center;font-size:16.5px;font-weight:600;color:#FFFFFF}
+.kal-rond{width:38px;height:38px;border-radius:50%;display:inline-grid;place-items:center;cursor:pointer;color:#FFFFFF;border:0;transition:background .2s}
 .kal-rond svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.kal-rond:hover{background:rgba(255,255,255,.1);transform:translateY(-1px)}
-.kal-auj{height:38px;padding:0 15px;border-radius:999px;cursor:pointer;font:500 13px/1 inherit;font-family:inherit;color:var(--k-mute);background:transparent;border:1px solid rgba(255,255,255,.1)}
-.kal-auj:hover{color:#fff}
-.kal-auj.on{color:#fff;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08)}
-.kal-seg,.kal-portee,.kal-couches{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 2px rgba(0,0,0,.35)}
+.kal-auj{height:38px;padding:0 15px;border-radius:999px;cursor:pointer;font:600 13px/1 inherit;font-family:inherit;color:#FFFFFF;border:0}
+.kal-seg,.kal-portee,.kal-couches{display:inline-flex;gap:2px;padding:2px;border-radius:999px}
 .kal-seg button,.kal-portee button,.kal-couches button{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px;border-radius:999px;border:0;background:transparent;
-  color:var(--k-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
-.kal-seg button:hover,.kal-portee button:hover,.kal-couches button:hover{color:#fff}
-.kal-seg button.on,.kal-portee button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -2px rgba(0,0,0,.6)}
+  color:rgba(255,255,255,.9);font:500 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color .2s,background .25s}
+.kal-couches{gap:6px;padding:0}
 .kal-couches button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.kal-couches button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
 .kal-barre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px}
 .kal-portee{align-items:center}
-.kal-cpt-b{display:inline-flex;align-items:center;gap:7px;height:30px;max-width:220px;padding:0 10px 0 13px;border-radius:999px;border:0;background:transparent;
-  color:var(--k-mute);font:500 12.5px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:color .2s,background .2s}
+.kal-cpt-b{display:inline-flex;align-items:center;gap:7px;height:30px;max-width:220px;padding:0 10px 0 13px;border-radius:999px;border:0;
+  font:600 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
 .kal-cpt-b span:not(.jd-flogo){overflow:hidden;text-overflow:ellipsis}
-.kal-cpt-b .jd-flogo{flex:0 0 16px}
+.kal-cpt-b .jd-flogo{flex:0 0 16px;width:16px;height:16px;border-radius:4px}
 .kal-cpt-b svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
-.kal-cpt-b:hover{color:#fff}
-.kal-cpt-b.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px -2px rgba(0,0,0,.6)}
-.kal-cpt-b .jd-flogo{width:16px;height:16px;border-radius:4px}
-.kal-cpt{position:fixed;z-index:2500;width:290px;max-height:min(420px,calc(100vh - 120px));display:flex;flex-direction:column;padding:8px;border-radius:18px;color:#eee;
-  font-family:Geist,Inter,system-ui,sans-serif;background:rgba(18,18,22,.95);backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);
-  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 48px -16px rgba(0,0,0,.95);animation:kal-pop .2s cubic-bezier(.2,.8,.2,1)}
+/* la liste des comptes : le menu de verre d'Apple */
+.kal-cpt{position:fixed;z-index:2500;width:290px;max-height:min(420px,calc(100vh - 120px));display:flex;flex-direction:column;padding:8px;border-radius:18px;color:#FFFFFF;
+  font-family:Geist,Inter,system-ui,sans-serif;background:var(--ap-plaque,rgba(30,30,33,.74));backdrop-filter:var(--ap-flou,blur(36px) saturate(190%));-webkit-backdrop-filter:var(--ap-flou,blur(36px) saturate(190%));
+  border:0;animation:kal-pop .2s cubic-bezier(.2,.8,.2,1)}
+html.v2 .kal-cpt{box-shadow:var(--ap-plaque-arete,inset 0 1px 0 rgba(255,255,255,.16)),0 22px 48px -16px rgba(0,0,0,.9)!important}
 @keyframes kal-pop{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 .kal-cpt-q{position:relative;display:block;margin:0 0 6px}
-.kal-cpt-q svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;fill:none;stroke:rgba(237,237,237,.4);stroke-width:1.9;stroke-linecap:round}
-.kal-cpt-q input{width:100%;height:36px;padding:0 12px 0 32px!important;border-radius:11px!important;font:400 13px/1 inherit;font-family:inherit;color:#fff!important;
-  background:rgba(0,0,0,.3)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
-.kal-cpt-q input:focus{border-color:rgba(255,255,255,.3)!important}
+.kal-cpt-q svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:14px;height:14px;fill:none;stroke:rgba(235,235,245,.5);stroke-width:1.9;stroke-linecap:round}
+.kal-cpt-q input{width:100%;height:36px;padding:0 12px 0 32px!important;border-radius:999px!important;font:400 13.5px/1 inherit;font-family:inherit;color:#FFFFFF!important;
+  background:rgba(118,118,128,.24)!important;border:0!important;outline:0}
+.kal-cpt-q input:focus{box-shadow:0 0 0 2px rgba(255,255,255,.3)!important}
 .kal-cpt-q input::-webkit-search-cancel-button{display:none}
 .kal-cpt-l{overflow:auto;min-height:0}
-.kal-cpt-g{font-size:11px;color:rgba(237,237,237,.42);padding:8px 8px 4px}
-.kal-cpt button{display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 9px;border-radius:10px;border:0;background:transparent;color:#eee;
-  font:500 13px/1 inherit;font-family:inherit;cursor:pointer;text-align:left}
-.kal-cpt button:hover{background:rgba(255,255,255,.07)}
-.kal-cpt button.on{background:rgba(255,255,255,.1);color:#fff}
+.kal-cpt-g{font-size:12px;font-weight:600;color:var(--k-mute2);padding:8px 8px 4px}
+.kal-cpt button{display:flex;align-items:center;gap:9px;width:100%;height:38px;padding:0 9px;border-radius:10px;border:0;background:transparent;color:#FFFFFF;
+  font:500 13.5px/1 inherit;font-family:inherit;cursor:pointer;text-align:left}
+.kal-cpt button:hover{background:rgba(255,255,255,.08)}
+.kal-cpt button.on{background:rgba(255,255,255,.12)}
 .kal-cpt button.crame{opacity:.6}
-.kal-cpt button .jd-flogo{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.06)}
+.kal-cpt button .jd-flogo{flex:0 0 22px;width:22px;height:22px;border-radius:6px;background:#1C1C1E}
 .kal-cpt button span:not(.jd-flogo){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kal-cpt button .jd-flogo{flex:0 0 22px}
-.kal-cpt button small{font-size:10.5px;color:rgba(237,237,237,.42)}
-.kal-cpt .kal-cpt-tous{height:34px;color:#fff;font-size:12.5px;justify-content:center;background:rgba(255,255,255,.06);margin:0 0 4px}
-.kal-cpt-v{margin:10px;font-size:12px;color:rgba(237,237,237,.45);text-align:center}
+.kal-cpt button small{font-size:11.5px;color:var(--k-mute2)}
+.kal-cpt .kal-cpt-tous{height:34px;font-size:13px;justify-content:center;background:rgba(118,118,128,.24);margin:0 0 4px}
+.kal-cpt-v{margin:10px;font-size:12.5px;color:var(--k-mute2);text-align:center}
 
-/* Chiffres du mois */
+/* ══════ Le pupitre du mois (le bandeau et cinq instruments) ══════ */
 .kal-kpis{display:grid;grid-template-columns:1.3fr repeat(5,minmax(0,1fr));gap:12px;margin:0 0 18px}
 .kal-kpis.an{grid-template-columns:1.3fr repeat(3,minmax(0,1fr))}
-.kal-k{display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:20px;min-width:0;
-  background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete),var(--k-ombre)}
+.kal-k{display:flex;flex-direction:column;gap:6px;padding:16px 16px 14px;border-radius:20px;min-width:0;container-type:inline-size;
+  background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet)}
+html.v2 .kal-k{box-shadow:var(--k-arete)!important}
 .kal-k>span{font-size:12px;font-weight:500;color:var(--k-mute)}
-.kal-k>b{display:flex;align-items:center;gap:6px;font-size:24px;line-height:1.05;font-weight:600;letter-spacing:-.03em;color:#fff;white-space:nowrap}
-.kal-k>b svg{width:20px;height:20px;fill:none;stroke:rgba(237,237,237,.5);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.kal-k>em{font-style:normal;font-size:11.5px;color:var(--k-mute);line-height:1.4}
-.kal-k i.v,.kal-k b.v,.kal-k em i.v{color:#30D158;font-style:normal}
-.kal-k b.eq{color:#FFB66B}
-.kal-k i.r,.kal-k b.r,.kal-k em i.r{color:#ff453a;font-style:normal}
-.kal-k{container-type:inline-size}
-.kal-k b.duo{gap:2px 12px;flex-wrap:wrap;font-size:clamp(15px,7.2cqi,19px)}
-.kal-k b.duo i{white-space:nowrap}
-.kal-k b.duo i{cursor:pointer}
-.kal-k b.jal{gap:14px;font-size:21px}
-.kal-k b.jal i{display:inline-flex;align-items:center;gap:4px}
-.kal-k b.jal svg{width:16px;height:16px;stroke:currentColor;stroke-width:2.4}
+.kal-k>b{display:flex;align-items:center;gap:6px;font-size:24px;line-height:1.05;font-weight:650;letter-spacing:-.03em;color:#FFFFFF;white-space:nowrap}
+.kal-k>b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.kal-k>em{font-style:normal;font-size:12px;color:var(--k-mute);line-height:1.4}
+.kal-k>em i{font-style:normal}
+.kal-k :is(i,b).v{color:var(--k-g);font-style:normal}
+.kal-k :is(i,b).r{color:var(--k-r);font-style:normal}
+.kal-k b.eq{color:var(--k-o)}
+.kal-k b.jal{gap:16px;font-size:24px}
+.kal-k b.jal i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+html.v2 .kal-k b.jal svg{width:14px;height:14px;color:var(--k-n)!important}
 .kal-k.vedette{position:relative;overflow:hidden}
 .kal-k.vedette>b{font-size:32px}
-/* le chiffre en couleur pleine (jamais de dégradé sur le vert ou le rouge) ; zéro : orange s'il a été tradé, neutre sinon */
-.kal-k.vedette.pos>b{color:#30D158}
-.kal-k.vedette.neg>b{color:#FF453A}
-.kal-k.vedette.eq>b{color:#FFB66B}
-.kal-k.vedette.vide>b{color:#F2F2F4}
-.kal-k.vedette::before{content:'';position:absolute;inset:-50% -30% auto auto;width:80%;height:160%;pointer-events:none;background:radial-gradient(closest-side,rgba(var(--k-in),.16),transparent 70%)}
-.kal-k.vedette.neg::before{background:radial-gradient(closest-side,rgba(var(--k-out),.16),transparent 70%)}
-.kal-k-a{display:flex;align-items:center;gap:10px}
-.kal-k-a b{font-size:22px;font-weight:600;color:#fff}
-.kal-anneau{width:40px;height:40px}
-.kal-anneau circle{fill:none;stroke-width:4}
-.kal-anneau .f{stroke:var(--re-an,#9E2B24)}   /* anneaux : couleurs pleines et sombres (choix de l'utilisateur) */
-.kal-anneau.vide .f{stroke:#2A2A2F}
-.kal-anneau .v{stroke:rgb(var(--k-in));stroke-linecap:round}
+/* le chiffre en couleur pleine ; zéro : orange s'il a été tradé, blanc sinon */
+.kal-k.vedette.pos>b{color:var(--k-g)}
+.kal-k.vedette.neg>b{color:var(--k-r)}
+.kal-k.vedette.eq>b{color:var(--k-o)}
+.kal-k.vedette.vide>b{color:#FFFFFF}
+.kal-k-a{display:flex;align-items:center;gap:12px}
+.kal-k-a b{font-size:22px;font-weight:650;color:#FFFFFF}
+/* la salle : un seul pupitre de verre, les instruments séparés par des filets */
+.kal-salle{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;padding:0;border-radius:26px;overflow:hidden;isolation:isolate;
+  background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
+html.v2 .kal-salle{box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))!important}
+.kal-salle>.kal-k{position:relative;background:none;border:0;border-radius:0;padding:16px 18px 15px}
+html.v2 .kal-salle>.kal-k{box-shadow:-1px 0 0 var(--k-ln),0 -1px 0 var(--k-ln)!important}
+.kal-salle>.kal-k>span:first-child:not(.kal-s-mot){font-size:12px;font-weight:600;color:var(--k-mute)}
+/* les instruments remplissent la rangée (leur nombre suit les couches : --kn) */
+.kal-kpis.kal-salle{grid-template-columns:repeat(var(--kn,5),minmax(0,1fr))}
+/* le bandeau */
+.kal-salle>.kal-k.vedette{grid-column:1/-1;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:30px;padding:28px 30px 22px;min-height:250px;overflow:hidden}
+html.v2 .kal-salle>.kal-k.vedette{box-shadow:none!important}
+/* le mot géant du mois : discret, immobile (le seul de la page) */
+.kal-salle .kal-k>.kal-s-mot{position:absolute;z-index:0;right:2%;top:50%;transform:translateY(-52%);pointer-events:none;white-space:nowrap;
+  font-size:clamp(84px,12.5vw,200px);line-height:1;font-weight:800;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.075)}
+.kal-v-t{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+.kal-v-t>span{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--k-mute)}
+.kal-v-t>b{font-size:clamp(40px,4.4vw,60px);line-height:.95;font-weight:700;letter-spacing:-.04em;white-space:nowrap;color:#FFFFFF}
+.kal-salle.pos .kal-v-t>b{color:var(--k-g)}.kal-salle.neg .kal-v-t>b{color:var(--k-r)}.kal-salle.eq .kal-v-t>b{color:var(--k-o)}
+.kal-v-t>em{font-style:normal;font-size:13px;color:var(--k-mute)}
+.kal-v-z{position:relative;z-index:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+/* la courbe : un trait plein, la ligne de zéro en filet plein, le point du jour au survol */
+.kal-v-c{position:relative;flex:1 1 auto;min-height:150px;cursor:crosshair}
+.kal-v-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.kal-v-c .z{stroke:#3A3A3C;stroke-width:1;vector-effect:non-scaling-stroke}
+.kal-v-c .ligne{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke:var(--k-g)}
+.kal-v-c .ligne.neg{stroke:var(--k-r)}
+.kal-v-pt{position:absolute;z-index:2;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--k-g);border:2px solid #1C1C1E;pointer-events:none;opacity:0;transform:scale(.4);transition:opacity .15s,transform .2s cubic-bezier(.34,1.36,.64,1)}
+.kal-v-pt.neg{background:var(--k-r)}
+.kal-v-pt.lie{opacity:1;transform:none}
+.kal-v-x{position:absolute;z-index:1;top:-6px;bottom:-6px;width:1px;margin-left:-.5px;background:#636366;opacity:0;transition:opacity .2s;pointer-events:none}
+.kal-v-tip{position:absolute;z-index:3;display:grid;gap:1px;min-width:118px;padding:8px 11px;border-radius:10px;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 14px));
+  transition:opacity .15s}
+.kal-v-tip.g{transform:translate(calc(-100% - 14px),-50%)}
+.kal-v-tip small{font-size:11px;color:var(--k-mute)}
+.kal-v-tip b{font-size:16px;font-weight:650;color:#FFFFFF}.kal-v-tip b.v{color:var(--k-g)}.kal-v-tip b.r{color:var(--k-r)}
+.kal-v-tip em{font-style:normal;font-size:11.5px;color:rgba(235,235,245,.72)}
+.kal-v-c.vise .kal-v-x,.kal-v-c.vise .kal-v-tip{opacity:1}
+.kal-v-c.vide{display:grid;place-items:center;cursor:default}
+.kal-v-c.vide span{position:relative;font-size:13px;color:var(--k-mute2);transform:translateY(-18px)}
+/* les barres des jours : pleines, coins arrondis, autour d'une ligne de zéro en filet plein ; un jour sans séance n'a pas de barre */
+.kal-code{display:flex;gap:3px;height:52px;padding:0 2px;background:linear-gradient(#3A3A3C,#3A3A3C) 0 50%/100% 1px no-repeat}
+.kal-code i{position:relative;flex:1;min-width:0;cursor:pointer}
+.kal-code i::before{content:'';position:absolute;left:0;right:0;border-radius:2px;background:var(--k-n)}
+.kal-code i:not(.p):not(.n):not(.z)::before{display:none}
+.kal-code i.p::before{bottom:50%;height:calc(var(--h)/2);background:var(--k-g);transform-origin:bottom}
+.kal-code i.n::before{top:50%;height:calc(var(--h)/2);background:var(--k-r);transform-origin:top}
+.kal-code i.z::before{top:calc(50% - 1.5px);height:3px;background:var(--k-o)}
+/* au survol (ou depuis la courbe et la grille), les autres barres passent à une teinte pleine plus sombre */
+.kal-code:has(i.lie) i.p:not(.lie)::before,.kal-code:hover i.p:not(:hover)::before{background:#18692C}
+.kal-code:has(i.lie) i.n:not(.lie)::before,.kal-code:hover i.n:not(:hover)::before{background:#7C221C}
+/* les instruments */
+.kal-i-an .kal-k-a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
+:is(.kal,.kal-p) .kal-i-an .ap-an{--ap-an-w:58px}
+.kal-i-an .kal-k-a b{font-size:28px;font-weight:650;letter-spacing:-.03em}
+.kal-k-a b small,.kal-salle .kal-k>b small{font-size:.55em;font-weight:500;color:var(--k-mute);margin-left:3px}
+.kal-bp{display:grid;gap:10px;margin-top:2px}
+.kal-bp button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 6px;column-gap:8px;row-gap:6px;align-items:baseline}
+.kal-bp button[disabled]{cursor:default}
+.kal-bp b{grid-column:1;grid-row:1;font-size:17px;font-weight:650;letter-spacing:-.02em;color:#FFFFFF}
+.kal-bp small{grid-column:2;grid-row:1;font-size:12px;color:var(--k-mute)}
+.kal-bp .ap-pg{grid-column:1/-1;grid-row:2}
+.kal-bp .v b{color:var(--k-g)}.kal-bp .r b{color:var(--k-r)}
+.kal-bp button:not([disabled]):hover b{opacity:.85}
+/* la série : un symbole gris immobile, les dix dernières séances en petites barres pleines */
+.kal-salle .kal-k.serie>b{font-size:28px}
+html.v2 .kal-k.serie>b svg{width:20px;height:20px;color:var(--k-n)!important}
+.kal-pips{display:flex;align-items:flex-end;gap:3px;flex-wrap:nowrap;overflow:hidden;height:14px}
+.kal-pips i{width:6px;height:14px;border-radius:2px;background:var(--k-r)}
+.kal-pips i.p{background:var(--k-g)}
+.kal-pips i.z{height:3px;background:var(--k-o)}
+/* l'argent réel : une piste pleine, reçu en vert puis dépensé en rouge, à proportion */
+.kal-salle .kal-i-ar>b{font-size:26px}
+.kal-ar{display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:#2C2C2E}
+.kal-ar i{flex:1 1 0;min-width:4px;height:100%;transform-origin:left}
+.kal-ar i.p{background:var(--k-g)}.kal-ar i.d{background:var(--k-r)}
+.kal-salle .kal-i-jl b.jal{font-size:26px}
 
-/* La grille du mois */
-.kal-grille{border-radius:24px;overflow:hidden;padding:8px;background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete),var(--k-ombre)}
+/* ══════ La grille du mois ══════ */
+.kal-scene>.kal-grille,.kal-grille{position:relative;isolation:isolate;padding:10px;border-radius:26px;background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
+html.v2 :is(.kal-scene>.kal-grille,.kal-grille){box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))!important}
 .kal-tete-g,.kal-ligne{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 112px;gap:6px}
 .kal-tete-g{padding:6px 2px 8px}
-.kal-tete-g span{font-size:11.5px;font-weight:500;color:var(--k-mute2);text-align:center}
+.kal-tete-g span{font-size:11.5px;font-weight:600;color:var(--k-mute2);text-align:center}
+.kal-tete-g span:nth-child(6),.kal-tete-g span:nth-child(7){color:rgba(235,235,245,.28)}
 .kal-ligne{margin:0 0 6px}
 .kal-ligne:last-child{margin:0}
-@keyframes kal-monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.kal-j{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:3px;min-height:104px;padding:9px 10px 8px;border-radius:14px;cursor:pointer;min-width:0;
-  background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.055);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.kal-j:hover{transform:translateY(-2px);border-color:rgba(255,255,255,.16);box-shadow:0 10px 24px -14px rgba(0,0,0,.9)}
+/* une case : le remplissage gris d'Apple ; un jour tradé, un gris un peu plus clair */
+.kal-j{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:3px;min-height:112px;padding:9px 10px 8px;border-radius:14px;cursor:pointer;min-width:0;overflow:hidden;
+  background:var(--k-fill);transition:background .2s}
+.kal-j:is(.pos,.neg,.eq){background:var(--k-fill2)}
+.kal-j:hover,.kal-j.lie{background:var(--k-fill-h)}
 .kal-j:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
-.kal-j.pos{background:linear-gradient(160deg,rgba(var(--k-in),calc(.07 + var(--i)*.34)),rgba(var(--k-in),calc(.03 + var(--i)*.14)));border-color:rgba(var(--k-in),calc(.16 + var(--i)*.4))}
-.kal-j.neg{background:linear-gradient(160deg,rgba(var(--k-out),calc(.07 + var(--i)*.34)),rgba(var(--k-out),calc(.03 + var(--i)*.14)));border-color:rgba(var(--k-out),calc(.16 + var(--i)*.4))}
-.kal-j.hors{opacity:.32}
-.kal-j.auj{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75),0 0 24px -10px rgba(255,255,255,.5)}
-.kal-j.sel{box-shadow:inset 0 0 0 2px #fff,0 0 30px -8px rgba(255,255,255,.55);transform:translateY(-2px)}
-.kal-j.t-repos::after,.kal-j.t-off::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 6px,transparent 6px 12px)}
-.kal-j.t-news{border-style:dashed}
+.kal-j.hors{opacity:.36}
+/* la sélection : un filet gris clair */
+html.v2 :is(#kal,#kal-home) .kal-j.sel{box-shadow:inset 0 0 0 1.5px #AEAEB2!important}
 .kal-j-h{display:flex;align-items:center;gap:5px;min-width:0}
-.kal-j-n{font-size:12.5px;font-weight:600;color:#ddd}
-.kal-j.auj .kal-j-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border-radius:999px;color:#0b0b0d;background:#fff}
+.kal-j-n{font-size:21px;font-weight:400;line-height:1;color:rgba(255,255,255,.9)}
+/* aujourd'hui : son numéro dans un disque clair, le chiffre sombre */
+html.v2 :is(#kal,#kal-home) .kal-j.auj .kal-j-n{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;font-size:15px;font-weight:600;color:#FFFFFF!important;background:#5C5C61!important;background-image:none!important}
+html.v2 :is(#kal,#kal-home) .kal-j.auj .kal-j-n{box-shadow:none!important}
 .kal-mac{display:inline-flex;gap:3px;margin-left:auto;min-width:0;overflow:hidden}
-.kal-mac em{font-style:normal;font-size:9.5px;font-weight:700;letter-spacing:.02em;padding:2px 5px;border-radius:5px;color:#F3DC8A;background:rgba(212,175,55,.14);box-shadow:inset 0 0 0 1px rgba(212,175,55,.3)}
-.kal-mac.grand em{font-size:11px;padding:3px 8px;border-radius:999px}
-.kal-risk{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:rgba(255,255,255,.3)}
-.kal-risk.ok{background:rgba(48,209,88,.55);box-shadow:0 0 8px rgba(48,209,88,.45)}
-.kal-risk.mid{background:#E9C75F;box-shadow:0 0 8px rgba(233,199,95,.6)}
-.kal-risk.ko{background:#FF453A;box-shadow:0 0 8px rgba(255,69,58,.7)}
-.kal-j-pl{margin-top:auto;font-size:17px;font-weight:650;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
-.kal-j.pos .kal-j-pl{color:#30D158}
-.kal-j.neg .kal-j-pl{color:#ffc7c4}
-.kal-j-s{font-size:10.5px;color:rgba(237,237,237,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kal-j-ic{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
-.kal-j-ic i{display:inline-flex;align-items:center;gap:2px;height:17px;padding:0 5px;border-radius:999px;font-style:normal;font-size:10px;font-weight:600}
-.kal-j-ic i svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.kal-pay{color:#1a1204;background:linear-gradient(180deg,#F6E3A1,#D4AF37)}
-.kal-dep{color:#ffb5b0;background:rgba(255,69,58,.16)}
-.kal-val{color:#30D158;background:rgba(48,209,88,.18)}
-.kal-cra{color:#ffb5b0;background:rgba(255,69,58,.18)}
-.kal-not{color:#ddd;background:rgba(255,255,255,.1)}
-.kal-j:not(.pos):not(.neg) .kal-j-ic{margin-top:auto}
-.kal-sem{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:9px 12px;border-radius:14px;
-  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:border-color .2s,transform .2s}
-.kal-sem:hover{border-color:rgba(255,255,255,.22);transform:translateY(-2px)}
-.kal-sem span{font-size:11px;color:var(--k-mute2)}
-.kal-sem b{font-size:16px;font-weight:650;letter-spacing:-.02em;color:#ddd}
-.kal-sem.pos b{color:#30D158}.kal-sem.neg b{color:#ff453a}
-.kal-sem em{font-style:normal;font-size:10.5px;color:var(--k-mute)}
-.kal-leg{display:flex;flex-wrap:wrap;gap:16px;margin:12px 4px 30px;font-size:11.5px;color:var(--k-mute2)}
+/* les annonces : une pastille grise au texte blanc (une annonce n'est pas une perte) */
+html.v2 :is(#kal,#kal-home,#kal-p) .kal-mac em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.02em;padding:2px 6px;border-radius:999px;color:#FFFFFF!important;background:#3A3A3C!important;background-image:none!important}
+html.v2 :is(#kal,#kal-home,#kal-p) .kal-mac em{box-shadow:none!important}
+html.v2 #kal-p .kal-mac.grand em{font-size:11.5px;padding:3px 9px}
+/* la Discipline : un petit symbole gris (respectée ✓, partielle −, non respectée ×, ouverte : un rond) */
+.kal-risk{display:inline-grid;place-items:center;width:14px;height:14px;flex:0 0 auto;color:#AEAEB2;font-style:normal}
+.kal-risk svg.kal-sf{width:11px;height:11px}
+.kal-risk.none::before{content:'';width:7px;height:7px;border-radius:50%;border:1.5px solid #636366}
+.kal-risk.ko{color:#8E8E93}
+.kal-j-pl{margin-top:auto;font-size:19px;font-weight:650;letter-spacing:-.025em;line-height:1.1;white-space:nowrap;color:#FFFFFF}
+.kal-j.pos .kal-j-pl{color:var(--k-g)}
+.kal-j.neg .kal-j-pl{color:var(--k-r)}
+.kal-j.eq .kal-j-pl{color:var(--k-o)}
+.kal-j-s{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--k-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* l'argent, les jalons, la note : des pastilles grises (le montant à sa couleur, le symbole gris) */
+.kal-j-ic{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.kal-j:not(.pos):not(.neg):not(.eq) .kal-j-ic{margin-top:auto}
+.kal-j-ic i{display:inline-flex;align-items:center;gap:3px;height:18px;padding:0 6px;border-radius:999px;font-style:normal;font-size:10.5px;font-weight:600;
+  max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(235,235,245,.72);background:#3A3A3C}
+html.v2 :is(#kal,#kal-home) .kal-j-ic i{background:#3A3A3C!important;background-image:none!important;box-shadow:none!important;color:rgba(235,235,245,.72)!important}
+.kal-j-ic i svg{width:10px;height:10px;color:#AEAEB2}
+.kal-j-ic i b{font-weight:650}
+.kal-j-ic i em{font-style:normal}
+.kal-pay b{color:var(--k-g)}
+.kal-dep b{color:var(--k-r)}
+.kal-val b{color:var(--k-g)}
+.kal-cra b{color:var(--k-r)}
+/* les semaines : une case grise, le total à sa couleur, une barre pleine par jour autour de zéro */
+.kal-sem{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;padding:9px 12px;border-radius:14px;background:var(--k-fill);transition:background .2s}
+.kal-sem:hover{background:var(--k-fill-h)}
+.kal-sem span{font-size:11px;font-weight:600;color:var(--k-mute2)}
+.kal-sem b{font-size:17px;font-weight:650;letter-spacing:-.02em;color:#FFFFFF}
+.kal-sem.pos b{color:var(--k-g)}.kal-sem.neg b{color:var(--k-r)}.kal-sem.eq b{color:var(--k-o)}
+.kal-sem em{font-style:normal;font-size:11px;color:var(--k-mute)}
+.kal-sem-b{position:relative;display:flex;gap:2px;height:26px;margin:4px 0 2px;background:linear-gradient(#3A3A3C,#3A3A3C) 0 50%/100% 1px no-repeat}
+.kal-sem-b u{position:relative;flex:1;text-decoration:none}
+.kal-sem-b u::before{content:'';position:absolute;left:0;right:0;border-radius:1.5px;display:none}
+.kal-sem-b u.p::before{display:block;bottom:50%;height:calc(var(--h)/2);background:var(--k-g);transform-origin:bottom}
+.kal-sem-b u.n::before{display:block;top:50%;height:calc(var(--h)/2);background:var(--k-r);transform-origin:top}
+.kal-sem-b u.z::before{display:block;top:calc(50% - 1.5px);height:3px;background:var(--k-o)}
+/* la légende : les couleurs ne disent que les chiffres */
+.kal-leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:12px 4px 30px;font-size:12px;color:var(--k-mute2)}
 .kal-leg span{display:inline-flex;align-items:center;gap:6px}
-.kal-leg i{width:12px;height:12px;border-radius:4px}
-.kal-leg i.pos{background:rgba(var(--k-in),.5)}.kal-leg i.neg{background:rgba(var(--k-out),.5)}
-.kal-leg svg{width:13px;height:13px;fill:none;stroke:#ff453a;stroke-width:1.8}
+.kal-leg b{font-weight:700}.kal-leg b.v{color:var(--k-g)}.kal-leg b.r{color:var(--k-r)}.kal-leg b.o{color:var(--k-o)}
+.kal-leg-mac{font-style:normal;font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;color:#FFFFFF;background:#3A3A3C}
 
 /* L'année */
 .kal-annee{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 30px}
 .kal-mo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:20px;min-width:0;
-  background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete),var(--k-ombre);transition:transform .25s,border-color .25s}
-.kal-mo:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.22)}
+  background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);transition:border-color .25s}
+html.v2 .kal-mo{box-shadow:var(--k-arete)!important}
+.kal-mo:hover{border-color:rgba(255,255,255,.2)}
 .kal-mo-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.kal-mo-h b{font-size:14px;color:#fff;font-weight:600}
-.kal-mo-h em{font-style:normal;font-size:13px;font-weight:600;color:var(--k-mute2)}
-.kal-mo-h em.v{color:#30D158}.kal-mo-h em.r{color:#ff453a}.kal-mo-h em.eq{color:#FFB66B}
+.kal-mo-h b{font-size:14.5px;color:#FFFFFF;font-weight:600}
+.kal-mo-h em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--k-mute2)}
+.kal-mo-h em.v{color:var(--k-g)}.kal-mo-h em.r{color:var(--k-r)}.kal-mo-h em.eq{color:var(--k-o)}
 .kal-mo-j,.kal-mo-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
-.kal-mo-j u{text-decoration:none;font-size:9px;text-align:center;color:var(--k-mute2)}
-.kal-mo-g i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.05)}
+.kal-mo-j u{text-decoration:none;font-size:9.5px;text-align:center;color:var(--k-mute2)}
+/* un rond plein par jour tradé (vert, rouge, orange à zéro), les autres jours en gris d'Apple — comme les jours d'un calendrier d'Apple */
+.kal-mo-g{row-gap:5px;justify-items:center}
+.kal-mo-g i{width:100%;max-width:16px;aspect-ratio:1;border-radius:50%;background:#2C2C2E}
 .kal-mo-g i.v{background:transparent}
-.kal-mo-g i.pos{background:rgba(var(--k-in),calc(.25 + var(--i)*.7))}
-.kal-mo-g i.neg{background:rgba(var(--k-out),calc(.25 + var(--i)*.7))}
-.kal-mo-g i.eq{background:rgba(255,159,67,.55)}
-.kal-mo-g i.auj{box-shadow:0 0 0 1.5px #fff}
-.kal-mo-p{font-size:11px;color:var(--k-mute2)}
+.kal-mo-g i.pos{background:var(--k-g)}
+.kal-mo-g i.neg{background:var(--k-r)}
+.kal-mo-g i.eq{background:var(--k-o)}
+html.v2 .kal-mo-g i.auj{box-shadow:0 0 0 1.5px #AEAEB2!important}
+.kal-mo-p{font-size:11.5px;color:var(--k-mute2)}
 
-/* Le panneau du jour */
+/* Le panneau du jour : une feuille de verre, des listes groupées d'Apple */
 .kal-p{position:fixed;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 12px);right:12px;bottom:12px;z-index:1500;width:min(420px,calc(100vw - 24px));display:flex;flex-direction:column;
-  border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 30%),rgba(15,15,18,.94);
-  backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border:1px solid rgba(255,255,255,.1);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 30px 70px -20px rgba(0,0,0,.95);transform:translateX(calc(100% + 24px));opacity:0;
-  transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
+  border-radius:26px;overflow:hidden;background:rgba(28,28,30,.94);
+  backdrop-filter:var(--ap-flou,blur(36px) saturate(190%));-webkit-backdrop-filter:var(--ap-flou,blur(36px) saturate(190%));border:0;
+  transform:translateX(calc(100% + 24px));opacity:0;transition:transform .45s cubic-bezier(.32,.72,0,1),opacity .3s;pointer-events:none}
+html.v2 .kal-p{box-shadow:var(--ap-plaque-arete,inset 0 1px 0 rgba(255,255,255,.16)),0 30px 70px -20px rgba(0,0,0,.9)!important}
 .kal-p.on{transform:none;opacity:1;pointer-events:auto}
-.kal-p-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:18px 18px 12px;border-bottom:1px solid rgba(255,255,255,.07)}
-.kal-p-h h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em;color:#fff}
+.kal-p-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:18px 18px 12px}
+.kal-p-h h3{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#FFFFFF}
 .kal-p-h .kal-mac{margin:8px 0 0}
 .kal-p-nav{display:flex;gap:6px}
 .kal-p-nav .kal-rond{width:34px;height:34px}
-.kal-p-corps{flex:1 1 auto;overflow:auto;padding:14px 18px 20px}
-.kal-p-net{display:grid;gap:3px;padding:14px 16px;border-radius:16px;margin:0 0 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-.kal-p-net span{font-size:12px;color:var(--k-mute)}
-.kal-p-net b{font-size:30px;font-weight:600;letter-spacing:-.03em;color:#fff}
-.kal-p-net.pos{background:rgba(var(--k-in),.1);border-color:rgba(var(--k-in),.3)}.kal-p-net.pos b{color:#30D158}
-.kal-p-net.neg{background:rgba(var(--k-out),.1);border-color:rgba(var(--k-out),.3)}.kal-p-net.neg b{color:#ffb5b0}
-.kal-p-net.eq{background:rgba(255,159,67,.08);border-color:rgba(255,159,67,.4)}.kal-p-net.eq b{color:#FFB66B}
-.kal-p-net em{font-style:normal;font-size:12px;color:var(--k-mute)}
-.kal-p-s{margin:0 0 16px}
-.kal-p-s h4{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:12px;font-weight:600;color:var(--k-mute);text-transform:none}
-.kal-p-s h4 i{font-style:normal;font-size:11px;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.08)}
-.kal-p-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:10px;width:100%;padding:10px 12px;margin:0 0 6px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:border-color .2s}
-.kal-p-c:hover{border-color:rgba(255,255,255,.22)}
-.kal-p-c .jd-flogo{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.06)}
+.kal-p-corps{flex:1 1 auto;overflow:auto;padding:4px 16px 20px}
+/* le P&L du jour : un bloc gris, le chiffre seul en couleur */
+.kal-p-net{display:grid;gap:3px;padding:14px 16px;border-radius:16px;margin:0 0 18px;background:rgba(118,118,128,.16)}
+.kal-p-net span{font-size:12.5px;color:var(--k-mute)}
+.kal-p-net b{font-size:30px;font-weight:700;letter-spacing:-.03em;color:#FFFFFF}
+html.v2 #kal-p .kal-p-net.pos b{color:var(--k-g)!important}
+html.v2 #kal-p .kal-p-net.neg b{color:var(--k-r)!important}
+html.v2 #kal-p .kal-p-net.eq b{color:var(--k-o)!important}
+.kal-p-net em{font-style:normal;font-size:12.5px;color:var(--k-mute)}
+.kal-p-s{margin:0 0 18px}
+.kal-p-s h4{display:flex;align-items:center;gap:8px;margin:0 0 7px;padding:0 4px;font-size:13px;font-weight:500;color:var(--k-mute);text-transform:none}
+.kal-p-s h4 i{font-style:normal;font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.72)}
+/* le bloc de la liste : ses lignes séparées par un filet fin */
+.kal-p-g{border-radius:14px;overflow:hidden;background:rgba(118,118,128,.16)}
+.kal-p-g>*+*{border-top:.5px solid #48484A}
+.kal-p-c{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;gap:10px;width:100%;padding:11px 12px;transition:background .15s}
+.kal-p-c:hover{background:rgba(255,255,255,.045)}
+.kal-p-c .jd-flogo{flex:0 0 28px;width:28px;height:28px;border-radius:8px;background:#1C1C1E}
 .kal-p-c .t{flex:1;display:grid;gap:2px;min-width:0}
-.kal-p-c .t b{font-size:13px;color:#fff;font-weight:600}
-.kal-p-c .t small{font-size:11px;color:var(--k-mute)}
-.kal-p-c .t i{font-style:normal;font-size:11.5px;color:rgba(237,237,237,.72);line-height:1.4;margin-top:3px}
-.kal-p-c em{font-style:normal;font-size:14px;font-weight:600;white-space:nowrap}
-.kal-p-c em.v,.kal-p-l.v b{color:#30D158}.kal-p-c em.r,.kal-p-l.r b{color:#ff453a}
-.kal-p-l{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;font-size:12.5px}
-.kal-p-l:nth-child(odd){background:rgba(255,255,255,.03)}
-.kal-p-l span:not(.jd-flogo){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#ddd}
-.kal-p-l .jd-flogo{flex:0 0 20px;width:20px;height:20px;border-radius:6px;background:rgba(255,255,255,.06)}
-.kal-p-c .jd-flogo{flex:0 0 28px}
-.kal-p-jal{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;margin:0 0 6px;border-radius:12px;font-size:13px;font-weight:600}
-.kal-p-jal svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.kal-p-jal small{margin-left:auto;font-size:11px;font-weight:400;opacity:.75}
-.kal-p-jal.v{color:#30D158;background:rgba(var(--k-in),.12)}.kal-p-jal.r{color:#ffb5b0;background:rgba(var(--k-out),.12)}
-.kal-p-risk{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);font-size:13px}
-.kal-p-risk span{color:var(--k-mute);font-size:12.5px}
+.kal-p-c .t b{font-size:14px;color:#FFFFFF;font-weight:600}
+.kal-p-c .t small{font-size:12px;color:var(--k-mute)}
+.kal-p-c .t i{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.72);line-height:1.4;margin-top:3px}
+.kal-p-c em{font-style:normal;font-size:14.5px;font-weight:650;white-space:nowrap}
+.kal-p-c em.v,.kal-p-l.v b{color:var(--k-g)}.kal-p-c em.r,.kal-p-l.r b{color:var(--k-r)}
+.kal-p-l{display:flex;align-items:center;gap:9px;padding:10px 12px;font-size:13px}
+.kal-p-l span:not(.jd-flogo){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#FFFFFF}
+.kal-p-l .jd-flogo{flex:0 0 22px;width:22px;height:22px;border-radius:6px;background:#1C1C1E}
+.kal-p-l b{font-weight:650}
+/* les tuiles d'icône d'Apple : grises, le symbole blanc */
+.kal-p-tu{flex:0 0 28px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.kal-p-tu svg.kal-sf{width:15px;height:15px}
+.kal-p-tu .kal-risk{color:#FFFFFF}
+.kal-p-tu .kal-risk svg.kal-sf{width:14px;height:14px}
+.kal-p-jal{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;font-size:13.5px;font-weight:600;color:#FFFFFF;transition:background .15s}
+.kal-p-jal:hover{background:rgba(255,255,255,.045)}
+.kal-p-jal .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kal-p-jal small{margin-left:auto;font-size:12px;font-weight:500;white-space:nowrap}
+.kal-p-jal.v small{color:var(--k-g)}.kal-p-jal.r small{color:var(--k-r)}
+.kal-p-risk{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:13.5px}
+.kal-p-risk b{font-weight:600;color:#FFFFFF}
+.kal-p-risk>span:not(.kal-p-tu){color:var(--k-mute);font-size:13px}
 .kal-p-risk .kal-mini{margin-left:auto}
-.kal-mini{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;cursor:pointer;font:500 12.5px/1 inherit;font-family:inherit;color:#eee;
-  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);transition:background .2s}
+.kal-mini{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;cursor:pointer;font:600 13px/1 inherit;font-family:inherit;color:#FFFFFF;border:0}
 .kal-mini svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.kal-mini:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
 .kal-p-aj{display:flex;gap:8px;flex-wrap:wrap}
 .kal-p-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
-.kal-p-tags button{height:28px;padding:0 11px;border-radius:999px;cursor:pointer;font:500 12px/1 inherit;font-family:inherit;color:var(--k-mute);background:transparent;border:1px solid rgba(255,255,255,.12)}
-.kal-p-tags button:hover{color:#fff}
-.kal-p-tags button.on{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3)}
-.kal-p textarea.kal-p-note{width:100%;min-height:96px;padding:11px 13px!important;border-radius:14px!important;resize:vertical;font:400 13px/1.5 inherit;font-family:inherit;color:#fff!important;
-  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;outline:0}
-.kal-p textarea.kal-p-note:focus{border-color:rgba(255,255,255,.3)!important}
+.kal-p-tags button{height:30px;padding:0 12px;border-radius:999px;cursor:pointer;font:500 13px/1 inherit;font-family:inherit;border:0}
+.kal-p textarea.kal-p-note{width:100%;min-height:96px;padding:11px 13px!important;border-radius:14px!important;resize:vertical;font:400 14px/1.5 inherit;font-family:inherit;color:#FFFFFF!important;
+  background:rgba(118,118,128,.16)!important;border:0!important;outline:0}
+.kal-p textarea.kal-p-note:focus{box-shadow:0 0 0 2px rgba(255,255,255,.3)!important}
 
 @media (max-width:1280px){.kal-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.kal-k.vedette{grid-row:span 1}}
 @media (max-width:1100px){.kal-annee{grid-template-columns:repeat(3,minmax(0,1fr))}}
@@ -252,9 +356,15 @@
   .kal-j-h{justify-content:center}.kal-mac,.kal-j-s{display:none}
   .kal-j-n{font-size:11px}
   .kal-j-pl{font-size:11px;margin-top:auto}
-  .kal-j-ic{justify-content:center;gap:2px}.kal-j-ic i{height:6px;width:6px;padding:0;font-size:0;border-radius:50%}.kal-j-ic i svg{display:none}
+  /* au téléphone, l'argent et les jalons deviennent de petites barres pleines (plus de texte) */
+  .kal-j-ic{justify-content:center;gap:2px}
+  html.v2 :is(#kal,#kal-home) .kal-j-ic i{height:3px;width:8px;padding:0;font-size:0;border-radius:1.5px}
+  .kal-j-ic i>*{display:none}
+  html.v2 :is(#kal,#kal-home) .kal-j-ic i:is(.kal-pay,.kal-val){background:var(--k-g)!important}
+  html.v2 :is(#kal,#kal-home) .kal-j-ic i:is(.kal-dep,.kal-cra){background:var(--k-r)!important}
+  html.v2 :is(#kal,#kal-home) .kal-j-ic i.kal-not{background:#8E8E93!important}
   .kal-annee{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .kal-p{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:24px 24px 0 0;transform:translateY(100%)}
+  .kal-p{top:auto;left:0;right:0;bottom:0;width:auto;max-height:82vh;border-radius:26px 26px 0 0;transform:translateY(100%)}
 }
 html.v2-calme .kal *,html.v2-calme .kal-p{animation:none!important;transition:none!important}
 .kal-per{white-space:nowrap}
@@ -264,14 +374,11 @@ html.v2-calme .kal *,html.v2-calme .kal-p{animation:none!important;transition:no
   .kal-seg{flex:1 1 100%;justify-content:center}.kal-seg button{flex:1;justify-content:center}
 }
 
-/* ─── Relief 3D : le mois incliné, chaque jour monte en tour selon son P&L ─── */
-.kal-relief-b.on{color:#fff;border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.1)}
+/* ─── Relief 3D : le mois incliné, chaque jour monte en tour selon son P&L (couleurs pleines, sans lueur) ─── */
 .kal-scene.relief{perspective:1900px;perspective-origin:50% -10%}
-.kal-scene.relief .kal-grille{overflow:visible;transform:rotateX(36deg) scale(.86);transform-origin:50% 0;transform-style:preserve-3d;margin:0 0 -70px;
-  box-shadow:var(--k-arete),0 70px 90px -40px rgba(0,0,0,.95);transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.kal-scene.relief .kal-grille{overflow:visible;transform:rotateX(36deg) scale(.86);transform-origin:50% 0;transform-style:preserve-3d;margin:0 0 -70px;transition:transform .9s cubic-bezier(.16,1,.3,1)}
 .kal-scene.relief .kal-ligne,.kal-scene.relief .kal-j{transform-style:preserve-3d;animation:none}
-.kal-scene.relief .kal-j{overflow:visible}
-.kal-scene.relief .kal-j:hover{transform:none}
+.kal-scene.relief .kal-j{overflow:visible;transform:none}
 .kal-scene.relief .kal-j :is(.kal-j-pl,.kal-j-s,.kal-j-ic){visibility:hidden}
 .kal-tour{display:none}
 .kal-scene.relief .kal-tour{display:block;position:absolute;left:50%;top:56%;width:42px;height:42px;margin:-21px 0 0 -21px;transform-style:preserve-3d;pointer-events:none;
@@ -282,24 +389,23 @@ html.v2-calme .kal *,html.v2-calme .kal-p{animation:none!important;transition:no
 .kal-tour .f{left:0;top:100%;width:100%;height:var(--h);transform:rotateX(90deg)}
 .kal-tour .c{left:100%;top:0;width:var(--h);height:100%;transform:rotateY(-90deg)}
 .kal-tour .o{left:0;top:0;width:var(--h);height:100%;transform:rotateY(-90deg)}
-.kal-tour.up .h{background:rgba(48,209,88,.55);box-shadow:0 0 22px rgba(48,209,88,.55)}
+.kal-tour.up .h{background:#30D158}
 .kal-tour.up .f{background:#248A3D}
 .kal-tour.up .c,.kal-tour.up .o{background:#1C7B34}
-.kal-tour.down .h{background:#FF453A;box-shadow:0 0 22px rgba(255,69,58,.5)}
+.kal-tour.down .h{background:#FF453A}
 .kal-tour.down .f{background:#CC372E}
 .kal-tour.down .c,.kal-tour.down .o{background:#902721}
-.kal-scene.relief .kal-j:hover .kal-tour .h{filter:brightness(1.25)}
 html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 
 /* ─── Le calendrier de l'accueil ─── */
 .kal-acc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
-.kal-acc-h .kal-per{min-width:120px;font-size:15px}
+.kal-acc-h .kal-per{min-width:120px;font-size:15.5px}
 .kal-acc-h .kal-mini svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .kal-mk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
-.kal-mk span{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet);box-shadow:var(--k-arete)}
-.kal-mk small{font-size:11px;color:var(--k-mute)}
-.kal-mk b{font-size:16px;font-weight:600;letter-spacing:-.02em;color:#fff}
-.kal-mk span.v b,.kal-mk b.v{color:#30D158}.kal-mk span.r b,.kal-mk b.r{color:#ff453a}
+.kal-mk span{display:grid;gap:2px;padding:10px 12px;border-radius:14px;background-color:var(--k-verre);background-image:var(--k-voile);border:1px solid var(--k-filet)}
+.kal-mk small{font-size:11.5px;color:var(--k-mute)}
+.kal-mk b{font-size:16px;font-weight:600;letter-spacing:-.02em;color:#FFFFFF}
+.kal-mk span.v b,.kal-mk b.v{color:var(--k-g)}.kal-mk span.r b,.kal-mk b.r{color:var(--k-r)}
 .kal-grille.mini .kal-tete-g,.kal-grille.mini .kal-ligne{grid-template-columns:repeat(7,minmax(0,1fr)) 82px;gap:4px}
 .kal-grille.mini .kal-j{min-height:74px;padding:7px 8px 6px;border-radius:12px}
 .kal-grille.mini .kal-j-pl{font-size:14px}
@@ -311,214 +417,62 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
   .kal-grille.mini .kal-tete-g,.kal-grille.mini .kal-ligne{grid-template-columns:repeat(7,minmax(0,1fr))}
   .kal-grille.mini .kal-j{min-height:56px;padding:5px 3px}
   .kal-grille.mini .kal-j-pl{font-size:10.5px}
-      .kal-scene.relief .kal-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
+  .kal-scene.relief .kal-tour{width:22px;height:22px;margin:-11px 0 0 -11px}
 }
-.kal-j-ic i{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ══════ La salle du mois : un seul pupitre (bandeau + instruments) ══════ */
-@property --kal-a{syntax:'<angle>';inherits:false;initial-value:0deg}
-.kal-salle{--t:48,209,88;--te:48,209,88;position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;padding:0;border-radius:26px;overflow:hidden;isolation:isolate;
-  background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
-.kal-salle.neg{--t:255,69,58;--te:255,69,58}
-.kal-salle.eq{--t:255,182,107;--te:255,159,67}
-.kal-salle.vide{--t:232,232,236;--te:48,209,88}
-.kal-salle>.kal-k{position:relative;background:none;border:0;border-radius:0;padding:16px 18px 15px;box-shadow:-1px 0 0 rgba(255,255,255,.065),0 -1px 0 rgba(255,255,255,.065);transition:background .3s}
-.kal-salle>.kal-k:not(.vedette):hover{background:rgba(255,255,255,.025)}
-.kal-salle>.kal-k>span:first-child{font-size:11px;font-weight:600;color:rgba(237,237,237,.46);text-transform:uppercase}
-/* le bandeau */
-.kal-salle>.kal-k.vedette{grid-column:1/-1;display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:30px;padding:28px 30px 22px;min-height:250px;box-shadow:none;overflow:hidden}
-.kal-salle .vedette::before{display:none}
-.kal-s-fond{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.kal-s-fond .sol{position:absolute;left:-30%;right:-30%;bottom:-8%;height:85%;transform:perspective(420px) rotateX(62deg);transform-origin:50% 100%;
-  background-image:linear-gradient(rgba(var(--t),.22) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--t),.22) 1px,transparent 1px);background-size:46px 46px;
-  -webkit-mask-image:linear-gradient(0deg,#000 5%,transparent 80%);mask-image:linear-gradient(0deg,#000 5%,transparent 80%);opacity:.55;animation:kal-sol 5s linear infinite}
-@keyframes kal-sol{to{background-position:0 46px,0 0}}
-.kal-s-fond .halo{position:absolute;width:560px;height:560px;left:calc(var(--mx,.25)*100% - 280px);top:calc(var(--my,.4)*100% - 280px);border-radius:50%;
-  background:radial-gradient(closest-side,rgba(var(--t),.20),transparent);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
-.kal-s-fond .rayon{position:absolute;top:-40%;bottom:-40%;width:22%;left:-30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.055),transparent);animation:kal-rayon 7s ease-in-out infinite}
-@keyframes kal-rayon{0%,55%{left:-30%}100%{left:130%}}
-.kal-salle .kal-k>.kal-s-mot{position:absolute;z-index:0;right:2%;top:50%;transform:translate(calc((var(--mx,.5) - .5)*-34px),-52%);pointer-events:none;white-space:nowrap;
-  font-size:clamp(84px,12.5vw,200px);line-height:1;font-weight:800;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.075);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-.kal-v-t{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
-.kal-v-t>span{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:rgba(237,237,237,.6);text-transform:uppercase}
-.kal-s-live{width:7px;height:7px;border-radius:50%;background:rgba(var(--te,var(--t)),.55);box-shadow:0 0 0 0 rgba(var(--te,var(--t)),.6);animation:kal-live 2s ease-out infinite}
-@keyframes kal-live{0%{box-shadow:0 0 0 0 rgba(var(--te,var(--t)),.6)}80%,100%{box-shadow:0 0 0 9px rgba(var(--te,var(--t)),0)}}
-.kal-v-t>b{font-size:clamp(40px,4.4vw,60px);line-height:.95;font-weight:700;letter-spacing:-.04em;white-space:nowrap;color:rgb(var(--t));text-shadow:0 0 40px rgba(var(--t),.45),0 0 2px rgba(var(--t),.4)}
-.kal-v-t>em{font-style:normal;font-size:12.5px;color:rgba(237,237,237,.62)}
-.kal-v-z{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;min-width:0}
-/* la courbe */
-.kal-v-c{position:relative;flex:1 1 auto;min-height:150px;cursor:crosshair}
-.kal-v-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.kal-v-c .z{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
-.kal-v-c .ligne{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke:rgb(var(--te,var(--t)))}
-.kal-v-pt{position:absolute;z-index:2;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:rgb(var(--te,var(--t)));border:2px solid #141416;pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
-.kal-v-pt.lie{transform:scale(1.6)}
-.kal-v-pt.fin{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-width:2.5px}
-.kal-v-x{position:absolute;z-index:1;top:-6px;bottom:-6px;width:1px;margin-left:-.5px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),transparent);opacity:0;transition:opacity .2s,left .12s;pointer-events:none}
-.kal-v-tip{position:absolute;z-index:3;display:grid;gap:1px;min-width:118px;padding:8px 11px;border-radius:12px;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 14px)) scale(.96);
-  background:rgba(14,15,18,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 30px -12px rgba(0,0,0,.9);transition:opacity .15s,transform .15s}
-.kal-v-tip.g{transform:translate(calc(-100% - 14px),-50%) scale(.96)}
-.kal-v-tip small{font-size:10.5px;color:rgba(237,237,237,.55)}
-.kal-v-tip b{font-size:16px;font-weight:650}.kal-v-tip b.v{color:#30D158}.kal-v-tip b.r{color:#ff453a}
-.kal-v-tip em{font-style:normal;font-size:11px;color:rgba(237,237,237,.7)}
-.kal-v-c.vise .kal-v-x{opacity:1}
-.kal-v-c.vise .kal-v-tip{opacity:1;transform:translate(-50%,calc(-100% - 14px))}
-.kal-v-c.vise .kal-v-tip.g{transform:translate(calc(-100% - 14px),-50%)}
-.kal-v-c.vide{display:grid;place-items:center;cursor:default}
-.kal-v-c.vide span{position:relative;font-size:12.5px;color:rgba(237,237,237,.45)}
-/* le code-barres des jours */
-.kal-code{display:flex;gap:3px;height:52px;padding:0 2px;background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.1)) 0 50%/100% 1px no-repeat}
-.kal-code i{position:relative;flex:1;min-width:0;cursor:pointer}
-.kal-code i::before{content:'';position:absolute;left:0;right:0;border-radius:2px;transition:filter .2s,box-shadow .2s}
-.kal-code i:not(.p):not(.n)::before{top:calc(50% - 1px);height:2px;background:rgba(255,255,255,.1)}
-.kal-code i.p::before{bottom:50%;height:calc(var(--h)/2);background:rgba(48,209,88,.55);transform-origin:bottom}
-.kal-code i.n::before{top:50%;height:calc(var(--h)/2);background:#FF453A;transform-origin:top}
-.kal-code i.lie::before,.kal-code i:hover::before{filter:brightness(1.35);box-shadow:0 0 12px currentColor}
-.kal-code i.p{color:rgba(48,209,88,.8)}.kal-code i.n{color:rgba(255,69,58,.8)}
-/* les instruments */
-.kal-i-an .kal-k-a{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px}
-.kal-i-an .kal-anneau{width:58px;height:58px;transform:rotate(-90deg)}
-.kal-i-an .kal-anneau circle{stroke-width:3.4}
-.kal-i-an .kal-anneau .v{filter:none}
-.kal-i-an .kal-k-a b{font-size:28px;font-weight:650;letter-spacing:-.03em}
-.kal-k-a b small,.kal-salle .kal-k>b small{font-size:.55em;font-weight:500;color:rgba(237,237,237,.55);margin-left:3px}
-.kal-bp{display:grid;gap:9px;margin-top:2px}
-.kal-bp button{all:unset;cursor:pointer;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 6px;column-gap:8px;row-gap:5px;align-items:baseline}
-.kal-bp button[disabled]{cursor:default}
-.kal-bp b{grid-column:1;grid-row:1;font-size:17px;font-weight:650;letter-spacing:-.02em}
-.kal-bp small{grid-column:2;grid-row:1;font-size:11px;color:rgba(237,237,237,.5)}
-.kal-bp i{grid-column:1/-1;grid-row:2;position:relative;height:6px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
-.kal-bp i::before{content:'';position:absolute;inset:0 auto 0 0;width:var(--l);border-radius:3px;transform-origin:left}
-.kal-bp .v b{color:#30D158}.kal-bp .v i::before{background:rgba(48,209,88,.55)}
-.kal-bp .r b{color:#ff453a}.kal-bp .r i::before{background:#FF453A}
-/* la couleur suit le signe : un meilleur jour en perte est rouge ; un pire jour qui gagne reste neutre (comme « Pire séance » de la fiche) */
-.kal-bp .z b{color:#EDEDF0}.kal-bp .z i::before{background:rgba(255,255,255,.1)}
-.kal-bp button:hover b{filter:brightness(1.2)}
-.kal-salle .kal-k.serie>b{font-size:28px}
-.kal-k.serie>b svg{width:22px;height:22px;stroke:rgba(237,237,237,.4)}
-.kal-k.serie.vive>b svg{stroke:#ff9d5c;filter:drop-shadow(0 0 7px rgba(255,140,60,.7));transform-origin:50% 90%;animation:kal-flamme 1.5s ease-in-out infinite}
-@keyframes kal-flamme{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14,1.22) rotate(3deg)}}
-.kal-pips{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden}
-.kal-pips i{width:9px;height:9px;border-radius:3px;background:#FF453A}
-.kal-pips i.p{background:#30D158}
-.kal-salle .kal-i-ar>b{font-size:26px}
-.kal-ar{display:flex;gap:3px;height:6px}
-.kal-ar i{height:100%;width:var(--l);border-radius:3px;transform-origin:left}
-.kal-ar i.p{background:rgba(48,209,88,.55)}.kal-ar i.d{background:#FF453A}
-.kal-salle .kal-i-jl b.jal{font-size:26px}
-
-/* ══════ La grille ══════ */
-.kal-scene>.kal-grille,.kal-grille{position:relative;isolation:isolate;padding:10px;border-radius:26px;background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
-.kal-grille::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);background-size:18px 18px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 85%);mask-image:linear-gradient(180deg,#000,transparent 85%)}
-.kal-tete-g span{font-size:10.5px;font-weight:600;color:rgba(237,237,237,.4);text-transform:uppercase}
-.kal-tete-g span:nth-child(6),.kal-tete-g span:nth-child(7){color:rgba(237,237,237,.24)}
-.kal-j{--spot:linear-gradient(transparent,transparent);--fond:linear-gradient(transparent,transparent);overflow:hidden;isolation:isolate;min-height:112px;border-radius:16px;
-  background:var(--spot),var(--fond),rgba(255,255,255,.022);border:1px solid rgba(255,255,255,.05);
-  transform:perspective(700px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
-.kal-j>*:not(.kal-j-niv):not(.kal-tour){position:relative;z-index:1}
-.kal-j:hover{--ty:-3px;--spot:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.13),transparent 55%);transform:perspective(700px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:0 18px 34px -16px rgba(0,0,0,.95)}
-.kal-j.pos{--fond:linear-gradient(rgba(var(--k-in),calc(.05 + var(--i)*.26)),rgba(var(--k-in),calc(.05 + var(--i)*.26)));background:var(--spot),var(--fond),rgba(255,255,255,.02);
-  border-color:rgba(var(--k-in),calc(.1 + var(--i)*.38));box-shadow:inset 0 1.5px 0 rgba(var(--k-in),calc(.12 + var(--i)*.6))}
-.kal-j.neg{--fond:linear-gradient(rgba(var(--k-out),calc(.05 + var(--i)*.26)),rgba(var(--k-out),calc(.05 + var(--i)*.26)));background:var(--spot),var(--fond),rgba(255,255,255,.02);
-  border-color:rgba(var(--k-out),calc(.1 + var(--i)*.38));box-shadow:inset 0 1.5px 0 rgba(var(--k-out),calc(.12 + var(--i)*.6))}
-.kal-j.pos:hover,.kal-j.pos.lie{box-shadow:inset 0 1.5px 0 rgba(var(--k-in),.8),0 0 0 1px rgba(var(--k-in),.55),0 18px 36px -14px rgba(var(--k-in),.55)}
-.kal-j.neg:hover,.kal-j.neg.lie{box-shadow:inset 0 1.5px 0 rgba(var(--k-out),.8),0 0 0 1px rgba(var(--k-out),.55),0 18px 36px -14px rgba(var(--k-out),.55)}
-.kal-j.lie{--ty:-3px}
-.kal-j-niv{position:absolute;left:0;right:0;bottom:0;height:var(--n);z-index:0;pointer-events:none;opacity:.8;
-  background:rgba(var(--c2),calc(.08 + var(--i)*.14));transform-origin:bottom}
-.kal-j.pos .kal-j-niv{--c2:var(--k-in)}.kal-j.neg .kal-j-niv{--c2:var(--k-out)}
-.kal-j.fort .kal-j-niv::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.07) 50%,transparent 70%) 0 0/250% 100% no-repeat;-webkit-mask-image:linear-gradient(0deg,#000 30%,transparent);mask-image:linear-gradient(0deg,#000 30%,transparent);animation:kal-moire 4.5s ease-in-out infinite}
-@keyframes kal-moire{0%,40%{background-position:150% 0}100%{background-position:-60% 0}}
-.kal-j-n{font-size:21px;font-weight:300;line-height:1;color:rgba(255,255,255,.88)}
-.kal-j.hors .kal-j-n{font-weight:300}
-.kal-j.auj .kal-j-n{min-width:28px;height:26px;padding:0 7px;font-size:15px;font-weight:600}
-.kal-j.auj::before{content:'';position:absolute;inset:0;z-index:2;border-radius:inherit;padding:1.5px;pointer-events:none;box-shadow:none;opacity:1;
-  background:conic-gradient(from var(--kal-a),#fff,rgba(255,255,255,.06) 28%,rgba(255,255,255,.06) 72%,#fff);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:kal-tourne 4s linear infinite}
-@keyframes kal-tourne{to{--kal-a:360deg}}
-.kal-j.auj{box-shadow:0 0 30px -10px rgba(255,255,255,.4)}
-.kal-j-pl{font-size:19px;font-weight:650;letter-spacing:-.025em}
-.kal-j.pos .kal-j-pl{color:#A0EAB2}.kal-j.neg .kal-j-pl{color:#ffb5b0}
-.kal-j.fort.pos .kal-j-pl{color:#30D158;text-shadow:0 0 18px rgba(48,209,88,.6)}
-.kal-j.fort.neg .kal-j-pl{color:#ffd3d0;text-shadow:0 0 18px rgba(255,69,58,.6)}
-.kal-j-s{display:flex;align-items:center;gap:5px}
-.kal-j-r{width:12px;height:12px;transform:rotate(-90deg)}
-.kal-j-r circle{fill:none;stroke:rgba(255,255,255,.16);stroke-width:2.2}
-.kal-j-r circle.v{stroke:rgba(48,209,88,.45);stroke-linecap:round}
-.kal-mac em{color:#ffb5b0;background:rgba(255,69,58,.16);box-shadow:inset 0 0 0 1px rgba(255,69,58,.42)}
-.kal-pay{color:#30D158;background:rgba(48,209,88,.22);box-shadow:inset 0 0 0 1px rgba(48,209,88,.42)}
-/* les semaines */
-.kal-sem{border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.07)}
-.kal-sem span{font-size:10.5px;font-weight:600;text-transform:uppercase;color:rgba(237,237,237,.42)}
-.kal-sem b{font-size:17px}
-.kal-sem.pos{border-color:rgba(var(--k-in),.25);box-shadow:inset 0 1.5px 0 rgba(var(--k-in),.4)}.kal-sem.pos b{color:#30D158}
-.kal-sem.neg{border-color:rgba(var(--k-out),.25);box-shadow:inset 0 1.5px 0 rgba(var(--k-out),.4)}.kal-sem.neg b{color:#ff453a}
-.kal-sem.eq{border-color:rgba(255,159,67,.3)}.kal-sem.eq b{color:#FFB66B}
-.kal-sem-b{display:flex;align-items:flex-end;gap:2px;height:24px;margin:4px 0 2px}
-.kal-sem-b u{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.08);transform-origin:bottom}
-.kal-sem-b u.p{height:var(--h);background:rgba(48,209,88,.55)}
-.kal-sem-b u.n{height:var(--h);background:#FF453A}
-.kal-scene.relief .kal-j-niv{display:none}
-.kal-scene.relief .kal-j{transform:none}
-.kal-leg{color:rgba(237,237,237,.42)}
-
-/* ══════ L'arrivée ══════ */
+/* ══════ L'arrivée : le mouvement d'Apple (montées douces, anneau qui se trace, pistes qui se remplissent, barres qui
+   poussent, courbe qui se trace, chiffres qui comptent) — plus de faisceau ni de case qui bascule ══════ */
+/* hors de l'arrivée, l'anneau et les pistes du pupitre sont posés (un enregistrement ne les rejoue pas) */
+:is(#kal,#kal-home) .ap-pg>i{animation:none!important}
 .kal-anim .kal-salle{animation:kal-entre .7s cubic-bezier(.16,1,.3,1) both}
-.kal-anim .kal-salle .kal-k>.kal-s-mot{animation:kal-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
-@keyframes kal-mot{from{opacity:0;letter-spacing:.2em;filter:blur(6px)}to{opacity:1;filter:none}}
-.kal-anim .kal-s-fond .sol{animation:kal-sol-in 1.1s cubic-bezier(.16,1,.3,1) both,kal-sol 5s linear 1.1s infinite}
-@keyframes kal-sol-in{from{opacity:0;transform:perspective(420px) rotateX(80deg)}to{opacity:.55}}
+.kal-anim .kal-salle .kal-k>.kal-s-mot{animation:kal-mot 1.1s cubic-bezier(.16,1,.3,1) .1s both}
+@keyframes kal-mot{from{opacity:0;filter:blur(6px);transform:translate(40px,-52%)}}
 .kal-anim .kal-v-t>*{animation:kal-entre .7s cubic-bezier(.16,1,.3,1) both}
 .kal-anim .kal-v-t>b{animation-delay:.08s}.kal-anim .kal-v-t>em{animation-delay:.16s}
 .kal-anim .kal-salle>.kal-k:not(.vedette){animation:kal-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--n,0)*60ms)}
 .kal-anim .kal-salle>.kal-k:nth-child(2){--n:0}.kal-anim .kal-salle>.kal-k:nth-child(3){--n:1}.kal-anim .kal-salle>.kal-k:nth-child(4){--n:2}.kal-anim .kal-salle>.kal-k:nth-child(5){--n:3}.kal-anim .kal-salle>.kal-k:nth-child(6){--n:4}
-@keyframes kal-entre{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes kal-entre{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .kal-anim .kal-v-c .ligne{stroke-dasharray:1;stroke-dashoffset:1;animation:kal-trace 1.4s cubic-bezier(.45,0,.2,1) .25s forwards}
 @keyframes kal-trace{to{stroke-dashoffset:0}}
-.kal-anim .kal-v-c .aire{animation:kal-fondu .9s ease .9s both}
-@keyframes kal-fondu{from{opacity:0}to{opacity:1}}
-.kal-anim .kal-v-pt{animation:kal-point .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.35s + var(--k)*42ms)}
-.kal-anim .kal-v-pt.fin{animation:kal-point .45s cubic-bezier(.3,1.6,.5,1) 1.5s both}
-@keyframes kal-point{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
 .kal-anim .kal-code i::before{animation:kal-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.4s + var(--d)*22ms)}
 @keyframes kal-barre{from{transform:scaleY(0)}to{transform:none}}
-.kal-anim .kal-anneau .v{animation:kal-anneau 1.2s cubic-bezier(.2,.8,.2,1) .5s both}
-@keyframes kal-anneau{from{stroke-dasharray:0 100}}
-.kal-anim .kal-bp i::before,.kal-anim .kal-ar i{animation:kal-jx .9s cubic-bezier(.16,1,.3,1) .6s both}
+.kal-anim .kal-an circle.ap-an-v[stroke-dasharray]{animation:ap-an-in 1s cubic-bezier(.32,.72,0,1) .5s both}
+:is(#kal,#kal-home).kal-anim .ap-pg>i{animation:ap-pg-in .8s cubic-bezier(.32,.72,0,1) .6s both!important}
+.kal-anim .kal-ar i{animation:kal-jx .8s cubic-bezier(.32,.72,0,1) .6s both}
 @keyframes kal-jx{from{transform:scaleX(0)}to{transform:none}}
-.kal-anim .kal-pips i{animation:kal-point .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:.6s}
-.kal-anim .kal-pips i:nth-child(n+4){animation-delay:.68s}.kal-anim .kal-pips i:nth-child(n+8){animation-delay:.76s}.kal-anim .kal-pips i:nth-child(n+11){animation-delay:.84s}
-/* la grille s'allume en diagonale, puis un faisceau la balaie */
-.kal-anim .kal-j{animation:kal-allume .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc((var(--r,0) + var(--c,0))*38ms + 260ms)}
-@keyframes kal-allume{from{opacity:0;transform:perspective(700px) translateY(18px) rotateX(-55deg) scale(.92)}to{opacity:1;transform:perspective(700px)}}
+.kal-anim .kal-pips i{animation:kal-barre .45s cubic-bezier(.34,1.36,.64,1) both;animation-delay:.6s;transform-origin:bottom}
+.kal-anim .kal-pips i:nth-child(n+4){animation-delay:.66s}.kal-anim .kal-pips i:nth-child(n+8){animation-delay:.72s}
+/* la grille paraît en cascade, en diagonale (une montée douce, sans bascule) */
+.kal-anim .kal-j{animation:kal-allume .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc((var(--r,0) + var(--c,0))*30ms + 220ms)}
+@keyframes kal-allume{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
 .kal-anim .kal-j.hors{animation-name:kal-allume-h}
-@keyframes kal-allume-h{from{opacity:0;transform:perspective(700px) translateY(18px) rotateX(-55deg) scale(.92)}to{opacity:.32;transform:perspective(700px)}}
-.kal-anim .kal-j-niv{animation:kal-barre 1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc((var(--r,0) + var(--c,0))*38ms + 500ms)}
-.kal-anim .kal-sem{animation:kal-entre .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--l,0)*70ms + 520ms)}
-.kal-anim .kal-sem-b u{animation:kal-barre .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--l,0)*70ms + 700ms)}
-.kal-grille::after{content:'';position:absolute;top:0;bottom:0;left:0;width:26%;z-index:3;pointer-events:none;opacity:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 45%,rgba(255,255,255,.16) 50%,rgba(255,255,255,.07) 55%,transparent);mix-blend-mode:screen}
-.kal-anim .kal-grille::after{animation:kal-balaye 1.5s cubic-bezier(.5,0,.3,1) .55s both}
-@keyframes kal-balaye{0%{opacity:0;transform:translateX(-100%)}15%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translateX(400%)}}
+@keyframes kal-allume-h{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:.36;transform:none}}
+.kal-anim .kal-sem{animation:kal-entre .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--l,0)*60ms + 460ms)}
+.kal-anim .kal-sem-b u::before{animation:kal-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--l,0)*60ms + 640ms)}
 /* changer de mois : la page se retourne */
 .kal-glisse-d .kal-scene,.kal-glisse-g .kal-scene,#kal-home.kal-glisse-d,#kal-home.kal-glisse-g{perspective:1800px}
-.kal-glisse-d .kal-grille{animation:kal-pd .75s cubic-bezier(.16,1,.3,1) both;transform-origin:0% 50%}
-.kal-glisse-g .kal-grille{animation:kal-pg .75s cubic-bezier(.16,1,.3,1) both;transform-origin:100% 50%}
-@keyframes kal-pd{from{opacity:0;transform:translateX(60px) rotateY(-22deg)}to{opacity:1;transform:none}}
-@keyframes kal-pg{from{opacity:0;transform:translateX(-60px) rotateY(22deg)}to{opacity:1;transform:none}}
+.kal-glisse-d .kal-grille{animation:kal-pd .7s cubic-bezier(.16,1,.3,1) both;transform-origin:0% 50%}
+.kal-glisse-g .kal-grille{animation:kal-pg .7s cubic-bezier(.16,1,.3,1) both;transform-origin:100% 50%}
+@keyframes kal-pd{from{opacity:0;transform:translateX(40px) rotateY(-14deg)}to{opacity:1;transform:none}}
+@keyframes kal-pg{from{opacity:0;transform:translateX(-40px) rotateY(14deg)}to{opacity:1;transform:none}}
 .kal-glisse-d .kal-salle .kal-k>.kal-s-mot{animation:kal-mot-d .9s cubic-bezier(.16,1,.3,1) both}
 .kal-glisse-g .kal-salle .kal-k>.kal-s-mot{animation:kal-mot-g .9s cubic-bezier(.16,1,.3,1) both}
-@keyframes kal-mot-d{from{opacity:0;transform:translate(120px,-52%)}}
-@keyframes kal-mot-g{from{opacity:0;transform:translate(-120px,-52%)}}
-.kal-anim .kal-mo{animation:kal-allume .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--m,0)*50ms + 120ms)}
-.kal-anim .kal-mo-g i.pos,.kal-anim .kal-mo-g i.neg{animation:kal-point .35s ease both;animation-delay:calc(var(--m,0)*50ms + 420ms)}
+@keyframes kal-mot-d{from{opacity:0;transform:translate(100px,-52%)}}
+@keyframes kal-mot-g{from{opacity:0;transform:translate(-100px,-52%)}}
+.kal-anim .kal-mo{animation:kal-allume .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--m,0)*45ms + 120ms)}
+.kal-anim .kal-mo-g i.pos,.kal-anim .kal-mo-g i.neg{animation:kal-point .35s ease both;animation-delay:calc(var(--m,0)*45ms + 380ms)}
+@keyframes kal-point{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
 .kal-anim .kal-kpis.an .kal-k{animation:kal-entre .6s cubic-bezier(.16,1,.3,1) both}
 .kal-anim .kal-scene.relief .kal-j{animation:none}
 
-@media (max-width:1100px){.kal-salle>.kal-k.vedette{grid-template-columns:1fr;gap:16px}.kal-v-c{min-height:130px}}
+@media (max-width:1100px){.kal-salle>.kal-k.vedette{grid-template-columns:1fr;gap:16px}.kal-v-c{min-height:130px}.kal-kpis.kal-salle{grid-template-columns:repeat(3,minmax(0,1fr))}
+  /* la dernière rangée d'instruments se partage toute la largeur (plus de case vide) */
+  .kal-kpis.kal-salle>.kal-k:not(.vedette):last-child:nth-child(3n+2){grid-column:1/-1}
+  .kal-kpis.kal-salle>.kal-k:not(.vedette):last-child:nth-child(3n){grid-column:span 2}}
 @media (max-width:760px){
-  .kal-salle{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px}
+  .kal-salle,.kal-kpis.kal-salle{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:20px}
+  .kal-kpis.kal-salle>.kal-k:not(.vedette):last-child:nth-child(3n+2),.kal-kpis.kal-salle>.kal-k:not(.vedette):last-child:nth-child(3n){grid-column:auto}
+  .kal-kpis.kal-salle>.kal-k:not(.vedette):last-child:nth-child(even){grid-column:1/-1}
   .kal-salle>.kal-k{padding:12px 13px}
   .kal-salle>.kal-k.vedette{padding:18px 16px 14px;min-height:0}
   .kal-salle .kal-k>.kal-s-mot{font-size:70px;top:auto;bottom:-6px;transform:none}
@@ -526,12 +480,13 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
   .kal-v-t>b{font-size:38px}
   .kal-v-c{min-height:96px}
   .kal-code{height:38px;gap:2px}
-  .kal-i-an .kal-anneau{width:44px;height:44px}.kal-i-an .kal-k-a b,.kal-salle .kal-k.serie>b,.kal-salle .kal-i-ar>b,.kal-salle .kal-i-jl b.jal{font-size:21px}
+  :is(.kal,.kal-p) .kal-i-an .ap-an{--ap-an-w:44px}
+  .kal-i-an .kal-k-a b,.kal-salle .kal-k.serie>b,.kal-salle .kal-i-ar>b,.kal-salle .kal-i-jl b.jal{font-size:21px}
   .kal-grille,.kal-scene>.kal-grille{padding:5px;border-radius:18px}
   .kal-j{min-height:64px;border-radius:10px}
   .kal-j-n{font-size:12px;font-weight:500}
   .kal-j-pl{font-size:11px}
-  .kal-j.auj .kal-j-n{font-size:11px;min-width:20px;height:18px;padding:0 4px}
+  html.v2 :is(#kal,#kal-home) .kal-j.auj .kal-j-n{font-size:11px;min-width:20px;height:20px;padding:0 4px}
   .kal-sem-b{display:none}
   .kal-sem{border-radius:10px}
 }
