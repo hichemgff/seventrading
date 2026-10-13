@@ -90,6 +90,26 @@ ok((await api('taux.js',{q:'oblig'},['mw','tresor'])).st===502,'aucune source de
   ok(F0.st===200&&F0.c.tr===undefined&&F0.c.titres.every(x=>!x.f)&&F0.nTr===0,'api/fil sans ?fr=1 : rien n’est traduit');
   ok(FK.st===200&&FK.c.tr===0&&FK.c.titres.length===2&&FK.c.titres.every(x=>!x.f),'traduction muette : le fil arrive quand même, en anglais (tr:0)');
 }
+// api/marche.js?q=direct : le future estimé d'après son indice en direct (indice maintenant + écart future − indice des cinq
+// dernières minutes communes, arrondi au tick) ; hors séance, indice en retard ou sans écart : le cours différé (est:false).
+{
+  const {directCalc}=require('../../api/marche.js'),N0=1791917200,reg={start:1791898200,end:1791921600};
+  // Le future s'arrête dix minutes avant (Yahoo : 10 min de retard), l'indice va jusqu'à la minute d'avant.
+  const serie=(de,a,f)=>{const S={};for(let t=de;t<=a;t+=60)S[t]=f(t);return S};
+  const paire=(fut,idx,base,fp,ip,o={})=>({[fut]:{m:{regularMarketPrice:fp,regularMarketTime:N0-600,chartPreviousClose:o.pc||fp-100,currentTradingPeriod:{regular:{start:1791864000,end:1791950340}}},
+      S:serie(o.fDe||N0-1500,o.fA||N0-600,t=>ip-50+(t-N0)/600+base+(t===N0-660?30:0))},   // une minute aberrante : la médiane l'écarte
+    [idx]:{m:{regularMarketPrice:ip,regularMarketTime:o.ih||N0-1,currentTradingPeriod:{regular:reg}},S:serie(o.iDe||N0-1500,N0-60,t=>ip-50+(t-N0)/600)}});
+  const jeu=o=>Object.assign(paire('NQ=F','^NDX',220.1,30747.75,30500.6,o),paire('ES=F','^GSPC',47.8,7852.25,7801.85,o),paire('YM=F','^DJI',245.6,51972,51719.3,o));
+  const D=directCalc(jeu({}),null,N0);
+  ok(D.NQ.est&&D.NQ.p===30720.75&&D.NQ.base===220.1&&D.NQ.fut===30747.75&&D.ES.est&&D.ES.p===7849.75&&D.YM.est&&D.YM.p===51965&&!D.RTY,
+    'api/marche (direct) : NQ '+D.NQ.p+' (Nasdaq 100 30 500,60 + écart '+D.NQ.base+', au quart de point ; différé '+D.NQ.fut+'), ES '+D.ES.p+', Dow '+D.YM.p+' (au point), pas de Russell');
+  const H=directCalc(jeu({}),null,reg.end+300),V=directCalc(jeu({ih:N0-400}),null,N0);
+  ok(!H.NQ.est&&H.NQ.p===30747.75&&!V.NQ.est&&V.NQ.p===30747.75,'hors séance de Wall Street, ou indice qui ne bouge plus depuis 6 min : le cours différé, est:false');
+  // Les dix premières minutes : aucune minute commune aujourd'hui, l'écart vient de la séance d'avant (les cinq jours).
+  const J=jeu({fDe:N0-3000,fA:N0-1600,iDe:N0-1500}),J5=jeu({});
+  const P=directCalc(J,null,N0),P5=directCalc(J,J5,N0);
+  ok(!P.NQ.est&&P5.NQ.est&&P5.NQ.p===30720.75,'à l’ouverture, sans minute commune du jour : l’écart de la séance d’avant ('+P5.NQ.p+')');
+}
 // Pour la page : les rendements du vendredi posés au mercredi du test (dernier point à 14:15 à Paris).
 const decal=Date.parse('2026-10-14T12:15:00Z')-Math.max(...Object.values(TX).map(t=>t.maj));
 Object.values(TX).forEach(t=>{t.maj+=decal;t.s=t.s.map(x=>[x[0]+decal,x[1]]);t.jour='2026-10-14'});
@@ -160,12 +180,13 @@ const cotes={t:T0,cotes:{NQ:cote(31000,30976),ES:cote(7828.5,7817.25),YM:cote(47
 const niveaux={t:T0,niveaux:{
   NQ:{jour:'2026-10-14',prix:31000,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:31369.75,b:30792,o:31234,c:30976},nuit:{h:31072.5,b:30953},ouverture:null,seance:null,ib:null},
   ES:{jour:'2026-10-14',prix:7828.5,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:7850,b:7783,o:7827.25,c:7817.25},nuit:{h:7830.5,b:7817},ouverture:null,seance:null,ib:null}}};
+let direct=null;   // le direct estimé (api/marche q=direct) : rien tant que la section qui l'essaie ne le pose pas
 const resultats={t:T0,resultats:[{sym:'NVDA',date:'2026-10-15',quand:'apres'},{sym:'TSLA',date:'2026-10-21',quand:'apres'}]};
 await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{
   const u=new URL(r.request().url()),q=u.searchParams.get('q');
   if((/\/api\/taux/.test(u.pathname)&&tauxKO)||(/\/api\/agenda/.test(u.pathname)&&agendaKO))return r.fulfill({status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'});
   const body=/\/api\/fil/.test(u.pathname)?fil(u.searchParams.get('fr')==='1'):/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?(q==='fed'?fed.corps:q==='histo'?(u.searchParams.get('p')==='5A'?histo5.corps:histo1.corps):ob.corps)
-    :q==='niveaux'?niveaux:q==='resultats'?resultats:cotes;
+    :q==='niveaux'?niveaux:q==='resultats'?resultats:q==='direct'?(direct?{t:maintenant,direct}:{t:maintenant}):cotes;
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
 });
 await p.route(/tradingview/,r=>r.abort());
@@ -830,6 +851,36 @@ await p.evaluate(()=>mtCotes());await p.waitForTimeout(300);await p.clock.runFor
 const jn=await p.evaluate(()=>MTA.journal.filter(j=>/^NQ passe/.test(j.titre)).map(j=>j.titre+' — '+j.texte));
 ok(jn.some(t=>/NQ passe au-dessus du plus haut de la veille/.test(t)&&/PDH 31,369\.75/.test(t)&&/différé/.test(t)),'une cassure de niveau, cours différé dit : '+jn.join(' | '));
 cotes.cotes.NQ=cote(31000,30976);
+
+// ── Le direct estimé (séance de Wall Street) : NQ, ES et Dow d'après leur indice, toutes les 5 s ──
+const dirLire=()=>p.evaluate(()=>({pil:(document.querySelector('#mt-x-niveaux .mt-pil')||{}).textContent||'',pilMv:(document.querySelector('#mt-x-mouvement .mt-pil')||{}).textContent||'',
+  prix:document.querySelector('.mt-niv li.prix b').textContent,lib:document.querySelector('.mt-niv li.prix span').textContent,src:document.querySelector('.mt-b-niveaux .mt-src').textContent,
+  tk:[...document.querySelectorAll('#mt-tick .mt-tk-l:first-child .mt-tk')].map(e=>e.dataset.k+'='+e.querySelector('b').textContent+(e.classList.contains('est')?'*':'')).join(' '),
+  dif:(document.querySelector('#mt-tick .mt-tk-dif')||{}).textContent||'',mvp:document.querySelector('.mt-mv p').textContent,rail:document.querySelector('#mt-tick .mt-tk-rail')}));
+const dirPose=async(nq,es)=>{direct={NQ:{p:nq,est:true,fut:31000,pc:30976,idx:nq-215.5,base:215.5},ES:{p:es,est:true,fut:7828.5,pc:7817.25,idx:es-47.75,base:47.75},
+  YM:{p:47135,est:true,fut:47120,pc:47010,idx:46890,base:245}};await p.evaluate(()=>mtDirect());await p.waitForTimeout(250)};
+await p.evaluate(()=>{window._rail=document.querySelector('#mt-tick .mt-tk-rail')});
+await dirPose(31012.25,7831.5);
+const d1=await dirLire();
+ok(d1.pil==='Estimé en direct'&&d1.prix==='31,012.25'&&d1.lib==='Cours estimé en direct'&&/Nasdaq 100/.test(d1.src),'niveaux : le NQ estimé en direct ('+d1.prix+', « '+d1.pil+' »), les niveaux toujours tirés du future différé');
+ok(/NQ=≈ 31,012\.25\*/.test(d1.tk)&&/ES=≈ 7,831\.50\*/.test(d1.tk)&&/YM=≈ 47,135\*/.test(d1.tk)&&/CL=61\.20(?!\*)/.test(d1.tk)&&d1.dif==='Direct estimé',
+  'bandeau : NQ, ES et Dow estimés (≈), les autres cours différés ; « '+d1.dif+' »');
+ok(d1.pilMv==='Estimé en direct'&&/\+36\.25 pts/.test(d1.mvp),'mouvement attendu au prix estimé : '+d1.mvp);
+const jn0=await p.evaluate(()=>MTA.journal.length);
+await dirPose(30940,7820);
+const d2=await p.evaluate(()=>({mem:document.querySelector('#mt-tick .mt-tk-rail')===window._rail,nq:document.querySelector('#mt-tick .mt-tk[data-k="NQ"] b').textContent,
+  j:MTA.journal.slice(0,MTA.journal.length).filter(j=>/^NQ passe en dessous/.test(j.titre)).map(j=>j.titre+' — '+j.texte)}));
+ok(d2.mem&&d2.nq==='≈ 30,940.00','toutes les 5 s, les cotes du bandeau changent à leur place (le défilement ne repart pas du début)');
+ok(d2.j.some(t=>/plus bas de la nuit/.test(t)&&/estimé en direct/.test(t))&&!d2.j.some(t=>/différé/.test(t)&&/plus bas de la nuit/.test(t)),'une cassure sur le cours estimé, dite « estimé en direct » : '+d2.j.join(' | '));
+// Le passage du différé à l'estimé n'est pas une cassure (le premier estimé a remplacé 31 000 sans alerte).
+ok(!(await p.evaluate(()=>MTA.journal.some(j=>/^NQ passe/.test(j.titre)&&/31,012\.25/.test(j.texte)))),'passer du cours différé à l’estimé ne fait pas d’alerte');
+await p.locator('.mt-b-niveaux').screenshot({path:S+'shots/mt_direct_'+W+'.png'}).catch(e=>console.log('capture : '+e.message.split('\n')[0]));
+await p.locator('#mt-tick').screenshot({path:S+'shots/mt_direct_bandeau_'+W+'.png'}).catch(()=>{});
+// Un estimé de plus de 30 s ne sert plus : le cours différé revient, dit comme tel.
+await p.evaluate(()=>{MT.direct.t=Date.now()-60000;mtDirectMaj()});await p.waitForTimeout(150);
+const d3=await dirLire();
+ok(d3.pil.startsWith('Différé')&&d3.prix==='31,000.00'&&d3.dif==='Différé'&&!/\*/.test(d3.tk),'estimé trop vieux (source muette) : retour au cours différé, « '+d3.pil+' »');
+direct=null;await p.evaluate(()=>{MT.direct.d=null;mtDirectMaj()});
 
 // ── L'heure de flat : 15, 5 et 1 min avant ──
 await calmer();

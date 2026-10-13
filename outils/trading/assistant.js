@@ -27,7 +27,7 @@ var MT_AS_DEF={cine:true,delai:30,flash:true,duree:8,flat:true,jalons:true,niv:t
 var MT_AS_CHOIX={delai:[15,30,45,60,120],duree:[5,8,12,20],pause:[2,3,5,10]};
 var MT_CINE_RES=12000,MT_CINE_ATTENTE=90000,MT_CINE_POLL=5000;
 var MTA={cine:{on:false},faits:{},flash:{file:[],cur:null,t0:0,fin:0,sortie:0},bulles:{vis:[],file:[]},
-  vus:{},journal:[],jour:'',jrOuv:false,pause:{on:false},moment:'',prix:{},eqVue:false};
+  vus:{},journal:[],jour:'',jrOuv:false,pause:{on:false},moment:'',prix:{},src:{},eqVue:false};
 Object.assign(MT_ICO,{
   pause:'<rect x="6.5" y="5" width="3.6" height="14" rx="1.3"/><rect x="13.9" y="5" width="3.6" height="14" rx="1.3"/>',
   cloche:'<path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.6 2H4.4z"/><path d="M10 20.5a2.1 2.1 0 0 0 4 0"/>',
@@ -254,14 +254,16 @@ function mtJalonsVeille(now,P){
 /* ══════════ Les cassures de niveaux (à chaque relevé des cours, toutes les minutes) ══════════
    Le cours passe un niveau du jour entre deux relevés : plus haut / bas de la veille, clôture,
    ouverture ; ceux de la nuit seulement pendant la séance US (avant, ils bougent encore) ; le range
-   d'ouverture une fois complet. Les cours sont différés d'environ 10 minutes : la bulle le dit. */
+   d'ouverture une fois complet. Pendant la séance de Wall Street, le cours est l'estimé en direct (mtEst, toutes les 5 s) ;
+   sinon le cours différé d'environ 10 minutes. La bulle dit lequel. Passer de l'un à l'autre n'est pas une cassure. */
 function mtDuNiveau(l){var t=l.charAt(0).toLowerCase()+l.slice(1);return /^ouverture/.test(t)?'de l’'+t:/^clôture/.test(t)?'de la '+t:'du '+t}
 function mtNivCroise(){
   var N=MT.niveaux.n,C=MT.cotes.c,now=Date.now();if(!MT.ouvert||!C)return;
   var P=mtPref().as,us=mtMarche(now).etat==='us';
   ['NQ'].forEach(function(k){   // les niveaux du jour : le NQ seul
-    var q=C[k],n=N&&N[k];if(!q||!isFinite(q.p))return;
-    var prev=MTA.prix[k];MTA.prix[k]=q.p;
+    var e=typeof mtEst==='function'?mtEst(k):null,q=e||C[k],n=N&&N[k];if(!q||!isFinite(q.p))return;
+    var src=e?'est':'dif',prev=MTA.prix[k];MTA.prix[k]=q.p;
+    if(MTA.src[k]!==src){MTA.src[k]=src;return}
     if(prev==null||!n||!P.niv||prev===q.p)return;
     mtLevels(n).forEach(function(l){
       var L=l[0],code=l[2];
@@ -270,7 +272,7 @@ function mtNivCroise(){
       var dir=prev<L&&q.p>=L?'haut':prev>L&&q.p<=L?'bas':'';if(!dir)return;
       mtAlerter({cle:'niv:'+k+':'+code+':'+dir+':'+Math.floor(now/1800000),b:'niveaux',ico:dir,
         titre:k+' passe '+(dir==='haut'?'au-dessus':'en dessous')+' '+mtDuNiveau(l[1]),
-        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+' · cours différé d’environ 10 min.'});
+        texte:code+' '+mtPx(L)+' · dernier cours '+mtPx(q.p)+(e?' · cours estimé en direct d’après le Nasdaq 100.':' · cours différé d’environ 10 min.')});
     });
   });
 }
@@ -796,4 +798,4 @@ function mtAssistantFermer(){
   document.documentElement.classList.remove('mt-cine-on');
 }
 // À l'ouverture : la lumière du moment se pose sans balayage, les cours repartent de zéro.
-function mtAssistantOuvrir(){MTA.moment='';MTA.prix={};MTA.cine={on:false};MTA.pause={on:false};MTA.flash={file:[],cur:null,t0:0,fin:0,sortie:0};MTA.bulles={vis:[],file:[]};MTA.jrOuv=false}
+function mtAssistantOuvrir(){MTA.moment='';MTA.prix={};MTA.src={};MTA.cine={on:false};MTA.pause={on:false};MTA.flash={file:[],cur:null,t0:0,fin:0,sortie:0};MTA.bulles={vis:[],file:[]};MTA.jrOuv=false}
