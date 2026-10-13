@@ -1072,7 +1072,8 @@ le zéro, la part sous zéro éclairée d'ambre ; **courbe inversée** en ambre)
 seulement quand une donnée change (`MT.oblSig` : le graphique garde son réticule). Le briefing cite la Fed quand la réunion
 approche (`mtFedBrief`), le 10 ans quand il bouge et l'inversion (`mtOblBrief`), chacun dans sa couleur. Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
 visible partout ; mouvement réduit : rien ne bouge.
-**Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
+**Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — la source refuse par moments les
+serveurs de Vercel : un second essai, puis le dernier flux reçu de moins de 15 min, `vieux:true`, et la cause dans les journaux — non documenté
 officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
 donne un jeton `info`, gardé 20 min, puis `live.financialjuice.com/FJService.asmx/Startup` rend leurs 20 derniers titres avec
 `Level` (`active` / `active-critical` = le fond #b80101 de leur site) et `Breaking` → `r:1`, `rg` = rouge lu ; le RSS ne le

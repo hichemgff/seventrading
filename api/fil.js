@@ -60,6 +60,25 @@ function decode(s){
     .replace(/&quot;/g,'"').replace(/&apos;|&#39;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').trim();
 }
 function champ(item,nom){const m=new RegExp('<'+nom+'[^>]*>([\\s\\S]*?)</'+nom+'>').exec(item);return m?decode(m[1]):''}
+/* La source refuse parfois les serveurs de Vercel (une demande sur deux ou trois, octobre 2026) : un second essai, puis
+   le dernier flux reçu par cette instance s'il a moins de 15 minutes (vieux:true) — le fil ne tombe pas pour autant. */
+let DERNIER=null;   // {t, xml}
+async function source(){
+  let err=null;
+  for(let k=0;k<2;k++){
+    try{
+      const r=await fetch(SOURCE,{signal:AbortSignal.timeout(k?5000:8000),headers:{'User-Agent':'Mozilla/5.0 (compatible; MinotorTrading/1.0)','Accept':'application/rss+xml,text/xml'}});
+      if(!r.ok)throw new Error('statut '+r.status);
+      const xml=await r.text();
+      if(!/<item>/.test(xml))throw new Error('flux vide');
+      DERNIER={t:Date.now(),xml:xml};
+      return {xml:xml,vieux:false};
+    }catch(e){err=e;if(!k)await new Promise(function(f){setTimeout(f,400)})}
+  }
+  console.error('fil : FinancialJuice ne répond pas ('+(err&&err.message)+')'+(DERNIER?', dernier flux de '+Math.round((Date.now()-DERNIER.t)/1000)+' s':''));
+  if(DERNIER&&Date.now()-DERNIER.t<15*60e3)return {xml:DERNIER.xml,vieux:true};
+  throw err||new Error('fil');
+}
 module.exports=async function(req,res){
   res.setHeader('Access-Control-Allow-Origin','*');
   let fr=req&&req.query&&req.query.fr;
@@ -67,9 +86,7 @@ module.exports=async function(req,res){
   fr=fr==='1';
   try{
     const niv=rouges().catch(function(){return null});
-    const r=await fetch(SOURCE,{signal:AbortSignal.timeout(8000),headers:{'User-Agent':'Mozilla/5.0 (compatible; MinotorTrading/1.0)','Accept':'application/rss+xml,text/xml'}});
-    if(!r.ok)throw new Error('statut '+r.status);
-    const xml=await r.text();
+    const S=await source(),xml=S.xml;
     const titres=[];
     (xml.match(/<item>[\s\S]*?<\/item>/g)||[]).forEach(function(it){
       const t=champ(it,'title').replace(/^FinancialJuice:\s*/i,''), d=Date.parse(champ(it,'pubDate'));
@@ -86,8 +103,9 @@ module.exports=async function(req,res){
     }
     const R=await niv;
     if(R)titres.forEach(function(x){if(R[x.id])x.r=1});
-    res.setHeader('Cache-Control','public, s-maxage=15, stale-while-revalidate=45');
+    res.setHeader('Cache-Control',S.vieux?'public, s-maxage=5':'public, s-maxage=15, stale-while-revalidate=45');
     const out={t:Date.now(),rg:!!R,titres:titres};
+    if(S.vieux)out.vieux=true;
     if(fr)out.tr=tr;
     res.status(200).json(out);
   }catch(e){
