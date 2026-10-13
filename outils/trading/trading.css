@@ -130,6 +130,11 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(255,69,58,
 .mt-pil.ambre{color:#FFD08A;background:rgba(245,165,36,.12);border-color:rgba(245,165,36,.42)}.mt-pil.ambre b{color:#FFD08A}
 .mt-pil.rouge{color:#FFC5C2;background:rgba(255,69,58,.16);border-color:rgba(255,69,58,.6)}.mt-pil.rouge b{color:#fff}
 .mt-pil.vert{color:#30D158;background:rgba(48,209,88,.12);border-color:rgba(48,209,88,.42)}
+/* « Estimé en direct » : un point à la couleur du bloc qui bat doucement (fixe en mouvement réduit). */
+.mt-pil.mt-pil-dir i{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--mt-ci,#fff);animation:mtDirPouls 2s ease-in-out infinite}
+@keyframes mtDirPouls{50%{opacity:.35}}
+html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
+@media (prefers-reduced-motion:reduce){.mt-pil.mt-pil-dir i{animation:none}}
 .mt-pil.bt{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;
   color:var(--mt-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .15s,border-color .15s}
 .mt-pil.bt:hover{background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--mt-c,#fff) 55%,rgba(255,255,255,.12))}
@@ -166,6 +171,7 @@ html.mt-alerte-1 #mt::after{opacity:1;box-shadow:inset 0 0 0 3px rgba(255,69,58,
 .mt-sp polyline{fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .mt-sp.pos polyline{stroke:var(--mt-vert)}.mt-sp.neg polyline{stroke:var(--mt-rouge)}
 .mt-tk-dif{flex:0 0 auto;margin:0 14px 0 6px;font-size:11px;color:var(--mt-mu2);padding:3px 8px;border-radius:999px;border:1px solid var(--mt-ln)}
+.mt-tk-dif.est{color:var(--mt-tx);border-color:rgba(255,255,255,.2)}
 .mt-tk-att{padding:0 20px;font-size:12.5px;color:var(--mt-mu)}
 
 /* ── Personnaliser : un panneau de verre neutre ; chaque bloc masqué attend avec sa pastille de couleur ── */

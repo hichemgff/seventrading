@@ -4,6 +4,7 @@
    GET /api/marche?q=resultats → {t, resultats:[{sym, date, quand}]}       (publications des poids lourds sur 15 jours)
    GET /api/marche?q=ndx       → {t, date, n, hausse, baisse, inch, rows:[{s, n, cap, p, pct}]}   (le Nasdaq 100 du jour)
    GET /api/marche?q=resultats100 → {t, resultats:[{sym, nom, cap, date, quand, bpa, bpaAv}]}   (les 100, dix séances)
+   GET /api/marche?q=direct    → {t, direct:{NQ:{p, est, fut, futH, pc, idx, idxH, base, baseH}, ES, YM}}  (le direct estimé)
    Cours : la même source que les bougies d'une séance (api/bougies.js), qui
    refuse les appels d'un navigateur ; quelques minutes de retard possibles.
    Résultats : le calendrier public de Nasdaq. Heures de New York pour les
@@ -77,6 +78,68 @@ async function niveaux(racine){
     seance:hb(J),
     ib:I.length?Object.assign(hb(I),{complet:I[I.length-1][6]>=595}):null
   };
+}
+
+/* Le direct estimé (NQ, ES, YM). Les futures du CME n'arrivent ici qu'avec 10 minutes de retard ; leur indice, lui, est en
+   direct pendant la séance de Wall Street. Le future suit son indice à un écart presque fixe (les taux jusqu'à l'échéance,
+   moins les dividendes) : écart = médiane de « future − indice » sur les cinq dernières minutes communes (donc il y a
+   ~10 min), prix estimé = indice maintenant + écart, arrondi au tick. Relevé sur cinq séances (13 octobre 2026) : 1,75 pt
+   d'écart habituel avec le vrai NQ (9 fois sur 10 sous 5 pts), 0,3 pt sur l'ES — contre 16 pts et 2,25 pts pour le cours
+   différé. Hors séance (l'indice ne bouge plus), ou indice en retard (le Russell, 15 min chez Yahoo : pas de RTY), le
+   cours différé reste, est:false. Dans les dix premières minutes, l'écart vient de la séance d'avant. */
+const DIRECT={NQ:['NQ=F','^NDX',.25],ES:['ES=F','^GSPC',.25],YM:['YM=F','^DJI',1]};
+async function spark(syms,range){
+  const r=await fetch('https://query1.finance.yahoo.com/v7/finance/spark?symbols='+syms.map(encodeURIComponent).join(',')+'&range='+range+'&interval=1m',{headers:UA,signal:AbortSignal.timeout(7000)});
+  const j=await r.json().catch(function(){return null});
+  const out={};
+  ((j&&j.spark&&j.spark.result)||[]).forEach(function(x){
+    const v=x&&x.response&&x.response[0];if(!v)return;
+    const c=(v.indicators&&v.indicators.quote&&v.indicators.quote[0]&&v.indicators.quote[0].close)||[],S={};
+    (v.timestamp||[]).forEach(function(t,i){if(num(c[i])!=null)S[t]=c[i]});
+    out[x.symbol]={m:v.meta||{},S:S};
+  });
+  return out;
+}
+function mediane(L){const s=L.slice().sort(function(a,b){return a-b}),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2}
+// L'écart future − indice sur les cinq dernières minutes où les deux ont une clôture (null s'il n'y en a pas).
+function directBase(F,I){
+  if(!F||!I)return null;
+  const T=Object.keys(I.S).filter(function(t){return F.S[t]!=null}).map(Number).sort(function(a,b){return a-b}).slice(-5);
+  return T.length?{b:mediane(T.map(function(t){return F.S[t]-I.S[t]})),h:T[T.length-1]}:null;
+}
+// A = séries du jour par symbole (spark), A5 = les mêmes sur cinq jours (seulement si l'écart du jour manque), now en secondes.
+function directCalc(A,A5,now){
+  const out={};
+  Object.keys(DIRECT).forEach(function(k){
+    const d=DIRECT[k],F=A[d[0]],I=A[d[1]];if(!F)return;
+    const fm=F.m,fp=num(fm.regularMarketPrice);if(fp==null)return;
+    const o={p:fp,est:false,fut:fp,futH:num(fm.regularMarketTime),pc:num(fm.chartPreviousClose)!=null?fm.chartPreviousClose:num(fm.previousClose)};
+    if(I){
+      const im=I.m,ip=num(im.regularMarketPrice),ih=num(im.regularMarketTime),reg=im.currentTradingPeriod&&im.currentTradingPeriod.regular;
+      const B=directBase(F,I)||(A5&&directBase(A5[d[0]],A5[d[1]]));
+      o.idx=ip;o.idxH=ih;
+      if(B){o.base=Math.round(B.b*100)/100;o.baseH=B.h}
+      const seance=!!(reg&&now>=reg.start&&now<reg.end);
+      if(seance&&ip!=null&&ih!=null&&now-ih<=120&&B&&now-B.h<=4*86400){o.p=Math.round((ip+B.b)/d[2])*d[2];o.est=true}
+    }
+    out[k]=o;
+  });
+  return out;
+}
+var DIR=null;
+async function direct(){
+  if(DIR&&Date.now()-DIR.lu<4000)return DIR.v;
+  const syms=[];Object.keys(DIRECT).forEach(function(k){syms.push(DIRECT[k][0],DIRECT[k][1])});
+  const A=await spark(syms,'1d'),now=Date.now()/1000;
+  // Les dix premières minutes de la séance : pas encore de minute commune aujourd'hui, l'écart de la veille sert.
+  let A5=null;
+  const manque=Object.keys(DIRECT).some(function(k){const I=A[DIRECT[k][1]],reg=I&&I.m.currentTradingPeriod&&I.m.currentTradingPeriod.regular;
+    return reg&&now>=reg.start&&now<reg.end&&!directBase(A[DIRECT[k][0]],I)});
+  if(manque)A5=await spark(syms,'5d').catch(function(){return null});
+  const v=directCalc(A,A5,now);
+  if(!Object.keys(v).length)throw new Error('vide');
+  DIR={lu:Date.now(),v:v};
+  return v;
 }
 
 async function resultats(){
@@ -182,7 +245,13 @@ module.exports=async function(req,res){
       res.status(200).json({t:Date.now(),resultats:r});
       return;
     }
-    res.status(400).json({erreur:'q = cotes, niveaux, resultats, ndx ou resultats100'});
+    if(q==='direct'){
+      const v=await direct();
+      res.setHeader('Cache-Control','public, s-maxage=5, stale-while-revalidate=10');
+      res.status(200).json({t:Date.now(),direct:v});
+      return;
+    }
+    res.status(400).json({erreur:'q = cotes, niveaux, resultats, ndx, resultats100 ou direct'});
   }catch(e){
     res.setHeader('Cache-Control','public, s-maxage=15');
     res.status(502).json({erreur:'Source indisponible'});
@@ -190,3 +259,5 @@ module.exports=async function(req,res){
 };
 // Pour les tests (outils/tests/mtbiblio.mjs) : la lecture du Nasdaq 100, sans réseau.
 module.exports.ndxLire=ndxLire;
+// Pour les tests (outils/tests/mtrade.mjs) : le calcul du direct estimé, sans réseau.
+module.exports.directCalc=directCalc;

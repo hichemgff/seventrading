@@ -24,7 +24,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -264,6 +264,27 @@ function mtNiveaux(){
   return mtGet('/api/marche?q=niveaux').then(function(j){MT.niveaux.n=(j&&j.niveaux)||{};MT.niveaux.err=false;MT.niveaux.t=Date.now()})
     .catch(function(){MT.niveaux.err=true}).then(function(){mtRendreBloc('niveaux');mtRendreBloc('mouvement');mtRendreBloc('briefing')});
 }
+/* Le direct estimé (api/marche q=direct) : pendant la séance de Wall Street, le NQ, l'ES et le Dow sont estimés d'après
+   leur indice, qui est en direct (indice + l'écart avec le future relevé il y a ~10 min) : à quelques points du vrai cours.
+   Relu toutes les 5 s pendant la séance seulement ; hors séance rien n'est demandé et les cours différés restent. Un
+   estimé de plus de 30 s ne sert plus (mtEst). Bandeau, niveaux, mouvement attendu, briefing et cassures de niveaux le lisent. */
+function mtDirect(){
+  if(!MT.ouvert||MT.direct.enCours||document.visibilityState==='hidden')return Promise.resolve();
+  if(mtMarche(Date.now()).etat!=='us'){if(MT.direct.d){MT.direct.d=null;mtDirectMaj()}return Promise.resolve()}
+  MT.direct.enCours=true;
+  return mtGet('/api/marche?q=direct').then(function(j){if(!j||!j.direct)throw new Error('vide');MT.direct.d=j.direct;MT.direct.err=false;MT.direct.t=Date.now()})
+    .catch(function(){MT.direct.err=true}).then(function(){MT.direct.enCours=false;mtDirectMaj()});
+}
+// L'estimé en direct d'un future (NQ, ES, YM) s'il est frais : {p, pc, fut, idx…}, sinon null (le cours différé reste).
+function mtEst(k){var D=MT.direct.d,x=D&&D[k];return x&&x.est&&isFinite(x.p)&&Date.now()-MT.direct.t<30000?x:null}
+// Le prix à montrer : l'estimé s'il y en a un, sinon celui qu'on avait (le cours différé).
+function mtPrixEst(k,dif){var e=mtEst(k);return e?e.p:dif}
+function mtDirectMaj(){
+  var sig=['NQ','ES','YM'].map(function(k){var e=mtEst(k);return e?e.p:''}).join('|');
+  if(sig===MT.direct.sig)return;MT.direct.sig=sig;
+  mtBandeauMaj();mtRendreBloc('niveaux');mtRendreBloc('mouvement');
+  try{if(typeof mtNivCroise==='function')mtNivCroise()}catch(e){console.error('mode trading, niveaux :',e)}
+}
 function mtResultats(){
   if(MT.resultats.r&&Date.now()-MT.resultats.t<3*3600e3)return Promise.resolve();
   return mtGet('/api/marche?q=resultats').then(function(j){MT.resultats.r=(j&&j.resultats)||[];MT.resultats.t=Date.now()})
@@ -284,8 +305,9 @@ function mtOuvrir(){
   el.classList.remove('sort');el.classList.add('on','entree');
   setTimeout(function(){el.classList.remove('entree')},1400);
   if(typeof mtVeiller==='function')try{mtVeiller(Date.now())}catch(e){console.error('mode trading, assistant :',e)}
-  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();mtHisto('1A');
-  MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000),
+  MT.direct.d=null;MT.direct.sig='';
+  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();mtHisto('1A');mtDirect();
+  MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000),setInterval(mtDirect,5000),
     setInterval(mtFed,600000),setInterval(mtOblig,120000)];
   if(typeof mtBibSalle==='function')mtBibSalle(true);
   mtVeille(true);
@@ -336,7 +358,7 @@ function mtClavier(e){
   if(document.fullscreenElement)return;
   e.preventDefault();mtFermer();
 }
-function mtVisible(){if(MT.ouvert&&document.visibilityState==='visible'){mtVeille(true);mtFil();mtCotes();mtOblig()}}
+function mtVisible(){if(MT.ouvert&&document.visibilityState==='visible'){mtVeille(true);mtFil();mtCotes();mtOblig();mtDirect()}}
 // L'écran reste allumé tant que le mode est ouvert.
 function mtVeille(on){
   try{
@@ -418,16 +440,43 @@ function mtSpark(s,w,h){
   var pts=s.map(function(v,i){return (i/(s.length-1)*w).toFixed(1)+','+(h-1-(v-mn)/rg*(h-2)).toFixed(1)}).join(' ');
   return '<svg class="mt-sp '+(s[s.length-1]>=s[0]?'pos':'neg')+'" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><polyline points="'+pts+'"/></svg>';
 }
+// La cote d'une ligne du bandeau : l'estimé en direct pour NQ, ES et YM pendant la séance de Wall Street, sinon le cours différé.
+function mtTkCote(x,q){
+  var e=mtEst(x[0]);
+  if(e){var pc=e.pc!=null?e.pc:q&&q.pc;return {v:'≈ '+mtPx(e.p,x[2]),pct:pc?(e.p-pc)/pc*100:null,est:true}}
+  return {v:x[0]==='US10Y'?mtPx(q.p,3)+' %':mtPx(q.p,x[2]),pct:q.pct,est:false};
+}
+function mtTkDif(){
+  var est=MT_TICK.some(function(x){return mtEst(x[0])});
+  return est?{t:'Direct estimé',tip:'NQ, ES et Dow estimés en direct d’après leur indice (à quelques points du vrai cours) ; les autres cours ont quelques minutes de retard'}
+    :{t:'Différé',tip:'Cours des futures et des indices avec quelques minutes de retard'};
+}
 function mtBandeau(){
   var t=document.getElementById('mt-tick');if(!t||!MT.ouvert)return;
   var C=MT.cotes.c;
   if(!C){t.innerHTML='<div class="mt-tk-att">'+(MT.cotes.err?'Cours indisponibles pour le moment':'Chargement des marchés…')+'</div>';return}
   var items=MT_TICK.filter(function(x){return C[x[0]]}).map(function(x){
-    var q=C[x[0]],v=x[0]==='US10Y'?mtPx(q.p,3)+' %':mtPx(q.p,x[2]);
-    return '<span class="mt-tk"><em>'+x[1]+'</em><b>'+v+'</b>'+mtSpark(q.s,44,16)+'<i class="'+mtSigne(q.pct)+'">'+mtPct(q.pct)+'</i></span>';
+    var q=C[x[0]],c=mtTkCote(x,q);
+    return '<span class="mt-tk'+(c.est?' est':'')+'" data-k="'+x[0]+'"><em>'+x[1]+'</em><b>'+c.v+'</b>'+mtSpark(q.s,44,16)+'<i class="'+mtSigne(c.pct)+'">'+mtPct(c.pct)+'</i></span>';
   }).join('');
+  var D=mtTkDif();
   t.innerHTML='<div class="mt-tk-rail"><div class="mt-tk-l">'+items+'</div><div class="mt-tk-l" aria-hidden="true">'+items+'</div></div>'
-    +'<span class="mt-tk-dif" data-tip="Cours des futures et des indices avec quelques minutes de retard">Différé</span>';
+    +'<span class="mt-tk-dif'+(D.t==='Différé'?'':' est')+'" data-tip="'+D.tip+'">'+D.t+'</span>';
+}
+/* Toutes les 5 s, l'estimé change : les cotes se mettent à jour à leur place, sans redessiner le bandeau (son défilement
+   repartirait du début). */
+function mtBandeauMaj(){
+  var t=document.getElementById('mt-tick'),C=MT.cotes.c;if(!t||!MT.ouvert||!C)return;
+  var L=t.querySelectorAll('.mt-tk[data-k]');if(!L.length){mtBandeau();return}
+  L.forEach(function(el){
+    var x=MT_TICK.filter(function(y){return y[0]===el.dataset.k})[0],q=C[el.dataset.k];if(!x||!q)return;
+    var c=mtTkCote(x,q),b=el.querySelector('b'),i=el.querySelector(':scope>i');
+    if(b&&b.textContent!==c.v)b.textContent=c.v;
+    if(i){i.textContent=mtPct(c.pct);i.className=mtSigne(c.pct)}
+    el.classList.toggle('est',c.est);
+  });
+  var D=mtTkDif(),d=t.querySelector('.mt-tk-dif');
+  if(d){d.textContent=D.t;d.setAttribute('data-tip',D.tip);d.classList.toggle('est',D.t!=='Différé')}
 }
 
 /* ══════════ La grille et ses blocs ══════════
@@ -1426,13 +1475,15 @@ function mtLevels(n){
 function mtB_niveaux(el,x){
   var N=MT.niveaux.n;
   if(!N||!N.NQ){if(x)x.innerHTML='';el.innerHTML=mtAttente(MT.niveaux.err||!!N);return}
-  var der=Math.max.apply(null,Object.keys(N).map(function(k){return N[k].maj||0})),ret=der?Math.round((Date.now()-der*1000)/60000):0;
-  if(x)x.innerHTML=ret>=3?'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec du retard (source gratuite)">Différé ~'+ret+' min</span>':'';
+  var der=Math.max.apply(null,Object.keys(N).map(function(k){return N[k].maj||0})),ret=der?Math.round((Date.now()-der*1000)/60000):0,est=mtEst('NQ');
+  // Pendant la séance de Wall Street, le prix est l'estimé en direct (les niveaux, eux, viennent du future différé).
+  if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ estimé d’après le Nasdaq 100, en direct : à quelques points du vrai cours. Les niveaux viennent du future, différé d’environ 10 min."><i aria-hidden="true"></i>Estimé en direct</span>'
+    :ret>=3?'<span class="mt-pil gris" data-tip="Les cours des futures arrivent avec du retard (source gratuite)">Différé ~'+ret+' min</span>':'';
   // Le NQ seul (choix de l'utilisateur : plus l'ES).
   el.innerHTML='<div class="mt-nivs">'+['NQ'].filter(function(k){return N[k]}).map(function(k){
-    var n=N[k],L=mtLevels(n),p=n.prix;
+    var n=N[k],L=mtLevels(n),p=mtPrixEst(k,n.prix);
     var rows=L.map(function(l){return {p:l[0],lib:l[1],c:l[2]}});
-    rows.push({p:p,lib:'Dernier cours',c:'Prix',prix:true});
+    rows.push({p:p,lib:est?'Cours estimé en direct':'Dernier cours',c:'Prix',prix:true});
     rows.sort(function(a,b){return b.p-a.p||(a.prix?-1:1)});
     return '<div class="mt-niv"><div class="mt-niv-h"><b>'+MT_INS[k][0]+'</b><span>'+MT_INS[k][1]+'</span><em>'+mtPx(p)+'</em></div>'
       +'<ol>'+rows.map(function(r){
@@ -1440,7 +1491,8 @@ function mtB_niveaux(el,x){
         return '<li class="'+(r.prix?'prix':d>0?'haut':'bas')+'"><code>'+r.c+'</code><span>'+esc(r.lib)+'</span><b>'+mtPx(r.p)+'</b><em>'+(r.prix?'':mtPts(d)+' pts')+'</em></li>';
       }).join('')+'</ol></div>';
   }).join('')+'</div>'
-  +'<p class="mt-src">Heures de New York : veille = séance 15:30 → 22:00 (Paris), nuit = depuis la reprise de 00:00 (Paris).</p>';
+  +'<p class="mt-src">'+(est?'Prix estimé en direct d’après le Nasdaq 100 (à quelques points du vrai cours) ; niveaux tirés du future, différé d’environ 10 min. ':'')
+    +'Heures de New York : veille = séance 15:30 → 22:00 (Paris), nuit = depuis la reprise de 00:00 (Paris).</p>';
 }
 
 /* ══════════ Le mouvement attendu (VXN pour NQ, VIX pour ES) ══════════ */
@@ -1450,8 +1502,10 @@ function mtB_mouvement(el,x){
   var h=[['NQ','VXN'],['ES','VIX']].map(function(z){
     var n=N[z[0]],v=C[z[1]];if(!n||!v||!(v.p>0))return '';
     var ref=n.veille&&n.veille.c||n.prix,att=ref*v.p/100/Math.sqrt(252),bas=ref-att,haut=ref+att;
-    var p=n.prix,fait=(p-ref)/att*100;
+    var p=mtPrixEst(z[0],n.prix),fait=(p-ref)/att*100;
     var hi=Math.max(n.nuit?n.nuit.h:-Infinity,n.seance?n.seance.h:-Infinity),lo=Math.min(n.nuit?n.nuit.b:Infinity,n.seance?n.seance.b:Infinity);
+    // L'estimé en direct peut déjà être sorti de l'amplitude que le future différé connaît.
+    if(mtEst(z[0])&&isFinite(hi)&&isFinite(lo)){hi=Math.max(hi,p);lo=Math.min(lo,p)}
     var pos=function(q){return Math.max(0,Math.min(100,(q-(ref-1.5*att))/(3*att)*100)).toFixed(2)};
     return '<div class="mt-mv">'
       +'<div class="mt-mv-h"><b>'+z[0]+'</b><span>'+z[1]+' '+mtPx(v.p,2)+'</span><em>±'+mtPx(att,0)+' pts<small>±'+mtPct(att/ref*100,2).replace('+','')+'</small></em></div>'
@@ -1463,7 +1517,10 @@ function mtB_mouvement(el,x){
         +(isFinite(hi)&&isFinite(lo)?' · amplitude du jour '+mtPx(hi-lo,0)+' pts':'')+'.</p>'
     +'</div>';
   }).join('');
-  el.innerHTML=(h||mtVide('Volatilité indisponible'))+'<p class="mt-src">Un écart-type sur la journée : le marché reste dans cette zone environ deux jours sur trois.</p>';
+  var est=mtEst('NQ')||mtEst('ES');
+  if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ et l’ES estimés d’après leur indice, en direct : à quelques points du vrai cours."><i aria-hidden="true"></i>Estimé en direct</span>':'';
+  el.innerHTML=(h||mtVide('Volatilité indisponible'))+'<p class="mt-src">Un écart-type sur la journée : le marché reste dans cette zone environ deux jours sur trois.'
+    +(est?' Prix estimés en direct d’après le Nasdaq 100 et le S&amp;P 500.':'')+'</p>';
 }
 
 /* ══════════ La Fed (méthode FedWatch) ══════════
@@ -1808,12 +1865,12 @@ function mtB_briefing(el,x){
   if(tf){var ag=now-tf.d;lig.push({b:'fil',p:ag<15*60000?85:ag<3600e3?64:38,h:'<time>'+mtHM(tf.d)+'</time> '+esc(mtFilTexte(tf))})}
   // Les niveaux : où est le NQ, le niveau juste au-dessus et juste en dessous.
   if(nq&&isFinite(nq.prix)){
-    var Lv=mtLevels(nq),px=nq.prix,ha=Lv.filter(function(l){return l[0]>px}).sort(function(a,b){return a[0]-b[0]})[0],ba=Lv.filter(function(l){return l[0]<px}).sort(function(a,b){return b[0]-a[0]})[0];
+    var Lv=mtLevels(nq),px=mtPrixEst('NQ',nq.prix),ha=Lv.filter(function(l){return l[0]>px}).sort(function(a,b){return a[0]-b[0]})[0],ba=Lv.filter(function(l){return l[0]<px}).sort(function(a,b){return b[0]-a[0]})[0];
     var pres=att&&[ha,ba].some(function(l){return l&&Math.abs(l[0]-px)<att*.08});
-    lig.push({b:'niveaux',p:pres?78:58,h:'NQ <b>'+mtPx(px)+'</b>'+(ha?' · '+ha[2]+' <b>'+mtPts(ha[0]-px)+'</b>':'')+(ba?' · '+ba[2]+' <b>'+mtPts(ba[0]-px)+'</b>':'')+(ha||ba?' pts':'')});
+    lig.push({b:'niveaux',p:pres?78:58,h:'NQ <b>'+(mtEst('NQ')?'≈ ':'')+mtPx(px)+'</b>'+(ha?' · '+ha[2]+' <b>'+mtPts(ha[0]-px)+'</b>':'')+(ba?' · '+ba[2]+' <b>'+mtPts(ba[0]-px)+'</b>':'')+(ha||ba?' pts':'')});
   }
   // Le mouvement attendu : la part déjà faite.
-  if(att&&nq){var ref=nq.veille&&nq.veille.c||nq.prix,fa=Math.round(Math.abs(nq.prix-ref)/att*100);
+  if(att&&nq){var ref=nq.veille&&nq.veille.c||nq.prix,fa=Math.round(Math.abs(mtPrixEst('NQ',nq.prix)-ref)/att*100);
     lig.push({b:'mouvement',p:fa>=80?80:45,h:'NQ a fait <b>'+fa+' %</b> du mouvement attendu (±'+mtPx(att,0)+' pts)'})}
   // Les taux : la Fed quand sa réunion approche, le 10 ans quand il bouge, la courbe quand elle est inversée.
   var fb=mtFedBrief(now);if(fb)lig.push({b:'fed',p:fb.p,h:fb.h});
