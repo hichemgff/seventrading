@@ -427,7 +427,8 @@ ok(await p.evaluate(()=>document.getElementById('st2-d-recul').hidden&&document.
 const posee=async()=>{await p.waitForTimeout(500);for(let i=0,y0=-1;i<24;i++){const y=await p.evaluate(()=>scrollY);if(y===y0)break;y0=y;await p.waitForTimeout(250)}};
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(200);
 await p.evaluate(()=>document.querySelector('#st2-faire [data-aller="st2-b-liste"]').click());await posee();
-const l1=await p.evaluate(()=>{const s=document.getElementById('st2-b-liste');return {rub:ST2.rub,top:s?s.getBoundingClientRect().top:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash')}});
+// (la place du bloc dans la mise en page, sans le glissement de son entrée : st2DocY)
+const l1=await p.evaluate(()=>{const s=document.getElementById('st2-b-liste');return {rub:ST2.rub,top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas(),flash:!!s&&s.classList.contains('st2-flash')}});
 ok(l1.rub==='erreurs'&&l1.top>=l1.bas&&l1.top<=l1.bas+40,'« Toutes tes erreurs » ouvre la rubrique et vient au classement, sous la barre ('+Math.round(l1.top)+' / '+Math.round(l1.bas)+')');
 const l2=await p.evaluate(async()=>{const b=[...document.querySelectorAll('#st2-b-liste .st2-ct-lien[data-rub]')].find(x=>x.getAttribute('data-rub')!=='erreurs');if(!b)return null;
   const rub=b.getAttribute('data-rub'),bloc=b.getAttribute('data-aller');b.click();await new Promise(r=>setTimeout(r,200));
@@ -436,8 +437,8 @@ await posee();
 ok(!l2||l2.ok,'« Voir le détail » d’une erreur ouvre sa rubrique et allume son bloc'+(l2?' ('+l2.rub+' › '+l2.bloc+')':''));
 await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(150);
 await p.evaluate(()=>{const b=document.querySelector('#st2-gain .st2-rub-pied .st2-rp.n');b.scrollIntoView({block:'center'});b.click()});await posee();
-const l3=await p.evaluate(()=>{const s=document.getElementById('st2-edge');return {rub:ST2.rub,top:s?s.getBoundingClientRect().top:-1,bas:st2DockBas()}});
-ok(l3.rub==='edge'&&l3.top>=l3.bas&&l3.top<=l3.bas+40,'le pied « Où est mon edge ? › » ouvre la rubrique suivante, en haut sous la barre');
+const l3=await p.evaluate(()=>{const s=document.getElementById('st2-edge');return {rub:ST2.rub,top:s?st2DocY(s)-scrollY:-1,bas:st2DockBas()}});
+ok(l3.rub==='edge'&&l3.top>=l3.bas&&l3.top<=l3.bas+40,'le pied « Où est mon edge ? › » ouvre la rubrique suivante, en haut sous la barre ('+Math.round(l3.top)+' / '+Math.round(l3.bas)+')');
 
 // 11. La période pilote tout ; la rubrique ouverte reste.
 await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(150);
@@ -632,7 +633,7 @@ await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(400);
 ok(await p.evaluate(()=>!document.getElementById('st2').classList.contains('st2-colle')),'en haut de page, la barre n’est pas collée (pas de voile)');
 // Un onglet touché depuis le haut de la page amène la rubrique sous la barre.
 await p.evaluate(()=>document.querySelector('#st2 .st2-nav [data-rub="quand"]').click());await posee();
-const anc=await p.evaluate(()=>{const s=document.getElementById('st2-quand').getBoundingClientRect(),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:s.top,b:b.bottom}});
+const anc=await p.evaluate(()=>{const s=document.getElementById('st2-quand'),b=document.querySelector('.st2-barre').getBoundingClientRect();return {s:st2DocY(s)-scrollY,b:b.bottom}});
 ok(anc.s>=anc.b+6&&anc.s<=anc.b+40,'un onglet amène sa rubrique juste sous la barre ('+Math.round(anc.s)+' px, barre jusqu’à '+Math.round(anc.b)+' px)');
 
 // 23. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, le style Apple.

@@ -60504,7 +60504,7 @@ function st2InstrBloc(D){
 function st2FraisBloc(D){
   var R=D.R, RT=D.RT, cv=D.cov;if(!R||!RT)return '';
   var pc=R.brut>0?R.frais/R.brut*100:null;
-  var lec=pc!=null?'Les frais prennent <b class="'+(pc>=20?'st2-dn':'st2-eq')+'">'+st2Pct(pc)+' de ton brut</b> : '+st2M(D.T.length?R.frais/D.T.length:0)+' par trade, '+st2M(RT.contrats?R.frais/R.contrats:0)+' par contrat.'
+  var lec=pc!=null?'Les frais prennent <b class="'+(pc>=20?'st2-dn':'st2-eq')+'">'+st2Pct(pc)+'</b> de ton brut : '+st2M(D.T.length?R.frais/D.T.length:0)+' par trade, '+st2M(RT.contrats?R.frais/R.contrats:0)+' par contrat.'
     :'Ton brut est '+(R.brut<0?'négatif':'nul')+' : les frais ('+st2M(R.frais)+') s’ajoutent à la perte.';
   var cas='<div class="st2-cas"><div class="st2-cas-n">'
     +'<div'+st2Tip('<div class="a2-tt-h"><b>Brut</b></div><div>Le P&amp;L Tradovate avant frais, compte par compte.</div>')+' tabindex="0"><em>Brut</em><b class="'+st2Sgn(R.brut)+'">'+st2M(R.brut,true)+'</b></div><i aria-hidden="true">→</i>'
@@ -60643,7 +60643,7 @@ function st2HorDscBloc(D){
     lec:'Aucun horaire réglé dans ta Discipline : tes '+a2Plur(D.T.length,'trade')+' ne se comparent à aucune fenêtre.',corps:'<div class="st2-bl-pied">'+btn+'<em>Une session, ou tes propres horaires, compte par compte.</em></div>'});
   var pc=H.ins.length/H.n*100, oI=H.oI, oH=H.oH;
   var lec=!H.hors.length?'<b>Tous tes trades</b> sont pris dans tes horaires ('+a2Plur(H.n,'trade')+').'
-    :'<b class="'+(pc>=90?'st2-up':pc>=70?'st2-eq':'st2-dn')+'">'+st2Pct(pc)+' de tes trades</b> sont pris dans tes horaires. Hors horaires : '+a2Plur(oH.n,'trade')+', <b class="'+st2Sgn(oH.net)+'">'+st2M(oH.net,true)+'</b>, contre '+st2M(oI.net,true)+' dedans.';
+    :'<b class="'+(pc>=90?'st2-up':pc>=70?'st2-eq':'st2-dn')+'">'+st2Pct(pc)+'</b> de tes trades sont pris dans tes horaires. Hors horaires : '+a2Plur(oH.n,'trade')+', <b class="'+st2Sgn(oH.net)+'">'+st2M(oH.net,true)+'</b>, contre '+st2M(oI.net,true)+' dedans.';
   var col=function(o,l,cls){return '<div class="st2-ls-c '+cls+'"'+st2Tip(st2LotTip(l,o))+' tabindex="0"><em><i></i>'+l+'</em><b class="'+st2Sgn(o.net)+'">'+(o.n?st2M(o.net,true):'—')+'</b><span>'+(o.n?st2Pct(o.taux)+' gagnés · '+st2M(o.esper,true)+' par trade':'aucun trade')+'</span></div>'};
   var corps='<div class="st2-ls-b st2-hd-b" role="img" aria-label="'+Math.round(pc)+'\u00a0% des trades dans tes horaires"><i class="l" style="width:'+pc.toFixed(1)+'%"></i><i class="s" style="width:'+(100-pc).toFixed(1)+'%"></i></div>'
     +'<div class="st2-ls">'+col(oI,'Dans tes horaires · '+oI.n,'l')+col(oH,'Hors horaires · '+oH.n,'s')+'</div>';
