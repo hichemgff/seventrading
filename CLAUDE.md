@@ -2457,6 +2457,7 @@ resets, activations, HT / TVA, abonnements − / +), **le panier** (une bande pa
 quantité − / +, total) et **les prop firms** (une carte à la couleur de la firme : comptes en cours et leurs états, formule,
 tailles avec prix à code — prix et remise en blanc sur une firme au vert, `--cy-px`). L'ancien thème garde l'ancienne page.
 Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
+La cagnotte des payouts, le plan conseillé et les tranches : voir « Réinvestir ses payouts » plus bas (`reinvest.mjs`).
 **La caisse** (nouveau design, `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
 en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
@@ -2465,6 +2466,67 @@ avec « Voir les prop firms », à droite l'addition (total en or, en €, Compt
 Activations / HT / TVA, durée des abonnements − / +, « Vider le panier »), et « Tout le plan » en
 pied quand il y a plusieurs cycles. Sur mobile l'addition passe au-dessus. L'ancien rendu
 (`sim-tot`, `#sim-panier`) ne sert plus qu'à l'ancien thème (`.sim-v1`).
+
+### Réinvestir ses payouts : la cagnotte, le plan, les tranches (`outils/cycles/reinvest.js` et `reinvest.css`)
+
+Demande de l'utilisateur (13 octobre 2026) : « selon les payouts sortis, des conseils en termes d'investissement et de cycles
+à prendre, et décider combien de pourcentage d'un payout est destiné au réinvestissement, pour adapter les cycles, les
+subdiviser ». Dans la page Cycles (nouveau design seulement ; l'ancien thème n'a rien), dessiné avec elle par `cy2Rendre` :
+`rvHautHTML` avant le pupitre du cycle, `rvTranchesHTML` sous le panier, `rvCouvHTML` dans le pupitre du cycle, `rvLier`
+(gestes). Préfixe `rv`, état `RV` ; identité **bleu d'Apple `#0A84FF`** (= ce qui est mis de côté ; ni or, ni vert, ni rouge).
+- **Ta cagnotte** (`#rv-salle`, pupitre, `data-casse="non"`) : **la part de chaque payout réinvestie** — curseur maison
+  (`role=slider` : flèches, Maj, PageUp / PageDown, Début / Fin, souris ; enregistré au lâcher), − / +, choix 20 / 30 / 50 /
+  75 / 100 % — et **payout par payout** (`rvPayoutsHTML` : un clic sur la part retourne la carte : 0 / 25 / 50 / 75 / 100 %,
+  − / +, « Part globale », Échap) ; le disponible en $ et en € (`jdTaux`), sa formule (mis de côté − payé par la cagnotte),
+  ce que les tranches en réservent, l'exemple du payout moyen, **le rythme réel** (dépenses ÷ payouts) ; le grand livre mois
+  par mois (barres pleines : pour toi vert, mis de côté bleu, dépensé en comptes rouge ; la cagnotte en trait) ; six
+  instruments ; **le grand livre** mouvement par mouvement (`#rv-livre`, « Repartir de zéro » → `jdConfirmer`, « Reprendre
+  tout l'historique »).
+- **La cagnotte est une enveloppe** (`rvLivre`) : dans l'ordre des dates (un même jour, le payout d'abord), chaque payout du
+  registre (`accounting.payouts`, **le reçu**) y verse reçu × part ; chaque dépense de prop firm (compte, reset, activation,
+  abonnement : `rvNature`) y puise ; vide, la dépense est avancée « de ta poche » et la cagnotte reste à 0 (elle ne doit
+  rien). **Hors cagnotte** : plateformes, données, formation (mots du libellé, ou ligne sans firme ni compte), l'achat payé
+  avec le solde d'un financé (`payeSolde`), tout ce qui précède le premier payout (ou la date « repartir de zéro »). Une
+  ligne = un mouvement : rien n'est compté deux fois.
+- **Les conseils** (`rvHisto`, `rvPlanCalc`, `rvRaisons` — une lecture de l'historique réel, jamais une prédiction ni un %
+  de chances) : firme par firme, challenges validés (passés ou devenus financés) / cramés / en cours, délai création →
+  verdict, payouts reçus et dépenses ; un score interne (réussite et reçu ÷ dépensé, ramenés vers la moyenne du trader tant
+  que l'échantillon est court : (validés + 2 g) / (terminés + 2), (reçu + 300 × son rapport moyen) / (dépensé + 300)) ;
+  **verdicts** (`rvVerdict`) : **À privilégier** (un payout et reçu ≥ dépensé, ou ≥ 3 terminés à un taux ≥ max(30 %, sa
+  moyenne) — et score ≥ 0,98), **À écarter** (≥ 3 terminés sans validé ni payout, ou taux ≤ max(15 %, moitié de sa moyenne)
+  avec reçu < 30 % du dépensé), Peu d'historique (< 3 terminés, aucun payout), Dans ta moyenne, Jamais essayée. **Base
+  prudente** tant que l'historique est court (moins de 4 challenges terminés, sauf 1 payout et 2 terminés) : réserve de
+  30 %, 50K au plus au meilleur prix pour 1 000 $ de drawdown, 3 comptes au plus par tranche, les firmes où il a réussi
+  puis les mieux notées du comparateur qu'il n'a jamais essayées.
+- **Le plan proposé** (`#rv-plan`) : libre = disponible − ce que les tranches réservent ; réserve = min(libre, disponible ×
+  réserve) (20 % par défaut ; 10 / 20 / 30 %) ; le reste s'engage. Une firme si la somme est courte, une 2ᵉ si elle paie 3
+  comptes de la 1ʳᵉ et que son score fait ≥ 70 % du sien, une 3ᵉ si elle en paie 10 ; parts selon le score. Chez chacune
+  (`rvChoix`) : sa meilleure taille (≥ 3 terminés, au-dessus de sa moyenne), sinon l'habituelle, sinon le 50K — chez une firme
+  où il n'a jamais pris cette taille mais en a validé une autre, celle-là — ramenée plus petite si elle ne tient pas dans la
+  somme ; la formule qu'il connaît (`acc.cpf.p`), sinon la moins chère. **Plafonds de comptes du comparateur**
+  (`comptesMax` : « 20 PA max », « 5 simultanés »… moins ses comptes actifs `simParc` et ceux déjà réservés ; une firme au
+  plafond est laissée de côté et dite). **Tarif de pack** (`prix5` dès `SIM_PACK` comptes d'une taille dans une tranche,
+  comme `panierCalc` : le total d'une tranche est celui du cycle créé). Puis **1 à 4 tranches** (3 par défaut) d'un coût
+  proche : la première maintenant, les suivantes espacées de **la médiane de ses délais de verdict** (3 au moins, bornée à 5 –
+  30 jours ; sinon 14), jamais un samedi ni un dimanche (`rvPlus`) ; un plan récent se poursuit (numérotation, la suite attend
+  le verdict de la dernière tranche). « Pourquoi ce plan » : une phrase chiffrée par conseil ; la phrase en tête (`rvPhrase`) ;
+  « Et si ton prochain payout était de… » (simulation : rien ne se crée) ; « Créer la tranche N » / « Créer les N tranches »
+  (`rvCreer`, `jdConfirmer`) → des cycles comme les autres, plus `rv` (un « Cycle 1 » vide devient la tranche 1). **Ce que tes
+  payouts te permettent** (`#rv-perm`) : par firme le verdict, ses faits, son compte et combien la somme en paie (×N) ; les
+  firmes jamais essayées repliées. Le plan se replie en une bande (`RV.plie`, `localStorage` `jd-rv`).
+- **Tes tranches** (`#rv-tr`) : la frise (Ouvrir, « C'est acheté » → une dépense par compte en comptabilité, marquée `rv`,
+  Clore / Rouvrir) ; une dépense de la même firme, à un prix proche (± 20 % ou le prix public), datée du jour de la tranche ou
+  après, vaut un compte acheté (`rvTranchesCalc` : celles marquées pour la tranche d'abord, chaque dépense une seule fois) ;
+  ce qui reste à acheter reste **réservé** dans la cagnotte. **Scinder** le cycle affiché en 2 à 4 tranches (aperçu au coût
+  réel, avec le surcoût quand le pack ne joue plus), **Fusionner** des cycles (aperçu ; le nom d'avant la scission revient),
+  l'interrupteur maison « payé par ta cagnotte » sur n'importe quel cycle.
+- **Données** : `data.reinvest = {v:1, pct, parPayout:{id du payout: part}, depuis, reserve, tranches, maj}` — sans réglage
+  rien n'est écrit (30 % affiché « part par défaut ») ; un cycle du plan, scindé ou payé par la cagnotte porte `rv = {grp, t,
+  quand, cree, cagnotte, fait}` ; une dépense créée par « C'est acheté », `rv` = l'id de son cycle.
+- **À valider avec l'utilisateur** (valeurs de départ) : part de 30 %, réserve de 20 % (30 % en base prudente), 3 tranches,
+  14 jours sans délai connu (5 – 30), 3 comptes par tranche en base prudente, les seuils des verdicts et du score, `comptesMax`
+  lu comme un plafond du plan, les mots qui mettent une dépense hors cagnotte, la tolérance de prix (± 20 %).
+Injecté par `python3 outils/comparateur/injecte.py` (juste après `cycles.*`). Test : `reinvest.mjs` (et 390 844, 360 740).
 
 ## Tests
 
@@ -2484,6 +2546,7 @@ node commu.mjs 1440 900   # Communauté : rubriques et couleurs, pupitre sans mo
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node cycles.mjs          # la page Cycles en salle de contrôle : pupitre, panier, cartes des prop firms
+node reinvest.mjs 1440 900 # réinvestir ses payouts (Cycles) : la cagnotte exacte sur des données construites (hors cagnotte, avant le premier payout), la part globale (choix, clavier, souris) et payout par payout, le grand livre (repartir de zéro), les verdicts (la firme qui réussit en tête, celle qui échoue écartée, sa taille), le plan (réserve, plafonds du comparateur, tarif de pack, tranches au rythme de ses verdicts, jamais un week-end), simulation, créer les tranches, achats lus en comptabilité, « C'est acheté », clore, scinder et fusionner (au coût réel), payer un cycle par la cagnotte, base prudente, sans payout, mouvement réduit, ancien thème ; rien de natif, aucun title, rien qui déborde, cibles de 40 px (et 390 844, 360 740)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes, groupe Live titré « Live » (et 390 844)
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
