@@ -32,9 +32,7 @@ html.v2 :is(
   .cpf-zone .cpx-px em,.cpx-px em,.cpx-tl-h em,.cpx-gc-h em.cpx-gc-p,.cpx-cw-o-p em,
   .cpx-c-s i.cpf-ddt.dd-static,.cpx-gc-dd i.cpf-ddt.dd-static,.cpx-fm-t i.cpf-ddt.dd-static,.cpx-ddt-h i.cpf-ddt.dd-static,
   .cpf-zone .cpx-sty-c.ok .cpx-sty-i,.cpx-pf span.cpx-pf-l,.cpf-zone .ok i,#view-comparateur .ok>i,
-  #cm .cc-sens.l,#cm .cc-mb-top,
   #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p,
-  #cp-g .cp-etat.ok,#cp-m .cp-etat.ok,
   #view-admin .adm-ec.up
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 /* les mêmes avec une bordure : le liseré passe par la bordure */
@@ -42,11 +40,11 @@ html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.ok,.cpf-pill.ok,
   #st2 .st2-live,#view-admin .adm-live,#view-admin .cpf-adm-n,
   #vt-host .vt-mb.top,#acc2 .vt-mb.top,
-  #cm .cm-serie,.cpt-bd.ok,.cpt-bd.ok.vif
+  .cpt-bd.ok,.cpt-bd.ok.vif
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:none!important}
 html.v2 :is(#view-admin .adm-live,#view-admin .cpf-adm-n
 ,#vc#vc#vc#vc){color:var(--v-txt)!important}
-html.v2 :is(.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,#cm .cm-serie,
+html.v2 :is(.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,
   .cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* une tuile d'icône à la teinte de son ton (--t = r,g,b) : le certificat dans sa couleur */
@@ -59,21 +57,15 @@ html.v2 :is(
   .cpt-pill.ko,.acc-grp-e em.blown,.cpt-sec-h .acc-grp-e em.blown,
   .cpx-c-s i.cpf-ddt.dd-trail,.cpx-gc-dd i.cpf-ddt.dd-trail,.cpx-fm-t i.cpf-ddt.dd-trail,.cpx-ddt-h i.cpf-ddt.dd-trail,
   .cpf-zone .cpx-sty-c.bad .cpx-sty-i,.cpf-zone .bad i,
-  #cm .cc-sens.s,#view-sim .pf2-chips i.x,
-  #cp-g .dep em,#cp-m .dep em,#cp-m .cp-cmp.ko,#cp-g .cp-cmp.ko,#cp-g .cp-etat.ko,#cp-m .cp-etat.ko,
+  #view-sim .pf2-chips i.x,
   #view-admin .adm-ec.dn
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
-  .cpt-bd.ko,#cp-g .cp-stp.crame,#cp-g .cp-stp.crame.lie
+  .cpt-bd.ko
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:none!important}
-html.v2 :is(.cpt-bd.ko .cpt-bd-i,.cpt-bd.ko .cpt-bd-d,.cpf-pill.bad,#cp-g .cp-stp.crame
+html.v2 :is(.cpt-bd.ko .cpt-bd-i,.cpt-bd.ko .cpt-bd-d,.cpf-pill.bad
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
-/* la bascule Dépenses / Payouts du centre d'ajout */
-html.v2 :is(.cpa:not(.pay) .cpa-mode button.on
-,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
-html.v2 :is(.cpa.pay .cpa-mode button.on
-,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 
 /* ── 2. Les barres au trait (vert) ── */
 html.v2 :is(
@@ -128,7 +120,6 @@ html.v2 :is(.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd 
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;background-image:none!important;box-shadow:none!important}
 html.v2 :is(
   .cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
-  #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
   #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,
   #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
@@ -206,8 +197,6 @@ html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,
 /* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
 html.v2 :is(#mt-lance .mt-l-i
 ,#vc#vc#vc#vc)::after{background:var(--ve-p)!important;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(48,209,88,.45)!important}
-html.v2 :is(#soc-host .cc-j.auj
-,#vc#vc#vc#vc)::after{background:var(--v-net)!important}
 html.v2 :is(#eq .eq-cpt .v
 ,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
 /* les légendes qui suivent leurs barres au trait : guide (objectif / drawdown), statistiques (par prop firm) */
@@ -292,7 +281,7 @@ html.v2 :is(.cpx-ddv circle.pt
 html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i
 ,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#30D158!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 /* étiquettes et compteurs : du verre sombre, texte clair ; le « J-1 » d'une promo qui finit, en orange */
-html.v2 :is(.cpf-zone .bas em,.cpa-tabs em,#dsc-cfg .dsc-ap-gh em
+html.v2 :is(.cpf-zone .bas em,#dsc-cfg .dsc-ap-gh em
 ,#vc#vc#vc#vc){background:rgba(255,255,255,.07)!important;background-image:none!important;color:#EDEDF0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important}
 html.v2 :is(.cpf-promo-band>b
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.2),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%)!important;color:#FFB66B!important;box-shadow:inset 0 0 0 1px rgba(255,159,67,.55)!important}
@@ -311,16 +300,9 @@ html.v2 :is(.ab-hp>i.ab-hp-t
 ,#vc#vc#vc#vc){background:var(--ch-lv)!important;box-shadow:0 0 0 2px #141416!important}
 html.v2 :is(.cpt-pc>i.cpt-pc-v
 ,#vc#vc#vc#vc)::after{background:var(--cs,var(--ch-v))!important;border-color:#141416!important}
-html.v2 :is(#cp-m .cp-mo.auj .cp-mo-l,#cp-g .cp-mo.auj .cp-mo-l
-,#vc#vc#vc#vc)::after{background:var(--ve-p)!important}
 /* les anneaux encore blancs : la réussite de la comptabilité, l'illustration d'un lot vide (en gris discret) */
-html.v2 :is(.cp-anneau circle.v
-,#vc#vc#vc#vc){stroke:var(--ve-an)!important;filter:none!important}
 html.v2 :is(.cpa-lot-vide svg circle
 ,#vc#vc#vc#vc){stroke:rgba(255,255,255,.18)!important}
-/* l'état d'un mois à zéro : orange */
-html.v2 :is(.cp-etat:not(.ok):not(.ko)
-,#vc#vc#vc#vc){color:#FF9F43!important;background:rgba(255,159,67,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,159,67,.4)!important}
 /* aujourd'hui (calendrier, accueil) et la période choisie (objectifs, Discipline) : le vert profond, plus de disque blanc */
 html.v2 :is(#dsc .dsc-j.sel
 ,#vc#vc#vc#vc)::after{background:var(--ve-p)!important}
@@ -331,15 +313,6 @@ html.v2 :is(#mt .mt-ses-now>em
 ,#vc#vc#vc#vc){background:var(--mt-c,#C2B5FD)!important;color:#0d0d10!important}
 html.v2 :is(#mt .mt-etat.avant>i,#mt .mt-etat.nuit>i
 ,#vc#vc#vc#vc){background:rgba(255,255,255,.28)!important;box-shadow:none!important}
-/* la Communauté : l'histogramme du profil, l'événement en cours du pouls */
-html.v2 :is(#cm .cm-histo-b>div>i
-,#vc#vc#vc#vc){background:var(--vb-f)!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important;opacity:1!important}
-html.v2 :is(#cm .cm-histo-b>div>i.der
-,#vc#vc#vc#vc){background:var(--ch-lv)!important;box-shadow:none!important}
-html.v2 :is(#cm .cm-histo-b>div>i.zero
-,#vc#vc#vc#vc){background:rgba(255,255,255,.1)!important;box-shadow:none!important}
-html.v2 :is(#cm .cm-pouls-pts>i.on
-,#vc#vc#vc#vc){background:var(--ct,#4D9DFF)!important}
 
 /* ── 11. Sur un fond vert sombre (ou rouge), le contenu est blanc (choix de l'utilisateur : « quand il y a le fond vert
    sombre, pas besoin de mettre le texte ou l'icône en vert aussi — mets-le en blanc pour que ça ressorte mieux, sinon ça
@@ -351,12 +324,10 @@ html.v2 :is(
   #acc2 .a2-st.vert b.a2-nb,#acc2 .a2-st.vert dd,#acc2 .a2-st.rouge b.a2-nb,#acc2 .a2-st.rouge dd,#acc2 .a2-st.reu .a2-st-r b,
   #view-home .hn-eq-c span svg,
   #view-sim .pf2-step>button,
-  #cm .cm-serie svg,
   .cpf-zone .cpf-alert.bad b,.cpf-zone .cpf-alert.ok b,.cpf-zone .cpf-pc .ok b,.cpf-zone .cpf-pc .bad b,.cpf-zone .cpf-pc .ok svg,.cpf-zone .cpf-pc .bad svg,
   #view-comparateur .ok>svg.cpx-gi,#view-comparateur .bad>svg.cpx-gi,.cpf-zone .cpx-gc-v .cpx-ic,
   #eq .eq-etat.n2,#eq .eq-n.n2.on,#eq .eq-n.n2.on span,
   #vt-host .a2-ce>b,#acc2 .a2-ce>b,
-  #cp-g .cp-stp:is(.paye,.valide),#cp-g .cp-stp:is(.paye,.valide) :is(svg,span),#cp-m .cp-stp:is(.paye,.valide),#cp-m .cp-stp:is(.paye,.valide) :is(svg,span),
   #view-comparateur :is(.ok,.bad)>i svg.cpx-gi,.cpf-zone :is(.ok,.bad)>i svg.cpx-gi
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* « Mode boss », posé dans sa zone teintée : un gris clair */

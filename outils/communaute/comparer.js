@@ -17,7 +17,12 @@
    Les choix (déplié, mode) se gardent par trader pendant la visite (CC).
 
    Classement : podium (médailles d'or, d'argent, de bronze), rangs, ta place.
-   Couleurs et nombres seulement : aucun montant n'est affiché. ═══ */
+   Couleurs et nombres seulement : aucun montant n'est affiché.
+
+   Au style d'Apple (13 octobre 2026) : plus de violet ni de lavande, plus de mot
+   géant, de sol ni de halo dans la tête (le mot géant reste au pupitre du haut) ;
+   la couleur d'un trader ne sert plus qu'à sa pastille de légende et au graphique.
+   ═══ */
 var CC={ouv:{},mode:{},communs:false,jour:null,centrer:true,critere:'pay',clTout:false};
 /* Une couleur par trader, du bleu au magenta, et l'argent : ni vert, ni rouge,
    ni or, ni turquoise. Les premières sont les plus éloignées les unes des autres. */
@@ -170,12 +175,10 @@ function ccTeteHTML(D,iso,Ts,communes){
   var nTr=Ts.reduce(function(s,T){return s+T.g.length},0), nC=Ts.reduce(function(s,T){return s+T.comptes.length},0);
   var moi=Ts.some(function(T){return T.moi});
   var k=function(v,l){return '<div class="cc-k"><b>'+v+'</b><span>'+l+'</span></div>'};
-  return '<section class="cc-tete" onmousemove="ccHalo(event,this)">'
-    +'<div class="cc-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i></div>'
-    +'<span class="cc-mot" aria-hidden="true">'+dt.getDate()+'</span>'
+  return '<section class="cc-tete">'
     +'<div class="cc-tete-h">'
       +'<div class="cc-tete-t">'
-        +'<span class="cc-sur">'+(auj?'<i class="cc-live" aria-hidden="true"></i>Aujourd’hui · ':'')+'Comparer les séances</span>'
+        +'<span class="cc-sur">'+(auj?'Aujourd’hui · ':'')+'Comparer les séances</span>'
         +'<h2>'+esc(titre)+' <span>'+dt.getFullYear()+'</span></h2>'
         +'<p>'+(Ts.length>=2?'<b class="cc-commun">Jour commun</b>'+ccPileHTML(Ts)+esc(ccS(Ts.length,'trader'))+' ont partagé leurs trades'+(moi?', toi compris':'')+'.'
           :(moi?'Tu es seul à avoir partagé tes trades ce jour-là.':'Un seul trader a partagé ses trades ce jour-là.'))+'</p>'
@@ -186,16 +189,10 @@ function ccTeteHTML(D,iso,Ts,communes){
     +ccRailHTML(D,iso,communes)
   +'</section>';
 }
-/* Les avatars du jour, empilés, chacun cerclé de sa couleur. */
+/* Les avatars du jour, empilés (séparés d'un filet sombre, sans anneau de couleur). */
 function ccPileHTML(Ts){
-  return '<span class="cc-pile" aria-hidden="true">'+Ts.slice(0,5).map(function(T){return '<span style="--c:'+T.c+'">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'}).join('')
+  return '<span class="cc-pile" aria-hidden="true">'+Ts.slice(0,5).map(function(T){return '<span>'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'}).join('')
     +(Ts.length>5?'<em>+'+(Ts.length-5)+'</em>':'')+'</span>';
-}
-function ccHalo(e,el){
-  if(ccCalme())return;
-  var r=el.getBoundingClientRect();if(!r.width)return;
-  el.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));
-  el.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3));
 }
 function ccRailHTML(D,iso,communes){
   var moi=currentUser&&currentUser.uid, auj=todayISO();
@@ -297,7 +294,7 @@ function ccTraderHTML(T,B,iso,i){
   return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+i+'">'
     +'<h3 class="cc-tr-h"><button type="button" class="cc-tr-b" id="cc-b-'+h+'" aria-expanded="'+ouv+'" aria-controls="cc-p-'+h+'" onclick="ccBasculer(this)">'
       +'<span class="cc-qui"><span class="cc-av-w">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'
-        +'<span class="cc-qui-t"><b><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+'</b>'
+        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+'</b>'
         +'<small>'+esc(meta)+'</small><small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'</small></span></span>'
       +ccFriseHTML(T,B)
       +'<span class="cc-chif"><span><b>'+nC+'</b>'+(nC>1?'comptes':'compte')+'</span><span><b>'+nT+'</b>'+(nT>1?'trades':'trade')+'</span></span>'
@@ -619,7 +616,7 @@ function ccCineTouche(e){
   }
 }
 
-/* ═══ Les vraies bougies : la bulle dit les copies, une étiquette « ×N » les marque ═══ */
+/* ═══ Les vraies bougies : la bulle dit les copies (plus d'étiquette « ×N » sur le graphique) ═══ */
 async function scMonter(el){
   var id=el.dataset.sgc, iso=el.dataset.iso, E=rpEtat[id];
   if(!E||!E.l||!E.l.length)return;
@@ -646,8 +643,8 @@ async function scMonter(el){
       +'<em>'+tvPts(pts)+' pts · '+tvDuree(t.sec)+'</em></div>';
   });
   G.T=T;G.tz=(E.l[0]&&E.l[0].tz)||'Europe/Paris';G.iso=iso;G.n=G.barres.length;
-  // Le réticule au violet de Comparer (celui de la fiche reste doré).
-  try{var rv={color:'rgba(196,150,255,.5)',width:1,style:3,labelBackgroundColor:'#2B1F3D'};G.chart.applyOptions({crosshair:{vertLine:rv,horzLine:rv}})}catch(_){}
+  // Le réticule : le gris plein d'Apple, l'étiquette sur une pastille grise.
+  try{var rv={color:'#5A5A61',width:1,style:0,labelBackgroundColor:'#3A3A3C'};G.chart.applyOptions({crosshair:{vertLine:rv,horzLine:rv}})}catch(_){}
   scGraphes[id]=G;
   scMaj(id);
 }
@@ -746,9 +743,7 @@ function ccClSousC(x,crit){
 function ccClTeteHTML(P,crit,L,classes){
   var moi=L.find(function(x){return x.moi});
   var seg=function(cle,v,lib,on,clic){return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-focus="'+cle+'-'+v+'" onclick="'+clic+'">'+lib+'</button>'};
-  return '<section class="cc-tete cc-cl-tete" onmousemove="ccHalo(event,this)">'
-    +'<div class="cc-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i></div>'
-    +'<span class="cc-mot" aria-hidden="true">Podium</span>'
+  return '<section class="cc-tete cc-cl-tete">'
     +'<div class="cc-tete-h">'
       +'<div class="cc-tete-t"><span class="cc-sur">Classement</span>'
         +'<h2>'+(crit==='verts'?'Qui aligne le plus de jours verts':'Qui encaisse le plus de payouts')+'</h2>'
@@ -797,7 +792,7 @@ function ccPodiumHTML(top,crit){
       +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x,crit))+'</span>'
       +'<span class="cc-pod-s">'+esc(ccClSous(x,crit))+'</span>'
       +ccBandeHTML(x.bande,'pod')
-      +'<span class="cc-pod-m" aria-hidden="true"><span>'+pos+'</span></span>'
+      +'<span class="cc-pod-m" aria-hidden="true"></span>'
     +'</button>';
   }).join('')+'</section>';
 }
@@ -809,7 +804,7 @@ function ccClLigneHTML(x,crit){
     +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x,crit))+'</span>'
     +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x,crit))+'</span><span class="c">'+esc(ccClSousC(x,crit))+'</span></span>'
     +ccBandeHTML(x.bande,'l')
-    +'<span class="cc-cl-se">'+(x.serie>=2?'<i aria-hidden="true"></i><span class="l">'+x.serie+' verts d’affilée</span><span class="c">'+x.serie+' d’affilée</span>':'')+'</span>'
+    +'<span class="cc-cl-se">'+(x.serie>=2?(typeof jdSF==='function'?jdSF('flame'):'')+'<span class="l">'+x.serie+' verts d’affilée</span><span class="c">'+x.serie+' d’affilée</span>':'')+'</span>'
   +'</button></li>';
 }
 function ccClRangsHTML(reste,autres,crit,P){
