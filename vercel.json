@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/explique.js": { "maxDuration": 30 }
+  },
   "redirects": [
     { "source": "/before30", "destination": "https://before30-seven.vercel.app/", "permanent": false },
     { "source": "/before30/:chemin*", "destination": "https://before30-seven.vercel.app/:chemin*", "permanent": false }
