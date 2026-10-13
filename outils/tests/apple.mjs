@@ -138,7 +138,10 @@ for(const [nom,js] of etats){
         const plein=!(e.textContent||'').trim()&&!e.querySelector('svg,img');
         if(rond&&(bg.t==='v'||bg.t==='r'))note('accent',e,'point '+(bg.t==='v'?'vert':'rouge')+' (état)','');
         else if(plein&&(q.width<=34||q.height<=34)){if(bg.a<.88)note('translucide',e,(bg.t==='c'?'barre colorée':'barre '+(bg.t==='v'?'verte':'rouge'))+' translucide '+bg.a.toFixed(2),'')}
-        else if((bg.t==='v'||bg.t==='r')&&q.width>14)note('accent',e,'fond '+(bg.t==='v'?'vert':'rouge')+(bg.a<.88?' translucide':''),(e.textContent||'').trim())}
+        else if((bg.t==='v'||bg.t==='r')&&q.width>14){
+          // l'étiquette pleine d'une valeur (la dernière valeur d'une courbe, façon Bourse) : un chiffre blanc sur le vert d'un gain
+          const val=/^[+−-]?\$?[\d.,]+\s?[kKM%]?$/.test((e.textContent||'').trim());
+          if(!(val&&bg.a>=.88))note('accent',e,'fond '+(bg.t==='v'?'vert':'rouge')+(bg.a<.88?' translucide':''),(e.textContent||'').trim())}}
       // pseudo-éléments : liserés, lueurs, crans
       for(const ps of ['::before','::after']){const t=getComputedStyle(e,ps);if(!t||t.content==='none'||t.display==='none')continue;
         const w=parseFloat(t.width)||0,h=parseFloat(t.height)||0;
