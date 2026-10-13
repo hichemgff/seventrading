@@ -125,11 +125,14 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 .cm-menu-b{border-color:transparent;background:transparent;box-shadow:none}
 .cm-menu-b svg{width:19px;height:19px}
 /* le menu : le verre épais d'Apple */
+/* (plein : posé dans le bouton « ⋯ », que la règle des menus d'apple.css habille déjà de verre, le flou du dessous ne passerait pas) */
 .cm-menu-l{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:210px;padding:6px;border-radius:16px;display:none;flex-direction:column;
-  background:rgba(30,30,32,.92);border:0;box-shadow:none;-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
+  background:#262628;border:0;box-shadow:none}
 .cm-menu.on .cm-menu-l{display:flex;animation:cm-pop .2s var(--cm-doux);transform-origin:top right}
 .cm-menu-l button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;border:0;background:none;font-size:14px;color:#fff;text-align:left}
 .cm-menu-l button:hover,.cm-menu-l button:focus-visible{background:rgba(255,255,255,.1)}
+/* la ligne qui a le focus se surligne en gris, comme dans les menus d'Apple (pas d'anneau) */
+#view-commu .cm-menu-l button:focus-visible{outline:none!important}
 .cm-menu-l button svg{width:16px;height:16px;color:var(--cm-mu)}
 /* détruire : le rouge d'Apple des actions destructrices */
 .cm-menu-l button.ko{color:#FF453A}.cm-menu-l button.ko svg{color:#FF453A}
@@ -151,7 +154,7 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 .cm-act{position:relative;border-radius:18px;padding:16px 16px 12px;background:rgba(118,118,128,.12);border:0;box-shadow:none}
 .cm-act-h{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px}
 .cm-act-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-act-ic svg{width:17px;height:17px}
+.cm-act-ic svg{width:20px;height:20px}
 .cm-act-h>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cm-act-h b{font-size:16px;font-weight:600;line-height:1.3;color:#fff;letter-spacing:-.01em}
 .cm-act-h span{font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -410,7 +413,7 @@ html.sf-bloque{overflow:hidden}
 .cm-ex li{display:flex;align-items:center;gap:12px;padding:9px 0;animation:cm-monte .5s var(--cm-doux) both;animation-delay:calc(var(--k)*60ms)}
 .cm-ex li+li{border-top:1px solid var(--cm-ln)}
 .cm-ex-i{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-ex-i svg{width:16px;height:16px}
+.cm-ex-i svg{width:21px;height:21px}
 .cm-ex-t{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.4;color:var(--cm-mu)}
 .cm-ex-t b{color:#fff;font-weight:600}
 .cm-ex-t a{color:var(--cm-tx);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
@@ -460,7 +463,7 @@ html.sf-bloque{overflow:hidden}
 .cm-pa-t{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:18px;font-weight:650;line-height:1.3;letter-spacing:-.015em;color:#fff;cursor:pointer;border-radius:6px}
 .cm-pa-t:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:4px}
 .cm-pa-ic{flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pa-ic svg{width:15px;height:15px}
+.cm-pa-ic svg{width:18px;height:18px}
 .cm-pa-p{margin:0 0 14px;font-size:14px;line-height:1.55;color:rgba(235,235,245,.86);white-space:pre-wrap;overflow-wrap:anywhere}
 .cm-pa-k{grid-template-columns:1.4fr 1fr 1fr 1fr .9fr;margin:0 0 10px}
 .cm-pa-k.sans-r{grid-template-columns:1.4fr 1fr 1fr 1fr}
@@ -497,7 +500,7 @@ html.sf-bloque{overflow:hidden}
 .cm-rec-l{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:11px 0}
 .cm-rec-l+.cm-rec-l{border-top:1px solid var(--cm-ln)}
 .cm-rec-i{grid-row:1/3;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-rec-i svg{width:17px;height:17px}
+.cm-rec-i svg{width:20px;height:20px}
 .cm-rec-n{font-size:13.5px;color:var(--cm-tx)}
 .cm-rec-l>b{grid-row:1/3;grid-column:3;font-size:16px;font-weight:650;color:#fff;text-align:right}
 .cm-rec-l>em{grid-column:2;font-style:normal;font-size:12px;color:var(--cm-mu)}
@@ -532,7 +535,7 @@ html.sf-bloque{overflow:hidden}
 /* Un profil privé, vu par les autres */
 .cm-pf-prive{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 24px 30px}
 .cm-pf-cad{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pf-cad svg{width:28px;height:28px}
+.cm-pf-cad svg{width:32px;height:32px}
 .cm-pf-prive>b{font-size:18px;font-weight:650;color:#fff}
 .cm-pf-prive>p{margin:0;max-width:420px;font-size:14px;line-height:1.55;color:var(--cm-mu)}
 .cm-pf-prive-k{display:flex;gap:30px;margin:6px 0 8px}

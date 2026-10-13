@@ -60,7 +60,7 @@ html.v2 :is(#soc-host .cc,#wow-cine.cc-cine) :focus-visible{outline:2px solid rg
 #soc-host .cc-vide b{font-size:16px;font-weight:600;color:#fff}
 #soc-host .cc-vide p{max-width:460px;color:var(--cc-mute);font-size:13px}
 #soc-host .cc-vide-i{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;color:#fff;margin-bottom:4px;background:var(--cc-tuile)}
-#soc-host .cc-vide-i .cci{width:24px;height:24px}
+#soc-host .cc-vide-i .cci{width:27px;height:27px}
 
 /* ══ La tête de la page : une plaque de verre (le mot géant reste au pupitre du haut, le seul de la page) ══ */
 #soc-host .cc-tete{position:relative;border-radius:24px;padding:22px 24px 16px;border:1px solid var(--cc-filet);background:var(--cc-verre);box-shadow:none}
@@ -230,9 +230,13 @@ html.v2 :is(#soc-host,#wow-cine) :is(.cc-rp-go,.cc-vit button,.cc-rp-x,.cc-rp-pe
 /* Le graphique en bougies : la carte de verre du site, le contrat en pastille grise */
 html.v2 :is(#soc-host,#wow-cine) .sg.sg-com{margin:0!important;border-radius:18px!important;
   background-image:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01) 30%,rgba(255,255,255,.015))!important}
+html.v2 :is(#soc-host,#wow-cine) .sg.sg-com::before{display:none!important}
 html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-sym{color:#fff!important;background:#2C2C2E!important;box-shadow:none!important}
 html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-pied em a:hover{color:#fff!important;border-bottom-color:rgba(255,255,255,.5)!important}
 #soc-host .cc .rp-block .sc-repli{margin:0;border-radius:18px}
+/* l'état du graphique (« tracé simplifié ») est une information, pas une perte : en gris ; l'ancien tracé en traits pleins */
+html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-etat.ko{color:rgba(235,235,245,.6)!important}
+:is(#soc-host,#wow-cine) .sc-repli .tv-plot svg line[opacity]{opacity:1}
 
 /* Les trades sous le graphique */
 #soc-host .cc-tl{margin-top:10px;border-radius:16px;overflow:hidden;background:rgba(118,118,128,.1);box-shadow:none}
@@ -258,6 +262,7 @@ html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-pied em a:hover{color:#fff!impor
 #soc-host .cc-sec{position:relative;overflow:hidden;border-radius:22px;padding:18px 20px 20px;border:1px solid var(--cc-filet);background:var(--cc-verre);box-shadow:none}
 #soc-host .cc-sec-h{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
 #soc-host .cc-sec-i{flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cc-tuile)}
+#soc-host .cc-sec-i .cci{width:22px;height:22px}
 #soc-host .cc-sec-h h3{font-size:16px;font-weight:650;color:#fff}
 #soc-host .cc-sec-h p{margin-top:2px;font-size:12.5px;color:var(--cc-mute)}
 #soc-host .cc-sec-vide{padding:14px 16px;border-radius:14px;font-size:13px;color:var(--cc-mute);background:var(--cc-remp)}
@@ -335,6 +340,7 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 #soc-host .cc-moi-t b{font-size:13.5px;font-weight:600;color:#fff}
 #soc-host .cc-moi-t em{font-style:normal;font-size:12px;color:var(--cc-body)}
 #soc-host .cc-moi-i{flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cc-tuile)}
+#soc-host .cc-moi-i .cci{width:22px;height:22px}
 /* La médaille du classement : frappée d'or, d'argent ou de bronze (l'un des rares ors permis), sans halo. */
 #soc-host .cc-med{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
   font-size:14px;font-weight:700;line-height:1;color:#fff;background:#3A3A3C;box-shadow:none}
@@ -369,9 +375,9 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 #soc-host .cc-pod-m{position:relative;display:block;width:100%;height:var(--cc-hm,80px);margin-top:10px;border-radius:18px 18px 8px 8px;
   background:rgba(118,118,128,.14);box-shadow:none;transform-origin:bottom;animation:cc-marche .7s cubic-bezier(.32,.72,0,1) both}
 @keyframes cc-marche{from{transform:scaleY(.2);opacity:0}to{transform:none;opacity:1}}
-#soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:124px;background:rgba(118,118,128,.2)}
-#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:94px}
-#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:72px}
+#soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:96px;background:rgba(118,118,128,.2)}
+#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:72px}
+#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:54px}
 #soc-host .cc-pod-c.moi .cc-pod-m{background:rgba(118,118,128,.28)}
 /* La bande des jours : couleurs seulement (vert, rouge, la case grise sans séance, un point blanc les jours de payout) */
 #soc-host .cc-bd{display:inline-flex;align-items:flex-end;gap:2px;height:20px}
@@ -483,7 +489,7 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
   #soc-host .cc-pod-v b{font-size:22px}
   #soc-host .cc-pod-c.p1 .cc-pod-v b{font-size:26px}
   #soc-host .cc-pod-s,#soc-host .cc-pod-c .cc-bd{display:none}
-  #soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:100px}#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:76px}#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:60px}
+  #soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:78px}#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:58px}#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:44px}
   #wow-cine .cc-cine-hd{flex-wrap:wrap}
   #wow-cine .cc-cine-t{flex:1 1 calc(100% - 64px)}
   #wow-cine .cc-cine-k{align-items:flex-start;margin-right:auto}

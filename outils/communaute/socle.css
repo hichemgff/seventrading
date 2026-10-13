@@ -147,7 +147,7 @@
 .cm-vide b{font-size:17px;font-weight:600;color:#fff}
 .cm-vide>span:not(.cm-vide-i){font-size:13.5px;line-height:1.5;color:var(--cm-mu);max-width:380px;margin-bottom:10px}
 .cm-vide-i{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;margin-bottom:6px;color:#fff;background:var(--cm-tuile);border:0}
-.cm-vide-i svg{width:28px;height:28px}
+.cm-vide-i svg{width:32px;height:32px}
 .cm-vide-l{margin:0;padding:18px 4px;text-align:center;font-size:13.5px;color:var(--cm-mu)}
 /* Le squelette du chargement : le gris d'Apple qui palpite doucement (plus de reflet qui balaie). */
 .cm .sq{display:block;border-radius:8px;height:12px;background:var(--cm-remp);animation:cm-palpite 1.4s ease-in-out infinite alternate}
@@ -158,7 +158,7 @@
 .cm-alerte b{font-size:14.5px;font-weight:600;color:#fff}
 .cm-alerte span:not(.cm-alerte-i){font-size:13px;color:var(--cm-mu)}
 .cm-alerte-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-alerte-i svg{width:18px;height:18px}
+.cm-alerte-i svg{width:21px;height:21px}
 
 /* ═══ LE PUPITRE « EN DIRECT » ═══ */
 .cm-seuil{container-type:inline-size;container-name:cmseuil;position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:26px;padding:24px 26px 0;
@@ -240,14 +240,14 @@
 .cm-pouls-e.entre{animation:cm-pouls-in .5s var(--cm-doux)}
 @keyframes cm-pouls-in{from{opacity:0;transform:translateY(8px)}}
 .cm-pouls-k{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pouls-k svg{width:14px;height:14px}
+.cm-pouls-k svg{width:17px;height:17px}
 .cm-pouls-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.8)}
 .cm-pouls-t b{font-weight:600;color:#fff}
 .cm-pouls-e>em{flex:0 0 auto;font-style:normal;font-size:12px;color:var(--cm-mu2)}
-/* les points du pouls : la commande de page d'iOS */
+/* les points du pouls : la commande de page d'iOS, en gris (le blanc n'est pas un accent) */
 .cm-pouls-pts{flex:0 0 auto;display:inline-flex;gap:5px}
-.cm-pouls-pts i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.3);transition:background .3s}
-.cm-pouls-pts i.on{background:#fff}
+.cm-pouls-pts i{width:6px;height:6px;border-radius:50%;background:#48484A;transition:background .3s}
+.cm-pouls-pts i.on{background:#AEAEB2}
 .cm-pouls-vide{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cm-mu)}
 .cm-pouls-vide svg{width:15px;height:15px}
 /* L'arrivée : le jour paraît, les instruments montent, le moral se remplit (le mouvement d'Apple, sans flou). */
@@ -268,7 +268,7 @@
 .cm-pres>.soc-prive-b{grid-area:b}
 .cm-pres-n{grid-area:n}
 .cm-pres-i{flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pres-i svg{width:18px;height:18px}
+.cm-pres-i svg{width:22px;height:22px}
 .cm-pres-t{flex:1 1 auto;display:flex;flex-direction:column;gap:2px;min-width:0}
 .cm-pres-t b{font-size:15px;font-weight:600;color:#fff}
 .cm-pres-t span{font-size:12.5px;color:var(--cm-mu)}
@@ -282,7 +282,7 @@
 #view-commu .cm-pres .soc-prive-b{flex-basis:auto;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:16px;
   background:var(--cm-remp);border:0;box-shadow:none}
 .cm-prive-i{flex:0 0 auto;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-prive-i svg{width:18px;height:18px}
+.cm-prive-i svg{width:22px;height:22px}
 .cm-prive-t{flex:1 1 auto;min-width:0;font-size:12.5px;line-height:1.5;color:var(--cm-mu)}
 .cm-prive-t b{display:block;font-size:14px;font-weight:600;color:#fff;margin-bottom:2px}
 #view-commu .cm-pres .soc-prive-go{flex:0 0 auto}
@@ -295,7 +295,7 @@
 .cm-sig>header b{font-size:15px;font-weight:600;color:#fff}
 .cm-sig>header span{font-size:12px;color:var(--cm-mu)}
 .cm-sig-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-sig-i svg{width:18px;height:18px}
+.cm-sig-i svg{width:22px;height:22px}
 .cm-sig-l{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--cm-ln)}
 .cm-sig-t{flex:1 1 260px;display:flex;flex-direction:column;gap:3px;min-width:0;font-size:13px;color:var(--cm-mu)}
 .cm-sig-t b{color:#fff;font-weight:600}
