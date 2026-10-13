@@ -869,11 +869,11 @@ aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
 (la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
 carte par compte, `a2CarteHTML`, **en instrument de bord** : verre gris du site, liseré du haut vert en gain / rouge en
-perte / violet live, taille géante en contour (`.a2-ca-mot`), logo, nom, phase ; **plus de cadran** (choix de
-l'utilisateur : « le rond dans les cartes fait chronomètre ») : le compte est lu comme sur la carte du tableau de bord
+perte / violet live, taille géante en contour (`.a2-ca-mot`), logo, nom, phase ; **la médaille** des cartes du tableau de bord (choix de
+l'utilisateur : `cptMedailleHTML`, réduite à 80 %, dans `.a2-ca-hr`) : le compte est lu comme sur la carte du tableau de bord
 (`cptEtat`) — **le grand chiffre** (P&L du challenge, ou gain encore dans le compte d'un financé) qui compte (`.a2-nb`),
-sa phrase (`cptSousCadran`) et **le solde** à droite (`.a2-ca-so`) ; **la piste** (`cptPisteHTML`) et **la courbe du
-compte** (`cptCourbeHTML`, `.cpt-skw`) des cartes du tableau de bord (leurs `div` passées en `span` : un bouton ne
+sa phrase (`cptSousCadran`) et **le solde** sur une ligne (`.a2-ca-so`, sans son %) ; plus de piste ; **le graphique « cours
+et volume »** (`cptCourbeHTML`, `.cpt-skw`) des cartes du tableau de bord (leurs `div` passées en `span` : un bouton ne
 contient que des `span`), à la couleur pleine du compte (`--cs`) ; sans le module des comptes, la petite courbe
 d'autrefois (`.a2-ca-sk`) ; bande de trois instruments
 à filets : Reste (challenge) ou Payouts ×N (financé), Drawdown (sinon % de séances gagnantes), Séances ; inclinaison et
@@ -2121,18 +2121,21 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
 - **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,
   sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
   « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
-  (en « Aucun ») et **⋯** ; **plus de cadran** (choix de l'utilisateur : « le rond dans les cartes fait chronomètre » ;
-  `cptCadranHTML` ne sert plus qu'à la fiche) : **le haut** `.cpt-hero` — « P&L du challenge » / « Gain dans le compte », le
-  chiffre en grand (34 px) qui compte **en blanc** (choix de l'utilisateur, quel que soit le ton) et sa phrase, le solde et
-  son % à droite — puis **la piste** (`cptPisteHTML`, `.cpt-pst`) : l'avancement en capsule pleine à la couleur du compte
-  (`--cs` : vert #30D158, rouge #FF453A, violet live, orange à l'équilibre), le repère « Mode boss » à mi-chemin, le repère orange du
-  buffer d'Apex (la piste d'un Apex va jusqu'au payout, buffer + payout), un curseur plein cerclé de la carte, « Départ ·
-  Mode boss · Objectif $3K » dessous ; **courbe** du P&L cumulé **au dessin de la courbe des objectifs** (choix de l'utilisateur ;
-  `cptCourbeHTML`, `.cpt-skw` de 132 px, trait plein de 2,6 px sans aire : cadre sombre, zéro et objectif en pointillés — l'objectif du challenge, ou l'étape du
-  cycle d'un financé en P&L cumulé, payouts retirés compris — avec son étiquette « Objectif $3K » / « Buffer $1.1K » /
-  « Payout n°N », ligne verte au-dessus de zéro et rouge en dessous, points `.cpt-cvp` jusqu'à 24 séances puis le dernier
-  seul, qui pulse si le compte est en cours ; dates de la première et de la dernière séance dessous ; viseur et bulle
-  « Séance N · date », le P&L de la séance, « cumul $X · N % » ; clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
+  (en « Aucun ») et **⋯** ; **la médaille** (choix de l'utilisateur, proposition E parmi cinq, après « le rond dans les cartes fait chronomètre » ;
+  `cptMedailleHTML`, `.cpt-md` dans `.cpt-hr` ; `cptCadranHTML` ne sert plus qu'à la fiche) : un disque au dégradé du ton du
+  compte (vert → noir en gain, rouge en perte, violet live, orange à l'équilibre, gris cramé), le taureau blanc au centre
+  (`--au-logo`), l'arc d'avancement (`--p`, `@property --md-a`) et ses deux capuchons, un reflet qui passe en boucle (décalé
+  d'une carte à l'autre, `--md-d`), le % qui compte (`cptCompterN`) et son mot (`cptMedailleMot` : mode boss, de $3K, buffer,
+  payout n°N, payout prêt, validé, cramé ; « — » sans objectif) ; à côté, « P&L du challenge » / « Gain dans le compte », **le
+  chiffre en grand qui compte, en blanc** (`.cpt-pl`, plus petit au-delà de $99,999) et le solde avec son % ; la piste
+  (`cptPisteHTML`) n'est plus sur la carte ; **le graphique « cours et volume »** (choix de l'utilisateur, proposition 5 ;
+  `cptCourbeHTML`, `.cpt-cv5`, 132 px) : le P&L cumulé en ligne pleine découpée au signe (vert au-dessus de zéro, rouge
+  dessous), le volume des séances en barres sous la courbe (vert / rouge), une échelle à droite (`cptPasAxe`, `cptKAxe` ;
+  une étiquette s'efface près d'une pastille), l'objectif (challenge, ou l'étape du cycle d'un financé) en pointillé avec sa
+  pastille sur l'échelle — hors de l'échelle, « Objectif $3K ↑ » épinglé en haut à gauche (`.cpt-epi`, 32 % de marge) —, la
+  dernière valeur en pastille sur l'échelle avec son pointillé, le point de fin ; dates de la première et de la dernière
+  séance dessous ; arrivée en volet (`cpt-devoile`) ; au survol, le réticule (`.cpt-sk-x`, `.cpt-sk-y`, la valeur sur
+  l'échelle `.cpt-sk-v`) et la légende en haut à gauche (`.cpt-sk-b` : « Séance N · date », le résultat, le %) ; clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
   la ligne du cycle (mêmes mots que `cycleLigneCarte`), du drawdown ou de la dernière séance (`.cpt-ln`) ; le carnet
   en trois pastilles (`.cpt-tv`) ou le **code-barres des séances** (`.cpt-cb`) ; **l'action utile** (`.cpt-act` :
   Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
@@ -2177,7 +2180,10 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   du compte** `#cpd-courbe` (remplace `ficheChart`, l'ancien `.chart-card` est caché : cumul séance après séance — pour
   un financé le gain encore dans le compte, qui redescend d'un losange à chaque payout —, objectif et mode boss ou buffer
   et payout n°N, seuil de liquidation en marches à l'essai, sommet, **plus gros recul** lu sur le trading seul
-  `cpdRecul`, barres des séances ; viseur, bulle, clic / Entrée = la séance ; « Tableau » ; cinq instruments), le
+  `cpdRecul`, barres des séances ; au dessin « cours et volume » des cartes (choix de l'utilisateur) : échelle à droite,
+  volume des séances en barres, objectif et dernière valeur en pastilles sur l'échelle, fil de la dernière valeur, réticule
+  (`cpd-vx`, `cpd-vy`, valeur `.cpd-et.vt`) et légende épinglée en haut à gauche (`.cpd-tip`) ; clic / Entrée = la séance ;
+  « Tableau » ; cinq instruments), le
   **prochain payout** (financé, `cpdJaugeHTML` à la place de `jaugeHTML` : cadran à crans, progression, séances à ton
   rythme en pastilles, date en page de calendrier, rythme en barres), **le calendrier mois par mois** `#cpt-fcal`
   (`cpdCalHTML` : deux mois côte à côte, un au téléphone, ‹ › ; une case par jour tradé avec son P&L et son rang, losange
@@ -2361,7 +2367,7 @@ node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastill
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
-node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars
+node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
@@ -2387,7 +2393,7 @@ node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, t
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node empire.mjs 1440 900  # la page de l'Empire : menu, un seul hôte, niveau / titre / XP du monde, instruments justes, ligne d'horizon, ce qui se construit, missions, terres (nets = payouts − dépenses), chronique, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
-node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (piste et courbe, plus de cadran) et taux, séances, mois en grand (et 390 844)
+node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)

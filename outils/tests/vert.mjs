@@ -160,7 +160,7 @@ for(const [nom,js] of etats){
       const gv=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
         const h=hsl(r,g,b);return {v:h.h>=105&&h.h<=165&&h.s>.3&&h.l>.12&&!plein(r,g,b,a),g,a}});
-      const exV=exclu+',img,.jd-flogo,#view-admin,.cpb-doc,#vc-ov,.vc,input,textarea,select,.mt-tv,.tradingview-widget-container';
+      const exV=exclu+',img,.jd-flogo,#view-admin,.cpb-doc,#vc-ov,.vc,input,textarea,select,.mt-tv,.tradingview-widget-container,.cpt-md';   // la médaille des cartes : le dégradé des anneaux (choix de l'utilisateur)
       const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
       const note=(k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
       const max=(L,op)=>Math.max(0,...L.filter(z=>z.v).map(z=>z.g*z.a*op));
@@ -238,7 +238,7 @@ for(const [nom,js] of etats){
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
         return {w:Math.min(r,g,b)>=196&&Math.max(r,g,b)-Math.min(r,g,b)<=34,a}});
       const exB=exclu+',.jd-flogo,img,.cpt-lg,.a2-lg,.cm-av,.sf-av,.hud-stat,#hud-moi-b,.v2-tk,.jd-cal,#view-admin,.jdk,.v2-aide,.cpb-doc,#vc-ov,.vc,.mt-tv,.tradingview-widget-container,input,textarea,select,.cpd-yt'
-        +',.st2-pr-v svg,.hud-brand,.seal,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.eq-lock-i,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
+        +',.st2-pr-v svg,.hud-brand,.seal,.cpt-md-t,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.eq-lock-i,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
       const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
       const note=(e,k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
       document.querySelectorAll('body *').forEach(e=>{
@@ -288,7 +288,7 @@ for(const [nom,js] of etats){
       const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
       if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
       if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
-      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
+      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
       if(e.closest('.vt-cp-bar'))return;                // les barres d'un compartiment du coffre, à la couleur de sa firme (une identité)
       const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.5&&!grad.length;   // un point plein : pâle (vu par « pale ») ou profond (.55, jamais plus vif que le liseré)
       if(net&&(Math.min(q.width,q.height)<=8||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)

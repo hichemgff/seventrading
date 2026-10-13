@@ -17,16 +17,16 @@ const poser=(gain,retraits,extra)=>p.evaluate(([gain,retraits,extra])=>{
   applyPhase('funded');switchView('dashboard');
 },[gain,retraits,extra||null]);
 // La carte (outils/comptes/) : le solde, puis les trois instruments (l'étape et sa cible, le reste,
-// le retirable), la ligne du cycle, le cadran (son avancement, et la phrase sous le P&L).
+// le retirable), la ligne du cycle, la médaille (son avancement et son mot : « payout n°2 », « payout prêt »…).
 const lire=()=>p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="TPT-T"]');if(!c)return null;
   const cells=['Solde '+c.querySelector('.cpt-solde b').textContent].concat([...c.querySelectorAll('.cpt-k')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));
   const r=c.getBoundingClientRect();
   return {boss:(c.querySelector('.acc-boss')||{}).textContent||'',cells,meta:(c.querySelector('.cpt-ln')||{}).textContent||'',
-    fill:+c.dataset.pct,ring:(c.querySelector('.cpt-ce em')||{}).textContent||'',h:Math.round(r.height),w:Math.round(r.width)}});
+    fill:+c.dataset.pct,ring:c.querySelector('.cpt-md-n')?c.querySelector('.cpt-md-n').textContent.trim()+' % '+((c.querySelector('.cpt-md-c em')||{}).textContent||''):'',h:Math.round(r.height),w:Math.round(r.width)}});
 await poser(2754,[987],{buffer:1500});await p.waitForTimeout(900);
 let r=await lire();
 ok(r&&/Payout n°2/.test(r.cells[1])&&/27,487/.test(r.cells[1])&&/720/.test(r.cells[2]),'buffer passé, payout retiré : objectif « Payout n°2 » $27,487, reste $720 ('+r.cells.join(' | ')+')');
-ok(Math.round(r.fill)===27&&/^27 %/.test(r.ring),'le cadran suit le payout en cours : '+r.ring);
+ok(Math.round(r.fill)===27&&/^27 %/.test(r.ring),'la médaille suit le payout en cours : '+r.ring);
 ok(!r.boss,'pas de mode boss à 27 %');
 ok(/Buffer ✓/.test(r.meta)&&/Retirable \$267/.test(r.meta),'ligne du bas : '+r.meta);
 await p.screenshot({path:S+'shots/cycle_payout.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
@@ -35,16 +35,16 @@ await poser(3300,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire()
 ok(/Payout dans\s*\$174/.test(r.boss)&&!/%/.test(r.boss),'mode boss en route : « '+r.boss+' »');
 // Payout disponible : l'anneau se valide, pas de mode boss
 await poser(3700,[987],{buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/^✓/.test(r.ring)&&/dispo/i.test(r.cells[2])&&!r.boss&&/Payout n°2 dispo/.test(r.meta),'payout disponible : ✓, « '+r.meta+' », pas de mode boss '+JSON.stringify([r.ring,r.cells[2],r.boss]));
+ok(/^100 % payout prêt/.test(r.ring)&&/dispo/i.test(r.cells[2])&&!r.boss&&/Payout n°2 dispo/.test(r.meta),'payout disponible : médaille pleine « payout prêt », « '+r.meta+' », pas de mode boss '+JSON.stringify([r.ring,r.cells[2],r.boss]));
 // Après le retrait, le cycle repart vers le payout n°3
 await poser(3700,[987,1200],{buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/Payout n°3/.test(r.cells[1])&&!/^✓/.test(r.ring),'après le retrait : cap sur le payout n°3 ('+r.ring+')');
+ok(/Payout n°3/.test(r.cells[1])&&!/payout prêt/.test(r.ring),'après le retrait : cap sur le payout n°3 ('+r.ring+')');
 // Avant le buffer
 await poser(1300,[],{buffer:1500});await p.waitForTimeout(700);r=await lire();
 ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1])&&/Buffer dans\s*\$200/.test(r.boss),'avant le buffer : « '+r.cells[1]+' », boss « '+r.boss+' »');
 // Payout visé saisi
 await poser(2754,[987],{payoutVise:2000,buffer:1500});await p.waitForTimeout(700);r=await lire();
-ok(/28,500/.test(r.cells[1])&&/^13 %/.test(r.ring),'payout visé de $2,000 : objectif $28,500, cadran '+r.ring);
+ok(/28,500/.test(r.cells[1])&&/^13 %/.test(r.ring),'payout visé de $2,000 : objectif $28,500, médaille '+r.ring);
 // Sans buffer saisi : la règle de la firme (comparateur) — Take Profit Trader PRO : buffer = drawdown, 1 500 $ sur un 25K
 await poser(1300,[]);await p.waitForTimeout(700);r=await lire();
 ok(/Buffer/.test(r.cells[1])&&/26,500/.test(r.cells[1]),'sans buffer saisi : la règle de TPT (buffer $1,500) ('+r.cells.join(' | ')+' · '+r.meta+')');
