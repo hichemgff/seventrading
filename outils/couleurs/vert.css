@@ -134,7 +134,7 @@ html.v2 :is(
   #view-home .hn-eq-fil em.in,.hn-eq-fil em.in,
   .cpf-zone .cpx-lec-j u,
   #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
-  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n i,#eq .eq-src i,#eq .eq-etat i,#eq .eq-leg i.vert,#eq .eq-fr-n i,
+  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,
   #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
   #account-page-host .day-st-btn.ok i,#modal-days .day-st-btn.ok i
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
@@ -351,7 +351,7 @@ html.v2 :is(.cpx-ddv circle.pt
 html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i
 ,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#4BE08A!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 /* étiquettes et compteurs : du verre sombre, texte clair ; le « J-1 » d'une promo qui finit, en orange */
-html.v2 :is(.cpf-zone .bas em,.cpa-tabs em,#dsc-cfg .dsc-ap-gh em,#eq .eq-lock-i
+html.v2 :is(.cpf-zone .bas em,.cpa-tabs em,#dsc-cfg .dsc-ap-gh em
 ,#vc#vc#vc#vc){background:rgba(255,255,255,.07)!important;background-image:none!important;color:#EDEDF0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important}
 html.v2 :is(.cpf-promo-band>b
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.2),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%)!important;color:#FFB66B!important;box-shadow:inset 0 0 0 1px rgba(255,159,67,.55)!important}
@@ -437,3 +437,22 @@ html.v2 :is(.cpt-co-boss em
 /* les icônes au trait posées dans une tuile verte / rouge du guide (points forts et faibles, styles, notes) : en blanc */
 html.v2 :is(.cpf-zone .cpx-gp .cpf-pc :is(.ok,.bad)>b .cpx-gi,.cpf-zone .cpx-sty-c:is(.ok,.bad) .cpx-gi,.cpf-zone .cpx-gp .cpf-rc>b .cpx-gi,.cpf-zone .cpx-pf.lic .cpx-gi
 ,#vc#vc#vc#vc){stroke:#F2F2F4!important}
+/* les nouveautés de main, mises aux règles de la maison : la coche d'une branche de l'arbre choisie (« Ta stratégie » de
+   l'équation) prend la matière du certificat, coche blanche (jamais de noir sur du vert) ; le point du mode dans le briefing
+   du Mode Trading est un point « en direct » vert profond ; l'étape « Récapitulatif » de « Ta stratégie » et la pastille de
+   phase d'un challenge (fenêtre « agrandir la courbe ») : un gris discret, pas un blanc d'accent */
+html.v2 :is(#eq .eq-cc.on .eq-cc-ok
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--ve-p)!important;color:#F2F2F4!important}
+html.v2 :is(#mt .mt-mo>i
+,#vc#vc#vc#vc){background:var(--v-net)!important;box-shadow:0 0 8px rgba(47,203,110,.45)!important}
+html.v2 :is(#eq .eq-cfg-prog li.rec
+,#vc#vc#vc#vc){--eq-c:rgba(255,255,255,.34)}
+html.v2 :is(.cpg-ph
+,#vc#vc#vc#vc)::before{background:rgba(255,255,255,.3)}
+html.v2 :is(.cpg-ph.fi
+,#vc#vc#vc#vc)::before{background:var(--ve-p)}
+html.v2 :is(.cpg-ph.li
+,#vc#vc#vc#vc)::before{background:#A852F1}
+/* la pastille « Conseil » de l'équation (la branche, non notée) : un point gris discret, pas un blanc d'accent */
+html.v2 :is(#eq .eq-etat.conseil
+,#vc#vc#vc#vc)>i{background:rgba(255,255,255,.34)!important}

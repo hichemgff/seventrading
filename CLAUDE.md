@@ -745,7 +745,9 @@ Mon argent (puis la comptabilité), Prop firms (puis le comparateur), Communaut�
 les notifications, le menu du compte, la bande défilante (ou ce qu'elle montrera), les raccourcis, la fin (« Ajouter mon premier
 compte », « Poser l'équation du risque », « Ouvrir le comparateur », « Régler ma Discipline »). Elle ouvre la vue à montrer et
 ramène à celle de départ (le menu replié le redevient). La vue montrée est posée tout de suite sous le voile (`tuPoser` termine
-ses animations d'arrivée : sinon la cible, encore en train de glisser, serait cadrée trop haut, sous la bande défilante) ; une
+ses animations d'arrivée : sinon la cible, encore en train de glisser, serait cadrée trop haut, sous la bande défilante ;
+`tuPosee` attend aussi celle qui ne démarre qu'après le défilement — l'apparition au défilement des cartes de comptes —, puis
+`tuCadrer` recadre une cible qui finirait sous la bande) ; une
 cible redessinée (un enregistrement) est reprise par le suivi ; sur un écran peu haut, la bulle d'une grande cible laisse son
 illustration (`.compacte`) avant que le projecteur ne coupe la cible. Sur téléphone (< 760 px) le menu latéral s'ouvre pour les
 étapes du menu et la bulle se pose en bas (sans son illustration si elle couperait la cible). Clavier : ← → (Entrée), Échap ; les raccourcis de l'app attendent. **`data.tutoriel`** =
@@ -1547,7 +1549,7 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   score**. Le Mode Trading lit la branche choisie (« attends T3 (ton choix · conseil T2) », `mtPlanBranche`). La tuile : « Attends T2 → T4 », une pastille neutre
   « Conseil » au lieu des trois niveaux ; chaque compte « Attends T2 » (`.eq-cp-att`) et ses raisons en court (« arbre T1 ·
   prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. La roue la montre en segment neutre
-  (blanc, `.eq-seg.conseil`, avec son icône) dans « Tes comptes », que le sommaire note sur le clip seul (« 2/2 ») ; l'avis
+  (gris comme les segments au cadenas, jamais une couleur de niveau ni du blanc, `.eq-seg.conseil`, avec son icône) dans « Tes comptes », que le sommaire note sur le clip seul (« 2/2 ») ; l'avis
   dit « attends T2 », le report « Attends T2 » (« Aucune entrée · journée au stop »), le pas à pas la rappelle (1 2 3 sans
   effet). Plus de pastilles T1 – T4 ni d'alerte de branche.
 - **Contexte macro** (`eqCalcMacro`, composantes en couleurs pleines) : annonces du jour (chiffre tombé), pétrole (± 3 %
@@ -1901,7 +1903,9 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   matière du certificat à la couleur de leur firme.
 - La roue de l'équation : chaque segment est **une petite carte certificat** (`eqRoueHTML` : un secteur fermé, fond sombre,
   lueur au bord extérieur `#eq-cg-v` / `-a` / `-r`, liseré net vert / ambre / rouge selon le niveau, icône à sa couleur),
-  verrouillés en gris ; « Feu vert » en pastille certificat.
+  verrouillés et branche (conseil) en gris ; les points d'état de l'équation (niveaux, pastilles, sources, feux) gardent leur
+  rouge / ambre / vert — seul le vert passe au vert profond (`.n2`, `.ok`, `.vert`) ; la pastille « Conseil » a un point gris ; la tuile du cadenas (`.eq-lock-i`) garde l'argent de sa famille « À chaque
+  entrée » (une identité en argent, pas un blanc d'accent) ; « Feu vert » en pastille certificat.
 - La tuile « Rythme » (coffre et accueil, `vtRythmeHTML`) : la frise des 8 derniers payouts le long du temps (`.vt-fr` : un
   point par payout, le dernier allumé, pointillé jusqu'à aujourd'hui), plus la barre grise d'autrefois.
 Injecté **en tout dernier** par `python3 outils/comparateur/injecte.py` (après `or-rare.css`) ; chaque règle est forcée par
@@ -2089,7 +2093,7 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   survol = barre cernée et bulle du carnet (`.cpd-wf-c.tv-bar`) ; ni courbe à aire (« pire qu'avant ») ni cascade — et,
   pour une séance (16 trades au plus), une carte par trade `.cpd-tr` (▲ Long en vert, ▼ Short en rouge) —, séances à code-barres), **le journal des séances**
   (`jourResume` enveloppé, `cpdResume` : page de calendrier de la date, petite courbe de la séance `cpdSpark`, note en
-  dix crans — vert de 7 à 10, **orange de 4 à 6**, rouge en dessous, choix de l'utilisateur —, P&L et sa barre d'ampleur ; fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip`,
+  dix crans — vert de 7 à 10, **orange de 4 à 6**, rouge en dessous, choix de l'utilisateur —, P&L et sa barre d'ampleur ; fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip` (dont le micro `.dm.vxk` d'une séance qui a des vocaux),
   **vrai logo YouTube** `CPD_YT` pour une vidéo YouTube, note en crans, P&L et cumul) ; **la séance dépliée en plaques**
   (`cpdSeancesHabiller` réarrange le DOM après chaque `renderDays` : en tête le résultat — P&L en grand, état —, la date
   et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).

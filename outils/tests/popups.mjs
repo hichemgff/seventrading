@@ -77,14 +77,14 @@ const bu=await p.evaluate(async()=>{
     if(v==='fiche')closeAccountPage();
   }
   switchView('dashboard');
-  const pts=[...document.querySelectorAll('.account-card .dot[data-tip]')].slice(0,3).map(e=>e.getAttribute('data-tip'));
+  const pts=[...document.querySelectorAll('.account-card .dot[data-tip],.account-card .cpt-cb[data-tip]')].slice(0,3).map(e=>e.getAttribute('data-tip'));
   const b=document.createElement('button');document.body.appendChild(b);b.title='Masquer le menu';
   await att(50);const t1=b.getAttribute('data-tip');
   b.title='Afficher le menu';await att(50);
   const r={vus,pts,t1,t2:b.getAttribute('data-tip'),aria:b.getAttribute('aria-label'),reste:b.hasAttribute('title')};
   b.remove();return r});
 ok(!Object.keys(bu.vus).length,'aucun title dans les vues : '+JSON.stringify(bu.vus));
-ok(bu.pts.length&&bu.pts.every(t=>/^Séance \d+ · (positive|négative|à zéro|à saisir)$/.test(t)),'points des séances des cartes en français : '+bu.pts.join(' | '));
+ok(bu.pts.length&&bu.pts.every(t=>/^Séance \d+ · (positive|négative|à zéro|à saisir)$/.test(t)||/^\d+ séances? : \d+ gagnantes?, \d+ perdantes?$/.test(t)),'points des séances des cartes en français : '+bu.pts.join(' | '));
 ok(bu.t1==='Masquer le menu'&&bu.t2==='Afficher le menu'&&bu.aria==='Afficher le menu'&&!bu.reste,'un title posé plus tard devient une bulle maison, et la suit : '+JSON.stringify({t1:bu.t1,t2:bu.t2,aria:bu.aria}));
 ok(!natives.length,'aucune fenêtre native ('+natives.join(' ; ')+')');
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));

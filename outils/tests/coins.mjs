@@ -23,7 +23,7 @@ etats.push(['profil commu',"switchView('commu');sfProfil(sfMoi())"]);
 etats.push(['guides',"switchView('comparateur');cpfAller('guides')"],['guide apex',"switchView('comparateur');cpfAller('guide','apex')"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
 // L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
-etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";document.querySelector('#acc2 .a2o').scrollIntoView()"]);
+etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";(document.querySelector('#acc2 .a2o')||document.querySelector('#obj-acc')).scrollIntoView()"]);
 const total={};
 for(const [nom,js] of etats){
   await ferme();

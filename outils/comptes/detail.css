@@ -729,6 +729,7 @@ html.v2 #account-page-host #modal-days .cpd-ds .dc-sess{all:unset;display:inline
 html.v2 #account-page-host #modal-days .cpd-ds .dc-marks{display:inline-flex;align-items:center;gap:6px}
 html.v2 #account-page-host #modal-days .cpd-ds .dm{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;color:rgba(237,237,240,.7);background:rgba(255,255,255,.05)}
 html.v2 #account-page-host #modal-days .cpd-ds .dm .cpt-ic{width:12px;height:12px;opacity:1}
+html.v2 #account-page-host #modal-days .cpd-ds .dm.vxk svg{width:12px;height:12px}
 html.v2 #account-page-host #modal-days .cpd-ds .dm.yt{width:26px;background:none}
 html.v2 #account-page-host #modal-days .cpd-ds .dm.yt .cpd-yt{width:21px;height:15px}
 html.v2 #account-page-host #modal-days .cpd-ds .dm.po{color:#4BE08A;background:rgba(47,203,110,.12)}

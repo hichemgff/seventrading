@@ -97,13 +97,13 @@ await p.locator('#dsc .dsc-it').first().click();await p.waitForTimeout(250);
 const c1=await p.evaluate(k=>{const d=riskData().days[todayISO()], q=s=>document.querySelector(s), e=CSS.escape(k);
   return {n:Object.keys(d.checks).length,v:d.verdict,auto:!!d.vAuto,on:document.querySelectorAll('#dsc .dsc-it.on').length,
     ligne:q('#dsc .dsc-it[data-k="'+e+'"]').className,cas:q('#dsc .dsc-cad-s .sg[data-k="'+e+'"]').getAttribute('class'),
-    pill:q('#dsc .dsc-s-c .dsc-v').textContent,ton:q('#dsc-salle').className}},k1);
+    pill:q('#dsc .dsc-s-c .dsc-v').textContent,ton:q('#dsc-salle').className,tot:document.querySelectorAll('#dsc .dsc-it').length}},k1);
 // le score et l'anneau vont de l'ancienne valeur à la nouvelle : on les lit une fois arrivés
 await p.waitForTimeout(300);await p.waitForFunction(()=>{const s=document.querySelector('#dsc .dsc-cad-c b span[data-val]'), b=document.querySelector('#dsc .dsc-sc b[data-val]');return (!s||s.textContent===s.dataset.val)&&(!b||b.textContent===b.dataset.val)},null,{timeout:4000}).catch(()=>{});
 const c1b=await p.evaluate(()=>({sc:document.querySelector('#dsc .dsc-sc b').textContent,pct:document.querySelector('#dsc .dsc-cad-c b').innerText.replace(/\s+/g,' ')}));
 ok(c1.n===1&&c1.on===1&&c1.auto&&c1.v==='ko','une case cochée, verdict auto : '+JSON.stringify({n:c1.n,v:c1.v,on:c1.on}));
-ok(/\bon\b/.test(c1.ligne)&&/\bvient\b/.test(c1.ligne)&&/\bon\b/.test(c1.cas)&&/\bvient\b/.test(c1.cas)&&c1b.sc==='1'&&/^20\s*%$/.test(c1b.pct)&&/Non respecté/.test(c1.pill),
-  'la ligne et sa case du cadran s’allument (vient), score 1, '+c1b.pct+', « '+c1.pill+' »');
+ok(/\bon\b/.test(c1.ligne)&&/\bvient\b/.test(c1.ligne)&&/\bon\b/.test(c1.cas)&&/\bvient\b/.test(c1.cas)&&c1b.sc==='1'&&new RegExp('^'+Math.round(100/c1.tot)+'\\s*%$').test(c1b.pct)&&/Non respecté/.test(c1.pill),
+  'la ligne et sa case du cadran s’allument (vient), score 1, '+c1b.pct+' (1 règle sur '+c1.tot+'), « '+c1.pill+' »');
 ok(/\bt-nul\b/.test(c1.ton),'ce soir, le pupitre reste neutre tant que tout n’est pas tenu ('+c1.ton.replace(/\s+/g,' ')+')');
 const cours=await p.evaluate(()=>{const a=todayISO();return {b:document.querySelector('#dsc .dsc-code i[data-iso="'+a+'"]').className,m:document.querySelector('#dsc .dsc-mj.auj').className}});
 ok(/\bcours\b/.test(cours.b)&&/\bcours\b/.test(cours.m),'ce soir, le jour est « en cours » (neutre) dans le code-barres et les cinq semaines');

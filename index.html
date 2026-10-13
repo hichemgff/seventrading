@@ -23424,6 +23424,7 @@ html.v2 #account-page-host #modal-days .cpd-ds .dc-sess{all:unset;display:inline
 html.v2 #account-page-host #modal-days .cpd-ds .dc-marks{display:inline-flex;align-items:center;gap:6px}
 html.v2 #account-page-host #modal-days .cpd-ds .dm{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:7px;color:rgba(237,237,240,.7);background:rgba(255,255,255,.05)}
 html.v2 #account-page-host #modal-days .cpd-ds .dm .cpt-ic{width:12px;height:12px;opacity:1}
+html.v2 #account-page-host #modal-days .cpd-ds .dm.vxk svg{width:12px;height:12px}
 html.v2 #account-page-host #modal-days .cpd-ds .dm.yt{width:26px;background:none}
 html.v2 #account-page-host #modal-days .cpd-ds .dm.yt .cpd-yt{width:21px;height:15px}
 html.v2 #account-page-host #modal-days .cpd-ds .dm.po{color:#4BE08A;background:rgba(47,203,110,.12)}
@@ -27316,7 +27317,7 @@ html.v2 :is(
   #view-home .hn-eq-fil em.in,.hn-eq-fil em.in,
   .cpf-zone .cpx-lec-j u,
   #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
-  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n i,#eq .eq-src i,#eq .eq-etat i,#eq .eq-leg i.vert,#eq .eq-fr-n i,
+  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,
   #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
   #account-page-host .day-st-btn.ok i,#modal-days .day-st-btn.ok i
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
@@ -27533,7 +27534,7 @@ html.v2 :is(.cpx-ddv circle.pt
 html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i
 ,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#4BE08A!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 /* étiquettes et compteurs : du verre sombre, texte clair ; le « J-1 » d'une promo qui finit, en orange */
-html.v2 :is(.cpf-zone .bas em,.cpa-tabs em,#dsc-cfg .dsc-ap-gh em,#eq .eq-lock-i
+html.v2 :is(.cpf-zone .bas em,.cpa-tabs em,#dsc-cfg .dsc-ap-gh em
 ,#vc#vc#vc#vc){background:rgba(255,255,255,.07)!important;background-image:none!important;color:#EDEDF0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important}
 html.v2 :is(.cpf-promo-band>b
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(255,159,67,.2),transparent 62%),linear-gradient(160deg,#1a1712,#0e0e0f 72%)!important;color:#FFB66B!important;box-shadow:inset 0 0 0 1px rgba(255,159,67,.55)!important}
@@ -27619,6 +27620,25 @@ html.v2 :is(.cpt-co-boss em
 /* les icônes au trait posées dans une tuile verte / rouge du guide (points forts et faibles, styles, notes) : en blanc */
 html.v2 :is(.cpf-zone .cpx-gp .cpf-pc :is(.ok,.bad)>b .cpx-gi,.cpf-zone .cpx-sty-c:is(.ok,.bad) .cpx-gi,.cpf-zone .cpx-gp .cpf-rc>b .cpx-gi,.cpf-zone .cpx-pf.lic .cpx-gi
 ,#vc#vc#vc#vc){stroke:#F2F2F4!important}
+/* les nouveautés de main, mises aux règles de la maison : la coche d'une branche de l'arbre choisie (« Ta stratégie » de
+   l'équation) prend la matière du certificat, coche blanche (jamais de noir sur du vert) ; le point du mode dans le briefing
+   du Mode Trading est un point « en direct » vert profond ; l'étape « Récapitulatif » de « Ta stratégie » et la pastille de
+   phase d'un challenge (fenêtre « agrandir la courbe ») : un gris discret, pas un blanc d'accent */
+html.v2 :is(#eq .eq-cc.on .eq-cc-ok
+,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--ve-p)!important;color:#F2F2F4!important}
+html.v2 :is(#mt .mt-mo>i
+,#vc#vc#vc#vc){background:var(--v-net)!important;box-shadow:0 0 8px rgba(47,203,110,.45)!important}
+html.v2 :is(#eq .eq-cfg-prog li.rec
+,#vc#vc#vc#vc){--eq-c:rgba(255,255,255,.34)}
+html.v2 :is(.cpg-ph
+,#vc#vc#vc#vc)::before{background:rgba(255,255,255,.3)}
+html.v2 :is(.cpg-ph.fi
+,#vc#vc#vc#vc)::before{background:var(--ve-p)}
+html.v2 :is(.cpg-ph.li
+,#vc#vc#vc#vc)::before{background:#A852F1}
+/* la pastille « Conseil » de l'équation (la branche, non notée) : un point gris discret, pas un blanc d'accent */
+html.v2 :is(#eq .eq-etat.conseil
+,#vc#vc#vc#vc)>i{background:rgba(255,255,255,.34)!important}
 </style>
 <!--/CPF-->
 </head>
@@ -76146,11 +76166,13 @@ function cpdCourbeRendre(b,E){
   var plot=h.querySelector('.cpd-plot');
   cpdDessiner(plot,E,P,lig,seuils);
   cpdBrancherPlot(plot,E,P);
-  if(!CPD.ro&&window.ResizeObserver){CPD.ro=new ResizeObserver(function(es){es.forEach(function(x){var w=Math.round(x.contentRect.width);if(Math.abs(w-(x.target._w||0))>4){x.target._w=w;var hh=document.getElementById('cpd-courbe');if(hh&&x.target.isConnected&&hh.contains(x.target)){var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var E2=cptEtat(currentAccount,d,currentPhase),P2=cpdPoints(E2);cpdDessiner(x.target,E2,P2,cpdLignes(E2),cpdSeuils(E2,P2),true);x.target._P=P2;x.target._E=E2}}}})})}
+  if(!CPD.ro&&window.ResizeObserver){CPD.ro=new ResizeObserver(function(es){es.forEach(function(x){var w=Math.round(x.contentRect.width);if(Math.abs(w-(x.target._w||0))>4){x.target._w=w;var hh=document.getElementById('cpd-courbe');if(hh&&x.target.isConnected&&hh.contains(x.target)){var d=getUserData(),E0=x.target._E,cle=E0&&E0.n||currentAccount,ph=E0&&E0.ph||currentPhase;if(d&&cle&&d.accounts[cle]){var E2=cptEtat(cle,d,ph),P2=cpdPoints(E2);cpdDessiner(x.target,E2,P2,cpdLignes(E2),cpdSeuils(E2,P2),true);x.target._P=P2;x.target._E=E2}}}})})}
   if(CPD.ro){plot._w=Math.round(plot.clientWidth);CPD.ro.observe(plot)}
 }
 // Le dessin, en pixels réels (le texte et les points ne se déforment pas).
 function cpdDessiner(plot,E,P,lig,seuils,redessin){
+  // Sans séance (un redimensionnement qui arrive après un changement de compte ou de phase), rien à dessiner.
+  if(!P||!P.length)return;
   var W=Math.max(300,plot.clientWidth||1000), tel=W<560;
   var gL=tel?42:58, gR=tel?12:18, H1=tel?190:262, gap=16, H2=tel?64:86, top=26, bas=26, H=top+H1+gap+H2+bas;
   var n=P.length, step=(W-gL-gR)/n, X=function(k){return k===0?gL:gL+(k-.5)*step};
@@ -76590,7 +76612,7 @@ function cpdTvTete(){
    Une séance repliée se lit d'un coup d'œil, comme une ligne d'un journal de bord : son rang sur le fil,
    le jour, l'état, ce qu'elle porte (horaires, vidéo, capture, notes, payout, équation), sa note sur 10
    en crans, le code-barres de ses trades, son P&L et le cumul après elle. */
-var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],po:['usd',''],eq:['losange','Équation du risque']};
+var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['','Vocal'],po:['usd',''],eq:['losange','Équation du risque']};
 // La petite courbe d'une séance : le cumul de ses trades, une seule couleur pleine (le signe du net).
 function cpdSpark(l,W,H){
   W=W||150;H=H||38;
@@ -76616,9 +76638,10 @@ function cpdResume(d,i){
   var m=[];
   if(lienOK(d.video))m.push(['vid',cpdEstYT(d.video)?'Séance filmée · YouTube':'Séance filmée']);
   if(d.notes)m.push(['note','Notes de session']);
+  if(Array.isArray(d.vocaux)&&d.vocaux.length)m.push(['vxk',d.vocaux.length+' vocal'+(d.vocaux.length>1?'s':'')+' dans les notes']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
-  var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
+  var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(x[0]==='vxk'?(typeof VX_IC!=='undefined'?VX_IC.micro:'♪'):yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
   var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi', crans='';for(var k=1;k<=10;k++)crans+='<i'+(k<=sc?' class="on"':'')+'></i>';
@@ -80733,6 +80756,7 @@ function tuPoser(L){
 /* Faire entrer la cible dans l'écran : la page, ou le menu qui défile. */
 async function tuCadrer(e,cibles){
   if(!cibles.length)return;
+  await tuPosee(cibles);
   var side=document.getElementById('sidebar'), r=tuUnion(cibles), vh=innerHeight;
   var haut=tuHautSur(), bas=tuMobile()?Math.min(vh*.5,330)+28:24;
   if(side&&side.contains(cibles[0])&&cibles[0]!==side){
@@ -80756,7 +80780,20 @@ async function tuCadrer(e,cibles){
   if(Math.abs(dy)>2){
     window.scrollBy({top:dy,behavior:'auto'});
     await tuAttendre(tuCalme()?30:120);
+    // L'apparition au défilement fait glisser une carte qui entre dans l'écran : une fois posée, elle ne doit pas
+    // finir sous la barre du haut.
+    await tuPosee(cibles);
+    var r2=tuUnion(cibles);
+    if(r2.top<haut+4&&r2.height<=vh-haut){window.scrollBy({top:r2.top-haut-12,behavior:'auto'});await tuAttendre(tuCalme()?30:60)}
   }
+}
+/* Une cible qui glisse encore (entrée animée d'une vue, apparition au défilement) : on attend qu'elle soit posée avant
+   de la mesurer (seules les animations qui ont une fin, 1,2 s au plus). */
+async function tuPosee(cibles){
+  if(tuCalme())return;
+  var anims=[];
+  cibles.forEach(function(c){if(c&&c.getAnimations)c.getAnimations().forEach(function(a){var t=a.effect&&a.effect.getComputedTiming?a.effect.getComputedTiming():null;if(t&&isFinite(t.endTime))anims.push(a.finished.catch(function(){}))})});
+  if(anims.length)await Promise.race([Promise.all(anims),tuAttendre(1200)]);
 }
 /* Le haut sûr : sous la barre (et la bande défilante). */
 function tuHautSur(){

@@ -202,11 +202,13 @@ function cpdCourbeRendre(b,E){
   var plot=h.querySelector('.cpd-plot');
   cpdDessiner(plot,E,P,lig,seuils);
   cpdBrancherPlot(plot,E,P);
-  if(!CPD.ro&&window.ResizeObserver){CPD.ro=new ResizeObserver(function(es){es.forEach(function(x){var w=Math.round(x.contentRect.width);if(Math.abs(w-(x.target._w||0))>4){x.target._w=w;var hh=document.getElementById('cpd-courbe');if(hh&&x.target.isConnected&&hh.contains(x.target)){var d=getUserData();if(d&&currentAccount&&d.accounts[currentAccount]){var E2=cptEtat(currentAccount,d,currentPhase),P2=cpdPoints(E2);cpdDessiner(x.target,E2,P2,cpdLignes(E2),cpdSeuils(E2,P2),true);x.target._P=P2;x.target._E=E2}}}})})}
+  if(!CPD.ro&&window.ResizeObserver){CPD.ro=new ResizeObserver(function(es){es.forEach(function(x){var w=Math.round(x.contentRect.width);if(Math.abs(w-(x.target._w||0))>4){x.target._w=w;var hh=document.getElementById('cpd-courbe');if(hh&&x.target.isConnected&&hh.contains(x.target)){var d=getUserData(),E0=x.target._E,cle=E0&&E0.n||currentAccount,ph=E0&&E0.ph||currentPhase;if(d&&cle&&d.accounts[cle]){var E2=cptEtat(cle,d,ph),P2=cpdPoints(E2);cpdDessiner(x.target,E2,P2,cpdLignes(E2),cpdSeuils(E2,P2),true);x.target._P=P2;x.target._E=E2}}}})})}
   if(CPD.ro){plot._w=Math.round(plot.clientWidth);CPD.ro.observe(plot)}
 }
 // Le dessin, en pixels réels (le texte et les points ne se déforment pas).
 function cpdDessiner(plot,E,P,lig,seuils,redessin){
+  // Sans séance (un redimensionnement qui arrive après un changement de compte ou de phase), rien à dessiner.
+  if(!P||!P.length)return;
   var W=Math.max(300,plot.clientWidth||1000), tel=W<560;
   var gL=tel?42:58, gR=tel?12:18, H1=tel?190:262, gap=16, H2=tel?64:86, top=26, bas=26, H=top+H1+gap+H2+bas;
   var n=P.length, step=(W-gL-gR)/n, X=function(k){return k===0?gL:gL+(k-.5)*step};
@@ -646,7 +648,7 @@ function cpdTvTete(){
    Une séance repliée se lit d'un coup d'œil, comme une ligne d'un journal de bord : son rang sur le fil,
    le jour, l'état, ce qu'elle porte (horaires, vidéo, capture, notes, payout, équation), sa note sur 10
    en crans, le code-barres de ses trades, son P&L et le cumul après elle. */
-var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],po:['usd',''],eq:['losange','Équation du risque']};
+var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['','Vocal'],po:['usd',''],eq:['losange','Équation du risque']};
 // La petite courbe d'une séance : le cumul de ses trades, une seule couleur pleine (le signe du net).
 function cpdSpark(l,W,H){
   W=W||150;H=H||38;
@@ -672,9 +674,10 @@ function cpdResume(d,i){
   var m=[];
   if(lienOK(d.video))m.push(['vid',cpdEstYT(d.video)?'Séance filmée · YouTube':'Séance filmée']);
   if(d.notes)m.push(['note','Notes de session']);
+  if(Array.isArray(d.vocaux)&&d.vocaux.length)m.push(['vxk',d.vocaux.length+' vocal'+(d.vocaux.length>1?'s':'')+' dans les notes']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
   if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
-  var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
+  var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+(x[0]==='vxk'?(typeof VX_IC!=='undefined'?VX_IC.micro:'♪'):yt?CPD_YT:cptIco(CPD_MARQUES[x[0]][0]))+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
   var sc=Number(d.score)||0, scc=sc<=3?'lo':sc<=6?'mi':'hi', crans='';for(var k=1;k<=10;k++)crans+='<i'+(k<=sc?' class="on"':'')+'></i>';
