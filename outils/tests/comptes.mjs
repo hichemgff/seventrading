@@ -51,7 +51,7 @@ ok(fi.mot==='Financés'&&fi.act.join()==='Payout sorti'&&!fi.fil.includes('Valid
 const n=await p.evaluate(()=>{const A=getUserData().accounts;const n=Object.keys(A).find(k=>(A[k].phase||'challenge')==='challenge'&&(A[k].state||'active')==='active'&&(A[k].challenge.days||[]).length>2);
   applyPhase('challenge');openAccountPage(n);window.scrollTo(0,0);return n});
 await p.waitForTimeout(1200);
-const fh=await p.evaluate(()=>({hero:!!document.querySelector('#modal-hero.cpt-fh .cpt-an'),parcours:document.querySelectorAll('#modal-hero .cpt-pc-n').length,kpi:[...document.querySelectorAll('#modal-kpi .kpi-lbl')].map(e=>e.textContent),
+const fh=await p.evaluate(()=>({hero:!!document.querySelector('#modal-hero.cpt-fh .cpt-md.xl')&&!document.querySelector('#modal-hero .cpt-an,#modal-hero .cpt-md-t'),parcours:document.querySelectorAll('#modal-hero .cpt-pc-n').length,kpi:[...document.querySelectorAll('#modal-kpi .kpi-lbl')].map(e=>e.textContent),
   entete:getComputedStyle(document.querySelector('#account-page-host .modal-header')).display,cal:document.querySelectorAll('#cpt-fcal button.cpd-j').length}));
 ok(fh.hero&&fh.parcours===3&&fh.kpi[0]==='Séances'&&fh.entete==='none'&&fh.cal>0,'fiche : '+JSON.stringify(fh));
 await p.screenshot({path:S+'shots/comptes_fiche_'+W+'.png'});

@@ -116,17 +116,23 @@ function cpIssue(I,e){
 var CP_ETATS={cours:['En cours','<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'],valide:['Validé','<path d="M5 12.5l4.5 4.5L19 7.5"/>'],
   crame:['Cramé','<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-3.5 2-5 1 1.5 1.5 2 3 2-1-2-1-4 0-7z"/>'],
   paye:['Payé','<path d="M12 3.5v17M16.5 7.5c-.6-1.4-2.3-2.3-4.5-2.3-2.6 0-4.3 1.3-4.3 3.2 0 4.4 9 2.4 9 6.9 0 2-1.9 3.4-4.7 3.4-2.3 0-4.1-1-4.8-2.6"/>']};
-/* La pastille de la colonne Statut du journal. */
+/* Les symboles façon SF Symbols (outils/apple/symboles.js) quand ils sont là, sinon le tracé d'autrefois. */
+var CP_SF={cours:'clock',valide:'checkmark',crame:'flame',paye:'money_dollar_circle',lien:'link'};
+function cpSf(n,cls){return typeof jdSF==='function'?jdSF(n,cls):''}
+function cpEtatIco(k){return cpSf(CP_SF[k])||'<svg viewBox="0 0 24 24" aria-hidden="true">'+((CP_ETATS[k]||[])[1]||'')+'</svg>'}
+/* La pastille de la colonne Statut du journal : la capsule grise d'Apple ; seul le texte d'une issue
+   qui rapporte (Validé, Payé) est vert, celui d'un compte cramé rouge (choix de l'utilisateur, 13 octobre 2026 :
+   « le vert doit être représenté que pour du gain ou positif »). */
 function cpStatutHTML(r){
   if(!cpAchat(r))return '<span class="cp-stp act" data-tip="Frais d\'activation : pas un compte acheté">Activation</span>';
   var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), x=cpIssue(I,r);
-  var E=CP_ETATS[x.etat], ico=function(p){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>'};
+  var E=CP_ETATS[x.etat];
   if(E&&x.etat==='paye'&&x.nPay>0)E=[E[0]+(x.nPay>1?' ×'+x.nPay:''),E[1]];
   var tot=x.etat==='paye'&&x.nPay>0?' · '+cpPlur(x.nPay,'payout')+' pour '+cpM(x.mPay):'';
   if(x.lie)return '<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpStatutCompte(\''+esc(x.cle)+'\')" data-tip="Lu sur le compte '+esc(x.nom)+tot+' — ouvrir sa fiche">'
-    +ico(E[1])+'<span>'+E[0]+'</span><svg class="cp-stp-l" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg></button>';
+    +cpEtatIco(x.etat)+'<span>'+E[0]+'</span>'+(cpSf('link','cp-stp-l')||'<svg class="cp-stp-l" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>')+'</button>';
   if(!x.etat)return '<button type="button" class="cp-stp vide" onclick="cpStatutMenu(event,\''+r.id+'\')" data-tip="Choisis l\'issue du compte, ou nomme-le dans « Compte » pour qu\'elle se lise seule">À préciser</button>';
-  return '<button type="button" class="cp-stp '+x.etat+'" onclick="cpStatutMenu(event,\''+r.id+'\')" data-tip="Choisi à la main'+tot+' — relie-le à un compte suivi pour qu\'il se mette à jour seul">'+ico(E[1])+'<span>'+E[0]+'</span></button>';
+  return '<button type="button" class="cp-stp '+x.etat+'" onclick="cpStatutMenu(event,\''+r.id+'\')" data-tip="Choisi à la main'+tot+' — relie-le à un compte suivi pour qu\'il se mette à jour seul">'+cpEtatIco(x.etat)+'<span>'+E[0]+'</span></button>';
 }
 function cpStatutCompte(cle){if(typeof openAccountPage==='function')openAccountPage(cle)}
 function cpStatutMenu(ev,id){
@@ -136,7 +142,8 @@ function cpStatutMenu(ev,id){
   var cur=cpEtatManuel(r), m=document.createElement('div');
   m.id='cp-stm';m.className='cp-stm';m.dataset.id=id;m.setAttribute('role','menu');m.setAttribute('data-casse','non');
   m.innerHTML='<div class="cp-stm-t">Issue de ce compte</div>'+['cours','valide','crame','paye'].map(function(k){
-    return '<button type="button" role="menuitem" class="'+k+(cur===k?' on':'')+'" onclick="cpStatutChoisir(\''+id+'\',\''+k+'\')"><svg viewBox="0 0 24 24" aria-hidden="true">'+CP_ETATS[k][1]+'</svg>'+CP_ETATS[k][0]+'</button>'}).join('')
+    return '<button type="button" role="menuitem" class="'+k+(cur===k?' on':'')+'" onclick="cpStatutChoisir(\''+id+'\',\''+k+'\')">'+cpEtatIco(k)+CP_ETATS[k][0]
+      +(cur===k?'<span class="cp-stm-ok" aria-hidden="true">'+(cpSf('checkmark')||'✓')+'</span>':'')+'</button>'}).join('')
     +(cur?'<button type="button" role="menuitem" class="eff" onclick="cpStatutChoisir(\''+id+'\',\'\')">Effacer</button>':'')
     +cpRelierHTML(r);
   document.body.appendChild(m);
@@ -166,7 +173,7 @@ function cpRelierHTML(r){
   if(!L.length)return '<p>Ancien compte non suivi dans l\'app : choisis son issue ici. Les comptes créés dans Challenges se mettent à jour tout seuls.</p>';
   return '<div class="cp-stm-t sep">Relier à un compte suivi</div>'+L.map(function(n){
     var a=A[n], nm=typeof nomCompte==='function'?nomCompte(a):n;
-    return '<button type="button" role="menuitem" class="lien" onclick="cpRelier(\''+r.id+'\',\''+esc(n)+'\')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>'
+    return '<button type="button" role="menuitem" class="lien" onclick="cpRelier(\''+r.id+'\',\''+esc(n)+'\')">'+(cpSf('link')||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>')
       +esc(nm)+'<small>'+esc(a.state==='blown'?'cramé':a.state==='passed'||a.phase==='funded'?'validé':'en cours')+'</small></button>';
   }).join('');
 }
@@ -262,11 +269,19 @@ function cpCourbe(pts){
     +'<circle cx="'+x(pts.length-1).toFixed(1)+'" cy="'+y(fin).toFixed(1)+'" r="3.5" style="fill:'+col+'"/>'
     +'</svg>';
 }
-function cpAnneau(p){
+/* L'anneau d'Activité d'Apple (outils/apple/apple-ui.js) : la réussite en deux parts, les évaluations
+   validées en vert, celles qui ont cramé en rouge ; sans le socle, un anneau simple d'autrefois. */
+function cpAnneau(p,parts,centre,lib){
+  if(typeof apAnneau==='function')return apAnneau(parts&&parts.some(function(x){return x.v>0})?parts:0,{w:64,ep:12,c:centre,lib:lib,cls:'cp-an'});
   var v=Math.max(0,Math.min(100,p||0));
   return '<svg class="cp-anneau" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'
     +(v>0?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+v.toFixed(2)+' '+(100-v).toFixed(2)+'" stroke-dashoffset="25"/>':'')
-    +'</svg>';
+    +'</svg>'+(centre?'<b>'+centre+'</b>':'');
+}
+/* La piste de progression d'Apple : une capsule opaque, la part faite pleine. */
+function cpPiste(p,t,cls){
+  if(typeof apProg==='function')return apProg(p,{t:t,h:8,cls:cls});
+  return '<span class="cp-pg '+(cls||'')+'"><i class="'+(t==='neg'?'out':'in')+'" style="width:'+(Math.max(0,Math.min(1,p||0))*100).toFixed(1)+'%"></i></span>';
 }
 var CP_ICO={
   in:'<path d="M12 4v12M6.5 10.5L12 16l5.5-5.5"/><path d="M5 20h14"/>',
@@ -274,7 +289,9 @@ var CP_ICO={
   cible:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6"/>',
   part:'<path d="M12 3v9l7.8 4.5"/><circle cx="12" cy="12" r="9"/>',
   roi:'<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/>',
-  q:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  // « loupe » (et plus « q ») : la table commune des symboles lit « q » comme un point d'interrogation.
+  loupe:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  doc:'<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
   csv:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   g:'<path d="M15 6l-6 6 6 6"/>', d:'<path d="M9 6l6 6-6 6"/>'
@@ -311,7 +328,7 @@ function cptaVue(kind){
   var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Comptabilité</div>'
     +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
     +'<div class="cp-tete-a">'+choix
-    +'<button type="button" class="cp-btn" onclick="cpbOuvrir()" data-tip="Un document propre, en $ et en €, à donner à ton comptable"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Bilan</button>'
+    +'<button type="button" class="cp-btn" onclick="cpbOuvrir()" data-tip="Un document propre, en $ et en €, à donner à ton comptable">'+cpIco('doc')+'Bilan</button>'
     +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\',CP[\''+kind+'\'].ong===\'pay\'?\'pay\':\'dep\')" data-tip="PDF, photos, mails ou tableau Excel">'+cpIco('csv')+'Importer</button>'
     +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
     +'<button type="button" class="cp-btn cp-or" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
@@ -320,12 +337,15 @@ function cptaVue(kind){
   var rail='';
   if(kind==='m')rail=cpRailMois();
 
-  // ── Le bilan.
-  var pos=S.net>=0, roi=S.spent>0?S.payout/S.spent:0;
+  // ── Le bilan. Le ton suit le net : un gain en vert, une perte en rouge, l'équilibre (0 $ après des
+  //    mouvements) en orange ; une période sans rien reste neutre (ce n'est pas un équilibre).
+  var pos=S.net>=0, roi=S.spent>0?S.payout/S.spent:0, rien=!S.spent&&!S.payout;
+  var ton=rien?'vide':S.net>0?'pos':S.net<0?'neg':'nul';
   var maxB=Math.max(S.payout,S.spent,1);
   var etat;
-  if(!S.spent&&!S.payout)etat='<span class="cp-etat">Rien sur cette période</span>';
-  else if(pos)etat='<span class="cp-etat ok">'+(S.spent?'Rentable · seuil dépassé de '+cpM(S.net):'Rentable')+'</span>';
+  if(rien)etat='<span class="cp-etat">Rien sur cette période</span>';
+  else if(S.net>0)etat='<span class="cp-etat ok">'+(S.spent?'Rentable · seuil dépassé de '+cpM(S.net):'Rentable')+'</span>';
+  else if(!S.net)etat='<span class="cp-etat eq">À l’équilibre · les payouts couvrent les dépenses</span>';
   else etat='<span class="cp-etat ko">Encore '+cpM(-S.net)+' pour rentrer dans tes frais · '+Math.round(S.payout/S.spent*100)+' %</span>';
   var compare='';
   if(kind==='m'){
@@ -335,18 +355,18 @@ function cptaVue(kind){
     var dlt=S.net-np;
     if(np||S.net)compare='<span class="cp-cmp '+(dlt>=0?'ok':'ko')+'">'+(dlt>=0?'▲ ':'▼ ')+cpM(Math.abs(dlt))+' <small>vs '+esc(monthLabel(prev).split(' ')[0].toLowerCase())+'</small></span>';
   }
-  var B=cpSeries(kind,L.exp,L.pay), roiMx=Math.max(2,roi*1.15);
+  var B=cpSeries(kind,L.exp,L.pay);
   var mot=kind==='m'?monthLabel(currentMonth).split(' ')[0]:(st.per==='tout'?'Bilan':st.per==='12'?'12 mois':st.per);
+  // Le mot géant reste (un par page, dans le pupitre du haut) ; plus de point « en direct », de sol ni de halo.
   var bilan='<div class="cp-bilan '+(pos?'pos':'neg')+'" data-carre>'
-    +'<span class="cp-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
     +'<span class="cp-s-mot" aria-hidden="true">'+esc(mot)+'</span>'
     +'<div class="cp-b-g">'
-      +'<div class="cp-lab"><i class="cp-s-live"></i>Bilan net '+compare+'</div>'
+      +'<div class="cp-lab">Bilan net '+compare+'</div>'
       +'<div class="cp-net" data-cpv="'+S.net+'" data-signe="1">'+cpM(S.net,true)+'</div>'
       +'<div class="cp-roi">'+(S.spent>0?'Pour 1 $ investi, <b>'+cpNb(roi,2)+' $</b> encaissés':'Payouts reçus moins dépenses')+'</div>'
       +'<div class="cp-bal">'
-        +'<div class="cp-bal-l"><span>Encaissé</span><div class="cp-bal-t"><i class="in" style="width:'+(S.payout/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.payout)+'</b></div>'
-        +'<div class="cp-bal-l"><span>Dépensé</span><div class="cp-bal-t"><i class="out" style="width:'+(S.spent/maxB*100).toFixed(1)+'%"></i></div><b>'+cpM(S.spent)+'</b></div>'
+        +'<div class="cp-bal-l'+(S.payout?'':' z')+'"><span>Encaissé</span>'+cpPiste(S.payout/maxB,'pos','cp-bal-t')+'<b>'+cpM(S.payout)+'</b></div>'
+        +'<div class="cp-bal-l'+(S.spent?'':' z')+'"><span>Dépensé</span>'+cpPiste(S.spent/maxB,'neg','cp-bal-t')+'<b>'+cpM(S.spent)+'</b></div>'
       +'</div>'+etat
     +'</div>'
     +'<div class="cp-b-d">'+cpCourbeHTML(B,kind)+cpCodeHTML(B)+'</div>'
@@ -355,20 +375,23 @@ function cptaVue(kind){
   // ── Les instruments.
   var fini=S.achats-S.cours-S.sans, pv=fini>0?Math.round(S.val/fini*100):0, pp=S.val?Math.round(S.paid/S.val*100):0;
   var pf=S.demande>0?Math.round(S.frais/S.demande*100):0;
-  var der=B.b.slice(-12), mxb=Math.max(1,...der.map(function(x){return Math.max(x.p,x.d)}));
-  var mini=function(c){return '<span class="cp-mb" aria-hidden="true">'+der.map(function(x,i){var v=c==='in'?x.p:x.d;return '<i class="'+c+(v?'':' z')+'" style="--h:'+(v?Math.max(8,v/mxb*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
+  // chaque tuile à sa propre échelle (comme les petits graphiques de Santé) : les dépenses, à l'échelle des payouts, n'étaient plus qu'un pointillé
+  var der=B.b.slice(-12), mxp=Math.max(1,...der.map(function(x){return x.p})), mxd=Math.max(1,...der.map(function(x){return x.d}));
+  var mini=function(c){var mx=c==='in'?mxp:mxd;return '<span class="cp-mb" aria-hidden="true" data-carre>'+der.map(function(x,i){var v=c==='in'?x.p:x.d;return '<i class="'+(v?c:'z')+'" style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
   var tuile=function(cls,ico,lab,val,num,sub,extra){
     return '<div class="cp-tu '+cls+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
       +'<div class="cp-tu-v"'+(num!=null?' data-cpv="'+num+'"':'')+'>'+val+'</div><div class="cp-tu-s">'+sub+'</div>'+(extra||'')+'</div>';
   };
   var tuiles=tuile('in'+(S.payout?'':' z'),'in','Payouts reçus',cpM(S.payout),S.payout,S.nPay?cpPlur(S.nPay,'versement')+' · moy. '+cpM(S.payout/S.nPay):'Aucun versement',mini('in'))
     +tuile('out'+(S.spent?'':' z'),'out','Dépenses',cpM(S.spent),S.spent,S.achats?cpPlur(S.achats,'compte acheté','comptes achetés')+' · moy. '+cpM(S.spent/Math.max(1,L.exp.length)):(L.exp.length?cpPlur(L.exp.length,'ligne'):'Aucune dépense'),mini('out'))
-    +'<div class="cp-tu roi '+(roi>=1?'ok':'ko')+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('roi')+'</span>Pour 1 $ investi</div>'
+    // Pour 1 $ investi : la piste dit la part de tes frais que les payouts couvrent (pleine dès que c'est rentabilisé).
+    +'<div class="cp-tu roi '+(!S.spent?'z':roi>=1?'ok':'ko')+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('roi')+'</span>Pour 1 $ investi</div>'
       +'<div class="cp-tu-v">'+(S.spent>0?cpNb(roi,2)+' <small>$</small>':'—')+'</div>'
       +'<div class="cp-tu-s">'+(S.spent>0?(roi>=1?'rentabilisé ×'+cpNb(roi,1):'encore '+Math.round((1-roi)*100)+' % pour rentrer dans tes frais'):'Aucune dépense')+'</div>'
-      +'<span class="cp-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u><small style="left:'+(1/roiMx*100).toFixed(1)+'%">seuil</small></span></div>'
+      +'<span class="cp-jg2" role="img" aria-label="'+(S.spent>0?Math.round(Math.min(1,roi)*100)+' % de tes frais couverts':'Aucune dépense')+'">'+cpPiste(S.spent>0?Math.min(1,roi):0,roi>=1?'pos':'neg')+'</span></div>'
     +'<div class="cp-tu reu" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('cible')+'</span>Réussite</div>'
-      +'<div class="cp-reu" data-tip="Évaluations validées sur les comptes terminés (hors comptes en cours et statuts à préciser)"><div class="cp-reu-a">'+cpAnneau(pv)+'<b>'+(fini>0?pv+' %':'—')+'</b></div>'
+      +'<div class="cp-reu" data-tip="Évaluations validées sur les comptes terminés (hors comptes en cours et statuts à préciser)"><div class="cp-reu-a">'
+        +cpAnneau(pv,[{v:S.val,t:'pos'},{v:Math.max(0,fini-S.val),t:'neg'}],'<b>'+(fini>0?pv+' %':'—')+'</b>',fini>0?S.val+' validées, '+Math.max(0,fini-S.val)+' cramées':'Aucune évaluation terminée')+'</div>'
       +'<div class="cp-reu-t"><span><b>'+S.val+'</b> / '+fini+' éval validées</span>'
       +(S.cours?'<span><b>'+S.cours+'</b> en cours</span>':'')
       +(S.sans?'<span><b>'+S.sans+'</b> à préciser</span>':'')
@@ -376,7 +399,7 @@ function cptaVue(kind){
     +'<div class="cp-tu part" data-carre'+(S.approx?' data-tip="Le demandé non saisi est estimé avec le profit split du comparateur"':'')+'><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco('part')+'</span>Part des firmes</div>'
       +'<div class="cp-tu-v">'+(S.approx&&S.frais?'≈ ':'')+cpM(S.frais)+'</div>'
       +'<div class="cp-tu-s">'+(S.nPay?(pf?pf+' % du demandé · ':'')+'demandé '+cpM(S.demande)+', reçu '+cpM(S.payout):'Profit split et frais de retrait')+'</div>'
-      +(S.demande>0?'<div class="cp-split"><i style="width:'+(100-pf)+'%"></i></div>':'')+'</div>';
+      +(S.demande>0?'<span class="cp-split2" role="img" aria-label="'+(100-pf)+' % du demandé reçu">'+cpPiste((100-pf)/100,'pos')+'</span>':'')+'</div>';
 
   // ── Le graphique.
   var gid=kind==='m'?'m-chart':'g-chart';
@@ -386,8 +409,8 @@ function cptaVue(kind){
   var maxF=Math.max(1,...S.liste.map(function(f){return Math.max(f.payout,f.spent)}));
   var firmes=S.liste.length?'<div class="cp-firmes">'+S.liste.map(function(f,ix){
     var n=f.payout-f.spent, on=st.firme===f.cle, nom=f.nom||'Sans prop firm', fin=f.achats-(f.cours||0);
-    return '<button type="button" class="cp-f '+(n>=0?'pos':'neg')+(on?' on':'')+'" style="--r:'+ix+'" aria-pressed="'+on+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')">'
-      +'<span class="cp-f-rg" aria-hidden="true">'+String(ix+1).padStart(2,'0')+'</span>'
+    // Une carte de verre sans liseré, sans rang en filigrane ni inclinaison : le net dit tout (vert ou rouge).
+    return '<button type="button" class="cp-f '+(n>0?'pos':n<0?'neg':'nul')+(on?' on':'')+'" style="--r:'+ix+'" aria-pressed="'+on+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')">'
       +'<span class="cp-f-h">'+(fLogo(nom)||'<span class="jd-flogo vide"></span>')+'<span class="cp-f-nm"><b>'+esc(nom)+'</b><small>'
         +[f.achats?cpPlur(f.achats,'compte'):'',f.nPay?cpPlur(f.nPay,'payout'):''].filter(Boolean).join(' · ')+'</small></span>'
         +(f.spent>0&&f.payout>0?'<span class="cp-x">×'+cpNb(f.payout/f.spent,1)+'</span>':'')+'</span>'
@@ -404,16 +427,16 @@ function cptaVue(kind){
   var journal='<section class="cp-journal" id="cp-j-'+kind+'">'
     +'<div class="cp-j-tete"><div class="cp-st"><h2>Journal</h2></div>'
     +'<div class="cp-j-outils"><div class="cp-seg" role="tablist" data-slot="seg"></div>'
-    +'<label class="cp-q">'+cpIco('q')+'<input type="search" value="'+esc(st.q)+'" placeholder="Rechercher une firme, un compte, une note…" aria-label="Rechercher dans le journal" oninput="cpChercher(\''+kind+'\',this.value)"/></label>'
+    +'<label class="cp-q">'+cpIco('loupe')+'<input type="search" value="'+esc(st.q)+'" placeholder="Rechercher une firme, un compte, une note…" aria-label="Rechercher dans le journal" oninput="cpChercher(\''+kind+'\',this.value)"/></label>'
     +'<span data-slot="puce"></span>'
     +'<button type="button" class="cp-btn sm" onclick="cpCsv(\''+kind+'\')" data-tip="Télécharger ce journal (CSV)">'+cpIco('csv')+'CSV</button>'
-    +'<button type="button" class="cp-btn sm cp-or" data-slot="ajout"></button></div></div>'
+    +'<button type="button" class="cp-btn sm" data-slot="ajout"></button></div></div>'
     +(kind==='g'?'<div class="import-bar" id="import-bar"></div>':'')
     +'<div data-slot="corps"></div></section>';
 
   var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
-  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\',\'dep\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir</em></button>':'';
-  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero cp-salle '+(S.net>0?'pos':S.net<0?'neg':'nul')+'" data-carre>'+bilan+tuiles+'</section>'+graphe+secF+journal;
+  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\',\'dep\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir'+cpIco('d')+'</em></button>':'';
+  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero cp-salle '+ton+'" data-carre>'+bilan+tuiles+'</section>'+graphe+secF+journal;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
   else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
@@ -462,10 +485,11 @@ function cpCourbeHTML(B,kind){
   var vs=pts.map(function(x){return x.c}), lo=Math.min(0,...vs), hi=Math.max(0,...vs), sp=(hi-lo)||1;
   var X=function(i){return (i+.5)/n*600}, Y=function(v){return 8+(hi-v)/sp*124};
   var lig=pts.map(function(x,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(x.c).toFixed(1)}).join(' ');
-  var y0=Y(0).toFixed(1), aire=lig+' L'+X(pts.length-1).toFixed(1)+' '+y0+' L'+X(0).toFixed(1)+' '+y0+' Z';
+  var y0=Y(0).toFixed(1);
   var der=pts.length-1, q=0;
+  // La courbe façon Bourse : un trait plein, la ligne de zéro en filet ; les points ne servent qu'au viseur.
   return '<div class="cp-c"><svg viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">'
-    +'<line x1="0" x2="600" y1="'+y0+'" y2="'+y0+'" class="z"/><path d="'+aire+'" class="aire"/>'
+    +'<line x1="0" x2="600" y1="'+y0+'" y2="'+y0+'" class="z"/>'
     +'<path d="'+lig+'" class="ligne" pathLength="1" vector-effect="non-scaling-stroke"/></svg>'
     +'<i class="cp-c-x" aria-hidden="true"></i><span class="cp-c-tip" aria-hidden="true"></span>'
     +pts.map(function(x,i){if(!(x.p||x.d)&&i!==der)return '';
@@ -475,10 +499,10 @@ function cpCourbeHTML(B,kind){
 /* Le code-barres : payouts au-dessus de zéro, dépenses en dessous, une colonne par mois (ou jour). */
 function cpCodeHTML(B){
   var mx=Math.max(1,...B.b.map(function(x){return Math.max(x.p,x.d)}));
-  return '<div class="cp-code" aria-hidden="true">'+B.b.map(function(x,i){
+  return '<div class="cp-code" aria-hidden="true" data-carre>'+B.b.map(function(x,i){
     return '<i data-k="'+x.k+'" style="--q:'+i+'"><b class="in" style="--h:'+(x.p?Math.max(5,x.p/mx*100):0).toFixed(0)+'%"></b><b class="out" style="--h:'+(x.d?Math.max(5,x.d/mx*100):0).toFixed(0)+'%"></b></i>'}).join('')+'</div>';
 }
-/* Les liens : survoler la courbe ou une barre allume la colonne ; les cartes des firmes suivent la souris. */
+/* Les liens : survoler la courbe ou une barre allume la colonne (la carte d'une firme ne suit plus la souris). */
 function cpLier(host){
   var allume=function(k,on){if(k)host.querySelectorAll('.cp-salle [data-k="'+k+'"]').forEach(function(e){e.classList.toggle('lie',on)})};
   var cour=null, poser=function(k){if(cour===k)return;allume(cour,false);cour=k;allume(k,true)};
@@ -499,15 +523,7 @@ function cpLier(host){
       if(host.id==='cp-g')i.onclick=function(){currentMonth=i.getAttribute('data-k');switchView('compta-mensuel')};
     });
   }
-  if(cpCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  var h=host.querySelector('.cp-bilan');
-  if(h)h.onpointermove=function(e){var q=h.getBoundingClientRect();h.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));h.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
-  host.querySelectorAll('.cp-f').forEach(function(f){
-    f.onpointermove=function(e){var q=f.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
-      f.style.setProperty('--px',(px*100).toFixed(1)+'%');f.style.setProperty('--py',(py*100).toFixed(1)+'%');
-      f.style.setProperty('--rx',((.5-py)*8).toFixed(2)+'deg');f.style.setProperty('--ry',((px-.5)*10).toFixed(2)+'deg')};
-    f.onpointerleave=function(){f.style.removeProperty('--rx');f.style.removeProperty('--ry')};
-  });
+  // Plus de halo qui suit la souris ni de carte qui s'incline (choix de l'utilisateur : le style d'Apple).
 }
 
 function cpBienvenue(sans){
@@ -542,7 +558,7 @@ function cpLotEntete(rows,lk,cols,montant){
     return '<i class="cp-lot-pt '+k+'" data-tip="'+nb[k]+' '+(k==='vide'?'à préciser':CP_ETATS[k][0].toLowerCase())+'">'+nb[k]+'</i>'}).join('');
   return '<tr class="cp-lot-h'+(ouv?' ouvert':'')+'" data-lot="'+lk+'"><td colspan="'+cols+'"><div class="cp-lot">'
     +'<button type="button" class="cp-lot-ch" onclick="cpLotBasculer(\''+lk+'\')" aria-expanded="'+ouv+'" aria-label="Déplier le lot">'
-      +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+      +(cpSf('chevron_right')||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>')+'</button>'
     +'<span class="cp-lot-d">'+esc(d)+'</span>'
     +(fLogo(r.propfirm)||'<span class="jd-flogo vide"></span>')
     +'<span class="cp-lot-t"><b>'+esc(titre)+'</b><small>'+esc(r.propfirm||'')+(comptes?' · '+comptes+' compte'+(comptes>1?'s':'')+' nommé'+(comptes>1?'s':''):'')+'</small></span>'
@@ -596,8 +612,8 @@ function cpRailMois(){
     var n=x.p-x.d, an=x.m.slice(5)==='01'||i===0;
     return '<button type="button" class="cp-mo'+(x.m===currentMonth?' on':'')+(x.m===auj?' auj':'')+'" onclick="selectMonth(\''+x.m+'\')" '
       +'data-tip="'+esc(monthLabel(x.m))+' · '+(x.p||x.d?esc(cpM(n,true)):'vide')+'" aria-label="'+esc(monthLabel(x.m))+'">'
-      +'<span class="cp-mo-g"><i class="in" style="height:'+(x.p/mx*100).toFixed(1)+'%"></i></span>'
-      +'<span class="cp-mo-g bas"><i class="out" style="height:'+(x.d/mx*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-mo-g" data-carre><i class="in" style="height:'+(x.p/mx*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-mo-g bas" data-carre><i class="out" style="height:'+(x.d/mx*100).toFixed(1)+'%"></i></span>'
       +'<span class="cp-mo-l">'+esc(cpMoisCourt(x.m))+'</span>'
       +'<span class="cp-mo-y">'+(an?x.m.slice(0,4):'&nbsp;')+'</span></button>';
   }).join('')+'</div></nav>';

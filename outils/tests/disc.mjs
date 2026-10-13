@@ -1,4 +1,4 @@
-// Discipline (ex-Risk Management), refaite en salle de contrôle : reprise des règles par jour d'autrefois ; l'en-tête
+// Discipline (ex-Risk Management), au style d'Apple (plus de matière certificat) : reprise des règles par jour d'autrefois ; l'en-tête
 // (le jour ‹ ›, « Aujourd'hui », « Configurer » en verre doré, seul or de la page) ; le pupitre (la question du soir, le
 // score, le cadran — une case par règle —, le verdict sous l'anneau, la courbe et le code-barres des 35 derniers jours,
 // cinq instruments) ; la checklist du soir par compte (cocher, « Tout est respecté », la croix qui efface une carte) ;
@@ -19,8 +19,8 @@ const deborde=()=>p.evaluate(()=>{const Wi=innerWidth, out=[], h=document.getEle
     if(r.right>Math.min(Wi,h.right)+1||r.left<Math.max(0,h.left)-1)out.push((e.className&&String(e.className).split(' ')[0])||e.tagName)});
   return [...new Set(out)].slice(0,8)});
 // Les règles de la maison : aucune bulle title, aucun menu ni case natifs ; au doigt (sous 860 px), des cibles de 40 px.
-// Sur la matière du certificat (fond vert, orange ou rouge sombre : la lueur de coin à 17 % sur le fond noir), le texte, les
-// chiffres et les icônes sont blancs — la couleur ne reste que sur le liseré, la lueur et les petits points d'état.
+// La matière du certificat (fond vert, orange ou rouge sombre : la lueur de coin à 17 % sur le fond noir) ne reste qu'aux
+// cartes certificat (style d'Apple) : la Discipline n'en a plus aucune ; s'il en revenait, texte, chiffres et icônes y seraient blancs.
 const blancSurCertificat=()=>p.evaluate(()=>{
   const teinte=c=>{const m=String(c).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/);if(!m)return 0;const v=[+m[1],+m[2],+m[3]];return Math.max(...v)-Math.min(...v)};
   const out=[];let n=0;
@@ -129,8 +129,8 @@ const c2=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {pct:
   serie:q('#dsc .dsc-k.serie b').innerText,titre:q('#dsc .dsc-titre').innerText,tout:!!q('#dsc-tout'),bravo:!!q('#dsc .dsc-bravo'),
   courbe:q('#dsc .dsc-cb').className,pts:document.querySelectorAll('#dsc .dsc-cb-pt').length,pill:q('#dsc .dsc-s-c .dsc-v').textContent}});
 ok(/100/.test(c2.pct)&&/\bt-ok\b/.test(c2.salle)&&c2.v==='ok'&&/Journée parfaite/.test(c2.titre)&&!c2.tout&&c2.bravo&&c2.pill==='Respecté','tout est respecté : '+JSON.stringify({pct:c2.pct,v:c2.v,titre:c2.titre,pill:c2.pill}));
-ok(/\bvire\b/.test(vire),'le pupitre change de ton : le sol et le halo se rallument (vire)');
-let bc=await blancSurCertificat();ok(bc.n>=5&&!bc.out.length,'sur le fond vert sombre, texte et icônes en blanc ('+bc.n+' éléments) '+(bc.out.length?JSON.stringify(bc.out):''));
+ok(/\bvire\b/.test(vire),'le pupitre change de ton : le score et le cadran rebondissent (vire)');
+let bc=await blancSurCertificat();ok(bc.n===0&&!bc.out.length,'plus de matière certificat (le style d’Apple : '+bc.n+' élément) '+(bc.out.length?JSON.stringify(bc.out):''));
 ok(/^2 jours/.test(c2.serie),'série : hier parfait + aujourd’hui = '+c2.serie);
 ok(!/\bvide\b/.test(c2.courbe)&&c2.pts===2,'la courbe se dessine dès deux bilans ('+c2.pts+' points)');
 // Mot du soir : plus de boutons de verdict, le verdict suit les cases
@@ -146,7 +146,7 @@ await p.click('#dsc .dsc-nav .dsc-nb:first-child');await p.waitForTimeout(250);
 const c4a=await p.evaluate(()=>({titre:document.querySelector('#dsc .dsc-titre').innerText,cls:document.getElementById('dsc').className,mot:document.querySelector('#dsc .dsc-s-mot').textContent}));
 ok(/Le bilan du/.test(c4a.titre)&&/dsc-jour/.test(c4a.cls)&&/dsc-glisse-g/.test(c4a.cls),'jour précédent : '+c4a.titre+' (la page glisse vers la gauche, « '+c4a.mot+' »)');
 bc=await blancSurCertificat();const filer=await p.evaluate(()=>document.querySelectorAll('#dsc .dsc-filer em').length);
-ok(filer>0&&bc.n>=3&&!bc.out.length,'un jour passé : « Laissé filer » ('+filer+') et le verdict en blanc sur le rouge sombre '+(bc.out.length?JSON.stringify(bc.out):''));
+ok(filer>0&&bc.n===0&&!bc.out.length,'un jour passé : « Laissé filer » ('+filer+'), sans matière certificat '+(bc.out.length?JSON.stringify(bc.out):''));
 await p.evaluate(()=>dscOuvrirJour(todayISO()));await p.click('#dsc .dsc-nav .dsc-nb:nth-child(3)');await p.waitForTimeout(300);
 const c4=await p.evaluate(()=>({titre:document.querySelector('#dsc .dsc-titre').innerText,dis:document.querySelectorAll('#dsc .dsc-it[disabled]').length,tot:document.querySelectorAll('#dsc .dsc-it').length,
   fut:document.querySelectorAll('#dsc .dsc-cad-s .sg.futur').length,pill:document.querySelector('#dsc .dsc-s-c .dsc-v').textContent,tout:!!document.getElementById('dsc-tout'),note:!!document.getElementById('dsc-note')}));
@@ -201,7 +201,7 @@ await p.click('#dsc-cfg .dsc-hman .dsc-r-cp button');await p.waitForTimeout(150)
 ok(await p.evaluate(()=>!DSC.cfg.B.regles.some(r=>/10:00 à 11:30/.test(r.label))),'la croix retire ces horaires');
 await p.click('#dsc-clip .cp-or');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>DSC.cfg.B.regles.some(r=>r.label==='2 contrats au maximum'&&!r.accounts.length)&&!!document.querySelector('#dsc-clip .dsc-clip-ok')),'pour tous les comptes, le clip devient une règle (« Réglé »)');
-ok(await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#dsc-clip .dsc-clip-ok'));return s.color==='rgb(242, 242, 244)'&&/radial-gradient/.test(s.backgroundImage)}),'« Réglé » : la matière du certificat, texte blanc');
+ok(await p.evaluate(()=>{const s=getComputedStyle(document.querySelector('#dsc-clip .dsc-clip-ok'));return s.color==='rgba(235, 235, 245, 0.6)'&&!/gradient/.test(s.backgroundImage)}),'« Réglé » : éteint, comme un choix déjà en vigueur chez Apple (plus de matière certificat)');
 await p.click('#dsc-clip .cpa-qte button:last-child');await p.waitForTimeout(100);
 ok(await p.evaluate(()=>document.querySelector('#dsc-clip input').value==='3'&&/Mettre à jour/.test(document.querySelector('#dsc-clip .cp-or').innerText)),'+ : 3 contrats, « Mettre à jour »');
 await p.click('#dsc-clip .cp-or');await p.waitForTimeout(200);

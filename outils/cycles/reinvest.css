@@ -1,439 +1,436 @@
 /* ═══ MINOTOR — RÉINVESTIR SES PAYOUTS (outils/cycles/reinvest.js) ═══
-   La matière de la page Cycles (verre gris, pupitre, plaques, instruments à filets). La cagnotte a sa couleur : le bleu
-   d'Apple (#0A84FF plein sur les marques, #409CFF sur les chiffres, en transparence pour les liserés) — ni vert (le vert
-   dit « pour toi », ce que les payouts laissent au trader), ni rouge (ce qui coûte : les dépenses de prop firm), ni or
-   (seule l'action principale, « Créer les tranches », est en verre doré). Les graphiques en couleurs pleines, sans
-   dégradé ni transparence. Sur une pastille à la matière du certificat, le texte est blanc. Rien ne bouge en mouvement
-   réduit (règle de cycles.css). Cibles de 40 px au doigt et sous 860 px. */
-html.v2 #view-sim.cy2-on{--rv-b:#0A84FF;--rv-bt:#409CFF;--rv-bl:rgba(10,132,255,.45);--rv-bf:rgba(10,132,255,.14);--rv-bg:rgba(10,132,255,.22);
-  --rv-v:#30D158;--rv-r:#FF453A;--rv-piste:#39393D;--rv-pouce:#5C5C61}
+   Au style d'Apple, comme le reste de la page Cycles (cycles.css ; choix de l'utilisateur, 13 octobre 2026) : le verre
+   sombre du site, sans liseré, sans lueur, sans sol ni halo, sans mot géant (le nom du cycle reste le seul de la page) ;
+   aucune couleur d'identité — la cagnotte est grise, comme ce qui n'est ni un gain ni une perte. Le vert d'Apple ne dit
+   qu'un gain (un payout reçu, la part qui reste au trader, une économie), le rouge une dépense, l'orange ce qui dépasse ;
+   l'or ne reste qu'à l'action principale (« Créer les tranches »). Les commandes d'Apple : sélecteurs segmentés et
+   pastilles au pouce gris, boutons capsule et ronds de verre, interrupteur d'iOS, curseur au pouce blanc ; les pistes
+   et les barres pleines, opaques ; les tuiles d'icône grises au symbole blanc ; la page de calendrier (.ap-date) pour
+   la date d'une tranche. Rien ne bouge en mouvement réduit (règle de cycles.css). Cibles de 40 px au doigt et sous 860 px. */
+html.v2 #view-sim.cy2-on{--rv-v:#30D158;--rv-r:#FF453A;--rv-o:#FF9F43;--rv-piste:#2C2C2E;--rv-mis:#636366;--rv-trait:#AEAEB2;--rv-repere:#AEAEB2;
+  --rv-pouce:var(--ap-pouce,#5C5C61);--rv-tuile:#3A3A3C}
 .rv{margin:0 0 26px}
 html.v2 #view-sim :is(#cy2-salle,#rv-salle,#rv-livre,#rv-plan,#rv-tr){scroll-margin-top:120px}
-html.v2 #view-sim .rv :is(b,strong).rv-cb,html.v2 #view-sim :is(.rv-couv,.rv-tr) b.rv-cb{color:var(--rv-bt)}
-html.v2 #view-sim .rv b.rv-cv,html.v2 #view-sim .rv span.rv-cv{color:var(--rv-v)}
-html.v2 #view-sim .rv :is(b,span).rv-cr,html.v2 #view-sim .rv-tr :is(b,span).rv-cr{color:var(--rv-r)}
-html.v2 #view-sim .rv :is(b,span).rv-cm,html.v2 #view-sim .rv-tr :is(b,span).rv-cm{color:var(--cy-mu2)}
+html.v2 #view-sim .rv b.rv-cv,html.v2 #view-sim :is(.rv,.rv-tr) span.rv-cv{color:var(--rv-v)}
+html.v2 #view-sim :is(.rv,.rv-tr) :is(b,span).rv-cr{color:var(--rv-r)}
+html.v2 #view-sim :is(.rv,.rv-tr) :is(b,span).rv-co{color:var(--rv-o)}
+html.v2 #view-sim :is(.rv,.rv-tr) :is(b,span).rv-cm{color:var(--cy-mu2)}
+.rv-sym{display:inline-block;flex:0 0 auto;width:14px;height:14px;fill:currentColor;vertical-align:-2px}
 
-/* ══════════ Les boutons de la partie ══════════ */
+/* ══════════ Les commandes ══════════ */
 html.v2 #view-sim :is(.rv,.rv-tr) .cy2-b2:disabled{opacity:.42;cursor:default}
 html.v2 #view-sim :is(.rv,.rv-tr) .cy2-b2:disabled:active{transform:none}
+/* les boutons ronds de verre d'iOS 26 (fermer, retirer la simulation) */
 html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x){all:unset;box-sizing:border-box;flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  color:#F2F2F4;background:var(--ap-verre,rgba(255,255,255,.075));box-shadow:var(--ap-arete,inset 0 1px 0 rgba(255,255,255,.18))!important;transition:background .2s,transform .2s}
-html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x):hover{background:var(--ap-verre-h,rgba(255,255,255,.12))}
+  color:#FFFFFF;background:var(--ap-verre,rgba(255,255,255,.075));box-shadow:var(--ap-arete,inset 0 1px 0 rgba(255,255,255,.18))!important;transition:background .2s,transform .25s var(--cy-ressort)}
+html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x):hover{background:var(--ap-verre-h,rgba(255,255,255,.115))}
 html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x):active{transform:scale(.92)}
-html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x) .cy2-ic{width:14px;height:14px;stroke-width:2}
+html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x) .cy2-ic{width:14px;height:14px}
 html.v2 #view-sim :is(.rv,.rv-tr) :is(button,[role=slider],input):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
 /* le sélecteur segmenté d'Apple : la piste grise, le pouce gris */
-.rv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
-html.v2 #view-sim .rv-seg button{all:unset;box-sizing:border-box;min-width:44px;height:30px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  font-family:var(--cy-g);font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88);white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .25s cubic-bezier(.32,.72,0,1),color .2s}
-html.v2 #view-sim .rv-seg button:hover:not(.on){background:rgba(255,255,255,.06);color:#fff}
-html.v2 #view-sim .rv-seg button.on{background:var(--rv-pouce);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
+.rv-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--ap-piste,rgba(118,118,128,.24))}
+html.v2 #view-sim .rv-seg button{all:unset;box-sizing:border-box;min-width:46px;height:32px;padding:0 13px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-family:var(--cy-g);font-size:13px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;font-variant-numeric:tabular-nums;transition:background .25s var(--cy-doux),color .2s}
+html.v2 #view-sim .rv-seg button:hover:not(.on){background:rgba(255,255,255,.05);color:#FFFFFF}
+html.v2 #view-sim .rv-seg button.on{background:var(--rv-pouce);color:#FFFFFF;font-weight:600;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+/* la pastille d'Apple (une valeur, un état) */
+:is(.rv-defaut,.rv-v,.rv-st,.rv-simtag){display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;box-sizing:border-box;white-space:nowrap;font-style:normal;
+  font-size:11.5px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E}
 
-/* ══════════ Le pupitre de la cagnotte ══════════ */
-html.v2 #view-sim .rv-salle{position:relative;isolation:isolate;overflow:hidden;margin:0 0 18px;border-radius:26px;
-  background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)))!important;
-  border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important}
-/* le liseré du haut : le bleu de la cagnotte, au trait */
-html.v2 #view-sim .rv-salle::before{content:'';position:absolute;left:28px;right:28px;top:0;height:0;border-top:2px solid var(--rv-bl);border-radius:0 0 3px 3px;z-index:2;pointer-events:none;transform-origin:50% 0}
-/* le mot géant, à la manière d'Apple : lettres pleines, très discrètes */
-.rv-s-mot{position:absolute;z-index:0;right:2%;top:6px;pointer-events:none;white-space:nowrap;font-style:normal;font-size:clamp(84px,10vw,168px);line-height:1;font-weight:800;
-  color:transparent;background:linear-gradient(180deg,rgba(235,235,245,.085),rgba(235,235,245,.012) 88%);-webkit-background-clip:text;background-clip:text;
-  font-family:var(--ap-display,inherit)}
-.rv-s-tete{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:20px 24px 0}
+/* ══════════ Le pupitre de la cagnotte : le verre sombre du site, comme celui du cycle ══════════ */
+html.v2 #view-sim .rv-salle{position:relative;isolation:isolate;overflow:hidden;container-type:inline-size;margin:0 0 26px;border-radius:26px;
+  background-color:var(--lg-teinte,rgba(20,20,22,.6))!important;background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)))!important;
+  border:1px solid var(--lg-filet,rgba(255,255,255,.085))!important;box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))!important}
+.rv-s-tete{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:22px 28px 0}
 .rv-s-tt{display:flex;flex-direction:column;gap:3px;min-width:0}
-.rv-s-lab{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(237,237,240,.62)}
-.rv-live{position:relative;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:var(--rv-b)}
-.rv-live::after{content:'';position:absolute;inset:-1px;border-radius:50%;border:1.5px solid var(--rv-bl);animation:cy2-pouls 2s ease-out infinite}
-html.v2 #view-sim h2.rv-s-h{margin:2px 0 0;font-size:26px;line-height:1.15;font-weight:700;color:#F6F6F8}
-.rv-s-dep{font-size:12.5px;color:var(--cy-mu)}
+.rv-s-lab{font-size:13px;font-weight:600;color:var(--cy-mu)}
+html.v2 #view-sim h2.rv-s-h{margin:2px 0 0;font-size:28px;line-height:1.12;font-weight:700;color:#FFFFFF}
+.rv-s-dep{font-size:13px;color:var(--cy-mu2)}
 html.v2 #view-sim .rv-livre-b em{font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:20px;padding:0 6px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
-  color:rgba(235,235,245,.7);background:rgba(118,118,128,.24)}
-html.v2 #view-sim .rv-livre-b[aria-expanded="true"]{background:var(--rv-bf)!important;box-shadow:inset 0 0 0 1px var(--rv-bl)!important}
-.rv-s-haut{position:relative;z-index:1;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:34px;padding:18px 24px 22px}
+  color:rgba(235,235,245,.72);background:rgba(118,118,128,.24)}
+/* le grand livre ouvert : le bouton reste enfoncé, sur le gris du pouce (apple.css force le verre des .cy2-b2 : quatre identifiants) */
+html.v2 #view-sim#view-sim#view-sim#view-sim .rv-livre-b[aria-expanded="true"]{background:var(--rv-pouce)!important}
+.rv-s-haut{position:relative;z-index:1;display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);gap:38px;padding:18px 28px 24px}
 .rv-s-g,.rv-s-d{position:relative;min-width:0}
-.rv-s-g{display:flex;flex-direction:column;gap:8px}
+.rv-s-g{display:flex;flex-direction:column;gap:9px}
 .rv-s-d{display:flex;flex-direction:column;justify-content:flex-start}
-.rv-k-lab{font-size:12px;font-weight:600;color:rgba(237,237,240,.62)}
-.rv-dispo{display:block;font-size:clamp(44px,4.4vw,58px);line-height:1;font-weight:700;color:#F6F6F8;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rv-eur{font-size:15px;font-weight:600;color:#E2E2E6;font-variant-numeric:tabular-nums}
-.rv-form{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--cy-mu)}
-.rv-form b{color:#F2F2F4;font-weight:650;font-variant-numeric:tabular-nums}
+.rv-k-lab{font-size:13px;font-weight:600;color:var(--cy-mu)}
+.rv-dispo{display:block;font-size:clamp(44px,4.6vw,60px);line-height:1;font-weight:700;letter-spacing:-.03em;color:#F6F6F8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-eur{font-size:15px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.rv-form{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--cy-mu)}
+.rv-form b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
 .rv-form>i{font-style:normal;color:var(--cy-mu2)}
+/* ce que les tranches réservent : une piste d'Apple en deux parts pleines (réservé, libre ; ce qui dépasse en orange) */
 .rv-eng{display:flex;flex-direction:column;gap:6px;margin-top:2px}
-.rv-eng-b{display:flex;gap:2px;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)}
-.rv-eng-b i{display:block;min-width:4px;height:100%}
-.rv-eng-b i.e{background:var(--rv-b)}
-.rv-eng-b i.l{background:rgba(118,118,128,.5)}
-.rv-eng-b i.x{background:var(--rv-r)}
-.rv-eng em{font-style:normal;font-size:12px;color:var(--cy-mu)}
-.rv-eng em b{color:#F2F2F4;font-weight:650;font-variant-numeric:tabular-nums}
-.rv-poche,.rv-libre{margin:0;font-size:12px;line-height:1.45;color:var(--cy-mu)}
-.rv-poche b{color:#F2F2F4;font-weight:650}
-.rv-s-titre{font-size:28px;line-height:1.15;font-weight:700;color:#F4F4F6}
-.rv-s-sous{font-size:13px;line-height:1.5;color:var(--cy-mu);max-width:460px}
+.rv-eng-b{display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:var(--rv-piste)}
+.rv-eng-b i{display:block;min-width:4px;height:100%;border-radius:999px}
+.rv-eng-b i.e{background:#8E8E93}
+.rv-eng-b i.l{background:#48484A}
+.rv-eng-b i.x{background:var(--rv-o)}
+.rv-eng em{font-style:normal;font-size:12.5px;color:var(--cy-mu)}
+.rv-eng em b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
+.rv-poche,.rv-libre{margin:0;font-size:12.5px;line-height:1.45;color:var(--cy-mu)}
+.rv-poche b{color:#FFFFFF;font-weight:600}
+.rv-s-titre{font-size:28px;line-height:1.15;font-weight:700;color:#FFFFFF}
+.rv-s-sous{font-size:13.5px;line-height:1.5;color:var(--cy-mu);max-width:460px}
 .rv-s-haut.vide{min-height:0}
 .rv-s-haut.vide .rv-s-d{justify-content:center}
 .rv-pas.cy2-pas{align-items:start}
-/* la part réinvestie */
-.rv-part{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding:14px 14px 13px;border-radius:18px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.075)}
+/* la part réinvestie : un groupe sur le remplissage gris d'Apple */
+.rv-part{display:flex;flex-direction:column;gap:10px;margin-top:8px;padding:14px 16px 14px;border-radius:18px;background:var(--cy-fill)}
 .rv-part-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.rv-part-t b{font-size:13px;font-weight:650;color:#F2F2F4}
-.rv-defaut{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;color:rgba(235,235,245,.72);background:rgba(118,118,128,.24)}
+.rv-part-t b{font-size:13.5px;font-weight:600;color:#FFFFFF}
+.rv-defaut{height:20px;padding:0 8px;font-size:11px}
 .rv-part-c{display:flex;align-items:center;gap:8px}
 html.v2 #view-sim .cy2-q.rv-q{padding:0;background:none;border:0}
-.rv-part-v{flex:0 0 auto;min-width:58px;text-align:right;font-size:22px;font-weight:700;color:var(--rv-bt);font-variant-numeric:tabular-nums}
-/* le curseur maison : la piste grise d'Apple, la part en bleu plein, un pouce sombre cerclé de bleu */
+.rv-part-v{flex:0 0 auto;min-width:60px;text-align:right;font-size:22px;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;font-variant-numeric:tabular-nums}
+/* le curseur d'Apple : la piste opaque, la part pleine en gris, le pouce en capsule gris clair cerclé de sombre (le blanc n'est
+   pas un accent ; seuls les interrupteurs gardent leur pouce blanc) ; le trait clair = ton rythme réel */
 .rv-sl{position:relative;flex:1 1 auto;min-width:80px;height:36px;cursor:pointer;touch-action:none;border-radius:999px}
-.rv-sl-p{position:absolute;left:12px;right:12px;top:50%;height:6px;margin-top:-3px;border-radius:999px;background:var(--rv-piste)}
-.rv-sl-f{position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:999px;background:var(--rv-b)}
-.rv-sl-r{position:absolute;top:-5px;width:0;height:16px;margin-left:-1px;border-left:2px solid #8E8E93;border-radius:2px;pointer-events:auto}
-.rv-sl-o{position:absolute;left:var(--p);top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#1C1C1E;border:3px solid var(--rv-b);box-sizing:border-box;transition:transform .2s cubic-bezier(.34,1.36,.64,1)}
-.rv-sl:hover .rv-sl-o,.rv-sl.glisse .rv-sl-o{transform:scale(1.12)}
+.rv-sl-p{position:absolute;left:15px;right:15px;top:50%;height:6px;margin-top:-3px;border-radius:999px;background:var(--rv-piste)}
+.rv-sl-f{position:absolute;left:0;top:0;bottom:0;width:var(--p);border-radius:999px;background:#636366}
+.rv-sl-r{position:absolute;top:-5px;width:0;height:16px;margin-left:-1px;border-left:2px solid var(--rv-repere);border-radius:2px;pointer-events:auto}
+.rv-sl-o{position:absolute;left:var(--p);top:50%;width:32px;height:22px;margin:-11px 0 0 -16px;box-sizing:border-box;border-radius:999px;background:#AEAEB2;border:2.5px solid #1C1C1E;transition:transform .2s var(--cy-ressort)}
+.rv-sl:hover .rv-sl-o,.rv-sl.glisse .rv-sl-o{transform:scale(1.08)}
+/* les choix rapides : les pastilles d'Apple, le choix sur le pouce gris */
 .rv-chips{display:flex;flex-wrap:wrap;gap:6px}
-html.v2 #view-sim .rv-chips button{all:unset;box-sizing:border-box;height:30px;min-width:52px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
-  font-family:var(--cy-g);font-size:12.5px;font-weight:500;color:rgba(235,235,245,.82);background:rgba(118,118,128,.18);font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
-html.v2 #view-sim .rv-chips button:hover:not(.on){background:rgba(118,118,128,.3);color:#fff}
-html.v2 #view-sim .rv-chips button.on{background:var(--rv-pouce);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
-.rv-part-d,.rv-reel{margin:0;font-size:12px;line-height:1.5;color:var(--cy-mu)}
-.rv-part-d b,.rv-reel b{color:#F2F2F4;font-weight:650;font-variant-numeric:tabular-nums}
+html.v2 #view-sim .rv-chips button{all:unset;box-sizing:border-box;height:32px;min-width:54px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+  font-family:var(--cy-g);font-size:13px;font-weight:500;color:rgba(235,235,245,.82);background:rgba(118,118,128,.18);font-variant-numeric:tabular-nums;transition:background .2s,color .2s}
+html.v2 #view-sim .rv-chips button:hover:not(.on){background:rgba(118,118,128,.28);color:#FFFFFF}
+html.v2 #view-sim .rv-chips button.on{background:var(--rv-pouce);color:#FFFFFF;font-weight:600;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.rv-part-d,.rv-reel{margin:0;font-size:12.5px;line-height:1.5;color:var(--cy-mu)}
+.rv-part-d b,.rv-reel b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
 
-/* le grand livre en images */
+/* le grand livre en images : barres pleines (pour toi en vert, mis de côté en gris, dépensé en rouge sous l'axe), la cagnotte
+   en trait gris clair façon Bourse, détaché des barres par un trait sombre, ni aire ni point au bout */
 .rv-ch{display:flex;flex-direction:column;gap:8px;min-width:0}
 .rv-ch .cy2-lab{margin:0 0 4px}
-.rv-ch-z{position:relative;height:208px}
-.rv-ch-0{position:absolute;left:0;right:0;height:0;border-top:1px solid rgba(235,235,245,.22);pointer-events:none;z-index:1}
+.rv-ch-z{position:relative;height:212px}
+.rv-ch-0{position:absolute;left:0;right:0;height:0;border-top:1px solid #3A3A3C;pointer-events:none;z-index:1}
 .rv-ch-cs{position:absolute;inset:0;display:flex}
 .rv-ch-c{position:relative;flex:1 1 0;min-width:0;height:100%;border-radius:10px;transition:background .2s}
-.rv-ch-c:hover{background:rgba(255,255,255,.035)}
+.rv-ch-c:hover{background:rgba(255,255,255,.04)}
 .rv-ch-u{position:absolute;left:50%;width:min(22px,54%);transform:translateX(-50%);display:flex;flex-direction:column;gap:2px;border-radius:6px 6px 2px 2px;overflow:hidden;transform-origin:50% 100%}
 .rv-ch-u i{display:block;min-height:0}
 .rv-ch-u i.toi{background:var(--rv-v)}
-.rv-ch-u i.mis{background:var(--rv-b)}
+.rv-ch-u i.mis{background:var(--rv-mis)}
 .rv-ch-d{position:absolute;left:50%;width:min(22px,54%);transform:translateX(-50%);background:var(--rv-r);border-radius:2px 2px 6px 6px;transform-origin:50% 0}
 .rv-ch-l{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:2}
-.rv-ch-l path{fill:none;stroke:var(--rv-bt);stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
-.rv-ch-pt{position:absolute;z-index:3;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--rv-bt);border:2.5px solid #141416;box-sizing:border-box;pointer-events:none}
+.rv-ch-l path{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.rv-ch-l path.sous{stroke:#141416;stroke-width:6}
+.rv-ch-l path.tr{stroke:var(--rv-trait);stroke-width:2.4}
 .rv-ch-m{display:flex}
-.rv-ch-m span{flex:1 1 0;min-width:0;text-align:center;font-size:11px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden}
-.rv-ch-m span.auj{color:#F2F2F4;font-weight:600}
-.rv-ch-lg{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:2px}
-.rv-ch-lg span{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--cy-mu)}
+.rv-ch-m span{flex:1 1 0;min-width:0;text-align:center;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden}
+.rv-ch-m span.auj{color:#FFFFFF;font-weight:600}
+.rv-ch-lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:2px}
+.rv-ch-lg span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--cy-mu)}
 .rv-ch-lg i{display:block;width:10px;height:10px;border-radius:3px}
-.rv-ch-lg i.toi{background:var(--rv-v)}.rv-ch-lg i.mis{background:var(--rv-b)}.rv-ch-lg i.dep{background:var(--rv-r)}
-.rv-ch-lg i.bal{width:14px;height:0;border-top:3px solid var(--rv-bt);border-radius:2px}
+.rv-ch-lg i.toi{background:var(--rv-v)}.rv-ch-lg i.mis{background:var(--rv-mis)}.rv-ch-lg i.dep{background:var(--rv-r)}
+.rv-ch-lg i.bal{width:14px;height:0;border-radius:2px;border-top:3px solid var(--rv-trait)}
 
-/* payout par payout */
-.rv-po{position:relative;z-index:1;padding:16px 24px 18px;border-top:1px solid var(--cy-ln)}
+/* payout par payout : des cartes sur le remplissage gris d'Apple, qui se retournent pour régler leur part */
+.rv-po{position:relative;z-index:1;padding:16px 28px 18px;border-top:1px solid var(--cy-ln)}
 .rv-po .cy2-lab{margin-bottom:10px}
-.rv-po-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 2px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
-.rv-pc{--fc:#A1A1A6;position:relative;flex:0 0 232px;min-height:178px;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:18px;scroll-snap-align:start;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);transition:border-color .25s}
-.rv-pc::before{content:'';position:absolute;left:16px;right:16px;top:0;height:0;border-top:2px solid var(--fl);border-radius:0 0 3px 3px}
-.rv-pc:hover{border-color:rgba(255,255,255,.14)}
-.rv-pc.perso{border-color:var(--rv-bl)}
+.rv-po-l{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.rv-pc{position:relative;flex:0 0 232px;min-height:178px;display:flex;flex-direction:column;gap:8px;padding:14px 14px 12px;border-radius:18px;scroll-snap-align:start;background:var(--cy-fill)}
 .rv-pc-h{display:flex;align-items:center;gap:9px;min-width:0}
-.rv-pc-lg{display:flex;flex:0 0 26px;width:26px;height:26px}
-html.v2 #view-sim .rv-pc-lg .jd-flogo.cy2-lg{width:26px!important;height:26px!important;border-radius:8px!important;font-size:9px}
+.rv-pc-lg{display:flex;flex:0 0 28px;width:28px;height:28px}
+html.v2 #view-sim .rv-pc-lg .jd-flogo.cy2-lg{width:28px!important;height:28px!important;border-radius:8px!important;font-size:9px}
 .rv-pc-n{display:flex;flex-direction:column;gap:1px;min-width:0}
-.rv-pc-n b{font-size:12.5px;font-weight:650;color:#F2F2F4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-pc-n em{font-style:normal;font-size:11px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-pc-m{font-size:20px;line-height:1.1;font-weight:700;color:var(--rv-v);font-variant-numeric:tabular-nums}
-.rv-pc-b{display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)}
-.rv-pc-b i{display:block;height:100%;min-width:0}
-.rv-pc-b i.mis{background:var(--rv-b)}.rv-pc-b i.toi{background:var(--rv-v)}
-.rv-pc-r{display:flex;flex-direction:column;gap:1px;font-size:11.5px;color:var(--cy-mu)}
-.rv-pc-r b{font-weight:650;font-variant-numeric:tabular-nums}
+.rv-pc-n b{font-size:13px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-pc-n em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-pc-m{font-size:21px;line-height:1.1;font-weight:700;letter-spacing:-.015em;color:var(--rv-v);font-variant-numeric:tabular-nums}
+.rv-pc-b{display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:var(--rv-piste)}
+.rv-pc-b i{display:block;height:100%;min-width:0;border-radius:999px}
+.rv-pc-b i.mis{background:var(--rv-mis)}.rv-pc-b i.toi{background:var(--rv-v)}
+.rv-pc-r{display:flex;flex-direction:column;gap:1px;font-size:12px;color:var(--cy-mu)}
+.rv-pc-r b{font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.rv-pc-r b.rv-cv{color:var(--rv-v)}
 html.v2 #view-sim .rv-pc-pt{all:unset;box-sizing:border-box;margin-top:auto;display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;border-radius:999px;cursor:pointer;
   background:rgba(118,118,128,.18);transition:background .2s}
-html.v2 #view-sim .rv-pc-pt:hover{background:rgba(118,118,128,.3)}
-html.v2 #view-sim .rv-pc.perso .rv-pc-pt{background:var(--rv-bf);box-shadow:inset 0 0 0 1px var(--rv-bl)!important}
-.rv-pc-pt b{font-size:14px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-.rv-pc-pt span{flex:1;min-width:0;font-size:11.5px;color:var(--cy-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 #view-sim .rv-pc-pt:hover{background:rgba(118,118,128,.28)}
+html.v2 #view-sim .rv-pc.perso .rv-pc-pt{background:var(--rv-pouce);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.rv-pc-pt b{font-size:14px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.rv-pc-pt span{flex:1;min-width:0;font-size:12px;color:var(--cy-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-pc.perso .rv-pc-pt span{color:rgba(235,235,245,.78)}
 .rv-pc-pt .cy2-ic{width:13px;height:13px;color:rgba(235,235,245,.6)}
-/* la carte retournée : régler la part de ce payout */
-.rv-pc.dos{border-color:var(--rv-bl);background:rgba(10,132,255,.06)}
+/* la carte retournée */
+.rv-pc.dos{background:var(--cy-fill2)}
 .rv-pc-dt{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rv-pc-dt b{font-size:12.5px;font-weight:650;color:#F2F2F4}
-.rv-pc-ch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.rv-pc-dt b{font-size:13px;font-weight:600;color:#FFFFFF}
+.rv-pc-ch{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:2px;border-radius:999px;background:var(--ap-piste,rgba(118,118,128,.24))}
 html.v2 #view-sim .rv-pc-ch button{all:unset;box-sizing:border-box;height:30px;border-radius:999px;display:flex;align-items:center;justify-content:center;cursor:pointer;
-  font-family:var(--cy-g);font-size:11.5px;font-weight:500;color:rgba(235,235,245,.85);background:rgba(118,118,128,.2);font-variant-numeric:tabular-nums;transition:background .2s}
-html.v2 #view-sim .rv-pc-ch button:hover:not(.on){background:rgba(118,118,128,.32);color:#fff}
-html.v2 #view-sim .rv-pc-ch button.on{background:var(--rv-pouce);color:#fff;font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
+  font-family:var(--cy-g);font-size:11.5px;font-weight:500;color:rgba(255,255,255,.9);font-variant-numeric:tabular-nums;transition:background .2s}
+html.v2 #view-sim .rv-pc-ch button:hover:not(.on){background:rgba(255,255,255,.05);color:#FFFFFF}
+html.v2 #view-sim .rv-pc-ch button.on{background:var(--rv-pouce);color:#FFFFFF;font-weight:600;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
 .rv-pc-st{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rv-pc-st em{font-style:normal;font-size:12px;color:var(--cy-mu)}
-html.v2 #view-sim .rv-pc-g{all:unset;box-sizing:border-box;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:999px;cursor:pointer;
-  font-family:var(--cy-g);font-size:12px;font-weight:600;color:#F2F2F4;background:var(--ap-verre,rgba(255,255,255,.075));box-shadow:var(--ap-arete,inset 0 1px 0 rgba(255,255,255,.16))!important}
-html.v2 #view-sim .rv-pc-g:hover{background:var(--ap-verre-h,rgba(255,255,255,.12))}
+.rv-pc-st em{font-style:normal;font-size:12.5px;color:var(--cy-mu)}
+.rv-pc-st em b{color:#FFFFFF;font-weight:600}
+html.v2 #view-sim .rv-pc-g{all:unset;box-sizing:border-box;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:999px;cursor:pointer;
+  font-family:var(--cy-g);font-size:12.5px;font-weight:600;color:#FFFFFF;background:var(--ap-verre,rgba(255,255,255,.075));box-shadow:var(--ap-arete,inset 0 1px 0 rgba(255,255,255,.16))!important;transition:background .2s}
+html.v2 #view-sim .rv-pc-g:hover{background:var(--ap-verre-h,rgba(255,255,255,.115))}
 .rv-pc-g .cy2-ic{width:13px;height:13px}
-.rv-pc-gx{margin-top:auto;text-align:center;font-size:11.5px;color:var(--cy-mu2);padding:6px 0}
+.rv-pc-gx{margin-top:auto;text-align:center;font-size:12px;color:var(--cy-mu2);padding:7px 0}
 @keyframes rv-flip{from{opacity:.2;transform:perspective(700px) rotateY(-80deg)}}
-html.v2 #view-sim .rv-pc.dos,html.v2 #view-sim .rv-pc.retour{animation:rv-flip .5s cubic-bezier(.2,.8,.2,1)}
-/* les instruments */
-.rv-ks{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--cy-ln);background:rgba(255,255,255,.012)}
-.rv-k{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:15px 18px 16px;transition:background .3s}
+html.v2 #view-sim .rv-pc.dos,html.v2 #view-sim .rv-pc.retour{animation:rv-flip .5s var(--cy-doux)}
+/* les instruments, à filets (ceux du pupitre du cycle) */
+.rv-ks{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:1px solid var(--cy-ln)}
+.rv-k{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 18px}
 .rv-k+.rv-k{border-left:1px solid var(--cy-ln)}
-.rv-k:hover{background:rgba(255,255,255,.022)}
-.rv-k>b{font-size:20px;line-height:1.1;font-weight:650;color:#F2F2F4;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
-.rv-k.b>b{color:var(--rv-bt)}
+.rv-k>b{font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .rv-k.v>b{color:var(--rv-v)}
-.rv-k.z>b{color:rgba(237,237,240,.46)}
-.rv-k small{font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-k-j{position:relative;display:block;height:6px;margin-top:auto;border-radius:999px;background:rgba(255,255,255,.07)}
-.rv-k-j i{position:absolute;inset:0 auto 0 0;width:var(--l);min-width:5px;border-radius:999px;background:var(--rv-b);transform-origin:left center}
-.rv-k-j u{position:absolute;top:-4px;bottom:-4px;width:0;margin-left:-1px;border-left:2px solid #8E8E93;border-radius:2px}
+.rv-k.z>b{color:var(--cy-mu2)}
+.rv-k small{font-size:12px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la piste d'Apple : ce que les achats ont pris des payouts, le trait clair = la part choisie */
+.rv-k-j{position:relative;display:block;height:6px;margin-top:8px;border-radius:999px;background:var(--rv-piste)}
+.rv-k-j i{position:absolute;inset:0 auto 0 0;width:var(--l);min-width:6px;border-radius:999px;background:#8E8E93;transform-origin:left center}
+.rv-k-j u{position:absolute;top:-4px;bottom:-4px;width:0;margin-left:-1px;border-left:2px solid var(--rv-repere);border-radius:2px}
 
-/* ══════════ Les plaques ══════════ */
-html.v2 #view-sim .rv-pl{position:relative;isolation:isolate;overflow:hidden;margin:0 0 18px;padding:20px 22px 20px;border-radius:24px;min-width:0;
-  background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile)!important;border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;box-shadow:var(--lg-arete)!important}
-html.v2 #view-sim .rv-pl .cy2-st{margin-bottom:14px}
-html.v2 #view-sim .rv-pl .cy2-st-i{color:var(--rv-bt);background:var(--rv-bf);border-color:var(--rv-bl)}
-html.v2 #view-sim .rv-pl h2 .rv-v{vertical-align:3px;margin-left:6px}
-.rv-pl-lis{position:absolute;left:26px;right:26px;top:0;height:0;border-top:2px solid var(--rv-bl);border-radius:0 0 3px 3px;z-index:2;pointer-events:none;transform-origin:left center}
-.rv-vide{margin:0;padding:14px 16px;border-radius:14px;border:1px dashed rgba(255,255,255,.12);font-size:12.5px;line-height:1.5;color:var(--cy-mu)}
+/* ══════════ Les plaques : le verre sombre du site (celui du plan, cycle par cycle) ══════════ */
+html.v2 #view-sim .rv-pl{position:relative;isolation:isolate;overflow:hidden;margin:0 0 26px;padding:22px 24px;border-radius:26px;min-width:0;
+  background-color:var(--lg-teinte,rgba(20,20,22,.6))!important;background-image:var(--lg-voile)!important;border:1px solid var(--lg-filet,rgba(255,255,255,.085))!important;box-shadow:var(--lg-arete)!important}
+html.v2 #view-sim .rv-pl .cy2-st{margin-bottom:16px}
+html.v2 #view-sim .rv-pl h2 .rv-v{vertical-align:3px;margin-left:6px;letter-spacing:0}
+.rv-vide{margin:0;padding:14px 16px;border-radius:14px;background:var(--cy-fill);font-size:13px;line-height:1.5;color:var(--cy-mu)}
 html.v2 #view-sim .rv-pl.cpx-rv:not(.vu){opacity:0}
-html.v2 #view-sim .rv-pl.cy2-a{animation:cy2-monte .8s cubic-bezier(.16,1,.3,1) var(--d,0ms) backwards}
+html.v2 #view-sim .rv-pl.cy2-a{animation:cy2-monte .6s var(--cy-doux) var(--d,0ms) backwards}
 
-/* le grand livre, mouvement par mouvement */
-.rv-livre-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+/* le grand livre, mouvement par mouvement : une liste de macOS ; en tête, la tuile, le titre et ses actions sur une ligne */
+html.v2 #view-sim .rv-livre .cy2-st{display:grid;grid-template-columns:32px minmax(0,1fr) auto;align-items:start;column-gap:12px;row-gap:12px}
+.rv-livre-a{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .rv-lv-th,.rv-lv-r{display:grid;grid-template-columns:72px 28px minmax(0,1.5fr) 110px minmax(0,1.25fr) 128px;align-items:center;gap:12px}
-.rv-lv-th{padding:0 10px 8px;font-size:11px;font-weight:600;color:rgba(237,237,240,.45)}
+.rv-lv-th{padding:0 10px 9px;font-size:12px;font-weight:600;color:var(--cy-mu2)}
 .rv-lv-th span:nth-child(4),.rv-lv-th span:nth-child(6){text-align:right}
 .rv-lv{list-style:none;margin:0;padding:0}
-.rv-lv-r{position:relative;padding:9px 10px;border-top:1px solid var(--cy-ln)}
-.rv-lv-r:hover{background:rgba(255,255,255,.02)}
-.rv-lv-d{font-size:12px;color:var(--cy-mu);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rv-lv-r{position:relative;padding:10px 10px;border-top:1px solid var(--cy-ln);transition:background .2s}
+.rv-lv-r:hover{background:rgba(255,255,255,.03)}
+.rv-lv-d{font-size:12.5px;color:var(--cy-mu);white-space:nowrap;font-variant-numeric:tabular-nums}
 .rv-lv-lg{display:flex;width:28px;height:28px}
 html.v2 #view-sim .rv-lv-lg .jd-flogo.cy2-lg{width:28px!important;height:28px!important;border-radius:8px!important;font-size:9px}
 .rv-lv-q{display:flex;flex-direction:column;gap:1px;min-width:0}
-.rv-lv-q b{font-size:13px;font-weight:650;color:#F2F2F4}
-.rv-lv-q em,.rv-lv-c em,.rv-lv-s em{font-style:normal;font-size:11px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-lv-m{text-align:right;font-size:13.5px;font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-lv-q b{font-size:13.5px;font-weight:600;color:#FFFFFF}
+.rv-lv-q em,.rv-lv-c em,.rv-lv-s em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-lv-m{text-align:right;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rv-lv-c{display:flex;flex-direction:column;gap:1px;min-width:0}
-.rv-lv-c b{font-size:13px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums}
+.rv-lv-c b{font-size:13.5px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums}
 .rv-lv-s{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-.rv-lv-s b{font-size:13.5px;font-weight:700;color:#F2F2F4;font-variant-numeric:tabular-nums}
+.rv-lv-s b{font-size:14px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
 .rv-lv-r.h .rv-lv-q b{color:var(--cy-mu)}
 .rv-lv-plus{display:flex;justify-content:center;padding-top:14px;border-top:1px solid var(--cy-ln)}
 
 /* le plan et ce que les payouts permettent, côte à côte */
-.rv-duo{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr);gap:18px;align-items:start}
+.rv-duo{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(320px,1fr);gap:18px;align-items:start;margin:0 0 26px}
 .rv-duo>.rv-pl{margin:0}
 .rv-reg{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px;margin:0 0 18px}
 .rv-reg-i{display:flex;align-items:center;gap:10px}
-.rv-reg-i>span{font-size:12px;font-weight:600;color:rgba(237,237,240,.6)}
+.rv-reg-i>span{font-size:12.5px;font-weight:600;color:var(--cy-mu)}
 .rv-sim{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-left:auto}
-.rv-sim>span:first-child{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:rgba(237,237,240,.6)}
-.rv-sim>span:first-child .cy2-ic{width:14px;height:14px;color:var(--rv-bt)}
-.rv-sim-c{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 12px;border-radius:999px;background:rgba(118,118,128,.18)}
-.rv-sim-c>i{font-style:normal;font-size:13px;color:var(--cy-mu)}
-html.v2 #view-sim .rv-sim-c input{all:unset;box-sizing:border-box;width:84px;height:30px;font-family:var(--cy-g);font-size:13.5px;font-weight:600;color:#F2F2F4;font-variant-numeric:tabular-nums;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.rv-sim>span:first-child{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--cy-mu)}
+.rv-sim>span:first-child .cy2-ic{width:15px;height:15px}
+/* le champ d'Apple (apple.css lui donne son remplissage gris et son anneau au focus), en capsule, le « $ » devant */
+.rv-sim-c{position:relative;display:inline-flex;align-items:center}
+.rv-sim-c>i{position:absolute;left:13px;top:50%;transform:translateY(-50%);z-index:1;font-style:normal;font-size:13.5px;color:var(--cy-mu);pointer-events:none}
+html.v2 #view-sim#view-sim .rv-sim-c input{box-sizing:border-box!important;width:136px!important;height:34px!important;min-height:0!important;margin:0!important;padding:0 36px 0 26px!important;border-radius:999px!important;
+  font-family:var(--cy-g)!important;font-size:13.5px!important;font-weight:600!important;color:#FFFFFF!important;font-variant-numeric:tabular-nums;outline:none}
 html.v2 #view-sim .rv-sim-c input::placeholder{color:var(--cy-mu2);font-weight:500}
-html.v2 #view-sim .rv-sim-c:focus-within{box-shadow:0 0 0 2px rgba(255,255,255,.55)!important}
-html.v2 #view-sim .rv-sim-c input:focus-visible{outline:none}
-html.v2 #view-sim .rv-sim-x{width:28px;height:28px}
-/* les tranches du plan : une frise verticale, une ligne par tranche (le point, la tranche et sa date, ses comptes, son
-   total, son bouton) */
-.rv-trs{position:relative;display:flex;flex-direction:column;gap:4px}
-.rv-trs::before{content:'';position:absolute;left:13px;top:24px;bottom:24px;width:0;border-left:2px dotted rgba(10,132,255,.4)}
-.rv-trc{position:relative;display:grid;grid-template-columns:28px minmax(108px,.6fr) minmax(0,1.6fr) auto;grid-template-areas:"p h l v" "p h l b";align-items:center;gap:6px 16px;
-  padding:12px 14px 12px 0;border-radius:18px;transition:background .2s}
-.rv-trc+.rv-trc{border-top:1px solid var(--cy-ln);border-radius:0}
-.rv-trc:hover{background:rgba(255,255,255,.018)}
-.rv-trc-p{grid-area:p;justify-self:center;align-self:start;position:relative;z-index:1;margin-top:3px;width:14px;height:14px;border-radius:50%;background:#141416;border:3px solid var(--rv-b);box-sizing:border-box}
-.rv-trc+.rv-trc .rv-trc-p{border-color:rgba(10,132,255,.55)}
-.rv-trc-h{grid-area:h;align-self:start;display:flex;flex-direction:column;gap:2px;min-width:0}
-.rv-trc-n{font-size:14px;font-weight:700;color:#F4F4F6}
-.rv-trc-h em{font-style:normal;font-size:12px;color:var(--cy-mu)}
-.rv-trc-h em.auj{color:var(--rv-bt);font-weight:600}
-.rv-trc-l{grid-area:l;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-width:0}
-.rv-trc-l li{--fc:#A1A1A6;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
+html.v2 #view-sim .rv-sim-x{position:absolute;right:3px;top:50%;margin-top:-14px;width:28px;height:28px}
+html.v2 #view-sim .rv-sim-x .cy2-ic{width:12px;height:12px}
+/* les tranches du plan : une liste, chaque tranche à sa page de calendrier d'Apple (la date où l'engager), ses comptes, son
+   total et son bouton */
+.rv-trs{position:relative;display:flex;flex-direction:column}
+.rv-trc{position:relative;display:grid;grid-template-columns:48px minmax(104px,.6fr) minmax(0,1.6fr) auto;grid-template-areas:"p h l v" "p h l b";align-items:center;gap:6px 16px;padding:14px 0}
+.rv-trc+.rv-trc{border-top:1px solid var(--cy-ln)}
+.rv-trc-p{grid-area:p;align-self:start;display:flex}
+.rv-trc-h{grid-area:h;align-self:start;display:flex;flex-direction:column;gap:2px;min-width:0;padding-top:4px}
+.rv-trc-n{font-size:15px;font-weight:700;color:#FFFFFF}
+.rv-trc-h em{font-style:normal;font-size:12.5px;color:var(--cy-mu)}
+.rv-trc-h em.auj{color:#FFFFFF;font-weight:600}
+.rv-trc-l{grid-area:l;list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px;min-width:0}
+.rv-trc-l li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;min-width:0}
 .rv-trc-lg{display:flex;width:28px;height:28px}
 html.v2 #view-sim .rv-trc-lg .jd-flogo.cy2-lg{width:28px!important;height:28px!important;border-radius:8px!important;font-size:9px}
 .rv-trc-ln{display:flex;flex-direction:column;gap:1px;min-width:0}
-.rv-trc-ln b{font-size:13px;font-weight:650;color:#F2F2F4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-trc-ln em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-trc-ln b{font-size:13.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-trc-ln em{font-style:normal;font-size:12px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rv-trc-q{display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}
-.rv-trc-q b{font-size:13px;font-weight:700;color:#F2F2F4;font-variant-numeric:tabular-nums}
-.rv-trc-q em{font-style:normal;font-size:11.5px;color:var(--cy-px,#30D158);font-weight:600;font-variant-numeric:tabular-nums}
+.rv-trc-q b{font-size:13.5px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
+/* le prix au vert du comparateur, comme sur les tuiles des tailles */
+.rv-trc-q em{font-style:normal;font-size:12px;color:var(--rv-v);font-weight:600;font-variant-numeric:tabular-nums}
 .rv-trc-q small{font-size:10.5px;color:var(--cy-mu2)}
 .rv-trc-v{grid-area:v;justify-self:end;align-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:1px;text-align:right}
-.rv-trc-v b{font-size:17px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums;white-space:nowrap}
-.rv-trc-v span{font-size:11.5px;color:var(--cy-mu2);white-space:nowrap}
-html.v2 #view-sim .rv-trc-b{grid-area:b;justify-self:end;align-self:start;height:34px;padding:0 13px;font-size:12.5px}
+.rv-trc-v b{font-size:18px;font-weight:700;letter-spacing:-.01em;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rv-trc-v span{font-size:12px;color:var(--cy-mu2);white-space:nowrap}
+html.v2 #view-sim .rv-trc-b{grid-area:b;justify-self:end;align-self:start;height:34px;padding:0 14px;font-size:13px}
 .rv-plier{margin-left:auto;align-self:flex-start}
 html.v2 #view-sim .rv-plier .cy2-ic{transform:rotate(180deg)}
-.rv-plie{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:22px;
-  background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete)!important}
-.rv-plie-i{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--rv-bt);background:var(--rv-bf);border:1px solid var(--rv-bl)}
-.rv-plie-i .cy2-ic{width:17px;height:17px}
+/* le plan replié : une bande de verre */
+.rv-plie{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 26px;padding:14px 18px;border-radius:22px;
+  background-color:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085));box-shadow:var(--lg-arete)!important}
+.rv-plie-i{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--rv-tuile)}
+.rv-plie-i .cy2-ic{width:18px;height:18px}
 .rv-plie-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}
-.rv-plie-t b{font-size:15px;font-weight:700;color:#F6F6F8}
-.rv-plie-t em{font-style:normal;font-size:12.5px;color:var(--cy-mu)}
-.rv-plan-vide{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:18px 18px 16px;border-radius:18px;background:rgba(255,255,255,.022);border:1px dashed rgba(255,255,255,.12)}
-.rv-plan-vi{width:36px;height:36px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--rv-bt);background:var(--rv-bf);border:1px solid var(--rv-bl);margin-bottom:4px}
-.rv-plan-vide b{font-size:15px;font-weight:650;color:#F4F4F6}
-.rv-plan-vide p{margin:0;font-size:12.5px;line-height:1.5;color:var(--cy-mu);max-width:560px}
-/* pourquoi ce plan */
+.rv-plie-t b{font-size:15px;font-weight:700;color:#FFFFFF}
+.rv-plie-t em{font-style:normal;font-size:13px;color:var(--cy-mu)}
+/* rien à engager : le remplissage gris, la tuile d'icône grise */
+.rv-plan-vide{display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:16px 16px 15px;border-radius:18px;background:var(--cy-fill)}
+.rv-plan-vi{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--rv-tuile);margin-bottom:4px}
+.rv-plan-vide b{font-size:15px;font-weight:600;color:#FFFFFF}
+.rv-plan-vide p{margin:0;font-size:13px;line-height:1.5;color:var(--cy-mu);max-width:560px}
+/* pourquoi ce plan : chaque raison à son symbole gris, ou au logo de sa firme */
 .rv-pq{margin-top:18px;padding-top:16px;border-top:1px solid var(--cy-ln)}
 .rv-pq .cy2-lab{margin-bottom:10px}
-.rv-pq ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.rv-pq li{--fc:#A1A1A6;display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;align-items:start}
-.rv-pq-p{width:8px;height:8px;margin-top:6px;border-radius:50%;background:#8E8E93}
-.rv-pq li.firme .rv-pq-p{background:var(--fp)}
-.rv-pq li:is(.rythme,.reserve,.prudent) .rv-pq-p{background:var(--rv-b)}
-.rv-pq li.ecarte .rv-pq-p{background:var(--rv-r)}
-.rv-pq p{margin:0;font-size:12.5px;line-height:1.55;color:#E8E8EC}
+.rv-pq ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.rv-pq li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
+.rv-pq-i{display:flex;width:22px;height:22px;align-items:center;justify-content:center;color:rgba(235,235,245,.6)}
+.rv-pq-i .rv-sym{width:16px;height:16px}
+.rv-pq-lg{display:flex;width:22px;height:22px}
+html.v2 #view-sim .rv-pq-lg .jd-flogo.cy2-lg{width:22px!important;height:22px!important;border-radius:6px!important;font-size:8px}
+html.v2 #view-sim .rv-pq-lg .jd-flogo.cy2-lg img{padding:3px}
+.rv-pq-p{display:block;width:6px;height:6px;border-radius:50%;background:#8E8E93}
+.rv-pq p{margin:1px 0 0;font-size:13px;line-height:1.55;color:rgba(255,255,255,.92)}
 .rv-pq p span{color:var(--cy-mu)}
-.rv-pl-pied{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px -22px -20px;padding:14px 22px 16px;border-top:1px solid var(--cy-ln);background:rgba(255,255,255,.015)}
+/* le pied : la cagnotte libre partagée (engagé, réserve, reste libre) sur une piste pleine, et les actions */
+.rv-pl-pied{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:20px -24px -22px;padding:15px 24px 16px;border-top:1px solid var(--cy-ln);background:rgba(118,118,128,.08)}
 .rv-tot{display:flex;flex-direction:column;gap:7px;flex:1 1 320px;max-width:520px;min-width:0}
 .rv-tot-t{display:flex;align-items:baseline;gap:10px}
-.rv-tot-t em{font-style:normal;font-size:12px;color:var(--cy-mu)}
-.rv-tot-t b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
-.rv-tot-b{display:flex;gap:2px;height:8px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.06)}
-.rv-tot-b i{display:block;height:100%;min-width:3px}
-.rv-tot-b i.e{background:var(--rv-b)}.rv-tot-b i.r{background:#8E8E93}.rv-tot-b i.l{background:#48484A}
+.rv-tot-t em{font-style:normal;font-size:12.5px;color:var(--cy-mu)}
+.rv-tot-t b{font-size:18px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.rv-tot-b{display:flex;gap:2px;height:6px;border-radius:999px;overflow:hidden;background:var(--rv-piste)}
+.rv-tot-b i{display:block;height:100%;min-width:3px;border-radius:999px}
+.rv-tot-b i.e{background:#AEAEB2}.rv-tot-b i.r{background:#636366}.rv-tot-b i.l{background:#3A3A3C}
 .rv-tot-l{display:flex;flex-wrap:wrap;gap:4px 16px}
-.rv-tot-l>span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--cy-mu)}
-.rv-tot-l>span>i{width:8px;height:8px;border-radius:2px;background:#48484A}
-.rv-tot-l>span.e>i{background:var(--rv-b)}.rv-tot-l>span.r>i{background:#8E8E93}
+.rv-tot-l>span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--cy-mu)}
+.rv-tot-l>span>i{width:10px;height:10px;border-radius:3px;background:#3A3A3C}
+.rv-tot-l>span.e>i{background:#AEAEB2}.rv-tot-l>span.r>i{background:#636366}
 .rv-tot-l em{font-style:normal}
-.rv-tot-l b{color:#F2F2F4;font-weight:650;font-variant-numeric:tabular-nums}
+.rv-tot-l b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
 .rv-cta{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 html.v2 #view-sim .rv-pl:not(.rv-livre) .cy2-st{flex-wrap:nowrap;align-items:flex-start}
 html.v2 #view-sim .rv-pl .cy2-st-t{flex:1 1 auto;min-width:0}
 html.v2 #view-sim :is(.rv,.rv-tr) .cy2-lab{flex-wrap:wrap;row-gap:2px}
-.rv-simtag{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--rv-bt);background:var(--rv-bf);box-shadow:inset 0 0 0 1px var(--rv-bl)!important}
-.rv-simtag .cy2-ic{width:14px;height:14px}
-.rv-plan.sim .rv-trs::before{border-left-style:dashed}
-/* les verdicts, en pastilles */
-.rv-v{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-style:normal;font-size:11px;font-weight:650;white-space:nowrap;color:#F2F2F4;background:rgba(118,118,128,.24)}
-html.v2 #view-sim .rv-v.privilegier{background:var(--vc-f,rgba(48,209,88,.12))!important;box-shadow:inset 0 0 0 1px var(--vc-b,rgba(48,209,88,.45))!important;color:#F2F2F4}
-html.v2 #view-sim .rv-v.ecarter{background:var(--rc-f,rgba(255,69,58,.12))!important;box-shadow:inset 0 0 0 1px var(--rc-b,rgba(255,69,58,.45))!important;color:#F2F2F4}
-html.v2 #view-sim .rv-v.peu{background:none;box-shadow:inset 0 0 0 1px rgba(235,235,245,.26)!important;color:rgba(235,235,245,.78)}
-html.v2 #view-sim .rv-v.cmp{background:var(--rv-bf);box-shadow:inset 0 0 0 1px var(--rv-bl)!important;color:#F2F2F4}
+/* une simulation : rien ne se crée (la pastille grise à la place des boutons) */
+.rv-simtag{height:34px;padding:0 14px;gap:7px;font-size:13px;color:#FFFFFF;background:rgba(118,118,128,.24)}
+.rv-simtag .cy2-ic{width:15px;height:15px}
+/* les verdicts, en pastilles d'Apple : « À privilégier » plus claire ; aucune couleur d'état (un verdict n'est pas un montant) */
+.rv-v{height:20px;padding:0 8px;font-size:11px}
+.rv-v.privilegier{color:#FFFFFF;background:var(--rv-tuile)}
+.rv-v:is(.peu,.ecarter,.cmp){color:rgba(235,235,245,.6)}
 
-/* ce que tes payouts te permettent */
+/* ce que tes payouts te permettent : une liste, une ligne par firme (son logo dit qui elle est) */
 .rv-pf-l{display:flex;flex-direction:column}
-.rv-pf{--fc:#A1A1A6;position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"lg t x" "lg f x" "lg o o";align-items:center;gap:2px 12px;
-  padding:12px 4px 12px 14px;border-top:1px solid var(--cy-ln)}
-.rv-pf::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:0;border-left:3px solid var(--fl);border-radius:0 3px 3px 0}
+.rv-pf{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"lg t x" "lg f x" "lg o o";align-items:center;gap:2px 12px;
+  padding:12px 0;border-top:1px solid var(--cy-ln)}
 .rv-pf-l>.rv-pf:first-child{border-top:0}
 .rv-pf-lg{grid-area:lg;align-self:start;display:flex;width:36px;height:36px}
-html.v2 #view-sim .rv-pf-lg .jd-flogo.cy2-lg{width:36px!important;height:36px!important;border-radius:11px!important;font-size:11px}
+html.v2 #view-sim .rv-pf-lg .jd-flogo.cy2-lg{width:36px!important;height:36px!important;border-radius:10px!important;font-size:11px}
 .rv-pf-t{grid-area:t;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
-.rv-pf-t b{font-size:13.5px;font-weight:650;color:#F4F4F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rv-pf-f{grid-area:f;font-style:normal;font-size:11.5px;line-height:1.4;color:var(--cy-mu)}
-.rv-pf-o{grid-area:o;font-style:normal;font-size:11.5px;line-height:1.4;color:var(--cy-mu2);margin-top:2px}
+.rv-pf-t b{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rv-pf-f{grid-area:f;font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu)}
+.rv-pf-o{grid-area:o;font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu2);margin-top:2px}
 .rv-pf-x{grid-area:x;align-self:center;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:56px}
-.rv-pf-x b{font-size:21px;line-height:1.05;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums}
-.rv-pf-x small{font-size:10.5px;color:var(--cy-mu2)}
-.rv-pf-x.hors b{color:rgba(237,237,240,.32)}
+.rv-pf-x b{font-size:22px;line-height:1.05;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.rv-pf-x small{font-size:11px;color:var(--cy-mu2)}
+.rv-pf-x.hors b{color:var(--cy-mu2)}
 .rv-pf.v-ecarter .rv-pf-t b{color:var(--cy-mu)}
 .rv-pf-sans{margin-top:8px;padding-top:6px;border-top:1px solid var(--cy-ln)}
-html.v2 #view-sim .rv-pf-tg{all:unset;box-sizing:border-box;width:100%;height:36px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;border-radius:12px;cursor:pointer;
-  font-family:var(--cy-g);font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);transition:background .2s,color .2s}
-html.v2 #view-sim .rv-pf-tg:hover{background:rgba(255,255,255,.04);color:#fff}
-html.v2 #view-sim .rv-pf-tg .cy2-ic{width:14px;height:14px;transition:transform .3s cubic-bezier(.34,1.36,.64,1)}
+html.v2 #view-sim .rv-pf-tg{all:unset;box-sizing:border-box;width:100%;height:38px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px;border-radius:12px;cursor:pointer;
+  font-family:var(--cy-g);font-size:13px;font-weight:600;color:rgba(235,235,245,.8);transition:background .2s,color .2s}
+html.v2 #view-sim .rv-pf-tg:hover{background:rgba(255,255,255,.045);color:#FFFFFF}
+html.v2 #view-sim .rv-pf-tg .cy2-ic{width:14px;height:14px;color:rgba(235,235,245,.6);transition:transform .3s var(--cy-ressort)}
 html.v2 #view-sim .rv-pf-tg[aria-expanded="true"] .cy2-ic{transform:rotate(180deg)}
 
 /* ══════════ Tes tranches ══════════ */
-.rv-fr{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;margin:0 0 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
-.rv-fn{position:relative;flex:0 0 272px;display:flex;flex-direction:column;gap:8px;padding:14px 14px 13px 16px;border-radius:18px;scroll-snap-align:start;
-  background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
-.rv-fn.on{border-color:var(--rv-bl);background:rgba(10,132,255,.05)}
-.rv-fn-p{position:absolute;right:12px;top:12px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-sizing:border-box;border:2px solid rgba(235,235,245,.3)}
-.rv-fn-p .cy2-ic{width:12px;height:12px;stroke-width:2.4;color:#F2F2F4}
-.rv-fn.s-lancer .rv-fn-p{border-color:var(--rv-b);background:var(--rv-b)}
-.rv-fn.s-partielle .rv-fn-p{border-color:var(--rv-b);background:linear-gradient(90deg,var(--rv-b) 50%,transparent 50%)}
-html.v2 #view-sim .rv-fn.s-achetee .rv-fn-p{border:0;background:var(--vc-f,rgba(48,209,88,.14));box-shadow:inset 0 0 0 1.5px var(--vc-b,rgba(48,209,88,.45))!important}
-.rv-fn.s-close .rv-fn-p{border-style:dashed}
-.rv-fn-h{display:flex;flex-direction:column;gap:2px;min-width:0;padding-right:26px}
-.rv-fn-h b{font-size:13.5px;font-weight:650;color:#F4F4F6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-fn-h em{font-style:normal;font-size:11.5px;color:var(--cy-mu)}
+/* les tranches en cartes, sur le remplissage gris (celle du cycle affiché : un filet un peu plus clair, comme les firmes du cycle) */
+.rv-fr{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 16px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.rv-fn{position:relative;flex:0 0 272px;display:flex;flex-direction:column;gap:8px;padding:15px 15px 14px;border-radius:18px;scroll-snap-align:start;background:var(--cy-fill);border:1px solid transparent}
+html.v2 #view-sim .rv-fn.on{border-color:rgba(255,255,255,.18)}
+.rv-fn-h{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rv-fn-h b{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-fn-h em{font-style:normal;font-size:12px;color:var(--cy-mu)}
 .rv-fn-v{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.rv-fn-v>b{font-size:18px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums}
-.rv-st{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:11px;font-weight:650;white-space:nowrap;color:rgba(235,235,245,.82);background:rgba(118,118,128,.24)}
-html.v2 #view-sim .rv-st.s-achetee{color:#F2F2F4;background:var(--vc-f,rgba(48,209,88,.12))!important;box-shadow:inset 0 0 0 1px var(--vc-b,rgba(48,209,88,.45))!important}
-html.v2 #view-sim .rv-st.s-lancer,html.v2 #view-sim .rv-st.s-partielle{color:#F2F2F4;background:var(--rv-bf);box-shadow:inset 0 0 0 1px var(--rv-bl)!important}
-.rv-fn-t{margin:0;font-size:11.5px;line-height:1.45;color:var(--cy-mu)}
+.rv-fn-v>b{font-size:19px;font-weight:700;letter-spacing:-.01em;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.rv-st .rv-sym{width:11px;height:11px;vertical-align:0}
+.rv-st:is(.s-lancer,.s-partielle){color:#FFFFFF;background:var(--rv-tuile)}
+.rv-fn-t{margin:0;font-size:12px;line-height:1.45;color:var(--cy-mu)}
 .rv-fn-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
-html.v2 #view-sim .rv-fn-a .cy2-b2{height:32px;padding:0 11px;font-size:12px;gap:6px}
+html.v2 #view-sim .rv-fn-a .cy2-b2{height:32px;padding:0 12px;font-size:12.5px;gap:6px}
 html.v2 #view-sim .rv-fn-a .cy2-b2 .cy2-ic{width:13px;height:13px}
-.rv-fn-aff{display:inline-flex;align-items:center;height:32px;font-size:11.5px;color:var(--rv-bt);font-weight:600}
+.rv-fn-aff{display:inline-flex;align-items:center;height:32px;font-size:12px;font-weight:600;color:var(--cy-mu)}
+/* scinder, fusionner : deux groupes sur le remplissage gris */
 .rv-tr-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
-.rv-tr-b{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
-.rv-tr-b .cy2-lab{margin:0;align-items:center;gap:8px;color:#F2F2F4;font-size:13px}
-.rv-tr-b .cy2-lab .cy2-ic{width:15px;height:15px;color:var(--rv-bt)}
-.rv-sc-c{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:12.5px;color:var(--cy-mu)}
-.rv-sc-c b{color:#F2F2F4}
-.rv-sc-c .cy2-q>b{color:#fff}
+.rv-tr-b{display:flex;flex-direction:column;gap:12px;min-width:0;padding:16px;border-radius:18px;background:var(--cy-fill)}
+.rv-tr-b .cy2-lab{margin:0;align-items:center;gap:8px;color:#FFFFFF;font-size:13.5px}
+.rv-tr-b .cy2-lab .cy2-ic{width:15px;height:15px;color:rgba(235,235,245,.6)}
+.rv-sc-c{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font-size:13px;color:var(--cy-mu)}
+.rv-sc-c b{color:#FFFFFF}
+.rv-sc-c .cy2-q>b{color:#FFFFFF}
 .rv-sc-a{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
-.rv-sc-g{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px 10px 11px;border-radius:14px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.06)}
+.rv-sc-g{display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px 11px 11px;border-radius:14px;background:#2C2C2E}
 .rv-sc-gh{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-.rv-sc-gh b{font-size:12px;font-weight:700;color:var(--rv-bt)}
-.rv-sc-gh em{font-style:normal;font-size:11px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-sc-gv{font-size:15px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums}
+.rv-sc-gh b{font-size:12.5px;font-weight:700;color:#FFFFFF}
+.rv-sc-gh em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-sc-gv{font-size:16px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
 .rv-sc-gl{display:flex;flex-wrap:wrap;gap:4px}
-.rv-sc-gl i{--fc:#A1A1A6;font-style:normal;font-size:10.5px;font-weight:600;color:#F2F2F4;padding:2px 7px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
-  background:var(--ff);box-shadow:inset 0 0 0 1px var(--fl)!important}
+.rv-sc-gl i{font-style:normal;font-size:11px;font-weight:600;color:#FFFFFF;height:20px;display:inline-flex;align-items:center;padding:0 8px;border-radius:999px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+  background:var(--rv-tuile)}
 .rv-sc-b{display:flex;justify-content:flex-start;margin-top:auto}
-.rv-sc-w{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12px;line-height:1.45;color:var(--cy-mu)}
-.rv-sc-w .cy2-ic{width:14px;height:14px;margin-top:1px;color:#FF9F0A}
-.rv-sc-w b,.rv-fu-r b{color:#F2F2F4;font-weight:650;font-variant-numeric:tabular-nums}
-.rv-fu-r{margin:0;font-size:12px;line-height:1.45;color:var(--cy-mu)}
+/* le pack qui ne joue plus : l'alerte d'Apple (le symbole en orange, le texte gris) */
+.rv-sc-w{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12.5px;line-height:1.45;color:var(--cy-mu)}
+.rv-sc-w .cy2-ic{width:15px;height:15px;margin-top:1px;color:#FF9F0A}
+.rv-sc-w b,.rv-fu-r b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
+.rv-fu-r{margin:0;font-size:12.5px;line-height:1.45;color:var(--cy-mu)}
+/* les cycles à fusionner : des pastilles, au pouce gris une fois choisies */
 .rv-fu-l{display:flex;flex-wrap:wrap;gap:6px}
 html.v2 #view-sim .rv-fu-l button{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:1px;min-width:96px;max-width:100%;padding:7px 12px;border-radius:14px;cursor:pointer;
-  background:rgba(118,118,128,.16);border:1px solid transparent;transition:background .2s,border-color .2s}
-html.v2 #view-sim .rv-fu-l button:hover{background:rgba(118,118,128,.26)}
-html.v2 #view-sim .rv-fu-l button.on{background:var(--rv-bf);border-color:var(--rv-bl)}
-.rv-fu-l button b{font-size:12.5px;font-weight:650;color:#F2F2F4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-fu-l button em{font-style:normal;font-size:11px;color:var(--cy-mu2);white-space:nowrap}
-.rv-ca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.07)}
+  background:#2C2C2E;transition:background .2s}
+html.v2 #view-sim .rv-fu-l button:hover:not(.on){background:#3A3A3C}
+html.v2 #view-sim .rv-fu-l button.on{background:var(--rv-pouce);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.rv-fu-l button b{font-size:13px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rv-fu-l button em{font-style:normal;font-size:11.5px;color:var(--cy-mu2);white-space:nowrap}
+.rv-fu-l button.on em{color:rgba(235,235,245,.78)}
+/* payé par la cagnotte : une ligne de réglage d'iOS et son interrupteur */
+.rv-ca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:14px;padding:14px 16px;border-radius:18px;background:var(--cy-fill)}
 .rv-ca-t{display:flex;flex-direction:column;gap:3px;min-width:0}
-.rv-ca-t b{font-size:13px;font-weight:650;color:#F2F2F4}
-.rv-ca-t em{font-style:normal;font-size:12px;line-height:1.45;color:var(--cy-mu)}
-/* l'interrupteur d'iOS : piste grise, pouce blanc en capsule, vert quand c'est activé */
+.rv-ca-t b{font-size:14px;font-weight:600;color:#FFFFFF}
+.rv-ca-t em{font-style:normal;font-size:12.5px;line-height:1.45;color:var(--cy-mu)}
+/* l'interrupteur d'iOS 26 : piste grise, pouce blanc en capsule, vert quand c'est activé */
 html.v2 #view-sim .rv-sw{all:unset;box-sizing:border-box;position:relative;flex:0 0 auto;width:52px;height:30px;cursor:pointer;border-radius:999px}
-html.v2 #view-sim .rv-sw::before{content:'';position:absolute;left:0;right:0;top:50%;height:26px;margin-top:-13px;border-radius:999px;background:#39393D;transition:background .3s cubic-bezier(.32,.72,0,1)}
-html.v2 #view-sim .rv-sw>i{position:absolute;left:2px;top:50%;width:30px;height:22px;margin-top:-11px;border-radius:999px;background:#FFFFFF;transition:transform .32s cubic-bezier(.34,1.36,.64,1)}
+html.v2 #view-sim .rv-sw::before{content:'';position:absolute;left:0;right:0;top:50%;height:26px;margin-top:-13px;border-radius:999px;background:#39393D;transition:background .3s var(--cy-doux)}
+html.v2 #view-sim .rv-sw>i{position:absolute;left:2px;top:50%;width:30px;height:22px;margin-top:-11px;border-radius:999px;background:#FFFFFF;transition:transform .32s var(--cy-ressort)}
 html.v2 #view-sim .rv-sw.on::before{background:#30D158}
 html.v2 #view-sim .rv-sw.on>i{transform:translateX(18px)}
 html.v2 #view-sim .rv-sw:disabled{opacity:.4;cursor:default}
 
 /* ══════════ Le cycle face à la cagnotte, dans le pupitre du cycle ══════════ */
-.rv-couv{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:12.5px;line-height:1.4;color:var(--cy-mu)}
-.rv-couv b{color:#F2F2F4;font-weight:650;font-variant-numeric:tabular-nums}
-.rv-couv-b{position:relative;flex:0 0 64px;display:flex;height:6px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.08)}
-.rv-couv-b i{display:block;height:100%;background:var(--rv-b)}
-.rv-couv-b u{position:absolute;right:0;top:0;bottom:0;background:var(--rv-r)}
-.rv-couv-i{width:22px;height:22px;flex:0 0 22px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--rv-bt);background:var(--rv-bf);box-shadow:inset 0 0 0 1px var(--rv-bl)!important}
-.rv-couv-i .cy2-ic{width:13px;height:13px}
+.rv-couv{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;font-size:13px;line-height:1.4;color:var(--cy-mu)}
+.rv-couv b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
+.rv-couv-b{position:relative;flex:0 0 64px;display:flex;height:6px;border-radius:999px;overflow:hidden;background:var(--rv-piste)}
+.rv-couv-b i{display:block;height:100%;border-radius:999px;background:#8E8E93}
+.rv-couv-b u{position:absolute;right:0;top:0;bottom:0;background:var(--rv-o)}
+.rv-couv-i{width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--rv-tuile)}
+.rv-couv-i .cy2-ic{width:14px;height:14px}
 
-/* ══════════ L'arrivée ══════════ */
-#view-sim.cy2-anim .rv-salle{animation:cy2-monte .7s cubic-bezier(.16,1,.3,1) .02s backwards}
-#view-sim.cy2-anim .rv-salle::before{animation:cy2-x .9s cubic-bezier(.2,.8,.2,1) .2s backwards}
-#view-sim.cy2-anim .rv-s-mot{animation:cy2-mot 1.3s cubic-bezier(.16,1,.3,1) .12s backwards}
-#view-sim.cy2-anim .rv-s-g>*{animation:cy2-monte .7s cubic-bezier(.16,1,.3,1) .16s backwards}
-#view-sim.cy2-anim .rv-ch-u{animation:cy2-y .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.35s + var(--k,0)*45ms)}
-#view-sim.cy2-anim .rv-ch-c .rv-ch-d{animation:rv-bas .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(.45s + var(--k,0)*45ms)}
-@keyframes rv-bas{from{transform:translateX(-50%) scaleY(0)}}
-#view-sim.cy2-anim .rv-ch-u{animation-name:rv-haut}
+/* ══════════ L'arrivée : le mouvement d'Apple (rien ne bouge en mouvement réduit, règle de cycles.css) ══════════ */
 @keyframes rv-haut{from{transform:translateX(-50%) scaleY(0)}}
-#view-sim.cy2-anim .rv-ch-l path{stroke-dasharray:1;stroke-dashoffset:1;animation:rv-trace 1.3s cubic-bezier(.45,0,.2,1) .7s forwards}
-@keyframes rv-trace{to{stroke-dashoffset:0}}
-#view-sim.cy2-anim .rv-ch-pt{animation:cy2-pop .5s cubic-bezier(.3,1.5,.5,1) 1.7s backwards}
-#view-sim.cy2-anim .rv-pc{animation:cy2-monte .6s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(.45s + var(--k,0)*55ms)}
-#view-sim.cy2-anim .rv-k{animation:cy2-monte .6s cubic-bezier(.16,1,.3,1) .55s backwards}
-#view-sim.cy2-anim :is(.rv-sl-f,.rv-k-j i,.rv-eng-b,.rv-pc-b){animation:cy2-x 1s cubic-bezier(.2,.8,.2,1) .5s backwards;transform-origin:left center}
-html.v2 #view-sim .rv-pl.cy2-a .rv-pl-lis{animation:cy2-x .9s cubic-bezier(.2,.8,.2,1) calc(var(--d,0ms) + .15s) backwards}
-html.v2 #view-sim .rv-pl.cy2-a :is(.rv-trc,.rv-pf,.rv-fn){animation:cy2-ligne .55s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--d,0ms) + .2s + var(--k,0)*60ms)}
-html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-monte .5s cubic-bezier(.16,1,.3,1) backwards;animation-delay:calc(var(--d,0ms) + .45s)}
+@keyframes rv-bas{from{transform:translateX(-50%) scaleY(0)}}
+@keyframes rv-devoile{from{clip-path:inset(0 100% 0 0)}}
+#view-sim.cy2-anim .rv-salle{animation:cy2-monte .6s var(--cy-doux) .02s backwards}
+#view-sim.cy2-anim .rv-s-tete{animation:cy2-fondu .5s ease .08s backwards}
+#view-sim.cy2-anim .rv-s-g>*{animation:cy2-monte .55s var(--cy-doux) .14s backwards}
+#view-sim.cy2-anim .rv-ch .cy2-lab{animation:cy2-fondu .5s ease .2s backwards}
+#view-sim.cy2-anim .rv-ch-u{animation:rv-haut .8s var(--cy-doux) backwards;animation-delay:calc(.3s + var(--k,0)*45ms)}
+#view-sim.cy2-anim .rv-ch-c .rv-ch-d{animation:rv-bas .8s var(--cy-doux) backwards;animation-delay:calc(.4s + var(--k,0)*45ms)}
+#view-sim.cy2-anim .rv-ch-l{animation:rv-devoile 1.2s var(--cy-doux) .55s backwards}
+#view-sim.cy2-anim .rv-pc{animation:cy2-monte .55s var(--cy-doux) backwards;animation-delay:calc(.4s + var(--k,0)*50ms)}
+#view-sim.cy2-anim .rv-k{animation:cy2-fondu .5s ease .45s backwards}
+#view-sim.cy2-anim :is(.rv-sl-f,.rv-k-j i,.rv-eng-b,.rv-pc-b){animation:cy2-x .9s var(--cy-doux) .45s backwards;transform-origin:left center}
+html.v2 #view-sim .rv-pl.cy2-a :is(.rv-trc,.rv-pf,.rv-fn){animation:cy2-fondu .45s ease backwards;animation-delay:calc(var(--d,0ms) + .15s + var(--k,0)*50ms)}
+html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-fondu .45s ease backwards;animation-delay:calc(var(--d,0ms) + .35s)}
 
 /* ══════════ Les écrans plus étroits ══════════ */
 @media (max-width:1280px){
   .rv-duo{grid-template-columns:minmax(0,1.4fr) minmax(300px,1fr)}
-  .rv-trc{grid-template-columns:28px minmax(100px,.55fr) minmax(0,1.6fr) auto}
+  .rv-trc{grid-template-columns:48px minmax(96px,.55fr) minmax(0,1.6fr) auto}
 }
 @media (max-width:1180px){
   .rv-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -443,17 +440,17 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-monte .5s cubic-bezier(.1
   .rv-lv-th,.rv-lv-r{grid-template-columns:64px 28px minmax(0,1.4fr) 96px minmax(0,1.1fr) 110px;gap:10px}
 }
 @media (max-width:1100px){
-  .rv-s-haut{grid-template-columns:minmax(0,1fr);gap:22px}
-  .rv-s-mot{top:4px}
+  .rv-s-haut{grid-template-columns:minmax(0,1fr);gap:24px}
 }
 @media (max-width:860px){
-  html.v2 #view-sim .rv-seg button{height:40px;min-width:44px}
+  html.v2 #view-sim .rv-seg button{height:40px;min-width:46px}
   html.v2 #view-sim .rv-chips button{height:40px;min-width:56px}
   html.v2 #view-sim .rv-pc-ch button{height:40px}
   html.v2 #view-sim .rv-pc-pt{height:40px}
   html.v2 #view-sim .rv-pc-g{height:40px}
-  html.v2 #view-sim :is(.rv-x,.rv-pc-x,.rv-sim-x){width:40px;height:40px}
-  .rv-sim-c{height:42px}
+  html.v2 #view-sim :is(.rv-x,.rv-pc-x){width:40px;height:40px}
+  html.v2 #view-sim#view-sim .rv-sim-c input{height:42px!important;width:150px!important;padding-right:46px!important}
+  html.v2 #view-sim .rv-sim-x{width:40px;height:40px;margin-top:-20px;right:1px}
   html.v2 #view-sim .rv-trc-b,html.v2 #view-sim .rv-fn-a .cy2-b2{height:40px}
   html.v2 #view-sim .rv-pf-tg{height:42px}
   .rv-plie>.cy2-b2{width:100%}
@@ -466,13 +463,14 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-monte .5s cubic-bezier(.1
   .rv-tr-g{grid-template-columns:minmax(0,1fr)}
   .rv-sim{margin-left:0}
   .rv-pc{flex-basis:244px}
-  .rv-pc-ch{gap:3px}
+  .rv-pc-ch{gap:2px}
+  html.v2 #view-sim .rv-livre .cy2-st{grid-template-columns:32px minmax(0,1fr)}
+  .rv-livre-a{grid-column:1/-1;flex-wrap:wrap}
   .rv-lv-th{display:none}
   .rv-lv-r{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"lg q m" "lg c s";row-gap:4px;column-gap:10px}
   .rv-lv-d{display:none}
   .rv-lv-lg{grid-area:lg;align-self:start}
   .rv-lv-q{grid-area:q}.rv-lv-m{grid-area:m}.rv-lv-c{grid-area:c}.rv-lv-s{grid-area:s}
-  .rv-lv-r:not(:has(.jd-flogo)) .rv-lv-lg{display:flex}
 }
 @media (max-width:640px){
   html.v2 #view-sim .rv-salle,html.v2 #view-sim .rv-pl{border-radius:22px}
@@ -480,7 +478,6 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-monte .5s cubic-bezier(.1
   .rv-s-haut{padding:16px 16px 18px}
   html.v2 #view-sim h2.rv-s-h{font-size:24px}
   .rv-dispo{font-size:42px}
-  .rv-s-mot{font-size:72px;right:-4%}
   .rv-part{padding:12px}
   .rv-part-c{gap:6px}
   .rv-part-v{min-width:50px;font-size:19px}
@@ -492,23 +489,22 @@ html.v2 #view-sim .rv-pl.cy2-a .rv-pq li{animation:cy2-monte .5s cubic-bezier(.1
   .rv-k:nth-child(n){border-left:0;border-top:1px solid var(--cy-ln)}
   .rv-k:nth-child(2n){border-left:1px solid var(--cy-ln)}
   .rv-k:nth-child(-n+2){border-top:0}
-  .rv-k>b{font-size:18px}
-  html.v2 #view-sim .rv-pl{padding:18px 14px 18px}
+  .rv-k>b{font-size:19px}
+  html.v2 #view-sim .rv-pl{padding:18px 14px}
   .rv-pl-pied{margin:16px -14px -18px;padding:14px}
   .rv-cta{width:100%;margin-left:0}
   html.v2 #view-sim .rv-cta>:is(.cy2-b1,.cy2-b2,.rv-simtag){flex:1 1 auto;justify-content:center}
   html.v2 #view-sim .rv-chips button{min-width:48px;padding:0 9px}
   .rv-chips{gap:5px}
   .rv-reg{gap:10px 14px}
-  .rv-trs::before{left:11px}
-  .rv-trc{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"p h v" "p l l" "p b b";padding:12px 4px 12px 0;gap:8px 10px}
+  .rv-trc{grid-template-columns:48px minmax(0,1fr) auto;grid-template-areas:"p h v" "p l l" "p b b";padding:14px 0;gap:8px 12px}
   .rv-trc-v{align-self:start}
   html.v2 #view-sim .rv-trc-b{justify-self:stretch}
-  .rv-pf{grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;padding:11px 0 11px 10px}
+  .rv-pf{grid-template-columns:32px minmax(0,1fr) auto;column-gap:10px;padding:11px 0}
   .rv-pf-lg{width:32px;height:32px}
   html.v2 #view-sim .rv-pf-lg .jd-flogo.cy2-lg{width:32px!important;height:32px!important}
   .rv-pf-x{min-width:48px}
-  .rv-pf-x b{font-size:18px}
+  .rv-pf-x b{font-size:19px}
   .rv-fn{flex-basis:248px}
   .rv-sc-a{grid-template-columns:minmax(0,1fr)}
   .rv-ca{align-items:flex-start}

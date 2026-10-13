@@ -1,15 +1,19 @@
 /* ═══ MINOTOR — LES COMPTES : Challenges · Financés · Live ═══
    Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », « même la page
-   challenge, la page financé, live ») : instrument de bord et salle de contrôle mêlés, cartes de
-   320 × 599, une seule action visible et le reste dans un menu ⋯.
-   - Le pupitre de la page (#cpt-salle) : le mot de la page en géant, sol en perspective, halo qui
-     suit la souris ; le chiffre qui compte (P&L des challenges en cours, payouts retirés des financés),
-     « la course » (chaque compte en cours posé à son avancement), cinq instruments.
+   challenge, la page financé, live »), puis passés au style d'Apple (13 octobre 2026 : « le vert n'est pas
+   une couleur d'accent », plus de liseré, de lueur ni de mot géant dans les cartes, les anneaux, barres et
+   pistes du socle outils/apple/apple-ui.js) : cartes de 320 × 599, une seule action visible et le reste
+   dans un menu ⋯.
+   - Le pupitre de la page (#cpt-salle) : le mot de la page en géant (le seul de la page), le chiffre qui
+     compte (P&L des challenges en cours, payouts retirés des financés), « la course » (chaque compte en
+     cours posé à son avancement), cinq instruments (la réussite en anneau d'Activité).
    - La barre d'outils (#acc-bar) : recherche, Afficher, Grouper, Cartes / Liste.
    - Les sections (En cours, puis mois ou semaine de l'issue), les piles de comptes linkés.
-   - La carte (carteCompte) : bandeau (mode boss ou l'état), cadran à 48 crans, solde, courbe,
-     trois instruments, la ligne du cycle ou du drawdown, les séances, le carnet, l'action utile.
+   - La carte (carteCompte) : bandeau (mode boss ou l'état en pastille), la médaille (sans le taureau),
+     le grand chiffre et le solde, la courbe « cours et volume », trois instruments, la ligne du cycle ou du
+     drawdown, les séances en barres ou le carnet, l'action utile.
    - La liste : une ligne par compte, triable, avec le même menu ⋯.
+   La phase n'est plus une couleur : un live se lit comme les autres comptes (vert en gain, rouge en perte).
    Tout vit dans le nouveau design (html.v2) ; l'ancien thème garde ses fonctions d'origine. */
 var CPT={vue:'cartes',q:'',tri:{col:'',dir:1},menu:null,rendu:0,scroll:null};
 (function(){try{
@@ -64,15 +68,18 @@ function cptIco(k,cls){return '<svg class="cpt-ic'+(cls?' '+cls:'')+'" viewBox="
 var CPT_POINTS='<svg class="cpt-ic plein" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.4" cy="8" r="1.35"/><circle cx="8" cy="8" r="1.35"/><circle cx="12.6" cy="8" r="1.35"/></svg>';
 var CPT_GRIP='<svg class="cpt-ic plein" viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="4" r="1.05"/><circle cx="10" cy="4" r="1.05"/><circle cx="6" cy="8" r="1.05"/><circle cx="10" cy="8" r="1.05"/><circle cx="6" cy="12" r="1.05"/><circle cx="10" cy="12" r="1.05"/></svg>';
 
-/* Le logo d'une firme (celui du comparateur), sinon son sigle sur sa couleur. */
+/* Le logo d'une firme (celui du comparateur), sinon son sigle sur une tuile grise (une couleur d'identité ne
+   va plus sur un cadre, et celle d'une firme peut être verte ou rouge). */
 function cptLogo(f,cls){
   f=String(f||'').trim();
   var L=f&&typeof jdFirmeLogo==='function'?jdFirmeLogo(f):'';
   if(L)return '<span class="cpt-lg'+(cls?' '+cls:'')+'"><img src="'+cptE(L)+'" alt="" loading="lazy"></span>';
-  var c=typeof jdFirmeCouleur==='function'&&f?jdFirmeCouleur(f):'#8A8A92';
   var s=typeof jdFirmeSigle==='function'&&f?jdFirmeSigle(f):'?';
-  return '<span class="cpt-lg sigle'+(cls?' '+cls:'')+'" style="--fc:'+c+'">'+cptE(s)+'</span>';
+  return '<span class="cpt-lg sigle'+(cls?' '+cls:'')+'">'+cptE(s)+'</span>';
 }
+/* Une pastille d'état à la manière d'Apple (.ap-badge du socle) : gris, ou le texte en vert / rouge quand il dit
+   un gain (Validé, Payé, un objectif atteint) ou une perte (Cramé). */
+function cptBadge(txt,t,cls){return '<span class="ap-badge'+(t?' ap-t-'+t:'')+(cls?' '+cls:'')+'">'+cptE(txt)+'</span>'}
 
 /* ══ 1. Où en est un compte ══
    Les mêmes calculs que la carte d'origine : objectif du challenge, cycle du financé (buffer →
@@ -122,9 +129,11 @@ function cptEtat(name,data,ph){
   E.der=der||(jours.length?jours[jours.length-1]:null);
   E.tv=null;
   try{var tr=(pd.tv&&Array.isArray(pd.tv.trades))?pd.tv.trades:[];if(tr.length)E.tv=tvStats(tr,tvTauxFn(pd,a))}catch(_){}
-  // Le ton de la carte : vert en gain, rouge en perte, violet live, gris quand il est cramé.
-  // À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui n'a pas encore commencé (neutre).
-  E.ton=st==='blown'?'t-off':E.live?'t-li':total<0?'t-neg':(total>0||st==='passed')?'t-pos':E.nSe?'t-nul':'t-vide';
+  // Le ton du compte : celui de son grand chiffre (le P&L d'un challenge, le gain encore dans un financé) — vert en
+  // gain, rouge en perte, gris quand il est cramé. À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui
+  // n'a pas encore commencé (neutre). La phase n'est plus une couleur : un live se lit comme les autres.
+  var pv=C?C.gain:total;
+  E.ton=st==='blown'?'t-off':pv<0?'t-neg':(pv>0||st==='passed')?'t-pos':E.nSe?'t-nul':'t-vide';
   // Le financé né d'un challenge validé.
   E.enfant='';
   if(st==='passed'&&ph==='challenge'){
@@ -134,45 +143,8 @@ function cptEtat(name,data,ph){
 }
 
 /* ══ 2. La carte ══ */
-// Le cadran : 48 crans qui s'allument jusqu'à l'avancement, l'anneau de l'objectif et son point de
-// tête, le drawdown restant en fin anneau intérieur ; Apex : le repère du buffer sur l'anneau.
-function cptCadranHTML(E,R){
-  R=R||80;
-  var p=E.pct, N=48, on=Math.round(p/100*N), crans='', sc=R/80;
-  for(var t=0;t<N;t++){
-    var an=(t/N)*Math.PI*2-Math.PI/2, maj=t%12===0, r1=76*sc, r2=(maj?67:70)*sc;
-    crans+='<line class="'+(t<on?'on':'')+(maj?' maj':'')+'" style="--k:'+t+'" x1="'+(R+r1*Math.cos(an)).toFixed(2)+'" y1="'+(R+r1*Math.sin(an)).toFixed(2)
-      +'" x2="'+(R+r2*Math.cos(an)).toFixed(2)+'" y2="'+(R+r2*Math.sin(an)).toFixed(2)+'"/>';
-  }
-  var r=60*sc, ap=(p/100)*Math.PI*2-Math.PI/2, s='';
-  s+='<g class="cr">'+crans+'</g><circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="f" pathLength="100"/>';
-  if(p>0)s+='<circle cx="'+R+'" cy="'+R+'" r="'+r+'" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>'
-    +'<circle class="pt" cx="'+(R+r*Math.cos(ap)).toFixed(2)+'" cy="'+(R+r*Math.sin(ap)).toFixed(2)+'" r="'+(4.2*sc).toFixed(2)+'"/>';
-  if(E.apex&&E.cyc&&E.cyc.B>0&&E.cible>0){
-    var ab=(E.cyc.B/E.cible)*Math.PI*2-Math.PI/2;
-    s+='<line class="rep'+(E.bufOk?' ok':'')+'" x1="'+(R+(r-7*sc)*Math.cos(ab)).toFixed(2)+'" y1="'+(R+(r-7*sc)*Math.sin(ab)).toFixed(2)+'" x2="'+(R+(r+7*sc)*Math.cos(ab)).toFixed(2)+'" y2="'+(R+(r+7*sc)*Math.sin(ab)).toFixed(2)+'"/>';
-  }
-  if(E.dd){
-    var dp=Math.max(0,Math.min(100,E.dd.room/E.dd.base*100)), rd=51*sc;
-    s+='<circle cx="'+R+'" cy="'+R+'" r="'+rd+'" class="ddf" pathLength="100"/>'
-      +(dp>0?'<circle cx="'+R+'" cy="'+R+'" r="'+rd+'" class="ddv'+(dp<25?' alerte':dp<50?' mi':'')+'" pathLength="100" stroke-dasharray="'+dp.toFixed(1)+' 100" transform="rotate(-90 '+R+' '+R+')"/>':'');
-  }
-  return '<svg class="cpt-an" viewBox="0 0 '+(2*R)+' '+(2*R)+'" aria-hidden="true">'+s+'</svg>';
-}
-// La piste de la carte (à la place du cadran, choix de l'utilisateur : « le rond dans les cartes fait chronomètre ») :
-// l'avancement en une barre pleine — vers l'objectif du challenge, ou vers l'étape du cycle d'un financé ; un Apex va
-// jusqu'au payout (buffer + payout), le buffer en repère orange —, le mode boss à mi-chemin, l'arrivée à droite ; un
-// curseur plein à l'avancement.
-function cptPisteHTML(E){
-  var p=E.st==='passed'?100:E.pct, C=E.cyc, fin='', but='';
-  if(C){fin=E.apex?'Payout':(C.etape==='buffer'?'Buffer':'Payout n°'+C.n);but=E.cible>0?cptK(E.cible):''}
-  else{fin='Objectif';but=E.cible>0?cptK(E.cible):''}
-  var buf=E.apex&&C&&C.B>0&&E.cible>0?'<i class="cpt-pst-a'+(E.bufOk?' ok':'')+'" style="left:'+Math.min(100,C.B/E.cible*100).toFixed(1)+'%"></i>':'';
-  var cls='cpt-pst'+(E.boss?' boss':'')+((E.fait&&E.st==='active')||E.st==='passed'?' fait':'')+(p<=0?' zero':'');
-  return '<div class="'+cls+'" style="--p:'+Math.max(0,Math.min(100,p)).toFixed(1)+'%" role="img" aria-label="'+cptE(Math.round(p)+' % · '+fin+(but?' '+but:''))+'">'
-    +'<div class="cpt-pst-r"><i class="cpt-pst-v"></i><i class="cpt-pst-b"></i>'+buf+'<i class="cpt-pst-k"></i></div>'
-    +'<div class="cpt-pst-e"><span>Départ</span><span class="b">Mode boss</span><span class="f">'+cptE(fin)+(but?' <b>'+cptE(but)+'</b>':'')+'</span></div></div>';
-}
+// (Le cadran à 48 crans et la piste d'autrefois sont retirés : la médaille dit l'avancement, partout.)
+// La phrase de l'avancement (aussi pour les cartes de l'accueil).
 function cptSousCadran(E){
   if(E.st==='passed')return '✓ Challenge validé';
   if(E.st==='blown')return 'Compte cramé';
@@ -186,9 +158,10 @@ function cptSousCadran(E){
   return E.fait?'✓ Objectif atteint':Math.round(E.pct)+' % de '+cptK(E.cible);
 }
 // La médaille (choix de l'utilisateur, proposition E de la planche « Rond et courbes des cartes ») : la médaille des
-// certificats — anneau au dégradé vert → noir, disque sombre, le taureau en blanc — et l'avancement en anneau plein
-// autour (vers l'objectif du challenge, ou vers l'étape du cycle d'un financé ; un Apex va jusqu'au payout). Au centre,
-// le pourcentage et l'étape en un mot. Pas de crans ni d'aiguille (« ça fait compteur de voiture »).
+// certificats — anneau au dégradé du ton du compte, disque sombre — et l'avancement en anneau plein autour (vers
+// l'objectif du challenge, ou vers l'étape du cycle d'un financé ; un Apex va jusqu'au payout). Au centre, le
+// pourcentage et l'étape en un mot. Sans le taureau (« ça rentre pas »), ni crans ni aiguille (« ça fait compteur de
+// voiture »). cls : 'xl' pour la fiche (200 px), sinon 120 px (les cartes, l'accueil).
 function cptMedailleMot(E){
   if(E.st==='passed')return 'validé';
   if(E.st==='blown')return 'cramé';
@@ -201,13 +174,13 @@ function cptMedailleMot(E){
   if(!(E.cible>0))return 'sans objectif';
   return E.fait?'atteint':E.boss?'mode boss':'de '+cptK(E.cible);
 }
-function cptMedailleHTML(E,cle){
+function cptMedailleHTML(E,cle,cls){
   var sans=!E.cyc&&!(E.cible>0), p=E.st==='passed'?100:Math.max(0,Math.min(100,E.pct||0)), h=0;
   String(cle||E.nom||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))%997});
   var mot=cptMedailleMot(E);
-  return '<span class="cpt-md'+(p<=0||sans?' zero':'')+'" style="--p:'+p.toFixed(1)+';--md-d:'+(h%9*.7).toFixed(1)+'s" role="img" aria-label="'+cptE((sans?'':Math.round(p)+' % · ')+mot)+'">'
+  return '<span class="cpt-md'+(cls?' '+cls:'')+(p<=0||sans?' zero':'')+'" style="--p:'+p.toFixed(1)+';--md-d:'+(h%9*.7).toFixed(1)+'s" role="img" aria-label="'+cptE((sans?'':Math.round(p)+' % · ')+mot)+'">'
     +'<i class="cpt-md-tr"></i><i class="cpt-md-arc"></i><i class="cpt-md-c0"></i><i class="cpt-md-c1"></i>'
-    +'<span class="cpt-md-m"><span class="cpt-md-in"><i class="cpt-md-t"></i></span></span>'
+    +'<span class="cpt-md-m"><span class="cpt-md-in"></span></span>'
     +'<span class="cpt-md-c"><b>'+(sans?'—':'<span class="cpt-md-n" data-v="'+Math.round(p)+'">'+Math.round(p)+'</span><i>%</i>')+'</b><em>'+cptE(mot)+'</em></span></span>';
 }
 // Le bandeau du haut : le mode boss (le bandeau validé par l'utilisateur), sinon l'état du compte.
@@ -221,35 +194,39 @@ function cptBossHTML(E){
     +'<span class="ab-hp" aria-label="'+Math.round(pr)+' % de l’objectif"><i class="ab-hp-v"></i><i class="ab-hp-c"></i><i class="ab-hp-g"></i><i class="ab-hp-t"></i></span>'
     +'<span class="ab-v"><em>'+E.bossBut+' dans</em><b>$'+Math.max(0,Math.round(E.bossReste)).toLocaleString('en-US')+'</b></span></div>';
 }
+// L'état, sinon : une pastille (En cours, Prêt, Validé, Cramé, Objectif atteint, Payout disponible), sa précision en
+// gris, et à droite « Payé ×N » ou le montant à retirer. Ni point qui pulse ni icône : la pastille suffit.
 function cptBandeHTML(E){
   if(E.boss)return cptBossHTML(E);
-  var a=E.a, cls='', ic='', t='', d='', tip='';
+  var a=E.a, cls='', b='', d='', fin='', tip='';
   if(E.st==='passed'){
-    cls='ok';ic=cptIco('ok');t='Validé'+(a.passedAt?' le '+cptDate(a.passedAt,true):'');
-    d=E.enfant?'Financé créé':'';
+    cls='e-ok';b=cptBadge('Validé','pos');
+    d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'');
   }else if(E.st==='blown'){
-    cls='ko';ic=cptIco('x');t='Cramé'+(a.blownAt?' le '+cptDate(a.blownAt,true):'');
-    if(a.blownReason){d='Pourquoi ?';tip=String(a.blownReason)}
+    cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
+    if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
   }else if(E.cyc&&E.fait){
-    cls='ok vif';ic=cptIco('coffre');t=E.apex?'Payout disponible':'Payout n°'+E.cyc.n+' disponible';d=cptM(E.cyc.libre);
+    cls='e-pret';b=cptBadge(E.apex?'Payout disponible':'Payout n°'+E.cyc.n+' disponible');
+    fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';
   }else if(!E.cyc&&E.fait){
-    cls='ok vif';ic=cptIco('trophee');t='Objectif atteint';d='Valide le challenge';
+    cls='e-pret';b=cptBadge('Objectif atteint','pos');d='valide le challenge';
   }else if(!E.nSe){
-    cls='neuf';ic='<i class="cpt-pt"></i>';t='Prêt';d='aucune séance encore';
+    cls='e-neuf';b=cptBadge('Prêt');d='aucune séance encore';
   }else{
-    cls='actif';ic='<i class="cpt-pt"></i>';t='En cours';
+    cls='e-actif';b=cptBadge('En cours');
     d='Séance '+E.nSe+(E.der&&E.der.date?' · '+cptDate(E.der.date):'');
   }
-  var chips='';
-  if(E.cyc&&E.nPay)chips+='<em class="cpt-chip v">Payé ×'+E.nPay+'</em>';
-  else if(a.payoutSorti)chips+='<em class="cpt-chip v">Payout sorti</em>';
+  if(E.cyc&&E.nPay)fin+=cptBadge('Payé ×'+E.nPay,'pos','cpt-chip');
+  else if(a.payoutSorti)fin+=cptBadge('Payout sorti','pos','cpt-chip');
   return '<div class="cpt-bd '+cls+'"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'>'
-    +'<span class="cpt-bd-i">'+ic+'</span><b>'+cptE(t)+'</b>'+(d?'<span class="cpt-bd-d">'+cptE(d)+'</span>':'')+chips+'</div>';
+    +b+(d?'<span class="cpt-bd-d">'+cptE(d)+'</span>':'')+(fin?'<span class="cpt-bd-f">'+fin+'</span>':'')+'</div>';
 }
-// Les trois instruments.
+// Les trois instruments. Le chiffre est vert seulement quand c'est de l'argent gagné (le retirable) ; une étape
+// atteinte garde son ✓ en blanc. bar : le drawdown restant en piste d'Apple (gris, orange sous 50 %, rouge sous 25 %).
 function cptKHTML(lab,val,sub,cls,bar){
+  var t=bar==null?'':bar<25?'neg':bar<50?'ora':'neu';
   return '<span class="cpt-k'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')
-    +(bar!=null?'<i class="cpt-kb"><i style="width:'+Math.max(0,Math.min(100,bar)).toFixed(1)+'%"></i></i>':'')+'</span>';
+    +(bar!=null?apProg(bar/100,{t:t,h:3,cls:'cpt-kb'}):'')+'</span>';
 }
 function cptDuree(E){
   var a=E.a, fin=E.st==='passed'?a.passedAt:E.st==='blown'?a.blownAt:'';
@@ -261,16 +238,16 @@ function cptKsCellules(E){
   var k=[], C=E.cyc;
   if(C){
     if(E.st!=='active'){
-      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':'',E.nPay?'v':''));
+      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':''));
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
     }else if(E.apex){
-      k.push(cptKHTML('Buffer'+(E.bufOk?' ✓':''),cptM(E.size+C.B),'+'+cptM(C.B),E.bufOk?'v':''));
-      k.push(cptKHTML('Payout'+(E.payOk?' ✓':''),cptM(E.cibleBal),'+'+cptM(C.B+C.P),E.payOk?'v':''));
-      k.push(cptKHTML('Reste',E.payOk?'✓ Dispo':cptM(E.reste),E.payOk?'':(E.bufOk?'vers le payout':'vers le buffer'),E.payOk?'v':''));
+      k.push(cptKHTML('Buffer'+(E.bufOk?' ✓':''),cptM(E.size+C.B),'+'+cptM(C.B)));
+      k.push(cptKHTML('Payout'+(E.payOk?' ✓':''),cptM(E.cibleBal),'+'+cptM(C.B+C.P)));
+      k.push(cptKHTML('Reste',E.payOk?'✓ Dispo':cptM(E.reste),E.payOk?'':(E.bufOk?'vers le payout':'vers le buffer')));
     }else{
       k.push(cptKHTML(C.etape==='buffer'?'Buffer':'Payout n°'+C.n,cptM(E.cibleBal),'+'+cptM(E.cible)));
-      k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout'),C.etape==='dispo'?'v':''));
+      k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout')));
       k.push(cptKHTML('Retirable',cptM(C.libre),E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant'),C.libre>0?'v':''));
     }
   }else{
@@ -279,7 +256,7 @@ function cptKsCellules(E){
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='passed'?'pour valider':'avant de tomber'));
     }else{
-      k.push(cptKHTML('Reste',E.fait?'✓ Atteint':(E.cible>0?cptM(E.reste):'—'),E.fait?'à valider':(E.cible>0?'avant l’objectif':''),E.fait?'v':''));
+      k.push(cptKHTML('Reste',E.fait?'✓ Atteint':(E.cible>0?cptM(E.reste):'—'),E.fait?'à valider':(E.cible>0?'avant l’objectif':'')));
       if(E.dd){
         var dp=E.dd.room/E.dd.base*100;
         k.push(cptKHTML('Drawdown',cptM(E.dd.room),'sur '+cptM(E.dd.base),dp<25?'alerte':'',dp));
@@ -288,9 +265,11 @@ function cptKsCellules(E){
   }
   return k;
 }
-// La ligne du bas : le cycle du financé, le drawdown du challenge (à l'essai), sinon la dernière séance.
+// La ligne du bas : le cycle du financé, le drawdown du challenge (à l'essai), sinon la dernière séance. Le retirable
+// est en vert quand il y a de l'argent à retirer (un gain) ; le drawdown passe à l'orange sous 50 %, au rouge sous 25 %.
 function cptLigneHTML(E){
   var C=E.cyc, g='', d='', cls='';
+  var ret=function(v){return 'Retirable <b class="'+(v>0?'hausse':'')+'">'+cptM(v)+'</b>'};
   if(E.st==='passed'){
     g='Validé en '+E.nSe+' séance'+(E.nSe>1?'s':'');
     d=E.enfant?'→ '+cptE(nomCompte((getUserData().accounts||{})[E.enfant]||{})):'';
@@ -299,13 +278,13 @@ function cptLigneHTML(E){
     d=E.a.blownReason?'<span class="cpt-raison">« '+cptE(String(E.a.blownReason).slice(0,80))+' »</span>':'';
   }else if(C&&E.apex){
     g=E.payOk?'✓ Payout dispo':(E.bufOk?'✓ Buffer atteint · '+Math.round(Math.max(0,(C.gain-C.B)/(C.P||1)*100))+' % vers payout':'Buffer dans <b>'+cptM(Math.max(0,C.B-C.gain))+'</b>');
-    d='Retirable <b>'+cptM(C.libre)+'</b>';cls=E.payOk?'up':'';
+    d=ret(C.libre);
   }else if(C){
     if(C.etape==='buffer'){g='Étape 1 · buffer';d=C.po>0?'Retirés <b>'+cptM(C.po)+'</b>':'Puis payout <b>'+cptM(C.P)+'</b>'}
-    else if(C.etape==='payout'){g=(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n;d='Retirable <b>'+cptM(C.libre)+'</b>'}
-    else{g='✓ Payout n°'+C.n+' dispo';d='Retirable <b>'+cptM(C.libre)+'</b>';cls='up'}
+    else if(C.etape==='payout'){g=(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n;d=ret(C.libre)}
+    else{g='✓ Payout n°'+C.n+' dispo';d=ret(C.libre)}
   }else if(E.dd){
-    var D=E.dd;cls=ddNiveau(D);
+    var D=E.dd, nv=ddNiveau(D);cls=nv==='ko'?'l-ko':nv==='mi'?'l-mi':'';
     g='Drawdown '+({eod:'EOD',trailing:'trailing',statique:'statique'}[D.type])+(D.type==='trailing'&&D.aSaisir?' · à saisir':'');
     d='<b>'+cptM(D.room)+'</b> / '+cptM(D.base);
   }else if(E.der){
@@ -313,28 +292,29 @@ function cptLigneHTML(E){
     g='Dernière séance'+(E.der.date?' · '+cptDate(E.der.date):'');
     d='<b class="'+(v>0?'hausse':v<0?'baisse':'')+'">'+cptS(v)+'</b>';
   }else{g='Aucune séance';d='Importe un CSV depuis la fiche'}
-  return '<div class="cpt-ln '+cls+'" data-carre><span>'+g+'</span><span>'+d+'</span></div>';
+  return '<div class="cpt-ln'+(cls?' '+cls:'')+'" data-carre><span>'+g+'</span><span>'+d+'</span></div>';
 }
-// Les séances en code-barres (les 36 dernières) : une barre par séance autour de zéro, vert / rouge.
+// Les séances en barres (les 36 dernières, apBarres du socle) : pleines, coins arrondis, autour d'une ligne de zéro en
+// filet plein — un gain monte en vert, une perte descend en rouge, un zéro est un petit trait orange.
 function cptCodeHTML(E){
   var l=E.jours.slice(-36);
   if(!l.length)return '<div class="cpt-cb vide" data-carre><span>Les séances s’afficheront ici</span></div>';
-  var mx=1;l.forEach(function(d){mx=Math.max(mx,Math.abs(parseFloat(d.pl)||0))});
   var p=E.jours.filter(function(d){return (parseFloat(d.pl)||0)<0}).length;
   return '<div class="cpt-cb" data-carre data-tip="'+E.nSe+' séance'+(E.nSe>1?'s':'')+' : '+E.nG+' gagnante'+(E.nG>1?'s':'')+', '+p+' perdante'+(p>1?'s':'')+'">'
-    +'<em>'+E.nSe+' séance'+(E.nSe>1?'s':'')+'</em><span class="cpt-cb-b">'
-    +l.map(function(d,i){var v=parseFloat(d.pl)||0;return '<i class="'+(v>0?'g':v<0?'p':'z')+'" style="--h:'+Math.max(.14,Math.abs(v)/mx).toFixed(2)+';--k:'+i+'"></i>'}).join('')+'</span></div>';
+    +'<em>'+E.nSe+' séance'+(E.nSe>1?'s':'')+'</em>'
+    +apBarres(l.map(function(d){return Math.round(parseFloat(d.pl)||0)}),{w:200,h:28,gap:2,max:7,r:1.5,gauche:true,cls:'cpt-cb-b'})+'</div>';
 }
-// Le carnet de trades : les trois pastilles choisies par l'utilisateur (trades, réussite, longs / shorts).
+// Le carnet de trades : les trois pastilles choisies par l'utilisateur (trades, réussite, longs / shorts). La réussite
+// en anneau d'Activité partagé (gagnés en vert, perdus en rouge) ; longs / shorts en barre fendue grise : un sens n'est
+// ni un gain ni une perte.
 function cptTvHTML(E){
   var R=E.tv;
   if(!R)return cptCodeHTML(E);
-  var g=Math.round(R.tauxG), tot=(R.longs+R.shorts)||1, pl=R.longs/tot*100, C=43.98, arc=Math.max(0,Math.min(1,R.tauxG/100))*C;
+  var g=Math.round(R.tauxG), tot=(R.longs+R.shorts)||1, pl=R.longs/tot*100;
   return '<div class="cpt-tv" data-casse="non" data-carre>'
-    +'<span class="cpt-tvc" data-tip="Trades importés depuis Tradovate"><svg class="cpt-tv-ic" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M3 8h10M3 11.5h6.5"/></svg><em><b>'+R.n+'</b> trades</em></span>'
-    +'<span class="cpt-tvc '+(g>=50?'up':'down')+'" data-tip="'+g+' % des trades gagnés"><svg class="cpt-tv-ring" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/>'
-      +'<circle cx="10" cy="10" r="7" stroke-dasharray="'+arc.toFixed(2)+' '+C+'" transform="rotate(-90 10 10)"/></svg><em><b>'+g+' %</b></em></span>'
-    +'<span class="cpt-tvc" data-tip="'+R.longs+' long'+(R.longs>1?'s':'')+' · '+R.shorts+' short'+(R.shorts>1?'s':'')+'"><i class="cpt-tv-ls" aria-hidden="true"><i style="width:'+pl.toFixed(1)+'%"></i></i>'
+    +'<span class="cpt-tvc" data-tip="Trades importés depuis Tradovate">'+cptIco('liste','cpt-tv-ic')+'<em><b>'+R.n+'</b> trades</em></span>'
+    +'<span class="cpt-tvc" data-tip="'+g+' % des trades gagnés">'+apAnneau([{v:g,t:'pos'},{v:100-g,t:'neg'}],{ep:22,trou:5,anim:false,cls:'cpt-tv-an'})+'<em><b>'+g+' %</b></em></span>'
+    +'<span class="cpt-tvc" data-tip="'+R.longs+' long'+(R.longs>1?'s':'')+' · '+R.shorts+' short'+(R.shorts>1?'s':'')+'"><i class="cpt-tv-sp" aria-hidden="true"><i style="width:'+pl.toFixed(1)+'%"></i></i>'
       +'<em><b>'+R.longs+'</b>L</em><em><b>'+R.shorts+'</b>S</em></span></div>';
 }
 // Le grand chiffre (carte, accueil, cadran de la fiche) : pour un financé / live, le gain encore dans le compte (solde −
@@ -435,7 +415,7 @@ function cptCourbeHTML(E,W,H){
     +(T.g?'<path class="l g" d="'+T.g.trim()+'"/>':'')+(T.p?'<path class="l p" d="'+T.p.trim()+'"/>':'')+'</svg>'
     +ax+obj
     +'<span class="cpt-tg '+cl+'" style="top:'+pc(yl,H)+'">'+(last>0?'+':last<0?'−':'')+Math.abs(Math.round(last)).toLocaleString('en-US')+'</span>'
-    +'<i class="cpt-cvp fin '+cl+(E.st==='active'?' vif':'')+'" style="left:'+pc(X(n),W)+';top:'+pc(yl,H)+'"></i></div>'
+    +'<i class="cpt-cvp fin '+cl+'" style="left:'+pc(X(n),W)+';top:'+pc(yl,H)+'"></i></div>'
     +'<div class="cpt-ech"><span>'+cptE(d1||'Séance 1')+'</span><em>'+n+' séances</em><span>'+cptE(dn||'Séance '+n)+'</span></div>';
 }
 // L'action utile à l'état : une seule, le reste dans le menu ⋯.
@@ -462,16 +442,15 @@ function cptCarteHTML(name,data){
   // Comme la carte d'origine : la cible quotidienne d'un financé selon sa taille, si elle manque.
   if(!ro&&ph==='funded'&&pd&&typeof FUNDED_DAILY_MIN==='object'&&FUNDED_DAILY_MIN[acc.size||50000]&&(!pd.target||pd.target===0))pd.target=FUNDED_DAILY_MIN[acc.size||50000];
   var E=cptEtat(name,data,ph), n=cptJs(name);
-  var tailleMot=E.size?cptK(E.size).replace('$',''):'';
   var cls='account-card cpt-c '+(ro?'adm-ro':'clickable')+' cpt-'+E.st+' '+E.ton+(E.st==='passed'?' passed':'')+(E.st==='blown'?' blown':'')
     +(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'');
   var grip=!ro&&accGroupe==='aucun'?'<span class="acc-drag-handle cpt-grip" draggable="true" data-tip="Glisser pour ranger" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()">'+CPT_GRIP+'</span>':'';
   var menu=ro?'':'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\')" onkeydown="event.stopPropagation()">'+CPT_POINTS+'</button>';
   var plS=cptPctSolde(E), pv=cptPlCadran(E);
-  // Toute la carte s'ouvre d'un clic ; au clavier, c'est le nom (un vrai bouton) qui ouvre la fiche.
+  // Toute la carte s'ouvre d'un clic ; au clavier, c'est le nom (un vrai bouton) qui ouvre la fiche. Plus de décor :
+  // ni taille géante en filigrane, ni sol, ni halo (le style d'Apple).
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false"'
       +(ro?'':' onclick="openAccountPage(\''+n+'\')"')+'>'
-    +'<span class="cpt-dec" aria-hidden="true"><i class="cpt-mot">'+cptE(tailleMot)+'</i><i class="cpt-sol"></i><i class="cpt-spot"></i><i class="cpt-halo"></i></span>'
     +'<div class="cpt-haut">'+cptBandeHTML(E)+'</div>'
     +'<div class="cpt-h">'+cptLogo(E.firme)
       +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
@@ -700,39 +679,37 @@ function cptRendre(){
   cptApres(grid);
 }
 /* L'en-tête d'une section : une plaque de verre — son nom et son nombre de comptes, l'anneau de ses issues
-   (validés ou payés en vert, cramés en rouge), ses états en pastilles, la bande de ses comptes en histogramme
-   (un compte = une barre, gain au-dessus de zéro, perte en dessous) et son P&L. */
+   (l'anneau d'Activité partagé : validés en vert, cramés en rouge ; pour des financés, la part des comptes payés),
+   ses états en pastilles grises, la bande de ses comptes en barres pleines (apBarres : un compte = une barre, gain
+   au-dessus de zéro, perte en dessous) et son P&L. Ni liseré ni lueur. */
 function cptSecTeteHTML(k,l,E,data){
   var pl=0, e={active:0,passed:0,blown:0}, po=0, boss=0, prets=0, fin=l.length&&E[l[0]].ph==='funded';
   l.forEach(function(n){var x=E[n];pl+=x.total;e[x.st]++;if(x.nPay||data.accounts[n].payoutSorti)po++;if(x.boss)boss++;if(x.st==='active'&&x.fait)prets++});
   var acc=function(v,s,p){return v+' '+(v>1?p:s)};
   var puces='';
-  if(k!=='encours'&&e.active)puces+='<em class="active">'+e.active+' en cours</em>';
-  if(!fin&&e.passed)puces+='<em class="passed">'+acc(e.passed,'validé','validés')+'</em>';
-  if(po)puces+='<em class="payout">'+(fin?acc(po,'payé','payés'):acc(po,'payout','payouts'))+'</em>';
-  if(e.blown)puces+='<em class="blown">'+acc(e.blown,'cramé','cramés')+'</em>';
-  if(k==='encours'&&boss)puces+='<em class="boss">'+boss+' en mode boss</em>';
-  if(k==='encours'&&prets)puces+='<em class="pret">'+acc(prets,fin?'payout prêt':'à valider',fin?'payouts prêts':'à valider')+'</em>';
-  // L'anneau des issues : un challenge se juge sur les terminés, un financé sur tous ses comptes.
+  if(k!=='encours'&&e.active)puces+=cptBadge(e.active+' en cours','','active');
+  if(!fin&&e.passed)puces+=cptBadge(acc(e.passed,'validé','validés'),'','passed');
+  if(po)puces+=cptBadge(fin?acc(po,'payé','payés'):acc(po,'payout','payouts'),'','payout');
+  if(e.blown)puces+=cptBadge(acc(e.blown,'cramé','cramés'),'','blown');
+  if(k==='encours'&&boss)puces+=cptBadge(boss+' en mode boss','','boss');
+  if(k==='encours'&&prets)puces+=cptBadge(acc(prets,fin?'payout prêt':'à valider',fin?'payouts prêts':'à valider'),'','pret');
+  // L'anneau des issues : un challenge se juge sur les terminés (validés / cramés), un financé sur tous ses comptes.
   var an='';
   if(k!=='encours'){
     var tot=fin?l.length:e.passed+e.blown, bon=fin?po:e.passed, mal=e.blown;
     if(tot){
-      var C=2*Math.PI*14, vb=bon/tot*C, vm=Math.min(C-vb,mal/tot*C), taux=Math.round(bon/tot*100);
+      var taux=Math.round(bon/tot*100);
       an='<span class="cpt-sec-an" data-tip="'+cptE(fin?bon+' compte'+(bon>1?'s':'')+' payé'+(bon>1?'s':'')+' sur '+tot:e.passed+' validé'+(e.passed>1?'s':'')+' sur '+tot+' terminé'+(tot>1?'s':''))+'">'
-        +'<svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" class="f"/>'
-        +(vb?'<circle cx="17" cy="17" r="14" class="b" stroke-dasharray="'+vb.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 17 17)"/>':'')
-        +(vm?'<circle cx="17" cy="17" r="14" class="m" stroke-dasharray="'+vm.toFixed(1)+' '+C.toFixed(1)+'" stroke-dashoffset="'+(-vb).toFixed(1)+'" transform="rotate(-90 17 17)"/>':'')
-        +'</svg><span><b class="taux">'+taux+' %</b><small>'+(fin?'payés':'validés')+'</small></span></span>';
+        +(fin?apAnneau(bon/tot,{t:'pos',ep:15}):apAnneau([{v:bon,t:'pos'},{v:mal,t:'neg'}],{ep:15}))
+        +'<span><b class="taux">'+taux+' %</b><small>'+(fin?'payés':'validés')+'</small></span></span>';
     }
   }
-  // La bande des comptes : un histogramme autour de zéro (40 comptes au plus), une bulle par barre.
-  var mx=1;l.forEach(function(n){mx=Math.max(mx,Math.abs(E[n].total))});
-  var bw=l.length<=6?10:l.length<=16?8:6;   // peu de comptes : des barres plus larges
-  var bande='<span class="cpt-sec-b" style="--bw:'+bw+'px">'+l.slice(0,40).map(function(n,i){var v=E[n].total;
-    return '<i class="'+(v>0?'g':v<0?'p':'z')+'" style="--h:'+(Math.max(.1,Math.abs(v)/mx)).toFixed(2)+';--k:'+i+'" data-tip="'+cptE(E[n].nom+' · '+cptS(v))+'"></i>'}).join('')+'</span>';
+  // La bande des comptes : des barres pleines autour de zéro (40 comptes au plus), une bulle par barre.
+  var bw=l.length<=6?10:l.length<=16?8:6, lb=l.slice(0,40);   // peu de comptes : des barres plus larges
+  var bande=apBarres(lb.map(function(n){var v=Math.round(E[n].total);return {v:v,tip:E[n].nom+' · '+cptS(v)}}),
+    {w:Math.max(48,lb.length*bw+(lb.length-1)*3),h:40,gap:3,max:bw,r:2,cls:'cpt-sec-b'});   // 48 px au moins : la ligne de zéro dépasse un peu
   var lib=k==='encours'?'P&L en cours':/^\d{4}-\d{2}$/.test(k)?'P&L du mois':'P&L';
-  return '<button type="button" class="acc-grp-h cpt-sec-h '+(pl>0?'pos':pl<0?'neg':'nul')+'" aria-expanded="'+(accPlie[k]?'false':'true')+'" onclick="accPlier(\''+cptJs(k)+'\')">'
+  return '<button type="button" class="acc-grp-h cpt-sec-h" aria-expanded="'+(accPlie[k]?'false':'true')+'" onclick="accPlier(\''+cptJs(k)+'\')">'
     +'<span class="acc-grp-ch" aria-hidden="true"></span>'
     +'<span class="cpt-sec-id"><span class="acc-grp-t">'+cptE(accLibelle(k))+'</span>'
       +'<span class="cpt-sec-sous"><span class="acc-grp-n">'+l.length+'</span>compte'+(l.length>1?'s':'')+'</span></span>'
@@ -791,7 +768,8 @@ function cptBarre(bar,n,cpt,fil,P){
   mets('.cpt-fil',f);mets('.cpt-grp',g);mets('.cpt-vue',v);
 }
 
-/* ── Le pupitre de la page ── */
+/* ── Le pupitre de la page ── (le mot de la page en géant, le seul de la page ; plus de sol, de halo ni de faisceau,
+   plus de point « en direct » : le style d'Apple) */
 function cptSalle(data,tous,E,P){
   var vd=document.getElementById('view-dashboard'), bar=document.getElementById('acc-bar');
   if(!vd||!bar)return;
@@ -808,9 +786,11 @@ function cptSalle(data,tous,E,P){
     // À zéro : l'équilibre si l'un d'eux a tradé, sinon rien n'a encore commencé.
     big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':act.some(function(n){return E[n].nSe})?'t-nul':'t-vide';
     bigLab=act.length?'P&L de '+(act.length>1?'tes '+act.length+' challenges en cours':'ton challenge en cours'):'Aucun challenge en cours';
-    ks.push(cptInstrHTML('Réussite',taux==null?'—':Math.round(taux)+' %',fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé',taux,'anneau'));
+    // la réussite : l'anneau d'Activité partagé, validés en vert, cramés en rouge (sa piste seule s'il n'y a rien de terminé)
+    ks.push(cptInstrHTML('Réussite',taux==null?'—':Math.round(taux)+' %',fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé',
+      apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'})));
     ks.push(cptInstrHTML('En cours',String(act.length),boss?boss+' en mode boss':(prets?prets+' à valider':'')));
-    ks.push(cptInstrHTML('Validés',String(pas.length),duMois(pas,'passedAt')?'+'+duMois(pas,'passedAt')+' ce mois-ci':'','','v'));
+    ks.push(cptInstrHTML('Validés',String(pas.length),duMois(pas,'passedAt')?'+'+duMois(pas,'passedAt')+' ce mois-ci':'','',pas.length?'v':''));
     ks.push(cptInstrHTML('Cramés',String(cr.length),duMois(cr,'blownAt')?'+'+duMois(cr,'blownAt')+' ce mois-ci':'','',cr.length?'r':''));
     ks.push(cptInstrHTML('Reste à faire',act.length?cptM(reste):'—',act.length?'pour tout valider':''));
   }else{
@@ -822,10 +802,10 @@ function cptSalle(data,tous,E,P){
     ks.push(cptInstrHTML('Retirable',act.length?cptM(libre):'—',act.length?'sur '+act.length+' compte'+(act.length>1?'s':'')+' en cours':'','',libre>0?'v':''));
     ks.push(cptInstrHTML('Payouts prêts',String(dispo),dispo?'à retirer maintenant':'aucun pour l’instant','',dispo?'v':''));
     ks.push(cptInstrHTML('En cours',String(act.length),''));
-    ks.push(cptInstrHTML('Payés',tous.length?Math.round(payes/tous.length*100)+' %':'—',payes+' compte'+(payes>1?'s':'')+' sur '+tous.length,tous.length?payes/tous.length*100:null,'anneau'));
+    ks.push(cptInstrHTML('Payés',tous.length?Math.round(payes/tous.length*100)+' %':'—',payes+' compte'+(payes>1?'s':'')+' sur '+tous.length,
+      apAnneau(tous.length?payes/tous.length:0,{t:'pos',ep:15,cls:'cpt-i-an'})));
     ks.push(cptInstrHTML('Cramés',String(cr.length),duMois(cr,'blownAt')?'+'+duMois(cr,'blownAt')+' ce mois-ci':'','',cr.length?'r':''));
   }
-  var fond='<div class="cpt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></div>';
   var boutons='<span class="cpt-s-act">'
       +'<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte</span></button>'
       +'<button type="button" class="cpt-b2 lk-new" onclick="lkEditer()" data-tip="Réunir des comptes tradés ensemble : un seul CSV, une seule note, un seul graphique">'+cptIco('lien')+'<span>Lier des comptes</span></button>'
@@ -835,17 +815,17 @@ function cptSalle(data,tous,E,P){
     var V={challenge:['Aucun challenge pour l’instant','Ajoute ton premier challenge : choisis la firme, la formule et la taille dans le comparateur, l’objectif et les règles se remplissent tout seuls.'],
       funded:['Aucun compte financé','Il naît tout seul quand tu valides un challenge — ou ajoute-le directement.'],
       live:['Aucun compte live','Valide un challenge en choisissant « Live », ou crée-le directement.']}[P.k];
-    var hv=fond+'<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
-      +'<span class="cpt-s-lab"><i class="cpt-s-live"></i>'+cptE(P.titre)+'</span><b class="cpt-s-titre">'+V[0]+'</b><span class="cpt-s-sous">'+V[1]+'</span>'+boutons+'</div></div>';
-    if(h.dataset.sig!==hv){h.innerHTML=hv;h.dataset.sig=hv;cptSalleLier(h)}
+    var hv='<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
+      +'<span class="cpt-s-lab">'+cptE(P.titre)+'</span><b class="cpt-s-titre">'+V[0]+'</b><span class="cpt-s-sous">'+V[1]+'</span>'+boutons+'</div></div>';
+    if(h.dataset.sig!==hv){h.innerHTML=hv;h.dataset.sig=hv}
     h.className='cpt-salle t-vide vide';
     return;
   }
-  var html=fond
+  var html=''
     +'<div class="cpt-s-haut">'
       +'<i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i>'
       +'<div class="cpt-s-g">'
-        +'<span class="cpt-s-lab"><i class="cpt-s-live"></i>'+cptE(P.titre)+'</span>'
+        +'<span class="cpt-s-lab">'+cptE(P.titre)+'</span>'
         +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.k==='challenge'?'1':'')+'">'+(P.k==='challenge'?cptS(big):cptM(big))+'</b>'
         +'<span class="cpt-s-sous">'+cptE(bigLab)+'</span>'
         +boutons
@@ -854,17 +834,16 @@ function cptSalle(data,tous,E,P){
     +'</div>'
     +'<div class="cpt-s-ks" data-carre>'+ks.join('')+'</div>';
   var sig=html.replace(/cs[a-z0-9]{6}/g,'');
-  if(h.dataset.sig!==sig){h.innerHTML=html;h.dataset.sig=sig;cptSalleLier(h)}
+  if(h.dataset.sig!==sig){h.innerHTML=html;h.dataset.sig=sig}
   h.className='cpt-salle '+ton;
 }
-function cptInstrHTML(lab,val,sub,jauge,cls){
-  var j='';
-  if(cls==='anneau'&&jauge!=null){var c=2*Math.PI*15, v=Math.max(0,Math.min(100,jauge));
-    j='<svg class="cpt-i-an" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/><circle cx="18" cy="18" r="15" class="v" stroke-dasharray="'+(c*v/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 18 18)"/></svg>';cls=''}
-  return '<div class="cpt-i'+(cls?' '+cls:'')+(j?' a':'')+'">'+j+'<span class="cpt-i-t"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></div>';
+// Un instrument du pupitre : son libellé, son chiffre, sa précision ; ring = un anneau d'Activité (HTML) devant.
+function cptInstrHTML(lab,val,sub,ring,cls){
+  return '<div class="cpt-i'+(cls?' '+cls:'')+(ring?' a':'')+'">'+(ring||'')+'<span class="cpt-i-t"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span></div>';
 }
 /* La course : chaque compte en cours posé à son avancement vers l'objectif (challenge) ou vers le
-   prochain payout (financé, live) ; la dernière ligne droite (50 → 100 %) est la zone du boss. */
+   prochain payout (financé, live) ; la dernière ligne droite (50 → 100 %) est la zone du boss. Les pions sont le
+   logo de la firme dans un rond gris (plus d'anneau vert ou rouge : la bulle dit où en est le compte). */
 function cptCourseHTML(act,E,P,larg){
   var l=act.map(function(n){return E[n]}).sort(function(a,b){return a.pct-b.pct});
   // L'écart minimal entre deux pions d'un même couloir, en % de la piste mesurée.
@@ -880,7 +859,7 @@ function cptCourseHTML(act,E,P,larg){
   var nl=Math.min(maxL,Math.max(1,Math.max.apply(null,pos)+1));
   var pions=l.map(function(e,i){
     var n=cptJs(e.n), tip=e.nom+' · '+Math.round(e.pct)+' %'+(e.cyc?(e.fait?' · payout prêt':''):(e.fait?' · objectif atteint':''));
-    return '<button type="button" class="cpt-pion '+e.ton+(e.boss?' boss':'')+(e.fait?' fait':'')+'" style="--p:'+e.pct.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE(tip)+'" onclick="openAccountPage(\''+n+'\')">'
+    return '<button type="button" class="cpt-pion'+(e.boss?' boss':'')+(e.fait?' fait':'')+'" style="--p:'+e.pct.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE(tip)+'" onclick="openAccountPage(\''+n+'\')">'
       +cptLogo(e.firme,'pion')+'</button>';
   }).join('');
   var nb=l.filter(function(e){return e.boss}).length, ok=l.filter(function(e){return e.fait}).length;
@@ -897,10 +876,6 @@ function cptLargPiste(h){
   var w=h&&h.clientWidth||0;if(!w)return 600;
   return window.innerWidth>1100?w-56-34-Math.min(360,Math.max(280,w*.32))-34:w-(window.innerWidth<=640?36:56)-30;
 }
-function cptSalleLier(h){
-  if(cptCalme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  h.onpointermove=function(e){var r=h.getBoundingClientRect();h.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));h.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3))};
-}
 
 /* ── La liste ── */
 var CPT_COLS=[['nom','Compte'],['etat','État'],['solde','Solde','r'],['pl','P&L','r'],['prog','Avancement'],['reste','Prochaine étape','r'],['seances','Séances','r'],['der','Dernière séance','r']];
@@ -909,7 +884,7 @@ function cptTeteHTML(){
     var on=CPT.tri.col===c[0];
     return '<span role="columnheader" class="c-'+c[0]+(c[2]?' r':'')+(on?' on':'')+'" aria-sort="'+(on?(CPT.tri.dir>0?'ascending':'descending'):'none')+'"><button type="button" onclick="event.stopPropagation();cptTrier(\''+c[0]+'\')">'+c[1]
       +'<i aria-hidden="true">'+(on?(CPT.tri.dir>0?'▲':'▼'):'')+'</i></button></span>';
-  }).join('')+'<span class="c-menu" aria-hidden="true"></span></div>';
+  }).join('')+'<span class="c-act" aria-hidden="true"></span></div>';
 }
 function cptCle(E,col){
   return col==='nom'?E.nom.toLowerCase():col==='firme'?E.firme.toLowerCase():col==='etat'?({active:0,passed:1,blown:2})[E.st]:col==='solde'?E.solde:col==='pl'?E.total
@@ -921,23 +896,23 @@ function cptTrierNoms(l,E){
 }
 function cptLigneTabHTML(E,lk){
   var n=cptJs(E.n), C=E.cyc;
-  var etat=E.st==='passed'?['ok','Validé']:E.st==='blown'?['ko','Cramé']:E.boss?['boss','Boss']:E.fait?['ok',C?'Payout prêt':'Atteint']:(C&&E.nPay?['v','Payé ×'+E.nPay]:['actif','En cours']);
+  // l'état en pastille d'Apple : le texte en vert pour Validé, Payé, l'objectif atteint ; en rouge pour Cramé
+  var etat=E.st==='passed'?['Validé','pos']:E.st==='blown'?['Cramé','neg']:E.boss?['Mode boss','']:E.fait?(C?['Payout prêt','']:['Atteint','pos']):(C&&E.nPay?['Payé ×'+E.nPay,'pos']:['En cours','']);
   var reste=E.st!=='active'?(E.st==='passed'?(E.enfant?'Financé créé':'—'):'—')
     :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':cptM(E.reste)+' · '+(E.apex?(E.bufOk?'payout':'buffer'):(C.etape==='buffer'?'buffer':'payout n°'+C.n)))
     :(E.fait?'✓ À valider':(E.cible>0?cptM(E.reste)+' avant l’objectif':'—'));
-  var p=E.pct, c=2*Math.PI*9;
+  // l'avancement : la piste d'Apple, la part faite en vert (un compte cramé : en gris)
+  var p=E.st==='passed'?100:E.pct;
   return '<div class="cpt-tr cpt-l '+E.ton+' cpt-'+E.st+(lk?' lk':'')+'" role="row" tabindex="0" data-name="'+cptE(E.n)+'" onclick="openAccountPage(\''+n+'\')" onkeydown="if(event.key===\'Enter\'&&event.target===this)openAccountPage(\''+n+'\')">'
     +'<span class="c-nom" role="cell">'+cptLogo(E.firme)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'—')+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
-    +'<span class="c-etat" role="cell"><i class="cpt-pill '+etat[0]+'">'+etat[1]+'</i></span>'
+    +'<span class="c-etat" role="cell">'+cptBadge(etat[0],etat[1],'cpt-pill')+'</span>'
     +'<span class="c-solde r" role="cell">'+cptM(E.solde)+'</span>'
     +'<span class="c-pl r '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" role="cell">'+cptS(E.total)+'</span>'
-    +'<span class="c-prog" role="cell"><svg class="cpt-l-an" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9" class="f"/>'
-      +(p>0?'<circle cx="11" cy="11" r="9" class="v" stroke-dasharray="'+(c*p/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 11 11)"/>':'')+'</svg>'
-      +'<i class="cpt-l-bar"><i style="width:'+p.toFixed(1)+'%"></i></i><b>'+(E.fait?'✓':Math.round(p)+' %')+'</b></span>'
+    +'<span class="c-prog" role="cell">'+apProg(p/100,{t:E.st==='blown'?'neu':'pos',h:6,cls:'cpt-l-pg'})+'<b>'+(E.fait||E.st==='passed'?'✓':Math.round(p)+' %')+'</b></span>'
     +'<span class="c-reste r" role="cell">'+cptE(reste)+'</span>'
     +'<span class="c-seances r" role="cell">'+E.nSe+(E.nSe?'<small> · '+E.nG+' ✓</small>':'')+'</span>'
     +'<span class="c-der r" role="cell">'+(E.der&&E.der.date?cptDate(E.der.date):'—')+'</span>'
-    +'<span class="c-menu" role="cell"><button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\')" onkeydown="event.stopPropagation()">'+CPT_POINTS+'</button></span>'
+    +'<span class="c-act" role="cell"><button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\')" onkeydown="event.stopPropagation()">'+CPT_POINTS+'</button></span>'
   +'</div>';
 }
 function cptLkLignesHTML(l,noms,E){

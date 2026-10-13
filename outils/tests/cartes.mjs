@@ -26,7 +26,7 @@ await p.evaluate(()=>{
 });
 await p.waitForTimeout(1600);
 const T=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].filter(e=>e.offsetParent).map(e=>({n:e.dataset.name,t:e.offsetWidth+'x'+e.offsetHeight,
-  carnet:e.querySelectorAll('.cpt-tv .cpt-tvc').length,code:e.querySelectorAll('.cpt-cb-b i').length,menu:!!e.querySelector('.cpt-mb'),act:(e.querySelector('.cpt-act')||{}).textContent||''})));
+  carnet:e.querySelectorAll('.cpt-tv .cpt-tvc').length,code:e.querySelectorAll('.cpt-cb svg.cpt-cb-b rect').length,menu:!!e.querySelector('.cpt-mb'),act:(e.querySelector('.cpt-act')||{}).textContent||''})));
 console.log(JSON.stringify(T));
 // Toutes les cartes font 320 × 599 : le carnet (trois pastilles) prend la place du code-barres des séances.
 ok(T.length===4&&T.every(c=>c.t==='320x599'),'tailles des cartes : 320×599, carnet compris');
