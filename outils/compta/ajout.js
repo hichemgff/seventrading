@@ -123,7 +123,8 @@ var CPA_ICO={
   ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   plus:'<path d="M12 5v14M5 12h14"/>', moins:'<path d="M5 12h14"/>',
   crayon:'<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
-  rep:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11v-1a4.5 4.5 0 014.5-4.5H20M7 21.5l-3-3 3-3"/><path d="M20 13v1a4.5 4.5 0 01-4.5 4.5H4"/>'
+  // « cycle » (et non « rep », que la table des symboles lit comme une division) : le symbole de la répétition
+  cycle:'<path d="M17 2.5l3 3-3 3"/><path d="M4 11v-1a4.5 4.5 0 014.5-4.5H20M7 21.5l-3-3 3-3"/><path d="M20 13v1a4.5 4.5 0 01-4.5 4.5H4"/>'
 };
 function cpaIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(CPA_ICO[k]||'')+'</svg>'}
 
@@ -210,11 +211,11 @@ function cpaPayHTML(){
   var groupes=G.length?'<div class="cpa-chips cpa-grps" data-casse="non">'+G.map(function(g){
       var tous=g.noms.every(pris);
       return '<button type="button" class="cpa-chip cpa-grp'+(tous?' on':'')+'" aria-pressed="'+tous+'" onclick="cpaPGroupe(\''+esc(g.id)+'\')">'
-        +'<i class="cpa-grp-i" aria-hidden="true">🔗</i>'+esc(g.nom)+'<small>'+g.noms.length+' comptes</small></button>'}).join('')+'</div>':'';
+        +'<i class="cpa-grp-i" aria-hidden="true">'+(typeof jdSF==='function'&&jdSF('link')||'🔗')+'</i>'+esc(g.nom)+'<small>'+g.noms.length+' comptes</small></button>'}).join('')+'</div>':'';
   var chips=comptes.length?groupes+'<div class="cpa-chips" data-casse="non">'+comptes.slice(0,40).map(function(c){
       var on=pris(c.nom);
       return '<button type="button" class="cpa-chip'+(on?' on':'')+(c.crame?' crame':'')+'" aria-pressed="'+on+'" onclick="cpaPCompte(\''+esc(c.cle)+'\')">'
-        +(on?'<i class="cpa-coche" aria-hidden="true">✓</i>':'')+(F?'':fLogo(c.firme,'sm'))+esc(c.nom)+(c.live?'<small class="live">Live</small>':'')+(c.crame?'<small>cramé</small>':'')+'</button>'}).join('')
+        +(on?'<i class="cpa-coche" aria-hidden="true">'+(typeof jdSF==='function'&&jdSF('checkmark')||'✓')+'</i>':'')+(F?'':fLogo(c.firme,'sm'))+esc(c.nom)+(c.live?'<small class="live">Live</small>':'')+(c.crame?'<small>cramé</small>':'')+'</button>'}).join('')
       +'<button type="button" class="cpa-chip'+(choisis.length?'':' on')+'" onclick="cpaPSans()">Sans compte</button></div>'
     :'<p class="cpa-aide" style="margin:0">'+(F?'Aucun compte financé chez '+esc(F.nom)+' : le payout sera enregistré sans compte.':'Choisis la prop firm pour voir tes comptes financés.')+'</p>';
   var plusieurs=choisis.length>1, glob=plusieurs&&p.rep==='global';
@@ -264,7 +265,7 @@ function cpaPRecapHTML(M){
   var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaPComptes();
   var titre=[F?F.nom:p.firme,L.length>1?L.length+' comptes':L[0]].filter(Boolean).join(' · ');
   return '<b>Payout'+(L.length>1?' groupé':'')+' '+esc(titre||'')+'</b><span>'+(M.brutE>0?'demandé '+cpM(M.brutE)+' → reçu '+cpM(M.recuE)
-      +(M.n>1?' · une seule ligne, '+cpM(M.parts[0].recuE)+(p.rep==='global'?' environ':'')+' par compte':''):'Montant à saisir')+'</span><em class="in">+'+cpM(M.recuE)+'</em>';
+      +(M.n>1?' · une seule ligne, '+cpM(M.parts[0].recuE)+(p.rep==='global'?' environ':'')+' par compte':''):'Montant à saisir')+'</span><em'+(M.recuE>0?' class="in">+':'>')+cpM(M.recuE)+'</em>';
 }
 function cpaPChamp(k,v,redessiner){
   var p=CPA.p; p[k]=v;
@@ -365,7 +366,7 @@ function cpaRapideHTML(){
         +'<span class="jd-usd"><input type="number" step="0.01" inputmode="decimal" value="'+esc(f.pu)+'" placeholder="0" oninput="cpaChamp(\'pu\',this.value)"/></span></label>'
     +'</div>'
     +'<div class="cpa-rep'+(f.mois?' on':'')+'"><button type="button" class="cpa-int" role="switch" aria-checked="'+f.mois+'" onclick="cpaChamp(\'mois\','+(!f.mois)+',1)"><i></i></button>'
-      +'<div><b>'+cpaIco('rep')+'Chaque mois</b><span>Pour un abonnement ou un achat qui revient : une ligne par mois.</span></div>'
+      +'<div><b>'+cpaIco('cycle')+'Chaque mois</b><span>Pour un abonnement ou un achat qui revient : une ligne par mois.</span></div>'
       +(f.mois?'<label class="cpa-champ"><span>Jusqu\'à</span><input type="month" value="'+esc(f.jusqua)+'" onchange="cpaChamp(\'jusqua\',this.value,1)"/></label>':'')+'</div>'
     +'<div class="cpa-ligne">'
       +'<label class="cpa-champ"><span>Compte <i>facultatif</i></span><input list="account-list" autocomplete="off" value="'+esc(f.compte)+'" placeholder="—" onchange="cpaChamp(\'compte\',this.value)"/></label>'
@@ -499,7 +500,7 @@ function cpaLigneHTML(g){
       +(g.doublon?'<button type="button" class="cpa-dbl'+(g.garde?' garde':'')+'" onclick="cpaGarder(\''+g.id+'\')" data-tip="'+(g.garde?'Retirer du lot':'L\'ajouter quand même')+'">'+esc(g.doublon)+(g.garde?' · gardée':' · ignorée')+'</button>':'')
       +(g.manque?'<em class="cpa-manque">'+esc(g.manque)+'</em>':'')
     +'</div>'
-    +'<div class="cpa-it-m">'+(g.qte>1?'<i>×'+g.qte+'</i>':'')+'<b class="'+(g.kind==='pay'?'in':'out')+'">'+(g.kind==='pay'?'+':'')+cpM(tot)+'</b></div>'
+    +'<div class="cpa-it-m">'+(g.qte>1?'<i>×'+g.qte+'</i>':'')+'<b class="'+(tot?(g.kind==='pay'?'in':'out'):'')+'">'+(g.kind==='pay'&&tot?'+':'')+cpM(tot)+'</b></div>'
     +'<div class="cpa-it-a"><button type="button" onclick="cpaEditer(\''+g.id+'\')" aria-label="Modifier" data-tip="Modifier">'+cpaIco('crayon')+'</button>'
       +'<button type="button" onclick="cpaRetirer(\''+g.id+'\')" aria-label="Retirer" data-tip="Retirer">×</button></div>'
     +(edit?cpaEditHTML(g):'')
