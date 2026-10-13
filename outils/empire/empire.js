@@ -1,46 +1,42 @@
 /* ═══ MINOTOR — LA PAGE DE L'EMPIRE (vue « empire », hôte #emp) ═══
-   Refaite à la demande de l'utilisateur (« dans le style des autres sections ») : la salle de contrôle de la
-   comptabilité, du calendrier, du coffre et des comptes. Avec le nouveau design, renderEmpire dessine #emp
-   (data-casse="non") ; l'ancien thème garde la carte d'autrefois (mapx*, #emp-host).
-   - Le pupitre (.emp-salle) : mot « Empire » géant en contour, sol qui défile, halo qui suit la souris, point
-     « en direct » ; le niveau et le titre (le plus haut personnage débloqué), la barre d'XP vers le niveau
-     suivant, l’âge de l’empire (empAge, la règle de mapxAge), l'action principale « Entrer dans l'empire en 3D » (m3Ouvrir) ;
-     à droite la ligne d'horizon (un édifice par compte, de ton premier compte au dernier : chantier qui monte
-     avec l'objectif, validé, financé, payé, live, ruine) ; en bas cinq instruments à filets.
-   - Les plaques : « Ce qui se construit » (chantiers, validés, financés, ruines), « Tes terres » (une carte par
-     prop firm), « À débloquer » (personnages et d'où vient ton XP), « Les missions du jour » (habitudes, lues
-     dans les données, jamais le risque), « La chronique » (les derniers événements de l'empire).
-   Les faits, le niveau, l'or, les personnages et les missions viennent du monde (outils/monde/ : mdFaits,
-   mdNiveau, mdOr, MD_SKINS, mdmListe) quand il est chargé ; sans lui, la page tient debout sans eux.
-   Toute l'histoire : statsCalc() sans argument, mapxDonnees() pour les terres et la chronique. */
-var EMP={chron:false,terres:false,der:0};
-var EMP_ICO={
-  couronne:'<path d="M3 18l1.5-10 5 4.5L12 5l2.5 7.5 5-4.5L21 18z"/><path d="M3 21h18"/>',
-  cube:'<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>',
-  chantier:'<path d="M4 21V9l8-5 8 5v12"/><path d="M9 21v-6h6v6"/><path d="M4 13h16" stroke-dasharray="2 2"/>',
-  drapeau:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
-  edifice:'<path d="M4 21h16M6 21V10M10 21V10M14 21V10M18 21V10"/><path d="M3 10l9-6 9 6z"/>',
-  ruine:'<path d="M4 21h16"/><path d="M6 21v-7l2-2v9M12 21v-4M16 21v-9l2 3v6"/><path d="M9 8l2-3 2 2"/>',
-  coffre:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="12" cy="12" r="3"/><path d="M7 19v1.5M17 19v1.5"/>',
-  carte:'<path d="M9 4L3 6.5v13L9 17l6 2.5 6-2.5v-13L15 6.5z"/><path d="M9 4v13M15 6.5v13"/>',
-  etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-  cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>',
-  bouclier:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
-  ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  note:'<path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8 12h8M8 16h5"/>',
-  lune:'<path d="M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z"/>',
-  calendrier:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/>',
-  payout:'<circle cx="12" cy="12" r="8.5"/><path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 1.9 0 2.6 5 1.4 5 4.1 0 1.1-1.1 2-2.6 2-1.2 0-2.2-.5-2.7-1.4M12 6.5V8M12 16v1.5"/>',
-  seance:'<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>',
-  piece:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="5"/>',
-  personnage:'<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-4 3.1-7 7-7s7 3 7 7"/>',
-  cadenas:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',
-  fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
-  plus:'<path d="M12 5v14M5 12h14"/>',
-  plume:'<path d="M20 4c-6 0-11 4.5-12 11l-3 5"/><path d="M8 15c4 0 8-2 10-7"/>',
-  live:'<circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M5 5a10 10 0 000 14M19 5a10 10 0 010 14"/>'
-};
-function empIco(k,c){return '<svg class="emp-ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(EMP_ICO[k]||EMP_ICO.etoile)+'</svg>'}
+   Refaite au style d'Apple, iOS 26 et macOS 26 (choix de l'utilisateur, 13 octobre 2026 : « Empire, faut me refaire toute
+   la page », puis « c'est pas dans l'esprit du site ») : les pièces du socle (outils/apple/apple-ui.js et la fin
+   d'apple.css : l'anneau d'Activité apAnneau, la piste apProg, la liste groupée des Réglages .ap-gr, la pastille .ap-badge,
+   la page de calendrier .ap-date), le verre sombre du site et les symboles façon SF Symbols. Le vert ne dit qu'un gain
+   (un payout, un net positif, un compte validé ou qui a payé), le rouge une perte ou une ruine ; tout le reste est blanc ou
+   gris. Plus de pupitre (sol, halo, faisceau, mot géant), de matière certificat, de liseré ni de chiffre en filigrane.
+   Avec le nouveau design, renderEmpire dessine #emp (data-casse="non") ; l'ancien thème garde la carte d'autrefois
+   (mapx*, #emp-host).
+   - L'en-tête : le grand titre et sa phrase.
+   - La carte héros (#emp-salle) : le niveau dans l'anneau d'XP (mdNiveau), le titre (le plus haut personnage débloqué de
+     MD_SKINS), l'XP et ce qu'il reste avant le niveau suivant, l'âge de l'empire (empAge, la règle de mapxAge), l'action
+     principale « Entrer dans l'empire en 3D » (m3Ouvrir → mdOuvrir, la capsule teintée d'or) et « Mes comptes » (la
+     capsule de verre) ; un compte neuf : « Ajouter un compte ».
+   - Les chiffres clés en tuiles neutres : édifices, payouts (en vert : un gain), séances (statsCalc() sans argument),
+     conquête (validés sur challenges terminés, l'anneau partagé validés / tombés), or de l'empire (mdOr) — sinon le net réel.
+   - « Ce qui se construit » (#emp-cite) : la ligne d'horizon — une barre pleine par compte, du premier au dernier, haute
+     comme la taille du compte (le chantier gris qui monte avec son objectif, le financé en cours gris clair, le validé ou le
+     financé qui a payé en vert, la ruine rouge et basse) —, puis quatre listes : chantiers, validés, financés, ruines.
+   - « Les missions du jour » (#emp-mis) : habitudes du jour et de la semaine (mdmListe), leur état, « Y aller ».
+   - « Tes terres » (#emp-terres) : une ligne par prop firm (mapxDonnees) — logo, comptes, dépensé face à reçu, le net.
+   - « À débloquer » (#emp-deb) : les personnages, les trois plus proches, d'où vient ton XP (la part de chaque fait, lue sur
+     mdNiveau lui-même).
+   - « La chronique » (#emp-chron) : les douze derniers mois en barres (victoires au-dessus, chutes en dessous) et les
+     événements, chacun sur sa page de calendrier.
+   Les faits, le niveau, l'or, les personnages et les missions viennent du monde (outils/monde/ : mdFaits, mdNiveau, mdOr,
+   MD_SKINS, mdmListe) quand il est chargé ; sans lui, la page tient debout sans eux. Toute l'histoire : statsCalc() sans
+   argument, mapxDonnees() pour les terres et la chronique. Un clic sur un compte ouvre sa fiche. */
+var EMP={chron:false,terres:false,ouv:{},cap:0,nC:0,der:0};
+/* Les symboles façon SF Symbols (JD_SF, outils/apple/symboles.js). Quelques tracés sont dessinés sur une grille de 48 ou
+   50 et non de 56 : leur cadre est recentré ici (sinon ils penchent vers le coin du haut). */
+var EMP_SFX={money_dollar_circle:'-4 -4 56 56',building_2:'-3 -5.35 56 56',building_columns:'-3 -3.75 56 56'};
+function empSF(n,c){var d=typeof JD_SF==='object'&&JD_SF&&JD_SF[n];if(!d)return '';
+  return '<svg class="jd-sf emp-sf'+(c?' '+c:'')+'" viewBox="'+(EMP_SFX[n]||'0 0 56 56')+'" aria-hidden="true" focusable="false"><path fill="currentColor" d="'+d+'"/></svg>'}
+// Le symbole de chaque mission, de chaque personnage, de chaque source d'XP.
+var EMP_MIS={eq:'function',eq3:'function',dsc:'checkmark_shield',dsc4:'checkmark_shield',regles:'checkmark_circle',perte:'shield_lefthalf_fill',
+  noter:'star',mot:'square_pencil',repos:'bed_double',revue:'calendar',payout:'money_dollar_circle'};
+var EMP_PERSO={recrue:'person_crop_circle',apprenti:'chart_bar',conquerant:'flag',finance:'building_2',premier:'money_dollar_circle',serie5:'flame',
+  marchand:'bag',serie10:'bolt',live:'dot_radiowaves_left_right',chevalier:'checkmark_shield',roi:'rosette',minotaure:'star_fill'};
 function empV2(){return document.documentElement.classList.contains('v2')}
 function empCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 function empE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -49,12 +45,15 @@ function empM(v){return (v<0?'−':'')+'$'+empN(v)}
 function empS(v){return (v>0?'+':v<0?'−':'')+'$'+empN(v)}
 function empNb(v){return Math.round(Number(v)||0).toLocaleString('fr-FR')}
 function empPl(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
-function empDate(iso,an){
-  var d=new Date(String(iso||'').slice(0,10)+'T00:00:00');
-  return isNaN(d)?'':d.toLocaleDateString('fr-FR',an?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
-}
-function empHash(t){var h=2166136261;t=String(t);for(var i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function empTon(v){return v>0?'hausse':v<0?'baisse':'nul'}
+function empD(iso){var d=new Date(String(iso||'').slice(0,10)+'T12:00:00');return isNaN(d)?null:d}
+function empDate(iso,an){var d=empD(iso);return d?d.toLocaleDateString('fr-FR',an?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'}):''}
 function empJour(v){var s=String(v||'').slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(s)?s:''}
+/* La page de calendrier d'Apple (.ap-date) : le jour de la semaine, le quantième, le mois. */
+function empPage(iso){var d=empD(iso);if(!d)return '<span class="ap-date" aria-hidden="true"><i>—</i><b>·</b><em></em></span>';
+  // (en capitales dans le texte : la couche v2 annule partout text-transform)
+  var j=d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','').toUpperCase();
+  return '<span class="ap-date" aria-hidden="true"><i>'+empE(j)+'</i><b>'+d.getDate()+'</b><em>'+empE(d.toLocaleDateString('fr-FR',{month:'short'}))+'</em></span>'}
 
 /* ══ 1. Les données ══ */
 function empDonnees(){
@@ -78,7 +77,10 @@ function empDonnees(){
     // Les payouts : ceux du registre (le reçu, comme la comptabilité), sinon les retraits du compte.
     var mc=M&&M.parCle&&M.parCle[n], rp=mc&&mc.phase==='funded'?mc.payouts||[]:[];
     var nP=Math.max(E.nPay||0,rp.length), po=rp.length?rp.reduce(function(s2,p){return s2+(Number(p.montant)||0)},0):Number(E.po)||0;
-    return {n:n,a:a,ph:ph,k:k,st:st,live:!!E.live,paye:ph==='funded'&&(nP>0||!!a.payoutSorti||!!(mc&&mc.drapeau)),nom:E.nom||n,firme:E.firme||'',
+    var paye=ph==='funded'&&(nP>0||!!a.payoutSorti||!!(mc&&mc.drapeau));
+    // L'état sur la ligne d'horizon : chantier, financé en cours, validé ou payé, ruine.
+    var s=k==='ruine'?'r':k==='chantier'?'c':k==='valide'||paye?'v':'f';
+    return {n:n,a:a,ph:ph,k:k,s:s,st:st,live:!!E.live,paye:paye,nom:E.nom||n,firme:E.firme||'',
       size:Number(a.size)||0,pct:Number(E.pct)||0,total:Number(E.total)||0,nPay:nP,po:po,nSe:E.nSe||0,
       ne:empJour(a.createdAt),issue:empJour(st==='blown'?a.blownAt:a.passedAt),raison:String(a.blownReason||'').trim()};
   });
@@ -113,17 +115,21 @@ function empDonnees(){
   return D;
 }
 /* L'âge de l'empire (la règle de mapxAge, lue sur le même statsCalc) : un recul ouvert de 15 % du sommet = âge
-   sombre ; cinq dernières journées en hausse continue = âge d'or ; sinon âge stable. */
+   sombre ; cinq dernières journées en hausse continue = âge d'or ; sinon âge stable. Le montant seul prend sa couleur. */
 function empAge(S){
   var age={titre:'Âge stable',cls:'stable',txt:'Le territoire tient sa ligne, ni conquête ni recul notable.'};
+  age.html=empE(age.txt);
   if(!S||!S.equity)return age;
   var dd=S.equity.dd;
   if(dd&&!dd.resorbe&&dd.mt>0&&S.equity.sommet>0&&dd.mt/S.equity.sommet>=.15)
-    return {titre:'Âge sombre',cls:'sombre',txt:'Un recul de '+empM(dd.mt)+' depuis le sommet, toujours ouvert.'};
+    return {titre:'Âge sombre',cls:'sombre',txt:'Un recul de '+empM(dd.mt)+' depuis le sommet, toujours ouvert.',
+      html:'Un recul de <b class="baisse">'+empM(dd.mt)+'</b> depuis le sommet, toujours ouvert.'};
   var c=S.equity.courbe||[];
   if(c.length>=5){
     var r=c.slice(-5), g=r[r.length-1].v-r[0].v;
-    if(g>0&&r.every(function(pt,i){return i===0||pt.v>=r[i-1].v-1e-6}))return {titre:'Âge d’or',cls:'or',txt:'Cinq dernières journées en hausse continue : '+empS(g)+'.'};
+    if(g>0&&r.every(function(pt,i){return i===0||pt.v>=r[i-1].v-1e-6}))
+      return {titre:'Âge d’or',cls:'or',txt:'Cinq dernières journées en hausse continue : '+empS(g)+'.',
+        html:'Cinq dernières journées en hausse continue : <b class="hausse">'+empS(g)+'</b>.'};
   }
   return age;
 }
@@ -131,106 +137,168 @@ function empTitre(D){
   if(D.skins){var t=null;D.skins.forEach(function(s){if(s.ok)t=s});if(t)return t.nom}
   return '';
 }
+/* Le logo de la firme (comparateur), comme l'icône d'une app ; une firme inconnue : la tuile grise et son symbole. */
+function empLogo(firme,sym){var l='';try{l=firme&&typeof fLogo==='function'?fLogo(firme,'emp-lg'):''}catch(_){l=''}
+  return l||'<span class="ap-tu">'+empSF(sym||'building_2')+'</span>'}
 
-/* ══ 2. Le pupitre ══ */
+/* ══ 2. Les pièces de la page ══ */
+function empSec(id,titre,sous,corps,droite){
+  return '<section class="emp-sec" id="'+id+'"><header class="emp-sec-h"><div class="emp-sec-t"><h2>'+titre+'</h2>'+(sous?'<p>'+sous+'</p>':'')+'</div>'
+    +(droite||'')+'</header>'+corps+'</section>';
+}
+/* Une liste groupée des Réglages d'iOS : son titre (et un chiffre à droite), le bloc, sa note. */
+function empGr(o){
+  return '<div class="ap-gr emp-gr'+(o.cls?' '+o.cls:'')+'"'+(o.id?' id="'+o.id+'"':'')+'><div class="ap-gr-t"><span>'+o.titre+'</span>'
+    +(o.droite!=null&&o.droite!==''?'<em class="emp-gr-n">'+o.droite+'</em>':'')+'</div>'
+    +'<div class="ap-gr-b'+(o.bcls?' '+o.bcls:'')+'">'+o.corps+'</div>'+(o.pied?'<p class="ap-gr-p">'+o.pied+'</p>':'')+'</div>';
+}
+/* Une ligne qui ouvre un compte : le logo, le nom, la précision, la valeur, le chevron. */
+function empLi(c,sous,val,cls){
+  return '<button type="button" class="ap-li emp-li'+(cls?' '+cls:'')+'" data-cpt="'+empE(c.n)+'">'+empLogo(c.firme,'building_2')
+    +'<span class="ap-li-t"><b>'+empE(c.nom)+'</b>'+(sous?'<em>'+sous+'</em>':'')+'</span>'
+    +(val?'<span class="ap-li-v">'+val+'</span>':'')+empSF('chevron_right','ap-li-ch')+'</button>';
+}
+/* La dernière ligne d'une liste repliée : « Afficher les N autres », puis « Réduire ». */
+function empPlus(cle,ouvert,lib){
+  return '<button type="button" class="ap-li emp-plus" data-emp="'+cle+'" aria-expanded="'+(ouvert?'true':'false')+'"><span class="ap-li-t"><b>'+(ouvert?'Réduire':lib)+'</b></span>'
+    +empSF(ouvert?'chevron_up':'chevron_down','ap-li-ch')+'</button>';
+}
+
+/* ══ 3. L'en-tête, la carte héros et les chiffres clés ══ */
+function empTeteHTML(){
+  return '<header class="emp-tete"><h1>Empire</h1><p>Ton parcours de trader, bâti pierre par pierre : chaque compte est un édifice, chaque payout rentre au Trésor.</p></header>';
+}
+function empHeroHTML(D){
+  var N=D.niv, titre=empTitre(D), vide=D.vide, age=D.age;
+  var an=N?apAnneau(Math.max(0,Math.min(1,N.p)),{t:'neu',ep:9,w:132,cls:'emp-an',anim:D.anim,
+      c:'<span class="emp-niv"><em>Niveau</em><b data-v="'+N.n+'" data-f="n">'+N.n+'</b></span>',
+      lib:'Niveau '+N.n+' : '+Math.round(Math.max(0,Math.min(1,N.p))*100)+' % du chemin vers le niveau '+(N.n+1)})
+    :'<span class="emp-hero-ic">'+empSF('building_columns')+'</span>';
+  var t='<div class="emp-hero-t"><p class="emp-titre">'+empE(titre||'Ton empire')+'</p>'
+    +(N?'<p class="emp-xp"><b>'+empNb(N.xp)+' XP</b><span class="emp-xp-s" aria-hidden="true">·</span><span>encore '+empNb(N.reste)+' XP avant le niveau '+(N.n+1)+'</span></p>':'')+'</div>'
+    +(vide?'<p class="emp-hero-p">Ton empire commence avec ton premier compte : chaque compte y devient un édifice — il se bâtit, il tient, il paie ou il tombe.</p>'
+      :'<p class="emp-age"><span class="ap-badge">'+empE(age.titre)+'</span><span>'+age.html+'</span></p>');
+  var act='<div class="emp-hero-act">'+(vide
+      ?'<button type="button" class="emp-b1" onclick="openPhase(\'challenge\');setTimeout(addAccount,60)">'+empSF('plus')+'<span>Ajouter un compte</span></button>'
+        +'<button type="button" class="emp-b2 emp-3d" onclick="m3Ouvrir()">'+empSF('cube')+'<span>Entrer dans l’empire en 3D</span></button>'
+      :'<button type="button" class="emp-b1 emp-3d" onclick="m3Ouvrir()">'+empSF('cube')+'<span>Entrer dans l’empire en 3D</span></button>'
+        +'<button type="button" class="emp-b2" onclick="openPhase(\'challenge\')">'+empSF('creditcard')+'<span>Mes comptes</span></button>')+'</div>';
+  return '<section class="emp-hero'+(vide?' vide':'')+'" id="emp-salle" aria-label="Ton niveau dans l’empire"><div class="emp-hero-an">'+an+'</div>'+t+act+'</section>';
+}
+function empChiffresHTML(D){
+  if(D.vide)return '';
+  var S=D.S||{}, debout=D.C.length-D.par.ruine.length;
+  var chR=D.C.filter(function(c){return c.ph==='challenge'&&c.k==='ruine'}).length, chV=D.par.valide.length, chT=chV+chR;
+  var taux=chT?chV/chT*100:null, roi=D.dep>0?D.pay/D.dep:null, serie=D.F?D.F.serie:null;
+  var k=function(i,sym,lib,val,sous,o){o=o||{};
+    return '<div class="emp-k" style="--n:'+i+'"><span class="emp-k-h">'+empSF(sym)+'<span>'+lib+'</span></span>'
+      +'<div class="emp-k-m"><b class="emp-k-v'+(o.cls?' '+o.cls:'')+'"'+(o.v!=null?' data-v="'+o.v+'" data-f="'+o.f+'"':'')+'>'+val+'</b>'+(o.an||'')+'</div>'
+      +'<em>'+sous+'</em></div>'};
+  var anC=apAnneau(chT?[{v:chV,t:'pos'},{v:chR,t:'neg'}]:0,{w:44,ep:14,anim:D.anim,cls:'emp-k-an',
+    lib:chT?chV+' challenges validés, '+chR+' tombés':'Aucun challenge terminé'});
+  return '<div class="emp-ks">'
+    +k(0,'building_2','Édifices',empNb(D.C.length),debout+' debout · '+empPl(D.par.ruine.length,'ruine'),{v:D.C.length,f:'n'})
+    +k(1,'money_dollar_circle','Payouts',empM(D.pay),empPl(D.nbPay,'payout')+(roi!=null?' · '+(Math.round(roi*100)/100).toString().replace('.',',')+' $ pour 1 $ investi':''),
+      {v:Math.round(D.pay),f:'m',cls:D.pay>0?'hausse':''})
+    +k(2,'chart_bar','Séances',empNb(S.seances||0),serie!=null?'record : '+empPl(serie,'journée verte','journées vertes')+' d’affilée':'toute ton histoire',{v:S.seances||0,f:'n'})
+    +k(3,'flag','Conquête',taux==null?'—':Math.round(taux)+' %',chT?chV+' validés sur '+chT+' challenges terminés':'aucun challenge terminé',{an:anC,v:taux==null?null:Math.round(taux),f:'p'})
+    +(D.or?k(4,'bag','Or de l’empire',empNb(D.or.solde),empNb(D.or.payouts)+' de tes payouts · '+empNb(D.or.missions)+' des missions',{v:D.or.solde,f:'n'})
+      :k(4,'lock_shield','Net réel',empS(D.net),'payouts − dépenses',{v:Math.round(D.net),f:'s',cls:empTon(D.net)}))
+    +'</div>';
+}
+
+/* ══ 4. Ce qui se construit : la ligne d'horizon et les quatre listes ══ */
+/* Combien de barres tiennent dans la largeur : 3 px au moins, 2 px entre deux (les barres d'Apple), 140 au plus. */
+function empCap(h){
+  var w=h&&h.clientWidth||0;if(!w)return 140;
+  var interieur=w-(w<560?34:42);
+  return Math.max(12,Math.min(140,Math.floor((interieur+2)/5)));
+}
 function empHorizonHTML(D){
-  var L=D.C.slice(-140);
-  if(!L.length)return '<div class="emp-hz vide"><span>'+empIco('edifice')+'Chaque compte y bâtira son édifice : un chantier d’abord, qui monte avec ton objectif.</span></div>';
-  var max=Math.max.apply(null,L.map(function(c){return c.size||0}).concat([1])), dense=L.length>48;
-  var LIB={chantier:'Chantier',valide:'Challenge validé',finance:'Financé',live:'Compte live',ruine:'Ruine'};
+  var L=D.C.slice(-(EMP.cap||140));if(!L.length)return '';
+  var max=Math.max.apply(null,L.map(function(c){return c.size||0}).concat([1])), n={c:0,f:0,v:0,r:0};
   var bats=L.map(function(c,i){
-    // La hauteur suit la taille du compte, à quelques étages près (tirés de son nom : la même à chaque visite).
-    var va=empHash(c.n)%9-4;
-    var h=c.k==='ruine'?16+Math.round(10*Math.sqrt((c.size||max*.4)/max)):Math.max(30,Math.min(100,34+Math.round(66*Math.sqrt((c.size||max*.4)/max))+va));
-    var tip=c.nom+' · '+(c.paye?(c.live?'Live · ':'Financé · ')+empPl(c.nPay||1,'payout'):LIB[c.k])
-      +(c.k==='chantier'?' · '+Math.round(c.pct)+' % de l’objectif':c.k==='ruine'&&c.issue?' · tombé le '+empDate(c.issue,true):'');
-    return '<i class="emp-bat k-'+c.k+(c.paye?' paye':'')+(dense&&i%2?' arr':'')+'" style="--h:'+h+'%;--p:'+Math.round(c.pct)+'%;--n:'+i+'" data-cpt="'+empE(c.n)+'" data-tip="'+empE(tip)+'"></i>';
+    n[c.s]++;
+    // La hauteur : la taille du compte (une ruine reste basse : l'édifice est tombé).
+    var r=Math.sqrt((c.size||max*.4)/max), h=c.s==='r'?Math.round(12+14*r):Math.round(34+66*r);
+    var tip=c.nom+' · '+(c.s==='c'?'en chantier · '+Math.round(c.pct)+' % de l’objectif'
+      :c.s==='r'?(c.issue?'tombé le '+empDate(c.issue,true):'tombé')
+      :c.k==='valide'?'challenge validé'+(c.issue?' le '+empDate(c.issue,true):'')
+      :(c.live?'live':'financé')+' · '+(c.nPay?empPl(c.nPay,'payout')+' · '+empM(c.po):c.paye?'a payé':'aucun payout pour l’instant'));
+    return '<i class="emp-bat s-'+c.s+'" style="--h:'+h+'%;--n:'+i+(c.s==='c'?';--p:'+Math.round(Math.max(0,Math.min(100,c.pct)))+'%':'')+'" data-cpt="'+empE(c.n)+'" data-tip="'+empE(tip)+'"></i>';
   }).join('');
-  var leg=[['chantier','Chantiers',D.par.chantier.length],['valide','Validés',D.par.valide.length],['finance','Financés',D.par.finance.length],
-    ['paye','Ont payé',D.payes.length],['live','Live',D.par.live.length],['ruine','Ruines',D.par.ruine.length]].filter(function(x){return x[2]>0});
-  // Beaucoup de comptes : deux rangées qui se chevauchent (une sur deux en retrait), comme une ville vue de loin.
-  return '<div class="emp-hz'+(dense?' dense':'')+'" role="img" aria-label="La ligne d’horizon de ton empire : '+empPl(L.length,'édifice')+'"><div class="emp-hz-b" style="--nb:'+L.length+'">'+bats+'</div><div class="emp-hz-sol"></div></div>'
-    +'<div class="emp-hz-leg">'+leg.map(function(x){return '<span class="k-'+x[0]+'"><i></i>'+x[1]+' <b>'+x[2]+'</b></span>'}).join('')
-    +(D.C.length>L.length?'<span class="emp-hz-plus">les '+L.length+' derniers sur '+D.C.length+'</span>':'')+'</div>';
-}
-function empAnneau(p,cls){
-  var c=2*Math.PI*15;
-  return '<svg class="emp-an'+(cls?' '+cls:'')+'" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/>'
-    +(p>0?'<circle cx="18" cy="18" r="15" class="v" stroke-dasharray="'+(c*Math.min(100,p)/100).toFixed(1)+' '+c.toFixed(1)+'" transform="rotate(-90 18 18)"/>':'')+'</svg>';
-}
-function empSalleHTML(D){
-  var N=D.niv, titre=empTitre(D), age=D.age, vide=D.vide;
-  var gauche='<div class="emp-s-g">'
-    +'<div class="emp-s-lab"><i class="emp-live"></i>Ton empire'+(age&&!vide?'<em class="emp-age a-'+empE(age.cls)+'">'+empE(age.titre)+'</em>':'')+'</div>'
-    +(N?'<div class="emp-niv"><span>Niveau</span><b data-v="'+N.n+'" data-f="n">'+N.n+'</b>'+(titre?'<em>'+empE(titre)+'</em>':'')+'</div>'
-      +'<div class="emp-xp" style="--x:'+(Math.max(0,Math.min(1,N.p))*100).toFixed(1)+'%"><div class="emp-xp-t"><i></i></div>'
-      +'<div class="emp-xp-l"><b>'+empNb(N.xp)+' XP</b><span>encore '+empNb(N.reste)+' XP avant le niveau '+(N.n+1)+'</span></div></div>'
-      :'<div class="emp-niv sans"><b>L’empire</b></div>')
-    +'<p class="emp-s-sous">'+(vide?'Ton empire commence avec ton premier compte. Chaque compte y devient un édifice : il se bâtit, il tient, il paie — ou il tombe.'
-      :(age?empE(age.txt)+' ':'')+'Au cœur de l’empire du Minotaure, chaque compte est un édifice et chaque payout rentre au Trésor.')+'</p>'
-    +'<div class="emp-s-act">'
-      +(vide?'<button type="button" class="emp-b1" onclick="openPhase(\'challenge\');setTimeout(addAccount,60)">'+empIco('plus')+'<span>Ajouter un compte</span></button>'
-        +'<button type="button" class="emp-b2 emp-3d" onclick="m3Ouvrir()">'+empIco('cube')+'<span>Entrer dans l’empire en 3D</span></button>'
-      :'<button type="button" class="emp-b1 emp-3d" onclick="m3Ouvrir()">'+empIco('cube')+'<span>Entrer dans l’empire en 3D</span></button>'
-        +'<button type="button" class="emp-b2" onclick="openPhase(\'challenge\')">'+empIco('edifice')+'<span>Mes comptes</span></button>')
-    +'</div></div>';
-  var droite='<div class="emp-s-d"><div class="emp-s-lab">La ligne d’horizon<em>'+(D.C.length?'de ton premier compte au dernier':'')+'</em></div>'+empHorizonHTML(D)+'</div>';
-  var ks='';
-  if(!vide){
-    var S=D.S||{}, debout=D.C.length-D.par.ruine.length, chT=D.par.valide.length+D.C.filter(function(c){return c.ph==='challenge'&&c.k==='ruine'}).length;
-    var taux=chT?D.par.valide.length/chT*100:null;
-    var roi=D.dep>0?D.pay/D.dep:null;
-    var serie=D.F?D.F.serie:null;
-    ks='<div class="emp-ks" data-carre>'
-      +'<div class="emp-k"><span class="emp-k-h">'+empIco('edifice')+'Édifices</span><b data-v="'+D.C.length+'" data-f="n">'+D.C.length+'</b><em>'+debout+' debout · '+empPl(D.par.ruine.length,'ruine')+'</em></div>'
-      +'<div class="emp-k"><span class="emp-k-h">'+empIco('payout')+'Payouts</span><b class="'+(D.pay>0?'hausse':'')+'" data-v="'+Math.round(D.pay)+'" data-f="m">'+empM(D.pay)+'</b><em>'+empPl(D.nbPay,'payout')+(roi!=null?' · '+(Math.round(roi*100)/100).toString().replace('.',',')+'\u00a0$ pour\u00a01\u00a0$ investi':'')+'</em></div>'
-      +'<div class="emp-k"><span class="emp-k-h">'+empIco('seance')+'Séances</span><b data-v="'+(S.seances||0)+'" data-f="n">'+empNb(S.seances||0)+'</b><em>'+(serie!=null?'record : '+empPl(serie,'journée verte','journées vertes')+' d’affilée':'toute ton histoire')+'</em></div>'
-      +'<div class="emp-k an"><span class="emp-k-h">'+empIco('drapeau')+'Conquête</span><div class="emp-k-an">'+empAnneau(taux||0,taux==null?'nul':taux>=50?'g':'')+'<b>'+(taux==null?'—':Math.round(taux)+' %')+'</b></div><em>'+(chT?D.par.valide.length+' validés sur '+chT+' challenges terminés':'aucun challenge terminé')+'</em></div>'
-      +(D.or?'<div class="emp-k"><span class="emp-k-h">'+empIco('piece')+'Or de l’empire</span><b data-v="'+D.or.solde+'" data-f="n">'+empNb(D.or.solde)+'</b><em>'+empNb(D.or.payouts)+' de tes payouts · '+empNb(D.or.missions)+' des missions</em></div>'
-        :'<div class="emp-k"><span class="emp-k-h">'+empIco('coffre')+'Net réel</span><b class="'+(D.net>0?'hausse':D.net<0?'baisse':'')+'" data-v="'+Math.round(D.net)+'" data-f="s">'+empS(D.net)+'</b><em>payouts − dépenses</em></div>')
-      +'</div>';
-  }
-  return '<section class="emp-salle'+(vide?' vide':'')+'" id="emp-salle"><div class="emp-s-fond" aria-hidden="true"><div class="sol"></div><div class="halo"></div><div class="rayon"></div></div>'
-    +'<i class="emp-s-mot" aria-hidden="true">Empire</i><div class="emp-s-haut">'+gauche+droite+'</div>'+ks+'</section>';
-}
-
-/* ══ 3. Les plaques ══ */
-function empPlaque(id,mot,ico,titre,sous,corps,droite){
-  return '<section class="emp-pl" id="'+id+'"><div class="emp-pl-dec" aria-hidden="true">'+(mot?'<i class="mot">'+empE(mot)+'</i>':'')+'<div class="sol"></div></div>'
-    +'<header class="emp-pl-h"><span class="emp-pl-i">'+empIco(ico)+'</span><div class="emp-pl-t"><h2>'+titre+'</h2>'+(sous?'<em>'+sous+'</em>':'')+'</div>'+(droite||'')+'</header>'+corps+'</section>';
-}
-// Le logo de la firme (comparateur) ; une firme inconnue garde sa case, avec une icône.
-function empLogo(firme,ico){var l='';try{l=firme&&typeof fLogo==='function'?fLogo(firme,'emp-lg'):''}catch(_){l=''}
-  return l||'<span class="emp-lg vide">'+empIco(ico)+'</span>'}
-function empLigneCpt(c,droite,barre){
-  return '<button type="button" class="emp-li" data-cpt="'+empE(c.n)+'">'+empLogo(c.firme,'edifice')
-    +'<span class="emp-li-t"><b>'+empE(c.nom)+'</b>'+(barre!=null?'<i class="emp-li-b"><i style="--w:'+Math.max(2,Math.min(100,barre)).toFixed(1)+'%"></i></i>':'')+'</span>'
-    +'<span class="emp-li-d">'+droite+'</span></button>';
+  var leg=[['c','En chantier'],['f','Financés en cours'],['v','Validés ou payés'],['r','Ruines']].filter(function(x){return n[x[0]]})
+    .map(function(x){return '<span><i class="s-'+x[0]+'" aria-hidden="true"></i>'+x[1]+'<b>'+n[x[0]]+'</b></span>'}).join('');
+  var lib='Ta ligne d’horizon : '+empPl(L.length,'édifice')+', '+n.c+' en chantier, '+n.f+' financés en cours, '+n.v+' validés ou payés, '+empPl(n.r,'ruine')+'.';
+  return empGr({titre:'Ta ligne d’horizon',droite:D.C.length>L.length?'les '+L.length+' derniers sur '+D.C.length:'de ton premier compte au dernier',bcls:'emp-hz-b',
+    corps:'<div class="emp-hz" data-carre role="img" aria-label="'+empE(lib)+'">'+bats+'</div><div class="emp-hz-leg">'+leg+'<span class="emp-hz-n">hauteur : la taille du compte</span></div>'});
 }
 function empCiteHTML(D){
   if(!D.C.length)return '';
-  var P=D.par, plus=function(L,n){return L.length>n?'<span class="emp-col-plus">et '+(L.length-n)+' autre'+(L.length-n>1?'s':'')+'</span>':''};
+  var P=D.par, MAX=4;
   var ch=P.chantier.slice().sort(function(a,b){return b.pct-a.pct});
   var va=P.valide.slice().sort(function(a,b){return (b.issue||'')<(a.issue||'')?-1:1});
   var fi=P.finance.concat(P.live).sort(function(a,b){return (b.po-a.po)||(b.total-a.total)});
   var ru=P.ruine.slice().sort(function(a,b){return (b.issue||'')<(a.issue||'')?-1:1});
   var chT=P.valide.length+P.ruine.filter(function(c){return c.ph==='challenge'}).length;
-  var col=function(cls,ico,titre,n,sous,lignes,vide){
-    return '<div class="emp-col '+cls+'"><div class="emp-col-h"><span class="emp-col-i">'+empIco(ico)+'</span><b>'+titre+'</b><strong data-v="'+n+'" data-f="n">'+n+'</strong></div>'
-      +'<p class="emp-col-s">'+sous+'</p><div class="emp-col-l">'+(lignes||'<span class="emp-col-v">'+vide+'</span>')+'</div></div>';
+  var liste=function(cle,titre,L,ligne,pied,vide){
+    var ouv=!!EMP.ouv[cle], vus=ouv?L:L.slice(0,MAX);
+    var corps=vus.map(ligne).join('')+(L.length>MAX?empPlus('l-'+cle,ouv,'Afficher '+(L.length-MAX>1?'les '+(L.length-MAX)+' autres':'l’autre')):'');
+    return empGr({id:'emp-l-'+cle,cls:'k-'+cle,titre:titre,droite:L.length,
+      corps:corps||'<div class="ap-li emp-vide"><span class="ap-li-t"><em>'+vide+'</em></span></div>',bcls:corps?'':'sans-tuile',pied:L.length?pied:''});
   };
-  var corps='<div class="emp-cite">'
-    +col('k-chantier','chantier','Chantiers',ch.length,ch.length?'Tes challenges en cours, du plus avancé au moins avancé':'Aucun challenge en cours',
-      ch.slice(0,4).map(function(c){return empLigneCpt(c,'<b>'+Math.round(c.pct)+' %</b>',c.pct)}).join('')+plus(ch,4),'Un nouveau challenge ouvrira un chantier.')
-    +col('k-valide','drapeau','Validés',va.length,chT?Math.round(va.length/chT*100)+' % de tes challenges terminés':'Pas encore de challenge terminé',
-      va.slice(0,4).map(function(c){return empLigneCpt(c,c.issue?'<em>'+empDate(c.issue)+'</em>':'')}).join('')+plus(va,4),'Le premier validé plantera ton drapeau.')
-    +col('k-finance','edifice','Financés',fi.length,D.fin.length?empPl(D.payes.length,'financé a payé','financés ont payé')+' sur '+D.fin.length:'Aucun compte financé pour l’instant',
-      fi.slice(0,4).map(function(c){return empLigneCpt(c,c.nPay?'<b class="hausse">'+empM(c.po)+'</b>':'<em>'+(c.live?'Live':'en cours')+'</em>')}).join('')+plus(fi,4),'Un challenge validé deviendra un financé.')
-    +col('k-ruine','ruine','Ruines',ru.length,ru.length?(ru[0].issue?'La dernière est tombée le '+empDate(ru[0].issue,true):'Les comptes cramés'):'Aucun compte tombé',
-      ru.slice(0,4).map(function(c){return empLigneCpt(c,'<em>'+empE(c.raison?c.raison.slice(0,18).trim()+(c.raison.length>18?'…':''):(c.issue?empDate(c.issue):'cramé'))+'</em>')}).join('')+plus(ru,4),'Aucune ruine : tiens bon.')
+  var corps=empHorizonHTML(D)+'<div class="emp-cite-g">'
+    +liste('chantier','Chantiers',ch,function(c){
+      var neg=c.total<0;
+      return empLi(c,apProg(Math.max(0,Math.min(100,c.pct))/100,{t:'neu',h:5,cls:'emp-li-pg',tip:Math.round(c.pct)+' % de l’objectif'}),
+        neg?'<b class="baisse">'+empS(c.total)+'</b>':'<b>'+Math.round(c.pct)+' %</b>','emp-li-ch')},
+      'Tes challenges en cours, du plus avancé au moins avancé.','Un nouveau challenge ouvrira un chantier.')
+    +liste('valide','Validés',va,function(c){
+      return empLi(c,c.issue?'Validé le '+empDate(c.issue,true):'Challenge validé',c.total?'<b class="'+empTon(c.total)+'">'+empS(c.total)+'</b>':'')},
+      chT?Math.round(P.valide.length/chT*100)+' % de tes challenges terminés.':'','Le premier validé plantera ton drapeau.')
+    +liste('finance','Financés',fi,function(c){
+      return empLi(c,(c.live?'Live':'Financé')+' · '+(c.nPay?empPl(c.nPay,'payout'):c.paye?'a payé':'aucun payout pour l’instant'),
+        c.nPay?'<b class="hausse">'+empM(c.po)+'</b>':'')},
+      D.fin.length?empPl(D.payes.length,'financé a payé','financés ont payé')+' sur '+D.fin.length+'.':'','Un challenge validé deviendra un financé.')
+    +liste('ruine','Ruines',ru,function(c){
+      return empLi(c,empE(c.raison||(c.issue?'Tombé le '+empDate(c.issue,true):'Compte cramé')),c.issue?'<span class="emp-li-d">'+empDate(c.issue)+'</span>':'')},
+      ru.length&&ru[0].issue?'La dernière est tombée le '+empDate(ru[0].issue,true)+'.':'','Aucune ruine : tiens bon.')
     +'</div>';
-  return empPlaque('emp-cite','Cité','edifice','Ce qui se construit',empPl(D.C.length,'édifice')+' dans ton empire · un clic ouvre le compte',corps);
+  return empSec('emp-cite','Ce qui se construit',empPl(D.C.length,'édifice')+' dans ton empire · un clic ouvre le compte',corps);
 }
+
+/* ══ 5. Les missions du jour ══ */
+function empMissionsHTML(D){
+  if(!D.mis||!D.mis.length)return '';
+  var J=D.mis.filter(function(q){return q.d.p==='jour'}), W=D.mis.filter(function(q){return q.d.p==='semaine'});
+  var compte=J.filter(function(q){return q.compte}), faites=compte.filter(function(q){return q.fait||q.e.ok}).length;
+  // Une mission à faire est une ligne d'iOS entière : un toucher y mène (« Y aller › ») ; une mission faite, ou qui
+  // ne compte pas aujourd'hui, dit son état dans une pastille.
+  var ligne=function(q){
+    var e=q.e||{}, pr=e.prog, fait=q.fait||e.ok, va=!fait&&!e.sans&&!e.rate&&q.d.aller;
+    var etat=q.fait?'<span class="ap-badge emp-mi-e">'+empSF('checkmark')+'Faite</span>'
+      :e.ok?'<span class="ap-badge emp-mi-e" data-tip="L’XP et l’or se reçoivent en entrant dans l’empire">'+empSF('checkmark')+'Remplie</span>'
+      :e.sans?'<span class="ap-badge emp-mi-e">Pas de séance</span>'
+      :e.rate?'<span class="ap-badge emp-mi-e">Pas cette fois</span>':'';
+    var corps='<span class="ap-tu">'+empSF(fait?'checkmark_circle_fill':EMP_MIS[q.d.id]||'scope')+'</span>'
+      +'<span class="ap-li-t"><b>'+empE(q.d.nom)+(q.d.bonus?' <span class="ap-badge">bonus</span>':'')+'</b><em>'+empE(q.d.quoi)+'</em>'
+      +(pr&&!fait?'<span class="emp-mi-pr">'+apProg(Math.min(1,pr[0]/pr[1]),{t:'neu',h:4,cls:'emp-mi-pg'})+'<i>'+pr[0]+' / '+pr[1]+'</i></span>':'')
+      +'<small>+'+q.d.xp+' XP · +'+q.d.or+' or</small></span>';
+    if(va)return '<button type="button" class="ap-li emp-mi" data-aller="'+empE(q.d.aller)+'">'+corps+'<span class="ap-li-v emp-mi-go">Y aller</span>'+empSF('chevron_right','ap-li-ch')+'</button>';
+    return '<div class="ap-li emp-mi'+(fait?' fait':'')+(e.sans?' sans':'')+'">'+corps+(etat?'<span class="ap-li-v">'+etat+'</span>':'')+'</div>';
+  };
+  var tout=compte.length&&faites===compte.length;
+  var droite='<div class="emp-mi-score">'+apAnneau(compte.length?faites/compte.length:0,{t:tout?'pos':'neu',w:44,ep:14,anim:D.anim,
+      lib:faites+' sur '+compte.length+' missions du jour faites'})
+    +'<span><b>'+faites+' / '+compte.length+'</b><em>aujourd’hui</em></span></div>';
+  var corps='<div class="emp-mis">'+empGr({titre:'Aujourd’hui',droite:'tes habitudes de trader',corps:J.map(ligne).join('')})
+    +empGr({titre:'Cette semaine',droite:'du lundi au dimanche',corps:W.map(ligne).join('')})+'</div>'
+    +'<p class="emp-note">Les missions récompensent tes habitudes, jamais le risque : rien ne te demande de trader plus.'
+    +(D.misMonde?' '+empPl(D.misMonde,'autre mission t’attend','autres missions t’attendent')+' dans l’empire aujourd’hui.':'')+'</p>';
+  return empSec('emp-mis','Les missions du jour','De l’XP et de l’or pour ton empire',corps,droite);
+}
+
+/* ══ 6. Tes terres : une ligne par prop firm ══ */
 function empTerresHTML(D){
   var M=D.M;if(!M||!M.terrs)return '';
   var T=Object.keys(M.terrs).map(function(k){
@@ -244,107 +312,112 @@ function empTerresHTML(D){
   T.sort(function(a,b){return (b.net-a.net)||(b.nb-a.nb)});
   var max=Math.max.apply(null,T.map(function(t){return Math.max(t.pay,t.dep)}).concat([1]));
   var vus=EMP.terres?T:T.slice(0,6);
-  var cartes=vus.map(function(t,i){
-    var ton=t.net>0?'t-pos':t.net<0?'t-neg':'t-nul';
-    return '<article class="emp-te '+ton+'" style="--n:'+i+'"><i class="emp-te-rg" aria-hidden="true">'+(i<9?'0':'')+(i+1)+'</i>'
-      +'<div class="emp-te-h">'+empLogo(t.cle?t.nom:'','carte')
-        +'<div><b>'+empE(t.nom)+'</b><em>'+empPl(t.nb,'compte')+' · '+t.debout+' debout · '+empPl(t.nbPay,'payout')+'</em></div></div>'
-      +'<b class="emp-te-net '+(t.net>0?'hausse':t.net<0?'baisse':'')+'" data-v="'+Math.round(t.net)+'" data-f="s">'+empS(t.net)+'</b>'
-      +'<div class="emp-te-bal" data-tip="'+empE(empM(t.dep)+' dépensés · '+empM(t.pay)+' reçus')+'"><i class="d" style="--w:'+(t.dep/max*50).toFixed(1)+'%"></i><i class="r" style="--w:'+(t.pay/max*50).toFixed(1)+'%"></i></div>'
-      +'<div class="emp-te-p"><span class="baisse">'+empM(t.dep)+' dépensés</span><span class="hausse">'+empM(t.pay)+' reçus</span></div>'
-      +'<div class="emp-te-f">'+(t.fin?'<span>'+Math.round(t.val/t.fin*100)+' % validés</span>':'<span>aucun challenge terminé</span>')+(t.dep>0?'<span>×'+(Math.round(t.pay/t.dep*10)/10).toString().replace('.',',')+'</span>':'')+'</div>'
-      +'</article>';
+  var lignes=vus.map(function(t){
+    // Ce qu'elle a rendu (vert) au-dessus de ce qu'elle a coûté (rouge), à la même échelle pour toutes les terres.
+    var barre=function(cls,lib,v){return '<span class="emp-te-l"><em>'+lib+'</em><span class="emp-te-p">'+(v>0?'<i class="'+cls+'" style="--w:'+(v/max*100).toFixed(1)+'%"></i>':'')+'</span><b>'+empM(v)+'</b></span>'};
+    var roi=t.dep>0?' · ×'+(Math.round(t.pay/t.dep*10)/10).toString().replace('.',','):'';
+    return '<div class="ap-li emp-te">'+empLogo(t.cle?t.nom:'','map')
+      +'<span class="ap-li-t"><b>'+empE(t.nom)+'</b><em>'+empPl(t.nb,'compte')+'<span class="emp-te-db"> · '+t.debout+' debout</span> · '+empPl(t.nbPay,'payout')+'</em></span>'
+      +'<span class="emp-te-bal">'+barre('r','Reçu',t.pay)+barre('d','Dépensé',t.dep)+'</span>'
+      +'<span class="ap-li-v emp-te-v"><b class="'+empTon(t.net)+'" data-v="'+Math.round(t.net)+'" data-f="s">'+empS(t.net)+'</b>'
+        +'<em>'+(t.fin?Math.round(t.val/t.fin*100)+' % validés':'aucun challenge terminé')+roi+'</em></span></div>';
   }).join('');
-  var b=T.length>6?'<button type="button" class="emp-b2 emp-b-pt" data-emp="terres">'+(EMP.terres?'Replier':'Voir les '+T.length+' terres')+'</button>':'';
-  return empPlaque('emp-terres','Terres','carte','Tes terres','Une terre par prop firm · ce qu’elle t’a coûté, ce qu’elle t’a rendu','<div class="emp-te-g">'+cartes+'</div>'+(b?'<div class="emp-pl-pied">'+b+'</div>':''));
+  if(T.length>6)lignes+=empPlus('terres',EMP.terres,'Voir les '+T.length+' terres');
+  return empSec('emp-terres','Tes terres','Une terre par prop firm : ce qu’elle t’a coûté, ce qu’elle t’a rendu',
+    empGr({titre:'Par prop firm',droite:'du meilleur net au moins bon',corps:lignes}));
 }
+
+/* ══ 7. À débloquer : les personnages et d'où vient ton XP ══ */
 function empDeblocHTML(D){
   if(!D.skins&&!D.niv)return '';
-  var corps='<div class="emp-db">';
+  var g='', d='';
   if(D.skins){
     var ok=D.skins.filter(function(s){return s.ok}), non=D.skins.filter(function(s){return !s.ok});
     var proch=non.map(function(s){var p=s.prog?Math.max(0,Math.min(1,s.prog[0]/s.prog[1])):0;return {s:s,p:p}}).sort(function(a,b){return b.p-a.p}).slice(0,3);
-    corps+='<div class="emp-db-c"><div class="emp-lab">Tes personnages<em>'+ok.length+' sur '+D.skins.length+' débloqués</em></div>'
-      +'<div class="emp-db-pas">'+D.skins.map(function(s){return '<span class="'+(s.ok?'ok':'')+'" data-tip="'+empE(s.nom+' · '+(s.ok?'débloqué':s.quoi))+'">'+empIco(s.ok?'personnage':'cadenas')+'</span>'}).join('')+'</div>'
-      +(proch.length?'<div class="emp-lab sous">Les prochains</div>'+proch.map(function(x){
-        var s=x.s, pr=s.prog;
-        return '<div class="emp-db-l"><span class="emp-db-i">'+empIco('cadenas')+'</span><div class="emp-db-t"><b>'+empE(s.nom)+'</b><em>'+empE(s.quoi)+'</em>'
-          +'<i class="emp-db-b"><i style="--w:'+(x.p*100).toFixed(1)+'%"></i></i></div><span class="emp-db-v">'+(pr?empNb(Math.min(pr[0],pr[1]))+' / '+empNb(pr[1]):'')+'</span></div>'}).join('')
-        :'<p class="emp-db-tout">Tous les personnages sont à toi. Le Minotaure t’attend dans l’empire.</p>')
-      +'</div>';
+    g=empGr({titre:'Tes personnages',droite:ok.length+' sur '+D.skins.length+' débloqués',bcls:'emp-db-pas',
+        corps:D.skins.map(function(s){return '<span class="emp-pe'+(s.ok?' ok':'')+'" data-tip="'+empE(s.nom+' · '+(s.ok?'débloqué':s.quoi))+'">'
+          +'<span class="emp-pe-i">'+empSF(s.ok?EMP_PERSO[s.id]||'person_crop_circle':'lock')+'</span><em>'+empE(s.nom)+'</em></span>'}).join('')})
+      +(proch.length?empGr({titre:'Les prochains',corps:proch.map(function(x){
+          var s=x.s, pr=s.prog;
+          return '<div class="ap-li emp-db-l"><span class="ap-tu">'+empSF('lock')+'</span><span class="ap-li-t"><b>'+empE(s.nom)+'</b><em>'+empE(s.quoi)+'</em>'
+            +apProg(x.p,{t:'neu',h:4,cls:'emp-db-pg'})+'</span><span class="ap-li-v">'+(pr?empNb(Math.min(pr[0],pr[1]))+' / '+empNb(pr[1]):'')+'</span></div>'}).join('')})
+        :empGr({titre:'Les prochains',bcls:'sans-tuile',corps:'<div class="ap-li emp-vide"><span class="ap-li-t"><em>Tous les personnages sont à toi. Le Minotaure t’attend dans l’empire.</em></span></div>'}));
   }
   if(D.niv&&D.F&&typeof mdNiveau==='function'){
     // D'où vient ton XP : la part de chaque fait (le niveau sans lui), lue sur mdNiveau lui-même.
     var F=D.F, x0=D.niv.xp, sans=function(o){var G={};Object.keys(F).forEach(function(k){G[k]=F[k]});Object.keys(o).forEach(function(k){G[k]=o[k]});try{return Math.max(0,x0-mdNiveau(G).xp)}catch(_){return 0}};
-    var P=[['seance','Séances tradées',sans({seances:0})],['drapeau','Challenges validés',sans({val:0})],['edifice','Comptes financés',sans({fin:0})],
-      ['live','Comptes live',sans({live:0})],['payout','Payouts',sans({nbPay:0,pay:0})],['etoile','Meilleure série verte',sans({serie:0})],['cible','Missions',sans({xpM:0})]].filter(function(p){return p[2]>0});
+    var P=[['chart_bar','Séances tradées',sans({seances:0})],['flag','Challenges validés',sans({val:0})],['building_2','Comptes financés',sans({fin:0})],
+      ['dot_radiowaves_left_right','Comptes live',sans({live:0})],['money_dollar_circle','Payouts',sans({nbPay:0,pay:0})],['flame','Meilleure série verte',sans({serie:0})],['scope','Missions',sans({xpM:0})]]
+      .filter(function(p){return p[2]>0}).sort(function(a,b){return b[2]-a[2]});
     var mx=Math.max.apply(null,P.map(function(p){return p[2]}).concat([1]));
-    corps+='<div class="emp-db-c"><div class="emp-lab">D’où vient ton XP<em>'+empNb(x0)+' XP au total</em></div>'
-      +(P.length?P.sort(function(a,b){return b[2]-a[2]}).map(function(p){return '<div class="emp-xpl"><span>'+empIco(p[0])+p[1]+'</span><i class="emp-xpl-b"><i style="--w:'+(p[2]/mx*100).toFixed(1)+'%"></i></i><b>'+empNb(p[2])+'</b></div>'}).join('')
-        :'<p class="emp-db-tout">Chaque séance, chaque challenge validé, chaque payout et chaque mission te fait monter de niveau.</p>')
-      +'<p class="emp-db-n">Niveau '+(D.niv.n+1)+' dans '+empNb(D.niv.reste)+' XP.</p></div>';
+    d=empGr({titre:'D’où vient ton XP',droite:empNb(x0)+' XP au total',bcls:P.length?'':'sans-tuile',pied:'Niveau '+(D.niv.n+1)+' dans '+empNb(D.niv.reste)+' XP.',
+      corps:P.length?P.map(function(p){return '<div class="ap-li emp-xpl"><span class="ap-tu">'+empSF(p[0])+'</span><span class="ap-li-t"><b>'+p[1]+'</b>'
+          +apProg(p[2]/mx,{t:'neu',h:4,cls:'emp-db-pg'})+'</span><span class="ap-li-v">'+empNb(p[2])+' XP</span></div>'}).join('')
+        :'<div class="ap-li emp-vide"><span class="ap-li-t"><em>Chaque séance, chaque challenge validé, chaque payout et chaque mission te fait monter de niveau.</em></span></div>'});
   }
-  corps+='</div>';
-  return empPlaque('emp-deb','Héros','personnage','À débloquer','Tes personnages et ton niveau suivent ton vrai parcours',corps);
-}
-function empMissionsHTML(D){
-  if(!D.mis||!D.mis.length)return '';
-  var J=D.mis.filter(function(q){return q.d.p==='jour'}), W=D.mis.filter(function(q){return q.d.p==='semaine'});
-  var compte=J.filter(function(q){return q.compte}), faites=compte.filter(function(q){return q.fait||q.e.ok}).length;
-  var ligne=function(q){
-    var e=q.e||{}, pr=e.prog, fait=q.fait||e.ok, etat;
-    if(q.fait)etat='<span class="emp-mi-e ok">'+empIco('ok')+'Faite</span>';
-    else if(e.ok)etat='<span class="emp-mi-e ok" data-tip="L’XP et l’or se reçoivent en entrant dans l’empire">'+empIco('ok')+'Remplie</span>';
-    else if(e.sans)etat='<span class="emp-mi-e">Pas de séance</span>';
-    else if(e.rate)etat='<span class="emp-mi-e rate">Pas cette fois</span>';
-    else etat=pr?'<span class="emp-mi-e">'+pr[0]+' / '+pr[1]+'</span>':'';
-    var aller=!fait&&!e.sans&&!e.rate&&q.d.aller?'<button type="button" class="emp-b2 emp-mi-go" data-aller="'+empE(q.d.aller)+'">Y aller'+empIco('fleche')+'</button>':'';
-    return '<div class="emp-mi'+(fait?' fait':'')+(e.sans?' sans':'')+'"><span class="emp-mi-i">'+empIco(EMP_ICO[q.d.ico]?q.d.ico:'cible')+'</span>'
-      +'<div class="emp-mi-t"><b>'+empE(q.d.nom)+(q.d.bonus?' <i>bonus</i>':'')+'</b><em>'+empE(q.d.quoi)+'</em>'
-      +(pr&&!fait?'<i class="emp-db-b"><i style="--w:'+Math.min(100,pr[0]/pr[1]*100).toFixed(1)+'%"></i></i>':'')+'<span class="emp-mi-g">+'+q.d.xp+' XP · +'+q.d.or+' or</span></div>'
-      +'<div class="emp-mi-d">'+etat+aller+'</div></div>';
-  };
-  var droite='<div class="emp-mi-score">'+empAnneau(compte.length?faites/compte.length*100:0,faites&&faites===compte.length?'g':'')+'<span><b>'+faites+' / '+compte.length+'</b><em>aujourd’hui</em></span></div>';
-  var corps='<div class="emp-mis"><div><div class="emp-lab">Aujourd’hui<em>tes habitudes de trader</em></div>'+J.map(ligne).join('')+'</div>'
-    +'<div><div class="emp-lab">Cette semaine<em>du lundi au dimanche</em></div>'+W.map(ligne).join('')+'</div></div>'
-    +'<p class="emp-pl-note">Les missions récompensent tes habitudes, jamais le risque : rien ne te demande de trader plus.'+(D.misMonde?' '+empPl(D.misMonde,'autre mission t’attend','autres missions t’attendent')+' dans l’empire aujourd’hui.':'')+'</p>';
-  return empPlaque('emp-mis','Missions','cible','Les missions du jour','De l’XP et de l’or pour ton empire',corps,droite);
-}
-function empChroniqueHTML(D){
-  var M=D.M;if(!M||!M.evts||!M.evts.length)return '';
-  var LIB={'c-actif':['chantier','Chantier ouvert',''],'f-actif':['edifice','Financé ouvert','g'],'c-valide':['drapeau','Challenge validé','g'],
-    'c-crame':['ruine','Compte tombé','r'],'f-crame':['ruine','Financé tombé','r'],'f-payout':['payout','Payout','g']};
-  var E=M.evts.slice().reverse(), vus=E.slice(0,EMP.chron?60:8);
-  var nomDeC=function(ev){if(ev.c){try{return typeof nomDe==='function'?nomDe(ev.c.cle)||ev.c.nom:ev.c.nom}catch(_){return ev.c.nom}}
-    return ev.terr!=null&&M.terrs[ev.terr]?(ev.terr?M.terrs[ev.terr].nom:'Sans prop firm'):'Le Trésor'};
-  // La frise : les douze derniers mois, ce qui s'est bâti (vert) et ce qui est tombé (rouge).
-  var mois=[], auj=new Date(D.auj+'T12:00:00');
-  for(var i=11;i>=0;i--){var d=new Date(auj.getFullYear(),auj.getMonth()-i,1);mois.push({k:d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2),l:d.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),g:0,r:0})}
-  M.evts.forEach(function(ev){var m=mois.find(function(x){return x.k===String(ev.date).slice(0,7)});if(!m)return;var t=(LIB[ev.k]||[])[2];if(t==='g')m.g++;else if(t==='r')m.r++});
-  var mx=Math.max.apply(null,mois.map(function(m){return Math.max(m.g,m.r)}).concat([1]));
-  var frise='<div class="emp-fr" data-carre aria-hidden="true">'+mois.map(function(m,i){return '<div class="emp-fr-m" style="--n:'+i+'" data-tip="'+empE(m.l+' : '+m.g+' victoire'+(m.g>1?'s':'')+' · '+m.r+' chute'+(m.r>1?'s':''))+'">'
-    +'<span class="g"><i style="--h:'+(m.g/mx*100).toFixed(1)+'%"></i></span><span class="r"><i style="--h:'+(m.r/mx*100).toFixed(1)+'%"></i></span><em>'+m.l+'</em></div>'}).join('')+'</div>';
-  var tg=mois.reduce(function(s2,m){return s2+m.g},0), tr=mois.reduce(function(s2,m){return s2+m.r},0);
-  frise='<div class="emp-fr-w">'+frise+'<div class="emp-fr-leg"><span class="g"><i></i>'+empPl(tg,'victoire')+'<em>validés, financés ouverts, payouts</em></span>'
-    +'<span class="r"><i></i>'+empPl(tr,'chute')+'<em>comptes tombés</em></span><span class="emp-fr-sur">sur les 12 derniers mois</span></div></div>';
-  var liste='<ol class="emp-ch">'+vus.map(function(ev,i){
-    var L=LIB[ev.k]||['etoile','Événement',''], cpt=ev.c&&ev.c.cle;
-    var t='<span class="emp-ch-i '+L[2]+'">'+empIco(L[0])+'</span><span class="emp-ch-t"><b>'+L[1]+(ev.k==='f-payout'&&ev.montant?' <span class="hausse">'+empM(ev.montant)+'</span>':'')+'</b><em>'+empE(nomDeC(ev))+'</em></span><time>'+empDate(ev.date,true)+'</time>';
-    return '<li style="--n:'+Math.min(i,12)+'">'+(cpt?'<button type="button" class="emp-ch-l" data-cpt="'+empE(cpt)+'">'+t+'</button>':'<div class="emp-ch-l">'+t+'</div>')+'</li>'}).join('')+'</ol>';
-  var b=E.length>8?'<button type="button" class="emp-b2 emp-b-pt" data-emp="chron">'+(EMP.chron?'Replier':'Toute la chronique ('+E.length+')')+'</button>':'';
-  return empPlaque('emp-chron','Chronique','plume','La chronique','Ce qui s’est passé dans ton empire, du plus récent au plus ancien',
-    '<div class="emp-chg">'+frise+liste+'</div>'+(b?'<div class="emp-pl-pied">'+b+'</div>':''));
-}
-function empPremiersPasHTML(){
-  var E=[['chantier','Ouvre un compte','Un challenge devient un chantier sur la ligne d’horizon : il monte avec ton objectif.'],
-    ['drapeau','Valide-le','Le chantier devient un édifice et ton drapeau flotte sur la terre de sa prop firm.'],
-    ['payout','Encaisse un payout','Chaque payout rentre au Trésor et fait monter ton niveau.'],
-    ['bouclier','Tiens tes règles','L’équation, la Discipline et le bilan du soir remplissent tes missions.']];
-  return empPlaque('emp-pas','','etoile','Comment l’empire grandit','Quatre gestes, et la cité se bâtit toute seule',
-    '<div class="emp-pas">'+E.map(function(e,i){return '<div class="emp-pa" style="--n:'+i+'"><span class="emp-pa-n">0'+(i+1)+'</span><span class="emp-pl-i">'+empIco(e[0])+'</span><b>'+e[1]+'</b><em>'+e[2]+'</em></div>'}).join('')+'</div>');
+  return empSec('emp-deb','À débloquer','Tes personnages et ton niveau suivent ton vrai parcours',
+    '<div class="emp-db">'+(g?'<div class="emp-db-c">'+g+'</div>':'')+(d?'<div class="emp-db-c">'+d+'</div>':'')+'</div>');
 }
 
-/* ══ 4. Le rendu ══ */
+/* ══ 8. La chronique : les douze derniers mois, puis les événements ══ */
+function empChroniqueHTML(D){
+  var M=D.M;if(!M||!M.evts||!M.evts.length)return '';
+  var LIB={'c-actif':['Chantier ouvert',''],'f-actif':['Financé ouvert','g'],'c-valide':['Challenge validé','g'],
+    'c-crame':['Compte tombé','r'],'f-crame':['Financé tombé','r'],'f-payout':['Payout','g']};
+  var E=M.evts.slice().reverse(), vus=E.slice(0,EMP.chron?60:8), an=String(D.auj).slice(0,4);
+  var nomDeC=function(ev){if(ev.c){try{return typeof nomDe==='function'?nomDe(ev.c.cle)||ev.c.nom:ev.c.nom}catch(_){return ev.c.nom}}
+    return ev.terr!=null&&M.terrs[ev.terr]?(ev.terr?M.terrs[ev.terr].nom:'Sans prop firm'):'Le Trésor'};
+  // Les douze derniers mois : ce qui s'est bâti (au-dessus, en vert) et ce qui est tombé (en dessous, en rouge).
+  var mois=[], auj=new Date(D.auj+'T12:00:00');
+  for(var i=11;i>=0;i--){var dm=new Date(auj.getFullYear(),auj.getMonth()-i,1);mois.push({k:dm.getFullYear()+'-'+('0'+(dm.getMonth()+1)).slice(-2),l:dm.toLocaleDateString('fr-FR',{month:'short'}).replace('.',''),g:0,r:0})}
+  M.evts.forEach(function(ev){var m=mois.find(function(x){return x.k===String(ev.date).slice(0,7)});if(!m)return;var t=(LIB[ev.k]||[])[1];if(t==='g')m.g++;else if(t==='r')m.r++});
+  var mg=Math.max.apply(null,mois.map(function(m){return m.g})), mr=Math.max.apply(null,mois.map(function(m){return m.r}));
+  var tg=mois.reduce(function(s2,m){return s2+m.g},0), tr=mois.reduce(function(s2,m){return s2+m.r},0);
+  // Une même échelle au-dessus et en dessous de la ligne de zéro : chaque moitié est haute comme son plus grand mois.
+  var lignes='grid-template-rows:'+Math.max(mg,.0001)+'fr '+mr+'fr 22px';
+  var frise=tg+tr?'<div class="emp-fr" data-carre role="img" aria-label="'+empE('Sur les 12 derniers mois : '+empPl(tg,'victoire')+', '+empPl(tr,'chute')+'.')+'">'
+    +mois.map(function(m,i){return '<div class="emp-fr-m" style="--n:'+i+';'+lignes+'" data-tip="'+empE(m.l+' : '+empPl(m.g,'victoire')+' · '+empPl(m.r,'chute'))+'">'
+      +'<span class="g">'+(m.g?'<i style="--h:'+(m.g/mg*100).toFixed(1)+'%"></i>':'')+'</span>'
+      +'<span class="r">'+(m.r?'<i style="--h:'+(m.r/mr*100).toFixed(1)+'%"></i>':'')+'</span><em>'+m.l+'</em></div>'}).join('')+'</div>'
+    +'<div class="emp-fr-leg"><span><i class="g" aria-hidden="true"></i><b>'+empPl(tg,'victoire')+'</b><em>validés, financés ouverts, payouts</em></span>'
+    +'<span><i class="r" aria-hidden="true"></i><b>'+empPl(tr,'chute')+'</b><em>comptes tombés</em></span></div>'
+    :'<p class="emp-fr-vide">Rien ne s’est passé dans ton empire ces douze derniers mois.</p>';
+  // Les temps forts : le premier édifice, le meilleur mois, le plus gros payout, le mois le plus dur.
+  var nomMois=function(k){var d=new Date(k+'-01T12:00:00');return isNaN(d)?k:d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+  var forts=[], c0=D.C.filter(function(c){return c.ne})[0];
+  if(c0)forts.push(['hammer','Le premier édifice',empE(c0.nom),empDate(c0.ne,true),c0.n]);
+  var mb=null, md=null;mois.forEach(function(m){if(m.g&&(!mb||m.g>mb.g))mb=m;if(m.r&&(!md||m.r>md.r))md=m});
+  if(mb)forts.push(['chart_bar','Le meilleur mois',empPl(mb.g,'victoire'),nomMois(mb.k)]);
+  var pg=null;(M.payouts||[]).forEach(function(p){if(p.montant>0&&(!pg||p.montant>pg.montant))pg=p});
+  if(pg)forts.push(['money_dollar_circle','Le plus gros payout',empE(pg.compte?pg.compte.nom:pg.terr!=null&&M.terrs[pg.terr]?M.terrs[pg.terr].nom:'Le Trésor')+(pg.date?' · '+empDate(pg.date,true):''),
+    '<b class="hausse">+'+empM(pg.montant)+'</b>',pg.compte&&pg.compte.cle]);
+  if(md)forts.push(['exclamationmark_triangle','Le mois le plus dur',empPl(md.r,'chute'),nomMois(md.k)]);
+  var fortsHTML=forts.length?empGr({titre:'Les temps forts',corps:forts.map(function(f){
+    var t='<span class="ap-tu">'+empSF(f[0])+'</span><span class="ap-li-t"><b>'+f[1]+'</b><em>'+f[2]+'</em></span><span class="ap-li-v">'+f[3]+'</span>';
+    return f[4]?'<button type="button" class="ap-li emp-fo" data-cpt="'+empE(f[4])+'">'+t+empSF('chevron_right','ap-li-ch')+'</button>':'<div class="ap-li emp-fo">'+t+'</div>'}).join('')}):'';
+  var liste='<ol class="emp-ch">'+vus.map(function(ev){
+    var L=LIB[ev.k]||['Événement',''], cpt=ev.c&&ev.c.cle, y=String(ev.date||'').slice(0,4);
+    var sous=empE(nomDeC(ev))+(y&&y!==an?' · '+y:'');
+    var val=ev.k==='f-payout'&&ev.montant?'<span class="ap-li-v"><b class="hausse">+'+empM(ev.montant)+'</b></span>':'';
+    var t=empPage(ev.date)+'<span class="ap-li-t"><b>'+L[0]+'</b><em>'+sous+'</em></span>'+val;
+    return '<li>'+(cpt?'<button type="button" class="ap-li emp-ch-l" data-cpt="'+empE(cpt)+'" aria-label="'+empE(L[0]+(val?' de '+empM(ev.montant):'')+', '+nomDeC(ev)+', '+empDate(ev.date,true))+'">'+t+empSF('chevron_right','ap-li-ch')+'</button>'
+      :'<div class="ap-li emp-ch-l">'+t+'</div>')+'</li>'}).join('')+'</ol>'
+    +(E.length>8?empPlus('chron',EMP.chron,'Toute la chronique ('+E.length+')'):'');
+  return empSec('emp-chron','La chronique','Ce qui s’est passé dans ton empire, du plus récent au plus ancien',
+    '<div class="emp-chg"><div class="emp-chg-c">'+empGr({titre:'Les 12 derniers mois',droite:'victoires et chutes',bcls:'emp-fr-b',corps:frise})+fortsHTML+'</div>'
+    +empGr({titre:'Les derniers événements',droite:EMP.chron&&E.length>60?'les 60 plus récents sur '+E.length:empPl(E.length,'événement'),corps:liste})+'</div>');
+}
+/* Le compte neuf : comment l'empire grandit, en quatre gestes. */
+function empPremiersPasHTML(){
+  var E=[['hammer','Ouvre un compte','Un challenge devient un chantier sur ta ligne d’horizon : il monte avec ton objectif.'],
+    ['flag','Valide-le','Le chantier devient un édifice, et la terre de sa prop firm s’agrandit.'],
+    ['money_dollar_circle','Encaisse un payout','Chaque payout rentre au Trésor et fait monter ton niveau.'],
+    ['checkmark_shield','Tiens tes règles','L’équation, la Discipline et le bilan du soir remplissent tes missions.']];
+  return empSec('emp-pas','Comment l’empire grandit','Quatre gestes, et la cité se bâtit toute seule',
+    empGr({titre:'Tes premiers pas',corps:E.map(function(e){return '<div class="ap-li emp-pa"><span class="ap-tu">'+empSF(e[0])+'</span><span class="ap-li-t"><b>'+e[1]+'</b><em>'+e[2]+'</em></span></div>'}).join('')}));
+}
+
+/* ══ 9. Le rendu ══ */
 function empRendre(){
   var h=document.getElementById('emp');
   if(!h){var v=document.querySelector('#view-empire .container');if(!v)return;h=document.createElement('div');h.id='emp';h.setAttribute('data-casse','non');v.appendChild(h)}
@@ -355,25 +428,33 @@ function empRendre(){
   var orph=document.querySelector('body > #mapx-scene');if(orph)orph.remove();
   document.body.classList.remove('mapx-verrou');
   if(typeof MAPX!=='undefined')MAPX=null;
-  var D=empDonnees();
-  h.innerHTML='<header class="emp-tete"><span>Ma progression</span><h1>Empire</h1><p>Ton parcours de trader, bâti pierre par pierre : chaque compte, chaque payout, chaque règle tenue.</p></header>'
-    +empSalleHTML(D)
-    +(D.vide?empPremiersPasHTML()+empDeblocHTML(D):empCiteHTML(D)+empMissionsHTML(D)+empTerresHTML(D)+empDeblocHTML(D)+empChroniqueHTML(D));
+  var entree=!!window.empEntree&&!empCalme();window.empEntree=false;
+  EMP.cap=empCap(h);
+  var D=empDonnees();D.anim=entree;EMP.nC=D.C.length;
+  clearTimeout(h._empT);h.classList.toggle('emp-entree',entree);
+  // (la typographie française : une espace insécable avant « : », « ? », « ! » et dans les guillemets)
+  h.innerHTML=(empTeteHTML()+empHeroHTML(D)+empChiffresHTML(D)
+    +(D.vide?empPremiersPasHTML()+empDeblocHTML(D):empCiteHTML(D)+empMissionsHTML(D)+empTerresHTML(D)+empDeblocHTML(D)+empChroniqueHTML(D)))
+    .replace(/ ([:?!»])/g,' $1').replace(/« /g,'« ');
   empLier(h);
-  var entree=!!window.empEntree;window.empEntree=false;
-  if(entree&&!empCalme())empAnimer(h);
-  else{clearTimeout(h._empT);h.classList.remove('emp-entree')}
+  if(entree)empAnimer(h);
   EMP.der=Date.now();
 }
 function empLier(h){
-  var s=document.getElementById('emp-salle');
-  if(s)s.onpointermove=function(e){var r=s.getBoundingClientRect();s.style.setProperty('--mx',((e.clientX-r.left)/r.width).toFixed(3));s.style.setProperty('--my',((e.clientY-r.top)/r.height).toFixed(3))};
   h.onclick=function(e){
     var b=e.target.closest('[data-cpt],[data-emp],[data-aller]');if(!b||!h.contains(b))return;
     if(b.dataset.cpt!=null)return empOuvrir(b.dataset.cpt);
     if(b.dataset.aller)return empAller(b.dataset.aller);
-    if(b.dataset.emp==='chron'){EMP.chron=!EMP.chron;empRendre();var c=document.getElementById('emp-chron');if(c&&!EMP.chron)c.scrollIntoView({block:'nearest'})}
-    else if(b.dataset.emp==='terres'){EMP.terres=!EMP.terres;empRendre()}
+    var k=b.dataset.emp;if(!k)return;
+    if(k==='chron')EMP.chron=!EMP.chron;
+    else if(k==='terres')EMP.terres=!EMP.terres;
+    else if(k.indexOf('l-')===0)EMP.ouv[k.slice(2)]=!EMP.ouv[k.slice(2)];
+    else return;
+    // Replier ramène la liste à l'écran ; le focus revient sur la même ligne (le clavier ne se perd pas).
+    var ouvert=b.getAttribute('aria-expanded')==='true';
+    empRendre();
+    var nb=h.querySelector('[data-emp="'+k+'"]');
+    if(nb){try{nb.focus({preventScroll:true})}catch(_){}if(ouvert){var gr=nb.closest('.ap-gr');if(gr&&gr.getBoundingClientRect().top<0)gr.scrollIntoView({block:'start'})}}
   };
 }
 function empOuvrir(n){
@@ -391,17 +472,17 @@ function empAller(k){
     else if(k==='compta'&&typeof switchView==='function')switchView('compta-global');
   }catch(e){console.warn('empire',e)}
 }
-/* L'arrivée : mot qui se resserre, sol qui se pose, édifices qui montent, barres qui poussent, chiffres qui comptent. */
+/* L'arrivée, à la manière d'Apple : les cartes montent en fondu, les anneaux se tracent, les pistes se remplissent, les
+   édifices poussent, les chiffres comptent. Seulement en entrant dans la page ; rien en mouvement réduit. */
 function empAnimer(h){
-  h.classList.remove('emp-entree');void h.offsetWidth;h.classList.add('emp-entree');
-  clearTimeout(h._empT);h._empT=setTimeout(function(){h.classList.remove('emp-entree')},3200);
+  h._empT=setTimeout(function(){h.classList.remove('emp-entree')},2600);
   var H=window.innerHeight;
-  h.querySelectorAll('[data-v]').forEach(function(el,i){var r=el.getBoundingClientRect();if(r.top<H+60)empCompter(el,Math.min(i,10)*50+150)});
+  h.querySelectorAll('[data-v]').forEach(function(el,i){var r=el.getBoundingClientRect();if(r.top<H+60)empCompter(el,Math.min(i,10)*45+120)});
 }
 function empCompter(el,delai){
   var v=+el.dataset.v||0;if(Math.abs(v)<2)return;
-  var f=el.dataset.f, fin=el.textContent, t0=0, Du=1100;
-  var fmt=function(x){return f==='m'?empM(x):f==='s'?empS(x):empNb(x)};
+  var f=el.dataset.f, fin=el.textContent, t0=0, Du=1000;
+  var fmt=function(x){return f==='m'?empM(x):f==='s'?empS(x):f==='p'?Math.round(x)+' %':empNb(x)};
   el.textContent=fmt(0);
   setTimeout(function(){requestAnimationFrame(function pas(t){
     if(!el.isConnected)return;
@@ -411,7 +492,7 @@ function empCompter(el,delai){
   })},delai||0);
 }
 
-/* ══ 5. Le branchement : renderEmpire est remplacé dans le nouveau design ; l'ancien thème garde la carte. ══ */
+/* ══ 10. Le branchement : renderEmpire est remplacé dans le nouveau design ; l'ancien thème garde la carte. ══ */
 (function(){
   var oR=window.renderEmpire, oS=window.switchView;
   if(typeof oR==='function')window.renderEmpire=function(){
@@ -432,4 +513,9 @@ function empCompter(el,delai){
   // En sortant du monde, la page se remet à jour (missions remplies, XP et or gagnés là-bas).
   try{if(typeof MD_CROCHETS==='object'&&MD_CROCHETS&&Array.isArray(MD_CROCHETS.fermer))MD_CROCHETS.fermer.push(function(){
     setTimeout(function(){try{if(empV2()&&typeof currentView!=='undefined'&&currentView==='empire')empRendre()}catch(_){}},60)})}catch(_){}
+  // La ligne d'horizon suit la largeur : si elle n'en montre plus le même nombre, la page se redessine.
+  var rzT=0;addEventListener('resize',function(){clearTimeout(rzT);rzT=setTimeout(function(){
+    try{if(!empV2()||typeof currentView==='undefined'||currentView!=='empire')return;
+      var h=document.getElementById('emp');if(!h||!h.firstChild)return;
+      var c=empCap(h);if(c!==EMP.cap&&EMP.nC>Math.min(c,EMP.cap))empRendre()}catch(_){}},220)});
 })();

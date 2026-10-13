@@ -204,9 +204,6 @@ html.v2 :is(:is(#obj,#obj-acc) .obj-h.reussi,.obj-leg i.reussi
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important}
 html.v2 :is(:is(#obj,#obj-acc) .obj-h.manque,.obj-leg i.manque
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important}
-/* l'Empire : la légende « payé » */
-html.v2 :is(#emp .k-paye i
-,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--ve-p)!important}
 
 /* ── 5. Les graphiques en SVG ── */
 /* les barres : pleines, sans trait */
@@ -247,7 +244,7 @@ html.v2 :is(#view-admin .adm-sp path,#view-admin .adm-sp.in path
    à l'opacité d'origine (à .55, c'est exactement le liseré de la carte certificat) */
 html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,#account-page-host .modal-body.cpd-on.t-pos .cpd,
   .account-card.cpt-c.t-vide,#modal-hero.cpt-fh.t-vide,.cpt-l.t-vide,#account-page-host .modal-body.cpd-on.t-vide .cpd,
-  #acc2 .a2-ca:not(.neg):not(.li):not(.nul):not(.plus):not(.ajout),#emp-cite,#emp-terres
+  #acc2 .a2-ca:not(.neg):not(.li):not(.nul):not(.plus):not(.ajout)
 ,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
 /* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
 html.v2 :is(#mt-lance .mt-l-i
@@ -314,7 +311,7 @@ html.v2 :is(#modal-hero.cpt-fh:not(.t-neg):not(.t-li):not(.t-nul):not(.t-off) .c
 html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.kal-j-r circle.v,
   #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ring.fi circle.pt,
   .dsc-anneau .arc,.dsc-mi .arc,.obj-anneau:not(.rate) .obj-an .arc,.obj-carte:not(.retard):not(.mal) .obj-ca .arc,.obj-ap-i:not(.mal) .obj-ap-an .arc,
-  .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
+  .dc2-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
   .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#30D158" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#30D158" i],.v7-ring circle[stroke="#30D158" i]
 ,#vc#vc#vc#vc){stroke:var(--ve-an)!important;filter:none!important}
 /* les médaillons des repères (accueil) : la bague de crans */
@@ -337,7 +334,7 @@ html.v2 :is(.cpf-zone .cpf-ring.bas b,.cpf-zone .cpf-notes .bas .cpx-nt b
    de son bloc ; un compteur ou une étiquette devient du verre sombre au texte clair. Restent blancs : la marque, les
    boutons des interrupteurs, les médailles d'argent, les identités en argent (une famille de l'équation, une catégorie). ── */
 /* barres et traits du comparateur et des guides (commission, contrats, frise, drawdown dessiné, horloge, crans du face-à-face) */
-html.v2 :is(.cpf-comm i.cpx-bw,.cpx-ctr-b u.cpx-bw,#st2 .st2-prog>i,#emp .emp-li-b>i,#emp .emp-db-b>i
+html.v2 :is(.cpf-comm i.cpx-bw,.cpx-ctr-b u.cpx-bw,#st2 .st2-prog>i
 ,#vc#vc#vc#vc){background:var(--vb-f)!important;background-image:none!important;box-shadow:none!important}
 html.v2 :is(.cpx-cw-sc u.on
 ,#vc#vc#vc#vc){background:var(--ch-v)!important;background-image:none!important}
@@ -367,8 +364,6 @@ html.v2 :is(#st2 .st2-pf-leg span.y
 ,#vc#vc#vc#vc)::before{background:var(--ch-lv)!important}
 /* les points « en direct » : vert profond dense ; la tête de la barre du boss et le curseur du parcours : pleins,
    cerclés de la plaque (« plus d'effet transparent sur les curseurs ») */
-html.v2 :is(#emp .emp-live
-,#vc#vc#vc#vc){background:var(--ve-p)!important;box-shadow:0 0 8px rgba(48,209,88,.5)!important}
 html.v2 :is(.ab-hp>i.ab-hp-t
 ,#vc#vc#vc#vc){background:var(--ch-lv)!important;box-shadow:0 0 0 2px #141416!important}
 html.v2 :is(.cpt-pc>i.cpt-pc-v
@@ -425,14 +420,12 @@ html.v2 :is(
   #account-page-host .cpd-jg-portee .cpt-ic,#account-page-host .cpd-jg-ok,#account-page-host .cpd-sens.l,#account-page-host .cpd-sens.s,
   #account-page-host .cpd-ds .dm.po,#account-page-host .cpd-ds-cal em,#account-page-host .day-st-btn.ok.active,
   #view-sim .pf2-step>button,
-  #emp .emp-te :is(.emp-te-net,.hausse,.baisse),#emp .emp-col :is(.hausse,.baisse),#emp .emp-col-h strong,#emp .emp-mi-i,#emp .emp-ch-i,#emp .emp-col-i,
   #cm .cm-serie svg,
   .cpf-zone .cpf-alert.bad b,.cpf-zone .cpf-alert.ok b,.cpf-zone .cpf-pc .ok b,.cpf-zone .cpf-pc .bad b,.cpf-zone .cpf-pc .ok svg,.cpf-zone .cpf-pc .bad svg,
   #view-comparateur .ok>svg.cpx-gi,#view-comparateur .bad>svg.cpx-gi,.cpf-zone .cpx-gc-v .cpx-ic,
   #eq .eq-etat.n2,#eq .eq-n.n2.on,#eq .eq-n.n2.on span,
   #vt-host .a2-ce>b,#acc2 .a2-ce>b,
   #cp-g .cp-stp:is(.paye,.valide),#cp-g .cp-stp:is(.paye,.valide) :is(svg,span),#cp-m .cp-stp:is(.paye,.valide),#cp-m .cp-stp:is(.paye,.valide) :is(svg,span),
-  #emp .emp-db-pas span.ok,#emp .emp-db-pas span.ok svg,
   #view-comparateur :is(.ok,.bad)>i svg.cpx-gi,.cpf-zone :is(.ok,.bad)>i svg.cpx-gi
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* « Mode boss », posé dans sa zone teintée : un gris clair */
