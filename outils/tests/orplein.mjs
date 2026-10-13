@@ -14,6 +14,9 @@ const etats=[['accueil',"switchView('home')"],['accueil 1 compte',"switchView('h
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
  ['fiche',"openAccountPage(Object.keys(getUserData().accounts)[0])"],['assistant',"addAccount()"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['disc cfg',"switchView('risk');dscCfgOuvrir()"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],['mode trading',"mtOuvrir()"],['profil',"openSettings()"]];
+// Le Mode Trading : la bibliothèque, puis des blocs qui en viennent.
+etats.push(['mode trading bibliothèque',"mtOuvrir();mtBibOuvrir()"]);
+etats.push(['mode trading blocs ajoutés',"mtOuvrir();['vix','cpi','fg','secteurs','relatif','ndxlg'].forEach(function(i){mtBibAjouter(i)})"]);
 // L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
 etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS]);
 const tout={};

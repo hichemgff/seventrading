@@ -960,9 +960,11 @@ masqué et la ligne du briefing qui y mène ; tout en découle (`--mt-ct` texte 
 haut, lueur dans le coin, tuile de l'icône, titres des sous-parties, poignée, coins de redimensionnement, barre de
 défilement, pointillés de Personnaliser, onglet choisi dans l'en-tête. Palette : **briefing argent `#DCDFE5`** (30 %),
 **chrono violet `#A852F1`** (68 %), **comptes magenta `#FD6CD4`** (47 %), **discipline lavande `#C2B5FD`** (37 %), **fil
-orange `#F87103`** (52 %), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **taux vieux rose framboise
-`#A96A82`** (68 % ; la dernière teinte libre : ΔE ≥ 19 avec tous les blocs et le rouge), **poids lourds bleu
-`#4F76E2`** (68 %), **carte acier `#8990A3`** (54 %) — CIEDE2000 ≥ 18 entre deux blocs (OKLab ≥ 0,09), aucun voisin de la
+orange `#F87103`** (52 %), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **la Fed vieux rose
+framboise `#A96A82`** (68 %, la teinte des taux d'autrefois), **les obligations US sépia `#9E7E60`** (60 % ; le papier des
+titres du Trésor, la seule teinte encore libre hors des verts et des cyans : ΔE ≥ 20,7 avec tous les blocs et les états,
+OKLab 0,086 avec la Fed, contour 3,06:1), **poids lourds bleu
+`#4F76E2`** (68 %), **carte acier `#8990A3`** (54 %) — CIEDE2000 ≥ 18 entre deux blocs (OKLab ≥ 0,08), aucun voisin de la
 disposition par défaut sous 18 ; ni vert des gains, ni rouge des pertes, ni ambre / or, ni turquoise ; teintes à ≥ 4,5:1
 sur la plaque, contours réglés bloc par bloc à ~3,1:1. Le texte courant reste blanc / gris ; les états gardent leurs
 couleurs (ambre / rouge des alertes, chiffre qui tombe ambre au-dessus / bleu clair en dessous, vert / rouge des P&L) ;
@@ -975,8 +977,9 @@ hausse ») ; corps 13,5, méta 12, étiquettes 11,5, chiffres Geist alignés, es
 chaque bloc est un conteneur (`container-type`, `mtb`) : son contenu suit **sa** largeur (comptes en 2 × 2 sous 440 px,
 niveaux côte à côte dès 600, colonnes du tableau qui se retirent). Disposition par défaut (`MT_DEF`, Rétablir) : Mur =
 le briefing en bandeau sur toute la largeur, puis chrono (et son calendrier) + niveaux + mouvement | comptes + discipline +
-poids lourds | fil + taux + carte ; Colonne = chrono, briefing, comptes, discipline, fil, taux, niveaux, mouvement (poids
-lourds et carte masqués). **Piège** : la couche v2 neutralise les `box-shadow` dans la salle (`none` partout) — un repère
+poids lourds + carte | fil + obligations + Fed ; Colonne = chrono, briefing, comptes, discipline, fil, obligations, Fed,
+niveaux, mouvement (poids lourds et carte masqués). Une ancienne disposition avec « Les taux » (`taux`) devient la Fed à sa
+place et les obligations juste dessous (masqué : les deux, `mtDispoPropre`). **Piège** : la couche v2 neutralise les `box-shadow` dans la salle (`none` partout) — un repère
 visuel (barre, anneau, cadre) passe par une bordure ou un pseudo-élément, jamais par une ombre.
 Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** — une vraie synthèse : une phrase-titre neutre (le jour, les
 annonces fortes, le mouvement attendu) puis les **cinq choses qui comptent maintenant** (`mtB_briefing`, de la plus
@@ -1025,18 +1028,27 @@ s'allume) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plu
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
 Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
-`NASDAQ100`) ; **les taux américains** (`mtB_taux`, demande de l'utilisateur ; Fed et obligations côte à côte dès 700 px) —
-**la Fed** : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
+`NASDAQ100`) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
+US fais-moi une section à part ») —
+**la Fed** (`mtB_fed`, framboise ; `mtFedProbaHTML` et `mtFedTrajHTML`, repris par la bibliothèque) : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
 l'issue la plus probable en grand et hier, baisse / statu quo / hausse en barre neutre (gris bleuté, blanc, couleur du bloc :
 une baisse n'est ni un gain ni une perte), la distribution par fourchette (« actuelle » marquée, écart avec hier en points),
 **la trajectoire attendue** (marches du taux implicite sur la bande de la fourchette, puis réunion par réunion : taux
 attendu, écart depuis aujourd'hui en pb, issue la plus probable), et la mention **« Estimation Minotor d'après les contrats
-fed funds (méthode FedWatch) »** — pas l'outil du CME ; **les obligations US** : 2, 10 et 30 ans, variation en points de base
-depuis la clôture d'avant (▲ / ▼, neutre), courbe du jour au pas de 15 min avec la clôture d'avant en pointillé, pentes 2 – 10
-et 10 – 30 ans (« se pentifie » / « s'aplatit », **courbe inversée** en ambre), petite courbe des taux (maintenant et la
-veille), retard dit (« différé ~N min », « marché fermé · dernière séance ven. 9 oct. », « clôture du Trésor »). Pastille :
-« Fed 28 oct. · 14 j 5 h ». Le briefing cite la Fed quand la réunion approche, le 10 ans quand il bouge, l'inversion
-(`mtTauxBrief`). Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
+fed funds (méthode FedWatch) »** — pas l'outil du CME ; pastille : « Fed 28 oct. · 14 j 5 h ». **Les obligations US**
+(`mtB_oblig`, sépia ; côte à côte dès 720 px de bloc) : **3 mois, 2, 5, 10 et 30 ans** — niveau, variation en points de
+base depuis la clôture d'avant (▲ / ▼, jamais vert ni rouge : un taux qui monte n'est ni un gain ni une perte), courbe du
+jour au pas de 15 min avec la clôture d'avant en pointillé ; chaque ligne est un bouton radio (`mtOblChoisir`, flèches) qui
+met l'échéance dans **le graphique d'historique** (Lightweight Charts, à la couleur du bloc, réticule, légende sous le
+réticule ; périodes **1 J / 5 J** — la séance et cinq séances, MarketWatch — puis **1 M / 6 M / 1 A / 5 A** — clôtures du
+Trésor, cinq ans en semaines, prolongées par la séance en cours ; `pref.obl = {k, per}`) ; **la courbe des taux** de 3 mois à
+30 ans (`mtOblCourbeHTML` : la dernière clôture publiée en blanc, un mois plus tôt en tirets sépia, un an plus tôt en
+pointillés gris, les cinq échéances en séance en ronds creux ; au survol, les valeurs de l'échéance, `mtCbSurvol`) ; **les
+pentes** 2 – 10, 10 – 30 et 3 mois – 10 ans (niveau, « se pentifie » / « s'aplatit », historique d'un an en SVG maison avec
+le zéro, la part sous zéro éclairée d'ambre ; **courbe inversée** en ambre) ; retard dit en pastille (« Différé ~N min »,
+« Marché fermé · mar. 13 oct. », « Clôture du Trésor du 9 oct. ») et en pied (sources, dernière séance publiée). Redessiné
+seulement quand une donnée change (`MT.oblSig` : le graphique garde son réticule). Le briefing cite la Fed quand la réunion
+approche (`mtFedBrief`), le 10 ans quand il bouge et l'inversion (`mtOblBrief`), chacun dans sa couleur. Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
 visible partout ; mouvement réduit : rien ne bouge.
 **Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
 officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
@@ -1051,13 +1063,17 @@ prix, la fourchette et le taux effectif de la Fed de New York (sinon FRED), les 
 — gardées un jour, secours `FOMC_SECOURS` relu le 12 octobre 2026 — ; méthode FedWatch : un mois sans réunion donne le
 taux de départ et d'arrivée, un mois de réunion (décision le jour d) : taux du mois = d/N × départ + (N − d)/N × arrivée,
 l'arrivée = le mois suivant s'il n'a pas de réunion, puis l'arbre en crans de 25 pb (`fedwatch`, `chaine`, `arbre`), la
-veille avec les clôtures d'avant ; `q=oblig`, CDN 60 s : les séries des graphiques de MarketWatch — non documentées, jeton
+veille avec les clôtures d'avant ; `q=oblig`, CDN 60 s : les séries des graphiques de MarketWatch (3 mois, 2, 5, 10, 30 ans ;
+`s` la séance, `s5` cinq séances) — non documentées, jeton
 public de leurs pages : vérifier leurs conditions avant d'ouvrir à tous —, séance close à 17 h à New York ; sinon Yahoo
-`^TNX` / `^TYX` et la courbe du Trésor pour le 2 ans ; en dernier recours la courbe du Trésor (clôtures) ; CNBC refuse les
-appels serveur (403)),
+`^IRX` / `^FVX` / `^TNX` / `^TYX` et la courbe du Trésor pour le 2 ans ; en dernier recours la courbe du Trésor (clôtures) ;
+`q=histo&p=1A|5A`, CDN 3 h : la courbe du Trésor (un CSV par année, l'année close gardée un jour ; cinq ans en semaines)
+et la courbe entière à la dernière séance, un mois et un an plus tôt (`histoLire`) ; CNBC refuse les appels serveur (403)),
 `api/marche.js` (`q=cotes` 30 s, `q=niveaux` 2 min — même source que `api/bougies.js`, ~10 min de retard sur les
-futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+futures —, `q=resultats` 6 h, calendrier de Nasdaq ; `q=ndx` 60 s : le Nasdaq 100 entier de l'API publique de Nasdaq,
+non documentée — noms courts `nomCourt` — ; `q=resultats100` 6 h : les publications des 100 sur dix séances), `api/serie.js`
+et `api/macro.js` (la bibliothèque, ci-dessous). Injecté par `python3 outils/comparateur/injecte.py`
+(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
 `api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
 York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
 2026 et 2027 de la page du FOMC).
@@ -1129,6 +1145,47 @@ wow, **tout visuel** (ni son ni vibration) :
   (`MT_MOMENTS`) ; le fil FinancialJuice relu toutes les 5 s pendant l'attente d'un chiffre (vérifier leurs conditions).
 - Couleurs : le plan du jour (vert / ambre / rouge) et le filet du titre en grand sont en **couleur pleine** (jamais de
   dégradé sur le vert ou le rouge) ; seuls le voile du compte à rebours et les halos d'ambiance restent en lumière diffuse.
+
+**La bibliothèque** (`outils/trading/biblio.js` et `biblio.css`, préfixe `mtBib`, état `MTB` ; demande de l'utilisateur :
+« une bibliothèque ultra complète sur l'ensemble du trading… des graphiques ») — le bouton « Bibliothèque » de la barre (à
+côté de Personnaliser ; le plein écran se cache sous 520 px) ouvre `#mt-bib` (`mtBibOuvrir`, plaque de verre, plein écran
+sous 860 px, la salle `inert`, focus gardé dedans, Échap ferme et rend le focus au dernier bloc ajouté — sinon au bouton) :
+recherche sans accents (« cpi », « 10 ans »), **rail des catégories** (flèches, Début, Fin ; « Macro US » a ses sous-rubriques
+Inflation, Emploi, Croissance, Immobilier, Confiance), puis **une carte par élément** (`mtBibCarte` : icône et liseré à la
+couleur de sa catégorie, nom, phrase en français, **aperçu vivant** — mini-courbe, ou barres autour de zéro pour une série macro,
+chargé quand la carte paraît, `mtBibObserver` —, dernier chiffre et variation, « Ajouter » / « Ajouter encore », « Déjà dans ta
+salle ×N », « Voir »). **116 éléments** (`MT_BIB`, `mtBibDef`) en 11 catégories (`MT_CATS`, chacune la couleur d'un bloc fixe de
+même nature : Indices US 8 azur des niveaux, Taux 14 sépia, La Fed 5 framboise, Volatilité et sentiment 14 rose
+du mouvement, Macro US 28 violet du chrono, Actions et secteurs 14 bleu des poids lourds, Matières premières 7 orange, Devises 8
+argent, Crypto 3 magenta, Monde 10 acier, Outils et comparaisons 5 lavande). Types (`MT_BT` → `mtBib*`) : **actif** (Lightweight
+Charts, ligne ou bougies, 1 J → 5 A, dernier cours, variation, réticule ; le graphique libre et « Un actif au choix » prennent
+un symbole Yahoo, `mtSymNorme` : « es » → `ES=F`, « nvda » → `NVDA`), **rendement**, **courbe**, **pente**, **Fed**
+(probabilités, trajectoire), **macro** (`mtBibMacroBloc` : niveau, variation sur un mois ou un an selon la série, Dernière /
+Précédente / Sur un an / **Prochaine** — lue dans l'agenda Forex Factory par l'expression `ff` de l'élément —, « Pour le NQ » :
+ce qu'un chiffre fort ou faible fait d'habitude, jamais un conseil ; barres neutres, jamais vert / rouge), put / call du CBOE,
+peur et avidité de CNN (`mtBibFg`), structure par terme du VIX, Nasdaq 100 (plus fortes hausses et baisses, largeur, résultats
+à venir), secteurs, monde, **performance relative** (base 100), **corrélation glissante** du NQ (20 / 60 séances, une clôture par
+jour), liste de cotes. Les prix seuls sont vert / rouge plein ; un taux, un indice de sentiment ou un chiffre macro est neutre ou
+à la couleur du bloc ; aucune flèche « acheter / vendre ». **Chaque ajout est un bloc de la grille** comme les autres (bougé,
+redimensionné, masqué — pastille à sa couleur —, et **retiré** : « Retirer de ma salle » dans Personnaliser ou ses réglages,
+`mtBibRetirer` → `jdConfirmer`), posé en bas de la colonne la plus courte ; **plusieurs fois le même avec d'autres réglages** :
+`pref.biblio = {'bib-xxxxxxx': {e (l'élément), r (réglages : per, style, sym, vue, syms, avec, fen), n}}` (`mtBibPropre`,
+`mtBibReglages`), dans `jd-mt`. Réglages par la roue de l'en-tête du bloc (`.mt-bb-r`, `mtBibReglages_`) ; les périodes en
+rail sous le titre. `mtBlocInfo(b)` = `MT_BLOCS[b]` ou l'instance (`mtBibInfo`). Rendu détaché puis posé, redessiné seulement
+si la donnée a changé (signature) : le réticule reste ; relu chaque minute (`mtBibMinute`). Graphiques : `mtGraphe` (Lightweight
+Charts par `sgLib`, Geist, réticule blanc, molette laissée à la page, heure de Paris ; SVG en secours) et `mtSvgLigne` (SVG maison,
+survol). **Une source muette ne casse jamais un bloc** : « Source indisponible · HH:MM » en pastille, le reste du bloc tient.
+**Données** : `api/serie.js` (Yahoo `v8/chart` — `?s=SYM&p=1J…10A`, bougies — et `spark` — `?l=` jusqu'à 20 symboles, clôtures
+—, CDN de 60 s à 6 h selon la période ; non documenté), `api/macro.js` (`?id=` / `?l=` jusqu'à 12 ; `M` = 33 séries : BLS —
+les pages `data.bls.gov/timeseries`, l'API v1 sans clé en secours, quota bas —, DBnomics pour le BEA et la Fed (PCE, PIB,
+revenus, production industrielle, M2, bilan de la Fed), Census (ventes au détail, mises en chantier, permis, ventes et prix des
+maisons neuves : zip des séries, lu sans bibliothèque), DOL (inscriptions au chômage), université du Michigan (CSV), Fed de New
+York (Empire State — l'ISM n'est pas public —, taux effectif), CBOE (put / call, fichiers de leur CDN, non documentés), CNN
+(peur et avidité, non documenté) ; caches mémoire 1 à 3 h, CDN 1 à 6 h), `api/taux.js` `q=histo`, `api/marche.js` `q=ndx` /
+`q=resultats100` (API publique de Nasdaq, non documentée). Muets ou refusés au relevé : FRED (depuis Vercel), les fichiers
+de téléchargement du BLS (403), le BLS de DBnomics (arrêté à janvier 2025), l'ISM, la NAR et la FHFA, l'API du Census (clé),
+le RVX et le MOVE de Yahoo. Test : `mtbiblio.mjs` (sources sur relevés réels `mt-biblio.json` du 13 octobre 2026, les deux
+blocs des taux, la bibliothèque, les 36 types dans la salle, réglages, sources muettes, clavier, mobile).
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
@@ -1781,7 +1838,8 @@ node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), bloc des taux (Fed, trajectoire, obligations, pentes, inversion, sources muettes), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
+node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand, « Tes objectifs » (seulement avec des objectifs ; attente du défilement puis apparition ; une carte par objectif ; états et valeurs du moteur de la page ; couleurs ; pas d'or ; clic → l'objectif allumé dans Objectifs ; plaque → la période ; « Ajouter » jamais seul ; « + N » ; période vide ; objectif d'autrefois ; rien ne déborde, aucun libellé coupé, 40 px au doigt ; mouvement réduit) (et 390 844, 360 740, 768 1024, 1024 768, 1280 800)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)

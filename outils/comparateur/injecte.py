@@ -20,10 +20,11 @@ js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guid
 depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 # Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres,
-# puis son assistant (compte à rebours plein écran, titres en grand, bulles, pause, plan du jour).
+# puis son assistant (compte à rebours plein écran, titres en grand, bulles, pause, plan du jour), puis sa
+# bibliothèque (graphiques, macro, micro, outils : des blocs qu'on ajoute à sa salle).
 TR = ICI.parent / 'trading'
-css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8')
-js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8')
+css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8') + (TR / 'biblio.css').read_text(encoding='utf-8')
+js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
 # La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
