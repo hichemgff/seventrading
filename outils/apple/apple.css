@@ -357,3 +357,109 @@ html.v2 :is(#eq .eq-seg.n1 .eq-seg-i,#ap#ap#ap#ap){color:#F5A524}
 html.v2 :is(#eq .eq-seg.n0 .eq-seg-i,#ap#ap#ap#ap){color:#FF453A}
 html.v2 :is(#eq .eq-seg.lock .eq-seg-i,#eq .eq-seg.conseil .eq-seg-i,#ap#ap#ap#ap){color:rgba(237,237,240,.55)}
 html.v2 :is(#eq .eq-seg.vide .eq-seg-i,#ap#ap#ap#ap){color:rgba(255,255,255,.46)}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+   LE SOCLE APPLE (outils/apple/apple-ui.js) — choix de l'utilisateur, 13 octobre 2026 :
+   « le vert n'est pas une couleur d'accent ! le vert doit être représenté que pour du gain ou positif » ;
+   « je veux pas de transparent sur les bougies ou barres de progression » ; les ronds à crans, les frises et
+   les cartes à liseré « pas au style d'Apple » ; la matière certificat (fond noir, lueur verte dans le coin,
+   liseré vert) « à laisser que pour les cards challenge certificat, ça fait trop sinon ».
+   · l'anneau d'Activité (.ap-an) : trait épais, bouts ronds, départ à midi, piste opaque, couleur pleine ;
+   · la petite jauge (.ap-jg), la piste de progression (.ap-pg), les barres (.ap-br), la petite courbe (.ap-sp) ;
+   · la liste groupée des Réglages d'iOS (.ap-gr) : tuile d'icône grise, libellé, valeur, séparateur ;
+   · la pastille (.ap-badge) et la page de calendrier (.ap-date) ;
+   · tons : .ap-t-pos (un gain : le vert d'Apple), .ap-t-neg (une perte : le rouge), .ap-t-ora (l'équilibre,
+     le retard), .ap-t-neu (le gris d'Apple : ni gain ni perte), .ap-t-bl (blanc).
+   ════════════════════════════════════════════════════════════════════════════════════════════════ */
+html.v2{
+  --ap-piste-o:#2C2C2E;--ap-sep-o:#38383A;--ap-tuile:#3A3A3C;--ap-gris:#8E8E93;
+  /* la matière certificat : seulement les cartes certificat (vitrine .a2-ce, fenêtre du certificat #vc-ov) ;
+     ailleurs, le remplissage gris d'Apple, sans liseré ni lueur */
+  --vc-f:rgba(118,118,128,.18);--vc-b:transparent;--rc-f:rgba(118,118,128,.18);--rc-b:transparent;
+  --cg-f:rgba(118,118,128,.18);--cg-b:transparent;--cr-f:rgba(118,118,128,.18);--cr-b:transparent;
+  /* les éléments au « vert profond » (liserés, bords, crans, points, icônes) : plus d'accent vert */
+  --ve:rgba(255,255,255,.1);--ve-t:rgba(255,255,255,.1);--ve-p:#8E8E93;--ve-l:none;--v-net:#8E8E93;
+  /* les anneaux d'autrefois (url(#jd-an-v)) : la couleur pleine d'Apple */
+  --ve-an:#30D158;--re-an:#FF453A}
+/* … que les cartes certificat gardent */
+html.v2 :is(.a2-ce,#vc-ov,.vc-ov){
+  --vc-f:radial-gradient(120% 100% at 0 0,rgba(48,209,88,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);--vc-b:rgba(48,209,88,.45);
+  --rc-f:radial-gradient(120% 100% at 0 0,rgba(255,69,58,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);--rc-b:rgba(255,69,58,.5);
+  --ve:rgba(48,209,88,.45);--ve-t:rgba(48,209,88,.45);--ve-p:rgba(48,209,88,.55);--ve-l:drop-shadow(0 0 5px rgba(48,209,88,.22))}
+/* le mode boss : la dernière ligne droite vers l'objectif (un gain), il garde son vert */
+html.v2 :is(.acc-boss,#ap#ap#ap#ap){--ve:rgba(48,209,88,.45);--ve-t:rgba(48,209,88,.45);--ve-p:rgba(48,209,88,.55)}
+
+/* les tons */
+html.v2 :is(.ap-t-pos,#ap#ap#ap#ap){--ap-c:#30D158}
+html.v2 :is(.ap-t-neg,#ap#ap#ap#ap){--ap-c:#FF453A}
+html.v2 :is(.ap-t-ora,#ap#ap#ap#ap){--ap-c:#FF9F43}
+html.v2 :is(.ap-t-neu,#ap#ap#ap#ap){--ap-c:#8E8E93}
+html.v2 :is(.ap-t-bl,#ap#ap#ap#ap){--ap-c:#F2F2F4}
+
+/* ─── l'anneau d'Activité ─── */
+html.v2 :is(.ap-an,#ap#ap#ap#ap){position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:var(--ap-an-w,64px);height:auto;aspect-ratio:1;vertical-align:middle;
+  background:none!important;border:0!important;box-shadow:none!important;filter:none!important}
+html.v2 :is(.ap-an,#ap#ap#ap#ap)>svg{position:absolute;inset:0;width:100%!important;height:100%!important;transform:rotate(-90deg);overflow:visible;filter:none!important}
+html.v2 :is(.ap-an,#ap#ap#ap#ap) circle{fill:none!important;filter:none!important;opacity:1!important;stroke-opacity:1!important}
+html.v2 :is(.ap-an,#ap#ap#ap#ap) circle.ap-an-p{stroke:#2C2C2E!important}
+html.v2 :is(.ap-an,#ap#ap#ap#ap) circle.ap-an-v{stroke:var(--ap-c,#8E8E93)!important;stroke-linecap:round}
+html.v2 :is(.ap-an,#ap#ap#ap#ap)>.ap-an-c{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;max-width:76%;
+  text-align:center;line-height:1.05;font-variant-numeric:tabular-nums;color:#F2F2F4}
+html.v2 :is(.ap-an,#ap#ap#ap#ap)>.ap-an-c>:is(b,strong,em,small,span){white-space:nowrap}
+@keyframes ap-an-in{from{stroke-dasharray:0 100}}
+html.v2:not(.v2-calme) :is(.ap-an:not(.ap-fixe),#ap#ap#ap#ap) circle.ap-an-v[stroke-dasharray]{animation:ap-an-in .95s cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){html.v2 :is(.ap-an,#ap#ap#ap#ap) circle.ap-an-v{animation:none!important}}
+/* la petite jauge : un chiffre dans un anneau fin */
+html.v2 :is(.ap-jg,#ap#ap#ap#ap){--ap-an-w:30px}
+html.v2 :is(.ap-jg,#ap#ap#ap#ap)>.ap-an-c b{font-size:12px;font-weight:700;color:#F2F2F4;letter-spacing:-.01em}
+
+/* ─── la piste de progression ─── */
+html.v2 :is(.ap-pg,#ap#ap#ap#ap){display:block;position:relative;height:var(--ap-pg-h,6px);min-width:24px;border-radius:999px;overflow:hidden;
+  background:#2C2C2E!important;background-image:none!important;border:0!important;box-shadow:none!important;opacity:1!important}
+html.v2 :is(.ap-pg,#ap#ap#ap#ap)>i{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);min-width:var(--ap-pg-h,6px);border-radius:inherit;
+  background:var(--ap-c,#8E8E93)!important;background-image:none!important;box-shadow:none!important;opacity:1!important}
+@keyframes ap-pg-in{from{clip-path:inset(0 100% 0 0)}}
+html.v2:not(.v2-calme) :is(.ap-pg,#ap#ap#ap#ap)>i{animation:ap-pg-in .8s cubic-bezier(.32,.72,0,1) both}
+@media (prefers-reduced-motion:reduce){html.v2 :is(.ap-pg,#ap#ap#ap#ap)>i{animation:none!important}}
+
+/* ─── les barres autour de zéro ─── */
+html.v2 :is(svg.ap-br,#ap#ap#ap#ap){display:block;overflow:visible;max-width:100%}
+html.v2 :is(svg.ap-br,#ap#ap#ap#ap) line.ap-br-z{stroke:#3A3A3C!important;stroke-width:1;stroke-dasharray:none!important;shape-rendering:crispEdges}
+html.v2 :is(svg.ap-br,#ap#ap#ap#ap) rect{fill:var(--ap-c,#8E8E93)!important;stroke:none!important;opacity:1!important;fill-opacity:1!important;filter:none!important}
+html.v2 :is(svg.ap-br,#ap#ap#ap#ap) rect[data-tip]:hover{fill:#F2F2F4!important}
+/* ─── la petite courbe façon Bourse ─── */
+html.v2 :is(svg.ap-sp,#ap#ap#ap#ap){display:block;overflow:visible;max-width:100%}
+html.v2 :is(svg.ap-sp,#ap#ap#ap#ap) line.ap-sp-b{stroke:#3A3A3C!important;stroke-width:1;stroke-dasharray:none!important}
+html.v2 :is(svg.ap-sp,#ap#ap#ap#ap) polyline.ap-sp-l{fill:none!important;stroke:var(--ap-c,#8E8E93)!important;stroke-linecap:round;stroke-linejoin:round;opacity:1!important;filter:none!important}
+
+/* ─── la liste groupée des Réglages d'iOS ─── */
+html.v2 :is(.ap-gr,#ap#ap#ap#ap){display:flex;flex-direction:column;gap:7px;min-width:0}
+html.v2 :is(.ap-gr-t,#ap#ap#ap#ap){display:flex;align-items:baseline;gap:8px;padding:0 18px;font-size:13px;font-weight:400;color:rgba(235,235,245,.6)}
+html.v2 :is(.ap-gr-b,#ap#ap#ap#ap){position:relative;border-radius:22px;overflow:hidden;background:var(--lg-teinte);background-image:var(--lg-voile);
+  border:1px solid var(--lg-filet);-webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+html.v2 :is(.ap-gr-p,#ap#ap#ap#ap){padding:0 18px;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.5)}
+html.v2 :is(.ap-li,#ap#ap#ap#ap){position:relative;display:flex;align-items:center;gap:14px;min-height:54px;padding:9px 16px;box-sizing:border-box;color:#FFFFFF;background:none;border:0;width:100%;text-align:left}
+html.v2 :is(.ap-li+.ap-li,#ap#ap#ap#ap)::before{content:'';position:absolute;top:0;right:0;left:60px;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top;pointer-events:none}
+html.v2 :is(.ap-gr-b.sans-tuile .ap-li+.ap-li,#ap#ap#ap#ap)::before{left:16px}
+html.v2 :is(button.ap-li,a.ap-li,.ap-li.ap-clic,#ap#ap#ap#ap){cursor:pointer;transition:background .15s}
+html.v2 :is(button.ap-li,a.ap-li,.ap-li.ap-clic,#ap#ap#ap#ap):hover{background:rgba(255,255,255,.045)}
+html.v2 :is(button.ap-li,a.ap-li,.ap-li.ap-clic,#ap#ap#ap#ap):active{background:rgba(255,255,255,.08)}
+html.v2 :is(.ap-tu,#ap#ap#ap#ap){flex:0 0 30px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C!important;color:#FFFFFF!important;
+  border:0!important;box-shadow:none!important}
+html.v2 :is(.ap-tu,#ap#ap#ap#ap) svg{width:18px!important;height:18px!important}
+html.v2 :is(.ap-li-t,#ap#ap#ap#ap){flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+html.v2 :is(.ap-li-t,#ap#ap#ap#ap)>b{font-size:16px;font-weight:500;letter-spacing:-.012em;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 :is(.ap-li-t,#ap#ap#ap#ap)>em{font-style:normal;font-size:13px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 :is(.ap-li-v,#ap#ap#ap#ap){flex:0 0 auto;font-size:16px;font-weight:400;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 :is(.ap-li-v.fort,#ap#ap#ap#ap){font-weight:600;color:#FFFFFF}
+html.v2 :is(.ap-li-ch,#ap#ap#ap#ap){flex:0 0 auto;width:8px;height:13px;color:rgba(235,235,245,.3)}
+
+/* ─── la pastille et la page de calendrier ─── */
+html.v2 :is(.ap-badge,#ap#ap#ap#ap){display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;box-sizing:border-box;white-space:nowrap;
+  background:#2C2C2E!important;background-image:none!important;border:0!important;box-shadow:none!important;color:rgba(235,235,245,.72)!important;font-size:12px;font-weight:600;letter-spacing:0}
+html.v2 :is(.ap-badge.ap-t-pos,.ap-badge.ap-t-neg,.ap-badge.ap-t-ora,#ap#ap#ap#ap){color:var(--ap-c)!important}
+html.v2 :is(.ap-date,#ap#ap#ap#ap){display:inline-flex;flex:0 0 auto;flex-direction:column;align-items:center;justify-content:center;width:48px;height:52px;border-radius:12px;line-height:1;
+  background:#2C2C2E!important;background-image:none!important;border:0!important;box-shadow:none!important}
+html.v2 :is(.ap-date,#ap#ap#ap#ap) i{font-style:normal;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:rgba(235,235,245,.6)}
+html.v2 :is(.ap-date,#ap#ap#ap#ap) b{font-size:21px;font-weight:600;letter-spacing:-.02em;color:#FFFFFF;margin:2px 0 1px;font-variant-numeric:tabular-nums}
+html.v2 :is(.ap-date,#ap#ap#ap#ap) em{font-style:normal;font-size:10.5px;color:rgba(235,235,245,.6)}
