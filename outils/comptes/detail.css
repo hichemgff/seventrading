@@ -11,6 +11,8 @@ html.v2 #account-page-host .modal-body.cpd-on,html.v2 .chart-modal.cpg,html.v2 #
   /* le ton d'autrefois (liseré, sol, halo) : plus d'accent, un gris neutre pour ce qui le lirait encore */
   --c:#8E8E93;--cf:142,142,147;--t:142,142,147}
 html.v2 #account-page-host .modal-body.cpd-on>.cpd-cache{display:none!important}
+/* l'ancien thème : le sommaire et la courbe d'Apple n'existent pas (la fiche retrouve son graphique d'origine) */
+html:not(.v2) #account-page-host :is(#cpd-nav,#cpd-courbe){display:none!important}
 
 /* ── une plaque : le verre sombre du site, rien d'autre ── */
 html.v2 #account-page-host .cpd{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 0!important;padding:20px 22px 22px!important;border-radius:24px!important;

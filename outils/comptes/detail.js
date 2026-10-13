@@ -875,6 +875,12 @@ function cpdResteRendre(E){
   h.classList.add('cpd-mr');
 }
 
+// L'ancien thème : la fiche reprend ses blocs d'origine (fiche.js ne passe par cpdRendre qu'avec le nouveau design ;
+// sans cela, basculer de thème sans recharger laissait la fiche habillée à la manière d'Apple).
+(function(){
+  var oH=window.ficheHero;
+  if(typeof oH==='function')window.ficheHero=function(){if(!cptV2()){try{cpdRestaurer()}catch(e){console.warn('fiche',e)}}return oH.apply(this,arguments)};
+})();
 /* ══ Le rendu d'ensemble, appelé par la fiche (cptFicheRendre) ══ */
 function cpdRendre(E){
   var b=cpdCorps();if(!b)return;
