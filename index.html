@@ -53112,7 +53112,7 @@ function cptaVue(kind){
   var pf=S.demande>0?Math.round(S.frais/S.demande*100):0;
   // chaque tuile à sa propre échelle (comme les petits graphiques de Santé) : les dépenses, à l'échelle des payouts, n'étaient plus qu'un pointillé
   var der=B.b.slice(-12), mxp=Math.max(1,...der.map(function(x){return x.p})), mxd=Math.max(1,...der.map(function(x){return x.d}));
-  var mini=function(c){var mx=c==='in'?mxp:mxd;return '<span class="cp-mb" aria-hidden="true">'+der.map(function(x,i){var v=c==='in'?x.p:x.d;return '<i class="'+(v?c:'z')+'" style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
+  var mini=function(c){var mx=c==='in'?mxp:mxd;return '<span class="cp-mb" aria-hidden="true" data-carre>'+der.map(function(x,i){var v=c==='in'?x.p:x.d;return '<i class="'+(v?c:'z')+'" style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(0)+'%;--k:'+i+'"></i>'}).join('')+'</span>'};
   var tuile=function(cls,ico,lab,val,num,sub,extra){
     return '<div class="cp-tu '+cls+'" data-carre><div class="cp-tu-h"><span class="cp-tu-i">'+cpIco(ico)+'</span>'+lab+'</div>'
       +'<div class="cp-tu-v"'+(num!=null?' data-cpv="'+num+'"':'')+'>'+val+'</div><div class="cp-tu-s">'+sub+'</div>'+(extra||'')+'</div>';
@@ -53234,7 +53234,7 @@ function cpCourbeHTML(B,kind){
 /* Le code-barres : payouts au-dessus de zéro, dépenses en dessous, une colonne par mois (ou jour). */
 function cpCodeHTML(B){
   var mx=Math.max(1,...B.b.map(function(x){return Math.max(x.p,x.d)}));
-  return '<div class="cp-code" aria-hidden="true">'+B.b.map(function(x,i){
+  return '<div class="cp-code" aria-hidden="true" data-carre>'+B.b.map(function(x,i){
     return '<i data-k="'+x.k+'" style="--q:'+i+'"><b class="in" style="--h:'+(x.p?Math.max(5,x.p/mx*100):0).toFixed(0)+'%"></b><b class="out" style="--h:'+(x.d?Math.max(5,x.d/mx*100):0).toFixed(0)+'%"></b></i>'}).join('')+'</div>';
 }
 /* Les liens : survoler la courbe ou une barre allume la colonne (la carte d'une firme ne suit plus la souris). */
@@ -53347,8 +53347,8 @@ function cpRailMois(){
     var n=x.p-x.d, an=x.m.slice(5)==='01'||i===0;
     return '<button type="button" class="cp-mo'+(x.m===currentMonth?' on':'')+(x.m===auj?' auj':'')+'" onclick="selectMonth(\''+x.m+'\')" '
       +'data-tip="'+esc(monthLabel(x.m))+' · '+(x.p||x.d?esc(cpM(n,true)):'vide')+'" aria-label="'+esc(monthLabel(x.m))+'">'
-      +'<span class="cp-mo-g"><i class="in" style="height:'+(x.p/mx*100).toFixed(1)+'%"></i></span>'
-      +'<span class="cp-mo-g bas"><i class="out" style="height:'+(x.d/mx*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-mo-g" data-carre><i class="in" style="height:'+(x.p/mx*100).toFixed(1)+'%"></i></span>'
+      +'<span class="cp-mo-g bas" data-carre><i class="out" style="height:'+(x.d/mx*100).toFixed(1)+'%"></i></span>'
       +'<span class="cp-mo-l">'+esc(cpMoisCourt(x.m))+'</span>'
       +'<span class="cp-mo-y">'+(an?x.m.slice(0,4):'&nbsp;')+'</span></button>';
   }).join('')+'</div></nav>';
