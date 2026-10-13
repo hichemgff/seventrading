@@ -159,6 +159,20 @@ function cptCadranHTML(E,R){
   }
   return '<svg class="cpt-an" viewBox="0 0 '+(2*R)+' '+(2*R)+'" aria-hidden="true">'+s+'</svg>';
 }
+// La piste de la carte (à la place du cadran, choix de l'utilisateur : « le rond dans les cartes fait chronomètre ») :
+// l'avancement en une barre pleine — vers l'objectif du challenge, ou vers l'étape du cycle d'un financé ; un Apex va
+// jusqu'au payout (buffer + payout), le buffer en repère orange —, le mode boss à mi-chemin, l'arrivée à droite ; un
+// curseur plein à l'avancement.
+function cptPisteHTML(E){
+  var p=E.st==='passed'?100:E.pct, C=E.cyc, fin='', but='';
+  if(C){fin=E.apex?'Payout':(C.etape==='buffer'?'Buffer':'Payout n°'+C.n);but=E.cible>0?cptK(E.cible):''}
+  else{fin='Objectif';but=E.cible>0?cptK(E.cible):''}
+  var buf=E.apex&&C&&C.B>0&&E.cible>0?'<i class="cpt-pst-a'+(E.bufOk?' ok':'')+'" style="left:'+Math.min(100,C.B/E.cible*100).toFixed(1)+'%"></i>':'';
+  var cls='cpt-pst'+(E.boss?' boss':'')+((E.fait&&E.st==='active')||E.st==='passed'?' fait':'')+(p<=0?' zero':'');
+  return '<div class="'+cls+'" style="--p:'+Math.max(0,Math.min(100,p)).toFixed(1)+'%" role="img" aria-label="'+cptE(Math.round(p)+' % · '+fin+(but?' '+but:''))+'">'
+    +'<div class="cpt-pst-r"><i class="cpt-pst-v"></i><i class="cpt-pst-b"></i>'+buf+'<i class="cpt-pst-k"></i></div>'
+    +'<div class="cpt-pst-e"><span>Départ</span><span class="b">Mode boss</span><span class="f">'+cptE(fin)+(but?' <b>'+cptE(but)+'</b>':'')+'</span></div></div>';
+}
 function cptSousCadran(E){
   if(E.st==='passed')return '✓ Challenge validé';
   if(E.st==='blown')return 'Compte cramé';
@@ -298,14 +312,39 @@ function cptTvHTML(E){
     +'<span class="cpt-tvc" data-tip="'+R.longs+' long'+(R.longs>1?'s':'')+' · '+R.shorts+' short'+(R.shorts>1?'s':'')+'"><i class="cpt-tv-ls" aria-hidden="true"><i style="width:'+pl.toFixed(1)+'%"></i></i>'
       +'<em><b>'+R.longs+'</b>L</em><em><b>'+R.shorts+'</b>S</em></span></div>';
 }
-// Le chiffre de l'anneau : pour un financé / live, le gain encore dans le compte (solde − départ, payouts retirés
-// déduits) — la base du cycle que l'anneau mesure — ; pour un challenge, son P&L. Le % du solde se lit de même.
+// Le grand chiffre (carte, accueil, cadran de la fiche) : pour un financé / live, le gain encore dans le compte (solde −
+// départ, payouts retirés déduits) — la base du cycle que la piste mesure — ; pour un challenge, son P&L. Le % du solde
+// se lit de même.
 function cptPlCadran(E){return E.cyc?E.cyc.gain:E.total}
 function cptPctSolde(E){return E.size?(E.solde-E.size)/E.size*100:0}
+// Le trait d'une courbe en deux couleurs pleines, vert au-dessus de zéro, rouge en dessous, sans jamais mêler les deux
+// sur un tronçon qui longe zéro (découpé à la hauteur du zéro, un tel tronçon prenait le haut en vert et le bas en
+// rouge) : chaque tronçon a la couleur de son signe ; seul l'endroit où la courbe croise zéro se partage à la hauteur du
+// zéro (une descente verticale, celle d'un payout, y change de couleur). P = [[x, valeur], …] de gauche à droite ;
+// y0 = la hauteur du zéro, y1 / y2 = le haut et le bas du dessin, w = la demi-largeur du partage autour d'un croisement.
+// Rend les rectangles des deux découpes {g, p} (à poser dans deux clipPath). Sert aussi aux Statistiques.
+function jdDecoupeSigne(P,y0,y1,y2,w){
+  w=w||4;
+  var I=[], add=function(a,b,c){if(!(b>a))return;var l=I[I.length-1];if(l&&l.c===c&&Math.abs(l.b-a)<1e-6)l.b=b;else I.push({a:a,b:b,c:c})};
+  for(var i=1;i<P.length;i++){
+    var x0=P[i-1][0], v0=P[i-1][1], x1=P[i][0], v1=P[i][1];
+    if(v0>=0&&v1>=0)add(x0,x1,v0>0||v1>0?'g':(I.length?I[I.length-1].c:'g'));
+    else if(v0<=0&&v1<=0)add(x0,x1,'p');
+    else{var xc=x0+(x1-x0)*v0/(v0-v1);add(x0,xc,v0>0?'g':'p');add(xc,x1,v1>0?'g':'p')}
+  }
+  var R={g:'',p:''}, f=function(n){return n.toFixed(1)};
+  var rect=function(c,a,b,t,u){if(b>a&&u>t)R[c]+='<rect x="'+f(a)+'" y="'+f(t)+'" width="'+f(b-a)+'" height="'+f(u-t)+'"/>'};
+  I.forEach(function(o,k){
+    var cA=k>0&&I[k-1].c!==o.c, cB=k<I.length-1&&I[k+1].c!==o.c;
+    rect(o.c,k?o.a+(cA?w:0):o.a-12,k<I.length-1?o.b-(cB?w:0):o.b+12,y1,y2);
+    if(cB){rect('g',o.b-w,o.b+w,y1,y0);rect('p',o.b-w,o.b+w,y0,y2)}
+  });
+  return R;
+}
 // La petite courbe : le P&L cumulé séance après séance, parti de zéro — au dessin de la courbe des objectifs
 // (cadre sombre, zéro et objectif en pointillés, étiquette de l'objectif, points, dates dessous).
 function cptCourbeHTML(E,W,H){
-  W=W||288;H=H||42;
+  W=W||288;H=H||100;
   var S=[0], cum=0;
   E.jours.forEach(function(d){cum+=parseFloat(d.pl)||0;S.push(cum)});
   if(S.length<3)return '<div class="cpt-sk vide">'+(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance')+'</div>';
@@ -319,12 +358,12 @@ function cptCourbeHTML(E,W,H){
   var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S);mx=Math.max(mx,0,cb||0);mn=Math.min(mn,0);
   if(mx===mn)mx=mn+1;
   mx+=(mx-mn)*.12;
-  var PT=4, PB=4, et=mx-mn;
+  var PT=8, PB=6, et=mx-mn;
   var X=function(i){return i/(S.length-1)*W}, Y=function(v){return PT+(H-PT-PB)*(mx-v)/et};
   var xy=S.map(function(v,i){return [X(i),Y(v)]});
   var d=xy.map(function(q,i){return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');
-  var y0=Y(0), aire=d+' L'+X(S.length-1).toFixed(1)+' '+y0.toFixed(1)+' L0 '+y0.toFixed(1)+' Z';
-  var id='cs'+Math.random().toString(36).slice(2,8), haut=mx>0&&S.some(function(v){return v>0}), bas=S.some(function(v){return v<0});
+  var y0=Y(0), dec=jdDecoupeSigne(S.map(function(v,i){return [X(i),v]}),y0,-6,H+6,4);
+  var id='cs'+Math.random().toString(36).slice(2,8);
   var n=S.length-1, gros=n<=24, dots='', data=[];
   var dt=function(j){var k=String((E.jours[j-1]||{}).date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return '';
     try{return new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}catch(_){return ''}};
@@ -337,12 +376,10 @@ function cptCourbeHTML(E,W,H){
   var d1=dt(1), dn=dt(n);
   return '<div class="cpt-cv" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'">'
     +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-    +'<defs><clipPath id="'+id+'h"><rect x="-4" y="-4" width="'+(W+8)+'" height="'+(y0+4).toFixed(1)+'"/></clipPath>'
-    +'<clipPath id="'+id+'b"><rect x="-4" y="'+y0.toFixed(1)+'" width="'+(W+8)+'" height="'+(H-y0+4).toFixed(1)+'"/></clipPath></defs>'
+    +'<defs><clipPath id="'+id+'h">'+dec.g+'</clipPath><clipPath id="'+id+'b">'+dec.p+'</clipPath></defs>'
     +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/>'
     +(yc!=null?'<line class="cb" x1="0" x2="'+W+'" y1="'+yc.toFixed(1)+'" y2="'+yc.toFixed(1)+'"/>':'')
-    +(haut?'<path class="ai g" d="'+aire+'" clip-path="url(#'+id+'h)"/>':'')+(bas?'<path class="ai p" d="'+aire+'" clip-path="url(#'+id+'b)"/>':'')
-    +(haut?'<path class="l g" d="'+d+'" pathLength="1" clip-path="url(#'+id+'h)"/>':'')+(bas?'<path class="l p" d="'+d+'" pathLength="1" clip-path="url(#'+id+'b)"/>':'')
+    +(dec.g?'<path class="l g" d="'+d+'" pathLength="1" clip-path="url(#'+id+'h)"/>':'')+(dec.p?'<path class="l p" d="'+d+'" pathLength="1" clip-path="url(#'+id+'b)"/>':'')
     +'</svg>'
     +(yc!=null?'<span class="cpt-cv-lab'+(cb<=S[n]?' ok':'')+'" style="top:'+(yc/H*100).toFixed(2)+'%">'+cptE(lab)+'</span>':'')
     +dots+'</div>'
@@ -386,9 +423,10 @@ function cptCarteHTML(name,data){
     +'<div class="cpt-h">'+cptLogo(E.firme)
       +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
-    +'<div class="cpt-g">'+cptCadranHTML(E)
-      +'<span class="cpt-ce"><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span></div>'
-    +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div>'
+    +'<div class="cpt-hero">'
+      +'<span class="cpt-ce"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span>'
+      +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div></div>'
+    +cptPisteHTML(E)
     +'<div class="cpt-skw"'+(ro?'':' onclick="event.stopPropagation();openChartModal(\''+n+'\')"')+'>'+cptCourbeHTML(E)+(ro||E.jours.length<2?'':'<span class="cpt-sk-ag">Agrandir ↗</span>')+'</div>'
     +cptKsHTML(E)
     +cptLigneHTML(E)

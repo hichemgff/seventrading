@@ -1198,17 +1198,15 @@ function st2SalleCourbeHTML(D,Sr,G){
   var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals), sp=(hi-lo)||1;lo-=sp*.1;hi+=sp*.14;sp=hi-lo;
   var Y=function(v){return (hi-v)/sp*H}, y0=Y(0);
   var d='M0 '+y0.toFixed(1)+pts.map(function(x){return ' L'+X(x.i).toFixed(1)+' '+Y(x.o.cum).toFixed(1)}).join('');
-  var fin=pts[pts.length-1], aire=d+' L'+X(fin.i).toFixed(1)+' '+y0.toFixed(1)+' Z';
+  var dec=jdDecoupeSigne([[0,0]].concat(pts.map(function(x){return [X(x.i),x.o.cum]})),y0,-40,H+40,5);
   var U='st2s'+(window.ST2_UID=(window.ST2_UID||0)+1);
   var gh='';
   if(gv.length)gh='<path class="gh" d="M0 '+y0.toFixed(1)+gv.map(function(g){return ' L'+(g.r*W).toFixed(1)+' '+Y(g.v).toFixed(1)}).join('')+'" vector-effect="non-scaling-stroke"/>';
   var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" data-carre>'
-    +'<defs><clipPath id="'+U+'h"><rect x="-10" y="-40" width="'+(W+20)+'" height="'+(y0+40).toFixed(1)+'"/></clipPath>'
-    +'<clipPath id="'+U+'b"><rect x="-10" y="'+y0.toFixed(1)+'" width="'+(W+20)+'" height="'+(H-y0+40).toFixed(1)+'"/></clipPath></defs>'
-    +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" vector-effect="non-scaling-stroke"/>'
-    +'<g class="aires"><path class="aire g" d="'+aire+'" clip-path="url(#'+U+'h)"/><path class="aire p" d="'+aire+'" clip-path="url(#'+U+'b)"/></g>'+gh
-    +'<path class="ligne g" d="'+d+'" clip-path="url(#'+U+'h)" pathLength="1" vector-effect="non-scaling-stroke"/>'
-    +'<path class="ligne p" d="'+d+'" clip-path="url(#'+U+'b)" pathLength="1" vector-effect="non-scaling-stroke"/></svg>';
+    +'<defs><clipPath id="'+U+'h">'+dec.g+'</clipPath><clipPath id="'+U+'b">'+dec.p+'</clipPath></defs>'
+    +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" vector-effect="non-scaling-stroke"/>'+gh
+    +(dec.g?'<path class="ligne g" d="'+d+'" clip-path="url(#'+U+'h)" pathLength="1" vector-effect="non-scaling-stroke"/>':'')
+    +(dec.p?'<path class="ligne p" d="'+d+'" clip-path="url(#'+U+'b)" pathLength="1" vector-effect="non-scaling-stroke"/>':'')+'</svg>';
   // Les points du viseur : la colonne, son cumul, et la jumelle au même moment.
   var vis=pts.map(function(x){
     var r=(x.i+.5)/K, g=null;for(var j=0;j<gv.length;j++){if(gv[j].r<=r+1e-9)g=gv[j].v;else break}
@@ -1216,9 +1214,11 @@ function st2SalleCourbeHTML(D,Sr,G){
     return {x:r,y:Y(x.o.cum)/H,k:x.o.k,lab:st2ColLib(x.o,Sr.unite),v:x.o.v,cum:x.o.cum,n:x.o.n,c:x.o.c,t:x.o.t,g:g};
   });
   window._st2Sc={pts:vis,unite:Sr.unite,prec:B.prec&&gv.length?B.prec.lib:''};
-  var peu=pts.length<=46, dots='';
-  pts.forEach(function(x,q){var last=q===pts.length-1;if(!peu&&!last)return;
-    dots+='<i class="st2-sc-pt '+st2Sens(x.o.v)+(last?' fin':'')+'" data-iso="'+x.o.k+'" style="left:'+((x.i+.5)/K*100).toFixed(2)+'%;top:'+(Y(x.o.cum)/H*100).toFixed(2)+'%;--q:'+q+'"></i>'});
+  // Les points : tous jusqu'à 20 colonnes ; au-delà, seul le dernier se voit (les autres attendent qu'une barre du
+  // code-barres les allume), plus aucun au-delà de 46.
+  var peu=pts.length<=20, tous=pts.length<=46, dots='';
+  pts.forEach(function(x,q){var last=q===pts.length-1;if(!tous&&!last)return;
+    dots+='<i class="st2-sc-pt '+st2Sens(x.o.v)+(last?' fin':peu?'':' cache')+'" data-iso="'+x.o.k+'" style="left:'+((x.i+.5)/K*100).toFixed(2)+'%;top:'+(Y(x.o.cum)/H*100).toFixed(2)+'%;--q:'+q+'"></i>'});
   var aria='Cumul de '+a2Plur(D.J.length,'journée')+', net '+st2M(D.EJ.net,true)+' : flèches pour passer d’une '+(Sr.unite==='jour'?'journée':Sr.unite)+' à l’autre';
   return '<div class="st2-sc" tabindex="0" role="img" aria-label="'+a2E(aria)+'" data-carre>'+svg+'<i class="st2-sc-x" aria-hidden="true"></i>'+dots+'<i class="st2-sc-v" aria-hidden="true"></i></div>';
 }
@@ -1505,9 +1505,9 @@ function st2CumulHTML(D,pts){
   var X=function(d){return (st2Num(d)-x0)/(x1-x0)*W}, Y=function(v){return H-(v-mn)/(mx-mn)*H};
   var y0=Y(0);
   var line=P.map(function(q,i){return (i?'L':'M')+X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)}).join(' ');
-  var aire=line+' L'+X(P[P.length-1].d).toFixed(1)+' '+y0.toFixed(1)+' L'+X(P[0].d).toFixed(1)+' '+y0.toFixed(1)+' Z';
+  var dec=jdDecoupeSigne(P.map(function(q){return [X(q.d),q.v]}),y0,-20,H+20,5);
   var U='st2k'+(window.ST2_UID=(window.ST2_UID||0)+1);
-  // Les creux sous le plus haut courant ; la pire descente plus marquée.
+  // Le plus gros recul : du plus haut courant au creux qui le suit, en cadre (plus d'aplat sous les creux).
   var creux='', haut=P[0].v, run=null, runs=[];
   P.forEach(function(q,i){
     if(q.v>=haut-0.005){if(run){run.pts.push(q);runs.push(run);run=null}haut=Math.max(haut,q.v)}
@@ -1516,22 +1516,19 @@ function st2CumulHTML(D,pts){
   if(run)runs.push(run);
   var dd=D._eq&&D._eq.dd;
   runs.forEach(function(r){
-    var pire=dd&&r.pts.some(function(q){return q.d===dd.bas});
-    var poly='M'+X(r.pts[0].d).toFixed(1)+' '+Y(r.h).toFixed(1)+' L'+X(r.pts[r.pts.length-1].d).toFixed(1)+' '+Y(r.h).toFixed(1)
-      +r.pts.slice().reverse().map(function(q){return ' L'+X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)}).join('')+' Z';
-    creux+='<path d="'+poly+'" class="st2-co-cx'+(pire?' pire':'')+'"/>';
+    var bas=dd&&r.pts.filter(function(q){return q.d===dd.bas})[0];if(!bas)return;
+    var xa=X(r.pts[0].d), xb=X(bas.d), ya=Y(r.h), yb=Y(bas.v);
+    if(xb-xa>1&&yb-ya>1)creux+='<rect class="st2-co-rec" x="'+xa.toFixed(1)+'" y="'+ya.toFixed(1)+'" width="'+(xb-xa).toFixed(1)+'" height="'+(yb-ya).toFixed(1)+'" vector-effect="non-scaling-stroke"/>';
   });
   var ghost='';
   if(G)ghost='<path class="st2-co-gh" d="'+G.map(function(q,i){return (i?'L':'M')+(q.r*W).toFixed(1)+' '+Y(q.v).toFixed(1)}).join(' ')+'" vector-effect="non-scaling-stroke"/>';
   var gr=st2GrilleHTML(st2Grad(mn,mx,st2Mobile()?3:4),Y,H,W);
   var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" data-carre>'
-    +'<defs><clipPath id="'+U+'h"><rect x="-10" y="-20" width="'+(W+20)+'" height="'+Math.max(0,y0+20).toFixed(1)+'"/></clipPath>'
-    +'<clipPath id="'+U+'b"><rect x="-10" y="'+y0.toFixed(1)+'" width="'+(W+20)+'" height="'+Math.max(0,H-y0+20).toFixed(1)+'"/></clipPath></defs>'
+    +'<defs><clipPath id="'+U+'h">'+dec.g+'</clipPath><clipPath id="'+U+'b">'+dec.p+'</clipPath></defs>'
     +gr.gl+'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="st2-co-0" vector-effect="non-scaling-stroke"/>'
-    +'<g class="st2-co-aire"><path class="g" d="'+aire+'" clip-path="url(#'+U+'h)"/><path class="p" d="'+aire+'" clip-path="url(#'+U+'b)"/></g>'
     +creux+ghost
-    +'<path d="'+line+'" class="st2-co-l hausse" clip-path="url(#'+U+'h)" vector-effect="non-scaling-stroke" pathLength="1"/>'
-    +'<path d="'+line+'" class="st2-co-l baisse" clip-path="url(#'+U+'b)" vector-effect="non-scaling-stroke" pathLength="1"/>'
+    +(dec.g?'<path d="'+line+'" class="st2-co-l hausse" clip-path="url(#'+U+'h)" vector-effect="non-scaling-stroke" pathLength="1"/>':'')
+    +(dec.p?'<path d="'+line+'" class="st2-co-l baisse" clip-path="url(#'+U+'b)" vector-effect="non-scaling-stroke" pathLength="1"/>':'')
     +'</svg>';
   // Les étiquettes en HTML : rien ne se déforme.
   var pc=function(v){return (v/W*100).toFixed(2)+'%'}, pcy=function(v){return (v/H*100).toFixed(2)+'%'};
@@ -1583,7 +1580,7 @@ function st2CumulHTML(D,pts){
   var aria='P&L cumulé de '+a2Plur(D.J.length,'journée')+', net '+st2M(D.EJ.net,true)+(Q&&Q.sommet>0?', sommet '+st2M(Q.sommet,true):'');
   var leg='<div class="st2-co-leg" aria-hidden="true"><span class="l '+st2Sens(D.EJ.net)+'"><i></i>'+st2Cap(B.code==='tout'?'toute ton histoire':B.lib)+'</span>'
     +(G?'<span class="g"><i></i>'+st2Cap(B.prec.lib)+' ('+st2M(G[G.length-1].v,true)+')</span>':'')
-    +(dd?'<span class="r"><i></i>Sous le sommet</span>':'')
+    +(dd?'<span class="r"><i></i>Pire descente</span>':'')
     +(jal?'<span class="j"><i></i>Payouts, validations et comptes cramés</span>':'')+'</div>';
   return '<div class="st2-co-gr" data-carre tabindex="0" role="img" aria-label="'+a2E(aria)+'">'+gr.gy
     +'<div class="st2-co-z">'+svg+'<div class="st2-co-lab">'+lab+'</div><div class="st2-vis" aria-hidden="true"><i class="l"></i><i class="p"></i></div></div></div>'
@@ -1657,105 +1654,124 @@ function st2Viseurs(h){
   g.addEventListener('focus',function(){montre(cur<0?P.length-1:cur)});
 }
 
-/* ─── 8. Ton edge : six jauges ───
-   Plus de demi-cercles (choix de l'utilisateur) : une jauge droite à crans — le chiffre en grand, une rangée de
-   40 crans qui s'allument jusqu'à la valeur, du noir au vert plein (ou au rouge), comme la carte certificat ; les
-   zones en filet dessous, le repère d'équilibre en orange ; une valeur autour de zéro part du milieu. */
-var ST2_JA_N=40;
-function st2JaMix(a,b,t){return 'rgb('+[0,1,2].map(function(k){return Math.round(a[k]+(b[k]-a[k])*t)}).join(',')+')'}
+/* ─── 8. Ton edge : la phrase, puis six tuiles ───
+   Refait à la manière d'Apple (choix de l'utilisateur : « le design du edge est dégueulasse… on s'éloigne du style
+   Apple ») : en tête une phrase qui dit si l'edge tient ; puis six tuiles séparées, sans crans ni filets de zones —
+   le libellé et son icône, l'écart avec la période d'avant en pastille, le chiffre en grand et sa phrase, une capsule
+   pleine sur un rail neutre (le repère d'équilibre en orange), les bornes de l'échelle dessous. L'espérance part du
+   milieu ; les séries partagent la capsule entre le record vert et le record rouge. */
+ST2_ICO.ratio='<path d="M8 19V5M4.5 8.5L8 5l3.5 3.5"/><path d="M16 5v14M12.5 15.5L16 19l3.5-3.5"/>';
+ST2_ICO.esper='<circle cx="12" cy="12" r="8.5"/><path d="M14.7 9.4c-.5-.9-1.5-1.5-2.7-1.5-1.6 0-2.7.9-2.7 2 0 2.8 5.6 1.4 5.6 4.2 0 1.2-1.2 2-2.8 2-1.3 0-2.4-.6-2.9-1.5M12 6.4v1.5M12 16.1v1.5"/>';
+ST2_ICO.part='<path d="M12 3.5a8.5 8.5 0 108.5 8.5H12z"/><path d="M15 3.6a8.6 8.6 0 015.4 5.4H15z"/>';
 function st2JaugeHTML(o){
-  // o : {lib, f (0..1), zones:[[a,b,coul]], cran, coul, val, sub, dl, tip, centre (−1..1)}
-  var ton=o.coul==='#F2555A'?'dn':o.coul==='#FF9F43'?'eq':'up';
-  var C={up:[[11,36,22],[30,142,80]],dn:[[46,16,18],[194,62,69]],eq:[[48,30,12],[255,159,67]]}[ton], N=ST2_JA_N;
-  var lo=0,hi=-1;
-  if(o.centre!=null){var q=Math.round(Math.min(1,Math.abs(o.centre))*N/2);if(q>0){if(o.centre>=0){lo=N/2;hi=N/2+q-1}else{lo=N/2-q;hi=N/2-1}}}
-  else{var p=Math.round(Math.max(0,Math.min(1,o.f||0))*N);if(o.f>0&&p<1)p=1;lo=0;hi=p-1}
-  var span=Math.max(1,hi-lo);
-  var crans='';
-  for(var k=0;k<N;k++){
-    var on=k>=lo&&k<=hi, t=o.centre!=null&&o.centre<0?(hi-k)/span:(k-lo)/span;
-    crans+='<i'+(on?' class="on" style="--k:'+(k-lo)+';background:'+st2JaMix(C[0],C[1],.25+.75*Math.max(0,Math.min(1,t)))+'"':'')+'></i>';
+  // o : {lib, ico, i (rang), ton ('up'|'dn'|'eq'), val, sub, dl, tip, f (0..1), cran (0..1 : l'équilibre, en orange),
+  //      mi (0..1 : un repère neutre), centre (−1..1 : la capsule part du milieu), duo ([record vert, record rouge]),
+  //      bornes ([gauche, droite]), lab (le texte du repère)}
+  // (les classes des capsules sont longues : #st2 i.d, .up… sont déjà prises ailleurs)
+  var ton=o.ton||'up', jf={up:'st2-jf-v',dn:'st2-jf-r',eq:'st2-jf-o'}[ton]||'st2-jf-v', cl=function(x){return Math.max(0,Math.min(1,x))}, bar='', rep=null;
+  if(o.duo){
+    var sG=o.duo[0]||0, sP=o.duo[1]||0;
+    bar=sG+sP?'<div class="st2-ja-r duo">'+(sG?'<i class="st2-ja-f st2-jf-v" style="flex-grow:'+sG+'"></i>':'')+(sP?'<i class="st2-ja-f st2-jf-r" style="flex-grow:'+sP+'"></i>':'')+'</div>'
+      :'<div class="st2-ja-r"></div>';
+  }else if(o.centre!=null){
+    var q=cl(Math.abs(o.centre))*50;rep=.5;
+    bar='<div class="st2-ja-r centre">'+(q>0?'<i class="st2-ja-f '+jf+(o.centre<0?' st2-jf-gch" style="right:50%':' st2-jf-dte" style="left:50%')+';width:'+q.toFixed(2)+'%"></i>':'')+'<i class="st2-ja-mi"></i></div>';
+  }else{
+    var cr=o.cran!=null&&isFinite(o.cran)?cl(o.cran):null, mi=o.mi!=null?cl(o.mi):null;rep=cr!=null?cr:mi;
+    bar='<div class="st2-ja-r"><i class="st2-ja-f '+jf+'" style="width:'+(cl(o.f||0)*100).toFixed(2)+'%"></i>'
+      +(mi!=null?'<i class="st2-ja-mi" style="left:'+(mi*100).toFixed(2)+'%"></i>':'')
+      +(cr!=null?'<i class="st2-ja-cr" style="left:'+(cr*100).toFixed(2)+'%"></i>':'')+'</div>';
   }
-  var zones=(o.zones||[]).map(function(z){return '<i style="left:'+(z[0]*100).toFixed(2)+'%;width:'+((z[1]-z[0])*100).toFixed(2)+'%;background:'+z[2]+'"></i>'}).join('');
-  var cran=o.cran!=null&&isFinite(o.cran)?'<i class="st2-ja-cr" style="left:'+(Math.max(0,Math.min(1,o.cran))*100).toFixed(2)+'%"></i>':'';
-  var mi=o.centre!=null?'<i class="st2-ja-mi"></i>':'';
-  return '<div class="st2-ja t-'+ton+'"'+st2Tip(o.tip)+' tabindex="0"><span class="st2-ja-l">'+o.lib+'</span>'
+  // Les bornes ; le texte du repère se pose dessous, et la borne qu'il toucherait s'efface.
+  var e='';
+  if(o.bornes){
+    var m=rep!=null&&o.lab?rep:null;
+    e='<div class="st2-ja-e">'+(m==null||m>.22?'<span class="g">'+o.bornes[0]+'</span>':'')
+      +(m!=null?'<span class="m'+(o.cran!=null?' st2-je-cr':'')+'" style="left:'+(Math.max(.08,Math.min(.92,m))*100).toFixed(2)+'%">'+o.lab+'</span>':'')
+      +(m==null||m<.78?'<span class="d">'+o.bornes[1]+'</span>':'')+'</div>';
+  }
+  return '<div class="st2-ja t-'+ton+'" style="--i:'+(o.i||0)+'"'+st2Tip(o.tip)+' tabindex="0">'
+    +'<div class="st2-ja-h"><span class="st2-ja-l">'+(o.ico?st2Ico(o.ico):'')+'<span>'+o.lib+'</span></span>'+(o.dl?'<span class="st2-dl">'+o.dl+'</span>':'')+'</div>'
     +'<b class="st2-ja-v">'+o.val+'</b><span class="st2-ja-s">'+o.sub+'</span>'
-    +'<div class="st2-ja-g" data-carre aria-hidden="true"><div class="st2-ja-c">'+crans+'</div>'+cran+mi+(zones?'<div class="st2-ja-z">'+zones+'</div>':'')+'</div>'
-    +(o.dl?'<div class="st2-dl">'+o.dl+'</div>':'')+'</div>';
+    +'<div class="st2-ja-g" aria-hidden="true">'+bar+e+'</div></div>';
 }
 function st2EdgeHTML(D){
   if(D.periodeVide)return '';
   var mode=ST2.edge||(D.T.length?'trade':'journee');if(mode==='trade'&&!D.T.length)mode='journee';
   var tr=mode==='trade', E=tr?D.ET:D.EJ, E0=tr?D.ET0:D.EJ0, B=D.B, u=tr?'trade':'journée';
   if(!E||!E.n)return '';
-  var IN='rgba(47,203,110,.45)', OUT='#F2555A', OR='#FF9F43';
   var court=tr?E.n<20:E.n<5;
   var rail=D.T.length?'<div class="a2-rail st2-edm" role="tablist" aria-label="Unité de l’edge" data-carre data-st2-rail>'+[['trade','Par trade'],['journee','Par journée']].map(function(x){
     var on=mode===x[0];return '<button type="button" role="tab" aria-selected="'+on+'"'+(on?' class="on"':'')+' onclick="st2EdgeMode(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>':'';
   var droite=(court?st2Pastille('Échantillon court',a2Plur(E.n,u)+' '+B.sur+'.'):'')+rail, h='';
   var av=function(f){return E0&&E0.n?st2Cap(B.prec?B.prec.lib:'')+' : '+f(E0):'Pas de période d’avant'};
-  // Les écarts, sur les valeurs affichées ; aucun quand la période d'avant est trop courte.
-  var dJ=function(a,b,sens,pl,rd){return st2DeltaR(a,b,sens,pl,rd,D.court0)};
-  var g=[];
-  // Réussite
-  var rCoul=E.marge!=null&&E.marge<0?OUT:IN;
-  g.push(st2JaugeHTML({lib:'Réussite',f:(E.taux||0)/100,zones:E.seuil!=null?[[0,E.seuil/100,OUT],[E.seuil/100,1,IN]]:[],cran:E.seuil!=null?E.seuil/100:null,coul:rCoul,
+  // Les écarts, sur les valeurs affichées ; aucun quand la période d'avant est trop courte, ni « depuis le début ».
+  var tout=B.code==='tout';
+  var dJ=function(a,b,sens,pl,rd,fmt){return tout?'':st2DeltaHTML(st2DeltaR(a,b,sens,pl,rd,D.court0),fmt)};
+  var g=[], es=E.esper||0;
+  // Réussite : l'équilibre est le taux qu'il faut avec ton ratio
+  g.push(st2JaugeHTML({lib:'Réussite',ico:'cible',ton:E.marge!=null&&E.marge<0?'dn':'up',f:(E.taux||0)/100,cran:E.seuil!=null?E.seuil/100:null,
+    bornes:['0 %','100 %'],lab:E.seuil!=null?st2Pct(E.seuil):'',
     val:'<span class="st2-compte" data-v="'+(E.taux||0).toFixed(2)+'" data-f="pct">'+st2Pct(E.taux)+'</span>',
     sub:E.seuil!=null?'équilibre à '+st2Pct(E.seuil):'sans perte, pas d’équilibre à tenir',
-    dl:st2DeltaHTML(dJ(E.taux,E0&&E0.taux,1,2,ST2_RD.pct),ST2_F.pct),
+    dl:dJ(E.taux,E0&&E0.taux,1,2,ST2_RD.pct,ST2_F.pct),
     tip:'<div class="a2-tt-h"><b>Réussite · '+st2Pct(E.taux)+'</b></div><div>'+(E.ratio!=null&&isFinite(E.ratio)?'Avec ton ratio de '+st2Nb(E.ratio,1)+', un '+u+' gagnant sur '+st2Nb(1+E.ratio,1)+' suffit à couvrir les pertes : équilibre à '+st2Pct(E.seuil)+'.':E.ratio===Infinity?'Aucune perte : tout taux de réussite est au-dessus de l’équilibre.':'Aucun gain : l’équilibre n’est pas atteignable.')+'</div><em>'+av(function(x){return st2Pct(x.taux)})+'</em>'}));
-  // Profit factor
-  var pf=E.pf, pfF=pf===Infinity?1:pf==null?0:Math.min(1,pf/3), pfC=pf==null?OUT:pf===Infinity||pf>=1.5?IN:pf>=1?OR:OUT;
-  g.push(st2JaugeHTML({lib:'Profit factor',f:pfF,zones:[[0,1/3,OUT],[1/3,.5,OR],[.5,1,IN]],coul:pfC,
+  // Profit factor : l'équilibre à 1, l'échelle jusqu'à 3
+  var pf=E.pf, pfF=pf===Infinity?1:pf==null?0:Math.min(1,pf/3);
+  g.push(st2JaugeHTML({lib:'Profit factor',ico:'balance',ton:pf==null?'dn':pf===Infinity||pf>=1.5?'up':pf>=1?'eq':'dn',f:pfF,cran:1/3,
+    bornes:['0','3 et plus'],lab:'1',
     val:pf!=null&&isFinite(pf)?'<span class="st2-compte" data-v="'+pf.toFixed(3)+'" data-f="x">'+st2Pf(pf)+'</span>':st2Pf(pf),
-    sub:st2M(E.SG)+' gagnés / '+st2M(E.SP)+' perdus',dl:st2DeltaHTML(dJ(pf,E0&&E0.pf,1,0.1,ST2_RD.x),ST2_F.nb),
+    sub:st2M(E.SG)+' gagnés · '+st2M(E.SP)+' perdus',dl:dJ(pf,E0&&E0.pf,1,0.1,ST2_RD.x,ST2_F.nb),
     tip:'<div class="a2-tt-h"><b>Profit factor par '+u+' · '+st2Pf(pf)+'</b></div><div>Les gains de tes '+u+'s '+(tr?'gagnants':'vertes')+' divisés par les pertes de tes '+u+'s '+(tr?'perdants':'rouges')+'. Sous 1, tu perds ; au-delà de 1,5, c’est solide.</div><em>'+av(function(x){return st2Pf(x.pf)})+'</em>'}));
-  // Gain moyen / perte moyenne
-  var ra=E.ratio, raF=ra===Infinity?1:ra==null?0:Math.min(1,ra/3), raC=ra!=null&&(ra===Infinity||(E.ratioEq!=null&&ra>=E.ratioEq))?IN:OUT;
-  g.push(st2JaugeHTML({lib:'Gain / perte moyens',f:raF,cran:E.ratioEq!=null?Math.min(1,E.ratioEq/3):null,coul:raC,
+  // Gain moyen / perte moyenne : l'équilibre est le ratio qu'il faut avec ta réussite
+  var ra=E.ratio, raF=ra===Infinity?1:ra==null?0:Math.min(1,ra/3);
+  g.push(st2JaugeHTML({lib:'Gain / perte moyens',ico:'ratio',ton:ra!=null&&(ra===Infinity||(E.ratioEq!=null&&ra>=E.ratioEq))?'up':'dn',f:raF,cran:E.ratioEq!=null?Math.min(1,E.ratioEq/3):null,
+    bornes:['0','3 et plus'],lab:E.ratioEq!=null?st2Nb(E.ratioEq,2):'',
     val:ra!=null&&isFinite(ra)?'<span class="st2-compte" data-v="'+ra.toFixed(3)+'" data-f="x">'+st2Pf(ra)+'</span>':st2Pf(ra),
-    sub:st2M(E.moyG)+' / '+st2M(E.moyP),dl:st2DeltaHTML(dJ(ra,E0&&E0.ratio,1,0.1,ST2_RD.x),ST2_F.nb),
+    sub:st2M(E.moyG)+' gagnés · '+st2M(E.moyP)+' perdus en moyenne',dl:dJ(ra,E0&&E0.ratio,1,0.1,ST2_RD.x,ST2_F.nb),
     tip:'<div class="a2-tt-h"><b>Ratio · '+st2Pf(ra)+'</b></div><div>Un '+u+' gagnant rapporte en moyenne '+st2M(E.moyG)+', un perdant coûte '+st2M(E.moyP)+'.'+(E.ratioEq!=null?' Avec ta réussite de '+st2Pct(E.taux)+', il faut un ratio de '+st2Nb(E.ratioEq,2)+' pour être à l’équilibre.':'')+'</div><em>'+av(function(x){return st2Pf(x.ratio)})+'</em>'}));
-  // Espérance (centrée)
-  var ech=Math.max(E.moyG||0,E.moyP||0,1), es=E.esper||0;
-  g.push(st2JaugeHTML({lib:'Espérance',centre:es/ech,coul:es>=0?IN:OUT,
-    val:'<span class="st2-compte" data-v="'+es.toFixed(2)+'" data-f="usds">'+st2M(es,true)+'</span>',sub:'par '+u,
-    dl:st2DeltaHTML(dJ(es,E0&&E0.esper,1,5,ST2_RD.usd),ST2_F.usd),
+  // Espérance : la capsule part du milieu
+  var ech=Math.max(E.moyG||0,E.moyP||0,1);
+  g.push(st2JaugeHTML({lib:'Espérance',ico:'esper',ton:es>0?'up':es<0?'dn':'eq',centre:es/ech,
+    bornes:['−'+a2K(ech),'+'+a2K(ech)],lab:'0',
+    val:'<span class="st2-compte" data-v="'+es.toFixed(2)+'" data-f="usds">'+st2M(es,true)+'</span>',sub:'ce que vaut '+(tr?'un trade':'une journée')+' en moyenne',
+    dl:dJ(es,E0&&E0.esper,1,5,ST2_RD.usd,ST2_F.usd),
     tip:'<div class="a2-tt-h"><b class="'+st2Sgn(es)+'">Espérance · '+st2M(es,true)+'</b></div><div>Le net divisé par le nombre de '+u+'s : ce que vaut un '+u+' en moyenne. L’échelle va de −'+a2K(ech)+' à +'+a2K(ech)+'.</div><em>'+av(function(x){return st2M(x.esper,true)})+'</em>'}));
   // Journées vertes (toujours sur les journées) ; par journée, la réussite les montre déjà :
-  // la jauge devient celle des séries (record vert contre record rouge).
+  // la tuile devient celle des séries (record vert contre record rouge).
   var EJ=D.EJ, EJ0=D.EJ0;
   var enCours=EJ.serieCours>0?EJ.serieCours+' verte'+(EJ.serieCours>1?'s':'')+' d’affilée':EJ.serieCours<0?(-EJ.serieCours)+' rouge'+(EJ.serieCours<-1?'s':'')+' d’affilée':'série neutre';
   if(EJ.n&&!tr){
-    var sT=EJ.serieG+EJ.serieP;
-    g.push(st2JaugeHTML({lib:'Séries vertes / rouges',f:sT?EJ.serieG/sT:0,zones:[[0,.5,OUT],[.5,1,IN]],coul:EJ.serieG>=EJ.serieP?IN:OUT,
+    g.push(st2JaugeHTML({lib:'Séries vertes / rouges',ico:'flamme',ton:EJ.serieG>=EJ.serieP?'up':'dn',duo:[EJ.serieG,EJ.serieP],bornes:['record vert','record rouge'],
       val:'<span class="st2-up">'+EJ.serieG+'</span> / <span class="st2-dn">'+EJ.serieP+'</span>',
       sub:'en cours : '+enCours,dl:'',
       tip:'<div class="a2-tt-h"><b>Séries · '+EJ.serieG+' / '+EJ.serieP+'</b></div><div>Ta plus longue série de journées vertes ('+EJ.serieG+') face à ta plus longue série de rouges ('+EJ.serieP+'), tous comptes additionnés.</div><em>En cours : '+enCours+'.</em>'}));
   }
-  else if(EJ.n)g.push(st2JaugeHTML({lib:'Journées vertes',f:(EJ.taux||0)/100,zones:[[0,.5,OUT],[.5,1,IN]],coul:(EJ.taux||0)>=50?IN:OUT,
+  else if(EJ.n)g.push(st2JaugeHTML({lib:'Journées vertes',ico:'cal',ton:(EJ.taux||0)>=50?'up':'dn',f:(EJ.taux||0)/100,mi:.5,bornes:['0 %','100 %'],lab:'50 %',
     val:'<span class="st2-compte" data-v="'+(EJ.taux||0).toFixed(2)+'" data-f="pct">'+st2Pct(EJ.taux)+'</span>',
     sub:enCours+' · record vert : '+EJ.serieG,
-    dl:st2DeltaHTML(dJ(EJ.taux,EJ0&&EJ0.taux,1,2,ST2_RD.pct),ST2_F.pct),
+    dl:dJ(EJ.taux,EJ0&&EJ0.taux,1,2,ST2_RD.pct,ST2_F.pct),
     tip:'<div class="a2-tt-h"><b>Journées vertes · '+st2Pct(EJ.taux)+'</b></div><div>'+EJ.g+' vertes sur '+a2Plur(EJ.n,'journée')+', tous comptes additionnés. Plus longue série verte : '+EJ.serieG+', rouge : '+EJ.serieP+'.</div><em>'+(EJ0&&EJ0.n?st2Cap(B.prec.lib)+' : '+st2Pct(EJ0.taux):'Pas de période d’avant')+'</em>'}));
   // Concentration (plus bas = mieux)
   if(E.top3!=null){
-    var t3=E.top3, t3C=t3<40?IN:t3<=65?OR:OUT;
-    g.push(st2JaugeHTML({lib:'Concentration',f:t3/100,zones:[[0,.4,IN],[.4,.65,OR],[.65,1,OUT]],coul:t3C,
+    var t3=E.top3;
+    g.push(st2JaugeHTML({lib:'Concentration',ico:'part',ton:t3<40?'up':t3<=65?'eq':'dn',f:t3/100,bornes:['0 %','100 %'],
       val:'<span class="st2-compte" data-v="'+t3.toFixed(2)+'" data-f="pct">'+st2Pct(t3)+'</span>',
-      sub:(tr?'tes 3 meilleurs trades':'tes 3 meilleures journées')+' = '+st2Pct(t3)+' des gains',dl:st2DeltaHTML(dJ(t3,E0&&E0.top3,-1,2,ST2_RD.pct),ST2_F.pct),
-      tip:'<div class="a2-tt-h"><b>Concentration · '+st2Pct(t3)+'</b></div><div>La part de tes 3 plus gros '+u+'s dans tes gains. Plus bas, c’est mieux : ton résultat ne tient pas à quelques coups.</div><div>'+a2Plur(E.n80,u)+(E.n80>1?' font':' fait')+' 80 % de tes gains.</div><em>'+av(function(x){return x.top3==null?'—':st2Pct(x.top3)})+'</em>'}));
+      sub:(tr?'tes 3 meilleurs trades':'tes 3 meilleures journées')+' font '+st2Pct(t3)+' des gains',dl:dJ(t3,E0&&E0.top3,-1,2,ST2_RD.pct,ST2_F.pct),
+      tip:'<div class="a2-tt-h"><b>Concentration · '+st2Pct(t3)+'</b></div><div>La part de tes 3 plus gros '+u+'s dans tes gains. Plus bas, c’est mieux : ton résultat ne tient pas à quelques coups.</div><div>'+a2Plur(E.n80,u)+(E.n80>1?' font':' fait')+' 80 % de tes gains.</div><em>'+av(function(x){return x.top3==null?'—':st2Pct(x.top3)})+'</em>'}));
   }
-  // « Depuis le début » n'a pas de période jumelle : la ligne d'écart disparaît des jauges.
-  if(B.code==='tout')g=g.map(function(x){return x.replace(/<div class="st2-dl">[\s\S]*?<\/div><\/div>$/,'</div>')});
+  g=g.map(function(x,i){return x.replace('style="--i:0"','style="--i:'+i+'"')});
+  // La phrase de tête : l'edge tient-il ?
+  var tient=E.ratio===Infinity||(E.marge!=null?E.marge>=0:es>=0), titre, det=[];
+  if(E.ratio===Infinity){titre='Aucune perte '+B.sur+'.'}
+  else if(E.marge!=null){var mg=Math.round(Math.abs(E.marge));titre=E.marge>=0?'Ton edge est positif.':'Ton edge est négatif.';
+    det.push(E.marge>=0?'+'+mg+' point'+(mg>1?'s':'')+' au-dessus de l’équilibre':mg+' point'+(mg>1?'s':'')+' sous l’équilibre')}
+  else titre=es>=0?'Ton edge est positif.':'Ton edge est négatif.';
+  det.push('espérance '+st2M(es,true)+' par '+u);
+  if(!tout&&B.prec&&B.prec.aux)det.push('écarts comparés '+B.prec.aux);
+  h+='<div class="st2-ed-t '+(tient?'up':'dn')+'"><span class="st2-ed-i" aria-hidden="true">'+st2Ico(tient?'force':'fuite')+'</span>'
+    +'<div><b>'+titre+'</b><span>'+st2Nw(det.join(' · '))+'</span></div></div>';
   h+='<div class="st2-jas">'+g.join('')+'</div>';
-  // Le bandeau
-  var bd=[];
-  if(E.marge!=null&&E.ratio!==Infinity)bd.push('Edge : '+(E.marge>=0?'+'+Math.round(E.marge)+' point'+(Math.round(E.marge)>1?'s':'')+' au-dessus de l’équilibre':Math.round(-E.marge)+' point'+(Math.round(-E.marge)>1?'s':'')+' sous l’équilibre'));
-  else if(E.ratio===Infinity)bd.push('Edge : aucune perte '+B.sur);
-  bd.push('espérance '+st2M(es,true)+' par '+u);
-  h+='<p class="st2-ed-l '+(E.marge!=null&&E.ratio!==Infinity?(E.marge>=0?'hausse':'baisse'):E.ratio===Infinity?'hausse':'')+'">'+st2Ico('cible')+'<span>'+st2Nw(bd.join(' · '))+'</span></p>';
   return st2SecHTML('edge','Ton edge','Ce que vaut '+(tr?'un trade':'une journée')+' en moyenne, et ce qui le fait tenir.',droite,h,'',{ico:'cible',mot:'Edge',ton:st2Ton(es)});
 }
 

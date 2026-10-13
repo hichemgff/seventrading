@@ -167,7 +167,7 @@
 .cm-anim.cm-vu .cm-prs span{opacity:1;transform:none;transition:opacity .5s 1.2s,transform .6s 1.2s var(--cm-ressort)}
 .cm-deja .cm-prs span{transition:none!important}
 /* La courbe : une seule couleur pleine, l'aire translucide, le point de tête qui bat. */
-.cm-cv{position:relative;color:rgba(47,203,110,.55)}
+.cm-cv{position:relative;color:#2FCB6E}
 .cm-cv.baisse{color:var(--cm-r)}
 .cm-cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:none;clip-path:inset(-20px 100% -20px 0);transition:clip-path 1.5s var(--cm-doux)}
 .cm-vu .cm-cv svg,.cm-deja .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}

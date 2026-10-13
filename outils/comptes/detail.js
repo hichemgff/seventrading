@@ -225,9 +225,7 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   var Y=function(v){return top+H1-(v-mn)/(mx-mn)*H1}, y0=Y(0);
   var uid='cpd'+(++tvCourbeN);
   var s='<svg class="cpd-svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
-    +'<defs><clipPath id="'+uid+'h"><rect x="0" y="0" width="'+W+'" height="'+y0.toFixed(1)+'"/></clipPath>'
-    +'<clipPath id="'+uid+'b"><rect x="0" y="'+y0.toFixed(1)+'" width="'+W+'" height="'+(top+H1-y0).toFixed(1)+'"/></clipPath>'
-    +'<clipPath id="'+uid+'c"><rect x="0" y="'+(top-6)+'" width="'+W+'" height="'+(H1+12)+'"/></clipPath></defs>';
+    +'<defs><clipPath id="'+uid+'c"><rect x="0" y="'+(top-6)+'" width="'+W+'" height="'+(H1+12)+'"/></clipPath></defs>';
   // la grille
   G.l.forEach(function(v){if(v<mn-1e-9||v>mx+1e-9)return;var y=Y(v).toFixed(1);
     s+='<line class="cpd-gr'+(Math.abs(v)<1e-9?' zero':'')+'" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+y+'" y2="'+y+'"/>'
@@ -251,12 +249,13 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
     dS+=' L'+(W-gR).toFixed(1)+' '+Y(seuils[n]).toFixed(1);
     s+='<path class="cpd-dd" d="'+dS+'" clip-path="url(#'+uid+'c)"/>';
   }
-  // la courbe : l'aire et le trait, verts au-dessus de zéro, rouges en dessous
-  var d='M'+X(0).toFixed(1)+' '+y0.toFixed(1);
-  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);if(x.po||x.so)d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1)});
-  var aire=d+' L'+X(n).toFixed(1)+' '+y0.toFixed(1)+' Z';
-  s+='<g class="cpd-aire"><path class="g" d="'+aire+'" clip-path="url(#'+uid+'h)"/><path class="p" d="'+aire+'" clip-path="url(#'+uid+'b)"/></g>'
-    +'<g class="cpd-ln"><path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/><path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/></g>';
+  // la courbe : un trait plein, vert au-dessus de zéro, rouge en dessous, coupé tronçon par tronçon (jdDecoupeSigne)
+  var d='M'+X(0).toFixed(1)+' '+y0.toFixed(1), Q=[[X(0),0]];
+  P.forEach(function(x){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.av).toFixed(1);Q.push([X(x.k),x.av]);
+    if(x.po||x.so){d+=' L'+X(x.k).toFixed(1)+' '+Y(x.y).toFixed(1);Q.push([X(x.k),x.y])}});
+  var dec=jdDecoupeSigne(Q,y0,top-12,top+H1+12,5);
+  s+='<defs><clipPath id="'+uid+'h">'+dec.g+'</clipPath><clipPath id="'+uid+'b">'+dec.p+'</clipPath></defs>'
+    +'<g class="cpd-ln">'+(dec.g?'<path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/>':'')+(dec.p?'<path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/>':'')+'</g>';
   // le viseur (déplacé au survol)
   s+='<line class="cpd-vx" x1="0" x2="0" y1="'+top+'" y2="'+(top+H1+gap+H2)+'"/>';
   // les points : la couleur dit la séance (verte, rouge), le dernier respire

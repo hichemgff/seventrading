@@ -459,8 +459,10 @@ if(W<=860){
     const r=b.getBoundingClientRect();return r.width&&(r.height<39.5||r.width<39.5)}).map(b=>(b.textContent.trim()||b.getAttribute('aria-label')||b.className).slice(0,24)+' '+Math.round(b.getBoundingClientRect().width)+'×'+Math.round(b.getBoundingClientRect().height)).slice(0,8));
   ok(!petits.length,'au doigt, cibles d’au moins 40 px'+(petits.length?' : '+petits.join(' | '):''));
 }
-// 16 ter. La palette : le vert pâle seulement pour les chiffres et le texte ; un vert d'élément jamais plus clair
-// que le vert profond de la maison (--ve-p) ; aucun blanc en accent (anneau, barre, point, trait) ; pas d'or plein.
+// 16 ter. La palette : le vert pâle seulement pour les chiffres et le texte ; les graphiques en couleurs pleines (choix de
+// l'utilisateur : « plus d'effet transparent ») — barres, capsules, points et traits en #22A55C / #2FCB6E, jamais un vert
+// translucide sur une barre ou un point ; un autre vert d'élément jamais plus clair que le vert profond de la maison
+// (--ve-p) ; aucun blanc en accent (anneau, barre, point, trait) ; pas d'or plein.
 const pal=await p.evaluate(()=>{
   const rgba=s=>{const m=String(s).match(/rgba?\(([^)]+)\)/g);return (m||[]).map(x=>{const v=x.replace(/rgba?\(|\)/g,'').split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}})};
   const hsl=c=>{const r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let h=0,s=0;
@@ -468,6 +470,8 @@ const pal=await p.evaluate(()=>{
   const ve=rgba(getComputedStyle(document.documentElement).getPropertyValue('--ve-p'))[0]||{a:.55};
   const maxA=Math.max(.55,ve.a)+.02, bad=[];
   const vert=c=>{const x=hsl(c);return x.h>=105&&x.h<=165&&x.s>.35&&c.a>.04}, pale=c=>hsl(c).l>=.52;
+  // les verts pleins des graphiques : #22A55C (barres, capsules), #2FCB6E (traits, points)
+  const plein=c=>c.a>=.9&&[[34,165,92],[47,203,110]].some(q=>Math.abs(q[0]-c.r)+Math.abs(q[1]-c.g)+Math.abs(q[2]-c.b)<=12);
   const blanc=c=>c.r>235&&c.g>235&&c.b>235;
   const nom=e=>(e.getAttribute&&e.getAttribute('class')||e.tagName).toString().slice(0,40);
   const voir=(e,pseudo)=>{const c=getComputedStyle(e,pseudo);if(c.display==='none'||c.visibility==='hidden'||+c.opacity===0)return;
@@ -480,7 +484,12 @@ const pal=await p.evaluate(()=>{
       if(k.startsWith('border')&&parseFloat(c[k.replace('Color','Width')])<0.5)return;
       if(k==='outlineColor'&&(c.outlineStyle==='none'||parseFloat(c.outlineWidth)<0.5))return;
       if(k==='stroke'&&parseFloat(c.strokeWidth)<0.5)return;
-      rgba(v).forEach(x=>{if(vert(x)&&(pale(x)||(x.a>maxA&&x.g>150)))bad.push(nom(e)+(pseudo||'')+' '+k+' '+v);
+      // une barre, une capsule, un point : mince et court (un liseré, long, garde la matière du certificat)
+      const r0=pseudo?null:e.getBoundingClientRect(), ww=pseudo?parseFloat(c.width)||0:r0.width, hh0=pseudo?parseFloat(c.height)||0:r0.height;
+      const mince=k!=='boxShadow'&&!k.startsWith('border')&&Math.min(ww,hh0)<=14&&Math.max(ww,hh0)<200;
+      const texte0=!pseudo&&[...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim());
+      rgba(v).forEach(x=>{if(vert(x)&&(pale(x)||(x.a>maxA&&x.g>150&&!plein(x))))bad.push(nom(e)+(pseudo||'')+' '+k+' '+v);
+        if(vert(x)&&!plein(x)&&x.a>=.2&&x.a<.9&&mince&&!texte0&&(k==='backgroundColor'||k==='fill'))bad.push(nom(e)+(pseudo||'')+' translucide '+k+' '+v);
         if(blanc(x)&&x.a>=.5&&(k==='stroke'||k==='fill'||k==='outlineColor'||(k==='backgroundColor'&&e.getBoundingClientRect().height<=14)))bad.push(nom(e)+(pseudo||'')+' blanc '+k+' '+v);
         const hh=hsl(x);if(hh.h>=38&&hh.h<=52&&hh.s>.5&&x.a>.85&&k==='backgroundColor'&&!e.closest('.st2-or'))bad.push(nom(e)+(pseudo||'')+' or plein '+v)})});
     // Un dégradé vert : une lueur (au plus .2), ou le cœur d'un petit point d'état (au plus le vert de la maison).
@@ -489,7 +498,7 @@ const pal=await p.evaluate(()=>{
   };
   document.querySelectorAll('#st2 *').forEach(e=>{if(e.closest('.jd-flogo,.st2-or'))return;voir(e);voir(e,'::before');voir(e,'::after')});
   return {bad:[...new Set(bad)],maxA:maxA.toFixed(2)}});
-ok(!pal.bad.length,'palette : vert profond (≤ '+pal.maxA+') sur les éléments, vert pâle au texte, aucun blanc en accent, aucun or plein'+(pal.bad.length?' : '+pal.bad.slice(0,8).join(' | '):''));
+ok(!pal.bad.length,'palette : graphiques en couleurs pleines, vert profond (≤ '+pal.maxA+') sur les autres éléments, vert pâle au texte, aucun blanc en accent, aucun or plein'+(pal.bad.length?' : '+pal.bad.slice(0,8).join(' | '):''));
 
 // 16 quater. Sur la matière du certificat (fond sombre, lueur verte ou rouge), le texte, les chiffres et les icônes
 // sont blancs ; la couleur ne reste qu'au liseré, à la lueur et aux petits points d'état.

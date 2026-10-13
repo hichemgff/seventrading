@@ -50,7 +50,7 @@ html.v2 :is(.obj-k-i,.dsc-k-i,.cp-tu-i,.spn-vi,.cpf-zone .cpx-ess-i,.cpf-zone .c
 html.v2 :is(.obj-k-i,.dsc-k-i,.cp-tu-i,.spn-vi,.cpf-zone .cpx-ess-i,.cpf-zone .cpx-inf-i,.cpf-zone .cpx-gp .cpx-s-ic,.cpf-zone .cpx-cw-gi,
   .cpf-zone .cpx-id-r>i,.cpf-zone .cpx-gp .cpf-ftiles>div>i,.cpf-zone .cpx-qui i,.vt-depot-i,.obj-c-logo.ic,.dsc-c-logo.gen,.obj-ic,.dsc-ic) svg{color:#D9D9DE!important;stroke:#D9D9DE!important}
 html.v2 .cpf-zone .cpx-gp .cpx-gi{stroke:#CFCFD4}
-html.v2 :is(.obj-bloc,.dsc-bloc,.dsc-soir-h,.obj-s,.kal-leg,.kal-k,.st2-ja-g,.st2-ed-l,.st2-cov,.a2-vide) :is(svg:not([class*=an]):not([class*=ring]):not([class*=jauge])){color:var(--nr-mu)!important}
+html.v2 :is(.obj-bloc,.dsc-bloc,.dsc-soir-h,.obj-s,.kal-leg,.kal-k,.st2-cov,.a2-vide) :is(svg:not([class*=an]):not([class*=ring]):not([class*=jauge])){color:var(--nr-mu)!important}
 html.v2 :is(.obj-bloc,.dsc-bloc,.dsc-soir-h) h3 svg,html.v2 :is(.obj-bloc,.dsc-bloc) header svg{stroke:var(--nr-mu)!important}
 
 /* ═══ L'accueil ═══ */
@@ -252,8 +252,6 @@ html.v2 #st2 .st2-cf-seuil{filter:drop-shadow(0 0 4px rgba(255,255,255,.5))!impo
 html.v2 #st2 .st2-trt.top .v{filter:drop-shadow(0 0 6px rgba(255,255,255,.6))!important}
 html.v2 #st2 .st2-vis .l{background:rgba(255,255,255,.45)!important}
 html.v2 #st2 .st2-vis .p{background:#FFFFFF!important;box-shadow:0 0 0 4px rgba(255,255,255,.15),0 0 10px rgba(255,255,255,.5)!important}
-html.v2 #st2 .st2-ja .cr{filter:drop-shadow(0 0 3px rgba(255,255,255,.5))!important}
-html.v2 #st2 .st2-ja-g path.z{stroke:rgba(255,255,255,.35)!important}
 html.v2 #st2 .st2-dl:not(.st2-up):not(.st2-dn){color:var(--nr-mu)!important}
 html.v2 #st2 .st2-dg-c>i.top{outline-color:#FFFFFF!important;filter:drop-shadow(0 0 6px rgba(255,255,255,.35))!important}
 html.v2 #st2 .st2-ho-stop{border-left-color:rgba(255,255,255,.55)!important}

@@ -469,10 +469,10 @@ html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ok dd{color:var(--vv-l)!importan
 /* la frise du rythme : les payouts à leur date, jusqu'à aujourd'hui */
 .vt-fr{position:relative;display:block;height:22px;margin-top:auto}
 .vt-fr::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.07)}
-.vt-fr-l{position:absolute;top:calc(50% - 1px);height:2px;border-radius:2px;background:rgba(47,203,110,.55);transform-origin:left center}
+.vt-fr-l{position:absolute;top:calc(50% - 1px);height:2px;border-radius:2px;background:#22A55C;transform-origin:left center}
 .vt-fr-d{position:absolute;top:50%;height:0;border-top:1px dashed rgba(47,203,110,.42)}
-.vt-fr b{position:absolute;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#0E0E10;box-shadow:inset 0 0 0 2px rgba(47,203,110,.45),0 0 8px rgba(47,203,110,.4)!important}
-.vt-fr b.der{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:rgba(47,203,110,.55);box-shadow:0 0 0 3px rgba(47,203,110,.16),0 0 12px rgba(47,203,110,.5)!important}
+.vt-fr b{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-sizing:border-box;background:#22A55C;border:2px solid #141416;box-shadow:none!important}
+.vt-fr b.der{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#2FCB6E;border-width:2.5px;box-shadow:none!important}
 .vt-fr em{position:absolute;top:50%;right:3%;width:2px;height:10px;margin-top:-5px;border-radius:2px;background:rgba(255,255,255,.22)}
 .vt-ry i{flex:1;height:var(--h);min-height:3px;border-radius:2px;background:rgba(255,255,255,.35);transform-origin:bottom}
 /* ── la vitrine : un présentoir, les certificats se reflètent sur le verre ── */

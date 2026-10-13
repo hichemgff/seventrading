@@ -98,6 +98,7 @@
 .kal-anneau{width:40px;height:40px}
 .kal-anneau circle{fill:none;stroke-width:4}
 .kal-anneau .f{stroke:var(--re-an,#A3343A)}   /* anneaux : couleurs pleines et sombres (choix de l'utilisateur) */
+.kal-anneau.vide .f{stroke:#2A2A2F}
 .kal-anneau .v{stroke:rgb(var(--k-in));stroke-linecap:round}
 
 /* La grille du mois */
@@ -349,10 +350,10 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-v-c{position:relative;flex:1 1 auto;min-height:150px;cursor:crosshair}
 .kal-v-c svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .kal-v-c .z{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:3 5;vector-effect:non-scaling-stroke}
-.kal-v-c .ligne{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke:rgba(var(--te,var(--t)),.55);filter:drop-shadow(0 0 5px rgba(var(--te,var(--t)),.22))}
-.kal-v-pt{position:absolute;z-index:2;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#1b1c20;border:1.5px solid rgba(var(--te,var(--t)),.5);pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
-.kal-v-pt.lie{transform:scale(1.9);background:rgba(var(--te,var(--t)),.55);box-shadow:0 0 0 4px rgba(var(--te,var(--t)),.14),0 0 12px rgba(var(--te,var(--t)),.3)}
-.kal-v-pt.fin{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;background:rgba(var(--te,var(--t)),.55);border-color:#0E0E10;animation:kal-live 2s ease-out infinite}
+.kal-v-c .ligne{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;stroke:rgb(var(--te,var(--t)))}
+.kal-v-pt{position:absolute;z-index:2;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:rgb(var(--te,var(--t)));border:2px solid #141416;pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.kal-v-pt.lie{transform:scale(1.6)}
+.kal-v-pt.fin{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-width:2.5px}
 .kal-v-x{position:absolute;z-index:1;top:-6px;bottom:-6px;width:1px;margin-left:-.5px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),transparent);opacity:0;transition:opacity .2s,left .12s;pointer-events:none}
 .kal-v-tip{position:absolute;z-index:3;display:grid;gap:1px;min-width:118px;padding:8px 11px;border-radius:12px;pointer-events:none;opacity:0;transform:translate(-50%,calc(-100% - 14px)) scale(.96);
   background:rgba(14,15,18,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 14px 30px -12px rgba(0,0,0,.9);transition:opacity .15s,transform .15s}
@@ -398,8 +399,8 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-k.serie.vive>b svg{stroke:#ff9d5c;filter:drop-shadow(0 0 7px rgba(255,140,60,.7));transform-origin:50% 90%;animation:kal-flamme 1.5s ease-in-out infinite}
 @keyframes kal-flamme{0%,100%{transform:scale(1) rotate(-3deg)}50%{transform:scale(1.14,1.22) rotate(3deg)}}
 .kal-pips{display:flex;gap:3px;flex-wrap:nowrap;overflow:hidden}
-.kal-pips i{width:9px;height:9px;border-radius:3px;background:rgba(242,85,90,.75)}
-.kal-pips i.p{background:rgba(47,203,110,.55);box-shadow:0 0 6px rgba(47,203,110,.5)}
+.kal-pips i{width:9px;height:9px;border-radius:3px;background:#E0474E}
+.kal-pips i.p{background:#22A55C}
 .kal-salle .kal-i-ar>b{font-size:26px}
 .kal-ar{display:flex;gap:3px;height:6px}
 .kal-ar i{height:100%;width:var(--l);border-radius:3px;transform-origin:left}
@@ -478,7 +479,7 @@ html.v2-calme .kal-scene.relief .kal-tour{animation:none}
 .kal-anim .kal-v-c .aire{animation:kal-fondu .9s ease .9s both}
 @keyframes kal-fondu{from{opacity:0}to{opacity:1}}
 .kal-anim .kal-v-pt{animation:kal-point .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.35s + var(--k)*42ms)}
-.kal-anim .kal-v-pt.fin{animation:kal-point .45s cubic-bezier(.3,1.6,.5,1) 1.5s both,kal-live 2s ease-out 1.95s infinite}
+.kal-anim .kal-v-pt.fin{animation:kal-point .45s cubic-bezier(.3,1.6,.5,1) 1.5s both}
 @keyframes kal-point{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
 .kal-anim .kal-code i::before{animation:kal-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.4s + var(--d)*22ms)}
 @keyframes kal-barre{from{transform:scaleY(0)}to{transform:none}}

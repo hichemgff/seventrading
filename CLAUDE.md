@@ -868,11 +868,14 @@ aiguilles d'or, anneau de l'objectif de payout `homeMilestones.payout` fixé par
 `jdDemander`), quatre **tuiles vivantes** (`.a2-tk`, choix de l'utilisateur : « trop plat ») — icône teintée qui respire, couleur par sens (vert = ce qui rentre, bleu = la moyenne, vert / rouge selon la rentabilité), montants qui comptent à l'arrivée (`vt-compte`), et un petit graphique : 12 derniers mois en barres, moyenne et dernier en jauge sur le record, « pour 1 $ investi » en jauge avec le seuil de rentabilité —, **la vitrine** (un
 certificat gravé par payout, du plus récent, « Record » sur le plus gros, défilement `a2Vitrine`),
 (la part de chaque prop firm en barre est retirée, choix de l'utilisateur) ; **Tes comptes en cours** (une
-carte par compte, `a2CarteHTML`, **en instrument de bord** (choix de l'utilisateur : plus de demi-cercle) : verre gris
-du site, liseré du haut vert en gain / rouge en perte / violet live, taille géante en contour (`.a2-ca-mot`), logo, nom,
-phase ; **cadran** (`.a2-an`) : 48 crans qui s'allument jusqu'à l'avancement vers `objectifGlobal`, anneau complet et
-point de tête qui respire, drawdown restant `ddEtat` en fin anneau intérieur (rouge sous 25 %) ; P&L au centre qui
-compte (`.a2-nb`) ; **courbe du compte** (`.a2-ca-sk`, P&L cumulé par séance, `c.serie`) ; bande de trois instruments
+carte par compte, `a2CarteHTML`, **en instrument de bord** : verre gris du site, liseré du haut vert en gain / rouge en
+perte / violet live, taille géante en contour (`.a2-ca-mot`), logo, nom, phase ; **plus de cadran** (choix de
+l'utilisateur : « le rond dans les cartes fait chronomètre ») : le compte est lu comme sur la carte du tableau de bord
+(`cptEtat`) — **le grand chiffre** (P&L du challenge, ou gain encore dans le compte d'un financé) qui compte (`.a2-nb`),
+sa phrase (`cptSousCadran`) et **le solde** à droite (`.a2-ca-so`) ; **la piste** (`cptPisteHTML`) et **la courbe du
+compte** (`cptCourbeHTML`, `.cpt-skw`) des cartes du tableau de bord (leurs `div` passées en `span` : un bouton ne
+contient que des `span`), à la couleur pleine du compte (`--cs`) ; sans le module des comptes, la petite courbe
+d'autrefois (`.a2-ca-sk`) ; bande de trois instruments
 à filets : Reste (challenge) ou Payouts ×N (financé), Drawdown (sinon % de séances gagnantes), Séances ; inclinaison et
 projecteur au survol (`a2LierCartes`) ; filtre Tous / Challenges /
 Financés / Live `a2Filtre` (gardé dans `jd-acc2-f`, caché s'il n'y a qu'une phase) ; 7 cartes puis
@@ -1902,6 +1905,23 @@ jauge, une case ou une aire en vert / rouge est d'**une seule couleur pleine** (
 dans la comptabilité, le calendrier (cases, code-barres, instruments, tours du relief) et le graphique « Mois par mois »
 (`renderMoneyChart`). Un nouveau bloc : couleur pleine.
 
+### Les graphiques en couleurs pleines (choix de l'utilisateur, octobre 2026)
+
+« J'aime pas l'effet transparent vert et rouge » sur les barres, curseurs et courbes, « la courbe doit être beaucoup plus
+visible et plus design », « je veux plus d'effet transparent sur les curseurs, courbes, graphiques » : **les marques des
+graphiques sont pleines**, à la manière d'Apple — barres, capsules, jauges, code-barres, barres fendues en `#22A55C` / `#E0474E`
+(les couleurs des bougies du graphique de la séance ; `--ch-v` / `--ch-r` de `vert.css`, `--vb-f` / `--rb-f` y renvoient, sans
+trait autour), traits et points des courbes en `#2FCB6E` / `#F2555A` (`--ch-lv` / `--ch-lr`), l'équilibre en orange plein ;
+**plus d'aire** sous les courbes, un trait plein et épais (2,6 à 3 px), les points pleins cerclés de la couleur de la plaque
+(`#141416`), le dernier plus gros ; au survol, les autres barres passent à une teinte **pleine plus sombre** (jamais d'opacité) ;
+le viseur gris plein `#5A5A61` ; l'étiquette de la dernière valeur en pastille pleine (texte blanc). **Le découpage vert / rouge
+d'une courbe** passe par `jdDecoupeSigne` (`comptes.js`, aussi utilisé par la fiche et les Statistiques) : chaque tronçon prend
+la couleur de son signe, seul l'endroit où la courbe croise zéro change de couleur à la hauteur du zéro (un découpage à la hauteur
+du zéro teintait des deux couleurs un tronçon qui longe zéro). Restent translucides : les lisérés et la matière du certificat,
+les points « en direct » et les pastilles d'état, les cases du calendrier (chaleur). Le vert pâle `#4BE08A` reste aux chiffres.
+Tests : `vert.mjs` (les couleurs pleines des graphiques passent, `PLEINS`), la palette de `stats2.mjs` (un vert translucide sur
+une barre ou un point est signalé).
+
 ### Un seul vert (choix de l'utilisateur)
 
 Le turquoise d'autrefois (`#14B8A6`, `#2DD4BF`, `#5EEAD4`, `#0D9488`, « tire sur le cyan ») est remplacé **partout** par le
@@ -1916,8 +1936,8 @@ Choix de l'utilisateur, en trois temps (« remplace tout le vert du site que j'a
 couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » et
 « arrête de mettre en accent le blanc… breakeven orange… le rond en vert comme j'aime ») :
 - **Le vert pâle `#4BE08A` ne sert qu'aux chiffres et au texte** (montants, pourcentages, « Payé », « Validé »).
-- **Tout élément** — anneau, arc, crans, barre, trait, point, liseré, bord, icône, courbe — prend **le vert sombre du
-  liseré de la carte certificat** (troisième demande, « même ça c'est le vert que j'aime pas », sur des anneaux à 62 % et
+- **Tout élément** — anneau, arc, crans, liseré, bord, icône — prend **le vert sombre du
+  liseré de la carte certificat** (les graphiques — barres, courbes, points, curseurs — sont pleins, voir plus haut) (troisième demande, « même ça c'est le vert que j'aime pas », sur des anneaux à 62 % et
   des points à 85 %) : `#2FCB6E` en transparence, **jamais plus vif que le liseré** (`--ve` et `--ve-t` .45 pour les
   lisérés, bords, anneaux, crans, traits et courbes ; `--ve-p` .55 pour les points et les icônes ; `--ve-l` lueur .22) —
   règle chiffrée : canal vert × opacité ≤ 120 ; jamais de `#2FCB6E` plein ni d'aplat vert. Matières : la carte
@@ -2021,8 +2041,15 @@ Les neuf plaques, après la barre collante (titre, période, sommaire `.st2-nav`
 **le verdict** (cadran des journées, phrase « Tu progresses / recules / tiens ton niveau », 4 tuiles avec
 delta), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
 d'échantillon ; « Ajouter à ma Discipline » `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles`),
-**la courbe** (cumul, période d'avant en fantôme, creux, jalons, viseur ; barres journées / semaines /
-mois), **ton edge** (six jauges **droites à crans** — plus de demi-cercles, choix de l'utilisateur : `st2JaugeHTML`, 40 crans qui s'allument du noir au vert plein ou au rouge, zones en filet, repère d'équilibre orange, une valeur autour de zéro part du milieu — par trade ou par journée), **le rapport de la semaine**
+**la courbe** (cumul, période d'avant en fantôme, le plus gros recul en cadre pointillé rouge `.st2-co-rec` — plus d'aplat sous les
+creux —, jalons, viseur ; barres journées / semaines / mois), **ton edge**, refait **à la manière d'Apple** (choix de
+l'utilisateur : « le design du edge est dégueulasse… on s'éloigne du style Apple » ; plus de crans ni de zones en filet) : en
+tête une phrase (`.st2-ed-t` : « Ton edge est positif / négatif. », points au-dessus ou sous l'équilibre, espérance, période
+comparée), puis **six tuiles séparées** (`st2JaugeHTML`, `.st2-ja`) — libellé et icône, l'écart avec la période d'avant en
+pastille, le chiffre en grand, sa phrase, **une capsule pleine sur un rail neutre** (`.st2-ja-r` / `.st2-ja-f`, classes
+`st2-jf-v|r|o` : `#st2 i.d` et `.up` sont déjà pris), le repère d'équilibre en orange (`.st2-ja-cr`) et les bornes de l'échelle
+(`.st2-ja-e`, la borne que toucherait le texte du repère s'efface) ; l'espérance part du milieu, les séries partagent la
+capsule entre le record vert et le record rouge — par trade ou par journée), **le rapport de la semaine**
 (indépendant de la période, `rapSem`, seule sa plaque se redessine, Partager → `rapPartager`), **quand tu
 gagnes** (horloge 15 min / 1 h en heure de Paris, règle d'arrêt, jours de la semaine, jours d'annonce),
 **ta manière** (long/short, instrument, durée, rang, après une perte, discipline, note, comptes en
@@ -2066,21 +2093,25 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   de coin au ton de son P&L (`pos` / `neg` / `nul` orange), nom et « N comptes », **anneau des issues** (`.cpt-sec-an` :
   validés — payés pour un financé — en vert, cramés en rouge, et le taux), états en pastilles à point, accordés (« 1 cramé » ;
   « N en mode boss », « à valider » dans « En cours »), **la bande des comptes en histogramme** autour de zéro (`.cpt-sec-b` :
-  une barre au trait par compte, gain au-dessus, perte en dessous, zéro en orange, bulle `data-tip`, barres plus larges
+  une barre pleine par compte, gain au-dessus, perte en dessous, zéro en orange, bulle `data-tip`, barres plus larges
   quand il y a peu de comptes `--bw`, qui poussent à l'arrivée), puis « P&L du mois » à droite.
   États vides en français. L'arrivée (`cptAnimer` : cadrans, courbes, chiffres) seulement en changeant de page ou de
   phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
-- **Le chiffre de l'anneau** (carte, fiche, accueil) : pour un financé / live, **le gain encore dans le compte** (solde −
-  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que l'anneau mesure — plus le P&L total des séances,
+- **Le grand chiffre** (carte, fiche, accueil) : pour un financé / live, **le gain encore dans le compte** (solde −
+  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que la piste mesure — plus le P&L total des séances,
   qui ne disait rien une fois des payouts retirés (choix de l'utilisateur) ; le % à côté du solde aussi (`cptPctSolde`) ; la
   fiche garde « P&L des séances » dans la ligne sous le solde. Pour un challenge, son P&L (le même nombre).
 - **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,
   sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
   « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
-  (en « Aucun ») et **⋯** ; **cadran** à 48 crans (`cptCadranHTML`, anneau de l'objectif et point de tête, drawdown en
-  anneau intérieur, repère du buffer Apex), P&L qui compte **en blanc** (choix de l'utilisateur, quel que soit le ton) et sa
-  phrase ; solde et % ; **courbe** du P&L cumulé **au dessin de la courbe des objectifs** (choix de l'utilisateur ;
-  `cptCourbeHTML`, `.cpt-skw` de 68 px : cadre sombre, zéro et objectif en pointillés — l'objectif du challenge, ou l'étape du
+  (en « Aucun ») et **⋯** ; **plus de cadran** (choix de l'utilisateur : « le rond dans les cartes fait chronomètre » ;
+  `cptCadranHTML` ne sert plus qu'à la fiche) : **le haut** `.cpt-hero` — « P&L du challenge » / « Gain dans le compte », le
+  chiffre en grand (34 px) qui compte **en blanc** (choix de l'utilisateur, quel que soit le ton) et sa phrase, le solde et
+  son % à droite — puis **la piste** (`cptPisteHTML`, `.cpt-pst`) : l'avancement en capsule pleine à la couleur du compte
+  (`--cs` : vert #22A55C, rouge, violet live, orange à l'équilibre), le repère « Mode boss » à mi-chemin, le repère orange du
+  buffer d'Apex (la piste d'un Apex va jusqu'au payout, buffer + payout), un curseur plein cerclé de la carte, « Départ ·
+  Mode boss · Objectif $3K » dessous ; **courbe** du P&L cumulé **au dessin de la courbe des objectifs** (choix de l'utilisateur ;
+  `cptCourbeHTML`, `.cpt-skw` de 132 px, trait plein de 2,6 px sans aire : cadre sombre, zéro et objectif en pointillés — l'objectif du challenge, ou l'étape du
   cycle d'un financé en P&L cumulé, payouts retirés compris — avec son étiquette « Objectif $3K » / « Buffer $1.1K » /
   « Payout n°N », ligne verte au-dessus de zéro et rouge en dessous, points `.cpt-cvp` jusqu'à 24 séances puis le dernier
   seul, qui pulse si le compte est en cours ; dates de la première et de la dernière séance dessous ; viseur et bulle
@@ -2324,7 +2355,7 @@ node bilan.mjs            # bilan pour le comptable : périodes, €, sections, 
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
-node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés, heure de Paris, coach, états vides (et 390 844)
+node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés, heure de Paris, coach, edge en tuiles, palette (graphiques pleins), états vides (et 390 844)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
@@ -2339,7 +2370,7 @@ node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, t
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node empire.mjs 1440 900  # la page de l'Empire : menu, un seul hôte, niveau / titre / XP du monde, instruments justes, ligne d'horizon, ce qui se construit, missions, terres (nets = payouts − dépenses), chronique, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
-node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes et taux, séances, mois en grand (et 390 844)
+node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (piste et courbe, plus de cadran) et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
@@ -2351,7 +2382,7 @@ node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, b
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
-node vert.mjs              # le vert du certificat : aucun aplat, voile ni barre pleine en vert hors des chiffres (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
+node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 

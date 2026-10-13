@@ -271,51 +271,48 @@ try{A2F=localStorage.getItem('jd-acc2-f')||'tous'}catch(_){}
 function a2Filtre(f){A2F=f;try{localStorage.setItem('jd-acc2-f',f)}catch(_){}acc2Rendre()}
 function a2CarteHTML(c,i){
   var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cyc?c.cyc.etape==='dispo':c.cible>0&&c.pl>=c.cible;
-  var p=Math.max(0,Math.min(100,c.pct));
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
-  // Le cadran : une lunette de 48 crans qui s'allument jusqu'à l'avancement, l'anneau complet de
-  // l'objectif (choix de l'utilisateur : plus de demi-cercle), son point de tête, et le drawdown
-  // restant en fin anneau intérieur.
-  var N=48, on=Math.round(p/100*N), crans='';
-  for(var t=0;t<N;t++){
-    var an=(t/N)*Math.PI*2-Math.PI/2, maj=t%12===0, r1=76, r2=maj?67:70;
-    crans+='<line class="'+(t<on?'on':'')+(maj?' maj':'')+'" style="--k:'+t+'" x1="'+(80+r1*Math.cos(an)).toFixed(2)+'" y1="'+(80+r1*Math.sin(an)).toFixed(2)+'" x2="'+(80+r2*Math.cos(an)).toFixed(2)+'" y2="'+(80+r2*Math.sin(an)).toFixed(2)+'"/>';
+  // Plus de cadran (choix de l'utilisateur : « le rond dans les cartes fait chronomètre ») : le compte est lu comme
+  // sur la carte du tableau de bord (cptEtat) — le grand chiffre et le solde, la piste vers l'objectif ou l'étape du
+  // cycle, la courbe du compte. Un bouton ne contient que des span : les div des deux dessins deviennent des span.
+  var E=null;try{if(typeof cptEtat==='function'&&typeof cptPisteHTML==='function')E=cptEtat(c.cle,getUserData(),c.ph)}catch(_){E=null}
+  var span=function(h){return h.replace(/<div\b/g,'<span').replace(/<\/div>/g,'</span>')};
+  var pv=E?cptPlCadran(E):(c.cyc?c.cyc.gain:c.pl);
+  var sous=E?cptSousCadran(E):c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
+  var so='';
+  if(E){var plS=cptPctSolde(E);
+    so='<span class="a2-ca-so"><em>Solde</em><b>'+a2M(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span>'}
+  var hero='<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
+    +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
+  // La piste et la courbe du tableau de bord (sans module des comptes : la petite courbe d'autrefois).
+  var piste=E?span(cptPisteHTML(E)):'', sk='';
+  if(E)sk='<span class="cpt-skw a2-ca-skw">'+span(cptCourbeHTML(E,288,84))+'</span>';
+  else{
+    var S=[0].concat(c.serie||[]);
+    if(S.length>2){
+      var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S), et=(mx-mn)||1, W=200, H=34;
+      var y=function(v){return (3+(H-6)*(mx-v)/et).toFixed(1)}, x=function(n){return (n/(S.length-1)*W).toFixed(1)};
+      var d=S.map(function(v,n){return (n?'L':'M')+x(n)+' '+y(v)}).join(' ');
+      sk='<svg class="a2-ca-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
+        +(mn<0&&mx>0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'"/>':'')
+        +'<path d="'+d+'" pathLength="1"/></svg>';
+    }else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
   }
-  var ap=(p/100)*Math.PI*2-Math.PI/2;
-  var jauge='<svg class="a2-ja a2-an" viewBox="0 0 160 160" aria-hidden="true">'
-    +'<g class="cr">'+crans+'</g>'
-    +'<circle cx="80" cy="80" r="60" class="f" pathLength="100"/>'
-    +(p>0?'<circle cx="80" cy="80" r="60" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
-    +(p>0?'<circle class="pt" cx="'+(80+60*Math.cos(ap)).toFixed(2)+'" cy="'+(80+60*Math.sin(ap)).toFixed(2)+'" r="4.2"/>':'')
-    +(ddp!=null?'<circle cx="80" cy="80" r="51" class="ddf" pathLength="100"/><circle cx="80" cy="80" r="51" class="ddv'+(ddp<25?' alerte':ddp<50?' mi':'')+'" pathLength="100" stroke-dasharray="'+ddp.toFixed(1)+' 100" transform="rotate(-90 80 80)"/>':'')
-    +'</svg>';
-  // La courbe du compte, séance après séance, partie de zéro.
-  var sk='', S=[0].concat(c.serie||[]);
-  if(S.length>2){
-    var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S), et=(mx-mn)||1, W=200, H=34;
-    var y=function(v){return (3+(H-6)*(mx-v)/et).toFixed(1)}, x=function(n){return (n/(S.length-1)*W).toFixed(1)};
-    var d=S.map(function(v,n){return (n?'L':'M')+x(n)+' '+y(v)}).join(' ');
-    sk='<svg class="a2-ca-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-      +(mn<0&&mx>0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'"/>':'')
-      +'<path d="'+d+'" pathLength="1"/></svg>';
-  }else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
   var bas=[];
   if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
   else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste</em><b class="'+(fait?'or':'')+'">'+(fait?'Atteint':a2M(c.cible-c.pl))+'</b></span>');
   if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?'<i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i>':'')+'</span>');
   else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k'+(c.nSe&&tg<50?' alerte':'')+'"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?'<i class="a2-ca-dd"><i style="width:'+tg.toFixed(1)+'%"></i></i>':'')+'</span>')}
   bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
-  var sous=c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
   // À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui n'a pas encore commencé (chiffre neutre).
   var zero=!c.live&&!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
-  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+zero+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
+  return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+zero+(E&&E.boss?' boss':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
     +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
     +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
-    +'<span class="a2-ca-g">'+jauge+'<span class="a2-ca-c"><b class="a2-nb" data-v="'+Math.round(c.cyc?c.cyc.gain:c.pl)+'">'+a2M(c.cyc?c.cyc.gain:c.pl,true)+'</b><em>'+sous+'</em></span></span>'
-    +sk
+    +hero+piste+sk
     +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
 }
 /* Les cartes des comptes s'inclinent vers la souris, un projecteur les suit. */
@@ -516,7 +513,8 @@ function a2Brancher(h){
   }
   h.addEventListener('mousemove',function(e){
     var el=e.target.closest&&e.target.closest('[data-a2]');
-    if(!el||!h.contains(el)){if(cur){cur=null;tip.classList.remove('on')}return}
+    // La courbe d'une carte de compte a sa propre bulle (le viseur des cartes du tableau de bord).
+    if(!el||!h.contains(el)||e.target.closest('.cpt-skw')){if(cur){cur=null;tip.classList.remove('on')}return}
     if(el!==cur){cur=el;tip.innerHTML=A2_TIPS[+el.getAttribute('data-a2')]||'';tip.classList.add('on')}
     place(e);
   });

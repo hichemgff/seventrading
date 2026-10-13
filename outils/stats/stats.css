@@ -9,16 +9,15 @@
 #st2{--a2-or:#D6D6DB;--a2-or-l:#F2F2F4;--a2-in:#2FCB6E;--a2-in-l:#4BE08A;--a2-out:#F2555A;--a2-out-l:#FF8A8E;
   --a2-tx:#EDEDF0;--a2-mu:rgba(237,237,240,.6);--a2-mu2:rgba(237,237,240,.45);--a2-ln:rgba(255,255,255,.08);
   --st2-tx:#EDEDF0;--st2-mu:rgba(237,237,240,.58);--st2-mu2:rgba(237,237,240,.42);--st2-filet:rgba(255,255,255,.07);
-  /* Le vert pâle ne colore que les chiffres et le texte. Tout le reste prend le vert profond du liseré du certificat :
-     traits, anneaux, crans et courbes à .45 (--ve-t), points et icônes à .55 au plus (--ve-p), une forme pleine en
-     matière de certificat (fond à .14 au plus, liseré net à .45), une lueur à .22 au plus. Même esprit pour le rouge. */
+  /* Le vert pâle ne colore que les chiffres et le texte. Les graphiques sont en couleurs pleines (choix de l'utilisateur :
+     « plus d'effet transparent » sur les courbes, barres, jauges et curseurs) : barres et jauges #22A55C / #E0474E,
+     traits et points #2FCB6E / #F2555A, l'équilibre en orange plein, sans lueur. */
   --st2-vtx:#4BE08A;--st2-rtx:#FF8A8E;--st2-otx:#FFB66B;
-  --st2-vl:rgba(47,203,110,.45);--st2-vb:rgba(47,203,110,.45);--st2-vp:rgba(47,203,110,.55);
-  --st2-vf:var(--vb-f,rgba(47,203,110,.14));--st2-vg:drop-shadow(0 0 5px rgba(47,203,110,.22));
-  --st2-rl:rgba(242,85,90,.62);--st2-rp:rgba(242,85,90,.7);--st2-rg:drop-shadow(0 0 5px rgba(242,85,90,.2));
-  --st2-ol:rgba(255,159,67,.62);--st2-op:rgba(255,159,67,.75);--st2-of:rgba(255,159,67,.14);--st2-ob:rgba(255,159,67,.55);
-  --st2-vbf:var(--vb-f,rgba(47,203,110,.14));--st2-vbt:rgba(47,203,110,.45);
-  --st2-rbf:var(--rb-f,rgba(242,85,90,.18));--st2-rbt:var(--rb-t,rgba(255,138,142,.88));
+  --st2-vl:#2FCB6E;--st2-vb:#22A55C;--st2-vp:#2FCB6E;--st2-vg:none;
+  --st2-rl:#F2555A;--st2-rp:#F2555A;--st2-rg:none;
+  --st2-ol:#FF9F43;--st2-op:#FF9F43;--st2-of:#FF9F43;--st2-ob:transparent;
+  --st2-vbf:var(--vb-f,#22A55C);--st2-vbt:transparent;
+  --st2-rbf:var(--rb-f,#E0474E);--st2-rbt:var(--rb-t,transparent);
   --st2-vcf:var(--vc-f,radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%));
   --st2-rcf:var(--rc-f,radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%));
   --st2-vcb:var(--vc-b,rgba(47,203,110,.45));--st2-rcb:var(--rc-b,rgba(255,138,142,.5));
@@ -189,19 +188,18 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-sc:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:6px}
 #st2 .st2-sc>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #st2 .st2-sc .z{stroke:rgba(255,255,255,.18);stroke-width:1;stroke-dasharray:3 5}
-#st2 .st2-sc .aire.g{fill:rgba(47,203,110,.06)}
-#st2 .st2-sc .aire.p{fill:rgba(242,85,90,.07)}
-#st2 .st2-sc .ligne{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#st2 .st2-sc .ligne{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
 #st2 .st2-sc .ligne.g{stroke:var(--st2-vl);filter:var(--st2-vg)}
 #st2 .st2-sc .ligne.p{stroke:var(--st2-rl);filter:var(--st2-rg)}
 #st2 .st2-sc .gh{fill:none;stroke:rgba(237,237,240,.32);stroke-width:1.5;stroke-dasharray:4 5}
-#st2 .st2-sc-pt{--c:var(--st2-vp);position:absolute;z-index:2;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#121314;border:1.5px solid var(--c);pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#st2 .st2-sc-pt{--c:var(--st2-vp);position:absolute;z-index:2;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--c);border:2px solid #141416;pointer-events:none;transition:transform .2s cubic-bezier(.3,1.6,.5,1),opacity .2s}
 #st2 .st2-sc-pt.baisse{--c:var(--st2-rp)}
 #st2 .st2-sc-pt.nul{--c:var(--st2-op)}
 #st2 .st2-sc-pt.lie{transform:scale(1.8)}
-#st2 .st2-salle.lie-on .st2-sc-pt:not(.lie){opacity:.45}
+#st2 .st2-salle.lie-on .st2-sc-pt:not(.lie){filter:brightness(.55)}
+#st2 .st2-sc-pt.cache:not(.lie){opacity:0}
 /* le dernier point : un disque sombre cerclé, un cœur et une onde, jamais un aplat */
-#st2 .st2-sc-pt.fin{width:12px;height:12px;margin:-6px 0 0 -6px;border-width:2px;background:radial-gradient(circle,var(--c) 0 2.4px,#0E0E10 2.9px)}
+#st2 .st2-sc-pt.fin{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-width:2.5px}
 #st2 .st2-sc-pt.fin::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--c);animation:st2-onde 2.2s ease-out infinite}
 #st2 .st2-sc-x{position:absolute;z-index:1;top:-8px;bottom:-8px;width:1px;margin-left:-.5px;background:linear-gradient(180deg,transparent,rgba(255,255,255,.5),transparent);opacity:0;pointer-events:none;transition:opacity .2s}
 #st2 .st2-sc-v{position:absolute;z-index:3;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#0E0E10;border:2px solid var(--st2-vp);opacity:0;pointer-events:none;transition:opacity .15s}
@@ -249,8 +247,8 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-k-an{width:54px;height:54px;flex:0 0 54px}
 #st2 .st2-k-an svg{display:block;width:100%;height:100%;overflow:visible}
 #st2 .st2-k-an circle{fill:none;stroke-width:4.5}
-#st2 .st2-k-an .f{stroke:rgba(242,85,90,.26)}
-#st2 .st2-k-an .v{stroke:var(--st2-vl);stroke-linecap:round;filter:var(--st2-vg)}
+#st2 .st2-k-an .f{stroke:var(--re-an,#A3343A)}
+#st2 .st2-k-an .v{stroke:var(--ve-an,#1A7842);stroke-linecap:round}
 #st2 .st2-k-an .cr{stroke:#FF9F43;stroke-width:2.6;stroke-linecap:round}
 #st2 .st2-k-bal{position:relative;display:grid;grid-template-columns:1fr 1fr;height:8px;margin-top:auto}
 #st2 .st2-k-bal::after{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;margin-left:-.5px;background:rgba(255,255,255,.32)}
@@ -400,13 +398,11 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-co-gy span.z{color:rgba(237,237,240,.82);font-weight:650}
 #st2 .st2-co-gl{stroke:rgba(255,255,255,.055);stroke-width:1}
 #st2 .st2-co-0{stroke:rgba(255,255,255,.24);stroke-width:1;stroke-dasharray:3 4}
-#st2 .st2-co-l{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+#st2 .st2-co-l{fill:none;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round}
 #st2 .st2-co-l.hausse{stroke:var(--st2-vl);filter:var(--st2-vg)}
 #st2 .st2-co-l.baisse{stroke:var(--st2-rl);filter:var(--st2-rg)}
-#st2 .st2-co-aire .g{fill:rgba(47,203,110,.06)}
-#st2 .st2-co-aire .p{fill:rgba(242,85,90,.07)}
-#st2 .st2-co-cx{fill:rgba(242,85,90,.045)}
-#st2 .st2-co-cx.pire{fill:rgba(242,85,90,.09)}
+/* le plus gros recul : un cadre en pointillés rouges, du sommet au creux (comme sur la fiche d'un compte), sans aplat */
+#st2 .st2-co-rec{fill:none;stroke:#F2555A;stroke-width:1;stroke-dasharray:4 4}
 #st2 .st2-co-gh{fill:none;stroke:rgba(237,237,240,.32);stroke-width:1.5;stroke-dasharray:4 4}
 #st2 .st2-co-lab{position:absolute;inset:0;pointer-events:none}
 #st2 .st2-co-lab span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font-size:11px;font-weight:650;border-radius:999px;padding:3px 9px}
@@ -416,7 +412,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-co-acc{color:#F2F2F4;background:var(--st2-rcf);border:1px solid var(--st2-rcb)}
 #st2 .st2-co-acc.fin{transform:translate(calc(-100% - 6px),-50%)!important}
 #st2 .st2-co-acc.deb{transform:translate(6px,-50%)!important}
-#st2 .st2-co-fin{--c:var(--st2-vp);position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--c);background:radial-gradient(circle,var(--c) 0 2.4px,#0E0E10 2.9px)}
+#st2 .st2-co-fin{--c:var(--st2-vp);position:absolute;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;border:2.5px solid #141416;background:var(--c)}
 #st2 .st2-co-fin.baisse{--c:var(--st2-rp)}
 #st2 .st2-co-fin.nul{--c:var(--st2-op)}
 #st2 .st2-co-fin::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1.5px solid var(--c);animation:st2-onde 2.2s ease-out infinite}
@@ -439,7 +435,7 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-co-leg .l.baisse i{border-top-color:var(--st2-rl)}
 #st2 .st2-co-leg .l.nul i{border-top-color:var(--st2-ol)}
 #st2 .st2-co-leg .g i{border-top:1.5px dashed rgba(237,237,240,.45)}
-#st2 .st2-co-leg .r i{height:10px;border:0;border-radius:3px;background:rgba(242,85,90,.16)}
+#st2 .st2-co-leg .r i{width:14px;height:10px;border:1px dashed #F2555A;border-radius:2px;background:none}
 #st2 .st2-co-leg .j i{width:10px;height:10px;border:1px solid rgba(255,255,255,.2);border-radius:50%}
 #st2 .st2-bars rect{transition:opacity .15s;cursor:default;stroke-width:1.2px}
 #st2 .st2-bars rect[role=button]{cursor:pointer}
@@ -451,32 +447,46 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 .st2-bars rect.p:is(:hover,:focus-visible){stroke:var(--st2-vp)}
 #st2 .st2-bars rect.n:is(:hover,:focus-visible){stroke:#FF8A8E}
 
-/* ══ 5. Ton edge : six jauges, une bande à filets ══ */
-#st2 .st2-jas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:20px;overflow:hidden;background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.07)}
-#st2 .st2-ja{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;padding:16px 18px 18px;cursor:default;outline:none;transition:background .3s;
-  box-shadow:-1px 0 0 var(--st2-filet),0 -1px 0 var(--st2-filet)!important}
-#st2 .st2-ja:hover,#st2 .st2-ja:focus-visible{background:rgba(255,255,255,.025)}
-#st2 .st2-ja-l{font-size:11px;line-height:1.3;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:rgba(237,237,240,.5)}
-#st2 .st2-ja{align-items:flex-start!important}
-#st2 .st2-ja-v{font-size:30px;font-weight:700;letter-spacing:-.025em;color:#F4F4F6;line-height:1.05;white-space:nowrap;margin-top:6px;font-variant-numeric:tabular-nums}
+/* ══ 5. Ton edge : la phrase, puis six tuiles (choix de l'utilisateur : « refais-moi ça… le style Apple ») ══
+   Des tuiles séparées, sans crans ni filets de zones : le libellé et son icône, l'écart en pastille, le chiffre en grand,
+   sa phrase, une capsule pleine sur un rail neutre, le repère d'équilibre en orange, les bornes de l'échelle. */
+#st2 .st2-ed-t{display:flex;align-items:center;gap:14px;margin:0 0 16px;min-width:0}
+#st2 .st2-ed-i{flex:0 0 40px;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.06);color:#2FCB6E}
+#st2 .st2-ed-t.dn .st2-ed-i{color:#F2555A}
+#st2 .st2-ed-i svg{width:20px;height:20px}
+#st2 .st2-ed-t>div{min-width:0}
+#st2 .st2-ed-t b{display:block;font-size:19px;line-height:1.25;font-weight:650;letter-spacing:-.015em;color:#F4F4F6}
+#st2 .st2-ed-t>div>span{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--st2-mu)}
+#st2 .st2-jas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#st2 .st2-ja{position:relative;display:flex;flex-direction:column;min-width:0;padding:16px 18px 15px;border-radius:18px;cursor:default;outline:none;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);transition:background .25s,border-color .25s}
+#st2 .st2-ja:hover,#st2 .st2-ja:focus-visible{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.13)}
+#st2 .st2-ja:focus-visible{outline:2px solid rgba(255,255,255,.55);outline-offset:2px}
+#st2 .st2-ja-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:22px}
+#st2 .st2-ja-l{display:inline-flex;align-items:center;gap:7px;min-width:0;font-size:13px;font-weight:600;line-height:1.3;color:#E4E4E8}
+#st2 .st2-ja-l svg{flex:0 0 15px;width:15px;height:15px;color:rgba(237,237,240,.5)}
+#st2 .st2-ja-l span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st2 .st2-ja-h .st2-dl{flex:0 0 auto;font-size:11.5px;line-height:1;padding:5px 8px;border-radius:999px;background:rgba(255,255,255,.06);white-space:nowrap}
+#st2 .st2-ja-v{margin-top:12px;font-size:34px;line-height:1.05;font-weight:650;letter-spacing:-.03em;color:#F4F4F6;white-space:nowrap;font-variant-numeric:tabular-nums}
 #st2 .st2-ja.t-up .st2-ja-v{color:#4BE08A}#st2 .st2-ja.t-dn .st2-ja-v{color:#FF8A8E}#st2 .st2-ja.t-eq .st2-ja-v{color:#FFB66B}
 #st2 .st2-ja-v .st2-up{color:#4BE08A}#st2 .st2-ja-v .st2-dn{color:#FF8A8E}
-#st2 .st2-ja-s{font-size:11.5px;line-height:1.4;color:var(--st2-mu)}
-#st2 .st2-ja-g{position:relative;width:100%;margin:12px 0 2px;padding:6px 0 8px}
-#st2 .st2-ja-c{display:grid;grid-template-columns:repeat(40,minmax(0,1fr));gap:2px;height:22px}
-#st2 .st2-ja-c i{border-radius:2px;background:rgba(255,255,255,.06)}
-#st2 .st2-ja-c i:nth-child(10n+1){background:rgba(255,255,255,.1)}
-#st2 .st2-ja-z{position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:2px;overflow:hidden;background:rgba(255,255,255,.04)}
-#st2 .st2-ja-z i{position:absolute;top:0;bottom:0;opacity:.55}
-#st2 .st2-ja-cr{position:absolute;top:0;bottom:4px;width:2px;margin-left:-1px;border-radius:2px;background:#FF9F43}
-#st2 .st2-ja-cr::after{content:'';position:absolute;top:-4px;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#FF9F43;border:2px solid #0e0e10}
-#st2 .st2-ja-mi{position:absolute;left:50%;top:2px;bottom:4px;width:1px;background:rgba(255,255,255,.35)}
-#st2 .st2-ja .st2-dl{font-size:11.5px;white-space:nowrap}
-#st2 .st2-ed-l{display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.45;color:rgba(237,237,240,.88);
-  background:rgba(0,0,0,.16);border:1px solid rgba(255,255,255,.08)}
-#st2 .st2-ed-l svg{width:17px;height:17px;flex:0 0 auto;color:rgba(237,237,240,.55)}
-#st2 .st2-ed-l.hausse svg{color:var(--st2-vp)}
-#st2 .st2-ed-l.baisse svg{color:var(--st2-rp)}
+#st2 .st2-ja-s{margin-top:5px;font-size:12.5px;line-height:1.4;color:var(--st2-mu)}
+#st2 .st2-ja-g{margin-top:auto;padding-top:16px}
+#st2 .st2-ja-r{position:relative;height:8px;border-radius:999px;background:#2A2A2F}
+#st2 .st2-ja-f{position:absolute;top:0;bottom:0;left:0;border-radius:999px;transform-origin:0 50%}
+#st2 .st2-ja-f.st2-jf-v{background:#22A55C}#st2 .st2-ja-f.st2-jf-r{background:#E0474E}#st2 .st2-ja-f.st2-jf-o{background:#FF9F43}
+#st2 .st2-ja-r.centre .st2-ja-f.st2-jf-dte{border-radius:0 999px 999px 0}
+#st2 .st2-ja-r.centre .st2-ja-f.st2-jf-gch{left:auto;border-radius:999px 0 0 999px;transform-origin:100% 50%}
+#st2 .st2-ja-r.duo{display:flex;gap:3px;background:none}
+#st2 .st2-ja-r.duo .st2-ja-f{position:static;flex:1 1 0;min-width:6px}
+#st2 .st2-ja-r.duo .st2-ja-f.st2-jf-r{transform-origin:100% 50%}
+#st2 .st2-ja-mi{position:absolute;top:-3px;bottom:-3px;left:50%;width:2px;margin-left:-1px;border-radius:2px;background:#5A5A61}
+#st2 .st2-ja-cr{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:2px;background:#FF9F43;outline:2px solid #17171A}
+#st2 .st2-ja-e{position:relative;height:13px;margin-top:8px;font-size:10.5px;line-height:13px;color:rgba(237,237,240,.42);white-space:nowrap;font-variant-numeric:tabular-nums}
+#st2 .st2-ja-e span{position:absolute;top:0}
+#st2 .st2-ja-e .g{left:0}#st2 .st2-ja-e .d{right:0}
+#st2 .st2-ja-e .m{transform:translateX(-50%)}
+#st2 .st2-ja-e .m.st2-je-cr{color:#FFB66B;font-weight:600}
 
 /* ══ 6. Les graphiques divergents (horloge, jours de la semaine, semaine) ══ */
 #st2 .st2-dg{position:relative;height:230px;padding:16px 8px 14px 60px}
@@ -813,7 +823,7 @@ html.v2 #st2[data-casse] .st2-s.st2-flash{box-shadow:var(--lg-arete,inset 0 1px 
 #st2.st2-entree .st2-s-g>:nth-child(5){animation-delay:.24s}
 #st2.st2-entree .st2-s-g>:nth-child(n+6){animation-delay:.3s}
 #st2:is(.st2-entree,.st2-trace) .st2-sc .ligne{stroke-dasharray:1;stroke-dashoffset:1;animation:st2-trait 1.4s cubic-bezier(.45,0,.2,1) .3s forwards}
-#st2:is(.st2-entree,.st2-trace) .st2-sc :is(.aires,.gh){animation:st2-fondu .9s ease 1s both}
+#st2:is(.st2-entree,.st2-trace) .st2-sc .gh{animation:st2-fondu .9s ease 1s both}
 #st2:is(.st2-entree,.st2-trace) .st2-sc-pt{animation:st2-point .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.4s + min(var(--q,0)*40ms,1.2s))}
 #st2:is(.st2-entree,.st2-trace) .st2-cb i::before{animation:st2-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.4s + min(var(--q,0)*14ms,900ms))}
 #st2.st2-entree .st2-salle>.st2-ks>div{animation:st2-entre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.45s + var(--n,0)*70ms)}
@@ -836,13 +846,13 @@ html.v2 #st2[data-casse] .st2-s.st2-flash{box-shadow:var(--lg-arete,inset 0 1px 
 #st2 .st2-pl.vu:not(.fini) .st2-ct-g>.st2-ct:nth-child(2){animation-delay:.09s}
 #st2 .st2-pl.vu:not(.fini) .st2-ct-g>.st2-ct:nth-child(3){animation-delay:.18s}
 #st2 .st2-pl.vu:not(.fini) .st2-co-l{stroke-dasharray:1;stroke-dashoffset:1;animation:st2-trait 1.3s cubic-bezier(.45,0,.2,1) .15s forwards}
-#st2 .st2-pl.vu:not(.fini) :is(.st2-co-aire,.st2-co-cx,.st2-co-gh,.st2-co-lab){animation:st2-fondu .8s ease .55s both}
+#st2 .st2-pl.vu:not(.fini) :is(.st2-co-rec,.st2-co-gh,.st2-co-lab){animation:st2-fondu .8s ease .55s both}
 #st2 .st2-pl.vu:not(.fini) .st2-jal{animation:st2-point .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.6s + min(var(--q,0)*45ms,900ms))}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect{transform-box:fill-box;animation:st2-barre .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .1s)}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect.p{transform-origin:50% 100%}
 #st2 .st2-pl.vu:not(.fini) .st2-bars rect.n{transform-origin:50% 0}
-#st2 .st2-pl.vu:not(.fini) .st2-ja-c i.on{animation:st2-jac .35s ease both;animation-delay:calc(.15s + min(var(--k,0)*18ms,700ms))}
-@keyframes st2-jac{from{opacity:0;transform:scaleY(.3)}}
+#st2 .st2-pl.vu:not(.fini) .st2-ja-f{animation:st2-large .9s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.2s + var(--i,0)*70ms)}
+#st2 .st2-pl.vu:not(.fini) :is(.st2-ja-cr,.st2-ja-e){animation:st2-fondu .6s ease both;animation-delay:calc(.6s + var(--i,0)*70ms)}
 
 #st2 .st2-pl.vu:not(.fini) .st2-dg-c>i:is(.p,.n){animation:st2-dg .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .1s)}
 #st2 .st2-pl.vu:not(.fini) :is(.st2-dv-p i,.st2-ls-b i,.st2-cas-b i,.st2-pf-bar i,.st2-rx-b i,.st2-prog i,.st2-k-jg i){animation:st2-large .8s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + .2s)}
@@ -934,9 +944,17 @@ html.v2-calme #st2 :is(.st2-sc .ligne,.st2-co-l,.st2-k-uw .l){stroke-dasharray:n
   #st2 .st2-pl .st2-ks>div{padding:12px 12px 13px}
   #st2 .st2-pl .st2-ks>div>dd{font-size:18px}
   #st2 .st2-pl dl.st2-co-k>div:first-child{grid-column:1/-1}
-  #st2 .st2-jas{grid-template-columns:1fr 1fr}
-  #st2 .st2-ja{padding:12px 10px 14px}
-  #st2 .st2-ja-v{font-size:21px}
+  #st2 .st2-jas{grid-template-columns:1fr 1fr;gap:10px}
+  #st2 .st2-ja{padding:13px 12px 12px;border-radius:16px}
+  #st2 .st2-ja-h{flex-wrap:wrap;gap:6px}
+  #st2 .st2-ja-l{font-size:12px}
+  #st2 .st2-ja-l svg{display:none}
+  #st2 .st2-ja-l span{white-space:normal}
+  #st2 .st2-ja-v{margin-top:8px;font-size:25px}
+  #st2 .st2-ja-s{font-size:11.5px}
+  #st2 .st2-ed-t{gap:12px}
+  #st2 .st2-ed-t b{font-size:16.5px}
+  #st2 .st2-ed-i{flex-basis:34px;width:34px;height:34px}
   /* Une ligne sur deux rangées : libellé et valeur en haut, barre pleine largeur dessous
      (le zéro est alors au même endroit pour toutes les lignes). */
   #st2 .st2-dvs{display:flex;flex-direction:column;gap:2px}

@@ -6,7 +6,9 @@
 //   node vert.mjs [largeur hauteur] [rouge|traits|blanc|pale|vif|surfond|noir] [seul=vue,vue] [json]
 //   « traits » : anneaux et arcs épais en vert pâle ou plein ; « blanc » : le blanc en accent (« arrête de mettre en accent
 //   le blanc ») ; « pale » : le vert pâle #4BE08A hors des chiffres (« le vert pâle c'est que pour les chiffres ») ;
-//   « vif » : tout élément vert plus vif que le liseré de la carte certificat (canal vert × opacité > 120) ;
+//   « vif » : tout élément vert plus vif que le liseré de la carte certificat (canal vert × opacité > 120) — sauf les
+//   graphiques, en couleurs pleines (choix de l'utilisateur : « plus d'effet transparent sur les curseurs, courbes,
+//   graphiques ») : barres, capsules, points et traits en #22A55C / #2FCB6E, rouges #E0474E / #F2555A ;
 //   « surfond » : un texte, un chiffre ou une icône verts (rouges) sur un fond vert (rouge) sombre — le contenu doit être blanc.
 // Sans rien à signaler : « OK   aucun vert délavé ». Les sélecteurs trouvés vont aussi dans shots/vert.json.
 import fs from 'fs';
@@ -62,10 +64,13 @@ for(const [nom,js] of etats){
     const hsl=(r,g,b)=>{r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
       const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
     const ton=(r,g,b)=>{const c=hsl(r,g,b);if(c.s<.25||c.l<.12||c.l>.92)return '';if(c.h>=105&&c.h<=165)return 'v';if((c.h>=345||c.h<=12)&&c.s>.4&&c.l>.2&&c.l<.85)return 'r';return ''};
+    // Les couleurs pleines des graphiques (barres, capsules, points, traits ; leurs teintes de survol) : pas un aplat délavé.
+    const PLEINS=[[34,165,92],[47,203,110],[28,90,55],[224,71,78],[242,85,90],[110,42,46],[122,43,47],[92,34,38]];
+    const plein=(r,g,b,a)=>a>=.9&&PLEINS.some(q=>Math.abs(q[0]-r)+Math.abs(q[1]-g)+Math.abs(q[2]-b)<=12);
     // rgb() / rgba(), et color(srgb r g b / a) — ce que rend color-mix(in srgb, …)
     const stops=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
       const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, bl=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
-      return {c:ton(r,g,bl),a,l:hsl(r,g,bl).l}});
+      return {c:ton(r,g,bl),a,l:hsl(r,g,bl).l,pl:plein(r,g,bl,a)}});
     const VISE=ROUGE?'r':'v';
     const bordVert=s=>['Top','Left','Right','Bottom'].some(k=>{const w=parseFloat(s['border'+k+'Width'])||0;if(w<.8)return false;const x=stops(s['border'+k+'Color'])[0];return x&&x.c===VISE&&x.a>=.4});
     const exclu='#boot-overlay,#login-overlay,#md,.mapx-scene,#view-before30,#cpb-print,.cpb-doc,.jd-cal,.jd-av,.cm-av,.sf-av,.adm2-av,.pf-av,.v2-av';
@@ -152,7 +157,7 @@ for(const [nom,js] of etats){
       const SEUIL=120;
       const gv=t=>[...(t||'').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)|color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([\d.e-]+))?\)/g)].map(m=>{
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
-        const h=hsl(r,g,b);return {v:h.h>=105&&h.h<=165&&h.s>.3&&h.l>.12,g,a}});
+        const h=hsl(r,g,b);return {v:h.h>=105&&h.h<=165&&h.s>.3&&h.l>.12&&!plein(r,g,b,a),g,a}});
       const exV=exclu+',img,.jd-flogo,#view-admin,.cpb-doc,#vc-ov,.vc,input,textarea,select,.mt-tv,.tradingview-widget-container';
       const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
       const note=(k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
@@ -281,6 +286,8 @@ for(const [nom,js] of etats){
       const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
       if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
       if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
+      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
+      if(e.closest('.vt-cp-bar'))return;                // les barres d'un compartiment du coffre, à la couleur de sa firme (une identité)
       const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.5&&!grad.length;   // un point plein : pâle (vu par « pale ») ou profond (.55, jamais plus vif que le liseré)
       if(net&&(Math.min(q.width,q.height)<=8||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)
       if(Math.min(q.width,q.height)<=4&&grad.length&&!fond.length&&Math.max(...grad.map(z=>z.a))>=.4)return;   // un liseré net qui s'éteint aux bouts
@@ -309,6 +316,7 @@ for(const [nom,js] of etats){
         if(g){const st=[...g.querySelectorAll('stop')].map(x=>{const cs=getComputedStyle(x);const z=stops(cs.stopColor)[0];const so=parseFloat(cs.stopOpacity);if(z)z.a*=isNaN(so)?1:so;return z}).filter(Boolean);
           f=st.filter(z=>z.c===VISE).sort((a,b)=>b.a-a.a)[0]||st[0];if(f&&st.some(z=>z.a<=.02))f=Object.assign({},f,{lueur:1})}}
       if(!f||f.c!==VISE)return;
+      if(f.pl)return;                                   // une forme pleine d'un graphique (barre, point)
       let op=(+s.fillOpacity||1)*(+s.opacity||1)*f.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
       const st=stops(s.stroke)[0], sw=parseFloat(s.strokeWidth)||0, trait=st&&st.c===VISE&&st.a>=.5&&sw>=.8;
       const aire=q.width*q.height;
@@ -328,6 +336,8 @@ for(const [nom,js] of etats){
       if(!st&&/url\(/.test(s.stroke)){const id=(s.stroke.match(/url\("?#([^")]+)"?\)/)||[])[1];const g=id&&document.getElementById(id);
         if(g){const L=[...g.querySelectorAll('stop')].map(x=>{const cs=getComputedStyle(x);const z=stops(cs.stopColor)[0];const so=parseFloat(cs.stopOpacity);if(z)z.a*=isNaN(so)?1:so;return z}).filter(Boolean);st=L.filter(z=>z.c===VISE).sort((a,b)=>b.a-a.a)[0]}}
       if(!st||st.c!==VISE)return;
+      if(/#jd-an-[vr]\b/.test(s.stroke))return;           // les anneaux au dégradé vert → noir du certificat (choix de l'utilisateur)
+      if(st.pl&&/^(path|line|polyline)$/i.test(e.tagName)&&!/[Aa]/.test(e.getAttribute('d')||''))return;   // une courbe en trait plein
       let op=(+s.strokeOpacity||1)*(+s.opacity||1)*st.a,x=e.parentElement;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}
       if(op<.35)return;
       if(!(st.l>=.52||op>.9))return;                    // le vert profond (#2FCB6E à 45–90 %) est celui du certificat

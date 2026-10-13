@@ -220,7 +220,8 @@ function kalMoisHTML(k,opt){
   var nVal=jm.reduce(function(s,o){return s+o.val.length},0), nCra=jm.reduce(function(s,o){return s+o.cra.length},0);
   var trades=trad.reduce(function(s,o){return s+o.trades},0), gagn=trad.reduce(function(s,o){return s+o.gagnants},0);
   var pv=trad.length?Math.round(verts/trad.length*100):0;
-  var anneau='<svg class="kal-anneau" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'+(pv?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+pv+' '+(100-pv)+'" stroke-dashoffset="25"/>':'')+'</svg>';
+  // Un mois sans séance : l'anneau reste neutre (son fond rouge dirait des jours perdus).
+  var anneau='<svg class="kal-anneau'+(trad.length?'':' vide')+'" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.9155" class="f"/>'+(pv?'<circle cx="20" cy="20" r="15.9155" class="v" stroke-dasharray="'+pv+' '+(100-pv)+'" stroke-dashoffset="25"/>':'')+'</svg>';
   if(mini){
     var kpisM='<div class="kal-mk"><span class="'+(pl>=0?'v':'r')+'"><small>P&L du mois</small><b>'+kalM(pl)+'</b></span>'
       +'<span><small>Jours verts</small><b>'+(trad.length?pv+' %':'—')+'</b></span>'
