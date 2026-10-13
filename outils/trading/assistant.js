@@ -10,7 +10,7 @@
      est relu toutes les 5 s jusqu'au chiffre (mtResultat), montré en grand (au-dessus / en dessous /
      conforme) une douzaine de secondes, puis la salle revient. Échap, un clic ou « Fermer » : il ne
      revient plus pour cette annonce ;
-   · les titres importants en grand (#mt-flash) — un nouveau titre rouge du fil (ou qui contient tes mots),
+   · les titres urgents en grand (#mt-flash) — un nouveau titre rouge du fil (ou qui contient tes mots),
      jamais un titre déjà là à l'ouverture : quelques secondes en grand, puis il rejoint le fil, qui
      l'allume ; file d'attente, jamais par-dessus le compte à rebours, la pause ou l'équation ;
    · les bulles (#mt-bulles) et le journal du jour (dans le briefing) — l'annonce à 5 min et les comptes à
@@ -165,7 +165,9 @@ function mtBulleFermer(id){
   if(el){if(mtCalme())el.remove();else{el.classList.add('sort');setTimeout(function(){el.remove()},320)}}
   setTimeout(function(){mtBullesVeille(Date.now())},mtCalme()?0:330);
 }
-function mtBulleAller(id){var it=MTA.bulles.vis.find(function(x){return x.id===id});mtBulleFermer(id);if(it&&it.b)mtAller(it.b)}
+function mtBulleAller(id){var it=MTA.bulles.vis.find(function(x){return x.id===id});mtBulleFermer(id);
+  if(typeof MTNX!=='undefined'&&MTNX.ouvert)mtNxFermer(true);   // l'explication d'un titre se range : la salle répond
+  if(it&&it.b)mtAller(it.b)}
 
 // Le journal du jour : la pastille du briefing (« 4 alertes ») et la liste qu'elle déplie.
 function mtJournalPil(){
@@ -326,10 +328,13 @@ function mtBalai(){
   clearTimeout(b._t);b._t=setTimeout(function(){b.classList.remove('go')},1700);
 }
 
-/* ══════════ La salle derrière une plaque (compte à rebours, pause) : inerte ══════════ */
+/* ══════════ La salle derrière une plaque (compte à rebours, pause, bibliothèque, explication) : inerte ══════════
+   Le compte à rebours et la pause passent par-dessus tout ; la bibliothèque et l'explication d'un titre (news.js) ne
+   rendent inerte que la salle (les bulles et les titres en grand restent au-dessus). */
 function mtSalleInerte(){
-  var c=!!MTA.cine.on,on=c||!!MTA.pause.on;
-  ['mt-barre','mt-tick','mt-edit','mt-grille','mt-bulles','mt-flash'].forEach(function(id){var e=document.getElementById(id);if(e)e.inert=on});
+  var c=!!MTA.cine.on,on=c||!!MTA.pause.on,pl=(typeof MTB!=='undefined'&&!!MTB.ouvert)||(typeof MTNX!=='undefined'&&!!MTNX.ouvert);
+  ['mt-barre','mt-tick','mt-edit','mt-grille'].forEach(function(id){var e=document.getElementById(id);if(e)e.inert=on||pl});
+  ['mt-bulles','mt-flash','mt-bib','mt-nx'].forEach(function(id){var e=document.getElementById(id);if(e)e.inert=on});
   var pz=document.getElementById('mt-pause');if(pz)pz.inert=c;
 }
 function mtFocusRendre(f,repli){
@@ -375,6 +380,8 @@ function mtCineHTML(){
         +(C.essai?'<em class="mtc-essai">Essai</em>':'')+'</div>'
       +'<h2 class="mtc-nom" id="mtc-nom">'+N.evts.map(function(e){return '<span>'+esc(e.titre)+'</span>'}).join('<i aria-hidden="true">·</i>')+'</h2>'
       +'<p class="mtc-glose" id="mtc-glose">'+esc(gl||'Annonce américaine')+'</p>'
+      // Ce que l'annonce fait d'habitude au Nasdaq, selon l'écart avec la prévision (news.js).
+      +(typeof mtNxCineNqHTML==='function'?mtNxCineNqHTML(N):'')
       +'<div class="mtc-coeur" id="mtc-coeur"></div>'
       +'<div class="mtc-bas" id="mtc-bas"></div>'
     +'</div>'
@@ -399,11 +406,12 @@ function mtCineCoeur(){
     var R=C.res,m=R.filter(function(x){return x.r})[0],ec={haut:'Au-dessus des attentes',bas:'En dessous des attentes',egal:'Conforme aux attentes'};
     c.innerHTML='<div class="mtc-res '+(m.r.ecart||'')+'"><span class="mtc-res-n">'+esc(m.e.titre)+'</span><b class="mtc-res-v">'+esc(m.r.actuel)+'</b>'
       +'<span class="mtc-res-c">attendu <b>'+esc(m.r.prevu||m.e.prevu||'—')+'</b> · précédent <b>'+esc(m.r.prec||m.e.prec||'—')+'</b></span>'
-      +'<em class="mtc-res-e">'+(ec[m.r.ecart]||'Publié')+'</em></div>';
+      +'<em class="mtc-res-e">'+(ec[m.r.ecart]||'Publié')+'</em>'+(typeof mtNxCineVerdictHTML==='function'?mtNxCineVerdictHTML(m.e,m.r):'')+'</div>';
     var autres=R.filter(function(x){return x!==m});
     b.innerHTML=(autres.length?'<div class="mtc-r2s">'+autres.map(function(x){
         return '<div class="mtc-r2 '+(x.r?x.r.ecart||'':'att')+'"><span>'+esc(x.e.titre)+'</span><b>'+(x.r?esc(x.r.actuel):'…')+'</b><small>'+(x.r?(ec[x.r.ecart]||'Publié')+' · attendu '+esc(x.r.prevu||x.e.prevu||'—'):'en attente')+'</small></div>'}).join('')+'</div>':'')
-      +'<div class="mtc-revient"><i style="animation-duration:'+(MT_CINE_RES/1000)+'s;animation-delay:-'+Math.max(0,(Date.now()-C.resT)/1000).toFixed(2)+'s"></i><span>La salle revient dans <b id="mtc-rv">'+Math.ceil(MT_CINE_RES/1000)+'</b> s</span></div>';
+      +'<div class="mtc-fin">'+(typeof mtCineComprendre==='function'?'<button type="button" class="mt-bt mtc-cpr" onclick="event.stopPropagation();mtCineComprendre()" aria-haspopup="dialog">'+mtIco('comprendre')+'<span>Comprendre ce chiffre</span></button>':'')
+      +'<div class="mtc-revient"><i style="animation-duration:'+(MT_CINE_RES/1000)+'s;animation-delay:-'+Math.max(0,(Date.now()-C.resT)/1000).toFixed(2)+'s"></i><span>La salle revient dans <b id="mtc-rv">'+Math.ceil(MT_CINE_RES/1000)+'</b> s</span></div></div>';
   }
 }
 function mtCinePrevHTML(){
@@ -494,7 +502,7 @@ function mtCineFermer(raison){
   setTimeout(function(){var n=Date.now();mtFlashVeille(n,mtPref().as);mtBullesVeille(n)},mtCalme()?0:900);
 }
 
-/* ══════════ Les titres importants en grand ══════════ */
+/* ══════════ Les titres urgents en grand (le rouge de FinancialJuice, ou tes mots) ══════════ */
 // Les nouveaux titres d'un relevé du fil (jamais ceux déjà là à l'ouverture de la salle : voir mtFil).
 function mtFlashNeufs(L){
   var P=mtPref().as;if(!P.flash||!L||!L.length)return;
@@ -519,22 +527,26 @@ function mtFlashCompteur(){
 function mtFlashVeille(now,P){
   var F=MTA.flash;now=now||Date.now();
   if(F.cur){if(now>=F.fin){if(document.querySelector('#mt-flash .mtf-p:hover'))F.fin=now+1200;else mtFlashFermer(false,true)}return}
-  if(!F.file.length||MTA.cine.on||MTA.pause.on||mtEqOuverte()||now<F.sortie||!MT.ouvert)return;
+  // Jamais par-dessus le compte à rebours, la pause, l'équation ou l'explication d'un titre ouverte (news.js).
+  if(!F.file.length||MTA.cine.on||MTA.pause.on||mtEqOuverte()||now<F.sortie||!MT.ouvert||(typeof MTNX!=='undefined'&&MTNX.ouvert))return;
   if(!P.flash&&!F.file[0].essai){F.file=F.file.filter(function(x){return x.essai});if(!F.file.length)return}
   mtFlashMontrer(F.file.shift(),now,P);
 }
 function mtFlashMontrer(it,now,P){
   var el=document.getElementById('mt-flash'),F=MTA.flash;if(!el)return;
   F.cur=it;F.t0=now;F.fin=now+P.duree*1000;
-  var lbl=it.essai?'Essai':it.mot?'Tes mots':'Important';
+  var lbl=it.essai?'Essai':it.mot?'Tes mots':'Urgent';
+  // Son verdict pour le Nasdaq et « Comprendre » (news.js), sauf pour un essai.
+  var t0=!it.essai&&typeof mtNxAnalyse==='function'?((MT.fil.titres||[]).filter(function(x){return x.id===it.id})[0]||null):null,An=t0?mtNxAnalyse(t0):null;
   el.hidden=false;el.className=(it.mot?'mot':'')+(mtCalme()?'':' entre');
   el.innerHTML='<div class="mtf-voile" aria-hidden="true" onclick="mtFlashFermer()"></div>'
     +'<div class="mtf-p" role="alert" aria-label="'+lbl+' : '+esc(it.t)+'" onclick="mtFlashFermer()">'
       +'<i class="mtf-balai" aria-hidden="true"></i>'
-      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b><time>'+mtHM(it.d)+'</time><span class="mtf-src">FinancialJuice</span>'
+      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b>'+(An?mtNxPilHTML(An,{sansTip:true}):'')+'<time>'+mtHM(it.d)+'</time><span class="mtf-src">FinancialJuice</span>'
         +'<span class="mtf-a"></span></div>'
       +'<p class="mtf-t">'+mtSurligne(it.t,mtMots())+'</p>'
-      +'<div class="mtf-pied">'+(it.essai?'Un titre rouge du fil, ou qui contient tes mots, s’affiche ainsi':'Un clic pour fermer · il rejoint le fil')+'</div>'
+      +'<div class="mtf-pied"><span>'+(it.essai?'Un titre rouge du fil, ou qui contient tes mots, s’affiche ainsi':'Un clic pour fermer · il rejoint le fil')+'</span>'
+        +(An?'<button type="button" class="mtf-cpr" onclick="event.stopPropagation();mtFlashComprendre()" aria-haspopup="dialog">'+mtIco('comprendre')+'<span>Comprendre</span></button>':'')+'</div>'
       +'<i class="mtf-barre" aria-hidden="true" style="animation-duration:'+P.duree+'s"></i>'
     +'</div>';
   mtFlashCompteur();
@@ -758,14 +770,14 @@ function mtAsEditHTML(){
   var s=function(v){return v>=60?(v/60)+' min':v+' s'};
   return '<div class="mt-edit-as"><div class="mt-edit-ast"><b>'+mtIco('eclair')+'Ton assistant</b><span>Ce que la salle fait pour toi pendant la séance. Tout est visuel, rien ne sonne.</span></div>'
     +'<div class="mt-as">'+sw('cine','Compte à rebours plein écran')+'<small>Avant une annonce à fort impact, la salle s’assombrit et le chrono prend le centre.</small>'+rail('delai','Délai avant l’annonce',s)+'</div>'
-    +'<div class="mt-as">'+sw('flash','Titres importants en grand')+'<small>Un titre rouge du fil, ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
+    +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil (le rouge de FinancialJuice), ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
     +'<div class="mt-as">'+sw('flat','Avant ton heure de flat')+'<small>15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.</small></div>'
     +'<div class="mt-as">'+sw('jalons','Jalons de séance')+'<small>Ouverture, range d’ouverture, dernière heure, clôtures, et les annonces moyennes 2 min avant.</small></div>'
     +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour. Cours différés d’environ 10 minutes.</small></div>'
     +'<div class="mt-as"><b class="mt-as-t">'+mtIco('pause')+'Durée de la pause</b><small>Le bouton « Pause » de la barre du haut : respiration guidée, pas de trade de revanche.</small>'+rail('pause','Durée de la pause',function(v){return v+' min'})+'</div>'
     +'<div class="mt-as essai"><b class="mt-as-t">Essayer</b><small>Pour voir l’effet sans attendre une vraie annonce (rien de réel).</small>'
       +'<div class="mt-as-b"><button type="button" class="mt-bt" onclick="mtEssaiCine()">'+mtIco('chrono')+'<span>Le compte à rebours</span></button>'
-      +'<button type="button" class="mt-bt" onclick="mtEssaiFlash()">'+mtIco('fil')+'<span>Un titre important</span></button></div></div>'
+      +'<button type="button" class="mt-bt" onclick="mtEssaiFlash()">'+mtIco('fil')+'<span>Un titre urgent</span></button></div></div>'
   +'</div>';
 }
 function mtAsBascule(k){var A=mtPref().as;A[k]=!A[k];mtGarder();if(k==='flash'&&!A[k])MTA.flash.file=MTA.flash.file.filter(function(x){return x.essai});mtEditRendre();
@@ -784,7 +796,7 @@ function mtEssaiCine(){
 }
 function mtEssaiFlash(){
   if(!MT.ouvert)return;
-  MTA.flash.file.push({id:'essai'+Date.now(),t:'Essai — Un titre important du fil s’affiche ainsi, en grand, quelques secondes, puis il rejoint le fil.',d:Date.now(),essai:true});
+  MTA.flash.file.push({id:'essai'+Date.now(),t:'Essai — Un titre urgent du fil s’affiche ainsi, en grand, quelques secondes, puis il rejoint le fil.',d:Date.now(),essai:true});
   mtFlashVeille(Date.now(),mtPref().as);
 }
 

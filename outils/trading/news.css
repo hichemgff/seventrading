@@ -1,0 +1,242 @@
+/* ══════════════════════════════════════════════════════════════════
+   LES NEWS EXPLIQUÉES (news.js) — les deux niveaux du fil, le verdict pour le Nasdaq, la plaque d'explication
+   Au style d'Apple (le Mode Trading garde ses couleurs de blocs ; apple.css ne passe pas dans #mt) :
+   · Urgent = le rouge de FinancialJuice (inchangé, une marque) ; important = le filet à l'orange du fil (sa couleur
+     d'identité, comme le trait blanc d'une donnée US) et la pastille « Important ». Ni vert, ni rouge, ni or, ni turquoise
+     pour l'importance.
+   · Le verdict : la pastille d'Apple (capsule #2C2C2E, sans bordure), le symbole à la couleur du verdict — vert d'Apple
+     pour ce qui est plutôt favorable (positif), rouge pour plutôt défavorable, orange pour le double tranchant, gris
+     d'Apple pour neutre ; le texte reste blanc dans les pastilles. Ni liseré, ni voile, ni anneau de couleur.
+   · La plaque (#mt-nx, z-index 29 dans #mt : sous les bulles, les titres en grand, la pause et le compte à rebours) :
+     la feuille d'Apple — verre épais (flou de 36 px), 32 px de rayon, filet clair, aucune bordure ni lueur de couleur ;
+     la couleur du thème ne va que dans les tuiles d'icône ; au téléphone, une feuille en bas d'écran. Mouvement réduit :
+     rien ne bouge (les règles de trading.css valent pour tout #mt).
+   ══════════════════════════════════════════════════════════════════ */
+#mt{--nx-fav:#30D158;--nx-def:#FF453A;--nx-neu:#8E8E93;--nx-dbl:#FF9F43;--nx-or:#F87103;--nx-pil:#2C2C2E;--nx-case:rgba(255,255,255,.055);--nx-case-h:rgba(255,255,255,.09)}
+
+/* ── Le verdict en pastille ── */
+#mt .mt-nx-v{--v:var(--nx-neu);display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 8px 0 6px;border-radius:999px;box-sizing:border-box;flex:0 0 auto;
+  font-size:11.5px;font-weight:600;line-height:1;color:#F2F2F4;white-space:nowrap;vertical-align:middle;background:var(--nx-pil);border:0}
+#mt .mt-nx-v svg{width:10px;height:10px;fill:var(--v);flex:0 0 10px}
+#mt .mt-nx-v.fav,#mt .mt-nx-vd.fav,#mt .mt-nx-sc.fav{--v:var(--nx-fav)}
+#mt .mt-nx-v.def,#mt .mt-nx-vd.def,#mt .mt-nx-sc.def{--v:var(--nx-def)}
+#mt .mt-nx-v.neu,#mt .mt-nx-vd.neu,#mt .mt-nx-sc.neu{--v:var(--nx-neu)}
+#mt .mt-nx-v.dbl,#mt .mt-nx-vd.dbl,#mt .mt-nx-sc.dbl{--v:var(--nx-dbl)}
+
+/* ── Le fil : la ligne entière ouvre l'explication ── */
+.mt-fil-lang{flex-wrap:wrap;row-gap:4px}
+.mt-fil-t{all:unset;box-sizing:border-box;grid-column:2;display:block;min-width:0;cursor:pointer;font-size:13.5px;line-height:1.45;color:var(--mt-tx);overflow-wrap:anywhere;text-align:left}
+.mt-fil-t::after{content:'';position:absolute;inset:0;border-radius:10px}
+.mt-fil-t:hover{color:var(--mt-ct);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--mt-c) 50%,transparent)}
+.mt-fil li:hover{background:rgba(255,255,255,.025)}
+html.v2 #mt .mt-fil-t:focus-visible,html.v2 #mt .mt-cal-t:focus-visible{outline:none!important}
+.mt-fil-t:focus-visible::after{outline:2px solid var(--mt-ct);outline-offset:-2px}
+.mt-fil li.imp .mt-fil-t,.mt-fil li.nx-imp .mt-fil-t{color:#fff;font-weight:500}
+#mt .mt-fil li.fj-rouge .mt-fil-t,#mt .mt-fil li.fj-rouge .mt-fil-t:hover{color:#fff;text-decoration-color:rgba(255,255,255,.7)}
+#mt .mt-fil li.fj-rouge:hover{background:#BD2A31}
+.mt-fil li.fj-rouge .mt-fil-t:focus-visible::after{outline-color:#fff}
+/* Important : le filet à l'orange du fil (sa couleur d'identité), comme le trait blanc d'une donnée US ; pas de voile. */
+.mt-fil li.nx-imp{border-radius:10px}
+.mt-fil li.nx-imp::before{background:var(--mt-c)}
+.mt-fil li.nx-imp+li:not(.nx-imp){border-top-color:transparent}
+/* Sous le titre : « Important », le verdict, le thème, « Donnée US » (au-dessus de la zone cliquable, pour leurs bulles). */
+.mt-nx-m{grid-column:2;position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:2px;justify-self:start;min-width:0}
+.mt-nx-m .mt-tag-d{grid-column:auto}
+.mt-nx-imp{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;box-sizing:border-box;font-size:11px;font-weight:600;
+  color:color-mix(in srgb,var(--nx-or) 70%,#fff);background:var(--nx-pil);border:0}
+.mt-nx-th{font-size:11.5px;color:var(--mt-mu)}
+.mt-fil li.fj-rouge .mt-nx-th{color:rgba(255,255,255,.86)}
+#mt .mt-fil li.fj-rouge .mt-nx-v{background:#1C1C1E}
+/* La légende, sous la liste. */
+.mt-fil-lgd{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0;font-size:11.5px;color:var(--mt-mu2);line-height:1.4}
+.mt-fil-lgd span{display:inline-flex;align-items:center;gap:6px}
+.mt-fil-lgd i{width:10px;height:10px;border-radius:3px;flex:0 0 10px}
+.mt-fil-lgd .u i{background:#B4232A}
+.mt-fil-lgd .i i{background:var(--nx-or)}
+/* Le briefing : le verdict devant le titre cité. */
+.mt-bf-v .mt-nx-v{margin-right:3px;vertical-align:1px}
+
+/* ── Le calendrier : chaque annonce s'explique d'un clic (toute la ligne) ── */
+.mt-cal-t{all:unset;box-sizing:border-box;display:block;min-width:0;cursor:pointer}
+.mt-cal-t::after{content:'';position:absolute;inset:0;border-radius:10px}
+.mt-cal li:has(.mt-cal-t:hover){background:rgba(255,255,255,.035)}
+.mt-cal-t:hover b{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--mt-c) 55%,transparent)}
+.mt-cal-t:focus-visible::after{outline:2px solid var(--mt-ct);outline-offset:-2px}
+.mt-cal .mt-cal-r{position:relative;z-index:1}
+/* Le chrono : « Comprendre l'annonce ». */
+#mt .mt-nx-cpr{display:inline-flex;align-items:center;gap:7px;margin-top:12px;height:32px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;
+  border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.075);position:relative;z-index:1;transition:background .15s,border-color .15s}
+#mt .mt-nx-cpr:hover{background:rgba(255,255,255,.115);border-color:rgba(255,255,255,.2)}
+.mt-nx-cpr>svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;color:var(--mt-ci)}
+
+/* ── Le titre en grand : le verdict dans l'en-tête, « Comprendre » au pied ── */
+.mtf-tete .mt-nx-v{height:22px;font-size:12px}
+.mtf-pied{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.mtf-cpr{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px 0 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.24);transition:background .15s,border-color .15s}
+.mtf-cpr:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.4)}
+.mtf-cpr:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.mtf-cpr>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── Le compte à rebours : ce que l'annonce fait d'habitude au Nasdaq ; le chiffre tombé, son verdict ── */
+.mtc-nq{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;margin:12px 0 0;font-size:13.5px;color:rgba(255,255,255,.66)}
+.mtc-nq-t{font-weight:600;color:#fff;margin-right:2px}
+#mt .mtc-nq .mt-nx-v,#mt .mtc-nqv .mt-nx-v{height:26px;padding:0 11px 0 9px;font-size:13px}
+#mt .mtc-nq .mt-nx-v svg,#mt .mtc-nqv .mt-nx-v svg{width:11px;height:11px}
+.mtc-nqv{display:inline-flex;align-items:center;gap:9px;margin-top:4px;font-size:14px;color:rgba(255,255,255,.72)}
+#mt-cine[data-etat=chiffre] .mtc-nqv{animation:mtcMonte .7s .5s cubic-bezier(.16,1,.3,1) both}
+/* « Comprendre ce chiffre » au-dessus de « La salle revient dans … », centrés l'un sous l'autre. */
+.mtc-fin{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
+.mtc-cpr{flex:0 0 auto}
+
+/* ══════════ La plaque d'explication ══════════ */
+.mt-nx-ov{position:fixed;inset:0;z-index:29;display:grid;place-items:center;padding:24px}
+.mt-nx-ov[hidden]{display:none}
+.mt-nx-voile{position:absolute;inset:0;background:rgba(3,3,4,.64);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.mt-nx-ov.on{animation:mtNxOv .2s ease}
+.mt-nx-ov.sort{animation:mtNxOv .18s ease reverse forwards}
+@keyframes mtNxOv{from{opacity:0}to{opacity:1}}
+.mt-nx-p{--mt-ct:color-mix(in srgb,var(--mt-c) 74%,#fff);--mt-ci:color-mix(in srgb,var(--mt-c) 86%,#fff);--nx-tuile:color-mix(in srgb,var(--mt-c) 24%,#1C1C1E);
+  position:relative;z-index:1;box-sizing:border-box;width:min(700px,100%);max-height:min(880px,calc(100vh - 48px));display:flex;flex-direction:column;border-radius:32px;overflow:hidden;outline:none;
+  background:rgba(30,30,33,.82);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);border:1px solid rgba(255,255,255,.1)}
+.mt-nx-ov.on .mt-nx-p{animation:mtNxP .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes mtNxP{from{transform:translateY(14px) scale(.985);opacity:.35}to{transform:none;opacity:1}}
+/* La plaque prend le focus sans anneau ; un titre voisin (‹ ›) renouvelle son contenu d'un fondu. */
+html.v2 #mt .mt-nx-p:focus-visible,html.v2 #mt .mt-nx-p:focus{outline:none!important}
+.mt-nx-p.change .mt-nx-h,.mt-nx-p.change .mt-nx-c{animation:mtNxC .26s ease}
+@keyframes mtNxC{from{opacity:.35}to{opacity:1}}
+/* L'arête de lumière du verre, en haut (blanche : la couleur du thème ne va que dans les tuiles). */
+.mt-nx-p::before{content:'';position:absolute;left:32px;right:32px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.26),transparent);pointer-events:none}
+/* L'en-tête : l'icône du thème, le niveau, le thème, l'heure ; ‹ › ; fermer. */
+.mt-nx-h{display:flex;align-items:center;gap:12px;padding:18px 18px 10px 22px;flex:0 0 auto}
+.mt-nx-i{flex:0 0 auto;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--mt-ci);background:var(--nx-tuile);border:0}
+.mt-nx-i>svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-hk{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.mt-nx-hk b{font-size:14px;color:#fff}
+.mt-nx-thm{font-size:13px;font-weight:600;color:#fff}
+.mt-nx-hk time{font-size:12px;color:var(--mt-mu)}
+.mt-nx-nv{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:999px;box-sizing:border-box;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.8);border:0;background:var(--nx-pil)}
+.mt-nx-nv.urg{color:#fff;background:#B4232A}
+.mt-nx-nv.imp{color:color-mix(in srgb,var(--nx-or) 70%,#fff)}
+.mt-nx-nv.don{color:#fff}
+.mt-nx-nv i{width:8px;height:8px;border-radius:50%;background:var(--mt-mu2)}
+.mt-nx-nv.fort i{background:var(--mt-rouge)}.mt-nx-nv.moyen i{background:var(--mt-ambre)}.mt-nx-nv.ferie i{background:transparent;border:1.5px solid rgba(237,237,237,.6)}
+.mt-nx-nav{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.mt-nx-pos{font-size:12px;color:var(--mt-mu);min-width:38px;text-align:center}
+.mt-nx-nav .mt-bt.rond,.mt-nx-x{width:34px;height:34px}
+.mt-nx-nav .mt-bt:disabled{opacity:.35;cursor:default}
+.mt-nx-x{flex:0 0 auto}
+/* Le corps : il défile ; l'en-tête et le pied restent. */
+.mt-nx-c{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 22px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+#mt .mt-nx-c h2{margin:2px 0 6px;font-size:20px;line-height:1.32;font-weight:650;color:#fff;letter-spacing:-.015em;overflow-wrap:anywhere}
+.mt-nx-vo{margin:0 0 14px;font-size:12.5px;line-height:1.45;color:var(--mt-mu);overflow-wrap:anywhere}
+.mt-nx-vo em{font-style:normal;display:inline-block;margin-right:7px;padding:1px 7px;border-radius:6px;font-size:10.5px;font-weight:600;color:rgba(235,235,245,.72);background:var(--nx-pil);vertical-align:1px}
+/* Le verdict, en grand : le symbole, « Pour le Nasdaq : plutôt favorable », l'ampleur habituelle. */
+.mt-nx-vd{--v:var(--nx-neu);position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin:4px 0 12px;padding:14px 16px;border-radius:18px;overflow:hidden;
+  background:var(--nx-case);border:0}
+.mt-nx-vd.sel{--v:#C7C7CC}
+.mt-nx-vg{position:relative;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--nx-pil);border:0}
+.mt-nx-vg svg{width:20px;height:20px;fill:var(--v)}
+.mt-nx-p.entre .mt-nx-vg{animation:mtNxPop .5s .12s cubic-bezier(.16,1.3,.3,1) both}
+@keyframes mtNxPop{from{transform:scale(.55);opacity:0}to{transform:none;opacity:1}}
+.mt-nx-vt{position:relative;display:flex;flex-direction:column;gap:2px;min-width:0}
+.mt-nx-vt em{font-style:normal;font-size:11.5px;color:var(--mt-mu)}
+.mt-nx-vt b{font-size:20px;font-weight:650;letter-spacing:-.01em;color:var(--v);line-height:1.15}
+.mt-nx-vd.neu .mt-nx-vt b,.mt-nx-vd.sel .mt-nx-vt b{color:#F2F2F4}
+.mt-nx-vt span{font-size:12px;color:var(--mt-mu);line-height:1.35}
+.mt-nx-va{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.mt-nx-va em{font-style:normal;font-size:11px;color:var(--mt-mu2);white-space:nowrap}
+.mt-nx-amp{display:inline-flex;align-items:center;gap:8px}
+.mt-nx-amp b{font-size:13px;font-weight:600;color:#fff}
+.mt-nx-ampb{display:inline-flex;align-items:flex-end;gap:3px;height:16px}
+.mt-nx-ampb i{width:5px;border-radius:2px;background:#48484A}
+.mt-nx-ampb i:nth-child(1){height:7px}.mt-nx-ampb i:nth-child(2){height:11px}.mt-nx-ampb i:nth-child(3){height:16px}
+.mt-nx-ampb.n1 i:nth-child(-n+1),.mt-nx-ampb.n2 i:nth-child(-n+2),.mt-nx-ampb.n3 i{background:var(--mt-ci)}
+/* Le chiffre : réel, prévu, précédent, la surprise. */
+.mt-nx-ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px;margin:0 0 6px;padding:12px 16px;border-radius:18px;background:var(--nx-case);border:0}
+.mt-nx-ch>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mt-nx-ch em{font-style:normal;font-size:11.5px;color:var(--mt-mu2)}
+.mt-nx-ch b{font-size:18px;font-weight:600;color:var(--mt-tx);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.mt-nx-ch .r b{font-size:24px;color:#fff;letter-spacing:-.01em}
+.mt-nx-ch b small{font-size:13px;font-weight:500;color:var(--mt-mu)}
+.mt-nx-sur{grid-column:1/-1;margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(84,84,88,.45);font-size:12.5px;font-weight:600;color:#F2F2F4}
+.mt-nx-sur.haut{color:var(--mt-ambre-t)}.mt-nx-sur.bas{color:#7CC4FF}
+.mt-nx-sur b{color:#fff}
+/* Les sections. */
+.mt-nx-s{padding:14px 0 12px;border-top:1px solid var(--mt-ln2)}
+.mt-nx-s:first-of-type{border-top-color:transparent}
+#mt .mt-nx-s h3{display:flex;align-items:center;gap:9px;margin:0 0 8px;font-size:13px;font-weight:600;color:rgba(235,235,245,.62);letter-spacing:0}
+.mt-nx-s h3>svg{box-sizing:border-box;width:24px;height:24px;padding:4px;border-radius:7px;background:var(--nx-tuile);fill:none;stroke:currentColor;color:var(--mt-ci);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 24px}
+.mt-nx-s>p{margin:0;font-size:14px;line-height:1.56;color:#E6E6E9}
+.mt-nx-s>p+p,.mt-nx-s>p+.mt-nx-sv{margin-top:8px}
+/* Les deux scénarios (au-dessus / en dessous des attentes) ou les deux forces d'un chiffre à double tranchant. */
+.mt-nx-sc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.mt-nx-sc{--v:var(--nx-dbl);display:flex;flex-direction:column;gap:5px;min-width:0;padding:12px 14px 13px;border-radius:16px;background:var(--nx-case);border:0}
+.mt-nx-sc em{font-style:normal;display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:600;color:var(--mt-mu)}
+.mt-nx-sc em svg,.mt-nx-sc b svg{width:10px;height:10px;fill:var(--v);flex:0 0 10px}
+.mt-nx-sc b{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:650;color:var(--v)}
+.mt-nx-sc.neu b{color:#F2F2F4}
+.mt-nx-sc p{margin:0;font-size:12.5px;line-height:1.48;color:#D7D7DB}
+.mt-nx-sc.on{background:rgba(255,255,255,.1)}
+.mt-nx-ici{margin-left:auto;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;color:#fff;background:#3A3A3C}
+.mt-nx-rg{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;padding:11px 14px;border-radius:16px;font-size:12.5px;line-height:1.45;color:var(--mt-mu);background:var(--nx-case);border:0}
+.mt-nx-rg>svg{width:15px;height:15px;flex:0 0 15px;margin-top:1px;fill:none;stroke:color-mix(in srgb,#A96A82 82%,#fff);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* À surveiller ensuite : une ligne des Réglages d'Apple par chose à suivre, sa tuile à la couleur de son bloc, qui y mène. */
+.mt-nx-sv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.mt-nx-sv li{--mt-ct:color-mix(in srgb,var(--mt-c,#fff) 74%,#fff);--mt-ci:color-mix(in srgb,var(--mt-c,#fff) 86%,#fff)}
+.mt-nx-sv li>button,.mt-nx-sv li>div{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;
+  background:var(--nx-case);border:0}
+.mt-nx-sv li>div{grid-template-columns:30px minmax(0,1fr)}
+.mt-nx-sv li>button{cursor:pointer;transition:background .15s}
+.mt-nx-sv li>button:hover{background:var(--nx-case-h)}
+.mt-nx-sv li>button:active{background:rgba(255,255,255,.12)}
+.mt-nx-sv li>button:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.mt-nx-sv li>button>svg{width:14px;height:14px;fill:none;stroke:currentColor;color:rgba(235,235,245,.3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-sv-i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--mt-ci);background:color-mix(in srgb,var(--mt-c,#8E8E93) 24%,#1C1C1E)}
+.mt-nx-sv-i>svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-sv-t{min-width:0;font-size:13px;line-height:1.4;color:var(--mt-tx);overflow-wrap:anywhere}
+.mt-nx-sv-t b{color:#fff;font-weight:600}
+.mt-nx-sv-t small{display:block;font-size:12px;color:var(--mt-mu)}
+.mt-nx-sv-t em{font-style:normal;font-weight:600}
+.mt-nx-sv-t em.hausse{color:var(--nx-fav)}.mt-nx-sv-t em.baisse{color:var(--nx-def)}
+/* Le pied : d'où vient la lecture, la source, l'avertissement. */
+.mt-nx-f{flex:0 0 auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 22px 18px;border-top:1px solid rgba(84,84,88,.45)}
+.mt-nx-o{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--mt-mu)}
+.mt-nx-o>svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-o.ia{color:rgba(235,235,245,.8)}
+#mt .mt-nx-a{margin-left:auto;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;text-decoration:none;
+  border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.075);transition:background .15s,border-color .15s}
+#mt .mt-nx-a:hover{background:rgba(255,255,255,.115);border-color:rgba(255,255,255,.2)}
+#mt .mt-nx-a:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.mt-nx-a>svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mt-nx-av{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.45;color:var(--mt-mu2)}
+
+/* ── Au téléphone : une feuille en bas d'écran ; des cibles d'au moins 40 px ── */
+@media (max-width:860px){
+  /* Le compte à rebours au téléphone : la lecture « au-dessus / en dessous » serrée ; une fois le chiffre tombé, son verdict suffit. */
+  .mtc-nq{gap:4px 6px;margin-top:6px;font-size:12.5px}
+  #mt-cine[data-etat=chiffre] .mtc-nq{display:none}
+  .mt-nx-ov{place-items:end stretch;padding:0}
+  .mt-nx-p{width:100%;max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);border-radius:32px 32px 0 0;border-bottom:0}
+  .mt-nx-ov.on .mt-nx-p{animation:mtNxFeuille .34s cubic-bezier(.2,.8,.2,1)}
+  @keyframes mtNxFeuille{from{transform:translateY(40%);opacity:.4}to{transform:none;opacity:1}}
+  .mt-nx-p::before{left:50%;right:auto;width:44px;height:4px;top:8px;border-radius:4px;transform:translateX(-50%);background:rgba(255,255,255,.3);opacity:1}
+  .mt-nx-h{padding:24px 14px 10px 16px;gap:10px;flex-wrap:wrap}
+  .mt-nx-nav .mt-bt.rond,.mt-nx-x{width:40px;height:40px}
+  .mt-nx-c{padding:2px 16px 8px}
+  #mt .mt-nx-c h2{font-size:17.5px}
+  .mt-nx-f{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  #mt .mt-nx-a,.mtf-cpr,#mt .mt-nx-cpr{min-height:40px}
+  .mt-nx-sv li>button{min-height:48px}
+  .mt-nx-vd{gap:12px;padding:12px 14px}
+}
+@media (max-width:560px){
+  .mt-nx-hk{flex:1 1 0}
+  .mt-nx-nav{order:3;flex-basis:100%;justify-content:flex-end}
+  .mt-nx-x{order:2}
+  .mt-nx-vd{grid-template-columns:auto minmax(0,1fr)}
+  .mt-nx-va{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid rgba(84,84,88,.45)}
+  .mt-nx-sc2{grid-template-columns:minmax(0,1fr)}
+  .mt-nx-ch{padding:10px 12px}
+  .mt-nx-ch .r b{font-size:21px}
+}
