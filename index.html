@@ -14012,8 +14012,12 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 @media (max-width:520px){.jda{padding:26px 20px 20px;border-radius:22px}.jda-ov.alerte .jda-ok{width:100%}}
 .jda-c{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
 .jda-e{font-size:12px;font-weight:500;color:rgba(237,237,237,.62);padding-left:2px}
-/* L'accueil sous le bandeau (accueil.js) : le trésor, l'entonnoir, les comptes, les séances. */
-#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:rgba(48,209,88,.55);--a2-in-l:rgba(48,209,88,.55);--a2-out:#FF453A;--a2-out-l:#FF453A;
+/* L'accueil sous le bandeau (accueil.js) : le trésor, les comptes, les séances, le mois, les objectifs.
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain ; plus de point « en direct », de
+   mot géant ailleurs que dans le trésor (le pupitre du haut), de liseré, de pion cerclé de couleur, de lueur ni de décor qui
+   suit la souris ; les anneaux d'Activité, pistes et barres pleines du socle (apple-ui.js). Le bandeau « Bonjour » ne
+   change pas, sauf ses verts d'accent (les icônes de l'opération du net, la lueur et la bague des médaillons). */
+#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#30D158;--a2-in-l:#30D158;--a2-out:#FF453A;--a2-out-l:#FF453A;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;margin-top:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums}
@@ -14026,11 +14030,14 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 .a2-h p{margin:4px 0 0;font-size:13px;color:var(--a2-mu);line-height:1.45}
 .a2-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:600;
   color:var(--a2-or-l);background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3)}
+/* le nombre à côté d'un titre : la pastille grise d'Apple */
+html.v2 #acc2 .a2-n{color:rgba(235,235,245,.72)!important;background:#2C2C2E!important;border:0!important}
 .a2-btn,.a2-lien,.a2-cl-plus,.a2-cl-vide button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
   height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--a2-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);transition:background .15s,border-color .15s}
 .a2-btn:hover,.a2-cl-plus:hover,.a2-cl-vide button:hover{background:rgba(255,255,255,.09);border-color:rgba(212,175,55,.4)}
 .a2-btn svg,.a2-lien svg,.a2-cl-plus svg,.a2-cl-vide button svg{width:15px;height:15px}
 .a2-btn:focus-visible,.a2-lien:focus-visible,.a2-rail button:focus-visible,.a2-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
+#acc2 :is(.a2-btn,.a2-rail button,.a2-pion,.a2-gk-k):focus-visible{outline-color:rgba(255,255,255,.6)}
 .a2-rail{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
 .a2-rail button{all:unset;cursor:pointer;height:28px;padding:0 13px;border-radius:999px;font-size:12.5px;color:var(--a2-mu);display:inline-flex;align-items:center;transition:color .15s,background .15s}
 .a2-rail button.on{color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37);font-weight:600}
@@ -14038,11 +14045,14 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 .a2-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:200px;padding:20px;color:var(--a2-mu);font-size:13px}
 .a2-vide svg{width:30px;height:30px;color:var(--a2-or);margin-bottom:4px}
 .a2-vide b{color:var(--a2-tx);font-size:14.5px;font-weight:600}
+/* la tuile d'icône grise d'un état vide (accueil) */
+#acc2 .a2-vi{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;margin-bottom:6px;background:#3A3A3C;color:#FFFFFF}
+html.v2 #acc2 .a2-vide .a2-vi svg{width:24px;height:24px;margin:0;color:#FFFFFF!important}
+/* pour les lecteurs d'écran seulement */
+#acc2 .a2-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* ── 1. Le trésor : le coffre, les chiffres, la vitrine ── */
+/* ── 1. Le trésor : le coffre, les chiffres, la vitrine (plus de lueur d'or dans le coin) ── */
 .a2-tresor{overflow:hidden}
-.a2-tresor::before{content:'';position:absolute;left:-8%;top:-30%;width:60%;height:120%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(212,175,55,.15),transparent 72%)}
 .a2-tr-c{position:relative;display:grid;grid-template-columns:340px minmax(0,1fr);gap:30px;align-items:center}
 .a2-coffre{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto}
 .a2-cf-svg{display:block;width:100%;height:100%;overflow:visible}
@@ -14073,13 +14083,6 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 .a2-cf-but:hover{background:rgba(212,175,55,.18)}
 .a2-cf-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
 .a2-tr-d{min-width:0;display:flex;flex-direction:column;gap:16px}
-.a2-tr-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-.a2-tr-k>div{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln);min-width:0}
-.a2-tr-k>div.roi{background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.02));border-color:rgba(212,175,55,.26)}
-.a2-tr-k dt{font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-tr-k dd{margin:3px 0 0;font-size:17px;font-weight:600;color:#fff;white-space:nowrap}
-.a2-tr-k .roi dd{color:var(--a2-or-l)}
-.a2-tr-k span{display:block;margin-top:2px;font-size:11px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a2-vit{min-width:0}
 .a2-vit-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .a2-vit-h b{font-size:13.5px;font-weight:600}
@@ -14087,7 +14090,8 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 .a2-vit-nav{margin-left:auto;display:flex;gap:6px}
 .a2-vit-nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);color:var(--a2-tx);transition:background .15s,border-color .15s}
-.a2-vit-nav button:first-child svg{transform:rotate(180deg)}
+/* seulement le dessin du bouton : le symbole posé dedans (svg.jd-sfi) ne tourne pas, sinon il sort de sa case */
+.a2-vit-nav button:first-child>svg{transform:rotate(180deg)}
 .a2-vit-nav button svg{width:14px;height:14px}
 .a2-vit-nav button:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.1)}
 .a2-vit-r{display:grid;grid-auto-flow:column;grid-auto-columns:212px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;
@@ -14115,101 +14119,68 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
   box-shadow:inset 0 1px 0 rgba(255,240,190,.25),0 0 0 1px rgba(212,175,55,.15),0 16px 34px -18px rgba(212,175,55,.55)}
 .a2-ce.plus{cursor:pointer;align-items:center;justify-content:center;gap:4px;font-size:20px;font-weight:700;color:var(--a2-or-l);background:rgba(255,255,255,.03)}
 .a2-ce.plus span{font-size:11.5px;font-weight:400;color:var(--a2-mu)}
-.a2-pfs{display:flex;flex-direction:column;gap:10px}
-.a2-pf-barre{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden}
-.a2-pf-barre i{display:block;min-width:3px;background:rgba(212,175,55,var(--o));transition:filter .15s}
-.a2-pf-barre i:hover{filter:brightness(1.35)}
-.a2-pf-l{display:flex;flex-wrap:wrap;gap:6px 14px}
-.a2-pf{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--a2-tx);cursor:default}
-.a2-pf .a2-lg{width:18px!important;height:18px!important;border-radius:5px}
-.a2-pf b{font-weight:600;color:var(--a2-mu)}
-.a2-pf.plus{color:var(--a2-mu2)}
-.a2-pf-sw{width:9px;height:9px;border-radius:3px;background:rgba(212,175,55,var(--o));flex:0 0 auto}
 
 /* ── 3. Tes comptes : une carte par compte ── */
 .a2-cp-f{margin:-4px 0 16px}
 .a2-rail button i{font-style:normal;font-size:11px;margin-left:6px;opacity:.65}
 .a2-cas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .a2-ca{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 16px 14px;border-radius:20px;overflow:hidden;
-  --c:#D4AF37;--c2:#F3DC8A;--cf:rgba(212,175,55,.14);
-  background:radial-gradient(90% 70% at 50% 100%,var(--cf),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
-  border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.a2-ca.fi{--c:rgba(48,209,88,.55);--c2:rgba(48,209,88,.55);--cf:rgba(48,209,88,.14)}
-.a2-ca.li{--c:#8B5CF6;--c2:#C4B5FD;--cf:rgba(139,92,246,.16)}
-.a2-ca:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px -22px color-mix(in srgb,var(--c) 70%,transparent)}
-.a2-ca:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);transition:border-color .2s,background .2s}
+.a2-ca:hover{border-color:rgba(255,255,255,.18)}
+.a2-ca:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 .a2-ca-h{display:flex;align-items:center;gap:10px;min-width:0}
 .a2-ca-h .a2-lg{width:30px!important;height:30px!important;border-radius:9px}
 .a2-ca-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .a2-ca-n b{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-ca-n em{font-style:normal;font-size:11.5px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-ca-ph{font-style:normal;flex:0 0 auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--c2);
-  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.a2-ca-n em{font-style:normal;font-size:11.5px;color:rgba(235,235,245,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la phase : une pastille grise (.ap-badge) ; une phase n'est plus une couleur */
+.a2-ca-ph{font-style:normal;flex:0 0 auto}
 .a2-ca-c{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .a2-ca-c b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.1}
-.a2-ca.neg .a2-ca-c b{color:var(--a2-out-l)}
 .a2-ca-c em{font-style:normal;font-size:11.5px;color:var(--a2-mu)}
 .a2-ca-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--a2-ln)}
 .a2-ca-k{display:flex;flex-direction:column;gap:3px;min-width:0}
-.a2-ca-k em{font-style:normal;font-size:11px;color:var(--a2-mu2);white-space:nowrap}
+.a2-ca-k em{font-style:normal;font-size:11px;color:rgba(235,235,245,.45);white-space:nowrap}
 .a2-ca-k b{font-size:14px;font-weight:600;color:var(--a2-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-ca-k b.or{color:var(--a2-or-l)}
-.a2-ca-k.alerte b{color:var(--a2-out-l)}
-.a2-ca-dd{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
-.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:#30D158}
-.a2-ca-k.alerte .a2-ca-dd i{background:#FF453A}
-.a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08)}
-.a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(212,175,55,.45)}
+.a2-ca-k b.or{color:#30D158}
+.a2-ca-k.alerte b{color:#FF453A}
+.a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(118,118,128,.08);border-color:rgba(255,255,255,.08)}
+.a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(255,255,255,.2)}
 .a2-ca.ajout b{font-size:14px;font-weight:600;color:var(--a2-tx)}
-.a2-ca.ajout>span:last-child{font-size:12px;color:var(--a2-mu2);max-width:200px;line-height:1.4}
-.a2-ca-plus{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#17130a;
-  background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:0 10px 24px -10px rgba(212,175,55,.7)}
+.a2-ca.ajout>span:last-child{font-size:12px;color:rgba(235,235,245,.45);max-width:200px;line-height:1.4}
+/* le rond « + » : la tuile grise d'Apple et son symbole blanc */
+.a2-ca-plus{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:#3A3A3C}
+html.v2 #acc2 .a2-ca-plus{color:#FFFFFF!important;background:#3A3A3C!important;background-image:none!important;box-shadow:none!important}
 .a2-ca-plus svg{width:20px;height:20px}
-.a2-ca.plus b{font-size:26px;font-weight:700;color:var(--a2-or-l)}
+.a2-ca.plus b{font-size:26px;font-weight:700;color:#FFFFFF}
 .a2-ca.plus span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--a2-mu)}
 .a2-ca.plus span svg{width:14px;height:14px}
 .a2-entree .a2-ca{animation:a2-glisse-h .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
 @keyframes a2-glisse-h{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* ── 4. Tes séances ── */
-.a2-se-c{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
 .a2-h-d{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.a2-taux{display:inline-flex;align-items:baseline;gap:6px;height:34px;padding:0 13px;border-radius:999px;line-height:34px;white-space:nowrap;cursor:default;
-  font-size:12.5px;color:var(--a2-mu);background:rgba(255,255,255,.035);border:1px solid var(--a2-ln)}
-.a2-taux b{font-size:14px;font-weight:600;color:var(--a2-or-l)}
+/* les deux taux en tête des comptes : des capsules grises, sans filet */
+.a2-taux{display:inline-flex;align-items:baseline;gap:6px;height:30px;padding:0 12px;border-radius:999px;line-height:30px;white-space:nowrap;cursor:default;
+  font-size:12.5px;color:rgba(235,235,245,.6);background:#2C2C2E;border:0}
+.a2-taux b{font-size:14px;font-weight:600;color:#FFFFFF}
 .a2-mois-s{padding-top:20px}
-.a2-se-g{display:flex;flex-direction:column;gap:16px;min-width:0}
-.a2-se-k{display:flex;align-items:center;gap:18px}
-.a2-se-ring{position:relative;width:84px;height:84px;flex:0 0 auto}
-.a2-se-ring svg{width:84px;height:84px}
-.a2-se-ring circle{fill:none;stroke-width:7}
-.a2-se-ring .f{stroke:rgba(255,69,58,.32)}
-.a2-se-ring .v{stroke:rgba(48,209,88,.45);stroke-linecap:round}
-.a2-se-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.a2-se-ring b{font-size:17px;font-weight:700}
-.a2-se-ring em{font-style:normal;font-size:10px;color:var(--a2-mu)}
-.a2-se-k dl{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-.a2-se-k dl>div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln);min-width:0}
-.a2-se-k dt{font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-se-k dd{margin:3px 0 0;font-size:15px;font-weight:600;white-space:nowrap}
-.a2-se-k dl span{display:block;font-size:11px;color:var(--a2-mu2);margin-top:2px;white-space:nowrap}
-.a2-se-k dd.pos,.a2-tt b.pos{color:var(--a2-in-l)}
-.a2-se-k dd.neg,.a2-tt b.neg{color:var(--a2-out-l)}
-.a2-se-gr{padding:12px 12px 8px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid var(--a2-ln)}
+.a2-se-gr{padding:12px 12px 8px;border-radius:16px}
 .a2-se-svg{display:block;width:100%;height:170px}
-.a2-se-svg rect{cursor:pointer;transition:opacity .15s,filter .15s}
-.a2-se-svg rect.p{fill:var(--a2-in)}
-.a2-se-svg rect.n{fill:var(--a2-out)}
-.a2-se-svg:hover rect{opacity:.55}
-.a2-se-svg rect:hover{opacity:1;filter:brightness(1.25)}
-.a2-se-0{stroke:rgba(255,255,255,.18);stroke-width:1;vector-effect:non-scaling-stroke}
-.a2-se-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--a2-mu2);padding:6px 2px 0}
+.a2-se-svg rect{cursor:pointer;transition:fill .15s}
+/* des barres pleines : un gain en vert, une perte en rouge, l'équilibre en orange */
+.a2-se-svg rect.g{fill:#30D158}
+.a2-se-svg rect.r{fill:#FF453A}
+.a2-se-svg rect.z{fill:#FF9F43}
+/* au survol, les autres barres passent à une teinte pleine plus sombre (jamais d'opacité) */
+.a2-se-svg:hover rect.g{fill:#18692C}.a2-se-svg:hover rect.r{fill:#7C221C}.a2-se-svg:hover rect.z{fill:#7A4A1E}
+.a2-se-svg rect.g:hover{fill:#30D158}.a2-se-svg rect.r:hover{fill:#FF453A}.a2-se-svg rect.z:hover{fill:#FF9F43}
+.a2-se-0{stroke:#3A3A3C;stroke-width:1;vector-effect:non-scaling-stroke}
+.a2-se-ax{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(235,235,245,.45);padding:6px 2px 0}
 .a2-se-l h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--a2-mu)}
-.a2-se-r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--a2-ln);font-size:13px}
-.a2-se-d{color:var(--a2-tx)}
-.a2-se-m{color:var(--a2-mu2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-se-v{font-weight:600;text-align:right}
-.a2-se-v.pos{color:var(--a2-in-l)}.a2-se-v.neg{color:var(--a2-out-l)}
+.a2-se-m{color:rgba(235,235,245,.45);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-se-v{font-weight:650;white-space:nowrap}
+.a2-se-v.pos{color:#30D158}.a2-se-v.neg{color:#FF453A}.a2-se-v.nul{color:#FF9F43}
 
 /* ── La bulle ── */
 .a2-tt{position:fixed;left:0;top:0;z-index:4000;pointer-events:none;opacity:0;max-width:280px;padding:10px 12px;border-radius:12px;
@@ -14230,23 +14201,20 @@ html.v2-calme .jda-ov,html.v2-calme .jda{animation:none!important}
 @keyframes a2-fondu{from{opacity:0}to{opacity:1}}
 html.v2-calme #acc2 *{animation:none!important}
 @media (prefers-reduced-motion:reduce){#acc2 *{animation:none!important}}
+/* dans les bulles de l’accueil et du coffre : un gain en vert, une perte en rouge, l’équilibre en orange */
+.a2-tt:not(#st2-tt) b.pos{color:#30D158}.a2-tt:not(#st2-tt) b.neg{color:#FF453A}.a2-tt:not(#st2-tt) b.nul{color:#FF9F43}
 
 /* ── Plus étroit ── */
 @media (max-width:1180px){
   .a2-tr-c{grid-template-columns:1fr;gap:20px}
-  .a2-se-c{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .a2-ca.ajout,.a2-ca.plus{min-height:130px}
   #acc2{gap:16px;margin-top:16px}
   .a2-s{padding:18px 14px 18px;border-radius:20px}
   .a2-h{flex-wrap:wrap;margin-bottom:14px}
-  .a2-tr-k{grid-template-columns:1fr 1fr}
   .a2-vit-r{grid-auto-columns:78%}
   .a2-cf-c b{font-size:22px}
-  .a2-se-k{flex-direction:column;align-items:stretch}
-  .a2-se-ring{align-self:center}
-  .a2-se-k dl{grid-template-columns:1fr 1fr}
 }
 
 /* La phrase du jour, dans le bandeau « Bonjour » : une citation, pas une carte de plus. */
@@ -14300,8 +14268,8 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .hn-eq-c{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 16px 12px}
 .hn-eq-c span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:rgba(237,237,237,.52);white-space:nowrap}
 .hn-eq-c span svg{width:16px;height:16px;padding:3px;box-sizing:border-box;border-radius:50%;flex:0 0 16px}
-.hn-eq-c.in span svg{color:rgba(48,209,88,.55);background:rgba(48,209,88,.14)}
-.hn-eq-c.out span svg{color:#FF453A;background:rgba(255,69,58,.14)}
+/* les deux icônes : des pastilles grises (le vert et le rouge ne servent pas d’accent, choix de l’utilisateur) */
+.hn-eq-c.in span svg,.hn-eq-c.out span svg{color:#F2F2F4;background:#3A3A3C}
 .hn-eq-c b{font-size:16px;font-weight:650;color:#fff;letter-spacing:-.01em;line-height:1.1}
 .hn-eq-c.roi{border-left:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(212,175,55,.1),rgba(212,175,55,.02))}
 .hn-eq-c.roi b{color:#F3DC8A}
@@ -14319,20 +14287,18 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .ech2-s,html.v2 .ech2 .ech2-ed{margin-top:13px}
 /* Les médaillons des repères */
 .ech3{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
-.ech3-r{position:relative;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(48,209,88,.12),rgba(0,0,0,.25) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px -10px rgba(0,0,0,.9)}
+/* l’anneau d’Activité : une piste opaque, l’arc plein (le vert d’un gain), sans lueur ni bague de crans */
+.ech3-r{position:relative;width:52px;height:52px;border-radius:50%}
 .ech3-r svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ech3-r .t{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4}
-.ech3-r .k{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;stroke-dasharray:1 3.19;transform-origin:26px 26px}
-.ech3-r .a{fill:none;stroke-width:4;stroke-linecap:round;stroke-dashoffset:var(--o);filter:drop-shadow(0 0 3px rgba(48,209,88,.45));animation:ech3Rempl 1.1s cubic-bezier(.2,.8,.2,1) both}
+.ech3-r .t{fill:none;stroke:#2C2C2E;stroke-width:4}
+.ech3-r .k{display:none}
+.ech3-r .a{fill:none;stroke-width:4;stroke-linecap:round;stroke-dashoffset:var(--o);animation:ech3Rempl 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ech3Rempl{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:var(--o)}}
 .ech3-r b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ech3-r b small{font-size:8.5px;font-weight:600;margin-left:1px;opacity:.75}
 .ech3 em{font-style:normal;font-size:11px;line-height:1.25;text-align:center;color:rgba(237,237,237,.66);max-width:76px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* Plein : il brille, la bague de crans tourne */
-.ech3.plein .ech3-r{background:radial-gradient(circle at 50% 35%,rgba(48,209,88,.26),rgba(48,209,88,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 22px -6px rgba(48,209,88,.45)}
-.ech3.plein .ech3-r .a{filter:drop-shadow(0 0 5px rgba(48,209,88,.22))}
-.ech3.plein .ech3-r .k{stroke:rgba(48,209,88,.5);animation:ech3Tourne 24s linear infinite}
-.ech3.plein .ech3-r b{color:#FFFFFF;text-shadow:0 0 10px rgba(48,209,88,.5)}
+/* Plein (×N) : l’anneau est fermé et le chiffre passe en vert, celui d’un gain — plus de lueur ni de bague qui tourne */
+.ech3.plein .ech3-r b{color:#30D158}
 @keyframes ech3Tourne{to{transform:rotate(360deg)}}
 html.v2-calme .ech3-r .a,html.v2-calme .ech3-r .k{animation:none!important}
 @media (prefers-reduced-motion:reduce){.ech3-r .a,.ech3-r .k{animation:none!important}}
@@ -14387,298 +14353,187 @@ html.v2 .ech2 button:focus-visible{outline:2px solid rgba(243,220,138,.6);outlin
 @media(max-width:480px){.ech-tete{display:none}.ech-r{grid-template-columns:minmax(0,1fr) auto 30px;gap:6px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
   .ech-dlg .ech-r>input{grid-column:1/-1}.ech-dlg .ech-r .ech-eur{width:110px}}
 
-/* ─── Les quatre tuiles du trésor, vivantes (choix de l'utilisateur : « trop plat ») ───
-   Une couleur par sens : vert = ce qui rentre, bleu = la moyenne, vert / rouge pour la rentabilité. */
-#acc2 .a2-tk{--t:48,209,88;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:13px 14px 12px!important;border-radius:16px!important;
-  background:radial-gradient(110% 90% at 100% 0%,rgba(var(--t),.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;
-  border:1px solid rgba(var(--t),.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
-#acc2 .a2-tk.bleu{--t:91,157,255}
-#acc2 .a2-tk.rouge{--t:255,69,58}
-#acc2 .a2-tk:hover{transform:translateY(-2px);border-color:rgba(var(--t),.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 30px -18px rgba(var(--t),.55)}
-#acc2 .a2-tk::after{content:'';position:absolute;top:-40%;bottom:-40%;left:-60%;width:40%;transform:rotate(18deg);pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transition:left .8s ease}
-#acc2 .a2-tk:hover::after{left:130%}
-#acc2 .a2-tk-i{position:absolute;top:11px;right:11px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
-  color:rgba(var(--t),.55);background:rgba(var(--t),.08);box-shadow:inset 0 0 0 1px rgba(var(--t),.28)}
-#acc2 .a2-tk-i svg{width:15px;height:15px}
-#acc2 .a2-tk dt{padding-right:34px}
-#acc2 .a2-tk dd{margin:2px 0 0;font-size:19px!important;font-weight:650;letter-spacing:-.015em;color:#fff!important}
-#acc2 .a2-tk dd b{font-weight:inherit;color:inherit}
-#acc2 .a2-tk.vert dd,#acc2 .a2-tk.roi.vert dd{color:#30D158!important}
-#acc2 .a2-tk.rouge dd{color:#FF453A!important}
-#acc2 .a2-tk>span{margin-top:auto;padding-top:5px}
-/* Les 12 mois en barres */
-#acc2 .a2-tk-b{display:flex;align-items:flex-end;gap:2px;height:22px;margin-top:7px}
-#acc2 .a2-tk-b u{flex:1;height:var(--h);min-height:2px;border-radius:2px 2px 1px 1px;background:linear-gradient(180deg,rgb(var(--t)),rgba(var(--t),.35));transform-origin:bottom}
-#acc2 .a2-tk-b u.z{height:2px;background:rgba(255,255,255,.1)}
-#acc2 .a2-tk-b u:last-child:not(.z){box-shadow:0 0 8px rgba(var(--t),.7)}
-/* Les jauges (part du record, seuil de rentabilité) */
-#acc2 .a2-tk-j{position:relative;display:block;height:5px;margin-top:9px;border-radius:999px;background:rgba(255,255,255,.07)}
-#acc2 .a2-tk-j u{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:inherit;background:rgba(var(--t),.5);box-shadow:none;transform-origin:left}
-#acc2 .a2-tk-j.seuil em{position:absolute;left:var(--s);top:-4px;bottom:-4px;width:2px;border-radius:1px;background:rgba(255,255,255,.55)}
-/* L'arrivée : les tuiles montent, les barres poussent, les jauges se remplissent, les montants comptent (vtCompter). */
-.a2-entree .a2-tk{animation:a2-glisse-h .6s cubic-bezier(.2,.8,.2,1) both}
-.a2-entree .a2-tk:nth-child(2){animation-delay:70ms}.a2-entree .a2-tk:nth-child(3){animation-delay:140ms}.a2-entree .a2-tk:nth-child(4){animation-delay:210ms}
-.a2-entree .a2-tk-b u{animation:a2TkPousse .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(250ms + var(--k)*40ms)}
-.a2-entree .a2-tk-j u{animation:a2TkRemplit 1.1s cubic-bezier(.2,.8,.2,1) .35s both}
-@keyframes a2TkPousse{from{transform:scaleY(0)}}
-@keyframes a2TkRemplit{from{transform:scaleX(0)}}
-/* Une touche de vie au repos : la dernière barre et le bout des jauges respirent doucement. */
-#acc2 .a2-tk-i{animation:a2TkPouls 3.2s ease-in-out infinite}
-#acc2 .a2-tk:nth-child(2) .a2-tk-i{animation-delay:.8s}#acc2 .a2-tk:nth-child(3) .a2-tk-i{animation-delay:1.6s}#acc2 .a2-tk:nth-child(4) .a2-tk-i{animation-delay:2.4s}
-@keyframes a2TkPouls{50%{box-shadow:inset 0 0 0 1px rgba(var(--t),.5),0 0 14px -2px rgba(var(--t),.6)}}
-html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important}
-@media (prefers-reduced-motion:reduce){#acc2 .a2-tk,#acc2 .a2-tk *{animation:none!important}}
-
-/* ══════ Tes comptes : des instruments de bord (choix de l'utilisateur : « on peut faire beaucoup mieux ») ══════
-   Verre gris du site, liseré du haut à la couleur du compte (vert en gain, rouge en perte, violet live),
-   taille géante en contour, le grand chiffre et le solde, la piste pleine vers l'objectif (ou l'étape du cycle),
-   la courbe du compte — les mêmes que sur les cartes du tableau de bord —, bande de trois instruments à filets. */
+/* ══════ Tes comptes : des instruments de bord, au style d'Apple ══════
+   Le verre gris du site, sans liseré du haut, sans taille géante en filigrane, sans projecteur ni inclinaison ; la médaille
+   et le graphique « cours et volume » des cartes du tableau de bord (comptes.js) ; le grand chiffre à la couleur de son signe ;
+   la bande de trois instruments à filets, avec les pistes pleines d'Apple (apProg). */
 #acc2 .a2-cas{grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:14px}
 #acc2 .a2-ca:not(.plus):not(.ajout){isolation:isolate;gap:0;padding:16px 16px 0;border-radius:22px;
   background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)))!important;
   border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important;
-  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s}
-#acc2 .a2-ca:not(.plus):not(.ajout):hover{--ty:-4px;border-color:color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.12))!important}
-/* le liseré du haut */
-#acc2 .a2-ca:not(.plus):not(.ajout)::before{content:'';position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85;
-  box-shadow:0 0 14px 1px color-mix(in srgb,var(--c) 55%,transparent)}
-.a2-ca-dec{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
-.a2-ca-mot{position:absolute;right:12px;top:50px;font-style:normal;font-size:60px;line-height:1;font-weight:800;letter-spacing:-.04em;
-  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);white-space:nowrap}
-.a2-ca-spot{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--px,50%) var(--py,40%),rgba(255,255,255,.09),transparent 55%)}
-#acc2 .a2-ca:hover .a2-ca-spot{opacity:1}
-/* le grand chiffre et le solde (plus de cadran, choix de l'utilisateur : « le rond fait chronomètre ») */
+  transition:border-color .25s}
+#acc2 .a2-ca:not(.plus):not(.ajout):hover{border-color:rgba(255,255,255,.18)!important}
+/* le grand chiffre et le solde */
 #acc2 .a2-ca-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:16px;min-width:0}
 #acc2 .a2-ca-c{gap:2px}
-#acc2 .a2-ca-c .a2-ca-l{font-size:11px;color:var(--a2-mu2);white-space:nowrap}
-#acc2 .a2-ca-c b{font-size:30px;line-height:1.06;font-weight:650;letter-spacing:-.03em;color:#30D158;font-variant-numeric:tabular-nums;white-space:nowrap}
-#acc2 .a2-ca.neg .a2-ca-c b{color:#FF453A}
-#acc2 .a2-ca.li .a2-ca-c b{color:#C4B5FD}
-#acc2 .a2-ca.nul{--c:#FF9F43;--c2:#FFB66B;--cf:rgba(255,159,67,.16)}
-#acc2 .a2-ca.nul .a2-ca-c b{color:#FFB66B}
-#acc2 .a2-ca.vide .a2-ca-c b{color:#F2F2F4}
+#acc2 .a2-ca-c .a2-ca-l{font-size:11px;color:rgba(235,235,245,.45);white-space:nowrap}
+#acc2 .a2-ca-c b{font-size:30px;line-height:1.06;font-weight:650;letter-spacing:-.03em;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap}
+#acc2 .a2-ca .a2-ca-c b.hausse{color:#30D158}
 #acc2 .a2-ca .a2-ca-c b.baisse{color:#FF453A}
+#acc2 .a2-ca .a2-ca-c b.egal{color:#FF9F43}
 #acc2 .a2-ca-c em{font-style:normal;font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #acc2 .a2-ca-so{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-bottom:2px}
-#acc2 .a2-ca-so em{font-style:normal;font-size:10.5px;color:var(--a2-mu2)}
+#acc2 .a2-ca-so em{font-style:normal;font-size:10.5px;color:rgba(235,235,245,.45)}
 #acc2 .a2-ca-so b{font-size:13px;font-weight:600;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap}
-#acc2 .a2-ca-so i{font-style:normal;font-size:11px;font-weight:600;color:rgba(237,237,240,.55);font-variant-numeric:tabular-nums}
+#acc2 .a2-ca-so i{font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums}
 #acc2 .a2-ca-so i.hausse{color:#30D158}#acc2 .a2-ca-so i.baisse{color:#FF453A}
-/* la piste et la courbe : celles des cartes du tableau de bord (comptes.css), à la couleur pleine du compte */
+/* la médaille des comptes : sa couleur suit le P&L (vert, rouge, orange à l'équilibre, gris avant la première séance) */
 #acc2 .a2-ca{--cs:#30D158}
 #acc2 .a2-ca.neg{--cs:#FF453A}
-#acc2 .a2-ca.li{--cs:#8B5CF6}
 #acc2 .a2-ca.nul{--cs:#FF9F43}
+#acc2 .a2-ca.vide{--cs:#8E8E93}
 #acc2 .a2-ca .cpt-pst{margin-top:14px}
 #acc2 .a2-ca .cpt-pst-r{display:block}
 #acc2 .a2-ca.neg .cpt-pst.zero .cpt-pst-k{background:#FF453A}
 #acc2 .a2-ca .cpt-skw{flex:0 0 auto;height:112px;margin-top:14px}
 #acc2 .a2-ca .cpt-cv{display:block;height:84px;cursor:inherit}
-#acc2 .a2-ca.li .cpt-sk .l.g{stroke:#A78BFA}
-#acc2 .a2-ca.li .cpt-cvp.g{background:#A78BFA}
-#acc2 .a2-ca.li .cpt-cvp.fin.vif.g::after{border-color:#A78BFA}
-/* la courbe du compte */
-.a2-ca-sk{display:block;width:100%;height:34px;margin:8px 0 0;overflow:visible}
-.a2-ca-sk path{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.a2-ca-sk .z{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.a2-ca-sk.vide{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--a2-mu2)}
+/* la petite courbe d'autrefois (sans le module des comptes) : celle de la Bourse (apSpark) */
+.a2-ca-sk{display:block;width:100%;margin:8px 0 0}
+.a2-ca-sk svg{width:100%}
+.a2-ca-sk.vide{display:flex;align-items:center;justify-content:center;height:34px;font-size:11px;color:rgba(235,235,245,.45)}
 /* la bande des instruments */
-#acc2 .a2-ca-b{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px -16px 0;padding:0;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015)}
+#acc2 .a2-ca-b{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px -16px 0;padding:0;border-top:1px solid #38383A;background:none}
 #acc2 .a2-ca-b .a2-ca-k{padding:11px 10px 12px 14px;gap:4px}
-#acc2 .a2-ca-b .a2-ca-k+.a2-ca-k{border-left:1px solid rgba(255,255,255,.07)}
+#acc2 .a2-ca-b .a2-ca-k+.a2-ca-k{border-left:1px solid #38383A}
 #acc2 .a2-ca-k em{font-size:10.5px}
 #acc2 .a2-ca-k b{font-size:13.5px;font-variant-numeric:tabular-nums}
-#acc2 .a2-ca-dd{height:3px;margin-top:3px}
-#acc2 .a2-ca-dd i{background:#30D158!important}
-#acc2 .a2-ca-k.alerte .a2-ca-dd i{background:#FF453A!important}
+#acc2 .a2-ca-pg{margin-top:3px;min-width:0}
 #acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:300px}
-/* l'arrivée : la piste se remplit, la courbe se trace */
+/* « Ajouter un compte » et « Voir tous » : le même verre que les cartes des comptes */
+#acc2 .a2-ca:is(.plus,.ajout){background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile,none)!important;border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important}
+#acc2 .a2-ca:is(.plus,.ajout):hover{border-color:rgba(255,255,255,.18)!important}
+/* l'arrivée : la piste se remplit, la courbe se trace, la médaille paraît */
 #acc2.a2-entree .a2-ca .cpt-pst-v{animation:cpt-pst-v 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 250ms)}
 #acc2.a2-entree .a2-ca .cpt-pst-k{animation:cpt-pst-k 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 250ms)}
 #acc2.a2-entree .a2-ca .cpt-sk .l{stroke-dasharray:1;stroke-dashoffset:1;animation:cpt-trace 1.1s cubic-bezier(.45,0,.2,1) forwards;animation-delay:calc(var(--d,0ms) + 450ms)}
 #acc2.a2-entree .a2-ca :is(.cpt-cvp,.cpt-cv-lab){animation:cpt-fondu .8s ease both;animation-delay:calc(var(--d,0ms) + 900ms)}
-.a2-entree .a2-ca-sk path{stroke-dasharray:1;stroke-dashoffset:1;animation:a2-sk 1.1s cubic-bezier(.45,0,.2,1) forwards;animation-delay:calc(var(--d,0ms) + 600ms)}
-.a2-entree .a2-ca-mot{animation:a2-mot 1.1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
-@keyframes a2-mot{from{opacity:0;letter-spacing:.2em}}
 @media (max-width:640px){#acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:130px}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab,.a2-ca-sk path,.a2-ca-mot){animation:none!important}}
-html.v2-calme #acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab,.a2-ca-sk path,.a2-ca-mot){animation:none!important}
-/* ══════ Tes séances : des cartes vivantes ══════ */
-.a2-se-tks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
-#acc2 .a2-st{min-height:118px}
-#acc2 .a2-st dd{font-size:21px!important}
-#acc2 .a2-st .a2-tk-j u{background:rgba(var(--t),.5)!important;box-shadow:none!important}
-.a2-st-r{display:flex;align-items:center;gap:10px}
-.a2-st-r svg{width:46px;height:46px;flex:0 0 auto}
-.a2-st-r circle{fill:none;stroke-width:7}
-.a2-st-r .f{stroke:rgba(255,69,58,.3)}
-.a2-st-r .v{stroke:rgba(48,209,88,.45);stroke-linecap:round}
-.a2-sk{display:block;width:100%;height:28px;margin-top:8px;overflow:visible}
-.a2-sk path{fill:none;stroke:rgba(var(--t),.55);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.a2-se-pips{display:flex;gap:3px;margin-top:10px}
-.a2-se-pips i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.1)}
-.a2-se-pips i.p{background:rgba(48,209,88,.55)}.a2-se-pips i.n{background:#FF453A}
-html.v2 #acc2 .a2-se-gr{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important;padding:14px 14px 8px}
-#acc2 .a2-se-r{grid-template-columns:96px minmax(0,1fr) auto;margin:0 0 8px;padding:11px 14px;border:1px solid rgba(255,255,255,.07);border-radius:14px;
-  background:rgba(255,255,255,.03);box-shadow:inset 3px 0 0 rgba(48,209,88,.45);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s}
-#acc2 .a2-se-r.neg{box-shadow:inset 3px 0 0 #FF453A}
-#acc2 .a2-se-r:hover{transform:translateX(3px);border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
-/* l'arrivée */
-.a2-entree .a2-tk:nth-child(5){animation-delay:280ms}
-.a2-entree .a2-sk path{stroke-dasharray:1;stroke-dashoffset:1;animation:a2-sk 1.2s cubic-bezier(.45,0,.2,1) .4s forwards}
-@keyframes a2-sk{to{stroke-dashoffset:0}}
-.a2-entree .a2-st-r .v{animation:a2-st-r 1.1s cubic-bezier(.2,.8,.2,1) .3s both}
-@keyframes a2-st-r{from{stroke-dasharray:0 200}}
-.a2-entree .a2-se-pips i{animation:a2-pip .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.45s + var(--k,0)*35ms)}
-@keyframes a2-pip{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
-.a2-entree .a2-se-svg rect{animation:a2-se-b .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0ms) + 300ms);transform-box:fill-box;transform-origin:bottom}
-.a2-entree .a2-se-svg rect.n{transform-origin:top}
-@keyframes a2-se-b{from{transform:scaleY(0)}to{transform:none}}
-.a2-entree .a2-se-r{animation:a2-se-r .55s cubic-bezier(.16,1,.3,1) both;animation-delay:.4s}
-.a2-entree .a2-se-r:nth-child(3){animation-delay:.47s}.a2-entree .a2-se-r:nth-child(4){animation-delay:.54s}.a2-entree .a2-se-r:nth-child(5){animation-delay:.61s}.a2-entree .a2-se-r:nth-child(6){animation-delay:.68s}
-@keyframes a2-se-r{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-@media (max-width:1180px){.a2-se-tks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.a2-se-tks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#acc2 .a2-st.reu{grid-column:1/-1}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a2-se-r){animation:none!important}}
-html.v2-calme #acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a2-se-r){animation:none!important}
+@media (prefers-reduced-motion:reduce){#acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab){animation:none!important}}
+html.v2-calme #acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab){animation:none!important}
 
-/* ═══ Les pupitres de l'accueil : tes comptes en cours, tes séances, tes objectifs (choix de l'utilisateur : « refaire »
-   comme les autres sections — la matière du trésor : verre gris, sol, halo qui suit la souris, faisceau, mot géant) ═══ */
+/* ═══ Les pupitres de l'accueil : tes comptes en cours, tes séances, tes objectifs — le verre du site, sans sol, halo,
+   faisceau ni mot géant (le seul mot géant de la page reste dans le trésor, le pupitre du haut) ═══ */
 #acc2 .a2-pu{padding:24px 28px 0!important}
-#acc2 .a2-pu>.vt-s-mot.a2-pu-mot{position:absolute;z-index:0;right:2%;top:96px;pointer-events:none;white-space:nowrap;font-size:clamp(80px,10vw,170px);line-height:1;font-weight:800;
-  text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);transform:translateX(calc((var(--mx,.5) - .5)*-30px));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-#acc2 .a2-pu>*:not(.vt-s-fond):not(.vt-s-mot){position:relative;z-index:1}
+#acc2 .a2-pu>*{position:relative;z-index:1}
 #acc2 .a2-pu-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-#acc2 .a2-pu-h h2{margin:4px 0 0;font-size:20px;font-weight:650;letter-spacing:-.015em;color:#F4F4F6;display:flex;align-items:center;gap:10px}
-#acc2 .a2-pu-lab{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
-#acc2 .a2-pu-live{width:7px;height:7px;border-radius:50%;background:rgba(48,209,88,.55);box-shadow:0 0 0 3px rgba(48,209,88,.12)}
+#acc2 .a2-pu-h h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.015em;color:#F4F4F6;display:flex;align-items:center;gap:10px}
+#acc2 .a2-pu-sous{margin:5px 0 0;font-size:13px;line-height:1.4;color:rgba(235,235,245,.6)}
+/* le trésor garde son en-tête, à la même taille que les pupitres */
+#acc2 .a2-h h2{font-size:20px;font-weight:650;letter-spacing:-.015em;color:#F4F4F6}
+#acc2 .a2-h p{font-size:13px;color:rgba(235,235,245,.6)}
 #acc2 .a2-pu-c{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:30px;align-items:center;padding:4px 0 22px}
 #acc2 .a2-pu-c.seul{grid-template-columns:1fr}
 #acc2 .a2-pu-g{display:flex;flex-direction:column;gap:6px;min-width:0}
-#acc2 .a2-pu-k{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
-#acc2 .a2-pu-k em{font-style:normal;font-weight:500;color:rgba(237,237,240,.38)}
+#acc2 .a2-pu-k{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
+#acc2 .a2-pu-k em{font-style:normal;font-weight:500;color:rgba(235,235,245,.42)}
 #acc2 .a2-pu-net{font-size:clamp(40px,4.4vw,58px);line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#F2F2F4}
-#acc2 .a2-pu-net.pos{color:#30D158}#acc2 .a2-pu-net.neg{color:#FF453A}#acc2 .a2-pu-net.nul{color:#FFB66B}
-#acc2 .a2-pu-p{margin:2px 0 0;font-size:13px;line-height:1.5;color:rgba(237,237,240,.66)}
+#acc2 .a2-pu-net.pos{color:#30D158}#acc2 .a2-pu-net.neg{color:#FF453A}#acc2 .a2-pu-net.nul{color:#FF9F43}
+#acc2 .a2-pu-p{margin:2px 0 0;font-size:13px;line-height:1.5;color:rgba(235,235,245,.66)}
 #acc2 .a2-pu .a2-cp-f{margin:10px 0 0}
 #acc2 .a2-pu-d{min-width:0;display:flex;flex-direction:column;gap:10px}
-/* la course */
+/* la course : chaque compte posé à son avancement — des pions neutres (le logo tel quel, sans anneau de couleur), une
+   zone « Mode boss » grise et pleine (plus de pointillés), une piste en filet plein */
 #acc2 .a2-co{position:relative;height:calc(var(--nl,1)*30px + 46px);margin:2px 12px 0;border-radius:0!important}
-#acc2 .a2-co-piste{position:absolute;left:0;right:0;bottom:22px;height:2px;border-radius:2px;background:rgba(255,255,255,.1)}
-#acc2 .a2-co-boss{position:absolute;left:50%;right:0;top:0;bottom:22px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px dashed rgba(255,255,255,.1)}
-#acc2 .a2-co-boss em{position:absolute;right:10px;top:-18px;font-style:normal;font-size:10.5px;font-weight:600;color:rgba(237,237,240,.42)}
-#acc2 .a2-co-g{position:absolute;left:calc(var(--p)*1%);bottom:14px;width:1px;height:10px;background:rgba(255,255,255,.2)}
-#acc2 .a2-co-g em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:rgba(237,237,240,.42);white-space:nowrap}
+#acc2 .a2-co-piste{position:absolute;left:0;right:0;bottom:22px;height:2px;border-radius:2px;background:#3A3A3C}
+#acc2 .a2-co-boss{position:absolute;left:50%;right:0;top:0;bottom:22px;border-radius:10px;background:rgba(118,118,128,.1);border:0}
+#acc2 .a2-co-boss em{position:absolute;right:10px;top:-18px;font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.45)}
+#acc2 .a2-co-g{position:absolute;left:calc(var(--p)*1%);bottom:14px;width:1px;height:10px;background:#48484A}
+#acc2 .a2-co-g em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:rgba(235,235,245,.45);white-space:nowrap}
 #acc2 .a2-co-g[style*="--p:0"] em{transform:none;left:0}#acc2 .a2-co-g[style*="--p:100"] em{transform:none;left:auto;right:0}
 #acc2 .a2-pion{all:unset;box-sizing:border-box;position:absolute;left:calc(var(--p)*1%);bottom:calc(30px + var(--l)*30px);width:26px;height:26px;margin-left:-13px;border-radius:50%;cursor:pointer;
-  display:grid;place-items:center;background:#0e0e10;border:1.5px solid rgba(255,255,255,.28);transition:transform .2s cubic-bezier(.3,1.5,.5,1),border-color .2s}
-#acc2 .a2-pion::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:calc(var(--l)*30px + 6px);background:rgba(255,255,255,.12)}
+  display:grid;place-items:center;background:#1C1C1E;border:1px solid #3A3A3C;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+#acc2 .a2-pion::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:calc(var(--l)*30px + 6px);background:#3A3A3C}
 #acc2 .a2-pion .a2-lg,#acc2 .a2-pion .jd-flogo{width:20px!important;height:20px!important;flex:0 0 20px!important;border-radius:50%;overflow:hidden}
-#acc2 .a2-pion-pt{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
-#acc2 .a2-pion.pos{border-color:rgba(48,209,88,.45)}#acc2 .a2-pion.neg{border-color:rgba(255,69,58,.55)}#acc2 .a2-pion.nul{border-color:rgba(255,159,67,.55)}#acc2 .a2-pion.li{border-color:rgba(168,82,241,.6)}
-#acc2 .a2-pion.fait{border-color:rgba(48,209,88,.45);background:#08240F}
+#acc2 .a2-pion-pt{width:8px;height:8px;border-radius:50%;background:#8E8E93}
 #acc2 .a2-pion:hover,#acc2 .a2-pion:focus-visible{transform:translateY(-3px) scale(1.12);z-index:3}
 #acc2 .a2-pion:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
-/* les instruments à filets */
-#acc2 .a2-pu-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -28px;border-top:1px solid rgba(255,255,255,.07)}
-#acc2 .a2-pu-i{display:flex;flex-direction:column;gap:4px;min-width:0;padding:15px 18px 16px;border-left:1px solid rgba(255,255,255,.06)}
+/* les instruments à filets : la tuile d'icône grise et son symbole blanc, comme le trésor */
+#acc2 .a2-pu-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -28px;border-top:1px solid #38383A}
+#acc2 .a2-pu-i{display:flex;flex-direction:column;gap:4px;min-width:0;padding:15px 18px 16px;border-left:1px solid #38383A}
 #acc2 .a2-pu-i:first-child{border-left:0}
-#acc2 .a2-pu-i dt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;text-transform:uppercase;color:rgba(237,237,240,.5)}
-#acc2 .a2-pu-i dt svg{width:14px;height:14px;color:rgba(237,237,240,.45)}
-#acc2 .a2-pu-i dd{margin:3px 0 0;font-size:21px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu-i dd small{font-size:12.5px;font-weight:500;color:rgba(237,237,240,.5)}
-#acc2 .a2-pu-i dd .pos{color:#30D158}#acc2 .a2-pu-i dd .neg{color:#FF453A}#acc2 .a2-pu-i dd .nul{color:#FFB66B}
-#acc2 .a2-pu-i>span{font-size:11.5px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu-i.boss dt svg{color:rgba(48,209,88,.55)}#acc2 .a2-pu-i.ok dd{color:#30D158}
+#acc2 .a2-pu-i dt{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.6);white-space:nowrap}
+#acc2 .a2-pu-i dt svg{box-sizing:border-box;flex:0 0 22px;width:22px;height:22px;padding:4.5px;border-radius:6px;background:#3A3A3C;color:#FFFFFF}
+#acc2 .a2-pu-i dd{margin:5px 0 0;font-size:21px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acc2 .a2-pu-i dd small{font-size:12.5px;font-weight:500;color:rgba(235,235,245,.5)}
+#acc2 .a2-pu-i dd .pos{color:#30D158}#acc2 .a2-pu-i dd .neg{color:#FF453A}#acc2 .a2-pu-i dd .nul{color:#FF9F43}
+#acc2 .a2-pu-i>span{font-size:12px;color:rgba(235,235,245,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* les cartes des comptes, sous le pupitre */
 #acc2 .a2-cas-w{margin-top:14px}
-/* les séances : l'anneau, le graphique, les dernières */
+/* les séances : l'anneau d'Activité partagé, le graphique (sans cadre), les dernières */
 #acc2 .a2-pu-rg{display:flex;align-items:center;gap:14px;margin-top:6px}
-#acc2 .a2-pu-an{position:relative;flex:0 0 64px;width:64px;height:64px}
-#acc2 .a2-pu-an svg{width:100%;height:100%}
-#acc2 .a2-pu-an circle{fill:none;stroke-width:6}
-#acc2 .a2-pu-an .f{stroke:rgba(255,255,255,.07)}
-#acc2 .a2-pu-an.pos .v{stroke:var(--ve-an,#1C7B34);stroke-linecap:round}
-#acc2 .a2-pu-an.neg .v{stroke:var(--re-an,#9E2B24);stroke-linecap:round}
-#acc2 .a2-pu-an b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:650;color:#F2F2F4}
-#acc2 .a2-pu-an b small,#acc2 .a2-gk-an b small{font-size:10px;color:rgba(237,237,240,.5);margin-left:1px}
-#acc2 .a2-pu .a2-se-gr{padding:10px 10px 6px!important}
+#acc2 .a2-pu-an2{--ap-an-w:64px}
+#acc2 .a2-pu-an2 .ap-an-c b{font-size:16px;font-weight:650;color:#F2F2F4}
+#acc2 .a2-pu-an2 .ap-an-c b small,#acc2 .a2-gk-an .ap-an-c b small{font-size:10px;font-weight:600;color:rgba(235,235,245,.5);margin-left:1px}
+html.v2 #acc2 .a2-pu .a2-se-gr{padding:0!important;background:none!important;border:0!important;border-radius:0!important}
 #acc2 .a2-pu .a2-se-svg{width:100%;height:190px;display:block;overflow:visible}
-#acc2 .a2-se-cum{fill:none;stroke:rgba(237,237,240,.32);stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
-#acc2 .a2-se-cpt{fill:#0e0e10;stroke:rgba(237,237,240,.4);stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
-#acc2 .a2-se-svg rect.z{fill:rgba(255,159,67,.55)}
-#acc2 .a2-se-leg{display:inline-flex;align-items:center;gap:6px}
-#acc2 .a2-se-leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-left:6px}
-#acc2 .a2-se-leg i.b{background:#30D158}#acc2 .a2-se-leg i.c{background:rgba(237,237,240,.32)}
-#acc2 .a2-pu .a2-se-pips{display:flex;gap:3px;margin-top:2px}
-#acc2 .a2-pu .a2-se-pips i{width:7px;height:7px;border-radius:2px;background:rgba(255,255,255,.12)}
-#acc2 .a2-pu .a2-se-pips i.p{background:rgba(48,209,88,.55)}#acc2 .a2-pu .a2-se-pips i.n{background:rgba(255,69,58,.6)}
-#acc2 .a2-pu .a2-se-l{margin:0 -28px;padding:14px 28px 22px;border-top:1px solid rgba(255,255,255,.07)}
-#acc2 .a2-pu .a2-se-l h3{margin:0 0 10px;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
+/* le cumul : un trait gris plein, sans point au bout */
+#acc2 .a2-se-cum{fill:none;stroke:#8E8E93;stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+#acc2 .a2-se-leg{display:inline-flex;align-items:center;gap:5px}
+#acc2 .a2-se-leg i{display:inline-block;width:8px;height:8px;border-radius:2px}
+#acc2 .a2-se-leg i.g{background:#30D158}#acc2 .a2-se-leg i.r{background:#FF453A;margin-right:2px}
+#acc2 .a2-se-leg i.c{width:12px;height:2px;border-radius:1px;margin-left:10px;background:#8E8E93}
+#acc2 .a2-pu .a2-se-pips{display:flex;gap:3px;margin-top:3px}
+#acc2 .a2-pu .a2-se-pips i{width:7px;height:7px;border-radius:2px;background:#3A3A3C}
+#acc2 .a2-pu .a2-se-pips i.p{background:#30D158}#acc2 .a2-pu .a2-se-pips i.n{background:#FF453A}#acc2 .a2-pu .a2-se-pips i.z{background:#FF9F43}
+#acc2 .a2-pu .a2-se-l{margin:0 -28px;padding:14px 28px 22px;border-top:1px solid #38383A}
+#acc2 .a2-pu .a2-se-l h3{margin:0 0 10px;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
 #acc2 .a2-se-rs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-#acc2 .a2-pu .a2-se-r{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:10px 12px!important;border-radius:14px!important;min-width:0;
-  background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
-#acc2 .a2-pu .a2-se-r.pos{border-color:rgba(48,209,88,.32)!important}#acc2 .a2-pu .a2-se-r.neg{border-color:rgba(255,69,58,.38)!important}#acc2 .a2-pu .a2-se-r.nul{border-color:rgba(255,159,67,.38)!important}
-#acc2 .a2-se-pg{flex:0 0 38px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0e0e10;border:1px solid rgba(255,255,255,.1)}
-#acc2 .a2-se-pg em{font-style:normal;font-size:9.5px;font-weight:600;text-transform:uppercase;color:rgba(237,237,240,.5)}
-#acc2 .a2-se-pg b{font-size:15px;line-height:1.1;color:#F2F2F4}
-#acc2 .a2-se-tx{display:flex;flex-direction:column;min-width:0;flex:1}
-#acc2 .a2-pu .a2-se-d{font-size:12.5px;color:#E8E8EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu .a2-se-m{font-size:11px;color:rgba(237,237,240,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu .a2-se-v{font-size:14px;font-weight:650;white-space:nowrap}
-#acc2 .a2-pu .a2-se-v.pos{color:#30D158}#acc2 .a2-pu .a2-se-v.neg{color:#FF453A}
-/* les objectifs : une carte à cadran chacun */
+/* une séance : la page de calendrier d'Apple, le résultat et les comptes, sur le gris d'Apple (plus de bordure colorée) */
+#acc2 .a2-pu .a2-se-r{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border-radius:16px;min-width:0;
+  background:rgba(118,118,128,.12)!important;border:0!important;box-shadow:none!important}
+#acc2 .a2-se-pg{flex:0 0 48px}
+#acc2 .a2-se-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#acc2 .a2-pu .a2-se-v{font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acc2 .a2-pu .a2-se-m{font-size:12px;color:rgba(235,235,245,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* les objectifs : sans le module Objectifs, une carte et son anneau d'Activité chacun */
 #acc2 .a2-obj .a2-btn{position:relative;z-index:1}
 #acc2 .a2-gk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:0 0 18px}
-#acc2 .a2-gk-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 14px 16px;border-radius:18px;text-align:center;min-width:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
-#acc2 .a2-gk-k:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.18)}
+#acc2 .a2-gk-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 14px 16px;border-radius:18px;text-align:center;min-width:0;
+  background:rgba(118,118,128,.12);transition:background .2s}
+#acc2 .a2-gk-k:hover{background:rgba(118,118,128,.18)}
 #acc2 .a2-gk-k:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
-#acc2 .a2-gk-k.ok{border-color:rgba(48,209,88,.4);background:radial-gradient(120% 90% at 0 0,rgba(48,209,88,.1),transparent 60%),#121214}
-#acc2 .a2-gk-k.ko{border-color:rgba(255,69,58,.45);background:radial-gradient(120% 90% at 0 0,rgba(255,69,58,.1),transparent 60%),#121214}
 #acc2 .a2-gk-h{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:22px}
-#acc2 .a2-gk-per{font-style:normal;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;color:#E8E8EC;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#acc2 .a2-gk-per{font-style:normal}
 #acc2 .a2-gk-h .a2-lg,#acc2 .a2-gk-h .jd-flogo{width:20px!important;height:20px!important;flex:0 0 20px!important}
-#acc2 .a2-gk-an{position:relative;width:78px;height:78px}
-#acc2 .a2-gk-an svg{width:100%;height:100%}
-#acc2 .a2-gk-an circle{fill:none;stroke-width:6}
-#acc2 .a2-gk-an .f{stroke:rgba(255,255,255,.07)}
-#acc2 .a2-gk-an .v{stroke:rgba(255,255,255,.4);stroke-linecap:round}
-#acc2 .a2-gk-k.ok .a2-gk-an .v{stroke:var(--ve-an,#1C7B34)}
-#acc2 .a2-gk-k.ko .a2-gk-an .v{stroke:var(--re-an,#9E2B24)}
-#acc2 .a2-gk-k.cours .a2-gk-an .v{stroke:var(--ve-an,#1C7B34)}
-#acc2 .a2-gk-an b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:650;color:#F2F2F4}
+#acc2 .a2-gk-an{--ap-an-w:72px}
+#acc2 .a2-gk-an .ap-an-c b{font-size:18px;font-weight:650;color:#F2F2F4}
 #acc2 .a2-gk-t{font-size:13.5px;font-weight:600;color:#F2F2F4;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#acc2 .a2-gk-v{font-size:12.5px;color:rgba(237,237,240,.55);font-variant-numeric:tabular-nums}
+#acc2 .a2-gk-v{font-size:12.5px;color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums}
 #acc2 .a2-gk-v b{color:#F2F2F4;font-weight:650}
-#acc2 .a2-gk-r{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:rgba(237,237,240,.7)}
+#acc2 .a2-gk-r{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:rgba(235,235,245,.7)}
 #acc2 .a2-gk-r svg{width:13px;height:13px}
-#acc2 .a2-gk-k.ok .a2-gk-r{color:#F2F2F4}#acc2 .a2-gk-k.ko .a2-gk-r{color:#F2F2F4}
-#acc2 .a2-gk-pace{margin:0 -28px;padding:12px 28px 16px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:rgba(237,237,240,.5)}
+#acc2 .a2-gk-k.ok .a2-gk-r{color:#30D158}#acc2 .a2-gk-k.ko .a2-gk-r{color:#FF453A}
+#acc2 .a2-gk-pace{margin:0 -28px;padding:12px 28px 16px;border-top:1px solid #38383A;font-size:12.5px;color:rgba(235,235,245,.5)}
 /* l'arrivée */
-.a2-entree .a2-pu>.vt-s-mot{animation:vt-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
 .a2-entree .a2-pion{animation:a2-pion .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--k)*45ms)}
 @keyframes a2-pion{from{left:0;opacity:0}}
 .a2-entree .a2-se-cum{stroke-dasharray:1;animation:a2-cum 1.4s cubic-bezier(.2,.8,.2,1) .5s both}
 @keyframes a2-cum{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.a2-entree .a2-se-svg rect{animation:a2-se-b .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0ms) + 300ms);transform-box:fill-box;transform-origin:bottom}
+.a2-entree .a2-se-svg rect.r{transform-origin:top}
+@keyframes a2-se-b{from{transform:scaleY(0)}to{transform:none}}
+.a2-entree .a2-se-pips i{animation:a2-pip .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.45s + var(--k,0)*35ms)}
+@keyframes a2-pip{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+.a2-entree .a2-se-r{animation:a2-se-r .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.4s + var(--k,0)*70ms)}
+@keyframes a2-se-r{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 .a2-entree .a2-pu-i,.a2-entree .a2-gk-k{animation:a2-pu-in .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--k,0)*60ms)}
 .a2-entree .a2-pu-i:nth-child(2){--k:1}.a2-entree .a2-pu-i:nth-child(3){--k:2}.a2-entree .a2-pu-i:nth-child(4){--k:3}.a2-entree .a2-pu-i:nth-child(5){--k:4}
 @keyframes a2-pu-in{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animation:none!important;transition:none!important}}
-html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-se-svg rect,.a2-se-pips i,.a2-se-r){animation:none!important;transition:none!important}}
+html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-se-svg rect,.a2-se-pips i,.a2-se-r){animation:none!important;transition:none!important}
 /* tablette et téléphone */
 @media (max-width:1100px){#acc2 .a2-pu-c{grid-template-columns:1fr;gap:18px}#acc2 .a2-se-rs{grid-template-columns:repeat(3,minmax(0,1fr))}#acc2 .a2-se-rs>:nth-child(n+4){display:none}}
-@media (max-width:860px){#acc2 .a2-pu-ks{grid-template-columns:repeat(2,minmax(0,1fr))}#acc2 .a2-pu-i:nth-child(odd){border-left:0}#acc2 .a2-pu-i{border-top:1px solid rgba(255,255,255,.06)}#acc2 .a2-pu-i:nth-child(-n+2){border-top:0}#acc2 .a2-pu-i:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:860px){#acc2 .a2-pu-ks{grid-template-columns:repeat(2,minmax(0,1fr))}#acc2 .a2-pu-i:nth-child(odd){border-left:0}#acc2 .a2-pu-i{border-top:1px solid #38383A}#acc2 .a2-pu-i:nth-child(-n+2){border-top:0}#acc2 .a2-pu-i:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:640px){
   #acc2 .a2-pu{padding:18px 14px 0!important}
   #acc2 .a2-pu-ks,#acc2 .a2-pu .a2-se-l,#acc2 .a2-gk-pace{margin:0 -14px}
   #acc2 .a2-pu .a2-se-l,#acc2 .a2-gk-pace{padding-left:14px;padding-right:14px}
   #acc2 .a2-pu-i{padding:12px 12px 13px}
   #acc2 .a2-se-rs{grid-template-columns:1fr}#acc2 .a2-se-rs>:nth-child(n+4){display:flex}
-  #acc2 .a2-pu>.vt-s-mot.a2-pu-mot{top:70px;font-size:64px}
   #acc2 .a2-gk-g{grid-template-columns:repeat(2,minmax(0,1fr))}
   #acc2 .a2-pion{width:30px;height:30px;margin-left:-15px}
+  /* « Mode boss » garde sa ligne au-dessus de sa zone : il touchait la phrase de la course */
+  #acc2 .a2-co{margin-top:22px}
 }
 /* les cartes de la page Objectifs, posées sur l'accueil */
 #acc2 #obj-acc{padding:0 0 18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
@@ -15406,47 +15261,111 @@ html.v2 :is(#dsc-cfg .cpa-mode button.on,#dsc-c#dsc-c#dsc-c#dsc-c#dsc-c){color:#
   background:rgba(16,16,19,.94);border:1px solid rgba(255,255,255,.14);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
   transition:opacity .25s,transform .35s cubic-bezier(.3,1.4,.5,1)}
 #dsc-toast.on{opacity:1;transform:translate(-50%,0)}
-/* Le coffre-fort (coffre.js) : le trésor, les compartiments par prop firm, les justificatifs. */
-#vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:rgba(48,209,88,.55);--a2-in-l:rgba(48,209,88,.55);--a2-out:#FF453A;--a2-out-l:#FF453A;
+/* Le coffre-fort (coffre.js) : le trésor, la vitrine, les compartiments par prop firm, les justificatifs.
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le verre sombre du site, des tuiles d'icône grises au symbole
+   blanc, des barres et des pistes pleines (le vert ne dit qu'un gain), aucun liseré, aucune lueur, aucun décor qui tourne ou
+   balaie. La porte du coffre et la vitrine des certificats gardent leur dessin (choix de l'utilisateur). */
+#vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#30D158;--a2-in-l:#30D158;--a2-out:#FF453A;--a2-out-l:#FF453A;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums;position:relative}
+/* les couleurs de libellé et les gris d'Apple (aussi pour le trésor de l'accueil, qui reprend ce pupitre) */
+#vt-host,#acc2{--vt-l2:rgba(235,235,245,.6);--vt-l3:rgba(235,235,245,.45);--vt-sep:#38383A;--vt-fill:rgba(118,118,128,.14);--vt-fill-h:rgba(118,118,128,.2)}
 html.v2 #view-payout .vt-v1{display:none!important}
 /* L'ancien titre, caché, est le premier enfant : le nouveau prend sa place en haut, comme ailleurs. */
 html.v2 #view-payout .section-title.vt-v2{margin-top:4px!important}
 html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 .vt-s{position:relative;border-radius:22px;padding:22px 24px 24px;background:var(--a2-plaque);border:1px solid rgba(255,255,255,.09);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 30px 60px -40px rgba(0,0,0,.9);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+/* le verre sombre du site (--lg-*) */
+html.v2 #vt-host .vt-s{background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
 .vt-h{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
-.vt-h h2{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em;color:#fff}
-.vt-h p{margin:4px 0 0;font-size:13px;color:var(--a2-mu);line-height:1.45}
+.vt-h h2{margin:0;font-size:19px;font-weight:600;letter-spacing:-.015em;color:#fff}
+.vt-h p{margin:4px 0 0;font-size:13px;color:var(--vt-l2);line-height:1.45}
 .vt-h-act{display:flex;gap:8px;flex:0 0 auto}
 .vt-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
   color:rgba(255,255,255,.85);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:background .2s,border-color .2s,color .2s}
-.vt-b svg{width:14px;height:14px}
-.vt-b:hover{border-color:rgba(212,175,55,.45);color:#F3DC8A}
+.vt-b svg{width:14px;height:14px;flex:0 0 14px}
+.vt-b:hover{background:rgba(255,255,255,.1);color:#fff}
 .vt-b.or,#vt-host .vt-b.or{color:#1d1505!important;background:linear-gradient(180deg,#F3DC8A,#D4AF37);border-color:rgba(255,236,170,.6);box-shadow:0 6px 18px -8px rgba(212,175,55,.7)}
 .vt-b.or:hover,#vt-host .vt-b.or:hover{color:#1d1505!important;filter:brightness(1.06)}
-.vt-b:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.vt-b:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 
-/* ─── Le trésor ─── */
-.vt-tresor{background:radial-gradient(70% 90% at 0% 0%,rgba(212,175,55,.1),transparent 60%),var(--a2-plaque)}
+/* ─── Le trésor : le pupitre du haut ─── */
 .vt-tr-c{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:24px;align-items:center}
-.vt-tr-d{display:flex;flex-direction:column;gap:14px;min-width:0;container-type:inline-size}
-/* Huit tuiles : 4 × 2 quand il y a la place, sinon 2 × 4 — jamais de trou. */
-@container (max-width:620px){.vt-ks{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.vt-tr-d{display:flex;flex-direction:column;gap:18px;min-width:0;container-type:inline-size}
+:is(#vt-host,#acc2) .vt-salle{overflow:hidden;isolation:isolate;padding:26px 28px 0}
+:is(#vt-host,#acc2) .vt-salle>*:not(.vt-s-mot){position:relative;z-index:1}
+/* le mot géant : permis une fois par page, dans ce pupitre du haut ; il ne suit plus la souris */
+:is(#vt-host,#acc2) .vt-salle>.vt-s-mot{position:absolute;z-index:0;right:2%;top:40%;transform:translateY(-50%);pointer-events:none;white-space:nowrap;
+  font-size:clamp(90px,12vw,200px);line-height:1;font-weight:800;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.065)}
+:is(#vt-host,#acc2) .vt-salle .vt-tr-c{grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:34px;padding:4px 0 22px}
+:is(#vt-host,#acc2) .vt-salle .vt-cf{filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
+.vt-tr-g{display:flex;flex-direction:column;gap:8px}
+.vt-tr-lab{font-size:13px;font-weight:600;color:var(--vt-l2)}
+/* les 12 derniers mois en grand : un gain, en vert plein, sans lueur */
+html.v2 :is(#vt-host,#acc2) .vt-tr-n{font-size:clamp(44px,4.8vw,64px);line-height:1;font-weight:700;letter-spacing:-.04em;color:#30D158!important;text-shadow:none!important}
+.vt-tr-s{font-size:13px;color:var(--vt-l2)}
+.vt-tr-s b{color:#fff;font-weight:600}.vt-tr-s small{font-size:12px;color:var(--vt-l3)}
+.vt-tr-s i{font-style:normal;font-weight:600}.vt-tr-s i.up{color:#30D158}.vt-tr-s i.dn{color:#FF453A}
+
+/* ─── Mois par mois : les 12 derniers mois en barres pleines, au style du rail de la comptabilité ───
+   Le meilleur mois (.max) n'est plus encadré : son montant en gras et une petite étiquette grise au-dessus. La ligne de
+   zéro, un filet plein d'un bout à l'autre (les colonnes se touchent, chacune porte son bout de filet). */
+.vt-mois{min-width:0}
+html.v2 :is(#vt-host,#acc2) .vt-salle .vt-mois{background:none!important;border:0!important;box-shadow:none!important;padding:0}
+.vt-mois-h{display:flex;align-items:baseline;gap:10px;padding:0 4px 4px}
+.vt-mois-h b{font-size:14px;font-weight:600;color:#fff}
+.vt-mois-h span{font-size:12.5px;color:var(--vt-l3)}
+.vt-mois-h em{margin-left:auto;font-style:normal;font-size:14px;font-weight:600;color:#fff}
+.vt-mois-r{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;padding:0}
+.vt-mois-r::-webkit-scrollbar{display:none}
+.vt-mb{all:unset;box-sizing:border-box;flex:1 1 0;min-width:26px;display:flex;flex-direction:column;align-items:center;padding:4px 0 6px;border-radius:12px;cursor:pointer;
+  color:var(--vt-l2);transition:background .2s}
+.vt-mb:hover{background:rgba(118,118,128,.12)}
+.vt-mb:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:-2px}
+.vt-mb-t{position:relative;align-self:stretch;height:20px}
+.vt-mb-t em{position:absolute;left:50%;top:1px;transform:translateX(-50%);height:16px;line-height:16px;padding:0 7px;border-radius:999px;white-space:nowrap;
+  font-style:normal;font-size:10px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E}
+.vt-mb-t em.g{left:2px;transform:none}
+.vt-mb-t em.d{left:auto;right:2px;transform:none}
+.vt-mb-v{height:15px;font-size:10.5px;font-weight:500;white-space:nowrap}
+html.v2 #vt-host .vt-mb-v{color:rgba(235,235,245,.5)!important}
+html.v2 #vt-host .vt-mb.max .vt-mb-v{color:#FFFFFF!important;font-weight:700;font-size:11px}
+.vt-mb-g{align-self:stretch;height:64px;margin-top:4px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid #3A3A3C}
+.vt-mb-g i{display:block;width:16px;max-width:62%;border-radius:4px 4px 1px 1px;background:#30D158;transform-origin:bottom}
+.vt-mb-l{margin-top:6px;font-size:12px;font-weight:500;text-transform:capitalize}
+.vt-mb-y{height:13px;font-size:10px;color:var(--vt-l3);line-height:1.3}
+html.v2 #vt-host .vt-mb.auj .vt-mb-l{color:#FFFFFF!important;font-weight:600}
+@container (max-width:520px){.vt-mb-v{font-size:9.5px}html.v2 #vt-host .vt-mb.max .vt-mb-v{font-size:10px}.vt-mb-l{font-size:11px}.vt-mb-g i{width:12px}.vt-mb-t em{font-size:9.5px;padding:0 6px}}
+/* sur un rail étroit (téléphone), les montants se toucheraient : seul celui du meilleur mois reste (un toucher ouvre le mois) */
+@container (max-width:400px){.vt-mb:not(.max) .vt-mb-v{visibility:hidden}}
+
+/* ─── La bande des instruments (trésor du coffre et de l'accueil) : des cases à filets, sans cartes ───
+   la tuile d'icône grise et son symbole blanc, le libellé, le chiffre (blanc ; vert ou rouge s'il dit un gain ou une
+   perte), la précision, et au pied une piste d'Apple (apProg) ou des barres grises (apBarres). Plus de filet d'or au record. */
 .vt-ks{margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.vt-k{margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);min-width:0}
-.vt-k dt{font-size:11.5px;color:var(--a2-mu2)}
-.vt-k dd{margin:4px 0 0;font-size:19px;font-weight:650;letter-spacing:-.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-k>span{display:block;margin-top:3px;font-size:11.5px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-k>span .jd-fnom{display:inline-flex;vertical-align:middle}
-.vt-k i{font-style:normal;font-weight:600}
-.vt-k i.up{color:var(--a2-in-l)}
-.vt-k i.dn{color:var(--a2-out-l)}
-.vt-k.rec{background:radial-gradient(120% 120% at 0 0,rgba(243,220,138,.16),transparent 60%),rgba(255,255,255,.03);border-color:rgba(212,175,55,.3)}
-.vt-k.rec dd,.vt-k.roi dd{background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
-.vt-k.preuve dd{color:#F3DC8A}
+.vt-k{margin:0;min-width:0}
+:is(#vt-host,#acc2) .vt-salle .vt-ks{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0 -28px;border-top:1px solid var(--vt-sep)}
+html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 18px 18px;border-radius:0;
+  background:none!important;border:0!important;border-left:1px solid var(--vt-sep)!important;box-shadow:none!important}
+html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:first-child{border-left:0!important}
+:is(#vt-host,#acc2) .vt-salle .vt-k dt{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:500;color:var(--vt-l2);white-space:nowrap}
+html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k dt{color:var(--vt-l2)!important}
+.vt-k-i{flex:0 0 22px;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.vt-k-i svg{width:13px;height:13px;fill:currentColor;stroke:none}
+:is(#vt-host,#acc2) .vt-salle .vt-k dd{margin:6px 0 0;font-size:21px;font-weight:650;letter-spacing:-.015em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#vt-host,#acc2) .vt-salle .vt-k dd b{font-weight:inherit}
+:is(#vt-host,#acc2) .vt-salle .vt-k>span:not(.vt-pg):not(.vt-ry){font-size:12px;color:var(--vt-l3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ok dd{color:#30D158!important}
+html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ko dd{color:#FF453A!important}
+/* au pied d'une tuile : la piste (et le repère gris du seuil de rentabilité), ou les écarts du rythme en barres */
+.vt-pg{position:relative;display:block;margin-top:auto;padding-top:12px}
+.vt-pg u{position:absolute;bottom:-3px;width:2px;height:12px;margin-left:-1px;border-radius:1px;background:#8E8E93}
+.vt-ry{display:block;margin-top:auto;padding-top:9px;min-width:0}
+.vt-ry svg{display:block;max-width:100%}
+
 /* La vitrine */
 .vt-vit{margin-top:22px;padding-top:18px;border-top:1px solid var(--a2-ln)}
 .vt-vit-h{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
@@ -15455,7 +15374,8 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 .vt-vit-nav{margin-left:auto;display:flex;gap:6px}
 .vt-vit-nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:var(--a2-tx)}
-.vt-vit-nav button:first-child svg{transform:rotate(180deg)}
+/* seulement le dessin du bouton : le symbole posé dedans (svg.jd-sfi) ne tourne pas, sinon il sort de sa case */
+.vt-vit-nav button:first-child>svg{transform:rotate(180deg)}
 .vt-vit-nav button svg{width:14px;height:14px}
 .vt-vit-nav button:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.1)}
 .vt-vit-r{display:grid;grid-auto-flow:column;grid-auto-columns:224px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;
@@ -15471,128 +15391,120 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
 .vt-sceau.vide:hover{color:#F3DC8A;background:rgba(212,175,55,.14)}
 .vt-sceau:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
 
-/* ─── Les compartiments ─── */
-.vt-cp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
-.vt-cp{position:relative;display:flex;flex-direction:column;gap:14px;padding:16px 18px 16px;border-radius:20px;overflow:hidden;
-  background:radial-gradient(110% 70% at 0% 0%,color-mix(in srgb,var(--fc) 18%,transparent),transparent 60%),
-    
-    linear-gradient(165deg,#1b1a17,#111110 55%,#0c0c0b);
-  border:1px solid rgba(212,175,55,.22);
-  box-shadow:inset 0 1px 0 rgba(255,240,200,.1),inset 0 0 0 4px rgba(0,0,0,.25),inset 0 0 0 5px rgba(212,175,55,.08),0 20px 40px -26px rgba(0,0,0,.95);
-  transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s}
-.vt-cp::before{content:'';position:absolute;left:22px;right:22px;top:0;height:2px;border-radius:0 0 2px 2px;background:linear-gradient(90deg,transparent,var(--fc),transparent);opacity:.85}
-.vt-cp:hover{transform:translateY(-3px);border-color:rgba(243,220,138,.45)}
-.vt-cp-plaque{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.vt-cp-plaque span{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,220,138,.6);
-  padding:4px 10px;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(0,0,0,.2));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 -1px 0 rgba(0,0,0,.4)}
-.vt-cp-plaque em{font-style:normal;font-size:12px;font-weight:700;color:#F3DC8A;padding:3px 9px;border-radius:999px;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3)}
+/* ─── Les compartiments : une carte par prop firm, au gris d'Apple posé sur la plaque ───
+   le logo tel quel, le nom, la part du trésor en pastille grise, le total en vert, les 12 mois en barres pleines vertes
+   sur une ligne de zéro en filet plein (au survol d'un mois, les autres barres passent au vert sombre), la grille des
+   chiffres, les comptes payés en capsules grises et la part justifiée en piste grise. Plus de liseré, de roue, de numéro
+   en filigrane, d'inclinaison ni de projecteur. */
+.vt-cp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.vt-cp{position:relative;display:flex;flex-direction:column;gap:14px;min-width:0;padding:18px 18px 16px;border-radius:20px;overflow:hidden}
+html.v2 #vt-host .vt-cp{background:var(--vt-fill)!important;background-image:none!important;border:0!important;box-shadow:none!important;transform:none!important}
 .vt-cp-id{display:flex;align-items:center;gap:12px;min-width:0}
-.vt-cp-id>div{min-width:0;display:flex;flex-direction:column;gap:2px}
-.vt-cp-id b{font-size:16px;font-weight:650;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-cp-id>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vt-cp-id b{font-size:16px;font-weight:600;letter-spacing:-.01em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vt-cp-id b .jd-flogo{display:none}
-.vt-cp-id span{font-size:12px;color:var(--a2-mu2)}
-.vt-cp-lg.jd-flogo,.vt-cp-lg{width:46px!important;height:46px!important;border-radius:13px!important;flex:0 0 46px;
-  background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),#0d0d0f!important;border:1px solid rgba(255,255,255,.1)!important}
-.vt-cp-lg img{padding:8px!important}
-.vt-cp-tot{display:flex;align-items:baseline;gap:8px}
-.vt-cp-tot b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1;background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
-.vt-cp-tot span{font-size:12px;color:var(--a2-mu2)}
-.vt-cp-bar{display:flex;align-items:flex-end;gap:4px;height:38px;padding:0 1px;border-bottom:1px solid rgba(255,255,255,.07)}
-.vt-cp-bar i{flex:1;height:var(--h);min-height:2px;border-radius:3px 3px 0 0;background:linear-gradient(180deg,#F3DC8A,color-mix(in srgb,var(--fc) 40%,#8a6a1c));opacity:.9;transition:opacity .15s}
-.vt-cp-bar i.z{height:2px;background:rgba(255,255,255,.1)}
-.vt-cp-bar i:hover{opacity:1;filter:brightness(1.15)}
-.vt-cp-k{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 12px}
+.vt-cp-id span{font-size:12.5px;color:var(--vt-l3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-cp-lg.jd-flogo,.vt-cp-lg{width:40px!important;height:40px!important;border-radius:10px!important;flex:0 0 40px;background:#1C1C1E!important;border:0!important}
+.vt-cp-lg img{padding:7px!important}
+.vt-cp-tot{display:flex;align-items:baseline;gap:8px;min-width:0}
+/* la part du trésor : la pastille grise d'Apple, au bout de la ligne du total */
+.vt-cp-part{flex:0 0 auto;align-self:center;margin-left:auto;cursor:default}
+html.v2 #vt-host .vt-cp-tot b{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1;color:#30D158!important;background:none!important}
+.vt-cp-tot span{font-size:12.5px;color:var(--vt-l3)}
+.vt-cp-mo{display:flex;align-items:stretch;gap:3px;height:40px;border-bottom:1px solid #3A3A3C}
+.vt-cp-c{flex:1 1 0;min-width:0;display:flex;align-items:flex-end;justify-content:center;cursor:default}
+.vt-cp-c i{display:block;width:100%;max-width:16px;height:var(--h);border-radius:3px 3px 1px 1px;background:#30D158;transform-origin:bottom;transition:background .15s}
+.vt-cp-mo:hover .vt-cp-c:not(:hover) i{background:#18692C}
+.vt-cp-k{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .vt-cp-k div{min-width:0}
-.vt-cp-k dt{font-size:11px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-cp-k dd{margin:2px 0 0;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-cp-k .pos dd{color:var(--a2-in-l)}
-.vt-cp-k .neg dd{color:var(--a2-out-l)}
-.vt-cp-f{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:12px;border-top:1px solid rgba(255,255,255,.06);margin-top:auto}
+.vt-cp-k dt{font-size:12px;color:var(--vt-l3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-cp-k dd{margin:3px 0 0;font-size:15px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-cp-k .pos dd{color:#30D158}
+.vt-cp-k .neg dd{color:#FF453A}
+.vt-cp-f{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-top:12px;border-top:1px solid var(--vt-sep)}
 .vt-cp-cpt{display:flex;flex-wrap:wrap;gap:5px;min-width:0}
-.vt-cp-cpt span{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--a2-mu);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.vt-cp-cpt span i{font-style:normal;color:#F3DC8A}
-.vt-cp-cpt span.vide{background:none;border-style:dashed}
-.vt-cp-j{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-size:12px;font-weight:600;color:#F3DC8A}
-.vt-cp-j svg{width:26px;height:26px}
-.vt-cp-j .f{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4}
-.vt-cp-j .v{fill:none;stroke:#F3DC8A;stroke-width:4;stroke-linecap:round}
+.vt-cp-cpt span{height:24px;line-height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;
+  color:rgba(235,235,245,.72);background:#2C2C2E}
+html.v2 #vt-host .vt-cp-cpt span i{font-style:normal;color:var(--vt-l3)!important}
+.vt-cp-cpt span.vide{height:auto;line-height:1.3;padding:0;background:none;color:var(--vt-l3)}
+.vt-cp-j{flex:0 0 112px;display:flex;flex-direction:column;align-items:stretch;gap:7px;cursor:default}
+.vt-cp-jt{font-size:12px;color:var(--vt-l2);white-space:nowrap;text-align:right}
+.vt-cp-jt b{font-weight:600;color:#fff}
+html.v2 #vt-host .vt-cp-j .vt-pg{margin:0;padding:0}
 
 /* ─── Les justificatifs ─── */
 .vt-mo{display:flex;align-items:baseline;gap:10px;margin:18px 2px 10px}
 .vt-docs .vt-h+.vt-mo{margin-top:0}
-.vt-mo h3{margin:0;font-size:13.5px;font-weight:600;color:#fff}
-.vt-mo span{font-size:12px;color:var(--a2-mu2)}
+.vt-mo h3{margin:0;font-size:14px;font-weight:600;color:#fff}
+.vt-mo span{font-size:12.5px;color:var(--vt-l3)}
 .vt-dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+/* la zone de dépôt : la seule bordure en pointillés permise ; plus de fente animée ni de lueur d'or */
 .vt-depot{all:unset;box-sizing:border-box;cursor:pointer;min-height:300px;border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;
-  border:1.5px dashed rgba(212,175,55,.3);background:radial-gradient(80% 60% at 50% 30%,rgba(212,175,55,.08),transparent 70%),rgba(255,255,255,.015);transition:border-color .2s,background .2s}
-.vt-depot:hover,.vt-sur .vt-depot{border-color:rgba(243,220,138,.7);background:radial-gradient(80% 60% at 50% 30%,rgba(212,175,55,.16),transparent 70%),rgba(255,255,255,.02)}
-.vt-depot-i{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#F3DC8A;margin-bottom:4px;
-  background:radial-gradient(circle at 30% 20%,rgba(243,220,138,.25),rgba(212,175,55,.06));border:1px solid rgba(212,175,55,.3);box-shadow:0 8px 24px -10px rgba(212,175,55,.5)}
-.vt-depot-i svg{width:24px;height:24px}
-.vt-depot b{font-size:14.5px;font-weight:600;color:#fff}
-.vt-depot span{font-size:12.5px;color:var(--a2-mu);line-height:1.45;max-width:220px}
-.vt-depot em{font-style:normal;font-size:11.5px;color:var(--a2-mu2)}
-.vt-depot:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
-.vt-dvide{grid-column:span 2;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px;border-radius:18px;background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05)}
+  border:1.5px dashed rgba(235,235,245,.22);background:rgba(118,118,128,.06);transition:border-color .2s,background .2s}
+html.v2 #vt-host .vt-depot{border-color:rgba(235,235,245,.22)!important;background:rgba(118,118,128,.06)!important}
+html.v2 #vt-host :is(.vt-depot:hover,.vt-depot:focus-visible),html.v2 #vt-host.vt-sur .vt-depot{border-color:rgba(235,235,245,.42)!important;background:rgba(118,118,128,.12)!important}
+.vt-depot-ic{width:48px;height:48px;flex:0 0 48px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px;background:#3A3A3C;color:#FFFFFF}
+.vt-depot-ic svg{width:24px;height:24px}
+.vt-depot b{font-size:15px;font-weight:600;color:#fff}
+.vt-depot span{font-size:13px;color:var(--vt-l2);line-height:1.45;max-width:220px}
+.vt-depot em{font-style:normal;font-size:12px;color:var(--vt-l3)}
+.vt-depot:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
+.vt-dvide{grid-column:span 2;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:22px;border-radius:18px;background:var(--vt-fill)}
 .vt-dvide b{font-size:14px;color:#fff}
-.vt-dvide span{font-size:13px;color:var(--a2-mu);line-height:1.5;max-width:420px}
-.vt-doc{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),rgba(14,14,17,.8);
-  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 36px -26px rgba(0,0,0,.95);transition:transform .25s cubic-bezier(.16,1,.3,1),border-color .2s}
-.vt-doc:hover{transform:translateY(-3px);border-color:rgba(212,175,55,.35)}
-.vt-th{position:relative;height:160px;cursor:zoom-in;overflow:hidden;background:repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 8px,transparent 8px 16px),#0c0c0e}
-.vt-th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block;transition:transform .4s cubic-bezier(.16,1,.3,1)}
-.vt-doc:hover .vt-th img{transform:scale(1.04)}
-.vt-th::after{content:'';position:absolute;inset:auto 0 0 0;height:50%;background:linear-gradient(180deg,transparent,rgba(10,10,12,.75));pointer-events:none}
-.vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(243,220,138,.55)}
+.vt-dvide span{font-size:13px;color:var(--vt-l2);line-height:1.5;max-width:420px}
+.vt-doc{position:relative;display:flex;flex-direction:column;min-width:0;border-radius:18px;overflow:hidden;background:var(--vt-fill);transition:background .2s}
+.vt-doc:hover{background:var(--vt-fill-h)}
+.vt-th{position:relative;height:160px;cursor:zoom-in;overflow:hidden;background:#1C1C1E}
+.vt-th img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.vt-th-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--vt-l3)}
 .vt-th-ph svg{width:34px;height:34px}
-.vt-th-ph em{font-style:normal;font-size:11px;letter-spacing:.12em;color:rgba(255,255,255,.35)}
-.vt-ty{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:11px;font-weight:600;
-  color:rgba(255,255,255,.85);background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.vt-ty svg{width:13px;height:13px}
-.vt-ty.ok{color:#1d1505;background:linear-gradient(180deg,#F3DC8A,#D4AF37);border-color:rgba(255,236,170,.6)}
-.vt-ty.fac{color:#C4B5FD;border-color:rgba(167,139,250,.35)}
+.vt-th-ph em{font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--vt-l3)}
+/* l'étiquette (Justificatif, Preuve, Facture) : une capsule grise posée sur l'aperçu */
+.vt-ty{position:absolute;left:10px;top:10px;z-index:2;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:600;
+  color:rgba(235,235,245,.86);background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.vt-ty svg{width:13px;height:13px;flex:0 0 13px}
 .vt-acts{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px;opacity:0;transform:translateY(-4px);transition:opacity .2s,transform .2s}
 .vt-doc:hover .vt-acts,.vt-doc:focus-within .vt-acts{opacity:1;transform:none}
 .vt-acts button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;
-  background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,color .2s,border-color .2s}
-.vt-acts button svg{width:14px;height:14px}
-.vt-acts button:hover{color:#F3DC8A;border-color:rgba(212,175,55,.5)}
-.vt-acts button.ko:hover{color:#FF453A;border-color:rgba(255,69,58,.5)}
-.vt-acts button:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:1px}
+  background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:background .2s,color .2s}
+.vt-acts button svg{width:15px;height:15px}
+.vt-acts button:hover{background:rgba(58,58,60,.96)}
+.vt-acts button.ko:hover{color:#FF453A}
+.vt-acts button:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:1px}
 .vt-db{display:flex;flex-direction:column;gap:8px;padding:12px 12px 13px}
 .vt-df{display:flex;align-items:center;gap:8px;min-width:0}
 .vt-dlg:empty{display:none}
 .vt-dlg .jd-flogo,.vt-lg.jd-flogo{width:24px!important;height:24px!important;border-radius:7px!important}
 #vt-host .vt-in{all:unset;box-sizing:border-box;min-width:0;width:100%;height:30px;padding:0 8px;border-radius:9px;font:inherit;font-size:13px;color:#fff;
   border:1px solid transparent;background:transparent;transition:background .15s,border-color .15s}
-#vt-host .vt-in::placeholder{color:rgba(255,255,255,.3)}
-#vt-host .vt-in:hover{background:rgba(255,255,255,.04)}
-#vt-host .vt-in:focus{background:rgba(0,0,0,.3);border-color:rgba(212,175,55,.45)}
+#vt-host .vt-in::placeholder{color:rgba(235,235,245,.3)}
+#vt-host .vt-in:hover{background:rgba(118,118,128,.14)}
+#vt-host .vt-in:focus{background:rgba(118,118,128,.24);border-color:rgba(255,255,255,.35)}
 #vt-host .vt-df .vt-in{font-weight:600;font-size:13.5px;padding-left:4px}
 .vt-dm{display:flex;align-items:center;gap:6px}
-.vt-amt{flex:1;min-width:0;display:flex;align-items:center;gap:2px;font-size:17px;font-weight:700;color:#F3DC8A}
+.vt-amt{flex:1;min-width:0;display:flex;align-items:center;gap:2px;font-size:17px;font-weight:700;color:#fff}
 .vt-amt>span{padding-left:4px}
-#vt-host .vt-amt .vt-in{font-size:17px;font-weight:700;color:#F3DC8A;padding-left:2px;-moz-appearance:textfield}
+#vt-host .vt-amt .vt-in{font-size:17px;font-weight:700;color:#fff;padding-left:2px;-moz-appearance:textfield}
 #vt-host .vt-amt .vt-in::-webkit-inner-spin-button,#vt-host .vt-amt .vt-in::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-#vt-host .vt-in.vt-date{width:auto;flex:0 0 auto;font-size:12px;color:var(--a2-mu);text-align:right}
-.vt-dn{display:flex;align-items:baseline;gap:8px;padding:0 4px;font-size:11.5px;color:var(--a2-mu2);min-width:0}
+#vt-host .vt-in.vt-date{width:auto;flex:0 0 auto;font-size:12px;color:var(--vt-l2);text-align:right}
+.vt-dn{display:flex;align-items:baseline;gap:8px;padding:0 4px;font-size:12px;color:var(--vt-l3);min-width:0}
 .vt-dn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vt-dn em{font-style:normal;flex:0 0 auto}
-.vt-lien{display:flex;align-items:center;gap:6px;margin:0 2px;padding:6px 9px;border-radius:10px;font-size:11.5px;color:#F3DC8A;background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.2)}
-.vt-lien svg{width:14px;height:14px;flex:0 0 auto}
+/* le payout relié : une capsule grise (plus d'or) */
+.vt-lien{display:flex;align-items:center;gap:7px;margin:0 2px;padding:6px 10px;border-radius:10px;font-size:12px;color:rgba(235,235,245,.72);background:#2C2C2E}
+.vt-lien svg{width:14px;height:14px;flex:0 0 auto;color:#fff}
 .vt-lien span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Un fichier survole la page */
+/* Un fichier survole la page : la capsule de verre d'Apple */
 #vt-host.vt-sur::after{content:'Lâche pour ranger dans le coffre';position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:60;padding:12px 20px;border-radius:999px;
-  font-size:13.5px;font-weight:600;color:#1d1505;background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:0 14px 34px -10px rgba(212,175,55,.7)}
+  font-size:13.5px;font-weight:600;color:#fff;background:rgba(44,44,46,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 
 /* Les vides */
-.vt-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:36px 20px;border-radius:18px;border:1px dashed rgba(212,175,55,.25);background:rgba(255,255,255,.015)}
-.vt-vi{width:56px;height:56px;border-radius:18px;display:flex;align-items:center;justify-content:center;color:#F3DC8A;margin-bottom:4px;
-  background:radial-gradient(circle at 30% 20%,rgba(243,220,138,.25),rgba(212,175,55,.06));border:1px solid rgba(212,175,55,.3)}
+.vt-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:36px 20px;border-radius:18px;background:var(--vt-fill)}
+.vt-vi{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;margin-bottom:4px;background:#3A3A3C;color:#FFFFFF}
 .vt-vi svg{width:26px;height:26px}
 .vt-vide b{font-size:15px;color:#fff}
-.vt-vide span{font-size:13px;color:var(--a2-mu);max-width:460px;line-height:1.5}
+.vt-vide span{font-size:13px;color:var(--vt-l2);max-width:460px;line-height:1.5}
 
 /* La visionneuse */
 .vt-vue{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:28px;background:rgba(4,4,6,.72);
@@ -15602,27 +15514,41 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(16,16,19,.94);border:1px solid rgba(255,255,255,.1);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 40px 90px -30px rgba(0,0,0,.95);transform:translateY(10px) scale(.98);transition:transform .25s cubic-bezier(.16,1,.3,1)}
 .vt-vue.on .vt-vue-p{transform:none}
-.vt-vue-p header{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-bottom:1px solid rgba(255,255,255,.08);color:#EDEDED}
+.vt-vue-p header{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-bottom:1px solid var(--vt-sep,#38383A);color:#EDEDED}
 .vt-vue-p header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .vt-vue-p header b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-vue-p header span{font-size:12px;color:rgba(237,237,237,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-vue-i{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#F3DC8A;background:rgba(212,175,55,.1)}
-.vt-vue-i svg{width:16px;height:16px}
-.vt-vue-x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#EDEDED;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04)}
-.vt-vue-x svg{width:15px;height:15px}
-.vt-vue-x:hover{border-color:rgba(212,175,55,.5);color:#F3DC8A}
-.vt-vue-x:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
+.vt-vue-p header span{font-size:12px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-vue-i{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.vt-vue-i svg{width:17px;height:17px}
+.vt-vue-x{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#EDEDED;background:rgba(118,118,128,.24)}
+.vt-vue-x svg{width:14px;height:14px}
+.vt-vue-x:hover{background:rgba(118,118,128,.36);color:#fff}
+.vt-vue-x:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 .vt-vue-c{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#0a0a0c;overflow:auto}
 .vt-vue-c img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;display:block}
 .vt-vue-c iframe{width:100%;height:calc(100vh - 140px);border:0;background:#fff}
 
-/* L'arrivée */
-#vt-host.vt-entree .vt-cp,#vt-host.vt-entree .vt-ce{animation:vtMonte .55s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
+/* L'arrivée : ce qui entre glisse doucement, les barres poussent, les pistes se remplissent (apProg), les chiffres
+   comptent (vtCompter) ; rien en mouvement réduit. */
+#vt-host.vt-entree .vt-cp{animation:vtMonte .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--r,0)*70ms)}
 @keyframes vtMonte{from{opacity:0;transform:translateY(10px)}}
 @keyframes vtTrace{to{stroke-dashoffset:0}}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle>.vt-s-mot{animation:vt-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
+@keyframes vt-mot{from{opacity:0;letter-spacing:.2em;filter:blur(6px)}to{opacity:1;filter:none}}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-tr-g>*{animation:vt-entre .7s cubic-bezier(.16,1,.3,1) both}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-tr-g>:nth-child(2){animation-delay:.08s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-tr-g>:nth-child(3){animation-delay:.16s}
+@keyframes vt-entre{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#vt-host.vt-entree .vt-mb-g i{animation:vt-barre .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--i,0)*45ms);transform-origin:bottom}
+@keyframes vt-barre{from{transform:scaleY(0)}to{transform:none}}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k{animation:vt-entre .6s cubic-bezier(.16,1,.3,1) both}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(2){animation-delay:.06s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(3){animation-delay:.12s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(4){animation-delay:.18s}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(5){animation-delay:.24s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(6){animation-delay:.3s}
+:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-ry rect{transform-box:fill-box;transform-origin:bottom;animation:vt-barre .6s cubic-bezier(.16,1,.3,1) .7s both}
+#vt-host.vt-entree .vt-cp-c i{animation:vt-barre .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.6s + var(--r,0)*70ms)}
 html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){#vt-host *,#vt-host{animation:none!important;transition:none!important}}
 
+/* ─── Plus étroit ─── */
 @media (max-width:980px){
   .vt-tr-c{grid-template-columns:1fr}
   .vt-cf{max-width:340px}
@@ -15630,16 +15556,14 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 @media (max-width:640px){
   .vt-s{padding:18px 14px 18px;border-radius:18px}
   .vt-h{flex-wrap:wrap}
-  .vt-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .vt-k dd{font-size:17px}
   .vt-vit-r{grid-auto-columns:78%}
   .vt-cp-g{grid-template-columns:1fr}
   .vt-cp-k{grid-template-columns:repeat(2,minmax(0,1fr))}
   .vt-dg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .vt-depot{min-height:0;grid-column:1/-1;flex-direction:row;text-align:left;justify-content:flex-start;padding:16px}
-  .vt-depot-i{margin:0;flex:0 0 auto}
-  .vt-depot>span:not(.vt-depot-i),.vt-depot em{display:none}
-  .vt-depot-i{width:40px;height:40px;border-radius:12px}
+  .vt-depot-ic{margin:0;width:40px;height:40px;flex:0 0 40px;border-radius:10px}
+  .vt-depot-ic svg{width:21px;height:21px}
+  .vt-depot>span:not(.vt-depot-ic),.vt-depot em{display:none}
   .vt-dvide{grid-column:1/-1}
   .vt-th{height:120px}
   .vt-acts{opacity:1;transform:none;top:auto;bottom:8px;right:8px;gap:4px}
@@ -15789,100 +15713,6 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 @media (prefers-reduced-motion:reduce){.vc-cadre,.vc-eclat{animation:none!important}}
 
-/* ─── Mois par mois (au style du rail des mois de la comptabilité) ─── */
-.vt-mois{padding:12px 10px 8px;border-radius:18px;background:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))),rgba(255,255,255,.02);
-  border:1px solid rgba(255,255,255,.07);box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.08))}
-.vt-mois-h{display:flex;align-items:baseline;gap:10px;padding:2px 8px 8px}
-.vt-mois-h b{font-size:13.5px;font-weight:600;color:#fff}
-.vt-mois-h span{font-size:12px;color:var(--a2-mu2)}
-.vt-mois-h em{margin-left:auto;font-style:normal;font-size:13.5px;font-weight:650;color:#F3DC8A}
-.vt-mois-r{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:2px}
-.vt-mois-r::-webkit-scrollbar{display:none}
-.vt-mb{all:unset;box-sizing:border-box;flex:1 1 0;min-width:30px;display:flex;flex-direction:column;align-items:center;padding:6px 4px 6px;border-radius:14px;cursor:pointer;
-  border:1px solid transparent;color:var(--a2-mu);transition:background .2s,border-color .2s,color .2s}
-.vt-mb:hover{background:rgba(255,255,255,.045);color:#fff}
-.vt-mb:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
-.vt-mb-v{height:15px;font-size:10.5px;font-weight:600;color:rgba(243,220,138,.85);white-space:nowrap}
-.vt-mb-g{width:14px;height:64px;margin-top:4px;display:flex;align-items:flex-end;justify-content:center;border-bottom:1px solid rgba(255,255,255,.1)}
-.vt-mb-g i{display:block;width:100%;border-radius:4px 4px 1px 1px;background:linear-gradient(180deg,#F3DC8A,#B38A22);transform-origin:bottom;transition:filter .2s}
-.vt-mb:hover .vt-mb-g i{filter:brightness(1.15)}
-.vt-mb.top .vt-mb-g i{box-shadow:0 0 12px -2px rgba(243,220,138,.7)}
-.vt-mb-l{margin-top:6px;font-size:12px;font-weight:500;text-transform:capitalize}
-.vt-mb-y{height:13px;font-size:10px;color:var(--a2-mu2);line-height:1.3}
-.vt-mb.auj .vt-mb-l{color:#F3DC8A}
-.vt-mb.top{background:rgba(212,175,55,.07);border-color:rgba(212,175,55,.3)}
-#vt-host.vt-entree .vt-mb-g i{animation:vtPousse .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--i) * 45ms + 200ms)}
-@keyframes vtPousse{from{transform:scaleY(0)}}
-@container (max-width:520px){.vt-mb-v{font-size:9.5px}.vt-mb-l{font-size:11px}.vt-mois-r{gap:2px}}
-
-/* ══════ Refonte « salle de contrôle » (choix de l'utilisateur : « on peut faire beaucoup mieux ») — même verre
-   gris que le reste du site, couleurs pleines (jamais de dégradé sur le vert ou le rouge). ══════ */
-#vt-host,#acc2{--vv:rgba(48,209,88,.55);--vv-l:#30D158;--vr:#FF453A;--vr-l:#FF453A}
-html.v2 #vt-host .vt-s{background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
-  border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
-#vt-host .vt-h h2{font-size:19px;letter-spacing:-.015em}
-/* ── le pupitre du trésor ── */
-:is(#vt-host,#acc2) .vt-salle{--t:48,209,88;overflow:hidden;isolation:isolate;padding:26px 28px 0}
-:is(#vt-host,#acc2) .vt-salle>*:not(.vt-s-fond):not(.vt-s-mot){position:relative;z-index:1}
-.vt-s-fond{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.vt-s-fond .sol{position:absolute;left:-30%;right:-30%;top:18%;height:62%;transform:perspective(460px) rotateX(62deg);transform-origin:50% 100%;
-  background-image:linear-gradient(rgba(var(--t),.18) 1px,transparent 1px),linear-gradient(90deg,rgba(var(--t),.18) 1px,transparent 1px);background-size:48px 48px;
-  -webkit-mask-image:linear-gradient(0deg,#000 5%,transparent 85%);mask-image:linear-gradient(0deg,#000 5%,transparent 85%);opacity:.45;animation:vt-sol 6s linear infinite}
-@keyframes vt-sol{to{background-position:0 48px,0 0}}
-.vt-s-fond .halo{position:absolute;width:640px;height:640px;left:calc(var(--mx,.2)*100% - 320px);top:calc(var(--my,.35)*100% - 320px);border-radius:50%;
-  background:radial-gradient(closest-side,rgba(255,255,255,.06),transparent);transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1)}
-.vt-s-fond .rayon{position:absolute;top:-40%;bottom:-40%;width:20%;left:-30%;transform:skewX(-18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.045),transparent);animation:vt-rayon 8s ease-in-out infinite}
-@keyframes vt-rayon{0%,55%{left:-30%}100%{left:130%}}
-:is(#vt-host,#acc2) .vt-salle>.vt-s-mot{position:absolute;z-index:0;right:2%;top:40%;transform:translate(calc((var(--mx,.5) - .5)*-34px),-50%);pointer-events:none;white-space:nowrap;
-  font-size:clamp(90px,12vw,200px);line-height:1;font-weight:800;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.065);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-:is(#vt-host,#acc2) .vt-salle .vt-tr-c{grid-template-columns:minmax(280px,400px) minmax(0,1fr);gap:34px;padding:4px 0 22px}
-:is(#vt-host,#acc2) .vt-salle .vt-cf{filter:drop-shadow(0 26px 40px rgba(0,0,0,.6))}
-.vt-tr-d{display:flex;flex-direction:column;gap:18px;min-width:0}
-.vt-tr-g{display:flex;flex-direction:column;gap:8px}
-.vt-tr-lab{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:rgba(237,237,237,.6);text-transform:uppercase}
-.vt-live{width:7px;height:7px;border-radius:50%;background:rgb(var(--t));animation:vt-live 2s ease-out infinite}
-@keyframes vt-live{0%{box-shadow:0 0 0 0 rgba(var(--t),.6)}80%,100%{box-shadow:0 0 0 9px rgba(var(--t),0)}}
-html.v2 :is(#vt-host,#acc2) .vt-tr-n{font-size:clamp(44px,4.8vw,64px);line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--vv-l)!important;text-shadow:0 0 44px rgba(48,209,88,.38)}
-.vt-tr-s{font-size:13px;color:rgba(237,237,237,.62)}
-.vt-tr-s b{color:#fff;font-weight:600}.vt-tr-s small{font-size:11.5px;color:rgba(237,237,237,.45)}
-.vt-tr-s i{font-style:normal;font-weight:600}.vt-tr-s i.up{color:var(--vv-l)}.vt-tr-s i.dn{color:var(--vr-l)}
-/* mois par mois : sans cadre dans le pupitre, barres pleines */
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-mois{background:none!important;border:0!important;box-shadow:none!important;padding:0}
-html.v2 #vt-host .vt-mb-g i{background:var(--vv)!important;box-shadow:none!important}
-html.v2 #vt-host .vt-mb.top .vt-mb-g i{background:var(--vv-l)!important;box-shadow:0 0 18px -2px rgba(48,209,88,.45)!important}
-html.v2 #vt-host .vt-mb.top{border-color:rgba(48,209,88,.35)!important;background:rgba(48,209,88,.06)!important}
-html.v2 #vt-host .vt-mb-v{color:rgba(237,237,237,.55)!important}
-#vt-host .vt-mb:hover .vt-mb-g i{filter:brightness(1.25)}
-/* les instruments : une bande à filets, sans cartes */
-:is(#vt-host,#acc2) .vt-salle .vt-ks{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0 -28px;border-top:1px solid rgba(255,255,255,.07)}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k{position:relative;display:flex;flex-direction:column;gap:4px;padding:16px 18px 16px;border-radius:0;background:none!important;border:0!important;box-shadow:-1px 0 0 rgba(255,255,255,.065);transition:background .3s}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:first-child{box-shadow:none}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:hover{background:rgba(255,255,255,.025)!important}
-:is(#vt-host,#acc2) .vt-salle .vt-k dt{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;text-transform:uppercase;color:rgba(237,237,237,.5)}
-.vt-k-i{width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-.vt-k-i svg{width:13px;height:13px;fill:none;stroke:#D9D9DE;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-:is(#vt-host,#acc2) .vt-salle .vt-k dd{font-size:21px;margin:4px 0 0}
-:is(#vt-host,#acc2) .vt-salle .vt-k dd b{font-weight:inherit}
-:is(#vt-host,#acc2) .vt-salle .vt-k>span:not(.vt-jg):not(.vt-ry){font-size:11.5px;color:rgba(237,237,237,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.rec{box-shadow:-1px 0 0 rgba(255,255,255,.065),inset 0 2px 0 #E9C25A!important}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.rec dt{color:#E9D8A0!important}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.rec .vt-k-i{background:rgba(212,175,55,.12);box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.rec .vt-k-i svg{stroke:#E9C25A}
-html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ok dd{color:var(--vv-l)!important}html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ko dd{color:var(--vr-l)!important}
-.vt-jg{position:relative;display:block;height:7px;margin-top:auto;border-radius:999px;background:rgba(255,255,255,.07)}
-.vt-jg i{position:absolute;inset:0 auto 0 0;width:var(--l);border-radius:999px;background:var(--vv);transform-origin:left}
-.vt-k.roi.ko .vt-jg i{background:var(--vr)}
-.vt-jg u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:#fff;border-radius:1px}
-.vt-ry{display:flex;align-items:flex-end;gap:3px;height:22px;margin-top:auto}
-/* la frise du rythme : les payouts à leur date, jusqu'à aujourd'hui */
-.vt-fr{position:relative;display:block;height:22px;margin-top:auto}
-.vt-fr::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.07)}
-.vt-fr-l{position:absolute;top:calc(50% - 1px);height:2px;border-radius:2px;background:#30D158;transform-origin:left center}
-.vt-fr-d{position:absolute;top:50%;height:0;border-top:1px dashed rgba(48,209,88,.42)}
-.vt-fr b{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-sizing:border-box;background:#30D158;border:2px solid #141416;box-shadow:none!important}
-.vt-fr b.der{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#30D158;border-width:2.5px;box-shadow:none!important}
-.vt-fr em{position:absolute;top:50%;right:3%;width:2px;height:10px;margin-top:-5px;border-radius:2px;background:rgba(255,255,255,.22)}
-.vt-ry i{flex:1;height:var(--h);min-height:3px;border-radius:2px;background:rgba(255,255,255,.35);transform-origin:bottom}
 /* ── la vitrine : un présentoir, les certificats se reflètent sur le verre ── */
 #vt-host .vt-vit-r{padding:14px 4px 64px;margin-bottom:-44px;perspective:1100px}
 #vt-host .vt-vits .vt-ce{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,rgba(255,255,255,.14));
@@ -15891,68 +15721,33 @@ html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ok dd{color:var(--vv-l)!importan
 #vt-host .vt-vits .vt-ce::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
   background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.14),transparent 55%)}
 #vt-host .vt-vits .vt-ce:hover::after{opacity:1}
-/* ── les compartiments : un coffre par prop firm ── */
-html.v2 #vt-host .vt-cp{isolation:isolate;background-color:rgba(255,255,255,.025)!important;background-image:var(--lg-voile,none)!important;border:1px solid rgba(255,255,255,.09)!important;
-  box-shadow:inset 0 2px 0 var(--fc),0 18px 36px -24px rgba(0,0,0,.95)!important;
-  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .3s}
-html.v2 #vt-host .vt-cp::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.09),transparent 55%)}
-html.v2 #vt-host .vt-cp:hover{--ty:-4px;border-color:rgba(255,255,255,.2)!important}
-html.v2 #vt-host .vt-cp:hover::before{opacity:1}
-.vt-cp-rg{position:absolute;right:14px;top:88px;z-index:-1;font-size:64px;line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);pointer-events:none}
-.vt-cp-porte{position:absolute;top:44px;right:16px;width:34px;height:34px;fill:none;stroke:var(--fc);stroke-width:1.4;opacity:.55;transition:transform 1.2s cubic-bezier(.2,.8,.2,1),opacity .3s}
-#vt-host .vt-cp:hover .vt-cp-porte{transform:rotate(180deg);opacity:1}
-html.v2 #vt-host .vt-cp-tot b{color:var(--vv-l)!important;font-size:30px}
-html.v2 #vt-host .vt-cp-bar i:not(.z){background:var(--fc)!important;box-shadow:none!important}
-/* ── les justificatifs : la fente du coffre ── */
-#vt-host .vt-depot{position:relative;overflow:hidden}
-.vt-fente{position:absolute;left:50%;top:22px;width:120px;margin-left:-60px;height:46px;pointer-events:none}
-.vt-fente u{position:absolute;left:0;right:0;bottom:0;height:5px;border-radius:999px;background:rgba(0,0,0,.6);box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.1)}
-.vt-fente i{position:absolute;left:30px;right:30px;bottom:3px;height:34px;border-radius:4px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);animation:vt-glisse 2.6s cubic-bezier(.6,0,.4,1) infinite}
-@keyframes vt-glisse{0%{transform:translateY(-12px);opacity:0}25%{opacity:1}70%{transform:translateY(30px);opacity:1}71%,100%{transform:translateY(30px);opacity:0}}
-#vt-host .vt-depot .vt-depot-i{margin-top:52px}
-#vt-host .vt-depot:hover .vt-fente i{animation-duration:1.4s}
-/* ── l'arrivée ── */
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle>.vt-s-mot{animation:vt-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
-@keyframes vt-mot{from{opacity:0;letter-spacing:.2em;filter:blur(6px)}to{opacity:1;filter:none}}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-s-fond .sol{animation:vt-sol-in 1.1s cubic-bezier(.16,1,.3,1) both,vt-sol 6s linear 1.1s infinite}
-@keyframes vt-sol-in{from{opacity:0;transform:perspective(460px) rotateX(82deg)}to{opacity:.45}}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-tr-g>*{animation:vt-entre .7s cubic-bezier(.16,1,.3,1) both}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-tr-g>:nth-child(2){animation-delay:.08s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-tr-g>:nth-child(3){animation-delay:.16s}
-@keyframes vt-entre{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#vt-host.vt-entree .vt-mb-g i{animation:vt-barre .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--i,0)*45ms);transform-origin:bottom}
-@keyframes vt-barre{from{transform:scaleY(0)}to{transform:none}}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k{animation:vt-entre .6s cubic-bezier(.16,1,.3,1) both}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(2){animation-delay:.06s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(3){animation-delay:.12s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(4){animation-delay:.18s}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(5){animation-delay:.24s}:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-salle .vt-k:nth-child(6){animation-delay:.3s}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-jg i{animation:vt-jx 1s cubic-bezier(.16,1,.3,1) .7s both}
-@keyframes vt-jx{from{transform:scaleX(0)}to{transform:none}}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-ry i{animation:vt-barre .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.7s + var(--q,0)*40ms)}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-fr-l{animation:vt-jx .9s cubic-bezier(.16,1,.3,1) .7s both}
-:is(#vt-host.vt-entree,#acc2.a2-entree) .vt-fr b{animation:vt-pop .45s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.75s + var(--q,0)*90ms)}
-@keyframes vt-pop{from{opacity:0;transform:scale(0)}}
-html.v2-calme :is(#vt-host,#acc2) .vt-fr *{animation:none!important}
-@media (prefers-reduced-motion:reduce){:is(#vt-host,#acc2) .vt-fr *{animation:none!important}}
 #vt-host.vt-entree .vt-vits .vt-ce{animation:vt-carte .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--d,0ms))}
 @keyframes vt-carte{from{opacity:0;transform:perspective(900px) translateY(26px) rotateY(-55deg) scale(.92)}to{opacity:1;transform:perspective(900px)}}
-#vt-host.vt-entree .vt-cp{animation:vt-coffre .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.45s + var(--r,0)*80ms)}
-@keyframes vt-coffre{from{opacity:0;transform:perspective(900px) translateY(24px) rotateX(-28deg) scale(.95)}to{opacity:1;transform:perspective(900px)}}
-#vt-host.vt-entree .vt-cp-porte{animation:vt-tourne 1.4s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.6s + var(--r,0)*80ms)}
-@keyframes vt-tourne{from{transform:rotate(-270deg);opacity:0}to{transform:none;opacity:.55}}
-#vt-host.vt-entree .vt-cp-bar i{animation:vt-barre .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.75s + var(--r,0)*80ms);transform-origin:bottom}
-@media (max-width:1180px){:is(#vt-host,#acc2) .vt-salle .vt-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
-  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(4){box-shadow:none}
-  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(n+4){border-top:1px solid rgba(255,255,255,.065)!important}}
+/* ── la bande des instruments et le pupitre, plus étroits ── */
+@media (max-width:1180px){
+  :is(#vt-host,#acc2) .vt-salle .vt-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(3n+1){border-left:0!important}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(n+4){border-top:1px solid var(--vt-sep)!important}
+}
+/* les cinq instruments de l'accueil : trois puis deux, sans case vide */
+@media (max-width:1180px) and (min-width:641px){
+  #acc2 .vt-salle .vt-ks{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #acc2 .vt-salle .vt-k{grid-column:span 2}
+  #acc2 .vt-salle .vt-k:nth-child(n+4){grid-column:span 3}
+}
 @media (max-width:900px){:is(#vt-host,#acc2) .vt-salle .vt-tr-c{grid-template-columns:1fr;gap:20px}}
 @media (max-width:640px){
   :is(#vt-host,#acc2) .vt-salle{padding:18px 14px 0}
   :is(#vt-host,#acc2) .vt-salle .vt-ks{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -14px}
-  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k{padding:13px 13px}
-  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(odd){box-shadow:none}
-  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(n+3){border-top:1px solid rgba(255,255,255,.065)!important}
-  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.rec{box-shadow:inset 0 2px 0 #E9C25A!important}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k{padding:13px 14px 15px}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(n){border-left:1px solid var(--vt-sep)!important;border-top:0!important}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(odd){border-left:0!important}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:nth-child(n+3){border-top:1px solid var(--vt-sep)!important}
+  html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k:last-child:nth-child(odd){grid-column:1/-1}
   :is(#vt-host,#acc2) .vt-salle .vt-k dd{font-size:18px}
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot{font-size:70px;top:auto;bottom:40%;transform:none}
   html.v2 :is(#vt-host,#acc2) .vt-tr-n{font-size:40px}
+  .vt-mb{min-width:24px}
   #vt-host .vt-vits .vt-ce{-webkit-box-reflect:unset}
   #vt-host .vt-vit-r{padding-bottom:14px;margin-bottom:0}
 }
@@ -16016,10 +15811,8 @@ html.v2 #acc2 .a2-tresor.vt-salle{position:relative;padding:26px 28px 0}
 #acc2 .a2-tresor.vt-salle .a2-tr-c{padding:4px 0 22px}
 #acc2 .a2-tresor.vt-salle .a2-tr-d{display:flex;flex-direction:column;gap:20px;min-width:0}
 @media (max-width:640px){html.v2 #acc2 .a2-tresor.vt-salle{padding:18px 14px 0}}
-#acc2 .vt-salle .vt-ry{display:flex!important}
-#acc2 .vt-salle .vt-fr{display:block!important}
-#acc2 .vt-salle .vt-ry i,#acc2 .vt-salle .vt-jg{display:block}
-#acc2 .vt-salle .vt-jg i,#acc2 .vt-salle .vt-jg u{display:block}
+#acc2 .vt-salle :is(.vt-ry,.vt-pg){display:block!important}
+#acc2 .vt-salle .vt-pg u{display:block}
 @media (min-width:1181px){#acc2 .vt-salle .vt-ks{grid-template-columns:repeat(5,minmax(0,1fr))}}
 /* ══════════════════════════════════════════════════════════════════
    LES STATISTIQUES en salle de contrôle (stats.js) — choix de l'utilisateur : « comme les autres ».
@@ -56573,6 +56366,9 @@ window.alert=function(m){jdAlerte(m)};
      4. Le mois en grand : le calendrier lui-même (kalAccueil).
      5. Tes objectifs de la semaine et du mois, seulement s'il y en a : un pupitre (une plaque
         par période) et une carte-instrument par objectif (a2ObjectifsHTML, plus bas).
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, plus de point « en direct », de
+   mot géant ailleurs que dans le trésor (le pupitre du haut), de liseré, de pion cerclé de couleur ni de décor qui suit la
+   souris ; les anneaux, pistes et barres du socle (outils/apple/apple-ui.js : apAnneau, apProg, apBarres, apSpark).
    */
 
 var A2_MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -56621,20 +56417,15 @@ function acc2Rendre(data){
   var D=a2Donnees(data);
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
-  a2PuLier(h);
   if(typeof objCourbeLier==='function')h.querySelectorAll('#obj-acc .obj-courbe[data-pts]').forEach(function(c){try{objCourbeLier(c)}catch(e){}});
-  a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   a2Brancher(h);
   if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h);a2Compter(h)}
 }
 
-/* Le halo de chaque pupitre suit la souris. */
-function a2PuLier(h){
-  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  h.querySelectorAll('.a2-pu').forEach(function(t){t.onpointermove=function(e){var q=t.getBoundingClientRect();t.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));t.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))}});
-}
+/* Un symbole façon SF Symbols (celui du coffre, vtSym), sinon le tracé d'autrefois. */
+function a2Sym(sf,n){return typeof vtSym==='function'?vtSym(sf,n):a2Ico(A2_ICO[n]?n:'cible')}
 /* ─── Les chiffres ─── */
 function a2Donnees(data){
   var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
@@ -56669,8 +56460,9 @@ function a2Donnees(data){
     // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle de la carte).
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
+    // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?(cyc.apex?cyc.pctTout:cyc.pct):(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -56696,7 +56488,7 @@ function a2TresorHTML(D){
   var pays=D.pays, auj=D.auj, tot=pays.reduce(function(s,p){return s+p.v},0);
   if(!pays.length)return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
     +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre et la vitrine de tes payouts.</p></div></header>'
-    +'<div class="a2-vide">'+a2Ico('or')+'<b>Le coffre attend son premier payout</b><span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou dans la comptabilité.</span></div></section>';
+    +'<div class="a2-vide"><span class="a2-vi">'+a2Sym('lock_shield','or')+'</span><b>Le coffre attend son premier payout</b><span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou dans la comptabilité.</span></div></section>';
   // Les 12 derniers mois, du plus ancien au mois en cours.
   var fin=auj.slice(0,7);
   var moins=function(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1-n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
@@ -56755,22 +56547,22 @@ function a2TresorHTML(D){
   var mxM=Math.max.apply(null,mois12)||1, moy=tot/pays.length, pctG=function(v){return Math.max(4,Math.min(100,v/(gros?gros.v:1)*100)).toFixed(1)};
   // La bande d'instruments du coffre-fort (même dessin que le trésor du coffre : coffre.css, .vt-ks / .vt-k).
   var ecarts=[];for(var ej=1;ej<pays.length;ej++)ecarts.push((new Date(pays[ej].date+'T12:00:00')-new Date(pays[ej-1].date+'T12:00:00'))/864e5);
-  var rythme=ecarts.length?Math.round(ecarts.reduce(function(x,e){return x+e},0)/ecarts.length):0, ecL=ecarts.slice(-10), ecMx=Math.max(1,...ecL);
-  var roiMx=Math.max(2,roi*1.15);
-  var ic=function(n){return typeof vtIco==='function'?vtIco(n):a2Ico(n)};
-  var tuile=function(cls,icn,dt,dd,sub,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre><dt><span class="vt-k-i">'+ic(icn)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
+  var rythme=ecarts.length?Math.round(ecarts.reduce(function(x,e){return x+e},0)/ecarts.length):0;
+  // Les mêmes instruments que le trésor du coffre : tuile d'icône grise et son symbole, le chiffre, la précision, puis la
+  // piste ou les barres du coffre (vtRoiHTML, vtRythmeHTML) ; plus de filet d'or au record.
+  var tuile=function(cls,sf,icn,dt,dd,sub,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre><dt><span class="vt-k-i">'+a2Sym(sf,icn)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
   var cpt=function(v){return '<b class="vt-compte" data-v="'+v+'">'+a2M(v)+'</b>'};
   var chiffres='<dl class="vt-ks">'
-    +tuile('','moy','Moyenne',cpt(moy),'par payout')
-    +tuile('rec','etoile','Record',a2M(gros?gros.v:0),gros?a2Firme(gros.f)+' · '+a2Jour(gros.date):'')
-    +tuile('','dernier','Le dernier',cpt(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout',
+    +tuile('','sum','moy','Moyenne',cpt(moy),'par payout')
+    +tuile('record','star','etoile','Record',a2M(gros?gros.v:0),gros?a2Firme(gros.f)+' · '+a2Jour(gros.date):'')
+    +tuile('','calendar_today','dernier','Le dernier',cpt(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +tuile('rythme','hourglass','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout',
       typeof vtRythmeHTML==='function'?vtRythmeHTML(pays,auj):'')
-    +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',roi>0?(roi>=1?'rentabilisé':'pas encore rentabilisé'):'payouts ÷ dépenses',
-      roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')
+    +tuile('roi '+(roi>=1?'ok':'ko'),'money_dollar_circle','roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',roi>0?(roi>=1?'rentabilisé':'pas encore rentabilisé'):'payouts ÷ dépenses',
+      typeof vtRoiHTML==='function'?vtRoiHTML(roi):'')
     +'</dl>';
   var ceMois=mois12[11], avant=mois12[10], dlt=ceMois-avant;
-  var grand='<div class="vt-tr-g"><span class="vt-tr-lab"><i class="vt-live"></i>Les 12 derniers mois</span>'
+  var grand='<div class="vt-tr-g"><span class="vt-tr-lab">Les 12 derniers mois</span>'
     +'<b class="vt-tr-n vt-compte" data-v="'+an.toFixed(2)+'">'+a2M(an)+'</b>'
     +'<span class="vt-tr-s">'+a2Plur(pays.length,'payout')+' · ce mois-ci <b>'+a2M(ceMois)+'</b>'
       +(avant||ceMois?' <i class="'+(dlt>=0?'up':'dn')+'">'+(dlt>=0?'▲ ':'▼ ')+a2M(Math.abs(dlt))+'</i> <small>vs mois dernier</small>':'')+'</span></div>';
@@ -56791,8 +56583,8 @@ function a2TresorHTML(D){
 
   // La part de chaque prop firm a été retirée (choix de l'utilisateur) : elle vit dans les compartiments du coffre-fort.
 
+  // Le mot géant reste ici, une fois sur la page : dans ce pupitre du haut (plus de sol, de halo ni de faisceau).
   return '<section class="a2-s a2-tresor vt-salle" aria-labelledby="a2-tr-t" data-carre>'
-    +'<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
     +'<span class="vt-s-mot" aria-hidden="true">Coffre</span>'
     +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div>'
       +'<div class="a2-h-d"><button type="button" class="a2-btn" onclick="switchView(\'payout\')">Ouvrir le coffre-fort'+a2Ico('fleche')+'</button></div></header>'
@@ -56843,6 +56635,8 @@ function a2CarteHTML(c,i){
   var span=function(h){return h.replace(/<div\b/g,'<span').replace(/<\/div>/g,'</span>')};
   var pv=E?cptPlCadran(E):(c.cyc?c.cyc.gain:c.pl);
   var sous=E?cptSousCadran(E):c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
+  // la couleur du grand chiffre suit son propre signe (vert, rouge, orange à l'équilibre), quelle que soit la phase
+  var sgn=pv>0?' hausse':pv<0?' baisse':c.nSe?' egal':'';
   var so='';
   if(E){var plS=cptPctSolde(E);
     so='<span class="a2-ca-so"><em>Solde</em><b>'+a2M(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span>'}
@@ -56850,52 +56644,35 @@ function a2CarteHTML(c,i){
   // tableau de bord ; sans le module des comptes, le chiffre et sa phrase d'autrefois.
   var hero=E&&typeof cptMedailleHTML==='function'
     ?'<span class="a2-ca-hero a2-ca-hr">'+cptMedailleHTML(E,c.cle)+'<span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
-      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b>'+so+'</span></span>'
+      +'<b class="a2-nb'+sgn+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b>'+so+'</span></span>'
     :'<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
-      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
+      +'<b class="a2-nb'+sgn+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
   // La courbe du tableau de bord : cours et volume (sans module des comptes : la petite courbe d'autrefois).
   var piste='', sk='';
   if(E)sk='<span class="cpt-skw a2-ca-skw">'+span(cptCourbeHTML(E,288,84))+'</span>';
-  else{
-    var S=[0].concat(c.serie||[]);
-    if(S.length>2){
-      var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S), et=(mx-mn)||1, W=200, H=34;
-      var y=function(v){return (3+(H-6)*(mx-v)/et).toFixed(1)}, x=function(n){return (n/(S.length-1)*W).toFixed(1)};
-      var d=S.map(function(v,n){return (n?'L':'M')+x(n)+' '+y(v)}).join(' ');
-      sk='<svg class="a2-ca-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-        +(mn<0&&mx>0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'"/>':'')
-        +'<path d="'+d+'" pathLength="1"/></svg>';
-    }else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
-  }
+  else if((c.serie||[]).length>1&&typeof apSpark==='function')sk='<span class="a2-ca-sk">'+apSpark([0].concat(c.serie),{w:200,h:34,base:0})+'</span>';
+  else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
+  // La bande du bas : le reste ou les payouts, puis le drawdown (piste grise, rouge sous 25 %) ou la part de séances
+  // gagnantes (piste verte : ce sont des gains), puis les séances — les pistes pleines d'Apple (apProg).
+  var pg=function(p,t){return typeof apProg==='function'?apProg(p,{t:t,h:4,cls:'a2-ca-pg'}):''};
   var bas=[];
   if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
   else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste</em><b class="'+(fait?'or':'')+'">'+(fait?'Atteint':a2M(c.cible-c.pl))+'</b></span>');
-  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?'<i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i>':'')+'</span>');
-  else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k'+(c.nSe&&tg<50?' alerte':'')+'"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?'<i class="a2-ca-dd"><i style="width:'+tg.toFixed(1)+'%"></i></i>':'')+'</span>')}
+  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?pg(ddp/100,ddp<25?'neg':'neu'):'')+'</span>');
+  else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?pg(tg/100,'pos'):'')+'</span>')}
   bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
   // À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui n'a pas encore commencé (chiffre neutre).
-  var zero=!c.live&&!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
+  var zero=!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
+  // Plus de taille géante en filigrane ni de projecteur (choix de l'utilisateur) ; la phase en pastille grise.
   return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+zero+(E&&E.boss?' boss':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
-    +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
-    +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
+    +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph ap-badge">'+P[0]+'</i></span>'
     +hero+piste+sk
     +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
 }
-/* Les cartes des comptes s'inclinent vers la souris, un projecteur les suit. */
-function a2LierCartes(h){
-  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  h.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').forEach(function(c){
-    c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
-      c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
-      c.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg')};
-    c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
-  });
-}
-/* Le décor d'un pupitre de l'accueil (la matière du trésor : sol, halo, faisceau, mot géant). */
-function a2PuFond(mot){return '<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span><i class="vt-s-mot a2-pu-mot" aria-hidden="true">'+mot+'</i>'}
 function a2Ton(v){return v>0?'pos':v<0?'neg':'nul'}
+var A2_JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 
 /* ─── 3. Tes comptes en cours : un pupitre (choix de l'utilisateur : « refaire » comme les autres sections) ───
    En tête le P&L en cours qui compte et ce qui se passe (mode boss, prêts) ; à droite la course — chaque compte
@@ -56919,10 +56696,11 @@ function a2ComptesHTML(D){
   var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
   var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>validés</span>':'')
     +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>financés payés</span>':'');
-  var tete='<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>En direct</span>'
-    +'<h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2></div><div class="a2-h-d">'+taux+'</div></header>';
+  // L'en-tête : le titre et son nombre, une phrase grise (plus de point « en direct »), les deux taux en capsules.
+  var tete='<header class="a2-pu-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2>'
+    +'<p class="a2-pu-sous">Chacun sur son chemin vers l’objectif ou le prochain payout.</p></div><div class="a2-h-d">'+taux+'</div></header>';
   var filtre=act.length>1&&(nb.challenge?1:0)+(nb.funded?1:0)+(nb.live?1:0)>1?'<div class="a2-cp-f">'+rail+'</div>':'';
-  if(!act.length)return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+a2PuFond('Comptes')+tete
+  if(!act.length)return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+tete
     +'<div class="a2-pu-c seul"><div class="a2-pu-g"><span class="a2-pu-k">Aucun compte en cours</span><p class="a2-pu-p">Ajoute un challenge, un financé ou un live : il apparaîtra ici avec son chemin vers l’objectif.</p></div></div></section>'
     +'<div class="a2-cas-w"><div class="a2-cas" data-carre>'+cartes+'</div></div>';
   // le P&L en cours et ce qui se passe
@@ -56960,7 +56738,7 @@ function a2ComptesHTML(D){
     +k('roi','Le plus proche',proche?'<b>'+Math.round(proche.pct)+' %</b>':'—',proche?a2E(proche.nom):'tous sont arrivés')
     +k('cal','Reste à faire',nCh?'<b class="a2-nb" data-v="'+Math.round(reste)+'">'+a2M(reste)+'</b>':'—',nCh?'sur '+a2Plur(nCh,'challenge'):'aucun challenge')
     +'</dl>';
-  return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+a2PuFond('Comptes')+tete
+  return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+tete
     +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">P&amp;L en cours'+(A2F==='tous'?'':' · '+{challenge:'challenges',funded:'financés',live:'live'}[A2F])+'</span>'
       +'<b class="a2-pu-net a2-nb '+a2Ton(plT)+'" data-v="'+Math.round(plT)+'">'+a2M(plT,true)+'</b><p class="a2-pu-p">'+phr.join(' · ')+'</p>'+filtre+'</div>'
       +course+'</div>'+ks+'</section>'
@@ -56968,14 +56746,15 @@ function a2ComptesHTML(D){
 }
 
 /* ─── 4. Tes séances : un pupitre ───
-   Le net des 30 dernières séances qui compte, la part de gagnantes en anneau, les barres des séances avec la
-   courbe du cumul par-dessus ; cinq instruments ; les cinq dernières en petites cartes. */
+   Le net des 30 dernières séances qui compte, l'anneau d'Activité partagé (gagnantes en vert, à l'équilibre en orange,
+   perdantes en rouge), les barres pleines des séances avec la courbe grise du cumul par-dessus ; cinq instruments ; les
+   cinq dernières sur leur page de calendrier (.ap-date). */
 function a2SeancesHTML(D){
   var S=D.seances.slice(-30);
-  var g=S.filter(function(s){return s.v>0}).length, n=S.length;
-  var tete='<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>Les 30 dernières, tous comptes confondus</span><h2 id="a2-se-t">Tes séances</h2></div></header>';
-  if(!n)return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+a2PuFond('Séances')+tete
-    +'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div></section>';
+  var g=S.filter(function(s){return s.v>0}).length, n=S.length, nl=S.filter(function(s){return s.v<0}).length;
+  var tete='<header class="a2-pu-h"><div><h2 id="a2-se-t">Tes séances</h2><p class="a2-pu-sous">Les 30 dernières, tous comptes confondus.</p></div></header>';
+  if(!n)return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+tete
+    +'<div class="a2-vide"><span class="a2-vi">'+a2Sym('chart_bar','cible')+'</span><b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div></section>';
   var serie=0,signe=0;
   for(var i=S.length-1;i>=0;i--){var sg=S[i].v>0?1:S[i].v<0?-1:0;if(!sg)break;if(!signe)signe=sg;if(sg!==signe)break;serie++}
   var best=S.reduce(function(b,s){return !b||s.v>b.v?s:b},null), pire=S.reduce(function(b,s){return !b||s.v<b.v?s:b},null);
@@ -56987,36 +56766,41 @@ function a2SeancesHTML(D){
   var pas=W/30, bw=Math.max(4,pas-5), x0=W-n*pas;
   var barres=S.map(function(s,i){
     var hh=Math.max(1.5,Math.abs(s.v)*ech), x=x0+i*pas+(pas-bw)/2, y=s.v>=0?y0-hh:y0;
-    return '<rect class="'+(s.v>0?'p':s.v<0?'n':'z')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
-      +a2Tip('<div class="a2-tt-h"><b class="'+(s.v>=0?'pos':'neg')+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
+    return '<rect class="'+(s.v>0?'g':s.v<0?'r':'z')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
+      +a2Tip('<div class="a2-tt-h"><b class="'+a2Ton(s.v)+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
       +' style="--d:'+(i*22)+'ms"/>';
   }).join('');
+  // le cumul : un trait gris plein, sans point au bout (la petite courbe de la Bourse)
   var cum=0, pts=S.map(function(x){cum+=x.v;return cum}), lo=Math.min(0,Math.min.apply(null,pts)), hi=Math.max(0,Math.max.apply(null,pts)), sp=(hi-lo)||1;
   var cy=function(v){return (10+(H-20)*(hi-v)/sp).toFixed(1)}, cx=function(k){return (x0+k*pas+pas/2).toFixed(1)};
-  var courbe=n>1?'<path class="a2-se-cum" d="'+pts.map(function(v,k){return (k?'L':'M')+cx(k)+' '+cy(v)}).join(' ')+'" pathLength="1"/>'
-    +'<circle class="a2-se-cpt" cx="'+cx(n-1)+'" cy="'+cy(pts[n-1])+'" r="4"/>':'';
+  var courbe=n>1?'<path class="a2-se-cum" d="'+pts.map(function(v,k){return (k?'L':'M')+cx(k)+' '+cy(v)}).join(' ')+'" pathLength="1"/>':'';
   var graphe='<div class="a2-se-gr" data-carre><svg class="a2-se-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="P&amp;L des '+n+' dernières séances">'
     +'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="a2-se-0"/>'+barres+courbe+'</svg>'
-    +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span class="a2-se-leg"><i class="b"></i>séances<i class="c"></i>cumul</span><span>'+a2Jour(S[n-1].iso)+'</span></div></div>';
-  // l'anneau des gagnantes
-  var R=30,C=2*Math.PI*R, tg=g/n;
-  var anneau='<span class="a2-pu-an '+(tg>=.5?'pos':'neg')+'"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg><b>'+Math.round(tg*100)+'<small>%</small></b></span>';
+    +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span class="a2-se-leg"><i class="g"></i><i class="r"></i>séances<i class="c"></i>cumul</span><span>'+a2Jour(S[n-1].iso)+'</span></div></div>';
+  // l'anneau d'Activité partagé : gagnantes, à l'équilibre, perdantes ; au centre, la part des gagnantes
+  var tg=g/n;
+  var anneau=typeof apAnneau==='function'
+    ?apAnneau([{v:g,t:'pos'},{v:n-g-nl,t:'ora'},{v:nl,t:'neg'}],{w:64,ep:12,cls:'a2-pu-an2',c:'<b>'+Math.round(tg*100)+'<small>%</small></b>',
+      lib:g+' gagnante'+(g>1?'s':'')+', '+nl+' perdante'+(nl>1?'s':'')+' sur '+n+' séances'})
+    :'<b class="a2-pu-an2">'+Math.round(tg*100)+' %</b>';
   var k=function(ic,lib,val,sous,cls){return '<div class="a2-pu-i'+(cls?' '+cls:'')+'"><dt>'+a2Ico(ic)+lib+'</dt><dd>'+val+'</dd><span>'+sous+'</span></div>'};
   var cpt=function(v){return '<b class="a2-nb '+a2Ton(v)+'" data-v="'+Math.round(v)+'">'+a2M(v,true)+'</b>'};
   var ks='<dl class="a2-pu-ks">'
     +k('flamme','Série en cours',serie?'<b class="'+(signe>0?'pos':'neg')+'">'+serie+'</b> <small>'+(signe>0?(serie>1?'vertes':'verte'):(serie>1?'rouges':'rouge'))+'</small>':'—',
-        '<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,q){return '<i class="'+(x.v>0?'p':x.v<0?'n':'')+'" style="--k:'+q+'"></i>'}).join('')+'</span>')
+        '<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,q){return '<i class="'+(x.v>0?'p':x.v<0?'n':'z')+'" style="--k:'+q+'"></i>'}).join('')+'</span>')
     +k('eclair','Meilleure',cpt(best.v),a2Jour(best.iso))
     +k('cal','Pire',cpt(pire.v),a2Jour(pire.iso))
     +k('roi','Moyenne',cpt(moy),'par séance')
     +k('cible','Gagnantes','<b>'+g+'</b> <small>/ '+n+'</small>',Math.round(tg*100)+' % des séances')
     +'</dl>';
+  // les cinq dernières : la page de calendrier d'Apple, le résultat (vert, rouge, orange à l'équilibre), les comptes ;
+  // plus de bordure verte ou rouge autour de la carte
   var derniers='<div class="a2-se-l"><h3>Les dernières</h3><div class="a2-se-rs">'+S.slice(-5).reverse().map(function(s,q){
       var d=new Date(s.iso+'T12:00:00');
-      return '<div class="a2-se-r '+a2Ton(s.v)+'" style="--k:'+q+'"><span class="a2-se-pg" aria-hidden="true"><em>'+A2_MOIS[d.getMonth()].replace('.','')+'</em><b>'+d.getDate()+'</b></span>'
-        +'<span class="a2-se-tx"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span></span>'
-        +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div></div>';
-  return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+a2PuFond('Séances')+tete
+      return '<div class="a2-se-r '+a2Ton(s.v)+'" style="--k:'+q+'"><span class="ap-date a2-se-pg" aria-hidden="true"><i>'+A2_JOURS[d.getDay()]+'</i><b>'+d.getDate()+'</b><em>'+A2_MOIS[d.getMonth()].replace('.','')+'</em></span>'
+        +'<span class="a2-se-tx"><span class="a2-sr">'+a2Jour(s.iso)+' : </span><span class="a2-se-v '+a2Ton(s.v)+'">'+a2M(s.v,true)+'</span>'
+        +'<span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span></span></div>'}).join('')+'</div></div>';
+  return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+tete
     +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">Net sur '+a2Plur(n,'séance')+'</span>'
       +'<b class="a2-pu-net a2-nb '+a2Ton(tot)+'" data-v="'+Math.round(tot)+'">'+a2M(tot,true)+'</b>'
       +'<div class="a2-pu-rg">'+anneau+'<p class="a2-pu-p">'+g+' gagnante'+(g>1?'s':'')+' sur '+n+'<br>'+a2M(moy,true)+' en moyenne par séance</p></div></div>'
@@ -57038,17 +56822,17 @@ function a2ObjectifsHTML(data){
   var etat=function(g){return typeof goalOver==='function'&&goalOver(g)?'ko':typeof goalDone==='function'&&goalDone(g)?'ok':'cours'};
   L.sort(function(a,b){var o={cours:0,ko:1,ok:2};return (a.period===b.period?0:a.period==='week'?-1:1)||o[etat(a)]-o[etat(b)]});
   var faits=L.filter(function(g){return etat(g)==='ok'}).length;
-  var R=30,C=2*Math.PI*R;
   var cartes=L.map(function(g,i){
     var src=typeof goalSrc==='function'?goalSrc(g.source):{name:'',unit:''}, val=goalValue(g), tgt=Number(g.target)||0, e=etat(g);
     var f=function(v){return src.unit==='$'?a2M(v):(Math.round(v*100)/100).toLocaleString('fr-FR')};
     var pct=tgt>0?Math.max(0,Math.min(100,val/tgt*100)):0, bas=g.dir==='down';
     var reste=e==='ko'?'Dépassé de '+f(val-tgt):e==='ok'?(bas?'Plafond tenu':'Atteint'):(bas?'Marge '+f(tgt-val):'Reste '+f(tgt-val));
     var logo=g.firm?a2Logo(g.firm):'';
+    // l'anneau d'Activité : vert une fois atteint, rouge dépassé, gris en cours (ni gain ni perte)
+    var an=typeof apAnneau==='function'?apAnneau(pct/100,{t:e==='ok'?'pos':e==='ko'?'neg':'neu',w:72,ep:12,cls:'a2-gk-an',c:'<b>'+Math.round(pct)+'<small>%</small></b>'}):'<span class="a2-gk-an"><b>'+Math.round(pct)+' %</b></span>';
     return '<button type="button" class="a2-gk-k '+e+'" style="--k:'+i+'" onclick="switchView(\'goals\')">'
-      +'<span class="a2-gk-h"><i class="a2-gk-per">'+(g.period==='week'?'Semaine':'Mois')+'</i>'+logo+'</span>'
-      +'<span class="a2-gk-an"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/>'
-        +(pct>0?'<circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+Math.round(pct)+'<small>%</small></b></span>'
+      +'<span class="a2-gk-h"><i class="a2-gk-per ap-badge">'+(g.period==='week'?'Semaine':'Mois')+'</i>'+logo+'</span>'
+      +an
       +'<span class="a2-gk-t">'+a2E(g.label||src.name)+'</span>'
       +'<span class="a2-gk-v"><b>'+f(val)+'</b> / '+f(tgt)+'</span>'
       +'<span class="a2-gk-r">'+(e==='ok'?a2Ico('check'):'')+reste+'</span></button>';
@@ -57059,9 +56843,9 @@ function a2ObjectifsHTML(data){
     try{cartes='<div class="obj-grille" id="obj-acc" data-casse="non">'+L.map(function(g,i){return objCarteHTML(objEtat(g),i)}).join('')+'</div>'}catch(e){console.warn('objectifs',e)}
   }
   var P=typeof goalPace==='function'?goalPace({period:'week',periodKey:periodKey('week')}):null;
-  return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'+a2PuFond('Objectifs')
-    +'<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</span>'
-      +'<h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2></div>'
+  return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'
+    +'<header class="a2-pu-h"><div><h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2>'
+      +'<p class="a2-pu-sous">'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</p></div>'
       +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
     +(cartes.indexOf('obj-acc')>0?cartes:'<div class="a2-gk-g">'+cartes+'</div>')
     +(P?'<p class="a2-gk-pace">'+a2Plur(P.left,'séance')+' restante'+(P.left>1?'s':'')+' cette semaine</p>':'')
@@ -58435,13 +58219,18 @@ function dscToast(t){
 /* ─── Le coffre-fort (vue « payout », nouveau design) ───
    Un seul hôte, #vt-host, dessiné par vtRendre (appelé par renderVault) :
      1. Le trésor : le cadran du coffre (les 12 derniers mois en aiguilles d'or,
-        l'objectif en anneau), les chiffres, la courbe du trésor cumulé et la
-        vitrine (un certificat par payout, avec son sceau de preuve).
-     2. Les compartiments : un coffre par prop firm — total, part du trésor,
+        l'objectif en anneau), les 12 derniers mois en grand, mois par mois, et
+        la bande des instruments ; puis la vitrine (un certificat par payout,
+        avec son sceau de preuve).
+     2. Les compartiments : une carte par prop firm — total, part du trésor,
         12 mois en barres, record, moyenne, dépensé chez elle, net, ×ROI,
         frais retenus, comptes payés, payouts justifiés.
      3. Les justificatifs : les documents du coffre, rangés par mois, en
         cartes (aperçu, firme, montant, date, payout relié).
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, les barres et les pistes sont
+   pleines, les tuiles d'icône grises portent un symbole façon SF Symbols, plus de liseré, de roue qui tourne, de numéro
+   en filigrane ni de frise (outils/apple/apple-ui.js : apProg, apBarres, apAnneau). La porte du coffre et la vitrine des
+   certificats ne bougent pas (choix de l'utilisateur).
    Les fonctions d'autrefois restent : handleVaultFiles, editDoc, delDoc,
    docToPayout, vaultGet/vaultPut. Les chiffres viennent de a2Donnees
    (accueil.js) : les mêmes que le trésor du tableau de bord. */
@@ -58455,20 +58244,30 @@ var VT_TH={};          // vignettes déjà faites (id → url)
 var VT_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var VT_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 function vtCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-/* Le rythme des payouts, en frise (choix de l'utilisateur : la barre grise « faisait tache ») : les derniers payouts
-   (8 au plus) posés à leur date sur une ligne qui va jusqu'à aujourd'hui ; le trait entre deux payouts, le pointillé
-   depuis le dernier. Vert profond pour le dessin (le vert pâle est réservé aux chiffres). */
+/* Un symbole façon SF Symbols (outils/apple/symboles.js), sinon le tracé d'autrefois (vtIco). */
+function vtSym(sf,n){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[sf]?jdSF(sf):vtIco(n||sf)}
+/* « 3 août » : le jour et le mois, sans l'année. */
+function vtJM(iso){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?'':d.getDate()+' '+A2_MOIS[d.getMonth()]}
+/* Le rythme des payouts (choix de l'utilisateur : la frise de points reliés « pas Apple ») : le chiffre dit l'écart moyen,
+   dessous les écarts entre les derniers payouts (10 au plus), du plus ancien au plus récent, en barres pleines grises —
+   un écart n'est ni un gain ni une perte. Partagé avec le trésor de l'accueil. */
 function vtRythmeHTML(pays,auj){
-  var L=(pays||[]).filter(function(p){return p&&/^\d{4}-\d{2}-\d{2}/.test(p.date||'')}).slice(-8);
-  if(L.length<2)return '';
-  var j=function(d){return new Date(String(d).slice(0,10)+'T12:00:00').getTime()};
-  var t0=j(L[0].date), t1=Math.max(j(auj||L[L.length-1].date),j(L[L.length-1].date)), sp=Math.max(1,t1-t0);
-  var x=function(d){return 3+(j(d)-t0)/sp*91};
-  var a=x(L[0].date), b=x(L[L.length-1].date);
-  return '<span class="vt-fr" aria-hidden="true"><i class="vt-fr-l" style="left:'+a.toFixed(1)+'%;width:'+(b-a).toFixed(1)+'%"></i>'
-    +(b<93.5?'<i class="vt-fr-d" style="left:'+b.toFixed(1)+'%;width:'+(94-b).toFixed(1)+'%"></i>':'')
-    +L.map(function(p,q){return '<b class="'+(q===L.length-1?'der':'')+'" style="left:'+x(p.date).toFixed(1)+'%;--q:'+q+'"></b>'}).join('')
-    +'<em></em></span>';
+  var L=(pays||[]).filter(function(p){return p&&/^\d{4}-\d{2}-\d{2}/.test(p.date||'')}).slice(-11);
+  if(L.length<2||typeof apBarres!=='function')return '';
+  var j=function(d){return new Date(String(d).slice(0,10)+'T12:00:00').getTime()}, E=[];
+  for(var i=1;i<L.length;i++){
+    var n=Math.max(0,Math.round((j(L[i].date)-j(L[i-1].date))/864e5));
+    E.push({v:Math.max(n,.35),t:'neu',tip:(n?n+' j':'Le même jour')+' · du '+vtJM(L[i-1].date)+' au '+vtJM(L[i].date)});
+  }
+  return '<span class="vt-ry">'+apBarres(E,{w:132,h:24,gap:3,max:9,r:2,gauche:true,lib:'Écarts entre les '+L.length+' derniers payouts'})+'</span>';
+}
+/* Une piste d'Apple (apProg) au pied d'une tuile : la part faite, pleine, sur une capsule opaque. */
+function vtPisteHTML(p,t){return typeof apProg==='function'?'<span class="vt-pg" aria-hidden="true">'+apProg(p,{t:t||'neu',h:6})+'</span>':''}
+/* Pour 1 $ investi : la piste (vert : rentabilisé, rouge : pas encore) et le repère gris du seuil de rentabilité (1 $). */
+function vtRoiHTML(roi){
+  if(!(roi>0)||typeof apProg!=='function')return '';
+  var mx=Math.max(2,roi*1.15);
+  return '<span class="vt-pg" aria-hidden="true">'+apProg(Math.min(roi,mx)/mx,{t:roi>=1?'pos':'neg',h:6})+'<u style="left:'+(1/mx*100).toFixed(1)+'%"></u></span>';
 }
 function vtIco(n){
   if(VT_IC2[n])return '<svg viewBox="0 0 24 24" aria-hidden="true">'+VT_IC2[n]+'</svg>';
@@ -58556,9 +58355,9 @@ function vtRendre(data,docs){
 function vtTresorHTML(D){
   var pays=D.pays, auj=D.auj, tot=D.tot;
   var tete='<header class="vt-h"><div><h2>Le trésor</h2><p>Chaque dollar sorti des prop firms, mois par mois.</p></div>'
-    +'<div class="vt-h-act"><button type="button" class="vt-b or" onclick="cpaOuvrir(\'rapide\',\'g\',\'pay\')">'+vtIco('plus')+'Payout</button></div></header>';
+    +'<div class="vt-h-act"><button type="button" class="vt-b or" onclick="cpaOuvrir(\'rapide\',\'g\',\'pay\')">'+vtSym('plus')+'Payout</button></div></header>';
   if(!pays.length)return '<section class="vt-s vt-tresor">'+tete
-    +'<div class="vt-vide"><span class="vt-vi">'+vtIco('cle')+'</span><b>Le coffre attend son premier payout</b>'
+    +'<div class="vt-vide"><span class="vt-vi">'+vtSym('lock_shield','cle')+'</span><b>Le coffre attend son premier payout</b>'
     +'<span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou ajoute-le ici : il prendra place dans le cadran, la vitrine et le compartiment de sa prop firm.</span></div></section>';
 
   var fin=auj.slice(0,7), mois=[];
@@ -58580,31 +58379,30 @@ function vtTresorHTML(D){
   var roi=D.deps>0?tot/D.deps:0;
   var frais=D.firmes.reduce(function(s,o){return s+o.frais},0);
   var just=pays.filter(function(p){return p.doc}).length;
-  var tuile=function(cls,ic,dt,dd,sub,tip,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre'+(tip?vtTip(tip):'')+'><dt><span class="vt-k-i">'+vtIco(ic)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
-  var roiMx=Math.max(2,roi*1.15), ecL=ecarts.slice(-10), ecMx=Math.max(1,...ecL);
+  // Une tuile : la tuile d'icône grise et son symbole, le libellé, le chiffre, la précision, puis la piste ou les barres.
+  var tuile=function(cls,sf,ic,dt,dd,sub,tip,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre'+(tip?vtTip(tip):'')+'><dt><span class="vt-k-i">'+vtSym(sf,ic)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
   var chiffres='<dl class="vt-ks">'
-    +tuile('','moy','Moyenne','<b class="vt-compte" data-v="'+(tot/pays.length).toFixed(2)+'">'+a2M(tot/pays.length)+'</b>','par payout')
-    +tuile('rec','etoile','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
-    +tuile('','dernier','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',vtRythmeHTML(pays,auj))
-    +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
-      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'',
-      roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')
-    +tuile('preuve','sceau','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
+    +tuile('','sum','moy','Moyenne','<b class="vt-compte" data-v="'+(tot/pays.length).toFixed(2)+'">'+a2M(tot/pays.length)+'</b>','par payout')
+    +tuile('record','star','etoile','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
+    +tuile('','calendar_today','dernier','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +tuile('rythme','hourglass','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',vtRythmeHTML(pays,auj))
+    +tuile('roi '+(roi>=1?'ok':'ko'),'money_dollar_circle','roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
+      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'',vtRoiHTML(roi))
+    +tuile('preuve','checkmark_seal','sceau','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
       'Un payout est justifié quand un document du coffre lui est relié, ou qu’un certificat de la même prop firm porte le même montant.',
-      '<span class="vt-jg j" aria-hidden="true"><i style="--l:'+(pays.length?just/pays.length*100:0).toFixed(1)+'%"></i></span>')
+      vtPisteHTML(pays.length?just/pays.length:0,'neu'))
     +'</dl>';
 
   // ── Le haut du pupitre : les 12 mois en grand, ce mois-ci, mois par mois ──
   var dlt=ceMois-avant;
-  var grand='<div class="vt-tr-g"><span class="vt-tr-lab"><i class="vt-live"></i>Les 12 derniers mois</span>'
+  var grand='<div class="vt-tr-g"><span class="vt-tr-lab">Les 12 derniers mois</span>'
     +'<b class="vt-tr-n vt-compte" data-v="'+an.toFixed(2)+'">'+a2M(an)+'</b>'
     +'<span class="vt-tr-s">'+a2Plur(mois.reduce(function(s,k){return s+parMois[k].n},0),'payout')+' · ce mois-ci <b>'+a2M(ceMois)+'</b>'
       +(avant||ceMois?' <i class="'+(dlt>=0?'up':'dn')+'">'+(dlt>=0?'▲ ':'▼ ')+a2M(Math.abs(dlt))+'</i> <small>vs mois dernier</small>':'')+'</span></div>';
   var courbe=vtMoisHTML(pays,auj);
 
+  // Le mot géant reste, une fois par page, dans ce pupitre du haut ; plus de sol, de halo ni de faisceau.
   return '<section class="vt-s vt-tresor vt-salle" data-carre>'
-    +'<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
     +'<span class="vt-s-mot" aria-hidden="true">Coffre</span>'+tete
     +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+grand+courbe+'</div></div>'+chiffres+'</section>';
 }
@@ -58684,7 +58482,9 @@ function vtCadranHTML(D,tipFn){
 
   return cadran;
 }
-/* ─── Mois par mois : les 12 derniers mois en fines barres d'or, au style du rail de la comptabilité ─── */
+/* ─── Mois par mois : les 12 derniers mois en barres pleines (un payout est un gain : vert), au style du rail de la
+   comptabilité. Le meilleur mois n'est plus encadré (choix de l'utilisateur : « faut changer ») : son montant passe en
+   gras et une petite étiquette grise le dit (.vt-mb.max) ; la ligne de zéro est un filet plein, d'un bout à l'autre. ─── */
 function vtMoisHTML(pays,auj){
   var fin=auj.slice(0,7), mois=[];for(var i=11;i>=0;i--)mois.push(vtMoinsMois(fin,i));
   var pm={};mois.forEach(function(k){pm[k]={s:0,n:0}});
@@ -58693,11 +58493,14 @@ function vtMoisHTML(pays,auj){
   var top=mois.reduce(function(b,k){return !b||pm[k].s>pm[b].s?k:b},null);
   var an=mois.reduce(function(s,k){return s+pm[k].s},0), actifs=mois.filter(function(k){return pm[k].s>0}).length;
   var col=mois.map(function(k,i){
-    var o=pm[k], mm=+k.slice(5,7)-1, y=k.slice(0,4), h=o.s>0?Math.max(6,o.s/mx*100):0;
-    return '<button type="button" class="vt-mb'+(k===fin?' auj':'')+(k===top&&o.s>0?' top':'')+(o.s>0?'':' vide')+'" style="--i:'+i+'" onclick="selectMonth(\''+k+'\');switchView(\'compta-mensuel\')"'
-      +vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===top&&o.s>0?'<em>Ton meilleur mois</em>':'')+'<em>Clique pour ouvrir le mois dans la comptabilité</em>')+'>'
+    var o=pm[k], mm=+k.slice(5,7)-1, y=k.slice(0,4), h=o.s>0?Math.max(6,o.s/mx*100):0, max=k===top&&o.s>0;
+    // l'étiquette du meilleur mois ne sort jamais du rail : collée à gauche au début, à droite à la fin
+    var bord=i<=1?' g':i>=10?' d':'';
+    return '<button type="button" class="vt-mb'+(k===fin?' auj':'')+(max?' max':'')+(o.s>0?'':' vide')+'" style="--i:'+i+'" onclick="selectMonth(\''+k+'\');switchView(\'compta-mensuel\')"'
+      +vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(max?'<em>Ton meilleur mois</em>':'')+'<em>Clique pour ouvrir le mois dans la comptabilité</em>')+'>'
+      +'<span class="vt-mb-t">'+(max?'<em class="'+bord.trim()+'">Meilleur</em>':'')+'</span>'
       +'<span class="vt-mb-v">'+(o.s>0?a2K(o.s):'')+'</span>'
-      +'<span class="vt-mb-g"><i style="height:'+h.toFixed(1)+'%"></i></span>'
+      +'<span class="vt-mb-g">'+(h?'<i style="height:'+h.toFixed(1)+'%"></i>':'')+'</span>'
       +'<span class="vt-mb-l">'+A2_MOIS[mm].replace('.','')+'</span>'
       +'<span class="vt-mb-y">'+(mm===0||i===0?y:'')+'</span></button>';
   }).join('');
@@ -58745,29 +58548,32 @@ function vtVitrineHTML(D,data){
 }
 function vtVitrine(s){var r=document.querySelector('#vt-host .vt-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 
-/* ─── 2. Les compartiments : un coffre par prop firm ─── */
+/* ─── 2. Les compartiments : une carte par prop firm ───
+   Au style d'Apple (choix de l'utilisateur : « ça aussi faut changer ») : plus de liseré à la couleur de la firme, de roue
+   qui tourne, de numéro en filigrane ni de plaque « Compartiment n° » — le logo tel quel, le nom, la part du trésor en
+   pastille grise, le total en vert (un gain), les 12 mois en barres pleines vertes, la grille des chiffres (le net en
+   vert ou en rouge), les comptes payés et la part justifiée en piste grise. */
 function vtFirmesHTML(D){
   if(!D.firmes.length)return '';
   var fin=D.auj.slice(0,7), mois=[];for(var i=11;i>=0;i--)mois.push(vtMoinsMois(fin,i));
   var cartes=D.firmes.map(function(o,i){
-    var coul=window.jdFirmeCouleur?jdFirmeCouleur(a2FirmeTxt(o.f)):'#D4AF37';
     var pm={};o.pays.forEach(function(p){var k=p.date.slice(0,7);pm[k]=(pm[k]||0)+p.v});
     var mx=Math.max.apply(null,mois.map(function(k){return pm[k]||0}).concat([1]));
+    // une colonne par mois (la bulle sur toute la hauteur), la barre au pied ; un mois sans payout n'a pas de barre
     var barres=mois.map(function(k){var v=pm[k]||0, mm=+k.slice(5,7)-1;
-      return '<i style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(1)+'%"'+(v?'':' class="z"')+vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+k.slice(0,4)+'</b></div><div>'+(v?a2M(v):'Aucun payout')+'</div>')+'></i>'}).join('');
+      return '<span class="vt-cp-c'+(v?'':' z')+'"'+vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+k.slice(0,4)+'</b></div><div>'+(v?a2M(v):'Aucun payout')+'</div>')+'>'
+        +(v?'<i style="--h:'+Math.max(8,v/mx*100).toFixed(1)+'%"></i>':'')+'</span>'}).join('');
     var rec=o.pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=o.pays[o.pays.length-1];
     var net=o.s-o.dep, roi=o.dep>0?o.s/o.dep:0;
     var cpt=Object.keys(o.comptes).sort(function(a,b){return o.comptes[b]-o.comptes[a]});
     var part=D.tot?Math.round(o.s/D.tot*100):0;
-    var ring=o.n?o.just/o.n:0;
     var k=function(dt,dd,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><dt>'+dt+'</dt><dd>'+dd+'</dd></div>'};
-    return '<article class="vt-cp" style="--fc:'+coul+';--d:'+(i*60)+'ms;--r:'+i+'">'
-      +'<span class="vt-cp-rg" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'
-      +'<svg class="vt-cp-porte" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="9"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M8.7 31.3l4.2-4.2M27.1 12.9l4.2-4.2"/></svg>'
-      +'<div class="vt-cp-plaque"><span>Compartiment n° '+String(i+1).padStart(2,'0')+'</span><em'+vtTip('<div>'+part+' % de tout le trésor</div>')+'>'+part+' %</em></div>'
-      +'<div class="vt-cp-id">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')+'<div><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+' · dernier le '+a2Jour(der.date)+'</span></div></div>'
-      +'<div class="vt-cp-tot"><b class="vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b><span>encaissés</span></div>'
-      +'<div class="vt-cp-bar" data-carre role="img" aria-label="Payouts des 12 derniers mois">'+barres+'</div>'
+    return '<article class="vt-cp" style="--d:'+(i*60)+'ms;--r:'+i+'">'
+      +'<header class="vt-cp-id">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
+        +'<div><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+' · dernier le '+a2Jour(der.date)+'</span></div></header>'
+      +'<div class="vt-cp-tot"><b class="vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b><span>encaissés</span>'
+        +'<span class="vt-cp-part ap-badge"'+vtTip('<div>'+part+' % de tout le trésor</div>')+'>'+part+' % du trésor</span></div>'
+      +'<div class="vt-cp-mo" data-carre role="img" aria-label="Payouts des 12 derniers mois">'+barres+'</div>'
       +'<dl class="vt-cp-k">'
         +k('Record',a2M(rec.v))
         +k('Moyenne',a2M(o.s/o.n))
@@ -58778,7 +58584,8 @@ function vtFirmesHTML(D){
       +'</dl>'
       +'<footer class="vt-cp-f">'
         +'<div class="vt-cp-cpt">'+(cpt.length?cpt.slice(0,3).map(function(c){return '<span>'+a2E(c)+(o.comptes[c]>1?' <i>×'+o.comptes[c]+'</i>':'')+'</span>'}).join('')+(cpt.length>3?'<span class="plus">+'+(cpt.length-3)+'</span>':''):'<span class="vide">Compte non précisé</span>')+'</div>'
-        +'<div class="vt-cp-j"'+vtTip('<div>'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve dans le coffre</div>')+'><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/>'+(ring>0?'<circle cx="18" cy="18" r="15" class="v" pathLength="100" stroke-dasharray="'+(ring*100).toFixed(1)+' 100" transform="rotate(-90 18 18)"/>':'')+'</svg><span>'+o.just+'/'+o.n+'</span></div>'
+        +'<div class="vt-cp-j"'+vtTip('<div>'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve dans le coffre</div>')+'>'
+          +'<span class="vt-cp-jt"><b>'+o.just+'</b>/'+o.n+' justifié'+(o.just>1?'s':'')+'</span>'+vtPisteHTML(o.n?o.just/o.n:0,'neu')+'</div>'
       +'</footer></article>';
   }).join('');
   return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ce qu’elle t’a versé, ce qu’elle t’a coûté, et ce qui est justifié.</p></div></header>'
@@ -58789,8 +58596,9 @@ function vtFirmesHTML(D){
 function vtDocsHTML(D,docs){
   var total=docs.filter(function(d){return d.doc!=='facture'}).reduce(function(s,d){return s+(Number(d.amount)||0)},0);
   var bytes=docs.reduce(function(s,d){return s+(d.size||0)},0);
+  // La zone de dépôt (la seule bordure en pointillés permise) ; plus de fente animée (choix de l'utilisateur : rien qui tourne en boucle).
   var ajout='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-fente" aria-hidden="true"><i></i><u></u></span><span class="vt-depot-i">'+vtIco('depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
+    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
   var groupes={}, ordre=[];
   docs.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
   var cartes=function(l){return l.map(function(d){
@@ -58798,12 +58606,12 @@ function vtDocsHTML(D,docs){
     var id=a2E(d.id);
     return '<article class="vt-doc'+(fac?' fac':'')+'" data-id="'+id+'">'
       +'<div class="vt-th" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')">'
-        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+vtIco(pdf?'pdf':'image')+'<em>'+(pdf?'PDF':'Image')+'</em></span>')
-        +'<span class="vt-ty'+(fac?' fac':p?' ok':'')+'">'+(fac?'Facture':p?vtIco('sceau')+'Preuve':'Justificatif')+'</span>'
+        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'<em>'+(pdf?'PDF':'Image')+'</em></span>')
+        +'<span class="vt-ty'+(fac?' fac':p?' preuve':'')+'">'+(fac?'Facture':p?vtSym('checkmark_seal','sceau')+'Preuve':'Justificatif')+'</span>'
         +'<div class="vt-acts" onclick="event.stopPropagation()">'
-          +'<button type="button" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtIco('oeil')+'</button>'
-          +(fac?'':'<button type="button" onclick="docToPayout(\''+id+'\')" aria-label="Créer la ligne dans le registre" data-tip="Créer la ligne dans le registre des payouts">'+vtIco('registre')+'</button>')
-          +'<button type="button" class="ko" onclick="delDoc(\''+id+'\')" aria-label="Supprimer" data-tip="Supprimer">'+vtIco('poub')+'</button>'
+          +'<button type="button" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
+          +(fac?'':'<button type="button" onclick="docToPayout(\''+id+'\')" aria-label="Créer la ligne dans le registre" data-tip="Créer la ligne dans le registre des payouts">'+vtSym('list_bullet','registre')+'</button>')
+          +'<button type="button" class="ko" onclick="delDoc(\''+id+'\')" aria-label="Supprimer" data-tip="Supprimer">'+vtSym('trash','poub')+'</button>'
         +'</div></div>'
       +'<div class="vt-db">'
         +'<div class="vt-df"><span class="vt-dlg">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')+'</span>'
@@ -58811,7 +58619,7 @@ function vtDocsHTML(D,docs){
         +'<div class="vt-dm"><label class="vt-amt"><span>$</span><input class="vt-in num" type="number" step="0.01" value="'+(Number(d.amount)||'')+'" placeholder="0" aria-label="Montant" onchange="editDoc(\''+id+'\',\'amount\',this.value,this)"/></label>'
           +'<input class="vt-in vt-date" type="date" value="'+a2E(d.date)+'" aria-label="Date" onchange="editDoc(\''+id+'\',\'date\',this.value,this)"/></div>'
         +'<div class="vt-dn"><span>'+a2E(d.name)+'</span><em>'+vtTaille(d.size)+'</em></div>'
-        +(p?'<div class="vt-lien">'+vtIco('sceau')+'<span>Payout du '+a2Jour(p.date)+(p.c?' · '+a2E(p.c):'')+'</span></div>':'')
+        +(p?'<div class="vt-lien">'+vtSym('checkmark_seal','sceau')+'<span>Payout du '+a2Jour(p.date)+(p.c?' · '+a2E(p.c):'')+'</span></div>':'')
       +'</div></article>';
   }).join('')};
   var corps=ordre.map(function(k,i){
@@ -58823,7 +58631,7 @@ function vtDocsHTML(D,docs){
   if(!docs.length)corps='<div class="vt-dg">'+ajout+'<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout et tes preuves de virement : chacun se relie tout seul au payout de la même firme et du même montant.</span></div></div>';
   return '<section class="vt-s vt-docs"><header class="vt-h"><div><h2>Les justificatifs</h2><p>'
     +(docs.length?a2Plur(docs.length,'document')+' · '+a2M(total)+' justifiés · '+vtTaille(bytes)+' sur cet appareil':'Les preuves de tes payouts, gardées sur cet appareil.')+'</p></div>'
-    +'<div class="vt-h-act"><button type="button" class="vt-b" onclick="document.getElementById(\'vault-file\').click()">'+vtIco('depot')+'Ajouter</button></div></header>'
+    +'<div class="vt-h-act"><button type="button" class="vt-b" onclick="document.getElementById(\'vault-file\').click()">'+vtSym('tray_arrow_down','depot')+'Ajouter</button></div></header>'
     +corps+'</section>';
 }
 
@@ -58876,10 +58684,10 @@ async function vtOuvrir(id){
   var url=URL.createObjectURL(blob), pdf=blob.type==='application/pdf'||/\.pdf$/i.test((d&&d.name)||'');
   var ov=document.createElement('div');ov.className='vt-vue';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('data-casse','non');
   ov.innerHTML='<div class="vt-vue-p">'
-    +'<header>'+(d&&d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'<span class="vt-vue-i">'+vtIco(pdf?'pdf':'image')+'</span>')
+    +'<header>'+(d&&d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'<span class="vt-vue-i">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')
       +'<div><b>'+a2E(d?d.name:'Document')+'</b><span>'+(d?[d.propfirm?a2FirmeTxt(d.propfirm):'',Number(d.amount)?a2M(d.amount):'',d.date?vtJourLong(d.date):''].filter(Boolean).map(a2E).join(' · '):'')+'</span></div>'
-      +'<a class="vt-b" href="'+url+'" download="'+a2E(d?d.name:'document')+'">'+vtIco('telecharger')+'Télécharger</a>'
-      +'<button type="button" class="vt-vue-x" aria-label="Fermer">'+vtIco('fermer')+'</button></header>'
+      +'<a class="vt-b" href="'+url+'" download="'+a2E(d?d.name:'document')+'">'+vtSym('arrow_down_to_line','telecharger')+'Télécharger</a>'
+      +'<button type="button" class="vt-vue-x" aria-label="Fermer">'+vtSym('xmark','fermer')+'</button></header>'
     +'<div class="vt-vue-c">'+(pdf?'<iframe src="'+url+'" title="'+a2E(d?d.name:'PDF')+'"></iframe>':'<img src="'+url+'" alt="'+a2E(d?d.name:'')+'"/>')+'</div></div>';
   var fermer=function(){document.removeEventListener('keydown',touche,true);ov.classList.remove('on');setTimeout(function(){ov.remove();URL.revokeObjectURL(url)},220)};
   var touche=function(e){if(e.key==='Escape'){e.stopPropagation();fermer()}};
@@ -58889,13 +58697,12 @@ async function vtOuvrir(id){
   requestAnimationFrame(function(){ov.classList.add('on');var x=ov.querySelector('.vt-vue-x');if(x)x.focus()});
 }
 
-/* Le pupitre suit la souris ; compartiments et certificats s'inclinent vers elle, avec un projecteur. */
+/* Les certificats de la vitrine suivent la souris (leur reflet) ; plus de halo dans le pupitre ni de compartiment qui
+   s'incline (le style d'Apple : aucun décor qui suit la souris). Appelé aussi par l'accueil (acc2Rendre). */
 function vtLier(h){
   if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  var t=h.querySelector('.vt-salle');
-  if(t)t.onpointermove=function(e){var q=t.getBoundingClientRect();t.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));t.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
-  h.querySelectorAll('.vt-cp,.vt-vits .vt-ce').forEach(function(c){
-    var f=c.classList.contains('vt-cp')?[7,9]:[10,14];
+  h.querySelectorAll('.vt-vits .vt-ce').forEach(function(c){
+    var f=[10,14];
     c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
       c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
       c.style.setProperty('--rx',((.5-py)*f[0]).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*f[1]).toFixed(2)+'deg')};
