@@ -111,7 +111,7 @@ for(const [nom,js] of etats){
       const txt=ownTxt(e);
       // texte vert / rouge sans chiffre
       const c=prem(s.color);
-      if(txt&&c&&(c.t==='v'||c.t==='r')&&c.a>.5&&!ctrl&&!(/^[+−\-]?[$€%]?$/.test(txt)&&/\d/.test((e.parentElement||e).textContent||''))){if(c.t==='v'?!GAIN.test(txt):!PERTE.test(txt))note('accent',e,'texte '+(c.t==='v'?'vert':'rouge')+' sans chiffre',txt)}
+      if(txt&&c&&(c.t==='v'||c.t==='r')&&c.a>.5&&!ctrl&&!(/^[+−\-]?[$€%.,\u202f\s]?$/.test(txt)&&/\d/.test((e.parentElement||e).textContent||''))){if(c.t==='v'?!GAIN.test(txt):!PERTE.test(txt))note('accent',e,'texte '+(c.t==='v'?'vert':'rouge')+' sans chiffre',txt)}
       // bordures
       const bords=['Top','Right','Bottom','Left'].map(k=>{const w=parseFloat(s['border'+k+'Width'])||0;const x=w>=.8&&s['border'+k+'Style']!=='none'?prem(s['border'+k+'Color']):null;return x&&x.t&&x.a>=.25?{k,w,x,st:s['border'+k+'Style']}:null});
       const nb=bords.filter(Boolean);
@@ -136,7 +136,7 @@ for(const [nom,js] of etats){
       if(bg&&bg.t&&bg.a>=.06&&!ctrl){
         const rond=Math.abs(q.width-q.height)<2&&q.width<=14&&parseFloat(s.borderTopLeftRadius)>=q.width*.35;
         const plein=!(e.textContent||'').trim()&&!e.querySelector('svg,img');
-        if(rond&&(bg.t==='v'||bg.t==='r'))note('accent',e,'point '+(bg.t==='v'?'vert':'rouge')+' (état)','');
+        if(rond&&(bg.t==='v'||bg.t==='r')){if(!e.closest('.cpt-cv,.cpd-plot,.cpd-courbe,.ap-sp,.ap-br'))note('accent',e,'point '+(bg.t==='v'?'vert':'rouge')+' (état)','')}   // le point d'une courbe dit le gain ou la perte de sa valeur
         else if(plein&&(q.width<=34||q.height<=34)){if(bg.a<.88)note('translucide',e,(bg.t==='c'?'barre colorée':'barre '+(bg.t==='v'?'verte':'rouge'))+' translucide '+bg.a.toFixed(2),'')}
         else if((bg.t==='v'||bg.t==='r')&&q.width>14){
           // l'étiquette pleine d'une valeur (la dernière valeur d'une courbe, façon Bourse) : un chiffre blanc sur le vert d'un gain

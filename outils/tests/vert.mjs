@@ -238,7 +238,7 @@ for(const [nom,js] of etats){
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
         return {w:Math.min(r,g,b)>=196&&Math.max(r,g,b)-Math.min(r,g,b)<=34,a}});
       const exB=exclu+',.jd-flogo,img,.cpt-lg,.a2-lg,.cm-av,.sf-av,.hud-stat,#hud-moi-b,.v2-tk,.jd-cal,#view-admin,.jdk,.v2-aide,.cpb-doc,#vc-ov,.vc,.mt-tv,.tradingview-widget-container,input,textarea,select,.cpd-yt'
-        +',.st2-pr-v svg,.hud-brand,.seal,.cpt-md-t,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.eq-lock-i,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
+        +',.st2-pr-v svg,.hud-brand,.seal,.cpt-md-t,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.mt-sw,.cm-sw-t,.ob-sw,.cpf-tgl,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.eq-lock-i,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
       const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
       const note=(e,k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
       document.querySelectorAll('body *').forEach(e=>{
@@ -351,6 +351,7 @@ for(const [nom,js] of etats){
       if(q.width<16&&q.height<16)return;               // un point, un halo : un repère, pas un anneau
       if(e.closest('#eq .eq-roue'))return;              // la roue de l'équation : ses niveaux rouge / ambre / vert (la règle de l'équation)
       if(e.closest('.ap-an'))return;                    // l'anneau d'Activité d'Apple (apAnneau) : un gain en vert plein, c'est sa règle
+      if(e.closest('#view-comparateur .cpf-ring,#view-comparateur .cpf-rc,.cpx-ov .cpf-ring,.cpx-ov .cpf-rc'))return;   // la note du comparateur : l'anneau plein d'une bonne note (style Apple)
       const svg=e.ownerSVGElement||e.closest('svg');const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [trait '+Math.round(w)+' px]';
       o[key]=(o[key]||0)+1;if(!ech[key])ech[key]={w:Math.round(q.width),h:Math.round(q.height),trait:+w.toFixed(1),op:+op.toFixed(2),stroke:s.stroke}});
     return {o,ech}},[ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND,NOIR]);
