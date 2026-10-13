@@ -234,8 +234,9 @@ html.v2 :is(#soc-host,#wow-cine) .sg.sg-com::before{display:none!important}
 html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-sym{color:#fff!important;background:#2C2C2E!important;box-shadow:none!important}
 html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-pied em a:hover{color:#fff!important;border-bottom-color:rgba(255,255,255,.5)!important}
 #soc-host .cc .rp-block .sc-repli{margin:0;border-radius:18px}
-/* l'état du graphique (« tracé simplifié ») est une information, pas une perte : en gris ; l'ancien tracé en traits pleins */
-html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-etat.ko{color:rgba(235,235,245,.6)!important}
+/* l'état du graphique (« tracé simplifié », « affiché en 5m ») est une information, ni une perte ni une action : en gris ;
+   l'ancien tracé en traits pleins */
+html.v2 :is(#soc-host,#wow-cine) .sg.sg-com :is(.sg-etat.ko,.sg-etat.info){color:rgba(235,235,245,.6)!important}
 :is(#soc-host,#wow-cine) .sc-repli .tv-plot svg line[opacity]{opacity:1}
 
 /* Les trades sous le graphique */

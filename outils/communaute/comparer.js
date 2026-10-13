@@ -616,7 +616,7 @@ function ccCineTouche(e){
   }
 }
 
-/* ═══ Les vraies bougies : la bulle dit les copies, une étiquette « ×N » les marque ═══ */
+/* ═══ Les vraies bougies : la bulle dit les copies (plus d'étiquette « ×N » sur le graphique) ═══ */
 async function scMonter(el){
   var id=el.dataset.sgc, iso=el.dataset.iso, E=rpEtat[id];
   if(!E||!E.l||!E.l.length)return;
