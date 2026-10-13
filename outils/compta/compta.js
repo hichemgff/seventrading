@@ -502,7 +502,7 @@ function cpCodeHTML(B){
   return '<div class="cp-code" aria-hidden="true">'+B.b.map(function(x,i){
     return '<i data-k="'+x.k+'" style="--q:'+i+'"><b class="in" style="--h:'+(x.p?Math.max(5,x.p/mx*100):0).toFixed(0)+'%"></b><b class="out" style="--h:'+(x.d?Math.max(5,x.d/mx*100):0).toFixed(0)+'%"></b></i>'}).join('')+'</div>';
 }
-/* Les liens : survoler la courbe ou une barre allume la colonne ; les cartes des firmes suivent la souris. */
+/* Les liens : survoler la courbe ou une barre allume la colonne (la carte d'une firme ne suit plus la souris). */
 function cpLier(host){
   var allume=function(k,on){if(k)host.querySelectorAll('.cp-salle [data-k="'+k+'"]').forEach(function(e){e.classList.toggle('lie',on)})};
   var cour=null, poser=function(k){if(cour===k)return;allume(cour,false);cour=k;allume(k,true)};
