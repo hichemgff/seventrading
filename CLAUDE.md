@@ -131,8 +131,8 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   blanc, un **trait de lumière verte** qui en fait le tour (`.ab-run`), le **taureau Minotor** (`--au-logo`, le boss
   c'est le Minotaure) dans un disque noir qui respire, un arc vert qui tourne autour (`.ab-ring`), « BOSS » en blanc,
   la **barre de la dernière ligne droite** (`.ab-hp`, `--pr` = avancement, vert plein, crans de 10 %, point de tête qui
-  pulse) avec **le coup de la dernière séance** (`--coup`, vert pâle qui flashe), le reste en vert ; carte au liseré
-  vert et au halo qui respire, anneau de la carte en vert ; le niveau (50 / 75 / 90 %, `niv-N`, I à III dans la
+  pulse) avec **le coup de la dernière séance** (`--coup`, vert pâle qui flashe), le reste en vert ; la carte, elle, n'a ni liseré ni halo (style d'Apple : `comptes.css` lui rend le filet du verre et coupe `ab-halo` de
+  `v4.css`), sa médaille garde le ton du compte ; le niveau (50 / 75 / 90 %, `niv-N`, I à III dans la
   bulle) accélère tout (`--ab-t`). Test : `cycle.mjs`.
   **Payé avec le solde** (`payerAvecSolde`, choix de l'utilisateur : « j'ai payé le compte du 09/10 avec l'argent de mon
   solde ») : un achat réglé avec l'argent d'un financé (un compte, un reset…) — bouton de la plaque Retraits et menu ⋯ —
@@ -2000,8 +2000,8 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   règle chiffrée : canal vert × opacité ≤ 124 (`#30D158` jusqu'à 59 %) ; jamais de `#30D158` plein ni d'aplat vert. Matières : la carte
   certificat (fond noir, lueur verte dans le coin, liseré `--ve` : `--vc-f` / `--vc-b`) et la barre au trait (un trait net
   `--vb-t` autour d'un fond à peine teinté `--vb-f`) ; rouge `--rc-*` / `--rb-*` (`#FF453A` : en transparence sur les éléments, plein en texte).
-- Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitres des
-  comptes, de la comptabilité (point « en direct », courbe, ses points, son aire).
+- Un module dont le ton colore ses chiffres (`--t`, pâle) a un second ton pour ses éléments (`--te`, profond) : pupitre de
+  la comptabilité (point « en direct », courbe, ses points, son aire).
 - **Sur un fond vert sombre, le contenu est blanc** (quatrième demande : « quand il y a le fond vert sombre, pas besoin de
   mettre le texte ou l'icône en vert aussi — mets-le en blanc pour que ça ressorte mieux, sinon ça fait trop de vert ») :
   pastilles et étiquettes du certificat, tuiles d'icône, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
@@ -2114,8 +2114,15 @@ d'entonnoir. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats
 ### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
 
 Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », puis « même la page challenge,
-financé, live » et « le détail, beaucoup visuel, avec des animations ») ; style choisi : **instrument de bord +
-salle de contrôle** ; cartes gardées à 320 × 599 ; **une seule action visible, le reste dans un menu ⋯**.
+financé, live » et « le détail, beaucoup visuel, avec des animations ») ; cartes gardées à 320 × 599 ; **une seule action
+visible, le reste dans un menu ⋯**. **Au style d'Apple** depuis le 13 octobre 2026 (chantier du style Apple) : le verre sombre
+des cartes, **sans liseré, lueur, bordure verte ni mot géant dans une carte** ; les anneaux, pistes et barres du socle
+(`apAnneau`, `apProg`, `apBarres` d'`outils/apple/apple-ui.js`), pleins et opaques ; les états en pastilles `.ap-badge`
+(`cptBadge(texte, ton, classe)` : `pos` vert, `neg` rouge, sinon gris) ; **le vert et le rouge ne disent qu'un gain et une
+perte — la phase n'est plus une couleur** (Financé n'est plus vert ni Live violet : la pastille grise de la phase suffit) ;
+un seul mot géant par pupitre (le nom de la page ; la taille du compte sur la fiche), en lettres pleines discrètes
+d'`apple.css`. Plus de sol en perspective, de halo qui suit la souris, de faisceau, de point « en direct » ni de cadran à
+graduations (`cptCadranHTML`, `cptPisteHTML`, `cptSalleLier`, `cptFicheLier` retirés).
 Fichiers : `comptes.js` / `comptes.css` (la page, les cartes, la liste, le menu) et `fiche.js` / `fiche.css` (la fiche),
 injectés par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code en dernier). Dans le nouveau
 design, `renderAccounts` et `carteCompte` d'`index.html` sont remplacés (`cptRendre`, `cptCarteHTML` ; l'ancien thème
@@ -2125,69 +2132,90 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
 - **Un compte** (`cptEtat`) : les calculs de la carte d'origine — objectif du challenge, cycle du financé
   (`fundedCycle` : buffer → payout n°N → disponible, Apex), mode boss (50 % → 100 %, niveaux 1-3, « Payout dans $X »),
   drawdown **seulement à l'essai** (`ESSAI_DD`), carnet (`tvStats`), dernière séance, financé né d'un challenge validé
-  (`sourceChallengeName` → « Voir le financé »), ton : vert en gain, rouge en perte, violet live, gris cramé (`t-pos`…),
-  **orange à l'équilibre** (`t-nul` : P&L nul après des séances) et **neutre** pour un compte qui n'a pas encore tradé
-  (`t-vide` : chiffre blanc, éléments au vert profond ; aussi le pupitre des financés sans payout retiré).
+  (`sourceChallengeName` → « Voir le financé »), ton (`E.ton`, lu sur le grand chiffre : le gain encore dans le compte d'un financé / live, le P&L d'un challenge) :
+  vert en gain (`t-pos`, aussi un challenge validé), rouge en perte (`t-neg`), gris cramé (`t-off`), **orange à l'équilibre**
+  (`t-nul` : P&L nul après des séances) et **neutre** pour un compte qui n'a pas encore tradé (`t-vide` : chiffre blanc,
+  médaille grise ; aussi le pupitre des financés sans payout retiré) ; plus de `t-li` : un live se lit à son gain, comme un
+  financé. Le ton ne colore que la médaille, la courbe et les chiffres : la carte reste neutre.
   Classes de signe `hausse` / `baisse` (jamais `.pos` / `.neg` : règles globales en `!important`).
-- **La page** : la barre de phase d'avant, puis **le pupitre** `#cpt-salle` (mot de la page géant en contour, sol en
-  perspective, halo qui suit la souris, « Ajouter un compte » en verre doré et « Lier des comptes » ; challenges : P&L
-  des challenges en cours ; financés / live : payouts retirés ; **la course** `cptCourseHTML` — chaque compte en cours
-  posé à son avancement (logo cerclé de son ton, couloirs `cptLargPiste` pour ne pas se chevaucher, zone « Mode boss »
-  de 50 à 100 %, clic = la fiche) ; cinq instruments : réussite / en cours / validés / cramés / reste à faire, ou
-  retirable / payouts prêts / en cours / payés / cramés) ; sans aucun compte, le pupitre dit quoi faire et la barre se
-  cache. Dans la course, « Mode boss » a sa propre rangée (les pions ne la touchent plus) et le logo d'un pion reste un
-  rond de 20 px (`flex:0 0 20px` : il s'étirait en ovale). **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme,
-  « 50K »), Afficher (Tous, En cours, Validés — challenges seulement —, Cramés, Payout), Grouper (Mois, Semaine,
-  Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections** (`.acc-grp.cpt-sec`) : l'en-tête est
-  **une plaque de verre** (`cptSecTeteHTML`, choix de l'utilisateur : « ça faut me le styliser ») — liseré du haut et lueur
-  de coin au ton de son P&L (`pos` / `neg` / `nul` orange), nom et « N comptes », **anneau des issues** (`.cpt-sec-an` :
-  validés — payés pour un financé — en vert, cramés en rouge, et le taux), états en pastilles à point, accordés (« 1 cramé » ;
-  « N en mode boss », « à valider » dans « En cours »), **la bande des comptes en histogramme** autour de zéro (`.cpt-sec-b` :
-  une barre pleine par compte, gain au-dessus, perte en dessous, zéro en orange, bulle `data-tip`, barres plus larges
-  quand il y a peu de comptes `--bw`, qui poussent à l'arrivée), puis « P&L du mois » à droite.
-  États vides en français. L'arrivée (`cptAnimer` : cadrans, courbes, chiffres) seulement en changeant de page ou de
+- **La page** : la barre de phase d'avant, puis **le pupitre** `#cpt-salle` (verre du site ; le nom de la page en mot géant,
+  le seul de la page ; « Ajouter un compte » en capsule teintée d'or et « Lier des comptes » en verre ; challenges : P&L des
+  challenges en cours ; financés / live : payouts retirés ; le grand chiffre en vert / rouge / orange, blanc à zéro ; **la
+  course** `cptCourseHTML` — chaque compte en cours posé à son avancement : son logo dans un rond gris (plus de cercle au ton
+  du compte ; logo de 20 px, `flex:0 0 20px`), une tige grise, couloirs `cptLargPiste` pour ne pas se chevaucher, piste
+  opaque, repères gris 0 / 25 / 50 / 75 % et l'objectif (ou le payout), zone « Mode boss » grise de 50 à 100 % sur sa propre
+  rangée, clic = la fiche ; cinq instruments à filets : **Réussite** en `apAnneau` (validés en vert, cramés en rouge) / en
+  cours / validés (vert s'il y en a) / cramés (rouge s'il y en a) / reste à faire, ou retirable (vert s'il y en a) / payouts
+  prêts / en cours / **payés** en `apAnneau` / cramés) ; sans aucun compte, le pupitre dit quoi faire et la barre se cache.
+  **La barre d'outils** `#cpt-bar` (posée une fois : la recherche garde la main) : recherche (nom, firme, « 50K » ; elle part
+  de 200 px, la barre tient sur une ligne à 1 440 px), Afficher (Tous, En cours, Validés — challenges seulement —, Cramés,
+  Payout), Grouper (Mois, Semaine, Aucun), Cartes / Liste (`CPT.vue`, `localStorage` `jd-cpt-vue`). **Les sections**
+  (`.acc-grp.cpt-sec`) : l'en-tête est **une plaque du verre du site**, sans liseré ni lueur (`cptSecTeteHTML`, choix de
+  l'utilisateur : « ça faut me le styliser ») — chevron dans un rond gris, nom et « N comptes » (le nombre en pastille),
+  **anneau des issues** `apAnneau` (`.cpt-sec-an` : validés en vert, cramés en rouge ; pour un financé, la part des comptes
+  payés) et son taux, états en pastilles grises `.ap-badge`, accordés (« 1 cramé » ; « N en mode boss », « à valider » dans
+  « En cours »), **la bande des comptes** en `apBarres` (`svg.cpt-sec-b` : une barre pleine par compte, 40 au plus, gain
+  au-dessus de zéro, perte en dessous, bulle `data-tip` « nom · P&L », plus larges quand il y a peu de comptes, qui poussent
+  à l'arrivée ; cachée sous 640 px), puis son P&L à droite (« P&L du mois », « P&L en cours » ; vert / rouge / orange).
+  États vides en français. L'arrivée (`cptAnimer` : médailles, courbes, chiffres) seulement en changeant de page ou de
   phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
 - **Le grand chiffre** (carte, fiche, accueil) : pour un financé / live, **le gain encore dans le compte** (solde −
-  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que la piste mesure — plus le P&L total des séances,
+  départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que la médaille et le parcours mesurent — plus le P&L total des séances,
   qui ne disait rien une fois des payouts retirés (choix de l'utilisateur) ; le % à côté du solde aussi (`cptPctSolde`) ; la
   fiche garde « P&L des séances » dans la ligne sous le solde. Pour un challenge, son P&L (le même nombre).
-- **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : bandeau du haut (le **mode boss** `.acc-boss` tel quel,
-  sinon l'état : En cours + séance, Prêt, Objectif atteint, Payout n°N disponible, Validé le…, Cramé le… et
-  « Pourquoi ? »), logo (`cptLogo`), nom (un vrai bouton : le clavier ouvre la fiche par lui), firme · taille, poignée
-  (en « Aucun ») et **⋯** ; **la médaille** (choix de l'utilisateur, proposition E parmi cinq, après « le rond dans les cartes fait chronomètre » ;
-  `cptMedailleHTML`, `.cpt-md` dans `.cpt-hr` ; `cptCadranHTML` ne sert plus qu'à la fiche) : un disque au dégradé du ton du
-  compte (vert → noir en gain, rouge en perte, violet live, orange à l'équilibre, gris cramé), le taureau blanc au centre
-  (`--au-logo`), l'arc d'avancement (`--p`, `@property --md-a`) et ses deux capuchons, un reflet qui passe en boucle (décalé
-  d'une carte à l'autre, `--md-d`), le % qui compte (`cptCompterN`) et son mot (`cptMedailleMot` : mode boss, de $3K, buffer,
-  payout n°N, payout prêt, validé, cramé ; « — » sans objectif) ; à côté, « P&L du challenge » / « Gain dans le compte », **le
-  chiffre en grand qui compte, en blanc** (`.cpt-pl`, plus petit au-delà de $99,999) et le solde avec son % ; la piste
-  (`cptPisteHTML`) n'est plus sur la carte ; **le graphique « cours et volume »** (choix de l'utilisateur, proposition 5 ;
+- **La carte** (`.account-card.cpt-c`, 320 × 599, `data-pct`) : le verre du site, **sans liseré, lueur ni mot géant** ;
+  bandeau du haut (le **mode boss** `.acc-boss` tel quel — la carte n'a pour autant ni bord vert ni halo —, sinon l'état
+  `.cpt-bd` en pastille `.ap-badge` et sa précision en gris : En cours + séance, Prêt, Objectif atteint, Payout n°N
+  disponible et son montant en vert, Validé le… · financé créé, Cramé le… et « Pourquoi ? » (bulle de la raison) ;
+  « Payé ×N » / « Payout sorti » en pastille à droite), logo (`cptLogo`, un sigle gris sans logo), nom (un vrai bouton :
+  le clavier ouvre la fiche par lui), firme · taille, poignée (en « Aucun ») et **⋯** ; **la médaille** (choix de
+  l'utilisateur, proposition E parmi cinq, après « le rond dans les cartes fait chronomètre » ; `cptMedailleHTML(E, clé,
+  classe)`, `.cpt-md` dans `.cpt-hr`, `--md-w` = 120 px) : un disque au dégradé du ton du compte (vert → noir en gain, rouge
+  en perte, orange à l'équilibre, gris pour un compte neuf ou cramé), l'arc d'avancement (`--p`, `@property --md-a`) et ses
+  deux capuchons, un reflet qui passe en boucle (décalé d'une carte à l'autre, `--md-d`) et, au centre, **le % qui compte**
+  (`cptCompterN`, `.cpt-md-n`) et son mot (`cptMedailleMot` : mode boss, de $3K, buffer, payout n°N, payout prêt, validé,
+  cramé ; « — » sans objectif) — **plus de taureau** (l'utilisateur : « ça faut enlever le logo car ça rentre pas ») ; à
+  côté, « P&L du challenge » / « Gain dans le compte », **le chiffre en grand qui compte, en blanc** (`.cpt-pl`, plus petit
+  au-delà de $99,999) et le solde avec son % ; **le graphique « cours et volume »** (choix de l'utilisateur, proposition 5 ;
   `cptCourbeHTML`, `.cpt-cv5`, 132 px) : le P&L cumulé en ligne pleine découpée au signe (vert au-dessus de zéro, rouge
   dessous), le volume des séances en barres sous la courbe (vert / rouge), une échelle à droite (`cptPasAxe`, `cptKAxe` ;
   une étiquette s'efface près d'une pastille), l'objectif (challenge, ou l'étape du cycle d'un financé) en pointillé avec sa
-  pastille sur l'échelle — hors de l'échelle, « Objectif $3K ↑ » épinglé en haut à gauche (`.cpt-epi`, 32 % de marge) —, la
-  dernière valeur en pastille sur l'échelle avec son pointillé, le point de fin ; dates de la première et de la dernière
-  séance dessous ; arrivée en volet (`cpt-devoile`) ; au survol, le réticule (`.cpt-sk-x`, `.cpt-sk-y`, la valeur sur
-  l'échelle `.cpt-sk-v`) et la légende en haut à gauche (`.cpt-sk-b` : « Séance N · date », le résultat, le %) ; clic = agrandir) ; **trois instruments** à filets (`cptKsCellules`) ;
-  la ligne du cycle (mêmes mots que `cycleLigneCarte`), du drawdown ou de la dernière séance (`.cpt-ln`) ; le carnet
-  en trois pastilles (`.cpt-tv`) ou le **code-barres des séances** (`.cpt-cb`) ; **l'action utile** (`.cpt-act` :
-  Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
+  pastille sur l'échelle — hors de l'échelle, « Objectif $3K ↑ » épinglé en haut à gauche en **pastille grise** (`.cpt-epi`,
+  32 % de marge) —, la dernière valeur en pastille pleine sur l'échelle (`.cpt-tg`, chiffre blanc sur vert / rouge) avec
+  son pointillé, le point de fin sans anneau (`.cpt-cvp.fin`) ; dates de la première et de la dernière séance dessous ;
+  arrivée en volet (`cpt-devoile`) ; au survol, le réticule (`.cpt-sk-x`, `.cpt-sk-y`, la valeur sur l'échelle
+  `.cpt-sk-v`) et la légende en haut à gauche (`.cpt-sk-b` : « Séance N · date », le résultat, le %) ; clic = agrandir ;
+  d'un compte cramé, en gris ; **trois instruments** à filets (`cptKsCellules` ; le drawdown de l'essai en `apProg`, rouge
+  sous 25 %, orange sous 50 % ; seul un retirable positif est vert) ; la ligne du cycle (mêmes mots que `cycleLigneCarte`),
+  du drawdown ou de la dernière séance (`.cpt-ln` : un montant ne se coupe jamais, la phrase de gauche cède) ; le carnet en
+  trois pastilles (`.cpt-tv` : trades, % gagnés en `apAnneau` vert / rouge, longs / shorts en barre fendue pleine grise —
+  une direction n'est pas un gain) ou le **code-barres des séances** (`.cpt-cb` : les 36 dernières en `apBarres`, pleines
+  autour de zéro, et « N séances ») ; **l'action utile** (`.cpt-act`, capsule de verre d'Apple, `.vif` un peu plus
+  claire : Challenge passé `.pass-btn`, Payout sorti `.payout-btn`, Voir le financé, Restaurer `.restore-btn`).
 - **Le menu ⋯** (`cptMenu`, `.cpt-menu` posé sur `body`, `role=menu`, flèches / Début / Fin / Échap / Tab) : selon
   l'état — challenge passé, marque payout (`basculerPayout`), payout (`signalerPayout`), compte cramé, dupliquer,
   agrandir la courbe, ouvrir la fiche, supprimer ; validé : voir le financé, annuler la validation, supprimer
   définitivement ; cramé : restaurer, racheter le même compte (`dupliquerCompte`), supprimer définitivement.
-- **La liste** (`.cpt-tab`, `cptLigneTabHTML`) : une bande de verre par compte (logo, nom, état, solde, P&L,
-  avancement, prochaine étape, séances, dernière séance, ⋯), triable (`cptTrier`, `jd-cpt-tri`) ; un groupe linké
-  y est un cadre pointillé avec « Ouvrir le groupe ». `accVue('vue','liste')` y mène aussi.
+- **La liste** (`.cpt-tab`, `cptLigneTabHTML`) : une bande de verre par compte (logo, nom, état en pastille `.ap-badge` —
+  Validé, Atteint, Payé ×N en vert, Cramé en rouge, En cours, Mode boss, Payout prêt en gris —, solde, P&L, **avancement en
+  `apProg`** — vert, gris pour un cramé — et son %, prochaine étape, séances, dernière séance, ⋯ dans sa colonne `c-act`),
+  triable (`cptTrier`, `jd-cpt-tri`) ; un groupe linké y est une plaque grise avec « Ouvrir le groupe ».
+  `accVue('vue','liste')` y mène aussi.
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
-  plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état ou boss,
-  action utile et ⋯ — sans « Ouvrir la fiche » —, cadran de 232 px avec bague qui tourne, solde qui compte, les trois
-  instruments, **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer → payout n°N —
-  avec « Tu es ici », trois faits : dernière séance, série verte, retirable / drawdown / gagnantes) ; **la bande des
-  chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou l'étape du
-  cycle) ; le reste de la fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et
-  allumée `cptAllerSeance`) ; le reste à faire, les règles et le journal : voir « Sous le pupitre » ; titres de section à icône, « Règles du
-  compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
+  plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou
+  boss, action utile et ⋯ — sans « Ouvrir la fiche » — ; **la médaille de la carte en grand** (`cptMedailleHTML(E, E.n,
+  'xl')`, 200 px, 190 au téléphone), à la place du cadran à graduations et bague qui tourne (l'utilisateur : « ça faut
+  changer, ça n'a plus de sens ») ; « Solde du compte » (sans point) qui compte, le gain en vert / rouge et son %, le
+  départ ; les trois instruments ; **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer →
+  payout n°N — : une piste `apProg` (verte, grise pour un cramé), un repère gris à chaque étape intermédiaire, « ✓ » devant
+  une étape atteinte, « Tu es ici · N % » (« Tombé ici », « Validé ») en pastille `.ap-badge` qui se cale au bord près des
+  extrémités ; trois faits : dernière séance (vert / rouge), série verte (ou meilleure série, « vertes d'affilée »),
+  retirable / payouts / gagnantes — leur précision sur deux lignes au plus ; la taille du compte en mot géant, seul décor) ;
+  **la bande des chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou
+  l'étape du cycle ; neutre, vert / rouge seulement pour un gain / une perte, « ✓ Atteint » en blanc) ; le reste de la
+  fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et allumée `cptAllerSeance`) ; le
+  reste à faire, les règles et le journal : voir « Sous le pupitre » ; titres de section à icône (tuile grise, symbole
+  blanc), « Règles du compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
   alors (animations en pause tant qu'il n'est pas vu ; barres, anneaux, chiffres `cptCompterTexte`, cascades) ; un bloc
   déjà vu pendant cette ouverture ne rejoue pas quand une saisie le redessine. Pour un financé, **le reste à faire, le
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
@@ -2195,10 +2223,12 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
 - **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ; l'ancien thème retrouve le contenu d'origine), au style Apple : en-tête à logo, la phase en pastille grise `.ap-badge` (sans point), le sélecteur segmenté Courbe / Séances / Répartition (`.chart-tab`, `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`, `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances (`cpgBarres`) et la répartition (`cpgRepart`) en barres pleines SVG tracées en pourcentages, toutes les séances en cartes neutres à page de calendrier d'Apple (le P&L seul en couleur).
 - **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
-  Retour, le logo de la firme, le nom, la phase en pastille (Challenge / Financé / Live, « · cramé » / « · validé ») et la firme · taille
-  si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le → Cramé le, points et traits qui
-  s'allument, mêmes champs `life-in` et `setAccountDate`), la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une
-  étape par ligne. Le titre commence toujours par le nom du compte.
+  Retour, le logo de la firme, le nom, la phase en pastille grise (Challenge / Financé / Live) et l'issue en pastille (Validé
+  en vert, Cramé en rouge) — séparateurs « — » / « · » cachés (`.cpt-bar-sr`) : le fil d'Ariane lit « Apex 150K — Challenge
+  · Cramé » —, la firme · taille si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le
+  → Cramé le, points creux gris qui se remplissent, traits gris qui s'allument, mêmes champs `life-in` et `setAccountDate`),
+  la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une étape par ligne. Le titre commence toujours par le
+  nom du compte.
 - **Sous le pupitre** (`detail.js` / `detail.css`) — **le style Apple** (choix de l'utilisateur, 13 octobre 2026) : des **plaques de verre sombre** `.cpd` (matière `--lg-*`, 24 px) **sans liseré, sans lueur, sans sol ni mot géant** (`.cpd-dec` caché), titrées à la manière d'Apple (`cpdTete` : tuile grise de 32 px au symbole blanc `cpdIco` → `jdSF` par `CPD_SF`, titre en 17 px, phrase en gris) ; dedans, des blocs au remplissage gris d'Apple et les composants du socle (`apAnneau`, `apJauge`, `apProg`, `apBarres`, `apSpark`, `.ap-date`, `.ap-badge`, appelés par `cpdAp`). Vert = un gain, rouge = une perte, orange = l'équilibre, le reste aux libellés d'Apple. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est bon ; l'ancien thème retrouve ordre et blocs d'origine par `cpdRestaurer`, appelé depuis `ficheHero`) : pupitre, bande des chiffres, **sommaire collant** `#cpd-nav` (verre flottant, pouce gris qui glisse, suit la lecture ; `cpdAller`), **la courbe du compte** `#cpd-courbe` (remplace `ficheChart` : cumul séance après séance — pour un financé le gain encore dans le compte, qui redescend d'un losange gris à chaque payout —, objectif, mode boss, buffer et payout n°N en pointillés gris, seuil de liquidation en marches rouges à l'essai, plus gros recul `cpdRecul` en zone grise ; le dessin « cours et volume » : échelle à droite, volume en barres pleines, repères en pastilles grises, la dernière valeur en pastille pleine verte / rouge au chiffre blanc, réticule `#5A5A61`, légende `.cpd-tip` (bulle de macOS), au survol les autres barres en teinte pleine sourde ; légende en traits `cpdLgSw` ; clic / Entrée = la séance ; « Tableau » ; cinq instruments), le **prochain payout** (financé, `cpdJaugeHTML` : le reste au cœur de l'anneau d'Activité, progression `apProg`, séances à ton rythme, date sur la page de calendrier `cpdPage`, rythme en `apBarres`), **le calendrier mois par mois** `#cpt-fcal` (`cpdCalHTML` : cases grises d'Apple, le P&L seul en couleur, aujourd'hui en capsule grise, losange gris les jours de payout ; par jour de la semaine et semaine par semaine en barres pleines autour d'un zéro gris), **le carnet** (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2, aussi pour le carnet d'une séance : net et cascade brut → frais → net, **la réussite dans l'anneau d'Activité** à trois arcs, **le sens des positions en gris** (▲ Long / ▼ Short ne sont ni un gain ni une perte), gain moyen contre perte moyenne, dix mesures, **trade par trade en barres pleines** (`.cpd-tpt`, SVG en pourcentages, quadrillage plein discret, une colonne de survol par trade `.tv-bar.cpd-wf-c` qui garde la bulle du carnet, `cpdViserBarre`) et, pour une séance, **une carte neutre par trade** `.cpd-tr` ; **séance par séance** en liste groupée (code-barres `apBarres` dans une colonne de 120 px, chevron gris)), **le journal des séances** (`jourResume` enveloppé, `cpdResume`) **en liste d'Apple** (page de calendrier, « S3 », le jour — au téléphone le seul nom du jour —, l'état en mot sans point, icônes grises à `data-tip` dont le micro `.dm.vxk` et le **vrai logo YouTube** `CPD_YT`, la petite courbe `apSpark`, **la note en jauge** `apJauge` — vert de 7 à 10, orange de 4 à 6, rouge en dessous —, P&L, cumul, chevron) ; **la séance dépliée en groupes gris** (`cpdSeancesHabiller` après chaque `renderDays` : le résultat — P&L en grand, l'état en **sélecteur segmenté** Positive / Breakeven / Négative —, la date et son relevé, la note — sa jauge, son mot, les dix notes en sélecteur, seule la choisie porte le pouce gris `.cpd-sel` —, horaires et vidéo, notes et vocaux, le graphique de la séance, **le détail de la séance** en groupe repliable — « ✗ Effacer le CSV » en capsule de verre, les frais en ligne d'Apple, « Ta signature » en pastilles grises (tenu en vert, pas tenu en rouge) —, l'équation de la séance). **Plus de capture du graphique** (le graphique de la séance la remplace) : le champ reste caché, un CSV lâché sur une séance va dans son carnet. Le total en piste d'Apple (`--pf`), puis **les réglages en liste des Réglages d'iOS** (`cpdReglagesHabiller` : tuile grise `.cpd-tu`, libellé et précision, champ à droite, dessous au téléphone), **le reste à faire** (trois chiffres, puis la piste `apProg` avec le repère du mode boss ou du buffer en filet gris : `cpdResteRendre` redessine ce que `cptResteViz` pose ; plus de carte verte ni de piste hachurée), le drawdown d'un challenge, les règles. **Drawdown et retraits** (`ddPanneauHTML` / `retraitsPanneauHTML` enveloppés : `cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`, `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : type en sélecteur segmenté, base en champ « $ », le restant en grand (vert, orange sous 50 %, rouge sous 25 %) et son état en pastille grise, **le matelas en piste d'Apple** (filets à 25 et 50 %), quatre instruments, **le matelas séance après séance** (`cpdDdHisto` : barres pleines SVG, seuils légendés dans la marge de droite, une colonne-bouton par séance = la séance), saisie trailing, explication. Retraits : **une ligne de liste par payout** (page de date, n°, séance, montant en vert et « pour toi », croix ronde grise) ; « Payés avec le solde » de même, montant en rouge. **Les règles du compte en liste des Réglages d'iOS** (`cpdReglesRendre`, `cpdReglesHabiller` : une ligne par règle — tuile grise au symbole blanc selon `CPD_RG_SF`, libellé et précision, valeur à droite, croix au survol, toujours là au doigt —, « Ajouter une règle » en dernière ligne ; les champs d'`index.html` restent éditables d'un clic). Les chevrons de repli de la fiche : le chevron gris d'Apple. Sur la page d'un groupe linké, les notes sur 10 du journal en sélecteur segmenté. Chaque plaque se pose une fois quand on la voit (`.vu`, puis `.fini`), rien en mouvement réduit ; `vert.css` ne touche plus ces vues. Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
 `seances.mjs`, `lien.mjs` (et 390 844).
