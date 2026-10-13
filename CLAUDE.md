@@ -1036,7 +1036,12 @@ gardent leur liste titrée ; **le fil FinancialJuice** (Tout / Important / Mes m
 **important = rouge chez FinancialJuice, et seulement lui** (choix de l'utilisateur : plus de mots-clés devinés) — `api/fil`
 lit leur niveau (`r:1`), la ligne prend un **fond rouge plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale
 `.rouge`), gardé par titre dans `MT.fil.rouges` ; trait blanc et « Donnée US » = chiffre américain, nouveau titre qui
-s'allume) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
+s'allume ; **en français à la demande** (demande de l'utilisateur) : l'interrupteur « Traduire en français » en tête de la
+liste (`.mt-fil-lang`, `mtFilFr`, `pref.filFr`, anglais par défaut ; l'en-tête du bloc garde sa seule ligne) relit le fil par
+`api/fil?fr=1` — chaque titre montré en français (`mtFilTexte`, `lang="fr"`), **l'original en bulle** (« VO : … »), les
+traductions gardées par titre (`MT.fil.fr`) ; le briefing et les titres en grand de l'assistant suivent ; « Mes mots » cherche
+dans l'original et la traduction (`mtFilMot`) ; le chiffre qui tombe (`mtResultat`) lit toujours l'anglais ; service muet
+(`tr:0`) : le fil reste en anglais et le pied le dit) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
 Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
@@ -1066,7 +1071,9 @@ visible partout ; mouvement réduit : rien ne bouge.
 officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
 donne un jeton `info`, gardé 20 min, puis `live.financialjuice.com/FJService.asmx/Startup` rend leurs 20 derniers titres avec
 `Level` (`active` / `active-critical` = le fond #b80101 de leur site) et `Breaking` → `r:1`, `rg` = rouge lu ; le RSS ne le
-dit pas), `api/agenda.js`
+dit pas ; `?fr=1` : chaque titre avec sa traduction `f`, par le service public de Google Traduction — `translate_a/t`, client
+`gtx`, sans clé, non documenté : vérifier ses conditions avant d'ouvrir à tous —, par lots de 50 en POST, gardée tant que
+l'instance vit (`TRAD`) et derrière le cache CDN du fil ; `tr` = la traduction a répondu), `api/agenda.js`
 (calendriers JSON de la semaine et de la suivante de Forex Factory — la suivante n'existe qu'en fin de semaine, sinon 404 ;
 `evts` = fort, moyen, fériés de toutes les devises, comme avant pour le chrono, l'assistant et l'équation ; `faibles` = le
 reste ; `sem` = les semaines couvertes ; Forex Factory ne donne pas le réel ; CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 /

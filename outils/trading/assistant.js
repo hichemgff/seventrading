@@ -499,10 +499,10 @@ function mtFlashNeufs(L){
   var now=Date.now(),mots=mtMots();
   L.slice().sort(function(a,b){return a.d-b.d}).forEach(function(t){
     if(!t||!(t.d>now-10*60000))return;           // un titre ancien qui réapparaît ne s'affiche pas
-    var imp=mtImportant(t),mot=mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
+    var imp=mtImportant(t),mot=typeof mtFilMot==='function'?mtFilMot(t,mots):mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
     if(imp==='donnee'||(imp!=='rouge'&&!mot))return;   // un chiffre américain : le chrono s'en charge
     if(MTA.flash.file.some(function(x){return x.id===t.id})||(MTA.flash.cur&&MTA.flash.cur.id===t.id))return;
-    MTA.flash.file.push({id:t.id,t:t.t,d:t.d,l:t.l,mot:imp!=='rouge'});
+    MTA.flash.file.push({id:t.id,t:typeof mtFilTexte==='function'?mtFilTexte(t):t.t,d:t.d,l:t.l,mot:imp!=='rouge'});
   });
   if(MTA.flash.file.length>6)MTA.flash.file=MTA.flash.file.slice(-6);
   mtFlashCompteur();
