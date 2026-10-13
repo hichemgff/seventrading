@@ -60,8 +60,9 @@ js = js + (EM / 'empire.js').read_text(encoding='utf-8')
 # cartes des prop firms, le plan. Styles avant responsive.css (donc avant or-verre / or-rare / vert), code après les
 # autres modules : il remplace renderSim dans le nouveau design (l'ancien thème garde le sien).
 CY = ICI.parent / 'cycles'
-css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (CY / 'cycles.js').read_text(encoding='utf-8')
+css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + (CY / 'reinvest.css').read_text(encoding='utf-8') + _resp, 1)
+# Réinvestir ses payouts (reinvest.*) : la cagnotte, le plan proposé, les tranches — juste après cycles.js, qu'il complète.
+js = js + (CY / 'cycles.js').read_text(encoding='utf-8') + (CY / 'reinvest.js').read_text(encoding='utf-8')
 # L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : après tous les modules,
 # dont ils lisent les données (comparateur, Discipline, comptes linkés…).
 js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.js').read_text(encoding='utf-8')

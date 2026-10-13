@@ -12,6 +12,9 @@
      en rail ou en liste maison, tailles au prix du comparateur en vert, code promo en verre doré, quantité, ce
      que la taille engage, ce que la firme pèse dans le cycle), inclinée vers la souris avec un projecteur ;
    - le plan, cycle par cycle (#sim-recap), quand il y a plusieurs cycles.
+   Réinvestir ses payouts (outils/cycles/reinvest.js) s'y branche : la cagnotte, le plan proposé et ce que les payouts
+   permettent entre l'en-tête et le pupitre (rvHautHTML), « Tes tranches » sous le panier (rvTranchesHTML), ce que le
+   cycle prend de la cagnotte dans le pupitre (rvCouvHTML) ; rvLier après chaque dessin du haut.
    Les données et les gestes ne changent pas : panierCalc, simQte, simPick, simSetMois, simSetResets,
    simSetActives, simCycle…, cpfPfSync à chaque affichage (ensureSimShape), l'ordre du comparateur (simGroupes).
    L'ancien thème garde son rendu (.sim-v1, renderSim d'origine). Préfixe cy2-, état CY2.
@@ -257,6 +260,8 @@ function cy2SalleHTML(D){
     +'<span class="cy2-s-eur">≈ '+eurC(C.net/D.taux)+(D.recur?' <small>· sur '+cy2Pl(P.mois,'mois','mois')+'</small>':'')+'</span>'
     +'<span class="cy2-s-sous"><b>'+C.comptes+'</b> compte'+(C.comptes>1?'s':'')+' chez <b>'+D.F.length+'</b> prop firm'+(D.F.length>1?'s':'')+'</span>'
     +(D.eco>=1?'<span class="cy2-s-eco">'+cy2Ico('code')+'<span><b>'+simFmt(D.eco)+'</b> économisés grâce aux codes promo</span></span>':'')
+    // ce que le cycle prend de la cagnotte de réinvestissement (outils/cycles/reinvest.js)
+    +(typeof rvCouvHTML==='function'?rvCouvHTML(D):'')
     +'<span class="cy2-s-act"><button type="button" class="cy2-b1" onclick="cy2AllerFirmes()" data-cy="aller">'+cy2Ico('plus')+'<span>Ajouter des comptes</span></button></span>'
   +'</div>';
   return '<section class="cy2-salle" id="cy2-salle" data-casse="non">'+fond+mot+rail
@@ -451,12 +456,16 @@ function cy2Rendre(){
   var entree=CY2.entree;CY2.entree=false;
   var avant=CY2.actif, change=!!avant&&avant!==D.C.P.id&&D.L.some(function(c){return c.id===avant});
   var totAvant=CY2.tot[D.C.P.id];
+  // Réinvestir ses payouts (outils/cycles/reinvest.js) : la cagnotte, le plan proposé et ce que les payouts permettent
+  // en haut de la page ; « Tes tranches » (scinder, fusionner) sous le panier.
+  var rvH=typeof rvHautHTML==='function'?rvHautHTML(D):'', rvT=typeof rvTranchesHTML==='function'?rvTranchesHTML(D):'';
   var maj={
-    hero:cy2Poser(hero,'hero',cy2TeteHTML(D)+cy2SalleHTML(D)+cy2PanHTML(D)+cy2TeteFirmesHTML(D)),
+    hero:cy2Poser(hero,'hero',cy2TeteHTML(D)+rvH+cy2SalleHTML(D)+cy2PanHTML(D)+rvT+cy2TeteFirmesHTML(D)),
     cartes:cy2Poser(cartes,'cartes',cy2CartesHTML(D)),
     recap:cy2Poser(recap,'recap',cy2PlanHTML(D))
   };
   if(maj.hero)cy2LierSalle(hero);
+  if(maj.hero&&typeof rvLier==='function')rvLier(hero,entree);
   if(maj.cartes)cy2LierCartes(cartes);
   cy2Reveler(entree);
   var calme=cy2Calme();
@@ -538,7 +547,7 @@ function cy2GarderSurvol(){
 /* Les plaques paraissent quand on les voit (IntersectionObserver → .vu) ; celles déjà vues ne rejouent pas.
    Le crochet .cpx-rv est celui des guides du comparateur : les tests de la maison font paraître .cpx-rv. */
 function cy2Reveler(entree){
-  var L=document.querySelectorAll('#view-sim .cy2-f.cpx-rv,#view-sim .cy2-pl.cpx-rv');
+  var L=document.querySelectorAll('#view-sim .cy2-f.cpx-rv,#view-sim .cy2-pl.cpx-rv,#view-sim .rv-pl.cpx-rv');
   var calme=cy2Calme()||!('IntersectionObserver' in window);
   if(!CY2.io&&!calme)CY2.io=new IntersectionObserver(function(es){
     var vus=es.filter(function(x){return x.isIntersecting}).map(function(x){return x.target});
