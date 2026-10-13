@@ -476,3 +476,11 @@ html.v2 :is(.v2-tk-sp,#ap#ap#ap#ap) polyline{stroke:#8E8E93!important;stroke-wid
 html.v2 :is(.v2-tk-sp.up,#ap#ap#ap#ap) polyline{stroke:#30D158!important}
 html.v2 :is(.v2-tk-sp.down,#ap#ap#ap#ap) polyline{stroke:#FF453A!important}
 html.v2 :is(.v2-tk-p.down,#ap#ap#ap#ap){color:#FF453A!important}
+/* ce que la neutralisation du vert profond ne doit pas éteindre : les niveaux de l'équation (vert = le bon niveau, un état
+   positif, comme l'ambre et le rouge) ; et ce qu'elle laissait de travers : une lueur verte autour d'un point devenu gris, un
+   chiffre vert sans valeur de gain (les pastilles numérotées du comparateur) */
+html.v2 :is(#eq .eq-n.n2 i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,#ap#ap#ap#ap){background:#30D158!important}
+html.v2 :is(#eq .eq-cpt .v,#ap#ap#ap#ap)::before{background:#30D158!important}
+html.v2 :is(#mt-lance .mt-l-i,#ap#ap#ap#ap)::after{box-shadow:0 0 0 2px rgba(10,10,12,.95)!important}
+html.v2 :is(#mt .mt-mo>i,#ap#ap#ap#ap){box-shadow:none!important}
+html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.18)!important}
