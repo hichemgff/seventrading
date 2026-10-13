@@ -18,11 +18,18 @@
    York (sinon FRED). Les dates des réunions : la page officielle du FOMC (gardée un jour), sinon le calendrier écrit
    ci-dessous (relu sur la page officielle le 12 octobre 2026).
 
-   GET /api/taux?q=oblig → {t, taux:{'2':{p, pc, maj, jour, s:[[ms, v]…], src}, '10':…, '30':…}, manque}
-   Les rendements américains à 2, 10 et 30 ans (en %) : la courbe du jour (pas de 15 min) et la clôture de la séance
-   d'avant (17 h à New York). Source : les séries publiques des graphiques de MarketWatch (non documentées, un jeton
-   public de leurs pages) ; sinon Yahoo pour le 10 et le 30 ans (^TNX, ^TYX) et la courbe du Trésor américain pour le
-   2 ans ; en dernier recours, la courbe du Trésor (taux de clôture, publiés en fin de journée) pour les trois. */
+   GET /api/taux?q=oblig → {t, taux:{'3m':{p, pc, maj, jour, s:[[ms, v]…], s5:[[ms, v]…], src}, '2':…, '5':…, '10':…, '30':…}, manque}
+   Les rendements américains à 3 mois, 2, 5, 10 et 30 ans (en %) : la courbe du jour (pas de 15 min), celle des cinq
+   dernières séances (s5) et la clôture de la séance d'avant (17 h à New York). Source : les séries publiques des
+   graphiques de MarketWatch (non documentées, un jeton public de leurs pages) ; sinon Yahoo pour le 3 mois, le 5, le 10
+   et le 30 ans (^IRX, ^FVX, ^TNX, ^TYX) et la courbe du Trésor américain pour le 2 ans ; en dernier recours, la courbe
+   du Trésor (taux de clôture, publiés en fin de journée) pour toutes.
+
+   GET /api/taux?q=histo&p=1M|6M|1A|5A → {t, p, taux:{'3m':[[jour, v]…], '2':…, '5':…, '10':…, '30':…},
+     courbe:{mat:[…], der:{d, v:[…]}, m1:{d, v}, a1:{d, v}}, src:'tresor'}
+   L'historique officiel : la courbe des taux du Trésor américain (un CSV par année, taux de clôture de chaque séance).
+   Cinq ans se lisent en semaines (la dernière séance de chaque semaine). La courbe entière (1 mois → 30 ans) à la
+   dernière séance publiée, un mois et un an plus tôt. */
 const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'};
 const MOIS_ZQ='FGHJKMNQUVXZ';
 function num(v){return typeof v==='number'&&isFinite(v)?v:null}
@@ -168,7 +175,8 @@ function fedwatch(o){
 
 /* ══════════ Les obligations ══════════ */
 const MW_JETON='cecc4267a0194af89ca343805a3e57af';
-const MW={'2':'TMUBMUSD02Y','10':'TMUBMUSD10Y','30':'TMUBMUSD30Y'};
+const MW={'3m':'TMUBMUSD03M','2':'TMUBMUSD02Y','5':'TMUBMUSD05Y','10':'TMUBMUSD10Y','30':'TMUBMUSD30Y'};
+const ECH=['3m','2','5','10','30'];
 // La journée d'un instant sur le marché des Treasuries : la séance se clôt à 17 h à New York.
 function jourObl(ms){return dateNY(ms+7*3600e3)}
 // Les points d'une série → la dernière séance (au moins 3 points), sa courbe et la clôture de la séance d'avant.
@@ -177,7 +185,9 @@ function seance(P,src){
   const ok=G.filter(function(g){return g.P.length>=3});
   if(!ok.length)return null;
   const der=ok[ok.length-1],av=ok[ok.length-2],S=der.P;
-  return {p:S[S.length-1][1],pc:av?av.P[av.P.length-1][1]:null,maj:S[S.length-1][0],jour:der.j,s:S.map(function(x){return [x[0],arr(x[1],3)]}),src:src};
+  // Les cinq dernières séances (s5) : le graphique « 5 J ».
+  const s5=[];ok.slice(-5).forEach(function(g){g.P.forEach(function(x){s5.push([x[0],arr(x[1],3)])})});
+  return {p:S[S.length-1][1],pc:av?av.P[av.P.length-1][1]:null,maj:S[S.length-1][0],jour:der.j,s:S.map(function(x){return [x[0],arr(x[1],3)]}),s5:s5,src:src};
 }
 // Les séries des graphiques de MarketWatch : cinq jours au pas de 15 minutes, une série par échéance.
 function mwLire(j){
@@ -198,19 +208,21 @@ async function marketwatch(){
     {'Dylan2010.EntitlementToken':MW_JETON,Accept:'application/json'});
   return mwLire(JSON.parse(t));
 }
-// Yahoo : ^TNX (10 ans) et ^TYX (30 ans), au pas de 5 minutes sur la journée.
+// Yahoo : ^IRX (3 mois), ^FVX (5 ans), ^TNX (10 ans) et ^TYX (30 ans), au pas de 15 minutes sur cinq jours.
+const YH={'3m':'^IRX','5':'^FVX','10':'^TNX','30':'^TYX'};
 async function yahoo(y){
-  const res=await graphe(y,'range=1d&interval=5m');if(!res)return null;
+  const res=await graphe(y,'range=5d&interval=15m');if(!res)return null;
   const m=res.meta||{},q=(res.indicators&&res.indicators.quote&&res.indicators.quote[0])||{},P=[];
   (res.timestamp||[]).forEach(function(t,i){const c=num(q.close&&q.close[i]);if(c!=null&&c>0)P.push([t*1000,arr(c,3)])});
-  const p=num(m.regularMarketPrice)!=null?m.regularMarketPrice:P.length?P[P.length-1][1]:null;if(p==null)return null;
-  const maj=num(m.regularMarketTime)?m.regularMarketTime*1000:P.length?P[P.length-1][0]:Date.now();
-  return {p:p,pc:num(m.chartPreviousClose),maj:maj,jour:jourObl(maj),s:P,src:'yahoo'};
+  const S=seance(P,'yahoo');
+  const p=num(m.regularMarketPrice)!=null?m.regularMarketPrice:S?S.p:null;if(p==null)return null;
+  const maj=num(m.regularMarketTime)?m.regularMarketTime*1000:S?S.maj:Date.now();
+  return {p:p,pc:S?S.pc:num(m.chartPreviousClose),maj:maj,jour:jourObl(maj),s:S?S.s:[],s5:S?S.s5:[],src:'yahoo'};
 }
 /* La courbe du Trésor américain (CSV de l'année, le plus récent en tête) : les deux dernières clôtures. */
 function tresorLire(csv){
   const L=String(csv||'').trim().split(/\r?\n/);if(L.length<3)return null;
-  const tete=L[0].split(',').map(function(c){return c.replace(/"/g,'').trim()}),col={'2':tete.indexOf('2 Yr'),'10':tete.indexOf('10 Yr'),'30':tete.indexOf('30 Yr')};
+  const tete=L[0].split(',').map(function(c){return c.replace(/"/g,'').trim()}),col={'3m':tete.indexOf('3 Mo'),'2':tete.indexOf('2 Yr'),'5':tete.indexOf('5 Yr'),'10':tete.indexOf('10 Yr'),'30':tete.indexOf('30 Yr')};
   const lignes=L.slice(1).map(function(l){const c=l.split(','),m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(c[0].trim());return m?{d:m[3]+'-'+m[1]+'-'+m[2],c:c}:null}).filter(Boolean)
     .sort(function(a,b){return a.d<b.d?1:-1});
   const out={};
@@ -218,7 +230,7 @@ function tresorLire(csv){
     if(col[k]<0)return;
     const V=lignes.map(function(l){return {d:l.d,v:parseFloat(l.c[col[k]])}}).filter(function(x){return isFinite(x.v)});
     if(!V.length)return;
-    out[k]={p:V[0].v,pc:V[1]?V[1].v:null,maj:Date.parse(V[0].d+'T21:00:00Z'),jour:V[0].d,s:[],src:'tresor'};
+    out[k]={p:V[0].v,pc:V[1]?V[1].v:null,maj:Date.parse(V[0].d+'T21:00:00Z'),jour:V[0].d,s:[],s5:[],src:'tresor'};
   });
   return Object.keys(out).length?out:null;
 }
@@ -231,18 +243,59 @@ async function tresor(){
   return tresorLire(t);
 }
 
+/* L'historique : le CSV du Trésor de chaque année de la période (le plus récent en tête), réuni et trié. */
+const MAT=[['1 Mo','1 M'],['2 Mo','2 M'],['3 Mo','3 M'],['4 Mo','4 M'],['6 Mo','6 M'],['1 Yr','1 A'],['2 Yr','2 A'],['3 Yr','3 A'],['5 Yr','5 A'],['7 Yr','7 A'],['10 Yr','10 A'],['20 Yr','20 A'],['30 Yr','30 A']];
+const HCOL={'3m':'3 Mo','2':'2 Yr','5':'5 Yr','10':'10 Yr','30':'30 Yr'};
+const HPER={'1M':[1,31],'6M':[1,186],'1A':[1,372],'5A':[5,1830]};
+function tresorLignes(csv){
+  const L=String(csv||'').trim().split(/\r?\n/);if(L.length<2)return [];
+  const tete=L[0].split(',').map(function(c){return c.replace(/"/g,'').trim()});
+  return L.slice(1).map(function(l){const c=l.split(','),m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(c[0]).trim());if(!m)return null;
+    const o={d:m[3]+'-'+m[1]+'-'+m[2]};tete.forEach(function(t,i){if(i){const v=parseFloat(c[i]);if(isFinite(v))o[t]=v}});return o}).filter(Boolean);
+}
+// Réunit les lignes de plusieurs années ; la période (jours) ; en semaines au-delà d'un an et demi.
+function histoLire(csvs,p,auj){
+  const vus={},L=[];
+  csvs.forEach(function(c){tresorLignes(c).forEach(function(o){if(!vus[o.d]){vus[o.d]=1;L.push(o)}})});
+  L.sort(function(a,b){return a.d<b.d?-1:1});
+  if(!L.length)return null;
+  const H=HPER[p]||HPER['1A'],der=L[L.length-1].d,dep=new Date(Date.parse(der+'T12:00:00Z')-H[1]*864e5).toISOString().slice(0,10);
+  let P=L.filter(function(o){return o.d>=dep});
+  if(H[1]>600){const S={};P.forEach(function(o){const t=new Date(o.d+'T12:00:00Z'),lun=new Date(t.getTime()-((t.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);S[lun]=o});
+    P=Object.keys(S).sort().map(function(k){return S[k]})}
+  const taux={};Object.keys(HCOL).forEach(function(k){taux[k]=P.filter(function(o){return o[HCOL[k]]!=null}).map(function(o){return [o.d,o[HCOL[k]]]})});
+  // La courbe entière à la dernière séance, un mois et un an plus tôt (la séance la plus proche avant).
+  const avant=function(jours){const lim=new Date(Date.parse(der+'T12:00:00Z')-jours*864e5).toISOString().slice(0,10);
+    const o=L.filter(function(x){return x.d<=lim}).pop();return o?{d:o.d,v:MAT.map(function(m){return o[m[0]]!=null?o[m[0]]:null})}:null};
+  const o=L[L.length-1];
+  return {taux:taux,courbe:{mat:MAT.map(function(m){return m[1]}),der:{d:o.d,v:MAT.map(function(m){return o[m[0]]!=null?o[m[0]]:null})},m1:avant(30),a1:avant(365)}};
+}
+var HISTO={};
+async function histo(p){
+  const H=HPER[p]||HPER['1A'],an=+dateNY(Date.now()).slice(0,4);
+  const ans=[];for(let a=an-H[0];a<=an;a++)ans.push(a);
+  const u=function(a){return 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/'+a+'/all?type=daily_treasury_yield_curve&field_tdr_date_value='+a+'&page&_format=csv'};
+  // Les années closes ne bougent plus (gardées un jour) ; l'année en cours se relit.
+  const C=await Promise.all(ans.map(function(a){
+    const m=HISTO[a];if(m&&(a<an?Date.now()-m.lu<864e5:Date.now()-m.lu<1800e3))return m.t;
+    return texte(u(a),9000).then(function(t){HISTO[a]={lu:Date.now(),t:t};return t}).catch(function(){return m?m.t:''});
+  }));
+  return histoLire(C,p,dateNY(Date.now()));
+}
+
 async function oblig(){
   const manque=[];
   let T=null;
   try{T=await marketwatch()}catch(_){T=null}
-  if(!T||!T['2']||!T['10']||!T['30']){
+  if(!T||ECH.some(function(k){return !T[k]})){
     if(!T)manque.push('marketwatch');
     T=T||{};
-    const R=await Promise.all([T['10']?null:yahoo('^TNX').catch(function(){return null}),T['30']?null:yahoo('^TYX').catch(function(){return null}),tresor().catch(function(){return null})]);
-    if(!T['10']&&R[0])T['10']=R[0];
-    if(!T['30']&&R[1])T['30']=R[1];
-    ['2','10','30'].forEach(function(k){if(!T[k]&&R[2]&&R[2][k])T[k]=R[2][k]});
-    ['2','10','30'].forEach(function(k){if(!T[k])manque.push(k)});
+    const Y=Object.keys(YH).filter(function(k){return !T[k]});
+    const R=await Promise.all(Y.map(function(k){return yahoo(YH[k]).catch(function(){return null})}).concat([tresor().catch(function(){return null})]));
+    Y.forEach(function(k,i){if(R[i])T[k]=R[i]});
+    const TR=R[R.length-1];
+    ECH.forEach(function(k){if(!T[k]&&TR&&TR[k])T[k]=TR[k]});
+    ECH.forEach(function(k){if(!T[k])manque.push(k)});
   }
   return {taux:T,manque:manque};
 }
@@ -272,7 +325,17 @@ module.exports=async function(req,res){
       res.status(200).json({t:Date.now(),taux:o.taux,manque:o.manque});
       return;
     }
-    res.status(400).json({erreur:'q = fed ou oblig'});
+    if(q==='histo'){
+      let p=(req&&req.query&&req.query.p)||'';
+      if(!p){try{p=new URL(req.url||'/','http://local').searchParams.get('p')||''}catch(_){p=''}}
+      p=HPER[String(p).toUpperCase()]?String(p).toUpperCase():'1A';
+      const h=await histo(p);
+      if(!h||!h.taux['10'].length)throw new Error('vide');
+      res.setHeader('Cache-Control','public, s-maxage=10800, stale-while-revalidate=86400');
+      res.status(200).json(Object.assign({t:Date.now(),p:p,src:'tresor'},h));
+      return;
+    }
+    res.status(400).json({erreur:'q = fed, oblig ou histo'});
   }catch(e){
     res.setHeader('Cache-Control','public, s-maxage=20');
     res.status(502).json({erreur:'Source indisponible'});
@@ -283,4 +346,5 @@ module.exports.fedwatch=fedwatch;
 module.exports.fomcDates=fomcDates;
 module.exports.mwLire=mwLire;
 module.exports.tresorLire=tresorLire;
+module.exports.histoLire=histoLire;
 module.exports.FOMC_SECOURS=FOMC_SECOURS;

@@ -45,6 +45,9 @@ etats.push(['discipline config',"switchView('risk');dscCfgOuvrir()"]);
 etats.push(['objectifs config',"switchView('goals');objCfgOuvrir({})"]);
 etats.push(['mode trading',"mtOuvrir()"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
+// Le Mode Trading : la bibliothèque, puis des blocs qui en viennent.
+etats.push(['mode trading bibliothèque',"mtOuvrir();mtBibOuvrir()"]);
+etats.push(['mode trading blocs ajoutés',"mtOuvrir();['vix','cpi','fg','secteurs','relatif','ndxlg'].forEach(function(i){mtBibAjouter(i)})"]);
 // L'accueil avec des objectifs de la semaine et du mois : le bloc « Tes objectifs » (en dernier).
 etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS+";(document.querySelector('#acc2 .a2o')||document.querySelector('#obj-acc')).scrollIntoView()"]);
 const bilan=[];

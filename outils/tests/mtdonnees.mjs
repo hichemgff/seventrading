@@ -38,3 +38,60 @@ export async function api(fichier,query,sans){
   return {st,corps,cache:H['Cache-Control']||''};
 }
 export const taux=()=>require('../../api/taux.js');
+
+/* La bibliothèque du Mode Trading (api/serie.js, api/macro.js, api/marche.js ?q=ndx|resultats100, api/taux.js
+   ?q=oblig|histo) sur des relevés réels du 13 octobre 2026 (mt-biblio.json) : Yahoo (graphiques et « spark »),
+   MarketWatch (3 mois, 2, 5, 10, 30 ans), le Trésor (2025, 2026), Nasdaq (le Nasdaq 100, les résultats), la BLS (pages de
+   données), DBnomics (BEA, Fed), le Census (zip réduits, au même format), le département du Travail (XML), le Michigan,
+   la Fed de New York (Empire State, EFFR), CNN, le CBOE. sans = les sources muettes (yahoo, mw, tresor, nasdaq, bls,
+   dbn, census, dol, umich, empire, cnn, effr, cboe). */
+export const BIB=JSON.parse(fs.readFileSync(ICI+'mt-biblio.json','utf8'));
+export const HEURE_BIB=Date.parse('2026-10-13T03:30:00Z');
+const repB=(code,corps)=>({ok:code<300,status:code,json:async()=>JSON.parse(typeof corps==='string'?corps:corps.toString()),text:async()=>typeof corps==='string'?corps:corps.toString('latin1'),
+  arrayBuffer:async()=>{const b=Buffer.isBuffer(corps)?corps:Buffer.from(corps);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}});
+// Un « spark » relevé, sinon un graphique relevé du même symbole (ses clôtures) ; un graphique relevé, sinon un « spark » (ses clôtures en bougies plates).
+function sparkUn(s){
+  for(const k of Object.keys(BIB.spark)){const r=BIB.spark[k].spark.result.find(x=>x.symbol===s&&x.response&&x.response[0]&&x.response[0].timestamp&&x.response[0].timestamp.length);if(r)return r}
+  const k=Object.keys(BIB.yahoo).find(x=>x.split('|')[0]===s);if(!k)return null;
+  const g=BIB.yahoo[k].chart.result[0];return {symbol:s,response:[{meta:g.meta,timestamp:g.timestamp,indicators:{quote:[{close:g.indicators.quote[0].close}]}}]};
+}
+function sparkDe(syms){return {spark:{result:syms.map(sparkUn).filter(Boolean),error:null}}}
+function grapheDe(s,rg){
+  const k=Object.keys(BIB.yahoo).find(x=>x.split('|')[0]===s&&x.includes('range='+rg))||Object.keys(BIB.yahoo).find(x=>x.split('|')[0]===s);
+  if(k)return BIB.yahoo[k];
+  const sp=sparkUn(s);if(!sp)return null;const r=sp.response[0],c=r.indicators.quote[0].close;
+  return {chart:{result:[{meta:r.meta,timestamp:r.timestamp,indicators:{quote:[{open:c,high:c,low:c,close:c}]}}],error:null}};
+}
+export async function apiBib(fichier,query,sans,heure){
+  sans=sans||[];
+  const f0=globalThis.fetch,n0=Date.now;
+  globalThis.fetch=async(u,o)=>{u=String(u);const coupe=k=>sans.includes(k);
+    if(/finance\.yahoo\.com\/v7\/finance\/spark/.test(u)){if(coupe('yahoo'))return repB(503,'{}');const s=decodeURIComponent(/symbols=([^&]+)/.exec(u)[1]).split(',');return repB(200,JSON.stringify(sparkDe(s)))}
+    const ch=/finance\.yahoo\.com\/v8\/finance\/chart\/([^?]+)\?(.*)$/.exec(u);
+    if(ch){if(coupe('yahoo'))return repB(503,'{}');const s=decodeURIComponent(ch[1]),rg=/range=([^&]+)/.exec(ch[2])[1],g=grapheDe(s,rg);
+      return g?repB(200,JSON.stringify(g)):repB(404,'{"chart":{"result":null,"error":{"code":"Not Found","description":"No data found, symbol may be delisted"}}}')}
+    if(/michelangelo/.test(u))return coupe('mw')?repB(403,'Access Denied'):repB(200,JSON.stringify(BIB.mw));
+    if(/treasury\.gov/.test(u)){const a=/\/(\d{4})\/all/.exec(u)[1];return coupe('tresor')||!BIB.tresor[a]?repB(404,''):repB(200,BIB.tresor[a])}
+    if(/api\.nasdaq\.com\/api\/quote\/list-type\/nasdaq100/.test(u))return coupe('nasdaq')?repB(503,''):repB(200,JSON.stringify(BIB.ndx));
+    if(/api\.nasdaq\.com\/api\/calendar\/earnings/.test(u)){const d=/date=([\d-]+)/.exec(u)[1];return coupe('nasdaq')?repB(503,''):repB(200,JSON.stringify(BIB.earn[d]||{data:{rows:[]}}))}
+    if(/data\.bls\.gov\/timeseries\//.test(u)){const id=/timeseries\/([A-Z0-9]+)/.exec(u)[1];return coupe('bls')||!BIB.bls[id]?repB(503,''):repB(200,BIB.bls[id])}
+    if(/api\.bls\.gov/.test(u))return repB(200,'{"status":"REQUEST_NOT_PROCESSED","Results":{}}');
+    if(/api\.db\.nomics\.world\/v22\/series\//.test(u)){const id=/series\/(.+?)\?/.exec(u)[1];return coupe('dbn')||!BIB.dbn[id]?repB(503,''):repB(200,JSON.stringify(BIB.dbn[id]))}
+    if(/census\.gov\/econ_getzippedfile/.test(u)){const p=/programCode=(\w+)/.exec(u)[1];return coupe('census')||!BIB.census[p]?repB(400,''):repB(200,Buffer.from(BIB.census[p],'base64'))}
+    if(/oui\.doleta\.gov/.test(u))return coupe('dol')||!o||o.method!=='POST'?repB(503,''):repB(200,BIB.dol);
+    if(/umich\.edu/.test(u))return coupe('umich')?repB(503,''):repB(200,BIB.umich);
+    if(/newyorkfed\.org\/medialibrary\/media\/survey\/empire/.test(u))return coupe('empire')?repB(503,''):repB(200,BIB.empire);
+    if(/newyorkfed\.org\/api\/rates\/unsecured\/effr\/last\/300/.test(u))return coupe('effr')?repB(503,''):repB(200,JSON.stringify(BIB.effr));
+    if(/dataviz\.cnn\.io/.test(u))return coupe('cnn')?repB(503,''):repB(200,JSON.stringify(BIB.cnn));
+    if(/cdn\.cboe\.com\/data\/us\/options\/market_statistics\/daily\//.test(u)){const d=/daily\/([\d-]+)_daily/.exec(u)[1];return coupe('cboe')||!BIB.cboe[d]?repB(403,''):repB(200,JSON.stringify(BIB.cboe[d]))}
+    return repB(404,'{}');
+  };
+  Date.now=()=>heure||HEURE_BIB;
+  const H={};let st=0,corps=null;
+  try{
+    const ch=require.resolve('../../api/'+fichier);delete require.cache[ch];
+    const mod=require(ch);
+    await mod({query:query||{},url:'/api/'+fichier.replace(/\.js$/,'')+'?'+new URLSearchParams(query||{})},{setHeader:(k,v)=>{H[k]=v},status:c=>{st=c;return {json:o=>{corps=o}}}});
+  }finally{globalThis.fetch=f0;Date.now=n0}
+  return {st,corps,cache:H['Cache-Control']||''};
+}

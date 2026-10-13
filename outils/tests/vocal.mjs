@@ -140,7 +140,8 @@ await p.evaluate(()=>{const b=document.querySelector('.jda-ov .jda-ok');b&&b.cli
 
 // 8. La fiche se ferme pendant l'enregistrement : le vocal est gardé sur le bon compte
 await carte.locator('.vx-rec').click();await att(1400);
-await p.evaluate(()=>closeAccountPage());await att(2600);
+await p.evaluate(()=>closeAccountPage());
+await p.waitForFunction(()=>!VX.rec&&(getUserData().accounts.A.challenge.days[0].vocaux||[]).length===2,null,{timeout:8000}).catch(()=>{});
 const r8=await p.evaluate(()=>({rec:!!VX.rec,n:(getUserData().accounts.A.challenge.days[0].vocaux||[]).length}));
 ok(!r8.rec&&r8.n===2,'fiche fermée en route : le vocal est terminé et gardé ('+r8.n+' vocaux)');
 
