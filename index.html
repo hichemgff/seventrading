@@ -14684,6 +14684,19 @@ html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animat
 #acc2 #obj-acc{padding:0 0 18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 #acc2 #obj-acc .obj-c-x{display:none}
 @media (max-width:640px){#acc2 #obj-acc{grid-template-columns:minmax(0,1fr)}}
+
+/* La médaille dans les cartes de l'accueil (choix de l'utilisateur, proposition E) : un peu plus petite que celle du tableau de bord */
+#acc2 .a2-ca-hr{align-items:center;justify-content:flex-start;gap:12px;margin-top:14px}
+#acc2 .a2-ca-hr .cpt-md{flex:0 0 120px;transform:scale(.8);margin:-12px}
+#acc2 .a2-ca-hr .a2-ca-c{flex:1;min-width:0}
+#acc2 .a2-ca-hr .a2-ca-c b.a2-nb{font-size:25px}
+#acc2 .a2-ca-hr .a2-ca-so{flex-direction:row;align-items:baseline;gap:5px;margin:5px 0 0;max-width:100%}
+#acc2 .a2-ca-hr .a2-ca-so em{max-width:none;overflow:visible;font-size:10.5px}
+#acc2 .a2-ca-hr .a2-ca-so b{font-size:12.5px;line-height:1.2;font-weight:600;letter-spacing:0;color:#F2F2F4}
+#acc2 .a2-ca-hr .a2-ca-so i{display:none}
+#acc2.a2-entree .a2-ca .cpt-md{animation:cpt-md-in 1.5s cubic-bezier(.22,.9,.25,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
+#acc2.a2-entree .a2-ca .cpt-md-t{animation:cpt-fondu .6s ease-out both;animation-delay:calc(var(--d,0ms) + 500ms)}
+html.v2-calme #acc2 .cpt-md,html.v2-calme #acc2 .cpt-md *{animation:none!important}
 /* ══════════════════════════════════════════════════════════════════
    DISCIPLINE — la page du bilan du soir (#dsc), refaite en salle de
    contrôle comme les autres sections (choix de l'utilisateur), et la
@@ -22364,6 +22377,88 @@ html.v2-calme :is(.cpt-salle,.cpt-c,.cpt-l) *,html.v2-calme :is(.cpt-c,.cpt-l,.c
   .cpt-pion::before{content:'';position:absolute;inset:-7px;border-radius:50%}
   .cpt-mi{min-height:44px}
 }
+
+/* ══ La médaille (choix de l'utilisateur, proposition E) : l'avancement en anneau autour de la médaille des certificats ══ */
+@property --md-a{syntax:'<number>';inherits:true;initial-value:0}
+.cpt-hr{flex:0 0 120px;display:flex;align-items:center;gap:16px;height:120px;margin-top:16px;min-width:0}
+.cpt-hr .cpt-tx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.cpt-hr .cpt-ce-l{font-size:11.5px}
+.cpt-hr .cpt-pl{font-size:30px;line-height:1.05;font-weight:650;letter-spacing:-.03em}
+.cpt-hr .cpt-pl.long{font-size:24px}
+.cpt-hr .cpt-solde{flex:none;height:auto;justify-content:flex-start;align-items:baseline;gap:6px;margin-top:6px}
+.cpt-hr .cpt-solde b{font-size:13px}
+.cpt-hr .cpt-solde i{font-size:11.5px}
+.cpt-md{--t:9px;--md-a:var(--p);--e0:#26A746;--e1:#18692C;--e2:#08240F;--ec:rgba(48,209,88,.45);--ed:#0F1A13;
+  position:relative;display:block;flex:0 0 120px;width:120px;height:120px}
+:is(.cpt-c.t-neg,.a2-ca.neg) .cpt-md{--e0:#CC372E;--e1:#80231D;--e2:#2E0C0A;--ec:rgba(255,69,58,.45);--ed:#1B0E0D}
+:is(.cpt-c.t-li,.a2-ca.li) .cpt-md{--e0:#8B5CF6;--e1:#4D2F9C;--e2:#170F31;--ec:rgba(167,139,250,.45);--ed:#130F1E}
+:is(.cpt-c.t-nul,.a2-ca.nul) .cpt-md{--e0:#FF9F43;--e1:#9A5A1E;--e2:#2A170A;--ec:rgba(255,159,67,.45);--ed:#1A140D}
+.cpt-c.t-off .cpt-md{--e0:#6E6E76;--e1:#3A3A40;--e2:#141416;--ec:rgba(255,255,255,.16);--ed:#121214}
+.cpt-md-tr,.cpt-md-arc{position:absolute;inset:0;border-radius:50%;
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - var(--t) - .6px),#000 calc(100% - var(--t)));mask:radial-gradient(farthest-side,transparent calc(100% - var(--t) - .6px),#000 calc(100% - var(--t)))}
+.cpt-md-tr{background:#1D1D21}
+.cpt-md-arc{background:conic-gradient(var(--cs,#30D158) calc(var(--md-a) * 1%),transparent 0)}
+.cpt-md-c0,.cpt-md-c1{position:absolute;left:50%;top:0;width:var(--t);height:var(--t);margin-left:calc(var(--t) / -2);border-radius:50%;background:var(--cs,#30D158)}
+.cpt-md-c1{transform-origin:50% 60px;transform:rotate(calc(var(--md-a) * 3.6deg))}
+.cpt-md.zero :is(.cpt-md-arc,.cpt-md-c0,.cpt-md-c1){display:none}
+.cpt-md-m{position:absolute;inset:14px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--e0),var(--e1) 55%,var(--e2))}
+.cpt-md-in{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 30%,var(--ed) 0,#0B0C0C 62%,#080909 100%)}
+.cpt-md-in::before{content:'';position:absolute;inset:4px;border-radius:50%;border:1px solid var(--ec)}
+.cpt-md-m::after{content:'';position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.18) 50%,transparent 58%);transform:translateX(-90%);animation:cpt-md-reflet 7s ease-in-out var(--md-d,0s) infinite}
+@keyframes cpt-md-reflet{0%{transform:translateX(-90%)}30%,100%{transform:translateX(90%)}}
+.cpt-md-t{position:absolute;left:50%;top:11px;width:30px;height:30px;margin-left:-15px;background:#F2F2F4;
+  -webkit-mask:var(--au-logo) center/contain no-repeat;mask:var(--au-logo) center/contain no-repeat}
+.cpt-md-c{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding-top:30px;text-align:center;pointer-events:none}
+.cpt-md-c b{display:flex;align-items:baseline;font-size:17px;line-height:1;font-weight:650;letter-spacing:-.02em;color:#F2F2F4;font-variant-numeric:tabular-nums}
+.cpt-md-c b i{font-style:normal;font-size:11px;font-weight:600;margin-left:2px;color:rgba(242,242,244,.78)}
+.cpt-md-c em{font-style:normal;font-size:9.5px;line-height:1.15;color:rgba(237,237,240,.6);white-space:nowrap;max-width:78px;overflow:hidden;text-overflow:ellipsis}
+.cpt-entree .cpt-md{animation:cpt-md-in 1.5s cubic-bezier(.22,.9,.25,1) var(--md-e,.2s) both}
+@keyframes cpt-md-in{from{--md-a:0}}
+.cpt-entree .cpt-md-t{animation:cpt-fondu .6s ease-out .55s both}
+html.v2-calme .cpt-md-m::after{animation:none!important;display:none}
+@media (prefers-reduced-motion:reduce){.cpt-md,.cpt-md *,.cpt-md-m::after{animation:none!important}}
+
+/* ══ La courbe de la carte : cours et volume (choix de l'utilisateur, proposition 5) ══ */
+.cpt-cv5 .cpt-sk line{vector-effect:non-scaling-stroke;stroke-width:1}
+.cpt-cv5 .cpt-sk .gr{stroke:#1C1C20;stroke-dasharray:none}
+.cpt-cv5 .cpt-sk .zr{stroke:#3A3A40;stroke-dasharray:2 3}
+.cpt-cv5 .cpt-sk .cb{stroke:#30D158;stroke-dasharray:4 3}
+.cpt-cv5 .cpt-sk .sep{stroke:#232327}
+.cpt-cv5 .cpt-sk .gd{stroke-dasharray:1 2.5}
+.cpt-cv5 .cpt-sk .gd.g{stroke:#30D158}.cpt-cv5 .cpt-sk .gd.p{stroke:#FF453A}
+.cpt-cv5 .cpt-sk .l{stroke-width:2.2}
+.cpt-cv5 .cpt-sk .l.g{stroke:#30D158}.cpt-cv5 .cpt-sk .l.p{stroke:#FF453A}
+.cpt-cv5 .cpt-sk .vg{fill:#30D158}.cpt-cv5 .cpt-sk .vp{fill:#FF453A}
+:is(.cpt-c.t-li,.a2-ca.li) .cpt-cv5 .cpt-sk .l.g{stroke:#A78BFA}
+:is(.cpt-c.t-li,.a2-ca.li) .cpt-cv5 .cpt-sk .gd.g{stroke:#A78BFA}
+.cpt-ax{position:absolute;right:0;width:34px;z-index:2;transform:translateY(-50%);font-size:9px;line-height:1;font-weight:500;color:rgba(237,237,240,.42);white-space:nowrap;pointer-events:none}
+.cpt-tg{position:absolute;right:0;z-index:4;transform:translateY(-50%);box-sizing:border-box;height:15px;line-height:15px;padding:0 4px;border-radius:4px;font-size:9px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;background:#30D158;white-space:nowrap;pointer-events:none}
+.cpt-tg.p{background:#FF453A}
+.cpt-tg.o{background:#141416;border:1px solid #30D158;line-height:13px;color:#F2F2F4}
+:is(.cpt-c.t-li,.a2-ca.li) .cpt-tg.g{background:#8B5CF6}
+.cpt-epi{position:absolute;left:2px;top:1px;z-index:4;box-sizing:border-box;height:15px;line-height:13px;padding:0 5px;border-radius:4px;font-size:8.5px;font-weight:650;color:#F2F2F4;background:#141416;border:1px solid #30D158;white-space:nowrap;pointer-events:none}
+.cpt-cv5 .cpt-cv-lab{right:44px;background:none;border:0;padding:0;font-size:8.5px;font-weight:650;color:#30D158;transform:translateY(calc(-100% - 2px))}
+.cpt-cv5 .cpt-cvp.fin{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-width:2px}
+.cpt-cv5 .cpt-cvp.g{background:#30D158}.cpt-cv5 .cpt-cvp.p{background:#FF453A}
+.cpt-cv5 .cpt-cvp.fin.vif::after{border-color:#30D158}.cpt-cv5 .cpt-cvp.fin.vif.p::after{border-color:#FF453A}
+:is(.cpt-c.t-li,.a2-ca.li) .cpt-cv5 .cpt-cvp.g{background:#A78BFA}
+/* l'arrivée : le graphique se dévoile de gauche à droite (la ligne coupée à zéro est en plusieurs morceaux) */
+:is(.cpt-entree,#acc2.a2-entree .a2-ca) .cpt-cv5 .cpt-sk .l{stroke-dasharray:none;stroke-dashoffset:0;animation:none}
+.cpt-entree .cpt-cv5 .cpt-sk{animation:cpt-devoile 1.1s cubic-bezier(.45,0,.2,1) .45s both}
+#acc2.a2-entree .a2-ca .cpt-cv5 .cpt-sk{animation:cpt-devoile 1.1s cubic-bezier(.45,0,.2,1) both;animation-delay:calc(var(--d,0ms) + 450ms)}
+@keyframes cpt-devoile{from{clip-path:inset(-10px 100% -10px -10px)}to{clip-path:inset(-10px -10px -10px -10px)}}
+.cpt-entree .cpt-cv5 :is(.cpt-tg,.cpt-epi,.cpt-ax){animation:cpt-fondu .6s ease 1.2s both}
+/* le réticule */
+.cpt-cv5 .cpt-sk-x{top:-2px;bottom:-2px;width:0;margin-left:0;background:none;border-left:1px dashed #6A6A72}
+.cpt-cv5 .cpt-sk-x::after{width:11px;height:11px;margin:-5.5px 0 0 -6px;border-width:2.5px;background:#30D158}
+.cpt-cv5 .cpt-sk-x.p::after{background:#FF453A}
+.cpt-sk-y{position:absolute;left:0;z-index:3;height:0;border-top:1px dashed #6A6A72;pointer-events:none}
+.cpt-sk-v{position:absolute;right:0;z-index:5;transform:translateY(-50%);box-sizing:border-box;height:15px;line-height:15px;padding:0 4px;border-radius:4px;font-size:9px;font-weight:700;font-variant-numeric:tabular-nums;color:#F2F2F4;background:#3A3A42;white-space:nowrap;pointer-events:none}
+.cpt-cv5 .cpt-sk-b{left:2px!important;top:1px!important;transform:none!important;display:flex;align-items:baseline;gap:5px;min-width:0;padding:2px 6px;border-radius:5px;background:#101012;border:1px solid #2A2A30}
+.cpt-cv5 .cpt-sk-b small{font-size:9.5px;color:rgba(237,237,240,.6)}
+.cpt-cv5 .cpt-sk-b b{font-size:10.5px}
+.cpt-cv5 .cpt-sk-b b.hausse{color:#30D158}.cpt-cv5 .cpt-sk-b b.baisse{color:#FF453A}
+.cpt-cv5 .cpt-sk-b em{font-size:9.5px}
 /* ═══ MINOTOR — LA FICHE D'UN COMPTE, en salle de contrôle (outils/comptes/fiche.js) ═══ */
 /* la barre de la page */
 html.v2 #view-account .acc-page-bar{display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px;padding:10px 12px!important;margin-bottom:16px!important;border-radius:20px!important}
@@ -23881,6 +23976,37 @@ html.v2 .cpg-x .cpt-ic{width:15px;height:15px;fill:none;stroke:currentColor;stro
   .cpg-k:nth-child(5){border-left:0}.cpg-k:nth-child(6){border-left:1px solid rgba(255,255,255,.06)}.cpg-k:last-child{grid-column:1/-1;border-left:0}
   .cpg-pl,.cpg-se{margin:14px 12px 0}.cpg-bars{height:220px}.cpg-rp-g{height:220px;gap:4px}.cpg-rp-c small{font-size:9px}
 }
+
+/* ══ La courbe du compte en « cours et volume » (choix de l'utilisateur, proposition 5) : l'axe des prix à droite,
+   l'étiquette de la dernière valeur et son fil, le P&L des séances en volume, le réticule pointillé et la légende en haut ══ */
+.cpd-ax.v{fill:rgba(237,237,240,.3);font-size:10px}
+.cpd-gr{stroke:#1C1C20}
+.cpd-gr.zero{stroke:#3A3A40;stroke-dasharray:2 3}
+.cpd-gr.sep{stroke:#232327;stroke-dasharray:none}
+.cpd-ln path{stroke-width:2.6}
+.cpd-pt:not(.der):not(.on){opacity:0}
+.cpd-pt.on{opacity:1}
+.cpd-fil{stroke-width:1;stroke-dasharray:1 3}
+.cpd-fil.g{stroke:#30D158}.cpd-fil.p{stroke:#FF453A}.cpd-fil.z{stroke:#FF9F43}
+.cpd-vx,.cpd-vy{stroke:#6A6A72;stroke-width:1;stroke-dasharray:4 3;opacity:0;transition:opacity .15s}
+.cpd-plot.vise :is(.cpd-vx,.cpd-vy){opacity:1}
+.cpd-bar.g{fill:#30D158}.cpd-bar.p{fill:#FF453A}
+.cpd-plot.vise .cpd-bar.g:not(.on){fill:#1C7B34}.cpd-plot.vise .cpd-bar.p:not(.on){fill:#9E2B24}
+.cpd-et.rp.d{transform:translate(-100%,calc(-100% - 4px));padding:0;border:0;background:none;font-size:11px;font-weight:650}
+.cpd-et.rp.d.obj{color:#30D158}.cpd-et.rp.d.boss{color:rgba(237,237,240,.6)}.cpd-et.rp.d.buf{color:rgba(237,237,240,.7)}
+.cpd-et.tg{transform:translate(0,-50%);height:20px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cpd-et.tg.o{background:#141416;color:#F2F2F4;border:1px solid rgba(255,255,255,.28)}
+.cpd-et.tg.o.obj{border-color:#30D158}
+.cpd-et.der.tg{font-size:11.5px;padding:0 7px}
+.cpd-et.der.tg.g{background:#30D158;border-color:#30D158;color:#FFFFFF}
+.cpd-et.der.tg.p{background:#FF453A;border-color:#FF453A;color:#FFFFFF}
+.cpd-et.vt{transform:translate(0,-50%);height:20px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:700;color:#F2F2F4;background:#3A3A42;border-color:#3A3A42;opacity:0;z-index:3}
+.cpd-plot.vise .cpd-et.vt{opacity:1}
+.cpd-tip{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;min-width:0;max-width:calc(100% - 90px);padding:6px 11px;border-radius:9px;transform:none!important}
+.cpd-tip u{margin:0;font-size:12px}
+.cpd-tip span{display:inline-flex;gap:6px;padding:0;font-size:11.5px}
+.cpd-tip small{display:none}
+@media (max-width:560px){.cpd-tip{max-width:calc(100% - 60px);gap:2px 10px}.cpd-tip span{font-size:11px}}
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
    Verre gris du site (--lg-*), une couleur d'identité par catégorie
@@ -55761,17 +55887,22 @@ function a2CarteHTML(c,i){
   // Plus de cadran (choix de l'utilisateur : « le rond dans les cartes fait chronomètre ») : le compte est lu comme
   // sur la carte du tableau de bord (cptEtat) — le grand chiffre et le solde, la piste vers l'objectif ou l'étape du
   // cycle, la courbe du compte. Un bouton ne contient que des span : les div des deux dessins deviennent des span.
-  var E=null;try{if(typeof cptEtat==='function'&&typeof cptPisteHTML==='function')E=cptEtat(c.cle,getUserData(),c.ph)}catch(_){E=null}
+  var E=null;try{if(typeof cptEtat==='function'&&typeof cptCourbeHTML==='function')E=cptEtat(c.cle,getUserData(),c.ph)}catch(_){E=null}
   var span=function(h){return h.replace(/<div\b/g,'<span').replace(/<\/div>/g,'</span>')};
   var pv=E?cptPlCadran(E):(c.cyc?c.cyc.gain:c.pl);
   var sous=E?cptSousCadran(E):c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
   var so='';
   if(E){var plS=cptPctSolde(E);
     so='<span class="a2-ca-so"><em>Solde</em><b>'+a2M(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span>'}
-  var hero='<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
-    +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
-  // La piste et la courbe du tableau de bord (sans module des comptes : la petite courbe d'autrefois).
-  var piste=E?span(cptPisteHTML(E)):'', sk='';
+  // La médaille (choix de l'utilisateur, proposition E) à gauche, le chiffre et le solde à droite — comme la carte du
+  // tableau de bord ; sans le module des comptes, le chiffre et sa phrase d'autrefois.
+  var hero=E&&typeof cptMedailleHTML==='function'
+    ?'<span class="a2-ca-hero a2-ca-hr">'+cptMedailleHTML(E,c.cle)+'<span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
+      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b>'+so+'</span></span>'
+    :'<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
+      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
+  // La courbe du tableau de bord : cours et volume (sans module des comptes : la petite courbe d'autrefois).
+  var piste='', sk='';
   if(E)sk='<span class="cpt-skw a2-ca-skw">'+span(cptCourbeHTML(E,288,84))+'</span>';
   else{
     var S=[0].concat(c.serie||[]);
@@ -75578,6 +75709,31 @@ function cptSousCadran(E){
   if(!(E.cible>0))return 'Sans objectif';
   return E.fait?'✓ Objectif atteint':Math.round(E.pct)+' % de '+cptK(E.cible);
 }
+// La médaille (choix de l'utilisateur, proposition E de la planche « Rond et courbes des cartes ») : la médaille des
+// certificats — anneau au dégradé vert → noir, disque sombre, le taureau en blanc — et l'avancement en anneau plein
+// autour (vers l'objectif du challenge, ou vers l'étape du cycle d'un financé ; un Apex va jusqu'au payout). Au centre,
+// le pourcentage et l'étape en un mot. Pas de crans ni d'aiguille (« ça fait compteur de voiture »).
+function cptMedailleMot(E){
+  if(E.st==='passed')return 'validé';
+  if(E.st==='blown')return 'cramé';
+  var C=E.cyc;
+  if(C){
+    if(E.apex)return E.payOk?'payout prêt':E.bufOk?'vers le payout':'vers le buffer';
+    if(C.etape==='dispo')return 'payout prêt';
+    return C.etape==='buffer'?'buffer':'payout n°'+C.n;
+  }
+  if(!(E.cible>0))return 'sans objectif';
+  return E.fait?'atteint':E.boss?'mode boss':'de '+cptK(E.cible);
+}
+function cptMedailleHTML(E,cle){
+  var sans=!E.cyc&&!(E.cible>0), p=E.st==='passed'?100:Math.max(0,Math.min(100,E.pct||0)), h=0;
+  String(cle||E.nom||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))%997});
+  var mot=cptMedailleMot(E);
+  return '<span class="cpt-md'+(p<=0||sans?' zero':'')+'" style="--p:'+p.toFixed(1)+';--md-d:'+(h%9*.7).toFixed(1)+'s" role="img" aria-label="'+cptE((sans?'':Math.round(p)+' % · ')+mot)+'">'
+    +'<i class="cpt-md-tr"></i><i class="cpt-md-arc"></i><i class="cpt-md-c0"></i><i class="cpt-md-c1"></i>'
+    +'<span class="cpt-md-m"><span class="cpt-md-in"><i class="cpt-md-t"></i></span></span>'
+    +'<span class="cpt-md-c"><b>'+(sans?'—':'<span class="cpt-md-n" data-v="'+Math.round(p)+'">'+Math.round(p)+'</span><i>%</i>')+'</b><em>'+cptE(mot)+'</em></span></span>';
+}
 // Le bandeau du haut : le mode boss (le bandeau validé par l'utilisateur), sinon l'état du compte.
 function cptBossHTML(E){
   var niv=E.boss, pr=E.pct;
@@ -75736,46 +75892,74 @@ function jdDecoupeSigne(P,y0,y1,y2,w){
 }
 // La petite courbe : le P&L cumulé séance après séance, parti de zéro — au dessin de la courbe des objectifs
 // (cadre sombre, zéro et objectif en pointillés, étiquette de l'objectif, points, dates dessous).
+// La courbe d'une carte (choix de l'utilisateur, proposition 5 « Cours et volume ») : le P&L cumulé en ligne, coupée à
+// zéro par la géométrie (vert au-dessus, rouge en dessous), un axe des prix à droite avec sa grille, l'étiquette de la
+// dernière valeur et son fil pointillé, l'objectif (ou l'étape du cycle d'un financé, payouts retirés compris) en ligne
+// pointillée avec son étiquette d'axe — ou en pastille épinglée en haut s'il est hors du cadre : le graphique se cale
+// sur les séances ; dessous, le P&L de chaque séance en barres pleines, comme le volume d'un graphique de trading.
+function cptPasAxe(et,max){var P=[25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000];for(var i=0;i<P.length;i++)if(et/P[i]<=max)return P[i];return 100000}
+function cptKAxe(v){if(!v)return '0';var a=Math.abs(v);return (v<0?'−':'')+(a>=1000?(Math.round(a/100)/10).toString().replace('.',',')+'K':String(Math.round(a)))}
 function cptCourbeHTML(E,W,H){
   W=W||288;H=H||100;
-  var S=[0], cum=0;
-  E.jours.forEach(function(d){cum+=parseFloat(d.pl)||0;S.push(cum)});
+  var S=[0], cum=0, pl=[];
+  E.jours.forEach(function(d){var v=parseFloat(d.pl)||0;pl.push(v);cum+=v;S.push(cum)});
   if(S.length<3)return '<div class="cpt-sk vide">'+(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance')+'</div>';
   // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
   var C=E.cyc, cb=null, lab='';
   if(C){
     var buf=E.apex?!E.bufOk:C.etape==='buffer';
-    cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer '+cptK(C.B):'Payout n°'+C.n;
-  }else if(E.cible>0){cb=E.cible;lab='Objectif '+cptK(E.cible)}
+    cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer':'Payout n°'+C.n;
+  }else if(E.cible>0){cb=E.cible;lab='Objectif'}
   if(!(cb>0)){cb=null;lab=''}
-  var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S);mx=Math.max(mx,0,cb||0);mn=Math.min(mn,0);
+  var n=S.length-1, AX=40, CW=W-AX, HP=Math.round(H*.72), vt=HP+7;
+  var mx=Math.max(0,Math.max.apply(null,S)), mn=Math.min(0,Math.min.apply(null,S));
   if(mx===mn)mx=mn+1;
-  mx+=(mx-mn)*.12;
-  var PT=8, PB=6, et=mx-mn;
-  var X=function(i){return i/(S.length-1)*W}, Y=function(v){return PT+(H-PT-PB)*(mx-v)/et};
-  var xy=S.map(function(v,i){return [X(i),Y(v)]});
-  var d=xy.map(function(q,i){return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');
-  var y0=Y(0), dec=jdDecoupeSigne(S.map(function(v,i){return [X(i),v]}),y0,-6,H+6,4);
-  var id='cs'+Math.random().toString(36).slice(2,8);
-  var n=S.length-1, gros=n<=24, dots='', data=[];
+  // un objectif hors du cadre s'épingle en haut : on laisse de la place au-dessus de la ligne pour sa pastille
+  var epi=cb!=null&&cb>mx+(mx-mn)*.1, e0=mx-mn;mx+=e0*(epi?.32:.1);mn-=e0*.07;
+  var Y=function(v){return 3+(HP-6)*(mx-v)/(mx-mn)}, slot=CW/n, X=function(j){return j?(j-.5)*slot:0};
+  var pc=function(v,t){return (v/t*100).toFixed(2)+'%'};
+  var last=S[n], yl=Y(last), ycb=cb!=null&&cb<=mx?Y(cb):null, g='', ax='', tags=[yl];
+  if(ycb!=null)tags.push(ycb);
+  // la grille et l'axe des prix (un repère trop près d'une étiquette s'efface)
+  var st=cptPasAxe(mx-mn,3.4);
+  for(var t=Math.ceil(mn/st)*st;t<=mx;t+=st){
+    var y=Y(t);if(y<5||y>HP-4)continue;
+    g+='<line class="'+(t===0?'zr':'gr')+'" x1="0" x2="'+CW+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    if(!tags.some(function(q){return Math.abs(q-y)<10}))ax+='<span class="cpt-ax" style="top:'+pc(y,H)+'">'+cptKAxe(t)+'</span>';
+  }
+  // la ligne, coupée à zéro
+  var T={g:'',p:''}, cur=null, xy=function(q){return q[0].toFixed(1)+' '+Y(q[1]).toFixed(1)};
+  var seg=function(c,a,b){var m=xy(a),e=xy(b);if(cur&&cur.c===c&&cur.e===m)T[c]+=' L'+e;else T[c]+=' M'+m+' L'+e;cur={c:c,e:e}};
+  for(var k=1;k<=n;k++){
+    var a=[X(k-1),S[k-1]], b=[X(k),S[k]];
+    if(a[1]>=0&&b[1]>=0)seg('g',a,b);else if(a[1]<=0&&b[1]<=0)seg('p',a,b);
+    else{var z=[a[0]+(b[0]-a[0])*a[1]/(a[1]-b[1]),0];seg(a[1]>0?'g':'p',a,z);seg(b[1]>0?'g':'p',z,b)}
+  }
+  // le volume : le P&L de chaque séance
+  var mxv=Math.max.apply(null,pl.map(Math.abs))||1, hv=H-vt, bw=Math.max(2,Math.min(9,slot*.62)), bars='';
+  pl.forEach(function(v,k){var h=Math.max(2,Math.abs(v)/mxv*hv);bars+='<rect class="'+(v<0?'vp':'vg')+'" x="'+(X(k+1)-bw/2).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'"/>'});
+  // l'objectif : sa ligne et son étiquette d'axe, ou une pastille épinglée en haut
+  var obj='';
+  if(cb!=null){
+    if(ycb!=null){
+      g+='<line class="cb" x1="0" x2="'+CW+'" y1="'+ycb.toFixed(1)+'" y2="'+ycb.toFixed(1)+'"/>';
+      obj='<span class="cpt-cv-lab'+(cb<=last?' ok':'')+'" style="top:'+pc(ycb,H)+'">'+cptE(lab)+'</span><span class="cpt-tg o" style="top:'+pc(ycb,H)+'">'+cptKAxe(cb)+'</span>';
+    }else obj='<span class="cpt-epi">'+cptE(lab)+' '+cptKAxe(cb)+' ↑</span>';
+  }
+  var cl=last<0?'p':'g';
+  g+='<line class="gd '+cl+'" x1="'+X(n).toFixed(1)+'" x2="'+CW+'" y1="'+yl.toFixed(1)+'" y2="'+yl.toFixed(1)+'"/>';
   var dt=function(j){var k=String((E.jours[j-1]||{}).date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return '';
     try{return new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}catch(_){return ''}};
-  for(var j=1;j<=n;j++){
-    var lx=X(j)/W*100, ly=Y(S[j])/H*100, der=j===n;
-    data.push(lx.toFixed(2)+'|'+ly.toFixed(2)+'|'+j+'|'+Math.round(S[j]-S[j-1])+'|'+Math.round(S[j])+'|'+dt(j));
-    if(gros||der)dots+='<i class="cpt-cvp '+(S[j]<0?'p':'g')+(der?' fin'+(E.st==='active'?' vif':''):'')+'" style="left:'+lx.toFixed(2)+'%;top:'+ly.toFixed(2)+'%"></i>';
-  }
-  var yc=cb!=null?Y(cb):null;
+  var data=[];
+  for(var j=1;j<=n;j++)data.push(pc(X(j),W).replace('%','')+'|'+pc(Y(S[j]),H).replace('%','')+'|'+j+'|'+Math.round(pl[j-1])+'|'+Math.round(S[j])+'|'+dt(j));
   var d1=dt(1), dn=dt(n);
-  return '<div class="cpt-cv" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'">'
-    +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-    +'<defs><clipPath id="'+id+'h">'+dec.g+'</clipPath><clipPath id="'+id+'b">'+dec.p+'</clipPath></defs>'
-    +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/>'
-    +(yc!=null?'<line class="cb" x1="0" x2="'+W+'" y1="'+yc.toFixed(1)+'" y2="'+yc.toFixed(1)+'"/>':'')
-    +(dec.g?'<path class="l g" d="'+d+'" pathLength="1" clip-path="url(#'+id+'h)"/>':'')+(dec.p?'<path class="l p" d="'+d+'" pathLength="1" clip-path="url(#'+id+'b)"/>':'')
-    +'</svg>'
-    +(yc!=null?'<span class="cpt-cv-lab'+(cb<=S[n]?' ok':'')+'" style="top:'+(yc/H*100).toFixed(2)+'%">'+cptE(lab)+'</span>':'')
-    +dots+'</div>'
+  return '<div class="cpt-cv cpt-cv5" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'" data-cw="'+pc(CW,W).replace('%','')+'">'
+    +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+g
+    +'<line class="sep" x1="0" x2="'+CW+'" y1="'+(vt-4)+'" y2="'+(vt-4)+'"/>'+bars
+    +(T.g?'<path class="l g" d="'+T.g.trim()+'"/>':'')+(T.p?'<path class="l p" d="'+T.p.trim()+'"/>':'')+'</svg>'
+    +ax+obj
+    +'<span class="cpt-tg '+cl+'" style="top:'+pc(yl,H)+'">'+(last>0?'+':last<0?'−':'')+Math.abs(Math.round(last)).toLocaleString('en-US')+'</span>'
+    +'<i class="cpt-cvp fin '+cl+(E.st==='active'?' vif':'')+'" style="left:'+pc(X(n),W)+';top:'+pc(yl,H)+'"></i></div>'
     +'<div class="cpt-ech"><span>'+cptE(d1||'Séance 1')+'</span><em>'+n+' séances</em><span>'+cptE(dn||'Séance '+n)+'</span></div>';
 }
 // L'action utile à l'état : une seule, le reste dans le menu ⋯.
@@ -75816,10 +76000,9 @@ function cptCarteHTML(name,data){
     +'<div class="cpt-h">'+cptLogo(E.firme)
       +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
-    +'<div class="cpt-hero">'
-      +'<span class="cpt-ce"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span>'
-      +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div></div>'
-    +cptPisteHTML(E)
+    +'<div class="cpt-hr">'+cptMedailleHTML(E,name)
+      +'<span class="cpt-tx"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+(Math.abs(pv)>=99999.5?' long':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b>'
+      +'<span class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span></span></div>'
     +'<div class="cpt-skw"'+(ro?'':' onclick="event.stopPropagation();openChartModal(\''+n+'\')"')+'>'+cptCourbeHTML(E)+(ro||E.jours.length<2?'':'<span class="cpt-sk-ag">Agrandir ↗</span>')+'</div>'
     +cptKsHTML(E)
     +cptLigneHTML(E)
@@ -75835,7 +76018,8 @@ function cptVoirFinance(name){
   openAccountPage(k);
 }
 
-/* ── La courbe d'une carte : un viseur et la bulle de la séance (comme la courbe des objectifs) ── */
+/* ── La courbe d'une carte : le réticule d'un graphique de trading — deux pointillés, la valeur sur l'axe, la légende
+   de la séance en haut à gauche ── */
 document.addEventListener('pointermove',function(e){
   var t=e.target&&e.target.closest?e.target.closest('.cpt-skw'):null;
   document.querySelectorAll('.cpt-skw.vise').forEach(function(w){if(w!==t)cptViseurOff(w)});
@@ -75843,18 +76027,18 @@ document.addEventListener('pointermove',function(e){
   var cv=t.querySelector('.cpt-cv[data-pts]');if(!cv)return;
   var P=cv.dataset.pts.split(';').filter(Boolean).map(function(z){var q=z.split('|');return {x:+q[0],y:+q[1],j:+q[2],v:+q[3],c:+q[4],d:q[5]||''}});
   if(!P.length)return;
-  var r=cv.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*100, b=P[0], tgt=+cv.dataset.t||0;
+  var r=cv.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*100, b=P[0], tgt=+cv.dataset.t||0, cw=+cv.dataset.cw||100;
   P.forEach(function(p){if(Math.abs(p.x-vx)<Math.abs(b.x-vx))b=p});
-  var x=cv.querySelector('.cpt-sk-x'), bu=cv.querySelector('.cpt-sk-b');
-  if(!x){x=document.createElement('i');x.className='cpt-sk-x';cv.appendChild(x)}
-  if(!bu){bu=document.createElement('span');bu.className='cpt-sk-b';cv.appendChild(bu)}
+  var mk=function(cls,tag){var el=cv.querySelector('.'+cls);if(!el){el=document.createElement(tag||'i');el.className=cls;cv.appendChild(el)}return el};
+  var x=mk('cpt-sk-x'), y=mk('cpt-sk-y'), v=mk('cpt-sk-v','span'), bu=mk('cpt-sk-b','span');
   t.classList.add('vise');
   x.style.left=b.x+'%';x.style.setProperty('--py',b.y+'%');x.classList.toggle('p',b.c<0);
+  y.style.top=b.y+'%';y.style.width=cw+'%';
+  v.style.top=b.y+'%';v.textContent=(b.c>0?'+':b.c<0?'−':'')+Math.abs(b.c).toLocaleString('en-US');
   bu.innerHTML='<small>Séance '+b.j+(b.d?' · '+cptE(b.d):'')+'</small><b class="'+(b.v>0?'hausse':b.v<0?'baisse':'nul')+'">'+cptS(b.v)+'</b>'
-    +'<em>cumul '+cptS(b.c)+(tgt>0?' · '+Math.round(b.c/tgt*100)+' %':'')+'</em>';
-  bu.style.left=b.x+'%';bu.style.top=b.y+'%';bu.classList.toggle('g',b.x>66);bu.classList.toggle('d',b.x<30);
+    +(tgt>0?'<em>'+Math.round(b.c/tgt*100)+' %</em>':'');
 },{passive:true});
-function cptViseurOff(w){w.classList.remove('vise');var x=w.querySelector('.cpt-sk-x'),b=w.querySelector('.cpt-sk-b');if(x)x.remove();if(b)b.remove()}
+function cptViseurOff(w){w.classList.remove('vise');w.querySelectorAll('.cpt-sk-x,.cpt-sk-y,.cpt-sk-v,.cpt-sk-b').forEach(function(el){el.remove()})}
 
 /* ══ 3. Le menu ⋯ ══
    Une liste maison posée au-dessus de la page : tout ce qu'on peut faire du compte, selon son état. */
@@ -76295,6 +76479,7 @@ function cptApres(grid){
   if(entree&&!cptCalme())cptAnimer(grid,h);
 }
 function cptAnimer(grid,h){
+  if(grid)grid.querySelectorAll('.cpt-md').forEach(function(m,i){m.style.setProperty('--md-e',(Math.min(i,12)*45+200)+'ms')});
   [grid,h].forEach(function(el){if(!el)return;el.classList.remove('cpt-entree');void el.offsetWidth;el.classList.add('cpt-entree');
     clearTimeout(el._cptT);el._cptT=setTimeout(function(){el.classList.remove('cpt-entree')},2600)});
   var H=window.innerHeight;
@@ -76302,6 +76487,17 @@ function cptAnimer(grid,h){
   if(h)h.querySelectorAll('.cpt-s-net[data-v]').forEach(function(x){nums.push([x,0])});
   grid.querySelectorAll('.cpt-c .cpt-pl[data-v]').forEach(function(x,i){var r=x.getBoundingClientRect();if(r.top<H+40)nums.push([x,Math.min(i,12)*45+250])});
   nums.forEach(function(q){cptCompter(q[0],q[1])});
+  grid.querySelectorAll('.cpt-c .cpt-md-n[data-v]').forEach(function(x,i){var r=x.getBoundingClientRect();if(r.top<H+40)cptCompterN(x,Math.min(i,12)*45+200)});
+}
+function cptCompterN(el,delai){
+  var v=+el.dataset.v||0;if(v<2)return;
+  var t0=0, D=1500;el.textContent='0';
+  setTimeout(function(){requestAnimationFrame(function pas(t){
+    if(!el.isConnected)return;
+    if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,4);
+    el.textContent=k<1?String(Math.round(v*e)):String(v);
+    if(k<1)requestAnimationFrame(pas);
+  })},delai||0);
 }
 function cptCompter(el,delai){
   var v=+el.dataset.v||0;if(Math.abs(v)<2)return;
@@ -76944,7 +77140,7 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   // Sans séance (un redimensionnement qui arrive après un changement de compte ou de phase), rien à dessiner.
   if(!P||!P.length)return;
   var W=Math.max(300,plot.clientWidth||1000), tel=W<560;
-  var gL=tel?42:58, gR=tel?12:18, H1=tel?190:262, gap=16, H2=tel?64:86, top=26, bas=26, H=top+H1+gap+H2+bas;
+  var gL=tel?6:10, gR=tel?46:62, H1=tel?190:262, gap=14, H2=tel?56:76, top=26, bas=26, H=top+H1+gap+H2+bas;
   var n=P.length, step=(W-gL-gR)/n, X=function(k){return k===0?gL:gL+(k-.5)*step};
   // L'échelle : la courbe, les repères, le seuil s'il n'écrase pas tout.
   var ys=[0];P.forEach(function(x){ys.push(x.av,x.y)});
@@ -76960,10 +77156,11 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   var uid='cpd'+(++tvCourbeN);
   var s='<svg class="cpd-svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
     +'<defs><clipPath id="'+uid+'c"><rect x="0" y="'+(top-6)+'" width="'+W+'" height="'+(H1+12)+'"/></clipPath></defs>';
-  // la grille
+  // la grille ; un repère de l'axe trop près d'une étiquette (objectif, mode boss, dernière valeur) s'efface
+  var tagsY=lig.filter(function(x){return x.v>=mn&&x.v<=mx}).map(function(x){return Y(x.v)}).concat([Y(P[n-1].y)]);
   G.l.forEach(function(v){if(v<mn-1e-9||v>mx+1e-9)return;var y=Y(v).toFixed(1);
     s+='<line class="cpd-gr'+(Math.abs(v)<1e-9?' zero':'')+'" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+y+'" y2="'+y+'"/>'
-      +'<text class="cpd-ax" x="'+(gL-10)+'" y="'+(+y+4)+'" text-anchor="end">'+cpdC(v)+'</text>'});
+      +(tagsY.some(function(q){return Math.abs(q-y)<14})?'':'<text class="cpd-ax" x="'+(W-gR+8)+'" y="'+(+y+4)+'" text-anchor="start">'+cpdC(v)+'</text>')});
   // le plus gros recul (du sommet au creux qui le suit)
   // Le plus gros recul se lit sur le résultat de trading (un payout retiré n'est pas une perte) ;
   // sa bande ne se dessine que si aucun payout ne tombe entre le sommet et le creux.
@@ -76990,8 +77187,10 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   var dec=jdDecoupeSigne(Q,y0,top-12,top+H1+12,5);
   s+='<defs><clipPath id="'+uid+'h">'+dec.g+'</clipPath><clipPath id="'+uid+'b">'+dec.p+'</clipPath></defs>'
     +'<g class="cpd-ln">'+(dec.g?'<path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/>':'')+(dec.p?'<path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/>':'')+'</g>';
-  // le viseur (déplacé au survol)
-  s+='<line class="cpd-vx" x1="0" x2="0" y1="'+top+'" y2="'+(top+H1+gap+H2)+'"/>';
+  // le fil de la dernière valeur, jusqu'à son étiquette sur l'axe
+  var dl=P[n-1];s+='<line class="cpd-fil '+cpdTon(dl.y)+'" x1="'+X(dl.k).toFixed(1)+'" x2="'+(W-gR).toFixed(1)+'" y1="'+Y(dl.y).toFixed(1)+'" y2="'+Y(dl.y).toFixed(1)+'"/>';
+  // le réticule (déplacé au survol) : deux pointillés
+  s+='<line class="cpd-vx" x1="0" x2="0" y1="'+top+'" y2="'+(top+H1+gap+H2)+'"/><line class="cpd-vy" x1="'+gL+'" x2="'+(W-gR)+'" y1="0" y2="0"/>';
   // les points : la couleur dit la séance (verte, rouge), le dernier respire
   P.forEach(function(x,j){
     var cx=X(x.k).toFixed(1), cy=Y(x.y).toFixed(1);
@@ -76999,25 +77198,24 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
     if(j===n-1)s+='<circle class="cpd-halo '+cpdTon(x.y)+'" cx="'+cx+'" cy="'+cy+'" r="5.2"/>';
     s+='<circle class="cpd-pt '+cpdTon(x.v)+(j===n-1?' der':'')+'" data-k="'+j+'" cx="'+cx+'" cy="'+cy+'" r="'+(j===n-1?5.2:3.6)+'" style="--k:'+j+'"/>';
   });
-  // les barres des séances
-  var z2=top+H1+gap+H2/2, mxv=1;P.forEach(function(x){mxv=Math.max(mxv,Math.abs(x.v))});
-  var bw=Math.max(3,Math.min(26,step*.56));
-  s+='<line class="cpd-gr zero" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+z2+'" y2="'+z2+'"/>';
+  // les barres des séances : le P&L de chacune, en volume (du bas vers le haut, à sa couleur)
+  var z2=top+H1+gap+H2, mxv=1;P.forEach(function(x){mxv=Math.max(mxv,Math.abs(x.v))});
+  var bw=Math.max(3,Math.min(22,step*.56));
+  s+='<line class="cpd-gr sep" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+(z2-H2-gap/2)+'" y2="'+(z2-H2-gap/2)+'"/>';
   P.forEach(function(x,j){
-    var hh=Math.max(1.5,Math.abs(x.v)/mxv*(H2/2-4)), up=x.v>=0, xx=X(x.k)-bw/2, r=Math.min(4,bw/2,hh);
-    var p=up?'M'+xx+' '+z2+' V'+(z2-hh+r)+' Q'+xx+' '+(z2-hh)+' '+(xx+r)+' '+(z2-hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2-hh)+' '+(xx+bw)+' '+(z2-hh+r)+' V'+z2+' Z'
-      :'M'+xx+' '+z2+' V'+(z2+hh-r)+' Q'+xx+' '+(z2+hh)+' '+(xx+r)+' '+(z2+hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2+hh)+' '+(xx+bw)+' '+(z2+hh-r)+' V'+z2+' Z';
-    s+='<path class="cpd-bar '+cpdTon(x.v)+(up?' up':' dn')+'" data-k="'+j+'" d="'+p+'" style="--k:'+j+'"/>';
+    var hh=Math.max(1.5,Math.abs(x.v)/mxv*(H2-4)), xx=X(x.k)-bw/2, r=Math.min(3,bw/2,hh);
+    var p='M'+xx+' '+z2+' V'+(z2-hh+r)+' Q'+xx+' '+(z2-hh)+' '+(xx+r)+' '+(z2-hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2-hh)+' '+(xx+bw)+' '+(z2-hh+r)+' V'+z2+' Z';
+    s+='<path class="cpd-bar '+cpdTon(x.v)+' up" data-k="'+j+'" d="'+p+'" style="--k:'+j+'"/>';
   });
-  s+='<text class="cpd-ax" x="'+(gL-10)+'" y="'+(top+H1+gap+10)+'" text-anchor="end">'+cpdC(mxv)+'</text>'
-    +'<text class="cpd-ax" x="'+(gL-10)+'" y="'+(top+H1+gap+H2-2)+'" text-anchor="end">'+cpdC(-mxv)+'</text>';
+  s+='<text class="cpd-ax v" x="'+(W-gR+8)+'" y="'+(z2-H2+9)+'" text-anchor="start">P&amp;L</text>';
   // les séances sous l'axe (une sur m quand c'est serré), et les bornes de dates
   var m=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-gL-gR)/(tel?34:44)))));
   P.forEach(function(x,j){if(j%m&&j!==n-1)return;if(j!==n-1&&n-1-j<m*.6)return;s+='<text class="cpd-ax s" x="'+X(x.k).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">S'+x.k+'</text>'});
   s+='</svg>';
   // les étiquettes en HTML : repères, sommet, recul, payouts, la dernière valeur, le seuil hors champ
   var et='';
-  lig.forEach(function(x){if(x.v<mn||x.v>mx)return;et+='<span class="cpd-et rp '+x.c+'" style="left:'+(gL+8)+'px;top:'+Y(x.v).toFixed(1)+'px">'+cptE(x.t)+' <b>'+cpdC(x.v)+'</b></span>'});
+  lig.forEach(function(x){if(x.v<mn||x.v>mx)return;var yy=Y(x.v).toFixed(1);
+    et+='<span class="cpd-et rp d '+x.c+'" style="left:'+(W-gR-8)+'px;top:'+yy+'px">'+cptE(x.t)+'</span><span class="cpd-et tg o '+x.c+'" style="left:'+(W-gR+2)+'px;top:'+yy+'px">'+cpdC(x.v)+'</span>'});
   if(seuils&&!seuilVu)et+='<span class="cpd-et dd hors" style="left:'+(gL+8)+'px;top:'+(top+H1-4)+'px">Seuil de liquidation '+cpdC(sNow)+' ↓</span>';
   else if(seuilVu)et+='<span class="cpd-et dd fin" style="left:'+(W-gR)+'px;top:'+Y(sNow).toFixed(1)+'px">Seuil de liquidation <b>'+cpdC(sNow)+'</b></span>';
   if(R.hY>0&&R.kH>0&&R.kH!==n)et+='<span class="cpd-et som" style="left:'+X(R.kH).toFixed(1)+'px;top:'+Y(R.hY).toFixed(1)+'px">Sommet <b>'+cpdC(R.hY)+'</b></span>';
@@ -77025,7 +77223,8 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   P.forEach(function(x){if(x.po||x.so)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">'
     +(x.po?'Payout <b>'+cptM(x.po)+'</b>':'')+(x.po&&x.so?' · ':'')+(x.so?'Payé avec le solde <b>'+cptM(x.so)+'</b>':'')+'</span>'});
   var dr=P[n-1];
-  et+='<span class="cpd-et der '+cpdTon(dr.y)+'" style="left:'+X(dr.k).toFixed(1)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>';
+  et+='<span class="cpd-et der tg '+cpdTon(dr.y)+'" style="left:'+(W-gR+2)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>'
+    +'<span class="cpd-et vt" style="left:'+(W-gR+2)+'px;top:0"></span>';
   plot.style.height=H+'px';
   plot.innerHTML=s+'<div class="cpd-ets">'+et+'</div><div class="cpd-tip" role="status"></div>';
   plot._geo={X:X,Y:Y,step:step,gL:gL,gR:gR,W:W,top:top,H1:H1};plot._P=P;plot._E=E;
@@ -77062,9 +77261,10 @@ function cpdViser(plot,j){
   plot.classList.add('vise');
   if(vx){vx.setAttribute('x1',cx);vx.setAttribute('x2',cx)}
   plot.querySelectorAll('[data-k="'+j+'"]').forEach(function(e){e.classList.add('on')});
-  if(tip){tip.innerHTML=cpdTipHTML(E,x);tip.classList.add('on');
-    var tw=tip.offsetWidth||200, left=cx+16;if(left+tw>g.W-6)left=cx-16-tw;
-    tip.style.left=Math.max(6,left)+'px';tip.style.top=Math.max(4,Math.min(g.top+g.H1-110,g.Y(x.y)-50))+'px'}
+  var cy=g.Y(x.y), vy=plot.querySelector('.cpd-vy'), vt=plot.querySelector('.cpd-et.vt');
+  if(vy){vy.setAttribute('y1',cy);vy.setAttribute('y2',cy)}
+  if(vt){vt.textContent=cptS(x.y);vt.style.top=cy.toFixed(1)+'px'}
+  if(tip){tip.innerHTML=cpdTipHTML(E,x);tip.classList.add('on');tip.style.left=(g.gL+4)+'px';tip.style.top='0px'}
 }
 function cpdBrancherPlot(plot,E,P){
   var kDe=function(e){var g=plot._geo;if(!g)return -1;var r=plot.getBoundingClientRect(), x=e.clientX-r.left;if(x<g.gL-4||x>g.W-g.gR+4)return -1;return Math.max(0,Math.min(plot._P.length-1,Math.floor((x-g.gL)/g.step)))};

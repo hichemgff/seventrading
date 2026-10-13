@@ -670,3 +670,16 @@ html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animat
 #acc2 #obj-acc{padding:0 0 18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
 #acc2 #obj-acc .obj-c-x{display:none}
 @media (max-width:640px){#acc2 #obj-acc{grid-template-columns:minmax(0,1fr)}}
+
+/* La médaille dans les cartes de l'accueil (choix de l'utilisateur, proposition E) : un peu plus petite que celle du tableau de bord */
+#acc2 .a2-ca-hr{align-items:center;justify-content:flex-start;gap:12px;margin-top:14px}
+#acc2 .a2-ca-hr .cpt-md{flex:0 0 120px;transform:scale(.8);margin:-12px}
+#acc2 .a2-ca-hr .a2-ca-c{flex:1;min-width:0}
+#acc2 .a2-ca-hr .a2-ca-c b.a2-nb{font-size:25px}
+#acc2 .a2-ca-hr .a2-ca-so{flex-direction:row;align-items:baseline;gap:5px;margin:5px 0 0;max-width:100%}
+#acc2 .a2-ca-hr .a2-ca-so em{max-width:none;overflow:visible;font-size:10.5px}
+#acc2 .a2-ca-hr .a2-ca-so b{font-size:12.5px;line-height:1.2;font-weight:600;letter-spacing:0;color:#F2F2F4}
+#acc2 .a2-ca-hr .a2-ca-so i{display:none}
+#acc2.a2-entree .a2-ca .cpt-md{animation:cpt-md-in 1.5s cubic-bezier(.22,.9,.25,1) both;animation-delay:calc(var(--d,0ms) + 200ms)}
+#acc2.a2-entree .a2-ca .cpt-md-t{animation:cpt-fondu .6s ease-out both;animation-delay:calc(var(--d,0ms) + 500ms)}
+html.v2-calme #acc2 .cpt-md,html.v2-calme #acc2 .cpt-md *{animation:none!important}

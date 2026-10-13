@@ -276,17 +276,22 @@ function a2CarteHTML(c,i){
   // Plus de cadran (choix de l'utilisateur : « le rond dans les cartes fait chronomètre ») : le compte est lu comme
   // sur la carte du tableau de bord (cptEtat) — le grand chiffre et le solde, la piste vers l'objectif ou l'étape du
   // cycle, la courbe du compte. Un bouton ne contient que des span : les div des deux dessins deviennent des span.
-  var E=null;try{if(typeof cptEtat==='function'&&typeof cptPisteHTML==='function')E=cptEtat(c.cle,getUserData(),c.ph)}catch(_){E=null}
+  var E=null;try{if(typeof cptEtat==='function'&&typeof cptCourbeHTML==='function')E=cptEtat(c.cle,getUserData(),c.ph)}catch(_){E=null}
   var span=function(h){return h.replace(/<div\b/g,'<span').replace(/<\/div>/g,'</span>')};
   var pv=E?cptPlCadran(E):(c.cyc?c.cyc.gain:c.pl);
   var sous=E?cptSousCadran(E):c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
   var so='';
   if(E){var plS=cptPctSolde(E);
     so='<span class="a2-ca-so"><em>Solde</em><b>'+a2M(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span>'}
-  var hero='<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
-    +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
-  // La piste et la courbe du tableau de bord (sans module des comptes : la petite courbe d'autrefois).
-  var piste=E?span(cptPisteHTML(E)):'', sk='';
+  // La médaille (choix de l'utilisateur, proposition E) à gauche, le chiffre et le solde à droite — comme la carte du
+  // tableau de bord ; sans le module des comptes, le chiffre et sa phrase d'autrefois.
+  var hero=E&&typeof cptMedailleHTML==='function'
+    ?'<span class="a2-ca-hero a2-ca-hr">'+cptMedailleHTML(E,c.cle)+'<span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
+      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b>'+so+'</span></span>'
+    :'<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
+      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
+  // La courbe du tableau de bord : cours et volume (sans module des comptes : la petite courbe d'autrefois).
+  var piste='', sk='';
   if(E)sk='<span class="cpt-skw a2-ca-skw">'+span(cptCourbeHTML(E,288,84))+'</span>';
   else{
     var S=[0].concat(c.serie||[]);

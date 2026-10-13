@@ -1155,3 +1155,34 @@ html.v2 .cpg-x .cpt-ic{width:15px;height:15px;fill:none;stroke:currentColor;stro
   .cpg-k:nth-child(5){border-left:0}.cpg-k:nth-child(6){border-left:1px solid rgba(255,255,255,.06)}.cpg-k:last-child{grid-column:1/-1;border-left:0}
   .cpg-pl,.cpg-se{margin:14px 12px 0}.cpg-bars{height:220px}.cpg-rp-g{height:220px;gap:4px}.cpg-rp-c small{font-size:9px}
 }
+
+/* ══ La courbe du compte en « cours et volume » (choix de l'utilisateur, proposition 5) : l'axe des prix à droite,
+   l'étiquette de la dernière valeur et son fil, le P&L des séances en volume, le réticule pointillé et la légende en haut ══ */
+.cpd-ax.v{fill:rgba(237,237,240,.3);font-size:10px}
+.cpd-gr{stroke:#1C1C20}
+.cpd-gr.zero{stroke:#3A3A40;stroke-dasharray:2 3}
+.cpd-gr.sep{stroke:#232327;stroke-dasharray:none}
+.cpd-ln path{stroke-width:2.6}
+.cpd-pt:not(.der):not(.on){opacity:0}
+.cpd-pt.on{opacity:1}
+.cpd-fil{stroke-width:1;stroke-dasharray:1 3}
+.cpd-fil.g{stroke:#30D158}.cpd-fil.p{stroke:#FF453A}.cpd-fil.z{stroke:#FF9F43}
+.cpd-vx,.cpd-vy{stroke:#6A6A72;stroke-width:1;stroke-dasharray:4 3;opacity:0;transition:opacity .15s}
+.cpd-plot.vise :is(.cpd-vx,.cpd-vy){opacity:1}
+.cpd-bar.g{fill:#30D158}.cpd-bar.p{fill:#FF453A}
+.cpd-plot.vise .cpd-bar.g:not(.on){fill:#1C7B34}.cpd-plot.vise .cpd-bar.p:not(.on){fill:#9E2B24}
+.cpd-et.rp.d{transform:translate(-100%,calc(-100% - 4px));padding:0;border:0;background:none;font-size:11px;font-weight:650}
+.cpd-et.rp.d.obj{color:#30D158}.cpd-et.rp.d.boss{color:rgba(237,237,240,.6)}.cpd-et.rp.d.buf{color:rgba(237,237,240,.7)}
+.cpd-et.tg{transform:translate(0,-50%);height:20px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums}
+.cpd-et.tg.o{background:#141416;color:#F2F2F4;border:1px solid rgba(255,255,255,.28)}
+.cpd-et.tg.o.obj{border-color:#30D158}
+.cpd-et.der.tg{font-size:11.5px;padding:0 7px}
+.cpd-et.der.tg.g{background:#30D158;border-color:#30D158;color:#FFFFFF}
+.cpd-et.der.tg.p{background:#FF453A;border-color:#FF453A;color:#FFFFFF}
+.cpd-et.vt{transform:translate(0,-50%);height:20px;padding:0 7px;border-radius:5px;font-size:11.5px;font-weight:700;color:#F2F2F4;background:#3A3A42;border-color:#3A3A42;opacity:0;z-index:3}
+.cpd-plot.vise .cpd-et.vt{opacity:1}
+.cpd-tip{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;min-width:0;max-width:calc(100% - 90px);padding:6px 11px;border-radius:9px;transform:none!important}
+.cpd-tip u{margin:0;font-size:12px}
+.cpd-tip span{display:inline-flex;gap:6px;padding:0;font-size:11.5px}
+.cpd-tip small{display:none}
+@media (max-width:560px){.cpd-tip{max-width:calc(100% - 60px);gap:2px 10px}.cpd-tip span{font-size:11px}}
