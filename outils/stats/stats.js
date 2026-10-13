@@ -1,19 +1,20 @@
-/* ─── Les statistiques : « le cockpit », en salle de contrôle (choix de l'utilisateur : « comme les autres ») ───
+/* ─── Les statistiques : « le cockpit », au style d'Apple (iOS 26 / macOS 26, choix de l'utilisateur, 13 octobre 2026) ───
    Un seul hôte, #st2, dessiné par st2Rendre (appelé par renderStats) :
      0. La barre de pilotage (collante) : la période, « Un mois », le sommaire à pastille glissante.
-     1. Le pupitre (#st2-verdict.st2-salle) : le mot géant de la période, le sol, le halo qui suit la
-        souris ; le net qui compte, la phrase qui le juge face à la période jumelle ; la courbe du cumul
-        (la jumelle en fantôme) et le code-barres des journées ; cinq instruments à filets.
-     2 à 10. Des plaques de verre (st2SecHTML) : liseré du haut, titre à icône, mot géant en contour ;
-        elles paraissent au défilement et leur contenu s'anime alors (barres, anneaux, chiffres).
+     1. Le pupitre (#st2-verdict.st2-salle) : le verre sombre du site et le mot géant de la période (le seul de la
+        page) ; le net qui compte, la phrase qui le juge face à la période jumelle ; la courbe du cumul (la jumelle en
+        fantôme) et le code-barres des journées ; cinq instruments à filets (l'anneau d'Activité des journées vertes).
+     2 à 10. Des plaques de verre (st2SecHTML) : un titre à tuile grise, sans liseré, sans lueur ni mot géant ; elles
+        paraissent au défilement et leur contenu s'anime alors (barres, anneaux, chiffres).
         Coach, courbe, edge, semaine, horaires, manière, trades, comptes.
    La période pilote toute la page et se compare toujours à sa jumelle
    (les 30 jours d'avant, le mois d'avant à la même date…).
    Les montants d'argent se lisent sur toutes les copies des trades (D.Tc) ;
    les comportements sur les décisions (D.T) : une copie par groupe linké.
-   Couleurs : le vert plein (#30D158, le vert d'Apple) seulement pour les chiffres et le texte ; les éléments (anneaux,
-   barres, traits, points) au vert profond du certificat ; le rouge des pertes ; l'orange du zéro ;
-   jamais de blanc en accent, pas d'or plein (un seul repère d'or : la meilleure colonne).
+   Couleurs (les règles du style Apple) : le vert d'Apple #30D158 ne dit qu'un gain ou une valeur positive, le rouge
+   #FF453A une perte, l'orange #FF9F43 l'équilibre ; tout le reste aux gris d'Apple (pistes opaques #2C2C2E, tuiles
+   #3A3A3C, ligne de zéro #3A3A3C, neutre #8E8E93) ; aucune matière certificat, aucun liseré, aucune transparence sur
+   une barre, une piste, un anneau ou un trait de courbe ; les anneaux sont ceux d'Activité (apAnneau, apple-ui.js).
    Rien n'est prédit : aucun Monte Carlo, aucune chance de passer. */
 
 var ST2_TIPS=[];
@@ -86,7 +87,29 @@ var ST2_ICO={
   recul:'<path d="M3.5 6.5h3l4.5 7 3-3.5 3.8 6.5h2.7"/>',
   balance:'<path d="M12 4.5v15M7.5 19.5h9M5 8h14"/><path d="M5 8l-2.3 5.2a2.4 2.4 0 004.6 0zM19 8l-2.3 5.2a2.4 2.4 0 004.6 0z"/>'
 };
-function st2Ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ST2_ICO[n]||A2_ICO[n]||'')+'</svg>'}
+/* Les icônes : les symboles façon SF Symbols (outils/apple/symboles.js). apple-icones.js pose déjà son symbole dans
+   chaque entrée qu'il connaît (ST2_ICO, A2_ICO) ; celles qu'il ne connaît pas le reçoivent ici. */
+var ST2_SF={ratio:'arrow_up_arrow_down',esper:'money_dollar_circle',brut:'line_horizontal_3_decrease',import:'arrow_down_doc'};
+function st2Ico(n){
+  if(ST2_SF[n]&&typeof jdSF==='function'){var s=jdSF(ST2_SF[n]);if(s)return s}
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ST2_ICO[n]||A2_ICO[n]||'')+'</svg>';
+}
+/* L'anneau d'Activité (apAnneau, outils/apple/apple-ui.js), ou, sans le socle, un anneau plein tout simple. */
+function st2Anneau(p,o){
+  if(typeof apAnneau==='function')return apAnneau(p,o);
+  o=o||{};var L=Array.isArray(p)?p:[{v:+p||0,t:o.t||'neu'},{v:Math.max(0,1-(+p||0)),t:'piste'}];
+  var tot=L.reduce(function(a,s){return a+(+s.v||0)},0)||1, deb=0, c={pos:'#30D158',neg:'#FF453A',ora:'#FF9F43',neu:'#8E8E93',piste:'#2C2C2E'};
+  var arcs=L.map(function(s){var f=(+s.v||0)/tot*100, a='<circle cx="50" cy="50" r="44" fill="none" stroke="'+(c[s.t]||c.neu)+'" stroke-width="12" pathLength="100" stroke-dasharray="'+f.toFixed(2)+' 100" stroke-dashoffset="'+(-deb).toFixed(2)+'"/>';deb+=f;return a}).join('');
+  return '<span class="ap-an'+(o.cls?' '+o.cls:'')+'" style="position:relative;display:inline-grid;place-items:center;width:'+(o.w||64)+'px;aspect-ratio:1"><svg viewBox="0 0 100 100" aria-hidden="true" style="position:absolute;inset:0;transform:rotate(-90deg)"><circle cx="50" cy="50" r="44" fill="none" stroke="#2C2C2E" stroke-width="12"/>'+arcs+'</svg>'
+    +(o.c?'<span class="ap-an-c" style="position:relative">'+o.c+'</span>':'')+'</span>';
+}
+/* Ce qu'une plaque déjà parue pendant la visite ne rejoue pas (un enregistrement la redessine sans bouger) ;
+   le pupitre ne s'anime qu'à l'arrivée et au changement de période. */
+function st2Anime(id){
+  if(st2Calme())return false;
+  if(!id)return ST2_MODE!==0;
+  return !ST2_VU['st2-'+id]||ST2_MODE===2;
+}
 function st2Pts(v){return (v<0?'−':'+')+st2Nb(Math.abs(v),1)}
 function st2Sgn(v){return v>0?'st2-up':v<0?'st2-dn':''}
 /* Un nom de compte lisible, jamais l'identifiant interne. */
@@ -434,7 +457,7 @@ function st2Coach(D){
       if(!rev.length&&T.length>=30)
         mk({id:'revanche0',type:'force',titre:'Aucun trade de revanche sur '+a2Plur(T.length,'trade'),impact:0,
           preuve:'Jamais d’entrée moins de 2 min après un perdant · '+lib,action:'',regle:null,sec:'st2-maniere',n:T.length,seuil:30,
-          fig:{v:'0',cls:'st2-up',u:'revanche sur '+a2Plur(T.length,'trade')},ech:a2Plur(T.length,'trade')});
+          fig:{v:'0',u:'revanche sur '+a2Plur(T.length,'trade')},ech:a2Plur(T.length,'trade')});
       // Le rang dans la séance
       var bestK=null;
       for(var k=1;k<=8;k++){
@@ -836,7 +859,9 @@ function st2Compter(h){
   h.querySelectorAll('.st2-compte[data-v]').forEach(function(el){
     var v=Number(el.getAttribute('data-v')), f=el.getAttribute('data-f')||'usd';if(!isFinite(v)||!v)return;
     var t0=performance.now(), d=1400;
-    var pas=function(t){var k=Math.min(1,(t-t0)/d), e=1-Math.pow(1-k,4);
+    // (la première image peut porter un horodatage antérieur à t0 : sans le plancher, le chiffre partait un instant à
+    // l'envers, de l'autre signe et plus large que sa colonne)
+    var pas=function(t){var k=Math.max(0,Math.min(1,(t-t0)/d)), e=1-Math.pow(1-k,4);
       el.textContent=st2Fmt(k<1?(f==='x'?v*e:Math.round(v*e)):v,f);if(k<1&&el.isConnected)requestAnimationFrame(pas)};
     el.textContent=st2Fmt(0,f);requestAnimationFrame(pas);
   });
@@ -851,22 +876,9 @@ function st2Colle(){
   // Le pupitre sorti de l'écran : son sol, son faisceau et ses ondes s'arrêtent (rien ne tourne pour rien).
   var s=h.querySelector('.st2-salle');if(s)h.classList.toggle('st2-loin',s.getBoundingClientRect().bottom<0);
 }
-/* Les liens du pupitre et des plaques : le halo et le mot suivent la souris ; les cartes du coach
-   s'inclinent vers elle sous un projecteur ; la courbe et le code-barres s'allument ensemble. */
-function st2Lier(h){
-  st2SalleViseur(h);
-  if(st2Calme()||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  var s=h.querySelector('.st2-salle');
-  if(s)s.onpointermove=function(e){var q=s.getBoundingClientRect();
-    s.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));s.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
-  h.querySelectorAll('.st2-ct-g>.st2-ct,.st2-ring,.st2-pf-r,.st2-mp').forEach(function(f){
-    var incline=f.classList.contains('st2-ct');
-    f.onpointermove=function(e){var q=f.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
-      f.style.setProperty('--px',(px*100).toFixed(1)+'%');f.style.setProperty('--py',(py*100).toFixed(1)+'%');
-      if(incline){f.style.setProperty('--rx',((.5-py)*5).toFixed(2)+'deg');f.style.setProperty('--ry',((px-.5)*7).toFixed(2)+'deg')}};
-    f.onpointerleave=function(){f.style.removeProperty('--rx');f.style.removeProperty('--ry')};
-  });
-}
+/* Les liens du pupitre : la courbe et le code-barres s'allument ensemble. Plus de halo qui suit la souris, de
+   projecteur ni d'inclinaison des cartes (le style Apple : « les retirer »). */
+function st2Lier(h){st2SalleViseur(h)}
 /* ─── 1.6 Les bulles, et la délégation des clics ─── */
 function st2Brancher(h){
   if(h._st2b)return;h._st2b=1;
@@ -954,7 +966,8 @@ function st2Brancher(h){
 function st2BarreHTML(D,mob){
   // La couverture de la période choisie (les mêmes chiffres que le verdict et la synthèse).
   var B=D.B, nJ=D.J.length, nT=D.T.length;
-  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1><span class="st2-ajour" data-tip="Recalculé à chaque saisie"><i aria-hidden="true"></i>à jour</span></div>'
+  // « À jour » : une pastille d'Apple, sans point vert devant (le vert ne dit qu'un gain).
+  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1><span class="st2-ajour ap-badge" data-tip="Recalculé à chaque saisie">À jour</span></div>'
     +'<p class="st2-cov0">'+(nJ?a2Plur(nJ,'journée'):'Aucune journée')+(nT?' · '+st2Nb(nT,0)+' trade'+(nT>1?'s':'')+' · heures de Paris':'')+'</p></div>';
   var pers=[['30j','30 jours'],['mois','Ce mois'],['3m','3 mois'],['an','Cette année'],['tout','Depuis le début']];
   var mois=/^\d{4}-\d{2}$/.test(B.code);
@@ -970,20 +983,18 @@ function st2BarreHTML(D,mob){
   if(mob)return '<header class="st2-tete">'+tete+'</header><div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+nav+'</div></div>';
   return '<div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b1">'+tete+'<div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div></div>'+nav+'</div></div>';
 }
-/* La fenêtre « Un mois » : une grille par année, chaque mois teinté par son net de trading. */
+/* La fenêtre « Un mois » : une grille par année, une case grise par mois, son net en vert ou en rouge. */
 function st2MoisOuvrir(btn){
   if(document.querySelector('.st2-pop')){st2MoisFermer();return}
   var D=window._st2D;if(!D)return;
   var dispo={};(typeof statsMoisDispos==='function'?statsMoisDispos():[]).forEach(function(k){dispo[k]=1});
-  var M=(D.Sall&&D.Sall.mois)||{}, ks=Object.keys(dispo), mx=1;
-  ks.forEach(function(k){var v=Math.abs((M[k]&&M[k].net)||0);if(v>mx)mx=v});
+  var M=(D.Sall&&D.Sall.mois)||{}, ks=Object.keys(dispo);
   var ans={};ks.forEach(function(k){ans[k.slice(0,4)]=1});ans[D.auj.slice(0,4)]=1;
   var cur=/^\d{4}-\d{2}$/.test(D.B.code)?D.B.code:'';
   var html=Object.keys(ans).sort().reverse().map(function(y){
     return '<div class="st2-an"><b>'+y+'</b><div class="st2-mos">'+A2_MOIS.map(function(m,i){
       var k=y+'-'+String(i+1).padStart(2,'0'), v=(M[k]&&M[k].net)||0, ok=!!dispo[k]&&k<=D.auj.slice(0,7);
-      var st=ok?' style="--i:'+(Math.abs(v)/mx).toFixed(3)+'"':'';
-      return '<button type="button" class="st2-mo'+(v>0?' g':v<0?' p':'')+(k===cur?' on':'')+'" data-k="'+k+'"'+(ok?'':' disabled')+st+' aria-label="'+A2_MOIS_L[i]+' '+y+(ok?' : '+st2M(v,true):' : rien')+'">'
+      return '<button type="button" class="st2-mo'+(ok&&v>0?' g':ok&&v<0?' p':'')+(k===cur?' on':'')+'" data-k="'+k+'"'+(ok?'':' disabled')+' aria-label="'+A2_MOIS_L[i]+' '+y+(ok?' : '+st2M(v,true):' : rien')+'">'
         +'<span>'+m+'</span><em>'+(ok&&v?(v<0?'−':'+')+a2K(v):'—')+'</em></button>';
     }).join('')+'</div></div>';
   }).join('');
@@ -1032,11 +1043,12 @@ function st2MoisFermer(sansFocus){
 }
 
 /* ─── 5. Le pupitre : le bilan de la période ───
-   Comme les pupitres de la comptabilité et du calendrier : le mot géant de la période en contour, le sol
-   en perspective, le halo qui suit la souris, le point « en direct ». À gauche le net qui compte, son
-   écart à la période jumelle et la phrase qui le juge ; à droite la courbe du cumul (la jumelle en
-   fantôme, viseur et bulle) et le code-barres des journées ; dessous cinq instruments à filets. */
-function st2Pastille(txt,tip,pied){return '<span class="st2-court"'+(tip?st2Tip('<div class="a2-tt-h"><b>'+txt+'</b></div><div>'+tip+'</div><em>'+(pied||'Les écarts se lisent avec prudence.')+'</em>'):'')+' tabindex="0">'+txt+'</span>'}
+   Le verre sombre du site et le mot géant de la période (le seul de la page, choix de l'utilisateur) ; plus de sol,
+   de halo, de faisceau ni de point « en direct ». À gauche le net qui compte, son écart à la période jumelle et la
+   phrase qui le juge ; à droite la courbe du cumul (la jumelle en fantôme, viseur et bulle) et le code-barres des
+   journées ; dessous cinq instruments à filets. */
+/* Une pastille d'Apple (.ap-badge : capsule grise, texte gris clair, pas de point devant). */
+function st2Pastille(txt,tip,pied){return '<span class="st2-court ap-badge"'+(tip?st2Tip('<div class="a2-tt-h"><b>'+txt+'</b></div><div>'+tip+'</div><em>'+(pied||'Les écarts se lisent avec prudence.')+'</em>'):'')+' tabindex="0">'+txt+'</span>'}
 /* Un écart calculé sur les valeurs telles qu'elles s'affichent (deux montants arrondis au dollar
    donnent un écart au dollar qui tombe juste). Période d'avant trop courte : pas d'écart. */
 function st2Rd(f,x){return x==null||!isFinite(x)?x:f(x)}
@@ -1093,9 +1105,8 @@ function st2VerdictHTML(D){
   var past='';
   if(J.length&&J.length<5)past=st2Pastille('Échantillon court',a2Plur(J.length,'journée')+' seulement '+B.sur+'.');
   else if(court)past=st2Pastille('Période d’avant courte',st2Cap(tout?'tes 30 jours d’avant':B.prec.lib)+' ne compte'+(tout||B.pl?'nt':'')+' que '+a2Plur(c0.n,'journée')+' : pas de quoi trancher.','Aucun écart n’est calculé.');
-  var fond='<span class="st2-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
-    +'<span class="st2-s-mot" aria-hidden="true">'+a2E(st2MotPer(B))+'</span>';
-  var lab='<div class="st2-s-lab"><i class="st2-s-live" aria-hidden="true"></i><span>'+(tout?'Net total · depuis le début':'Net · '+a2E(B.coeur))+'</span>'+past+'</div>';
+  var fond='<span class="st2-s-mot" aria-hidden="true">'+a2E(st2MotPer(B))+'</span>';
+  var lab='<div class="st2-s-lab"><span>'+(tout?'Net total · depuis le début':'Net · '+a2E(B.coeur))+'</span>'+past+'</div>';
   // La couverture : les mêmes chiffres que la barre et la synthèse.
   var cv=D.cov;
   var cov='<p class="st2-cov"><span>'+st2Ico('cal')+a2Plur(cv.journees,'journée')+'</span><span>'+st2Ico('pile')+a2Plur(cv.seances,'séance')+' sur '+a2Plur(cv.comptes,'compte')+'</span>'
@@ -1174,7 +1185,8 @@ function st2VerdictHTML(D){
   D._sr=Sr;
   var anD=String(Sr.de).slice(0,4)!==String(Sr.a).slice(0,4), jd=anD?st2Jour:st2JourCourt;
   var axe='<div class="st2-s-ax" aria-hidden="true"><span>'+jd(Sr.de)+'</span>'+(Sr.unite!=='jour'?'<em>1 barre = 1 '+Sr.unite+'</em>':'')+'<span>'+jd(Sr.a)+'</span></div>';
-  var leg='<div class="st2-sc-leg" aria-hidden="true"><span class="l '+ton+'"><i></i>Cumul '+a2E(tout?'de toute ton histoire':B.lib)+'</span>'
+  // (« t-pos » et non « pos » : la classe courte « .pos » du site colorerait tout le texte de la légende)
+  var leg='<div class="st2-sc-leg" aria-hidden="true"><span class="l t-'+ton+'"><i></i>Cumul '+a2E(tout?'de toute ton histoire':B.lib)+'</span>'
     +(G&&G.cols.some(function(o){return o.n})?'<span class="g"><i></i>'+st2Cap(B.prec.lib)+' · '+st2M(G.cols[G.cols.length-1].cum,true)+'</span>':'')+'</div>';
   var pts=((D.S.equity&&D.S.equity.courbe)||[]).filter(function(p){return p.d<=D.auj});
   var Q=st2Equity(pts);
@@ -1214,11 +1226,11 @@ function st2SalleCourbeHTML(D,Sr,G){
     return {x:r,y:Y(x.o.cum)/H,k:x.o.k,lab:st2ColLib(x.o,Sr.unite),v:x.o.v,cum:x.o.cum,n:x.o.n,c:x.o.c,t:x.o.t,g:g};
   });
   window._st2Sc={pts:vis,unite:Sr.unite,prec:B.prec&&gv.length?B.prec.lib:''};
-  // Les points : tous jusqu'à 20 colonnes ; au-delà, seul le dernier se voit (les autres attendent qu'une barre du
-  // code-barres les allume), plus aucun au-delà de 46.
-  var peu=pts.length<=20, tous=pts.length<=46, dots='';
-  pts.forEach(function(x,q){var last=q===pts.length-1;if(!tous&&!last)return;
-    dots+='<i class="st2-sc-pt '+st2Sens(x.o.v)+(last?' fin':peu?'':' cache')+'" data-iso="'+x.o.k+'" style="left:'+((x.i+.5)/K*100).toFixed(2)+'%;top:'+(Y(x.o.cum)/H*100).toFixed(2)+'%;--q:'+q+'"></i>'});
+  // Les points : cachés au repos (la courbe se lit comme celle de la Bourse d'Apple, un trait plein, sans point au
+  // bout) ; une barre du code-barres survolée allume le sien. Au-delà de 46 colonnes, seul le dernier reste.
+  var tous=pts.length<=46, dots='';
+  pts.forEach(function(x,q){if(!tous&&q!==pts.length-1)return;
+    dots+='<i class="st2-sc-pt '+st2Sens(x.o.cum)+' cache" data-iso="'+x.o.k+'" style="left:'+((x.i+.5)/K*100).toFixed(2)+'%;top:'+(Y(x.o.cum)/H*100).toFixed(2)+'%;--q:'+q+'"></i>'});
   var aria='Cumul de '+a2Plur(D.J.length,'journée')+', net '+st2M(D.EJ.net,true)+' : flèches pour passer d’une '+(Sr.unite==='jour'?'journée':Sr.unite)+' à l’autre';
   return '<div class="st2-sc" tabindex="0" role="img" aria-label="'+a2E(aria)+'" data-carre>'+svg+'<i class="st2-sc-x" aria-hidden="true"></i>'+dots+'<i class="st2-sc-v" aria-hidden="true"></i></div>';
 }
@@ -1236,7 +1248,8 @@ function st2CodeHTML(D,Sr){
   }).join('');
   return '<div class="st2-cb'+(C.length>70?' dense':'')+'" role="group" aria-label="'+a2E('Le code-barres : une barre par '+u+', au-dessus de zéro quand elle gagne, en dessous quand elle perd')+'" data-carre>'+html+'</div>';
 }
-/* Le recul sous l'eau : l'écart du cumul à son plus haut, colonne après colonne (une petite aire rouge). */
+/* Le recul sous l'eau : l'écart du cumul à son plus haut, colonne après colonne — un trait rouge plein sous la ligne
+   du plus haut (un filet gris plein), sans aire, comme les petites courbes de la Bourse d'Apple. */
 function st2UwHTML(Sr){
   var P=(Sr&&Sr.cols||[]).filter(function(o){return o.n>0});
   if(P.length<2)return '<svg class="st2-k-uw nul" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="3" y2="3" class="z" vector-effect="non-scaling-stroke"/></svg>';
@@ -1244,7 +1257,7 @@ function st2UwHTML(Sr){
   var n=P.length, X=function(i){return (i/(n-1)*100).toFixed(2)}, Y=function(v){return (3+(mn<0?v/mn:0)*23).toFixed(2)};
   var d=uw.map(function(v,i){return (i?'L':'M')+X(i)+' '+Y(v)}).join(' ');
   return '<svg class="st2-k-uw'+(mn<0?'':' nul')+'" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="3" y2="3" class="z" vector-effect="non-scaling-stroke"/>'
-    +(mn<0?'<path class="a" d="'+d+' L100 3 L0 3 Z"/><path class="l" d="'+d+'" vector-effect="non-scaling-stroke" pathLength="1"/>':'')+'</svg>';
+    +(mn<0?'<path class="l" d="'+d+'" vector-effect="non-scaling-stroke" pathLength="1"/>':'')+'</svg>';
 }
 /* Un instrument : son libellé à icône, sa valeur, l'écart avec la jumelle, ce qui l'explique et son petit
    dessin (anneau, balance, jauge, recul, série). Le même pour le pupitre et pour les plaques. */
@@ -1263,27 +1276,24 @@ function st2KsHTML(D,c,c0,court,tout,ind,Sr,Q){
   var noteT=tout?'<em>Depuis le début. La ligne du dessous : tes 30 derniers jours, comparés aux 30 d’avant.</em>':'';
   var avE=function(f){return E0&&E0.n?st2Cap(B.prec.lib)+' : '+f(E0):'Pas de période d’avant'};
   var cel=st2Cel;
-  // 1. La réussite : l'anneau des journées vertes, le cran orange de l'équilibre.
-  var tx=E.taux||0, sA=E.seuil, ok=E.marge!=null?E.marge>=0:tx>=50;
-  var cran='';
-  if(sA!=null&&isFinite(sA)){var ang=(sA/100*360-90)*Math.PI/180, p1=[32+19.5*Math.cos(ang),32+19.5*Math.sin(ang)], p2=[32+31.5*Math.cos(ang),32+31.5*Math.sin(ang)];
-    cran='<line class="cr" x1="'+p1[0].toFixed(2)+'" y1="'+p1[1].toFixed(2)+'" x2="'+p2[0].toFixed(2)+'" y2="'+p2[1].toFixed(2)+'"/>'}
-  var anneau='<span class="st2-k-an" aria-hidden="true"><svg viewBox="0 0 64 64"><circle class="f" cx="32" cy="32" r="25.5"/>'
-    +(tx>0.2?'<circle class="v" cx="32" cy="32" r="25.5" pathLength="100" stroke-dasharray="'+Math.min(99.6,tx).toFixed(2)+' 100" transform="rotate(-90 32 32)"/>':'')+cran+'</svg></span>';
+  // 1. La réussite : l'anneau d'Activité des journées — vertes en vert, rouges en rouge, à zéro en orange (des parts
+  //    séparées, sans cran : l'équilibre se dit dans la phrase et dans la bulle).
+  var tx=E.taux||0, ok=E.marge!=null?E.marge>=0:tx>=50;
+  var anneau=st2Anneau([{v:E.g,t:'pos'},{v:E.p,t:'neg'},{v:Math.max(0,E.n-E.g-E.p),t:'ora'}],{ep:15,cls:'st2-k-an',anim:st2Anime('')});
   var k1=cel('reu','cible','Journées vertes','<span class="st2-k-r">'+anneau+'<b class="st2-compte '+(ok?'st2-up':'st2-dn')+'" data-v="'+tx.toFixed(2)+'" data-f="pct">'+st2Pct(E.taux)+'</b></span>',
     ligne(ind[3].d,ST2_F.pct,function(x){return st2Pct(x.taux)}),
     E.seuil!=null?'équilibre à '+st2Pct(E.seuil)+' avec ton ratio':(E.ratio===Infinity?'aucune journée rouge':'aucune journée verte'),'',
-    '<div class="a2-tt-h"><b>Journées vertes · '+st2Pct(E.taux)+'</b></div><div>'+E.g+' vertes sur '+a2Plur(E.n,'journée')+'.'+(E.seuil!=null?' Avec ton ratio de '+st2Nb(E.ratio,1)+', l’équilibre est à '+st2Pct(E.seuil)+' : le cran orange.':'')+'</div>'+(tout?noteT:'<em>'+avE(function(x){return st2Pct(x.taux)})+'</em>'));
-  // 2. Le profit factor : la balance des gains et des pertes.
+    '<div class="a2-tt-h"><b>Journées vertes · '+st2Pct(E.taux)+'</b></div><div>'+a2Plur(E.g,'verte','vertes')+', '+a2Plur(E.p,'rouge','rouges')+(E.n-E.g-E.p>0?', '+(E.n-E.g-E.p)+' à zéro':'')+' sur '+a2Plur(E.n,'journée')+'.'+(E.seuil!=null?' Avec ton ratio de '+st2Nb(E.ratio,1)+', tu es à l’équilibre dès '+st2Pct(E.seuil)+' de journées vertes.':'')+'</div>'+(tout?noteT:'<em>'+avE(function(x){return st2Pct(x.taux)})+'</em>'));
+  // 2. Le profit factor : la balance des gains et des pertes — deux pistes pleines qui partent du milieu.
   var pf=E.pf, pfC=pf==null?'':pf===Infinity||pf>1.0001?'st2-up':pf<0.9999?'st2-dn':'st2-eq', mxB=Math.max(E.SG,E.SP,1e-9);
   var bal='<span class="st2-k-bal" aria-hidden="true"><span class="g"><i style="--l:'+(E.SP/mxB*100).toFixed(1)+'%"></i></span><span class="d"><i style="--l:'+(E.SG/mxB*100).toFixed(1)+'%"></i></span></span>'
     +'<span class="st2-k-bl"><em class="st2-dn">'+st2M(-E.SP)+'</em><em class="st2-up">'+st2M(E.SG,true)+'</em></span>';
   var k2=cel('pf','balance','Profit factor',pf!=null&&isFinite(pf)?'<b class="st2-compte '+pfC+'" data-v="'+pf.toFixed(3)+'" data-f="x">'+st2Pf(pf)+'</b>':'<b class="'+pfC+'">'+st2Pf(pf)+'</b>',
     ligne(ind[2].d,ST2_F.nb,function(x){return st2Pf(x.pf)}),'',bal,
     '<div class="a2-tt-h"><b>Profit factor par journée</b></div><div>Les gains des journées vertes divisés par les pertes des rouges : '+st2M(E.SG)+' / '+st2M(E.SP)+'. Au-dessus de 1, tu gagnes plus que tu ne perds.</div>'+(tout?noteT:'<em>'+avE(function(x){return st2Pf(x.pf)})+'</em>'));
-  // 3. L'espérance par journée : une jauge centrée sur zéro.
-  var es=E.esper||0, ech=Math.max(E.moyG||0,E.moyP||0,1e-9);
-  var ctr='<span class="st2-k-ctr" aria-hidden="true"><i class="'+(es>=0?'g':'p')+'" style="--l:'+(Math.min(1,Math.abs(es)/ech)*50).toFixed(1)+'%"></i></span>';
+  // 3. L'espérance par journée : la même balance, centrée sur zéro (la perte à gauche, le gain à droite).
+  var es=E.esper||0, ech=Math.max(E.moyG||0,E.moyP||0,1e-9), qE=(Math.min(1,Math.abs(es)/ech)*100).toFixed(1);
+  var ctr='<span class="st2-k-bal st2-k-ctr" aria-hidden="true"><span class="g">'+(es<0?'<i style="--l:'+qE+'%"></i>':'')+'</span><span class="d">'+(es>0?'<i style="--l:'+qE+'%"></i>':'')+'</span></span>';
   var k3=cel('esp','moy','Espérance par journée',E.esper==null?'<b>—</b>':'<b class="st2-compte '+st2Sgn(es)+'" data-v="'+es.toFixed(2)+'" data-f="usds">'+st2M(es,true)+'</b>',
     ligne(ind[1].d,ST2_F.usd,function(x){return st2M(x.esper,true)}),
     'gain moyen '+st2M(E.moyG)+' · perte moyenne '+st2M(E.moyP),ctr,
@@ -1347,22 +1357,27 @@ function st2SalleViseur(h){
 /* ─── 6. Le mot du coach ─── */
 /* Le gros chiffre d'un constat dit la même chose que son titre (c.fig) ; la sous-ligne
    (c.sous) donne l'autre lecture utile, jamais une projection. */
+/* Le gros chiffre n'est vert que s'il dit un gain (+$…), rouge que s'il dit une perte (−$…) ; sinon blanc
+   (« ×1,5 », « 25 % », « 0 revanche »). */
 function st2CtFig(c){
   var f=c.fig;
   if(!f){if(c.impact==null||(c.type!=='fuite'&&!(c.impact>0)))return '';
     f={v:c.type==='fuite'?st2M(-c.impact):st2M(c.impact,true)}}
-  var cls=f.cls||(c.type==='fuite'?'st2-dn':c.type==='force'?'st2-up':'st2-or-t');
+  var v=String(f.v), cls=f.cls||(/^\+\$/.test(v)?'st2-up':/^[−-]\$/.test(v)?'st2-dn':'st2-or-t');
   return '<div class="st2-ct-m"><b class="'+cls+'">'+f.v+'</b>'+(f.u?'<span>'+a2E(f.u)+'</span>':'')+'</div>'
     +(c.sous?'<p class="st2-ct-s">'+st2Nw(a2E(c.sous))+'</p>':'');
 }
+/* « Solide » / « À confirmer » : une pastille d'Apple (grise, sans matière certificat). */
 function st2CtFiable(c){
-  return '<span class="st2-fi'+(c.fiable?' ok':'')+'"'+st2Tip('<div class="a2-tt-h"><b>'+(c.fiable?'Solide':'À confirmer')+'</b></div><div>'+(c.fiable?'Lu sur '+c.n+' cas : assez pour s’y fier.':'Lu sur '+c.n+' cas : il en faut 30 pour s’y fier. À revoir avec plus de séances.')+'</div>')+' tabindex="0">'+(c.fiable?'Solide':'À confirmer ('+c.n+')')+'</span>';
+  return '<span class="st2-fi ap-badge'+(c.fiable?' ok':'')+'"'+st2Tip('<div class="a2-tt-h"><b>'+(c.fiable?'Solide':'À confirmer')+'</b></div><div>'+(c.fiable?'Lu sur '+c.n+' cas : assez pour s’y fier.':'Lu sur '+c.n+' cas : il en faut 30 pour s’y fier. À revoir avec plus de séances.')+'</div>')+' tabindex="0">'+(c.fiable?'Solide':'À confirmer ('+c.n+')')+'</span>';
 }
-function st2CtBouton(c,i,petit){
+/* « Ajouter à ma Discipline » : l'or seulement pour l'action principale (la carte « À faire ») ; dans la liste
+   des constats, la même action en capsule de verre (neutre). */
+function st2CtBouton(c,i,petit,neutre){
   if(!c.regle)return '';
   if(st2RegleDeja(c.regle))return '<button type="button" class="'+(petit?'a2-lien st2-deja st2-ct-mini':'a2-btn st2-deja')+'" disabled>✓ Dans tes règles</button>';
   return petit?'<button type="button" class="a2-lien st2-ct-mini" onclick="st2Regle('+i+',this)">'+a2Ico('plus')+'Ajouter cette règle</button>'
-    :'<button type="button" class="a2-btn st2-or" onclick="st2Regle('+i+',this)">Ajouter à ma Discipline</button>';
+    :'<button type="button" class="a2-btn'+(neutre?'':' st2-or')+'" onclick="st2Regle('+i+',this)">Ajouter à ma Discipline</button>';
 }
 function st2Min(t){t=String(t||'');return t.charAt(0).toLowerCase()+t.slice(1)}
 function st2CarteCt(D,c,i,role,compact,sansAction){
@@ -1372,7 +1387,7 @@ function st2CarteCt(D,c,i,role,compact,sansAction){
     +'<h3>'+st2Nw(a2E(c.titre))+'</h3>'+(compact?'':st2CtFig(c))
     +'<p class="st2-ct-p">'+st2Nw(a2E(c.preuve))+'</p>'
     +(c.action&&!sansAction?'<p class="st2-ct-a">À faire : '+st2Nw(a2E(st2Min(c.action.replace(/\.$/,''))))+'</p>':'')
-    +'<div class="st2-ct-b">'+(sansAction?'':st2CtBouton(c,i))
+    +'<div class="st2-ct-b">'+(sansAction?'':st2CtBouton(c,i,false,compact))
       +'<button type="button" class="a2-lien" data-aller="'+c.sec+'" data-flash>Voir le détail'+a2Ico('fleche')+'</button>'
     +'</div></article>';
 }
@@ -1416,7 +1431,7 @@ function st2CoachHTML(D){
     corps+='<div class="st2-ct-pied"><button type="button" class="a2-btn" aria-expanded="'+(ST2.cts?'true':'false')+'" onclick="st2CtsBascule()">'+(ST2.cts?'Replier les constats':'Tous les constats ('+K.tous.length+')')+a2Ico('fleche')+'</button></div>';
     if(ST2.cts)corps+='<div class="st2-cts">'+K.tous.map(function(c,i){return st2CarteCt(D,c,i,'',true)}).join('')+'</div>';
   }
-  return st2SecHTML('coach','Le mot du coach <span class="a2-n">'+K.tous.length+'</span>','Ce qui fuit, ce qui marche, et quoi changer à ta prochaine séance. Rien n’est prédit : tout est lu '+B.sur+'.','',corps,'',{ico:'coach',mot:'Coach'});
+  return st2SecHTML('coach','Le mot du coach <span class="a2-n">'+K.tous.length+'</span>','Ce qui fuit, ce qui marche, et quoi changer à ta prochaine séance. Rien n’est prédit : tout est lu '+B.sur+'.','',corps,'',{ico:'coach'});
 }
 
 /* ─── 7. La courbe ─── */
@@ -1425,7 +1440,7 @@ function st2CourbeHTML(D){
   var B=D.B, J=D.J, S=D.S, auj=D.auj;
   var rail='<div class="a2-rail st2-pas" role="tablist" aria-label="Pas de la courbe" data-carre data-st2-rail>'+[['cumul','Cumul'],['jour','Journées'],['semaine','Semaines'],['mois','Mois']].map(function(x){
     var on=ST2.pas===x[0];return '<button type="button" role="tab" aria-selected="'+on+'"'+(on?' class="on"':'')+' onclick="st2Pas(\''+x[0]+'\')">'+x[1]+'</button>'}).join('')+'</div>';
-  var o={ico:'courbe',mot:'Courbe'};
+  var o={ico:'courbe'};
   if(J.length<2)return st2SecHTML('courbe','La courbe','Le P&amp;L cumulé de tes journées, avec la période d’avant en fantôme.',rail,
     '<div class="a2-vide st2-vide-c">'+st2Ico('courbe')+'<b>Il faut deux journées pour tracer une courbe</b><span>Chaque séance datée ajoute un point ; payouts, validations et comptes cramés s’y posent en jalons.</span></div>','',o);
   // Le sommet et la pire descente se relisent sur les seuls points datés jusqu'à aujourd'hui :
@@ -1451,7 +1466,7 @@ function st2CourbeHTML(D){
     +cel('','cible',enCours?'Aujourd’hui':'Fin de période','<b class="'+st2Sgn(fin)+'">'+st2M(fin,true)+'</b>','',sous?st2M(Q.sommet-fin)+' sous le sommet':Q.sommet>0?'au sommet':'sous zéro depuis le début','',
       '<div class="a2-tt-h"><b>'+(enCours?'Aujourd’hui':'Fin de période')+'</b></div><div>Le cumul '+(enCours?'à ce jour':'au dernier jour de la période')+' : '+st2M(fin,true)+'.</div>'+(sous?'<em>'+st2M(Q.sommet-fin)+' sous ton sommet du '+st2JourCourt(Q.sommetD)+'</em>':''))
     +cel('','recul','Pire descente',dd?'<b class="st2-compte st2-dn" data-v="'+(-dd.mt).toFixed(2)+'" data-f="usd">'+st2M(-dd.mt)+'</b>':'<b>$0</b>','',dd?ddt+' · '+(dd.resorbe?'résorbée en '+a2Plur(dd.jours,'jour'):'encore ouverte'):'aucune descente','',
-      '<div class="a2-tt-h"><b class="st2-dn">Pire descente</b></div><div>'+(dd?st2M(-dd.mt)+' '+ddt+(dd.resorbe?', résorbée en '+a2Plur(dd.jours,'jour'):', encore ouverte'):'Aucune descente sur la période.')+'</div>')
+      '<div class="a2-tt-h"><b>Pire descente</b></div><div>'+(dd?'<b class="st2-dn">'+st2M(-dd.mt)+'</b> '+ddt+(dd.resorbe?', résorbée en '+a2Plur(dd.jours,'jour'):', encore ouverte'):'Aucune descente sur la période.')+'</div>')
     +cel('','cal','Sous le sommet','<b>'+(Q.sousLeHaut||0)+'</b><small>journée'+((Q.sousLeHaut||0)>1?'s':'')+'</small>','','sur '+a2Plur(J.length,'journée'),'<span class="st2-k-jg p" aria-hidden="true"><i style="--l:'+(J.length?Math.min(100,(Q.sousLeHaut||0)/J.length*100):0).toFixed(1)+'%"></i></span>',
       '<div class="a2-tt-h"><b>Sous le sommet</b></div><div>Les journées où le cumul était sous son plus haut.</div>')
     +cel('','moy','Récupération','<b>'+(dd&&dd.mt>0&&netP>0?st2X(netP/dd.mt):'—')+'</b>','',dd&&dd.mt>0&&netP<=0?'pas de gain net':'net / pire descente','',
@@ -1507,7 +1522,8 @@ function st2CumulHTML(D,pts){
   var line=P.map(function(q,i){return (i?'L':'M')+X(q.d).toFixed(1)+' '+Y(q.v).toFixed(1)}).join(' ');
   var dec=jdDecoupeSigne(P.map(function(q){return [X(q.d),q.v]}),y0,-20,H+20,5);
   var U='st2k'+(window.ST2_UID=(window.ST2_UID||0)+1);
-  // Le plus gros recul : du plus haut courant au creux qui le suit, en cadre (plus d'aplat sous les creux).
+  // Le plus gros recul : du plus haut courant au creux qui le suit — un filet gris plein au niveau du sommet, puis un
+  // trait rouge plein qui descend jusqu'au creux (une cote, sans pointillés ni aplat).
   var creux='', haut=P[0].v, run=null, runs=[];
   P.forEach(function(q,i){
     if(q.v>=haut-0.005){if(run){run.pts.push(q);runs.push(run);run=null}haut=Math.max(haut,q.v)}
@@ -1518,7 +1534,8 @@ function st2CumulHTML(D,pts){
   runs.forEach(function(r){
     var bas=dd&&r.pts.filter(function(q){return q.d===dd.bas})[0];if(!bas)return;
     var xa=X(r.pts[0].d), xb=X(bas.d), ya=Y(r.h), yb=Y(bas.v);
-    if(xb-xa>1&&yb-ya>1)creux+='<rect class="st2-co-rec" x="'+xa.toFixed(1)+'" y="'+ya.toFixed(1)+'" width="'+(xb-xa).toFixed(1)+'" height="'+(yb-ya).toFixed(1)+'" vector-effect="non-scaling-stroke"/>';
+    if(xb-xa>1&&yb-ya>1)creux+='<path class="st2-co-rec-h" d="M'+xa.toFixed(1)+' '+ya.toFixed(1)+' H'+xb.toFixed(1)+'" vector-effect="non-scaling-stroke"/>'
+      +'<path class="st2-co-rec" d="M'+xb.toFixed(1)+' '+ya.toFixed(1)+' V'+yb.toFixed(1)+'" vector-effect="non-scaling-stroke"/>';
   });
   var ghost='';
   if(G)ghost='<path class="st2-co-gh" d="'+G.map(function(q,i){return (i?'L':'M')+(q.r*W).toFixed(1)+' '+Y(q.v).toFixed(1)}).join(' ')+'" vector-effect="non-scaling-stroke"/>';
@@ -1536,8 +1553,7 @@ function st2CumulHTML(D,pts){
   var Q=D._eq;
   if(Q&&Q.sommet>0&&Q.sommetD){var xs=X(Q.sommetD);lab+='<span class="st2-co-som'+(xs>W*.85?' fin':xs<W*.15?' deb':'')+'" style="left:'+pc(xs)+';top:'+pcy(Y(Q.sommet))+'">Sommet '+st2M(Q.sommet)+'</span>'}
   if(dd&&dd.bas){var xb=X(dd.bas), yb=(Y(dd.picVal!=null?dd.picVal:0)+Y((dd.picVal||0)-dd.mt))/2;lab+='<span class="st2-co-acc'+(xb>W*.88?' fin':xb<W*.08?' deb':'')+'" style="left:'+pc(xb)+';top:'+pcy(yb)+'">'+st2M(-dd.mt)+'</span>'}
-  // Le dernier point : il respire.
-  var der=P[P.length-1];lab+='<i class="st2-co-fin '+st2Sens(der.v)+'" style="left:'+pc(X(der.d))+';top:'+pcy(Y(der.v))+'"></i>';
+  // Plus de point qui respire au bout de la courbe (la Bourse d'Apple : un trait plein, sans point au bout).
   // Les points du viseur
   var nJ={};D.J.forEach(function(j){nJ[j.iso]=j});
   var vis=pts.map(function(q){
@@ -1772,24 +1788,21 @@ function st2EdgeHTML(D){
   h+='<div class="st2-ed-t '+(tient?'up':'dn')+'"><span class="st2-ed-i" aria-hidden="true">'+st2Ico(tient?'force':'fuite')+'</span>'
     +'<div><b>'+titre+'</b><span>'+st2Nw(det.join(' · '))+'</span></div></div>';
   h+='<div class="st2-jas">'+g.join('')+'</div>';
-  return st2SecHTML('edge','Ton edge','Ce que vaut '+(tr?'un trade':'une journée')+' en moyenne, et ce qui le fait tenir.',droite,h,'',{ico:'cible',mot:'Edge',ton:st2Ton(es)});
+  return st2SecHTML('edge','Ton edge','Ce que vaut '+(tr?'un trade':'une journée')+' en moyenne, et ce qui le fait tenir.',droite,h,'',{ico:'cible',ton:st2Ton(es)});
 }
 
 /* ─── Aides des plaques 5 à 10 ─── */
-ST2_ICO.radar='<path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8l4 2.5v3L12 16l-4-2.5v-3z"/>';
-ST2_ICO.plume='<path d="M20 4c-6 0-11 4-12 11l-3 5"/><path d="M8 15c4 0 8-2 10-6"/>';
 ST2_ICO.bouclier='<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>';
 ST2_ICO.brut='<path d="M4 6h16M7 12h10M10 18h4"/>';
 ST2_ICO.compte='<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/>';
 ST2_ICO.import='<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/>';
 ST2_ICO.partage='<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>';
-/* Une plaque : le verre gris du site, le liseré du haut au ton de ce qu'elle mesure (vert, rouge, orange
-   au zéro), le mot géant en contour, un sol discret ; l'en-tête à icône, le titre, la phrase, les réglages
-   à droite. o : {ico, mot, ton}. Elle paraît au défilement (st2PlCls, st2Reveler). */
+/* Une plaque : le verre sombre du site, sans liseré, sans lueur ni mot géant (le style Apple : un seul mot géant
+   par page, celui du pupitre) ; l'en-tête à tuile grise et symbole blanc, le titre, la phrase, les réglages à
+   droite. o : {ico, ton}. Elle paraît au défilement (st2PlCls, st2Reveler). */
 function st2SecHTML(id,titre,p,droite,corps,cls,o){
   o=o||{};
   return '<section class="st2-pl st2-s st2-'+id+(cls?' '+cls:'')+' t-'+(o.ton||ST2_TON)+st2PlCls(id)+'" id="st2-'+id+'" aria-labelledby="st2-'+id+'-t">'
-    +'<span class="st2-pl-dec" aria-hidden="true">'+(o.mot?'<i class="mot">'+a2E(o.mot)+'</i>':'')+'<i class="sol"></i><i class="halo"></i></span>'
     +'<header class="st2-pl-h"><span class="st2-pl-i" aria-hidden="true">'+st2Ico(o.ico||'courbe')+'</span><div class="st2-pl-t"><h2 id="st2-'+id+'-t">'+titre+'</h2>'
     +(p?'<p>'+st2Nw(p)+'</p>':'')+'</div>'+(droite?'<div class="st2-pl-d">'+droite+'</div>':'')+'</header>'+corps+'</section>';
 }
@@ -1806,16 +1819,18 @@ function st2Lot(l,f){
 }
 function st2LotTip(titre,o,u){
   u=u||'trade';
-  return '<div class="a2-tt-h"><b class="'+st2Sgn(o.net)+'">'+titre+'</b></div><div>'+a2Plur(o.n,u)+' · '+st2Pct(o.taux)+' '+(u==='trade'?'gagnés':'vertes')+'</div>'
-    +'<div>Net '+st2M(o.net,true)+' · espérance '+st2M(o.esper||0,true)+' par '+u+'</div>';
+  return '<div class="a2-tt-h"><b>'+titre+'</b></div><div>'+a2Plur(o.n,u)+' · '+st2Pct(o.taux)+' '+(u==='trade'?'gagnés':'vertes')+'</div>'
+    +'<div>Net <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b> · espérance '+st2M(o.esper||0,true)+' par '+u+'</div>';
 }
-/* Les lignes divergentes : zéro au milieu, la barre part à droite (gain) ou à gauche (perte). */
+/* Les lignes divergentes : deux pistes pleines qui se touchent au zéro (un espace de 3 px), la perte remplit celle
+   de gauche en rouge, le gain celle de droite en vert ; un zéro est un petit trait orange. */
 function st2DvHTML(L){
   var mx=Math.max.apply(null,L.map(function(x){return Math.abs(x.v||0)}).concat([1e-9]));
   return '<div class="st2-dvs">'+L.map(function(x,i){
-    var v=x.v||0, w=Math.abs(v)/mx*50;
+    var v=x.v||0, w=(Math.abs(v)/mx*100).toFixed(2), d=';--d:'+(i*50)+'ms';
     return '<div class="st2-dv"'+(x.tip?st2Tip(x.tip)+' tabindex="0"':'')+'><span class="st2-dv-l"><span>'+x.lib+'</span>'+(x.em?'<em>'+x.em+'</em>':'')+'</span>'
-      +'<span class="st2-dv-p" aria-hidden="true"><i class="'+(v>=0?'g':'p')+'" style="'+(v>=0?'left':'right')+':50%;width:'+w.toFixed(2)+'%;--d:'+(i*50)+'ms"></i></span>'
+      +'<span class="st2-dv-p" aria-hidden="true"><span class="cg">'+(v<0?'<i class="p" style="width:'+w+'%'+d+'"></i>':'')+'</span>'
+      +'<span class="cd">'+(v>0?'<i class="g" style="width:'+w+'%'+d+'"></i>':v===0?'<i class="z"></i>':'')+'</span></span>'
       +'<b class="'+st2Sgn(v)+'">'+(x.val!=null?x.val:st2Mt(v))+(x.u?'<small>'+x.u+'</small>':'')+'</b></div>';
   }).join('')+'</div>';
 }
@@ -1859,8 +1874,8 @@ function st2SemaineHTML(D){
   var droite='<div class="st2-se-nav"><button type="button" class="a2-btn st2-rond" aria-label="Semaine précédente" onclick="st2Sem(-1)">‹</button>'
     +'<button type="button" class="a2-btn st2-rond" aria-label="Semaine suivante" onclick="st2Sem(1)"'+(rapSem>=0?' disabled':'')+'>›</button></div>'
     +(rapSem<0?'<button type="button" class="a2-lien st2-lien" onclick="st2Sem('+(-rapSem)+')">Cette semaine</button>':'')
-    +(vide?'<span class="st2-part-w" data-tip="Rien à partager pour cette semaine"><button type="button" class="a2-btn st2-or st2-part" aria-label="Partager dans la Communauté" disabled>'+st2Ico('partage')+'<span>Partager</span></button></span>'
-      :'<button type="button" class="a2-btn st2-or st2-part" aria-label="Partager dans la Communauté" data-tip="Partager le rapport dans la Communauté" onclick="rapPartager()">'+st2Ico('partage')+'<span>Partager</span></button>');
+    +(vide?'<span class="st2-part-w" data-tip="Rien à partager pour cette semaine"><button type="button" class="a2-btn st2-part" aria-label="Partager dans la Communauté" disabled>'+st2Ico('partage')+'<span>Partager</span></button></span>'
+      :'<button type="button" class="a2-btn st2-part" aria-label="Partager dans la Communauté" data-tip="Partager le rapport dans la Communauté" onclick="rapPartager()">'+st2Ico('partage')+'<span>Partager</span></button>');
   // La bande des 7 jours : le même graphique divergent que l'horloge (zéro net, graduations).
   var cols=[], labs='';
   R.jours.forEach(function(j,i){
@@ -1894,16 +1909,17 @@ function st2SemaineHTML(D){
       +'</dl>';
   }
   corps+='</div>';
-  return st2SecHTML('semaine','Le rapport de la semaine',per+' · quelle que soit la période choisie.',droite,corps,'',{ico:'cal',mot:'Semaine',ton:vide?'nul':st2Ton(R.pnl)});
+  return st2SecHTML('semaine','Le rapport de la semaine',per+' · quelle que soit la période choisie.',droite,corps,'',{ico:'cal',ton:vide?'nul':st2Ton(R.pnl)});
 }
 
 /* ─── 10a. Quand tu gagnes : l'horloge (heure de Paris), les jours, les annonces ─── */
 var ST2_TZ={'America/Chicago':'Chicago','America/New_York':'New York','UTC':'UTC'};
 function st2Horl(v){ST2.horl=v;st2Garder();st2PlaqueMaj('st2-horaires',st2HorairesHTML)}
-/* Le graphique divergent (horloge, jours de la semaine) : une échelle « ronde » qui garde
-   toujours de l'air des deux côtés du zéro, des graduations discrètes avec leur montant court,
-   une ligne du zéro nette, des barres à l'échelle (3 px au moins pour un montant non nul),
-   arrondies du côté opposé au zéro. La meilleure colonne porte un liseré d'or, la pire un liseré rouge. */
+/* Le graphique divergent (horloge, jours de la semaine, semaine) : une échelle « ronde » qui garde toujours de l'air
+   des deux côtés du zéro, des graduations discrètes avec leur montant court, la ligne de zéro en filet gris plein, des
+   barres pleines à l'échelle (3 px au moins pour un montant non nul), arrondies de 4 px du côté opposé au zéro, comme
+   celles de Swift Charts. La meilleure et la pire colonne n'ont plus de cercle (or ou rouge) : leurs classes « top » /
+   « pire » restent, sans dessin. Une colonne sans trade n'a pas de barre. */
 function st2Echelle(mx,mn){
   var span=(mx+mn)||1, raw=span/5, mag=Math.pow(10,Math.floor(Math.log10(raw))), step=mag*10;
   [1,2,2.5,5,10].some(function(k){if(k*mag>=raw){step=k*mag;return true}return false});
@@ -1951,7 +1967,7 @@ function st2HorlogeHTML(D){
   var cols=L.map(function(x){
     if(!x.n)return {n:0};
     return {v:x.net,n:x.n,cls:x===best?'top':x===pire?'pire':'',aria:lib(x)+', '+st2M(x.net,true),
-      tip:'<div class="a2-tt-h"><b class="'+st2Sgn(x.net)+'">'+lib(x)+'</b></div><div>'+a2Plur(x.n,'trade')+' · '+Math.round(x.g/x.n*100)+' % gagnés · '+st2M(x.net,true)+'</div><em>Espérance '+st2M(x.net/x.n,true)+' par trade · heure de Paris</em>'};
+      tip:'<div class="a2-tt-h"><b>'+lib(x)+'</b></div><div>'+a2Plur(x.n,'trade')+' · '+Math.round(x.g/x.n*100)+' % gagnés · <b class="'+st2Sgn(x.net)+'">'+st2M(x.net,true)+'</b></div><em>Espérance '+st2M(x.net/x.n,true)+' par trade · heure de Paris</em>'};
   });
   // Les heures (et les demi-heures en 15 min, quand la place le permet)
   var pw=Math.max(200,st2Larg()-(mob?28:48)-2-72), nh=(fin-k0)/3600, pas=1;
@@ -1972,7 +1988,8 @@ function st2HorlogeHTML(D){
   var par=st2ParSeance(T), prem=[], dern=[];
   Object.keys(par).forEach(function(k2){var l=par[k2];prem.push(l[0].pSec);var z=l[l.length-1];dern.push((z.pSec+(Number(z.sec)||0))%86400)});
   var mP=st2Med(prem), mD=st2Med(dern);
-  var tl=function(x){return x?st2M(x.net,true)+' · '+a2Plur(x.n,'trade')+' · '+Math.round(x.g/x.n*100)+' % gagnés':'—'};
+  // L'heure d'une tranche reste blanche (ce n'est pas un montant) ; son net prend le vert ou le rouge.
+  var tl=function(x){return x?'<b class="'+st2Sgn(x.net)+'">'+st2M(x.net,true)+'</b> · '+a2Plur(x.n,'trade')+' · '+Math.round(x.g/x.n*100)+' % gagnés':'—'};
   var cel=st2Cel;
   var tipA='<div class="a2-tt-h"><b>La règle d’arrêt</b></div><div>L’heure (de Paris) après laquelle ne plus ouvrir de position aurait le plus rapporté, '+D.B.sur+'.'
       +(A&&A.raison==='rouge'?' Aucune heure d’arrêt ne te met dans le vert : au mieux '+st2M(A.v,true)+' en t’arrêtant à '+st2H(A.k)+', au lieu de '+st2M(A.total,true)+'.'
@@ -1981,7 +1998,7 @@ function st2HorlogeHTML(D){
   var tuiles='<dl class="st2-ks st2-ho-k">'
     +cel('','force','Ta meilleure tranche','<b class="st2-or-t">'+(best?lib(best):'—')+'</b>','',best?tl(best):'aucune tranche gagnante','',
       best?st2LotTip(lib(best),{n:best.n,net:best.net,taux:best.g/best.n*100,esper:best.net/best.n}):'')
-    +cel('','fuite','Ta pire tranche','<b class="st2-dn">'+(pire?lib(pire):'—')+'</b>','',pire?tl(pire):'aucune tranche perdante','',
+    +cel('','fuite','Ta pire tranche','<b>'+(pire?lib(pire):'—')+'</b>','',pire?tl(pire):'aucune tranche perdante','',
       pire?st2LotTip(lib(pire),{n:pire.n,net:pire.net,taux:pire.g/pire.n*100,esper:pire.net/pire.n}):'')
     +cel('','bouclier','La règle d’arrêt',!A?'<b>Aucune</b>':'<b'+(A.ok?' class="st2-or-t"':'')+'>Stop à '+st2H(A.k)+'</b>','',
       !A?'t’arrêter plus tôt ne t’aurait rien fait gagner'
@@ -2003,7 +2020,7 @@ function st2JoursSemHTML(D){
   var cols=col.map(function(o){
     var jl=ST2_JOURS[o.w], jal=(S.jalJour&&S.jalJour[o.w])||{crame:0,valide:0,payout:0};
     var bj=null,pj=null;o.l.forEach(function(j){if(!bj||j.v>bj.v)bj=j;if(!pj||j.v<pj.v)pj=j});
-    var tip='<div class="a2-tt-h"><b class="'+st2Sgn(o.net)+'">'+st2Cap(jl)+(o.w===1?' (et dimanche)':'')+'</b></div>'
+    var tip='<div class="a2-tt-h"><b>'+st2Cap(jl)+(o.w===1?' (et dimanche)':'')+'</b>'+(o.n?' <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b>':'')+'</div>'
       +(o.n?'<div>Espérance '+st2M(o.esper,true)+' par journée · '+a2Plur(o.n,'journée')+'</div><div>Meilleure '+st2M(bj.v,true)+' · pire '+st2M(pj.v,true)+'</div>':'<div>Aucune journée.</div>')
       +'<em>'+(jal.crame?a2Plur(jal.crame,'compte cramé','comptes cramés')+' · ':'')+(jal.valide?a2Plur(jal.valide,'validation')+' · ':'')+(jal.payout?a2Plur(jal.payout,'payout')+' · ':'')+(o.w===1?'Les séances du dimanche se rangent avec le lundi.':'Tous comptes additionnés.')+'</em>';
     return {v:o.net,n:o.n,cls:o===best?'top':o===pire?'pire':'',tip:tip,aria:st2Cap(jl)+', '+(o.n?st2M(o.net,true):'aucune journée')};
@@ -2048,7 +2065,7 @@ function st2HorairesHTML(D){
   var tz=D.tz!=='Europe/Paris'?'<span class="st2-court st2-tz"'+st2Tip('<div class="a2-tt-h"><b>Heure de Paris</b></div><div>Ton relevé Tradovate est en heure de '+(ST2_TZ[D.tz]||D.tz)+' : les heures sont converties à l’heure de Paris.</div>')+' tabindex="0">relevé en heure de '+(ST2_TZ[D.tz]||D.tz)+'</span>':'';
   var an=st2AnnoncesHTML(D);
   var corps=st2HorlogeHTML(D)+'<div class="st2-ho-bc'+(an?'':' seul')+'">'+st2JoursSemHTML(D)+an+'</div>';
-  return st2SecHTML('horaires','Quand tu gagnes','L’heure (de Paris), le jour de la semaine, les jours d’annonce.',tz,corps,'',{ico:'horloge',mot:'Heures'});
+  return st2SecHTML('horaires','Quand tu gagnes','L’heure (de Paris), le jour de la semaine, les jours d’annonce.',tz,corps,'',{ico:'horloge'});
 }
 
 /* ─── 10b. Ta manière ─── */
@@ -2138,21 +2155,21 @@ function st2ManiereHTML(D){
       var l=S.notes.slice(x[0],x[1]), n=st2Sum(l,function(o){return o.n}), net=st2Sum(l,function(o){return o.net}), pos=st2Sum(l,function(o){return o.pos});
       return {lib:x[2],n:n,net:net,taux:n?pos/n*100:null,esper:n?net/n:0}}).filter(function(x){return x.n});
     var aN=(S.apresNote||[]).filter(function(x){return x.n}).map(function(x){return {lib:'Après '+x.l,em:a2Plur(x.n,'séance'),v:x.som/x.n,val:st2Mt(x.som/x.n),u:'/séance',
-      tip:'<div class="a2-tt-h"><b class="'+st2Sgn(x.som)+'">La séance d’après</b></div><div>Après '+x.sub+' (note '+x.l+') : '+st2M(x.som/x.n,true)+' en moyenne.</div><em>'+a2Plur(x.n,'séance')+' · '+x.pos+' verte'+(x.pos>1?'s':'')+'</em>'}});
+      tip:'<div class="a2-tt-h"><b>La séance d’après</b></div><div>Après '+x.sub+' (note '+x.l+') : '+st2M(x.som/x.n,true)+' en moyenne.</div><em>'+a2Plur(x.n,'séance')+' · '+x.pos+' verte'+(x.pos>1?'s':'')+'</em>'}});
     var hi=tr[tr.length-1], lo=tr[0];
     var cmpN=' ('+st2M(hi.esper,true)+' par séance contre '+st2M(lo.esper,true)+').';
     var phN=tr.length>=2?(hi.esper>lo.esper?'Oui : tes séances bien notées '+(hi.esper>=0&&lo.esper>=0?'rapportent plus':hi.esper<0?'perdent moins':'sont dans le vert, les mal notées dans le rouge')+cmpN:'Pas vraiment : tes séances bien notées ne font pas mieux'+cmpN):'Ce que vaut une séance selon la note que tu lui donnes.';
     P.push(pan('Ta note dit-elle vrai ?',phN,st2DvHTML(tr.map(function(x){return {lib:x.lib,em:a2Plur(x.n,'séance')+' · '+st2Pct(x.taux)+' vertes',v:x.esper,val:st2Mt(x.esper),u:'/séance',
-      tip:'<div class="a2-tt-h"><b class="'+st2Sgn(x.net)+'">'+x.lib+'</b></div><div>'+a2Plur(x.n,'séance')+' · net '+st2M(x.net,true)+'</div><em>Espérance '+st2M(x.esper,true)+' par séance</em>'}}))
+      tip:'<div class="a2-tt-h"><b>'+x.lib+'</b></div><div>'+a2Plur(x.n,'séance')+' · net <b class="'+st2Sgn(x.net)+'">'+st2M(x.net,true)+'</b></div><em>Espérance '+st2M(x.esper,true)+' par séance</em>'}}))
       +(aN.length?'<p class="st2-mp-x">Et la séance d’après :</p>'+st2DvHTML(aN):'')));
   }
   // 8. Plusieurs comptes le même jour
   if(D.J.some(function(j){return j.n>=2})&&S.paral){
     P.push(pan('Plusieurs comptes le même jour','Ce que rapporte une journée selon le nombre de comptes menés.',st2DvHTML(S.paral.filter(function(x){return x.n}).map(function(x){
       return {lib:x.l,em:a2Plur(x.n,'journée')+' · '+Math.round(x.pos/x.n*100)+' % vertes',v:x.som/x.n,val:st2Mt(x.som/x.n),u:'/journée',
-        tip:'<div class="a2-tt-h"><b class="'+st2Sgn(x.som)+'">'+x.l+'</b></div><div>'+a2Plur(x.n,'journée')+' · net '+st2M(x.som,true)+'</div><em>'+st2M(x.som/x.n,true)+' par journée · '+Math.round(x.pos/x.n*100)+' % vertes</em>'}}))));
+        tip:'<div class="a2-tt-h"><b>'+x.l+'</b></div><div>'+a2Plur(x.n,'journée')+' · net <b class="'+st2Sgn(x.som)+'">'+st2M(x.som,true)+'</b></div><em>'+st2M(x.som/x.n,true)+' par journée · '+Math.round(x.pos/x.n*100)+' % vertes</em>'}}))));
   }
-  return st2SecHTML('maniere','Ta manière','Ce que tes trades disent de ta façon de faire.','','<div class="st2-mps">'+P.join('')+'</div>','',{ico:'maniere',mot:'Manière'});
+  return st2SecHTML('maniere','Ta manière','Ce que tes trades disent de ta façon de faire.','','<div class="st2-mps">'+P.join('')+'</div>','',{ico:'maniere'});
 }
 
 /* ─── 10b. La synthèse des trades ─── */
@@ -2162,7 +2179,7 @@ function st2TradesHTML(D){
   // 1. La cascade : du brut au net, sur toutes les copies (l'argent réel).
   var cas='<div class="st2-cas"><div class="st2-cas-n">'
     +'<div'+st2Tip('<div class="a2-tt-h"><b>Brut</b></div><div>Le P&amp;L Tradovate avant frais, compte par compte.</div>')+' tabindex="0"><em>Brut</em><b class="'+st2Sgn(R.brut)+'">'+st2M(R.brut,true)+'</b></div><i aria-hidden="true">→</i>'
-    +'<div'+st2Tip('<div class="a2-tt-h"><b class="st2-dn">Frais</b></div><div>Commissions au barème de chaque firme : '+st2M(R.frais)+' pour tes '+a2Plur(D.T.length,'trade')+(D.Tc.length>D.T.length?' (les '+D.Tc.length+' copies sur les comptes linkés comprises)':'')+'.</div>')+' tabindex="0"><em>Frais</em><b class="st2-dn">'+st2M(-R.frais)+'</b>'
+    +'<div'+st2Tip('<div class="a2-tt-h"><b>Frais</b></div><div>Commissions au barème de chaque firme : '+st2M(R.frais)+' pour tes '+a2Plur(D.T.length,'trade')+(D.Tc.length>D.T.length?' (les '+D.Tc.length+' copies sur les comptes linkés comprises)':'')+'.</div>')+' tabindex="0"><em>Frais</em><b class="st2-dn">'+st2M(-R.frais)+'</b>'
       +'<span>'+(R.brut>0?Math.round(R.frais/R.brut*100)+' % du brut · ':'')+st2M(D.T.length?R.frais/D.T.length:0)+' par trade</span></div><i aria-hidden="true">→</i>'
     +'<div class="net"'+st2Tip('<div class="a2-tt-h"><b class="'+st2Sgn(R.net)+'">Net · '+st2M(R.net,true)+'</b></div><div>Ce qui reste sur les comptes, '+a2Plur(R.n,'trade')+' (copies comprises).</div>')+' tabindex="0"><em>Net</em><b class="'+st2Sgn(R.net)+'">'+st2M(R.net,true)+'</b></div></div>';
   if(R.brut>0){var fp=Math.min(100,R.frais/R.brut*100), np=Math.max(0,100-fp);
@@ -2175,7 +2192,8 @@ function st2TradesHTML(D){
   var rac=Object.keys(cnt).sort(function(a,b){return cnt[b]-cnt[a]})[0], lr=D.T.filter(function(t){return t.rac===rac});
   var pg=lr.filter(function(t){return t.net>0}), pp=lr.filter(function(t){return t.net<0});
   var ptsG=pg.length?st2Sum(pg,tvPoints)/pg.length:null, ptsP=pp.length?st2Sum(pp,tvPoints)/pp.length:null;
-  var tu=function(dt,dd,sp,tip,cls){return '<div'+(cls?' class="'+cls+'"':'')+st2Tip(tip)+' tabindex="0"><dt>'+dt+'</dt><dd>'+dd+'</dd><span>'+sp+'</span></div>'};
+  // Le libellé dans un seul span : « Points moyens · MNQ » ne prend pas l'écart des éléments du dt (flex).
+  var tu=function(dt,dd,sp,tip,cls){return '<div'+(cls?' class="'+cls+'"':'')+st2Tip(tip)+' tabindex="0"><dt><span>'+dt+'</span></dt><dd>'+dd+'</dd><span>'+sp+'</span></div>'};
   var h9='<dl class="st2-ks st2-k9">'
     +tu('Journées tradées','<span class="st2-compte" data-v="'+RT.jours+'" data-f="n">'+RT.jours+'</span>','avec au moins un trade','<div class="a2-tt-h"><b>Journées tradées</b></div><div>Les dates distinctes de tes trades.</div>')
     +tu('Contrats',st2Nb(RT.contrats,0),'sur '+a2Plur(RT.n,'trade'),'<div class="a2-tt-h"><b>Contrats</b></div><div>La somme des tailles de chaque décision.</div>')
@@ -2189,7 +2207,7 @@ function st2TradesHTML(D){
     +'</dl>';
   var pied='<em class="st2-note">'+a2Plur(cv.nT,'trade')+' sur '+a2Plur(cv.jReleve,'journée')+' · relevés Tradovate.'+(cv.copies?' '+a2Plur(cv.copies,'copie')+' sur des comptes linkés ne compte'+(cv.copies>1?'nt':'')+' qu’une fois dans les mesures de comportement.':'')
     +' '+cv.seancesReleve+' séance'+(cv.seancesReleve>1?'s':'')+' sur '+cv.seances+' '+(cv.seancesReleve>1?'ont':'a')+' un relevé. Les montants se lisent sur l’argent réel de chaque compte ; les comportements, une fois par décision.</em>';
-  return st2SecHTML('trades','La synthèse des trades <span class="a2-n">'+D.T.length+'</span>','Du brut au net, '+B.sur+'.','',cas+h9+pied,'',{ico:'cascade',mot:'Trades',ton:st2Ton(R.net)});
+  return st2SecHTML('trades','La synthèse des trades <span class="a2-n">'+D.T.length+'</span>','Du brut au net, '+B.sur+'.','',cas+h9+pied,'',{ico:'cascade',ton:st2Ton(R.net)});
 }
 function st2TradesVideHTML(D){
   var hist=D.Tall&&D.Tall.length>0, B=D.B;
@@ -2198,7 +2216,7 @@ function st2TradesVideHTML(D){
     ['brut','Du brut au net','Ce que les frais prennent à ton trading.']];
   return st2SecHTML('trades','Tes trades n’ont pas encore parlé',p,'',
     '<div class="st2-tv">'+V.map(function(v){return '<div class="st2-tv-c"><span class="st2-tv-i">'+st2Ico(v[0])+'</span><b>'+v[1]+'</b><span>'+v[2]+'</span></div>'}).join('')+'</div>'
-    +'<div class="st2-tv-b">'+(hist?'<button type="button" class="a2-btn st2-or" data-per="tout">Depuis le début'+a2Ico('fleche')+'</button>':'<button type="button" class="a2-btn st2-or" onclick="openPhase(\'challenge\')">Ouvrir mes comptes'+a2Ico('fleche')+'</button>')+'</div>','',{ico:'cascade',mot:'Trades',ton:'nul'});
+    +'<div class="st2-tv-b">'+(hist?'<button type="button" class="a2-btn" data-per="tout">Depuis le début'+a2Ico('fleche')+'</button>':'<button type="button" class="a2-btn st2-or" onclick="openPhase(\'challenge\')">Ouvrir mes comptes'+a2Ico('fleche')+'</button>')+'</div>','',{ico:'cascade',ton:'nul'});
 }
 
 /* ─── 11. Tes comptes ─── */
@@ -2247,27 +2265,29 @@ function st2Firmes(data,B,S,I){
   return {comptes:C,firmes:L};
 }
 function st2FirmesPlus(){ST2.firmes=ST2.firmes?0:1;st2Garder();st2PlaqueMaj('st2-comptes',st2ComptesHTML)}
-/* Un anneau d'issue. Trois états : un vrai pourcentage dès qu'un compte est terminé ; « en cours »
-   (anneau en pointillé de la couleur de la phase, le nombre au centre) ; aucun compte de la phase
-   (anneau en pointillé gris, estompé). */
+/* Un anneau d'issue : l'anneau d'Activité d'Apple (apAnneau). Trois états : dès qu'un compte est terminé, deux parts
+   (réussis en vert, cramés en rouge) et le pourcentage au centre ; « en cours » (la piste seule, le nombre au centre,
+   sans pointillés) ; aucun compte de la phase (la piste seule, le mot au centre, estompé). */
 function st2AnneauHTML(o){
   var p=o.den?o.num/o.den*100:null, etat=p!=null?'pct':o.cours?'cours':'aucun';
-  var anneau, coeur, aria;
+  var anneau, aria, op={ep:12,cls:'st2-ring-g',anim:st2Anime('comptes')};
   if(etat==='pct'){
-    anneau='<circle cx="60" cy="60" r="50" class="f"/>'+(p?'<circle cx="60" cy="60" r="50" class="v" pathLength="100" stroke-dasharray="'+p.toFixed(2)+' 100" transform="rotate(-90 60 60)"/>':'');
-    coeur='<b><span class="st2-compte" data-v="'+p.toFixed(2)+'" data-f="pct">'+st2Pct(p)+'</span></b>';
+    op.c='<b class="st2-compte" data-v="'+p.toFixed(2)+'" data-f="pct">'+st2Pct(p)+'</b>';
+    anneau=st2Anneau([{v:o.num,t:'pos'},{v:o.den-o.num,t:'neg'}],op);
     aria=st2Pct(p);
   }else if(etat==='cours'){
-    anneau='<circle cx="60" cy="60" r="50" class="pt" pathLength="100"/>';
-    coeur='<b class="st2-ring-n">'+o.cours+'<i>en cours</i></b>';
+    op.c='<b class="st2-ring-n">'+o.cours+'</b><small>en cours</small>';
+    anneau=st2Anneau(0,op);
     aria='aucun terminé, '+o.cours+' en cours';
   }else{
-    anneau='<circle cx="60" cy="60" r="50" class="pt0" pathLength="100"/>';
-    coeur='<b class="st2-ring-0">'+o.aucun+'</b>';
+    // « Aucun challenge » sur deux lignes : le mot tient dans le disque.
+    var m=String(o.aucun).split(' ');
+    op.c='<small class="st2-ring-0">'+a2E(m[0])+'</small>'+(m.length>1?'<small class="st2-ring-0">'+a2E(m.slice(1).join(' '))+'</small>':'');
+    anneau=st2Anneau(0,op);
     aria=o.aucun;
   }
-  return '<div class="st2-ring '+o.cls+' '+etat+'"'+st2Tip(o.tip)+' tabindex="0" role="img" aria-label="'+a2E(o.lib+' : '+aria)+'"><div class="st2-ring-g"><svg viewBox="0 0 120 120" aria-hidden="true">'
-    +anneau+'</svg>'+coeur+'</div><span class="st2-ring-l">'+o.lib+'</span><em>'+o.sub+'</em></div>';
+  return '<div class="st2-ring '+o.cls+' '+etat+'"'+st2Tip(o.tip)+' tabindex="0" role="img" aria-label="'+a2E(o.lib+' : '+aria)+'">'
+    +anneau+'<span class="st2-ring-l">'+o.lib+'</span><em>'+o.sub+'</em></div>';
 }
 function st2ComptesHTML(D){
   var B=D.B, S=D.S, F=D.F||{comptes:[],firmes:[]}, C=F.comptes, mob=st2Mobile();
@@ -2276,7 +2296,7 @@ function st2ComptesHTML(D){
     var aucun=!Object.keys(D.data.accounts||{}).length;
     return st2SecHTML('comptes','Tes comptes','Ce qu’ils deviennent, firme par firme.',droite,
       '<div class="a2-vide">'+st2Ico('compte')+'<b>'+(aucun?'Aucun compte suivi':'Aucun compte '+B.sur)+'</b><span>'+(aucun?'Ajoute ton premier challenge pour suivre ce qu’il devient.':'Aucun compte n’a été ouvert, tradé ou tranché sur cette période.')+'</span>'
-      +(aucun?'<button type="button" class="a2-btn st2-or" onclick="openPhase(\'challenge\');setTimeout(addAccount,60)">'+a2Ico('plus')+'Ajouter un compte</button>':'<button type="button" class="a2-btn" data-per="tout">Depuis le début</button>')+'</div>','',{ico:'compte',mot:'Comptes',ton:'nul'});
+      +(aucun?'<button type="button" class="a2-btn st2-or" onclick="openPhase(\'challenge\');setTimeout(addAccount,60)">'+a2Ico('plus')+'Ajouter un compte</button>':'<button type="button" class="a2-btn" data-per="tout">Depuis le début</button>')+'</div>','',{ico:'compte',ton:'nul'});
   }
   // A. Les anneaux d'issue
   var ch=C.filter(function(o){return o.ph==='challenge'}), fi=C.filter(function(o){return o.ph==='funded'}), li=C.filter(function(o){return o.ph==='live'});
@@ -2299,12 +2319,19 @@ function st2ComptesHTML(D){
     var sans=dv.filter(function(x){return !x.st});
     h+='<div class="st2-vie'+(sans.length?' seul':'')+'">'+dv.filter(function(x){return x.st}).map(function(x){
       var s=x.st, mx=Math.max(s.max,1)*1.08, X=function(v){return (v/mx*100).toFixed(1)};
+      // La plage : une capsule d'au moins 6 % de la piste, centrée sur ses valeurs (des comptes tombés tous à la même
+      // séance donnent une capsule courte autour d'elle, jamais un point).
+      var pl0=+X(s.min), plW=Math.max(0,+X(s.max)-pl0);
+      if(plW<6){pl0=Math.max(0,Math.min(94,pl0+plW/2-3));plW=6}
       var pos='';
       if(x.ph==='challenge'&&S.position&&S.position.n){var pc=Math.max(0,Math.min(100,S.position.pctMoy));
-        pos='<p class="st2-vie-p">En moyenne, un challenge tombe à <b>'+Math.round(pc)+' %</b> de son objectif</p><span class="st2-prog"><i style="width:'+pc.toFixed(1)+'%"></i></span>'+(S.position.verdict?'<em class="st2-note">Le plus souvent '+S.position.verdict+'.</em>':'')}
-      return '<div class="st2-enc st2-vie-c"'+st2Tip('<div class="a2-tt-h"><b>'+x.lib+' : durée de vie</b></div><div>Médiane '+st2Nb(s.med,s.med%1?1:0)+' · moyenne '+st2Nb(s.moy,1)+' séances, de '+s.min+' à '+s.max+'.</div><em>'+a2Plur(s.n,'compte tombé','comptes tombés')+' '+B.sur+'</em>')+' tabindex="0"><h3>'+x.lib+'</h3>'
+        pos='<p class="st2-vie-p">En moyenne, un challenge tombe à <b>'+Math.round(pc)+' %</b> de son objectif</p>'
+          // la piste d'Apple, au gris neutre (ni un gain ni une perte)
+          +(typeof apProg==='function'?apProg(pc/100,{t:'neu',h:8,cls:'st2-pos-pg'}):'<span class="st2-pos-pg"><i style="width:'+pc.toFixed(1)+'%"></i></span>')+(S.position.verdict?'<em class="st2-note">Le plus souvent '+S.position.verdict+'.</em>':'')}
+      return '<div class="st2-enc st2-vie-c"'+st2Tip('<div class="a2-tt-h"><b>'+x.lib+' : durée de vie</b></div><div>Médiane '+st2Nb(s.med,s.med%1?1:0)+' · moyenne '+st2Nb(s.moy,1)+' séances, de '+s.min+' à '+s.max+'.</div><em>'+a2Plur(s.n,'compte tombé','comptes tombés')+' '+B.sur+' · l’encoche marque la médiane</em>')+' tabindex="0"><h3>'+x.lib+'</h3>'
         +'<p class="st2-mp-c">Médiane : <b>'+st2Nb(s.med,s.med%1?1:0)+' séance'+(s.med>1?'s':'')+'</b>'+(s.min!==s.max?' (de '+s.min+' à '+s.max+')':'')+' · '+a2Plur(s.n,'compte tombé','comptes tombés')+'</p>'
-        +'<span class="st2-plage" aria-hidden="true"><i class="r" style="left:'+X(s.min)+'%;width:'+(X(s.max)-X(s.min))+'%"></i><i class="m" style="left:'+X(s.moy)+'%"></i><i class="d" style="left:'+X(s.med)+'%"></i></span>'
+        // la plage des comptes tombés en capsule rouge pleine sur sa piste, la médiane en encoche (la moyenne : dans la bulle)
+        +'<span class="st2-plage" aria-hidden="true"><i class="r" style="left:'+pl0.toFixed(1)+'%;width:'+plW.toFixed(1)+'%"></i><i class="md" style="left:'+X(s.med)+'%"></i></span>'
         +'<span class="st2-plage-ax"><span>0</span><span>'+Math.round(mx)+' séances</span></span>'+pos+'</div>';
     }).join('')+'</div>'+sans.map(function(x){return '<p class="st2-vie-0">'+st2Ico('compte')+'Aucun '+x.lib.toLowerCase()+' tombé '+B.sur+'.</p>'}).join('');
   }
@@ -2324,8 +2351,9 @@ function st2ComptesHTML(D){
       +'<span class="st2-pf-a"><b class="'+(f.arg?st2Sgn(f.netR):'')+'">'+(f.arg?(mob?st2Ks(f.netR):st2M(f.netR,true)):'—')+'</b><em>'+(f.arg?'réel'+(!(f.pay>0)?' · rien encaissé':f.roi!=null?' · '+st2X(f.roi):''):'aucune dépense ni payout')+'</em></span></div>';
   };
   h+='<div class="st2-pfs"><div class="st2-pf-h"><h3>Par prop firm</h3><p>Argent réel : dépensé <b>'+st2M(A.dep||0)+'</b> · encaissé <b>'+st2M(A.pay||0)+'</b> · net <b class="'+st2Sgn(A.net||0)+'">'+st2M(A.net||0,true)+'</b></p></div>'
-    +'<div class="st2-pf-leg" aria-hidden="true"><span class="v">validés</span><span class="c">cramés</span><span class="pa">payés</span><span class="o">en cours</span></div>'
-    +L.slice(0,lim).map(ligne).join('')
+    +'<div class="st2-pf-leg" aria-hidden="true"><span class="v">validés</span><span class="pa">payés</span><span class="c">cramés</span><span class="o">en cours</span></div>'
+    // une liste groupée d'Apple : un seul bloc arrondi, des lignes séparées par un filet
+    +'<div class="st2-pf-l">'+L.slice(0,lim).map(ligne).join('')+'</div>'
     +(L.length>8?'<button type="button" class="a2-lien st2-lien st2-pf-plus" onclick="st2FirmesPlus()">'+(ST2.firmes?'Replier':'+ '+(L.length-8)+' autre'+(L.length-8>1?'s':''))+'</button>':'')+'</div>';
   // D. Par taille
   var TA={};C.forEach(function(o){if(!o.taille)return;var t=TA[o.taille]=TA[o.taille]||{taille:o.taille,n:0,val:0,cramC:0,cramF:0,paye:0,cours:0,nS:0,net:0};
@@ -2340,15 +2368,16 @@ function st2ComptesHTML(D){
     return '<span class="st2-ta"'+st2Tip(tip)+' tabindex="0" data-casse="non">'
       +'<b>'+lb+'</b>'+(taux!=null?'<i>'+st2Pct(taux)+'</i>':'')+(bits?'<span>'+bits+'</span>':'')+'<em class="'+st2Sgn(t.net)+'">'+st2M(t.net,true)+'</em></span>';
   }).join('')+'</div></div>';
-  return st2SecHTML('comptes','Tes comptes <span class="a2-n">'+C.length+'</span>','Ce qu’ils deviennent, firme par firme.',droite,h,'',{ico:'compte',mot:'Comptes',ton:st2Ton((S.argent&&S.argent.net)||0)});
+  return st2SecHTML('comptes','Tes comptes <span class="a2-n">'+C.length+'</span>','Ce qu’ils deviennent, firme par firme.',droite,h,'',{ico:'compte',ton:st2Ton((S.argent&&S.argent.net)||0)});
 }
 
 /* ─── 12. La page vierge ───
-   Un compte neuf : le pupitre attend ses journées (une courbe et un code-barres fantômes), les trois
-   gestes qui l'allument, et les deux actions. */
+   Un compte neuf : le pupitre attend ses journées (une courbe et un code-barres fantômes, en gris d'Apple comme un
+   contenu qui se charge : rien de vert ni de rouge, rien de chiffré), les trois gestes qui l'allument, et les deux
+   actions. */
 function st2ViergeHTML(D){
   var et=[['compte','Ajoute un compte','Un challenge, un financé ou un compte Live.'],['import','Importe le relevé d’une séance','Le CSV Tradovate, sur la fiche du compte.'],['bouclier','Tiens ton bilan du soir','Tes règles cochées dans Discipline.']];
-  // Le fantôme : une courbe et un code-barres en pointillé, rien de chiffré.
+  // Le fantôme : une courbe et un code-barres gris, rien de chiffré (le gris d'Apple d'un contenu qui se charge).
   var H=[18,-10,26,8,-16,30,12,-6,22,36,-12,16,28,-8,40,20,-14,34,46,26], cum=0, pts=H.map(function(v,i){cum+=v;return [(i+.5)/H.length*600,cum]});
   var mx=Math.max.apply(null,pts.map(function(p){return p[1]}).concat([0])), mn=Math.min.apply(null,pts.map(function(p){return p[1]}).concat([0]));
   var Y=function(v){return 150-(v-mn)/((mx-mn)||1)*130};
@@ -2357,9 +2386,9 @@ function st2ViergeHTML(D){
     +'<path class="gh" d="'+d+'" vector-effect="non-scaling-stroke"/></svg></div>'
     +'<div class="st2-cb fant" aria-hidden="true">'+H.map(function(v,i){return '<i class="'+(v>0?'g':'p')+'" style="--h:'+(Math.abs(v)/46*100).toFixed(0)+'%;--q:'+i+'"></i>'}).join('')+'</div>';
   return '<section class="st2-salle st2-vierge t-nul" id="st2-vierge" aria-labelledby="st2-vierge-t" data-carre>'
-    +'<span class="st2-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span><span class="st2-s-mot" aria-hidden="true">Stats</span>'
+    +'<span class="st2-s-mot" aria-hidden="true">Stats</span>'
     +'<div class="st2-s-c"><div class="st2-s-g st2-vi-d">'
-      +'<div class="st2-s-lab"><i class="st2-s-live" aria-hidden="true"></i><h1 class="st2-t">Statistiques</h1></div>'
+      +'<div class="st2-s-lab"><h1 class="st2-t">Statistiques</h1></div>'
       +'<h2 id="st2-vierge-t">Tes statistiques naîtront de tes séances</h2>'
       +'<p>Ajoute une séance ou importe un CSV Tradovate sur la fiche d’un compte : ta courbe, tes heures et ta manière se dessineront ici.</p>'
       +'<ol class="st2-vi-e">'+et.map(function(e,i){return '<li style="--q:'+i+'"><span class="st2-tv-i">'+st2Ico(e[0])+'</span><div><b>'+(i+1)+'. '+e[1]+'</b><span>'+e[2]+'</span></div></li>'}).join('')+'</ol>'
