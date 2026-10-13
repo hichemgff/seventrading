@@ -993,7 +993,8 @@ visuel (barre, anneau, cadre) passe par une bordure ou un pseudo-élément, jama
 Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** — une vraie synthèse : une phrase-titre neutre (le jour, les
 annonces fortes, le mouvement attendu) puis les **cinq choses qui comptent maintenant** (`mtB_briefing`, de la plus
 pressante à la moins pressante — chrono, comptes à mettre à plat / drawdown le plus court / flat proche, discipline
-(fenêtre, règles cochées), dernier titre important du fil, NQ face aux niveaux voisins, part du mouvement faite, résultats
+(fenêtre, règles cochées), dernier titre urgent du fil — sinon le dernier important — avec la pastille de son verdict pour le
+Nasdaq, NQ face aux niveaux voisins, part du mouvement faite, résultats
 d'un poids lourd), chacune marquée de la couleur de son bloc ; un clic (`mtAller`) fait défiler jusqu'au bloc, l'allume
 dans sa couleur (`.mt-eclaire`, éclat fixe en mouvement réduit) et lui donne le focus ; un bloc masqué garde sa ligne,
 sans lien ; **le chrono des news** (`mtProchaine` : calme, proche,
@@ -1001,7 +1002,9 @@ imminent, tombé ; plusieurs annonces de la même minute ensemble ; glose franç
 l'annonce, le compte à rebours géant (blanc, ambre, rouge ; taille en `cqi`), les prévisions en petit tableau, **la règle
 news de chaque firme** pour les comptes en séance (`mtNewsDe` lit le `news` du comparateur, « sois flat de 14:28 à 14:32
 (±2 min) ») ; **le chiffre qui tombe** lu dans le fil (`mtResultat` : « Actual … (Forecast …, Previous …) », au-dessus /
-en dessous / conforme ; le titre commence par le pays de la devise, `MT_PAYS` : « US », « UK », « Canada »…) ; puis
+en dessous / conforme ; le titre commence par le pays de la devise, `MT_PAYS` : « US », « UK », « Canada »…) et
+**« Comprendre ce chiffre »** (« Comprendre l'annonce » avant qu'il tombe ; `mtNxChrono` : l'explication des annonces de la
+minute, ‹ › de l'une à l'autre) ; puis
 **le calendrier Forex Factory complet, jour par jour** (demande de l'utilisateur ; `mtCalHTML`, il remplace « Aujourd'hui »
 et « Ensuite ») : toutes devises, tous impacts (fort, moyen, faible, férié) de la semaine — et de la suivante quand Forex
 Factory la publie ; au-delà, les quinze jours suivants qui ont une grande annonce de `MACRO_CAL` (« calendrier Minotor ») ;
@@ -1009,7 +1012,8 @@ les jours de la semaine choisie en pastilles L M M J V avec la date (`mtCalJours
 des annonces avec tes filtres), un point rouge par annonce forte, aujourd'hui par défaut (`MT.cal.jour`, remis à zéro à
 l'ouverture), ‹ › et le clavier (← →, Début, Fin ; `role=tablist`) ; **Filtres** (bouton qui résume « USD · tous impacts »,
 panneau de pastilles Impact et Devises — USD par défaut, « Toutes », la dernière retirée = toutes ; `pref.cal = {dev, imp}`,
-`mtCalPropre` ; Échap le ferme) ; la liste en tableau aligné (heure de Paris, impact, devise en code, annonce et glose
+`mtCalPropre` ; Échap le ferme) ; la liste en tableau aligné (chaque ligne est un bouton qui ouvre l'explication de
+l'annonce, `.mt-cal-t` → `mtNxCal`, ‹ › entre les annonces du jour montré ; heure de Paris, impact, devise en code, annonce et glose
 française — `MT_GLOSE` couvre aussi les annonces faibles et les autres banques centrales —, Réel / Prévu / Préc. ; Réel
 seulement quand un chiffre est tombé ou qu'une annonce de la dernière demi-heure attend le sien), le filet **« Maintenant »**
 entre le passé (éteint) et le reste, la **prochaine annonce** (et celles de la même minute) en avant avec son compte à
@@ -1030,10 +1034,14 @@ couleur du bloc, avec « maintenant ») : « Pour tous les comptes » comme avan
 comptes** (mêmes groupes, `pref.ouv` `d|…`) où la même règle des comptes du groupe ne fait qu'une ligne « ×N » (bulle :
 les comptes) : un clic la coche sur tous (`mtCocher([clés])`), à moitié cochée = `aria-checked="mixed"` ; les comptes seuls
 gardent leur liste titrée ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
-**important = rouge chez FinancialJuice, et seulement lui** (choix de l'utilisateur : plus de mots-clés devinés) — `api/fil`
-lit leur niveau (`r:1`), la ligne prend un **fond rouge plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale
-`.rouge`), gardé par titre dans `MT.fil.rouges` ; trait blanc et « Donnée US » = chiffre américain, nouveau titre qui
-s'allume ; **en français à la demande** (demande de l'utilisateur) : l'interrupteur « Traduire en français » en tête de la
+**deux niveaux** (demande de l'utilisateur, 13 octobre 2026 : « les news importantes également mais pas urgentes ») —
+**urgent = le rouge de FinancialJuice, et seulement lui** : `api/fil` lit leur niveau (`r:1`), la ligne prend un **fond rouge
+plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale `.rouge`), gardé par titre dans `MT.fil.rouges` ;
+**important (pas urgent) = lu par le lexique de Minotor** (`li.nx-imp` : le filet à l'orange du fil, la pastille
+« Important » ; voir « Les news expliquées » plus bas) ; le filtre « Important » montre les deux, l'interrupteur « Urgent
+seulement » (`.mt-fil-urg`, `mtFilUrg`, `pref.filUrg`) les seuls rouges ; une légende sous la liste ; trait blanc et « Donnée
+US » = chiffre américain, nouveau titre qui s'allume ; **chaque titre est un bouton** (`.mt-fil-t`, `mtNxFil`, la ligne
+entière) qui ouvre son explication, et sous un titre urgent ou important, **la pastille du verdict pour le Nasdaq** ; **en français à la demande** (demande de l'utilisateur) : l'interrupteur « Traduire en français » en tête de la
 liste (`.mt-fil-lang`, `mtFilFr`, `pref.filFr`, anglais par défaut ; l'en-tête du bloc garde sa seule ligne) relit le fil par
 `api/fil?fr=1` — chaque titre montré en français (`mtFilTexte`, `lang="fr"`), **l'original en bulle** (« VO : … »), les
 traductions gardées par titre (`MT.fil.fr`) ; le briefing et les titres en grand de l'assistant suivent ; « Mes mots » cherche
@@ -1089,8 +1097,9 @@ et la courbe entière à la dernière séance, un mois et un an plus tôt (`hist
 futures —, `q=direct` 5 s : le direct estimé, ci-dessus — le « spark » 1 min de Yahoo pour les trois futures et leurs indices,
 celui de cinq jours dans les dix premières minutes de la séance, quand l'écart vient de la veille —, `q=resultats` 6 h, calendrier de Nasdaq ; `q=ndx` 60 s : le Nasdaq 100 entier de l'API publique de Nasdaq,
 non documentée — noms courts `nomCourt` — ; `q=resultats100` 6 h : les publications des 100 sur dix séances), `api/serie.js`
-et `api/macro.js` (la bibliothèque, ci-dessous). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+et `api/macro.js` (la bibliothèque, ci-dessous), `api/explique.js` (l'explication d'un titre par Claude, optionnelle : voir
+« Les news expliquées »). Injecté par `python3 outils/comparateur/injecte.py`
+(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
 `api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
 York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
 2026 et 2027 de la page du FOMC).
@@ -1101,22 +1110,30 @@ wow, **tout visuel** (ni son ni vibration) :
   de la même minute ensemble ; seulement une fois l'agenda arrivé, pas sur le secours d'avant), au délai réglé (30 s par
   défaut ; 15 s, 45 s, 1 min, 2 min), la salle s'assombrit (voile flou, deux bandes de cinéma, trait de lumière) et un cadran
   géant prend le centre : les secondes (un battement par seconde, rouge sous 10 s, plus fort sous 3), un anneau qui se vide
-  et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, prévu / précédent, la règle news des
+  et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, **ce qu'elle fait d'habitude au Nasdaq**
+  (`mtNxCineNqHTML` : « Pour le Nasdaq · au-dessus des attentes ▼ plutôt défavorable · en dessous ▲ plutôt favorable »),
+  prévu / précédent, la règle news des
   firmes des comptes en séance (`mtZones`, `mtZoneRegle` : « Alpha Zero 50K : sois flat de 14:28 à 14:32 (±2 min) ») et
   **ta stratégie** de l'équation pour les annonces (`mtStrategie` : tu coupes autour, flat de … à … / taille réduite /
   prudence) ; à zéro « C'est tombé » (éclair blanc), le fil relu toutes les 5 s (`mtCinePoll`) jusqu'au chiffre
   (`mtResultat`), montré en grand une douzaine de secondes (au-dessus des attentes en ambre, en dessous en bleu clair,
-  conforme en blanc ; les autres chiffres du groupe en cartes ; « La salle revient dans 12 s »), puis la salle revient ;
+  conforme en blanc ; **son verdict pour le Nasdaq** `mtNxCineVerdictHTML` ; les autres chiffres du groupe en cartes ;
+  **« Comprendre ce chiffre »** — `mtCineComprendre` : le compte à rebours se ferme et l'explication du chiffre s'ouvre — au-dessus
+  de « La salle revient dans 12 s »), puis la salle revient ;
   sans chiffre au bout de 90 s, elle revient aussi. **Échap, un clic ou « Fermer »** : il ne revient plus pour cette
   annonce (`MTA.faits`). Il suit les cadres ambre / rouge (`mt-alerte-5` / `mt-alerte-1`, le cadre reste par-dessus), le
   titre de l'onglet (« ⏱ 00:27 · CPI », puis « C'est tombé · CPI »), rend la salle `inert`, passe par-dessus la pause et
   par-dessus l'équation ouverte depuis la salle (`html.mt-cine-on`, l'Échap de l'équation lui cède la touche) ; un bloc
-  tenu à la main le fait attendre.
-- **Les titres importants en grand** (`#mt-flash`, `mtFlash*`) : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
+  tenu à la main le fait attendre. Quand la place manque (au téléphone), la scène défile : ses parties ne se tassent jamais
+  l'une sur l'autre (`.mtc-scene>*{flex-shrink:0}` ; une fois le chiffre tombé, la lecture « au-dessus / en dessous » s'efface au
+  téléphone, son verdict suffit).
+- **Les titres urgents en grand** (`#mt-flash`, `mtFlash*`, étiquette « Urgent ») : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
   ou qui contient les mots du trader (« Tes mots », dans l'orange du fil ; jamais une donnée US, le chrono s'en charge)
   s'affiche en grand quelques secondes (8 s par défaut ; 5, 12, 20 s) ; un clic le ferme et il **rejoint le fil** (la plaque
   vole jusqu'à sa ligne, qui s'allume : `li.flashe`, `MT.fil.flashes`, `data-id`) ; file d'attente (« +N à suivre »,
-  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause ou l'équation. **Aucun titre déjà
+  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause, l'équation ni l'explication ; la
+  pastille de son verdict dans l'en-tête et **« Comprendre »** (`mtFlashComprendre` : le titre rejoint le fil et son
+  explication s'ouvre ; pas sur un essai). **Aucun titre déjà
   là à l'ouverture** : le premier relevé après `mtOuvrir` sert d'amorce (`MT.fil.amorce`) et un titre de plus de 10 min
   ne s'affiche jamais.
 - **Les bulles** (`#mt-bulles`, `mtAlerter` → `mtBulle*` ; une alerte ne passe qu'une fois, `MTA.vus` ; trois à la fois, deux
@@ -1157,11 +1174,72 @@ wow, **tout visuel** (ni son ni vibration) :
   sans animation. Dans les tests, l'horloge de Playwright (`p.clock.pauseAt` / `runFor`) mène aussi les animations CSS.
 - **À valider avec l'utilisateur** (valeurs de départ) : 30 s avant l'annonce, chiffre montré 12 s, salle rendue au bout de
   90 s sans chiffre, titres 8 s, pause 5 min, respiration 5 s / 5 s ; fermer le compte à rebours l'annule pour toute
-  l'annonce ; titres en grand = « importants » du fil et « Tes mots » (ni données US, ni titres de plus de 10 min) ;
+  l'annonce ; titres en grand = « urgents » du fil (le rouge de FinancialJuice) et « Tes mots » (ni données US, ni titres de
+  plus de 10 min) ;
   cassures de niveaux sur des cours différés (~10 min, désactivables) ; ambiances et blocs mis en avant par moment
   (`MT_MOMENTS`) ; le fil FinancialJuice relu toutes les 5 s pendant l'attente d'un chiffre (vérifier leurs conditions).
 - Couleurs : le plan du jour (vert / ambre / rouge) et le filet du titre en grand sont en **couleur pleine** (jamais de
   dégradé sur le vert ou le rouge) ; seuls le voile du compte à rebours et les halos d'ambiance restent en lumière diffuse.
+
+**Les news expliquées** (`outils/trading/news.js` et `news.css`, injectés après `biblio.*` ; préfixe `mtNx`, état `MTNX` ;
+demande de l'utilisateur, 13 octobre 2026 : « expliquer les news importantes quand elles sortent, qu'on puisse cliquer dessus et
+avoir une explication et également savoir si c'est positif ou négatif pour le Nasdaq, et les news importantes également mais pas
+urgentes ») — **une lecture des réactions habituelles du marché, jamais une prévision ni un conseil d'achat ou de vente** (la
+plaque le dit en pied ; jamais « achète » ni « vends ») :
+- **Le moteur** (`mtNxLire(en, fr, {rouge})` pour un titre, `mtNxLireEvt(e, r)` pour une annonce de l'agenda et son chiffre ;
+  sans rien de la page, testé sur de vrais titres) : **le lexique** `MT_NX_THEMES` — 19 thèmes (la Fed, taux et obligations,
+  inflation, emploi, croissance et consommation, droits de douane, Chine, géopolitique, poids lourds du Nasdaq, semi-conducteurs,
+  résultats d'entreprises, pétrole et énergie, dollar, le marché, budget américain, banques et crédit, intelligence artificielle,
+  immobilier, actualité), chacun avec ses mots **anglais et français** (le fil peut être traduit ; mots entiers, sans casse ni
+  accents, `mtNxRe`), son poids, sa couleur (celle d'un bloc de la salle), son ampleur habituelle, ses signaux de ton
+  (`plus` / `moins` : « rate cut » soutient, « tariffs » pèse…), ce qui l'affaiblit (`contre` : une obligation allemande pour
+  les taux américains…) et ses mouvements (`MT_NX_MV` : « Nasdaq futures drop
+  0.6% ») ; `MT_NX_EXCL` (11 motifs jamais importants : échéances d'options, fixing du yuan, adjudications de bons à court terme,
+  fins de discours, récapitulatifs de séance, statistiques de la CFTC…) ; `MT_NX_AMORTIS`
+  (avis de banques et d'analystes, agences de notation, sources étrangères : comptent moins). **Important = score ≥ 3**, jamais un
+  titre exclu ; un rouge de FinancialJuice reste **urgent** quoi qu'il arrive. **Les chiffres américains** (« Actual … (Forecast
+  …, Previous …) », `mtNxChiffre`) passent par **la table des indicateurs** `MT_NX_IND` (44 : CPI et sous-jacent, PPI, PCE,
+  salaires, ECI, NFP, ADP, chômage, inscriptions, JOLTS, ventes au détail, PIB, ISM et PMI, confiance, immobilier, décision de
+  la Fed, stocks de pétrole…) : ce que c'est, pourquoi ça compte, **le sens habituel pour le Nasdaq** d'un chiffre au-dessus / en dessous des
+  attentes (`haut` / `bas` ; un chiffre à double tranchant — emploi, croissance — le dit : « l'économie tient, mais les baisses
+  de taux s'éloignent »), la surprise calculée (`mtNxSurprise` : écart en points ou en %, nette / forte selon le pas de
+  l'indicateur ; `inv` pour le chômage). Une donnée US publiée est « Importante » si son ampleur habituelle n'est pas faible ou
+  si sa surprise est forte, sinon seulement « Donnée US ».
+- **Le verdict pour le Nasdaq** (`MT_NX_V`) : **plutôt favorable** (▲, le vert d'Apple : positif), **plutôt défavorable** (▼,
+  rouge), **neutre** (●, gris d'Apple), **à double tranchant** (◆, orange) ; « Selon le chiffre » pour une annonce à venir (les
+  deux scénarios côte à côte). **La pastille** `.mt-nx-v` (`mtNxPilHTML`) : la pastille d'Apple (capsule `#2C2C2E`, sans
+  bordure), le symbole à la couleur du verdict, le texte blanc, la bulle « Pour le Nasdaq : … » ; dans le fil, le briefing, le
+  titre en grand, le compte à rebours.
+- **La plaque d'explication** (`#mt-nx`, z-index 29 dans `#mt` : sous les bulles, les titres en grand, la pause et le compte à
+  rebours ; `mtNxOuvrir`, `mtNxFermer`, `mtNxRendre`) — ouverte par un titre du fil, une annonce du calendrier, « Comprendre ce
+  chiffre » du chrono, « Comprendre » d'un titre en grand ou du compte à rebours : dialogue modal (la salle `inert`, le focus
+  gardé dedans, Échap ferme et rend le focus à ce qui l'a ouverte, ← → ou ‹ › passent au titre ou à l'annonce voisins, « 3 / 11 »),
+  voile flou sur la salle ; **au style d'Apple** (le Mode Trading garde ses couleurs de blocs) : la feuille de verre épais (flou
+  de 36 px, 32 px de rayon, filet clair, aucune bordure ni lueur de couleur), la couleur du thème seulement dans les tuiles
+  d'icône, des cases grises sans bordure, les titres de section en gris ; **au téléphone, une feuille en bas d'écran** (poignée,
+  cibles de 40 px). Contenu : le niveau (Urgent en rouge FinancialJuice, Important, Donnée US, Annonce · impact), le thème,
+  l'heure ; le titre en français et l'original (« VO ») ; **le verdict en grand** et l'ampleur habituelle (faible / moyenne /
+  forte) ; pour un chiffre, réel / prévu / précédent et la surprise (au-dessus en ambre, en dessous en bleu clair, comme le
+  chrono) ; **Ce que ça veut dire** (ou « Ce que c'est »), **Pourquoi ça compte**, **Pour le Nasdaq** (« D'habitude… » ; les
+  deux scénarios, les forces en jeu d'un chiffre à double tranchant, ce que les contrats fed funds attendent `mtNxRegime`), **À
+  surveiller ensuite** (`mtNxSurv` : la prochaine annonce du thème dans l'agenda, la réunion de la Fed et sa probabilité, les
+  rendements, la cote de l'entreprise et ses résultats, le pétrole, le dollar, le VIX, le NQ — chacune mène à son bloc,
+  `mtNxAller`) ; en pied, d'où vient la lecture (« Lecture Minotor (règles) » ou « enrichie par l'IA (Claude) »), la source
+  (« Lire sur FinancialJuice », Forex Factory) et l'avertissement. Le contenu se redessine quand le fil, la traduction, l'IA ou
+  les cours changent, sans toucher au focus ni au défilement (le voile et la plaque ne rejouent pas leur entrée).
+- **L'IA, optionnelle** (`api/explique.js`, `mtNxIA`) : seulement si **`ANTHROPIC_API_KEY`** est posée dans les variables
+  d'environnement du projet Vercel (Settings → Environment Variables, puis un redéploiement) ; modèle `claude-opus-5-5`
+  (`MINOTOR_IA_MODELE` pour en choisir un autre), appel HTTP direct à l'API Messages (pas de dépendance npm : les fonctions du
+  projet n'en ont aucune), sortie JSON contrôlée par un schéma (`output_config.format`, effort bas, 4 000 jetons au plus, 20 s
+  au plus ; `vercel.json` donne 30 s à la fonction), relue (`valider` : textes, verdict, ampleur, thème) et **écartée si elle
+  ressemble à un conseil** (« achète », « vends », « il faut acheter »… : `conseil`) ; demandée **au clic seulement**, d'après
+  l'identifiant du titre (le serveur relit le titre dans le RSS de FinancialJuice : personne ne peut lui faire expliquer autre
+  chose), gardée 24 h en mémoire et au CDN (`s-maxage=86400`). Sans clé : `{ia:false, raison:'cle'}`, la salle ne la redemande
+  plus de la séance (`MTNX.iaKo`) ; en cas d'échec, l'explication à règles reste. La clé n'est jamais écrite dans une réponse ni
+  dans un journal.
+- **À valider avec l'utilisateur** : la table des indicateurs (sens habituels et ampleurs), le lexique (thèmes, mots, poids,
+  seuil d'« Important »), les exclusions et les sources amorties ; l'activation de l'IA (la clé, son coût) ; les conditions
+  d'usage du RSS de FinancialJuice et de Google Traduction avant d'ouvrir à tous.
 
 **La bibliothèque** (`outils/trading/biblio.js` et `biblio.css`, préfixe `mtBib`, état `MTB` ; demande de l'utilisateur :
 « une bibliothèque ultra complète sur l'ensemble du trading… des graphiques ») — le bouton « Bibliothèque » de la barre (à
@@ -2335,7 +2413,7 @@ node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : les news expliquées (moteur sur 211 vrais titres du fil — mt-news.json : 8 urgents, ~40 importants, le bruit jamais important, 30 étiquetés à la main, anglais / français d'accord — et 50 titres fabriqués, chiffres et surprises ; api/explique sans clé, avec une clé et des réponses de Claude simulées : refus, format, conseil, délai, la clé jamais écrite ; à l'écran : deux niveaux et pastilles, filtre Important / Urgent seulement, plaque depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours, focus, Échap, ← →, IA, style d'Apple, feuille au téléphone, rien ne se chevauche), fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, totems, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée, missions (lues dans les données, jamais le risque, mission du monde au portique), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), défis (portes, record publié, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)

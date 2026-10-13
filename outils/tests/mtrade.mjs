@@ -15,6 +15,12 @@
 // (résumé, aria-expanded, clavier, état gardé, même règle de plusieurs comptes en une ligne), le bloc des taux (la Fed
 // d'après les contrats fed funds, méthode FedWatch ; les rendements à 2, 10 et 30 ans, pentes, inversion), les sources
 // en panne, aucun title.
+// Les news expliquées (news.js) : le moteur sur 211 vrais titres du fil (mt-news.json : les urgents, les importants, le
+// bruit jamais important, 30 titres étiquetés à la main, anglais et français d'accord) et sur 50 titres fabriqués, les
+// chiffres et leur surprise ; api/explique.js sans clé puis avec une clé et un réseau simulé (refus, format, conseil,
+// délai, la clé jamais écrite) ; à l'écran : les deux niveaux du fil et les pastilles du verdict, « Important » / « Urgent
+// seulement », la plaque d'explication depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours
+// (focus, Tab, ← →, Échap), l'IA, le style d'Apple, la feuille au téléphone, rien qui se chevauche.
 //   node mtrade.mjs [1440 900]      (et 390 844 pour mobile)
 // Les fonctions Vercel (api/fil, api/agenda, api/marche) sont simulées et répondent selon `maintenant` ;
 // api/agenda.js et api/taux.js tournent d'abord pour de vrai sur des relevés réels (mtdonnees.mjs, sans réseau), puis
@@ -335,6 +341,9 @@ const cine=()=>p.evaluate(()=>{const e=document.getElementById('mt-cine');return
   zero:(e.querySelector('.mtc-zero')||{}).textContent||'',res:(e.querySelector('.mtc-res')||{}).className||'',v:(e.querySelector('.mtc-res-v')||{}).textContent||'',
   ec:(e.querySelector('.mtc-res-e')||{}).textContent||'',r2:[...e.querySelectorAll('.mtc-r2')].map(r=>r.className+'|'+r.textContent),essai:!!e.querySelector('.mtc-essai'),
   nq:(e.querySelector('.mtc-nq')||{}).textContent||'',nqv:(e.querySelector('.mtc-nqv')||{}).textContent||'',cpr:!!e.querySelector('.mtc-cpr'),
+  chev:(()=>{const sc=e.querySelector('.mtc-scene');if(!sc)return [];const K=[...sc.children].filter(x=>x.getClientRects().length&&getComputedStyle(x).display!=='none'),L=[];
+    K.forEach((x,i)=>{const r=x.getBoundingClientRect();if(x.scrollHeight>x.clientHeight+1&&getComputedStyle(x).overflowY==='visible')L.push(x.className+' déborde');
+      if(i&&r.top<K[i-1].getBoundingClientRect().bottom-1)L.push(K[i-1].className+' / '+x.className)});return L})(),
   inerte:document.getElementById('mt-grille').inert,on:document.documentElement.classList.contains('mt-cine-on'),titre:document.title}});
 const flash=()=>p.evaluate(()=>{const e=document.getElementById('mt-flash');return {vu:!e.hidden&&!!e.querySelector('.mtf-p'),t:(e.querySelector('.mtf-t')||{}).textContent||'',
   lbl:(e.querySelector('.mtf-tete b')||{}).textContent||'',suite:(e.querySelector('.mtf-a em')||{}).textContent||'',file:MTA.flash.file.length,
@@ -521,6 +530,7 @@ ok(k.rg.some(r=>/Alpha Zero 50K : sois flat de 14:28 à 14:32 \(±2 min\)/.test(
   &&k.rg.some(r=>/1 autre compte : news autorisées/.test(r))&&k.rg.some(r=>/Ta stratégie : tu coupes autour, flat de 14:25 à 14:45/.test(r)),'la règle news de chaque firme et ta stratégie : '+k.rg.join(' | '));
 ok(k.inerte&&k.on&&/⏱ 00:2\d · CPI/.test(k.titre),'la salle derrière est inerte, le titre de l’onglet compte ('+k.titre+')');
 ok(/^Pour le Nasdaq\s*au-dessus des attentes\s*Plutôt défavorable\s*en dessous\s*Plutôt favorable$/.test(k.nq),'ce que l’annonce fait d’habitude au Nasdaq, selon l’écart avec la prévision : « '+k.nq+' »');
+ok(!k.chev.length,'le compte à rebours : rien ne se chevauche (la scène défile plutôt)'+(k.chev.length?' · '+k.chev.join(', '):''));
 const sombre=await p.evaluate(()=>{const v=document.querySelector('#mt-cine .mtc-voile'),r=v.getBoundingClientRect(),cs=getComputedStyle(v),arc=document.getElementById('mtc-arc');
   return {plein:r.left<=0&&r.top<=0&&r.right>=innerWidth&&r.bottom>=innerHeight,flou:/blur/.test(cs.backdropFilter||cs.webkitBackdropFilter||''),fond:cs.backgroundImage,
     bandes:document.querySelectorAll('#mt-cine .mtc-bande').length,off:+arc.getAttribute('stroke-dashoffset'),crans:document.querySelectorAll('#mt-cine .mtc-cran.off').length,
@@ -552,6 +562,7 @@ k=await cine();
 ok(k.etat==='chiffre'&&k.v==='0.4%'&&/haut/.test(k.res)&&k.ec==='Au-dessus des attentes','le chiffre tombé en grand : '+k.v+' · '+k.ec);
 ok(k.r2.length===2&&/egal/.test(k.r2[0])&&/0\.3%/.test(k.r2[0])&&/bas/.test(k.r2[1])&&/2\.8%/.test(k.r2[1]),'les autres chiffres du groupe : '+k.r2.map(x=>x.split('|')[1]).join(' · '));
 ok(/^Pour le Nasdaq\s*Plutôt défavorable$/.test(k.nqv)&&k.cpr,'le chiffre tombé dit son verdict pour le Nasdaq (« '+k.nqv+' ») et propose « Comprendre ce chiffre »');
+ok(!k.chev.length,'le chiffre tombé : rien ne se chevauche'+(k.chev.length?' · '+k.chev.join(', '):''));
 f=await flash();
 ok(!f.vu&&f.file===1,'le titre rouge attend toujours');
 await p.clock.runFor(1200);await p.waitForTimeout(100);
@@ -563,7 +574,7 @@ const fait=await p.evaluate(()=>Object.entries(MTA.faits).map(([c,v])=>v).join('
 ok(!k.vu&&!k.on&&!k.inerte&&/fin/.test(fait),'la salle revient : plus de voile, la salle répond de nouveau');
 await p.clock.runFor(1000);await p.waitForTimeout(100);
 f=await flash();
-ok(f.vu&&f.lbl==='Important'&&/White House says chip tariffs/.test(f.t),'puis le titre rouge s’affiche en grand : « '+f.t+' »');
+ok(f.vu&&f.lbl==='Urgent'&&/White House says chip tariffs/.test(f.t),'puis le titre rouge s’affiche en grand, marqué « Urgent » : « '+f.t+' »');
 ok(/Pour le Nasdaq : Défavorable/.test(f.pil)&&f.cpr,'le titre en grand porte son verdict pour le Nasdaq (« '+f.pil+' ») et « Comprendre »');
 await p.clock.runFor(1200);await p.waitForTimeout(100);
 await p.screenshot({path:S+'shots/mt_flash_'+W+'.png'});
@@ -678,6 +689,8 @@ const nx0=await p.evaluate(()=>[...document.querySelectorAll('.mt-fil li')].map(
   d:!!l.querySelector('.mt-tag-d'),tip:(l.querySelector('.mt-nx-v')||{getAttribute:()=>''}).getAttribute('data-tip')||''})));
 const nxv=id=>{const x=nx0.find(y=>y.id===id);return x?(/fj-rouge/.test(x.cls)?'U':/nx-imp/.test(x.cls)?'I':'-')+(x.v||'')+(x.d?'+D':''):'?'};
 ok(nx0.length&&nx0.every(x=>x.btn==='BUTTON'),'chaque titre du fil est un bouton qui ouvre son explication');
+const filTasse=await p.evaluate(()=>[...document.querySelectorAll('.mt-fil li')].filter(l=>{const r=l.getBoundingClientRect();return [...l.children].some(c=>c.getBoundingClientRect().bottom>r.bottom+1)}).map(l=>l.dataset.id));
+ok(!filTasse.length,'aucune ligne du fil ne se tasse sous son contenu (la liste défile)'+(filTasse.length?' · '+filTasse.join(', '):''));
 ok(['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')==='Ufav Udef Udef Udef Ifav Idef+D Ineu+D Ifav+D - - -',
   'deux niveaux et le verdict pour le Nasdaq : urgents (Waller ▲, droits de douane ▼, Nasdaq ▼, Maison-Blanche ▼), importants (Nvidia ▲, les trois CPI), le reste sans pastille ('
     +['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')+')');
@@ -756,6 +769,18 @@ ok(nx.vu&&nx.role==='dialog'&&nx.modal==='true'&&nx.focus&&nx.inerte&&!nx.titles
 ok(/^FR · Trump says new tariffs/.test(nx.titre)&&/Trump says new tariffs on chips are coming soon/.test(nx.vo)&&nx.niv==='Urgent'&&nx.thm==='Droits de douane'&&/il y a \d+ min/.test(nx.quand),
   'le titre en français (traduit à la demande) et l’original, « Urgent », le thème, l’heure ('+nx.quand+')');
 ok(nx.v==='Plutôt défavorable'&&/\bdef\b/.test(nx.vcls)&&nx.amp==='Forte','le verdict pour le Nasdaq : '+nx.v+', ampleur habituelle '+nx.amp);
+// Au style d'Apple : la feuille de verre, aucune bordure ni lueur de couleur dans la plaque, des pastilles grises sans bordure.
+const nxApple=await p.evaluate(()=>{
+  const sat=c=>{const m=(c||'').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);if(!m)return false;const a=m[4]==null?1:+m[4],r=+m[1]/255,g=+m[2]/255,b=+m[3]/255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d||a<.25||l<.12||l>.93)return false;return d/(1-Math.abs(2*l-1))>=.25};
+  const pl=document.querySelector('#mt-nx .mt-nx-p'),L=[pl,...pl.querySelectorAll('*')].filter(e=>!(e instanceof SVGElement)),s=getComputedStyle(pl);
+  const bord=L.filter(e=>{const c=getComputedStyle(e);return ['Top','Right','Bottom','Left'].some(k=>(parseFloat(c['border'+k+'Width'])||0)>=.8&&c['border'+k+'Style']!=='none'&&sat(c['border'+k+'Color']))}).map(e=>e.className);
+  const lueur=L.filter(e=>/radial-gradient/.test(getComputedStyle(e).backgroundImage)||/radial-gradient/.test(getComputedStyle(e,'::before').backgroundImage)).map(e=>e.className);
+  const pils=[...new Set([...document.querySelectorAll('#mt .mt-nx-v,#mt .mt-nx-imp,#mt-nx .mt-nx-nv:not(.urg)')].map(e=>getComputedStyle(e).backgroundColor+'|'+getComputedStyle(e).borderTopWidth))];
+  return {r:s.borderTopLeftRadius,bf:s.backdropFilter||s.webkitBackdropFilter||'',bord,lueur,pils}});
+ok(nxApple.r==='32px'&&/blur\(36px\)/.test(nxApple.bf)&&!nxApple.bord.length&&!nxApple.lueur.length&&nxApple.pils.length&&nxApple.pils.every(x=>/^rgb\((44, 44, 46|28, 28, 30)\)\|0px$/.test(x)),
+  'au style d’Apple : la feuille de verre épais (32 px de rayon, flou de 36 px), aucune bordure ni lueur de couleur, des pastilles grises sans bordure'
+  +(nxApple.bord.length?' · bordures : '+nxApple.bord.join(', '):'')+(nxApple.lueur.length?' · lueurs : '+nxApple.lueur.join(', '):'')+' · '+nxApple.pils.join(' / '));
 ok(nx.h3.join(' | ')==='Ce que ça veut dire | Pourquoi ça compte | Pour le Nasdaq | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^D’habitude/.test(nx.p[2])&&/avril 2025/.test(nx.p[2]),
   'ce que ça veut dire, pourquoi ça compte, la lecture habituelle (« '+(nx.p[2]||'').slice(0,70)+'… »)');
 ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&/financialjuice\.com\/News\/4$/.test(nx.lien)&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
@@ -1178,7 +1203,7 @@ ok(k.vu&&k.essai&&+k.n<=10&&+k.n>=8,'« Essayer » : un compte à rebours de 10 
 await p.mouse.click(Math.round(W/2),H-12);await p.clock.runFor(1000);await p.waitForTimeout(100);
 k=await cine();
 ok(!k.vu,'un clic le ferme');
-await p.click('#mt-edit .mt-as-b .mt-bt:has-text("Un titre important")');await p.clock.runFor(600);await p.waitForTimeout(100);
+await p.click('#mt-edit .mt-as-b .mt-bt:has-text("Un titre urgent")');await p.clock.runFor(600);await p.waitForTimeout(100);
 f=await flash();
 ok(f.vu&&f.lbl==='Essai'&&!f.cpr&&!f.pil,'« Essayer » : un titre en grand marqué « Essai » (sans verdict ni « Comprendre » : il n’est pas réel)');
 await p.click('#mt-flash .mtf-p .mtf-t');await p.clock.runFor(900);await p.waitForTimeout(100);
