@@ -2004,8 +2004,7 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   comptes, de la comptabilité (point « en direct », courbe, ses points, son aire).
 - **Sur un fond vert sombre, le contenu est blanc** (quatrième demande : « quand il y a le fond vert sombre, pas besoin de
   mettre le texte ou l'icône en vert aussi — mets-le en blanc pour que ça ressorte mieux, sinon ça fait trop de vert ») :
-  pastilles et étiquettes du certificat, tuiles d'icône, cases du calendrier de la fiche, cartes de trade,
-  crans de la note, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
+  pastilles et étiquettes du certificat, tuiles d'icône, certificats de la vitrine, boutons d'action « vifs », statuts « Payé », tuiles de l'Empire et du guide —
   texte, chiffres et icônes en blanc `#F2F2F4` ; le vert reste au liseré, à la lueur et aux petits points d'état. Même règle
   pour le rouge (section 11 de `vert.css`). Les chiffres gardent leur vert / rouge sur le verre gris neutre (cartes, pupitres).
   **Jamais de noir sur du vert** (choix de l'utilisateur : « jamais de noir sur du vert, toujours du blanc ») : sur un fond vert ou
@@ -2017,7 +2016,7 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
   `#08240F`, rouge `#CC372E` → `#80231D` → `#2E0C0A`, secours `#9E2B24`) — cadrans des comptes, de
   l'accueil, de la fiche, anneaux des pages ; un seul trait, **sans lueur ni double cercle** — l'effet « tube » (liseré +
   cœur sombre) a été essayé puis refusé (« flou », « horrible ») : ne pas y revenir. Les pastilles d'état (« Financé », « Au-dessus
-  de la base ») et le montant d'une séance validée : texte blanc.
+  de la base ») : texte blanc.
 - **Le blanc n'est pas une couleur d'accent** : anneau, barre, point, onglet ou repère allumé ne sont jamais blancs (vert
   profond, couleur de famille ou gris discret) ; le texte courant reste blanc / gris ; le point final d'une courbe a un
   anneau sombre, pas blanc.
@@ -2193,70 +2192,20 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   avec « Tu es ici », trois faits : dernière séance, série verte, retirable / drawdown / gagnantes) ; **la bande des
   chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou l'étape du
   cycle) ; le reste de la fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et
-  allumée `cptAllerSeance`) ; le reste à faire en barre (`cptResteViz`) ; icônes des
-  règles ; barre de chaleur derrière chaque séance (`cptSeancesHabiller`) ; titres de section à icône, « Règles du
+  allumée `cptAllerSeance`) ; le reste à faire, les règles et le journal : voir « Sous le pupitre » ; titres de section à icône, « Règles du
   compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
   alors (animations en pause tant qu'il n'est pas vu ; barres, anneaux, chiffres `cptCompterTexte`, cascades) ; un bloc
   déjà vu pendant cette ouverture ne rejoue pas quand une saisie le redessine. Pour un financé, **le reste à faire, le
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
   le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
-- **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ;
-  l'ancien thème retrouve le contenu d'origine) : en-tête à logo et phase, rail Courbe / Séances / Répartition (`.chart-tab`,
-  `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`,
-  `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances en barres (`cpgBarres`), la répartition
-  (`cpgRepart`), toutes les séances en cartes à page de date.
+- **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ; l'ancien thème retrouve le contenu d'origine), au style Apple : en-tête à logo, la phase en pastille grise `.ap-badge` (sans point), le sélecteur segmenté Courbe / Séances / Répartition (`.chart-tab`, `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`, `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances (`cpgBarres`) et la répartition (`cpgRepart`) en barres pleines SVG tracées en pourcentages, toutes les séances en cartes neutres à page de calendrier d'Apple (le P&L seul en couleur).
 - **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
   Retour, le logo de la firme, le nom, la phase en pastille (Challenge / Financé / Live, « · cramé » / « · validé ») et la firme · taille
   si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le → Cramé le, points et traits qui
   s'allument, mêmes champs `life-in` et `setAccountDate`), la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une
   étape par ligne. Le titre commence toujours par le nom du compte.
-- **Sous le pupitre** (`detail.js` / `detail.css`, choix de l'utilisateur : du haut il n'aime que le pupitre, le reste
-  était « trop plat ») : tout est refait dans la même matière (plaques `.cpd` : verre gris, liseré à la couleur du compte,
-  mot géant en contour, sol), vert / rouge pleins, pas d'or. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est
-  bon — un champ en saisie garderait sinon la main ; l'ancien thème retrouve l'ordre d'origine `cpdRestaurer`) : pupitre,
-  bande des chiffres, **sommaire collant** `#cpd-nav` (Courbe · Payouts pour un financé · Calendrier · Carnet · Séances ·
-  Réglages, pastille glissante, suit la lecture ; `cpdAller` vise la vraie place d'un bloc pas encore paru), **la courbe
-  du compte** `#cpd-courbe` (remplace `ficheChart`, l'ancien `.chart-card` est caché : cumul séance après séance — pour
-  un financé le gain encore dans le compte, qui redescend d'un losange à chaque payout —, objectif et mode boss ou buffer
-  et payout n°N, seuil de liquidation en marches à l'essai, sommet, **plus gros recul** lu sur le trading seul
-  `cpdRecul`, barres des séances ; au dessin « cours et volume » des cartes (choix de l'utilisateur) : échelle à droite,
-  volume des séances en barres, objectif et dernière valeur en pastilles sur l'échelle, fil de la dernière valeur, réticule
-  (`cpd-vx`, `cpd-vy`, valeur `.cpd-et.vt`) et légende épinglée en haut à gauche (`.cpd-tip`) ; clic / Entrée = la séance ;
-  « Tableau » ; cinq instruments), le
-  **prochain payout** (financé, `cpdJaugeHTML` à la place de `jaugeHTML` : cadran à crans, progression, séances à ton
-  rythme en pastilles, date en page de calendrier, rythme en barres), **le calendrier mois par mois** `#cpt-fcal`
-  (`cpdCalHTML` : deux mois côte à côte, un au téléphone, ‹ › ; une case par jour tradé avec son P&L et son rang, losange
-  les jours de payout, total de la semaine ; dessous par jour de la semaine et semaine par semaine), **le carnet**
-  (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2 — valent aussi pour le carnet d'une
-  séance : net et cascade brut → frais → net, réussite en crans, long / short, balance gain / perte, dix mesures, **trade
-  par trade en barres** (`.cpd-tpt`, d'après la capture de l'utilisateur) — une barre par trade partie de zéro, verte
-  au-dessus, rouge en dessous, graduations à gauche, quadrillage discret, heures en bas, trade nul en petit cadre pointillé,
-  survol = barre cernée et bulle du carnet (`.cpd-wf-c.tv-bar`) ; ni courbe à aire (« pire qu'avant ») ni cascade — et,
-  pour une séance (16 trades au plus), une carte par trade `.cpd-tr` (▲ Long en vert, ▼ Short en rouge) —, séances à code-barres), **le journal des séances**
-  (`jourResume` enveloppé, `cpdResume` : page de calendrier de la date, petite courbe de la séance `cpdSpark`, note en
-  dix crans — vert de 7 à 10, **orange de 4 à 6**, rouge en dessous, choix de l'utilisateur —, P&L et sa barre d'ampleur ; fil, rang, jour, état, horaires, code-barres de ses trades, marques en icônes à `data-tip` (dont le micro `.dm.vxk` d'une séance qui a des vocaux),
-  **vrai logo YouTube** `CPD_YT` pour une vidéo YouTube, note en crans, P&L et cumul) ; **la séance dépliée en plaques**
-  (`cpdSeancesHabiller` réarrange le DOM après chaque `renderDays` : en tête le résultat — P&L en grand, état —, la date
-  et son relevé, la note en jauge de 10 ; puis horaires et vidéo côte à côte, notes, carnet de la séance, équation).
-  **Plus de capture du graphique** (choix de l'utilisateur : le graphique de la séance la remplace) : le champ reste
-  caché dans le DOM, et un CSV lâché sur une séance va dans son carnet. Le total en barre (piste neutre et part faite au trait, `--pf`), puis les
-  **réglages** (objectif, nom, firme, reste à faire, drawdown d'un challenge, règles). **Drawdown, retraits et règles en plaques**
-  (choix de l'utilisateur : « pas au niveau du design du reste de la page ») : `ddPanneauHTML` / `retraitsPanneauHTML` enveloppés
-  (`cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et mêmes gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`,
-  `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : en-tête (type en rail, base en champ « $ »), le restant en grand (vert, ambre sous 50 %,
-  rouge sous 25 %) et son état en pastille, **le matelas en 40 crans** (quart de danger souligné de rouge, repères 25 / 50 %, liquidation
-  et base dessous), quatre instruments (seuil, solde, plus haut solde de clôture / dernière saisie / base, plus bas atteint), **le matelas
-  séance après séance** (`cpdDdHisto` : ce qu'il restait à la clôture, barres au trait argent / ambre / rouge, seuils en pointillés, clic =
-  la séance), saisie trailing, explication. Retraits : buffer et payout visé en tête, solde / retirés / retirable / prochaine étape, une
-  ligne certificat par payout (page de date, n°, séance, montant, part « pour toi », retirer). Règles : la section d'index.html devient une
-  plaque (`cpdReglesRendre`, mot « Règles »), cartes à icône certificat (clip vert, danger rouge), numéro en filigrane, champs éditables
-  soulignés au survol, retirer au survol. **Le vert de la carte certificat** (choix de l'utilisateur, « le vert fade est horrible ») : `#30D158` franc (le vert d'Apple), liseré
-  vert net et lueur verte dans le coin sur fond noir (cartes de trade, date d'une séance gagnante, note, statut, P&L) —
-  jamais un voile vert délavé derrière une ligne ; **sur toute la fiche, le vert plein ne reste que sur les chiffres** :
-  cartes, cases du calendrier, pastilles et icônes à la matière du certificat (`--cg-f` / `--cg-b`, rouge `--cr-*`), barres en
-  trait net autour d'un fond à peine teinté (`--cg-barf` / `--cg-bart`) ; **le blanc n'est pas une couleur d'accent** (Long en vert, Short en rouge). Chaque plaque s'anime une fois
-  à l'arrivée (`.vu`, puis `.fini` : un nouveau dessin ne rejoue rien). Test : `fichedetail.mjs` (et 390 844).
+- **Sous le pupitre** (`detail.js` / `detail.css`) — **le style Apple** (choix de l'utilisateur, 13 octobre 2026) : des **plaques de verre sombre** `.cpd` (matière `--lg-*`, 24 px) **sans liseré, sans lueur, sans sol ni mot géant** (`.cpd-dec` caché), titrées à la manière d'Apple (`cpdTete` : tuile grise de 32 px au symbole blanc `cpdIco` → `jdSF` par `CPD_SF`, titre en 17 px, phrase en gris) ; dedans, des blocs au remplissage gris d'Apple et les composants du socle (`apAnneau`, `apJauge`, `apProg`, `apBarres`, `apSpark`, `.ap-date`, `.ap-badge`, appelés par `cpdAp`). Vert = un gain, rouge = une perte, orange = l'équilibre, le reste aux libellés d'Apple. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est bon ; l'ancien thème retrouve ordre et blocs d'origine par `cpdRestaurer`, appelé depuis `ficheHero`) : pupitre, bande des chiffres, **sommaire collant** `#cpd-nav` (verre flottant, pouce gris qui glisse, suit la lecture ; `cpdAller`), **la courbe du compte** `#cpd-courbe` (remplace `ficheChart` : cumul séance après séance — pour un financé le gain encore dans le compte, qui redescend d'un losange gris à chaque payout —, objectif, mode boss, buffer et payout n°N en pointillés gris, seuil de liquidation en marches rouges à l'essai, plus gros recul `cpdRecul` en zone grise ; le dessin « cours et volume » : échelle à droite, volume en barres pleines, repères en pastilles grises, la dernière valeur en pastille pleine verte / rouge au chiffre blanc, réticule `#5A5A61`, légende `.cpd-tip` (bulle de macOS), au survol les autres barres en teinte pleine sourde ; légende en traits `cpdLgSw` ; clic / Entrée = la séance ; « Tableau » ; cinq instruments), le **prochain payout** (financé, `cpdJaugeHTML` : le reste au cœur de l'anneau d'Activité, progression `apProg`, séances à ton rythme, date sur la page de calendrier `cpdPage`, rythme en `apBarres`), **le calendrier mois par mois** `#cpt-fcal` (`cpdCalHTML` : cases grises d'Apple, le P&L seul en couleur, aujourd'hui en capsule grise, losange gris les jours de payout ; par jour de la semaine et semaine par semaine en barres pleines autour d'un zéro gris), **le carnet** (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2, aussi pour le carnet d'une séance : net et cascade brut → frais → net, **la réussite dans l'anneau d'Activité** à trois arcs, **le sens des positions en gris** (▲ Long / ▼ Short ne sont ni un gain ni une perte), gain moyen contre perte moyenne, dix mesures, **trade par trade en barres pleines** (`.cpd-tpt`, SVG en pourcentages, quadrillage plein discret, une colonne de survol par trade `.tv-bar.cpd-wf-c` qui garde la bulle du carnet, `cpdViserBarre`) et, pour une séance, **une carte neutre par trade** `.cpd-tr` ; **séance par séance** en liste groupée (code-barres `apBarres` dans une colonne de 120 px, chevron gris)), **le journal des séances** (`jourResume` enveloppé, `cpdResume`) **en liste d'Apple** (page de calendrier, « S3 », le jour — au téléphone le seul nom du jour —, l'état en mot sans point, icônes grises à `data-tip` dont le micro `.dm.vxk` et le **vrai logo YouTube** `CPD_YT`, la petite courbe `apSpark`, **la note en jauge** `apJauge` — vert de 7 à 10, orange de 4 à 6, rouge en dessous —, P&L, cumul, chevron) ; **la séance dépliée en groupes gris** (`cpdSeancesHabiller` après chaque `renderDays` : le résultat — P&L en grand, l'état en **sélecteur segmenté** Positive / Breakeven / Négative —, la date et son relevé, la note — sa jauge, son mot, les dix notes en sélecteur, seule la choisie porte le pouce gris `.cpd-sel` —, horaires et vidéo, notes et vocaux, le graphique de la séance, **le détail de la séance** en groupe repliable — « ✗ Effacer le CSV » en capsule de verre, les frais en ligne d'Apple, « Ta signature » en pastilles grises (tenu en vert, pas tenu en rouge) —, l'équation de la séance). **Plus de capture du graphique** (le graphique de la séance la remplace) : le champ reste caché, un CSV lâché sur une séance va dans son carnet. Le total en piste d'Apple (`--pf`), puis **les réglages en liste des Réglages d'iOS** (`cpdReglagesHabiller` : tuile grise `.cpd-tu`, libellé et précision, champ à droite, dessous au téléphone), **le reste à faire** (trois chiffres, puis la piste `apProg` avec le repère du mode boss ou du buffer en filet gris : `cpdResteRendre` redessine ce que `cptResteViz` pose ; plus de carte verte ni de piste hachurée), le drawdown d'un challenge, les règles. **Drawdown et retraits** (`ddPanneauHTML` / `retraitsPanneauHTML` enveloppés : `cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`, `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : type en sélecteur segmenté, base en champ « $ », le restant en grand (vert, orange sous 50 %, rouge sous 25 %) et son état en pastille grise, **le matelas en piste d'Apple** (filets à 25 et 50 %), quatre instruments, **le matelas séance après séance** (`cpdDdHisto` : barres pleines SVG, seuils légendés dans la marge de droite, une colonne-bouton par séance = la séance), saisie trailing, explication. Retraits : **une ligne de liste par payout** (page de date, n°, séance, montant en vert et « pour toi », croix ronde grise) ; « Payés avec le solde » de même, montant en rouge. **Les règles du compte en liste des Réglages d'iOS** (`cpdReglesRendre`, `cpdReglesHabiller` : une ligne par règle — tuile grise au symbole blanc selon `CPD_RG_SF`, libellé et précision, valeur à droite, croix au survol, toujours là au doigt —, « Ajouter une règle » en dernière ligne ; les champs d'`index.html` restent éditables d'un clic). Les chevrons de repli de la fiche : le chevron gris d'Apple. Sur la page d'un groupe linké, les notes sur 10 du journal en sélecteur segmenté. Chaque plaque se pose une fois quand on la voit (`.vu`, puis `.fini`), rien en mouvement réduit ; `vert.css` ne touche plus ces vues. Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
 `seances.mjs`, `lien.mjs` (et 390 844).
 
@@ -2395,7 +2344,7 @@ node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discre
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
-node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, crans, trade par trade), journal des séances, prochain payout, aucune bulle title (et 390 844)
+node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, anneau de réussite, trade par trade), journal des séances (notes en jauge), prochain payout, aucune bulle title (et 390 844)
 node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe ; P&L négatif, le signe devant le dollar (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)

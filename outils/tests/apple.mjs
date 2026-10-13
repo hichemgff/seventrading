@@ -92,11 +92,11 @@ for(const [nom,js] of etats){
         const st=s.stroke!=='none'?prem(s.stroke):null, fi=s.fill!=='none'?prem(s.fill):null;
         const op=(+s.opacity||1)*(+s.strokeOpacity||1), fo=(+s.opacity||1)*(+s.fillOpacity||1);
         if(icone(own)){
-          if(e.closest(CTRL))return;
+          if(e.closest(CTRL)||own.closest('.ap-jg,.ap-an'))return;
           if((st&&(st.t==='v'||st.t==='r')&&st.a*op>.3)||(fi&&(fi.t==='v'||fi.t==='r')&&fi.a*fo>.3)){
             // une icône verte n'est permise qu'à côté d'un chiffre de gain (▲ de la bande défilante)
             const par=own.parentElement,t=par?(par.textContent||''):'';
-            if(!/^\s*[+▲▼−-]?\$?[\d.,]/.test(t)||own.getBoundingClientRect().width>16)note('accent',own,'icône '+((st&&st.t)||fi.t==='v'?'verte':'rouge'),t)}
+            if(!/^\s*[+▲▼−-]?\$?[\d.,]/.test(t)||own.getBoundingClientRect().width>16)note('accent',own,'icône '+(((st&&(st.t==='v'||st.t==='r'))?st.t:fi&&fi.t)==='v'?'verte':'rouge'),t)}
           // icône au trait qui n'est pas un symbole
           if(!own.querySelector('.jd-sfp')&&!own.classList.contains('jd-sf')&&!own.closest('.jd-sf')&&st&&s.stroke!=='none'&&(+s.strokeWidth||0)>0&&!/^(line)$/i.test(e.tagName)&&e.tagName.toLowerCase()==='path')
             note('icone',own,'icône au trait','');

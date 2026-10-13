@@ -159,18 +159,18 @@ html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap):hover{ba
 
 /* Les boutons ronds (⋯, ‹ ›, ×, étoile, − +) : le bouton de verre circulaire d'iOS 26 */
 html.v2 :is(.cpt-mb,.dc2-fav:not(.lg),.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
-  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,.cy2-q>button,
+  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.ech-x,.cy2-q>button,
   #ap#ap#ap#ap){
   background:var(--ap-verre)!important;border-color:transparent!important;box-shadow:var(--ap-arete)!important;border-radius:50%!important;
   color:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   transition:background .2s,transform .25s var(--ap-ressort)!important}
 html.v2 :is(.cpt-mb,.dc2-fav:not(.lg),.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
-  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,.cy2-q>button,
+  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.ech-x,.cy2-q>button,
   #ap#ap#ap#ap):hover:not([disabled]){background:var(--ap-verre-h)!important;transform:none}
 html.v2 :is(.cpt-mb,.dc2-fav:not(.lg),.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
-  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,.cy2-q>button,
+  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.ech-x,.cy2-q>button,
   #ap#ap#ap#ap):active:not([disabled]){transform:scale(.92)!important;background:var(--ap-verre-a)!important}
-html.v2 :is(.cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,#ap#ap#ap#ap):hover{transform:none!important}
+html.v2 :is(.cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.ech-x,#ap#ap#ap#ap):hover{transform:none!important}
 html.v2 :is(.dc2-fav.on,.dc2-fav[aria-pressed=true],#ap#ap#ap#ap){color:#FFD60A!important}
 html.v2 :is(.row-del,#ap#ap#ap#ap){border-radius:50%!important;background:rgba(118,118,128,.2)!important;border-color:transparent!important;box-shadow:none!important}
 html.v2 :is(.row-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.22)!important;color:#FF6961!important}
