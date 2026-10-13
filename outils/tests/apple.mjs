@@ -77,7 +77,7 @@ for(const [nom,js] of etats){
     const o={},ech={};
     const note=(cat,e,quoi,txt)=>{const k=cat+' · '+hote(e)+' '+nomDe(e)+'  ['+quoi+']';o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=(txt||'').slice(0,40)};
     const ownTxt=e=>[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
-    const GAIN=/[▲↑+]|\d|validé|payé|gagn|positi|réussi|atteint|avance|respect|vert|tenu|parfait|rentable|hausse|au-dessus/i;
+    const GAIN=/[▲↑+∞]|\d|validé|payé|gagn|positi|réussi|atteint|avance|respect|vert|tenu|parfait|rentable|hausse|au-dessus/i;
     const PERTE=/[▼↓−-]|\d|cramé|perd|négati|manqué|rouge|baisse|en dessous|perte|stop|liquid|danger/i;
     const vis=e=>{const q=e.getBoundingClientRect();if(q.width<2||q.height<2)return null;if(q.bottom<-50||q.top>innerHeight*12)return null;
       const s=getComputedStyle(e);if(s.display==='none'||s.visibility==='hidden'||+s.opacity<.15)return null;return {q,s}};
@@ -92,11 +92,11 @@ for(const [nom,js] of etats){
         const st=s.stroke!=='none'?prem(s.stroke):null, fi=s.fill!=='none'?prem(s.fill):null;
         const op=(+s.opacity||1)*(+s.strokeOpacity||1), fo=(+s.opacity||1)*(+s.fillOpacity||1);
         if(icone(own)){
-          if(e.closest(CTRL))return;
+          if(e.closest(CTRL)||own.closest('.ap-jg,.ap-an'))return;
           if((st&&(st.t==='v'||st.t==='r')&&st.a*op>.3)||(fi&&(fi.t==='v'||fi.t==='r')&&fi.a*fo>.3)){
             // une icône verte n'est permise qu'à côté d'un chiffre de gain (▲ de la bande défilante)
             const par=own.parentElement,t=par?(par.textContent||''):'';
-            if(!/^\s*[+▲▼−-]?\$?[\d.,]/.test(t)||own.getBoundingClientRect().width>16)note('accent',own,'icône '+((st&&st.t)||fi.t==='v'?'verte':'rouge'),t)}
+            if(!/^\s*[+▲▼−-]?\$?[\d.,]/.test(t)||own.getBoundingClientRect().width>16)note('accent',own,'icône '+(((st&&(st.t==='v'||st.t==='r'))?st.t:fi&&fi.t)==='v'?'verte':'rouge'),t)}
           // icône au trait qui n'est pas un symbole
           if(!own.querySelector('.jd-sfp')&&!own.classList.contains('jd-sf')&&!own.closest('.jd-sf')&&st&&s.stroke!=='none'&&(+s.strokeWidth||0)>0&&!/^(line)$/i.test(e.tagName)&&e.tagName.toLowerCase()==='path')
             note('icone',own,'icône au trait','');

@@ -350,6 +350,7 @@ for(const [nom,js] of etats){
       if(w<3)return;                                   // un trait fin reste un trait net
       if(q.width<16&&q.height<16)return;               // un point, un halo : un repère, pas un anneau
       if(e.closest('#eq .eq-roue'))return;              // la roue de l'équation : ses niveaux rouge / ambre / vert (la règle de l'équation)
+      if(e.closest('.ap-an'))return;                    // l'anneau d'Activité d'Apple (apAnneau) : un gain en vert plein, c'est sa règle
       const svg=e.ownerSVGElement||e.closest('svg');const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [trait '+Math.round(w)+' px]';
       o[key]=(o[key]||0)+1;if(!ech[key])ech[key]={w:Math.round(q.width),h:Math.round(q.height),trait:+w.toFixed(1),op:+op.toFixed(2),stroke:s.stroke}});
     return {o,ech}},[ROUGE,TRAITS,BLANC,PALE,VIF,SURFOND,NOIR]);
