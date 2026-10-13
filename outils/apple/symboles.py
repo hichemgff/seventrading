@@ -22,12 +22,41 @@ def leger(d):
   d=re.sub(r'\s+',' ',d).strip()
   d=re.sub(r' (-)',r'\1',d)
   return d
+# Un tracé posé avec transform="translate(x y)" (sur le <path> ou sur un <g> qui l'enveloppe) : les coordonnées sont
+# décalées d'autant, pour que le symbole tombe à sa place sur la grille 56 × 56 (sinon il sort décalé en haut à gauche).
+NB=r'[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?'
+def decaler(d,dx,dy):
+  if not dx and not dy:return d
+  out=[];prem=True
+  for cmd,args in re.findall(r'([MmLlHhVvCcSsQqTtAaZz])([^MmLlHhVvCcSsQqTtAaZz]*)',d):
+    v=[float(x) for x in re.findall(NB,args)]
+    if cmd in 'MLT':v=[x+(dx if i%2==0 else dy) for i,x in enumerate(v)]
+    elif cmd=='H':v=[x+dx for x in v]
+    elif cmd=='V':v=[x+dy for x in v]
+    elif cmd in 'CSQ':v=[x+(dx if i%2==0 else dy) for i,x in enumerate(v)]
+    elif cmd=='A':v=[x+(dx if i%7==5 else dy if i%7==6 else 0) for i,x in enumerate(v)]
+    elif cmd=='m' and prem and len(v)>=2:v[0]+=dx;v[1]+=dy
+    prem=False
+    out.append(cmd+' '.join(('%.4f'%x).rstrip('0').rstrip('.') for x in v))
+  return ' '.join(out)
+def translate(t):
+  m=re.search(r'translate\(\s*('+NB+r')(?:[\s,]+('+NB+r'))?\s*\)',t or '')
+  return (float(m.group(1)),float(m.group(2) or 0)) if m else (0.0,0.0)
 out={}
 for n in NOMS:
   f=os.path.join(SRC,n+'.svg')
   if not os.path.isfile(f):print('absent',n);continue
   s=open(f,encoding='utf-8').read()
-  ds=re.findall(r'<path[^>]*\sd="([^"]+)"',s)
+  ds=[]
+  # le décalage d'un <g transform> englobant (un seul niveau dans Framework7 Icons), puis celui du <path> lui-même
+  gx,gy=0.0,0.0
+  mg=re.search(r'<g[^>]*\stransform="([^"]+)"',s)
+  if mg:gx,gy=translate(mg.group(1))
+  for mp in re.finditer(r'<path([^>]*)>',s):
+    a=mp.group(1);md=re.search(r'\sd="([^"]+)"',a)
+    if not md:continue
+    mt=re.search(r'\stransform="([^"]+)"',a);px,py=translate(mt.group(1)) if mt else (0.0,0.0)
+    ds.append(decaler(md.group(1),gx+px,gy+py))
   if not ds:print('sans tracé',n);continue
   out[n]=leger(' '.join(ds))
 LIC=open(os.path.join(SRC,'..','LICENSE'),encoding='utf-8').read().strip().replace('*/','* /')

@@ -10,6 +10,9 @@
      4. Le mois en grand : le calendrier lui-même (kalAccueil).
      5. Tes objectifs de la semaine et du mois, seulement s'il y en a : un pupitre (une plaque
         par période) et une carte-instrument par objectif (a2ObjectifsHTML, plus bas).
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, plus de point « en direct », de
+   mot géant ailleurs que dans le trésor (le pupitre du haut), de liseré, de pion cerclé de couleur ni de décor qui suit la
+   souris ; les anneaux, pistes et barres du socle (outils/apple/apple-ui.js : apAnneau, apProg, apBarres, apSpark).
    */
 
 var A2_MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
@@ -58,20 +61,15 @@ function acc2Rendre(data){
   var D=a2Donnees(data);
   h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
-  a2PuLier(h);
   if(typeof objCourbeLier==='function')h.querySelectorAll('#obj-acc .obj-courbe[data-pts]').forEach(function(c){try{objCourbeLier(c)}catch(e){}});
-  a2LierCartes(h);
   // Le calendrier du mois, celui du calendrier lui-même en petit.
   try{if(typeof renderHomeCal==='function')renderHomeCal()}catch(e){console.error('kalAccueil:',e)}
   a2Brancher(h);
   if(!h._vu){h._vu=1;h.classList.add('a2-entree');setTimeout(function(){h.classList.remove('a2-entree')},2600);if(typeof vtCompter==='function')vtCompter(h);a2Compter(h)}
 }
 
-/* Le halo de chaque pupitre suit la souris. */
-function a2PuLier(h){
-  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  h.querySelectorAll('.a2-pu').forEach(function(t){t.onpointermove=function(e){var q=t.getBoundingClientRect();t.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));t.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))}});
-}
+/* Un symbole façon SF Symbols (celui du coffre, vtSym), sinon le tracé d'autrefois. */
+function a2Sym(sf,n){return typeof vtSym==='function'?vtSym(sf,n):a2Ico(A2_ICO[n]?n:'cible')}
 /* ─── Les chiffres ─── */
 function a2Donnees(data){
   var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
@@ -106,8 +104,9 @@ function a2Donnees(data){
     // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle de la carte).
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
+    // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?(cyc.apex?cyc.pctTout:cyc.pct):(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -133,7 +132,7 @@ function a2TresorHTML(D){
   var pays=D.pays, auj=D.auj, tot=pays.reduce(function(s,p){return s+p.v},0);
   if(!pays.length)return '<section class="a2-s a2-tresor" aria-labelledby="a2-tr-t">'
     +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre et la vitrine de tes payouts.</p></div></header>'
-    +'<div class="a2-vide">'+a2Ico('or')+'<b>Le coffre attend son premier payout</b><span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou dans la comptabilité.</span></div></section>';
+    +'<div class="a2-vide"><span class="a2-vi">'+a2Sym('lock_shield','or')+'</span><b>Le coffre attend son premier payout</b><span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou dans la comptabilité.</span></div></section>';
   // Les 12 derniers mois, du plus ancien au mois en cours.
   var fin=auj.slice(0,7);
   var moins=function(ym,n){var y=+ym.slice(0,4),m=+ym.slice(5,7)-1-n;y+=Math.floor(m/12);m=((m%12)+12)%12;return y+'-'+String(m+1).padStart(2,'0')};
@@ -192,22 +191,22 @@ function a2TresorHTML(D){
   var mxM=Math.max.apply(null,mois12)||1, moy=tot/pays.length, pctG=function(v){return Math.max(4,Math.min(100,v/(gros?gros.v:1)*100)).toFixed(1)};
   // La bande d'instruments du coffre-fort (même dessin que le trésor du coffre : coffre.css, .vt-ks / .vt-k).
   var ecarts=[];for(var ej=1;ej<pays.length;ej++)ecarts.push((new Date(pays[ej].date+'T12:00:00')-new Date(pays[ej-1].date+'T12:00:00'))/864e5);
-  var rythme=ecarts.length?Math.round(ecarts.reduce(function(x,e){return x+e},0)/ecarts.length):0, ecL=ecarts.slice(-10), ecMx=Math.max(1,...ecL);
-  var roiMx=Math.max(2,roi*1.15);
-  var ic=function(n){return typeof vtIco==='function'?vtIco(n):a2Ico(n)};
-  var tuile=function(cls,icn,dt,dd,sub,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre><dt><span class="vt-k-i">'+ic(icn)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
+  var rythme=ecarts.length?Math.round(ecarts.reduce(function(x,e){return x+e},0)/ecarts.length):0;
+  // Les mêmes instruments que le trésor du coffre : tuile d'icône grise et son symbole, le chiffre, la précision, puis la
+  // piste ou les barres du coffre (vtRoiHTML, vtRythmeHTML) ; plus de filet d'or au record.
+  var tuile=function(cls,sf,icn,dt,dd,sub,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre><dt><span class="vt-k-i">'+a2Sym(sf,icn)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
   var cpt=function(v){return '<b class="vt-compte" data-v="'+v+'">'+a2M(v)+'</b>'};
   var chiffres='<dl class="vt-ks">'
-    +tuile('','moy','Moyenne',cpt(moy),'par payout')
-    +tuile('rec','etoile','Record',a2M(gros?gros.v:0),gros?a2Firme(gros.f)+' · '+a2Jour(gros.date):'')
-    +tuile('','dernier','Le dernier',cpt(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout',
+    +tuile('','sum','moy','Moyenne',cpt(moy),'par payout')
+    +tuile('record','star','etoile','Record',a2M(gros?gros.v:0),gros?a2Firme(gros.f)+' · '+a2Jour(gros.date):'')
+    +tuile('','calendar_today','dernier','Le dernier',cpt(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +tuile('rythme','hourglass','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout',
       typeof vtRythmeHTML==='function'?vtRythmeHTML(pays,auj):'')
-    +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',roi>0?(roi>=1?'rentabilisé':'pas encore rentabilisé'):'payouts ÷ dépenses',
-      roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')
+    +tuile('roi '+(roi>=1?'ok':'ko'),'money_dollar_circle','roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',roi>0?(roi>=1?'rentabilisé':'pas encore rentabilisé'):'payouts ÷ dépenses',
+      typeof vtRoiHTML==='function'?vtRoiHTML(roi):'')
     +'</dl>';
   var ceMois=mois12[11], avant=mois12[10], dlt=ceMois-avant;
-  var grand='<div class="vt-tr-g"><span class="vt-tr-lab"><i class="vt-live"></i>Les 12 derniers mois</span>'
+  var grand='<div class="vt-tr-g"><span class="vt-tr-lab">Les 12 derniers mois</span>'
     +'<b class="vt-tr-n vt-compte" data-v="'+an.toFixed(2)+'">'+a2M(an)+'</b>'
     +'<span class="vt-tr-s">'+a2Plur(pays.length,'payout')+' · ce mois-ci <b>'+a2M(ceMois)+'</b>'
       +(avant||ceMois?' <i class="'+(dlt>=0?'up':'dn')+'">'+(dlt>=0?'▲ ':'▼ ')+a2M(Math.abs(dlt))+'</i> <small>vs mois dernier</small>':'')+'</span></div>';
@@ -228,8 +227,8 @@ function a2TresorHTML(D){
 
   // La part de chaque prop firm a été retirée (choix de l'utilisateur) : elle vit dans les compartiments du coffre-fort.
 
+  // Le mot géant reste ici, une fois sur la page : dans ce pupitre du haut (plus de sol, de halo ni de faisceau).
   return '<section class="a2-s a2-tresor vt-salle" aria-labelledby="a2-tr-t" data-carre>'
-    +'<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
     +'<span class="vt-s-mot" aria-hidden="true">Coffre</span>'
     +'<header class="a2-h"><div><h2 id="a2-tr-t">Le trésor</h2><p>Ton coffre mois par mois, et la vitrine de chaque payout encaissé.</p></div>'
       +'<div class="a2-h-d"><button type="button" class="a2-btn" onclick="switchView(\'payout\')">Ouvrir le coffre-fort'+a2Ico('fleche')+'</button></div></header>'
@@ -280,6 +279,8 @@ function a2CarteHTML(c,i){
   var span=function(h){return h.replace(/<div\b/g,'<span').replace(/<\/div>/g,'</span>')};
   var pv=E?cptPlCadran(E):(c.cyc?c.cyc.gain:c.pl);
   var sous=E?cptSousCadran(E):c.cyc?(c.cyc.etape==='dispo'?'✓ Payout n°'+c.cyc.n+' prêt':Math.round(c.pct)+' % '+(c.cyc.etape==='buffer'?'du buffer':'du payout n°'+c.cyc.n)):c.cible>0?(fait?'✓ Objectif atteint':Math.round(c.pct)+' % de '+a2K(c.cible)):'Sans objectif';
+  // la couleur du grand chiffre suit son propre signe (vert, rouge, orange à l'équilibre), quelle que soit la phase
+  var sgn=pv>0?' hausse':pv<0?' baisse':c.nSe?' egal':'';
   var so='';
   if(E){var plS=cptPctSolde(E);
     so='<span class="a2-ca-so"><em>Solde</em><b>'+a2M(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span>'}
@@ -287,52 +288,35 @@ function a2CarteHTML(c,i){
   // tableau de bord ; sans le module des comptes, le chiffre et sa phrase d'autrefois.
   var hero=E&&typeof cptMedailleHTML==='function'
     ?'<span class="a2-ca-hero a2-ca-hr">'+cptMedailleHTML(E,c.cle)+'<span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
-      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b>'+so+'</span></span>'
+      +'<b class="a2-nb'+sgn+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b>'+so+'</span></span>'
     :'<span class="a2-ca-hero"><span class="a2-ca-c"><em class="a2-ca-l">'+(c.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</em>'
-      +'<b class="a2-nb'+(pv<0?' baisse':'')+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
+      +'<b class="a2-nb'+sgn+'" data-v="'+Math.round(pv)+'">'+a2M(pv,true)+'</b><em>'+a2E(sous)+'</em></span>'+so+'</span>';
   // La courbe du tableau de bord : cours et volume (sans module des comptes : la petite courbe d'autrefois).
   var piste='', sk='';
   if(E)sk='<span class="cpt-skw a2-ca-skw">'+span(cptCourbeHTML(E,288,84))+'</span>';
-  else{
-    var S=[0].concat(c.serie||[]);
-    if(S.length>2){
-      var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S), et=(mx-mn)||1, W=200, H=34;
-      var y=function(v){return (3+(H-6)*(mx-v)/et).toFixed(1)}, x=function(n){return (n/(S.length-1)*W).toFixed(1)};
-      var d=S.map(function(v,n){return (n?'L':'M')+x(n)+' '+y(v)}).join(' ');
-      sk='<svg class="a2-ca-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-        +(mn<0&&mx>0?'<line class="z" x1="0" x2="'+W+'" y1="'+y(0)+'" y2="'+y(0)+'"/>':'')
-        +'<path d="'+d+'" pathLength="1"/></svg>';
-    }else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
-  }
+  else if((c.serie||[]).length>1&&typeof apSpark==='function')sk='<span class="a2-ca-sk">'+apSpark([0].concat(c.serie),{w:200,h:34,base:0})+'</span>';
+  else sk='<span class="a2-ca-sk vide">'+(c.nSe?'Une séance':'Pas encore de séance')+'</span>';
+  // La bande du bas : le reste ou les payouts, puis le drawdown (piste grise, rouge sous 25 %) ou la part de séances
+  // gagnantes (piste verte : ce sont des gains), puis les séances — les pistes pleines d'Apple (apProg).
+  var pg=function(p,t){return typeof apProg==='function'?apProg(p,{t:t,h:4,cls:'a2-ca-pg'}):''};
   var bas=[];
   if(c.ph==='funded')bas.push('<span class="a2-ca-k"><em>Payouts</em><b class="'+(c.nPay?'or':'')+'">'+(c.nPay?'×'+c.nPay+(c.mPay?' · '+a2K(c.mPay):''):'Aucun')+'</b></span>');
   else if(c.cible>0)bas.push('<span class="a2-ca-k"><em>Reste</em><b class="'+(fait?'or':'')+'">'+(fait?'Atteint':a2M(c.cible-c.pl))+'</b></span>');
-  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?'<i class="a2-ca-dd"><i style="width:'+ddp.toFixed(1)+'%"></i></i>':'')+'</span>');
-  else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k'+(c.nSe&&tg<50?' alerte':'')+'"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?'<i class="a2-ca-dd"><i style="width:'+tg.toFixed(1)+'%"></i></i>':'')+'</span>')}
+  if(dd!=null)bas.push('<span class="a2-ca-k'+(ddp<25?' alerte':'')+'"><em>Drawdown</em><b>'+a2M(dd)+'</b>'+(ddp!=null?pg(ddp/100,ddp<25?'neg':'neu'):'')+'</span>');
+  else{var tg=c.nSe?c.nG/c.nSe*100:0;bas.push('<span class="a2-ca-k"><em>Gagnantes</em><b>'+(c.nSe?Math.round(tg)+' %':'—')+'</b>'+(c.nSe?pg(tg/100,'pos'):'')+'</span>')}
   bas.push('<span class="a2-ca-k"><em>Séances</em><b>'+c.nSe+'</b></span>');
   // À zéro : l'équilibre (orange) s'il a tradé, sinon un compte qui n'a pas encore commencé (chiffre neutre).
-  var zero=!c.live&&!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
+  var zero=!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
+  // Plus de taille géante en filigrane ni de projecteur (choix de l'utilisateur) ; la phase en pastille grise.
   return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+zero+(E&&E.boss?' boss':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
     +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
-    +'<span class="a2-ca-dec" aria-hidden="true"><i class="a2-ca-mot">'+(c.taille?a2K(c.taille).replace('k','K').replace('$',''):P[0])+'</i><i class="a2-ca-spot"></i></span>'
-    +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph">'+P[0]+'</i></span>'
+    +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph ap-badge">'+P[0]+'</i></span>'
     +hero+piste+sk
     +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
 }
-/* Les cartes des comptes s'inclinent vers la souris, un projecteur les suit. */
-function a2LierCartes(h){
-  if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  h.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').forEach(function(c){
-    c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
-      c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
-      c.style.setProperty('--rx',((.5-py)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*9).toFixed(2)+'deg')};
-    c.onpointerleave=function(){c.style.removeProperty('--rx');c.style.removeProperty('--ry')};
-  });
-}
-/* Le décor d'un pupitre de l'accueil (la matière du trésor : sol, halo, faisceau, mot géant). */
-function a2PuFond(mot){return '<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span><i class="vt-s-mot a2-pu-mot" aria-hidden="true">'+mot+'</i>'}
 function a2Ton(v){return v>0?'pos':v<0?'neg':'nul'}
+var A2_JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 
 /* ─── 3. Tes comptes en cours : un pupitre (choix de l'utilisateur : « refaire » comme les autres sections) ───
    En tête le P&L en cours qui compte et ce qui se passe (mode boss, prêts) ; à droite la course — chaque compte
@@ -356,10 +340,11 @@ function a2ComptesHTML(D){
   var paye=fi.filter(function(c){return c.ix.paye||c.nPay>0}).length;
   var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>validés</span>':'')
     +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>financés payés</span>':'');
-  var tete='<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>En direct</span>'
-    +'<h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2></div><div class="a2-h-d">'+taux+'</div></header>';
+  // L'en-tête : le titre et son nombre, une phrase grise (plus de point « en direct »), les deux taux en capsules.
+  var tete='<header class="a2-pu-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2>'
+    +'<p class="a2-pu-sous">Chacun sur son chemin vers l’objectif ou le prochain payout.</p></div><div class="a2-h-d">'+taux+'</div></header>';
   var filtre=act.length>1&&(nb.challenge?1:0)+(nb.funded?1:0)+(nb.live?1:0)>1?'<div class="a2-cp-f">'+rail+'</div>':'';
-  if(!act.length)return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+a2PuFond('Comptes')+tete
+  if(!act.length)return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+tete
     +'<div class="a2-pu-c seul"><div class="a2-pu-g"><span class="a2-pu-k">Aucun compte en cours</span><p class="a2-pu-p">Ajoute un challenge, un financé ou un live : il apparaîtra ici avec son chemin vers l’objectif.</p></div></div></section>'
     +'<div class="a2-cas-w"><div class="a2-cas" data-carre>'+cartes+'</div></div>';
   // le P&L en cours et ce qui se passe
@@ -397,7 +382,7 @@ function a2ComptesHTML(D){
     +k('roi','Le plus proche',proche?'<b>'+Math.round(proche.pct)+' %</b>':'—',proche?a2E(proche.nom):'tous sont arrivés')
     +k('cal','Reste à faire',nCh?'<b class="a2-nb" data-v="'+Math.round(reste)+'">'+a2M(reste)+'</b>':'—',nCh?'sur '+a2Plur(nCh,'challenge'):'aucun challenge')
     +'</dl>';
-  return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+a2PuFond('Comptes')+tete
+  return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+tete
     +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">P&amp;L en cours'+(A2F==='tous'?'':' · '+{challenge:'challenges',funded:'financés',live:'live'}[A2F])+'</span>'
       +'<b class="a2-pu-net a2-nb '+a2Ton(plT)+'" data-v="'+Math.round(plT)+'">'+a2M(plT,true)+'</b><p class="a2-pu-p">'+phr.join(' · ')+'</p>'+filtre+'</div>'
       +course+'</div>'+ks+'</section>'
@@ -405,14 +390,15 @@ function a2ComptesHTML(D){
 }
 
 /* ─── 4. Tes séances : un pupitre ───
-   Le net des 30 dernières séances qui compte, la part de gagnantes en anneau, les barres des séances avec la
-   courbe du cumul par-dessus ; cinq instruments ; les cinq dernières en petites cartes. */
+   Le net des 30 dernières séances qui compte, l'anneau d'Activité partagé (gagnantes en vert, à l'équilibre en orange,
+   perdantes en rouge), les barres pleines des séances avec la courbe grise du cumul par-dessus ; cinq instruments ; les
+   cinq dernières sur leur page de calendrier (.ap-date). */
 function a2SeancesHTML(D){
   var S=D.seances.slice(-30);
-  var g=S.filter(function(s){return s.v>0}).length, n=S.length;
-  var tete='<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>Les 30 dernières, tous comptes confondus</span><h2 id="a2-se-t">Tes séances</h2></div></header>';
-  if(!n)return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+a2PuFond('Séances')+tete
-    +'<div class="a2-vide">'+a2Ico('cible')+'<b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div></section>';
+  var g=S.filter(function(s){return s.v>0}).length, n=S.length, nl=S.filter(function(s){return s.v<0}).length;
+  var tete='<header class="a2-pu-h"><div><h2 id="a2-se-t">Tes séances</h2><p class="a2-pu-sous">Les 30 dernières, tous comptes confondus.</p></div></header>';
+  if(!n)return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+tete
+    +'<div class="a2-vide"><span class="a2-vi">'+a2Sym('chart_bar','cible')+'</span><b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div></section>';
   var serie=0,signe=0;
   for(var i=S.length-1;i>=0;i--){var sg=S[i].v>0?1:S[i].v<0?-1:0;if(!sg)break;if(!signe)signe=sg;if(sg!==signe)break;serie++}
   var best=S.reduce(function(b,s){return !b||s.v>b.v?s:b},null), pire=S.reduce(function(b,s){return !b||s.v<b.v?s:b},null);
@@ -424,36 +410,41 @@ function a2SeancesHTML(D){
   var pas=W/30, bw=Math.max(4,pas-5), x0=W-n*pas;
   var barres=S.map(function(s,i){
     var hh=Math.max(1.5,Math.abs(s.v)*ech), x=x0+i*pas+(pas-bw)/2, y=s.v>=0?y0-hh:y0;
-    return '<rect class="'+(s.v>0?'p':s.v<0?'n':'z')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
-      +a2Tip('<div class="a2-tt-h"><b class="'+(s.v>=0?'pos':'neg')+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
+    return '<rect class="'+(s.v>0?'g':s.v<0?'r':'z')+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5"'
+      +a2Tip('<div class="a2-tt-h"><b class="'+a2Ton(s.v)+'">'+a2M(s.v,true)+'</b></div><div>'+a2Jour(s.iso)+'</div><em>'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</em>')
       +' style="--d:'+(i*22)+'ms"/>';
   }).join('');
+  // le cumul : un trait gris plein, sans point au bout (la petite courbe de la Bourse)
   var cum=0, pts=S.map(function(x){cum+=x.v;return cum}), lo=Math.min(0,Math.min.apply(null,pts)), hi=Math.max(0,Math.max.apply(null,pts)), sp=(hi-lo)||1;
   var cy=function(v){return (10+(H-20)*(hi-v)/sp).toFixed(1)}, cx=function(k){return (x0+k*pas+pas/2).toFixed(1)};
-  var courbe=n>1?'<path class="a2-se-cum" d="'+pts.map(function(v,k){return (k?'L':'M')+cx(k)+' '+cy(v)}).join(' ')+'" pathLength="1"/>'
-    +'<circle class="a2-se-cpt" cx="'+cx(n-1)+'" cy="'+cy(pts[n-1])+'" r="4"/>':'';
+  var courbe=n>1?'<path class="a2-se-cum" d="'+pts.map(function(v,k){return (k?'L':'M')+cx(k)+' '+cy(v)}).join(' ')+'" pathLength="1"/>':'';
   var graphe='<div class="a2-se-gr" data-carre><svg class="a2-se-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="P&amp;L des '+n+' dernières séances">'
     +'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="a2-se-0"/>'+barres+courbe+'</svg>'
-    +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span class="a2-se-leg"><i class="b"></i>séances<i class="c"></i>cumul</span><span>'+a2Jour(S[n-1].iso)+'</span></div></div>';
-  // l'anneau des gagnantes
-  var R=30,C=2*Math.PI*R, tg=g/n;
-  var anneau='<span class="a2-pu-an '+(tg>=.5?'pos':'neg')+'"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/><circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*tg).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/></svg><b>'+Math.round(tg*100)+'<small>%</small></b></span>';
+    +'<div class="a2-se-ax"><span>'+a2Jour(S[0].iso)+'</span><span class="a2-se-leg"><i class="g"></i><i class="r"></i>séances<i class="c"></i>cumul</span><span>'+a2Jour(S[n-1].iso)+'</span></div></div>';
+  // l'anneau d'Activité partagé : gagnantes, à l'équilibre, perdantes ; au centre, la part des gagnantes
+  var tg=g/n;
+  var anneau=typeof apAnneau==='function'
+    ?apAnneau([{v:g,t:'pos'},{v:n-g-nl,t:'ora'},{v:nl,t:'neg'}],{w:64,ep:12,cls:'a2-pu-an2',c:'<b>'+Math.round(tg*100)+'<small>%</small></b>',
+      lib:g+' gagnante'+(g>1?'s':'')+', '+nl+' perdante'+(nl>1?'s':'')+' sur '+n+' séances'})
+    :'<b class="a2-pu-an2">'+Math.round(tg*100)+' %</b>';
   var k=function(ic,lib,val,sous,cls){return '<div class="a2-pu-i'+(cls?' '+cls:'')+'"><dt>'+a2Ico(ic)+lib+'</dt><dd>'+val+'</dd><span>'+sous+'</span></div>'};
   var cpt=function(v){return '<b class="a2-nb '+a2Ton(v)+'" data-v="'+Math.round(v)+'">'+a2M(v,true)+'</b>'};
   var ks='<dl class="a2-pu-ks">'
     +k('flamme','Série en cours',serie?'<b class="'+(signe>0?'pos':'neg')+'">'+serie+'</b> <small>'+(signe>0?(serie>1?'vertes':'verte'):(serie>1?'rouges':'rouge'))+'</small>':'—',
-        '<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,q){return '<i class="'+(x.v>0?'p':x.v<0?'n':'')+'" style="--k:'+q+'"></i>'}).join('')+'</span>')
+        '<span class="a2-se-pips" aria-hidden="true">'+S.slice(-14).map(function(x,q){return '<i class="'+(x.v>0?'p':x.v<0?'n':'z')+'" style="--k:'+q+'"></i>'}).join('')+'</span>')
     +k('eclair','Meilleure',cpt(best.v),a2Jour(best.iso))
     +k('cal','Pire',cpt(pire.v),a2Jour(pire.iso))
     +k('roi','Moyenne',cpt(moy),'par séance')
     +k('cible','Gagnantes','<b>'+g+'</b> <small>/ '+n+'</small>',Math.round(tg*100)+' % des séances')
     +'</dl>';
+  // les cinq dernières : la page de calendrier d'Apple, le résultat (vert, rouge, orange à l'équilibre), les comptes ;
+  // plus de bordure verte ou rouge autour de la carte
   var derniers='<div class="a2-se-l"><h3>Les dernières</h3><div class="a2-se-rs">'+S.slice(-5).reverse().map(function(s,q){
       var d=new Date(s.iso+'T12:00:00');
-      return '<div class="a2-se-r '+a2Ton(s.v)+'" style="--k:'+q+'"><span class="a2-se-pg" aria-hidden="true"><em>'+A2_MOIS[d.getMonth()].replace('.','')+'</em><b>'+d.getDate()+'</b></span>'
-        +'<span class="a2-se-tx"><span class="a2-se-d">'+a2Jour(s.iso)+'</span><span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span></span>'
-        +'<span class="a2-se-v '+(s.v<0?'neg':'pos')+'">'+a2M(s.v,true)+'</span></div>'}).join('')+'</div></div>';
-  return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+a2PuFond('Séances')+tete
+      return '<div class="a2-se-r '+a2Ton(s.v)+'" style="--k:'+q+'"><span class="ap-date a2-se-pg" aria-hidden="true"><i>'+A2_JOURS[d.getDay()]+'</i><b>'+d.getDate()+'</b><em>'+A2_MOIS[d.getMonth()].replace('.','')+'</em></span>'
+        +'<span class="a2-se-tx"><span class="a2-sr">'+a2Jour(s.iso)+' : </span><span class="a2-se-v '+a2Ton(s.v)+'">'+a2M(s.v,true)+'</span>'
+        +'<span class="a2-se-m">'+a2Plur(s.n,'compte')+(s.t?' · '+a2Plur(s.t,'trade'):'')+'</span></span></div>'}).join('')+'</div></div>';
+  return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+tete
     +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">Net sur '+a2Plur(n,'séance')+'</span>'
       +'<b class="a2-pu-net a2-nb '+a2Ton(tot)+'" data-v="'+Math.round(tot)+'">'+a2M(tot,true)+'</b>'
       +'<div class="a2-pu-rg">'+anneau+'<p class="a2-pu-p">'+g+' gagnante'+(g>1?'s':'')+' sur '+n+'<br>'+a2M(moy,true)+' en moyenne par séance</p></div></div>'
@@ -475,17 +466,17 @@ function a2ObjectifsHTML(data){
   var etat=function(g){return typeof goalOver==='function'&&goalOver(g)?'ko':typeof goalDone==='function'&&goalDone(g)?'ok':'cours'};
   L.sort(function(a,b){var o={cours:0,ko:1,ok:2};return (a.period===b.period?0:a.period==='week'?-1:1)||o[etat(a)]-o[etat(b)]});
   var faits=L.filter(function(g){return etat(g)==='ok'}).length;
-  var R=30,C=2*Math.PI*R;
   var cartes=L.map(function(g,i){
     var src=typeof goalSrc==='function'?goalSrc(g.source):{name:'',unit:''}, val=goalValue(g), tgt=Number(g.target)||0, e=etat(g);
     var f=function(v){return src.unit==='$'?a2M(v):(Math.round(v*100)/100).toLocaleString('fr-FR')};
     var pct=tgt>0?Math.max(0,Math.min(100,val/tgt*100)):0, bas=g.dir==='down';
     var reste=e==='ko'?'Dépassé de '+f(val-tgt):e==='ok'?(bas?'Plafond tenu':'Atteint'):(bas?'Marge '+f(tgt-val):'Reste '+f(tgt-val));
     var logo=g.firm?a2Logo(g.firm):'';
+    // l'anneau d'Activité : vert une fois atteint, rouge dépassé, gris en cours (ni gain ni perte)
+    var an=typeof apAnneau==='function'?apAnneau(pct/100,{t:e==='ok'?'pos':e==='ko'?'neg':'neu',w:72,ep:12,cls:'a2-gk-an',c:'<b>'+Math.round(pct)+'<small>%</small></b>'}):'<span class="a2-gk-an"><b>'+Math.round(pct)+' %</b></span>';
     return '<button type="button" class="a2-gk-k '+e+'" style="--k:'+i+'" onclick="switchView(\'goals\')">'
-      +'<span class="a2-gk-h"><i class="a2-gk-per">'+(g.period==='week'?'Semaine':'Mois')+'</i>'+logo+'</span>'
-      +'<span class="a2-gk-an"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="'+R+'" class="f"/>'
-        +(pct>0?'<circle cx="36" cy="36" r="'+R+'" class="v" stroke-dasharray="'+(C*pct/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 36 36)"/>':'')+'</svg><b>'+Math.round(pct)+'<small>%</small></b></span>'
+      +'<span class="a2-gk-h"><i class="a2-gk-per ap-badge">'+(g.period==='week'?'Semaine':'Mois')+'</i>'+logo+'</span>'
+      +an
       +'<span class="a2-gk-t">'+a2E(g.label||src.name)+'</span>'
       +'<span class="a2-gk-v"><b>'+f(val)+'</b> / '+f(tgt)+'</span>'
       +'<span class="a2-gk-r">'+(e==='ok'?a2Ico('check'):'')+reste+'</span></button>';
@@ -496,9 +487,9 @@ function a2ObjectifsHTML(data){
     try{cartes='<div class="obj-grille" id="obj-acc" data-casse="non">'+L.map(function(g,i){return objCarteHTML(objEtat(g),i)}).join('')+'</div>'}catch(e){console.warn('objectifs',e)}
   }
   var P=typeof goalPace==='function'?goalPace({period:'week',periodKey:periodKey('week')}):null;
-  return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'+a2PuFond('Objectifs')
-    +'<header class="a2-pu-h"><div><span class="a2-pu-lab"><i class="a2-pu-live" aria-hidden="true"></i>'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</span>'
-      +'<h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2></div>'
+  return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'
+    +'<header class="a2-pu-h"><div><h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2>'
+      +'<p class="a2-pu-sous">'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</p></div>'
       +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
     +(cartes.indexOf('obj-acc')>0?cartes:'<div class="a2-gk-g">'+cartes+'</div>')
     +(P?'<p class="a2-gk-pace">'+a2Plur(P.left,'séance')+' restante'+(P.left>1?'s':'')+' cette semaine</p>':'')
