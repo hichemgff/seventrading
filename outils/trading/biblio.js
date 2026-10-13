@@ -404,7 +404,7 @@ function mtGraphe(hote,o){
     var propre=function(L){var out=[];L.forEach(function(d){if(d.value==null&&d.close==null)return;var p=out[out.length-1];if(p&&p.time===d.time)out[out.length-1]=d;else if(!p||p.time<d.time)out.push(d)});return out};
     var S=o.series.map(function(z){
       var t=z.type||'ligne',se,pf={type:'custom',formatter:fmt,minMove:o.pas||.0001};
-      if(t==='bougies'){se=ch.addCandlestickSeries({upColor:'#2FCB6E',downColor:'#F2555A',borderVisible:false,wickUpColor:'#2FCB6E',wickDownColor:'#F2555A',priceLineVisible:true,lastValueVisible:true,priceFormat:pf});
+      if(t==='bougies'){se=ch.addCandlestickSeries({upColor:'#30D158',downColor:'#FF453A',borderVisible:false,wickUpColor:'#30D158',wickDownColor:'#FF453A',priceLineVisible:true,lastValueVisible:true,priceFormat:pf});
         se.setData(propre(z.pts.map(function(b){return {time:mtTemps(b[0],o.temps),open:b[1],high:b[2],low:b[3],close:b[4]}})))}
       else if(t==='barres'){se=ch.addHistogramSeries({priceLineVisible:false,lastValueVisible:true,priceFormat:pf,base:0});
         se.setData(propre(z.pts.map(function(p){return {time:mtTemps(p[0],o.temps),value:p[1],color:p[1]>=0?'rgba(220,223,229,.78)':'rgba(137,144,163,.78)'}})))}
@@ -588,7 +588,7 @@ function mtBibActif(el,x,I,E,b){
     +'<div class="mt-ac-k"><div class="mt-kv"><em>Ouverture</em><b>'+fmt(B[0][1])+'</b></div><div class="mt-kv"><em>Plus haut</em><b>'+fmt(hi)+'</b></div>'
       +'<div class="mt-kv"><em>Plus bas</em><b>'+fmt(lo)+'</b></div><div class="mt-kv"><em>'+(r.per==='1J'?'Clôture d’avant':'Début de période')+'</em><b>'+fmt(pc)+'</b></div></div>'
     +mtBibSrc('Yahoo Finance · '+esc(d.s||sym)+(d.nom?' · '+esc(d.nom):'')+' · heure de Paris · cours différés');
-  var coul=sg==='pos'?'#2FCB6E':sg==='neg'?'#F2555A':'#E6E8EE';
+  var coul=sg==='pos'?'#30D158':sg==='neg'?'#FF453A':'#E6E8EE';
   mtGraphe(el.querySelector('.mt-g-c'),{series:[{pts:r.style==='bougies'?B:B.map(function(z){return [z[0],z[4]]}),type:r.style==='bougies'?'bougies':'ligne',coul:coul}],
     temps:/^(1J|5J|1M)$/.test(r.per)?'heure':'jour',fmt:fmt,base:r.per==='1J'?pc:null,leg:el.querySelector('.mt-g-leg'),pas:Math.pow(10,-dec)});
 }
