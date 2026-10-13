@@ -2276,13 +2276,22 @@ Demande de l'utilisateur (13 octobre 2026) : « selon les payouts sortis, des co
 à prendre, et décider combien de pourcentage d'un payout est destiné au réinvestissement, pour adapter les cycles, les
 subdiviser ». Dans la page Cycles (nouveau design seulement ; l'ancien thème n'a rien), dessiné avec elle par `cy2Rendre` :
 `rvHautHTML` avant le pupitre du cycle, `rvTranchesHTML` sous le panier, `rvCouvHTML` dans le pupitre du cycle, `rvLier`
-(gestes). Préfixe `rv`, état `RV` ; identité **bleu d'Apple `#0A84FF`** (= ce qui est mis de côté ; ni or, ni vert, ni rouge).
+(gestes). Préfixe `rv`, état `RV`. **Au style d'Apple, comme le reste de la page** (verre sombre du site ; ni liseré, ni
+sol, ni point « en direct », ni mot géant — le nom du cycle reste le seul de la page ; **aucune couleur d'identité** : le
+bleu d'avant est retiré, la cagnotte est grise) : le vert d'Apple pour un gain (payout reçu, la part pour toi, une économie),
+le rouge pour une dépense, l'orange pour ce qui dépasse (la cagnotte trop engagée, le symbole d'alerte du pack) ; l'or pour
+la seule action principale (« Créer les N tranches ») ; sélecteurs segmentés et pastilles au pouce gris, boutons capsule et
+ronds de verre, interrupteur d'iOS (`.rv-sw`, inscrit dans les exceptions des contrôles de `vert.mjs` et `apple.mjs`),
+curseur au pouce gris clair (le blanc n'est pas un accent), tuiles d'icône grises, symboles façon SF Symbols (`RV_SF`,
+`rvIco`, `rvSym` ; sans le jeu, le tracé au trait `RV_IC`), la date d'une tranche en page de calendrier d'Apple (`.ap-date`,
+`rvDateTuile`), pistes et barres pleines et opaques, verdicts et états en pastilles grises (`À privilégier` plus claire).
 - **Ta cagnotte** (`#rv-salle`, pupitre, `data-casse="non"`) : **la part de chaque payout réinvestie** — curseur maison
   (`role=slider` : flèches, Maj, PageUp / PageDown, Début / Fin, souris ; enregistré au lâcher), − / +, choix 20 / 30 / 50 /
   75 / 100 % — et **payout par payout** (`rvPayoutsHTML` : un clic sur la part retourne la carte : 0 / 25 / 50 / 75 / 100 %,
   − / +, « Part globale », Échap) ; le disponible en $ et en € (`jdTaux`), sa formule (mis de côté − payé par la cagnotte),
   ce que les tranches en réservent, l'exemple du payout moyen, **le rythme réel** (dépenses ÷ payouts) ; le grand livre mois
-  par mois (barres pleines : pour toi vert, mis de côté bleu, dépensé en comptes rouge ; la cagnotte en trait) ; six
+  par mois (barres pleines : pour toi vert, mis de côté gris, dépensé en comptes rouge ; la cagnotte en trait gris clair
+  façon Bourse, ni aire ni point au bout) ; six
   instruments ; **le grand livre** mouvement par mouvement (`#rv-livre`, « Repartir de zéro » → `jdConfirmer`, « Reprendre
   tout l'historique »).
 - **La cagnotte est une enveloppe** (`rvLivre`) : dans l'ordre des dates (un même jour, le payout d'abord), chaque payout du
@@ -2316,9 +2325,9 @@ subdiviser ». Dans la page Cycles (nouveau design seulement ; l'ancien thème n
   « Et si ton prochain payout était de… » (simulation : rien ne se crée) ; « Créer la tranche N » / « Créer les N tranches »
   (`rvCreer`, `jdConfirmer`) → des cycles comme les autres, plus `rv` (un « Cycle 1 » vide devient la tranche 1). **Ce que tes
   payouts te permettent** (`#rv-perm`) : par firme le verdict, ses faits, son compte et combien la somme en paie (×N) ; les
-  firmes jamais essayées repliées. Le plan se replie en une bande (`RV.plie`, `localStorage` `jd-rv`).
-- **Tes tranches** (`#rv-tr`) : la frise (Ouvrir, « C'est acheté » → une dépense par compte en comptabilité, marquée `rv`,
-  Clore / Rouvrir) ; une dépense de la même firme, à un prix proche (± 20 % ou le prix public), datée du jour de la tranche ou
+  firmes jamais essayées repliées. « Pourquoi ce plan » : chaque raison à son symbole gris (une firme : son logo). Le plan se replie en une bande (`RV.plie`, `localStorage` `jd-rv`).
+- **Tes tranches** (`#rv-tr`) : les tranches en cartes, sur le remplissage gris (celle du cycle affiché au filet un peu plus
+  clair ; Ouvrir, « C'est acheté » → une dépense par compte en comptabilité, marquée `rv`, Clore / Rouvrir) ; une dépense de la même firme, à un prix proche (± 20 % ou le prix public), datée du jour de la tranche ou
   après, vaut un compte acheté (`rvTranchesCalc` : celles marquées pour la tranche d'abord, chaque dépense une seule fois) ;
   ce qui reste à acheter reste **réservé** dans la cagnotte. **Scinder** le cycle affiché en 2 à 4 tranches (aperçu au coût
   réel, avec le surcoût quand le pack ne joue plus), **Fusionner** des cycles (aperçu ; le nom d'avant la scission revient),
