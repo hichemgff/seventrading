@@ -1,5 +1,9 @@
-/* L'accueil sous le bandeau (accueil.js) : le trésor, l'entonnoir, les comptes, les séances. */
-#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:rgba(48,209,88,.55);--a2-in-l:rgba(48,209,88,.55);--a2-out:#FF453A;--a2-out-l:#FF453A;
+/* L'accueil sous le bandeau (accueil.js) : le trésor, les comptes, les séances, le mois, les objectifs.
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain ; plus de point « en direct », de
+   mot géant ailleurs que dans le trésor (le pupitre du haut), de liseré, de pion cerclé de couleur, de lueur ni de décor qui
+   suit la souris ; les anneaux d'Activité, pistes et barres pleines du socle (apple-ui.js). Le bandeau « Bonjour » ne
+   change pas, sauf ses verts d'accent (les icônes de l'opération du net, la lueur et la bague des médaillons). */
+#acc2{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:#30D158;--a2-in-l:#30D158;--a2-out:#FF453A;--a2-out-l:#FF453A;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;margin-top:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums}
@@ -12,11 +16,14 @@
 .a2-h p{margin:4px 0 0;font-size:13px;color:var(--a2-mu);line-height:1.45}
 .a2-n{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:600;
   color:var(--a2-or-l);background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3)}
+/* le nombre à côté d'un titre : la pastille grise d'Apple */
+html.v2 #acc2 .a2-n{color:rgba(235,235,245,.72)!important;background:#2C2C2E!important;border:0!important}
 .a2-btn,.a2-lien,.a2-cl-plus,.a2-cl-vide button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
   height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--a2-tx);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);transition:background .15s,border-color .15s}
 .a2-btn:hover,.a2-cl-plus:hover,.a2-cl-vide button:hover{background:rgba(255,255,255,.09);border-color:rgba(212,175,55,.4)}
 .a2-btn svg,.a2-lien svg,.a2-cl-plus svg,.a2-cl-vide button svg{width:15px;height:15px}
 .a2-btn:focus-visible,.a2-lien:focus-visible,.a2-rail button:focus-visible,.a2-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
+#acc2 :is(.a2-btn,.a2-rail button,.a2-pion,.a2-gk-k):focus-visible{outline-color:rgba(255,255,255,.6)}
 .a2-rail{display:inline-flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}
 .a2-rail button{all:unset;cursor:pointer;height:28px;padding:0 13px;border-radius:999px;font-size:12.5px;color:var(--a2-mu);display:inline-flex;align-items:center;transition:color .15s,background .15s}
 .a2-rail button.on{color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37);font-weight:600}
@@ -24,11 +31,14 @@
 .a2-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:200px;padding:20px;color:var(--a2-mu);font-size:13px}
 .a2-vide svg{width:30px;height:30px;color:var(--a2-or);margin-bottom:4px}
 .a2-vide b{color:var(--a2-tx);font-size:14.5px;font-weight:600}
+/* la tuile d'icône grise d'un état vide (accueil) */
+#acc2 .a2-vi{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;margin-bottom:6px;background:#3A3A3C;color:#FFFFFF}
+html.v2 #acc2 .a2-vide .a2-vi svg{width:24px;height:24px;margin:0;color:#FFFFFF!important}
+/* pour les lecteurs d'écran seulement */
+#acc2 .a2-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-/* ── 1. Le trésor : le coffre, les chiffres, la vitrine ── */
+/* ── 1. Le trésor : le coffre, les chiffres, la vitrine (plus de lueur d'or dans le coin) ── */
 .a2-tresor{overflow:hidden}
-.a2-tresor::before{content:'';position:absolute;left:-8%;top:-30%;width:60%;height:120%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(212,175,55,.15),transparent 72%)}
 .a2-tr-c{position:relative;display:grid;grid-template-columns:340px minmax(0,1fr);gap:30px;align-items:center}
 .a2-coffre{position:relative;width:100%;max-width:340px;aspect-ratio:1;margin:0 auto}
 .a2-cf-svg{display:block;width:100%;height:100%;overflow:visible}
@@ -59,13 +69,6 @@
 .a2-cf-but:hover{background:rgba(212,175,55,.18)}
 .a2-cf-but:focus-visible{outline:2px solid rgba(243,220,138,.55);outline-offset:2px}
 .a2-tr-d{min-width:0;display:flex;flex-direction:column;gap:16px}
-.a2-tr-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-.a2-tr-k>div{padding:11px 13px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln);min-width:0}
-.a2-tr-k>div.roi{background:linear-gradient(135deg,rgba(212,175,55,.14),rgba(212,175,55,.02));border-color:rgba(212,175,55,.26)}
-.a2-tr-k dt{font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-tr-k dd{margin:3px 0 0;font-size:17px;font-weight:600;color:#fff;white-space:nowrap}
-.a2-tr-k .roi dd{color:var(--a2-or-l)}
-.a2-tr-k span{display:block;margin-top:2px;font-size:11px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a2-vit{min-width:0}
 .a2-vit-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .a2-vit-h b{font-size:13.5px;font-weight:600}
@@ -73,7 +76,8 @@
 .a2-vit-nav{margin-left:auto;display:flex;gap:6px}
 .a2-vit-nav button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.11);color:var(--a2-tx);transition:background .15s,border-color .15s}
-.a2-vit-nav button:first-child svg{transform:rotate(180deg)}
+/* seulement le dessin du bouton : le symbole posé dedans (svg.jd-sfi) ne tourne pas, sinon il sort de sa case */
+.a2-vit-nav button:first-child>svg{transform:rotate(180deg)}
 .a2-vit-nav button svg{width:14px;height:14px}
 .a2-vit-nav button:hover{border-color:rgba(212,175,55,.45);background:rgba(212,175,55,.1)}
 .a2-vit-r{display:grid;grid-auto-flow:column;grid-auto-columns:212px;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:2px;
@@ -101,101 +105,68 @@
   box-shadow:inset 0 1px 0 rgba(255,240,190,.25),0 0 0 1px rgba(212,175,55,.15),0 16px 34px -18px rgba(212,175,55,.55)}
 .a2-ce.plus{cursor:pointer;align-items:center;justify-content:center;gap:4px;font-size:20px;font-weight:700;color:var(--a2-or-l);background:rgba(255,255,255,.03)}
 .a2-ce.plus span{font-size:11.5px;font-weight:400;color:var(--a2-mu)}
-.a2-pfs{display:flex;flex-direction:column;gap:10px}
-.a2-pf-barre{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden}
-.a2-pf-barre i{display:block;min-width:3px;background:rgba(212,175,55,var(--o));transition:filter .15s}
-.a2-pf-barre i:hover{filter:brightness(1.35)}
-.a2-pf-l{display:flex;flex-wrap:wrap;gap:6px 14px}
-.a2-pf{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--a2-tx);cursor:default}
-.a2-pf .a2-lg{width:18px!important;height:18px!important;border-radius:5px}
-.a2-pf b{font-weight:600;color:var(--a2-mu)}
-.a2-pf.plus{color:var(--a2-mu2)}
-.a2-pf-sw{width:9px;height:9px;border-radius:3px;background:rgba(212,175,55,var(--o));flex:0 0 auto}
 
 /* ── 3. Tes comptes : une carte par compte ── */
 .a2-cp-f{margin:-4px 0 16px}
 .a2-rail button i{font-style:normal;font-size:11px;margin-left:6px;opacity:.65}
 .a2-cas{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .a2-ca{all:unset;box-sizing:border-box;position:relative;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-width:0;padding:16px 16px 14px;border-radius:20px;overflow:hidden;
-  --c:#D4AF37;--c2:#F3DC8A;--cf:rgba(212,175,55,.14);
-  background:radial-gradient(90% 70% at 50% 100%,var(--cf),transparent 70%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
-  border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s,box-shadow .2s}
-.a2-ca.fi{--c:rgba(48,209,88,.55);--c2:rgba(48,209,88,.55);--cf:rgba(48,209,88,.14)}
-.a2-ca.li{--c:#8B5CF6;--c2:#C4B5FD;--cf:rgba(139,92,246,.16)}
-.a2-ca:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--c) 55%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px -22px color-mix(in srgb,var(--c) 70%,transparent)}
-.a2-ca:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.09);transition:border-color .2s,background .2s}
+.a2-ca:hover{border-color:rgba(255,255,255,.18)}
+.a2-ca:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 .a2-ca-h{display:flex;align-items:center;gap:10px;min-width:0}
 .a2-ca-h .a2-lg{width:30px!important;height:30px!important;border-radius:9px}
 .a2-ca-n{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
 .a2-ca-n b{font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-ca-n em{font-style:normal;font-size:11.5px;color:var(--a2-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-ca-ph{font-style:normal;flex:0 0 auto;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--c2);
-  background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 38%,transparent)}
+.a2-ca-n em{font-style:normal;font-size:11.5px;color:rgba(235,235,245,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la phase : une pastille grise (.ap-badge) ; une phase n'est plus une couleur */
+.a2-ca-ph{font-style:normal;flex:0 0 auto}
 .a2-ca-c{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .a2-ca-c b{font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.1}
-.a2-ca.neg .a2-ca-c b{color:var(--a2-out-l)}
 .a2-ca-c em{font-style:normal;font-size:11.5px;color:var(--a2-mu)}
 .a2-ca-b{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--a2-ln)}
 .a2-ca-k{display:flex;flex-direction:column;gap:3px;min-width:0}
-.a2-ca-k em{font-style:normal;font-size:11px;color:var(--a2-mu2);white-space:nowrap}
+.a2-ca-k em{font-style:normal;font-size:11px;color:rgba(235,235,245,.45);white-space:nowrap}
 .a2-ca-k b{font-size:14px;font-weight:600;color:var(--a2-tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-ca-k b.or{color:var(--a2-or-l)}
-.a2-ca-k.alerte b{color:var(--a2-out-l)}
-.a2-ca-dd{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:2px}
-.a2-ca-dd i{display:block;height:100%;border-radius:999px;background:#30D158}
-.a2-ca-k.alerte .a2-ca-dd i{background:#FF453A}
-.a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(255,255,255,.02);border-color:rgba(255,255,255,.08)}
-.a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(212,175,55,.45)}
+.a2-ca-k b.or{color:#30D158}
+.a2-ca-k.alerte b{color:#FF453A}
+.a2-ca.ajout,.a2-ca.plus{align-items:center;justify-content:center;text-align:center;gap:8px;min-height:236px;background:rgba(118,118,128,.08);border-color:rgba(255,255,255,.08)}
+.a2-ca.ajout:hover,.a2-ca.plus:hover{border-color:rgba(255,255,255,.2)}
 .a2-ca.ajout b{font-size:14px;font-weight:600;color:var(--a2-tx)}
-.a2-ca.ajout>span:last-child{font-size:12px;color:var(--a2-mu2);max-width:200px;line-height:1.4}
-.a2-ca-plus{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#17130a;
-  background:linear-gradient(180deg,#F3DC8A,#D4AF37);box-shadow:0 10px 24px -10px rgba(212,175,55,.7)}
+.a2-ca.ajout>span:last-child{font-size:12px;color:rgba(235,235,245,.45);max-width:200px;line-height:1.4}
+/* le rond « + » : la tuile grise d'Apple et son symbole blanc */
+.a2-ca-plus{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:#3A3A3C}
+html.v2 #acc2 .a2-ca-plus{color:#FFFFFF!important;background:#3A3A3C!important;background-image:none!important;box-shadow:none!important}
 .a2-ca-plus svg{width:20px;height:20px}
-.a2-ca.plus b{font-size:26px;font-weight:700;color:var(--a2-or-l)}
+.a2-ca.plus b{font-size:26px;font-weight:700;color:#FFFFFF}
 .a2-ca.plus span{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--a2-mu)}
 .a2-ca.plus span svg{width:14px;height:14px}
 .a2-entree .a2-ca{animation:a2-glisse-h .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--d,0ms)}
 @keyframes a2-glisse-h{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
 /* ── 4. Tes séances ── */
-.a2-se-c{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
 .a2-h-d{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-.a2-taux{display:inline-flex;align-items:baseline;gap:6px;height:34px;padding:0 13px;border-radius:999px;line-height:34px;white-space:nowrap;cursor:default;
-  font-size:12.5px;color:var(--a2-mu);background:rgba(255,255,255,.035);border:1px solid var(--a2-ln)}
-.a2-taux b{font-size:14px;font-weight:600;color:var(--a2-or-l)}
+/* les deux taux en tête des comptes : des capsules grises, sans filet */
+.a2-taux{display:inline-flex;align-items:baseline;gap:6px;height:30px;padding:0 12px;border-radius:999px;line-height:30px;white-space:nowrap;cursor:default;
+  font-size:12.5px;color:rgba(235,235,245,.6);background:#2C2C2E;border:0}
+.a2-taux b{font-size:14px;font-weight:600;color:#FFFFFF}
 .a2-mois-s{padding-top:20px}
-.a2-se-g{display:flex;flex-direction:column;gap:16px;min-width:0}
-.a2-se-k{display:flex;align-items:center;gap:18px}
-.a2-se-ring{position:relative;width:84px;height:84px;flex:0 0 auto}
-.a2-se-ring svg{width:84px;height:84px}
-.a2-se-ring circle{fill:none;stroke-width:7}
-.a2-se-ring .f{stroke:rgba(255,69,58,.32)}
-.a2-se-ring .v{stroke:rgba(48,209,88,.45);stroke-linecap:round}
-.a2-se-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.a2-se-ring b{font-size:17px;font-weight:700}
-.a2-se-ring em{font-style:normal;font-size:10px;color:var(--a2-mu)}
-.a2-se-k dl{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0}
-.a2-se-k dl>div{padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--a2-ln);min-width:0}
-.a2-se-k dt{font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-se-k dd{margin:3px 0 0;font-size:15px;font-weight:600;white-space:nowrap}
-.a2-se-k dl span{display:block;font-size:11px;color:var(--a2-mu2);margin-top:2px;white-space:nowrap}
-.a2-se-k dd.pos,.a2-tt b.pos{color:var(--a2-in-l)}
-.a2-se-k dd.neg,.a2-tt b.neg{color:var(--a2-out-l)}
-.a2-se-gr{padding:12px 12px 8px;border-radius:16px;background:rgba(0,0,0,.18);border:1px solid var(--a2-ln)}
+.a2-se-gr{padding:12px 12px 8px;border-radius:16px}
 .a2-se-svg{display:block;width:100%;height:170px}
-.a2-se-svg rect{cursor:pointer;transition:opacity .15s,filter .15s}
-.a2-se-svg rect.p{fill:var(--a2-in)}
-.a2-se-svg rect.n{fill:var(--a2-out)}
-.a2-se-svg:hover rect{opacity:.55}
-.a2-se-svg rect:hover{opacity:1;filter:brightness(1.25)}
-.a2-se-0{stroke:rgba(255,255,255,.18);stroke-width:1;vector-effect:non-scaling-stroke}
-.a2-se-ax{display:flex;justify-content:space-between;font-size:11px;color:var(--a2-mu2);padding:6px 2px 0}
+.a2-se-svg rect{cursor:pointer;transition:fill .15s}
+/* des barres pleines : un gain en vert, une perte en rouge, l'équilibre en orange */
+.a2-se-svg rect.g{fill:#30D158}
+.a2-se-svg rect.r{fill:#FF453A}
+.a2-se-svg rect.z{fill:#FF9F43}
+/* au survol, les autres barres passent à une teinte pleine plus sombre (jamais d'opacité) */
+.a2-se-svg:hover rect.g{fill:#18692C}.a2-se-svg:hover rect.r{fill:#7C221C}.a2-se-svg:hover rect.z{fill:#7A4A1E}
+.a2-se-svg rect.g:hover{fill:#30D158}.a2-se-svg rect.r:hover{fill:#FF453A}.a2-se-svg rect.z:hover{fill:#FF9F43}
+.a2-se-0{stroke:#3A3A3C;stroke-width:1;vector-effect:non-scaling-stroke}
+.a2-se-ax{display:flex;justify-content:space-between;font-size:11.5px;color:rgba(235,235,245,.45);padding:6px 2px 0}
 .a2-se-l h3{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--a2-mu)}
-.a2-se-r{display:grid;grid-template-columns:110px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 4px;border-top:1px solid var(--a2-ln);font-size:13px}
-.a2-se-d{color:var(--a2-tx)}
-.a2-se-m{color:var(--a2-mu2);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.a2-se-v{font-weight:600;text-align:right}
-.a2-se-v.pos{color:var(--a2-in-l)}.a2-se-v.neg{color:var(--a2-out-l)}
+.a2-se-m{color:rgba(235,235,245,.45);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.a2-se-v{font-weight:650;white-space:nowrap}
+.a2-se-v.pos{color:#30D158}.a2-se-v.neg{color:#FF453A}.a2-se-v.nul{color:#FF9F43}
 
 /* ── La bulle ── */
 .a2-tt{position:fixed;left:0;top:0;z-index:4000;pointer-events:none;opacity:0;max-width:280px;padding:10px 12px;border-radius:12px;
@@ -216,23 +187,20 @@
 @keyframes a2-fondu{from{opacity:0}to{opacity:1}}
 html.v2-calme #acc2 *{animation:none!important}
 @media (prefers-reduced-motion:reduce){#acc2 *{animation:none!important}}
+/* dans les bulles de l’accueil et du coffre : un gain en vert, une perte en rouge, l’équilibre en orange */
+.a2-tt:not(#st2-tt) b.pos{color:#30D158}.a2-tt:not(#st2-tt) b.neg{color:#FF453A}.a2-tt:not(#st2-tt) b.nul{color:#FF9F43}
 
 /* ── Plus étroit ── */
 @media (max-width:1180px){
   .a2-tr-c{grid-template-columns:1fr;gap:20px}
-  .a2-se-c{grid-template-columns:1fr}
 }
 @media (max-width:640px){
   .a2-ca.ajout,.a2-ca.plus{min-height:130px}
   #acc2{gap:16px;margin-top:16px}
   .a2-s{padding:18px 14px 18px;border-radius:20px}
   .a2-h{flex-wrap:wrap;margin-bottom:14px}
-  .a2-tr-k{grid-template-columns:1fr 1fr}
   .a2-vit-r{grid-auto-columns:78%}
   .a2-cf-c b{font-size:22px}
-  .a2-se-k{flex-direction:column;align-items:stretch}
-  .a2-se-ring{align-self:center}
-  .a2-se-k dl{grid-template-columns:1fr 1fr}
 }
 
 /* La phrase du jour, dans le bandeau « Bonjour » : une citation, pas une carte de plus. */
@@ -286,8 +254,8 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .hn-eq-c{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px 16px 12px}
 .hn-eq-c span{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:500;color:rgba(237,237,237,.52);white-space:nowrap}
 .hn-eq-c span svg{width:16px;height:16px;padding:3px;box-sizing:border-box;border-radius:50%;flex:0 0 16px}
-.hn-eq-c.in span svg{color:rgba(48,209,88,.55);background:rgba(48,209,88,.14)}
-.hn-eq-c.out span svg{color:#FF453A;background:rgba(255,69,58,.14)}
+/* les deux icônes : des pastilles grises (le vert et le rouge ne servent pas d’accent, choix de l’utilisateur) */
+.hn-eq-c.in span svg,.hn-eq-c.out span svg{color:#F2F2F4;background:#3A3A3C}
 .hn-eq-c b{font-size:16px;font-weight:650;color:#fff;letter-spacing:-.01em;line-height:1.1}
 .hn-eq-c.roi{border-left:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(212,175,55,.1),rgba(212,175,55,.02))}
 .hn-eq-c.roi b{color:#F3DC8A}
@@ -305,20 +273,18 @@ html.v2 #h-net-global-sub.home-net-sub{font-family:var(--v-sans,Geist,sans-serif
 .ech2-s,html.v2 .ech2 .ech2-ed{margin-top:13px}
 /* Les médaillons des repères */
 .ech3{display:flex;flex-direction:column;align-items:center;gap:5px;width:76px}
-.ech3-r{position:relative;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 50% 35%,rgba(48,209,88,.12),rgba(0,0,0,.25) 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px -10px rgba(0,0,0,.9)}
+/* l’anneau d’Activité : une piste opaque, l’arc plein (le vert d’un gain), sans lueur ni bague de crans */
+.ech3-r{position:relative;width:52px;height:52px;border-radius:50%}
 .ech3-r svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ech3-r .t{fill:none;stroke:rgba(255,255,255,.08);stroke-width:4}
-.ech3-r .k{fill:none;stroke:rgba(255,255,255,.18);stroke-width:2;stroke-dasharray:1 3.19;transform-origin:26px 26px}
-.ech3-r .a{fill:none;stroke-width:4;stroke-linecap:round;stroke-dashoffset:var(--o);filter:drop-shadow(0 0 3px rgba(48,209,88,.45));animation:ech3Rempl 1.1s cubic-bezier(.2,.8,.2,1) both}
+.ech3-r .t{fill:none;stroke:#2C2C2E;stroke-width:4}
+.ech3-r .k{display:none}
+.ech3-r .a{fill:none;stroke-width:4;stroke-linecap:round;stroke-dashoffset:var(--o);animation:ech3Rempl 1.1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes ech3Rempl{from{stroke-dashoffset:var(--l)}to{stroke-dashoffset:var(--o)}}
 .ech3-r b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#F4F4F6;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ech3-r b small{font-size:8.5px;font-weight:600;margin-left:1px;opacity:.75}
 .ech3 em{font-style:normal;font-size:11px;line-height:1.25;text-align:center;color:rgba(237,237,237,.66);max-width:76px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-/* Plein : il brille, la bague de crans tourne */
-.ech3.plein .ech3-r{background:radial-gradient(circle at 50% 35%,rgba(48,209,88,.26),rgba(48,209,88,.05) 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 22px -6px rgba(48,209,88,.45)}
-.ech3.plein .ech3-r .a{filter:drop-shadow(0 0 5px rgba(48,209,88,.22))}
-.ech3.plein .ech3-r .k{stroke:rgba(48,209,88,.5);animation:ech3Tourne 24s linear infinite}
-.ech3.plein .ech3-r b{color:#FFFFFF;text-shadow:0 0 10px rgba(48,209,88,.5)}
+/* Plein (×N) : l’anneau est fermé et le chiffre passe en vert, celui d’un gain — plus de lueur ni de bague qui tourne */
+.ech3.plein .ech3-r b{color:#30D158}
 @keyframes ech3Tourne{to{transform:rotate(360deg)}}
 html.v2-calme .ech3-r .a,html.v2-calme .ech3-r .k{animation:none!important}
 @media (prefers-reduced-motion:reduce){.ech3-r .a,.ech3-r .k{animation:none!important}}
@@ -373,298 +339,187 @@ html.v2 .ech2 button:focus-visible{outline:2px solid rgba(243,220,138,.6);outlin
 @media(max-width:480px){.ech-tete{display:none}.ech-r{grid-template-columns:minmax(0,1fr) auto 30px;gap:6px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.06)}
   .ech-dlg .ech-r>input{grid-column:1/-1}.ech-dlg .ech-r .ech-eur{width:110px}}
 
-/* ─── Les quatre tuiles du trésor, vivantes (choix de l'utilisateur : « trop plat ») ───
-   Une couleur par sens : vert = ce qui rentre, bleu = la moyenne, vert / rouge pour la rentabilité. */
-#acc2 .a2-tk{--t:48,209,88;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:2px;padding:13px 14px 12px!important;border-radius:16px!important;
-  background:radial-gradient(110% 90% at 100% 0%,rgba(var(--t),.16),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;
-  border:1px solid rgba(var(--t),.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
-#acc2 .a2-tk.bleu{--t:91,157,255}
-#acc2 .a2-tk.rouge{--t:255,69,58}
-#acc2 .a2-tk:hover{transform:translateY(-2px);border-color:rgba(var(--t),.5)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 14px 30px -18px rgba(var(--t),.55)}
-#acc2 .a2-tk::after{content:'';position:absolute;top:-40%;bottom:-40%;left:-60%;width:40%;transform:rotate(18deg);pointer-events:none;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);transition:left .8s ease}
-#acc2 .a2-tk:hover::after{left:130%}
-#acc2 .a2-tk-i{position:absolute;top:11px;right:11px;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
-  color:rgba(var(--t),.55);background:rgba(var(--t),.08);box-shadow:inset 0 0 0 1px rgba(var(--t),.28)}
-#acc2 .a2-tk-i svg{width:15px;height:15px}
-#acc2 .a2-tk dt{padding-right:34px}
-#acc2 .a2-tk dd{margin:2px 0 0;font-size:19px!important;font-weight:650;letter-spacing:-.015em;color:#fff!important}
-#acc2 .a2-tk dd b{font-weight:inherit;color:inherit}
-#acc2 .a2-tk.vert dd,#acc2 .a2-tk.roi.vert dd{color:#30D158!important}
-#acc2 .a2-tk.rouge dd{color:#FF453A!important}
-#acc2 .a2-tk>span{margin-top:auto;padding-top:5px}
-/* Les 12 mois en barres */
-#acc2 .a2-tk-b{display:flex;align-items:flex-end;gap:2px;height:22px;margin-top:7px}
-#acc2 .a2-tk-b u{flex:1;height:var(--h);min-height:2px;border-radius:2px 2px 1px 1px;background:linear-gradient(180deg,rgb(var(--t)),rgba(var(--t),.35));transform-origin:bottom}
-#acc2 .a2-tk-b u.z{height:2px;background:rgba(255,255,255,.1)}
-#acc2 .a2-tk-b u:last-child:not(.z){box-shadow:0 0 8px rgba(var(--t),.7)}
-/* Les jauges (part du record, seuil de rentabilité) */
-#acc2 .a2-tk-j{position:relative;display:block;height:5px;margin-top:9px;border-radius:999px;background:rgba(255,255,255,.07)}
-#acc2 .a2-tk-j u{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:inherit;background:rgba(var(--t),.5);box-shadow:none;transform-origin:left}
-#acc2 .a2-tk-j.seuil em{position:absolute;left:var(--s);top:-4px;bottom:-4px;width:2px;border-radius:1px;background:rgba(255,255,255,.55)}
-/* L'arrivée : les tuiles montent, les barres poussent, les jauges se remplissent, les montants comptent (vtCompter). */
-.a2-entree .a2-tk{animation:a2-glisse-h .6s cubic-bezier(.2,.8,.2,1) both}
-.a2-entree .a2-tk:nth-child(2){animation-delay:70ms}.a2-entree .a2-tk:nth-child(3){animation-delay:140ms}.a2-entree .a2-tk:nth-child(4){animation-delay:210ms}
-.a2-entree .a2-tk-b u{animation:a2TkPousse .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(250ms + var(--k)*40ms)}
-.a2-entree .a2-tk-j u{animation:a2TkRemplit 1.1s cubic-bezier(.2,.8,.2,1) .35s both}
-@keyframes a2TkPousse{from{transform:scaleY(0)}}
-@keyframes a2TkRemplit{from{transform:scaleX(0)}}
-/* Une touche de vie au repos : la dernière barre et le bout des jauges respirent doucement. */
-#acc2 .a2-tk-i{animation:a2TkPouls 3.2s ease-in-out infinite}
-#acc2 .a2-tk:nth-child(2) .a2-tk-i{animation-delay:.8s}#acc2 .a2-tk:nth-child(3) .a2-tk-i{animation-delay:1.6s}#acc2 .a2-tk:nth-child(4) .a2-tk-i{animation-delay:2.4s}
-@keyframes a2TkPouls{50%{box-shadow:inset 0 0 0 1px rgba(var(--t),.5),0 0 14px -2px rgba(var(--t),.6)}}
-html.v2-calme #acc2 .a2-tk *,html.v2-calme #acc2 .a2-tk{animation:none!important}
-@media (prefers-reduced-motion:reduce){#acc2 .a2-tk,#acc2 .a2-tk *{animation:none!important}}
-
-/* ══════ Tes comptes : des instruments de bord (choix de l'utilisateur : « on peut faire beaucoup mieux ») ══════
-   Verre gris du site, liseré du haut à la couleur du compte (vert en gain, rouge en perte, violet live),
-   taille géante en contour, le grand chiffre et le solde, la piste pleine vers l'objectif (ou l'étape du cycle),
-   la courbe du compte — les mêmes que sur les cartes du tableau de bord —, bande de trois instruments à filets. */
+/* ══════ Tes comptes : des instruments de bord, au style d'Apple ══════
+   Le verre gris du site, sans liseré du haut, sans taille géante en filigrane, sans projecteur ni inclinaison ; la médaille
+   et le graphique « cours et volume » des cartes du tableau de bord (comptes.js) ; le grand chiffre à la couleur de son signe ;
+   la bande de trois instruments à filets, avec les pistes pleines d'Apple (apProg). */
 #acc2 .a2-cas{grid-template-columns:repeat(auto-fill,minmax(244px,1fr));gap:14px}
 #acc2 .a2-ca:not(.plus):not(.ajout){isolation:isolate;gap:0;padding:16px 16px 0;border-radius:22px;
   background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)))!important;
   border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))!important;
-  transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s}
-#acc2 .a2-ca:not(.plus):not(.ajout):hover{--ty:-4px;border-color:color-mix(in srgb,var(--c) 40%,rgba(255,255,255,.12))!important}
-/* le liseré du haut */
-#acc2 .a2-ca:not(.plus):not(.ajout)::before{content:'';position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 3px 3px;background:var(--c);opacity:.85;
-  box-shadow:0 0 14px 1px color-mix(in srgb,var(--c) 55%,transparent)}
-.a2-ca-dec{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
-.a2-ca-mot{position:absolute;right:12px;top:50px;font-style:normal;font-size:60px;line-height:1;font-weight:800;letter-spacing:-.04em;
-  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07);white-space:nowrap}
-.a2-ca-spot{position:absolute;inset:0;opacity:0;transition:opacity .3s;background:radial-gradient(circle at var(--px,50%) var(--py,40%),rgba(255,255,255,.09),transparent 55%)}
-#acc2 .a2-ca:hover .a2-ca-spot{opacity:1}
-/* le grand chiffre et le solde (plus de cadran, choix de l'utilisateur : « le rond fait chronomètre ») */
+  transition:border-color .25s}
+#acc2 .a2-ca:not(.plus):not(.ajout):hover{border-color:rgba(255,255,255,.18)!important}
+/* le grand chiffre et le solde */
 #acc2 .a2-ca-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:16px;min-width:0}
 #acc2 .a2-ca-c{gap:2px}
-#acc2 .a2-ca-c .a2-ca-l{font-size:11px;color:var(--a2-mu2);white-space:nowrap}
-#acc2 .a2-ca-c b{font-size:30px;line-height:1.06;font-weight:650;letter-spacing:-.03em;color:#30D158;font-variant-numeric:tabular-nums;white-space:nowrap}
-#acc2 .a2-ca.neg .a2-ca-c b{color:#FF453A}
-#acc2 .a2-ca.li .a2-ca-c b{color:#C4B5FD}
-#acc2 .a2-ca.nul{--c:#FF9F43;--c2:#FFB66B;--cf:rgba(255,159,67,.16)}
-#acc2 .a2-ca.nul .a2-ca-c b{color:#FFB66B}
-#acc2 .a2-ca.vide .a2-ca-c b{color:#F2F2F4}
+#acc2 .a2-ca-c .a2-ca-l{font-size:11px;color:rgba(235,235,245,.45);white-space:nowrap}
+#acc2 .a2-ca-c b{font-size:30px;line-height:1.06;font-weight:650;letter-spacing:-.03em;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap}
+#acc2 .a2-ca .a2-ca-c b.hausse{color:#30D158}
 #acc2 .a2-ca .a2-ca-c b.baisse{color:#FF453A}
+#acc2 .a2-ca .a2-ca-c b.egal{color:#FF9F43}
 #acc2 .a2-ca-c em{font-style:normal;font-size:11.5px;color:var(--a2-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #acc2 .a2-ca-so{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px;margin-bottom:2px}
-#acc2 .a2-ca-so em{font-style:normal;font-size:10.5px;color:var(--a2-mu2)}
+#acc2 .a2-ca-so em{font-style:normal;font-size:10.5px;color:rgba(235,235,245,.45)}
 #acc2 .a2-ca-so b{font-size:13px;font-weight:600;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap}
-#acc2 .a2-ca-so i{font-style:normal;font-size:11px;font-weight:600;color:rgba(237,237,240,.55);font-variant-numeric:tabular-nums}
+#acc2 .a2-ca-so i{font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums}
 #acc2 .a2-ca-so i.hausse{color:#30D158}#acc2 .a2-ca-so i.baisse{color:#FF453A}
-/* la piste et la courbe : celles des cartes du tableau de bord (comptes.css), à la couleur pleine du compte */
+/* la médaille des comptes : sa couleur suit le P&L (vert, rouge, orange à l'équilibre, gris avant la première séance) */
 #acc2 .a2-ca{--cs:#30D158}
 #acc2 .a2-ca.neg{--cs:#FF453A}
-#acc2 .a2-ca.li{--cs:#8B5CF6}
 #acc2 .a2-ca.nul{--cs:#FF9F43}
+#acc2 .a2-ca.vide{--cs:#8E8E93}
 #acc2 .a2-ca .cpt-pst{margin-top:14px}
 #acc2 .a2-ca .cpt-pst-r{display:block}
 #acc2 .a2-ca.neg .cpt-pst.zero .cpt-pst-k{background:#FF453A}
 #acc2 .a2-ca .cpt-skw{flex:0 0 auto;height:112px;margin-top:14px}
 #acc2 .a2-ca .cpt-cv{display:block;height:84px;cursor:inherit}
-#acc2 .a2-ca.li .cpt-sk .l.g{stroke:#A78BFA}
-#acc2 .a2-ca.li .cpt-cvp.g{background:#A78BFA}
-#acc2 .a2-ca.li .cpt-cvp.fin.vif.g::after{border-color:#A78BFA}
-/* la courbe du compte */
-.a2-ca-sk{display:block;width:100%;height:34px;margin:8px 0 0;overflow:visible}
-.a2-ca-sk path{fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.a2-ca-sk .z{stroke:rgba(255,255,255,.14);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
-.a2-ca-sk.vide{display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--a2-mu2)}
+/* la petite courbe d'autrefois (sans le module des comptes) : celle de la Bourse (apSpark) */
+.a2-ca-sk{display:block;width:100%;margin:8px 0 0}
+.a2-ca-sk svg{width:100%}
+.a2-ca-sk.vide{display:flex;align-items:center;justify-content:center;height:34px;font-size:11px;color:rgba(235,235,245,.45)}
 /* la bande des instruments */
-#acc2 .a2-ca-b{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px -16px 0;padding:0;border-top:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.015)}
+#acc2 .a2-ca-b{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:12px -16px 0;padding:0;border-top:1px solid #38383A;background:none}
 #acc2 .a2-ca-b .a2-ca-k{padding:11px 10px 12px 14px;gap:4px}
-#acc2 .a2-ca-b .a2-ca-k+.a2-ca-k{border-left:1px solid rgba(255,255,255,.07)}
+#acc2 .a2-ca-b .a2-ca-k+.a2-ca-k{border-left:1px solid #38383A}
 #acc2 .a2-ca-k em{font-size:10.5px}
 #acc2 .a2-ca-k b{font-size:13.5px;font-variant-numeric:tabular-nums}
-#acc2 .a2-ca-dd{height:3px;margin-top:3px}
-#acc2 .a2-ca-dd i{background:#30D158!important}
-#acc2 .a2-ca-k.alerte .a2-ca-dd i{background:#FF453A!important}
+#acc2 .a2-ca-pg{margin-top:3px;min-width:0}
 #acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:300px}
-/* l'arrivée : la piste se remplit, la courbe se trace */
+/* « Ajouter un compte » et « Voir tous » : le même verre que les cartes des comptes */
+#acc2 .a2-ca:is(.plus,.ajout){background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile,none)!important;border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important}
+#acc2 .a2-ca:is(.plus,.ajout):hover{border-color:rgba(255,255,255,.18)!important}
+/* l'arrivée : la piste se remplit, la courbe se trace, la médaille paraît */
 #acc2.a2-entree .a2-ca .cpt-pst-v{animation:cpt-pst-v 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 250ms)}
 #acc2.a2-entree .a2-ca .cpt-pst-k{animation:cpt-pst-k 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0ms) + 250ms)}
 #acc2.a2-entree .a2-ca .cpt-sk .l{stroke-dasharray:1;stroke-dashoffset:1;animation:cpt-trace 1.1s cubic-bezier(.45,0,.2,1) forwards;animation-delay:calc(var(--d,0ms) + 450ms)}
 #acc2.a2-entree .a2-ca :is(.cpt-cvp,.cpt-cv-lab){animation:cpt-fondu .8s ease both;animation-delay:calc(var(--d,0ms) + 900ms)}
-.a2-entree .a2-ca-sk path{stroke-dasharray:1;stroke-dashoffset:1;animation:a2-sk 1.1s cubic-bezier(.45,0,.2,1) forwards;animation-delay:calc(var(--d,0ms) + 600ms)}
-.a2-entree .a2-ca-mot{animation:a2-mot 1.1s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
-@keyframes a2-mot{from{opacity:0;letter-spacing:.2em}}
 @media (max-width:640px){#acc2 .a2-ca.plus,#acc2 .a2-ca.ajout{min-height:130px}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab,.a2-ca-sk path,.a2-ca-mot){animation:none!important}}
-html.v2-calme #acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab,.a2-ca-sk path,.a2-ca-mot){animation:none!important}
-/* ══════ Tes séances : des cartes vivantes ══════ */
-.a2-se-tks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 16px}
-#acc2 .a2-st{min-height:118px}
-#acc2 .a2-st dd{font-size:21px!important}
-#acc2 .a2-st .a2-tk-j u{background:rgba(var(--t),.5)!important;box-shadow:none!important}
-.a2-st-r{display:flex;align-items:center;gap:10px}
-.a2-st-r svg{width:46px;height:46px;flex:0 0 auto}
-.a2-st-r circle{fill:none;stroke-width:7}
-.a2-st-r .f{stroke:rgba(255,69,58,.3)}
-.a2-st-r .v{stroke:rgba(48,209,88,.45);stroke-linecap:round}
-.a2-sk{display:block;width:100%;height:28px;margin-top:8px;overflow:visible}
-.a2-sk path{fill:none;stroke:rgba(var(--t),.55);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.a2-se-pips{display:flex;gap:3px;margin-top:10px}
-.a2-se-pips i{width:9px;height:9px;border-radius:3px;background:rgba(255,255,255,.1)}
-.a2-se-pips i.p{background:rgba(48,209,88,.55)}.a2-se-pips i.n{background:#FF453A}
-html.v2 #acc2 .a2-se-gr{background:rgba(255,255,255,.025)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:18px!important;padding:14px 14px 8px}
-#acc2 .a2-se-r{grid-template-columns:96px minmax(0,1fr) auto;margin:0 0 8px;padding:11px 14px;border:1px solid rgba(255,255,255,.07);border-radius:14px;
-  background:rgba(255,255,255,.03);box-shadow:inset 3px 0 0 rgba(48,209,88,.45);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .25s,background .25s}
-#acc2 .a2-se-r.neg{box-shadow:inset 3px 0 0 #FF453A}
-#acc2 .a2-se-r:hover{transform:translateX(3px);border-color:rgba(255,255,255,.16);background:rgba(255,255,255,.05)}
-/* l'arrivée */
-.a2-entree .a2-tk:nth-child(5){animation-delay:280ms}
-.a2-entree .a2-sk path{stroke-dasharray:1;stroke-dashoffset:1;animation:a2-sk 1.2s cubic-bezier(.45,0,.2,1) .4s forwards}
-@keyframes a2-sk{to{stroke-dashoffset:0}}
-.a2-entree .a2-st-r .v{animation:a2-st-r 1.1s cubic-bezier(.2,.8,.2,1) .3s both}
-@keyframes a2-st-r{from{stroke-dasharray:0 200}}
-.a2-entree .a2-se-pips i{animation:a2-pip .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.45s + var(--k,0)*35ms)}
-@keyframes a2-pip{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
-.a2-entree .a2-se-svg rect{animation:a2-se-b .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0ms) + 300ms);transform-box:fill-box;transform-origin:bottom}
-.a2-entree .a2-se-svg rect.n{transform-origin:top}
-@keyframes a2-se-b{from{transform:scaleY(0)}to{transform:none}}
-.a2-entree .a2-se-r{animation:a2-se-r .55s cubic-bezier(.16,1,.3,1) both;animation-delay:.4s}
-.a2-entree .a2-se-r:nth-child(3){animation-delay:.47s}.a2-entree .a2-se-r:nth-child(4){animation-delay:.54s}.a2-entree .a2-se-r:nth-child(5){animation-delay:.61s}.a2-entree .a2-se-r:nth-child(6){animation-delay:.68s}
-@keyframes a2-se-r{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-@media (max-width:1180px){.a2-se-tks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:640px){.a2-se-tks{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#acc2 .a2-st.reu{grid-column:1/-1}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a2-se-r){animation:none!important}}
-html.v2-calme #acc2 :is(.a2-sk path,.a2-st-r .v,.a2-se-pips i,.a2-se-svg rect,.a2-se-r){animation:none!important}
+@media (prefers-reduced-motion:reduce){#acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab){animation:none!important}}
+html.v2-calme #acc2 :is(.cpt-pst-v,.cpt-pst-k,.cpt-sk .l,.cpt-cvp,.cpt-cv-lab){animation:none!important}
 
-/* ═══ Les pupitres de l'accueil : tes comptes en cours, tes séances, tes objectifs (choix de l'utilisateur : « refaire »
-   comme les autres sections — la matière du trésor : verre gris, sol, halo qui suit la souris, faisceau, mot géant) ═══ */
+/* ═══ Les pupitres de l'accueil : tes comptes en cours, tes séances, tes objectifs — le verre du site, sans sol, halo,
+   faisceau ni mot géant (le seul mot géant de la page reste dans le trésor, le pupitre du haut) ═══ */
 #acc2 .a2-pu{padding:24px 28px 0!important}
-#acc2 .a2-pu>.vt-s-mot.a2-pu-mot{position:absolute;z-index:0;right:2%;top:96px;pointer-events:none;white-space:nowrap;font-size:clamp(80px,10vw,170px);line-height:1;font-weight:800;
-  text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.06);transform:translateX(calc((var(--mx,.5) - .5)*-30px));transition:transform .6s cubic-bezier(.2,.8,.2,1)}
-#acc2 .a2-pu>*:not(.vt-s-fond):not(.vt-s-mot){position:relative;z-index:1}
+#acc2 .a2-pu>*{position:relative;z-index:1}
 #acc2 .a2-pu-h{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}
-#acc2 .a2-pu-h h2{margin:4px 0 0;font-size:20px;font-weight:650;letter-spacing:-.015em;color:#F4F4F6;display:flex;align-items:center;gap:10px}
-#acc2 .a2-pu-lab{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
-#acc2 .a2-pu-live{width:7px;height:7px;border-radius:50%;background:rgba(48,209,88,.55);box-shadow:0 0 0 3px rgba(48,209,88,.12)}
+#acc2 .a2-pu-h h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.015em;color:#F4F4F6;display:flex;align-items:center;gap:10px}
+#acc2 .a2-pu-sous{margin:5px 0 0;font-size:13px;line-height:1.4;color:rgba(235,235,245,.6)}
+/* le trésor garde son en-tête, à la même taille que les pupitres */
+#acc2 .a2-h h2{font-size:20px;font-weight:650;letter-spacing:-.015em;color:#F4F4F6}
+#acc2 .a2-h p{font-size:13px;color:rgba(235,235,245,.6)}
 #acc2 .a2-pu-c{display:grid;grid-template-columns:minmax(250px,330px) minmax(0,1fr);gap:30px;align-items:center;padding:4px 0 22px}
 #acc2 .a2-pu-c.seul{grid-template-columns:1fr}
 #acc2 .a2-pu-g{display:flex;flex-direction:column;gap:6px;min-width:0}
-#acc2 .a2-pu-k{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
-#acc2 .a2-pu-k em{font-style:normal;font-weight:500;color:rgba(237,237,240,.38)}
+#acc2 .a2-pu-k{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
+#acc2 .a2-pu-k em{font-style:normal;font-weight:500;color:rgba(235,235,245,.42)}
 #acc2 .a2-pu-net{font-size:clamp(40px,4.4vw,58px);line-height:1;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#F2F2F4}
-#acc2 .a2-pu-net.pos{color:#30D158}#acc2 .a2-pu-net.neg{color:#FF453A}#acc2 .a2-pu-net.nul{color:#FFB66B}
-#acc2 .a2-pu-p{margin:2px 0 0;font-size:13px;line-height:1.5;color:rgba(237,237,240,.66)}
+#acc2 .a2-pu-net.pos{color:#30D158}#acc2 .a2-pu-net.neg{color:#FF453A}#acc2 .a2-pu-net.nul{color:#FF9F43}
+#acc2 .a2-pu-p{margin:2px 0 0;font-size:13px;line-height:1.5;color:rgba(235,235,245,.66)}
 #acc2 .a2-pu .a2-cp-f{margin:10px 0 0}
 #acc2 .a2-pu-d{min-width:0;display:flex;flex-direction:column;gap:10px}
-/* la course */
+/* la course : chaque compte posé à son avancement — des pions neutres (le logo tel quel, sans anneau de couleur), une
+   zone « Mode boss » grise et pleine (plus de pointillés), une piste en filet plein */
 #acc2 .a2-co{position:relative;height:calc(var(--nl,1)*30px + 46px);margin:2px 12px 0;border-radius:0!important}
-#acc2 .a2-co-piste{position:absolute;left:0;right:0;bottom:22px;height:2px;border-radius:2px;background:rgba(255,255,255,.1)}
-#acc2 .a2-co-boss{position:absolute;left:50%;right:0;top:0;bottom:22px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01));border:1px dashed rgba(255,255,255,.1)}
-#acc2 .a2-co-boss em{position:absolute;right:10px;top:-18px;font-style:normal;font-size:10.5px;font-weight:600;color:rgba(237,237,240,.42)}
-#acc2 .a2-co-g{position:absolute;left:calc(var(--p)*1%);bottom:14px;width:1px;height:10px;background:rgba(255,255,255,.2)}
-#acc2 .a2-co-g em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:10.5px;color:rgba(237,237,240,.42);white-space:nowrap}
+#acc2 .a2-co-piste{position:absolute;left:0;right:0;bottom:22px;height:2px;border-radius:2px;background:#3A3A3C}
+#acc2 .a2-co-boss{position:absolute;left:50%;right:0;top:0;bottom:22px;border-radius:10px;background:rgba(118,118,128,.1);border:0}
+#acc2 .a2-co-boss em{position:absolute;right:10px;top:-18px;font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.45)}
+#acc2 .a2-co-g{position:absolute;left:calc(var(--p)*1%);bottom:14px;width:1px;height:10px;background:#48484A}
+#acc2 .a2-co-g em{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:rgba(235,235,245,.45);white-space:nowrap}
 #acc2 .a2-co-g[style*="--p:0"] em{transform:none;left:0}#acc2 .a2-co-g[style*="--p:100"] em{transform:none;left:auto;right:0}
 #acc2 .a2-pion{all:unset;box-sizing:border-box;position:absolute;left:calc(var(--p)*1%);bottom:calc(30px + var(--l)*30px);width:26px;height:26px;margin-left:-13px;border-radius:50%;cursor:pointer;
-  display:grid;place-items:center;background:#0e0e10;border:1.5px solid rgba(255,255,255,.28);transition:transform .2s cubic-bezier(.3,1.5,.5,1),border-color .2s}
-#acc2 .a2-pion::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:calc(var(--l)*30px + 6px);background:rgba(255,255,255,.12)}
+  display:grid;place-items:center;background:#1C1C1E;border:1px solid #3A3A3C;transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+#acc2 .a2-pion::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:calc(var(--l)*30px + 6px);background:#3A3A3C}
 #acc2 .a2-pion .a2-lg,#acc2 .a2-pion .jd-flogo{width:20px!important;height:20px!important;flex:0 0 20px!important;border-radius:50%;overflow:hidden}
-#acc2 .a2-pion-pt{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)}
-#acc2 .a2-pion.pos{border-color:rgba(48,209,88,.45)}#acc2 .a2-pion.neg{border-color:rgba(255,69,58,.55)}#acc2 .a2-pion.nul{border-color:rgba(255,159,67,.55)}#acc2 .a2-pion.li{border-color:rgba(168,82,241,.6)}
-#acc2 .a2-pion.fait{border-color:rgba(48,209,88,.45);background:#08240F}
+#acc2 .a2-pion-pt{width:8px;height:8px;border-radius:50%;background:#8E8E93}
 #acc2 .a2-pion:hover,#acc2 .a2-pion:focus-visible{transform:translateY(-3px) scale(1.12);z-index:3}
 #acc2 .a2-pion:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
-/* les instruments à filets */
-#acc2 .a2-pu-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -28px;border-top:1px solid rgba(255,255,255,.07)}
-#acc2 .a2-pu-i{display:flex;flex-direction:column;gap:4px;min-width:0;padding:15px 18px 16px;border-left:1px solid rgba(255,255,255,.06)}
+/* les instruments à filets : la tuile d'icône grise et son symbole blanc, comme le trésor */
+#acc2 .a2-pu-ks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -28px;border-top:1px solid #38383A}
+#acc2 .a2-pu-i{display:flex;flex-direction:column;gap:4px;min-width:0;padding:15px 18px 16px;border-left:1px solid #38383A}
 #acc2 .a2-pu-i:first-child{border-left:0}
-#acc2 .a2-pu-i dt{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:600;text-transform:uppercase;color:rgba(237,237,240,.5)}
-#acc2 .a2-pu-i dt svg{width:14px;height:14px;color:rgba(237,237,240,.45)}
-#acc2 .a2-pu-i dd{margin:3px 0 0;font-size:21px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu-i dd small{font-size:12.5px;font-weight:500;color:rgba(237,237,240,.5)}
-#acc2 .a2-pu-i dd .pos{color:#30D158}#acc2 .a2-pu-i dd .neg{color:#FF453A}#acc2 .a2-pu-i dd .nul{color:#FFB66B}
-#acc2 .a2-pu-i>span{font-size:11.5px;color:rgba(237,237,240,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu-i.boss dt svg{color:rgba(48,209,88,.55)}#acc2 .a2-pu-i.ok dd{color:#30D158}
+#acc2 .a2-pu-i dt{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.6);white-space:nowrap}
+#acc2 .a2-pu-i dt svg{box-sizing:border-box;flex:0 0 22px;width:22px;height:22px;padding:4.5px;border-radius:6px;background:#3A3A3C;color:#FFFFFF}
+#acc2 .a2-pu-i dd{margin:5px 0 0;font-size:21px;font-weight:650;color:#F2F2F4;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acc2 .a2-pu-i dd small{font-size:12.5px;font-weight:500;color:rgba(235,235,245,.5)}
+#acc2 .a2-pu-i dd .pos{color:#30D158}#acc2 .a2-pu-i dd .neg{color:#FF453A}#acc2 .a2-pu-i dd .nul{color:#FF9F43}
+#acc2 .a2-pu-i>span{font-size:12px;color:rgba(235,235,245,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* les cartes des comptes, sous le pupitre */
 #acc2 .a2-cas-w{margin-top:14px}
-/* les séances : l'anneau, le graphique, les dernières */
+/* les séances : l'anneau d'Activité partagé, le graphique (sans cadre), les dernières */
 #acc2 .a2-pu-rg{display:flex;align-items:center;gap:14px;margin-top:6px}
-#acc2 .a2-pu-an{position:relative;flex:0 0 64px;width:64px;height:64px}
-#acc2 .a2-pu-an svg{width:100%;height:100%}
-#acc2 .a2-pu-an circle{fill:none;stroke-width:6}
-#acc2 .a2-pu-an .f{stroke:rgba(255,255,255,.07)}
-#acc2 .a2-pu-an.pos .v{stroke:var(--ve-an,#1C7B34);stroke-linecap:round}
-#acc2 .a2-pu-an.neg .v{stroke:var(--re-an,#9E2B24);stroke-linecap:round}
-#acc2 .a2-pu-an b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:650;color:#F2F2F4}
-#acc2 .a2-pu-an b small,#acc2 .a2-gk-an b small{font-size:10px;color:rgba(237,237,240,.5);margin-left:1px}
-#acc2 .a2-pu .a2-se-gr{padding:10px 10px 6px!important}
+#acc2 .a2-pu-an2{--ap-an-w:64px}
+#acc2 .a2-pu-an2 .ap-an-c b{font-size:16px;font-weight:650;color:#F2F2F4}
+#acc2 .a2-pu-an2 .ap-an-c b small,#acc2 .a2-gk-an .ap-an-c b small{font-size:10px;font-weight:600;color:rgba(235,235,245,.5);margin-left:1px}
+html.v2 #acc2 .a2-pu .a2-se-gr{padding:0!important;background:none!important;border:0!important;border-radius:0!important}
 #acc2 .a2-pu .a2-se-svg{width:100%;height:190px;display:block;overflow:visible}
-#acc2 .a2-se-cum{fill:none;stroke:rgba(237,237,240,.32);stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
-#acc2 .a2-se-cpt{fill:#0e0e10;stroke:rgba(237,237,240,.4);stroke-width:1.6;vector-effect:non-scaling-stroke;pointer-events:none}
-#acc2 .a2-se-svg rect.z{fill:rgba(255,159,67,.55)}
-#acc2 .a2-se-leg{display:inline-flex;align-items:center;gap:6px}
-#acc2 .a2-se-leg i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-left:6px}
-#acc2 .a2-se-leg i.b{background:#30D158}#acc2 .a2-se-leg i.c{background:rgba(237,237,240,.32)}
-#acc2 .a2-pu .a2-se-pips{display:flex;gap:3px;margin-top:2px}
-#acc2 .a2-pu .a2-se-pips i{width:7px;height:7px;border-radius:2px;background:rgba(255,255,255,.12)}
-#acc2 .a2-pu .a2-se-pips i.p{background:rgba(48,209,88,.55)}#acc2 .a2-pu .a2-se-pips i.n{background:rgba(255,69,58,.6)}
-#acc2 .a2-pu .a2-se-l{margin:0 -28px;padding:14px 28px 22px;border-top:1px solid rgba(255,255,255,.07)}
-#acc2 .a2-pu .a2-se-l h3{margin:0 0 10px;font-size:12px;font-weight:600;color:rgba(237,237,240,.55)}
+/* le cumul : un trait gris plein, sans point au bout */
+#acc2 .a2-se-cum{fill:none;stroke:#8E8E93;stroke-width:1.5;stroke-dasharray:none;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round;pointer-events:none}
+#acc2 .a2-se-leg{display:inline-flex;align-items:center;gap:5px}
+#acc2 .a2-se-leg i{display:inline-block;width:8px;height:8px;border-radius:2px}
+#acc2 .a2-se-leg i.g{background:#30D158}#acc2 .a2-se-leg i.r{background:#FF453A;margin-right:2px}
+#acc2 .a2-se-leg i.c{width:12px;height:2px;border-radius:1px;margin-left:10px;background:#8E8E93}
+#acc2 .a2-pu .a2-se-pips{display:flex;gap:3px;margin-top:3px}
+#acc2 .a2-pu .a2-se-pips i{width:7px;height:7px;border-radius:2px;background:#3A3A3C}
+#acc2 .a2-pu .a2-se-pips i.p{background:#30D158}#acc2 .a2-pu .a2-se-pips i.n{background:#FF453A}#acc2 .a2-pu .a2-se-pips i.z{background:#FF9F43}
+#acc2 .a2-pu .a2-se-l{margin:0 -28px;padding:14px 28px 22px;border-top:1px solid #38383A}
+#acc2 .a2-pu .a2-se-l h3{margin:0 0 10px;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
 #acc2 .a2-se-rs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-#acc2 .a2-pu .a2-se-r{display:flex!important;align-items:center;gap:10px;margin:0!important;padding:10px 12px!important;border-radius:14px!important;min-width:0;
-  background:rgba(255,255,255,.03)!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
-#acc2 .a2-pu .a2-se-r.pos{border-color:rgba(48,209,88,.32)!important}#acc2 .a2-pu .a2-se-r.neg{border-color:rgba(255,69,58,.38)!important}#acc2 .a2-pu .a2-se-r.nul{border-color:rgba(255,159,67,.38)!important}
-#acc2 .a2-se-pg{flex:0 0 38px;height:40px;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0e0e10;border:1px solid rgba(255,255,255,.1)}
-#acc2 .a2-se-pg em{font-style:normal;font-size:9.5px;font-weight:600;text-transform:uppercase;color:rgba(237,237,240,.5)}
-#acc2 .a2-se-pg b{font-size:15px;line-height:1.1;color:#F2F2F4}
-#acc2 .a2-se-tx{display:flex;flex-direction:column;min-width:0;flex:1}
-#acc2 .a2-pu .a2-se-d{font-size:12.5px;color:#E8E8EC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu .a2-se-m{font-size:11px;color:rgba(237,237,240,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#acc2 .a2-pu .a2-se-v{font-size:14px;font-weight:650;white-space:nowrap}
-#acc2 .a2-pu .a2-se-v.pos{color:#30D158}#acc2 .a2-pu .a2-se-v.neg{color:#FF453A}
-/* les objectifs : une carte à cadran chacun */
+/* une séance : la page de calendrier d'Apple, le résultat et les comptes, sur le gris d'Apple (plus de bordure colorée) */
+#acc2 .a2-pu .a2-se-r{display:flex;align-items:center;gap:12px;margin:0;padding:10px 12px;border-radius:16px;min-width:0;
+  background:rgba(118,118,128,.12)!important;border:0!important;box-shadow:none!important}
+#acc2 .a2-se-pg{flex:0 0 48px}
+#acc2 .a2-se-tx{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#acc2 .a2-pu .a2-se-v{font-size:16px;font-weight:650;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acc2 .a2-pu .a2-se-m{font-size:12px;color:rgba(235,235,245,.5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* les objectifs : sans le module Objectifs, une carte et son anneau d'Activité chacun */
 #acc2 .a2-obj .a2-btn{position:relative;z-index:1}
 #acc2 .a2-gk-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;padding:0 0 18px}
-#acc2 .a2-gk-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 14px 16px;border-radius:18px;text-align:center;min-width:0;
-  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.08);transition:transform .25s cubic-bezier(.2,.8,.2,1),border-color .2s}
-#acc2 .a2-gk-k:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.18)}
+#acc2 .a2-gk-k{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;padding:14px 14px 16px;border-radius:18px;text-align:center;min-width:0;
+  background:rgba(118,118,128,.12);transition:background .2s}
+#acc2 .a2-gk-k:hover{background:rgba(118,118,128,.18)}
 #acc2 .a2-gk-k:focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
-#acc2 .a2-gk-k.ok{border-color:rgba(48,209,88,.4);background:radial-gradient(120% 90% at 0 0,rgba(48,209,88,.1),transparent 60%),#121214}
-#acc2 .a2-gk-k.ko{border-color:rgba(255,69,58,.45);background:radial-gradient(120% 90% at 0 0,rgba(255,69,58,.1),transparent 60%),#121214}
 #acc2 .a2-gk-h{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:22px}
-#acc2 .a2-gk-per{font-style:normal;font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:999px;color:#E8E8EC;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+#acc2 .a2-gk-per{font-style:normal}
 #acc2 .a2-gk-h .a2-lg,#acc2 .a2-gk-h .jd-flogo{width:20px!important;height:20px!important;flex:0 0 20px!important}
-#acc2 .a2-gk-an{position:relative;width:78px;height:78px}
-#acc2 .a2-gk-an svg{width:100%;height:100%}
-#acc2 .a2-gk-an circle{fill:none;stroke-width:6}
-#acc2 .a2-gk-an .f{stroke:rgba(255,255,255,.07)}
-#acc2 .a2-gk-an .v{stroke:rgba(255,255,255,.4);stroke-linecap:round}
-#acc2 .a2-gk-k.ok .a2-gk-an .v{stroke:var(--ve-an,#1C7B34)}
-#acc2 .a2-gk-k.ko .a2-gk-an .v{stroke:var(--re-an,#9E2B24)}
-#acc2 .a2-gk-k.cours .a2-gk-an .v{stroke:var(--ve-an,#1C7B34)}
-#acc2 .a2-gk-an b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:650;color:#F2F2F4}
+#acc2 .a2-gk-an{--ap-an-w:72px}
+#acc2 .a2-gk-an .ap-an-c b{font-size:18px;font-weight:650;color:#F2F2F4}
 #acc2 .a2-gk-t{font-size:13.5px;font-weight:600;color:#F2F2F4;line-height:1.3;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-#acc2 .a2-gk-v{font-size:12.5px;color:rgba(237,237,240,.55);font-variant-numeric:tabular-nums}
+#acc2 .a2-gk-v{font-size:12.5px;color:rgba(235,235,245,.55);font-variant-numeric:tabular-nums}
 #acc2 .a2-gk-v b{color:#F2F2F4;font-weight:650}
-#acc2 .a2-gk-r{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:rgba(237,237,240,.7)}
+#acc2 .a2-gk-r{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:rgba(235,235,245,.7)}
 #acc2 .a2-gk-r svg{width:13px;height:13px}
-#acc2 .a2-gk-k.ok .a2-gk-r{color:#F2F2F4}#acc2 .a2-gk-k.ko .a2-gk-r{color:#F2F2F4}
-#acc2 .a2-gk-pace{margin:0 -28px;padding:12px 28px 16px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:rgba(237,237,240,.5)}
+#acc2 .a2-gk-k.ok .a2-gk-r{color:#30D158}#acc2 .a2-gk-k.ko .a2-gk-r{color:#FF453A}
+#acc2 .a2-gk-pace{margin:0 -28px;padding:12px 28px 16px;border-top:1px solid #38383A;font-size:12.5px;color:rgba(235,235,245,.5)}
 /* l'arrivée */
-.a2-entree .a2-pu>.vt-s-mot{animation:vt-mot 1.2s cubic-bezier(.16,1,.3,1) .1s both}
 .a2-entree .a2-pion{animation:a2-pion .9s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.3s + var(--k)*45ms)}
 @keyframes a2-pion{from{left:0;opacity:0}}
 .a2-entree .a2-se-cum{stroke-dasharray:1;animation:a2-cum 1.4s cubic-bezier(.2,.8,.2,1) .5s both}
 @keyframes a2-cum{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.a2-entree .a2-se-svg rect{animation:a2-se-b .8s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0ms) + 300ms);transform-box:fill-box;transform-origin:bottom}
+.a2-entree .a2-se-svg rect.r{transform-origin:top}
+@keyframes a2-se-b{from{transform:scaleY(0)}to{transform:none}}
+.a2-entree .a2-se-pips i{animation:a2-pip .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(.45s + var(--k,0)*35ms)}
+@keyframes a2-pip{from{opacity:0;transform:scale(0)}to{opacity:1;transform:none}}
+.a2-entree .a2-se-r{animation:a2-se-r .55s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.4s + var(--k,0)*70ms)}
+@keyframes a2-se-r{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
 .a2-entree .a2-pu-i,.a2-entree .a2-gk-k{animation:a2-pu-in .6s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(.35s + var(--k,0)*60ms)}
 .a2-entree .a2-pu-i:nth-child(2){--k:1}.a2-entree .a2-pu-i:nth-child(3){--k:2}.a2-entree .a2-pu-i:nth-child(4){--k:3}.a2-entree .a2-pu-i:nth-child(5){--k:4}
 @keyframes a2-pu-in{from{opacity:0;transform:translateY(10px)}}
-@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animation:none!important;transition:none!important}}
-html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-pu-mot){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-se-svg rect,.a2-se-pips i,.a2-se-r){animation:none!important;transition:none!important}}
+html.v2-calme #acc2 :is(.a2-pion,.a2-se-cum,.a2-pu-i,.a2-gk-k,.a2-se-svg rect,.a2-se-pips i,.a2-se-r){animation:none!important;transition:none!important}
 /* tablette et téléphone */
 @media (max-width:1100px){#acc2 .a2-pu-c{grid-template-columns:1fr;gap:18px}#acc2 .a2-se-rs{grid-template-columns:repeat(3,minmax(0,1fr))}#acc2 .a2-se-rs>:nth-child(n+4){display:none}}
-@media (max-width:860px){#acc2 .a2-pu-ks{grid-template-columns:repeat(2,minmax(0,1fr))}#acc2 .a2-pu-i:nth-child(odd){border-left:0}#acc2 .a2-pu-i{border-top:1px solid rgba(255,255,255,.06)}#acc2 .a2-pu-i:nth-child(-n+2){border-top:0}#acc2 .a2-pu-i:last-child:nth-child(odd){grid-column:1/-1}}
+@media (max-width:860px){#acc2 .a2-pu-ks{grid-template-columns:repeat(2,minmax(0,1fr))}#acc2 .a2-pu-i:nth-child(odd){border-left:0}#acc2 .a2-pu-i{border-top:1px solid #38383A}#acc2 .a2-pu-i:nth-child(-n+2){border-top:0}#acc2 .a2-pu-i:last-child:nth-child(odd){grid-column:1/-1}}
 @media (max-width:640px){
   #acc2 .a2-pu{padding:18px 14px 0!important}
   #acc2 .a2-pu-ks,#acc2 .a2-pu .a2-se-l,#acc2 .a2-gk-pace{margin:0 -14px}
   #acc2 .a2-pu .a2-se-l,#acc2 .a2-gk-pace{padding-left:14px;padding-right:14px}
   #acc2 .a2-pu-i{padding:12px 12px 13px}
   #acc2 .a2-se-rs{grid-template-columns:1fr}#acc2 .a2-se-rs>:nth-child(n+4){display:flex}
-  #acc2 .a2-pu>.vt-s-mot.a2-pu-mot{top:70px;font-size:64px}
   #acc2 .a2-gk-g{grid-template-columns:repeat(2,minmax(0,1fr))}
   #acc2 .a2-pion{width:30px;height:30px;margin-left:-15px}
+  /* « Mode boss » garde sa ligne au-dessus de sa zone : il touchait la phrase de la course */
+  #acc2 .a2-co{margin-top:22px}
 }
 /* les cartes de la page Objectifs, posées sur l'accueil */
 #acc2 #obj-acc{padding:0 0 18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
