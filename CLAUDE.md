@@ -416,7 +416,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte
   avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, bulle : les
   comptes) dans la **liste des trades** sous le graphique (heure de Paris ; survoler une ligne allume le
-  trade, `ccSurligne`) et en étiquette « ×N » sur les bougies (`ccCopiesPrimitive`) ; un seul graphique
+  trade, `ccSurligne`) — **jamais d'étiquette « ×N » sur les graphiques** (retirée, choix de l'utilisateur) ; un seul graphique
   (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme).
   Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est
   habillé (`rpBarre` : bouton violet, piste maison, heure de Paris `E.dec`, net à l'instant, **vitesse en

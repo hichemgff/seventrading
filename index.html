@@ -77372,9 +77372,6 @@ async function scMonter(el){
   G.T=T;G.tz=(E.l[0]&&E.l[0].tz)||'Europe/Paris';G.iso=iso;G.n=G.barres.length;
   // Le réticule au violet de Comparer (celui de la fiche reste doré).
   try{var rv={color:'rgba(196,150,255,.5)',width:1,style:3,labelBackgroundColor:'#2B1F3D'};G.chart.applyOptions({crosshair:{vertLine:rv,horzLine:rv}})}catch(_){}
-  if(E.l.some(function(t){return t.n>1})){
-    try{G.cc=ccCopiesPrimitive(T,G.barres.map(function(b){return b.time}),G.pas,G.off);G.serie.attachPrimitive(G.cc)}catch(_){G.cc=null}
-  }
   scGraphes[id]=G;
   scMaj(id);
 }
@@ -77394,7 +77391,6 @@ function scMaj(id){
     if(lr)ts.setVisibleLogicalRange(lr);
   }
   G.prim.rejeu(lim);
-  if(G.cc)G.cc.rejeu(lim);
 }
 function scMonterTout(){
   Object.keys(scGraphes).forEach(function(k){
@@ -77407,41 +77403,6 @@ function scMonterTout(){
   });
   ccApres();
 }
-/* « ×N » à côté de l'entrée d'un trade copié sur plusieurs comptes. */
-function ccCopiesPrimitive(T,barres,pas,off){
-  var ch=null, se=null, maj=null, jusqua=null;
-  var xDe=function(t){
-    var d=t+off, lo=0, hi=barres.length-1, k=-1;
-    while(lo<=hi){var m=(lo+hi)>>1;if(barres[m]<=d){k=m;lo=m+1}else hi=m-1}
-    if(k<0)return null;
-    var frac=Math.max(0,Math.min(1,(d-barres[k])/pas)), ts=ch.timeScale(), x0=ts.logicalToCoordinate(k);
-    return x0==null?null:x0+(frac-.5)*ts.options().barSpacing;
-  };
-  var rendu={draw:function(target){
-    if(!ch||!se)return;
-    target.useMediaCoordinateSpace(function(o){
-      var c=o.context;c.save();
-      c.font='600 11px Geist, -apple-system, BlinkMacSystemFont, sans-serif';c.textBaseline='middle';c.textAlign='center';
-      T.forEach(function(x){
-        if(!x.t.n||x.t.n<2||(jusqua!=null&&x.e>jusqua))return;
-        var xe=xDe(x.e), ye=se.priceToCoordinate(x.t.ent);if(xe==null||ye==null)return;
-        var txt='×'+x.t.n, w=Math.ceil(c.measureText(txt).width)+12, h=17, y=x.t.sens==='L'?ye+13:ye-13-h, r=8.5;
-        c.beginPath();
-        c.moveTo(xe-w/2+r,y);c.arcTo(xe+w/2,y,xe+w/2,y+h,r);c.arcTo(xe+w/2,y+h,xe-w/2,y+h,r);c.arcTo(xe-w/2,y+h,xe-w/2,y,r);c.arcTo(xe-w/2,y,xe+w/2,y,r);c.closePath();
-        c.fillStyle='rgba(22,16,32,.92)';c.fill();c.lineWidth=1;c.strokeStyle='rgba(196,150,255,.75)';c.stroke();
-        c.fillStyle='#F1E6FF';c.fillText(txt,xe,y+h/2+.5);
-      });
-      c.restore();
-    });
-  }};
-  return {
-    rejeu:function(t){if(t!==jusqua){jusqua=t;if(maj)maj()}},
-    attached:function(p){ch=p.chart;se=p.series;maj=p.requestUpdate},
-    detached:function(){ch=null;se=null;maj=null},
-    paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]}
-  };
-}
-
 /* ═══ LE CLASSEMENT ═══
    Sur une période (aujourd'hui, la semaine, le mois, depuis le début), classé au
    nombre de payouts encaissés — à égalité au montant, jamais affiché, puis aux
