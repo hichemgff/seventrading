@@ -84260,7 +84260,7 @@ async function vxDemarrer(mode,a){
   mr.ondataavailable=function(e){if(e.data&&e.data.size)R.morceaux.push(e.data)};
   try{mr.start(1000)}catch(_){mr.start()}
   try{
-    R.ac=ac;R.an=ac.createAnalyser();R.an.fftSize=1024;ac.createMediaStreamSource(flux).connect(R.an);R.buf=new Uint8Array(R.an.fftSize);
+    R.ac=ac;R.an=ac.createAnalyser();R.an.fftSize=4096;ac.createMediaStreamSource(flux).connect(R.an);R.buf=new Uint8Array(R.an.fftSize);
   }catch(_){R.an=null}
   vxSRDemarrer(R);
   R.tic=setInterval(vxTic,100);
