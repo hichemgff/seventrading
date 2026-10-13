@@ -1,0 +1,359 @@
+/* ════════════════════════════════════════════════════════════════════════════════════════════════
+   LE STYLE APPLE — choix de l'utilisateur (13 octobre 2026) : « prends tout ce qu'il y a dans
+   developer.apple.com/design et applique-le au site, pour vraiment avoir ce style Apple », puis « regarde
+   la librairie entière d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des cartes ».
+   Les composants d'iOS 26 et de macOS 26 (Liquid Glass), à leurs mesures :
+   · la police système — le vrai SF Pro sur Mac, iPhone et iPad, Inter ailleurs (SF Pro et les SF Symbols
+     ne peuvent pas être servis par un site : licence d'Apple, réservée à ses plateformes) ;
+   · les couleurs sémantiques du mode sombre (libellés, séparateurs, remplissages, couleurs système) ;
+   · le verre Liquid Glass : sombre et translucide, arête de lumière en haut (cartes, barre du haut, menu,
+     menus déroulants, fenêtres) — plus de gris plein ;
+   · les commandes d'Apple : boutons capsule (verre, ou teinté d'or pour l'action principale), boutons ronds
+     de verre, sélecteurs segmentés (piste et pouce gris), pastilles de filtre, interrupteurs d'iOS 26 (pouce
+     en capsule, vert quand c'est activé), champs et recherches en capsule, menus et fenêtres de verre,
+     alertes d'iOS 26 (texte à gauche, boutons capsule), bulles d'aide de macOS ;
+   · aucun décor : plus de sol en perspective, de halo qui suit la souris, de rayon, de projecteur ni
+     d'inclinaison des cartes (choix de l'utilisateur : « les retirer ») ;
+   · les mots géants restent (« pas si dégueu, mais à adapter au style Apple ») : lettres pleines très
+     discrètes, SF Pro Display très gras, approche serrée — comme les grands titres des pages d'Apple.
+   Injecté en tout dernier (après vert.css) ; « #ap » répété donne aux règles la force de passer devant
+   celles des modules, même en !important. Le monde (#md), le Mode Trading (#mt), l'écran d'accès, Before 30,
+   le bilan et la citation du jour gardent leur dessin.
+   ════════════════════════════════════════════════════════════════════════════════════════════════ */
+html.v2{
+  --ap-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","SF Pro",Inter,"Helvetica Neue",system-ui,sans-serif;
+  --ap-display:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",Inter,"Helvetica Neue",system-ui,sans-serif;
+  --ap-mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  /* les couleurs sémantiques d'Apple, mode sombre */
+  --ap-label:#FFFFFF;--ap-label2:rgba(235,235,245,.6);--ap-label3:rgba(235,235,245,.3);--ap-label4:rgba(235,235,245,.16);
+  --ap-sep:rgba(84,84,88,.6);
+  --ap-fill:rgba(120,120,128,.36);--ap-fill2:rgba(120,120,128,.32);--ap-fill3:rgba(118,118,128,.24);--ap-fill4:rgba(116,116,128,.18);
+  --ap-green:#30D158;--ap-red:#FF453A;--ap-orange:#FF9F0A;--ap-yellow:#FFD60A;--ap-blue:#0A84FF;--ap-indigo:#5E5CE6;--ap-purple:#BF5AF2;--ap-pink:#FF375F;--ap-gray:#8E8E93;
+  /* Liquid Glass : le verre des commandes (boutons, pouces) et celui des plaques flottantes (menus, fenêtres) */
+  --ap-verre:rgba(255,255,255,.075);--ap-verre-h:rgba(255,255,255,.115);--ap-verre-a:rgba(255,255,255,.16);
+  --ap-arete:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 -1px 0 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.07);
+  --ap-plaque:rgba(30,30,33,.74);--ap-plaque-arete:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.09);
+  --ap-flou:blur(36px) saturate(190%);
+  --ap-piste:rgba(118,118,128,.24);--ap-pouce:#5C5C61;
+  --ap-ressort:cubic-bezier(.34,1.36,.64,1);--ap-doux:cubic-bezier(.32,.72,0,1);
+  /* la maison, ramenée à Apple : noirs francs, filets et libellés d'Apple */
+  --v-sans:var(--ap-font);--v-mono:var(--ap-mono);--v-brand:var(--ap-display);
+  --v-page:#000000;--v-surface:#0A0A0B;--v-surface-2:#111113;--v-surface-3:#1A1A1C;
+  --v-line:rgba(84,84,88,.34);--v-line-2:rgba(84,84,88,.55);--v-line-3:rgba(120,120,128,.5);
+  --v-ink:#FFFFFF;--v-body:rgba(235,235,245,.62);--v-mute:rgba(235,235,245,.42);
+  --bg:#000000;--bg2:#0A0A0B;--text:#FFFFFF;--white:#FFFFFF;
+  /* les cartes : le verre sombre d'Apple (plus le gris plein), une arête de lumière en haut */
+  --lg-teinte:rgba(20,20,22,.6);--lg-teinte-forte:rgba(18,18,20,.58);
+  --lg-voile:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.016) 42%,rgba(255,255,255,.022));
+  --lg-filet:rgba(255,255,255,.085);
+  --lg-arete:inset 0 1px 0 0 rgba(255,255,255,.13),inset 0 -1px 0 0 rgba(255,255,255,.03);
+  --lg-ombre:0 0 #0000;
+  /* l'action principale : le bouton « bordered » d'Apple, teinté d'or (un aplat à peine dégradé, sans liseré) */
+  --ov-fond:linear-gradient(180deg,rgba(222,186,82,.24),rgba(212,175,55,.17));
+  --ov-fond-h:linear-gradient(180deg,rgba(222,186,82,.32),rgba(212,175,55,.23));
+  --ov-teinte:transparent;--ov-bord:transparent;--ov-bord-h:transparent;
+  --ov-txt:#F1DB94;--ov-txt-h:#FBEBB8;
+  --ov-arete:inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 0 1px rgba(233,199,95,.14);
+  --ov-ombre:0 0 #0000;--ov-ombre-h:0 0 #0000;
+  /* le choix allumé (or-rare.css) : le pouce gris du sélecteur segmenté */
+  --nr-on:linear-gradient(#5C5C61,#5C5C61);--nr-on-bord:transparent;
+  --nr-tuile:linear-gradient(rgba(118,118,128,.2),rgba(118,118,128,.2));--nr-filet:rgba(255,255,255,.08);
+}
+
+/* ─── La police système partout ─── */
+html.v2 :is(body,body *:not(#md):not(#md *):not(#home-quote):not(#home-quote *):not(.cpb-doc):not(.cpb-doc *):not(code):not(kbd):not(pre):not(samp),#ap#ap#ap#ap){
+  font-family:var(--ap-font)!important}
+html.v2 :is(code,kbd,pre,samp,.nu-hex b,#ap#ap#ap#ap){font-family:var(--ap-mono)!important}
+html.v2 body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"kern" 1}
+/* les grands titres d'Apple : SF Pro Display gras, approche serrée */
+html.v2 :is(.view h1,.home-hero h1,.cpd-h-t b,.cpt-fh-n,#cpt-salle .cpt-s-t,.cpa-h h2,#ap#ap#ap#ap){font-family:var(--ap-display)!important;font-weight:700!important;letter-spacing:-.022em!important}
+html.v2 :is(.view h2,#ap#ap#ap#ap){font-family:var(--ap-display)!important;letter-spacing:-.018em}
+
+/* ─── Le fond : noir franc, comme le mode sombre d'Apple : plus de grille dorée ni de nappes de lumière
+   derrière la page (l'ambiance d'autrefois, body::before / ::after, et l'aurore) ─── */
+html.v2 :is(body,#ap#ap#ap#ap){background:#000000!important}
+html.v2 :is(body,#ap#ap#ap#ap)::before,html.v2 :is(body,#ap#ap#ap#ap)::after{background:none!important;opacity:0!important}
+html.v2 :is(.jd-aurora,.jd-grain,.scanline,.v2-aurore,#ap#ap#ap#ap){display:none!important}
+
+/* ─── Les décors retirés : sols, halos, rayons, projecteurs ─── */
+html.v2 :is([class$="-s-fond"],[class*="-s-fond "],[class$="-pl-dec"],[class*="-pl-dec "],.cpd-dec,.cpt-fh-dec,.cpt-dec,.cy2-f-dec,.dsc-c-dec,.a2-ca-dec,.cc-fond,#ap#ap#ap#ap) :is(.sol,.halo,.rayon,.spot,.cpt-sol,.cpt-spot,.cpt-halo,.a2-ca-spot){display:none!important}
+html.v2 :is(.obj-c-sol,.obj-c-halo,.obj-c-spot,#ob .ob-sol,.cpx-gh-fx,#ap#ap#ap#ap){display:none!important}
+/* plus de projecteur doré au survol des cartes ni de lueur qui suit la souris */
+html.v2 :is(.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.target-config,.orec,.onb2-path,#ap#ap#ap#ap):hover{
+  background-image:var(--lg-voile)!important;box-shadow:var(--lg-arete)!important}
+html.v2 :is(.cpf-gcard,#ap#ap#ap#ap):hover{background-image:none!important}
+/* plus d'inclinaison des cartes vers la souris */
+html.v2 :is(.a2-ca,.vt-cp,.vt-ce,.st2-c,.cy2-f,.dsc-rv .dsc-ci,.cp-f,.kal-j,.v2-tilt,#ap#ap#ap#ap){--rx:0deg!important;--ry:0deg!important}
+
+/* ─── Les mots géants, à la manière d'Apple : lettres pleines, très discrètes ─── */
+html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
+  :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
+  .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#ap#ap#ap#ap){
+  -webkit-text-stroke:0!important;color:transparent!important;font-family:var(--ap-display)!important;font-weight:800!important;letter-spacing:-.055em!important;
+  background:linear-gradient(180deg,rgba(235,235,245,.085),rgba(235,235,245,.012) 88%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+/* les rangs et numéros en filigrane : même matière */
+html.v2 :is(.vt-cp-rg,.cp-f-rg,.emp-te-rg,.dsc-rr .rg,.cy2-f-dec .rg,#account-page-host .cpd-rg .acc-rule::after,#soc-host .cc-pod-m span,
+  .cpf-zone .cpx-s-n,.cy2-pa-n,.dsc-pa-n,.emp-pa-n,.obj-s-dec i,#ap#ap#ap#ap){
+  -webkit-text-stroke:0!important;color:transparent!important;font-family:var(--ap-display)!important;font-weight:800!important;letter-spacing:-.04em!important;
+  background:linear-gradient(180deg,rgba(235,235,245,.1),rgba(235,235,245,.015) 90%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+
+/* ════════ LA NAVIGATION : barre du haut et menu, en Liquid Glass ════════ */
+/* La barre du haut (et sa bande défilante, qui ne font qu'un) : le verre de la barre d'outils de macOS 26 */
+html.v2 :is(.hud-bar,#ap#ap#ap#ap){background:rgba(0,0,0,.62)!important;backdrop-filter:blur(30px) saturate(180%)!important;-webkit-backdrop-filter:blur(30px) saturate(180%)!important}
+html.v2.v2-a-tick :is(.v2-tick,#ap#ap#ap#ap){background:rgba(0,0,0,.62)!important}
+/* ses boutons ronds (recherche, notifications, menu) et la capsule du compte : du verre */
+html.v2 :is(.hud-act,.hud-notif,.nav-burger,.hud-stat,#ap#ap#ap#ap){background:var(--ap-verre)!important;border-color:transparent!important;box-shadow:var(--ap-arete)!important;
+  transition:background .2s,transform .25s var(--ap-ressort)!important}
+html.v2 :is(.hud-act,.hud-notif,.nav-burger,.hud-stat,#ap#ap#ap#ap):hover{background:var(--ap-verre-h)!important}
+html.v2 :is(.hud-act,.hud-notif,.nav-burger,.hud-stat,#ap#ap#ap#ap):active{transform:scale(.94)}
+html.v2 :is(.hud-act,.hud-notif,.nav-burger,#ap#ap#ap#ap) svg{color:#FFFFFF!important}
+
+/* Le menu : la barre latérale flottante de macOS 26 */
+html.v2 :is(.sidebar,#ap#ap#ap#ap){background:rgba(255,255,255,.04)!important;backdrop-filter:blur(40px) saturate(190%)!important;-webkit-backdrop-filter:blur(40px) saturate(190%)!important;
+  border-color:rgba(255,255,255,.08)!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.09)!important}
+@media(min-width:1200px){html.v2 :is(.sidebar,#ap#ap#ap#ap){border-radius:24px!important}}
+/* plus de trait d'or à gauche de l'entrée choisie : la sélection d'Apple suffit */
+html.v2 :is(.v2-nav-ind,.nav-item.active,#ap#ap#ap#ap)::before,html.v2 :is(.nav-item,#ap#ap#ap#ap)::after{display:none!important}
+html.v2 :is(.nav-item.active,#ap#ap#ap#ap) .nav-item-icon svg{filter:none!important}
+html.v2 :is(.v2-nav-ind,#ap#ap#ap#ap){border-radius:10px!important;background:rgba(255,255,255,.11)!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.04)!important}
+html.v2 :is(.nav-item,#ap#ap#ap#ap){border-radius:10px!important;color:rgba(255,255,255,.86)!important;font-weight:500!important}
+html.v2 :is(.nav-item,#ap#ap#ap#ap):hover{background:rgba(255,255,255,.05)!important;color:#FFFFFF!important}
+html.v2 :is(.nav-item.active,.nav-item.on,#ap#ap#ap#ap){color:#FFFFFF!important}
+html.v2 :is(.nav-item,#ap#ap#ap#ap) .nav-item-icon{color:rgba(235,235,245,.6)!important}
+html.v2 :is(.nav-item.active,.nav-item.on,.nav-item:hover,#ap#ap#ap#ap) .nav-item-icon{color:#FFFFFF!important}
+html.v2 :is(.nav-group,#ap#ap#ap#ap){font-size:11.5px!important;font-weight:700!important;color:rgba(235,235,245,.42)!important;letter-spacing:.005em!important;text-transform:none!important}
+html.v2 :is(.nav-sep,#ap#ap#ap#ap){background:rgba(84,84,88,.3)!important}
+html.v2 :is(.nav-badge,#ap#ap#ap#ap){background:rgba(118,118,128,.24)!important;border-color:transparent!important;color:rgba(235,235,245,.7)!important;font-weight:600!important;box-shadow:none!important}
+
+/* ════════ LES BOUTONS ════════ */
+/* L'action principale (les boutons de verre doré d'or-verre.css) : la capsule « bordered » d'Apple, teintée d'or */
+html.v2 :is(.cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt-b.or,.jda-ok:not(.rouge),.ntf-act button.ok,.cpf-zone .cpf-btn.gold,.sf-btn.dore,
+  .soc-profil .soc-prive-go,.mc-cta,.cpa-rond,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,#st2 .st2-or,.obj-btn.dore,.cpt-b1,
+  #ap#ap#ap#ap){border-radius:9999px!important;font-weight:600!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:background .2s,transform .25s var(--ap-ressort)!important}
+html.v2 :is(.cp-btn.cp-or,.dsc-btn.dore,.vt-b.or,.jda-ok:not(.rouge),.cpf-zone .cpf-btn.gold,.sf-btn.dore,.settings-btn-primary,#st2 .st2-or,.obj-btn.dore,#ap#ap#ap#ap):active{transform:scale(.97)}
+
+/* Les autres boutons : la capsule de verre d'iOS 26 (verre clair, libellé blanc, arête de lumière) */
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+  .dsc-lien,.dc2-btn,.phase-rit,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
+  .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #ap#ap#ap#ap){
+  background:var(--ap-verre)!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:var(--ap-arete)!important;
+  border-radius:9999px!important;font-weight:600!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:background .2s,color .2s,transform .25s var(--ap-ressort)!important}
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+  .dsc-lien,.dc2-btn,.phase-rit,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
+  .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #ap#ap#ap#ap):hover:not([disabled]){background:var(--ap-verre-h)!important;color:#FFFFFF!important}
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+  .dsc-lien,.dc2-btn,.phase-rit,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
+  .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #ap#ap#ap#ap):active:not([disabled]){transform:scale(.97);background:var(--ap-verre-a)!important}
+/* le bouton d'un choix déjà en vigueur (« Aujourd'hui » quand on y est) : éteint, comme un bouton désactivé d'Apple */
+html.v2 :is(.kal-auj.on,#ap#ap#ap#ap){background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.5)!important;box-shadow:none!important}
+/* Détruire : la capsule teintée de rouge */
+html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap){background:rgba(255,69,58,.18)!important;border-color:transparent!important;color:#FF6961!important;
+  box-shadow:inset 0 1px 0 rgba(255,180,175,.12),inset 0 0 0 1px rgba(255,69,58,.16)!important;border-radius:9999px!important;font-weight:600!important}
+html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.26)!important}
+
+/* Les boutons ronds (⋯, ‹ ›, ×, étoile, − +) : le bouton de verre circulaire d'iOS 26 */
+html.v2 :is(.cpt-mb,.dc2-fav,.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
+  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,.cy2-q>button,
+  #ap#ap#ap#ap){
+  background:var(--ap-verre)!important;border-color:transparent!important;box-shadow:var(--ap-arete)!important;border-radius:50%!important;
+  color:#FFFFFF!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  transition:background .2s,transform .25s var(--ap-ressort)!important}
+html.v2 :is(.cpt-mb,.dc2-fav,.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
+  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,.cy2-q>button,
+  #ap#ap#ap#ap):hover:not([disabled]){background:var(--ap-verre-h)!important;transform:none}
+html.v2 :is(.cpt-mb,.dc2-fav,.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
+  .cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,.cy2-q>button,
+  #ap#ap#ap#ap):active:not([disabled]){transform:scale(.92)!important;background:var(--ap-verre-a)!important}
+html.v2 :is(.cpa-x,.cpf-x,.vc-x,.cpg-x,.cpb-x,.dc2-x,.modal-close,.chart-modal-close,.lightbox-close,.tvj-x,.ech-x,#ap#ap#ap#ap):hover{transform:none!important}
+html.v2 :is(.dc2-fav.on,.dc2-fav[aria-pressed=true],#ap#ap#ap#ap){color:#FFD60A!important}
+html.v2 :is(.row-del,#ap#ap#ap#ap){border-radius:50%!important;background:rgba(118,118,128,.2)!important;border-color:transparent!important;box-shadow:none!important}
+html.v2 :is(.row-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.22)!important;color:#FF6961!important}
+
+/* ════════ LES SÉLECTEURS SEGMENTÉS : la piste grise et le pouce d'Apple ════════ */
+html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap){
+  background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]){
+  background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:rgba(255,255,255,.9)!important;
+  border-radius:9999px!important;font-weight:500!important;text-shadow:none!important;transition:background .25s var(--ap-doux),color .2s!important}
+html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]):hover:not(.on):not(.active):not([aria-selected=true]):not([aria-checked=true]){
+  background:rgba(255,255,255,.05)!important;color:#FFFFFF!important}
+html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
+  background:var(--ap-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
+/* leurs petits compteurs */
+html.v2 :is(.acc-seg,.phase-toggle,.cpt-grp,.cpt-fil,.a2-rail,.vt-vit-tabs,.cpx-tailles,#ap#ap#ap#ap)>:is(button,a) :is(i,em,small){background:transparent!important;color:rgba(235,235,245,.55)!important;border-color:transparent!important}
+
+/* Les rails d'onglets d'une fenêtre ou d'un sommaire : les onglets seuls (le rail garde sa largeur) */
+html.v2 :is(.cpa-tabs,.cpf-zone .cpf-ptabs,.pf-nav,#ap#ap#ap#ap)>:is(button,a){background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+  color:rgba(235,235,245,.66)!important;font-weight:500!important;border-radius:9999px!important}
+html.v2 :is(.cpa-tabs,.cpf-zone .cpf-ptabs,.pf-nav,#ap#ap#ap#ap)>:is(button,a):hover:not(.on):not(.active){background:rgba(255,255,255,.05)!important;color:#FFFFFF!important}
+html.v2 :is(.cpa-tabs,.cpf-zone .cpf-ptabs,.pf-nav,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true]){background:var(--ap-pouce)!important;color:#FFFFFF!important;font-weight:600!important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+html.v2 :is(.cpa-tabs,#ap#ap#ap#ap){border-bottom-color:rgba(84,84,88,.3)!important}
+
+/* ════════ LES PASTILLES DE FILTRE : les capsules d'Apple, grises, et claires quand elles sont choisies ════════ */
+html.v2 :is(.kal-couches,.dsc-r-j,.dc2-cats,.dc2-dks,.cpa-chips,.kal-p-tags,.sf-new-jours,.sp-e-tags,#ap#ap#ap#ap)>:is(button,label){
+  background:rgba(118,118,128,.18)!important;border-color:transparent!important;box-shadow:none!important;color:rgba(235,235,245,.78)!important;
+  border-radius:9999px!important;font-weight:500!important;text-shadow:none!important;transition:background .2s,color .2s!important}
+html.v2 :is(.kal-couches,.dsc-r-j,.dc2-cats,.dc2-dks,.cpa-chips,.kal-p-tags,.sf-new-jours,.sp-e-tags,#ap#ap#ap#ap)>:is(button,label):hover:not(.on){
+  background:rgba(118,118,128,.28)!important;color:#FFFFFF!important}
+html.v2 :is(.kal-couches,.dsc-r-j,.dc2-cats,.dc2-dks,.cpa-chips,.kal-p-tags,.sf-new-jours,.sp-e-tags,#ap#ap#ap#ap)>:is(.on,[aria-pressed=true],[aria-checked=true],[aria-selected=true]){
+  background:var(--ap-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+html.v2 :is(.kal-couches,.dc2-cats,.dc2-dks,.cpa-chips,#ap#ap#ap#ap)>:is(button,label) :is(i,em,small,b){background:transparent!important;border-color:transparent!important}
+html.v2 :is(.dc2-cats,#ap#ap#ap#ap)>button em{color:rgba(235,235,245,.55)!important}
+
+/* ════════ LES INTERRUPTEURS : ceux d'iOS 26 (piste grise, pouce blanc en capsule, vert quand c'est activé) ════════ */
+/* bouton et pouce dedans (Mon profil, centre d'ajout, accueil) */
+html.v2 :is(.pf-sw,.cpa-int,#ap#ap#ap#ap){width:52px!important;height:26px!important;border:0!important;background:#39393D!important;box-shadow:none!important;
+  transition:background .3s var(--ap-doux)!important}
+html.v2 :is(.pf-sw,.cpa-int,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important;width:30px!important;height:22px!important;border-radius:9999px!important;background:#FFFFFF!important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.04)!important;transition:transform .32s var(--ap-ressort),width .2s!important}
+html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap){background:#30D158!important}
+html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(18px)!important}
+html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap){width:44px!important;height:22px!important}
+html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap)>i{width:26px!important;height:18px!important}
+html.v2 :is(.cpb-sec .cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(14px)!important}
+html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap){width:56px!important;height:28px!important;border:0!important;background:#39393D!important;box-shadow:none!important}
+html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important;width:32px!important;height:24px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
+  transition:transform .32s var(--ap-ressort)!important}
+html.v2 :is(#ob .ob-sw.on,#ap#ap#ap#ap){background:#30D158!important}
+html.v2 :is(#ob .ob-sw.on,#ap#ap#ap#ap)>i{transform:translateX(20px)!important}
+/* piste en <i> et pouce en ::after (Communauté, Comparer, comparateur) */
+html.v2 :is(.cm-sw-t,#ap#ap#ap#ap){width:50px!important;height:24px!important}
+html.v2 :is(.cm-sw-t,#ap#ap#ap#ap)>i{background:#39393D!important;border-color:transparent!important;box-shadow:none!important}
+html.v2 :is(.cm-sw-t,#ap#ap#ap#ap)>i::after{top:2px!important;left:2px!important;width:28px!important;height:20px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
+  transition:transform .32s var(--ap-ressort)!important}
+html.v2 :is(.cm-sw-t,#ap#ap#ap#ap)>input:checked+i{background:#30D158!important}
+html.v2 :is(.cm-sw-t,#ap#ap#ap#ap)>input:checked+i::after{transform:translateX(18px)!important}
+html.v2 :is(#soc-host .cc-sw,#ap#ap#ap#ap)>i{width:40px!important;height:22px!important;background:#39393D!important;box-shadow:none!important}
+html.v2 :is(#soc-host .cc-sw,#ap#ap#ap#ap)>i::after{top:2px!important;left:2px!important;width:24px!important;height:18px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
+  transition:transform .32s var(--ap-ressort)!important}
+html.v2 :is(#soc-host .cc-sw.on,#ap#ap#ap#ap)>i{background:#30D158!important}
+html.v2 :is(#soc-host .cc-sw.on,#ap#ap#ap#ap)>i::after{transform:translateX(12px)!important}
+html.v2 :is(.cpf-zone .cpf-sw,.cpf-dlg .cpf-sw,#ap#ap#ap#ap)>i{width:42px!important;height:22px!important;background:#39393D!important;border-color:transparent!important;box-shadow:none!important}
+html.v2 :is(.cpf-zone .cpf-sw,.cpf-dlg .cpf-sw,#ap#ap#ap#ap)>i::after{top:2px!important;left:2px!important;width:24px!important;height:18px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
+  transition:transform .32s var(--ap-ressort)!important}
+html.v2 :is(.cpf-zone .cpf-sw.on,.cpf-dlg .cpf-sw.on,#ap#ap#ap#ap)>i{background:#30D158!important;border-color:transparent!important}
+html.v2 :is(.cpf-zone .cpf-sw.on,.cpf-dlg .cpf-sw.on,#ap#ap#ap#ap)>i::after{transform:translateX(14px)!important;background:#FFFFFF!important}
+html.v2 :is(.cpf-zone .cpf-tgl,#ap#ap#ap#ap)>span{width:42px!important;height:22px!important;background:#39393D!important;border-color:transparent!important}
+html.v2 :is(.cpf-zone .cpf-tgl,#ap#ap#ap#ap)>span::after{top:2px!important;left:2px!important;width:24px!important;height:18px!important;border-radius:9999px!important;background:#FFFFFF!important;
+  transition:transform .32s var(--ap-ressort)!important}
+html.v2 :is(.cpf-zone .cpf-tgl,#ap#ap#ap#ap)>input:checked+span{background:#30D158!important;border-color:transparent!important}
+html.v2 :is(.cpf-zone .cpf-tgl,#ap#ap#ap#ap)>input:checked+span::after{transform:translateX(16px)!important;background:#FFFFFF!important}
+
+/* ════════ LES CHAMPS ════════ */
+/* le champ d'Apple : un remplissage gris discret, sans creux ni filet ; au focus, l'anneau clair */
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#ap#ap) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea){
+  background:rgba(118,118,128,.16)!important;border-color:transparent!important;box-shadow:none!important}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#ap#ap) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):focus{
+  background:rgba(118,118,128,.22)!important;border-color:rgba(255,255,255,.22)!important;box-shadow:0 0 0 3px rgba(255,255,255,.08)!important;outline:none}
+html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#ap#ap) :is(input,textarea)::placeholder{color:rgba(235,235,245,.36)!important}
+/* les listes de choix maison (select.jd-sel) : le bouton menu d'iOS 26, une capsule de verre */
+html.v2 :is(select.jd-sel,#ap#ap#ap#ap){background-color:var(--ap-verre)!important;border-color:transparent!important;box-shadow:var(--ap-arete)!important;color:#FFFFFF!important}
+/* les recherches : la capsule de recherche d'Apple */
+html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap){background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important}
+html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap) input{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.v2 :is(.cm-q,.dc2-q,.cp-q,#ap#ap#ap#ap)>input{background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important}
+html.v2 :is(.cpt-q,.cpf-zone .cpf-search,.cm-q,.dc2-q,.cp-q,#ap#ap#ap#ap) svg{color:rgba(235,235,245,.6)!important}
+html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap):focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}
+
+/* ════════ LES MENUS ET POPOVERS : le verre épais d'Apple ════════ */
+html.v2 :is(.jd-cf-pop,.cpt-menu,.hud-moi-pop,.hud-notif-pop,.jd-cal,.st2-pop,.cm-menu,.cpf-zone .cpf-pop,#cpf-choix-pop .cpf-pop,.cpf-zone .cpx-pop,.cpt-l .c-menu,
+  #ap#ap#ap#ap){
+  background:var(--ap-plaque)!important;-webkit-backdrop-filter:var(--ap-flou)!important;backdrop-filter:var(--ap-flou)!important;
+  border-color:transparent!important;box-shadow:var(--ap-plaque-arete)!important;border-radius:18px!important}
+html.v2 :is(.jd-cf-pop,.cpt-menu,.cm-menu,.cpt-l .c-menu,#ap#ap#ap#ap) :is(button,[role=menuitem],[role=option]){border-radius:10px!important}
+html.v2 :is(.jd-cf-pop,.cpt-menu,.cm-menu,.cpt-l .c-menu,#ap#ap#ap#ap) :is(button,[role=menuitem],[role=option]):is(:hover,:focus-visible,.on,[aria-selected=true]){background:rgba(255,255,255,.1)!important}
+html.v2 :is(.jd-cf-pop,.cpt-menu,.cm-menu,#ap#ap#ap#ap) hr{border-color:rgba(84,84,88,.5)!important}
+
+/* ════════ LES FENÊTRES ════════ */
+/* L'alerte d'iOS 26 : une plaque de verre très arrondie, le texte à gauche, des boutons capsule côte à côte */
+html.v2 :is(.jda-ov,#ap#ap#ap#ap){background:rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+html.v2 :is(.jda,#ap#ap#ap#ap){border-radius:34px!important;background:rgba(30,30,33,.82)!important;-webkit-backdrop-filter:var(--ap-flou)!important;backdrop-filter:var(--ap-flou)!important;
+  border-color:transparent!important;box-shadow:var(--ap-plaque-arete)!important;align-items:flex-start!important;text-align:left!important;padding:24px 24px 20px!important;
+  width:min(400px,100%)!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-i{width:40px!important;height:40px!important;margin-bottom:2px!important;box-shadow:none!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-t{font-size:17px!important;font-weight:600!important;letter-spacing:-.022em!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-x{font-size:15px!important;line-height:1.45!important;color:rgba(235,235,245,.62)!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-b{justify-content:stretch!important;margin-top:12px!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-b>*{flex:1 1 0!important;min-width:0!important;height:48px!important;font-size:17px!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-in{background:rgba(118,118,128,.2)!important;border-color:transparent!important;box-shadow:none!important;border-radius:14px!important}
+
+/* Les grandes fenêtres et les feuilles : le verre épais, les coins de 32 px d'iOS 26 */
+html.v2 :is(.cpa-ov,.cm-ov,.cpb-ov,.vc-ov,.cpx-ov,#ap#ap#ap#ap){background-color:rgba(0,0,0,.5)!important}
+html.v2 :is(.cpa-ov .cpa,.cm-sheet,.lk-modal,.cpf-dlg,.cpf-zone .cpf-modal,.chart-modal,#ap#ap#ap#ap){
+  background:rgba(24,24,27,.86)!important;-webkit-backdrop-filter:var(--ap-flou)!important;backdrop-filter:var(--ap-flou)!important;
+  border-color:transparent!important;box-shadow:var(--ap-plaque-arete)!important}
+html.v2 :is(.cpa-ov .cpa,.chart-modal,#ap#ap#ap#ap){border-radius:32px!important}
+
+/* La palette (⌘K) et l'aide des raccourcis */
+html.v2 :is(.jdk-box,.v2-aide-box,#ap#ap#ap#ap){background:var(--ap-plaque)!important;-webkit-backdrop-filter:var(--ap-flou)!important;backdrop-filter:var(--ap-flou)!important;
+  border-color:transparent!important;box-shadow:var(--ap-plaque-arete)!important;border-radius:26px!important}
+html.v2 :is(.jdk-it,#ap#ap#ap#ap){border-radius:12px!important}
+html.v2 :is(kbd,#ap#ap#ap#ap){background:rgba(118,118,128,.24)!important;border-color:transparent!important;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)!important;border-radius:6px!important;color:rgba(235,235,245,.8)!important}
+
+/* ════════ LES BULLES D'AIDE : celles de macOS 26 ════════ */
+html.v2 :is(.cpf-tip,#st2-tt,.st2-tt,.a2-tt,.kal-v-tip,.cp-c-tip,.tv-tip,.sg-tip,.ch-tip,#ap#ap#ap#ap){background:rgba(40,40,44,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(180%)!important;backdrop-filter:blur(20px) saturate(180%)!important;
+  border-color:transparent!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;border-radius:10px!important;color:#FFFFFF!important}
+html.v2 :is(.cpf-tip,#ap#ap#ap#ap){font-size:12px!important;font-weight:500!important}
+
+/* ════════ LES TABLEAUX : les listes de macOS ════════ */
+html.v2 :is(.tbl,#ap#ap#ap#ap) :is(th){color:rgba(235,235,245,.55)!important;font-weight:600!important;border-color:rgba(84,84,88,.34)!important}
+html.v2 :is(.tbl,#ap#ap#ap#ap) :is(td){border-color:rgba(84,84,88,.26)!important}
+html.v2 :is(.tbl .cell-in,#ap#ap#ap#ap){background:rgba(118,118,128,.14)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9px!important}
+html.v2 :is(.tbl .cell-in,#ap#ap#ap#ap):focus{background:rgba(118,118,128,.22)!important;box-shadow:0 0 0 3px rgba(255,255,255,.08)!important}
+
+/* ════════ LES BARRES DE DÉFILEMENT : fines et arrondies, comme celles de macOS ════════ */
+html.v2 ::-webkit-scrollbar{width:11px;height:11px}
+html.v2 ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:999px;border:3px solid transparent;background-clip:padding-box}
+html.v2 ::-webkit-scrollbar-thumb:hover{background-color:rgba(255,255,255,.32)}
+html.v2 ::-webkit-scrollbar-track{background:transparent}
+
+/* ─── Les séparateurs : le filet d'Apple ─── */
+html.v2 :is(hr,#ap#ap#ap#ap){border-color:var(--ap-sep)!important}
+
+/* ─── Les icônes façon SF Symbols (outils/apple/symboles.js) : des tracés pleins, à la couleur du texte ─── */
+html.v2 :is(svg.jd-sf,#ap#ap#ap#ap){fill:currentColor!important;stroke:none!important;overflow:visible}
+html.v2 :is(svg.jd-sf,#ap#ap#ap#ap) path{fill:currentColor!important;stroke:none!important}
+/* la palette (⌘K) et l'aide : le symbole blanc sur une tuile grise, comme les réglages d'iOS (plus d'or) */
+html.v2 :is(.jdk .jdk-ic:not(.logo),.v2-aide-ic,#ap#ap#ap#ap){background:rgba(118,118,128,.24)!important;color:#FFFFFF!important;box-shadow:none!important;border-color:transparent!important}
+html.v2 :is(.jdk .jdk-it.sel .jdk-ic:not(.logo),.v2-aide-ic.or,.v2-aide-t:hover .v2-aide-ic,#ap#ap#ap#ap){background:#636366!important;color:#FFFFFF!important}
+html.v2 :is(.jdk .jdk-it.sel,#ap#ap#ap#ap){background:rgba(255,255,255,.1)!important;border-color:transparent!important;box-shadow:none!important}
+html.v2 :is(.jdk .jdk-ic,.v2-aide-ic,#ap#ap#ap#ap) svg.jd-sf{width:18px!important;height:18px!important}
+/* les symboles posés dans le <svg> d'un module (outils/apple/apple-icones.js) : pleins, sans trait */
+html.v2 :is(.jd-sfp,#ap#ap#ap#ap){fill:currentColor!important;stroke:none!important}
+html.v2 :is(svg.jd-sfi,#ap#ap#ap#ap){overflow:visible;fill:currentColor;stroke:none}
+
+/* ════════ LES CASES À COCHER : celles de macOS (carré arrondi gris ; cochée, le vert d'Apple et la coche blanche) ════════ */
+html.v2 input[type=checkbox]:is(#ap#ap#ap#ap,[type=checkbox]){border-radius:6px!important;border:1px solid rgba(255,255,255,.16)!important;background:rgba(118,118,128,.24)!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.v2 input[type=checkbox]:is(#ap#ap#ap#ap,[type=checkbox]):hover{border-color:rgba(255,255,255,.3)!important;box-shadow:none!important}
+html.v2 input[type=checkbox]:is(#ap#ap#ap#ap,[type=checkbox]):checked{background:#30D158!important;border-color:transparent!important;box-shadow:none!important}
+html.v2 input[type=checkbox]:is(#ap#ap#ap#ap,[type=checkbox]):checked::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l2.9 2.8 5.9-6.4' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px 13px no-repeat!important}
+html.v2 input[type=checkbox]:is(#ap#ap#ap#ap,[type=checkbox]):focus-visible{box-shadow:0 0 0 3px rgba(255,255,255,.2)!important}
+/* les coches de la Discipline : le rond des Rappels d'Apple, plein de vert quand c'est tenu */
+html.v2 :is(#dsc .dsc-it.on .dsc-ck,#ap#ap#ap#ap){background:#30D158!important;border-color:transparent!important;box-shadow:none!important;color:#FFFFFF!important}
+
+/* ─── L'anneau de focus du clavier : clair, comme dans la salle du Mode Trading (plus d'or) ─── */
+html.v2 :is(:focus-visible,#ap#ap#ap#ap){outline-color:rgba(255,255,255,.72)!important}
+/* la roue de l'équation : le symbole de chaque segment à la couleur de son niveau, comme le tracé d'autrefois */
+html.v2 :is(#eq .eq-seg .eq-seg-i,#ap#ap#ap#ap){color:rgba(255,255,255,.4)}
+html.v2 :is(#eq .eq-seg.n2 .eq-seg-i,#ap#ap#ap#ap){color:rgba(48,209,88,.55)}
+html.v2 :is(#eq .eq-seg.n1 .eq-seg-i,#ap#ap#ap#ap){color:#F5A524}
+html.v2 :is(#eq .eq-seg.n0 .eq-seg-i,#ap#ap#ap#ap){color:#FF453A}
+html.v2 :is(#eq .eq-seg.lock .eq-seg-i,#eq .eq-seg.conseil .eq-seg-i,#ap#ap#ap#ap){color:rgba(237,237,240,.55)}
+html.v2 :is(#eq .eq-seg.vide .eq-seg-i,#ap#ap#ap#ap){color:rgba(255,255,255,.46)}

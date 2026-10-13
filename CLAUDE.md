@@ -334,6 +334,65 @@ match /vocaux/{id} {
   (`html.v2 :where(body *:not(canvas)){box-shadow:none!important}`, `v2.css`) : un anneau, une coche vide ou un
   liseré indispensable passe par une **bordure** (ou un `box-shadow … !important` sous un sélecteur plus fort).
 
+## Le style Apple (`outils/apple/`, choix de l'utilisateur, 13 octobre 2026)
+
+« Prends tout ce qu'il y a dans developer.apple.com/design et applique-le au site », puis « regarde la librairie entière
+d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des cartes ». Les composants d'iOS 26 et de macOS 26
+(Liquid Glass), à leurs mesures (relevées dans Framework7 v9, licence MIT). Trois parties :
+- **`apple.css`**, injecté **en tout dernier** par `outils/comparateur/injecte.py` (après `vert.css`) ; chaque règle est
+  forcée par `html.v2 :is(<sélecteurs>,#ap#ap#ap#ap)` (comme le `#vc` de `vert.css`). Le monde (`#md`), la citation du jour,
+  le bilan, le code et Before 30 gardent leur police ; l'admin garde sa salle de contrôle noir et or.
+  - **La police d'Apple partout** (`--ap-font` : `-apple-system`, le vrai SF Pro sur Mac, iPhone et iPad, Inter ailleurs ; SF
+    Pro et les SF Symbols ne peuvent pas être servis par un site) ; les grands titres en SF Pro Display gras, approche serrée.
+    Geist ne sert plus que là où `apple.css` ne passe pas.
+  - **Les couleurs sémantiques du mode sombre** (`--ap-*` : libellés, séparateurs, remplissages, couleurs système) ; `--v-*` et
+    `--bg` ramenés à Apple (noirs francs, filet `rgba(84,84,88,.34)`, texte secondaire `rgba(235,235,245,.62)`).
+  - **Le fond noir franc** (plus de grille dorée ni d'aurore : `body::before/::after`, `.v2-aurore`, `.jd-aurora`) et **aucun
+    décor** (choix de l'utilisateur : « les retirer ») : ni sol en perspective, ni halo qui suit la souris, ni rayon, ni
+    projecteur, ni inclinaison des cartes. **Les mots géants restent** (« pas si dégueu, mais à adapter au style Apple ») :
+    lettres pleines très discrètes (dégradé `rgba(235,235,245,.085)` → `.012`), SF Pro Display 800, approche −0,055 em ; les
+    rangs en filigrane de même.
+  - **Les cartes : le verre sombre**, plus le gris plein `#1C1C1E` (essayé puis refusé : « j'aime pas le gris des cartes ») —
+    `--lg-teinte` `rgba(20,20,22,.6)`, voile clair en haut, filet `rgba(255,255,255,.085)`, arête de lumière en haut, pas
+    d'ombre portée.
+  - **La barre du haut** (et sa bande) : le verre noir flouté de la barre d'outils de macOS 26 ; recherche, cloche, menu et
+    compte en **boutons de verre** ronds ou en capsule. **Le menu** : la barre latérale flottante de macOS 26 (verre, 24 px de
+    rayon à partir de 1 200 px), sélection grise de 10 px de rayon (plus de trait d'or : `::before` / `::after` de
+    `.nav-item`), titres de groupe en 11,5 px gras gris.
+  - **Les boutons** : l'action principale est **la capsule « bordered » d'Apple teintée d'or** (`--ov-*` redéfinis : aplat or à
+    20 %, texte or pâle, ni dégradé ni liseré ; les listes d'`or-verre.css`, plus `.obj-btn.dore` et `.cpt-b1`) ; les autres,
+    **la capsule de verre d'iOS 26** (verre clair `rgba(255,255,255,.075)`, arête de lumière, libellé blanc en 600, ressort au
+    clic) ; détruire, la capsule teintée de rouge ; **les boutons ronds** (⋯, ‹ ›, ×, étoile, − +, fermer) : le bouton de verre
+    circulaire ; un choix déjà en vigueur (« Aujourd'hui ») est éteint.
+  - **Les sélecteurs segmentés** (les rails de période, de phase, de vue… : la liste `acc-seg` … `sp-e-seg`) : la piste grise
+    d'Apple (`rgba(118,118,128,.24)`) et le pouce gris `#5C5C61` (`--nr-on` : les onglets choisis d'`or-rare.css` aussi) ; les
+    rails d'onglets d'une fenêtre (`.cpa-tabs`, `.cpf-ptabs`, `.pf-nav`) : les onglets seuls. **Les pastilles de filtre**
+    (couches du calendrier, catégories du dictionnaire, jours…) : capsules grises, pouce gris quand elles sont choisies.
+  - **Les interrupteurs d'iOS 26** : piste `#39393D`, **pouce blanc en capsule**, vert d'Apple quand c'est activé, pour toutes
+    les formes de la maison (`.pf-sw`, `.cpa-int`, `.ob-sw`, `.cm-sw-t`, `.cc-sw`, `.cpf-sw`, `.cpf-tgl`), plus larges qu'avant
+    (52 × 26 pour la plupart).
+  - **Les champs** : un remplissage gris discret, sans creux ni filet, un anneau clair au focus ; les listes de choix maison
+    (`select.jd-sel`) en capsule de verre ; **les recherches** en capsule grise. **Les cases à cocher de macOS** : carré arrondi
+    gris ; cochée, vert d'Apple et coche **blanche** ; les coches de la Discipline : le rond plein des Rappels.
+  - **Menus et popovers** (`.jd-cf-pop`, `.cpt-menu`, menus de la barre, calendrier maison, `.st2-pop`, `.cm-menu`, `.cpf-pop`…) :
+    le verre épais (`--ap-plaque`, flou de 36 px), 18 px de rayon, lignes surlignées en gris. **Les alertes d'iOS 26**
+    (`jdAlerte`, `jdConfirmer`, `jdDemander`) : plaque de verre de 34 px de rayon, texte à gauche (titre 17 px, texte 15 px gris),
+    deux boutons capsule de 48 px côte à côte. **Les grandes fenêtres et les feuilles** (centre d'ajout, Configurer, fenêtre de la
+    courbe, feuille de la Communauté…) : verre épais, 32 px de rayon. La palette et l'aide : verre épais, le symbole blanc sur une
+    tuile grise (plus d'or). **Les bulles d'aide** (`.cpf-tip` et celles des graphiques) : celles de macOS 26.
+  - Les tableaux en listes de macOS, des barres de défilement fines, **l'anneau de focus clair** (`outline-color`, plus l'or).
+- **`symboles.js`** — **les icônes façon SF Symbols** : `JD_SF` (145 tracés pleins sur la grille 56 × 56 de Framework7 Icons
+  5.0.5, licence MIT recopiée en tête du fichier) et `jdSF(nom, classe)`. Fabriqué par
+  `python3 -I outils/apple/symboles.py <dossier svg de framework7-icons>` (la liste `NOMS`, tracés à deux décimales). Injecté
+  **en tête** du bloc `JD-V2-JS` (`outils/design/injecte.py`) : le menu latéral (`JD_V2_SF` de `v2-body.js`), la palette
+  (`ICO_SF` d'`index.html`) et l'aide (`ICA_SF` de `v3.js`) s'en servent d'eux-mêmes.
+- **`apple.js`** puis **`apple-icones.js`**, à la fin du bloc `JD-V2-JS` (le dernier de la page, après tous les modules) : la
+  recherche et le bouton du menu (masques), la cloche et `BARRE_IC` ; puis **les 22 jeux d'icônes des modules** (`A2_ICO`,
+  `CPT_IC`, `EQ_ICO`, `MT_ICO`… ; table `C` des noms qui reviennent, `P` de ceux propres à un module) : chaque entrée reçoit
+  son symbole dans le `<svg>` du module (un `<svg class="jd-sfi">` intérieur à 88 % de la case, `path.jd-sfp` plein), qui
+  garde sa classe et sa taille ; une entrée sans équivalent garde son tracé ; l'admin et le monde gardent les leurs. Une
+  nouvelle icône : un nom de `JD_SF` dans la table (et dans `NOMS`, puis relancer `symboles.py`, s'il manque).
+
 ## La Communauté (dans `index.html`, hors couche v2)
 
 - `soc*` : socle (publication `socPublier`, classement, Comparer les séances, replay `rp*`).
@@ -561,8 +620,8 @@ La palette de commandes (`ouvrirPalette`, `.jdk`, dans `index.html`) et l'aide d
 raccourcis (`.v2-aide`, `outils/design/v3.js` et `v3.css`) sont des plaques de verre
 avec des **icônes au trait** (jeu `ICO` / `ICA` : accueil, cible, carte, live,
 bouclier, calendrier, drapeau, compta, coffre, stats, firme, comparer, commu, globe,
-couronne, soleil, plus, profil…), touches en pastilles de verre, ligne choisie avec
-icône dorée et « ↵ ». Un compte montre le logo de sa firme. Les destinations de
+couronne, soleil, plus, profil…) — avec le style Apple, leurs symboles façon SF Symbols (`ICO_SF` / `ICA_SF`, blancs
+sur une tuile grise) —, touches en pastilles de verre, ligne choisie surlignée en gris et « ↵ ». Un compte montre le logo de sa firme. Les destinations de
 l'aide (G puis la lettre) se cliquent aussi. Styles de la palette dans `v12.css`.
 
 ### Aucun menu déroulant natif (`outils/design/v10.js` et `v10.css`)
@@ -578,6 +637,8 @@ perdent leur `datalist` native au profit de la même liste (logos pour
 `propfirm-list`). Écrire un `<select>` normal suffit ; `data-natif` l'exclut.
 
 ### Verre liquide : cases à cocher, calendrier, horloge (`outils/design/v11.js` et `v11.css`)
+
+Avec le style Apple, les cases prennent la forme de macOS (carré arrondi gris ; cochée, vert d'Apple et coche blanche).
 
 Toutes les cases à cocher ont l'habit verre liquide (or quand cochées) en CSS
 seul ; une case cachée pour un interrupteur maison reste cachée. Tous les champs
@@ -1942,6 +2003,9 @@ largeur de son conteneur** (`@container cpxl` : 1060 / 880 / 600 px), pas celle 
 de la barre du tableau de bord (Grouper, Afficher, Vue) défilent au doigt au lieu d'être coupés (test `cartes.mjs`).
 
 ### Les boutons d'or en verre liquide (`outils/boutons/or-verre.css`)
+
+Avec le style Apple (`outils/apple/apple.css`), cette matière devient la capsule « bordered » d'Apple teintée d'or :
+un aplat d'or à 20 %, texte or pâle, sans dégradé ni liseré (voir « Le style Apple »).
 
 Choix de l'utilisateur : **plus aucun bouton d'or plein** (dégradé vif, texte sombre) sur tout Minotor Trading. Tous
 les boutons dorés sont du **verre teinté d'or, discret** : fond translucide (`--ov-fond` sur `--ov-teinte`), liseré

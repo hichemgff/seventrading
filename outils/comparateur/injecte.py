@@ -73,6 +73,9 @@ js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.
 css = css + (ICI.parent / 'couleurs' / 'vert.css').read_text(encoding='utf-8')
+# Le style Apple (outils/apple/apple.css) : la police système, les couleurs et matières d'Apple, les décors retirés,
+# les mots géants en lettres pleines discrètes — en tout dernier, après vert.css.
+css = css + (ICI.parent / 'apple' / 'apple.css').read_text(encoding='utf-8')
 A = '<!--CPF-->\n<style id="cpf-css">\n' + css + '</style>\n<!--/CPF-->\n'
 B = ('<!--CPF-JS-->\n<script>\n/* Données de départ du comparateur (outils/comparateur/firmes.json) */\nvar CPF_DEPART=' + donnees + ';\n'
      + js + '</script>\n<!--/CPF-JS-->\n')

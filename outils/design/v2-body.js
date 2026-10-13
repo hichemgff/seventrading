@@ -25,6 +25,12 @@ var JD_V2_ICONES={
   commu:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a5 5 0 014 5"/>',
   admin:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/><path d="M8.5 17a4 4 0 017 0"/>'
 };
+/* Le style Apple (choix de l'utilisateur, 13 octobre 2026) : les icônes du menu sont celles du jeu façon
+   SF Symbols (outils/apple/symboles.js), à la place des tracés au trait ci-dessus. */
+var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',risk:'checkmark_shield',
+  calendar:'calendar',goals:'flag',parcours:'map',empire:'building_columns',stats:'chart_bar',sim:'cart',comparateur:'arrow_right_arrow_left',
+  equation:'function',trading:'desktopcomputer',macro:'globe','compta-global':'money_dollar_circle','compta-mensuel':'calendar_today',
+  payout:'lock_shield',dico:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
 function jdV2Svg(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
 function jdV2Maj(){
   var v2=document.documentElement.classList.contains('v2');
@@ -32,7 +38,7 @@ function jdV2Maj(){
     var ic=n.querySelector('.nav-item-icon');if(!ic)return;
     if(ic.dataset.v1==null)ic.dataset.v1=ic.innerHTML;
     var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.phase==='live'?'live':n.dataset.view;
-    ic.innerHTML=v2&&JD_V2_ICONES[cle]?jdV2Svg(JD_V2_ICONES[cle]):ic.dataset.v1;
+    ic.innerHTML=v2&&JD_V2_SF[cle]&&typeof jdSF==='function'&&JD_SF[JD_V2_SF[cle]]?jdSF(JD_V2_SF[cle]):v2&&JD_V2_ICONES[cle]?jdV2Svg(JD_V2_ICONES[cle]):ic.dataset.v1;
   });
   document.querySelectorAll('.sidebar .nav-group').forEach(function(g){
     if(g.dataset.v1==null)g.dataset.v1=g.textContent;
