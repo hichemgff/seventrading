@@ -1,13 +1,18 @@
 /* ─── Le coffre-fort (vue « payout », nouveau design) ───
    Un seul hôte, #vt-host, dessiné par vtRendre (appelé par renderVault) :
      1. Le trésor : le cadran du coffre (les 12 derniers mois en aiguilles d'or,
-        l'objectif en anneau), les chiffres, la courbe du trésor cumulé et la
-        vitrine (un certificat par payout, avec son sceau de preuve).
-     2. Les compartiments : un coffre par prop firm — total, part du trésor,
+        l'objectif en anneau), les 12 derniers mois en grand, mois par mois, et
+        la bande des instruments ; puis la vitrine (un certificat par payout,
+        avec son sceau de preuve).
+     2. Les compartiments : une carte par prop firm — total, part du trésor,
         12 mois en barres, record, moyenne, dépensé chez elle, net, ×ROI,
         frais retenus, comptes payés, payouts justifiés.
      3. Les justificatifs : les documents du coffre, rangés par mois, en
         cartes (aperçu, firme, montant, date, payout relié).
+   Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, les barres et les pistes sont
+   pleines, les tuiles d'icône grises portent un symbole façon SF Symbols, plus de liseré, de roue qui tourne, de numéro
+   en filigrane ni de frise (outils/apple/apple-ui.js : apProg, apBarres, apAnneau). La porte du coffre et la vitrine des
+   certificats ne bougent pas (choix de l'utilisateur).
    Les fonctions d'autrefois restent : handleVaultFiles, editDoc, delDoc,
    docToPayout, vaultGet/vaultPut. Les chiffres viennent de a2Donnees
    (accueil.js) : les mêmes que le trésor du tableau de bord. */
@@ -21,20 +26,30 @@ var VT_TH={};          // vignettes déjà faites (id → url)
 var VT_PDF='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
 var VT_PDF_W='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 function vtCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
-/* Le rythme des payouts, en frise (choix de l'utilisateur : la barre grise « faisait tache ») : les derniers payouts
-   (8 au plus) posés à leur date sur une ligne qui va jusqu'à aujourd'hui ; le trait entre deux payouts, le pointillé
-   depuis le dernier. Vert profond pour le dessin (le vert pâle est réservé aux chiffres). */
+/* Un symbole façon SF Symbols (outils/apple/symboles.js), sinon le tracé d'autrefois (vtIco). */
+function vtSym(sf,n){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[sf]?jdSF(sf):vtIco(n||sf)}
+/* « 3 août » : le jour et le mois, sans l'année. */
+function vtJM(iso){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?'':d.getDate()+' '+A2_MOIS[d.getMonth()]}
+/* Le rythme des payouts (choix de l'utilisateur : la frise de points reliés « pas Apple ») : le chiffre dit l'écart moyen,
+   dessous les écarts entre les derniers payouts (10 au plus), du plus ancien au plus récent, en barres pleines grises —
+   un écart n'est ni un gain ni une perte. Partagé avec le trésor de l'accueil. */
 function vtRythmeHTML(pays,auj){
-  var L=(pays||[]).filter(function(p){return p&&/^\d{4}-\d{2}-\d{2}/.test(p.date||'')}).slice(-8);
-  if(L.length<2)return '';
-  var j=function(d){return new Date(String(d).slice(0,10)+'T12:00:00').getTime()};
-  var t0=j(L[0].date), t1=Math.max(j(auj||L[L.length-1].date),j(L[L.length-1].date)), sp=Math.max(1,t1-t0);
-  var x=function(d){return 3+(j(d)-t0)/sp*91};
-  var a=x(L[0].date), b=x(L[L.length-1].date);
-  return '<span class="vt-fr" aria-hidden="true"><i class="vt-fr-l" style="left:'+a.toFixed(1)+'%;width:'+(b-a).toFixed(1)+'%"></i>'
-    +(b<93.5?'<i class="vt-fr-d" style="left:'+b.toFixed(1)+'%;width:'+(94-b).toFixed(1)+'%"></i>':'')
-    +L.map(function(p,q){return '<b class="'+(q===L.length-1?'der':'')+'" style="left:'+x(p.date).toFixed(1)+'%;--q:'+q+'"></b>'}).join('')
-    +'<em></em></span>';
+  var L=(pays||[]).filter(function(p){return p&&/^\d{4}-\d{2}-\d{2}/.test(p.date||'')}).slice(-11);
+  if(L.length<2||typeof apBarres!=='function')return '';
+  var j=function(d){return new Date(String(d).slice(0,10)+'T12:00:00').getTime()}, E=[];
+  for(var i=1;i<L.length;i++){
+    var n=Math.max(0,Math.round((j(L[i].date)-j(L[i-1].date))/864e5));
+    E.push({v:Math.max(n,.35),t:'neu',tip:(n?n+' j':'Le même jour')+' · du '+vtJM(L[i-1].date)+' au '+vtJM(L[i].date)});
+  }
+  return '<span class="vt-ry">'+apBarres(E,{w:132,h:24,gap:3,max:9,r:2,gauche:true,lib:'Écarts entre les '+L.length+' derniers payouts'})+'</span>';
+}
+/* Une piste d'Apple (apProg) au pied d'une tuile : la part faite, pleine, sur une capsule opaque. */
+function vtPisteHTML(p,t){return typeof apProg==='function'?'<span class="vt-pg" aria-hidden="true">'+apProg(p,{t:t||'neu',h:6})+'</span>':''}
+/* Pour 1 $ investi : la piste (vert : rentabilisé, rouge : pas encore) et le repère gris du seuil de rentabilité (1 $). */
+function vtRoiHTML(roi){
+  if(!(roi>0)||typeof apProg!=='function')return '';
+  var mx=Math.max(2,roi*1.15);
+  return '<span class="vt-pg" aria-hidden="true">'+apProg(Math.min(roi,mx)/mx,{t:roi>=1?'pos':'neg',h:6})+'<u style="left:'+(1/mx*100).toFixed(1)+'%"></u></span>';
 }
 function vtIco(n){
   if(VT_IC2[n])return '<svg viewBox="0 0 24 24" aria-hidden="true">'+VT_IC2[n]+'</svg>';
@@ -122,9 +137,9 @@ function vtRendre(data,docs){
 function vtTresorHTML(D){
   var pays=D.pays, auj=D.auj, tot=D.tot;
   var tete='<header class="vt-h"><div><h2>Le trésor</h2><p>Chaque dollar sorti des prop firms, mois par mois.</p></div>'
-    +'<div class="vt-h-act"><button type="button" class="vt-b or" onclick="cpaOuvrir(\'rapide\',\'g\',\'pay\')">'+vtIco('plus')+'Payout</button></div></header>';
+    +'<div class="vt-h-act"><button type="button" class="vt-b or" onclick="cpaOuvrir(\'rapide\',\'g\',\'pay\')">'+vtSym('plus')+'Payout</button></div></header>';
   if(!pays.length)return '<section class="vt-s vt-tresor">'+tete
-    +'<div class="vt-vide"><span class="vt-vi">'+vtIco('cle')+'</span><b>Le coffre attend son premier payout</b>'
+    +'<div class="vt-vide"><span class="vt-vi">'+vtSym('lock_shield','cle')+'</span><b>Le coffre attend son premier payout</b>'
     +'<span>Signale-le depuis la carte d’un compte financé (« $ Payout sorti ») ou ajoute-le ici : il prendra place dans le cadran, la vitrine et le compartiment de sa prop firm.</span></div></section>';
 
   var fin=auj.slice(0,7), mois=[];
@@ -146,31 +161,30 @@ function vtTresorHTML(D){
   var roi=D.deps>0?tot/D.deps:0;
   var frais=D.firmes.reduce(function(s,o){return s+o.frais},0);
   var just=pays.filter(function(p){return p.doc}).length;
-  var tuile=function(cls,ic,dt,dd,sub,tip,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre'+(tip?vtTip(tip):'')+'><dt><span class="vt-k-i">'+vtIco(ic)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
-  var roiMx=Math.max(2,roi*1.15), ecL=ecarts.slice(-10), ecMx=Math.max(1,...ecL);
+  // Une tuile : la tuile d'icône grise et son symbole, le libellé, le chiffre, la précision, puis la piste ou les barres.
+  var tuile=function(cls,sf,ic,dt,dd,sub,tip,extra){return '<div class="vt-k'+(cls?' '+cls:'')+'" data-carre'+(tip?vtTip(tip):'')+'><dt><span class="vt-k-i">'+vtSym(sf,ic)+'</span>'+dt+'</dt><dd>'+dd+'</dd>'+(sub?'<span>'+sub+'</span>':'')+(extra||'')+'</div>'};
   var chiffres='<dl class="vt-ks">'
-    +tuile('','moy','Moyenne','<b class="vt-compte" data-v="'+(tot/pays.length).toFixed(2)+'">'+a2M(tot/pays.length)+'</b>','par payout')
-    +tuile('rec','etoile','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
-    +tuile('','dernier','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
-    +tuile('rythme','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',vtRythmeHTML(pays,auj))
-    +tuile('roi '+(roi>=1?'ok':'ko'),'roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
-      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'',
-      roi>0?'<span class="vt-jg" aria-hidden="true"><i style="--l:'+(Math.min(roi,roiMx)/roiMx*100).toFixed(1)+'%"></i><u style="left:'+(1/roiMx*100).toFixed(1)+'%"></u></span>':'')
-    +tuile('preuve','sceau','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
+    +tuile('','sum','moy','Moyenne','<b class="vt-compte" data-v="'+(tot/pays.length).toFixed(2)+'">'+a2M(tot/pays.length)+'</b>','par payout')
+    +tuile('record','star','etoile','Record',a2M(gros.v),a2Firme(gros.f)+' · '+a2Jour(gros.date),'<div class="a2-tt-h">'+a2Logo(gros.f)+'<b>'+a2M(gros.v)+'</b></div><div>'+a2E(gros.c||'Payout')+'</div><em>'+vtJourLong(gros.date)+'</em>')
+    +tuile('','calendar_today','dernier','Le dernier',a2M(der.v),(ilya<=0?'aujourd’hui':ilya===1?'hier':'il y a '+ilya+' jours'))
+    +tuile('rythme','hourglass','horloge','Rythme',rythme?'tous les '+rythme+' j':'—',rythme?'entre deux payouts':'dès le 2ᵉ payout','',vtRythmeHTML(pays,auj))
+    +tuile('roi '+(roi>=1?'ok':'ko'),'money_dollar_circle','roi','Pour 1 $ investi',roi>0?(Math.round(roi*10)/10).toLocaleString('fr-FR')+' $':'—',frais>0?'firmes : '+a2M(frais)+' retenus':'payouts ÷ dépenses',
+      frais>0?'Payouts ÷ dépenses. Les prop firms ont gardé '+a2M(frais)+' sur les payouts demandés (profit split et frais).':'',vtRoiHTML(roi))
+    +tuile('preuve','checkmark_seal','sceau','Justifiés',just+' / '+pays.length,just===pays.length?'tous ont leur preuve':a2Plur(pays.length-just,'preuve')+' à ranger',
       'Un payout est justifié quand un document du coffre lui est relié, ou qu’un certificat de la même prop firm porte le même montant.',
-      '<span class="vt-jg j" aria-hidden="true"><i style="--l:'+(pays.length?just/pays.length*100:0).toFixed(1)+'%"></i></span>')
+      vtPisteHTML(pays.length?just/pays.length:0,'neu'))
     +'</dl>';
 
   // ── Le haut du pupitre : les 12 mois en grand, ce mois-ci, mois par mois ──
   var dlt=ceMois-avant;
-  var grand='<div class="vt-tr-g"><span class="vt-tr-lab"><i class="vt-live"></i>Les 12 derniers mois</span>'
+  var grand='<div class="vt-tr-g"><span class="vt-tr-lab">Les 12 derniers mois</span>'
     +'<b class="vt-tr-n vt-compte" data-v="'+an.toFixed(2)+'">'+a2M(an)+'</b>'
     +'<span class="vt-tr-s">'+a2Plur(mois.reduce(function(s,k){return s+parMois[k].n},0),'payout')+' · ce mois-ci <b>'+a2M(ceMois)+'</b>'
       +(avant||ceMois?' <i class="'+(dlt>=0?'up':'dn')+'">'+(dlt>=0?'▲ ':'▼ ')+a2M(Math.abs(dlt))+'</i> <small>vs mois dernier</small>':'')+'</span></div>';
   var courbe=vtMoisHTML(pays,auj);
 
+  // Le mot géant reste, une fois par page, dans ce pupitre du haut ; plus de sol, de halo ni de faisceau.
   return '<section class="vt-s vt-tresor vt-salle" data-carre>'
-    +'<span class="vt-s-fond" aria-hidden="true"><i class="sol"></i><i class="halo"></i><i class="rayon"></i></span>'
     +'<span class="vt-s-mot" aria-hidden="true">Coffre</span>'+tete
     +'<div class="vt-tr-c">'+cadran+'<div class="vt-tr-d">'+grand+courbe+'</div></div>'+chiffres+'</section>';
 }
@@ -250,7 +264,9 @@ function vtCadranHTML(D,tipFn){
 
   return cadran;
 }
-/* ─── Mois par mois : les 12 derniers mois en fines barres d'or, au style du rail de la comptabilité ─── */
+/* ─── Mois par mois : les 12 derniers mois en barres pleines (un payout est un gain : vert), au style du rail de la
+   comptabilité. Le meilleur mois n'est plus encadré (choix de l'utilisateur : « faut changer ») : son montant passe en
+   gras et une petite étiquette grise le dit (.vt-mb.max) ; la ligne de zéro est un filet plein, d'un bout à l'autre. ─── */
 function vtMoisHTML(pays,auj){
   var fin=auj.slice(0,7), mois=[];for(var i=11;i>=0;i--)mois.push(vtMoinsMois(fin,i));
   var pm={};mois.forEach(function(k){pm[k]={s:0,n:0}});
@@ -259,11 +275,14 @@ function vtMoisHTML(pays,auj){
   var top=mois.reduce(function(b,k){return !b||pm[k].s>pm[b].s?k:b},null);
   var an=mois.reduce(function(s,k){return s+pm[k].s},0), actifs=mois.filter(function(k){return pm[k].s>0}).length;
   var col=mois.map(function(k,i){
-    var o=pm[k], mm=+k.slice(5,7)-1, y=k.slice(0,4), h=o.s>0?Math.max(6,o.s/mx*100):0;
-    return '<button type="button" class="vt-mb'+(k===fin?' auj':'')+(k===top&&o.s>0?' top':'')+(o.s>0?'':' vide')+'" style="--i:'+i+'" onclick="selectMonth(\''+k+'\');switchView(\'compta-mensuel\')"'
-      +vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(k===top&&o.s>0?'<em>Ton meilleur mois</em>':'')+'<em>Clique pour ouvrir le mois dans la comptabilité</em>')+'>'
+    var o=pm[k], mm=+k.slice(5,7)-1, y=k.slice(0,4), h=o.s>0?Math.max(6,o.s/mx*100):0, max=k===top&&o.s>0;
+    // l'étiquette du meilleur mois ne sort jamais du rail : collée à gauche au début, à droite à la fin
+    var bord=i<=1?' g':i>=10?' d':'';
+    return '<button type="button" class="vt-mb'+(k===fin?' auj':'')+(max?' max':'')+(o.s>0?'':' vide')+'" style="--i:'+i+'" onclick="selectMonth(\''+k+'\');switchView(\'compta-mensuel\')"'
+      +vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+y+'</b></div><div>'+(o.n?a2Plur(o.n,'payout')+' · '+a2M(o.s):'Aucun payout')+'</div>'+(max?'<em>Ton meilleur mois</em>':'')+'<em>Clique pour ouvrir le mois dans la comptabilité</em>')+'>'
+      +'<span class="vt-mb-t">'+(max?'<em class="'+bord.trim()+'">Meilleur</em>':'')+'</span>'
       +'<span class="vt-mb-v">'+(o.s>0?a2K(o.s):'')+'</span>'
-      +'<span class="vt-mb-g"><i style="height:'+h.toFixed(1)+'%"></i></span>'
+      +'<span class="vt-mb-g">'+(h?'<i style="height:'+h.toFixed(1)+'%"></i>':'')+'</span>'
       +'<span class="vt-mb-l">'+A2_MOIS[mm].replace('.','')+'</span>'
       +'<span class="vt-mb-y">'+(mm===0||i===0?y:'')+'</span></button>';
   }).join('');
@@ -311,29 +330,32 @@ function vtVitrineHTML(D,data){
 }
 function vtVitrine(s){var r=document.querySelector('#vt-host .vt-vit-r');if(r)r.scrollBy({left:s*Math.max(220,r.clientWidth*.8),behavior:'smooth'})}
 
-/* ─── 2. Les compartiments : un coffre par prop firm ─── */
+/* ─── 2. Les compartiments : une carte par prop firm ───
+   Au style d'Apple (choix de l'utilisateur : « ça aussi faut changer ») : plus de liseré à la couleur de la firme, de roue
+   qui tourne, de numéro en filigrane ni de plaque « Compartiment n° » — le logo tel quel, le nom, la part du trésor en
+   pastille grise, le total en vert (un gain), les 12 mois en barres pleines vertes, la grille des chiffres (le net en
+   vert ou en rouge), les comptes payés et la part justifiée en piste grise. */
 function vtFirmesHTML(D){
   if(!D.firmes.length)return '';
   var fin=D.auj.slice(0,7), mois=[];for(var i=11;i>=0;i--)mois.push(vtMoinsMois(fin,i));
   var cartes=D.firmes.map(function(o,i){
-    var coul=window.jdFirmeCouleur?jdFirmeCouleur(a2FirmeTxt(o.f)):'#D4AF37';
     var pm={};o.pays.forEach(function(p){var k=p.date.slice(0,7);pm[k]=(pm[k]||0)+p.v});
     var mx=Math.max.apply(null,mois.map(function(k){return pm[k]||0}).concat([1]));
+    // une colonne par mois (la bulle sur toute la hauteur), la barre au pied ; un mois sans payout n'a pas de barre
     var barres=mois.map(function(k){var v=pm[k]||0, mm=+k.slice(5,7)-1;
-      return '<i style="--h:'+(v?Math.max(8,v/mx*100):0).toFixed(1)+'%"'+(v?'':' class="z"')+vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+k.slice(0,4)+'</b></div><div>'+(v?a2M(v):'Aucun payout')+'</div>')+'></i>'}).join('');
+      return '<span class="vt-cp-c'+(v?'':' z')+'"'+vtTip('<div class="a2-tt-h"><b>'+A2_MOIS_L[mm]+' '+k.slice(0,4)+'</b></div><div>'+(v?a2M(v):'Aucun payout')+'</div>')+'>'
+        +(v?'<i style="--h:'+Math.max(8,v/mx*100).toFixed(1)+'%"></i>':'')+'</span>'}).join('');
     var rec=o.pays.reduce(function(b,p){return !b||p.v>b.v?p:b},null), der=o.pays[o.pays.length-1];
     var net=o.s-o.dep, roi=o.dep>0?o.s/o.dep:0;
     var cpt=Object.keys(o.comptes).sort(function(a,b){return o.comptes[b]-o.comptes[a]});
     var part=D.tot?Math.round(o.s/D.tot*100):0;
-    var ring=o.n?o.just/o.n:0;
     var k=function(dt,dd,cls){return '<div'+(cls?' class="'+cls+'"':'')+'><dt>'+dt+'</dt><dd>'+dd+'</dd></div>'};
-    return '<article class="vt-cp" style="--fc:'+coul+';--d:'+(i*60)+'ms;--r:'+i+'">'
-      +'<span class="vt-cp-rg" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span>'
-      +'<svg class="vt-cp-porte" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="9"/><path d="M20 4v6M20 30v6M4 20h6M30 20h6M8.7 8.7l4.2 4.2M27.1 27.1l4.2 4.2M8.7 31.3l4.2-4.2M27.1 12.9l4.2-4.2"/></svg>'
-      +'<div class="vt-cp-plaque"><span>Compartiment n° '+String(i+1).padStart(2,'0')+'</span><em'+vtTip('<div>'+part+' % de tout le trésor</div>')+'>'+part+' %</em></div>'
-      +'<div class="vt-cp-id">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')+'<div><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+' · dernier le '+a2Jour(der.date)+'</span></div></div>'
-      +'<div class="vt-cp-tot"><b class="vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b><span>encaissés</span></div>'
-      +'<div class="vt-cp-bar" data-carre role="img" aria-label="Payouts des 12 derniers mois">'+barres+'</div>'
+    return '<article class="vt-cp" style="--d:'+(i*60)+'ms;--r:'+i+'">'
+      +'<header class="vt-cp-id">'+(typeof fLogo==='function'?fLogo(o.f,'vt-cp-lg'):'')
+        +'<div><b>'+a2Firme(o.f)+'</b><span>'+a2Plur(o.n,'payout')+' · dernier le '+a2Jour(der.date)+'</span></div></header>'
+      +'<div class="vt-cp-tot"><b class="vt-compte" data-v="'+o.s.toFixed(2)+'">'+a2M(o.s)+'</b><span>encaissés</span>'
+        +'<span class="vt-cp-part ap-badge"'+vtTip('<div>'+part+' % de tout le trésor</div>')+'>'+part+' % du trésor</span></div>'
+      +'<div class="vt-cp-mo" data-carre role="img" aria-label="Payouts des 12 derniers mois">'+barres+'</div>'
       +'<dl class="vt-cp-k">'
         +k('Record',a2M(rec.v))
         +k('Moyenne',a2M(o.s/o.n))
@@ -344,7 +366,8 @@ function vtFirmesHTML(D){
       +'</dl>'
       +'<footer class="vt-cp-f">'
         +'<div class="vt-cp-cpt">'+(cpt.length?cpt.slice(0,3).map(function(c){return '<span>'+a2E(c)+(o.comptes[c]>1?' <i>×'+o.comptes[c]+'</i>':'')+'</span>'}).join('')+(cpt.length>3?'<span class="plus">+'+(cpt.length-3)+'</span>':''):'<span class="vide">Compte non précisé</span>')+'</div>'
-        +'<div class="vt-cp-j"'+vtTip('<div>'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve dans le coffre</div>')+'><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/>'+(ring>0?'<circle cx="18" cy="18" r="15" class="v" pathLength="100" stroke-dasharray="'+(ring*100).toFixed(1)+' 100" transform="rotate(-90 18 18)"/>':'')+'</svg><span>'+o.just+'/'+o.n+'</span></div>'
+        +'<div class="vt-cp-j"'+vtTip('<div>'+o.just+' payout'+(o.just>1?'s':'')+' sur '+o.n+' avec sa preuve dans le coffre</div>')+'>'
+          +'<span class="vt-cp-jt"><b>'+o.just+'</b>/'+o.n+' justifié'+(o.just>1?'s':'')+'</span>'+vtPisteHTML(o.n?o.just/o.n:0,'neu')+'</div>'
       +'</footer></article>';
   }).join('');
   return '<section class="vt-s vt-cps"><header class="vt-h"><div><h2>Les compartiments</h2><p>Un coffre par prop firm : ce qu’elle t’a versé, ce qu’elle t’a coûté, et ce qui est justifié.</p></div></header>'
@@ -355,8 +378,9 @@ function vtFirmesHTML(D){
 function vtDocsHTML(D,docs){
   var total=docs.filter(function(d){return d.doc!=='facture'}).reduce(function(s,d){return s+(Number(d.amount)||0)},0);
   var bytes=docs.reduce(function(s,d){return s+(d.size||0)},0);
+  // La zone de dépôt (la seule bordure en pointillés permise) ; plus de fente animée (choix de l'utilisateur : rien qui tourne en boucle).
   var ajout='<button type="button" class="vt-depot" onclick="document.getElementById(\'vault-file\').click()">'
-    +'<span class="vt-fente" aria-hidden="true"><i></i><u></u></span><span class="vt-depot-i">'+vtIco('depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
+    +'<span class="vt-depot-ic">'+vtSym('tray_arrow_down','depot')+'</span><b>Déposer un document</b><span>Glisse tes certificats et preuves de virement n’importe où sur la page, ou clique ici.</span><em>Images et PDF · 10 Mo par fichier</em></button>';
   var groupes={}, ordre=[];
   docs.forEach(function(d){var k=String(d.date||d.added||'').slice(0,7)||'?';if(!groupes[k]){groupes[k]=[];ordre.push(k)}groupes[k].push(d)});
   var cartes=function(l){return l.map(function(d){
@@ -364,12 +388,12 @@ function vtDocsHTML(D,docs){
     var id=a2E(d.id);
     return '<article class="vt-doc'+(fac?' fac':'')+'" data-id="'+id+'">'
       +'<div class="vt-th" id="vt-th-'+id+'" onclick="vtOuvrir(\''+id+'\')">'
-        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+vtIco(pdf?'pdf':'image')+'<em>'+(pdf?'PDF':'Image')+'</em></span>')
-        +'<span class="vt-ty'+(fac?' fac':p?' ok':'')+'">'+(fac?'Facture':p?vtIco('sceau')+'Preuve':'Justificatif')+'</span>'
+        +(VT_TH[d.id]?'<img src="'+VT_TH[d.id]+'" alt=""/>':'<span class="vt-th-ph">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'<em>'+(pdf?'PDF':'Image')+'</em></span>')
+        +'<span class="vt-ty'+(fac?' fac':p?' preuve':'')+'">'+(fac?'Facture':p?vtSym('checkmark_seal','sceau')+'Preuve':'Justificatif')+'</span>'
         +'<div class="vt-acts" onclick="event.stopPropagation()">'
-          +'<button type="button" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtIco('oeil')+'</button>'
-          +(fac?'':'<button type="button" onclick="docToPayout(\''+id+'\')" aria-label="Créer la ligne dans le registre" data-tip="Créer la ligne dans le registre des payouts">'+vtIco('registre')+'</button>')
-          +'<button type="button" class="ko" onclick="delDoc(\''+id+'\')" aria-label="Supprimer" data-tip="Supprimer">'+vtIco('poub')+'</button>'
+          +'<button type="button" onclick="vtOuvrir(\''+id+'\')" aria-label="Ouvrir" data-tip="Ouvrir">'+vtSym('eye','oeil')+'</button>'
+          +(fac?'':'<button type="button" onclick="docToPayout(\''+id+'\')" aria-label="Créer la ligne dans le registre" data-tip="Créer la ligne dans le registre des payouts">'+vtSym('list_bullet','registre')+'</button>')
+          +'<button type="button" class="ko" onclick="delDoc(\''+id+'\')" aria-label="Supprimer" data-tip="Supprimer">'+vtSym('trash','poub')+'</button>'
         +'</div></div>'
       +'<div class="vt-db">'
         +'<div class="vt-df"><span class="vt-dlg">'+(d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'')+'</span>'
@@ -377,7 +401,7 @@ function vtDocsHTML(D,docs){
         +'<div class="vt-dm"><label class="vt-amt"><span>$</span><input class="vt-in num" type="number" step="0.01" value="'+(Number(d.amount)||'')+'" placeholder="0" aria-label="Montant" onchange="editDoc(\''+id+'\',\'amount\',this.value,this)"/></label>'
           +'<input class="vt-in vt-date" type="date" value="'+a2E(d.date)+'" aria-label="Date" onchange="editDoc(\''+id+'\',\'date\',this.value,this)"/></div>'
         +'<div class="vt-dn"><span>'+a2E(d.name)+'</span><em>'+vtTaille(d.size)+'</em></div>'
-        +(p?'<div class="vt-lien">'+vtIco('sceau')+'<span>Payout du '+a2Jour(p.date)+(p.c?' · '+a2E(p.c):'')+'</span></div>':'')
+        +(p?'<div class="vt-lien">'+vtSym('checkmark_seal','sceau')+'<span>Payout du '+a2Jour(p.date)+(p.c?' · '+a2E(p.c):'')+'</span></div>':'')
       +'</div></article>';
   }).join('')};
   var corps=ordre.map(function(k,i){
@@ -389,7 +413,7 @@ function vtDocsHTML(D,docs){
   if(!docs.length)corps='<div class="vt-dg">'+ajout+'<div class="vt-dvide"><b>Aucun document pour l’instant</b><span>Range ici tes certificats de payout et tes preuves de virement : chacun se relie tout seul au payout de la même firme et du même montant.</span></div></div>';
   return '<section class="vt-s vt-docs"><header class="vt-h"><div><h2>Les justificatifs</h2><p>'
     +(docs.length?a2Plur(docs.length,'document')+' · '+a2M(total)+' justifiés · '+vtTaille(bytes)+' sur cet appareil':'Les preuves de tes payouts, gardées sur cet appareil.')+'</p></div>'
-    +'<div class="vt-h-act"><button type="button" class="vt-b" onclick="document.getElementById(\'vault-file\').click()">'+vtIco('depot')+'Ajouter</button></div></header>'
+    +'<div class="vt-h-act"><button type="button" class="vt-b" onclick="document.getElementById(\'vault-file\').click()">'+vtSym('tray_arrow_down','depot')+'Ajouter</button></div></header>'
     +corps+'</section>';
 }
 
@@ -442,10 +466,10 @@ async function vtOuvrir(id){
   var url=URL.createObjectURL(blob), pdf=blob.type==='application/pdf'||/\.pdf$/i.test((d&&d.name)||'');
   var ov=document.createElement('div');ov.className='vt-vue';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('data-casse','non');
   ov.innerHTML='<div class="vt-vue-p">'
-    +'<header>'+(d&&d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'<span class="vt-vue-i">'+vtIco(pdf?'pdf':'image')+'</span>')
+    +'<header>'+(d&&d.propfirm&&typeof fLogo==='function'?fLogo(d.propfirm,'vt-lg'):'<span class="vt-vue-i">'+(pdf?vtSym('doc_text','pdf'):vtSym('photo','image'))+'</span>')
       +'<div><b>'+a2E(d?d.name:'Document')+'</b><span>'+(d?[d.propfirm?a2FirmeTxt(d.propfirm):'',Number(d.amount)?a2M(d.amount):'',d.date?vtJourLong(d.date):''].filter(Boolean).map(a2E).join(' · '):'')+'</span></div>'
-      +'<a class="vt-b" href="'+url+'" download="'+a2E(d?d.name:'document')+'">'+vtIco('telecharger')+'Télécharger</a>'
-      +'<button type="button" class="vt-vue-x" aria-label="Fermer">'+vtIco('fermer')+'</button></header>'
+      +'<a class="vt-b" href="'+url+'" download="'+a2E(d?d.name:'document')+'">'+vtSym('arrow_down_to_line','telecharger')+'Télécharger</a>'
+      +'<button type="button" class="vt-vue-x" aria-label="Fermer">'+vtSym('xmark','fermer')+'</button></header>'
     +'<div class="vt-vue-c">'+(pdf?'<iframe src="'+url+'" title="'+a2E(d?d.name:'PDF')+'"></iframe>':'<img src="'+url+'" alt="'+a2E(d?d.name:'')+'"/>')+'</div></div>';
   var fermer=function(){document.removeEventListener('keydown',touche,true);ov.classList.remove('on');setTimeout(function(){ov.remove();URL.revokeObjectURL(url)},220)};
   var touche=function(e){if(e.key==='Escape'){e.stopPropagation();fermer()}};
@@ -455,13 +479,12 @@ async function vtOuvrir(id){
   requestAnimationFrame(function(){ov.classList.add('on');var x=ov.querySelector('.vt-vue-x');if(x)x.focus()});
 }
 
-/* Le pupitre suit la souris ; compartiments et certificats s'inclinent vers elle, avec un projecteur. */
+/* Les certificats de la vitrine suivent la souris (leur reflet) ; plus de halo dans le pupitre ni de compartiment qui
+   s'incline (le style d'Apple : aucun décor qui suit la souris). Appelé aussi par l'accueil (acc2Rendre). */
 function vtLier(h){
   if(document.documentElement.classList.contains('v2-calme')||!(window.matchMedia&&matchMedia('(pointer:fine)').matches))return;
-  var t=h.querySelector('.vt-salle');
-  if(t)t.onpointermove=function(e){var q=t.getBoundingClientRect();t.style.setProperty('--mx',((e.clientX-q.left)/q.width).toFixed(3));t.style.setProperty('--my',((e.clientY-q.top)/q.height).toFixed(3))};
-  h.querySelectorAll('.vt-cp,.vt-vits .vt-ce').forEach(function(c){
-    var f=c.classList.contains('vt-cp')?[7,9]:[10,14];
+  h.querySelectorAll('.vt-vits .vt-ce').forEach(function(c){
+    var f=[10,14];
     c.onpointermove=function(e){var q=c.getBoundingClientRect(), px=(e.clientX-q.left)/q.width, py=(e.clientY-q.top)/q.height;
       c.style.setProperty('--px',(px*100).toFixed(1)+'%');c.style.setProperty('--py',(py*100).toFixed(1)+'%');
       c.style.setProperty('--rx',((.5-py)*f[0]).toFixed(2)+'deg');c.style.setProperty('--ry',((px-.5)*f[1]).toFixed(2)+'deg')};
