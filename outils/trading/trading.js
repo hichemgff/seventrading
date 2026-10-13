@@ -23,7 +23,7 @@
    et journal du jour, pause anti-revanche, lumière du moment, plan du jour.
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
-  fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
+  fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
   niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
@@ -74,6 +74,7 @@ var MT_ICO={
   comptes:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
   bouclier:'<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
   fil:'<path d="M4 6h16M4 12h16M4 18h10"/>',
+  trad:'<path d="M3 5h9M7.5 3v2M5 5c.8 3.2 3 5.6 6.5 7M10 5c-.7 3-2.9 5.6-6.5 7.2M13 21l4-9 4 9M14.4 18h5.2"/>',
   niveaux:'<path d="M4 6h16M4 12h10M4 18h16"/><path d="M18 10l2 2-2 2"/>',
   vague:'<path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3.5-3 5-2"/><path d="M2 18h20" opacity=".4"/>',
   lourds:'<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>',
@@ -113,6 +114,8 @@ function mtPref(){
   if(p.bandeau!==false)p.bandeau=true;
   if(!Array.isArray(p.mots))p.mots=[];
   if(['tout','important','mots'].indexOf(p.filtre)<0)p.filtre='tout';
+  // Le fil en français (demande de l'utilisateur) : traduit par api/fil?fr=1, l'original reste en bulle.
+  p.filFr=p.filFr===true;
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
   p.as=typeof mtAsPropre==='function'?mtAsPropre(p.as):(p.as||{});
   p.cal=mtCalPropre(p.cal);
@@ -212,8 +215,12 @@ function mtGet(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)t
    pendant qu'elle est ouverte passent à l'assistant (mtFlashNeufs). */
 function mtFil(){
   MT.fil.enCours=true;
-  return mtGet('/api/fil').then(function(j){
+  var fr=mtPref().filFr;
+  return mtGet('/api/fil'+(fr?'?fr=1':'')).then(function(j){
     var L=(j&&j.titres)||[];if(!L.length)throw new Error('vide');
+    // Les traductions restent acquises (repasser en anglais puis en français ne relit rien) ; tr = 0 : le service n'a pas répondu.
+    L.forEach(function(x){if(x.f)MT.fil.fr[x.id]=x.f});
+    if(fr)MT.fil.trKo=j.tr===0&&!L.some(function(x){return x.f});
     var now=Date.now(),neufs=[];
     if(!MT.fil.vus){MT.fil.vus={};L.forEach(function(x){MT.fil.vus[x.id]=1})}
     else L.forEach(function(x){if(!MT.fil.vus[x.id]){MT.fil.vus[x.id]=1;MT.fil.neufs[x.id]=now;neufs.push(x)}});
@@ -1346,6 +1353,16 @@ function mtImportant(x){
   if(x.r||(MT.fil.rouges&&MT.fil.rouges[x.id]))return 'rouge';
   return /^US\b.*\bactual\b/i.test(x.t||'')?'donnee':'';
 }
+// Le texte montré d'un titre : en français quand le trader l'a demandé et que la traduction est là, sinon l'original.
+function mtFilTexte(t){return t&&mtPref().filFr&&MT.fil.fr[t.id]||(t&&t.t)||''}
+function mtFilMot(t,mots){var a=String(t.t||'').toLowerCase(),b=String(MT.fil.fr[t.id]||'').toLowerCase();return mots.some(function(m){return a.indexOf(m)>=0||b.indexOf(m)>=0})}
+function mtFilFr(){
+  var P=mtPref();P.filFr=!P.filFr;mtGarder();
+  mtRendreBloc('fil');mtRendreBloc('briefing');
+  // Les titres pas encore traduits : on relit le fil en français tout de suite.
+  if(P.filFr&&MT.fil.titres&&MT.fil.titres.some(function(t){return !MT.fil.fr[t.id]})&&!MT.fil.enCours)mtFil();
+  mtVif(P.filFr?'Fil en français':'Fil en anglais, version originale');
+}
 function mtMots(){return mtPref().mots.map(function(m){return String(m).trim().toLowerCase()}).filter(Boolean)}
 function mtSurligne(t,mots){
   var s=esc(t);
@@ -1356,15 +1373,17 @@ function mtB_fil(el,x){
   var P=mtPref(),L=MT.fil.titres,mots=mtMots();
   if(x)x.innerHTML='<div class="mt-rail petit" role="tablist" aria-label="Filtre du fil">'+[['tout','Tout'],['important','Important'],['mots','Mes mots']].map(function(f){
     var on=P.filtre===f[0];return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" onclick="mtFiltre(\''+f[0]+'\')">'+f[1]+'</button>'}).join('')+'</div>';
-  var h='';
+  // La langue du fil : un interrupteur en tête de la liste (l'en-tête du bloc garde sa seule ligne).
+  var h='<div class="mt-fil-lang"><button type="button" class="mt-sw mt-fil-fr'+(P.filFr?' on':'')+'" role="switch" aria-checked="'+P.filFr+'" onclick="mtFilFr()"><i></i>'
+    +mtIco('trad')+'Traduire en français</button>'+(P.filFr?'<em class="mt-fil-lg">l’original en survolant un titre</em>':'')+'</div>';
   if(P.filtre==='mots'){
     h+='<div class="mt-mots">'+P.mots.map(function(m,i){return '<span class="mt-chip on">'+esc(m)+'<button type="button" onclick="mtMotRetirer('+i+')" aria-label="Retirer '+esc(m)+'">'+mtIco('x')+'</button></span>'}).join('')
       +'<form onsubmit="mtMotAjouter(event)"><input id="mt-mot" type="text" maxlength="40" placeholder="Ajouter un mot (Nvidia, tariff…)" autocomplete="off"><button type="submit" class="mt-bt rond" aria-label="Ajouter">'+mtIco('plus')+'</button></form></div>';
   }
   if(!L){el.innerHTML=h+mtAttente(MT.fil.err,'Le fil de FinancialJuice ne répond pas. Nouvel essai dans 30 secondes.');return}
   var F=L.filter(function(t){
-    if(P.filtre==='important')return mtImportant(t)==='rouge'||mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
-    if(P.filtre==='mots')return mots.some(function(m){return t.t.toLowerCase().indexOf(m)>=0});
+    if(P.filtre==='important')return mtImportant(t)==='rouge'||mtFilMot(t,mots);
+    if(P.filtre==='mots')return mtFilMot(t,mots);
     return true;
   }).slice(0,60);
   var now=Date.now();
@@ -1373,11 +1392,13 @@ function mtB_fil(el,x){
     // Un titre montré en grand rejoint le fil : sa ligne s'allume (l'animation reprend où elle en était si le fil se redessine).
     var fl=MT.fil.flashes[t.id],flashe=fl&&now-fl<4200;
     return '<li data-id="'+esc(t.id)+'" class="'+(imp==='rouge'?'imp fj-rouge':imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+(flashe?' flashe':'')+'"'+(flashe?' style="animation-delay:-'+((now-fl)/1000).toFixed(2)+'s"':'')+'><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
-      +'<a href="'+esc(t.l)+'" target="_blank" rel="noopener noreferrer">'+mtSurligne(t.t,mots)+'</a>'
+      +'<a href="'+esc(t.l)+'" target="_blank" rel="noopener noreferrer"'+(P.filFr&&MT.fil.fr[t.id]?' lang="fr" data-tip="'+esc('VO : '+t.t)+'"':' lang="en"')+'>'+mtSurligne(mtFilTexte(t),mots)+'</a>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
     :mtVide(P.filtre==='mots'?(mots.length?'Aucun titre avec tes mots':'Ajoute les mots que tu surveilles'):'Rien d’important pour l’instant',P.filtre==='mots'&&!mots.length?'Un titre qui les contient ressort surligné dans le fil.':'');
-  h+='<p class="mt-src">Source : <a href="https://www.financialjuice.com" target="_blank" rel="noopener noreferrer">FinancialJuice</a>'+(MT.fil.t?' · mis à jour '+mtHM(MT.fil.t):'')+(MT.fil.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
+  var trad=P.filFr?(MT.fil.trKo?' · <span class="ambre">traduction indisponible, titres en anglais</span>'
+    :L.some(function(t){return !MT.fil.fr[t.id]})?' · traduction en cours…':' · traduit automatiquement (Google Traduction), l’original en survolant un titre'):'';
+  h+='<p class="mt-src">Source : <a href="https://www.financialjuice.com" target="_blank" rel="noopener noreferrer">FinancialJuice</a>'+(MT.fil.t?' · mis à jour '+mtHM(MT.fil.t):'')+trad+(MT.fil.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
   // Le défilement de la liste reste où il était.
   var ul=el.querySelector('.mt-fil'),top=ul?ul.scrollTop:0,ae=document.activeElement&&document.activeElement.id==='mt-mot';
   el.innerHTML=h;
@@ -1784,7 +1805,7 @@ function mtB_briefing(el,x){
   }
   // Le fil : le dernier titre important des trois dernières heures.
   var tf=(MT.fil.titres||[]).filter(function(t){return t.d>now-3*3600e3&&mtImportant(t)==='rouge'}).sort(function(a,b){return b.d-a.d})[0];
-  if(tf){var ag=now-tf.d;lig.push({b:'fil',p:ag<15*60000?85:ag<3600e3?64:38,h:'<time>'+mtHM(tf.d)+'</time> '+esc(tf.t)})}
+  if(tf){var ag=now-tf.d;lig.push({b:'fil',p:ag<15*60000?85:ag<3600e3?64:38,h:'<time>'+mtHM(tf.d)+'</time> '+esc(mtFilTexte(tf))})}
   // Les niveaux : où est le NQ, le niveau juste au-dessus et juste en dessous.
   if(nq&&isFinite(nq.prix)){
     var Lv=mtLevels(nq),px=nq.prix,ha=Lv.filter(function(l){return l[0]>px}).sort(function(a,b){return a[0]-b[0]})[0],ba=Lv.filter(function(l){return l[0]<px}).sort(function(a,b){return b[0]-a[0]})[0];

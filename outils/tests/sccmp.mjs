@@ -82,7 +82,7 @@ const id=await p.evaluate(()=>{const el=[...document.querySelectorAll('#soc-host
 const r1=await p.evaluate(id=>{const G=scGraphes[id],E=rpEtat[id];const B=rpBornes(E.l);rpAller(id,B.d+Math.round((B.f-B.d)/2));
   return {mi:G.n,tot:G.barres.length,h:document.getElementById('rp-h-'+id).textContent,cc:!!G.cc}},id);
 await p.waitForTimeout(300);
-ok(r1.mi>0&&r1.mi<r1.tot&&/^\d\d:\d\d$/.test(r1.h),'rejeu regroupé : '+r1.mi+' bougies sur '+r1.tot+' à '+r1.h+(r1.cc?', étiquettes « ×N » sur le graphique':''));
+ok(r1.mi>0&&r1.mi<r1.tot&&/^\d\d:\d\d$/.test(r1.h),'rejeu regroupé : '+r1.mi+' bougies sur '+r1.tot+' à '+r1.h); ok(!r1.cc,'aucune étiquette « ×N » sur le graphique');
 await p.evaluate(id=>{document.getElementById('blk-'+id).scrollIntoView({block:'start'});window.scrollBy(0,-110)},id);await p.waitForTimeout(400);
 await p.screenshot({path:S+'shots/sccmp_rejeu_'+W+'.png'});
 await p.evaluate(id=>rpJouer(id),id);await p.waitForTimeout(700);

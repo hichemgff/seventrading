@@ -23,6 +23,7 @@
 // pas — elle mène aussi les animations CSS). Départ : mercredi 14 octobre 2026, 14:26 à Paris, quatre
 // minutes avant un CPI.
 import {ouvrir,empireGros,S} from './base.mjs';
+import {createRequire} from 'module';const require=createRequire(import.meta.url);
 import {api,apiBib,FOMC,taux as tauxMod} from './mtdonnees.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900),mobile=W<600;
 const {p,errs,fin}=await ouvrir(8471,W,H,false);
@@ -70,6 +71,25 @@ const obT=await api('taux.js',{q:'oblig'},['mw']);
 ok(obT.st===200&&['2','10','30'].every(k=>obT.corps.taux[k]&&obT.corps.taux[k].src==='tresor')&&obT.corps.taux['2'].p===4.8&&obT.corps.taux['2'].pc===4.75&&obT.corps.manque.includes('marketwatch'),
   'MarketWatch muet : la courbe du Trésor (2 ans 4,80 %, veille 4,75 %)');
 ok((await api('taux.js',{q:'oblig'},['mw','tresor'])).st===502,'aucune source de rendements → 502');
+// api/fil.js?fr=1 : les titres traduits d'un coup (Google Traduction, client gtx), gardés en mémoire ; service muet : en anglais.
+{
+  const RSS='<rss><channel>'+['Trump says new tariffs on chips are coming soon','US CPI Actual 3.2% (Forecast 3.1%, Previous 3.0%)']
+    .map((t,i)=>'<item><title>FinancialJuice: '+t+'</title><pubDate>Tue, 13 Oct 2026 12:0'+i+':00 GMT</pubDate><guid>g'+i+'</guid><link>https://www.financialjuice.com/News/'+i+'</link></item>').join('')+'</channel></rss>';
+  const filApi=async(fr,trKo)=>{const f0=globalThis.fetch;let nTr=0;
+    globalThis.fetch=async(u,o)=>{u=String(u);
+      if(/feed\.ashx/.test(u))return {ok:true,status:200,text:async()=>RSS};
+      if(/translate_a/.test(u)){nTr++;if(trKo)return {ok:false,status:429,json:async()=>({})};
+        const q=String(o&&o.body||'').split('&').map(x=>decodeURIComponent(x.slice(2)));return {ok:true,status:200,json:async()=>q.map(x=>'FR:'+x)}}
+      return {ok:false,status:404,text:async()=>'',json:async()=>({})}};
+    try{const ch=require.resolve('../../api/fil.js');delete require.cache[ch];const mod=require(ch);let st=0,c=null;
+      await mod({query:fr?{fr:'1'}:{},url:'/api/fil'+(fr?'?fr=1':'')},{setHeader(){},status:k=>{st=k;return {json:o=>{c=o}}}});
+      if(fr&&!trKo){await mod({query:{fr:'1'},url:'/api/fil?fr=1'},{setHeader(){},status:()=>({json(){}})})}
+      return {st,c,nTr}}finally{globalThis.fetch=f0}};
+  const F1=await filApi(true),F0=await filApi(false),FK=await filApi(true,true);
+  ok(F1.st===200&&F1.c.tr===1&&F1.c.titres.every(x=>x.f==='FR:'+x.t)&&F1.nTr===1,'api/fil?fr=1 : chaque titre a sa traduction, en un seul appel, gardée pour le relevé suivant ('+F1.c.titres[0].f+')');
+  ok(F0.st===200&&F0.c.tr===undefined&&F0.c.titres.every(x=>!x.f)&&F0.nTr===0,'api/fil sans ?fr=1 : rien n’est traduit');
+  ok(FK.st===200&&FK.c.tr===0&&FK.c.titres.length===2&&FK.c.titres.every(x=>!x.f),'traduction muette : le fil arrive quand même, en anglais (tr:0)');
+}
 // Pour la page : les rendements du vendredi posés au mercredi du test (dernier point à 14:15 à Paris).
 const decal=Date.parse('2026-10-14T12:15:00Z')-Math.max(...Object.values(TX).map(t=>t.maj));
 Object.values(TX).forEach(t=>{t.maj+=decal;t.s=t.s.map(x=>[x[0]+decal,x[1]]);t.jour='2026-10-14'});
@@ -128,8 +148,10 @@ const titres=[
 // Chaque titre garde son identifiant (comme les guid de FinancialJuice), même ajouté plus tard au tableau.
 // Les titres rouges chez FinancialJuice arrivent avec r:1 (api/fil lit leur niveau) : seuls ceux-là sont « importants ».
 const ROUGES=/Waller|Trump says new tariffs|Nasdaq futures drop|White House says|Fed Chair Powell/;
-const fil=()=>({t:maintenant,rg:true,titres:titres.map(([d,t],i)=>Object.assign({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i},ROUGES.test(t)?{r:1}:{})).filter(x=>x.d<=maintenant)
-  .sort((a,b)=>b.d-a.d)});
+// ?fr=1 : chaque titre arrive avec sa traduction simulée (« FR · … ») ; filTrKo = le service de traduction ne répond pas.
+let filTrKo=false;
+const fil=(fr)=>Object.assign({t:maintenant,rg:true,titres:titres.map(([d,t],i)=>Object.assign({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i},ROUGES.test(t)?{r:1}:{},fr&&!filTrKo?{f:'FR · '+t}:{})).filter(x=>x.d<=maintenant)
+  .sort((a,b)=>b.d-a.d)},fr?{tr:filTrKo?0:1}:{});
 const sp=(a,b,n=24)=>Array.from({length:n},(_,i)=>+(a+(b-a)*i/(n-1)+Math.sin(i)*(b-a)*.15).toFixed(2));
 const cote=(p,pc)=>({p,pc,pct:(p-pc)/pc*100,s:sp(pc,p)});
 const cotes={t:T0,cotes:{NQ:cote(31000,30976),ES:cote(7828.5,7817.25),YM:cote(47120,47010),RTY:cote(2611.4,2598.2),VIX:cote(16.2,16.9),VXN:cote(21.98,21),
@@ -142,7 +164,7 @@ const resultats={t:T0,resultats:[{sym:'NVDA',date:'2026-10-15',quand:'apres'},{s
 await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{
   const u=new URL(r.request().url()),q=u.searchParams.get('q');
   if((/\/api\/taux/.test(u.pathname)&&tauxKO)||(/\/api\/agenda/.test(u.pathname)&&agendaKO))return r.fulfill({status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'});
-  const body=/\/api\/fil/.test(u.pathname)?fil():/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?(q==='fed'?fed.corps:q==='histo'?(u.searchParams.get('p')==='5A'?histo5.corps:histo1.corps):ob.corps)
+  const body=/\/api\/fil/.test(u.pathname)?fil(u.searchParams.get('fr')==='1'):/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?(q==='fed'?fed.corps:q==='histo'?(u.searchParams.get('p')==='5A'?histo5.corps:histo1.corps):ob.corps)
     :q==='niveaux'?niveaux:q==='resultats'?resultats:cotes;
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
 });
@@ -533,6 +555,29 @@ await p.fill('#mt-mot','yuan');await p.press('#mt-mot','Enter');await p.waitForT
 const f2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,m:document.querySelectorAll('.mt-fil mark').length,mots:JSON.parse(localStorage.getItem('jd-mt')).mots}));
 ok(f2.n===1&&f2.m===1&&f2.mots[0]==='yuan','« Mes mots » : le titre ressort surligné dans la couleur du fil, le mot est gardé');
 await p.click('.mt-b-fil .mt-rail button:has-text("Tout")');
+// ── Le fil en français (bouton « FR ») ──
+const fr0=await p.evaluate(()=>{const b=document.querySelector('.mt-b-fil .mt-fil-fr');return {b:!!b&&b.getAttribute('aria-checked')==='false'&&b.getAttribute('role')==='switch',lib:b&&b.textContent,en:[...document.querySelectorAll('.mt-fil li a')].every(a=>a.getAttribute('lang')==='en'&&!/^FR · /.test(a.textContent))}});
+ok(fr0.b&&/Traduire en français/.test(fr0.lib)&&fr0.en,'le fil en anglais par défaut, interrupteur « '+fr0.lib+' » en tête de la liste');
+await p.click('.mt-b-fil .mt-fil-fr');
+await p.waitForFunction(()=>document.querySelector('.mt-fil li a[lang="fr"]'),null,{timeout:5000}).catch(()=>{});
+const fr1=await p.evaluate(()=>{const A=[...document.querySelectorAll('.mt-fil li a')];return {pressed:document.querySelector('.mt-b-fil .mt-fil-fr').getAttribute('aria-checked'),
+  tous:A.length&&A.every(a=>a.getAttribute('lang')==='fr'&&/^FR · /.test(a.textContent)&&a.getAttribute('data-tip')==='VO : '+a.textContent.slice(5)),
+  src:document.querySelector('.mt-b-fil .mt-src').textContent,pref:JSON.parse(localStorage.getItem('jd-mt')).filFr,rouge:document.querySelectorAll('.mt-fil li.fj-rouge').length,
+  brief:document.querySelector('.mt-b-briefing').textContent,title:document.querySelectorAll('.mt-b-fil [title]').length}});
+ok(fr1.pressed==='true'&&fr1.tous&&fr1.pref===true&&/traduit automatiquement/.test(fr1.src)&&fr1.rouge>0&&!fr1.title,'« Traduire en français » : tout le fil en français, l’original en bulle (« VO : … »), les rouges restent rouges, le choix est gardé');
+ok(!/Trump says new tariffs|Waller/.test(fr1.brief)||/FR · /.test(fr1.brief),'le briefing cite le titre important en français');
+// Le service de traduction muet : les titres restent en anglais, la salle le dit.
+filTrKo=true;
+await p.evaluate(()=>{MT.fil.fr={};mtFilFr();mtFilFr()});
+await p.waitForFunction(()=>/traduction indisponible/.test((document.querySelector('.mt-b-fil .mt-src')||{}).textContent||''),null,{timeout:5000}).catch(()=>{});
+const fr2=await p.evaluate(()=>({src:document.querySelector('.mt-b-fil .mt-src').textContent,en:[...document.querySelectorAll('.mt-fil li a')].every(a=>a.getAttribute('lang')==='en')}));
+ok(/traduction indisponible, titres en anglais/.test(fr2.src)&&fr2.en,'traduction muette : le fil reste en anglais et le dit');
+filTrKo=false;
+await p.evaluate(()=>mtFil());await p.waitForFunction(()=>document.querySelector('.mt-fil li a[lang="fr"]'),null,{timeout:5000}).catch(()=>{});
+await p.screenshot({path:S+'shots/mt_fil_fr_'+W+'.png',clip:await p.locator('.mt-b-fil').boundingBox().catch(()=>undefined)||undefined}).catch(()=>{});
+await p.click('.mt-b-fil .mt-fil-fr');await p.waitForTimeout(150);
+const fr3=await p.evaluate(()=>({pressed:document.querySelector('.mt-b-fil .mt-fil-fr').getAttribute('aria-checked'),en:[...document.querySelectorAll('.mt-fil li a')].every(a=>a.getAttribute('lang')==='en'),pref:JSON.parse(localStorage.getItem('jd-mt')).filFr}));
+ok(fr3.pressed==='false'&&fr3.en&&fr3.pref===false,'un second clic : retour à l’anglais (version originale)');
 
 // ── Niveaux, mouvement attendu, poids lourds, briefing ──
 const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].querySelectorAll('li')].map(l=>l.querySelector('code').textContent),
