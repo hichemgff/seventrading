@@ -392,6 +392,50 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   son symbole dans le `<svg>` du module (un `<svg class="jd-sfi">` intérieur à 88 % de la case, `path.jd-sfp` plein), qui
   garde sa classe et sa taille ; une entrée sans équivalent garde son tracé ; l'admin et le monde gardent les leurs. Une
   nouvelle icône : un nom de `JD_SF` dans la table (et dans `NOMS`, puis relancer `symboles.py`, s'il manque).
+- **Les vrais SF Symbols** (demandés par l'utilisateur) : **impossibles sur un site**. La licence d'Apple les réserve aux apps
+  de ses plateformes (images « fournies par le système » des accords Xcode et SDK d'Apple ; un site n'y entre pas), et ce sont
+  des caractères privés que seule la police SF des développeurs sait dessiner : ni Windows, ni Android, ni même un Mac ou un
+  iPhone ordinaire ne les afficherait (des carrés vides). Le jeu de Framework7 (MIT, dessiné pour leur ressembler) reste.
+- **`apple-ui.js`, le socle** (deuxième passe du 13 octobre 2026, captures à l'appui : « le vert n'est pas une couleur
+  d'accent ! le vert doit être représenté que pour du gain ou positif », « la matière certificat, à laisser que pour les cards
+  challenge certificat, ça fait trop sinon », « je veux pas de transparent sur les bougies ou barres de progression », les
+  ronds à crans, les frises et les cartes à liseré « pas au style d'Apple »). Injecté **en tête** du bloc `CPF-JS`
+  (`outils/comparateur/injecte.py`) ; styles `.ap-*` à la fin d'`apple.css` :
+  - `apAnneau(p, {t, ep, w, c, tip, lib})` — **l'anneau d'Activité** : trait épais, bouts ronds, départ à midi, piste opaque
+    `#2C2C2E`, couleur pleine, il se trace à l'arrivée ; `apAnneau([{v, t}, …])` = l'anneau partagé (gagnés / perdus) façon
+    Swift Charts. **Plus aucun anneau à crans, graduations, aiguille, bouton au bout de l'arc, lueur ni bague qui tourne.**
+  - `apJauge(v, max, {note})` (une note sur 10 dans un petit anneau : vert de 7 à 10, orange de 4 à 6, rouge en dessous),
+    `apProg(p, {t, h})` (la piste d'Apple : capsule opaque, part faite pleine), `apBarres(L, {w, h, gap, max, r})` (barres pleines
+    aux coins arrondis autour d'une ligne de zéro en filet plein ; un zéro = un petit trait orange), `apSpark(L, {w, h, base})`
+    (la petite courbe de la Bourse : trait plein, ligne de départ en filet), `apTon(x)`.
+  - Tons : `.ap-t-pos` (un gain, `#30D158`), `.ap-t-neg` (une perte, `#FF453A`), `.ap-t-ora` (équilibre, retard, `#FF9F43`),
+    `.ap-t-neu` (ni gain ni perte, le gris d'Apple `#8E8E93`), `.ap-t-bl`.
+  - **La liste des Réglages d'iOS** : `.ap-gr` > `.ap-gr-t` (titre), `.ap-gr-b` (le bloc) > `.ap-li` (`.ap-tu` tuile grise de
+    30 px au symbole blanc, `.ap-li-t` avec `<b>` / `<em>`, `.ap-li-v` la valeur, `.ap-li-ch` le chevron ; séparateur fin à 60 px),
+    `.ap-gr-p` (la note) ; **la pastille** `.ap-badge` (capsule `#2C2C2E`) ; **la page de calendrier** `.ap-date`.
+- **Les règles du style Apple** (elles priment sur les choix plus anciens qui les contredisent, ci-dessous) :
+  - **Le vert `#30D158` ne dit qu'un gain ou une valeur positive** (montant, %, barre, point, courbe d'un gain ; la progression
+    d'un compte en gain ou d'un objectif atteint ; « Validé », « Payé ») — **jamais un accent** : ni point d'état (« en direct »,
+    « à jour »), ni icône, ni bordure, liseré, lueur, anneau autour d'un logo, tuile d'icône, fond de pastille / case / carte, ni
+    couleur de phase (Financé n'est plus vert, Live plus violet en accent). Le rouge `#FF453A` de même pour une perte ;
+    l'orange pour l'équilibre et le retard ; l'or pour la marque et l'action principale ; **tout le reste aux couleurs de libellé
+    d'Apple** (blanc, `rgba(235,235,245,.6)`, gris opaques `#1C1C1E` / `#2C2C2E` / `#3A3A3C`, gris système `#8E8E93`).
+    Une couleur d'identité (rubrique, firme) ne va plus sur une bordure : au plus dans une tuile d'icône.
+  - **Les cartes** : le verre sombre, sans liseré coloré, sans lueur de coin, sans bordure verte / rouge, **sans mot géant ni
+    numéro en filigrane à l'intérieur** (le mot géant reste permis une fois par page, dans le pupitre du haut), sans pointillés
+    (sauf une zone de dépôt), sans hachures, sans décor qui tourne, respire ou balaie.
+  - **La matière certificat** (fond noir, lueur verte dans le coin, liseré vert) : **seulement** les cartes certificat de la
+    vitrine (`.a2-ce`) et la fenêtre du certificat (`#vc-ov`). `apple.css` rend neutres `--vc-f`, `--vc-b`, `--rc-*`, `--cg-*`,
+    `--cr-*` partout ailleurs, `--ve` / `--ve-t` (liserés, bords) = filet blanc à 10 %, `--ve-p` (points, icônes) = `#8E8E93`,
+    `--ve-an` / `--re-an` (anneaux) = le vert / le rouge pleins ; le mode boss (`.acc-boss`) garde son vert.
+  - **Graphiques et jauges pleins, jamais translucides** : barres, bougies, pistes, anneaux, traits ; pistes opaques `#2C2C2E` ;
+    « rien » = pas de barre (ou un trait gris), jamais une barre vide en contour ou en pointillés.
+  - **La bande défilante** façon Bourse : logos sans anneau de couleur, petites courbes pleines, séparateur gris.
+  - Restent tels quels (choix de l'utilisateur) : la médaille E des comptes (sans le taureau), la porte du coffre, la vitrine des
+    certificats, le graphique « cours et volume », le mode boss, les interrupteurs verts d'iOS, la coche verte d'une règle tenue.
+  - **Le contrôle `apple.mjs`** (`node apple.mjs 1440 900 [seul=vue,…] [cat=…] [detail]`) : vue par vue, ce qui sort encore du
+    style — `accent` (vert / rouge hors d'un gain / d'une perte), `certificat` (lueur), `liseré`, `crans`, `translucide`,
+    `filigrane`, `icone` (icône au trait qui n'est pas un symbole) ; détail dans `shots/apple.json`.
 
 ## La Communauté (dans `index.html`, hors couche v2)
 
@@ -2067,6 +2111,10 @@ ce vert. Seul Before 30 (espace de Hichem) garde ses couleurs. Ne plus introduir
 
 ### Le vert du certificat, partout (`outils/couleurs/vert.css`)
 
+**Remplacé en partie par le style Apple (13 octobre 2026, voir « Le style Apple ») :** la matière certificat ne reste qu'aux cartes
+certificat (`.a2-ce`, `#vc-ov`) et le vert ne dit plus qu'un gain — `apple.css` neutralise les variables de ce fichier partout
+ailleurs. Ce qui suit décrit `vert.css` tel qu'il est écrit (ses sélecteurs servent encore à forcer les couleurs pleines).
+
 Choix de l'utilisateur, en trois temps (« remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette
 couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » et
 « arrête de mettre en accent le blanc… breakeven orange… le rond en vert comme j'aime ») :
@@ -2527,6 +2575,7 @@ node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, b
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
+node apple.mjs 1440 900   # le style Apple, vue par vue : vert / rouge en accent, matière certificat hors des certificats, liserés, crans, marques translucides, filigranes, icônes au trait (seul=vue,… cat=… detail)
 node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS : le vert #30D158 et le rouge #FF453A d'Apple, et leurs teintes de survol) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```

@@ -463,3 +463,16 @@ html.v2 :is(.ap-date,#ap#ap#ap#ap){display:inline-flex;flex:0 0 auto;flex-direct
 html.v2 :is(.ap-date,#ap#ap#ap#ap) i{font-style:normal;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:rgba(235,235,245,.6)}
 html.v2 :is(.ap-date,#ap#ap#ap#ap) b{font-size:21px;font-weight:600;letter-spacing:-.02em;color:#FFFFFF;margin:2px 0 1px;font-variant-numeric:tabular-nums}
 html.v2 :is(.ap-date,#ap#ap#ap#ap) em{font-style:normal;font-size:10.5px;color:rgba(235,235,245,.6)}
+
+/* ─── la bande défilante, façon Bourse d'Apple : logos sans anneau de couleur, petites courbes pleines, aucun accent ─── */
+html.v2 :is(.v2-tk .v7-firme.logo,#ap#ap#ap#ap){box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important;border:0!important}
+html.v2 :is(.v2-tk-seau,.v2-tk.net.up .v2-tk-seau,.v2-tk.net.down .v2-tk-seau,#ap#ap#ap#ap){background:#1C1C1E!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important;border:0!important}
+html.v2 :is(.v2-tk-ph,#ap#ap#ap#ap){background:#636366!important;box-shadow:none!important}
+html.v2 :is(.v2-tk,#ap#ap#ap#ap)::after{background:rgba(235,235,245,.22)!important;width:3px!important;height:3px!important;margin-top:-1.5px!important;border-radius:50%;transform:none!important}
+html.v2 :is(.v2-tk:hover,#ap#ap#ap#ap){background:rgba(255,255,255,.05)!important}
+html.v2 :is(.v2-tk:hover b,#ap#ap#ap#ap){color:#FFFFFF!important}
+html.v2 :is(.v2-tk-sp,#ap#ap#ap#ap){opacity:1!important}
+html.v2 :is(.v2-tk-sp,#ap#ap#ap#ap) polyline{stroke:#8E8E93!important;stroke-width:1.5!important;opacity:1!important}
+html.v2 :is(.v2-tk-sp.up,#ap#ap#ap#ap) polyline{stroke:#30D158!important}
+html.v2 :is(.v2-tk-sp.down,#ap#ap#ap#ap) polyline{stroke:#FF453A!important}
+html.v2 :is(.v2-tk-p.down,#ap#ap#ap#ap){color:#FF453A!important}
