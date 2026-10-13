@@ -969,7 +969,8 @@ masqué et la ligne du briefing qui y mène ; tout en découle (`--mt-ct` texte 
 haut, lueur dans le coin, tuile de l'icône, titres des sous-parties, poignée, coins de redimensionnement, barre de
 défilement, pointillés de Personnaliser, onglet choisi dans l'en-tête. Palette : **briefing argent `#DCDFE5`** (30 %),
 **chrono violet `#A852F1`** (68 %), **comptes magenta `#FD6CD4`** (47 %), **discipline lavande `#C2B5FD`** (37 %), **fil
-orange `#F87103`** (52 %), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **poids lourds bleu
+orange `#F87103`** (52 %), **niveaux azur `#74B2F8`** (42 %), **mouvement rose `#FDBDD7`** (33 %), **taux vieux rose framboise
+`#A96A82`** (68 % ; la dernière teinte libre : ΔE ≥ 19 avec tous les blocs et le rouge), **poids lourds bleu
 `#4F76E2`** (68 %), **carte acier `#8990A3`** (54 %) — CIEDE2000 ≥ 18 entre deux blocs (OKLab ≥ 0,09), aucun voisin de la
 disposition par défaut sous 18 ; ni vert des gains, ni rouge des pertes, ni ambre / or, ni turquoise ; teintes à ≥ 4,5:1
 sur la plaque, contours réglés bloc par bloc à ~3,1:1. Le texte courant reste blanc / gris ; les états gardent leurs
@@ -982,8 +983,10 @@ hausse ») ; corps 13,5, méta 12, étiquettes 11,5, chiffres Geist alignés, es
 `.mt-st` titrées dans la couleur du bloc avec un filet, séparées par des filets fins (plus de cartes dans les cartes) ;
 chaque bloc est un conteneur (`container-type`, `mtb`) : son contenu suit **sa** largeur (comptes en 2 × 2 sous 440 px,
 niveaux côte à côte dès 600, colonnes du tableau qui se retirent). Disposition par défaut (`MT_DEF`, Rétablir) : Mur =
-le briefing en bandeau sur toute la largeur, puis chrono + niveaux | comptes + discipline + mouvement | fil + poids lourds
-+ carte ; Colonne = chrono, briefing, comptes, discipline, fil, niveaux, mouvement (poids lourds et carte masqués).
+le briefing en bandeau sur toute la largeur, puis chrono (et son calendrier) + niveaux + mouvement | comptes + discipline +
+poids lourds | fil + taux + carte ; Colonne = chrono, briefing, comptes, discipline, fil, taux, niveaux, mouvement (poids
+lourds et carte masqués). **Piège** : la couche v2 neutralise les `box-shadow` dans la salle (`none` partout) — un repère
+visuel (barre, anneau, cadre) passe par une bordure ou un pseudo-élément, jamais par une ombre.
 Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** — une vraie synthèse : une phrase-titre neutre (le jour, les
 annonces fortes, le mouvement attendu) puis les **cinq choses qui comptent maintenant** (`mtB_briefing`, de la plus
 pressante à la moins pressante — chrono, comptes à mettre à plat / drawdown le plus court / flat proche, discipline
@@ -995,15 +998,35 @@ imminent, tombé ; plusieurs annonces de la même minute ensemble ; glose franç
 l'annonce, le compte à rebours géant (blanc, ambre, rouge ; taille en `cqi`), les prévisions en petit tableau, **la règle
 news de chaque firme** pour les comptes en séance (`mtNewsDe` lit le `news` du comparateur, « sois flat de 14:28 à 14:32
 (±2 min) ») ; **le chiffre qui tombe** lu dans le fil (`mtResultat` : « Actual … (Forecast …, Previous …) », au-dessus /
-en dessous / conforme) ; puis « Aujourd'hui » et « Ensuite » en **tableau aligné** (heure, pastille d'impact, annonce et
-glose, chiffres à droite — Réel n'apparaît qu'une fois une annonce du jour tombée, `.avec-reel` ; les annonces visées en
-une seule bande) ; **tes comptes en séance** (choisis par le trader, `pref.comptes`, tous les
-actifs par défaut : premier flat et comptes à mettre à plat en deux lignes `.mt-ln`, puis un compte par sous-partie —
-heure de flat de la firme `mtFlat`, ramenée à New York pour suivre les changements d'heure, et une bande de quatre
-instruments à filets : drawdown restant `ddEtat`, perte max du jour, taille max, news ; règle de scalping) ; **ta
-discipline** (`mtDscEtat`, partagé avec le briefing : les règles du jour de la Discipline, `riskItems`, cochées ici →
-`mtCocher` → bilan du soir ; frise des sessions en gris et des horaires du trader dans la couleur du bloc, avec
-« maintenant ») ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
+en dessous / conforme ; le titre commence par le pays de la devise, `MT_PAYS` : « US », « UK », « Canada »…) ; puis
+**le calendrier Forex Factory complet, jour par jour** (demande de l'utilisateur ; `mtCalHTML`, il remplace « Aujourd'hui »
+et « Ensuite ») : toutes devises, tous impacts (fort, moyen, faible, férié) de la semaine — et de la suivante quand Forex
+Factory la publie ; au-delà, les quinze jours suivants qui ont une grande annonce de `MACRO_CAL` (« calendrier Minotor ») ;
+les jours de la semaine choisie en pastilles L M M J V avec la date (`mtCalJours` : un samedi / dimanche seulement s'il a
+des annonces avec tes filtres), un point rouge par annonce forte, aujourd'hui par défaut (`MT.cal.jour`, remis à zéro à
+l'ouverture), ‹ › et le clavier (← →, Début, Fin ; `role=tablist`) ; **Filtres** (bouton qui résume « USD · tous impacts »,
+panneau de pastilles Impact et Devises — USD par défaut, « Toutes », la dernière retirée = toutes ; `pref.cal = {dev, imp}`,
+`mtCalPropre` ; Échap le ferme) ; la liste en tableau aligné (heure de Paris, impact, devise en code, annonce et glose
+française — `MT_GLOSE` couvre aussi les annonces faibles et les autres banques centrales —, Réel / Prévu / Préc. ; Réel
+seulement quand un chiffre est tombé ou qu'une annonce de la dernière demi-heure attend le sien), le filet **« Maintenant »**
+entre le passé (éteint) et le reste, la **prochaine annonce** (et celles de la même minute) en avant avec son compte à
+rebours sur la première ligne ; jour vide : « N annonces masquées par tes filtres · Tout afficher », « Voir lundi ». Un bloc
+redessiné rend le focus à l'élément qu'il avait (`data-mf`). **Tes comptes en séance** (choisis par le trader,
+`pref.comptes`, tous les actifs par défaut : premier flat et comptes à mettre à plat en deux lignes `.mt-ln`) **en menus
+déroulants par groupe** (demande de l'utilisateur ; `mtGroupes` : les groupes linkés `data.liens` d'abord, puis les autres
+comptes réunis par prop firm ; un compte seul de sa firme reste à part, « À part ») : en-tête `button.mt-gr-h`
+(`aria-expanded`, `aria-controls`, Entrée / Espace) avec les logos empilés, le nom (chaîne pour un groupe linké), le
+nombre de comptes et la phase, et **le résumé qui sert en séance** (`mtResumeG` : drawdown le plus court avec sa barre,
+flat le plus proche et son compte à rebours, règle news la plus stricte, perte max la plus basse, taille) ; déplié, **une
+ligne compacte par compte** (`mtCompteHTML` : nom, phase, heure de flat de la firme `mtFlat` ramenée à New York, puis
+drawdown restant `ddEtat`, perte max, taille max, news — le détail en bulle `data-tip` —, règle de scalping, « Ton plan ») ;
+ouvert / fermé gardé dans `pref.ouv` (`c|lk:id`, `c|f:apex` ; sans réglage, ouverts quand le bloc en a deux au plus),
+« Tout déplier / replier ». **Ta discipline** (`mtDscEtat`, partagé avec le briefing : les règles du jour de la Discipline,
+`riskItems`, cochées ici → `mtCocher` → bilan du soir ; frise des sessions en gris et des horaires du trader dans la
+couleur du bloc, avec « maintenant ») : « Pour tous les comptes » comme avant, puis **un menu déroulant par groupe de
+comptes** (mêmes groupes, `pref.ouv` `d|…`) où la même règle des comptes du groupe ne fait qu'une ligne « ×N » (bulle :
+les comptes) : un clic la coche sur tous (`mtCocher([clés])`), à moitié cochée = `aria-checked="mixed"` ; les comptes seuls
+gardent leur liste titrée ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
 **important = rouge chez FinancialJuice, et seulement lui** (choix de l'utilisateur : plus de mots-clés devinés) — `api/fil`
 lit leur niveau (`r:1`), la ligne prend un **fond rouge plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale
 `.rouge`), gardé par titre dans `MT.fil.rouges` ; trait blanc et « Donnée US » = chiffre américain, nouveau titre qui
@@ -1011,17 +1034,42 @@ s'allume) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plu
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
 Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
-`NASDAQ100`). Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
+`NASDAQ100`) ; **les taux américains** (`mtB_taux`, demande de l'utilisateur ; Fed et obligations côte à côte dès 700 px) —
+**la Fed** : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
+l'issue la plus probable en grand et hier, baisse / statu quo / hausse en barre neutre (gris bleuté, blanc, couleur du bloc :
+une baisse n'est ni un gain ni une perte), la distribution par fourchette (« actuelle » marquée, écart avec hier en points),
+**la trajectoire attendue** (marches du taux implicite sur la bande de la fourchette, puis réunion par réunion : taux
+attendu, écart depuis aujourd'hui en pb, issue la plus probable), et la mention **« Estimation Minotor d'après les contrats
+fed funds (méthode FedWatch) »** — pas l'outil du CME ; **les obligations US** : 2, 10 et 30 ans, variation en points de base
+depuis la clôture d'avant (▲ / ▼, neutre), courbe du jour au pas de 15 min avec la clôture d'avant en pointillé, pentes 2 – 10
+et 10 – 30 ans (« se pentifie » / « s'aplatit », **courbe inversée** en ambre), petite courbe des taux (maintenant et la
+veille), retard dit (« différé ~N min », « marché fermé · dernière séance ven. 9 oct. », « clôture du Trésor »). Pastille :
+« Fed 28 oct. · 14 j 5 h ». Le briefing cite la Fed quand la réunion approche, le 10 ans quand il bouge, l'inversion
+(`mtTauxBrief`). Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
 visible partout ; mouvement réduit : rien ne bouge.
 **Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
 officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
 donne un jeton `info`, gardé 20 min, puis `live.financialjuice.com/FJService.asmx/Startup` rend leurs 20 derniers titres avec
 `Level` (`active` / `active-critical` = le fond #b80101 de leur site) et `Breaking` → `r:1`, `rg` = rouge lu ; le RSS ne le
 dit pas), `api/agenda.js`
-(calendrier de la semaine de Forex Factory, CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 / 14 h de New York),
+(calendriers JSON de la semaine et de la suivante de Forex Factory — la suivante n'existe qu'en fin de semaine, sinon 404 ;
+`evts` = fort, moyen, fériés de toutes les devises, comme avant pour le chrono, l'assistant et l'équation ; `faibles` = le
+reste ; `sem` = les semaines couvertes ; Forex Factory ne donne pas le réel ; CDN 30 min ; secours : `MACRO_CAL` à 8 h 30 /
+14 h de New York), `api/taux.js` (`q=fed`, CDN 5 min : quinze contrats fed funds `ZQ…CBT` de Yahoo, taux implicite = 100 −
+prix, la fourchette et le taux effectif de la Fed de New York (sinon FRED), les dates du FOMC lues sur sa page officielle
+— gardées un jour, secours `FOMC_SECOURS` relu le 12 octobre 2026 — ; méthode FedWatch : un mois sans réunion donne le
+taux de départ et d'arrivée, un mois de réunion (décision le jour d) : taux du mois = d/N × départ + (N − d)/N × arrivée,
+l'arrivée = le mois suivant s'il n'a pas de réunion, puis l'arbre en crans de 25 pb (`fedwatch`, `chaine`, `arbre`), la
+veille avec les clôtures d'avant ; `q=oblig`, CDN 60 s : les séries des graphiques de MarketWatch — non documentées, jeton
+public de leurs pages : vérifier leurs conditions avant d'ouvrir à tous —, séance close à 17 h à New York ; sinon Yahoo
+`^TNX` / `^TYX` et la courbe du Trésor pour le 2 ans ; en dernier recours la courbe du Trésor (clôtures) ; CNBC refuse les
+appels serveur (403)),
 `api/marche.js` (`q=cotes` 30 s, `q=niveaux` 2 min — même source que `api/bougies.js`, ~10 min de retard sur les
 futures —, `q=resultats` 6 h, calendrier de Nasdaq). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844).
+(lignes à part, après tous les modules). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+`api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
+York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
+2026 et 2027 de la page du FOMC).
 **L'assistant** (`outils/trading/assistant.js` et `assistant.css`, injectés juste après `trading.*` ; état `MTA` ; chaque
 seconde `mtSeconde` → `mtVeiller`) — demande de l'utilisateur : « l'assistant personnel numéro 1 des traders », un effet
 wow, **tout visuel** (ni son ni vibration) :
@@ -2286,7 +2334,7 @@ node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : une couleur par bloc (9 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), bloc des taux (Fed, trajectoire, obligations, pentes, inversion, sources muettes), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (portiques, totems, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée, missions (lues dans les données, jamais le risque, mission du monde au portique), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), défis (portes, record publié, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, ville moderne (parcelles plates, pièces, façades, tours, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, lampadaires qui éclairent, pluie), circulation, voitures et motos (vrais modèles garés, conduire, jamais dans l'eau, descendre, vues par les autres), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), bateaux (vrais modèles, à flot ; prendre la barre, ni fond ni pont, lâcher la barre), circulation à droite (garées dans le sens de la marche, motos sur leur béquille, PNJ au volant et en selle, roues, doubler un véhicule laissé sur la chaussée sans le toucher), vrais personnages (allures, salut, portraits, corps et teint), skins, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
