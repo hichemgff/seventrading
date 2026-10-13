@@ -192,7 +192,7 @@ function kalCourbeHTML(k,J){
   var X=function(d){return (d-1)/Math.max(1,nb-1)*592+4}, Y=function(v){return 10+(hi-v)/sp*100};
   var lig=P.map(function(p,i){return (i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' ');
   var y0=Y(0).toFixed(1), aire=lig+' L'+X(P[P.length-1].d).toFixed(1)+' '+y0+' L'+X(1).toFixed(1)+' '+y0+' Z';
-  var pos=cum>=0, id='kalc'+(++KAL_UID), c=pos?'75,224,138':'242,85,90', L=P[P.length-1];
+  var pos=cum>=0, id='kalc'+(++KAL_UID), c=pos?'48,209,88':'255,69,58', L=P[P.length-1];
   return '<div class="kal-v-c"><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1">'
     +'<stop offset="0" stop-color="rgb('+c+')" stop-opacity=".35"/><stop offset="1" stop-color="rgb('+c+')" stop-opacity="0"/></linearGradient></defs>'
     +'<line x1="0" y1="'+y0+'" x2="600" y2="'+y0+'" class="z"/><path d="'+aire+'" fill="url(#'+id+')" class="aire"/>'

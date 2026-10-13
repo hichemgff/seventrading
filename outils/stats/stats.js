@@ -11,7 +11,7 @@
    (les 30 jours d'avant, le mois d'avant à la même date…).
    Les montants d'argent se lisent sur toutes les copies des trades (D.Tc) ;
    les comportements sur les décisions (D.T) : une copie par groupe linké.
-   Couleurs : le vert pâle (#4BE08A) seulement pour les chiffres et le texte ; les éléments (anneaux,
+   Couleurs : le vert plein (#30D158, le vert d'Apple) seulement pour les chiffres et le texte ; les éléments (anneaux,
    barres, traits, points) au vert profond du certificat ; le rouge des pertes ; l'orange du zéro ;
    jamais de blanc en accent, pas d'or plein (un seul repère d'or : la meilleure colonne).
    Rien n'est prédit : aucun Monte Carlo, aucune chance de passer. */

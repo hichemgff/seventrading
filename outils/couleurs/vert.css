@@ -1,29 +1,29 @@
 /* ══ Le vert de la carte certificat, partout (choix de l'utilisateur) ══
    « Remplace tout le vert du site que j'aime pas, laisse que les chiffres dans cette couleur, le reste avec le vert que
-   j'aime » puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » : le vert pâle (#4BE08A) ne reste
-   que sur les chiffres et le texte ; les éléments (liserés, traits, anneaux, crans, points, segments) prennent le vert
-   profond du liseré de la carte certificat (#2FCB6E à 45–85 %, --ve…) ; tout ce qui avait un fond vert —
-   aplat, voile délavé, dégradé, barre pleine — prend l'une de ces matières :
+   j'aime » puis « le vert pâle c'est que pour les chiffres, pas les autres éléments » : le vert plein (#30D158, le vert
+   d'Apple, autrefois un vert pâle à part) ne reste que sur les chiffres et le texte ; les éléments (liserés, traits,
+   anneaux, crans, points, segments) prennent le vert profond du liseré de la carte certificat (le même à 45–85 %, --ve…) ;
+   tout ce qui avait un fond vert — aplat, voile délavé, dégradé, barre pleine — prend l'une de ces matières :
    - la carte certificat (cartes, cases, pastilles, étiquettes, tuiles d'icône) : fond noir, lueur verte dans le coin,
      liseré vert net ;
    - les graphiques — barres, jauges, curseurs, barres fendues, code-barres — en COULEUR PLEINE (choix de l'utilisateur :
-     « je ne veux plus d'effet transparent sur les curseurs, courbes, graphiques ») : vert --ch-v #22A55C, rouge --ch-r
-     #E0474E (les couleurs des bougies du graphique de la séance), sans trait autour ni fond translucide ;
-   - les courbes : un trait plein et épais (--ch-lv #2FCB6E au-dessus de zéro, --ch-lr #F2555A en dessous), sans aire ;
+     « je ne veux plus d'effet transparent sur les curseurs, courbes, graphiques ») : vert --ch-v #30D158, rouge --ch-r
+     #FF453A (les couleurs des bougies du graphique de la séance), sans trait autour ni fond translucide ;
+   - les courbes : un trait plein et épais (--ch-lv #30D158 au-dessus de zéro, --ch-lr #FF453A en dessous), sans aire ;
    - le trait net (points, repères, traits de moins de 5 px) : le vert profond, plus dense (--ve-p).
-   Le rouge des pertes suit la même règle (#FF8A8E / #F2555A). Injecté en tout dernier par outils/comparateur/injecte.py.
+   Le rouge des pertes suit la même règle (le rouge d'Apple #FF453A). Injecté en tout dernier par outils/comparateur/injecte.py.
    Chaque règle passe par :is(…, #vc#vc#vc#vc) : la spécificité de quatre identifiants (le sélecteur fantôme ne vise
    rien) l'emporte sur celles des modules, même en !important. Test : outils/tests/vert.mjs (et « rouge »). */
 html.v2{
-  --vc-f:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
-  --ve:rgba(47,203,110,.45);--ve-t:rgba(47,203,110,.45);--ve-an:url(#jd-an-v) #1A7842;--re-an:url(#jd-an-r) #A3343A;--ve-p:rgba(47,203,110,.55);--ve-l:drop-shadow(0 0 5px rgba(47,203,110,.22));
+  --vc-f:radial-gradient(120% 100% at 0 0,rgba(48,209,88,.17),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%);
+  --ve:rgba(48,209,88,.45);--ve-t:rgba(48,209,88,.45);--ve-an:url(#jd-an-v) #1C7B34;--re-an:url(#jd-an-r) #9E2B24;--ve-p:rgba(48,209,88,.55);--ve-l:drop-shadow(0 0 5px rgba(48,209,88,.22));
   --vc-b:var(--ve);
-  --rc-f:radial-gradient(120% 100% at 0 0,rgba(242,85,90,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
-  --rc-b:rgba(255,138,142,.5);
-  --ch-v:#22A55C;--ch-r:#E0474E;--ch-o:#FF9F43;--ch-lv:#2FCB6E;--ch-lr:#F2555A;--ch-v2:#2FCB6E;--ch-r2:#F2555A;
+  --rc-f:radial-gradient(120% 100% at 0 0,rgba(255,69,58,.17),transparent 62%),linear-gradient(160deg,#1a1415,#0e0e0f 72%);
+  --rc-b:rgba(255,69,58,.5);
+  --ch-v:#30D158;--ch-r:#FF453A;--ch-o:#FF9F43;--ch-lv:#30D158;--ch-lr:#FF453A;--ch-v2:#30D158;--ch-r2:#FF453A;
   --vb-f:var(--ch-v);--vb-t:transparent;
   --rb-f:var(--ch-r);--rb-t:transparent;
-  --v-net:var(--ve-p);--r-net:#F2555A;--v-txt:#4BE08A;--r-txt:#FF8A8E}
+  --v-net:var(--ve-p);--r-net:#FF453A;--v-txt:#30D158;--r-txt:#FF453A}
 
 /* ── 1. La carte certificat : pastilles, étiquettes, cases, tuiles (sans bordure : liseré en anneau intérieur) ── */
 html.v2 :is(
@@ -71,7 +71,7 @@ html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
   #kal-p .kal-p-net.neg,.cpt-bd.ko,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame,#cp-g .cp-stp.crame.lie
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:none!important}
-html.v2 :is(#kal-p .kal-p-net.neg b,.cpt-bd.ko .cpt-bd-i,.cpf-pill.bad,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame
+html.v2 :is(#kal-p .kal-p-net.neg b,.cpt-bd.ko .cpt-bd-i,.cpt-bd.ko .cpt-bd-d,.cpf-pill.bad,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* la bascule Dépenses / Payouts du centre d'ajout */
 html.v2 :is(.cpa:not(.pay) .cpa-mode button.on
@@ -151,7 +151,7 @@ html.v2 :is(.cpt-salle.t-nul .cpt-s-live,.cp-hero.nul .cp-s-live,#modal-hero.t-n
 html.v2 :is(.cpt-salle.t-nul .cpt-s-live,#modal-hero.t-nul .cpt-s-live
 ,#vc#vc#vc#vc)::after{border-color:#FF9F43!important}
 html.v2 :is(.cpt-salle.t-neg .cpt-s-live,.kal-salle.neg .kal-s-live,.cp-hero.neg .cp-s-live,#modal-hero.t-neg .cpt-s-live
-,#vc#vc#vc#vc){background:#F2555A!important}
+,#vc#vc#vc#vc){background:#FF453A!important}
 html.v2 :is(.cpt-fh-lab .cpt-s-live
 ,#vc#vc#vc#vc){background:var(--c2,var(--c))!important}
 /* les étapes du parcours (fiche) : un rond noir cerclé de vert, un point net au centre */
@@ -160,11 +160,11 @@ html.v2 :is(.cpt-pc-n.ok i
 
 /* ── 4. Les cases : calendrier, Discipline, Objectifs, légendes ── */
 html.v2 :is(.kal-j.pos
-,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(47,203,110,calc(.05 + var(--i,0)*.17)),transparent 66%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;
-  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(47,203,110,calc(.28 + var(--i,0)*.17))!important}
+,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(48,209,88,calc(.05 + var(--i,0)*.17)),transparent 66%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;
+  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(48,209,88,calc(.28 + var(--i,0)*.17))!important}
 html.v2 :is(.kal-j.neg
-,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(242,85,90,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#1a1415,#0e0e0f 72%)!important;
-  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(255,138,142,calc(.26 + var(--i,0)*.5))!important}
+,#vc#vc#vc#vc){--fond:radial-gradient(130% 110% at 0 0,rgba(255,69,58,calc(.06 + var(--i,0)*.28)),transparent 66%),linear-gradient(160deg,#1a1415,#0e0e0f 72%)!important;
+  background:var(--spot,linear-gradient(transparent,transparent)),var(--fond)!important;border-color:rgba(255,69,58,calc(.26 + var(--i,0)*.5))!important}
 html.v2 :is(.kal-j.pos .kal-j-pl,.kal-j.pos .kal-j-v,.kal-j.pos b
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 html.v2 :is(.kal-j.neg .kal-j-pl,.kal-j.neg .kal-j-v,.kal-j.neg b
@@ -178,7 +178,7 @@ html.v2 :is(.kal-code i.z
 ,#vc#vc#vc#vc)::before{top:calc(50% - 2px);height:4px;background:var(--ch-o)!important;box-shadow:none!important}
 /* la lueur qui monte du bas d'un jour : un souffle qui s'éteint vers le haut */
 html.v2 :is(.kal-j-niv
-,#vc#vc#vc#vc){background:linear-gradient(0deg,rgba(var(--c2,47,203,110),.2),transparent)!important;opacity:1!important}
+,#vc#vc#vc#vc){background:linear-gradient(0deg,rgba(var(--c2,48,209,88),.2),transparent)!important;opacity:1!important}
 html.v2 :is(.kal-leg i.pos
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important}
 html.v2 :is(.kal-leg i.neg
@@ -188,11 +188,11 @@ html.v2 :is(.kal-s-fond .sol
 ,#vc#vc#vc#vc){opacity:.6!important}
 /* la Discipline : les jours tenus (40 %, 70 %, 100 %) en certificat de plus en plus franc, le jour raté en rouge */
 html.v2 :is(.dsc-leg i.p40,#dsc .dsc-j.p40
-,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.12),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.3)!important}
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(48,209,88,.12),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1px rgba(48,209,88,.3)!important}
 html.v2 :is(.dsc-leg i.p70,#dsc .dsc-j.p70
-,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.2),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1px rgba(47,203,110,.5)!important}
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(48,209,88,.2),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1px rgba(48,209,88,.5)!important}
 html.v2 :is(.dsc-leg i.p100,#dsc .dsc-j.p100
-,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(47,203,110,.3),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
+,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(48,209,88,.3),transparent 62%),linear-gradient(160deg,#141a16,#0e0e0f 72%)!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 html.v2 :is(#dsc .dsc-j.p100 span,#dsc .dsc-j.p70 span
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 html.v2 :is(.dsc-leg i.p0,#dsc .dsc-j.p0
@@ -228,13 +228,13 @@ html.v2 :is(.ch-svg g.ch-bar[fill*="chI"] *,.ch-svg g.ch-bar[fill*="chI"]
 ,#vc#vc#vc#vc){fill:var(--ch-v)!important;stroke:none!important}
 html.v2 :is(.ch-svg g.ch-bar[fill*="chO"] *,.ch-svg g.ch-bar[fill*="chO"]
 ,#vc#vc#vc#vc){fill:var(--ch-r)!important;stroke:none!important}
-html.v2 :is(.ch-svg .ch-line[stroke="#1C9E5A" i]
+html.v2 :is(.ch-svg .ch-line[stroke="#248A3D" i]
 ,#vc#vc#vc#vc){stroke:var(--ch-lv)!important;stroke-width:2.5px!important}
 html.v2 :is(.ch-svg .ch-area
 ,#vc#vc#vc#vc){display:none!important}
-html.v2 :is(.ch-legend i[style*="#1C9E5A" i]:not(.ln),.ch-legend i[style*="#2FCB6E" i]:not(.ln)
+html.v2 :is(.ch-legend i[style*="#248A3D" i]:not(.ln),.ch-legend i[style*="#30D158" i]:not(.ln)
 ,#vc#vc#vc#vc){background:var(--ch-v)!important;box-shadow:none!important}
-html.v2 :is(.ch-legend i[style*="#E5484D" i]:not(.ln)
+html.v2 :is(.ch-legend i[style*="#FF453A" i]:not(.ln)
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;box-shadow:none!important}
 /* les aires des courbes du calendrier : plus d'aire translucide ; celles de l'admin (sa salle noir et or) restent */
 html.v2 :is(.kal-v-c svg path.aire
@@ -251,7 +251,7 @@ html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,#acc
 ,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
 /* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
 html.v2 :is(#mt-lance .mt-l-i
-,#vc#vc#vc#vc)::after{background:var(--ve-p)!important;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(47,203,110,.45)!important}
+,#vc#vc#vc#vc)::after{background:var(--ve-p)!important;box-shadow:0 0 0 2px rgba(10,10,12,.95),0 0 10px rgba(48,209,88,.45)!important}
 html.v2 :is(#soc-host .cc-j.auj
 ,#vc#vc#vc#vc)::after{background:var(--v-net)!important}
 html.v2 :is(#eq .eq-cpt .v
@@ -315,7 +315,7 @@ html.v2 :is(.cpt-i-an .v,#acc2 .a2-se-ring .v,#acc2 .a2-st-r .v,.kal-anneau .v,.
   #st2 .st2-cf-rv,#st2 .st2-trt.g .v,#st2 .st2-ring.fi circle.v,#st2 .st2-ring.fi circle.pt,
   .dsc-anneau .arc,.dsc-mi .arc,.obj-anneau:not(.rate) .obj-an .arc,.obj-carte:not(.retard):not(.mal) .obj-ca .arc,.obj-ap-i:not(.mal) .obj-ap-an .arc,
   .dc2-an .v,.emp-an .v,.cpf-zone .cpf-ring.haut .fi,.cpf-zone .cpf-notes .haut .cpx-nt .fi,.cpf-zone .cpx-gp .cpf-rc.libre .fi,
-  .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#2FCB6E" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#2FCB6E" i],.v7-ring circle[stroke="#2FCB6E" i]
+  .cpf-zone .cpx-gp .cpf-rc[style*="--pc:#30D158" i] .fi,.ech3-r .a,svg.tv-don circle[stroke="#30D158" i],.v7-ring circle[stroke="#30D158" i]
 ,#vc#vc#vc#vc){stroke:var(--ve-an)!important;filter:none!important}
 /* les médaillons des repères (accueil) : la bague de crans */
 html.v2 :is(.ech3.plein .ech3-r .k
@@ -326,11 +326,11 @@ html.v2 :is(svg.tv-don circle[stroke="#D4AF37" i]
 /* … et le chiffre au centre porte la couleur */
 html.v2 :is(.cpf-zone .cpf-ring.haut b,.cpf-zone .cpf-notes .haut .cpx-nt b,.dsc-anneau.parfait .dsc-an-c b,.obj-anneau.reussi .obj-an-c b,
   .obj-carte.ok .obj-c-an span,.ech3.plein .ech3-r b
-,#vc#vc#vc#vc){color:#4BE08A!important}
+,#vc#vc#vc#vc){color:#30D158!important}
 html.v2 :is(.cpf-zone .cpf-ring.moyen b,.cpf-zone .cpf-notes .moyen .cpx-nt b
 ,#vc#vc#vc#vc){color:#F0B44C!important}
 html.v2 :is(.cpf-zone .cpf-ring.bas b,.cpf-zone .cpf-notes .bas .cpx-nt b
-,#vc#vc#vc#vc){color:#FF8A8E!important}
+,#vc#vc#vc#vc){color:#FF453A!important}
 
 /* ── 9. Plus de blanc en accent (choix de l'utilisateur : « arrête de mettre en accent le blanc ») : ce qui avance ou
    réussit prend le vert profond du certificat, le zéro et les seuils l'orange, ce qui coûte le rouge, un repère la couleur
@@ -350,7 +350,7 @@ html.v2 :is(.cpx-ddv circle.pt
 ,#vc#vc#vc#vc){fill:var(--ch-lv)!important;stroke:#141416!important;stroke-width:2px}
 /* les pastilles numérotées (frise du financé, lettres du face-à-face) : un disque sombre cerclé de vert profond, le chiffre en vert pâle */
 html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i
-,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#4BE08A!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
+,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#30D158!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 /* étiquettes et compteurs : du verre sombre, texte clair ; le « J-1 » d'une promo qui finit, en orange */
 html.v2 :is(.cpf-zone .bas em,.cpa-tabs em,#dsc-cfg .dsc-ap-gh em
 ,#vc#vc#vc#vc){background:rgba(255,255,255,.07)!important;background-image:none!important;color:#EDEDF0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)!important}
@@ -368,7 +368,7 @@ html.v2 :is(#st2 .st2-pf-leg span.y
 /* les points « en direct » : vert profond dense ; la tête de la barre du boss et le curseur du parcours : pleins,
    cerclés de la plaque (« plus d'effet transparent sur les curseurs ») */
 html.v2 :is(#emp .emp-live
-,#vc#vc#vc#vc){background:var(--ve-p)!important;box-shadow:0 0 8px rgba(47,203,110,.5)!important}
+,#vc#vc#vc#vc){background:var(--ve-p)!important;box-shadow:0 0 8px rgba(48,209,88,.5)!important}
 html.v2 :is(.ab-hp>i.ab-hp-t
 ,#vc#vc#vc#vc){background:var(--ch-lv)!important;box-shadow:0 0 0 2px #141416!important}
 html.v2 :is(.cpt-pc>i.cpt-pc-v
@@ -385,7 +385,7 @@ html.v2 :is(.cp-etat:not(.ok):not(.ko)
 ,#vc#vc#vc#vc){color:#FF9F43!important;background:rgba(255,159,67,.1)!important;box-shadow:inset 0 0 0 1px rgba(255,159,67,.4)!important}
 /* aujourd'hui (calendrier, accueil) et la période choisie (objectifs, Discipline) : le vert profond, plus de disque blanc */
 html.v2 :is(.kal-j.auj
-,#vc#vc#vc#vc)::before{background:conic-gradient(from var(--kal-a),rgba(47,203,110,.55),rgba(47,203,110,.08) 28%,rgba(47,203,110,.08) 72%,rgba(47,203,110,.55))!important}
+,#vc#vc#vc#vc)::before{background:conic-gradient(from var(--kal-a),rgba(48,209,88,.55),rgba(48,209,88,.08) 28%,rgba(48,209,88,.08) 72%,rgba(48,209,88,.55))!important}
 html.v2 :is(.kal-j.auj .kal-j-n
 ,#vc#vc#vc#vc){background:#0E0E10!important;background-image:none!important;color:#F2F2F4!important;box-shadow:inset 0 0 0 1.5px var(--ve-p)!important}
 html.v2 :is(:is(#obj,#obj-acc) .obj-h.sel,#dsc .dsc-j.sel
@@ -448,7 +448,7 @@ html.v2 :is(.cpf-zone .cpx-gp .cpf-pc :is(.ok,.bad)>b .cpx-gi,.cpf-zone .cpx-sty
 html.v2 :is(#eq .eq-cc.on .eq-cc-ok
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--ve-p)!important;color:#F2F2F4!important}
 html.v2 :is(#mt .mt-mo>i
-,#vc#vc#vc#vc){background:var(--v-net)!important;box-shadow:0 0 8px rgba(47,203,110,.45)!important}
+,#vc#vc#vc#vc){background:var(--v-net)!important;box-shadow:0 0 8px rgba(48,209,88,.45)!important}
 html.v2 :is(#eq .eq-cfg-prog li.rec
 ,#vc#vc#vc#vc){--eq-c:rgba(255,255,255,.34)}
 html.v2 :is(.cpg-ph

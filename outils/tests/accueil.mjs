@@ -81,9 +81,9 @@ ok(!tx.ent&&tx.taux.length===2&&tx.taux.every(t=>/\d+ %/.test(t)),'taux en tête
 // Les comptes : une carte par compte, jauge vers l'objectif, filtre par phase
 const c=await p.evaluate(()=>{const A=Object.values(getUserData().accounts).filter(a=>(a.state||'active')==='active');
   return {n:+document.querySelector('#a2-cp-t .a2-n').textContent,att:A.length,cartes:document.querySelectorAll('.a2-ca:not(.plus):not(.ajout)').length,
-    jauges:document.querySelectorAll('.a2-ca .cpt-pst').length,cadrans:document.querySelectorAll('.a2-ca svg.a2-an,.a2-ca .a2-ja').length,courbes:document.querySelectorAll('.a2-ca .cpt-skw').length,plus:!!document.querySelector('.a2-ca.plus'),
+    jauges:document.querySelectorAll('.a2-ca .cpt-md').length,cadrans:document.querySelectorAll('.a2-ca svg.a2-an,.a2-ca .a2-ja').length,courbes:document.querySelectorAll('.a2-ca .cpt-skw').length,plus:!!document.querySelector('.a2-ca.plus'),
     ids:document.getElementById('acc2').textContent.match(/\b[A-Z]{2,4}-\d{1,3}-[CF]\b/g)}});
-ok(c.n===c.att&&c.cartes===7&&c.jauges===7&&c.courbes===7&&!c.cadrans&&c.plus,'comptes en cours : '+c.n+' (7 cartes à piste et courbe, sans cadran, + « voir tous »)');
+ok(c.n===c.att&&c.cartes===7&&c.jauges===7&&c.courbes===7&&!c.cadrans&&c.plus,'comptes en cours : '+c.n+' (7 cartes à médaille et courbe, sans cadran, + « voir tous »)');
 ok(!c.ids,'aucun identifiant interne affiché '+(c.ids||[]).slice(0,3).join(' '));
 await p.click('.a2-cp-f button:has-text("Financés")');await p.waitForTimeout(300);
 const fi=await p.evaluate(()=>[...document.querySelectorAll('.a2-ca:not(.plus):not(.ajout)')].every(e=>e.classList.contains('fi')));

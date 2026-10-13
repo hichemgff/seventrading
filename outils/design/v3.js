@@ -274,7 +274,11 @@
     clavier:'<rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M6.5 13.8h.01M17.5 13.8h.01M9.5 13.8h5"/>',
     boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
   };
-  function ica(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICA[k]||'')+'</svg>'}
+  // Le style Apple : les mêmes icônes, façon SF Symbols (outils/apple/symboles.js), quand le jeu est chargé.
+  var ICA_SF={accueil:'square_grid_2x2',cible:'scope',carte:'creditcard',bouclier:'checkmark_shield',calendrier:'calendar',mois:'calendar_today',
+    drapeau:'flag',compta:'money_dollar_circle',coffre:'lock_shield',stats:'chart_bar',firme:'cart',commu:'person_2',globe:'globe',ecran:'desktopcomputer',
+    couronne:'building_columns',loupe:'search',menu:'sidebar_left',aide:'question_circle',fermer:'xmark_circle',livre:'book',clavier:'keyboard',boussole:'map'};
+  function ica(k){if(typeof jdSF==='function'&&ICA_SF[k]&&JD_SF[ICA_SF[k]])return jdSF(ICA_SF[k]);return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICA[k]||'')+'</svg>'}
   var boite=document.createElement('div');boite.className='v2-aide';boite.setAttribute('data-casse','non');
   var mac=/Mac|iPhone|iPad/.test(navigator.platform||'');
   var mod=mac?'⌘':'Ctrl';

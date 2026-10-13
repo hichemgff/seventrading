@@ -1,5 +1,5 @@
 /* Le coffre-fort (coffre.js) : le trésor, les compartiments par prop firm, les justificatifs. */
-#vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:rgba(47,203,110,.55);--a2-in-l:rgba(47,203,110,.55);--a2-out:#E5484D;--a2-out-l:#FF8A8D;
+#vt-host{--a2-or:#D4AF37;--a2-or-l:#F3DC8A;--a2-in:rgba(48,209,88,.55);--a2-in-l:rgba(48,209,88,.55);--a2-out:#FF453A;--a2-out-l:#FF453A;
   --a2-tx:#EDEDED;--a2-mu:rgba(237,237,237,.6);--a2-mu2:rgba(237,237,237,.4);--a2-ln:rgba(255,255,255,.08);
   --a2-plaque:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);
   display:flex;flex-direction:column;gap:22px;color:var(--a2-tx);font-variant-numeric:tabular-nums;position:relative}
@@ -149,7 +149,7 @@ html:not(.v2) :is(#vt-host,#view-payout .vt-v2){display:none}
   background:rgba(10,10,12,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .2s,color .2s,border-color .2s}
 .vt-acts button svg{width:14px;height:14px}
 .vt-acts button:hover{color:#F3DC8A;border-color:rgba(212,175,55,.5)}
-.vt-acts button.ko:hover{color:#FF8A8D;border-color:rgba(229,72,77,.5)}
+.vt-acts button.ko:hover{color:#FF453A;border-color:rgba(255,69,58,.5)}
 .vt-acts button:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:1px}
 .vt-db{display:flex;flex-direction:column;gap:8px;padding:12px 12px 13px}
 .vt-df{display:flex;align-items:center;gap:8px;min-width:0}
@@ -254,10 +254,10 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vt-vit-tabs button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
 .vt-ce[role=button]{cursor:pointer}
 .vt-ce[role=button]:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
-.vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(47,203,110,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(47,203,110,.32)}
-.vt-ce.chal::before{border-color:rgba(47,203,110,.14)}
-.vt-ce.chal header i.ok{color:#F2F2F4;background:linear-gradient(180deg,rgba(47,203,110,.55),rgba(47,203,110,.55))}
-.vt-sceau.ok{pointer-events:none;color:#F2F2F4;background:radial-gradient(circle at 35% 30%,rgba(47,203,110,.55),rgba(47,203,110,.55) 60%,#167A45);box-shadow:0 0 0 1px rgba(153,246,228,.5),0 4px 14px -4px rgba(47,203,110,.45)}
+.vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(48,209,88,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(48,209,88,.32)}
+.vt-ce.chal::before{border-color:rgba(48,209,88,.14)}
+.vt-ce.chal header i.ok{color:#F2F2F4;background:linear-gradient(180deg,rgba(48,209,88,.55),rgba(48,209,88,.55))}
+.vt-sceau.ok{pointer-events:none;color:#F2F2F4;background:radial-gradient(circle at 35% 30%,rgba(48,209,88,.55),rgba(48,209,88,.55) 60%,#1C7B34);box-shadow:0 0 0 1px rgba(164,235,182,.5),0 4px 14px -4px rgba(48,209,88,.45)}
 
 /* ─── La fenêtre du certificat ─── */
 .vc-ov{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.76);
@@ -274,12 +274,12 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vc-att{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:rgba(243,220,138,.7);animation:vcPulse 1.2s ease-in-out infinite}
 @keyframes vcPulse{50%{opacity:.4}}
 /* Le certificat vert (payouts, challenges validés) : la fenêtre suit son ton ; l'or ne reste qu'au record. */
-.vc-ov.vert .vc-img{background:radial-gradient(70% 60% at 50% 40%,rgba(47,203,110,.07),transparent 70%),#0a0a0c}
-.vc-ov.vert .vc-cadre{background:#070908;box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(47,203,110,.25)}
+.vc-ov.vert .vc-img{background:radial-gradient(70% 60% at 50% 40%,rgba(48,209,88,.07),transparent 70%),#0a0a0c}
+.vc-ov.vert .vc-cadre{background:#070908;box-shadow:0 30px 60px -24px rgba(0,0,0,.9),0 0 0 1px rgba(48,209,88,.25)}
 .vc-ov.vert .vc-att{color:rgba(237,237,240,.6)}
-.vc-ov.vert .vc-r header em{color:#4BE08A}
-.vc-ov.vert .vc-lum{background:radial-gradient(40% 35% at var(--lx,50%) var(--ly,30%),rgba(240,255,246,.22),transparent 70%)}
-.vc-ov.vert .vc-eclat{background:linear-gradient(90deg,transparent,rgba(240,255,246,.3),transparent)}
+.vc-ov.vert .vc-r header em{color:#30D158}
+.vc-ov.vert .vc-lum{background:radial-gradient(40% 35% at var(--lx,50%) var(--ly,30%),rgba(243,252,245,.22),transparent 70%)}
+.vc-ov.vert .vc-eclat{background:linear-gradient(90deg,transparent,rgba(243,252,245,.3),transparent)}
 .vc-r{display:flex;flex-direction:column;gap:18px;padding:20px;border-left:1px solid rgba(255,255,255,.08);overflow:auto}
 .vc-r header{display:flex;align-items:flex-start;gap:10px}
 .vc-r header>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
@@ -409,12 +409,12 @@ html.v2-calme .vc-cadre,html.v2-calme .vc-eclat{animation:none!important}
 
 /* ══════ Refonte « salle de contrôle » (choix de l'utilisateur : « on peut faire beaucoup mieux ») — même verre
    gris que le reste du site, couleurs pleines (jamais de dégradé sur le vert ou le rouge). ══════ */
-#vt-host,#acc2{--vv:rgba(47,203,110,.55);--vv-l:#4BE08A;--vr:#F2555A;--vr-l:#FF8A8E}
+#vt-host,#acc2{--vv:rgba(48,209,88,.55);--vv-l:#30D158;--vr:#FF453A;--vr-l:#FF453A}
 html.v2 #vt-host .vt-s{background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
   border:1px solid var(--lg-filet,rgba(255,255,255,.09));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12)),var(--lg-ombre,0 12px 32px -14px rgba(0,0,0,.8))}
 #vt-host .vt-h h2{font-size:19px;letter-spacing:-.015em}
 /* ── le pupitre du trésor ── */
-:is(#vt-host,#acc2) .vt-salle{--t:75,224,138;overflow:hidden;isolation:isolate;padding:26px 28px 0}
+:is(#vt-host,#acc2) .vt-salle{--t:48,209,88;overflow:hidden;isolation:isolate;padding:26px 28px 0}
 :is(#vt-host,#acc2) .vt-salle>*:not(.vt-s-fond):not(.vt-s-mot){position:relative;z-index:1}
 .vt-s-fond{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;border-radius:inherit}
 .vt-s-fond .sol{position:absolute;left:-30%;right:-30%;top:18%;height:62%;transform:perspective(460px) rotateX(62deg);transform-origin:50% 100%;
@@ -434,15 +434,15 @@ html.v2 #vt-host .vt-s{background-color:var(--lg-teinte,rgba(15,15,17,.66));back
 .vt-tr-lab{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:600;color:rgba(237,237,237,.6);text-transform:uppercase}
 .vt-live{width:7px;height:7px;border-radius:50%;background:rgb(var(--t));animation:vt-live 2s ease-out infinite}
 @keyframes vt-live{0%{box-shadow:0 0 0 0 rgba(var(--t),.6)}80%,100%{box-shadow:0 0 0 9px rgba(var(--t),0)}}
-html.v2 :is(#vt-host,#acc2) .vt-tr-n{font-size:clamp(44px,4.8vw,64px);line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--vv-l)!important;text-shadow:0 0 44px rgba(75,224,138,.38)}
+html.v2 :is(#vt-host,#acc2) .vt-tr-n{font-size:clamp(44px,4.8vw,64px);line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--vv-l)!important;text-shadow:0 0 44px rgba(48,209,88,.38)}
 .vt-tr-s{font-size:13px;color:rgba(237,237,237,.62)}
 .vt-tr-s b{color:#fff;font-weight:600}.vt-tr-s small{font-size:11.5px;color:rgba(237,237,237,.45)}
 .vt-tr-s i{font-style:normal;font-weight:600}.vt-tr-s i.up{color:var(--vv-l)}.vt-tr-s i.dn{color:var(--vr-l)}
 /* mois par mois : sans cadre dans le pupitre, barres pleines */
 html.v2 :is(#vt-host,#acc2) .vt-salle .vt-mois{background:none!important;border:0!important;box-shadow:none!important;padding:0}
 html.v2 #vt-host .vt-mb-g i{background:var(--vv)!important;box-shadow:none!important}
-html.v2 #vt-host .vt-mb.top .vt-mb-g i{background:var(--vv-l)!important;box-shadow:0 0 18px -2px rgba(47,203,110,.45)!important}
-html.v2 #vt-host .vt-mb.top{border-color:rgba(47,203,110,.35)!important;background:rgba(47,203,110,.06)!important}
+html.v2 #vt-host .vt-mb.top .vt-mb-g i{background:var(--vv-l)!important;box-shadow:0 0 18px -2px rgba(48,209,88,.45)!important}
+html.v2 #vt-host .vt-mb.top{border-color:rgba(48,209,88,.35)!important;background:rgba(48,209,88,.06)!important}
 html.v2 #vt-host .vt-mb-v{color:rgba(237,237,237,.55)!important}
 #vt-host .vt-mb:hover .vt-mb-g i{filter:brightness(1.25)}
 /* les instruments : une bande à filets, sans cartes */
@@ -469,17 +469,17 @@ html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ok dd{color:var(--vv-l)!importan
 /* la frise du rythme : les payouts à leur date, jusqu'à aujourd'hui */
 .vt-fr{position:relative;display:block;height:22px;margin-top:auto}
 .vt-fr::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(255,255,255,.07)}
-.vt-fr-l{position:absolute;top:calc(50% - 1px);height:2px;border-radius:2px;background:#22A55C;transform-origin:left center}
-.vt-fr-d{position:absolute;top:50%;height:0;border-top:1px dashed rgba(47,203,110,.42)}
-.vt-fr b{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-sizing:border-box;background:#22A55C;border:2px solid #141416;box-shadow:none!important}
-.vt-fr b.der{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#2FCB6E;border-width:2.5px;box-shadow:none!important}
+.vt-fr-l{position:absolute;top:calc(50% - 1px);height:2px;border-radius:2px;background:#30D158;transform-origin:left center}
+.vt-fr-d{position:absolute;top:50%;height:0;border-top:1px dashed rgba(48,209,88,.42)}
+.vt-fr b{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;box-sizing:border-box;background:#30D158;border:2px solid #141416;box-shadow:none!important}
+.vt-fr b.der{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:#30D158;border-width:2.5px;box-shadow:none!important}
 .vt-fr em{position:absolute;top:50%;right:3%;width:2px;height:10px;margin-top:-5px;border-radius:2px;background:rgba(255,255,255,.22)}
 .vt-ry i{flex:1;height:var(--h);min-height:3px;border-radius:2px;background:rgba(255,255,255,.35);transform-origin:bottom}
 /* ── la vitrine : un présentoir, les certificats se reflètent sur le verre ── */
 #vt-host .vt-vit-r{padding:14px 4px 64px;margin-bottom:-44px;perspective:1100px}
 #vt-host .vt-vits .vt-ce{-webkit-box-reflect:below 6px linear-gradient(transparent 62%,rgba(255,255,255,.14));
   transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s,border-color .3s}
-#vt-host .vt-vits .vt-ce:hover{--ty:-6px;box-shadow:0 24px 40px -20px rgba(0,0,0,.95),0 0 0 1px rgba(47,203,110,.45)}
+#vt-host .vt-vits .vt-ce:hover{--ty:-6px;box-shadow:0 24px 40px -20px rgba(0,0,0,.95),0 0 0 1px rgba(48,209,88,.45)}
 #vt-host .vt-vits .vt-ce::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;
   background:radial-gradient(circle at var(--px,50%) var(--py,50%),rgba(255,255,255,.14),transparent 55%)}
 #vt-host .vt-vits .vt-ce:hover::after{opacity:1}

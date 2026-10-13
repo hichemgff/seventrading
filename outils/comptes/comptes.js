@@ -185,6 +185,31 @@ function cptSousCadran(E){
   if(!(E.cible>0))return 'Sans objectif';
   return E.fait?'✓ Objectif atteint':Math.round(E.pct)+' % de '+cptK(E.cible);
 }
+// La médaille (choix de l'utilisateur, proposition E de la planche « Rond et courbes des cartes ») : la médaille des
+// certificats — anneau au dégradé vert → noir, disque sombre, le taureau en blanc — et l'avancement en anneau plein
+// autour (vers l'objectif du challenge, ou vers l'étape du cycle d'un financé ; un Apex va jusqu'au payout). Au centre,
+// le pourcentage et l'étape en un mot. Pas de crans ni d'aiguille (« ça fait compteur de voiture »).
+function cptMedailleMot(E){
+  if(E.st==='passed')return 'validé';
+  if(E.st==='blown')return 'cramé';
+  var C=E.cyc;
+  if(C){
+    if(E.apex)return E.payOk?'payout prêt':E.bufOk?'vers le payout':'vers le buffer';
+    if(C.etape==='dispo')return 'payout prêt';
+    return C.etape==='buffer'?'buffer':'payout n°'+C.n;
+  }
+  if(!(E.cible>0))return 'sans objectif';
+  return E.fait?'atteint':E.boss?'mode boss':'de '+cptK(E.cible);
+}
+function cptMedailleHTML(E,cle){
+  var sans=!E.cyc&&!(E.cible>0), p=E.st==='passed'?100:Math.max(0,Math.min(100,E.pct||0)), h=0;
+  String(cle||E.nom||'').split('').forEach(function(c){h=(h*31+c.charCodeAt(0))%997});
+  var mot=cptMedailleMot(E);
+  return '<span class="cpt-md'+(p<=0||sans?' zero':'')+'" style="--p:'+p.toFixed(1)+';--md-d:'+(h%9*.7).toFixed(1)+'s" role="img" aria-label="'+cptE((sans?'':Math.round(p)+' % · ')+mot)+'">'
+    +'<i class="cpt-md-tr"></i><i class="cpt-md-arc"></i><i class="cpt-md-c0"></i><i class="cpt-md-c1"></i>'
+    +'<span class="cpt-md-m"><span class="cpt-md-in"><i class="cpt-md-t"></i></span></span>'
+    +'<span class="cpt-md-c"><b>'+(sans?'—':'<span class="cpt-md-n" data-v="'+Math.round(p)+'">'+Math.round(p)+'</span><i>%</i>')+'</b><em>'+cptE(mot)+'</em></span></span>';
+}
 // Le bandeau du haut : le mode boss (le bandeau validé par l'utilisateur), sinon l'état du compte.
 function cptBossHTML(E){
   var niv=E.boss, pr=E.pct;
@@ -343,46 +368,74 @@ function jdDecoupeSigne(P,y0,y1,y2,w){
 }
 // La petite courbe : le P&L cumulé séance après séance, parti de zéro — au dessin de la courbe des objectifs
 // (cadre sombre, zéro et objectif en pointillés, étiquette de l'objectif, points, dates dessous).
+// La courbe d'une carte (choix de l'utilisateur, proposition 5 « Cours et volume ») : le P&L cumulé en ligne, coupée à
+// zéro par la géométrie (vert au-dessus, rouge en dessous), un axe des prix à droite avec sa grille, l'étiquette de la
+// dernière valeur et son fil pointillé, l'objectif (ou l'étape du cycle d'un financé, payouts retirés compris) en ligne
+// pointillée avec son étiquette d'axe — ou en pastille épinglée en haut s'il est hors du cadre : le graphique se cale
+// sur les séances ; dessous, le P&L de chaque séance en barres pleines, comme le volume d'un graphique de trading.
+function cptPasAxe(et,max){var P=[25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000];for(var i=0;i<P.length;i++)if(et/P[i]<=max)return P[i];return 100000}
+function cptKAxe(v){if(!v)return '0';var a=Math.abs(v);return (v<0?'−':'')+(a>=1000?(Math.round(a/100)/10).toString().replace('.',',')+'K':String(Math.round(a)))}
 function cptCourbeHTML(E,W,H){
   W=W||288;H=H||100;
-  var S=[0], cum=0;
-  E.jours.forEach(function(d){cum+=parseFloat(d.pl)||0;S.push(cum)});
+  var S=[0], cum=0, pl=[];
+  E.jours.forEach(function(d){var v=parseFloat(d.pl)||0;pl.push(v);cum+=v;S.push(cum)});
   if(S.length<3)return '<div class="cpt-sk vide">'+(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance')+'</div>';
   // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
   var C=E.cyc, cb=null, lab='';
   if(C){
     var buf=E.apex?!E.bufOk:C.etape==='buffer';
-    cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer '+cptK(C.B):'Payout n°'+C.n;
-  }else if(E.cible>0){cb=E.cible;lab='Objectif '+cptK(E.cible)}
+    cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer':'Payout n°'+C.n;
+  }else if(E.cible>0){cb=E.cible;lab='Objectif'}
   if(!(cb>0)){cb=null;lab=''}
-  var mx=Math.max.apply(null,S), mn=Math.min.apply(null,S);mx=Math.max(mx,0,cb||0);mn=Math.min(mn,0);
+  var n=S.length-1, AX=40, CW=W-AX, HP=Math.round(H*.72), vt=HP+7;
+  var mx=Math.max(0,Math.max.apply(null,S)), mn=Math.min(0,Math.min.apply(null,S));
   if(mx===mn)mx=mn+1;
-  mx+=(mx-mn)*.12;
-  var PT=8, PB=6, et=mx-mn;
-  var X=function(i){return i/(S.length-1)*W}, Y=function(v){return PT+(H-PT-PB)*(mx-v)/et};
-  var xy=S.map(function(v,i){return [X(i),Y(v)]});
-  var d=xy.map(function(q,i){return (i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join(' ');
-  var y0=Y(0), dec=jdDecoupeSigne(S.map(function(v,i){return [X(i),v]}),y0,-6,H+6,4);
-  var id='cs'+Math.random().toString(36).slice(2,8);
-  var n=S.length-1, gros=n<=24, dots='', data=[];
+  // un objectif hors du cadre s'épingle en haut : on laisse de la place au-dessus de la ligne pour sa pastille
+  var epi=cb!=null&&cb>mx+(mx-mn)*.1, e0=mx-mn;mx+=e0*(epi?.32:.1);mn-=e0*.07;
+  var Y=function(v){return 3+(HP-6)*(mx-v)/(mx-mn)}, slot=CW/n, X=function(j){return j?(j-.5)*slot:0};
+  var pc=function(v,t){return (v/t*100).toFixed(2)+'%'};
+  var last=S[n], yl=Y(last), ycb=cb!=null&&cb<=mx?Y(cb):null, g='', ax='', tags=[yl];
+  if(ycb!=null)tags.push(ycb);
+  // la grille et l'axe des prix (un repère trop près d'une étiquette s'efface)
+  var st=cptPasAxe(mx-mn,3.4);
+  for(var t=Math.ceil(mn/st)*st;t<=mx;t+=st){
+    var y=Y(t);if(y<5||y>HP-4)continue;
+    g+='<line class="'+(t===0?'zr':'gr')+'" x1="0" x2="'+CW+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'"/>';
+    if(!tags.some(function(q){return Math.abs(q-y)<10}))ax+='<span class="cpt-ax" style="top:'+pc(y,H)+'">'+cptKAxe(t)+'</span>';
+  }
+  // la ligne, coupée à zéro
+  var T={g:'',p:''}, cur=null, xy=function(q){return q[0].toFixed(1)+' '+Y(q[1]).toFixed(1)};
+  var seg=function(c,a,b){var m=xy(a),e=xy(b);if(cur&&cur.c===c&&cur.e===m)T[c]+=' L'+e;else T[c]+=' M'+m+' L'+e;cur={c:c,e:e}};
+  for(var k=1;k<=n;k++){
+    var a=[X(k-1),S[k-1]], b=[X(k),S[k]];
+    if(a[1]>=0&&b[1]>=0)seg('g',a,b);else if(a[1]<=0&&b[1]<=0)seg('p',a,b);
+    else{var z=[a[0]+(b[0]-a[0])*a[1]/(a[1]-b[1]),0];seg(a[1]>0?'g':'p',a,z);seg(b[1]>0?'g':'p',z,b)}
+  }
+  // le volume : le P&L de chaque séance
+  var mxv=Math.max.apply(null,pl.map(Math.abs))||1, hv=H-vt, bw=Math.max(2,Math.min(9,slot*.62)), bars='';
+  pl.forEach(function(v,k){var h=Math.max(2,Math.abs(v)/mxv*hv);bars+='<rect class="'+(v<0?'vp':'vg')+'" x="'+(X(k+1)-bw/2).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'"/>'});
+  // l'objectif : sa ligne et son étiquette d'axe, ou une pastille épinglée en haut
+  var obj='';
+  if(cb!=null){
+    if(ycb!=null){
+      g+='<line class="cb" x1="0" x2="'+CW+'" y1="'+ycb.toFixed(1)+'" y2="'+ycb.toFixed(1)+'"/>';
+      obj='<span class="cpt-cv-lab'+(cb<=last?' ok':'')+'" style="top:'+pc(ycb,H)+'">'+cptE(lab)+'</span><span class="cpt-tg o" style="top:'+pc(ycb,H)+'">'+cptKAxe(cb)+'</span>';
+    }else obj='<span class="cpt-epi">'+cptE(lab)+' '+cptKAxe(cb)+' ↑</span>';
+  }
+  var cl=last<0?'p':'g';
+  g+='<line class="gd '+cl+'" x1="'+X(n).toFixed(1)+'" x2="'+CW+'" y1="'+yl.toFixed(1)+'" y2="'+yl.toFixed(1)+'"/>';
   var dt=function(j){var k=String((E.jours[j-1]||{}).date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return '';
     try{return new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}catch(_){return ''}};
-  for(var j=1;j<=n;j++){
-    var lx=X(j)/W*100, ly=Y(S[j])/H*100, der=j===n;
-    data.push(lx.toFixed(2)+'|'+ly.toFixed(2)+'|'+j+'|'+Math.round(S[j]-S[j-1])+'|'+Math.round(S[j])+'|'+dt(j));
-    if(gros||der)dots+='<i class="cpt-cvp '+(S[j]<0?'p':'g')+(der?' fin'+(E.st==='active'?' vif':''):'')+'" style="left:'+lx.toFixed(2)+'%;top:'+ly.toFixed(2)+'%"></i>';
-  }
-  var yc=cb!=null?Y(cb):null;
+  var data=[];
+  for(var j=1;j<=n;j++)data.push(pc(X(j),W).replace('%','')+'|'+pc(Y(S[j]),H).replace('%','')+'|'+j+'|'+Math.round(pl[j-1])+'|'+Math.round(S[j])+'|'+dt(j));
   var d1=dt(1), dn=dt(n);
-  return '<div class="cpt-cv" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'">'
-    +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'
-    +'<defs><clipPath id="'+id+'h">'+dec.g+'</clipPath><clipPath id="'+id+'b">'+dec.p+'</clipPath></defs>'
-    +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'"/>'
-    +(yc!=null?'<line class="cb" x1="0" x2="'+W+'" y1="'+yc.toFixed(1)+'" y2="'+yc.toFixed(1)+'"/>':'')
-    +(dec.g?'<path class="l g" d="'+d+'" pathLength="1" clip-path="url(#'+id+'h)"/>':'')+(dec.p?'<path class="l p" d="'+d+'" pathLength="1" clip-path="url(#'+id+'b)"/>':'')
-    +'</svg>'
-    +(yc!=null?'<span class="cpt-cv-lab'+(cb<=S[n]?' ok':'')+'" style="top:'+(yc/H*100).toFixed(2)+'%">'+cptE(lab)+'</span>':'')
-    +dots+'</div>'
+  return '<div class="cpt-cv cpt-cv5" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'" data-cw="'+pc(CW,W).replace('%','')+'">'
+    +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+g
+    +'<line class="sep" x1="0" x2="'+CW+'" y1="'+(vt-4)+'" y2="'+(vt-4)+'"/>'+bars
+    +(T.g?'<path class="l g" d="'+T.g.trim()+'"/>':'')+(T.p?'<path class="l p" d="'+T.p.trim()+'"/>':'')+'</svg>'
+    +ax+obj
+    +'<span class="cpt-tg '+cl+'" style="top:'+pc(yl,H)+'">'+(last>0?'+':last<0?'−':'')+Math.abs(Math.round(last)).toLocaleString('en-US')+'</span>'
+    +'<i class="cpt-cvp fin '+cl+(E.st==='active'?' vif':'')+'" style="left:'+pc(X(n),W)+';top:'+pc(yl,H)+'"></i></div>'
     +'<div class="cpt-ech"><span>'+cptE(d1||'Séance 1')+'</span><em>'+n+' séances</em><span>'+cptE(dn||'Séance '+n)+'</span></div>';
 }
 // L'action utile à l'état : une seule, le reste dans le menu ⋯.
@@ -423,10 +476,9 @@ function cptCarteHTML(name,data){
     +'<div class="cpt-h">'+cptLogo(E.firme)
       +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
-    +'<div class="cpt-hero">'
-      +'<span class="cpt-ce"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b><em>'+cptE(cptSousCadran(E))+'</em></span>'
-      +'<div class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></div></div>'
-    +cptPisteHTML(E)
+    +'<div class="cpt-hr">'+cptMedailleHTML(E,name)
+      +'<span class="cpt-tx"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+(Math.abs(pv)>=99999.5?' long':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b>'
+      +'<span class="cpt-solde" data-carre><span>Solde</span><b>'+cptM(E.solde)+'</b><i class="'+(plS>0?'hausse':plS<0?'baisse':'')+'">'+(plS>0?'+':plS<0?'−':'')+Math.abs(plS).toFixed(2).replace('.',',')+' %</i></span></span></div>'
     +'<div class="cpt-skw"'+(ro?'':' onclick="event.stopPropagation();openChartModal(\''+n+'\')"')+'>'+cptCourbeHTML(E)+(ro||E.jours.length<2?'':'<span class="cpt-sk-ag">Agrandir ↗</span>')+'</div>'
     +cptKsHTML(E)
     +cptLigneHTML(E)
@@ -442,7 +494,8 @@ function cptVoirFinance(name){
   openAccountPage(k);
 }
 
-/* ── La courbe d'une carte : un viseur et la bulle de la séance (comme la courbe des objectifs) ── */
+/* ── La courbe d'une carte : le réticule d'un graphique de trading — deux pointillés, la valeur sur l'axe, la légende
+   de la séance en haut à gauche ── */
 document.addEventListener('pointermove',function(e){
   var t=e.target&&e.target.closest?e.target.closest('.cpt-skw'):null;
   document.querySelectorAll('.cpt-skw.vise').forEach(function(w){if(w!==t)cptViseurOff(w)});
@@ -450,18 +503,18 @@ document.addEventListener('pointermove',function(e){
   var cv=t.querySelector('.cpt-cv[data-pts]');if(!cv)return;
   var P=cv.dataset.pts.split(';').filter(Boolean).map(function(z){var q=z.split('|');return {x:+q[0],y:+q[1],j:+q[2],v:+q[3],c:+q[4],d:q[5]||''}});
   if(!P.length)return;
-  var r=cv.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*100, b=P[0], tgt=+cv.dataset.t||0;
+  var r=cv.getBoundingClientRect(), vx=(e.clientX-r.left)/r.width*100, b=P[0], tgt=+cv.dataset.t||0, cw=+cv.dataset.cw||100;
   P.forEach(function(p){if(Math.abs(p.x-vx)<Math.abs(b.x-vx))b=p});
-  var x=cv.querySelector('.cpt-sk-x'), bu=cv.querySelector('.cpt-sk-b');
-  if(!x){x=document.createElement('i');x.className='cpt-sk-x';cv.appendChild(x)}
-  if(!bu){bu=document.createElement('span');bu.className='cpt-sk-b';cv.appendChild(bu)}
+  var mk=function(cls,tag){var el=cv.querySelector('.'+cls);if(!el){el=document.createElement(tag||'i');el.className=cls;cv.appendChild(el)}return el};
+  var x=mk('cpt-sk-x'), y=mk('cpt-sk-y'), v=mk('cpt-sk-v','span'), bu=mk('cpt-sk-b','span');
   t.classList.add('vise');
   x.style.left=b.x+'%';x.style.setProperty('--py',b.y+'%');x.classList.toggle('p',b.c<0);
+  y.style.top=b.y+'%';y.style.width=cw+'%';
+  v.style.top=b.y+'%';v.textContent=(b.c>0?'+':b.c<0?'−':'')+Math.abs(b.c).toLocaleString('en-US');
   bu.innerHTML='<small>Séance '+b.j+(b.d?' · '+cptE(b.d):'')+'</small><b class="'+(b.v>0?'hausse':b.v<0?'baisse':'nul')+'">'+cptS(b.v)+'</b>'
-    +'<em>cumul '+cptS(b.c)+(tgt>0?' · '+Math.round(b.c/tgt*100)+' %':'')+'</em>';
-  bu.style.left=b.x+'%';bu.style.top=b.y+'%';bu.classList.toggle('g',b.x>66);bu.classList.toggle('d',b.x<30);
+    +(tgt>0?'<em>'+Math.round(b.c/tgt*100)+' %</em>':'');
 },{passive:true});
-function cptViseurOff(w){w.classList.remove('vise');var x=w.querySelector('.cpt-sk-x'),b=w.querySelector('.cpt-sk-b');if(x)x.remove();if(b)b.remove()}
+function cptViseurOff(w){w.classList.remove('vise');w.querySelectorAll('.cpt-sk-x,.cpt-sk-y,.cpt-sk-v,.cpt-sk-b').forEach(function(el){el.remove()})}
 
 /* ══ 3. Le menu ⋯ ══
    Une liste maison posée au-dessus de la page : tout ce qu'on peut faire du compte, selon son état. */
@@ -902,6 +955,7 @@ function cptApres(grid){
   if(entree&&!cptCalme())cptAnimer(grid,h);
 }
 function cptAnimer(grid,h){
+  if(grid)grid.querySelectorAll('.cpt-md').forEach(function(m,i){m.style.setProperty('--md-e',(Math.min(i,12)*45+200)+'ms')});
   [grid,h].forEach(function(el){if(!el)return;el.classList.remove('cpt-entree');void el.offsetWidth;el.classList.add('cpt-entree');
     clearTimeout(el._cptT);el._cptT=setTimeout(function(){el.classList.remove('cpt-entree')},2600)});
   var H=window.innerHeight;
@@ -909,6 +963,17 @@ function cptAnimer(grid,h){
   if(h)h.querySelectorAll('.cpt-s-net[data-v]').forEach(function(x){nums.push([x,0])});
   grid.querySelectorAll('.cpt-c .cpt-pl[data-v]').forEach(function(x,i){var r=x.getBoundingClientRect();if(r.top<H+40)nums.push([x,Math.min(i,12)*45+250])});
   nums.forEach(function(q){cptCompter(q[0],q[1])});
+  grid.querySelectorAll('.cpt-c .cpt-md-n[data-v]').forEach(function(x,i){var r=x.getBoundingClientRect();if(r.top<H+40)cptCompterN(x,Math.min(i,12)*45+200)});
+}
+function cptCompterN(el,delai){
+  var v=+el.dataset.v||0;if(v<2)return;
+  var t0=0, D=1500;el.textContent='0';
+  setTimeout(function(){requestAnimationFrame(function pas(t){
+    if(!el.isConnected)return;
+    if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,4);
+    el.textContent=k<1?String(Math.round(v*e)):String(v);
+    if(k<1)requestAnimationFrame(pas);
+  })},delai||0);
 }
 function cptCompter(el,delai){
   var v=+el.dataset.v||0;if(Math.abs(v)<2)return;

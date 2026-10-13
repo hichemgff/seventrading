@@ -96,13 +96,13 @@ function vcTon(C){
     disque:['#2b2414','#14110c','#0b0a08'],cercle:'rgba(243,220,138,.5)',crans:['rgba(243,220,138,.7)','rgba(243,220,138,.3)'],
     montant:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},lueurM:'rgba(231,194,90,.35)',trait:'rgba(243,220,138,.22)',info0:'#F3DC8A',signe:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},
     story:'rgba(231,194,90,.22)',lien:'rgba(243,220,138,.85)'};
-  return {or:false,fond:'#070908',l1:['rgba(47,203,110,.2)','rgba(47,203,110,.05)','rgba(47,203,110,0)'],l2:['rgba(47,203,110,.07)','rgba(47,203,110,0)'],
-    rayon:'#2FCB6E',cadre:function(){return 'rgba(47,203,110,.55)'},filet:'rgba(47,203,110,.2)',equerre:'rgba(47,203,110,.55)',tuile:'rgba(47,203,110,.45)',lettre:'#F2F2F4',
-    sous:function(){return '#4BE08A'},crochet:'rgba(47,203,110,.55)',ruban:['#1E8E50','#0B2416'],
-    anneau:function(x,a,b,c,d){var g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'#1E8E50');g.addColorStop(.55,'#135A33');g.addColorStop(1,'#0B2416');return g},halo:'',
-    disque:['#0f1a13','#0b120d','#080a09'],cercle:'rgba(47,203,110,.45)',crans:['rgba(47,203,110,.55)','rgba(47,203,110,.25)'],
-    montant:function(){return '#4BE08A'},lueurM:'',trait:'rgba(47,203,110,.28)',info0:'#FFFFFF',signe:function(x,a,b,c,d){return vcBlanc(x,a,b,c,d)},
-    story:'rgba(47,203,110,.16)',lien:'rgba(237,237,240,.8)'};
+  return {or:false,fond:'#070908',l1:['rgba(48,209,88,.2)','rgba(48,209,88,.05)','rgba(48,209,88,0)'],l2:['rgba(48,209,88,.07)','rgba(48,209,88,0)'],
+    rayon:'#30D158',cadre:function(){return 'rgba(48,209,88,.55)'},filet:'rgba(48,209,88,.2)',equerre:'rgba(48,209,88,.55)',tuile:'rgba(48,209,88,.45)',lettre:'#F2F2F4',
+    sous:function(){return '#30D158'},crochet:'rgba(48,209,88,.55)',ruban:['#26A746','#08240F'],
+    anneau:function(x,a,b,c,d){var g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'#26A746');g.addColorStop(.55,'#18692C');g.addColorStop(1,'#08240F');return g},halo:'',
+    disque:['#0f1a13','#0b120d','#080a09'],cercle:'rgba(48,209,88,.45)',crans:['rgba(48,209,88,.55)','rgba(48,209,88,.25)'],
+    montant:function(){return '#30D158'},lueurM:'',trait:'rgba(48,209,88,.28)',info0:'#FFFFFF',signe:function(x,a,b,c,d){return vcBlanc(x,a,b,c,d)},
+    story:'rgba(48,209,88,.16)',lien:'rgba(237,237,240,.8)'};
 }
 /* Le taureau en blanc (sur la médaille verte, le contenu est blanc) : ses détails gardés, l'or ramené à l'argent. */
 function vcTaureauBlanc(img,t){

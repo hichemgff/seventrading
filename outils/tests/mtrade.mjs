@@ -271,7 +271,7 @@ ok(coul.length===11&&coul.every(x=>x.c.toUpperCase()===x.hex.toUpperCase()),'cha
 ok(new Set(coul.map(x=>x.c.toUpperCase())).size===11,'onze couleurs toutes différentes');
 let dmin=9,paire='';coul.forEach((x,i)=>coul.slice(i+1).forEach(y=>{const A=lab(x.hex),B=lab(y.hex),d=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);if(d<dmin){dmin=d;paire=x.b+'/'+y.b}}));
 ok(dmin>=.08,'bien distinctes à l’œil : écart OKLab minimal '+dmin.toFixed(3)+' ('+paire+')');
-const interdits={'vert des gains':'#2FCB6E','rouge des pertes':'#F2555A','ambre':'#F5A524','or':'#D4AF37','turquoise':'#14B8A6','cyan':'#22D3EE'};
+const interdits={'vert des gains':'#30D158','rouge des pertes':'#FF453A','ambre':'#F5A524','or':'#D4AF37','turquoise':'#14B8A6','cyan':'#22D3EE'};
 let pire=9,qui='';coul.forEach(x=>Object.entries(interdits).forEach(([n,h])=>{const A=lab(x.hex),B=lab(h),d=Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);if(d<pire){pire=d;qui=x.b+' / '+n}}));
 ok(pire>=.07,'loin du vert, du rouge, de l’ambre, de l’or et du turquoise : écart minimal '+pire.toFixed(3)+' ('+qui+')');
 ok(coul.every(x=>x.ecart<.025),'le contour de chaque bloc est teinté de sa couleur'+(coul.some(x=>x.ecart>=.025)?' : '+coul.filter(x=>x.ecart>=.025).map(x=>x.b+' '+JSON.stringify(x.bord)).join(' | '):''));
@@ -546,7 +546,7 @@ const f1=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length
 ok(f1.n<f0&&f1.n===f1.r&&f1.d===0,'filtre « Important » : les titres rouges de FinancialJuice seulement, '+f1.n+' sur '+f0);
 ok(f1.fond==='rgb(180, 35, 42)|none|rgb(255, 255, 255)','une info rouge chez FinancialJuice : fond rouge plein, texte blanc ('+f1.fond+')');
 await p.click('.mt-b-fil .mt-rail button:has-text("Tout")');await p.waitForTimeout(100);
-const fRouge=await p.evaluate(()=>({rouges:[...document.querySelectorAll('.mt-fil li.fj-rouge a')].map(a=>a.textContent),trait:[...document.querySelectorAll('.mt-fil li:not(.fj-rouge)')].filter(l=>{const b=getComputedStyle(l,'::before').backgroundColor;return /rgb\(242, 85, 90\)/.test(b)}).length,
+const fRouge=await p.evaluate(()=>({rouges:[...document.querySelectorAll('.mt-fil li.fj-rouge a')].map(a=>a.textContent),trait:[...document.querySelectorAll('.mt-fil li:not(.fj-rouge)')].filter(l=>{const b=getComputedStyle(l,'::before').backgroundColor;return /rgb\(255, 69, 58\)/.test(b)}).length,
   nvidia:!!document.querySelector('.mt-fil li:not(.fj-rouge) a[href$="/0"]')}));
 ok(fRouge.trait===0&&fRouge.nvidia&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),'« Tout » : seuls les titres rouges de FinancialJuice sont en rouge, aucun trait rouge deviné par mots-clés (Nvidia reste neutre)');
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);

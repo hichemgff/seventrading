@@ -6,7 +6,7 @@
    Rien ne bouge en mouvement réduit.
    ══════════════════════════════════════════════════════════════════ */
 #tu{--tu-ink:#F4F4F6;--tu-body:rgba(237,237,240,.7);--tu-mute:rgba(237,237,240,.46);--tu-filet:rgba(255,255,255,.1);
-  --tu-vert:#2FCB6E;--tu-vert-t:#4BE08A;--tu-rouge:#F2555A;--tu-violet:#A78BFA;
+  --tu-vert:#30D158;--tu-vert-t:#30D158;--tu-rouge:#FF453A;--tu-violet:#A78BFA;
   --tu-ease:cubic-bezier(.16,1,.3,1);--tu-ressort:cubic-bezier(.34,1.56,.64,1);
   position:fixed;inset:0;z-index:2350;display:none;pointer-events:none;color:var(--tu-ink);text-align:left;
   font-family:var(--v-sans,'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);-webkit-font-smoothing:antialiased}
@@ -15,7 +15,7 @@
 @keyframes tuFondu{from{opacity:0}}
 @keyframes tuSort{to{opacity:0}}
 /* Les petites scènes servent aussi à l'onboarding (#ob) : mêmes couleurs. */
-#ob{--tu-vert:#2FCB6E;--tu-vert-t:#4BE08A;--tu-rouge:#F2555A;--tu-violet:#A78BFA;--tu-ease:cubic-bezier(.16,1,.3,1);--tu-ressort:cubic-bezier(.34,1.56,.64,1)}
+#ob{--tu-vert:#30D158;--tu-vert-t:#30D158;--tu-rouge:#FF453A;--tu-violet:#A78BFA;--tu-ease:cubic-bezier(.16,1,.3,1);--tu-ressort:cubic-bezier(.34,1.56,.64,1)}
 #tu *{box-sizing:border-box}
 #tu button{font-family:inherit;-webkit-tap-highlight-color:transparent}
 #tu .tu-ic{width:17px;height:17px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -115,7 +115,7 @@ html.tu-actif,html.tu-actif body{overscroll-behavior:none}
   -webkit-mask:radial-gradient(80% 90% at 50% 50%,#000,transparent);mask:radial-gradient(80% 90% at 50% 50%,#000,transparent)}
 :is(#tu,#ob) .tu-sv{position:relative;width:100%;height:100%;overflow:visible}
 :is(#tu,#ob) .tu-sv .pan{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.22);stroke-width:1.2}
-:is(#tu,#ob) .tu-sv .pan.v{stroke:rgba(47,203,110,.55);fill:rgba(47,203,110,.07)}
+:is(#tu,#ob) .tu-sv .pan.v{stroke:rgba(48,209,88,.55);fill:rgba(48,209,88,.07)}
 :is(#tu,#ob) .tu-sv .pan.vi{stroke:rgba(167,139,250,.55);fill:rgba(167,139,250,.07)}
 :is(#tu,#ob) .tu-sv .l{fill:rgba(255,255,255,.28)}
 :is(#tu,#ob) .tu-sv .l.d{fill:rgba(255,255,255,.14)}

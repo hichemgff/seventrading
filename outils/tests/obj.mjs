@@ -96,7 +96,7 @@ const ca=await p.evaluate(()=>{const c=document.querySelector('#obj .obj-carte[d
     cks:c.querySelectorAll('.obj-cks .obj-ck').length,lab:(c.querySelector('.obj-cv-lab')||{}).textContent,split:c.querySelectorAll('.obj-split>div').length,
     lis:getComputedStyle(c,'::before').borderTopColor,g2:getComputedStyle(document.querySelector('#obj .obj-carte[data-goal="g2"]'),'::before').borderTopColor}});
 ok(ca.cad===48&&ca.on===48&&ca.xv&&ca.ry&&ca.cks===3&&/^Cible \$1,500$/.test(ca.lab)&&ca.split===2,'carte-instrument : cadran plein et dépassement, repère du rythme, 3 instruments, « '+ca.lab+' » sur la courbe, détail par firme');
-ok(/47, 203, 110/.test(ca.lis)&&/255, 159, 67/.test(ca.g2),'liseré du haut selon l’état : vert profond atteint ('+ca.lis+'), orange en retard ('+ca.g2+')');
+ok(/48, 209, 88/.test(ca.lis)&&/255, 159, 67/.test(ca.g2),'liseré du haut selon l’état : vert profond atteint ('+ca.lis+'), orange en retard ('+ca.g2+')');
 let bc=await blancCert();
 ok(bc.n>=8&&!bc.l.length,'semaine : sur les '+bc.n+' matières certificat, texte et icônes en blanc ; chiffres des cadrans en blanc'+(bc.l.length?' — '+bc.l.join(' | '):''));
 // La courbe : un viseur et la bulle du jour au survol

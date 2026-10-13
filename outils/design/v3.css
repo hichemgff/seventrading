@@ -52,7 +52,7 @@ html.v2 .v2-save{display:inline-flex;align-items:center;gap:7px;height:26px;padd
 html.v2 .v2-save i{width:7px;height:7px;border-radius:50%;background:var(--v-mute)}
 html.v2 .v2-save.on{opacity:1;transform:none;border-color:var(--v-line)}
 html.v2 .v2-save.save i{background:var(--v-gold);animation:v2-pulse 1s var(--ease-io) infinite}
-html.v2 .v2-save.ok i{background:var(--v-green);box-shadow:0 0 8px rgba(47,203,110,.45)!important}
+html.v2 .v2-save.ok i{background:var(--v-green);box-shadow:0 0 8px rgba(48,209,88,.45)!important}
 html.v2 .v2-save.err i{background:var(--v-red)}
 @keyframes v2-pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
 html:not(.v2) .v2-save{display:none}
@@ -63,8 +63,8 @@ html.v2 :is(.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-c
 html.v2 :is(.kpi,.hacc,.hobj-c,.metric-card,.st-c,.account-card,.mapx-b,.chart-card,.target-config,.orec,.onb2-path):hover{
   background-image:radial-gradient(520px circle at var(--mx) var(--my),rgba(212,175,55,.075),rgba(212,175,55,.02) 30%,transparent 55%)!important;
   box-shadow:0 0 0 1px rgba(212,175,55,.16),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(212,175,55,.35)!important}
-html.v2 .account-card.passed:hover{box-shadow:0 0 0 1px rgba(47,203,110,.25),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(47,203,110,.35)!important}
-html.v2 .account-card.blown:hover{box-shadow:0 0 0 1px rgba(242,85,90,.22),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(242,85,90,.3)!important}
+html.v2 .account-card.passed:hover{box-shadow:0 0 0 1px rgba(48,209,88,.25),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(48,209,88,.35)!important}
+html.v2 .account-card.blown:hover{box-shadow:0 0 0 1px rgba(255,69,58,.22),0 18px 40px -22px rgba(0,0,0,.95),0 0 36px -18px rgba(255,69,58,.3)!important}
 /* La carte d'un compte s'incline vers le curseur, a peine. */
 html.v2 :is(.account-card,.hacc,.hobj-c,.kpi){transition:transform .6s var(--ease-out),border-color .15s,box-shadow .25s!important;transform-style:preserve-3d}
 html.v2 :is(.account-card,.hacc,.hobj-c,.kpi).v2-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(0,-3px,0)!important;

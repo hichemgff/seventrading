@@ -210,7 +210,7 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   // Sans séance (un redimensionnement qui arrive après un changement de compte ou de phase), rien à dessiner.
   if(!P||!P.length)return;
   var W=Math.max(300,plot.clientWidth||1000), tel=W<560;
-  var gL=tel?42:58, gR=tel?12:18, H1=tel?190:262, gap=16, H2=tel?64:86, top=26, bas=26, H=top+H1+gap+H2+bas;
+  var gL=tel?6:10, gR=tel?46:62, H1=tel?190:262, gap=14, H2=tel?56:76, top=26, bas=26, H=top+H1+gap+H2+bas;
   var n=P.length, step=(W-gL-gR)/n, X=function(k){return k===0?gL:gL+(k-.5)*step};
   // L'échelle : la courbe, les repères, le seuil s'il n'écrase pas tout.
   var ys=[0];P.forEach(function(x){ys.push(x.av,x.y)});
@@ -226,10 +226,11 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   var uid='cpd'+(++tvCourbeN);
   var s='<svg class="cpd-svg" width="'+W+'" height="'+H+'" viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
     +'<defs><clipPath id="'+uid+'c"><rect x="0" y="'+(top-6)+'" width="'+W+'" height="'+(H1+12)+'"/></clipPath></defs>';
-  // la grille
+  // la grille ; un repère de l'axe trop près d'une étiquette (objectif, mode boss, dernière valeur) s'efface
+  var tagsY=lig.filter(function(x){return x.v>=mn&&x.v<=mx}).map(function(x){return Y(x.v)}).concat([Y(P[n-1].y)]);
   G.l.forEach(function(v){if(v<mn-1e-9||v>mx+1e-9)return;var y=Y(v).toFixed(1);
     s+='<line class="cpd-gr'+(Math.abs(v)<1e-9?' zero':'')+'" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+y+'" y2="'+y+'"/>'
-      +'<text class="cpd-ax" x="'+(gL-10)+'" y="'+(+y+4)+'" text-anchor="end">'+cpdC(v)+'</text>'});
+      +(tagsY.some(function(q){return Math.abs(q-y)<14})?'':'<text class="cpd-ax" x="'+(W-gR+8)+'" y="'+(+y+4)+'" text-anchor="start">'+cpdC(v)+'</text>')});
   // le plus gros recul (du sommet au creux qui le suit)
   // Le plus gros recul se lit sur le résultat de trading (un payout retiré n'est pas une perte) ;
   // sa bande ne se dessine que si aucun payout ne tombe entre le sommet et le creux.
@@ -256,8 +257,10 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   var dec=jdDecoupeSigne(Q,y0,top-12,top+H1+12,5);
   s+='<defs><clipPath id="'+uid+'h">'+dec.g+'</clipPath><clipPath id="'+uid+'b">'+dec.p+'</clipPath></defs>'
     +'<g class="cpd-ln">'+(dec.g?'<path class="g" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'h)"/>':'')+(dec.p?'<path class="p" pathLength="1" d="'+d+'" clip-path="url(#'+uid+'b)"/>':'')+'</g>';
-  // le viseur (déplacé au survol)
-  s+='<line class="cpd-vx" x1="0" x2="0" y1="'+top+'" y2="'+(top+H1+gap+H2)+'"/>';
+  // le fil de la dernière valeur, jusqu'à son étiquette sur l'axe
+  var dl=P[n-1];s+='<line class="cpd-fil '+cpdTon(dl.y)+'" x1="'+X(dl.k).toFixed(1)+'" x2="'+(W-gR).toFixed(1)+'" y1="'+Y(dl.y).toFixed(1)+'" y2="'+Y(dl.y).toFixed(1)+'"/>';
+  // le réticule (déplacé au survol) : deux pointillés
+  s+='<line class="cpd-vx" x1="0" x2="0" y1="'+top+'" y2="'+(top+H1+gap+H2)+'"/><line class="cpd-vy" x1="'+gL+'" x2="'+(W-gR)+'" y1="0" y2="0"/>';
   // les points : la couleur dit la séance (verte, rouge), le dernier respire
   P.forEach(function(x,j){
     var cx=X(x.k).toFixed(1), cy=Y(x.y).toFixed(1);
@@ -265,25 +268,24 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
     if(j===n-1)s+='<circle class="cpd-halo '+cpdTon(x.y)+'" cx="'+cx+'" cy="'+cy+'" r="5.2"/>';
     s+='<circle class="cpd-pt '+cpdTon(x.v)+(j===n-1?' der':'')+'" data-k="'+j+'" cx="'+cx+'" cy="'+cy+'" r="'+(j===n-1?5.2:3.6)+'" style="--k:'+j+'"/>';
   });
-  // les barres des séances
-  var z2=top+H1+gap+H2/2, mxv=1;P.forEach(function(x){mxv=Math.max(mxv,Math.abs(x.v))});
-  var bw=Math.max(3,Math.min(26,step*.56));
-  s+='<line class="cpd-gr zero" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+z2+'" y2="'+z2+'"/>';
+  // les barres des séances : le P&L de chacune, en volume (du bas vers le haut, à sa couleur)
+  var z2=top+H1+gap+H2, mxv=1;P.forEach(function(x){mxv=Math.max(mxv,Math.abs(x.v))});
+  var bw=Math.max(3,Math.min(22,step*.56));
+  s+='<line class="cpd-gr sep" x1="'+gL+'" x2="'+(W-gR)+'" y1="'+(z2-H2-gap/2)+'" y2="'+(z2-H2-gap/2)+'"/>';
   P.forEach(function(x,j){
-    var hh=Math.max(1.5,Math.abs(x.v)/mxv*(H2/2-4)), up=x.v>=0, xx=X(x.k)-bw/2, r=Math.min(4,bw/2,hh);
-    var p=up?'M'+xx+' '+z2+' V'+(z2-hh+r)+' Q'+xx+' '+(z2-hh)+' '+(xx+r)+' '+(z2-hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2-hh)+' '+(xx+bw)+' '+(z2-hh+r)+' V'+z2+' Z'
-      :'M'+xx+' '+z2+' V'+(z2+hh-r)+' Q'+xx+' '+(z2+hh)+' '+(xx+r)+' '+(z2+hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2+hh)+' '+(xx+bw)+' '+(z2+hh-r)+' V'+z2+' Z';
-    s+='<path class="cpd-bar '+cpdTon(x.v)+(up?' up':' dn')+'" data-k="'+j+'" d="'+p+'" style="--k:'+j+'"/>';
+    var hh=Math.max(1.5,Math.abs(x.v)/mxv*(H2-4)), xx=X(x.k)-bw/2, r=Math.min(3,bw/2,hh);
+    var p='M'+xx+' '+z2+' V'+(z2-hh+r)+' Q'+xx+' '+(z2-hh)+' '+(xx+r)+' '+(z2-hh)+' H'+(xx+bw-r)+' Q'+(xx+bw)+' '+(z2-hh)+' '+(xx+bw)+' '+(z2-hh+r)+' V'+z2+' Z';
+    s+='<path class="cpd-bar '+cpdTon(x.v)+' up" data-k="'+j+'" d="'+p+'" style="--k:'+j+'"/>';
   });
-  s+='<text class="cpd-ax" x="'+(gL-10)+'" y="'+(top+H1+gap+10)+'" text-anchor="end">'+cpdC(mxv)+'</text>'
-    +'<text class="cpd-ax" x="'+(gL-10)+'" y="'+(top+H1+gap+H2-2)+'" text-anchor="end">'+cpdC(-mxv)+'</text>';
+  s+='<text class="cpd-ax v" x="'+(W-gR+8)+'" y="'+(z2-H2+9)+'" text-anchor="start">P&amp;L</text>';
   // les séances sous l'axe (une sur m quand c'est serré), et les bornes de dates
   var m=Math.max(1,Math.ceil(n/Math.max(1,Math.floor((W-gL-gR)/(tel?34:44)))));
   P.forEach(function(x,j){if(j%m&&j!==n-1)return;if(j!==n-1&&n-1-j<m*.6)return;s+='<text class="cpd-ax s" x="'+X(x.k).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">S'+x.k+'</text>'});
   s+='</svg>';
   // les étiquettes en HTML : repères, sommet, recul, payouts, la dernière valeur, le seuil hors champ
   var et='';
-  lig.forEach(function(x){if(x.v<mn||x.v>mx)return;et+='<span class="cpd-et rp '+x.c+'" style="left:'+(gL+8)+'px;top:'+Y(x.v).toFixed(1)+'px">'+cptE(x.t)+' <b>'+cpdC(x.v)+'</b></span>'});
+  lig.forEach(function(x){if(x.v<mn||x.v>mx)return;var yy=Y(x.v).toFixed(1);
+    et+='<span class="cpd-et rp d '+x.c+'" style="left:'+(W-gR-8)+'px;top:'+yy+'px">'+cptE(x.t)+'</span><span class="cpd-et tg o '+x.c+'" style="left:'+(W-gR+2)+'px;top:'+yy+'px">'+cpdC(x.v)+'</span>'});
   if(seuils&&!seuilVu)et+='<span class="cpd-et dd hors" style="left:'+(gL+8)+'px;top:'+(top+H1-4)+'px">Seuil de liquidation '+cpdC(sNow)+' ↓</span>';
   else if(seuilVu)et+='<span class="cpd-et dd fin" style="left:'+(W-gR)+'px;top:'+Y(sNow).toFixed(1)+'px">Seuil de liquidation <b>'+cpdC(sNow)+'</b></span>';
   if(R.hY>0&&R.kH>0&&R.kH!==n)et+='<span class="cpd-et som" style="left:'+X(R.kH).toFixed(1)+'px;top:'+Y(R.hY).toFixed(1)+'px">Sommet <b>'+cpdC(R.hY)+'</b></span>';
@@ -291,7 +293,8 @@ function cpdDessiner(plot,E,P,lig,seuils,redessin){
   P.forEach(function(x){if(x.po||x.so)et+='<span class="cpd-et po" style="left:'+X(x.k).toFixed(1)+'px;top:'+Y(x.y).toFixed(1)+'px">'
     +(x.po?'Payout <b>'+cptM(x.po)+'</b>':'')+(x.po&&x.so?' · ':'')+(x.so?'Payé avec le solde <b>'+cptM(x.so)+'</b>':'')+'</span>'});
   var dr=P[n-1];
-  et+='<span class="cpd-et der '+cpdTon(dr.y)+'" style="left:'+X(dr.k).toFixed(1)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>';
+  et+='<span class="cpd-et der tg '+cpdTon(dr.y)+'" style="left:'+(W-gR+2)+'px;top:'+Y(dr.y).toFixed(1)+'px">'+cptS(dr.y)+'</span>'
+    +'<span class="cpd-et vt" style="left:'+(W-gR+2)+'px;top:0"></span>';
   plot.style.height=H+'px';
   plot.innerHTML=s+'<div class="cpd-ets">'+et+'</div><div class="cpd-tip" role="status"></div>';
   plot._geo={X:X,Y:Y,step:step,gL:gL,gR:gR,W:W,top:top,H1:H1};plot._P=P;plot._E=E;
@@ -328,9 +331,10 @@ function cpdViser(plot,j){
   plot.classList.add('vise');
   if(vx){vx.setAttribute('x1',cx);vx.setAttribute('x2',cx)}
   plot.querySelectorAll('[data-k="'+j+'"]').forEach(function(e){e.classList.add('on')});
-  if(tip){tip.innerHTML=cpdTipHTML(E,x);tip.classList.add('on');
-    var tw=tip.offsetWidth||200, left=cx+16;if(left+tw>g.W-6)left=cx-16-tw;
-    tip.style.left=Math.max(6,left)+'px';tip.style.top=Math.max(4,Math.min(g.top+g.H1-110,g.Y(x.y)-50))+'px'}
+  var cy=g.Y(x.y), vy=plot.querySelector('.cpd-vy'), vt=plot.querySelector('.cpd-et.vt');
+  if(vy){vy.setAttribute('y1',cy);vy.setAttribute('y2',cy)}
+  if(vt){vt.textContent=cptS(x.y);vt.style.top=cy.toFixed(1)+'px'}
+  if(tip){tip.innerHTML=cpdTipHTML(E,x);tip.classList.add('on');tip.style.left=(g.gL+4)+'px';tip.style.top='0px'}
 }
 function cpdBrancherPlot(plot,E,P){
   var kDe=function(e){var g=plot._geo;if(!g)return -1;var r=plot.getBoundingClientRect(), x=e.clientX-r.left;if(x<g.gL-4||x>g.W-g.gR+4)return -1;return Math.max(0,Math.min(plot._P.length-1,Math.floor((x-g.gL)/g.step)))};

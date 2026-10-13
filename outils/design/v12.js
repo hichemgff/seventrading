@@ -6,7 +6,7 @@
     if(document.getElementById('jd-an-v'))return;
     var d=document.createElement('div');d.setAttribute('aria-hidden','true');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
     var g=function(id,a,b,c){return '<linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+a+'"/><stop offset=".55" stop-color="'+b+'"/><stop offset="1" stop-color="'+c+'"/></linearGradient>'};
-    d.innerHTML='<svg width="0" height="0" focusable="false"><defs>'+g('jd-an-v','#1E8E50','#135A33','#0B2416')+g('jd-an-r','#C23E45','#7E262B','#2E1012')+'</defs></svg>';
+    d.innerHTML='<svg width="0" height="0" focusable="false"><defs>'+g('jd-an-v','#26A746','#18692C','#08240F')+g('jd-an-r','#CC372E','#80231D','#2E0C0A')+'</defs></svg>';
     document.body.appendChild(d);
   }
   if(document.body)poser();else document.addEventListener('DOMContentLoaded',poser);
