@@ -972,24 +972,17 @@ Test : `accueil.mjs` (et 390 844).
 Le menu « Risk Management » s'appelle **Discipline** (vue `risk`, `#nav-risk`, palette, aide, calendrier :
 couche « Discipline »). La vue n'a plus qu'un hôte `#dsc`, dessiné par `dscRendre` (appelé par `renderRisk`) :
 en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Aujourd'hui, as-tu tenu parole ? », « Le bilan
-du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (vert si
-parfait), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
+du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (une case
+par règle), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
 parfaits sur 30 jours) ; puis une carte **« Pour tous les comptes »** et **une carte par compte** (logo, phase,
 mini-anneau, « Tout cocher », « Régler », petite croix en haut à droite `dscEffacerCarte` qui efface les règles
 de la carte après confirmation — un compte : ses règles propres, ses horaires et sa taille ; « Pour tous » : les
-règles générales) où l'on coche le soir (`dscCocher`, cases d'or) ; **le mot du soir**
+règles générales) où l'on coche le soir (`dscCocher`, le rond plein des Rappels d'Apple) ; **le mot du soir**
 (la conclusion ; plus de boutons de verdict, choix de l'utilisateur : le verdict Respecté / Partiel / Non
 respecté suit toujours les cases — `vAuto` — et s'affiche en pastille sous l'anneau) ; les **cinq dernières semaines** (clic = le jour) et **règle par règle** (30 jours,
 de la plus difficile). Un jour parfait = toutes les cases, ou jugé « Respecté ». `openRiskDay(k)` ouvre la
 Discipline à cette date (`dscOuvrirJour`) ; l'ancienne vue `riskday` n'est plus utilisée.
-**Refaite façon salle de contrôle** (choix de l'utilisateur : « comme les autres ») : en-tête (le jour ‹ ›, « Aujourd'hui »,
-« Configurer » en verre doré), **le pupitre** `.dsc-salle` (verre gris, sol, halo, faisceau, nom du jour géant en contour, point
-« en direct » : la question du soir, le score « N / M » qui compte, « Tout est respecté » ; **le cadran du jour**, une case par
-règle ; la courbe et le code-barres des 35 derniers jours ; cinq instruments : série, moyenne, jours parfaits, règles du jour,
-comptes suivis), puis la checklist du soir en plaques (« Pour tous les comptes », une par compte : cases en cartes, anneau, Tout
-cocher, Régler, ×), le mot du soir, les cinq dernières semaines et la règle par règle en plaques qui paraissent au défilement
-(`.dsc-rv` → `.vu` / `.fini`). Cocher allume la ligne, sa case du cadran et le score ; arrivée et changement de jour animés ;
-rien en mouvement réduit. Contenu blanc sur la matière du certificat, éléments au vert sombre.
+**Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026 ; avant : la salle de contrôle) : en-tête (le jour ‹ ›, « Aujourd'hui », « Configurer » en capsule teintée d'or, seule action principale) ; **le pupitre** `.dsc-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le nom du jour en mot géant, le seul de la page ; la question du soir, le score « N / M » qui compte, « Tout est respecté », « Toutes tes règles sont tenues » et le verdict en pastilles `.ap-badge`) ; **l'anneau du jour** (`dscCadranHTML` → `dscCasesHTML` : l'anneau d'Activité découpé en une case par règle, depuis midi, bouts ronds, espacées — tenue en vert plein, pas tenue d'un jour passé en rouge, à cocher #3A3A3C, à venir #2C2C2E ; ni bague, ni point de tête, ni lueur ; au survol d'une case ou de sa règle, les autres passent à leur teinte sombre, jamais d'opacité ; le mini-anneau des cartes `dscMiniHTML` au même dessin) ; les 35 derniers jours : la courbe (trait plein, points pleins dans le SVG) et les barres pleines sur une ligne de zéro pleine (sans bilan : un petit trait gris), légende pleine (`dscLegendeHTML`) ; cinq instruments à filets (série en petits carrés pleins, moyenne sur `apProg`, jours parfaits dans `apAnneau`, règles du jour, comptes suivis). La checklist du soir : une carte de verre par compte (logo, mini-anneau, Tout cocher, Régler, ×), les règles en liste d'Apple avec le rond plein des Rappels (`.dsc-co.dsc-ck`, vert et coche blanche quand c'est tenu) ; le mot du soir (« Enregistré » en gris) ; les cinq dernières semaines (une case par jour : son numéro et la barre pleine de son bilan à la couleur de son état ; le jour affiché plus clair, aujourd'hui sur le pouce gris) et la règle par règle (une ligne de liste et sa piste `apProg`), en plaques qui paraissent au défilement (`.dsc-rv` → `.vu` / `.fini`), sans mot géant, rang ni liseré. Plus aucune matière certificat. Cocher allume la ligne, sa case de l'anneau et le score ; arrivée et changement de jour : l'anneau se trace, les pistes se remplissent ; rien en mouvement réduit.
 **Données** (inchangées pour l'historique) : `data.risk.days[iso] = {checks, conclusion, verdict, vAuto}` ;
 `data.risk.comptes[n] = {horaires, clip, parJour}` (fenêtres horaires et contrats max d'un compte, exception
 par jour de la semaine) ; **`data.risk.regles`** = une seule liste `{id, label, desc, accounts (vide = tous),
@@ -997,7 +990,7 @@ jours (vide = tous)}`, reprise une fois des listes par jour de la semaine d'autr
 gardés). `riskItems(k)` → `dscItemsDe` (un compte non actif sort, sauf d'un jour où il a été coché).
 **« Configurer »** (`dscCfgOuvrir(mode, sel, onglet)`) : la fenêtre de verre du centre d'ajout (classes
 `cpa-*`, `#dsc-cfg`) — bascule **Tous les comptes / Par compte**. Onglets (choix de l'utilisateur) : **Règles**
-(la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D en or),
+(la bibliothèque, ouverte par défaut) et **Mes règles** (créer les siennes : libellé, précision, jours L…D sur le pouce gris ; « Ajoutée » en gris, « Réglé » éteint — un choix déjà en vigueur —, la répartition des tailles en barres pleines grises),
 les mêmes des deux côtés ; par compte, d'abord **Choix du compte** (pastilles des comptes actifs par phase, groupe
 linké d'un clic, « Continuer vers les règles » ; les autres onglets rappellent les comptes choisis `.dsc-pour`,
 « Changer »). Plus d'onglet « Horaires & contrats » (choix de l'utilisateur) : les fenêtres et la taille d'un compte
@@ -1849,29 +1842,35 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
   point / 5 $ le tick de 0,25, MNQ 2 $ / 0,50 $, ES 50 $ / 12,50 $, MES 5 $ / 1,25 $, YM 5 $, RTY 5 $ le tick de 0,10, CL
   10 $ le tick, GC 10 $ le tick ; heures en New York et Paris. Un terme ajouté : identifiant unique, liens qui existent
   (le test le vérifie), apostrophes typographiques.
-- **Le pupitre** `.dc2-salle` (verre gris, sol, halo `--mx/--my`, faisceau, mot « LEXIQUE » géant en contour ; `--t` = la
-  couleur de la catégorie du terme du jour) : titre, la recherche `#dc2-q` (combobox ; n'est jamais redessinée, garde la main ;
-  liste `.dc2-res` : flèches, Entrée = la fiche, Échap = ferme puis vide ; sans accents ni casse, nom > anglais > mots >
+- **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : cartes de verre neutres (ni liseré, ni lueur, ni bordure à la couleur
+  de la catégorie) ; la couleur d'une catégorie (`--c`) ne va que dans sa tuile d'icône (`dicoCatLib` → `.dc2-pil` > `.dc2-ct` : le
+  symbole à sa couleur sur #2C2C2E, le nom en gris — terme du jour, fiche, carte mémoire, quiz) ou dans son point (`span.dc2-pt`, comme
+  celui d'un calendrier d'Apple — cartes, pastilles, paquets, suggestions, termes liés ; un `<i>` perdrait son fond dans les pastilles
+  d'apple.css) ; vert et rouge pleins seulement pour juste / faux ; pas d'or.
+- **Le pupitre** `.dc2-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le mot « LEXIQUE » géant, le
+  seul de la page ; le terme du jour sur une plaque grise) : titre, la recherche `#dc2-q` (la capsule de recherche d'Apple, combobox ; n'est jamais redessinée, garde la main ;
+  liste `.dc2-res` au popover de verre épais : flèches, Entrée = la fiche, Échap = ferme puis vide ; sans accents ni casse, nom > anglais > mots >
   définition, `dicoScore` ; surlignage `dicoMarque`), « Cartes mémoire » / « Quiz » (défilent jusqu'au coin), **le terme du
   jour** (`dicoDuJour` : un par jour de Paris, `(jour × 97 + 13) mod N`, tous vus avant qu'un revienne) et cinq instruments
   (termes appris, à revoir aujourd'hui, série de jours, meilleur quiz, favoris).
-- **Les termes** : catégories en pastilles avec leur nombre (+ Favoris), index A → Z (lettres vides éteintes ; un clic déplie
+- **Les termes** : catégories en pastilles grises d'Apple avec leur point et leur nombre (le pouce gris quand elle est choisie ; + Favoris), index A → Z sur une piste grise (lettres vides éteintes ; un clic déplie
   tout et y va), cartes `.dc2-c` rangées par lettre (36 puis « Voir les N autres » sans filtre ; une recherche les range par
-  pertinence), étoile `dicoFav`. **La fiche** `#dc2-fiche` (posée sur `body`, z-index 2300, panneau à droite, bas d'écran sous
-  700 px) : catégorie, rang dans la liste, définition, exemple, termes liés cliquables, « Dans Minotor » (ferme et ouvre l'écran),
+  pertinence), étoile `dicoFav`. **La fiche** `#dc2-fiche` (la feuille de verre épais d'Apple, sans mot géant ni liseré, posée sur `body`, z-index 2300, panneau à droite, bas d'écran sous
+  700 px) : catégorie, rang dans la liste, définition, l'exemple sur une plaque grise, les termes liés en capsules grises à point, « Dans Minotor » en ligne des Réglages (tuile grise, chevron ; ferme et ouvre l'écran),
   état de la carte mémoire, Précédent / Suivant (et ← →), favori ; Échap, piège du focus, retour du focus.
 - **Le coin apprentissage** : **cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord puis des nouvelles tirées
-  du jour ; paquet par catégorie ; la carte se retourne en 3D — Espace / clic —, « Je savais » (vert) = `n+1`, revient dans
-  `DICO_INTERV[n]` jours (1, 3, 7, 16, 35, 90), « À revoir » (rouge) = `n=0`, revient aujourd'hui et en fin de série ;
+  du jour ; paquet par catégorie ; la carte se retourne en 3D — Espace / clic ; faces neutres #1C1C1E, l'avancement sur `apProg` —, « Je savais » en vert plein = `n+1`, revient dans
+  `DICO_INTERV[n]` jours (1, 3, 7, 16, 35, 90), « À revoir » en rouge plein = `n=0`, revient aujourd'hui et en fin de série ;
   **apprise** à `n ≥ 2`) et **le quiz** (`dicoQzLancer` : 10 termes au hasard, distracteurs de la même catégorie, une question
   sur deux « quel terme ? » — le terme est masqué dans la définition, `dicoMasque` — ou « que veut dire ? » ; touches 1 à 4 ;
-  correction expliquée à chaque question, score en anneau, « Nouveau record », correction complète erreurs d'abord,
+  correction expliquée à chaque question ; l'avancement en dix cases pleines (juste vert, faux rouge, en cours gris) ; une réponse = une ligne grise, la bonne et la mauvaise avec le rond plein d'Apple (`dicoMarqueRep` : vert et coche, rouge et croix, symbole blanc) ; le terme masqué en pavé gris ; le score dans l'anneau d'Activité `apAnneau` (justes en vert, fausses en rouge, séparées, bouts ronds) ; « Nouveau record » en `.ap-badge` ; la correction complète en liste, erreurs d'abord, avec les mêmes ronds, « Tu as répondu » en gris,
   « Revoir mes erreurs en cartes »). Vert / rouge pleins seulement pour juste / faux ; pas d'or.
 - **Données** : `data.apprendre = {favs:[id], cartes:{id:{n, prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der,
   max}}` (`dicoD`, écrit par `saveUserData`) ; la série compte les jours où une carte a été répondue ou un quiz fini.
-- Animations à l'arrivée (`window.dicoEntree` posé par `switchView` : mot, sol, cascade des cartes, instruments ; cascade au
-  changement de catégorie `.dc2-casc`), retournement des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px.
-  Injecté par `python3 outils/comparateur/injecte.py` (CSS avant `responsive.css`, JS à la fin). Test : `dico.mjs`.
+- Animations à l'arrivée (`window.dicoEntree` posé par `switchView`) : le mouvement d'Apple, fondus et glissés courts (mot, cartes en
+  cascade, instruments ; cascade au changement de catégorie `.dc2-casc`) ; les pistes ne se remplissent qu'à l'arrivée ; retournement
+  des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
+  `responsive.css`, JS à la fin). Test : `dico.mjs`.
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
@@ -2346,15 +2345,8 @@ une liste maison (`.pf2-gam.liste`). Plus d'éditeur de catalogue à l'écran :
 sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
-**La page Cycles refaite en salle de contrôle** (`outils/cycles/cycles.js` et `cycles.css`, préfixe `cy2-`, choix de
-l'utilisateur : « comme les autres ») : dans le nouveau design, `renderSim` dessine **le pupitre** (les cycles en pilules,
-ce que coûte le cycle qui compte, en €, l'économie des codes promo, « Ajouter des comptes » ; la composition du cycle par firme
-en barres à sa couleur ; « Tout le plan » et un histogramme par cycle, un clic l'ouvre ; six instruments : comptes, remise,
-resets, activations, HT / TVA, abonnements − / +), **le panier** (une bande par ligne : logo, formule · taille, part du cycle,
-quantité − / +, total) et **les prop firms** (une carte à la couleur de la firme : comptes en cours et leurs états, formule,
-tailles avec prix à code — prix et remise en blanc sur une firme au vert, `--cy-px`). L'ancien thème garde l'ancienne page.
-Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
-**La caisse** (nouveau design, `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
+**La page Cycles au style d'Apple** (`outils/cycles/cycles.js` et `cycles.css`, préfixe `cy2-` ; choix de l'utilisateur, 13 octobre 2026 ; avant : la salle de contrôle) : dans le nouveau design, `renderSim` dessine l'en-tête (« Le comparateur » en capsule de verre), **le pupitre** `#cy2-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le nom du cycle en mot géant, le seul de la page, à une taille qui suit sa longueur `--n` pour tenir ; les cycles en sélecteur segmenté d'Apple — les mêmes `.cyc-tabs .cyc-t`, glisser-déposer, Alt+← →, le cycle choisi sur le pouce gris —, « + Cycle », Renommer et Supprimer en boutons ronds de verre ; ce que coûte le cycle en grand qui compte, ≈ en € ; l'économie des codes promo en vert sur le chiffre seul ; « Ajouter des comptes » en capsule teintée d'or ; la composition : la barre du cycle en segments pleins gris, puis une ligne par firme — son logo tel quel, son nom, sa barre pleine grise (un coût n'est ni un gain ni une perte), sa part ; au survol, les autres barres passent à leur teinte sombre ; « Tout le plan » : une colonne par cycle, une barre pleine grise, le cycle affiché sur le pouce gris ; six instruments à filets, tuiles d'icône grises, remise et activations sur `apProg`), **le panier** `#cy2-pan` (la liste groupée d'iOS : une ligne par achat, colonnes alignées d'une ligne à l'autre par `subgrid` — logo, firme, formule · taille, sa part sur la piste grise, quantité − / +, total et détail, × ; « Vider le panier » en capsule teintée de rouge, `jdConfirmer`) et **les prop firms** (une carte d'Apple neutre par firme : ni liseré, ni lueur, ni rang en filigrane, ni inclinaison — le logo dit la firme ; sans logo, son sigle sur une tuile à sa couleur, grise si la firme est verte ou rouge, `cy2TeinteHex` → `--ft` ; un filet un peu plus clair quand elle est dans le cycle ; ce que tu détiens chez elle en pastilles grises, validés en vert et cramés en rouge sur le mot seul ; formules en sélecteur segmenté jusqu'à trois, au-delà la liste maison au bouton menu d'iOS `.cy2-f-chev` ; tailles en tuiles grises au prix du comparateur en vert, la choisie sur le pouce gris et son prix en blanc ; code promo en verre doré ; ce que la firme pèse dans le cycle en pastilles grises). Le plan, cycle par cycle (`#sim-recap`) : une ligne de liste par cycle et sa piste pleine grise. L'ancien thème garde l'ancienne page. Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
+**La caisse** (d'avant la page Cycles d'aujourd'hui, qui ne la montre plus ; le code reste : `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
 en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
 du panier (logo, firme, formule · taille, quantité − / +, total et détail, ×) ou un panier vide
