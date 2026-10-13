@@ -9,11 +9,13 @@
    taille, réunis par groupe linké puis par firme, en menus déroulants), ta
    discipline (tes règles du jour à cocher, par groupe de comptes), le fil
    FinancialJuice, le calendrier Forex Factory complet jour par jour (dans le
-   bloc du chrono), les taux américains (la Fed d'après les contrats fed funds,
-   méthode FedWatch ; les rendements à 2, 10 et 30 ans), les niveaux du jour
-   (NQ), le mouvement attendu, les poids lourds du Nasdaq et la carte
-   thermique du Nasdaq 100.
-   Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js, api/taux.js.
+   bloc du chrono), la Fed (d'après les contrats fed funds, méthode FedWatch),
+   les obligations US (3 mois, 2, 5, 10 et 30 ans, historique, courbe des taux,
+   pentes), les niveaux du jour (NQ), le mouvement attendu, les poids lourds du
+   Nasdaq et la carte thermique du Nasdaq 100 ; et tout ce qu'on ajoute depuis
+   la bibliothèque (biblio.js : graphiques, macro, micro, outils), des blocs
+   comme les autres.
+   Données : api/fil.js, api/agenda.js (secours : MACRO_CAL), api/marche.js, api/taux.js, api/serie.js, api/macro.js.
    Alertes visuelles seulement (pas de son, choix de l'utilisateur). L'écran
    ne se met pas en veille (Wake Lock). Réglages dans localStorage « jd-mt ».
    L'assistant (assistant.js, chargé juste après) veille chaque seconde : compte à
@@ -22,7 +24,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{}},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -30,8 +32,11 @@ var MT_CLE='jd-mt';
    pastille dans « Masqués » et ligne du briefing qui mène au bloc. cp = force du contour (en %), réglée bloc par
    bloc pour que chaque contour ait le même contraste (~3:1) sur la plaque, du violet sombre à l'argent clair.
    Dix teintes bien distinctes (CIEDE2000 ≥ 18 entre deux blocs), loin du vert des gains, du rouge des pertes,
-   de l'ambre et de l'or (l'or rare) et du turquoise. n = nom court (briefing, Personnaliser). Les taux : un vieux
-   rose framboise (#A96A82), la dernière teinte libre assez loin de toutes les autres (ΔE ≥ 19, contour 3,15:1). */
+   de l'ambre et de l'or (l'or rare) et du turquoise. n = nom court (briefing, Personnaliser). La Fed garde le vieux
+   rose framboise des taux d'autrefois (#A96A82) ; les obligations US prennent le sépia (#9E7E60, le papier des titres
+   du Trésor), la seule teinte encore libre hors des verts et des cyans : ΔE ≥ 20,7 avec tous les blocs et les états,
+   écart OKLab 0,086 avec la Fed, contour 3,06:1. Les éléments de la bibliothèque (biblio.js) prennent la couleur de
+   leur catégorie, reprise du bloc fixe le plus proche de sens ; leur icône les distingue. */
 var MT_BLOCS={
   briefing:{t:'Le briefing',s:'Ce qui compte maintenant',n:'Le briefing',i:'soleil',c:'#DCDFE5',cp:30},
   chrono:{t:'Le chrono des news',s:'Et le calendrier Forex Factory, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
@@ -40,23 +45,28 @@ var MT_BLOCS={
   fil:{t:'Le fil FinancialJuice',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#F87103',cp:52},
   niveaux:{t:'Les niveaux du jour',s:'NQ : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
   mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
-  taux:{t:'Les taux américains',s:'La Fed et les obligations US',n:'Les taux',i:'banque',c:'#A96A82',cp:68},
+  fed:{t:'La Fed',s:'La prochaine réunion, d’après les contrats fed funds',n:'La Fed',i:'banque',c:'#A96A82',cp:68},
+  oblig:{t:'Les obligations US',s:'Rendements du Trésor américain',n:'Les obligations',i:'obligation',c:'#9E7E60',cp:60},
   lourds:{t:'Les poids lourds du Nasdaq',s:'Près de la moitié du Nasdaq 100',n:'Les poids lourds',i:'lourds',c:'#4F76E2',cp:68},
   carte:{t:'La carte thermique du Nasdaq 100',s:'Par secteur, taille = capitalisation',n:'La carte',i:'grille',c:'#8990A3',cp:54}
 };
+/* Ce qu'il faut savoir d'un bloc : un bloc fixe (MT_BLOCS) ou un élément ajouté depuis la bibliothèque (biblio.js,
+   mtBibInfo : titre, sous-titre, icône, couleur de sa catégorie). */
+function mtBlocInfo(b){return MT_BLOCS[b]||(typeof mtBibInfo==='function'?mtBibInfo(b):null)}
 // Les variables de couleur d'un bloc, à poser dans un style="…".
-function mtCouleur(b){var B=MT_BLOCS[b];return B?'--mt-c:'+B.c+';--mt-cp:'+B.cp+'%':''}
+function mtCouleur(b){var B=mtBlocInfo(b);return B?'--mt-c:'+B.c+';--mt-cp:'+B.cp+'%':''}
 /* Une disposition = des blocs posés sur une grille (12 colonnes en Mur, 1 en Colonne ; rangées de 8 px) :
    {b, x, y, w, h, auto}. « auto » : la hauteur suit le contenu, jusqu'au premier redimensionnement.
    Mur : le briefing en bandeau sur toute la largeur (le sommaire en couleurs du mur), puis trois colonnes de
    hauteurs voisines — le temps et le prix (le chrono et son calendrier, niveaux, mouvement attendu), toi (comptes,
-   discipline) et les poids lourds, l'actualité et les taux (fil, taux, carte). Deux voisins n'ont jamais des
-   teintes proches. Colonne : le chrono d'abord, le briefing juste dessous. */
+   discipline, poids lourds, carte), l'actualité et les taux (fil, obligations, Fed). Deux voisins n'ont jamais des
+   teintes proches. Colonne : le chrono d'abord, le briefing juste dessous. Un élément de la bibliothèque arrive
+   en bas de chaque format. */
 var MT_U=8,MT_G=16,MT_MINW=3,MT_MINH=12;
 var MT_DEF={
-  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['taux',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['carte',8,3,4]]
+  mur:{blocs:[['briefing',0,0,12],['chrono',0,1,4],['comptes',4,1,4],['fil',8,1,4],['niveaux',0,2,4],['discipline',4,2,4],['oblig',8,2,4],['mouvement',0,3,4],['lourds',4,3,4],['fed',8,3,4],['carte',4,4,4]]
     .map(function(a){return {b:a[0],x:a[1],y:a[2],w:a[3],h:30,auto:true}}),caches:[]},
-  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','taux','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
+  colonne:{blocs:['chrono','briefing','comptes','discipline','fil','oblig','fed','niveaux','mouvement','lourds','carte'].map(function(b,i){return {b:b,x:0,y:i,w:1,h:30,auto:true}}),caches:['lourds','carte']}
 };
 var MT_ICO={
   soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
@@ -87,7 +97,9 @@ var MT_ICO={
   banque:'<path d="M3.5 9.5L12 4.5l8.5 5M5 9.5h14M6.5 9.5v8M10.3 9.5v8M13.7 9.5v8M17.5 9.5v8M4 20h16"/>',
   filtre:'<path d="M4 6h16M7 12h10M10 18h4"/>',moins:'<path d="M6 12h12"/>',
   chaine:'<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>',
-  agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+  agenda:'<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  obligation:'<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 16l3-3.5 2.5 2 3-4"/><path d="M8 7.5h6"/>',
+  livre:'<path d="M4.5 19V5a2 2 0 0 1 2-2h13v14h-13a2 2 0 0 0-2 2 2 2 0 0 0 2 2h13v-4"/><path d="M8.5 7h7M8.5 10.5h5"/>'
 };
 function mtIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(MT_ICO[k]||'')+'</svg>'}
 
@@ -97,7 +109,6 @@ function mtPref(){
   var p={};
   try{p=JSON.parse(localStorage.getItem(MT_CLE)||'{}')||{}}catch(_){p={}}
   p.format=p.format==='colonne'?'colonne':'mur';
-  ['mur','colonne'].forEach(function(f){p[f]=mtDispoPropre(p[f],f)});
   p.verrou=p.verrou===true;
   if(p.bandeau!==false)p.bandeau=true;
   if(!Array.isArray(p.mots))p.mots=[];
@@ -107,25 +118,44 @@ function mtPref(){
   p.cal=mtCalPropre(p.cal);
   // Les menus déroulants des comptes et de la discipline : {« c|lk:id » : ouvert ?} (sans réglage : la valeur par défaut).
   if(!p.ouv||typeof p.ouv!=='object'||Array.isArray(p.ouv))p.ouv={};
+  // Le bloc des obligations : l'échéance du graphique et la période ({k, per}).
+  if(!p.obl||typeof p.obl!=='object')p.obl={};
+  if(['3m','2','5','10','30'].indexOf(p.obl.k)<0)p.obl.k='10';
+  if(['1J','5J','1M','6M','1A','5A'].indexOf(p.obl.per)<0)p.obl.per='1J';
+  // Les éléments ajoutés depuis la bibliothèque : {« bib-… » : {e (élément du catalogue), r (réglages), n (ajouté le)}}.
+  p.biblio=typeof mtBibPropre==='function'?mtBibPropre(p.biblio):{};
+  ['mur','colonne'].forEach(function(f){p[f]=mtDispoPropre(p[f],f,p.biblio)});
   MT.pref=p;return p;
 }
-// Une disposition sûre : chaque bloc une seule fois, dans la grille ; un bloc inconnu part, un bloc nouveau
-// arrive en bas. L'ancienne disposition en colonnes ({cols}) devient des blocs posés côte à côte.
-function mtDispoPropre(d,f){
+/* Une disposition sûre : chaque bloc une seule fois, dans la grille ; un bloc inconnu part, un bloc nouveau
+   arrive en bas. L'ancienne disposition en colonnes ({cols}) devient des blocs posés côte à côte. L'ancien bloc
+   « Les taux » (taux) devient la Fed à sa place, les obligations juste dessous ; masqué, il masque les deux. Les
+   éléments de la bibliothèque (inst) gardent leur place ; un élément sans place arrive en bas. */
+function mtDispoPropre(d,f,inst){
   var def=MT_DEF[f],n=f==='colonne'?1:12,o={blocs:[],caches:[]},vus={},src;
+  inst=inst||(MT.pref&&MT.pref.biblio)||{};
+  var connu=function(b){return !!MT_BLOCS[b]||!!inst[b]};
   if(d&&Array.isArray(d.blocs))src=d.blocs;
   else if(d&&Array.isArray(d.cols)&&d.cols.length){
     var w=Math.max(1,Math.floor(n/d.cols.length));src=[];
     d.cols.forEach(function(c,ci){(Array.isArray(c)?c:[]).forEach(function(b,j){src.push({b:b,x:Math.min(n-w,ci*w),y:j,w:w,auto:true})})});
   }else src=def.blocs;
-  src.forEach(function(x){
-    if(!x||!MT_BLOCS[x.b]||vus[x.b])return;vus[x.b]=1;
+  var S=[];src.forEach(function(x){if(x&&x.b==='taux'){S.push(Object.assign({},x,{b:'fed'}));S.push(Object.assign({},x,{b:'oblig',y:(+x.y||0)+.5,auto:true}))}else S.push(x)});
+  S.forEach(function(x){
+    if(!x||!connu(x.b)||vus[x.b])return;vus[x.b]=1;
     var w=Math.max(Math.min(MT_MINW,n),Math.min(n,Math.round(+x.w)||n));
     o.blocs.push({b:x.b,x:Math.max(0,Math.min(n-w,Math.round(+x.x)||0)),y:Math.max(0,+x.y||0),w:w,h:Math.max(MT_MINH,Math.round(+x.h)||30),auto:x.auto!==false});
   });
-  Object.keys(MT_BLOCS).forEach(function(b){if(vus[b])return;var dd=def.blocs.filter(function(x){return x.b===b})[0];
+  Object.keys(MT_BLOCS).forEach(function(b){if(vus[b])return;vus[b]=1;var dd=def.blocs.filter(function(x){return x.b===b})[0];
     o.blocs.push({b:b,x:dd?dd.x:0,y:1e4,w:dd?dd.w:Math.min(4,n),h:30,auto:true})});
-  o.caches=(d&&Array.isArray(d.caches)?d.caches:def.caches).filter(function(b){return !!MT_BLOCS[b]});
+  // Un élément sans place (Rétablir, un format jamais ouvert) : en bas de la colonne la moins haute.
+  Object.keys(inst).sort(function(a,b){return (inst[a].n||0)-(inst[b].n||0)}).forEach(function(b){if(vus[b])return;vus[b]=1;
+    var w=Math.min(4,n),bx=0,by=Infinity;
+    for(var x0=0;x0+w<=n;x0+=w){var y0=0;o.blocs.forEach(function(q){if(q.y<1e4&&q.x<x0+w&&x0<q.x+q.w)y0=Math.max(y0,q.y+q.h)});if(y0<by){by=y0;bx=x0}}
+    o.blocs.push({b:b,x:bx,y:by+.5,w:w,h:30,auto:true})});
+  var C=(d&&Array.isArray(d.caches)?d.caches:def.caches),cc=[];
+  C.forEach(function(b){(b==='taux'?['fed','oblig']:[b]).forEach(function(x){if(connu(x)&&cc.indexOf(x)<0)cc.push(x)})});
+  o.caches=cc;
   return o;
 }
 function mtGarder(){try{localStorage.setItem(MT_CLE,JSON.stringify(MT.pref))}catch(_){}}
@@ -198,16 +228,26 @@ function mtFil(){
 function mtAgenda(){
   return mtGet('/api/agenda').then(function(j){if(!j||!Array.isArray(j.evts))throw new Error('vide');
       MT.agenda.evts=j.evts;MT.agenda.faibles=Array.isArray(j.faibles)?j.faibles:[];MT.agenda.sem=Array.isArray(j.sem)?j.sem:null;MT.agenda.err=false;MT.agenda.t=Date.now()})
-    .catch(function(){MT.agenda.err=true}).then(function(){mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing');mtBarre()});
+    .catch(function(){MT.agenda.err=true}).then(function(){mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing');mtBarre();if(typeof mtBibDep==='function')mtBibDep('agenda')});
 }
 // Les taux : la Fed (contrats fed funds, toutes les 10 min) et les obligations (toutes les 2 min).
 function mtFed(){
   return mtGet('/api/taux?q=fed').then(function(j){if(!j||!j.fed||!Array.isArray(j.reunions)||!j.reunions.length)throw new Error('vide');MT.fed.d=j;MT.fed.err=false;MT.fed.t=Date.now()})
-    .catch(function(){MT.fed.err=true}).then(function(){mtRendreBloc('taux');mtRendreBloc('briefing')});
+    .catch(function(){MT.fed.err=true}).then(function(){mtRendreBloc('fed');mtRendreBloc('briefing');if(typeof mtBibDep==='function')mtBibDep('fed')});
 }
 function mtOblig(){
   return mtGet('/api/taux?q=oblig').then(function(j){if(!j||!j.taux||!Object.keys(j.taux).length)throw new Error('vide');MT.oblig.d=j;MT.oblig.err=false;MT.oblig.t=Date.now()})
-    .catch(function(){MT.oblig.err=true}).then(function(){mtRendreBloc('taux');mtRendreBloc('briefing')});
+    .catch(function(){MT.oblig.err=true}).then(function(){mtRendreBloc('oblig');mtRendreBloc('briefing');if(typeof mtBibDep==='function')mtBibDep('oblig')});
+}
+/* L'historique des rendements (courbe du Trésor, une séance par jour ; en semaines sur cinq ans), lu à la demande :
+   le graphique des obligations au-delà de 5 J, la courbe des taux d'il y a un mois et un an, l'historique des pentes. */
+function mtHisto(p){
+  p=p==='5A'?'5A':'1A';
+  var H=MT.histo[p]||(MT.histo[p]={d:null,err:false,t:0,enCours:false});
+  if(H.enCours||(H.d&&Date.now()-H.t<3*3600e3))return Promise.resolve();
+  H.enCours=true;
+  return mtGet('/api/taux?q=histo&p='+p).then(function(j){if(!j||!j.taux||!j.courbe)throw new Error('vide');H.d=j;H.err=false;H.t=Date.now()})
+    .catch(function(){H.err=true;H.t=Date.now()}).then(function(){H.enCours=false;mtRendreBloc('oblig');if(typeof mtBibDep==='function')mtBibDep('histo')});
 }
 function mtCotes(){
   return mtGet('/api/marche?q=cotes').then(function(j){MT.cotes.c=(j&&j.cotes)||{};MT.cotes.err=false;MT.cotes.t=Date.now();try{if(typeof mtNivCroise==='function')mtNivCroise()}catch(e){console.error('mode trading, niveaux :',e)}})
@@ -237,9 +277,10 @@ function mtOuvrir(){
   el.classList.remove('sort');el.classList.add('on','entree');
   setTimeout(function(){el.classList.remove('entree')},1400);
   if(typeof mtVeiller==='function')try{mtVeiller(Date.now())}catch(e){console.error('mode trading, assistant :',e)}
-  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();
+  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();mtHisto('1A');
   MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000),
     setInterval(mtFed,600000),setInterval(mtOblig,120000)];
+  if(typeof mtBibSalle==='function')mtBibSalle(true);
   mtVeille(true);
   document.addEventListener('keydown',mtClavier,true);
   document.addEventListener('visibilitychange',mtVisible);
@@ -257,6 +298,7 @@ function mtFermer(){
   document.removeEventListener('fullscreenchange',mtBarre);
   window.removeEventListener('resize',mtRedim);
   mtLacher(null,true);if(MT.ro){MT.ro.disconnect();MT.ro=null}
+  if(typeof mtBibSalle==='function')mtBibSalle(false);
   if(typeof mtAssistantFermer==='function')mtAssistantFermer();
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
   if(MT.titre)document.title=MT.titre;
@@ -279,6 +321,8 @@ function mtClavier(e){
     if(MTA.pause.on){stop();mtPauseFermer();return}
     if(MTA.jrOuv){stop();mtJournal(false);var jb=document.querySelector('#mt-x-briefing .mt-jr-b');if(jb)try{jb.focus({preventScroll:true})}catch(_){}return}
   }
+  // La bibliothèque (et, dans un bloc de la bibliothèque, ses réglages) se ferme d'abord.
+  if(typeof mtBibEchap==='function'&&mtBibEchap()){e.preventDefault();e.stopPropagation();return}
   if(MT.cal.filtres){MT.cal.filtres=false;mtRendreBloc('chrono');var fb=document.querySelector('#mt [data-mf="cal-f"]');if(fb)try{fb.focus({preventScroll:true})}catch(_){}e.preventDefault();return}
   if(MT.choix){MT.choix=false;mtRendreBloc('comptes');e.preventDefault();return}
   if(MT.edition){mtEdition(false);e.preventDefault();return}
@@ -330,8 +374,9 @@ function mtBarre(){
         +['mur','colonne'].map(function(f){var on=P.format===f;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" onclick="mtFormat(\''+f+'\')" data-tip="'+(f==='mur'?'Tout l’écran, sur trois colonnes':'Une colonne étroite, à côté de ta plateforme')+'">'+mtIco(f)+(f==='mur'?'Mur':'Colonne')+'</button>'}).join('')
       +'</div>'
       +(typeof mtPauseOuvrir==='function'?'<button type="button" class="mt-bt mt-pause-b" onclick="mtPauseOuvrir()" data-tip="Une perte, un doute : respire avant le trade suivant" aria-label="Pause : respirer avant le trade suivant">'+mtIco('pause')+'<span>Pause</span></button>':'')
-      +'<button type="button" class="mt-bt mt-perso-b'+(MT.edition?' on':'')+'" onclick="mtEdition()" aria-pressed="'+MT.edition+'">'+mtIco('reglage')+'<span>Personnaliser</span></button>'
-      +'<button type="button" class="mt-bt rond" onclick="mtPleinEcran()" data-tip="'+(fs?'Quitter le plein écran':'Plein écran')+'" aria-label="'+(fs?'Quitter le plein écran':'Plein écran')+'">'+mtIco(fs?'sortir':'plein')+'</button>'
+      +(typeof mtBibOuvrir==='function'?'<button type="button" class="mt-bt mt-bib-b'+(typeof MTB!=='undefined'&&MTB.ouvert?' on':'')+'" onclick="mtBibOuvrir()" aria-haspopup="dialog" data-tip="Des graphiques, la macro, la micro : ajoute ce que tu veux à ta salle" aria-label="Bibliothèque : ajouter des graphiques et des données à ta salle">'+mtIco('livre')+'<span>Bibliothèque</span></button>':'')
+      +'<button type="button" class="mt-bt mt-perso-b'+(MT.edition?' on':'')+'" onclick="mtEdition()" aria-pressed="'+MT.edition+'" aria-label="Personnaliser">'+mtIco('reglage')+'<span>Personnaliser</span></button>'
+      +'<button type="button" class="mt-bt rond mt-plein-b" onclick="mtPleinEcran()" data-tip="'+(fs?'Quitter le plein écran':'Plein écran')+'" aria-label="'+(fs?'Quitter le plein écran':'Plein écran')+'">'+mtIco(fs?'sortir':'plein')+'</button>'
       +'<button type="button" class="mt-bt rond mt-quitter" onclick="mtFermer()" data-tip="Quitter le Mode Trading (Échap)" aria-label="Quitter le Mode Trading">'+mtIco('x')+'</button>'
     +'</div>';
 }
@@ -393,13 +438,18 @@ function mtGrille(){
   var D=mtDispo(),et=mtEtroit(),i=0,P=mtPref();
   MT.etroit=et;
   var m=document.getElementById('mt');if(m)m.classList.toggle('verrou',!!P.verrou);
-  var vis=D.blocs.filter(function(o){return D.caches.indexOf(o.b)<0}).sort(function(a,b){return a.y-b.y||a.x-b.x});
+  var vis=D.blocs.filter(function(o){return D.caches.indexOf(o.b)<0&&mtBlocInfo(o.b)}).sort(function(a,b){return a.y-b.y||a.x-b.x});
+  if(typeof mtBibAvantGrille==='function')mtBibAvantGrille();
   g.innerHTML='<div class="mt-plan'+(et?' pile':'')+'" id="mt-plan">'+vis.map(function(o,k){
-    var b=o.b,B=MT_BLOCS[b];
-    return '<section class="mt-b mt-b-'+b+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" tabindex="-1" style="--i:'+(i++)+';'+mtCouleur(b)+'" aria-label="'+esc(B.t)+'">'
+    var b=o.b,B=mtBlocInfo(b);
+    return '<section class="mt-b mt-b-'+b+(B.bib?' mt-bib-bloc mt-bk-'+B.type:'')+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" tabindex="-1" style="--i:'+(i++)+';'+mtCouleur(b)+'" aria-label="'+esc(B.t)+'">'
       +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches, Maj + flèches pour la taille" data-tip="Attrape pour déplacer"></button>'
       +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div class="mt-b-tt"><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
-        +'<span class="mt-b-x" id="mt-x-'+b+'"></span>'+mtEditBoutons(b,k,vis.length,et)+'</header>'
+        // Un élément de la bibliothèque a ses réglages (période, symbole, retrait) derrière ce bouton, collé à sa pastille :
+        // si la place manque, les deux passent ensemble sous le titre.
+        +(B.bib?'<span class="mt-bb-d">':'')+'<span class="mt-b-x" id="mt-x-'+b+'"></span>'
+        +(B.bib?'<button type="button" class="mt-bt rond mt-bb-r'+(typeof MTB!=='undefined'&&MTB.regl===b?' on':'')+'" id="mt-r-'+b+'" aria-expanded="'+(typeof MTB!=='undefined'&&MTB.regl===b)+'" aria-controls="mt-c-'+b+'" onclick="mtBibReglages_(\''+b+'\')" data-tip="Réglages de ce bloc" aria-label="Réglages de « '+esc(B.t)+' »">'+mtIco('reglage')+'</button></span>':'')
+        +mtEditBoutons(b,k,vis.length,et)+'</header>'
       +'<div class="mt-b-c" id="mt-c-'+b+'"></div>'
       +'<span class="mt-rz e" data-rz="e" aria-hidden="true"></span><span class="mt-rz s" data-rz="s" aria-hidden="true"></span>'
       +'<span class="mt-rz se" data-rz="se" aria-hidden="true"><i></i></span>'
@@ -409,7 +459,7 @@ function mtGrille(){
   plan.addEventListener('pointerdown',mtPrise);
   plan.addEventListener('keydown',mtTouche);
   plan.addEventListener('dblclick',mtAjuster);
-  Object.keys(MT_BLOCS).forEach(mtRendreBloc);
+  vis.forEach(function(o){mtRendreBloc(o.b)});
   mtDisposer(true);
   mtObserver();
   if(typeof mtMiseEnAvant==='function')mtMiseEnAvant();
@@ -488,7 +538,7 @@ function mtDemarrer(){
   el.classList.add('prise');
   if(pr.rz)el.classList.add('fixe');
   // L'ombre qui montre la place prend la couleur du bloc tenu.
-  var om=document.getElementById('mt-ombre'),B=MT_BLOCS[o.b];
+  var om=document.getElementById('mt-ombre'),B=mtBlocInfo(o.b);
   if(om&&B){om.dataset.b=o.b;om.style.setProperty('--mt-c',B.c);om.style.setProperty('--mt-cp',B.cp+'%')}
   var m=document.getElementById('mt');m.classList.add('glisse');
   try{var s=window.getSelection&&window.getSelection();if(s)s.removeAllRanges()}catch(_){}
@@ -567,7 +617,8 @@ function mtRendreBloc(b){
   // Un bloc se redessine souvent (le fil toutes les 30 s) : l'élément qui avait le focus (data-mf) le retrouve.
   var ae=document.activeElement,blc=document.getElementById('mt-b-'+b),mf=ae&&blc&&blc.contains(ae)&&ae.getAttribute('data-mf');
   try{
-    var f=window['mtB_'+b];
+    // Un bloc fixe a sa fonction (mtB_chrono…) ; un élément de la bibliothèque passe par mtB_bib (biblio.js).
+    var f=MT_BLOCS[b]?window['mtB_'+b]:typeof mtB_bib==='function'?function(e,x){mtB_bib(e,x,b)}:null;
     if(typeof f==='function')f(el,document.getElementById('mt-x-'+b));
   }catch(e){console.error('mode trading, bloc '+b+' :',e);el.innerHTML='<p class="mt-vide">Ce bloc n’a pas pu s’afficher.</p>'}
   if(mf&&document.activeElement!==ae){var n=[].find.call(blc.querySelectorAll('[data-mf]'),function(x){return x.getAttribute('data-mf')===mf});if(n)try{n.focus({preventScroll:true})}catch(_){}}
@@ -586,7 +637,9 @@ function mtAttente(err,txt){return mtVide(err?'Source indisponible pour le momen
 function mtEditBoutons(b,k,n,et){
   if(!MT.edition)return '';
   var bt=function(ic,act,lbl,off){return '<button type="button" class="mt-eb" onclick="mtBouger(\''+b+'\',\''+act+'\')"'+(off?' disabled':'')+' aria-label="'+lbl+'" data-tip="'+lbl+'">'+mtIco(ic)+'</button>'};
-  return '<span class="mt-ebs">'+(et?bt('haut','h','Monter',k===0)+bt('bas','b','Descendre',k===n-1):'')+bt('oeilx','m','Masquer ce bloc')+'</span>';
+  // Un élément de la bibliothèque se retire aussi de la salle (ses réglages avec lui).
+  var ret=MT_BLOCS[b]?'':'<button type="button" class="mt-eb mt-eb-x" onclick="mtBibRetirer(\''+b+'\')" aria-label="Retirer de ma salle" data-tip="Retirer de ma salle">'+mtIco('x')+'</button>';
+  return '<span class="mt-ebs">'+(et?bt('haut','h','Monter',k===0)+bt('bas','b','Descendre',k===n-1):'')+bt('oeilx','m','Masquer ce bloc')+ret+'</span>';
 }
 /* Aller à un bloc (une ligne du briefing) : la salle défile jusqu'à lui, il s'allume un instant dans sa couleur
    et prend le focus (le clavier repart de là). Mouvement réduit : sans glisser, l'éclat reste fixe. */
@@ -625,7 +678,7 @@ function mtEditRendre(){
     +'<div class="mt-edit-a">'
       +'<button type="button" class="mt-sw'+(P.bandeau?' on':'')+'" role="switch" aria-checked="'+P.bandeau+'" onclick="mtBandeauBascule()"><i></i>Bandeau des marchés</button>'
       +(et?'':'<button type="button" class="mt-sw'+(P.verrou?' on':'')+'" role="switch" aria-checked="'+!!P.verrou+'" onclick="mtVerrou()"><i></i>Verrouiller la disposition</button>')
-      +(D.caches.length?'<span class="mt-edit-c">Masqués : '+D.caches.map(function(b){return '<button type="button" class="mt-chip mt-chip-b" style="'+mtCouleur(b)+'" onclick="mtBouger(\''+b+'\',\'m\')" data-tip="Remettre ce bloc dans l’écran"><i class="mt-pt" aria-hidden="true"></i>'+esc(MT_BLOCS[b].t)+mtIco('plus')+'</button>'}).join('')+'</span>':'')
+      +(D.caches.length?'<span class="mt-edit-c">Masqués : '+D.caches.filter(mtBlocInfo).map(function(b){return '<button type="button" class="mt-chip mt-chip-b" style="'+mtCouleur(b)+'" onclick="mtBouger(\''+b+'\',\'m\')" data-tip="Remettre ce bloc dans l’écran"><i class="mt-pt" aria-hidden="true"></i>'+esc(mtBlocInfo(b).t)+mtIco('plus')+'</button>'}).join('')+'</span>':'')
       +'<button type="button" class="mt-bt" onclick="mtRetablir()">Rétablir</button>'
       +'<button type="button" class="mt-bt or" onclick="mtEdition(false)">'+mtIco('ok')+'Terminé</button>'
     +'</div>'
@@ -652,7 +705,8 @@ function mtSeconde(){
   else if(MT.titre&&document.title!==MT.titre)document.title=MT.titre;
   if(++MT.tick%60===0){
     var M=document.getElementById('mt-etat');if(M&&mtMarche(now).etat!==(M.className.split(' ')[1]||''))mtBarre();
-    mtRendreBloc('discipline');mtRendreBloc('comptes');mtRendreBloc('briefing');mtRendreBloc('fil');mtRendreBloc('taux');
+    mtRendreBloc('discipline');mtRendreBloc('comptes');mtRendreBloc('briefing');mtRendreBloc('fil');mtRendreBloc('fed');mtRendreBloc('oblig');
+    if(typeof mtBibMinute==='function')mtBibMinute();
   }
   if(typeof mtVeiller==='function')try{mtVeiller(now)}catch(e){console.error('mode trading, assistant :',e)}
 }
@@ -1391,24 +1445,20 @@ function mtB_mouvement(el,x){
   el.innerHTML=(h||mtVide('Volatilité indisponible'))+'<p class="mt-src">Un écart-type sur la journée : le marché reste dans cette zone environ deux jours sur trois.</p>';
 }
 
-/* ══════════ Les taux américains : la Fed (méthode FedWatch) et les obligations ══════════
-   La Fed : les probabilités de chaque issue à la prochaine réunion (baisse, statu quo, hausse ; la distribution par
-   fourchette), l'issue la plus probable et ce qu'elle était hier, puis la trajectoire attendue réunion par réunion.
-   Une estimation de Minotor d'après les contrats fed funds (api/taux.js, la méthode publiée pour FedWatch) — jamais
-   l'outil du CME, et jamais un conseil. Les obligations : 2, 10 et 30 ans, la variation depuis la clôture d'avant en
-   points de base, la courbe du jour, les pentes 2 – 10 ans et 10 – 30 ans (inversion signalée), la courbe des taux. */
+/* ══════════ La Fed (méthode FedWatch) ══════════
+   Les probabilités de chaque issue à la prochaine réunion (baisse, statu quo, hausse ; la distribution par fourchette),
+   l'issue la plus probable et ce qu'elle était hier, puis la trajectoire attendue réunion par réunion. Une estimation de
+   Minotor d'après les contrats fed funds (api/taux.js, la méthode publiée pour FedWatch) — jamais l'outil du CME, et
+   jamais un conseil. La bibliothèque reprend chacune des deux moitiés (mtFedProbaHTML, mtFedTrajHTML). */
 function mtDateC(iso,o){return new Date(iso+'T12:00:00Z').toLocaleDateString('fr-FR',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'short'}))}
 // Les réunions qui viennent (décision à 14 h à New York ; celle du jour reste une heure après la décision).
 function mtFedReunions(now){var D=MT.fed.d;return D?(D.reunions||[]).filter(function(r){return mtNyMs(r.date,840)>now-3600e3}):[]}
 var MT_FED_K=[['baisse','Baisse'],['statu','Statu quo'],['hausse','Hausse']];
 function mtFedTop(r){return MT_FED_K.slice().sort(function(a,b){return (r[b[0]]||0)-(r[a[0]]||0)})[0]}
-function mtFedHTML(now){
-  var D=MT.fed.d,t='<div class="mt-st mt-tx-st">'+mtIco('banque')+'<span>La Fed</span><em>méthode FedWatch</em></div>';
-  if(!D)return t+mtAttente(MT.fed.err,'Les contrats fed funds ne répondent pas. Nouvel essai dans quelques minutes.');
-  var F=D.fed,R=mtFedReunions(now);
-  if(!R.length)return t+mtVide('Aucune réunion à venir dans les contrats');
-  var r=R[0],ts=mtNyMs(r.date,840),top=mtFedTop(r),v=r.veille,dv=v?Math.round((r[top[0]]-v[top[0]])*100):null;
-  var h=t+'<div class="mt-fed-h">'
+// La prochaine réunion : la fourchette actuelle, l'issue la plus probable (et hier), baisse / statu quo / hausse, la distribution.
+function mtFedProbaHTML(now){
+  var D=MT.fed.d,F=D.fed,R=mtFedReunions(now),r=R[0],ts=mtNyMs(r.date,840),top=mtFedTop(r),v=r.veille,dv=v?Math.round((r[top[0]]-v[top[0]])*100):null;
+  var h='<div class="mt-fed-h">'
     +'<div class="mt-fed-act"><em>Fourchette actuelle</em><b>'+mtFour(F.bas)+'</b><small>taux effectif '+mtTx(F.effr)+(F.date?' · au '+esc(mtDateC(F.date))+'':'')+'</small></div>'
     +'<div class="mt-fed-pro"><em>Réunion du '+esc(mtDateC(r.date,{day:'numeric',month:'long'}))+(r.sep?' · avec projections':'')+'</em>'
       +'<b><span>'+top[1]+'</span><strong>'+mtProba(r[top[0]])+'</strong></b>'
@@ -1422,33 +1472,62 @@ function mtFedHTML(now){
   // La distribution par fourchette à cette réunion (la fourchette actuelle marquée).
   var pv=function(b){if(!v||!v.dist)return null;var z=v.dist.find(function(x){return Math.abs(x[0]-b)<.001});return z?z[1]:0};
   var mx=Math.max.apply(null,r.dist.map(function(x){return x[1]}).concat([.01]));
-  h+='<ol class="mt-fed-d" aria-label="Probabilité de chaque fourchette après la réunion">'+r.dist.filter(function(x){return x[1]>=.005}).map(function(x){
+  return h+'<ol class="mt-fed-d" aria-label="Probabilité de chaque fourchette après la réunion">'+r.dist.filter(function(x){return x[1]>=.005}).map(function(x){
     var act=Math.abs(x[0]-F.bas)<.001,p0=pv(x[0]),d=p0!=null?Math.round((x[1]-p0)*100):0;
     return '<li class="'+(act?'act':'')+(x===r.dist.reduce(function(a,b){return b[1]>a[1]?b:a})?' top':'')+'"><span>'+mtFour(x[0])+(act?'<small>actuelle</small>':'')+'</span>'
       +'<i aria-hidden="true"><i style="--w:'+(x[1]/mx*100).toFixed(1)+'%"></i></i><b>'+mtProba(x[1])+'</b><em>'+(d?(d>0?'+':'−')+Math.abs(d)+' pt'+(Math.abs(d)>1?'s':''):'')+'</em></li>';
   }).join('')+'</ol>';
-  // La trajectoire : le taux attendu après chaque réunion, en marches, sur la fourchette actuelle.
-  var T=R.slice(0,8),ref=F.effr!=null?F.effr:(F.bas+F.haut)/2,V=[ref].concat(T.map(function(x){return x.taux}));
+}
+// La trajectoire : le taux attendu après chaque réunion, en marches sur la bande de la fourchette actuelle, puis le tableau.
+function mtFedTrajHTML(now){
+  var F=MT.fed.d.fed,R=mtFedReunions(now),T=R.slice(0,8),ref=F.effr!=null?F.effr:(F.bas+F.haut)/2,V=[ref].concat(T.map(function(x){return x.taux}));
   var lo=Math.min.apply(null,V.concat([F.bas]))-.06,hi=Math.max.apply(null,V.concat([F.haut]))+.06,y=function(q){return ((hi-q)/(hi-lo)*100).toFixed(2)};
   var X=function(i){return (i/(V.length-1)*100).toFixed(2)},pts=[];
   V.forEach(function(q,i){if(i)pts.push(X(i)+','+y(V[i-1]));pts.push(X(i)+','+y(q))});
-  h+='<div class="mt-st"><span>La trajectoire attendue</span><em>'+T.length+' réunion'+(T.length>1?'s':'')+'</em></div>'
-    +'<div class="mt-fed-tr" role="img" aria-label="'+esc('Taux attendu : '+T.map(function(x){return mtDateC(x.date)+' '+mtTx(x.taux)}).join(', '))+'">'
+  return '<div class="mt-fed-tr" role="img" aria-label="'+esc('Taux attendu : '+T.map(function(x){return mtDateC(x.date)+' '+mtTx(x.taux)}).join(', '))+'">'
       +'<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect class="bande" x="0" width="100" y="'+y(F.haut)+'" height="'+(y(F.bas)-y(F.haut)).toFixed(2)+'"/>'
         +'<polyline points="'+pts.join(' ')+'"/></svg>'
       +V.map(function(q,i){return '<i class="pt'+(i?'':' auj')+'" style="left:'+X(i)+'%;top:'+y(q)+'%"></i>'}).join('')
       +'<span class="mt-fed-tr-b" style="top:'+y(F.haut)+'%">'+mtTx(F.haut)+'</span><span class="mt-fed-tr-b bas" style="top:'+y(F.bas)+'%">'+mtTx(F.bas)+'</span>'
     +'</div>'
-    +'<div class="mt-fed-x" aria-hidden="true">'+V.map(function(q,i){return '<span style="left:'+X(i)+'%">'+(i?esc(mtDateC(T[i-1].date,{month:'short'}).replace('.','')):'auj.')+'</span>'}).join('')+'</div>';
-  h+='<div class="mt-fed-t" role="table" aria-label="La trajectoire attendue, réunion par réunion">'
+    +'<div class="mt-fed-x" aria-hidden="true">'+V.map(function(q,i){return '<span style="left:'+X(i)+'%">'+(i?esc(mtDateC(T[i-1].date,{month:'short'}).replace('.','')):'auj.')+'</span>'}).join('')+'</div>'
+    +'<div class="mt-fed-t" role="table" aria-label="La trajectoire attendue, réunion par réunion">'
     +'<div class="mt-fed-th" role="row"><span role="columnheader">Réunion</span><span role="columnheader">Taux attendu</span><span role="columnheader">Depuis auj.</span><span role="columnheader">Le plus probable</span></div>'
     +T.map(function(x){var p=x.plus||[F.bas,0];
       return '<div role="row"><span role="cell">'+esc(mtDateC(x.date))+(x.sep?'<sup data-tip="Avec les projections économiques de la Fed">*</sup>':'')+'</span><b role="cell">'+mtTx(x.taux)+'</b>'
         +'<em role="cell" class="'+(x.cumul>=12.5?'hausse':x.cumul<=-12.5?'baisse':'')+'">'+mtPb(x.cumul,0)+'</em><span role="cell">'+mtFour(p[0])+' · <b>'+mtProba(p[1])+'</b></span></div>'}).join('')
   +'</div>';
-  return h+'<p class="mt-src mt-fed-src">Estimation Minotor d’après les contrats fed funds (méthode FedWatch) : un calcul à partir des prix, pas l’outil du CME, ni un conseil.'
+}
+function mtFedSrc(){
+  return '<p class="mt-src mt-fed-src">Estimation Minotor d’après les contrats fed funds (méthode FedWatch) : un calcul à partir des prix, pas l’outil du CME, ni un conseil.'
     +' Contrats différés d’environ 10 min'+(MT.fed.t?' · mis à jour à '+mtHM(MT.fed.t):'')+(MT.fed.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'.</p>';
 }
+// La pastille : la prochaine décision et son compte à rebours.
+function mtFedPil(now){
+  var r=mtFedReunions(now)[0];if(!r)return '';
+  var ts=mtNyMs(r.date,840),d=ts-now,ajd=mtParts(ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso;
+  return '<span class="mt-pil'+(d<=0?'':d<864e5?' ambre':'')+'" data-tip="Prochaine décision de la Fed : '+esc(mtDateC(r.date,{weekday:'long',day:'numeric',month:'long'}))+' à '+mtHM(ts)+'">'+mtIco('banque')
+    +'<span>'+(d<=0?'Fed : décision tombée':'Fed '+(ajd?'à '+mtHM(ts):esc(mtDateC(r.date)))+' · <b data-mt-dans="'+ts+'">'+mtDuree(d)+'</b>')+'</span></span>';
+}
+function mtB_fed(el,x){
+  var now=Date.now(),R=mtFedReunions(now);
+  if(x)x.innerHTML=MT.fed.d?mtFedPil(now):'';
+  if(!MT.fed.d){el.innerHTML=mtAttente(MT.fed.err,'Les contrats fed funds ne répondent pas. Nouvel essai dans quelques minutes.');return}
+  if(!R.length){el.innerHTML=mtVide('Aucune réunion à venir dans les contrats');return}
+  el.innerHTML='<div class="mt-st"><span>La prochaine réunion</span><em>méthode FedWatch</em></div>'+mtFedProbaHTML(now)
+    +'<div class="mt-st"><span>La trajectoire attendue</span><em>'+Math.min(8,R.length)+' réunion'+(R.length>1?'s':'')+'</em></div>'+mtFedTrajHTML(now)+mtFedSrc();
+}
+
+/* ══════════ Les obligations US ══════════
+   Les cinq échéances qui comptent pour le Nasdaq (3 mois, 2, 5, 10 et 30 ans) : le niveau, la variation depuis la
+   clôture d'avant en points de base, la courbe du jour. Un clic sur une échéance la met dans le graphique d'historique
+   (1 J, 5 J : séance au pas de 15 min ; 1 M, 6 M, 1 A : clôtures du Trésor ; 5 A : en semaines). À côté : la courbe des
+   taux de 3 mois à 30 ans à la dernière clôture publiée, un mois et un an plus tôt (et les cinq échéances en séance),
+   puis les pentes 2 – 10, 10 – 30 et 3 mois – 10 ans avec leur historique sur un an (sous zéro : courbe inversée, en
+   ambre). Rien n'est en vert ni en rouge : un taux qui monte n'est ni un gain ni une perte. Le retard est toujours dit. */
+var MT_OBL=[['3m','3 mois','US 3M','3 M'],['2','2 ans','US 2Y','2 A'],['5','5 ans','US 5Y','5 A'],['10','10 ans','US 10Y','10 A'],['30','30 ans','US 30Y','30 A']];
+var MT_OBL_PER=[['1J','1 J','la séance'],['5J','5 J','5 séances'],['1M','1 M','un mois'],['6M','6 M','six mois'],['1A','1 A','un an'],['5A','5 A','cinq ans']];
+var MT_PENTES=[['2','10','Pente 2 – 10 ans','2 – 10'],['10','30','Pente 10 – 30 ans','10 – 30'],['3m','10','Pente 3 mois – 10 ans','3 M – 10']];
 // La courbe du jour d'un rendement (pas de 15 min), avec la clôture d'avant en pointillé.
 function mtSparkT(s,pc,w,h){
   var V=(s||[]).map(function(x){return x[1]});if(V.length<2)return '';
@@ -1456,71 +1535,165 @@ function mtSparkT(s,pc,w,h){
   return '<svg class="mt-obl-sp" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true">'+(pc!=null?'<line x1="0" x2="'+w+'" y1="'+yy(pc)+'" y2="'+yy(pc)+'"/>':'')
     +'<polyline points="'+V.map(function(v,i){return (i/(V.length-1)*w).toFixed(1)+','+yy(v)}).join(' ')+'"/><circle r="2.2" cx="'+w+'" cy="'+yy(V[V.length-1])+'"/></svg>';
 }
-var MT_OBL=[['2','2 ans','US 2Y'],['10','10 ans','US 10Y'],['30','30 ans','US 30Y']];
-function mtOblHTML(now){
-  var D=MT.oblig.d,T=D&&D.taux,t=function(em){return '<div class="mt-st mt-tx-st">'+mtIco('niveaux')+'<span>Les obligations US</span><em>'+(em||'')+'</em></div>'};
-  if(!T)return t('')+mtAttente(MT.oblig.err,'Les rendements ne répondent pas. Nouvel essai dans 2 minutes.');
-  var K=MT_OBL.filter(function(k){return T[k[0]]}),maj=Math.max.apply(null,K.map(function(k){return T[k[0]].maj||0})),tres=K.some(function(k){return T[k[0]].src==='tresor'});
-  var jr=K.length?T[K[0][0]].jour:'',age=now-maj,etat;
-  if(tres)etat='<span data-tip="La courbe officielle du Trésor américain, publiée en fin de journée">clôture du Trésor'+(jr?' du '+esc(mtDateC(jr)):'')+'</span>';
-  else if(age>3*3600e3)etat='<span data-tip="Le marché des Treasuries ferme de 17 h à 18 h (New York), le week-end et les jours fériés">marché fermé · dernière séance '+esc(mtDateC(jr,{weekday:'short',day:'numeric',month:'short'}))+'</span>';
-  else if(age>=3*60000)etat='<span data-tip="Rendements différés (source gratuite)">différé ~'+Math.round(age/60000)+' min</span>';
-  else etat='à '+mtHM(maj);
-  var h=t(etat)+'<ul class="mt-obl" aria-label="Rendements des emprunts d’État américains">'+K.map(function(k){
-    var q=T[k[0]],d=q.pc!=null?(q.p-q.pc)*100:null;
-    return '<li><span class="mt-obl-n"><b>'+k[1]+'</b><small>'+k[2]+'</small></span><b class="mt-obl-v">'+mtTx(q.p,3)+'</b>'
+// L'état des données : en séance (et son retard), marché fermé, ou clôture du Trésor.
+function mtOblEtat(now){
+  var T=MT.oblig.d&&MT.oblig.d.taux;if(!T)return null;
+  var K=MT_OBL.filter(function(k){return T[k[0]]}),maj=Math.max.apply(null,K.map(function(k){return T[k[0]].maj||0})),tres=K.every(function(k){return T[k[0]].src==='tresor'});
+  var jr=K.length?T[K.filter(function(k){return T[k[0]].src!=='tresor'}).concat(K)[0][0]].jour:'',age=now-maj;
+  if(tres)return {txt:'Clôture du Trésor'+(jr?' du '+mtDateC(jr):''),court:'clôture du Trésor',tip:'La courbe officielle du Trésor américain, publiée en fin de journée',cls:'gris',k:'tresor'};
+  if(age>3*3600e3)return {txt:'Marché fermé · '+mtDateC(jr,{weekday:'short',day:'numeric',month:'short'}),court:'marché fermé',tip:'Le marché des Treasuries ferme de 17 h à 18 h (New York), le week-end et les jours fériés : dernière séance '+mtDateC(jr,{weekday:'long',day:'numeric',month:'long'}),cls:'gris',k:'ferme'};
+  if(age>=3*60000)return {txt:'Différé ~'+Math.round(age/60000)+' min',court:'différé ~'+Math.round(age/60000)+' min',tip:'Rendements différés (source gratuite)',cls:'gris',k:'differe'};
+  return {txt:'À '+mtHM(maj),court:'à '+mtHM(maj),tip:'Dernier rendement reçu à '+mtHM(maj),cls:'',k:'direct'};
+}
+/* La série d'une échéance pour le graphique : la séance (1 J), cinq séances (5 J), sinon les clôtures du Trésor
+   (l'historique d'un an, ou de cinq ans en semaines), coupées à la période. {pts:[[t, v]…], temps:'heure'|'jour', src} */
+var MT_PER_J={'1M':31,'6M':183,'1A':366,'5A':1830};
+function mtOblSerie(k,per){
+  if(per==='1J'||per==='5J'){
+    var q=MT.oblig.d&&MT.oblig.d.taux&&MT.oblig.d.taux[k],s=q&&(per==='1J'?q.s:(q.s5&&q.s5.length?q.s5:q.s));
+    return s&&s.length>1?{pts:s,temps:'heure',src:q.src,pc:per==='1J'?q.pc:null}:null;
+  }
+  var H=MT.histo[per==='5A'?'5A':'1A'];
+  if(!H||!H.d){mtHisto(per==='5A'?'5A':'1A');return null}
+  var L=H.d.taux[k]||[];if(!L.length)return null;
+  var der=L[L.length-1][0],dep=new Date(Date.parse(der+'T12:00:00Z')-MT_PER_J[per]*864e5).toISOString().slice(0,10),P=L.filter(function(x){return x[0]>=dep});
+  // La séance en cours (plus récente que la dernière clôture publiée) prolonge la courbe.
+  var q=MT.oblig.d&&MT.oblig.d.taux&&MT.oblig.d.taux[k];
+  if(q&&q.src!=='tresor'&&q.jour&&q.jour>P[P.length-1][0])P=P.concat([[q.jour,q.p]]);
+  return {pts:P,temps:'jour',src:'tresor'};
+}
+// Une pente (b − a, en points de base) jour par jour sur un an, d'après les clôtures du Trésor (et la séance en cours).
+function mtOblPenteSerie(a,b){
+  var H=MT.histo['1A'];if(!H||!H.d)return null;
+  var A={};(H.d.taux[a]||[]).forEach(function(x){A[x[0]]=x[1]});
+  var P=(H.d.taux[b]||[]).filter(function(x){return A[x[0]]!=null}).map(function(x){return [x[0],Math.round((x[1]-A[x[0]])*1000)/10]});
+  var T=MT.oblig.d&&MT.oblig.d.taux,qa=T&&T[a],qb=T&&T[b];
+  if(P.length&&qa&&qb&&qa.src!=='tresor'&&qb.src!=='tresor'&&qb.jour>P[P.length-1][0])P.push([qb.jour,Math.round((qb.p-qa.p)*1000)/10]);
+  return P;
+}
+function mtOblChoisir(k){var P=mtPref();if(P.obl.k===k)return;P.obl.k=k;mtGarder();MT.oblSig='';mtRendreBloc('oblig')}
+function mtOblPer(per){var P=mtPref();if(P.obl.per===per)return;P.obl.per=per;mtGarder();MT.oblSig='';if(per!=='1J'&&per!=='5J')mtHisto(per==='5A'?'5A':'1A');mtRendreBloc('oblig')}
+// Les échéances : une ligne chacune (un bouton radio : elle choisit l'échéance du graphique).
+function mtOblLignesHTML(T,sel){
+  return '<div class="mt-obl" role="radiogroup" aria-label="Rendements des emprunts d’État américains : choisis l’échéance du graphique">'+MT_OBL.filter(function(k){return T[k[0]]}).map(function(k){
+    var q=T[k[0]],d=q.pc!=null?(q.p-q.pc)*100:null,on=k[0]===sel;
+    return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="mt-obl-r'+(on?' on':'')+'" data-k="'+k[0]+'" data-mf="obl-'+k[0]+'" onclick="mtOblChoisir(\''+k[0]+'\')" onkeydown="mtOblTouche(event)">'
+      +'<span class="mt-obl-n"><b>'+k[1]+'</b><small>'+k[2]+'</small></span><b class="mt-obl-v">'+mtTx(q.p,3)+'</b>'
       +'<em class="mt-obl-d'+(d>0.05?' hausse':d<-0.05?' baisse':'')+'" data-tip="Depuis la clôture d’avant ('+mtTx(q.pc,3)+')">'+(d==null?'—':(d>0.05?'▲ ':d<-0.05?'▼ ':'')+mtPb(d))+'</em>'
-      +(q.s&&q.s.length>1?mtSparkT(q.s,q.pc,92,26):'<span class="mt-obl-sp vide" aria-hidden="true"></span>')+'</li>';
-  }).join('')+'</ul>';
-  // Les pentes : 2 – 10 ans et 10 – 30 ans (négative = courbe inversée), ce qu'elles ont fait depuis hier, et la courbe des taux.
-  var pente=function(a,b,lib){
-    if(!T[a]||!T[b])return '';
-    var e=(T[b].p-T[a].p)*100,ev=T[a].pc!=null&&T[b].pc!=null?(T[b].pc-T[a].pc)*100:null,dd=ev!=null?e-ev:null;
-    return '<div class="mt-kv mt-obl-k'+(e<0?' inv':'')+'"><em>'+lib+'</em><b>'+mtPb(Math.round(e*10)/10)+'</b><small>'+(e<0?'<span class="mt-pil ambre">courbe inversée</span> ':'')
-      +(dd==null?'':Math.abs(dd)<.5?'stable depuis hier':dd>0?'se pentifie ('+mtPb(dd)+')':'s’aplatit ('+mtPb(dd)+')')+'</small></div>';
-  };
-  h+='<div class="mt-obl-e">'+pente('2','10','Pente 2 – 10 ans')+pente('10','30','Pente 10 – 30 ans')+mtCourbeTaux(T)+'</div>';
-  return h+'<p class="mt-src">'+(tres?'Courbe du Trésor américain (taux de clôture).':K.some(function(k){return T[k[0]].src==='yahoo'})?'Rendements : MarketWatch, Yahoo et le Trésor américain.':'Rendements : MarketWatch')
-    +(MT.oblig.t?' · relu à '+mtHM(MT.oblig.t):'')+(MT.oblig.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
+      +(q.s&&q.s.length>1?mtSparkT(q.s,q.pc,92,26):'<span class="mt-obl-sp vide" aria-hidden="true"></span>')+'</button>';
+  }).join('')+'</div>';
 }
-// La courbe des taux (2, 10, 30 ans) : maintenant, et la clôture d'avant en pointillé (les lignes s'étirent, les points restent ronds).
-function mtCourbeTaux(T){
-  if(!T['2']||!T['10']||!T['30'])return '';
-  var M=[['2',8,'2 a'],['10',50,'10 a'],['30',92,'30 a']],V=[];M.forEach(function(m){V.push(T[m[0]].p);if(T[m[0]].pc!=null)V.push(T[m[0]].pc)});
-  var mn=Math.min.apply(null,V),mx=Math.max.apply(null,V),rg=mx-mn||.05,y=function(v){return (10+(mx-v)/rg*80).toFixed(1)};
-  var ligne=function(ch){if(M.some(function(m){return T[m[0]][ch]==null}))return '';return M.map(function(m){return m[1]+','+y(T[m[0]][ch])}).join(' ')};
-  var av=ligne('pc');
-  return '<div class="mt-obl-c" role="img" aria-label="'+esc('La courbe des taux : 2 ans '+mtTx(T['2'].p,3)+', 10 ans '+mtTx(T['10'].p,3)+', 30 ans '+mtTx(T['30'].p,3))+'">'
-    +'<div class="mt-obl-cg"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+(av?'<polyline class="av" points="'+av+'"/>':'')+'<polyline class="ap" points="'+ligne('p')+'"/></svg>'
-    +M.map(function(m){return '<i style="left:'+m[1]+'%;top:'+y(T[m[0]].p)+'%"></i>'}).join('')+'</div>'
-    +'<span aria-hidden="true">'+M.map(function(m){return '<i style="left:'+m[1]+'%">'+m[2]+'</i>'}).join('')+'</span></div>';
+function mtOblTouche(e){
+  var k=e.key,L=[].slice.call(e.currentTarget.parentNode.querySelectorAll('.mt-obl-r')),i=L.indexOf(e.currentTarget),j=-1;
+  if(k==='ArrowDown'||k==='ArrowRight')j=(i+1)%L.length;else if(k==='ArrowUp'||k==='ArrowLeft')j=(i-1+L.length)%L.length;else if(k==='Home')j=0;else if(k==='End')j=L.length-1;else return;
+  e.preventDefault();mtOblChoisir(L[j].dataset.k);
+  var n=document.querySelector('#mt-b-oblig .mt-obl-r[data-k="'+L[j].dataset.k+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}
 }
-function mtB_taux(el,x){
-  var now=Date.now(),R=mtFedReunions(now),r=R[0];
-  if(x){
-    if(r){var ts=mtNyMs(r.date,840),d=ts-now,ajd=mtParts(ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso;
-      x.innerHTML='<span class="mt-pil'+(d<=0?'':d<864e5?' ambre':'')+'" data-tip="Prochaine décision de la Fed : '+esc(mtDateC(r.date,{weekday:'long',day:'numeric',month:'long'}))+' à '+mtHM(ts)+'">'+mtIco('banque')
-        +'<span>'+(d<=0?'Fed : décision tombée':'Fed '+(ajd?'à '+mtHM(ts):esc(mtDateC(r.date)))+' · <b data-mt-dans="'+ts+'">'+mtDuree(d)+'</b>')+'</span></span>';
-    }else x.innerHTML='';
-  }
-  if(!MT.fed.d&&!MT.oblig.d&&!MT.fed.err&&!MT.oblig.err){el.innerHTML=mtAttente(false);return}
-  el.innerHTML='<div class="mt-tx"><div class="mt-tx-fed">'+mtFedHTML(now)+'</div><div class="mt-tx-obl">'+mtOblHTML(now)+'</div></div>';
+/* La courbe des taux (3 mois → 30 ans) : la dernière clôture du Trésor (blanc), un mois plus tôt (la couleur du bloc,
+   tirets), un an plus tôt (gris, pointillés) ; en séance, les cinq échéances suivies (ronds creux). Au survol : les
+   valeurs de chaque date à cette échéance (mtCbSurvol). */
+function mtOblCourbeHTML(C,T){
+  if(!C||!C.der)return '';
+  var de=C.mat.indexOf('3 M');if(de<0)de=0;
+  var M=C.mat.slice(de),L=[['der',C.der,'Dernière clôture'],['m1',C.m1,'Il y a un mois'],['a1',C.a1,'Il y a un an']].filter(function(x){return x[1]});
+  var vivants={'3 M':'3m','2 A':'2','5 A':'5','10 A':'10','30 A':'30'},V=[];
+  L.forEach(function(l){l[1].v.slice(de).forEach(function(v){if(v!=null)V.push(v)})});
+  var direct=T?M.map(function(m){var k=vivants[m],q=k&&T[k];return q&&q.src!=='tresor'?q.p:null}):[];
+  direct.forEach(function(v){if(v!=null)V.push(v)});
+  if(!V.length)return '';
+  var mn=Math.min.apply(null,V),mx=Math.max.apply(null,V),rg=(mx-mn)||.2;mn-=rg*.08;mx+=rg*.08;rg=mx-mn;
+  var W=300,Hh=120,x=function(i){return (i/(M.length-1)*W).toFixed(1)},y=function(v){return (6+(mx-v)/rg*(Hh-12)).toFixed(1)};
+  var ligne=function(l){var p=[];l[1].v.slice(de).forEach(function(v,i){if(v!=null)p.push(x(i)+','+y(v))});return '<polyline class="'+l[0]+'" points="'+p.join(' ')+'"/>'};
+  var donnees=M.map(function(m,i){return {m:m,v:L.map(function(l){return l[1].v[de+i]}),d:direct[i]}});
+  var g=[];for(var t=Math.ceil(mn*4)/4;t<=mx;t+=.25)g.push(t);
+  if(g.length>6){var pas=Math.ceil(g.length/5);g=g.filter(function(z,i){return i%pas===0})}
+  return '<div class="mt-cb" data-cb="'+esc(JSON.stringify({d:donnees,n:L.map(function(l){return l[2]+' ('+mtDateC(l[1].d,l[0]==='a1'?{day:'numeric',month:'short',year:'numeric'}:undefined)+')'})}))+'"'
+      +' onpointermove="mtCbSurvol(event,this)" onpointerleave="mtCbSurvol(null,this)" role="img" aria-label="'+esc('La courbe des taux : '+M.map(function(m,i){return m+' '+(L[0][1].v[de+i]==null?'—':mtTx(L[0][1].v[de+i]))}).join(', '))+'">'
+    +'<svg viewBox="0 0 '+W+' '+Hh+'" preserveAspectRatio="none" aria-hidden="true">'
+      +g.map(function(t){return '<line class="gr" x1="0" x2="'+W+'" y1="'+y(t)+'" y2="'+y(t)+'"/>'}).join('')
+      +L.slice().reverse().map(ligne).join('')
+    +'</svg>'
+    +g.map(function(t){return '<span class="mt-cb-y" style="top:'+(y(t)/Hh*100).toFixed(2)+'%">'+mtTx(t,2).replace(' %','')+'</span>'}).join('')
+    +L.slice(0,1).map(function(l){return l[1].v.slice(de).map(function(v,i){return v==null?'':'<i class="pt" style="left:'+(x(i)/W*100).toFixed(2)+'%;top:'+(y(v)/Hh*100).toFixed(2)+'%"></i>'}).join('')}).join('')
+    +direct.map(function(v,i){return v==null?'':'<i class="vif" style="left:'+(x(i)/W*100).toFixed(2)+'%;top:'+(y(v)/Hh*100).toFixed(2)+'%"></i>'}).join('')
+    +'<i class="mt-cb-v" aria-hidden="true"></i><div class="mt-cb-tip" aria-hidden="true"></div>'
+  +'</div>'
+  +'<div class="mt-cb-x" aria-hidden="true">'+M.map(function(m,i){return '<span style="left:'+(x(i)/W*100).toFixed(2)+'%">'+(['3 M','6 M','1 A','2 A','5 A','10 A','30 A'].indexOf(m)>=0?m:'')+'</span>'}).join('')+'</div>'
+  +'<div class="mt-cb-l">'+L.map(function(l){return '<span class="'+l[0]+'"><i aria-hidden="true"></i>'+l[2]+' <em>'+esc(mtDateC(l[1].d,l[0]==='a1'?{day:'numeric',month:'short',year:'numeric'}:undefined))+'</em></span>'}).join('')
+    +(direct.some(function(v){return v!=null})?'<span class="vif"><i aria-hidden="true"></i>En séance</span>':'')+'</div>';
 }
-// Pour le briefing : la Fed quand la réunion approche, le 10 ans quand il bouge, la courbe quand elle est inversée.
-function mtTauxBrief(now){
-  var L=[],p=0,R=mtFedReunions(now),r=R[0],O=MT.oblig.d&&MT.oblig.d.taux;
-  if(r){
-    var ts=mtNyMs(r.date,840),dj=(ts-now)/864e5,top=mtFedTop(r),ajd=mtParts(ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso;
-    L.push('Fed '+(ajd?'<b>aujourd’hui à '+mtHM(ts)+'</b>':'le <b>'+esc(mtDateC(r.date))+'</b>')+' : '+top[1].toLowerCase()+' <b>'+mtProba(r[top[0]])+'</b>');
-    p=ajd?92:dj<=2?72:dj<=7?50:22;
-  }
-  if(O&&O['10']&&O['10'].pc!=null){
-    var d=(O['10'].p-O['10'].pc)*100,a=Math.abs(d);
-    L.push('10 ans <b>'+mtTx(O['10'].p,3)+'</b> ('+mtPb(d)+')');p=Math.max(p,a>=8?74:a>=5?52:18);
-    if(O['2']&&O['10'].p-O['2'].p<0){L.push('courbe 2 – 10 ans inversée');p=Math.max(p,40)}
-  }
-  return L.length?{p:p,h:L.join(' · ')}:null;
+function mtCbSurvol(e,el){
+  var tip=el.querySelector('.mt-cb-tip'),vl=el.querySelector('.mt-cb-v');
+  if(!e){el.classList.remove('survol');return}
+  var D;try{D=JSON.parse(el.getAttribute('data-cb'))}catch(_){return}
+  var r=el.getBoundingClientRect(),n=D.d.length,i=Math.max(0,Math.min(n-1,Math.round((e.clientX-r.left)/r.width*(n-1)))),z=D.d[i],x=i/(n-1)*100;
+  el.classList.add('survol');vl.style.left=x+'%';
+  tip.innerHTML='<b>'+esc(z.m)+'</b>'+D.n.map(function(nm,k){return '<span class="c'+k+'"><i></i>'+esc(nm.replace(/ \(.*/,''))+'<em>'+(z.v[k]==null?'—':mtTx(z.v[k]))+'</em></span>'}).join('')
+    +(z.d!=null?'<span class="vif"><i></i>En séance<em>'+mtTx(z.d,3)+'</em></span>':'');
+  tip.style.left=Math.max(0,Math.min(r.width-tip.offsetWidth,x/100*r.width-tip.offsetWidth/2))+'px';
 }
+/* Les pentes : leur niveau (en séance quand on l'a, sinon la dernière clôture), ce qu'elles ont fait depuis hier, et
+   l'historique d'un an (sous zéro : inversée). */
+function mtOblPentesHTML(T){
+  return '<div class="mt-pe-l">'+MT_PENTES.map(function(z){
+    var a=T[z[0]],b=T[z[1]];if(!a||!b)return '';
+    var e=(b.p-a.p)*100,ev=a.pc!=null&&b.pc!=null?(b.pc-a.pc)*100:null,dd=ev!=null?e-ev:null,S=mtOblPenteSerie(z[0],z[1]);
+    var sp=S&&S.length>1&&typeof mtSvgLigne==='function'?mtSvgLigne(S,{cls:'mt-pe-sp',zero:true,fmt:function(v){return mtPb(v)},h:34,w:200,nom:z[2],u:'pb',coul:'bloc'}):'<span class="mt-pe-sp vide" aria-hidden="true"></span>';
+    return '<div class="mt-pe'+(e<0?' inv':'')+'"><span class="mt-pe-n"><em>'+z[2]+'</em><small>'+(e<0?'<span class="mt-pil ambre">courbe inversée</span> ':'')
+        +(dd==null?'':Math.abs(dd)<.5?'stable depuis hier':dd>0?'se pentifie ('+mtPb(dd)+')':'s’aplatit ('+mtPb(dd)+')')+'</small></span>'
+      +'<b>'+mtPb(Math.round(e*10)/10)+'</b>'+sp+'</div>';
+  }).join('')+'</div>';
+}
+function mtB_oblig(el,x){
+  var now=Date.now(),D=MT.oblig.d,T=D&&D.taux,P=mtPref(),E=mtOblEtat(now);
+  if(x)x.innerHTML=E?'<span class="mt-pil'+(E.cls?' '+E.cls:'')+'" data-tip="'+esc(E.tip)+'">'+esc(E.txt)+'</span>':'';
+  if(!T){el.innerHTML=mtAttente(MT.oblig.err,'Les rendements ne répondent pas. Nouvel essai dans 2 minutes.');MT.oblSig='';return}
+  var k=T[P.obl.k]?P.obl.k:T['10']?'10':MT_OBL.filter(function(z){return T[z[0]]}).map(function(z){return z[0]})[0],per=P.obl.per,H=MT.histo['1A'],H5=MT.histo['5A'];
+  if(!k){el.innerHTML=mtAttente(true);return}
+  // Redessiné seulement quand quelque chose a changé (le graphique garde son survol entre deux relevés).
+  var sig=[MT.oblig.t,H&&H.t,H5&&H5.t,k,per,MT.oblig.err,E&&E.k].join('|');
+  if(sig===MT.oblSig&&el.querySelector('.mt-ob'))return;MT.oblSig=sig;
+  var kk=MT_OBL.filter(function(z){return z[0]===k})[0],q=T[k],S=mtOblSerie(k,per);
+  var dp=S&&S.pts.length>1?(S.pts[S.pts.length-1][1]-(S.pc!=null?S.pc:S.pts[0][1]))*100:null;
+  var h='<div class="mt-ob">'
+    +'<div class="mt-ob-a">'+mtOblLignesHTML(T,k)
+      +'<div class="mt-ob-gh"><div class="mt-ob-gt"><b>'+kk[1]+'</b><span>'+mtTx(q.p,3)+'</span>'
+        +(dp!=null?'<em class="'+(dp>0.05?'hausse':dp<-0.05?'baisse':'')+'">'+(dp>0.05?'▲ ':dp<-0.05?'▼ ':'')+mtPb(dp)+' <small>sur '+MT_OBL_PER.filter(function(z){return z[0]===per})[0][2]+'</small></em>':'')+'</div>'
+        +'<div class="mt-rail petit" role="radiogroup" aria-label="Période du graphique">'+MT_OBL_PER.map(function(z){var on=z[0]===per;
+          return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-mf="obl-p-'+z[0]+'" onclick="mtOblPer(\''+z[0]+'\')">'+z[1]+'</button>'}).join('')+'</div></div>'
+      +'<div class="mt-g mt-ob-g" id="mt-ob-g">'+(S?'<div class="mt-g-c"></div><div class="mt-g-leg" aria-live="off"></div>'
+        :(per==='1J'||per==='5J'?mtVide('Pas de courbe de séance','La source du moment ne donne que les clôtures.'):mtAttente((MT.histo[per==='5A'?'5A':'1A']||{}).err,'L’historique du Trésor ne répond pas. Nouvel essai dans quelques minutes.')))+'</div>'
+    +'</div>'
+    +'<div class="mt-ob-b">'
+      +'<div class="mt-st"><span>La courbe des taux</span><em>3 mois → 30 ans</em></div>'
+      +(H&&H.d?mtOblCourbeHTML(H.d.courbe,T):mtAttente(H&&H.err,'L’historique du Trésor ne répond pas.'))
+      +'<div class="mt-st"><span>Les pentes</span><em>'+(H&&H.d?'sur un an':'')+'</em></div>'+mtOblPentesHTML(T)
+    +'</div>'
+  +'</div>';
+  var mw=MT_OBL.some(function(z){return T[z[0]]&&T[z[0]].src==='marketwatch'}),yh=MT_OBL.some(function(z){return T[z[0]]&&T[z[0]].src==='yahoo'});
+  h+='<p class="mt-src">'+(E&&E.k==='tresor'?'Rendements : la courbe du Trésor américain (taux de clôture).':'Rendements en séance : '+(mw&&yh?'MarketWatch et Yahoo':mw?'MarketWatch':'Yahoo')+', '+esc(E?E.court:'')+'.')
+    +' Historique, courbe et pentes : clôtures officielles du Trésor américain'+(H&&H.d?' (dernière séance publiée : '+esc(mtDateC(H.d.courbe.der.d,{weekday:'short',day:'numeric',month:'short'}))+')':'')+'.'
+    +(MT.oblig.t?' Relu à '+mtHM(MT.oblig.t):'')+(MT.oblig.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
+  el.innerHTML=h;
+  // Le graphique d'historique : la couleur du bloc, l'heure de Paris, les taux au millième.
+  var g=el.querySelector('#mt-ob-g .mt-g-c');
+  if(g&&S&&typeof mtGraphe==='function')mtGraphe(g,{series:[{pts:S.pts,coul:MT_BLOCS.oblig.c}],temps:S.temps,fmt:function(v){return mtTx(v,3)},base:S.pc,
+    leg:el.querySelector('#mt-ob-g .mt-g-leg'),nom:kk[1]});
+}
+// Pour le briefing : la Fed quand la réunion approche ; le 10 ans quand il bouge, la courbe quand elle est inversée.
+function mtFedBrief(now){
+  var r=mtFedReunions(now)[0];if(!r)return null;
+  var ts=mtNyMs(r.date,840),dj=(ts-now)/864e5,top=mtFedTop(r),ajd=mtParts(ts,'Europe/Paris').iso===mtParts(now,'Europe/Paris').iso;
+  return {p:ajd?92:dj<=2?72:dj<=7?50:22,h:'Fed '+(ajd?'<b>aujourd’hui à '+mtHM(ts)+'</b>':'le <b>'+esc(mtDateC(r.date))+'</b>')+' : '+top[1].toLowerCase()+' <b>'+mtProba(r[top[0]])+'</b>'};
+}
+function mtOblBrief(){
+  var O=MT.oblig.d&&MT.oblig.d.taux;if(!O||!O['10']||O['10'].pc==null)return null;
+  var d=(O['10'].p-O['10'].pc)*100,a=Math.abs(d),L=['10 ans <b>'+mtTx(O['10'].p,3)+'</b> ('+mtPb(d)+')'],p=a>=8?74:a>=5?52:18;
+  if(O['2']&&O['10'].p-O['2'].p<0){L.push('courbe 2 – 10 ans inversée');p=Math.max(p,40)}
+  return {p:p,h:L.join(' · ')};
+}
+// Les deux ensemble (l'ancien bloc « Les taux »), pour qui les lit encore.
+function mtTauxBrief(now){var a=mtFedBrief(now),b=mtOblBrief(now),L=[a,b].filter(Boolean);return L.length?{p:Math.max.apply(null,L.map(function(z){return z.p})),h:L.map(function(z){return z.h}).join(' · ')}:null}
 
 /* ══════════ Les poids lourds du Nasdaq ══════════ */
 var MT_LOURDS=[['NVDA','Nvidia'],['AAPL','Apple'],['MSFT','Microsoft'],['AMZN','Amazon'],['META','Meta'],['GOOGL','Alphabet'],['AVGO','Broadcom'],['TSLA','Tesla']];
@@ -1565,7 +1738,7 @@ function mtB_carte(el){
    Une vraie synthèse, pas une copie des autres blocs : une phrase-titre (le jour, les annonces fortes, le
    mouvement attendu), puis les cinq choses qui comptent maintenant, de la plus pressante à la moins pressante.
    Chaque ligne porte la couleur du bloc d'où elle vient et y mène (mtAller) ; un bloc masqué n'a pas de lien. */
-var MT_BF_ORDRE=['chrono','comptes','discipline','fil','niveaux','mouvement','taux','lourds'];
+var MT_BF_ORDRE=['chrono','comptes','discipline','fil','niveaux','mouvement','fed','oblig','lourds'];
 function mtB_briefing(el,x){
   if(typeof mtJournalPil==='function')mtJournalPil();else if(x)x.innerHTML='';
   var now=Date.now(),auj=mtParts(now,'Europe/Paris').iso,L=mtEvts(),S=mtSel(),Nv=MT.niveaux.n,C=MT.cotes.c,N=mtProchaine(now);
@@ -1622,7 +1795,8 @@ function mtB_briefing(el,x){
   if(att&&nq){var ref=nq.veille&&nq.veille.c||nq.prix,fa=Math.round(Math.abs(nq.prix-ref)/att*100);
     lig.push({b:'mouvement',p:fa>=80?80:45,h:'NQ a fait <b>'+fa+' %</b> du mouvement attendu (±'+mtPx(att,0)+' pts)'})}
   // Les taux : la Fed quand sa réunion approche, le 10 ans quand il bouge, la courbe quand elle est inversée.
-  var tx=mtTauxBrief(now);if(tx)lig.push({b:'taux',p:tx.p,h:tx.h});
+  var fb=mtFedBrief(now);if(fb)lig.push({b:'fed',p:fb.p,h:fb.h});
+  var ob=mtOblBrief(now);if(ob)lig.push({b:'oblig',p:ob.p,h:ob.h});
   // Les poids lourds : un résultat aujourd'hui ou demain, sinon combien montent.
   var aNY=mtParts(now,'America/New_York').iso,Rr=(MT.resultats.r||[]).filter(function(r){return r.date===aNY||r.date===mtIsoPlus(aNY,1)});
   if(Rr.length)lig.push({b:'lourds',p:Rr.some(function(r){return r.date===aNY})?72:55,h:Rr.map(function(r){var l=MT_LOURDS.find(function(z){return z[0]===r.sym});return '<b>'+(l?l[1]:esc(r.sym))+'</b> publie '+esc(mtResTxt(r))}).join(' · ')});
