@@ -35,8 +35,7 @@ html.v2 :is(
   #cm .cc-sens.l,#cm .cc-mb-top,
   #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p,
   #cp-g .cp-etat.ok,#cp-m .cp-etat.ok,
-  #view-admin .adm-ec.up,
-  .cpd-sens.l
+  #view-admin .adm-ec.up
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 /* les mêmes avec une bordure : le liseré passe par la bordure */
 html.v2 :is(
@@ -54,9 +53,6 @@ html.v2 :is(#kal-p .kal-p-net.pos b,.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-
 html.v2 :is(#acc2 .a2-tk-i
 ,#vc#vc#vc#vc){background:radial-gradient(120% 100% at 0 0,rgba(var(--t),.22),transparent 62%),linear-gradient(160deg,#141416,#0e0e0f 72%)!important;
   box-shadow:inset 0 0 0 1px rgba(var(--t),.45)!important;color:#F2F2F4!important}
-/* les règles du compte (clip size) */
-html.v2 :is(.acc-rule.clip .cpt-rl-i
-,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;color:var(--ve-p)!important}
 
 /* ── 1 bis. Le certificat rouge ── */
 html.v2 :is(
@@ -65,13 +61,13 @@ html.v2 :is(
   .cpf-zone .cpx-sty-c.bad .cpx-sty-i,.cpf-zone .bad i,
   #cm .cc-sens.s,#view-sim .pf2-chips i.x,
   #cp-g .dep em,#cp-m .dep em,#cp-m .cp-cmp.ko,#cp-g .cp-cmp.ko,#cp-g .cp-etat.ko,#cp-m .cp-etat.ko,
-  #view-admin .adm-ec.dn,#kal .kal-mac em,#acc2 .kal-mac em,.cpd-sens.s
+  #view-admin .adm-ec.dn,#kal .kal-mac em,#acc2 .kal-mac em
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
-  #kal-p .kal-p-net.neg,.cpt-bd.ko,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame,#cp-g .cp-stp.crame.lie
+  #kal-p .kal-p-net.neg,.cpt-bd.ko,#cp-g .cp-stp.crame,#cp-g .cp-stp.crame.lie
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;border-color:var(--rc-b)!important;box-shadow:none!important}
-html.v2 :is(#kal-p .kal-p-net.neg b,.cpt-bd.ko .cpt-bd-i,.cpt-bd.ko .cpt-bd-d,.cpf-pill.bad,.acc-rule.danger .cpt-rl-i,#cp-g .cp-stp.crame
+html.v2 :is(#kal-p .kal-p-net.neg b,.cpt-bd.ko .cpt-bd-i,.cpt-bd.ko .cpt-bd-d,.cpf-pill.bad,#cp-g .cp-stp.crame
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
 /* la bascule Dépenses / Payouts du centre d'ajout */
 html.v2 :is(.cpa:not(.pay) .cpa-mode button.on
@@ -93,7 +89,7 @@ html.v2 :is(
   .cpf-zone .cpx-lec-j.facile u,.cpx-lec-j.facile u,
   #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2,
   :is(#obj,#obj-acc) .obj-h.reussi i u,
-  .cpd-mini i,#view-admin .adm-jg em
+  #view-admin .adm-jg em
 ,#vc#vc#vc#vc){background:var(--vb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
 /* … et rouge */
 html.v2 :is(
@@ -138,8 +134,7 @@ html.v2 :is(
   .cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
   #cm .cm-s-live i,#soc-profil .cm-pres-p i,#cm .cc-cl-se i,#cm .cc-sur i.cc-live,
   #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,
-  #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok,
-  #account-page-host .day-st-btn.ok i,#modal-days .day-st-btn.ok i
+  #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
 /* les points « en direct » à la teinte de leur ton */
 html.v2 :is(.cpt-salle:not(.t-neg):not(.t-nul) .cpt-s-live,.kal-salle:not(.neg):not(.eq) .kal-s-live,.vt-live,.cp-hero:not(.neg):not(.nul) .cp-s-live,#modal-hero:not(.t-neg):not(.t-nul) .cpt-s-live
@@ -215,7 +210,7 @@ html.v2 :is(#acc2 .a2-se-svg rect.p
 html.v2 :is(#acc2 .a2-se-svg rect.n
 ,#vc#vc#vc#vc){fill:var(--ch-r)!important;stroke:none!important}
 /* les aires sous les courbes : plus d'aire translucide, le trait plein suffit */
-html.v2 :is(.cpd-sp .a,#cp-g .cp-c path.aire,#cp-m .cp-c path.aire,#cm .cm-cv path.a,.cpd-tvb-z .aire
+html.v2 :is(#cp-g .cp-c path.aire,#cp-m .cp-c path.aire,#cm .cm-cv path.a
 ,#vc#vc#vc#vc){display:none!important}
 /* les points du graphique « Mois par mois » : pleins, cerclés de la couleur de la plaque, sans halo */
 html.v2 :is(#cp-g .ch-svg circle:not(.ch-halo),#cp-m .ch-svg circle:not(.ch-halo)
@@ -245,8 +240,8 @@ html.v2 :is(#view-admin .adm-sp path,#view-admin .adm-sp.in path
 /* ── 6. Les lisérés, points et barres dessinés en CSS (::before / ::after) ── */
 /* le liseré du haut d'une carte, d'une plaque de la fiche, d'une ligne de la liste : le vert profond du certificat,
    à l'opacité d'origine (à .55, c'est exactement le liseré de la carte certificat) */
-html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,#account-page-host .modal-body.cpd-on.t-pos .cpd,
-  .account-card.cpt-c.t-vide,#modal-hero.cpt-fh.t-vide,.cpt-l.t-vide,#account-page-host .modal-body.cpd-on.t-vide .cpd,
+html.v2 :is(.account-card.cpt-c.t-pos,#modal-hero.cpt-fh.t-pos,.cpt-l.t-pos,
+  .account-card.cpt-c.t-vide,#modal-hero.cpt-fh.t-vide,.cpt-l.t-vide,
   #acc2 .a2-ca:not(.neg):not(.li):not(.nul):not(.plus):not(.ajout),#emp-cite,#emp-terres
 ,#vc#vc#vc#vc)::before{background:var(--v-net)!important}
 /* les points nets : le bouton Mode Trading (marché ouvert), le jour d'aujourd'hui dans Comparer, les comptes au vert de l'équation */
@@ -416,14 +411,6 @@ html.v2 :is(
   #acc2 .a2-ca:not(.li) .a2-ca-ph,
   #acc2 .a2-st.vert b.a2-nb,#acc2 .a2-st.vert dd,#acc2 .a2-st.rouge b.a2-nb,#acc2 .a2-st.rouge dd,#acc2 .a2-st.reu .a2-st-r b,
   #view-home .hn-eq-c span svg,
-  #account-page-host .cpd-tr .cpd-tr-v,#account-page-host .cpd-tr .hausse,#account-page-host .cpd-tr .baisse,#account-page-host .cpd-tr-m span,
-  #account-page-host #modal-days .k-note .score-cell.active-high,#account-page-host #modal-days .k-note .score-cell.active-mid,#account-page-host #modal-days .k-note .score-cell.active-low,
-  #account-page-host .cpd-et.der.g,#account-page-host .cpd-et.der.p,.cpg .cpd-et.der.g,.cpg .cpd-et.der.p,#account-page-host .modal-remaining-grid .mr-cell.highlight .mr-val,
-  #account-page-host .acc-rule.clip .cpt-rl-i,#account-page-host .cpd-rg .acc-rule.clip .cpt-rl-i,#account-page-host .acc-rule.danger .cpt-rl-i,
-  #account-page-host button.cpd-j.g b,#account-page-host button.cpd-j.p b,
-  #account-page-host .cpd-jg-ce small,#account-page-host .cpd-jg-page em,#account-page-host .cpd-jg-portee,#account-page-host .cpd-jg-portee b,
-  #account-page-host .cpd-jg-portee .cpt-ic,#account-page-host .cpd-jg-ok,#account-page-host .cpd-sens.l,#account-page-host .cpd-sens.s,
-  #account-page-host .cpd-ds .dm.po,#account-page-host .cpd-ds-cal em,#account-page-host .day-st-btn.ok.active,
   #view-sim .pf2-step>button,
   #emp .emp-te :is(.emp-te-net,.hausse,.baisse),#emp .emp-col :is(.hausse,.baisse),#emp .emp-col-h strong,#emp .emp-mi-i,#emp .emp-ch-i,#emp .emp-col-i,
   #cm .cm-serie svg,
@@ -443,20 +430,14 @@ html.v2 :is(.cpf-zone .cpx-gp .cpf-pc :is(.ok,.bad)>b .cpx-gi,.cpf-zone .cpx-sty
 ,#vc#vc#vc#vc){stroke:#F2F2F4!important}
 /* les nouveautés de main, mises aux règles de la maison : la coche d'une branche de l'arbre choisie (« Ta stratégie » de
    l'équation) prend la matière du certificat, coche blanche (jamais de noir sur du vert) ; le point du mode dans le briefing
-   du Mode Trading est un point « en direct » vert profond ; l'étape « Récapitulatif » de « Ta stratégie » et la pastille de
-   phase d'un challenge (fenêtre « agrandir la courbe ») : un gris discret, pas un blanc d'accent */
+   du Mode Trading est un point « en direct » vert profond ; l'étape « Récapitulatif » de « Ta stratégie » : un gris discret,
+   pas un blanc d'accent */
 html.v2 :is(#eq .eq-cc.on .eq-cc-ok
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--ve-p)!important;color:#F2F2F4!important}
 html.v2 :is(#mt .mt-mo>i
 ,#vc#vc#vc#vc){background:var(--v-net)!important;box-shadow:0 0 8px rgba(48,209,88,.45)!important}
 html.v2 :is(#eq .eq-cfg-prog li.rec
 ,#vc#vc#vc#vc){--eq-c:rgba(255,255,255,.34)}
-html.v2 :is(.cpg-ph
-,#vc#vc#vc#vc)::before{background:rgba(255,255,255,.3)}
-html.v2 :is(.cpg-ph.fi
-,#vc#vc#vc#vc)::before{background:var(--ve-p)}
-html.v2 :is(.cpg-ph.li
-,#vc#vc#vc#vc)::before{background:#A852F1}
 /* la pastille « Conseil » de l'équation (la branche, non notée) : un point gris discret, pas un blanc d'accent */
 html.v2 :is(#eq .eq-etat.conseil
 ,#vc#vc#vc#vc)>i{background:rgba(255,255,255,.34)!important}

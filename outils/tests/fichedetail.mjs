@@ -98,10 +98,10 @@ await p.evaluate(()=>{jourPlis={};renderDays()});
 
 // 4. Le carnet
 const tv=await p.evaluate(()=>{const T=getUserData().accounts['APX-01-C'].challenge.tv.trades;const jours=new Set(T.map(t=>t.date)).size;
-  return {net:!!document.querySelector('#tv-sec .cpd-tvn .cpd-casc-b'),crans:document.querySelectorAll('#tv-sec .cpd-tvcs .cpd-crans .cr').length,
+  return {net:!!document.querySelector('#tv-sec .cpd-tvn .cpd-casc-b'),an:document.querySelectorAll('#tv-sec .cpd-tvcs .ap-an').length,
     hits:document.querySelectorAll('#tv-sec .cpd-tvb .tv-bar').length,n:T.length,seances:document.querySelectorAll('#tv-sec .tv-seance').length,jours,
     titre:document.querySelector('#tv-sec .tv-hd h4').textContent,boutons:[...document.querySelectorAll('#tv-act .tv-b')].map(b=>b.textContent.trim())}});
-ok(tv.net&&tv.crans===40&&tv.hits===tv.n&&tv.seances===tv.jours,'carnet : cascade, 40 crans, '+tv.hits+' trades au graphique, '+tv.seances+' séances');
+ok(tv.net&&tv.an===1&&tv.hits===tv.n&&tv.seances===tv.jours,'carnet : cascade, anneau de réussite, '+tv.hits+' trades au graphique, '+tv.seances+' séances');
 ok(tv.titre==='Le carnet de trades'&&tv.boutons.length===3,'en-tête du carnet : '+tv.titre+' · '+tv.boutons.join(' / '));
 await p.evaluate(()=>document.querySelector('#tv-sec .cpd-tvb').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
 const bar=await p.evaluate(()=>{const r=document.querySelectorAll('#tv-sec .cpd-tvb .tv-bar')[10].getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
@@ -114,10 +114,10 @@ ok(await p.evaluate(()=>!document.querySelector('#tv-sec .tv-seance').classList.
 
 // 5. Le journal des séances
 const js=await p.evaluate(()=>({n:[...document.querySelectorAll('#modal-days .dc-n')].map(e=>e.textContent),mc:document.querySelectorAll('#modal-days .cpd-ds .cpd-sp').length,
-  sc:document.querySelectorAll('#modal-days .cpd-sc .cpd-sc-c').length,cum:(document.querySelector('#modal-days .day-card:last-child .cpd-ds-r small')||{}).textContent,
+  sc:document.querySelectorAll('#modal-days .cpd-sc .ap-jg').length,cum:(document.querySelector('#modal-days .day-card:last-child .cpd-ds-r small')||{}).textContent,
   titres:document.querySelectorAll('#account-page-host [title]').length,
   att:cptS(getUserData().accounts['APX-01-C'].challenge.days.filter(cptFaite).reduce((s,d)=>s+(parseFloat(d.pl)||0),0))}));
-ok(js.n[0]==='S1'&&js.n.length>10&&js.mc===js.n.length&&js.sc>0,'journal : '+js.n.length+' séances, code-barres des trades sur chacune, notes en crans');
+ok(js.n[0]==='S1'&&js.n.length>10&&js.mc===js.n.length&&js.sc>0,'journal : '+js.n.length+' séances, petite courbe des trades sur chacune, notes en jauge');
 ok((js.cum||'').indexOf('cumul '+js.att)>=0,'la dernière séance porte le cumul : '+js.cum+' (attendu '+js.att+')');
 ok(js.titres===0,'aucune bulle title dans la fiche ('+js.titres+')');
 await p.evaluate(()=>jourBascule(2));await p.waitForTimeout(500);
