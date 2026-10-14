@@ -401,7 +401,11 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
     les formes de la maison (`.pf-sw`, `.cpa-int`, `.ob-sw`, `.cm-sw-t`, `.cc-sw`, `.cpf-sw`, `.cpf-tgl`), plus larges qu'avant
     (52 × 26 pour la plupart).
   - **Les champs** : un remplissage gris discret, sans creux ni filet, un anneau clair au focus ; les listes de choix maison
-    (`select.jd-sel`) en capsule de verre ; **les recherches** en capsule grise. **Les cases à cocher de macOS** : carré arrondi
+    (`select.jd-sel`) en capsule de verre ; **les recherches** en capsule grise — le champ d'une capsule à icône (`.cpt-q`,
+    `.cpf-search`) reste transparent et prend toute la capsule (règle à cinq identifiants : celle des champs en a quatre et ses
+    `:not()` la faisaient passer devant, un rectangle gris derrière « Une firme, une formule… », bug du 14 octobre 2026) ; une
+    liste de choix à logo (`select.jd-sel-logo`, la prop firm de la fiche) garde ses 38 px à gauche ; un texte éditable d'une
+    liste (règles de la fiche) n'a qu'un léger fond qui épouse le texte, sans anneau. Test : `champs.mjs`. **Les cases à cocher de macOS** : carré arrondi
     gris ; cochée, vert d'Apple et coche **blanche** ; les coches de la Discipline : le rond plein des Rappels.
   - **Menus et popovers** (`.jd-cf-pop`, `.cpt-menu`, menus de la barre, calendrier maison, `.st2-pop`, `.cm-menu`, `.cpf-pop`…) :
     le verre épais (`--ap-plaque`, flou de 36 px), 18 px de rayon, lignes surlignées en gris. **Les alertes d'iOS 26**
@@ -2650,6 +2654,7 @@ node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) su
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
 node apple.mjs 1440 900   # le style Apple, vue par vue : vert / rouge en accent, matière certificat hors des certificats, liserés, crans, marques translucides, filigranes, icônes au trait (seul=vue,… cat=… detail)
 node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS : le vert #30D158 et le rouge #FF453A d'Apple, et leurs teintes de survol) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
+node champs.mjs 1440 900   # les champs au style d'Apple, vue par vue : aucun champ grisé dans une capsule de recherche, aucun logo sur le texte d'une liste de choix, aucune page de calendrier collée au bord de sa liste (le journal des séances à 20 px, 16 au téléphone), la précision d'une règle éditée qui épouse son texte (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
 ```
 

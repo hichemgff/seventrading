@@ -54,6 +54,8 @@
 .cpf-zone .cpx-tailles button:hover{color:#fff}
 .cpf-zone .cpx-tailles button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08));box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
 .cpf-zone .cpx-q{flex:1 1 180px;min-width:160px;height:38px}
+/* le champ prend toute la capsule (il gardait les 150 px de l'ancienne barre) */
+html .cpf-zone .cpx-q input{flex:1 1 0;min-width:0;width:auto}
 .cpf-zone .cpx-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--c-ink);
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);white-space:nowrap}
 .cpf-zone .cpx-b:hover{border-color:rgba(255,255,255,.2)}
