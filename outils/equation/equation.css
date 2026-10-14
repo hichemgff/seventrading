@@ -481,7 +481,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-note-b{border-color:transparent}
 #eq .eq-det-b svg:last-child{transition:transform .25s}
 #eq .eq-det-b.on{color:#fff;border-color:color-mix(in srgb,var(--eq-c) 50%,transparent);background:color-mix(in srgb,var(--eq-c) 9%,transparent)}
-#eq .eq-det-b.on svg:last-child{transform:rotate(180deg)}
+/* (>svg : le symbole intérieur d'apple-icones.js, svg.jd-sfi, tournerait autour de son coin et sortirait de sa case) */
+#eq .eq-det-b.on>svg:last-child{transform:rotate(180deg)}
 .eq-det{display:grid;gap:9px;padding:12px 13px;border-radius:14px;background:rgba(0,0,0,.26);border:1px solid rgba(255,255,255,.06);font-size:12px;color:var(--e-mu);min-width:0;animation:eqDet .3s ease-out}
 @keyframes eqDet{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .eq-d-p{margin:0;font-size:12px;line-height:1.5;color:var(--e-mu)}
@@ -551,6 +552,33 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-cp-plusl svg{width:12px;height:12px}
 #eq .eq-cp-plusl em{font-style:normal;font-weight:500;color:var(--e-r-p);padding-left:7px;border-left:1px solid rgba(255,255,255,.14)}
 .eq-cp-vide{margin:0;font-size:12px;color:var(--e-mu2)}
+/* Un groupe linké : une carte sur toute la largeur qui règle tous ses comptes. En haut, un bouton (logos empilés, nom,
+   « 2 comptes », chevron) qui déplie ses comptes ; dessous, le réglage du groupe et sa phrase ; ses comptes, dépliés, en
+   lignes à filets (pas de carte dans la carte). */
+#eq .eq-cps>.eq-cp.grp{grid-column:1/-1}
+.eq-cp.grp{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.1)}
+.eq-cp.grp.n0{border-color:rgba(255,69,58,.3)}
+.eq-cp.grp>.eq-cp-in{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'n d' 'v v' 's s';gap:8px 12px}
+@container eqcp (min-width:540px){
+  .eq-cp.grp>.eq-cp-in{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'n n d' 'v s s';gap:8px 14px}
+}
+#eq .eq-gr-h{justify-self:start;max-width:100%;min-height:32px;margin:-4px 0 -4px -5px;padding:4px 10px 4px 5px;border-radius:11px;color:inherit;background:transparent;border:0;text-align:left;transition:background .2s}
+#eq .eq-gr-h:hover{background:rgba(255,255,255,.06)}
+#eq .eq-gr-h b{font-size:13.5px;white-space:normal;overflow:visible;line-height:1.25;overflow-wrap:anywhere}
+.eq-cp-lg.pile{width:auto;display:inline-flex;align-items:center}
+.eq-cp-lg.pile>i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;overflow:hidden;font-size:9.5px;font-weight:600;color:#fff;background:#1C1C1E;border:2px solid #141416}
+.eq-cp-lg.pile>i+i{margin-left:-8px}
+.eq-cp-lg.pile>i .jd-flogo{width:20px!important;height:20px!important;border-radius:5px}
+.eq-gr-nb{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--e-mu);background:rgba(255,255,255,.07);white-space:nowrap}
+.eq-gr-nb>svg{width:11px;height:11px}
+.eq-gr-ch{flex:0 0 auto;display:grid;place-items:center;color:var(--e-mu)}
+.eq-gr-ch>svg{width:13px;height:13px;transition:transform .25s}
+#eq .eq-gr-h[aria-expanded="true"] .eq-gr-ch>svg{transform:rotate(180deg)}
+#eq .eq-cp.grp>.eq-cp-in .eq-cp-v input{width:66px}
+.eq-gr-m{display:grid;margin-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.eq-gr-m[hidden]{display:none}
+.eq-gr-m>.eq-cp{padding:10px 2px 9px 12px;background:transparent;border:0;border-radius:0;border-bottom:1px solid rgba(255,255,255,.06)}
+.eq-gr-m>.eq-cp:last-child{border-bottom:0}
 
 /* Le range d'hier (où on se situe) */
 .eq-rg{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.065)}
@@ -1263,6 +1291,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   #eq .eq-cp-v button,#eq .eq-cp-r,#eq .eq-cp-plus{width:40px;height:40px;border-radius:11px}
   #eq .eq-cp-r,#eq .eq-cp-plus{border-radius:50%}
   #eq .eq-cp-v input{height:40px;width:64px}
+  #eq .eq-cp.grp>.eq-cp-in .eq-cp-v input{width:70px}
+  #eq .eq-gr-h{min-height:40px}
   .eq-cp-att{height:34px}
   .eq-cp-w{height:32px}
   #eq .eq-cp-w button{width:28px;height:28px}

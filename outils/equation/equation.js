@@ -46,7 +46,7 @@
    notée). Points d'entrée : ouvrirRituel(jour), fermerRituel().
    ══════════════════════════════════════════════════════════════════ */
 var EQ={ouvert:false,k:null,f:null,mode:'tab',pas:0,auto:{},ctx:null,preFeu:null,tNote:null,tToast:null,vu:null,timer:null,
-  ouv:{},plus:{},notes:{},hAjout:null,strat:false,avisEd:false,navOn:'eq-haut-s',navLock:null,hautVu:true,io:null,ioH:null,flash:null,
+  ouv:{},plus:{},grOuv:{},notes:{},hAjout:null,hAjoutG:null,strat:false,avisEd:false,navOn:'eq-haut-s',navLock:null,hautVu:true,io:null,ioH:null,flash:null,
   cfg:null,mk:null,
   src:{marche:{e:'',t:0,m:null},mk:{},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}}};
 var EQ_LOCK=['dynamique','matelas'];
@@ -1731,7 +1731,12 @@ function eqGroupesAvis(){
   var X=I.map(function(i){var F=eqFeuCompte(i.nom),p=eqPuces(i.nom);return {nom:i.nom,type:i.type,p:p,feu:F,cle:i.type+'|'+p.join('·')+'|'+F}});
   return {X:X,G:eqGrouper(X,function(x){return x.cle}).map(function(g){var x=g.L[0];return {type:x.type,L:g.L.map(function(y){return y.nom}),p:x.p,feu:x.feu}})};
 }
-function eqLabelGroupe(g){return g.L.length===1?eqNomCompte(g.L[0]):g.L.length+' '+EQ_PH_PL[g.type]}
+// Des comptes au même conseil qui sont tous ceux d'un groupe linké : le nom du groupe.
+function eqLabelGroupe(g){
+  if(g.L.length===1)return eqNomCompte(g.L[0]);
+  var lk=eqGroupesLk((EQ.ctx&&EQ.ctx.infos)||[]).find(function(x){return x.m.length===g.L.length&&x.m.every(function(n){return g.L.indexOf(n)>=0})});
+  return (lk?lk.nom+' · ':'')+g.L.length+' '+EQ_PH_PL[g.type];
+}
 function eqAlertes(){
   var L=[],C=EQ.ctx||{},S=C.S||eqStrat(),A=EQ.auto;
   var J=A.jour&&A.jour.R;if(J&&J.alertes)J.alertes.filter(function(x){return !/ à \d\d:\d\d$/.test(x.t)}).forEach(function(x){L.push(x.t+'.')});
@@ -2495,64 +2500,20 @@ function eqMacroHTML(R){
     return '<div class="eq-mxc '+(c.indispo?'indispo':c.sens||'')+(c.pesant?' pesant':'')+'" data-tip="'+eqE(c.txt||'')+'"><span class="eq-mxc-i">'+eqIco(fl||c.ico||'globe')+'</span>'
       +'<div><b>'+eqE(c.court2||c.nom)+'</b><em>'+eqE(c.val||'—')+'</em><small>'+eqE(c.indispo?'indisponible':c.sous||c.txt||'')+'</small></div></div>'}).join('')+'</div>';
 }
-// Les lignes par compte (amplitude, heure, clip size, branche) : logo, nom, phase, saisie, conseil, niveau.
-// Trois au plus ; au-delà, « + N comptes » (et combien sont au rouge parmi eux).
+// Les lignes par compte (amplitude, heure, clip size, branche) : logo, nom, phase, saisie, conseil, niveau. Un groupe
+// linké (deux comptes visés au moins) passe d'abord, en une ligne qui règle tous ses comptes ; puis les comptes seuls.
+// Trois lignes au plus ; au-delà, « + N comptes » (et combien sont au rouge parmi eux).
 function eqLignesHTML(id){
-  var C=EQ.ctx||{infos:[]},A=EQ.auto[id],I=C.infos||[],acc=(getUserData()||{}).accounts||{};
+  var C=EQ.ctx||{infos:[]},A=EQ.auto[id],I=C.infos||[];
   if(!I.length)return '<p class="eq-cp-vide">Aucun compte actif : choisis tes comptes dans « Reporter sur ».</p>';
-  var max=3,ouv=!!EQ.plus[id],L=ouv||I.length<=max?I:I.slice(0,max);
-  var h=L.map(function(info,ix){
-    var nom=info.nom,r=A&&A.cpt&&A.cpt[nom],a=acc[nom]||{},nv=eqNivCompte(id,nom),q=ix;
-    var tete='<div class="eq-cp-n"><span class="eq-cp-lg">'+(fLogo(a.propFirm||'','sm')||'<i>'+eqE(String(eqNomCompte(nom)).slice(0,2))+'</i>')+'</span><b>'+eqE(eqNomCompte(nom))+'</b><em class="eq-ph '+info.type+'">'+EQ_PH[info.type]+'</em></div>';
-    var ctl='',dit='';
-    if(id==='amplitude'){
-      // Le seuil dans l'unité du marché (des ticks pour le pétrole) ; − / + d'un pas du marché.
-      var x=eqCptVal('amplitude',nom),man=x&&x.man,v=r?r.seuil:(man?x.val:''),mk=C.mk||eqMk(),un=mk.u==='ticks'?'ticks':'points',pd=eqPts(eqAmpPasDe(mk),mk);
-      ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,-1)" aria-label="Moins '+eqE(pd)+'">'+eqIco('moins')+'</button>'
-        +'<input type="text" inputmode="decimal" data-f="am-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(v===''?'':eqPts(v,mk,{nu:true}).replace(/\s/g,''))+'" placeholder="—" onchange="eqAmpVal(this.dataset.n,this.value)" aria-label="Seuil d’amplitude de '+eqE(eqNomCompte(nom))+' en '+un+'"/>'
-        +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,1)" aria-label="Plus '+eqE(pd)+'">'+eqIco('plus')+'</button><span>'+eqUnite(mk)+'</span>'
-        +(man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'amplitude\',this.dataset.n)" aria-label="Revenir au seuil conseillé" data-tip="Revenir au seuil conseillé'+(r?' ('+eqPts(r.auto,mk)+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
-      // Le calcul de son seuil (« base 60 × semaine normale 1,04 × live 1,2 »), ou ta saisie face au conseil.
-      dit=r?(man?'Ta saisie · conseil '+eqPts(r.auto,mk)+(r.sous?', plus bas que le conseil':''):eqSeuilTxt(r.x,info.type,mk,{sans:true}))+(r.moy!=null?' · '+eqNum(r.moy,1)+' mouv./séance':''):'';
-    }else if(id==='clipsize'){
-      var y=eqCptVal('clipsize',nom),manC=y&&y.man;
-      var ctU=A&&A.ct,ctS=ctU==='micro'?'micro':ctU==='mini'?'mini':'contrat';
-      ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,-1)" aria-label="Un '+ctS+' de moins">'+eqIco('moins')+'</button>'
-        +'<input type="text" inputmode="numeric" data-f="cl-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(r?r.clip:(manC?y.val:''))+'" placeholder="—" onchange="eqClipVal(this.dataset.n,this.value)" aria-label="Clip size du jour de '+eqE(eqNomCompte(nom))+'"/>'
-        +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,1)" aria-label="Un '+ctS+' de plus">'+eqIco('plus')+'</button><span>'+eqClipMot(r?r.clip:1,ctU)+'</span>'
-        +(manC?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
-      dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqClipConseil(r.conseil,ctU)+(r.enMicro&&ctU==='mini'?' (en micro : '+r.enMicro+')':'')+(r.micro&&r.conseil===0&&r.clip===1?' · le plus petit contrat':'')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
-    }else if(id==='branche'){
-      // La branche à attendre aujourd'hui, pour ce compte : le conseil, modifiable d'un cran (− / +), ↺ le rend ; pas de note.
-      var bv=r?(r.au?5:r.conseil):0;
-      // Un jour de stop : « Aucune entrée », et « − » pour choisir quand même sa branche (la plus tôt d'abord : celle qu'il
-      // attendrait sans le stop).
-      ctl=!r?'':r.stop?'<div class="eq-cp-v eq-cp-br"><button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Choisir quand même une branche" data-tip="Journée au stop : choisis quand même ta branche">'+eqIco('moins')+'</button>'
-          +'<span class="eq-cp-att stop">Aucune entrée</span><button type="button" aria-label="Une branche plus tard" disabled>'+eqIco('plus')+'</button></div>'
-        :'<div class="eq-cp-v eq-cp-br"><button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Une branche plus tôt"'+(bv<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
-          +'<span class="eq-cp-att'+(r.man?' man':'')+'">Attends <b>'+eqE(eqBrConseil(r))+'</b></span>'
-          +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,1)" aria-label="Une branche plus tard"'+(bv>=5?' disabled':'')+'>'+eqIco('plus')+'</button>'
-          +(r.man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil ('+eqE(r.cons.stop?'aucune entrée, journée au stop':r.cons.au?'T4 ou au-delà':'T'+r.cons.conseil)+')">'+eqIco('retablir')+'</button>':'')+'</div>';
-      dit=r?r.court.join(' · '):'';
-    }else if(id==='heure'){
-      var W=info.fen,ad=EQ.hAjout===nom;
-      ctl='<div class="eq-cp-h">'+(W.length?W.map(function(w){return '<span class="eq-cp-w'+(w.regle?' regle':'')+'">'+eqE(w.t)+(w.regle||info.exc?'':'<button type="button" data-n="'+eqE(nom)+'" data-de="'+eqE(w.de0)+'" data-a="'+eqE(w.a0)+'" onclick="eqHeureSuppr(this.dataset.n,this.dataset.de,this.dataset.a)" aria-label="Retirer '+eqE(w.t)+'">×</button>')+'</span>'}).join('')
-          :eqFenDef().L.map(function(w){return '<span class="eq-cp-w def">'+eqE(w.t)+'</span>'}).join(''))
-        +(ad?'<span class="eq-cp-add"><input type="time" data-f="hd-'+q+'" id="eq-hd-'+q+'" aria-label="Début (heure de Paris)"/><em>→</em><input type="time" data-f="ha-'+q+'" id="eq-ha-'+q+'" aria-label="Fin (heure de Paris)"/>'
-            +'<button type="button" class="eq-pil" data-n="'+eqE(nom)+'" data-q="'+q+'" onclick="eqHeureAjout(this.dataset.n,this.dataset.q)">'+eqIco('ok')+'Ajouter</button><button type="button" class="eq-cp-r" onclick="eqHeureAnnule()" aria-label="Annuler">'+eqIco('x')+'</button></span>'
-          :(info.exc?'':'<button type="button" class="eq-cp-plus" data-n="'+eqE(nom)+'" onclick="eqHeureOuvre(this.dataset.n)" aria-label="Ajouter une fenêtre horaire">'+eqIco('plus')+'</button>'))+'</div>';
-      var rr=r||{};
-      dit=!W.length?'Pas d’horaire dans ta Discipline : tes heures ('+eqMin1(eqFenDef().nom)+')':info.fenSrc==='regle'?'Règle de ta Discipline, pour tous les comptes':info.exc?'Exception du '+EQ_JN[eqDow(EQ.k)]+' (Discipline)':'';
-      if(rr.dans&&rr.dans.length)dit+=(dit?' · ':'')+rr.dans.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+' pendant ta fenêtre'+(rr.marge?' : flat de '+eqHm(e.m-rr.marge)+' à '+eqHm(e.m+rr.marge):'')}).join(' · ');
-      if(rr.assez===false)dit+=(dit?' · ':'')+'peu de trades : le début de tes heures fait foi';
-      else if(rr.srcT==='tous')dit+=(dit?' · ':'')+'d’après tous tes carnets';
-    }
-    var nvT=eqEstConseil(id,EQ.f)?'Conseil':nv==null?'à régler':eqP(id).opts[nv];
-    // Une ligne sur une ligne quand elle a la place ; en petite carte sinon (sa propre largeur décide).
-    return '<div class="eq-cp'+(nv!=null?' n'+nv:'')+'"><div class="eq-cp-in">'+tete+ctl+'<i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'" role="img" aria-label="'+eqE(nvT)+'" data-tip="'+eqE(nvT)+'"></i>'+(dit?'<small class="eq-cp-s">'+eqE(dit)+'</small>':'')+'</div></div>';
-  }).join('');
-  if(I.length>max){
-    var cach=I.slice(max),rouges=cach.filter(function(info){return eqNivCompte(id,info.nom)===0}).length;
+  var G=eqGroupesLk(I),dans={},U=[];
+  G.forEach(function(g){g.m.forEach(function(n){dans[n]=1});U.push({g:g})});
+  I.forEach(function(info,q){if(!dans[info.nom])U.push({info:info,q:q})});
+  var max=3,ouv=!!EQ.plus[id],L=ouv||U.length<=max?U:U.slice(0,max);
+  var h=L.map(function(u){return u.g?eqGrLigneHTML(id,u.g):eqCpLigneHTML(id,u.info,u.q)}).join('');
+  if(U.length>max){
+    var cach=[];U.slice(max).forEach(function(u){cach=cach.concat(u.g?u.g.m:[u.info.nom])});
+    var rouges=cach.filter(function(n){return eqNivCompte(id,n)===0}).length;
     h+='<button type="button" class="eq-cp-plusl" data-id="'+id+'" data-f="plus-'+id+'" onclick="eqPlusComptes(this.dataset.id)" aria-expanded="'+ouv+'">'+(ouv?eqIco('moins')+'Replier'
       :eqIco('plus')+'+ '+cach.length+' compte'+(cach.length>1?'s':'')+(rouges&&!ouv?'<em>dont '+rouges+' au rouge</em>':''))+'</button>';
   }
@@ -2563,7 +2524,163 @@ function eqLignesHTML(id){
       +'<span class="eq-ct-b"><button type="button" class="eq-pil" data-f="ct-mini" onclick="eqContratChoisir(\'mini\')"><b>'+eqE(M.id)+'</b>mini · '+eqE(eqCtVaut(M,'mini'))+'</button>'
         +'<button type="button" class="eq-pil" data-f="ct-micro" onclick="eqContratChoisir(\'micro\')"><b>'+eqE(M.micro)+'</b>micro · '+eqE(eqCtVaut(M,'micro'))+'</button></span></div>';
   }
-  return qct+'<div class="eq-cps" style="--n:'+Math.min(L.length,3)+'">'+h+'</div>';
+  // Les comptes seuls se rangent en colonnes sur une tuile large ; un groupe prend toute la largeur.
+  var seuls=L.filter(function(u){return !u.g}).length;
+  return qct+'<div class="eq-cps" style="--n:'+Math.max(1,Math.min(seuls,3))+'">'+h+'</div>';
+}
+// La ligne d'un compte (q = son rang parmi les comptes visés : les identifiants des champs en dépendent).
+function eqCpLigneHTML(id,info,q){
+  var C=EQ.ctx||{infos:[]},A=EQ.auto[id],acc=(getUserData()||{}).accounts||{};
+  var nom=info.nom,r=A&&A.cpt&&A.cpt[nom],a=acc[nom]||{},nv=eqNivCompte(id,nom);
+  var tete='<div class="eq-cp-n"><span class="eq-cp-lg">'+(fLogo(a.propFirm||'','sm')||'<i>'+eqE(String(eqNomCompte(nom)).slice(0,2))+'</i>')+'</span><b>'+eqE(eqNomCompte(nom))+'</b><em class="eq-ph '+info.type+'">'+EQ_PH[info.type]+'</em></div>';
+  var ctl='',dit='';
+  if(id==='amplitude'){
+    // Le seuil dans l'unité du marché (des ticks pour le pétrole) ; − / + d'un pas du marché.
+    var x=eqCptVal('amplitude',nom),man=x&&x.man,v=r?r.seuil:(man?x.val:''),mk=C.mk||eqMk(),un=mk.u==='ticks'?'ticks':'points',pd=eqPts(eqAmpPasDe(mk),mk);
+    ctl='<div class="eq-cp-v"><button type="button" data-f="am-'+q+'-m" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,-1)" aria-label="Moins '+eqE(pd)+'">'+eqIco('moins')+'</button>'
+      +'<input type="text" inputmode="decimal" data-f="am-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(v===''?'':eqPts(v,mk,{nu:true}).replace(/\s/g,''))+'" placeholder="—" onchange="eqAmpVal(this.dataset.n,this.value)" aria-label="Seuil d’amplitude de '+eqE(eqNomCompte(nom))+' en '+un+'"/>'
+      +'<button type="button" data-f="am-'+q+'-p" data-n="'+eqE(nom)+'" onclick="eqAmpPas(this.dataset.n,1)" aria-label="Plus '+eqE(pd)+'">'+eqIco('plus')+'</button><span>'+eqUnite(mk)+'</span>'
+      +(man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'amplitude\',this.dataset.n)" aria-label="Revenir au seuil conseillé" data-tip="Revenir au seuil conseillé'+(r?' ('+eqPts(r.auto,mk)+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
+    // Le calcul de son seuil (« base 60 × semaine normale 1,04 × live 1,2 »), ou ta saisie face au conseil.
+    dit=r?(man?'Ta saisie · conseil '+eqPts(r.auto,mk)+(r.sous?', plus bas que le conseil':''):eqSeuilTxt(r.x,info.type,mk,{sans:true}))+(r.moy!=null?' · '+eqNum(r.moy,1)+' mouv./séance':''):'';
+  }else if(id==='clipsize'){
+    var y=eqCptVal('clipsize',nom),manC=y&&y.man;
+    var ctU=A&&A.ct,ctS=ctU==='micro'?'micro':ctU==='mini'?'mini':'contrat';
+    ctl='<div class="eq-cp-v"><button type="button" data-f="cl-'+q+'-m" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,-1)" aria-label="Un '+ctS+' de moins">'+eqIco('moins')+'</button>'
+      +'<input type="text" inputmode="numeric" data-f="cl-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(r?r.clip:(manC?y.val:''))+'" placeholder="—" onchange="eqClipVal(this.dataset.n,this.value)" aria-label="Clip size du jour de '+eqE(eqNomCompte(nom))+'"/>'
+      +'<button type="button" data-f="cl-'+q+'-p" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,1)" aria-label="Un '+ctS+' de plus">'+eqIco('plus')+'</button><span>'+eqClipMot(r?r.clip:1,ctU)+'</span>'
+      +(manC?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
+    dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqClipConseil(r.conseil,ctU)+(r.enMicro&&ctU==='mini'?' (en micro : '+r.enMicro+')':'')+(r.micro&&r.conseil===0&&r.clip===1?' · le plus petit contrat':'')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
+  }else if(id==='branche'){
+    // La branche à attendre aujourd'hui, pour ce compte : le conseil, modifiable d'un cran (− / +), ↺ le rend ; pas de note.
+    var bv=r?(r.au?5:r.conseil):0;
+    // Un jour de stop : « Aucune entrée », et « − » pour choisir quand même sa branche (la plus tôt d'abord : celle qu'il
+    // attendrait sans le stop).
+    ctl=!r?'':r.stop?'<div class="eq-cp-v eq-cp-br"><button type="button" data-f="br-'+q+'-m" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Choisir quand même une branche" data-tip="Journée au stop : choisis quand même ta branche">'+eqIco('moins')+'</button>'
+        +'<span class="eq-cp-att stop">Aucune entrée</span><button type="button" aria-label="Une branche plus tard" disabled>'+eqIco('plus')+'</button></div>'
+      :'<div class="eq-cp-v eq-cp-br"><button type="button" data-f="br-'+q+'-m" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Une branche plus tôt"'+(bv<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
+        +'<span class="eq-cp-att'+(r.man?' man':'')+'">Attends <b>'+eqE(eqBrConseil(r))+'</b></span>'
+        +'<button type="button" data-f="br-'+q+'-p" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,1)" aria-label="Une branche plus tard"'+(bv>=5?' disabled':'')+'>'+eqIco('plus')+'</button>'
+        +(r.man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil ('+eqE(r.cons.stop?'aucune entrée, journée au stop':r.cons.au?'T4 ou au-delà':'T'+r.cons.conseil)+')">'+eqIco('retablir')+'</button>':'')+'</div>';
+    dit=r?r.court.join(' · '):'';
+  }else if(id==='heure'){
+    var W=info.fen,ad=EQ.hAjout===nom;
+    ctl='<div class="eq-cp-h">'+(W.length?W.map(function(w){return '<span class="eq-cp-w'+(w.regle?' regle':'')+'">'+eqE(w.t)+(w.regle||info.exc?'':'<button type="button" data-n="'+eqE(nom)+'" data-de="'+eqE(w.de0)+'" data-a="'+eqE(w.a0)+'" onclick="eqHeureSuppr(this.dataset.n,this.dataset.de,this.dataset.a)" aria-label="Retirer '+eqE(w.t)+'">×</button>')+'</span>'}).join('')
+        :eqFenDef().L.map(function(w){return '<span class="eq-cp-w def">'+eqE(w.t)+'</span>'}).join(''))
+      +(ad?'<span class="eq-cp-add"><input type="time" data-f="hd-'+q+'" id="eq-hd-'+q+'" aria-label="Début (heure de Paris)"/><em>→</em><input type="time" data-f="ha-'+q+'" id="eq-ha-'+q+'" aria-label="Fin (heure de Paris)"/>'
+          +'<button type="button" class="eq-pil" data-n="'+eqE(nom)+'" data-q="'+q+'" onclick="eqHeureAjout(this.dataset.n,this.dataset.q)">'+eqIco('ok')+'Ajouter</button><button type="button" class="eq-cp-r" onclick="eqHeureAnnule()" aria-label="Annuler">'+eqIco('x')+'</button></span>'
+        :(info.exc?'':'<button type="button" class="eq-cp-plus" data-n="'+eqE(nom)+'" onclick="eqHeureOuvre(this.dataset.n)" aria-label="Ajouter une fenêtre horaire">'+eqIco('plus')+'</button>'))+'</div>';
+    var rr=r||{};
+    dit=!W.length?'Pas d’horaire dans ta Discipline : tes heures ('+eqMin1(eqFenDef().nom)+')':info.fenSrc==='regle'?'Règle de ta Discipline, pour tous les comptes':info.exc?'Exception du '+EQ_JN[eqDow(EQ.k)]+' (Discipline)':'';
+    if(rr.dans&&rr.dans.length)dit+=(dit?' · ':'')+rr.dans.map(function(e){return String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+' pendant ta fenêtre'+(rr.marge?' : flat de '+eqHm(e.m-rr.marge)+' à '+eqHm(e.m+rr.marge):'')}).join(' · ');
+    if(rr.assez===false)dit+=(dit?' · ':'')+'peu de trades : le début de tes heures fait foi';
+    else if(rr.srcT==='tous')dit+=(dit?' · ':'')+'d’après tous tes carnets';
+  }
+  var nvT=eqEstConseil(id,EQ.f)?'Conseil':nv==null?'à régler':eqP(id).opts[nv];
+  // Une ligne sur une ligne quand elle a la place ; en petite carte sinon (sa propre largeur décide).
+  return '<div class="eq-cp'+(nv!=null?' n'+nv:'')+'"><div class="eq-cp-in">'+tete+ctl+'<i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'" role="img" aria-label="'+eqE(nvT)+'" data-tip="'+eqE(nvT)+'"></i>'+(dit?'<small class="eq-cp-s">'+eqE(dit)+'</small>':'')+'</div></div>';
+}
+/* ── Les groupes linkés (data.liens) parmi les comptes visés, deux comptes au moins : amplitude, heure, clip size et branche
+   s'y règlent pour tout le groupe d'un coup (choix de l'utilisateur, 14 octobre 2026 : « quand j'ai des comptes linkés,
+   avoir la possibilité de changer des paramètres du risque pour un groupe directement »). Des comptes tradés ensemble
+   (le même CSV va dans chacun) prennent la même valeur : − / + partent de la valeur commune — sinon de la plus prudente
+   de ses comptes (la plus petite taille, le plus grand seuil, la branche la plus tardive) — et règlent tous ses comptes
+   sur la même ; une valeur tapée de même ; ↺ rend à chacun son conseil. Ce sont des saisies par compte (la fiche du jour
+   ne change pas de forme) : le report, l'avis et le Mode Trading les lisent comme avant. Ses comptes se déplient dessous,
+   chacun réglable à part. gi = le rang du groupe (pour les identifiants). ── */
+function eqGroupesLk(I){
+  var d=getUserData()||{},L=[];try{L=typeof lkListe==='function'?lkListe(d):(d.liens||[])}catch(_){L=[]}
+  var rang={};(I||[]).forEach(function(info,i){rang[info.nom]=i});
+  return L.map(function(l){
+      var m=(l.comptes||[]).filter(function(n,i,t){return rang[n]!=null&&t.indexOf(n)===i}).sort(function(a,b){return rang[a]-rang[b]});
+      return {id:String(l.id),nom:String(l.nom||'').trim()||'Groupe linké',m:m}})
+    .filter(function(g){return g.m.length>=2}).sort(function(a,b){return rang[a.m[0]]-rang[b.m[0]]})
+    .map(function(g,gi){g.gi=gi;return g});
+}
+function eqGrDe(gid){return eqGroupesLk(EQ.ctx&&EQ.ctx.infos||[]).find(function(g){return g.id===gid})||null}
+// Clip size et branche se partagent une rangée : un groupe s'y déplie (ou se replie) des deux côtés à la fois.
+function eqGrCle(id,gid){return (id==='clipsize'||id==='branche'?'cb':id)+'|'+gid}
+function eqGrBascule(id,gid){var k=eqGrCle(id,gid);EQ.grOuv[k]=!EQ.grOuv[k];eqRendre()}
+function eqGrLigneHTML(id,g){
+  var I=(EQ.ctx&&EQ.ctx.infos)||[],acc=(getUserData()||{}).accounts||{},n=g.m.length,gi=g.gi;
+  var nvs=g.m.map(function(nom){return eqNivCompte(id,nom)}).filter(function(v){return v!=null}),nv=nvs.length?Math.min.apply(null,nvs):null;
+  var ouv=!!EQ.grOuv[eqGrCle(id,g.id)],reg='eq-gm-'+id+'-'+gi;
+  // L'en-tête : les logos (une fois par firme, trois au plus), le nom du groupe, le nombre de comptes ; un clic les déplie.
+  var vus={},F=[];g.m.forEach(function(nom){var f=String((acc[nom]||{}).propFirm||''),k=f.toLowerCase();if(!vus[k]){vus[k]=1;F.push(f)}});
+  var tete='<button type="button" class="eq-cp-n eq-gr-h" aria-expanded="'+ouv+'" aria-controls="'+reg+'" data-f="gh-'+id+'-'+gi+'" data-g="'+eqE(g.id)+'" onclick="eqGrBascule(\''+id+'\',this.dataset.g)"'
+      +' aria-label="'+eqE(g.nom+', groupe linké de '+n+' comptes : '+(ouv?'replier':'voir')+' ses comptes')+'">'
+    +'<span class="eq-cp-lg pile">'+F.slice(0,3).map(function(f){return '<i>'+(fLogo(f,'sm')||eqE(f.slice(0,2)||'?'))+'</i>'}).join('')+'</span>'
+    +'<b>'+eqE(g.nom)+'</b><em class="eq-gr-nb">'+eqIco('lien')+n+' comptes</em><span class="eq-gr-ch">'+eqIco('chevron')+'</span></button>';
+  var x=eqGrCtl(id,g),nvT=eqEstConseil(id,EQ.f)?'Conseil':nv==null?'à régler':eqP(id).opts[nv]+(nvs.length>1?' (le plus faible du groupe)':'');
+  var mb='<div class="eq-gr-m" id="'+reg+'" role="group" aria-label="'+eqE('Les '+n+' comptes de '+g.nom)+'"'+(ouv?'':' hidden')+'>'
+    +(ouv?g.m.map(function(nom){var q=I.findIndex(function(i){return i.nom===nom});return q<0?'':eqCpLigneHTML(id,I[q],q)}).join(''):'')+'</div>';
+  return '<div class="eq-cp grp'+(nv!=null?' n'+nv:'')+(ouv?' ouvert':'')+'"><div class="eq-cp-in">'+tete+x.ctl
+    +'<i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'" role="img" aria-label="'+eqE(nvT)+'" data-tip="'+eqE(nvT)+'"></i>'
+    +(x.dit?'<small class="eq-cp-s">'+eqE(x.dit)+'</small>':'')+'</div>'+mb+'</div>';
+}
+// Le réglage d'un groupe et sa phrase : la valeur commune (sinon l'écart, « 1–3 »), le conseil de ses comptes.
+function eqGrCtl(id,g){
+  var C=EQ.ctx||{},A=EQ.auto[id],I=C.infos||[],n=g.m.length,gi=g.gi,ge=eqE(g.id),pour=', pour les '+n+' comptes du groupe';
+  var R=g.m.map(function(nom){return A&&A.cpt&&A.cpt[nom]||null}).filter(Boolean);
+  var man=g.m.filter(function(nom){var x=eqCptVal(id,nom);return x&&x.man}).length;
+  var qui=man===n?'Ta saisie pour ses '+n+' comptes':man?'Ta saisie sur '+man+' de ses '+n+' comptes':'Pour ses '+n+' comptes';
+  var mn=function(L){return Math.min.apply(null,L)},mx=function(L){return Math.max.apply(null,L)};
+  var bt=function(d,lab,dis){return '<button type="button" data-f="g'+gi+'-'+id+(d<0?'-m':'-p')+'" data-g="'+ge+'" onclick="eqGrPas(\''+id+'\',this.dataset.g,'+d+')" aria-label="'+eqE(lab+pour)+'"'+(dis?' disabled':'')+'>'+eqIco(d<0?'moins':'plus')+'</button>'};
+  var ret=man?'<button type="button" class="eq-cp-r" data-f="g'+gi+'-'+id+'-r" data-g="'+ge+'" onclick="eqGrRetour(\''+id+'\',this.dataset.g)" aria-label="Revenir au conseil de chaque compte du groupe" data-tip="Revenir au conseil de chaque compte">'+eqIco('retablir')+'</button>':'';
+  if(id==='heure')return eqGrHeureCtl(g);
+  if(!R.length)return {ctl:'',dit:''};
+  if(id==='clipsize'){
+    var ct=A.ct,ctS=ct==='micro'?'micro':ct==='mini'?'mini':'contrat',V=R.map(function(r){return r.clip||0}),a=mn(V),b=mx(V),eg=a===b;
+    var Cs=R.map(function(r){return r.conseil||0}),ca=mn(Cs),cb=mx(Cs);
+    return {ctl:'<div class="eq-cp-v">'+bt(-1,'Un '+ctS+' de moins',eg&&a<=0)
+        +'<input type="text" inputmode="numeric" data-f="g'+gi+'-cl" data-g="'+ge+'" value="'+(eg?a:'')+'" placeholder="'+(eg?'—':a+'–'+b)+'" onchange="eqGrVal(\'clipsize\',this.dataset.g,this.value)" aria-label="'+eqE('Clip size du jour'+pour+(eg?'':', aujourd’hui de '+a+' à '+b))+'"/>'
+        +bt(1,'Un '+ctS+' de plus',eg&&b>=999)+'<span>'+eqClipMot(b,ct)+'</span>'+ret+'</div>',
+      dit:qui+' · '+(ca===cb?'conseil '+eqClipConseil(ca,ct):'conseils de '+ca+' à '+eqClipU(cb,ct))+(eg?'':' · − / + les alignent')};
+  }
+  if(id==='amplitude'){
+    var mk=C.mk||eqMk(),un=mk.u==='ticks'?'ticks':'points',pd=eqPts(eqAmpPasDe(mk),mk),PN=function(v){return eqPts(v,mk,{nu:true}).replace(/\s/g,'')};
+    var S=R.map(function(r){return r.seuil||0}),sa=mn(S),sb=mx(S),eg2=sa===sb,Au=R.map(function(r){return r.auto||0}),aa=mn(Au),ab=mx(Au);
+    return {ctl:'<div class="eq-cp-v">'+bt(-1,'Moins '+pd,eg2&&sa<=eqAmpPasDe(mk))
+        +'<input type="text" inputmode="decimal" data-f="g'+gi+'-am" data-g="'+ge+'" value="'+(eg2?eqE(PN(sa)):'')+'" placeholder="'+(eg2?'—':eqE(PN(sa)+'–'+PN(sb)))+'" onchange="eqGrVal(\'amplitude\',this.dataset.g,this.value)" aria-label="'+eqE('Seuil d’amplitude en '+un+pour+(eg2?'':', aujourd’hui de '+PN(sa)+' à '+PN(sb)))+'"/>'
+        +bt(1,'Plus '+pd)+'<span>'+eqUnite(mk)+'</span>'+ret+'</div>',
+      dit:qui+' · '+(aa===ab?'conseil '+eqPts(aa,mk):'conseils de '+PN(aa)+' à '+eqPts(ab,mk))+(eg2?'':' · − / + les alignent')};
+  }
+  if(id==='branche'){
+    var tx=function(t){return t>4?'T4+':'T'+t},tl=function(t){return t>4?'T4 ou au-delà':'T'+t};
+    var B=R.map(function(r){return r.stop?0:r.au?5:r.conseil}),non=B.filter(function(v){return v>0}),tous=!non.length,ba=tous?0:mn(non),bb=tous?0:mx(non),eg3=non.length===B.length&&ba===bb;
+    // Le conseil de chacun (le sien même quand une branche est choisie à la main) : « T2 », « T2 → T3 », ou aucune entrée.
+    var K=R.map(function(r){var c=r.man&&r.cons?r.cons:r;return c.stop?0:c.au?5:c.conseil}),kn=K.filter(function(v){return v>0});
+    var cons=!kn.length?'conseil : aucune entrée, journée au stop':(mn(kn)===mx(kn)?'conseil '+tl(mn(kn)):'conseils '+tx(mn(kn))+' → '+tx(mx(kn)))+(kn.length<K.length?' (aucune entrée pour '+(K.length-kn.length)+')':'');
+    var ctl=tous?'<div class="eq-cp-v eq-cp-br">'+bt(-1,'Choisir quand même une branche')+'<span class="eq-cp-att stop">Aucune entrée</span><button type="button" aria-label="Une branche plus tard" disabled>'+eqIco('plus')+'</button>'+ret+'</div>'
+      :'<div class="eq-cp-v eq-cp-br">'+bt(-1,'Une branche plus tôt',eg3&&ba<=1)+'<span class="eq-cp-att'+(man?' man':'')+'">Attends <b>'+eqE(ba===bb?tl(ba):tx(ba)+' → '+tx(bb))+'</b></span>'+bt(1,'Une branche plus tard',eg3&&bb>=5)+ret+'</div>';
+    return {ctl:ctl,dit:qui+' · '+cons+(!tous&&non.length<B.length?' · '+(B.length-non.length)+' sans branche (journée au stop)':'')+(!tous&&!eg3?' · − / + les alignent':'')};
+  }
+  return {ctl:'',dit:''};
+}
+// Les fenêtres d'un groupe : les mêmes pour tous ses comptes (× les retire de chacun), sinon celles qu'ils ont en commun et
+// « Selon le compte » ; « + » en ajoute une à chacun (dans ta Discipline).
+function eqGrHeureCtl(g){
+  var I=(EQ.ctx&&EQ.ctx.infos)||[],gi=g.gi,ge=eqE(g.id),n=g.m.length;
+  var Ig=g.m.map(function(nom){return I.find(function(i){return i.nom===nom})}).filter(Boolean);if(!Ig.length)return {ctl:'',dit:''};
+  var cle=function(i){return i.fenSrc+'|'+(i.exc?1:0)+'|'+i.fen.map(function(w){return w.t}).join(',')};
+  var memes=Ig.every(function(i){return cle(i)===cle(Ig[0])}),aucun=Ig.every(function(i){return !i.fen.length}),tousExc=Ig.every(function(i){return i.exc});
+  var chip=function(w,x){return '<span class="eq-cp-w'+(w.regle?' regle':'')+'">'+eqE(w.t)+(x?'<button type="button" data-g="'+ge+'" data-de="'+eqE(w.de0)+'" data-a="'+eqE(w.a0)+'" onclick="eqGrHeureSuppr(this.dataset.g,this.dataset.de,this.dataset.a)" aria-label="'+eqE('Retirer '+w.t+' des '+n+' comptes du groupe')+'">×</button>':'')+'</span>'};
+  var W,src;
+  if(aucun){W=eqFenDef().L.map(function(w){return '<span class="eq-cp-w def">'+eqE(w.t)+'</span>'}).join('');src='pas d’horaire dans ta Discipline : tes heures ('+eqMin1(eqFenDef().nom)+')'}
+  else if(memes){var i0=Ig[0];W=i0.fen.map(function(w){return chip(w,!w.regle&&!i0.exc)}).join('');
+    src=i0.fenSrc==='regle'?'règle de ta Discipline, pour tous les comptes':i0.exc?'exception du '+EQ_JN[eqDow(EQ.k)]+' (Discipline)':'tes horaires de la Discipline'}
+  else{
+    // Les fenêtres que tous ses comptes ont (et qu'on peut retirer), puis le reste, compte par compte, en bulle.
+    var com=(Ig.find(function(i){return i.fen.length})||Ig[0]).fen.filter(function(w){return !w.regle&&Ig.every(function(i){return !i.exc&&i.fenSrc==='compte'&&i.fen.some(function(v){return v.t===w.t})})});
+    var tip=Ig.map(function(i){return eqNomCompte(i.nom)+' : '+(i.fen.length?i.fen.map(function(w){return w.t}).join(', '):'tes heures')}).join(' · ');
+    W=com.map(function(w){return chip(w,true)}).join('')+'<span class="eq-cp-w def" data-tip="'+eqE(tip)+'">Selon le compte</span>';
+    src='horaires différents selon le compte'+(com.length?' (en commun : '+com.map(function(w){return w.t}).join(', ')+')':'');
+  }
+  var ad=EQ.hAjoutG===g.id;
+  var add=ad?'<span class="eq-cp-add"><input type="time" data-f="ghd-'+gi+'" id="eq-hd-g'+gi+'" aria-label="Début (heure de Paris)"/><em>→</em><input type="time" data-f="gha-'+gi+'" id="eq-ha-g'+gi+'" aria-label="Fin (heure de Paris)"/>'
+      +'<button type="button" class="eq-pil" data-g="'+ge+'" onclick="eqGrHeureAjout(this.dataset.g)">'+eqIco('ok')+'Ajouter</button><button type="button" class="eq-cp-r" onclick="eqHeureAnnule()" aria-label="Annuler">'+eqIco('x')+'</button></span>'
+    :tousExc?'':'<button type="button" class="eq-cp-plus" data-f="g'+gi+'-h-p" data-g="'+ge+'" onclick="eqGrHeureOuvre(this.dataset.g)" aria-label="'+eqE('Ajouter une fenêtre horaire aux '+n+' comptes du groupe')+'">'+eqIco('plus')+'</button>';
+  return {ctl:'<div class="eq-cp-h">'+W+add+'</div>',dit:'Pour ses '+n+' comptes · '+src};
 }
 // La réponse donnée dans la tuile : gardée dans ta stratégie (sans rien changer d'autre), l'équation se recalcule.
 function eqContratChoisir(ct){
@@ -3083,14 +3200,17 @@ function eqNote(id,v){
 }
 // Rendre un paramètre à sa source.
 function eqRetour(id){var n=EQ.f.n[id];if(n){if(n.note)EQ.f.n[id]={note:n.note};else delete EQ.f.n[id]}delete EQ.f.eq[id];eqToucher();eqRendre()}
-// Un réglage par compte : la valeur tapée n'est plus recalculée ; ↺ la rend au conseil.
-function eqCptSet(id,nom,o){
+// Un réglage par compte : la valeur tapée n'est plus recalculée ; ↺ la rend au conseil. eqCptSetTous : la même pour
+// plusieurs comptes (ceux d'un groupe linké), en un seul calcul.
+function eqCptSet(id,nom,o){eqCptSetTous(id,[nom],o)}
+function eqCptSetTous(id,noms,o){
   var f=EQ.f;if(!f.cpt||typeof f.cpt!=='object')f.cpt={};
-  var c=f.cpt[nom]||(f.cpt[nom]={});c[id]=Object.assign(c[id]||{},o,{man:true});
+  noms.forEach(function(nom){var c=f.cpt[nom]||(f.cpt[nom]={});c[id]=Object.assign(c[id]||{},o,{man:true})});
   var n=f.n[id];if(n&&!n.man){delete n.niv;delete n.val}
   eqToucher();EQ.flash=id;eqRendre();
 }
-function eqCptRetour(id,nom){var c=EQ.f.cpt&&EQ.f.cpt[nom];if(c&&c[id]){delete c[id].man;delete c[id].val;delete c[id].niv;delete c[id].t}var n=EQ.f.n[id];if(n&&!n.man){delete n.niv;delete n.val}eqToucher();eqRendre()}
+function eqCptOter(id,nom){var c=EQ.f.cpt&&EQ.f.cpt[nom];if(c&&c[id]){delete c[id].man;delete c[id].val;delete c[id].niv;delete c[id].t}}
+function eqCptRetour(id,nom){eqCptOter(id,nom);var n=EQ.f.n[id];if(n&&!n.man){delete n.niv;delete n.val}eqToucher();eqRendre()}
 // Le seuil d'un compte : tapé dans l'unité du marché (ticks pour le pétrole), gardé en unités de prix, au tick près.
 function eqAmpPasDe(mk){return (mk||eqMk()).pas}
 function eqAmpVal(nom,v){var mk=(EQ.ctx&&EQ.ctx.mk)||eqMk(),x=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));if(!isFinite(x)||x<=0){eqCptRetour('amplitude',nom);return}eqCptSet('amplitude',nom,{val:eqArr(Math.max(mk.tick,x/mk.mult),mk.tick)})}
@@ -3106,6 +3226,41 @@ function eqBrPas(nom,d){var r=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.bran
   if(r.stop){if(d<0)eqCptSet('branche',nom,{t:Math.max(1,Math.min(5,r.brut||1))});return}
   var v=Math.max(1,Math.min(5,(r.au?5:r.conseil)+d));eqCptSet('branche',nom,{t:v})}
 function eqClipPas(nom,d){var r=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],x=eqCptVal('clipsize',nom),v=x&&x.man?x.val:r?r.clip:0;eqCptSet('clipsize',nom,{val:Math.max(0,(v||0)+d)})}
+// Un groupe linké, d'un cran : depuis la valeur commune de ses comptes, sinon la plus prudente (la plus petite taille, le
+// plus grand seuil, la branche la plus tardive) ; tous ses comptes prennent la même.
+function eqGrPas(id,gid,d){
+  var g=eqGrDe(gid);if(!g)return;
+  var A=EQ.auto[id],R=g.m.map(function(nom){return A&&A.cpt&&A.cpt[nom]}).filter(Boolean);if(!R.length)return;
+  if(id==='clipsize'){var v=Math.min.apply(null,R.map(function(r){return r.clip||0}));eqCptSetTous(id,g.m,{val:Math.max(0,Math.min(999,v+d))});return}
+  if(id==='amplitude'){
+    var mk=(EQ.ctx&&EQ.ctx.mk)||eqMk(),p=eqAmpPasDe(mk),s=Math.max.apply(null,R.map(function(r){return r.seuil||0}));
+    if(!(s>0)&&d<0)return;
+    eqCptSetTous(id,g.m,{val:Math.max(p,eqArr(Math.round((s+d*p)/p)*p,mk.tick))});return;
+  }
+  if(id==='branche'){
+    var non=R.filter(function(r){return !r.stop});
+    // Un jour de stop, « − » donne au groupe la branche que le plus prudent de ses comptes attendrait sans le stop.
+    if(!non.length){if(d<0)eqCptSetTous(id,g.m,{t:Math.max(1,Math.min(5,Math.max.apply(null,R.map(function(r){return r.brut||1}))))});return}
+    var t=Math.max.apply(null,non.map(function(r){return r.au?5:r.conseil}));
+    eqCptSetTous(id,g.m,{t:Math.max(1,Math.min(5,t+d))});
+  }
+}
+// Une valeur tapée pour le groupe : la même pour tous ses comptes ; un champ vidé les rend à leur conseil.
+function eqGrVal(id,gid,v){
+  var g=eqGrDe(gid);if(!g)return;
+  if(id==='clipsize'){var x=parseInt(String(v||''),10);if(!isFinite(x)||x<0){eqGrRetour(id,gid);return}eqCptSetTous(id,g.m,{val:Math.min(999,x)});return}
+  if(id==='amplitude'){
+    var mk=(EQ.ctx&&EQ.ctx.mk)||eqMk(),y=parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'));
+    if(!isFinite(y)||y<=0){eqGrRetour(id,gid);return}
+    eqCptSetTous(id,g.m,{val:eqArr(Math.max(mk.tick,y/mk.mult),mk.tick)});
+  }
+}
+function eqGrRetour(id,gid){
+  var g=eqGrDe(gid);if(!g)return;
+  g.m.forEach(function(nom){eqCptOter(id,nom)});
+  var n=EQ.f.n[id];if(n&&!n.man){delete n.niv;delete n.val}
+  eqToucher();eqRendre();
+}
 function eqDetail(id){EQ.ouv[id]=!EQ.ouv[id];eqRendre()}
 // Clip size et branche se partagent une rangée (mêmes comptes, côte à côte) : déplier ou replier l'une fait de même pour
 // l'autre — sinon la plus courte, étirée par sa voisine, montrait un grand vide.
@@ -3113,20 +3268,42 @@ function eqPlusComptes(id){var v=!EQ.plus[id];(id==='clipsize'||id==='branche'?[
 // « Note » : le champ s'ouvre (une note écrite le garde ouvert), et prend le focus.
 function eqNoteOuvre(id){EQ.notes[id]=1;eqRendre();var i=document.querySelector('#eq [data-f="note-'+id+'"]');if(i)try{i.focus({preventScroll:true})}catch(_){}}
 // Les horaires d'un compte : écrits dans la Discipline (data.risk.comptes[nom].horaires) ; les exceptions par jour ne bougent pas.
-function eqHeureOuvre(nom){EQ.hAjout=nom;eqRendre();var I=EQ.ctx&&EQ.ctx.infos||[],q=I.findIndex(function(i){return i.nom===nom}),e=document.getElementById('eq-hd-'+q);if(e)try{e.focus({preventScroll:true})}catch(_){}}
-function eqHeureAnnule(){EQ.hAjout=null;eqRendre()}
+function eqHeureOuvre(nom){EQ.hAjout=nom;EQ.hAjoutG=null;eqRendre();var I=EQ.ctx&&EQ.ctx.infos||[],q=I.findIndex(function(i){return i.nom===nom}),e=document.getElementById('eq-hd-'+q);if(e)try{e.focus({preventScroll:true})}catch(_){}}
+function eqHeureAnnule(){EQ.hAjout=null;EQ.hAjoutG=null;eqRendre()}
+function eqHhOK(v){return typeof hhmmOK==='function'?hhmmOK(v):/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))}
+// Une fenêtre ajoutée à des comptes (un compte, ou ceux d'un groupe) : dans leur Discipline, sans doublon, rangée.
+function eqFenAjouter(noms,de,a){
+  noms.forEach(function(nom){
+    var F=typeof compteFiche==='function'?compteFiche(nom):null;if(!F)return;
+    if(!F.horaires.some(function(h){return h.de===de&&h.a===a}))F.horaires.push({de:de,a:a});
+    F.horaires.sort(function(x,y){return String(x.de).localeCompare(String(y.de))});
+  });
+}
 function eqHeureAjout(nom,q){
   var de=(document.getElementById('eq-hd-'+q)||{}).value||'',a=(document.getElementById('eq-ha-'+q)||{}).value||'';
-  var ok=typeof hhmmOK==='function'?hhmmOK:function(v){return /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v||''))};
-  if(!ok(de)||!ok(a)||de===a){eqToast('Indique une heure de début et une heure de fin');return}
-  var F=typeof compteFiche==='function'?compteFiche(nom):null;if(!F)return;
-  if(!F.horaires.some(function(h){return h.de===de&&h.a===a}))F.horaires.push({de:de,a:a});
-  F.horaires.sort(function(x,y){return String(x.de).localeCompare(String(y.de))});
+  if(!eqHhOK(de)||!eqHhOK(a)||de===a){eqToast('Indique une heure de début et une heure de fin');return}
+  if(typeof compteFiche!=='function')return;
+  eqFenAjouter([nom],de,a);
   EQ.hAjout=null;eqToucher();eqRendre();eqToast('Horaires de '+eqNomCompte(nom)+' : '+de+' → '+a+' (aussi dans ta Discipline)');
 }
 function eqHeureSuppr(nom,de,a){
   var F=typeof compteFiche==='function'?compteFiche(nom):null;if(!F)return;
   F.horaires=F.horaires.filter(function(h){return !(h.de===de&&h.a===a)});
+  eqToucher();eqRendre();
+}
+// Les mêmes, pour tous les comptes d'un groupe linké.
+function eqGrHeureOuvre(gid){var g=eqGrDe(gid);if(!g)return;EQ.hAjoutG=gid;EQ.hAjout=null;eqRendre();var e=document.getElementById('eq-hd-g'+g.gi);if(e)try{e.focus({preventScroll:true})}catch(_){}}
+function eqGrHeureAjout(gid){
+  var g=eqGrDe(gid);if(!g)return;
+  var de=(document.getElementById('eq-hd-g'+g.gi)||{}).value||'',a=(document.getElementById('eq-ha-g'+g.gi)||{}).value||'';
+  if(!eqHhOK(de)||!eqHhOK(a)||de===a){eqToast('Indique une heure de début et une heure de fin');return}
+  if(typeof compteFiche!=='function')return;
+  eqFenAjouter(g.m,de,a);
+  EQ.hAjoutG=null;eqToucher();eqRendre();eqToast('Horaires des '+g.m.length+' comptes de '+g.nom+' : '+de+' → '+a+' (aussi dans ta Discipline)');
+}
+function eqGrHeureSuppr(gid,de,a){
+  var g=eqGrDe(gid);if(!g||typeof compteFiche!=='function')return;
+  g.m.forEach(function(nom){var F=compteFiche(nom);F.horaires=F.horaires.filter(function(h){return !(h.de===de&&h.a===a)})});
   eqToucher();eqRendre();
 }
 // Dynamique, matelas : la règle rejoint la Discipline (bilan du soir), après confirmation.
