@@ -1652,7 +1652,9 @@ données, jamais une prédiction (aucune chance de réussite), **jamais un conse
 `data.eqProfil` pose d'abord **cinq questions**, une par écran, dans l'esprit de l'onboarding (grandes cartes, le choix
 conseillé posé et marqué « Conseillé », progression, Retour / Continuer, « Passer » ; chaque écran dit en une phrase ce que
 la réponse change, `EQ_CFG_DIT`) : **le marché** (les six de l'onboarding avec leur micro, leur indice et leur ouverture
-à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille`), **ton amplitude de base**
+à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille` ; dessous, **le contrat** — « Tu trades
+le mini ou le micro ? », aucun choisi d'office, ce que vaut un point de chacun : NQ 20 $, MNQ 2 $… ; choix de l'utilisateur,
+14 octobre 2026 : « il faut demander si c'est du micro Nasdaq ou du mini »), **ton amplitude de base**
 (« Quelle amplitude attends-tu ? » ; choix de l'utilisateur : « l'amplitude attendue est la base ; après, selon les comptes,
 selon leur avancement, elle peut être plus ou moins grande » — − / + au pas du marché, champ — sans équivalent en dollars,
 retiré à la demande de l'utilisateur —, « Revenir au conseil », et « Aujourd'hui, pour un compte sans rien à protéger » :
@@ -1680,7 +1682,7 @@ membre ne voit pas ces réglages et ses anciennes surcharges sont ignorées (un 
 base conseillée). Clavier : Entrée continue (sur une carte : la choisit), flèches dans un groupe, Échap revient d'un
 écran (au premier écran de la première fois : l'équation se ferme sans rien écrire ; au récapitulatif ouvert ensuite :
 retour à l'équation, `jdConfirmer` s'il y a des changements) ; ⌘K, le pas à pas et les raccourcis de l'app attendent.
-**`data.eqProfil`** = `{v:1, marche, ampMin (la base, en unités de prix), heures:{sessions:['ouverture'|'seance'|'europe'|'asie'…],
+**`data.eqProfil`** = `{v:1, marche, contrat ('mini' | 'micro' ; absent = pas encore dit), ampMin (la base, en unités de prix), heures:{sessions:['ouverture'|'seance'|'europe'|'asie'…],
 perso:[{de, a}…]}, arbre:{challenge, funded, live}, annonces:'coupe'|'reduis'|'trade', maj, passe}` ; l'ancienne forme des
 heures `{type, de, a}` se relit (`eqHeuresNet` : sessions rangées sans doublon, tranches invalides écartées, l'ouverture si
 rien).
@@ -1759,8 +1761,14 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   là), ≥ 0,35 tendance nette = Neutre, ≥ 0,7 (`tendFort`) à sens unique = Contre moi ; structure des plus hauts / bas.
 - **Clip size** (par compte) : base (clip de la Discipline, règle « N contrats au maximum », `acc.clipSize`, clip habituel
   des carnets, sinon 1) × financé 0,8 / live 0,6 × 0,5 si drawdown restant < 35 % ou challenge à 80 % de l'objectif × 0,5
-  un jour de prudence × 0,67 en volatilité extrême, arrondi en dessous, au moins 1 (0 un jour de stop). Au conseil ou
-  dessous Prudent, un contrat (ou 25 %) de plus Standard, au-delà Trop gros.
+  un jour de prudence × 0,67 en volatilité extrême, arrondi en dessous, au moins 1 (un jour de stop : « Aucune entrée »,
+  plus « 0 contrat »). Au conseil ou dessous Prudent, un contrat (ou 25 %) de plus Standard, au-delà Trop gros. **Le contrat**
+  (`eqContrat`, `eqProfil.contrat`) : tant qu'il n'est pas dit, la tuile le demande (`.eq-ct-q`, « Tu trades le mini ou le
+  micro ? », `eqContratChoisir` l'écrit dans Ta stratégie) ; la taille se dit dans ce contrat (`eqClipU` / `eqClipMot` /
+  `eqClipConseil` : « 1 micro », « 3 minis », sinon « contrats » ; le report, l'avis, le Mode Trading `mtPlanClipU`) et le
+  clip habituel des carnets y est ramené (1 mini = 10 micros, racine `sgRacine`). **En micro, le plus petit contrat n'est
+  jamais trop gros** : un jour de stop, 1 micro reste Standard (2 micros ou plus, Trop gros ; en mini, 1 contrat un jour de
+  stop reste Trop gros). En mini, un conseil sous un mini se dit aussi en micros (« moins d'un mini : en micro, 6 MNQ »).
 - **Où on se situe** (aujourd'hui seulement) : le prix face à la veille (plus haut, plus bas, clôture), la nuit,
   l'ouverture, la semaine, les chiffres ronds du marché (échelle `.eq-ech`) : à moins de 0,08 × ATR d'un niveau majeur
   Extrême de zone, entre 35 et 65 % du range de la veille Milieu de range, sinon Zone correcte.
@@ -1773,8 +1781,12 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   stop, aucune entrée (`eqBrConseil`, `eqBrAttends`, `eqBrCourt`). **Modifiable compte par compte** (choix de l'utilisateur, ensuite : « les branches doivent être modifiables ») :
   − / + autour de la pastille (`eqBrPas`, de T1 à « T4 ou au-delà » = 5), ↺ rend le conseil (`eqCptRetour`) ; la saisie est
   gardée dans `cpt[nom].branche = {c (le conseil), au, man:true, t}`, appliquée dans `eqAutoBranche` (le conseil reste dans
-  `R.cons`, dit à côté : « ta saisie · conseil T2 ») ; un jour de stop, aucune entrée quoi qu'il arrive ; **toujours hors du
-  score**. Le Mode Trading lit la branche choisie (« attends T3 (ton choix · conseil T2) », `mtPlanBranche`). La tuile : « Attends T2 → T4 », une pastille neutre
+  `R.cons`, dit à côté : « ta saisie · conseil T2 ») ; **un jour de stop aussi** (choix de l'utilisateur, 14 octobre 2026 :
+  « je ne comprends pas pourquoi je ne peux pas rentrer des branches manuellement ») : « − » (« Choisir quand même une
+  branche ») part de la branche qu'aurait conseillée la journée sans le stop, « + » reste éteint ; le conseil « aucune
+  entrée » reste (`R.cons.stop`, fiche `branche:{c:0, t, man:true}`), le report dit « Attends T2 · ta saisie, journée au
+  stop », ↺ rend « Aucune entrée » ; **toujours hors du score**. Le Mode Trading lit la branche choisie (« attends T3 (ton choix · conseil T2) », `mtPlanBranche` ; un jour de stop :
+  « journée au stop · 1 micro max (conseil : aucune entrée) · attends T2 (ton choix · conseil : aucune entrée) »). La tuile : « Attends T2 → T4 », une pastille neutre
   « Conseil » au lieu des trois niveaux ; chaque compte « Attends T2 » (`.eq-cp-att`) et ses raisons en court (« arbre T1 ·
   prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. La roue la montre en segment neutre
   (gris comme les segments au cadenas, jamais une couleur de niveau ni du blanc, `.eq-seg.conseil`, avec son icône) dans « Tes comptes », que le sommaire note sur le clip seul (« 2/2 ») ; l'avis
@@ -1845,11 +1857,12 @@ historique (scores ramenés sur 20) : comme avant. Échap : réglages experts �
 cours → pas à pas → l'équation ; ⌘K et les raccourcis de l'app sont tenus derrière.
 **Données** : `data.rituals[iso] = {v:3, marche, eq:{id:texte, avis}, accs, n:{id:{niv, val, note, auto, man, nivMan, src,
 pq}}, cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man, c}, branche:{c, au}}}, avisAuto, posee, poseeDsc, score,
-feu}` (`branche.c` = la branche conseillée, `au` au-delà de T4, `eq.branche` = « Attends T2 → T4 » ; `score` = l'affiché sur
+feu}` (`branche.c` = la branche conseillée — 0 un jour de stop —, `au` au-delà de T4, `t` et `man:true` la branche choisie
+par le trader, `eq.branche` = « Attends T2 → T4 » ; `score` = l'affiché sur
 20 ; une fiche v2 garde `branche:{t, man, c}` et son niveau, l'ancien `{niv}` se relit, `eqBrT`) ; `pq` = le pourquoi
 enregistré (relire un jour passé sans les sources) ; `eqReporter` écrit dans `jour.risk` de chaque compte visé **son** texte
-pour amplitude, heure, clip et branche (« Franche · 65 pts », « Prime time · 15:30 → 17:30 », « Prudent · 3 contrats »,
-« Attends T2 »). Les fiches d'avant (sans `v`, sur 24) restent lisibles (`eqLire` avec leurs mots d'alors, « Relu »), leur
+pour amplitude, heure, clip et branche (« Franche · 65 pts », « Prime time · 15:30 → 17:30 », « Prudent · 3 contrats »
+— « 2 micros » dans le contrat de ta stratégie, « Aucune entrée · journée au stop » —, « Attends T2 »). Les fiches d'avant (sans `v`, sur 24) restent lisibles (`eqLire` avec leurs mots d'alors, « Relu »), leur
 `sens` et leur branche « T2 – T3 » compris, et gardent leur score et leur note libre. Ouvrir sans rien toucher n'écrit
 rien (`_neuf`). Mouvement réduit : rien ne bouge. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
 `responsive.css` / `or-verre.css`, JS après le Mode Trading). Test : `equation.mjs` (moteur sur données synthétiques — NQ,
@@ -2583,7 +2596,7 @@ node mtrade.mjs 1440 900  # Mode Trading : les news expliquées (moteur sur 211 
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès et pins parasols, départ des Jeux (ligne, bornes, trépied), open world (et 390 844)
-node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
+node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas ; choisie quand même un jour de stop), le contrat mini / micro (question 1 et tuile du clip, la taille dite dans le contrat, 1 micro jamais trop gros, « Aucune entrée » un jour de stop), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)

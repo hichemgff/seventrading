@@ -235,6 +235,10 @@ const M=await p.evaluate(({syn,synES,synCL,AUJ,T0})=>{
   out.clip={chal:cl({type:'challenge'}).conseil,fin:cl({type:'funded'}).conseil,live:cl({type:'live'}).conseil,dd:cl({type:'challenge',ddPct:.3}).conseil,
     obj:cl({type:'challenge',objPct:.85}).conseil,prud:cl({type:'challenge',preFeu:'prudence'}).conseil,stop:cl({type:'challenge',preFeu:'stop'}).conseil,
     trop:cl({type:'challenge',saisie:8}).niv,std:cl({type:'challenge',saisie:6}).niv,prudent:cl({type:'challenge',saisie:4}).niv};
+  const l1=eqCalcClip({type:'live',base:1,ddPct:.9,objPct:.2,preFeu:'vert',regime:'ideale',S});
+  out.micro={stop1:cl({type:'challenge',preFeu:'stop',saisie:1,micro:true}).niv,stop2:cl({type:'challenge',preFeu:'stop',saisie:2,micro:true}).niv,
+    miniStop1:cl({type:'challenge',preFeu:'stop',saisie:1}).niv,enMicro:l1.enMicro,c1:l1.conseil,microEn:eqCalcClip({type:'live',base:1,ddPct:.9,objPct:.2,preFeu:'vert',regime:'ideale',micro:true,S}).enMicro,
+    mots:[eqClipU(1,'micro'),eqClipU(3,'micro'),eqClipU(2,'mini'),eqClipU(2,null),eqClipConseil(0,'micro'),eqCtVaut(EQ_MARCHES[0],'micro'),eqCtVaut(EQ_MARCHES[0],'mini'),eqCtVaut(EQ_MARCHES.find(m=>m.id==='CL'),'micro')].join('|')};
   // La branche : Tn = entrer en contrarien après la n-ième séquence ; le conseil = la plus tôt permise, d'après l'arbre (1, 2, 3).
   const br=(o)=>eqCalcBranche(Object.assign({ddPct:.9,objPct:.2,palier:false,preFeu:'vert',regime:'ideale',S},o));
   const b=(o)=>{const r=br(o);return r.stop?'stop':(r.au?'4+':String(r.conseil))};
@@ -393,6 +397,9 @@ ok(M.teNette.t==='hausse'&&M.teNette.niv===1&&M.teNette.score>=.35&&M.teNette.sc
 ok(M.teNeutre.t==='neutre'&&M.teNeutre.niv===2,'deux séances en rotation : marché équilibré, pour moi (la contrepartie est là)');
 ok(M.vol==='endormi,ideale,extreme,extreme,ideale'&&M.volVix==='extreme','volatilité : endormie, idéale, extrême (VXN 31), extrême (ATR ×1,7), idéale (VXN bas mais semaine large) ; VIX 27 sans VXN : extrême');
 ok(M.clipExt==='2,4'&&M.clipIdeal===3,'volatilité extrême : le clip perd un tiers (3 → 2, 6 → 4)');
+ok(M.micro.stop1===1&&M.micro.stop2===0&&M.micro.miniStop1===0&&M.micro.enMicro===6&&M.micro.c1===1&&M.micro.microEn==null
+  &&M.micro.mots==='1 micro|3 micros|2 minis|2 contrats|aucune entrée|2 $ le point|20 $ le point|1 $ le tick',
+  'micro / mini : un jour de stop, 1 micro (le plus petit contrat) reste standard, 2 micros ou 1 mini sont trop gros ; moins d’un mini conseillé = 6 micros ; les mots du contrat ('+M.micro.mots+')');
 ok(M.clip.chal===5&&M.clip.fin===4&&M.clip.live===3&&M.clip.dd===2&&M.clip.obj===2&&M.clip.prud===2&&M.clip.stop===0,'clip conseillé : challenge 5 > financé 4 > live 3 ; drawdown faible 2 ; objectif presque atteint 2 ; prudence 2 ; stop 0');
 ok(M.clip.trop===0&&M.clip.std===1&&M.clip.prudent===2,'clip du jour : 8 pour 5 trop gros, 6 standard, 4 prudent');
 const B=M.br;
@@ -484,8 +491,12 @@ const deborde=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!
 await p.click('.phase-rit');await p.waitForTimeout(300);await p.clock.runFor(600);await p.waitForTimeout(300);
 let c0=await cfg();
 ok(c0&&c0.et===0&&/Quel marché trades-tu/.test(c0.h)&&/lit partout/.test(c0.dit)&&/Question 1 sur 5/.test(c0.sur),'première ouverture : la stratégie s’ouvre d’abord, une question par écran ('+(c0&&c0.h)+')');
-ok(c0&&c0.cartes.length===6&&c0.cartes.map(x=>x.v).join(',')==='NQ,ES,YM,RTY,CL,GC'&&c0.cartes[0].on&&c0.cartes[0].reco&&c0.cartes.filter(x=>x.reco).length===1&&/MNQ/.test(c0.cartes[0].t)&&/M2K/.test(c0.cartes[3].t)&&/MGC/.test(c0.cartes[5].t),
+ok(c0&&c0.cartes.length===8&&c0.cartes.slice(0,6).map(x=>x.v).join(',')==='NQ,ES,YM,RTY,CL,GC'&&c0.cartes[0].on&&c0.cartes[0].reco&&c0.cartes.filter(x=>x.reco).length===1&&/MNQ/.test(c0.cartes[0].t)&&/M2K/.test(c0.cartes[3].t)&&/MGC/.test(c0.cartes[5].t),
   'les six marchés de l’onboarding avec leur micro ; le conseillé (le premier choisi à l’onboarding) est déjà posé et marqué');
+// Le contrat (choix de l'utilisateur : « il faut demander si c'est du micro Nasdaq ou du mini ») : sous le marché, aucun choisi d'office.
+{const ct=await p.evaluate(()=>({v:[...document.querySelectorAll('#eq-cfg .eq-cc[data-k="contrat"]')].map(b=>b.dataset.v+(b.classList.contains('on')?'*':'')+':'+b.tabIndex).join(','),
+  t:(document.querySelector('#eq-cfg .eq-cfg-sous')||{}).textContent||'',d:[...document.querySelectorAll('#eq-cfg .eq-cc[data-k="contrat"] .eq-cc-t span')].map(x=>x.textContent).join(' | ')}));
+ ok(ct.v==='mini:0,micro:-1'&&/mini ou en micro/.test(ct.t)&&/20 \$ le point/.test(ct.d)&&/2 \$ le point/.test(ct.d),'question 1 : « mini ou micro ? » sous le marché (aucun choisi d’office, atteignable au clavier ; « '+ct.d+' »)');}
 ok(c0&&c0.passer&&c0.inerte&&!c0.titles&&!c0.selects&&!c0.cases&&c0.focus==='eq-cfg-h','« Passer » ; l’équation derrière est inerte ; ni title, ni menu natif, ni case native ; le focus sur la question'
   +(c0?' ('+JSON.stringify({passer:c0.passer,inerte:c0.inerte,titles:c0.titles,selects:c0.selects,cases:c0.cases,focus:c0.focus})+')':''));
 ok(await p.evaluate(()=>!getUserData().eqProfil&&!getUserData().rituals['2026-10-14']),'rien n’est écrit tant qu’on n’enregistre pas');
@@ -904,6 +915,42 @@ ok(st.pre==='stop'&&st.clip===0&&st.br.stop&&st.brCle==='Aucune entrée'&&st.brL
 await p.click('#eq-t-volatilite .eq-n.n1');await p.waitForTimeout(120);
 st=await lireStop();
 await shot('stop');
+{
+  const nS=await p.evaluate(()=>Object.keys(EQ.auto.branche.cpt)[0]);
+  const ctl=await p.evaluate(n=>{const b=document.querySelector('#eq-t-branche button[data-n="'+CSS.escape(n)+'"][aria-label="Choisir quand même une branche"]'),pl=b&&b.parentElement.querySelector('button[aria-label="Une branche plus tard"]');return {moins:!!b&&!b.disabled,plus:!!pl&&pl.disabled}},nS);
+  await p.click('#eq-t-branche button[data-n="'+nS+'"][aria-label="Choisir quand même une branche"]');await p.waitForTimeout(150);
+  const bs=await p.evaluate(n=>{const r=EQ.auto.branche.cpt[n],x=(EQ.f.cpt[n]||{}).branche||{};return {stop:r.stop,man:r.man,t:x.t,c:x.c,xm:!!x.man,cons:!!(r.cons&&r.cons.stop),txt:eqTexteCompte('branche',n),
+    pil:[...document.querySelectorAll('#eq-t-branche .eq-cp-att')].map(e=>e.textContent).join(' | '),pq:(document.querySelector('#eq-t-branche .eq-pq')||{}).textContent||'',s:EQ.auto.branche.cle.s}},nS);
+  await p.evaluate(()=>document.getElementById('eq-t-branche').scrollIntoView({block:'start'}));await p.waitForTimeout(200);await shot('stop_branche');
+  ok(ctl.moins&&ctl.plus&&!bs.stop&&bs.man&&bs.cons&&bs.xm&&bs.c===0&&bs.t>=1&&/^Attends T\d · ta saisie, journée au stop$/.test(bs.txt)&&/Attends T\d/.test(bs.pil)&&!/Attends Aucune/i.test(bs.pq)&&bs.s==='ta saisie · journée au stop'&&/Aucune entrée : .* · attends T\d : /.test(bs.pq),
+    'un jour de stop, la branche se choisit quand même : « − » donne T'+bs.t+', le conseil « aucune entrée » gardé (report « '+bs.txt+' »)');
+  await p.click('#eq-t-branche button.eq-cp-r[data-n="'+nS+'"]');await p.waitForTimeout(150);
+  const bs2=await p.evaluate(n=>({stop:EQ.auto.branche.cpt[n].stop,man:!!((EQ.f.cpt[n]||{}).branche||{}).man}),nS);
+  ok(bs2.stop&&!bs2.man,'↺ : de nouveau « aucune entrée »');
+  const q0=await p.evaluate(()=>{const n=Object.keys(EQ.auto.clipsize.cpt)[0];return {q:!!document.querySelector('#eq-t-clipsize .eq-ct-q'),pq:(document.querySelector('#eq-t-clipsize .eq-pq')||{}).textContent||'',ct:(eqProfil()||{}).contrat||null,
+    cle:document.querySelector('#eq-t-clipsize .eq-cv b').textContent,rep:eqTexteCompte('clipsize',n)}});
+  ok(q0.q&&!q0.ct&&/^Conseil : aucune entrée pour tes \d+ comptes \(journée au stop\)/.test(q0.pq)&&!/0 contrat/.test(q0.pq)&&q0.cle==='Aucune entrée'&&q0.rep==='Aucune entrée · journée au stop',
+    'clip size un jour de stop : « '+q0.cle+' », « '+q0.pq.slice(0,70)+' », report « '+q0.rep+' » (plus « 0 contrat ») ; la tuile demande « mini ou micro ? »');
+  await p.evaluate(()=>document.getElementById('eq-t-clipsize').scrollIntoView({block:'start'}));await p.waitForTimeout(200);await shot('stop_clip');
+  await p.click('#eq-t-clipsize [data-f="ct-micro"]');await p.waitForTimeout(200);
+  const nC=await p.evaluate(()=>Object.keys(EQ.auto.clipsize.cpt)[0]);
+  await p.evaluate(n=>eqClipVal(n,'1'),nC);await p.waitForTimeout(120);
+  const m1=await p.evaluate(n=>({niv:EQ.auto.clipsize.cpt[n].niv,ct:(eqProfil()||{}).contrat,q:!!document.querySelector('#eq-t-clipsize .eq-ct-q'),cle:document.querySelector('#eq-t-clipsize .eq-cv b').textContent,
+    u:[...document.querySelectorAll('#eq-t-clipsize .eq-cp-v>span')].map(x=>x.textContent).join(',')}),nC);
+  ok(m1.ct==='micro'&&!m1.q&&m1.niv===1&&/^0 → 1 micro$/.test(m1.cle)&&/micro/.test(m1.u),'« micro » : gardé dans ta stratégie, la question part ; 1 micro un jour de stop = standard, plus « trop gros » (tuile « '+m1.cle+' »)');
+  await p.evaluate(()=>eqStratOuvrir());await p.waitForTimeout(250);
+  const rc=await p.evaluate(()=>(document.querySelector('#eq-cfg .eq-rec li b')||{}).textContent||'');
+  await p.evaluate(()=>eqCfgFermer());await p.waitForTimeout(200);
+  ok(/en micro \(MNQ\)/.test(rc),'le récapitulatif de Ta stratégie le dit : « '+rc+' »');
+  await p.evaluate(n=>eqClipVal(n,'2'),nC);await p.waitForTimeout(120);
+  const m2=await p.evaluate(n=>EQ.auto.clipsize.cpt[n].niv,nC);
+  await p.evaluate(()=>eqContratChoisir('mini'));await p.waitForTimeout(150);
+  await p.evaluate(n=>eqClipVal(n,'1'),nC);await p.waitForTimeout(120);
+  const m3=await p.evaluate(n=>({niv:EQ.auto.clipsize.cpt[n].niv,cle:document.querySelector('#eq-t-clipsize .eq-cv b').textContent}),nC);
+  ok(m2===0&&m3.niv===0&&/^0 → 1 mini$/.test(m3.cle),'2 micros un jour de stop : trop gros ; en mini, 1 contrat un jour de stop reste trop gros (tuile « '+m3.cle+' »)');
+  // Comme avant pour la suite : contrat non dit, clip conseillé.
+  await p.evaluate(n=>{eqCptRetour('clipsize',n);const d=getUserData();delete d.eqProfil.contrat;eqCalculerAutos();eqRendre()},nC);await p.waitForTimeout(150);
+}
 ok(st.pre==='stop'&&st.c==='10/20Stop'&&Math.abs(st.s20-10)<1e-9&&/stop/i.test(st.retenu)&&st.clip===0,'volatilité modérée : 10 / 20 tout compris, mais 7 sur 16 sans le clip → le feu retenu est le stop, et l’écran le dit (« '+st.retenu.slice(0,90)+' »)');
 await p.click('#eq-t-volatilite button.eq-badge');await p.waitForTimeout(100);
 t=await tuile('volatilite');
@@ -1254,7 +1301,7 @@ ok(/Pas d’horaire dans ta Discipline pour tes \d+ comptes : tes heures/.test(e
 ok(eg.rows===3&&eg.cps===3&&/^\+ \d+ comptes/.test(eg.plus),'les lignes réglables : trois par tuile, puis « '+eg.plus+' »');
 // Clip size et branche se partagent une rangée : déplier l'une déplie l'autre ; jamais de grand vide sous le « pourquoi ».
 const pqVide=()=>p.evaluate(()=>['clipsize','branche'].map(id=>{const t=document.getElementById('eq-t-'+id),q=t.querySelector('.eq-pq'),lh=parseFloat(getComputedStyle(q).lineHeight)||19;
-  return {id,n:t.querySelectorAll('.eq-cp').length,lignes:Math.round(q.getBoundingClientRect().height/lh),trou:Math.round(t.querySelector('.eq-cps').getBoundingClientRect().top-q.getBoundingClientRect().bottom)}}));
+  return {id,n:t.querySelectorAll('.eq-cp').length,lignes:Math.round(q.getBoundingClientRect().height/lh),trou:Math.round((t.querySelector('.eq-ct-q')||t.querySelector('.eq-cps')).getBoundingClientRect().top-q.getBoundingClientRect().bottom)}}));
 await p.click('#eq-t-clipsize .eq-cp-plusl');await p.waitForTimeout(250);
 const dp=await pqVide();
 ok(dp[0].n===eg.n&&dp[1].n===eg.n&&dp.every(x=>x.lignes<=6&&x.trou<40),'« + N comptes » sur le clip : la branche se déplie aussi ('+dp.map(x=>x.id+' '+x.n+' lignes de comptes, pourquoi '+x.lignes+' lignes, écart '+x.trou+' px').join(' ; ')+')');
