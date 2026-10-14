@@ -306,8 +306,8 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
 function mdArbreVille(S,x,y,z,rnd,ess){
   // (un cyprès une fois sur deux, sinon un platane ; sans le cyprès — la nature n'a pas chargé —, un platane)
   if(typeof mdnCypresPreparer==='function')mdnCypresPreparer();
-  var cyp=!!(MDV&&MDV.pieces.Cypres), u=rnd(), t=ess||(u<.5?'Cypres':u<.85?'CommonTree_3':'CommonTree_5');if(t==='Cypres'&&!cyp)t='CommonTree_3';
-  var s=(t==='CommonTree_3'?1.35:t==='Cypres'?1.3:1.5)*(.85+rnd()*.3);
+  var u=rnd(), t=ess||(u<.5?'Cypres':u<.85?'CommonTree_3':'CommonTree_5');if((t==='Cypres'||t==='PinParasol')&&!(MDV&&MDV.pieces[t]))t=t==='Cypres'?'CommonTree_3':'CommonTree_5';
+  var s=(t==='CommonTree_3'?1.35:t==='Cypres'||t==='PinParasol'?1.3:1.5)*(.85+rnd()*.3);
   (S.arbres=S.arbres||[]).push({t:t,x:x,y:y-.05,z:z,s:s,r:rnd()*6.28,ville:true});
   S.cols.push({x:x,z:z,r:.35,h:8});
 }
@@ -375,7 +375,8 @@ function mdMobilierEtoile(S,il,I){
     I.poser(gP,mdvT(I,'boite','maconnerie'),mdvMatM((p0.x+p1.x)/2,yT+.45,(p0.z+p1.z)/2,ry,.45,.9,l+.05,m4));
     if(k5%4===0){var xl=(p0.x+p1.x)/2-Math.cos(am)*1.2, zl=(p0.z+p1.z)/2-Math.sin(am)*1.2;mdLampadaire(S,I,gg,gP,xl,yT,zl)}
     if(k5%6===3)mdBanc(S,I,gg,(p0.x+p1.x)/2-Math.cos(am)*3,yT,(p0.z+p1.z)/2-Math.sin(am)*3,Math.atan2(Math.cos(am),Math.sin(am)));
-    if(k5%5===1){var rt=mdRayonCote(il,am)-8;if(rt>E.quai[1]+3)mdArbreVille(S,Math.cos(am)*rt,yT,Math.sin(am)*rt,rnd,'CommonTree_5')}
+    // (au bord de la mer, les pins parasols)
+    if(k5%5===1){var rt=mdRayonCote(il,am)-8;if(rt>E.quai[1]+3)mdArbreVille(S,Math.cos(am)*rt,yT,Math.sin(am)*rt,rnd,'PinParasol')}
   }
   // Le port antique : des amphores et des ballots sur le quai, au départ de chaque ponton.
   U.ports.forEach(function(po){var c=Math.cos(po.a), s=Math.sin(po.a), tx=-s, tz=c, gq=I.groupe(po.x0,po.z0,8,90);

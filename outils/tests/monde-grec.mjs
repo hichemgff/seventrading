@@ -1,7 +1,7 @@
 // Captures de travail du monde antique (pas un test) : node monde-grec.mjs [960 600] [vues séparées par des virgules]
 // Vues : ciel, cite, labyrinthe, minotaure, ile, temple, rue, maison, theatre, theatre2, orchestra, stoa, colonnes, compte,
 // chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere, galere, barque, barre, nuit,
-// arrivee, dieu, poseidon, place, hermes, lions (les statues).
+// arrivee, dieu, poseidon, place, hermes, pins, lions (les statues, les pins parasols du quai).
 // Les images vont dans shots/grec/ (ou MV_OUT).
 import {ouvrir,empireGros,S} from './base.mjs';
 import fs from 'fs';
@@ -68,6 +68,8 @@ await grab('dieu',()=>{const s=stat('apollon');if(!s)return null;const a=s.ry+.4
 await grab('poseidon',()=>{const s=stat('poseidon');if(!s)return null;const a=s.ry+.55;return mvOeil(s.x+Math.sin(a)*13,s.z+Math.cos(a)*13,3.2,s.x,s.y+s.h*.5,s.z)});
 await grab('place',()=>{const il=MD.W.iles[1], t=il.tour, U=il.urb, y=t.L.h;return mvOeil(t.x+U.ux*24+U.vx*5,t.z+U.uz*24+U.vz*5,1.7,t.x+U.ux*6,y+3.2,t.z+U.uz*6)});
 await grab('hermes',()=>{const E=(MD.edifices||[]).filter(e=>e.sorte==='stoa'), L=E[3]&&E[3].L;if(!L)return null;return mvOeil(L.x+L.fx*8.5+L.fz*2,L.z+L.fz*8.5-L.fx*2,1.7,L.x+L.fx*2,L.h+1.6,L.z+L.fz*2)});
+// (la promenade du quai de Cnossos : les pins parasols au bord de la mer)
+await grab('pins',()=>{const U=MD.W.hub.urb, a=U.radiales[2]+.2, r=mdRayonCote(MD.W.hub,a)-4.5;return mvOeil(Math.cos(a)*r,Math.sin(a)*r,1.7,Math.cos(a+.16)*(r-2),U.placeH+3.5,Math.sin(a+.16)*(r-2))});
 await grab('lions',()=>{const s=stat('lion');if(!s)return null;return mvOeil(4.5,38.5,1.7,0,s.y+.3,s.z-1)});
 // Les douze skins de héros côte à côte, sur le boulevard de Cnossos.
 await grab('galerie',()=>new Promise(fin=>{mdMode('marche');mdTeleporter(MD,0,45,0);const L=MD_SKINS.map((s,i)=>{const o=mdPerso(s,{corps:i%3===2?'f':'h',teint:i%4});o.position.set(-6.05+i*1.1,MD.p.y,48.4);o.rotation.y=Math.PI;MD.scene.add(o);return o});

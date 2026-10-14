@@ -194,7 +194,7 @@ function mdVilleMats(env){
   // Le cyprès : ses couleurs sont dans ses sommets (les creux plus sombres) ; de près, des touffes en relief calculé.
   M.cypres=mdvPatch(new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,metalness:0,envMap:env,envMapIntensity:.55}),'cypres',function(sh){
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+MDV_BUMP)
-      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float dd=length(vMdPos-cameraPosition);float k=1.-smoothstep(25.,60.,dd);float hb=mdN3(vMdPos*vec3(9.,5.,9.))*.55+mdN3(vMdPos*vec3(19.,13.,19.))*.45;vec2 dH=vec2(dFdx(hb),dFdy(hb))*.9*k;normal=mdBump(-vViewPosition,normal,dH,faceDirection);diffuseColor.rgb*=mix(1.,.8+.34*hb,k);}');
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float dd=length(vMdPos-cameraPosition);float k=1.-smoothstep(7.,20.,dd);float hb=mdN3(vMdPos*vec3(5.,3.2,5.))*.6+mdN3(vMdPos*vec3(11.,7.,11.))*.4;vec2 dH=vec2(dFdx(hb),dFdy(hb))*.7*k;normal=mdBump(-vViewPosition,normal,dH,faceDirection);diffuseColor.rgb*=mix(1.,.84+.28*hb,k);}');
   });
   M.ecorce_morte=new T.MeshStandardMaterial({map:mdvTx('ecorce_morte.jpg',true),roughness:.95,metalness:0});
   M.rochers=new T.MeshStandardMaterial({map:mdvTx('rochers.jpg',true),roughness:.9,metalness:0});

@@ -1349,7 +1349,8 @@ defis, statues, ariane). **La page de l'Empire** (`outils/empire/`) lit `MD_SKIN
   sombres peints dans les sommets, relief calculé de près, matière `cypres` —, un tronc court ; « Cypres » et « Cypres_loin » rejoignent
   `MDV.pieces` et `MDN_TYPES`, son portrait lointain compris — le shader des portraits compte les essences) : un arbre de rue sur deux
   (`mdArbreVille`), toute l'allée du pont, les quatre angles de la place du temple (il l'encadre sans le cacher), des bosquets sur le
-  plateau, le cyprès de la boutique.
+  plateau, le cyprès de la boutique. **Le pin parasol** (« PinParasol », même fabrique : un long fût nu qui penche, trois branches, la
+  couronne plate en nuage) : la promenade du quai de Cnossos et des bosquets du plateau.
 - `monde-eau.js` — la mer : carte des fonds photographiée d'en haut au chargement (`mdEauFonds`), turquoise sur les hauts-fonds, bleu
   nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie ; profondeur lissée
   (`mdProf`), écume continue (`mdEn`), **le trajet du regard** (`chem` : l'eau s'opacifie selon la longueur d'eau traversée), l'eau
@@ -1496,11 +1497,14 @@ match /defis/{uid} {
   comment l'obtenir (« Y aller » → `mdmAller('dsc')`), et entrer dans le Labyrinthe sans le fil le dit une fois (`mdmToast`). **L'entrée** :
   les piliers en enduit rouge minoen et leur chapiteau noir, **les cornes de consécration** de Cnossos dessus, **la double hache d'or**
   (le labrys, qui a donné son nom au Labyrinthe : forme `labrys`) sur leur face ; **la frise minoenne** du mur d'enceinte (spirales
-  courantes blanches sur fond bleu entre deux filets rouges, `mdArianeFriseTex`, sauf à l'entrée) et sa plinthe rouge.
+  courantes blanches sur fond bleu entre deux filets rouges, `mdArianeFriseTex`, sauf à l'entrée) et sa plinthe rouge ; **les pithoi**
+  (`mdCnossosPithoi` : les grandes jarres à cordons des magasins du palais, par trois contre le rang extérieur de la colonnade de
+  l'agora, forme `pithos`).
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Tests : `monde.mjs` et `monde-sens.mjs` (et
   390 844) ; captures de travail : `monde-grec.mjs [960 600] [vues]` (ciel, cite, labyrinthe, minotaure, ile, temple, rue, maison, theatre,
   theatre2, orchestra, stoa, colonnes, compte, chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere,
-  galere, barque, barre, nuit, arrivee, lions, dieu, poseidon, place, hermes — les statues, à hauteur d'homme (`mvOeil`) —, galerie —
+  galere, barque, barre, nuit, arrivee, lions, dieu, poseidon, place, hermes, pins — les statues et les pins parasols, à hauteur d'homme
+  (`mvOeil`) —, galerie —
   les douze héros côte à côte —, heros — le panneau « Ton personnage » ; `MV_OUT` = dossier des
   images, à mettre dans le bloc-notes de la session ; SwiftShader : une première image en ~90 s, puis une minute par vue).
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,

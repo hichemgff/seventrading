@@ -4,7 +4,7 @@
    allégé au-delà de 50 m, et au loin un portrait du même arbre peint une fois au chargement, toujours tourné vers
    la caméra. Des buissons, des rochers, des fougères ; et autour du personnage, l'herbe et les fleurs.
    ══════════════════════════════════════════════════════════════════════ */
-var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5','Cypres'];
+var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5','Cypres','PinParasol'];
 /* Le cyprès de Méditerranée (fait en code : aucun kit libre n'en a) — une flamme vert sombre, étroite et haute, le
    feuillage dense en touffes (un relief calculé, des creux plus sombres peints dans les sommets : ils se voient aussi
    dans son portrait lointain), un tronc court. Deux niveaux, comme les arbres du kit : « Cypres » et « Cypres_loin ».
@@ -22,11 +22,11 @@ function mdnCypresPreparer(){
       for(var i=0;i<=nr;i++){
         var a=i/nr*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
         // (des touffes : le bord ondule, plus fort au milieu de la flamme ; une légère courbure du fût)
-        var n=bruit(ca*1.6+3+t*2,sa*1.6+3+y*1.1)*.7+bruit(ca*3.6+9,sa*3.6+y*2.6)*.3, r=Rm*prof*(.82+.36*n)+(t>=1?0:.02);
+        var n=bruit(ca*1.3+3+t*2,sa*1.3+3+y*.8)*.72+bruit(ca*2.6+9,sa*2.6+y*1.7)*.28, r=Rm*prof*(.84+.32*n)+(t>=1?0:.02);
         var lx=.08*Math.sin(y*.45);
         pos.push(ca*r+lx,y,sa*r);
         // (le vert du cyprès, plus sombre dans les creux et vers le bas, un peu plus clair au soleil du haut)
-        var k=(.68+.4*n)*(.84+.22*t);col.push(.12*k,.21*k,.11*k);
+        var k=(.74+.32*n)*(.84+.22*t);col.push(.12*k,.21*k,.11*k);
       }
     }
     for(var j2=0;j2<nv;j2++)for(var i2=0;i2<nr;i2++){var A=j2*(nr+1)+i2, B=A+1, C=A+nr+1, D=C+1;idx.push(A,C,B,B,C,D)}
@@ -37,6 +37,34 @@ function mdnCypresPreparer(){
   var id=new T.Matrix4();
   [['Cypres',faire(18,30),true],['Cypres_loin',faire(8,10),false]].forEach(function(q){
     var prims=[{geo:q[1],mat:'cypres',m:id.clone()}];if(q[2])prims.unshift({geo:tronc,mat:'ecorce',m:id.clone()});
+    var box=new T.Box3();prims.forEach(function(p){p.geo.computeBoundingBox();box.union(p.geo.boundingBox)});
+    MDV.pieces[q[0]]={nom:q[0],prims:prims,box:box};
+  });
+  // Le pin parasol (le pin pignon des rivages de la Méditerranée) : un long fût nu qui penche un peu, trois maîtresses
+  // branches, et la couronne large et plate, en nuage. À l'échelle 1,3 : 9 m de haut, 8 m de large.
+  var Hc=5.6, Rc=2.9, ep=1.15;
+  var couronne=function(nr,nv){
+    var pos=[], col=[], idx=[];
+    for(var j=0;j<=nv;j++){var t=j/nv, ph=t*Math.PI, yy=Hc+ep*(.42-.58*Math.cos(ph))*(t<.5?.7:1), pr=Math.sin(ph);
+      for(var i=0;i<=nr;i++){var a=i/nr*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        var n=bruit(ca*1.4+5,sa*1.4+5+t*1.5)*.65+bruit(ca*3.2+11,sa*3.2+t*3)*.35, r=Rc*pr*(.78+.4*n)*(t>.5?1:.92);
+        // (le dessus bombé par touffes, le dessous plus plat et plus sombre)
+        pos.push(ca*r+.35,yy+(t>.5?.35*(n-.5):0),sa*r);var k=(.62+.45*n)*(t>.5?1:.7);col.push(.15*k,.25*k,.12*k)}}
+    for(var j2=0;j2<nv;j2++)for(var i2=0;i2<nr;i2++){var A=j2*(nr+1)+i2, B=A+1, C=A+nr+1, D=C+1;idx.push(A,C,B,B,C,D)}
+    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2));g.setIndex(idx);g.computeVertexNormals();return g;
+  };
+  var fut=function(seg){
+    // (le fût penché et ses trois branches, un seul maillage d'écorce)
+    var parts=[], f=new T.CylinderGeometry(.13,.2,Hc+.1,seg);f.translate(0,(Hc+.1)/2,0);
+    var pos=f.attributes.position;for(var i=0;i<pos.count;i++){var y=pos.getY(i);pos.setX(i,pos.getX(i)+.35*Math.pow(y/Hc,1.6))}
+    parts.push(f);
+    [[.0,1.1],[2.1,.9],[4.2,1.0]].forEach(function(b){var c=new T.CylinderGeometry(.05,.09,1.5,5);c.translate(0,.75,0);c.rotateZ(.75);c.rotateY(b[0]);c.translate(.35,Hc-.55,0);parts.push(c)});
+    var P=[], UV=[], I2=[], o=0;parts.forEach(function(g){var gp=g.attributes.position, gu=g.attributes.uv, gi=g.index.array;for(var i=0;i<gp.count;i++){P.push(gp.getX(i),gp.getY(i),gp.getZ(i));UV.push(gu.getX(i)*2,gu.getY(i)*4)}for(var k=0;k<gi.length;k++)I2.push(gi[k]+o);o+=gp.count});
+    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(UV,2));g.setIndex(I2);g.computeVertexNormals();return g;
+  };
+  [['PinParasol',couronne(22,10),fut(8)],['PinParasol_loin',couronne(10,5),fut(5)]].forEach(function(q){
+    var prims=[{geo:q[2],mat:'ecorce',m:id.clone()},{geo:q[1],mat:'cypres',m:id.clone()}];
     var box=new T.Box3();prims.forEach(function(p){p.geo.computeBoundingBox();box.union(p.geo.boundingBox)});
     MDV.pieces[q[0]]={nom:q[0],prims:prims,box:box};
   });
@@ -67,7 +95,7 @@ function mdNaturePlanter(S){
         else if(k<.75)mdNatPoser(S,rnd()<.5?'Fern_1':'Bush_Common',x,h,z,rnd);
         else if(k<.8)mdNatPoser(S,'rocher',x,h,z,rnd);
       }else{
-        if(k<.07){var sB=1.3*(.8+rnd()*.45), tB=rnd();A.push({t:tB<.4?'Cypres':tB<.8?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
+        if(k<.07){var sB=1.3*(.8+rnd()*.45), tB=rnd();A.push({t:tB<.35?'Cypres':tB<.55?'PinParasol':tB<.85?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
         else if(k<.2)mdNatPoser(S,rnd()<.4?'Bush_Common_Flowers':'Bush_Common',x,h,z,rnd);
         else if(k<.27)mdNatPoser(S,rnd()<.5?'Flower_3_Group':'Flower_4_Group',x,h,z,rnd);
         else if(k<.3)mdNatPoser(S,'rocher',x,h,z,rnd);
