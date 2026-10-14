@@ -142,8 +142,8 @@ await p.evaluate(()=>{
       cpt:{'MT-APEX':{branche:{t:1,c:2}}},score:14,feu:'prudence',posee:1}
   };
   // Le premier marché choisi à l'onboarding est le Nasdaq : c'est le marché conseillé.
-  userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,setup:{instruments:['NQ','CL']},rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts,rituals,
-    liens:[{id:'g1',nom:'Duo Apex Alpha',comptes:['MT-APEX','MT-ALPHA']}]}));
+  userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,setup:{instruments:['NQ','CL']},rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts,rituals}));
+  // (les comptes linkés arrivent en 13 bis : avant, chaque compte a sa ligne)
   const R=riskData();
   R.regles=[{id:'r1',label:'Équation du risque remplie',desc:'Les douze paramètres posés avant d’entrer en séance.',accounts:[],jours:[]},
     {id:'r2',label:'Pas de revenge trading',desc:'',accounts:[],jours:[]}];
@@ -1226,6 +1226,123 @@ await changerMarche('NQ');
 await p.waitForFunction(()=>EQ.src.marche.ref==='NQ'&&EQ.src.marche.e==='ok'&&EQ.ctx&&EQ.ctx.sym==='NQ'&&EQ.ctx.vx&&EQ.ctx.vx.v===22,null,{timeout:6000}).catch(()=>{});
 ok(await p.evaluate(()=>getUserData().eqProfil.marche==='NQ'&&getUserData().eqProfil.ampMin===60&&Object.values(EQ.auto.amplitude.cpt).map(r=>r.seuil).join(',')==='65,70,75'),'retour au Nasdaq : 60 pts, seuils 65, 70, 75');
 
+// ── 13 bis. Les comptes linkés : un réglage pour tout le groupe (choix de l'utilisateur, 14 octobre 2026 : « quand j'ai
+//    des comptes linkés, pouvoir changer des paramètres du risque pour un groupe directement ») ──
+await p.evaluate(()=>{const d=getUserData();d.liens=[{id:'g1',nom:'Duo Apex Alpha',comptes:['MT-APEX','MT-ALPHA']}];
+  ['MT-APEX','MT-ALPHA','MT-TPT'].forEach(n=>EQ_CPT.forEach(id=>eqCptOter(id,n)));
+  const R=riskData();R.comptes['MT-APEX'].horaires=[{de:'15:30',a:'18:00'}];if(R.comptes['MT-ALPHA'])R.comptes['MT-ALPHA'].horaires=[];
+  EQ.grOuv={};EQ.plus={};eqToucher();eqRendre()});
+await p.waitForTimeout(200);
+const lkGR=id=>p.evaluate(id=>{const t=document.getElementById('eq-t-'+id),L=[...t.querySelectorAll('.eq-cps>.eq-cp')],g=t.querySelector('.eq-cps>.eq-cp.grp');
+  const ip=g&&g.querySelector(':scope>.eq-cp-in .eq-cp-v input'),h=g&&g.querySelector('.eq-gr-h');
+  return {n:L.length,premier:!!(L[0]&&L[0].classList.contains('grp')),nom:h&&(h.querySelector('b')||{}).textContent,nb:h&&(h.querySelector('.eq-gr-nb')||{}).textContent,
+    logos:g?g.querySelectorAll('.eq-cp-lg.pile>i').length:0,exp:h&&h.getAttribute('aria-expanded'),cache:!!(g&&g.querySelector('.eq-gr-m').hidden),
+    membres:g?[...g.querySelectorAll('.eq-gr-m>.eq-cp .eq-cp-n b')].map(b=>b.textContent).join(','):'',input:ip?ip.value:null,ph:ip?ip.placeholder:null,
+    att:g&&(g.querySelector(':scope>.eq-cp-in .eq-cp-att')||{}).textContent,dit:g&&(g.querySelector(':scope>.eq-cp-in>.eq-cp-s')||{}).textContent,
+    ret:!!(g&&g.querySelector(':scope>.eq-cp-in .eq-cp-r')),w:g?[...g.querySelectorAll(':scope>.eq-cp-in .eq-cp-w')].map(x=>x.firstChild.textContent).join(' | '):'',
+    seul:L[1]?(L[1].querySelector('.eq-cp-n b')||{}).textContent:'',dot:g&&g.querySelector(':scope>.eq-cp-in>.eq-cp-d').className,
+    moins:g&&(g.querySelector(':scope>.eq-cp-in [data-f$="-m"]')||{}).disabled,plus:g&&(g.querySelector(':scope>.eq-cp-in [data-f$="-p"]')||{}).disabled}},id);
+const lkVAL=(id,k)=>p.evaluate(([id,k])=>['MT-APEX','MT-ALPHA','MT-TPT'].map(n=>{const r=EQ.auto[id].cpt[n];return r?r[k]:null}).join(','),[id,k]);
+const lkMAN=id=>p.evaluate(id=>['MT-APEX','MT-ALPHA','MT-TPT'].map(n=>{const x=(EQ.f.cpt[n]||{})[id];return x&&x.man?1:0}).join(''),id);
+const lkGq={};for(const id of ['amplitude','heure','clipsize','branche'])lkGq[id]=await lkGR(id);
+ok(Object.values(lkGq).every(g=>g.n===2&&g.premier&&g.nom==='Duo Apex Alpha'&&nb(g.nb)==='2 comptes'&&g.logos===2&&g.exp==='false'&&g.cache&&!g.membres&&g.seul==='TPT Pro 50K'),
+  'amplitude, heure, clip size, branche : le groupe linké passe d’abord, en une ligne (logos, « Duo Apex Alpha », « 2 comptes », replié), puis le compte seul ('+JSON.stringify(lkGq.clipsize)+')');
+await shot('groupes');
+// L'amplitude : deux seuils différents (65 et 70) → l'écart en attente, « − » part du plus prudent (70) et les aligne.
+let lkGg=lkGq.amplitude;
+ok(lkGg.input===''&&lkGg.ph==='65–70'&&/^Pour ses 2 comptes · conseils de 65 à 70 pts · − \/ \+ les alignent$/.test(nb(lkGg.dit))&&!lkGg.ret&&/\bn1\b/.test(lkGg.dot),
+  'amplitude du groupe : l’écart « 65–70 » (pas de valeur commune), « '+nb(lkGg.dit)+' », le point du plus faible de ses comptes');
+await p.click('#eq-t-amplitude [data-f="g0-amplitude-m"]');await p.waitForTimeout(150);
+lkGg=await lkGR('amplitude');
+let lkFoc=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-f'));
+ok(await lkVAL('amplitude','seuil')==='65,65,75'&&await lkMAN('amplitude')==='110'&&lkGg.input==='65'&&lkGg.ph==='—'&&/^Ta saisie pour ses 2 comptes · conseils de 65 à 70 pts$/.test(nb(lkGg.dit))&&lkGg.ret&&lkFoc==='g0-amplitude-m',
+  '« − » : les deux comptes du groupe à 65 pts (le plus prudent, 70, moins un pas), le compte seul ne bouge pas ; le focus reste sur « − »');
+await p.fill('#eq-t-amplitude [data-f="g0-am"]','80');await p.press('#eq-t-amplitude [data-f="g0-am"]','Tab');await p.waitForTimeout(150);
+ok(await lkVAL('amplitude','seuil')==='80,80,75'&&(await lkGR('amplitude')).input==='80','une valeur tapée pour le groupe : 80 pts pour ses deux comptes');
+await p.click('#eq-t-amplitude [data-f="g0-amplitude-r"]');await p.waitForTimeout(150);
+lkGg=await lkGR('amplitude');
+ok(await lkVAL('amplitude','seuil')==='65,70,75'&&await lkMAN('amplitude')==='000'&&!lkGg.ret&&lkGg.ph==='65–70','↺ : chaque compte du groupe retrouve son seuil conseillé (65 et 70)');
+// Le clip : « + » aligne les deux comptes, déplié on règle un compte à part, l'écart revient ; « − » les réaligne.
+const lkC0=await p.evaluate(()=>['MT-APEX','MT-ALPHA'].map(n=>EQ.auto.clipsize.cpt[n].clip));
+const lkM0=Math.min(...lkC0),lkV0=await lkVAL('clipsize','clip'),lkTp=lkV0.split(',')[2];
+await p.click('#eq-t-clipsize [data-f="g0-clipsize-p"]');await p.waitForTimeout(150);
+lkGg=await lkGR('clipsize');
+const lkRep=await p.evaluate(()=>['MT-APEX','MT-ALPHA'].map(n=>eqTexteCompte('clipsize',n)));
+ok(await lkVAL('clipsize','clip')===(lkM0+1)+','+(lkM0+1)+','+lkTp&&await lkMAN('clipsize')==='110'&&lkGg.input===String(lkM0+1)&&/^Ta saisie pour ses 2 comptes · conseil/.test(nb(lkGg.dit))&&lkRep[0]===lkRep[1]&&new RegExp('\\b'+(lkM0+1)+' ').test(nb(lkRep[0])),
+  'clip du groupe « + » : ses deux comptes à '+(lkM0+1)+' (le report de chacun : « '+nb(lkRep[0])+' »), TPT ne bouge pas');
+await p.click('#eq-t-clipsize .eq-gr-h');await p.waitForTimeout(150);
+const lkOuvC=await lkGR('clipsize'),lkOuvB=await lkGR('branche');
+lkFoc=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-f'));
+ok(lkOuvC.exp==='true'&&!lkOuvC.cache&&lkOuvC.membres==='Apex EOD 50K,Alpha Zero 50K'&&lkOuvB.exp==='true'&&lkOuvB.membres==='Apex EOD 50K,Alpha Zero 50K'&&lkFoc==='gh-clipsize-0',
+  'déplier le groupe (clip) : ses deux comptes dessous, la branche se déplie aussi (même rangée) ; le focus reste sur l’en-tête');
+await p.click('#eq-t-clipsize .eq-gr-m button[data-n="MT-APEX"][data-f$="-p"]');await p.waitForTimeout(150);
+lkGg=await lkGR('clipsize');
+ok(await lkVAL('clipsize','clip')===(lkM0+2)+','+(lkM0+1)+','+lkTp&&lkGg.input===''&&lkGg.ph===(lkM0+1)+'–'+(lkM0+2)&&/ · − \/ \+ les alignent$/.test(nb(lkGg.dit)),
+  'un compte du groupe réglé à part (Apex à '+(lkM0+2)+') : le groupe montre l’écart « '+lkGg.ph+' »');
+await p.click('#eq-t-clipsize [data-f="g0-clipsize-m"]');await p.waitForTimeout(150);
+ok(await lkVAL('clipsize','clip')===lkM0+','+lkM0+','+lkTp,'« − » sur l’écart : depuis le plus prudent ('+(lkM0+1)+'), les deux comptes à '+lkM0);
+// Au clavier : Entrée sur « + » du groupe, le focus reste.
+await p.focus('#eq-t-clipsize [data-f="g0-clipsize-p"]');await p.keyboard.press('Enter');await p.waitForTimeout(150);
+lkFoc=await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-f'));
+ok(await lkVAL('clipsize','clip')===(lkM0+1)+','+(lkM0+1)+','+lkTp&&lkFoc==='g0-clipsize-p','au clavier : Entrée sur « + » du groupe ('+(lkM0+1)+' pour les deux), le focus reste sur « + »');
+await p.click('#eq-t-clipsize [data-f="g0-clipsize-r"]');await p.waitForTimeout(150);
+ok(await lkMAN('clipsize')==='000'&&await lkVAL('clipsize','clip')===lkV0,'↺ du groupe : chaque compte retrouve son conseil ('+lkV0+')');
+await p.click('#eq-t-branche .eq-gr-h');await p.waitForTimeout(150);
+ok((await lkGR('clipsize')).exp==='false'&&(await lkGR('branche')).cache,'replier le groupe (branche) : le clip se replie aussi');
+// La branche : T2 (Apex) et T3 (Alpha) ; « + » part de la plus tardive (T3) → T4 pour les deux ; jamais notée.
+const lkS0=await p.evaluate(()=>JSON.stringify(eqScore()));
+lkGg=await lkGR('branche');
+ok(nb(lkGg.att)==='Attends T2 → T3'&&/^Pour ses 2 comptes · conseils T2 → T3 · − \/ \+ les alignent$/.test(nb(lkGg.dit)),'branche du groupe : « '+nb(lkGg.att)+' » ('+nb(lkGg.dit)+')');
+await p.click('#eq-t-branche [data-f="g0-branche-p"]');await p.waitForTimeout(150);
+lkGg=await lkGR('branche');
+const lkBrF=await p.evaluate(()=>['MT-APEX','MT-ALPHA'].map(n=>{const x=EQ.f.cpt[n].branche;return x.t+(x.man?'m':'')}).join(',')+'|'+eqTexteCompte('branche','MT-ALPHA'));
+ok(lkBrF==='4m,4m|Attends T4'&&nb(lkGg.att)==='Attends T4'&&lkGg.ret&&/^Ta saisie pour ses 2 comptes · conseils T2 → T3$/.test(nb(lkGg.dit))&&await p.evaluate(()=>JSON.stringify(eqScore()))===lkS0,
+  '« + » : T4 pour les deux comptes (le plus tardif, T3, plus un cran), report « Attends T4 », le score ne bouge pas');
+for(let i=0;i<3;i++){await p.click('#eq-t-branche [data-f="g0-branche-m"]');await p.waitForTimeout(120)}
+lkGg=await lkGR('branche');
+ok(nb(lkGg.att)==='Attends T1'&&lkGg.moins===true&&lkGg.plus===false,'« − » trois fois : T1 pour les deux ; « − » s’éteint à T1');
+await p.click('#eq-t-branche [data-f="g0-branche-r"]');await p.waitForTimeout(150);
+ok(nb((await lkGR('branche')).att)==='Attends T2 → T3'&&await lkMAN('branche')==='000','↺ : chaque compte retrouve sa branche conseillée');
+// Les heures : Apex a sa fenêtre (15:30 → 18:00), Alpha prend tes heures → « Selon le compte » ; « + » en ajoute une aux deux.
+lkGg=await lkGR('heure');
+ok(lkGg.w==='Selon le compte'&&/^Pour ses 2 comptes · horaires différents selon le compte$/.test(nb(lkGg.dit)),'heure du groupe : « Selon le compte » ('+nb(lkGg.dit)+')');
+await p.click('#eq-t-heure [data-f="g0-h-p"]');await p.waitForTimeout(150);
+lkFoc=await p.evaluate(()=>document.activeElement&&document.activeElement.id);
+await p.evaluate(()=>{document.getElementById('eq-hd-g0').value='14:00';document.getElementById('eq-ha-g0').value='16:00'});
+await p.click('#eq-t-heure .eq-cp.grp .eq-cp-add .eq-pil');await p.waitForTimeout(150);
+let lkHg=await p.evaluate(()=>['MT-APEX','MT-ALPHA'].map(n=>riskData().comptes[n].horaires.map(h=>h.de+'-'+h.a).join(' ')).join(' | ')+' || '+(document.getElementById('eq-toast')||{}).textContent);
+lkGg=await lkGR('heure');
+ok(lkFoc==='eq-hd-g0'&&/^14:00-16:00 15:30-18:00 \| 14:00-16:00 \|\| Horaires des 2 comptes de Duo Apex Alpha : 14:00 → 16:00 \(aussi dans ta Discipline\)/.test(lkHg)&&nb(lkGg.w)==='14:00 → 16:00 | Selon le compte',
+  '« + » du groupe : 14:00 → 16:00 dans la Discipline de ses deux comptes ; la fenêtre commune se montre, le reste « selon le compte » ('+lkHg+')');
+await p.click('#eq-t-heure .eq-cp.grp > .eq-cp-in .eq-cp-w button');await p.waitForTimeout(150);
+lkHg=await p.evaluate(()=>['MT-APEX','MT-ALPHA'].map(n=>riskData().comptes[n].horaires.map(h=>h.de+'-'+h.a).join(' ')).join(' | '));
+ok(lkHg==='15:30-18:00 | ','× sur la fenêtre commune : retirée des deux comptes ('+lkHg+')');
+await p.click('#eq-t-heure [data-f="g0-h-p"]');await p.waitForTimeout(150);
+await p.evaluate(()=>{document.getElementById('eq-hd-g0').value='15:30';document.getElementById('eq-ha-g0').value='18:00'});
+await p.click('#eq-t-heure .eq-cp.grp .eq-cp-add .eq-pil');await p.waitForTimeout(150);
+lkGg=await lkGR('heure');lkHg=await p.evaluate(()=>['MT-APEX','MT-ALPHA'].map(n=>riskData().comptes[n].horaires.map(h=>h.de+'-'+h.a).join(' ')).join(' | '));
+ok(lkHg==='15:30-18:00 | 15:30-18:00'&&nb(lkGg.w)==='15:30 → 18:00'&&/^Pour ses 2 comptes · tes horaires de la Discipline$/.test(nb(lkGg.dit)),'les mêmes horaires pour les deux (sans doublon chez Apex) : le groupe les montre comme un compte');
+await p.evaluate(()=>{riskData().comptes['MT-ALPHA'].horaires=[];eqToucher();eqRendre()});await p.waitForTimeout(120);
+// Un seul compte du groupe visé : pas de ligne de groupe ; le nom du groupe dans l'avis quand ses comptes sont au même conseil.
+await p.evaluate(()=>{eqCompte('MT-ALPHA')});await p.waitForTimeout(150);
+const lkSeul=await lkGR('clipsize');
+await p.evaluate(()=>{eqCompte('MT-ALPHA')});await p.waitForTimeout(150);
+ok(lkSeul.n===2&&!lkSeul.premier&&(await lkGR('clipsize')).premier,'un seul compte du groupe visé : il garde sa ligne (pas de groupe) ; les deux visés, le groupe revient');
+ok(await p.evaluate(()=>eqLabelGroupe({L:['MT-ALPHA','MT-APEX'],type:'challenge'})==='Duo Apex Alpha · 2 challenges'&&eqLabelGroupe({L:['MT-ALPHA','MT-TPT'],type:'challenge'})==='2 challenges'),
+  'l’avis nomme le groupe quand ses comptes partagent un conseil (« Duo Apex Alpha · 2 challenges »)');
+// Déplié dans l'amplitude et l'heure, au doigt : rien ne déborde, le nom du groupe n'est jamais coupé, des cibles de 40 px.
+await p.evaluate(()=>{EQ.grOuv['amplitude|g1']=true;EQ.grOuv['heure|g1']=true;EQ.grOuv['cb|g1']=true;eqRendre()});await p.waitForTimeout(150);
+const lkGx=await p.evaluate(()=>{const out=[];document.querySelectorAll('#eq .eq-cp.grp').forEach(g=>{const b=g.getBoundingClientRect();
+    g.querySelectorAll('*').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>b.right+1||r.left<b.left-1))out.push(e.className||e.tagName)})});
+  const coupe=[...document.querySelectorAll('#eq .eq-gr-h b,#eq .eq-gr-nb')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent);
+  const petits=[...document.querySelectorAll('#eq .eq-cp.grp .eq-gr-h,#eq .eq-cp.grp .eq-cp-v button,#eq .eq-cp.grp .eq-cp-v input,#eq .eq-cp.grp .eq-cp-plus,#eq .eq-cp.grp .eq-cp-r')]
+    .filter(e=>e.getClientRects().length).map(e=>Math.round(e.getBoundingClientRect().height)).filter(h=>h<40);
+  return {out:[...new Set(out)].slice(0,6),coupe,petits}});
+ok(!lkGx.out.length&&!lkGx.coupe.length&&(!mobile||!lkGx.petits.length),'groupes dépliés : rien ne déborde, le nom n’est pas coupé'+(mobile?', des cibles de 40 px au doigt':'')+(lkGx.out.length?' : '+lkGx.out.join(', '):'')+(lkGx.coupe.length?' — coupé : '+lkGx.coupe.join(', '):'')+(mobile&&lkGx.petits.length?' — petits : '+lkGx.petits.join(', '):''));
+await p.evaluate(()=>{const t=document.getElementById('eq-t-clipsize');document.getElementById('eq').scrollTop+=t.getBoundingClientRect().top-130});await p.waitForTimeout(120);await shot('groupes_ouverts');
+// Pour la suite (rien ne déborde) : le groupe déplié dans le clip et la branche, replié ailleurs.
+await p.evaluate(()=>{EQ.grOuv={'cb|g1':true};eqRendre()});await p.waitForTimeout(100);
+
 // ── 14. Rien ne déborde ──
 await p.evaluate(()=>{EQ.ouv={};['amplitude','heure','macro','position','branche'].forEach(id=>EQ.ouv[id]=1);eqRendre()});await p.waitForTimeout(150);
 for(const y of [0,1]){
@@ -1384,6 +1501,25 @@ await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForT
 const hh2=await p.evaluate(()=>document.getElementById('eq').scrollHeight);
 for(let y=0,i=0;y<hh2&&i<10;y+=H-120,i++){await p.evaluate(y=>document.getElementById('eq').scrollTop=y,y);await p.waitForTimeout(80);await shot('empire_'+i)}
 console.log('      (hauteur de la page de l’équation avec '+eg.n+' comptes : '+eg.sh+' px)');
+// Des groupes linkés parmi des dizaines de comptes : ils passent d'abord, « + N comptes » compte aussi leurs comptes ; un « + »
+// règle les cinq comptes d'un groupe, et eux seuls.
+const lkE=await p.evaluate(()=>{const d=getUserData(),act=eqActifs();
+  const ap=act.filter(n=>/^APE-\d+-C$/.test(n)).slice(0,5),to=act.filter(n=>/^TOP-\d+-C$/.test(n)).slice(0,3);
+  d.liens=[{id:'ga',nom:'Apex ×'+ap.length,comptes:ap},{id:'gb',nom:'Topstep ×'+to.length,comptes:to}];EQ.plus={};EQ.grOuv={};eqCalculerAutos();eqRendre();
+  const t=document.getElementById('eq-t-clipsize'),L=[...t.querySelectorAll('.eq-cps>.eq-cp')];
+  return {n:EQ.ctx.infos.length,ap,to,L:L.map(l=>l.classList.contains('grp')?l.querySelector('.eq-gr-h b').textContent+' '+l.querySelector('.eq-gr-nb').textContent:'compte').join(' | '),
+    plus:(t.querySelector('.eq-cp-plusl')||{}).textContent||'',lab:eqLabelGroupe({L:ap.slice().reverse(),type:'challenge'})}});
+ok(lkE.ap.length>=3&&lkE.to.length>=2&&nb(lkE.L)==='Apex ×'+lkE.ap.length+' '+lkE.ap.length+' comptes | Topstep ×'+lkE.to.length+' '+lkE.to.length+' comptes | compte'
+  &&new RegExp('^\\+ '+(lkE.n-lkE.ap.length-lkE.to.length-1)+' comptes').test(nb(lkE.plus))&&lkE.lab==='Apex ×'+lkE.ap.length+' · '+lkE.ap.length+' challenges',
+  lkE.n+' comptes, deux groupes linkés : ils passent d’abord (« '+nb(lkE.L)+' »), puis « '+nb(lkE.plus)+' » ; l’avis nomme le groupe');
+eg=await mesure();
+ok(eg.pire<=4,'avec les groupes, aucun texte ne nomme plus de quatre comptes (au plus '+eg.pire+')');
+await p.click('#eq-t-clipsize [data-f="g0-clipsize-p"]');await p.waitForTimeout(200);
+const lkE2=await p.evaluate(ap=>{const C=EQ.f.cpt,man=Object.keys(C).filter(n=>C[n].clipsize&&C[n].clipsize.man);
+  return {man:man.sort().join(','),vals:[...new Set(ap.map(n=>C[n].clipsize.val))].length,dit:(document.querySelector('#eq-t-clipsize .eq-cp.grp>.eq-cp-in>.eq-cp-s')||{}).textContent||''}},lkE.ap);
+ok(lkE2.man===lkE.ap.slice().sort().join(',')&&lkE2.vals===1&&/^Ta saisie pour ses \d+ comptes/.test(nb(lkE2.dit)),'« + » du groupe Apex : la même taille pour ses '+lkE.ap.length+' comptes, aucun autre compte touché');
+await p.click('#eq-t-clipsize [data-f="g0-clipsize-r"]');await p.waitForTimeout(150);
+await p.evaluate(()=>{getUserData().liens=[];eqCalculerAutos();eqRendre()});
 // Au doigt : la stratégie aussi a des cibles de 40 px.
 if(mobile){
   for(const e of [0,1,2,3,4,5]){
