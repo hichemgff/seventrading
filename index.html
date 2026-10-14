@@ -30994,6 +30994,11 @@ async function enterApp(user){
   // Ponctuel, à la demande : les comptes financés Take Profit Trader de Hichem passent en Live.
   try{if(migrTptLive(userDataCache,user.email))saveUserData(userDataCache)}catch(e){console.error('migrTptLive:',e)}
   try{if(migrBufferRegle(userDataCache))saveUserData(userDataCache)}catch(e){console.error('migrBufferRegle:',e)}
+  // Le barème des commissions vient du comparateur : la liste des firmes à saisir le reprend, et ses commissions lues
+  // dans Firestore (« jd-cpf-charge »), les séances écrites à d'anciens taux se remettent d'accord (tvBaremeSuivre).
+  try{tvListeFirmes()}catch(e){}
+  // (Une lecture d'avant la connexion, refusée, a laissé les données de départ : on relit.)
+  try{if(typeof cpfCharger==='function'){if(window.cpf&&cpf.lu&&cpf.src==='firestore')tvBaremeSuivre();else{const pr=cpfCharger(!!(window.cpf&&cpf.lu));if(pr&&pr.catch)pr.catch(function(){})}}}catch(e){console.error('barème:',e)}
   // Inscrit avec Google : le prénom et le nom du compte Google remplissent un profil encore vide.
   if(user.displayName&&!(userDataCache.profil&&(userDataCache.profil.prenom||userDataCache.profil.nom))){
     const mots=String(user.displayName).trim().split(/\s+/);
@@ -45321,19 +45326,26 @@ syncBurger();
    tout à jour d'un coup, sans migration ni recalcul à la main. */
 
 /* ─── Le barème des commissions, prop firm par prop firm ────────────────
-   Chaque firme facture son propre aller-retour, et le micro coûte environ
-   le quart du contrat standard. Ces deux nombres suffisent ici : on ne
-   trade que le NQ et le MNQ, et tenir un barème complet de tous les
-   instruments serait entretenir des chiffres que personne ne vérifierait.
+   Il vient du comparateur (choix de l'utilisateur, 14 octobre 2026 : Alpha
+   Futures, Funded Futures Network et Phidias n'y étaient pas et retombaient
+   sur 1,30 $ par contrat, standard ou micro) : les commissions que l'admin
+   tient pour chaque firme (Admin → Comparateur, « Commissions »), classe
+   par classe et contrat par contrat — « Indices E-mini 4,78 $ : ES, NQ,
+   YM, RTY — NKD : 6,32 $ » (tvCommissions). Un trade paie le taux de son
+   contrat (sa racine : MNQZ6 → MNQ), sinon celui du standard ou du micro
+   selon le symbole (tvTauxB).
 
    Les montants sont des ALLER-RETOURS COMPLETS, tout compris — commission
    du courtier, bourse, clearing et NFA. C'est ce que la prop firm retient
    réellement, et donc ce qui doit être déduit du brut.
 
-   Les clés de reconnaissance sont normalisées : « Apex », « apex trader
-   funding » et « APEX 50K » tombent tous sur la même ligne. Une firme non
-   reconnue ne reçoit pas un taux inventé en silence : elle retombe sur le
-   taux saisi à la main, et l'interface le dit. */
+   TV_BAREME ne sert plus que de secours — une firme que le comparateur ne
+   connaît pas, ou dont la fiche n'a pas de commissions — et de mémoire :
+   les séances importées avant le 14 octobre 2026 l'ont été à ces taux
+   (tvBaremeSuivre). Ses clés de reconnaissance sont normalisées : « Apex »,
+   « apex trader funding » et « APEX 50K » tombent sur la même ligne. Une
+   firme reconnue nulle part ne reçoit pas un taux inventé en silence : elle
+   retombe sur le taux du carnet, et l'interface le dit. */
 const TV_BAREME=[
   {nom:'Apex',               std:3.98, micro:1.02, cles:['apex','apextraderfunding']},
   {nom:'Bulenox',            std:4.18, micro:1.22, cles:['bulenox']},
@@ -45353,19 +45365,26 @@ function tvNorm(v){return String(v||'').toLowerCase().replace(/[^a-z]/g,'')}
 /* Les prop firms se choisissent dans une liste fermée : c'est elle qui
    décide du barème des commissions, et un nom tapé de travers — « TopStep »
    pour « Top Step » — ferait silencieusement retomber le compte sur le taux
-   par défaut. Un compte dont la firme n'est pas au barème garde tout de
+   par défaut. La liste est celle du comparateur (ses firmes publiées, dans
+   son ordre). Un compte dont la firme n'est pas au barème garde tout de
    même sa valeur dans le menu, signalée comme telle : on ne réécrit pas
    l'historique de quelqu'un sans le lui dire. */
+function tvFirmeNoms(){
+  var L=[];
+  try{if(typeof cpfFirmes==='function')L=cpfFirmes().map(function(f){return String(f.nom||'').trim()}).filter(Boolean)}catch(_){}
+  return L.length?L:TV_BAREME.map(function(x){return x.nom});
+}
 function tvFirmeOptions(cour){
   const v=String(cour||'').trim();
   const B=tvFirme(v);
   const choisi=B?B.nom:v;
+  const L=tvFirmeNoms();
+  if(B&&L.indexOf(B.nom)<0)L.push(B.nom);
   var h='<option value="">— Choisir la prop firm —</option>';
-  TV_BAREME.forEach(function(x){
+  L.forEach(function(nom){
     // Le menu ne sert qu'à nommer la firme : ses tarifs se lisent là où ils
     // s'appliquent — sur l'écran d'import et dans le carnet de la séance.
-    h+='<option value="'+esc(x.nom)+'"'+(choisi===x.nom?' selected':'')+'>'
-      +esc(x.nom)+'</option>';
+    h+='<option value="'+esc(nom)+'"'+(choisi===nom?' selected':'')+'>'+esc(nom)+'</option>';
   });
   if(v&&v!=='—'&&!B)
     h+='<option value="'+esc(v)+'" selected>'+esc(v)+' · hors barème</option>';
@@ -45378,7 +45397,9 @@ function tvFirmeMenu(id,cour){
   const B=tvFirme(cour);
   el.value=B?B.nom:(String(cour||'').trim()==='—'?'':String(cour||'').trim());
 }
-function tvFirme(nom){
+/* La ligne du barème d'autrefois pour un nom (le secours, et la mémoire des
+   taux des séances importées avant le 14 octobre 2026). */
+function tvFirmeAncienne(nom){
   const n=tvNorm(nom);
   if(!n)return null;
   for(var i=0;i<TV_BAREME.length;i++){
@@ -45392,15 +45413,179 @@ function tvFirme(nom){
   }
   return null;
 }
+/* Les commissions d'une fiche du comparateur, lues une fois par fiche (une
+   fiche relue de Firestore est un objet neuf : elle se relit) : le taux de
+   chaque contrat nommé, et ceux du standard et du micro — la classe qui
+   nomme le NQ et le MNQ, sinon d'après son nom (« Contrats Standard »,
+   « Contrats Micro »). Un prix écrit après un contrat vaut pour lui et pour
+   ceux qui le précèdent sans prix (« ZT, ZF : $3.32 », « QG ($2.52) »),
+   sinon c'est celui de la classe ; une classe sans liste qui porte le
+   contrat dans son nom (« ZF (5-Year) ») le donne. Une plage (« 6A–6S »)
+   ne se devine pas, ni un contrat facturé en euros (EUREX) : ils prennent
+   le taux du standard ou du micro. Rien de lisible : null. */
+var TV_CPF=typeof WeakMap==='function'?new WeakMap():null;
+function tvCommissions(f){
+  if(!f||typeof f!=='object')return null;
+  if(TV_CPF&&TV_CPF.has(f))return TV_CPF.get(f);
+  const L=Array.isArray(f.commissions)?f.commissions.filter(Boolean):[];
+  const num=function(v){const n=typeof v==='number'?v:parseFloat(String(v==null?'':v).replace(',','.'));return isFinite(n)&&n>=0?n:null};
+  const sym={};
+  const pose=function(k,v){if(v!=null&&!(k in sym))sym[k]=v};
+  L.forEach(function(r){
+    const p=num(r.p), s=String(r.s||''), c=String(r.c||'').trim();
+    if(/\bEUR\b/.test(s))return;
+    if(!s.trim()){const m=/^([A-Z0-9]{2,5})\s*\(/.exec(c);if(m)pose(m[1],p);return}
+    s.split(/\s+[—–-]\s+|\s*·\s*|\s*;\s*/).forEach(function(seg){
+      var attente=[];
+      seg.split(/\s*,\s*/).forEach(function(it){
+        if(/[0-9A-Z]\s*–\s*[0-9A-Z]/.test(it))return;
+        const pm=/\$\s*([0-9]+(?:[.,][0-9]+)?)/.exec(it);
+        const tk=it.replace(/\$\s*[0-9.,]+/g,' ').replace(/\([^)]*\)/g,' ').match(/\b(?=[A-Z0-9]*[A-Z])[A-Z0-9]{2,5}\b/g)||[];
+        attente=attente.concat(tk);
+        if(pm){const v=num(pm[1]);attente.forEach(function(k){pose(k,v)});attente=[]}
+      });
+      attente.forEach(function(k){pose(k,p)});
+    });
+  });
+  const cl=function(r){return String(r.c||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')};
+  var std=sym.NQ!=null?sym.NQ:null, micro=sym.MNQ!=null?sym.MNQ:null, r=null;
+  if(std==null)r=L.find(function(x){return /indice|standard|mini/.test(cl(x))&&!/micro/.test(cl(x))&&num(x.p)!=null});
+  if(r)std=num(r.p);
+  r=null;
+  if(micro==null)r=L.find(function(x){return /micro/.test(cl(x))&&/indice|contrat/.test(cl(x))&&num(x.p)!=null})
+    ||L.find(function(x){return /micro/.test(cl(x))&&num(x.p)!=null});
+  if(r)micro=num(r.p);
+  const R=(std==null&&micro==null&&!Object.keys(sym).length)?null:{std:std,micro:micro,sym:sym};
+  if(TV_CPF)TV_CPF.set(f,R);
+  return R;
+}
+/* La firme d'un nom saisi n'importe comment : celle du comparateur et ses
+   commissions (celles de Firestore ; une fiche qui n'en a pas prend celles
+   des données de départ pour la même firme), sinon la ligne du barème
+   d'autrefois, sinon rien. */
+function tvFirme(nom){
+  if(!tvNorm(nom))return null;
+  const V=tvFirmeAncienne(nom);
+  var f=null, C=null;
+  try{if(typeof cpfPfTrouver==='function')f=cpfPfTrouver(nom)||(V?cpfPfTrouver(V.nom):null)}catch(_){}
+  if(f){
+    C=tvCommissions(f);
+    if(!C&&typeof CPF_DEPART!=='undefined'&&CPF_DEPART&&Array.isArray(CPF_DEPART.firmes))
+      C=tvCommissions(CPF_DEPART.firmes.find(function(x){return x.id===f.id}));
+  }
+  if(C)return {nom:String(f.nom||'').trim()||(V?V.nom:String(nom).trim()),std:C.std,micro:C.micro,sym:C.sym,cpf:f.id};
+  return V?{nom:V.nom,std:V.std,micro:V.micro,sym:{},cpf:''}:null;
+}
 /* Le micro se lit dans le symbole : MNQZ6 est un micro, NQZ6 n'en est pas
    un. Tous les micros du CME commencent par M — MES, MNQ, MYM, M2K, MCL,
    MGC — et aucun contrat standard de cette liste ne commence par là. */
 function tvEstMicro(sym){return /^M/i.test(String(sym||'').trim())}
 function tvBaremeDe(acc){
   const B=tvFirme(acc&&acc.propFirm);
-  return B?{nom:B.nom,std:B.std,micro:B.micro,reconnue:true}
-          :{nom:(acc&&acc.propFirm)||'',std:null,micro:null,reconnue:false};
+  return B?{nom:B.nom,std:B.std,micro:B.micro,sym:B.sym||{},cpf:B.cpf||'',reconnue:true}
+          :{nom:(acc&&acc.propFirm)||'',std:null,micro:null,sym:{},cpf:'',reconnue:false};
 }
+/* Le barème d'autrefois d'un compte : les taux auxquels ses séances ont été
+   écrites avant que le barème ne vienne du comparateur. */
+function tvBaremeAncienDe(acc){
+  const V=tvFirmeAncienne(acc&&acc.propFirm);
+  return V?{nom:V.nom,std:V.std,micro:V.micro,sym:{},reconnue:true}:{nom:'',std:null,micro:null,sym:{},reconnue:false};
+}
+/* Le taux d'un trade au barème : celui de son contrat, sinon celui du
+   standard ou du micro ; le taux du carnet quand la firme n'est pas
+   reconnue, ou que le comparateur ne donne pas ce taux-là. */
+function tvTauxB(B,t,repli){
+  if(!B||!B.reconnue)return repli;
+  const r=sgRacine(t&&t.sym);
+  if(r&&B.sym&&B.sym[r]!=null)return B.sym[r];
+  const v=tvEstMicro(t&&t.sym)?B.micro:B.std;
+  return v!=null?v:repli;
+}
+/* Les taux d'un carnet, contrat par contrat ({MNQ: 1.32, NQ: 4.78}) : ce
+   que tvAppliquer retient (pd.tv.tx), et ce que tvBaremeSuivre compare. */
+function tvRacinesTx(trades,B,repli){
+  const o={};
+  (trades||[]).forEach(function(t){const r=sgRacine(t&&t.sym);if(r&&!(r in o))o[r]=tvTauxB(B,t,repli)});
+  return o;
+}
+/* Les taux d'un lot de trades en mots : « $4.78 le NQ, $1.32 le MNQ » —
+   les contrats les plus tradés d'abord, trois au plus. */
+function tvBaremeTxt(B,l,repli){
+  const q={}, ex={};
+  (l||[]).forEach(function(t){const r=sgRacine(t&&t.sym);if(!r)return;q[r]=(q[r]||0)+(Number(t.qty)||0);if(!ex[r])ex[r]=t});
+  const R=Object.keys(q).sort(function(a,b){return q[b]-q[a]||a.localeCompare(b)});
+  if(!R.length)return [B.std!=null?tvUsd(B.std)+' le standard':'',B.micro!=null?tvUsd(B.micro)+' le micro':''].filter(Boolean).join(', ');
+  return R.slice(0,3).map(function(r){return tvUsd(tvTauxB(B,ex[r],repli))+' le '+esc(r)}).join(', ')+(R.length>3?'…':'');
+}
+/* La liste des prop firms des champs à saisir (#propfirm-list : comptabilité,
+   objectifs, coffre…) reçoit les firmes du comparateur qui y manquent (Alpha
+   Futures, Funded Futures Network, Phidias…). Celles qui y sont gardent leur
+   orthographe : les objectifs se rangent par firme d'après elle (firmIndex). */
+function tvListeFirmes(){
+  const dl=document.getElementById('propfirm-list');
+  if(!dl||typeof cpfFirmes!=='function'||typeof cpfPfTrouver!=='function')return;
+  const ids={};
+  Array.prototype.forEach.call(dl.querySelectorAll('option'),function(o){const f=cpfPfTrouver(o.value);if(f)ids[f.id]=1});
+  cpfFirmes().forEach(function(f){
+    if(!f||!f.nom||ids[f.id])return;
+    ids[f.id]=1;
+    const o=document.createElement('option');o.value=String(f.nom).trim();dl.appendChild(o);
+  });
+}
+/* Les séances déjà écrites suivent le barème. Le P&L d'une séance (d.pl)
+   s'écrit à l'import, net des frais du moment ; quand les commissions d'une
+   firme changent dans le comparateur — ou qu'une firme y entre, comme Alpha
+   Futures, Funded Futures Network et Phidias le 14 octobre 2026 —, le carnet
+   les suit aussitôt, pas la séance, et le solde du compte ne collerait plus
+   à celui de la firme. Chaque carnet retient donc les taux qui ont servi
+   (pd.tv.tx, posé par tvAppliquer ; un carnet d'avant a servi ceux du
+   barème d'autrefois) : une séance dont le P&L est encore celui que
+   donnaient ces taux-là est réécrite aux nouveaux. Une séance retouchée à
+   la main, ou aux frais corrigés (fraisJour), ne bouge pas. Rien ne
+   s'écrit quand rien ne change. Appelée après chaque lecture du comparateur
+   (« jd-cpf-charge ») : ses commissions sont alors celles de Firestore. */
+function tvBaremeSuivre(){
+  const data=getUserData();
+  if(!data||!data.accounts)return 0;
+  var n=0, ecrit=false;
+  Object.keys(data.accounts).forEach(function(nom){
+    const acc=data.accounts[nom];
+    ['challenge','funded'].forEach(function(ph){
+      const pd=acc&&acc[ph], tv=pd&&pd.tv;
+      if(!tv||!Array.isArray(tv.trades)||!tv.trades.length||!Array.isArray(pd.days))return;
+      const repli=(typeof tv.frais==='number'&&isFinite(tv.frais))?tv.frais:TV_FRAIS_DEFAUT;
+      const neuf=tvRacinesTx(tv.trades,tvBaremeDe(acc),repli);
+      const avant=(tv.tx&&typeof tv.tx==='object')?tv.tx:tvRacinesTx(tv.trades,tvBaremeAncienDe(acc),repli);
+      if(!Object.keys(neuf).some(function(r){return avant[r]!=null&&Math.abs(avant[r]-neuf[r])>1e-9}))return;
+      const net=function(taux){const o={};tvSeances(tv.trades,taux).forEach(function(s){o[s.date]=Math.round(s.net*100)/100});return o};
+      const A=net(tvTauxFn(pd,acc,avant)), N=net(tvTauxFn(pd,acc));
+      Object.keys(N).forEach(function(iso){
+        const a=A[iso], b=N[iso];
+        if(a==null||Math.abs(a-b)<0.005)return;
+        // La séance de cette date (la première : celle que l'import remplit).
+        const d=pd.days.find(function(x){return x&&String(x.date||'').slice(0,10)===iso});
+        if(!d||Math.abs((parseFloat(d.pl)||0)-a)>=0.005)return;
+        const stA=a>0?'validated':(a<0?'failed':'zero');
+        d.pl=b;
+        if(!d.status||d.status===stA){d.status=b>0?'validated':(b<0?'failed':'zero');d.validated=(d.status==='validated')}
+        n++;
+      });
+      tv.tx=neuf; ecrit=true;
+    });
+  });
+  if(ecrit){window.jdSauverMuet=1;try{saveUserData(data)}catch(_){}finally{window.jdSauverMuet=0}}
+  if(n){
+    try{renderAccounts()}catch(_){}
+    try{if(typeof currentView!=='undefined'&&currentView==='home')renderHome()}catch(_){}
+  }
+  return n;
+}
+document.addEventListener('jd-cpf-charge',function(){
+  // Les statistiques gardent les nets de leurs trades en mémoire : les taux ont pu changer.
+  window._st2T=null;
+  try{tvListeFirmes()}catch(_){}
+  try{if(getUserData())tvBaremeSuivre()}catch(e){console.error('tvBaremeSuivre:',e)}
+});
 const TV_MAX=3000;            // trades conservés par phase, les plus récents
 var tvImp=null;               // l'import en cours d'examen
 var tvPlis={};                // séances dépliées (repliées par défaut), par compte et par date
@@ -45605,8 +45790,11 @@ function tvTaux(t,taux){return typeof taux==='function'?taux(t):taux}
    garde une part cohérente avec sa taille.
 
    Le repli, quand la prop firm n'est pas reconnue, est le taux unique du
-   carnet : celui que l'utilisateur a saisi lui-même. */
-function tvTauxFn(pd,acc){
+   carnet : celui que l'utilisateur a saisi lui-même.
+
+   tx ({racine: taux}, facultatif) remplace le barème contrat par contrat :
+   c'est ainsi que tvBaremeSuivre relit une séance aux taux qui l'ont écrite. */
+function tvTauxFn(pd,acc,tx){
   const tv=ensureTvShape(pd);
   const B=tvBaremeDe(acc);
   const repli=(typeof tv.frais==='number')?tv.frais:TV_FRAIS_DEFAUT;
@@ -45641,16 +45829,13 @@ function tvTauxFn(pd,acc){
   });
   return function(t){
     if(part[t.id]!=null)return part[t.id];
-    if(!B.reconnue)return repli;
-    return tvEstMicro(t.sym)?B.micro:B.std;
+    if(tx){const r=tx[sgRacine(t.sym)];if(r!=null)return r}
+    return tvTauxB(B,t,repli);
   };
 }
 /* Ce que le barème réclame pour un lot de trades, avant toute correction. */
 function tvFraisAuto(l,B,repli){
-  return Math.round(l.reduce(function(a,t){
-    const r=B&&B.reconnue?(tvEstMicro(t.sym)?B.micro:B.std):repli;
-    return a+t.qty*r;
-  },0)*100)/100;
+  return Math.round(l.reduce(function(a,t){return a+t.qty*tvTauxB(B,t,repli)},0)*100)/100;
 }
 function tvFrais(t,taux){return Math.round(t.qty*tvTaux(t,taux)*100)/100}
 function tvNet(t,taux){return Math.round((t.brut-tvFrais(t,taux))*100)/100}
@@ -45818,6 +46003,8 @@ async function tvAppliquer(muet,Cx){
     }
     touchees++;
   });
+  // Les taux qui viennent d'écrire ces séances : si le comparateur en change, tvBaremeSuivre les suivra.
+  C.tv.tx=tvRacinesTx(C.tv.trades,tvBaremeDe(C.acc),(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT);
   await saveUserData(C.data);
   if(!muet){
     try{renderDays()}catch(_){}
@@ -46640,8 +46827,8 @@ function tvJourCarnet(i,d){
     +(corrige?'<em class="tv-av-corr">corrigé</em>'
              :'')
     +'<span>'+(C.bareme.reconnue
-        ? 'Barème '+esc(C.bareme.nom)+' — '+tvUsd(C.bareme.std)+' le standard, '
-          +tvUsd(C.bareme.micro)+' le micro'+(corrige?' → '+tvUsd(auto):'')
+        ? 'Barème '+esc(C.bareme.nom)+' — '+tvBaremeTxt(C.bareme,l,(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT)
+          +(corrige?' → '+tvUsd(auto):'')
         : 'Prop firm non reconnue — estimé à '+tvUsd((typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT)+' par contrat')
       +'</span>'
     +(corrige?'<button type="button" class="tvj-r" onclick="tvJourFrais('+i+',\'\')">↻ Barème</button>':'')
@@ -46937,8 +47124,8 @@ function tvImportRendre(garderChamp){
 
   const note=document.getElementById('tv-imp-fee-note');
   if(note)note.innerHTML=B.reconnue
-    ? 'Le CSV ne porte que le P&amp;L brut. D’après le barème de <b>'+esc(B.nom)+'</b> — '
-      +tvUsd(B.std)+' l’aller-retour sur le contrat standard, '+tvUsd(B.micro)+' sur le micro — '
+    ? 'Le CSV ne porte que le P&amp;L brut. D’après le barème de <b>'+esc(B.nom)+'</b> — l’aller-retour à '
+      +tvBaremeTxt(B,[].concat.apply([],S.map(function(s){return s.trades})),repli)+' — '
       +'la facture de '+(S.length>1?'ces séances':'cette séance')+' est de <b>'+tvUsd(fraisTotal)+'</b>. '
       +'Corrige le montant ci-dessous si ta plateforme en affiche un autre.'
     : 'La prop firm de ce compte (<b>'+esc(B.nom||'non renseignée')+'</b>) n’est pas au barème : '
@@ -51029,6 +51216,10 @@ async function cpfCharger(force){
   }catch(e){cpf.err=e.code||String(e.message||e);cpf.d=null;cpf.src='depart';console.warn('comparateur : lecture de firmes/ refusée',cpf.err)}
   // Un correctif de règle pas encore posé dans Firestore (cpf-admin.js) : le premier admin qui passe le pose.
   if(cpf.src==='firestore'&&typeof cpfCorrectifs==='function')cpfCorrectifs();
+  // Les données du comparateur sont lues (celles de Firestore, ou celles de départ s'il refuse) : le barème des
+  // commissions des carnets les suit (tvBaremeSuivre d'index.html).
+  cpf.lu=true;
+  try{document.dispatchEvent(new CustomEvent('jd-cpf-charge'))}catch(_){}
   if(typeof currentView!=='undefined'){
     if(currentView==='comparateur')renderComparateur();
     if(currentView==='admin'&&typeof cpfAdmRender==='function')cpfAdmRender();
@@ -56457,10 +56648,12 @@ function kalJours(de,a){
     ['challenge','funded'].forEach(function(ph){
       var pd=ac[ph];if(!pd||!Array.isArray(pd.days)||!kalDansPortee(cle,ac,ph))return;
       var tr=(pd.tv&&Array.isArray(pd.tv.trades))?pd.tv.trades:[];
+      // Les frais de chaque trade : ceux du barème de sa prop firm (le comparateur), comme dans le carnet.
+      var tx=tr.length&&typeof tvTauxFn==='function'?tvTauxFn(pd,ac):(pd.tv&&pd.tv.frais);
       pd.days.forEach(function(j,i){
         var iso=String(j.date||'').slice(0,10);if(!dans(iso))return;
         var pl=parseFloat(j.pl)||0, t=tr.filter(function(x){return x.date===iso});
-        var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,pd.tv.frais):(Number(x.net)||0);return v>0}).length;
+        var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,tx):(Number(x.net)||0);return v>0}).length;
         if(!pl&&!t.length&&!j.status&&!j.notes)return;
         var o=jr(iso);o.pl+=pl;o.n++;o.trades+=t.length;o.gagnants+=g;
         o.comptes.push({cle:cle,nom:nomDe(cle),firme:ac.propFirm||'',ph:ph,live:!!ac.live,pl:pl,trades:t.length,gagnants:g,seance:i+1,note:j.notes||'',note10:j.score||0,statut:j.status||''});

@@ -70,10 +70,12 @@ function kalJours(de,a){
     ['challenge','funded'].forEach(function(ph){
       var pd=ac[ph];if(!pd||!Array.isArray(pd.days)||!kalDansPortee(cle,ac,ph))return;
       var tr=(pd.tv&&Array.isArray(pd.tv.trades))?pd.tv.trades:[];
+      // Les frais de chaque trade : ceux du barème de sa prop firm (le comparateur), comme dans le carnet.
+      var tx=tr.length&&typeof tvTauxFn==='function'?tvTauxFn(pd,ac):(pd.tv&&pd.tv.frais);
       pd.days.forEach(function(j,i){
         var iso=String(j.date||'').slice(0,10);if(!dans(iso))return;
         var pl=parseFloat(j.pl)||0, t=tr.filter(function(x){return x.date===iso});
-        var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,pd.tv.frais):(Number(x.net)||0);return v>0}).length;
+        var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,tx):(Number(x.net)||0);return v>0}).length;
         if(!pl&&!t.length&&!j.status&&!j.notes)return;
         var o=jr(iso);o.pl+=pl;o.n++;o.trades+=t.length;o.gagnants+=g;
         o.comptes.push({cle:cle,nom:nomDe(cle),firme:ac.propFirm||'',ph:ph,live:!!ac.live,pl:pl,trades:t.length,gagnants:g,seance:i+1,note:j.notes||'',note10:j.score||0,statut:j.status||''});

@@ -40,6 +40,10 @@ async function cpfCharger(force){
   }catch(e){cpf.err=e.code||String(e.message||e);cpf.d=null;cpf.src='depart';console.warn('comparateur : lecture de firmes/ refusée',cpf.err)}
   // Un correctif de règle pas encore posé dans Firestore (cpf-admin.js) : le premier admin qui passe le pose.
   if(cpf.src==='firestore'&&typeof cpfCorrectifs==='function')cpfCorrectifs();
+  // Les données du comparateur sont lues (celles de Firestore, ou celles de départ s'il refuse) : le barème des
+  // commissions des carnets les suit (tvBaremeSuivre d'index.html).
+  cpf.lu=true;
+  try{document.dispatchEvent(new CustomEvent('jd-cpf-charge'))}catch(_){}
   if(typeof currentView!=='undefined'){
     if(currentView==='comparateur')renderComparateur();
     if(currentView==='admin'&&typeof cpfAdmRender==='function')cpfAdmRender();

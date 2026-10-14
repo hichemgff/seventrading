@@ -704,6 +704,27 @@ nombres à l'américaine ou à la française (`tvNum`), heures sur 12 (AM/PM) et
 (`tvHorodate`). Un fichier refusé montre sa première ligne lue dans le message. Un export vide
 (Tradovate n'écrit que « undefined » quand le compte a été cramé : il ne laisse plus télécharger
 la journée) → fenêtre « Ce fichier est vide », qui le dit (séance à saisir à la main). Test : `tvformes.mjs`.
+**Le barème des commissions vient du comparateur** (demande de l'utilisateur, 14 octobre 2026 : Alpha Futures, Funded
+Futures Network et Phidias n'étaient pas au barème et retombaient sur 1,30 $ par contrat) : le CSV ne porte que le brut,
+les frais sont les **commissions de la firme dans le comparateur** (Admin → Comparateur, « Commissions » : aller-retour
+par contrat, frais de bourse compris), lues par `tvCommissions(f)` classe par classe et **contrat par contrat** — un prix
+après un contrat vaut pour lui et ceux qui le précèdent sans prix (« ES, NQ, RTY — YM : $5.76 », « ZT, ZF : $3.32 »,
+« QG ($2.52) »), une classe sans liste donne le contrat de son nom (« ZF (5-Year) ») ; une plage (« 6A–6S ») et l'EUREX
+(en euros) ne se devinent pas. Standard et micro = la classe qui nomme le NQ et le MNQ, sinon d'après le nom de la classe
+(« Contrats Standard / Micro » de TPT). Un trade paie le taux de sa racine (`sgRacine` : MNQZ6 → MNQ), sinon le standard
+ou le micro (`tvTauxB`). `tvFirme(nom)` : la firme du comparateur (`cpfPfTrouver` ; une fiche de Firestore sans
+commissions prend celles de `CPF_DEPART`), sinon **`TV_BAREME`**, gardé en secours et en mémoire (`tvFirmeAncienne`),
+sinon le taux du carnet (`tv.frais`, 1,30 $). Les neuf firmes de l'ancien barème ont les mêmes taux pour le NQ et le MNQ.
+La liste des firmes de la fiche (`#modal-propfirm`, `tvFirmeOptions`) est celle du comparateur (noms officiels) ; la
+liste des champs à saisir (`#propfirm-list`) reçoit les firmes qui y manquent (`tvListeFirmes`, sans réécrire les
+autres : les objectifs se rangent par firme d'après elle). Le détail de la séance et l'aperçu de l'import disent les taux
+de ses contrats (`tvBaremeTxt` : « Barème Alpha Futures — $1.32 le MNQ, $4.78 le NQ »).
+**Les séances suivent le barème** (`tvBaremeSuivre`, après chaque lecture du comparateur : `cpfCharger` pose `cpf.lu`
+et émet `jd-cpf-charge` ; `enterApp` lance la lecture pour tous les membres) : chaque carnet retient les taux qui ont
+écrit ses séances (`pd.tv.tx = {racine: taux}`, posé par `tvAppliquer` ; sans `tx`, ceux de l'ancien barème) ; quand
+le comparateur dit autre chose, une séance dont le P&L est encore celui de ces taux est réécrite aux nouveaux (statut
+compris) — une séance retouchée à la main ou aux frais corrigés (`fraisJour`) ne bouge pas, et rien ne s'écrit quand
+rien ne change (écriture muette). Le calendrier compte ses trades gagnants au même barème. Test : `bareme.mjs` (et 390 844).
 
 ### La barre du haut : menu du compte et notifications (`outils/barre/`)
 Recherche, cloche et photo sont **trois boutons ronds de 36 px** (34 sur mobile ; la recherche n'a plus
@@ -2682,6 +2703,7 @@ node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Sé
 node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation ; palette le 31 (douze mois)
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
+node bareme.mjs 1440 900  # le barème des commissions lu dans le comparateur : standard / micro des 12 firmes, contrat par contrat, noms reconnus, fiche sans commissions, firme absente, commission corrigée ; séances écrites aux anciens taux remises d'accord (pas celles retouchées ni aux frais corrigés, rien d'écrit sans changement, aller et retour d'une commission) ; liste des firmes de la fiche, taux de la séance, changer de firme, import FFN, liste des firmes à saisir, calendrier (et 390 844)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
 node mtrade.mjs 1440 900  # Mode Trading : les news expliquées (moteur sur 211 vrais titres du fil — mt-news.json : 8 urgents, ~40 importants, le bruit jamais important, 30 étiquetés à la main, anglais / français d'accord — et 50 titres fabriqués, chiffres et surprises ; api/explique sans clé, avec une clé et des réponses de Claude simulées : refus, format, conseil, délai, la clé jamais écrite ; à l'écran : deux niveaux et pastilles, filtre Important / Urgent seulement, plaque depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours, focus, Échap, ← →, IA, style d'Apple, feuille au téléphone, rien ne se chevauche), fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node mtaille.mjs 1440 1000 # Mode Trading : le contenu suit la taille du bloc — un vrai geste sur le coin (l'échelle des niveaux proportionnelle aux écarts de prix, puis resserrée ; double-clic = la hauteur du contenu), un graphique agrandi puis réduit qui suit toujours son cadre, chaque bloc à quatre tailles (grand, haut, petit, large et bas : rien ne déborde, pas de grand vide, l'essentiel en vue, les mises en page larges), la bibliothèque (ES, CPI) ; et 390 844 : la pile, rien ne change
