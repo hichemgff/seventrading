@@ -19,7 +19,10 @@
   font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif);font-variant-numeric:tabular-nums;color:var(--cc-ink)}
 /* Une colonne qui ne dépasse jamais la page : sans minmax(0,1fr), la colonne implicite (auto) prenait la largeur minimale du
    contenu — le rail des jours (une case par jour partagé) ou un graphique — et tout Comparer débordait à droite, coupé par la page. */
-#soc-host .cc{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:2px 0 44px;font-size:13.5px;line-height:1.45}
+#soc-host .cc{display:grid;grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%;gap:18px;padding:2px 0 44px;font-size:13.5px;line-height:1.45}
+/* Et l'hôte ne prend jamais plus que la largeur de la Communauté (garde-fou pour les moteurs qui donneraient à un enfant
+   d'une colonne flex sa largeur minimale de contenu). */
+#cm>#soc-host{min-width:0;max-width:100%}
 :is(#soc-host .cc,#wow-cine.cc-cine) *{box-sizing:border-box}
 #soc-host .cc :is(h2,h3,p,ol){margin:0}
 :is(#soc-host .cc,#wow-cine.cc-cine) button{font-family:inherit}

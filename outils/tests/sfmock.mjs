@@ -5,6 +5,9 @@ export async function communaute(p,opts={}){
     const cle=a=>a.filter(x=>typeof x==='string').join('/');
     const parts=a=>a.filter(x=>typeof x==='string');
     let nid=1;
+    // Comme Firestore : un tableau dans un tableau est refusé (« Nested arrays are not supported »).
+    const imbrique=v=>Array.isArray(v)?v.some(x=>Array.isArray(x)||imbrique(x)):(v&&typeof v==='object'?Object.values(v).some(imbrique):false);
+    const refuse=(f,chemin,v)=>{if(imbrique(v)){const e=new Error('Function '+f+'() called with invalid data. Nested arrays are not supported (found in document '+chemin+')');e.code='invalid-argument';window.__refus=(window.__refus||[]).concat(chemin);throw e}};
     const F=window.fbFns=Object.assign({},window.fbFns||{},{
       collection:(_,...a)=>({path:cle(a)}),
       doc:(_,...a)=>({path:cle(a),id:parts(a).slice(-1)[0]}),
@@ -21,12 +24,12 @@ export async function communaute(p,opts={}){
       async getDoc(d){const v=db[d.path];return {exists:()=>!!v,data:()=>v}},
       async addDoc(c,v){
         if(opts.strict&&c.path==='posts'&&Object.keys(v).some(k=>!['uid','pseudo','texte','img','cree','votes','nCom'].includes(k))){const e=new Error('denied');e.code='permission-denied';throw e}
-        const id='x'+(nid++);db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));return {id}},
+        const id='x'+(nid++);refuse('addDoc',c.path+'/'+id,v);db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));return {id}},
       async setDoc(d,v){
         if(opts.strict&&d.path.startsWith('public/')&&'av' in v){const e=new Error('denied');e.code='permission-denied';throw e}
-        db[d.path]=JSON.parse(JSON.stringify(v))},
+        refuse('setDoc',d.path,v);db[d.path]=JSON.parse(JSON.stringify(v))},
       async deleteDoc(d){delete db[d.path]},
-      async updateDoc(d,m){const o=db[d.path];if(!o)throw new Error('absent');
+      async updateDoc(d,m){const o=db[d.path];if(!o)throw new Error('absent');refuse('updateDoc',d.path,m);
         Object.keys(m).forEach(k=>{const v=m[k];const ch=k.split('.');let t=o;for(let i=0;i<ch.length-1;i++){t[ch[i]]=t[ch[i]]||{};t=t[ch[i]]}
           const f=ch[ch.length-1];t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))})}
     });

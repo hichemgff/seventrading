@@ -163,6 +163,16 @@ const s8=await p.evaluate(()=>{const el=[...document.querySelectorAll('#soc-host
     canv:el?[...el.querySelectorAll('.sg.sg-com')].filter(e=>e.querySelector('canvas')).length:-1}});
 ok(s8.iso===avant.iso3&&s8.exp==='true'&&s8.sg===1&&s8.canv===1,'autre jour du rail : Hichem toujours déplié, regroupé, bougies dessinées');
 await p.evaluate(()=>{const b=[...document.querySelectorAll('#soc-host .cc-j')].pop();b.click()});await p.waitForTimeout(1500);
+// Le cas signalé par l'utilisateur : un jour seul, puis un jour commun (plusieurs traders, la même bougie, le consensus),
+// puis « Seulement les jours communs » : Comparer ne s'élargit jamais, le jour choisi reste visible dans son rail.
+const t2=await tient();
+await p.evaluate(()=>document.querySelector('#soc-host .cc-sw').click());await p.waitForTimeout(1500);
+const t3=await tient();
+await p.evaluate(()=>document.querySelector('#soc-host .cc-sw').click());await p.waitForTimeout(1500);
+const t4=await tient();
+const tj=[t2,t3,t4];
+ok(tj.every(t=>t.col<=t.w+1&&t.right<=t.vw&&!t.hors.length&&t.rail&&t.rail.vu),'jour commun puis « Seulement les jours communs » (et retour) : Comparer reste dans la page, le jour choisi visible ('
+  +tj.map(t=>t.col+'/'+t.w+' px'+(t.hors.length?' dépasse : '+t.hors.slice(0,3).join(', '):'')).join(' · ')+')');
 
 // 7. Le tracé de secours (contrat inconnu)
 await p.evaluate(()=>{const el=[...document.querySelectorAll('#soc-host .cc-tr')].find(x=>x.dataset.uid==='u9');el.querySelector('.cc-tr-b').click()});

@@ -47,6 +47,28 @@ await p.fill('#sf-ta','Belle matinée sur le #NQ, plan respecté.');
 await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1500);
 log('publié :',await p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x\d+$/.test(k));const d=__db[k[0]];return d?JSON.stringify({type:d.type||null,s:!!(d.s),dansTexte:String(d.texte).includes('⁣JDS:'),av:!!d.av}):'rien'}),
   '| premier du fil :',await p.evaluate(()=>{const a=document.querySelector('.cm-post');return a.querySelector('.cm-qui .cm-nom').innerText+' / séance='+!!a.querySelector('.cm-act')+' / net='+(a.querySelector('.cm-net')||{}).innerText}));
+// La séance jointe part dans le post (pas dans le texte) et Firestore l'accepte : aucun tableau dans un tableau.
+// (Règles strictes : la séance part dans le texte, et le post la montre quand même.)
+const pubLire=()=>p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x\d+$/.test(k)).sort((a,b)=>+a.slice(7)-+b.slice(7));const d=k.length?__db[k[k.length-1]]:null;
+  const al=[...document.querySelectorAll('.jda-ov')].map(e=>e.innerText).join(' '),a=document.querySelector('.cm-post');
+  const i=d?String(d.texte||'').indexOf('⁣JDS:'):-1,js=i>=0?JSON.parse(String(d.texte).slice(i+5)):null;
+  return {d:!!d,type:d&&d.type,tr:d&&d.s&&d.s.tr,texte:!!(js&&js.n>0),seance:!!(a&&a.querySelector('.cm-act')),refus:window.__refus||[],alerte:/Publication impossible/.test(al)}});
+{const r=await pubLire();
+ const okTr=Array.isArray(r.tr)&&r.tr.length>0&&r.tr.every(t=>t&&!Array.isArray(t)&&typeof t.h==='string'&&(t.s==='L'||t.s==='S')&&typeof t.n==='number');
+ const ok=r.d&&r.seance&&!r.alerte&&(strict?r.texte:(r.type==='seance'&&okTr&&!r.refus.length));
+ log((ok?'OK':'ÉCHEC')+' publier une séance'+(strict?' (règles strictes : dans le texte)':'')+' : type='+r.type+' · tr='+JSON.stringify(r.tr&&r.tr.slice(0,2))+' · dans le texte='+r.texte+' · refus='+r.refus.join(',')+' · alerte='+r.alerte);
+ if(!ok)process.exitCode=1;}
+// Le filet : si Firestore refusait encore une donnée de la séance (invalid-argument), elle partirait dans le texte, sans fenêtre d'erreur.
+if(!strict){
+  await p.evaluate(()=>{window.__sfPF=sfPourFirestore;sfPourFirestore=s=>s;window.__refus=[]});
+  await p.evaluate(()=>sfComposer(true));await p.waitForTimeout(1200);
+  await p.fill('#sf-ta','Deuxième séance, même plan.');
+  await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1500);
+  const r=await pubLire();await p.evaluate(()=>{sfPourFirestore=window.__sfPF});
+  const ok=r.d&&r.texte&&r.seance&&r.refus.length===1&&!r.alerte;
+  log((ok?'OK':'ÉCHEC')+' une séance refusée par Firestore part dans le texte : refus='+r.refus.join(',')+' · dans le texte='+r.texte+' · séance montrée='+r.seance+' · alerte='+r.alerte);
+  if(!ok)process.exitCode=1;
+}
 await p.waitForTimeout(1500);
 await p.screenshot({path:S+'shots/sf_'+W+'_publie.png'});
 // story
