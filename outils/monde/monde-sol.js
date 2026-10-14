@@ -2,7 +2,7 @@
    Le monde Minotor — le sol (outils/monde/) : le relief de chaque île, texturé d'après le vrai (CC0, Poly Haven) :
    sable de la plage (mouillé au bord de l'eau), herbe grasse et prairie mêlées, roche sur les pentes (projetée sur
    trois axes pour ne jamais s'étirer), le tout varié par de grandes taches pour qu'aucun motif ne se répète. La pluie
-   le mouille, la neige le blanchit. Le quai de pierre de la Cité et le fond de la mer.
+   le mouille, la neige le blanchit. Le quai de pierre de Cnossos et le fond de la mer.
    ══════════════════════════════════════════════════════════════════════ */
 var MDS_MAT=null;
 var MDS_GLSL=[
@@ -82,7 +82,7 @@ function mdQuai(S){
     var p0={x:Math.cos(a0)*r0,z:Math.sin(a0)*r0}, p1={x:Math.cos(a1)*r1,z:Math.sin(a1)*r1}, dx=p1.x-p0.x, dz=p1.z-p0.z, l=Math.hypot(dx,dz), nx=dz/l, nz=-dx/l;
     var i0=G.v(p0.x,bas,p0.z,nx,0,nz,0,0,0,0,0), i1=G.v(p1.x,bas,p1.z,nx,0,nz,0,0,0,0,0), i2=G.v(p1.x,top,p1.z,nx,0,nz,0,0,0,0,0), i3=G.v(p0.x,top,p0.z,nx,0,nz,0,0,0,0,0);
     G.quad(i0,i1,i2,i3);G.quad(i0,i3,i2,i1)}
-  var m=new T.Mesh(G.geo(),mdVilleMats(S.env).c_pierre);m.receiveShadow=true;m.name='mds-quai';S.scene.add(m);
+  var m=new T.Mesh(G.geo(),mdVilleMats(S.env).pierre);m.receiveShadow=true;m.name='mds-quai';S.scene.add(m);
 }
 /* Le fond de la mer : du sable sombre, sous toutes les îles. (De la teinte du sable des pentes à cette profondeur : là où la
    pente sous-marine plonge plus vite que le regard, on aperçoit le fond au loin, et un fond plus sombre que la pente en

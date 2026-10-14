@@ -1,70 +1,31 @@
-Le décor de la ville du monde Minotor (ville.glb, nature.glb, rue.glb, tx/) est fabriqué à partir de ressources
-libres dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) : aucune
-attribution n'est exigée, nous remercions leurs auteurs. Les bateaux (bateaux.glb) et les voitures et motos
-(vehicules.glb) sont sous CC BY 4.0 : leurs crédits, plus bas, sont obligatoires.
+Le décor du monde Minotor (nature.glb, cheval.glb, tx/) est fabriqué à partir de ressources libres. La cité antique
+(maisons, palais, temples, théâtres, le Labyrinthe, les ponts, les chars, les navires) est faite en code par le jeu.
+Presque tout est dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) :
+aucune attribution n'est exigée, nous remercions leurs auteurs. Le cheval (cheval.glb) est sous CC BY 4.0 : ses
+crédits, plus bas, sont obligatoires.
 
-Modèles 3D — Quaternius (https://quaternius.com)
-  Downtown City MegaKit [Standard]   https://quaternius.itch.io/downtown-city-megakit
+Modèles 3D — Quaternius (https://quaternius.com, CC0)
   Stylized Nature MegaKit [Standard] https://quaternius.itch.io/stylized-nature-megakit
-  LowPoly Cars (Realistic Car Pack)  https://quaternius.itch.io/lowpoly-cars
-  LowPoly Modular Street Pack        https://quaternius.itch.io/lowpoly-modular-street
+  (arbres, buissons, fleurs, herbes, rochers ; leurs textures réduites et recompressées)
 
 Textures du sol — Poly Haven (https://polyhaven.com, CC0)
-  leafy_grass, rocky_terrain_02, sand_01, rock_05, clean_asphalt, concrete_pavement, marble_01
+  leafy_grass, rocky_terrain_02, sand_01, rock_05, marble_01
 
-Les textures des immeubles et de la végétation viennent des kits Quaternius ci-dessus (réduites et recompressées).
+Textures de la cité antique — Poly Haven (https://polyhaven.com, CC0), fabriquées par outils/monde/antique/textures.py :
+  white_stucco_02 (enduit), clay_roof_tiles_03 (tuiles), sandstone_blocks_08 (pierre_taille),
+  white_sandstone_blocks_02 (pierre_blanche), seaworn_stone_tiles (maconnerie), volcanic_rock_tiles (voie),
+  rock_tile_floor (sol_dalle), weathered_planks (bois)
+
+Le cheval (cheval.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
+https://creativecommons.org/licenses/by/4.0/). Modifié pour le jeu : ses animations d'origine ôtées (le jeu l'anime
+lui-même : le pas, le trot, le galop, la course et l'arrêt), géométrie allégée et une version lointaine ajoutée,
+textures réduites et recompressées, robes et tapis de selle peints par le jeu (outils/monde/antique/cheval.mjs).
+  « Horse » par Nicole Harris (https://sketchfab.com/16nharris)
+     https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977
+Ces crédits sont aussi affichés dans le monde (bouton « Les commandes »).
 
 Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locationforecast »
 (https://api.met.no — CC BY 4.0 et NLOD), et en secours Open-Meteo (https://open-meteo.com — CC BY 4.0).
 
-Fabrication : outils/monde/ville/ (construire.py puis compresser.mjs ; bateaux.mjs pour les bateaux, vehicules.mjs pour
-les voitures et les motos ; voir LISEZMOI.md).
-
-Bateaux (bateaux.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
-https://creativecommons.org/licenses/by/4.0/). Modifiés pour le jeu : remis à l'échelle et à la flottaison,
-matières fusionnées, textures réduites et recompressées, voiles ôtées pour le voilier au port.
-  « Yacht » par Sergei (https://sketchfab.com/sergeif)
-     https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3
-  « Yate » par vicente betoret ferrero (https://sketchfab.com/deathcow)
-     https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6
-  « Sailboat » par Sergei (https://sketchfab.com/sergeif)
-     https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb
-Ces crédits sont aussi affichés dans le monde (bouton « Les commandes »).
-
-Voitures et motos (vehicules.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
-https://creativecommons.org/licenses/by/4.0/). Modifiés pour le jeu : remis à l'échelle réelle et orientés, roues et
-guidon détachés pour tourner, pièces invisibles ôtées (moteur, doublures, suspensions), géométrie allégée, une version
-lointaine ajoutée (couleurs cuites dans les sommets), carrosseries repeintes, textures réduites et recompressées.
-Les noms donnés dans le jeu (« Citadine », « Coupé sport »…) sont les nôtres.
-  Par Daniel Zhabotinsky (https://sketchfab.com/DanielZhabotinsky) :
-  « Modern Hatchback - Low Poly model » (Citadine)
-     https://sketchfab.com/3d-models/modern-hatchback-low-poly-model-055ff8a21b8d4d279debca089e2fafcd
-  « 80s Generic midsize sedan - Low poly model » (Berline)
-     https://sketchfab.com/3d-models/80s-generic-midsize-sedan-low-poly-model-e2678da920cc4be68dbc193727919ffb
-  « 80s Generic police car - Low poly model » (Police)
-     https://sketchfab.com/3d-models/80s-generic-police-car-low-poly-model-61766c1e6e1e4b2b803c174f33433a74
-  « Old Taxicab - Low poly model » (Taxi)
-     https://sketchfab.com/3d-models/old-taxicab-low-poly-model-9e8f92a215784f3d8aaaaeab1bef54c4
-  « 88 American Sedan - Low poly model » (Limousine)
-     https://sketchfab.com/3d-models/88-american-sedan-low-poly-model-8509a7f82665442592627940b7a1cfab
-  « Old Chevy van - Low poly model » (Fourgon)
-     https://sketchfab.com/3d-models/old-chevy-van-low-poly-model-09d718c9cf72401b8534d265a06a803f
-  « Generic 90s light pickup - Low poly model » (Pick-up)
-     https://sketchfab.com/3d-models/generic-90s-light-pickup-low-poly-model-6c48c94be8974dc7a5932f697c0ba68f
-  « Ford Mustang SVT Cobra R '00 » (Coupé sport)
-     https://sketchfab.com/3d-models/ford-mustang-svt-cobra-r-00-857f048c4bbb40b4be4fb0b765a52116
-  « American Muscle '71 - Low poly model » (Muscle car)
-     https://sketchfab.com/3d-models/american-muscle-71-low-poly-model-955edc733c6d44fabc0ad7c246a15896
-  « Prototipo Speciale '95 - Low poly model » (Supercar)
-     https://sketchfab.com/3d-models/prototipo-speciale-95-low-poly-model-3ab977050c334c13b6abb5de078b4957
-  « Classic american sportcar '57 - Low poly model » (Cabriolet ancien)
-     https://sketchfab.com/3d-models/classic-american-sportcar-57-low-poly-model-a6840c4f4b4b45ca805d0f76e809f042
-  « Generic SUV - Low poly model » (SUV)
-     https://sketchfab.com/3d-models/generic-suv-low-poly-model-2866efdfa943484391ef8313768e074d
-  « Motorcycle for unity mobile game » par Julio Cesar (https://sketchfab.com/JuLioFLOWersec1e7c5e312542d9) (Moto custom)
-     https://sketchfab.com/3d-models/motorcycle-for-unity-mobile-game-995a8768a4884fa4b20f6c8ac0d8b656
-  « Scrambler » par Hurricane (https://sketchfab.com/pavelsmith15) (Moto scrambler)
-     https://sketchfab.com/3d-models/scrambler-2967583f627d48928f2d2bc25f163678
-  « Red Motorcycle » par dgeraci (https://sketchfab.com/dgeraci) (Moto sportive)
-     https://sketchfab.com/3d-models/red-motorcycle-622a6275e0154c92969795ea4d7ae7f0
-Ces crédits sont aussi rappelés dans le monde (bouton « Les commandes »), avec un lien vers ce fichier.
+Fabrication : outils/monde/ville/ pour la nature (construire.py puis compresser.mjs ; voir LISEZMOI.md) ;
+outils/monde/antique/ pour les textures de la cité antique et le cheval (voir LISEZMOI.md).

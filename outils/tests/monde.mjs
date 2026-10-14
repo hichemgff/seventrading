@@ -1,11 +1,14 @@
-// Le monde Minotor (outils/monde/) : l'archipel partagé, la ville moderne (damier des îles, étoile de la cité, immeubles
-// en pièces du kit, tours de verre, chantiers et ruines des comptes), la rue (trottoirs, ponts, voitures), le ciel (soleil
-// et lune de Paris, nuit, pluie), la marche (jamais dans l'eau, jamais dans un mur), les étiquettes, les skins, l'open world.
+// Le monde Minotor (outils/monde/) : l'archipel partagé, la cité antique (damier des îles, étoile de Cnossos, maisons et
+// palais, le temple de chaque firme, les comptes en édifices : chantier, temple, tholos, ruine), le Labyrinthe et son
+// Minotaure, la rue (trottoirs, ponts de pierre, braseros), les chevaux et les chars (attachés, montés, menés, la
+// circulation, les PNJ), le ciel (soleil et lune de Paris, nuit, pluie), la marche (jamais dans l'eau, jamais dans un mur),
+// les étiquettes, les skins, l'open world.
 //   node monde.mjs [1440 900]
 import {ouvrir,empireGros,S} from './base.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(8471+W%17,W,H,false);
-p.setDefaultTimeout(240000);
+// (le rendu logiciel des tests — SwiftShader — met parfois plusieurs minutes à dessiner une image de tout l'archipel)
+p.setDefaultTimeout(600000);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 await empireGros(p);
 await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d};switchView('empire')});await p.waitForTimeout(1500);
@@ -37,12 +40,30 @@ const chev=await p.evaluate(()=>{const L=[MD.W.hub].concat(MD.W.iles).flatMap(i=
     A.forEach(q=>{const v=q[0]*nx+q[1]*nz;a0=Math.min(a0,v);a1=Math.max(a1,v)});B.forEach(q=>{const v=q[0]*nx+q[1]*nz;b0=Math.min(b0,v);b1=Math.max(b1,v)});if(a1<b0||b1<a0)return true}return false};
   const C=L.map(coins);for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){if(Math.hypot(L[i].x-L[j].x,L[i].z-L[j].z)>30)continue;if(!sep(C[i],C[j]))n++}return n});
 ok(chev===0,'aucune parcelle ne chevauche sa voisine');
-// La ville : des immeubles en pièces près de soi, une façade dessinée par immeuble au loin, la tour de chaque firme, le Trésor.
-const ville=await p.evaluate(()=>{const st=MD.inst.stats();const ch=MD.places.filter(q=>q.c.etat==='active'&&q.c.phase==='challenge').length;
-  return {pieces:st.instances,facades:MD.fac.n,tours:MD.W.iles.filter(i=>i.tour).length,tresor:!!MD.tresorH,lots:[MD.W.hub].concat(MD.W.iles).reduce((s,i)=>s+i.urb.lots.length,0),squares:MD.squares.length,
-    types:Object.keys(MD.inst.types).length,ruines:MD.places.filter(q=>q.c.etat==='blown').length,chantiers:ch}});
-ok(ville.pieces>500&&ville.types>40,'les immeubles proches sont en pièces du kit ('+ville.pieces+' pièces, '+ville.types+' sortes)');
-ok(ville.facades>=ville.lots-ville.squares&&ville.tours===12&&ville.tresor,'une façade par immeuble au loin ('+ville.facades+'), une tour par firme ('+ville.tours+'), le Trésor');
+// La cité : chaque parcelle bâtie a son édifice (son volume vu de loin, ses détails de près), chaque firme son temple et son
+// logo au fronton ; les comptes sont des chantiers (des colonnes qui montent), des temples (dorés s'ils paient), des tholos
+// de porphyre (en live), des ruines (cramés).
+const ville=await p.evaluate(()=>{const st=MD.inst.stats(), E=MD.edifices||[], so={};E.forEach(e=>so[e.sorte]=(so[e.sorte]||0)+1);
+  return {pieces:st.instances,edifices:E.reduce((s,e)=>s+(e.n||1),0),complets:E.filter(e=>e.tj>0&&e.pr>0).reduce((s,e)=>s+(e.n||1),0),theatres:MD.W.iles.filter(i=>i.theatre).length,sortes:so,temples:MD.W.iles.filter(i=>i.tour&&i.tour.temple).length,
+    logos:MD.W.iles.filter(i=>MD.scene.getObjectByName('mdv-logo-'+i.id)).length,tresor:!!MD.tresorH,lots:[MD.W.hub].concat(MD.W.iles).reduce((s,i)=>s+i.urb.lots.length,0),squares:MD.squares.length,
+    types:Object.keys(MD.inst.types).length,batis:MD.batis.length}});
+ok(ville.pieces>500&&ville.types>30,'les édifices sont faits de pièces en instances ('+ville.pieces+' pièces, '+ville.types+' sortes)');
+ok(ville.edifices===ville.lots-ville.squares&&ville.complets===ville.edifices,'chaque parcelle bâtie a son édifice, son volume de loin et ses détails de près ('+ville.edifices+' : '+JSON.stringify(ville.sortes)+')');
+ok(ville.theatres>=10&&ville.sortes.stoa>10,'des théâtres sur les îles ('+ville.theatres+', chacun sur un îlot entier), des stoas le long des rues ('+(ville.sortes.stoa||0)+')');
+ok(ville.temples===12&&ville.logos===12&&ville.tresor,'chaque firme a son temple et son logo au fronton ('+ville.temples+', '+ville.logos+'), le trésor du Minotaure');
+ok(ville.sortes.chantier>0&&ville.sortes.ruine>0&&ville.sortes.temple>0,'les comptes en édifices : chantiers, temples et ruines ('+(ville.sortes.chantier||0)+', '+(ville.sortes.temple||0)+', '+(ville.sortes.ruine||0)+')');
+// Le Labyrinthe de Cnossos : de l'entrée à la salle du Minotaure, un seul chemin, bien plus long que le rayon (on ne
+// traverse aucun mur) ; le Minotaure de bronze garde le centre.
+const laby=await p.evaluate(()=>{const Lb=MD.labyrinthe, R=Lb.R, pas=.3, Rm=R[R.length-1]+2.5, N=Math.ceil(Rm*2/pas), vu=new Int32Array(N*N).fill(-1);
+  const dedans=(o,x,z,m)=>{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx+m&&Math.abs(lz)<o.hz+m};
+  const libre=(x,z)=>!mdObstacles(MD,x,z).some(c=>c.lab&&dedans(c,x,z,.3));
+  const cel=(x,z)=>[Math.floor((x+Rm)/pas),Math.floor((z+Rm)/pas)];
+  const e=MD_LAB.entree, d=cel(Math.cos(e)*(R[R.length-1]+1.4),Math.sin(e)*(R[R.length-1]+1.4));let F=[d],arr=-1;vu[d[1]*N+d[0]]=0;
+  while(F.length&&arr<0){const G=[];for(const [i,j] of F){for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){const u=i+a,w=j+b;if(u<0||w<0||u>=N||w>=N||vu[w*N+u]>=0)continue;
+    const x=(u+.5)*pas-Rm,z=(w+.5)*pas-Rm;if(Math.hypot(x,z)>Rm||!libre(x,z))continue;vu[w*N+u]=vu[j*N+i]+1;if(Math.hypot(x,z)<R[0]-1){arr=vu[w*N+u];break}G.push([u,w])}if(arr>=0)break}F=G}
+  const M=MD.minotaure;return {ok:arr>0,long:Math.round(arr*pas),R:R[R.length-1],murs:MD.cols.filter(c=>c.lab).length,mino:!!M&&M.scale.x>3,bronze:!!(M&&M.reel&&M.reel.pieces.every(m=>m.material&&/bronze/.test(m.material.customProgramCacheKey?m.material.customProgramCacheKey():'')))}});
+ok(laby.ok&&laby.long>laby.R*4,'le Labyrinthe : on va de l’entrée à la salle du centre par un seul chemin de '+laby.long+' m (le Labyrinthe fait '+laby.R+' m de rayon, '+laby.murs+' pans de mur)');
+ok(laby.mino,'le Minotaure de bronze garde le centre'+(laby.bronze?' (coulé dans le bronze)':''));
 // Les trottoirs : 15 cm au-dessus de la chaussée.
 const trot=await p.evaluate(()=>{const il=MD.W.iles[0],U=il.urb,B=U.ilots.find(b=>!b.place),c=mdMonde(U,B.u,B.v),r=U.rues[0],m={x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
   return {trottoir:mdSolMarche(MD.W,c.x,c.z).y-U.placeH,rue:mdSolMarche(MD.W,m.x,m.z).y-U.placeH}});
@@ -84,7 +105,7 @@ ok(il&&il!=='_hub','le grand pont mène à une île ('+il+')');
 // Les murs : on ne traverse pas un bâtiment.
 const mur=await p.evaluate(()=>{const b=MD.batis.find(b=>!/crame/.test(b.k));const L=b.lot;
   mdTeleporter(MD,b.x+L.fx*(L.d/2+3),b.z+L.fz*(L.d/2+3),0);MD.camYaw=Math.atan2(L.fx,L.fz);MD.cle={av:true};for(let i=0;i<150;i++)mdMarche(MD,1/30);MD.cle={};return Math.hypot(MD.p.x-b.x,MD.p.z-b.z)});
-ok(mur>4.5,'un immeuble arrête la marche (à '+mur.toFixed(1)+' m de son centre)');
+ok(mur>4.5,'un édifice arrête la marche (à '+mur.toFixed(1)+' m de son centre)');
 // La caméra ne passe jamais sous le relief.
 const cam=await p.evaluate(()=>{let pire=99;for(let k=0;k<24;k++){MD.camYaw=k/24*Math.PI*2;MD.camPitch=-.2;for(let i=0;i<20;i++)mdMarche(MD,1/30);pire=Math.min(pire,MD.cam.position.y-Math.max(mdHaut(MD.W,MD.cam.position.x,MD.cam.position.z),0))}return pire});
 ok(cam>.3,'la caméra reste au-dessus du sol (marge mini '+cam.toFixed(2)+' m)');
@@ -93,7 +114,7 @@ await p.evaluate(()=>{mdMode('ciel');MD.vol=null;MD.ciel={tx:0,tz:0,ty:0,d:1250,
 const lab=await p.evaluate(()=>{const R=[...document.querySelectorAll('.md-lab.on')].map(e=>e.getBoundingClientRect());let n=0;for(let i=0;i<R.length;i++)for(let j=i+1;j<R.length;j++){const a=R[i],b=R[j];if(a.left<b.right-2&&a.right>b.left+2&&a.top<b.bottom-2&&a.bottom>b.top+2)n++}return {n:R.length,chev:n}});
 ok(lab.n>=(W<600?2:10)&&lab.chev===0,'vue du ciel : '+lab.n+' noms, aucun chevauchement');
 await p.screenshot({path:S+'shots/monde-ciel-'+W+'.png'});
-// Le ciel : le soleil de Paris, la nuit (fenêtres et lampadaires allumés), la pluie (le sol se mouille).
+// Le ciel : le soleil de Paris, la nuit (fenêtres et braseros allumés), la pluie (le sol se mouille).
 const ciel=await p.evaluate(()=>{const C=MD.ciel2, r={};
   const regle=(h,m)=>{C.prefs={heure:h,meteo:m};mdcCible(MD);for(const k of ['couv','pluie','neige','orage','brume'])C.etat[k]=C.cible[k]||0;C.pluieDeja=C.cible.pluie?1:0;mdcCalculer(MD,0,true);mdCielMaj(MD,.05,MD.cam.position)};
   regle('jour','clair');r.jour={alt:+(C.so.alt*180/Math.PI).toFixed(1),nuit:MDV_U.uNuit.value,lune:C.luneM.visible};
@@ -109,137 +130,149 @@ const ciel=await p.evaluate(()=>{const C=MD.ciel2, r={};
   regle('jour','pluie');r.pluie={visible:C.pluie.visible,mouille:MDV_U.uPluie.value};r.jourLampes=C.lampes.filter(o=>o.l.parent).length;
   regle('jour','clair');r.puce=document.getElementById('md-ciel').textContent;
   return r});
-ok(ciel.jour.alt>5&&ciel.jour.nuit<.1,'le jour : le soleil de Paris est haut ('+ciel.jour.alt+'°), la ville éteinte');
-ok(ciel.nuit.alt<-5&&ciel.nuit.nuit>.9&&ciel.nuit.halos>.3&&ciel.nuit.etoiles>.5,'la nuit : soleil à '+ciel.nuit.alt+'°, fenêtres et lampadaires allumés, étoiles');
+ok(ciel.jour.alt>5&&ciel.jour.nuit<.1,'le jour : le soleil de Paris est haut ('+ciel.jour.alt+'°), la cité éteinte');
+ok(ciel.nuit.alt<-5&&ciel.nuit.nuit>.9&&ciel.nuit.halos>.3&&ciel.nuit.etoiles>.5,'la nuit : soleil à '+ciel.nuit.alt+'°, fenêtres et braseros allumés, étoiles');
 ok(ciel.lisible.lumiere>.08&&ciel.lisible.hemi>.1&&ciel.lisible.lueur>.02,'la nuit reste lisible, même sans lune ('+ciel.lisible.lune*100+' % éclairée) : clarté du ciel '+ciel.lisible.lumiere+', ambiance '+ciel.lisible.hemi+', lueur de la ville '+ciel.lisible.lueur);
-ok(ciel.lisible.on&&ciel.lisible.lampes>=4&&ciel.lisible.pres<30,'la nuit, les lampadaires proches éclairent pour de bon ('+ciel.lisible.lampes+' lampes, la plus proche à '+ciel.lisible.pres.toFixed(1)+' m)');
+ok(ciel.lisible.on&&ciel.lisible.lampes>=4&&ciel.lisible.pres<30,'la nuit, les braseros proches éclairent pour de bon ('+ciel.lisible.lampes+' lampes, la plus proche à '+ciel.lisible.pres.toFixed(1)+' m)');
 ok(ciel.jourLampes===0,'le jour, aucune lampe allumée (rien de plus à calculer)');
 ok(ciel.pluie.visible&&ciel.pluie.mouille>.5,'la pluie tombe et mouille le sol');
 ok(/\d\d:\d\d/.test(ciel.puce),'la puce du ciel donne l’heure ('+ciel.puce+')');
-// La circulation : les voitures roulent (et s'arrêtent devant un piéton).
+// La circulation : les cavaliers et les chars avancent (et s'arrêtent devant un piéton).
 const auto=await p.evaluate(()=>{const v=MD.trafic.v.find(c=>!c.anneau);const a={x:v.x,z:v.z};for(let i=0;i<60;i++)MD.trafic.maj(1/30,MD.cam.position,null);return {n:MD.trafic.v.length,d:Math.hypot(v.x-a.x,v.z-a.z)}});
-ok(auto.n>40&&auto.d>2,'les voitures roulent ('+auto.n+' voitures, '+auto.d.toFixed(1)+' m en 2 s)');
-// Les voitures et les motos : de vrais modèles (12 voitures, 3 motos), garés le long des trottoirs ; on en conduit un.
-const vh=await p.evaluate(()=>{if(!MDVH)return {ko:true};const ids=mdvhIds(), g=MD.garees||[];
-  const r={autos:mdvhIds('auto').length,motos:mdvhIds('moto').length,garees:g.length,obst:g.filter(x=>x.col&&MD.cols.indexOf(x.col)>=0).length,sortes:new Set(g.map(x=>x.id)).size};
-  // Monter dans la voiture garée la plus proche d'un point de la cité, rouler 4 s.
-  mdMode('marche');mdTeleporter(MD,0,36,Math.PI);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='auto')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
-  mdTeleporter(MD,b.x+Math.cos(b.ry)*2.6,b.z-Math.sin(b.ry)*2.6,0);for(let i=0;i<3;i++)mdMarche(MD,1/30);r.invite=MD.vhProche===b;
-  mdvhMonter(MD,b);const V=MD.vh.moi;r.monte=!!V;const x0=V.x,z0=V.z;
-  MD.cle={av:true};r.v=0;for(let i=0;i<120;i++){mdConduire(MD,1/30);r.v=Math.max(r.v,V.v)}r.d=Math.hypot(V.x-x0,V.z-z0);r.hud=document.getElementById('md-vh').classList.contains('on');
+ok(auto.n>40&&auto.d>2,'la circulation avance ('+auto.n+' cavaliers et chars, '+auto.d.toFixed(1)+' m en 2 s)');
+// Les montures : le cheval (un vrai modèle, animé par le jeu : le pas, le trot, le galop, la course et l'arrêt, cuits en
+// poses), des chars faits en code ; attachées à leur borne le long des trottoirs ; on en monte une.
+const vh=await p.evaluate(()=>{if(!MDVH||!MDCH)return {ko:true};const g=MD.garees||[];
+  const r={chevaux:mdvhIds('cheval').length,chars:mdvhIds('char').length,allures:Object.keys(MDCH.gaits).join(','),poses:MDCH.nF,garees:g.length,obst:g.filter(x=>x.col&&MD.cols.indexOf(x.col)>=0).length,sortes:new Set(g.map(x=>x.id)).size,
+    dessins:MD.scene.children.filter(o=>/^mdch-/.test(o.name)).length};
+  // Monter sur le cheval attaché le plus proche de l'entrée d'une île (ses rues sont droites), le mener au milieu de la
+  // voie (devant lui, la monture attachée suivante), partir au galop.
+  mdMode('marche');const q0=mdArrivee(MD,MD.W.iles[1]);mdTeleporter(MD,q0.x,q0.z,q0.ry);const P=MD.p;let b=null,dm=1e9;g.forEach(x=>{if(MDVH[x.id].cat!=='cheval')return;const d=Math.hypot(x.x-P.x,x.z-P.z);if(d<dm){dm=d;b=x}});
+  mdTeleporter(MD,b.x+Math.cos(b.ry)*1.5,b.z-Math.sin(b.ry)*1.5,0);for(let i=0;i<3;i++)mdMarche(MD,1/30);r.invite=MD.vhProche===b;
+  mdvhMonter(MD,b);const V=MD.vh.moi;r.monte=!!V;V.x+=Math.cos(V.ry)*2.4;V.z-=Math.sin(V.ry)*2.4;const x0=V.x,z0=V.z;
+  MD.cle={av:true,run:true};r.v=0;const vus={};let y0=1e9,y1=-1e9;
+  for(let i=0;i<150;i++){mdConduire(MD,1/30);mdvhFrame(MD,1/30);r.v=Math.max(r.v,V.v);if(V.an&&V.an[0])vus[V.an[0].g]=1;if(i>90){const h=MD.p.y-V.y;y0=Math.min(y0,h);y1=Math.max(y1,h)}}
+  r.d=Math.hypot(V.x-x0,V.z-z0);r.hud=document.getElementById('md-vh').classList.contains('on');r.vues=Object.keys(vus).join(',');r.berce=y1-y0;
+  r.allure=document.getElementById('md-vh-a')?document.getElementById('md-vh-a').textContent:'';
   r.code=mdvhCode(MD);r.g=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
-  // Vers la mer, à fond pendant 25 s : jamais une roue dans l'eau.
+  // Vers la mer, au galop pendant 25 s : jamais un sabot dans l'eau.
   let eau=0;MD.camYaw=0;V.ry=Math.atan2(V.x,V.z);for(let i=0;i<750;i++){mdConduire(MD,1/30);const so=mdSolMarche(MD.W,V.x,V.z);if(!so.ok)eau++}
   r.eau=eau;MD.cle={ar:true};for(let i=0;i<90;i++)mdConduire(MD,1/30);MD.cle={};for(let i=0;i<60;i++)mdConduire(MD,1/30);
   mdvhSortir(MD,true);r.descendu=!MD.vh.moi&&!document.getElementById('md-vh').classList.contains('on');r.rangee=MD.garees.indexOf(b)<0&&MD.garees.some(x=>x.id===b.id&&Math.hypot(x.x-x0,x.z-z0)>3);
   return r});
-ok(!vh.ko&&vh.autos===12&&vh.motos===3,'les véhicules : '+vh.autos+' voitures et '+vh.motos+' motos, de vrais modèles');
-ok(vh.garees>30&&vh.obst===vh.garees&&vh.sortes>=10,'garés le long des trottoirs : '+vh.garees+' véhicules de '+vh.sortes+' sortes, chacun un obstacle');
-ok(vh.invite&&vh.monte&&vh.v>8&&vh.d>15&&vh.hud,'E à côté d’une voiture garée : on la conduit ('+(vh.v*3.6).toFixed(0)+' km/h, '+vh.d.toFixed(0)+' m en 4 s), le tableau de bord s’affiche');
-ok(/^v:[a-z_]+\.\d+\.\d+$/.test(vh.g),'les autres te voient au volant (g = « '+vh.g+' »)');
-ok(vh.eau===0,'à fond vers la mer : jamais une roue dans l’eau ('+vh.eau+')');
-ok(vh.descendu&&vh.rangee,'on descend : la voiture reste garée où on l’a laissée');
-// Une moto aussi, et la tienne appelée depuis « Mes véhicules ».
-const moto=await p.evaluate(()=>{if(!MDVH)return {};mdMode('marche');mdTeleporter(MD,0,36,Math.PI);for(let i=0;i<3;i++)mdMarche(MD,1/30);
-  const id=mdvhIds('moto').find(k=>mdvhC(k).ok(MD.F));mdVehiculeAppeler(id);const V=MD.vh.moi;if(!V)return {id,ko:true};
-  MD.cle={av:true,g:true};let pen=0;for(let i=0;i<150;i++){mdConduire(MD,1/30);pen=Math.max(pen,Math.abs(V.rl))}MD.cle={};
-  const r={id,pen,assis:MD.moi.reel?MD.moi.reel.anim.etat:'',v:V.v};for(let i=0;i<120;i++)mdConduire(MD,1/30);mdvhSortir(MD,true);return r});
-ok(moto.id&&!moto.ko&&moto.pen>.1,'la moto appelée depuis « Mes véhicules » se penche dans le virage ('+moto.id+', '+((moto.pen||0)*57.3).toFixed(0)+'°)');
-// Les autres : un trader au volant d'une citadine apparaît assis dans sa voiture.
-const vhA=await p.evaluate(async()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u9',{p:'Sam',s:'recrue',x:P.x+8,y:P.y,z:P.z,r:0,g:'v:citadine.2.10',t:now}]].forEach(d=>f({id:d[0],data:()=>d[1]}))});
-  for(let i=0;i<10;i++)mdReseauFrame(MD,1/30);MD.autos&&mdvhFrame(MD,1/30);const o=MD.autres.u9;const r={vh:!!(o&&o.vh&&o.vh.id==='citadine')};
+ok(!vh.ko&&vh.chevaux>=8&&vh.chars===5,'les montures : '+vh.chevaux+' chevaux et '+vh.chars+' chars');
+ok(vh.poses>=140&&/pas/.test(vh.allures)&&/galop/.test(vh.allures)&&/arret/.test(vh.allures),'le cheval est animé par le jeu, '+vh.poses+' poses cuites ('+vh.allures+')');
+ok(vh.garees>30&&vh.obst===vh.garees&&vh.sortes>=6,'attachées le long des trottoirs : '+vh.garees+' montures de '+vh.sortes+' sortes, chacune un obstacle');
+ok(vh.invite&&vh.monte&&vh.v>9&&vh.d>15&&vh.hud,'E à côté d’un cheval attaché : on le monte, il part au galop ('+(vh.v*3.6).toFixed(0)+' km/h, '+vh.d.toFixed(0)+' m en 5 s, « '+vh.allure+' »), la plaque s’affiche');
+ok(/galop|course/.test(vh.vues)&&vh.berce>.02,'il change d’allure ('+vh.vues+') et le cavalier suit le dos qui monte et descend ('+(vh.berce*100).toFixed(0)+' cm)');
+ok(/^v:[a-z_]+\.\d+\.\d+$/.test(vh.g),'les autres te voient en selle (g = « '+vh.g+' »)');
+ok(vh.eau===0,'au galop vers la mer : jamais un sabot dans l’eau ('+vh.eau+')');
+ok(vh.descendu&&vh.rangee,'on descend : le cheval reste où on l’a laissé');
+// Un char appelé depuis « Mes montures » : on le mène, ses roues tournent, ses chevaux galopent sous le joug.
+const ch=await p.evaluate(()=>{if(!MDVH)return {};mdMode('marche');const av=MD.W.hub.urb.radiales[0];mdTeleporter(MD,Math.cos(av)*56,Math.sin(av)*56,Math.atan2(Math.cos(av),Math.sin(av)));for(let i=0;i<3;i++)mdMarche(MD,1/30);
+  const id=mdvhIds('char').find(k=>mdvhC(k).ok(MD.F));mdVehiculeAppeler(id);const V=MD.vh.moi;if(!V)return {id,ko:true};
+  MD.cle={av:true,run:true};const r0=V.rot;for(let i=0;i<150;i++){mdConduire(MD,1/30);mdvhFrame(MD,1/30)}MD.cle={};
+  const r={id,v:V.v,roues:Math.abs(V.rot-r0)>.5,chevaux:(V.an||[]).length,allures:(V.an||[]).map(a=>a.g).join(','),debout:MD.moi.reel?MD.moi.reel.anim.etat:'',char:MD.montures.ca.ty[MDVH[id].type].n};
+  for(let i=0;i<120;i++)mdConduire(MD,1/30);mdvhSortir(MD,true);return r});
+ok(ch.id&&!ch.ko&&ch.v>6&&ch.roues&&ch.chevaux>=2&&/galop|trot|course/.test(ch.allures)&&ch.char>=1,'le char appelé depuis « Mes montures » : on le mène ('+ch.id+', '+((ch.v||0)*3.6).toFixed(0)+' km/h), ses roues tournent, ses '+ch.chevaux+' chevaux vont ('+ch.allures+')');
+// Les autres : un trader dans son char de course apparaît debout dans sa caisse.
+const vhA=await p.evaluate(async()=>{const now=Date.now(),P=MD.p;_snap({forEach:f=>[['u9',{p:'Sam',s:'recrue',x:P.x+8,y:P.y,z:P.z,r:0,g:'v:course.2.10',t:now}]].forEach(d=>f({id:d[0],data:()=>d[1]}))});
+  for(let i=0;i<10;i++)mdReseauFrame(MD,1/30);MD.montures&&mdvhFrame(MD,1/30);const o=MD.autres.u9;const r={vh:!!(o&&o.vh&&o.vh.id==='course'),an:!!(o&&o.vh&&o.vh.an)};
   _snap({forEach:f=>{}});return r});
-ok(vhA.vh,'un autre trader au volant : sa voiture est dessinée, lui assis dedans');
-// La circulation roule à droite ; les voitures se garent dans le sens de la marche (le trottoir à leur droite), les motos
-// sur leur béquille ; une moto sur huit ; des conducteurs (PNJ) assis à leur place, jamais une moto sans pilote.
+ok(vhA.vh&&vhA.an,'un autre trader dans son char : son char et ses chevaux sont dessinés, lui debout dans la caisse');
+// La circulation va à droite ; les montures sont attachées dans le sens de la marche (le trottoir à leur droite) ; des
+// cavaliers et des chars ; des PNJ en selle et aux rênes ; au-delà, des cavaliers figés — jamais une monture sans personne.
 const circ=await p.evaluate(()=>{if(!MDVH)return {ko:true};
-  const r={droite:0,gauche:0,gD:0,gG:0,motos:0,bequille:0,motosG:0,pnj:(MD.pnj||[]).length};
-  MD.trafic.v.forEach(c=>{if(MDVH[c.vh]&&MDVH[c.vh].cat==='moto')r.motos++;if(c.anneau||c.vir)return;const A=c.A, s=(c.x-A.a.x)*A.ux+(c.z-A.a.z)*A.uz, cx=A.a.x+A.ux*s, cz=A.a.z+A.uz*s;
+  const r={droite:0,gauche:0,gD:0,gG:0,cav:0,chars:0,pnj:(MD.pnj||[]).length};
+  MD.trafic.v.forEach(c=>{if(MDVH[c.vh]&&MDVH[c.vh].cat==='cheval')r.cav++;else r.chars++;if(c.anneau||c.vir)return;const A=c.A, s=(c.x-A.a.x)*A.ux+(c.z-A.a.z)*A.uz, cx=A.a.x+A.ux*s, cz=A.a.z+A.uz*s;
     if((c.x-cx)*Math.cos(c.ry)-(c.z-cz)*Math.sin(c.ry)<0)r.droite++;else r.gauche++});
   MD.W.iles.forEach(il=>{const U=il.urb;(MD.garees||[]).forEach(g=>{if(g.laisse)return;let best=null,dm=1e9;U.rues.forEach(R=>{const L=Math.hypot(R.n1.x-R.n0.x,R.n1.z-R.n0.z), ux=(R.n1.x-R.n0.x)/L, uz=(R.n1.z-R.n0.z)/L, s=(g.x-R.n0.x)*ux+(g.z-R.n0.z)*uz;if(s<0||s>L)return;const cx=R.n0.x+ux*s, cz=R.n0.z+uz*s, d=Math.hypot(g.x-cx,g.z-cz);if(d<dm){dm=d;best={cx,cz}}});
     if(!best||dm>5)return;if((best.cx-g.x)*Math.cos(g.ry)-(best.cz-g.z)*Math.sin(g.ry)>0)r.gD++;else r.gG++})});
-  (MD.garees||[]).forEach(g=>{if(MDVH[g.id].cat!=='moto')return;r.motosG++;if(g.rl<-.05)r.bequille++});
-  // Une moto de la circulation, la caméra à côté : elle a son pilote, assis à sa place (comme le joueur au volant).
-  const m=MD.trafic.v.find(c=>MDVH[c.vh]&&MDVH[c.vh].cat==='moto');if(!m)return r;
-  for(let i=0;i<20;i++){MD.cam.position.set(m.x+Math.cos(m.ry)*5,m.y+1.6,m.z-Math.sin(m.ry)*5);MD.trafic.maj(1/30,MD.cam.position,null);mdPnjFrame(MD,1/30)}
+  // Un cavalier de la circulation, la caméra à côté : il a son PNJ, assis sur le dos du cheval (à la pose du cheval).
+  const m=MD.trafic.v.find(c=>MDVH[c.vh]&&MDVH[c.vh].cat==='cheval');if(!m)return r;
+  for(let i=0;i<20;i++){MD.cam.position.set(m.x+Math.cos(m.ry)*5,m.y+1.6,m.z-Math.sin(m.ry)*5);MD.trafic.maj(1/30,MD.cam.position,null);mdvhFrame(MD,1/30);mdPnjFrame(MD,1/30)}
   const o=MD.pnj.find(q=>q.c===m), M=MDVH[m.vh];r.pilote=!!(o&&o.obj.visible);
-  if(o){const T=THREE, mm=new T.Matrix4().compose(new T.Vector3(m.x,m.y,m.z),new T.Quaternion().setFromEuler(new T.Euler(0,m.ry,m.rl||0,'YXZ')),new T.Vector3(1,1,1)), si=new T.Vector3(M.siege[0],M.siege[1],M.siege[2]).applyMatrix4(mm);
-    r.ecart=o.obj.position.distanceTo(si);r.geste=o.obj.reel?o.obj.reel.anim.etat:'(modèle à venir)';
-    // Les chevilles sur les repose-pieds (la pose retouchée sur les os).
-    if(o.obj.reel){for(let i=0;i<3;i++){o.obj.updateMatrixWorld(true);mdAnimer(o.obj,.05,0,false,'moto',MD.t)}const G=o.obj.userData.guidon, O=o.obj.reel.anim.os, v=new T.Vector3();
-      r.pieds=G&&G.pg&&O.foot_l&&O.foot_r?Math.max(O.foot_l.getWorldPosition(v).distanceTo(G.pg),O.foot_r.getWorldPosition(v).distanceTo(G.pd)):9}}
-  const cp=MD.cam.position;r.sans=MD.trafic.v.filter(c=>MDVH[c.vh]&&MDVH[c.vh].cat==='moto'&&Math.hypot(c.x-cp.x,c.z-cp.z)<120&&!MD.pnj.some(q=>q.c===c)).length;
-  r.prises=MD.pnj.filter(q=>q.c).length;
+  if(o&&m.mat){const si=mdvhSiege(M,m.mat,m.aa,new THREE.Vector3());r.ecart=o.obj.position.distanceTo(si);r.geste=o.obj.reel?o.obj.reel.anim.etat:'(modèle à venir)'}
+  // Les cavaliers figés, cuits dès que quatre PNJ sont prêts : chaque monture visible a quelqu'un.
+  for(let k=0;k<40&&!MD.statues;k++){MD.cavT=0;mdPnjFrame(MD,1/30)}
+  mdvhFrame(MD,1/30);const cp=MD.cam.position;
+  const vus=MD.trafic.v.filter(c=>!c.loin&&c.mat), sans=vus.filter(c=>!c.pnj).length, stat=(MD.statues||[]).reduce((s,q)=>s+q.n,0);
+  r.statues=!!MD.statues;r.sans=sans;r.stat=stat;r.prises=MD.pnj.filter(q=>q.c).length;
   return r});
-ok(!circ.ko&&circ.droite>20&&circ.gauche===0,'la circulation roule à droite ('+circ.droite+' véhicules dans la voie de droite, '+circ.gauche+' à gauche)');
-ok(circ.gD>30&&circ.gG===0,'garés dans le sens de la marche, le trottoir à leur droite ('+circ.gD+' / '+(circ.gD+circ.gG)+')');
-ok(circ.motos>=3&&circ.motosG>0&&circ.bequille===circ.motosG,'des motos dans la circulation ('+circ.motos+'), les motos garées penchent sur leur béquille ('+circ.bequille+' / '+circ.motosG+')');
-ok(circ.pnj>=6&&circ.pilote&&circ.ecart<.01&&circ.sans===0,'des PNJ conduisent : la moto de la circulation a son pilote, assis à sa place (écart '+(circ.ecart||0).toFixed(3)+' m, '+circ.prises+' PNJ au volant ou en selle, '+circ.sans+' moto sans pilote)');
-if(circ.pieds!=null)ok(circ.pieds<.08,'à moto, les pieds du pilote sont sur les repose-pieds (écart max '+circ.pieds.toFixed(3)+' m)');
-// Une moto d'un seul bloc (sans colonne de direction à part) garde sa roue avant dans l'axe ; une voiture braque ses roues.
-const roue=await p.evaluate(()=>{if(!MDVH)return {};const A=MD.autos, x=(id,b)=>{A.debut();A.ajouter(id,0,0,0,0,0,0,null,0,b,false);const e=A.ty[id], V=MDVH[id], w=V.roues.find(q=>q.av&&(q.g||V.cat==='moto')), k=V.roues.filter(q=>q.p===w.p).indexOf(w), L=e.roues[w.p][0], m=new THREE.Matrix4();L.im.getMatrixAt(k,m);const v=new THREE.Vector3().setFromMatrixColumn(m,0).normalize();return Math.abs(Math.atan2(-v.z,v.x))};
-  const r={bloc:x('roadster',.4),sport:x('moto_sport',.4),voiture:x('berline',.4)};
-  // Les feux, exemplaire par exemplaire : une berline garée (éteints), une qui roule (allumés).
-  A.debut();A.ajouter('berline',0,0,0,0,0,0,null,0,0,false,0);A.ajouter('berline',4,0,0,0,0,0,null,0,0,false,1);const f=A.ty.berline.corps.find(c=>c.feu);r.feux=f?[f.feu.array[0],f.feu.array[1]]:null;
-  mdvhFrame(MD,0);return r});
-ok(roue.feux&&roue.feux[0]===0&&roue.feux[1]===1,'la nuit, les feux d’une voiture garée sont éteints, ceux d’une voiture qui roule allumés');
-ok(roue.bloc<.01&&roue.sport<.01&&Math.abs(roue.voiture-.4)<.01,'les roues : celle d’une moto d’un seul bloc reste dans sa fourche ('+(roue.bloc||0).toFixed(2)+' rad), celles d’une voiture braquent ('+(roue.voiture||0).toFixed(2)+' rad)');
-// Un véhicule laissé au milieu de la voie : la voiture qui arrive s'arrête derrière (sans le toucher), puis le double par
+ok(!circ.ko&&circ.droite>20&&circ.gauche===0,'la circulation va à droite ('+circ.droite+' dans la voie de droite, '+circ.gauche+' à gauche)');
+ok(circ.gD>30&&circ.gG===0,'attachées dans le sens de la marche, le trottoir à leur droite ('+circ.gD+' / '+(circ.gD+circ.gG)+')');
+ok(circ.cav>=10&&circ.chars>=10,'des cavaliers ('+circ.cav+') et des chars ('+circ.chars+') dans la circulation');
+ok(circ.pnj>=6&&circ.pilote&&circ.ecart<.01,'des PNJ en selle : le cavalier de la circulation est assis sur le dos de son cheval (écart '+(circ.ecart||0).toFixed(3)+' m, '+circ.prises+' PNJ)');
+ok(circ.statues&&circ.stat===circ.sans,'au-delà, des cavaliers figés : jamais une monture sans personne ('+circ.stat+' figés pour '+circ.sans+' montures sans PNJ)');
+// Une monture laissée au milieu de la voie : le char qui arrive s'arrête derrière (sans la toucher), puis la double par
 // la gauche et revient dans sa voie.
 const dep=await p.evaluate(()=>{if(!MDVH)return {};
-  const c=MD.trafic.v.find(q=>MDVH[q.vh]&&MDVH[q.vh].cat==='auto'&&!q.anneau&&!q.vir&&(q.sens>0?q.A.L-q.s:q.s)>26);if(!c)return {rien:true};
+  // (un char de la circulation, ramené au début de sa rue : toute la rue devant lui)
+  const c=MD.trafic.v.find(q=>MDVH[q.vh]&&MDVH[q.vh].cat==='char'&&!q.anneau&&!q.vir);if(!c)return {rien:true};
+  c.s=c.sens>0?MD_RUE/2:c.A.L-MD_RUE/2;c.dep=null;c.decC=0;c.fant=0;c.att=0;MD.trafic.rouler(c,0);
   const autres=MD.trafic.v.filter(q=>q!==c);MD.trafic.v.length=0;MD.trafic.v.push(c);
-  const hx=Math.sin(c.ry), hz=Math.cos(c.ry), M=MDVH.citadine, x=c.x+hx*12, z=c.z+hz*12;
-  const g={id:'citadine',x,y:c.y,z,ry:c.ry+.12,ci:2,c:mdvhTeinte('citadine',2),col:mdvhObstacle(M,x,z,c.ry+.12),rl:0,laisse:true};MD.garees.push(g);
-  // Deux rectangles (centre, cap, demi-longueur, demi-largeur) se touchent-ils ? (les axes séparateurs)
+  const hx=Math.sin(c.ry), hz=Math.cos(c.ry), M=MDVH.bige, x=c.x+hx*14, z=c.z+hz*14;
+  const g={id:'bige',x,y:c.y,z,ry:c.ry+.12,ci:2,c:mdvhTeinte('bige',2),col:mdvhObstacle(M,x,z,c.ry+.12),rl:0,laisse:true};MD.garees.push(g);
   const rect=(x,z,ry,a,b)=>({x,z,u:[Math.sin(ry),Math.cos(ry)],v:[Math.cos(ry),-Math.sin(ry)],a,b});
   const touche=(P,Q)=>[P.u,P.v,Q.u,Q.v].every(ax=>{const pr=R=>Math.abs(R.u[0]*ax[0]+R.u[1]*ax[1])*R.a+Math.abs(R.v[0]*ax[0]+R.v[1]*ax[1])*R.b, d=Math.abs((Q.x-P.x)*ax[0]+(Q.z-P.z)*ax[1]);return d<pr(P)+pr(Q)});
   const Mc=MDVH[c.vh], r={arret:false,touche:0,passe:false,dec:0,retour:false,t:0};
-  for(let i=0;i<30*24;i++){MD.trafic.maj(1/30,MD.cam.position,null);
+  for(let i=0;i<30*26;i++){MD.trafic.maj(1/30,MD.cam.position,null);
     if(touche(rect(c.x,c.z,c.ry,Mc.L/2,mdvhDemiL(Mc)),rect(g.x,g.z,g.ry,M.L/2,mdvhDemiL(M))))r.touche++;
     if(c.vit<.2&&!c.dep)r.arret=true;r.dec=Math.max(r.dec,c.decC||0);
     const a2=(g.x-c.x)*Math.sin(c.ry)+(g.z-c.z)*Math.cos(c.ry);if(a2<-(Mc.L+M.L)/2-1&&!r.passe){r.passe=true;r.t=i/30}
     if(r.passe&&!c.dep&&!(c.decC)){r.retour=true;break}}
   MD.trafic.v.length=0;MD.trafic.v.push(c,...autres);MD.garees=MD.garees.filter(q=>q!==g);
   return r});
-ok(dep.arret&&dep.touche===0&&dep.passe&&dep.dec>1&&dep.retour,'un véhicule laissé sur la chaussée : la voiture s’arrête derrière, le double par la gauche (décalée de '+(dep.dec||0).toFixed(1)+' m, passé en '+(dep.t||0).toFixed(1)+' s) sans le toucher ('+dep.touche+'), puis revient dans sa voie');
-// Les bateaux : les vrais modèles (un superyacht par payout, des yachts, des voiliers ; au port, voiles affalées), dessinés
-// en instances, un pavillon chacun ; à quai comme au large, toute leur route est sur l'eau.
+ok(dep.arret&&dep.touche===0&&dep.passe&&dep.dec>1&&dep.retour,'une monture laissée sur la voie : le char s’arrête derrière, la double par la gauche (décalé de '+(dep.dec||0).toFixed(1)+' m, passé en '+(dep.t||0).toFixed(1)+' s) sans la toucher ('+dep.touche+'), puis revient dans sa voie');
+// Les navires de l'Antiquité, faits en code (une trière par payout, des galères qui rament, des marchands sous voile ; au
+// port, des galères et des barques), dessinés en instances, un pavillon chacun ; à quai comme au large, toute leur route
+// est sur l'eau ; les rames battent quand le navire avance.
 const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).length;
   const eau=(x,z)=>mdHaut(MD.W,x,z)<-1;
   const quaiKo=n.filter(N=>N.quai).filter(N=>{const B=MDB[N.n.userData.type],c=Math.cos(N.n.rotation.y),s=Math.sin(N.n.rotation.y),q=N.n.position;
     return [-1,-.5,0,.5,1].some(k=>!eau(q.x+s*B.L/2*k*.95,q.z+c*B.L/2*k*.95))}).length;
   const largeKo=n.filter(N=>!N.quai).filter(N=>{const ca=Math.cos(N.a),sa=Math.sin(N.a);for(let k=0;k<32;k++){const f=k/32*Math.PI*2,u=Math.cos(f)*N.ra,v=Math.sin(f)*N.rb;if(!eau(ca*(N.rc+u)-sa*v,sa*(N.rc+u)+ca*v))return true}return false}).length;
-  return {vrais:!!MDB,n:n.length,sy:n.filter(N=>N.n.userData.type==='Superyacht').length,att:Math.min(9,pay),inst:(MD.flotteI||[]).length,drap:MD.flotteDr?MD.flotteDr.liste.length:0,
-    quai:n.filter(N=>N.quai).length,affales:n.filter(N=>N.n.userData.type==='Voilier_amarre').length,voiles:n.filter(N=>N.voile).length,quaiKo,largeKo,
+  const rames=(MD.flotteI||[]).filter(e=>e.rame), bat=rames.reduce((s,e)=>{for(let i=0;i<e.im.count;i++)s=Math.max(s,e.rame.getX(i));return s},0);
+  return {vrais:!!MDB,n:n.length,sy:n.filter(N=>N.n.userData.type==='Triere').length,att:Math.min(9,pay),inst:(MD.flotteI||[]).length,drap:MD.flotteDr?MD.flotteDr.liste.length:0,
+    quai:n.filter(N=>N.quai).length,affales:n.filter(N=>N.quai&&N.n.userData.type==='Barque').length,galeres:n.filter(N=>N.quai&&N.n.userData.type==='Galere').length,voiles:n.filter(N=>N.voile).length,quaiKo,largeKo,
+    rames:rames.length,bat:bat,types:Object.keys(MDB).join(','),
     tri:Object.keys(MDB).map(k=>k+' '+MDB[k].prims.reduce((t,p)=>t+(p.geo.index?p.geo.index.count:p.geo.attributes.position.count)/3,0)).join(', ')}});
-ok(bat.vrais&&bat.sy===bat.att&&bat.affales>0&&bat.voiles>0&&bat.inst>=4&&bat.drap===bat.n,'les bateaux : '+bat.n+' (dont '+bat.sy+' superyachts pour '+bat.att+' payouts, '+bat.quai+' à quai dont '+bat.affales+' voiliers voiles affalées, '+bat.voiles+' voilier'+(bat.voiles>1?'s':'')+' sous voiles), '+bat.inst+' dessins en instances, '+bat.drap+' pavillons');
-ok(bat.quaiKo===0&&bat.largeKo===0,'tous les bateaux sont à flot, à quai comme sur toute leur route ('+bat.quaiKo+' / '+bat.largeKo+')');
+ok(bat.vrais&&/Triere/.test(bat.types)&&/Galere/.test(bat.types)&&/Marchand/.test(bat.types)&&/Barque/.test(bat.types),'les navires de l’Antiquité, faits en code ('+bat.types+')');
+ok(bat.sy===bat.att&&bat.affales>0&&bat.galeres>0&&bat.voiles>0&&bat.inst>=4&&bat.drap===bat.n,'la flotte : '+bat.n+' navires (dont '+bat.sy+' trières pour '+bat.att+' payouts, '+bat.quai+' à quai : '+bat.galeres+' galères et '+bat.affales+' barques, '+bat.voiles+' marchand'+(bat.voiles>1?'s':'')+' sous voile), '+bat.inst+' dessins en instances, '+bat.drap+' pavillons');
+ok(bat.rames>=3&&bat.bat>.3,'les rames battent au large (trois rangs pour une trière ; '+bat.rames+' dessins de rames, '+(bat.bat*100).toFixed(0)+' %)');
+ok(bat.quaiKo===0&&bat.largeKo===0,'tous les navires sont à flot, à quai comme sur toute leur route ('+bat.quaiKo+' / '+bat.largeKo+')');
 console.log('     modèles : '+bat.tri);
 const barre=await p.evaluate(()=>{mdMode('marche');
-  // Un yacht à quai, la proue vers le large.
+  // Une galère à quai, la proue vers le large.
   const auLarge=n=>Math.sin(n.n.rotation.y)*n.n.position.x+Math.cos(n.n.rotation.y)*n.n.position.z>0;
-  const N=MD.navires.find(n=>n.quai&&n.n.userData.type==='Yacht'&&auLarge(n))||MD.navires.find(n=>n.quai&&auLarge(n))||MD.navires.find(n=>n.quai);
+  const N=MD.navires.find(n=>n.quai&&n.n.userData.type==='Galere'&&auLarge(n))||MD.navires.find(n=>n.quai&&auLarge(n))||MD.navires.find(n=>n.quai);
   const q=N.n.position, d=mdBateauDim(N), c=Math.cos(N.n.rotation.y), s=Math.sin(N.n.rotation.y);
   // Depuis l'eau, le long de son flanc : l'invite, puis E.
   mdTeleporter(MD,q.x+c*(d.l/2+1.6),q.z-s*(d.l/2+1.6),0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;for(let i=0;i<3;i++)mdMarche(MD,1/30);
   const r={invite:MD.batProche===N};mdInteragir();const B=MD.barre;r.pris=!!B&&B.N===N;if(!B)return r;
   r.poste=+(MD.p.y-q.y).toFixed(2);r.hud=document.getElementById('md-vh').classList.contains('on');
+  // (seule sur l'eau le temps de l'essai : les autres navires vont et viennent au large, et selon l'heure l'un d'eux barrait
+  //  sa route ; qu'un autre navire l'arrête est vérifié à part, plus bas)
+  const tous=MD.navires;MD.navires=[N];
   const x0=B.x,z0=B.z;let pire=0,ko=0;
   const pas=(cle,n)=>{MD.cle=cle;for(let i=0;i<n;i++){mdPiloter(MD,1/30);
     for(const f of [[0,.5],[.5,0],[-.5,0],[0,-.5]]){const lx=f[0]*d.l,lz=f[1]*d.L,cc=Math.cos(B.ry),ss=Math.sin(B.ry),px=B.x+lx*cc+lz*ss,pz=B.z-lx*ss+lz*cc;const h=mdHaut(MD.W,px,pz);pire=Math.max(pire,h);if(mdSurPont(MD.W,px,pz))ko++}}};
-  pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;pire=-99;ko=0;
+  pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;
+  // (encore tout droit, le temps de dépasser le bout du ponton, puis la barre)
+  pas({av:true},240);pire=-99;ko=0;
   pas({av:true,g:true},180);r.vire=Math.abs(B.ry-N.amarre.ry)>.3;
   pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
-  r.fond=pire;r.pont=ko;r.g=mdBarreCode(MD);r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
+  MD.navires=tous;
+  const M=tous.find(n=>n!==N&&!n.quai&&!n.libre&&!n.distant);r.autre=M?mdBateauBloque(MD,B,M.n.position.x,M.n.position.z,B.ry):'';
+  r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0;r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
   pas({},300);r.nouds=document.getElementById('md-vh-v').textContent;
   mdBarreQuitter(MD,true);r.quitte=!MD.barre&&N.libre;r.apres=MD.p.nage?'nage':MD.p.pont?'ponton':'terre';
   return r});
-ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’un yacht à quai : E pour prendre la barre (debout au poste, à '+barre.poste+' m)');
-ok(barre.v>2&&barre.d>8&&barre.cabre,'les gaz : il prend de la vitesse et se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre le fait virer ('+(barre.vire?'oui':'non')+')');
-ok(barre.vire&&barre.fond<-2.6&&barre.pont===0,'il ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m) et ne passe sous aucun pont ('+barre.pont+')');
+ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’une galère à quai : E pour prendre la barre (debout au poste du timonier, à '+barre.poste+' m)');
+ok(barre.v>2&&barre.d>8&&barre.cabre&&barre.rame>.3,'les rameurs : elle prend de la vitesse, ses rames battent, elle se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre la fait virer ('+(barre.vire?'oui':'non')+')');
+ok(barre.vire&&barre.fond<-(barre.tirant+.2)&&barre.pont===0&&/autre navire/.test(barre.autre),'elle ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m pour '+(barre.tirant||0).toFixed(2)+' m de tirant d’eau), ne passe sous aucun pont ('+barre.pont+') ni dans un autre navire (« '+barre.autre+' »)');
 ok(/^b:\d+\.-?[\d.]+$/.test(barre.vu),'les autres te voient à la barre (g = « '+barre.vu+' »)');
-ok(barre.quitte,'on lâche la barre : le bateau reste où il est, on descend ('+barre.apres+')');
+ok(barre.quitte,'on lâche la barre : la galère reste où elle est, on descend ('+barre.apres+')');
 await p.evaluate(()=>{mdMode('marche');mdTeleporter(MD,0,36,Math.PI);MD.camYaw=0;MD.camPitch=.14;MD.camDist=9;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);
 await p.screenshot({path:S+'shots/monde-cite-'+W+'.png'});
 await p.evaluate(()=>{const il=MD.W.iles[1];const q=mdArrivee(MD,il);mdTeleporter(MD,q.x,q.z,q.ry);MD.camYaw=q.ry+Math.PI;MD.camPitch=.15;MD.camDist=8;for(let i=0;i<30;i++)mdMarche(MD,1/30)});await p.waitForTimeout(1500);
@@ -265,6 +298,13 @@ const sk=await p.evaluate(async()=>{mdSkinsOuvrir();for(let i=0;i<60&&!(MD.portr
   const libre=MD_SKINS.find(s=>s.ok(MD.F)&&s.id!=='recrue');mdSkinChoisir(libre.id);return {n,bl,img,choisi:MD.skin.id,attendu:libre.id,sauve:(getUserData().monde||{}).skin}});
 ok(sk.n===12&&sk.bl<12&&sk.choisi===sk.attendu&&sk.sauve===sk.attendu,'skins : '+sk.n+', '+(sk.n-sk.bl)+' débloqués, choix gardé ('+sk.choisi+')');
 ok(sk.img===12,'chaque skin a son portrait en 3D ('+sk.img+')');
+// Les héros : leurs attributs faits en code (Achille : casque à cimier, bouclier et lance ; Héraclès : la peau du lion ;
+// l'éphèbe : la couronne de laurier).
+const her=await p.evaluate(async()=>{const S=id=>MD_SKINS.find(s=>s.id===id);const a=mdPerso(S('serie10'),{corps:'h',teint:1}), h=mdPerso(S('chevalier'),{corps:'h',teint:2}), t=mdPerso(S('apprenti'),{corps:'h',teint:0});
+  for(let i=0;i<150&&!(a.reel&&h.reel&&t.reel);i++)await new Promise(r=>setTimeout(r,100));
+  const r={casque:!!a.getObjectByName('md-casque'),bouclier:!!a.getObjectByName('md-bouclier'),lion:!!h.getObjectByName('md-lion'),laurier:!!t.getObjectByName('md-laurier'),noms:MD_SKINS.map(s=>s.nom).join(', ')};
+  [a,h,t].forEach(o=>{try{mdPersoJeter(o)}catch(e){}});return r});
+ok(her.casque&&her.bouclier&&her.lion&&her.laurier,'les héros ont leurs attributs : casque, bouclier et lance, peau du lion, laurier ('+her.noms+')');
 await p.screenshot({path:S+'shots/monde-skins-'+W+'.png'});
 // Le corps et le teint : gardés, portés, et vus des autres (« skin.f2 »).
 const app=await p.evaluate(async()=>{mdTeintChoisir(2);mdCorpsChoisir('f');for(let i=0;i<60&&!(MD.moi.reel&&MD.moi.reel.anim.tpl.corps==='f');i++)await new Promise(r=>setTimeout(r,200));

@@ -2,7 +2,7 @@
    Le monde Minotor — le ciel, l'heure et le temps qu'il fait (outils/monde/).
    Le soleil et la lune sont à leur vraie place au-dessus de Paris, à l'heure de Paris (éphémérides simplifiées de
    l'Almanach : déclinaison, ascension droite, temps sidéral) ; le ciel est physique (diffusion de Rayleigh et de
-   Mie, three.js Sky) ; la nuit, les étoiles et la lune (sa phase est celle du jour), les fenêtres et les lampadaires
+   Mie, three.js Sky) ; la nuit, les étoiles et la lune (sa phase est celle du jour), les fenêtres et les braseros
    s'allument. Les nuages passent avec le vent ; la météo est celle de Paris (api/meteo : MET Norway) — pluie, neige,
    orage et éclairs, brouillard — et le sol se mouille. Réglages : « Heure de Paris » ou « Toujours le jour »,
    « Météo de Paris » ou un temps choisi (gardés dans localStorage jd-monde-ciel).
@@ -61,7 +61,7 @@ function mdCielInit(S){
   S.ciel2=C;
   // Le ciel physique.
   var sky=new T.Sky();sky.scale.setScalar(9000);sky.name='mdc-ciel';sc.add(sky);C.sky=sky;
-  // Le reflet du ciel (ce que reflètent les vitres, l'eau, la carrosserie ; la lumière d'ambiance de tout le monde) :
+  // Le reflet du ciel (ce que reflètent le marbre, l'eau, le bronze et l'or ; la lumière d'ambiance de tout le monde) :
   // le ciel au-dessus de l'horizon, voilé par les nuages, et dessous le sol (la mer, la ville) qui renvoie une part de la
   // lumière qu'il reçoit. Tout est dans un seul shader opaque : le reflet est encodé en RGBE, et un objet transparent y
   // écraserait l'exposant (des valeurs de 10^18, une scène toute blanche).
@@ -121,7 +121,7 @@ function mdCielInit(S){
   C.nuages=new T.Mesh(new T.PlaneGeometry(14000,14000,1,1),nm);C.nuages.rotation.x=-Math.PI/2;C.nuages.position.y=900;C.nuages.renderOrder=-1;C.nuages.frustumCulled=false;sc.add(C.nuages);
   // La pluie (des traits) et la neige (des flocons) : un volume autour de la caméra, animé par le shader.
   mdcPrecipitations(S,C);
-  // Les halos des lampadaires sur le sol et leurs lumières vues de loin.
+  // Les halos des braseros sur le sol et leurs lumières vues de loin.
   mdcLumieres(S,C);
   C.maj=0;C.envAlt=-9;C.envCouv=-1;
   C.nuitDir=new T.Vector3();C.cielHaut=mdcDir({alt:mdcRad(62),az:mdcRad(200)},new T.Vector3());
@@ -157,7 +157,7 @@ function mdcPrecipitations(S,C){
   // L'éclair : une ligne brisée, montrée un instant.
   C.foudre=new T.Line(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xE8EEFF,transparent:true,opacity:0}));C.foudre.frustumCulled=false;S.scene.add(C.foudre);
 }
-/* La nuit : un halo chaud au pied de chaque lampadaire (une tache additive sur le sol) et un point lumineux au loin. */
+/* La nuit : un halo chaud au pied de chaque brasero (une tache additive sur le sol) et un point lumineux au loin. */
 function mdcLumieres(S,C){
   var T=THREE, L=S.lumieres||[], n=L.length;if(!n)return;
   var cv=document.createElement('canvas');cv.width=cv.height=128;var x=cv.getContext('2d'), gr=x.createRadialGradient(64,64,0,64,64,64);
@@ -167,7 +167,7 @@ function mdcLumieres(S,C){
   var hm=new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-8});
   var g=new T.PlaneGeometry(12,12);g.rotateX(-Math.PI/2);
   var im=new T.InstancedMesh(g,hm,n), m4=new T.Matrix4();
-  L.forEach(function(l,i){m4.makeTranslation(l.x,l.y-4.18,l.z);im.setMatrixAt(i,m4)});
+  L.forEach(function(l,i){var k=l.halo||1;m4.makeScale(k,1,k).setPosition(l.x,l.sol!=null?l.sol:l.y-4.18,l.z);im.setMatrixAt(i,m4)});
   im.frustumCulled=false;im.renderOrder=2;S.scene.add(im);C.halos=im;C.halosM=hm;
   var pos=new Float32Array(n*3);L.forEach(function(l,i){pos[i*3]=l.x;pos[i*3+1]=l.y;pos[i*3+2]=l.z});
   var pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
@@ -177,14 +177,14 @@ function mdcLumieres(S,C){
     fragmentShader:'uniform float uOp;void main(){float d=1.-smoothstep(0.,.5,length(gl_PointCoord-.5));gl_FragColor=vec4(vec3(1.,.78,.5)*d*d*uOp,1.);}'}));
   C.points.frustumCulled=false;S.scene.add(C.points);
 }
-/* Les lampes vraies (la nuit) : les lampadaires les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
-   bon — le sol, les façades, les personnages, les voitures — et ton véhicule a ses phares. Une lampe passe d'un
-   lampadaire à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
+/* Les lampes vraies (la nuit) : les braseros les plus proches de toi (6, ou 4 sur un téléphone) éclairent pour de
+   bon — le sol, les façades, les personnages, les montures — et ta monture porte sa lanterne. Une lampe passe d'un
+   brasero à l'autre en s'éteignant puis en se rallumant (rien ne saute quand on avance). Elles n'existent que la
    nuit : ajouter ou retirer une lampe recompile les matières, une fois au crépuscule (et à l'aube). */
 function mdcLampesInit(S,C){
   var T=THREE, n=window.matchMedia&&matchMedia('(pointer:coarse)').matches?4:6;
   C.lampes=[];for(var i=0;i<n;i++){var l=new T.PointLight(0xFFC27E,0,19,1.5);l.castShadow=false;l.name='mdc-lampe';C.lampes.push({l:l,i:-1,k:0})}
-  C.phares=new T.SpotLight(0xFFF2DC,0,62,.5,.6,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
+  C.phares=new T.SpotLight(0xFFC27E,0,46,.62,.7,1.4);C.phares.castShadow=false;C.phares.name='mdc-phares';
   C.lampesOn=false;C.lampesT=0;C.lampesV=[];
 }
 function mdcLampesAllumer(S,C,on){
@@ -197,7 +197,7 @@ function mdcLampesMaj(S,C,dt){
   if(!C.lampesOn)return;
   var L=S.lumieres||[], nuit=MDV_U.uNuit.value, fx=S.p.x, fz=S.p.z, loin=false;
   if(S.mode==='ciel'&&S.ciel){fx=S.ciel.tx;fz=S.ciel.tz;loin=S.ciel.d>220}
-  // Les lampadaires voulus : les plus proches, à moins de 70 m (refait 4 fois par seconde).
+  // Les braseros voulus : les plus proches, à moins de 70 m (refait 4 fois par seconde).
   C.lampesT-=dt;
   if(C.lampesT<=0){C.lampesT=.25;var best=[];
     if(!loin)for(var i=0;i<L.length;i++){var dx=L[i].x-fx, dz=L[i].z-fz, d=dx*dx+dz*dz;if(d>4900)continue;
@@ -210,12 +210,12 @@ function mdcLampesMaj(S,C,dt){
     else{o.k=Math.max(0,o.k-dt*2.8);if(o.k===0){o.i=-1;for(var j=0;j<V.length;j++)if(!pris[V[j]]){o.i=V[j];pris[V[j]]=1;var q=L[o.i];o.l.position.set(q.x,q.y-.3,q.z);break}}}
     o.l.intensity=o.i>=0?o.k*o.k*2.6*nuit:0;
   });
-  // Les phares de ton véhicule.
+  // La lanterne de ta monture : une lumière chaude qui éclaire la voie devant toi.
   var Vh=S.vh&&S.vh.moi, ph=C.phares;
   if(Vh&&typeof MDVH!=='undefined'&&MDVH&&MDVH[Vh.id]){
-    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.L*.5-.1, haut=M.cat==='moto'?.95:.72;
+    var M=MDVH[Vh.id], hx=Math.sin(Vh.ry), hz=Math.cos(Vh.ry), av=M.cat==='char'?M.D.zA+.4:.5, haut=M.cat==='char'?1.7:2.1;
     ph.position.set(Vh.x+hx*av,Vh.y+haut,Vh.z+hz*av);ph.target.position.set(Vh.x+hx*(av+24),Vh.y-.6,Vh.z+hz*(av+24));
-    ph.angle=M.cat==='moto'?.42:.52;ph.intensity=9*nuit;
+    ph.angle=.62;ph.intensity=7*nuit;
   }else ph.intensity=0;
 }
 /* La météo de Paris (une fois à l'ouverture, puis toutes les 15 min). */
@@ -305,7 +305,7 @@ function mdcCalculer(S,dt,force){
   S.scene.fog.color.copy(fc);S.scene.fog.density=.00016+E.brume*.0016+E.couv*.0001+E.pluie*.0006+E.neige*.0012+(E.brume>.9?.005:0);
   C.hemi.groundColor.copy(fc).multiplyScalar(.6).lerp(C.solNuit,kNuit*.85);
   C.cielU.uCielNH.value.copy(nuitH).multiplyScalar(kNuit);C.cielU.uCielNZ.value.copy(nuitZ).multiplyScalar(kNuit);
-  // L'exposition : on voit encore la nuit (la lune, les lampadaires).
+  // L'exposition : on voit encore la nuit (la lune, les braseros).
   S.renderer.toneMappingExposure=.62+.9*mdLiss(.12,-.2,h)+.15*E.couv;
   // Les étoiles et la lune, la nuit (moins sous les nuages).
   C.etoilesU.uOp.value=mdLiss(-.02,-.16,h)*(1-E.couv*.95);
@@ -336,7 +336,6 @@ function mdcCalculer(S,dt,force){
     S.envRT=rt;var vieux=S.env;S.env=rt.texture;
     if(vieux&&vieux!==S.env)S.scene.traverse(function(o){var ms=o.material?(Array.isArray(o.material)?o.material:[o.material]):[];ms.forEach(function(m){if(m.envMap===vieux)m.envMap=S.env})});
     [MDV_MATS,MDR_MATS].forEach(function(M){if(M)for(var k in M){if(M[k]&&M[k].envMap===vieux)M[k].envMap=S.env}});
-    if(typeof MD_MATS!=='undefined'&&MD_MATS)for(var k2 in MD_MATS){if(MD_MATS[k2].envMap===vieux)MD_MATS[k2].envMap=S.env}
     if(typeof MDS_MAT!=='undefined'&&MDS_MAT&&MDS_MAT.envMap===vieux)MDS_MAT.envMap=S.env;
     if(typeof mdPersosEnv==='function')try{mdPersosEnv(S.env)}catch(_){}
     if(ancien)ancien.dispose();

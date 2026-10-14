@@ -17,8 +17,8 @@ var MD_ICO={
   danse:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
   cadenas:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>',fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>',
   maison:'<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>',
-  auto:'<path d="M5 17H3v-4l2.2-5.2A2 2 0 017 6.5h10a2 2 0 011.8 1.3L21 13v4h-2"/><path d="M3 13h18M9 17h6"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
-  moto:'<circle cx="5.5" cy="16.5" r="3.5"/><circle cx="18.5" cy="16.5" r="3.5"/><path d="M5.5 16.5l4-6h5l4 6M9.5 10.5L8 7H5.5M14.5 10.5l1.5-4h2.5"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
+  cheval:'<path d="M8.5 21v-4.6L5 14.2a1.3 1.3 0 01-.4-1.8L9.6 6.2 11 3l1.6 3.3c3.8 1.1 6.9 4.8 6.9 9.8V21"/><path d="M12.6 6.3c-.6 2.2-1.7 3.7-3.4 4.3"/><path d="M14 10.4h.01"/>',
+  char:'<circle cx="8" cy="15.5" r="5"/><path d="M8 10.5v10M3 15.5h10M4.5 12l7 7M11.5 12l-7 7"/><path d="M8 15.5l6-6h4.5M17 7.5l3 2"/>',pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'
 };
 function mdIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(MD_ICO[n]||'')+'</svg>'}
 /* Les crochets des modules du jeu (missions, empire, embellir, défis) : construit (avant la forêt et les instances),
@@ -43,12 +43,12 @@ function mdOuvrir(focus){
     // sinon il arrive dès qu'il est prêt et le bonhomme d'autrefois le remplace en attendant).
     var app=mdApparence(), sk=mdSkinChoisi();
     var pret=mdPersosCharger(app.corps).then(function(){mdPersoMats(app.corps,sk.p||{},app.teint);return mdPersoTexPrets()});
-    // La ville : les pièces des immeubles, les arbres, les voitures et leurs textures (le monde les attend 25 s au plus).
-    var ville=mdVilleCharger().then(function(){etape('Les immeubles sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
-    // Les bateaux (sans eux, les yachts dessinés d'autrefois).
-    var bateaux=mdBateauxCharger().catch(function(e){console.warn('bateaux :',e)});
-    // Les voitures et les motos (sans elles, celles du kit, qu'on ne conduit pas).
-    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('véhicules :',e)});
+    // La cité : les arbres et les textures des édifices (le monde les attend 25 s au plus).
+    var ville=mdVilleCharger().then(function(){etape('Les édifices sortent de terre…',40);return mdvPrecharger()}).catch(function(e){console.warn('ville :',e)});
+    // Les navires (faits en code, au moment de bâtir).
+    var bateaux=mdBateauxCharger();
+    // Les chevaux et les chars (sans eux, la cité est à pied).
+    var vehicules=mdVehiculesCharger().catch(function(e){console.warn('montures :',e)});
     return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules]),new Promise(function(ok){setTimeout(ok,25000)})]);
   }).then(function(){
     if(document.getElementById('md')!==el)return;
@@ -73,7 +73,6 @@ function mdFermer(vite){
     S.scene.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){if(m.map)m.map.dispose();if(m.normalMap)m.normalMap.dispose();m.dispose()})});
     if(S.env)S.env.dispose();
     S.renderer.dispose();if(S.renderer.forceContextLoss)S.renderer.forceContextLoss();
-    MD_MATS=null;MD_GEO=null;
     if(S.ciel2){clearTimeout(S.ciel2.tMeteo);if(S.ciel2.pm)S.ciel2.pm.dispose()}
     if(S.envRT)S.envRT.dispose();if(S.eauFonds)S.eauFonds.dispose();if(S.foret&&S.foret.portraits)S.foret.portraits.rt.dispose();
     MDV_MATS=null;MDR_MATS=null;MDS_MAT=null;
@@ -130,8 +129,8 @@ function mdConstruire(el,focus,etape){
   // La terre.
   S.sols=[];[W.hub].concat(W.iles).forEach(function(il){var m=mdSolMesh(W,il,S.env);sc.add(m);S.sols.push(m)});
   mdFondMer(S);
-  etape('Les architectes dessinent la ville…',64);
-  // La ville : les immeubles (tes comptes et ceux de la ville), la tour de chaque firme, le Trésor ; la rue et les ponts.
+  etape('Les architectes dessinent la cité…',64);
+  // La cité : les édifices (tes comptes et ceux de la cité), le temple de chaque firme, Cnossos et le Labyrinthe ; les voies et les ponts.
   mdVilleMats(S.env);mdRueMats(S.env);
   mdVilleBatir(S);
   S.vh={moi:null};S.garees=[];
@@ -139,17 +138,17 @@ function mdConstruire(el,focus,etape){
   mdQuai(S);
   // Le mémorial de chaque île où des comptes sont tombés, à l'angle de sa place.
   mdMemoriaux(S);
-  // Les couleurs de chaque firme : portiques, médaillons des ponts, bannières, totems de la Cité, mosaïques.
+  // Les couleurs de chaque firme : propylées, médaillons des ponts, bannières, stèles de Cnossos, mosaïques.
   if(typeof mdEnseignes==='function')try{mdEnseignes(S)}catch(e){console.warn('monde enseignes:',e)}
   etape('La nature reprend ses droits…',76);
   mdNaturePlanter(S);mdFeuilles(S);
   mdCrochets('construit',S);
-  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.autos=new MdAutos(S);mdPnjInit(S)}
+  S.foret=new MdForet(S);S.herbe=new MdHerbe(S);S.trafic=new MdTrafic(S);if(MDVH){S.montures=new MdMontures(S);mdPnjInit(S)}
   etape('La mer remplit les baies…',84);
   mdEau(S);
   mdCielLumieresPret(S);
   mdGrille(S);
-  etape('Les yachts quittent le port…',90);
+  etape('Les trières quittent le port…',90);
   mdFlotte(S);
   // Le personnage.
   S.moi=mdPerso(S.skin,S.app);sc.add(S.moi);
@@ -160,7 +159,7 @@ function mdConstruire(el,focus,etape){
   // chargement (sinon la première image gèlerait le jeu le temps de les compiler).
   mdcCalculer(S,0,true);
   S.inst.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.foret.maj({x:S.p.x,y:S.p.y,z:S.p.z},0,true);S.herbe.maj(S.p,true);
-  etape('Les lumières de la ville s’allument…',96);
+  etape('Les braseros s’allument…',96);
   setTimeout(function(){
     if(MD!==S)return;
     try{var w=el.clientWidth||innerWidth, h=el.clientHeight||innerHeight;r.setSize(w,h,false);S.cam.aspect=w/h;S.cam.updateProjectionMatrix();mdMarche(S,0);r.compile(sc,S.cam)}catch(e){console.warn('monde compile:',e)}
@@ -207,10 +206,10 @@ function mdArrivee(S,il){
 function mdDepart(S,focus){
   var W=S.W;
   if(focus&&focus.ile){var il=W.iles.find(function(i){return i.id===focus.ile});if(il)return mdArrivee(S,il)}
-  // Sur la place de la Cité du Trésor, face au Trésor.
+  // Sur l'agora de Cnossos, face au Labyrinthe.
   return {x:0,z:36,ry:Math.PI};
 }
-/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur la place du Trésor). */
+/* Le mémorial : un obélisque de granit noir poli, à l'angle de la place (ou sur l'agora de Cnossos). */
 function mdMemoriaux(S){
   var I=S.inst, m4=new THREE.Matrix4();
   (S.W.memoriaux||[]).forEach(function(m){
@@ -225,30 +224,30 @@ function mdMemoriaux(S){
     S.cols.push({x:x,z:z,r:1.6,h:7});
   });
 }
-/* La flotte : des yachts à quai le long des pontons de la marina, et d'autres qui croisent au large — chacun dans sa
-   baie, entre deux ponts (jamais dessous). Un yacht doré par payout récent. */
+/* La flotte : des galères et des barques à quai le long des pontons du port, et d'autres navires qui croisent au large —
+   chacun dans sa baie, entre deux ponts (jamais dessous). Une trière aux ornements d'or par payout récent. */
 function mdFlotte(S){
-  var T=THREE, flotte=new T.Group();flotte.name='md-flotte';S.scene.add(flotte);S.navires=[];
+  var T=THREE, flotte=new T.Group();flotte.name='md-flotte';S.scene.add(flotte);S.navires=[];if(!MDB)mdNaviresFaire(S);
   var W=S.W, U=W.hub.urb, nPay=(S.D.payouts||[]).length, dim=function(ty,L){var B=MDB&&MDB[ty];return B?{L:B.L,l:B.l}:{L:L,l:L/4.3}};
-  // La marina : le long de chaque ponton, un yacht d'un côté, un voilier aux voiles affalées de l'autre, à couple
-  // (le demi-ponton, un mètre de pare-battages, la demi-largeur du bateau).
+  // Le port : le long de chaque ponton, une galère d'un côté, une barque de l'autre, à couple (le demi-ponton, un mètre
+  // de défenses, la demi-largeur du navire, ses rames comprises).
   U.ports.forEach(function(p,i){
     var ox=Math.cos(p.a), oz=Math.sin(p.a), px=-oz, pz=ox;
     [-1,1].forEach(function(sg,k){if(i===2&&k===1)return;
-      var ty=(i+k)%2?'Voilier_amarre':'Yacht', L0=18+((i+k)%3)*5, d=dim(ty,L0), y=mdBateau(flotte,ty,L0,false), r=p.r+(k?33-d.L/2:2.5+d.L/2), lat=1.5+.8+d.l/2;
+      var ty=(i+k)%2?'Barque':'Galere', L0=18+((i+k)%3)*5, d=dim(ty,L0), y=mdBateau(flotte,ty,L0,false), r=p.r+(k?33-d.L/2:2.5+d.L/2), lat=1.5+.8+d.l/2;
       y.position.set(ox*r+px*sg*lat,0,oz*r+pz*sg*lat);y.rotation.y=Math.atan2(ox,oz)+(sg>0?Math.PI:0);
-      S.navires.push({n:y,quai:true,ph:i*1.7+k,L0:L0,amarre:{x:y.position.x,z:y.position.z,ry:y.rotation.y}})});
+      S.navires.push({n:y,quai:true,ph:i*1.7+k,L0:L0,amarre:{x:y.position.x,z:y.position.z,ry:y.rotation.y}});y.userData.N=S.navires[S.navires.length-1]});
   });
-  // Au large : un superyacht par payout (9 au plus), puis des yachts et des voiliers sous voiles ; chacun décrit sa
-  // boucle dans la baie entre deux ponts (une baie par bateau), assez large pour sa longueur.
+  // Au large : une trière par payout (9 au plus), puis des galères qui rament et des marchands sous voile ; chacun décrit
+  // sa boucle dans la baie entre deux ponts (une baie par navire), assez large pour sa longueur.
   var N=W.iles.length, dA=Math.PI*2/N, nP=Math.min(9,nPay), tot=Math.min(N,nP+5), voileK=0;
   for(var k=0;k<tot;k++){
-    var or=k<nP, ty=or?'Superyacht':((k-nP)%2?'Voilier':'Yacht'), L0=or?36:22+(k%3)*5, d=dim(ty,L0), voile=ty==='Voilier'&&!!MDB;
+    var or=k<nP, ty=or?'Triere':((k-nP)%2?'Marchand':'Galere'), L0=or?36:22+(k%3)*5, d=dim(ty,L0), voile=ty==='Marchand';
     var sect=(k*5+2)%N, a=U.radiales[sect]+dA/2, rc=(MD_HUB_R+MD_ANNEAU-MD_ILE_R)/2+((k*37)%30)-15, lib=rc*Math.sin(dA/2)-d.L*.45-8;
     var n2=mdBateau(flotte,ty,L0,or);
-    S.navires.push({n:n2,L0:L0,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.15+(voileK++%3)*.03:0});
+    S.navires.push({n:n2,L0:L0,a:a,rc:rc,ra:Math.max(18,d.L*.9+(k%3)*6),rb:Math.max(14,Math.min(lib,d.L*.8+6)),ph:k*1.3,v:(k%2?1:-1)*(voile?.6:1)*(.035+(k%3)*.008)*Math.min(1,26/d.L),or:or,voile:voile,gite:voile?.09+(voileK++%3)*.02:0});n2.userData.N=S.navires[S.navires.length-1];
   }
-  if(MDB)mdFlotteInstances(S,flotte);
+  mdFlotteInstances(S,flotte);
 }
 /* La grille des obstacles (cercles et rectangles orientés), pour des collisions rapides. */
 function mdGrille(S){
@@ -280,16 +279,16 @@ function mdInterfaceHTML(S){
   var N=S.niv, sk=S.skin;
   var iles=S.W.iles.map(function(il,i){
     var nb=il.nbComptes||0;
-    return '<button type="button" class="md-ile" onclick="mdAllerIle('+i+')">'+(typeof fLogo==='function'?fLogo(il.nom,'md-lg'):'')+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':''):'à conquérir')+'</em></span></button>';
+    return '<button type="button" class="md-ile" onclick="mdAllerIle('+i+')">'+(typeof fLogo==='function'?fLogo(il.nom,'md-lg'):'')+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' édifice'+(nb>1?'s':''):'à conquérir')+'</em></span></button>';
   }).join('');
   return '<div class="md-labs"></div>'
     +'<div class="md-haut">'
-      +'<div class="md-titre"><span class="md-sceau" aria-hidden="true"></span><div><b>Le monde Minotor</b><span id="md-zone">La Cité du Trésor</span></div></div>'
+      +'<div class="md-titre"><span class="md-sceau" aria-hidden="true"></span><div><b>Le monde Minotor</b><span id="md-zone">Cnossos</span></div></div>'
       +'<div class="md-actions">'
         +'<div class="md-rail" role="tablist"><button type="button" id="md-b-marche" class="on" onclick="mdMode(\'marche\')">'+mdIco('marche')+'<span>Marcher</span></button>'
           +'<button type="button" id="md-b-ciel" onclick="mdMode(\'ciel\')">'+mdIco('ciel')+'<span>Vue du ciel</span></button></div>'
         +'<button type="button" class="md-ciel-b" id="md-ciel" onclick="mdCielOuvrir()" data-tip="Le ciel"></button>'
-        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes véhicules">'+mdIco('auto')+'</button>':'')
+        +(MDVH?'<button type="button" class="md-rond" id="md-b-vh" onclick="mdVehiculesOuvrir()" data-tip="Mes montures">'+mdIco('cheval')+'</button>':'')
         +'<button type="button" class="md-rond" id="md-b-joueurs" onclick="mdJoueursOuvrir()" data-tip="Les traders dans le monde">'+mdIco('joueurs')+'<i id="md-nb-j">1</i></button>'
         +'<button type="button" class="md-rond" id="md-b-aide" onclick="mdAideBascule()" data-tip="Les commandes">'+mdIco('aide')+'</button>'
         +'<button type="button" class="md-rond" id="md-b-plein" onclick="mdPlein()" data-tip="Plein écran">'+mdIco('plein')+'</button>'
@@ -300,16 +299,14 @@ function mdInterfaceHTML(S){
     +'<div class="md-gestes" id="md-gestes"><button type="button" onclick="mdGeste(\'salut\')" data-tip="Saluer (1)">'+mdIco('salut')+'</button><button type="button" onclick="mdGeste(\'bravo\')" data-tip="Bravo (2)">'+mdIco('bravo')+'</button><button type="button" onclick="mdGeste(\'danse\')" data-tip="Danser (3)">'+mdIco('danse')+'</button></div>'
     +'<div class="md-invite" id="md-invite"></div>'
     +'<div class="md-mini"><canvas id="md-mini" width="220" height="220"></canvas></div>'
-    +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
+    +'<div class="md-iles" id="md-iles"><button type="button" class="md-ile tr" onclick="mdAllerTresor()"><span class="md-ile-or" aria-hidden="true"></span><span><b>Cnossos</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts</em></span></button>'+iles+'</div>'
     +'<div class="md-aide" id="md-aide"><b>Les commandes</b>'
       +'<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches · marcher</div><div><kbd>Maj</kbd> · courir</div><div><kbd>Espace</kbd> · sauter</div>'
-      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, prendre le volant ou la barre, descendre</div><div>Au volant : <kbd>Z</kbd><kbd>S</kbd> · <kbd>Q</kbd><kbd>D</kbd> · <kbd>Espace</kbd> frein à main</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
+      +'<div>Glisser · regarder autour · molette · rapprocher</div><div><kbd>E</kbd> · ouvrir le compte devant toi, monter à cheval, mener un char, prendre la barre, descendre</div><div>À cheval ou en char : <kbd>Z</kbd><kbd>S</kbd> presser, retenir · <kbd>Q</kbd><kbd>D</kbd> tourner · <kbd>Maj</kbd> au galop · <kbd>Espace</kbd> halte</div><div>À la barre : <kbd>Z</kbd><kbd>S</kbd> gaz · <kbd>Q</kbd><kbd>D</kbd> barre · <kbd>Maj</kbd> pleine puissance</div><div>Dans l’eau : entre depuis une plage ou saute d’un ponton · <kbd>Maj</kbd> nager plus vite</div><div><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> · saluer, bravo, danser</div><div><kbd>C</kbd> · vue du ciel · <kbd>Échap</kbd> · quitter</div>'
       // Les crédits (les bateaux sont sous licence CC BY 4.0 : titre, auteur, source, licence ; modifiés pour le jeu).
-      +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0). Bateaux : <a href="https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3" target="_blank" rel="noopener">« Yacht »</a> et '
-        +'<a href="https://sketchfab.com/3d-models/sailboat-76d0b1e24be14d2f9a524bfce3001aeb" target="_blank" rel="noopener">« Sailboat »</a> de Sergei, '
-        +'<a href="https://sketchfab.com/3d-models/yate-38cd0b9138c64c4fa5fb125c5f6796f6" target="_blank" rel="noopener">« Yate »</a> de vicente betoret ferrero, '
-        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifiés. '
-        +'Voitures : douze modèles de <a href="https://sketchfab.com/DanielZhabotinsky" target="_blank" rel="noopener">Daniel Zhabotinsky</a> ; motos : Julio Cesar, Hurricane et dgeraci (Sketchfab, CC BY 4.0, modifiés : '
+      +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0) ; la cité, les chars et les navires sont faits par le jeu. '
+        +'Le cheval : <a href="https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977" target="_blank" rel="noopener">« Horse »</a> de Nicole Harris (Sketchfab, '
+        +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifié : allégé, sans ses animations, animé par le jeu ; '
         +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
@@ -320,7 +317,7 @@ function mdPseudo(){
 }
 function mdBienvenue(S){
   var inv=document.getElementById('md-invite');if(!inv)return;
-  inv.innerHTML='<b>Bienvenue dans la Cité du Trésor</b><span>Chaque île est le quartier d’une prop firm : sa tour, ses rues, et tes comptes devenus immeubles. Prends un pont pour aller les voir.</span>';
+  inv.innerHTML='<b>Bienvenue à Cnossos</b><span>Au centre, le Labyrinthe et son Minotaure de bronze. Chaque île est la cité d’une prop firm : son temple, ses rues, et tes comptes devenus édifices. Prends un pont pour aller les voir.</span>';
   inv.classList.add('on','info');
   setTimeout(function(){if(inv.classList.contains('info'))inv.classList.remove('on','info')},6500);
 }
@@ -335,7 +332,7 @@ function mdEtiquettes(S){
     var lg=typeof fLogo==='function'?fLogo(il.nom,'md-lab-lg'):'';
     add({x:U.cx,y:U.placeH+(il.tour?il.tour.H+10:40),z:U.cz,prio:3,dmax:2600,dmin:0,cls:'ile'+(lg?' lg':''),html:lg+'<span><b>'+mdE(il.nom)+'</b><em>'+(nb?nb+' bâtiment'+(nb>1?'s':'')+' à toi':'Terre à conquérir')+'</em></span>'});
   });
-  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>La Cité du Trésor</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
+  add({x:0,y:(S.tresorH||40)+10,z:0,prio:4,dmax:3000,cls:'ile tresor',html:'<b>Cnossos</b><em>'+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts dans ton trésor</em>'});
   (S.W.memoriaux||[]).forEach(function(m){add({x:m.x,y:m.y+7.6,z:m.z,prio:1,dmax:60,cls:'bat r memo',html:'<b>Le mémorial</b><em>'+m.n+' compte'+(m.n>1?'s':'')+' tombé'+(m.n>1?'s':'')+(m.deblaye?' · '+m.deblaye+' ruine'+(m.deblaye>1?'s':'')+' déblayée'+(m.deblaye>1?'s':''):'')+'</em>'})});
   var etat={'c-actif':['Challenge en cours',''],'c-valide':['Challenge validé','v'],'c-crame':['Cramé','r'],'f-actif':['Financé','v'],'f-payout':['Financé · payé','v'],'f-crame':['Cramé','r']};
   S.batis.forEach(function(b){
@@ -435,7 +432,7 @@ function mdMode(m){
   S.mode=m;S.el.classList.toggle('ciel',m==='ciel');
   ['marche','ciel'].forEach(function(k){var b=document.getElementById('md-b-'+k);if(b)b.classList.toggle('on',k===m)});
   S.proche=null;S.vhProche=null;S.batProche=null;mdInvite(S,null);
-  // En vue du ciel, ton véhicule (ou ton bateau) s'arrête où il est (tu le retrouves en redescendant).
+  // En vue du ciel, ta monture (ou ton bateau) s'arrête où elle est (tu la retrouves en redescendant).
   if(S.vh&&S.vh.moi)S.vh.moi.v=0;if(S.barre){S.barre.v=0;S.barre.w=0;S.barre.vl=0}
   if(m==='ciel'){S.ciel.tx=S.p.x;S.ciel.tz=S.p.z;S.ciel.d=Math.max(S.ciel.d,420);S.cle={}}
   else S.vol=null;
@@ -454,13 +451,13 @@ function mdAllerIle(i){
   var S=MD;if(!S)return;var il=S.W.iles[i];if(!il)return;
   if(S.mode==='marche'){var q=mdArrivee(S,il);mdTeleporter(S,q.x,q.z,q.ry);return}
   S.vol={tx:il.urb.cx,tz:il.urb.cz,d:300,pitch:.72,yaw:il.vers+Math.PI/2};
-  mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' bâtiment'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
+  mdInvite(S,'<b>'+mdE(il.nom)+'</b><span>'+(il.nbComptes?il.nbComptes+' édifice'+(il.nbComptes>1?'s':'')+' à toi':'Pas encore de compte ici')+'</span><button type="button" class="md-btn" onclick="mdDescendre('+i+')">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdAllerTresor(){
   var S=MD;if(!S)return;
   if(S.mode==='marche'){mdTeleporter(S,0,38,Math.PI);return}
   S.vol={tx:0,tz:0,d:300,pitch:.8,yaw:S.ciel.yaw};
-  mdInvite(S,'<b>La Cité du Trésor</b><span>Le temple garde '+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts.</span><button type="button" class="md-btn" onclick="mdDescendre(-1)">'+mdIco('marche')+'Marcher ici</button>');
+  mdInvite(S,'<b>Cnossos</b><span>Le Minotaure garde '+mdM(S.D.payouts.reduce(function(s,p){return s+p.montant},0))+' de payouts.</span><button type="button" class="md-btn" onclick="mdDescendre(-1)">'+mdIco('marche')+'Marcher ici</button>');
 }
 function mdDescendre(i){
   var S=MD;if(!S)return;
@@ -469,7 +466,7 @@ function mdDescendre(i){
   mdMode('marche');mdInvite(S,null);
 }
 function mdTeleporter(S,x,z,ry){
-  // Au volant : le véhicule reste garé là où il est, on part à pied (à la barre : le bateau reste où il est).
+  // En selle : la monture reste là où elle est, on part à pied (à la barre : le bateau reste où il est).
   if(S.vh&&S.vh.moi)mdvhSortir(S,true);
   if(S.barre)mdBarreQuitter(S,true);
   S.p.nage=false;S.p.mouille=false;
@@ -487,7 +484,7 @@ function mdOuvrirCompte(b){
 /* ── Chaque image ── */
 function mdFrame(S,dt){
   var T=THREE, W=S.W, P=S.p, t=S.t;
-  // Les yachts : à quai ils tanguent ; au large ils décrivent une boucle dans leur baie.
+  // Les navires : à quai ils tanguent ; au large ils décrivent une boucle dans leur baie.
   var calme=mdCalme();
   S.navires.forEach(function(N){
     var n=N.n;
@@ -498,7 +495,7 @@ function mdFrame(S,dt){
     var x=ca*(N.rc+u)-sa*v, z=sa*(N.rc+u)+ca*v;
     var du=-Math.sin(N.ph)*N.ra*Math.sign(N.v), dv=Math.cos(N.ph)*N.rb*Math.sign(N.v), dx=ca*du-sa*dv, dz=sa*du+ca*dv;
     n.position.set(x,Math.sin(t*1.2+N.rc)*.08,z);n.rotation.y=Math.atan2(dx,dz);
-    // Un voilier gîte sous le vent ; un yacht roule à peine.
+    // Un marchand gîte sous le vent ; une galère qui rame roule à peine.
     n.rotation.z=N.voile?(N.gite+.035*Math.sin(t*.4+N.rc))*Math.sign(N.v):Math.sin(t*.8+N.rc)*.02+.03*Math.sign(N.v);n.rotation.x=Math.sin(t*1.05+N.rc)*.012-.012;
   });
   mdBateauxLibres(S,dt);
@@ -507,7 +504,7 @@ function mdFrame(S,dt){
   else mdCielFrame(S,dt);
   mdFlotteSync(S);
   mdRondsMaj(S,dt);
-  // Le personnage et son geste (au volant assis, à la barre debout, dans l'eau il nage).
+  // Le personnage et son geste (en selle assis, debout dans un char ou à la barre, dans l'eau il nage).
   if(S.geste&&t>S.gesteT)S.geste=null;
   S.moi.position.set(P.x,P.y,P.z);if(!auVolant&&!aLaBarre)S.moi.rotation.y=P.ry;
   mdAnimer(S.moi,dt,P.v,!P.sol,auVolant?mdvhGeste(S.vh.moi.id):aLaBarre?'barre':P.nage?mdNageCode(S):S.geste,t);
@@ -515,14 +512,14 @@ function mdFrame(S,dt){
   // Le ciel, l'heure, la pluie ; la mer suit le vent.
   var cp=S.cam.position;
   mdCielMaj(S,dt,cp);mdEauMaj(S);
-  // Les détails proches de la caméra : immeubles en pièces, arbres, herbe.
+  // Les détails proches de la caméra : édifices en pièces, arbres, herbe.
   var foc=S.mode==='marche'?new T.Vector3(P.x,P.y,P.z):new T.Vector3(S.ciel.tx,0,S.ciel.tz);
   var ref=S.mode==='marche'?cp:{x:S.ciel.tx,y:cp.y,z:S.ciel.tz};
   if(S.inst)S.inst.maj(ref,dt);
   if(S.foret)S.foret.maj(cp,dt);
   if(S.herbe&&S.mode==='marche')S.herbe.maj(P);
   if(S.trafic)S.trafic.maj(dt,cp,S.mode==='marche'?P:null);
-  if(S.autos)mdvhFrame(S,dt);
+  if(S.montures)mdvhFrame(S,dt);
   if(S.pnj)mdPnjFrame(S,dt);
   // Le soleil (ou la lune) suit le joueur : des ombres nettes là où l'on regarde.
   var L=(S.ciel2&&S.ciel2.lumiere)||new T.Vector3(.4,.8,.3), Ld=L.y<.08?new T.Vector3(L.x,.08,L.z).normalize():L;
@@ -599,25 +596,25 @@ function mdMarche(S,dt){
   // La caméra : derrière et au-dessus, rapprochée si un relief s'interpose.
   mdCamSuivre(S,dt,P.x,P.y+(P.nage?1.25:1.55),P.z,S.camDist,S.camPitch);
   // Où es-tu ? Et quel bâtiment est devant toi ?
-  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'La Cité du Trésor':il.nom):'En mer';
+  var il=mdIleDe(W,P.x,P.z), z0=il?(il.hub?'Cnossos':il.nom):'En mer';
   if(mdSurPont(W,P.x,P.z))z0='Sur le pont'+(il&&!il.hub?' de '+il.nom:'');
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
-  // Une voiture ou une moto garée juste à côté : on peut la conduire (elle passe avant la fiche d'un immeuble).
+  // Un cheval attaché ou un char attelé juste à côté : on peut le prendre (il passe avant la fiche d'un édifice).
   var gv=MDVH&&S.garees&&!dansEau?mdvhProche(S):null;
   if(gv!==S.vhProche){S.vhProche=gv;S.proche=gv?null:undefined;if(gv)mdvhInvite(S,gv)}
   if(gv)return;
   // Un bateau à quai (ou laissé au large) juste à côté : on peut prendre la barre.
   var bp=mdBateauProche(S);
-  if(bp!==S.batProche){S.batProche=bp;S.proche=bp?null:undefined;if(bp)mdBateauInvite(S,bp);else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
+  if(bp!==S.batProche){S.batProche=bp;S.proche=bp?null:undefined;if(bp)mdBateauInvite(S,bp);else{var mie=document.getElementById('md-invite');if(mie&&!mie.classList.contains('info'))mdInvite(S,null)}}
   if(bp)return;
   if(dansEau){if(S.proche){S.proche=null;mdInvite(S,null)}return}
   var proche=null, dmin=11;
   S.batis.forEach(function(b){var d=Math.hypot(b.x-P.x,b.z-P.z);if(d<dmin){dmin=d;proche=b}});
   if(proche!==S.proche){S.proche=proche;
     if(proche)mdInvite(S,'<b>'+mdE(proche.c.nom)+'</b><span>'+mdE(proche.c.f||'')+'</span><button type="button" class="md-btn" onclick="mdInteragir()"><kbd>E</kbd>Ouvrir la fiche</button>');
-    else if(!document.getElementById('md-invite').classList.contains('info'))mdInvite(S,null)}
+    else{var mie=document.getElementById('md-invite');if(mie&&!mie.classList.contains('info'))mdInvite(S,null)}}
 }
-/* La caméra qui suit (à pied comme au volant) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
+/* La caméra qui suit (à pied comme en selle) : derrière et au-dessus de la cible, rapprochée si un relief s'interpose. */
 function mdCamSuivre(S,dt,tx,ty,tz,dist,pitch){
   var T=THREE, W=S.W;
   // Un mur ou une colline derrière : la caméra monte d'abord (vue plongeante), et ne se rapproche qu'en dernier.
@@ -645,12 +642,12 @@ function mdCielFrame(S,dt){
   var x=C.tx+Math.sin(C.yaw)*cy*C.d, z=C.tz+Math.cos(C.yaw)*cy*C.d, y=Math.sin(C.pitch)*C.d+10;
   y=Math.max(y,mdHaut(S.W,x,z)+8);
   S.cam.position.set(x,y,z);S.cam.lookAt(C.tx,6,C.tz);
-  var il=mdIleDe(S.W,C.tx,C.tz), z0=il?(il.hub?'La Cité du Trésor':il.nom):'L’archipel';
+  var il=mdIleDe(S.W,C.tx,C.tz), z0=il?(il.hub?'Cnossos':il.nom):'L’archipel';
   if(C.d>600)z0='L’archipel';
   if(z0!==S.zone){S.zone=z0;var ze=document.getElementById('md-zone');if(ze)ze.textContent=z0}
 }
 
-/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes immeubles. ── */
+/* ── La mini-carte : la mer, les îles, les îlots et les rues, les ponts, tes édifices. ── */
 function mdMinimapPrep(S){
   var cv=document.getElementById('md-mini');if(!cv)return;
   var N=cv.width, k=N/(MD_ANNEAU*2+MD_ILE_R*2.7), off=document.createElement('canvas');off.width=off.height=N;var x=off.getContext('2d');
@@ -776,7 +773,7 @@ function mdJoueursOuvrir(){
   var L=Object.keys(S.autres||{}).map(function(u){return S.autres[u]}).filter(function(o){return o.vu});
   var p=document.getElementById('md-pan');
   p.innerHTML='<header><div><b>Les traders dans le monde</b><em>'+(L.length?L.length+' autre'+(L.length>1?'s':'')+' en ce moment':'Personne d’autre pour l’instant')+'</em></div><button type="button" class="md-rond" onclick="mdPanFermer()" aria-label="Fermer">'+mdIco('fermer')+'</button></header>'
-    +(L.length?'<div class="md-js">'+L.map(function(o){var il=mdIleDe(S.W,o.x,o.z);return '<button type="button" class="md-j" onclick="mdRejoindre(\''+o.uid+'\')"><span class="md-j-a" style="background:#'+('000000'+(mdSkin(o.s).look.haut).toString(16)).slice(-6)+'"></span><span><b>'+mdE(o.p)+'</b><em>'+mdE(mdSkin(o.s).nom)+' · '+(il?(il.hub?'Cité du Trésor':il.nom):'en mer')+'</em></span>'+mdIco('pin')+'</button>'}).join('')+'</div>'
+    +(L.length?'<div class="md-js">'+L.map(function(o){var il=mdIleDe(S.W,o.x,o.z);return '<button type="button" class="md-j" onclick="mdRejoindre(\''+o.uid+'\')"><span class="md-j-a" style="background:#'+('000000'+(mdSkin(o.s).look.haut).toString(16)).slice(-6)+'"></span><span><b>'+mdE(o.p)+'</b><em>'+mdE(mdSkin(o.s).nom)+' · '+(il?(il.hub?'Cnossos':il.nom):'en mer')+'</em></span>'+mdIco('pin')+'</button>'}).join('')+'</div>'
       :'<p class="md-vide">Quand d’autres traders entrent dans le monde, ils apparaissent ici et tu peux les rejoindre.</p>')
     +(S.reseauKo?'<p class="md-vide">La salle commune n’est pas encore ouverte : les autres traders apparaîtront dès qu’elle le sera.</p>':'');
   p.classList.add('on');

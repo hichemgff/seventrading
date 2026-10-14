@@ -1,25 +1,20 @@
-# Le monde Minotor — fabrique le décor de la ville (3d/ville/) à partir de kits CC0.
+# Le monde Minotor — fabrique la nature du décor (3d/ville/nature.glb) et ses textures, à partir de kits CC0. La cité
+# antique, elle, est faite en code (outils/monde/monde-ville.js) ; ses textures se fabriquent avec outils/monde/antique/.
 #
 # Sources (CC0 1.0, à télécharger à part, voir LISEZMOI.md) :
-#   Downtown City MegaKit [Standard] (Quaternius)  — pièces modulaires d'immeubles (murs, fenêtres, vitrines, portes,
-#                                                    colonnes d'angle, corniches, toits), mobilier urbain
 #   Stylized Nature MegaKit [Standard] (Quaternius) — arbres, pins, buissons, fleurs, herbes, rochers
-#   Poly Haven (textures CC0)                       — pelouse, colline, sable, roche, asphalte, trottoir, dalles
-#   LowPoly Cars « Realistic Car Pack » (Quaternius) — berlines, SUV, sportives, taxi (OBJ)
-#   LowPoly Modular Street Pack (Quaternius)         — lampadaires parisiens, feux tricolores, panneaux (OBJ)
+#   Poly Haven (textures CC0)                       — pelouse, colline, sable, roche, dalles de marbre
 #
 # Sortie (avant compression par compresser.mjs) :
-#   ville.glb   : une pièce = un nœud, ses primitives nommées par matière (brique, pierre, metal, verre, interieur…)
-#   nature.glb  : idem pour la végétation et les rochers
-#   rue.glb     : les voitures (longueur le long de +z, posées sur y = 0) et le mobilier de la rue (à l'échelle réelle)
+#   nature.glb  : une pièce = un nœud, ses primitives nommées par matière (écorce, feuilles, aiguilles…)
 #   tx/*        : les textures réduites (JPEG ; WebP avec transparence pour le feuillage)
 #
-#   python3 -I construire.py <Downtown glTF> <Nature glTF> <Nature Textures> <Poly Haven> <sortie> <Voitures OBJ> <Rue OBJ>
+#   python3 -I construire.py <Nature glTF> <Nature Textures> <Poly Haven> <sortie>
 import json,struct,os,sys
 import numpy as np
 from PIL import Image
 
-VILLE,NAT,NATX,PH,OUT,AUTOS,RUE=sys.argv[1:8]
+NAT,NATX,PH,OUT=sys.argv[1:5]
 os.makedirs(OUT+'/tx',exist_ok=True)
 CT={5126:np.float32,5123:np.uint16,5121:np.uint8,5125:np.uint32,5122:np.int16,5120:np.int8}
 NC={'SCALAR':1,'VEC2':2,'VEC3':3,'VEC4':4,'MAT4':16}
@@ -92,26 +87,6 @@ class Ecrivain:
         out=struct.pack('<III',0x46546C67,2,12+8+len(j)+8+len(s.bin))+struct.pack('<II',len(j),0x4E4F534A)+j+struct.pack('<II',len(s.bin),0x004E4942)+bytes(s.bin)
         open(path,'wb').write(out);return len(out)
 
-# ── La ville ──
-PIECES_VILLE=['Brick_Window_Trim_Single','Brick_Window_Square_Single','Brick_Window_Trim','Trim_Window','Metal_Window_Half','Metal_FullWindow',
-  'Brick_Plain_3','Trim_Plain_3','Metal_Plain_3','Brick_TopTrim','Brick_BottomTrim','Brick_Ornament_Horizontal',
-  'Trim_FirstFloor_Window_001','Trim_FirstFloor_Wall','Metal_FirstFloor_Window','Metal_FirstFloor_Wall','DoorFrame_Trim','DoorFrame_Metal_Single','DoorFrame_Wooden','Door_1','Door_2','Door_3',
-  'Brick_CornerColumn_Bottom','Brick_CornerColumn_Center','Brick_CornerColumn_Top','Brick_CornerColumn_Cap','Trim_Column_Bottom','Trim_Column_Center','Trim_Column_Top',
-  'Metal_Column_Bottom','Metal_Column_Center','Metal_Column_Top',
-  'Cornice_Trim_Center','Cornice_Trim_L','Cornice_Trim_R','Cornice_Brick_Center','Cornice_Brick_L','Cornice_Brick_R','Cornice_Metal_Center','Cornice_Metal_L','Cornice_Metal_R',
-  'Roof_4x4','Roof_Slate_Center','Roof_Slate_Corner','Roof_Slate_Window_1','Roof_SlateCornice_Center','Roof_SlateCornice_Corner','Roof_SlateCornice_Window_1',
-  'Prop_ACUnit','Prop_Bollard','Prop_Planter_Single','Sidewalk_Planter','Stairs_Entrance_Concrete','Entrance_Concrete_2x1','Prop_ManholeCover','Trim_Wall_Guard','Stairs_Rails_Metal_Straight_1']
-MAT_VILLE={'MI_RedBrick':'brique','MI_RedBrick_Pale':'brique_pale','MI_InteriorWall':'mur_int','MI_Trim':'pierre','MI_Trim_Dark':'pierre_sombre','MI_Trim_Green':'pierre_verte',
-  'MI_Trim_MetalConcrete':'metal','MI_Glass':'verre','MI_Roof_Slate':'ardoise','MI_Asphalt':'asphalte','MI_Concrete':'beton','MI_Ornaments':'ornements','MI_Dirt':'terre',
-  'MI_InteriorFloor':None,'MI_InteriorRoof':None}
-def mat_ville(m):
-    if m.startswith('MI_FakeInterior'):return 'interieur'
-    return MAT_VILLE.get(m,'pierre')
-E=Ecrivain();tri=0
-for p in PIECES_VILLE:
-    prims=lire_piece(os.path.join(VILLE,p+'.gltf'),mat_ville);E.piece(p,prims);tri+=sum(len(v[3])//3 for v in prims.values())
-print('ville.glb',E.fin(OUT+'/ville.glb')//1024,'Ko',len(PIECES_VILLE),'pièces',tri,'triangles')
-
 # ── La nature ──
 # Les arbres les plus légers (3 000 à 3 600 triangles) : deux feuillus, deux pins, un arbre mort (simplifié à la compression).
 PIECES_NAT=['CommonTree_3','CommonTree_5','Pine_2','Pine_5','DeadTree_1',
@@ -124,52 +99,6 @@ for p in PIECES_NAT:
     prims=lire_piece(os.path.join(NAT,p+'.gltf'),lambda m:MAT_NAT.get(m,'feuillage'));E.piece(p,prims);tri+=sum(len(v[3])//3 for v in prims.values())
 print('nature.glb',E.fin(OUT+'/nature.glb')//1024,'Ko',len(PIECES_NAT),'pièces',tri,'triangles')
 
-# ── La rue : des OBJ à couleurs unies (une matière = une couleur) ──
-def lire_obj(path,renomme,echelle=1.0):
-    V=[];N=[];prims={};cur=None
-    for l in open(path):
-        if l.startswith('v '):V.append([float(x) for x in l.split()[1:4]])
-        elif l.startswith('vn '):N.append([float(x) for x in l.split()[1:4]])
-        elif l.startswith('usemtl'):cur=renomme(l.split()[1])
-        elif l.startswith('f ') and cur:
-            ids=[t.split('/') for t in l.split()[1:]]
-            pts=[(int(t[0])-1,int(t[2])-1 if len(t)>2 and t[2] else -1) for t in ids]
-            L=prims.setdefault(cur,[])
-            for k in range(1,len(pts)-1):L.append((pts[0],pts[k],pts[k+1]))
-    V=np.array(V,np.float32)*echelle;N=np.array(N,np.float32) if N else None;out={}
-    for k,T in prims.items():
-        P=[];Nn=[];I=[]
-        for tri in T:
-            a,b,c=[V[i] for i,_ in tri]
-            fn=np.cross(b-a,c-a);fn=fn/max(np.linalg.norm(fn),1e-9)
-            for i,ni in tri:P.append(V[i]);Nn.append(N[ni] if N is not None and ni>=0 else fn);I.append(len(I))
-        out[k]=(np.array(P,np.float32),np.array(Nn,np.float32),np.zeros((len(P),2),np.float32),np.array(I,np.int64))
-    return out
-COUL_AUTO={'Windows':'vitre_auto','Black':'auto_noir','Grey':'auto_gris','Headlights':'phare','TailLights':'feu_arriere','WhiteLights':'phare','BlueLights':'gyrophare'}
-def mat_auto(m):return COUL_AUTO.get(m,'carrosserie')
-E=Ecrivain();tri=0
-for p in ['NormalCar1','NormalCar2','SUV','SportsCar','SportsCar2','Taxi']:
-    prims=lire_obj(os.path.join(AUTOS,p+'.obj'),mat_auto)
-    # Posée sur le sol, l'avant vers +z (les phares sont du côté des z positifs).
-    zmin=min(v[0][:,1].min() for v in prims.values())
-    ph=prims.get('phare');sens=1.0 if ph is None or ph[0][:,2].mean()>0 else -1.0
-    for k,(Ps,Ns,UV,I) in prims.items():Ps[:,1]-=zmin;Ps[:,2]*=sens;Ps[:,0]*=sens;Ns[:,2]*=sens;Ns[:,0]*=sens
-    E.piece('Auto_'+p,prims);tri+=sum(len(v[3])//3 for v in prims.values())
-def mat_rue(m):
-    b=m.split('.')[0]
-    return {'Green':'fonte','Glass':'lanterne','Light':'ampoule','DarkGrey':'feu_boitier','Grey':'feu_mat','Red':'feu_rouge','Yellow':'feu_orange',
-            'Pole':'panneau_mat','White':'panneau_blanc','Black':'panneau_noir'}.get(b,'panneau_rouge' if b=='Red' else 'feu_mat')
-for p,nom in [('Streetlight_Single','Lampadaire_1'),('Streetlight_Double','Lampadaire_2'),('TrafficLight','Feu_1'),('TrafficLight_2','Feu_2'),('Sign_Stop','Panneau_Stop'),('Sign_NoParking','Panneau_Stationnement')]:
-    def ren(m,p=p):
-        b=m.split('.')[0]
-        if p.startswith('TrafficLight') and b=='Green':return 'feu_vert'
-        if p.startswith('Sign') and b=='Red':return 'panneau_rouge'
-        if p.startswith('Sign') and b=='Yellow':return 'panneau_jaune'
-        return mat_rue(m)
-    prims=lire_obj(os.path.join(RUE,p+'.obj'),ren,4.0)
-    E.piece(nom,prims);tri+=sum(len(v[3])//3 for v in prims.values())
-print('rue.glb',E.fin(OUT+'/rue.glb')//1024,'Ko',tri,'triangles')
-
 # ── Les textures ──
 tailles={}
 def jpg(src,nom,taille,q=82,mode='RGB'):
@@ -180,17 +109,10 @@ def webp(src,nom,taille,q=82):
     im=Image.open(src).convert('RGBA')
     if taille and im.size[0]!=taille:im=im.resize((taille,taille),Image.LANCZOS)
     im.save(OUT+'/tx/'+nom,'WEBP',quality=q,method=6);tailles[nom]=os.path.getsize(OUT+'/tx/'+nom)
-V=VILLE
-for k,f,t in [('brique','T_RedBrick',1024),('pierre','T_Trim',1024),('metal','T_MetalConcrete',1024),('ardoise','T_RoofSlate',512),('beton','T_Concrete',512),('ornements','T_Ornaments',1024),('terre','T_Dirt',512)]:
-    jpg(os.path.join(V,f+'_BaseColor.png'),k+'.jpg',t,82)
-    jpg(os.path.join(V,f+'_Normal.png'),k+'_n.jpg',512,86)
-    jpg(os.path.join(V,f+'_ORM.png'),k+'_orm.jpg',256,85)
-jpg(os.path.join(V,'T_Concrete_Asphalt_BaseColor.png'),'asphalte_kit.jpg',512,82)
-for k,f in [('interieur_1','T_lit_interior_1'),('interieur_2','T_lit_interior_2'),('interieur_3','T_dark_interior')]:jpg(os.path.join(V,f+'.png'),k+'.jpg',256,84)
 for k,f,t in [('ecorce','Bark_NormalTree',512),('ecorce_morte','Bark_DeadTree',512),('rochers','Rocks_Diffuse',512)]:jpg(os.path.join(NATX,f+'.png'),k+'.jpg',t,82)
 for k,f,t in [('feuilles','Leaves_NormalTree_C',512),('aiguilles','Leaf_Pine_C',256),('feuilles_buisson','Leaves_TwistedTree_C',256),('feuillage','Leaves',512),('fleurs','Flowers',512),('herbe','Grass',256)]:webp(os.path.join(NATX,f+'.png'),k+'.webp',t,84)
-for k,f in [('sol_herbe','leafy_grass'),('sol_colline','rocky_terrain_02'),('sol_sable','sand_01'),('sol_roche','rock_05'),('sol_asphalte','clean_asphalt'),('sol_trottoir','concrete_pavement'),('sol_place','marble_01')]:
+for k,f in [('sol_herbe','leafy_grass'),('sol_colline','rocky_terrain_02'),('sol_sable','sand_01'),('sol_roche','rock_05'),('sol_place','marble_01')]:
     jpg(os.path.join(PH,f+'_d.jpg'),k+'.jpg',1024,80)
-    if k in ('sol_roche','sol_trottoir','sol_place','sol_herbe','sol_sable'):jpg(os.path.join(PH,f+'_n.jpg'),k+'_n.jpg',512,86)
+    if k in ('sol_roche','sol_place','sol_herbe','sol_sable'):jpg(os.path.join(PH,f+'_n.jpg'),k+'_n.jpg',512,86)
 print('textures',len(tailles),'total Ko',round(sum(tailles.values())/1024))
 for k in sorted(tailles):print('  ',k,round(tailles[k]/1024),'Ko')

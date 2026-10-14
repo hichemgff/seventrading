@@ -30,7 +30,8 @@ Object.assign(MD_ICO,{
   pinceau:'<path d="M14.5 4.5l5 5-8.5 8.5-5-5z"/><path d="M6 13l-2.5 5.5L9 16"/>',
   drapeau:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
   livre:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5M8 7h7"/>',
-  tresor:'<path d="M4 10l8-5 8 5M5 10h14v9H5zM9 19v-6h6v6"/>'
+  tresor:'<path d="M4 10l8-5 8 5M5 10h14v9H5zM9 19v-6h6v6"/>',
+  labyrinthe:'<circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 6.5a5.5 5.5 0 105.5 5.5M12 9a3 3 0 103 3"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'
 });
 
 /* ── Les dates (heure de Paris) ── */
@@ -64,37 +65,38 @@ function mdmContexte(data){
 
 /* ── Les missions ── p : jour, semaine, monde ; si : « si tu trades » (ne compte que les jours tradés). ── */
 var MDM_DEF=[
-  {id:'eq',p:'jour',ico:'cible',nom:'Pose ton équation du risque',quoi:'Avant le premier graphique : le feu, la taille, tes comptes.',xp:40,or:15,aller:'eq',
+  {id:'eq',p:'jour',ico:'cible',nom:'Consulte l’oracle',quoi:'Pose ton équation du risque avant le premier graphique : le feu, la taille, tes comptes.',xp:40,or:15,aller:'eq',
     lire:function(C){return {ok:!!(C.rit[C.j]&&C.rit[C.j].posee)}}},
-  {id:'dsc',p:'jour',ico:'bouclier',nom:'Fais ton bilan de Discipline',quoi:'Coche ce que tu as tenu aujourd’hui.',xp:40,or:15,aller:'dsc',
+  {id:'dsc',p:'jour',ico:'bouclier',nom:'Suis le fil d’Ariane',quoi:'Fais ton bilan de Discipline : coche ce que tu as tenu aujourd’hui.',xp:40,or:15,aller:'dsc',
     lire:function(C){return {ok:C.tenu(C.j)}}},
-  {id:'regles',p:'jour',ico:'ok',nom:'Tiens toutes tes règles',quoi:'Un bilan du soir sans case vide.',xp:50,or:20,aller:'dsc',
+  {id:'regles',p:'jour',ico:'ok',nom:'Ne lâche jamais le fil',quoi:'Tiens toutes tes règles : un bilan du soir sans case vide.',xp:50,or:20,aller:'dsc',
     lire:function(C){return {ok:C.parfait(C.j)}}},
-  {id:'perte',p:'jour',si:true,ico:'bouclier',nom:'Reste sous ta perte max du jour',quoi:'Si tu trades : aucune séance au-delà de la perte max de son compte, aucun compte cramé.',xp:50,or:20,aller:'cal',
+  {id:'perte',p:'jour',si:true,ico:'bouclier',nom:'Hors de portée du Minotaure',quoi:'Si tu trades : aucune séance au-delà de la perte max de son compte, aucun compte cramé.',xp:50,or:20,aller:'cal',
     lire:function(C){var S=C.seances;if(!S.length)return {sans:true};var ok=!C.crame&&S.every(function(x){return !(x.dll>0)||x.pl>=-x.dll});return {ok:ok,rate:!ok}}},
-  {id:'noter',p:'jour',si:true,ico:'note',nom:'Note ta séance',quoi:'Si tu trades : une note sur 10 pour chaque séance du jour.',xp:30,or:10,aller:'cal',
+  {id:'noter',p:'jour',si:true,ico:'note',nom:'Grave ta séance',quoi:'Si tu trades : une note sur 10 pour chaque séance du jour.',xp:30,or:10,aller:'cal',
     lire:function(C){var S=C.seances;if(!S.length)return {sans:true};var n=S.filter(function(x){return x.note}).length;return {ok:n===S.length,prog:[n,S.length]}}},
-  {id:'mot',p:'jour',ico:'note',nom:'Écris le mot du jour',quoi:'Une ligne dans ton calendrier ou ta Discipline : ce que tu retiens.',xp:30,or:10,aller:'cal',
+  {id:'mot',p:'jour',ico:'note',nom:'Écris sur la tablette',quoi:'Le mot du jour, dans ton calendrier ou ta Discipline : ce que tu retiens.',xp:30,or:10,aller:'cal',
     lire:function(C){var c=C.cal[C.j], r=C.risk[C.j];return {ok:!!(c&&String(c.txt||'').trim())||!!(r&&String(r.conclusion||'').trim())}}},
-  {id:'eq3',p:'semaine',ico:'cible',nom:'Pose l’équation 3 jours',quoi:'Trois matins cette semaine.',xp:120,or:50,aller:'eq',
+  {id:'eq3',p:'semaine',ico:'cible',nom:'Trois oracles',quoi:'Pose ton équation trois matins cette semaine.',xp:120,or:50,aller:'eq',
     lire:function(C){var n=C.sem.jours.filter(function(d){return C.rit[d]&&C.rit[d].posee}).length;return {ok:n>=3,prog:[Math.min(n,3),3]}}},
-  {id:'dsc4',p:'semaine',ico:'bouclier',nom:'Tiens ta Discipline 4 jours',quoi:'Quatre bilans du soir cette semaine.',xp:120,or:50,aller:'dsc',
+  {id:'dsc4',p:'semaine',ico:'bouclier',nom:'Quatre soirs au fil',quoi:'Tiens ta Discipline quatre jours cette semaine.',xp:120,or:50,aller:'dsc',
     lire:function(C){var n=C.sem.jours.filter(function(d){return C.tenu(d)}).length;return {ok:n>=4,prog:[Math.min(n,4),4]}}},
-  {id:'repos',p:'semaine',ico:'lune',nom:'Prends un vrai jour de repos',quoi:'Marque un jour « Repos » dans ton calendrier : se reposer fait partie du métier.',xp:60,or:30,aller:'cal',
+  {id:'repos',p:'semaine',ico:'lune',nom:'Le repos du héros',quoi:'Marque un jour « Repos » dans ton calendrier : se reposer fait partie du métier.',xp:60,or:30,aller:'cal',
     lire:function(C){return {ok:C.sem.jours.some(function(d){return C.cal[d]&&C.cal[d].tag==='repos'})}}},
-  {id:'revue',p:'semaine',ico:'calendrier',nom:'Fais ta revue de la semaine',quoi:'Marque un jour « Revue » dans ton calendrier.',xp:80,or:40,aller:'cal',
+  {id:'revue',p:'semaine',ico:'calendrier',nom:'Le conseil des sages',quoi:'Fais ta revue de la semaine : marque un jour « Revue » dans ton calendrier.',xp:80,or:40,aller:'cal',
     lire:function(C){return {ok:C.sem.jours.some(function(d){return C.cal[d]&&C.cal[d].tag==='revue'})}}},
-  {id:'payout',p:'semaine',bonus:true,ico:'payout',nom:'Encaisse un payout',quoi:'En bonus : un payout reçu cette semaine.',xp:150,or:80,aller:'compta',
+  {id:'payout',p:'semaine',bonus:true,ico:'payout',nom:'La toison d’or',quoi:'En bonus : un payout reçu cette semaine.',xp:150,or:80,aller:'compta',
     lire:function(C){return {ok:C.pays.some(function(p){return C.sem.jours.indexOf(String(p.date||'').slice(0,10))>=0})}}},
   // Dans le monde : deux par jour, tirées du jour (les mêmes pour tout le monde).
-  {id:'w-port',p:'monde',ico:'portique',nom:'Passe sous 3 portiques',quoi:'L’entrée de trois îles, au bout de leur pont.',xp:20,or:10,cible:3,cpt:'port'},
-  {id:'w-km',p:'monde',ico:'auto',nom:'Roule 2 km',quoi:'En voiture ou à moto, dans les rues de l’archipel.',xp:20,or:10,cible:2000,cpt:'km',unite:'m'},
+  {id:'w-port',p:'monde',ico:'portique',nom:'Passe trois propylées',quoi:'L’entrée de trois îles, au bout de leur pont.',xp:20,or:10,cible:3,cpt:'port'},
+  {id:'w-km',p:'monde',ico:'cheval',nom:'Chevauche 2 km',quoi:'À cheval ou en char, sur les voies de l’archipel.',xp:20,or:10,cible:2000,cpt:'km',unite:'m'},
   {id:'w-nage',p:'monde',ico:'vague',nom:'Nage 150 m',quoi:'Entre dans la mer depuis une plage, ou saute d’un ponton.',xp:20,or:10,cible:150,cpt:'nage',unite:'m'},
-  {id:'w-barre',p:'monde',ico:'barre',nom:'Prends la barre d’un yacht',quoi:'À la marina de la Cité.',xp:20,or:10,cible:1,cpt:'barre'},
+  {id:'w-barre',p:'monde',ico:'barre',nom:'Prends la barre d’une galère',quoi:'Au port de Cnossos.',xp:20,or:10,cible:1,cpt:'barre'},
   {id:'w-iles',p:'monde',ico:'ile',nom:'Visite 3 îles',quoi:'Trois quartiers de prop firms.',xp:20,or:10,cible:3,cpt:'iles'},
   {id:'w-geste',p:'monde',ico:'salut',nom:'Salue, applaudis et danse',quoi:'Les trois gestes (touches 1, 2, 3).',xp:15,or:8,cible:3,cpt:'gestes'},
-  {id:'w-tresor',p:'monde',ico:'tresor',nom:'Fais le tour du Trésor',quoi:'Sur la place, tout autour de la rotonde.',xp:15,or:8,cible:4,cpt:'tresor'},
-  {id:'w-defi',p:'monde',ico:'chrono',nom:'Termine un défi',quoi:'Une course de l’onglet Défis.',xp:30,or:15,cible:1,cpt:'defi'}
+  {id:'w-tresor',p:'monde',ico:'tresor',nom:'Fais le tour du Labyrinthe',quoi:'Sur l’agora de Cnossos, tout autour de ses murs.',xp:15,or:8,cible:4,cpt:'tresor'},
+  {id:'w-lab',p:'monde',ico:'labyrinthe',nom:'Traverse le Labyrinthe',quoi:'De l’entrée jusqu’au Minotaure, sans perdre le fil.',xp:30,or:15,cible:1,cpt:'lab'},
+  {id:'w-defi',p:'monde',ico:'chrono',nom:'Dispute une épreuve des Jeux',quoi:'Une course de l’onglet Les Jeux.',xp:30,or:15,cible:1,cpt:'defi'}
 ];
 function mdmDef(id){return MDM_DEF.find(function(m){return m.id===id})}
 /* Les deux missions du monde du jour (les mêmes pour tous). */
@@ -143,7 +145,7 @@ function mdmVerifier(S,muet){
     gain.forEach(function(g){xp+=g.xp;or+=g.or});
     mdMondeSauver({mis:mdmCopie(mis),xp:xp,or:or});
     S.F.xpM=xp;S.niv=mdNiveau(S.F);
-    if(!muet)gain.forEach(function(g){mdmToast(S,'ok','Mission accomplie',g.nom,'+'+g.xp+' XP · +'+g.or+' or')});
+    if(!muet)gain.forEach(function(g){mdmToast(S,'ok','Travail accompli',g.nom,'+'+g.xp+' XP · +'+g.or+' or')});
     if(S.niv.n>n0&&!muet)mdmToast(S,'niv','Niveau '+S.niv.n,'Ton empire grandit','Encore '+S.niv.reste+' XP pour le suivant');
     mdmMoiMaj(S);
   }
@@ -179,7 +181,7 @@ function mdmTracker(S){
   var L=mdmListe(S), jour=L.filter(function(q){return q.d.p!=='semaine'}), comptees=jour.filter(function(q){return q.compte}), faites=comptees.filter(function(q){return q.fait}).length;
   var ouvert=mdmOuvert();
   el.classList.toggle('ferme',!ouvert);
-  el.innerHTML='<button type="button" class="md-mis-h" onclick="mdmBascule()" aria-expanded="'+ouvert+'">'+mdIco('mission')+'<b>Missions du jour</b><span class="md-mis-n'+(faites===comptees.length&&comptees.length?' tout':'')+'">'+faites+'/'+comptees.length+'</span>'+mdIco('fleche')+'</button>'
+  el.innerHTML='<button type="button" class="md-mis-h" onclick="mdmBascule()" aria-expanded="'+ouvert+'">'+mdIco('mission')+'<b>Les Travaux du jour</b><span class="md-mis-n'+(faites===comptees.length&&comptees.length?' tout':'')+'">'+faites+'/'+comptees.length+'</span>'+mdIco('fleche')+'</button>'
     +'<div class="md-mis-l">'+jour.map(function(q){
       var pr=q.e.prog&&!q.fait&&q.d.p==='monde'?mdmProgTxt(q):'';
       return '<button type="button" class="md-mis-r'+(q.fait?' fait':'')+(q.e.sans?' sans':'')+(q.e.rate&&!q.fait?' rate':'')+'" onclick="mdEmpireOuvrir(\'missions\')">'
@@ -201,8 +203,8 @@ function mdmPanneauHTML(S){
         +(pr&&!q.fait?'<span class="md-sk-p"><i style="width:'+pct.toFixed(1)+'%"></i></span>':'')+'<span class="md-mi-g">+'+q.d.xp+' XP · +'+q.d.or+' or</span></div><div class="md-mi-d">'+etat+aller+'</div></div>'}).join('')+'</section>'};
   var sem=mdmSemaine(mdmAuj());
   return '<div class="md-em-or">'+mdIco('piece')+'<div><b>'+O.solde+' or</b><em>'+O.payouts+' de tes payouts · '+O.missions+' des missions'+(O.depense?' · '+O.depense+' dépensés':'')+'</em></div></div>'
-    +'<p class="md-em-p">Les missions récompensent tes habitudes, jamais le risque : rien ne te demande de trader plus. Un jour sans séance, les missions « si tu trades » ne comptent pas.</p>'
-    +bloc('Aujourd’hui','Tes habitudes de trader',L.filter(function(q){return q.d.p==='jour'}))
+    +'<p class="md-em-p">Comme Héraclès, tu as tes Travaux : ils récompensent tes habitudes, jamais le risque — rien ne te demande de trader plus. Un jour sans séance, les Travaux « si tu trades » ne comptent pas.</p>'
+    +bloc('Les Travaux du jour','Tes habitudes de trader',L.filter(function(q){return q.d.p==='jour'}))
     +bloc('Dans le monde','Deux par jour, les mêmes pour tous',L.filter(function(q){return q.d.p==='monde'}))
     +bloc('Cette semaine','Du lundi '+mdmJourCourt(sem.jours[0])+' au dimanche '+mdmJourCourt(sem.jours[6]),L.filter(function(q){return q.d.p==='semaine'}));
 }
@@ -231,10 +233,13 @@ function mdmFrame(S,dt){
   var E=S.enseignes;if(E&&!tele&&pv.x!=null)E.portiques.forEach(function(q){
     var s1=(x-q.x)*q.ux+(z-q.z)*q.uz, s0=(pv.px-q.x)*q.ux+(pv.pz-q.z)*q.uz, o=Math.abs(-(x-q.x)*q.uz+(z-q.z)*q.ux);
     if(o<5.2&&s0*s1<=0&&Math.abs(s1-s0)<8){var L=c.port=c.port||[];if(L.indexOf(q.ile)<0){L.push(q.ile);sale=true}}});
-  // Les îles et le tour du Trésor : deux fois par seconde.
+  // Les îles, le tour et la traversée du Labyrinthe : deux fois par seconde.
   if((S.mdmT=(S.mdmT||0)-dt)<=0){S.mdmT=.5;
     var il=mdIleDe(S.W,x,z);if(il&&!il.hub){var I=c.iles=c.iles||[];if(I.indexOf(il.id)<0){I.push(il.id);sale=true}}
-    var r=Math.hypot(x,z);if(il&&il.hub&&r>24&&r<36){var q4=Math.floor(((Math.atan2(z,x)+Math.PI)/(Math.PI*2))*4)%4, T4=c.tresor=Array.isArray(c.tresor)?c.tresor:[];if(T4.indexOf(q4)<0){T4.push(q4);sale=true}}
+    var r=Math.hypot(x,z);
+    // (le Labyrinthe : on n'atteint la salle du Minotaure qu'en suivant le seul chemin)
+    if(il&&il.hub&&r<4.6&&!B&&!(c.lab>0)&&P.y<S.W.hub.urb.placeH+2){c.lab=1;sale=true}
+    if(il&&il.hub&&r>27.6&&r<36){var q4=Math.floor(((Math.atan2(z,x)+Math.PI)/(Math.PI*2))*4)%4, T4=c.tresor=Array.isArray(c.tresor)?c.tresor:[];if(T4.indexOf(q4)<0){T4.push(q4);sale=true}}
   }
   pv.x=P.x;pv.z=P.z;pv.vx=V?V.x:null;pv.vz=V?V.z:null;pv.b=!!B;pv.g=S.geste;pv.px=x;pv.pz=z;
   if(sale){S.mdmSale=true;var dm=mdmDuMonde(mis.j);if(dm.some(function(d){return !mis.f[d.id]&&mdmCompteur(mis,d)>=d.cible}))mdmVerifier(S);else if((S.mdmTk=(S.mdmTk||0)+1)%20===0)mdmTracker(S)}

@@ -1,12 +1,12 @@
 /* ══════════════════════════════════════════════════════════════════════
    Le monde Minotor — la terre (outils/monde/).
    Un archipel IDENTIQUE pour tous les traders (choix de l'utilisateur : un open world où l'on se croise) :
-   au centre la Cité du Trésor, autour une île par prop firm du comparateur (rangées par identifiant, donc
-   les mêmes pour tout le monde). Une VILLE MODERNE (choix de l'utilisateur) : la Cité est une place en
-   étoile (le Trésor au centre, un boulevard circulaire, une avenue vers chaque pont, des îlots d'immeubles,
-   un quai sur la mer) ; chaque île a son quartier en damier (des rues de 8 m, des îlots de 27 m bordés de
-   trottoirs, la tour de la firme sur sa place), une grande avenue qui mène au pont, et la nature autour
-   (plages, collines, la montagne). Les comptes du trader deviennent SES immeubles, sur les parcelles.
+   au centre Cnossos, autour une île par prop firm du comparateur (rangées par identifiant, donc les mêmes pour
+   tout le monde). Une CITÉ ANTIQUE (choix de l'utilisateur : la Grèce antique, l'univers du Minotaure) : Cnossos
+   est une ville en étoile (l'agora et le Labyrinthe au centre, deux boulevards circulaires, une avenue vers chaque
+   pont, des îlots de palais, un quai sur la mer) ; chaque île a son quartier en damier (des rues de 8 m, des îlots
+   de 27 m bordés de trottoirs, le temple de la firme sur sa place), une grande avenue qui mène au pont, et la
+   nature autour (plages, collines, la montagne). Les comptes du trader deviennent SES édifices, sur les parcelles.
    Toute la ville est de niveau : jamais rien de bâti sur une pente.
    Unités : le mètre. Mer à y = 0. Le nord est vers −z.
    ══════════════════════════════════════════════════════════════════════ */
@@ -27,8 +27,8 @@ function mdFbm(x,y){return mdBruit(x,y)*.6+mdBruit(x*2.1+7,y*2.1+3)*.28+mdBruit(
 /* ── Le plan du monde : la cité, les îles, leurs villes, les ponts. Ne dépend que de la liste des firmes. ── */
 function mdPlanMonde(firmes){
   var W={iles:[],ponts:[],passerelles:[],pontons:[]};
-  // La Cité du Trésor : une côte régulière (c'est un quai).
-  W.hub={id:'_hub',nom:'La Cité du Trésor',x:0,z:0,R:MD_HUB_R,seed:7,hub:true,harm:mdHarm(7,.025)};
+  // Cnossos : une côte régulière (c'est un quai).
+  W.hub={id:'_hub',nom:'Cnossos',x:0,z:0,R:MD_HUB_R,seed:7,hub:true,harm:mdHarm(7,.025)};
   var N=firmes.length||1;
   firmes.forEach(function(f,i){
     var a=-Math.PI/2+i/N*Math.PI*2, seed=mdHash(f.id);
@@ -56,7 +56,7 @@ function mdPlanMonde(firmes){
     if(d-ra-rb<8)continue;
     W.passerelles.push({x0:A.x+Math.cos(ab)*ra,z0:A.z+Math.sin(ab)*ra,x1:B.x-Math.cos(ab)*rb,z1:B.z-Math.sin(ab)*rb,l:3.2,type:'passerelle',h:2.2});
   }
-  // Les pontons de la marina : du quai de la cité vers le large, entre deux ponts.
+  // Les pontons du port : du quai de Cnossos vers le large, entre deux ponts.
   W.hub.urb.ports.forEach(function(p){W.pontons.push({x0:p.x0,z0:p.z0,x1:p.x1,z1:p.z1,l:3,type:'ponton',h:0,ya:W.hub.urb.placeH,yb:1.1,profil:'ponton'})});
   W.tous=W.ponts.concat(W.passerelles,W.pontons);
   W.tous.forEach(function(p){p.dx=p.x1-p.x0;p.dz=p.z1-p.z0;p.L=Math.hypot(p.dx,p.dz);p.ux=p.dx/p.L;p.uz=p.dz/p.L});
@@ -130,7 +130,7 @@ function mdSurPont(W,x,z){
   return null;
 }
 /* Le tablier : il part de niveau avec la rue, culmine au milieu en une arche douce (6 % de pente au plus), redescend.
-   Un ponton de la marina descend du quai par une passerelle puis flotte à fleur d'eau. */
+   Un ponton du port descend du quai par une passerelle puis flotte à fleur d'eau. */
 function mdTablier(W,P,s){
   if(P.ya==null||P.yb==null){P.ya=Math.max(.6,mdHaut(W,P.x0,P.z0));P.yb=Math.max(.6,mdHaut(W,P.x1,P.z1))}
   if(P.profil==='ponton')return s<9?P.ya+(P.yb-P.ya)*mdLiss(0,9,s):P.yb;
@@ -144,7 +144,7 @@ function mdMonde(U,u,v){return {x:U.ox+U.ux*u+U.vx*v,z:U.oz+U.uz*u+U.vz*v}}
 /* Distance d'un point à un rectangle orienté (centre, demi-tailles, axes). */
 function mdDistRect(du,dv,hu,hv){var qu=Math.abs(du)-hu, qv=Math.abs(dv)-hv;return Math.hypot(Math.max(qu,0),Math.max(qv,0))+Math.min(Math.max(qu,qv),0)}
 
-/* L'urbanisme d'une île : un damier orienté vers la cité. La place (et la tour de la firme) est l'îlot (0, 0) ;
+/* L'urbanisme d'une île : un damier orienté vers la cité. La place (et le temple de la firme) est l'îlot (0, 0) ;
    on garde les îlots qui tiennent sur le plateau (loin du rivage et de la montagne) et qui se rattachent à la
    place ; les rues bordent les îlots gardés ; une avenue file vers le pont. */
 function mdUrbanisme(W,il){
@@ -259,8 +259,8 @@ function mdTrottoir(W,x,z){
   }
   return mdIlotEtoile(U,x,z);
 }
-/* La ville en étoile de la cité : la place du Trésor, le boulevard circulaire, une avenue vers chaque pont, une
-   rue en anneau, la rue du quai et la promenade au bord de l'eau. Six immeubles par secteur. */
+/* La ville en étoile de Cnossos : l'agora (le Labyrinthe au milieu), le boulevard circulaire, une avenue vers chaque
+   pont, une rue en anneau, la rue du quai et la promenade au bord de l'eau. Six palais par secteur. */
 var MD_ETOILE={place:40,b1:[40,50],b2:[76,84],quai:[108,116],avenue:10};
 function mdUrbanismeHub(W){
   var il=W.hub, E=MD_ETOILE, U={type:'etoile',ile:il,cx:0,cz:0,ox:0,oz:0,placeH:3.2,place:E.place,anneaux:[E.b1,E.b2,E.quai],radiales:[],lots:[],secteurs:[],ports:[]};
@@ -270,7 +270,7 @@ function mdUrbanismeHub(W){
   U.radiales.forEach(function(a,k){
     var bis=a+dA/2, er=[Math.cos(bis),Math.sin(bis)], et=[-er[1],er[0]];
     U.secteurs.push({k:k,a0:a,a1:a+dA,bis:bis});
-    // Un immeuble : façade avant à rf (vers le centre si dedans, vers le large sinon), profondeur d, largeur w, décalé de s.
+    // Un palais : façade avant à rf (vers le centre si dedans, vers le large sinon), profondeur d, largeur w, décalé de s.
     var lot=function(rf,dedans,d,w,s,zone){
       var rc=rf+(dedans?d/2:-d/2), x=er[0]*rc+et[0]*s, z=er[1]*rc+et[1]*s, fx=dedans?-er[0]:er[0], fz=dedans?-er[1]:er[1];
       U.lots.push({x:x,z:z,w:w,d:d,ry:Math.atan2(fx,fz),fx:fx,fz:fz,cote:0,h:U.placeH+MD_TROT_H,secteur:k,ring:rf<80?0:1,a:bis,dc:Math.hypot(x,z),zone:zone,ile:il,quatre:true});
@@ -280,7 +280,7 @@ function mdUrbanismeHub(W){
     lot(86.5,true,9,14,-7.5,'faubourg');lot(86.5,true,9,14,7.5,'faubourg');
     lot(104.5,false,9,15,-8.5,'quai');lot(104.5,false,9,15,8.5,'quai');
   });
-  // La marina : trois pontons entre deux ponts, au bord du quai.
+  // Le port : trois pontons entre deux ponts, au bord du quai.
   [0,1,2].forEach(function(q){
     var a=U.radiales[(q*4+1)%N]+dA/2, r0=mdRayonCote(il,a)-1, c=Math.cos(a), s=Math.sin(a);
     U.ports.push({a:a,r:r0,x0:c*r0,z0:s*r0,x1:c*(r0+34),z1:s*(r0+34)});
@@ -315,9 +315,9 @@ function mdDistRue(il,x,z){
   return d;
 }
 
-/* ── Les comptes du trader sur les parcelles : les lives et les financés au plus près de la place (de la tour de la
+/* ── Les comptes du trader sur les parcelles : les lives et les financés au plus près de la place (du temple de la
    firme), les challenges ensuite, du plus ancien au plus récent. Une île pleine déblaie ses plus vieilles ruines (le
-   mémorial de la place les compte). Les parcelles restantes reçoivent les immeubles de la ville, ou un square. ── */
+   mémorial de la place les compte). Les parcelles restantes reçoivent les maisons de la cité, ou un square. ── */
 function mdPeupler(W,D,firmeDe){
   var parIle={};
   D.liste.forEach(function(c){
