@@ -228,11 +228,13 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   (`assurerNoms`, « Apex 50K », numéroté « #2 » en cas de doublon ; de même le financé né d'une
   validation, si un autre financé porte déjà le nom du challenge).
 - **Pas de notion de jour** pour challenges et financés : un compte n'a que les
-  séances tradées (`pd.days`, créées par l'import CSV ou « + Séance »), aucune
+  séances tradées (`pd.days`, créées par l'import CSV ou la feuille « Saisir ma séance », voir « Les comptes »), aucune
   case prévue d'avance, pas de « Jours restants » ; les cases vides d'autrefois
   sont effacées au chargement (`jourVide`, dans `ensureAccountingShape`) — mais pas
-  une séance ajoutée à la main (« + Séance » : `ajoutee:true`), qui attend son CSV
-  (bouton « CSV de la séance ») ou sa saisie. Test : `csvjour.mjs`.
+  une séance vide ajoutée à la main d'autrefois (`ajoutee:true`, `adjustDaysCount(1)` ; « + Séance » ouvre maintenant la
+  feuille, et l'ancien thème garde ce geste), qui attend son CSV (bouton « CSV de la séance ») ou sa saisie — la feuille
+  la reprend d'abord. Une séance nouvelle (relevé ou feuille) **prend sa place dans l'ordre des dates** (`tvAppliquer`,
+  `sjEnregistrer` : S1 reste la plus ancienne ; les séances dépliées suivent par `jourPlisSuivre`). Test : `csvjour.mjs`.
   Libellés « Séance N » / « S1 ». Ne pas réintroduire de compte à rebours de jours.
   **Pas de séance le samedi ni le dimanche** (demande de l'utilisateur) : le report de l'équation du risque
   (`eqJourDuCompte`) ne crée plus de séance un jour de week-end (`jourWeekend`, date lue telle quelle), il ne
@@ -2438,6 +2440,25 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   `apProg`** — vert, gris pour un cramé — et son %, prochaine étape, séances, dernière séance, ⋯ dans sa colonne `c-act`),
   triable (`cptTrier`, `jd-cpt-tri`) ; un groupe linké y est une plaque grise avec « Ouvrir le groupe ».
   `accVue('vue','liste')` y mène aussi.
+- **Saisir ma séance** (`seance.js` / `seance.css`, préfixe `sj`, état `SJ` ; remarque d'un client rapportée par
+  l'utilisateur le 14 octobre 2026 : « il ne savait pas comment fonctionnait le détail d'un compte pour rentrer ses trades
+  de la journée, il a été obligé de descendre tout en bas pour créer une ligne ») : **l'action principale de la fiche**,
+  « Saisir ma séance » en capsule teintée d'or dans le pupitre d'un compte en cours (`cptSaisirHTML` ; au téléphone sur
+  toute la largeur sous l'en-tête, `.sj-cta-m`), « + Séance » dans la barre collante une fois le pupitre passé
+  (`.cpd-nav-plus`, hors du sommaire : `cpdNavSuivre` ne compte que `.cpd-nav-in>button`), le « + Séance » du titre des
+  séances, le journal vide (« Ta première séance » : « Importer mon relevé » / « Saisir à la main ») et le menu ⋯ d'une
+  carte (`sjDepuisCarte` : la fiche, puis la feuille ; pas dans le ⋯ de la fiche). `sjOuvrir(mode)` ouvre **une feuille
+  d'Apple** (`#sj.sj-ov`, dialogue modal, focus gardé, Échap rend le focus, au téléphone une feuille qui monte du bas) en
+  deux modes (sélecteur segmenté) : **« Importer le relevé »** (conseillé ; par défaut, sauf pour un compte qui n'a que
+  des saisies à la main) — zone de dépôt, « Choisir le fichier », les trois étapes de Tradovate ; un CSV passe par
+  l'aperçu habituel (`tvFichier`), puis la séance s'ouvre et s'allume (`tvImportValider` enveloppé, `SJ.imp`) ; un compte
+  linké dit que le relevé ne remplit que lui et mène au groupe (`lkOuvrir`) — et **« Saisir à la main »** : le jour (les
+  quatre derniers jours de bourse en tuiles, `sjOuvres` — le week-end, vendredi —, ou « Une autre date » au calendrier
+  maison, pas après aujourd'hui), le résultat (Gain / Breakeven / Perte au pouce gris, montant net en $ : vert / rouge
+  seulement sur le montant ; « -250 » choisit Perte), la note sur 10 et les notes, facultatives. Une séance déjà là ce
+  jour-là se reprend et se met à jour (« Séance N déjà là », « Ouvrir ») ; celle d'un relevé garde le P&L de ses trades
+  (« Calculé depuis ton relevé ») ; notes et note se recopient dans les comptes linkés (`lkRecopier`). Après
+  l'enregistrement, la séance s'ouvre à l'écran (`cptAllerSeance`). Test : `seance.mjs` (1440, 390, 360).
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
   plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou
   boss, action utile et ⋯ — sans « Ouvrir la fiche » — ; **la médaille de la carte en grand** (`cptMedailleHTML(E, E.n,
@@ -2660,6 +2681,7 @@ node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fic
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire », pas de séance le week-end
+node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre, la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
@@ -2699,7 +2721,7 @@ node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construit
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour (et 390 844)
-node csvjour.mjs          # CSV Tradovate sur une séance ajoutée avec « + Séance » ; frais corrigés dans l'aperçu → P&L de la séance
+node csvjour.mjs          # CSV Tradovate sur une séance vide d'autrefois (adjustDaysCount) ; frais corrigés dans l'aperçu → P&L de la séance
 node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation ; palette le 31 (douze mois)
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)

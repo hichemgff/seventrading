@@ -501,6 +501,8 @@ function cptMenuItems(E,fiche){
   var it=[], a=E.a, mk=function(ic,t,fn,cls){it.push({ic:ic,t:t,fn:fn,cls:cls||''})}, sep=function(){if(it.length&&it[it.length-1]!=='-')it.push('-')};
   var marque=a.payoutSorti?'Retirer la marque payout':'Marquer un payout sorti';
   if(E.st==='active'){
+    // La séance du jour d'abord (depuis la carte : la fiche s'ouvre, puis la feuille). Sur la fiche, le pupitre la porte déjà.
+    if(!fiche&&typeof sjDepuisCarte==='function'){mk('plus','Saisir ma séance','sjDepuisCarte');sep()}
     if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');

@@ -15,7 +15,8 @@ fs.writeFileSync(S+'shots/jour_test.csv',csv);
 const nom=await p.evaluate(()=>{const A=getUserData().accounts;const k=Object.keys(A).find(k=>A[k].phase==='challenge'&&(A[k].state||'active')==='active');openPhase('challenge');openAccountPage(k);return k});
 await p.waitForTimeout(700);
 const avant=await p.evaluate(n=>getUserData().accounts[n].challenge.days.length,nom);
-await p.click('.fc-add-day');await p.waitForTimeout(600);
+// « + Séance » ouvre désormais la feuille de saisie (seance.mjs) ; la séance vide d'autrefois reste possible et gardée.
+await p.evaluate(()=>adjustDaysCount(1));await p.waitForTimeout(600);
 const apres=await p.evaluate(n=>getUserData().accounts[n].challenge.days.length,nom);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 ok(apres===avant+1,'« + Séance » : la séance vide reste dans les données ('+avant+' → '+apres+')');

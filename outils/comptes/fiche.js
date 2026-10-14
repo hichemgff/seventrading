@@ -47,6 +47,12 @@ function cptParcoursHTML(E){
 function cptFaitHTML(lab,val,sub,cls){
   return '<span class="cpt-ff'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
 }
+/* L'action principale d'un compte en cours : saisir la séance du jour (la feuille de seance.js). Demande d'un client :
+   il cherchait où rentrer ses trades et devait descendre tout en bas de la fiche. */
+function cptSaisirHTML(E,cls){
+  if(E.st!=='active'||typeof sjOuvrir!=='function')return '';
+  return '<button type="button" class="sj-cta'+cls+'" aria-haspopup="dialog" onclick="event.stopPropagation();sjOuvrir()">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
+}
 function cptFicheHeroHTML(E){
   var n=cptJs(E.n), a=E.a, C=E.cyc;
   var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
@@ -67,9 +73,11 @@ function cptFicheHeroHTML(E){
     +'<div class="cpt-fh-tete">'
       +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
       +'<div class="cpt-fh-bd">'+cptBandeHTML(E)+'</div>'
-      +'<div class="cpt-fh-act">'+cptActionHTML(E,true)
+      +'<div class="cpt-fh-act">'+cptSaisirHTML(E,'')+cptActionHTML(E,true)
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
     +'</div>'
+    // Au téléphone, l'action principale passe sous l'en-tête, sur toute la largeur (seance.css).
+    +cptSaisirHTML(E,' sj-cta-m')
     +'<div class="cpt-fh-corps">'
       +'<div class="cpt-fh-g">'+cptMedailleHTML(E,E.n,'xl')+'</div>'
       +'<div class="cpt-fh-c">'

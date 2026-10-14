@@ -23207,6 +23207,220 @@ html.v2 #view-lien .lk-j-x:hover{color:#FF6961;background:rgba(255,69,58,.18)}
 html.v2 #view-lien .lk-j-x:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
 /* la courbe du groupe : plus de halo autour du dernier point */
 html.v2 #view-lien .ch-svg circle.ch-halo{display:none!important}
+
+/* ══ Saisir sa séance : la feuille d'Apple (outils/comptes/seance.css, code : seance.js) ══
+   Le verre épais des feuilles d'iOS 26 (32 px de rayon), une liste groupée des Réglages, des sélecteurs segmentés au
+   pouce gris, l'action principale en capsule teintée d'or. Le vert et le rouge ne disent qu'un montant ; l'orange,
+   ce qui manque. Au téléphone, une feuille qui monte du bas. */
+.sj-ov{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;
+  background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s ease;
+  font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif);color:#FFFFFF;-webkit-font-smoothing:antialiased}
+.sj-ov.ouvert{opacity:1}
+.sj-ov.sort{opacity:0;transition-duration:.18s}
+.sj-ov .sj{position:relative;display:flex;flex-direction:column;width:min(560px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);
+  border-radius:32px;background:rgba(24,24,27,.9);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
+  overflow:hidden;transform:translateY(14px) scale(.985);transition:transform .34s var(--ap-ressort,cubic-bezier(.34,1.36,.64,1))}
+html.v2 .sj-ov .sj{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.09)!important}
+.sj-ov.ouvert .sj{transform:none}
+.sj-ov.sort .sj{transform:translateY(10px) scale(.985);transition:transform .18s ease}
+.sj-poignee{display:none}
+
+/* ── l'en-tête ── */
+.sj-tete{display:flex;align-items:center;gap:12px;padding:20px 20px 14px}
+.sj-tete .cpt-lg.sj-lg{width:40px;height:40px;flex:0 0 40px;border-radius:11px}
+.sj-tete-t{flex:1 1 auto;min-width:0}
+.sj-tete h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#FFFFFF;font-family:var(--ap-display,inherit)}
+.sj-tete p{margin:2px 0 0;font-size:13px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sj-ov .sj-x{all:unset;box-sizing:border-box;flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  color:rgba(235,235,245,.78);background:rgba(255,255,255,.075);transition:background .15s,transform .15s}
+html.v2 .sj-ov .sj-x{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.sj-ov .sj-x:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+.sj-ov .sj-x:active{transform:scale(.94)}
+.sj-ov .sj-x svg{width:14px;height:14px}
+.sj-ov .sj-sf{width:17px;height:17px;flex:0 0 auto;display:block}
+.sj-ov .cpt-ic.sj-sf{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── les sélecteurs segmentés : la piste grise d'Apple, le pouce #5C5C61 ── */
+.sj-mode,.sj-res{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
+.sj-mode{margin:0 20px 16px}
+.sj-mode>button,.sj-res>button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 10px;
+  border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;color:rgba(255,255,255,.88);white-space:nowrap;transition:background .25s var(--ap-doux,ease),color .2s}
+.sj-mode>button span,.sj-res>button span{overflow:hidden;text-overflow:ellipsis}
+.sj-mode>button:hover:not([aria-checked=true]),.sj-res>button:hover:not([aria-checked=true]){background:rgba(255,255,255,.05);color:#FFFFFF}
+.sj-mode>button[aria-checked=true],.sj-res>button[aria-checked=true]{background:#5C5C61;color:#FFFFFF;font-weight:600}
+html.v2 .sj-ov :is(.sj-mode,.sj-res)>button[aria-checked=true]{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
+.sj-mode em{font-style:normal;font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(235,235,245,.72)}
+.sj-mode>button[aria-checked=true] em{background:rgba(0,0,0,.18);color:rgba(255,255,255,.86)}
+.sj-res{margin:0 0 2px}
+.sj-res>button{height:40px;font-size:14.5px}
+
+/* ── le corps : des listes groupées ── */
+.sj-corps{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px 20px;display:flex;flex-direction:column;gap:20px;scrollbar-width:thin}
+.sj-gr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sj-gr-t{margin:0;padding:0 4px;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
+.sj-gr-b{position:relative;border-radius:18px;background:rgba(118,118,128,.14);overflow:hidden}
+.sj-gr-p{margin:0;padding:0 4px;font-size:12.5px;line-height:1.45;color:rgba(235,235,245,.5)}
+.sj-li{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;box-sizing:border-box}
+.sj-li+.sj-li::before,.sj-sc+.sj-li::before{content:'';position:absolute;top:0;left:14px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top;pointer-events:none}
+.sj-tu{flex:0 0 30px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.sj-tu .sj-sf{width:17px;height:17px}
+.sj-li-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sj-li-t>b{font-size:15.5px;font-weight:500;letter-spacing:-.01em;color:#FFFFFF}
+.sj-li-t>em{font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+.sj-li-v{flex:0 0 auto;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sj-ov .hausse{color:#30D158}
+.sj-ov .baisse{color:#FF453A}
+.sj-ov .egal{color:#FF9F43}
+.sj-msg{margin:0;padding:0 4px;font-size:13px;line-height:1.4;color:#FF9F43}
+.sj-depot .sj-msg{padding:0;text-align:center}
+
+/* ── le jour : les quatre derniers jours de bourse en tuiles, ou une autre date ── */
+.sj-jours{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sj-ov .sj-j{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:62px;padding:10px 12px;
+  border-radius:16px;background:rgba(118,118,128,.16);cursor:pointer;transition:background .2s}
+.sj-ov .sj-j:hover:not([aria-checked=true]){background:rgba(118,118,128,.26)}
+.sj-ov .sj-j[aria-checked=true]{background:#5C5C61}
+html.v2 .sj-ov .sj-j[aria-checked=true]{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.sj-j em{font-style:normal;font-size:12px;color:rgba(235,235,245,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sj-j b{font-size:16px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sj-j[aria-checked=true] em{color:rgba(255,255,255,.86)}
+.sj-j-pt{position:absolute;top:11px;right:11px;width:7px;height:7px;border-radius:50%;background:#8E8E93}
+.sj-j[aria-checked=true] .sj-j-pt{background:#C7C7CC}
+.sj-autre{cursor:pointer}
+.sj-autre.on{background:rgba(255,255,255,.05)}
+html.v2 .sj-ov input.sj-date{flex:0 0 auto;width:158px;height:36px;box-sizing:border-box;margin:0;padding:0 34px 0 12px;border:0!important;border-radius:10px!important;
+  background-color:rgba(118,118,128,.24)!important;color:#FFFFFF!important;font:500 14.5px/1 var(--ap-font,inherit)!important;font-variant-numeric:tabular-nums;color-scheme:dark;box-shadow:none!important;outline:none}
+html.v2 .sj-ov input.sj-date:focus-visible{box-shadow:0 0 0 3px rgba(255,255,255,.2)!important}
+/* l'icône du calendrier maison (v11.js) en gris d'Apple, plus l'or */
+html.v2 #sj input.sj-date.jd-dt{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23AEAEB2' stroke-width='1.4' stroke-linecap='round'%3E%3Crect x='2.5' y='3.5' width='11' height='10' rx='2.2'/%3E%3Cpath d='M2.5 6.6h11M5.5 2v3M10.5 2v3'/%3E%3C/svg%3E")!important}
+.sj-deja .sj-li-t em span{font-weight:600}
+
+/* ── le montant ── */
+.sj-mt{cursor:text}
+.sj-mt-c{flex:0 0 auto;display:inline-flex;align-items:center;gap:2px;height:44px;padding:0 12px;border-radius:12px;background:rgba(118,118,128,.24);color:#FFFFFF}
+.sj-mt-c i{font-style:normal;font-size:19px;font-weight:600;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums}
+.sj-mt-c.hausse i,.sj-mt-c.hausse input{color:#30D158!important}
+.sj-mt-c.baisse i,.sj-mt-c.baisse input{color:#FF453A!important}
+html.v2 .sj-ov .sj-mt-c input{all:unset;box-sizing:border-box;width:120px;height:44px;text-align:right;font-size:21px;font-weight:600;font-variant-numeric:tabular-nums;color:#FFFFFF;caret-color:#FFFFFF;
+  border:0!important;box-shadow:none!important;outline:none!important;background:transparent!important}
+html.v2 .sj-ov .sj-mt-c input::placeholder{color:rgba(235,235,245,.3)}
+html.v2 .sj-ov .sj-mt-c:focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.2)!important}
+.sj-mt.off{cursor:default}
+.sj-mt.off .sj-mt-c{background:rgba(118,118,128,.12)}
+html.v2 .sj-ov .sj-mt.off .sj-mt-c input{color:rgba(235,235,245,.3)!important}
+
+/* ── facultatif : la note sur 10, les notes ── */
+.sj-sc{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;padding:0 14px 12px}
+.sj-ov .sj-sc>button{all:unset;box-sizing:border-box;height:34px;border-radius:10px;display:grid;place-items:center;cursor:pointer;background:rgba(118,118,128,.2);
+  color:rgba(255,255,255,.85);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .2s}
+.sj-ov .sj-sc>button:hover:not([aria-checked=true]){background:rgba(118,118,128,.32)}
+.sj-ov .sj-sc>button[aria-checked=true]{background:#5C5C61;color:#FFFFFF}
+html.v2 .sj-ov .sj-sc>button[aria-checked=true]{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.sj-sc-l{min-height:0;padding-bottom:8px}
+.sj-nt{flex-direction:column;align-items:stretch;gap:8px;padding-top:12px;padding-bottom:12px}
+html.v2 .sj-ov .sj-nt textarea{display:block;width:100%;min-height:84px;box-sizing:border-box;margin:0;padding:10px 12px;border:0!important;border-radius:12px!important;resize:vertical;
+  background:rgba(118,118,128,.2)!important;color:#FFFFFF!important;font:400 15px/1.45 var(--ap-font,inherit)!important;box-shadow:none!important;outline:none}
+html.v2 .sj-ov .sj-nt textarea::placeholder{color:rgba(235,235,245,.36)}
+html.v2 .sj-ov .sj-nt textarea:focus{box-shadow:0 0 0 3px rgba(255,255,255,.18)!important}
+
+/* ── le relevé : la zone de dépôt (la seule bordure en pointillés permise), les étapes ── */
+.sj-depot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 20px 22px;border-radius:22px;
+  border:1.5px dashed rgba(235,235,245,.26);background:rgba(118,118,128,.1);transition:border-color .2s,background .2s}
+.sj-depot.survol{border-color:rgba(235,235,245,.62);background:rgba(118,118,128,.22)}
+.sj-depot-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF;margin-bottom:4px}
+.sj-depot-ic .sj-sf{width:28px;height:28px}
+.sj-depot>b{font-size:17px;font-weight:600;letter-spacing:-.01em;color:#FFFFFF}
+.sj-depot>p{margin:0;max-width:380px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.6)}
+.sj-depot>.sj-or{margin-top:8px}
+.sj-etapes{list-style:none;margin:0;padding:0}
+.sj-etapes li{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px;font-size:15px;color:#FFFFFF}
+.sj-etapes li+li::before{content:'';position:absolute;top:0;left:50px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top}
+.sj-etapes li i{flex:0 0 24px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#3A3A3C;font-style:normal;font-size:12.5px;font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
+.sj-etapes b{font-weight:600}
+
+/* ── les boutons : l'action principale en capsule teintée d'or, les autres en verre ── */
+.sj-ov .sj-or,.sj-vide .sj-or,html.v2 #modal-hero.cpt-fh .sj-cta{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;
+  border-radius:999px;cursor:pointer;white-space:nowrap;font-family:var(--ap-font,inherit);font-size:15px;font-weight:600;line-height:1;
+  background:var(--ov-fond,rgba(212,175,55,.2));color:var(--ov-txt,#F1DB94);transition:background .2s,color .2s,transform .15s}
+html.v2 :is(.sj-ov .sj-or,.sj-vide .sj-or,#modal-hero.cpt-fh .sj-cta){box-shadow:var(--ov-arete,inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 0 1px rgba(233,199,95,.14))!important}
+:is(.sj-ov .sj-or,.sj-vide .sj-or,#modal-hero.cpt-fh .sj-cta):hover{background:var(--ov-fond-h,rgba(212,175,55,.28));color:var(--ov-txt-h,#FBEBB8)}
+:is(.sj-ov .sj-or,.sj-vide .sj-or,#modal-hero.cpt-fh .sj-cta):active{transform:scale(.97)}
+:is(.sj-ov .sj-or,.sj-vide .sj-or,#modal-hero.cpt-fh .sj-cta) .sj-sf{width:16px;height:16px}
+.sj-ov .sj-verre,.sj-vide .sj-verre{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;
+  white-space:nowrap;font-family:var(--ap-font,inherit);font-size:15px;font-weight:600;line-height:1;color:#FFFFFF;background:rgba(255,255,255,.075);transition:background .2s,transform .15s}
+html.v2 :is(.sj-ov .sj-verre,.sj-vide .sj-verre){box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 -1px 0 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+:is(.sj-ov .sj-verre,.sj-vide .sj-verre):hover{background:rgba(255,255,255,.115)}
+:is(.sj-ov .sj-verre,.sj-vide .sj-verre):active{transform:scale(.97)}
+:is(.sj-ov .sj-verre,.sj-vide .sj-verre) .sj-sf{width:16px;height:16px}
+.sj-ov .sj-verre.sj-pt{flex:0 0 auto;height:32px;padding:0 14px;font-size:13px}
+:is(.sj-ov,.sj-vide,#modal-hero.cpt-fh) :is(.sj-or,.sj-verre,.sj-cta,.sj-x,.sj-j,[role=radio]):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+
+/* ── le pied ── */
+.sj-pied{display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid rgba(84,84,88,.34)}
+.sj-ov .sj-pied>button{flex:1 1 0;min-width:0;height:48px;font-size:16px}
+
+/* ── la fiche : l'action principale du pupitre, la barre collante, le journal vide ── */
+html.v2 #modal-hero.cpt-fh .sj-cta{height:40px;padding:0 18px;font-size:13.5px}
+html.v2 #modal-hero.cpt-fh .sj-cta-m{display:none}
+html.v2 #account-page-host .cpd-nav .cpd-nav-plus{all:unset;box-sizing:border-box;pointer-events:auto;flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;margin-left:8px;padding:0 16px;
+  border-radius:999px;cursor:pointer;white-space:nowrap;font-family:var(--ap-font,inherit);font-size:13.5px;font-weight:600;
+  background:var(--ov-fond,rgba(212,175,55,.2));color:var(--ov-txt,#F1DB94);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  opacity:0;visibility:hidden;transform:scale(.92);transition:opacity .22s,transform .3s var(--ap-ressort,ease),visibility 0s .22s,background .2s}
+html.v2 #account-page-host .cpd-nav .cpd-nav-plus{box-shadow:var(--ov-arete,inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 0 1px rgba(233,199,95,.14))!important}
+html.v2 #account-page-host .cpd-nav.colle .cpd-nav-plus{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .3s var(--ap-ressort,ease),visibility 0s,background .2s}
+html.v2 #account-page-host .cpd-nav .cpd-nav-plus:hover{background:var(--ov-fond-h,rgba(212,175,55,.28));color:var(--ov-txt-h,#FBEBB8)}
+html.v2 #account-page-host .cpd-nav .cpd-nav-plus:focus-visible{opacity:1;visibility:visible;transform:none;outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+html.v2 #account-page-host .cpd-nav .cpd-nav-plus .cpt-ic{width:15px;height:15px;stroke-width:2}
+#modal-days>.fc-vide .sj-vide{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px 6px 4px;text-align:center}
+.sj-vide-ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF;margin-bottom:4px}
+.sj-vide-ic .sj-sf{width:28px;height:28px}
+.sj-vide>b{font-size:17px;font-weight:600;color:#FFFFFF;letter-spacing:-.01em}
+.sj-vide>p{margin:0;max-width:440px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.6)}
+.sj-vide-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
+.sj-vide .sj-sf{width:16px;height:16px}
+
+/* ── au doigt : des cibles de 40 px au moins ── */
+@media (pointer:coarse){
+  .sj-mode>button{height:40px}
+  .sj-ov .sj-x{width:40px;height:40px;flex-basis:40px}
+  .sj-sc{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+  .sj-ov .sj-sc>button{height:40px}
+  .sj-ov .sj-verre.sj-pt{height:40px}
+}
+
+/* ── au téléphone : la feuille monte du bas, l'action du pupitre passe sous l'en-tête ── */
+@media (max-width:640px){
+  .sj-ov{align-items:flex-end;padding:0}
+  .sj-ov .sj{width:100%;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(40px)}
+  .sj-ov.sort .sj{transform:translateY(60px)}
+  .sj-poignee{display:block;width:36px;height:5px;border-radius:3px;background:rgba(235,235,245,.3);margin:8px auto 0}
+  .sj-tete{padding:12px 16px 12px}
+  .sj-mode{margin:0 16px 14px}
+  .sj-mode em{display:none}
+  .sj-corps{padding:0 16px 16px;gap:18px}
+  .sj-jours{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sj-li{flex-wrap:wrap}
+  .sj-autre{flex-wrap:nowrap}
+  html.v2 .sj-ov input.sj-date{width:140px}
+  .sj-mt{flex-wrap:nowrap}
+  html.v2 .sj-ov .sj-mt-c input{width:96px}
+  .sj-pied{padding:12px 16px 16px}
+  .sj-pied .sj-long{display:none}
+  .sj-res>button .sj-sf{display:none}
+  html.v2 #modal-hero.cpt-fh .cpt-fh-act .sj-cta{display:none}
+  html.v2 #modal-hero.cpt-fh .sj-cta-m{display:flex;width:100%;height:46px;margin:14px 0 2px;font-size:15px}
+  html.v2 #account-page-host .cpd-nav .cpd-nav-plus{width:44px;padding:0;margin-left:6px}
+  html.v2 #account-page-host .cpd-nav .cpd-nav-plus span{display:none}
+  html.v2 #account-page-host .cpd-nav .cpd-nav-in{max-width:calc(100% - 50px)}
+}
+@media (max-width:380px){
+  .sj-mode>button{gap:5px;padding:0 6px;font-size:13.5px}
+  .sj-mode>button .sj-sf{display:none}
+}
+
+/* ── mouvement réduit : rien ne bouge ── */
+html.v2-calme :is(.sj-ov,.sj-ov .sj,.sj-ov *){transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){:is(.sj-ov,.sj-ov .sj,.sj-ov *){transition:none!important;animation:none!important}}
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
    Au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13 octobre
@@ -32778,6 +32992,20 @@ function closeModal(){
    L'etat de chaque pli survit aux rendus, sinon corriger une date
    refermerait la journee qu'on etait en train de remplir. */
 var jourPlis={}, jourCle='';
+/* Une séance glissée à sa place (dans l'ordre des dates) décale les suivantes : leurs états dépliés
+   (la séance, son « Détail de la séance ») suivent la séance, pas son ancien rang. cle = « compte|phase ». */
+function jourPlisSuivre(cle,avant,apres){
+  const m={};
+  (avant||[]).forEach(function(d,i){const j=apres.indexOf(d);if(j!==i)m[i]=j});
+  if(!Object.keys(m).length)return;
+  const re=function(o,k){
+    const pris={};
+    avant.forEach(function(_,i){const c=k(i);if(c in o){pris[i]=o[c];delete o[c]}});
+    Object.keys(pris).forEach(function(i){const j=(i in m)?m[i]:+i;if(j>=0)o[k(j)]=pris[i]});
+  };
+  re(jourPlis,function(i){return cle+':'+i});
+  if(typeof tvJourPlis==='object')re(tvJourPlis,function(i){return cle+'|j'+i});
+}
 function jourTout(){
   const d=getUserData().accounts[currentAccount][currentPhase];
   const tout=d.days.every(function(_,i){return !jourPlis[jourCle+':'+i]});
@@ -45983,12 +46211,20 @@ async function tvAppliquer(muet,Cx){
   // les frais corrigés dans l'aperçu après avoir pris ce contexte, et un taux
   // d'avant appliquait le barème à la place des frais saisis.
   C.taux=tvTauxFn(C.pd,C.acc);
-  const S=tvSeances(C.tv.trades,C.taux).slice().reverse(), pris=[];
+  const S=tvSeances(C.tv.trades,C.taux).slice().reverse(), pris=[], avant=C.pd.days.slice();
   var touchees=0;
   S.forEach(function(s){
     const cible=tvViser(C.pd,s.date,pris);
     var d;
-    if(cible.i<0){d=emptyDay();C.pd.days.push(d);pris.push(C.pd.days.length-1)}
+    // Une séance nouvelle prend sa place dans l'ordre des dates (un relevé plus ancien importé après coup
+    // ne finit plus en bas de la liste) ; les séances déjà prises dans ce passage suivent le décalage.
+    if(cible.i<0){
+      d=emptyDay();
+      var at=-1;
+      for(var q=0;q<C.pd.days.length;q++){const dq=String(C.pd.days[q].date||'').slice(0,10);if(dq&&dq>s.date){at=q;break}}
+      if(at<0){C.pd.days.push(d);pris.push(C.pd.days.length-1)}
+      else{C.pd.days.splice(at,0,d);for(var r=0;r<pris.length;r++)if(pris[r]>=at)pris[r]++;pris.push(at)}
+    }
     else {d=C.pd.days[cible.i];pris.push(cible.i)}
     const net=Math.round(s.net*100)/100;
     d.date=s.date;
@@ -46005,6 +46241,8 @@ async function tvAppliquer(muet,Cx){
     }
     touchees++;
   });
+  // Les séances dépliées le restent quand une séance glisse à sa place.
+  jourPlisSuivre(C.nom+'|'+C.phase,avant,C.pd.days);
   // Les taux qui viennent d'écrire ces séances : si le comparateur en change, tvBaremeSuivre les suivra.
   C.tv.tx=tvRacinesTx(C.tv.trades,tvBaremeDe(C.acc),(typeof C.tv.frais==='number')?C.tv.frais:TV_FRAIS_DEFAUT);
   await saveUserData(C.data);
@@ -82141,6 +82379,8 @@ function cptMenuItems(E,fiche){
   var it=[], a=E.a, mk=function(ic,t,fn,cls){it.push({ic:ic,t:t,fn:fn,cls:cls||''})}, sep=function(){if(it.length&&it[it.length-1]!=='-')it.push('-')};
   var marque=a.payoutSorti?'Retirer la marque payout':'Marquer un payout sorti';
   if(E.st==='active'){
+    // La séance du jour d'abord (depuis la carte : la fiche s'ouvre, puis la feuille). Sur la fiche, le pupitre la porte déjà.
+    if(!fiche&&typeof sjDepuisCarte==='function'){mk('plus','Saisir ma séance','sjDepuisCarte');sep()}
     if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');
@@ -82694,6 +82934,12 @@ function cptParcoursHTML(E){
 function cptFaitHTML(lab,val,sub,cls){
   return '<span class="cpt-ff'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
 }
+/* L'action principale d'un compte en cours : saisir la séance du jour (la feuille de seance.js). Demande d'un client :
+   il cherchait où rentrer ses trades et devait descendre tout en bas de la fiche. */
+function cptSaisirHTML(E,cls){
+  if(E.st!=='active'||typeof sjOuvrir!=='function')return '';
+  return '<button type="button" class="sj-cta'+cls+'" aria-haspopup="dialog" onclick="event.stopPropagation();sjOuvrir()">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
+}
 function cptFicheHeroHTML(E){
   var n=cptJs(E.n), a=E.a, C=E.cyc;
   var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
@@ -82714,9 +82960,11 @@ function cptFicheHeroHTML(E){
     +'<div class="cpt-fh-tete">'
       +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
       +'<div class="cpt-fh-bd">'+cptBandeHTML(E)+'</div>'
-      +'<div class="cpt-fh-act">'+cptActionHTML(E,true)
+      +'<div class="cpt-fh-act">'+cptSaisirHTML(E,'')+cptActionHTML(E,true)
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
     +'</div>'
+    // Au téléphone, l'action principale passe sous l'en-tête, sur toute la largeur (seance.css).
+    +cptSaisirHTML(E,' sj-cta-m')
     +'<div class="cpt-fh-corps">'
       +'<div class="cpt-fh-g">'+cptMedailleHTML(E,E.n,'xl')+'</div>'
       +'<div class="cpt-fh-c">'
@@ -83162,7 +83410,9 @@ function cpdNavRendre(b,E){
     var k=document.getElementById('modal-kpi');k.parentNode.insertBefore(nav,k.nextSibling);cpdNavBrancher(nav)}
   var it=cpdNavItems(E);
   var html='<div class="cpd-nav-in" role="list"><i class="cpd-nav-pil" aria-hidden="true"></i>'+it.map(function(x){
-    return '<button type="button" role="listitem" data-cible="'+x.c+'" onclick="cpdAller(\''+x.c+'\')">'+cpdIco(x.ic)+'<span>'+x.t+'</span>'+(x.n?'<em>'+cptE(x.n)+'</em>':'')+'</button>'}).join('')+'</div>';
+    return '<button type="button" role="listitem" data-cible="'+x.c+'" onclick="cpdAller(\''+x.c+'\')">'+cpdIco(x.ic)+'<span>'+x.t+'</span>'+(x.n?'<em>'+cptE(x.n)+'</em>':'')+'</button>'}).join('')+'</div>'
+    // L'action principale de la fiche, à portée de main une fois le pupitre passé (la barre collée) : saisir une séance.
+    +(typeof sjOuvrir==='function'?'<button type="button" class="cpd-nav-plus" aria-haspopup="dialog" aria-label="Saisir une séance" data-tip="Importer ton relevé ou saisir une séance" onclick="sjOuvrir()">'+cptIco('plus')+'<span>Séance</span></button>':'');
   if(nav.dataset.sig!==html){nav.innerHTML=html;nav.dataset.sig=html;requestAnimationFrame(cpdNavSuivre)}
 }
 function cpdNavHaut(){
@@ -83179,7 +83429,7 @@ function cpdAller(id){
 }
 function cpdNavMarquer(id){
   var nav=document.getElementById('cpd-nav');if(!nav)return;
-  var on=null;nav.querySelectorAll('button').forEach(function(x){var k=x.getAttribute('data-cible')===id;x.classList.toggle('on',k);if(k){on=x;x.setAttribute('aria-current','true')}else x.removeAttribute('aria-current')});
+  var on=null;nav.querySelectorAll('.cpd-nav-in>button').forEach(function(x){var k=x.getAttribute('data-cible')===id;x.classList.toggle('on',k);if(k){on=x;x.setAttribute('aria-current','true')}else x.removeAttribute('aria-current')});
   var p=nav.querySelector('.cpd-nav-pil');
   if(p&&on){p.style.width=on.offsetWidth+'px';p.style.transform='translateX('+on.offsetLeft+'px)';p.style.opacity='1';
     var r=nav.querySelector('.cpd-nav-in');if(r&&r.scrollWidth>r.clientWidth){var c=on.offsetLeft-r.clientWidth/2+on.offsetWidth/2;r.scrollTo({left:c,behavior:'auto'})}}
@@ -83188,7 +83438,7 @@ function cpdNavSuivre(){
   var nav=document.getElementById('cpd-nav');if(!nav||!nav.offsetParent)return;
   nav.classList.toggle('colle',nav.getBoundingClientRect().top<=(parseFloat(getComputedStyle(nav).top)||0)+1&&window.scrollY>40);
   if(Date.now()-(CPD.navLock||0)<900)return;
-  var ids=Array.prototype.map.call(nav.querySelectorAll('button'),function(x){return x.getAttribute('data-cible')});
+  var ids=Array.prototype.map.call(nav.querySelectorAll('.cpd-nav-in>button'),function(x){return x.getAttribute('data-cible')});
   var lim=cpdNavHaut()+60, cour=ids[0];
   ids.forEach(function(id){var e=document.getElementById(id);if(e&&e.offsetParent&&e.getBoundingClientRect().top<=lim)cour=id});
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cour=ids[ids.length-1];
@@ -83199,7 +83449,7 @@ function cpdNavBrancher(nav){
   window.addEventListener('scroll',function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;cpdNavSuivre()})},{passive:true});
   window.addEventListener('resize',function(){cpdNavSuivre()});
   nav.addEventListener('keydown',function(e){
-    var l=Array.prototype.slice.call(nav.querySelectorAll('button')), i=l.indexOf(document.activeElement);if(i<0)return;
+    var l=Array.prototype.slice.call(nav.querySelectorAll('.cpd-nav-in>button')), i=l.indexOf(document.activeElement);if(i<0)return;
     var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
     if(j==null)return;e.preventDefault();l[(j+l.length)%l.length].focus();
   });
@@ -84331,6 +84581,467 @@ function cpdReglesRendre(b){
       +'<div class="cpg-rp-k">'+hits+'</div></div><div class="cpg-rp-x" aria-hidden="true">'+bornes+'</div></div>';
   };
 })();
+
+/* ══ Saisir sa séance sans descendre tout en bas (outils/comptes/seance.js) ══
+   Demande d'un client, rapportée par l'utilisateur le 14 octobre 2026 : « il ne savait pas comment fonctionnait le
+   détail d'un compte pour rentrer ses trades de la journée ; il a été obligé de descendre tout en bas pour créer une
+   ligne, etc. ». La fiche ouvre désormais sur une action principale, « Saisir ma séance » (pupitre, barre collante,
+   titre des séances, journal vide, menu ⋯ d'une carte), qui ouvre une feuille d'Apple :
+   · « Importer le relevé » (conseillé) : on dépose ou on choisit le CSV Tradovate, l'aperçu de l'import habituel
+     s'ouvre (tvFichier) ; une fois validé, la séance s'ouvre et s'allume dans le journal ;
+   · « Saisir à la main » : le jour (les quatre derniers jours de bourse en tuiles, ou une autre date), le résultat
+     (Gain / Breakeven / Perte et son montant), la note sur 10 et les notes, facultatives. Une séance déjà là ce
+     jour-là se met à jour (celle d'un relevé garde le P&L de ses trades) ; une nouvelle prend sa place dans l'ordre
+     des dates, ou celle d'une séance vide d'autrefois (« + Séance »).
+   Préfixe sj, état SJ. Rien de natif : bulles data-tip, calendrier maison (v11.js), fenêtres jdAlerte / jdConfirmer. */
+var SJ={el:null,nom:'',ph:'',mode:'csv',date:'',res:'',montant:'',score:0,notes:'',charge:-1,prec:null,imp:null,msg:'',survol:false};
+
+function sjV2(){return typeof cptV2==='function'?cptV2():document.documentElement.classList.contains('v2')}
+function sjE(s){return typeof cptE==='function'?cptE(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function sjCalme(){return typeof cptCalme==='function'?cptCalme():!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function sjDoigt(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
+/* Un symbole façon SF Symbols (symboles.js), sinon le tracé au trait des comptes. */
+function sjSF(n,repli){
+  if(typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF[n])return jdSF(n,'sj-sf');
+  return typeof cptIco==='function'?cptIco(repli||'plus','sj-sf'):'';
+}
+function sjM(v){v=Number(v)||0;return (v>0?'+':v<0?'−':'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:Math.round(v)===v?0:2,maximumFractionDigits:2})}
+function sjTon(v){return v>0?'hausse':v<0?'baisse':'egal'}
+
+/* ── Les dates : toujours le jour de Paris (todayISO), jamais new Date('AAAA-MM-JJ') lu en UTC ── */
+function sjAuj(){try{if(typeof todayISO==='function')return todayISO()}catch(_){}var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function sjUTC(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso||''));return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN}
+function sjDecale(iso,n){var t=sjUTC(iso);if(!isFinite(t))return iso;var D=new Date(t+n*864e5);
+  return D.getUTCFullYear()+'-'+String(D.getUTCMonth()+1).padStart(2,'0')+'-'+String(D.getUTCDate()).padStart(2,'0')}
+function sjJs(iso){var t=sjUTC(iso);return isFinite(t)?new Date(t).getUTCDay():-1}
+function sjOuvre(iso){var j=sjJs(iso);return j>0&&j<6}
+/* Les n derniers jours de bourse, aujourd'hui (ou ref) compris s'il en est un. */
+function sjOuvres(n,ref){var l=[], d=ref||sjAuj(), k=0;while(l.length<n&&k<20){if(sjOuvre(d))l.push(d);d=sjDecale(d,-1);k++}return l}
+var SJ_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+var SJ_MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+var SJ_MOISL=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function sjJourMot(iso,ref){var a=ref||sjAuj();if(iso===a)return 'Aujourd’hui';if(iso===sjDecale(a,-1))return 'Hier';var j=sjJs(iso);return j<0?'':SJ_JOURS[j].charAt(0).toUpperCase()+SJ_JOURS[j].slice(1)}
+function sjDateCourte(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?(+m[3])+' '+SJ_MOIS[+m[2]-1]:''}
+function sjDateLongue(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');if(!m)return '';var j=sjJs(iso);
+  return SJ_JOURS[j]+' '+(+m[3])+' '+SJ_MOISL[+m[2]-1]+(m[1]!==sjAuj().slice(0,4)?' '+m[1]:'')}
+
+/* ── Le compte et ses séances ── */
+function sjPd(){var d=getUserData(), a=d&&d.accounts&&d.accounts[SJ.nom];return a&&a[SJ.ph]?a[SJ.ph]:null}
+function sjJourDe(pd,iso){var l=(pd&&pd.days)||[];for(var i=0;i<l.length;i++)if(String(l[i].date||'').slice(0,10)===iso)return i;return -1}
+function sjTrades(pd,iso){var t=pd&&pd.tv&&Array.isArray(pd.tv.trades)?pd.tv.trades:[];return t.filter(function(x){return x&&x.date===iso})}
+function sjStatut(d){return d?(d.status||(d.validated?'validated':'')):''}
+/* La séance qui garde le P&L de ses trades : son relevé fait foi. */
+function sjCarnet(){var pd=sjPd();return pd&&sjJourDe(pd,SJ.date)>=0?sjTrades(pd,SJ.date).length:0}
+function sjLien(){try{var d=getUserData();return typeof lkDe==='function'?lkDe(SJ.nom,d):null}catch(_){return null}}
+
+/* ── Ouvrir, fermer ── */
+function sjOuvrir(mode){
+  if(!sjV2()){if(typeof adjustDaysCount==='function')adjustDaysCount(1);return}
+  var data=getUserData();
+  if(!data||!currentAccount||!data.accounts[currentAccount]||!data.accounts[currentAccount][currentPhase])return;
+  sjFermer(true);
+  var pd=data.accounts[currentAccount][currentPhase];
+  SJ.nom=currentAccount;SJ.ph=currentPhase;SJ.msg='';SJ.survol=false;SJ.charge=-1;
+  SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';
+  // Le jour : aujourd'hui (ou le dernier jour de bourse le week-end).
+  SJ.date=sjOuvres(1)[0]||sjAuj();
+  // Le mode : celui qu'on demande ; sinon le relevé, sauf pour un compte qui n'a jamais eu que des saisies à la main.
+  var tvN=pd.tv&&Array.isArray(pd.tv.trades)?pd.tv.trades.length:0;
+  var faites=(pd.days||[]).filter(function(d){return sjStatut(d)||(parseFloat(d.pl)||0)!==0}).length;
+  SJ.mode=mode==='main'||mode==='csv'?mode:(!tvN&&faites?'main':'csv');
+  sjCharger();
+  SJ.prec=document.activeElement;
+  var ov=document.createElement('div');
+  ov.id='sj';ov.className='sj-ov';ov.setAttribute('data-casse','non');ov.setAttribute('data-carre','');
+  ov.innerHTML='<div class="sj" role="dialog" aria-modal="true" aria-labelledby="sj-t" aria-describedby="sj-st"></div>';
+  document.body.appendChild(ov);
+  SJ.el=ov;
+  sjBrancher(ov);
+  sjRendre();
+  requestAnimationFrame(function(){ov.classList.add('ouvert')});
+  setTimeout(function(){sjFocusDepart()},sjCalme()?0:60);
+}
+function sjFocusDepart(){
+  if(!SJ.el)return;
+  var q=SJ.mode==='csv'?'#sj-choisir':(sjDoigt()?'.sj-res [aria-checked=true],.sj-res [role=radio]':'#sj-montant');
+  var f=SJ.el.querySelector(q)||SJ.el.querySelector('.sj-mode [aria-checked=true]');
+  if(f&&!f.disabled)try{f.focus({preventScroll:true})}catch(_){}
+}
+function sjFermer(vite){
+  var ov=SJ.el;if(!ov)return;
+  SJ.el=null;
+  document.removeEventListener('keydown',sjClavier,true);
+  var prec=SJ.prec;SJ.prec=null;
+  var fin=function(){ov.remove();if(!vite&&prec&&prec.isConnected)try{prec.focus({preventScroll:true})}catch(_){}};
+  if(vite||sjCalme()){fin();return}
+  ov.classList.remove('ouvert');ov.classList.add('sort');
+  setTimeout(fin,200);
+}
+
+/* ── Le contenu ── */
+function sjLogo(){
+  var a=(getUserData().accounts||{})[SJ.nom]||{};
+  return typeof cptLogo==='function'?cptLogo(a.propFirm||'','sj-lg'):'';
+}
+function sjSousTitre(){
+  var a=(getUserData().accounts||{})[SJ.nom]||{};
+  var ph=SJ.ph==='funded'?(typeof estLive==='function'&&estLive(a)?'Live':'Financé'):'Challenge';
+  return (typeof nomCompte==='function'?nomCompte(a):SJ.nom)+' · '+ph;
+}
+function sjRendre(){
+  var ov=SJ.el;if(!ov)return;
+  var box=ov.querySelector('.sj');
+  var ae=document.activeElement, f=ae&&box.contains(ae)?ae.getAttribute('data-f'):null, sel=null;
+  try{if(f&&(ae.type==='text'||ae.tagName==='TEXTAREA'))sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
+  var corps=box.querySelector('.sj-corps'), haut=corps?corps.scrollTop:0;
+  box.innerHTML='<span class="sj-poignee" aria-hidden="true"></span>'
+    +'<header class="sj-tete">'+sjLogo()
+      +'<div class="sj-tete-t"><h2 id="sj-t">Ta séance</h2><p id="sj-st">'+sjE(sjSousTitre())+'</p></div>'
+      +'<button type="button" class="sj-x" data-a="fermer" data-f="x" aria-label="Fermer">'+sjSF('xmark','x')+'</button></header>'
+    +'<div class="sj-mode" role="radiogroup" aria-label="Comment saisir ta séance">'
+      +sjSeg('csv','Importer le relevé','tray_arrow_down','fleche')+sjSeg('main','Saisir à la main','square_pencil','fiche')+'</div>'
+    +'<div class="sj-corps">'+(SJ.mode==='csv'?sjCsvHTML():sjMainHTML())+'</div>'
+    +(SJ.mode==='main'?sjPiedHTML():'');
+  var c2=box.querySelector('.sj-corps');if(c2)c2.scrollTop=haut;
+  if(f){var e=box.querySelector('[data-f="'+f+'"]');if(e&&!e.disabled){try{e.focus({preventScroll:true})}catch(_){}
+    if(sel)try{e.setSelectionRange(Math.min(sel[0],e.value.length),Math.min(sel[1],e.value.length))}catch(_){}}}
+}
+function sjSeg(m,t,sf,repli){
+  var on=SJ.mode===m;
+  return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" data-mode="'+m+'" data-f="mode-'+m+'">'+sjSF(sf,repli)+'<span>'+t+'</span>'
+    +(m==='csv'?'<em>Conseillé</em>':'')+'</button>';
+}
+/* « Importer le relevé » : la zone de dépôt, le bouton, où trouver le fichier. */
+function sjCsvHTML(){
+  var L=sjLien();
+  return '<div class="sj-depot'+(SJ.survol?' survol':'')+'" id="sj-depot">'
+      +'<span class="sj-depot-ic" aria-hidden="true">'+sjSF('tray_arrow_down','fleche')+'</span>'
+      +'<b>Dépose ici ton relevé Tradovate</b>'
+      +'<p>Le P&amp;L net, tes trades, tes horaires et le graphique de la séance se remplissent tout seuls.</p>'
+      +'<input type="file" id="sj-file" accept=".csv,text/csv" multiple hidden>'
+      +'<button type="button" class="sj-or" id="sj-choisir" data-a="choisir" data-f="choisir">'+sjSF('doc_text','fiche')+'<span>Choisir le fichier</span></button>'
+      +(SJ.msg?'<p class="sj-msg" role="alert">'+sjE(SJ.msg)+'</p>':'')
+    +'</div>'
+    +'<section class="sj-gr" aria-label="Où trouver le relevé">'
+      +'<h3 class="sj-gr-t">Où le trouver sur Tradovate</h3>'
+      +'<ol class="sj-gr-b sj-etapes">'
+        +'<li><i aria-hidden="true">1</i><span>Ouvre <b>Performance</b></span></li>'
+        +'<li><i aria-hidden="true">2</i><span>Choisis la journée</span></li>'
+        +'<li><i aria-hidden="true">3</i><span><b>Télécharge le CSV</b>, puis dépose-le ici</span></li>'
+      +'</ol>'
+      +'<p class="sj-gr-p">Une semaine à rattraper ? Choisis plusieurs fichiers : chaque séance va à sa date. Les frais sont comptés au contrat, d’après ta prop firm.</p>'
+    +'</section>'
+    +(L?sjLienHTML(L):'');
+}
+function sjLienHTML(L){
+  var n=(L.comptes||[]).length;
+  return '<section class="sj-gr"><div class="sj-gr-b"><div class="sj-li">'
+    +'<span class="sj-tu" aria-hidden="true">'+sjSF('link','lien')+'</span>'
+    +'<span class="sj-li-t"><b>Compte lié à « '+sjE(L.nom||'son groupe')+' »</b><em>Ici, le relevé ne remplit que ce compte. Depuis la page du groupe, il remplit ses '+n+' comptes.</em></span>'
+    +'<button type="button" class="sj-verre sj-pt" data-a="groupe" data-id="'+sjE(L.id)+'" data-f="groupe">Ouvrir le groupe</button>'
+    +'</div></div></section>';
+}
+/* « Saisir à la main » */
+function sjMainHTML(){
+  var pd=sjPd(), i=sjJourDe(pd,SJ.date), d=i>=0?pd.days[i]:null, nT=sjCarnet();
+  var jours=sjOuvres(4), autre=jours.indexOf(SJ.date)<0;
+  var h='<section class="sj-gr"><h3 class="sj-gr-t">Le jour</h3>'
+    +'<div class="sj-jours" role="radiogroup" aria-label="Jour de la séance">'
+    +jours.map(function(iso){
+      var on=iso===SJ.date, k=sjJourDe(pd,iso), dj=k>=0?pd.days[k]:null, deja=!!(dj&&(sjStatut(dj)||(parseFloat(dj.pl)||0)!==0||sjTrades(pd,iso).length));
+      return '<button type="button" class="sj-j'+(deja?' deja':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(autre&&iso===jours[0])?0:-1)+'" data-jour="'+iso+'" data-f="j-'+iso+'"'
+        +' aria-label="'+sjE(sjJourMot(iso)+', '+sjDateLongue(iso)+(deja?', séance déjà saisie':''))+'"'+(deja?' data-tip="Séance déjà saisie : elle sera mise à jour"':'')+'>'
+        +'<em>'+sjE(sjJourMot(iso))+'</em><b>'+sjE(sjDateCourte(iso))+'</b>'+(deja?'<i class="sj-j-pt" aria-hidden="true"></i>':'')+'</button>';
+    }).join('')
+    +'</div>'
+    +'<div class="sj-gr-b"><div class="sj-li sj-autre'+(autre?' on':'')+'">'
+      +'<span class="sj-tu" aria-hidden="true">'+sjSF('calendar','cal')+'</span>'
+      +'<span class="sj-li-t"><b>Une autre date</b>'+(autre?'<em>'+sjE(sjDateLongue(SJ.date))+'</em>':'')+'</span>'
+      +'<input type="date" class="sj-date" id="sj-date" data-f="date" value="'+sjE(SJ.date)+'" max="'+sjE(sjAuj())+'" required aria-label="Une autre date pour la séance">'
+    +'</div></div>';
+  if(d)h+=sjDejaHTML(d,i,nT);
+  h+='</section>';
+  // Le résultat
+  h+='<section class="sj-gr"><h3 class="sj-gr-t">Le résultat</h3>';
+  if(nT){
+    var pl=parseFloat(d&&d.pl)||0;
+    h+='<div class="sj-gr-b"><div class="sj-li"><span class="sj-tu" aria-hidden="true">'+sjSF('doc_text','fiche')+'</span>'
+      +'<span class="sj-li-t"><b>Calculé depuis ton relevé</b><em>'+nT+' trade'+(nT>1?'s':'')+' importé'+(nT>1?'s':'')+' : le P&amp;L se recalcule à chaque import</em></span>'
+      +'<span class="sj-li-v '+sjTon(pl)+'">'+sjM(pl)+'</span></div></div>';
+  }else{
+    h+='<div class="sj-res" role="radiogroup" aria-label="Résultat de la séance">'
+      +sjResBtn('validated','Gain','arrow_up','fleche')+sjResBtn('zero','Breakeven','minus','x')+sjResBtn('failed','Perte','arrow_down','fleche')+'</div>';
+    var zero=SJ.res==='zero', sg=SJ.res==='failed'?'−':SJ.res==='validated'?'+':'';
+    h+='<div class="sj-gr-b"><label class="sj-li sj-mt'+(zero?' off':'')+'">'
+      +'<span class="sj-li-t"><b>Montant net</b><em>'+(zero?'Breakeven : 0 $':'Après les frais, comme ta prop firm le compte')+'</em></span>'
+      +'<span class="sj-mt-c '+(SJ.res==='failed'?'baisse':SJ.res==='validated'?'hausse':'')+'"><i aria-hidden="true">'+sg+'$</i>'
+      +'<input type="text" inputmode="decimal" id="sj-montant" data-f="montant" autocomplete="off" placeholder="0" value="'+sjE(zero?'':SJ.montant)+'"'+(zero?' disabled':'')
+      +' aria-label="Montant net de la séance en dollars"'+(SJ.msg?' aria-invalid="true" aria-describedby="sj-msg"':'')+'></span>'
+    +'</label></div>'
+    +(SJ.msg?'<p class="sj-msg" id="sj-msg" role="alert">'+sjE(SJ.msg)+'</p>':'');
+  }
+  h+='</section>';
+  // Facultatif
+  h+='<section class="sj-gr"><h3 class="sj-gr-t">Facultatif</h3>'
+    +'<div class="sj-gr-b sj-fac"><div class="sj-li sj-sc-l"><span class="sj-li-t"><b>Note de la séance</b><em>'+(SJ.score?'Ta note : '+SJ.score+' sur 10':'Comment tu l’as tradée, sur 10')+'</em></span></div>'
+      +'<div class="sj-sc" role="radiogroup" aria-label="Note de la séance sur 10">'
+      +[1,2,3,4,5,6,7,8,9,10].map(function(n){var on=SJ.score===n;
+        return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!SJ.score&&n===1)?0:-1)+'" data-score="'+n+'" data-f="sc-'+n+'" aria-label="'+n+' sur 10">'+n+'</button>'}).join('')
+      +'</div>'
+      +'<label class="sj-li sj-nt"><span class="sj-li-t"><b>Notes de session</b></span>'
+      +'<textarea id="sj-notes" data-f="notes" rows="3" placeholder="Setups pris, ce que tu as bien fait, ce que tu changes demain…">'+sjE(SJ.notes)+'</textarea></label>'
+    +'</div></section>';
+  return h;
+}
+function sjResBtn(v,t,sf,repli){
+  var on=SJ.res===v;
+  return '<button type="button" role="radio" class="r-'+v+'" aria-checked="'+on+'" tabindex="'+(on||(!SJ.res&&v==='validated')?0:-1)+'" data-res="'+v+'" data-f="res-'+v+'">'+sjSF(sf,repli)+'<span>'+t+'</span></button>';
+}
+/* La séance déjà là ce jour-là : elle se met à jour (et s'ouvre d'un clic). */
+function sjDejaHTML(d,i,nT){
+  var pl=parseFloat(d.pl)||0, st=sjStatut(d);
+  var quoi=nT?nT+' trade'+(nT>1?'s':'')+' du relevé':st||pl?'saisie à la main':'encore vide';
+  return '<div class="sj-gr-b sj-deja"><div class="sj-li">'
+    +'<span class="sj-tu" aria-hidden="true">'+sjSF('checkmark_circle','ok')+'</span>'
+    +'<span class="sj-li-t"><b>Séance '+(i+1)+' déjà là</b><em>'+(st||pl||nT?'<span class="'+sjTon(pl)+'">'+sjM(pl)+'</span> · ':'')+sjE(quoi)+' — tu la mets à jour</em></span>'
+    +'<button type="button" class="sj-verre sj-pt" data-a="voir" data-i="'+i+'" data-f="voir">Ouvrir</button>'
+    +'</div></div>';
+}
+function sjPiedHTML(){
+  var pd=sjPd(), maj=sjJourDe(pd,SJ.date)>=0;
+  return '<footer class="sj-pied">'
+    +'<button type="button" class="sj-verre" data-a="fermer" data-f="annuler">Annuler</button>'
+    +'<button type="button" class="sj-or" data-a="ok" data-f="ok">'+(maj?'Mettre à jour':'Enregistrer')+'<span class="sj-long">&nbsp;la séance</span></button>'
+    +'</footer>';
+}
+
+/* Les valeurs d'une séance déjà là se chargent dans le formulaire ; en la quittant pour un jour sans séance, le
+   formulaire se vide (sinon on recopierait une séance sur une autre). */
+function sjCharger(){
+  var pd=sjPd(), i=sjJourDe(pd,SJ.date);
+  if(i>=0){
+    var d=pd.days[i], pl=parseFloat(d.pl)||0, st=sjStatut(d);
+    SJ.res=st==='validated'||st==='failed'||st==='zero'?st:(pl>0?'validated':pl<0?'failed':'');
+    SJ.montant=pl?String(Math.abs(pl)).replace('.',','):'';
+    SJ.score=Number(d.score)||0;SJ.notes=d.notes||'';SJ.charge=i;
+  }else if(SJ.charge>=0){SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.charge=-1}
+}
+function sjChoisirJour(iso){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))||iso===SJ.date)return;
+  if(iso>sjAuj())iso=sjAuj();
+  SJ.date=iso;SJ.msg='';sjCharger();sjRendre();
+}
+
+/* ── Les gestes ── */
+function sjBrancher(ov){
+  document.addEventListener('keydown',sjClavier,true);
+  ov.addEventListener('mousedown',function(e){if(e.target===ov)SJ.dehors=true;else SJ.dehors=false});
+  ov.addEventListener('click',function(e){
+    if(e.target===ov){if(SJ.dehors)sjFermer();return}
+    // La ligne « Une autre date » ouvre le calendrier maison (v11.js l'ouvre au mousedown de son champ).
+    var au=e.target.closest('.sj-autre');
+    if(au&&e.target.id!=='sj-date'){var di=au.querySelector('#sj-date');if(di){try{di.focus({preventScroll:true})}catch(_){}di.dispatchEvent(new MouseEvent('mousedown',{bubbles:true,cancelable:true,button:0}))}return}
+    var b=e.target.closest('button');if(!b||!ov.contains(b)||b.disabled)return;
+    if(b.dataset.mode){if(SJ.mode!==b.dataset.mode){SJ.mode=b.dataset.mode;SJ.msg='';sjRendre();sjFocusDepart()}return}
+    if(b.dataset.jour){sjChoisirJour(b.dataset.jour);return}
+    if(b.dataset.res){SJ.res=b.dataset.res;SJ.msg='';sjRendre();
+      if(SJ.res!=='zero'&&!sjDoigt()){var m=ov.querySelector('#sj-montant');if(m)try{m.focus({preventScroll:true})}catch(_){}}return}
+    if(b.dataset.score){var n=+b.dataset.score;SJ.score=SJ.score===n?0:n;sjRendre();return}
+    var a=b.dataset.a;
+    if(a==='fermer')sjFermer();
+    else if(a==='choisir'){var f=ov.querySelector('#sj-file');if(f)f.click()}
+    else if(a==='ok')sjEnregistrer();
+    else if(a==='voir'){var i=+b.dataset.i;sjFermer(true);setTimeout(function(){if(typeof cptAllerSeance==='function')cptAllerSeance(i)},30)}
+    else if(a==='groupe'){var id=b.dataset.id;sjFermer(true);if(typeof lkOuvrir==='function')lkOuvrir(id)}
+  });
+  ov.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.id==='sj-montant'){
+      // Un signe tapé choisit le résultat : « -250 » est une perte.
+      var v=t.value;
+      if(/^\s*[-−]/.test(v)&&SJ.res!=='failed'){SJ.res='failed';SJ.montant=v.replace(/[-−]/g,'');SJ.msg='';sjRendre();return}
+      SJ.montant=v;
+      if(SJ.msg&&sjMontant()>0){SJ.msg='';var p=ov.querySelector('#sj-msg');if(p)p.remove();t.removeAttribute('aria-invalid');t.removeAttribute('aria-describedby')}
+      if(!SJ.res&&sjMontant()>0){SJ.res='validated';sjRendre()}
+    }
+    else if(t.id==='sj-notes')SJ.notes=t.value;
+  });
+  ov.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.id==='sj-date')sjChoisirJour(t.value||SJ.date);
+    else if(t.id==='sj-file'){var l=t.files;sjFichiers(l);t.value=''}
+  });
+  // Le relevé déposé sur la feuille (n'importe où) : jamais sur le navigateur, jamais deux imports.
+  ov.addEventListener('dragover',function(e){
+    var ty=e.dataTransfer&&e.dataTransfer.types;if(!ty||Array.prototype.indexOf.call(ty,'Files')<0)return;
+    e.preventDefault();e.stopPropagation();e.dataTransfer.dropEffect='copy';
+    if(SJ.mode!=='csv'){SJ.mode='csv';SJ.msg='';sjRendre()}
+    var z=ov.querySelector('#sj-depot');if(z&&!SJ.survol){SJ.survol=true;z.classList.add('survol')}
+  });
+  ov.addEventListener('dragleave',function(e){
+    if(e.relatedTarget&&ov.contains(e.relatedTarget))return;
+    SJ.survol=false;var z=ov.querySelector('#sj-depot');if(z)z.classList.remove('survol');
+  });
+  ov.addEventListener('drop',function(e){
+    var ty=e.dataTransfer&&e.dataTransfer.types;if(!ty||Array.prototype.indexOf.call(ty,'Files')<0)return;
+    e.preventDefault();e.stopPropagation();
+    SJ.survol=false;sjFichiers(e.dataTransfer.files);
+  });
+}
+function sjClavier(e){
+  var ov=SJ.el;if(!ov)return;
+  // Le calendrier maison (v11.js) ou une liste de choix ouverte par-dessus : la touche est à eux.
+  if(document.querySelector('.jd-cal,.jd-cf-pop'))return;
+  // Une fenêtre de l'app ouverte par-dessus (jdAlerte) garde la main.
+  if(document.querySelector('.jda-ov'))return;
+  var t=e.target;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();sjFermer();return}
+  if(e.key==='Tab'){
+    var f=Array.prototype.filter.call(ov.querySelectorAll('button,input:not([type=file]),textarea,[tabindex="0"]'),function(x){return !x.disabled&&x.offsetParent!==null&&x.getAttribute('tabindex')!=='-1'});
+    if(!f.length)return;
+    var k=f.indexOf(document.activeElement);
+    if(k<0){e.preventDefault();f[0].focus();return}
+    if(e.shiftKey&&k===0){e.preventDefault();f[f.length-1].focus()}
+    else if(!e.shiftKey&&k===f.length-1){e.preventDefault();f[0].focus()}
+    return;
+  }
+  if(!ov.contains(t))return;
+  if(e.key==='Enter'&&SJ.mode==='main'){
+    if(t.id==='sj-montant'){e.preventDefault();sjEnregistrer();return}
+    if(t.id==='sj-notes'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sjEnregistrer();return}
+  }
+  // Les groupes de choix : les flèches passent au voisin et le choisissent (Début, Fin aux bouts).
+  var g=t.closest&&t.closest('[role=radiogroup]');
+  if(g&&t.getAttribute('role')==='radio'&&/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key)){
+    var l=Array.prototype.slice.call(g.querySelectorAll('[role=radio]')), i=l.indexOf(t);
+    var j=e.key==='Home'?0:e.key==='End'?l.length-1:(e.key==='ArrowRight'||e.key==='ArrowDown')?i+1:i-1;
+    if(j<0||j>=l.length)return;
+    e.preventDefault();
+    var b=l[j];
+    if(b.dataset.score){SJ.score=+b.dataset.score;sjRendre()}
+    else b.click();
+    var n=SJ.el&&SJ.el.querySelector('[data-f="'+b.getAttribute('data-f')+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}
+  }
+}
+
+/* ── Le relevé : l'aperçu de l'import habituel, puis la séance ouverte ── */
+function sjFichiers(files){
+  var l=Array.prototype.slice.call(files||[]);
+  if(!l.length)return;
+  var csv=l.filter(function(f){return typeof tvEstCsv==='function'?tvEstCsv(f):/\.csv$/i.test(f.name||'')});
+  if(!csv.length){SJ.msg='Ce n’est pas un relevé CSV : prends l’export « Performance » de Tradovate (un fichier .csv).';sjRendre();return}
+  sjFermer(true);
+  var avant=window.tvImp, p=typeof tvFichier==='function'?tvFichier(csv):null;
+  // L'import ouvert par la feuille : une fois validé, sa séance s'ouvre (tvImportValider, plus bas).
+  Promise.resolve(p).then(function(){if(window.tvImp&&window.tvImp!==avant)SJ.imp=window.tvImp}).catch(function(){});
+}
+function sjApresImport(dates){
+  var pd=null;try{pd=getUserData().accounts[currentAccount][currentPhase]}catch(_){}
+  if(!pd||!dates.length)return;
+  var der=dates.slice().sort().pop(), i=sjJourDe(pd,der);
+  if(i>=0)setTimeout(function(){if(typeof cptAllerSeance==='function')cptAllerSeance(i)},140);
+}
+
+/* ── À la main : écrire la séance ── */
+function sjMontant(){
+  var s=String(SJ.montant||'').replace(/[\s  $€]/g,'').replace(/[-−+]/g,'');
+  if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');
+  var n=parseFloat(s);
+  return isFinite(n)?Math.round(Math.abs(n)*100)/100:0;
+}
+function sjEnregistrer(){
+  var data=getUserData(), acc=data&&data.accounts&&data.accounts[SJ.nom];
+  if(!acc||!acc[SJ.ph])return;
+  var pd=acc[SJ.ph];if(!Array.isArray(pd.days))pd.days=[];
+  var iso=SJ.date, nT=sjJourDe(pd,iso)>=0?sjTrades(pd,iso).length:0;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){SJ.msg='Choisis le jour de la séance.';sjRendre();return}
+  if(!nT){
+    if(!SJ.res){SJ.msg='Dis si la séance est un gain, un breakeven ou une perte.';sjRendre();var r=SJ.el&&SJ.el.querySelector('.sj-res [role=radio]');if(r)r.focus();return}
+    if(SJ.res!=='zero'&&!(sjMontant()>0)){SJ.msg='Indique le montant de ta séance (après les frais).';sjRendre();var m=SJ.el&&SJ.el.querySelector('#sj-montant');if(m)m.focus();return}
+  }
+  var avant=pd.days.slice(), i=sjJourDe(pd,iso), d;
+  if(i>=0)d=pd.days[i];
+  else{
+    // Une séance vide d'autrefois (« + Séance ») sert d'abord : elle attendait justement sa saisie.
+    var b=-1;
+    for(var k=0;k<pd.days.length;k++){var x=pd.days[k];if(!String(x.date||'').trim()&&typeof jourVide==='function'&&jourVide(Object.assign({},x,{ajoutee:false}))){b=k;break}}
+    if(b>=0){d=pd.days.splice(b,1)[0];delete d.ajoutee}
+    else d=typeof emptyDay==='function'?emptyDay():{pl:0,notes:'',validated:false,status:'',date:'',sessions:[],score:0,plages:[]};
+    d.date=iso;
+    // À sa place dans l'ordre des dates : S1 reste la plus ancienne.
+    var p=-1;
+    for(var q=0;q<pd.days.length;q++){var dq=String(pd.days[q].date||'').slice(0,10);if(dq&&dq>iso){p=q;break}}
+    if(p<0)pd.days.push(d);else pd.days.splice(p,0,d);
+  }
+  if(!nT){
+    var v=SJ.res==='zero'?0:(SJ.res==='failed'?-1:1)*sjMontant();
+    d.pl=Math.round(v*100)/100;d.status=SJ.res;d.validated=SJ.res==='validated';
+  }
+  d.score=SJ.score||0;
+  d.notes=String(SJ.notes||'');
+  if(typeof lkRecopier==='function'){lkRecopier(SJ.nom,SJ.ph,d,'notes',data);lkRecopier(SJ.nom,SJ.ph,d,'score',data)}
+  // Comme « + Séance » : l'objectif d'un financé ne suit pas le nombre de séances.
+  if(SJ.ph==='funded'&&!(pd.phaseTotal>0)&&typeof objectifGlobal==='function')pd.phaseTotal=objectifGlobal(pd,'funded');
+  sjDecaler(avant,pd.days);
+  var j=pd.days.indexOf(d);
+  saveUserData(data);
+  var ici=currentAccount===SJ.nom&&currentPhase===SJ.ph;
+  sjFermer(true);
+  if(ici){
+    try{renderDays()}catch(e){console.error('séances:',e)}
+    try{updateModalSummary()}catch(_){}
+  }
+  try{renderAccounts()}catch(_){}
+  if(ici&&j>=0)setTimeout(function(){if(typeof cptAllerSeance==='function')cptAllerSeance(j)},sjCalme()?0:90);
+}
+/* Une séance glissée à sa place décale les suivantes : les séances dépliées le restent (jourPlisSuivre, index.html). */
+function sjDecaler(avant,apres){try{if(typeof jourPlisSuivre==='function')jourPlisSuivre(SJ.nom+'|'+SJ.ph,avant,apres)}catch(_){}}
+
+/* ── Depuis une carte du tableau de bord (menu ⋯) : la fiche, puis la feuille ── */
+function sjDepuisCarte(nom){
+  if(typeof openAccountPage!=='function')return;
+  openAccountPage(nom);
+  setTimeout(function(){sjOuvrir()},sjCalme()?0:220);
+}
+
+/* ── Les branchements ── */
+(function(){
+  // Après chaque rendu des séances : « + Séance » ouvre la feuille ; le journal vide dit quoi faire.
+  var oR=window.renderDays;
+  if(typeof oR==='function')window.renderDays=function(){
+    var r=oR.apply(this,arguments);
+    try{if(sjV2())sjSeancesBrancher()}catch(e){console.warn('séance du jour',e)}
+    return r;
+  };
+  // L'import ouvert par la feuille : sa séance s'ouvre et s'allume une fois validé.
+  var oV=window.tvImportValider;
+  if(typeof oV==='function')window.tvImportValider=async function(){
+    var moi=!!(SJ.imp&&window.tvImp&&SJ.imp===window.tvImp), dates=moi?(window.tvImp.neuf||[]).map(function(t){return t.date}):[];
+    var r=await oV.apply(this,arguments);
+    if(moi){SJ.imp=null;try{sjApresImport(dates)}catch(e){console.warn('séance importée',e)}}
+    return r;
+  };
+})();
+function sjSeancesBrancher(){
+  var ad=document.querySelector('#account-page-host .fc-add-day')||document.querySelector('.fc-add-day');
+  if(ad&&ad.dataset.sj!=='1'){
+    ad.dataset.sj='1';
+    ad.removeAttribute('onclick');ad.removeAttribute('title');
+    ad.setAttribute('data-tip','Importer ton relevé ou saisir une séance');
+    ad.setAttribute('aria-haspopup','dialog');
+    ad.onclick=function(e){e.preventDefault();if(sjV2())sjOuvrir();else if(typeof adjustDaysCount==='function')adjustDaysCount(1)};
+  }
+  var v=document.querySelector('#modal-days>.fc-vide');
+  if(v&&!v.querySelector('.sj-vide')){
+    v.innerHTML='<div class="sj-vide" data-casse="non">'
+      +'<span class="sj-vide-ic" aria-hidden="true">'+sjSF('calendar_badge_plus','plus')+'</span>'
+      +'<b>Ta première séance</b>'
+      +'<p>Importe ton relevé Tradovate : le P&amp;L, les trades et les horaires se remplissent tout seuls. Pas de relevé ? Saisis ton résultat à la main.</p>'
+      +'<div class="sj-vide-b"><button type="button" class="sj-or" onclick="sjOuvrir(\'csv\')">'+sjSF('tray_arrow_down','fleche')+'<span>Importer mon relevé</span></button>'
+      +'<button type="button" class="sj-verre" onclick="sjOuvrir(\'main\')">'+sjSF('square_pencil','fiche')+'<span>Saisir à la main</span></button></div>'
+      +'</div>';
+  }
+}
 /* ══════════════════════════════════════════════════════════════════
    LE LEXIQUE DU TRADER — les données du Dictionnaire (outils/apprendre/)
    Une entrée : i (identifiant, jamais affiché), t (le terme), en (le nom

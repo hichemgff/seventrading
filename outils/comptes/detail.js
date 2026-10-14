@@ -131,7 +131,9 @@ function cpdNavRendre(b,E){
     var k=document.getElementById('modal-kpi');k.parentNode.insertBefore(nav,k.nextSibling);cpdNavBrancher(nav)}
   var it=cpdNavItems(E);
   var html='<div class="cpd-nav-in" role="list"><i class="cpd-nav-pil" aria-hidden="true"></i>'+it.map(function(x){
-    return '<button type="button" role="listitem" data-cible="'+x.c+'" onclick="cpdAller(\''+x.c+'\')">'+cpdIco(x.ic)+'<span>'+x.t+'</span>'+(x.n?'<em>'+cptE(x.n)+'</em>':'')+'</button>'}).join('')+'</div>';
+    return '<button type="button" role="listitem" data-cible="'+x.c+'" onclick="cpdAller(\''+x.c+'\')">'+cpdIco(x.ic)+'<span>'+x.t+'</span>'+(x.n?'<em>'+cptE(x.n)+'</em>':'')+'</button>'}).join('')+'</div>'
+    // L'action principale de la fiche, à portée de main une fois le pupitre passé (la barre collée) : saisir une séance.
+    +(typeof sjOuvrir==='function'?'<button type="button" class="cpd-nav-plus" aria-haspopup="dialog" aria-label="Saisir une séance" data-tip="Importer ton relevé ou saisir une séance" onclick="sjOuvrir()">'+cptIco('plus')+'<span>Séance</span></button>':'');
   if(nav.dataset.sig!==html){nav.innerHTML=html;nav.dataset.sig=html;requestAnimationFrame(cpdNavSuivre)}
 }
 function cpdNavHaut(){
@@ -148,7 +150,7 @@ function cpdAller(id){
 }
 function cpdNavMarquer(id){
   var nav=document.getElementById('cpd-nav');if(!nav)return;
-  var on=null;nav.querySelectorAll('button').forEach(function(x){var k=x.getAttribute('data-cible')===id;x.classList.toggle('on',k);if(k){on=x;x.setAttribute('aria-current','true')}else x.removeAttribute('aria-current')});
+  var on=null;nav.querySelectorAll('.cpd-nav-in>button').forEach(function(x){var k=x.getAttribute('data-cible')===id;x.classList.toggle('on',k);if(k){on=x;x.setAttribute('aria-current','true')}else x.removeAttribute('aria-current')});
   var p=nav.querySelector('.cpd-nav-pil');
   if(p&&on){p.style.width=on.offsetWidth+'px';p.style.transform='translateX('+on.offsetLeft+'px)';p.style.opacity='1';
     var r=nav.querySelector('.cpd-nav-in');if(r&&r.scrollWidth>r.clientWidth){var c=on.offsetLeft-r.clientWidth/2+on.offsetWidth/2;r.scrollTo({left:c,behavior:'auto'})}}
@@ -157,7 +159,7 @@ function cpdNavSuivre(){
   var nav=document.getElementById('cpd-nav');if(!nav||!nav.offsetParent)return;
   nav.classList.toggle('colle',nav.getBoundingClientRect().top<=(parseFloat(getComputedStyle(nav).top)||0)+1&&window.scrollY>40);
   if(Date.now()-(CPD.navLock||0)<900)return;
-  var ids=Array.prototype.map.call(nav.querySelectorAll('button'),function(x){return x.getAttribute('data-cible')});
+  var ids=Array.prototype.map.call(nav.querySelectorAll('.cpd-nav-in>button'),function(x){return x.getAttribute('data-cible')});
   var lim=cpdNavHaut()+60, cour=ids[0];
   ids.forEach(function(id){var e=document.getElementById(id);if(e&&e.offsetParent&&e.getBoundingClientRect().top<=lim)cour=id});
   if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cour=ids[ids.length-1];
@@ -168,7 +170,7 @@ function cpdNavBrancher(nav){
   window.addEventListener('scroll',function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;cpdNavSuivre()})},{passive:true});
   window.addEventListener('resize',function(){cpdNavSuivre()});
   nav.addEventListener('keydown',function(e){
-    var l=Array.prototype.slice.call(nav.querySelectorAll('button')), i=l.indexOf(document.activeElement);if(i<0)return;
+    var l=Array.prototype.slice.call(nav.querySelectorAll('.cpd-nav-in>button')), i=l.indexOf(document.activeElement);if(i<0)return;
     var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
     if(j==null)return;e.preventDefault();l[(j+l.length)%l.length].focus();
   });

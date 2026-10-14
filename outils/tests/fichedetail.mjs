@@ -42,7 +42,7 @@ const ordre=await p.evaluate(()=>{const b=document.getElementById('modal-hero').
 const att=['modal-hero','modal-kpi','cpd-nav','cpd-courbe','cpt-fcal','tv-sec','cpd-t-seances','modal-days','modal-summary','cpd-t-reglages','cfg-grid','modal-remaining'];
 ok(att.every((x,i)=>ordre.indexOf(x)>=0&&(i===0||ordre.indexOf(x)>ordre.indexOf(att[i-1]))),'ordre : '+ordre.join(' › '));
 ok(await p.evaluate(()=>getComputedStyle(document.querySelector('.modal-body>.chart-card')).display==='none'),'l’ancien graphique ne se montre plus');
-const nav=await p.evaluate(()=>[...document.querySelectorAll('#cpd-nav button')].map(b=>b.getAttribute('data-cible')));
+const nav=await p.evaluate(()=>[...document.querySelectorAll('#cpd-nav .cpd-nav-in>button')].map(b=>b.getAttribute('data-cible')));
 ok(nav.join()==='cpd-courbe,cpt-fcal,tv-sec,cpd-t-seances,cpd-t-reglages','sommaire du challenge : '+nav.join(', '));
 await p.click('#cpd-nav button[data-cible="tv-sec"]');await p.waitForTimeout(1300);
 const vise=await p.evaluate(()=>{const t=document.getElementById('tv-sec').getBoundingClientRect().top, n=document.getElementById('cpd-nav').getBoundingClientRect();
@@ -138,7 +138,7 @@ await p.screenshot({path:S+'shots/fichedetail_'+W+'.png',fullPage:false});
 // 6. Le financé : payouts dans le sommaire, la courbe redescend au payout, le recul ne le compte pas
 await p.evaluate(()=>{openPhase('funded');openAccountPage('TPT-01-F');window.scrollTo(0,0)});await p.waitForTimeout(1400);
 await tous();await p.waitForTimeout(400);
-const fi=await p.evaluate(()=>({nav:[...document.querySelectorAll('#cpd-nav button')].map(b=>b.getAttribute('data-cible')),po:document.querySelectorAll('#cpd-courbe .cpd-po').length,
+const fi=await p.evaluate(()=>({nav:[...document.querySelectorAll('#cpd-nav .cpd-nav-in>button')].map(b=>b.getAttribute('data-cible')),po:document.querySelectorAll('#cpd-courbe .cpd-po').length,
   rp:[...document.querySelectorAll('#cpd-courbe .cpd-et.rp')].map(e=>e.textContent),rec:(document.querySelectorAll('#cpd-courbe .cpd-k b')[1]||{}).textContent,
   ordre:(()=>{const b=document.getElementById('modal-hero').closest('.modal-body');const l=[...b.children].map(e=>e.id);return l.indexOf('acc-jauge')>l.indexOf('cpd-courbe')&&l.indexOf('acc-jauge')<l.indexOf('cpt-fcal')})()}));
 ok(fi.nav[1]==='acc-jauge'&&fi.ordre,'financé : « Payouts » après la courbe');
