@@ -1266,9 +1266,12 @@ les voitures et les yachts d'avant sont remplacés par **une cité antique** (ma
 temples, agora, théâtres, voies dallées, braseros, ponts de pierre en arches, port antique), **Cnossos et le Labyrinthe du Minotaure**,
 **le temple de chaque firme** (logo au fronton), **des chevaux et des chars**, **des trières, des galères et des barques**, **des skins de
 héros**, des textes au fil du mythe (le challenge = ton Labyrinthe, la Discipline = ton fil d'Ariane), **les Travaux** (missions) et
-**les Jeux** (défis). Aucun son, aucun confetti. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`,
+**les Jeux** (défis) ; puis (« va sur Internet pour être le plus performant en design et en jeu », 14 octobre 2026) **de vraies
+statues grecques** (les moulages scannés du musée national du Danemark, domaine public), **le fil d'Ariane** (le jour où ton bilan de
+Discipline est fait, un fil rouge te guide dans le Labyrinthe), **des cyprès**, la frise et la double hache de Cnossos. Aucun son,
+aucun confetti. Fichiers (injectés après le Mode Trading par `python3 outils/comparateur/injecte.py`,
 dans l'ordre terre, bati, ville, rue, montures, sol, nature, eau, mer, ciel, perso, jeu, reseau, enseignes, missions, empire, deco,
-defis). **La page de l'Empire** (`outils/empire/`) lit `MD_SKINS`, `mdFaits`, `mdNiveau`, `mdOr`, `mdmEtat`, `mdmListe`, `mdmDuMonde`,
+defis, statues, ariane). **La page de l'Empire** (`outils/empire/`) lit `MD_SKINS`, `mdFaits`, `mdNiveau`, `mdOr`, `mdmEtat`, `mdmListe`, `mdmDuMonde`,
 `MD_CROCHETS.fermer` : garder ces noms et leurs signatures.
 - `monde-terre.js` — **un archipel identique pour tous** (`mdPlanMonde`) : **Cnossos** au centre (`W.hub`, `MD_HUB_R` 140 m), une île par
   prop firm du comparateur (rangées par identifiant, `MD_ILE_R` 110 m, anneau `MD_ANNEAU` 465 m), un pont de la cité à chaque île, des
@@ -1284,8 +1287,10 @@ defis). **La page de l'Empire** (`outils/empire/`) lit `MD_SKINS`, `mdFaits`, `m
 - `monde-ville.js` — **la cité, faite en code** (plus aucun kit d'immeubles) : des pièces (`MdbP` : listes `tj` toujours, `pr` de près,
   `lo` de loin ; formes `mdvGeo`) posées en instances (`MdInst`, par groupes de distance, `MDV_PRES` 52 m). **Les maisons** (`mdbMaison` :
   enduit blanc ou ocre `MDV_ENDUITS`, toit de tuiles à quatre pans, volets peints, parfois un portique, une échoppe à auvent, un balcon de
-  bois) ; à Cnossos **les palais minoens** (`mdbMinoen` : colonnes rouges évasées vers le haut, toits plats, terrasses à pergola) ; au
-  premier rang des îles, **des stoas** (`mdbStoa` : portique dorique, boutiques sous le portique) ; sur chaque île (si un îlot entier y est libre), **un théâtre** sur un
+  bois) ; à Cnossos **les palais minoens** (`mdbMinoen` : colonnes rouges évasées vers le haut — en enduit mat, comme celles de la colonnade
+  de l'agora : peintes en marbre, elles brillaient comme du plastique —, toits plats, terrasses à pergola) ; au
+  premier rang des îles, **des stoas** (`mdbStoa` : portique dorique, boutiques sous le portique, deux hermès aux bustes d'Homère et de
+  Socrate — `monde-statues.js` —) ; sur chaque île (si un îlot entier y est libre), **un théâtre** sur un
   îlot entier loin de la place (`mdvTheatreIle`, `mdbTheatre` : cavea de neuf gradins de pierre blanche `MDV_TH`, murs de soutènement,
   orchestra et son autel, proskénion à colonnes, skéné tournée vers la place ; on entre dans l'orchestra par les parodoi) ; **le temple de
   chaque firme** sur sa place (`mdvTempleFirme` : périptère dorique 6 × 9, frise à triglyphes, logo au fronton `mdvLogoFronton`, lumineux la
@@ -1339,7 +1344,12 @@ defis). **La page de l'Empire** (`outils/empire/`) lit `MD_SKINS`, `mdFaits`, `m
 - `monde-nature.js` — les arbres du kit Stylized Nature (CC0) en trois niveaux (`MdForet` : le modèle complet à moins de 32 m, allégé
   à moins de 95 m, au loin un portrait peint au chargement `mdnPortraits`, toujours tourné vers la caméra), buissons, rochers ; l'herbe et
   les fleurs autour du joueur (`MdHerbe`). **Bien posés** (`mdSolMin`, centre et six points). **Les feuilles mortes** (`mdFeuilles`) sous les
-  platanes, selon le mois (`MDN_SAISON`). `MdForet` garde de la place pour les arbres plantés en embellissant (`MDD_RESERVE`).
+  platanes, selon le mois (`MDN_SAISON`). `MdForet` garde de la place pour les arbres plantés en embellissant (`MDD_RESERVE`). **Le
+  cyprès de Méditerranée** (`mdnCypresPreparer`, fait en code, aucun kit libre n'en a : une flamme vert sombre en touffes — creux plus
+  sombres peints dans les sommets, relief calculé de près, matière `cypres` —, un tronc court ; « Cypres » et « Cypres_loin » rejoignent
+  `MDV.pieces` et `MDN_TYPES`, son portrait lointain compris — le shader des portraits compte les essences) : un arbre de rue sur deux
+  (`mdArbreVille`), toute l'allée du pont, les quatre angles de la place du temple (il l'encadre sans le cacher), des bosquets sur le
+  plateau, le cyprès de la boutique.
 - `monde-eau.js` — la mer : carte des fonds photographiée d'en haut au chargement (`mdEauFonds`), turquoise sur les hauts-fonds, bleu
   nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie ; profondeur lissée
   (`mdProf`), écume continue (`mdEn`), **le trajet du regard** (`chem` : l'eau s'opacifie selon la longueur d'eau traversée), l'eau
@@ -1463,18 +1473,45 @@ match /defis/{uid} {
     && request.resource.data.keys().hasOnly(['p','s','t','m','tm','u']);
 }
 ```
+- `monde-statues.js` — **les statues de la cité** (demande de l'utilisateur : être « le plus performant en design ») : treize moulages
+  d'œuvres grecques du musée national du Danemark (SMK, collection royale des moulages, scannés et versés au domaine public), allégés
+  par `outils/monde/antique/statues.mjs` (`3d/ville/statues.glb`, ≈ 620 Ko : de 3 000 à 9 000 triangles chacune et une version
+  lointaine) ; `mdStatuesCharger` (au chargement du monde : sans elles, la cité n'en a pas) les remet en flottants (`mdstAplatir` : r128
+  ne dénormalise pas) et les range dans `MDV_GEOS` (« st-<id> », « st-<id>-loin ») ; `MDST_DEF` = leur matière (le bronze pour celles qui
+  en étaient : Poséidon, le Discobole, le Doryphore, Athéna ; le marbre pour les autres), leur nom et leur plaque. `mdstPoser` : un
+  socle de marbre (plinthe, dé, corniche ; un gradin de plus au-delà de 2 m), la statue de près (ombre comprise) et de loin, un obstacle.
+  `mdStatuesPoser` (crochet `construit`) : **douze dieux et héros** entre les avenues de l'agora de Cnossos (Athéna, Apollon du
+  Belvédère, Aphrodite de Milo, Héraclès, la Korè, le Doryphore — chacun deux fois, face à face —, tournés vers ceux qui arrivent),
+  **deux lions couchés** à l'entrée du Labyrinthe, **Poséidon du cap Artémision** colossal (×2,4, 5 m) en bronze sur un haut socle au
+  bord du quai du port, qui lance son trident vers le large, **le Discobole** à l'allée des champions (les Jeux), **deux statues
+  devant le temple** de chaque île (de part et d'autre de la mosaïque, paires `paires` : Apollon et Athéna, Héraclès et Aphrodite, les
+  deux cariatides de l'Érechthéion, les guerriers d'Égine…), les bustes d'Homère et de Socrate sur les hermès des stoas et sur l'hermès
+  de la boutique (`mddPoser`). Chaque place est vérifiée libre (`mdeLibre`, `mdeArbre`). **Près d'une statue** (`mdstFrame`, crochet
+  `image`) : l'invite dit son nom et son histoire (`S.sculptures` — `S.statues` est pris par les cavaliers figés de `monde-montures.js`
+  —, une entrée peut porter sa propre invite `html()`), seulement si ni édifice, ni monture, ni navire n'est à portée.
+- `monde-ariane.js` — **le fil d'Ariane** (choix de l'utilisateur : « la discipline = le fil d'Ariane ») : le jour où le bilan de
+  Discipline est fait (`mdmContexte().tenu`, relu toutes les 10 s, `mdArianeLire`), un fil de laine rouge (tube `md-ariane`, il luit
+  doucement la nuit) se déroule de la pelote, à l'entrée du Labyrinthe, jusqu'au Minotaure : chaque couloir parcouru le long (le mur en
+  travers ferme le raccourci), le seul chemin (`mdArianeChemin`, lu sur `mdLabPlan`) ; sans bilan, la pelote attend et son invite dit
+  comment l'obtenir (« Y aller » → `mdmAller('dsc')`), et entrer dans le Labyrinthe sans le fil le dit une fois (`mdmToast`). **L'entrée** :
+  les piliers en enduit rouge minoen et leur chapiteau noir, **les cornes de consécration** de Cnossos dessus, **la double hache d'or**
+  (le labrys, qui a donné son nom au Labyrinthe : forme `labrys`) sur leur face ; **la frise minoenne** du mur d'enceinte (spirales
+  courantes blanches sur fond bleu entre deux filets rouges, `mdArianeFriseTex`, sauf à l'entrée) et sa plinthe rouge.
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Tests : `monde.mjs` et `monde-sens.mjs` (et
   390 844) ; captures de travail : `monde-grec.mjs [960 600] [vues]` (ciel, cite, labyrinthe, minotaure, ile, temple, rue, maison, theatre,
   theatre2, orchestra, stoa, colonnes, compte, chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere,
-  galere, barque, barre, nuit, galerie — les douze héros côte à côte —, heros — le panneau « Ton personnage » ; `MV_OUT` = dossier des
+  galere, barque, barre, nuit, arrivee, lions, dieu, poseidon, place, hermes — les statues, à hauteur d'homme (`mvOeil`) —, galerie —
+  les douze héros côte à côte —, heros — le panneau « Ton personnage » ; `MV_OUT` = dossier des
   images, à mettre dans le bloc-notes de la session ; SwiftShader : une première image en ~90 s, puis une minute par vue).
 - **Les fichiers des personnages** : `3d/persos/` à la racine (servi par Vercel ; `outils/` ne l'est pas) — `persos-h.glb`, `persos-f.glb`,
   `anims.glb` (glTF compressés meshopt, lus avec `GLTFLoader` et `meshopt_decoder.js` de three r128 chargés à la demande), `tx/*.jpg`,
   `LICENCE.txt` (CC0). Ils se refabriquent avec `outils/monde/persos/` (`LISEZMOI.md`). `base.mjs` sert `/3d/` aux tests.
 - **Le décor** : `3d/ville/` — `nature.glb` (arbres, buissons, rochers ; leur version `_loin`), `cheval.glb` (le cheval, **CC BY 4.0**),
+  `statues.glb` (les treize statues, moulages du SMK, domaine public — crédit de courtoisie dans « Les commandes » et `LICENCE.txt`),
   `tx/` (textures JPEG / WebP : la cité, le sol, la nature), `LICENCE.txt` (sources et crédits ; ceux du cheval sont obligatoires, rappelés
   dans « Les commandes » avec un lien vers ce fichier). La nature se refabrique avec `outils/monde/ville/` ; les textures de la cité et le
-  cheval avec `outils/monde/antique/` (`phdl.py`, `textures.py`, `cheval.mjs`, `inspecter.mjs` ; marche à suivre dans `LISEZMOI.md`).
+  cheval avec `outils/monde/antique/` (`phdl.py`, `textures.py`, `cheval.mjs`, `inspecter.mjs`, `statues.mjs` ; marche à suivre dans
+  `LISEZMOI.md`).
 
 ### L'équation du risque (`outils/equation/equation.js` et `equation.css`, données `api/equation.js`)
 
@@ -2302,7 +2339,7 @@ node popups.mjs           # confirmations et questions en fenêtre maison, aucun
 node mtrade.mjs 1440 900  # Mode Trading : fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
-node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, open world (et 390 844)
+node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès, open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas), tendance sans sens (aucun achat ni vente), 9 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v2 à dix paramètres gardées) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt (et 1280 800, 390 844, 360 740)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844)

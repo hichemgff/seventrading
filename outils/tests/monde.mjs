@@ -64,6 +64,32 @@ const laby=await p.evaluate(()=>{const Lb=MD.labyrinthe, R=Lb.R, pas=.3, Rm=R[R.
   const M=MD.minotaure;return {ok:arr>0,long:Math.round(arr*pas),R:R[R.length-1],murs:MD.cols.filter(c=>c.lab).length,mino:!!M&&M.scale.x>3,bronze:!!(M&&M.reel&&M.reel.pieces.every(m=>m.material&&/bronze/.test(m.material.customProgramCacheKey?m.material.customProgramCacheKey():'')))}});
 ok(laby.ok&&laby.long>laby.R*4,'le Labyrinthe : on va de l’entrée à la salle du centre par un seul chemin de '+laby.long+' m (le Labyrinthe fait '+laby.R+' m de rayon, '+laby.murs+' pans de mur)');
 ok(laby.mino,'le Minotaure de bronze garde le centre'+(laby.bronze?' (coulé dans le bronze)':''));
+// Les statues de la cité (monde-statues.js : moulages du musée national du Danemark) et le fil d'Ariane (monde-ariane.js).
+const stt=await p.evaluate(()=>{
+  const L=(MD.sculptures||[]).filter(s=>s.id!=='ariane'), c={};L.forEach(s=>{c[s.id]=(c[s.id]||0)+1});
+  // (chacune sur le sol réel, jamais sur une chaussée ni dans l'eau)
+  let ko=0;L.forEach(s=>{const il=mdIleDe(MD.W,s.x,s.z), g=mdSolMarche(MD.W,s.x,s.z);if(!il||!g.ok||mdDistRue(il,s.x,s.z)<.4)ko++});
+  const P=L.find(s=>s.id==='poseidon'), A=MD.ariane, avant=!!(A&&A.fil.visible);
+  // (le fil n'apparaît que le jour où le bilan de Discipline est fait)
+  const d=getUserData();d.risk=d.risk||{};d.risk.days=d.risk.days||{};const j=mdmAuj(), garde=d.risk.days[j];
+  d.risk.days[j]={checks:{a:true},verdict:'ok',vAuto:'ok'};mdArianeLire(MD);const apres=!!(A&&A.fil.visible);
+  if(garde)d.risk.days[j]=garde;else delete d.risk.days[j];mdArianeLire(MD);const rendu=!!(A&&A.fil.visible);
+  // (il ne traverse aucun mur du Labyrinthe, de la pelote à la salle du Minotaure)
+  const pts=A?A.fil.geometry.parameters.path.points:[], dedans=(o,x,z,m)=>{const dx=x-o.x,dz=z-o.z,lx=dx*o.c-dz*o.s,lz=dx*o.s+dz*o.c;return Math.abs(lx)<o.hx+m&&Math.abs(lz)<o.hz+m};
+  let mur=0;pts.forEach(q=>{if(mdObstacles(MD,q.x,q.z).some(o=>o.lab&&dedans(o,q.x,q.z,.02)))mur++});
+  const r0=pts.length?Math.hypot(pts[0].x,pts[0].z):0, r1=pts.length?Math.hypot(pts[pts.length-1].x,pts[pts.length-1].z):99;
+  // (l'invite près d'une statue, puis près de la pelote)
+  const s=L.find(x=>x.id==='apollon');mdMode('marche');mdTeleporter(MD,s.x+Math.sin(s.ry)*2.2,s.z+Math.cos(s.ry)*2.2,0);for(let i=0;i<4;i++){MD.t+=1/30;mdFrame(MD,1/30)}
+  const inv1=document.getElementById('md-invite').innerText;
+  mdTeleporter(MD,A.x+.8,A.z+.8,0);for(let i=0;i<4;i++){MD.t+=1/30;mdFrame(MD,1/30)}const inv2=document.getElementById('md-invite').innerText;mdTeleporter(MD,0,36,Math.PI);
+  return {n:L.length,sortes:Object.keys(c).length,c,ko,poseidon:P?+(P.h).toFixed(1):0,avant,apres,rendu,pts:pts.length,mur,r0,r1,inv1,inv2,
+    cypres:(MD.arbres||[]).filter(a=>a.t==='Cypres').length,labrys:(MD.inst.types['#labrys.or']||{}).total||0,frise:!!MD.scene.getObjectByName('md-lab-frise')}});
+ok(stt.n>=40&&stt.sortes>=12&&stt.ko===0,'les statues de la cité : '+stt.n+' moulages de '+stt.sortes+' œuvres grecques sur leurs socles, aucune sur une chaussée ni dans l’eau ('+JSON.stringify(stt.c)+')');
+ok(stt.c.lion===2&&stt.poseidon>4.5&&stt.c.discobole===1,'deux lions gardent le Labyrinthe, Poséidon colossal veille sur le port ('+stt.poseidon+' m), le Discobole sur les Jeux');
+ok(/Apollon/.test(stt.inv1)&&/fil d’Ariane/.test(stt.inv2),'près d’une statue, l’invite dit son nom et son histoire ; près de la pelote, le fil d’Ariane');
+ok(!stt.rendu&&stt.apres&&stt.pts>500&&stt.mur===0&&stt.r0>stt.r1&&stt.r1<3.3,'le fil d’Ariane : il se déroule le jour où le bilan de Discipline est fait ('+stt.pts+' points, de '+stt.r0.toFixed(1)+' m à '+stt.r1.toFixed(1)+' m du centre, aucun mur traversé)');
+ok(stt.labrys===2&&stt.frise,'l’entrée du Labyrinthe : la double hache d’or, les cornes de consécration, la frise minoenne du mur d’enceinte');
+ok(stt.cypres>200,'des cyprès de Méditerranée le long des rues, des allées des ponts et autour des temples ('+stt.cypres+')');
 // Les trottoirs : 15 cm au-dessus de la chaussée.
 const trot=await p.evaluate(()=>{const il=MD.W.iles[0],U=il.urb,B=U.ilots.find(b=>!b.place),c=mdMonde(U,B.u,B.v),r=U.rues[0],m={x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
   return {trottoir:mdSolMarche(MD.W,c.x,c.z).y-U.placeH,rue:mdSolMarche(MD.W,m.x,m.z).y-U.placeH}});

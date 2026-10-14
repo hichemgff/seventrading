@@ -123,7 +123,7 @@ function mdvMarbre(env,cannel,o){
   return mdvPatch(m,'marbre-'+(cannel?'c':'l'),function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vCu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCu=uv;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vCu;\n'+MDV_BUMP)
-      .replace('#include <map_fragment>','#include <map_fragment>\n{float v=mdN3(vMdPos*vec3(.9,2.2,.9))*.6+mdN3(vMdPos*3.1)*.4;float vn=1.-smoothstep(.0,.05,abs(v-.52));diffuseColor.rgb*=(.9+.12*mdN3(vMdPos*.5))*(1.-.12*vn);}')
+      .replace('#include <map_fragment>','#include <map_fragment>\n{float v=mdN3(vMdPos*vec3(.9,2.2,.9))*.6+mdN3(vMdPos*3.1)*.4;float vn=1.-smoothstep(.0,.035,abs(v-.52));diffuseColor.rgb*=(.9+.12*mdN3(vMdPos*.5))*(1.-.065*vn);}')
       .replace('#include <normal_fragment_maps>',cannel
         // (le creux de chaque cannelure : 2,8 cm au plus profond, sa pente calculée — pas lue d'un pixel à l'autre, qui
         // grouillait en tirets ; une cannelure qui ne couvre plus quatre pixels s'efface : sinon les fûts moirent)
@@ -191,6 +191,11 @@ function mdVilleMats(env){
   M.feuilles=feuille('feuilles.webp');M.aiguilles=feuille('aiguilles.webp',.02);M.feuilles_buisson=feuille('feuilles_buisson.webp');
   M.feuillage=feuille('feuillage.webp',.05);M.fleurs=feuille('fleurs.webp',.06);M.herbe=feuille('herbe.webp',.08);
   M.ecorce=new T.MeshStandardMaterial({map:mdvTx('ecorce.jpg',true),roughness:.95,metalness:0});
+  // Le cyprès : ses couleurs sont dans ses sommets (les creux plus sombres) ; de près, des touffes en relief calculé.
+  M.cypres=mdvPatch(new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,metalness:0,envMap:env,envMapIntensity:.55}),'cypres',function(sh){
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+MDV_BUMP)
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float dd=length(vMdPos-cameraPosition);float k=1.-smoothstep(25.,60.,dd);float hb=mdN3(vMdPos*vec3(9.,5.,9.))*.55+mdN3(vMdPos*vec3(19.,13.,19.))*.45;vec2 dH=vec2(dFdx(hb),dFdy(hb))*.9*k;normal=mdBump(-vViewPosition,normal,dH,faceDirection);diffuseColor.rgb*=mix(1.,.8+.34*hb,k);}');
+  });
   M.ecorce_morte=new T.MeshStandardMaterial({map:mdvTx('ecorce_morte.jpg',true),roughness:.95,metalness:0});
   M.rochers=new T.MeshStandardMaterial({map:mdvTx('rochers.jpg',true),roughness:.9,metalness:0});
   // Le reflet du ciel est la lumière d'ambiance de toute la ville : chaque matière le reçoit (sinon l'ombre serait noire).
@@ -484,8 +489,8 @@ function mdbMinoen(L,rnd,o){
     P.ici('tj').b('enduit',0,3.22,zc+Dc/2+.95,W,.3,2.05,0,mur);
     P.ici('pr');
     for(var i=0;i<nP;i++){var x2=-W/2+.6+(W-1.2)*i/(nP-1);
-      P.a('colmin','marbre',x2,1.4,zp,.46,2.6,.46,0,0,0,MDV_ROUGE_MIN);P.a('sph','noir',x2,2.82,zp,.66,.3,.66);P.b('noir',x2,3.0,zp,.7,.12,.7)}
-    P.ici('lo');for(var i2=0;i2<nP;i2++){var x3=-W/2+.6+(W-1.2)*i2/(nP-1);P.a('cyl8','marbre',x3,1.5,zp,.48,3,.48,0,0,0,MDV_ROUGE_MIN)}
+      P.a('colmin','enduit',x2,1.4,zp,.46,2.6,.46,0,0,0,MDV_ROUGE_MIN);P.a('sph','noir',x2,2.82,zp,.66,.3,.66);P.b('noir',x2,3.0,zp,.7,.12,.7)}
+    P.ici('lo');for(var i2=0;i2<nP;i2++){var x3=-W/2+.6+(W-1.2)*i2/(nP-1);P.a('cyl8','enduit',x3,1.5,zp,.48,3,.48,0,0,0,MDV_ROUGE_MIN)}
     P.ici('tj').a('boite','bois',0,1.2,zc+Dc/2+.05,1.3,2.4,.1,0,0,0,0x5A3A26);
     P.ici('pr').b('enduit',0,2.55,zc+Dc/2+.08,1.8,.3,.16,0,0x8A3B22)}
   return {P:P,W:W,D:D,H:Hx,zc:0,hx:W/2+.1,hz:Dc/2+.1,oz:zc};
@@ -650,6 +655,12 @@ function mdbStoa(L,rnd,o){
   // (entre les portes : les jarres d'un côté, le banc de l'autre)
   for(var j=0;j<3;j++)P.a('cyl','enduit',-W/6-.5+j*.5+(rnd()-.5)*.1,ys+.38,zh1+.45+rnd()*.25,.4,.76,.4,0,0,0,MDV_TERRE);
   P.b('pierre',W/6,ys+.25,zh1+.42,1.6,.5,.5);
+  // Deux hermès sous le portique, près des murs des bouts : un pilier de marbre et le buste d'un poète ou d'un philosophe
+  // (Homère, Socrate : de vrais moulages, monde-statues.js), tournés vers la rue.
+  if(typeof mdstGeo==='function'&&mdstGeo('homere')&&mdstGeo('socrate')){var hb=rnd()<.5;[-1,1].forEach(function(sg){
+    var xh=sg*(W/2-1.05), zh=zh1+1.6, bu=(sg<0)===hb?'homere':'socrate';
+    P.ici('tj').b('marbre',xh,ys+.09,zh,.62,.18,.56,0,0xE6DECE);P.b('marbre',xh,ys+.18+.56,zh,.34,1.12,.3,0,0xEEE7D9);P.b('marbre',xh,ys+1.36,zh,.46,.12,.4,0,0xE6DECE);
+    P.ici('pr').a('st-'+bu,'marbre',xh,ys+1.42,zh,1.15,1.15,1.15,0,0,0,0xDCD3C3)})}
   return {P:P,W:W,D:D,H:yt+hR,hx:W/2+.2,hz:D/2+.2,oz:0};
 }
 /* Le théâtre : sur tout un îlot, une cavea en demi-cercle de neuf gradins de pierre blanche (montés sur leur remblai,
@@ -864,7 +875,7 @@ function mdvCnossos(S,I){
   // L'entrée : deux piliers et deux grands braseros.
   var e=Lb.entree, Re=LP.R[Lb.n], ce=Math.cos(e), se=Math.sin(e), te=[-se,ce];
   [-1,1].forEach(function(sg){var x=ce*(Re+.4)+te[0]*sg*(Lb.porte/2+.5), z=se*(Re+.4)+te[1]*sg*(Lb.porte/2+.5);
-    P.ici('tj').b('blanc',x,1.8,z,1.1,3.6,1.1);P.ici('pr').b('marbre',x,3.7,z,1.35,.22,1.35);
+    P.ici('tj').b('enduit',x,1.8,z,1.1,3.6,1.1,0,MDV_ROUGE_MIN);P.ici('pr').b('noir',x,3.7,z,1.35,.22,1.35);
     mdbBrasero(P,S,Lc,x+ce*1.6,0,z+se*1.6,1.2,true)});
   // La salle du centre : le dallage, le socle, le trésor.
   P.ici('tj').a('cyl','marbre',0,.06,0,2*(Lb.r0-.4),.12,2*(Lb.r0-.4),0,0,0,0xEDE5D2);
@@ -883,7 +894,7 @@ function mdvCnossos(S,I){
     var g0=a+3.3/r2, g1=a+dA-3.3/r2, nb=Math.max(2,Math.round((g1-g0)*r2/3.1));
     for(var i=0;i<=nb;i++){var b=g0+(g1-g0)*i/nb;
       [r1,r2].forEach(function(r){var x=Math.cos(b)*r, z=Math.sin(b)*r;
-        P.ici('tj').a('colmin','marbre',x,hcm/2-.1,z,.5,hcm-.2,.5,0,0,0,MDV_ROUGE_MIN);P.ici('pr').a('sph','noir',x,hcm-.06,z,.7,.3,.7);P.b('noir',x,hcm+.12,z,.74,.14,.74);
+        P.ici('tj').a('colmin','enduit',x,hcm/2-.1,z,.5,hcm-.2,.5,0,0,0,MDV_ROUGE_MIN);P.ici('pr').a('sph','noir',x,hcm-.06,z,.7,.3,.7);P.b('noir',x,hcm+.12,z,.74,.14,.74);
         S.cols.push({x:x,z:z,r:.32,h:hcm+.6})})}
     // L'architrave et le toit, bay par bay.
     for(var i2=0;i2<nb;i2++){var b0=g0+(g1-g0)*i2/nb, b1=g0+(g1-g0)*(i2+1)/nb, bm=(b0+b1)/2;

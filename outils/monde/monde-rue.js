@@ -304,7 +304,10 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
 }
 /* Un arbre de ville : un platane, parfois un plus petit ; il rejoint la forêt (ses lointains). */
 function mdArbreVille(S,x,y,z,rnd,ess){
-  var t=ess||(rnd()<.7?'CommonTree_3':'CommonTree_5'), s=(t==='CommonTree_3'?1.35:1.5)*(.85+rnd()*.3);
+  // (un cyprès une fois sur deux, sinon un platane ; sans le cyprès — la nature n'a pas chargé —, un platane)
+  if(typeof mdnCypresPreparer==='function')mdnCypresPreparer();
+  var cyp=!!(MDV&&MDV.pieces.Cypres), u=rnd(), t=ess||(u<.5?'Cypres':u<.85?'CommonTree_3':'CommonTree_5');if(t==='Cypres'&&!cyp)t='CommonTree_3';
+  var s=(t==='CommonTree_3'?1.35:t==='Cypres'?1.3:1.5)*(.85+rnd()*.3);
   (S.arbres=S.arbres||[]).push({t:t,x:x,y:y-.05,z:z,s:s,r:rnd()*6.28,ville:true});
   S.cols.push({x:x,z:z,r:.35,h:8});
 }
@@ -335,11 +338,11 @@ function mdMobilierGrille(S,il,I){
   });
   var A=U.avenue;
   if(A){var a=mdMonde(U,A.u0+h,A.v), b=mdMonde(U,A.u1,A.v), g=I.groupe((a.x+b.x)/2,(a.z+b.z)/2,(A.u1-A.u0)/2+3,90);
-    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,ban:il.id,cote:function(){return true}})}
+    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,ban:il.id,essence:'Cypres',cote:function(){return true}})}
   // La place du temple : des bornes de marbre sur le pourtour, quatre platanes aux angles, des bancs le long des côtés.
   var g2=I.groupe(U.ox,U.oz,20,110), hb=MD_ILOT/2-.45;
   for(var e=0;e<4;e++)for(var q2=-hb+2;q2<=hb-2;q2+=2.6){var uu=[q2,hb,-q2,-hb][e], vv=[-hb,q2,hb,-q2][e], p=mdMonde(U,uu,vv);I.poser(g2,mdvT(I,'cyl','marbre'),mdvMatM(p.x,yT+.4,p.z,0,.32,.8,.32,m4),mdvC(0xE8E0D0))}
-  [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){var p=mdMonde(U,s[0]*10.4,s[1]*10.4);mdArbreVille(S,p.x,yT,p.z,rnd,'CommonTree_3')});
+  [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){var p=mdMonde(U,s[0]*10.4,s[1]*10.4);mdArbreVille(S,p.x,yT,p.z,rnd,'Cypres')});
   [[4,10.6],[-4,10.6],[4,-10.6],[-4,-10.6]].forEach(function(b0){var p=mdMonde(U,b0[0],b0[1]);mdBanc(S,I,g2,p.x,yT,p.z,Math.atan2(U.ux,U.uz)+Math.PI/2);S.cols.push({x:p.x,z:p.z,r:1,h:1})});
 }
 /* Le mobilier de Cnossos : le long des anneaux et des avenues, la promenade du quai (l'agora est dans monde-ville.js). */

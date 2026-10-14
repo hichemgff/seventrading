@@ -69122,7 +69122,7 @@ function mdvMarbre(env,cannel,o){
   return mdvPatch(m,'marbre-'+(cannel?'c':'l'),function(sh){
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vCu;').replace('#include <begin_vertex>','#include <begin_vertex>\nvCu=uv;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vCu;\n'+MDV_BUMP)
-      .replace('#include <map_fragment>','#include <map_fragment>\n{float v=mdN3(vMdPos*vec3(.9,2.2,.9))*.6+mdN3(vMdPos*3.1)*.4;float vn=1.-smoothstep(.0,.05,abs(v-.52));diffuseColor.rgb*=(.9+.12*mdN3(vMdPos*.5))*(1.-.12*vn);}')
+      .replace('#include <map_fragment>','#include <map_fragment>\n{float v=mdN3(vMdPos*vec3(.9,2.2,.9))*.6+mdN3(vMdPos*3.1)*.4;float vn=1.-smoothstep(.0,.035,abs(v-.52));diffuseColor.rgb*=(.9+.12*mdN3(vMdPos*.5))*(1.-.065*vn);}')
       .replace('#include <normal_fragment_maps>',cannel
         // (le creux de chaque cannelure : 2,8 cm au plus profond, sa pente calculée — pas lue d'un pixel à l'autre, qui
         // grouillait en tirets ; une cannelure qui ne couvre plus quatre pixels s'efface : sinon les fûts moirent)
@@ -69190,6 +69190,11 @@ function mdVilleMats(env){
   M.feuilles=feuille('feuilles.webp');M.aiguilles=feuille('aiguilles.webp',.02);M.feuilles_buisson=feuille('feuilles_buisson.webp');
   M.feuillage=feuille('feuillage.webp',.05);M.fleurs=feuille('fleurs.webp',.06);M.herbe=feuille('herbe.webp',.08);
   M.ecorce=new T.MeshStandardMaterial({map:mdvTx('ecorce.jpg',true),roughness:.95,metalness:0});
+  // Le cyprès : ses couleurs sont dans ses sommets (les creux plus sombres) ; de près, des touffes en relief calculé.
+  M.cypres=mdvPatch(new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.93,metalness:0,envMap:env,envMapIntensity:.55}),'cypres',function(sh){
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+MDV_BUMP)
+      .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n{float dd=length(vMdPos-cameraPosition);float k=1.-smoothstep(25.,60.,dd);float hb=mdN3(vMdPos*vec3(9.,5.,9.))*.55+mdN3(vMdPos*vec3(19.,13.,19.))*.45;vec2 dH=vec2(dFdx(hb),dFdy(hb))*.9*k;normal=mdBump(-vViewPosition,normal,dH,faceDirection);diffuseColor.rgb*=mix(1.,.8+.34*hb,k);}');
+  });
   M.ecorce_morte=new T.MeshStandardMaterial({map:mdvTx('ecorce_morte.jpg',true),roughness:.95,metalness:0});
   M.rochers=new T.MeshStandardMaterial({map:mdvTx('rochers.jpg',true),roughness:.9,metalness:0});
   // Le reflet du ciel est la lumière d'ambiance de toute la ville : chaque matière le reçoit (sinon l'ombre serait noire).
@@ -69483,8 +69488,8 @@ function mdbMinoen(L,rnd,o){
     P.ici('tj').b('enduit',0,3.22,zc+Dc/2+.95,W,.3,2.05,0,mur);
     P.ici('pr');
     for(var i=0;i<nP;i++){var x2=-W/2+.6+(W-1.2)*i/(nP-1);
-      P.a('colmin','marbre',x2,1.4,zp,.46,2.6,.46,0,0,0,MDV_ROUGE_MIN);P.a('sph','noir',x2,2.82,zp,.66,.3,.66);P.b('noir',x2,3.0,zp,.7,.12,.7)}
-    P.ici('lo');for(var i2=0;i2<nP;i2++){var x3=-W/2+.6+(W-1.2)*i2/(nP-1);P.a('cyl8','marbre',x3,1.5,zp,.48,3,.48,0,0,0,MDV_ROUGE_MIN)}
+      P.a('colmin','enduit',x2,1.4,zp,.46,2.6,.46,0,0,0,MDV_ROUGE_MIN);P.a('sph','noir',x2,2.82,zp,.66,.3,.66);P.b('noir',x2,3.0,zp,.7,.12,.7)}
+    P.ici('lo');for(var i2=0;i2<nP;i2++){var x3=-W/2+.6+(W-1.2)*i2/(nP-1);P.a('cyl8','enduit',x3,1.5,zp,.48,3,.48,0,0,0,MDV_ROUGE_MIN)}
     P.ici('tj').a('boite','bois',0,1.2,zc+Dc/2+.05,1.3,2.4,.1,0,0,0,0x5A3A26);
     P.ici('pr').b('enduit',0,2.55,zc+Dc/2+.08,1.8,.3,.16,0,0x8A3B22)}
   return {P:P,W:W,D:D,H:Hx,zc:0,hx:W/2+.1,hz:Dc/2+.1,oz:zc};
@@ -69649,6 +69654,12 @@ function mdbStoa(L,rnd,o){
   // (entre les portes : les jarres d'un côté, le banc de l'autre)
   for(var j=0;j<3;j++)P.a('cyl','enduit',-W/6-.5+j*.5+(rnd()-.5)*.1,ys+.38,zh1+.45+rnd()*.25,.4,.76,.4,0,0,0,MDV_TERRE);
   P.b('pierre',W/6,ys+.25,zh1+.42,1.6,.5,.5);
+  // Deux hermès sous le portique, près des murs des bouts : un pilier de marbre et le buste d'un poète ou d'un philosophe
+  // (Homère, Socrate : de vrais moulages, monde-statues.js), tournés vers la rue.
+  if(typeof mdstGeo==='function'&&mdstGeo('homere')&&mdstGeo('socrate')){var hb=rnd()<.5;[-1,1].forEach(function(sg){
+    var xh=sg*(W/2-1.05), zh=zh1+1.6, bu=(sg<0)===hb?'homere':'socrate';
+    P.ici('tj').b('marbre',xh,ys+.09,zh,.62,.18,.56,0,0xE6DECE);P.b('marbre',xh,ys+.18+.56,zh,.34,1.12,.3,0,0xEEE7D9);P.b('marbre',xh,ys+1.36,zh,.46,.12,.4,0,0xE6DECE);
+    P.ici('pr').a('st-'+bu,'marbre',xh,ys+1.42,zh,1.15,1.15,1.15,0,0,0,0xDCD3C3)})}
   return {P:P,W:W,D:D,H:yt+hR,hx:W/2+.2,hz:D/2+.2,oz:0};
 }
 /* Le théâtre : sur tout un îlot, une cavea en demi-cercle de neuf gradins de pierre blanche (montés sur leur remblai,
@@ -69863,7 +69874,7 @@ function mdvCnossos(S,I){
   // L'entrée : deux piliers et deux grands braseros.
   var e=Lb.entree, Re=LP.R[Lb.n], ce=Math.cos(e), se=Math.sin(e), te=[-se,ce];
   [-1,1].forEach(function(sg){var x=ce*(Re+.4)+te[0]*sg*(Lb.porte/2+.5), z=se*(Re+.4)+te[1]*sg*(Lb.porte/2+.5);
-    P.ici('tj').b('blanc',x,1.8,z,1.1,3.6,1.1);P.ici('pr').b('marbre',x,3.7,z,1.35,.22,1.35);
+    P.ici('tj').b('enduit',x,1.8,z,1.1,3.6,1.1,0,MDV_ROUGE_MIN);P.ici('pr').b('noir',x,3.7,z,1.35,.22,1.35);
     mdbBrasero(P,S,Lc,x+ce*1.6,0,z+se*1.6,1.2,true)});
   // La salle du centre : le dallage, le socle, le trésor.
   P.ici('tj').a('cyl','marbre',0,.06,0,2*(Lb.r0-.4),.12,2*(Lb.r0-.4),0,0,0,0xEDE5D2);
@@ -69882,7 +69893,7 @@ function mdvCnossos(S,I){
     var g0=a+3.3/r2, g1=a+dA-3.3/r2, nb=Math.max(2,Math.round((g1-g0)*r2/3.1));
     for(var i=0;i<=nb;i++){var b=g0+(g1-g0)*i/nb;
       [r1,r2].forEach(function(r){var x=Math.cos(b)*r, z=Math.sin(b)*r;
-        P.ici('tj').a('colmin','marbre',x,hcm/2-.1,z,.5,hcm-.2,.5,0,0,0,MDV_ROUGE_MIN);P.ici('pr').a('sph','noir',x,hcm-.06,z,.7,.3,.7);P.b('noir',x,hcm+.12,z,.74,.14,.74);
+        P.ici('tj').a('colmin','enduit',x,hcm/2-.1,z,.5,hcm-.2,.5,0,0,0,MDV_ROUGE_MIN);P.ici('pr').a('sph','noir',x,hcm-.06,z,.7,.3,.7);P.b('noir',x,hcm+.12,z,.74,.14,.74);
         S.cols.push({x:x,z:z,r:.32,h:hcm+.6})})}
     // L'architrave et le toit, bay par bay.
     for(var i2=0;i2<nb;i2++){var b0=g0+(g1-g0)*i2/nb, b1=g0+(g1-g0)*(i2+1)/nb, bm=(b0+b1)/2;
@@ -70263,7 +70274,10 @@ function mdBordRue(S,I,g,a,b,h,yC,yT,rnd,o){
 }
 /* Un arbre de ville : un platane, parfois un plus petit ; il rejoint la forêt (ses lointains). */
 function mdArbreVille(S,x,y,z,rnd,ess){
-  var t=ess||(rnd()<.7?'CommonTree_3':'CommonTree_5'), s=(t==='CommonTree_3'?1.35:1.5)*(.85+rnd()*.3);
+  // (un cyprès une fois sur deux, sinon un platane ; sans le cyprès — la nature n'a pas chargé —, un platane)
+  if(typeof mdnCypresPreparer==='function')mdnCypresPreparer();
+  var cyp=!!(MDV&&MDV.pieces.Cypres), u=rnd(), t=ess||(u<.5?'Cypres':u<.85?'CommonTree_3':'CommonTree_5');if(t==='Cypres'&&!cyp)t='CommonTree_3';
+  var s=(t==='CommonTree_3'?1.35:t==='Cypres'?1.3:1.5)*(.85+rnd()*.3);
   (S.arbres=S.arbres||[]).push({t:t,x:x,y:y-.05,z:z,s:s,r:rnd()*6.28,ville:true});
   S.cols.push({x:x,z:z,r:.35,h:8});
 }
@@ -70294,11 +70308,11 @@ function mdMobilierGrille(S,il,I){
   });
   var A=U.avenue;
   if(A){var a=mdMonde(U,A.u0+h,A.v), b=mdMonde(U,A.u1,A.v), g=I.groupe((a.x+b.x)/2,(a.z+b.z)/2,(A.u1-A.u0)/2+3,90);
-    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,ban:il.id,cote:function(){return true}})}
+    mdBordRue(S,I,g,a,b,h,yC,yT,rnd,{arbres:true,garer:false,ban:il.id,essence:'Cypres',cote:function(){return true}})}
   // La place du temple : des bornes de marbre sur le pourtour, quatre platanes aux angles, des bancs le long des côtés.
   var g2=I.groupe(U.ox,U.oz,20,110), hb=MD_ILOT/2-.45;
   for(var e=0;e<4;e++)for(var q2=-hb+2;q2<=hb-2;q2+=2.6){var uu=[q2,hb,-q2,-hb][e], vv=[-hb,q2,hb,-q2][e], p=mdMonde(U,uu,vv);I.poser(g2,mdvT(I,'cyl','marbre'),mdvMatM(p.x,yT+.4,p.z,0,.32,.8,.32,m4),mdvC(0xE8E0D0))}
-  [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){var p=mdMonde(U,s[0]*10.4,s[1]*10.4);mdArbreVille(S,p.x,yT,p.z,rnd,'CommonTree_3')});
+  [[1,1],[-1,1],[1,-1],[-1,-1]].forEach(function(s){var p=mdMonde(U,s[0]*10.4,s[1]*10.4);mdArbreVille(S,p.x,yT,p.z,rnd,'Cypres')});
   [[4,10.6],[-4,10.6],[4,-10.6],[-4,-10.6]].forEach(function(b0){var p=mdMonde(U,b0[0],b0[1]);mdBanc(S,I,g2,p.x,yT,p.z,Math.atan2(U.ux,U.uz)+Math.PI/2);S.cols.push({x:p.x,z:p.z,r:1,h:1})});
 }
 /* Le mobilier de Cnossos : le long des anneaux et des avenues, la promenade du quai (l'agora est dans monde-ville.js). */
@@ -71438,13 +71452,50 @@ function mdFondMer(S){
    allégé au-delà de 50 m, et au loin un portrait du même arbre peint une fois au chargement, toujours tourné vers
    la caméra. Des buissons, des rochers, des fougères ; et autour du personnage, l'herbe et les fleurs.
    ══════════════════════════════════════════════════════════════════════ */
-var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5'];
+var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5','Cypres'];
+/* Le cyprès de Méditerranée (fait en code : aucun kit libre n'en a) — une flamme vert sombre, étroite et haute, le
+   feuillage dense en touffes (un relief calculé, des creux plus sombres peints dans les sommets : ils se voient aussi
+   dans son portrait lointain), un tronc court. Deux niveaux, comme les arbres du kit : « Cypres » et « Cypres_loin ».
+   À l'échelle 1,3 (celle des platanes), il fait 9 m. */
+function mdnCypresPreparer(){
+  if(!MDV||MDV.pieces.Cypres)return;
+  var T=THREE, H=7, Rm=.72, y0=.42;
+  var h=function(a,b){var s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
+  var bruit=function(x,y){var ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+    var a=h(ix,iy),b=h(ix+1,iy),c=h(ix,iy+1),d=h(ix+1,iy+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
+  var faire=function(nr,nv){
+    var pos=[], col=[], idx=[];
+    for(var j=0;j<=nv;j++){
+      var t=j/nv, y=y0+(H-y0)*t, prof=Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.pow(t,.7)))),.85);
+      for(var i=0;i<=nr;i++){
+        var a=i/nr*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        // (des touffes : le bord ondule, plus fort au milieu de la flamme ; une légère courbure du fût)
+        var n=bruit(ca*1.6+3+t*2,sa*1.6+3+y*1.1)*.7+bruit(ca*3.6+9,sa*3.6+y*2.6)*.3, r=Rm*prof*(.82+.36*n)+(t>=1?0:.02);
+        var lx=.08*Math.sin(y*.45);
+        pos.push(ca*r+lx,y,sa*r);
+        // (le vert du cyprès, plus sombre dans les creux et vers le bas, un peu plus clair au soleil du haut)
+        var k=(.68+.4*n)*(.84+.22*t);col.push(.12*k,.21*k,.11*k);
+      }
+    }
+    for(var j2=0;j2<nv;j2++)for(var i2=0;i2<nr;i2++){var A=j2*(nr+1)+i2, B=A+1, C=A+nr+1, D=C+1;idx.push(A,C,B,B,C,D)}
+    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2));g.setIndex(idx);g.computeVertexNormals();return g;
+  };
+  var tronc=new T.CylinderGeometry(.09,.13,y0+.5,7);tronc.translate(0,(y0+.5)/2,0);
+  var id=new T.Matrix4();
+  [['Cypres',faire(18,30),true],['Cypres_loin',faire(8,10),false]].forEach(function(q){
+    var prims=[{geo:q[1],mat:'cypres',m:id.clone()}];if(q[2])prims.unshift({geo:tronc,mat:'ecorce',m:id.clone()});
+    var box=new T.Box3();prims.forEach(function(p){p.geo.computeBoundingBox();box.union(p.geo.boundingBox)});
+    MDV.pieces[q[0]]={nom:q[0],prims:prims,box:box};
+  });
+}
 /* Le sol le plus bas sous un pied de rayon r (le centre et six points autour) : sur une pente, un tronc, un buisson ou un
    rocher posé là touche le sol côté aval (il s'enfonce un peu côté amont, ce qui ne se voit pas). */
 function mdSolMin(W,x,z,r){var h=mdHaut(W,x,z);for(var k=0;k<6;k++){var a=k/6*Math.PI*2;h=Math.min(h,mdHaut(W,x+Math.cos(a)*r,z+Math.sin(a)*r))}return h}
 /* Planter la nature d'une île : forêts (par taches), pins sur la montagne, feuillus sur le plateau, buissons, rochers
    sur les pentes et la plage ; jamais sur une rue, un trottoir ni un pont. */
 function mdNaturePlanter(S){
+  mdnCypresPreparer();
   var W=S.W, rnd=mdAlea(4207), A=S.arbres=S.arbres||[], I=S.inst, m4=new THREE.Matrix4();
   W.iles.forEach(function(il){
     var U=il.urb, n=2600, g=null, gn=0;
@@ -71464,7 +71515,7 @@ function mdNaturePlanter(S){
         else if(k<.75)mdNatPoser(S,rnd()<.5?'Fern_1':'Bush_Common',x,h,z,rnd);
         else if(k<.8)mdNatPoser(S,'rocher',x,h,z,rnd);
       }else{
-        if(k<.07){var sB=1.3*(.8+rnd()*.45);A.push({t:rnd()<.7?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
+        if(k<.07){var sB=1.3*(.8+rnd()*.45), tB=rnd();A.push({t:tB<.4?'Cypres':tB<.8?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
         else if(k<.2)mdNatPoser(S,rnd()<.4?'Bush_Common_Flowers':'Bush_Common',x,h,z,rnd);
         else if(k<.27)mdNatPoser(S,rnd()<.5?'Flower_3_Group':'Flower_4_Group',x,h,z,rnd);
         else if(k<.3)mdNatPoser(S,'rocher',x,h,z,rnd);
@@ -71566,15 +71617,15 @@ function mdnPanneaux(S,cap,P){
   var aPos=new T.InstancedBufferAttribute(pos,4), aTyp=new T.InstancedBufferAttribute(typ,1);aPos.setUsage(T.DynamicDrawUsage);aTyp.setUsage(T.DynamicDrawUsage);
   ig.setAttribute('aPos',aPos);ig.setAttribute('aTyp',aTyp);ig.instanceCount=0;
   var dims=P.boites.map(function(b){return new T.Vector3(b.w,b.h,b.y0)});
-  while(dims.length<4)dims.push(new T.Vector3(1,1,0));
+  while(dims.length<N)dims.push(new T.Vector3(1,1,0));
   var mat=new T.ShaderMaterial({
     uniforms:Object.assign(T.UniformsUtils.merge([T.UniformsLib.fog]),{tAtlas:{value:P.tex},uDims:{value:dims},uLum:{value:new T.Color(1,1,1)}}),
-    vertexShader:['attribute vec4 aPos;attribute float aTyp;uniform vec3 uDims[4];varying vec2 vUv;','#include <fog_pars_vertex>','void main(){',
-      ' int t=int(aTyp+.5); vec3 d=uDims[0]; if(t==1)d=uDims[1]; else if(t==2)d=uDims[2]; else if(t==3)d=uDims[3];',
+    vertexShader:['attribute vec4 aPos;attribute float aTyp;uniform vec3 uDims['+N+'];varying vec2 vUv;','#include <fog_pars_vertex>','void main(){',
+      ' int t=int(aTyp+.5); vec3 d=uDims[0];'+dims.slice(1).map(function(_,i){return ' if(t=='+(i+1)+')d=uDims['+(i+1)+'];'}).join(''),
       ' float s=aPos.w; vec3 base=aPos.xyz+vec3(0.,d.z*s,0.);',
       ' vec3 cr=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));',
       ' vec3 w=base+cr*(position.x*d.x*s)+vec3(0.,position.y*d.y*s,0.);',
-      ' vUv=vec2((uv.x+float(t))/4.,uv.y*.5+.25);',
+      ' vUv=vec2((uv.x+float(t))/'+N+'.,uv.y*.5+.25);',
       ' vec4 mvPosition=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n'),
     fragmentShader:['uniform sampler2D tAtlas;uniform vec3 uLum;varying vec2 vUv;','#include <fog_pars_fragment>','void main(){vec4 c=texture2D(tAtlas,vUv);if(c.a<.45)discard;gl_FragColor=vec4(c.rgb*uLum,1.);','#include <fog_fragment>','}'].join('\n'),
     fog:true
@@ -73075,7 +73126,9 @@ function mdOuvrir(focus){
     var bateaux=mdBateauxCharger();
     // Les chevaux et les chars (sans eux, la cité est à pied).
     var vehicules=mdVehiculesCharger().catch(function(e){console.warn('montures :',e)});
-    return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules]),new Promise(function(ok){setTimeout(ok,25000)})]);
+    // Les statues de la cité (moulages du musée national du Danemark : sans elles, la cité n'en a pas).
+    var statues=typeof mdStatuesCharger==='function'?mdStatuesCharger():null;
+    return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules,statues]),new Promise(function(ok){setTimeout(ok,25000)})]);
   }).then(function(){
     if(document.getElementById('md')!==el)return;
     etape('Les îles sortent de la mer…',45);
@@ -73333,7 +73386,8 @@ function mdInterfaceHTML(S){
       +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0) ; la cité, les chars et les navires sont faits par le jeu. '
         +'Le cheval : <a href="https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977" target="_blank" rel="noopener">« Horse »</a> de Nicole Harris (Sketchfab, '
         +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifié : allégé, sans ses animations, animé par le jeu ; '
-        +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
+        +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Les statues : moulages scannés du '
+        +'<a href="https://open.smk.dk" target="_blank" rel="noopener">musée national du Danemark (SMK)</a>, domaine public, allégés pour le jeu. Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
     +'<div class="md-pan" id="md-pan"></div>';
@@ -74545,10 +74599,10 @@ var MDD_CAT={
   amphores:{nom:'Amphores',prix:12,ico:'amphore',r:.8,h:1.2,pieces:[['#sph.enduit',0,.42,0,0,.5,.82,.5,MDD_TERRE],['#cone.enduit',0,.9,0,0,.2,.3,.2,MDD_TERRE],['#sph.enduit',.55,.36,.2,0,.44,.72,.44,0xA85A34],['#cone.enduit',.55,.78,.2,0,.17,.26,.17,0xA85A34],['#sph.enduit',-.3,.3,.45,0,.4,.6,.4,0xC07040]]},
   rocaille:{nom:'Rocaille',prix:15,ico:'rocher',r:1,h:.8,pieces:[['Rock_Medium_1',0,-.12,0,0,.62,.45,.62],['Rock_Medium_2',.82,-.08,.3,1,.42,.32,.42],['Flower_4_Group',-.6,0,.5,.4,.8,.8,.8]]},
   platane:{nom:'Platane',prix:35,ico:'arbre',r:.6,h:8,arbre:'CommonTree_3',pieces:[['#c_noir',0,.005,0,0,1.2,.012,1.2]]},
-  cypres:{nom:'Cyprès',prix:30,ico:'cypres',r:.6,h:6.5,pieces:[['#cyl8.bois',0,.6,0,0,.18,1.2,.18,0x5A4030],['#sph.pelouse',0,2.2,0,0,1.1,2.6,1.1,0x3A5A34],['#sph.pelouse',0,3.9,0,0,.9,2.4,.9,0x34522E],['#cone.pelouse',0,5.5,0,0,.6,1.9,.6,0x304C2A]]},
+  cypres:{nom:'Cyprès',prix:30,ico:'cypres',r:.6,h:6.5,arbre:'Cypres',pieces:[['#c_noir',0,.005,0,0,.9,.012,.9]]},
   banc:{nom:'Banc de marbre',prix:20,ico:'banc',r:1.1,h:1,banc:true},
   lampadaire:{nom:'Brasero',prix:40,ico:'lampe',r:.5,h:2.6,brasero:true,pieces:[['#boite.marbre',0,.21,0,0,.46,.42,.46,MDD_MARBRE],['#cyl8.bronze',0,1.1,0,0,.11,1.5,.11],['#vasque.bronze',0,1.95,0,0,.72,.36,.72],['#sph.braise',0,2,0,0,.52,.12,.52],['#cone.feu',0,2.42,0,0,.46,.8,.46]]},
-  herme:{nom:'Hermès de pierre',prix:45,ico:'herme',r:.5,h:2,pieces:[['#boite.marbre',0,.15,0,0,.62,.3,.62,MDD_MARBRE],['#boite.marbre',0,.95,0,0,.36,1.3,.32,MDD_MARBRE],['#boite.marbre',0,1.66,0,0,.5,.14,.4,MDD_MARBRE],['#sph.marbre',0,1.92,0,0,.3,.36,.32,MDD_MARBRE]]},
+  herme:{nom:'Hermès de pierre',prix:45,ico:'herme',r:.5,h:2,buste:true,pieces:[['#boite.marbre',0,.15,0,0,.62,.3,.62,MDD_MARBRE],['#boite.marbre',0,.95,0,0,.36,1.3,.32,MDD_MARBRE],['#boite.marbre',0,1.66,0,0,.5,.14,.4,MDD_MARBRE],['#sph.marbre',0,1.92,0,0,.3,.36,.32,MDD_MARBRE]]},
   drapeau:{nom:'Étendard de la firme',prix:60,ico:'drapeau',r:.5,h:6.5,drapeau:true,si:'Ton premier compte financé',ok:function(F){return F.fin>=1},pieces:[['#boite.marbre',0,.15,0,0,.6,.3,.6,MDD_MARBRE],['#cyl8.bronze',0,3.3,0,0,.08,6.4,.08],['#boite.bronze',.84,6.42,0,0,1.75,.05,.05]]},
   autel:{nom:'Autel des offrandes',prix:90,ico:'autel',r:1.1,h:1.6,si:'Ton premier challenge validé',ok:function(F){return F.val>=1},
     pieces:[['#boite.marbre',0,.12,0,0,1.9,.24,1.2,MDD_MARBRE],['#boite.marbre',0,.62,0,0,1.6,.8,.9,MDD_MARBRE],['#boite.marbre',0,1.08,0,0,1.75,.14,1.02,MDD_MARBRE],['#cyl.marbre',-.78,1.2,0,0,.16,.16,.9,MDD_MARBRE],['#cyl.marbre',.78,1.2,0,0,.16,.16,.9,MDD_MARBRE],['#sph.braise',0,1.2,0,0,.7,.12,.5],['#cone.feuSacre',0,1.55,0,0,.5,.7,.5]]},
@@ -74603,7 +74657,10 @@ function mddPoser(S,d){
   var it=MDD_CAT[d.t];if(!it)return null;
   var T=THREE, I=S.inst, W=S.W, y=mdSolMarche(W,d.x,d.z).y, c=Math.cos(d.r||0), s=Math.sin(d.r||0), m4=new T.Matrix4(), n0=S.cols.length;
   var g=I.groupe(d.x,d.z,(it.r||1)+3,it.h>5?130:90);
-  (it.pieces||[]).forEach(function(q){var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,mddPiece(I,q[0]),mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4),q[8]!=null?mdvC(q[8]):null)});
+  // (l'hermès porte le buste d'Homère ou de Socrate — un vrai moulage, monde-statues.js — à la place de sa tête ronde)
+  var bu=it.buste&&typeof mdstGeo==='function'?((Math.round(d.x*7+d.z*3)&1)?'homere':'socrate'):null;if(bu&&!mdstGeo(bu))bu=null;
+  (it.pieces||[]).forEach(function(q){if(bu&&q[0]==='#sph.marbre')return;var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,mddPiece(I,q[0]),mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4),q[8]!=null?mdvC(q[8]):null)});
+  if(bu)I.poser(g,mdvT(I,'st-'+bu,'marbre'),mdvMatM(d.x,y+1.73,d.z,d.r||0,1.05,1.05,1.05,m4),mdvC(MDD_MARBRE));
   // (un brasero ou un autel éclaire la nuit)
   if(it.brasero)(S.lumieres=S.lumieres||[]).push({x:d.x,y:y+2.7,z:d.z,feu:true,sol:y,halo:.62});
   if(it.banc)mdBanc(S,I,g,d.x,y,d.z,d.r||0);
@@ -75015,6 +75072,286 @@ MD_CROCHETS.pret.push(function(S){setTimeout(function(){if(MD===S)mdfClassement(
 MD_CROCHETS.image.push(function(S,dt){if(S.defi)mdfFrame(S,dt);else if(S.defiFin&&S.t-S.defiFin.t>7){S.defiFin=null;mdfHud(S)}});
 MD_CROCHETS.echap.push(function(S){if(S.defi){mdfAbandon();return true}});
 MD_CROCHETS.fermer.push(function(S){if(S.defi)mdfPortesJeter(S);MDF_MATS=null});
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — les statues de la cité antique (outils/monde/). De vrais chefs-d'œuvre grecs : les moulages de la
+   collection royale du musée national du Danemark (SMK, Copenhague), scannés en 3D et versés au domaine public
+   (https://open.smk.dk), allégés pour le jeu par outils/monde/antique/statues.mjs (3d/ville/statues.glb : chaque statue
+   en quelques milliers de triangles, et sa version lointaine). Le jeu les habille de marbre ou de bronze patiné (le
+   bronze pour celles qui en étaient à l'origine) et les pose sur leur socle :
+   - à Cnossos, autour du Labyrinthe : un dieu ou un héros entre deux avenues (douze socles), tourné vers ceux qui
+     arrivent ; deux lions couchés gardent l'entrée du Labyrinthe ;
+   - au port : Poséidon, colossal, en bronze, sur un haut socle au bord du quai, qui lance son trident vers le large ;
+     à l'allée des champions (les Jeux), le Discobole ;
+   - sur la place de chaque île : deux statues de part et d'autre de la mosaïque, devant le temple de la firme ;
+   - sous le portique des stoas : les hermès d'Homère et de Socrate (monde-ville.js, mdbStoa).
+   Près d'une statue, l'invite dit son nom et son histoire. Tout est en instances (MdInst) : une forme et une matière
+   pour toutes les statues d'un même modèle, de près les détails, de loin la silhouette.
+   ══════════════════════════════════════════════════════════════════════ */
+var MDST=null;
+// La matière (marbre ou bronze) et la teinte de chaque statue ; son nom et sa plaque.
+var MDST_DEF={
+  poseidon:{mat:'bronze',nom:'Poséidon du cap Artémision',txt:'Bronze, vers 460 av. J.-C. Le dieu des mers lance son trident : il veille sur les navires de Cnossos.'},
+  apollon:{mat:'marbre',c:0xDDD4C3,nom:'Apollon du Belvédère',txt:'Le dieu de la lumière et des arts, d’après un bronze de Léocharès (vers 330 av. J.-C.).'},
+  venus:{mat:'marbre',c:0xE2DACB,nom:'Aphrodite de Milo',txt:'La déesse de l’amour et de la beauté, retrouvée sur l’île de Milo en 1820 (vers 150 av. J.-C.).'},
+  kore:{mat:'marbre',c:0xDCD0BC,nom:'Korè',txt:'Une jeune fille vêtue du chiton et du manteau, offerte aux dieux à l’époque archaïque.'},
+  discobole:{mat:'bronze',nom:'Le Discobole de Myron',txt:'L’athlète au disque (vers 450 av. J.-C.) : l’instant suspendu avant le lancer. Il veille sur les Jeux.'},
+  doryphore:{mat:'bronze',nom:'Le Doryphore de Polyclète',txt:'Le porteur de lance (vers 440 av. J.-C.) : le canon de la beauté grecque, chaque mesure en proportion.'},
+  cariatide:{mat:'marbre',c:0xDAD0BE,nom:'Cariatide de l’Érechthéion',txt:'L’une des six jeunes filles qui portent le toit du portique, sur l’Acropole d’Athènes (vers 420 av. J.-C.).'},
+  herakles:{mat:'marbre',c:0xDDD3C2,nom:'Héraclès',txt:'Le héros des douze Travaux, la massue sur l’épaule et la peau du lion de Némée au bras.'},
+  athena:{mat:'bronze',nom:'Athéna Lemnia',txt:'La déesse de la sagesse et de la stratégie, d’après Phidias (vers 450 av. J.-C.).'},
+  lion:{mat:'marbre',c:0xD6CBB6,nom:'Lion couché',txt:'Il garde l’entrée du Labyrinthe. Au centre, le Minotaure veille sur le trésor de tes payouts.'},
+  homere:{mat:'marbre',c:0xDCD3C3,nom:'Homère',txt:'Le poète de l’Iliade et de l’Odyssée.'},
+  socrate:{mat:'marbre',c:0xDCD3C3,nom:'Socrate',txt:'« Connais-toi toi-même. » Le philosophe d’Athènes (469 – 399 av. J.-C.).'},
+  guerrier:{mat:'marbre',c:0xD9CFBD,nom:'Guerrier d’Égine',txt:'Un hoplite au bouclier, du fronton du temple d’Aphaïa (vers 500 av. J.-C.).'}
+};
+/* Charger les statues (3d/ville/statues.glb) : chaque forme rejoint les formes de la cité (MDV_GEOS, « st-<id> » et
+   « st-<id>-loin »), à sa vraie taille, en mètres, le pied à y = 0, tournée vers +z. Sans elles, la cité n'en a pas. */
+function mdStatuesCharger(){
+  if(mdStatuesCharger.p)return mdStatuesCharger.p;
+  mdStatuesCharger.p=mdPersosScripts().then(function(){
+    var L=new THREE.GLTFLoader();L.setMeshoptDecoder(window.MeshoptDecoder);
+    return new Promise(function(ok,ko){L.load(MDV_URL+'statues.glb',ok,undefined,ko)});
+  }).then(function(g){
+    var St={};g.scene.updateMatrixWorld(true);
+    g.scene.traverse(function(o){
+      if(!o.isMesh||!o.name)return;
+      var geo=mdstAplatir(o.geometry,o.matrixWorld);geo.computeBoundingBox();geo.computeBoundingSphere();
+      MDV_GEOS['st-'+o.name]=geo;
+      if(!/-loin$/.test(o.name)){var b=geo.boundingBox;St[o.name]={id:o.name,dims:[b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z],inv:(o.userData||{}).inv||''}}
+      o.geometry.dispose();
+    });
+    MDST=St;return St;
+  }).catch(function(e){mdStatuesCharger.p=null;console.warn('statues :',e);return null});
+  return mdStatuesCharger.p;
+}
+/* Les sommets sont quantifiés (meshopt) : three.js r128 ne les dénormalise pas — on les remet en flottants, dans le repère
+   du monde (la matrice du nœud porte l'échelle de la quantification). */
+function mdstAplatir(geo,m){
+  var T=THREE, pa=geo.attributes.position, na=geo.attributes.normal, n=pa.count, v=new T.Vector3(), nm=new T.Matrix3().getNormalMatrix(m);
+  var k=function(a){if(!a||!a.normalized)return 1;var arr=a.isInterleavedBufferAttribute?a.data.array:a.array;
+    return arr instanceof Int16Array?1/32767:arr instanceof Uint16Array?1/65535:arr instanceof Int8Array?1/127:arr instanceof Uint8Array?1/255:1};
+  var kp=k(pa), kn=k(na), P=new Float32Array(n*3), N=new Float32Array(n*3);
+  for(var i=0;i<n;i++){
+    v.set(Math.max(-1,pa.getX(i)*kp),Math.max(-1,pa.getY(i)*kp),Math.max(-1,pa.getZ(i)*kp)).applyMatrix4(m);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z;
+    if(na){v.set(Math.max(-1,na.getX(i)*kn),Math.max(-1,na.getY(i)*kn),Math.max(-1,na.getZ(i)*kn)).applyMatrix3(nm).normalize();N[i*3]=v.x;N[i*3+1]=v.y;N[i*3+2]=v.z}
+  }
+  var g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));
+  if(na)g.setAttribute('normal',new T.BufferAttribute(N,3));
+  if(geo.index)g.setIndex(new T.BufferAttribute(geo.index.array.slice(),1));
+  if(!na)g.computeVertexNormals();
+  return g;
+}
+/* Une forme de statue est-elle là ? */
+function mdstGeo(id){return !!(MDST&&MDST[id]&&MDV_GEOS['st-'+id])}
+
+/* Poser une statue : son socle de marbre (plinthe, dé, corniche), la statue de près (tous ses triangles, son ombre) et de
+   loin (sa silhouette, sans ombre). o : k (échelle), socle (hauteur ; 0 = pas de socle), sw / sd (largeur, profondeur du
+   socle), c (teinte), mat, dPres (distance du détail). Retourne la hauteur du pied de la statue. */
+function mdstPoser(S,id,x,y,z,ry,o){
+  o=o||{};var I=S.inst, st=MDST&&MDST[id], D=MDST_DEF[id]||{};if(!st||!I||!mdstGeo(id))return null;
+  var T=THREE, m4=new T.Matrix4(), k=o.k||1, mat=o.mat||D.mat||'marbre', c=mdvC(o.c!=null?o.c:D.c!=null?D.c:null);
+  var dx=st.dims[0]*k, dz=st.dims[2]*k, H=st.dims[1]*k, sh=o.socle==null?1.15:o.socle;
+  var sw=o.sw||Math.max(.9,Math.min(dx,dz*1.6)+.3), sd=o.sd||Math.max(.9,dz+.3);
+  var gT=I.groupe(x,z,Math.max(sw,sd)+H*.5,1e9), dP=o.dPres||(62+H*9), gP=I.groupe(x,z,Math.max(sw,sd),dP), gL=I.groupe(x,z,Math.max(sw,sd),dP,{loin:true});
+  if(sh>0){
+    // (la plinthe qui déborde, le dé, la corniche ; un socle de plus de 2 m a un second gradin)
+    var cs=mdvC(0xE6DECE), cd=mdvC(0xEEE7D9), y1=y;
+    if(sh>2){I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.2,z,ry,sw+.9,.4,sd+.9,m4),cs);y1+=.4}
+    I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y1+.1,z,ry,sw+.3,.2,sd+.3,m4),cs);
+    I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,(y1+.2+y+sh-.2)/2,z,ry,sw,y+sh-.2-(y1+.2),sd,m4),cd);
+    I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+sh-.1,z,ry,sw+.22,.2,sd+.22,m4),cs);
+  }
+  var ys=y+sh;
+  I.poser(gP,mdvT(I,'st-'+id,mat),mdvMatM(x,ys,z,ry,k,k,k,m4),c);
+  I.poser(gL,mdvTLoin(I,'st-'+id+'-loin',mat),mdvMatM(x,ys,z,ry,k,k,k,m4),c);
+  var r=Math.max(sw,sd)/2+.15;
+  S.cols.push({x:x,z:z,r:r,h:sh+H,y0:y,statue:true});
+  (S.sculptures=S.sculptures||[]).push({id:id,x:x,y:ys,z:z,ry:ry,k:k,h:H,r:r,nom:D.nom||id,txt:D.txt||''});
+  return ys;
+}
+
+/* ── Les statues de la cité ── */
+function mdStatuesPoser(S){
+  if(!MDST||!S.inst)return;
+  var W=S.W, U=W.hub.urb, sol=function(x,z){return mdSolMarche(W,x,z).y};
+  var libre=function(x,z,r){return mdeLibre(S,x,z,r)&&!mdeArbre(S,x,z,r+.9)};
+  // ① L'agora de Cnossos : douze dieux et héros entre les avenues, tournés vers ceux qui arrivent (vers la colonnade).
+  // (chacun deux fois, face à face de part et d'autre du Labyrinthe)
+  var dieux=['athena','apollon','venus','herakles','kore','doryphore'], rad=U.radiales, N=rad.length, dA=Math.PI*2/N, R=30.4;
+  rad.forEach(function(a,i){
+    var id=dieux[i%dieux.length], q=null;
+    [0,.035,-.035,.07,-.07,.1,-.1].some(function(d){var b=a+dA/2+d, x=Math.cos(b)*R, z=Math.sin(b)*R;if(libre(x,z,1.25)){q={x:x,z:z,b:b};return true}return false});
+    if(q)mdstPoser(S,id,q.x,sol(q.x,q.z),q.z,Math.atan2(Math.cos(q.b),Math.sin(q.b)),{socle:1.3});
+  });
+  // ② L'entrée du Labyrinthe : deux lions couchés sur leurs socles, tournés vers l'avenue.
+  if(S.labyrinthe){var e=MD_LAB.entree, ce=Math.cos(e), se=Math.sin(e), tx=-se, tz=ce, Re=S.labyrinthe.R[MD_LAB.n]+4.4;
+    [-1,1].forEach(function(sg){var x=ce*Re+tx*sg*2.9, z=se*Re+tz*sg*2.9;if(libre(x,z,.9))mdstPoser(S,'lion',x,sol(x,z),z,Math.atan2(ce,se),{socle:.62,sw:1.05,sd:2.3})})}
+  // ③ Le port : Poséidon colossal, en bronze, sur un haut socle au bord du quai, tourné vers le large ; à l'allée des
+  // champions, le Discobole (les Jeux).
+  var po=U.ports&&U.ports[0];
+  if(po){
+    var posee=false;
+    [.075,.1,.125,-.11,-.14].some(function(d){var a=po.a+d, r=mdRayonCote(W.hub,a)-3.6, x=Math.cos(a)*r, z=Math.sin(a)*r;
+      if(!mdTrottoir(W,x,z)||!libre(x,z,1.9))return false;
+      mdstPoser(S,'poseidon',x,sol(x,z),z,Math.atan2(Math.cos(a),Math.sin(a)),{k:2.4,socle:2.7,sw:2.6,sd:2.6,dPres:220});posee=true;return true});
+    [-.075,-.1,-.13,.15].some(function(d){var a=po.a+d, r=mdRayonCote(W.hub,a)-5.2, x=Math.cos(a)*r, z=Math.sin(a)*r;
+      if(!mdTrottoir(W,x,z)||!libre(x,z,1.2))return false;
+      mdstPoser(S,'discobole',x,sol(x,z),z,Math.atan2(-Math.cos(a),-Math.sin(a)),{k:1.15,socle:1.25,sw:1.5,sd:1.1});return true});
+  }
+  // ④ Sur la place de chaque île : deux statues encadrent la mosaïque, devant le temple de la firme (face à Cnossos).
+  var paires=[['apollon','athena'],['herakles','venus'],['doryphore','kore'],['cariatide','cariatide'],['athena','herakles'],['venus','apollon'],['kore','doryphore'],['guerrier','guerrier']];
+  W.iles.forEach(function(il,i){
+    var Ui=il.urb;if(!Ui||Ui.type!=='grille'||!il.tour)return;
+    var p=paires[i%paires.length], ry=Math.atan2(Ui.ux,Ui.uz);
+    [-1,1].forEach(function(sg,j){
+      var q=null;[[11.3,4.6],[11.3,5.4],[10.9,3.9],[11.6,6.2]].some(function(c){var w=mdMonde(Ui,c[0],sg*c[1]);if(libre(w.x,w.z,1)){q=w;return true}return false});
+      if(q)mdstPoser(S,p[j],q.x,sol(q.x,q.z),q.z,ry,{socle:1.2,k:p[j]==='guerrier'?1.35:1});
+    });
+  });
+}
+
+/* ── Près d'une statue : l'invite dit son nom et son histoire (seulement si rien d'autre n'est à portée). ── */
+function mdstFrame(S){
+  var i=document.getElementById('md-invite');
+  var cache=function(){S.stProche=null;if(i&&i.classList.contains('statue')){i.classList.remove('statue');mdInvite(S,null)}};
+  if(S.mode!=='marche'||(S.vh&&S.vh.moi)||S.barre||S.place||S.guide||S.defi){cache();return}
+  if(S.proche||S.vhProche||S.batProche){S.stProche=null;if(i)i.classList.remove('statue');return}
+  if(i&&i.classList.contains('info'))return;
+  var P=S.p, best=null, dm=3.4;
+  (S.sculptures||[]).forEach(function(s){var d=Math.hypot(s.x-P.x,s.z-P.z)-s.r;if(d<dm){dm=d;best=s}});
+  if(best===S.stProche)return;
+  if(!best){cache();return}
+  S.stProche=best;
+  mdInvite(S,typeof best.html==='function'?best.html():'<b>'+mdE(best.nom)+'</b><span>'+mdE(best.txt)+'</span>');
+  if(i)i.classList.add('statue');
+}
+
+MD_CROCHETS.construit.push(function(S){mdStatuesPoser(S)});
+MD_CROCHETS.image.push(function(S){if(S.sculptures&&S.sculptures.length)mdstFrame(S)});
+/* ══════════════════════════════════════════════════════════════════════
+   Le monde Minotor — le fil d'Ariane (outils/monde/). Dans le mythe, Ariane donne à Thésée une pelote de fil pour qu'il
+   retrouve son chemin dans le Labyrinthe ; dans Minotor, ta Discipline est ton fil d'Ariane : le jour où ton bilan de
+   Discipline est fait, un fil de laine rouge se déroule de l'entrée du Labyrinthe jusqu'au Minotaure, couloir après
+   couloir (le seul chemin) ; sans bilan, la pelote attend au pied de l'entrée et dit comment l'obtenir (« Y aller » ouvre
+   la Discipline du jour). Les piliers de l'entrée portent les cornes de consécration de Cnossos, et sur leur face la
+   double hache de bronze — le labrys, qui a donné son nom au Labyrinthe.
+   ══════════════════════════════════════════════════════════════════════ */
+/* Le chemin du fil, en (rayon, angle) puis en (x, z) : de la pelote à l'ouverture, puis chaque couloir parcouru le long
+   (le mur en travers ferme le raccourci), jusqu'à la salle du Minotaure. */
+function mdArianeChemin(){
+  var LP=mdLabPlan(), Lb=MD_LAB, R=LP.R, n=Lb.n, pts=[];
+  var norm=function(a){a=(a+Math.PI)%(Math.PI*2);if(a<0)a+=Math.PI*2;return a-Math.PI};
+  var p=function(r,a){pts.push({x:Math.cos(a)*r,z:Math.sin(a)*r})};
+  var e=LP.ouv[n];
+  // (la pelote, à côté de l'ouverture ; le fil passe l'entrée)
+  p(R[n]+1.05,e-.75/R[n]);p(R[n]+.55,e-.25/R[n]);p(R[n]+.1,e);p(R[n]-.45,e);
+  for(var j=n;j>=1;j--){
+    var rm=(R[j-1]+R[j])/2, sortie=LP.ouv[j-1], d=norm(sortie-e), sens=d>0?-1:1, tour=Math.PI*2-Math.abs(d), N=Math.max(8,Math.ceil(tour*rm/.55));
+    p(rm,e);
+    // (le fil ne file pas droit : il ondule un peu d'un bord à l'autre du couloir, comme déroulé à la main)
+    for(var k=1;k<=N;k++){var a=e+sens*tour*k/N, w=.22*Math.sin(k*.29+j*1.7)+.09*Math.sin(k*1.13+j);p(rm+(k<N?w:0),a)}
+    e=sortie;p(R[j-1]+.45,e);p(R[j-1]-.45,e);
+  }
+  p(3.1,e);p(2.55,e+.12);
+  return pts;
+}
+/* Le fil : un tube de laine rouge posé sur les dalles (il luit doucement la nuit), et la pelote. */
+function mdArianeFaire(S){
+  if(!S.labyrinthe||typeof mdLabPlan!=='function')return;
+  // (sur les dalles ; dans la salle du centre, sur le dallage de marbre, un peu plus haut)
+  var T=THREE, y0=S.labyrinthe.y, pts=mdArianeChemin(), V=pts.map(function(q){return new T.Vector3(q.x,Math.hypot(q.x,q.z)<MD_LAB.r0-.35?y0+.15:y0+.028,q.z)});
+  var mat=mdvPatch(new T.MeshStandardMaterial({color:0xB3141C,roughness:.86,metalness:0,emissive:0xC0141E,emissiveIntensity:1,envMap:S.env,envMapIntensity:.5}),'ariane',function(sh){
+    sh.fragmentShader=sh.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=.14+uNuit*.9;');
+  });
+  var courbe=new T.CatmullRomCurve3(V,false,'centripetal',.5);
+  var fil=new T.Mesh(new T.TubeGeometry(courbe,V.length*2,.021,5,false),mat);
+  fil.name='md-ariane';fil.receiveShadow=true;fil.frustumCulled=true;fil.visible=false;S.scene.add(fil);
+  // La pelote : une boule de laine (des tours de fil en relief), posée à côté de l'entrée.
+  var q=pts[0], pel=new T.Group();pel.name='md-ariane-pelote';
+  var boule=new T.Mesh(new T.SphereGeometry(.17,20,14),mat);boule.position.y=.15;boule.castShadow=true;pel.add(boule);
+  for(var i=0;i<5;i++){var t=new T.Mesh(new T.TorusGeometry(.172,.012,4,30),mat);t.position.y=.15;t.rotation.set(i*.63,i*1.1,i*.4);pel.add(t)}
+  pel.position.set(q.x,S.labyrinthe.y,q.z);S.scene.add(pel);
+  S.ariane={fil:fil,pelote:pel,actif:false,x:q.x,z:q.z,lu:-1};
+  (S.sculptures=S.sculptures||[]).push({id:'ariane',x:q.x,y:S.labyrinthe.y,z:q.z,r:.3,nom:'Le fil d’Ariane',html:mdArianeInvite});
+}
+function mdArianeInvite(){
+  var S=MD, A=S&&S.ariane;
+  if(A&&A.actif)return '<b>Le fil d’Ariane</b><span>Ton bilan de Discipline est fait : suis le fil rouge jusqu’au Minotaure.</span>';
+  return '<b>Le fil d’Ariane</b><span>Fais ton bilan de Discipline : Ariane te tendra son fil jusqu’au Minotaure.</span>'
+    +'<button type="button" class="md-btn" onclick="mdmAller(\'dsc\')">Y aller</button>';
+}
+/* Le bilan de Discipline du jour est-il fait ? (relu toutes les 10 s) */
+function mdArianeLire(S){
+  var A=S.ariane;if(!A)return;
+  var ok=false;try{var C=mdmContexte();ok=!!C.tenu(C.j)}catch(_){}
+  if(ok!==A.actif){A.actif=ok;A.fil.visible=ok;if(S.stProche&&S.stProche.id==='ariane')S.stProche=null}
+}
+/* Dans le Labyrinthe sans le fil : on le dit une fois. */
+function mdArianeFrame(S,dt){
+  var A=S.ariane;if(!A)return;
+  if((A.lu-=dt)<=0){A.lu=10;mdArianeLire(S)}
+  if(A.actif||A.dit||S.mode!=='marche'||S.guide)return;
+  var P=S.p, r=Math.hypot(P.x,P.z);
+  if(r<S.labyrinthe.R[MD_LAB.n]-1.2&&mdIleDe(S.W,P.x,P.z)===S.W.hub&&P.y<S.labyrinthe.y+2){A.dit=true;
+    if(typeof mdmToast==='function')mdmToast(S,'info','Sans le fil d’Ariane, on s’y perd','Fais ton bilan de Discipline : Ariane te tendra son fil jusqu’au Minotaure.','')}
+}
+/* Les cornes de consécration sur les piliers de l'entrée, et la double hache de bronze sur leur face. */
+function mdArianeEntree(S){
+  var I=S.inst;if(!I||!S.labyrinthe)return;
+  var T=THREE, m4=new T.Matrix4(), Lb=MD_LAB, e=Lb.entree, Re=S.labyrinthe.R[Lb.n], ce=Math.cos(e), se=Math.sin(e), tx=-se, tz=ce, y=S.labyrinthe.y;
+  if(!MDV_GEOS.labrys){
+    // (la double hache : deux lames en croissant de part et d'autre du manche, extrudées)
+    var sh=new T.Shape();sh.moveTo(-.06,-.1);
+    sh.bezierCurveTo(-.2,-.12,-.36,-.34,-.5,-.44);sh.bezierCurveTo(-.42,-.12,-.42,.12,-.5,.44);sh.bezierCurveTo(-.36,.34,-.2,.12,-.06,.1);
+    sh.lineTo(.06,.1);sh.bezierCurveTo(.2,.12,.36,.34,.5,.44);sh.bezierCurveTo(.42,.12,.42,-.12,.5,-.44);sh.bezierCurveTo(.36,-.34,.2,-.12,.06,-.1);sh.lineTo(-.06,-.1);
+    var g=new T.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:true,bevelThickness:.012,bevelSize:.012,bevelSegments:1,curveSegments:10});g.translate(0,0,-.025);g.computeVertexNormals();
+    MDV_GEOS.labrys=g;
+  }
+  var gT=I.groupe(ce*Re,se*Re,6,1e9), gP=I.groupe(ce*Re,se*Re,6,90);
+  [-1,1].forEach(function(sg){
+    var x=ce*(Re+.4)+tx*sg*(Lb.porte/2+.5), z=se*(Re+.4)+tz*sg*(Lb.porte/2+.5), ry=Math.atan2(ce,se);
+    // (les cornes : un socle, deux cornes qui s'évasent vers le dehors)
+    I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+3.92,z,ry,1.05,.2,.42,m4),mdvC(0xEDE5D2));
+    [-1,1].forEach(function(c2){var hx=x+tx*c2*.33, hz=z+tz*c2*.33;
+      I.poser(gT,mdvT(I,'cone','marbre'),mdvMatE({x:hx,z:hz,h:y+4.32,ry:ry},0,0,0,0,0,c2*.32,.24,.62,.24,m4),mdvC(0xEDE5D2))});
+    // (la double hache de bronze sur la face du pilier, son manche)
+    var fx=x+ce*.57, fz=z+se*.57;
+    I.poser(gP,mdvT(I,'labrys','or'),mdvMatM(fx,y+2.55,fz,ry,1,1,1,m4));
+    I.poser(gP,mdvT(I,'cyl8','or'),mdvMatM(fx,y+2.55,fz,ry,.06,1.25,.06,m4));
+  });
+}
+
+/* La frise minoenne du mur d'enceinte : des spirales courantes blanches et ocre sur un fond bleu, entre deux filets
+   rouges (le décor des palais de Cnossos), tout autour du Labyrinthe sauf l'entrée ; une plinthe rouge au pied du mur. */
+function mdArianeFriseTex(){
+  var T=THREE, cv=document.createElement('canvas');cv.width=512;cv.height=128;var x=cv.getContext('2d');
+  x.fillStyle='#2D5A86';x.fillRect(0,0,512,128);
+  x.fillStyle='#9E2A1E';x.fillRect(0,0,512,14);x.fillRect(0,114,512,14);
+  x.fillStyle='#E9DCC0';x.fillRect(0,14,512,4);x.fillRect(0,110,512,4);
+  // (quatre doubles spirales par motif — deux bras qui s'enroulent vers le centre —, reliées en vague du bas de l'une au
+  // haut de la suivante : la « spirale courante » ; les vagues débordent du motif pour se raccorder au suivant)
+  x.strokeStyle='#F2EBDD';x.lineWidth=6.5;x.lineCap='round';x.lineJoin='round';
+  for(var i=0;i<4;i++){var cx=64+i*128, cy=64;
+    [Math.PI/2,-Math.PI/2].forEach(function(ph){x.beginPath();for(var k=0;k<=56;k++){var a=k/56*Math.PI*2.4, r=33*(1-k/56*.82), px=cx+Math.cos(ph-a)*r, py=cy+Math.sin(ph-a)*r;if(k)x.lineTo(px,py);else x.moveTo(px,py)}x.stroke()});
+    x.fillStyle='#D9A441';x.beginPath();x.arc(cx,cy,6.5,0,Math.PI*2);x.fill()}
+  for(var j=-1;j<4;j++){var c0=64+j*128, c1=c0+128;x.beginPath();x.moveTo(c0,64+33);x.bezierCurveTo(c0+52,64+33,c1-52,64-33,c1,64-33);x.stroke()}
+  var tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.wrapS=T.RepeatWrapping;tex.anisotropy=8;return tex;
+}
+function mdArianeFrise(S){
+  if(!S.labyrinthe)return;
+  var T=THREE, Lb=MD_LAB, Re=S.labyrinthe.R[Lb.n], y=S.labyrinthe.y, r=Re+Lb.ep/2+.035, bord=(Lb.porte/2+1.12)/r;
+  // (l'angle des cylindres de three : θ = π/2 − a ; l'entrée (a = π/2) est à θ = 0)
+  var t0=Math.PI/2-Lb.entree+bord, tl=Math.PI*2-bord*2, rep=Math.round(tl*r/2.2);
+  var tex=mdArianeFriseTex();tex.repeat.set(rep,1);
+  var mat=new T.MeshStandardMaterial({map:tex,roughness:.82,metalness:0,envMap:S.env,envMapIntensity:.9});
+  var fr=new T.Mesh(new T.CylinderGeometry(r,r,.55,Math.ceil(tl*r/1.6),1,true,t0,tl),mat);fr.position.set(0,y+2.12,0);fr.receiveShadow=true;fr.name='md-lab-frise';S.scene.add(fr);
+  var mp=new T.MeshStandardMaterial({color:0x8E2A1E,roughness:.9,metalness:0,envMap:S.env,envMapIntensity:.9});
+  var pl=new T.Mesh(new T.CylinderGeometry(r,r,.42,Math.ceil(tl*r/1.6),1,true,t0,tl),mp);pl.position.set(0,y+.21,0);pl.receiveShadow=true;pl.name='md-lab-plinthe';S.scene.add(pl);
+}
+
+MD_CROCHETS.construit.push(function(S){try{mdArianeEntree(S);mdArianeFrise(S);mdArianeFaire(S)}catch(e){console.warn('Ariane :',e)}});
+MD_CROCHETS.pret.push(function(S){mdArianeLire(S)});
+MD_CROCHETS.image.push(function(S,dt){mdArianeFrame(S,dt)});
 /* ══════════════════════════════════════════════════════════════════════
    LA COMMUNAUTÉ — le socle, le Fil et les profils (outils/communaute/)
    Ce module redéfinit les fonctions de rendu de la Communauté d'index.html

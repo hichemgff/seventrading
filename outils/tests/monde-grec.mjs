@@ -1,6 +1,7 @@
 // Captures de travail du monde antique (pas un test) : node monde-grec.mjs [960 600] [vues séparées par des virgules]
 // Vues : ciel, cite, labyrinthe, minotaure, ile, temple, rue, maison, theatre, theatre2, orchestra, stoa, colonnes, compte,
-// chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere, galere, barque, barre, nuit.
+// chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere, galere, barque, barre, nuit,
+// arrivee, dieu, poseidon, place, hermes, lions (les statues).
 // Les images vont dans shots/grec/ (ou MV_OUT).
 import {ouvrir,empireGros,S} from './base.mjs';
 import fs from 'fs';
@@ -53,7 +54,22 @@ await grab('barque',()=>{const N=MD.navires.find(n=>n.quai&&n.n.userData.type===
 await grab('barre',()=>{const N=MD.navires.find(n=>n.quai&&n.n.userData.type==='Galere')||MD.navires.find(n=>n.quai);if(!N)return null;mdMode('marche');const q=N.n.position, d=mdBateauDim(N), c=Math.cos(N.n.rotation.y), s=Math.sin(N.n.rotation.y);
   mdTeleporter(MD,q.x+c*(d.l/2+1.6),q.z-s*(d.l/2+1.6),0);MD.p.nage=true;MD.p.y=MD_NAGE_Y;for(let i=0;i<3;i++)mdMarche(MD,1/30);mdInteragir();if(!MD.barre)return null;MD.cle={av:true};for(let i=0;i<150;i++){MD.t+=1/30;mdPiloter(MD,1/30)}MD.camYaw=MD.barre.ry+Math.PI+.6;MD.camPitch=.15;MD.camDist=10;const u=mvRendre(4);MD.cle={};return u});
 await grab('nuit',()=>{MD.ciel2.prefs={heure:'paris',meteo:'clair'};const vrai=Date;window.Date=class extends vrai{constructor(...a){super(...(a.length?a:[vrai.UTC(2026,9,10,21,30)]))}static now(){return vrai.UTC(2026,9,10,21,30)}};
-  mdcCible(MD);mdcCalculer(MD,0,true);mdMode('marche');mdTeleporter(MD,0,36,Math.PI);MD.camYaw=0;MD.camPitch=.12;MD.camDist=9;for(let i=0;i<30;i++){mdMarche(MD,1/30);mdCielMaj(MD,1/30,MD.cam.position)}const u=mvRendre(6);window.Date=vrai;return u});
+  mdcCible(MD);mdcCalculer(MD,0,true);mdMode('marche');mdTeleporter(MD,0,36,Math.PI);MD.camYaw=0;MD.camPitch=.12;MD.camDist=9;for(let i=0;i<30;i++){mdMarche(MD,1/30);mdCielMaj(MD,1/30,MD.cam.position)}const u=mvRendre(6);window.Date=vrai;
+  // (le jour revient pour les vues suivantes)
+  MD.ciel2.prefs={heure:'jour',meteo:'clair'};mdcCible(MD);mdcCalculer(MD,0,true);return u});
+// Les statues (monde-statues.js) : l'arrivée sur l'agora (les lions du Labyrinthe, les dieux), une statue de près,
+// Poséidon au port, la place d'une île (deux statues devant le temple), les hermès d'une stoa.
+const stat=id=>(MD.sculptures||[]).find(s=>s.id===id);
+// (une vue à hauteur d'homme : le joueur caché à la place de l'œil, la caméra posée à la main après chaque image)
+await p.evaluate(()=>{window.mvOeil=function(px,pz,ey,tx,ty,tz,n){mdMode('marche');mdTeleporter(MD,px,pz,0);const y0=Math.max(MD.p.y,0);
+  for(let i=0;i<(n||3);i++){MD.t+=1/30;mdFrame(MD,1/30);MD.moi.visible=false;MD.cam.position.set(px,y0+ey,pz);MD.cam.lookAt(tx,ty,tz);MD.cam.updateMatrixWorld();MD.inst.maj(MD.cam.position,0,true);MD.renderer.render(MD.scene,MD.cam)}
+  return MD.renderer.domElement.toDataURL('image/png')}});
+await grab('arrivee',()=>{mdMode('marche');mdTeleporter(MD,0,37,Math.PI);MD.camYaw=0;MD.camPitch=.1;MD.camDist=6;for(let i=0;i<30;i++)mdMarche(MD,1/30);return mvRendre(3)});
+await grab('dieu',()=>{const s=stat('apollon');if(!s)return null;const a=s.ry+.4;return mvOeil(s.x+Math.sin(a)*4.6,s.z+Math.cos(a)*4.6,1.7,s.x,s.y+s.h*.55,s.z)});
+await grab('poseidon',()=>{const s=stat('poseidon');if(!s)return null;const a=s.ry+.55;return mvOeil(s.x+Math.sin(a)*13,s.z+Math.cos(a)*13,3.2,s.x,s.y+s.h*.5,s.z)});
+await grab('place',()=>{const il=MD.W.iles[1], t=il.tour, U=il.urb, y=t.L.h;return mvOeil(t.x+U.ux*24+U.vx*5,t.z+U.uz*24+U.vz*5,1.7,t.x+U.ux*6,y+3.2,t.z+U.uz*6)});
+await grab('hermes',()=>{const E=(MD.edifices||[]).filter(e=>e.sorte==='stoa'), L=E[3]&&E[3].L;if(!L)return null;return mvOeil(L.x+L.fx*8.5+L.fz*2,L.z+L.fz*8.5-L.fx*2,1.7,L.x+L.fx*2,L.h+1.6,L.z+L.fz*2)});
+await grab('lions',()=>{const s=stat('lion');if(!s)return null;return mvOeil(4.5,38.5,1.7,0,s.y+.3,s.z-1)});
 // Les douze skins de héros côte à côte, sur le boulevard de Cnossos.
 await grab('galerie',()=>new Promise(fin=>{mdMode('marche');mdTeleporter(MD,0,45,0);const L=MD_SKINS.map((s,i)=>{const o=mdPerso(s,{corps:i%3===2?'f':'h',teint:i%4});o.position.set(-6.05+i*1.1,MD.p.y,48.4);o.rotation.y=Math.PI;MD.scene.add(o);return o});
   let n=0;const t=setInterval(()=>{n++;if(!L.every(o=>o.reel)&&n<150)return;clearInterval(t);

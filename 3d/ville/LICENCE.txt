@@ -1,4 +1,4 @@
-Le décor du monde Minotor (nature.glb, cheval.glb, tx/) est fabriqué à partir de ressources libres. La cité antique
+Le décor du monde Minotor (nature.glb, cheval.glb, statues.glb, tx/) est fabriqué à partir de ressources libres. La cité antique
 (maisons, palais, temples, théâtres, le Labyrinthe, les ponts, les chars, les navires) est faite en code par le jeu.
 Presque tout est dans le domaine public (CC0 1.0 Universal — https://creativecommons.org/publicdomain/zero/1.0/) :
 aucune attribution n'est exigée, nous remercions leurs auteurs. Le cheval (cheval.glb) est sous CC BY 4.0 : ses
@@ -16,6 +16,15 @@ Textures de la cité antique — Poly Haven (https://polyhaven.com, CC0), fabriq
   white_sandstone_blocks_02 (pierre_blanche), seaworn_stone_tiles (maconnerie), volcanic_rock_tiles (voie),
   rock_tile_floor (sol_dalle), weathered_planks (bois)
 
+Les statues (statues.glb) — moulages de la collection royale du musée national du Danemark (SMK, Statens Museum for
+Kunst, Copenhague), scannés en 3D et versés au domaine public (https://open.smk.dk ; téléchargés par l'API publique
+https://api.smk.dk). Allégés pour le jeu (de 200 000 à 400 000 triangles à quelques milliers, une version lointaine),
+redressés et mis à leur hauteur par outils/monde/antique/statues.mjs ; le jeu les habille de marbre ou de bronze.
+  KAS2100 Poséidon (ou Zeus) du cap Artémision · KAS353 Apollon du Belvédère · KAS434 Aphrodite de Milo ·
+  KAS1800 Korè · KAS1074 Le Discobole · KAS11 Le Doryphore · KAS838 Cariatide de l'Érechthéion ·
+  KAS224 Héraclès Lansdowne · KAS40 Athéna Lemnia · KAS782 Lion couché · KAS210 Homère · KAS635 Socrate ·
+  KAS2126 Guerrier au bouclier du temple d'Aphaïa (Égine)
+
 Le cheval (cheval.glb) — Sketchfab, licence Creative Commons Attribution 4.0 (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/). Modifié pour le jeu : ses animations d'origine ôtées (le jeu l'anime
 lui-même : le pas, le trot, le galop, la course et l'arrêt), géométrie allégée et une version lointaine ajoutée,
@@ -28,4 +37,4 @@ Données météo affichées dans le monde (api/meteo.js) : MET Norway, « Locati
 (https://api.met.no — CC BY 4.0 et NLOD), et en secours Open-Meteo (https://open-meteo.com — CC BY 4.0).
 
 Fabrication : outils/monde/ville/ pour la nature (construire.py puis compresser.mjs ; voir LISEZMOI.md) ;
-outils/monde/antique/ pour les textures de la cité antique et le cheval (voir LISEZMOI.md).
+outils/monde/antique/ pour les textures de la cité antique, le cheval et les statues (voir LISEZMOI.md).

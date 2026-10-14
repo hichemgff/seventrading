@@ -49,7 +49,9 @@ function mdOuvrir(focus){
     var bateaux=mdBateauxCharger();
     // Les chevaux et les chars (sans eux, la cité est à pied).
     var vehicules=mdVehiculesCharger().catch(function(e){console.warn('montures :',e)});
-    return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules]),new Promise(function(ok){setTimeout(ok,25000)})]);
+    // Les statues de la cité (moulages du musée national du Danemark : sans elles, la cité n'en a pas).
+    var statues=typeof mdStatuesCharger==='function'?mdStatuesCharger():null;
+    return Promise.race([Promise.all([pret.catch(function(){}),new Promise(function(ok){setTimeout(ok,8000)}).then(function(){return pret}).catch(function(){}),ville,bateaux,vehicules,statues]),new Promise(function(ok){setTimeout(ok,25000)})]);
   }).then(function(){
     if(document.getElementById('md')!==el)return;
     etape('Les îles sortent de la mer…',45);
@@ -307,7 +309,8 @@ function mdInterfaceHTML(S){
       +'<p class="md-aide-cr">Décor : Quaternius et Poly Haven (CC0) ; la cité, les chars et les navires sont faits par le jeu. '
         +'Le cheval : <a href="https://sketchfab.com/3d-models/horse-dbd3c65e8df94e6d80f5ca95ea0c6977" target="_blank" rel="noopener">« Horse »</a> de Nicole Harris (Sketchfab, '
         +'<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, modifié : allégé, sans ses animations, animé par le jeu ; '
-        +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Météo : MET Norway (CC BY 4.0).</p></div>'
+        +'<a href="/3d/ville/LICENCE.txt" target="_blank" rel="noopener">titres et liens</a>). Les statues : moulages scannés du '
+        +'<a href="https://open.smk.dk" target="_blank" rel="noopener">musée national du Danemark (SMK)</a>, domaine public, allégés pour le jeu. Météo : MET Norway (CC BY 4.0).</p></div>'
     +'<div class="md-vh" id="md-vh"></div>'
     +'<div class="md-pad" id="md-pad"><i></i></div>'
     +'<div class="md-pan" id="md-pan"></div>';

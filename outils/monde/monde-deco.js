@@ -28,10 +28,10 @@ var MDD_CAT={
   amphores:{nom:'Amphores',prix:12,ico:'amphore',r:.8,h:1.2,pieces:[['#sph.enduit',0,.42,0,0,.5,.82,.5,MDD_TERRE],['#cone.enduit',0,.9,0,0,.2,.3,.2,MDD_TERRE],['#sph.enduit',.55,.36,.2,0,.44,.72,.44,0xA85A34],['#cone.enduit',.55,.78,.2,0,.17,.26,.17,0xA85A34],['#sph.enduit',-.3,.3,.45,0,.4,.6,.4,0xC07040]]},
   rocaille:{nom:'Rocaille',prix:15,ico:'rocher',r:1,h:.8,pieces:[['Rock_Medium_1',0,-.12,0,0,.62,.45,.62],['Rock_Medium_2',.82,-.08,.3,1,.42,.32,.42],['Flower_4_Group',-.6,0,.5,.4,.8,.8,.8]]},
   platane:{nom:'Platane',prix:35,ico:'arbre',r:.6,h:8,arbre:'CommonTree_3',pieces:[['#c_noir',0,.005,0,0,1.2,.012,1.2]]},
-  cypres:{nom:'Cyprès',prix:30,ico:'cypres',r:.6,h:6.5,pieces:[['#cyl8.bois',0,.6,0,0,.18,1.2,.18,0x5A4030],['#sph.pelouse',0,2.2,0,0,1.1,2.6,1.1,0x3A5A34],['#sph.pelouse',0,3.9,0,0,.9,2.4,.9,0x34522E],['#cone.pelouse',0,5.5,0,0,.6,1.9,.6,0x304C2A]]},
+  cypres:{nom:'Cyprès',prix:30,ico:'cypres',r:.6,h:6.5,arbre:'Cypres',pieces:[['#c_noir',0,.005,0,0,.9,.012,.9]]},
   banc:{nom:'Banc de marbre',prix:20,ico:'banc',r:1.1,h:1,banc:true},
   lampadaire:{nom:'Brasero',prix:40,ico:'lampe',r:.5,h:2.6,brasero:true,pieces:[['#boite.marbre',0,.21,0,0,.46,.42,.46,MDD_MARBRE],['#cyl8.bronze',0,1.1,0,0,.11,1.5,.11],['#vasque.bronze',0,1.95,0,0,.72,.36,.72],['#sph.braise',0,2,0,0,.52,.12,.52],['#cone.feu',0,2.42,0,0,.46,.8,.46]]},
-  herme:{nom:'Hermès de pierre',prix:45,ico:'herme',r:.5,h:2,pieces:[['#boite.marbre',0,.15,0,0,.62,.3,.62,MDD_MARBRE],['#boite.marbre',0,.95,0,0,.36,1.3,.32,MDD_MARBRE],['#boite.marbre',0,1.66,0,0,.5,.14,.4,MDD_MARBRE],['#sph.marbre',0,1.92,0,0,.3,.36,.32,MDD_MARBRE]]},
+  herme:{nom:'Hermès de pierre',prix:45,ico:'herme',r:.5,h:2,buste:true,pieces:[['#boite.marbre',0,.15,0,0,.62,.3,.62,MDD_MARBRE],['#boite.marbre',0,.95,0,0,.36,1.3,.32,MDD_MARBRE],['#boite.marbre',0,1.66,0,0,.5,.14,.4,MDD_MARBRE],['#sph.marbre',0,1.92,0,0,.3,.36,.32,MDD_MARBRE]]},
   drapeau:{nom:'Étendard de la firme',prix:60,ico:'drapeau',r:.5,h:6.5,drapeau:true,si:'Ton premier compte financé',ok:function(F){return F.fin>=1},pieces:[['#boite.marbre',0,.15,0,0,.6,.3,.6,MDD_MARBRE],['#cyl8.bronze',0,3.3,0,0,.08,6.4,.08],['#boite.bronze',.84,6.42,0,0,1.75,.05,.05]]},
   autel:{nom:'Autel des offrandes',prix:90,ico:'autel',r:1.1,h:1.6,si:'Ton premier challenge validé',ok:function(F){return F.val>=1},
     pieces:[['#boite.marbre',0,.12,0,0,1.9,.24,1.2,MDD_MARBRE],['#boite.marbre',0,.62,0,0,1.6,.8,.9,MDD_MARBRE],['#boite.marbre',0,1.08,0,0,1.75,.14,1.02,MDD_MARBRE],['#cyl.marbre',-.78,1.2,0,0,.16,.16,.9,MDD_MARBRE],['#cyl.marbre',.78,1.2,0,0,.16,.16,.9,MDD_MARBRE],['#sph.braise',0,1.2,0,0,.7,.12,.5],['#cone.feuSacre',0,1.55,0,0,.5,.7,.5]]},
@@ -86,7 +86,10 @@ function mddPoser(S,d){
   var it=MDD_CAT[d.t];if(!it)return null;
   var T=THREE, I=S.inst, W=S.W, y=mdSolMarche(W,d.x,d.z).y, c=Math.cos(d.r||0), s=Math.sin(d.r||0), m4=new T.Matrix4(), n0=S.cols.length;
   var g=I.groupe(d.x,d.z,(it.r||1)+3,it.h>5?130:90);
-  (it.pieces||[]).forEach(function(q){var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,mddPiece(I,q[0]),mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4),q[8]!=null?mdvC(q[8]):null)});
+  // (l'hermès porte le buste d'Homère ou de Socrate — un vrai moulage, monde-statues.js — à la place de sa tête ronde)
+  var bu=it.buste&&typeof mdstGeo==='function'?((Math.round(d.x*7+d.z*3)&1)?'homere':'socrate'):null;if(bu&&!mdstGeo(bu))bu=null;
+  (it.pieces||[]).forEach(function(q){if(bu&&q[0]==='#sph.marbre')return;var x=d.x+q[1]*c+q[3]*s, z=d.z-q[1]*s+q[3]*c;I.poser(g,mddPiece(I,q[0]),mdvMatM(x,y+q[2],z,(d.r||0)+(q[4]||0),q[5],q[6],q[7],m4),q[8]!=null?mdvC(q[8]):null)});
+  if(bu)I.poser(g,mdvT(I,'st-'+bu,'marbre'),mdvMatM(d.x,y+1.73,d.z,d.r||0,1.05,1.05,1.05,m4),mdvC(MDD_MARBRE));
   // (un brasero ou un autel éclaire la nuit)
   if(it.brasero)(S.lumieres=S.lumieres||[]).push({x:d.x,y:y+2.7,z:d.z,feu:true,sol:y,halo:.62});
   if(it.banc)mdBanc(S,I,g,d.x,y,d.z,d.r||0);

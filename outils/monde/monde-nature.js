@@ -4,13 +4,50 @@
    allégé au-delà de 50 m, et au loin un portrait du même arbre peint une fois au chargement, toujours tourné vers
    la caméra. Des buissons, des rochers, des fougères ; et autour du personnage, l'herbe et les fleurs.
    ══════════════════════════════════════════════════════════════════════ */
-var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5'];
+var MDN_TYPES=['CommonTree_3','CommonTree_5','Pine_2','Pine_5','Cypres'];
+/* Le cyprès de Méditerranée (fait en code : aucun kit libre n'en a) — une flamme vert sombre, étroite et haute, le
+   feuillage dense en touffes (un relief calculé, des creux plus sombres peints dans les sommets : ils se voient aussi
+   dans son portrait lointain), un tronc court. Deux niveaux, comme les arbres du kit : « Cypres » et « Cypres_loin ».
+   À l'échelle 1,3 (celle des platanes), il fait 9 m. */
+function mdnCypresPreparer(){
+  if(!MDV||MDV.pieces.Cypres)return;
+  var T=THREE, H=7, Rm=.72, y0=.42;
+  var h=function(a,b){var s=Math.sin(a*12.9898+b*78.233)*43758.5453;return s-Math.floor(s)};
+  var bruit=function(x,y){var ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+    var a=h(ix,iy),b=h(ix+1,iy),c=h(ix,iy+1),d=h(ix+1,iy+1);return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy};
+  var faire=function(nr,nv){
+    var pos=[], col=[], idx=[];
+    for(var j=0;j<=nv;j++){
+      var t=j/nv, y=y0+(H-y0)*t, prof=Math.pow(Math.max(0,Math.sin(Math.PI*Math.min(1,Math.pow(t,.7)))),.85);
+      for(var i=0;i<=nr;i++){
+        var a=i/nr*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+        // (des touffes : le bord ondule, plus fort au milieu de la flamme ; une légère courbure du fût)
+        var n=bruit(ca*1.6+3+t*2,sa*1.6+3+y*1.1)*.7+bruit(ca*3.6+9,sa*3.6+y*2.6)*.3, r=Rm*prof*(.82+.36*n)+(t>=1?0:.02);
+        var lx=.08*Math.sin(y*.45);
+        pos.push(ca*r+lx,y,sa*r);
+        // (le vert du cyprès, plus sombre dans les creux et vers le bas, un peu plus clair au soleil du haut)
+        var k=(.68+.4*n)*(.84+.22*t);col.push(.12*k,.21*k,.11*k);
+      }
+    }
+    for(var j2=0;j2<nv;j2++)for(var i2=0;i2<nr;i2++){var A=j2*(nr+1)+i2, B=A+1, C=A+nr+1, D=C+1;idx.push(A,C,B,B,C,D)}
+    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2));g.setIndex(idx);g.computeVertexNormals();return g;
+  };
+  var tronc=new T.CylinderGeometry(.09,.13,y0+.5,7);tronc.translate(0,(y0+.5)/2,0);
+  var id=new T.Matrix4();
+  [['Cypres',faire(18,30),true],['Cypres_loin',faire(8,10),false]].forEach(function(q){
+    var prims=[{geo:q[1],mat:'cypres',m:id.clone()}];if(q[2])prims.unshift({geo:tronc,mat:'ecorce',m:id.clone()});
+    var box=new T.Box3();prims.forEach(function(p){p.geo.computeBoundingBox();box.union(p.geo.boundingBox)});
+    MDV.pieces[q[0]]={nom:q[0],prims:prims,box:box};
+  });
+}
 /* Le sol le plus bas sous un pied de rayon r (le centre et six points autour) : sur une pente, un tronc, un buisson ou un
    rocher posé là touche le sol côté aval (il s'enfonce un peu côté amont, ce qui ne se voit pas). */
 function mdSolMin(W,x,z,r){var h=mdHaut(W,x,z);for(var k=0;k<6;k++){var a=k/6*Math.PI*2;h=Math.min(h,mdHaut(W,x+Math.cos(a)*r,z+Math.sin(a)*r))}return h}
 /* Planter la nature d'une île : forêts (par taches), pins sur la montagne, feuillus sur le plateau, buissons, rochers
    sur les pentes et la plage ; jamais sur une rue, un trottoir ni un pont. */
 function mdNaturePlanter(S){
+  mdnCypresPreparer();
   var W=S.W, rnd=mdAlea(4207), A=S.arbres=S.arbres||[], I=S.inst, m4=new THREE.Matrix4();
   W.iles.forEach(function(il){
     var U=il.urb, n=2600, g=null, gn=0;
@@ -30,7 +67,7 @@ function mdNaturePlanter(S){
         else if(k<.75)mdNatPoser(S,rnd()<.5?'Fern_1':'Bush_Common',x,h,z,rnd);
         else if(k<.8)mdNatPoser(S,'rocher',x,h,z,rnd);
       }else{
-        if(k<.07){var sB=1.3*(.8+rnd()*.45);A.push({t:rnd()<.7?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
+        if(k<.07){var sB=1.3*(.8+rnd()*.45), tB=rnd();A.push({t:tB<.4?'Cypres':tB<.8?'CommonTree_3':'CommonTree_5',x:x,y:mdSolMin(W,x,z,.36*sB)-.08,z:z,s:sB,r:rnd()*6.28})}
         else if(k<.2)mdNatPoser(S,rnd()<.4?'Bush_Common_Flowers':'Bush_Common',x,h,z,rnd);
         else if(k<.27)mdNatPoser(S,rnd()<.5?'Flower_3_Group':'Flower_4_Group',x,h,z,rnd);
         else if(k<.3)mdNatPoser(S,'rocher',x,h,z,rnd);
@@ -132,15 +169,15 @@ function mdnPanneaux(S,cap,P){
   var aPos=new T.InstancedBufferAttribute(pos,4), aTyp=new T.InstancedBufferAttribute(typ,1);aPos.setUsage(T.DynamicDrawUsage);aTyp.setUsage(T.DynamicDrawUsage);
   ig.setAttribute('aPos',aPos);ig.setAttribute('aTyp',aTyp);ig.instanceCount=0;
   var dims=P.boites.map(function(b){return new T.Vector3(b.w,b.h,b.y0)});
-  while(dims.length<4)dims.push(new T.Vector3(1,1,0));
+  while(dims.length<N)dims.push(new T.Vector3(1,1,0));
   var mat=new T.ShaderMaterial({
     uniforms:Object.assign(T.UniformsUtils.merge([T.UniformsLib.fog]),{tAtlas:{value:P.tex},uDims:{value:dims},uLum:{value:new T.Color(1,1,1)}}),
-    vertexShader:['attribute vec4 aPos;attribute float aTyp;uniform vec3 uDims[4];varying vec2 vUv;','#include <fog_pars_vertex>','void main(){',
-      ' int t=int(aTyp+.5); vec3 d=uDims[0]; if(t==1)d=uDims[1]; else if(t==2)d=uDims[2]; else if(t==3)d=uDims[3];',
+    vertexShader:['attribute vec4 aPos;attribute float aTyp;uniform vec3 uDims['+N+'];varying vec2 vUv;','#include <fog_pars_vertex>','void main(){',
+      ' int t=int(aTyp+.5); vec3 d=uDims[0];'+dims.slice(1).map(function(_,i){return ' if(t=='+(i+1)+')d=uDims['+(i+1)+'];'}).join(''),
       ' float s=aPos.w; vec3 base=aPos.xyz+vec3(0.,d.z*s,0.);',
       ' vec3 cr=normalize(vec3(viewMatrix[0][0],0.,viewMatrix[2][0]));',
       ' vec3 w=base+cr*(position.x*d.x*s)+vec3(0.,position.y*d.y*s,0.);',
-      ' vUv=vec2((uv.x+float(t))/4.,uv.y*.5+.25);',
+      ' vUv=vec2((uv.x+float(t))/'+N+'.,uv.y*.5+.25);',
       ' vec4 mvPosition=viewMatrix*vec4(w,1.);gl_Position=projectionMatrix*mvPosition;','#include <fog_vertex>','}'].join('\n'),
     fragmentShader:['uniform sampler2D tAtlas;uniform vec3 uLum;varying vec2 vUv;','#include <fog_pars_fragment>','void main(){vec4 c=texture2D(tAtlas,vUv);if(c.a<.45)discard;gl_FragColor=vec4(c.rgb*uLum,1.);','#include <fog_fragment>','}'].join('\n'),
     fog:true

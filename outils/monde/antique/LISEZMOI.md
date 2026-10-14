@@ -37,3 +37,31 @@ node inspecter.mjs ../../../3d/ville/cheval.glb      # matières, textures, mail
 Les crédits sont dans `3d/ville/LICENCE.txt` et dans le monde (« Les commandes ») : ne pas les retirer tant que le cheval
 sert. Les robes (bai, alezan, noir, gris pommelé, isabelle, pie, blanc), les tapis de selle, les ailes de Pégase, les chars
 (char de course, bige, quadrige, char d'apparat) et leurs harnais sont faits en code dans `monde-montures.js`.
+
+## Les statues (musée national du Danemark — SMK, domaine public)
+
+Treize moulages d'œuvres grecques de la collection royale du SMK, scannés en 3D et versés au domaine public
+(https://open.smk.dk). Les fichiers se téléchargent un par un, par l'API publique du musée, dans un dossier à part :
+
+```
+mkdir <dossier vide> && cd <dossier vide>
+for f in 7m01br55g_smk-poseidon.stl wm117v118_smk-apollo-belvedere.stl w0892g669_smk-venus-de-milo.stl \
+  pc289q07k_smk-doryphoros.glb 9c67ws64f_smk-kore.stl t148fn71j_KAS1074_small.stl 6t053m586_KAS838_small.stl \
+  kd17cz49m_KAS224_small.stl p5547x350_KAS40_small.stl 4j03d4308_KAS782_small.stl ms35tf42j_KAS210_small.stl \
+  8g84ms153_KAS635_small.stl m900p029n_KAS2126_small.stl; do curl -sL -o "$f" "https://api.smk.dk/api/v1/download-3d/$f"; done
+```
+
+(la liste de tous les scans : `https://api.smk.dk/api/v1/art/search/?keys=*&filters=[has_3d_file:true]&rows=100` —
+le champ `files_3D` de chaque œuvre). Puis, depuis ce dossier-ci :
+
+```
+node statues.mjs <dossier des scans> ../../../3d/ville/statues.glb
+```
+
+`statues.mjs` lit les STL (binaires) et le GLB, soude les sommets, redresse chaque statue (debout sur +y, le visage vers
++z : `up`, `rot` dans la table `STATUES`), la met à sa vraie hauteur (`h`, en mètres), l'allège avec meshoptimizer (de
+200 000 à 400 000 triangles à `pres`, et une version lointaine à `loin`), calcule des normales lisses, quantifie et
+compresse le tout (≈ 620 Ko pour les treize). Pas de matière : le jeu les habille de marbre ou de bronze
+(`outils/monde/monde-statues.js`). Une nouvelle statue : une ligne dans `STATUES`, puis une ligne dans `MDST_DEF` (son
+nom, sa plaque, sa matière) et sa place dans `mdStatuesPoser`.
+
