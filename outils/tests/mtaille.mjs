@@ -1,0 +1,345 @@
+// Le Mode Trading : le contenu suit la taille du bloc (demande de l'utilisateur, 14 octobre 2026 : « quand on agrandit ou
+// réduit une section, il faudrait adapter le contenu à l'intérieur »). Un bloc posé à la main devient un conteneur à deux
+// dimensions : agrandi, l'élément principal prend la place libre (le compte à rebours grossit, le calendrier, l'échelle des
+// niveaux, les jauges du mouvement, les lignes des poids lourds et du briefing, la trajectoire de la Fed, les graphiques et la
+// carte s'étirent) ; réduit, les détails partent avant que le contenu ne défile (l'essentiel reste toujours en vue) ; large,
+// les mises en page passent en paysage ou sur deux colonnes. Un vrai geste (le coin d'un bloc tiré à la souris) : le contenu
+// suit pendant et après, un graphique agrandi puis réduit ne reste jamais coincé à sa grande taille, double-clic = de nouveau
+// à la hauteur du contenu. Un bloc qui suit son contenu reste un conteneur en largeur seulement ; en pile, rien ne change.
+//   node mtaille.mjs [1440 1000]      (et 390 844 : la pile)
+import {ouvrir,empireGros,S} from './base.mjs';
+import {api,apiBib} from './mtdonnees.mjs';
+const W=+(process.argv[2]||1440),H=+(process.argv[3]||1000),mobile=W<860;
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+const fed=await api('taux.js',{q:'fed'}),ob=await api('taux.js',{q:'oblig'}),TX=ob.corps&&ob.corps.taux||{};
+const decal=Date.parse('2026-10-14T12:15:00Z')-Math.max(...Object.values(TX).map(t=>t.maj));
+Object.values(TX).forEach(t=>{t.maj+=decal;t.s=t.s.map(x=>[x[0]+decal,x[1]]);if(t.s5)t.s5=t.s5.map(x=>[x[0]+decal,x[1]]);t.jour='2026-10-14'});
+const histo1=await apiBib('taux.js',{q:'histo',p:'1A'}),histo5=await apiBib('taux.js',{q:'histo',p:'5A'});
+const {p,errs,fin}=await ouvrir(8711,W,H,false);
+const natives=[];p.on('dialog',d=>{natives.push(d.message());d.dismiss()});
+const T0=Date.parse('2026-10-14T12:26:00Z');           // 14:26 à Paris, 08:26 à New York
+let maintenant=T0;
+const cpi=Date.parse('2026-10-14T12:30:00Z');
+const evt=(titre,iso,impact,prevu='',prec='')=>({id:'t'+iso+titre,titre,pays:'USD',ts:Date.parse(iso),impact,prevu,prec});
+const agenda={t:T0,evts:[
+  evt('ISM Services PMI','2026-10-12T14:00:00Z','Medium','55.1','55.4'),
+  evt('CPI m/m','2026-10-14T12:30:00Z','High','0.3%','0.4%'),
+  evt('Core CPI m/m','2026-10-14T12:30:00Z','High','0.3%','0.3%'),
+  evt('CPI y/y','2026-10-14T12:30:00Z','High','2.9%','2.9%'),
+  evt('Crude Oil Inventories','2026-10-14T14:30:00Z','Medium','-1.2M','2.1M'),
+  evt('FOMC Member Waller Speaks','2026-10-14T17:00:00Z','Medium'),
+  evt('Unemployment Claims','2026-10-15T12:30:00Z','Medium','205K','200K'),
+  evt('PPI m/m','2026-10-15T12:30:00Z','High','0.2%','0.1%'),
+  evt('Retail Sales m/m','2026-10-16T12:30:00Z','High','0.4%','0.6%'),
+  {id:'eur',titre:'ECB President Speaks',pays:'EUR',ts:Date.parse('2026-10-14T09:00:00Z'),impact:'High',prevu:'',prec:''}
+],
+// Le reste du calendrier (impact faible, autres devises) et la semaine couverte, comme api/agenda les donne.
+faibles:[
+  evt('NFIB Small Business Index','2026-10-13T10:00:00Z','Low','98.1','98.7'),
+  evt('FOMC Member Bowman Speaks','2026-10-14T09:40:00Z','Low'),
+  evt('Beige Book','2026-10-14T18:00:00Z','Low'),
+  evt('Empire State Manufacturing Index','2026-10-15T12:30:00Z','Low','12.1','7.6'),
+  {id:'gbp',titre:'MPC Member Mann Speaks',pays:'GBP',ts:Date.parse('2026-10-14T11:50:00Z'),impact:'Low',prevu:'',prec:''},
+  {id:'aud',titre:'Employment Change',pays:'AUD',ts:Date.parse('2026-10-15T00:30:00Z'),impact:'Low',prevu:'19.6K',prec:'39.5K'}
+],sem:[{de:'2026-10-11',a:'2026-10-17'}]};
+const titres=[
+  [T0-3*3600e3,'Nvidia shares rise 2% in premarket after new AI chip orders'],
+  [T0-2*3600e3,'China PBOC sets yuan midpoint at 6.6973 per dollar'],
+  [T0-50*60e3,'Fed\'s Waller: rate cuts still appropriate if inflation keeps cooling'],
+  [T0-20*60e3,'Oil steadies as OPEC+ weighs output plans'],
+  [T0-8*60e3,'Trump says new tariffs on chips are coming soon'],
+  [T0-2*60e3,'European stocks open flat ahead of US CPI'],
+  [cpi+4000,'US CPI MoM Actual 0.4% (Forecast 0.3%, Previous 0.4%)'],
+  [cpi+5000,'US Core CPI MoM Actual 0.3% (Forecast 0.3%, Previous 0.3%)'],
+  [cpi+6000,'US CPI YoY Actual 2.8% (Forecast 2.9%, Previous 2.9%)'],
+  [cpi+40000,'Nasdaq futures drop 0.6% after hotter CPI']
+];
+// Chaque titre garde son identifiant (comme les guid de FinancialJuice), même ajouté plus tard au tableau.
+// Les titres rouges chez FinancialJuice arrivent avec r:1 (api/fil lit leur niveau) : seuls ceux-là sont « importants ».
+const ROUGES=/Waller|Trump says new tariffs|Nasdaq futures drop|White House says|Fed Chair Powell/;
+// ?fr=1 : chaque titre arrive avec sa traduction simulée (« FR · … ») ; filTrKo = le service de traduction ne répond pas.
+let filTrKo=false;
+const fil=(fr)=>Object.assign({t:maintenant,rg:true,titres:titres.map(([d,t],i)=>Object.assign({id:'f'+i,t,d,l:'https://www.financialjuice.com/News/'+i},ROUGES.test(t)?{r:1}:{},fr&&!filTrKo?{f:'FR · '+t}:{})).filter(x=>x.d<=maintenant)
+  .sort((a,b)=>b.d-a.d)},fr?{tr:filTrKo?0:1}:{});
+const sp=(a,b,n=24)=>Array.from({length:n},(_,i)=>+(a+(b-a)*i/(n-1)+Math.sin(i)*(b-a)*.15).toFixed(2));
+const cote=(p,pc)=>({p,pc,pct:(p-pc)/pc*100,s:sp(pc,p)});
+const cotes={t:T0,cotes:{NQ:cote(31000,30976),ES:cote(7828.5,7817.25),YM:cote(47120,47010),RTY:cote(2611.4,2598.2),VIX:cote(16.2,16.9),VXN:cote(21.98,21),
+  DXY:cote(98.42,98.6),US10Y:cote(5.231,5.277),GC:cote(4102.5,4088),CL:cote(61.2,62.05),BTC:cote(81704,80950),
+  NVDA:cote(236.1,231.4),AAPL:cote(251.3,252.8),MSFT:cote(531.2,528.4),AMZN:cote(229.9,226.1),META:cote(745.2,739.9),GOOGL:cote(244.7,246.2),AVGO:cote(352.4,341.7),TSLA:cote(446.8,452.3)}};
+const niveaux={t:T0,niveaux:{
+  NQ:{jour:'2026-10-14',prix:31000,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:31369.75,b:30792,o:31234,c:30976},nuit:{h:31072.5,b:30953},ouverture:null,seance:null,ib:null},
+  ES:{jour:'2026-10-14',prix:7828.5,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:7850,b:7783,o:7827.25,c:7817.25},nuit:{h:7830.5,b:7817},ouverture:null,seance:null,ib:null}}};
+let direct=null;   // le direct estimé (api/marche q=direct) : rien tant que la section qui l'essaie ne le pose pas
+const resultats={t:T0,resultats:[{sym:'NVDA',date:'2026-10-15',quand:'apres'},{sym:'TSLA',date:'2026-10-21',quand:'apres'}]};
+const memo={};
+await p.route(/\/api\/(fil|agenda|marche|taux|serie|macro)/,async rt=>{
+  const u=new URL(rt.request().url()),q=Object.fromEntries(u.searchParams),f=u.pathname.split('/').pop();
+  const json=b=>rt.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)});
+  if(f==='fil')return json(fil(q.fr==='1'));
+  if(f==='agenda')return json(agenda);
+  if(f==='taux'&&q.q==='fed')return json(fed.corps);
+  if(f==='taux'&&q.q==='oblig')return json(ob.corps);
+  if(f==='taux'&&q.q==='histo')return json(q.p==='5A'?histo5.corps:histo1.corps);
+  if(f==='marche'&&(q.q==='cotes'||!q.q))return json(cotes);
+  if(f==='marche'&&q.q==='niveaux')return json(niveaux);
+  if(f==='marche'&&q.q==='resultats')return json(resultats);
+  if(f==='marche'&&q.q==='direct')return json({t:maintenant});
+  const k=u.pathname+u.search;
+  if(!memo[k]){const R=await apiBib(f+'.js',q);memo[k]={status:R.st,body:JSON.stringify(R.corps||{})}}
+  rt.fulfill({status:memo[k].status,contentType:'application/json',body:memo[k].body});
+});
+await p.route(/tradingview/,r=>r.abort());
+await p.route(/\/api\/explique/,r=>r.fulfill({status:200,contentType:'application/json',body:'{"ia":false,"raison":"cle"}'}));
+await empireGros(p);
+await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d}});
+// Des comptes reliés au comparateur et des règles de Discipline
+await p.evaluate(()=>{
+  const d=getUserData(),j=(n,pl)=>({pl,date:'2026-10-0'+n,notes:'',validated:true,status:'',sessions:[],score:3});
+  d.accounts['MT-ALPHA']={propFirm:'Alpha Futures',displayName:'Alpha Zero 50K',size:50000,phase:'funded',state:'active',ddType:'eod',drawdown:2000,dailyLoss:1000,clipSize:3,
+    cpf:{f:'alpha',p:'zero',t:50000,type:'fin'},challenge:{target:3000,days:[]},funded:{target:250,days:[j(5,420),j(6,-180),j(7,310)]},createdAt:'2026-09-20T09:00:00Z'};
+  d.accounts['MT-APEX']={propFirm:'Apex Trader Funding',displayName:'Apex EOD 50K',size:50000,phase:'challenge',state:'active',ddType:'eod',drawdown:2000,dailyLoss:1000,clipSize:6,
+    cpf:{f:'apex',p:'eod',t:50000,type:'eval'},challenge:{target:3000,days:[j(6,640),j(7,-1350)]},funded:{target:250,days:[]},createdAt:'2026-10-01T09:00:00Z'};
+  d.accounts['MT-TPT']={propFirm:'Take Profit Trader',displayName:'TPT Pro 50K',size:50000,phase:'funded',live:true,state:'active',ddType:'eod',drawdown:2000,clipSize:6,
+    cpf:{f:'tpt',p:'pro',t:50000,type:'fin'},challenge:{target:3000,days:[]},funded:{target:250,days:[j(8,250)]},createdAt:'2026-09-01T09:00:00Z'};
+  // Un deuxième Apex, linké au premier (tradé ensemble) : hors de la séance au départ, il y entre pour les menus déroulants.
+  d.accounts['MT-APEX2']={propFirm:'Apex Trader Funding',displayName:'Apex EOD 50K #2',size:50000,phase:'challenge',state:'active',ddType:'eod',drawdown:2000,dailyLoss:800,clipSize:6,
+    cpf:{f:'apex',p:'eod',t:50000,type:'eval'},challenge:{target:3000,days:[j(6,640),j(7,-1650)]},funded:{target:250,days:[]},createdAt:'2026-10-01T09:00:00Z'};
+  d.liens=[{id:'apex',nom:'Les Apex',comptes:['MT-APEX','MT-APEX2']}];
+  const R=riskData();
+  R.regles=[{id:'r1',label:'Équation du risque remplie',desc:'Risque par trade et stop du jour écrits avant la séance.',accounts:[],jours:[]},
+    {id:'r2',label:'Pas de revenge trading',desc:'Après une perte, je respire avant le trade suivant.',accounts:[],jours:[]},
+    {id:'r3',label:'Trader uniquement de 15:30 à 17:30',desc:'',accounts:[],jours:[]},
+    {id:'r4',label:'Pas de trade 2 minutes autour des news',desc:'',accounts:['MT-ALPHA'],jours:[]},
+    {id:'r5',label:'Règle du week-end',desc:'',accounts:[],jours:[6,0]}];
+  R.comptes['MT-APEX']={horaires:[{de:'15:30',a:'18:00'}],clip:2,parJour:{}};
+  R.comptes['MT-APEX2']={horaires:[{de:'15:30',a:'18:00'}],clip:2,parJour:{}};
+  // Ta stratégie de l'équation : « je coupe autour » des annonces fortes.
+  d.eqProfil={v:1,marche:'NQ',ampMin:60,heures:{sessions:['ouverture'],perso:[]},arbre:{challenge:1,funded:2,live:3},annonces:'coupe'};
+  localStorage.removeItem('jd-mt');
+  localStorage.setItem('jd-mt',JSON.stringify({comptes:['MT-ALPHA','MT-APEX','MT-TPT']}));
+});
+await p.clock.install({time:T0});
+const attendre=async(f,a,ms)=>{try{await p.waitForFunction(f,a,{timeout:ms||6000,polling:100});return true}catch(_){return false}};
+const tic=async(ms)=>{await p.clock.runFor(ms||1200);await p.waitForTimeout(350);await p.clock.runFor(300)};
+await p.evaluate(()=>switchView('home'));await p.waitForTimeout(800);
+await p.click('#mt-lance');await p.waitForTimeout(400);await p.clock.runFor(1500);
+await p.evaluate(()=>{MTA.bulles.vis.slice().forEach(b=>mtBulleFermer(b.id));MTA.bulles.file=[];MTA.flash.file=[];if(MTA.flash.cur)mtFlashFermer(true,true)});
+await tic(3000);
+
+// Ce qu'on mesure d'un bloc : sa boîte, son contenu (place libre en bas, débordements), et des éléments — pour chaque sélecteur,
+// la liste de ce qu'il trouve (S[i]) : vu, position dans le bloc, taille, police, entièrement dans la partie visible du contenu.
+const mes=(b,...sels)=>p.evaluate(([b,sels])=>{
+  const el=document.getElementById('mt-b-'+b);if(!el)return null;
+  const c=el.querySelector('.mt-b-c'),r=el.getBoundingClientRect(),rc=c.getBoundingClientRect(),cs=getComputedStyle(c);
+  const vis=x=>{if(!x)return false;const s=getComputedStyle(x);return s.display!=='none'&&s.visibility!=='hidden'&&x.getClientRects().length>0};
+  const enf=[...c.children].filter(vis),bas=enf.length?Math.max(...enf.map(x=>x.getBoundingClientRect().bottom)):rc.top;
+  const de=x=>{if(!vis(x))return {vu:false};const q=x.getBoundingClientRect();
+    return {vu:true,x:Math.round(q.left-r.left),y:Math.round(q.top-rc.top),w:Math.round(q.width),h:Math.round(q.height),fs:parseFloat(getComputedStyle(x).fontSize),
+      dans:q.height>0&&q.top>=rc.top-1&&q.bottom<=rc.top+c.clientHeight+1&&q.left>=r.left-1&&q.right<=r.right+1}};
+  const h=el.querySelector('.mt-b-h').getBoundingClientRect(),px=el.querySelector('.mt-b-x');
+  return {w:Math.round(r.width),h:Math.round(r.height),fixe:el.classList.contains('fixe'),ct:getComputedStyle(el).containerType,
+    vide:Math.round(rc.top+c.clientHeight-parseFloat(cs.paddingBottom)-bas),deb:c.scrollHeight-c.clientHeight,larg:c.scrollWidth-c.clientWidth,
+    tete:Math.round(h.height),pastille:px&&vis(px)?Math.round(px.getBoundingClientRect().bottom-rc.top):null,
+    S:sels.map(sel=>[...el.querySelectorAll(sel)].map(de))};
+},[b,sels]);
+const un=(m,i)=>m.S[i][0]||{vu:false};
+const tous=(m,i)=>m.S[i];
+// Un bloc seul, posé à une taille (w colonnes sur 12, h rangées de 8 px ; h = 0 : la hauteur du contenu).
+const poser=async(b,w,h)=>{
+  await p.evaluate(([b,w,h])=>{const D=mtDispo();D.caches=D.blocs.map(o=>o.b).filter(x=>x!==b);const o=mtBlocDe(b);o.x=0;o.y=0;o.w=w;o.h=h||30;o.auto=!h;mtGrille()},[b,w,h]);
+  await tic(1500);
+};
+const graphe=b=>attendre(b=>{const g=document.querySelector('#mt-b-'+b+' .mt-g-c');return g&&g.querySelector('canvas')&&!g.classList.contains('att')},b,8000);
+// Un graphique de Lightweight Charts : son cadre (.mt-g-c) et la racine du graphique, qui doit le suivre.
+const lc=b=>p.evaluate(b=>{const g=document.querySelector('#mt-b-'+b+' .mt-g-c');if(!g)return null;const r=g.querySelector(':scope>div:not(.mt-vide)');
+  return {g:Math.round(g.getBoundingClientRect().height),gw:Math.round(g.getBoundingClientRect().width),r:r?Math.round(r.getBoundingClientRect().height):null,rw:r?Math.round(r.getBoundingClientRect().width):null}},b);
+const suit=G=>G&&Math.abs(G.r-G.g)<=2&&Math.abs(G.rw-G.gw)<=2;
+const capture=async(b,nom)=>{const e=await p.$('#mt-b-'+b);if(e)await e.screenshot({path:S+'shots/mtt_'+b+'_'+nom+'_'+W+'.png'})};
+
+if(mobile){
+  // ══════════ En pile (écran étroit) : rien ne change, même pour un bloc dont la taille a été réglée sur grand écran ══════════
+  await p.evaluate(()=>{const P=mtPref(),o=P.mur.blocs.find(x=>x.b==='niveaux');o.auto=false;o.h=90;mtGarder();mtGrille()});await tic(1200);
+  const R=await p.evaluate(()=>({pile:!!document.querySelector('.mt-plan.pile'),
+    size:[...document.querySelectorAll('.mt-plan>.mt-b')].filter(e=>getComputedStyle(e).containerType==='size').map(e=>e.dataset.b),
+    esp:[...document.querySelectorAll('.mt-niv-e')].filter(e=>getComputedStyle(e).display!=='none').length,
+    hNiv:document.getElementById('mt-b-niveaux').style.height,ch:getComputedStyle(document.querySelector('.mt-ch-g')).display}));
+  ok(R.pile&&!R.size.length&&!R.esp&&R.hNiv===''&&R.ch==='contents','en pile : aucun bloc n’est un conteneur à deux dimensions ('+JSON.stringify(R)+'), le contenu garde sa mise en page');
+  const deb=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
+  ok(deb<=1,'en pile : rien ne déborde de l’écran ('+deb+' px)');
+  ok(!natives.length,'aucune boîte native');
+  console.log(errs.length?errs.join('\n'):'NO ERRORS');if(errs.length)process.exitCode=1;
+  await fin();process.exit();
+}
+
+// ══════════ Un bloc qui suit son contenu : conteneur en largeur seulement ══════════
+const A0=await p.evaluate(()=>[...document.querySelectorAll('.mt-plan>.mt-b')].map(e=>({b:e.dataset.b,ct:getComputedStyle(e).containerType,fixe:e.classList.contains('fixe')})));
+ok(A0.length>=10&&A0.every(x=>!x.fixe&&x.ct==='inline-size'),'la disposition de départ : '+A0.length+' blocs à la hauteur de leur contenu, conteneurs en largeur seulement');
+const fs0=un(await mes('chrono','.mt-ch-n'),0).fs;
+const a1=await p.evaluate(()=>({esp:[...document.querySelectorAll('.mt-niv-e')].filter(e=>getComputedStyle(e).display!=='none').length,ch:getComputedStyle(document.querySelector('.mt-ch-g')).display,
+  w:Math.round(document.getElementById('mt-b-chrono').getBoundingClientRect().width)}));
+ok(a1.esp===0&&a1.ch==='contents','à la hauteur du contenu : l’échelle des niveaux reste une liste, la carte du chrono en portrait dans un bloc de '+a1.w+' px (compte à rebours de '+fs0+' px)'+(a1.esp||a1.ch!=='contents'?' — '+JSON.stringify(a1):''));
+
+// ══════════ Un vrai geste : le coin d'un bloc tiré à la souris ══════════
+// Le coin est amené dans l'écran (au tiers de la hauteur pour agrandir, aux quatre cinquièmes pour réduire), puis tiré.
+const tirer=async(b,dx,dy)=>{
+  const c=await p.evaluate(([b,dy])=>{const m=document.getElementById('mt'),e=document.getElementById('mt-b-'+b),r0=e.getBoundingClientRect();
+    m.scrollTop=Math.max(0,m.scrollTop+r0.bottom-innerHeight*(dy>0?.35:.85));
+    const r=e.querySelector('.mt-rz.se').getBoundingClientRect();return {x:r.left+12,y:r.top+12}},[b,dy]);
+  await p.waitForTimeout(150);
+  await p.mouse.move(c.x,c.y);await p.mouse.down();for(let i=1;i<=10;i++){await p.mouse.move(c.x+dx*i/10,c.y+dy*i/10);await p.waitForTimeout(16)}
+  await p.mouse.up();await p.waitForTimeout(600);await p.clock.runFor(400)};
+await tirer('niveaux',260,380);
+let n=await mes('niveaux','.mt-niv-e');
+const ech=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-niveaux .mt-niv-e')].map(e=>({g:+getComputedStyle(e).getPropertyValue('--g'),h:e.getBoundingClientRect().height,t:(e.querySelector('span')||{}).textContent,lu:!!e.querySelector('span')&&getComputedStyle(e.querySelector('span')).display!=='none'})));
+const ratios=ech.filter(e=>e.g>=3).map(e=>e.h/e.g),med=ratios.slice().sort((a,b)=>a-b)[Math.floor(ratios.length/2)];
+ok(n.fixe&&n.ct==='size'&&n.h>600&&ech.length>=5&&ratios.every(r=>Math.abs(r/med-1)<.06)&&n.vide<=24&&n.deb<=2,
+  'le coin tiré (+260, +380) : les niveaux remplissent le bloc ('+n.w+'×'+n.h+', '+n.vide+' px libres) et s’étagent comme sur une échelle de prix (écarts proportionnels aux points : '+ech.map(e=>Math.round(e.h)+' px pour '+e.g+' %').join(', ')+')');
+ok(ech.filter(e=>e.h>=30).length>=2&&ech.filter(e=>e.h>=30).every(e=>e.lu&&/^\d[\d,.]* pts$/.test(e.t)),'les grands écarts disent leur distance en points ('+ech.filter(e=>e.lu).map(e=>e.t).join(', ')+')');
+await capture('niveaux','geste');
+await tirer('niveaux',-120,-560);
+n=await mes('niveaux','.mt-niv li.prix','.mt-niv li:not(.mt-niv-e)');
+const esp2=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-niveaux .mt-niv-e')].map(e=>Math.round(e.getBoundingClientRect().height)));
+ok(n.fixe&&n.h<320&&esp2.every(h=>h<=1)&&un(n,0).vu&&tous(n,1).length>=6,'réduit ('+n.w+'×'+n.h+') : l’échelle se resserre (écarts '+esp2.join('/')+' px), les niveaux restent, le dernier cours compris');
+{const c=await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.getElementById('mt-b-niveaux'),r0=e.getBoundingClientRect();m.scrollTop=Math.max(0,m.scrollTop+r0.bottom-innerHeight*.6);
+  const r=e.querySelector('.mt-rz.se').getBoundingClientRect();return {x:r.left+12,y:r.top+12}});
+ await p.waitForTimeout(150);await p.mouse.dblclick(c.x,c.y);await p.waitForTimeout(500);await p.clock.runFor(400)}
+n=await mes('niveaux');
+ok(!n.fixe&&n.ct==='inline-size'&&n.vide<=24,'double-clic sur le coin : de nouveau à la hauteur du contenu, conteneur en largeur seulement');
+
+// ══════════ Un graphique tiré plus grand puis plus petit ne reste pas coincé ══════════
+await attendre(()=>{const g=document.querySelector('#mt-b-oblig .mt-g-c');return g&&g.querySelector('canvas')},null,8000);
+const g0=await lc('oblig');
+await tirer('oblig',300,420);await p.waitForTimeout(500);
+const g1=await lc('oblig'),o1=await mes('oblig');
+await tirer('oblig',-300,-760);await p.waitForTimeout(500);
+const g2=await lc('oblig'),o2=await mes('oblig');
+ok(o1.fixe&&g1.g>g0.g+120&&suit(g1)&&g2.g<g1.g-120&&suit(g2),
+  'le graphique des obligations suit le geste : '+g0.g+' px → '+g1.g+' (agrandi, bloc de '+o1.h+' px) → '+g2.g+' (réduit, bloc de '+o2.h+' px), le tracé toujours à la taille de son cadre ('+g1.r+', '+g2.r+')');
+await p.evaluate(()=>{const o=mtBlocDe('oblig');o.auto=true;mtDisposer(true)});await tic(800);
+
+// ══════════ Chaque bloc, à quatre tailles ══════════
+// grand : 8 colonnes × 100 rangées (≈ 930 × 784) ; haut : 3 × 110 (≈ 340 × 864) ; petit : 3 × 28 (≈ 340 × 208) ; bas : 12 × 30 (≈ 1 400 × 224).
+const T={grand:[8,100],haut:[3,110],petit:[3,28],bas:[12,30]};
+const R={};
+const BLOCS=['chrono','niveaux','mouvement','lourds','briefing','fed','oblig','carte','fil','comptes','discipline'];
+for(const b of BLOCS){
+  R[b]={};
+  for(const t of Object.keys(T)){await poser(b,...T[t]);R[b][t]=await mes(b);await capture(b,t)}
+}
+// Rien ne déborde en largeur, la pastille de l'en-tête ne mord jamais sur le contenu.
+const larg=[],past=[];
+BLOCS.forEach(b=>Object.keys(T).forEach(t=>{const m=R[b][t];if(m.larg>0)larg.push(b+' '+t+' ('+m.larg+' px)');if(m.pastille!=null&&m.pastille>1)past.push(b+' '+t+' ('+m.pastille+' px)')}));
+ok(!larg.length,'à toutes les tailles, rien ne déborde en largeur'+(larg.length?' : '+larg.join(', '):''));
+ok(!past.length,'à toutes les tailles, la pastille de l’en-tête reste dans l’en-tête'+(past.length?' : '+past.join(', '):''));
+// Agrandis, les blocs à élément principal n'ont plus de grand vide en bas.
+const ELAS=['chrono','niveaux','mouvement','lourds','briefing','fed','oblig','carte','fil'];
+ok(ELAS.every(b=>R[b].grand.vide<=40&&R[b].haut.vide<=40),'agrandis (grand et haut), aucun grand vide sous le contenu : '+ELAS.map(b=>b+' '+R[b].grand.vide+'/'+R[b].haut.vide).join(', '));
+
+// ── Le chrono ──
+await poser('chrono',8,100);
+let c=await mes('chrono','.mt-ch-n','.mt-ch-g','.mt-ch-d','.mt-cal','.mt-cal li:not(.mt-cal-now)');
+let lay=await p.evaluate(()=>({ch:getComputedStyle(document.querySelector('.mt-ch')).display,ul:getComputedStyle(document.querySelector('.mt-cal ul')).overflowY}));
+ok(lay.ch==='grid'&&un(c,1).vu&&un(c,2).vu&&un(c,2).x>un(c,1).x+200&&un(c,0).fs>fs0+12&&un(c,3).vu&&un(c,3).h>=150&&lay.ul==='auto'&&c.deb<=2,
+  'chrono agrandi ('+c.w+'×'+c.h+') : la carte en paysage (l’annonce à gauche, prévisions et règles des firmes à droite), le compte à rebours grossit ('+fs0+' → '+un(c,0).fs+' px), le calendrier prend le reste ('+un(c,3).h+' px) et défile seul');
+await poser('chrono',3,110);
+c=await mes('chrono','.mt-ch-n','.mt-cal','.mt-ch-p');
+lay=await p.evaluate(()=>getComputedStyle(document.querySelector('.mt-ch')).display);
+ok(lay!=='grid'&&un(c,0).vu&&un(c,0).dans&&!un(c,1).vu&&un(c,2).vu&&c.deb<=2,'chrono haut et étroit ('+c.w+'×'+c.h+') : en portrait, la carte remplit le bloc (prévisions comprises) ; le calendrier attend un bloc plus haut ('+JSON.stringify({ch:lay,deb:c.deb})+')');
+await poser('chrono',4,124);
+c=await mes('chrono','.mt-cal','.mt-cal li:not(.mt-cal-now)');
+ok(un(c,0).vu&&un(c,0).h>=150&&tous(c,1).filter(x=>x.dans).length>=3&&c.deb<=2,'chrono plus haut ('+c.w+'×'+c.h+') : le calendrier revient, avec au moins trois annonces en vue ('+un(c,0).h+' px, '+tous(c,1).filter(x=>x.dans).length+' annonces)');
+await poser('chrono',3,28);
+c=await mes('chrono','.mt-ch-n','.mt-ch-t b','.mt-cal','.mt-zones','.mt-ch-p');
+ok(un(c,0).vu&&un(c,0).dans&&un(c,1).vu&&un(c,1).dans&&!un(c,2).vu&&!un(c,3).vu&&!un(c,4).vu&&c.pastille===null&&c.tete<=40&&c.deb<=2,
+  'chrono réduit ('+c.w+'×'+c.h+') : l’annonce et le compte à rebours, entiers ; le reste s’efface (calendrier, règles, prévisions, pastille redondante de l’en-tête)');
+await poser('chrono',12,30);
+c=await mes('chrono','.mt-ch-n','.mt-ch-p>div:not(.mt-ch-p-h)','.mt-ch-g','.mt-ch-d');
+ok(un(c,0).vu&&un(c,0).dans&&un(c,1).vu&&un(c,1).dans&&un(c,3).x>un(c,2).x+300&&c.deb<=2,'chrono large et bas ('+c.w+'×'+c.h+') : en paysage, le compte à rebours à gauche et les prévisions à droite, tout en vue ('+c.deb+' px à défiler)');
+
+// ── Les niveaux, le mouvement, les poids lourds ──
+await poser('niveaux',12,30);
+n=await mes('niveaux','.mt-niv li:not(.mt-niv-e)');
+const xs=[...new Set(tous(n,0).map(s=>s.x))];
+ok(xs.length===2&&tous(n,0).every(s=>s.vu&&s.dans)&&n.deb<=2,'niveaux larges et bas ('+n.w+'×'+n.h+') : sur deux colonnes, tous en vue');
+await poser('mouvement',8,100);
+let m=await mes('mouvement','.mt-mv','.mt-mv-g','.mt-mv-h em');
+ok(tous(m,0).length===2&&tous(m,0)[0].y===tous(m,0)[1].y&&tous(m,0)[1].x>tous(m,0)[0].x+200&&un(m,1).h>=60&&un(m,2).fs>=36&&m.vide<=40,'mouvement agrandi ('+m.w+'×'+m.h+') : NQ et ES côte à côte, jauge de '+un(m,1).h+' px, ±… en '+un(m,2).fs+' px');
+await poser('mouvement',3,28);
+m=await mes('mouvement','.mt-mv p','.mt-mv-g');
+ok(!un(m,0).vu&&un(m,1).vu&&un(m,1).dans,'mouvement réduit : la phrase part, la jauge du NQ reste en vue');
+await poser('lourds',8,100);
+let l=await mes('lourds','.mt-lds li');
+const hl=tous(l,0).map(s=>s.h);
+ok(hl.length===8&&Math.min(...hl)>=70&&Math.max(...hl)/Math.min(...hl)<1.3&&l.vide<=24,'poids lourds agrandis : les huit lignes se partagent la hauteur ('+hl.join('/')+' px)');
+await poser('lourds',12,30);
+l=await mes('lourds','.mt-lds li');
+ok([...new Set(tous(l,0).map(s=>s.x))].length===2&&l.deb<=24,'poids lourds larges et bas : sur deux colonnes ('+l.deb+' px à faire défiler)');
+
+// ── Le briefing, la Fed, les obligations, la carte, le fil ──
+await poser('briefing',8,100);
+let bf=await mes('briefing','.mt-bf-l');
+ok(tous(bf,0).every(s=>s.vu&&s.h>=110)&&bf.vide<=24,'briefing agrandi : les lignes se partagent la hauteur ('+tous(bf,0).map(s=>s.h).join('/')+' px)');
+await poser('briefing',12,30);
+bf=await mes('briefing','.mt-pj','.mt-bf-l');
+ok(!un(bf,0).vu&&tous(bf,1).length>=4&&tous(bf,1).every(s=>s.vu&&s.dans)&&bf.deb<=2,'briefing large et bas : le plan du jour s’efface, les lignes sur une rangée, toutes en vue');
+await poser('fed',8,100);
+let f=await mes('fed','.mt-fed-a','.mt-fed-b','.mt-fed-tr');
+ok(un(f,1).x>un(f,0).x+300&&un(f,2).h>150&&f.vide<=40,'la Fed agrandie : la réunion et la trajectoire côte à côte, la trajectoire s’étire ('+un(f,2).h+' px)');
+await poser('fed',12,30);
+f=await mes('fed','.mt-fed-t','.mt-fed-d','.mt-fed-tr');
+ok(!un(f,0).vu&&!un(f,1).vu&&un(f,2).vu&&f.deb<=8,'la Fed large et basse : le tableau et la distribution partent, la trajectoire reste ('+f.deb+' px à défiler)');
+await poser('fed',3,28);
+f=await mes('fed','.mt-fed-b','.mt-fed-act');
+ok(!un(f,0).vu&&un(f,1).vu,'la Fed réduite : la fourchette et la réunion restent, la trajectoire attend un bloc plus grand');
+await poser('oblig',3,110);await graphe('oblig');
+let o=await mes('oblig','.mt-ob-cb','.mt-ob-pe'),og=await lc('oblig');
+ok(!un(o,0).vu&&!un(o,1).vu&&og.g>=280&&suit(og)&&o.deb<=2,'obligations hautes et étroites : la courbe et les pentes attendent, le graphique prend la place ('+og.g+' px, '+o.deb+' px à défiler)');
+await poser('oblig',8,100);await graphe('oblig');
+o=await mes('oblig','.mt-ob-cb','.mt-cb');og=await lc('oblig');
+ok(un(o,0).vu&&un(o,1).h>=200&&og.g>=280&&suit(og)&&o.vide<=40,'obligations agrandies : deux colonnes, le graphique ('+og.g+' px) et la courbe des taux ('+un(o,1).h+' px) s’étirent');
+await poser('oblig',12,30);
+o=await mes('oblig','.mt-obl-r','.mt-ob-g');
+ok(tous(o,0).length===5&&tous(o,0).every(s=>s.vu&&s.dans)&&un(o,1).vu&&o.deb<=12,'obligations larges et basses : les cinq échéances en vue, le graphique à côté ('+o.deb+' px à défiler)'+(o.deb<=12?'':' — '+JSON.stringify(tous(o,0).map(x=>[x.y,x.h,x.dans]))+' '+JSON.stringify(un(o,1))));
+await poser('carte',8,100);
+let k=await mes('carte','.mt-carte');
+ok(un(k,0).h>=600&&k.vide<=40,'la carte agrandie remplit le bloc ('+un(k,0).h+' px)');
+await poser('fil',8,100);
+let fl=await mes('fil','.mt-fil');
+ok(fl.vide<=40&&fl.deb<=2,'le fil agrandi remplit le bloc');
+
+// ── Tes comptes et ta discipline ──
+await poser('comptes',3,28);
+let cp=await mes('comptes','.mt-cpt-tete .mt-ln>span','.mt-cpt-l');
+let ov=await p.evaluate(()=>getComputedStyle(document.querySelector('.mt-cpt-l')).overflowY);
+ok(un(cp,0).vu&&un(cp,0).dans&&ov==='auto','comptes réduits : les lignes du haut (premier flat, comptes à mettre à plat) restent en vue, la liste défile seule'+(un(cp,0).dans&&ov==='auto'?'':' — '+JSON.stringify({tete:un(cp,0),ov,deb:cp.deb})));
+await poser('comptes',12,30);
+cp=await mes('comptes','.mt-cpts.seuls>.mt-cpt');
+ok(tous(cp,0).length>=2&&[...new Set(tous(cp,0).map(s=>s.x))].length===2,'comptes larges : les comptes seuls sur deux colonnes');
+await poser('discipline',12,30);
+let ds=await mes('discipline','.mt-dsc-v','.mt-dsc-l','.mt-ses');
+ok(un(ds,1).x>un(ds,0).x+300&&un(ds,2).vu&&un(ds,2).dans,'discipline large et basse : la frise et l’anneau à gauche, les règles à cocher à droite');
+await poser('discipline',8,100);
+ds=await mes('discipline','.mt-ses','.mt-dsc-l');
+ov=await p.evaluate(()=>getComputedStyle(document.querySelector('.mt-dsc-l')).overflowY);
+ok(un(ds,0).vu&&un(ds,0).dans&&ov==='auto'&&ds.deb<=2,'discipline agrandie : la frise reste en haut, les règles défilent seules'+(ds.deb<=2&&ov==='auto'&&un(ds,0).dans?'':' — '+JSON.stringify({ses:un(ds,0),l:un(ds,1),ov,deb:ds.deb})));
+
+// ══════════ La bibliothèque : un graphique remplit son bloc, puis rapetisse ══════════
+const kb=await p.evaluate(()=>[mtBibAjouter('es'),mtBibAjouter('cpi')]);
+await tic(1500);
+for(const [i,b] of kb.entries()){
+  await poser(b,8,100);await graphe(b);await p.waitForTimeout(300);
+  const G=await lc(b),M=await mes(b);
+  await poser(b,3,28);await p.waitForTimeout(300);
+  const M3=await mes(b,'.mt-ac-p, .mt-mc-d','.mt-g','.mt-bb');
+  await poser(b,4,0);await graphe(b);await p.waitForTimeout(300);
+  const g4=await lc(b);
+  ok(G.g>=420&&suit(G)&&M.vide<=40&&g4.g<=262&&suit(g4),
+    (i?'un chiffre macro (CPI)':'un actif (ES)')+' : graphique de '+G.g+' px dans un grand bloc, '+g4.g+' px à la hauteur du contenu — le tracé à la taille de son cadre ('+[G,g4].map(x=>x.r+'×'+x.rw+' / '+x.g+'×'+x.gw).join(', ')+')');
+  ok(un(M3,0).vu&&un(M3,0).dans&&!un(M3,1).vu&&!un(M3,2).vu&&M3.deb<=4,(i?'le CPI':'l’ES')+' dans un tout petit bloc ('+M3.w+'×'+M3.h+') : le dernier chiffre seul, en vue ; le graphique et les périodes attendent un bloc plus grand');
+  await capture(b,'bib');
+}
+
+ok(await p.evaluate(()=>!document.querySelector('#mt [title]')),'aucune bulle title dans la salle');
+ok(!natives.length,'aucune boîte native');
+console.log(errs.length?errs.join('\n'):'NO ERRORS');if(errs.length)process.exitCode=1;
+await fin();

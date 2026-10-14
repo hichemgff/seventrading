@@ -860,7 +860,7 @@ ok(/Pour le Nasdaq : Défavorable/.test(bfp),'le briefing cite le dernier titre 
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Niveaux, mouvement attendu, poids lourds, briefing ──
-const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].querySelectorAll('li')].map(l=>l.querySelector('code').textContent),
+const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].querySelectorAll('li:not(.mt-niv-e)')].map(l=>l.querySelector('code').textContent),
   prix:document.querySelector('.mt-niv li.prix b').textContent,dif:(document.querySelector('#mt-x-niveaux .mt-pil')||{}).textContent||'',
   mv:[...document.querySelectorAll('.mt-mv-h em')].map(e=>e.childNodes[0].textContent),mvp:document.querySelector('.mt-mv p').textContent,
   ld:document.querySelectorAll('.mt-lds li').length,res:[...document.querySelectorAll('.mt-res-c')].map(e=>e.textContent),proche:document.querySelectorAll('.mt-res-c.proche').length,
@@ -1058,6 +1058,11 @@ const brs=await p.evaluate(()=>{const P={feu:'prudence'};return [mtPlanMots(P,{c
   mtPlanMots(P,{t:2,c:3}).join(' · '),mtPlanMots(P,{t:3,c:3}).join(' · '),mtPlanBrN({c:4,au:true}),mtPlanBrN({c:0})]});
 ok(brs[0]==='attends T4 ou au-delà'&&brs[1]==='aucune entrée aujourd’hui'&&brs[2]==='branche T2 (conseil : attends T3)'&&brs[3]==='attends T3'&&brs[4]===5&&brs[5]===null,
   'la branche en mots : '+brs.slice(0,4).join(' | '));
+// Un jour de stop, la branche choisie quand même dans l'équation (c = 0, man) ; la taille dans le contrat de ta stratégie.
+const brStop=await p.evaluate(()=>{const d=getUserData(),P0=d.eqProfil,R=[mtPlanMots({feu:'stop'},{c:0,man:true,tm:2,clip:1,clipC:0}).join(' · '),mtPlanBrN({c:0,man:true,tm:3}),mtPlanMots({feu:'stop'},{c:0}).join(' · ')];
+  d.eqProfil=Object.assign({v:1},P0||{},{contrat:'micro'});R.push(mtPlanMots({feu:'vert'},{c:2,clip:3,clipC:2}).join(' · '));if(P0)d.eqProfil=P0;else delete d.eqProfil;return R});
+ok(brStop[0]==='journée au stop · 1 contrat max (conseil : aucune entrée) · attends T2 (ton choix · conseil : aucune entrée)'&&brStop[1]===3&&brStop[2]==='aucune entrée aujourd’hui'
+  &&brStop[3]==='3 micros max (conseil 2) · attends T2','un jour de stop, la branche choisie dans l’équation : « '+brStop[0]+' » ; en micro : « '+brStop[3]+' »');
 await p.screenshot({path:S+'shots/mt_plan_'+W+'.png'});
 
 // ── La pause anti-revanche ──

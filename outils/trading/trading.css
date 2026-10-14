@@ -208,7 +208,7 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 .mt-plan>.mt-b{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;
   transition:left .3s cubic-bezier(.2,.8,.2,1),top .3s cubic-bezier(.2,.8,.2,1),width .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .mt-plan>.mt-b>.mt-b-c{min-height:0}
-.mt-plan>.mt-b.fixe>.mt-b-c{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent;margin-right:-8px;padding-right:8px}
+.mt-plan>.mt-b.fixe>.mt-b-c{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent;margin:0 -10px;padding:0 10px}
 .mt-b-fil.fixe>.mt-b-c,.mt-b-carte.fixe>.mt-b-c{display:flex;flex-direction:column}
 .mt-b-fil.fixe .mt-fil{flex:1 1 auto;min-height:60px;max-height:none!important}
 .mt-b-carte.fixe .mt-carte{flex:1 1 auto;height:auto!important;min-height:140px}
@@ -847,6 +847,239 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-carte{height:340px}
   .mt-bf-ph{font-size:15px}
 }
+
+/* ══════════ Le contenu suit la taille du bloc ══════════
+   (demande de l'utilisateur, 14 octobre 2026 : « quand on agrandit ou réduit une section, adapter le contenu à l'intérieur »)
+   Un bloc posé à la main (.fixe, hors pile) devient un conteneur à deux dimensions (container-type:size) : son contenu se
+   règle sur sa largeur ET sur sa hauteur. Agrandi, l'élément principal prend la place libre — le compte à rebours et les
+   grands chiffres grossissent ; le calendrier, les graphiques, la carte et l'échelle des niveaux s'étirent ; les lignes des
+   poids lourds et du briefing se partagent la hauteur. Réduit, les détails s'effacent dans l'ordre de leur importance (la
+   source, les phrases, les tableaux secondaires) avant que le contenu ne défile. Les hauteurs ci-dessous sont celles de
+   la boîte de contenu du bloc (sa hauteur moins 38 px). Un bloc qui suit son contenu (auto) garde sa hauteur naturelle
+   et ne se règle que sur sa largeur : chrono en paysage, mouvement côte à côte, la Fed en deux moitiés, poids lourds,
+   comptes et discipline sur deux colonnes dans un bloc large. */
+.mt-plan>.mt-b>.mt-b-h{flex-shrink:0}
+/* Le titre ne passe jamais sous l'icône : il se coupe (…) à la place libre à côté d'elle. */
+.mt-b-h>.mt-b-tt{max-width:calc(100% - 46px)}
+.mt-plan:not(.pile)>.mt-b.fixe{container-type:size}
+.mt-plan:not(.pile)>.mt-b.fixe>.mt-b-c{display:flex;flex-direction:column}
+/* Rien ne s'écrase : seul l'élément principal de chaque bloc (règles plus bas) a le droit de rétrécir. */
+:where(.mt-plan:not(.pile)>.mt-b.fixe>.mt-b-c)>*{flex-shrink:0}
+@container mtb (max-height:420px){
+  .mt-b.fixe .mt-b-h{margin-bottom:12px}
+  #mt .mt-b.fixe .mt-b-c>.mt-src{display:none}
+}
+/* Un bloc court : la pastille de l'en-tête reste sur la ligne du titre (le titre se coupe) plutôt que de passer dessous. */
+@container mtb (max-height:300px){
+  .mt-plan:not(.pile)>.mt-b.fixe>.mt-b-h{flex-wrap:nowrap}
+  .mt-plan:not(.pile)>.mt-b.fixe>.mt-b-h>.mt-b-tt{width:auto;flex:1 1 0px}
+}
+
+/* ── Le chrono : le compte à rebours grossit avec le bloc ; le calendrier prend le reste et défile seul. Trop court pour
+   le calendrier, la carte du chrono remplit le bloc ; plus court encore, les prévisions, puis « Comprendre » et la glose,
+   puis les règles des firmes s'effacent : le compte à rebours et l'annonce restent toujours. Dans un bloc large, la carte
+   passe en paysage — l'annonce et le compte à rebours à gauche, les prévisions et les règles des firmes à droite (une fois
+   tombé, les chiffres à droite) — et garde bien plus longtemps ses détails. (Les règles qui cachent passent par #mt :
+   celles des modules, comme le bouton « Comprendre » de news.css, sont plus fortes.) ── */
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-n:not(.long){font-size:clamp(40px,min(15cqi,12.5cqh),150px)}
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-n.long{font-size:clamp(28px,min(9cqi,8cqh),84px)}
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal{flex:1 1 0px;min-height:150px;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent}
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal-vide{flex:1 1 0px;min-height:0}
+@container mtb ((max-width:859px) and (max-height:920px)) or ((max-width:399px) and (max-height:980px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-nx-cpr{align-self:flex-start}
+}
+/* La source du calendrier : seulement dans un très grand bloc. */
+@container mtb (max-height:1100px){#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}}
+@container mtb (max-width:859px) and (max-height:600px){#mt .mt-b-chrono.fixe .mt-ch-p{display:none}}
+@container mtb (max-width:859px) and (max-height:500px){
+  #mt .mt-b-chrono.fixe :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
+  .mt-b-chrono.fixe .mt-zones{margin-top:12px;padding-top:10px}
+}
+@container mtb (max-width:859px) and (max-height:400px){#mt .mt-b-chrono.fixe .mt-zones{display:none}}
+@container mtb (max-height:300px){
+  .mt-b-chrono.fixe .mt-ch{padding:10px 14px 12px}
+  .mt-b-chrono.fixe .mt-ch-t b{margin-top:4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mt-b-chrono.fixe .mt-ch-n{margin:6px 0 0}
+  .mt-b-chrono.fixe .mt-ch-r .mt-res{padding:6px 0}
+  /* La pastille de l'en-tête redit le compte à rebours : elle laisse sa place. */
+  #mt .mt-b-chrono.fixe .mt-b-x{display:none}
+}
+@container mtb (max-height:220px){#mt .mt-b-chrono.fixe .mt-ch-t em{display:none}}
+.mt-ch-g,.mt-ch-d{display:contents}
+@container mtb (min-width:860px){
+  .mt-ch{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:center}
+  .mt-ch-g,.mt-ch-d{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .mt-ch-g>.mt-nx-cpr{align-self:flex-start}
+  .mt-ch-g>.mt-ch-n{font-size:clamp(46px,9.5cqi,128px)}
+  .mt-ch-g>.mt-ch-n.long{font-size:clamp(30px,6cqi,72px)}
+  .mt-ch-d>.mt-ch-p:first-child,.mt-ch-d>.mt-ch-r:first-child{margin-top:0}
+  .mt-ch-d>.mt-ch-p+.mt-zones{margin-top:12px}
+  .mt-ch-d>.mt-zones:first-child{margin-top:0;padding-top:0;border-top:0}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-ch-n:not(.long){font-size:clamp(40px,min(9.5cqi,22cqh),160px)}
+}
+@container mtb (min-width:860px) and (max-height:560px){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch{flex:1 0 auto}
+}
+@container mtb (min-width:860px) and (max-height:400px){
+  #mt .mt-b-chrono.fixe :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
+  .mt-b-chrono.fixe .mt-ch-d>.mt-ch-p+.mt-zones{margin-top:8px;padding-top:8px}
+}
+@container mtb (min-width:860px) and (max-height:300px){
+  #mt .mt-b-chrono.fixe .mt-zones{display:none}
+  .mt-b-chrono.fixe .mt-ch-p>div{padding:4px 0}
+}
+@container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe .mt-ch-p .mt-ch-p-h{display:none}}
+
+/* ── Les niveaux : agrandis, ils s'étagent comme sur une échelle de prix (l'écart entre deux niveaux suit leur écart en
+   points, et le dit) ; dans un bloc large et bas, ils passent sur deux colonnes ── */
+.mt-niv li.mt-niv-e{display:none}
+.mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-nivs{flex:1 0 auto;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-niv{flex:1 0 auto;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-niv ol{flex:1 0 auto;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-niv-e{display:block;flex:var(--g,0) 1 0px;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:none;position:relative;container-type:size;container-name:mtne}
+.mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-niv-e::before{content:'';position:absolute;left:28.5px;top:3px;bottom:3px;width:1px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--mt-c) 45%,transparent),color-mix(in srgb,var(--mt-c) 18%,transparent))}
+.mt-niv-e span{display:none;position:absolute;left:44px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--mt-mu2);white-space:nowrap}
+@container mtne (min-height:22px){.mt-niv-e span{display:block}}
+@container mtb (min-height:560px) and (min-width:440px){
+  .mt-b-niveaux.fixe .mt-niv-h b{font-size:17px}
+  .mt-b-niveaux.fixe .mt-niv-h em{font-size:22px;letter-spacing:-.01em}
+  .mt-b-niveaux.fixe .mt-niv li{font-size:14px;padding:7px 8px}
+  .mt-b-niveaux.fixe .mt-niv li code{font-size:12px;padding:3px 0}
+  .mt-b-niveaux.fixe .mt-niv li em{font-size:13px}
+}
+@container mtb (max-height:330px){
+  .mt-b-niveaux.fixe .mt-niv-h{padding-bottom:4px}
+  .mt-b-niveaux.fixe .mt-niv li{padding:3px 6px}
+  .mt-b-niveaux.fixe .mt-niv li.prix{margin:2px 0}
+}
+@container mtb (min-width:760px) and (max-height:420px){
+  .mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-niv ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(var(--nr,4),auto);column-gap:28px;align-content:start}
+  .mt-plan:not(.pile)>.mt-b-niveaux.fixe .mt-niv-e{display:none}
+}
+
+/* ── Le mouvement attendu : NQ et ES côte à côte dans un bloc large ; agrandi, la jauge et les chiffres grossissent ── */
+.mt-mvs{display:grid;grid-template-columns:minmax(0,1fr)}
+@container mtb (min-width:640px){
+  .mt-mvs{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
+  .mt-mvs>.mt-mv+.mt-mv{margin-top:0;padding-top:0;border-top:0;padding-left:24px;border-left:1px solid var(--mt-ln)}
+}
+.mt-plan:not(.pile)>.mt-b-mouvement.fixe .mt-mvs{flex:1 0 auto;align-content:space-evenly}
+@container mtb (min-height:520px){
+  .mt-b-mouvement.fixe .mt-mv-h{margin-bottom:16px}
+  .mt-b-mouvement.fixe .mt-mv-h b{font-size:18px}
+  .mt-b-mouvement.fixe .mt-mv-h span{font-size:13px}
+  .mt-b-mouvement.fixe .mt-mv-h em{font-size:clamp(20px,min(6.5cqi,6.5cqh),52px)}
+  .mt-b-mouvement.fixe .mt-mv-h em small{font-size:12.5px}
+  .mt-b-mouvement.fixe .mt-mv-g{height:clamp(30px,11cqh,96px);border-radius:14px}
+  .mt-b-mouvement.fixe .mt-mv-g>i.zone{top:14%;bottom:14%;border-radius:8px}
+  .mt-b-mouvement.fixe .mt-mv-g>i.jour{top:38%;bottom:38%}
+  .mt-b-mouvement.fixe .mt-mv-g>b{width:20px;height:20px;margin:-10px 0 0 -10px;border-width:4px}
+  .mt-b-mouvement.fixe .mt-mv-g>i.ref{width:2px}
+  .mt-b-mouvement.fixe .mt-mv-e{font-size:12.5px;margin-top:10px}
+  .mt-b-mouvement.fixe .mt-mv p{font-size:clamp(13px,1.6cqi,15px);margin-top:12px}
+}
+@container mtb (max-height:400px){#mt .mt-b-mouvement.fixe .mt-mv p{display:none}}
+@container mtb (max-height:300px){.mt-b-mouvement.fixe .mt-mv-h{margin-bottom:8px}}
+@container mtb (max-width:639px) and (max-height:300px){.mt-b-mouvement.fixe .mt-mv+.mt-mv{margin-top:10px;padding-top:10px}}
+@container mtb (max-height:240px){#mt .mt-b-mouvement.fixe .mt-mv-e{display:none}}
+
+/* ── Les poids lourds : deux colonnes dans un bloc large ; agrandis, les huit lignes se partagent la hauteur ── */
+@container mtb (min-width:920px){
+  .mt-lds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:column;grid-template-rows:repeat(4,auto);column-gap:36px}
+  .mt-lds li:nth-child(5){border-top:0}
+}
+.mt-plan:not(.pile)>.mt-b-lourds.fixe .mt-lds{flex:1 0 auto;display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-lourds.fixe .mt-lds li{flex:1 0 auto}
+@container mtb (min-width:920px){
+  .mt-plan:not(.pile)>.mt-b-lourds.fixe .mt-lds{display:grid;grid-template-rows:repeat(4,1fr)}
+}
+@container mtb (min-height:520px){
+  .mt-b-lourds.fixe .mt-lds li{grid-template-columns:58px minmax(0,1fr) 84px 84px 52px 70px;column-gap:12px}
+  .mt-b-lourds.fixe .mt-lds code{font-size:13px}
+  .mt-b-lourds.fixe .mt-lds li>span{font-size:15px}
+  .mt-b-lourds.fixe .mt-lds b{font-size:15.5px}
+  .mt-b-lourds.fixe .mt-lds li>em{font-size:15px}
+  .mt-b-lourds.fixe .mt-lds .mt-sp{width:84px;height:27px}
+  .mt-b-lourds.fixe .mt-lds .mt-sp polyline{stroke-width:2;vector-effect:non-scaling-stroke}
+  .mt-b-lourds.fixe .mt-ld-b{height:8px}
+}
+@container mtb (max-height:420px){.mt-b-lourds.fixe .mt-lds li{padding:3px 2px}}
+@container mtb (max-height:300px){#mt .mt-b-lourds.fixe .mt-res-c{display:none}}
+
+/* ── Le briefing : agrandi, les lignes se partagent la hauteur et leur texte grossit ; réduit, la phrase du moment puis le
+   plan du jour s'effacent ── */
+.mt-plan:not(.pile)>.mt-b-briefing.fixe .mt-bf{flex:1 0 auto;align-content:stretch}
+@container mtb (min-height:520px){
+  .mt-b-briefing.fixe .mt-bf-l{justify-content:center;gap:10px;padding:16px 18px 16px 20px}
+  .mt-b-briefing.fixe .mt-bf-k{font-size:12.5px}
+  .mt-b-briefing.fixe .mt-bf-v{font-size:clamp(13.5px,min(2.1cqi,2.5cqh),20px);-webkit-line-clamp:5}
+  .mt-b-briefing.fixe .mt-bf-ph{font-size:clamp(16px,2.3cqi,21px)}
+}
+@container mtb (max-height:400px){#mt .mt-b-briefing.fixe .mt-bf-cs{display:none}}
+@container mtb (max-height:300px){#mt .mt-b-briefing.fixe .mt-pj{display:none}}
+@container mtb (max-height:220px){
+  .mt-b-briefing.fixe .mt-bf-ph{margin-bottom:8px;font-size:14.5px}
+  .mt-b-briefing.fixe .mt-bf-l{min-height:0;padding:8px 12px 9px 14px}
+  .mt-b-briefing.fixe .mt-bf-v{-webkit-line-clamp:2}
+}
+
+/* ── Tes comptes : dans un bloc large, les groupes et les comptes seuls sur deux colonnes ; posés à la main, la liste
+   défile seule sous les lignes du haut (premier flat, comptes à mettre à plat), qui restent en vue ── */
+@container mtb (min-width:1000px){
+  .mt-grs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px 12px}
+  .mt-cpts.seuls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-items:start}
+}
+.mt-plan:not(.pile)>.mt-b-comptes.fixe .mt-cpt-l,.mt-plan:not(.pile)>.mt-b-discipline.fixe .mt-dsc-l{min-height:110px;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent;margin-right:-8px;padding-right:8px}
+.mt-plan:not(.pile)>.mt-b-comptes.fixe .mt-cpt-l{flex:1 1 0px}
+@container mtb (max-height:300px){.mt-plan:not(.pile)>.mt-b-comptes.fixe .mt-cpt-l,.mt-plan:not(.pile)>.mt-b-discipline.fixe .mt-dsc-l{min-height:70px}}
+
+/* ── Ta discipline : dans un bloc large, la frise et l'anneau à gauche, les règles à cocher à droite ; posée à la main,
+   les règles défilent seules (la frise et l'anneau restent en vue) ; réduite, l'anneau puis les noms des sessions partent ── */
+.mt-dsc-cols{display:grid;grid-template-columns:minmax(0,1fr)}
+@container mtb (min-width:900px){
+  .mt-dsc-cols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:28px;align-items:start}
+  .mt-dsc-l{padding-left:28px;border-left:1px solid var(--mt-ln)}
+  .mt-dsc-l>.mt-dsc-g:first-child>.mt-st:first-child,.mt-dsc-l>.mt-gr-a:first-child{margin-top:0}
+  .mt-dsc-v>.mt-dsc-an{border-bottom:0}
+}
+.mt-plan:not(.pile)>.mt-b-discipline.fixe .mt-dsc-cols{flex:1 1 0px;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+@container mtb (min-width:900px){
+  .mt-plan:not(.pile)>.mt-b-discipline.fixe .mt-dsc-cols{grid-template-rows:minmax(0,1fr);align-items:stretch}
+  .mt-plan:not(.pile)>.mt-b-discipline.fixe .mt-dsc-v{align-self:start}
+}
+@container mtb (max-width:899px) and (max-height:460px){#mt .mt-b-discipline.fixe .mt-dsc-an{display:none}}
+@container mtb (max-height:300px){#mt .mt-b-discipline.fixe .mt-ses-e{display:none}}
+
+/* ── La Fed : la prochaine réunion et la trajectoire côte à côte dans un bloc large ; agrandie, la trajectoire s'étire ;
+   réduite, le tableau des réunions puis la distribution s'effacent ── */
+.mt-fed{display:grid;grid-template-columns:minmax(0,1fr)}
+.mt-fed>div>.mt-st:first-child{margin-top:0}
+.mt-fed-b{margin-top:20px}
+@container mtb (min-width:780px){
+  .mt-fed{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}
+  .mt-fed-b{margin-top:0;padding-left:28px;border-left:1px solid var(--mt-ln)}
+}
+.mt-plan:not(.pile)>.mt-b-fed.fixe .mt-fed{flex:1 0 auto;grid-template-rows:auto 1fr}
+.mt-plan:not(.pile)>.mt-b-fed.fixe .mt-fed-b{display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-fed.fixe .mt-fed-b>*{flex-shrink:0}
+.mt-plan:not(.pile)>.mt-b-fed.fixe .mt-fed-tr{flex:1 1 auto;height:auto;min-height:92px;max-height:420px}
+@container mtb (min-width:780px){
+  .mt-plan:not(.pile)>.mt-b-fed.fixe .mt-fed{grid-template-rows:1fr}
+}
+@container mtb (max-height:600px){#mt .mt-b-fed.fixe .mt-fed-t{display:none}}
+@container mtb (max-height:470px){#mt .mt-b-fed.fixe .mt-fed-d{display:none}}
+@container mtb (max-width:779px) and (max-height:340px){#mt .mt-b-fed.fixe .mt-fed-b{display:none}}
+@container mtb (min-width:780px) and (max-height:300px){#mt .mt-b-fed.fixe .mt-fed-3l{display:none}}
+
+/* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent ── */
+@container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd{display:none}}
 
 /* ── Mouvement réduit : rien ne bouge (l'éclat d'un bloc reste fixe le temps de le repérer) ── */
 html.v2-calme #mt *,html.v2-calme #mt *::before,html.v2-calme #mt *::after,html.v2-calme #mt,html.v2-calme #mt::after,html.v2-calme #mt-lance .mt-l-i::after{animation:none!important;transition:none!important}

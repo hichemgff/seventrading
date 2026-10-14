@@ -704,17 +704,23 @@ function mtPlanAmp(P,v){try{if(typeof eqPts==='function'&&P.mk)return eqPts(v,P.
    « attends T4 ou au-delà ») ; une fiche v2 (branche choisie par le trader) garde son choix, et le
    conseil s'il était plus tard. En court pour le briefing : 2, 3… (5 = au-delà de T4). */
 function mtPlanBranche(r){
-  if(r.man){var ch=r.tm>4?'T4 ou au-delà':'T'+r.tm,co=r.au?'T4 ou au-delà':r.c?'T'+r.c:'';return 'attends '+ch+(co&&co!==ch?' (ton choix · conseil '+co+')':'')}
+  // Une branche choisie un jour de stop (c = 0) : le conseil « aucune entrée » se dit à côté.
+  if(r.man){var ch=r.tm>4?'T4 ou au-delà':'T'+r.tm,co=r.c===0?'aucune entrée':r.au?'T4 ou au-delà':r.c?'T'+r.c:'';return 'attends '+ch+(co&&co!==ch?' (ton choix · conseil '+(r.c===0?': ':'')+co+')':'')}
   if(r.au)return 'attends T4 ou au-delà';
   if(r.t!=null&&r.c!=null&&r.t!==r.c)return 'branche T'+r.t+(r.t<r.c?' (conseil : attends T'+r.c+')':'');
   var t=r.c!=null?r.c:r.t;return t?'attends T'+t:'';
 }
-function mtPlanBrN(r){return r.c===0?null:r.man?r.tm:r.au?5:r.c!=null?r.c:r.t}
+function mtPlanBrN(r){return r.man?r.tm:r.c===0?null:r.au?5:r.c!=null?r.c:r.t}
+// « 2 micros », « 1 mini » : le contrat de ta stratégie (l'équation) ; sinon « contrats ».
+function mtPlanClipU(n){try{if(typeof eqClipU==='function')return eqClipU(n)}catch(_){}return n+' contrat'+(n>1?'s':'')}
 // « 2 contrats max · attends T2 · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
 function mtPlanMots(P,r){
-  if(P.feu==='stop'||r.c===0)return ['aucune entrée aujourd’hui'];
+  // Un jour de stop, aucune entrée… sauf si le trader a choisi quand même sa branche dans l'équation : son choix, dit comme tel.
+  var stop=P.feu==='stop'||r.c===0;
+  if(stop&&!r.man)return ['aucune entrée aujourd’hui'];
   var L=[];
-  if(r.clip!=null)L.push(r.clip===0?'aucun contrat':r.clip+' contrat'+(r.clip>1?'s':'')+' max'+(r.clipC!=null&&r.clip>r.clipC?' (conseil '+r.clipC+')':''));
+  if(stop)L.push('journée au stop');
+  if(r.clip!=null)L.push(r.clip===0?'aucun contrat':mtPlanClipU(r.clip)+' max'+(r.clipC!=null&&r.clip>r.clipC?' (conseil '+(r.clipC===0?': aucune entrée':r.clipC)+')':''));
   var br=mtPlanBranche(r);if(br)L.push(br);
   if(r.amp!=null)L.push('amplitude ≥ '+mtPlanAmp(P,r.amp));
   return L;
@@ -741,7 +747,7 @@ function mtPlanHTML(){
   var ent=function(v){return R.map(function(r){return r[v]}).filter(function(x){return x!=null&&isFinite(x)})};
   var cl=ent('clip'),am=ent('amp'),L=[],bs=R.map(mtPlanBrN).filter(function(x){return x!=null&&isFinite(x)});
   if(P.feu!=='stop'){
-    if(cl.length){var a=Math.min.apply(null,cl),b=Math.max.apply(null,cl);L.push('clip <b>'+(a===b?a:a+' à '+b)+' contrat'+(b>1?'s':'')+'</b>')}
+    if(cl.length){var a=Math.min.apply(null,cl),b=Math.max.apply(null,cl);L.push('clip <b>'+(a===b?'':a+' à ')+esc(mtPlanClipU(b))+'</b>')}
     if(bs.length){var t1=Math.min.apply(null,bs),t2=Math.max.apply(null,bs),tx=function(t){return t>4?'T4+':'T'+t};L.push('attends <b>'+(t1===t2?tx(t1):tx(t1)+' → '+tx(t2))+'</b>')}
     if(am.length)L.push('amplitude <b>≥ '+esc(mtPlanAmp(P,Math.min.apply(null,am)))+'</b>');
     var hs=R.map(function(r){return r.heure}).filter(Boolean);if(!hs.length&&f.eq&&f.eq.heure)hs=[String(f.eq.heure).split(' — ')[0]];

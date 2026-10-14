@@ -889,14 +889,16 @@ function mtB_chrono(el,x){
   var h='';
   if(N){
     var e0=N.evts[0],d=N.ts-now,loin=d>86400e3,gl=mtGlose(e0.titre);
-    h+='<div class="mt-ch '+N.phase+'">'
+    // Deux parties : l'annonce et son compte à rebours (.mt-ch-g), puis les prévisions ou les chiffres tombés et les règles
+    // des firmes (.mt-ch-d). Dans un bloc étroit elles s'effacent (display:contents) ; dans un bloc large, deux colonnes.
+    h+='<div class="mt-ch '+N.phase+'"><div class="mt-ch-g">'
       +'<div class="mt-ch-t"><em><i aria-hidden="true"></i>'+(N.phase==='tombe'?'C’est tombé':'Prochaine annonce à fort impact')+'</em>'
         +'<b>'+N.evts.map(function(e){return esc(e.titre)}).join(' · ')+'</b>'
         +'<span>'+esc(gl)+(gl?' · ':'')+mtJourTxt(N.ts,{weekday:'long',day:'numeric',month:'short'})+' à '+mtHM(N.ts)+'</span></div>'
       // Ce que l'annonce veut dire et ce qu'elle fait d'habitude au Nasdaq (news.js).
       +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span>'+(N.phase==='tombe'?'Comprendre ce chiffre':'Comprendre l’annonce')+'</span></button>':'');
     if(N.phase==='tombe'){
-      h+='<div class="mt-ch-r">'+N.evts.map(function(e){
+      h+='</div><div class="mt-ch-d"><div class="mt-ch-r">'+N.evts.map(function(e){
         var r=mtResultat(e);
         return '<div class="mt-res'+(r?' '+r.ecart:'')+'"><span>'+esc(e.titre)+'</span>'
           +(r?'<b>'+esc(r.actuel)+'</b><small>attendu '+esc(r.prevu||e.prevu||'—')+' · précédent '+esc(r.prec||e.prec||'—')+'</small>'
@@ -905,7 +907,7 @@ function mtB_chrono(el,x){
         +'</div>';
       }).join('')+'</div>';
     }else{
-      h+='<div class="mt-ch-n'+(loin?' long':'')+'" '+(loin?'data-mt-dans="'+N.ts+'">'+mtDuree(d):'data-mt-chrono="'+N.ts+'">'+mtChrono(d))+'</div>';
+      h+='<div class="mt-ch-n'+(loin?' long':'')+'" '+(loin?'data-mt-dans="'+N.ts+'">'+mtDuree(d):'data-mt-chrono="'+N.ts+'">'+mtChrono(d))+'</div></div><div class="mt-ch-d">';
       var pv=N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,4);
       if(pv.length)h+='<div class="mt-ch-p" role="table" aria-label="Prévisions">'
         +'<div class="mt-ch-p-h" role="row"><span role="columnheader">Prévisions</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
@@ -925,7 +927,7 @@ function mtB_chrono(el,x){
       +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
       +'</div>';
     }
-    h+='</div>';
+    h+='</div></div>';
   }else{
     h+=mtVide('Aucune annonce à fort impact à venir','Le calendrier de la semaine est vide pour les États-Unis.');
   }
@@ -1288,6 +1290,9 @@ function mtB_comptes(el,x){
   +'</div>';
   // Un menu déroulant par groupe linké, puis par firme ; les comptes seuls de leur firme à part.
   var nG=GR.G.length,ouv=GR.G.map(function(g){return mtOuvert('c',g.cle,nG)});
+  // La liste des comptes, à part : dans un bloc posé à la main, elle défile seule sous les lignes du haut (premier flat,
+  // comptes à mettre à plat), qui restent en vue.
+  h+='<div class="mt-cpt-l">';
   if(nG)h+='<div class="mt-gr-a"><span>'+nG+' groupe'+(nG>1?'s':'')+(GR.seuls.length?' · '+GR.seuls.length+' compte'+(GR.seuls.length>1?'s':'')+' à part':'')+'</span>'
     +mtGroupesToutHTML('c',ouv.some(Boolean))+'</div>';
   h+='<div class="mt-grs">'+GR.G.map(function(g,i){
@@ -1296,6 +1301,7 @@ function mtB_comptes(el,x){
       '<div class="mt-cpts">'+g.I.map(function(r){return mtCompteHTML(r,now,PL,melange,!melange)}).join('')+'</div>');
   }).join('')+'</div>';
   if(GR.seuls.length)h+=(nG?'<div class="mt-st">À part<em>'+GR.seuls.length+' compte'+(GR.seuls.length>1?'s':'')+'</em></div>':'')+'<div class="mt-cpts seuls">'+GR.seuls.map(function(r){return mtCompteHTML(r,now,PL,true)}).join('')+'</div>';
+  h+='</div>';
   el.innerHTML=h;
 }
 /* ══════════ Ta discipline ══════════ */
@@ -1380,6 +1386,9 @@ function mtB_discipline(el,x){
     return '<div class="mt-dsc-g"><div class="mt-st mt-dsc-gt">'+(lg||'')+'<span>'+t+'</span><em class="mt-dsc-n'+(ok===L.length?' vert':'')+'">'+ok+'/'+L.length+'</em></div>'+L.map(function(i){return item(i)}).join('')+'</div>'};
   h+='<div class="mt-dsc-an"><div class="mt-an'+(done===tot?' plein':'')+'" style="--p:'+pct+'" role="img" aria-label="'+pct+' % de tes règles cochées"><b>'+pct+'<i>%</i></b></div>'
     +'<div><b>'+(done===tot?'Tout est tenu pour l’instant':'Tes engagements du jour')+'</b><span>'+done+' sur '+tot+' cochés · ils rejoignent ton bilan du soir</span></div></div>';
+  // Les règles à cocher, à part : dans un bloc large, elles passent à droite de la frise ; dans un bloc posé à la main,
+  // elles défilent seules (la frise et l'anneau restent en vue).
+  h='<div class="mt-dsc-v">'+h+'</div><div class="mt-dsc-l">';
   if(gen.length)h+=grp('Pour tous les comptes',gen);
   var autres=0,avec=[];
   Object.keys(par).forEach(function(n){if(S.indexOf(n)<0)autres+=par[n].length});
@@ -1399,8 +1408,8 @@ function mtB_discipline(el,x){
       '<div class="mt-dsc-gl">'+M.map(function(m){return item(m.i,m)}).join('')+'</div>');
   }).join('');
   GR.seuls.forEach(function(x){h+=grp(esc(nomDe(x.n)),par[x.n],fLogo(x.a.propFirm||'','mt-lg'))});
-  if(autres)h+='<p class="mt-src">'+autres+' règle'+(autres>1?'s':'')+' de comptes que tu ne trades pas aujourd’hui, dans la Discipline.</p>';
-  el.innerHTML=h;
+  el.innerHTML='<div class="mt-dsc-cols">'+h+'</div></div>'
+    +(autres?'<p class="mt-src">'+autres+' règle'+(autres>1?'s':'')+' de comptes que tu ne trades pas aujourd’hui, dans la Discipline.</p>':'');
 }
 function mtVersDiscipline(){mtFermer();try{switchView('risk')}catch(_){}}
 
@@ -1509,10 +1518,14 @@ function mtB_niveaux(el,x){
     var rows=L.map(function(l){return {p:l[0],lib:l[1],c:l[2]}});
     rows.push({p:p,lib:est?'Cours estimé en direct':'Dernier cours',c:'Prix',prix:true});
     rows.sort(function(a,b){return b.p-a.p||(a.prix?-1:1)});
+    // Entre deux niveaux, un écart à la mesure de leur écart de prix (--g, en % de l'étendue) : il ne se voit que dans un
+    // bloc agrandi à la main, où les niveaux s'étagent alors comme sur une échelle de prix.
+    var et=(rows[0].p-rows[rows.length-1].p)||1;
     return '<div class="mt-niv"><div class="mt-niv-h"><b>'+MT_INS[k][0]+'</b><span>'+MT_INS[k][1]+'</span><em>'+mtPx(p)+'</em></div>'
-      +'<ol>'+rows.map(function(r){
-        var d=r.p-p;
-        return '<li class="'+(r.prix?'prix':d>0?'haut':'bas')+'"><code>'+r.c+'</code><span>'+esc(r.lib)+'</span><b>'+mtPx(r.p)+'</b><em>'+(r.prix?'':mtPts(d)+' pts')+'</em></li>';
+      +'<ol style="--nr:'+Math.ceil(rows.length/2)+'">'+rows.map(function(r,i){
+        var d=r.p-p,s=rows[i+1];
+        return '<li class="'+(r.prix?'prix':d>0?'haut':'bas')+'"><code>'+r.c+'</code><span>'+esc(r.lib)+'</span><b>'+mtPx(r.p)+'</b><em>'+(r.prix?'':mtPts(d)+' pts')+'</em></li>'
+          +(s?'<li class="mt-niv-e" aria-hidden="true" style="--g:'+((r.p-s.p)/et*100).toFixed(2)+'"><span>'+mtPts(s.p-r.p).replace('−','')+' pts</span></li>':'');
       }).join('')+'</ol></div>';
   }).join('')+'</div>'
   +'<p class="mt-src">'+(est?'Prix estimé en direct d’après le Nasdaq 100 (à quelques points du vrai cours) ; niveaux tirés du future, différé d’environ 10 min. ':'')
@@ -1543,7 +1556,7 @@ function mtB_mouvement(el,x){
   }).join('');
   var est=mtEst('NQ')||mtEst('ES');
   if(x)x.innerHTML=est?'<span class="mt-pil mt-pil-dir" data-tip="Le NQ et l’ES estimés d’après leur indice, en direct : à quelques points du vrai cours."><i aria-hidden="true"></i>Estimé en direct</span>':'';
-  el.innerHTML=(h||mtVide('Volatilité indisponible'))+'<p class="mt-src">Un écart-type sur la journée : le marché reste dans cette zone environ deux jours sur trois.'
+  el.innerHTML=(h?'<div class="mt-mvs">'+h+'</div>':mtVide('Volatilité indisponible'))+'<p class="mt-src">Un écart-type sur la journée : le marché reste dans cette zone environ deux jours sur trois.'
     +(est?' Prix estimés en direct d’après le Nasdaq 100 et le S&amp;P 500.':'')+'</p>';
 }
 
@@ -1616,8 +1629,8 @@ function mtB_fed(el,x){
   if(x)x.innerHTML=MT.fed.d?mtFedPil(now):'';
   if(!MT.fed.d){el.innerHTML=mtAttente(MT.fed.err,'Les contrats fed funds ne répondent pas. Nouvel essai dans quelques minutes.');return}
   if(!R.length){el.innerHTML=mtVide('Aucune réunion à venir dans les contrats');return}
-  el.innerHTML='<div class="mt-st"><span>La prochaine réunion</span><em>méthode FedWatch</em></div>'+mtFedProbaHTML(now)
-    +'<div class="mt-st"><span>La trajectoire attendue</span><em>'+Math.min(8,R.length)+' réunion'+(R.length>1?'s':'')+'</em></div>'+mtFedTrajHTML(now)+mtFedSrc();
+  el.innerHTML='<div class="mt-fed"><div class="mt-fed-a"><div class="mt-st"><span>La prochaine réunion</span><em>méthode FedWatch</em></div>'+mtFedProbaHTML(now)+'</div>'
+    +'<div class="mt-fed-b"><div class="mt-st"><span>La trajectoire attendue</span><em>'+Math.min(8,R.length)+' réunion'+(R.length>1?'s':'')+'</em></div>'+mtFedTrajHTML(now)+'</div></div>'+mtFedSrc();
 }
 
 /* ══════════ Les obligations US ══════════
@@ -1767,9 +1780,9 @@ function mtB_oblig(el,x){
         :(per==='1J'||per==='5J'?mtVide('Pas de courbe de séance','La source du moment ne donne que les clôtures.'):mtAttente((MT.histo[per==='5A'?'5A':'1A']||{}).err,'L’historique du Trésor ne répond pas. Nouvel essai dans quelques minutes.')))+'</div>'
     +'</div>'
     +'<div class="mt-ob-b">'
-      +'<div class="mt-st"><span>La courbe des taux</span><em>3 mois → 30 ans</em></div>'
-      +(H&&H.d?mtOblCourbeHTML(H.d.courbe,T):mtAttente(H&&H.err,'L’historique du Trésor ne répond pas.'))
-      +'<div class="mt-st"><span>Les pentes</span><em>'+(H&&H.d?'sur un an':'')+'</em></div>'+mtOblPentesHTML(T)
+      +'<div class="mt-ob-cb"><div class="mt-st"><span>La courbe des taux</span><em>3 mois → 30 ans</em></div>'
+      +(H&&H.d?mtOblCourbeHTML(H.d.courbe,T):mtAttente(H&&H.err,'L’historique du Trésor ne répond pas.'))+'</div>'
+      +'<div class="mt-ob-pe"><div class="mt-st"><span>Les pentes</span><em>'+(H&&H.d?'sur un an':'')+'</em></div>'+mtOblPentesHTML(T)+'</div>'
     +'</div>'
   +'</div>';
   var mw=MT_OBL.some(function(z){return T[z[0]]&&T[z[0]].src==='marketwatch'}),yh=MT_OBL.some(function(z){return T[z[0]]&&T[z[0]].src==='yahoo'});
