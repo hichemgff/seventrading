@@ -119,6 +119,27 @@ function mdArianeFrise(S){
   var pl=new T.Mesh(new T.CylinderGeometry(r,r,.42,Math.ceil(tl*r/1.6),1,true,t0,tl),mp);pl.position.set(0,y+.21,0);pl.receiveShadow=true;pl.name='md-lab-plinthe';S.scene.add(pl);
 }
 
-MD_CROCHETS.construit.push(function(S){try{mdArianeEntree(S);mdArianeFrise(S);mdArianeFaire(S)}catch(e){console.warn('Ariane :',e)}});
+/* Les pithoi de Cnossos : les grandes jarres de terre cuite des magasins du palais (cordons en relief), par trois entre
+   les colonnes du rang extérieur de la colonnade de l'agora — on passe toujours sous la colonnade. */
+function mdCnossosPithoi(S){
+  var I=S.inst, U=S.W.hub.urb;if(!I||!U)return;
+  var T=THREE, m4=new T.Matrix4();
+  if(!MDV_GEOS.pithos){
+    var pr=[[0,0],[.2,0],[.27,.06],[.4,.36],[.49,.78],[.47,1.08],[.37,1.36],[.25,1.48],[.26,1.53],[.31,1.57],[.29,1.61],[.21,1.6],[.16,1.52],[0,1.5]].map(function(q){return new T.Vector2(q[0],q[1])});
+    var g=new T.LatheGeometry(pr,18);g.computeVertexNormals();MDV_GEOS.pithos=g;
+  }
+  var rad=U.radiales, N=rad.length, dA=Math.PI*2/N, r=37.05, y=U.placeH+MD_TROT_H, g0=null;
+  rad.forEach(function(a,k){
+    // (trois jarres au milieu de chaque arc, entre deux colonnes)
+    [-.06,0,.06].forEach(function(d,i){
+      var b=a+dA/2+d+.03, x=Math.cos(b)*r, z=Math.sin(b)*r, s=.92+((k*3+i)%3)*.07;if(!mdeLibre(S,x,z,.42))return;
+      var g=I.groupe(x,z,1.2,70), gT=g0||(g0=I.groupe(0,0,40,1e9));
+      I.poser(gT,mdvT(I,'pithos','enduit'),mdvMatM(x,y,z,b,s,s,s,m4),mdvC(MDV_TERRE));
+      [.52,.8,1.08].forEach(function(h,j){var rr=[.47,.49,.47][j]*2*s;I.poser(g,mdvT(I,'anneau','enduit'),mdvMatE({x:x,z:z,h:y+h*s,ry:0},0,0,0,0,Math.PI/2,0,rr,rr,rr*.7,m4),mdvC(0x8E4A2C))});
+      S.cols.push({x:x,z:z,r:.5*s,h:1.6*s})});
+  });
+}
+
+MD_CROCHETS.construit.push(function(S){try{mdArianeEntree(S);mdArianeFrise(S);mdArianeFaire(S);mdCnossosPithoi(S)}catch(e){console.warn('Ariane :',e)}});
 MD_CROCHETS.pret.push(function(S){mdArianeLire(S)});
 MD_CROCHETS.image.push(function(S,dt){mdArianeFrame(S,dt)});

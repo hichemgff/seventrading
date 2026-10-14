@@ -101,9 +101,10 @@ function mdStatuesPoser(S){
   if(!MDST||!S.inst)return;
   var W=S.W, U=W.hub.urb, sol=function(x,z){return mdSolMarche(W,x,z).y};
   var libre=function(x,z,r){return mdeLibre(S,x,z,r)&&!mdeArbre(S,x,z,r+.9)};
-  // ① L'agora de Cnossos : douze dieux et héros entre les avenues, tournés vers ceux qui arrivent (vers la colonnade).
-  // (chacun deux fois, face à face de part et d'autre du Labyrinthe)
-  var dieux=['athena','apollon','venus','herakles','kore','doryphore'], rad=U.radiales, N=rad.length, dA=Math.PI*2/N, R=30.4;
+  // ① L'agora de Cnossos : douze dieux et héros entre les avenues, adossés au mur du Labyrinthe et tournés vers ceux qui
+  // arrivent (plus loin du mur, vus d'une avenue, ils se cachaient pile derrière les colonnes du bout de la colonnade) ;
+  // chacun deux fois, face à face de part et d'autre du Labyrinthe.
+  var dieux=['athena','apollon','venus','herakles','kore','doryphore'], rad=U.radiales, N=rad.length, dA=Math.PI*2/N, R=28.7;
   rad.forEach(function(a,i){
     var id=dieux[i%dieux.length], q=null;
     [0,.035,-.035,.07,-.07,.1,-.1].some(function(d){var b=a+dA/2+d, x=Math.cos(b)*R, z=Math.sin(b)*R;if(libre(x,z,1.25)){q={x:x,z:z,b:b};return true}return false});

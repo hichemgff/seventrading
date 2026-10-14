@@ -59,9 +59,8 @@ await grab('nuit',()=>{MD.ciel2.prefs={heure:'paris',meteo:'clair'};const vrai=D
   MD.ciel2.prefs={heure:'jour',meteo:'clair'};mdcCible(MD);mdcCalculer(MD,0,true);return u});
 // Les statues (monde-statues.js) : l'arrivée sur l'agora (les lions du Labyrinthe, les dieux), une statue de près,
 // Poséidon au port, la place d'une île (deux statues devant le temple), les hermès d'une stoa.
-const stat=id=>(MD.sculptures||[]).find(s=>s.id===id);
 // (une vue à hauteur d'homme : le joueur caché à la place de l'œil, la caméra posée à la main après chaque image)
-await p.evaluate(()=>{window.mvOeil=function(px,pz,ey,tx,ty,tz,n){mdMode('marche');mdTeleporter(MD,px,pz,0);const y0=Math.max(MD.p.y,0);
+await p.evaluate(()=>{window.stat=id=>(MD.sculptures||[]).find(s=>s.id===id);window.mvOeil=function(px,pz,ey,tx,ty,tz,n){mdMode('marche');mdTeleporter(MD,px,pz,0);const y0=Math.max(MD.p.y,0);
   for(let i=0;i<(n||3);i++){MD.t+=1/30;mdFrame(MD,1/30);MD.moi.visible=false;MD.cam.position.set(px,y0+ey,pz);MD.cam.lookAt(tx,ty,tz);MD.cam.updateMatrixWorld();MD.inst.maj(MD.cam.position,0,true);MD.renderer.render(MD.scene,MD.cam)}
   return MD.renderer.domElement.toDataURL('image/png')}});
 await grab('arrivee',()=>{mdMode('marche');mdTeleporter(MD,0,37,Math.PI);MD.camYaw=0;MD.camPitch=.1;MD.camDist=6;for(let i=0;i<30;i++)mdMarche(MD,1/30);return mvRendre(3)});
