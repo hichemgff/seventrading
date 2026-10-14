@@ -1,0 +1,121 @@
+{
+ "id": "P008",
+ "premiere_impression": "Waouh, ça fait très pro : tout noir, un énorme chiffre vert de bénéfice, une bande de cours qui défile et plein de cartes de comptes, on dirait une salle de marché. Mon doute « c'est fait pour des pros » a plutôt grandi avec tous ces chiffres et ces mots (buffer, mode boss...), mais j'ai reconnu des noms que je connais (Apex, Topstep) et des montants en $ qui me parlent.",
+ "taches": {
+  "T1": {
+   "facile": 3,
+   "commentaire": "Le bouton « Ajouter un compte » est clair, mais seulement dans Challenges (pas sur l'accueil), et l'assistant en 4 étapes remplit tout seul objectif, drawdown et contrats max : très bien, le compte « Apex 50K #4 » est apparu dans ma liste. Ce qui m'a bloqué : « Formule d'évaluation » (Intraday, EOD, Sans Activation) que je ne connais pas, et surtout mon prix : l'assistant propose d'ajouter l'achat à 24,90 $ (code promo) alors que j'ai payé 167 $, sans champ pour le changer. J'ai décoché l'achat puis j'ai cherché où mettre mes 167 $ (menu ⋯, fiche du compte) sans le trouver dans mes 15 gestes (je n'ai pas eu le temps d'ouvrir l'onglet Réglages)."
+  },
+  "T5": {
+   "facile": 3,
+   "commentaire": "La carte Apex 100K dans Financés dit « Buffer dans $615 » et la fiche dit « Retirable $0 », donc j'ai compris que c'est non et qu'il me manque 615 $ ; l'onglet Payouts qui détaille la règle m'a aidé. Ce qui m'a bloqué : je ne sais pas ce qu'est un buffer, le gros cercle de cet onglet affiche « $3,315 restant » (un autre chiffre que 615 $) sans dire lequel compte, et je ne sais pas si le minimum de 500 $ par demande s'ajoute aux 615 $."
+  },
+  "T3": {
+   "facile": 3,
+   "commentaire": "En ouvrant l'Équation du risque, « Prudence » en gros et « demi-taille » m'ont tout de suite parlé, et le « 1 micro » pour Topstep 50K se trouve dans « Tes comptes > Clip size » (ou « compte par compte »). Ce qui m'a gêné : il a fallu défiler et chercher pour trouver le nombre de contrats ; l'échelle dit « Feu vert : 15 et plus » alors que mon score est 15/20 et affiché Prudence ; la ligne Topstep dit « feu vert 15:30 → 17:30 » ; et « Attends T2 » ne veut rien dire pour moi."
+  },
+  "T7": {
+   "facile": 4,
+   "commentaire": "Le Comparateur est assez évident : je clique 50K, c'est classé par prix, et la fiche de l'offre donne le code promo (FNFLEX) et un « Total tout compris ». Ce qui m'a fait réfléchir : Apex affiche 24,90 $ en vert (plus bas) mais avec 59 $ d'activation en plus, la case « Le moins cher » du haut parle du 25K (50,30 $), et je ne comprends pas bien EOD / Intraday."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Le résumé de tout : mon bénéfice net global, ce que j'ai reçu en payouts et dépensé, mes comptes en cours, mes 30 dernières séances et un calendrier des gains par jour. Un peu mon carnet papier, mais en grand.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Mode Trading » et « Traduire mon net en choses concrètes », « Le trésor / coffre / vitrine / certificats », « Jalons », « Pour 1 $ dépensé » ; la bande défilante montre +7 435 $ pour Apex 100K PA alors que sa carte dit +2 485 $ ; la page est très longue.",
+   "manque": "Une phrase en haut qui dit où j'en suis et quoi faire aujourd'hui ; moins de blocs d'un coup ; je n'ai pas vu d'alerte claire du type « tu es à X $ de cramer ce compte »."
+  },
+  "equation": {
+   "comprend": "Un feu du jour (stop, prudence ou feu vert) noté sur 20 avant de trader, qui regarde le marché, l'heure et mes comptes et me dit quelle taille prendre (ici prudence, demi-taille, 1 micro).",
+   "clarte": 2,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Amplitude, Retracement, VXN, ATR, Clip size, « Attends T2 → T4 », « Branche de l'arbre », Matelas, Dynamique, « Tier 1 interdites », Copy Apex ; 15/20 est écrit Prudence alors que l'échelle donne feu vert à partir de 15 ; la page est énorme.",
+   "manque": "Un résumé en une phrase sans jargon (« aujourd'hui : 1 micro, trade entre 15h30 et 17h30 ») et l'explication des mots au survol."
+  },
+  "challenges": {
+   "comprend": "La liste de mes challenges (évaluations) en cours, validés ou cramés, avec la progression vers l'objectif et ce qu'il reste à gagner ; c'est aussi là qu'on ajoute un compte.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "Le bouton « Challenge passé » sur les cartes (on dirait un état, pas une action), « mode boss / BOSS », « Grouper Mois / Semaine », « Lier des comptes » et « Copy Apex », « cramés » (je devine).",
+   "manque": "Voir tout de suite combien il me reste à perdre avant de cramer chaque compte (le « Drawdown » de l'accueil ne dit pas si c'est la limite ou ce qu'il reste) ; saisir ma séance plus directement (c'est caché dans le menu ⋯)."
+  },
+  "finances": {
+   "comprend": "Mes comptes financés (après avoir réussi un challenge) : ce que je peux retirer, les payouts déjà retirés et la distance avant le prochain payout. Pas encore pour moi, je n'ai jamais été financé.",
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": "mois",
+   "perdu": "« Buffer » (je ne sais pas ce que c'est), « Retirable », « Payout sorti » (on dirait demander un payout, alors que la bulle dit que c'est pour en signaler un), « mode boss », « XFA », « Payé ×2 ».",
+   "manque": "Une phrase qui explique le buffer et comment demander un payout chez la prop firm ; je ne vois pas de bouton pour demander un payout, seulement pour le noter après coup."
+  },
+  "live": {
+   "comprend": "Je suppose que ce sont les comptes avec de l'argent réel, mais je ne vois pas la différence avec Financés : même page, avec un seul compte (TPT).",
+   "clarte": 2,
+   "utilite": 1,
+   "frequence": "jamais",
+   "perdu": "La différence entre Financé et Live n'est expliquée nulle part ; la carte TPT affiche −195 $ alors que la bande du haut dit +2 280 $ pour ce même compte.",
+   "manque": "Une phrase en haut qui dit ce qu'est un compte Live et en quoi il diffère d'un compte financé."
+  },
+  "ajout": {
+   "comprend": "Un assistant en 4 étapes pour ajouter un compte : type (challenge, funded, live), prop firm, formule, taille, nom, objectif et règles, avec les valeurs de la prop firm déjà remplies.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "« Formule d'évaluation » (Intraday, EOD, Sans Activation), « Rules of engagement », « Clip size » et « Daily Loss Limit » en anglais, « Comptes linkés » ; l'étape 2 s'appelle « Prop firm & nom » alors que la prop firm se choisit à l'étape 1 ; l'achat est proposé à 24,90 $ et pas aux 167 $ que j'ai payés.",
+   "manque": "Un champ « prix payé » (et si j'avais un code promo) ; une explication de EOD / Intraday."
+  },
+  "fiche": {
+   "comprend": "La page d'un compte : solde, progression vers l'objectif ou le buffer, séances, courbe, calendrier, et un onglet Payouts qui dit ce que je peux retirer avec la règle de la prop firm.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Buffer », « Safety net », « Retirable », « Plafond du payout n°3 », « jours qualifiants », « profit factor » ; deux pourcentages différents (43 % « Tu es ici » et 80 % « buffer ») ; le cercle « 3 315 $ restant » contre « 615 $ avant le buffer ».",
+   "manque": "Un seul chiffre bien visible « tu peux retirer X $ » ou « il te manque Y $ » avec une phrase simple ; l'endroit où saisir le prix payé du challenge (je ne l'ai pas trouvé)."
+  },
+  "comparateur": {
+   "comprend": "Un comparateur des challenges de 12 prop firms avec prix, remises et codes promo ; je filtre par taille (50K), c'est classé par prix, avec le code à copier et un « total tout compris ».",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "« Constance », « EOD / INTRADAY / TRAIL », « Activation » et « Total tout compris », « Flex (DLL) », « Objectif 1,3× le drawdown » ; la note sur 10 (8, 4...) sans qu'on dise ce qu'elle mesure ; « Mis à jour le 10 octobre » alors qu'on est le 14.",
+   "manque": "Une explication simple de EOD / intraday / activation ; savoir si le code promo marche encore aujourd'hui."
+  }
+ },
+ "pas_ouvertes": "Je n'ai pas ouvert Mode Trading, Discipline, Statistiques, Calendrier, Objectifs, Empire, Comptabilité, Mois par mois, Coffre-fort, Cycles, Dictionnaire ni Communauté : mes tâches ne passaient pas par là et j'ai suivi les gros chiffres. Statistiques, Calendrier, Objectifs, Comptabilité et Dictionnaire me parlent, mais « Empire », « Mode Trading », « Discipline », « Cycles », « Coffre-fort » et « Mois par mois » ne me disent pas ce que j'y trouverais (surtout par rapport à Calendrier et Comptabilité), et les pastilles « — » ou « 0 » à côté de Discipline, Objectifs, Mois par mois et Coffre-fort donnent l'impression que c'est vide.",
+ "mots_flous": [
+  "Buffer (et Safety net)",
+  "Mode boss / BOSS",
+  "Équation du risque (le nom)",
+  "Amplitude, Retracement, VXN, ATR",
+  "Clip size",
+  "Attends T2 → T4 / Branche de l'arbre",
+  "Matelas, Dynamique",
+  "EOD / Intraday / Sans Activation / TRAIL",
+  "Payout sorti",
+  "Challenge passé (le bouton)",
+  "Copy Apex / Lier des comptes / comptes linkés",
+  "Jalons",
+  "Retirable / Plafond du payout / jours qualifiants",
+  "Live (la différence avec Financés)",
+  "Empire, Cycles, Mode Trading, Discipline (noms du menu)",
+  "XFA",
+  "Constance, Activation, Total tout compris",
+  "Profit factor",
+  "NFP, FOMC, CPI, PPI (sigles du calendrier)"
+ ],
+ "top3": [
+  "challenges",
+  "equation",
+  "accueil"
+ ],
+ "moins_utile": "live",
+ "remplace": "Mon carnet papier (suivi de mes comptes, de mes gains et de mes payouts). Le comparateur m'éviterait aussi de chercher les promos site par site.",
+ "frein": "Le jargon et la quantité d'infos d'un coup : je ne sais pas par où commencer et je me sens vite perdu. Il faudrait aussi que je saisisse mes séances (ou que j'importe un CSV Tradovate) tous les soirs, et quand deux chiffres se contredisent (615 $ ou 3 315 $, +2 280 $ ou −195 $) je ne sais plus lequel croire.",
+ "manque": "Un vrai mode débutant : un parcours « pour commencer » et des explications simples au bon endroit pour les mots (buffer, EOD, mode boss...), au lieu d'un Dictionnaire que je n'ai vu que dans le menu ; et une alerte claire « il te reste X $ avant de cramer ce compte ».",
+ "recommande": 6,
+ "mot_de_la_fin": "Plus complet et plus beau que mon carnet papier, mais il parle encore la langue des pros : si on m'explique les mots simplement, je m'y mettrais pour de vrai."
+}
