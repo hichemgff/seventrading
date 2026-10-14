@@ -246,10 +246,12 @@ html.v2 #view-sim .cy2-f-gam button{all:unset;box-sizing:border-box;position:rel
 html.v2 #view-sim .cy2-f-gam.seule button{cursor:default}
 html.v2 #view-sim .cy2-f-gam button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
 html.v2 #view-sim .cy2-f-gam.liste{padding:0;border:0;background:none}
-/* la liste : le bouton menu d'iOS 26 (apple.css : la capsule de verre ; ses deux chevrons sont un symbole à part, le champ
-   d'Apple efface l'image de fond des listes) */
+/* la liste : le bouton menu d'iOS 26 (apple.css : la capsule de verre ; ses deux chevrons sont un symbole à part,
+   .cy2-f-chev). La flèche de la liste maison (une image de fond de v10.css, qu'apple.css laisse : il ne règle que la
+   couleur) s'en va : posée sous les deux chevrons, elle les brouillait en un seul signe cassé (bug du 14 octobre 2026). */
 html.v2 #view-sim .cy2-f-gam.liste select.jd-sel:is(#jd-sel,.jd-sel),html.v2 #view-sim .cy2-f-gam.liste select{flex:1;min-width:0;width:100%;height:38px;min-height:38px;border-radius:999px!important;
-  font-family:var(--cy-g)!important;font-size:13px!important;font-weight:500;color:#FFFFFF!important;padding-left:15px!important;padding-right:118px!important;text-align:left}
+  font-family:var(--cy-g)!important;font-size:13px!important;font-weight:500;color:#FFFFFF!important;padding-left:15px!important;padding-right:118px!important;text-align:left;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012))!important;background-position:0 0!important;background-size:100% 100%!important}
 html.v2 #view-sim .cy2-f-gam.liste em{position:absolute;right:36px;top:50%;transform:translateY(-50%);pointer-events:none;font-style:normal;font-size:11.5px;color:var(--cy-mu2)}
 html.v2 #view-sim .cy2-f-gam.liste .cy2-f-chev{position:absolute;right:13px;top:50%;width:14px;height:14px;transform:translateY(-50%);pointer-events:none;color:rgba(235,235,245,.6);stroke-width:2}
 /* les tailles, chacune à son prix (le vert du comparateur) ; la taille choisie, sur le pouce gris d'Apple */

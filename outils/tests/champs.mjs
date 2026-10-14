@@ -3,7 +3,8 @@
 //     une formule… » dans le comparateur) et prend toute la capsule ;
 //   - une liste de choix à logo (la prop firm de la fiche) garde la place du logo (le « T » de TPT passait sur le texte) ;
 //   - une page de calendrier d'une liste est à 16 px au moins du bord (le journal des séances était à 13 px) ;
-//   - la précision d'une règle de la fiche, éditée, n'est pas une case sur toute la ligne avec un anneau.
+//   - la précision d'une règle de la fiche, éditée, n'est pas une case sur toute la ligne avec un anneau ;
+//   - la flèche d'une liste de choix n'est jamais recouverte par une autre icône (le bouton « N formules » de Cycles).
 //   node champs.mjs [1440 900]   (et 390 844)
 import {ouvrir,empireGros} from './base.mjs';
 const W=+process.argv[2]||1440, H=+process.argv[3]||900;
@@ -27,6 +28,13 @@ const SCAN=()=>{
   // une liste de choix à logo sans la place du logo
   document.querySelectorAll('select.jd-sel-logo').forEach(s=>{if(!vis(s))return;const pl=parseFloat(getComputedStyle(s).paddingLeft);
     if(pl<32)out.push('logo sur le texte : #'+(s.id||'?')+' (padding-left '+pl+' px)')});
+  // la flèche d'une liste de choix maison (image de fond de v10.css, à 10 px du bord droit) sous une autre icône : les deux
+  // se brouillent en un signe cassé (les deux chevrons du bouton menu des formules de Cycles, bug du 14 octobre 2026)
+  document.querySelectorAll('select.jd-sel').forEach(s=>{if(!vis(s))return;const c=getComputedStyle(s);if(!/M4 6l4 4 4-4/.test(c.backgroundImage))return;
+    const r=s.getBoundingClientRect(), a={l:r.right-23,r:r.right-10,t:r.top+r.height/2-6.5,b:r.top+r.height/2+6.5};
+    (s.parentElement?[...s.parentElement.querySelectorAll('svg,i,img')]:[]).forEach(e=>{if(e.contains(s)||!vis(e))return;const b=e.getBoundingClientRect();
+      if(Math.min(a.r,b.right)-Math.max(a.l,b.left)>2&&Math.min(a.b,b.bottom)-Math.max(a.t,b.top)>2)
+        out.push('flèche de liste sous une icône : '+(s.id?'#'+s.id:'.'+String(s.className).split(' ')[0])+' ← '+e.tagName.toLowerCase()+'.'+String(e.getAttribute('class')||'').split(' ').join('.'))})});
   // une page de calendrier à moins de 12 px du bord de sa plaque (les petites cartes de l'accueil en ont 12)
   document.querySelectorAll('.ap-date').forEach(e=>{if(!vis(e))return;
     let a=e.parentElement;while(a&&a!==document.body){const c=getComputedStyle(a);if(al(c.backgroundColor)>.02||c.backgroundImage!=='none'||parseFloat(c.borderLeftWidth)>0)break;a=a.parentElement}
@@ -84,5 +92,15 @@ const q=await p.evaluate(()=>{const l=document.querySelector('#cpf-host .cpx-q')
 ok(q&&/rgba\(0, 0, 0, 0\)|transparent/.test(q.fond)&&q.reste<=14,'comparateur : le champ de la recherche est transparent et va jusqu’au bout de la capsule ('+JSON.stringify(q)+')');
 await p.fill('#cpf-host .cpx-q input','Apex');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>document.querySelector('#cpf-host .cpx-q input').value==='Apex'&&document.querySelectorAll('#cpf-host .cpx-c').length>0),'comparateur : la recherche marche toujours');
+// Cycles : le bouton « N formules » garde les deux chevrons d'iOS seuls, et la liste s'ouvre toujours
+await p.evaluate(()=>switchView('sim'));await p.waitForTimeout(1200);
+const cy=await p.evaluate(()=>{const g=document.querySelector('#view-sim .cy2-f-gam.liste');if(!g)return null;g.scrollIntoView({block:'center'});
+  const s=g.querySelector('select'),ch=g.querySelector('.cy2-f-chev');
+  return {fleche:/M4 6l4 4 4-4/.test(getComputedStyle(s).backgroundImage),chev:!!ch&&ch.getBoundingClientRect().width>8,n:g.querySelector('em').textContent}});
+await p.waitForTimeout(700);   // la liste se ferme quand la page défile (comme une liste native) : le défilement doux fini
+ok(cy&&!cy.fleche&&cy.chev,'Cycles : le bouton « '+(cy&&cy.n)+' » n’a que les deux chevrons d’iOS ('+JSON.stringify(cy)+')');
+await p.locator('#view-sim .cy2-f-gam.liste select').first().click();await p.waitForTimeout(400);
+ok(await p.locator('.jd-cf-pop').count()>0,'Cycles : la liste des formules s’ouvre toujours');
+await p.keyboard.press('Escape');
 ok(!errs.length,'aucune erreur'+(errs.length?' : '+errs.join(' | '):''));
 await fin();
