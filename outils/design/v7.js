@@ -14,21 +14,18 @@
   var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
   /* ── Ou en est un compte : le meme calcul que sa carte ── */
-  var APEX={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
   function faite(j){return (j.status||(j.validated?'validated':''))!==''||(parseFloat(j.pl)||0)!==0}
   function suivi(acc,ph){
     var pd=acc[ph]||{}, jours=pd.days||[], size=Number(acc.size)||0;
     var total=jours.reduce(function(s,j){return s+(parseFloat(j.pl)||0)},0);
-    var apex=/apex/i.test(acc.propFirm||'')&&ph==='funded'&&(APEX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
-    var cible=apex?((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:(APEX[size]||{payout:2100}).payout)
-      :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
+    var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0;
     var pct=cible>0?Math.max(0,Math.min(100,total/cible*100)):0;
-    // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle).
-    if(ph==='funded'&&typeof fundedCycle==='function'){var C=fundedCycle(acc,pd,total);cible=C.cible-size;pct=apex?C.pctTout:C.pct}
+    // Un financé suit son cycle et la règle de payout de sa firme (fundedCycle, Apex compris).
+    if(ph==='funded'&&typeof fundedCycle==='function'){var C=fundedCycle(acc,pd,total);cible=C.cible-size;pct=C.pct}
     var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
     var a=auj();
     return {total:total,cible:cible,pct:pct,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
-      dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
+      dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:false};
   }
 
   /* ══ 4. La pastille de chaque prop firm ══ */

@@ -208,7 +208,7 @@ function cpdLignes(E){
   var l=[], C=E.cyc;
   if(C){
     if(C.B>0)l.push({v:C.B,t:'Buffer',c:'buf'});
-    l.push({v:C.B+C.P,t:E.apex?'Payout Apex':'Payout n°'+C.n,c:'obj'});
+    l.push({v:C.need,t:'Payout n°'+C.n,c:'obj'});
   }else if(E.cible>0){
     l.push({v:E.cible,t:'Objectif',c:'obj'});
     if(E.st==='active')l.push({v:E.cible/2,t:'Mode boss',c:'boss'});
@@ -861,7 +861,7 @@ function cpdResteRendre(E){
   var v=h.querySelector('.cpt-mr-viz');
   if(!v){v=document.createElement('div');v.className='cpt-mr-viz';v.setAttribute('data-carre','');var g=h.querySelector('.modal-remaining-grid');h.insertBefore(v,g?g.nextSibling:null)}
   var C=E.cyc, tot, fait, pct;
-  if(C){tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0}
+  if(C){tot=C.need;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0}
   else{tot=E.cible;fait=E.total;pct=Math.max(0,Math.min(100,+E.pct||0))}
   // un challenge validé est fait ; la partie financée d'un compte validé suit son cycle (le payout à venir)
   if(E.st==='passed'&&!C)pct=100;
@@ -1050,25 +1050,81 @@ function cpdDdHTML(nom){
   return '<section class="cpd cpd-dd n-'+niv+'" data-casse="non" data-carre>'+tete+tete2+ks+hist+sai
     +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>'+cptE(ex)+'</span></p></section>';
 }
-// Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, puis la liste des payouts (une liste d'Apple).
+// Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, la règle de payout de la firme (lue dans le
+// comparateur : formule, buffer, plafond, objectif, minimum), puis la liste des payouts (une liste d'Apple).
+// Ce qu'il manque avant de pouvoir retirer : le buffer, l'objectif du payout, le minimum d'une demande.
+function cpdManque(C){
+  if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
+  if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
+  if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
+  return {v:0,t:C.B>0?'tout le gain est dans le buffer':'pas encore de gain'};
+}
+// La règle de payout en liste des Réglages d'iOS : une ligne par élément ; la formule se choisit quand la firme en a plusieurs.
+function cpdRegleHTML(acc,C){
+  var R=C.R||{}, size=Number(acc.size)||0, L=[], li=function(ico,t,em,v,tip){
+    return '<div class="ap-li"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'><span class="ap-tu" aria-hidden="true">'+cpdIco(ico)+'</span>'
+      +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
+  if(R.live)return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout</div><div class="ap-gr-b">'
+    +li('info','Compte live','les règles du comparateur décrivent le financé',null)+'</div>'
+    +'<p class="ap-gr-p">Chez Take Profit Trader, le PRO+ n’a pas de buffer. Si ta firme en garde un sur ce compte live, saisis-le dans « Buffer ».</p></div>';
+  if(!R.f)return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout</div><div class="ap-gr-b">'
+    +li('info','Firme absente du comparateur',cptE(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'prop firm à renseigner'),null)+'</div>'
+    +'<p class="ap-gr-p">Saisis ton buffer et ton payout visé : le cycle les suit.</p></div>';
+  var fins=prFormules(R.f,size), fmId=R.fm&&!R.commun?R.fm.id:'';
+  var choix=fins.length>1?'<select class="cpd-pr-sel" aria-label="Ta formule financée" onchange="cpdFormuleChoisir(this.value)">'
+      +(fmId?'':'<option value="" selected>Choisis ta formule…</option>')
+      +fins.map(function(x){return '<option value="'+cptE(x.id)+'"'+(x.id===fmId?' selected':'')+'>'+cptE(x.nom)+'</option>'}).join('')+'</select>':null;
+  var fem=R.commun?'même règle pour toutes ses formules':R.fm?(R.devine?'devinée d’après ton challenge : vérifie':(fins.length>1?'ta formule financée':'la seule formule financée')):'plusieurs formules : choisis la tienne';
+  L.push(li('firme',cptE(R.f.nom)+(R.fm&&!R.commun?' · '+cptE(R.formule):''),fem,choix));
+  // le buffer : celui du cycle (saisi ou la règle)
+  var saisi=typeof acc.buffer==='number'||(/apex/i.test(acc.propFirm||'')&&Number(acc.apexBuffer)>0);
+  var bTxt=saisi?'saisi sur le compte'+(R.B>0&&Math.abs(R.B-C.B)>=.5?' · la règle dit '+argentDD(R.B):'')
+    :R.B>0?cptE(R.bTxt||'règle de la firme'):R.bInconnu?'la firme en demande un : saisis son montant':'aucun dans la règle';
+  L.push(li('coffre','Buffer',bTxt,C.B>0?argentDD(C.B):'Aucun',R.bTxt?R.bTxt:''));
+  // le plafond du payout en cours, la part du gain, l'objectif, le minimum
+  var K=C.capN||{};
+  if(K.v>0||R.capTxt){
+    var cv=K.v>0?argentDD(K.v):'Aucun', cem=K.approx?'entre '+argentDD(K.lo)+' et '+argentDD(K.hi)+' selon le n° (au moins ton dernier)':cptE(R.capTxt||'');
+    L.push(li('payout','Plafond du payout n°'+C.n,cem,cv,R.capTxt));
+  }
+  if(R.pct>0)L.push(li('couches','Part du gain','au plus, à chaque payout',Math.round(R.pct*100)+' %'));
+  if(R.obj1>0||R.objN>0)L.push(li('cible','Objectif du payout',(R.obj1?argentDD(R.obj1)+' avant le 1er':'')+(R.objN?(R.obj1?', puis ':'')+argentDD(R.objN)+' depuis le dernier payout':''),argentDD(C.obj||R.obj1)));
+  if(R.min>0)L.push(li('regle','Minimum d’une demande','',argentDD(R.min)));
+  if(R.nMax>0)L.push(li('rythme','Payouts sur le compte',C.fini?'le maximum de la formule est atteint':'au plus, puis le compte se clôt',C.n-1+' / '+R.nMax));
+  if(R.freq)L.push(li('horloge','Fréquence',cptE(R.freq),null,R.freq));
+  return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout <em>d’après le comparateur</em></div><div class="ap-gr-b">'+L.join('')+'</div>'
+    +'<p class="ap-gr-p">Le retirable suit cette règle : ce qui dépasse le buffer, dans la limite du plafond'+(R.pct>0?' et de la part du gain':'')+'. Un buffer ou un payout visé saisis passent avant.</p></div>';
+}
+async function cpdFormuleChoisir(v){
+  var data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a||!v)return;
+  var f=prFirme(a), fm=f&&(f.finances||[]).find(function(x){return x.id===v});
+  if(!fm)return;
+  a.cpf={f:f.id,p:fm.id,t:Number(a.size)||0,type:'fin',formule:fm.nom};
+  await saveUserData(data);
+  try{updateModalSummary()}catch(_){}
+  renderAccounts();
+}
 function cpdRetraitsHTML(nom){
   var acc=getUserData().accounts[nom];if(!acc)return '';
   var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
   var total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   var po=payoutsTotal(pd), solde=size+total-po, deb=soldeSortiesTotal(pd), poP=po-deb, so=soldeSorties(pd);
-  var C0=fundedCycle(acc,pd,total), bc=C0.B, libre=solde-size-bc, l=payoutsListe(pd), n=l.length;
+  var C0=fundedCycle(acc,pd,total), bc=C0.B, l=payoutsListe(pd), n=l.length;
   // Le champ Buffer montre celui du cycle : saisi, sinon la règle de la firme (vide la rend, 0 = aucun).
   var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
   var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete=cpdTete('coffre','Retraits',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
-      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
   var prochain=C0.etape==='dispo'?'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
     :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
     :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
+  var M=cpdManque(C0), peut=C0.libre>0;
+  var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
   var ks='<div class="cpd-ks cpd-rt-ks">'
     +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
     +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
-    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')+'</span></div>'
+    +'<div class="dd-c fort '+(peut?'up':'')+'"><span class="dd-l">'+(peut?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(peut?C0.libre:M.v)+'</b><span class="dd-s">'+cptE(retSous)+'</span></div>'
     +prochain+'</div>';
   var ligne=function(r,k,cls,titre,sousT,montant,retirer,tipX){
     return '<div class="po-l'+(cls?' '+cls:'')+'" style="--k:'+k+'">'+cpdPage(r.date,'cpd-rt-pg')
@@ -1087,7 +1143,8 @@ function cpdRetraitsHTML(nom){
       return ligne(r,k,'so',cptE(r.lib||'Payé avec le solde'),cptE((r.date?fmtDay(r.date):'Sans date')+' · payé avec le solde'+(r.dep?' · dépense à 0 $':'')),
         '<span class="baisse">−'+argentDD(r.montant)+'</span>',true,'Annuler cette sortie');
     }).join('')+'</div>';
-  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+liste
+  var rg='';try{rg=cpdRegleHTML(acc,C0)}catch(e){console.warn('règle de payout',e)}
+  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+rg+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cpdIco('plus')+'<span>Signaler un payout</span></button>'
     +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cpdIco('usd')+'<span>Payé avec le solde</span></button>'
     +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';

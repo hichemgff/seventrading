@@ -265,9 +265,10 @@ html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#a
 html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#ap#ap) :is(input,textarea)::placeholder{color:rgba(235,235,245,.36)!important}
 /* les listes de choix maison (select.jd-sel) : le bouton menu d'iOS 26, une capsule de verre */
 html.v2 :is(select.jd-sel,#ap#ap#ap#ap){background-color:var(--ap-verre)!important;border-color:transparent!important;box-shadow:var(--ap-arete)!important;color:#FFFFFF!important}
-/* les recherches : la capsule de recherche d'Apple */
+/* les recherches : la capsule de recherche d'Apple ; le champ qu'elle contient reste transparent (cinq identifiants : la règle
+   des champs, plus haut, en compte quatre et ses :not() la faisaient passer devant — un rectangle gris dans la capsule) */
 html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap){background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important}
-html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap) input{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap#ap) input{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 html.v2 :is(.cm-q,.dc2-q,.cp-q,#ap#ap#ap#ap)>input{background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important}
 html.v2 :is(.cpt-q,.cpf-zone .cpf-search,.cm-q,.dc2-q,.cp-q,#ap#ap#ap#ap) svg{color:rgba(235,235,245,.6)!important}
 html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap):focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}

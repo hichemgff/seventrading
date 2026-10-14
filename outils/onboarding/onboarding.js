@@ -712,7 +712,7 @@ function obReglagesHTML(c,enCours){
       +lig('Drawdown',c.dd?obUSD(c.dd)+' <small>'+dd+'</small>':'—')
       +lig('Perte max / jour',c.dll?obUSD(c.dll):'aucune')
       +(c.clip?lig('Contrats max',c.clip+' minis'):'')
-      +(c.ph!=='challenge'&&c.buffer?lig('Buffer',obUSD(c.buffer)):'')
+      +(c.ph==='funded'&&c.buffer?lig('Buffer',obUSD(c.buffer)):'')
       +lig('Prix',c.prix!=null&&c.prix!==''?obUSD(c.prix)+(c.code?' <small>code '+obEsc(c.code)+'</small>':''):'—')
       +'</div>';
   }
@@ -1193,7 +1193,8 @@ async function obEcrire(){
         };
         if(c.ph==='live')acc.live=true;
         if(c.cpf){acc.cpf=Object.assign({},c.cpf);(c.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})})}
-        if(phase==='funded'&&Number(c.buffer)>0)acc.buffer=Number(c.buffer);
+        // Le buffer de la firme n'est pas recopié : fundedCycle le lit en direct dans le comparateur (acc.cpf) ; un live
+        // n'a pas la règle du financé.
         // Ce qui a déjà été fait sur un compte en cours devient sa première séance.
         var fait=Number(c.fait)||0;
         if(enCours&&fait!==0){

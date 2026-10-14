@@ -20,13 +20,13 @@ function cptParcoursHTML(E){
   var C=E.cyc, N=[], f=E.pct;
   if(C){
     if(C.B>0){
-      var T=C.B+C.P, b=T>0?C.B/T*100:0;
+      var T=C.need, b=T>0?C.B/T*100:0;
       f=T>0?Math.max(0,Math.min(100,C.gain/T*100)):0;
       N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:b,l:'Buffer',v:'+'+cptM(C.B),ok:C.gain>=C.B},
-        {at:100,l:E.apex?'Payout':'Payout n°'+C.n,v:'+'+cptM(T),ok:C.gain>=T}];
+        {at:100,l:'Payout n°'+C.n,v:'+'+cptM(T),ok:C.gain>=T}];
     }else{
       f=C.pct;
-      N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:100,l:'Payout n°'+C.n,v:'+'+cptM(C.P),ok:C.etape==='dispo'}];
+      N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:100,l:'Payout n°'+C.n,v:'+'+cptM(C.need),ok:C.etape==='dispo'}];
     }
   }else{
     if(E.st==='passed')f=100;
@@ -58,7 +58,7 @@ function cptFicheHeroHTML(E){
   f.push(cptFaitHTML('Dernière séance',der?cptS(dv):'—',der&&der.date?cptDate(der.date,true):(der?'':'aucune encore'),der?(dv>0?'v':dv<0?'r':''):''));
   if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore')));
   else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max>1?'vertes d’affilée':sv.max?'une séance verte':'aucune'));   // court : la colonne est étroite
-  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':C.B>0?'au-delà du buffer':'maintenant',!E.nPay&&C.libre>0?'v':''));
+  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':cptRetSous(E),!E.nPay&&C.libre>0?'v':''));
   else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
   else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
   // Le mot de la taille en géant : le seul de la page (permis dans le pupitre du haut), immobile ; plus de sol, de
@@ -185,8 +185,8 @@ function cptJaugeTitre(h){
     try{
       var a=(getUserData().accounts||{})[nom];
       if(ph==='funded'&&a){var C=fundedCycle(a,a.funded||{days:[]},null);
-        if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.B+C.P,C.gain);
-        return cptJaugeTitre(oJ.call(this,nom,ph,C.B+C.P,C.gain))}
+        if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.need,C.gain);
+        return cptJaugeTitre(oJ.call(this,nom,ph,C.need,C.gain))}
     }catch(e){console.warn('jauge',e)}
     return cptJaugeTitre(oJ.apply(this,arguments));
   };
@@ -266,14 +266,14 @@ function cptResteViz(E){
   if(!v){v=document.createElement('div');v.className='cpt-mr-viz';v.setAttribute('data-carre','');var g=h.querySelector('.modal-remaining-grid');h.insertBefore(v,g?g.nextSibling:null)}
   var C=E.cyc, tot, fait, pct;
   if(C){
-    tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0;
+    tot=C.need;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0;
     var $=function(id){return document.getElementById(id)};
     if($('mr-total'))$('mr-total').textContent=cptM(tot);
     if($('mr-done')){$('mr-done').textContent=cptS(fait);$('mr-done').style.color=fait>=0?'#30d158':'#ff453a'}
     if($('mr-left'))$('mr-left').textContent=fait>=tot?'✓ ATTEINT':cptM(tot-fait);
     h.querySelectorAll('.mr-cell.highlight').forEach(function(c){c.classList.toggle('reached',fait>=tot)});
     var hint=document.getElementById('mr-hint');
-    if(hint)hint.textContent=(E.apex?'Jusqu’au payout Apex':'Jusqu’au payout n°'+C.n)+(C.B>0?', buffer compris':'')+' · sur le gain encore dans le compte';
+    if(hint)hint.textContent='Jusqu’au payout n°'+C.n+(C.B>0?', buffer compris':'')+' · sur le gain encore dans le compte';
   }else{tot=E.cible;fait=E.total;pct=E.pct;var hint2=document.getElementById('mr-hint');if(hint2)hint2.textContent='Recalcul automatique selon tes P&L saisis'}
   var rep=C&&C.B>0&&tot>0?C.B/tot*100:(C?null:50);
   v.innerHTML='<span class="cpt-mr-l"><b>'+Math.round(pct)+' %</b> fait'+(pct>=100?'':' · '+Math.round(100-pct)+' % à faire')+'</span>'

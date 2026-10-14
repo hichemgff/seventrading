@@ -10415,6 +10415,8 @@ html.v2 .pf2-gam.liste em{position:absolute;right:36px;top:50%;transform:transla
 .cpf-zone .cpx-tailles button:hover{color:#fff}
 .cpf-zone .cpx-tailles button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08));box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
 .cpf-zone .cpx-q{flex:1 1 180px;min-width:160px;height:38px}
+/* le champ prend toute la capsule (il gardait les 150 px de l'ancienne barre) */
+html .cpf-zone .cpx-q input{flex:1 1 0;min-width:0;width:auto}
 .cpf-zone .cpx-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--c-ink);
   background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border:1px solid rgba(255,255,255,.1);white-space:nowrap}
 .cpf-zone .cpx-b:hover{border-color:rgba(255,255,255,.2)}
@@ -22501,7 +22503,7 @@ html.v2 #account-page-host #modal-days>.day-card:first-child,html.v2 #account-pa
 html.v2 #account-page-host #modal-days>.day-card:last-child:not(.open),html.v2 #account-page-host #modal-days>.day-card:last-child:not(.open)>.dc-sum{border-bottom-left-radius:22px!important;border-bottom-right-radius:22px!important}
 html.v2 #account-page-host #modal-days>.day-card::before{content:none!important;display:none!important}
 /* le séparateur fin d'Apple, aligné sur le texte (après la page de calendrier) */
-html.v2 #account-page-host #modal-days>.day-card+.day-card::before{content:''!important;display:block!important;position:absolute!important;left:80px!important;right:0!important;top:0!important;bottom:auto!important;width:auto!important;height:1px!important;
+html.v2 #account-page-host #modal-days>.day-card+.day-card::before{content:''!important;display:block!important;position:absolute!important;left:84px!important;right:0!important;top:0!important;bottom:auto!important;width:auto!important;height:1px!important;
   background:rgba(84,84,88,.6)!important;transform:scaleY(.5);transform-origin:top;border-radius:0!important;opacity:1!important;pointer-events:none;z-index:1}
 html.v2 #account-page-host #modal-days>.day-card.open{background:rgba(255,255,255,.02)!important}
 html.v2 #account-page-host #modal-days>.fc-vide{padding:22px!important;text-align:center;color:rgba(235,235,245,.6)!important}
@@ -22510,7 +22512,7 @@ html.v2 #account-page-host #modal-days .day-card.cpt-eclaire{animation:cpd-eclai
 @keyframes cpd-eclaire{0%,30%{background-color:rgba(255,255,255,.08)}100%{}}
 /* une séance repliée : une ligne de liste — la page de calendrier, le titre et ce qu'elle porte, la petite courbe, la note, le P&L */
 html.v2 #account-page-host #modal-days .dc-sum.cpd-ds{display:grid!important;grid-template-columns:48px minmax(0,1fr) 96px 32px 128px 16px;align-items:center;gap:16px;min-height:76px;
-  padding:12px 18px 12px 16px!important;border-radius:0;overflow:hidden;background:none!important;transition:background .15s;cursor:pointer}
+  padding:12px 20px 12px 20px!important;border-radius:0;overflow:hidden;background:none!important;transition:background .15s;cursor:pointer}
 html.v2 #account-page-host #modal-days .dc-sum.cpd-ds:hover{background:rgba(255,255,255,.04)!important}
 html.v2 #account-page-host #modal-days .dc-sum.cpd-ds:active{background:rgba(255,255,255,.07)!important}
 html.v2 #account-page-host #modal-days .dc-sum.cpd-ds::after{display:none!important}
@@ -22549,12 +22551,12 @@ html.v2 #account-page-host #modal-days .day-card.open .cpd-ds .dc-ch{transform:r
   html.v2 #account-page-host #modal-days .dc-sum.cpd-ds .cpd-ds-c{display:none}
 }
 @media (max-width:860px){
-  html.v2 #account-page-host #modal-days .dc-sum.cpd-ds{grid-template-columns:44px minmax(0,1fr) auto 14px;gap:12px;padding:10px 14px 10px 12px!important;min-height:68px}
+  html.v2 #account-page-host #modal-days .dc-sum.cpd-ds{grid-template-columns:44px minmax(0,1fr) auto 14px;gap:12px;padding:10px 16px!important;min-height:68px}
   html.v2 #account-page-host #modal-days .dc-sum.cpd-ds .cpd-sc{display:none!important}
   html.v2 :is(#account-page-host #modal-days .cpd-ds-cal,#cpd#cpd#cpd#cpd#cpd){width:44px;height:48px}
   html.v2 :is(#account-page-host #modal-days .cpd-ds-cal,#cpd#cpd#cpd#cpd#cpd) b{font-size:19px}
   .cpd-ds-t>b{font-size:15px}
-  html.v2 #account-page-host #modal-days>.day-card+.day-card::before{left:68px!important}
+  html.v2 #account-page-host #modal-days>.day-card+.day-card::before{left:72px!important}
 }
 @media (max-width:520px){
   .cpd-ds-t .cpd-ds-st{display:none}
@@ -22723,6 +22725,8 @@ html.v2 #account-page-host .cfg-grid>.target-config>div:not(.cpd-tu):first-of-ty
 html.v2 #account-page-host .cfg-grid .target-config>.target-config-input,html.v2 #account-page-host .cfg-grid #modal-buffer-config>div:last-child{flex:0 0 260px!important;width:260px!important;max-width:46%}
 html.v2 #account-page-host .cfg-grid .target-config-input{height:38px!important;border-radius:10px!important;padding:0 12px!important;font-size:15px!important;color:#FFFFFF!important;text-align:right!important}
 html.v2 #account-page-host .cfg-grid select.target-config-input{text-align:left!important}
+/* une liste de choix à logo (la prop firm) garde la place du logo : le padding ci-dessus le faisait passer sur le texte */
+html.v2 #account-page-host .cfg-grid select.target-config-input.jd-sel-logo{padding-left:38px!important}
 html.v2 #account-page-host .cfg-grid #modal-buffer-config>div:last-child{display:flex;align-items:center;gap:8px}
 html.v2 #account-page-host .cfg-grid #modal-buffer-config>div:last-child input{flex:1 1 0;min-width:0;width:auto!important}
 html.v2 #account-page-host .cfg-grid #modal-buffer-config .target-config-label{color:#FFFFFF!important}
@@ -22945,6 +22949,21 @@ html.v2 #account-page-host .cpd .cpd-dd-ex{display:flex;align-items:flex-start;g
 .cpd-dd-ex .cpt-ic{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:rgba(235,235,245,.42)}
 /* les retraits : une liste d'Apple, une ligne par payout */
 .cpd-rt-lab{margin-top:20px}
+/* La règle de payout de la firme (comparateur), en liste des Réglages d'iOS : formule (à choisir si la firme en a
+   plusieurs), buffer, plafond du payout en cours, part du gain, objectif, minimum, fréquence. */
+html.v2 #account-page-host .cpd-rt .cpd-pr{margin-top:22px}
+html.v2 #account-page-host .cpd-pr .ap-gr-t em{font-style:normal;font-size:12px;color:rgba(235,235,245,.45)}
+html.v2 #account-page-host .cpd-pr .ap-li{min-height:50px}
+html.v2 #account-page-host .cpd-pr .ap-li-t>b{font-size:15px}
+html.v2 #account-page-host .cpd-pr .ap-li-t>em{font-size:12.5px}
+html.v2 #account-page-host .cpd-pr .ap-li-v{font-size:15px;font-weight:600;color:#FFFFFF}
+html.v2 #account-page-host .cpd-pr .ap-li-v select,html.v2 #account-page-host .cpd-pr .ap-li-v .jd-sel{max-width:220px}
+html.v2 #account-page-host .cpd-pr .ap-gr-p{margin:0}
+@media (max-width:560px){
+  html.v2 #account-page-host .cpd-pr .ap-li:has(select){flex-wrap:wrap;row-gap:8px}
+  html.v2 #account-page-host .cpd-pr .ap-li:has(select) .ap-li-v{flex:1 1 100%;padding-left:44px;white-space:normal}
+  html.v2 #account-page-host .cpd-pr .ap-li-v select,html.v2 #account-page-host .cpd-pr .ap-li-v .jd-sel{max-width:100%;width:100%}
+}
 html.v2 #account-page-host .cpd-rt .po-liste{display:flex;flex-direction:column;gap:0;margin-top:0!important;border-radius:16px;background:rgba(118,118,128,.12);overflow:hidden}
 html.v2 #account-page-host .cpd-rt .po-l{position:relative;display:grid!important;grid-template-columns:48px minmax(0,1fr) auto 30px;align-items:center;gap:14px;padding:10px 12px 10px 14px!important;border-radius:0;
   background:none!important;border:0!important;box-shadow:none!important}
@@ -23017,8 +23036,12 @@ html.v2 #account-page-host .cpd-rg .acc-rule-label{grid-area:l;font-size:16px!im
 html.v2 #account-page-host .cpd-rg .acc-rule-desc{grid-area:d;font-size:13px!important;line-height:1.35!important;color:rgba(235,235,245,.6)!important}
 html.v2 #account-page-host .cpd-rg .acc-rule-desc:empty::before{content:'Ajoute une précision';color:rgba(235,235,245,.3)}
 html.v2 #account-page-host .cpd-rg .acc-rule-value{grid-area:v;justify-self:end;max-width:220px;font-size:17px!important;font-weight:600!important;line-height:1.3!important;color:#FFFFFF!important;text-align:right;font-variant-numeric:tabular-nums}
+/* éditable d'un clic, comme une cellule de liste d'Apple : le léger fond épouse le texte (jamais une case sur toute la
+   ligne) et le focus n'a pas d'anneau — le curseur suffit */
+html.v2 #account-page-host .cpd-rg :is(.acc-rule-label,.acc-rule-desc){justify-self:start;max-width:100%}
 html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:hover{background:rgba(118,118,128,.2)}
-html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:focus{background:rgba(118,118,128,.24);box-shadow:0 0 0 2px rgba(255,255,255,.22)!important}
+html.v2 #account-page-host .cpd-rg .acc-rule [contenteditable]:focus{background:rgba(118,118,128,.24);box-shadow:none!important}
+html.v2 :is(#account-page-host .cpd-rg .acc-rule [contenteditable],#cpd#cpd#cpd#cpd#cpd):is(:focus,:focus-visible){outline:none!important}
 html.v2 :is(#account-page-host .cpd-rg .acc-rule-del,#cpd#cpd#cpd#cpd#cpd){grid-area:x;all:unset;box-sizing:border-box;position:static!important;grid-area:x;width:28px;height:28px;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
   color:rgba(235,235,245,.6)!important;background:rgba(118,118,128,.2)!important;border:0!important;box-shadow:none!important;opacity:0;transition:opacity .2s,color .2s,background .2s}
 html.v2 #account-page-host .cpd-rg .acc-rule-del .cpt-ic{width:12px;height:12px}
@@ -28573,9 +28596,10 @@ html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#a
 html.v2 :is(.view,.settings-overlay,.modal-overlay,.onb-overlay,.cpa-ov,#ap#ap#ap#ap) :is(input,textarea)::placeholder{color:rgba(235,235,245,.36)!important}
 /* les listes de choix maison (select.jd-sel) : le bouton menu d'iOS 26, une capsule de verre */
 html.v2 :is(select.jd-sel,#ap#ap#ap#ap){background-color:var(--ap-verre)!important;border-color:transparent!important;box-shadow:var(--ap-arete)!important;color:#FFFFFF!important}
-/* les recherches : la capsule de recherche d'Apple */
+/* les recherches : la capsule de recherche d'Apple ; le champ qu'elle contient reste transparent (cinq identifiants : la règle
+   des champs, plus haut, en compte quatre et ses :not() la faisaient passer devant — un rectangle gris dans la capsule) */
 html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap){background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important}
-html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap) input{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
+html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap#ap) input{background:transparent!important;box-shadow:none!important;border-color:transparent!important}
 html.v2 :is(.cm-q,.dc2-q,.cp-q,#ap#ap#ap#ap)>input{background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important}
 html.v2 :is(.cpt-q,.cpf-zone .cpf-search,.cm-q,.dc2-q,.cp-q,#ap#ap#ap#ap) svg{color:rgba(235,235,245,.6)!important}
 html.v2 :is(.cpt-q,.cpf-zone .cpf-search,#ap#ap#ap#ap):focus-within{box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}
@@ -30167,73 +30191,242 @@ function ddLigneCarte(acc){
     +'<span>Drawdown '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.type])+(E.type==='trailing'&&E.aSaisir?' · à saisir':'')+'</span>'
     +'<span><b>'+argentDD(E.room)+'</b> / '+argentDD(E.base)+'</span></div>';
 }
-/* Le buffer d'un compte financé, sur sa carte : même place, même taille. */
-/* Le cycle d'un compte financé ou live : d'abord le buffer, puis le prochain
-   payout, puis « payout disponible » ; après chaque retrait le solde redescend
-   et le cycle repart vers le payout suivant. Tout se lit sur le gain encore
-   dans le compte (solde − solde de départ), payouts déjà retirés déduits.
-   Buffer : seulement s'il est saisi sur le compte (acc.buffer ; choix de
-   l'utilisateur), sinon pas d'étape buffer ; Apex : son buffer et son palier
-   de payout. Payout visé : saisi (acc.payoutVise), sinon le dernier payout
-   retiré, sinon le buffer, sinon l'objectif du financé. */
-/* Le buffer d'un financé : celui saisi sur le compte (0 = aucun, choisi par le trader), sinon la règle de la firme
-   lue dans le comparateur (Take Profit Trader PRO : buffer = drawdown, 1 500 $ sur un 25K), sinon aucun. Une règle
-   ambiguë — plusieurs formules qui ne disent pas la même chose pour cette taille — ne compte pas ; un « objectif de
-   1er payout » n'est pas un buffer. */
-function bufferFirme(a){
-  let f=null,forms=null;
-  try{
-    if(a.cpf&&a.cpf.f&&typeof cpfFirme==='function'){
-      f=cpfFirme(a.cpf.f);
-      if(f&&a.cpf.type==='fin'){const p=(f.finances||[]).find(function(x){return x.id===a.cpf.p});if(p)forms=[p]}
-      else if(f&&a.cpf.p&&typeof wcfFinPour==='function'){const p=wcfFinPour(f,a.cpf.p);if(p)forms=[p]}
-    }
-    if(!f&&typeof cpfPfTrouver==='function')f=cpfPfTrouver(a.propFirm);
-  }catch(_){f=null}
-  if(!f)return 0;
-  forms=forms||(f.finances||[]);
-  const size=Number(a.size)||0, vus={};
-  forms.forEach(function(fm){(fm.tailles||[]).forEach(function(x){
-    if(!size||Number(x.t)!==size)return;
-    const t=String(x.buffer||'');
-    if(!/buffer|safety net|solde min/i.test(t)||/objectif/i.test(t))return;
-    vus[wcfBuffer(t,size)]=1;
-  })});
-  const k=Object.keys(vus).map(Number);
-  return k.length===1&&k[0]>0?k[0]:0;
+/* ── Le cycle d'un financé : buffer, payout n°N, payout disponible ──
+   Tout se lit sur le gain encore dans le compte (solde − solde de départ, payouts déjà retirés déduits) et sur la règle
+   de payout de la firme, lue dans le comparateur (payoutRegle) — choix de l'utilisateur après la remarque d'un client
+   sur « le calcul du P&L avec les buffers » :
+   · le buffer, la part du gain qui reste toujours dans le compte : Take Profit Trader PRO = le drawdown ; Apex = le
+     « safety net » (drawdown + 100 $, pour toute la vie du compte) ; Bulenox, Lucid, MFF, Funded Next, FFN, Phidias,
+     Tradeify… ; un buffer saisi sur le compte passe avant (0 = aucun, choisi) ;
+   · le plafond d'un payout (fixe, par n° de payout « $1,500 → $3,000 (P1-P6) », levé après le 3e…), la part du gain
+     (« max 50 % du profit »), le minimum d'une demande, l'objectif d'un payout (« Objectif 1er payout $1,500 »,
+     « $1,500 puis $1,000 » : compté depuis le dernier retrait) ;
+   · un compte live n'a pas de règle de la firme : le comparateur décrit le financé (chez Take Profit Trader, le PRO+
+     n'a pas de buffer) ; seul un buffer saisi compte.
+   Payout visé : saisi (acc.payoutVise), sinon le plafond de la firme pour ce n° de payout, sinon le dernier payout
+   retiré, sinon le buffer, sinon l'objectif du financé. Retirable : ce qui dépasse le buffer, dans la limite du plafond
+   et de la part du gain, une fois l'objectif et le minimum atteints. Après un retrait, le solde redescend et le cycle
+   repart vers le payout suivant. */
+function prNombre(s){return Number(String(s||'').replace(/[^\d.]/g,''))||0}
+/* Le buffer d'une taille du comparateur : « Safety net $26,100 » sur un 25K → 1 100 ; « Buffer = drawdown ($1,500) » →
+   1 500 ; « Buffer +$100 ($52,600 min) » sur un 50K → 2 600 ; « Solde min requis ($26,500) » → 1 500 ; « Aucun » → 0.
+   « Objectif 1er payout $1,500 » n'est pas un buffer (c'est l'objectif du 1er payout) ; « Buffer requis » sans montant :
+   la firme en demande un sans dire combien (inconnu). */
+function prBufLire(txt,size){
+  const s=String(txt||'').trim();
+  if(!s||/objectif/i.test(s)||!/buffer|safety|solde\s+min|minimum/i.test(s))return {v:0,inconnu:false};
+  const v=wcfBuffer(s,Number(size)||0);
+  return {v:v>0?v:0,inconnu:!(v>0)};
 }
-function bufferCompte(a){
+/* Le plafond d'un payout (le champ « cap » du comparateur) : des paliers par n° de payout, une échelle « $A → $B » dont
+   on ne connaît que les bouts, la part du gain, le minimum d'une demande, le nombre de payouts. */
+function prCapLire(txt){
+  const s=String(txt||'').trim(), R={txt:s,paliers:[],ech:null,leve:0,pct:0,min:0,nMax:0};
+  if(!s)return R;
+  let m;
+  if((m=/\bmin\.?\s*\$\s?([\d,]+)/i.exec(s))||(m=/\$\s?([\d,]+)\s*min\b/i.exec(s)))R.min=prNombre(m[1]);
+  if(!/avant\s+buffer/i.test(s)&&((m=/(\d+(?:[.,]\d+)?)\s*%\s*(?:du\s+)?profit/i.exec(s))||(m=/^\s*(\d+(?:[.,]\d+)?)\s*%\s*\/\s*cycle/i.exec(s))))
+    R.pct=Number(m[1].replace(',','.'))/100;
+  if((m=/max\.?\s*(\d+)\s*payouts?/i.exec(s)))R.nMax=+m[1];
+  // Sans plafond (« Daily (après buffer) », « Sans cap », « 60% avant buffer puis 100% », la phase CASH de Phidias).
+  if(/objectif\s+cash|sans\s+(?:cap|plafond)|avant\s+buffer|^\s*daily\b|illimit/i.test(s))return R;
+  // Ce qui n'est pas un plafond : le minimum, la variante « avec DLL ».
+  const t=s.replace(/\([^)]*avec\s+dll[^)]*\)/ig,' ').replace(/\bmin\.?\s*\$\s?[\d,]+/ig,' ').replace(/\$\s?[\d,]+\s*min\b/ig,' ');
+  const A='\\$\\s?([\\d,]+)', FL='\\s*(?:→|->)\\s*', RG='\\(\\s*P(\\d+)(?:\\s*-\\s*P?(\\d+))?\\s*\\)';
+  // « $1,500 → $3,000 (P1-P6) »
+  if((m=new RegExp(A+FL+A+'\\s*'+RG,'i').exec(t))){R.ech={lo:prNombre(m[1]),hi:prNombre(m[2]),de:+m[3],a:+(m[4]||m[3])};return R}
+  // « $1,000 (P1-6) », « $1,000 (P1-3) puis levé », « $1,000 (P1-3) → $1,200 », « $1,000 (P1) puis $1,500 »
+  if((m=new RegExp(A+'\\s*'+RG,'i').exec(t))){
+    const de=+m[2], a=+(m[3]||m[2]), suite=t.slice(m.index+m[0].length);
+    R.paliers.push({de:de,a:a,v:prNombre(m[1])});
+    let m2;
+    if(/^\s*puis\s+lev/i.test(suite))R.leve=a+1;
+    else if((m2=new RegExp('^\\s*(?:→|->|puis)\\s*'+A,'i').exec(suite)))R.paliers.push({de:a+1,a:Infinity,v:prNombre(m2[1])});
+    return R;
+  }
+  // « $1,000→$1,250 selon n° de payout », « $1,500 → $3,000 / cycle »
+  if((m=new RegExp(A+FL+A,'i').exec(t))){R.ech={lo:prNombre(m[1]),hi:prNombre(m[2]),de:1,a:0};return R}
+  // Un seul montant : « $1,500 / retrait », « $2,000 / cycle », « (max $750) », « $15,000 max (50% profit) »
+  if((m=new RegExp(A).exec(t)))R.paliers.push({de:1,a:Infinity,v:prNombre(m[1])});
+  return R;
+}
+/* Le plafond du payout n°n : {v (0 = aucun), lo, hi, approx}. Entre les deux bouts d'une échelle, le plafond vaut au
+   moins le dernier payout retiré (un plafond ne redescend pas d'un payout au suivant). */
+function prCapPour(C,n,der){
+  const o={v:0,lo:0,hi:0,approx:false};
+  if(!C)return o;
+  if(C.ech){
+    const e=C.ech;o.lo=e.lo;o.hi=e.hi;
+    if(n<=(e.de||1))o.v=e.lo;
+    else if(e.a&&n>=e.a)o.v=e.hi;
+    else{o.v=Math.max(e.lo,Math.min(e.hi,Number(der)||0));o.approx=true}
+    return o;
+  }
+  if(C.leve&&n>=C.leve)return o;
+  for(let i=0;i<C.paliers.length;i++){const p=C.paliers[i];if(n>=p.de&&n<=p.a){o.v=p.v;return o}}
+  if(C.paliers.length)o.v=C.paliers[C.paliers.length-1].v;   // au-delà du dernier palier : le dernier
+  return o;
+}
+/* L'objectif d'un payout : « Objectif 1er payout $1,500 » (Bulenox Fast Track), « Objectif profit ($1,500 P1 puis
+   $1,000) » (Tradeify Lightning), « target de retrait : $1,500 puis $1,000 » (Alpha Direct Qualified). */
+function prObjLire(buf,freq){
+  const o={obj1:0,objN:0}, s=String(buf||'')+' · '+String(freq||'');
+  let m;
+  if((m=/objectif\s+1er\s+payout\s*\$\s?([\d,]+)/i.exec(s)))o.obj1=prNombre(m[1]);
+  if((m=/objectif\s+profit\s*\(\s*\$\s?([\d,]+)\s*P1\s*puis\s*\$\s?([\d,]+)/i.exec(s))||(m=/target\s+de\s+retrait\s*:?\s*\$\s?([\d,]+)\s*puis\s*\$\s?([\d,]+)/i.exec(s))){
+    o.obj1=prNombre(m[1]);o.objN=prNombre(m[2]);
+  }
+  return o;
+}
+/* La firme d'un compte dans le comparateur, la taille d'une formule (deux tailles égales : celle du même drawdown, le
+   Builder de MFF a un 50K à 2 000 $ et un 50K à 1 500 $), les formules financées qui ont la taille du compte. */
+function prFirme(a){
+  let f=null;
+  try{
+    if(a&&a.cpf&&a.cpf.f&&typeof cpfFirme==='function')f=cpfFirme(a.cpf.f);
+    if(!f&&a&&typeof cpfPfTrouver==='function')f=cpfPfTrouver(a.propFirm);
+  }catch(_){f=null}
+  return f||null;
+}
+function prTaille(fm,size,dd){
+  const l=((fm&&fm.tailles)||[]).filter(function(x){return Number(x.t)===Number(size)});
+  if(l.length>1&&dd>0){const e=l.find(function(x){return Number(x.dd)===Number(dd)});if(e)return e}
+  return l[0]||null;
+}
+function prFormules(f,size){return ((f&&f.finances)||[]).filter(function(fm){return !!prTaille(fm,size)})}
+// Ce qu'une formule dit du payout pour cette taille (deux formules de même signature donnent le même cycle).
+function prSig(fm,size,dd){
+  const t=prTaille(fm,size,dd)||{}, o=prObjLire(t.buffer,t.frequence);
+  return [prBufLire(t.buffer,size).v,String(t.cap||'').trim(),o.obj1,o.objN].join('|');
+}
+/* La formule financée qui suit une évaluation : même identifiant, sinon la plus proche (préfixe commun, mots communs,
+   même type EOD / trailing), parmi celles qui ont la taille du compte et qui ne vont pas mieux à une autre évaluation de
+   la firme (le Master de Bulenox suit la Qualification ; son Fast Track et son Momentum ont leurs propres évaluations).
+   Deux tailles égales dans l'évaluation (le Builder de MFF : 50K à 1 500 $ ou à 2 000 $ de drawdown) : celle du même
+   drawdown. devine : le choix n'est pas sûr (égalité, ou ressemblance faible) et les formules ne disent pas la même chose
+   — Tradeify Select → Flex ou Daily, Topstep → XFA Standard ou Consistency : le trader confirme dans les Retraits. */
+function wcfFinChoix(f,evalId,size,dd){
+  let fins=(f&&f.finances)||[];
+  if(!fins.length)return {fm:null,devine:false};
+  if(size){const avec=fins.filter(function(p){return !!prTaille(p,size)});if(avec.length)fins=avec}
+  const ex=fins.find(function(p){return p.id===evalId});
+  if(ex)return {fm:ex,devine:false};
+  const score=function(ev,p){
+    const id=String(ev||''), mots=id.split('-'), m2=String(p.id).split('-');let s=0;
+    if(p.id.indexOf(id)===0||id.indexOf(p.id)===0)s+=3;
+    mots.forEach(function(w){if(w.length>2&&m2.indexOf(w)>=0)s+=1});
+    if(m2[m2.length-1]===mots[mots.length-1]&&/^(eod|trailing)$/.test(mots[mots.length-1]))s+=2;
+    return s;
+  };
+  const tous=fins, autres=((f&&f.evals)||[]).filter(function(e){return e.id!==evalId});
+  const libres=fins.filter(function(p){return !autres.some(function(e){return e.id===p.id||score(e.id,p)>score(evalId,p)})});
+  if(libres.length)fins=libres;
+  let best=-1, tete=[];
+  fins.forEach(function(p){const s=score(evalId,p);if(s>best){best=s;tete=[p]}else if(s===best)tete.push(p)});
+  const ev=((f&&f.evals)||[]).find(function(e){return e.id===evalId});
+  const deux=ev&&size?(ev.tailles||[]).filter(function(x){return Number(x.t)===Number(size)}).length>1:false;
+  if(tete.length>1&&deux&&dd>0){const d=tete.filter(function(p){const t=prTaille(p,size,dd);return t&&Number(t.dd)===Number(dd)});if(d.length)tete=d}
+  const sig0=size?prSig(tete[0],size,dd):'', autre=function(l){return !!size&&l.some(function(p){return prSig(p,size,dd)!==sig0})};
+  return {fm:tete[0],devine:(tete.length>1&&autre(tete))||(best<2&&autre(tous))};
+}
+function wcfFinPour(f,evalId,size,dd){return wcfFinChoix(f,evalId,size,dd).fm}
+/* La règle de payout d'un financé (voir plus haut). La formule : celle du compte (acc.cpf), sinon celle qui suit son
+   évaluation, sinon la seule de la firme pour cette taille, sinon ce que toutes les formules de la firme disent de la
+   même façon (le buffer d'un Apex 50K, quelle que soit la formule) ; le reste attend que le trader choisisse la sienne
+   (ambigu : la liste des formules, dans les Retraits de la fiche). o.finance : la règle du financé, même pour un live. */
+function payoutRegle(a,o){
+  o=o||{};
+  const R={live:!!(a&&a.live)&&!o.finance,f:null,fm:null,t:null,formule:'',devine:false,commun:false,ambigu:[],
+    B:0,bTxt:'',bInconnu:false,cap:null,capTxt:'',pct:0,min:0,nMax:0,obj1:0,objN:0,freq:''};
+  if(!a||R.live)return R;
+  const f=prFirme(a);
+  if(!f)return R;
+  R.f=f;
+  const size=Number(a.size)||0, dd=Number(a.drawdown)||0, fins=prFormules(f,size);
+  if(!fins.length)return R;
+  let fm=null;
+  const cf=a.cpf&&a.cpf.f===f.id?a.cpf:null;
+  if(cf&&cf.type==='fin'&&cf.p){fm=fins.find(function(x){return x.id===cf.p})||null;if(fm&&cf.devine)R.devine=true}
+  if(!fm&&cf&&cf.p&&cf.type!=='fin'){const ch=wcfFinChoix(f,cf.p,size,dd);fm=ch.fm;R.devine=ch.devine}
+  if(!fm&&fins.length===1)fm=fins[0];
+  if(!fm){
+    const sigs={};fins.forEach(function(x){sigs[prSig(x,size,dd)]=1});
+    if(Object.keys(sigs).length===1){fm=fins[0];R.commun=true}
+    else{
+      R.ambigu=fins;
+      // Ce que toutes les formules disent de la même façon reste valable.
+      const vals=function(fn){const v={};fins.forEach(function(x){v[fn(prTaille(x,size,dd)||{})]=1});const k=Object.keys(v);return k.length===1?k[0]:null};
+      const b=vals(function(t){return prBufLire(t.buffer,size).v});if(b!=null)R.B=Number(b);
+      const c=vals(function(t){return String(t.cap||'').trim()});if(c!=null){R.cap=prCapLire(c);R.capTxt=c;R.pct=R.cap.pct;R.min=R.cap.min;R.nMax=R.cap.nMax}
+      const ob=vals(function(t){const q=prObjLire(t.buffer,t.frequence);return q.obj1+'/'+q.objN});if(ob!=null){const q=ob.split('/');R.obj1=+q[0];R.objN=+q[1]}
+      return R;
+    }
+  }
+  const t=prTaille(fm,size,dd);
+  R.fm=fm;R.t=t;R.formule=R.commun?'':String(fm.nom||'');
+  const b=prBufLire(t.buffer,size);R.B=b.v;R.bInconnu=b.inconnu;R.bTxt=String(t.buffer||'').trim();
+  R.capTxt=String(t.cap||'').trim();R.cap=prCapLire(R.capTxt);R.pct=R.cap.pct;R.min=R.cap.min;R.nMax=R.cap.nMax;
+  const q=prObjLire(t.buffer,t.frequence);R.obj1=q.obj1;R.objN=q.objN;
+  R.freq=String(t.frequence||'').trim();
+  return R;
+}
+function bufferFirme(a){return payoutRegle(a).B}
+/* Le buffer d'un financé : saisi sur le compte (0 = aucun, choisi par le trader ; chez Apex, l'ancien champ apexBuffer),
+   sinon la règle de la firme, sinon aucun. */
+function bufferCompte(a,R){
   if(a&&typeof a.buffer==='number'&&a.buffer>=0)return {v:a.buffer,src:'saisi'};
-  const v=a?bufferFirme(a):0;
-  return {v:v,src:v>0?'firme':''};
+  if(a&&/apex/i.test(a.propFirm||'')&&typeof a.apexBuffer==='number'&&a.apexBuffer>0)return {v:a.apexBuffer,src:'saisi'};
+  R=R||payoutRegle(a);
+  return {v:R.B>0?R.B:0,src:R.B>0?'firme':''};
+}
+// Le profit fait depuis un payout : les séances datées d'après lui (null sans date).
+function prDepuis(pd,date){
+  const d0=String(date||'').slice(0,10);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d0))return null;
+  return ((pd&&pd.days)||[]).reduce(function(s,d){const k=String(d.date||'').slice(0,10);return s+(k>d0?(parseFloat(d.pl)||0):0)},0);
 }
 function fundedCycle(acc,pd,total){
   pd=pd||{days:[]};
   const size=Number(acc.size)||0;
   if(total==null)total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   const po=payoutsTotal(pd), solde=size+total-po, gain=solde-size;
-  const l=payoutsListe(pd);
-  const APX={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
-  const apex=/apex/i.test(acc.propFirm||'')&&(APX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
-  var B,P,bSrc=apex?'firme':'';
-  if(apex){
-    const def=APX[size]||{buffer:1100,payout:2100};
-    B=(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0)?acc.apexBuffer:def.buffer;
-    P=((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:def.payout)-B;
-  }else{
-    const BC=bufferCompte(acc);B=BC.v;bSrc=BC.src;
-    P=Number(acc.payoutVise)>0?Number(acc.payoutVise):(l.length?l[0].montant:0)||B||objectifGlobal(pd,'funded')||1000;
-  }
+  const l=payoutsListe(pd), n=l.length+1, der=l.length?l[0].montant:0;
+  const R=payoutRegle(acc), BC=bufferCompte(acc,R), B=BC.v, CAP=prCapPour(R.cap,n,der);
+  // Le payout visé.
+  let P, pSrc;
+  if(Number(acc.payoutVise)>0){P=Number(acc.payoutVise);pSrc='saisi'}
+  else if(/apex/i.test(acc.propFirm||'')&&acc.apexPayoutLocked&&Number(acc.apexPayout)>B){P=Number(acc.apexPayout)-B;pSrc='saisi'}
+  else if(CAP.v>0){P=CAP.v;pSrc='plafond'}
+  else{P=der||B||objectifGlobal(pd,'funded')||1000;pSrc=der?'dernier':B?'buffer':'objectif'}
+  if(R.min>0&&P<R.min)P=R.min;
   if(!(P>0))P=1000;
-  const n=l.length+1, libre=gain-B;
-  var r;
+  // L'objectif de ce payout : le 1er sur le gain, les suivants sur le profit fait depuis le dernier retrait.
+  const obj=n===1?R.obj1:R.objN;
+  let depuis=gain;
+  if(n>1&&obj>0){const dp=prDepuis(pd,l[0].date);depuis=dp==null?gain:dp}
+  // Le gain à atteindre pour retirer le payout visé : le buffer gardé, la part du gain, l'objectif.
+  let need=B+P;
+  if(R.pct>0)need=Math.max(need,P/R.pct);
+  if(obj>0)need=Math.max(need,gain-depuis+obj);
+  need=Math.round(need*100)/100;
+  // Ce qui peut sortir maintenant.
+  const dessus=Math.max(0,gain-B);
+  let ret=dessus, lim='';
+  if(CAP.v>0&&ret>CAP.v){ret=CAP.v;lim='plafond'}
+  if(R.pct>0&&ret>R.pct*Math.max(0,gain)){ret=Math.max(0,R.pct*gain);lim='part'}
+  if(obj>0&&depuis<obj){ret=0;lim='objectif'}
+  else if(R.min>0&&ret>0&&ret<R.min){ret=0;lim='minimum'}
+  ret=Math.round(ret*100)/100;
+  let r;
+  const base=obj>0?Math.max(B,gain-depuis):B;
   if(B>0&&gain<B)r={etape:'buffer',cible:size+B,reste:B-gain,pct:Math.max(0,gain)/B*100};
-  else if(libre<P)r={etape:'payout',cible:size+B+P,reste:P-libre,pct:Math.max(0,libre)/P*100};
-  else r={etape:'dispo',cible:size+B+P,reste:0,pct:100};
-  r.B=B;r.P=P;r.n=n;r.libre=Math.max(0,libre);r.gain=gain;r.solde=solde;r.po=po;r.apex=!!apex;r.bSrc=B>0?bSrc:'';
+  else if(gain<need)r={etape:'payout',cible:size+need,reste:need-gain,pct:Math.max(0,gain-base)/Math.max(.01,need-base)*100};
+  else r={etape:'dispo',cible:size+need,reste:0,pct:100};
+  r.B=B;r.P=P;r.n=n;r.libre=ret;r.dessus=dessus;r.gain=gain;r.solde=solde;r.po=po;r.apex=false;r.bSrc=B>0?BC.src:'';
+  r.R=R;r.capN=CAP;r.lim=lim;r.obj=obj;r.depuis=depuis;r.need=need;r.pSrc=pSrc;r.min=R.min;r.fini=R.nMax>0&&n>R.nMax;
   r.pct=Math.max(0,Math.min(100,r.pct));
-  // Sur toute la course buffer + payout (la barre Apex et son repère)
-  r.pctTout=B+P>0?Math.max(0,Math.min(100,gain/(B+P)*100)):0;
+  // Sur toute la course : du départ au payout visé.
+  r.pctTout=need>0?Math.max(0,Math.min(100,gain/need*100)):0;
   return r;
 }
 /* La ligne du bas du bloc d'objectif d'un financé : l'étape du cycle. */
@@ -30241,18 +30434,6 @@ function cycleLigneCarte(C){
   if(C.etape==='buffer')return '<div class="acc-target-meta acc-dd"><span>Étape 1 · buffer</span><span>'+(C.po>0?'Retirés <b>'+argentDD(C.po)+'</b>':'Puis payout <b>'+argentDD(C.P)+'</b>')+'</span></div>';
   if(C.etape==='payout')return '<div class="acc-target-meta acc-dd"><span>'+(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n+'</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
   return '<div class="acc-target-meta acc-dd up"><span>✓ Payout n°'+C.n+' dispo</span><span>Retirable <b>'+argentDD(C.libre)+'</b></span></div>';
-}
-function bufferLigneCarte(acc,pd,total){
-  const b=Number(acc.buffer)||0;
-  const solde=(Number(acc.size)||0)+total-payoutsTotal(pd);
-  if(!(b>0)){
-    const po=payoutsTotal(pd);
-    return po>0?'<div class="acc-target-meta acc-dd"><span>Payouts retirés</span><span><b>'+argentDD(po)+'</b></span></div>':'';
-  }
-  const libre=solde-(Number(acc.size)||0)-b;
-  return '<div class="acc-target-meta acc-dd '+(libre>0?'up':'')+'">'
-    +'<span>Buffer '+argentDD(b)+(libre>=0?' ✓':'')+'</span>'
-    +'<span>'+(libre>0?'Retirable <b>'+argentDD(libre)+'</b>':'Encore <b>'+argentDD(-libre)+'</b>')+'</span></div>';
 }
 /* ── La fiche : le panneau du drawdown (challenge) ── */
 function ddPanneauHTML(nom){
@@ -30327,9 +30508,11 @@ function retraitsPanneauHTML(nom){
   const pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
   const total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   const po=payoutsTotal(pd), solde=size+total-po;
-  // Le retirable se lit sur le même buffer que le cycle (Apex : son palier ; sinon la règle de la firme, même sans buffer saisi).
+  // Le retirable est celui du cycle : au-dessus du buffer (saisi, sinon la règle de la firme), dans la limite du plafond
+  // et de la part du gain de la firme, une fois l'objectif et le minimum atteints.
   const C0=fundedCycle(acc,pd,total), bc=C0.B, b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):'');
-  const libre=solde-size-bc;
+  const libre=C0.libre>0?C0.libre:-(bc>0&&C0.gain<bc?bc-C0.gain:C0.lim==='objectif'?Math.max(0,C0.obj-C0.depuis):C0.lim==='minimum'?Math.max(0,C0.min-C0.dessus):0);
+  const rg=C0.R||{}, regleTxt=rg.live?'compte live : pas de règle de la firme':rg.f?(rg.f.nom+(rg.formule?' · '+rg.formule:'')+(C0.lim==='plafond'?' · plafond '+argentDD(C0.capN.v):C0.lim==='part'?' · '+Math.round(rg.pct*100)+' % du gain':'')):'';
   const n=payoutsListe(pd).length, deb=soldeSortiesTotal(pd), poP=po-deb;
   const cell=function(lbl,val,cls,sub){return '<div class="dd-c '+(cls||'')+'"><div class="dd-l">'+lbl+'</div><div class="dd-v">'+val+'</div>'+(sub?'<div class="dd-s">'+sub+'</div>':'')+'</div>'};
   return '<div class="dd-pan">'
@@ -30340,7 +30523,7 @@ function retraitsPanneauHTML(nom){
     +'<div class="dd-g">'
       +cell('Solde',argentDD(solde),'',po?('après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':'')):'aucun payout retiré')
       +cell('Payouts retirés',argentDD(poP),'',n?(n+' payout'+(n>1?'s':'')):'Signale-les sur la séance')
-      +cell(libre>0?'Retirable':'Avant de pouvoir retirer',argentDD(Math.abs(libre)),'fort '+(libre>0?'up':''),bc>0?('buffer de '+argentDD(bc)+' à garder'+(C0.bSrc==='firme'?' · règle de la firme':'')):'pas de buffer')
+      +cell(libre>0?'Retirable':'Avant de pouvoir retirer',argentDD(Math.abs(libre)),'fort '+(libre>0?'up':''),(bc>0?('buffer de '+argentDD(bc)+' à garder'+(C0.bSrc==='firme'?' · règle de la firme':'')):'pas de buffer')+(regleTxt?' · '+esc(regleTxt):''))
     +'</div>'
     +(function(){
       const l=payoutsListe(pd);
@@ -30425,12 +30608,13 @@ function markChallengePassed(nom){
       .then(function(r){if(r)validerChallenge({nom:nom,live:false,buffer:0,activation:lireMontant(r&&r.activation)})});
     return;
   }
-  valEtat={nom:nom,type:'funded',buffer:false,montant:'',activation:act>0?String(act):'',actAide:activationAide(a,act)};
+  valEtat={nom:nom,type:'funded',buffer:false,montant:'',regle:0,activation:act>0?String(act):'',actAide:activationAide(a,act)};
   try{
-    const f=a.cpf&&a.cpf.f?cpfFirme(a.cpf.f):null, fin=f?wcfFinPour(f,a.cpf.p):null;
-    const tf=fin?(fin.tailles||[]).find(function(x){return Number(x.t)===Number(a.size)}):null;
-    const b=tf?wcfBuffer(tf.buffer,Number(a.size)):0;
-    if(b>0){valEtat.buffer=true;valEtat.montant=String(b)}
+    // Le buffer du financé qui suit (la règle de la firme) ; un live ne l'a pas (valChoisir le retire).
+    const f=a.cpf&&a.cpf.f?cpfFirme(a.cpf.f):null, fin=f?wcfFinPour(f,a.cpf.p,Number(a.size)||0,Number(a.drawdown)||0):null;
+    const tf=fin?prTaille(fin,Number(a.size)||0,Number(a.drawdown)||0):null;
+    const b=tf?prBufLire(tf.buffer,Number(a.size)).v:0;
+    if(b>0){valEtat.buffer=true;valEtat.montant=String(b);valEtat.regle=b}
   }catch(_){}
   valRendre();
   document.getElementById('val-overlay').classList.add('active');
@@ -30467,6 +30651,12 @@ function valChoisir(g,v){
   const c=document.getElementById('val-montant');
   if(c)valEtat.montant=c.value;
   valEtat[g]=v;
+  // La règle de la firme décrit le financé : en Live, le buffer prérempli s'efface (le PRO+ de Take Profit Trader n'en a
+  // pas) ; de retour en Financé, il revient.
+  if(g==='type'&&valEtat.regle>0){
+    if(v==='live'&&Number(valEtat.montant)===valEtat.regle){valEtat.buffer=false;valEtat.montant=''}
+    else if(v!=='live'&&!valEtat.buffer&&!valEtat.montant){valEtat.buffer=true;valEtat.montant=String(valEtat.regle)}
+  }
   valRendre();
 }
 function valFermer(){document.getElementById('val-overlay').classList.remove('active');valEtat=null}
@@ -30706,6 +30896,34 @@ function migrTptLive(d,email){
   console.log('Take Profit Trader → Live :',n);
   return true;
 }
+/* Une fois pour chaque membre (data.migrations.bufferRegle) : la règle de payout de la firme se lit désormais en direct
+   dans le comparateur (fundedCycle). Le buffer que la création ou la validation recopiait sur un financé, quand il redit
+   cette règle, s'efface : il suivra le comparateur ; sur un live, la règle du financé ne vaut pas (le PRO+ de Take Profit
+   Trader n'a pas de buffer). « Objectif 1er payout $1,500 » (Bulenox Fast Track), recopié comme un buffer, s'efface aussi.
+   Un buffer différent, saisi par le trader, reste. */
+function migrBufferRegle(d){
+  if(!d)return false;
+  if(!d.migrations||typeof d.migrations!=='object')d.migrations={};
+  if(d.migrations.bufferRegle)return false;
+  var n=0;
+  Object.values(d.accounts||{}).forEach(function(a){
+    if(!a||(a.phase||'challenge')!=='funded')return;
+    var Rf=null;try{Rf=payoutRegle(a,{finance:true})}catch(_){Rf=null}
+    if(!Rf)return;
+    var size=Number(a.size)||0, t=Rf.t, ancien=t?wcfBuffer(t.buffer,size):0;
+    var recopie=function(v){
+      if(!(typeof v==='number'&&v>0))return false;
+      if(Rf.B>0&&Math.abs(v-Rf.B)<.5)return true;
+      return !!(a.cpf&&t&&ancien>0&&prBufLire(t.buffer,size).v===0&&Math.abs(v-ancien)<.5);
+    };
+    var touche=false;
+    if(recopie(a.buffer)){delete a.buffer;touche=true}
+    if(recopie(a.apexBuffer)){delete a.apexBuffer;if(!a.apexPayoutLocked)delete a.apexPayout;touche=true}
+    if(touche)n++;
+  });
+  d.migrations.bufferRegle=new Date().toISOString().slice(0,10)+' · '+n+' compte'+(n>1?'s':'');
+  return true;
+}
 async function enterApp(user){
   currentUser=user;
   // Start boot intro immediately (audio unlocked by the LOGIN click gesture)
@@ -30720,6 +30938,7 @@ async function enterApp(user){
   try{if(cptaVersComptes(userDataCache))saveUserData(userDataCache)}catch(e){console.error('cptaVersComptes:',e)}
   // Ponctuel, à la demande : les comptes financés Take Profit Trader de Hichem passent en Live.
   try{if(migrTptLive(userDataCache,user.email))saveUserData(userDataCache)}catch(e){console.error('migrTptLive:',e)}
+  try{if(migrBufferRegle(userDataCache))saveUserData(userDataCache)}catch(e){console.error('migrBufferRegle:',e)}
   // Inscrit avec Google : le prénom et le nom du compte Google remplissent un profil encore vide.
   if(user.displayName&&!(userDataCache.profil&&(userDataCache.profil.prenom||userDataCache.profil.nom))){
     const mots=String(user.displayName).trim().split(/\s+/);
@@ -31602,15 +31821,10 @@ function carteCompte(name,data){
     const passedActions=isPassed?`
       <div class="acc-act2">${payoutBtn}<button onclick="event.stopPropagation();undoChallengePassed('${nj}')" style="margin-top:8px;width:100%;background:transparent;border:1px solid var(--hud-border);color:var(--muted);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.borderColor='var(--cyan)';this.style.color='var(--cyan)'" onmouseout="this.style.borderColor='var(--hud-border)';this.style.color='var(--muted)'">↻ ANNULER LA VALIDATION</button></div>
       <button onclick="event.stopPropagation();deletePassedChallenge('${nj}')" style="margin-top:6px;width:100%;background:transparent;border:1px solid rgba(255,48,64,0.4);color:var(--red);font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1.5px;padding:6px;cursor:pointer;border-radius:2px;text-transform:uppercase;transition:all .2s" onmouseover="this.style.background='var(--red)';this.style.color='var(--bg)'" onmouseout="this.style.background='transparent';this.style.color='var(--red)'">✗ SUPPRIMER DÉFINITIVEMENT</button>`:'';
-    // Apex funded — buffer + payout dual targets
-    const APEX_TARGETS = {
-      25000:  { buffer: 1100, payout: 2100 },
-      50000:  { buffer: 1600, payout: 2600 },
-      100000: { buffer: 2100, payout: 3100 },
-      150000: { buffer: 5100, payout: 6100 }
-    };
-    const isApex = (acc.propFirm||'').toLowerCase().includes('apex');
-    const isApexFunded = isApex && currentPhase==='funded' && (APEX_TARGETS[size] || (typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
+    // Apex suit le cycle de tous les financés, avec la règle de la firme lue dans le comparateur (son safety net, son
+    // plafond par payout) : plus de tableau à part, il était faux (un 50K y gardait 1 600 $ au lieu de 2 100 $).
+    const APEX_TARGETS = {};
+    const isApexFunded = false;
     let phaseTarget, targetBal, remaining, progressPct, remainingPct, reachedClass;
     let bufferAmt = 0, payoutAmt = 0, bufferPct = 0, payoutPct = 0, bufferReached = false, payoutReached = false;
     if (isApexFunded) {
@@ -31817,25 +32031,6 @@ function wcfBuffer(txt,size){
   return n[n.length-1];
 }
 function wcfClip(s){const m=/(\d+)\s*mini/i.exec(String(s||''));return m?Number(m[1]):0}
-/* La formule financée qui suit une évaluation : même identifiant, sinon la
-   plus proche (préfixe commun, mots communs, même type EOD / trailing). */
-function wcfFinPour(f,evalId){
-  const fins=(f&&f.finances)||[];
-  if(!fins.length)return null;
-  const ex=fins.find(function(p){return p.id===evalId});
-  if(ex)return ex;
-  const mots=String(evalId||'').split('-');
-  var best=fins[0], score=-1;
-  fins.forEach(function(p){
-    const m2=String(p.id).split('-');
-    var s=0;
-    if(p.id.indexOf(evalId)===0||evalId.indexOf(p.id)===0)s+=3;
-    mots.forEach(function(w){if(w.length>2&&m2.indexOf(w)>=0)s+=1});
-    if(m2[m2.length-1]===mots[mots.length-1]&&/^(eod|trailing)$/.test(mots[mots.length-1]))s+=2;
-    if(s>score){score=s;best=p}
-  });
-  return best;
-}
 /* Ce qu'une taille du comparateur donne au compte, pour la phase choisie. */
 function wcfReglages(f,p,t,type){
   const size=Number(t.t)||0, R={size:size,firm:f.nom,ddType:wcfDdType(t.ddType),dd:Number(t.dd)||0,regles:[]};
@@ -31848,7 +32043,9 @@ function wcfReglages(f,p,t,type){
     if(Number(t.constance)>0&&Number(t.constance)<100)R.regles.push({label:'CONSTANCE',value:t.constance+' %',desc:'part max d\'une séance dans le profit'});
   }else{
     R.dll=/^oui/i.test(String(t.dll||''))?wcfMontant(t.dll):0;
-    R.buffer=wcfBuffer(t.buffer,size);
+    // « Objectif 1er payout $1,500 » n'est pas un buffer : l'objectif du 1er payout (prObjLire).
+    R.buffer=prBufLire(t.buffer,size).v;
+    R.obj1=prObjLire(t.buffer,t.frequence).obj1;
     const ev=((f.evals||[]).find(function(e){return e.id===p.id})||{}).tailles;
     const te=(ev||[]).find(function(x){return Number(x.t)===size});
     R.clip=wcfClip(t.sizing)||(te?wcfClip(te.sizing):0);
@@ -31896,6 +32093,7 @@ function wcfHTML(){
       +lig('Perte max par jour',R.dll?'$'+R.dll.toLocaleString('en-US'):'aucune')
       +(R.clip?lig('Contrats max',R.clip+' minis'):'')
       +(R.buffer!=null?lig('Buffer avant retrait',R.buffer?'$'+R.buffer.toLocaleString('en-US'):'aucun'):'')
+      +(R.obj1?lig('Objectif du 1er payout','$'+R.obj1.toLocaleString('en-US')):'')
       +R.regles.map(function(r){return lig(r.label.charAt(0)+r.label.slice(1).toLowerCase(),esc(r.value)+(r.label==='PAYOUT'?' · '+esc(r.desc):''))}).join('')
       +(R.prix!=null?lig('Prix',(typeof cpfUSD==='function'?cpfUSD(R.prix):'$'+R.prix)+(R.code?' avec le code '+esc(R.code):'')):'')
       +'<div class="wcf-recap-n">Tout est prérempli : tu pourras encore ajuster chaque valeur aux étapes suivantes.</div>'
@@ -31922,7 +32120,9 @@ function wcfChoisir(k,v){
     wizState.dll=R.dll||0;
     wizState.ddType=R.ddType;
     if(R.clip)wizState.clip=R.clip;
-    wizState.buffer=R.buffer||0;
+    // Le buffer de la firme (règle du financé, suivie en direct par fundedCycle) : un live ne l'a pas.
+    wizState.bufRegle=wcfType()==='fin'?(R.buffer||0):0;
+    wizState.buffer=wizState.type==='live'?0:wizState.bufRegle;
     wizState.prix=R.prix;
     wizState.achat=R.prix!=null&&R.prix>0;
     wizState.regles=R.regles;
@@ -32175,7 +32375,9 @@ function createAccountFromWizard(){
     // Créé depuis le comparateur : la formule, son buffer et ses règles.
     if(wizState.cpfRef){
       acc.cpf=Object.assign({},wizState.cpfRef);
-      if(phase==='funded'&&wizState.buffer>0)acc.buffer=wizState.buffer;
+      // Le buffer de la firme suit le comparateur : seul un buffer différent (ou 0, choisi) est gardé sur le compte.
+      const bs=Number(wizState.buffer)||0, br=Number(wizState.bufRegle)||0;
+      if(phase==='funded'&&(wizState.type==='live'?bs>0&&Math.abs(bs-br)>=.5:Math.abs(bs-br)>=.5))acc.buffer=bs;
       acc.rules[1].desc='perte totale tolérée · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[acc.ddType]||'EOD');
       if(!(wizState.dll>0))acc.rules[2]={label:'DAILY LOSS LIMIT',value:'Aucune',desc:'pas de perte max par jour',kind:'danger'};
       (wizState.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})});
@@ -32269,27 +32471,31 @@ function validerChallenge(o){
     challenge:{target:challengeAcc.challenge.target,days:[]},
     funded:{target:fundedTarget,phaseTotal:objectifFundedDefaut(challengeAcc.size||TAILLE_DEFAUT),days:[]}
   };
-  // Créé depuis le comparateur : la formule financée correspondante donne
-  // drawdown, perte journalière et buffer (sauf buffer saisi à la validation).
+  // Créé depuis le comparateur : la formule financée correspondante donne drawdown, perte journalière et la règle de
+  // payout (buffer, plafond…), lue en direct par fundedCycle : elle n'est pas recopiée sur le compte. Plusieurs formules
+  // possibles (Tradeify Select → Flex ou Daily) : la plus proche, marquée « devinée », à confirmer dans les Retraits.
   const cfF=challengeAcc.cpf&&challengeAcc.cpf.f&&typeof cpfFirme==='function'?cpfFirme(challengeAcc.cpf.f):null;
-  const fin=cfF?wcfFinPour(cfF,challengeAcc.cpf.p):null;
-  const tf=fin?(fin.tailles||[]).find(function(x){return Number(x.t)===Number(challengeAcc.size)}):null;
+  const choix=cfF?wcfFinChoix(cfF,challengeAcc.cpf.p,Number(challengeAcc.size)||0,Number(challengeAcc.drawdown)||0):{fm:null};
+  const fin=choix.fm;
+  const tf=fin?prTaille(fin,Number(challengeAcc.size)||0,Number(challengeAcc.drawdown)||0):null;
   if(tf){
     const R=wcfReglages(cfF,fin,tf,'fin'), A=data.accounts[fundedName];
     A.cpf={f:cfF.id,p:fin.id,t:Number(tf.t),type:'fin',formule:fin.nom};
+    if(choix.devine)A.cpf.devine=true;
     if(R.dd)A.drawdown=R.dd;
     A.ddType=R.ddType;
     A.dailyLoss=R.dll||0;
     if(R.clip)A.clipSize=R.clip;
-    if(!(o.buffer>0)&&R.buffer>0)o.buffer=R.buffer;
     A.rules=[{label:'CLIP SIZE',value:String(A.clipSize||3),desc:'contrats max par trade',kind:'clip'},
       {label:'DRAWDOWN',value:'$'+Math.round(A.drawdown||0).toLocaleString('en-US'),desc:'perte totale tolérée · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[A.ddType]),kind:'danger'},
       {label:'DAILY LOSS LIMIT',value:R.dll?'$'+R.dll.toLocaleString('en-US'):'Aucune',desc:R.dll?'stop trading si atteint':'pas de perte max par jour',kind:'danger'}]
       .concat(R.regles.map(function(r){return {label:r.label,value:r.value,desc:r.desc||'',kind:''}}));
   }
+  // Un buffer saisi à la validation : gardé sur le compte, sauf s'il redit la règle de la firme (elle suit le comparateur).
+  // Un live n'a pas la règle du financé : son buffer saisi compte.
   if(o.buffer>0){
-    data.accounts[fundedName].buffer=o.buffer;
-    if(String(challengeAcc.propFirm||'').toLowerCase().indexOf('apex')>=0)data.accounts[fundedName].apexBuffer=o.buffer;
+    const A=data.accounts[fundedName], regle=payoutRegle(A).B;
+    if(A.live||Math.abs(o.buffer-regle)>=.5)A.buffer=o.buffer;
   }
   // Les frais d'activation du financé, s'il y en a, rejoignent les dépenses.
   if(o.activation>0){
@@ -32488,10 +32694,9 @@ function openModal(accName){
     const showBuffer=isApex && currentPhase==='funded';
     bufferConfig.style.display=showBuffer?'flex':'none';
     if(showBuffer){
-      const APEX_DEFAULTS={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
-      const def=APEX_DEFAULTS[acc.size]||{buffer:1100,payout:2100};
-      const buf=(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0)?acc.apexBuffer:def.buffer;
-      const pay=(typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:def.payout;
+      // Le buffer et le payout du cycle (la règle d'Apex dans le comparateur, sauf valeurs saisies).
+      const C=fundedCycle(acc,acc.funded||{days:[]});
+      const buf=Math.round(C.B), pay=Math.round(C.B+C.P);
       document.getElementById('modal-buffer').value=buf;
       document.getElementById('modal-payout').value=pay;
     }
@@ -56598,7 +56803,7 @@ function a2Donnees(data){
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?(cyc.apex?cyc.pctTout:cyc.pct):(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};
@@ -81030,11 +81235,9 @@ function cptEtat(name,data,ph){
     nom:nomCompte(a),firme:(a.propFirm&&a.propFirm!=='—')?String(a.propFirm):''};
   var C=null;
   if(ph==='funded'){
-    C=fundedCycle(a,pd,total);E.cyc=C;E.apex=!!C.apex;
-    if(C.apex){
-      E.cible=C.B+C.P;E.cibleBal=size+C.B+C.P;E.pct=C.pctTout;E.bufOk=C.gain>=C.B;E.payOk=C.gain>=C.B+C.P;
-      E.reste=E.bufOk?Math.max(0,C.B+C.P-C.gain):Math.max(0,C.B-C.gain);
-    }else{E.cible=C.cible-size;E.cibleBal=C.cible;E.pct=C.pct;E.reste=C.reste}
+    // Le cycle et la règle de payout de la firme (comparateur) : Apex compris, comme les autres firmes.
+    C=fundedCycle(a,pd,total);E.cyc=C;E.apex=false;
+    E.cible=C.cible-size;E.cibleBal=C.cible;E.pct=C.pct;E.reste=C.reste;
     E.fait=C.etape==='dispo';
   }else{
     E.cible=objectifGlobal(pd,'challenge');E.cibleBal=size+E.cible;E.reste=Math.max(0,E.cible-total);
@@ -81044,9 +81247,9 @@ function cptEtat(name,data,ph){
   // Le mode boss : la dernière ligne droite, de 50 % à l'objectif (jamais au-delà), en dollars.
   if(st==='active'&&E.pct>=50&&E.pct<100){
     E.boss=E.pct>=90?3:E.pct>=75?2:1;
-    E.bossBut=C&&!E.apex?(C.etape==='buffer'?'Buffer':'Payout'):(E.apex?(E.bufOk?'Payout':'Buffer'):'Objectif');
-    E.bossReste=E.apex?(E.bufOk?C.B+C.P-C.gain:C.B-C.gain):E.reste;
-    var cib=E.apex?C.B+C.P:E.cible, ds=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)});
+    E.bossBut=C?(C.etape==='buffer'?'Buffer':'Payout'):'Objectif';
+    E.bossReste=E.reste;
+    var cib=E.cible, ds=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)});
     var v=ds.length?parseFloat(ds[ds.length-1].pl)||0:0;
     E.coup=v>0&&cib>0?Math.min(E.pct,v/cib*100):0;
   }
@@ -81079,7 +81282,6 @@ function cptSousCadran(E){
   if(E.st==='blown')return 'Compte cramé';
   var C=E.cyc;
   if(C){
-    if(E.apex)return E.payOk?'✓ Payout prêt':Math.round(E.pct)+' % '+(E.bufOk?'vers le payout':'vers le buffer');
     if(C.etape==='dispo')return '✓ Payout n°'+C.n+' prêt';
     return Math.round(E.pct)+' % '+(C.etape==='buffer'?'du buffer':'du payout n°'+C.n);
   }
@@ -81096,7 +81298,6 @@ function cptMedailleMot(E){
   if(E.st==='blown')return 'cramé';
   var C=E.cyc;
   if(C){
-    if(E.apex)return E.payOk?'payout prêt':E.bufOk?'vers le payout':'vers le buffer';
     if(C.etape==='dispo')return 'payout prêt';
     return C.etape==='buffer'?'buffer':'payout n°'+C.n;
   }
@@ -81135,7 +81336,7 @@ function cptBandeHTML(E){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
   }else if(E.cyc&&E.fait){
-    cls='e-pret';b=cptBadge(E.apex?'Payout disponible':'Payout n°'+E.cyc.n+' disponible');
+    cls='e-pret';b=cptBadge('Payout n°'+E.cyc.n+' disponible');
     fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';
   }else if(!E.cyc&&E.fait){
     cls='e-pret';b=cptBadge('Objectif atteint','pos');d='valide le challenge';
@@ -81163,6 +81364,17 @@ function cptDuree(E){
   return j==null?'—':(j<1?'1 j':j+' j');
 }
 function cptKsHTML(E){return '<div class="cpt-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'}
+// Sous le retirable : la règle de la firme qui le limite (son plafond, la part du gain, l'objectif du payout, le minimum
+// d'une demande), sinon l'étape. court : la carte (une colonne étroite).
+function cptRetSous(E,court){
+  var C=E.cyc;if(!C)return '';
+  if(C.lim==='plafond')return 'plafond '+cptM(C.capN.v);
+  if(C.lim==='part')return Math.round((C.R.pct||0)*100)+' % du gain';
+  if(C.lim==='objectif')return 'objectif '+cptM(C.obj)+(court||C.n<2?'':' depuis le payout n°'+(C.n-1));
+  if(C.lim==='minimum')return 'minimum '+cptM(C.min);
+  if(court)return E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant');
+  return C.B>0?'au-delà du buffer':'maintenant';
+}
 function cptKsCellules(E){
   var k=[], C=E.cyc;
   if(C){
@@ -81170,14 +81382,10 @@ function cptKsCellules(E){
       k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':''));
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
-    }else if(E.apex){
-      k.push(cptKHTML('Buffer'+(E.bufOk?' ✓':''),cptM(E.size+C.B),'+'+cptM(C.B)));
-      k.push(cptKHTML('Payout'+(E.payOk?' ✓':''),cptM(E.cibleBal),'+'+cptM(C.B+C.P)));
-      k.push(cptKHTML('Reste',E.payOk?'✓ Dispo':cptM(E.reste),E.payOk?'':(E.bufOk?'vers le payout':'vers le buffer')));
     }else{
       k.push(cptKHTML(C.etape==='buffer'?'Buffer':'Payout n°'+C.n,cptM(E.cibleBal),'+'+cptM(E.cible)));
       k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout')));
-      k.push(cptKHTML('Retirable',cptM(C.libre),E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant'),C.libre>0?'v':''));
+      k.push(cptKHTML('Retirable',cptM(C.libre),cptRetSous(E,true),C.libre>0?'v':''));
     }
   }else{
     k.push(cptKHTML('Objectif',E.cible>0?cptM(E.cibleBal):'—',E.cible>0?'+'+cptM(E.cible):'à fixer dans la fiche'));
@@ -81205,9 +81413,6 @@ function cptLigneHTML(E){
   }else if(E.st==='blown'){
     g='Tombé après '+E.nSe+' séance'+(E.nSe>1?'s':'');
     d=E.a.blownReason?'<span class="cpt-raison">« '+cptE(String(E.a.blownReason).slice(0,80))+' »</span>':'';
-  }else if(C&&E.apex){
-    g=E.payOk?'✓ Payout dispo':(E.bufOk?'✓ Buffer atteint · '+Math.round(Math.max(0,(C.gain-C.B)/(C.P||1)*100))+' % vers payout':'Buffer dans <b>'+cptM(Math.max(0,C.B-C.gain))+'</b>');
-    d=ret(C.libre);
   }else if(C){
     if(C.etape==='buffer'){g='Étape 1 · buffer';d=C.po>0?'Retirés <b>'+cptM(C.po)+'</b>':'Puis payout <b>'+cptM(C.P)+'</b>'}
     else if(C.etape==='payout'){g=(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n;d=ret(C.libre)}
@@ -81292,7 +81497,7 @@ function cptCourbeHTML(E,W,H){
   // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
   var C=E.cyc, cb=null, lab='';
   if(C){
-    var buf=E.apex?!E.bufOk:C.etape==='buffer';
+    var buf=C.etape==='buffer';
     cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer':'Payout n°'+C.n;
   }else if(E.cible>0){cb=E.cible;lab='Objectif'}
   if(!(cb>0)){cb=null;lab=''}
@@ -81828,7 +82033,7 @@ function cptLigneTabHTML(E,lk){
   // l'état en pastille d'Apple : le texte en vert pour Validé, Payé, l'objectif atteint ; en rouge pour Cramé
   var etat=E.st==='passed'?['Validé','pos']:E.st==='blown'?['Cramé','neg']:E.boss?['Mode boss','']:E.fait?(C?['Payout prêt','']:['Atteint','pos']):(C&&E.nPay?['Payé ×'+E.nPay,'pos']:['En cours','']);
   var reste=E.st!=='active'?(E.st==='passed'?(E.enfant?'Financé créé':'—'):'—')
-    :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':cptM(E.reste)+' · '+(E.apex?(E.bufOk?'payout':'buffer'):(C.etape==='buffer'?'buffer':'payout n°'+C.n)))
+    :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':cptM(E.reste)+' · '+(C.etape==='buffer'?'buffer':'payout n°'+C.n))
     :(E.fait?'✓ À valider':(E.cible>0?cptM(E.reste)+' avant l’objectif':'—'));
   // l'avancement : la piste d'Apple, la part faite en vert (un compte cramé : en gris)
   var p=E.st==='passed'?100:E.pct;
@@ -81956,13 +82161,13 @@ function cptParcoursHTML(E){
   var C=E.cyc, N=[], f=E.pct;
   if(C){
     if(C.B>0){
-      var T=C.B+C.P, b=T>0?C.B/T*100:0;
+      var T=C.need, b=T>0?C.B/T*100:0;
       f=T>0?Math.max(0,Math.min(100,C.gain/T*100)):0;
       N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:b,l:'Buffer',v:'+'+cptM(C.B),ok:C.gain>=C.B},
-        {at:100,l:E.apex?'Payout':'Payout n°'+C.n,v:'+'+cptM(T),ok:C.gain>=T}];
+        {at:100,l:'Payout n°'+C.n,v:'+'+cptM(T),ok:C.gain>=T}];
     }else{
       f=C.pct;
-      N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:100,l:'Payout n°'+C.n,v:'+'+cptM(C.P),ok:C.etape==='dispo'}];
+      N=[{at:0,l:E.nPay?'Après le payout n°'+(C.n-1):'Départ',v:cptM(E.size)},{at:100,l:'Payout n°'+C.n,v:'+'+cptM(C.need),ok:C.etape==='dispo'}];
     }
   }else{
     if(E.st==='passed')f=100;
@@ -81994,7 +82199,7 @@ function cptFicheHeroHTML(E){
   f.push(cptFaitHTML('Dernière séance',der?cptS(dv):'—',der&&der.date?cptDate(der.date,true):(der?'':'aucune encore'),der?(dv>0?'v':dv<0?'r':''):''));
   if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore')));
   else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max>1?'vertes d’affilée':sv.max?'une séance verte':'aucune'));   // court : la colonne est étroite
-  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':C.B>0?'au-delà du buffer':'maintenant',!E.nPay&&C.libre>0?'v':''));
+  if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':cptRetSous(E),!E.nPay&&C.libre>0?'v':''));
   else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
   else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
   // Le mot de la taille en géant : le seul de la page (permis dans le pupitre du haut), immobile ; plus de sol, de
@@ -82121,8 +82326,8 @@ function cptJaugeTitre(h){
     try{
       var a=(getUserData().accounts||{})[nom];
       if(ph==='funded'&&a){var C=fundedCycle(a,a.funded||{days:[]},null);
-        if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.B+C.P,C.gain);
-        return cptJaugeTitre(oJ.call(this,nom,ph,C.B+C.P,C.gain))}
+        if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.need,C.gain);
+        return cptJaugeTitre(oJ.call(this,nom,ph,C.need,C.gain))}
     }catch(e){console.warn('jauge',e)}
     return cptJaugeTitre(oJ.apply(this,arguments));
   };
@@ -82202,14 +82407,14 @@ function cptResteViz(E){
   if(!v){v=document.createElement('div');v.className='cpt-mr-viz';v.setAttribute('data-carre','');var g=h.querySelector('.modal-remaining-grid');h.insertBefore(v,g?g.nextSibling:null)}
   var C=E.cyc, tot, fait, pct;
   if(C){
-    tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0;
+    tot=C.need;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0;
     var $=function(id){return document.getElementById(id)};
     if($('mr-total'))$('mr-total').textContent=cptM(tot);
     if($('mr-done')){$('mr-done').textContent=cptS(fait);$('mr-done').style.color=fait>=0?'#30d158':'#ff453a'}
     if($('mr-left'))$('mr-left').textContent=fait>=tot?'✓ ATTEINT':cptM(tot-fait);
     h.querySelectorAll('.mr-cell.highlight').forEach(function(c){c.classList.toggle('reached',fait>=tot)});
     var hint=document.getElementById('mr-hint');
-    if(hint)hint.textContent=(E.apex?'Jusqu’au payout Apex':'Jusqu’au payout n°'+C.n)+(C.B>0?', buffer compris':'')+' · sur le gain encore dans le compte';
+    if(hint)hint.textContent='Jusqu’au payout n°'+C.n+(C.B>0?', buffer compris':'')+' · sur le gain encore dans le compte';
   }else{tot=E.cible;fait=E.total;pct=E.pct;var hint2=document.getElementById('mr-hint');if(hint2)hint2.textContent='Recalcul automatique selon tes P&L saisis'}
   var rep=C&&C.B>0&&tot>0?C.B/tot*100:(C?null:50);
   v.innerHTML='<span class="cpt-mr-l"><b>'+Math.round(pct)+' %</b> fait'+(pct>=100?'':' · '+Math.round(100-pct)+' % à faire')+'</span>'
@@ -82528,7 +82733,7 @@ function cpdLignes(E){
   var l=[], C=E.cyc;
   if(C){
     if(C.B>0)l.push({v:C.B,t:'Buffer',c:'buf'});
-    l.push({v:C.B+C.P,t:E.apex?'Payout Apex':'Payout n°'+C.n,c:'obj'});
+    l.push({v:C.need,t:'Payout n°'+C.n,c:'obj'});
   }else if(E.cible>0){
     l.push({v:E.cible,t:'Objectif',c:'obj'});
     if(E.st==='active')l.push({v:E.cible/2,t:'Mode boss',c:'boss'});
@@ -83181,7 +83386,7 @@ function cpdResteRendre(E){
   var v=h.querySelector('.cpt-mr-viz');
   if(!v){v=document.createElement('div');v.className='cpt-mr-viz';v.setAttribute('data-carre','');var g=h.querySelector('.modal-remaining-grid');h.insertBefore(v,g?g.nextSibling:null)}
   var C=E.cyc, tot, fait, pct;
-  if(C){tot=C.B+C.P;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0}
+  if(C){tot=C.need;fait=C.gain;pct=tot>0?Math.max(0,Math.min(100,fait/tot*100)):0}
   else{tot=E.cible;fait=E.total;pct=Math.max(0,Math.min(100,+E.pct||0))}
   // un challenge validé est fait ; la partie financée d'un compte validé suit son cycle (le payout à venir)
   if(E.st==='passed'&&!C)pct=100;
@@ -83370,25 +83575,81 @@ function cpdDdHTML(nom){
   return '<section class="cpd cpd-dd n-'+niv+'" data-casse="non" data-carre>'+tete+tete2+ks+hist+sai
     +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>'+cptE(ex)+'</span></p></section>';
 }
-// Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, puis la liste des payouts (une liste d'Apple).
+// Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, la règle de payout de la firme (lue dans le
+// comparateur : formule, buffer, plafond, objectif, minimum), puis la liste des payouts (une liste d'Apple).
+// Ce qu'il manque avant de pouvoir retirer : le buffer, l'objectif du payout, le minimum d'une demande.
+function cpdManque(C){
+  if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
+  if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
+  if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
+  return {v:0,t:C.B>0?'tout le gain est dans le buffer':'pas encore de gain'};
+}
+// La règle de payout en liste des Réglages d'iOS : une ligne par élément ; la formule se choisit quand la firme en a plusieurs.
+function cpdRegleHTML(acc,C){
+  var R=C.R||{}, size=Number(acc.size)||0, L=[], li=function(ico,t,em,v,tip){
+    return '<div class="ap-li"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'><span class="ap-tu" aria-hidden="true">'+cpdIco(ico)+'</span>'
+      +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
+  if(R.live)return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout</div><div class="ap-gr-b">'
+    +li('info','Compte live','les règles du comparateur décrivent le financé',null)+'</div>'
+    +'<p class="ap-gr-p">Chez Take Profit Trader, le PRO+ n’a pas de buffer. Si ta firme en garde un sur ce compte live, saisis-le dans « Buffer ».</p></div>';
+  if(!R.f)return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout</div><div class="ap-gr-b">'
+    +li('info','Firme absente du comparateur',cptE(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'prop firm à renseigner'),null)+'</div>'
+    +'<p class="ap-gr-p">Saisis ton buffer et ton payout visé : le cycle les suit.</p></div>';
+  var fins=prFormules(R.f,size), fmId=R.fm&&!R.commun?R.fm.id:'';
+  var choix=fins.length>1?'<select class="cpd-pr-sel" aria-label="Ta formule financée" onchange="cpdFormuleChoisir(this.value)">'
+      +(fmId?'':'<option value="" selected>Choisis ta formule…</option>')
+      +fins.map(function(x){return '<option value="'+cptE(x.id)+'"'+(x.id===fmId?' selected':'')+'>'+cptE(x.nom)+'</option>'}).join('')+'</select>':null;
+  var fem=R.commun?'même règle pour toutes ses formules':R.fm?(R.devine?'devinée d’après ton challenge : vérifie':(fins.length>1?'ta formule financée':'la seule formule financée')):'plusieurs formules : choisis la tienne';
+  L.push(li('firme',cptE(R.f.nom)+(R.fm&&!R.commun?' · '+cptE(R.formule):''),fem,choix));
+  // le buffer : celui du cycle (saisi ou la règle)
+  var saisi=typeof acc.buffer==='number'||(/apex/i.test(acc.propFirm||'')&&Number(acc.apexBuffer)>0);
+  var bTxt=saisi?'saisi sur le compte'+(R.B>0&&Math.abs(R.B-C.B)>=.5?' · la règle dit '+argentDD(R.B):'')
+    :R.B>0?cptE(R.bTxt||'règle de la firme'):R.bInconnu?'la firme en demande un : saisis son montant':'aucun dans la règle';
+  L.push(li('coffre','Buffer',bTxt,C.B>0?argentDD(C.B):'Aucun',R.bTxt?R.bTxt:''));
+  // le plafond du payout en cours, la part du gain, l'objectif, le minimum
+  var K=C.capN||{};
+  if(K.v>0||R.capTxt){
+    var cv=K.v>0?argentDD(K.v):'Aucun', cem=K.approx?'entre '+argentDD(K.lo)+' et '+argentDD(K.hi)+' selon le n° (au moins ton dernier)':cptE(R.capTxt||'');
+    L.push(li('payout','Plafond du payout n°'+C.n,cem,cv,R.capTxt));
+  }
+  if(R.pct>0)L.push(li('couches','Part du gain','au plus, à chaque payout',Math.round(R.pct*100)+' %'));
+  if(R.obj1>0||R.objN>0)L.push(li('cible','Objectif du payout',(R.obj1?argentDD(R.obj1)+' avant le 1er':'')+(R.objN?(R.obj1?', puis ':'')+argentDD(R.objN)+' depuis le dernier payout':''),argentDD(C.obj||R.obj1)));
+  if(R.min>0)L.push(li('regle','Minimum d’une demande','',argentDD(R.min)));
+  if(R.nMax>0)L.push(li('rythme','Payouts sur le compte',C.fini?'le maximum de la formule est atteint':'au plus, puis le compte se clôt',C.n-1+' / '+R.nMax));
+  if(R.freq)L.push(li('horloge','Fréquence',cptE(R.freq),null,R.freq));
+  return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout <em>d’après le comparateur</em></div><div class="ap-gr-b">'+L.join('')+'</div>'
+    +'<p class="ap-gr-p">Le retirable suit cette règle : ce qui dépasse le buffer, dans la limite du plafond'+(R.pct>0?' et de la part du gain':'')+'. Un buffer ou un payout visé saisis passent avant.</p></div>';
+}
+async function cpdFormuleChoisir(v){
+  var data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
+  if(!a||!v)return;
+  var f=prFirme(a), fm=f&&(f.finances||[]).find(function(x){return x.id===v});
+  if(!fm)return;
+  a.cpf={f:f.id,p:fm.id,t:Number(a.size)||0,type:'fin',formule:fm.nom};
+  await saveUserData(data);
+  try{updateModalSummary()}catch(_){}
+  renderAccounts();
+}
 function cpdRetraitsHTML(nom){
   var acc=getUserData().accounts[nom];if(!acc)return '';
   var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
   var total=(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   var po=payoutsTotal(pd), solde=size+total-po, deb=soldeSortiesTotal(pd), poP=po-deb, so=soldeSorties(pd);
-  var C0=fundedCycle(acc,pd,total), bc=C0.B, libre=solde-size-bc, l=payoutsListe(pd), n=l.length;
+  var C0=fundedCycle(acc,pd,total), bc=C0.B, l=payoutsListe(pd), n=l.length;
   // Le champ Buffer montre celui du cycle : saisi, sinon la règle de la firme (vide la rend, 0 = aucun).
   var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
   var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete=cpdTete('coffre','Retraits',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
-      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = celui de ton dernier payout"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
   var prochain=C0.etape==='dispo'?'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
     :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
     :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
+  var M=cpdManque(C0), peut=C0.libre>0;
+  var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
   var ks='<div class="cpd-ks cpd-rt-ks">'
     +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
     +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
-    +'<div class="dd-c fort '+(libre>0?'up':'')+'"><span class="dd-l">'+(libre>0?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(Math.abs(libre))+'</b><span class="dd-s">'+(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')+'</span></div>'
+    +'<div class="dd-c fort '+(peut?'up':'')+'"><span class="dd-l">'+(peut?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(peut?C0.libre:M.v)+'</b><span class="dd-s">'+cptE(retSous)+'</span></div>'
     +prochain+'</div>';
   var ligne=function(r,k,cls,titre,sousT,montant,retirer,tipX){
     return '<div class="po-l'+(cls?' '+cls:'')+'" style="--k:'+k+'">'+cpdPage(r.date,'cpd-rt-pg')
@@ -83407,7 +83668,8 @@ function cpdRetraitsHTML(nom){
       return ligne(r,k,'so',cptE(r.lib||'Payé avec le solde'),cptE((r.date?fmtDay(r.date):'Sans date')+' · payé avec le solde'+(r.dep?' · dépense à 0 $':'')),
         '<span class="baisse">−'+argentDD(r.montant)+'</span>',true,'Annuler cette sortie');
     }).join('')+'</div>';
-  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+liste
+  var rg='';try{rg=cpdRegleHTML(acc,C0)}catch(e){console.warn('règle de payout',e)}
+  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+rg+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cpdIco('plus')+'<span>Signaler un payout</span></button>'
     +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cpdIco('usd')+'<span>Payé avec le solde</span></button>'
     +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';
@@ -87641,7 +87903,7 @@ function obReglagesHTML(c,enCours){
       +lig('Drawdown',c.dd?obUSD(c.dd)+' <small>'+dd+'</small>':'—')
       +lig('Perte max / jour',c.dll?obUSD(c.dll):'aucune')
       +(c.clip?lig('Contrats max',c.clip+' minis'):'')
-      +(c.ph!=='challenge'&&c.buffer?lig('Buffer',obUSD(c.buffer)):'')
+      +(c.ph==='funded'&&c.buffer?lig('Buffer',obUSD(c.buffer)):'')
       +lig('Prix',c.prix!=null&&c.prix!==''?obUSD(c.prix)+(c.code?' <small>code '+obEsc(c.code)+'</small>':''):'—')
       +'</div>';
   }
@@ -88122,7 +88384,8 @@ async function obEcrire(){
         };
         if(c.ph==='live')acc.live=true;
         if(c.cpf){acc.cpf=Object.assign({},c.cpf);(c.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})})}
-        if(phase==='funded'&&Number(c.buffer)>0)acc.buffer=Number(c.buffer);
+        // Le buffer de la firme n'est pas recopié : fundedCycle le lit en direct dans le comparateur (acc.cpf) ; un live
+        // n'a pas la règle du financé.
         // Ce qui a déjà été fait sur un compte en cours devient sa première séance.
         var fait=Number(c.fait)||0;
         if(enCours&&fait!==0){
@@ -90734,21 +90997,18 @@ function jdMenuReplier(off){
   var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
   /* ── Ou en est un compte : le meme calcul que sa carte ── */
-  var APEX={25000:{buffer:1100,payout:2100},50000:{buffer:1600,payout:2600},100000:{buffer:2100,payout:3100},150000:{buffer:5100,payout:6100}};
   function faite(j){return (j.status||(j.validated?'validated':''))!==''||(parseFloat(j.pl)||0)!==0}
   function suivi(acc,ph){
     var pd=acc[ph]||{}, jours=pd.days||[], size=Number(acc.size)||0;
     var total=jours.reduce(function(s,j){return s+(parseFloat(j.pl)||0)},0);
-    var apex=/apex/i.test(acc.propFirm||'')&&ph==='funded'&&(APEX[size]||(typeof acc.apexBuffer==='number'&&acc.apexBuffer>0));
-    var cible=apex?((typeof acc.apexPayout==='number'&&acc.apexPayout>0)?acc.apexPayout:(APEX[size]||{payout:2100}).payout)
-      :(typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0);
+    var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0;
     var pct=cible>0?Math.max(0,Math.min(100,total/cible*100)):0;
-    // Un financé suit son cycle : buffer, puis payout n°N (fundedCycle).
-    if(ph==='funded'&&typeof fundedCycle==='function'){var C=fundedCycle(acc,pd,total);cible=C.cible-size;pct=apex?C.pctTout:C.pct}
+    // Un financé suit son cycle et la règle de payout de sa firme (fundedCycle, Apex compris).
+    if(ph==='funded'&&typeof fundedCycle==='function'){var C=fundedCycle(acc,pd,total);cible=C.cible-size;pct=C.pct}
     var dernier='';jours.forEach(function(j){if(faite(j)&&j.date&&j.date>dernier)dernier=j.date});
     var a=auj();
     return {total:total,cible:cible,pct:pct,size:size,solde:size+total-(typeof payoutsTotal==='function'?payoutsTotal(pd):0),
-      dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:!!apex};
+      dernier:dernier,saisiAuj:jours.some(function(j){return String(j.date||'').slice(0,10)===a&&faite(j)}),apex:false};
   }
 
   /* ══ 4. La pastille de chaque prop firm ══ */

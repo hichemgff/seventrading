@@ -101,11 +101,9 @@ function cptEtat(name,data,ph){
     nom:nomCompte(a),firme:(a.propFirm&&a.propFirm!=='—')?String(a.propFirm):''};
   var C=null;
   if(ph==='funded'){
-    C=fundedCycle(a,pd,total);E.cyc=C;E.apex=!!C.apex;
-    if(C.apex){
-      E.cible=C.B+C.P;E.cibleBal=size+C.B+C.P;E.pct=C.pctTout;E.bufOk=C.gain>=C.B;E.payOk=C.gain>=C.B+C.P;
-      E.reste=E.bufOk?Math.max(0,C.B+C.P-C.gain):Math.max(0,C.B-C.gain);
-    }else{E.cible=C.cible-size;E.cibleBal=C.cible;E.pct=C.pct;E.reste=C.reste}
+    // Le cycle et la règle de payout de la firme (comparateur) : Apex compris, comme les autres firmes.
+    C=fundedCycle(a,pd,total);E.cyc=C;E.apex=false;
+    E.cible=C.cible-size;E.cibleBal=C.cible;E.pct=C.pct;E.reste=C.reste;
     E.fait=C.etape==='dispo';
   }else{
     E.cible=objectifGlobal(pd,'challenge');E.cibleBal=size+E.cible;E.reste=Math.max(0,E.cible-total);
@@ -115,9 +113,9 @@ function cptEtat(name,data,ph){
   // Le mode boss : la dernière ligne droite, de 50 % à l'objectif (jamais au-delà), en dollars.
   if(st==='active'&&E.pct>=50&&E.pct<100){
     E.boss=E.pct>=90?3:E.pct>=75?2:1;
-    E.bossBut=C&&!E.apex?(C.etape==='buffer'?'Buffer':'Payout'):(E.apex?(E.bufOk?'Payout':'Buffer'):'Objectif');
-    E.bossReste=E.apex?(E.bufOk?C.B+C.P-C.gain:C.B-C.gain):E.reste;
-    var cib=E.apex?C.B+C.P:E.cible, ds=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)});
+    E.bossBut=C?(C.etape==='buffer'?'Buffer':'Payout'):'Objectif';
+    E.bossReste=E.reste;
+    var cib=E.cible, ds=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)});
     var v=ds.length?parseFloat(ds[ds.length-1].pl)||0:0;
     E.coup=v>0&&cib>0?Math.min(E.pct,v/cib*100):0;
   }
@@ -150,7 +148,6 @@ function cptSousCadran(E){
   if(E.st==='blown')return 'Compte cramé';
   var C=E.cyc;
   if(C){
-    if(E.apex)return E.payOk?'✓ Payout prêt':Math.round(E.pct)+' % '+(E.bufOk?'vers le payout':'vers le buffer');
     if(C.etape==='dispo')return '✓ Payout n°'+C.n+' prêt';
     return Math.round(E.pct)+' % '+(C.etape==='buffer'?'du buffer':'du payout n°'+C.n);
   }
@@ -167,7 +164,6 @@ function cptMedailleMot(E){
   if(E.st==='blown')return 'cramé';
   var C=E.cyc;
   if(C){
-    if(E.apex)return E.payOk?'payout prêt':E.bufOk?'vers le payout':'vers le buffer';
     if(C.etape==='dispo')return 'payout prêt';
     return C.etape==='buffer'?'buffer':'payout n°'+C.n;
   }
@@ -206,7 +202,7 @@ function cptBandeHTML(E){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
   }else if(E.cyc&&E.fait){
-    cls='e-pret';b=cptBadge(E.apex?'Payout disponible':'Payout n°'+E.cyc.n+' disponible');
+    cls='e-pret';b=cptBadge('Payout n°'+E.cyc.n+' disponible');
     fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';
   }else if(!E.cyc&&E.fait){
     cls='e-pret';b=cptBadge('Objectif atteint','pos');d='valide le challenge';
@@ -234,6 +230,17 @@ function cptDuree(E){
   return j==null?'—':(j<1?'1 j':j+' j');
 }
 function cptKsHTML(E){return '<div class="cpt-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'}
+// Sous le retirable : la règle de la firme qui le limite (son plafond, la part du gain, l'objectif du payout, le minimum
+// d'une demande), sinon l'étape. court : la carte (une colonne étroite).
+function cptRetSous(E,court){
+  var C=E.cyc;if(!C)return '';
+  if(C.lim==='plafond')return 'plafond '+cptM(C.capN.v);
+  if(C.lim==='part')return Math.round((C.R.pct||0)*100)+' % du gain';
+  if(C.lim==='objectif')return 'objectif '+cptM(C.obj)+(court||C.n<2?'':' depuis le payout n°'+(C.n-1));
+  if(C.lim==='minimum')return 'minimum '+cptM(C.min);
+  if(court)return E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant');
+  return C.B>0?'au-delà du buffer':'maintenant';
+}
 function cptKsCellules(E){
   var k=[], C=E.cyc;
   if(C){
@@ -241,14 +248,10 @@ function cptKsCellules(E){
       k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':''));
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
-    }else if(E.apex){
-      k.push(cptKHTML('Buffer'+(E.bufOk?' ✓':''),cptM(E.size+C.B),'+'+cptM(C.B)));
-      k.push(cptKHTML('Payout'+(E.payOk?' ✓':''),cptM(E.cibleBal),'+'+cptM(C.B+C.P)));
-      k.push(cptKHTML('Reste',E.payOk?'✓ Dispo':cptM(E.reste),E.payOk?'':(E.bufOk?'vers le payout':'vers le buffer')));
     }else{
       k.push(cptKHTML(C.etape==='buffer'?'Buffer':'Payout n°'+C.n,cptM(E.cibleBal),'+'+cptM(E.cible)));
       k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout')));
-      k.push(cptKHTML('Retirable',cptM(C.libre),E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant'),C.libre>0?'v':''));
+      k.push(cptKHTML('Retirable',cptM(C.libre),cptRetSous(E,true),C.libre>0?'v':''));
     }
   }else{
     k.push(cptKHTML('Objectif',E.cible>0?cptM(E.cibleBal):'—',E.cible>0?'+'+cptM(E.cible):'à fixer dans la fiche'));
@@ -276,9 +279,6 @@ function cptLigneHTML(E){
   }else if(E.st==='blown'){
     g='Tombé après '+E.nSe+' séance'+(E.nSe>1?'s':'');
     d=E.a.blownReason?'<span class="cpt-raison">« '+cptE(String(E.a.blownReason).slice(0,80))+' »</span>':'';
-  }else if(C&&E.apex){
-    g=E.payOk?'✓ Payout dispo':(E.bufOk?'✓ Buffer atteint · '+Math.round(Math.max(0,(C.gain-C.B)/(C.P||1)*100))+' % vers payout':'Buffer dans <b>'+cptM(Math.max(0,C.B-C.gain))+'</b>');
-    d=ret(C.libre);
   }else if(C){
     if(C.etape==='buffer'){g='Étape 1 · buffer';d=C.po>0?'Retirés <b>'+cptM(C.po)+'</b>':'Puis payout <b>'+cptM(C.P)+'</b>'}
     else if(C.etape==='payout'){g=(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n;d=ret(C.libre)}
@@ -363,7 +363,7 @@ function cptCourbeHTML(E,W,H){
   // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
   var C=E.cyc, cb=null, lab='';
   if(C){
-    var buf=E.apex?!E.bufOk:C.etape==='buffer';
+    var buf=C.etape==='buffer';
     cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer':'Payout n°'+C.n;
   }else if(E.cible>0){cb=E.cible;lab='Objectif'}
   if(!(cb>0)){cb=null;lab=''}
@@ -899,7 +899,7 @@ function cptLigneTabHTML(E,lk){
   // l'état en pastille d'Apple : le texte en vert pour Validé, Payé, l'objectif atteint ; en rouge pour Cramé
   var etat=E.st==='passed'?['Validé','pos']:E.st==='blown'?['Cramé','neg']:E.boss?['Mode boss','']:E.fait?(C?['Payout prêt','']:['Atteint','pos']):(C&&E.nPay?['Payé ×'+E.nPay,'pos']:['En cours','']);
   var reste=E.st!=='active'?(E.st==='passed'?(E.enfant?'Financé créé':'—'):'—')
-    :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':cptM(E.reste)+' · '+(E.apex?(E.bufOk?'payout':'buffer'):(C.etape==='buffer'?'buffer':'payout n°'+C.n)))
+    :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':cptM(E.reste)+' · '+(C.etape==='buffer'?'buffer':'payout n°'+C.n))
     :(E.fait?'✓ À valider':(E.cible>0?cptM(E.reste)+' avant l’objectif':'—'));
   // l'avancement : la piste d'Apple, la part faite en vert (un compte cramé : en gris)
   var p=E.st==='passed'?100:E.pct;

@@ -77,8 +77,9 @@ ok(po.sortis===500&&po.flag===true&&po.pan.join()==='Solde=$52,000,Payouts retir
 await p.evaluate(()=>{const e=document.getElementById('acc-dd');e.scrollIntoView({block:'start'});window.scrollBy(0,-100)});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/dd_retraits_'+W+'.png'});
 await p.evaluate(()=>{closeAccountPage();openPhase('live')});await p.waitForTimeout(1800);
-const cl=await p.evaluate(()=>{const c=document.querySelector('.account-card');return {bal:c.querySelector('.cpt-solde b').textContent,apex:/Buffer[\s\S]*\$51,600/.test(c.innerText),h:c.offsetHeight}});
-ok(cl.bal==='$52,000'&&cl.apex,'carte live : solde net du payout, buffer dans le bloc Apex : '+JSON.stringify(cl));
+// Un live suit le cycle de tous les financés avec son buffer saisi ($1,600) : payout n°2 visé au montant du dernier ($500)
+const cl=await p.evaluate(()=>{const c=document.querySelector('.account-card');return {bal:c.querySelector('.cpt-solde b').textContent,cycle:/Payout n°2[\s\S]*\$52,100/.test(c.innerText)&&/Retirable[\s\S]*\$400/.test(c.innerText),h:c.offsetHeight}});
+ok(cl.bal==='$52,000'&&cl.cycle,'carte live : solde net du payout, cycle sur le buffer saisi : '+JSON.stringify(cl));
 await p.screenshot({path:S+'shots/dd_live_'+W+'.png'});
 // Le payout de la séance effacé (le seul du compte) : la carte ne dit plus « Payout sorti »
 await p.evaluate(n=>{openAccountPage(n)},f.n);await p.waitForTimeout(500);
