@@ -2657,6 +2657,32 @@ curseur au pouce gris clair (le blanc n'est pas un accent), tuiles d'icône gris
   lu comme un plafond du plan, les mots qui mettent une dépense hors cagnotte, la tolérance de prix (± 20 %).
 Injecté par `python3 outils/comparateur/injecte.py` (juste après `cycles.*`). Test : `reinvest.mjs` (et 390 844, 360 740).
 
+## Le pack Founder (`.claude/skills/founder-*`, demande de l'utilisateur, 14 octobre 2026)
+
+« J'aimerais intégrer ce skill » : les onze skills de [Jakeschincariol/founder-skill](https://github.com/Jakeschincariol/founder-skill)
+(licence MIT, commit fd9385b du 6 octobre 2026), recopiés tels quels, chacun avec son `LICENSE` et, en fin de `SKILL.md`, une section
+ajoutée « Règles propres à ce projet (seventrading) » : réponses et documents en français (les clés des JSON, les colonnes des CSV et
+les briefs des acheteurs restent en anglais : les outils les lisent), rien d'écrit hors de `founder/`, rien d'inventé sur Minotor (prix,
+budget, chiffres : on les demande), aucune promesse de gain ni conseil d'achat ou de vente, montants en dollars (un montant en euros
+converti au taux de Minotor). Ils testent une idée d'entreprise (ou Minotor lui-même) avant d'y mettre de l'argent, dans cet ordre —
+chacun peut aussi tourner seul et lit ce qui est déjà dans `founder/` :
+`/founder-board` (le conseil : trois sous-agents, une lentille chacun — l'offre, le monopole, le produit —, score et vote) →
+`/founder-competitors` (concurrents et créneau libre, sources publiques) → `/founder-consumer` (le panel : 100 acheteurs simulés, un
+sous-agent chacun, par vagues de 10 ; `--quick` = 20, à proposer avant) → `/founder-pricing` (Van Westendorp sur les réponses du
+panel) → `/founder-offer` → `/founder-cfo` (`founder/numbers.json` : marge, point mort, année 1, trésorerie) → `/founder-marketing` →
+`/founder-brand` → `/founder-ops` → `/founder-launch` → `/founder-plan` (`business-plan.md`, verdict calculé sur les chiffres :
+Profitable / Not yet / Incomplete).
+- **`founder/`** (à la racine) reçoit tout : **jamais servi par Vercel** (`founder` dans `.vercelignore`) et suivi par git (le dépôt est
+  privé) pour survivre à la session ; `founder/LISEZMOI.md` le dit.
+- **Les outils** (Python 3.8+, bibliothèque standard, sans réseau) : `founder-cfo/unit_economics.py`, `founder-consumer/panel.py`,
+  `founder-pricing/van_westendorp.py`, `founder-plan/compile.py`. Ils se lisent entre voisins (`../founder-cfo/unit_economics.py`,
+  `../founder-board/lenses.md`) : garder les onze dossiers côte à côte. `.claude/skills/.gitignore` écarte leur `__pycache__`.
+- **Mettre à jour** : recopier les dossiers `skills/founder-*` d'un nouveau commit en gardant le `LICENSE` et la section ajoutée de
+  chacun, puis relancer leurs tests sur un miroir (`tests/`, `.claude-plugin/`, `README.md`, `LICENSE` du clone, et `skills/` = nos
+  copies) : `python3 -I -m unittest discover -s <miroir>/tests -t <miroir>/tests` (29 tests ; l'un refuse tout tiret cadratin dans
+  les skills, nos ajouts compris).
+- Les acheteurs simulés disent oui trop facilement (le skill le dit) : une piste, jamais une preuve ; confirmer avec de vrais traders.
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
