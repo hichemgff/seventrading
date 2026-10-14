@@ -78556,6 +78556,18 @@ function cmCompteur(t){
   const r=1500-t.value.length; c.textContent=r<=300?r+' caractère'+(r>1?'s':'')+' restant'+(r>1?'s':''):''; c.classList.toggle('bas',r<=60);
 }
 function cmTaTouche(e){if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();sfPublier()}}
+/* Firestore refuse un tableau dans un tableau (« Nested arrays are not supported ») : les derniers trades d'une séance
+   (`tr`, des [heure, sens, net]) partent en objets {h, s, n}. Les stories, elles, se calculent sur place (`sfSeance`). */
+function sfPourFirestore(s){
+  const o=Object.assign({},s);
+  if(Array.isArray(o.tr))o.tr=o.tr.map(function(t){t=sfTrL(t);return {h:String(t[0]||''),s:t[1]==='S'?'S':'L',n:Number(t[2])||0}});
+  Object.keys(o).forEach(function(k){
+    if(Array.isArray(o[k])&&o[k].some(Array.isArray))o[k]=o[k].map(function(x){return Array.isArray(x)?x.join('|'):x});
+  });
+  return o;
+}
+/* Un trade de `tr`, quelle que soit sa forme : [heure, sens, net] (calculé sur place, ou un ancien post) ou {h, s, n}. */
+function sfTrL(t){return Array.isArray(t)?t:(t&&typeof t==='object'?[t.h,t.s,t.n]:[String(t||''),'L',0])}
 async function sfPublier(){
   const P=socProfil();
   if(!P.pseudo){openSettings();return}
@@ -78567,15 +78579,15 @@ async function sfPublier(){
   soc.envoi=true; renderCommu();
   const F=window.fbFns, base={uid:currentUser.uid,pseudo:P.pseudo,texte:texte,img:!!soc.img,cree:Date.now(),votes:{},nCom:0};
   const riche=Object.assign({},base);
-  if(s){riche.type='seance';riche.s=s}
+  if(s){riche.type='seance';riche.s=sfPourFirestore(s)}
   const mini=sfMini(); if(mini)riche.av=mini;
   try{
     var ref;
     try{ref=await F.addDoc(F.collection(window.fbDb,'posts'),riche)}
     catch(e){
-      if(e.code!=='permission-denied')throw e;
-      // Les règles n'acceptent que l'ancienne forme : la séance part dans le texte.
-      const t=s?(texte.slice(0,1900-JSON.stringify(s).length)+SF_MARQUE+JSON.stringify(s)):texte;
+      if(e.code!=='permission-denied'&&e.code!=='invalid-argument')throw e;
+      // Les règles n'acceptent que l'ancienne forme (ou Firestore refuse une donnée de la séance) : la séance part dans le texte.
+      const js=s?JSON.stringify(s):'', t=s?(texte.slice(0,Math.max(0,1900-js.length))+SF_MARQUE+js):texte;
       ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:t}));
     }
     if(soc.img)await F.setDoc(F.doc(window.fbDb,'postImg',ref.id),{uid:currentUser.uid,data:soc.img});
@@ -78583,7 +78595,7 @@ async function sfPublier(){
     soc.img=null; sf.joindre=false;
     const t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;
-  }catch(e){jdAlerte({titre:'Publication impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':e.message,type:'err'})}
+  }catch(e){jdAlerte({titre:'Publication impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':'Ton post n’a pas pu être enregistré. Réessaie dans un instant.'+(e.message?' (Détail : '+e.message+')':''),type:'err'})}
   soc.envoi=false;
   soc.posts=null; renderCommu();
 }
@@ -78930,6 +78942,7 @@ function sfStoryRendre(){
               +sfCourbe(s.pts,s.mk,{h:170}))
           +(s.n?'<div class="cm-axe"><span>'+sfHM(s.d0)+'</span><span>'+sfHM(s.d1)+'</span></div>':'')
           +((s.tr&&s.tr.length)?'<div class="cm-sv-tr">'+s.tr.map(function(t,k){
+              t=sfTrL(t);
               return '<div style="--k:'+k+'"><span>'+esc(t[0])+'</span><em class="'+(t[1]==='S'?'s':'l')+'">'+(t[1]==='S'?'Short':'Long')+'</em>'+(mq?'':'<b class="'+tvCls(t[2])+'">'+tvSigne(t[2])+'</b>')+'</div>';
             }).join('')+'</div>':'')
         +'</div>'
