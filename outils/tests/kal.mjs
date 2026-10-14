@@ -69,13 +69,61 @@ const rl=await p.evaluate(()=>({on:!!document.querySelector('#kal .kal-scene.rel
 ok(rl.on&&rl.tours===a.jours&&rl.b,'Relief 3D : '+rl.tours+' tours');
 await p.screenshot({path:S+'shots/kal_relief_'+W+'.png'});
 await p.evaluate(()=>kalRelief());
+// ── La vue « Argent réel » (demande de l'utilisateur, 15 octobre 2026) : payouts − dépenses jour par jour, la rentabilité
+// depuis le début ; une autre vue, le P&L de trading reste tel quel ──
+await p.evaluate(()=>{calMonth='2026-07';kalVue('mois')});await p.waitForTimeout(300);
+await p.click('#kal .kal-mes button:has-text("Argent réel")');await p.waitForTimeout(700);
+const argent=(k,fin,f)=>p.evaluate(([k,fin,f])=>{
+  // Les chiffres qui comptent (kal-nb) se lisent dans data-v : leur texte monte jusqu'à eux pendant l'arrivée.
+  const d=getUserData(),num=t=>+String(t).replace(/[^\d.−-]/g,'').replace('−','-'),val=e=>Math.round(e.dataset.v!=null?+e.dataset.v:num(e.textContent));
+  const ok=r=>{if(!f)return true;const a=String(r.account||'').trim().toLowerCase();return f.includes(a)};
+  let pay=0,dep=0,tp=0,td=0;const jours={};
+  (d.accounting.payouts||[]).forEach(r=>{const iso=String(r.date||'').slice(0,10),v=Number(r.amount)||0;if(!ok(r))return;if(iso.startsWith(k)){pay+=v;if(v){jours[iso]=(jours[iso]||0)+v}}if(iso&&iso<fin)tp+=v});
+  (d.accounting.expenses||[]).forEach(r=>{const iso=String(r.date||'').slice(0,10),v=Number(r.price)||0;if(!ok(r))return;if(iso.startsWith(k)){dep+=v;if(v){jours[iso]=(jours[iso]||0)-v}}if(iso&&iso<fin)td+=v});
+  const cases=[...document.querySelectorAll('#kal .kal-j:not(.hors)')].filter(b=>b.querySelector('.kal-j-pl'));
+  const pts=[...document.querySelectorAll('#kal .kal-v-pt')],q=s=>document.querySelector('#kal '+s);
+  return {mesure:KAL.mesure,stock:JSON.parse(localStorage.getItem('jd-kal')||'{}').mesure,net:Math.round(pay-dep),txt:val(q('.kal-k.vedette b')),lbl:(q('.kal-k.vedette .kal-v-t span')||q('.kal-k.vedette>span')).textContent,
+    rt:q('.kal-i-rt b')?val(q('.kal-i-rt b')):null,tn:Math.round(tp-td),pa:q('.kal-i-pa b')?val(q('.kal-i-pa b')):null,pay:Math.round(pay),
+    de:q('.kal-i-de b')?val(q('.kal-i-de b')):null,dep:Math.round(dep),jours:Object.keys(jours).length,ncases:cases.length,
+    cases:cases.every(b=>Math.abs(+b.querySelector('.kal-j-pl').dataset.v-(jours[b.dataset.iso]||0))<.01),
+    lib:(q('.kal-v-c')||{dataset:{}}).dataset.cumLib||'',fin:pts.length?Math.round(+pts[pts.length-1].dataset.cum):null,
+    trades:!!q('.kal-i-an'),sous:[...document.querySelectorAll('#kal .kal-j:not(.hors) .kal-j-s')].map(e=>e.textContent).slice(0,4)}},[k,fin,f]);
+let ar=await argent('2026-07','2026-08-01',null);
+ok(ar.mesure==='argent'&&ar.stock==='argent'&&/^Argent réel/.test(ar.lbl)&&ar.txt===ar.net,'Argent réel : le mois = payouts − dépenses ('+ar.txt+' = '+ar.net+'), le choix est gardé');
+ok(ar.ncases===ar.jours&&ar.cases&&ar.sous.every(t=>/payout|dépense/.test(t)),'chaque case = le net du jour ('+ar.ncases+' jours de payout ou de dépense : « '+ar.sous.join(' », « ')+' »)');
+ok(ar.rt===ar.tn&&ar.fin===ar.tn&&ar.lib==='depuis le début'&&ar.pa===ar.pay&&ar.de===-ar.dep&&!ar.trades,
+  'ta rentabilité depuis le début '+ar.rt+' (la courbe y arrive : '+ar.fin+'), payouts '+ar.pa+', dépenses '+ar.de+' ; aucun chiffre de trading');
+await p.screenshot({path:S+'shots/kal_argent_'+W+'.png',fullPage:true});
+// La portée en argent réel : les lignes qui nomment un financé.
+await p.evaluate(()=>kalPortee('funded'));await p.waitForTimeout(400);
+const fin1=await p.evaluate(()=>{const d=getUserData();return Object.entries(d.accounts).filter(([c,a])=>a&&a.phase==='funded'&&!a.live).flatMap(([c,a])=>[c.toLowerCase(),String(nomCompte(a)).trim().toLowerCase()])});
+const arF=await argent('2026-07','2026-08-01',fin1);
+ok(arF.txt===arF.net&&arF.rt===arF.tn,'portée Financés : seulement leurs payouts et leurs dépenses ('+arF.txt+', rentabilité '+arF.rt+')');
+await p.evaluate(()=>kalPortee('tout'));await p.waitForTimeout(300);
+// Le panneau du jour s'ouvre sur l'argent.
+await p.evaluate(()=>{const b=[...document.querySelectorAll('#kal .kal-j:not(.hors)')].find(x=>x.querySelector('.kal-j-pl'));b.click()});await p.waitForTimeout(500);
+const pj=await p.evaluate(()=>({t:document.querySelector('#kal-p .kal-p-net span').textContent,h:document.querySelector('#kal-p .kal-p-s h4').textContent}));
+ok(pj.t==='Argent réel'&&/^Argent/.test(pj.h),'le panneau du jour s’ouvre sur l’argent réel');
+await p.evaluate(()=>kalFermer());
+// L'année en argent réel.
+await p.evaluate(()=>kalVue('annee'));await p.waitForTimeout(500);
+const arA=await argent('2026','2027-01-01',null);
+ok(arA.txt===arA.net&&/^Argent réel 2026/.test(arA.lbl),'l’année en argent réel : '+arA.txt);
+await p.evaluate(()=>kalVue('mois'));await p.waitForTimeout(400);
+// Au clavier, ← revient au P&L de trading : rien n'a changé.
+await p.focus('#kal .kal-mes button[aria-checked="true"]');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(500);
+const back=await p.evaluate(()=>({m:KAL.mesure,t:Math.round(+document.querySelector('#kal .kal-k.vedette b').dataset.v),f:document.activeElement&&document.activeElement.getAttribute('aria-checked'),an:!!document.querySelector('#kal .kal-i-an')}));
+ok(back.m==='pl'&&back.t===a.pl&&back.f==='true'&&back.an,'← : retour au P&L de trading, le même qu’avant ('+back.t+' = '+a.pl+'), le focus suit');
+await p.evaluate(()=>kalMesure('argent'));await p.waitForTimeout(300);
 // L'accueil : le même calendrier, en petit ; un clic mène au jour
 await p.evaluate(()=>switchView('home'));await p.waitForTimeout(800);
 const ac=await p.evaluate(()=>({j:document.querySelectorAll('#kal-home .kal-j').length,old:!!document.getElementById('hcal-grid')}));
 ok(ac.j>=28&&!ac.old,'accueil : nouveau calendrier ('+ac.j+' cases)');
+ok(await p.evaluate(()=>KAL.mesure==='argent'&&/^P&L de trading/.test(document.querySelector('#kal-home .kal-k.vedette .kal-v-t span').textContent)),'l’accueil garde le P&L de trading, même en vue Argent réel');
 await p.evaluate(()=>document.querySelector('#kal-home .kal-j.pos').click());await p.waitForTimeout(600);
 ok(await p.evaluate(()=>currentView==='calendar'&&document.getElementById('kal-p').classList.contains('on')),'clic sur un jour de l\'accueil : le panneau du jour s\'ouvre');
 await p.evaluate(()=>kalFermer());
+await p.evaluate(()=>kalMesure('pl'));
 const larg=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 ok(larg,'rien ne déborde en largeur');
 console.log('fenêtres natives :',natives,'erreurs :',errs.length?errs.slice(0,3):'aucune');
