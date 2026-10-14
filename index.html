@@ -30,7 +30,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment, onSnapshot, where, deleteField, FieldPath } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment, onSnapshot, where, deleteField, FieldPath, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
   const firebaseConfig = {
     apiKey: "AIzaSyCfwH8YvjKM-hxAnLdJjY4kjyeBc1j8q8Q",
     authDomain: "seven-tracking.firebaseapp.com",
@@ -43,6 +43,9 @@
   window.fbAuth = getAuth(app);
   window.fbDb = getFirestore(app);
   window.fbFns = { createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, EmailAuthProvider, reauthenticateWithCredential, updatePassword, verifyBeforeUpdateEmail, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc, query, orderBy, limit, increment, onSnapshot, where, deleteField, FieldPath };
+  // La synchronisation du document de l'utilisateur entre onglets et appareils (jdEcrire, jdSyncDemarrer) : les vraies
+  // fonctions du SDK, à part — un test qui simule window.fbFns.doc retombe sur l'écriture simple.
+  window.fbTx = { doc, runTransaction, onSnapshot, updateDoc, increment };
   window.dispatchEvent(new Event('firebase-ready'));
 </script>
 <style>
@@ -31123,11 +31126,11 @@ async function loadUserDataFromCloud(uid,email){
       }
       data.accounts=renamed;
     }
-    if(changed)await setDoc(ref,data);
+    if(changed){data._v=(Number(data._v)||0)+1;await setDoc(ref,data)}
     // Default hasChallenge/hasFunded for legacy users
     if(data.hasChallenge===undefined)data.hasChallenge=true;
     if(data.hasFunded===undefined)data.hasFunded=false;
-    if(data.__email!==String(email||'').toLowerCase()){data.__email=String(email||'').toLowerCase();await setDoc(ref,data)}
+    if(data.__email!==String(email||'').toLowerCase()){data.__email=String(email||'').toLowerCase();data._v=(Number(data._v)||0)+1;await setDoc(ref,data)}
     return data;
   } else {
     // First time for this uid: try migrating legacy localStorage data for this email
@@ -31203,13 +31206,20 @@ async function enterApp(user){
     bootStarted=true;
     runBootSequence();
   }
-  userDataCache=ensureAccountingShape(await loadUserDataFromCloud(user.uid,user.email));
+  const brut=await loadUserDataFromCloud(user.uid,user.email);
+  // Ce que le serveur a (avant les retouches du chargement) : la base des fusions entre onglets et appareils.
+  try{jdBase(brut);JD_SYNC.v=Number(brut&&brut._v)||0}catch(e){JD_SYNC.base=null}
+  userDataCache=ensureAccountingShape(brut);
   window._jdCles=Object.keys(userDataCache).filter(function(k){return k!=='before30'});
+  jdSyncDemarrer(user.uid);
   // Les payouts saisis dans le registre sortent du solde de leur compte.
   try{if(cptaVersComptes(userDataCache))saveUserData(userDataCache)}catch(e){console.error('cptaVersComptes:',e)}
   // Ponctuel, à la demande : les comptes financés Take Profit Trader de Hichem passent en Live.
   try{if(migrTptLive(userDataCache,user.email))saveUserData(userDataCache)}catch(e){console.error('migrTptLive:',e)}
   try{if(migrBufferRegle(userDataCache))saveUserData(userDataCache)}catch(e){console.error('migrBufferRegle:',e)}
+  // Les retouches du chargement (formes, migrations) partent tout de suite, sans bruit : sinon elles passeraient pour
+  // des changements d'ici et l'emporteraient sur ce qu'un autre appareil écrirait entre-temps sur le même compte.
+  try{if(JD_SYNC.base&&jdCanon(userDataCache)!==JD_SYNC.baseC){window.jdSauverMuet=1;try{saveUserData(userDataCache)}finally{window.jdSauverMuet=0}}}catch(e){}
   // Le barème des commissions vient du comparateur : la liste des firmes à saisir le reprend, et ses commissions lues
   // dans Firestore (« jd-cpf-charge »), les séances écrites à d'anciens taux se remettent d'accord (tvBaremeSuivre).
   try{tvListeFirmes()}catch(e){}
@@ -31257,17 +31267,200 @@ async function saveUserData(data){
   clearTimeout(saveTimeout);
   saveEnAttente=async function(){
     saveEnAttente=null;
+    if(!currentUser||!window.fbFns||!window.fbDb)return;   // pas (encore) de session : rien à écrire
     try{
-      await jdEcrireUser(window.fbFns.doc(window.fbDb,'users',currentUser.uid),data);
+      await jdEcrire(window.fbFns.doc(window.fbDb,'users',currentUser.uid));
+      JD_SYNC.essais=0;JD_SYNC.alerte='';
     }catch(e){
       console.error('Save error:',e);
       // L'écriture part 400 ms après l'appel, qui a déjà répondu : sans ce signal, la
       // pastille disait « Enregistré » même quand Firestore refusait le document.
       try{document.dispatchEvent(new CustomEvent('jd-ecriture-echec',{detail:e}))}catch(_){}
+      try{jdEchec(e)}catch(_){}
     }
   };
   saveTimeout=setTimeout(function(){if(saveEnAttente)saveEnAttente()},400);
 }
+/* ── Plusieurs onglets ou appareils ouverts sur le même compte (bug du 14 octobre 2026, rapporté par l'utilisateur :
+   « j'ai ajouté ma séance d'aujourd'hui et indiqué que mon compte est cramé, mais ça me supprime ma séance et remet le
+   compte en cours après quelques minutes ») : chaque écriture remplaçait tout le document users/{uid}, si bien qu'un
+   onglet resté ouvert ailleurs (le Mode Trading sur un deuxième écran, le téléphone…) réécrivait ses vieilles données à
+   sa prochaine écriture — une case cochée, une notification — et effaçait ce qui avait été saisi ici.
+   · L'écriture passe par une transaction (jdEcrire) : elle relit le document du serveur et, s'il a changé depuis ce que
+     cet onglet en connaît (JD_SYNC.base, une copie de ce que le serveur avait), fusionne à trois voies (jdFusion) — ce
+     qui a changé ailleurs et pas ici prend la version du serveur, ce qui a changé ici garde la nôtre, jusqu'aux champs
+     d'un compte et de sa phase — puis écrit le tout avec un numéro de version (_v). Before 30 garde celui du serveur.
+   · L'app écoute son document (jdSyncDemarrer, onSnapshot) : ce qu'un autre appareil écrit arrive ici de la même façon
+     et la vue se redessine (après une saisie en cours, jamais pendant).
+   · Les écritures de suivi (les notifications) n'écrivent que leur champ (jdSauverChamps).
+   · Une écriture refusée se dit (jdEchec) : hors ligne, elle repart toute seule ; refusée par Firestore, une fenêtre.
+   Sans les vraies fonctions du SDK (un test qui simule Firestore), l'écriture simple d'autrefois. ── */
+const JD_SYNC={base:null,baseC:'',v:0,stop:null,essais:0,alerte:'',redessin:false,attente:false,relance:0};
+function jdCanon(v){
+  if(v===undefined||v===null||typeof v!=='object')return JSON.stringify(v===undefined?null:v);
+  if(Array.isArray(v))return '['+v.map(jdCanon).join(',')+']';
+  return '{'+Object.keys(v).sort().filter(function(k){return v[k]!==undefined}).map(function(k){return JSON.stringify(k)+':'+jdCanon(v[k])}).join(',')+'}';
+}
+function jdCopie(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v))}
+function jdObjet(v){return v!==null&&typeof v==='object'&&!Array.isArray(v)}
+// La base des fusions : ce que le serveur a, d'après ce que cet onglet en sait (une copie, et son empreinte).
+function jdBase(d){JD_SYNC.base=d?jdCopie(d):null;JD_SYNC.baseC=d?jdCanon(JD_SYNC.base):''}
+/* La fusion à trois voies : L (ici), R (le serveur), B (la base commune) ; rend un nouvel objet (L n'est pas touché :
+   une transaction peut être rejouée) et la liste des chemins pris au serveur. Une clé que le serveur a changée depuis B
+   et qu'ici n'a pas touchée prend la version du serveur ; touchée ici, la nôtre reste (elle partira avec l'écriture) ;
+   touchée des deux côtés, on descend d'un cran dans les objets — un compte, ses champs, sa phase (les séances, les
+   retraits, le carnet…) : la séance saisie sur un appareil et le compte cramé sur l'autre restent tous les deux. Plus
+   bas (deux appareils qui changent les mêmes séances en même temps), la version d'ici reste. */
+function jdFusion(L,R,B,prof,chemin,pris){
+  prof=prof||0;chemin=chemin||[];pris=pris||[];
+  const T=Object.assign({},L);
+  const cles={};[L,R,B].forEach(function(o){if(jdObjet(o))Object.keys(o).forEach(function(k){cles[k]=1})});
+  Object.keys(cles).forEach(function(k){
+    if(prof===0&&k==='before30')return;     // jamais écrit d'ici
+    const l=jdObjet(L)?L[k]:undefined, r=jdObjet(R)?R[k]:undefined, b=jdObjet(B)?B[k]:undefined;
+    const cr=jdCanon(r), cb=jdCanon(b);
+    if(cr===cb)return;                       // le serveur n'a pas changé cette clé
+    const cl=jdCanon(l);
+    if(cl===cr)return;                       // le même changement des deux côtés
+    if(cl===cb){if(r===undefined)delete T[k];else T[k]=r;pris.push(chemin.concat([k]));return}
+    if(prof<3&&jdObjet(l)&&jdObjet(r)&&jdObjet(b))T[k]=jdFusion(l,r,b,prof+1,chemin.concat([k]),pris).T;
+  });
+  return {T:T,pris:pris};
+}
+// Les chemins pris au serveur passent dans les données d'ici, en place (les références des modules restent bonnes).
+function jdAppliquer(L,M,pris){
+  if(!L||!M||L===M)return;
+  pris.forEach(function(ch){
+    let l=L, m=M;
+    for(let i=0;i<ch.length-1;i++){
+      m=m&&m[ch[i]];
+      if(!jdObjet(l[ch[i]]))l[ch[i]]={};
+      l=l[ch[i]];
+    }
+    const k=ch[ch.length-1];
+    if(m&&k in m)l[k]=m[k];else delete l[k];
+  });
+}
+function jdSyncReel(){const F=window.fbFns, X=window.fbTx;return !!(X&&F&&F.doc===X.doc&&X.runTransaction&&X.onSnapshot&&window.fbDb)}
+async function jdEcrire(ref){
+  const X=window.fbTx;
+  if(!jdSyncReel()||!JD_SYNC.base){
+    await jdEcrireUser(ref,userDataCache);
+    try{jdBase(userDataCache)}catch(_){}
+    return;
+  }
+  let M=null, pris=[];
+  await X.runTransaction(window.fbDb,async function(tx){
+    const s=await tx.get(ref), R=s.exists()?s.data():null;
+    let T=userDataCache;pris=[];
+    if(R&&jdCanon(R)!==JD_SYNC.baseC){const f=jdFusion(userDataCache,R,JD_SYNC.base);T=f.T;pris=f.pris}
+    const out=Object.assign({},T);
+    if(R&&R.before30!==undefined)out.before30=R.before30;else delete out.before30;
+    out._v=((R&&Number(R._v))||0)+1;
+    tx.set(ref,out);
+    M=out;
+  });
+  if(M){
+    jdAppliquer(userDataCache,M,pris);
+    if(userDataCache)userDataCache._v=M._v;
+    jdBase(M);JD_SYNC.v=Math.max(JD_SYNC.v,Number(M._v)||0);
+    if(jdSyncNeuf(pris))jdSyncRedessiner();
+  }
+}
+// Une écriture de suivi : seulement ses champs (rend false quand l'écriture entière doit s'en charger).
+function jdSauverChamps(d,champs){
+  const X=window.fbTx;
+  if(!jdSyncReel()||!X.updateDoc||!X.increment||!JD_SYNC.base||!currentUser||d!==userDataCache)return false;
+  X.updateDoc(X.doc(window.fbDb,'users',currentUser.uid),Object.assign({},champs,{_v:X.increment(1)})).then(function(){
+    if(!JD_SYNC.base)return;
+    Object.keys(champs).forEach(function(k){JD_SYNC.base[k]=jdCopie(champs[k])});
+    // Le numéro de version a monté d'un cran sur le serveur : la base et les données d'ici suivent.
+    JD_SYNC.base._v=(Number(JD_SYNC.base._v)||0)+1;JD_SYNC.v=Math.max(JD_SYNC.v,JD_SYNC.base._v);
+    if(userDataCache)userDataCache._v=JD_SYNC.base._v;
+    JD_SYNC.baseC=jdCanon(JD_SYNC.base);
+  }).catch(function(e){
+    console.warn('suivi non enregistré :',e&&(e.code||e.message));
+    window.jdSauverMuet=1;try{saveUserData(d)}catch(_){}finally{window.jdSauverMuet=0}
+  });
+  return true;
+}
+// L'écoute du document : ce qu'un autre onglet ou appareil écrit arrive ici.
+function jdSyncDemarrer(uid){
+  jdSyncArreter();
+  if(!jdSyncReel()||!uid)return;
+  const X=window.fbTx;
+  try{
+    JD_SYNC.stop=X.onSnapshot(X.doc(window.fbDb,'users',uid),function(snap){
+      try{jdSyncRecu(snap)}catch(e){console.warn('synchronisation :',e)}
+    },function(e){console.warn('synchronisation arrêtée :',e&&(e.code||e.message))});
+  }catch(e){console.warn('synchronisation :',e)}
+}
+function jdSyncArreter(){if(JD_SYNC.stop){try{JD_SYNC.stop()}catch(_){}JD_SYNC.stop=null}}
+function jdSyncRecu(snap){
+  if(!snap||!snap.exists()||(snap.metadata&&snap.metadata.hasPendingWrites)||!userDataCache||!JD_SYNC.base)return;
+  const R=snap.data(), v=Number(R&&R._v)||0;
+  if(v<JD_SYNC.v)return;                          // plus ancien que ce que cet onglet a déjà écrit
+  const RC=jdCanon(R);
+  if(RC===JD_SYNC.baseC)return;                   // rien de neuf (l'écho de notre écriture)
+  const f=jdFusion(userDataCache,R,JD_SYNC.base);
+  jdAppliquer(userDataCache,f.T,f.pris);
+  jdBase(R);JD_SYNC.v=Math.max(JD_SYNC.v,v);
+  if(jdSyncNeuf(f.pris)){
+    window._st2T=null;
+    try{document.dispatchEvent(new CustomEvent('jd-sync-recu',{detail:{pris:f.pris}}))}catch(_){}
+    jdSyncRedessiner();
+  }
+}
+// Quelque chose de neuf à montrer (le numéro de version seul ne compte pas).
+function jdSyncNeuf(pris){return (pris||[]).some(function(ch){return ch[0]!=='_v'})}
+// La vue se redessine avec ce qui est arrivé — jamais pendant une saisie (après qu'elle est quittée), à la même hauteur.
+function jdSyncRedessiner(){
+  if(JD_SYNC.redessin)return;
+  JD_SYNC.redessin=true;
+  setTimeout(function(){JD_SYNC.redessin=false;jdSyncVue()},120);
+}
+function jdSyncVue(){
+  const a=document.activeElement;
+  if(a&&a!==document.body&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)){
+    if(!JD_SYNC.attente){
+      JD_SYNC.attente=true;
+      const f=function(){document.removeEventListener('focusout',f,true);JD_SYNC.attente=false;setTimeout(jdSyncVue,80)};
+      document.addEventListener('focusout',f,true);
+    }
+    return;
+  }
+  const y=window.scrollY;
+  try{
+    if(currentView==='account'&&currentAccount){
+      const acc=getUserData().accounts[currentAccount];
+      if(!acc||(acc.phase||'challenge')!==currentPhase)closeAccountPage();
+      else openAccountPage(currentAccount);
+    }else if(currentView==='dashboard')applyPhase(currentPhase);
+    else switchView(currentView);
+  }catch(e){console.warn('synchronisation, rendu :',e)}
+  try{profilMajHud()}catch(_){}
+  window.scrollTo(0,y);
+}
+// Une écriture refusée : hors ligne (ou deux écritures en même temps), elle repart seule — dans 5 s, 15 s, 30 s, puis
+// chaque minute, et dès le retour du réseau ; refusée par Firestore (document trop gros, donnée interdite, droits), une
+// fenêtre le dit une fois.
+function jdEchec(e){
+  const code=String((e&&e.code)||''), msg=String((e&&e.message)||e||'');
+  const gros=/maximum|exceeds|too (?:large|big)/i.test(msg);
+  if(!gros&&/unavailable|deadline|aborted|internal|network|offline|failed to get|timeout/i.test(code+' '+msg)){
+    const d=[5000,15000,30000][JD_SYNC.essais]||60000;JD_SYNC.essais++;
+    clearTimeout(JD_SYNC.relance);
+    JD_SYNC.relance=setTimeout(function(){if(!saveEnAttente&&userDataCache&&currentUser)saveUserData(userDataCache)},d);
+    return;
+  }
+  const cle=gros?'gros':(code||'autre');
+  if(JD_SYNC.alerte===cle||typeof jdAlerte!=='function')return;
+  JD_SYNC.alerte=cle;
+  jdAlerte({titre:'Tes derniers changements ne sont pas enregistrés',type:'err',
+    texte:gros?'Ton espace dépasse la taille maximale d’un document (1 Mo) : les carnets de trades en prennent la plus grande part. Garde cette page ouverte et préviens-nous, on t’aide à faire de la place sans rien perdre.'
+      :'L’enregistrement a été refusé ('+(code||'erreur inconnue')+'). Garde cette page ouverte et réessaie dans un instant ; si ça continue, préviens-nous.'});
+}
+window.addEventListener('online',function(){if(currentUser&&userDataCache&&JD_SYNC.essais&&!saveEnAttente)saveUserData(userDataCache)});
 /* L'écriture retenue par l'anti-rebond part tout de suite quand la page passe en arrière-plan
    ou se ferme (appli quittée au téléphone, onglet fermé), et avant une déconnexion : la
    dernière saisie, faite moins de 400 ms avant, se perdait. */
@@ -40925,11 +41118,13 @@ async function adminSupprimerCompte(uid,name){
   const qui=u.data.__email||u.uid;
   if(!await cpfDialogue({titre:'Supprimer le compte « '+name+' » ?',texte:'Il sera retiré définitivement des données de '+qui+'. Cette action est irréversible.',ok:'Supprimer définitivement',danger:true}))return;
   try{
-    const { doc, setDoc } = window.fbFns;
+    const { doc, setDoc, updateDoc, deleteField, FieldPath, increment } = window.fbFns;
     const copie=JSON.parse(JSON.stringify(u.data));
     delete copie.accounts[name];
-    // Seuls les comptes s'écrivent : le reste du document (Before 30 compris) n'est pas touché.
-    await setDoc(doc(window.fbDb,'users',uid),{accounts:copie.accounts},{mergeFields:['accounts']});
+    // Seul ce compte s'efface (et la version monte) : le reste du document — les autres comptes, que le membre a pu
+    // changer depuis que cette liste a été lue, Before 30 — n'est pas touché.
+    if(updateDoc&&deleteField&&FieldPath&&increment)await updateDoc(doc(window.fbDb,'users',uid),new FieldPath('accounts',name),deleteField(),'_v',increment(1));
+    else await setDoc(doc(window.fbDb,'users',uid),{accounts:copie.accounts},{mergeFields:['accounts']});
     u.data=copie;
     renderAdmin();
   }catch(e){
@@ -54488,7 +54683,9 @@ function notifRendre(){
     +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les respects, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
 }
 // Retenir ce qui a été vu est une écriture de suivi : sans la pastille « Enregistré ».
-function notifSauver(d){window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}}
+// Une écriture de suivi : seulement les notifications (jdSauverChamps) — un onglet resté ouvert ailleurs ne réécrit plus
+// tout le document avec ses vieilles données (bug du 14 octobre 2026 : une séance et un compte cramé effacés).
+function notifSauver(d){if(typeof jdSauverChamps==='function'&&d&&d.notifs&&jdSauverChamps(d,{notifs:d.notifs}))return;window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}}
 function notifOuvrir(){
   var pop=document.getElementById('hud-notif-pop'), b=document.getElementById('hud-notif'); if(!pop)return;
   if(!pop.hidden){notifFermer();return}

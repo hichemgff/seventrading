@@ -81,6 +81,20 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   L'écriture part 400 ms après l'appel : si Firestore la refuse, `saveUserData` émet `jd-ecriture-echec`
   et l'île (`v5.js`) comme la pastille (`v3.js`) disent « Échec de l'enregistrement » (test `barre.mjs`). L'écriture
   retenue part tout de suite (`saveVider`) quand la page passe en arrière-plan ou se ferme, et avant une déconnexion.
+  **Plusieurs onglets ou appareils sur le même compte** (bug du 14 octobre 2026 : « j'ai ajouté ma séance et indiqué que mon compte
+  est cramé, mais ça me supprime ma séance et remet le compte en cours après quelques minutes » — un onglet resté ouvert ailleurs, le
+  Mode Trading sur un deuxième écran ou le téléphone, réécrivait tout le document avec ses vieilles données) : l'écriture passe par
+  une **transaction** (`jdEcrire`) qui relit le document et, s'il a changé depuis ce que l'onglet en connaît (`JD_SYNC.base`, une
+  copie de ce que le serveur avait), **fusionne à trois voies** (`jdFusion` : ce qui a changé ailleurs et pas ici prend la version
+  du serveur, ce qui a changé ici garde la nôtre, jusqu'aux champs d'un compte et de sa phase — une séance saisie ici et un compte
+  cramé ailleurs restent tous les deux), avec un numéro de version `_v` ; l'app **écoute son document** (`jdSyncDemarrer`,
+  `onSnapshot`) et se redessine (`jdSyncVue`, jamais pendant une saisie, à la même hauteur) ; les retouches du chargement partent
+  tout de suite ; les notifications n'écrivent que leur champ (`jdSauverChamps`, `updateDoc`) ; l'admin qui retire le compte d'un
+  membre n'efface que lui ; une écriture refusée se dit (`jdEchec` : hors ligne, elle repart seule — 5 s, 15 s, 30 s, puis chaque
+  minute, et au retour du réseau — ; refusée par Firestore, une fenêtre `jdAlerte`, une fois). Les vraies fonctions du SDK sont
+  dans `window.fbTx` : un test qui simule `window.fbFns.doc` retombe sur l'écriture simple d'autrefois (`jdEcrireUser`). Un onglet
+  ouvert avant ce correctif garde l'ancien code jusqu'à son rechargement. Test : `synchro.mjs` (Firestore simulé : transactions
+  rejouées, écoute, updateDoc ; l'autre appareil, l'onglet en retard, le même compte des deux côtés, la fiche ouverte, les refus).
   Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
   compte d'un groupe linké) y vivent aussi.
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
@@ -2762,6 +2776,7 @@ node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique 
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
+node synchro.mjs 1440 900 # plusieurs onglets ou appareils : ce qu'écrit l'autre appareil arrive ici (séance, compte cramé), un onglet en retard n'efface plus rien (notification limitée à son champ, transaction qui relit et fusionne), le même compte des deux côtés, transaction rejouée, l'écho ignoré, la fiche ouverte (jamais pendant une saisie), refus dits une fois, relance hors ligne, écriture simple sans le SDK (et 390 844)
 node barre.mjs           # menu du compte et notifications au style d'Apple : pastille rouge, bulle sur le côté (photo et taureau en badge ; retenue au survol, partie après 6 s, croix, clic qui mène), annonces économiques sur un agenda simulé (un quart d'heure avant, jour d'annonces, seulement les américaines fortes), centre en cartes, croix d'une carte, interrupteur de Mon profil ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844 : les bulles sous la barre, sur toute la largeur)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
