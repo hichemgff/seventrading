@@ -81,7 +81,8 @@ function mdstPoser(S,id,x,y,z,ry,o){
   var gT=I.groupe(x,z,Math.max(sw,sd)+H*.5,1e9), dP=o.dPres||(62+H*9), gP=I.groupe(x,z,Math.max(sw,sd),dP), gL=I.groupe(x,z,Math.max(sw,sd),dP,{loin:true});
   if(sh>0){
     // (la plinthe qui déborde, le dé, la corniche ; un socle de plus de 2 m a un second gradin)
-    var cs=mdvC(0xE6DECE), cd=mdvC(0xEEE7D9), y1=y;
+    // (un marbre de l'Hymette, gris et plus sourd que la statue : au soleil, le socle ne l'éclipse plus)
+    var cs=mdvC(0xC8C0B1), cd=mdvC(0xD3CBBC), y1=y;
     if(sh>2){I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.2,z,ry,sw+.9,.4,sd+.9,m4),cs);y1+=.4}
     I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y1+.1,z,ry,sw+.3,.2,sd+.3,m4),cs);
     I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,(y1+.2+y+sh-.2)/2,z,ry,sw,y+sh-.2-(y1+.2),sd,m4),cd);

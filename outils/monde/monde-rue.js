@@ -268,8 +268,8 @@ function mdLampadaire(S,I,g,gT,x,y,z,k){
   // (près de 1 800 braseros dans l'archipel : au loin — quand le groupe g ne l'est plus —, la vasque et la flamme à six
   // pans et sans ombre ; seuls le socle et la colonne sont de toutes les distances)
   var gL=g.gL||(g.gL=I.groupe(g.x,g.z,g.r,g.d,{loin:true}));
-  I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.21*k,z,0,.46*k,.42*k,.46*k,m4),mdvC(0xE6DECE));
-  I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(x,y+.45*k,z,0,.54*k,.07*k,.54*k,m4),mdvC(0xE6DECE));
+  I.poser(gT,mdvT(I,'boite','marbre'),mdvMatM(x,y+.21*k,z,0,.46*k,.42*k,.46*k,m4),mdvC(0xD9D1C1));
+  I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(x,y+.45*k,z,0,.54*k,.07*k,.54*k,m4),mdvC(0xD9D1C1));
   I.poser(gT,mdvT(I,'cyl8','bronze'),mdvMatM(x,y+1.74*k,z,0,.11*k,2.52*k,.11*k,m4));
   I.poser(g,mdvT(I,'sph10','bronze'),mdvMatM(x,y+1.15*k,z,0,.19*k,.15*k,.19*k,m4));
   I.poser(g,mdvT(I,'echine','bronze'),mdvMatM(x,y+2.97*k,z,0,.27*k,.1*k,.27*k,m4));
@@ -314,8 +314,8 @@ function mdArbreVille(S,x,y,z,rnd,ess){
 /* Un banc de marbre : une dalle sur deux pieds sculptés. */
 function mdBanc(S,I,g,x,y,z,ry){
   var m4=new THREE.Matrix4(), c=Math.cos(ry), s=Math.sin(ry), at=function(lx,ly,lz){return [x+lx*c+lz*s,y+ly,z-lx*s+lz*c]};
-  var p=at(0,.44,0);I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(p[0],p[1],p[2],ry,1.9,.1,.5,m4),mdvC(0xEFE8DA));
-  [-.72,.72].forEach(function(lx){var q=at(lx,.2,0);I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(q[0],q[1],q[2],ry,.2,.4,.42,m4),mdvC(0xE2DACA))});
+  var p=at(0,.44,0);I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(p[0],p[1],p[2],ry,1.9,.1,.5,m4),mdvC(0xDDD5C5));
+  [-.72,.72].forEach(function(lx){var q=at(lx,.2,0);I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(q[0],q[1],q[2],ry,.2,.4,.42,m4),mdvC(0xD0C8B8))});
 }
 /* Une fontaine : une vasque de pierre, l'eau, une colonnette et sa coupe. */
 function mdFontaine(S,I,g,x,y,z){

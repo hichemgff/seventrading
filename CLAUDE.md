@@ -1564,7 +1564,9 @@ match /defis/{uid} {
   lointaine) ; `mdStatuesCharger` (au chargement du monde : sans elles, la cité n'en a pas) les remet en flottants (`mdstAplatir` : r128
   ne dénormalise pas) et les range dans `MDV_GEOS` (« st-<id> », « st-<id>-loin ») ; `MDST_DEF` = leur matière (le bronze pour celles qui
   en étaient : Poséidon, le Discobole, le Doryphore, Athéna ; le marbre pour les autres), leur nom et leur plaque. `mdstPoser` : un
-  socle de marbre (plinthe, dé, corniche ; un gradin de plus au-delà de 2 m), la statue de près (ombre comprise) et de loin, un obstacle.
+  socle de marbre gris de l'Hymette, plus sourd que la statue (plinthe, dé, corniche ; un gradin de plus au-delà de 2 m), la statue de
+  près (ombre comprise) et de loin, un obstacle. Les bancs et les socles des braseros : un marbre chaud un peu patiné (pas de blanc pur,
+  qui sortait blanc comme neige au soleil).
   `mdStatuesPoser` (crochet `construit`) : **douze dieux et héros** entre les avenues de l'agora de Cnossos (Athéna, Apollon du
   Belvédère, Aphrodite de Milo, Héraclès, la Korè, le Doryphore — chacun deux fois, face à face —, tournés vers ceux qui arrivent),
   **deux lions couchés** à l'entrée du Labyrinthe, **Poséidon du cap Artémision** colossal (×2,4, 5 m) en bronze sur un haut socle au
