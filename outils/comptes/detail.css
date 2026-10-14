@@ -850,6 +850,21 @@ html.v2 #account-page-host .cpd .cpd-dd-ex{display:flex;align-items:flex-start;g
 .cpd-dd-ex .cpt-ic{width:15px;height:15px;flex:0 0 15px;margin-top:2px;color:rgba(235,235,245,.42)}
 /* les retraits : une liste d'Apple, une ligne par payout */
 .cpd-rt-lab{margin-top:20px}
+/* La règle de payout de la firme (comparateur), en liste des Réglages d'iOS : formule (à choisir si la firme en a
+   plusieurs), buffer, plafond du payout en cours, part du gain, objectif, minimum, fréquence. */
+html.v2 #account-page-host .cpd-rt .cpd-pr{margin-top:22px}
+html.v2 #account-page-host .cpd-pr .ap-gr-t em{font-style:normal;font-size:12px;color:rgba(235,235,245,.45)}
+html.v2 #account-page-host .cpd-pr .ap-li{min-height:50px}
+html.v2 #account-page-host .cpd-pr .ap-li-t>b{font-size:15px}
+html.v2 #account-page-host .cpd-pr .ap-li-t>em{font-size:12.5px}
+html.v2 #account-page-host .cpd-pr .ap-li-v{font-size:15px;font-weight:600;color:#FFFFFF}
+html.v2 #account-page-host .cpd-pr .ap-li-v select,html.v2 #account-page-host .cpd-pr .ap-li-v .jd-sel{max-width:220px}
+html.v2 #account-page-host .cpd-pr .ap-gr-p{margin:0}
+@media (max-width:560px){
+  html.v2 #account-page-host .cpd-pr .ap-li:has(select){flex-wrap:wrap;row-gap:8px}
+  html.v2 #account-page-host .cpd-pr .ap-li:has(select) .ap-li-v{flex:1 1 100%;padding-left:44px;white-space:normal}
+  html.v2 #account-page-host .cpd-pr .ap-li-v select,html.v2 #account-page-host .cpd-pr .ap-li-v .jd-sel{max-width:100%;width:100%}
+}
 html.v2 #account-page-host .cpd-rt .po-liste{display:flex;flex-direction:column;gap:0;margin-top:0!important;border-radius:16px;background:rgba(118,118,128,.12);overflow:hidden}
 html.v2 #account-page-host .cpd-rt .po-l{position:relative;display:grid!important;grid-template-columns:48px minmax(0,1fr) auto 30px;align-items:center;gap:14px;padding:10px 12px 10px 14px!important;border-radius:0;
   background:none!important;border:0!important;box-shadow:none!important}

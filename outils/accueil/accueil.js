@@ -106,7 +106,7 @@ function a2Donnees(data){
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
     return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
-      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?(cyc.apex?cyc.pctTout:cyc.pct):(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
+      etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
   var parJour={};

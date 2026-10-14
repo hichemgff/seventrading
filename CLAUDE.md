@@ -113,17 +113,46 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `signalerPayout` depuis le bouton « $ Payout sorti » d'une carte financée/live
   ou le panneau Retraits) ; ils sortent du solde (`payoutsTotal`) ;
   `acc.buffer` = marge avant retrait (`retraitsPanneauHTML`).
-  **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil) : sur
-  le gain encore dans le compte (solde − départ, payouts retirés déduits) — étape **buffer** : celui **saisi** sur le
-  compte (`acc.buffer`, 0 = aucun, choisi), **sinon la règle de la firme** lue dans le comparateur (`bufferCompte` /
-  `bufferFirme`, choix de l'utilisateur après « je peux retirer ce qui est au-dessus de 1 500 » sur un TPT PRO 25K :
-  TPT buffer = drawdown, FFN, Funded Next, MFF, Lucid, Phidias, Bulenox… ; une règle ambiguë — deux formules qui ne
-  disent pas la même chose pour la taille — ou un « objectif de 1er payout » ne compte pas), sinon aucun (aucune étape
-  ni mention « Buffer ») ; Apex : son palier. Le champ Buffer des retraits montre ce buffer (« Buffer · règle », bulle ;
-  vide = la règle de la firme revient, 0 = aucun) et le retirable le dit (« buffer de $1,500 à garder · règle de la
-  firme ») → **payout n°N** (buffer + payout visé : `acc.payoutVise`
-  saisi dans le panneau Retraits, sinon le dernier payout retiré, sinon le buffer, sinon l'objectif du financé) → **payout disponible**
-  (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout suivant. La carte
+  **Cycle d'un financé / live** (`fundedCycle(acc,pd,total)`, carte, vue liste `v7.js`, accueil, fiche, équation) : sur
+  le gain encore dans le compte (solde − départ, payouts retirés déduits) et sur **la règle de payout de la firme, lue en
+  direct dans le comparateur** (`payoutRegle`, refaite le 14 octobre 2026 après la remarque d'un client sur « le calcul du
+  P&L avec les buffers », pour toutes les firmes ; test `buffers.mjs`) :
+  - **la formule** : celle du compte (`acc.cpf`, type `fin`), sinon celle qui suit son évaluation (`wcfFinChoix(f, éval,
+    taille, drawdown)` : même identifiant, sinon la plus proche parmi les formules qui ont la taille et ne vont pas mieux
+    à une autre évaluation — la Qualification de Bulenox donne le Master ; deux tailles égales dans l'évaluation, celle du
+    même drawdown — le Builder 50K de MFF ; `devine` quand c'est un vrai choix : Tradeify Select → Flex ou Daily, Topstep
+    → XFA Standard ou Consistency, gardé dans `acc.cpf.devine`), sinon la seule de la firme pour cette taille, sinon ce
+    que toutes ses formules disent de la même façon (le safety net d'un Apex 50K) ; le reste attend que le trader
+    choisisse la sienne (`R.ambigu`) dans **les Retraits de la fiche** (liste maison, `cpdFormuleChoisir` → `acc.cpf`) ;
+  - **le buffer** (`prBufLire` : « Safety net $52,100 » → 2 100, « Buffer = drawdown ($1,500) », « Buffer +$100 ($52,600
+    min) » → 2 600, « Solde min requis ($26,500) » → 1 500 ; « Aucun » → 0, et compte comme 0 quand les formules
+    diffèrent — un Funded Next 50K sans formule n'a plus le buffer de Rapid Daily ; « Objectif 1er payout » n'est pas un
+    buffer ; « Buffer requis » sans montant = `bInconnu`) : la part du gain qui reste toujours dans le compte ; saisi sur
+    le compte (`acc.buffer`, 0 = aucun, choisi ; chez Apex l'ancien `apexBuffer`), il passe avant (`bufferCompte`) ;
+  - **le plafond du payout n°N** (`prCapLire` / `prCapPour` : fixe « $1,500 / retrait », par n° « $1,000 (P1-3) → $1,200 »,
+    « (P1) puis », « puis levé », échelle « $1,500 → $3,000 (P1-P6) » — entre les deux bouts, au moins le dernier payout ;
+    la variante « avec DLL » ignorée), **la part du gain** (« max 50% du profit », « 50% / cycle »), **le minimum** d'une
+    demande (« min $500 », « $250 min »), le nombre de payouts (« max 6 payouts », `fini`), **l'objectif d'un payout**
+    (`prObjLire` : « Objectif 1er payout $1,500 », « Objectif profit ($1,500 P1 puis $1,000) », « target de retrait :
+    $1,500 puis $1,000 » — les suivants comptés depuis le dernier retrait, `prDepuis`) ;
+  - **un compte live n'a pas de règle de la firme** (le comparateur décrit le financé ; le PRO+ de Take Profit Trader n'a
+    pas de buffer) : seul un buffer saisi compte ;
+  - **Apex n'a plus de tableau à part** (il était faux : un 50K gardait 1 600 $ au lieu du safety net de 2 100 $, et le
+    payout valait toujours 1 000 $) : sa règle vient du comparateur comme les autres (`C.apex` est toujours faux).
+  Étapes : **buffer** (le gain sous le buffer) → **payout n°N** (le gain à atteindre `C.need` = buffer + payout visé, au
+  moins payout ÷ part du gain, au moins l'objectif ; payout visé : `acc.payoutVise` saisi dans les Retraits, sinon le
+  plafond de la firme pour ce n°, sinon le dernier payout retiré, sinon le buffer, sinon l'objectif du financé, jamais sous
+  le minimum) → **payout disponible** (anneau ✓) ; après un retrait le solde redescend et le cycle repart vers le payout
+  suivant. **Le retirable** (`C.libre`) = ce qui dépasse le buffer (`C.dessus`), dans la limite du plafond et de la part
+  du gain, une fois l'objectif et le minimum atteints ; `C.lim` dit ce qui le limite (`plafond`, `part`, `objectif`,
+  `minimum` → `cptRetSous` : « plafond $1,500 » sous le retirable de la carte et de la fiche). Les Retraits de la fiche
+  (`cpdRetraitsHTML`) montrent **la règle de payout** en liste des Réglages d'iOS (`.cpd-pr` : formule et son choix,
+  buffer et son texte, plafond du payout en cours, part du gain, objectif, minimum, payouts, fréquence) et « Avant de
+  pouvoir retirer » ce qu'il manque (`cpdManque`). **La création ne recopie plus la règle** : l'assistant (`wizState.bufRegle`),
+  la validation (`validerChallenge`, un buffer saisi qui redit la règle n'est pas gardé ; en Live, `valChoisir` efface le
+  buffer prérempli) et l'onboarding laissent `acc.buffer` vide ; une fois par membre, `migrBufferRegle`
+  (`data.migrations.bufferRegle`, dans `enterApp`) efface les buffers recopiés autrefois qui redisent la règle, celui d'un
+  live, et « Objectif 1er payout » recopié comme un buffer ; un buffer saisi différent reste. La carte
   montre « Buffer » / « Payout n°N » en objectif et `cycleLigneCarte` en bas. **Mode boss** : seulement
   de 50 % à l'objectif de l'étape (jamais « 0 % restants »), en dollars (« Payout dans $720 »). Son bandeau (`.acc-boss`,
   `outils/design/v4.css`), **refait** (choix de l'utilisateur : « beaucoup mieux », animations, belle icône, ni or ni
@@ -593,9 +622,10 @@ L'étape 1 de « + Ajouter compte » propose la prop firm (`#wiz-cf-f`, logos), 
 formule (évaluation pour un challenge, financée pour Funded/Live, `#wiz-cf-p`)
 et la taille (`.wcf-t`) issues de `cpfFirmes()` ; `wcfChoisir` remplit tout
 (objectif, drawdown et son type EOD/trailing/statique, perte max du jour,
-contrats, buffer, constance/cohérence/partage/payout en règles, prix) et un
+contrats, buffer — montré, pas recopié sur le compte : il suit le comparateur, voir « Cycle d'un financé » ; un live n'en
+a pas —, objectif du 1er payout, constance/cohérence/partage/payout en règles, prix) et un
 récapitulatif `.wcf-recap` l'affiche. Le compte garde `acc.cpf={f,p,t,type,formule}` ;
-à la validation, `wcfFinPour` trouve la formule financée qui va avec. À la
+à la validation, `wcfFinChoix` (`wcfFinPour`) trouve la formule financée qui va avec. À la
 dernière étape, un interrupteur ajoute l'achat (prix avec code) aux dépenses de
 la comptabilité. « Autre prop firm » (`_autre`) = saisie manuelle d'autrefois.
 
@@ -2243,7 +2273,7 @@ garde les siens) ; les piles linkées (`lkBlocHTML`), le glisser-déposer (`.acc
 et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni menu ni action) appellent toujours
 `carteCompte`. `v7.js` ne touche plus aux cartes `.cpt-c` et laisse la liste au module (`cptPrend`, `v7Vue` → `cptVue`).
 - **Un compte** (`cptEtat`) : les calculs de la carte d'origine — objectif du challenge, cycle du financé
-  (`fundedCycle` : buffer → payout n°N → disponible, Apex), mode boss (50 % → 100 %, niveaux 1-3, « Payout dans $X »),
+  (`fundedCycle` : buffer → payout n°N → disponible, la règle de payout de la firme), mode boss (50 % → 100 %, niveaux 1-3, « Payout dans $X »),
   drawdown **seulement à l'essai** (`ESSAI_DD`), carnet (`tvStats`), dernière séance, financé né d'un challenge validé
   (`sourceChallengeName` → « Voir le financé »), ton (`E.ton`, lu sur le grand chiffre : le gain encore dans le compte d'un financé / live, le P&L d'un challenge) :
   vert en gain (`t-pos`, aussi un challenge validé), rouge en perte (`t-neg`), gris cramé (`t-off`), **orange à l'équilibre**
@@ -2332,7 +2362,7 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   alors (animations en pause tant qu'il n'est pas vu ; barres, anneaux, chiffres `cptCompterTexte`, cascades) ; un bloc
   déjà vu pendant cette ouverture ne rejoue pas quand une saisie le redessine. Pour un financé, **le reste à faire, le
   prochain payout (`jaugeHTML` enveloppé) et les retraits suivent le même cycle que la carte** (buffer + payout visé sur
-  le gain encore dans le compte ; Apex : son palier — le champ Buffer des retraits règle aussi `apexBuffer`). Une action
+  le gain encore dans le compte, avec la règle de payout de la firme ; chez Apex, le champ Buffer règle aussi `apexBuffer`). Une action
   lancée depuis la fiche la met à jour, ou la ferme si le compte est supprimé (`cptFicheSuivre`). Rien en mouvement réduit.
 - **La fenêtre « agrandir la courbe »** (`renderChartModal` enveloppé à la fin de `detail.js`, classe `.cpg` sur `.chart-modal` ; l'ancien thème retrouve le contenu d'origine), au style Apple : en-tête à logo, la phase en pastille grise `.ap-badge` (sans point), le sélecteur segmenté Courbe / Séances / Répartition (`.chart-tab`, `setChartMode`), sept chiffres à filets (`computeAccountStats`), la courbe du compte de la fiche (`cpdDessiner`, `cpdBrancherPlot` : un clic ferme la fenêtre et ouvre la séance), les séances (`cpgBarres`) et la répartition (`cpgRepart`) en barres pleines SVG tracées en pourcentages, toutes les séances en cartes neutres à page de calendrier d'Apple (le P&L seul en couleur).
 - **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
@@ -2558,6 +2588,7 @@ node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastill
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
+node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; live sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; validation ; carte et fiche (et 390 844)
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris

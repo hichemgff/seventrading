@@ -62,9 +62,10 @@ await poser(1300,[],{propFirm:'Firme inconnue',displayName:'Inconnue 25K'});awai
 ok(!/Buffer/.test(r.cells.join(' ')+r.meta+r.boss),'firme sans règle : aucune étape buffer ('+r.cells.join(' | ')+')');
 await p.screenshot({path:S+'shots/cycle_sansbuffer.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="TPT-T"]').getBoundingClientRect();return {x:b.x-6,y:b.y-6,width:b.width+12,height:b.height+12}})});
 // La carte garde sa taille
-// Apex : le payout dispo est le vrai montant, et repart après un retrait
+// Apex (règle du comparateur : safety net de $26,100 sur un 25K, payout plafonné à $1,000) : le retirable s'arrête au
+// plafond de la firme, et repart après un retrait
 await poser(2400,[],{propFirm:'Apex',displayName:'Apex 25K'});await p.waitForTimeout(700);r=await lire();
-ok(/Payout dispo : \$1,300/.test(r.meta)||/1,300/.test(r.meta),'Apex : « '+r.meta+' »');
+ok(/Payout n°1 dispo/.test(r.meta)&&/Retirable\s*\$1,000/.test(r.meta)&&r.cells.some(x=>/Retirable\s*\$1,000\s*plafond \$1,000/.test(x)),'Apex 25K à +$2,400 : buffer $1,100, retirable plafonné à $1,000 (« '+r.meta+' » · '+r.cells.join(' | ')+')');
 await poser(2400,[1300],{propFirm:'Apex',displayName:'Apex 25K'});await p.waitForTimeout(700);r=await lire();
 ok(!/Payout dispo/.test(r.meta)&&!/^✓/.test(r.ring),'Apex après retrait : la course repart ('+r.meta+')');
 ok(r.h===599&&r.w===320,'la carte garde sa taille : '+r.w+'×'+r.h);
