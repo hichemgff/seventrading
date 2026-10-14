@@ -309,6 +309,7 @@ def depouiller(d):
     # Ce qu'ils ont fait.
     nav = {}
     premiers, explo = {}, {}
+    impose = {c["id"]: set(c.get("a_voir") or []) for c in cartes}
     for pid, L in J.items():
         vus, debut_tache = set(), False
         prec = None
@@ -320,12 +321,13 @@ def depouiller(d):
                 n = nav.setdefault(s, {"testeurs": set(), "ecrans": 0, "sans_effet": 0, "explo": set()})
                 n["testeurs"].add(pid)
                 n["ecrans"] += 1
-                if not debut_tache:
+                # D'eux-mêmes : avant les tâches, hors des deux sections imposées par la consigne.
+                if not debut_tache and s not in impose.get(pid, ()):
                     n["explo"].add(pid)
                     if s != "accueil" and pid not in premiers:
                         premiers[pid] = s
                 prec = s
-            if x.get("type") == "sans-effet" and prec:
+            if x.get("type") == "sans-effet" and prec and x.get("cmd") not in ("tache", "defiler") and "fichier" not in str(x.get("cible", "")).lower():
                 nav.setdefault(prec, {"testeurs": set(), "ecrans": 0, "sans_effet": 0, "explo": set()})["sans_effet"] += 1
     taches = {}
     for c in cartes:
@@ -376,7 +378,24 @@ def depouiller(d):
                       "partiel": sum(1 for x in L if x["ok"] == "partiel"), "rate": sum(1 for x in L if x["ok"] is False),
                       "gestes": _med([x["gestes"] for x in L if isinstance(x["gestes"], int)]),
                       "facile": _moy([x["facile"] for x in L if isinstance(x["facile"], int)]), "essais": L})
-    return {"testeurs": len(cartes), "reponses": len(reps), "journaux": sum(1 for L in J.values() if L),
+    groupes = {}
+    for cle in ("appareil", "segment"):
+        G = {}
+        for c in cartes:
+            g = G.setdefault(c[cle], {"testeurs": 0, "essais": 0, "reussies": 0, "clarte": [], "recommande": []})
+            g["testeurs"] += 1
+            for t in taches.values():
+                for e in t:
+                    if e["testeur"] == c["id"]:
+                        g["essais"] += 1
+                        g["reussies"] += 1 if e["ok"] is True else 0
+            r = reps.get(c["id"])
+            if r:
+                g["clarte"] += [x["clarte"] for x in r["sections"].values()]
+                g["recommande"].append(r["recommande"])
+        groupes[cle] = {k: {"testeurs": v["testeurs"], "essais": v["essais"], "reussies": v["reussies"],
+                            "clarte": _moy(v["clarte"]), "recommande": _moy(v["recommande"])} for k, v in G.items()}
+    return {"testeurs": len(cartes), "reponses": len(reps), "journaux": sum(1 for L in J.values() if L), "groupes": groupes,
             "premiers": premiers, "sections": sections, "taches": res_t, "nps": nps, "recommande": _moy(notes),
             "mots_flous": sorted(flous.items(), key=lambda x: -x[1]),
             "global": {pid: {k: r.get(k) for k in ("premiere_impression", "remplace", "frein", "manque", "pas_ouvertes", "mot_de_la_fin", "recommande")}
@@ -403,6 +422,12 @@ def rapport_md(R):
     for s in R["sections"]:
         L.append("| %s | %d | %d | %d | %d | %d | %s | %s | %s | %d | %d |" % (s["nom"], s["visiteurs"], s["spontanes"], s["ecrans"], s["sans_effet"],
                                                                          s["avis"], _f(s["clarte"]), _f(s["utilite"]), _f(s["regulier"], " %"), s["top3"], s["moins_utile"]))
+    L += ["", "« Spontanés » : ceux qui y sont allés d'eux-mêmes, pendant la découverte, hors des deux sections imposées. Les clics sans effet ne comptent ni le choix d'un fichier (sa fenêtre est celle du système) ni le défilement."]
+    for cle, titre in (("appareil", "Par appareil"), ("segment", "Par profil")):
+        G = R.get("groupes", {}).get(cle) or {}
+        if G:
+            L += ["", "**%s** : " % titre + " · ".join("%s (%d) : tâches %d/%d, clarté %s, recommandation %s"
+                                                      % (k, v["testeurs"], v["reussies"], v["essais"], _f(v["clarte"]), _f(v["recommande"])) for k, v in G.items())]
     if R["premiers"]:
         p = {}
         for v in R["premiers"].values():

@@ -2730,9 +2730,16 @@ questionnaire ; chaque geste est noté.
 - **`testeurs.py`** (`init`, `briefs`, `check`, `save`, `tally` → `resultats.md` / `resultats.json`) et le rapport
   `founder/testeurs/rapport.md` ; `sections.json` dit ce que chaque section fait vraiment. Captures, relevé et journal de
   la salle hors de git (`founder/testeurs/.gitignore`).
-- **Le premier tour (14 octobre 2026, douze testeurs)** : voir `founder/testeurs/rapport.md`. Le pilote a révélé deux
-  défauts de la salle, corrigés avant les autres : le menu qui ne remontait pas, et la clé du « moins cher » ; sa réponse
-  a été revérifiée avec la clé corrigée.
+- **Le premier tour (14 octobre 2026, douze testeurs)** : `founder/testeurs/rapport.md` (et `resultats.md`). 46 tâches
+  réussies sur 48, recommandation 6,9 / 10, aucune erreur de la page en 600 gestes ; la fiche d'un compte et le tableau de
+  bord sont les plus utiles, l'Équation du risque la moins claire (2,3 / 5). Ce qui revient : un bloc « Aujourd'hui » en tête
+  de l'accueil (onze sur douze), l'accueil trop long, « Saisir ma séance » à portée de main, une phrase « payout possible
+  aujourd'hui », un champ « prix payé » dans l'assistant, moins de jargon (mode boss, Empire, Cycles, jalons). L'import d'un
+  relevé recalcule sans le dire les frais des séances déjà dans le carnet (barème de la firme) : le solde bouge plus que la
+  séance. Rien n'a été changé dans Minotor : le rapport propose, l'utilisateur choisit. Le pilote a révélé deux défauts de la
+  salle, corrigés avant les autres (le menu qui ne remontait pas, la clé du « moins cher » ; sa réponse revérifiée) ; au
+  téléphone, la salle touche maintenant l'endroit de l'élément (`touchscreen.tap`) : une liste de choix de la maison ne
+  prend pas le geste elle-même, P006 n'avait pas pu l'ouvrir.
 - Test : `python3 -I outils/tests/testeurs_outil_test.py`.
 
 ## Tests

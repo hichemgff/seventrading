@@ -28,7 +28,8 @@ Ce que l'utilisateur a tapé après `/minotor-testeurs` : `$ARGUMENTS`
   objectifs, la stratégie de l'équation, une Communauté simulée). Les données du marché viennent de l'API de la
   production ; Firebase, les autres sites et l'IA des news sont coupés : rien n'est écrit ailleurs que dans
   `founder/testeurs/`. Les testeurs la pilotent avec `outils/tests/testeurs-nav.mjs` ; ce qu'ils voient (l'écran, son
-  texte, ses éléments numérotés, une capture) vient de `outils/tests/testeurs-observer.js`.
+  texte, ses éléments numérotés, une capture) vient de `outils/tests/testeurs-observer.js`. Au téléphone, un clic est un
+  vrai toucher à l'endroit de l'élément (une liste de choix de la maison ne prend pas le geste elle-même).
 - **Le catalogue** dans ce dossier : `traders.json` (les profils), `taches.json` (les tâches, leur consigne et leur
   vérification, lue dans la page à la fin de chaque tâche), `sections.json` (les sections et ce qu'elles font
   vraiment : la vérité contre laquelle tu lis ce que les testeurs ont compris).

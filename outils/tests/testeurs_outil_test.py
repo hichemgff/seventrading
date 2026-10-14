@@ -132,6 +132,11 @@ class Depouillement(unittest.TestCase):
         self.d = tempfile.mkdtemp()
         lancer("--dir", self.d, "init", "--n", "3")
         self.C = lire(os.path.join(self.d, "personas.json"))
+        # Les sections imposées ne comptent pas comme visites spontanées : on les fixe hors de « stats ».
+        for c in self.C:
+            c["a_voir"] = ["cycles", "dico"]
+        with open(os.path.join(self.d, "personas.json"), "w", encoding="utf-8") as fh:
+            json.dump(self.C, fh)
         os.makedirs(os.path.join(self.d, "journaux"))
         for i, c in enumerate(self.C):
             L = [{"type": "ouvrir"}, {"type": "vue", "section": "accueil", "change": True},
@@ -157,6 +162,9 @@ class Depouillement(unittest.TestCase):
         self.assertEqual((st["avis"], st["clarte"], st["utilite"], st["regulier"]), (3, 2, 4, 100))
         self.assertEqual(R["premiers"], {c["id"]: "stats" for c in self.C})
         self.assertEqual(R["nps"], round(100 * (2 - 1) / 3))
+        G = R["groupes"]["appareil"]
+        self.assertEqual(sum(v["testeurs"] for v in G.values()), 3)
+        self.assertEqual(sum(v["reussies"] for v in G.values()), 1)
         essais = sum(t["n"] for t in R["taches"])
         self.assertEqual(essais, 3)
         self.assertEqual(sum(t["ok"] for t in R["taches"]), 1)

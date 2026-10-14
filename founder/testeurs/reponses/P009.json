@@ -1,0 +1,129 @@
+{
+ "id": "P009",
+ "premiere_impression": "Très beau et très pro : tout noir avec des chiffres verts, et le gros bénéfice net tout en haut m'a parlé tout de suite. Mais l'accueil est immense (il faut défiler très longtemps) et plein de mots que je ne connais pas (mode boss, buffer, jalons), donc j'ai eu peur de devoir tout remplir.",
+ "taches": {
+  "T6": {
+   "facile": 4,
+   "commentaire": "Ce qui m'a aidé : j'avais déjà vu dans l'Empire la mission « Fais ton bilan de Discipline : coche ce que tu as tenu aujourd'hui », donc je suis allée dans Discipline. Là, « Aujourd'hui, as-tu tenu parole ? », « Tout cocher », puis un clic pour décocher « Pas d'overtrading » : ça affiche 5/6, « Partiel », et le menu passe à 5/6. Ce qui m'a gênée : aucun bouton Enregistrer (j'ai douté une seconde que ce soit pris en compte) et deux boutons presque identiques (« Tout est respecté » en haut, « Tout cocher » plus bas)."
+  },
+  "T2": {
+   "facile": 4,
+   "commentaire": "L'onglet « Ce mois » en haut de l'accueil donne exactement ma réponse : « Bénéfice net · octobre 2026 $1,979.00 », avec 2 300 $ de payouts et 321 $ de dépenses juste dessous. Le piège : l'accueil s'ouvre sur « Depuis le début » (9 244 $) et la bande du haut « Net réel 9 244 $ » est aussi le total depuis le début, on peut prendre le mauvais chiffre."
+  },
+  "T1": {
+   "facile": 3,
+   "commentaire": "Facile à trouver (Challenges > « Ajouter un compte », 4 étapes pré-remplies) et le compte apparaît tout de suite. Mais je ne savais pas quelle « Formule d'évaluation » choisir (Intraday, EOD, Sans Activation...), j'ai pris Intraday au hasard. L'appli a noté l'achat à 24,90 $ (code promo) au lieu de mes 167 $ sans me laisser taper le vrai prix : j'ai dû aller dans Comptabilité > Journal, en défilant, retaper 167 dans la ligne. Ça s'est bien enregistré tout seul (je l'ai revu ensuite dans le calendrier : achat -167 $) mais ça m'a pris mes 15 gestes. La dernière étape est en anglais (« Rules of engagement », « Clip size »)."
+  },
+  "T4": {
+   "facile": 3,
+   "commentaire": "J'ai d'abord cherché dans le Calendrier : le jour d'aujourd'hui dit « Pas de séance ce jour-là » et ne propose que Dépense ou Payout, impasse. Le bon endroit est la page du compte (Challenges > Topstep 50K > « Saisir ma séance »), puis « Importer le relevé » : très clair, avec un aperçu « Ce qui sera écrit » et un clic pour importer les 5 trades. Mais ça donne +345,58 $ (351,50 $ brut moins 5,92 $ de frais calculés par l'appli) et pas mes 350 $, et le solde du compte a bougé de +371 $ (51 516 -> 51 887) alors que ma séance fait +346 $ : je ne comprends pas l'écart."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "La vue d'ensemble : mon bénéfice net (payouts moins dépenses) avec les onglets Ce mois / Cette année / Depuis le début, mes comptes en cours avec leur avancement, mes dernières séances, le calendrier du mois et mes objectifs.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Beaucoup trop long à défiler, des blocs partout. Mots que je ne comprends pas : « mode boss », « buffer », « Jalons », « Traduire mon net en choses concrètes », « Le trésor / La vitrine ». « Net réel », « Argent réel » et « Bénéfice net » : trois noms pour des chiffres qui se ressemblent. Et l'accueil m'a montré 1 954 $ pour le mois alors que le Calendrier disait 1 812 $ au même moment.",
+   "manque": "Une version courte avec seulement les quatre ou cinq chiffres qui comptent, des boutons directs « Saisir ma séance » et « Ajouter un compte », et pour chaque compte combien il me reste avant de le cramer (je vois « Drawdown $2,000 » mais pas ce qu'il reste)."
+  },
+  "compta": {
+   "comprend": "Mes dépenses (achats de comptes) et mes payouts, le bilan (combien j'ai investi, encaissé, si je suis rentable), les chiffres par prop firm et un journal où chaque achat est une ligne que je peux modifier.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Part des firmes ≈ $767 », « 11 à préciser », « Sans prop firm », les « ×13,2 ». « Apex » et « Apex Trader Funding » sont comptés comme deux firmes différentes. Le bandeau « 2 comptes sans ligne d'achat... au prix du comparateur ».",
+   "manque": "Un endroit pour joindre ma facture à chaque achat (je ne l'ai pas vu) et pouvoir mettre le prix réellement payé dès l'ajout du compte."
+  },
+  "challenges": {
+   "comprend": "La liste de mes comptes challenge (en cours, validés, cramés) avec le % d'avancement vers l'objectif et le P&L de chacun ; c'est aussi là qu'on ajoute un compte.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Mode boss », « Lier des comptes », « Déployer les 3 comptes de Copy Apex », « Grouper Mois / Semaine ».",
+   "manque": "Pour chaque compte, combien il me reste avant la perte max (en $) bien visible, et un tri par comptes les plus en danger."
+  },
+  "empire": {
+   "comprend": "Mon parcours en mode jeu : chaque compte est un « édifice », les comptes cramés sont des « ruines » avec la raison (genre « Revenge trade après le CPI »), un niveau avec de l'XP, des missions du jour, et « Tes terres » : ce que chaque prop firm m'a coûté et rendu.",
+   "clarte": 3,
+   "utilite": 2,
+   "frequence": "mois",
+   "perdu": "Tout le vocabulaire du jeu : « Héraclès », « Or de l'empire », « XP », « Conquête », et les noms de missions (« Consulte l'oracle », « Fil d'Ariane », « La toison d'or ») : il faut lire la ligne en dessous pour comprendre.",
+   "manque": "Une version sans le jeu : juste mes comptes cramés avec la cause et ce que chacun m'a coûté, plus le tableau par prop firm. Pouvoir cacher les missions."
+  },
+  "trading": {
+   "comprend": "Un écran plein écran à laisser allumé pendant que je trade : heures Paris / New York, compte à rebours avant la prochaine annonce, calendrier des news, fil d'infos, indices, et les règles de chacun de mes comptes (perte max, taille max, news autorisées ou pas) avec ma checklist.",
+   "clarte": 2,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "Trop dense, je ne comprends pas la moitié : « MOC Imbalance », « FedWatch », « Tier 1 », « VXN », « Le mouvement attendu ±410 pts », « Ton équation du jour n'est pas posée ». Le bloc « Les obligations US » affichait « Chargement... » quand je l'ai vu.",
+   "manque": "Une vue simple pour débutante avec seulement l'heure de la prochaine news, ce que mes comptes ont le droit de faire pendant l'annonce et mes règles ; des explications des sigles."
+  },
+  "discipline": {
+   "comprend": "Ma checklist de règles du soir : je coche ce que j'ai respecté, ça donne un score du jour, une série de jours parfaits et la règle que je tiens le moins bien (« Pas de revenge trading », 83 %).",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Deux boutons presque pareils (« Tout est respecté » et « Tout cocher »), « Comptes suivis 0 », « Règles du jour 6 pour tous · 0 par compte » ; pas de bouton Enregistrer (ça se sauve tout seul).",
+   "manque": "Je n'ai pas vu de rappel le soir si j'oublie de cocher, ni de lien entre une règle non tenue et mes pertes du jour."
+  },
+  "ajout": {
+   "comprend": "L'assistant en 4 étapes pour ajouter un compte : type (Challenge, Funded, Live), prop firm, formule, taille, objectif et règles pré-remplies d'après la firme.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "« Formule d'évaluation » (Intraday, EOD, Sans Activation), « Clip size », « Rules of engagement » (en anglais), « Comptes linkés / Copy Apex ». L'étape « Prop firm & nom » n'a pas de choix de prop firm. Le prix affiché (24,90 $ avec un code promo) n'est pas ce que j'ai payé.",
+   "manque": "Un champ pour taper le prix réellement payé (et la facture), et une aide pour savoir quelle formule j'ai achetée."
+  },
+  "calendrier": {
+   "comprend": "Un calendrier de mon P&L jour par jour (vert / rouge) avec les annonces (CPI, NFP, FOMC), mes dépenses et mes payouts ; un clic sur un jour ouvre un panneau.",
+   "clarte": 4,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "« Relief 3D », « Jalons », « Journée ouverte / Ouvrir ». Le panneau d'aujourd'hui dit « Pas de séance ce jour-là » mais ne me laisse pas en ajouter une.",
+   "manque": "Un bouton « Ajouter ma séance » dans le panneau du jour."
+  },
+  "fiche": {
+   "comprend": "La page d'un compte : solde, avancement vers l'objectif, séances, courbe, carnet de trades, et le gros bouton « Saisir ma séance » (importer le relevé ou saisir à la main).",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« BOSS / Mode boss », « Passé le / Cramé le », « Plages horaires » avec « 2c ». Surtout, après l'import, le solde a bougé de +371 $ pour une séance à +346 $, et ma pire séance est passée de -5 $ à -2 $ toute seule.",
+   "manque": "Voir en haut de la page combien il me reste avant la perte max, et pouvoir ouvrir « Saisir ma séance » depuis l'accueil."
+  }
+ },
+ "pas_ouvertes": "Je n'ai ouvert que ce qu'il me fallait. Financés et Live : pas pour moi pour l'instant (je n'ai jamais été financée) et je ne vois pas la différence entre les deux. Équation du risque : le nom fait « maths », je n'ai pas compris que c'était pour régler ma taille avant de trader. Statistiques, Objectifs, Comparateur : les noms parlent (le formulaire d'ajout parle d'ailleurs de « valeurs reprises du comparateur »), mais j'avais déjà vu les objectifs sur l'accueil et pas le temps pour le reste. Mois par mois, Coffre-fort, Cycles : je ne sais pas ce que c'est. Dictionnaire : il m'aurait aidée pour « buffer » ou « EOD », mais je n'y ai pas pensé. Communauté et Raccourcis clavier : pas maintenant.",
+ "mots_flous": [
+  "Buffer (carte Apex 100K PA : « 80 % buffer »)",
+  "Mode boss / BOSS",
+  "EOD",
+  "Formule d'évaluation (Intraday, EOD, Sans Activation)",
+  "Clip size",
+  "Rules of engagement (écran en anglais)",
+  "Équation du risque (et « ta branche »)",
+  "Jalons",
+  "Comptes linkés / Copy Apex / Déployer",
+  "Net réel / Argent réel / Bénéfice net / Bilan net (quatre noms pour des chiffres voisins)",
+  "Part des firmes ≈ $767",
+  "À préciser (11 à préciser en compta)",
+  "Pour 1 $ investi / ×13,2",
+  "Live (type de compte, différence avec Financé)",
+  "MOC Imbalance, FedWatch, Tier 1, VXN (Mode Trading)",
+  "Or de l'empire, Conquête, Édifices",
+  "Cycles, Coffre-fort, Mois par mois (menu)",
+  "Traduire mon net en choses concrètes",
+  "Relief 3D"
+ ],
+ "top3": [
+  "fiche",
+  "discipline",
+  "challenges"
+ ],
+ "moins_utile": "empire",
+ "remplace": "Mon fichier Excel où je note mes comptes, mes séances et mes achats / payouts. Pas mes factures : je n'ai pas vu où les garder.",
+ "frein": "Le temps et la confiance : je dois ajouter chaque compte et saisir chaque séance moi-même, et le prix de mon achat était faux par défaut (24,90 $ au lieu de 167 $), je ne l'ai corrigé qu'en fouillant dans la compta. Si en plus les chiffres bougent bizarrement (solde +371 $ pour une séance de +346 $, accueil à 1 954 $ contre 1 812 $ dans le calendrier), je retourne sur mon Excel. Et l'accueil est trop chargé, avec trop de mots que je ne connais pas.",
+ "manque": "Un accueil simple qui dit en trois chiffres où j'en suis et combien il me reste avant de cramer chaque compte, une saisie de séance en un clic depuis l'accueil, et le vrai prix payé avec la facture quand j'ajoute un compte.",
+ "recommande": 7,
+ "mot_de_la_fin": "Très complet et très beau, ça pourrait remplacer mon Excel, mais je voudrais l'ouvrir, voir où j'en suis, noter ma séance en dix secondes et fermer ; pour l'instant il y en a trop et je ne peux pas me fier à tous les chiffres."
+}
