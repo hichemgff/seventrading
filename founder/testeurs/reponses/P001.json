@@ -1,0 +1,109 @@
+{
+ "id": "P001",
+ "premiere_impression": "Très soigné, sombre et premium, et le gros chiffre vert de 9 244 $ répond tout de suite à ma question : je suis dans le vert. Mais juste en dessous ça déborde (citation, coffre, vitrine, séances, calendrier, plusieurs « net » différents) et j’ai eu peur de me noyer dans les chiffres.",
+ "taches": {
+  "T1": {
+   "facile": 2,
+   "commentaire": "Ce qui m’a aidée : la recherche « Ajouter un compte » (je ne pouvais plus remonter le menu de gauche) et le formulaire pré-rempli (objectif, drawdown, contrats). Ce qui m’a bloquée : 4 étapes et 2 listes à ouvrir, donc 12 gestes sans pouvoir cliquer sur « Créer le compte » ; « Funded » est coché par défaut alors que j’achète un challenge ; je ne sais pas quelle formule (Intraday, EOD, sans activation) correspond à mes 167 $ ; et le prix proposé, 24,90 $ avec un code, n’est pas ce que j’ai payé, sans champ pour le corriger."
+  },
+  "T3": {
+   "facile": 3,
+   "commentaire": "J’ai fini par trouver : Prudence 15/20, demi-taille, 1 micro sur le Topstep 50K (le détail « base 2 × 0,5 » m’a aidée). Ce qui bloque : le titre dit Prudence mais la ligne Topstep dit « feu vert », Mode Trading annonce 5 contrats max pour le même compte, et « branche de l’arbre / attends T2 » ne me dit rien. Je ne sais pas lequel croire."
+  },
+  "T5": {
+   "facile": 4,
+   "commentaire": "Cliquer sur Apex 100K PA dans le bandeau du haut m’a emmenée droit sur la fiche : retirable 0 $, 615 $ avant le buffer, payout n°3 visé 2 700 $ (3 315 $ restant, date probable 4 nov.), minimum de demande 500 $. Clair, mais trois montants pour une seule question, et je ne vois pas où j’en suis sur les 5 jours qualifiants."
+  },
+  "T7": {
+   "facile": 4,
+   "commentaire": "Comparateur, filtre 50K, tri par prix : premier résultat Funded Next Flex à 69,99 $ avec le code FNFLEX, et la fiche confirme « total tout compris ». Pièges : la carte « Le moins cher » en haut ne suit pas le filtre (elle reste sur un 25K Lucid à 50,30 $), et Apex affiche 24,90 $ en gros alors que l’activation de 59 $ porte le total à 83,90 $."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Mon tableau de bord : le bénéfice net (payouts moins dépenses), le coffre des payouts, mes 8 comptes en cours avec leur avancement, mes 30 dernières séances et le calendrier du mois.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Quatre « net » différents (Bénéfice net global 9 244 $, P&L en cours +15 676 $, net sur 30 séances +14 285 $, P&L d’octobre +5 053 $) : je ne sais pas lequel est mon vrai résultat. Et « mode boss », « jalons », « pour 1 $ dépensé ».",
+   "manque": "Le P&L du jour compte par compte, tout en haut, avant la citation et le coffre."
+  },
+  "trading": {
+   "comprend": "Un écran de salle de marché à laisser allumé pendant la séance : heures Paris et New York, indices, chrono des annonces, fil de news, règles de chaque firme (heure de flat, news, taille max) et ma checklist de discipline.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Beaucoup de blocs d’un coup ; plusieurs « Source indisponible pour le moment » et « Carte indisponible » ; une alerte « Flat à 22:45 » qui recouvre le contenu ; « Mur / Colonne » ; en quittant, le menu du compte s’est ouvert tout seul.",
+   "manque": "Une version courte par défaut (je n’ai pas testé « Personnaliser » pour masquer courbe des taux, Fed, poids lourds) et le P&L du jour par compte à côté des limites."
+  },
+  "palette": {
+   "comprend": "La recherche : on tape une section ou une action (« Ajouter un compte ») et on y saute directement.",
+   "clarte": 5,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "",
+   "manque": ""
+  },
+  "equation": {
+   "comprend": "Ma checklist de risque avant la séance : 8 paramètres (marché, moment, mes comptes) donnent un feu Stop / Prudence / Feu vert sur 20 et une taille du jour par compte, plus une « branche » à attendre.",
+   "clarte": 2,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "« Branche de l’arbre (attends T2 → T4) », « Matelas », « Dynamique », « Tendance au carnet », « Clip size » ; le titre dit Prudence mais la ligne Topstep dit feu vert ; 1 micro ici contre 5 contrats max dans Mode Trading.",
+   "manque": "Une phrase simple en haut (« Aujourd’hui : prudence, max X contrats par compte ») et l’explication de la méthode T1 → T4 : je ne sais pas si elle colle à ma façon de trader (je n’ai pas ouvert « Ta stratégie »)."
+  },
+  "ajout": {
+   "comprend": "L’assistant en 4 étapes pour créer un compte (challenge, financé ou live) : firme, formule, taille, nom, objectif, règles, et l’achat ajouté à la comptabilité.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "Les formules « Intraday / EOD / Sans Activation » (laquelle est mon achat à 167 $ ?), « Rules of engagement », « Daily Loss Limit » à 0 ; « Funded » coché par défaut.",
+   "manque": "Un champ pour le prix réellement payé (167 $, activation comprise) au lieu des 24,90 $ imposés ; « Challenge » présélectionné ; un bouton « Ajouter un compte » visible sur l’accueil (je suis passée par la recherche)."
+  },
+  "fiche": {
+   "comprend": "La fiche d’un compte (ici Apex 100K PA) : solde, buffer, retirable, parcours vers le prochain payout, règles de payout de la firme, payouts passés, courbe, calendrier, carnet.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "semaine",
+   "perdu": "« BOSS », « Payé ×2 » ; trois montants pour une seule question (retirable 0 $, 615 $ avant le buffer, 3 315 $ restant).",
+   "manque": "Un « oui / non, tu peux demander un payout aujourd’hui » écrit clairement, et le compteur des 5 jours qualifiants à 250 $ (je ne vois pas combien j’en ai)."
+  },
+  "comparateur": {
+   "comprend": "Le comparateur des challenges de 12 prop firms : prix avec code promo, objectif, drawdown, activation, note Minotor ; filtre par taille et tri par prix.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "La carte « Le moins cher » ignore le filtre 50K ; Apex affiche 24,90 $ alors que le total est 83,90 $ ; la note sur 10 sans explication sur les cartes.",
+   "manque": "La date de fin de promo sur chaque offre (je n’ai vu que « J-1 Bulenox » en haut)."
+  }
+ },
+ "pas_ouvertes": "Challenges, Financés, Live, Statistiques, Calendrier, Comptabilité et Discipline : leurs noms me parlaient, je pensais retrouver ces infos dans l’accueil ou les fiches, et mes tâches m’ont envoyée ailleurs. Empire, Cycles, Objectifs, Mois par mois et Coffre-fort ne me disaient pas grand-chose. Et après avoir fait défiler le menu de gauche, je n’ai pas réussi à le remonter, donc j’ai contourné par la recherche et les gros boutons.",
+ "mots_flous": [
+  "Empire",
+  "Cycles",
+  "Mode boss",
+  "Jalons",
+  "Pour 1 $ dépensé",
+  "Traduire mon net en choses concrètes",
+  "Le trésor / La vitrine / certificats",
+  "Net réel / Bénéfice net global / P&L en cours (quel net est le bon ?)",
+  "Branche de l’arbre (attends T2 → T4)",
+  "Matelas",
+  "Dynamique",
+  "Tendance au carnet",
+  "Efficacité 0,16 : la contrepartie est là",
+  "Mur / Colonne",
+  "Rules of engagement"
+ ],
+ "top3": [
+  "fiche",
+  "accueil",
+  "trading"
+ ],
+ "moins_utile": "equation",
+ "remplace": "Mon carnet papier : le suivi de mes comptes, de mes payouts et de mes dépenses, et peut-être mes allers-retours entre les sites des firmes pour comparer les promos. Pas Tradovate.",
+ "frein": "La saisie : je n’ai pas vu de lien automatique avec Tradovate, seulement « Saisir ma séance » et un import CSV évoqué ; si je dois tout ressaisir après chaque trade, je laisse tomber. Et des chiffres qui se contredisent (net, feu, contrats) me feraient douter de l’outil.",
+ "manque": "Un écran « aujourd’hui » ultra simple et cohérent (P&L du jour, marge avant drawdown, feu et taille max par compte) et la connexion automatique à Tradovate.",
+ "recommande": 7,
+ "mot_de_la_fin": "Belle application avec de vraies bonnes idées pour un trader financé (buffer et payout, règles de chaque firme, comparateur tout compris), mais elle en dit trop à la fois : si elle commençait par un « voilà où tu en es et ce que tu peux faire aujourd’hui » clair et sans contradiction, je l’ouvrirais tous les jours."
+}

@@ -119,7 +119,7 @@ async function observer(S,o){
   if(v.popups.length)L.push('Ouvert par-dessus : '+v.popups.join(', '));
   L.push('À l’écran :');L.push(v.texte?v.texte.split('\n').map(x=>'  '+x).join('\n'):'  (rien de lisible)');
   L.push('Éléments (« clic 12 » ou « clic \"texte\" ») :');
-  v.groupes.forEach(g=>{if(g.compact)L.push('  '+g.zone+' : '+g.el.map(x=>'['+x.n+'] '+x.l+(x.e?' '+x.e:'')).join(' · ')+(g.zone==='Menu'&&v.menuPlus?' · (le menu continue plus bas : « defiler menu »)':g.zone==='Menu'&&v.menuHaut?' · (« defiler menu haut » pour remonter)':''));
+  v.groupes.forEach(g=>{if(g.compact)L.push('  '+g.zone+' : '+g.el.map(x=>'['+x.n+'] '+x.l+(x.e?' '+x.e:'')).join(' · ')+(g.zone==='Menu'&&(v.menuPlus||v.menuHaut)?' · (le menu défile tout seul :'+(v.menuPlus?' « defiler menu » pour la suite plus bas':'')+(v.menuPlus&&v.menuHaut?',':'')+(v.menuHaut?' « defiler menu haut » pour remonter':'')+')':''));
     else{L.push('  '+g.zone+' :');g.el.forEach(x=>L.push('   ['+x.n+'] '+x.r+' « '+x.l+' »'+(x.e?' '+x.e:'')))}});
   if(v.coupes)L.push('  (… '+v.coupes+' autres éléments plus bas : fais défiler)');
   const notes=S.notes.splice(0);if(v.externe)notes.push('Ce lien mène à un autre site ('+v.externe+') : la salle de test ne le suit pas.');
@@ -166,7 +166,7 @@ async function commande(S,cmd,args){
       try{await S.p.keyboard.press(k)}catch(e){return 'Touche inconnue : '+args.join(' ')+' (essaie Entrée, Échap, Tab, Espace, Haut, Bas, Gauche, Droite).'}
       await poser(S,300);break}
     case 'defiler':{
-      const sens=(a0||'bas').toLowerCase();
+      const sens=(args.join(' ')||'bas').toLowerCase();
       if(/^\d+$/.test(sens)){const c=await cibler(S,sens);if(c)await c.loc.scrollIntoViewIfNeeded().catch(()=>{})}
       else await S.p.evaluate(s=>window.__tst.defiler(s),sens);
       await poser(S,350);break}

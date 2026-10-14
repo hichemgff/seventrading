@@ -170,7 +170,7 @@
     const md=menuDefileur(),menuPlus=!!(md&&md.scrollTop+md.clientHeight<md.scrollHeight-4),menuHaut=!!(md&&md.scrollTop>4);
     return {ecran:E.ecran,section:E.section,nom:E.nom,detail:E.detail||'',nomSection:NOMS_SECTIONS[E.section]||E.nom,menuPlus,menuHaut,
       defil:{pct,max:Math.round(max)},popups:pops.map(p=>p.nom),texte,groupes,coupes,index,externe:ext,
-      sig:hache(E.ecran+'|'+Math.round(sc.scrollTop)+'|'+pops.map(p=>p.nom).join()+'|'+texte)};
+      sig:hache(E.ecran+'|'+Math.round(sc.scrollTop)+'|'+(md?Math.round(md.scrollTop):'')+'|'+pops.map(p=>p.nom).join()+'|'+texte)};
   };
   T.parTexte=function(t){const q=norm(t);if(!q)return null;
     const L=[...document.querySelectorAll('[data-tst]')].map(e=>({n:+e.getAttribute('data-tst'),l:libelle(e)}));

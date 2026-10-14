@@ -1,0 +1,11 @@
+{"type":"ouvrir","appareil":"ordinateur","t":20103,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":27494,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P003/002.png","t":27781,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":32985,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P003/003.png","t":33175,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":37893,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P003/004.png","t":38108,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":42509,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P003/005.png","t":42868,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":47895,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P003/006.png","t":48180,"tache":null}

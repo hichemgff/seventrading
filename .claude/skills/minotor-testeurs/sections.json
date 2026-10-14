@@ -108,5 +108,35 @@
   "id": "profil",
   "nom": "Mon profil",
   "role": "Les données personnelles, la sécurité et les préférences du membre."
+ },
+ {
+  "id": "palette",
+  "nom": "Recherche (⌘K)",
+  "role": "La recherche de la barre du haut : aller à une page ou lancer une action (« Ajouter un compte ») en tapant son nom."
+ },
+ {
+  "id": "aide",
+  "nom": "Aide des raccourcis",
+  "role": "La liste des raccourcis clavier (G puis une lettre pour aller à une page)."
+ },
+ {
+  "id": "notifications",
+  "nom": "Notifications",
+  "role": "La cloche de la barre du haut : demandes d'abonnement, nouveaux abonnés, respects et commentaires."
+ },
+ {
+  "id": "onboarding",
+  "nom": "Configuration du compte",
+  "role": "Les questions d'arrivée d'un nouveau membre."
+ },
+ {
+  "id": "macro",
+  "nom": "Macroéconomie",
+  "role": "L'ancienne page des annonces économiques."
+ },
+ {
+  "id": "admin",
+  "nom": "Admin",
+  "role": "Le pilotage réservé aux deux créateurs."
  }
 ]

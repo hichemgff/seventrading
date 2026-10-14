@@ -2683,6 +2683,58 @@ Profitable / Not yet / Incomplete).
   les skills, nos ajouts compris).
 - Les acheteurs simulés disent oui trop facilement (le skill le dit) : une piste, jamais une preuve ; confirmer avec de vrais traders.
 
+### Le panel de testeurs (`.claude/skills/minotor-testeurs`, demande de l'utilisateur, 14 octobre 2026)
+
+« Qu'il teste Minotor Trading comme si c'était des traders, pour voir s'ils arrivent à tout comprendre, si ça leur est
+utile, quelle section est plus utilisée qu'une autre », puis « qu'il se balade sur le site directement » :
+`/minotor-testeurs` (notre skill, pas celui du pack). Des traders simulés pilotent **le vrai Minotor** et rendent un
+questionnaire ; chaque geste est noté.
+- **La salle de test** (`outils/tests/testeurs-salle.mjs`, ports 8790 pour la page et 8791 pour les commandes) :
+  `index.html` servi en local, un onglet Playwright par testeur (1440 × 900, ou 390 × 844 au doigt), mouvement réduit,
+  heure de Paris. Les données du marché viennent de l'API de la production (gardées 15 s à 5 min, partagées) ;
+  Firebase, les autres sites et l'IA des news (`api/explique`) sont coupés, un lien vers un autre site est arrêté et dit.
+  **Le trader de démonstration** (`testeurs-demo.mjs`) :
+  - Thomas (ThomasNQ), treize comptes :
+    - challenges : trois Apex 50K copiés en groupe « Copy Apex », un Topstep 50K en mode boss (`TOP-21-C`), un Tradeify 50K dans le rouge ;
+    - deux validés, trois cramés ;
+    - financés : l'Apex 100K PA (`APX-05-F`) et un Lucid avec leurs payouts, un Topstep XFA cramé ;
+    - un TPT PRO+ live.
+  - Autour des comptes :
+    - un carnet de trades MNQ sur cinq semaines, dépenses et payouts sur huit mois ;
+    - six règles de Discipline, les objectifs de `OBJECTIFS_JS`, la stratégie de l'équation (micro, NQ) ;
+    - la Communauté simulée de `sfmock.mjs`.
+  - Et encore :
+    - `ESSAI_DD` éteint comme en production ;
+    - le relevé `releve-du-jour.csv` du jour (`releveDuJour`).
+  **Ce que voit un testeur** (`testeurs-observer.js`, injecté dans la page) :
+  - l'écran (les écrans connus par sélecteur ; une fenêtre inconnue, devinée par ce qui couvre le milieu de l'écran, prend son titre ; sinon la vue) ;
+  - le texte visible ;
+  - les éléments numérotés (`data-tst`), rangés Barre du haut / Menu / Bande défilante / Page / Fenêtre / Par-dessus, libellés par `aria-label`, texte ou `data-tip`, avec leur état ;
+  - une capture (`founder/testeurs/captures/<id>/`).
+
+  **Les commandes** (`testeurs-nav.mjs <id> <commande>`) : ouvrir, regarder, clic (n° ou texte), survoler, ecrire, touche, defiler (`defiler menu` / `defiler menu haut` pour le menu de gauche, qui défile seul), fichier, tache, bilan, fermer.
+
+  **Le journal** (`founder/testeurs/journaux/<id>.jsonl`) : vues, gestes, clics sans effet, erreurs de la page, tâches.
+  Ne jamais arrêter la salle par `pkill -f` (le motif tue le shell qui le lance) : `kill $(cat founder/testeurs/salle.pid)`.
+- **Les testeurs** (`traders.json` : cinq segments, débutant en challenge, multi-comptes, financé expérimenté, temps
+  partiel, scalpeur des annonces ; 65 % sur ordinateur) sont des sous-agents **`Explore`** en `sonnet` : un
+  `general-purpose` reçoit CLAUDE.md, qui lui dirait tout de Minotor, et ne testerait plus rien. Explore n'écrit pas de
+  fichier : le questionnaire revient en message final, rangé par `testeurs.py save <id>`. Chacun : une dizaine de gestes de
+  découverte, deux sections imposées (`A_VOIR`, pour couvrir le menu), quatre tâches sur sept (15 gestes au plus
+  chacune), puis le questionnaire (par section vue : ce qu'il comprend, clarté, utilité, fréquence, ce qui le perd ; mots
+  flous, top 3, la moins utile, frein, manque, recommandation sur 10).
+- **Les tâches** (`taches.json`, chacune vérifiée dans la page à sa fin, champ `verif`, réponse comparée à la vérité) :
+  ajouter un challenge Apex 50K, le gain du mois (payouts − dépenses), le feu du jour et la taille sur le Topstep, enregistrer
+  sa séance du Topstep (saisie ou relevé), le prochain payout de l'Apex 100K PA, le bilan du soir (cinq règles sur six),
+  le 50K le moins cher (tout compris, activation comprise, ou au prix d'achat seul : les deux comptent).
+- **`testeurs.py`** (`init`, `briefs`, `check`, `save`, `tally` → `resultats.md` / `resultats.json`) et le rapport
+  `founder/testeurs/rapport.md` ; `sections.json` dit ce que chaque section fait vraiment. Captures, relevé et journal de
+  la salle hors de git (`founder/testeurs/.gitignore`).
+- **Le premier tour (14 octobre 2026, douze testeurs)** : voir `founder/testeurs/rapport.md`. Le pilote a révélé deux
+  défauts de la salle, corrigés avant les autres : le menu qui ne remontait pas, et la clé du « moins cher » ; sa réponse
+  a été revérifiée avec la clé corrigée.
+- Test : `python3 -I outils/tests/testeurs_outil_test.py`.
+
 ## Tests
 
 Tests navigateur Playwright dans `outils/tests/` (Chromium déjà présent dans
@@ -2776,6 +2828,7 @@ node apple.mjs 1440 900   # le style Apple, vue par vue : vert / rouge en accent
 node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS : le vert #30D158 et le rouge #FF453A d'Apple, et leurs teintes de survol) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node champs.mjs 1440 900   # les champs au style d'Apple, vue par vue : aucun champ grisé dans une capsule de recherche, aucun logo sur le texte d'une liste de choix, aucune flèche de liste de choix sous une autre icône (le bouton « N formules » de Cycles), aucune page de calendrier collée au bord de sa liste (le journal des séances à 20 px, 16 au téléphone), la précision d'une règle éditée qui épouse son texte (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
+python3 -I testeurs_outil_test.py  # le panel de testeurs : profils distribués (quotas, tâches équilibrées, tout le menu couvert), consignes, réponses rangées ou refusées, dépouillement des journaux de la salle
 ```
 
 `base.mjs` sert la page (port décalé par `JD_PORT` : deux copies du dépôt, ou deux tailles du même test lancées en même
