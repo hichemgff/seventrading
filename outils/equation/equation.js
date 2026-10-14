@@ -4,9 +4,10 @@
    remplissent seuls — niveau, valeur et surtout le pourquoi : les chiffres lus, la
    source, l'heure de la donnée — et restent modifiables d'un clic ; une valeur changée
    à la main n'est plus jamais écrasée (« Ta saisie ↺ » rend l'automatique).
-   Neuf paramètres sont notés (0, 1 ou 2 : un score ramené sur 20) ; dynamique et matelas ne
+   Huit paramètres sont notés (0, 1 ou 2 : un score ramené sur 20) ; dynamique et matelas ne
    se notent pas : ce sont des conditions d'entrée, non négociables ; la branche de l'arbre
-   non plus : c'est un conseil, compte par compte (quelle branche attendre aujourd'hui).
+   non plus : c'est un conseil, compte par compte (quelle branche attendre aujourd'hui) ; ni la
+   tendance au carnet : une indication sur le marché, sans niveau (une fiche v3 la notait).
    Quatre paramètres se lisent compte par compte (amplitude, heure, clip size, branche) :
    la tuile prend le plus faible des comptes visés, et chaque compte a son propre feu.
    Le moteur (eqCalc*) : des fonctions pures, testées directement. « La semaine
@@ -36,13 +37,13 @@
    Données : data.eqProfil = {v:1, marche, ampMin (la base, en unités de prix du marché),
    heures:{sessions:[…], perso:[{de, a}…]} (l'ancienne forme {type, de, a} se relit),
    arbre:{challenge, funded, live} (1 à 4), annonces, maj, passe?} ; data.eqStrat (surcharges des
-   admins, avec _marche) ; data.rituals[iso] = {v:3, marche, eq:{id:texte, avis}, accs, n:{id:{niv,
+   admins, avec _marche) ; data.rituals[iso] = {v:4, marche, eq:{id:texte, avis}, accs, n:{id:{niv,
    val, note, auto, man, nivMan, src, pq}}, cpt:{nom:{amplitude:{val, man, c}, clipsize:{val, man,
    c}, branche:{c, au}}}, avisAuto, posee, poseeDsc, score (sur 20), feu}. Les horaires vont dans
    la Discipline (data.risk.comptes[nom].horaires). Les fiches d'avant restent lisibles et gardent
    leur score : sans v (douze paramètres, sur 24 ; leur sens du jour compris), v:2 (dix
-   paramètres sur 20, la branche notée {t, man, c} ou {niv}). Points d'entrée : ouvrirRituel(jour),
-   fermerRituel().
+   paramètres sur 20, la branche notée {t, man, c} ou {niv}), v:3 (neuf, la tendance au carnet
+   notée). Points d'entrée : ouvrirRituel(jour), fermerRituel().
    ══════════════════════════════════════════════════════════════════ */
 var EQ={ouvert:false,k:null,f:null,mode:'tab',pas:0,auto:{},ctx:null,preFeu:null,tNote:null,tToast:null,vu:null,timer:null,
   ouv:{},plus:{},notes:{},hAjout:null,strat:false,avisEd:false,navOn:'eq-haut-s',navLock:null,hautVu:true,io:null,ioH:null,flash:null,
@@ -50,11 +51,16 @@ var EQ={ouvert:false,k:null,f:null,mode:'tab',pas:0,auto:{},ctx:null,preFeu:null
   src:{marche:{e:'',t:0,m:null},mk:{},agenda:{e:'',t:0,evts:null},fil:{e:'',t:0,titres:null},cotes:{e:'',t:0,c:null},niveaux:{e:'',t:0,n:null}}};
 var EQ_LOCK=['dynamique','matelas'];
 var EQ_CPT=['amplitude','heure','clipsize','branche'];
-// Les paramètres notés : neuf (la branche est un conseil) ; les fiches v2 en notaient dix (la branche comprise).
-var EQ_NOTES=['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','macro'];
+// Les paramètres notés : huit (la branche est un conseil, la tendance au carnet une indication) ; les fiches v3 en
+// notaient neuf (la tendance comprise), les v2 dix (la branche aussi).
+var EQ_NOTES=['amplitude','retracement','jour','heure','volatilite','clipsize','position','macro'];
+var EQ_NOTES_V3=['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','macro'];
 var EQ_NOTES_V2=['amplitude','retracement','jour','heure','volatilite','carnet','clipsize','position','branche','macro'];
 // Les conseils : lus compte par compte, ni notés ni non négociables.
 var EQ_CONSEIL=['branche'];
+// Les indications (choix de l'utilisateur, 14 octobre 2026 : « la tendance au carnet est seulement une indication, pas un
+// souci potentiel ») : une lecture du marché, sans niveau, ni dans le score ni dans le feu.
+var EQ_INDIC=['carnet'];
 var EQ_FEUX={
   vert:{nom:'Feu vert',taille:'Taille normale',court:'Vert',
     phrase:'Les conditions sont réunies : tu trades ton plan, à ta taille habituelle.'},
@@ -162,7 +168,7 @@ function eqHm(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60),mi=m%
    Une fiche d'avant (sur 24) garde les mots d'autrefois : c'est avec eux que ses textes se relisent (eqLire). */
 var EQ_PAR_V2={
   branche:{opts:['Trop tôt','Un cran tôt','Bonne branche'],hint:'Le moment où tu entres en contrarien : après la 1re, 2e, 3e ou 4e séquence amplitude, dynamique, matelas. Plus tard = plus sûr.'},
-  carnet:{hint:'La tendance des deux derniers jours, lue sans sens : un marché équilibré sert le contrarien, une tendance à sens unique le déborde.'}
+  carnet:{hint:'La tendance des deux derniers jours, lue sans sens (ta stratégie est contrarienne) : marché équilibré, tendance nette ou à sens unique.'}
 };
 var EQ_PAR={};
 function eqP(id,f){
@@ -422,8 +428,8 @@ var EQ_STRAT_DEF=[
   {k:'vixEnd',g:'volatilite',l:'VIX endormi (sans {V})',d:'Le même seuil, quand l’indice de ton marché manque.',v:13,pas:.5,min:1,max:100,u:'',si:function(M){return M.vol[1]==='VIX'}},
   {k:'raExt',g:'volatilite',l:'ATR de la semaine : extrême à',d:'ATR pondéré ÷ ATR des 20 dernières séances.',v:1.6,pas:.05,min:1,max:5,u:'×'},
   {k:'raEnd',g:'volatilite',l:'ATR de la semaine : endormi sous',d:'Avec une volatilité implicite endormie : modérée.',v:.9,pas:.05,min:.1,max:2,u:'×'},
-  {k:'tendSeuil',g:'carnet',l:'Tendance nette à partir de',d:'Moyenne de la variation et de la pente des deux derniers jours, en ATR. En dessous, le marché est équilibré : la contrepartie est là, pour toi (stratégie contrarienne) ; au-delà, neutre.',v:.35,pas:.05,min:.05,max:3,u:''},
-  {k:'tendFort',g:'carnet',l:'Tendance à sens unique à partir de',d:'Au-delà, la tendance déborde un contrarien : contre toi.',v:.7,pas:.05,min:.1,max:5,u:''},
+  {k:'tendSeuil',g:'carnet',l:'Tendance nette à partir de',d:'Moyenne de la variation et de la pente des deux derniers jours, en ATR. En dessous, le marché est équilibré. Une indication : la tendance n’entre ni dans la note ni dans le feu.',v:.35,pas:.05,min:.05,max:3,u:''},
+  {k:'tendFort',g:'carnet',l:'Tendance à sens unique à partir de',d:'Au-delà, la tendance est à sens unique.',v:.7,pas:.05,min:.1,max:5,u:''},
   {k:'clipFin',g:'clipsize',l:'Facteur financé',d:'Ta taille de base sur un financé est multipliée par ce facteur.',v:.8,pas:.05,min:.1,max:2,u:'×'},
   {k:'clipLive',g:'clipsize',l:'Facteur live',d:'Et par celui-ci sur un compte live.',v:.6,pas:.05,min:.1,max:2,u:'×'},
   {k:'clipDd',g:'clipsize',l:'Drawdown restant critique sous',d:'Part du drawdown qu’il reste : en dessous, la taille est réduite.',v:35,pas:5,min:0,max:100,u:'%'},
@@ -1033,10 +1039,10 @@ function eqCalcMacro(o){
 }
 // Le feu d'un score (sur max points) : vert, prudence ou stop (seuils de « Ta stratégie », ramenés à 20).
 function eqCalcFeu(s,r,max,S){S=eqS(S);var x=s*20/(max||20);if(r>=S.feuRS||x<S.feuStop)return 'stop';if(x>=S.feuVert&&r<S.feuRV)return 'vert';return 'prudence'}
-/* Le feu du jour : celui des paramètres notés (neuf, ramenés sur 20 — les seuils jouent sur la valeur exacte),
-   jamais plus clément que celui des huit qui ne dépendent pas du feu (sans le clip) — suivre un conseil de
+/* Le feu du jour : celui des paramètres notés (huit, ramenés sur 20 — les seuils jouent sur la valeur exacte),
+   jamais plus clément que celui des sept qui ne dépendent pas du feu (sans le clip) — suivre un conseil de
    0 contrat ne rend pas la journée plus sûre. niv = {id: niveau} ; ids : les paramètres notés (EQ_NOTES ;
-   une fiche v2 : EQ_NOTES_V2, la branche comprise) ; rend null tant qu'il en manque. */
+   une fiche v3 : EQ_NOTES_V3, la tendance comprise ; v2 : EQ_NOTES_V2, la branche aussi) ; null tant qu'il en manque. */
 var EQ_RANG={stop:0,prudence:1,vert:2};
 function eqPire(a,b){return a==null?b:b==null?a:EQ_RANG[a]<=EQ_RANG[b]?a:b}
 function eqCalcFeuJour(niv,S,ids){
@@ -1065,25 +1071,35 @@ function eqFicheDe(k){
     if(!Array.isArray(f.accs))f.accs=[];
     if(!f.n||typeof f.n!=='object')f.n={};
     if(!f.cpt||typeof f.cpt!=='object')f.cpt={};
-    // Une fiche v2 du jour (ou d'un jour à venir) suit déjà les règles d'aujourd'hui : la branche devient un conseil
-    // (son niveau s'efface, sa note reste) ; un jour passé garde sa notation et son score.
-    if(f.v===2&&k>=eqAuj()){
-      f.v=3;var nb=f.n.branche;if(nb)['niv','val','man','auto','src','nivMan'].forEach(function(x){delete nb[x]});
-      Object.keys(f.cpt).forEach(function(nom){var b=f.cpt[nom]&&f.cpt[nom].branche;if(b){delete b.t;delete b.man;delete b.niv;delete b.val}});
-    }
+    // Une fiche v2 ou v3 du jour (ou d'un jour à venir) suit déjà les règles d'aujourd'hui ; un jour passé garde sa notation
+    // et son score.
+    if((f.v===2||f.v===3)&&k>=eqAuj())eqFicheMaj(f);
     return f;
   }
   var act=eqActifs(),der=Object.keys(d.rituals).filter(function(x){return x<k&&(d.rituals[x].accs||[]).length}).sort().pop();
   var accs=der?d.rituals[der].accs.filter(function(n){return act.indexOf(n)>=0}):[];
-  return {v:3,eq:{},accs:accs,n:{},cpt:{},_neuf:true};
+  return {v:4,eq:{},accs:accs,n:{},cpt:{},_neuf:true};
+}
+// Les règles d'aujourd'hui : la branche devient un conseil (v3), puis la tendance au carnet une indication (v4) ; leur
+// ancien niveau s'efface, leur note reste.
+function eqFicheMaj(f){
+  if(f.v===2){
+    f.v=3;var nb=f.n&&f.n.branche;if(nb)['niv','val','man','auto','src','nivMan'].forEach(function(x){delete nb[x]});
+    Object.keys(f.cpt||{}).forEach(function(nom){var b=f.cpt[nom]&&f.cpt[nom].branche;if(b){delete b.t;delete b.man;delete b.niv;delete b.val}});
+  }
+  if(f.v===3){f.v=4;var nc=f.n&&f.n.carnet;if(nc)['niv','man','auto','src','nivMan'].forEach(function(x){delete nc[x]})}
 }
 // Une fiche écrite avant la v2 (sans v) : douze paramètres, sur 24.
 function eqAncienne(f){return !!f&&!f._neuf&&!(f.v>=2)&&(Object.keys(f.eq||{}).some(function(k){return k!=='avis'})||Object.keys(f.n||{}).length>0)}
 // Une fiche v2 : dix paramètres notés, la branche comprise (elle garde son score).
 function eqFicheV2(f){return !!f&&!f._neuf&&f.v===2}
-function eqNotes(f){return eqAncienne(f)?RISK_PARAMS.map(function(p){return p.id}):eqFicheV2(f)?EQ_NOTES_V2:EQ_NOTES}
+// Une fiche v3 : neuf paramètres notés, la tendance au carnet comprise (elle garde son score).
+function eqFicheV3(f){return !!f&&!f._neuf&&f.v===3}
+function eqNotes(f){return eqAncienne(f)?RISK_PARAMS.map(function(p){return p.id}):eqFicheV2(f)?EQ_NOTES_V2:eqFicheV3(f)?EQ_NOTES_V3:EQ_NOTES}
 // Un conseil (la branche) : ni noté ni non négociable — sauf sur une fiche v2, où il était noté.
 function eqEstConseil(id,f){return EQ_CONSEIL.indexOf(id)>=0&&!eqAncienne(f)&&!eqFicheV2(f)}
+// Une indication (la tendance au carnet) : ni notée ni conseillée — sauf sur une fiche v3 ou d'avant, où elle était notée.
+function eqEstIndic(id,f){return EQ_INDIC.indexOf(id)>=0&&!eqAncienne(f)&&!eqFicheV2(f)&&!eqFicheV3(f)}
 // Un score affiché : ramené sur 20 (arrondi), les fiches d'avant sur 24.
 function eqSur20(sc){return sc.v1?{s:sc.s,max:sc.max}:{s:Math.round(sc.s*20/(sc.max||20)),max:20}}
 // Les comptes que l'équation regarde : ceux visés, sinon tous les comptes actifs.
@@ -1135,6 +1151,7 @@ function eqEtat(id,f){
   var note=n&&n.note||'';
   if(EQ_LOCK.indexOf(id)>=0&&!v1)return {niv:null,val:null,note:note,lock:true};
   if(eqEstConseil(id,f))return {niv:null,val:A&&A.val!=null?A.val:null,note:note,conseil:true,auto:A,src:A&&A.src};
+  if(eqEstIndic(id,f))return {niv:null,val:A&&A.val!=null?A.val:n&&n.val!=null?n.val:null,note:note,conseil:true,indic:true,auto:A,src:A&&A.src,pq:n&&n.pq};
   if(n&&n.man)return {niv:n.niv!=null?n.niv:null,val:n.val,note:note,man:true,auto:A};
   // Les textes ne se relisent que sur une fiche d'avant : sur une fiche v2, les niveaux font foi.
   var L=!n&&v1?eqLire(p,f.eq[id]):null;
@@ -1179,7 +1196,7 @@ function eqNivCompte(id,nom){
   return c&&c.niv!=null?c.niv:e.niv;
 }
 function eqFeuCompte(nom){
-  var ids=eqFicheV2(EQ.f)?EQ_NOTES_V2:EQ_NOTES,niv={};ids.forEach(function(id){niv[id]=eqNivCompte(id,nom)});
+  var ids=eqFicheV2(EQ.f)?EQ_NOTES_V2:eqFicheV3(EQ.f)?EQ_NOTES_V3:EQ_NOTES,niv={};ids.forEach(function(id){niv[id]=eqNivCompte(id,nom)});
   return eqCalcFeuJour(niv,eqStrat(),ids);
 }
 
@@ -1316,7 +1333,7 @@ function eqCalculerAutos(){
   });
 }
 function eqPreFeu(){
-  var ids=EQ_NOTES.filter(function(id){return id!=='clipsize'&&id!=='branche'}),s=0,r=0,nb=0;
+  var ids=(eqFicheV3(EQ.f)?EQ_NOTES_V3:EQ_NOTES).filter(function(id){return id!=='clipsize'&&id!=='branche'}),s=0,r=0,nb=0;
   ids.forEach(function(id){var e=eqEtat(id);if(e.niv==null)return;nb++;s+=e.niv;if(e.niv===0)r++});
   return nb===ids.length?eqCalcFeu(s,r,ids.length*2,eqStrat()):null;
 }
@@ -1422,15 +1439,19 @@ function eqAutoTendance(C){
   var L2=C.L5.slice(-2);if(L2.length<2||!C.atr)return null;
   var R=eqCalcTendance({SE:C.SE,d1:C.nq&&C.nq.d1,L2:L2,atr:C.atr.pond,S:C.S});if(!R)return null;
   var nomT={hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance],st=R.structure==='montante'?'plus hauts et plus bas montants':R.structure==='descendante'?'plus hauts et plus bas descendants':R.structure==='mixte'?'structure mixte':'';
-  // Lue sans sens : la stratégie est contrarienne (jamais d'achat ni de vente conseillés).
-  var lect=R.tendance==='neutre'?' Marché équilibré : la contrepartie est là pour un contrarien.'
+  // Lue sans sens : la stratégie est contrarienne (jamais d'achat ni de vente conseillés). Une indication (fiche v4) : ce que
+  // fait le marché, sans « pour » ni « contre » ; une fiche v3 la notait encore.
+  var ind=eqEstIndic('carnet',EQ.f);
+  var lect=ind?' '+(R.tendance==='neutre'?'Marché équilibré':R.fort?'À sens unique':'Tendance nette, sans excès')+' : une indication, hors de la note.'
+    :R.tendance==='neutre'?' Marché équilibré : la contrepartie est là pour un contrarien.'
     :R.fort?' Tendance à sens unique : elle déborde un contrarien.':' Tendance nette, sans excès : neutre pour un contrarien.';
   var pq='Les deux derniers jours : '+eqPctS(R.pct)+' ('+eqPts(R.var,C.mk,{signe:true})+', '+eqNum(Math.abs(R.varN),2)+' ATR) ; tendance '+nomT+(st?', '+st:'')+'.'+lect;
   var det='<div class="eq-g-tit">Les deux dernières séances (24 h, clôtures de 5 min)</div>'+eqCourbe(R.serie,{coupe:R.coupe,cls:'n',fin:true,h:86,labels:eqLabelDates(L2)})
-    +'<p class="eq-d-p">Score '+eqSig(R.score,2)+' (variation '+eqNum(R.varN,2)+' ATR, pente '+eqNum(R.penteN,2)+' ATR), lu sans sens : sous ±'+eqNum(C.S.tendSeuil,2)+', marché équilibré (pour toi) ; à partir de ±'+eqNum(C.S.tendSeuil,2)+', tendance nette (neutre) ; à partir de ±'+eqNum(C.S.tendFort,2)+', à sens unique (contre toi).</p>';
+    +'<p class="eq-d-p">Score '+eqSig(R.score,2)+' (variation '+eqNum(R.varN,2)+' ATR, pente '+eqNum(R.penteN,2)+' ATR), lu sans sens : sous ±'+eqNum(C.S.tendSeuil,2)+', marché équilibré'+(ind?'':' (pour toi)')+' ; à partir de ±'+eqNum(C.S.tendSeuil,2)+', tendance nette'+(ind?'':' (neutre)')+' ; à partir de ±'+eqNum(C.S.tendFort,2)+', à sens unique'+(ind?'. Une indication sur le marché : elle n’entre ni dans la note ni dans le feu.':' (contre toi).')+'</p>';
   return {niv:R.niv,val:eqMaj1(nomT),src:'Marché '+C.sym,t:C.nq&&C.nq.maj?C.nq.maj*1000:0,R:R,
     cle:{v:'<span class="eq-cv-i">'+eqIco(R.tendance==='hausse'?'hausse':R.tendance==='baisse'?'baisse':'plat')+'</span>'+eqMaj1(nomT),html:true,s:eqPctS(R.pct)+' · '+eqPts(R.var,C.mk,{signe:true})+' en deux jours'},pq:pq,det:det,
-    tip:'La tendance des deux derniers jours (variation et pente, en ATR), lue sans sens : ta stratégie est contrarienne. Sous ±'+eqNum(C.S.tendSeuil,2)+' : marché équilibré, pour toi ; au-delà : tendance nette, neutre ; à partir de ±'+eqNum(C.S.tendFort,2)+' : à sens unique, contre toi.'};
+    tip:ind?'La tendance des deux derniers jours (variation et pente, en ATR), lue sans sens : une indication sur le marché, hors de la note et du feu. Sous ±'+eqNum(C.S.tendSeuil,2)+' : marché équilibré ; au-delà : tendance nette ; à partir de ±'+eqNum(C.S.tendFort,2)+' : à sens unique.'
+      :'La tendance des deux derniers jours (variation et pente, en ATR), lue sans sens : ta stratégie est contrarienne. Sous ±'+eqNum(C.S.tendSeuil,2)+' : marché équilibré, pour toi ; au-delà : tendance nette, neutre ; à partir de ±'+eqNum(C.S.tendFort,2)+' : à sens unique, contre toi.'};
 }
 function eqAutoPosition(C){
   if(!C.auj)return null;
@@ -1682,6 +1703,7 @@ function eqLigneParam(id){
     return 'Amplitude : '+niv.toLowerCase()+', attendre '+A.cle.v.replace('→','à')+(f&&f.moy!=null?' ; la semaine passée, '+eqNum(f.moy,1)+' mouvements de '+eqPts(f.seuil,EQ.ctx.mk)+' et plus par séance':'')+'.'}
   if(id==='retracement')return 'Retracement : '+niv.toLowerCase()+' — après une montée, retour de '+(R.haut.pct==null?'—':Math.round(R.haut.pct*100)+' %'+(R.haut.pts!=null?' ('+eqPts(R.haut.pts,EQ.ctx.mk)+')':''))+' ; après une baisse, '+(R.bas.pct==null?'—':Math.round(R.bas.pct*100)+' %'+(R.bas.pts!=null?' ('+eqPts(R.bas.pts,EQ.ctx.mk)+')':''))+(R.lecture?', marché '+(R.lecture==='rotation'?'en rotation':R.lecture==='directionnel'?'directionnel':'mixte'):'')+'.';
   if(id==='volatilite')return 'Volatilité : '+niv.toLowerCase()+(R.vx?' — '+R.vx.cle+' '+eqNum(R.vx.v,2)+(R.vx.moy?' (moyenne '+eqNum(R.vx.moy,2)+')':''):'')+(R.rA!=null?', ATR '+eqNum(R.rA,2)+'× la normale':'')+'.';
+  if(id==='carnet'&&e.indic)return 'Tendance sur deux jours : '+{hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance]+' ('+eqPctS(R.pct)+', '+eqPts(R.var,EQ.ctx.mk,{signe:true})+')'+(R.tendance==='neutre'?', marché équilibré':R.fort?', à sens unique':'')+' — une indication, hors de la note.';
   if(id==='carnet')return 'Tendance sur deux jours : '+{hausse:'haussière',baisse:'baissière',neutre:'neutre'}[R.tendance]+' ('+eqPctS(R.pct)+', '+eqPts(R.var,EQ.ctx.mk,{signe:true})+') — '+niv.toLowerCase()+(R.tendance==='neutre'?', marché équilibré':R.fort?', à sens unique':'')+'.';
   if(id==='position'){var z=R.zone.replace(/\.\s*$/,'');return 'Où on se situe : '+niv.toLowerCase()+' — '+EQ.ctx.sym+' '+eqPx2(R.prix)+', '+R.rel.join(', ')+' ; '+z.charAt(0).toLowerCase()+z.slice(1)+'.'}
   if(id==='macro'){var rs=R.resume.replace(/^[^:]*:\s*/,'');return 'Macro : '+niv.toLowerCase()+(rs&&rs!==R.resume?' — '+rs:'')+'.'}
@@ -1730,7 +1752,7 @@ function eqAvisPropose(){
   var S=eqScore();if(!S.complet)return '';
   var F=EQ_FEUX[S.feu],L=[F.nom+' · '+S.aff+'/'+S.affMax+' — '+F.taille.toLowerCase()+'.'];
   if(!EQ.ctx)return L[0];
-  var m=['amplitude','retracement','volatilite','carnet','position','macro'].filter(function(id){var e=eqEtat(id);return e.niv!=null}).map(function(id){return '· '+eqLigneParam(id)});
+  var m=['amplitude','retracement','volatilite','carnet','position','macro'].filter(function(id){var e=eqEtat(id);return e.niv!=null||e.indic&&EQ.auto[id]&&EQ.auto[id].R}).map(function(id){return '· '+eqLigneParam(id)});
   if(m.length){L.push('Le marché');L=L.concat(m)}
   var GA=eqGroupesAvis();
   if(GA.X.length){
@@ -1802,7 +1824,7 @@ function eqAvisId(l){
 var EQ_AV_FAM={'le-marche':'amplitude','tes-comptes':'clipsize','rappel':'dynamique'};
 function eqAvisCorpsHTML(txt,auto){
   var P=eqAvisBlocs(txt),S=eqScore();
-  if(!P.tete&&!P.B.length)return '<p class="eq-av-vide">'+(S.complet?'Écris ta synthèse : ce que tu retiens, et ce que tu fais aujourd’hui.':'L’avis arrive quand les '+({12:'douze',10:'dix',9:'neuf'}[S.n]||S.n)+' paramètres notés sont réglés'+(S.n-S.nb>0?' (encore '+(S.n-S.nb)+')':'')+'.')+'</p>';
+  if(!P.tete&&!P.B.length)return '<p class="eq-av-vide">'+(S.complet?'Écris ta synthèse : ce que tu retiens, et ce que tu fais aujourd’hui.':'L’avis arrive quand les '+({12:'douze',10:'dix',9:'neuf',8:'huit'}[S.n]||S.n)+' paramètres notés sont réglés'+(S.n-S.nb>0?' (encore '+(S.n-S.nb)+')':'')+'.')+'</p>';
   var dot=function(id){var e=id?eqEtat(id):null;return e&&e.niv!=null?'<i class="eq-av-d n'+e.niv+'"></i>':'<i class="eq-av-d"></i>'};
   var ligneMarche=function(l){var id=eqAvisId(l),F=id?eqFam(id):null,m2=/^([^:]+?)\s*:\s*(.*)$/.exec(l);
     return '<li'+(F?' class="fam" style="--eq-c:'+F.c+'"':'')+'>'+dot(id)+'<span>'+(m2?'<b>'+eqE(m2[1])+'</b> '+eqE(m2[2]):eqE(l))+'</span></li>'};
@@ -1839,12 +1861,9 @@ function eqAvisCorpsHTML(txt,auto){
 function eqEcrire(){
   var f=EQ.f,k=EQ.k,d=eqData(); if(!f)return;
   var v1=eqAncienne(f);
-  // Une fiche v2 d'un jour passé garde sa notation (dix paramètres, la branche notée) et donc son score ;
-  // aujourd'hui et après, la v3 : la branche devient un conseil (son ancien niveau s'efface, sa note reste).
-  if(!v1&&!(f.v===2&&k<eqAuj())){
-    f.v=3;var nb0=f.n&&f.n.branche;
-    if(nb0)['niv','val','man','auto','src','nivMan'].forEach(function(x){delete nb0[x]});
-  }
+  // Une fiche v2 ou v3 d'un jour passé garde sa notation (la branche, la tendance notées) et donc son score ;
+  // aujourd'hui et après, la v4 : la branche est un conseil, la tendance au carnet une indication.
+  if(!v1&&!((f.v===2||f.v===3)&&k<eqAuj()))eqFicheMaj(f);
   if(!f.cpt||typeof f.cpt!=='object')f.cpt={};
   RISK_PARAMS.forEach(function(p){
     var e=eqEtat(p.id);
@@ -1855,6 +1874,8 @@ function eqEcrire(){
       if(n1&&n1.note)tc+=(tc?' — ':'')+n1.note;
       if(tc)f.eq[p.id]=tc;else delete f.eq[p.id];
       if(A0&&A0.pq&&k===eqAuj())(f.n[p.id]||(f.n[p.id]={})).pq=String(A0.pq).slice(0,600);
+      // Une indication garde aussi sa lecture (« Baissière ») : la relire un jour passé, sans les sources.
+      if(e.indic&&A0&&A0.val&&k===eqAuj())(f.n[p.id]||(f.n[p.id]={})).val=String(A0.val);
       return;
     }
     if(e.ancien)return;
@@ -2153,7 +2174,7 @@ function eqFamScore(F,f){
   return {s:s,max:ids.length*2,nb:nb,n:ids.length,L:L,complet:nb===ids.length};
 }
 function eqLvHTML(L){return '<span class="eq-lv" aria-hidden="true">'+L.map(function(v){return '<i class="'+(v==null?'vide':'n'+v)+'"></i>'}).join('')+'</span>'}
-function eqScoreTxt(F,sc){return sc?F.nom+' : '+sc.s+' sur '+sc.max+(sc.complet?'':', '+eqPlur(sc.n-sc.nb,'paramètre')+' à régler')+(F.ids.some(function(id){return eqEstConseil(id,EQ.f)})?' (la branche est un conseil, non notée)':''):F.nom+' : non notés, exigés à chaque entrée'}
+function eqScoreTxt(F,sc){return sc?F.nom+' : '+sc.s+' sur '+sc.max+(sc.complet?'':', '+eqPlur(sc.n-sc.nb,'paramètre')+' à régler')+(F.ids.some(function(id){return eqEstConseil(id,EQ.f)})?' (la branche est un conseil, non notée)':'')+(F.ids.some(function(id){return eqEstIndic(id,EQ.f)})?' (la tendance au carnet est une indication, non notée)':''):F.nom+' : non notés, exigés à chaque entrée'}
 function eqNavHTML(){
   var S=eqScore(),on=EQ.navOn||'eq-haut-s',F=S.feu?EQ_FEUX[S.feu]:null,f=EQ.f,bas=EQ.hautVu===false;
   var pil=function(id,cls,st,inner,lab,tip){var a=on===id;
@@ -2237,8 +2258,8 @@ function eqRoueHTML(S){
     return 'M'+f2(A[0])+' '+f2(A[1])+' A'+rr+' '+rr+' 0 '+(Math.abs(a1-a0)>180?1:0)+' '+(rev?0:1)+' '+f2(B[0])+' '+f2(B[1])};
   EQ_ORDRE.forEach(function(id,i){
     var p=eqP(id),e=eqEtat(id),F=eqFam(id),M=EQ_META[id]||{},lock=e.lock,m=pt(i*30+15,r);
-    var cls=lock?'lock':e.conseil?'conseil':e.niv==null?'vide':'n'+e.niv;
-    var tip=p.name+' · '+F.nom.toLowerCase()+' : '+(lock?'non négociable, à chaque entrée':e.conseil?'un conseil, non noté'+(e.auto&&e.auto.val?' — '+eqMin1(e.auto.val):''):e.niv==null?'à régler':p.opts[e.niv]);
+    var cls=lock?'lock':e.conseil?'conseil'+(e.indic?' indic':''):e.niv==null?'vide':'n'+e.niv;
+    var tip=p.name+' · '+F.nom.toLowerCase()+' : '+(lock?'non négociable, à chaque entrée':e.conseil?(e.indic?'une indication, non notée':'un conseil, non noté')+(e.auto&&e.auto.val?' — '+eqMin1(e.auto.val):''):e.niv==null?'à régler':p.opts[e.niv]);
     segs+='<g class="eq-seg '+cls+(e.estAuto?' auto':'')+' f-'+F.id+'" style="--i:'+i+'" data-tip="'+eqE(tip)+'" onclick="eqVers(\''+id+'\')">'
       +'<path d="'+secteur(i*30+2.2,i*30+27.8)+'"/>'
       +'<g class="eq-seg-i" transform="translate('+f2(m[0]-6.6)+' '+f2(m[1]-6.6)+') scale(.55)">'+(EQ_ICO[lock?'cadenas':(M.i||'cible')]||'')+'</g></g>';
@@ -2267,15 +2288,16 @@ function eqHautHTML(){
   var S=eqScore(),f=EQ.f,F=S.feu?EQ_FEUX[S.feu]:null,k=EQ.k,auj=eqAuj(),St=eqStrat(),reste=S.n-S.nb;
   var titre=F?F.nom:S.nb?'Encore '+reste+' à régler':'Pose ton équation';
   var phrase=F?'<b class="eq-taille">'+eqE(F.taille)+'.</b> '+eqE(F.phrase)
-    :eqE((S.nb?'Le feu s’allume quand les '+({12:'douze',10:'dix',9:'neuf'}[S.n]||S.n)+' paramètres notés sont réglés. ':'')
+    :eqE((S.nb?'Le feu s’allume quand les '+({12:'douze',10:'dix',9:'neuf',8:'huit'}[S.n]||S.n)+' paramètres notés sont réglés. ':'')
       +(S.autos?eqPlur(S.autos,'paramètre')+' déjà rempli'+(S.autos>1?'s':'')+' pour toi, avec leur pourquoi : vérifie-les, règle les autres.':'Règle chaque paramètre sur ses trois niveaux : du rouge (contre toi) au vert (pour toi).'));
   var sv=S.v1?['moins de 12','12 à 17','18 et plus']:['moins de '+St.feuStop,St.feuStop+' à '+(St.feuVert-1),St.feuVert+' et plus'];
   var lampe=function(c,n,s){return '<div class="eq-lampe '+c+(S.feu===c?' on':'')+'"><i></i><span><b>'+n+'</b><small>'+s+'</small></span></div>'};
   var regle=S.v1?'Une lecture de tes réponses, jamais une prédiction : chaque paramètre vaut 0, 1 ou 2, sur 24.'
     :S.n===10?'Une lecture des données et de tes réponses, jamais une prédiction : dix paramètres notés 0, 1 ou 2, sur 20 (la branche était notée alors). Dynamique et matelas ne se notent pas : sans eux, pas d’entrée. '
       +eqPlur(St.feuRV,'paramètre')+' au rouge empêchent le feu vert, '+St.feuRS+' font le stop.'
-    :'Une lecture des données et de tes réponses, jamais une prédiction : neuf paramètres notés 0, 1 ou 2, ramenés sur 20 (le feu se décide sur la valeur exacte : '+(S.s20!=null&&S.complet?eqNum(S.s20,1)+' ici, ':'')+'vert dès '+St.feuVert+', stop sous '+St.feuStop+'). '
+    :'Une lecture des données et de tes réponses, jamais une prédiction : '+(S.n===9?'neuf':'huit')+' paramètres notés 0, 1 ou 2, ramenés sur 20 (le feu se décide sur la valeur exacte : '+(S.s20!=null&&S.complet?eqNum(S.s20,1)+' ici, ':'')+'vert dès '+St.feuVert+', stop sous '+St.feuStop+'). '
       +'Dynamique et matelas ne se notent pas : sans eux, pas d’entrée. La branche non plus : c’est un conseil, compte par compte — la branche à attendre aujourd’hui. '
+      +(S.n===9?'':'Ni la tendance au carnet : une indication sur le marché, rien de plus. ')
       +eqPlur(St.feuRV,'paramètre')+' au rouge empêchent le feu vert, '+St.feuRS+' font le stop.';
   var posee=f.posee?'Posée à '+eqHM(f.posee)+(f.poseeDsc?' · Discipline cochée':''):'';
   var sur=(k===auj?'Ton équation du jour':k>auj?'Ton équation de '+(k===eqDecale(auj,1)?'demain':'ce '+eqDate(k,{weekday:'long'})):'L’équation du '+eqDate(k,{weekday:'long',day:'numeric',month:'long'}))
@@ -2426,7 +2448,7 @@ function eqTuileHTML(id,i){
   var p=eqP(id),e=eqEtat(id),M=EQ_META[id]||{},A=e.auto,cpt=EQ_CPT.indexOf(id)>=0,auj=EQ.k===eqAuj();
   var mx=id==='macro'&&A&&A.R&&A.R.C&&A.R.C.length>1,ouv=!!EQ.ouv[id],noteOuv=!!(e.note||EQ.notes[id]);
   var cons=!!e.conseil;
-  var cls='eq-t t-'+id+(cons?' conseil':e.niv==null?' vide':' n'+e.niv)+(e.estAuto?' est-auto':'')+(e.man?' man':'')+(ouv?' ouv':'')+(EQ.flash===id?' allume':'');
+  var cls='eq-t t-'+id+(cons?' conseil'+(e.indic?' indic':''):e.niv==null?' vide':' n'+e.niv)+(e.estAuto?' est-auto':'')+(e.man?' man':'')+(ouv?' ouv':'')+(EQ.flash===id?' allume':'');
   var badge=e.estAuto||cons&&A?'<em class="eq-badge auto" data-tip="'+eqE((A&&A.tip)||'Rempli depuis sa source')+'">'+eqIco('auto')+'<span>'+eqE(e.src||M.src||'Auto')+'</span></em>'
     :e.man&&A&&A.niv!=null?'<button type="button" class="eq-badge main" data-id="'+id+'" onclick="eqRetour(this.dataset.id)" data-tip="Revenir à la lecture automatique ('+eqE(p.opts[A.niv])+')">'+eqIco('retablir')+'<span>Ta saisie</span></button>'
     :e.ancien&&e.niv!=null?'<em class="eq-badge" data-tip="Écrit avant la refonte : le niveau est relu dans ton texte">Relu</em>':'';
@@ -2434,8 +2456,9 @@ function eqTuileHTML(id,i){
   // Une fiche d'autrefois montre ce qui a été écrit, pas la lecture du jour.
   var vieux=!!e.ancien,cle=!vieux&&A&&A.cle&&A.cle.v?A.cle:null,pq=!vieux&&A&&A.pq?A.pq:(e.pq||(EQ.f.n[id]&&EQ.f.n[id].pq)||'');
   if(!cle&&e.val!=null&&e.val!=='')cle={v:eqE(eqValTxt(p,e.val)),s:'',html:true};
-  // Un conseil (la branche) : une pastille neutre « Conseil », ni niveau ni choix.
-  var etat=cons?'<span class="eq-etat conseil" data-tip="Un conseil, pas une note : il n’entre pas dans le score."><i></i>Conseil</span>'
+  // Un conseil (la branche) : une pastille neutre « Conseil », ni niveau ni choix ; une indication (la tendance) de même.
+  var etat=e.indic?'<span class="eq-etat conseil indic" data-tip="Une indication sur le marché, pas une note : elle n’entre ni dans le score ni dans le feu."><i></i>Indication</span>'
+    :cons?'<span class="eq-etat conseil" data-tip="Un conseil, pas une note : il n’entre pas dans le score."><i></i>Conseil</span>'
     :'<span class="eq-etat '+(e.niv==null?'vide':'n'+e.niv)+'"><i></i>'+eqE(e.niv==null?'À régler':p.opts[e.niv])+'</span>';
   var cleH='<div class="eq-t-cle">'+(cle?'<div class="eq-cv"><b>'+(cle.html?cle.v:eqE(cle.v))+'</b>'+(cle.s?'<span>'+eqE(cle.s)+'</span>':'')+'</div>':'<div class="eq-cv nul"></div>')+etat+'</div>';
   var niv=cons?'':'<div class="eq-niv" role="radiogroup" aria-label="'+eqE(p.name)+'">'+p.opts.map(function(o,j){
@@ -2603,7 +2626,8 @@ function eqHistHTML(){
     phrase='Les jours au feu vert, tu fais en moyenne <b class="'+(fv.m>0?'pos':'neg')+'">'+eqUsd(fv.m)+'</b> ; les jours '+(autre.c==='prudence'?'en prudence':'au stop')+', <b class="'+(autre.m>0?'pos':'neg')+'">'+eqUsd(autre.m)+'</b>.';
   }else if(fv.j)phrase='Les jours au feu vert, tu fais en moyenne <b class="'+(fv.m>0?'pos':'neg')+'">'+eqUsd(fv.m)+'</b> ('+eqPlur(fv.j,'journée')+').';
   else phrase='Pose ton équation avant chaque séance : jour après jour, tu verras ici ce que chaque feu t’a rapporté.';
-  var rouges={};L30.forEach(function(x){x.sc.ids.forEach(function(id){rouges[id]=(rouges[id]||0)+1})});
+  // Une indication (la tendance) n'est jamais un risque, même notée au rouge sur une fiche v3 : hors de ce classement.
+  var rouges={};L30.forEach(function(x){x.sc.ids.forEach(function(id){if(EQ_INDIC.indexOf(id)<0)rouges[id]=(rouges[id]||0)+1})});
   var top=Object.keys(rouges).sort(function(a,b){return rouges[b]-rouges[a]}).slice(0,5),mxr=top.length?rouges[top[0]]:1;
   // Le score moyen, ramené sur 20 (les fiches d'avant sont sur 24).
   var moy=L30.filter(function(x){return x.sc.feu}),sm=moy.length?moy.reduce(function(a,x){return a+x.sc.s*20/x.sc.max},0)/moy.length:null;
@@ -2652,6 +2676,12 @@ function eqPasHTML(){
     if(e.lock){
       var T=EQ_LOCK_TXT[id];
       corps=tete+'<div class="eq-pas-lock">'+eqIco('cadenas')+'<div><b>'+eqE(T.regle)+'</b><span>Non négociable : '+eqE(T.exige.toLowerCase())+'. '+eqE(T.dit)+'</span></div></div>';
+    }else if(e.indic){
+      // Une indication (la tendance au carnet) : ce que fait le marché, avec son pourquoi ; rien à noter.
+      var pqi=A&&A.pq?A.pq:(e.pq||'');
+      corps=tete+'<div class="eq-pas-lock conseil indic">'+eqIco(M.i||'carnet')+'<div><b>'+eqE(A&&A.val?A.val:e.val?e.val:'La lecture arrive avec les données du marché')+'</b><span>Une indication, pas une note : la tendance des deux derniers jours, lue sans sens. Elle n’entre ni dans le score ni dans le feu.</span></div></div>'
+        +(pqi?'<p class="eq-pas-pq">'+eqE(pqi)+'</p>':'')
+        +'<input class="eq-note grand" data-f="pn-note-'+id+'" maxlength="240" value="'+eqE(e.note||'')+'" placeholder="Ce que tu observes… (facultatif)" oninput="eqNote(\''+id+'\',this.value)" aria-label="Note"/>';
     }else if(e.conseil){
       // Un conseil (la branche) : la branche à attendre, compte par compte, avec ses raisons ; rien à noter.
       var pqc=A&&A.pq?A.pq:(e.pq||'');
@@ -3036,7 +3066,7 @@ async function eqStratRetablir(){
 function eqToucher(){EQ.sale=true;eqCalculerAutos();eqEcrire();EQ.sale=false}
 function eqNiv(id,j){
   if(EQ_LOCK.indexOf(id)>=0&&!eqAncienne(EQ.f))return;
-  if(eqEstConseil(id,EQ.f))return;   // un conseil ne se note pas
+  if(eqEstConseil(id,EQ.f)||eqEstIndic(id,EQ.f))return;   // un conseil, une indication ne se notent pas
   var f=EQ.f,e=eqEtat(id),n=f.n[id]||(f.n[id]={});
   if(e.niv===j&&!e.estAuto){n.niv=null;n.man=true}   // un second clic le retire
   else{n.niv=j;n.man=true;n.nivMan=true;if(n.val==null&&e.val!=null)n.val=e.val}
