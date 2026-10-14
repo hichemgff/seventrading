@@ -175,29 +175,36 @@ var CPF_CORRECTIFS=[
 ];
 async function cpfCorrectifs(){
   if(cpf.corrEnCours||cpf.src!=='firestore'||!cpf.d||typeof adminAutorise!=='function'||!adminAutorise())return;
-  var faits=(cpf.meta&&Array.isArray(cpf.meta.correctifs))?cpf.meta.correctifs:[], F=window.fbFns, poses=[];
+  var faits=(cpf.meta&&Array.isArray(cpf.meta.correctifs))?cpf.meta.correctifs:[], F=window.fbFns, poses=[], ecrits=0;
   var A=CPF_CORRECTIFS.filter(function(c){return faits.indexOf(c.id)<0});
   if(!A.length||!F||!F.setDoc)return;
   cpf.corrEnCours=true;
   try{
     for(var i=0;i<A.length;i++){
       var c=A[i], f=(cpf.d.firmes||[]).find(function(x){return x.id===c.firme});
-      if(!f){poses.push(c.id);continue}
+      if(!f)continue;   // la firme n'est pas (encore) dans Firestore : rien à corriger, on regardera la prochaine fois
       var copie=cpfAdmCopie(f), n=0;
       (copie[c.type]||[]).forEach(function(pl){(pl.tailles||[]).forEach(function(t){if(c.manque(t[c.champ])){t[c.champ]=c.corrige(t[c.champ]);n++}})});
       if(n){
         try{await F.addDoc(F.collection(window.fbDb,'firmesHisto'),{id:c.firme,date:Date.now(),par:(currentUser&&currentUser.email)||'',fiche:JSON.stringify(cpfAdmPropre(f)),note:'avant le correctif : '+c.note})}catch(e){}
         var fiche=cpfAdmPropre(copie); fiche.majLe=cpfAujourdhui();
-        await cpfAdmEcrire(c.firme,fiche);
+        await cpfAdmEcrire(c.firme,fiche);ecrits++;
       }
       poses.push(c.id);
     }
   }catch(e){console.warn('comparateur : correctif refusé',e&&(e.code||e.message))}
-  if(poses.length){
+  // _meta ne s'écrit que si une fiche a vraiment été corrigée (sinon le contrôle, sans écriture, se refait au prochain chargement).
+  if(ecrits){
     try{await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),{correctifs:faits.concat(poses)},{merge:true})}catch(e){}
     cpf.corrEnCours=false;await cpfCharger(true);
   }else cpf.corrEnCours=false;
 }
+// Le correctif part dès qu'un admin ouvre l'app (sans attendre qu'il passe par le comparateur, Cycles ou l'admin).
+(function(){var k=0,t=setInterval(function(){
+  if(++k>180){clearInterval(t);return}
+  if(typeof currentUser==='undefined'||!currentUser||!window.fbFns||!window.fbDb||typeof adminAutorise!=='function')return;
+  clearInterval(t);if(adminAutorise()&&typeof cpfCharger==='function')setTimeout(function(){cpfCharger()},6000);
+},2000)})();
 async function cpfAdmPublierDepart(){
   cpfAdm.occupe=true;cpfAdmRender();
   try{await cpfAdmPublierTout();cpfAdm.occupe=false;await cpfCharger(true);cpfAdmMsg('Les '+CPF_DEPART.firmes.length+' firmes de départ sont dans Firestore.')}

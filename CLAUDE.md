@@ -545,8 +545,10 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
   **Les correctifs des règles** (`CPF_CORRECTIFS`, `cpfCorrectifs` de `cpf-admin.js`, appelé à la fin de `cpfCharger`) : une
   règle corrigée dans `firmes.json` qui doit aussi arriver dans Firestore (le relevé ne touche qu'aux prix et aux promos) se pose
-  **une fois, par le premier admin qui ouvre l'app** — la fiche d'avant copiée dans `firmesHisto` (`note`), le seul champ visé
-  modifié là où il manque, puis `_meta.correctifs` (écrit en `merge`) le retient ; un membre n'écrit jamais rien. Premier
+  **une fois, par le premier admin qui ouvre l'app** (un petit guetteur charge le comparateur 6 s après la connexion d'un admin,
+  sans attendre qu'il passe par le comparateur, Cycles ou l'admin) — la fiche d'avant copiée dans `firmesHisto` (`note`), le seul
+  champ visé modifié là où il manque, puis `_meta.correctifs` (écrit en `merge`, seulement si une fiche a vraiment été corrigée)
+  le retient ; un membre n'écrit jamais rien. Premier
   correctif, `apex-min-500` (14 octobre 2026, demande de l'utilisateur : « ajoute le ») : **le minimum de 500 $ par demande de
   payout d'Apex**, quelle que soit la taille, ajouté au texte du plafond de ses huit tailles financées (« … - max 6 payouts - min
   $500 ») — sans lui, entre 2 100 et 2 600 $ de gain sur un 50K, le site annonçait un retirable qu'Apex refuse. Test : `buffers.mjs`.
