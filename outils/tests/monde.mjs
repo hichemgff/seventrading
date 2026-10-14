@@ -291,20 +291,22 @@ const barre=await p.evaluate(()=>{mdMode('marche');
   const pas=(cle,n)=>{MD.cle=cle;for(let i=0;i<n;i++){mdPiloter(MD,1/30);
     for(const f of [[0,.5],[.5,0],[-.5,0],[0,-.5]]){const lx=f[0]*d.l,lz=f[1]*d.L,cc=Math.cos(B.ry),ss=Math.sin(B.ry),px=B.x+lx*cc+lz*ss,pz=B.z-lx*ss+lz*cc;const h=mdHaut(MD.W,px,pz);pire=Math.max(pire,h);if(mdSurPont(MD.W,px,pz))ko++}}};
   pas({av:true},180);r.v=B.v;r.d=Math.hypot(B.x-x0,B.z-z0);r.cabre=B.tg<-.005;
+  // (les rames se lisent là, la galère lancée, sur la galère que la caméra regarde : les pas ne dessinent aucune image, et
+  // après les longues bordées qui suivent elle peut avoir buté — au téléphone elle finissait à l'arrêt, rames au repos)
+  {const c=MD.cam;c.position.set(B.x+25,14,B.z+25);c.lookAt(B.x,0,B.z);c.updateMatrixWorld();mdFlotteSync(MD);
+   const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra&&ra.im.count?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0}
   // (encore tout droit, le temps de dépasser le bout du ponton, puis la barre)
   pas({av:true},240);pire=-99;ko=0;
   pas({av:true,g:true},180);r.vire=Math.abs(B.ry-N.amarre.ry)>.3;
   pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
   MD.navires=tous;
   const M=tous.find(n=>n!==N&&!n.quai&&!n.libre&&!n.distant);r.autre=M?mdBateauBloque(MD,B,M.n.position.x,M.n.position.z,B.ry):'';
-  // (de même : la caméra regarde la galère avant de lire ses rames — les pas ci-dessus ne dessinent aucune image)
-  {const c=MD.cam;c.position.set(B.x+25,14,B.z+25);c.lookAt(B.x,0,B.z);c.updateMatrixWorld();mdFlotteSync(MD)}
-  r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0;r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
+  r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
   pas({},300);r.nouds=document.getElementById('md-vh-v').textContent;
   mdBarreQuitter(MD,true);r.quitte=!MD.barre&&N.libre;r.apres=MD.p.nage?'nage':MD.p.pont?'ponton':'terre';
   return r});
 ok(barre.invite&&barre.pris&&barre.poste>1.5&&barre.hud,'à la nage le long d’une galère à quai : E pour prendre la barre (debout au poste du timonier, à '+barre.poste+' m)');
-ok(barre.v>2&&barre.d>8&&barre.cabre&&barre.rame>.3,'les rameurs : elle prend de la vitesse, ses rames battent, elle se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m) ; la barre la fait virer ('+(barre.vire?'oui':'non')+')');
+ok(barre.v>2&&barre.d>8&&barre.cabre&&barre.rame>.3,'les rameurs : elle prend de la vitesse, ses rames battent, elle se cabre ('+(barre.v*1.944).toFixed(0)+' nœuds, '+(barre.d||0).toFixed(0)+' m, rames à '+Math.round((barre.rame||0)*100)+' %) ; la barre la fait virer ('+(barre.vire?'oui':'non')+')');
 ok(barre.vire&&barre.fond<-(barre.tirant+.2)&&barre.pont===0&&/autre navire/.test(barre.autre),'elle ne touche jamais le fond (le plus haut : '+(barre.fond||0).toFixed(1)+' m pour '+(barre.tirant||0).toFixed(2)+' m de tirant d’eau), ne passe sous aucun pont ('+barre.pont+') ni dans un autre navire (« '+barre.autre+' »)');
 ok(/^b:\d+\.-?[\d.]+$/.test(barre.vu),'les autres te voient à la barre (g = « '+barre.vu+' »)');
 ok(barre.quitte,'on lâche la barre : la galère reste où elle est, on descend ('+barre.apres+')');
