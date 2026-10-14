@@ -152,7 +152,30 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   - **un compte live n'a pas de règle de la firme** (le comparateur décrit le financé ; le PRO+ de Take Profit Trader n'a
     pas de buffer) : seul un buffer saisi compte ;
   - **Apex n'a plus de tableau à part** (il était faux : un 50K gardait 1 600 $ au lieu du safety net de 2 100 $, et le
-    payout valait toujours 1 000 $) : sa règle vient du comparateur comme les autres (`C.apex` est toujours faux).
+    payout valait toujours 1 000 $) : sa règle vient du comparateur comme les autres (`C.apex` est toujours faux) ;
+  - **les jours du cycle et la cohérence** (demande de l'utilisateur, 14 octobre 2026 : « ajouter le minimum de jours de
+    trading selon les règles des prop firms pour les payouts », « Lucid : 5 jours à 150 $ sur le 50K », « la consistance pour
+    les comptes et les challenges ») — lus dans le champ `frequence` du financé (`prJoursLire`) : **jours de trading
+    minimum** (« 5 jours min », « 8 jours / période », « 5 jours »), **jours gagnants d'au moins X $** (« 5 jours gagnants
+    ($150 min) », « ≥ $200 » ; une fourchette « $100-$150 » = minimum selon la taille, `jgApprox`), **un payout tous les N
+    jours** (`tous` : compté depuis le dernier payout, sinon l'ouverture), **cycle en gain** (`netPos` : le profit depuis le
+    dernier payout reste positif) ; et **la cohérence** (`coherence`, `prCohLire` : « 40% », « 20% puis 25% puis 30% » selon
+    le n° du payout, `prCohPour`) : la meilleure journée du cycle ≤ cohérence × profit du cycle — elle porte le gain à
+    atteindre (`need ≥ gain − profit du cycle + meilleure ÷ cohérence`). **Le cycle** = les séances d'après le dernier payout
+    (`prCycleJours` : une séance de payout ferme le sien ; un payout signalé sur le compte, les séances datées d'après lui) ;
+    une séance compte si elle a un résultat ou un P&L (`prJourFait`). Formules ambiguës : ce qu'elles disent toutes, sinon le
+    plus clément (`prJoursCommuns`). Tant qu'une condition manque, **rien n'est retirable** (`C.libre` = 0, `C.lim` = sa clé :
+    `jours`, `gagnants`, `coherence`, `cycle`, `delai`) ; `C.conds` (toutes), `C.manque`, `C.cJ` ; l'argent est là mais des
+    jours manquent = `C.attente` (étape `payout`, reste 0) : la carte dit « En cours · encore 1 jour ≥ $150 », la médaille
+    « encore 1 j », l'instrument « Reste 1 jour ≥ $150 à faire » et « Retirable $0 · quand les jours y sont » (`cptManqueTxt`,
+    `cptManqueMot`, `cptManqueK`, `prCondTxt`) ; la fiche liste chaque condition (voir « La fiche épurée »). **Lucid et
+    Tradeify Select relus** (centres d'aide officiels, 14 octobre 2026) : Lucid Flex « 5 jours gagnants ($100 / $150 / $200 /
+    $250 min) · cycle en gain », 50 % du profit, max 5 payouts, min $500 ; Lucid Direct « Objectif profit ($3,000 P1 puis
+    $2,500) » (50K), max 5 payouts, min $500, pas de buffer ; Lucid Pro « Objectif de profit $500 par cycle » (50K,
+    `prObjLire`), min $500 ; les Daily « cycle en gain » ; Tradeify Select Flex « 5 jours gagnants ($X min) · cycle en
+    gain », Select Daily « cycle en gain ». Dans Firestore, les correctifs `lucid-2026-10` et `tradeify-select-2026-10` de
+    `CPF_CORRECTIFS` (`cpfCorriger` : un champ n'est remplacé que s'il dit encore le texte d'avant, `depart` ; sinon la valeur
+    de `firmes.json`, `cpfDepartVal`) ; test `jours.mjs`.
   Étapes : **buffer** (le gain sous le buffer) → **payout n°N** (le gain à atteindre `C.need` = buffer + payout visé, au
   moins payout ÷ part du gain, au moins l'objectif ; payout visé : `acc.payoutVise` saisi dans les Retraits, sinon le
   plafond de la firme pour ce n°, sinon le dernier payout retiré, sinon le buffer, sinon l'objectif du financé, jamais sous
@@ -209,8 +232,18 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   jour (`cptaDelier`). Au chargement, `cptaVersComptes` rattrape les lignes
   d'autrefois (relie un payout du compte équivalent plutôt que de doubler, ne défait
   jamais un lien). Test : `payreg.mjs`.
+- **Les règles d'un challenge** (même demande) : `challRegle(a)` lit l'évaluation du comparateur (celle du compte,
+  `acc.cpf`, sinon la seule pour cette taille, sinon ce que toutes disent — le moins de jours, la constance la plus
+  clémente, `approx`) : **les jours de trading minimum** (`jours`) et **la constance** (`constance` ; 100 = aucune), sinon
+  une règle « Constance N % » du compte. `challengeCycle(acc, pd)` : l'objectif **porté plus haut par la constance** quand la
+  meilleure journée pèse trop (`eff` = max(objectif, meilleure ÷ constance)), les conditions (`objectif`, `constance`,
+  `jours`), `ok` = toutes tenues, `argent` = l'objectif effectif atteint, `jReste`. La carte (`cptEtat` : `E.ch`, `E.cible` =
+  l'objectif effectif, `E.cibleBase`, `E.fait`, `E.attente` = l'argent est là mais des jours manquent, `E.manque`) dit
+  « En cours · encore 1 jour de trading » et « ✓ Objectif atteint · 4 / 5 jours », ou « Constance 50 % · objectif porté à
+  $4,800 » ; la fiche le dit en pastilles (`cptRegleChHTML`). Test : `jours.mjs`.
 - Les séances du carnet de trades (`tvSeancesHTML`) sont **repliées par défaut**
-  (`tvPlis` = séances dépliées).
+  (`tvPlis` = séances dépliées) — dans l'ancien thème : dans le nouveau design, le carnet n'a plus sa liste des séances
+  (le journal de la fiche les donne, repliées par défaut).
 - **À l'essai** (`ESSAI_DD`, vrai sur toute adresse d'aperçu `*.vercel.app` hors
   production, en local, ou après `?essai=1` / `localStorage.jdEssai='1'`) : drawdown des challenges, type EOD /
   trailing dans l'assistant, fenêtre de validation Financé / Live + buffer.
@@ -2481,10 +2514,11 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   départ ; les trois instruments ; **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer →
   payout n°N — : une piste `apProg` (verte, grise pour un cramé), un repère gris à chaque étape intermédiaire, « ✓ » devant
   une étape atteinte, « Tu es ici · N % » (« Tombé ici », « Validé ») en pastille `.ap-badge` qui se cale au bord près des
-  extrémités ; trois faits : dernière séance (vert / rouge), série verte (ou meilleure série, « vertes d'affilée »),
-  retirable / payouts / gagnantes — leur précision sur deux lignes au plus ; la taille du compte en mot géant, seul décor) ;
-  **la bande des chiffres** `#modal-kpi` (mêmes libellés : Séances, Moyenne par séance, Meilleure, Pire, Reste à faire ou
-  l'étape du cycle ; neutre, vert / rouge seulement pour un gain / une perte, « ✓ Atteint » en blanc) ; le reste de la
+  extrémités ; **la règle de la firme en pastilles** (`cptRegleChHTML`, à la place des trois faits d'autrefois —
+  dernière séance, série, retirable — que l'épuration a retirés : objectif, constance et ce qu'elle demande encore, jours
+  de trading ; pour un financé, ce qui reste à tenir avant le payout ; « ✓ » quand c'est tenu) ; la taille du compte en
+  mot géant, seul décor) ; **la bande des chiffres** `#modal-kpi` (Séances, Moyenne, Meilleure, Pire, Reste à faire) n'est
+  plus montrée dans le nouveau design (épuration : le pupitre et l'analyse les disent ; l'ancien thème la garde) ; le reste de la
   fiche, voir « Sous le pupitre » (clic sur une case du calendrier = la séance ouverte et allumée `cptAllerSeance`) ; le
   reste à faire, les règles et le journal : voir « Sous le pupitre » ; titres de section à icône (tuile grise, symbole
   blanc), « Règles du compte », plus d'or. **Animations** (`cptFicheRv`) : chaque bloc paraît au défilement et ce qu'il contient s'anime
@@ -2497,10 +2531,35 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
 - **La barre du haut de la fiche** (`renderAccountLife` enveloppé dans `fiche.js`, choix de l'utilisateur : « ça fait tache ») :
   Retour, le logo de la firme, le nom, la phase en pastille grise (Challenge / Financé / Live) et l'issue en pastille (Validé
   en vert, Cramé en rouge) — séparateurs « — » / « · » cachés (`.cpt-bar-sr`) : le fil d'Ariane lit « Apex 150K — Challenge
-  · Cramé » —, la firme · taille si le nom ne la dit pas déjà ; **la vie du compte en frise** `.cpt-vie` (Créé le → Passé le
-  → Cramé le, points creux gris qui se remplissent, traits gris qui s'allument, mêmes champs `life-in` et `setAccountDate`),
-  la durée, « Dupliquer » en verre (bulle `data-tip`) ; au téléphone, une étape par ligne. Le titre commence toujours par le
-  nom du compte.
+  · Cramé » —, la firme · taille si le nom ne la dit pas déjà, « Dupliquer » en verre (bulle `data-tip`). **La vie du
+  compte en frise** `.cpt-vie` (Créé le → Passé le → Cramé le, points creux gris qui se remplissent, traits gris qui
+  s'allument, mêmes champs `life-in` et `setAccountDate`, la durée ; au téléphone, une étape par ligne) est descendue dans
+  « Le compte » (épuration) : la plaque « La vie du compte » `#cpd-vie` (`cpdVie`), où `renderAccountLife` l'écrit
+  (`.cpd-vie-c` ; `.cpt-bar-vie0` cache l'ancienne place). Le titre commence toujours par le nom du compte.
+- **La fiche épurée** (demande de l'utilisateur, 14 octobre 2026 : « beaucoup trop d'information et de répétition » ; plan
+  en six points approuvé, montré sur la branche) — l'ordre (`cpdOrdonner`) : **le pupitre** (médaille, solde, gain, trois
+  instruments, « Saisir ma séance », la règle en pastilles) ; **le sommaire** (`cpdNavItems` : Séances · Payouts (financé) ·
+  Analyse · Le compte, et « + Séance ») ; **les séances**, la plus récente en haut (`cpdJournal` : les dix dernières, puis
+  « Voir les N séances plus anciennes » `.cpd-jv`, `CPD.jTout` ; les plus anciennes ont `.cpd-jx` ; une séance ouverte
+  d'ailleurs se montre toujours ; la numérotation reste S1 = la plus ancienne) ; pour un financé, **Payouts** (voir plus
+  bas) ; **l'Analyse** (`#cpd-ana` : un sélecteur segmenté Courbe · Calendrier · Trades, `CPD_ANA`, `cpdAnaChoisir(v)`, une
+  section à la fois `.cpd-anx.on`, ← → Début Fin, le choix gardé dans `localStorage` `jd-cpd-ana`) ; puis **« Le compte »**,
+  replié (`#cpd-compte`, un bouton `aria-expanded` ; `cpdCompteBasculer(force)`, gardé dans `jd-cpd-compte` = '1' ouvert ;
+  `.cpd-cf` sur le corps le replie ; ses membres `.cpd-cmx` : la vie du compte, les réglages, le drawdown d'un challenge,
+  les règles ; le sommaire l'ouvre). **Retirés** (`.cpd-cache`) : la bande des chiffres, « Total réalisé » (`.modal-summary`),
+  « Reste à faire » (`#modal-remaining`), l'ancienne jauge (`#acc-jauge`) et l'ancien graphique ; le carnet n'a plus sa liste
+  « séance par séance » (`tvSeancesHTML` rend '' en v2) et ses mesures disent ce qu'elles comptent (« profit factor des
+  séances » sous la courbe, « Profit factor des trades » dans le carnet). **Payouts** (`cpdRetraitsHTML`, le prochain payout et
+  les retraits d'autrefois réunis) : Buffer et Payout visé dans l'en-tête ; **le prochain payout** (`cpdProchainHTML` : le
+  reste au cœur de l'anneau, puis « Pour demander le payout n°N » `cpdCondsHTML` — une ligne par condition, le rond plein des
+  Rappels quand elle est tenue, `.cpd-co-i`, exempté dans `apple.mjs` comme les coches de la Discipline —, et le rythme) ;
+  trois chiffres (Solde, Payouts retirés, Retirable — ou « Avant de pouvoir retirer », `cpdManque` : un montant, ou « 3 jours »
+  quand il ne manque que des jours) ; **la règle de payout repliée** (`.cpd-prw` > `.cpd-prb` `aria-expanded`, `CPD_PR`,
+  `cpdRegleBasculer` ; ouverte d'office quand la formule est à choisir, devinée, absente du comparateur, ou pour un live) ;
+  les payouts, les sorties « payés avec le solde », « Signaler un payout », « Payé avec le solde ». La fiche se réutilise d'un
+  compte à l'autre : `cpdOrdonner` retire `.cpd-cmx` avant de le reposer (sinon les Payouts d'un financé ouvert après un
+  challenge restaient cachés dans « Le compte » replié). L'ancien thème retrouve tout (`cpdRestaurer`). Tests :
+  `fichedetail.mjs`, `comptes.mjs`, `essai.mjs`, `dd.mjs`, `buffers.mjs`.
 - **Sous le pupitre** (`detail.js` / `detail.css`) — **le style Apple** (choix de l'utilisateur, 13 octobre 2026) : des **plaques de verre sombre** `.cpd` (matière `--lg-*`, 24 px) **sans liseré, sans lueur, sans sol ni mot géant** (`.cpd-dec` caché), titrées à la manière d'Apple (`cpdTete` : tuile grise de 32 px au symbole blanc `cpdIco` → `jdSF` par `CPD_SF`, titre en 17 px, phrase en gris) ; dedans, des blocs au remplissage gris d'Apple et les composants du socle (`apAnneau`, `apJauge`, `apProg`, `apBarres`, `apSpark`, `.ap-date`, `.ap-badge`, appelés par `cpdAp`). Vert = un gain, rouge = une perte, orange = l'équilibre, le reste aux libellés d'Apple. **Ordre** (`cpdOrdonner`, ne déplace rien si l'ordre est bon ; l'ancien thème retrouve ordre et blocs d'origine par `cpdRestaurer`, appelé depuis `ficheHero`) : pupitre, bande des chiffres, **sommaire collant** `#cpd-nav` (verre flottant, pouce gris qui glisse, suit la lecture ; `cpdAller`), **la courbe du compte** `#cpd-courbe` (remplace `ficheChart` : cumul séance après séance — pour un financé le gain encore dans le compte, qui redescend d'un losange gris à chaque payout —, objectif, mode boss, buffer et payout n°N en pointillés gris, seuil de liquidation en marches rouges à l'essai, plus gros recul `cpdRecul` en zone grise ; le dessin « cours et volume » : échelle à droite, volume en barres pleines, repères en pastilles grises, la dernière valeur en pastille pleine verte / rouge au chiffre blanc, réticule `#5A5A61`, légende `.cpd-tip` (bulle de macOS), au survol les autres barres en teinte pleine sourde ; légende en traits `cpdLgSw` ; clic / Entrée = la séance ; « Tableau » ; cinq instruments), le **prochain payout** (financé, `cpdJaugeHTML` : le reste au cœur de l'anneau d'Activité, progression `apProg`, séances à ton rythme, date sur la page de calendrier `cpdPage`, rythme en `apBarres`), **le calendrier mois par mois** `#cpt-fcal` (`cpdCalHTML` : cases grises d'Apple, le P&L seul en couleur, aujourd'hui en capsule grise, losange gris les jours de payout ; par jour de la semaine et semaine par semaine en barres pleines autour d'un zéro gris), **le carnet** (`tvBandeau`, `tvCadrans`, `tvGrille`, `tvCourbe`, `tvSeancesHTML` enveloppés en v2, aussi pour le carnet d'une séance : net et cascade brut → frais → net, **la réussite dans l'anneau d'Activité** à trois arcs, **le sens des positions en gris** (▲ Long / ▼ Short ne sont ni un gain ni une perte), gain moyen contre perte moyenne, dix mesures, **trade par trade en barres pleines** (`.cpd-tpt`, SVG en pourcentages, quadrillage plein discret, une colonne de survol par trade `.tv-bar.cpd-wf-c` qui garde la bulle du carnet, `cpdViserBarre`) et, pour une séance, **une carte neutre par trade** `.cpd-tr` ; **séance par séance** en liste groupée (code-barres `apBarres` dans une colonne de 120 px, chevron gris)), **le journal des séances** (`jourResume` enveloppé, `cpdResume`) **en liste d'Apple** (page de calendrier, « S3 », le jour — au téléphone le seul nom du jour —, l'état en mot sans point, icônes grises à `data-tip` dont le micro `.dm.vxk` et le **vrai logo YouTube** `CPD_YT`, la petite courbe `apSpark`, **la note en jauge** `apJauge` — vert de 7 à 10, orange de 4 à 6, rouge en dessous —, P&L, cumul, chevron) ; **la séance dépliée en groupes gris** (`cpdSeancesHabiller` après chaque `renderDays` : le résultat — P&L en grand, l'état en **sélecteur segmenté** Positive / Breakeven / Négative —, la date et son relevé, la note — sa jauge, son mot, les dix notes en sélecteur, seule la choisie porte le pouce gris `.cpd-sel` —, horaires et vidéo, notes et vocaux, le graphique de la séance, **le détail de la séance** en groupe repliable — « ✗ Effacer le CSV » en capsule de verre, les frais en ligne d'Apple, « Ta signature » en pastilles grises (tenu en vert, pas tenu en rouge) —, l'équation de la séance). **Plus de capture du graphique** (le graphique de la séance la remplace) : le champ reste caché, un CSV lâché sur une séance va dans son carnet. Le total en piste d'Apple (`--pf`), puis **les réglages en liste des Réglages d'iOS** (`cpdReglagesHabiller` : tuile grise `.cpd-tu`, libellé et précision, champ à droite, dessous au téléphone), **le reste à faire** (trois chiffres, puis la piste `apProg` avec le repère du mode boss ou du buffer en filet gris : `cpdResteRendre` redessine ce que `cptResteViz` pose ; plus de carte verte ni de piste hachurée), le drawdown d'un challenge, les règles. **Drawdown et retraits** (`ddPanneauHTML` / `retraitsPanneauHTML` enveloppés : `cpdDdHTML`, `cpdRetraitsHTML`, mêmes chiffres et gestes ; classes des tests gardées : `.dd-c` `.dd-l` `.dd-v`, `.dd-seg`, `.dd-saisie`, `.po-l`, `.po-x`). Drawdown : type en sélecteur segmenté, base en champ « $ », le restant en grand (vert, orange sous 50 %, rouge sous 25 %) et son état en pastille grise, **le matelas en piste d'Apple** (filets à 25 et 50 %), quatre instruments, **le matelas séance après séance** (`cpdDdHisto` : barres pleines SVG, seuils légendés dans la marge de droite, une colonne-bouton par séance = la séance), saisie trailing, explication. Retraits : **une ligne de liste par payout** (page de date, n°, séance, montant en vert et « pour toi », croix ronde grise) ; « Payés avec le solde » de même, montant en rouge. **Les règles du compte en liste des Réglages d'iOS** (`cpdReglesRendre`, `cpdReglesHabiller` : une ligne par règle — tuile grise au symbole blanc selon `CPD_RG_SF`, libellé et précision, valeur à droite, croix au survol, toujours là au doigt —, « Ajouter une règle » en dernière ligne ; les champs d'`index.html` restent éditables d'un clic). Les chevrons de repli de la fiche : le chevron gris d'Apple. Sur la page d'un groupe linké, les notes sur 10 du journal en sélecteur segmenté. Chaque plaque se pose une fois quand on la voit (`.vu`, puis `.fini`), rien en mouvement réduit ; `vert.css` ne touche plus ces vues. Test : `fichedetail.mjs` (et 390 844).
 Tests : `comptes.mjs` (le module entier), `fichedetail.mjs`, `cartes.mjs`, `cycle.mjs`, `dd.mjs`, `essai.mjs`, `geoo.mjs`,
 `seances.mjs`, `lien.mjs` (et 390 844).
@@ -2720,7 +2779,7 @@ node lien.mjs            # comptes linkés : groupe, CSV commun, notes, groupe L
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
-node seances.mjs         # pas de jours : séances seules, fiche « Reste à faire », pas de séance le week-end
+node seances.mjs         # pas de jours : séances seules (la plus récente en haut), fiche « Reste à faire », pas de séance le week-end
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre, la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
@@ -2739,12 +2798,13 @@ node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discre
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
 node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
-node fichedetail.mjs 1440 900 # la fiche sous le pupitre : ordre, sommaire collant, courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, anneau de réussite, trade par trade), journal des séances (notes en jauge), prochain payout, aucune bulle title (et 390 844)
+node fichedetail.mjs 1440 900 # la fiche épurée : ordre (séances, payouts, analyse, « Le compte » replié), sommaire collant (Séances · Payouts · Analyse · Le compte, il ouvre « Le compte »), les onglets de l'analyse (souris, clavier, choix gardé), « Le compte » qui s'ouvre et se replie (la vie du compte dedans), courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, anneau de réussite, trade par trade, plus de liste des séances), journal (la plus récente en haut, dix puis « Voir les N plus anciennes », notes en jauge), Payouts du financé (le prochain payout une fois, la règle repliée qui se déplie), aucune bulle title (et 390 844)
 node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe ; P&L négatif, le signe devant le dollar (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
-node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
+node cptapay.mjs          # payouts → comptabilité (profit split), séances repliées à l'ouverture (le journal de la fiche)
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; live sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; le minimum de 500 $ d'Apex et son correctif posé une fois dans Firestore par le premier admin (jamais par un membre) ; validation ; carte et fiche (et 390 844)
+node jours.mjs 1440 900   # les jours et la constance des prop firms : lecture des règles du comparateur (jours de trading, jours gagnants au minimum de la taille, tous les N jours, cycle en gain, cohérence par n° de payout), le cycle d'un financé (rien de retirable tant qu'il manque un jour, l'attente), un challenge (jours minimum, constance qui porte l'objectif), les cartes (Lucid, TradeDay, Topstep) en 320 × 599
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris

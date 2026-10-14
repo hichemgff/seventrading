@@ -30,7 +30,8 @@ const cartes=await p.evaluate(()=>[...document.querySelectorAll('.account-card')
 ok(cartes.every(c=>/\|Drawdown/.test(c))&&cartes.every(c=>c.includes('|320x599|')),'ligne drawdown sur chaque carte, 320×599 (mode boss compris) : '+cartes.join(' ; '));
 await p.screenshot({path:S+'shots/dd_cartes_'+W+'.png'});
 // La fiche : panneau EOD
-await p.evaluate(()=>openAccountPage('ACC-01-C'));await p.waitForTimeout(600);
+// (l'épuration : le drawdown d'un challenge est dans « Le compte », replié ; ouvert une fois, il le reste)
+await p.evaluate(()=>{openAccountPage('ACC-01-C');if(typeof cpdCompteBasculer==='function')cpdCompteBasculer(true)});await p.waitForTimeout(600);
 const pan=await p.evaluate(()=>[...document.querySelectorAll('#acc-dd .dd-c')].map(c=>c.querySelector('.dd-l').textContent+'='+c.querySelector('.dd-v').textContent));
 ok(pan.join()==='Drawdown restant=$1,800,Seuil de liquidation=$49,000,Solde=$50,800','panneau EOD : '+pan.join(' | '));
 await p.evaluate(()=>{const e=document.getElementById('acc-dd');e.scrollIntoView({block:'start'});window.scrollBy(0,-100)});await p.waitForTimeout(300);
@@ -71,6 +72,8 @@ await p.evaluate(n=>{const a=getUserData().accounts[n];a.funded.days.push(Object
 await p.waitForTimeout(500);
 await p.evaluate(()=>{const c=document.querySelector('#dc-0');if(c)c.classList.add('open')});
 await p.fill('#modal-days input[onchange*="payout"]','500');await p.locator('#modal-days input[onchange*="payout"]').dispatchEvent('change');await p.waitForTimeout(400);
+// la plaque Payouts qui entre dans l'écran fait compter ses chiffres : on lit une fois l'arrivée finie
+await p.waitForFunction(()=>{const s=document.querySelector('#acc-dd .cpd-rt');return !s||!s.classList.contains('vu')||s.classList.contains('fini')||s.classList.contains('deja')},null,{timeout:6000}).catch(()=>{});
 const po=await p.evaluate(n=>{const a=getUserData().accounts[n];return {sortis:payoutsTotal(a.funded),flag:a.payoutSorti,
   pan:[...document.querySelectorAll('#acc-dd .dd-c')].map(c=>c.querySelector('.dd-l').textContent+'='+c.querySelector('.dd-v').textContent)}},f.n);
 ok(po.sortis===500&&po.flag===true&&po.pan.join()==='Solde=$52,000,Payouts retirés=$500,Retirable=$400','payout retiré du solde : '+JSON.stringify(po));

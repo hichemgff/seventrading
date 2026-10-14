@@ -26,7 +26,7 @@ await p.evaluate(()=>openPhase('funded'));await p.waitForTimeout(2500);
 const c=await p.evaluate(()=>{const e=document.querySelector('.account-card[data-name="ACC-02-F"]');return e.querySelector('.cpt-solde b').textContent+'|'+(e.querySelector('.cpt-ln')||{}).textContent});
 ok(/^\$51,500\|(✓ Payout n°\d dispo|Buffer ✓ · payout n°\d)Retirable \$500/.test(c),'carte financée : cycle buffer → payout : '+c);
 await p.evaluate(()=>openAccountPage('ACC-02-F'));await p.waitForTimeout(400);
-ok(await p.evaluate(()=>/Retraits/.test(document.getElementById('acc-dd').textContent)&&!!document.querySelector('#modal-days input[onchange*="payout"]')),'fiche financée : panneau Retraits et champ payout');
+ok(await p.evaluate(()=>/Payouts/.test(document.getElementById('acc-dd').textContent)&&!!document.querySelector('#modal-days input[onchange*="payout"]')),'fiche financée : panneau Payouts et champ payout');
 // Un payout signalé sur le compte directement
 await p.evaluate(()=>{closeAccountPage();openPhase('funded')});await p.waitForTimeout(1600);
 await p.click('.account-card[data-name="ACC-02-F"] .payout-btn');

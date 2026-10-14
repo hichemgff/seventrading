@@ -77,6 +77,8 @@ ok(sel&&sel.logo&&sel.pl>=34,'fiche : la liste de choix de la firme laisse la pl
 await p.evaluate(()=>document.querySelector('#modal-days .ap-date:last-of-type, #modal-days .ap-date').scrollIntoView({block:'center'}));await p.waitForTimeout(1600);
 const jr=await p.evaluate(()=>{const L=document.getElementById('modal-days');return [...L.querySelectorAll('.ap-date')].map(e=>Math.round(e.getBoundingClientRect().left-L.getBoundingClientRect().left))});
 ok(jr.length&&jr.every(g=>g>=16),'fiche : les pages de calendrier du journal sont à 16 px au moins du bord ('+[...new Set(jr)].join(', ')+' px)');
+// les règles du compte sont dans « Le compte », replié par défaut
+await p.evaluate(()=>{if(typeof cpdCompteBasculer==='function')cpdCompteBasculer(true)});await p.waitForTimeout(300);
 const desc=p.locator('#account-page-host .acc-rule-desc').first();
 await desc.evaluate(e=>e.scrollIntoView({block:'center'}));await desc.click();await p.waitForTimeout(150);
 const rg=await desc.evaluate(e=>{const c=getComputedStyle(e),row=e.closest('.acc-rule').getBoundingClientRect(),r=e.getBoundingClientRect();

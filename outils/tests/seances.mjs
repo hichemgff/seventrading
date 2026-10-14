@@ -58,8 +58,8 @@ const fiche=await p.evaluate(()=>({mr:[...document.querySelectorAll('#modal-rema
 ok(fiche.mr.join()==='Total visé,Déjà réalisé,Reste à faire','reste à faire sans jours : '+fiche.mr.join(' | '));
 ok(!fiche.jours,'plus aucun « jour » sur la fiche : '+JSON.stringify(fiche.jours));
 ok(fiche.kpi[0]==='Séances=3','chiffres : '+fiche.kpi.join(' | '));
-ok(fiche.n.join()==='S1,S2,S3','séances numérotées : '+fiche.n.join());
-const y=await p.evaluate(()=>{const e=document.getElementById('modal-remaining');e.scrollIntoView({block:'start'});window.scrollBy(0,-120);return 0});
+ok(fiche.n.join()==='S3,S2,S1','séances numérotées, la plus récente en haut : '+fiche.n.join());
+const y=await p.evaluate(()=>{const e=document.getElementById('modal-days');e.scrollIntoView({block:'start'});window.scrollBy(0,-120);return 0});
 await p.waitForTimeout(400);
 await p.screenshot({path:S+'shots/seances_fiche_'+W+'.png'});
 // Un compte neuf : la fiche le dit

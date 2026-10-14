@@ -32,7 +32,8 @@ await p.evaluate(()=>{
   openPhase('challenge');openAccountPage('ACC-01-C');
 });
 await p.waitForTimeout(1200);
-await p.evaluate(()=>{const e=document.querySelector('.tv-wrap,.tv-carnet,#tv-host,[id^="tv-"]');(document.querySelector('.tv-s-h')||e).scrollIntoView({block:'end'});window.scrollBy(0,120)});
+// Le carnet est l'onglet « Trades » de l'analyse
+await p.evaluate(()=>{if(typeof cpdAnaChoisir==='function')cpdAnaChoisir('trades');const e=document.getElementById('tv-sec');e.scrollIntoView({block:'end'});window.scrollBy(0,120)});
 await p.waitForTimeout(500);
 await p.screenshot({path:S+'shots/carnet_'+W+'.png'});
 await p.evaluate(()=>{document.getElementById('tv-sec').scrollIntoView({block:'start'});window.scrollBy(0,-110)});
@@ -43,9 +44,10 @@ const deb=await p.evaluate(()=>{const sec=document.getElementById('tv-sec').getB
   return [...document.querySelectorAll('#tv-sec .tv-net>div,#tv-sec .tv-c,#tv-sec .tv-grid,#tv-sec .tv-chart,#tv-sec .tv-seance,#tv-sec .cpd-tvn,#tv-sec .cpd-tvc,#tv-sec .cpd-tvg,#tv-sec .cpd-tvb')].filter(e=>{const r=e.getBoundingClientRect();return r.right>sec.right+1||e.scrollWidth>e.clientWidth+1}).map(e=>e.className+':'+Math.round(e.getBoundingClientRect().right)+'>'+Math.round(sec.right)+' sw'+e.scrollWidth+'/'+e.clientWidth)});
 ok(!deb.length,'rien ne déborde du carnet'+(deb.length?' : '+deb.join(' ; '):''));
 // Une séance dépliée, puis le graphique de la séance
-await p.evaluate(()=>{tvPlier(document.querySelectorAll('.tv-seance')[0].querySelector('.tv-s-h').getAttribute('onclick').match(/'(.+)'/)[1])});
-await p.waitForTimeout(400);
-await p.evaluate(()=>{document.querySelector('.tv-seance:not(.plie)').scrollIntoView({block:'start'});window.scrollBy(0,-90)});await p.waitForTimeout(300);
+// (la liste des séances du carnet n'existe plus : le carnet d'une séance s'ouvre dans le journal)
+await p.evaluate(()=>{jourPlis[jourCle+':0']=true;tvJourPlis['ACC-01-C|challenge|j0']=true;renderDays()});
+await p.waitForTimeout(600);
+await p.evaluate(()=>{const e=document.querySelector('#dc-0 .tvj')||document.getElementById('dc-0');e.scrollIntoView({block:'start'});window.scrollBy(0,-90)});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/carnet_seance_'+W+'.png'});
 await p.evaluate(()=>{jourPlis[jourCle+':1']=true;tvJourPlis['ACC-01-C|challenge|j1']=true;renderDays()});
 await p.waitForTimeout(1800);

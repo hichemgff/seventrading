@@ -105,9 +105,18 @@ function cptEtat(name,data,ph){
     C=fundedCycle(a,pd,total);E.cyc=C;E.apex=false;
     E.cible=C.cible-size;E.cibleBal=C.cible;E.pct=C.pct;E.reste=C.reste;
     E.fait=C.etape==='dispo';
+    // L'argent est là, mais des jours de la règle de la firme manquent (jours gagnants, jours de trading, délai…).
+    E.attente=!!C.attente;E.manque=(C.manque||[]).filter(function(c){return c.k!=='coherence'})[0]||null;
   }else{
-    E.cible=objectifGlobal(pd,'challenge');E.cibleBal=size+E.cible;E.reste=Math.max(0,E.cible-total);
-    E.pct=E.cible>0?total/E.cible*100:0;E.fait=E.cible>0&&total>=E.cible;
+    // L'objectif du challenge, règle de la firme comprise : la constance le porte plus haut quand la meilleure journée
+    // pèse trop, et les jours de trading minimum s'ajoutent (challengeCycle).
+    var CH=typeof challengeCycle==='function'?challengeCycle(a,pd,total):null;
+    E.ch=CH;
+    E.cibleBase=CH?CH.T:objectifGlobal(pd,'challenge');
+    E.cible=CH?CH.eff:E.cibleBase;E.cibleBal=size+E.cible;E.reste=Math.max(0,E.cible-total);
+    E.pct=E.cible>0?total/E.cible*100:0;
+    E.fait=CH?CH.ok:(E.cible>0&&total>=E.cible);
+    E.attente=!!CH&&CH.argent&&!CH.ok;E.manque=E.attente?CH.manque[0]:null;
   }
   E.pct=Math.max(0,Math.min(100,E.pct||0));
   // Le mode boss : la dernière ligne droite, de 50 % à l'objectif (jamais au-delà), en dollars.
@@ -149,10 +158,22 @@ function cptSousCadran(E){
   var C=E.cyc;
   if(C){
     if(C.etape==='dispo')return '✓ Payout n°'+C.n+' prêt';
+    if(E.attente)return 'Payout n°'+C.n+' · '+cptManqueTxt(E,true);
     return Math.round(E.pct)+' % '+(C.etape==='buffer'?'du buffer':'du payout n°'+C.n);
   }
   if(!(E.cible>0))return 'Sans objectif';
+  if(E.attente)return '✓ Objectif · '+cptManqueTxt(E,true);
   return E.fait?'✓ Objectif atteint':Math.round(E.pct)+' % de '+cptK(E.cible);
+}
+// Ce qui manque encore (la règle de la firme), en mots : « encore 2 jours ≥ $150 », « encore 1 jour de trading ».
+function cptManqueTxt(E,court){return E.manque&&typeof prCondTxt==='function'?prCondTxt(E.manque,court):''}
+// En un mot, pour la médaille : « 2 jours », « le 21/10 », « en perte ».
+function cptManqueMot(E){
+  var c=E.manque;if(!c)return '';
+  if(c.k==='jours'||c.k==='gagnants'){var r=Math.max(0,c.req-c.fait);return 'encore '+r+' j'}
+  if(c.k==='delai'){var d=String(c.le||'').split('-');return d.length===3?'le '+d[2]+'/'+d[1]:'délai'}
+  if(c.k==='cycle')return 'cycle en perte';
+  return '';
 }
 // La médaille (choix de l'utilisateur, proposition E de la planche « Rond et courbes des cartes ») : la médaille des
 // certificats — anneau au dégradé du ton du compte, disque sombre — et l'avancement en anneau plein autour (vers
@@ -165,9 +186,11 @@ function cptMedailleMot(E){
   var C=E.cyc;
   if(C){
     if(C.etape==='dispo')return 'payout prêt';
+    if(E.attente)return cptManqueMot(E)||'payout n°'+C.n;
     return C.etape==='buffer'?'buffer':'payout n°'+C.n;
   }
   if(!(E.cible>0))return 'sans objectif';
+  if(E.attente)return cptManqueMot(E)||'atteint';
   return E.fait?'atteint':E.boss?'mode boss':'de '+cptK(E.cible);
 }
 function cptMedailleHTML(E,cle,cls){
@@ -206,6 +229,9 @@ function cptBandeHTML(E){
     fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';
   }else if(!E.cyc&&E.fait){
     cls='e-pret';b=cptBadge('Objectif atteint','pos');d='valide le challenge';
+  }else if(E.attente){
+    // L'argent est là ; la règle de la firme demande encore des jours.
+    cls='e-actif';b=cptBadge('En cours');d=cptManqueTxt(E,true);
   }else if(!E.nSe){
     cls='e-neuf';b=cptBadge('Prêt');d='aucune séance encore';
   }else{
@@ -230,10 +256,23 @@ function cptDuree(E){
   return j==null?'—':(j<1?'1 j':j+' j');
 }
 function cptKsHTML(E){return '<div class="cpt-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'}
+// Ce qui manque encore, pour l'instrument « Reste » : [valeur, précision].
+function cptManqueK(E){
+  var c=E.manque;if(!c)return ['—',''];
+  if(c.k==='jours'||c.k==='gagnants'){var r=Math.max(0,c.req-c.fait);
+    return [r+' jour'+(r>1?'s':''),c.k==='jours'?'de trading à faire':(c.min>0?'≥ '+cptM(c.min)+' à faire':'gagnant'+(r>1?'s':'')+' à faire')]}
+  if(c.k==='delai'){var d=String(c.le||'').split('-');return [d.length===3?d[2]+'/'+d[1]:'—','délai de '+c.n+' jours']}
+  if(c.k==='cycle')return ['En perte','cycle à repasser en gain'];
+  return ['—',''];
+}
 // Sous le retirable : la règle de la firme qui le limite (son plafond, la part du gain, l'objectif du payout, le minimum
 // d'une demande), sinon l'étape. court : la carte (une colonne étroite).
 function cptRetSous(E,court){
   var C=E.cyc;if(!C)return '';
+  var lc=(C.manque||[]).find(function(c){return c.k===C.lim});
+  // Une règle de la firme le retient : ce qu'il manque — sauf quand le bandeau et « Reste » le disent déjà (l'argent est là).
+  if(lc&&E.attente&&(lc.k==='jours'||lc.k==='gagnants'))return 'quand les jours y sont';
+  if(lc&&typeof prCondTxt==='function')return prCondTxt(lc,true);
   if(C.lim==='plafond')return 'plafond '+cptM(C.capN.v);
   if(C.lim==='part')return Math.round((C.R.pct||0)*100)+' % du gain';
   if(C.lim==='objectif')return 'objectif '+cptM(C.obj)+(court||C.n<2?'':' depuis le payout n°'+(C.n-1));
@@ -250,7 +289,8 @@ function cptKsCellules(E){
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
     }else{
       k.push(cptKHTML(C.etape==='buffer'?'Buffer':'Payout n°'+C.n,cptM(E.cibleBal),'+'+cptM(E.cible)));
-      k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout')));
+      if(E.attente){var mk=cptManqueK(E);k.push(cptKHTML('Reste',mk[0],mk[1]))}
+      else k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout')));
       k.push(cptKHTML('Retirable',cptM(C.libre),cptRetSous(E,true),C.libre>0?'v':''));
     }
   }else{
@@ -259,7 +299,8 @@ function cptKsCellules(E){
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='passed'?'pour valider':'avant de tomber'));
     }else{
-      k.push(cptKHTML('Reste',E.fait?'✓ Atteint':(E.cible>0?cptM(E.reste):'—'),E.fait?'à valider':(E.cible>0?'avant l’objectif':'')));
+      if(E.attente){var mc=cptManqueK(E);k.push(cptKHTML('Reste',mc[0],mc[1]))}
+      else k.push(cptKHTML('Reste',E.fait?'✓ Atteint':(E.cible>0?cptM(E.reste):'—'),E.fait?'à valider':(E.cible>0?'avant l’objectif':'')));
       if(E.dd){
         var dp=E.dd.room/E.dd.base*100;
         k.push(cptKHTML('Drawdown',cptM(E.dd.room),'sur '+cptM(E.dd.base),dp<25?'alerte':'',dp));
@@ -281,8 +322,20 @@ function cptLigneHTML(E){
     d=E.a.blownReason?'<span class="cpt-raison">« '+cptE(String(E.a.blownReason).slice(0,80))+' »</span>':'';
   }else if(C){
     if(C.etape==='buffer'){g='Étape 1 · buffer';d=C.po>0?'Retirés <b>'+cptM(C.po)+'</b>':'Puis payout <b>'+cptM(C.P)+'</b>'}
+    else if(E.attente){
+      // L'argent est là : la ligne compte les jours (le bandeau et « Reste » disent ce qu'il manque).
+      var cm=E.manque;
+      if(cm&&(cm.k==='gagnants'||cm.k==='jours')){g=cm.k==='jours'?'Jours de trading':'Jours gagnants'+(cm.min>0?' ≥ '+cptM(cm.min):'');d='<b>'+cm.fait+'</b> / '+cm.req}
+      else{g='Payout n°'+C.n;d='<b>'+cptE(cptManqueTxt(E,true))+'</b>'}
+    }
     else if(C.etape==='payout'){g=(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n;d=ret(C.libre)}
     else{g='✓ Payout n°'+C.n+' dispo';d=ret(C.libre)}
+  }else if(E.attente){
+    var cj=E.manque;
+    g='✓ Objectif atteint';d=cj&&cj.k==='jours'?'<b>'+cj.fait+'</b> / '+cj.req+' jours':'<b>'+cptE(cptManqueTxt(E,true))+'</b>';
+  }else if(E.ch&&E.ch.eff>E.ch.T&&E.ch.R.c>0){
+    // La constance porte l'objectif plus haut : la meilleure journée pèse trop dans le profit.
+    g='Constance '+Math.round(E.ch.R.c*100)+' %';d='objectif porté à <b>'+cptM(E.ch.eff)+'</b>';
   }else if(E.dd){
     var D=E.dd, nv=ddNiveau(D);cls=nv==='ko'?'l-ko':nv==='mi'?'l-mi':'';
     g='Drawdown '+({eod:'EOD',trailing:'trailing',statique:'statique'}[D.type])+(D.type==='trailing'&&D.aSaisir?' · à saisir':'');
