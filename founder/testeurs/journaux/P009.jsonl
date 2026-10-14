@@ -116,3 +116,9 @@
 {"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P009/056.png","t":514286,"tache":"T4"}
 {"type":"geste","cmd":"defiler","args":"debut","ecran":"fiche","section":"fiche","t":526031,"tache":"T4"}
 {"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P009/057.png","t":526309,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"32","ecran":"fiche","section":"fiche","cible":"Séances 13","t":538816,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P009/058.png","t":539186,"tache":"T4"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":550480,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P009/059.png","t":550929,"tache":"T4"}
+{"type":"tache-fin","id":"T4","reponse":"Fiche du Topstep 50K > Saisir ma séance > Importer le relevé > releve-du-jour.csv : 5 trades importés, séance du 14 oct. ajoutée à +345,58 $ net (351,50 $ brut moins 5,92 $ de frais calculés par l'appli), donc pas tout à fait mes +350 $ ; le solde du compte a bougé de +371 $ (51 516 -> 51 887), pas ","gestes":12,"duree":140618,"sections":["accueil","calendrier","challenges","fiche"],"ok":true,"detail":"séance du jour sur le Topstep : 345.58 $ · 5 trades importés","attendu":"une séance aujourd’hui d’environ +350 $ sur le Topstep 50K","t":565162,"tache":"T4"}
+{"type":"fermer","erreurs":0,"t":570787,"tache":null}

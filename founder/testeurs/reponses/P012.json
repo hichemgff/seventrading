@@ -1,0 +1,109 @@
+{
+ "id": "P012",
+ "premiere_impression": "Très beau et très lisible : dès l'ouverture j'ai un gros chiffre vert (mon net de 9 244 $) et mes comptes avec leur progression, c'est bien plus parlant que mon Excel. En revanche l'accueil est interminable à faire défiler et plein de mots maison (mode boss, trésor, vitrine) que je ne comprends pas tout de suite.",
+ "taches": {
+  "T2": {
+   "facile": 5,
+   "commentaire": "L'onglet « Ce mois » est juste sous le gros chiffre de l'accueil : j'ai lu « Bénéfice net · octobre 2026 : $1,979.00 » avec payouts $2,300 et dépenses $321 dessous, donc je peux vérifier le calcul. Petit piège : l'accueil s'ouvre sur « Depuis le début » ($9,244) et le bandeau du haut affiche toujours « Net réel $9,244 », on peut prendre le mauvais chiffre ; la Comptabilité n'a pas de filtre « Ce mois »."
+  },
+  "T5": {
+   "facile": 4,
+   "commentaire": "J'ai cliqué sur « Apex 100K PA » dans le bandeau du haut, puis fait défiler la fiche : « Retirable $0 » et « Reste $615 avant le buffer » (solde $102,485, cible $103,100), donc non. Mais aucune phrase ne dit « pas de payout aujourd'hui », il faut le déduire ; le bouton « $ » sert à signaler un payout déjà sorti (pas à en demander un) et je ne vois pas les autres conditions de la prop firm (jours gagnants, minimum)."
+  },
+  "T7": {
+   "facile": 2,
+   "commentaire": "Le chemin est simple (menu > Comparateur > 50K, le tri « Prix croissant » est déjà actif) et j'ai vu les codes promo, mais la réponse m'a laissée dans le doute : n°1 Funded Next Flex $69.99 (code FNFLEX), alors qu'Apex Intraday 50K est affiché $24.90 (code SAVENOW) en n°6. Je suppose que le tri compte l'activation ($59 chez Apex), mais ce n'est écrit nulle part, donc je ne sais pas ce que Minotor appelle « le moins cher ». J'ai répondu Funded Next en signalant Apex."
+  },
+  "T4": {
+   "facile": 4,
+   "commentaire": "Pas de bouton « enregistrer ma séance » sur l'accueil : je suis passée par la recherche (Topstep > Topstep 50K actif > « Saisir ma séance »), puis import du CSV. Le guide « Où le trouver sur Tradovate » et l'aperçu (5 trades, frais Topstep −$5.92 calculés tout seuls, net +$345.58) m'ont bien aidée, même si ce n'est pas exactement mes +350 $. Ce qui m'a gênée : le tableau « Séances touchées » est coupé sur téléphone, je n'ai pas vu de message de confirmation, et le solde du compte est passé de $51,516 à $51,887 (+$371 au lieu de +$345.58), un écart que je n'explique pas."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Mon tableau de bord : le net gagné (payouts moins dépenses) sur le mois, l'année ou depuis le début, mon coffre de payouts, la vitrine des payouts encaissés et mes 8 comptes en cours avec leur avancée vers l'objectif ou le payout.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Mode boss », « Traduire mon net en choses concrètes », « Le trésor / le coffre / la vitrine / certificats » ; deux façons de dire la même chose (« Pour 1 $ dépensé $7.92 reçus » puis « Pour 1 $ investi 7,9 $ rentabilisé ») avec deux formats de nombres ; et la page est très longue à descendre.",
+   "manque": "Un bouton direct « enregistrer ma séance » et, pour chaque compte financé, un « payout possible / pas encore » visible sans ouvrir le compte."
+  },
+  "profil": {
+   "comprend": "Mes infos de compte, mon mot de passe, mon adresse e-mail et quelques préférences (fuseau horaire Tradovate, animations, notifications d'annonces économiques, visite guidée).",
+   "clarte": 4,
+   "utilite": 2,
+   "frequence": "mois",
+   "perdu": "« Profil public » : public pour qui, et qu'est-ce qui est visible ? Je n'ai trouvé aucune page qui explique ce qui est partagé ou protégé.",
+   "manque": "Tout ce qui rassure sur la sécurité : double authentification, où sont hébergées mes données, comment elles sont protégées, exporter ou supprimer mes données. Je n'ai vu que le changement de mot de passe (6 caractères minimum)."
+  },
+  "compta": {
+   "comprend": "Mon bilan d'argent à la place de mon Excel : ce que j'ai dépensé en comptes, ce que j'ai reçu en payouts, le net, le rendement par dollar dépensé, le détail par prop firm et un journal de toutes les lignes, avec import, ajout de dépense ou de payout.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "semaine",
+   "perdu": "« 11 à préciser » et « Part des firmes ≈ $767 » ; « Apex Trader Funding » et « Apex » comptés comme deux firmes différentes ; sur téléphone le graphique mois par mois et le tableau du journal sont coupés à droite, et les dates sont en format américain (10/12/2026).",
+   "manque": "Un filtre « Ce mois » ou un choix de mois (il n'y a que Tout, 12 mois, 2026) et un journal lisible en entier sur téléphone."
+  },
+  "challenges": {
+   "comprend": "La liste de mes comptes d'évaluation (en cours, validés, cramés) avec P&L, progression vers l'objectif et reste à faire, une carte par compte, mes groupes de comptes copiés (Copy Apex) ; c'est aussi là que j'ajoute ou lie un compte.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "« Mode boss », « Lier des comptes », « Déployer » et « 3 comptes linkés » sur le groupe Copy Apex.",
+   "manque": "Je n'ai pas compris si « Ouvrir le groupe » me laisse saisir une séance une seule fois pour mes 3 comptes copiés ; avec 10 comptes il y a beaucoup de défilement."
+  },
+  "fiche": {
+   "comprend": "Le détail d'un compte : solde, buffer, ce qu'il reste avant le buffer ou l'objectif, ce que je peux retirer, mes séances (meilleure, pire, série verte), la courbe, et le bouton pour saisir ou importer une séance.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "Le bouton « $ » sans texte dont l'info-bulle dit « Signaler un payout : son montant sort du solde » (je croyais que c'était pour demander un payout) et « Payout sorti » ; « Le parcours : Tu es ici 43 % — Après le payout n°2 / Buffer / Payout n°3 » ; dates en mm/dd/yyyy ; après mon import, le solde du Topstep a augmenté de $371 pour une séance de +$345.58.",
+   "manque": "Une phrase claire « tu peux / tu ne peux pas demander un payout aujourd'hui » avec les conditions de la prop firm (jours gagnants, montant minimum), pas seulement « Retirable $0 »."
+  },
+  "comparateur": {
+   "comprend": "Un comparateur des comptes d'évaluation et financés de 12 prop firms avec prix, remise, code promo, objectif, drawdown, activation et règles, pour choisir où acheter mon prochain challenge au meilleur prix.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "Le classement « Prix croissant » ne suit pas les prix affichés : Funded Next à $69.99 est n°1 alors qu'Apex Intraday 50K à $24.90 est n°6 ; « Le moins cher $50.30 » en haut reste sur du 25K quand je filtre sur 50K ; « Constance », « Sans constance », « Petit budget », « Pour débuter » et les ronds de note (8, 4) sans explication.",
+   "manque": "Un prix tout compris (évaluation + activation + code appliqué) affiché sur chaque carte, un tri explicite par prix de l'évaluation, et la date de fin de chaque promo sur la carte (je n'ai vu que « J-1 Bulenox » en haut)."
+  },
+  "palette": {
+   "comprend": "La recherche du haut : on tape un nom (une section ou un de mes comptes) et on y va directement.",
+   "clarte": 5,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "",
+   "manque": "Je n'y ai vu que des pages et des comptes, pas d'actions comme « saisir une séance » ou « ajouter une dépense »."
+  }
+ },
+ "pas_ouvertes": "Je suis allée là où mes tâches m'envoyaient. Financés, Live, Statistiques et Calendrier me parlent mais je n'avais pas de raison d'y aller ; « Équation du risque », « Empire », « Cycles », « Discipline » et « Mode Trading » ne me disent pas ce qu'il y a dedans ; « Mois par mois » me semble déjà couvert par la Comptabilité ; « Coffre-fort 0 » m'intrigue mais le 0 me fait croire que c'est vide, alors que l'accueil parle d'un coffre à $10,580 ; « Dictionnaire » et « Communauté » ne m'ont pas attirée.",
+ "mots_flous": [
+  "Mode boss",
+  "Équation du risque",
+  "Empire",
+  "Cycles",
+  "Mode Trading",
+  "Coffre-fort (0) alors que le coffre de l'accueil affiche $10,580",
+  "Le trésor / La vitrine / certificats",
+  "Traduire mon net en choses concrètes",
+  "Payout sorti / Signaler un payout",
+  "Déployer / Lier des comptes / comptes linkés",
+  "11 à préciser",
+  "Part des firmes",
+  "Prix croissant (quel prix : évaluation seule ou avec activation ?)",
+  "Sans constance / Petit budget / Pour débuter",
+  "Profil public"
+ ],
+ "top3": [
+  "accueil",
+  "fiche",
+  "compta"
+ ],
+ "moins_utile": "profil",
+ "remplace": "Mon fichier Excel de suivi (P&L par compte, dépenses, payouts, net), et mes allers-retours sur les sites des prop firms pour guetter les promos si le comparateur est fiable.",
+ "frein": "D'abord la sécurité de mes données : je n'ai trouvé nulle part où elles sont stockées ni comment elles sont protégées, seulement un mot de passe de 6 caractères minimum, pas de double authentification et un « Profil public » que je ne comprends pas. Ensuite le temps de saisie : j'ai 5 à 10 comptes qui copient les mêmes trades et je n'ai vu qu'un import de CSV par compte.",
+ "manque": "Des garanties visibles sur la sécurité de mes données (où elles sont, double authentification, export et suppression) et, sur chaque compte financé, un « payout possible aujourd'hui : oui/non » avec les règles de la prop firm.",
+ "recommande": 7,
+ "mot_de_la_fin": "Plus complet et plus agréable que mon Excel, je sais où j'en suis en trois secondes, mais j'hésiterais à y mettre mes vrais comptes tant que je ne suis pas rassurée sur mes données, et le comparateur doit arrêter de me faire douter sur « le moins cher »."
+}

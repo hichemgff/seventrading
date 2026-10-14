@@ -119,3 +119,9 @@
 {"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/057.png","t":498149,"tache":"T1"}
 {"type":"geste","cmd":"clic","args":"Suivant →","ecran":"ajout","section":"ajout","cible":"Suivant →","t":502595,"tache":"T1"}
 {"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/058.png","t":503070,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Créer le compte","ecran":"ajout","section":"ajout","cible":"Créer le compte","t":544112,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P011/059.png","t":545131,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Comptabilité","ecran":"challenges","section":"challenges","cible":"Comptabilité","t":553258,"tache":"T1"}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P011/060.png","t":554232,"tache":"T1"}
+{"type":"tache-fin","id":"T1","reponse":"Challenges > Ajouter un compte : Challenge, Apex Trader Funding, formule « Intraday » (j'ai deviné), 50K, puis Suivant ×3 et Créer le compte : « Apex Trader Funding 50K » est ajouté (solde 50 000 $), mais l'achat est compté 24,90 $ (prix du comparateur) au lieu de mes 167 $ et je n'ai pas trouvé où ","gestes":12,"duree":124820,"sections":["accueil","challenges","ajout","compta"],"ok":true,"detail":"comptes créés : Apex Trader Funding 50K (Apex Trader Funding, 50000, challenge)","attendu":"un challenge Apex 50K de plus","t":566253,"tache":"T1"}
+{"type":"fermer","erreurs":0,"t":571348,"tache":null}
