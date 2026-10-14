@@ -123,9 +123,12 @@
       if(e.closest('[aria-hidden="true"],#boot-overlay,#login-overlay,.sidebar-scrim'))return;
       if(e.tagName==='INPUT'&&e.type==='hidden')return;
       const r=e.getBoundingClientRect();if(r.width<4||r.height<4||r.bottom<=0||r.top>=innerHeight||r.right<=0||r.left>=innerWidth)return;
-      const s=getComputedStyle(e);if(s.visibility==='hidden'||s.display==='none'||s.pointerEvents==='none')return;
+      const s=getComputedStyle(e);
+      // Au doigt, une liste de choix de la maison laisse passer le toucher (le document retrouve la liste sous le doigt) : elle compte quand même.
+      const listeDoigt=e.tagName==='SELECT'&&s.pointerEvents==='none';
+      if(s.visibility==='hidden'||s.display==='none'||(s.pointerEvents==='none'&&!listeDoigt))return;
       if(e.checkVisibility&&!e.checkVisibility({opacityProperty:true,visibilityProperty:true}))return;
-      if(!atteint(e,r))return;
+      if(!listeDoigt&&!atteint(e,r))return;
       L.push({e,r})});
     // Un élément dans un autre élément cliquable au même libellé ne compte qu'une fois (le plus large).
     const P=new Set(L.map(x=>x.e)), out=[];

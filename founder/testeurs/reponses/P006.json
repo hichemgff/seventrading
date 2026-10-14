@@ -1,0 +1,107 @@
+{
+ "id": "P006",
+ "premiere_impression": "Très soigné, tout en noir avec mon gain net en gros et en vert dès l'ouverture : ça donne envie, et la bulle « Demain, jour d'annonces » qui apparaît tout de suite est pile ce qui m'intéresse. Mais l'accueil est très long, plein de cartes et de mots maison (« Le trésor », « mode boss »), et ma première question, « par où je commence pour voir mes comptes ? », est restée sans réponse.",
+ "taches": {
+  "T5": {
+   "facile": 3,
+   "commentaire": "J'ai touché « Apex 100K PA » dans le bandeau du haut et je suis tombée sur le compte : le trio Buffer / Reste 615 $ / Retirable 0 $ juste sous le solde répond vite, et la carte « Retraits » le confirme (615 $ avant le buffer, plafond 2 700 $, minimum 500 $ par demande). Ce qui m'a freinée : la carte « Prochain payout » annonce 3 315 $ restants (objectif 5 800 $), donc deux montants différents pour « combien il me manque », et je ne sais pas si 615 $ suffisent vu le minimum de 500 $. Il faut aussi scroller cinq fois pour tout recouper."
+  },
+  "T3": {
+   "facile": 2,
+   "commentaire": "Pas de feu sur l'accueil : je suis passée par Mode Trading puis « Poser mon équation » (une dizaine de gestes). Le verdict est net en haut (« Prudence 15/20, demi-taille »), mais 15/20 est dans la case « Feu vert 15 et plus » alors que c'est Prudence (une phrase rouge explique le plafond, mais on se perd), et le nombre de contrats est beaucoup plus bas dans la fenêtre : défiler ne la bougeait pas, j'ai dû passer par les pastilles du haut pour trouver « Clip size » (1 micro pour le Topstep 50K, base 2 de ma discipline)."
+  },
+  "T6": {
+   "facile": 4,
+   "commentaire": "« Tout est respecté », puis je décoche « Pas d'overtrading » dans la checklist, qu'il faut aller chercher en scrollant deux fois : le bilan passe à 5/6 « Partiel » et le menu affiche 5/6. Pas de bouton « Enregistrer » : j'ai dû remonter pour être sûre que c'était pris en compte, et le petit × de la carte s'appelle « Effacer les règles de cette carte », je n'y ai pas touché."
+  },
+  "T1": {
+   "facile": 2,
+   "commentaire": "Le bouton « Ajouter un compte » se trouve facilement dans Challenges, mais pas sur l'accueil. Ensuite je n'ai pas réussi à ouvrir la liste des prop firms pour choisir Apex (elle est demandée deux fois, aux étapes 1 et 2), aucune étape ne demande les 167 $, et le compte s'est créé en « Compte 50K » avec un « ? » à la place du logo. « Rules of engagement » est en anglais, et il propose 2 000 $ de drawdown alors que c'est 2 500 $ chez Apex 50K."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Ma page d'accueil : gain net global, payouts reçus, dépenses, le coffre mois par mois, puis mes 8 comptes en cours avec leur avancement vers l'objectif.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "« Le trésor » (le cadran avec les mois), « Traduire mon net en choses concrètes », « mode boss », « Prêts : 0 » ; et « Net réel » en haut face à « Bénéfice net global » : c'est le même chiffre ?",
+   "manque": "En haut, sans scroller : ce qu'il faut savoir avant 15:30 (feu du jour, comptes à plat, payout possible). Pour arriver à mes comptes il faut descendre de plusieurs écrans."
+  },
+  "challenges": {
+   "comprend": "La liste de mes challenges (évaluations) : P&L, progression vers l'objectif, validés, cramés, reste à faire, avec le bouton pour ajouter un compte.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Lier des comptes » (je devine : mes comptes qui copient les mêmes trades) ; beaucoup de chiffres avant d'arriver à la liste des comptes.",
+   "manque": "Un tri ou un regroupement par prop firm (Tradeify, TPT, Funded Next, Apex) et un ajout de compte où je peux vraiment choisir la firme."
+  },
+  "discipline": {
+   "comprend": "Ma checklist du soir : je coche les règles que j'ai tenues (équation, journal, horaires, contrats max, pas de revenge ni d'overtrading), et ça calcule mon % de parole tenue, ma série et mon calendrier.",
+   "clarte": 4,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "Pas de bouton « Enregistrer » : je n'ai su que c'était pris en compte qu'en voyant « 5/6 Partiel » en haut et 5/6 dans le menu ; deux boutons pour les règles (« Configurer » et « Régler ») ; le petit × de la carte s'appelle « Effacer les règles de cette carte ».",
+   "manque": "Que « Équation du risque remplie » et « Journal de trading rempli » se cochent toutes seules quand je les fais dans Minotor, et un rappel en fin de séance (17:30)."
+  },
+  "dico": {
+   "comprend": "Un lexique de 264 termes des prop firms, des futures et du marché, avec une fiche par mot, des cartes mémoire et un quiz.",
+   "clarte": 4,
+   "utilite": 2,
+   "frequence": "mois",
+   "perdu": "Rien de bloquant ; « Sus 2 fois de suite » sous « Termes appris » ; sur téléphone le champ de recherche et les résultats sont coupés (« Dra… »).",
+   "manque": "Je connais déjà ces mots ; je n'ai pas vu de fiche propre à une firme (règles Tradeify, TPT, Funded Next)."
+  },
+  "fiche": {
+   "comprend": "La page d'un compte : solde, buffer, ce qui est retirable, parcours, séances, courbe, prochain payout, règle de payout de la firme et historique des payouts.",
+   "clarte": 3,
+   "utilite": 5,
+   "frequence": "semaine",
+   "perdu": "Deux montants pour « combien il me manque » : 615 $ avant le buffer et 3 315 $ dans « Prochain payout » ; « Payé ×2 », « Payout visé » ; cinq ou six écrans à scroller ; les dates du haut sont au format américain (06/19/2026).",
+   "manque": "Une phrase tout en haut : « Payout possible aujourd'hui : non, il manque 615 $ » (ou « oui, jusqu'à X $ ») au lieu de recouper trois cartes."
+  },
+  "trading": {
+   "comprend": "Mon cockpit de séance : heures Paris et New York, briefing du jour (annonces à fort impact, mouvement attendu du NQ), mon équation du jour, les comptes qui doivent être à plat, ma discipline, le fil d'actus, le chrono et le calendrier des news.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "« IBL +330 pts », « 159 % du mouvement attendu » ; quatre icônes en haut sans texte ; la bande rouge « Mets-toi à plat » reste collée en bas et cache le contenu ; il faut ouvrir « Poser mon équation » pour voir le feu.",
+   "manque": "Le feu du jour et le nombre de contrats directement dans le briefing, sans devoir ouvrir l'équation."
+  },
+  "ajout": {
+   "comprend": "Le formulaire en 4 étapes pour créer un compte : type et taille, prop firm et nom, objectif, règles (clip size, drawdown, daily loss limit).",
+   "clarte": 2,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "La liste des prop firms (demandée deux fois, étapes 1 et 2) que je n'ai pas réussi à ouvrir ; aucun champ pour le prix payé (167 $) ; « Rules of engagement » en anglais ; compte créé sous le nom « Compte 50K » avec un « ? » à la place du logo.",
+   "manque": "Choisir la firme, saisir le prix payé et la date d'achat, et avoir des règles propres à la firme (drawdown 2 000 $ proposé, c'est 2 500 $ chez Apex 50K) au lieu de valeurs génériques."
+  }
+ },
+ "pas_ouvertes": "Je suis restée sur ce qu'on me demandait et sur mes réflexes (comptes, payout, conditions avant 15:30, bilan du soir), donc je n'ai pas fait le tour du menu. Financés, Live, Statistiques, Calendrier, Comptabilité, Comparateur et Objectifs me parlent tout de suite et je les ouvrirais ensuite ; « Coffre-fort » je devine que ce sont les payouts (vu sur l'accueil) ; « Empire », « Cycles » et « Mois par mois » ne me disent pas ce qu'il y a dedans ; « Communauté » et « Raccourcis clavier » ne m'attirent pas sur téléphone.",
+ "mots_flous": [
+  "Le trésor / Ouvrir le coffre-fort (le cadran avec les mois)",
+  "Traduire mon net en choses concrètes",
+  "Mode boss (je devine : à partir de 50 % de l'objectif)",
+  "Prêts : 0, « aucun pour l'instant »",
+  "Net réel (bandeau du haut) face à Bénéfice net global",
+  "Lier des comptes / Comptes linkés (je devine : mes comptes qui copient les mêmes trades)",
+  "Empire et Cycles dans le menu",
+  "Branche de l'arbre · « attends T2 → T4 » (équation du risque)",
+  "Matelas, Dynamique, « non négociable à chaque entrée » (équation du risque)",
+  "IBL +330 pts (Mode Trading)",
+  "Payé ×2 sous Retirable 0 $, et Payout visé (fiche d'un compte)",
+  "Sus 2 fois de suite (Dictionnaire)",
+  "Rules of engagement, Objectif total challenge (Ajouter un compte)"
+ ],
+ "top3": [
+  "accueil",
+  "fiche",
+  "trading"
+ ],
+ "moins_utile": "dico",
+ "remplace": "Les tableaux de bord de mes prop firms, un par un : ici je verrais mes comptes au même endroit, mais seulement si je n'ai pas à tout ressaisir. Sinon, rien : je garderais les dashboards des firmes en parallèle.",
+ "frein": "Le temps : pour mes 5 à 10 comptes je n'ai vu que « Saisir ma séance » et un import CSV, rien qui se synchronise avec Tradeify, TPT ou Funded Next ; plus l'ajout de compte qui m'a bloquée (pas de choix de firme, pas de prix) et le nombre de mots maison.",
+ "manque": "Une vue du jour en haut de l'accueil (feu, contrats max, comptes à plat, payout possible), des comptes qui se mettent à jour sans saisie, et un ajout de compte complet (firme, prix payé).",
+ "recommande": 7,
+ "mot_de_la_fin": "On sent que c'est fait par des gens qui connaissent les prop firms (le « Retirable 0 $ », les règles par firme), mais c'est dense et plein de mots maison : je ne l'adopterais que si mes comptes se remplissent presque tout seuls."
+}

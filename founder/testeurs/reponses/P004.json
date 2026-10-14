@@ -1,0 +1,136 @@
+{
+ "id": "P004",
+ "premiere_impression": "Très belle application sombre et pro : un énorme chiffre vert (mon bénéfice net) et mes comptes en cartes, on comprend vite que c'est fait pour suivre ses prop firms. Mais l'accueil n'en finit pas, avec plein de chiffres différents et de mots que je ne connais pas (mode boss, cramés, jalons) : ce n'est pas la vue rapide du soir que j'attends.",
+ "taches": {
+  "T6": {
+   "facile": 4,
+   "commentaire": "Aidé : le menu « Discipline » (j'ai pensé « mes règles »), puis « Tout cocher » et je décoche « Pas d'overtrading » : le menu affiche 5/6 et le haut de page dit « Partiel, 83 % ». Un peu gênant : la checklist est sous la ligne de flottaison et il n'y a ni bouton Valider ni message « enregistré », j'ai dû remonter pour être sûr."
+  },
+  "T1": {
+   "facile": 3,
+   "commentaire": "Aidé : le bouton « Ajouter un compte » bien visible dans Challenges et un assistant en 4 étapes qui préremplit les règles Apex (objectif 3 000 $, drawdown 2 000 $, 6 minis). Bloqué : aucun champ pour mon prix, Minotor a mis 24,90 $ (code SAVENOW) au lieu de mes 167 $ et l'a ajouté à ma compta (le net est passé de 9 244 $ à 9 219 $) ; j'ai dû deviner la « formule » (Intraday ou EOD ?) et la dernière étape est en anglais."
+  },
+  "T4": {
+   "facile": 2,
+   "commentaire": "Très dur à trouver : j'ai essayé Mode Trading puis le Calendrier (là il n'y a que Dépense et Payout), puis j'ai ouvert mon Topstep depuis Challenges et trouvé « Saisir ma séance ». Là, l'import du relevé est très bien (5 trades lus, frais Topstep calculés, graphique de la séance). Mais la séance est enregistrée à +345,58 $ et pas +350 $, et le solde du compte a pris +371 $ : un écart que je ne comprends pas."
+  },
+  "T3": {
+   "facile": 3,
+   "commentaire": "J'ai pensé à l'Équation du risque seulement parce que Mode Trading m'avait proposé de « poser mon équation » ; le nom seul ne m'aurait rien dit. En haut on lit tout de suite « Prudence, demi-taille » (15/20), mais pour la taille sur Topstep il faut ouvrir « compte par compte » puis « Tes comptes » (1 micro) ; la ligne Topstep affiche « feu vert » alors que le titre dit Prudence, et c'est plein de jargon (clip size, branche, T2)."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Le résumé de tout : mon bénéfice net, payouts reçus et dépenses, mes comptes en cours avec leur avancement, mes 30 dernières séances, le calendrier du mois et mes objectifs de la semaine.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Beaucoup de gros chiffres verts différents (9 244 $, +15 676 $, +14 285 $, +5 053 $) sans savoir lequel est mon vrai gain ; page très longue ; « mode boss », « cramés », « jalons », « au rythme », « Régler ».",
+   "manque": "Une version courte avec seulement l'essentiel du soir (mes comptes, ce qu'il me reste avant de perdre le compte, ma séance du jour) et un bouton « Saisir ma séance » visible en haut."
+  },
+  "challenges": {
+   "comprend": "La liste de mes comptes d'évaluation : le chemin vers l'objectif de chacun, ceux qui sont en cours, validés ou cramés, et le bouton pour ajouter un compte.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Mode boss », « Cramés », « Lier des comptes », « Déployer » et « Copy Apex, 3 comptes linkés » ; le bouton « Challenge passé » : je ne sais pas si c'est un statut ou un bouton qui valide le challenge.",
+   "manque": "Voir clairement sur chaque carte ce qu'il me reste avant de perdre le compte (je vois un drawdown de 2 000 $ mais pas combien il m'en reste) et un accès direct pour saisir ma séance (je ne l'ai trouvé que dans la fiche du compte)."
+  },
+  "coffre": {
+   "comprend": "Un coffre où sont rangés mes payouts, mois par mois et prop firm par prop firm, avec un certificat par payout à partager et un endroit pour garder les preuves de virement.",
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": "mois",
+   "perdu": "« Justifiés 0/7 », « preuves à ranger », « Part retenue », « Les compartiments » ; le grand cadran rond avec les mois est joli mais je ne sais pas ce qu'il m'apprend ; le menu affiche 0 à côté de Coffre-fort alors que la page parle de 7 preuves à ranger.",
+   "manque": "Que mes justificatifs ne restent pas « gardés sur cet appareil » : je regarde tout sur mon téléphone."
+  },
+  "discipline": {
+   "comprend": "Ma liste de règles de trader à cocher chaque soir, avec le pourcentage de parole tenue, ma série de jours parfaits et l'historique des dernières semaines.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Rien de bloquant ; « Configurer » et « Comptes suivis 0 / tes règles valent pour tous » m'ont paru flous.",
+   "manque": "Un message « bilan enregistré » ou un bouton Valider, et la checklist visible sans devoir descendre."
+  },
+  "ajout": {
+   "comprend": "L'assistant en 4 étapes pour ajouter un compte (challenge, funded ou live) : prop firm, formule, taille, nom, objectif et règles, avec les valeurs de la firme préremplies.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "« Formule d'évaluation » (Intraday, EOD, Sans Activation), « Comptes linkés », « Rules of engagement / Clip size / Daily Loss Limit » en anglais ; pas de champ pour mon prix réel (24,90 $ avec code au lieu de 167 $).",
+   "manque": "Un champ « prix payé » (avec la date d'achat) et une phrase qui explique Intraday / EOD."
+  },
+  "compta": {
+   "comprend": "Le bilan de mes sous : combien j'ai encaissé en payouts, combien j'ai dépensé en challenges et si je suis rentable, avec des boutons Dépense, Payout, Importer et Bilan.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "« Part des firmes ≈ 767 $ » (7 % du demandé), « 11 à préciser », « Réussite 2/5 éval validées » ; je n'ai vu qu'un seul écran, sans descendre.",
+   "manque": "Je n'ai pas vu, en haut de la page, où corriger le prix de l'achat que je venais d'ajouter (24,90 $ au lieu de 167 $)."
+  },
+  "trading": {
+   "comprend": "Un écran plein écran à garder ouvert pendant que je trade : heures de Paris et New York, compte à rebours de la prochaine annonce, news en direct, règles de chaque prop firm pour mes comptes et l'équation du jour.",
+   "clarte": 2,
+   "utilite": 2,
+   "frequence": "semaine",
+   "perdu": "Écran très chargé et fil de news en anglais ; « IBL », « Mur / Colonne », « Bibliothèque » ; le bouton pour quitter n'a pas répondu au premier clic et je me suis retrouvé à l'accueil avec le petit menu du compte ouvert.",
+   "manque": "Ce que j'y cherchais, saisir ma séance, n'y est pas. Le rappel des règles de chaque firme avant une annonce est une bonne idée, mais je trade sur TradingView."
+  },
+  "calendrier": {
+   "comprend": "Mon calendrier du mois avec mon gain ou ma perte de chaque jour et les jours d'annonces (CPI, NFP, FOMC) ; un clic sur un jour ouvre la note du jour, une dépense ou un payout.",
+   "clarte": 4,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "Les réglages en haut (Relief 3D, Argent, Jalons, Discipline, Annonces, Notes) ; c'est le même calendrier qu'en bas de l'accueil.",
+   "manque": "Un bouton « Ajouter ma séance » dans le panneau du jour : je l'ai cherché ici, il n'y a que Dépense et Payout."
+  },
+  "fiche": {
+   "comprend": "La page d'un seul compte (mon Topstep 50K) : sa progression vers l'objectif, le solde, les séances, les trades, les réglages, et le bouton « Saisir ma séance » avec l'import du relevé.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Mode boss », « Dupliquer », « Créé le / Passé le / Cramé le » en haut et le bouton « Challenge passé ».",
+   "manque": "Une explication du solde après l'import : la séance fait +345,58 $ mais le solde a pris +371 $."
+  },
+  "equation": {
+   "comprend": "Un tableau qui me dit chaque jour, avant de trader, si c'est feu vert, prudence ou stop d'après le marché, l'heure et mes règles, et la taille à prendre en micros pour chacun de mes comptes.",
+   "clarte": 2,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Clip size », « branche de l'arbre », « attends T2 → T4 », « matelas », « dynamique », « amplitude », « retracement », « VXN », « ATR » ; 15/20 donne Prudence alors que l'échelle dit « Feu vert : 15 et plus » ; Prudence en haut mais « feu vert » sur la ligne de mon Topstep.",
+   "manque": "Une phrase simple tout en haut du genre « Aujourd'hui : PRUDENCE, Topstep 50K : 1 micro maximum », sans devoir fouiller."
+  }
+ },
+ "pas_ouvertes": "Je suis resté sur ce que les tâches demandaient. Financés, Statistiques, Objectifs et Mois par mois me parlent mais je n'en avais pas besoin ce soir ; Live, Empire et Cycles ne me disent rien du tout ; Comparateur m'intrigue (les prix et promos des prop firms ?) mais je n'ai pas cliqué ; Dictionnaire aurait dû m'aider pour les mots flous, je n'y ai pas pensé ; Communauté ne m'attire pas.",
+ "mots_flous": [
+  "Mode boss",
+  "Cramés (j'ai deviné : comptes perdus)",
+  "Jalons",
+  "Au rythme",
+  "Régler (bouton sur les objectifs)",
+  "Buffer",
+  "Équation du risque",
+  "Clip size",
+  "Branche de l'arbre / Attends T2 → T4",
+  "Matelas / Dynamique",
+  "Formule d'évaluation : Intraday, EOD, Sans Activation",
+  "Lier des comptes / Comptes linkés / Déployer",
+  "Challenge passé (bouton)",
+  "Justifiés / preuves à ranger / Part retenue",
+  "Part des firmes",
+  "IBL",
+  "Live, Empire, Cycles (menu)",
+  "Rules of engagement (en anglais)"
+ ],
+ "top3": [
+  "challenges",
+  "discipline",
+  "fiche"
+ ],
+ "moins_utile": "trading",
+ "remplace": "Les tableaux de bord de mes prop firms (Funded Next, Take Profit Trader, Topstep) : voir tous mes comptes au même endroit au lieu d'ouvrir trois sites. Pas TradingView, et pour les chiffres officiels je garderais le tableau de ma prop firm.",
+ "frein": "Je regarde tout sur mon téléphone et je n'ai rien vu qui me dise si Minotor se lit aussi bien sur mobile (les justificatifs sont même « gardés sur cet appareil »). Il faut aussi saisir ou importer chaque séance moi-même, alors que le tableau de ma prop firm se met à jour tout seul, et le jargon me ferait lâcher.",
+ "manque": "Une vue du soir en 5 secondes (mes comptes, ce qu'il me reste avant de perdre chacun, ma séance du jour) que je puisse aussi lire sur mon téléphone, avec un gros bouton « Saisir ma séance » sur l'accueil, des mots simples ou un lexique qui s'ouvre sur place, et le vrai prix payé quand j'ajoute un compte.",
+ "recommande": 6,
+ "mot_de_la_fin": "Très beau et visiblement très complet, mais on sent un outil fait par des traders avancés : il me faudrait deux clics le soir pour voir mes comptes, saisir ma séance et cocher mes règles, sans devoir deviner les mots."
+}

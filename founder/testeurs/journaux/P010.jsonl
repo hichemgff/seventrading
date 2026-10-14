@@ -39,3 +39,44 @@
 {"type":"vue","ecran":"cycles","nom":"Cycles","section":"cycles","nomSection":"Cycles","change":true,"capture":"founder/testeurs/captures/P010/020.png","t":144269,"tache":null}
 {"type":"geste","cmd":"defiler","args":"","ecran":"cycles","section":"cycles","t":151674,"tache":null}
 {"type":"vue","ecran":"cycles","nom":"Cycles","section":"cycles","nomSection":"Cycles","change":true,"capture":"founder/testeurs/captures/P010/021.png","t":151887,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"cycles","section":"cycles","t":159165,"tache":null}
+{"type":"vue","ecran":"cycles","nom":"Cycles","section":"cycles","nomSection":"Cycles","change":true,"capture":"founder/testeurs/captures/P010/022.png","t":159340,"tache":null}
+{"type":"tache-debut","id":"T2","t":169112,"tache":"T2"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/023.png","t":170202,"tache":"T2"}
+{"type":"geste","cmd":"clic","args":"11","ecran":"accueil","section":"accueil","cible":"Ce mois","t":177781,"tache":"T2"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/024.png","t":178291,"tache":"T2"}
+{"type":"tache-fin","id":"T2","reponse":"$1,979 : bénéfice net octobre 2026 (payouts reçus $2,300 moins dépenses $321), onglet Ce mois de l accueil","gestes":1,"duree":18292,"sections":["accueil"],"ok":true,"detail":"réponse : $1,979 : bénéfice net octobre 2026 (payouts reçus $2,300 moins dépenses $321), onglet Ce mois de l accueil","attendu":"1979 $ (payouts 2300 − dépenses 321)","t":187404,"tache":"T2"}
+{"type":"tache-debut","id":"T3","t":191528,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":false,"capture":"founder/testeurs/captures/P010/025.png","t":192652,"tache":"T3"}
+{"type":"sans-effet","cmd":"tache","cible":"T3 debut","t":192652,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","rate":"introuvable","t":198089,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":201711,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/026.png","t":202046,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"17","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":206194,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/027.png","t":207323,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"12","ecran":"equation","section":"equation","cible":"Tes comptes : 2 sur 2 (la branche est un conseil, non notée)","t":217714,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/028.png","t":218119,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"39","ecran":"equation","section":"equation","cible":"Détail","t":230747,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/029.png","t":230963,"tache":"T3"}
+{"type":"tache-fin","id":"T3","reponse":"Prudence (15/20, demi-taille) ; sur le Topstep 50K : 1 micro MNQ (base 2 de ma discipline x 0,50)","gestes":4,"duree":46404,"sections":["accueil","equation"],"ok":true,"detail":"réponse : Prudence (15/20, demi-taille) ; sur le Topstep 50K : 1 micro MNQ (base 2 de ma discipline x 0,50)","attendu":"feu prudence (15/20)","t":237932,"tache":"T3"}
+{"type":"tache-debut","id":"T7","t":242074,"tache":"T7"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/030.png","t":243365,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":247524,"tache":"T7"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/031.png","t":247956,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"22","ecran":"accueil","section":"accueil","cible":"Comparateur","t":251909,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P010/032.png","t":253037,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"31","ecran":"comparateur","section":"comparateur","cible":"50K","t":259767,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P010/033.png","t":260341,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"45","ecran":"comparateur","section":"comparateur","cible":"Flex 50K chez Funded Next","t":269362,"tache":"T7"}
+{"type":"vue","ecran":"comparateur-fenetre","nom":"Comparateur › fenêtre « Flex 50K »","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P010/034.png","t":270667,"tache":"T7"}
+{"type":"tache-fin","id":"T7","reponse":"Funded Next (Flex 50K) à $69.99 avec le code FNFLEX (au lieu de $133.99) ; en 2e Lucid Daily Intraday DLL 50K à $75.60","gestes":4,"duree":39848,"sections":["accueil","comparateur"],"ok":true,"detail":"réponse : Funded Next (Flex 50K) à $69.99 avec le code FNFLEX (au lieu de $133.99) ; en 2e Lucid Daily Intraday DLL 50K à $75.60 · nommée en premier : Funded Next","attendu":"tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $","t":281922,"tache":"T7"}
+{"type":"tache-debut","id":"T5","t":286127,"tache":"T5"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/035.png","t":287200,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":292423,"tache":"T5"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/036.png","t":292755,"tache":"T5"}
+{"type":"geste","cmd":"clic","args":"15","ecran":"accueil","section":"accueil","cible":"Financés","t":296505,"tache":"T5"}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P010/037.png","t":297740,"tache":"T5"}
+{"type":"geste","cmd":"clic","args":"45","ecran":"finances","section":"finances","cible":"Apex 100K PA : ouvrir la fiche","t":305379,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P010/038.png","t":306496,"tache":"T5"}
+{"type":"tache-fin","id":"T5","reponse":"Non : retirable $0 sur l Apex 100K PA, il me manque $615 pour atteindre le buffer (solde cible $103,100, actuel $102,485)","gestes":3,"duree":31270,"sections":["accueil","finances","fiche"],"ok":true,"detail":"réponse : Non : retirable $0 sur l Apex 100K PA, il me manque $615 pour atteindre le buffer (solde cible $103,100, actuel $102,485)","attendu":"non : il manque 615 $","t":317397,"tache":"T5"}
+{"type":"fermer","erreurs":0,"t":323794,"tache":null}

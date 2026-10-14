@@ -151,7 +151,12 @@ async function commande(S,cmd,args){
       ligne.cible=c.lib;
       try{
         if(cmd==='survoler')await c.loc.hover({timeout:4000});
-        else if(S.tel)await c.loc.tap({timeout:4000}).catch(()=>c.loc.click({timeout:4000,force:true}));
+        else if(S.tel){
+          // Un vrai toucher, à l'endroit de l'élément : comme un doigt (une liste de choix au doigt ne prend pas le geste elle-même).
+          await c.loc.scrollIntoViewIfNeeded({timeout:4000}).catch(()=>{});
+          const bx=await c.loc.boundingBox().catch(()=>null);
+          if(bx)await S.p.touchscreen.tap(bx.x+bx.width/2,bx.y+bx.height/2);
+          else await c.loc.tap({timeout:4000}).catch(()=>c.loc.click({timeout:4000,force:true}))}
         else await c.loc.click({timeout:4000}).catch(()=>c.loc.click({timeout:4000,force:true}));
       }catch(e){ligne.rate='inaccessible';journal(S,ligne);return 'Impossible d’atteindre cet élément (il n’est plus à l’écran ?). Fais « regarder ».'}
       await poser(S,cmd==='survoler'?250:400);break}
