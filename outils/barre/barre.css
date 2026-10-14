@@ -16,10 +16,9 @@ button.hud-stat[aria-expanded=true] .hud-moi-ch{transform:rotate(180deg)}
 .hud-notif:hover,.hud-notif[aria-expanded=true]{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.18)}
 .hud-notif:focus-visible{outline:2px solid var(--v-gold,#D4AF37);outline-offset:2px}
 .hud-notif svg{width:17px;height:17px;fill:none;stroke:var(--v-ink,#ededed);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.hud-notif-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;box-sizing:border-box;
-  font:700 10.5px/18px var(--v-sans,'Geist',sans-serif);text-align:center;color:#1a1206;
-  background:radial-gradient(120% 90% at 30% 10%,rgba(255,255,255,.6),transparent 50%),linear-gradient(180deg,#F6E3A1,#D4AF37 55%,#A9851E);
-  box-shadow:0 0 0 2px #0b0b0d,0 4px 10px -3px rgba(212,175,55,.7)!important}
+.hud-notif-n{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;box-sizing:border-box;
+  font:600 11px/18px var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif);text-align:center;letter-spacing:0;font-variant-numeric:tabular-nums;
+  color:#FFFFFF;background:#FF453A;box-shadow:0 0 0 2px #0B0B0D!important}
 .hud-notif-n[hidden]{display:none}
 
 /* Les deux fenêtres : le verre de la maison */
@@ -49,31 +48,84 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
 .hud-moi-pop button.sortie{color:#FF453A}
 .hud-moi-pop button.sortie:hover{background:rgba(255,69,58,.12)}
 
-.hud-notif-pop{width:380px;max-width:calc(100vw - 24px)}
-.ntf-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;border-bottom:1px solid rgba(255,255,255,.08)}
-.ntf-h b{font-size:15px;font-weight:600}
-.ntf-h button{all:unset;cursor:pointer;font-size:12.5px;color:var(--v-mute,#8a8a8a)}
-.ntf-h button:hover{color:var(--v-ink,#ededed)}
-.ntf-l{max-height:min(70vh,460px);overflow:auto;padding:6px;overscroll-behavior:contain}
-.ntf-i{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;width:100%;padding:10px;border-radius:12px;cursor:pointer;position:relative}
-.ntf-i:hover,.ntf-i:focus-visible{background:rgba(255,255,255,.06)}
-.ntf-i.neuf{background:rgba(212,175,55,.07)}
-.ntf-i.neuf::after{content:'';position:absolute;right:12px;top:16px;width:8px;height:8px;border-radius:50%;background:#E9C75F;box-shadow:0 0 0 3px rgba(212,175,55,.18)}
-.ntf-i.dem{cursor:default}
-.ntf-i>span:last-child{display:flex;flex-direction:column;gap:3px;min-width:0;padding-right:16px}
-.ntf-txt{font-size:13.5px;line-height:1.4;color:var(--v-body,#c8c8c8)}
-.ntf-txt b{color:var(--v-ink,#ededed);font-weight:600}
-.ntf-i small{font-size:11.5px;color:var(--v-mute,#8a8a8a)}
-.ntf-av{flex:0 0 36px;width:36px;height:36px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.ntf-av img{width:100%;height:100%;object-fit:cover}
-.ntf-av svg{width:17px;height:17px;fill:none;stroke:#E9C75F;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ntf-act{display:flex;gap:8px;margin-top:6px}
-.ntf-act button{all:unset;cursor:pointer;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--v-ink,#ededed);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-.ntf-act button.ok{color:#1a1206;font-weight:600;background:linear-gradient(180deg,#F6E3A1,#D4AF37 55%,#A9851E)}
-.ntf-vide{display:flex;gap:12px;align-items:flex-start;margin:0;padding:22px 14px;color:var(--v-body,#c8c8c8);font-size:13.5px}
-.ntf-vide svg{flex:0 0 22px;width:22px;height:22px;fill:none;stroke:var(--v-mute,#8a8a8a);stroke-width:1.6}
-.ntf-vide small{display:block;margin-top:3px;font-size:12px;color:var(--v-mute,#8a8a8a)}
-.sf-post.ntf-vise{box-shadow:0 0 0 2px rgba(212,175,55,.7),0 0 40px -10px rgba(212,175,55,.6)!important;transition:box-shadow .3s}
+/* ─── Les notifications au style d'Apple (choix de l'utilisateur, 14 octobre 2026) : le centre de notifications de la
+   cloche et les bulles qui arrivent sur le côté partagent la même carte — l'icône de l'app (le taureau sur son carré
+   noir) ou la photo du trader et le taureau en badge, le titre en gras, l'heure à droite, le texte. ─── */
+.hud-notif-pop{width:380px;max-width:calc(100vw - 24px);padding:0 0 8px;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif)}
+.ntf-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 16px 10px 18px}
+.ntf-tete b{font-size:20px;font-weight:700;letter-spacing:-.022em;color:#FFFFFF}
+.ntf-tout{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:#FFFFFF;
+  background:rgba(255,255,255,.1);transition:background .15s}
+.ntf-tout:hover{background:rgba(255,255,255,.16)}
+.ntf-tout:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.ntf-l{max-height:min(70vh,520px);overflow:auto;padding:4px 10px 4px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain;scrollbar-width:thin}
+/* une notification : une carte de verre, un peu plus claire tant qu'elle est neuve */
+.ntf-i{position:relative;border-radius:20px;background:rgba(255,255,255,.075);transition:background .15s,opacity .2s,transform .2s}
+.ntf-i.neuf{background:rgba(255,255,255,.12)}
+.ntf-i:hover{background:rgba(255,255,255,.14)}
+.ntf-i.sort{opacity:0;transform:translateX(24px)}
+.ntf-b{all:unset;box-sizing:border-box;display:flex;align-items:flex-start;gap:12px;width:100%;padding:12px 14px;border-radius:20px;cursor:pointer;color:#FFFFFF;text-align:left}
+.ntf-b:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+.ntf-i.dem .ntf-b{cursor:pointer;padding-bottom:6px}
+/* l'icône : le taureau sur le carré noir des icônes d'app, ou la photo ronde du trader avec le taureau en badge */
+.ntf-ic{position:relative;flex:0 0 38px;width:38px;height:38px;margin-top:1px}
+.ntf-app{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;box-sizing:border-box;overflow:hidden;
+  background:#000000;border:1px solid rgba(255,255,255,.14)}
+.ntf-app svg{width:31px;height:31px}
+.ntf-ic.per>img,.ntf-ic.per>.jd-av{width:38px;height:38px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:13.5px;box-sizing:border-box}
+/* un trader sans profil public : une silhouette grise */
+.ntf-anon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#3A3A3C;color:#AEAEB2}
+.ntf-anon .jd-sf,.ntf-anon svg{width:22px;height:22px}
+.ntf-app.mini{position:absolute;right:-4px;bottom:-4px;width:19px;height:19px;border-radius:6px;border:1.5px solid #1C1C1E}
+.ntf-app.mini svg{width:15px;height:15px}
+.ntf-c{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.ntf-l1{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ntf-l1 b{flex:1;min-width:0;font-size:14px;font-weight:600;line-height:1.3;color:#FFFFFF;letter-spacing:-.006em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntf-l1 time{flex:0 0 auto;font-size:12.5px;color:rgba(235,235,245,.6);white-space:nowrap}
+.ntf-txt{font-size:13.5px;line-height:1.38;color:rgba(255,255,255,.86);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ntf-txt b{color:#FFFFFF;font-weight:600}
+/* la croix : en haut à gauche de la carte, au survol (toujours là au doigt), comme sur macOS */
+.ntf-x{all:unset;box-sizing:border-box;position:absolute;left:-6px;top:-6px;z-index:1;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  color:#FFFFFF;background:#3A3A3C;border:1px solid rgba(255,255,255,.16);opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s,background .15s}
+.ntf-x:hover{background:#48484A}
+.ntf-x .jd-sf,.ntf-x svg{width:10px;height:10px}
+.ntf-x:focus-visible{opacity:1;transform:none;outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+:is(.ntf-i,.ntf-bul):is(:hover,:focus-within) .ntf-x{opacity:1;transform:none}
+@media (hover:none){.ntf-x{opacity:1;transform:none}}
+/* les actions d'une demande : « Accepter » (la capsule teintée d'or d'apple.css) et « Refuser » en verre */
+.ntf-act{display:flex;gap:8px;padding:2px 14px 12px 64px}
+.ntf-act button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:#FFFFFF;
+  background:rgba(255,255,255,.1);transition:background .15s}
+.ntf-act button:hover{background:rgba(255,255,255,.16)}
+.ntf-act button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.ntf-vide{display:flex;gap:14px;align-items:center;margin:0;padding:18px 16px 14px;color:rgba(255,255,255,.86);font-size:14px;line-height:1.35}
+.ntf-vide small{display:block;margin-top:3px;font-size:12.5px;color:rgba(235,235,245,.6)}
+.sf-post.ntf-vise{box-shadow:0 0 0 2px rgba(255,255,255,.5)!important;transition:box-shadow .3s}
+
+/* les bulles : la bannière de macOS, sur le côté, sous la barre du haut */
+.ntf-banc{position:fixed;z-index:9450;top:var(--ntf-haut,112px);right:16px;width:372px;max-width:calc(100vw - 32px);display:flex;flex-direction:column;gap:10px;pointer-events:none;
+  font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif)}
+.ntf-bul{pointer-events:auto;position:relative;border-radius:22px;color:#FFFFFF;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  background:rgba(36,36,40,.94);-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
+  border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important;
+  animation:ntfEntre .55s cubic-bezier(.22,1.15,.36,1) both;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.ntf-bul .ntf-b{border-radius:22px;padding:14px 16px}
+.ntf-bul:hover{background:rgba(44,44,48,.96)}
+.ntf-bul .ntf-x{left:-7px;top:-7px}
+.ntf-bul.sort{animation:ntfSort .32s cubic-bezier(.4,0,1,1) both;pointer-events:none}
+@keyframes ntfEntre{from{transform:translateX(calc(100% + 32px))}to{transform:none}}
+@keyframes ntfSort{from{opacity:1}to{transform:translateX(calc(100% + 32px));opacity:0}}
+/* au téléphone : sur toute la largeur, sous la barre du haut (la cloche et le menu restent à portée), elles descendent comme sur iOS */
+@media (max-width:640px){
+  .ntf-banc{top:var(--ntf-haut,64px);left:8px;right:8px;width:auto;max-width:none}
+  .ntf-bul{animation-name:ntfDescend}
+  .ntf-bul.sort{animation-name:ntfMonte}
+  @keyframes ntfDescend{from{transform:translateY(calc(-100% - 24px))}to{transform:none}}
+  @keyframes ntfMonte{from{opacity:1}to{transform:translateY(calc(-100% - 24px));opacity:0}}
+  .ntf-act{padding-left:14px}
+}
+html.v2-calme :is(.ntf-bul,.ntf-bul.sort,.ntf-i){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(.ntf-bul,.ntf-bul.sort,.ntf-i){animation:none!important;transition:none!important}}
 
 /* Téléphone et petite tablette : la photo seule ouvre le menu ; les fenêtres prennent la largeur.
    (860 px : la barre cache .hud-stat jusque-là, la photo doit rester.) */
@@ -88,8 +140,9 @@ html.v2-calme :is(.hud-moi-pop,.hud-notif-pop){animation:none}
    on rend aux nôtres leurs arrondis, et un verre plus opaque (le flou ne traverse pas la barre). */
 #hud-notif,#hud-moi-b{border-radius:999px!important;letter-spacing:normal!important}
 #hud-notif-pop button,#hud-moi-pop button{letter-spacing:normal!important;text-transform:none!important}
-#hud-notif-pop .ntf-i{border-radius:12px!important}
-#hud-notif-pop .ntf-act button,#hud-notif-pop .ntf-h button{border-radius:999px!important}
+:is(#hud-notif-pop,#ntf-banc) :is(.ntf-i,.ntf-b,.ntf-bul){border-radius:20px!important}
+#ntf-banc .ntf-bul,#ntf-banc .ntf-bul .ntf-b{border-radius:22px!important}
+:is(#hud-notif-pop,#ntf-banc) :is(.ntf-act button,.ntf-tout,.ntf-x){border-radius:999px!important}
 #hud-moi-pop button{border-radius:11px!important}
 .hud-moi-pop,.hud-notif-pop{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 40%,rgba(255,255,255,.035)),#101013!important}
 

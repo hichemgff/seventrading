@@ -49,6 +49,66 @@ await shot('2-notifications');
 await p.click('#hud-notif-pop .ntf-act .ok'); await p.waitForTimeout(400);
 console.log('demande acceptée :',await p.evaluate(()=>(getUserData().social.autorises||[]).includes('u3')));
 await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+// ── Les notifications au style d'Apple (14 octobre 2026) : pastille rouge, bulles sur le côté, annonces ──
+const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
+await p.evaluate(()=>{__db['public/u4']={pseudo:'Léa',suivis:['moi']}});
+await p.evaluate(()=>notifRafraichir()); await p.waitForTimeout(800);
+const pas=await p.evaluate(()=>{const b=document.getElementById('hud-notif-n'),c=getComputedStyle(b);return {txt:b.textContent,vis:!b.hidden,bg:c.backgroundColor,col:c.color}});
+ok(pas.vis&&pas.bg==='rgb(255, 69, 58)'&&pas.col==='rgb(255, 255, 255)','la pastille de la cloche : le rouge des badges d’Apple, chiffre blanc ('+JSON.stringify(pas)+')');
+const bul=await p.evaluate(()=>{const e=document.querySelector('#ntf-banc .ntf-bul');if(!e)return null;const r=e.getBoundingClientRect();
+  return {t:e.querySelector('.ntf-l1 b').textContent,x:e.querySelector('.ntf-txt').textContent,droite:Math.round(innerWidth-r.right),haut:Math.round(r.top),w:Math.round(r.width),icone:!!e.querySelector('.ntf-ic .ntf-app.mini')}});
+// (le profil est privé à ce stade du test : Léa arrive en demande d'abonnement)
+ok(bul&&/^(Nouvel abonné|Demande d’abonnement)$/.test(bul.t)&&/Léa/.test(bul.x)&&bul.icone,'une nouvelle notification arrive en bulle, avec la photo du trader et le taureau en badge ('+JSON.stringify(bul)+')');
+if(W>640)ok(bul&&bul.droite<=20&&bul.haut>=56,'… sur le côté droit, sous la barre du haut');
+else ok(bul&&bul.haut>=50&&bul.w>=W-20,'… sur toute la largeur, sous la barre du haut, au téléphone');
+await shot('4-bulle');
+if(W>640){await p.hover('#ntf-banc .ntf-bul');await p.waitForTimeout(6800);
+  ok(await p.evaluate(()=>!!document.querySelector('#ntf-banc .ntf-bul:not(.sort)')),'le survol retient la bulle');
+  await p.mouse.move(10,H-10);}
+await p.waitForTimeout(6900);
+ok(await p.evaluate(()=>!document.querySelector('#ntf-banc .ntf-bul')),'la bulle s’en va seule après six secondes');
+await p.evaluate(()=>notifBulle({id:'x1',t:'signal',n:1,ts:Date.now()}));await p.waitForTimeout(700);
+await p.hover('#ntf-banc .ntf-bul');await p.click('#ntf-banc .ntf-bul .ntf-x');await p.waitForTimeout(600);
+ok(await p.evaluate(()=>!document.querySelector('#ntf-banc .ntf-bul')),'sa croix la ferme');
+await p.evaluate(()=>notifBulle({id:'x2',t:'signal',n:1,ts:Date.now()}));await p.waitForTimeout(700);
+await p.click('#ntf-banc .ntf-bul .ntf-b');await p.waitForTimeout(500);
+ok(await p.evaluate(()=>!document.querySelector('#ntf-banc .ntf-bul')&&document.querySelector('.view.active,#view-admin.active')&&/admin/.test(document.querySelector('.view.active').id)),'un clic sur la bulle mène où elle dit (le signalement → l’admin)');
+await p.evaluate(()=>switchView('home'));
+// Les annonces : un agenda simulé (une annonce forte dans 10 min, une autre dans 1 h 40, une européenne)
+const now=Date.now();
+await p.route(/\/api\/agenda/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({evts:[
+  {id:'a1',titre:'CPI m/m',pays:'USD',ts:now+10*60000,impact:'High'},{id:'a2',titre:'Core CPI m/m',pays:'USD',ts:now+10*60000,impact:'High'},
+  {id:'a3',titre:'Retail Sales m/m',pays:'USD',ts:now+100*60000,impact:'High'},{id:'a4',titre:'German ZEW Economic Sentiment',pays:'EUR',ts:now+30*60000,impact:'High'}],sem:[{de:'2000-01-01',a:'2100-12-31'}]})}));
+await p.evaluate(()=>{NTF_AG.t=0;NTF_AG.charge=false;getUserData().notifs.nv={};document.querySelectorAll('#ntf-banc .ntf-bul').forEach(e=>e.remove());ntfAgenda()});
+await p.waitForTimeout(1500);
+const an=await p.evaluate((now)=>{const L=getUserData().notifs.liste,P=ntfParis(now),j=new Date(P.iso+'T12:00:00Z').getUTCDay();
+  return {jour:L.some(x=>x.t==='news-jour'),avant:L.find(x=>x.t==='news-avant'),bulles:[...document.querySelectorAll('#ntf-banc .ntf-bul .ntf-l1 b')].map(b=>b.textContent),
+    memeJour:ntfParis(now+100*60000).iso===P.iso&&ntfParis(now+10*60000).iso===P.iso,semaine:j>=1&&j<=5,eur:L.some(x=>/ZEW/.test(JSON.stringify(x.ev||'')))}},now);
+if(an.memeJour){
+  ok(!!an.avant&&an.avant.ev.length===2&&an.bulles.some(t=>/^Annonce à \d\d:\d\d$/.test(t)),'un quart d’heure avant : « Annonce à … », les deux annonces de la même minute ensemble ('+an.bulles.join(' · ')+')');
+  ok(!an.semaine||an.jour,'le jour même : « Jour d’annonces » (il reste une annonce plus tard)');
+  ok(!an.eur,'seules les annonces américaines à fort impact');
+}else console.log('(annonces : sans objet si près de minuit)');
+await shot('5-annonces');
+await p.click('#hud-notif'); await p.waitForTimeout(800);
+const ce=await p.evaluate(()=>[...document.querySelectorAll('#hud-notif-pop .ntf-i .ntf-l1 b')].map(b=>b.textContent));
+ok(ce.length>=3&&(!an.memeJour||ce.some(t=>/^Annonce à/.test(t))),'le centre de notifications : une carte par notification ('+ce.slice(0,6).join(' · ')+')');
+ok(await p.evaluate(()=>!document.querySelector('#ntf-banc .ntf-bul')),'ouvrir la cloche range les bulles');
+await shot('6-centre');
+const avantRetrait=ce.length;
+await p.hover('#hud-notif-pop .ntf-i:not(.dem)');await p.click('#hud-notif-pop .ntf-i:not(.dem) .ntf-x');await p.waitForTimeout(500);
+ok(await p.evaluate(()=>document.querySelectorAll('#hud-notif-pop .ntf-i').length)===avantRetrait-1,'la croix d’une carte retire cette notification');
+await p.keyboard.press('Escape'); await p.waitForTimeout(150);
+// Mon profil → Préférences : couper les annonces
+await p.evaluate(()=>openSettings());await p.waitForTimeout(700);
+const sw=p.locator('#pf-s-pref .pf-sw[aria-label="Annonces économiques"]');
+ok(await sw.count()===1&&await sw.getAttribute('aria-checked')==='true','Mon profil : l’interrupteur « Annonces économiques », allumé par défaut');
+await sw.click();await p.waitForTimeout(200);
+const coupe=await p.evaluate(()=>{const N=getUserData().notifs,n0=N.liste.length;N.nv={};notifAnnonces();return {off:N.annonces===false,meme:N.liste.length===n0}});
+ok(coupe.off&&coupe.meme,'coupées, les annonces ne notifient plus rien');
+await sw.click();await p.waitForTimeout(200);
+await p.evaluate(()=>{try{closeSettings()}catch(e){}document.querySelectorAll('.settings-overlay.active').forEach(x=>x.classList.remove('active'))});
+await p.evaluate(()=>document.querySelectorAll('#ntf-banc .ntf-bul').forEach(e=>e.remove()));
 // Le menu du compte au survol
 if(W>=760){await p.hover('#hud-moi-b'); await p.waitForTimeout(300);
   console.log('survol → menu :',await p.evaluate(()=>!document.getElementById('hud-moi-pop').hidden));

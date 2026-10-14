@@ -543,6 +543,13 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   pages `/guides/<id>`.
   Notes /10 : reprises de mapropfirm comme point de départ (note par formule,
   `note` d'une taille seulement si elle diffère), à ajuster dans l'admin.
+  **Les correctifs des règles** (`CPF_CORRECTIFS`, `cpfCorrectifs` de `cpf-admin.js`, appelé à la fin de `cpfCharger`) : une
+  règle corrigée dans `firmes.json` qui doit aussi arriver dans Firestore (le relevé ne touche qu'aux prix et aux promos) se pose
+  **une fois, par le premier admin qui ouvre l'app** — la fiche d'avant copiée dans `firmesHisto` (`note`), le seul champ visé
+  modifié là où il manque, puis `_meta.correctifs` (écrit en `merge`) le retient ; un membre n'écrit jamais rien. Premier
+  correctif, `apex-min-500` (14 octobre 2026, demande de l'utilisateur : « ajoute le ») : **le minimum de 500 $ par demande de
+  payout d'Apex**, quelle que soit la taille, ajouté au texte du plafond de ses huit tailles financées (« … - max 6 payouts - min
+  $500 ») — sans lui, entre 2 100 et 2 600 $ de gain sur un 50K, le site annonçait un retirable qu'Apex refuse. Test : `buffers.mjs`.
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
   `cpf-admin.js`, `firmes.json`). Après modification :
   `python3 outils/comparateur/injecte.py` (réécrit `<!--CPF-->…` et `<!--CPF-JS-->…`
@@ -710,11 +717,36 @@ Déconnexion). Mêmes identifiants qu'avant (`pf-pseudo`, `pf-mdp`… ; test `pr
 
 La photo et le pseudo (`#hud-moi-b`) ouvrent au survol (souris) ou au clic un menu
 `#hud-moi-pop` : « Mon profil » (`openSettings`) et « Déconnexion » (`moiSortir`).
-La cloche (`#hud-notif`, pastille d'or = non lues) ouvre `#hud-notif-pop` : demandes
+La cloche (`#hud-notif`, **pastille rouge** = non lues : le rouge des badges d'Apple `#FF453A`, chiffre blanc — plus d'or,
+choix de l'utilisateur ; `apple.mjs` l'exempte de la règle « le rouge ne dit qu'une perte ») ouvre `#hud-notif-pop` : demandes
 d'abonnement (Accepter/Refuser), nouveaux abonnés, respects et commentaires sur mes
 posts, signalements pour les admins — calculés depuis `public/`, `posts/`, `reports/`
-(`notifRafraichir`, après la connexion puis toutes les 5 min) ; l'état vit dans
-`users/{uid}.notifs` (le premier relevé ne notifie rien). Sources `barre.js` et
+(`notifRafraichir`, après la connexion puis toutes les 5 min) — et **les annonces économiques** ; l'état vit dans
+`users/{uid}.notifs` (le premier relevé ne notifie rien).
+**Au style d'Apple** (choix de l'utilisateur, 14 octobre 2026 : « comme sur Apple, regarde la librairie… que ça apparaisse sur
+le côté en popup ») : une notification est une carte de verre (`notifItemHTML`, `ntfContenu`) — l'icône de l'app (le taureau
+`#jd-seal` sur le carré noir des icônes d'app, `ntfLogo`) ou la photo du trader (son avatar à sa teinte, une silhouette grise
+s'il n'a pas de profil public) avec le petit taureau en badge (`ntfIcone`), le titre en gras, l'heure à droite (« maintenant »,
+« il y a 5 min »), le texte ; la croix en haut à gauche au survol (`notifRetirer`, toujours là au doigt). Le centre
+(`.ntf-tete` « Notifications », « Tout effacer » en capsule) est un verre plus dense (94 %). **Les bulles** (`notifBulles` →
+`notifBulle`, conteneur `#ntf-banc`, `role=region`, `aria-live`) : chaque nouvelle notification arrive sur le côté droit, sous la
+barre et sa bande défilante (`--ntf-haut`), en glissant depuis le bord (la bannière de macOS ; au téléphone, sur toute la
+largeur sous la barre, elle descend comme sur iOS) ; six secondes (`NTF_DUREE`, retenue au survol et au focus), un glissé vers la
+droite (vers le haut au téléphone) ou sa croix la renvoie, un clic mène où elle dit ; trois au plus. Aucune bulle
+(`notifBullesPossibles`) pendant le Mode Trading, l'équation, le monde, l'onboarding, la visite guidée, une fenêtre ouverte
+(visible pour de bon : le centre d'ajout reste dans la page une fois fermé), ni quand le centre est ouvert — elles restent dans la
+cloche ; ouvrir la cloche range les bulles. Une demande d'abonnement neuve arrive aussi en bulle (`notif.demVus`).
+**Les annonces économiques** (demande de l'utilisateur : « ajouter les annonces, prévenir quand c'est le jour des news ») :
+les annonces **américaines à fort impact** de Forex Factory (`/api/agenda`, relu au plus toutes les 30 min, `ntfAgenda`, ou le
+cache du Mode Trading ; hors des semaines couvertes, les grandes dates de `MACRO_CAL` à 8 h 30 / 14 h de New York, `ntfNy`),
+vérifiées toutes les 30 s (`notifAnnonces`) : **le jour même** (« Jour d'annonces », dès la première visite d'un jour de bourse
+s'il reste une annonce au-delà du quart d'heure), **la veille au soir** dès 18 h (« Demain, jour d'annonces », le vendredi
+« Lundi… ») et **un quart d'heure avant** chaque annonce (« Annonce à 14:30 », celles d'une même minute ensemble, « Dans N
+min. » puis « C'est tombé. »), à l'heure de Paris (`ntfParis`) ; chacune une fois par compte (`notifs.nv` = {clé: instant},
+nettoyé après dix jours) ; un clic ouvre le Mode Trading. **Mon profil → Préférences** : interrupteur « Annonces économiques »
+(`profilNotifHTML`, `notifAnnoncesBascule` → `notifs.annonces = false`). Dans les tests, `base.mjs` sert un agenda vide par
+défaut (sinon le secours MACRO_CAL poserait une bulle sur ce qu'un test clique) ; un test pose sa route. Test : `barre.mjs`
+(et 390 844). Sources `barre.js` et
 `barre.css`, injectées par `python3 outils/comparateur/injecte.py`. Ne pas mettre
 « logout » dans un `onclick` de la barre (l'ancien thème vide ces boutons).
 Les écritures de suivi (notifications vues, relevé) passent par `notifSauver` :
@@ -2611,7 +2643,7 @@ node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastill
 node cptapay.mjs          # payouts → comptabilité (profit split), séances du carnet repliées
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
-node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; live sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; validation ; carte et fiche (et 390 844)
+node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; live sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; le minimum de 500 $ d'Apex et son correctif posé une fois dans Firestore par le premier admin (jamais par un membre) ; validation ; carte et fiche (et 390 844)
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
@@ -2642,7 +2674,7 @@ node equation.mjs 1440 900 # équation du risque : moteur eqCalc* (synthétique 
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
-node barre.mjs           # menu du compte et notifications ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844)
+node barre.mjs           # menu du compte et notifications au style d'Apple : pastille rouge, bulle sur le côté (photo et taureau en badge ; retenue au survol, partie après 6 s, croix, clic qui mène), annonces économiques sur un agenda simulé (un quart d'heure avant, jour d'annonces, seulement les américaines fortes), centre en cartes, croix d'une carte, interrupteur de Mon profil ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844 : les bulles sous la barre, sur toute la largeur)
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)

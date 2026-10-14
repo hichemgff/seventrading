@@ -58,6 +58,7 @@ const cas=await p.evaluate(()=>{
   L.alphaDQ2=C(mk('Alpha Futures',25000,1600,[],{cpf:fin('alpha','direct-qualified',25000)}));
   L.tpt0=C(mk('Take Profit Trader',25000,1915,[],{cpf:fin('tpt','pro',25000),buffer:0}));
   L.apexVise=C(mk('Apex',50000,3000,[],{cpf:fin('apex','eod',50000),payoutVise:800}));
+  L.apexMin=C(mk('Apex Trader Funding',50000,2300,[],{cpf:fin('apex','eod',50000)}));L.apexMinR=fundedCycle(L.apexMin?mk('Apex Trader Funding',50000,2300,[],{cpf:fin('apex','eod',50000)}):null,mk('Apex Trader Funding',50000,2300,[],{cpf:fin('apex','eod',50000)}).funded).R.min;
   // l'évaluation d'un challenge validé → la formule financée qui la suit
   const ev=(f,e,size,dd)=>{const ch=wcfFinChoix(cpfFirme(f),e,size,dd);return (ch.fm&&ch.fm.id)+(ch.devine?'?':'')};
   L.ev={bul:ev('bulenox','qualification-eod',100000,3000),mff15:ev('mff','builder',50000,1500),mff20:ev('mff','builder',50000,2000),
@@ -94,6 +95,7 @@ ok(v.alphaStd.ret===2000&&v.alphaStd.lim==='part','Alpha Standard 50K à +$4,000
 ok(v.alphaDQ1.ret===0&&v.alphaDQ1.lim==='objectif'&&v.alphaDQ2.ret===800,'Alpha Direct Qualified 25K : objectif $1,500, puis 50 % du profit ($800)');
 ok(v.tpt0.B===0&&v.tpt0.ret===1915,'un buffer saisi à 0 passe avant la règle');
 ok(v.apexVise.P===800&&v.apexVise.etape==='dispo','un payout visé saisi passe avant le plafond ($'+v.apexVise.P+')');
+ok(v.apexMinR===500&&v.apexMin.B===2100&&v.apexMin.ret===0&&v.apexMin.lim==='minimum','Apex 50K à +$2,300 : $200 au-dessus du safety net, sous le minimum de $500 d’une demande → rien à retirer ('+JSON.stringify(v.apexMin)+')');
 ok(v.ev.bul==='master-eod'&&v.ev.mff15==='builder-add-on-dd'&&v.ev.mff20==='builder-default-dd'&&v.ev.apex==='eod'&&v.ev.lucid==='pro','évaluation → financé : '+JSON.stringify(v.ev));
 ok(/\?$/.test(v.ev.tfy)&&/\?$/.test(v.ev.top),'les vrais choix sont « devinés » (Tradeify Select → Flex ou Daily, Topstep → XFA) : '+v.ev.tfy+' '+v.ev.top);
 
@@ -194,6 +196,31 @@ ok(bu&&/choisis la tienne/.test(bu.t)&&bu.sel==='','Bulenox sans formule : « pl
 await p.evaluate(()=>cpdFormuleChoisir('master-eod'));await p.waitForTimeout(800);
 const bu2=await p.evaluate(()=>{const a=getUserData().accounts['BUF-BUL'],C=fundedCycle(a,a.funded);return {B:C.B,ret:C.libre}});
 ok(bu2.B===1600&&bu2.ret===100,'formule choisie (Master EOD) : safety net $1,600, retirable $'+bu2.ret);
+// Le correctif des règles : le minimum d'Apex posé une fois dans Firestore par un admin (jamais par un membre)
+const cor=await p.evaluate(async()=>{
+  const db={},cle=a=>a.filter(x=>typeof x==='string').join('/'),ecr=[];
+  const apex=JSON.parse(JSON.stringify(CPF_DEPART.firmes.find(f=>f.id==='apex')));delete apex.id;
+  apex.finances.forEach(pl=>pl.tailles.forEach(t=>{t.cap=t.cap.replace(/ - min \$500$/,'')}));   // la fiche d'avant, sans le minimum
+  db['firmes/apex']=apex;db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:{}};
+  const sv={fbFns:window.fbFns,fbDb:window.fbDb,u:currentUser};
+  window.fbDb={};window.fbFns={collection:(_,...a)=>({path:cle(a)}),doc:(_,...a)=>({path:cle(a)}),
+    async getDocs(q){const pre=q.path+'/',l=[];Object.keys(db).forEach(k=>{if(k.startsWith(pre)&&!k.slice(pre.length).includes('/'))l.push([k.slice(pre.length),db[k]])});return {forEach:f=>l.forEach(([id,v])=>f({id,data:()=>JSON.parse(JSON.stringify(v))}))}},
+    async setDoc(d,v,o){ecr.push(d.path);db[d.path]=o&&o.merge?Object.assign({},db[d.path]||{},JSON.parse(JSON.stringify(v))):JSON.parse(JSON.stringify(v))},
+    async addDoc(c,v){const id='h'+Object.keys(db).length;db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));return {id}}};
+  const attendre=()=>new Promise(r=>setTimeout(r,400));
+  currentUser={uid:'m1',email:'membre@exemple.fr'};await cpfCharger(true);await attendre();
+  const membre={ecr:ecr.length,cap:db['firmes/apex'].finances[0].tailles[1].cap};
+  currentUser={uid:'a1',email:'hichemgff@gmail.com'};await cpfCharger(true);await attendre();
+  const caps=db['firmes/apex'].finances.flatMap(pl=>pl.tailles.map(t=>t.cap)),histo=Object.keys(db).filter(k=>k.startsWith('firmesHisto/')).length;
+  const lu=fundedCycle({propFirm:'Apex',size:50000,phase:'funded',cpf:{f:'apex',p:'eod',t:50000,type:'fin'},funded:{days:[{date:'2026-10-01',pl:2300}]}},{days:[{date:'2026-10-01',pl:2300}]}).R.min;
+  const n1=ecr.length;await cpfCharger(true);await attendre();
+  const r={membre,toutes:caps.every(c=>/ - min \$500$/.test(c)),une:caps.every(c=>(c.match(/min/g)||[]).length===1),histo,meta:(db['firmes/_meta'].correctifs||[]).join(),
+    plateformes:!!db['firmes/_meta'].plateformes,deux:ecr.length===n1,src:cpf.src,lu};
+  window.fbFns=sv.fbFns;window.fbDb=sv.fbDb;currentUser=sv.u;cpf.d=null;cpf.src='depart';cpf.meta=null;
+  return r});
+ok(cor.membre.ecr===0&&!/min/.test(cor.membre.cap),'correctif : un membre ne touche jamais aux fiches ('+JSON.stringify(cor.membre)+')');
+ok(cor.toutes&&cor.une&&cor.histo===1&&cor.meta==='apex-min-500'&&cor.plateformes,'correctif : le premier admin pose « min $500 » sur les 8 tailles Apex, une copie dans l’historique, retenu dans _meta ('+JSON.stringify(cor)+')');
+ok(cor.deux&&cor.src==='firestore'&&cor.lu===500,'correctif : posé une seule fois ; le comparateur relu donne le minimum de $500 au cycle');
 // rien de natif, aucune bulle title, rien qui déborde
 const nat=await p.evaluate(()=>({title:[...document.querySelectorAll('#acc-dd [title]')].length,
   deb:[...document.querySelectorAll('#acc-dd .cpd-pr *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)}).length,

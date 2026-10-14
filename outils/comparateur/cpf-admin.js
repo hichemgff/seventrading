@@ -164,6 +164,40 @@ async function cpfAdmAppliquerReleve(){
     cpfAdmMsg(E.length?E.length+' fiche'+(E.length>1?'s':'')+' mise'+(E.length>1?'s':'')+' à jour : les prix sont ceux de mapropfirm.fr.':'Relevé marqué comme appliqué.');
   }catch(e){cpfAdm.occupe=false;cpfAdmMsg('Erreur : '+(e.code||e.message),'bad')}
 }
+/* ─── Les correctifs des règles (14 octobre 2026, demande de l'utilisateur : « ajoute le », le minimum de 500 $ par payout
+   d'Apex, absent du texte du plafond) : une règle corrigée dans les données de départ (firmes.json) se pose aussi dans
+   Firestore, une seule fois, par le premier admin qui ouvre l'app — la fiche d'avant est copiée dans l'historique,
+   puis _meta.correctifs retient le correctif. Un correctif ne touche que son champ, et seulement là où il manque : un
+   texte déjà corrigé (ou modifié depuis dans l'admin) reste tel quel. ─── */
+var CPF_CORRECTIFS=[
+  {id:'apex-min-500',firme:'apex',type:'finances',champ:'cap',note:'Apex : minimum de 500 $ par demande de payout',
+   manque:function(v){return !/\bmin\b/i.test(String(v||''))},corrige:function(v){return String(v||'').trim()+' - min $500'}}
+];
+async function cpfCorrectifs(){
+  if(cpf.corrEnCours||cpf.src!=='firestore'||!cpf.d||typeof adminAutorise!=='function'||!adminAutorise())return;
+  var faits=(cpf.meta&&Array.isArray(cpf.meta.correctifs))?cpf.meta.correctifs:[], F=window.fbFns, poses=[];
+  var A=CPF_CORRECTIFS.filter(function(c){return faits.indexOf(c.id)<0});
+  if(!A.length||!F||!F.setDoc)return;
+  cpf.corrEnCours=true;
+  try{
+    for(var i=0;i<A.length;i++){
+      var c=A[i], f=(cpf.d.firmes||[]).find(function(x){return x.id===c.firme});
+      if(!f){poses.push(c.id);continue}
+      var copie=cpfAdmCopie(f), n=0;
+      (copie[c.type]||[]).forEach(function(pl){(pl.tailles||[]).forEach(function(t){if(c.manque(t[c.champ])){t[c.champ]=c.corrige(t[c.champ]);n++}})});
+      if(n){
+        try{await F.addDoc(F.collection(window.fbDb,'firmesHisto'),{id:c.firme,date:Date.now(),par:(currentUser&&currentUser.email)||'',fiche:JSON.stringify(cpfAdmPropre(f)),note:'avant le correctif : '+c.note})}catch(e){}
+        var fiche=cpfAdmPropre(copie); fiche.majLe=cpfAujourdhui();
+        await cpfAdmEcrire(c.firme,fiche);
+      }
+      poses.push(c.id);
+    }
+  }catch(e){console.warn('comparateur : correctif refusé',e&&(e.code||e.message))}
+  if(poses.length){
+    try{await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),{correctifs:faits.concat(poses)},{merge:true})}catch(e){}
+    cpf.corrEnCours=false;await cpfCharger(true);
+  }else cpf.corrEnCours=false;
+}
 async function cpfAdmPublierDepart(){
   cpfAdm.occupe=true;cpfAdmRender();
   try{await cpfAdmPublierTout();cpfAdm.occupe=false;await cpfCharger(true);cpfAdmMsg('Les '+CPF_DEPART.firmes.length+' firmes de départ sont dans Firestore.')}

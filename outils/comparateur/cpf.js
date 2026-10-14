@@ -38,6 +38,8 @@ async function cpfCharger(force){
       cpf.src='firestore';
     }else{cpf.d=null;cpf.src='depart'}
   }catch(e){cpf.err=e.code||String(e.message||e);cpf.d=null;cpf.src='depart';console.warn('comparateur : lecture de firmes/ refusée',cpf.err)}
+  // Un correctif de règle pas encore posé dans Firestore (cpf-admin.js) : le premier admin qui passe le pose.
+  if(cpf.src==='firestore'&&typeof cpfCorrectifs==='function')cpfCorrectifs();
   if(typeof currentView!=='undefined'){
     if(currentView==='comparateur')renderComparateur();
     if(currentView==='admin'&&typeof cpfAdmRender==='function')cpfAdmRender();

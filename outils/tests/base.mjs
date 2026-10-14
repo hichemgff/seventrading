@@ -24,6 +24,9 @@ export async function ouvrir(port,W,H,gl,extra){
   await p.route(/fonts\.(gstatic|googleapis)\.com/,r=>{const u=r.request().url();const f=S+'fcache/'+crypto.createHash('md5').update(u).digest('hex');
     try{if(!fs.existsSync(f))execFileSync('curl',['-sS','-f','-A','Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36','-o',f,u]);
       const css=/googleapis/.test(u);r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:css?'text/css':'font/woff2',body:fs.readFileSync(f)})}catch(e){r.abort()}});
+  // L'agenda des annonces : vide par défaut (sinon le secours MACRO_CAL poserait une bulle « Jour d'annonces » par-dessus
+  // ce qu'un test veut cliquer) ; un test qui le veut pose sa propre route, qui passe devant.
+  await p.route(/\/api\/agenda/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({t:Date.now(),evts:[],faibles:[],sem:[{de:'2000-01-01',a:'2100-12-31'}]})}));
   await p.goto('http://localhost:'+port+'/'); await p.waitForTimeout(900);
   // Comme un visiteur : on attend que le préchargeur ait joué et cédé la place (écran d'accès ou app).
   await p.waitForFunction(()=>{const o=document.getElementById('boot-overlay');return !o||o.classList.contains('hidden')},null,{timeout:16000}).catch(()=>{});

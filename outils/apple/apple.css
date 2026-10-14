@@ -282,6 +282,8 @@ html.v2 :is(.jd-cf-pop,.cpt-menu,.cm-menu,.cpt-l .c-menu,#ap#ap#ap#ap) :is(butto
 html.v2 :is(.jd-cf-pop,.cpt-menu,.cm-menu,.cpt-l .c-menu,#ap#ap#ap#ap) :is(button,[role=menuitem],[role=option]):is(:hover,:focus-visible,.on,[aria-selected=true]){background:rgba(255,255,255,.1)!important}
 html.v2 :is(.jd-cf-pop,.cpt-menu,.cm-menu,#ap#ap#ap#ap) hr{border-color:rgba(84,84,88,.5)!important}
 
+/* le centre de notifications (cloche) : un verre plus dense, il couvre une grande part de la page */
+html.v2 :is(#hud-notif-pop,#ap#ap#ap#ap#ap){background-color:rgba(28,28,30,.94)!important;background-image:none!important}
 /* ════════ LES FENÊTRES ════════ */
 /* L'alerte d'iOS 26 : une plaque de verre très arrondie, le texte à gauche, des boutons capsule côte à côte */
 html.v2 :is(.jda-ov,#ap#ap#ap#ap){background:rgba(0,0,0,.42)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
