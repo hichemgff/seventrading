@@ -1,0 +1,11 @@
+{"type":"ouvrir","appareil":"ordinateur","t":17893,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":26585,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/002.png","t":27003,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":32898,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/003.png","t":33074,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":38701,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/004.png","t":38939,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":45115,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/005.png","t":45342,"tache":null}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":53970,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/006.png","t":55198,"tache":null}

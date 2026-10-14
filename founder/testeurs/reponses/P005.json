@@ -1,0 +1,118 @@
+{
+ "id": "P005",
+ "premiere_impression": "Dès l'ouverture j'ai vu un gros chiffre vert (9 244 $) et une bande en haut qui reste affichée : oui, je suis dans le vert, c'est ce que je voulais savoir. Mais en descendant ça ne s'arrête plus (coffre, vitrine de certificats, 8 comptes avec graphiques) et une notification m'a caché le titre au démarrage : sur téléphone, c'est beaucoup d'informations d'un coup.",
+ "taches": {
+  "T5": {
+   "facile": 3,
+   "commentaire": "J'ai trouvé la réponse : non, retirable 0 $ et il me manque 615 $ avant le buffer (solde 102 485 $, cible 103 100 $). Mais il faut passer par Financés, ouvrir la fiche Apex et descendre de deux écrans. La page Financés affiche « Retirable 624 $ » sans dire sur quel compte, alors que l'Apex dit 0 $. Le bouton « Payout sorti » sert seulement à déclarer un payout déjà fait, pas à voir si j'y ai droit, et « Payout n°3 +5 800 $ » sur le parcours m'a fait douter du vrai montant manquant."
+  },
+  "T7": {
+   "facile": 4,
+   "commentaire": "Comparateur, filtre 50K, liste classée par prix : Funded Next Flex à 69,99 $ avec le code FNFLEX (133,99 $ barré), devant Lucid à 75,60 $. Le prix barré, la remise et le code à copier aident beaucoup. Piège : la grande tuile « Le moins cher » en haut reste sur un 25K Lucid à 50,30 $ même quand on filtre 50K, et nulle part il n'est écrit que le prix est déjà avec le code (je l'ai déduit du prix barré). Les prix datent du 10 octobre."
+  },
+  "T4": {
+   "facile": 4,
+   "commentaire": "Fiche Topstep 50K > Saisir ma séance > Importer le relevé > releve-du-jour.csv. L'écran explique bien : 5 trades lus, frais Topstep 5,92 $, brut 351,50 $, net 345,58 $, pas de doublon. Ce qui m'a gêné : aucun message « c'est enregistré », je me suis retrouvé au milieu d'un formulaire de séance et j'ai dû vérifier moi-même ; ma séance était à +350 $ et Minotor a noté +345,58 $ net de frais ; surtout le solde a monté de 371 $ (reste à faire passé de 1 484 à 1 113 $), un écart d'environ 25 $ que je n'ai pas compris, ce qui m'inquiète pour une compta propre."
+  },
+  "T2": {
+   "facile": 5,
+   "commentaire": "Accueil, onglet « Ce mois » : 1 979 $ (2 300 $ de payouts moins 321 $ de dépenses). Le même chiffre apparaît dans Mois par mois (« Bilan net ») et dans le Calendrier (« Argent réel »), ça rassure. Seuls bémols : l'accueil s'ouvre sur « Depuis le début » (9 244 $), il faut penser à cliquer sur Ce mois, et le Calendrier affiche à côté un autre chiffre d'octobre (5 053 $ de P&L de trading)."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "La page d'accueil : mon net en gros (ce mois, cette année ou depuis le début), payouts reçus contre dépenses, le coffre avec mes payouts mois par mois, la vitrine des payouts, puis mes 8 comptes en cours avec leur avancement vers l'objectif.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "« Mode boss », « Prêts », « Le trésor », « Traduire mon net en choses concrètes » (je n'ai pas osé cliquer). La page est interminable sur téléphone : 23 % seulement après quatre défilements.",
+   "manque": "Un chiffre « aujourd'hui » tout en haut (P&L du jour, ce qu'il reste avant la limite de perte) et mes comptes avant tout le décor du coffre et de la vitrine."
+  },
+  "stats": {
+   "comprend": "Mes statistiques de trading sur 30 jours, un mois, l'année : net, espérance par trade, profit factor, % de trades gagnants, plus gros recul, mes meilleures et pires heures (ma plage de 15:00-16:00, l'ouverture US, ressort comme la pire) et le classement de mes erreurs qui coûtent de l'argent (mes trades de revanche : -233 $, avec une règle à ajouter).",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "semaine",
+   "perdu": "« nouveau · avant — » sous chaque stat, « À confirmer (6) ». Sur Horaires, deux « meilleures » plages différentes à l'écran (16:45-17:45 à +3 365 $ et 17:00-18:00 à +2 823 $).",
+   "manque": "Je n'ai pas vu de découpage par instrument ou par setup (je n'ai pas ouvert les onglets Edge et Comptes, peut-être que c'est là)."
+  },
+  "calendrier": {
+   "comprend": "Un calendrier de mon P&L jour par jour avec le total de chaque semaine. En touchant un jour, je vois mes séances par compte avec la note sur 10 et mon commentaire. En haut : P&L du mois, jours gagnants, meilleur et pire jour, série verte et l'argent réel du mois.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "Les petits ✓ et ○ sur certains jours, « Relief 3D », « Jalons ». « Survole la courbe » alors que je suis sur téléphone. Aucune pastille d'annonce sur le 15 alors que la notification parle de demain.",
+   "manque": "Rien d'essentiel ; les filtres en haut sont coupés sur le côté du téléphone (je vois « Liv… » et « An… »)."
+  },
+  "mois": {
+   "comprend": "La comptabilité du mois : ce que j'ai encaissé en payouts, ce que j'ai dépensé en comptes, le net (+1 979 $ en octobre), le détail par prop firm, un journal des dépenses et des payouts avec export CSV, et des boutons pour ajouter une dépense ou un payout.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "mois",
+   "perdu": "« Part des firmes ≈ 122 $ », « Réussite » avec « 1 à préciser », le badge « ×4,8 » sur Apex. La page s'appelle « Comptabilité » alors que le menu a aussi une entrée Comptabilité à part.",
+   "manque": "Je n'ai pas vu de distinction achat / reset / activation dans les dépenses ; sinon c'est la compta propre que je cherchais."
+  },
+  "finances": {
+   "comprend": "La liste de mes comptes financés : total déjà retiré (7 672 $ en 4 payouts), ce qui est retirable, les payouts prêts, combien de comptes en cours ou cramés, et la course de chaque compte vers son prochain payout.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Retirable 624 $ » à côté de « Payouts prêts 0 » : je ne sais pas si je peux retirer ou non, ni sur quel compte. « Mode boss ».",
+   "manque": "Pour chaque compte, une ligne claire « payout possible : oui ou non, pourquoi, combien » directement dans la liste."
+  },
+  "fiche": {
+   "comprend": "La fiche d'un compte : solde, buffer et ce qu'il reste avant, retirable, payouts déjà sortis, parcours, stats de séances, courbe avec les payouts marqués, et le bouton pour saisir ou importer ma séance avec note sur 10, plages horaires et notes.",
+   "clarte": 3,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "Le haut de la page (dates Créé le / Passé le / Cramé le, deux cartes empilées) avant d'arriver aux vrais chiffres. « BOSS » et « Payout n°3 +5 800 $ » à côté du buffer. Dates en 06/19/2026 et heures en 03:34 PM alors que le reste est en français. Le bouton « Payout sorti » qui n'est pas une demande de payout.",
+   "manque": "Une confirmation visible après l'enregistrement d'une séance, et la réponse directe à « puis-je demander mon payout ? » tout en haut de la fiche."
+  },
+  "comparateur": {
+   "comprend": "Un comparateur de comptes d'évaluation de 12 prop firms (185 offres) avec prix barré, remise, code promo à copier, règles (objectif, drawdown, DLL, constance, scalping) et lien vers le site officiel. On filtre par taille et c'est classé par prix.",
+   "clarte": 4,
+   "utilite": 3,
+   "frequence": "mois",
+   "perdu": "« J-1 » sur la bannière Bulenox, le petit rond avec un chiffre (8, 4) sur chaque offre, les chiffres sur « Petit budget », « Les mieux notés », « Sans constance », « Pour débuter ». La tuile « Le moins cher » ne suit pas le filtre de taille.",
+   "manque": "Écrire clairement « prix avec code » et la fraîcheur des prix (la mise à jour affichée date du 10 octobre, on est le 14)."
+  },
+  "challenges": {
+   "comprend": "La liste de mes challenges : P&L cumulé (+4 114 $), la course vers l'objectif de chacun, taux de réussite, combien validés ou cramés, et ce qui reste à faire (10 886 $).",
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "« En cours 5 » à côté de « 2 sur 5 terminés » et « Validés 2 / Cramés 3 » : je n'ai pas compris si ce sont les mêmes 5 comptes. « Reste à faire », « mode boss ».",
+   "manque": "Ce que m'ont coûté les challenges cramés."
+  }
+ },
+ "pas_ouvertes": "J'ai surtout suivi mes tâches, donc je n'ai pas ouvert Live, Équation du risque, Mode Trading, Discipline, Objectifs, Empire, Comptabilité, Coffre-fort, Cycles, Dictionnaire ni Communauté. Les noms qui me parlaient : Discipline, Équation du risque, Mode Trading et Comptabilité (je serais allé voir ensuite). Empire, Cycles, Coffre-fort et Objectifs ne me disaient pas ce qu'il y a dedans. Dictionnaire et Communauté ne m'intéressent pas, je connais le vocabulaire. Les « — » à côté de Discipline et Objectifs me faisaient croire que ces sections étaient vides.",
+ "mots_flous": [
+  "Mode boss",
+  "Prêts",
+  "Le trésor",
+  "Empire",
+  "Cycles",
+  "Coffre-fort",
+  "Jalons",
+  "Relief 3D",
+  "Traduire mon net en choses concrètes",
+  "nouveau · avant —",
+  "À confirmer / À préciser",
+  "Part des firmes",
+  "J-1",
+  "Retirable (624 $) face à Payouts prêts (0)",
+  "Payout sorti (je croyais que c'était pour demander un payout)",
+  "Équation du risque"
+ ],
+ "top3": [
+  "stats",
+  "mois",
+  "fiche"
+ ],
+ "moins_utile": "comparateur",
+ "remplace": "Le tableau de bord de ma prop firm : ici j'aurais tous mes comptes (Lucid, Tradeify et les autres) au même endroit, plus la compta payouts / dépenses que je ne tiens nulle part aujourd'hui.",
+ "frein": "Devoir saisir ou importer chaque séance à la main (je n'ai pas essayé « Lier des comptes »), et le moindre chiffre qui ne colle pas à ma prop firm : mon import de 345,58 $ a fait bouger le solde de 371 $, et si je ne peux pas me fier au solde ou au retirable, je n'utilise plus. Sur téléphone, l'accueil est aussi beaucoup trop long.",
+ "manque": "Une réponse simple et fiable à « puis-je demander mon payout aujourd'hui, et pour combien ? » avec les conditions de la firme, et une vue « aujourd'hui » en tête d'accueil (P&L du jour, marge avant la limite de perte par compte) pour l'ouverture de 15:30. Je n'ai pas ouvert Mode Trading, c'est peut-être là.",
+ "recommande": 7,
+ "mot_de_la_fin": "Les stats (mes heures, mes trades de revanche) et la compta sont sérieuses et m'ont parlé, mais sur téléphone l'accueil est un mur d'informations : montrez-moi d'abord mon vert du jour et mon payout possible, le reste après."
+}
