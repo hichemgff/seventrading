@@ -74515,7 +74515,7 @@ function mdGuideEtapes(S){
   var W=S.W, B=S.batis||[], E=[];
   var parIle={};B.forEach(function(b){if(b.ile&&!b.ile.hub)parIle[b.ile.id]=(parIle[b.ile.id]||0)+1});
   var ileP=W.iles.slice().sort(function(a,b){return (parIle[b.id]||0)-(parIle[a.id]||0)})[0]||W.iles[0];
-  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, Cnossos et le Labyrinthe du Minotaure ; autour, les îles.',
+  E.push({t:'Bienvenue dans ton empire',x:'Ce monde est construit avec ton vrai parcours de trader : chaque compte, chaque payout, chaque règle tenue s’y voit. Au centre, Cnossos et le Labyrinthe du Minotaure, gardé par ses lions et ses dieux de marbre et de bronze ; autour, les îles.',
     v:{tx:0,tz:0,d:1150,pitch:.92,yaw:.6}});
   if(ileP)E.push({t:'Une île, une prop firm',x:'Chaque île porte les couleurs d’une firme du comparateur : ses propylées au bout du pont, son temple et son logo au fronton, ses bannières. Tes comptes s’installent sur l’île de leur firme.',
     v:{tx:ileP.urb.cx,tz:ileP.urb.cz,d:320,pitch:.62,yaw:ileP.vers+Math.PI/2},lg:ileP.nom});
@@ -74527,7 +74527,7 @@ function mdGuideEtapes(S){
     v:{tx:N.n.position.x,tz:N.n.position.z,d:140,pitch:.4,yaw:N.n.rotation.y+1.2}});
   var M=(W.memoriaux||[]).find(function(m){return m.x!=null});
   if(M)E.push({t:'Le mémorial',x:'Les comptes tombés ne disparaissent pas : le mémorial de la place les compte. Ils font partie du chemin.',v:{tx:M.x,tz:M.z,d:70,pitch:.42,yaw:.8}});
-  E.push({t:'Les Travaux, l’or et les Jeux',x:'Ta Discipline est ton fil d’Ariane. Chaque jour, les Travaux récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Ils rapportent de l’XP et de l’or pour embellir ta cité ; les Jeux t’opposent aux autres traders.',
+  E.push({t:'Les Travaux, l’or et les Jeux',x:'Ta Discipline est ton fil d’Ariane : le jour où ton bilan est fait, un fil rouge te guide dans le Labyrinthe jusqu’au Minotaure. Chaque jour, les Travaux récompensent tes bonnes habitudes — poser ton équation, tenir ta Discipline, respecter ta perte max — jamais le risque. Ils rapportent de l’XP et de l’or pour embellir ta cité ; les Jeux t’opposent aux autres traders.',
     v:{tx:0,tz:0,d:420,pitch:.7,yaw:2.2},fin:true});
   return E;
 }
