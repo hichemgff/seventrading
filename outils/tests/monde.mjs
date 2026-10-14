@@ -85,7 +85,7 @@ const stt=await p.evaluate(()=>{
   // (les bustes d'Homère et de Socrate coiffent les hermès des stoas : deux œuvres de plus)
   const bustes=['homere','socrate'].filter(b=>Object.keys(MD.inst.types).some(k=>k.indexOf('#st-'+b+'.')===0&&(MD.inst.types[k].total||0)>0));
   return {n:L.length,sortes:Object.keys(c).length+bustes.length,bustes:bustes.length,c,ko,poseidon:P?+(P.h).toFixed(1):0,avant,apres,rendu,pts:pts.length,mur,r0,r1,inv1,inv2,
-    cypres:(MD.arbres||[]).filter(a=>a.t==='Cypres').length,pins:(MD.arbres||[]).filter(a=>a.t==='PinParasol').length,jeux:!!MD.jeuxDepart,labrys:(MD.inst.types['#labrys.or']||{}).total||0,frise:!!MD.scene.getObjectByName('md-lab-frise')}});
+    cypres:(MD.arbres||[]).filter(a=>a.t==='Cypres').length,pins:(MD.arbres||[]).filter(a=>a.t==='PinParasol').length,jeux:!!MD.jeuxDepart&&!!MD.jeuxTrepied,labrys:(MD.inst.types['#labrys.or']||{}).total||0,frise:!!MD.scene.getObjectByName('md-lab-frise')}});
 ok(stt.n>=40&&stt.sortes>=12&&stt.bustes===2&&stt.ko===0,'les statues de la cité : '+stt.n+' moulages sur leurs socles et les bustes d’Homère et de Socrate sur les hermès, '+stt.sortes+' œuvres grecques, aucune sur une chaussée ni dans l’eau ('+JSON.stringify(stt.c)+')');
 ok(stt.c.lion===2&&stt.poseidon>4.5&&stt.c.discobole===1,'deux lions gardent le Labyrinthe, Poséidon colossal veille sur le port ('+stt.poseidon+' m), le Discobole sur les Jeux');
 ok(/Apollon/.test(stt.inv1)&&/fil d’Ariane/.test(stt.inv2),'près d’une statue, l’invite dit son nom et son histoire ; près de la pelote, le fil d’Ariane');
