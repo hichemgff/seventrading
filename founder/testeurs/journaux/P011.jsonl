@@ -9,3 +9,29 @@
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/005.png","t":43318,"tache":null}
 {"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":49653,"tache":null}
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/006.png","t":49870,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":56587,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/007.png","t":56811,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":62774,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/008.png","t":62971,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":69429,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/009.png","t":69620,"tache":null}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","rate":"introuvable","t":79817,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":83592,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/010.png","t":83762,"tache":null}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":93434,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/011.png","t":94848,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":103441,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/012.png","t":103616,"tache":null}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"equation","section":"equation","t":111821,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/013.png","t":112768,"tache":null}
+{"type":"geste","cmd":"clic","args":"Communauté","ecran":"accueil","section":"accueil","rate":"introuvable","t":116073,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":119164,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/014.png","t":119341,"tache":null}
+{"type":"geste","cmd":"clic","args":"Communauté","ecran":"accueil","section":"accueil","cible":"Communauté","t":122790,"tache":null}
+{"type":"vue","ecran":"communaute-fil","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/015.png","t":123716,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"communaute-fil","section":"communaute","t":130535,"tache":null}
+{"type":"vue","ecran":"communaute-fil","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/016.png","t":130732,"tache":null}
+{"type":"geste","cmd":"clic","args":"Classement","ecran":"communaute-fil","section":"communaute","cible":"Classement","t":138973,"tache":null}
+{"type":"vue","ecran":"communaute-classement","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/017.png","t":139886,"tache":null}
+{"type":"geste","cmd":"clic","args":"Comparer les séances","ecran":"communaute-classement","section":"communaute","cible":"Comparer les séances","t":146804,"tache":null}
+{"type":"vue","ecran":"communaute-comparer-les-seances","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/018.png","t":147747,"tache":null}

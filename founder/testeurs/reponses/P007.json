@@ -1,0 +1,120 @@
+{
+ "id": "P007",
+ "premiere_impression": "Très soigné, sombre et doré, avec tout de suite un gros chiffre vert (9 244 $) et mes payouts et dépenses : ça me parle et je n'ai rien eu à configurer. Mais en descendant la page ne finit jamais (après quatre défilements j'étais à 23 %) et il y a plein de mots que je ne connais pas : mode boss, le trésor, la vitrine, la course.",
+ "taches": {
+  "T7": {
+   "facile": 2,
+   "commentaire": "Le filtre 50K, la vue Liste (tous les prix d'un coup d'œil) et le code bien visible sur chaque carte m'ont aidé. Mais la liste dite « classée par prix » met Funded Next à 69,99 $ en 1er et l'Apex à 24,90 $ en 6e, et le bandeau « Le moins cher » reste sur un 25K à 50,30 $ même quand je filtre 50K : j'ai dû vérifier tout seul et je n'ai pas pu voir les deux dernières lignes dans mes 15 gestes."
+  },
+  "T2": {
+   "facile": 5,
+   "commentaire": "L'accueil a un onglet « Ce mois » : un clic et j'ai « Bénéfice net · octobre 2026 : 1 979 $ » avec juste dessous payouts 2 300 $ et dépenses 321 $, c'est exactement ma question. Seul bémol : l'onglet choisi à l'ouverture est « Depuis le début » (9 244 $), il faut penser à changer."
+  },
+  "T4": {
+   "facile": 3,
+   "commentaire": "Le bouton « Saisir ma séance » est bien visible sur la fiche du compte et l'import du CSV a très bien marché (aperçu clair, frais calculés tout seuls). Mais depuis l'accueil il faut passer par le menu (que j'ai dû remonter), Challenges, puis le compte : 11 gestes avec ma vérification. Le net importé est +345,58 $ (pas mes +350 $) et le solde du compte a monté de 371 $ : je n'ai pas compris l'écart. Je n'ai pas essayé « Saisir à la main »."
+  },
+  "T6": {
+   "facile": 4,
+   "commentaire": "Le nom « Discipline » (dans « Ma journée ») m'a mis sur la piste, la page parle du « bilan du soir » et la checklist est simple : « Tout cocher » puis je décoche « Pas d'overtrading ». Pas de bouton « Valider » : j'ai dû remonter en haut pour voir 5/6, 83 %, « Partiel », et comprendre que c'était enregistré."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "La page d'accueil : en haut, ce qu'il me reste de gain une fois les dépenses retirées de mes payouts (sur le mois, l'année ou depuis le début), puis mes payouts en vitrine et la liste de tous mes comptes avec leur avancement.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Mode boss, Prêts, La course, Le trésor et le coffre, La vitrine ; je n'ai pas compris ce que fait « Traduire mon net en choses concrètes » ; page très longue ; 3 en mode boss ici mais 1 dans Challenges.",
+   "manque": "Un bloc « aujourd'hui » tout en haut (mon résultat du jour, ce qu'il me reste à faire ce soir) et une page plus courte."
+  },
+  "fiche": {
+   "comprend": "La page d'un seul compte (ici Topstep 50K) : solde, objectif, ce qu'il reste à gagner, mes séances gagnantes et perdantes, et le bouton pour enregistrer une séance (import du relevé ou saisie à la main).",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Dupliquer » (je ne sais pas ce que ça duplique) ; Créé le / Passé le / Cramé le avec des dates à l'américaine (09/28/2026) ; le bandeau « BOSS » ; dans la fenêtre d'import « barème » et « horodatages » ; et pourquoi le solde a monté de 371 $ alors que ma séance fait +345,58 $.",
+   "manque": "Un bouton « + séance » accessible depuis l'accueil (il m'a fallu menu, Challenges, compte, puis « Saisir ma séance ») ; je n'ai vu d'import que pour Tradovate, rien pour NinjaTrader."
+  },
+  "challenges": {
+   "comprend": "La liste de mes challenges en cours avec leur gain total, le nombre réussis ou cramés et ce qu'il reste à faire pour tous les valider.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Réussite 40 % · 2 sur 5 terminés » alors que juste à côté « En cours 5 » : on dirait dix comptes ; « 1 en mode boss » ici contre 3 sur l'accueil ; « Lier des comptes ». Je n'ai regardé que le haut de la page.",
+   "manque": "Que la liste de mes comptes soit visible sans descendre, avec pour chacun la distance avant de cramer."
+  },
+  "stats": {
+   "comprend": "Mes résultats de trading sur une période : le net, le nombre de trades, le pourcentage de trades gagnants, la courbe, ma meilleure heure, mes erreurs, avec un conseil pour ma prochaine séance.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "Edge, Espérance par trade, Profit factor, « équilibre 47 % », « nouveau · avant — » (rien derrière le tiret), « fuite n°1 », « jalon » ; deux « net » différents (+8 995 $ ici sur 30 jours, 9 244 $ sur l'accueil) : lequel est mon vrai gain ?",
+   "manque": "Des mots simples (ou une bulle d'explication) à la place d'Edge et Profit factor, et une période « cette semaine » ou « aujourd'hui » : je n'ai vu que 30 jours, ce mois, 3 mois, cette année, depuis le début. Je n'ai regardé que l'onglet Résultat."
+  },
+  "objectifs": {
+   "comprend": "Des objectifs sur la semaine ou le mois (payouts à recevoir, plafond de dépenses, une règle perso) avec une jauge qui dit si je suis dans le rythme ou en retard.",
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "« Série : gagne celle-ci pour l'allumer » ; « Au rythme $3,000 en fin de semaine » alors que la cible est 1 500 $ et que j'en suis à 1 200 $ ; « Régler » et « Configurer » (quelle différence ?) ; « Lu dans ta comptabilité » ; le menu affiche 0/6 mais la page dit 0/3.",
+   "manque": "Des objectifs déjà prêts à l'emploi, sans passer par « Configurer », par exemple un gain du mois ; je n'ai vu aucun objectif de résultat en trading."
+  },
+  "comparateur": {
+   "comprend": "Un comparateur des challenges de toutes les prop firms : prix, promos et codes, règles principales, pour choisir où acheter mon prochain compte.",
+   "clarte": 3,
+   "utilite": 5,
+   "frequence": "mois",
+   "perdu": "« Classés par prix » alors que l'Apex à 24,90 $ est 6e derrière un 69,99 $ ; le bandeau « Le moins cher » ne suit pas mon filtre 50K ; « Sans constance », « Petit budget » (à partir de combien ?), « Pour débuter », « Affiner », EOD, DLL, INTRADAY ; le chiffre dans le rond vert ou rouge (8, 4) ; pas sûr que le gros prix soit déjà avec le code.",
+   "manque": "Un vrai tri par prix après promo, que « Le moins cher » suive la taille choisie, et la date de fin de promo sur chaque carte (je n'ai vu que « J-1 Bulenox » en haut)."
+  },
+  "discipline": {
+   "comprend": "Ma liste de règles de trader que je coche chaque soir, avec le pourcentage de parole tenue, la série de jours parfaits et un petit mot du soir.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "« Tout est respecté » en haut et « Tout cocher » en bas, c'est la même chose ? ; « Configurer » et « Régler » ; « Comptes suivis 0 · tes règles valent pour tous » et « 6 pour tous · 0 par compte » ; pas de bouton « Valider ».",
+   "manque": "Que « Équation du risque remplie » et « Journal de trading rempli » se cochent tout seuls quand je l'ai fait dans Minotor ; un rappel le soir (je n'en ai pas vu)."
+  }
+ },
+ "pas_ouvertes": "Je suis surtout allé là où mes tâches me menaient, et rien ne m'appelait ailleurs. Financés, Live, Calendrier, Comptabilité et Dictionnaire me parlent. Mais Empire, Équation du risque, Mode Trading, Cycles, Coffre-fort et Mois par mois ne me disent pas ce qu'il y a dedans (Comptabilité, Mois par mois et Coffre-fort ont l'air de parler d'argent, je ne vois pas la différence), et « Raccourcis clavier » ne sert à rien sur téléphone.",
+ "mots_flous": [
+  "Mode boss",
+  "Prêts (0, aucun pour l'instant)",
+  "La course",
+  "Le trésor / le coffre",
+  "La vitrine",
+  "Traduire mon net en choses concrètes",
+  "Empire",
+  "Équation du risque",
+  "Mode Trading",
+  "Cycles",
+  "Edge",
+  "Espérance par trade",
+  "Profit factor",
+  "équilibre 47 %",
+  "nouveau · avant —",
+  "fuite n°1",
+  "jalon",
+  "Lier des comptes / comptes linkés",
+  "Série : gagne celle-ci pour l'allumer",
+  "Au rythme",
+  "Régler (et Configurer)",
+  "Dupliquer",
+  "Sans constance",
+  "EOD / DLL / INTRADAY",
+  "le chiffre dans le rond vert ou rouge des cartes du Comparateur (8, 4)",
+  "barème, horodatages (fenêtre d'import)"
+ ],
+ "top3": [
+  "accueil",
+  "comparateur",
+  "fiche"
+ ],
+ "moins_utile": "objectifs",
+ "remplace": "Mon tableau Notion où je note mes comptes, mes séances et mes dépenses, et mon calcul à la main de ce que je gagne vraiment dans le mois.",
+ "frein": "Devoir recréer mes comptes, mes règles et mes objectifs avant de voir un premier chiffre : ici tout est déjà rempli, je ne sais pas ce que ça donne à vide, et c'est ma crainte. Et si les chiffres ne tombent pas juste (371 $ contre 345,58 $, classement par prix faux), je n'aurai plus confiance. Je n'ai vu qu'un import Tradovate, pas NinjaTrader.",
+ "manque": "Un moyen très rapide de saisir ma séance depuis l'accueil, un résumé du jour en haut, et une explication simple pour chaque mot technique.",
+ "recommande": 7,
+ "mot_de_la_fin": "Plus complet et plus beau que mon Notion, et le comparateur de promos et le bilan du soir me plaisent vraiment, mais il faut alléger l'accueil, expliquer les mots techniques et que les chiffres tombent toujours juste."
+}

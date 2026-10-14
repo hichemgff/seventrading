@@ -9,3 +9,29 @@
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/005.png","t":45342,"tache":null}
 {"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":53970,"tache":null}
 {"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/006.png","t":55198,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":61805,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/007.png","t":62056,"tache":null}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"equation","section":"equation","t":69431,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/008.png","t":70452,"tache":null}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"Challenges","t":74772,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/009.png","t":75718,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":81613,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/010.png","t":81878,"tache":null}
+{"type":"geste","cmd":"clic","args":"Financés","ecran":"challenges","section":"challenges","cible":"Financés","t":89638,"tache":null}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/011.png","t":90535,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"finances","section":"finances","t":97890,"tache":null}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/012.png","t":98086,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"finances","section":"finances","t":106022,"tache":null}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/013.png","t":106208,"tache":null}
+{"type":"geste","cmd":"clic","args":"Live","ecran":"finances","section":"finances","cible":"Live","t":112114,"tache":null}
+{"type":"vue","ecran":"live","nom":"Mes comptes › Live","section":"live","nomSection":"Live","change":true,"capture":"founder/testeurs/captures/P008/014.png","t":113002,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"live","section":"live","t":122272,"tache":null}
+{"type":"vue","ecran":"live","nom":"Mes comptes › Live","section":"live","nomSection":"Live","change":true,"capture":"founder/testeurs/captures/P008/015.png","t":122443,"tache":null}
+{"type":"geste","cmd":"survoler","args":"25","ecran":"live","section":"live","cible":"Payout sorti","t":133074,"tache":null}
+{"type":"vue","ecran":"live","nom":"Mes comptes › Live","section":"live","nomSection":"Live","change":true,"capture":"founder/testeurs/captures/P008/016.png","t":133276,"tache":null}
+{"type":"tache-debut","id":"T1","t":137988,"tache":"T1"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/017.png","t":139068,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"Challenges","t":144189,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/018.png","t":145123,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"20","ecran":"challenges","section":"challenges","cible":"Ajouter un compte","t":148313,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/019.png","t":149845,"tache":"T1"}

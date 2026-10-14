@@ -13,3 +13,38 @@
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P012/007.png","t":47967,"tache":null}
 {"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":52943,"tache":null}
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P012/008.png","t":53131,"tache":null}
+{"type":"geste","cmd":"clic","args":"4","ecran":"accueil","section":"accueil","cible":"UserThomasNQ","t":62032,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P012/009.png","t":62147,"tache":null}
+{"type":"geste","cmd":"clic","args":"Mon profil","ecran":"accueil","section":"accueil","cible":"Mon profil","t":66860,"tache":null}
+{"type":"vue","ecran":"profil","nom":"Mon profil","section":"profil","nomSection":"Mon profil","change":true,"capture":"founder/testeurs/captures/P012/010.png","t":67817,"tache":null}
+{"type":"geste","cmd":"clic","args":"Sécurité","ecran":"profil","section":"profil","cible":"Sécurité","t":72054,"tache":null}
+{"type":"vue","ecran":"profil","nom":"Mon profil","section":"profil","nomSection":"Mon profil","change":true,"capture":"founder/testeurs/captures/P012/011.png","t":72677,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"profil","section":"profil","t":77975,"tache":null}
+{"type":"vue","ecran":"profil","nom":"Mon profil","section":"profil","nomSection":"Mon profil","change":true,"capture":"founder/testeurs/captures/P012/012.png","t":78200,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"profil","section":"profil","cible":"Fermer","t":82417,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P012/013.png","t":83254,"tache":null}
+{"type":"geste","cmd":"clic","args":"Comptabilité","ecran":"accueil","section":"accueil","cible":"Comptabilité","t":86522,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/014.png","t":87421,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"compta","section":"compta","t":93164,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/015.png","t":93268,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"compta","section":"compta","t":98954,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/016.png","t":99033,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"compta","section":"compta","t":105352,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/017.png","t":105541,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"compta","section":"compta","t":112807,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/018.png","t":112942,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"compta","section":"compta","t":113980,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/019.png","t":114101,"tache":null}
+{"type":"geste","cmd":"clic","args":"☰","ecran":"compta","section":"compta","cible":"☰","t":121020,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/020.png","t":121210,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"compta","section":"compta","t":125677,"tache":null}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P012/021.png","t":125875,"tache":null}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"compta","section":"compta","cible":"Challenges","t":129308,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P012/022.png","t":130115,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":138527,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P012/023.png","t":138624,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":142160,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P012/024.png","t":142390,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":148126,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P012/025.png","t":148548,"tache":null}
+{"type":"tache-debut","id":"T2","t":152961,"tache":"T2"}

@@ -11,3 +11,31 @@
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/006.png","t":46101,"tache":null}
 {"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":51007,"tache":null}
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/007.png","t":51233,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":57035,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/008.png","t":57246,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":63432,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P010/009.png","t":63773,"tache":null}
+{"type":"geste","cmd":"clic","args":"13","ecran":"accueil","section":"accueil","cible":"Statistiques","t":73535,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P010/010.png","t":74429,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"stats","section":"stats","t":80813,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P010/011.png","t":80945,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"stats","section":"stats","t":89885,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P010/012.png","t":90038,"tache":null}
+{"type":"geste","cmd":"clic","args":"28","ecran":"stats","section":"stats","cible":"Équation du risque","t":94955,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/013.png","t":95904,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":101932,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/014.png","t":102116,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":109259,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/015.png","t":109457,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":116546,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P010/016.png","t":116827,"tache":null}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"equation","section":"equation","t":124644,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P010/017.png","t":125582,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"stats","section":"stats","t":132880,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P010/018.png","t":133157,"tache":null}
+{"type":"geste","cmd":"clic","args":"36","ecran":"stats","section":"stats","cible":"Cycles","t":137461,"tache":null}
+{"type":"vue","ecran":"cycles","nom":"Cycles","section":"cycles","nomSection":"Cycles","change":true,"capture":"founder/testeurs/captures/P010/019.png","t":138373,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"cycles","section":"cycles","t":144054,"tache":null}
+{"type":"vue","ecran":"cycles","nom":"Cycles","section":"cycles","nomSection":"Cycles","change":true,"capture":"founder/testeurs/captures/P010/020.png","t":144269,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"cycles","section":"cycles","t":151674,"tache":null}
+{"type":"vue","ecran":"cycles","nom":"Cycles","section":"cycles","nomSection":"Cycles","change":true,"capture":"founder/testeurs/captures/P010/021.png","t":151887,"tache":null}

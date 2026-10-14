@@ -9,3 +9,27 @@
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P009/005.png","t":41609,"tache":null}
 {"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":48360,"tache":null}
 {"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P009/006.png","t":48577,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":54559,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P009/007.png","t":54906,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":60855,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P009/008.png","t":61093,"tache":null}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"En retard sur le rythme Séance 10/22 Challenges Apex Challenges validés Apex a…","t":69148,"tache":null}
+{"type":"vue","ecran":"centre-ajout","nom":"Centre d’ajout (dépenses et payouts)","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P009/009.png","t":70865,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"centre-ajout","section":"compta","cible":"Fermer","t":79515,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P009/010.png","t":80469,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":85282,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P009/011.png","t":85496,"tache":null}
+{"type":"geste","cmd":"clic","args":"19","ecran":"accueil","section":"accueil","cible":"Challenges","t":89899,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P009/012.png","t":90912,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":97848,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P009/013.png","t":98138,"tache":null}
+{"type":"geste","cmd":"clic","args":"31","ecran":"challenges","section":"challenges","cible":"Empire","t":104456,"tache":null}
+{"type":"vue","ecran":"empire","nom":"Empire","section":"empire","nomSection":"Empire","change":true,"capture":"founder/testeurs/captures/P009/014.png","t":105389,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"empire","section":"empire","t":112610,"tache":null}
+{"type":"vue","ecran":"empire","nom":"Empire","section":"empire","nomSection":"Empire","change":true,"capture":"founder/testeurs/captures/P009/015.png","t":112802,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"empire","section":"empire","t":119064,"tache":null}
+{"type":"vue","ecran":"empire","nom":"Empire","section":"empire","nomSection":"Empire","change":true,"capture":"founder/testeurs/captures/P009/016.png","t":119278,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"empire","section":"empire","t":126143,"tache":null}
+{"type":"vue","ecran":"empire","nom":"Empire","section":"empire","nomSection":"Empire","change":true,"capture":"founder/testeurs/captures/P009/017.png","t":126324,"tache":null}
+{"type":"geste","cmd":"clic","args":"15","ecran":"empire","section":"empire","cible":"Mode Trading","t":138563,"tache":null}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P009/018.png","t":139824,"tache":null}
