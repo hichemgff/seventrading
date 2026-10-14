@@ -30,11 +30,32 @@ const avant=await p.evaluate((COMPTES)=>{
   COMPTES.forEach(c=>base.forEach(([t0,t1,e,s,sens,q])=>{const pts=(s-e)*(sens==='L'?1:-1);L.push([t0,t1,e,s,sens,q,Math.round((pts*2*q-1.24*q)*100)/100,0,c,'MNQ','P'].join('|'))}));
   L.push(['18:02:00','18:09:30',20520.5,20531,'L',1,19.76,0,'Apex 50K #2','MNQ','P'].join('|'));
   const h=new Date(auj+'T00:00:00');h.setDate(h.getDate()-3);const iso3=h.toISOString().slice(0,10);
-  __db['partage/u8']={pseudo:'Hichem',jours:{[auj]:L,[iso3]:L.slice(0,8)},maj:Date.now()};
+  // Et des semaines de séances partagées avant : un rail de jours plus long que la page (le cas qui faisait déborder Comparer).
+  const J={[auj]:L,[iso3]:L.slice(0,8)};
+  for(let k=5;k<=62;k++){const d=new Date(auj+'T12:00:00');d.setDate(d.getDate()-k);if(d.getDay()===0||d.getDay()===6)continue;
+    const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(!J[iso])J[iso]=L.slice(0,2)}
+  __db['partage/u8']={pseudo:'Hichem',jours:J,maj:Date.now()};
   switchView('commu');soc.onglet='comparer';soc.partage=null;renderCommu();
   return {net:Math.round(L.reduce((s,x)=>s+Number(x.split('|')[6]),0)*100)/100,brut:L.length,iso3};
 },COMPTES);
 await p.waitForTimeout(2500);
+
+// Comparer tient dans la page : sa colonne ne prend jamais la largeur du rail des jours ni d'un graphique (la page
+// coupe ce qui dépasse : l'utilisateur voyait chaque trader coupé avant son net, et la vitesse du rejeu coupée).
+const tient=()=>p.evaluate(()=>{
+  const cc=document.querySelector('#soc-host .cc'), R=cc.getBoundingClientRect(), hors=[];
+  const voir=(sel,dans)=>document.querySelectorAll(sel).forEach(e=>{const q=e.getBoundingClientRect();if(!q.width||!q.height)return;
+    const b=(dans?e.closest(dans):cc).getBoundingClientRect();if(q.right>b.right+1||q.left<b.left-1)hors.push(sel.replace('#soc-host ','')+' +'+Math.round(Math.max(q.right-b.right,b.left-q.left))+' px')});
+  voir('#soc-host .cc>*');voir('#soc-host .cc-tr');voir('#soc-host .cc-tete-h>*','.cc-tete');
+  ['.cc-qui','.cc-chif','.cc-net','.cc-chev'].forEach(x=>voir('#soc-host '+x,'.cc-tr'));
+  voir('#soc-host .cc-rp','.cc-tr');voir('#soc-host .cc-rp>*','.cc-rp');voir('#soc-host .sg.sg-com','.cc-tr');
+  const f=document.querySelector('#soc-host .cc-rail-f'), on=f&&f.querySelector('.cc-j.on'), fr=f&&f.getBoundingClientRect(), o=on&&on.getBoundingClientRect();
+  return {col:Math.round(parseFloat(getComputedStyle(cc).gridTemplateColumns)),w:Math.round(R.width),right:Math.round(R.right),vw:innerWidth,hors:[...new Set(hors)],
+    rail:f?{sw:f.scrollWidth,cw:f.clientWidth,n:f.querySelectorAll('.cc-j').length,vu:!!(o&&o.left>=fr.left-1&&o.right<=fr.right+1)}:null};
+});
+const t0=await tient();
+ok(t0.col<=t0.w+1&&t0.right<=t0.vw&&!t0.hors.length,'Comparer tient dans la page à '+W+' px malgré '+(t0.rail&&t0.rail.n)+' jours partagés (colonne '+t0.col+' px pour '+t0.w+')'+(t0.hors.length?' — dépasse : '+t0.hors.slice(0,6).join(', '):''));
+ok(t0.rail&&t0.rail.sw>t0.rail.cw+40&&t0.rail.vu,'le rail des jours défile dans sa case ('+(t0.rail&&t0.rail.sw)+' px dans '+(t0.rail&&t0.rail.cw)+'), le jour choisi visible');
 
 // 1. Le rail de dates et les menus déroulants, repliés par défaut
 const s1=await p.evaluate(()=>{
@@ -85,6 +106,8 @@ await p.waitForTimeout(300);
 ok(r1.mi>0&&r1.mi<r1.tot&&/^\d\d:\d\d$/.test(r1.h),'rejeu regroupé : '+r1.mi+' bougies sur '+r1.tot+' à '+r1.h); ok(!r1.cc,'aucune étiquette « ×N » sur le graphique');
 await p.evaluate(id=>{document.getElementById('blk-'+id).scrollIntoView({block:'start'});window.scrollBy(0,-110)},id);await p.waitForTimeout(400);
 await p.screenshot({path:S+'shots/sccmp_rejeu_'+W+'.png'});
+const t1=await tient();
+ok(t1.col<=t1.w+1&&!t1.hors.length,'déplié : le trader, son net, son chevron, la barre du rejeu (vitesse comprise) et le graphique tiennent dans la page'+(t1.hors.length?' — dépasse : '+t1.hors.slice(0,6).join(', '):''));
 await p.evaluate(id=>rpJouer(id),id);await p.waitForTimeout(700);
 const joue=await p.evaluate(id=>{const g=document.getElementById('rp-go-'+id);return {on:g.getAttribute('aria-pressed'),t:rpEtat[id].t}},id);
 await p.evaluate(id=>rpJouer(id),id);

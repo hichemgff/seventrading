@@ -20684,7 +20684,9 @@ html.sf-bloque{overflow:hidden}
   --cc-filet:var(--lg-filet,rgba(255,255,255,.085));
   --cc-cols:minmax(190px,236px) minmax(0,1fr) 128px 118px 30px;--cc-gap:18px;
   font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif);font-variant-numeric:tabular-nums;color:var(--cc-ink)}
-#soc-host .cc{display:grid;gap:18px;padding:2px 0 44px;font-size:13.5px;line-height:1.45}
+/* Une colonne qui ne dépasse jamais la page : sans minmax(0,1fr), la colonne implicite (auto) prenait la largeur minimale du
+   contenu — le rail des jours (une case par jour partagé) ou un graphique — et tout Comparer débordait à droite, coupé par la page. */
+#soc-host .cc{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:2px 0 44px;font-size:13.5px;line-height:1.45}
 :is(#soc-host .cc,#wow-cine.cc-cine) *{box-sizing:border-box}
 #soc-host .cc :is(h2,h3,p,ol){margin:0}
 :is(#soc-host .cc,#wow-cine.cc-cine) button{font-family:inherit}
@@ -20763,7 +20765,7 @@ html.v2 :is(#soc-host .cc,#wow-cine.cc-cine) :focus-visible{outline:2px solid rg
 #soc-host .cc-sw.on i{background:#30D158}
 #soc-host .cc-sw.on i::after{transform:translateX(12px)}
 #soc-host .cc-rail-b{display:flex;align-items:center;gap:6px}
-#soc-host .cc-rail-f{position:relative;flex:1 1 auto;min-width:0;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:5px 4px 6px;scrollbar-width:none;
+#soc-host .cc-rail-f{position:relative;flex:1 1 auto;min-width:0;contain:inline-size;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:5px 4px 6px;scrollbar-width:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(90deg,transparent,#000 16px,#000 calc(100% - 16px),transparent)}
 #soc-host .cc-rail-f::-webkit-scrollbar{display:none}
 #soc-host .cc-rail-fl{all:unset;box-sizing:border-box;flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#fff;
@@ -20791,7 +20793,7 @@ html.v2 :is(#soc-host .cc,#wow-cine.cc-cine) :focus-visible{outline:2px solid rg
 #soc-host .cc-j:focus-visible{outline-offset:1px}
 
 /* ══ Les traders du jour : un menu déroulant chacun, une plaque de verre (plus de liseré ni de lueur à sa couleur) ══ */
-#soc-host .cc-liste{display:grid;gap:10px}
+#soc-host .cc-liste{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 #soc-host .cc-liste-h{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:6px 4px 0}
 #soc-host .cc-liste-h h3{font-size:16px;font-weight:650;color:#fff}
 #soc-host .cc-liste-h p{flex:1 1 260px;font-size:12.5px;color:var(--cc-mute)}
@@ -20851,7 +20853,7 @@ html.v2 #soc-host .cc .cc-tr-b:focus-visible{outline:2px solid rgba(255,255,255,
 #soc-host .cc-p-bar{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
 #soc-host .cc-p-txt{flex:1 1 320px;font-size:13px;color:var(--cc-body)}
 #soc-host .cc-p-txt b{font-weight:600;color:#fff}
-#soc-host .cc-vues{display:grid;gap:22px;margin-top:14px}
+#soc-host .cc-vues{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin-top:14px}
 #soc-host .cc-vue{min-width:0}
 #soc-host .cc-vue-h{display:flex;align-items:center;gap:10px;margin:0 2px 10px;font-size:14px;min-width:0}
 #soc-host .cc-vue-h b{font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -20923,7 +20925,7 @@ html.v2 :is(#soc-host,#wow-cine) .sg.sg-com :is(.sg-etat.ko,.sg-etat.info){color
 #soc-host .cc-tl-n{text-align:right;font-weight:600;white-space:nowrap}
 
 /* ══ La même bougie et le consensus : des plaques de verre, des lignes grises ══ */
-#soc-host .cc-ens{display:grid;gap:18px}
+#soc-host .cc-ens{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
 #soc-host .cc-ens-seul{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;font-size:13px;color:var(--cc-mute);background:var(--cc-remp)}
 #soc-host .cc-ens-seul .cci{color:var(--cc-mute);width:20px;height:20px}
 #soc-host .cc-ens-seul b{color:#fff;font-weight:600}
@@ -20952,7 +20954,7 @@ html.v2 :is(#soc-host,#wow-cine) .sg.sg-com :is(.sg-etat.ko,.sg-etat.info){color
 #soc-host .cc-plus{justify-self:center;margin:14px auto 0;display:flex;width:max-content}
 /* « La meilleure » : la pastille grise (le net vert dit le reste) */
 #soc-host .cc-mb-top{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:600;color:#fff;background:#48484A}
-#soc-host .cc-cs{display:grid;gap:6px}
+#soc-host .cc-cs{display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 #soc-host .cc-cs-l{display:grid;grid-template-columns:132px minmax(0,1.6fr) 120px 112px 104px 116px;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;
   background:var(--cc-remp);box-shadow:none;font-size:12.5px}
 #soc-host .cc-cs-l.cc-cs-t{background:none;padding-top:0;padding-bottom:2px;font-size:11.5px;color:var(--cc-mute2)}
@@ -21054,10 +21056,10 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 #soc-host .cc-bd i.r{background:var(--cc-r)}
 #soc-host .cc-bd i.p::after{content:'';position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
 /* La suite du classement : des bandes de verre, ta ligne un peu plus claire */
-#soc-host .cc-cl-b{display:grid;gap:8px}
+#soc-host .cc-cl-b{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #soc-host .cc-cl-b h3{margin:4px 4px 0;font-size:15px;font-weight:600;color:#fff}
 #soc-host .cc-cl-b.nc h3{color:var(--cc-mute)}
-#soc-host .cc-cl-ol{list-style:none;padding:0;display:grid;gap:6px}
+#soc-host .cc-cl-ol{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 #soc-host .cc-cl-l{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:34px 38px minmax(110px,1fr) 128px 168px auto 140px;align-items:center;gap:14px;
   padding:10px 16px;border-radius:16px;cursor:pointer;background:var(--cc-verre);border:1px solid var(--cc-filet);box-shadow:none;transition:background .2s,transform .2s}
 #soc-host .cc-cl-l:hover{transform:translateX(2px);background:var(--cc-remp2)}
