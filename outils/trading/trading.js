@@ -486,9 +486,10 @@ function mtBandeauMaj(){
 
 /* ══════════ La grille et ses blocs ══════════
    Mur : 12 colonnes ; Colonne : une seule. Chaque bloc s'attrape par son titre (ou sa poignée) et se pose
-   où l'on veut ; ses voisins se poussent et tout se tasse vers le haut. Le coin et les bords le
-   redimensionnent ; un double-clic sur le coin rend la hauteur au contenu. Sous 860 px, les blocs
-   s'empilent dans le même ordre. */
+   où l'on veut ; ses voisins se poussent et tout se tasse vers le haut. Ses quatre bords et ses quatre coins
+   le redimensionnent (demande de l'utilisateur, 15 octobre 2026 : aussi par la gauche et par le haut) ; un
+   double-clic sur un bord ou un coin rend la hauteur au contenu. Sous 860 px, les blocs s'empilent dans le même
+   ordre. */
 function mtDispo(){var P=mtPref();return P[P.format]}
 function mtNCols(){return mtPref().format==='colonne'?1:12}
 function mtEtroit(){return window.innerWidth<=860}
@@ -504,7 +505,7 @@ function mtGrille(){
   g.innerHTML='<div class="mt-plan'+(et?' pile':'')+'" id="mt-plan">'+vis.map(function(o,k){
     var b=o.b,B=mtBlocInfo(b);
     return '<section class="mt-b mt-b-'+b+(B.bib?' mt-bib-bloc mt-bk-'+B.type:'')+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" tabindex="-1" style="--i:'+(i++)+';'+mtCouleur(b)+'" aria-label="'+esc(B.t)+'">'
-      +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches, Maj + flèches pour la taille" data-tip="Attrape pour déplacer"></button>'
+      +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches ; Maj + flèches pour la taille, Alt + Maj + flèches par la gauche et le haut" data-tip="Attrape pour déplacer"></button>'
       +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div class="mt-b-tt"><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
         // Un élément de la bibliothèque a ses réglages (période, symbole, retrait) derrière ce bouton, collé à sa pastille :
         // si la place manque, les deux passent ensemble sous le titre.
@@ -512,7 +513,7 @@ function mtGrille(){
         +(B.bib?'<button type="button" class="mt-bt rond mt-bb-r'+(typeof MTB!=='undefined'&&MTB.regl===b?' on':'')+'" id="mt-r-'+b+'" aria-expanded="'+(typeof MTB!=='undefined'&&MTB.regl===b)+'" aria-controls="mt-c-'+b+'" onclick="mtBibReglages_(\''+b+'\')" data-tip="Réglages de ce bloc" aria-label="Réglages de « '+esc(B.t)+' »">'+mtIco('reglage')+'</button></span>':'')
         +mtEditBoutons(b,k,vis.length,et)+'</header>'
       +'<div class="mt-b-c" id="mt-c-'+b+'"></div>'
-      +'<span class="mt-rz e" data-rz="e" aria-hidden="true"></span><span class="mt-rz s" data-rz="s" aria-hidden="true"></span>'
+      +['n','s','e','w','ne','nw','sw'].map(function(k){return '<span class="mt-rz '+k+'" data-rz="'+k+'" aria-hidden="true"></span>'}).join('')
       +'<span class="mt-rz se" data-rz="se" aria-hidden="true"><i></i></span>'
       +'</section>';
   }).join('')+'<div class="mt-ombre" id="mt-ombre" aria-hidden="true"></div></div>';
@@ -527,9 +528,11 @@ function mtGrille(){
 }
 // Tasser : chaque bloc, dans l'ordre, se pose juste sous les blocs déjà posés qui partagent ses colonnes.
 // Pendant un glisser, l'ordre se lit au milieu des autres blocs : le bloc tenu passe devant un voisin dès
-// que son haut (en montant) ou son bas (en descendant) dépasse le milieu de ce voisin.
-function mtTasser(L,tenu,dir){
-  var cle=function(o){return !tenu?o.y:o===tenu?(dir>0?o.y+o.h:o.y):o.y+o.h/2};
+// que son haut (en montant) ou son bas (en descendant) dépasse le milieu de ce voisin. Pendant un
+// redimensionnement (taille), l'ordre reste celui des hauts, et le bloc tenu passe devant un voisin qui
+// commence à la même hauteur : élargi par la gauche comme par la droite, c'est le voisin qui se pousse.
+function mtTasser(L,tenu,dir,taille){
+  var cle=function(o){return !tenu||taille?o.y:o===tenu?(dir>0?o.y+o.h:o.y):o.y+o.h/2};
   var S=L.slice().sort(function(a,b){var d=cle(a)-cle(b);if(d)return d;if(a===tenu)return -1;if(b===tenu)return 1;return a.x-b.x});
   var poses=[];
   S.forEach(function(o){var y=0;poses.forEach(function(p){if(p.x<o.x+o.w&&o.x<p.x+p.w)y=Math.max(y,p.y+p.h)});o.y=y;poses.push(o)});
@@ -552,7 +555,7 @@ function mtDisposer(mesurer){
     el.style.height=o.auto?'auto':(o.h*U-G)+'px';
   });
   if(mesurer)vis.forEach(function(o){if(!o.auto||(gl&&gl.o===o))return;var el=document.getElementById('mt-b-'+o.b);o.h=Math.max(MT_MINH,Math.ceil((el.offsetHeight+G)/U))});
-  mtTasser(vis,gl&&gl.mode==='bouge'?gl.o:null,gl?gl.dir:0);
+  mtTasser(vis,gl?gl.o:null,gl?gl.dir:0,!!gl&&gl.mode==='taille');
   var bas=0;
   vis.forEach(function(o){bas=Math.max(bas,o.y+o.h);if(gl&&gl.o===o)return;document.getElementById('mt-b-'+o.b).style.top=(o.y*U)+'px'});
   if(gl){
@@ -593,8 +596,8 @@ function mtPrise(e){
 function mtDemarrer(){
   var pr=MT.prise,o=pr.o,el=pr.el,plan=document.getElementById('mt-plan'),pl=plan.getBoundingClientRect(),r=el.getBoundingClientRect();
   pr.parti=true;
-  MT.glisse={o:o,el:el,mode:pr.rz?'taille':'bouge',dir:0,y0:o.y,left:r.left-pl.left,top:r.top-pl.top,
-    depart:mtVisibles().map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}})};
+  MT.glisse={o:o,el:el,mode:pr.rz?'taille':'bouge',dir:0,y0:o.y,left:r.left-pl.left,top:r.top-pl.top,l0:r.left-pl.left,t0:r.top-pl.top,
+    nord:pr.rz.charAt(0)==='n',pt0:pl.top,depart:mtVisibles().map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}})};
   if(pr.rz&&o.auto){o.auto=false;o.h=Math.max(MT_MINH,Math.round((r.height+MT_G)/MT_U))}
   el.classList.add('prise');
   if(pr.rz)el.classList.add('fixe');
@@ -611,19 +614,39 @@ function mtBouge(e){
   e.preventDefault();
   var gl=MT.glisse,o=gl.o,el=gl.el,plan=document.getElementById('mt-plan');if(!plan)return;
   var pl=plan.getBoundingClientRect(),n=mtNCols(),cw=MT.cw,G=MT_G,U=MT_U;
-  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas.
-  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y}});
+  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas (par le haut, leur hauteur
+  // aussi : ceux du dessus cèdent la place à chaque mouvement, depuis leur taille de départ).
+  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y;if(gl.nord){d.o.h=d.h;d.o.auto=d.auto}}});
   if(gl.mode==='bouge'){
     var left=Math.max(-cw/2,Math.min(pl.width-el.offsetWidth+cw/2,e.clientX-pl.left-pr.ox)),top=Math.max(-24,e.clientY-pl.top-pr.oy);
     gl.left=left;gl.top=top;el.style.left=left+'px';el.style.top=top+'px';
     o.x=Math.max(0,Math.min(n-o.w,Math.round(left/(cw+G))));o.y=Math.max(0,top/U);gl.dir=o.y>gl.y0?1:-1;
   }else{
-    var d=gl.depart.filter(function(x){return x.o===o})[0],dx=e.clientX-pr.x0,dy=e.clientY-pr.y0;
-    var minW=Math.min(MT_MINW,n)*cw+(Math.min(MT_MINW,n)-1)*G,maxW=pl.width-o.x*(cw+G);
-    var wp=pr.rz!=='s'&&n>1?Math.max(minW,Math.min(maxW,pr.w0+dx)):pr.w0,hp=pr.rz!=='e'?Math.max(MT_MINH*U-G,pr.h0+dy):pr.h0;
-    el.style.width=wp+'px';el.style.height=hp+'px';
-    o.w=Math.max(Math.min(MT_MINW,n),Math.min(n-o.x,Math.round((wp+G)/(cw+G))));o.h=Math.max(MT_MINH,Math.round((hp+G)/U));
-    o.y=d.y;gl.top=d.y*U;
+    // Le déplacement se lit dans la salle : si elle a défilé pendant le geste, le bord suit quand même le pointeur.
+    var d=gl.depart.filter(function(x){return x.o===o})[0],dx=e.clientX-pr.x0,dy=e.clientY-pr.y0+(gl.pt0-pl.top),R=pr.rz;
+    var minC=Math.min(MT_MINW,n),minW=minC*cw+(minC-1)*G;
+    // La largeur : par la droite, le bord gauche reste ; par la gauche, le bord droit reste.
+    if(n>1&&R.indexOf('e')>=0){
+      var wp=Math.max(minW,Math.min(pl.width-gl.l0,pr.w0+dx));el.style.width=wp+'px';
+      o.x=d.x;o.w=Math.max(minC,Math.min(n-d.x,Math.round((wp+G)/(cw+G))));
+    }else if(n>1&&R.indexOf('w')>=0){
+      var dr=gl.l0+pr.w0,lp=Math.max(0,Math.min(dr-minW,gl.l0+dx)),xr=d.x+d.w;
+      el.style.left=lp+'px';el.style.width=(dr-lp)+'px';gl.left=lp;
+      o.x=Math.max(0,Math.min(xr-minC,Math.round(lp/(cw+G))));o.w=xr-o.x;
+    }
+    // La hauteur : par le bas, le haut reste ; par le haut, le bas reste et les blocs juste au-dessus cèdent la place.
+    if(R.charAt(0)==='s'){
+      var hp=Math.max(MT_MINH*U-G,pr.h0+dy);el.style.height=hp+'px';
+      o.h=Math.max(MT_MINH,Math.round((hp+G)/U));o.y=d.y;gl.top=d.y*U;
+    }else if(gl.nord&&!gl.depart.some(function(p){return p.o!==o&&p.x<o.x+o.w&&o.x<p.x+p.w&&p.y<d.y&&p.y+p.h>d.y})){
+      var b0=gl.t0+pr.h0,tp=Math.max(mtHautMin(o,gl.depart)*U,Math.min(b0-(MT_MINH*U-G),gl.t0+dy));
+      el.style.top=tp+'px';el.style.height=(b0-tp)+'px';gl.top=tp;
+      mtHaut(o,Math.round(tp/U),gl.depart,Math.round((b0+G)/U));o.y=d.y;
+    }else if(gl.nord){
+      // Un coin tiré vers un voisin plus haut : élargi, le bloc passe sous lui ; son haut ne se règle pas (rien ne rétrécit
+      // au-dessus pour rien).
+      el.style.top=gl.t0+'px';el.style.height=pr.h0+'px';gl.top=gl.t0;o.h=Math.max(MT_MINH,Math.round((pr.h0+G)/U));o.y=d.y;
+    }else{el.style.height=pr.h0+'px';o.y=d.y;gl.top=d.y*U}
   }
   mtDisposer(false);
   // Près du haut ou du bas de l'écran, la salle défile.
@@ -649,20 +672,44 @@ function mtLacher(e,annuler){
   if(!annuler)mtGarder();
   if(MT.edition)mtEditRendre();
 }
-// Double-clic sur le coin : la hauteur suit de nouveau le contenu.
+/* Par le haut : le bas du bloc reste où il est, son haut va à la rangée T ; les blocs juste au-dessus de lui (dans ses
+   colonnes) raccourcissent d'autant, jamais sous leur hauteur minimale — ou rallongent quand il descend. D = la
+   disposition d'avant le geste ({o, x, y, w, h, auto}), basR = la rangée de son bas. Rend la rangée retenue. */
+function mtDessus(o,D){
+  var d=D.filter(function(x){return x.o===o})[0];if(!d)return [];
+  return D.filter(function(p){return p.o!==o&&p.y<d.y&&p.x<o.x+o.w&&o.x<p.x+p.w});
+}
+function mtHautMin(o,D){var m=0;mtDessus(o,D).forEach(function(p){m=Math.max(m,p.y+MT_MINH)});return m}
+function mtHaut(o,T,D,basR){
+  var d=D.filter(function(x){return x.o===o})[0];if(!d)return T;
+  T=Math.max(mtHautMin(o,D),Math.min(basR-MT_MINH,T));
+  mtDessus(o,D).forEach(function(p){
+    if(T<d.y&&p.y+p.h>T){p.o.h=T-p.y;p.o.auto=false}
+    else if(T>d.y&&p.y+p.h===d.y){p.o.h=T-p.y;p.o.auto=false}
+  });
+  o.h=basR-T;o.auto=false;
+  return T;
+}
+// Double-clic sur un bord ou un coin : la hauteur suit de nouveau le contenu.
 function mtAjuster(e){
   var rz=e.target.closest('.mt-rz');if(!rz||MT.etroit||mtPref().verrou)return;
   var el=rz.closest('.mt-b'),o=el&&mtBlocDe(el.dataset.b);if(!o)return;
   e.preventDefault();o.auto=true;mtDisposer(true);mtGarder();
 }
-// Au clavier, sur la poignée : flèches = déplacer, Maj + flèches = redimensionner.
+// Au clavier, sur la poignée : flèches = déplacer, Maj + flèches = redimensionner par la droite et le bas,
+// Alt + Maj + flèches = par la gauche et le haut.
 function mtTouche(e){
   var poi=e.target.closest&&e.target.closest('.mt-poignee');if(!poi||MT.etroit||mtPref().verrou)return;
   var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k)<0)return;
   var el=poi.closest('.mt-b'),o=mtBlocDe(el.dataset.b),n=mtNCols(),vis=mtVisibles();if(!o)return;
   e.preventDefault();
   var croise=function(p){return p!==o&&p.x<o.x+o.w&&o.x<p.x+p.w};
-  if(e.shiftKey){
+  if(e.shiftKey&&e.altKey){
+    // Par la gauche, le bord droit reste ; par le haut, le bas reste (les blocs juste au-dessus cèdent la place).
+    if(k==='ArrowLeft'){if(o.x>0){o.x--;o.w++}}
+    else if(k==='ArrowRight'){if(o.w>Math.min(MT_MINW,n)){o.x++;o.w--}}
+    else mtHaut(o,o.y+(k==='ArrowUp'?-5:5),vis.map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}}),o.y+o.h);
+  }else if(e.shiftKey){
     if(k==='ArrowLeft')o.w=Math.max(Math.min(MT_MINW,n),o.w-1);
     else if(k==='ArrowRight')o.w=Math.min(n-o.x,o.w+1);
     else{if(o.auto){o.auto=false}o.h=Math.max(MT_MINH,o.h+(k==='ArrowDown'?5:-5))}
@@ -735,7 +782,7 @@ function mtEditRendre(){
   var P=mtPref(),D=mtDispo(),et=mtEtroit();
   e.innerHTML='<div class="mt-edit-t"><b>'+mtIco('reglage')+'Ton écran'+(P.format==='mur'?' en mur':' en colonne')+'</b>'
       +'<span>'+(et?'Monte, descends ou masque les blocs. Sur un écran plus large, attrape-les par leur titre et tire leurs coins.'
-        :'Attrape un bloc par son titre pour le poser où tu veux, tire son coin ou ses bords pour le redimensionner. Double-clic sur le coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
+        :'Attrape un bloc par son titre pour le poser où tu veux, tire un coin ou un bord (les quatre) pour le redimensionner. Double-clic sur un bord ou un coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
     +'<div class="mt-edit-a">'
       +'<button type="button" class="mt-sw'+(P.bandeau?' on':'')+'" role="switch" aria-checked="'+P.bandeau+'" onclick="mtBandeauBascule()"><i></i>Bandeau des marchés</button>'
       +(et?'':'<button type="button" class="mt-sw'+(P.verrou?' on':'')+'" role="switch" aria-checked="'+!!P.verrou+'" onclick="mtVerrou()"><i></i>Verrouiller la disposition</button>')

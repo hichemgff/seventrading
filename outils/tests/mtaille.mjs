@@ -226,6 +226,75 @@ ok(o1.fixe&&g1.g>g0.g+120&&suit(g1)&&g2.g<g1.g-120&&suit(g2),
   'le graphique des obligations suit le geste : '+g0.g+' px → '+g1.g+' (agrandi, bloc de '+o1.h+' px) → '+g2.g+' (réduit, bloc de '+o2.h+' px), le tracé toujours à la taille de son cadre ('+g1.r+', '+g2.r+')');
 await p.evaluate(()=>{const o=mtBlocDe('oblig');o.auto=true;mtDisposer(true)});await tic(800);
 
+// ══════════ Les quatre bords et les quatre coins (aussi par la gauche et par le haut) ══════════
+// (demande de l'utilisateur, 15 octobre 2026 : « permettre d'agrandir ou de réduire une section à gauche et en haut également »)
+const boites=()=>p.evaluate(()=>{const pl=document.getElementById('mt-plan').getBoundingClientRect(),o={};
+  document.querySelectorAll('#mt-plan>.mt-b').forEach(b=>{const r=b.getBoundingClientRect();o[b.dataset.b]={x:Math.round(r.left-pl.left),y:Math.round(r.top-pl.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom-pl.top),d:Math.round(r.right-pl.left)}});return o});
+const grille=()=>p.evaluate(()=>{const o={};mtDispo().blocs.forEach(b=>o[b.b]={x:b.x,y:b.y,w:b.w,h:b.h,auto:b.auto});return o});
+const chevauche=L=>{const k=Object.keys(L);for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++){const a=L[k[i]],b=L[k[j]];if(a.x<b.x+b.w-1&&b.x<a.x+a.w-1&&a.y<b.y+b.h-1&&b.y<a.y+a.h-1)return k[i]+'/'+k[j]}return ''};
+// Une poignée amenée dans l'écran (vers 420 px du haut, loin du défilement automatique), prise à côté de la poignée de
+// déplacement pour le bord du haut, puis tirée.
+const bord=async(b,k,dx,dy,fin)=>{
+  const c=await p.evaluate(([b,k])=>{const m=document.getElementById('mt'),e=document.querySelector('#mt-b-'+b+' .mt-rz.'+k);m.scrollTop=Math.max(0,m.scrollTop+e.getBoundingClientRect().top-420);
+    const r=e.getBoundingClientRect();return {x:/^[ns]$/.test(k)?r.left+30:r.left+r.width/2,y:/^[ew]$/.test(k)?r.top+30:r.top+r.height/2}},[b,k]);
+  await p.waitForTimeout(150);await p.mouse.move(c.x,c.y);await p.mouse.down();
+  for(let i=1;i<=10;i++){await p.mouse.move(c.x+dx*i/10,c.y+dy*i/10);await p.waitForTimeout(16)}
+  if(fin)await fin();
+  await p.mouse.up();await p.waitForTimeout(600);await p.clock.runFor(400)};
+const retablir=async()=>{await p.evaluate(()=>mtRetablir());await tic(800)};
+await retablir();
+let B0=await boites(),G0=await grille();
+// Le bord gauche : le bord droit reste où il est ; le voisin qu'il rencontre se pousse dessous (comme par la droite).
+await bord('comptes','w',-118,0);
+let B1=await boites(),G1=await grille();
+ok(G1.comptes.x===G0.comptes.x-1&&G1.comptes.w===G0.comptes.w+1&&Math.abs(B1.comptes.d-B0.comptes.d)<=1&&!G1.comptes.auto&&G1.chrono.y>G0.chrono.y&&!chevauche(B1),
+  'tiré par la gauche, « Tes comptes » gagne une colonne ('+G0.comptes.x+'+'+G0.comptes.w+' → '+G1.comptes.x+'+'+G1.comptes.w+'), son bord droit ne bouge pas ; le chrono se pousse dessous, rien ne se chevauche');
+await retablir();
+// Le bord du haut : le bas reste où il est, le bloc juste au-dessus raccourcit d'autant.
+B0=await boites();G0=await grille();
+await bord('fed','n',0,-104);
+B1=await boites();G1=await grille();
+ok(Math.abs(B1.fed.b-B0.fed.b)<=2&&B0.fed.y-B1.fed.y>=88&&B0.fed.y-B1.fed.y<=120&&G0.oblig.h-G1.oblig.h===G1.fed.h-G0.fed.h&&!G1.oblig.auto&&!chevauche(B1),
+  'tiré par le haut (−104 px), la Fed grandit vers le haut ('+B0.fed.y+' → '+B1.fed.y+' px), son bas reste ('+B0.fed.b+' → '+B1.fed.b+') ; les obligations, juste au-dessus, cèdent '+(G0.oblig.h-G1.oblig.h)+' rangées');
+await capture('fed','haut');
+await retablir();B0=await boites();G0=await grille();
+await bord('fed','n',0,90);
+B1=await boites();G1=await grille();
+ok(Math.abs(B1.fed.b-B0.fed.b)<=2&&B1.fed.y-B0.fed.y>=72&&G1.oblig.h-G0.oblig.h===G0.fed.h-G1.fed.h&&!chevauche(B1),
+  'repoussé par le haut (+90 px), la Fed rétrécit vers le bas, son bas reste ; les obligations rallongent d’autant (+'+(G1.oblig.h-G0.oblig.h)+' rangées)');
+await retablir();B0=await boites();G0=await grille();
+await bord('chrono','n',0,-80);
+B1=await boites();G1=await grille();
+ok(Math.abs(B1.chrono.b-B0.chrono.b)<=2&&B0.chrono.y-B1.chrono.y>=64&&B1.briefing.h<B0.briefing.h-60&&!G1.briefing.auto&&!chevauche(B1),
+  'le chrono tiré par le haut : le briefing, au-dessus, raccourcit ('+B0.briefing.h+' → '+B1.briefing.h+' px), le chrono grandit vers le haut et garde son bas');
+// Échap pendant le geste : tout revient.
+await retablir();B0=await boites();
+await bord('fed','n',0,-120,()=>p.keyboard.press('Escape'));
+B1=await boites();
+ok(JSON.stringify(B0)===JSON.stringify(B1),'Échap pendant le geste : rien n’a bougé');
+// Un coin tiré vers un voisin plus haut : le bloc passe sous lui, rien ne rétrécit au-dessus pour rien.
+B0=await boites();G0=await grille();
+await bord('lourds','nw',-118,-60);
+B1=await boites();G1=await grille();
+ok(G1.lourds.x===G0.lourds.x-1&&G1.lourds.y>=G0.mouvement.y+G0.mouvement.h&&G1.discipline.auto===G0.discipline.auto&&G1.discipline.h===G0.discipline.h&&!chevauche(B1),
+  'le coin haut-gauche des poids lourds tiré sous le mouvement : ils passent sous lui, la discipline au-dessus ne rétrécit pas');
+// Au clavier : Alt + Maj + flèches = par le haut et par la gauche.
+await retablir();G0=await grille();
+await p.evaluate(()=>{document.querySelector('#mt-b-fed .mt-poignee').focus()});
+await p.keyboard.press('Alt+Shift+ArrowUp');await tic(500);
+G1=await grille();
+await p.keyboard.press('Alt+Shift+ArrowLeft');await tic(500);
+const G2=await grille(),lbl=await p.evaluate(()=>document.querySelector('#mt-b-fed .mt-poignee').getAttribute('aria-label'));
+ok(G1.fed.h===G0.fed.h+5&&G1.oblig.h===G0.oblig.h-5&&G2.fed.x===G0.fed.x-1&&G2.fed.x+G2.fed.w===G0.fed.x+G0.fed.w&&/Alt \+ Maj/.test(lbl),
+  'au clavier : Alt + Maj + ↑ grandit par le haut (les obligations cèdent 5 rangées), Alt + Maj + ← par la gauche (le bord droit reste)');
+// Double-clic sur un bord : la hauteur suit de nouveau le contenu.
+{const c=await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('#mt-b-fed .mt-rz.w');m.scrollTop=Math.max(0,m.scrollTop+e.getBoundingClientRect().top-420);const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+30}});
+ await p.waitForTimeout(150);await p.mouse.dblclick(c.x,c.y);await tic(500)}
+ok((await grille()).fed.auto===true,'double-clic sur le bord gauche : la hauteur suit de nouveau le contenu');
+const rz=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-fed .mt-rz')].map(e=>e.dataset.rz+':'+getComputedStyle(e).cursor).join(' '));
+ok(['n:ns-resize','s:ns-resize','e:ew-resize','w:ew-resize','ne:nesw-resize','nw:nwse-resize','sw:nesw-resize','se:nwse-resize'].every(x=>rz.includes(x)),'quatre bords et quatre coins, chacun avec son curseur ('+rz+')');
+await retablir();
+
 // ══════════ Chaque bloc, à quatre tailles ══════════
 // grand : 8 colonnes × 100 rangées (≈ 930 × 784) ; haut : 3 × 110 (≈ 340 × 864) ; petit : 3 × 28 (≈ 340 × 208) ; bas : 12 × 30 (≈ 1 400 × 224).
 const T={grand:[8,100],haut:[3,110],petit:[3,28],bas:[12,30]};
@@ -359,6 +428,8 @@ const red=()=>p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-c
     jour:(document.querySelector('#mt-b-chrono .mt-cj-d.on')||{}).dataset?.j||''}});
 await p.evaluate(()=>{const P=mtPref();P.mur=mtDispoPropre(null,'mur');mtGarder();mtGrille()});await tic(800);
 maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
+// Le CPI de 14:30 a pu ouvrir le compte à rebours plein écran pendant les gestes d'avant : on le referme, avec les bulles.
+await p.evaluate(()=>{if(typeof mtCineFermer==='function')mtCineFermer('fin');MTA.bulles.vis.slice().forEach(b=>mtBulleFermer(b.id));MTA.bulles.file=[];MTA.flash.file=[];if(MTA.flash.cur)mtFlashFermer(true,true)});await tic(800);
 let r1=await red();
 ok(r1&&r1.red&&!r1.grand&&/^14:44:\d\d$/.test(r1.n)&&r1.t==='Demain, jeudi 15 oct. à 14:30 · Prix à la production (PPI)'&&/^Prochaine annonce à fort impact$/.test(r1.e),
   'à 23:45, le PPI de demain : la carte réduite (« '+r1.t+' », compte à rebours '+r1.n+' en petit)');

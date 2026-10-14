@@ -218,24 +218,32 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 /* Attraper : le titre et la poignée ; poser : l'ombre (à la couleur du bloc) montre la place ; le coin et les bords redimensionnent. */
 .mt-plan:not(.pile) .mt-b-h{cursor:grab;touch-action:none}
 #mt.verrou .mt-plan .mt-b-h{cursor:auto;touch-action:auto}
-.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:3;top:4px;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:999px;cursor:grab;touch-action:none;
+.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:4;top:4px;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:999px;cursor:grab;touch-action:none;
   display:grid;place-items:center;opacity:0;transition:opacity .2s}
 .mt-poignee::before{content:'';width:30px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));transition:background .2s,width .2s}
 .mt-b:hover>.mt-poignee,.mt-poignee:focus-visible,#mt.edition .mt-poignee{opacity:1}
 .mt-poignee:hover::before,.mt-poignee:focus-visible::before{background:var(--mt-c);width:40px}
 .mt-poignee:focus-visible{outline:2px solid var(--mt-ct);outline-offset:1px}
+/* Les quatre bords et les quatre coins redimensionnent (le haut : une bande fine au-dessus du titre, que la poignée de
+   déplacement garde en son milieu). */
 .mt-rz{position:absolute;z-index:3;touch-action:none}
 .mt-rz.e{top:28px;bottom:28px;right:0;width:9px;cursor:ew-resize}
+.mt-rz.w{top:28px;bottom:28px;left:0;width:9px;cursor:ew-resize}
 .mt-rz.s{left:28px;right:28px;bottom:0;height:9px;cursor:ns-resize}
-.mt-rz.e::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:var(--mt-c);opacity:0;transition:opacity .15s}
+.mt-rz.n{left:28px;right:28px;top:0;height:7px;cursor:ns-resize}
+.mt-rz.e::after,.mt-rz.w::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:var(--mt-c);opacity:0;transition:opacity .15s}
 .mt-rz.e::after{top:50%;right:2px;width:2px;height:40px;margin-top:-20px}
+.mt-rz.w::after{top:50%;left:2px;width:2px;height:40px;margin-top:-20px}
 .mt-rz.s::after{left:50%;bottom:2px;height:2px;width:40px;margin-left:-20px}
-.mt-rz.e:hover::after,.mt-rz.s:hover::after{opacity:1}
+.mt-rz.e:hover::after,.mt-rz.w:hover::after,.mt-rz.s:hover::after{opacity:1}
 .mt-rz.se{right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;border-bottom-right-radius:20px}
+.mt-rz.sw{left:0;bottom:0;width:24px;height:24px;cursor:nesw-resize;border-bottom-left-radius:20px}
+.mt-rz.ne{right:0;top:0;width:18px;height:18px;cursor:nesw-resize;border-top-right-radius:20px}
+.mt-rz.nw{left:0;top:0;width:18px;height:18px;cursor:nwse-resize;border-top-left-radius:20px}
 .mt-rz.se i{position:absolute;right:6px;bottom:6px;width:10px;height:10px;border-right:2px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));border-bottom:2px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));border-bottom-right-radius:5px;opacity:0;transition:opacity .2s,border-color .2s}
 .mt-b:hover>.mt-rz.se i,#mt.edition .mt-rz.se i{opacity:1}
 .mt-rz.se:hover i{border-color:var(--mt-c)}
-#mt.colonne .mt-rz.e,#mt.colonne .mt-rz.se{display:none}
+#mt.colonne :is(.mt-rz.e,.mt-rz.w,.mt-rz.se,.mt-rz.sw,.mt-rz.ne,.mt-rz.nw){display:none}
 #mt.verrou .mt-rz,#mt.verrou .mt-poignee,.mt-plan.pile .mt-rz,.mt-plan.pile .mt-poignee{display:none}
 .mt-ombre{--mt-c:#fff;position:absolute;display:none;border-radius:20px;pointer-events:none;border:1.5px dashed color-mix(in srgb,var(--mt-c) 75%,transparent);
   background:color-mix(in srgb,var(--mt-c) 9%,transparent);box-shadow:inset 0 0 44px -12px color-mix(in srgb,var(--mt-c) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--mt-c) 8%,transparent);
