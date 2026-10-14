@@ -1,0 +1,26 @@
+{"type":"ouvrir","appareil":"ordinateur","t":15480,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":22367,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/002.png","t":22622,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":27598,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/003.png","t":27802,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":32529,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/004.png","t":32774,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":38317,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/005.png","t":38525,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":39526,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":false,"capture":"founder/testeurs/captures/P001/006.png","t":39910,"tache":null}
+{"type":"sans-effet","cmd":"defiler","cible":"menu","t":39910,"tache":null}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"accueil","section":"accueil","t":48625,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/007.png","t":48914,"tache":null}
+{"type":"geste","cmd":"clic","args":"Ce mois","ecran":"accueil","section":"accueil","cible":"Ce mois","t":52617,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/008.png","t":52921,"tache":null}
+{"type":"geste","cmd":"survoler","args":"5","ecran":"accueil","section":"accueil","cible":"Net réel ▲ $9,244","t":60099,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":false,"capture":"founder/testeurs/captures/P001/009.png","t":60373,"tache":null}
+{"type":"sans-effet","cmd":"survoler","cible":"Net réel ▲ $9,244","t":60374,"tache":null}
+{"type":"geste","cmd":"clic","args":"19","ecran":"accueil","section":"accueil","cible":"Traduire mon net en choses concrètes","t":66541,"tache":null}
+{"type":"vue","ecran":"accueil-fenetre","nom":"Tableau de bord › fenêtre « Mes repères »","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/010.png","t":67670,"tache":null}
+{"type":"geste","cmd":"clic","args":"Annuler","ecran":"accueil-fenetre","section":"accueil","cible":"Annuler","t":72735,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P001/011.png","t":73736,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":78576,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":false,"capture":"founder/testeurs/captures/P001/012.png","t":78828,"tache":null}
+{"type":"sans-effet","cmd":"defiler","cible":"menu haut","t":78828,"tache":null}

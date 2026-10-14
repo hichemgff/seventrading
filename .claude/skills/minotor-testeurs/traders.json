@@ -1,0 +1,209 @@
+{
+ "produit": "Minotor Trading, une application web pour suivre ses comptes de prop firms (futures)",
+ "cible": "des traders francophones de prop firms sur les futures américains (NQ, ES), du débutant au trader payé chaque mois",
+ "segments": [
+  {
+   "nom": "Débutant en challenge",
+   "share": 25,
+   "age": [
+    19,
+    30
+   ],
+   "experience": "moins de 6 mois de trading",
+   "comptes": "un ou deux challenges, jamais encore financé",
+   "jargon": "tu connais « challenge », « drawdown » et « payout » de nom, pas encore « buffer », « EOD » ni « profit factor »",
+   "attente": "comprendre où tu en es et arrêter de cramer tes comptes",
+   "sections": [
+    "challenges",
+    "fiche",
+    "dico",
+    "discipline"
+   ]
+  },
+  {
+   "nom": "Trader régulier multi-comptes",
+   "share": 30,
+   "age": [
+    23,
+    38
+   ],
+   "experience": "1 à 2 ans de trading",
+   "comptes": "5 à 10 comptes, dont un ou deux financés, copie ses trades sur plusieurs comptes",
+   "jargon": "tu connais tout le vocabulaire des prop firms",
+   "attente": "tout suivre au même endroit sans y passer des heures",
+   "sections": [
+    "challenges",
+    "finances",
+    "compta",
+    "stats"
+   ]
+  },
+  {
+   "nom": "Trader financé expérimenté",
+   "share": 15,
+   "age": [
+    28,
+    48
+   ],
+   "experience": "plus de 3 ans de trading",
+   "comptes": "plusieurs comptes financés et un compte live, des payouts tous les mois",
+   "jargon": "tu maîtrises tout le vocabulaire du trading et des prop firms",
+   "attente": "des statistiques sérieuses, une comptabilité propre et de la discipline",
+   "sections": [
+    "stats",
+    "compta",
+    "coffre",
+    "finances"
+   ]
+  },
+  {
+   "nom": "Trader à temps partiel",
+   "share": 20,
+   "age": [
+    25,
+    45
+   ],
+   "experience": "6 mois à 2 ans de trading",
+   "comptes": "deux ou trois comptes",
+   "jargon": "les mots de base, pas les termes techniques",
+   "attente": "une vue rapide le soir après le travail",
+   "sections": [
+    "accueil",
+    "calendrier",
+    "objectifs",
+    "discipline"
+   ]
+  },
+  {
+   "nom": "Scalpeur des annonces",
+   "share": 10,
+   "age": [
+    22,
+    40
+   ],
+   "experience": "1 à 3 ans de trading",
+   "comptes": "trois à six comptes",
+   "jargon": "tu maîtrises tout, et tu suis le calendrier économique",
+   "attente": "savoir quand ne pas trader et préparer tes séances",
+   "sections": [
+    "trading",
+    "equation",
+    "calendrier",
+    "stats"
+   ]
+  }
+ ],
+ "appareils": [
+  {
+   "nom": "ordinateur",
+   "share": 65
+  },
+  {
+   "nom": "telephone",
+   "share": 35
+  }
+ ],
+ "outils": [
+  {
+   "nom": "un fichier Excel",
+   "share": 30
+  },
+  {
+   "nom": "Notion",
+   "share": 12
+  },
+  {
+   "nom": "TradeZella",
+   "share": 13
+  },
+  {
+   "nom": "le tableau de bord de sa prop firm, rien d'autre",
+   "share": 30
+  },
+  {
+   "nom": "un carnet papier",
+   "share": 15
+  }
+ ],
+ "plateformes": [
+  "Tradovate",
+  "Rithmic (R Trader)",
+  "NinjaTrader",
+  "TradingView"
+ ],
+ "firmes": [
+  "Apex",
+  "Topstep",
+  "Tradeify",
+  "Lucid",
+  "Take Profit Trader",
+  "Alpha Futures",
+  "My Funded Futures",
+  "Bulenox",
+  "Funded Next"
+ ],
+ "doutes": [
+  "« Encore une appli de plus, je n'ai pas le temps de tout remplir. »",
+  "« Trop d'informations : je veux juste savoir si je suis dans le vert. »",
+  "« Est-ce que mes données sont en sécurité ? »",
+  "« Ça a l'air fait pour des pros, pas pour moi. »",
+  "« Mon Excel fait déjà le travail. »",
+  "« Les chiffres sont-ils justes ? Je veux pouvoir vérifier. »",
+  "« Je regarde tout sur mon téléphone. »",
+  "« Je n'aime pas les applis où il faut tout configurer avant de voir quelque chose. »"
+ ],
+ "habitudes": [
+  "tu regardes ton P&L après chaque trade",
+  "tu fais le point le dimanche soir",
+  "tu trades l'ouverture américaine à 15:30, après le travail",
+  "tu notes tes trades dans un carnet après la séance",
+  "tu suis les annonces économiques sur Forex Factory",
+  "tu partages tes séances sur un Discord de traders",
+  "tu ne regardes jamais tes statistiques",
+  "tu coupes dès que tu perds deux trades de suite",
+  "tu achètes tes challenges pendant les promos",
+  "tu gardes chaque facture pour ta comptabilité"
+ ],
+ "prenoms": [
+  "Lucas",
+  "Inès",
+  "Mehdi",
+  "Camille",
+  "Hugo",
+  "Sarah",
+  "Yanis",
+  "Léa",
+  "Nathan",
+  "Amina",
+  "Thomas",
+  "Chloé",
+  "Karim",
+  "Manon",
+  "Julien",
+  "Yasmine",
+  "Maxime",
+  "Clara",
+  "Rayan",
+  "Emma",
+  "Antoine",
+  "Nour",
+  "Kevin",
+  "Lina",
+  "Bilal",
+  "Pauline",
+  "Adrien",
+  "Sofia",
+  "Romain",
+  "Myriam",
+  "Enzo",
+  "Jade",
+  "Samir",
+  "Laura",
+  "Florian",
+  "Salomé",
+  "Ilyes",
+  "Margaux",
+  "Dylan",
+  "Nadia"
+ ]
+}

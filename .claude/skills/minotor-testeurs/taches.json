@@ -1,0 +1,52 @@
+[
+ {
+  "id": "T1",
+  "nom": "Ajouter un compte",
+  "consigne": "Tu viens d'acheter un nouveau challenge Apex 50K (167 $). Ajoute-le à tes comptes dans Minotor.",
+  "reponse": "ce que tu as fait (une ligne)",
+  "avant": "window.__tstAvant=Object.keys(getUserData().accounts)",
+  "verif": "const d=getUserData(),av=window.__tstAvant||[];const n=Object.keys(d.accounts).filter(k=>!av.includes(k));\nconst ap=n.filter(k=>{const a=d.accounts[k];return (a.phase||'challenge')==='challenge'&&/apex/i.test(a.propFirm||'')});\nconst bon=ap.filter(k=>+d.accounts[k].size===50000);\nreturn {ok:bon.length?true:(n.length?'partiel':false),detail:n.length?'comptes créés : '+n.map(k=>nomCompte(d.accounts[k])+' ('+(d.accounts[k].propFirm||'?')+', '+(d.accounts[k].size||'?')+', '+(d.accounts[k].phase||'challenge')+')').join(' ; '):'aucun compte créé',attendu:'un challenge Apex 50K de plus'};"
+ },
+ {
+  "id": "T2",
+  "nom": "Le gain du mois",
+  "consigne": "Combien as-tu réellement gagné ce mois-ci, une fois tes dépenses retirées de tes payouts ? Donne le montant que Minotor t'indique.",
+  "reponse": "le montant",
+  "verif": "const nums=s=>(String(s).replace(/[\\s  ]/g,'').replace(/−/g,'-').match(/-?\\$?-?\\d[\\d,.]*/g)||[]).map(x=>Math.round(parseFloat(x.replace(/[$,]/g,'')))).filter(x=>!isNaN(x));const d=getUserData(),m=todayISO().slice(0,7);\nconst p=d.accounting.payouts.filter(x=>String(x.date).slice(0,7)===m).reduce((s,x)=>s+(+x.amount||0),0);\nconst e=d.accounting.expenses.filter(x=>String(x.date).slice(0,7)===m).reduce((s,x)=>s+(+x.price||0),0);\nconst net=Math.round(p-e),L=nums(reponse);\nreturn {ok:L.some(x=>Math.abs(Math.abs(x)-Math.abs(net))<=2),detail:'réponse : '+String(reponse).slice(0,120),attendu:net+' $ (payouts '+Math.round(p)+' − dépenses '+Math.round(e)+')'};"
+ },
+ {
+  "id": "T3",
+  "nom": "Les conditions du jour",
+  "consigne": "Avant de trader, tu veux savoir si les conditions du jour sont bonnes (feu vert, prudence ou stop) et combien de contrats prendre au maximum sur ton Topstep 50K. Que te dit Minotor ?",
+  "reponse": "le feu et le nombre de contrats",
+  "verif": "return (async()=>{\n  const ouvert=!!document.querySelector('#eq')&&getComputedStyle(document.querySelector('#eq')).display!=='none';\n  if(typeof EQ==='undefined'||!EQ.f){try{ouvrirRituel()}catch(e){}}\n  let sc=null;for(let i=0;i<60;i++){try{sc=eqScore()}catch(e){sc=null}if(sc&&sc.complet)break;await new Promise(r=>setTimeout(r,250))}\n  const feu=sc&&sc.feu;const r=String(reponse).toLowerCase();\n  const dit=/stop|rouge|ne pas trader|pas de trade/.test(r)?'stop':/prudence|orange|demi/.test(r)?'prudence':/vert|bonnes|ok\\b|go\\b/.test(r)?'vert':null;\n  let clip='';try{const c=EQ.f.cpt&&EQ.f.cpt['TOP-21-C']&&EQ.f.cpt['TOP-21-C'].clipsize;clip=c?JSON.stringify(c):''}catch(e){}\n  return {ok:feu?(dit===feu?true:false):null,detail:'réponse : '+String(reponse).slice(0,140)+(ouvert?'':' · équation pas ouverte à la fin'),attendu:'feu '+(feu||'inconnu')+(sc?' ('+sc.aff+'/'+sc.affMax+')':'')+(clip?' · clip Topstep '+clip:'')};\n})();"
+ },
+ {
+  "id": "T4",
+  "nom": "Enregistrer sa séance",
+  "consigne": "Tu viens de finir ta séance d'aujourd'hui sur ton Topstep 50K : +350 $. Enregistre-la dans Minotor (tu as aussi le relevé Tradovate de la séance, « releve-du-jour.csv », si tu préfères l'importer).",
+  "reponse": "ce que tu as fait (une ligne)",
+  "verif": "const d=getUserData(),k='TOP-21-C',a=d.accounts[k],T=todayISO();\nconst j=(a.challenge.days||[]).find(x=>x.date===T);\nconst tv=((a.challenge.tv||{}).trades||[]).filter(x=>x.date===T).length;\nconst autres=Object.keys(d.accounts).filter(n=>n!==k&&[].concat((d.accounts[n].challenge||{}).days||[],(d.accounts[n].funded||{}).days||[]).some(x=>x.date===T&&(+x.pl||0)!==0)).map(n=>nomCompte(d.accounts[n]));\nconst ok=!!(j&&(Math.abs((+j.pl||0)-350)<=15||tv>0));\nreturn {ok:ok?true:((j||autres.length)?'partiel':false),detail:(j?'séance du jour sur le Topstep : '+j.pl+' $'+(tv?' · '+tv+' trades importés':''):'aucune séance aujourd’hui sur le Topstep')+(autres.length?' · une séance du jour sur : '+autres.join(', '):''),attendu:'une séance aujourd’hui d’environ +350 $ sur le Topstep 50K'};"
+ },
+ {
+  "id": "T5",
+  "nom": "Le prochain payout",
+  "consigne": "Ton compte financé Apex 100K : peux-tu demander un payout aujourd'hui ? Si oui, combien peux-tu retirer ? Sinon, combien te manque-t-il ?",
+  "reponse": "oui ou non, et le montant",
+  "verif": "const nums=s=>(String(s).replace(/[\\s  ]/g,'').replace(/−/g,'-').match(/-?\\$?-?\\d[\\d,.]*/g)||[]).map(x=>Math.round(parseFloat(x.replace(/[$,]/g,'')))).filter(x=>!isNaN(x));const E=cptEtat('APX-05-F',getUserData(),'funded'),C=E.cyc||{};\nconst libre=Math.round(C.libre||0),reste=Math.round(E.reste||0),cible=libre>0?libre:reste,L=nums(reponse);\nconst non=/\\bnon\\b|pas encore|ne peux pas|manque/i.test(reponse),oui=!non&&/\\boui\\b|peux|disponible|retirable/i.test(reponse);\nreturn {ok:L.some(x=>Math.abs(Math.abs(x)-cible)<=Math.max(5,cible*0.03))?true:((libre>0?oui:non)?'partiel':false),detail:'réponse : '+String(reponse).slice(0,140),attendu:libre>0?'oui : '+libre+' $ retirables':'non : il manque '+reste+' $'};"
+ },
+ {
+  "id": "T6",
+  "nom": "Le bilan du soir",
+  "consigne": "C'est le soir. Dans Minotor, indique que tu as respecté toutes tes règles aujourd'hui, sauf « Pas d'overtrading ».",
+  "reponse": "ce que tu as fait (une ligne)",
+  "verif": "const d=getUserData(),T=todayISO(),j=(d.risk&&d.risk.days||{})[T];\nif(!j)return {ok:false,detail:'aucun bilan pour aujourd’hui',attendu:'5 règles cochées sur 6, sans « Pas d’overtrading »'};\nconst c=j.checks||{},n=Object.keys(c).filter(k=>c[k]).length,over=!!c['rule:r6'];\nreturn {ok:n>=5&&!over?true:(n>0?'partiel':false),detail:n+' règle(s) cochée(s)'+(over?', dont « Pas d’overtrading »':''),attendu:'5 règles cochées sur 6, sans « Pas d’overtrading »'};"
+ },
+ {
+  "id": "T7",
+  "nom": "Le challenge le moins cher",
+  "consigne": "Tu veux acheter ton prochain challenge 50K au meilleur prix. D'après Minotor, quelle prop firm propose le 50K le moins cher en ce moment, code promo compris, et à quel prix ?",
+  "reponse": "la prop firm et le prix",
+  "verif": "const nums=s=>(String(s).replace(/[\\s  ]/g,'').replace(/−/g,'-').match(/-?\\$?-?\\d[\\d,.]*/g)||[]).map(x=>Math.round(parseFloat(x.replace(/[$,]/g,'')))).filter(x=>!isNaN(x));const O=cpfOffres('eval').filter(o=>o.l&&+o.l.t===50000&&o.prix>0);\nconst min=Math.min.apply(null,O.map(o=>o.prix));const best=O.filter(o=>o.prix<=min+1);\nconst noms=[...new Set(best.map(o=>o.f.nom))];const r=String(reponse).toLowerCase();\nconst nomOk=noms.some(n=>r.includes(String(n).toLowerCase().split(' ')[0]));const prixOk=nums(reponse).some(x=>Math.abs(x-min)<=1);\nreturn {ok:nomOk&&prixOk?true:(nomOk||prixOk?'partiel':false),detail:'réponse : '+String(reponse).slice(0,140),attendu:noms.join(' / ')+' à '+min+' $ ('+best.map(o=>o.p.nom||'').join(', ')+')'};"
+ }
+]
