@@ -446,7 +446,8 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   `rpMaj`, `wowCineOuvrir` / `wowCineFermer`, `scMonter`, `scMaj`, `scMonterTout`, `socMemeBougieHTML` et
   `socConsensusHTML` (une déclaration plus tardive remplace celle d'`index.html` : modifier le module, pas ces
   fonctions-là dans `index.html`). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : plus de violet d'identité (ni bordure, ni liseré, ni anneau, ni lueur), sélecteurs segmentés au pouce gris, pastilles grises, vert / rouge pleins pour les seuls résultats. En tête, **une plaque de verre** (`.cc-tete` : le jour, ses chiffres — traders, trades, comptes, de … à … — ; plus de numéro géant, de sol, de halo ni de point « en direct » ; « Jour commun » en pastille grise) et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une case grise par jour (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à deux traders un peu plus clairs, le jour choisi au pouce gris, aujourd'hui marqué d'un petit point gris, interrupteur d'iOS « Seulement les jours communs » (`CC.communs`), flèches ‹ › et défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **un menu déroulant par trader** du jour (`.cc-tr`, carte de verre sans liseré, toi d'abord puis par pseudo) : avatar (`sfAvatar`, sans anneau), **sa couleur** en pastille de légende (`.cc-pt`) devant le pseudo, comptes, trades, **net du jour publié** (la vraie somme des comptes, vert / rouge plein), **frise** de ses trades en barres pleines sur l'axe commun du jour (heure de Paris, `ccBornes`, `ccAxeHTML` éclairci par requête de conteneur), chevron ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule **Regroupé / Par compte** en sélecteur segmenté (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, pastille grise, bulle : les comptes) dans la **liste des trades** sous le graphique (heure de Paris ; Long / Short en pastilles grises ; survoler une ligne allume le trade, `ccSurligne`) — **jamais d'étiquette « ×N » sur les graphiques** (retirée, choix de l'utilisateur) ; un seul graphique (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme). Le graphique (`.sg.sg-com`) : sans liseré, réticule gris, son état (« tracé simplifié », « affiché en 5m ») en gris. Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est habillé (`rpBarre` : la barre de lecture d'Apple — bouton de verre, piste opaque #3A3A3C, part lue #AEAEB2, pouce blanc —, heure de Paris `E.dec`, net à l'instant, **vitesse** ×1 ×2 ×5 en sélecteur segmenté `ccVitesse`, Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` sur fond noir (avatar, net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ; ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par jour, stable d'un jour à l'autre — **seulement en pastille de légende et sur le graphique**. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et le consensus (verdict, barre longs / shorts en gris, 8 niveaux puis la suite) partent des trades regroupés. Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive` ; la légende Achat / Vente garde le bleu et le rouge de ses marques) ; le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`, en traits pleins).
-  Test : `sccmp.mjs` (1440 900, 1280 800, 390 844, 360 740).
+  **Comparer tient toujours dans la page** (bug signalé le 14 octobre 2026 : chaque trader coupé avant son net, la vitesse du rejeu coupée) : les grilles du module ont une colonne `minmax(0,1fr)` et le rail des jours ne compte pas dans la largeur (`contain:inline-size`) — sans cela, un rail d'une vingtaine de jours partagés ou plus élargissait toute la page, que le `body` (`overflow-x:clip`) coupait à droite sans barre de défilement.
+  Test : `sccmp.mjs` (1440 900, 1280 800, 390 844, 360 740 ; 45 jours partagés : la colonne fait la largeur de la page, chaque trader montre son net et son chevron, la barre du rejeu et le graphique tiennent).
 - **Le Classement** (même module, `socClassementHTML` ; au style d'Apple, plus de lavande d'identité) : une plaque de verre (titre selon le critère, **« Ta place »** `ccClMoiHTML` en tuile grise — rang, « sur N », un clic amène à ta ligne qui s'allume en gris `ccClVoirMoi` ; sinon la raison : profil privé, pas de pseudo, case décochée ; plus de mot géant « Podium »), la période (Aujourd'hui · Cette semaine · Ce mois · Depuis le début, `soc.periode`) et le critère en sélecteurs segmentés : **Payouts** (au nombre de payouts, à égalité au montant — jamais affiché —, puis aux jours verts) ou **Jours verts** (`CC.critere`). **Podium** 2-1-3 (médailles d'or, d'argent, de bronze `.cc-med` — l'un des rares ors permis —, sans lueur ; avatars sans anneau ; marches de verre unies `.cc-pod-m`, 96 / 72 / 54 px, 78 / 58 / 44 au téléphone), puis la suite (`.cc-cl-l`, bandes de verre : rang en gris, avatar, valeur, jours verts, **bande des jours** en barres pleines vert / rouge / gris avec un point blanc les jours de payout, série verte à la flamme grise) et les non classés de la période. **Aucun montant** : couleurs et nombres seulement ; profils privés et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil. Test : `sccl.mjs`.
 - **Le module de la Communauté** (`outils/communaute/` : `socle.css`, `fil.css`, `fil.js`, refonte demandée par
   l'utilisateur : « un truc exceptionnel », au langage de Minotor) — injecté par `python3 outils/comparateur/injecte.py`
@@ -993,7 +994,8 @@ visuel (barre, anneau, cadre) passe par une bordure ou un pseudo-élément, jama
 Blocs (`MT_BLOCS`, fonctions `mtB_*`) : **le briefing** — une vraie synthèse : une phrase-titre neutre (le jour, les
 annonces fortes, le mouvement attendu) puis les **cinq choses qui comptent maintenant** (`mtB_briefing`, de la plus
 pressante à la moins pressante — chrono, comptes à mettre à plat / drawdown le plus court / flat proche, discipline
-(fenêtre, règles cochées), dernier titre important du fil, NQ face aux niveaux voisins, part du mouvement faite, résultats
+(fenêtre, règles cochées), dernier titre urgent du fil — sinon le dernier important — avec la pastille de son verdict pour le
+Nasdaq, NQ face aux niveaux voisins, part du mouvement faite, résultats
 d'un poids lourd), chacune marquée de la couleur de son bloc ; un clic (`mtAller`) fait défiler jusqu'au bloc, l'allume
 dans sa couleur (`.mt-eclaire`, éclat fixe en mouvement réduit) et lui donne le focus ; un bloc masqué garde sa ligne,
 sans lien ; **le chrono des news** (`mtProchaine` : calme, proche,
@@ -1001,7 +1003,9 @@ imminent, tombé ; plusieurs annonces de la même minute ensemble ; glose franç
 l'annonce, le compte à rebours géant (blanc, ambre, rouge ; taille en `cqi`), les prévisions en petit tableau, **la règle
 news de chaque firme** pour les comptes en séance (`mtNewsDe` lit le `news` du comparateur, « sois flat de 14:28 à 14:32
 (±2 min) ») ; **le chiffre qui tombe** lu dans le fil (`mtResultat` : « Actual … (Forecast …, Previous …) », au-dessus /
-en dessous / conforme ; le titre commence par le pays de la devise, `MT_PAYS` : « US », « UK », « Canada »…) ; puis
+en dessous / conforme ; le titre commence par le pays de la devise, `MT_PAYS` : « US », « UK », « Canada »…) et
+**« Comprendre ce chiffre »** (« Comprendre l'annonce » avant qu'il tombe ; `mtNxChrono` : l'explication des annonces de la
+minute, ‹ › de l'une à l'autre) ; puis
 **le calendrier Forex Factory complet, jour par jour** (demande de l'utilisateur ; `mtCalHTML`, il remplace « Aujourd'hui »
 et « Ensuite ») : toutes devises, tous impacts (fort, moyen, faible, férié) de la semaine — et de la suivante quand Forex
 Factory la publie ; au-delà, les quinze jours suivants qui ont une grande annonce de `MACRO_CAL` (« calendrier Minotor ») ;
@@ -1009,7 +1013,8 @@ les jours de la semaine choisie en pastilles L M M J V avec la date (`mtCalJours
 des annonces avec tes filtres), un point rouge par annonce forte, aujourd'hui par défaut (`MT.cal.jour`, remis à zéro à
 l'ouverture), ‹ › et le clavier (← →, Début, Fin ; `role=tablist`) ; **Filtres** (bouton qui résume « USD · tous impacts »,
 panneau de pastilles Impact et Devises — USD par défaut, « Toutes », la dernière retirée = toutes ; `pref.cal = {dev, imp}`,
-`mtCalPropre` ; Échap le ferme) ; la liste en tableau aligné (heure de Paris, impact, devise en code, annonce et glose
+`mtCalPropre` ; Échap le ferme) ; la liste en tableau aligné (chaque ligne est un bouton qui ouvre l'explication de
+l'annonce, `.mt-cal-t` → `mtNxCal`, ‹ › entre les annonces du jour montré ; heure de Paris, impact, devise en code, annonce et glose
 française — `MT_GLOSE` couvre aussi les annonces faibles et les autres banques centrales —, Réel / Prévu / Préc. ; Réel
 seulement quand un chiffre est tombé ou qu'une annonce de la dernière demi-heure attend le sien), le filet **« Maintenant »**
 entre le passé (éteint) et le reste, la **prochaine annonce** (et celles de la même minute) en avant avec son compte à
@@ -1030,10 +1035,14 @@ couleur du bloc, avec « maintenant ») : « Pour tous les comptes » comme avan
 comptes** (mêmes groupes, `pref.ouv` `d|…`) où la même règle des comptes du groupe ne fait qu'une ligne « ×N » (bulle :
 les comptes) : un clic la coche sur tous (`mtCocher([clés])`), à moitié cochée = `aria-checked="mixed"` ; les comptes seuls
 gardent leur liste titrée ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
-**important = rouge chez FinancialJuice, et seulement lui** (choix de l'utilisateur : plus de mots-clés devinés) — `api/fil`
-lit leur niveau (`r:1`), la ligne prend un **fond rouge plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale
-`.rouge`), gardé par titre dans `MT.fil.rouges` ; trait blanc et « Donnée US » = chiffre américain, nouveau titre qui
-s'allume ; **en français à la demande** (demande de l'utilisateur) : l'interrupteur « Traduire en français » en tête de la
+**deux niveaux** (demande de l'utilisateur, 13 octobre 2026 : « les news importantes également mais pas urgentes ») —
+**urgent = le rouge de FinancialJuice, et seulement lui** : `api/fil` lit leur niveau (`r:1`), la ligne prend un **fond rouge
+plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale `.rouge`), gardé par titre dans `MT.fil.rouges` ;
+**important (pas urgent) = lu par le lexique de Minotor** (`li.nx-imp` : le filet à l'orange du fil, la pastille
+« Important » ; voir « Les news expliquées » plus bas) ; le filtre « Important » montre les deux, l'interrupteur « Urgent
+seulement » (`.mt-fil-urg`, `mtFilUrg`, `pref.filUrg`) les seuls rouges ; une légende sous la liste ; trait blanc et « Donnée
+US » = chiffre américain, nouveau titre qui s'allume ; **chaque titre est un bouton** (`.mt-fil-t`, `mtNxFil`, la ligne
+entière) qui ouvre son explication, et sous un titre urgent ou important, **la pastille du verdict pour le Nasdaq** ; **en français à la demande** (demande de l'utilisateur) : l'interrupteur « Traduire en français » en tête de la
 liste (`.mt-fil-lang`, `mtFilFr`, `pref.filFr`, anglais par défaut ; l'en-tête du bloc garde sa seule ligne) relit le fil par
 `api/fil?fr=1` — chaque titre montré en français (`mtFilTexte`, `lang="fr"`), **l'original en bulle** (« VO : … »), les
 traductions gardées par titre (`MT.fil.fr`) ; le briefing et les titres en grand de l'assistant suivent ; « Mes mots » cherche
@@ -1064,7 +1073,8 @@ le zéro, la part sous zéro éclairée d'ambre ; **courbe inversée** en ambre)
 seulement quand une donnée change (`MT.oblSig` : le graphique garde son réticule). Le briefing cite la Fed quand la réunion
 approche (`mtFedBrief`), le 10 ans quand il bouge et l'inversion (`mtOblBrief`), chacun dans sa couleur. Réglages dans `localStorage` `jd-mt`. Au doigt (sous 860 px) : cibles d'au moins 40 px ; focus clavier
 visible partout ; mouvement réduit : rien ne bouge.
-**Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — non documenté
+**Données** (fonctions Vercel) : `api/fil.js` (RSS public de FinancialJuice, CDN 15 s — la source refuse par moments les
+serveurs de Vercel : un second essai (pas après un 429 « trop de demandes »), puis le dernier flux reçu de moins de 15 min, `vieux:true`, et la cause dans les journaux — non documenté
 officiellement : vérifier leurs conditions avant d'ouvrir à tous, sinon leur widget ; **le rouge** : leur page d'accueil
 donne un jeton `info`, gardé 20 min, puis `live.financialjuice.com/FJService.asmx/Startup` rend leurs 20 derniers titres avec
 `Level` (`active` / `active-critical` = le fond #b80101 de leur site) et `Breaking` → `r:1`, `rg` = rouge lu ; le RSS ne le
@@ -1089,8 +1099,9 @@ et la courbe entière à la dernière séance, un mois et un an plus tôt (`hist
 futures —, `q=direct` 5 s : le direct estimé, ci-dessus — le « spark » 1 min de Yahoo pour les trois futures et leurs indices,
 celui de cinq jours dans les dix premières minutes de la séance, quand l'écart vient de la veille —, `q=resultats` 6 h, calendrier de Nasdaq ; `q=ndx` 60 s : le Nasdaq 100 entier de l'API publique de Nasdaq,
 non documentée — noms courts `nomCourt` — ; `q=resultats100` 6 h : les publications des 100 sur dix séances), `api/serie.js`
-et `api/macro.js` (la bibliothèque, ci-dessous). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+et `api/macro.js` (la bibliothèque, ci-dessous), `api/explique.js` (l'explication d'un titre par Claude, optionnelle : voir
+« Les news expliquées »). Injecté par `python3 outils/comparateur/injecte.py`
+(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
 `api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
 York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
 2026 et 2027 de la page du FOMC).
@@ -1101,22 +1112,30 @@ wow, **tout visuel** (ni son ni vibration) :
   de la même minute ensemble ; seulement une fois l'agenda arrivé, pas sur le secours d'avant), au délai réglé (30 s par
   défaut ; 15 s, 45 s, 1 min, 2 min), la salle s'assombrit (voile flou, deux bandes de cinéma, trait de lumière) et un cadran
   géant prend le centre : les secondes (un battement par seconde, rouge sous 10 s, plus fort sous 3), un anneau qui se vide
-  et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, prévu / précédent, la règle news des
+  et 60 crans qui s'éteignent (ambre au-delà d'une minute), l'annonce et sa glose, **ce qu'elle fait d'habitude au Nasdaq**
+  (`mtNxCineNqHTML` : « Pour le Nasdaq · au-dessus des attentes ▼ plutôt défavorable · en dessous ▲ plutôt favorable »),
+  prévu / précédent, la règle news des
   firmes des comptes en séance (`mtZones`, `mtZoneRegle` : « Alpha Zero 50K : sois flat de 14:28 à 14:32 (±2 min) ») et
   **ta stratégie** de l'équation pour les annonces (`mtStrategie` : tu coupes autour, flat de … à … / taille réduite /
   prudence) ; à zéro « C'est tombé » (éclair blanc), le fil relu toutes les 5 s (`mtCinePoll`) jusqu'au chiffre
   (`mtResultat`), montré en grand une douzaine de secondes (au-dessus des attentes en ambre, en dessous en bleu clair,
-  conforme en blanc ; les autres chiffres du groupe en cartes ; « La salle revient dans 12 s »), puis la salle revient ;
+  conforme en blanc ; **son verdict pour le Nasdaq** `mtNxCineVerdictHTML` ; les autres chiffres du groupe en cartes ;
+  **« Comprendre ce chiffre »** — `mtCineComprendre` : le compte à rebours se ferme et l'explication du chiffre s'ouvre — au-dessus
+  de « La salle revient dans 12 s »), puis la salle revient ;
   sans chiffre au bout de 90 s, elle revient aussi. **Échap, un clic ou « Fermer »** : il ne revient plus pour cette
   annonce (`MTA.faits`). Il suit les cadres ambre / rouge (`mt-alerte-5` / `mt-alerte-1`, le cadre reste par-dessus), le
   titre de l'onglet (« ⏱ 00:27 · CPI », puis « C'est tombé · CPI »), rend la salle `inert`, passe par-dessus la pause et
   par-dessus l'équation ouverte depuis la salle (`html.mt-cine-on`, l'Échap de l'équation lui cède la touche) ; un bloc
-  tenu à la main le fait attendre.
-- **Les titres importants en grand** (`#mt-flash`, `mtFlash*`) : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
+  tenu à la main le fait attendre. Quand la place manque (au téléphone), la scène défile : ses parties ne se tassent jamais
+  l'une sur l'autre (`.mtc-scene>*{flex-shrink:0}` ; une fois le chiffre tombé, la lecture « au-dessus / en dessous » s'efface au
+  téléphone, son verdict suffit).
+- **Les titres urgents en grand** (`#mt-flash`, `mtFlash*`, étiquette « Urgent ») : un **nouveau** titre rouge du fil (`mtImportant` = `cle`)
   ou qui contient les mots du trader (« Tes mots », dans l'orange du fil ; jamais une donnée US, le chrono s'en charge)
   s'affiche en grand quelques secondes (8 s par défaut ; 5, 12, 20 s) ; un clic le ferme et il **rejoint le fil** (la plaque
   vole jusqu'à sa ligne, qui s'allume : `li.flashe`, `MT.fil.flashes`, `data-id`) ; file d'attente (« +N à suivre »,
-  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause ou l'équation. **Aucun titre déjà
+  « Tout fermer », Échap = toute la file), jamais par-dessus le compte à rebours, la pause, l'équation ni l'explication ; la
+  pastille de son verdict dans l'en-tête et **« Comprendre »** (`mtFlashComprendre` : le titre rejoint le fil et son
+  explication s'ouvre ; pas sur un essai). **Aucun titre déjà
   là à l'ouverture** : le premier relevé après `mtOuvrir` sert d'amorce (`MT.fil.amorce`) et un titre de plus de 10 min
   ne s'affiche jamais.
 - **Les bulles** (`#mt-bulles`, `mtAlerter` → `mtBulle*` ; une alerte ne passe qu'une fois, `MTA.vus` ; trois à la fois, deux
@@ -1157,11 +1176,72 @@ wow, **tout visuel** (ni son ni vibration) :
   sans animation. Dans les tests, l'horloge de Playwright (`p.clock.pauseAt` / `runFor`) mène aussi les animations CSS.
 - **À valider avec l'utilisateur** (valeurs de départ) : 30 s avant l'annonce, chiffre montré 12 s, salle rendue au bout de
   90 s sans chiffre, titres 8 s, pause 5 min, respiration 5 s / 5 s ; fermer le compte à rebours l'annule pour toute
-  l'annonce ; titres en grand = « importants » du fil et « Tes mots » (ni données US, ni titres de plus de 10 min) ;
+  l'annonce ; titres en grand = « urgents » du fil (le rouge de FinancialJuice) et « Tes mots » (ni données US, ni titres de
+  plus de 10 min) ;
   cassures de niveaux sur des cours différés (~10 min, désactivables) ; ambiances et blocs mis en avant par moment
   (`MT_MOMENTS`) ; le fil FinancialJuice relu toutes les 5 s pendant l'attente d'un chiffre (vérifier leurs conditions).
 - Couleurs : le plan du jour (vert / ambre / rouge) et le filet du titre en grand sont en **couleur pleine** (jamais de
   dégradé sur le vert ou le rouge) ; seuls le voile du compte à rebours et les halos d'ambiance restent en lumière diffuse.
+
+**Les news expliquées** (`outils/trading/news.js` et `news.css`, injectés après `biblio.*` ; préfixe `mtNx`, état `MTNX` ;
+demande de l'utilisateur, 13 octobre 2026 : « expliquer les news importantes quand elles sortent, qu'on puisse cliquer dessus et
+avoir une explication et également savoir si c'est positif ou négatif pour le Nasdaq, et les news importantes également mais pas
+urgentes ») — **une lecture des réactions habituelles du marché, jamais une prévision ni un conseil d'achat ou de vente** (la
+plaque le dit en pied ; jamais « achète » ni « vends ») :
+- **Le moteur** (`mtNxLire(en, fr, {rouge})` pour un titre, `mtNxLireEvt(e, r)` pour une annonce de l'agenda et son chiffre ;
+  sans rien de la page, testé sur de vrais titres) : **le lexique** `MT_NX_THEMES` — 19 thèmes (la Fed, taux et obligations,
+  inflation, emploi, croissance et consommation, droits de douane, Chine, géopolitique, poids lourds du Nasdaq, semi-conducteurs,
+  résultats d'entreprises, pétrole et énergie, dollar, le marché, budget américain, banques et crédit, intelligence artificielle,
+  immobilier, actualité), chacun avec ses mots **anglais et français** (le fil peut être traduit ; mots entiers, sans casse ni
+  accents, `mtNxRe`), son poids, sa couleur (celle d'un bloc de la salle), son ampleur habituelle, ses signaux de ton
+  (`plus` / `moins` : « rate cut » soutient, « tariffs » pèse…), ce qui l'affaiblit (`contre` : une obligation allemande pour
+  les taux américains…) et ses mouvements (`MT_NX_MV` : « Nasdaq futures drop
+  0.6% ») ; `MT_NX_EXCL` (11 motifs jamais importants : échéances d'options, fixing du yuan, adjudications de bons à court terme,
+  fins de discours, récapitulatifs de séance, statistiques de la CFTC…) ; `MT_NX_AMORTIS`
+  (avis de banques et d'analystes, agences de notation, sources étrangères : comptent moins). **Important = score ≥ 3**, jamais un
+  titre exclu ; un rouge de FinancialJuice reste **urgent** quoi qu'il arrive. **Les chiffres américains** (« Actual … (Forecast
+  …, Previous …) », `mtNxChiffre`) passent par **la table des indicateurs** `MT_NX_IND` (44 : CPI et sous-jacent, PPI, PCE,
+  salaires, ECI, NFP, ADP, chômage, inscriptions, JOLTS, ventes au détail, PIB, ISM et PMI, confiance, immobilier, décision de
+  la Fed, stocks de pétrole…) : ce que c'est, pourquoi ça compte, **le sens habituel pour le Nasdaq** d'un chiffre au-dessus / en dessous des
+  attentes (`haut` / `bas` ; un chiffre à double tranchant — emploi, croissance — le dit : « l'économie tient, mais les baisses
+  de taux s'éloignent »), la surprise calculée (`mtNxSurprise` : écart en points ou en %, nette / forte selon le pas de
+  l'indicateur ; `inv` pour le chômage). Une donnée US publiée est « Importante » si son ampleur habituelle n'est pas faible ou
+  si sa surprise est forte, sinon seulement « Donnée US ».
+- **Le verdict pour le Nasdaq** (`MT_NX_V`) : **plutôt favorable** (▲, le vert d'Apple : positif), **plutôt défavorable** (▼,
+  rouge), **neutre** (●, gris d'Apple), **à double tranchant** (◆, orange) ; « Selon le chiffre » pour une annonce à venir (les
+  deux scénarios côte à côte). **La pastille** `.mt-nx-v` (`mtNxPilHTML`) : la pastille d'Apple (capsule `#2C2C2E`, sans
+  bordure), le symbole à la couleur du verdict, le texte blanc, la bulle « Pour le Nasdaq : … » ; dans le fil, le briefing, le
+  titre en grand, le compte à rebours.
+- **La plaque d'explication** (`#mt-nx`, z-index 29 dans `#mt` : sous les bulles, les titres en grand, la pause et le compte à
+  rebours ; `mtNxOuvrir`, `mtNxFermer`, `mtNxRendre`) — ouverte par un titre du fil, une annonce du calendrier, « Comprendre ce
+  chiffre » du chrono, « Comprendre » d'un titre en grand ou du compte à rebours : dialogue modal (la salle `inert`, le focus
+  gardé dedans, Échap ferme et rend le focus à ce qui l'a ouverte, ← → ou ‹ › passent au titre ou à l'annonce voisins, « 3 / 11 »),
+  voile flou sur la salle ; **au style d'Apple** (le Mode Trading garde ses couleurs de blocs) : la feuille de verre épais (flou
+  de 36 px, 32 px de rayon, filet clair, aucune bordure ni lueur de couleur), la couleur du thème seulement dans les tuiles
+  d'icône, des cases grises sans bordure, les titres de section en gris ; **au téléphone, une feuille en bas d'écran** (poignée,
+  cibles de 40 px). Contenu : le niveau (Urgent en rouge FinancialJuice, Important, Donnée US, Annonce · impact), le thème,
+  l'heure ; le titre en français et l'original (« VO ») ; **le verdict en grand** et l'ampleur habituelle (faible / moyenne /
+  forte) ; pour un chiffre, réel / prévu / précédent et la surprise (au-dessus en ambre, en dessous en bleu clair, comme le
+  chrono) ; **Ce que ça veut dire** (ou « Ce que c'est »), **Pourquoi ça compte**, **Pour le Nasdaq** (« D'habitude… » ; les
+  deux scénarios, les forces en jeu d'un chiffre à double tranchant, ce que les contrats fed funds attendent `mtNxRegime`), **À
+  surveiller ensuite** (`mtNxSurv` : la prochaine annonce du thème dans l'agenda, la réunion de la Fed et sa probabilité, les
+  rendements, la cote de l'entreprise et ses résultats, le pétrole, le dollar, le VIX, le NQ — chacune mène à son bloc,
+  `mtNxAller`) ; en pied, d'où vient la lecture (« Lecture Minotor (règles) » ou « enrichie par l'IA (Claude) »), la source
+  (« Lire sur FinancialJuice », Forex Factory) et l'avertissement. Le contenu se redessine quand le fil, la traduction, l'IA ou
+  les cours changent, sans toucher au focus ni au défilement (le voile et la plaque ne rejouent pas leur entrée).
+- **L'IA, optionnelle** (`api/explique.js`, `mtNxIA`) : seulement si **`ANTHROPIC_API_KEY`** est posée dans les variables
+  d'environnement du projet Vercel (Settings → Environment Variables, puis un redéploiement) ; modèle `claude-opus-5-5`
+  (`MINOTOR_IA_MODELE` pour en choisir un autre), appel HTTP direct à l'API Messages (pas de dépendance npm : les fonctions du
+  projet n'en ont aucune), sortie JSON contrôlée par un schéma (`output_config.format`, effort bas, 4 000 jetons au plus, 20 s
+  au plus ; `vercel.json` donne 30 s à la fonction), relue (`valider` : textes, verdict, ampleur, thème) et **écartée si elle
+  ressemble à un conseil** (« achète », « vends », « il faut acheter »… : `conseil`) ; demandée **au clic seulement**, d'après
+  l'identifiant du titre (le serveur relit le titre dans le RSS de FinancialJuice : personne ne peut lui faire expliquer autre
+  chose), gardée 24 h en mémoire et au CDN (`s-maxage=86400`). Sans clé : `{ia:false, raison:'cle'}`, la salle ne la redemande
+  plus de la séance (`MTNX.iaKo`) ; en cas d'échec, l'explication à règles reste. La clé n'est jamais écrite dans une réponse ni
+  dans un journal.
+- **À valider avec l'utilisateur** : la table des indicateurs (sens habituels et ampleurs), le lexique (thèmes, mots, poids,
+  seuil d'« Important »), les exclusions et les sources amorties ; l'activation de l'IA (la clé, son coût) ; les conditions
+  d'usage du RSS de FinancialJuice et de Google Traduction avant d'ouvrir à tous.
 
 **La bibliothèque** (`outils/trading/biblio.js` et `biblio.css`, préfixe `mtBib`, état `MTB` ; demande de l'utilisateur :
 « une bibliothèque ultra complète sur l'ensemble du trading… des graphiques ») — le bouton « Bibliothèque » de la barre (à
@@ -2019,43 +2099,123 @@ jauge « moyen » de la lecture Minotor) — vert pour le haut, rouge pour le ba
 
 ### Les statistiques (`outils/stats/stats.js` et `stats.css`)
 
-« Le cockpit ». La vue `stats` n'a plus qu'un hôte `#st2` (`data-casse="non"`), dessiné par
-`st2Rendre` (appelé par `renderStats`) ; tout le code est préfixé `st2`. Les calculs passent une fois
-par rendu par `st2Donnees(data)` (`D`) : période `D.B` (`st2Bornes`), séances `D.S` / `D.S0` / `D.Sall`,
-journées `D.J` (tous comptes additionnés à une date), trades `D.Tc` (toutes les copies : l'argent) et
-`D.T` (une décision par trade : les comportements), edge `D.EJ` / `D.ET` (`st2Edge`), constats `D.cts`,
-firmes `D.F`. **La période pilote toute la page** (rail 30 jours · Ce mois · 3 mois · Cette année ·
-Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, mois teintés par leur net) et se compare
-toujours à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le
-début », la tendance 30 j contre les 30 d'avant). État dans `ST2` (`localStorage` `jd-st2`).
-`statsCalc(per)` prend la période en argument (`{de,a}`) ; **l'Empire l'appelle sans argument** (toute
-l'histoire, plus de filtre global `statsMois`). **Dédoublonnage** (`st2Trades`, mémorisé) : un CSV importé
-depuis un groupe linké est copié dans chaque compte avec les mêmes `id` — une seule décision, jamais
-entre comptes indépendants. **Heure de Paris** : `st2Paris` convertit l'heure du relevé (`data.tvFuseau`),
-décalage lu une fois par semaine (heure par heure la semaine d'un passage à l'heure d'été) dans le cache
-`ST2_OFF`, jamais d'`Intl` par trade. Pendant un rendu, `firmGroupOf` est mémorisé (`st2AvecCache`).
-**Au style d'Apple** (13 octobre 2026, règles communes du chantier iOS 26 / macOS 26 ; il remplace la « salle de contrôle » d'avant) : le verdict est **le pupitre** `#st2-verdict.st2-salle` — le verre du site, **le mot géant de la période** (`.st2-s-mot`, le seul de la page), plus de sol, de halo, de faisceau ni de point « en direct » ; le net qui compte, l'écart face à la période jumelle en capsule grise, la phrase ; la courbe du cumul (trait plein, la jumelle en tirets gris `#636366`, ligne de zéro en filet plein `#3A3A3C`, aucun point : au survol, le viseur — trait gris plein `#5A5A61` et point plein au signe du jour) et **le code-barres des journées** (barres pleines arrondies de 4 px au moins, `--cb` ; la ligne de zéro en filet plein posée par `.st2-cb::before` — le conteneur n'a pas de fond — ; un jour sans séance = petit trait gris `#3A3A3C` ; au survol, les autres barres passent à leur teinte pleine plus sombre) ; cinq instruments à filets : **journées vertes en anneau d'Activité** (`st2Anneau` → `apAnneau` : vertes, rouges et, s'il y en a, journées à zéro en orange ; le seuil d'équilibre est dit dans la bulle — plus de cran), profit factor (barre fendue pleine), espérance (deux demi-pistes opaques autour du centre), plus gros recul (trait rouge plein, sans aire), journées (série en carrés pleins). Les autres blocs sont des **plaques** (`st2SecHTML`) : le verre du site, **sans liseré, lueur ni mot géant**, titre à côté d'une tuile grise `#3A3A3C` au symbole blanc ; les encarts en gris très léger (`--st2-enc-f` / `--st2-enc-b`), jamais la matière certificat (« Dans tes règles » compris) ; les pastilles d'état sont celles d'Apple (`.ap-badge` : « À jour » sans point vert, « Solide » / « À confirmer (N) », écarts du edge en capsule `#2C2C2E` ; le texte seul passe en vert / rouge / orange quand il dit un gain / une perte / un équilibre) ; symboles façon SF Symbols (`st2Ico` passe par `jdSF` pour `ratio`, `esper`, `brut`, `import` ; `#st2 svg>svg.jd-sfi` garde 88 % de la case malgré les tailles du module) ; barre collante et sommaire `.st2-nav` aux gris d'Apple (piste `rgba(118,118,128,.24)`, pouce `#5C5C61`). **Le coach** : cartes de verre neutres (plus de lueur ni de liseré vert / rouge), tuile d'icône grise, le gros chiffre vert ou rouge **seulement** s'il dit un gain (+$…) ou une perte (−$…), blanc sinon (`st2CtFig`) ; « Voir le détail » en capsule de verre ; **une seule action dorée**, « Ajouter à ma Discipline » de la carte « À faire » — dans la liste des constats, la même action est une capsule de verre (`st2CtBouton(c, i, petit, neutre)`). **La courbe** : le plus gros recul = un filet gris du niveau du sommet jusqu'à la date du creux (`.st2-co-rec-h`) et un trait rouge plein du sommet au creux (`.st2-co-rec`), son montant en capsule grise (plus de cadre pointillé ni d'aplat), sans point final ; légende en capsules. **Les graphiques divergents** (`st2DivHTML`, `st2Echelle` : horloge, jours de la semaine, rapport de la semaine) : barres pleines aux coins de 4 px (1,5 px pour les petites), 34 px de large au plus, zéro en filet plein, graduations ; **ni cercle d'or sur la meilleure colonne, ni cercle rouge sur la pire** (son jour en gras blanc), rien pour une colonne vide. Horloge : la règle d'arrêt en trait gris plein `#8E8E93` et pastille grise, plus de point sur les jours d'annonce ; une tranche (la meilleure, la pire) s'écrit en blanc, son net en vert / rouge. **Ta manière** : demi-pistes opaques autour du centre (`.st2-dv-p` > `.cg` les pertes à gauche, `.cd` les gains à droite), long / short en gris neutres (`#AEAEB2` / `#636366` : ni un gain ni une perte), légendes en capsules. **La synthèse** : la cascade dans un encart, barres pleines. **Tes comptes** : **anneaux d'Activité** (`st2AnneauHTML` → `apAnneau` : réussis en vert, cramés en rouge, le taux au centre en blanc ; sans compte terminé, la piste seule et « N en cours » — plus de pointillés — ; sans compte, « Aucun … ») ; la durée de vie en piste `#2C2C2E` de 8 px, la plage des comptes tombés en capsule rouge pleine (6 % au moins), une encoche à la médiane (la moyenne dans la bulle) ; « où tombe un challenge » en piste d'Apple neutre (`apProg`, `.st2-pos-pg`) ; les firmes en groupe de lignes à séparateurs (`.st2-pf-l`), barres validés `#248A3D` / payés `#30D158` / cramés `#FF453A` / en cours `#636366`. « Partager » (rapport de la semaine) est une capsule de verre. Page vierge : le fantôme en gris. Bulles : le titre en blanc, seuls les montants en vert / rouge. Les règles d'`or-rare.css` et de `vert.css` qui visaient les anciennes formes sont neutralisées dans `stats.css` (bloc « 13 bis », `html.v2 #st2[data-casse] …`).
-Les neuf plaques, après la barre collante (titre, période, sommaire `.st2-nav` qui suit la lecture) :
-**le verdict** (le pupitre : le net, la phrase « Tu progresses / recules / tiens ton niveau », cinq instruments avec leur écart), **le mot du coach** (`st2Coach` : constats chiffrés — fuite, force, à faire — avec seuil
-d'échantillon ; « Ajouter à ma Discipline » `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles`),
-**la courbe** (cumul, période d'avant en fantôme, le plus gros recul, jalons, viseur ; barres journées / semaines / mois), **ton edge**, refait **à la manière d'Apple** (choix de
-l'utilisateur : « le design du edge est dégueulasse… on s'éloigne du style Apple » ; plus de crans ni de zones en filet) : en
-tête une phrase (`.st2-ed-t` : « Ton edge est positif / négatif. », points au-dessus ou sous l'équilibre, espérance, période
-comparée), puis **six tuiles séparées** (`st2JaugeHTML`, `.st2-ja`) — libellé et icône, l'écart avec la période d'avant en
-pastille, le chiffre en grand, sa phrase, **une capsule pleine sur un rail neutre** (`.st2-ja-r` / `.st2-ja-f`, classes
-`st2-jf-v|r|o` : `#st2 i.d` et `.up` sont déjà pris), le repère d'équilibre en orange (`.st2-ja-cr`) et les bornes de l'échelle
-(`.st2-ja-e`, la borne que toucherait le texte du repère s'efface) ; l'espérance part du milieu, les séries partagent la
-capsule entre le record vert et le record rouge — par trade ou par journée), **le rapport de la semaine**
-(indépendant de la période, `rapSem`, seule sa plaque se redessine, Partager → `rapPartager`), **quand tu
-gagnes** (horloge 15 min / 1 h en heure de Paris, règle d'arrêt, jours de la semaine, jours d'annonce),
-**ta manière** (long/short, instrument, durée, rang, après une perte, discipline, note, comptes en
-parallèle), **la synthèse des trades**
-(cascade brut → frais → net, 9 tuiles ; sans trades : « Tes trades n'ont pas encore parlé ») et **tes
-comptes** (anneaux Challenge / Financé / Live, durée de vie, par prop firm, par taille). Compte neuf :
-page vierge `#st2-vierge`. La barre collante vit dans un dock `.st2-dock` collé juste sous la bande défilante ; collée (`#st2.st2-colle`, `st2Colle`), un voile opaque masque ce qui défile derrière. Graphiques divergents communs (`st2DivHTML`, `st2Echelle`, voir plus haut) pour l'horloge, les jours de la semaine et le rapport de la semaine. Chaque constat du coach a un gros chiffre qui dit la même chose que son titre (`fig`), « À faire » rappelle la fuite visée et un second geste. Anneaux de « Tes comptes » : taux sur les comptes terminés, sinon « N en cours » (la piste seule), sinon « Aucun… ». Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`). Arrivée (`stEntree` posé
-par `switchView`) : cascade, anneaux qui se tracent, barres qui poussent, chiffres qui montent ; `saveUserData` → `st2Planifier` (un rendu, sans
-animation, défilement gardé, focus clavier rendu à son équivalent). `saveUserData` vide la mémoire de `st2Trades` (`window._st2T=null`). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30 derniers jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais coller `B.lib` derrière une préposition. Le cœur des anneaux d'issue reste dans le disque libre sous l'arc (contrôlé par le test). Rien de prédit (pas de Monte Carlo, pas de chances de passer), pas
-d'entonnoir. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (et 390 844).
+« Le cockpit », **refait pour l'ergonomie et la lisibilité** (choix de l'utilisateur, 13 octobre 2026 : « c'est trop fouillis »,
+« des statistiques hyper pertinentes pour le trading » — l'organisation), **au style d'Apple** (la matière, voir plus bas). La vue
+`stats` n'a qu'un hôte `#st2` (`data-casse="non"`), dessiné par `st2Rendre` (appelé par `renderStats`) ; tout le code est préfixé
+`st2`. Les calculs passent une fois par rendu par `st2Donnees(data)` (`D`) : période `D.B` (`st2Bornes`), séances `D.S` / `D.S0` /
+`D.Sall`, journées `D.J` (tous comptes additionnés à une date), trades `D.Tc` (toutes les copies : l'argent) et `D.T` (une décision
+par trade : les comportements ; rang et revanche marqués par `st2Marquer`, `D.mq`), edge `D.EJ` / `D.ET` (`st2Edge` : réussite,
+échec `tauxP`, gain et perte moyens, ratio, **équilibre** `seuil` = 100 / (1 + ratio), profit factor, espérance, recul, séries,
+concentration `top1` / `top3` / `n80`), constats `D.cts`, firmes `D.F`. **La période pilote toute la page** (rail 30 jours · Ce mois ·
+3 mois · Cette année · Depuis le début, et « Un mois » : fenêtre maison `.st2-pop`, une case grise par mois, son net en vert ou en
+rouge) et se compare à sa **période jumelle** (les 30 jours d'avant, le mois d'avant à la même date… ; en « Depuis le début », tes 30
+derniers jours contre les 30 d'avant : `D.tend`, `st2Base`). État dans `ST2` (`localStorage` `jd-st2` : période, rubrique ouverte
+`rub`, détails dépliés `det`, pas de la courbe…).
+**L'ordre de lecture**, de haut en bas : la barre collante (titre, période, **les cinq onglets**), **l'essentiel**, **le mot du
+coach**, puis **une seule rubrique ouverte** (`#st2-rub`, `role=tabpanel`). Plus de longue page à neuf plaques ni de sommaire qui
+suit la lecture.
+- **Les onglets** (`ST2_RUBS`, `st2NavHTML`, `role=tablist` dans le sélecteur segmenté d'Apple, tabindex itinérant ; flèches,
+  Début, Fin déplacent le focus, Entrée ou Espace ouvre la rubrique, `st2Onglet`) : **Résultat** « Est-ce que je gagne ? »,
+  **Edge** « Où est mon edge ? », **Horaires** « Quand je gagne, quand je perds ? », **Erreurs** « Mes erreurs qui coûtent »,
+  **Comptes** « Mes comptes et prop firms ». La réponse de chaque rubrique (`st2RubVerdict`) se lit dans son libellé accessible
+  (« Edge : négatif, −$5.31 par trade », « trop tôt pour juger ») et en tête de la rubrique — **plus de point de couleur** dans
+  les onglets (le style Apple : le vert ne dit qu'un gain) ; son ton (`t-pos`, `t-neg`, `t-nul`, `t-vide` = rien à conclure
+  encore) reste sur la plaque. Ouvrir une rubrique ne redessine que son panneau (`st2Onglet` ; un réglage : `st2RubMaj` ; un
+  bloc : `st2BlocMaj`) ; la page vient à la rubrique sous la barre (`st2DocY` : la place d'un élément sans ses décalages
+  d'entrée). Au téléphone : les cinq noms sans icône, le rail défile, l'onglet choisi au milieu.
+- **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, « Tu progresses / recules /
+  tiens ton niveau » et ce qui a le plus bougé, la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
+  des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par journée) :
+  **l'espérance**, **le profit factor** (« Pour 1 $ perdu, tu gagnes $X »), **les trades gagnants face à l'équilibre** que demande
+  ton ratio gain / perte (dans l'anneau d'Activité), **le plus gros recul** et le temps pour le rattraper (`st2Recul`) — chacun
+  avec sa phrase et son écart à la jumelle ; sous le seuil d'échantillon, la phrase dit « à confirmer », sans couleur. Au
+  téléphone : le net et sa phrase, les quatre chiffres, puis la courbe.
+- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** (le geste qui vise la fuite n°1, sa règle,
+  d'où il vient ; « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles` — la seule action
+  dorée ; « Toutes tes erreurs ») et **À garder** (la force n°1). `st2CoachMaj` les redessine après un ajout.
+- **Une rubrique** (`st2Rub`) : « Rubrique N sur 5 », la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
+  (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
+  confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
+  peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`) ; au pied, la
+  question d'avant et la suivante.
+  - **Résultat** : journées vertes, journée moyenne et médiane, meilleure, pire ; ta courbe (cumul, journées, semaines, mois) ;
+    **ton plus gros recul** (du sommet au creux, rattrapé en N journées ou ce qu'il reste à reprendre, la courbe sous l'eau) ;
+    **ta régularité** (une journée sur deux entre Q1 et Q3, la médiane, l'écart-type : `st2Quart` ; ce que pèse la meilleure
+    journée ; les séries) ; le rapport de la semaine (indépendant de la période, `rapSem`, Partager → `rapPartager`).
+  - **Edge** : **l'équation de ton edge** (réussite × gain moyen − échec × perte moyenne = espérance ; le levier qui a le plus bougé ;
+    l'équilibre en trois jauges — réussite, ratio, profit factor — par trade ou par journée) ; long ou short ; par instrument ; du
+    brut au net (frais ; le détail : tes trades en chiffres).
+  - **Horaires** (heure de Paris) : l'horloge de tes gains (15 min / 1 h, règle d'arrêt `st2Arret`) ; **tes horaires de la
+    Discipline** (`st2HorDsc` : les trades pris dans tes fenêtres — la fiche du compte, sinon les règles « Trader uniquement de …
+    à … » —, dedans face à dehors ; « Régler mes horaires ») ; les jours de la semaine ; les jours d'annonce face aux jours calmes.
+  - **Erreurs** : **le classement** (`st2ListeBloc` : fuites et pistes de la plus chère à la moins chère, preuve, geste, « Ajouter
+    cette règle », « Voir le détail » qui ouvre la rubrique du constat et allume son bloc `st2Flash` ; puis ce qui marche, à
+    garder) ; **combien de trades par séance** (`st2Surtrading` : le résultat d'une séance selon son nombre de trades — 1, 2 à 3,
+    4 à 6, 7 à 10, plus de 10, trois séances au moins par groupe — et le rang du trade) ; après une perte (revanche, à froid,
+    lendemain d'une journée rouge) ; **tes perdants durent-ils plus longtemps** (`st2Durees`) ; **ta taille** (`st2Tailles` : par
+    nombre de contrats, et la taille qui grossit juste après une perte) ; **ta perte max du jour** (`st2Dll` : la part du
+    `dailyLoss` du compte prise au pire point réalisé de chaque séance, frôlée dès 80 %, atteinte à 100 %) ; quand tu tiens tes
+    règles ; ta note ; plusieurs comptes le même jour.
+  - **Comptes** : ce que deviennent tes comptes (anneaux d'Activité Challenge / Financé / Live : taux sur les comptes terminés,
+    sinon « N en cours ») ; **la règle de constance** (`st2Constance` : la part de la meilleure journée dans le gain de chaque
+    compte en cours de la période, depuis l'ouverture pour un challenge, depuis le dernier payout pour un financé ; la règle lue
+    dans le comparateur, `st2RegleConstance` — constance d'une évaluation, cohérence d'un financé —, sinon les repères usuels
+    30 / 40 / 50 % « selon la firme ») ; combien de temps tient un compte ; par taille ; par prop firm.
+- **Le coach** (`st2Coach`) : des constats chiffrés (fuite, force, piste), chacun avec sa rubrique et son bloc (`rub`, `bloc`), son
+  échantillon minimal (`seuil`), « solide » à 30 cas ; dont la taille qui grossit après une perte, les trades hors de tes horaires,
+  la perte max du jour frôlée. Le gros chiffre d'un constat dit la même chose que son titre (`fig`). Rien de prédit (ni Monte Carlo,
+  ni chances de passer), aucun conseil d'achat ou de vente, pas d'entonnoir, plus de section « Ton profil ».
+**Au style d'Apple** (13 octobre 2026, règles communes du chantier iOS 26 / macOS 26 ; il remplace la « salle de contrôle »
+d'avant) : le pupitre `#st2-verdict.st2-salle` a le verre du site et **le mot géant de la période** (`.st2-s-mot`, le seul de la
+page), plus de sol, de halo, de faisceau ni de point « en direct » ; l'écart face à la jumelle en capsule grise ; la courbe du
+cumul en trait plein (la jumelle en tirets gris `#636366`, ligne de zéro en filet plein `#3A3A3C`, aucun point : au survol, le
+viseur — trait gris plein `#5A5A61` et point plein au signe du jour) ; **le code-barres des journées** (barres pleines arrondies,
+`--cb` ; la ligne de zéro en filet plein posée par `.st2-cb::before` ; un jour sans séance = petit trait gris ; au survol, les
+autres barres passent à leur teinte pleine plus sombre) ; la réussite dans **l'anneau d'Activité** (`st2Anneau` → `apAnneau` :
+gagnants en vert, perdants en rouge, à zéro en orange ; l'équilibre est dit à côté du chiffre et dans la phrase — plus de cran).
+**La couleur ne reste qu'aux montants** (le vert d'un gain, le rouge d'une perte, l'orange de l'équilibre) : les phrases (réponses
+des rubriques, conclusions des blocs, bulles) mettent en gras blanc ce qui n'est pas un chiffre (« **Oui** : **+$1,234** »,
+« Ta meilleure heure : **15:30 – 16:30** (+$420) ») ; un écart « ▲ +$12 » reste d'un bloc avec sa couleur (`st2Nw`). **Les
+plaques** (`st2SecHTML`) : le verre du site, **sans liseré, lueur ni mot géant**, la question à côté d'une tuile grise `#3A3A3C` au
+symbole blanc ; **les blocs** et les cartes du coach en gris très léger (`--st2-enc-f` / `--st2-enc-b`), jamais la matière
+certificat ; les pastilles d'état sont celles d'Apple (`.ap-badge` : « À jour » sans point vert, « Échantillon court », « N trades
+· à confirmer », « Solide » / « À confirmer (N) ») ; symboles façon SF Symbols (`st2Ico` passe par `jdSF` pour `ratio`, `esper`,
+`brut`, `import`, `regu`, `serie`, `taille`, `stop`, `nombre`, `instr` — `ST2_SF` ; `#st2 svg>svg.jd-sfi` garde 88 % de la case) ;
+barre collante et onglets aux gris d'Apple (piste `rgba(118,118,128,.24)`, pouce `#5C5C61`). **Le coach** : cartes neutres, tuile
+d'icône grise, le gros chiffre vert ou rouge **seulement** s'il dit un gain (+$…) ou une perte (−$…), blanc sinon (`st2CtCls`) ;
+**une seule action dorée**, « Ajouter à ma Discipline » de la carte « À faire » ; dans le classement des erreurs, « Ajouter cette
+règle » est une capsule de verre. **Les listes** (le classement des erreurs, la règle de constance, les prop firms) : **des listes
+groupées d'Apple** (un bloc arrondi, des lignes séparées par un filet), le rang dans un disque gris. **Les graphiques** : le plus
+gros recul de la courbe = un filet gris au niveau du sommet (`.st2-co-rec-h`) puis un trait rouge plein jusqu'au creux
+(`.st2-co-rec`), son montant en capsule grise ; sous l'eau, des barres rouges pleines ; la régularité en traits pleins (un par
+journée) sur une bande grise, la moitié centrale en capsule `#2C2C2E`, la médiane ; la perte max du jour en barres pleines (grises,
+orange dès 80 %, rouges à 100 %) sous deux repères en filets gris pleins (plus de pointillés colorés) ; **les graphiques
+divergents** (`st2DivHTML`, `st2Echelle` : horloge, jours de la semaine, rapport de la semaine) en barres pleines aux coins de 4 px
+(1,5 px contre le zéro), **ni cercle d'or sur la meilleure colonne, ni cercle rouge sur la pire** (son jour en gras blanc), rien
+pour une colonne vide, aujourd'hui à peine éclairé ; l'horloge : la règle d'arrêt en trait gris plein `#8E8E93` et pastille grise ;
+les lignes divergentes en demi-pistes opaques autour du centre (`.st2-dv-p` > `.cg` les pertes, `.cd` les gains ; une ligne
+« trop peu » en gris `#636366`) ; long / short (et dans / hors horaires) en gris neutres (`#AEAEB2` / `#636366` : ni un gain ni
+une perte) ; les durées et la règle de constance en capsules pleines sur des pistes `#2C2C2E` (la règle de la firme en repère
+orange). **Tes comptes** : **anneaux d'Activité** (`st2AnneauHTML` → `apAnneau` : réussis en vert, cramés en rouge, le taux au
+centre en blanc ; sans compte terminé, la piste seule et « N en cours » ; sans compte, « Aucun … ») ; la durée de vie en piste de
+8 px, la plage des comptes tombés en capsule rouge pleine (6 % au moins), une encoche à la médiane ; « où tombe un challenge » en
+piste d'Apple neutre (`apProg`, `.st2-pos-pg`) ; les firmes : validés `#248A3D` / payés `#30D158` / cramés `#FF453A` / en cours
+`#636366`. « Partager » (rapport de la semaine) est une capsule de verre. Page vierge : le fantôme en gris. Les règles
+d'`or-rare.css` qui visaient les anciennes formes sont neutralisées dans `stats.css` (bloc « 13 bis », `html.v2 #st2[data-casse] …`).
+`statsCalc(per)` prend la période en argument (`{de,a}`) ; **l'Empire l'appelle sans argument** (toute l'histoire). **Dédoublonnage**
+(`st2Trades`, mémorisé ; `saveUserData` vide la mémoire, `window._st2T=null`) : un CSV importé depuis un groupe linké est copié dans
+chaque compte avec les mêmes `id` — une seule décision, jamais entre comptes indépendants. **Heure de Paris** : `st2Paris` convertit
+l'heure du relevé (`data.tvFuseau`), décalage lu une fois par semaine dans le cache `ST2_OFF`, jamais d'`Intl` par trade. Pendant un
+rendu, `firmGroupOf` est mémorisé (`st2AvecCache`). La barre collante vit dans un dock `.st2-dock` collé sous la bande défilante ;
+collée (`#st2.st2-colle`), un voile opaque masque ce qui défile derrière. Bulles maison `st2Tip` (`data-st`, une seule `#st2-tt`) ; au
+clavier, la bulle suit l'élément quand la page défile pour le montrer. La rubrique paraît au défilement (`st2Reveler`). Arrivée
+(`stEntree` posé par `switchView`) : cascade, tracés, anneaux qui se tracent, chiffres qui montent ; `saveUserData` → `st2Planifier`
+(un rendu sans animation, défilement et focus gardés). Les phrases prennent les formes accordées de la période (`B.sur` « sur les 30
+derniers jours » / « en octobre 2026 » / « sur toute ton histoire », `B.dela`, `B.prec.aux` « aux 30 jours d’avant ») : ne jamais
+coller `B.lib` derrière une préposition ; un montant ne se coupe jamais après son signe (`st2Nw`), un pourcentage garde son espace
+insécable. Le cœur des anneaux d'issue reste dans le disque libre sous l'arc (contrôlé par le test). Compte neuf : page vierge
+`#st2-vierge`. Rien en mouvement réduit. Injecté par `python3 outils/comparateur/injecte.py`. Test : `stats2.mjs` (1440 900,
+390 844, 360 740).
 
 ### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
 
@@ -2265,6 +2425,7 @@ sans bouton. Facturation au
 mois : `CPF_PF_MENSUEL` / `cpfPfMensuel` (Phidias : mensuel sauf « OTP »).
 Sources : `outils/comparateur/cpf-pf.js` et `cpf-pf.css` (même injection).
 **La page Cycles au style d'Apple** (`outils/cycles/cycles.js` et `cycles.css`, préfixe `cy2-` ; choix de l'utilisateur, 13 octobre 2026 ; avant : la salle de contrôle) : dans le nouveau design, `renderSim` dessine l'en-tête (« Le comparateur » en capsule de verre), **le pupitre** `#cy2-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le nom du cycle en mot géant, le seul de la page, à une taille qui suit sa longueur `--n` pour tenir ; les cycles en sélecteur segmenté d'Apple — les mêmes `.cyc-tabs .cyc-t`, glisser-déposer, Alt+← →, le cycle choisi sur le pouce gris —, « + Cycle », Renommer et Supprimer en boutons ronds de verre ; ce que coûte le cycle en grand qui compte, ≈ en € ; l'économie des codes promo en vert sur le chiffre seul ; « Ajouter des comptes » en capsule teintée d'or ; la composition : la barre du cycle en segments pleins gris, puis une ligne par firme — son logo tel quel, son nom, sa barre pleine grise (un coût n'est ni un gain ni une perte), sa part ; au survol, les autres barres passent à leur teinte sombre ; « Tout le plan » : une colonne par cycle, une barre pleine grise, le cycle affiché sur le pouce gris ; six instruments à filets, tuiles d'icône grises, remise et activations sur `apProg`), **le panier** `#cy2-pan` (la liste groupée d'iOS : une ligne par achat, colonnes alignées d'une ligne à l'autre par `subgrid` — logo, firme, formule · taille, sa part sur la piste grise, quantité − / +, total et détail, × ; « Vider le panier » en capsule teintée de rouge, `jdConfirmer`) et **les prop firms** (une carte d'Apple neutre par firme : ni liseré, ni lueur, ni rang en filigrane, ni inclinaison — le logo dit la firme ; sans logo, son sigle sur une tuile à sa couleur, grise si la firme est verte ou rouge, `cy2TeinteHex` → `--ft` ; un filet un peu plus clair quand elle est dans le cycle ; ce que tu détiens chez elle en pastilles grises, validés en vert et cramés en rouge sur le mot seul ; formules en sélecteur segmenté jusqu'à trois, au-delà la liste maison au bouton menu d'iOS `.cy2-f-chev` ; tailles en tuiles grises au prix du comparateur en vert, la choisie sur le pouce gris et son prix en blanc ; code promo en verre doré ; ce que la firme pèse dans le cycle en pastilles grises). Le plan, cycle par cycle (`#sim-recap`) : une ligne de liste par cycle et sa piste pleine grise. L'ancien thème garde l'ancienne page. Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`). Test : `cycles.mjs` (et `pfcpf`, `pftout`, `cycdrag`).
+La cagnotte des payouts, le plan conseillé et les tranches : voir « Réinvestir ses payouts » plus bas (`reinvest.mjs`).
 **La caisse** (d'avant la page Cycles d'aujourd'hui, qui ne la montre plus ; le code reste : `simCaisseHTML`, styles `.spn` en fin de `outils/design/v8.css`) :
 en haut de la page, un seul panneau de verre sous le titre « Ton panier » — les cycles en pilules sur une ligne dans un rail en pilule (rayons emboîtés ; `v6.css` impose 28 px aux `.cyc-tabs`, surchargé par `:is(#jd-v12,…)`)
 (`simCyclesHTML`, mêmes `.cyc-t` déplaçables, Renommer / Supprimer en icônes), à gauche les lignes
@@ -2273,6 +2434,76 @@ avec « Voir les prop firms », à droite l'addition (total en or, en €, Compt
 Activations / HT / TVA, durée des abonnements − / +, « Vider le panier »), et « Tout le plan » en
 pied quand il y a plusieurs cycles. Sur mobile l'addition passe au-dessus. L'ancien rendu
 (`sim-tot`, `#sim-panier`) ne sert plus qu'à l'ancien thème (`.sim-v1`).
+
+### Réinvestir ses payouts : la cagnotte, le plan, les tranches (`outils/cycles/reinvest.js` et `reinvest.css`)
+
+Demande de l'utilisateur (13 octobre 2026) : « selon les payouts sortis, des conseils en termes d'investissement et de cycles
+à prendre, et décider combien de pourcentage d'un payout est destiné au réinvestissement, pour adapter les cycles, les
+subdiviser ». Dans la page Cycles (nouveau design seulement ; l'ancien thème n'a rien), dessiné avec elle par `cy2Rendre` :
+`rvHautHTML` avant le pupitre du cycle, `rvTranchesHTML` sous le panier, `rvCouvHTML` dans le pupitre du cycle, `rvLier`
+(gestes). Préfixe `rv`, état `RV`. **Au style d'Apple, comme le reste de la page** (verre sombre du site ; ni liseré, ni
+sol, ni point « en direct », ni mot géant — le nom du cycle reste le seul de la page ; **aucune couleur d'identité** : le
+bleu d'avant est retiré, la cagnotte est grise) : le vert d'Apple pour un gain (payout reçu, la part pour toi, une économie),
+le rouge pour une dépense, l'orange pour ce qui dépasse (la cagnotte trop engagée, le symbole d'alerte du pack) ; l'or pour
+la seule action principale (« Créer les N tranches ») ; sélecteurs segmentés et pastilles au pouce gris, boutons capsule et
+ronds de verre, interrupteur d'iOS (`.rv-sw`, inscrit dans les exceptions des contrôles de `vert.mjs` et `apple.mjs`),
+curseur au pouce gris clair (le blanc n'est pas un accent), tuiles d'icône grises, symboles façon SF Symbols (`RV_SF`,
+`rvIco`, `rvSym` ; sans le jeu, le tracé au trait `RV_IC`), la date d'une tranche en page de calendrier d'Apple (`.ap-date`,
+`rvDateTuile`), pistes et barres pleines et opaques, verdicts et états en pastilles grises (`À privilégier` plus claire).
+- **Ta cagnotte** (`#rv-salle`, pupitre, `data-casse="non"`) : **la part de chaque payout réinvestie** — curseur maison
+  (`role=slider` : flèches, Maj, PageUp / PageDown, Début / Fin, souris ; enregistré au lâcher), − / +, choix 20 / 30 / 50 /
+  75 / 100 % — et **payout par payout** (`rvPayoutsHTML` : un clic sur la part retourne la carte : 0 / 25 / 50 / 75 / 100 %,
+  − / +, « Part globale », Échap) ; le disponible en $ et en € (`jdTaux`), sa formule (mis de côté − payé par la cagnotte),
+  ce que les tranches en réservent, l'exemple du payout moyen, **le rythme réel** (dépenses ÷ payouts) ; le grand livre mois
+  par mois (barres pleines : pour toi vert, mis de côté gris, dépensé en comptes rouge ; la cagnotte en trait gris clair
+  façon Bourse, ni aire ni point au bout) ; six
+  instruments ; **le grand livre** mouvement par mouvement (`#rv-livre`, « Repartir de zéro » → `jdConfirmer`, « Reprendre
+  tout l'historique »).
+- **La cagnotte est une enveloppe** (`rvLivre`) : dans l'ordre des dates (un même jour, le payout d'abord), chaque payout du
+  registre (`accounting.payouts`, **le reçu**) y verse reçu × part ; chaque dépense de prop firm (compte, reset, activation,
+  abonnement : `rvNature`) y puise ; vide, la dépense est avancée « de ta poche » et la cagnotte reste à 0 (elle ne doit
+  rien). **Hors cagnotte** : plateformes, données, formation (mots du libellé, ou ligne sans firme ni compte), l'achat payé
+  avec le solde d'un financé (`payeSolde`), tout ce qui précède le premier payout (ou la date « repartir de zéro »). Une
+  ligne = un mouvement : rien n'est compté deux fois.
+- **Les conseils** (`rvHisto`, `rvPlanCalc`, `rvRaisons` — une lecture de l'historique réel, jamais une prédiction ni un %
+  de chances) : firme par firme, challenges validés (passés ou devenus financés) / cramés / en cours, délai création →
+  verdict, payouts reçus et dépenses ; un score interne (réussite et reçu ÷ dépensé, ramenés vers la moyenne du trader tant
+  que l'échantillon est court : (validés + 2 g) / (terminés + 2), (reçu + 300 × son rapport moyen) / (dépensé + 300)) ;
+  **verdicts** (`rvVerdict`) : **À privilégier** (un payout et reçu ≥ dépensé, ou ≥ 3 terminés à un taux ≥ max(30 %, sa
+  moyenne) — et score ≥ 0,98), **À écarter** (≥ 3 terminés sans validé ni payout, ou taux ≤ max(15 %, moitié de sa moyenne)
+  avec reçu < 30 % du dépensé), Peu d'historique (< 3 terminés, aucun payout), Dans ta moyenne, Jamais essayée. **Base
+  prudente** tant que l'historique est court (moins de 4 challenges terminés, sauf 1 payout et 2 terminés) : réserve de
+  30 %, 50K au plus au meilleur prix pour 1 000 $ de drawdown, 3 comptes au plus par tranche, les firmes où il a réussi
+  puis les mieux notées du comparateur qu'il n'a jamais essayées.
+- **Le plan proposé** (`#rv-plan`) : libre = disponible − ce que les tranches réservent ; réserve = min(libre, disponible ×
+  réserve) (20 % par défaut ; 10 / 20 / 30 %) ; le reste s'engage. Une firme si la somme est courte, une 2ᵉ si elle paie 3
+  comptes de la 1ʳᵉ et que son score fait ≥ 70 % du sien, une 3ᵉ si elle en paie 10 ; parts selon le score. Chez chacune
+  (`rvChoix`) : sa meilleure taille (≥ 3 terminés, au-dessus de sa moyenne), sinon l'habituelle, sinon le 50K — chez une firme
+  où il n'a jamais pris cette taille mais en a validé une autre, celle-là — ramenée plus petite si elle ne tient pas dans la
+  somme ; la formule qu'il connaît (`acc.cpf.p`), sinon la moins chère. **Plafonds de comptes du comparateur**
+  (`comptesMax` : « 20 PA max », « 5 simultanés »… moins ses comptes actifs `simParc` et ceux déjà réservés ; une firme au
+  plafond est laissée de côté et dite). **Tarif de pack** (`prix5` dès `SIM_PACK` comptes d'une taille dans une tranche,
+  comme `panierCalc` : le total d'une tranche est celui du cycle créé). Puis **1 à 4 tranches** (3 par défaut) d'un coût
+  proche : la première maintenant, les suivantes espacées de **la médiane de ses délais de verdict** (3 au moins, bornée à 5 –
+  30 jours ; sinon 14), jamais un samedi ni un dimanche (`rvPlus`) ; un plan récent se poursuit (numérotation, la suite attend
+  le verdict de la dernière tranche). « Pourquoi ce plan » : une phrase chiffrée par conseil ; la phrase en tête (`rvPhrase`) ;
+  « Et si ton prochain payout était de… » (simulation : rien ne se crée) ; « Créer la tranche N » / « Créer les N tranches »
+  (`rvCreer`, `jdConfirmer`) → des cycles comme les autres, plus `rv` (un « Cycle 1 » vide devient la tranche 1). **Ce que tes
+  payouts te permettent** (`#rv-perm`) : par firme le verdict, ses faits, son compte et combien la somme en paie (×N) ; les
+  firmes jamais essayées repliées. « Pourquoi ce plan » : chaque raison à son symbole gris (une firme : son logo). Le plan se replie en une bande (`RV.plie`, `localStorage` `jd-rv`).
+- **Tes tranches** (`#rv-tr`) : les tranches en cartes, sur le remplissage gris (celle du cycle affiché au filet un peu plus
+  clair ; Ouvrir, « C'est acheté » → une dépense par compte en comptabilité, marquée `rv`, Clore / Rouvrir) ; une dépense de la même firme, à un prix proche (± 20 % ou le prix public), datée du jour de la tranche ou
+  après, vaut un compte acheté (`rvTranchesCalc` : celles marquées pour la tranche d'abord, chaque dépense une seule fois) ;
+  ce qui reste à acheter reste **réservé** dans la cagnotte. **Scinder** le cycle affiché en 2 à 4 tranches (aperçu au coût
+  réel, avec le surcoût quand le pack ne joue plus), **Fusionner** des cycles (aperçu ; le nom d'avant la scission revient),
+  l'interrupteur maison « payé par ta cagnotte » sur n'importe quel cycle.
+- **Données** : `data.reinvest = {v:1, pct, parPayout:{id du payout: part}, depuis, reserve, tranches, maj}` — sans réglage
+  rien n'est écrit (30 % affiché « part par défaut ») ; un cycle du plan, scindé ou payé par la cagnotte porte `rv = {grp, t,
+  quand, cree, cagnotte, fait}` ; une dépense créée par « C'est acheté », `rv` = l'id de son cycle.
+- **À valider avec l'utilisateur** (valeurs de départ) : part de 30 %, réserve de 20 % (30 % en base prudente), 3 tranches,
+  14 jours sans délai connu (5 – 30), 3 comptes par tranche en base prudente, les seuils des verdicts et du score, `comptesMax`
+  lu comme un plafond du plan, les mots qui mettent une dépense hors cagnotte, la tolérance de prix (± 20 %).
+Injecté par `python3 outils/comparateur/injecte.py` (juste après `cycles.*`). Test : `reinvest.mjs` (et 390 844, 360 740).
 
 ## Tests
 
@@ -2292,6 +2523,7 @@ node commu.mjs 1440 900   # Communauté : rubriques en sélecteur segmenté d'Ap
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node cycles.mjs          # la page Cycles en salle de contrôle : pupitre, panier, cartes des prop firms
+node reinvest.mjs 1440 900 # réinvestir ses payouts (Cycles) : la cagnotte exacte sur des données construites (hors cagnotte, avant le premier payout), la part globale (choix, clavier, souris) et payout par payout, le grand livre (repartir de zéro), les verdicts (la firme qui réussit en tête, celle qui échoue écartée, sa taille), le plan (réserve, plafonds du comparateur, tarif de pack, tranches au rythme de ses verdicts, jamais un week-end), simulation, créer les tranches, achats lus en comptabilité, « C'est acheté », clore, scinder et fusionner (au coût réel), payer un cycle par la cagnotte, base prudente, sans payout, mouvement réduit, ancien thème ; rien de natif, aucun title, rien qui déborde, cibles de 40 px (et 390 844, 360 740)
 node lien.mjs            # comptes linkés : groupe, CSV commun, notes, groupe Live titré « Live » (et 390 844)
 node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fiche d'un compte → lui seul
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
@@ -2300,7 +2532,7 @@ node seances.mjs         # pas de jours : séances seules, fiche « Reste à fai
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
-node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates, bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
+node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates (45 jours : il défile dans sa case, Comparer tient dans la page), bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
 node sccl.mjs 1440 900   # Communauté → Classement : podium, ta place, périodes et critères, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
@@ -2330,7 +2562,7 @@ node bilan.mjs            # bilan pour le comptable : périodes, €, sections, 
 node disc.mjs             # Discipline : reprise des règles, bilan du soir par compte, Configurer (et 390 844)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
-node stats2.mjs 1440 900   # Statistiques : période et jumelle, comptes linkés, heure de Paris, coach (une seule action dorée), edge en tuiles, style d'Apple (pupitre sans décor, journées vertes en anneau d'Activité sans cran, plaques sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat), palette (graphiques pleins), états vides (et 390 844)
+node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
@@ -2340,7 +2572,7 @@ node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de
 node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en fenêtre maison (et 390 844)
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : les news expliquées (moteur sur 211 vrais titres du fil — mt-news.json : 8 urgents, ~40 importants, le bruit jamais important, 30 étiquetés à la main, anglais / français d'accord — et 50 titres fabriqués, chiffres et surprises ; api/explique sans clé, avec une clé et des réponses de Claude simulées : refus, format, conseil, délai, la clé jamais écrite ; à l'écran : deux niveaux et pastilles, filtre Important / Urgent seulement, plaque depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours, focus, Échap, ← →, IA, style d'Apple, feuille au téléphone, rien ne se chevauche), fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde (et 390 844)
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès, open world (et 390 844)

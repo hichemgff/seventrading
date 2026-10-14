@@ -243,6 +243,8 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
 .mtc-aide{position:absolute;z-index:2;bottom:calc(4vh - 9px);left:0;right:0;margin:0;text-align:center;font-size:12px;color:rgba(255,255,255,.45);pointer-events:none}
 .mtc-scene{position:relative;z-index:3;box-sizing:border-box;width:min(980px,calc(100vw - 40px));max-height:calc(100vh - 16vh - 16px);overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
   display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:8px 4px}
+/* Quand la place manque (au téléphone), la scène défile : ses parties ne se tassent jamais l'une sur l'autre. */
+.mtc-scene>*{flex-shrink:0}
 .mtc-tete{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;color:rgba(255,255,255,.62)}
 .mtc-tete b{font-weight:600;color:color-mix(in srgb,var(--c) 40%,#fff)}
 .mtc-pt{width:10px;height:10px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 18%,transparent),0 0 16px var(--c);animation:mtPouls 1s ease-in-out infinite}
@@ -383,7 +385,8 @@ html.mt-actif.mt-cine-on #mt{z-index:2260}
   .mtc-x{top:12px;right:12px;height:44px}
   .mtc-bande{height:6vh}
   .mtc-scene{width:calc(100vw - 24px);max-height:calc(100vh - 12vh - 8px);padding-top:30px}
-  .mtc-cadran{width:clamp(180px,62vw,280px)}
+  .mtc-cadran{width:clamp(170px,54vw,280px)}
+  .mtc-r2{flex:1 1 140px;min-width:0}
   .mtc-tete span:not(.mtc-pt){flex:1 1 100%}
   .mtc-prev,.mtc-regles{flex:1 1 100%;max-width:none}
   .mtc-prev>div{grid-template-columns:minmax(0,1fr) 64px 64px}

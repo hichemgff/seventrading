@@ -21,10 +21,11 @@ depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
 # Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres,
 # puis son assistant (compte à rebours plein écran, titres en grand, bulles, pause, plan du jour), puis sa
-# bibliothèque (graphiques, macro, micro, outils : des blocs qu'on ajoute à sa salle).
+# bibliothèque (graphiques, macro, micro, outils : des blocs qu'on ajoute à sa salle), puis les news expliquées
+# (niveaux du fil, verdict pour le Nasdaq, la plaque d'explication).
 TR = ICI.parent / 'trading'
-css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8') + (TR / 'biblio.css').read_text(encoding='utf-8')
-js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8')
+css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8') + (TR / 'biblio.css').read_text(encoding='utf-8') + (TR / 'news.css').read_text(encoding='utf-8')
+js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8') + (TR / 'news.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
 # Le monde Minotor (outils/monde/), le jeu de l'Empire : après le Mode Trading.
@@ -60,8 +61,9 @@ js = js + (EM / 'empire.js').read_text(encoding='utf-8')
 # cartes des prop firms, le plan. Styles avant responsive.css (donc avant or-verre / or-rare / vert), code après les
 # autres modules : il remplace renderSim dans le nouveau design (l'ancien thème garde le sien).
 CY = ICI.parent / 'cycles'
-css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (CY / 'cycles.js').read_text(encoding='utf-8')
+css = css.replace(_resp, (CY / 'cycles.css').read_text(encoding='utf-8') + (CY / 'reinvest.css').read_text(encoding='utf-8') + _resp, 1)
+# Réinvestir ses payouts (reinvest.*) : la cagnotte, le plan proposé, les tranches — juste après cycles.js, qu'il complète.
+js = js + (CY / 'cycles.js').read_text(encoding='utf-8') + (CY / 'reinvest.js').read_text(encoding='utf-8')
 # L'onboarding (outils/onboarding/) et la visite guidée (outils/tutoriel/) : après tous les modules,
 # dont ils lisent les données (comparateur, Discipline, comptes linkés…).
 js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.js').read_text(encoding='utf-8')

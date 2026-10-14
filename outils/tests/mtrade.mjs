@@ -15,6 +15,12 @@
 // (résumé, aria-expanded, clavier, état gardé, même règle de plusieurs comptes en une ligne), le bloc des taux (la Fed
 // d'après les contrats fed funds, méthode FedWatch ; les rendements à 2, 10 et 30 ans, pentes, inversion), les sources
 // en panne, aucun title.
+// Les news expliquées (news.js) : le moteur sur 211 vrais titres du fil (mt-news.json : les urgents, les importants, le
+// bruit jamais important, 30 titres étiquetés à la main, anglais et français d'accord) et sur 50 titres fabriqués, les
+// chiffres et leur surprise ; api/explique.js sans clé puis avec une clé et un réseau simulé (refus, format, conseil,
+// délai, la clé jamais écrite) ; à l'écran : les deux niveaux du fil et les pastilles du verdict, « Important » / « Urgent
+// seulement », la plaque d'explication depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours
+// (focus, Tab, ← →, Échap), l'IA, le style d'Apple, la feuille au téléphone, rien qui se chevauche.
 //   node mtrade.mjs [1440 900]      (et 390 844 pour mobile)
 // Les fonctions Vercel (api/fil, api/agenda, api/marche) sont simulées et répondent selon `maintenant` ;
 // api/agenda.js et api/taux.js tournent d'abord pour de vrai sur des relevés réels (mtdonnees.mjs, sans réseau), puis
@@ -89,6 +95,106 @@ ok((await api('taux.js',{q:'oblig'},['mw','tresor'])).st===502,'aucune source de
   ok(F1.st===200&&F1.c.tr===1&&F1.c.titres.every(x=>x.f==='FR:'+x.t)&&F1.nTr===1,'api/fil?fr=1 : chaque titre a sa traduction, en un seul appel, gardée pour le relevé suivant ('+F1.c.titres[0].f+')');
   ok(F0.st===200&&F0.c.tr===undefined&&F0.c.titres.every(x=>!x.f)&&F0.nTr===0,'api/fil sans ?fr=1 : rien n’est traduit');
   ok(FK.st===200&&FK.c.tr===0&&FK.c.titres.length===2&&FK.c.titres.every(x=>!x.f),'traduction muette : le fil arrive quand même, en anglais (tr:0)');
+}
+// ══════════ Les news expliquées (news.js) : le moteur, sans navigateur, sur de vrais titres ══════════
+// mt-news.json : 211 vrais titres de FinancialJuice relevés le 13 octobre 2026 (avec leur rouge et leur traduction), des
+// attendus écrits à la main sur 30 d'entre eux, et 50 titres fabriqués à la manière de FinancialJuice (Fed, taux, droits de
+// douane, Chine, géopolitique, semi-conducteurs, poids lourds, pétrole, dollar, marché, chiffres publiés…).
+{
+  const fs=require('fs'),vm=require('vm');
+  const NEWS=fs.readFileSync(new URL('../trading/news.js',import.meta.url),'utf8'),TRJ=fs.readFileSync(new URL('../trading/trading.js',import.meta.url),'utf8');
+  const ctx={MT_ICO:{},console};vm.createContext(ctx);
+  vm.runInContext(/var MT_PAYS=\{[\s\S]*?\};/.exec(TRJ)[0]+'\n'+NEWS+';this.lire=mtNxLire;this.evt=mtNxLireEvt;',ctx,{filename:'news.js'});
+  const J=JSON.parse(fs.readFileSync(new URL('./mt-news.json',import.meta.url),'utf8'));
+  const lire=x=>ctx.lire(x.t,x.f||'',{rouge:!!x.r}),seul=t=>ctx.lire(t,'',{rouge:false});
+  const R=J.reels.filter(x=>x.r);
+  ok(R.length>=5&&R.every(x=>lire(x).niv==='urgent'),'news : les '+R.length+' titres rouges de FinancialJuice sont « urgents »');
+  const I=J.reels.filter(x=>lire(x).niv==='important');
+  ok(I.length>=30&&I.length<=60,'news : '+I.length+' titres « importants » pour le Nasdaq sur '+J.reels.length+' vrais titres (Fed, géopolitique, pétrole…)');
+  const bruit=J.reels.filter(x=>/Option Expiries|Fear & Greed|concludes|ends remarks|Bill Auction|Morning Juice|Market Wrap|futures settle|Currency Strength|FJElite|bids for/i.test(x.t));
+  ok(bruit.length>=12&&bruit.every(x=>lire(x).niv!=='important'),'news : jamais importants, les '+bruit.length+' titres sans nouvelle (expirations d’options, peur et avidité, fins de discours, adjudications de bons, résumés, cours de clôture)');
+  const ko=[];J.attendus.forEach(a=>{const x=J.reels.find(r=>r.id===a.id),A=lire(x),e=[];
+    if((A.niv||'')!==a.niv)e.push('niveau '+(A.niv||'—'));if(a.theme&&A.theme!==a.theme)e.push('thème '+A.theme);if(a.verdict&&A.verdict!==a.verdict)e.push('verdict '+A.verdict);if(a.ampleur&&A.ampleur!==a.ampleur)e.push('ampleur '+A.ampleur);
+    if(e.length)ko.push(x.t.slice(0,48)+' → '+e.join(', '))});
+  ok(!ko.length,'news : '+J.attendus.length+' vrais titres lus à la main (niveau, thème, verdict, ampleur)'+(ko.length?' — écarts : '+ko.join(' | '):''));
+  // Le fil peut être lu en français : un titre et sa traduction disent la même chose (à un ou deux titres près).
+  const ec=J.reels.filter(x=>x.f&&!/\bActual\b/.test(x.t)).filter(x=>{const a=seul(x.t),b=seul(x.f);return (a.niv==='important')!==(b.niv==='important')||(a.niv==='important'&&a.verdict!==b.verdict)});
+  ok(ec.length<=2,'news : l’anglais et sa traduction donnent le même niveau et le même verdict ('+ec.length+' écart'+(ec.length>1?'s':'')+(ec.length?' : '+ec.map(x=>x.t.slice(0,40)).join(' | '):'')+')');
+  const kf=[];J.fabriques.forEach(a=>{const A=ctx.lire(a.t,a.f||'',{rouge:!!a.r}),e=[];
+    if((A.niv||'')!==a.niv)e.push('niveau '+(A.niv||'—'));if(a.theme&&A.theme!==a.theme)e.push('thème '+A.theme);if(a.verdict&&A.verdict!==a.verdict)e.push('verdict '+A.verdict);if(a.ampleur&&A.ampleur!==a.ampleur)e.push('ampleur '+A.ampleur);
+    if(e.length)kf.push(a.t.slice(0,48)+' → '+e.join(', '))});
+  ok(!kf.length,'news : '+J.fabriques.length+' titres fabriqués (Fed faucon / colombe, droits de douane, export de puces, résultats, rendements, pétrole, yen, chiffres…)'+(kf.length?' — écarts : '+kf.join(' | '):''));
+  // Les chiffres : la surprise et le sens habituel de chaque indicateur.
+  const C=t=>{const A=seul(t);return A.verdict+'/'+(A.surprise?A.surprise.ecart+' '+A.surprise.force:'—')};
+  const ch=[C('US CPI MoM Actual 0.5% (Forecast 0.3%, Previous 0.4%)'),C('US Initial Jobless Claims Actual 260K (Forecast 230K, Previous 236K)'),C('US Non-Farm Payrolls Actual 22K (Forecast 75K, Previous 79K)'),
+    C('US Unemployment Rate Actual 4.3% (Forecast 4.3%, Previous 4.2%)'),C('US Core PCE Price Index MoM Actual 0.1% (Forecast 0.2%, Previous 0.3%)'),C('US JOLTS Job Openings Actual 7.9M (Forecast 7.2M, Previous 7.3M)')];
+  ok(ch.join(' · ')==='defavorable/haut forte · favorable/haut forte · double/bas nette · neutre/egal  · favorable/bas nette · defavorable/haut forte',
+    'news : la surprise d’un chiffre et son sens habituel (CPI plus fort : défavorable ; inscriptions au chômage plus hautes : favorable ; NFP : à double tranchant…) : '+ch.join(' · '));
+  const ev=(t,r)=>ctx.evt({id:'x',titre:t,pays:'USD',ts:0,impact:'High',prevu:'0.3%',prec:'0.4%'},r||null);
+  const E1=ev('CPI m/m'),E2=ev('CPI m/m',{actuel:'0.2%',prevu:'0.3%',prec:'0.4%'}),E3=ev('Non-Farm Employment Change');
+  ok(E1.avant&&E1.ind.k==='cpi'&&E2.verdict==='favorable'&&E2.surprise.ecart==='bas'&&E3.avant&&E3.verdict==='double','news : une annonce du calendrier — avant le chiffre (selon l’écart), puis lue avec le chiffre tombé');
+}
+// ══════════ api/explique.js : l'explication par Claude, avec et sans clé (réseau simulé) ══════════
+{
+  const RSS='<rss><channel>'+[['9900001','Fed\'s Waller: I support a 25 bp rate cut in December','<p>Waller said <b>inflation</b> is cooling.</p>'],['9900002','Apple unveils new Apple TV 4K $AAPL','']]
+    .map(([g,t,d])=>'<item><title>FinancialJuice: '+t+'</title><pubDate>Tue, 13 Oct 2026 12:00:00 GMT</pubDate><guid>'+g+'</guid><link>https://www.financialjuice.com/News/'+g+'</link><description>'
+      +d.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'</description></item>').join('')+'</channel></rss>';
+  const BON={titre_fr:'Waller (Fed) : je soutiens une baisse de taux de 25 pb en décembre',theme:'fed',sens:'Un gouverneur de la Fed se dit favorable à une baisse de taux en décembre.',
+    pourquoi:'Les baisses de taux font baisser les rendements, auxquels le Nasdaq est très sensible.',verdict:'favorable',raisonnement:'D’habitude, un ton plus accommodant de la Fed soutient le Nasdaq.',
+    ampleur:'moyenne',surveiller:'La réunion de la Fed de décembre et le rendement à 2 ans.'};
+  const CLE='sk-ant-test-NE-JAMAIS-JOURNALISER-1234';
+  const X=require('../../api/explique.js').outils;
+  const appel=async(id,o={})=>{
+    const f0=globalThis.fetch,logs=[],c0=[console.error,console.log,console.warn],e0=process.env.ANTHROPIC_API_KEY,m0=process.env.MINOTOR_IA_MODELE;
+    let nApi=0,corps=null,ent=null;
+    console.error=console.log=console.warn=(...a)=>logs.push(a.join(' '));
+    if(o.cle)process.env.ANTHROPIC_API_KEY=o.cle;else delete process.env.ANTHROPIC_API_KEY;
+    if(o.modele)process.env.MINOTOR_IA_MODELE=o.modele;else delete process.env.MINOTOR_IA_MODELE;
+    globalThis.fetch=async(u,op)=>{u=String(u);
+      if(/feed\.ashx/.test(u))return {ok:true,status:200,text:async()=>RSS};
+      if(/api\.anthropic\.com\/v1\/messages/.test(u)){nApi++;corps=JSON.parse(op.body);ent=op.headers;
+        return o.rep?o.rep(corps):{ok:true,status:200,json:async()=>({model:corps.model,stop_reason:'end_turn',content:[{type:'thinking',thinking:'',signature:'s'},{type:'text',text:JSON.stringify(BON)}]})}}
+      return {ok:false,status:404,text:async()=>'',json:async()=>({})}};
+    try{const mod=require('../../api/explique.js');let st=0,c=null;const h={};
+      await mod({method:'GET',query:{id},url:'/api/explique?id='+encodeURIComponent(id)},{setHeader(k,v){h[k.toLowerCase()]=v},status:k=>{st=k;return {json:x=>{c=x}}}});
+      return {st,c,h,nApi,corps,ent,logs}}
+    finally{globalThis.fetch=f0;[console.error,console.log,console.warn]=c0;
+      if(e0===undefined)delete process.env.ANTHROPIC_API_KEY;else process.env.ANTHROPIC_API_KEY=e0;
+      if(m0===undefined)delete process.env.MINOTOR_IA_MODELE;else process.env.MINOTOR_IA_MODELE=m0}
+  };
+  X.raz();
+  const S0=await appel('9900001');
+  ok(S0.st===200&&S0.c.ia===false&&S0.c.raison==='cle'&&S0.nApi===0&&/s-maxage=600/.test(S0.h['cache-control']),'api/explique sans clé : {ia:false, raison:"cle"}, aucun appel à Claude (la salle garde son lexique)');
+  const S1=await appel('9900001',{cle:CLE});
+  ok(S1.st===200&&S1.c.ia===true&&S1.c.e.verdict==='favorable'&&S1.c.e.theme==='fed'&&/^Waller/.test(S1.c.e.titre_fr)&&S1.c.modele==='claude-opus-5-5'&&/s-maxage=86400/.test(S1.h['cache-control']),
+    'api/explique avec une clé : l’explication de Claude, vérifiée, gardée un jour au CDN');
+  const B=S1.corps||{},M=(B.messages||[{}])[0].content||'';
+  ok(B.model==='claude-opus-5-5'&&B.output_config&&B.output_config.effort==='low'&&B.output_config.format.type==='json_schema'&&B.output_config.format.schema.additionalProperties===false
+    &&B.output_config.format.schema.required.length===8&&!B.thinking&&B.max_tokens<=4000&&B.fallbacks==='default'&&S1.ent['anthropic-beta']==='server-side-fallback-2026-07-01'
+    &&S1.ent['x-api-key']===CLE&&S1.ent['anthropic-version']==='2023-06-01'&&/jamais un conseil/.test(B.system||'')
+    &&/<titre>Fed's Waller: I support a 25 bp rate cut in December<\/titre>/.test(M)&&/<detail>Waller said inflation is cooling\.<\/detail>/.test(M),
+    'la demande : claude-opus-5-5, effort « low », JSON contraint par un schéma, 4 000 jetons au plus, secours en cas de refus ; le titre relu dans le flux (et son détail, sans balises)');
+  const S2=await appel('9900001',{cle:CLE});
+  ok(S2.st===200&&S2.c.ia&&S2.nApi===0,'le même titre une seconde fois : la mémoire répond, aucun nouvel appel');
+  const S3=await appel('9999999',{cle:CLE}),S4=await appel('../etc/passwd',{cle:CLE});
+  ok(S3.st===404&&S3.nApi===0&&S4.st===400&&S4.nApi===0,'un titre qui n’est plus dans le flux → 404, un identifiant mal formé → 400 : jamais de question libre posée à Claude');
+  const rep=m=>()=>({ok:true,status:200,json:async()=>m});
+  const S=[];
+  for(const o of [{rep:rep({stop_reason:'refusal',content:[]})},{rep:rep({stop_reason:'end_turn',content:[{type:'text',text:'{"titre_fr":"x"}'}]})},
+    {rep:rep({stop_reason:'end_turn',content:[{type:'text',text:JSON.stringify(Object.assign({},BON,{raisonnement:'D’habitude, tu devrais acheter le NQ.'}))}]})},
+    {rep:rep({stop_reason:'max_tokens',content:[{type:'text',text:'{"titre'}]})},
+    {rep:()=>{const e=new Error('trop long');e.name='TimeoutError';throw e}},{rep:()=>({ok:false,status:529,json:async()=>({})})}]){X.raz();S.push(await appel('9900002',Object.assign({cle:CLE},o)))}
+  ok(S.map(s=>s.st+' '+s.c.raison).join(', ')==='200 refus, 200 format, 200 conseil, 200 format, 502 delai, 502 api'&&S.every(s=>s.c.ia===false),
+    'refus, réponse incomplète, conseil d’achat, réponse coupée, délai dépassé, Claude surchargé : {ia:false}, la salle garde son lexique ('+S.map(s=>s.st+' '+s.c.raison).join(', ')+')');
+  X.raz();
+  const S10=await appel('9900002',{cle:CLE,modele:'claude-haiku-5-5'});
+  ok(S10.c.ia&&S10.corps.model==='claude-haiku-5-5'&&!('fallbacks' in S10.corps)&&!S10.ent['anthropic-beta'],'MINOTOR_IA_MODELE change de modèle (Haiku : sans secours, qu’il ne prend pas)');
+  const tous=[S0,S1,S2,S3,S4,S10].concat(S);
+  ok(tous.every(s=>!JSON.stringify(s.c).includes(CLE)&&!JSON.stringify(s.h).includes(CLE)&&!s.logs.some(l=>l.includes(CLE)))&&tous.some(s=>s.logs.length),
+    'la clé n’apparaît jamais : ni dans une réponse, ni dans un en-tête renvoyé, ni dans le journal (qui ne dit que la raison)');
+  ok(X.conseil('Achète le NQ maintenant.')&&X.conseil('Il faut vendre avant la Fed.')&&!X.conseil('Une escalade pousse à vendre les actifs risqués.')&&!X.conseil('Les achats de titres du Trésor reprennent.'),
+    'le filtre de conseil : « achète », « il faut vendre » écartés ; « pousse à vendre les actifs risqués » reste une explication');
+  X.raz();
 }
 // api/marche.js?q=direct : le future estimé d'après son indice en direct (indice maintenant + écart future − indice des cinq
 // dernières minutes communes, arrondi au tick) ; hors séance, indice en retard ou sans écart : le cours différé (est:false).
@@ -190,6 +296,13 @@ await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
 });
 await p.route(/tradingview/,r=>r.abort());
+// L'explication par l'IA (api/explique) : d'abord sans clé sur le serveur, puis avec (une réponse de Claude simulée).
+let iaMode='cle',iaN=0;
+const IA_E={titre_fr:'Nvidia : l’action monte de 2 % avant l’ouverture après de nouvelles commandes de puces d’IA',theme:'lourds',
+  sens:'Nvidia annonce de nouvelles commandes de puces d’IA ; l’action monte avant l’ouverture.',pourquoi:'Nvidia pèse environ 9 % du Nasdaq 100 : son action entraîne l’indice.',
+  verdict:'neutre',raisonnement:'D’habitude, un mouvement de 2 % avant l’ouverture se confirme ou s’efface dans la première heure.',ampleur:'faible',surveiller:'Les résultats de Nvidia, demain soir.'};
+await p.route(/\/api\/explique/,r=>{iaN++;
+  r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(iaMode==='cle'?{ia:false,raison:'cle'}:{ia:true,e:IA_E,modele:'claude-opus-5-5',t:Date.now()})})});
 
 await empireGros(p);
 await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d}});
@@ -227,9 +340,14 @@ const cine=()=>p.evaluate(()=>{const e=document.getElementById('mt-cine');return
   prev:[...e.querySelectorAll('.mtc-prev>div:not(.h)')].map(r=>r.textContent),rg:[...e.querySelectorAll('.mtc-rg')].map(r=>r.textContent),
   zero:(e.querySelector('.mtc-zero')||{}).textContent||'',res:(e.querySelector('.mtc-res')||{}).className||'',v:(e.querySelector('.mtc-res-v')||{}).textContent||'',
   ec:(e.querySelector('.mtc-res-e')||{}).textContent||'',r2:[...e.querySelectorAll('.mtc-r2')].map(r=>r.className+'|'+r.textContent),essai:!!e.querySelector('.mtc-essai'),
+  nq:(e.querySelector('.mtc-nq')||{}).textContent||'',nqv:(e.querySelector('.mtc-nqv')||{}).textContent||'',cpr:!!e.querySelector('.mtc-cpr'),
+  chev:(()=>{const sc=e.querySelector('.mtc-scene');if(!sc)return [];const K=[...sc.children].filter(x=>x.getClientRects().length&&getComputedStyle(x).display!=='none'),L=[];
+    K.forEach((x,i)=>{const r=x.getBoundingClientRect();if(x.scrollHeight>x.clientHeight+1&&getComputedStyle(x).overflowY==='visible')L.push(x.className+' déborde');
+      if(i&&r.top<K[i-1].getBoundingClientRect().bottom-1)L.push(K[i-1].className+' / '+x.className)});return L})(),
   inerte:document.getElementById('mt-grille').inert,on:document.documentElement.classList.contains('mt-cine-on'),titre:document.title}});
 const flash=()=>p.evaluate(()=>{const e=document.getElementById('mt-flash');return {vu:!e.hidden&&!!e.querySelector('.mtf-p'),t:(e.querySelector('.mtf-t')||{}).textContent||'',
-  lbl:(e.querySelector('.mtf-tete b')||{}).textContent||'',suite:(e.querySelector('.mtf-a em')||{}).textContent||'',file:MTA.flash.file.length}});
+  lbl:(e.querySelector('.mtf-tete b')||{}).textContent||'',suite:(e.querySelector('.mtf-a em')||{}).textContent||'',file:MTA.flash.file.length,
+  pil:(e.querySelector('.mtf-tete .mt-nx-v')||{}).textContent||'',cpr:!!e.querySelector('.mtf-cpr')}});
 const bulles=()=>p.evaluate(()=>[...document.querySelectorAll('#mt-bulles .mt-bl:not(.sort)')].map(b=>({cls:b.className,b:getComputedStyle(b).getPropertyValue('--mt-c').trim(),t:b.textContent})));
 await p.evaluate(()=>switchView('home'));await p.waitForTimeout(900);
 
@@ -411,6 +529,8 @@ ok(k.prev.length===3&&/0\.3%/.test(k.prev[0])&&/0\.4%/.test(k.prev[0]),'prévu e
 ok(k.rg.some(r=>/Alpha Zero 50K : sois flat de 14:28 à 14:32 \(±2 min\)/.test(r))&&k.rg.some(r=>/TPT Pro 50K : annonces Tier 1 interdites, sois flat avant 14:30/.test(r))
   &&k.rg.some(r=>/1 autre compte : news autorisées/.test(r))&&k.rg.some(r=>/Ta stratégie : tu coupes autour, flat de 14:25 à 14:45/.test(r)),'la règle news de chaque firme et ta stratégie : '+k.rg.join(' | '));
 ok(k.inerte&&k.on&&/⏱ 00:2\d · CPI/.test(k.titre),'la salle derrière est inerte, le titre de l’onglet compte ('+k.titre+')');
+ok(/^Pour le Nasdaq\s*au-dessus des attentes\s*Plutôt défavorable\s*en dessous\s*Plutôt favorable$/.test(k.nq),'ce que l’annonce fait d’habitude au Nasdaq, selon l’écart avec la prévision : « '+k.nq+' »');
+ok(!k.chev.length,'le compte à rebours : rien ne se chevauche (la scène défile plutôt)'+(k.chev.length?' · '+k.chev.join(', '):''));
 const sombre=await p.evaluate(()=>{const v=document.querySelector('#mt-cine .mtc-voile'),r=v.getBoundingClientRect(),cs=getComputedStyle(v),arc=document.getElementById('mtc-arc');
   return {plein:r.left<=0&&r.top<=0&&r.right>=innerWidth&&r.bottom>=innerHeight,flou:/blur/.test(cs.backdropFilter||cs.webkitBackdropFilter||''),fond:cs.backgroundImage,
     bandes:document.querySelectorAll('#mt-cine .mtc-bande').length,off:+arc.getAttribute('stroke-dashoffset'),crans:document.querySelectorAll('#mt-cine .mtc-cran.off').length,
@@ -441,6 +561,8 @@ maintenant=cpi+7e3;await p.clock.runFor(5000);await p.waitForTimeout(400);await 
 k=await cine();
 ok(k.etat==='chiffre'&&k.v==='0.4%'&&/haut/.test(k.res)&&k.ec==='Au-dessus des attentes','le chiffre tombé en grand : '+k.v+' · '+k.ec);
 ok(k.r2.length===2&&/egal/.test(k.r2[0])&&/0\.3%/.test(k.r2[0])&&/bas/.test(k.r2[1])&&/2\.8%/.test(k.r2[1]),'les autres chiffres du groupe : '+k.r2.map(x=>x.split('|')[1]).join(' · '));
+ok(/^Pour le Nasdaq\s*Plutôt défavorable$/.test(k.nqv)&&k.cpr,'le chiffre tombé dit son verdict pour le Nasdaq (« '+k.nqv+' ») et propose « Comprendre ce chiffre »');
+ok(!k.chev.length,'le chiffre tombé : rien ne se chevauche'+(k.chev.length?' · '+k.chev.join(', '):''));
 f=await flash();
 ok(!f.vu&&f.file===1,'le titre rouge attend toujours');
 await p.clock.runFor(1200);await p.waitForTimeout(100);
@@ -452,7 +574,8 @@ const fait=await p.evaluate(()=>Object.entries(MTA.faits).map(([c,v])=>v).join('
 ok(!k.vu&&!k.on&&!k.inerte&&/fin/.test(fait),'la salle revient : plus de voile, la salle répond de nouveau');
 await p.clock.runFor(1000);await p.waitForTimeout(100);
 f=await flash();
-ok(f.vu&&f.lbl==='Important'&&/White House says chip tariffs/.test(f.t),'puis le titre rouge s’affiche en grand : « '+f.t+' »');
+ok(f.vu&&f.lbl==='Urgent'&&/White House says chip tariffs/.test(f.t),'puis le titre rouge s’affiche en grand, marqué « Urgent » : « '+f.t+' »');
+ok(/Pour le Nasdaq : Défavorable/.test(f.pil)&&f.cpr,'le titre en grand porte son verdict pour le Nasdaq (« '+f.pil+' ») et « Comprendre »');
 await p.clock.runFor(1200);await p.waitForTimeout(100);
 await p.screenshot({path:S+'shots/mt_flash_'+W+'.png'});
 // Un autre titre rouge arrive pendant que le premier est affiché : il fait la queue.
@@ -559,17 +682,39 @@ await p.click('.mt-b-discipline .mt-gr .mt-it >> nth=0');await p.waitForTimeout(
 ok(d0.it[0].split('|')[1]==='false'&&!/hor:/.test(d0.ck),'et un clic de plus la décoche partout');
 await p.evaluate(()=>{const P=mtPref();P.comptes=['MT-ALPHA','MT-APEX','MT-TPT'];mtGarder();['comptes','discipline','chrono','briefing'].forEach(mtRendreBloc);document.getElementById('mt').scrollTop=0});
 
-// ── Le fil ──
+// ── Le fil : deux niveaux (urgent = le rouge de FinancialJuice ; important = ce qui compte pour le Nasdaq, lu par news.js) ──
 const f0=await p.evaluate(()=>document.querySelectorAll('.mt-fil li').length);
+const nx0=await p.evaluate(()=>[...document.querySelectorAll('.mt-fil li')].map(l=>({id:l.dataset.id,cls:l.className,btn:(l.querySelector('.mt-fil-t')||{}).tagName||'',
+  v:((l.querySelector('.mt-nx-v')||{className:''}).className.match(/\b(fav|def|neu|dbl)\b/)||[''])[0],imp:!!l.querySelector('.mt-nx-imp'),th:(l.querySelector('.mt-nx-th')||{}).textContent||'',
+  d:!!l.querySelector('.mt-tag-d'),tip:(l.querySelector('.mt-nx-v')||{getAttribute:()=>''}).getAttribute('data-tip')||''})));
+const nxv=id=>{const x=nx0.find(y=>y.id===id);return x?(/fj-rouge/.test(x.cls)?'U':/nx-imp/.test(x.cls)?'I':'-')+(x.v||'')+(x.d?'+D':''):'?'};
+ok(nx0.length&&nx0.every(x=>x.btn==='BUTTON'),'chaque titre du fil est un bouton qui ouvre son explication');
+const filTasse=await p.evaluate(()=>[...document.querySelectorAll('.mt-fil li')].filter(l=>{const r=l.getBoundingClientRect();return [...l.children].some(c=>c.getBoundingClientRect().bottom>r.bottom+1)}).map(l=>l.dataset.id));
+ok(!filTasse.length,'aucune ligne du fil ne se tasse sous son contenu (la liste défile)'+(filTasse.length?' · '+filTasse.join(', '):''));
+ok(['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')==='Ufav Udef Udef Udef Ifav Idef+D Ineu+D Ifav+D - - -',
+  'deux niveaux et le verdict pour le Nasdaq : urgents (Waller ▲, droits de douane ▼, Nasdaq ▼, Maison-Blanche ▼), importants (Nvidia ▲, les trois CPI), le reste sans pastille ('
+    +['f2','f4','f9','f10','f0','f6','f7','f8','f1','f3','f5'].map(nxv).join(' ')+')');
+ok(nx0.filter(x=>x.v).every(x=>/^Pour le Nasdaq : /.test(x.tip))&&nx0.find(x=>x.id==='f0').th==='Les poids lourds du Nasdaq'&&nx0.find(x=>x.id==='f0').imp,
+  'la pastille a sa bulle (« Pour le Nasdaq : … »), un titre important son étiquette « Important » et son thème');
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
-const f1=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,r:document.querySelectorAll('.mt-fil li.fj-rouge').length,d:document.querySelectorAll('.mt-tag-d').length,
-  fond:(()=>{const l=document.querySelector('.mt-fil li.fj-rouge');return l?getComputedStyle(l).backgroundColor+'|'+getComputedStyle(l).backgroundImage+'|'+getComputedStyle(l.querySelector('a')).color:''})()}));
-ok(f1.n<f0&&f1.n===f1.r&&f1.d===0,'filtre « Important » : les titres rouges de FinancialJuice seulement, '+f1.n+' sur '+f0);
+const f1=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,r:document.querySelectorAll('.mt-fil li.fj-rouge').length,i:document.querySelectorAll('.mt-fil li.nx-imp').length,
+  d:document.querySelectorAll('.mt-fil .mt-tag-d').length,sw:!!document.querySelector('.mt-b-fil .mt-fil-urg'),
+  fond:(()=>{const l=document.querySelector('.mt-fil li.fj-rouge');return l?getComputedStyle(l).backgroundColor+'|'+getComputedStyle(l).backgroundImage+'|'+getComputedStyle(l.querySelector('.mt-fil-t')).color:''})()}));
+ok(f1.n<f0&&f1.n===f1.r+f1.i&&f1.r===4&&f1.i===4&&f1.d===3&&f1.sw,'filtre « Important » : les 4 titres urgents (le rouge de FinancialJuice) et les 4 importants pour le Nasdaq, dont 3 chiffres américains — '+f1.n+' sur '+f0);
 ok(f1.fond==='rgb(180, 35, 42)|none|rgb(255, 255, 255)','une info rouge chez FinancialJuice : fond rouge plein, texte blanc ('+f1.fond+')');
+await p.click('.mt-b-fil .mt-fil-urg');await p.waitForTimeout(100);
+const fU=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length,r:document.querySelectorAll('.mt-fil li.fj-rouge').length,a:document.querySelector('.mt-b-fil .mt-fil-urg').getAttribute('aria-checked'),
+  pref:JSON.parse(localStorage.getItem('jd-mt')).filUrg,focus:document.activeElement===document.querySelector('.mt-b-fil .mt-fil-urg')}));
+ok(fU.n===4&&fU.r===4&&fU.a==='true'&&fU.pref===true&&fU.focus,'« Urgent seulement » : le rouge de FinancialJuice seul (interrupteur maison, gardé, le focus reste dessus)');
+await p.click('.mt-b-fil .mt-fil-urg');await p.waitForTimeout(100);
 await p.click('.mt-b-fil .mt-rail button:has-text("Tout")');await p.waitForTimeout(100);
-const fRouge=await p.evaluate(()=>({rouges:[...document.querySelectorAll('.mt-fil li.fj-rouge a')].map(a=>a.textContent),trait:[...document.querySelectorAll('.mt-fil li:not(.fj-rouge)')].filter(l=>{const b=getComputedStyle(l,'::before').backgroundColor;return /rgb\(255, 69, 58\)/.test(b)}).length,
-  nvidia:!!document.querySelector('.mt-fil li:not(.fj-rouge) a[href$="/0"]')}));
-ok(fRouge.trait===0&&fRouge.nvidia&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),'« Tout » : seuls les titres rouges de FinancialJuice sont en rouge, aucun trait rouge deviné par mots-clés (Nvidia reste neutre)');
+const fRouge=await p.evaluate(()=>{const nv=document.querySelector('.mt-fil li[data-id="f0"]');return {rouges:[...document.querySelectorAll('.mt-fil li.fj-rouge .mt-fil-t')].map(a=>a.textContent),
+  trait:[...document.querySelectorAll('.mt-fil li:not(.fj-rouge)')].filter(l=>{const b=getComputedStyle(l,'::before').backgroundColor;return /rgb\(255, 69, 58\)/.test(b)}).length,
+  nvidia:nv?nv.className:'',filet:nv?getComputedStyle(nv,'::before').backgroundColor:'',sw:!!document.querySelector('.mt-b-fil .mt-fil-urg'),
+  lgd:(document.querySelector('.mt-b-fil .mt-fil-lgd')||{}).textContent||''}});
+ok(fRouge.trait===0&&/nx-imp/.test(fRouge.nvidia)&&!/fj-rouge/.test(fRouge.nvidia)&&fRouge.filet==='rgb(248, 113, 3)'&&!fRouge.sw&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),
+  '« Tout » : seuls les titres rouges de FinancialJuice sont en rouge ; Nvidia, important pour le Nasdaq, a le filet orange du fil (jamais un trait rouge deviné)');
+ok(/Urgent : le rouge de FinancialJuice/.test(fRouge.lgd)&&/Important pour le Nasdaq/.test(fRouge.lgd)&&/Un clic sur un titre l’explique/.test(fRouge.lgd),'une légende sous le fil : « '+fRouge.lgd+' »');
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
 await p.click('.mt-b-fil .mt-rail button:has-text("Mes mots")');await p.waitForTimeout(100);
 await p.fill('#mt-mot','yuan');await p.press('#mt-mot','Enter');await p.waitForTimeout(100);
@@ -577,11 +722,11 @@ const f2=await p.evaluate(()=>({n:document.querySelectorAll('.mt-fil li').length
 ok(f2.n===1&&f2.m===1&&f2.mots[0]==='yuan','« Mes mots » : le titre ressort surligné dans la couleur du fil, le mot est gardé');
 await p.click('.mt-b-fil .mt-rail button:has-text("Tout")');
 // ── Le fil en français (bouton « FR ») ──
-const fr0=await p.evaluate(()=>{const b=document.querySelector('.mt-b-fil .mt-fil-fr');return {b:!!b&&b.getAttribute('aria-checked')==='false'&&b.getAttribute('role')==='switch',lib:b&&b.textContent,en:[...document.querySelectorAll('.mt-fil li a')].every(a=>a.getAttribute('lang')==='en'&&!/^FR · /.test(a.textContent))}});
+const fr0=await p.evaluate(()=>{const b=document.querySelector('.mt-b-fil .mt-fil-fr');return {b:!!b&&b.getAttribute('aria-checked')==='false'&&b.getAttribute('role')==='switch',lib:b&&b.textContent,en:[...document.querySelectorAll('.mt-fil li .mt-fil-t')].every(a=>a.getAttribute('lang')==='en'&&!/^FR · /.test(a.textContent))}});
 ok(fr0.b&&/Traduire en français/.test(fr0.lib)&&fr0.en,'le fil en anglais par défaut, interrupteur « '+fr0.lib+' » en tête de la liste');
 await p.click('.mt-b-fil .mt-fil-fr');
-await p.waitForFunction(()=>document.querySelector('.mt-fil li a[lang="fr"]'),null,{timeout:5000}).catch(()=>{});
-const fr1=await p.evaluate(()=>{const A=[...document.querySelectorAll('.mt-fil li a')];return {pressed:document.querySelector('.mt-b-fil .mt-fil-fr').getAttribute('aria-checked'),
+await p.waitForFunction(()=>document.querySelector('.mt-fil li .mt-fil-t[lang="fr"]'),null,{timeout:5000}).catch(()=>{});
+const fr1=await p.evaluate(()=>{const A=[...document.querySelectorAll('.mt-fil li .mt-fil-t')];return {pressed:document.querySelector('.mt-b-fil .mt-fil-fr').getAttribute('aria-checked'),
   tous:A.length&&A.every(a=>a.getAttribute('lang')==='fr'&&/^FR · /.test(a.textContent)&&a.getAttribute('data-tip')==='VO : '+a.textContent.slice(5)),
   src:document.querySelector('.mt-b-fil .mt-src').textContent,pref:JSON.parse(localStorage.getItem('jd-mt')).filFr,rouge:document.querySelectorAll('.mt-fil li.fj-rouge').length,
   brief:document.querySelector('.mt-b-briefing').textContent,title:document.querySelectorAll('.mt-b-fil [title]').length}});
@@ -591,14 +736,128 @@ ok(!/Trump says new tariffs|Waller/.test(fr1.brief)||/FR · /.test(fr1.brief),'l
 filTrKo=true;
 await p.evaluate(()=>{MT.fil.fr={};mtFilFr();mtFilFr()});
 await p.waitForFunction(()=>/traduction indisponible/.test((document.querySelector('.mt-b-fil .mt-src')||{}).textContent||''),null,{timeout:5000}).catch(()=>{});
-const fr2=await p.evaluate(()=>({src:document.querySelector('.mt-b-fil .mt-src').textContent,en:[...document.querySelectorAll('.mt-fil li a')].every(a=>a.getAttribute('lang')==='en')}));
+const fr2=await p.evaluate(()=>({src:document.querySelector('.mt-b-fil .mt-src').textContent,en:[...document.querySelectorAll('.mt-fil li .mt-fil-t')].every(a=>a.getAttribute('lang')==='en')}));
 ok(/traduction indisponible, titres en anglais/.test(fr2.src)&&fr2.en,'traduction muette : le fil reste en anglais et le dit');
 filTrKo=false;
-await p.evaluate(()=>mtFil());await p.waitForFunction(()=>document.querySelector('.mt-fil li a[lang="fr"]'),null,{timeout:5000}).catch(()=>{});
+await p.evaluate(()=>mtFil());await p.waitForFunction(()=>document.querySelector('.mt-fil li .mt-fil-t[lang="fr"]'),null,{timeout:5000}).catch(()=>{});
 await p.screenshot({path:S+'shots/mt_fil_fr_'+W+'.png',clip:await p.locator('.mt-b-fil').boundingBox().catch(()=>undefined)||undefined}).catch(()=>{});
 await p.click('.mt-b-fil .mt-fil-fr');await p.waitForTimeout(150);
-const fr3=await p.evaluate(()=>({pressed:document.querySelector('.mt-b-fil .mt-fil-fr').getAttribute('aria-checked'),en:[...document.querySelectorAll('.mt-fil li a')].every(a=>a.getAttribute('lang')==='en'),pref:JSON.parse(localStorage.getItem('jd-mt')).filFr}));
+const fr3=await p.evaluate(()=>({pressed:document.querySelector('.mt-b-fil .mt-fil-fr').getAttribute('aria-checked'),en:[...document.querySelectorAll('.mt-fil li .mt-fil-t')].every(a=>a.getAttribute('lang')==='en'),pref:JSON.parse(localStorage.getItem('jd-mt')).filFr}));
 ok(fr3.pressed==='false'&&fr3.en&&fr3.pref===false,'un second clic : retour à l’anglais (version originale)');
+
+// ══════════ Les news expliquées : un clic sur un titre, une annonce ou « Comprendre » ouvre son explication (#mt-nx) ══════════
+const nxLire=()=>p.evaluate(()=>{const o=document.getElementById('mt-nx'),pl=o&&!o.hidden&&o.querySelector('.mt-nx-p');if(!pl)return {vu:false,h3:[],p:[],ch:[],sc:[],sv:[]};
+  const q=s=>(pl.querySelector(s)||{}).textContent||'',r=pl.getBoundingClientRect();
+  return {vu:true,role:pl.getAttribute('role'),modal:pl.getAttribute('aria-modal'),titre:q('h2'),vo:q('.mt-nx-vo'),niv:q('.mt-nx-nv'),thm:q('.mt-nx-thm'),quand:q('.mt-nx-hk time'),
+    v:q('.mt-nx-vt b'),vcls:(pl.querySelector('.mt-nx-vd')||{className:''}).className,amp:q('.mt-nx-amp b'),h3:[...pl.querySelectorAll('.mt-nx-s h3')].map(h=>h.textContent),
+    p:[...pl.querySelectorAll('.mt-nx-s>p')].map(x=>x.textContent),ch:[...pl.querySelectorAll('.mt-nx-ch>div')].map(d=>d.textContent),sur:q('.mt-nx-sur'),
+    sc:[...pl.querySelectorAll('.mt-nx-sc')].map(d=>d.className+'|'+d.textContent),sv:[...pl.querySelectorAll('.mt-nx-sv li')].map(l=>l.textContent),
+    src:q('.mt-nx-o'),lien:(pl.querySelector('.mt-nx-a')||{}).href||'',av:q('.mt-nx-av'),pos:q('.mt-nx-pos'),
+    focus:pl.contains(document.activeElement),inerte:document.getElementById('mt-grille').inert,titles:document.querySelectorAll('#mt [title]').length,
+    voile:(document.elementFromPoint(4,4)||{}).className==='mt-nx-voile'&&getComputedStyle(o).opacity==='1',
+    geo:{l:Math.round(r.left),r:Math.round(r.right),t:Math.round(r.top),b:Math.round(r.bottom),w:innerWidth,h:innerHeight}}});
+const filVoir=async id=>{await p.evaluate(id=>{const b=document.querySelector('.mt-fil-t[data-id="'+id+'"]'),m=document.getElementById('mt'),u=b.closest('.mt-fil');
+  if(u)u.scrollTop+=b.getBoundingClientRect().top-u.getBoundingClientRect().top-30;m.scrollTop+=b.getBoundingClientRect().top-innerHeight/2},id);await p.waitForTimeout(80)};
+const nxFermer=async()=>{await p.keyboard.press('Escape');await p.waitForTimeout(320)};
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
+// Un titre urgent : les droits de douane de Trump.
+await filVoir('f4');await p.click('.mt-fil-t[data-id="f4"]');
+await p.waitForFunction(()=>{const h=document.querySelector('#mt-nx h2');return h&&/^FR · /.test(h.textContent)},null,{timeout:5000}).catch(()=>{});
+await p.waitForTimeout(400);
+let nx=await nxLire();
+ok(nx.vu&&nx.role==='dialog'&&nx.modal==='true'&&nx.focus&&nx.inerte&&!nx.titles&&nx.voile,'un clic sur un titre ouvre son explication : une plaque (dialogue modal, le focus dedans, la salle derrière inerte sous un voile, aucune bulle native)');
+ok(/^FR · Trump says new tariffs/.test(nx.titre)&&/Trump says new tariffs on chips are coming soon/.test(nx.vo)&&nx.niv==='Urgent'&&nx.thm==='Droits de douane'&&/il y a \d+ min/.test(nx.quand),
+  'le titre en français (traduit à la demande) et l’original, « Urgent », le thème, l’heure ('+nx.quand+')');
+ok(nx.v==='Plutôt défavorable'&&/\bdef\b/.test(nx.vcls)&&nx.amp==='Forte','le verdict pour le Nasdaq : '+nx.v+', ampleur habituelle '+nx.amp);
+// Au style d'Apple : la feuille de verre, aucune bordure ni lueur de couleur dans la plaque, des pastilles grises sans bordure.
+const nxApple=await p.evaluate(()=>{
+  const sat=c=>{const m=(c||'').match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/);if(!m)return false;const a=m[4]==null?1:+m[4],r=+m[1]/255,g=+m[2]/255,b=+m[3]/255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d||a<.25||l<.12||l>.93)return false;return d/(1-Math.abs(2*l-1))>=.25};
+  const pl=document.querySelector('#mt-nx .mt-nx-p'),L=[pl,...pl.querySelectorAll('*')].filter(e=>!(e instanceof SVGElement)),s=getComputedStyle(pl);
+  const bord=L.filter(e=>{const c=getComputedStyle(e);return ['Top','Right','Bottom','Left'].some(k=>(parseFloat(c['border'+k+'Width'])||0)>=.8&&c['border'+k+'Style']!=='none'&&sat(c['border'+k+'Color']))}).map(e=>e.className);
+  const lueur=L.filter(e=>/radial-gradient/.test(getComputedStyle(e).backgroundImage)||/radial-gradient/.test(getComputedStyle(e,'::before').backgroundImage)).map(e=>e.className);
+  const pils=[...new Set([...document.querySelectorAll('#mt .mt-nx-v,#mt .mt-nx-imp,#mt-nx .mt-nx-nv:not(.urg)')].map(e=>getComputedStyle(e).backgroundColor+'|'+getComputedStyle(e).borderTopWidth))];
+  return {r:s.borderTopLeftRadius,bf:s.backdropFilter||s.webkitBackdropFilter||'',bord,lueur,pils}});
+ok(nxApple.r==='32px'&&/blur\(36px\)/.test(nxApple.bf)&&!nxApple.bord.length&&!nxApple.lueur.length&&nxApple.pils.length&&nxApple.pils.every(x=>/^rgb\((44, 44, 46|28, 28, 30)\)\|0px$/.test(x)),
+  'au style d’Apple : la feuille de verre épais (32 px de rayon, flou de 36 px), aucune bordure ni lueur de couleur, des pastilles grises sans bordure'
+  +(nxApple.bord.length?' · bordures : '+nxApple.bord.join(', '):'')+(nxApple.lueur.length?' · lueurs : '+nxApple.lueur.join(', '):'')+' · '+nxApple.pils.join(' / '));
+ok(nx.h3.join(' | ')==='Ce que ça veut dire | Pourquoi ça compte | Pour le Nasdaq | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^D’habitude/.test(nx.p[2])&&/avril 2025/.test(nx.p[2]),
+  'ce que ça veut dire, pourquoi ça compte, la lecture habituelle (« '+(nx.p[2]||'').slice(0,70)+'… »)');
+ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&/financialjuice\.com\/News\/4$/.test(nx.lien)&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
+  'à surveiller ensuite ('+nx.sv.length+' : '+nx.sv.map(s=>s.slice(0,22)).join(' · ')+'), la source, l’avertissement');
+ok(/Lecture Minotor \(règles\)/.test(nx.src)&&iaN===1&&await p.evaluate(()=>MTNX.iaKo===true),'sans clé sur le serveur : l’IA est demandée une fois, puis plus jamais ; la plaque dit « Lecture Minotor (règles) »');
+if(mobile){const mob=await p.evaluate(()=>{const pl=document.querySelector('#mt-nx .mt-nx-p'),r=pl.getBoundingClientRect();
+    const c=[...pl.querySelectorAll('button,a')].filter(e=>e.getClientRects().length).map(e=>{const q=e.getBoundingClientRect();return {c:(e.className||e.tagName)+'',w:Math.round(q.width),h:Math.round(q.height)}}).filter(x=>x.w<40||x.h<40);
+    const out=[...pl.querySelectorAll('*')].filter(e=>{if(e.closest('svg'))return false;const q=e.getBoundingClientRect();return q.width&&(q.right>r.right+1||q.left<r.left-1)}).map(e=>e.className);
+    return {l:Math.round(r.left),r:Math.round(r.right),b:Math.round(r.bottom),w:innerWidth,h:innerHeight,c,out:[...new Set(out)].slice(0,5)}});
+  ok(mob.l===0&&mob.r===mob.w&&Math.abs(mob.b-mob.h)<=1&&!mob.c.length&&!mob.out.length,'au téléphone : une feuille en bas d’écran, des cibles d’au moins 40 px, rien ne déborde'
+    +(mob.c.length?' · cibles : '+JSON.stringify(mob.c):'')+(mob.out.length?' · déborde : '+mob.out.join(', '):''));
+}else ok(nx.geo.t>=0&&nx.geo.b<=nx.geo.h&&nx.geo.r-nx.geo.l<=720,'la plaque tient dans l’écran ('+(nx.geo.r-nx.geo.l)+' × '+(nx.geo.b-nx.geo.t)+' px)');
+await p.screenshot({path:S+'shots/mt_news_'+W+'.png'});
+// Le focus reste dans la plaque ; ← → passent au titre voisin du fil.
+for(let i=0;i<14;i++)await p.keyboard.press('Tab');
+ok(await p.evaluate(()=>document.querySelector('#mt-nx .mt-nx-p').contains(document.activeElement)),'Tab : le focus reste dans la plaque');
+await p.focus('#mt-nx .mt-nx-p');const pos0=nx.pos;
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(200);const nx2=await nxLire();
+await p.keyboard.press('ArrowLeft');await p.waitForTimeout(200);const nx3=await nxLire();
+ok(nx2.vu&&nx2.pos!==pos0&&/Oil steadies/.test(nx2.titre+nx2.vo)&&nx3.pos===pos0&&/Trump says/.test(nx3.titre+nx3.vo),'→ : le titre suivant du fil ('+pos0+' → '+nx2.pos+'), ← : retour');
+await nxFermer();
+let nf=await p.evaluate(()=>({vu:!document.getElementById('mt-nx').hidden,id:(document.activeElement||{dataset:{}}).dataset.id,mt:document.getElementById('mt').classList.contains('on'),inerte:document.getElementById('mt-grille').inert}));
+ok(!nf.vu&&nf.id==='f4'&&nf.mt&&!nf.inerte,'Échap ferme la plaque : le focus revient au titre, la salle reste ouverte et répond');
+// Au clavier, un chiffre publié (CPI) : réel, prévu, précédent, la surprise.
+await filVoir('f6');await p.focus('.mt-fil-t[data-id="f6"]');await p.keyboard.press('Enter');await p.waitForTimeout(400);
+nx=await nxLire();
+ok(nx.vu&&nx.niv==='Important'&&nx.thm==='Inflation'&&nx.ch.join('|')==='Réel0.4%|Prévu0.3%|Précédent0.4%'&&/Au-dessus des attentes · \+0,1 pt · surprise nette/.test(nx.sur)&&nx.v==='Plutôt défavorable'
+  &&nx.h3[0]==='Ce que c’est'&&/ménages/.test(nx.p[0])&&/rendements/.test(nx.p[2]),'au clavier (Entrée), un chiffre publié : réel / prévu / précédent, « '+nx.sur+' », '+nx.v);
+ok(iaN===1,'un chiffre ne demande rien à l’IA');
+await p.screenshot({path:S+'shots/mt_news_chiffre_'+W+'.png'});
+await nxFermer();
+// Avec la clé : l'explication enrichie par Claude (réponse simulée) remplace celle du lexique.
+iaMode='ok';await p.evaluate(()=>{MTNX.iaKo=false;MTNX.ia={};MTNX.cache={}});
+await filVoir('f0');await p.click('.mt-fil-t[data-id="f0"]');
+await p.waitForFunction(()=>/Lecture enrichie par l’IA/.test((document.querySelector('#mt-nx .mt-nx-o')||{}).textContent||''),null,{timeout:5000}).catch(()=>{});
+await p.waitForTimeout(450);// la réponse simulée arrive pendant l'entrée de la plaque : la capture attend qu'elle soit posée
+nx=await nxLire();
+ok(/Lecture enrichie par l’IA \(Claude\)/.test(nx.src)&&nx.p[0]===IA_E.sens&&nx.p[2]===IA_E.raisonnement&&nx.v==='Neutre'&&nx.titre===IA_E.titre_fr&&nx.p.includes(IA_E.surveiller)&&iaN===2&&nx.voile,
+  'avec la clé : l’explication de Claude remplace celle du lexique (texte, verdict, traduction), et la plaque le dit');
+await p.screenshot({path:S+'shots/mt_news_ia_'+W+'.png'});
+await nxFermer();
+const pil0=await p.evaluate(()=>(document.querySelector('.mt-fil li[data-id="f0"] .mt-nx-v')||{className:''}).className);
+ok(/\bneu\b/.test(pil0),'dans le fil aussi, la pastille du titre suit la lecture de l’IA');
+iaMode='cle';
+// Le calendrier : une annonce tombée (le CPI) et une annonce à venir (le PPI de jeudi).
+await voirCal();
+const cpiId=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-b-chrono .mt-cal-t')].find(b=>/^CPI m\/m/.test(b.textContent));return b?b.dataset.id:''});
+await p.click('#mt-b-chrono .mt-cal-t[data-id="'+cpiId+'"]');await p.waitForTimeout(400);
+nx=await nxLire();
+ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&nx.titre==='Inflation (CPI)'&&/CPI m\/m · USD/.test(nx.vo)&&nx.ch[0]==='Réel0.4%'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&/forexfactory/.test(nx.lien),
+  'un clic sur une annonce du calendrier, une fois tombée : ce que c’est, le réel lu dans le fil, '+nx.v+' ('+nx.pos+')');
+await nxFermer();
+const fc0=await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttribute('data-mf'))||'');
+ok(/^cal-t-/.test(fc0),'Échap : le focus revient à l’annonce du calendrier');
+await p.click('.mt-cj-d[data-j="2026-10-15"]');await p.waitForTimeout(120);
+const ppiId=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-b-chrono .mt-cal-t')].find(b=>/^PPI m\/m/.test(b.textContent));return b?b.dataset.id:''});
+await p.click('#mt-b-chrono .mt-cal-t[data-id="'+ppiId+'"]');await p.waitForTimeout(400);
+nx=await nxLire();
+ok(nx.v==='Selon le chiffre'&&nx.sc.length===2&&/\bdef\b/.test(nx.sc[0])&&/Plutôt défavorable/.test(nx.sc[0])&&/\bfav\b/.test(nx.sc[1])&&/Plutôt favorable/.test(nx.sc[1])&&nx.ch[1]==='Prévu0.2%'&&/à 14:30/.test(nx.ch[0]),
+  'une annonce à venir (PPI) : « selon le chiffre » — au-dessus des attentes plutôt défavorable, en dessous plutôt favorable ; prévu 0.2%');
+await p.screenshot({path:S+'shots/mt_news_annonce_'+W+'.png'});
+await nxFermer();
+await p.click('.mt-cj-d[data-j="2026-10-14"]');await p.waitForTimeout(120);
+// Le chrono : « Comprendre ce chiffre » sur le groupe d'annonces qui vient de tomber.
+await p.evaluate(()=>{const b=document.querySelector('#mt-b-chrono .mt-nx-cpr'),m=document.getElementById('mt');if(b)m.scrollTop+=b.getBoundingClientRect().top-200});await p.waitForTimeout(80);
+const cl=await p.evaluate(()=>(document.querySelector('#mt-b-chrono .mt-nx-cpr')||{}).textContent||'');
+await p.click('#mt-b-chrono .mt-nx-cpr');await p.waitForTimeout(400);
+nx=await nxLire();
+ok(cl==='Comprendre ce chiffre'&&nx.vu&&nx.pos==='1 / 3'&&nx.titre==='Inflation (CPI)','le chrono : « '+cl+' » ouvre l’explication des annonces de la minute ('+nx.pos+')');
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(200);nx=await nxLire();
+ok(/sous-jacente/.test(nx.titre)&&nx.v==='Neutre'&&/Conforme aux attentes/.test(nx.sur),'→ : le Core CPI, conforme aux attentes : neutre');
+await nxFermer();
+ok(await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttribute('data-mf'))==='ch-cpr'),'Échap : le focus revient à « Comprendre ce chiffre »');
+// Le briefing cite le dernier titre urgent avec son verdict.
+const bfp=await p.evaluate(()=>(document.querySelector('.mt-bf-l[data-vers="fil"] .mt-nx-v')||{textContent:''}).textContent);
+ok(/Pour le Nasdaq : Défavorable/.test(bfp),'le briefing cite le dernier titre urgent avec son verdict (« '+bfp+' »)');
+await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Niveaux, mouvement attendu, poids lourds, briefing ──
 const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].querySelectorAll('li')].map(l=>l.querySelector('code').textContent),
@@ -830,7 +1089,15 @@ await p.click('#mt-pause .mtp-a .mt-bt.or');await p.clock.runFor(700);await p.wa
 await p.clock.runFor(600);await p.waitForTimeout(100);
 f=await flash();
 ok(await p.evaluate(()=>!MTA.pause.on&&document.getElementById('mt-pause').hidden&&!document.getElementById('mt-grille').inert)&&f.vu&&/Powell/.test(f.t),'la pause finie, la salle revient et le titre qui attendait passe');
-await p.keyboard.press('Escape');await calmer();
+// « Comprendre » sur le titre en grand : il rejoint le fil et son explication s'ouvre (les titres en grand attendent qu'elle se ferme).
+await p.click('#mt-flash .mtf-cpr');await p.clock.runFor(500);await p.waitForTimeout(100);
+let fcx=await nxLire();f=await flash();
+ok(fcx.vu&&/Powell/.test(fcx.titre+fcx.vo)&&fcx.thm==='La Fed'&&fcx.niv==='Urgent'&&!f.vu&&await p.evaluate(()=>{const t=(MT.fil.titres||[]).find(x=>/Powell/.test(x.t));return !!t&&!!MT.fil.flashes[t.id]}),
+  '« Comprendre » sur un titre en grand : il rejoint le fil et son explication s’ouvre ('+fcx.niv+', '+fcx.thm+', '+fcx.v+')');
+await p.keyboard.press('Escape');await p.clock.runFor(500);await p.waitForTimeout(100);
+fcx=await nxLire();
+ok(!fcx.vu&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap ferme l’explication, la salle reste ouverte');
+await calmer();
 
 // ── Les jalons de la séance et la lumière du moment ──
 await p.clock.pauseAt(Date.parse('2026-10-14T13:25:10Z'));await p.clock.runFor(1100);await p.waitForTimeout(100);
@@ -936,12 +1203,22 @@ ok(k.vu&&k.essai&&+k.n<=10&&+k.n>=8,'« Essayer » : un compte à rebours de 10 
 await p.mouse.click(Math.round(W/2),H-12);await p.clock.runFor(1000);await p.waitForTimeout(100);
 k=await cine();
 ok(!k.vu,'un clic le ferme');
-await p.click('#mt-edit .mt-as-b .mt-bt:has-text("Un titre important")');await p.clock.runFor(600);await p.waitForTimeout(100);
+await p.click('#mt-edit .mt-as-b .mt-bt:has-text("Un titre urgent")');await p.clock.runFor(600);await p.waitForTimeout(100);
 f=await flash();
-ok(f.vu&&f.lbl==='Essai','« Essayer » : un titre en grand marqué « Essai »');
+ok(f.vu&&f.lbl==='Essai'&&!f.cpr&&!f.pil,'« Essayer » : un titre en grand marqué « Essai » (sans verdict ni « Comprendre » : il n’est pas réel)');
 await p.click('#mt-flash .mtf-p .mtf-t');await p.clock.runFor(900);await p.waitForTimeout(100);
 f=await flash();
 ok(!f.vu,'un clic le ferme');
+// « Comprendre ce chiffre » : le chiffre tombé en grand mène à son explication (un essai : CPI 0.4% pour 0.3% attendu).
+await p.evaluate(()=>mtEssaiCine());await p.clock.runFor(10600);await p.clock.runFor(3200);await p.waitForTimeout(150);
+k=await cine();
+ok(k.vu&&k.etat==='chiffre'&&/^Pour le Nasdaq\s*Plutôt défavorable$/.test(k.nqv)&&k.cpr,'l’essai du compte à rebours : le chiffre tombé, son verdict pour le Nasdaq et « Comprendre ce chiffre »');
+await p.click('#mt-cine .mtc-cpr');await p.clock.runFor(1200);await p.waitForTimeout(150);
+k=await cine();let nxc=await nxLire();
+ok(!k.vu&&nxc.vu&&nxc.titre==='Inflation (CPI)'&&nxc.ch[0]==='Réel0.4%'&&nxc.v==='Plutôt défavorable'&&nxc.focus&&!nxc.pos,'« Comprendre ce chiffre » : la salle revient et l’explication du chiffre s’ouvre ('+nxc.v+')');
+await p.screenshot({path:S+'shots/mt_news_cine_'+W+'.png'});
+await p.keyboard.press('Escape');await p.clock.runFor(500);await p.waitForTimeout(100);
+ok(!(await nxLire()).vu&&await p.evaluate(()=>document.getElementById('mt').classList.contains('on')),'Échap la ferme, la salle reste ouverte');
 await p.click('#mt-edit .mt-sw:has-text("Compte à rebours plein écran")');
 await p.click('#mt-edit [role="radiogroup"][aria-label="Délai avant l’annonce"] button:has-text("45 s")');
 const rg=await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-mt')).as);
