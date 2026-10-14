@@ -18235,6 +18235,17 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-cfg-n svg{width:16px;height:16px;flex:0 0 auto;margin-top:2px;color:var(--e-mu)}
 /* Les cartes à choisir : verre gris ; choisie, verre clair et coche verte. */
 .eq-cg{display:grid;gap:12px;min-width:0}
+/* Le contrat (mini ou micro) : sous les marchés dans Ta stratégie ; et en question dans la tuile du clip size tant qu'il n'est
+   pas dit (choix de l'utilisateur, 14 octobre 2026). */
+.eq-cfg-sous{margin:8px 0 -4px;font-size:15px;font-weight:600;color:#fff}
+.eq-ct-q{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:0 0 10px;padding:12px 14px;border-radius:14px;
+  background:color-mix(in srgb,var(--eq-c) 8%,rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--eq-c) 34%,transparent)}
+.eq-ct-t{flex:1 1 240px;min-width:0;display:grid;grid-template-columns:20px minmax(0,1fr);column-gap:10px;row-gap:2px;align-items:center}
+.eq-ct-t>svg{grid-row:span 2;width:18px;height:18px;fill:none;stroke:color-mix(in srgb,var(--eq-c) 80%,#fff);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.eq-ct-t b{font-size:13.5px;font-weight:600;color:#fff;line-height:1.3}
+.eq-ct-t small{font-size:12px;color:var(--e-mu);line-height:1.4}
+.eq-ct-b{display:flex;flex-wrap:wrap;gap:8px}
+#eq .eq-ct-b .eq-pil b{font-weight:700;color:#fff}
 .eq-cg.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .eq-cg.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 #eq .eq-cc{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:12px;min-width:0;min-height:100%;padding:18px 18px 17px;border-radius:20px;text-align:left;cursor:pointer;
@@ -65882,17 +65893,23 @@ function mtPlanAmp(P,v){try{if(typeof eqPts==='function'&&P.mk)return eqPts(v,P.
    « attends T4 ou au-delà ») ; une fiche v2 (branche choisie par le trader) garde son choix, et le
    conseil s'il était plus tard. En court pour le briefing : 2, 3… (5 = au-delà de T4). */
 function mtPlanBranche(r){
-  if(r.man){var ch=r.tm>4?'T4 ou au-delà':'T'+r.tm,co=r.au?'T4 ou au-delà':r.c?'T'+r.c:'';return 'attends '+ch+(co&&co!==ch?' (ton choix · conseil '+co+')':'')}
+  // Une branche choisie un jour de stop (c = 0) : le conseil « aucune entrée » se dit à côté.
+  if(r.man){var ch=r.tm>4?'T4 ou au-delà':'T'+r.tm,co=r.c===0?'aucune entrée':r.au?'T4 ou au-delà':r.c?'T'+r.c:'';return 'attends '+ch+(co&&co!==ch?' (ton choix · conseil '+(r.c===0?': ':'')+co+')':'')}
   if(r.au)return 'attends T4 ou au-delà';
   if(r.t!=null&&r.c!=null&&r.t!==r.c)return 'branche T'+r.t+(r.t<r.c?' (conseil : attends T'+r.c+')':'');
   var t=r.c!=null?r.c:r.t;return t?'attends T'+t:'';
 }
-function mtPlanBrN(r){return r.c===0?null:r.man?r.tm:r.au?5:r.c!=null?r.c:r.t}
+function mtPlanBrN(r){return r.man?r.tm:r.c===0?null:r.au?5:r.c!=null?r.c:r.t}
+// « 2 micros », « 1 mini » : le contrat de ta stratégie (l'équation) ; sinon « contrats ».
+function mtPlanClipU(n){try{if(typeof eqClipU==='function')return eqClipU(n)}catch(_){}return n+' contrat'+(n>1?'s':'')}
 // « 2 contrats max · attends T2 · amplitude ≥ 65 pts » (la stratégie d'un compte, en une ligne).
 function mtPlanMots(P,r){
-  if(P.feu==='stop'||r.c===0)return ['aucune entrée aujourd’hui'];
+  // Un jour de stop, aucune entrée… sauf si le trader a choisi quand même sa branche dans l'équation : son choix, dit comme tel.
+  var stop=P.feu==='stop'||r.c===0;
+  if(stop&&!r.man)return ['aucune entrée aujourd’hui'];
   var L=[];
-  if(r.clip!=null)L.push(r.clip===0?'aucun contrat':r.clip+' contrat'+(r.clip>1?'s':'')+' max'+(r.clipC!=null&&r.clip>r.clipC?' (conseil '+r.clipC+')':''));
+  if(stop)L.push('journée au stop');
+  if(r.clip!=null)L.push(r.clip===0?'aucun contrat':mtPlanClipU(r.clip)+' max'+(r.clipC!=null&&r.clip>r.clipC?' (conseil '+(r.clipC===0?': aucune entrée':r.clipC)+')':''));
   var br=mtPlanBranche(r);if(br)L.push(br);
   if(r.amp!=null)L.push('amplitude ≥ '+mtPlanAmp(P,r.amp));
   return L;
@@ -65919,7 +65936,7 @@ function mtPlanHTML(){
   var ent=function(v){return R.map(function(r){return r[v]}).filter(function(x){return x!=null&&isFinite(x)})};
   var cl=ent('clip'),am=ent('amp'),L=[],bs=R.map(mtPlanBrN).filter(function(x){return x!=null&&isFinite(x)});
   if(P.feu!=='stop'){
-    if(cl.length){var a=Math.min.apply(null,cl),b=Math.max.apply(null,cl);L.push('clip <b>'+(a===b?a:a+' à '+b)+' contrat'+(b>1?'s':'')+'</b>')}
+    if(cl.length){var a=Math.min.apply(null,cl),b=Math.max.apply(null,cl);L.push('clip <b>'+(a===b?'':a+' à ')+esc(mtPlanClipU(b))+'</b>')}
     if(bs.length){var t1=Math.min.apply(null,bs),t2=Math.max.apply(null,bs),tx=function(t){return t>4?'T4+':'T'+t};L.push('attends <b>'+(t1===t2?tx(t1):tx(t1)+' → '+tx(t2))+'</b>')}
     if(am.length)L.push('amplitude <b>≥ '+esc(mtPlanAmp(P,Math.min.apply(null,am)))+'</b>');
     var hs=R.map(function(r){return r.heure}).filter(Boolean);if(!hs.length&&f.eq&&f.eq.heure)hs=[String(f.eq.heure).split(' — ')[0]];
@@ -68473,6 +68490,19 @@ function eqMarcheConseille(d){
   return EQ_MARCHES[0];
 }
 function eqProfil(d){d=d||getUserData()||{};var P=d.eqProfil;return P&&typeof P==='object'&&P.v?P:null}
+/* Le contrat que tu trades (choix de l'utilisateur, 14 octobre 2026 : « il faut demander si c'est du micro Nasdaq ou du mini ») :
+   le mini (NQ) ou le micro (MNQ, dix fois plus petit), demandé à la question 1 de Ta stratégie, et dans la tuile du clip size
+   tant que ce n'est pas dit. Le clip size se dit dans ce contrat ; le plus petit contrat du micro n'est jamais « trop gros ».
+   null = pas encore dit (on parle alors de « contrats »). */
+function eqContrat(P){P=P===undefined?eqProfilEff():P;return P&&(P.contrat==='micro'||P.contrat==='mini')?P.contrat:null}
+function eqEstMicro(rac){return EQ_MARCHES.some(function(M){return M.micro===rac})}
+// « 1 micro », « 3 micros », « 2 minis » ; pas encore dit : « 1 contrat ». eqClipMot : le mot seul, accordé.
+function eqClipU(n,ct){ct=ct===undefined?eqContrat():ct;return eqPlur(n,ct==='micro'?'micro':ct==='mini'?'mini':'contrat')}
+function eqClipMot(n,ct){return eqClipU(n,ct).replace(/^\S+\s/,'')}
+// Le conseil en mots : un jour de stop, « aucune entrée » (pas « 0 contrat »).
+function eqClipConseil(c,ct){return c===0?'aucune entrée':eqClipU(c,ct)}
+// Ce que vaut un contrat du marché : « 20 $ le point », « 10 $ le tick » (pétrole, or).
+function eqCtVaut(M,ct){var u=ct==='micro'?M.usdM:M.usd;return M.u==='ticks'||M.id==='GC'?eqNum(u*M.tick,2).replace(/,00$/,'')+' $ le tick':eqNum(u,2).replace(/,00$/,'')+' $ le point'}
 // La stratégie conseillée (celle que « Passer » garde) : un ancien minimum d'amplitude réglé à la main est repris comme base.
 function eqProfilDefaut(d){
   d=d||getUserData()||{};var M=eqMarcheConseille(d),a=M.amp,s=d.eqStrat;
@@ -68983,11 +69013,15 @@ function eqCalcClip(o){
   var fT=o.type==='live'?S.clipLive:o.type==='funded'?S.clipFin:1;
   var ddBas=o.ddPct!=null&&o.ddPct<S.clipDd/100,objHaut=o.type==='challenge'&&o.objPct!=null&&o.objPct>=S.clipObj/100;
   var fAv=ddBas||objHaut?S.clipAv:1,fJ=(o.preFeu==='prudence'?S.clipPrud:1)*(o.regime==='extreme'?S.clipExt:1);
-  var conseil=o.preFeu==='stop'?0:Math.max(1,Math.floor(base*fT*fAv*fJ+1e-9));
+  var brut=base*fT*fAv*fJ,conseil=o.preFeu==='stop'?0:Math.max(1,Math.floor(brut+1e-9));
   var man=o.saisie!=null&&o.saisie>=0,clip=man?o.saisie:conseil,niv;
-  if(conseil===0)niv=clip>0?0:2;
+  // Un jour de stop, toute taille est de trop… sauf le plus petit contrat du micro : il reste « standard » (choix de
+  // l'utilisateur : le contrat minimal n'est jamais trop gros).
+  if(conseil===0)niv=clip>0?(o.micro&&clip<=1?1:0):2;
   else niv=clip<=conseil?2:(clip-conseil<=1||(clip-conseil)/conseil<=.25)?1:0;
-  return {conseil:conseil,clip:clip,man:man,niv:niv,base:base,fT:fT,fAv:fAv,fJ:fJ,ddBas:ddBas,objHaut:objHaut,auDela:clip>conseil};
+  // Moins d'un mini conseillé : en micro, ce serait n micros (dix micros par mini).
+  var enMicro=!o.micro&&conseil>0&&brut<1?Math.max(1,Math.floor(brut*10+1e-9)):null;
+  return {conseil:conseil,clip:clip,man:man,niv:niv,base:base,brut:brut,enMicro:enMicro,fT:fT,fAv:fAv,fJ:fJ,ddBas:ddBas,objHaut:objHaut,auDela:clip>conseil,micro:!!o.micro};
 }
 /* La branche de l'arbre : Tn = entrer en contrarien après la n-ième séquence amplitude → dynamique →
    matelas ; plus tard = plus sûr. Un conseil, pas une note : la branche à attendre aujourd'hui, pour un compte =
@@ -69224,7 +69258,8 @@ function eqMkFiche(f){f=f||EQ.f;if(f&&f.marche)return eqMarche(f.marche);if(f&&!
 function eqValTxt(p,v,mk){
   if(v==null||v==='')return '';
   if(typeof v==='number'&&p.id==='amplitude')return eqPts(v,mk||eqMkFiche());
-  if(typeof v==='number')return eqNum(v,v%1?1:0)+(p.unit?' '+(p.unit==='contrats'&&Math.abs(v)<=1?'contrat':p.unit):'');
+  // Le clip size dans le contrat de ta stratégie : « 1 micro », « 3 minis » (sinon « contrats »).
+  if(typeof v==='number')return eqNum(v,v%1?1:0)+(p.unit?' '+(p.unit==='contrats'?eqClipMot(Math.abs(v)):p.unit):'');
   return String(v);
 }
 function eqTexte(p,s){
@@ -69314,7 +69349,10 @@ function eqTradesDe(cles){
   if(cles){var x=T.filter(function(t){return cles.indexOf(t.cle)>=0});if(x.length)return x}
   return T;
 }
-function eqHabituel(T){var Q={};T.forEach(function(t){var q=Math.round(Number(t.qty)||0);if(q>0)Q[q]=(Q[q]||0)+1});
+function eqHabituel(T,ct){var Q={};T.forEach(function(t){var q=Number(t.qty)||0,mi=eqEstMicro(t.rac);
+    // Un trade en mini compté dans tes micros (× 10), un trade en micro dans tes minis (÷ 10, au moins 1).
+    if(ct==='micro'&&!mi&&t.rac)q*=10;else if(ct==='mini'&&mi)q=Math.max(1,q/10);
+    q=Math.round(q);if(q>0)Q[q]=(Q[q]||0)+1});
   var q=Object.keys(Q).map(Number).sort(function(a,b){return Q[b]-Q[a]||a-b})[0];return q?{q:q,part:Q[q]/T.length}:null}
 var EQ_CLIP_RE=/^(\d+) contrats? au maximum$/i;
 function eqReglesJour(dw){return (typeof dscRegles==='function'?dscRegles():[]).filter(function(r){return !(r.accounts||[]).length&&!(Array.isArray(r.jours)&&r.jours.length&&r.jours.indexOf(dw)<0)})}
@@ -69343,8 +69381,9 @@ function eqInfoCompte(nom,k,TT){
   if(FJ&&Number(FJ.clip)>0){base=Number(FJ.clip);baseSrc='Ta discipline'}
   if(!base)eqReglesJour(dw).some(function(r){var m=EQ_CLIP_RE.exec(String(r.label).trim());if(m){base=+m[1];baseSrc='Ta discipline';return true}return false});
   if(!base&&Number(acc.clipSize)>0){base=Number(acc.clipSize);baseSrc='Ton compte'}
-  if(!base){hab=eqHabituel(mes);if(hab){base=hab.q;baseSrc='Ton carnet'}}
-  if(!base){hab=eqHabituel(TT.T||[]);if(hab){base=hab.q;baseSrc='Tes carnets'}}
+  var ct=eqContrat(eqProfilEff(d));
+  if(!base){hab=eqHabituel(mes,ct);if(hab){base=hab.q;baseSrc='Ton carnet'}}
+  if(!base){hab=eqHabituel(TT.T||[],ct);if(hab){base=hab.q;baseSrc='Tes carnets'}}
   if(!base){base=1;baseSrc='Par défaut'}
   var news=null;try{news=typeof mtNewsDe==='function'?mtNewsDe(acc):null}catch(_){news=null}
   return {nom:nom,acc:acc,type:type,ph:ph,fen:fen,fenSrc:fenSrc,exc:exc,E:E,ddPct:ddPct,tot:tot,obj:obj,objPct:objPct,palier:palier,cyc:cyc,
@@ -69686,9 +69725,9 @@ function eqAutoMacro(C){
 }
 function eqAutoClip(C){
   if(!C.infos.length)return null;
-  var regime=eqRegime(),cpt={},faible=null,pre=EQ.preFeu;
+  var regime=eqRegime(),cpt={},faible=null,pre=EQ.preFeu,ct=eqContrat(),M=C.mk||eqMk();
   C.infos.forEach(function(i){
-    var x=eqCptVal('clipsize',i.nom),R=eqCalcClip({type:i.type,base:i.base,ddPct:i.ddPct,objPct:i.objPct,preFeu:pre,regime:regime,saisie:x&&x.man?x.val:null,S:C.S});
+    var x=eqCptVal('clipsize',i.nom),R=eqCalcClip({type:i.type,base:i.base,ddPct:i.ddPct,objPct:i.objPct,preFeu:pre,regime:regime,saisie:x&&x.man?x.val:null,micro:ct==='micro',S:C.S});
     R.info=i;cpt[i.nom]=R;if(!faible||R.niv<faible.niv)faible=R;
   });
   var vals=C.infos.map(function(i){return cpt[i.nom].clip}),mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);
@@ -69699,18 +69738,20 @@ function eqAutoClip(C){
     if(pre==='prudence')p.push('prudence × '+eqNum(C.S.clipPrud,2));
     if(regime==='extreme')p.push('volatilité extrême × '+eqNum(C.S.clipExt,2));
     if(pre==='stop')p.push('journée au stop');
-    return p.join(' · ')+' → '+eqPlur(R.conseil,'contrat')};
+    return p.join(' · ')+' → '+eqClipConseil(R.conseil,ct)+(R.enMicro&&ct==='mini'?' (moins d’un mini : en micro, '+R.enMicro+' '+M.micro+')':'')};
   var pq=(pre==null?'Feu du jour pas encore connu : le conseil ne compte ni la prudence ni le stop. ':'')
-    +(C.infos.length===1?eqMaj1(ch(faible))+'.':'Conseil : '+eqParConseil(C.infos,function(i){return eqPlur(cpt[i.nom].conseil,'contrat')})+'.')
+    +(C.infos.length===1?eqMaj1(ch(faible))+'.':'Conseil : '+eqMin1(eqParConseil(C.infos,function(i){return eqClipConseil(cpt[i.nom].conseil,ct)}))+(pre==='stop'?' (journée au stop)':'')+'.')
+    +(ct==='micro'&&pre==='stop'?' 1 '+M.micro+', le plus petit contrat, reste « standard ».':'')
     +(regime==='extreme'?' Volatilité extrême : sois moins agressif en taille.':'');
   var Gc=eqGrouper(C.infos,function(i){var R=cpt[i.nom];return eqMaj1(ch(R))+'|'+(R.man?R.clip+'|'+R.niv:'')});
   var det='<div class="eq-g-tit">Le calcul'+(C.infos.length>1?', par conseil':'')+'</div><ul class="eq-ch">'+Gc.slice(0,8).map(function(g){var R=cpt[g.L[0].nom];
-      return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.man?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ta saisie : '+eqPlur(R.clip,'contrat')+'</em>':'')+'</li>'}).join('')
+      return '<li><b>'+eqE(eqNoms(g.L))+'</b><span>'+eqE(g.v.split('|')[0])+'</span>'+(R.man?'<em class="'+(R.niv===0?'r':R.niv===1?'a':'v')+'">ta saisie : '+eqClipU(R.clip,ct)+'</em>':'')+'</li>'}).join('')
     +(Gc.length>8?'<li class="suite">+ '+eqPlur(Gc.slice(8).reduce(function(x,g){return x+g.L.length},0),'autre compte')+'</li>':'')+'</ul>'
-    +'<p class="eq-d-p">Base : la taille réglée dans ta Discipline, sinon celle du compte, sinon ton clip habituel. Financé × '+eqNum(C.S.clipFin,2)+', live × '+eqNum(C.S.clipLive,2)+' ; drawdown restant sous '+C.S.clipDd+' % ou challenge à '+C.S.clipObj+' % de l’objectif × '+eqNum(C.S.clipAv,2)+' ; prudence × '+eqNum(C.S.clipPrud,2)+', volatilité extrême × '+eqNum(C.S.clipExt,2)+'. Au conseil ou en dessous = prudent ; un contrat (ou 25 %) de plus = standard ; au-delà = trop gros.</p>';
+    +'<p class="eq-d-p">Base : la taille réglée dans ta Discipline, sinon celle du compte, sinon ton clip habituel. Financé × '+eqNum(C.S.clipFin,2)+', live × '+eqNum(C.S.clipLive,2)+' ; drawdown restant sous '+C.S.clipDd+' % ou challenge à '+C.S.clipObj+' % de l’objectif × '+eqNum(C.S.clipAv,2)+' ; prudence × '+eqNum(C.S.clipPrud,2)+', volatilité extrême × '+eqNum(C.S.clipExt,2)+'. Au conseil ou en dessous = prudent ; un contrat (ou 25 %) de plus = standard ; au-delà = trop gros.'
+      +(ct==='micro'?' Tu trades le micro ('+M.micro+', '+eqCtVaut(M,'micro')+') : le plus petit contrat n’est jamais trop gros, même un jour de stop.':ct==='mini'?' Tu trades le mini ('+M.id+', '+eqCtVaut(M,'mini')+') : quand le conseil tombe sous un mini, il se dit aussi en micros ('+M.micro+', dix fois plus petit).':' Ton contrat (mini ou micro) n’est pas encore dit : dis-le dans la tuile ou dans Ta stratégie.')+'</p>';
   return {niv:faible.niv,val:faible.clip,src:'Tes comptes',cpt:cpt,
-    cle:{v:(mn===mx?eqNum(mn):eqNum(mn)+' → '+eqNum(mx))+' '+(mx>1?'contrats':'contrat'),s:'ta taille du jour'},pq:pq,det:det,
-    tip:'Conseil = base × type de compte × avancement × journée, arrondi à l’entier inférieur (au moins 1, 0 un jour de stop). Saisis ta taille du jour : le niveau suit.'};
+    cle:{v:mx===0?'Aucune entrée':(mn===mx?eqNum(mn):eqNum(mn)+' → '+eqNum(mx))+' '+eqClipMot(mx,ct),s:mx===0&&pre==='stop'?'journée au stop':'ta taille du jour'+(ct?' · en '+(ct==='micro'?M.micro:M.id):'')},pq:pq,det:det,ct:ct,
+    tip:'Conseil = base × type de compte × avancement × journée, arrondi à l’entier inférieur (au moins 1 ; un jour de stop, aucune entrée). Saisis ta taille du jour : le niveau suit. En micro, le plus petit contrat n’est jamais trop gros.'};
 }
 /* La branche, compte par compte : un conseil — la branche à attendre aujourd'hui, d'après l'arbre de ta stratégie,
    l'état du compte et la journée (pré-feu, volatilité). Ni choix ni niveau. */
@@ -69720,17 +69761,20 @@ function eqAutoBranche(C){
   C.infos.forEach(function(i){
     var R=eqCalcBranche({type:i.type,base:arb[i.type],ddPct:i.ddPct,objPct:i.objPct,palier:i.palier,preFeu:pre,regime:regime,S:C.S});
     // La branche choisie par le trader (choix de l'utilisateur : « les branches doivent être modifiables ») : 1 à 4, 5 = au-delà
-    // de T4 ; le conseil reste dans R.cons et se dit à côté. Un jour de stop, aucune entrée quoi qu'il arrive.
+    // de T4 ; le conseil reste dans R.cons et se dit à côté. Un jour de stop aussi (choix de l'utilisateur, 14 octobre 2026 :
+    // « je ne comprends pas pourquoi je ne peux pas rentrer des branches manuellement ») : le conseil reste « aucune entrée ».
     var x=eqCptVal('branche',i.nom),tm=x&&x.man?Math.round(+x.t):0;
-    if(tm>=1&&tm<=5&&!R.stop){R.cons={conseil:R.conseil,au:R.au,brut:R.brut};R.man=true;R.brut=tm;R.conseil=Math.min(4,tm);R.au=tm>4;
-      R.court=['ta saisie · conseil '+(R.cons.au?'T4+':'T'+R.cons.conseil)].concat(R.court)}
+    if(tm>=1&&tm<=5){R.cons={conseil:R.stop?0:R.conseil,au:!R.stop&&R.au,brut:R.brut,stop:R.stop};R.man=true;R.stop=false;R.brut=tm;R.conseil=Math.min(4,tm);R.au=tm>4;
+      R.court=['ta saisie · conseil '+(R.cons.stop?'aucune entrée':R.cons.au?'T4+':'T'+R.cons.conseil)].concat(R.court)}
     R.info=i;cpt[i.nom]=R;
   });
   var L=C.infos.map(function(i){return cpt[i.nom]}),stop=L.every(function(R){return R.stop});
   var vals=L.filter(function(R){return !R.stop}).map(function(R){return R.brut>4?5:R.conseil}),mn=Math.min.apply(null,vals.concat([9])),mx=Math.max.apply(null,vals.concat([0]));
   var tx=function(t){return t>4?'T4+':'T'+t};
-  var pq=C.infos.length===1?eqMaj1(L[0].raisons.join(', '))+' → '+eqMin1(eqBrAttends(L[0]))+'.'
-    :'Attends '+eqParConseil(C.infos,function(i){return eqBrConseil(cpt[i.nom])})+'.';
+  var pq=C.infos.length===1?eqMaj1(L[0].raisons.join(', '))+' → '+eqMin1(eqBrAttends(L[0]))+(L[0].man?' (ta saisie)':'')+'.'
+    :(function(mixte){var t=eqParConseil(C.infos,function(i){var R=cpt[i.nom];return R.stop?'aucune entrée':(mixte?'attends ':'')+eqBrConseil(R)});
+      return (/^(Aucune entrée|Attends)/.test(t)?t:'Attends '+t)+'.'})(L.some(function(R){return R.stop})&&L.some(function(R){return !R.stop}));
+  if(L.some(function(R){return R.stop}))pq+=' Journée au stop : le conseil est de ne pas entrer ; − pour choisir quand même ta branche.';
   if(!stop)pq+=' Plus tard = plus sûr : entre en contrarien après cette séquence, pas avant.';
   var Gb=eqGrouper(C.infos,function(i){var R=cpt[i.nom];return eqMaj1(R.raisons.join(', '))+' → '+eqMin1(eqBrAttends(R))});
   // L'illustration : la branche à attendre pour chaque type de compte visé, sur la séquence qui se répète.
@@ -69742,7 +69786,7 @@ function eqAutoBranche(C){
     +'<p class="eq-d-p">Tn = entrer en contrarien après la n-ième séquence amplitude → dynamique → matelas : plus tard = plus sûr. Ton arbre : challenge T'+arb.challenge+', financé T'+arb.funded+', live T'+arb.live+' (Ta stratégie). Drawdown restant sous '+C.S.brDd1+' % : un cran plus tard ; sous '+C.S.brDd2+' % : deux. Challenge à '+C.S.brObj+' % de l’objectif ou palier de payout : un cran plus tard. Prudence ou volatilité extrême : un cran plus tard. Au-delà de T4 : T4 ou au-delà ; stop : aucune entrée. Un conseil : la branche ne se note pas.</p>';
   var cle=stop?'Aucune entrée':mn===mx?'Attends '+tx(mn):'Attends '+tx(mn)+' → '+tx(mx);
   return {niv:null,val:cle,src:'Tes comptes',cpt:cpt,
-    cle:{v:cle,s:stop?'journée au stop':C.infos.length>1&&mn!==mx?'selon le compte, aujourd’hui':'la branche à attendre aujourd’hui'},pq:pq,det:det,
+    cle:{v:cle,s:stop?'journée au stop':L.some(function(R){return R.man&&R.cons&&R.cons.stop})?'ta saisie · journée au stop':C.infos.length>1&&mn!==mx?'selon le compte, aujourd’hui':'la branche à attendre aujourd’hui'},pq:pq,det:det,
     tip:'Un conseil, pas une note (modifiable compte par compte, − / +) : la branche à attendre aujourd’hui, compte par compte — ton arbre (Ta stratégie), l’état du compte (drawdown, objectif, palier) et la journée (prudence, volatilité extrême). Tn = entrer en contrarien après la n-ième séquence amplitude, dynamique, matelas : plus tard = plus sûr.'};
 }
 /* L'arbre en image : la séquence amplitude → dynamique → matelas qui se répète (quatre fois), le marché qui revient
@@ -69790,7 +69834,7 @@ function eqLigneParam(id){
 function eqPuces(nom){
   var t=[],c=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],b=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];
   var am=EQ.auto.amplitude&&EQ.auto.amplitude.cpt&&EQ.auto.amplitude.cpt[nom],h=EQ.auto.heure&&EQ.auto.heure.cpt&&EQ.auto.heure.cpt[nom];
-  if(c)t.push(eqPlur(c.clip,'contrat'));
+  if(c)t.push(eqClipU(c.clip));
   if(b)t.push(b.stop?'aucune entrée':'attends '+eqBrConseil(b));
   if(am)t.push('attendre '+eqPts(am.seuil));
   if(h&&h.info)t.push(eqFenTxt(h.info));
@@ -69820,7 +69864,7 @@ function eqAlertes(){
   var I=C.infos||[],cp=function(id,i){return A[id]&&A[id].cpt&&A[id].cpt[i.nom]};
   var clipAu=I.filter(function(i){var c=cp('clipsize',i);return c&&c.auDela}),ampSous=I.filter(function(i){var m=cp('amplitude',i);return m&&m.man&&m.sous});
   if(clipAu.length>3)L.push('Clip au-delà du conseil sur '+clipAu.length+' comptes : '+eqNoms(clipAu)+'.');
-  else clipAu.forEach(function(i){var c=cp('clipsize',i);L.push(eqNomCompte(i.nom)+' : '+eqPlur(c.clip,'contrat')+', au-delà du conseil ('+c.conseil+').')});
+  else clipAu.forEach(function(i){var c=cp('clipsize',i);L.push(eqNomCompte(i.nom)+' : '+eqClipU(c.clip)+', au-delà du conseil ('+(c.conseil===0?'aucune entrée':c.conseil)+').')});
   if(ampSous.length>3)L.push('Seuil d’amplitude tapé plus bas que le conseil sur '+ampSous.length+' comptes : '+eqNoms(ampSous)+'.');
   else ampSous.forEach(function(i){var m=cp('amplitude',i);L.push(eqNomCompte(i.nom)+' : '+eqPts(m.seuil)+', plus bas que son conseil ('+eqPts(m.auto,null,{nu:true})+').')});
   return L;
@@ -69973,7 +70017,7 @@ function eqEcrire(){
       if(id==='amplitude'){x.c=r.auto;if(!x.man)x.val=r.seuil}
       if(id==='clipsize'){x.c=r.conseil;if(!x.man)x.val=r.clip}
       // La branche : le conseil seulement (une fiche v2 garde la branche qu'elle avait).
-      if(id==='branche'){if(f.v===2)return;var o=r.cons||r;x.c=r.stop?0:o.conseil;if(o.au)x.au=true;else delete x.au;if(!x.man){delete x.t;delete x.man}delete x.niv;delete x.val}
+      if(id==='branche'){if(f.v===2)return;var o=r.cons||r;x.c=(r.cons?r.cons.stop:r.stop)?0:o.conseil;if(o.au)x.au=true;else delete x.au;if(!x.man){delete x.t;delete x.man}delete x.niv;delete x.val}
     });
   });
   if(!v1)f.marche=eqStrat().marche;
@@ -70005,11 +70049,11 @@ function eqTexteCompte(id,nom){
   if(!r)return f.eq[id]||'';
   var niv=n.man&&n.niv!=null?n.niv:r.niv,note=n.note||'',val;
   if(id==='amplitude')val=r.seuil;
-  else if(id==='clipsize')val=r.clip;
+  else if(id==='clipsize'){if(r.clip===0)return 'Aucune entrée'+(r.conseil===0&&EQ.preFeu==='stop'?' · journée au stop':'')+(note?' — '+note:'');val=r.clip}
   else if(id==='heure')val=r.info?(eqFenTxt(r.info)==='Séance US'?eqHm(r.W[0].de)+' → '+eqHm(r.W[0].a):eqFenTxt(r.info)):null;
   else if(id==='branche'){
     // « Attends T2 » : la branche à attendre aujourd'hui (un conseil).
-    return (r.stop?'Aucune entrée · journée au stop':eqBrAttends(r))+(note?' — '+note:'');
+    return (r.stop?'Aucune entrée · journée au stop':eqBrAttends(r)+(r.man&&r.cons&&r.cons.stop?' · ta saisie, journée au stop':''))+(note?' — '+note:'');
   }
   return eqTexte(p,{niv:niv,val:val,note:note});
 }
@@ -70592,19 +70636,23 @@ function eqLignesHTML(id){
       dit=r?(man?'Ta saisie · conseil '+eqPts(r.auto,mk)+(r.sous?', plus bas que le conseil':''):eqSeuilTxt(r.x,info.type,mk,{sans:true}))+(r.moy!=null?' · '+eqNum(r.moy,1)+' mouv./séance':''):'';
     }else if(id==='clipsize'){
       var y=eqCptVal('clipsize',nom),manC=y&&y.man;
-      ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,-1)" aria-label="Un contrat de moins">'+eqIco('moins')+'</button>'
+      var ctU=A&&A.ct,ctS=ctU==='micro'?'micro':ctU==='mini'?'mini':'contrat';
+      ctl='<div class="eq-cp-v"><button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,-1)" aria-label="Un '+ctS+' de moins">'+eqIco('moins')+'</button>'
         +'<input type="text" inputmode="numeric" data-f="cl-'+q+'" data-n="'+eqE(nom)+'" value="'+eqE(r?r.clip:(manC?y.val:''))+'" placeholder="—" onchange="eqClipVal(this.dataset.n,this.value)" aria-label="Clip size du jour de '+eqE(eqNomCompte(nom))+'"/>'
-        +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,1)" aria-label="Un contrat de plus">'+eqIco('plus')+'</button><span>'+(r&&r.clip>1?'contrats':'contrat')+'</span>'
+        +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqClipPas(this.dataset.n,1)" aria-label="Un '+ctS+' de plus">'+eqIco('plus')+'</button><span>'+eqClipMot(r?r.clip:1,ctU)+'</span>'
         +(manC?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'clipsize\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil'+(r?' ('+r.conseil+')':'')+'">'+eqIco('retablir')+'</button>':'')+'</div>';
-      dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqPlur(r.conseil,'contrat')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
+      dit=r?(manC?'Ta saisie · ':'')+'conseil '+eqClipConseil(r.conseil,ctU)+(r.enMicro&&ctU==='mini'?' (en micro : '+r.enMicro+')':'')+(r.micro&&r.conseil===0&&r.clip===1?' · le plus petit contrat':'')+' · base '+r.base+(info.baseSrc?' ('+info.baseSrc.toLowerCase()+')':''):'';
     }else if(id==='branche'){
       // La branche à attendre aujourd'hui, pour ce compte : le conseil, modifiable d'un cran (− / +), ↺ le rend ; pas de note.
       var bv=r?(r.au?5:r.conseil):0;
-      ctl=!r?'':r.stop?'<span class="eq-cp-att stop">Aucune entrée</span>'
+      // Un jour de stop : « Aucune entrée », et « − » pour choisir quand même sa branche (la plus tôt d'abord : celle qu'il
+      // attendrait sans le stop).
+      ctl=!r?'':r.stop?'<div class="eq-cp-v eq-cp-br"><button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Choisir quand même une branche" data-tip="Journée au stop : choisis quand même ta branche">'+eqIco('moins')+'</button>'
+          +'<span class="eq-cp-att stop">Aucune entrée</span><button type="button" aria-label="Une branche plus tard" disabled>'+eqIco('plus')+'</button></div>'
         :'<div class="eq-cp-v eq-cp-br"><button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,-1)" aria-label="Une branche plus tôt"'+(bv<=1?' disabled':'')+'>'+eqIco('moins')+'</button>'
           +'<span class="eq-cp-att'+(r.man?' man':'')+'">Attends <b>'+eqE(eqBrConseil(r))+'</b></span>'
           +'<button type="button" data-n="'+eqE(nom)+'" onclick="eqBrPas(this.dataset.n,1)" aria-label="Une branche plus tard"'+(bv>=5?' disabled':'')+'>'+eqIco('plus')+'</button>'
-          +(r.man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil ('+eqE(r.cons.au?'T4 ou au-delà':'T'+r.cons.conseil)+')">'+eqIco('retablir')+'</button>':'')+'</div>';
+          +(r.man?'<button type="button" class="eq-cp-r" data-n="'+eqE(nom)+'" onclick="eqCptRetour(\'branche\',this.dataset.n)" aria-label="Revenir au conseil" data-tip="Revenir au conseil ('+eqE(r.cons.stop?'aucune entrée, journée au stop':r.cons.au?'T4 ou au-delà':'T'+r.cons.conseil)+')">'+eqIco('retablir')+'</button>':'')+'</div>';
       dit=r?r.court.join(' · '):'';
     }else if(id==='heure'){
       var W=info.fen,ad=EQ.hAjout===nom;
@@ -70628,7 +70676,21 @@ function eqLignesHTML(id){
     h+='<button type="button" class="eq-cp-plusl" data-id="'+id+'" data-f="plus-'+id+'" onclick="eqPlusComptes(this.dataset.id)" aria-expanded="'+ouv+'">'+(ouv?eqIco('moins')+'Replier'
       :eqIco('plus')+'+ '+cach.length+' compte'+(cach.length>1?'s':'')+(rouges&&!ouv?'<em>dont '+rouges+' au rouge</em>':''))+'</button>';
   }
-  return '<div class="eq-cps" style="--n:'+Math.min(L.length,3)+'">'+h+'</div>';
+  var qct='';
+  if(id==='clipsize'&&A&&!A.ct){var M=C.mk||eqMk();
+    qct='<div class="eq-ct-q" role="group" aria-labelledby="eq-ct-qt"><span class="eq-ct-t">'+eqIco('pile')+'<b id="eq-ct-qt">Tu trades le mini ou le micro ?</b>'
+        +'<small>Ta taille se dit alors dans ton contrat ; en micro, le plus petit contrat n’est jamais trop gros.</small></span>'
+      +'<span class="eq-ct-b"><button type="button" class="eq-pil" data-f="ct-mini" onclick="eqContratChoisir(\'mini\')"><b>'+eqE(M.id)+'</b>mini · '+eqE(eqCtVaut(M,'mini'))+'</button>'
+        +'<button type="button" class="eq-pil" data-f="ct-micro" onclick="eqContratChoisir(\'micro\')"><b>'+eqE(M.micro)+'</b>micro · '+eqE(eqCtVaut(M,'micro'))+'</button></span></div>';
+  }
+  return qct+'<div class="eq-cps" style="--n:'+Math.min(L.length,3)+'">'+h+'</div>';
+}
+// La réponse donnée dans la tuile : gardée dans ta stratégie (sans rien changer d'autre), l'équation se recalcule.
+function eqContratChoisir(ct){
+  var d=eqData(),P=eqProfil(d)||Object.assign(eqProfilDefaut(d),{passe:true}),M=eqMarche(P.marche);
+  P.contrat=ct==='micro'?'micro':'mini';P.maj=new Date().toISOString();d.eqProfil=P;saveUserData(d);
+  eqCalculerAutos();if(EQ.f&&!EQ.f._neuf)eqEcrire();eqRendre();
+  eqToast('Ta taille se dit maintenant en '+(P.contrat==='micro'?'micros ('+M.micro+')':'minis ('+M.id+')')+' · à changer dans Ta stratégie');
 }
 /* Une petite courbe (SVG) : valeurs, ligne de référence en pointillé, coupure entre deux séances,
    point final ; couleur pleine (v, r ou n). */
@@ -70786,7 +70848,7 @@ var EQ_CFG=[
 ];
 var EQ_CFG_RECAP=EQ_CFG.length;
 function eqCfgCopie(P){return JSON.parse(JSON.stringify(P||{}))}
-function eqCfgSig(P){if(!P)return '';var x=eqCfgCopie(P);delete x.maj;delete x.passe;return JSON.stringify([x.marche,x.ampMin,eqHeuresNet(x.heures),eqArbreNet(x.arbre),x.annonces])}
+function eqCfgSig(P){if(!P)return '';var x=eqCfgCopie(P);delete x.maj;delete x.passe;return JSON.stringify([x.marche,x.ampMin,eqHeuresNet(x.heures),eqArbreNet(x.arbre),x.annonces,x.contrat||null])}
 // Ouvrir la stratégie : à une question (etape), ou au récapitulatif (EQ_CFG_RECAP). suite : les questions s'enchaînent.
 function eqCfgPrepare(etape,suite){
   var d=getUserData()||{},P=eqProfil(d);
@@ -70863,6 +70925,7 @@ function eqCfgChoisir(k,v){
     }
   }
   else if(k==='annonces')P.annonces=EQ_ANN[v]?v:'reduis';
+  else if(k==='contrat')P.contrat=v==='micro'?'micro':'mini';
   else if(/^arbre-/.test(k)){var t=k.slice(6);if(EQ_TYPES.indexOf(t)>=0)P.arbre[t]=eqBorne(Math.round(+v),1,4)}
   eqCfgMaj();
 }
@@ -70900,7 +70963,7 @@ function eqCfgEnregistrer(passe){
 }
 
 /* Les réponses, en mots (le récapitulatif, les écrans). */
-function eqCfgMarcheTxt(P){var M=eqMarche(P.marche);return M.nom+' · '+M.id+' / '+M.micro}
+function eqCfgMarcheTxt(P){var M=eqMarche(P.marche),ct=eqContrat(P);return M.nom+' · '+(ct==='micro'?'en micro ('+M.micro+')':ct==='mini'?'en mini ('+M.id+')':M.id+' / '+M.micro)}
 function eqCfgAmpTxt(P){var M=eqMarche(P.marche);return eqPts(P.ampMin,M)+(M.u==='ticks'?' ('+eqNum(P.ampMin,2)+' $ le baril)':M.id==='GC'?' ('+eqNum(P.ampMin,1)+' $ l’once)':'')}
 // « Ouverture US · 15:30 → 17:30 » pour une seule réponse ; sinon « Ouverture US + Session Asian · 2 tranches à toi ».
 function eqCfgHeuresTxt(P){var w=eqHeuresFen(P.heures,eqMarche(P.marche),eqAuj());return w.T.length===1?w.nom+' · '+w.t:w.nom}
@@ -70909,7 +70972,7 @@ function eqCfgAnnTxt(P){return (EQ_ANN[P.annonces]||EQ_ANN.reduis).nom}
 // Une carte à choisir (un seul choix par groupe, comme l'onboarding ; o.multi : une case qui se coche et se décoche
 // seule, comme les heures) : coche verte, « Conseillé » en pastille neutre.
 function eqCfgCarte(o){
-  return '<button type="button" class="eq-cc'+(o.on?' on':'')+(o.multi?' case':'')+(o.cls?' '+o.cls:'')+'" role="'+(o.multi?'checkbox':'radio')+'" aria-checked="'+!!o.on+'" tabindex="'+(o.on||o.multi?0:-1)+'" data-k="'+o.k+'" data-v="'+eqE(o.v)+'" data-f="cc-'+o.k+'-'+eqE(o.v)+'" onclick="eqCfgChoisir(this.dataset.k,this.dataset.v)">'
+  return '<button type="button" class="eq-cc'+(o.on?' on':'')+(o.multi?' case':'')+(o.cls?' '+o.cls:'')+'" role="'+(o.multi?'checkbox':'radio')+'" aria-checked="'+!!o.on+'" tabindex="'+(o.on||o.multi||o.tab?0:-1)+'" data-k="'+o.k+'" data-v="'+eqE(o.v)+'" data-f="cc-'+o.k+'-'+eqE(o.v)+'" onclick="eqCfgChoisir(this.dataset.k,this.dataset.v)">'
     +(o.ico?'<span class="eq-cc-i">'+o.ico+'</span>':'')
     +'<span class="eq-cc-t"><b>'+o.titre+'</b>'+(o.desc?'<span>'+o.desc+'</span>':'')+'</span>'
     +(o.plus||'')+(o.reco?'<em class="eq-reco">Conseillé</em>':'')+'<i class="eq-cc-ok" aria-hidden="true">'+eqIco('ok')+'</i></button>';
@@ -70922,7 +70985,12 @@ function eqCfgE_marche(P){
   return eqCfgRadios(EQ_MARCHES.map(function(M){
     return eqCfgCarte({k:'marche',v:M.id,on:P.marche===M.id,reco:M.id===reco,cls:'mk',
       titre:'<span class="eq-tk">'+M.id+'<small>'+M.micro+'</small></span>',desc:eqE(M.nom),
-      plus:'<span class="eq-cc-m"><span>'+eqIco('vague')+eqE(M.vol[0])+'</span><span>'+eqIco('horloge')+'ouvre à '+eqHm(eqNyVersParis(k,M.ouv))+'</span></span>'})}).join(''),'Ton marché','g3');
+      plus:'<span class="eq-cc-m"><span>'+eqIco('vague')+eqE(M.vol[0])+'</span><span>'+eqIco('horloge')+'ouvre à '+eqHm(eqNyVersParis(k,M.ouv))+'</span></span>'})}).join(''),'Ton marché','g3')
+    // Le contrat : le mini ou le micro (dix fois plus petit) ; ta taille du jour se dit et se calcule dans ce contrat.
+    +'<p class="eq-cfg-sous" id="eq-cfg-ct">Et tu le trades en mini ou en micro ?</p>'
+    +eqCfgRadios(['mini','micro'].map(function(ct){var M=eqMarche(P.marche);
+      return eqCfgCarte({k:'contrat',v:ct,on:P.contrat===ct,tab:!P.contrat&&ct==='mini',cls:'ct',ico:eqIco('pile'),titre:'<span class="eq-tk">'+eqE(ct==='micro'?M.micro:M.id)+'<small>'+(ct==='micro'?'micro':'mini')+'</small></span>',
+        desc:eqE(eqCtVaut(M,ct)+(ct==='micro'?' · dix fois plus petit : le plus petit contrat n’est jamais trop gros':' · le contrat standard'))})}).join(''),'Ton contrat','g2 ct');
 }
 // 2. L'amplitude de base : − / + au pas du marché, et le seuil du jour par type de compte (ta base × la semaine × le type ;
 // chaque compte s'ajuste ensuite à son avancement).
@@ -71012,7 +71080,7 @@ var EQ_CFG_DIT={
 function eqCfgRecap(P){
   var M=eqMarche(P.marche),w=eqHeuresFen(P.heures,M,eqAuj()),A=EQ_ANN[P.annonces]||EQ_ANN.reduis,adm=eqAdmin(),pr=eqPrimes(w.L,eqStratDe(P,null).primeDuree);
   var lignes=[
-    [eqCfgMarcheTxt(P),'Lu partout ; volatilité : '+M.vol[0]+(M.vol[1]?' (sinon '+M.vol[1]+')':'')+'.'],
+    [eqCfgMarcheTxt(P),'Lu partout ; volatilité : '+M.vol[0]+(M.vol[1]?' (sinon '+M.vol[1]+')':'')+'.'+(eqContrat(P)?' Ta taille du jour se dit en '+(eqContrat(P)==='micro'?'micros ('+eqCtVaut(M,'micro')+')':'minis ('+eqCtVaut(M,'mini')+')')+'.':' Ton contrat (mini ou micro) n’est pas encore dit.')],
     [eqCfgAmpTxt(P),'Ta base : chaque compte l’ajuste chaque matin à la semaine passée, à son type et à son avancement (jamais sous '+eqNum(eqStratDe(P,null).ampPlancher)+' %).'],
     [eqCfgHeuresTxt(P),(w.T.length>1?'Ta fenêtre : '+w.t+'. ':'')+'Pour les comptes sans horaires dans ta Discipline ; prime time par défaut '+pr.map(function(x){return x.t}).join(', ')+'.'],
     [eqCfgArbreTxt(P),'Le conseil du jour part de là, et entre plus tard quand la journée l’exige.'],
@@ -71146,7 +71214,9 @@ function eqAmpPas(nom,dir){
 }
 function eqClipVal(nom,v){var x=parseInt(String(v||''),10);if(!isFinite(x)||x<0){eqCptRetour('clipsize',nom);return}eqCptSet('clipsize',nom,{val:Math.min(999,x)})}
 // La branche d'un compte, d'un cran : de T1 à « T4 ou au-delà » (5).
-function eqBrPas(nom,d){var r=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];if(!r||r.stop)return;
+function eqBrPas(nom,d){var r=EQ.auto.branche&&EQ.auto.branche.cpt&&EQ.auto.branche.cpt[nom];if(!r)return;
+  // Un jour de stop, « − » donne la branche que le compte attendrait sans le stop ; plus tôt ensuite, d'un cran à la fois.
+  if(r.stop){if(d<0)eqCptSet('branche',nom,{t:Math.max(1,Math.min(5,r.brut||1))});return}
   var v=Math.max(1,Math.min(5,(r.au?5:r.conseil)+d));eqCptSet('branche',nom,{t:v})}
 function eqClipPas(nom,d){var r=EQ.auto.clipsize&&EQ.auto.clipsize.cpt&&EQ.auto.clipsize.cpt[nom],x=eqCptVal('clipsize',nom),v=x&&x.man?x.val:r?r.clip:0;eqCptSet('clipsize',nom,{val:Math.max(0,(v||0)+d)})}
 function eqDetail(id){EQ.ouv[id]=!EQ.ouv[id];eqRendre()}
