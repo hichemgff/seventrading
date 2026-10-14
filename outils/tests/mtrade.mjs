@@ -1168,6 +1168,10 @@ const blf=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-bulle
 ok(blf&&/^00:[45]\d$/.test(blf),'la bulle rouge compte jusqu’au flat ('+blf+')');
 await p.clock.runFor(800);await p.waitForTimeout(100);
 await p.screenshot({path:S+'shots/mt_flat_'+W+'.png'});
+// Le soir, la prochaine annonce forte est demain : la carte du chrono se fait petite, le calendrier passe devant.
+const chr=await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch');return {red:c.classList.contains('reduit'),grand:!!c.querySelector('.mt-ch-n'),
+  n:(c.querySelector('.mt-ch-c')||{}).textContent||'',t:(c.querySelector('.mt-ch-t span')||{}).textContent||'',h:Math.round(c.getBoundingClientRect().height)}});
+ok(chr.red&&!chr.grand&&/^16:1\d:\d\d$/.test(chr.n)&&/^Demain, jeudi 15 oct\. à 14:30/.test(chr.t)&&chr.h<=(mobile?230:200),'le soir, l’annonce de demain : la carte du chrono en petit ('+chr.h+' px, « '+chr.t+' », '+chr.n+')');
 
 // ── Le journal du jour ──
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
@@ -1187,6 +1191,7 @@ await calmer();
 await p.clock.pauseAt(Date.parse('2026-10-15T12:29:40Z'));await p.clock.runFor(1100);await p.waitForTimeout(100);
 k=await cine();
 ok(k.vu&&/PPI m\/m/.test(k.nom),'le lendemain, 20 s avant le PPI : le compte à rebours ('+k.n+' s)');
+ok(await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch');return !!c&&!c.classList.contains('reduit')&&!!c.querySelector('.mt-ch-n')}),'le jour même, la grande carte du chrono est revenue');
 await p.keyboard.press('Escape');await p.clock.runFor(1000);await p.waitForTimeout(100);
 k=await cine();
 ok(!k.vu&&!k.inerte&&(await p.evaluate(()=>Object.values(MTA.faits))).includes('echap'),'Échap le ferme, la salle répond');

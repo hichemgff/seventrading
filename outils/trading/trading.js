@@ -759,6 +759,9 @@ function mtSeconde(){
   document.querySelectorAll('#mt [data-mt-chrono]').forEach(function(e){e.textContent=mtChrono(+e.getAttribute('data-mt-chrono')-now)});
   var N=mtProchaine(now),ph=N?N.phase:'';
   if(ph!==MT.phase||(N&&N.cle!==MT.cle)){MT.phase=ph;MT.cle=N&&N.cle;mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing')}
+  // La carte de l'annonce reprend sa taille à 8 h de l'annonce ; à minuit (Paris), « demain » devient « aujourd'hui »
+  // et le calendrier passe au jour nouveau.
+  else if(mtChReduit(N,now)!==!!MT.chRed||mtParts(now,'Europe/Paris').iso!==MT.chJour)mtRendreBloc('chrono');
   var root=document.documentElement,C=typeof MTA!=='undefined'&&MTA.cine.on?MTA.cine:null;
   root.classList.toggle('mt-alerte-5',ph==='proche');root.classList.toggle('mt-alerte-1',ph==='imminent');
   if(C&&C.etat!=='compte')document.title=(C.etat==='chiffre'?'● ':'⏱ ')+'C’est tombé · '+mtNomCourt(C.N.evts[0])+' · Minotor';
@@ -873,12 +876,50 @@ function mtNewsDe(a){
   var m=/±\s*(\d+)\s*min/i.exec(t),interdit=/interdit|restreint/i.test(t)&&!/^autoris/i.test(t);
   return {txt:t,min:m?+m[1]:null,interdit:interdit};
 }
+/* La carte de l'annonce se fait petite quand l'annonce est loin — plus de 8 h avant, donc toujours la veille au soir
+   (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le
+   calendrier ») : le compte à rebours en petit, les prévisions et les règles des firmes dans un dépliant ; le
+   calendrier, juste dessous, devient l'élément principal du bloc. Elle reprend sa taille à 8 h de l'annonce. */
+var MT_CH_LOIN=8*3600e3;
+function mtChReduit(N,now){return !!N&&N.phase==='calme'&&N.ts-now>MT_CH_LOIN}
+// Le dépliant de la carte réduite : ouvert pour une annonce (sa clé), refermé pour la suivante.
+function mtChDetails(k){MT.chDet=MT.chDet===k?null:k;mtRendreBloc('chrono')}
+// Les prévisions de l'annonce (et de celles de la même minute), en petit tableau.
+function mtChPrevHTML(N){
+  var pv=N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,4);
+  return pv.length?'<div class="mt-ch-p" role="table" aria-label="Prévisions">'
+    +'<div class="mt-ch-p-h" role="row"><span role="columnheader">Prévisions</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
+    +pv.map(function(e){return '<div role="row"><span role="cell">'+esc(mtNomCourt(e))+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')
+  +'</div>':'';
+}
+// La règle news de la firme de chaque compte en séance, pour cette annonce (mtZones, assistant.js), puis ta stratégie.
+function mtChZonesHTML(N,Zs,st){
+  var libres=Zs.libres;
+  if(!Zs.G.length&&!libres&&!st)return '';
+  return '<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Zs.G.map(function(g){
+    return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+esc(mtNoms(g.noms))+'</b> : '
+      +(g.min==null?(/^tier 1 interdites$/i.test(g.r.txt)?'annonces Tier 1 interdites':esc(g.r.txt))+' — sois flat avant '+mtHM(N.ts)
+        :'sois flat de <b>'+mtHM(g.de)+'</b> à <b>'+mtHM(g.a)+'</b> (±'+g.min+' min)')
+      +'</span></div>';
+  }).join('')
+  +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(Zs.G.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
+  +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
+  +'</div>';
+}
+// Le jour de l'annonce en mots : « Aujourd’hui à 20:00 », « Demain, jeudi 15 oct. à 14:30 », « Lundi 19 oct. à 14:30 ».
+function mtChQuand(ts,now){
+  var j=mtParts(ts,'Europe/Paris').iso,auj=mtParts(now,'Europe/Paris').iso,dt=mtJourTxt(ts,{weekday:'long',day:'numeric',month:'short'});
+  return (j===auj?'Aujourd’hui':j===mtIsoPlus(auj,1)?'Demain, '+dt:dt.charAt(0).toUpperCase()+dt.slice(1))+' à '+mtHM(ts);
+}
 /* Le chrono : en tête, le temps qui reste (il suit la seconde, même quand le contenu défile dans un bloc
    rétréci) ; puis la pièce maîtresse — l'annonce, son compte à rebours, ses prévisions en petit tableau et la
-   règle news de chaque compte en séance — ; puis les annonces du jour et les suivantes en tableau aligné
-   (heure, impact, annonce, réel / prévu / précédent). */
+   règle news de chaque compte en séance (en petit quand l'annonce est loin, mtChReduit) — ; puis les annonces du
+   jour et les suivantes en tableau aligné (heure, impact, annonce, réel / prévu / précédent). */
 function mtB_chrono(el,x){
-  var now=Date.now(),N=mtProchaine(now),L=mtEvts();
+  var now=Date.now(),N=mtProchaine(now),L=mtEvts(),red=mtChReduit(N,now);
+  // Ce que la seconde suivante compare (mtSeconde) : la carte réduite ou non, le jour de Paris.
+  MT.chRed=red;MT.chJour=mtParts(now,'Europe/Paris').iso;
+  el.classList.toggle('mt-ch-red',red);
   if(!MT.agenda.evts&&!MT.agenda.err&&!L.length){if(x)x.innerHTML='';el.innerHTML=mtAttente(false);return}
   if(x){
     if(N&&N.phase!=='tombe'){var dd=N.ts-now;
@@ -887,7 +928,29 @@ function mtB_chrono(el,x){
     }else x.innerHTML=N?'<span class="mt-pil mt-ch-pil">'+mtIco('ok')+'<span>Tombé à '+mtHM(N.ts)+'</span></span>':'';
   }
   var h='';
-  if(N){
+  if(N&&red){
+    // La carte réduite : l'annonce, son jour et son compte à rebours en petit, les comptes à mettre à plat en une ligne ;
+    // les prévisions et les règles des firmes dans un dépliant.
+    var Zr=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},str=typeof mtStrategie==='function'?mtStrategie(N,Zr):'';
+    var glr=mtGlose(N.evts[0].titre),dr=N.ts-now,lr=dr>86400e3,pvH=mtChPrevHTML(N),znH=mtChZonesHTML(N,Zr,str),ouv=MT.chDet===N.cle;
+    var nb=Zr.G.reduce(function(s,g){return s+g.noms.length},0);
+    var noms=N.evts.map(function(e){return esc(e.titre)}).join(' · ');
+    h+='<div class="mt-ch calme reduit">'
+      // Chaque partie est une case de la grille (mise en page selon la largeur du bloc, trading.css).
+      +'<em class="mt-ch-e"><i aria-hidden="true"></i><span>Prochaine annonce<span class="mt-ch-lg"> à fort impact</span></span></em>'
+      +'<div class="mt-ch-c'+(lr?' long':'')+'" '+(lr?'data-mt-dans="'+N.ts+'">'+mtDuree(dr):'data-mt-chrono="'+N.ts+'">'+mtChrono(dr))+'</div>'
+      +'<div class="mt-ch-t"><b'+(N.evts.length>2?' data-tip="'+noms+'"':'')+'>'+noms+'</b>'
+        +'<span>'+mtChQuand(N.ts,now)+(glr?' · '+esc(glr):'')+'</span></div>'
+      +(nb?'<div class="mt-ch-z"'+(typeof mtZoneRegle==='function'?' data-tip="'+esc(Zr.G.map(function(g){return mtNoms(g.noms)+' : '+mtZoneRegle(g,N)}).join(' · '))+'"':'')+'>'
+        +mtIco('alerte')+'<span><b>'+nb+' compte'+(nb>1?'s':'')+'</b> à mettre à plat autour de '+mtHM(N.ts)+'</span></div>':'')
+      +'<div class="mt-ch-a">'
+        +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span>Comprendre<span class="mt-ch-lg"> l’annonce</span></span></button>':'')
+        +(pvH||znH?'<button type="button" class="mt-ch-dt" data-mf="ch-det" aria-expanded="'+ouv+'" aria-controls="mt-ch-det" onclick="mtChDetails(\''+N.cle+'\')" data-tip="'
+          +(pvH&&znH?'Les prévisions et les règles de tes firmes':pvH?'Les prévisions':'Les règles de tes firmes')+'"><span>Détails</span>'+mtIco('bas')+'</button>':'')
+      +'</div>'
+      +(pvH||znH?'<div class="mt-ch-det" id="mt-ch-det"'+(ouv?'':' hidden')+'>'+pvH+znH+'</div>':'')
+    +'</div>';
+  }else if(N){
     var e0=N.evts[0],d=N.ts-now,loin=d>86400e3,gl=mtGlose(e0.titre);
     // Deux parties : l'annonce et son compte à rebours (.mt-ch-g), puis les prévisions ou les chiffres tombés et les règles
     // des firmes (.mt-ch-d). Dans un bloc étroit elles s'effacent (display:contents) ; dans un bloc large, deux colonnes.
@@ -908,25 +971,10 @@ function mtB_chrono(el,x){
       }).join('')+'</div>';
     }else{
       h+='<div class="mt-ch-n'+(loin?' long':'')+'" '+(loin?'data-mt-dans="'+N.ts+'">'+mtDuree(d):'data-mt-chrono="'+N.ts+'">'+mtChrono(d))+'</div></div><div class="mt-ch-d">';
-      var pv=N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,4);
-      if(pv.length)h+='<div class="mt-ch-p" role="table" aria-label="Prévisions">'
-        +'<div class="mt-ch-p-h" role="row"><span role="columnheader">Prévisions</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
-        +pv.map(function(e){return '<div role="row"><span role="cell">'+esc(mtNomCourt(e))+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')
-      +'</div>';
+      h+=mtChPrevHTML(N);
     }
-    // La règle news de la firme de chaque compte en séance, pour cette annonce (mtZones, assistant.js), puis ta stratégie.
-    var Zs=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},libres=Zs.libres,st=N.phase!=='tombe'&&typeof mtStrategie==='function'?mtStrategie(N,Zs):'';
-    if(Zs.G.length||libres||st){
-      h+='<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Zs.G.map(function(g){
-        return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+esc(mtNoms(g.noms))+'</b> : '
-          +(g.min==null?(/^tier 1 interdites$/i.test(g.r.txt)?'annonces Tier 1 interdites':esc(g.r.txt))+' — sois flat avant '+mtHM(N.ts)
-            :'sois flat de <b>'+mtHM(g.de)+'</b> à <b>'+mtHM(g.a)+'</b> (±'+g.min+' min)')
-          +'</span></div>';
-      }).join('')
-      +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(Zs.G.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
-      +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
-      +'</div>';
-    }
+    var Zs=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},st=N.phase!=='tombe'&&typeof mtStrategie==='function'?mtStrategie(N,Zs):'';
+    h+=mtChZonesHTML(N,Zs,st);
     h+='</div></div>';
   }else{
     h+=mtVide('Aucune annonce à fort impact à venir','Le calendrier de la semaine est vide pour les États-Unis.');

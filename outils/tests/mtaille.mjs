@@ -166,6 +166,15 @@ if(mobile){
   ok(R.pile&&!R.size.length&&!R.esp&&R.hNiv===''&&R.ch==='contents','en pile : aucun bloc n’est un conteneur à deux dimensions ('+JSON.stringify(R)+'), le contenu garde sa mise en page');
   const deb=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   ok(deb<=1,'en pile : rien ne déborde de l’écran ('+deb+' px)');
+  // La carte réduite au téléphone : le compte à rebours sur la ligne de l'étiquette, les deux boutons sur une rangée.
+  maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
+  const RT=await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch'),q=s=>c.querySelector(s).getBoundingClientRect();
+    return {red:c.classList.contains('reduit'),h:Math.round(c.getBoundingClientRect().height),e:c.querySelector('.mt-ch-e').innerText.trim(),
+      ligne:Math.abs(q('.mt-ch-e').top+q('.mt-ch-e').height/2-(q('.mt-ch-c').top+q('.mt-ch-c').height/2))<=8,
+      rang:Math.abs(q('.mt-nx-cpr').top-q('.mt-ch-dt').top)<=2,cible:Math.min(q('.mt-nx-cpr').height,q('.mt-ch-dt').height),
+      dans:q('.mt-ch-c').right<=c.getBoundingClientRect().right-8}});
+  ok(RT.red&&RT.h<=220&&RT.e==='Prochaine annonce'&&RT.ligne&&RT.rang&&RT.cible>=40&&RT.dans,'au téléphone, la carte réduite ('+RT.h+' px) : « '+RT.e+' » et le compte à rebours sur une ligne, « Comprendre » et « Détails » sur une rangée, cibles de '+RT.cible+' px');
+  await p.locator('#mt-b-chrono').screenshot({path:S+'shots/mtt_chrono_reduite_'+W+'.png'});
   ok(!natives.length,'aucune boîte native');
   console.log(errs.length?errs.join('\n'):'NO ERRORS');if(errs.length)process.exitCode=1;
   await fin();process.exit();
@@ -174,7 +183,7 @@ if(mobile){
 // ══════════ Un bloc qui suit son contenu : conteneur en largeur seulement ══════════
 const A0=await p.evaluate(()=>[...document.querySelectorAll('.mt-plan>.mt-b')].map(e=>({b:e.dataset.b,ct:getComputedStyle(e).containerType,fixe:e.classList.contains('fixe')})));
 ok(A0.length>=10&&A0.every(x=>!x.fixe&&x.ct==='inline-size'),'la disposition de départ : '+A0.length+' blocs à la hauteur de leur contenu, conteneurs en largeur seulement');
-const fs0=un(await mes('chrono','.mt-ch-n'),0).fs;
+const fs0=un(await mes('chrono','.mt-ch-n'),0).fs,carte0=un(await mes('chrono','.mt-ch'),0).h;
 const a1=await p.evaluate(()=>({esp:[...document.querySelectorAll('.mt-niv-e')].filter(e=>getComputedStyle(e).display!=='none').length,ch:getComputedStyle(document.querySelector('.mt-ch-g')).display,
   w:Math.round(document.getElementById('mt-b-chrono').getBoundingClientRect().width)}));
 ok(a1.esp===0&&a1.ch==='contents','à la hauteur du contenu : l’échelle des niveaux reste une liste, la carte du chrono en portrait dans un bloc de '+a1.w+' px (compte à rebours de '+fs0+' px)'+(a1.esp||a1.ch!=='contents'?' — '+JSON.stringify(a1):''));
@@ -338,6 +347,59 @@ for(const [i,b] of kb.entries()){
   ok(un(M3,0).vu&&un(M3,0).dans&&!un(M3,1).vu&&!un(M3,2).vu&&M3.deb<=4,(i?'le CPI':'l’ES')+' dans un tout petit bloc ('+M3.w+'×'+M3.h+') : le dernier chiffre seul, en vue ; le graphique et les périodes attendent un bloc plus grand');
   await capture(b,'bib');
 }
+
+// ══════════ La carte réduite : l'annonce est loin (plus de 8 h), le calendrier passe devant ══════════
+// (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le calendrier »)
+const red=()=>p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch');if(!c)return null;const q=s=>c.querySelector(s),vis=x=>!!x&&getComputedStyle(x).display!=='none'&&x.getClientRects().length>0;
+  const cal=document.querySelector('#mt-b-chrono .mt-cal-st');
+  return {red:c.classList.contains('reduit'),grand:!!q('.mt-ch-n'),h:Math.round(c.getBoundingClientRect().height),n:(q('.mt-ch-c')||{}).textContent||'',e:(q('.mt-ch-e')||{}).textContent||'',
+    t:(q('.mt-ch-t span')||{}).textContent||'',z:(q('.mt-ch-z')||{}).textContent||'',dt:q('.mt-ch-dt')&&q('.mt-ch-dt').getAttribute('aria-expanded'),det:vis(q('#mt-ch-det')),
+    prev:[...c.querySelectorAll('#mt-ch-det .mt-ch-p>div:not(.mt-ch-p-h)')].map(r=>r.textContent),zones:[...c.querySelectorAll('#mt-ch-det .mt-zone')].map(x=>x.textContent),
+    focus:document.activeElement&&document.activeElement.classList.contains('mt-ch-dt'),ecart:cal&&vis(cal)?Math.round(cal.getBoundingClientRect().top-c.getBoundingClientRect().bottom):null,
+    jour:(document.querySelector('#mt-b-chrono .mt-cj-d.on')||{}).dataset?.j||''}});
+await p.evaluate(()=>{const P=mtPref();P.mur=mtDispoPropre(null,'mur');mtGarder();mtGrille()});await tic(800);
+maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
+let r1=await red();
+ok(r1&&r1.red&&!r1.grand&&/^14:44:\d\d$/.test(r1.n)&&r1.t==='Demain, jeudi 15 oct. à 14:30 · Prix à la production (PPI)'&&/^Prochaine annonce à fort impact$/.test(r1.e),
+  'à 23:45, le PPI de demain : la carte réduite (« '+r1.t+' », compte à rebours '+r1.n+' en petit)');
+ok(r1.h<=200&&r1.h*2<carte0&&r1.ecart!==null&&r1.ecart<=40,'elle fait '+r1.h+' px au lieu de '+carte0+' : le calendrier vient juste dessous ('+r1.ecart+' px)');
+ok(r1.z==='2 comptes à mettre à plat autour de 14:30'&&r1.dt==='false'&&!r1.det,'les comptes à mettre à plat en une ligne ; prévisions et règles des firmes repliées');
+await p.click('#mt-b-chrono .mt-ch-dt');await tic(400);
+let r2=await red();
+ok(r2.dt==='true'&&r2.det&&r2.prev.length===1&&/PPI/.test(r2.prev[0])&&/0\.2%/.test(r2.prev[0])&&r2.zones.some(z=>/Alpha Zero 50K/.test(z)&&/14:28/.test(z))&&r2.zones.some(z=>/TPT Pro 50K/.test(z))&&r2.focus,
+  '« Détails » déplie les prévisions et les règles des firmes, le focus reste sur le bouton ('+r2.prev.join()+')');
+await p.keyboard.press('Enter');await tic(400);
+r2=await red();
+ok(r2.dt==='false'&&!r2.det&&r2.focus,'au clavier, Entrée le replie (focus gardé)');
+await capture('chrono','reduite');
+// Posée à la main : le calendrier reste en vue là où la grande carte le cachait ; rien ne déborde, nulle part.
+const tailles=[[3,28],[3,60],[4,48],[4,66],[6,54],[8,48],[12,36],[12,60],[8,100]],TR=[];
+for(const [w,h] of tailles){
+  await poser('chrono',w,h);
+  const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c');
+  TR.push({w,h,m});
+}
+const tx=TR.map(x=>x.w+'×'+x.h+' '+x.m.w+'×'+x.m.h+(un(x.m,3).vu?' cal '+tous(x.m,4).filter(y=>y.dans).length:'')+' déb '+x.m.deb+' vide '+x.m.vide);
+ok(TR.every(x=>x.m.deb<=2&&x.m.vide<=40&&un(x.m,1).vu&&un(x.m,1).dans&&un(x.m,2).vu&&un(x.m,2).dans),'carte réduite posée à la main : l’annonce et le compte à rebours toujours en vue, rien ne déborde, pas de grand vide ('+tx.join(' · ')+')');
+const at=(w,h)=>TR.find(x=>x.w===w&&x.h===h).m;
+ok(tous(at(4,66),4).filter(y=>y.dans).length>=3&&tous(at(12,60),4).filter(y=>y.dans).length>=3&&tous(at(8,100),4).filter(y=>y.dans).length>=6,
+  'le calendrier reste en vue avec ses annonces dès 512 px de haut (la grande carte le cachait sous 958 px)');
+ok(!un(at(3,28),3).vu&&!un(at(12,36),3).vu,'un bloc très bas garde la carte seule');
+const W12=at(12,60);
+ok(Math.abs(un(W12,5).y-un(W12,6).y)<=20&&un(W12,5).x>un(W12,6).x,'dans un bloc large, « Comprendre » et « Détails » sur la rangée du compte à rebours');
+await capture('chrono','reduite_large');
+// À minuit, « demain » devient « aujourd’hui » (sans recharger) ; à 8 h de l'annonce, la grande carte revient.
+await poser('chrono',4,0);
+maintenant=Date.parse('2026-10-14T21:59:58Z');await p.clock.pauseAt(maintenant);await tic(800);
+await p.clock.runFor(8000);await p.waitForTimeout(200);
+let r3=await red();
+ok(r3.red&&r3.t==='Aujourd’hui à 14:30 · Prix à la production (PPI)'&&r3.jour==='2026-10-15','minuit passé : « '+r3.t+' », le calendrier passe au jeudi');
+maintenant=Date.parse('2026-10-15T04:29:56Z');await p.clock.pauseAt(maintenant);await tic(800);
+r3=await red();
+ok(r3.red,'8 h 00 avant le PPI : encore réduite');
+await p.clock.runFor(6000);await p.waitForTimeout(200);
+r3=await red();
+ok(!r3.red&&r3.grand&&r3.h>r1.h*2,'à 8 h de l’annonce, la grande carte revient d’elle-même ('+r3.h+' px)');
 
 ok(await p.evaluate(()=>!document.querySelector('#mt [title]')),'aucune bulle title dans la salle');
 ok(!natives.length,'aucune boîte native');
