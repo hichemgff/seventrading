@@ -261,6 +261,10 @@ const bat=await p.evaluate(()=>{const n=MD.navires, pay=(MD.D.payouts||[]).lengt
   const quaiKo=n.filter(N=>N.quai).filter(N=>{const B=MDB[N.n.userData.type],c=Math.cos(N.n.rotation.y),s=Math.sin(N.n.rotation.y),q=N.n.position;
     return [-1,-.5,0,.5,1].some(k=>!eau(q.x+s*B.L/2*k*.95,q.z+c*B.L/2*k*.95))}).length;
   const largeKo=n.filter(N=>!N.quai).filter(N=>{const ca=Math.cos(N.a),sa=Math.sin(N.a);for(let k=0;k<32;k++){const f=k/32*Math.PI*2,u=Math.cos(f)*N.ra,v=Math.sin(f)*N.rb;if(!eau(ca*(N.rc+u)-sa*v,sa*(N.rc+u)+ca*v))return true}return false}).length;
+  // (les rames ne sont écrites que pour les navires dans le champ : la caméra vise une trière au large, quelle que soit la
+  // largeur de l'écran — au téléphone, en portrait, elle n'en cadrait aucune)
+  const T0=n.find(N=>!N.quai&&!N.libre&&N.n.userData.type==='Triere');
+  if(T0){const c=MD.cam, q=T0.n.position;c.position.set(q.x+30,18,q.z+30);c.lookAt(q.x,0,q.z);c.updateMatrixWorld();mdFlotteSync(MD)}
   const rames=(MD.flotteI||[]).filter(e=>e.rame), bat=rames.reduce((s,e)=>{for(let i=0;i<e.im.count;i++)s=Math.max(s,e.rame.getX(i));return s},0);
   return {vrais:!!MDB,n:n.length,sy:n.filter(N=>N.n.userData.type==='Triere').length,att:Math.min(9,pay),inst:(MD.flotteI||[]).length,drap:MD.flotteDr?MD.flotteDr.liste.length:0,
     quai:n.filter(N=>N.quai).length,affales:n.filter(N=>N.quai&&N.n.userData.type==='Barque').length,galeres:n.filter(N=>N.quai&&N.n.userData.type==='Galere').length,voiles:n.filter(N=>N.voile).length,quaiKo,largeKo,
@@ -293,6 +297,8 @@ const barre=await p.evaluate(()=>{mdMode('marche');
   pas({av:true,run:true},900);pas({av:true,d:true},300);pas({av:true,run:true},600);
   MD.navires=tous;
   const M=tous.find(n=>n!==N&&!n.quai&&!n.libre&&!n.distant);r.autre=M?mdBateauBloque(MD,B,M.n.position.x,M.n.position.z,B.ry):'';
+  // (de même : la caméra regarde la galère avant de lire ses rames — les pas ci-dessus ne dessinent aucune image)
+  {const c=MD.cam;c.position.set(B.x+25,14,B.z+25);c.lookAt(B.x,0,B.z);c.updateMatrixWorld();mdFlotteSync(MD)}
   r.fond=pire;r.tirant=mdBateauC(N).tirant;r.pont=ko;r.g=mdBarreCode(MD);const ra=(MD.flotteI||[]).find(e=>e.rame&&e.liste.indexOf(N.n)>=0);r.rame=ra?Math.max(...Array.from({length:ra.im.count},(_,i)=>ra.rame.getX(i))):0;r.vu=(_ecrits.length?_ecrits[_ecrits.length-1][1].g:'');
   pas({},300);r.nouds=document.getElementById('md-vh-v').textContent;
   mdBarreQuitter(MD,true);r.quitte=!MD.barre&&N.libre;r.apres=MD.p.nage?'nage':MD.p.pont?'ponton':'terre';
