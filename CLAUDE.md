@@ -275,7 +275,7 @@ match /prive/{uid} {
 }
 ```
 
-### Règle Firestore attendue pour les vocaux (à publier)
+### Règle Firestore des vocaux (publiée)
 
 ```
 match /vocaux/{id} {
@@ -1496,7 +1496,8 @@ defis, statues, ariane). **La page de l'Empire** (`outils/empire/`) lit `MD_SKIN
   `b:<navire>.<vitesse>` à la barre (`mdBarreCode`, `mdBarreAutre` : chez les autres, ce navire du port quitte son quai et suit), `nage` /
   `flotte` dans l'eau ; `t`, `v`), une écriture par seconde au plus en mouvement, un battement toutes les 12 s, effacée en quittant ;
   écoute de la collection (`onSnapshot`) ; plus de 45 s sans nouvelles = parti ; animés à plein régime de près, pas hors de l'écran ni
-  au-delà de 260 m. Sans la règle, le monde reste jouable seul (`reseauKo`). **Règle Firestore à publier** :
+  au-delà de 260 m. Sans la règle, le monde reste jouable seul (`reseauKo` : « La salle commune n'est pas encore ouverte »). **Règle Firestore
+  (publiée le 14 octobre 2026)** :
 
 ```
 match /monde/{uid} {
@@ -1548,8 +1549,8 @@ match /monde/{uid} {
   `defis/{uid}` (`mdfPublier`) ; le classement du mois dans l'onglet Les Jeux ; **le meilleur temps du mois de chaque épreuve a sa statue
   de bronze** dans l'allée des champions, au bord du port (`mdfStatues`). **Le départ des Jeux** (`mdfDecor`, crochet `construit`, à la
   première porte de la course de chars, `S.jeuxDepart`) : la ligne de départ de marbre en travers du grand boulevard, les bornes de
-  virage (trois cônes sur un socle) de part et d'autre, le trépied de bronze promis au vainqueur. Sans la règle, les records restent à soi. **Règle Firestore à
-  publier** :
+  virage (trois cônes sur un socle) de part et d'autre, le trépied de bronze promis au vainqueur. Sans la règle, les records restent à soi. **Règle Firestore
+  (publiée le 14 octobre 2026)** :
 
 ```
 match /defis/{uid} {
