@@ -40,30 +40,40 @@ function mdnCypresPreparer(){
     var box=new T.Box3();prims.forEach(function(p){p.geo.computeBoundingBox();box.union(p.geo.boundingBox)});
     MDV.pieces[q[0]]={nom:q[0],prims:prims,box:box};
   });
-  // Le pin parasol (le pin pignon des rivages de la Méditerranée) : un long fût nu qui penche un peu, trois maîtresses
-  // branches, et la couronne large et plate, en nuage. À l'échelle 1,3 : 9 m de haut, 8 m de large.
-  var Hc=5.6, Rc=2.9, ep=1.15;
+  // Le pin parasol (le pin pignon des rivages de la Méditerranée) : un long fût nu qui penche un peu, des maîtresses
+  // branches qui s'ouvrent en éventail, et la couronne large et plate, en nuage de touffes (une au milieu, six autour,
+  // bombées dessus, presque plates dessous, plus sombres à l'ombre). À l'échelle 1,3 : 9 m de haut, 9 m de large.
+  var Hc=5.6, tete=.35, rr=function(){var s=0;return function(){s++;return h(s*1.7,31.3)}}();
+  var touffes=[[tete,Hc+.32,0,1.95,.68,1.95]];
+  for(var k=0;k<6;k++){var aT=k/6*Math.PI*2+(rr()-.5)*.55, dT=1.55+rr()*.5;
+    touffes.push([tete+Math.cos(aT)*dT,Hc+(rr()-.45)*.36,Math.sin(aT)*dT,1.15+rr()*.4,.5+rr()*.14,1.15+rr()*.4])}
   var couronne=function(nr,nv){
     var pos=[], col=[], idx=[];
-    for(var j=0;j<=nv;j++){var t=j/nv, ph=t*Math.PI, yy=Hc+ep*(.42-.58*Math.cos(ph))*(t<.5?.7:1), pr=Math.sin(ph);
-      for(var i=0;i<=nr;i++){var a=i/nr*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
-        var n=bruit(ca*1.4+5,sa*1.4+5+t*1.5)*.65+bruit(ca*3.2+11,sa*3.2+t*3)*.35, r=Rc*pr*(.78+.4*n)*(t>.5?1:.92);
-        // (le dessus bombé par touffes, le dessous plus plat et plus sombre)
-        pos.push(ca*r+.35,yy+(t>.5?.35*(n-.5):0),sa*r);var k=(.62+.45*n)*(t>.5?1:.7);col.push(.15*k,.25*k,.12*k)}}
-    for(var j2=0;j2<nv;j2++)for(var i2=0;i2<nr;i2++){var A=j2*(nr+1)+i2, B=A+1, C=A+nr+1, D=C+1;idx.push(A,C,B,B,C,D)}
+    touffes.forEach(function(P,pi){var o=pos.length/3;
+      for(var j=0;j<=nv;j++){var ph=j/nv*Math.PI, cy=-Math.cos(ph), sr=Math.sin(ph);
+        for(var i=0;i<=nr;i++){var a=i/nr*Math.PI*2, ca=Math.cos(a), sa=Math.sin(a);
+          var n=bruit(ca*1.7+pi*3.1+5,sa*1.7+pi*1.3+cy*1.2+5)*.6+bruit(ca*3.6+pi*7+11,sa*3.6+cy*2.4+11)*.4, f=.8+.36*n;
+          // (le dessus bombé par touffes, le dessous presque plat)
+          pos.push(P[0]+ca*sr*P[3]*f,P[1]+cy*P[4]*(cy<0?.5:1)*(.86+.28*n),P[2]+sa*sr*P[5]*f);
+          var k2=(.6+.45*n)*(cy>0?.84+.3*cy:.6);col.push(.15*k2,.25*k2,.12*k2)}}
+      for(var j2=0;j2<nv;j2++)for(var i2=0;i2<nr;i2++){var A=o+j2*(nr+1)+i2, B=A+1, C=A+nr+1, D=C+1;idx.push(A,C,B,B,C,D)}});
     var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(col,3));
     g.setAttribute('uv',new T.Float32BufferAttribute(new Array(pos.length/3*2).fill(0),2));g.setIndex(idx);g.computeVertexNormals();return g;
   };
+  var branche=function(x0,y0,z0,x1,y1,z1,r0,r1,seg){
+    var dx=x1-x0, dy=y1-y0, dz=z1-z0, L=Math.hypot(dx,dy,dz), c=new T.CylinderGeometry(r1,r0,L,seg);c.translate(0,L/2,0);
+    c.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx/L,dy/L,dz/L))));c.translate(x0,y0,z0);return c};
   var fut=function(seg){
-    // (le fût penché et ses trois branches, un seul maillage d'écorce)
+    // (le fût penché et ses branches, une vers chaque touffe du tour, un seul maillage d'écorce)
     var parts=[], f=new T.CylinderGeometry(.13,.2,Hc+.1,seg);f.translate(0,(Hc+.1)/2,0);
-    var pos=f.attributes.position;for(var i=0;i<pos.count;i++){var y=pos.getY(i);pos.setX(i,pos.getX(i)+.35*Math.pow(y/Hc,1.6))}
+    var pos=f.attributes.position;for(var i=0;i<pos.count;i++){var y=pos.getY(i);pos.setX(i,pos.getX(i)+tete*Math.pow(y/Hc,1.6))}
     parts.push(f);
-    [[.0,1.1],[2.1,.9],[4.2,1.0]].forEach(function(b){var c=new T.CylinderGeometry(.05,.09,1.5,5);c.translate(0,.75,0);c.rotateZ(.75);c.rotateY(b[0]);c.translate(.35,Hc-.55,0);parts.push(c)});
-    var P=[], UV=[], I2=[], o=0;parts.forEach(function(g){var gp=g.attributes.position, gu=g.attributes.uv, gi=g.index.array;for(var i=0;i<gp.count;i++){P.push(gp.getX(i),gp.getY(i),gp.getZ(i));UV.push(gu.getX(i)*2,gu.getY(i)*4)}for(var k=0;k<gi.length;k++)I2.push(gi[k]+o);o+=gp.count});
-    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(UV,2));g.setIndex(I2);g.computeVertexNormals();return g;
+    touffes.slice(1).forEach(function(P,i){var y0=Hc-1.25+(i%3)*.22, x0=tete*Math.pow(y0/Hc,1.6);
+      parts.push(branche(x0,y0,0,tete+(P[0]-tete)*.72,P[1]-.28,P[2]*.72,.09,.04,Math.max(4,seg-3)))});
+    var P2=[], UV=[], I2=[], o=0;parts.forEach(function(g){var gp=g.attributes.position, gu=g.attributes.uv, gi=g.index.array;for(var i=0;i<gp.count;i++){P2.push(gp.getX(i),gp.getY(i),gp.getZ(i));UV.push(gu.getX(i)*2,gu.getY(i)*4)}for(var k=0;k<gi.length;k++)I2.push(gi[k]+o);o+=gp.count});
+    var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P2,3));g.setAttribute('uv',new T.Float32BufferAttribute(UV,2));g.setIndex(I2);g.computeVertexNormals();return g;
   };
-  [['PinParasol',couronne(22,10),fut(8)],['PinParasol_loin',couronne(10,5),fut(5)]].forEach(function(q){
+  [['PinParasol',couronne(14,8),fut(8)],['PinParasol_loin',couronne(8,5),fut(5)]].forEach(function(q){
     var prims=[{geo:q[2],mat:'ecorce',m:id.clone()},{geo:q[1],mat:'cypres',m:id.clone()}];
     var box=new T.Box3();prims.forEach(function(p){p.geo.computeBoundingBox();box.union(p.geo.boundingBox)});
     MDV.pieces[q[0]]={nom:q[0],prims:prims,box:box};

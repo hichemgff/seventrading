@@ -235,6 +235,34 @@ function mdfStatues(S,L){
 }
 
 /* ── Les crochets ── */
+/* ── Le départ des Jeux : sur le grand boulevard de Cnossos, la ligne de départ de marbre (la balbis) en travers de la voie,
+   et de part et d'autre les bornes de virage (trois cônes sur un socle, comme à l'hippodrome) ; à côté, le trépied de bronze
+   promis au vainqueur. On y voit d'où part la course de chars (et la course à cheval). ── */
+function mdfDecor(S){
+  var R=mdfParcours(S,'cite-auto'), I=S.inst;if(!R||!R.portes.length||!I)return;
+  var T=THREE, m4=new T.Matrix4(), P=R.portes[0], c=P.c, ry=Math.atan2(P.ux,P.uz), lx=-P.uz, lz=P.ux, L=Math.hypot(P.a.x-P.b.x,P.a.z-P.b.z);
+  var y=mdSolMarche(S.W,c.x,c.z).y, g=I.groupe(c.x,c.z,L/2+3,1e9), gP=I.groupe(c.x,c.z,L/2+3,90);
+  I.poser(g,mdvT(I,'boite','marbre'),mdvMatM(c.x,y+.012,c.z,ry,L-.6,.024,.5,m4),mdvC(0xEDE6D8));
+  [-1,1].forEach(function(sg){
+    var q=null;[.6,1.1,1.6].some(function(d){var x=c.x+lx*sg*(L/2+d), z=c.z+lz*sg*(L/2+d);if(mdeLibre(S,x,z,.7)){q={x:x,z:z};return true}return false});if(!q)return;
+    var yb=mdSolMarche(S.W,q.x,q.z).y;
+    I.poser(g,mdvT(I,'cyl','marbre'),mdvMatM(q.x,yb+.25,q.z,0,1.15,.5,1.15,m4),mdvC(0xE4DCCB));
+    [0,1,2].forEach(function(k){var a=k/3*Math.PI*2+ry, ox=Math.cos(a)*.3, oz=Math.sin(a)*.3;
+      I.poser(g,mdvT(I,'cone','marbre'),mdvMatM(q.x+ox,yb+.5+.95,q.z+oz,0,.3,1.9,.3,m4),mdvC(0xEFE8DA));
+      I.poser(gP,mdvT(I,'sph','or'),mdvMatM(q.x+ox,yb+2.45,q.z+oz,0,.14,.14,.14,m4))});
+    S.cols.push({x:q.x,z:q.z,r:.65,h:2.5});
+    // (le trépied du vainqueur, d'un seul côté : une colonnette de marbre, le trépied et sa cuve de bronze)
+    if(sg>0){var tx=q.x+P.ux*2.2, tz=q.z+P.uz*2.2;if(mdeLibre(S,tx,tz,.6)){var yt=mdSolMarche(S.W,tx,tz).y;
+      I.poser(g,mdvT(I,'cyl','marbre'),mdvMatM(tx,yt+.6,tz,0,.55,1.2,.55,m4),mdvC(0xEDE6D8));
+      [0,1,2].forEach(function(k){var a=k/3*Math.PI*2+.3;I.poser(gP,mdvT(I,'cyl8','bronze'),mdvMatE({x:tx+Math.cos(a)*.17,z:tz+Math.sin(a)*.17,h:yt+1.2+.38,ry:0},0,0,0,-a,0,.22,.035,.8,.035,m4))});
+      I.poser(gP,mdvT(I,'vasque','bronze'),mdvMatM(tx,yt+1.2+.86,tz,0,.62,.3,.62,m4));
+      [-1,1].forEach(function(s2){I.poser(gP,mdvT(I,'anneau','bronze'),mdvMatE({x:tx+s2*.33,z:tz,h:yt+1.2+1.08,ry:0},0,0,0,0,0,0,.26,.26,.26,m4))});
+      S.cols.push({x:tx,z:tz,r:.45,h:2.4})}}
+  });
+  S.jeuxDepart={x:c.x,z:c.z,ry:ry};
+}
+
+MD_CROCHETS.construit.push(function(S){try{mdfDecor(S)}catch(e){console.warn('Jeux, le départ :',e)}});
 MD_CROCHETS.pret.push(function(S){setTimeout(function(){if(MD===S)mdfClassement(S,function(L){mdfStatues(S,L)})},2500)});
 MD_CROCHETS.image.push(function(S,dt){if(S.defi)mdfFrame(S,dt);else if(S.defiFin&&S.t-S.defiFin.t>7){S.defiFin=null;mdfHud(S)}});
 MD_CROCHETS.echap.push(function(S){if(S.defi){mdfAbandon();return true}});

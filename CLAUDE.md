@@ -1429,8 +1429,10 @@ defis, statues, ariane). **La page de l'Empire** (`outils/empire/`) lit `MD_SKIN
   sombres peints dans les sommets, relief calculé de près, matière `cypres` —, un tronc court ; « Cypres » et « Cypres_loin » rejoignent
   `MDV.pieces` et `MDN_TYPES`, son portrait lointain compris — le shader des portraits compte les essences) : un arbre de rue sur deux
   (`mdArbreVille`), toute l'allée du pont, les quatre angles de la place du temple (il l'encadre sans le cacher), des bosquets sur le
-  plateau, le cyprès de la boutique. **Le pin parasol** (« PinParasol », même fabrique : un long fût nu qui penche, trois branches, la
-  couronne plate en nuage) : la promenade du quai de Cnossos et des bosquets du plateau.
+  plateau, le cyprès de la boutique. **Le pin parasol** (« PinParasol », même fabrique : un long fût nu qui penche, une branche vers chaque
+  touffe du tour, la couronne plate en nuage de sept touffes — une au milieu, six autour, bombées dessus, presque plates dessous) : la
+  promenade du quai de Cnossos et des bosquets du plateau. Aperçu rapide d'une essence faite en code, sans tout le monde : charger
+  `three.min.js` et `monde-nature.js` (avec `var MDV={pieces:{}}`) dans une page vide, `mdnCypresPreparer()`, rendre `MDV.pieces[…]`.
 - `monde-eau.js` — la mer : carte des fonds photographiée d'en haut au chargement (`mdEauFonds`), turquoise sur les hauts-fonds, bleu
   nuit au large, écume au bord, trois houles portées par le vent réel, reflet du ciel selon Fresnel, ronds de pluie ; profondeur lissée
   (`mdProf`), écume continue (`mdEn`), **le trajet du regard** (`chem` : l'eau s'opacifie selon la longueur d'eau traversée), l'eau
@@ -1544,7 +1546,9 @@ match /monde/{uid} {
   traversée à la nage. Des portes balisent le parcours (`mdfPortesPoser`) ; le chrono part à la première, quitter sa monture, la vue du ciel
   ou Échap abandonne ; un temps trop court n'est pas retenu (`min`). Records dans `users/{uid}.monde.rec` (et `recM`), publiés dans
   `defis/{uid}` (`mdfPublier`) ; le classement du mois dans l'onglet Les Jeux ; **le meilleur temps du mois de chaque épreuve a sa statue
-  de bronze** dans l'allée des champions, au bord du port (`mdfStatues`). Sans la règle, les records restent à soi. **Règle Firestore à
+  de bronze** dans l'allée des champions, au bord du port (`mdfStatues`). **Le départ des Jeux** (`mdfDecor`, crochet `construit`, à la
+  première porte de la course de chars, `S.jeuxDepart`) : la ligne de départ de marbre en travers du grand boulevard, les bornes de
+  virage (trois cônes sur un socle) de part et d'autre, le trépied de bronze promis au vainqueur. Sans la règle, les records restent à soi. **Règle Firestore à
   publier** :
 
 ```
@@ -1583,7 +1587,7 @@ match /defis/{uid} {
 - `monde.css` — l'interface au style du site (verre gris, icônes au trait, pas d'or plein). Tests : `monde.mjs` et `monde-sens.mjs` (et
   390 844) ; captures de travail : `monde-grec.mjs [960 600] [vues]` (ciel, cite, labyrinthe, minotaure, ile, temple, rue, maison, theatre,
   theatre2, orchestra, stoa, colonnes, compte, chantier, ruine, attaches, cavaliers, chars, monte, mener, pont, arches, port, triere,
-  galere, barque, barre, nuit, arrivee, lions, dieu, poseidon, place, hermes, pins — les statues et les pins parasols, à hauteur d'homme
+  galere, barque, barre, nuit, arrivee, lions, dieu, poseidon, place, hermes, pins, jeux — les statues, les pins parasols et le départ des Jeux, à hauteur d'homme
   (`mvOeil`) —, galerie —
   les douze héros côte à côte —, heros — le panneau « Ton personnage » ; `MV_OUT` = dossier des
   images, à mettre dans le bloc-notes de la session ; SwiftShader : une première image en ~90 s, puis une minute par vue).

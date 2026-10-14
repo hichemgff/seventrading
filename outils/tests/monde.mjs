@@ -82,14 +82,17 @@ const stt=await p.evaluate(()=>{
   const s=L.find(x=>x.id==='apollon');mdMode('marche');mdTeleporter(MD,s.x+Math.sin(s.ry)*2.2,s.z+Math.cos(s.ry)*2.2,0);for(let i=0;i<4;i++){MD.t+=1/30;mdFrame(MD,1/30)}
   const inv1=document.getElementById('md-invite').innerText;
   mdTeleporter(MD,A.x+.8,A.z+.8,0);for(let i=0;i<4;i++){MD.t+=1/30;mdFrame(MD,1/30)}const inv2=document.getElementById('md-invite').innerText;mdTeleporter(MD,0,36,Math.PI);
-  return {n:L.length,sortes:Object.keys(c).length,c,ko,poseidon:P?+(P.h).toFixed(1):0,avant,apres,rendu,pts:pts.length,mur,r0,r1,inv1,inv2,
-    cypres:(MD.arbres||[]).filter(a=>a.t==='Cypres').length,labrys:(MD.inst.types['#labrys.or']||{}).total||0,frise:!!MD.scene.getObjectByName('md-lab-frise')}});
-ok(stt.n>=40&&stt.sortes>=12&&stt.ko===0,'les statues de la cité : '+stt.n+' moulages de '+stt.sortes+' œuvres grecques sur leurs socles, aucune sur une chaussée ni dans l’eau ('+JSON.stringify(stt.c)+')');
+  // (les bustes d'Homère et de Socrate coiffent les hermès des stoas : deux œuvres de plus)
+  const bustes=['homere','socrate'].filter(b=>Object.keys(MD.inst.types).some(k=>k.indexOf('#st-'+b+'.')===0&&(MD.inst.types[k].total||0)>0));
+  return {n:L.length,sortes:Object.keys(c).length+bustes.length,bustes:bustes.length,c,ko,poseidon:P?+(P.h).toFixed(1):0,avant,apres,rendu,pts:pts.length,mur,r0,r1,inv1,inv2,
+    cypres:(MD.arbres||[]).filter(a=>a.t==='Cypres').length,pins:(MD.arbres||[]).filter(a=>a.t==='PinParasol').length,jeux:!!MD.jeuxDepart,labrys:(MD.inst.types['#labrys.or']||{}).total||0,frise:!!MD.scene.getObjectByName('md-lab-frise')}});
+ok(stt.n>=40&&stt.sortes>=12&&stt.bustes===2&&stt.ko===0,'les statues de la cité : '+stt.n+' moulages sur leurs socles et les bustes d’Homère et de Socrate sur les hermès, '+stt.sortes+' œuvres grecques, aucune sur une chaussée ni dans l’eau ('+JSON.stringify(stt.c)+')');
 ok(stt.c.lion===2&&stt.poseidon>4.5&&stt.c.discobole===1,'deux lions gardent le Labyrinthe, Poséidon colossal veille sur le port ('+stt.poseidon+' m), le Discobole sur les Jeux');
 ok(/Apollon/.test(stt.inv1)&&/fil d’Ariane/.test(stt.inv2),'près d’une statue, l’invite dit son nom et son histoire ; près de la pelote, le fil d’Ariane');
 ok(!stt.rendu&&stt.apres&&stt.pts>500&&stt.mur===0&&stt.r0>stt.r1&&stt.r1<3.3,'le fil d’Ariane : il se déroule le jour où le bilan de Discipline est fait ('+stt.pts+' points, de '+stt.r0.toFixed(1)+' m à '+stt.r1.toFixed(1)+' m du centre, aucun mur traversé)');
 ok(stt.labrys===2&&stt.frise,'l’entrée du Labyrinthe : la double hache d’or, les cornes de consécration, la frise minoenne du mur d’enceinte');
-ok(stt.cypres>200,'des cyprès de Méditerranée le long des rues, des allées des ponts et autour des temples ('+stt.cypres+')');
+ok(stt.cypres>200&&stt.pins>20,'des cyprès de Méditerranée le long des rues, des allées des ponts et autour des temples ('+stt.cypres+'), des pins parasols au bord de la mer ('+stt.pins+')');
+ok(stt.jeux,'le départ des Jeux sur le grand boulevard : la ligne de marbre, les bornes de virage, le trépied du vainqueur');
 // Les trottoirs : 15 cm au-dessus de la chaussée.
 const trot=await p.evaluate(()=>{const il=MD.W.iles[0],U=il.urb,B=U.ilots.find(b=>!b.place),c=mdMonde(U,B.u,B.v),r=U.rues[0],m={x:(r.x0+r.x1)/2,z:(r.z0+r.z1)/2};
   return {trottoir:mdSolMarche(MD.W,c.x,c.z).y-U.placeH,rue:mdSolMarche(MD.W,m.x,m.z).y-U.placeH}});
