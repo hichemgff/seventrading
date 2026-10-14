@@ -404,3 +404,71 @@ html.v2-calme .mt-bc:hover{transform:none}
   .mt-bib-ov,.mt-bib-p,.mt-bc,.mt-bib-msg,.mt-g-c.att::after,.mt-bc-att{animation:none!important;transition:none!important}
   .mt-bc:hover{transform:none}
 }
+
+/* ══════════ À la taille du bloc (voir « Le contenu suit la taille du bloc », trading.css) ══════════
+   Un graphique ne retient jamais la hauteur de son cadre : la racine de Lightweight Charts (et le tracé SVG de secours)
+   sont posés en absolu dans .mt-g-c, dont la taille vient du seul CSS (sa hauteur réglée par la largeur dans un bloc qui
+   suit son contenu ; la place libre dans un bloc posé à la main). Sinon un graphique agrandi ne pourrait plus rapetisser. */
+.mt-g-c>div:not(.mt-vide),.mt-g-c>.mt-sv-grand{position:absolute!important;left:0;top:0}
+.mt-g-c>.mt-sv-grand{right:0;bottom:0;height:auto}
+/* Les obligations : agrandies, le graphique d'historique et la courbe des taux s'étirent ; réduites, les pentes, puis la
+   courbe, puis le graphique s'effacent (les cinq échéances restent). */
+.mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob{flex:1 0 auto;grid-template-rows:1fr auto}
+.mt-plan:not(.pile)>.mt-b-oblig.fixe :is(.mt-ob-a,.mt-ob-b,.mt-ob-cb){display:flex;flex-direction:column}
+.mt-plan:not(.pile)>.mt-b-oblig.fixe :is(.mt-ob-a,.mt-ob-b,.mt-ob-cb)>*{flex-shrink:0}
+.mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob-a>.mt-ob-g,.mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob-b>.mt-ob-cb{flex:1 1 0px}
+.mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob-g>.mt-g-c{flex:1 1 0px;height:auto;min-height:150px}
+.mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob-cb>.mt-cb{flex:1 1 0px;height:auto;min-height:150px;max-height:460px}
+@container mtb (min-width:720px){
+  .mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob{grid-template-rows:1fr}
+}
+@container mtb (max-width:719px) and (max-height:1120px){#mt .mt-b-oblig.fixe .mt-ob-pe{display:none}}
+@container mtb (max-width:719px) and (max-height:900px){#mt .mt-b-oblig.fixe .mt-ob-b{display:none}}
+@container mtb (min-width:720px) and (max-height:600px){#mt .mt-b-oblig.fixe .mt-ob-pe{display:none}}
+@container mtb (min-width:720px) and (max-height:440px){
+  #mt .mt-b-oblig.fixe .mt-ob-b{display:none}
+  .mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:28px}
+  #mt .mt-b-oblig.fixe .mt-ob-a{display:contents}
+  .mt-b-oblig.fixe .mt-obl{grid-column:1;grid-row:1/span 2}
+  .mt-b-oblig.fixe .mt-ob-gh{grid-column:2;grid-row:1;margin-top:0;padding-top:0;border-top:0}
+  .mt-b-oblig.fixe .mt-ob-g{grid-column:2;grid-row:2}
+}
+@container mtb (max-height:520px){.mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob-g>.mt-g-c{min-height:110px}}
+@container mtb (max-width:719px) and (max-height:430px){#mt .mt-b-oblig.fixe :is(.mt-ob-gh,.mt-ob-g){display:none}}
+@container mtb (max-height:300px){
+  .mt-b-oblig.fixe .mt-obl-r{min-height:36px}
+  .mt-b-oblig.fixe .mt-obl-v{font-size:15px}
+}
+@container mtb (max-height:240px){
+  .mt-b-oblig.fixe .mt-obl-r{min-height:26px;padding-top:2px;padding-bottom:2px}
+  #mt .mt-b-oblig.fixe :is(.mt-obl-n small,.mt-obl-sp){display:none}
+  .mt-b-oblig.fixe .mt-obl-v{font-size:14px}
+  .mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob-g>.mt-g-c{min-height:80px}
+}
+/* Les éléments de la bibliothèque : agrandis, leur graphique (ou leur courbe, leur structure par terme, leurs barres)
+   prend la place libre et la jauge de peur et d'avidité grossit ; réduits, les chiffres du bas et les phrases partent. */
+.mt-plan:not(.pile)>.mt-bib-bloc.fixe .mt-b-c>.mt-g{flex:1 1 0px}
+.mt-plan:not(.pile)>.mt-bib-bloc.fixe .mt-b-c>.mt-g>.mt-g-c{flex:1 1 0px;height:auto;min-height:120px}
+.mt-plan:not(.pile)>.mt-bib-bloc.fixe .mt-b-c>:is(.mt-te,.mt-cb){flex:1 1 0px;height:auto;min-height:120px}
+.mt-plan:not(.pile)>.mt-bib-bloc.fixe .mt-b-c>.mt-la-h{flex:1 1 0px;height:auto;min-height:118px;max-height:420px}
+/* La trajectoire de la Fed (et sa moitié « réunion ») seule dans un bloc : le tracé s'étire, le tableau part quand c'est court. */
+.mt-plan:not(.pile)>.mt-bib-bloc.fixe .mt-b-c>.mt-fed-tr{flex:1 1 0px;height:auto;min-height:80px;max-height:460px}
+@container mtb (min-height:520px) and (min-width:440px){
+  .mt-bib-bloc.fixe .mt-fg{grid-template-columns:auto minmax(0,1fr);gap:16px 28px}
+  .mt-bib-bloc.fixe .mt-fg-j svg{width:clamp(150px,30cqi,260px);height:auto}
+  .mt-bib-bloc.fixe .mt-fg-j b{font-size:clamp(26px,5cqi,44px);margin-top:calc(clamp(150px,30cqi,260px)*-.2)}
+  .mt-bib-bloc.fixe .mt-fg-j span{font-size:13px}
+  .mt-bib-bloc.fixe .mt-ac-p{font-size:clamp(22px,min(6cqi,5cqh),40px)}
+}
+@container mtb (max-height:520px){#mt .mt-bib-bloc.fixe :is(.mt-fed-t,.mt-fed-d,.mt-fg-c){display:none}}
+@container mtb (max-height:420px){#mt .mt-bib-bloc.fixe :is(.mt-mc-ph,.mt-ac-k,.mt-la-t){display:none}}
+@container mtb (max-height:330px){
+  .mt-plan:not(.pile)>.mt-bib-bloc.fixe .mt-b-c>.mt-g>.mt-g-c{min-height:70px}
+  #mt .mt-bib-bloc.fixe .mt-g-leg,#mt .mt-bib-bloc.fixe .mt-b-c>.mt-bb{display:none}
+}
+/* Un tout petit bloc : le dernier chiffre seul, comme une cote (le graphique et les périodes attendent un bloc plus grand ;
+   la roue de l'en-tête garde les réglages). */
+@container mtb (max-height:230px){
+  #mt .mt-bib-bloc.fixe .mt-b-c>:is(.mt-g,.mt-te,.mt-cb,.mt-cb-x,.mt-cb-l,.mt-la-h,.mt-fed-tr,.mt-fed-x),#mt .mt-bib-bloc.fixe .mt-ac-h small,#mt .mt-bib-bloc.fixe .mt-mc>.mt-kv:nth-child(n+3){display:none}
+  .mt-bib-bloc.fixe .mt-mc{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -860,7 +860,7 @@ ok(/Pour le Nasdaq : Défavorable/.test(bfp),'le briefing cite le dernier titre 
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Niveaux, mouvement attendu, poids lourds, briefing ──
-const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].querySelectorAll('li')].map(l=>l.querySelector('code').textContent),
+const nv=await p.evaluate(()=>({nq:[...document.querySelectorAll('.mt-niv')[0].querySelectorAll('li:not(.mt-niv-e)')].map(l=>l.querySelector('code').textContent),
   prix:document.querySelector('.mt-niv li.prix b').textContent,dif:(document.querySelector('#mt-x-niveaux .mt-pil')||{}).textContent||'',
   mv:[...document.querySelectorAll('.mt-mv-h em')].map(e=>e.childNodes[0].textContent),mvp:document.querySelector('.mt-mv p').textContent,
   ld:document.querySelectorAll('.mt-lds li').length,res:[...document.querySelectorAll('.mt-res-c')].map(e=>e.textContent),proche:document.querySelectorAll('.mt-res-c.proche').length,
