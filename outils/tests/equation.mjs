@@ -1603,6 +1603,16 @@ if(mobile){
   }
   await p.evaluate(()=>{EQ.cfg=null;eqRendre()});
 }
+// Toute la largeur d'un grand écran (remarque de l'utilisateur, 15 octobre 2026 : « le contenu ne prend pas toute la page,
+// il y a du vide à gauche et à droite ») : l'équation est plein écran, la marge suit la largeur.
+if(!etroit){
+  await p.setViewportSize({width:1878,height:H});await p.waitForTimeout(400);
+  const lg=await p.evaluate(()=>{const b=s=>document.querySelector('#eq '+s).getBoundingClientRect(),h=b('.eq-haut'),t=b('.eq-top'),n=b('.eq-nav');
+    return {g:Math.round(h.left),d:Math.round(innerWidth-h.right),t:Math.round(t.width),n:Math.round(n.width),w:innerWidth,sw:document.getElementById('eq').scrollWidth}});
+  ok(lg.g<=60&&lg.d<=60&&lg.t>=lg.w-1&&lg.n>=lg.w-1&&lg.sw<=lg.w,'1878 px : le contenu prend toute la largeur (marges de '+lg.g+' et '+lg.d+' px, barre et sommaire sur '+lg.t+' px)');
+  await shot('pleine_largeur');
+  await p.setViewportSize({width:W,height:H});await p.waitForTimeout(400);
+}
 await p.evaluate(()=>fermerRituel());
 
 ok(!natives.length,'aucune boîte native'+(natives.length?' : '+natives.join(' | '):''));

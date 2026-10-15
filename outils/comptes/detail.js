@@ -832,7 +832,7 @@ function cpdTvTete(){
    dix crans « plus d'actualité ») : la page de calendrier de sa date, son rang, le jour et son état (« Positive » en vert,
    sans point), ses horaires et ce qu'elle porte (icônes grises), la petite courbe de ses trades façon Bourse (apSpark), sa
    note dans une petite jauge (apJauge), le P&L en vert ou en rouge, le cumul après elle, et le chevron. */
-var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['micro','Vocal'],po:['usd',''],eq:['losange','Équation du risque']};
+var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['micro','Vocal'],po:['usd','']};
 // La petite courbe d'une séance : le cumul de ses trades, depuis zéro, façon Bourse (trait plein, ligne de départ en filet).
 function cpdSpark(l,W,H){
   if(!l||!l.length)return '';
@@ -848,7 +848,6 @@ function cpdResume(d,i){
   if(d.notes)m.push(['note','Notes de session']);
   if(Array.isArray(d.vocaux)&&d.vocaux.length)m.push(['vxk',d.vocaux.length+' vocal'+(d.vocaux.length>1?'s':'')+' dans les notes']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
-  if(d.risk&&Object.keys(d.risk).some(function(k){return d.risk[k]}))m.push(['eq','Équation du risque']);
   var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);
     var ic=yt?CPD_YT:x[0]==='vxk'&&typeof VX_IC!=='undefined'&&VX_IC.micro?VX_IC.micro:cpdIco(CPD_MARQUES[x[0]][0]);
     return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+ic+'</i>'}).join('');
@@ -885,7 +884,7 @@ function cpdEstYT(u){return /youtu\.?be/i.test(String(u||''))}
    remplissage gris d'Apple, chacun titré d'une petite tuile grise — en tête le résultat (le P&L en grand, l'état en
    sélecteur segmenté), la date et son relevé, la note sur 10 (sa jauge, et les dix notes en sélecteur : seule la
    note choisie s'allume, plus de crans) ; puis les horaires et la vidéo côte à côte, les notes, le graphique de la
-   séance, le détail de la séance et l’équation. La capture du graphique n'est plus proposée (le graphique de la
+   séance et le détail de la séance (plus l’équation du risque : choix de l'utilisateur, 15 octobre 2026). La capture du graphique n'est plus proposée (le graphique de la
    séance la remplace) : elle reste cachée, et un relevé Tradovate lâché sur la séance va toujours dans son carnet. */
 var CPD_CHAMPS=[[/^P&L/,'usd','res'],[/Plages/,'horloge','hor'],[/Note de session/,'note','note'],[/Vidéo/,'play','vid'],[/Capture/,'image','cap'],[/Notes de session/,'crayon','txt'],
   [/Payout retiré/,'payout','po'],[/Drawdown restant/,'dd','dd']];
@@ -900,7 +899,7 @@ function cpdSeancesHabiller(){
     var champ={};
     Array.prototype.slice.call(grid.children).forEach(function(f){
       var l=f.querySelector(':scope>.day-field-label'), t=l?l.textContent.trim():'', k=null, ic=null;
-      if(f.querySelector('.tvj'))k='tvj';else if(f.querySelector('.drisk'))k='eq';
+      if(f.querySelector('.tvj'))k='tvj';
       else CPD_CHAMPS.some(function(x){if(x[0].test(t)){ic=x[1];k=x[2];return true}return false});
       k=k||'autre';f.classList.add('cpd-sbt','k-'+k);champ[k]=f;
       if(l&&ic&&!l.querySelector('.cpd-fi'))l.insertAdjacentHTML('afterbegin','<span class="cpd-fi" aria-hidden="true">'+cpdIco(ic)+'</span>');
@@ -941,7 +940,7 @@ function cpdSeancesHabiller(){
     var haut=document.createElement('div');haut.className='cpd-sb-haut';
     [res,dt,nt].forEach(function(x){if(x)haut.appendChild(x)});
     sb.appendChild(haut);
-    [champ.po,champ.dd,champ.autre,champ.hor,champ.vid,champ.txt,champ.tvj,champ.eq,champ.cap].forEach(function(x){if(x)sb.appendChild(x)});
+    [champ.po,champ.dd,champ.autre,champ.hor,champ.vid,champ.txt,champ.tvj,champ.cap].forEach(function(x){if(x)sb.appendChild(x)});
     grid.replaceWith(sb);
     if(!hd.querySelector('input,button,select'))hd.remove();
     // un relevé lâché sur la séance va dans son carnet (la zone de capture n'est plus montrée)

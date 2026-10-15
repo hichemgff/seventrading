@@ -41,7 +41,10 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 /* ── La tête collante : la barre, puis le sommaire ── */
 .eq-tete{position:sticky;top:0;z-index:6;background:linear-gradient(180deg,rgba(5,5,6,.95),rgba(6,6,8,.86));border-bottom:1px solid var(--e-ln);
   -webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%)}
-.eq-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:16px;height:62px;max-width:1400px;margin:0 auto;padding:0 28px}
+/* Toute la largeur de l'écran (remarque de l'utilisateur, 15 octobre 2026 : « le contenu ne prend pas toute la page, il y a du
+   vide à gauche et à droite ») : l'équation est plein écran, sans menu à côté ; la marge suit la largeur. */
+#eq{--eq-gout:clamp(28px,2.6vw,56px)}
+.eq-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(max-content,1fr);align-items:center;gap:16px;height:62px;margin:0 auto;padding:0 var(--eq-gout)}
 .eq-marque{display:flex;align-items:center;gap:12px;min-width:0}
 .eq-logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;color:#fff;flex:0 0 auto;
   background:var(--e-clair),rgba(12,12,14,.8);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
@@ -89,7 +92,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-rail button.on{color:#fff;background:var(--e-clair);border-color:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.16)!important}
 
 /* Le sommaire : une pastille par section ; celle de la section lue s'allume (à sa couleur, pour une famille). */
-.eq-nav{display:flex;align-items:center;gap:12px;height:48px;max-width:1400px;margin:0 auto;padding:0 28px 6px}
+.eq-nav{display:flex;align-items:center;gap:12px;height:48px;margin:0 auto;padding:0 var(--eq-gout) 6px}
 .eq-nav-r{position:relative;display:flex;align-items:center;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .eq-nav-r::-webkit-scrollbar{display:none}
 .eq-nav-r.fd{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
@@ -126,7 +129,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq [hidden]{display:none!important}
 
 /* ── Le corps ── */
-.eq-main{max-width:1400px;margin:0 auto;padding:22px 28px 96px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px;min-width:0}
+.eq-main{margin:0 auto;padding:22px var(--eq-gout) 96px;display:grid;grid-template-columns:minmax(0,1fr);gap:34px;min-width:0}
 .eq-haut,.eq-bloc,.eq-avis2{background:var(--e-verre);border:1px solid var(--e-ln);box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 14px 36px -18px rgba(0,0,0,.85)!important}
 
 /* ── Le haut : la roue, la lecture, le report et « Poser l'équation » ── */

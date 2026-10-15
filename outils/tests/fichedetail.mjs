@@ -169,6 +169,12 @@ await p.evaluate(()=>{tvJourPlis[currentAccount+'|'+currentPhase+'|j2']=true;jou
 const so2=await p.evaluate(()=>({wf:document.querySelectorAll('#dc-2 .tvj .cpd-wf-c').length,tr:document.querySelectorAll('#dc-2 .tvj .cpd-tr').length}));
 ok(so2.wf===so.n&&so2.tr===so.n,'la séance, trade par trade : une barre et une carte par trade ('+so2.wf+'/'+so.n+')');
 await p.screenshot({path:S+'shots/fichedetail_'+W+'.png',fullPage:false});
+// La séance ne montre plus l'équation du risque (choix de l'utilisateur, 15 octobre 2026), même quand l'équation y a
+// reporté ses textes : ni section dans la séance, ni losange dans sa ligne ; le report reste dans les données.
+const eqS=await p.evaluate(()=>{const pd=getUserData().accounts['APX-01-C'].challenge;pd.days[2].risk={amplitude:'Franche · 65 pts',heure:'Prime time · 15:30 → 17:30'};renderDays();
+  const c=document.getElementById('dc-2');return {sec:document.querySelectorAll('#modal-days .drisk').length,mot:/Équation du risque/.test(c.textContent),
+    los:document.querySelectorAll('#modal-days .dm.eq').length,donnee:dayRiskCount(pd.days[2])}});
+ok(!eqS.sec&&!eqS.mot&&!eqS.los&&eqS.donnee===2,'la séance ne montre plus l’équation du risque (ni section, ni losange), son report reste écrit ('+eqS.donnee+' textes)');
 
 // 6. Le financé : « Payouts » sous les séances (un seul reste, la règle repliée), la courbe redescend au payout, le recul ne le compte pas
 await p.evaluate(()=>{openPhase('funded');openAccountPage('TPT-01-F');cpdAnaChoisir('courbe');window.scrollTo(0,0)});await p.waitForTimeout(1400);
