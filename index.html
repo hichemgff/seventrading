@@ -25863,6 +25863,9 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 #mt.glisse .mt-ombre{display:block}
 #mt.glisse,#mt.glisse *{-webkit-user-select:none;user-select:none}
 #mt.glisse iframe{pointer-events:none}
+/* Vue partagée : le voisin d'à côté suit la séparation sans retard pendant le geste ; lâché, il se cale sur la grille en douceur.
+   Il passe devant l'ombre du bloc tenu (qui montre où ce dernier se posera), jamais devant le bloc tenu. */
+.mt-plan>.mt-b.mt-suit{z-index:1;transition:top .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .mt-plan>.mt-b.prise{z-index:20;transition:box-shadow .2s,border-color .2s;cursor:grabbing;--mt-cl:color-mix(in srgb,var(--mt-c) 85%,#fff);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--mt-c) 30%,transparent),0 40px 80px -30px rgba(0,0,0,.95),0 0 64px -18px color-mix(in srgb,var(--mt-c) 60%,transparent)}
 #mt.glisse .mt-b-h{cursor:grabbing}
@@ -64940,12 +64943,58 @@ function mtGrille(){
 // Pendant un glisser, l'ordre se lit au milieu des autres blocs : le bloc tenu passe devant un voisin dès
 // que son haut (en montant) ou son bas (en descendant) dépasse le milieu de ce voisin. Pendant un
 // redimensionnement (taille), l'ordre reste celui des hauts, et le bloc tenu passe devant un voisin qui
-// commence à la même hauteur : élargi par la gauche comme par la droite, c'est le voisin qui se pousse.
+// commence à la même hauteur : celui par-dessus lequel on a tiré son bord passe dessous (les blocs côte à côte,
+// eux, se partagent la place sans descendre : mtPartage).
 function mtTasser(L,tenu,dir,taille){
   var cle=function(o){return !tenu||taille?o.y:o===tenu?(dir>0?o.y+o.h:o.y):o.y+o.h/2};
   var S=L.slice().sort(function(a,b){var d=cle(a)-cle(b);if(d)return d;if(a===tenu)return -1;if(b===tenu)return 1;return a.x-b.x});
   var poses=[];
   S.forEach(function(o){var y=0;poses.forEach(function(p){if(p.x<o.x+o.w&&o.x<p.x+p.w)y=Math.max(y,p.y+p.h)});o.y=y;poses.push(o)});
+}
+/* La vue partagée (demande de l'utilisateur, 15 octobre 2026 : « comme dans Arc, quand on agrandit la fenêtre de gauche,
+   celle de droite se réduit ») : le bord gauche ou droit d'un bloc est la séparation entre lui et les blocs côte à côte avec
+   lui (leurs rangées se font face sur plus que l'espace entre deux blocs, mtFace).
+   - Le bord avance : ces voisins rétrécissent ; un voisin à sa largeur minimale glisse et fait rétrécir les siens (en
+     cascade) ; quand toute la chaîne est au minimum, le bord s'arrête. Rien ne descend.
+   - Le bord recule : le voisin collé le suit (il grandit), aussi loin que la place libérée est libre sur toute sa hauteur.
+   - Un voisin par-dessus lequel on a tiré le bord tout entier (le bord voulu ePass au-delà de son autre bord ; au clavier,
+     forcer : le voisin collé) passe dessous, comme avant.
+   o = le bloc tenu, D = la disposition de départ ({o, x, y, w, h}), s = +1 (bord droit) ou −1 (bord gauche), e = la place
+   voulue du bord en colonnes (fractionnaire pour l'image pendant le geste), n = le nombre de colonnes. Rien n'est écrit :
+   rend {e : le bord retenu, pos : Map(bloc → {x, w}) des voisins qui changent, passes : les blocs qui passent dessous}. */
+var MT_FACE=2;
+function mtFace(a,b){return Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>MT_FACE}
+function mtPartage(o,D,s,e,ePass,n,forcer){
+  // Tout se calcule vers la droite ; le bord gauche, en miroir.
+  var m=Math.min(MT_MINW,n),L=D.map(function(r){return {o:r.o,x:s>0?r.x:n-r.x-r.w,y:r.y,w:r.w,h:r.h}}),
+    d=L.filter(function(r){return r.o===o})[0];
+  if(!d)return {e:e,pos:new Map(),passes:[]};
+  var bd=d.x+d.w,E=s>0?e:n-e,EP=s>0?ePass:n-ePass,autres=L.filter(function(r){return r!==d}),
+    faces=autres.filter(function(r){return r.x>=bd&&mtFace(r,d)}),
+    passes=faces.filter(function(r){return forcer?r.x===bd:r.x+r.w<=EP}),
+    reste=autres.filter(function(r){return passes.indexOf(r)<0}),
+    cote=reste.filter(function(r){return r.x>=bd}),
+    loin=function(r){return cote.filter(function(c){return c.x>=r.x+r.w&&mtFace(c,r)})};
+  // Jusqu'où chaque bloc peut céder : à sa largeur minimale, il glisse et pousse les siens, jusqu'au bord de la salle.
+  var lim=new Map(),max=n;
+  cote.slice().sort(function(a,b){return b.x-a.x}).forEach(function(r){var f=n;loin(r).forEach(function(c){f=Math.min(f,lim.get(c))});lim.set(r,f-m)});
+  faces.forEach(function(r){if(passes.indexOf(r)<0)max=Math.min(max,lim.get(r))});
+  E=Math.min(E,max);
+  var pos=new Map(),req=new Map();
+  faces.forEach(function(r){if(passes.indexOf(r)<0)req.set(r,E)});
+  cote.slice().sort(function(a,b){return a.x-b.x}).forEach(function(r){
+    var q=req.get(r);if(q===undefined||q<=r.x)return;
+    var dr=Math.max(r.x+r.w,q+m);pos.set(r,{x:q,w:dr-q});
+    loin(r).forEach(function(c){req.set(c,req.has(c)?Math.max(req.get(c),dr):dr)});
+  });
+  // Le bord recule : le voisin collé le suit, jusqu'au premier bloc qui lui fait face de ce côté-là.
+  if(E<bd)faces.forEach(function(r){
+    if(r.x!==bd)return;
+    var g=E;autres.forEach(function(z){if(z!==r&&z.x+z.w<=r.x&&mtFace(z,r))g=Math.max(g,z.x+z.w)});
+    if(g<r.x)pos.set(r,{x:g,w:r.x+r.w-g});
+  });
+  var P=new Map();pos.forEach(function(v,r){P.set(r.o,{x:s>0?v.x:n-v.x-v.w,w:v.w})});
+  return {e:s>0?E:n-E,pos:P,passes:passes.map(function(r){return r.o})};
 }
 function mtDisposer(mesurer){
   var plan=document.getElementById('mt-plan');if(!plan||!MT.ouvert)return;
@@ -64960,8 +65009,10 @@ function mtDisposer(mesurer){
   vis.forEach(function(o){
     o.w=Math.max(Math.min(MT_MINW,n),Math.min(n,Math.round(o.w)||n));o.x=Math.max(0,Math.min(n-o.w,Math.round(o.x)||0));
     var el=document.getElementById('mt-b-'+o.b);el.classList.toggle('fixe',!o.auto);el.style.order='';
+    // Pendant le geste, un voisin de la vue partagée suit la séparation au pixel près (gl.vue) ; lâché, il se cale sur la grille.
+    var v=gl&&gl.vue&&gl.vue.get(o);el.classList.toggle('mt-suit',!!v);
     if(gl&&gl.o===o)return;
-    el.style.left=(o.x*(cw+G))+'px';el.style.width=(o.w*cw+(o.w-1)*G)+'px';
+    el.style.left=((v||o).x*(cw+G))+'px';el.style.width=((v||o).w*(cw+G)-G)+'px';
     el.style.height=o.auto?'auto':(o.h*U-G)+'px';
   });
   if(mesurer)vis.forEach(function(o){if(!o.auto||(gl&&gl.o===o))return;var el=document.getElementById('mt-b-'+o.b);o.h=Math.max(MT_MINH,Math.ceil((el.offsetHeight+G)/U))});
@@ -65024,9 +65075,10 @@ function mtBouge(e){
   e.preventDefault();
   var gl=MT.glisse,o=gl.o,el=gl.el,plan=document.getElementById('mt-plan');if(!plan)return;
   var pl=plan.getBoundingClientRect(),n=mtNCols(),cw=MT.cw,G=MT_G,U=MT_U;
-  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas (par le haut, leur hauteur
-  // aussi : ceux du dessus cèdent la place à chaque mouvement, depuis leur taille de départ).
-  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y;if(gl.nord){d.o.h=d.h;d.o.auto=d.auto}}});
+  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas (leur largeur aussi : ceux d'à côté
+  // se partagent la place à chaque mouvement, depuis leur taille de départ ; par le haut, leur hauteur aussi).
+  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y;d.o.w=d.w;if(gl.nord){d.o.h=d.h;d.o.auto=d.auto}}});
+  gl.vue=null;
   if(gl.mode==='bouge'){
     var left=Math.max(-cw/2,Math.min(pl.width-el.offsetWidth+cw/2,e.clientX-pl.left-pr.ox)),top=Math.max(-24,e.clientY-pl.top-pr.oy);
     gl.left=left;gl.top=top;el.style.left=left+'px';el.style.top=top+'px';
@@ -65034,31 +65086,36 @@ function mtBouge(e){
   }else{
     // Le déplacement se lit dans la salle : si elle a défilé pendant le geste, le bord suit quand même le pointeur.
     var d=gl.depart.filter(function(x){return x.o===o})[0],dx=e.clientX-pr.x0,dy=e.clientY-pr.y0+(gl.pt0-pl.top),R=pr.rz;
-    var minC=Math.min(MT_MINW,n),minW=minC*cw+(minC-1)*G;
-    // La largeur : par la droite, le bord gauche reste ; par la gauche, le bord droit reste.
-    if(n>1&&R.indexOf('e')>=0){
-      var wp=Math.max(minW,Math.min(pl.width-gl.l0,pr.w0+dx));el.style.width=wp+'px';
-      o.x=d.x;o.w=Math.max(minC,Math.min(n-d.x,Math.round((wp+G)/(cw+G))));
-    }else if(n>1&&R.indexOf('w')>=0){
-      var dr=gl.l0+pr.w0,lp=Math.max(0,Math.min(dr-minW,gl.l0+dx)),xr=d.x+d.w;
-      el.style.left=lp+'px';el.style.width=(dr-lp)+'px';gl.left=lp;
-      o.x=Math.max(0,Math.min(xr-minC,Math.round(lp/(cw+G))));o.w=xr-o.x;
+    var minC=Math.min(MT_MINW,n);
+    // La largeur : par la droite, le bord gauche reste ; par la gauche, le bord droit reste. Le bord est une séparation
+    // (mtPartage) : les blocs côte à côte se partagent la place — en colonnes pour la grille, au pixel près pour l'image.
+    if(n>1&&/[ew]/.test(R)){
+      var est=R.indexOf('e')>=0,xg=d.x,xd=d.x+d.w,
+        f=est?Math.max(xg+minC,Math.min(n,xd+dx/(cw+G))):Math.max(0,Math.min(xd-minC,xg+dx/(cw+G))),
+        Pm=mtPartage(o,gl.depart,est?1:-1,Math.round(f),Math.round(f),n),Pv=mtPartage(o,gl.depart,est?1:-1,f,Math.round(f),n);
+      if(est){o.x=xg;o.w=Pm.e-xg;el.style.width=((Pv.e-xg)*(cw+G)-G)+'px'}
+      else{o.x=Pm.e;o.w=xd-Pm.e;gl.left=Pv.e*(cw+G);el.style.left=gl.left+'px';el.style.width=((xd-Pv.e)*(cw+G)-G)+'px'}
+      Pm.pos.forEach(function(v,b){b.x=v.x;b.w=v.w});
+      // Celui par-dessus lequel on a tiré le bord passe dessous (il se range après le bloc tenu).
+      Pm.passes.forEach(function(b){var q=gl.depart.filter(function(x){return x.o===b})[0];b.y=Math.max(q.y,d.y+.5)});
+      gl.vue=Pv.pos;
     }
     // La hauteur : par le bas, le haut reste ; par le haut, le bas reste et les blocs juste au-dessus cèdent la place.
     if(R.charAt(0)==='s'){
       var hp=Math.max(MT_MINH*U-G,pr.h0+dy);el.style.height=hp+'px';
       o.h=Math.max(MT_MINH,Math.round((hp+G)/U));o.y=d.y;gl.top=d.y*U;
-    }else if(gl.nord&&!gl.depart.some(function(p){return p.o!==o&&p.x<o.x+o.w&&o.x<p.x+p.w&&p.y<d.y&&p.y+p.h>d.y})){
+    }else if(gl.nord&&!gl.depart.some(function(p){var q=p.o;return q!==o&&q.x<o.x+o.w&&o.x<q.x+q.w&&q.y<d.y&&q.y+q.h>d.y})){
       var b0=gl.t0+pr.h0,tp=Math.max(mtHautMin(o,gl.depart)*U,Math.min(b0-(MT_MINH*U-G),gl.t0+dy));
       el.style.top=tp+'px';el.style.height=(b0-tp)+'px';gl.top=tp;
       mtHaut(o,Math.round(tp/U),gl.depart,Math.round((b0+G)/U));o.y=d.y;
     }else if(gl.nord){
-      // Un coin tiré vers un voisin plus haut : élargi, le bloc passe sous lui ; son haut ne se règle pas (rien ne rétrécit
-      // au-dessus pour rien).
+      // Un bloc à peine plus haut, qui ne lui fait pas face (il déborde de moins que l'espace entre deux blocs), et dont il a
+      // pris les colonnes : le bloc passe sous lui ; son haut ne se règle pas (rien ne rétrécit au-dessus pour rien).
       el.style.top=gl.t0+'px';el.style.height=pr.h0+'px';gl.top=gl.t0;o.h=Math.max(MT_MINH,Math.round((pr.h0+G)/U));o.y=d.y;
     }else{el.style.height=pr.h0+'px';o.y=d.y;gl.top=d.y*U}
   }
-  mtDisposer(false);
+  // Un voisin qui change de largeur et suit son contenu se remesure : ceux du dessous se poussent avec lui.
+  mtDisposer(!!(gl.vue&&gl.vue.size));
   // Près du haut ou du bas de l'écran, la salle défile.
   var sc=document.getElementById('mt');
   if(e.clientY>window.innerHeight-56)sc.scrollTop+=18;else if(e.clientY<140&&sc.scrollTop>0)sc.scrollTop-=18;
@@ -65087,7 +65144,8 @@ function mtLacher(e,annuler){
    disposition d'avant le geste ({o, x, y, w, h, auto}), basR = la rangée de son bas. Rend la rangée retenue. */
 function mtDessus(o,D){
   var d=D.filter(function(x){return x.o===o})[0];if(!d)return [];
-  return D.filter(function(p){return p.o!==o&&p.y<d.y&&p.x<o.x+o.w&&o.x<p.x+p.w});
+  // Chacun à sa place du moment : un voisin côte à côte a pu rétrécir (vue partagée), un autre passer dessous.
+  return D.filter(function(p){var q=p.o;return q!==o&&q.y<d.y&&q.x<o.x+o.w&&o.x<q.x+q.w});
 }
 function mtHautMin(o,D){var m=0;mtDessus(o,D).forEach(function(p){m=Math.max(m,p.y+MT_MINH)});return m}
 function mtHaut(o,T,D,basR){
@@ -65107,23 +65165,30 @@ function mtAjuster(e){
   e.preventDefault();o.auto=true;mtDisposer(true);mtGarder();
 }
 // Au clavier, sur la poignée : flèches = déplacer, Maj + flèches = redimensionner par la droite et le bas,
-// Alt + Maj + flèches = par la gauche et le haut.
+// Alt + Maj + flèches = par la gauche et le haut. La largeur se partage avec les blocs côte à côte, comme à la souris
+// (mtPartage) ; quand ils sont tous à leur largeur minimale, un appui de plus fait passer le voisin collé dessous.
+function mtLargeurClavier(o,est,pas,vis,n){
+  var m=Math.min(MT_MINW,n),vise=est?o.x+o.w+pas:o.x+pas;
+  if(est?vise<o.x+m||vise>n:vise<0||vise>o.x+o.w-m)return;
+  var D=vis.map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h}}),P=mtPartage(o,D,est?1:-1,vise,vise,n);
+  if(P.e!==vise)P=mtPartage(o,D,est?1:-1,vise,vise,n,true);
+  if(P.e!==vise)return;
+  var xd=o.x+o.w,y0=o.y;
+  if(est)o.w=vise-o.x;else{o.x=vise;o.w=xd-vise}
+  P.pos.forEach(function(v,b){b.x=v.x;b.w=v.w});
+  P.passes.forEach(function(b){b.y=Math.max(b.y,y0+.5)});
+}
 function mtTouche(e){
   var poi=e.target.closest&&e.target.closest('.mt-poignee');if(!poi||MT.etroit||mtPref().verrou)return;
   var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k)<0)return;
   var el=poi.closest('.mt-b'),o=mtBlocDe(el.dataset.b),n=mtNCols(),vis=mtVisibles();if(!o)return;
   e.preventDefault();
   var croise=function(p){return p!==o&&p.x<o.x+o.w&&o.x<p.x+p.w};
-  if(e.shiftKey&&e.altKey){
-    // Par la gauche, le bord droit reste ; par le haut, le bas reste (les blocs juste au-dessus cèdent la place).
-    if(k==='ArrowLeft'){if(o.x>0){o.x--;o.w++}}
-    else if(k==='ArrowRight'){if(o.w>Math.min(MT_MINW,n)){o.x++;o.w--}}
-    else mtHaut(o,o.y+(k==='ArrowUp'?-5:5),vis.map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}}),o.y+o.h);
-  }else if(e.shiftKey){
-    if(k==='ArrowLeft')o.w=Math.max(Math.min(MT_MINW,n),o.w-1);
-    else if(k==='ArrowRight')o.w=Math.min(n-o.x,o.w+1);
-    else{if(o.auto){o.auto=false}o.h=Math.max(MT_MINH,o.h+(k==='ArrowDown'?5:-5))}
-  }else if(k==='ArrowLeft')o.x=Math.max(0,o.x-1);
+  // Par la gauche (Alt), le bord droit reste ; par le haut, le bas reste (les blocs juste au-dessus cèdent la place).
+  if(e.shiftKey&&(k==='ArrowLeft'||k==='ArrowRight'))mtLargeurClavier(o,!e.altKey,k==='ArrowRight'?1:-1,vis,n);
+  else if(e.shiftKey&&e.altKey)mtHaut(o,o.y+(k==='ArrowUp'?-5:5),vis.map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}}),o.y+o.h);
+  else if(e.shiftKey){if(o.auto){o.auto=false}o.h=Math.max(MT_MINH,o.h+(k==='ArrowDown'?5:-5))}
+  else if(k==='ArrowLeft')o.x=Math.max(0,o.x-1);
   else if(k==='ArrowRight')o.x=Math.min(n-o.w,o.x+1);
   else if(k==='ArrowUp'){var h=vis.filter(function(p){return croise(p)&&p.y<o.y}).sort(function(a,b){return b.y-a.y})[0];if(h)o.y=h.y-.5}
   else{var b=vis.filter(function(p){return croise(p)&&p.y>o.y}).sort(function(a,c){return a.y-c.y})[0];if(b)o.y=b.y+.5}
@@ -65192,7 +65257,7 @@ function mtEditRendre(){
   var P=mtPref(),D=mtDispo(),et=mtEtroit();
   e.innerHTML='<div class="mt-edit-t"><b>'+mtIco('reglage')+'Ton écran'+(P.format==='mur'?' en mur':' en colonne')+'</b>'
       +'<span>'+(et?'Monte, descends ou masque les blocs. Sur un écran plus large, attrape-les par leur titre et tire leurs coins.'
-        :'Attrape un bloc par son titre pour le poser où tu veux, tire un coin ou un bord (les quatre) pour le redimensionner. Double-clic sur un bord ou un coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
+        :'Attrape un bloc par son titre pour le poser où tu veux, tire un coin ou un bord (les quatre) pour le redimensionner : deux blocs côte à côte se partagent la place, l’un grandit quand l’autre rétrécit (tire par-dessus tout le voisin pour le faire passer dessous). Double-clic sur un bord ou un coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
     +'<div class="mt-edit-a">'
       +'<button type="button" class="mt-sw'+(P.bandeau?' on':'')+'" role="switch" aria-checked="'+P.bandeau+'" onclick="mtBandeauBascule()"><i></i>Bandeau des marchés</button>'
       +(et?'':'<button type="button" class="mt-sw'+(P.verrou?' on':'')+'" role="switch" aria-checked="'+!!P.verrou+'" onclick="mtVerrou()"><i></i>Verrouiller la disposition</button>')

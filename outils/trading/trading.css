@@ -251,6 +251,9 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 #mt.glisse .mt-ombre{display:block}
 #mt.glisse,#mt.glisse *{-webkit-user-select:none;user-select:none}
 #mt.glisse iframe{pointer-events:none}
+/* Vue partagée : le voisin d'à côté suit la séparation sans retard pendant le geste ; lâché, il se cale sur la grille en douceur.
+   Il passe devant l'ombre du bloc tenu (qui montre où ce dernier se posera), jamais devant le bloc tenu. */
+.mt-plan>.mt-b.mt-suit{z-index:1;transition:top .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .mt-plan>.mt-b.prise{z-index:20;transition:box-shadow .2s,border-color .2s;cursor:grabbing;--mt-cl:color-mix(in srgb,var(--mt-c) 85%,#fff);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--mt-c) 30%,transparent),0 40px 80px -30px rgba(0,0,0,.95),0 0 64px -18px color-mix(in srgb,var(--mt-c) 60%,transparent)}
 #mt.glisse .mt-b-h{cursor:grabbing}

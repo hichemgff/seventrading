@@ -952,10 +952,16 @@ if(!mobile){
   await p.waitForTimeout(450);
   await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('.mt-b-discipline');m.scrollTop=Math.max(0,parseFloat(e.style.top)+e.offsetHeight-500)});await p.waitForTimeout(120);
   const c=await p.evaluate(()=>{const r=document.querySelector('.mt-b-discipline .mt-rz.se').getBoundingClientRect();return {x:r.left+11,y:r.top+11}});
-  const avant=(await plan()).discipline;
+  const avant=(await plan()).discipline,Pav=await prefMur(),dr=Pav.discipline.x+Pav.discipline.w,
+    // Ses voisins de droite, côte à côte avec elle (vue partagée) : ils cèdent la place au lieu de descendre.
+    faces=Object.keys(Pav).filter(b=>b!=='discipline'&&Pav[b].x===dr&&Math.min(Pav[b].y+Pav[b].h,Pav.discipline.y+Pav.discipline.h)-Math.max(Pav[b].y,Pav.discipline.y)>2);
   await p.mouse.move(c.x,c.y);await p.mouse.down();for(let i=1;i<=8;i++)await p.mouse.move(c.x+260*i/8,c.y-200*i/8);await p.mouse.up();await p.waitForTimeout(450);
-  const L2=await plan(),P2=await prefMur();
-  ok(P2.discipline.w>=6&&!P2.discipline.auto&&L2.discipline.w>avant.w+200&&L2.discipline.h<avant.h-150&&!chevauche(L2),'le coin redimensionne : '+avant.w+'×'+avant.h+' → '+L2.discipline.w+'×'+L2.discipline.h+' ('+P2.discipline.w+' colonnes)');
+  // (Plus étroit, un voisin qui suit son contenu s'allonge : celui du dessous, dans sa colonne, se décale d'autant — il reste à côté.)
+  const L2=await plan(),P2=await prefMur(),haut=faces.slice().sort((a,b)=>Pav[a].y-Pav[b].y)[0],
+    cedent=faces.length>0&&faces.every(b=>P2[b].x===Pav[b].x+1&&P2[b].w===Pav[b].w-1&&P2[b].x>=P2.discipline.x+P2.discipline.w)&&P2[haut].y===Pav[haut].y;
+  ok(P2.discipline.w===Pav.discipline.w+1&&cedent&&!P2.discipline.auto&&L2.discipline.w>avant.w+100&&L2.discipline.h<avant.h-150&&!chevauche(L2),
+    'le coin redimensionne : '+avant.w+'×'+avant.h+' → '+L2.discipline.w+'×'+L2.discipline.h+' ('+P2.discipline.w+' colonnes) ; '+faces.join(' et ')+', côte à côte, cède'+(faces.length>1?'nt':'')+' une colonne et reste'+(faces.length>1?'nt':'')+' à côté d’elle, sans passer dessous (vue partagée)'
+    +(cedent?'':' '+JSON.stringify(faces.map(b=>[b,Pav[b],P2[b]]))));
   ok(await p.evaluate(()=>{const c=document.querySelector('.mt-b-discipline>.mt-b-c');return getComputedStyle(c).overflowY==='auto'}),'un bloc plus petit que son contenu défile à l’intérieur');
   await p.screenshot({path:S+'shots/mt_taille_'+W+'.png'});
   // Double-clic sur le coin : la hauteur suit de nouveau le contenu

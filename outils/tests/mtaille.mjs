@@ -244,11 +244,11 @@ const bord=async(b,k,dx,dy,fin)=>{
 const retablir=async()=>{await p.evaluate(()=>mtRetablir());await tic(800)};
 await retablir();
 let B0=await boites(),G0=await grille();
-// Le bord gauche : le bord droit reste où il est ; le voisin qu'il rencontre se pousse dessous (comme par la droite).
+// Le bord gauche : le bord droit reste où il est ; le voisin côte à côte rétrécit d'autant (vue partagée), il ne descend pas.
 await bord('comptes','w',-118,0);
 let B1=await boites(),G1=await grille();
-ok(G1.comptes.x===G0.comptes.x-1&&G1.comptes.w===G0.comptes.w+1&&Math.abs(B1.comptes.d-B0.comptes.d)<=1&&!G1.comptes.auto&&G1.chrono.y>G0.chrono.y&&!chevauche(B1),
-  'tiré par la gauche, « Tes comptes » gagne une colonne ('+G0.comptes.x+'+'+G0.comptes.w+' → '+G1.comptes.x+'+'+G1.comptes.w+'), son bord droit ne bouge pas ; le chrono se pousse dessous, rien ne se chevauche');
+ok(G1.comptes.x===G0.comptes.x-1&&G1.comptes.w===G0.comptes.w+1&&Math.abs(B1.comptes.d-B0.comptes.d)<=1&&!G1.comptes.auto&&G1.chrono.y===G0.chrono.y&&G1.chrono.x===G0.chrono.x&&G1.chrono.w===G0.chrono.w-1&&!chevauche(B1),
+  'tiré par la gauche, « Tes comptes » gagne une colonne ('+G0.comptes.x+'+'+G0.comptes.w+' → '+G1.comptes.x+'+'+G1.comptes.w+'), son bord droit ne bouge pas ; le chrono, côte à côte, en perd une ('+G0.chrono.w+' → '+G1.chrono.w+') et reste à sa place, rien ne se chevauche');
 await retablir();
 // Le bord du haut : le bas reste où il est, le bloc juste au-dessus raccourcit d'autant.
 B0=await boites();G0=await grille();
@@ -272,12 +272,12 @@ await retablir();B0=await boites();
 await bord('fed','n',0,-120,()=>p.keyboard.press('Escape'));
 B1=await boites();
 ok(JSON.stringify(B0)===JSON.stringify(B1),'Échap pendant le geste : rien n’a bougé');
-// Un coin tiré vers un voisin plus haut : le bloc passe sous lui, rien ne rétrécit au-dessus pour rien.
+// Le coin haut-gauche : le voisin côte à côte (plus haut) rétrécit, le bloc du dessus cède la place.
 B0=await boites();G0=await grille();
 await bord('lourds','nw',-118,-60);
 B1=await boites();G1=await grille();
-ok(G1.lourds.x===G0.lourds.x-1&&G1.lourds.y>=G0.mouvement.y+G0.mouvement.h&&G1.discipline.auto===G0.discipline.auto&&G1.discipline.h===G0.discipline.h&&!chevauche(B1),
-  'le coin haut-gauche des poids lourds tiré sous le mouvement : ils passent sous lui, la discipline au-dessus ne rétrécit pas');
+ok(G1.lourds.x===G0.lourds.x-1&&G1.lourds.x+G1.lourds.w===G0.lourds.x+G0.lourds.w&&G1.lourds.y<G0.lourds.y&&G1.mouvement.w===G0.mouvement.w-1&&G1.mouvement.y===G0.mouvement.y&&G1.discipline.h<G0.discipline.h&&!chevauche(B1),
+  'le coin haut-gauche des poids lourds : ils gagnent une colonne et montent ('+G0.lourds.y+' → '+G1.lourds.y+') ; le mouvement, côte à côte, rétrécit sans descendre ; la discipline, au-dessus, cède '+(G0.discipline.h-G1.discipline.h)+' rangées');
 // Au clavier : Alt + Maj + flèches = par le haut et par la gauche.
 await retablir();G0=await grille();
 await p.evaluate(()=>{document.querySelector('#mt-b-fed .mt-poignee').focus()});
@@ -294,6 +294,68 @@ ok((await grille()).fed.auto===true,'double-clic sur le bord gauche : la hauteur
 const rz=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-fed .mt-rz')].map(e=>e.dataset.rz+':'+getComputedStyle(e).cursor).join(' '));
 ok(['n:ns-resize','s:ns-resize','e:ew-resize','w:ew-resize','ne:nesw-resize','nw:nwse-resize','sw:nesw-resize','se:nwse-resize'].every(x=>rz.includes(x)),'quatre bords et quatre coins, chacun avec son curseur ('+rz+')');
 await retablir();
+
+// ══════════ La vue partagée : deux blocs côte à côte se partagent la place ══════════
+// (demande de l'utilisateur, 15 octobre 2026 : « quand y'a deux éléments côte à côte, l'élément qui s'agrandit fait réduire
+// celui qui est collé et inversement, comme dans Arc »). Disposition de départ : chrono | comptes | fil, de 4 colonnes chacun.
+{
+  const P=await p.evaluate(()=>MT.cw+MT_G);
+  const prendre=async(b,k)=>{const c=await p.evaluate(([b,k])=>{const m=document.getElementById('mt'),e=document.querySelector('#mt-b-'+b+' .mt-rz.'+k);m.scrollTop=Math.max(0,m.scrollTop+e.getBoundingClientRect().top-420);
+      const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+30}},[b,k]);
+    await p.waitForTimeout(150);await p.mouse.move(c.x,c.y);await p.mouse.down();return c};
+  const tirer=async(c,dx)=>{for(let i=1;i<=10;i++){await p.mouse.move(c.x+dx*i/10,c.y);await p.waitForTimeout(16)}};
+  const lacher=async()=>{await p.mouse.up();await p.waitForTimeout(600);await p.clock.runFor(400)};
+  const suivent=()=>p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b.mt-suit')].map(e=>e.dataset.b).sort().join(','));
+  const largeurs=G=>['chrono','comptes','fil'].map(b=>b+' '+G[b].x+'+'+G[b].w).join(' · ');
+  await retablir();B0=await boites();G0=await grille();
+  // Pendant le geste, au pixel près : le bord du voisin suit la séparation (l'écart entre deux blocs reste le même).
+  let c=await prendre('fil','w');await tirer(c,-P*.6);
+  let Bm=await boites(),sv=await suivent(),tr=await p.evaluate(()=>getComputedStyle(document.getElementById('mt-b-comptes')).transitionProperty);
+  ok(sv==='comptes'&&Math.abs((Bm.fil.x-Bm.comptes.d)-16)<=1&&Bm.fil.x<B0.fil.x-60&&Bm.comptes.x===B0.comptes.x&&Bm.comptes.y===B0.comptes.y&&!/left|width/.test(tr),
+    'pendant le geste : le bord gauche du fil avance de '+(B0.fil.x-Bm.fil.x)+' px, « Tes comptes » le suit au pixel près (écart '+(Bm.fil.x-Bm.comptes.d)+' px), sans retard ni descente');
+  await tirer({x:c.x-P*.6,y:c.y},-P*.4);await lacher();
+  B1=await boites();G1=await grille();
+  ok(G1.fil.x===G0.fil.x-1&&G1.fil.w===G0.fil.w+1&&G1.comptes.x===G0.comptes.x&&G1.comptes.w===G0.comptes.w-1&&G1.comptes.y===G0.comptes.y&&JSON.stringify(G1.chrono)===JSON.stringify(G0.chrono)&&!chevauche(B1)&&!(await suivent()),
+    'lâché d’une colonne : le fil en gagne une, « Tes comptes » en perd une et reste à sa place, le chrono ne bouge pas ('+largeurs(G1)+')');
+  await capture('fil','partage');
+  // Deux colonnes : « Tes comptes » est à sa largeur minimale, il glisse et le chrono rétrécit à son tour (en cascade).
+  await retablir();c=await prendre('fil','w');await tirer(c,-P*2);
+  Bm=await boites();sv=await suivent();
+  await lacher();B1=await boites();G1=await grille();
+  ok(sv==='chrono,comptes'&&G1.fil.x===G0.fil.x-2&&G1.comptes.w===3&&G1.comptes.x===G0.comptes.x-1&&G1.chrono.w===3&&G1.chrono.y===G0.chrono.y&&G1.comptes.y===G0.comptes.y&&!chevauche(B1),
+    'deux colonnes : « Tes comptes », à 3 colonnes, glisse et le chrono rétrécit à son tour, les deux suivent pendant le geste ('+largeurs(G1)+')');
+  // Plus loin : toute la chaîne est au minimum, le bord s'arrête.
+  await retablir();c=await prendre('fil','w');await tirer(c,-P*3);
+  Bm=await boites();await lacher();G1=await grille();
+  ok(G1.fil.x===G0.fil.x-2&&G1.comptes.w===3&&G1.chrono.w===3&&Math.abs(Bm.fil.x-(B0.fil.x-2*P))<=2,
+    'trois colonnes : chacun à sa largeur minimale, le bord s’arrête à deux (le pointeur continue, le bloc non) ('+largeurs(G1)+')');
+  // Par-dessus tout le voisin : il passe dessous, comme avant ; le chrono retrouve sa largeur.
+  await retablir();c=await prendre('fil','w');await tirer(c,-P*4);await lacher();
+  B1=await boites();G1=await grille();
+  ok(G1.fil.x===G0.comptes.x&&G1.comptes.y>=G1.fil.y+G1.fil.h&&G1.comptes.x===G0.comptes.x&&G1.comptes.w===G0.comptes.w&&JSON.stringify(G1.chrono)===JSON.stringify(G0.chrono)&&!chevauche(B1),
+    'tiré par-dessus tout « Tes comptes » : il passe sous le fil, avec sa largeur ; le chrono n’a pas bougé ('+largeurs(G1)+')');
+  // Et inversement : le bord recule, le voisin collé grandit avec lui.
+  await retablir();c=await prendre('comptes','e');await tirer(c,P);await lacher();
+  G1=await grille();B1=await boites();
+  ok(G1.comptes.w===G0.comptes.w+1&&G1.fil.x===G0.fil.x+1&&G1.fil.w===G0.fil.w-1&&G1.oblig.x===G0.oblig.x+1&&G1.fil.y===G0.fil.y&&!chevauche(B1),
+    'par la droite : « Tes comptes » gagne une colonne, le fil et les obligations, côte à côte, en perdent une sans descendre');
+  c=await prendre('comptes','e');await tirer(c,-P);await lacher();
+  const G2=await grille();
+  ok(G2.comptes.w===G0.comptes.w&&G2.fil.x===G0.fil.x&&G2.fil.w===G0.fil.w&&!chevauche(await boites()),
+    'et inversement : « Tes comptes » rend sa colonne, le fil collé à lui grandit d’autant ('+G2.fil.x+'+'+G2.fil.w+')');
+  // Échap pendant le geste : tout revient, même les voisins.
+  await retablir();B0=await boites();
+  c=await prendre('fil','w');await tirer(c,-P*2);await p.keyboard.press('Escape');await lacher();
+  ok(JSON.stringify(await boites())===JSON.stringify(B0)&&!(await suivent()),'Échap pendant le partage : le fil et ses voisins reviennent');
+  // Au clavier : Alt + Maj + ← partage aussi ; bloqué, un appui de plus fait passer le voisin collé dessous.
+  await retablir();G0=await grille();
+  await p.evaluate(()=>{document.querySelector('#mt-b-fil .mt-poignee').focus()});
+  const K=[];for(let i=0;i<3;i++){await p.keyboard.press('Alt+Shift+ArrowLeft');await tic(400);K.push(await grille())}
+  ok(K[0].fil.x===G0.fil.x-1&&K[0].comptes.w===G0.comptes.w-1&&K[0].comptes.y===G0.comptes.y&&K[1].chrono.w===3&&K[1].comptes.w===3&&K[1].fil.x===G0.fil.x-2
+    &&K[2].fil.x===G0.fil.x-3&&K[2].comptes.y>=K[2].fil.y+K[2].fil.h&&!chevauche(await boites()),
+    'au clavier : Alt + Maj + ← fait rétrécir « Tes comptes », puis le chrono ; bloqué, l’appui suivant fait passer « Tes comptes » dessous');
+  await retablir();
+}
 
 // ══════════ Chaque bloc, à quatre tailles ══════════
 // grand : 8 colonnes × 100 rangées (≈ 930 × 784) ; haut : 3 × 110 (≈ 340 × 864) ; petit : 3 × 28 (≈ 340 × 208) ; bas : 12 × 30 (≈ 1 400 × 224).
