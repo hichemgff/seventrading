@@ -1134,3 +1134,14 @@ html.v2 #account-page-host .cpd-prw .cpd-prz>.cpd-pr{margin-top:12px}
 @media (pointer:coarse){html.v2 #account-page-host .cpd-ana-seg>button{height:40px}}
 @media (prefers-reduced-motion:reduce){.cpd-cpt-ch,.cpd-prb-ch{transition:none}}
 html.v2-calme .cpd-cpt-ch,html.v2-calme .cpd-prb-ch{transition:none}
+
+/* « Pour demander le payout n°N » : les jours en cases (cptJoursHTML), le compte à côté ; sous le texte au téléphone */
+html.v2 #account-page-host .cpd-co .cpd-co-jr{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+html.v2 #account-page-host .cpd-co .cpd-co-jr>b{font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-co .cpt-jr>i{background:#3A3A3C}
+html.v2 #account-page-host .cpd-co .cpt-jr.j>i.on{background:#AEAEB2}
+html.v2 #account-page-host .cpd-co .cpt-jr.g>i.on{background:#30D158}
+@media (max-width:520px){
+  html.v2 #account-page-host .cpd-co:has(.cpd-co-jr){flex-wrap:wrap}
+  html.v2 :is(#account-page-host .cpd-co:has(.cpd-co-jr) .ap-li-v,#ap#ap#ap#ap#ap){flex:1 0 100%;padding-left:36px;margin-top:-6px}
+}

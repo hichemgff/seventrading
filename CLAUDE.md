@@ -168,7 +168,16 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     `jours`, `gagnants`, `coherence`, `cycle`, `delai`) ; `C.conds` (toutes), `C.manque`, `C.cJ` ; l'argent est là mais des
     jours manquent = `C.attente` (étape `payout`, reste 0) : la carte dit « En cours · encore 1 jour ≥ $150 », la médaille
     « encore 1 j », l'instrument « Reste 1 jour ≥ $150 à faire » et « Retirable $0 · quand les jours y sont » (`cptManqueTxt`,
-    `cptManqueMot`, `cptManqueK`, `prCondTxt`) ; la fiche liste chaque condition (voir « La fiche épurée »). **Lucid et
+    `cptManqueMot`, `cptManqueK`, `prCondTxt`) ; la fiche liste chaque condition (voir « La fiche épurée »). **Les jours en cases**
+    (demande de l'utilisateur, 15 octobre 2026 : « les jours à valider par rapport au challenge ou au payout, que ça soit
+    visuel ») : `cptJoursHTML(c, o)` (`comptes.js`) dessine une case par jour exigé, pleine quand il est fait — vert pour un
+    jour gagnant au minimum de la firme (un gain), gris clair `#AEAEB2` pour un jour de trading —, vide en gris d'Apple ; au-delà
+    de 12 jours exigés, la piste `apProg` ; la bulle dit les jours (date et résultat) et les jours gagnants restés sous le
+    minimum. Les conditions `jours` / `gagnants` de `fundedCycle` et de `challengeCycle` portent leurs jours (`L`, et `X` les
+    gagnants sous le minimum : `prJourCase`). Sur la carte, la ligne du bas (`cptLigneHTML`, `cptJoursCond` : la condition pas
+    encore tenue où il reste le plus de jours) : « Jours gagnants ≥ $150 ▮▮▮▮▯ 4 / 5 », « ✓ Objectif atteint ▮▮▮▮▯ 4 / 5 jours » ;
+    dans la fiche, sous le parcours (`cptRegleChHTML` d'un challenge ; `cptRegleFiHTML` d'un financé : « Pour le payout n°N · la
+    règle de … », `cptJoursChipHTML`) et dans « Pour demander le payout n°N » (`cpdJoursV`), plus grandes, une bulle par case. **Lucid et
     Tradeify Select relus** (centres d'aide officiels, 14 octobre 2026) : Lucid Flex « 5 jours gagnants ($100 / $150 / $200 /
     $250 min) · cycle en gain », 50 % du profit, max 5 payouts, min $500 ; Lucid Direct « Objectif profit ($3,000 P1 puis
     $2,500) » (50K), max 5 payouts, min $500, pas de buffer ; Lucid Pro « Objectif de profit $500 par cycle » (50K,
@@ -3007,7 +3016,7 @@ node cptapay.mjs          # payouts → comptabilité (profit split), séances r
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
 node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; live sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; le minimum de 500 $ d'Apex et son correctif posé une fois dans Firestore par le premier admin (jamais par un membre) ; le payout visé = le minimum de la firme (Apex 50K, Lucid Flex 25K : disponible à +1 000 $, retirable 50 % du gain plafonné à 1 000 $) ; validation ; carte et fiche (et 390 844)
-node jours.mjs 1440 900   # les jours et la constance des prop firms : lecture des règles du comparateur (jours de trading, jours gagnants au minimum de la taille, tous les N jours, cycle en gain, cohérence par n° de payout), le cycle d'un financé (rien de retirable tant qu'il manque un jour, l'attente), un challenge (jours minimum, constance qui porte l'objectif), les cartes (Lucid, TradeDay, Topstep) en 320 × 599
+node jours.mjs 1440 900   # les jours et la constance des prop firms (et les jours en cases : carte, fiche, conditions du payout, bulles, le cinquième jour qui remplit tout ; et 390 844) : lecture des règles du comparateur (jours de trading, jours gagnants au minimum de la taille, tous les N jours, cycle en gain, cohérence par n° de payout), le cycle d'un financé (rien de retirable tant qu'il manque un jour, l'attente), un challenge (jours minimum, constance qui porte l'objectif), les cartes (Lucid, TradeDay, Topstep) en 320 × 599
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris

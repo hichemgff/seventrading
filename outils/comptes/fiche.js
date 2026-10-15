@@ -48,17 +48,33 @@ function cptParcoursHTML(E){
    on a des jours minimum à trader ») : l'objectif, les jours de trading et la constance de la firme, en pastilles d'Apple
    (✓ quand c'est tenu). Seulement quand la firme demande plus que l'objectif. */
 function cptRegleChHTML(E){
+  if(E.cyc)return cptRegleFiHTML(E);
   var CH=E.ch;if(!CH||E.st!=='active'||!CH.R||!(CH.R.jMin>1||CH.R.c>0))return '';
   var R=CH.R, chip=function(ok,txt,tip){return '<span class="ap-badge cpt-rg-c'+(ok?' ok':'')+'"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'>'+(ok?'✓ ':'')+cptE(txt)+'</span>'};
   var l=CH.conds.map(function(c){
     if(c.k==='objectif')return chip(c.ok,'Objectif '+cptM(c.req));
-    if(c.k==='jours')return chip(c.ok,c.req+' jours de trading'+(c.ok?'':' · '+c.fait+'/'+c.req));
+    if(c.k==='jours')return cptJoursChipHTML(c);
     if(c.k==='constance')return chip(c.ok,'Constance '+Math.round(c.c*100)+' %'+(c.ok?'':' · encore '+cptM(c.besoin)),
       'Ta meilleure journée ('+cptM(c.best)+') ne doit pas dépasser '+Math.round(c.c*100)+' % du profit'+(CH.eff>CH.T?' : l’objectif passe à '+cptM(CH.eff):''));
     return '';
   });
   return '<div class="cpt-fh-rg"><span class="cpt-fh-lab">La règle de '+cptE(E.firme||'la firme')+(R.formule?' · '+cptE(R.formule):'')+(R.approx?' (la plus clémente de ses formules)':'')+'</span>'
     +'<div class="cpt-rg-l">'+l.join('')+'</div></div>';
+}
+/* Une condition de jours en pastille : son nom, une case par jour exigé (cptJoursHTML, une bulle par case) et le compte. */
+function cptJoursChipHTML(c){
+  return '<span class="ap-badge cpt-rg-c cpt-rg-j'+(c.ok?' ok':'')+'"><span>'+(c.ok?'✓ ':'')+cptE(cptJoursLib(c))+'</span>'+cptJoursHTML(c,{detail:true})
+    +'<b>'+Math.min(c.fait,c.req)+'/'+c.req+'</b></span>';
+}
+/* Pour un financé : les jours qu'exige la firme avant le prochain payout (jours de trading, jours gagnants au minimum), en
+   cases, sous le parcours — comme la règle d'un challenge. Rien quand la firme ne demande pas de jours. */
+function cptRegleFiHTML(E){
+  var C=E.cyc;if(!C||E.st!=='active')return '';
+  var L=(C.conds||[]).filter(function(c){return (c.k==='jours'||c.k==='gagnants')&&c.req>0});
+  if(!L.length)return '';
+  var R=C.R||{};
+  return '<div class="cpt-fh-rg"><span class="cpt-fh-lab">Pour le payout n°'+C.n+' · la règle de '+cptE(E.firme||'la firme')+(R.formule?' · '+cptE(R.formule):'')+'</span>'
+    +'<div class="cpt-rg-l">'+L.map(cptJoursChipHTML).join('')+'</div></div>';
 }
 function cptFaitHTML(lab,val,sub,cls){
   return '<span class="cpt-ff'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';

@@ -165,6 +165,48 @@ function cptSousCadran(E){
   if(E.attente)return '✓ Objectif · '+cptManqueTxt(E,true);
   return E.fait?'✓ Objectif atteint':Math.round(E.pct)+' % de '+cptK(E.cible);
 }
+/* Les jours qu'exige la règle de la firme, en cases (demande de l'utilisateur, 15 octobre 2026 : « les jours à valider
+   par rapport au challenge ou au payout, que ça soit visuel ») : une case par jour exigé, pleine quand il est fait — un
+   jour gagnant au-dessus du minimum de la firme en vert (un gain), un jour de trading en gris clair —, vide en gris d'Apple ;
+   au-delà de 12 jours exigés, la piste d'Apple. La bulle dit lesquels (date et résultat, et les jours gagnants restés
+   sous le minimum). o.detail : plus grandes, une bulle par case (la fiche). c : une condition de fundedCycle ou de
+   challengeCycle (k 'jours' ou 'gagnants', fait, req, min, L, X). */
+var CPT_JR_MAX=12;
+function cptJoursLib(c){return c.k==='gagnants'?'Jours gagnants'+(c.min>0?' ≥ '+cptM(c.min):''):'Jours de trading'}
+function cptJoursTip(c){
+  var g=c.k==='gagnants', L=c.L||[];
+  var t=(g?'Jours gagnants'+(c.min>0?' d’au moins '+cptM(c.min):''):'Jours de trading')+' : '+Math.min(c.fait,c.req)+' sur '+c.req+(c.ok?' ✓':'');
+  if(L.length)t+=' — '+L.slice(-8).map(function(x){return cptDate(x.d)+' '+cptS(x.v)}).join(' · ')+(L.length>8?' …':'');
+  else t+=' — aucun encore';
+  if(g&&c.X&&c.X.length)t+=' · sous le minimum : '+c.X.slice(-4).map(function(x){return cptDate(x.d)+' '+cptS(x.v)}).join(' · ');
+  return t;
+}
+function cptJoursHTML(c,o){
+  o=o||{};
+  var req=Math.max(0,Math.round(Number(c.req)||0)), fait=Math.max(0,Math.round(Number(c.fait)||0)), g=c.k==='gagnants', L=c.L||[];
+  if(!req)return '';
+  var lib=cptJoursLib(c)+' : '+Math.min(fait,req)+' sur '+req;
+  if(req>CPT_JR_MAX)return '<span class="cpt-jr barre'+(o.detail?' grand':'')+'" data-carre data-tip="'+cptE(cptJoursTip(c))+'">'
+    +apProg(Math.min(1,fait/req),{t:g?'pos':'neu',h:o.detail?8:6,lib:lib})+'</span>';
+  var cs='';
+  for(var i=0;i<req;i++){
+    var on=i<fait, x=on?L[i]:null;
+    var tip=o.detail?(x?cptDate(x.d,true)+' · '+cptS(x.v):on?'Jour '+(i+1)+' fait':'Jour '+(i+1)+' sur '+req+' : à faire'):'';
+    cs+='<i'+(on?' class="on"':'')+(tip?' data-tip="'+cptE(tip)+'"':'')+'></i>';
+  }
+  return '<span class="cpt-jr '+(g?'g':'j')+(req>8?' serre':'')+(o.detail?' grand':'')+'" data-carre role="img" aria-label="'+cptE(lib)+'"'
+    +(o.detail?'':' data-tip="'+cptE(cptJoursTip(c))+'"')+'>'+cs+'</span>';
+}
+// La condition de jours à montrer sur une carte : celle qui n'est pas encore tenue (s'il y en a deux, celle où il reste le
+// plus de jours ; à égalité, les jours gagnants, plus exigeants). Rien pour un compte terminé ou un payout disponible.
+function cptJoursCond(E){
+  if(E.st!=='active')return null;
+  var L=E.cyc?(E.cyc.etape==='dispo'?[]:E.cyc.conds||[]):(E.ch&&E.ch.conds)||[];
+  L=L.filter(function(c){return (c.k==='jours'||c.k==='gagnants')&&!c.ok&&c.req>0});
+  if(!L.length)return null;
+  L.sort(function(a,b){return (b.req-b.fait)-(a.req-a.fait)||(a.k==='gagnants'?-1:1)});
+  return L[0];
+}
 // Ce qui manque encore (la règle de la firme), en mots : « encore 2 jours ≥ $150 », « encore 1 jour de trading ».
 function cptManqueTxt(E,court){return E.manque&&typeof prCondTxt==='function'?prCondTxt(E.manque,court):''}
 // En un mot, pour la médaille : « 2 jours », « le 21/10 », « en perte ».
@@ -314,6 +356,13 @@ function cptKsCellules(E){
 function cptLigneHTML(E){
   var C=E.cyc, g='', d='', cls='';
   var ret=function(v){return 'Retirable <b class="'+(v>0?'hausse':'')+'">'+cptM(v)+'</b>'};
+  var jc=cptJoursCond(E);
+  if(jc){
+    // Les jours que la firme exige encore : une case par jour (cptJoursHTML), le compte à côté.
+    g=E.attente&&!C?'✓ Objectif atteint':cptJoursLib(jc);
+    d=cptJoursHTML(jc)+'<b>'+Math.min(jc.fait,jc.req)+'</b>'+(E.attente&&!C?' / '+jc.req+' jours':' / '+jc.req);
+    return '<div class="cpt-ln l-jr" data-carre><span>'+cptE(g)+'</span><span>'+d+'</span></div>';
+  }
   if(E.st==='passed'){
     g='Validé en '+E.nSe+' séance'+(E.nSe>1?'s':'');
     d=E.enfant?'→ '+cptE(nomCompte((getUserData().accounts||{})[E.enfant]||{})):'';

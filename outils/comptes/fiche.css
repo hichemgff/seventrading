@@ -333,3 +333,11 @@ html.v2 #modal-hero.cpt-fh .cpt-fh-rg{display:flex;flex-direction:column;gap:8px
 html.v2 #modal-hero.cpt-fh .cpt-rg-l{display:flex;flex-wrap:wrap;gap:6px}
 html.v2 #modal-hero.cpt-fh .cpt-rg-c{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);white-space:nowrap}
 html.v2 #modal-hero.cpt-fh .cpt-rg-c.ok{color:#FFFFFF}
+/* une condition de jours : son nom, ses cases (une par jour exigé), le compte */
+html.v2 #modal-hero.cpt-fh .cpt-rg-c.cpt-rg-j{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 12px}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j>b{font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr>i{background:#3A3A3C}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.j>i.on{background:#AEAEB2}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.g>i.on{background:#30D158}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.grand>i{width:12px;height:18px;border-radius:4px}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.grand.serre>i{width:8px;border-radius:3px}

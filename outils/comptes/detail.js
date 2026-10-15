@@ -1240,6 +1240,7 @@ function cpdManque(C){
   if(c&&typeof prCondTxt==='function')return {v:c.k==='coherence'?c.besoin:0,t:prCondTxt(c,true)};
   return {v:0,t:C.B>0?'tout le gain est dans le buffer':'pas encore de gain'};
 }
+function cpdJoursV(c){return '<span class="cpd-co-jr">'+(typeof cptJoursHTML==='function'?cptJoursHTML(c,{detail:true}):'')+'<b>'+Math.min(c.fait,c.req)+' / '+c.req+'</b></span>'}
 // Ce qu'il faut pour demander le payout n°N, ligne par ligne (une liste d'Apple : le rond plein des Rappels quand c'est tenu).
 function cpdCondsHTML(C){
   var L=[], j=function(n){return n+' jour'+(n>1?'s':'')};
@@ -1248,8 +1249,10 @@ function cpdCondsHTML(C){
   if(C.B>0)L.push(li(C.gain>=C.B,'Le buffer de '+argentDD(C.B),C.bSrc==='saisi'?'saisi sur le compte : il reste dans le compte':'la règle de la firme : il reste dans le compte',C.gain>=C.B?null:'encore '+argentDD(C.B-C.gain)));
   L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':''),null));
   (C.conds||[]).forEach(function(c){
-    if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',c.fait+' / '+c.req));
-    else if(c.k==='gagnants')L.push(li(c.ok,'Jours gagnants'+(c.min>0?' ≥ '+argentDD(c.min):''),'au moins '+j(c.req)+' dans le cycle'+(c.approx?' (le minimum dépend de la taille)':''),c.fait+' / '+c.req));
+    // les jours : une case par jour exigé (cptJoursHTML), pleine quand il est fait, une bulle par case (date et résultat)
+    if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',cpdJoursV(c)));
+    else if(c.k==='gagnants')L.push(li(c.ok,'Jours gagnants'+(c.min>0?' ≥ '+argentDD(c.min):''),'au moins '+j(c.req)+' dans le cycle'+(c.approx?' (le minimum dépend de la taille)':'')
+      +(c.X&&c.X.length?' · '+c.X.length+' jour'+(c.X.length>1?'s':'')+' gagnant'+(c.X.length>1?'s':'')+' sous le minimum':''),cpdJoursV(c)));
     else if(c.k==='coherence')L.push(li(c.ok,'Cohérence '+Math.round(c.c*100)+' %',c.best>0?'ta meilleure journée du cycle ('+argentDD(c.best)+') fait '+Math.round(c.cP>0?c.best/c.cP*100:100)+' % de son profit':'la meilleure journée ne dépasse pas cette part du profit',c.ok?null:'encore '+argentDD(c.besoin)));
     else if(c.k==='cycle')L.push(li(c.ok,'Le cycle en gain','le profit depuis le dernier payout reste positif',c.ok?null:cptS(c.cP)));
     else if(c.k==='delai'){var d=String(c.le||'').split('-');L.push(li(c.ok,'Un payout tous les '+c.n+' jours','depuis le dernier (ou l’ouverture)',c.ok?null:'dès le '+(d.length===3?d[2]+'/'+d[1]:c.le)))}

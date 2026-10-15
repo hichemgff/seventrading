@@ -21852,6 +21852,21 @@ html.v2 :is(#view-dashboard,#admin-modal,body) .account-card.cpt-c.t-off .cpt-pl
 .cpt-ln b.hausse{color:#30D158}.cpt-ln b.baisse{color:#FF453A}
 .cpt-ln.l-ko b{color:#FF453A}.cpt-ln.l-mi b{color:#FF9F43}
 .cpt-ln .cpt-raison{font-style:italic;color:rgba(235,235,245,.5)}
+/* Les jours exigés par la firme, en cases (cptJoursHTML) : pleines quand le jour est fait — vert pour un jour gagnant au-dessus
+   du minimum (un gain), gris clair pour un jour de trading —, vides en gris d'Apple. Pleines, jamais translucides. */
+.cpt-jr{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;vertical-align:middle}
+.cpt-jr>i{display:block;flex:0 0 auto;width:9px;height:12px;border-radius:3px;background:#2C2C2E}
+.cpt-jr.j>i.on{background:#AEAEB2}
+.cpt-jr.g>i.on{background:#30D158}
+.cpt-jr.serre>i{width:6px;border-radius:2px}
+.cpt-jr.grand{gap:4px}
+.cpt-jr.grand>i{width:14px;height:20px;border-radius:5px}
+.cpt-jr.grand.serre>i{width:10px;border-radius:4px}
+.cpt-jr.barre{width:64px}
+.cpt-jr.barre.grand{width:120px}
+.cpt-jr.barre .ap-pg{width:100%}
+.cpt-ln.l-jr>span:last-child{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+.cpt-ln.l-jr>span:last-child .cpt-jr{margin-right:3px}
 /* les séances en barres (quand le carnet est vide) : apBarres du socle */
 .cpt-cb{flex:0 0 28px;display:flex;align-items:center;gap:10px;margin-top:12px;height:28px;min-width:0}
 .cpt-cb em{font-style:normal;font-size:12px;color:rgba(235,235,245,.6);white-space:nowrap;flex:0 0 auto}
@@ -22460,6 +22475,14 @@ html.v2 #modal-hero.cpt-fh .cpt-fh-rg{display:flex;flex-direction:column;gap:8px
 html.v2 #modal-hero.cpt-fh .cpt-rg-l{display:flex;flex-wrap:wrap;gap:6px}
 html.v2 #modal-hero.cpt-fh .cpt-rg-c{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);white-space:nowrap}
 html.v2 #modal-hero.cpt-fh .cpt-rg-c.ok{color:#FFFFFF}
+/* une condition de jours : son nom, ses cases (une par jour exigé), le compte */
+html.v2 #modal-hero.cpt-fh .cpt-rg-c.cpt-rg-j{display:inline-flex;align-items:center;gap:10px;height:34px;padding:0 12px}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j>b{font-weight:700;color:#FFFFFF;font-variant-numeric:tabular-nums}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr>i{background:#3A3A3C}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.j>i.on{background:#AEAEB2}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.g>i.on{background:#30D158}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.grand>i{width:12px;height:18px;border-radius:4px}
+html.v2 #modal-hero.cpt-fh .cpt-rg-j .cpt-jr.grand.serre>i{width:8px;border-radius:3px}
 /* ═══ MINOTOR — LA FICHE D'UN COMPTE, sous le pupitre (outils/comptes/detail.js) ═══
    Le style Apple (choix de l'utilisateur, 13 octobre 2026 : « ça aussi c'est pas au design d'Apple », capture par
    capture) : des plaques de verre sombre sans liseré, sans lueur et sans mot géant ; des titres à tuile grise au symbole
@@ -23596,6 +23619,17 @@ html.v2 #account-page-host .cpd-prw .cpd-prz>.cpd-pr{margin-top:12px}
 @media (pointer:coarse){html.v2 #account-page-host .cpd-ana-seg>button{height:40px}}
 @media (prefers-reduced-motion:reduce){.cpd-cpt-ch,.cpd-prb-ch{transition:none}}
 html.v2-calme .cpd-cpt-ch,html.v2-calme .cpd-prb-ch{transition:none}
+
+/* « Pour demander le payout n°N » : les jours en cases (cptJoursHTML), le compte à côté ; sous le texte au téléphone */
+html.v2 #account-page-host .cpd-co .cpd-co-jr{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}
+html.v2 #account-page-host .cpd-co .cpd-co-jr>b{font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-co .cpt-jr>i{background:#3A3A3C}
+html.v2 #account-page-host .cpd-co .cpt-jr.j>i.on{background:#AEAEB2}
+html.v2 #account-page-host .cpd-co .cpt-jr.g>i.on{background:#30D158}
+@media (max-width:520px){
+  html.v2 #account-page-host .cpd-co:has(.cpd-co-jr){flex-wrap:wrap}
+  html.v2 :is(#account-page-host .cpd-co:has(.cpd-co-jr) .ap-li-v,#ap#ap#ap#ap#ap){flex:1 0 100%;padding-left:36px;margin-top:-6px}
+}
 
 /* ══ Saisir sa séance : la feuille d'Apple (outils/comptes/seance.css, code : seance.js) ══
    Le verre épais des feuilles d'iOS 26 (32 px de rayon), une liste groupée des Réglages, des sélecteurs segmentés au
@@ -31193,6 +31227,7 @@ function prJoursCommuns(fins,size,dd){
 // Une séance tradée (un résultat, ou un P&L) ; le cycle en cours : les séances d'après le dernier payout (une séance de
 // payout ferme son cycle ; un payout signalé sur le compte : les séances datées d'après lui), sinon toutes.
 function prJourFait(d){return !!d&&((d.status||(d.validated?'validated':''))!==''||(parseFloat(d.pl)||0)!==0)}
+function prJourCase(d){return {d:String(d&&d.date||'').slice(0,10),v:Math.round((parseFloat(d&&d.pl)||0)*100)/100}}
 function prCycleJours(pd,l){
   const days=(pd&&Array.isArray(pd.days))?pd.days:[];
   if(!l||!l.length)return days.slice();
@@ -31266,10 +31301,14 @@ function fundedCycle(acc,pd,total){
   else if(R.min>0&&ret>0&&ret<R.min){ret=0;lim='minimum'}
   // Les jours du cycle (la règle de la firme) : jours de trading, jours gagnants au-dessus du minimum, la cohérence, un
   // cycle en gain, l'écart entre deux payouts. Tant qu'il en manque un, rien ne sort.
-  const nJ=cjF.length, nG=R.jg>0?cjF.filter(function(d){const v=parseFloat(d.pl)||0;return R.jgMin>0?v>=R.jgMin:v>0}).length:0;
+  // Chaque condition de jours garde la liste de ses jours (L : date et P&L, du plus ancien au plus récent), pour les dessiner
+  // une case par jour (prJoursCases) ; X : les jours gagnants qui restent sous le minimum de la firme.
+  const gagne=function(d){const v=parseFloat(d.pl)||0;return R.jgMin>0?v>=R.jgMin:v>0};
+  const nJ=cjF.length, nG=R.jg>0?cjF.filter(gagne).length:0;
   const conds=[];
-  if(R.jMin>0)conds.push({k:'jours',ok:nJ>=R.jMin,fait:nJ,req:R.jMin});
-  if(R.jg>0)conds.push({k:'gagnants',ok:nG>=R.jg,fait:nG,req:R.jg,min:R.jgMin,approx:R.jgApprox});
+  if(R.jMin>0)conds.push({k:'jours',ok:nJ>=R.jMin,fait:nJ,req:R.jMin,L:cjF.map(prJourCase)});
+  if(R.jg>0)conds.push({k:'gagnants',ok:nG>=R.jg,fait:nG,req:R.jg,min:R.jgMin,approx:R.jgApprox,L:cjF.filter(gagne).map(prJourCase),
+    X:cjF.filter(function(d){return (parseFloat(d.pl)||0)>0&&!gagne(d)}).map(prJourCase)});
   if(coh>0)conds.push({k:'coherence',ok:!(best>0)||best<=coh*cP+.005,c:coh,best:best,cP:cP,besoin:best>0?Math.max(0,Math.round((best/coh-cP)*100)/100):0});
   if(R.netPos)conds.push({k:'cycle',ok:cP>0,cP:cP});
   if(R.tous>0){
@@ -31334,7 +31373,7 @@ function challengeCycle(acc,pd,total){
   const conds=[];
   if(T>0)conds.push({k:'objectif',ok:total>=T,fait:total,req:T});
   if(R.c>0&&T>0)conds.push({k:'constance',ok:!(best>0)||best<=R.c*total+.005,c:R.c,best:best,total:total,besoin:best>0?Math.max(0,Math.ceil(best/R.c-total)):0});
-  if(R.jMin>1)conds.push({k:'jours',ok:nJ>=R.jMin,fait:nJ,req:R.jMin});
+  if(R.jMin>1)conds.push({k:'jours',ok:nJ>=R.jMin,fait:nJ,req:R.jMin,L:faites.map(prJourCase)});
   const manque=conds.filter(function(c){return !c.ok});
   return {R:R,T:T,eff:eff,total:total,best:best,nJ:nJ,conds:conds,manque:manque,ok:T>0&&!manque.length,
     argent:eff>0&&total>=eff,reste:Math.max(0,eff-total),pct:eff>0?Math.max(0,Math.min(100,total/eff*100)):0,
@@ -83904,6 +83943,48 @@ function cptSousCadran(E){
   if(E.attente)return '✓ Objectif · '+cptManqueTxt(E,true);
   return E.fait?'✓ Objectif atteint':Math.round(E.pct)+' % de '+cptK(E.cible);
 }
+/* Les jours qu'exige la règle de la firme, en cases (demande de l'utilisateur, 15 octobre 2026 : « les jours à valider
+   par rapport au challenge ou au payout, que ça soit visuel ») : une case par jour exigé, pleine quand il est fait — un
+   jour gagnant au-dessus du minimum de la firme en vert (un gain), un jour de trading en gris clair —, vide en gris d'Apple ;
+   au-delà de 12 jours exigés, la piste d'Apple. La bulle dit lesquels (date et résultat, et les jours gagnants restés
+   sous le minimum). o.detail : plus grandes, une bulle par case (la fiche). c : une condition de fundedCycle ou de
+   challengeCycle (k 'jours' ou 'gagnants', fait, req, min, L, X). */
+var CPT_JR_MAX=12;
+function cptJoursLib(c){return c.k==='gagnants'?'Jours gagnants'+(c.min>0?' ≥ '+cptM(c.min):''):'Jours de trading'}
+function cptJoursTip(c){
+  var g=c.k==='gagnants', L=c.L||[];
+  var t=(g?'Jours gagnants'+(c.min>0?' d’au moins '+cptM(c.min):''):'Jours de trading')+' : '+Math.min(c.fait,c.req)+' sur '+c.req+(c.ok?' ✓':'');
+  if(L.length)t+=' — '+L.slice(-8).map(function(x){return cptDate(x.d)+' '+cptS(x.v)}).join(' · ')+(L.length>8?' …':'');
+  else t+=' — aucun encore';
+  if(g&&c.X&&c.X.length)t+=' · sous le minimum : '+c.X.slice(-4).map(function(x){return cptDate(x.d)+' '+cptS(x.v)}).join(' · ');
+  return t;
+}
+function cptJoursHTML(c,o){
+  o=o||{};
+  var req=Math.max(0,Math.round(Number(c.req)||0)), fait=Math.max(0,Math.round(Number(c.fait)||0)), g=c.k==='gagnants', L=c.L||[];
+  if(!req)return '';
+  var lib=cptJoursLib(c)+' : '+Math.min(fait,req)+' sur '+req;
+  if(req>CPT_JR_MAX)return '<span class="cpt-jr barre'+(o.detail?' grand':'')+'" data-carre data-tip="'+cptE(cptJoursTip(c))+'">'
+    +apProg(Math.min(1,fait/req),{t:g?'pos':'neu',h:o.detail?8:6,lib:lib})+'</span>';
+  var cs='';
+  for(var i=0;i<req;i++){
+    var on=i<fait, x=on?L[i]:null;
+    var tip=o.detail?(x?cptDate(x.d,true)+' · '+cptS(x.v):on?'Jour '+(i+1)+' fait':'Jour '+(i+1)+' sur '+req+' : à faire'):'';
+    cs+='<i'+(on?' class="on"':'')+(tip?' data-tip="'+cptE(tip)+'"':'')+'></i>';
+  }
+  return '<span class="cpt-jr '+(g?'g':'j')+(req>8?' serre':'')+(o.detail?' grand':'')+'" data-carre role="img" aria-label="'+cptE(lib)+'"'
+    +(o.detail?'':' data-tip="'+cptE(cptJoursTip(c))+'"')+'>'+cs+'</span>';
+}
+// La condition de jours à montrer sur une carte : celle qui n'est pas encore tenue (s'il y en a deux, celle où il reste le
+// plus de jours ; à égalité, les jours gagnants, plus exigeants). Rien pour un compte terminé ou un payout disponible.
+function cptJoursCond(E){
+  if(E.st!=='active')return null;
+  var L=E.cyc?(E.cyc.etape==='dispo'?[]:E.cyc.conds||[]):(E.ch&&E.ch.conds)||[];
+  L=L.filter(function(c){return (c.k==='jours'||c.k==='gagnants')&&!c.ok&&c.req>0});
+  if(!L.length)return null;
+  L.sort(function(a,b){return (b.req-b.fait)-(a.req-a.fait)||(a.k==='gagnants'?-1:1)});
+  return L[0];
+}
 // Ce qui manque encore (la règle de la firme), en mots : « encore 2 jours ≥ $150 », « encore 1 jour de trading ».
 function cptManqueTxt(E,court){return E.manque&&typeof prCondTxt==='function'?prCondTxt(E.manque,court):''}
 // En un mot, pour la médaille : « 2 jours », « le 21/10 », « en perte ».
@@ -84053,6 +84134,13 @@ function cptKsCellules(E){
 function cptLigneHTML(E){
   var C=E.cyc, g='', d='', cls='';
   var ret=function(v){return 'Retirable <b class="'+(v>0?'hausse':'')+'">'+cptM(v)+'</b>'};
+  var jc=cptJoursCond(E);
+  if(jc){
+    // Les jours que la firme exige encore : une case par jour (cptJoursHTML), le compte à côté.
+    g=E.attente&&!C?'✓ Objectif atteint':cptJoursLib(jc);
+    d=cptJoursHTML(jc)+'<b>'+Math.min(jc.fait,jc.req)+'</b>'+(E.attente&&!C?' / '+jc.req+' jours':' / '+jc.req);
+    return '<div class="cpt-ln l-jr" data-carre><span>'+cptE(g)+'</span><span>'+d+'</span></div>';
+  }
   if(E.st==='passed'){
     g='Validé en '+E.nSe+' séance'+(E.nSe>1?'s':'');
     d=E.enfant?'→ '+cptE(nomCompte((getUserData().accounts||{})[E.enfant]||{})):'';
@@ -84853,17 +84941,33 @@ function cptParcoursHTML(E){
    on a des jours minimum à trader ») : l'objectif, les jours de trading et la constance de la firme, en pastilles d'Apple
    (✓ quand c'est tenu). Seulement quand la firme demande plus que l'objectif. */
 function cptRegleChHTML(E){
+  if(E.cyc)return cptRegleFiHTML(E);
   var CH=E.ch;if(!CH||E.st!=='active'||!CH.R||!(CH.R.jMin>1||CH.R.c>0))return '';
   var R=CH.R, chip=function(ok,txt,tip){return '<span class="ap-badge cpt-rg-c'+(ok?' ok':'')+'"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'>'+(ok?'✓ ':'')+cptE(txt)+'</span>'};
   var l=CH.conds.map(function(c){
     if(c.k==='objectif')return chip(c.ok,'Objectif '+cptM(c.req));
-    if(c.k==='jours')return chip(c.ok,c.req+' jours de trading'+(c.ok?'':' · '+c.fait+'/'+c.req));
+    if(c.k==='jours')return cptJoursChipHTML(c);
     if(c.k==='constance')return chip(c.ok,'Constance '+Math.round(c.c*100)+' %'+(c.ok?'':' · encore '+cptM(c.besoin)),
       'Ta meilleure journée ('+cptM(c.best)+') ne doit pas dépasser '+Math.round(c.c*100)+' % du profit'+(CH.eff>CH.T?' : l’objectif passe à '+cptM(CH.eff):''));
     return '';
   });
   return '<div class="cpt-fh-rg"><span class="cpt-fh-lab">La règle de '+cptE(E.firme||'la firme')+(R.formule?' · '+cptE(R.formule):'')+(R.approx?' (la plus clémente de ses formules)':'')+'</span>'
     +'<div class="cpt-rg-l">'+l.join('')+'</div></div>';
+}
+/* Une condition de jours en pastille : son nom, une case par jour exigé (cptJoursHTML, une bulle par case) et le compte. */
+function cptJoursChipHTML(c){
+  return '<span class="ap-badge cpt-rg-c cpt-rg-j'+(c.ok?' ok':'')+'"><span>'+(c.ok?'✓ ':'')+cptE(cptJoursLib(c))+'</span>'+cptJoursHTML(c,{detail:true})
+    +'<b>'+Math.min(c.fait,c.req)+'/'+c.req+'</b></span>';
+}
+/* Pour un financé : les jours qu'exige la firme avant le prochain payout (jours de trading, jours gagnants au minimum), en
+   cases, sous le parcours — comme la règle d'un challenge. Rien quand la firme ne demande pas de jours. */
+function cptRegleFiHTML(E){
+  var C=E.cyc;if(!C||E.st!=='active')return '';
+  var L=(C.conds||[]).filter(function(c){return (c.k==='jours'||c.k==='gagnants')&&c.req>0});
+  if(!L.length)return '';
+  var R=C.R||{};
+  return '<div class="cpt-fh-rg"><span class="cpt-fh-lab">Pour le payout n°'+C.n+' · la règle de '+cptE(E.firme||'la firme')+(R.formule?' · '+cptE(R.formule):'')+'</span>'
+    +'<div class="cpt-rg-l">'+L.map(cptJoursChipHTML).join('')+'</div></div>';
 }
 function cptFaitHTML(lab,val,sub,cls){
   return '<span class="cpt-ff'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
@@ -86462,6 +86566,7 @@ function cpdManque(C){
   if(c&&typeof prCondTxt==='function')return {v:c.k==='coherence'?c.besoin:0,t:prCondTxt(c,true)};
   return {v:0,t:C.B>0?'tout le gain est dans le buffer':'pas encore de gain'};
 }
+function cpdJoursV(c){return '<span class="cpd-co-jr">'+(typeof cptJoursHTML==='function'?cptJoursHTML(c,{detail:true}):'')+'<b>'+Math.min(c.fait,c.req)+' / '+c.req+'</b></span>'}
 // Ce qu'il faut pour demander le payout n°N, ligne par ligne (une liste d'Apple : le rond plein des Rappels quand c'est tenu).
 function cpdCondsHTML(C){
   var L=[], j=function(n){return n+' jour'+(n>1?'s':'')};
@@ -86470,8 +86575,10 @@ function cpdCondsHTML(C){
   if(C.B>0)L.push(li(C.gain>=C.B,'Le buffer de '+argentDD(C.B),C.bSrc==='saisi'?'saisi sur le compte : il reste dans le compte':'la règle de la firme : il reste dans le compte',C.gain>=C.B?null:'encore '+argentDD(C.B-C.gain)));
   L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':''),null));
   (C.conds||[]).forEach(function(c){
-    if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',c.fait+' / '+c.req));
-    else if(c.k==='gagnants')L.push(li(c.ok,'Jours gagnants'+(c.min>0?' ≥ '+argentDD(c.min):''),'au moins '+j(c.req)+' dans le cycle'+(c.approx?' (le minimum dépend de la taille)':''),c.fait+' / '+c.req));
+    // les jours : une case par jour exigé (cptJoursHTML), pleine quand il est fait, une bulle par case (date et résultat)
+    if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',cpdJoursV(c)));
+    else if(c.k==='gagnants')L.push(li(c.ok,'Jours gagnants'+(c.min>0?' ≥ '+argentDD(c.min):''),'au moins '+j(c.req)+' dans le cycle'+(c.approx?' (le minimum dépend de la taille)':'')
+      +(c.X&&c.X.length?' · '+c.X.length+' jour'+(c.X.length>1?'s':'')+' gagnant'+(c.X.length>1?'s':'')+' sous le minimum':''),cpdJoursV(c)));
     else if(c.k==='coherence')L.push(li(c.ok,'Cohérence '+Math.round(c.c*100)+' %',c.best>0?'ta meilleure journée du cycle ('+argentDD(c.best)+') fait '+Math.round(c.cP>0?c.best/c.cP*100:100)+' % de son profit':'la meilleure journée ne dépasse pas cette part du profit',c.ok?null:'encore '+argentDD(c.besoin)));
     else if(c.k==='cycle')L.push(li(c.ok,'Le cycle en gain','le profit depuis le dernier payout reste positif',c.ok?null:cptS(c.cP)));
     else if(c.k==='delai'){var d=String(c.le||'').split('-');L.push(li(c.ok,'Un payout tous les '+c.n+' jours','depuis le dernier (ou l’ouverture)',c.ok?null:'dès le '+(d.length===3?d[2]+'/'+d[1]:c.le)))}

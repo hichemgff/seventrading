@@ -130,6 +130,42 @@ ok([ct,co].every(c=>c&&c.w===320&&c.h===599),'cartes de challenge en 320 × 599'
 await p.evaluate(()=>document.querySelector('.account-card[data-name="J-TOP-C"]').scrollIntoView({block:'center'}));await p.waitForTimeout(600);
 await p.screenshot({path:S+'shots/jours-carte-topstep-'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="J-TOP-C"]').getBoundingClientRect();return {x:Math.max(0,b.x-6),y:Math.max(0,b.y-6),width:b.width+12,height:b.height+12}})});
 
+// ── 5. Les jours en cases (demande de l'utilisateur, 15 octobre 2026 : « que ça soit visuel ») ──
+// La carte : une case par jour exigé, pleine quand il est fait (vert : un jour gagnant au minimum ; gris clair : un jour de trading).
+await p.evaluate(()=>{openPhase('funded');switchView('dashboard')});await p.waitForTimeout(1200);
+const cases=sel=>p.evaluate(sel=>{const e=document.querySelector(sel);if(!e)return null;const I=[...e.querySelectorAll(':scope>i')];
+  return {n:I.length,on:I.filter(i=>i.classList.contains('on')).length,g:e.classList.contains('g'),j:e.classList.contains('j'),tip:e.getAttribute('data-tip')||'',lab:e.getAttribute('aria-label')||'',
+    tips:I.map(i=>i.getAttribute('data-tip')||''),coul:I.map(i=>getComputedStyle(i).backgroundColor)}},sel);
+const jl=await cases('.account-card[data-name="J-LUC-F"] .cpt-ln .cpt-jr');
+ok(jl&&jl.n===5&&jl.on===4&&jl.g&&jl.coul.slice(0,4).every(c=>c==='rgb(48, 209, 88)')&&jl.coul[4]!=='rgb(48, 209, 88)','carte Lucid : cinq cases, quatre jours gagnants en vert ('+(jl&&jl.on+'/'+jl.n)+')');
+ok(jl&&/Jours gagnants d’au moins \$150 : 4 sur 5/.test(jl.tip)&&/1 oct\. \+\$1,500/.test(jl.tip)&&/sous le minimum : 6 oct\. \+\$149/.test(jl.tip),'sa bulle dit les jours, et celui resté sous le minimum : '+(jl&&jl.tip));
+await p.evaluate(()=>{openPhase('challenge');switchView('dashboard')});await p.waitForTimeout(1200);
+const jt=await cases('.account-card[data-name="J-TD-C"] .cpt-ln .cpt-jr');
+ok(jt&&jt.n===5&&jt.on===4&&jt.j&&jt.coul[0]==='rgb(174, 174, 178)','carte TradeDay : cinq cases, quatre jours de trading en gris clair ('+(jt&&jt.on+'/'+jt.n)+')');
+ok(await p.evaluate(()=>['J-TD-C','J-TOP-C'].every(n=>{const c=document.querySelector('.account-card[data-name="'+n+'"]');return c&&c.offsetWidth===320&&c.offsetHeight===599})),'les cartes gardent leurs 320 × 599');
+// La fiche d'un challenge : la règle de la firme, les jours en cases, une bulle par case (date et résultat)
+await p.evaluate(()=>openAccountPage('J-TD-C'));await p.waitForTimeout(1300);
+const ft=await cases('#modal-hero .cpt-rg-j .cpt-jr');
+ok(ft&&ft.n===5&&ft.on===4&&/1 oct\. 2026 · \+\$800/.test(ft.tips[0])&&/Jour 5 sur 5 : à faire/.test(ft.tips[4])&&/4\/5/.test(await p.evaluate(()=>document.querySelector('#modal-hero .cpt-rg-j').textContent)),
+  'fiche TradeDay : « Jours de trading » en cinq cases, chaque case sa bulle ('+(ft&&ft.tips[0]+' | '+ft.tips[4])+')');
+await p.evaluate(()=>closeAccountPage());await p.waitForTimeout(500);
+// La fiche d'un financé : les jours du prochain payout sous le parcours, puis dans « Pour demander le payout »
+await p.evaluate(()=>{openPhase('funded');openAccountPage('J-LUC-F')});await p.waitForTimeout(1400);
+const fh=await cases('#modal-hero .cpt-rg-j .cpt-jr'), fc=await cases('.cpd-co .cpd-co-jr .cpt-jr');
+const fhT=await p.evaluate(()=>({lab:(document.querySelector('#modal-hero .cpt-fh-rg .cpt-fh-lab')||{}).textContent||'',co:[...document.querySelectorAll('.cpd-co')].map(e=>e.textContent.replace(/\s+/g,' ').trim()).find(t=>/Jours gagnants/.test(t))||''}));
+ok(fh&&fh.n===5&&fh.on===4&&fh.g&&/Pour le payout n°1/.test(fhT.lab),'fiche Lucid : « '+fhT.lab+' », les jours gagnants en cases');
+ok(fc&&fc.n===5&&fc.on===4&&/4 \/ 5/.test(fhT.co)&&/1 jour gagnant sous le minimum/.test(fhT.co),'« Pour demander le payout » : les mêmes cases, et le jour sous le minimum ('+fhT.co+')');
+await p.evaluate(()=>document.querySelector('#modal-hero .cpt-fh-rg').scrollIntoView({block:'center'}));await p.waitForTimeout(500);
+await p.screenshot({path:S+'shots/jours-fiche-lucid-'+W+'.png',clip:await p.evaluate(()=>{const b=document.getElementById('modal-hero').getBoundingClientRect();return {x:Math.max(0,b.x),y:Math.max(0,b.y),width:Math.min(innerWidth,b.width),height:Math.min(b.height,innerHeight-Math.max(0,b.y))}})});
+await p.evaluate(()=>{const e=document.querySelector('.cpd-cos');if(e)e.scrollIntoView({block:'center'})});await p.waitForTimeout(500);
+await p.screenshot({path:S+'shots/jours-conds-lucid-'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.cpd-cos').getBoundingClientRect();return {x:Math.max(0,b.x-8),y:Math.max(0,b.y-8),width:Math.min(innerWidth-Math.max(0,b.x-8),b.width+16),height:b.height+16}})});
+// Le cinquième jour gagnant : tout se remplit, et la condition est tenue
+await p.evaluate(()=>{const pd=getUserData().accounts['J-LUC-F'].funded;pd.days.push({date:'2026-10-08',pl:300,status:'validated'});closeAccountPage();openAccountPage('J-LUC-F')});await p.waitForTimeout(1300);
+const f5=await cases('#modal-hero .cpt-rg-j .cpt-jr');
+ok(f5&&f5.n===5&&f5.on===5&&await p.evaluate(()=>document.querySelector('#modal-hero .cpt-rg-j').classList.contains('ok')),'le cinquième jour gagnant : les cinq cases pleines, la règle tenue ✓');
+ok(await p.evaluate(()=>!document.querySelectorAll('#account-page-host [title], .account-card [title]').length),'aucune bulle title');
+await p.evaluate(()=>closeAccountPage());
+
 ok(natives===0,'aucune boîte native ('+natives+')');
 ok(!errs.length,'aucune erreur'+(errs.length?' : '+errs.slice(0,4).join(' | '):''));
 await fin();
