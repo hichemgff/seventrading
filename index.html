@@ -6210,7 +6210,9 @@ html.v2 .acc-page-title{letter-spacing:-.02em!important}
 html.v2 .onb2-brand b{letter-spacing:.2em!important}
 html.v2 .cpb-marque b{letter-spacing:.22em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
-html.v2 :is(.au-marque-h .au-sous,.au-sous-b){letter-spacing:.42em!important}
+html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
+html.v2 :is(.au-vl-mq-m,.au-vl-mq-m span){letter-spacing:.14em!important}
+html.v2 :is(.au-vl-mq-s,.au-vl-mq-s b){letter-spacing:.42em!important}
 html.v2 .au-sous{letter-spacing:.62em!important}
 html.v2 .onb2-brand span{letter-spacing:.38em!important;text-transform:uppercase!important}
 html.v2 .onb2-h{letter-spacing:-.04em!important}
@@ -7279,7 +7281,10 @@ html.v2 .onb2-brand b{font-family:var(--v-brand)!important;font-size:17px!import
 /* Le logo du bilan pour le comptable (bilan.css) : son espacement doit être déclaré ici pour passer la remise à zéro du design. */
 html.v2 .cpb-marque b{letter-spacing:.22em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
-html.v2 :is(.au-marque-h .au-sous,.au-sous-b){letter-spacing:.42em!important}
+html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
+/* Le nom du préchargeur (outils/auth/auth.css, « Verre liquide ») : l'espacement va sur chaque lettre. */
+html.v2 :is(.au-vl-mq-m,.au-vl-mq-m span){letter-spacing:.14em!important}
+html.v2 :is(.au-vl-mq-s,.au-vl-mq-s b){letter-spacing:.42em!important}
 html.v2 .au-sous{letter-spacing:.62em!important}
 html.v2 .onb2-brand span{font-family:var(--v-brand)!important;font-size:9.5px!important;font-weight:600!important;letter-spacing:.38em!important;text-transform:uppercase!important;color:rgba(243,220,138,.85)!important}
 html.v2 .onb2-eyebrow{font-family:var(--v-mono)!important;font-size:12px!important;font-weight:500!important;color:var(--v-gold-lit)!important}
@@ -12451,10 +12456,10 @@ html.v2 .hud-stat:not(.a-photo)::before{content:attr(data-ini)!important;display
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 0 0 1px rgba(255,255,255,.08)!important}
 
 /* ═══ L'ÉCRAN D'ACCÈS ET LE PRÉCHARGEUR (outils/auth/auth.js) ═══
-   Fond commun : des nappes d'or qui dérivent sous une grille fine.
-   Logo en verre liquide : l'alpha du logo (--au-logo, posé au chargement) sert de
-   masque à un verre qui réfracte une lumière d'or tournante, avec un liseré de
-   lumière sur l'arête et un reflet qui passe. */
+   L'écran d'accès : des nappes d'or qui dérivent sous une grille fine, et le logo en verre liquide (l'alpha du
+   logo, --au-logo posé au chargement, sert de masque à un verre qui réfracte une lumière d'or tournante, avec un
+   liseré de lumière sur l'arête et un reflet qui passe).
+   Le préchargeur : sur un fond noir, une lentille de verre et le nom (plus bas, « Verre liquide »). */
 :root{--au-or:#D4AF37;--au-or-l:#F3DC8A;--au-ink:#ededed;--au-body:#a6a6ab;--au-mute:#7f7f86;
   --au-ease:cubic-bezier(.16,1,.3,1);--au-spring:cubic-bezier(.34,1.56,.64,1);--au-sans:var(--v-sans,'Geist',system-ui,sans-serif)}
 
@@ -12503,150 +12508,91 @@ html.v2 .hud-stat:not(.a-photo)::before{content:attr(data-ini)!important;display
 @keyframes auLettre{from{opacity:0;transform:translateY(18px) scale(.96);filter:blur(8px)}}
 .au-sous{margin-top:10px;padding-left:.62em;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:11px;font-weight:500;letter-spacing:.62em;color:var(--au-body);animation:auSous 1.2s var(--au-ease) .95s both}
 @keyframes auSous{from{opacity:0;letter-spacing:1.5em}}
-.au-etat{min-height:18px;font-size:13px;color:var(--au-mute)}
-.au-etat.au-msg{animation:auMsg .45s var(--au-ease)}
-@keyframes auMsg{from{opacity:0;transform:translateY(6px)}}
-@keyframes auTourneR{to{rotate:360deg}}
 
-/* ═══ LE PRÉCHARGEUR — une intro en motion design ═══
-   0,0 s  les braises d'or convergent en spirale (canvas, auth.js)
-   0,3 s  le taureau de verre surgit en 3D, déformé comme un liquide qui se fige
-   1,2 s  l'anneau s'allume ; l'or en fusion monte dans le verre avec le chargement
-   1,45 s onde de choc, trait de lumière, éclat de braises
-   1,55 s les lettres de MINOTOR montent de leur fente, l'or les balaie
-   puis    le logo vit : il tourne doucement, le reflet suit sa rotation
-   sortie  éclair, onde, éclat ; le logo plonge vers l'écran et le site arrive en fondu. */
-#boot-overlay.au-boot{background:#050506!important;display:none;align-items:center;justify-content:center;z-index:9999;overflow:hidden;
-  transition:opacity .85s cubic-bezier(.65,0,.35,1) .3s,visibility .85s .3s}
+/* ═══ LE PRÉCHARGEUR — « Verre liquide » (proposition C, choix de l'utilisateur, 15 octobre 2026) ═══
+   Une lentille de verre glisse sur MINOTOR TRADING et le grossit, se pose au-dessus du nom, et le taureau y paraît ;
+   tant que le site se charge, la lumière fait le tour de son arête. À la sortie, la lentille s'ouvre et se floute,
+   le nom s'efface, le fond noir s'efface et le site arrive.
+   0,04 s  le nom sort du flou
+   0,16 s  la lentille paraît sur le M et le I
+   0,24 s  elle glisse jusqu'au milieu du nom (0,84 s)
+   1,02 s  elle monte au-dessus du nom, avec un léger rebond (0,58 s) ; 1,06 s le taureau paraît dans le verre
+   1,5 s   la lumière fait le tour de l'arête (un tour en 7 s) jusqu'à la sortie
+   sortie  au plus tôt à 1,7 s (auth.js) : la lentille s'ouvre (0,64 s), le nom s'efface (0,42 s), le fond s'efface
+           de 0,22 à 0,84 s pendant que la vue se pose.
+   Rien d'autre que transform, opacity et filter ne bouge : le navigateur joue l'animation hors du fil principal,
+   elle reste fluide pendant que la page se charge (aucune propriété personnalisée animée, aucun calcul image par image). */
+#boot-overlay.au-boot{background:#000!important;display:none;align-items:center;justify-content:center;z-index:9999;overflow:hidden;
+  transition:opacity .62s cubic-bezier(.22,1,.36,1) .22s,visibility 0s .84s}
 #boot-overlay.au-boot.active{display:flex}
 #boot-overlay.au-boot.hidden{opacity:0;visibility:hidden;pointer-events:none}
 #boot-overlay.au-sort{opacity:0;pointer-events:none}
-#boot-overlay .au-fond{animation:auFondu 1.4s ease both}
-.au-braises{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.au-boot-c{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--au-sans)}
-#boot-overlay.au-sort .au-boot-c{animation:auPlonge 1s cubic-bezier(.7,0,.84,0) forwards}
-@keyframes auPlonge{to{opacity:0;transform:scale(1.5);filter:blur(18px)}}
-
-.au-orbite{position:relative;width:224px;height:224px;display:grid;place-items:center;margin-bottom:34px;perspective:900px}
-.au-anneau{position:absolute;inset:0;width:100%;height:100%;animation:auApparait .9s var(--au-ease) 1.2s both,auTourneR 2.6s linear infinite}
-@keyframes auApparait{from{opacity:0;transform:scale(.82)}}
-.au-anneau circle{fill:none;stroke-width:1.4}
-.au-anneau-f{stroke:rgba(255,255,255,.07)}
-.au-anneau-p{stroke:url(#au-or);stroke-linecap:round;stroke-dasharray:30 561;animation:auArc 2s ease-in-out infinite}
-@keyframes auArc{0%{stroke-dasharray:24 567;stroke-dashoffset:0}50%{stroke-dasharray:240 351;stroke-dashoffset:-60}100%{stroke-dasharray:24 567;stroke-dashoffset:-591}}
-/* Le logo en scène : un vrai objet de verre en 3D. Le taureau est empilé en tranches
-   le long de l'axe Z (24 px d'épaisseur) : un dos doré translucide, 16 parois creuses (seule leur
-   arête est éclairée, comme la tranche d'une plaque de verre), l'or en fusion au cœur
-   (il monte aux deux tiers avec le chargement, le haut reste en verre clair),
-   une face givrée, un liseré, un reflet. Quand il tourne, on voit l'épaisseur, la
-   tranche et l'or à l'intérieur. Surgissement en 3D, puis piloté par auth.js
-   (--rx, --ry, --ty ; --au-ryn oriente la lumière de la face). */
-.au-scene3d{position:relative;transform-style:preserve-3d;transform:translateY(var(--ty,0px)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-  animation:auSurgit 1.6s cubic-bezier(.2,1.1,.3,1) .3s both}
-@keyframes auSurgit{0%{opacity:0;transform:translateZ(-420px) rotateY(-150deg) rotateX(30deg) scale(.5)}
-  30%{opacity:1}100%{opacity:1;transform:none}}
-#boot-overlay.au-vivant .au-scene3d{animation:none}
-.au-l3{position:relative;width:150px;height:150px;transform-style:preserve-3d}
-.au-l3>i{position:absolute;inset:0;transform:translateZ(var(--z,0px));-webkit-mask:var(--au-logo) center/contain no-repeat;mask:var(--au-logo) center/contain no-repeat}
-/* La lumière, loin derrière : le verre la laisse passer. */
-.au-l3>.au-l3-halo{--z:-46px;inset:-22%;border-radius:50%;-webkit-mask:none;mask:none;opacity:.7;filter:blur(18px);
-  background:conic-gradient(from 0deg,rgba(243,220,138,0),rgba(243,220,138,.85),rgba(212,175,55,.12) 35%,rgba(255,248,222,.7) 60%,rgba(176,120,26,.2) 80%,rgba(243,220,138,0));
-  animation:auTourneR 5s linear infinite}
-.au-l3>.au-l3-dos{--z:-12px;background:linear-gradient(160deg,rgba(255,244,214,.2),rgba(212,175,55,.12) 50%,rgba(120,86,18,.26));filter:blur(.6px)}
-/* Les parois : la forme moins elle-même réduite = une arête ; empilées, elles font la tranche. */
-.au-l3>.au-l3-paroi{background:linear-gradient(160deg,rgba(255,253,245,calc(.2 + var(--k) * .26)),rgba(250,232,180,calc(.08 + var(--k) * .1)) 55%,rgba(255,255,255,calc(.16 + var(--k) * .22)));
-  -webkit-mask:var(--au-logo) center/contain no-repeat,var(--au-logo) center/91% no-repeat;-webkit-mask-composite:xor;
-  mask:var(--au-logo) center/contain no-repeat exclude,var(--au-logo) center/91% no-repeat}
-/* L'or en fusion, au cœur du verre : il monte avec le chargement (--au-p), sa surface ondule. */
-.au-l3>.au-l3-or{--z:0px;overflow:hidden}
-.au-l3-or>b{position:absolute;left:-30%;right:-30%;top:0;height:112%;transform:translateY(calc((1 - var(--au-p,0) * .64) * 100%));transition:transform .7s var(--au-ease);
-  background:linear-gradient(180deg,#FFF1BE 0%,#EBCB66 10%,#CFA535 45%,#8A6614 100%);opacity:.92}
-.au-l3-or>b::before,.au-l3-or>b::after{content:'';position:absolute;left:0;right:0;top:-9px;height:12px;
-  background:radial-gradient(13px 8px at 50% 100%,#FFF1BE 97%,transparent 100%) 0 0/26px 12px repeat-x;animation:auVague 1.5s linear infinite}
-.au-l3-or>b::after{top:-6px;opacity:.55;background-size:34px 12px;animation:auVague2 2.3s linear infinite}
-@keyframes auVague{to{background-position:26px 0}}
-@keyframes auVague2{to{background-position:-34px 0}}
-/* La face avant : un verre givré dont la lumière suit la rotation. */
-.au-l3>.au-l3-face{--z:12px;background:linear-gradient(calc(158deg - var(--au-ryn,0) * 2.2deg),rgba(255,255,255,.62) 0%,rgba(255,255,255,.14) 30%,rgba(255,255,255,.03) 52%,rgba(255,236,190,.2) 78%,rgba(255,255,255,.45) 100%)}
-.au-l3>.au-l3-arete{--z:12.5px;background:linear-gradient(150deg,#fff,rgba(255,255,255,.4) 45%,rgba(255,240,200,.8));
-  -webkit-mask:var(--au-logo) center/contain no-repeat,var(--au-logo) calc(50% + 1.5px) calc(50% + 1.5px)/contain no-repeat;-webkit-mask-composite:xor;
-  mask:var(--au-logo) center/contain no-repeat exclude,var(--au-logo) calc(50% + 1.5px) calc(50% + 1.5px)/contain no-repeat}
-.au-l3>.au-l3-reflet{--z:13px;background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%) 0 0/300% 100% no-repeat;mix-blend-mode:screen;
-  animation:auReflet 3.4s var(--au-ease) infinite}
-#boot-overlay.au-vivant .au-l3-reflet{animation:none;background-position:var(--au-balaye,50%) 0}
-.au-l3>.au-l3-eclat{--z:14px;background:#fff;opacity:0}
-#boot-overlay.au-sort .au-l3-eclat{animation:auEclat3 .6s ease}
-/* À la sortie, l'or remplit tout le verre. */
-#boot-overlay.au-sort .au-l3-or>b{transform:translateY(0);transition-duration:.45s}
-@keyframes auEclat3{35%{opacity:.92}}
-/* La forge : le verre arrive liquide et se fige (filtre SVG sur les tranches visibles). */
-#boot-overlay.au-forge .au-l3>:is(.au-l3-face,.au-l3-or,.au-l3-arete){filter:url(#au-liquide)}
-/* L'ombre portée, au sol, qui respire avec le flottement. */
-.au-l3-sol{position:absolute;left:50%;bottom:6px;width:120px;height:20px;margin-left:-60px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(closest-side,rgba(0,0,0,.75),rgba(0,0,0,0));filter:blur(4px);transform:scaleX(calc(1 - var(--au-tyn,0) * .03));
-  animation:auFondu 1s ease 1.2s both}
-/* Les rayons : une gloire de lumière qui tourne lentement derrière le logo. */
-.au-rayons{position:absolute;left:50%;top:50%;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;pointer-events:none;
-  background:repeating-conic-gradient(from 0deg,rgba(243,220,138,.13) 0deg 3deg,transparent 3deg 15deg);
-  -webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);
-  animation:auRayons 1.6s var(--au-ease) 1.4s both,auTourneR 48s linear infinite}
-@keyframes auRayons{from{opacity:0;transform:scale(.4)}}
-#boot-overlay.au-sort .au-rayons{transition:opacity .5s;opacity:0}
-/* Les ondes de choc */
-.au-onde{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;opacity:0;
-  border:1.5px solid rgba(243,220,138,.85);box-shadow:0 0 30px rgba(243,220,138,.45),inset 0 0 22px rgba(243,220,138,.3);animation:auOnde 1.4s cubic-bezier(.16,1,.3,1) 1.45s}
-.au-onde.o2{animation-delay:1.62s;border-width:1px}
-@keyframes auOnde{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(3)}}
-#boot-overlay.au-sort .au-onde{animation:auOndeS 1s cubic-bezier(.16,1,.3,1)}
-#boot-overlay.au-sort .au-onde.o2{animation-delay:.12s}
-@keyframes auOndeS{0%{opacity:1;transform:scale(.7)}100%{opacity:0;transform:scale(4.2)}}
-/* Le trait de lumière, à la hauteur du logo */
-.au-trait{position:absolute;left:50%;top:112px;width:min(78vw,900px);height:2px;margin:-1px 0 0 calc(min(78vw,900px) / -2);pointer-events:none;opacity:0;transform:scaleX(0);
-  background:linear-gradient(90deg,transparent,rgba(243,220,138,.15) 20%,rgba(255,248,225,1) 50%,rgba(243,220,138,.15) 80%,transparent);
-  box-shadow:0 0 22px 2px rgba(243,220,138,.6);animation:auTrait 1.3s cubic-bezier(.16,1,.3,1) 1.45s}
-@keyframes auTrait{0%{opacity:0;transform:scaleX(0)}20%{opacity:1}100%{opacity:0;transform:scaleX(1)}}
-/* MINOTOR (blanc) monte de sa fente, puis un reflet d'or balaie chaque lettre à son tour. */
-.au-mot-b{font-size:40px}
-.au-mot-b b{display:inline-block;overflow:hidden;padding:.06em .02em .1em;font-weight:inherit}
-.au-mot-b span{background:linear-gradient(100deg,#CFC9BC 0%,#FFFFFF 30%,#FFF1BF 40%,#E7C25A 47%,#FFF1BF 54%,#FFFFFF 64%,#E4E0D6 100%);background-size:350% 100%;background-position:100% 0;
-  -webkit-background-clip:text;background-clip:text;
-  animation:auFente 1.05s cubic-bezier(.16,1,.3,1) both,auBalaye 3.6s ease-in-out infinite;
-  animation-delay:calc(1.55s + var(--i) * .07s),calc(2.4s + var(--i) * .09s)}
-@keyframes auFente{from{transform:translateY(115%) rotate(7deg);opacity:0}to{transform:none;opacity:1}}
-@keyframes auBalaye{0%{background-position:100% 0}45%,100%{background-position:0% 0}}
-.au-sous-b{animation:none;margin-top:12px}
-.au-sous-b span{display:inline-block;opacity:0;animation:auSousL .8s var(--au-ease) forwards;animation-delay:calc(2.05s + var(--i) * .055s)}
-@keyframes auSousL{from{opacity:0;transform:translateY(7px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-/* En bas : le compteur, le message, la ligne de chargement */
-.au-bas-b{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;gap:20px;padding:0 24px 34px;animation:auFondu 1s ease .6s both;transition:opacity .4s}
-.au-bas-b .au-etat{margin:0;text-align:center;letter-spacing:.01em}
-.au-ligne{position:absolute;left:0;right:0;bottom:0;height:2px;z-index:2;background:rgba(255,255,255,.06);transition:opacity .4s}
-.au-ligne>i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--au-p,0));transition:transform .6s var(--au-ease);
-  background:linear-gradient(90deg,#8A6614,#D4AF37 60%,#FFF3C4);box-shadow:0 0 16px rgba(243,220,138,.75)}
-#boot-overlay.au-sort :is(.au-bas-b,.au-ligne){opacity:0}
-/* L'arrivée sur le site : la barre descend, la vue monte, en fondu. */
-body.au-arrivee .hud-bar{animation:auArrHaut .95s cubic-bezier(.16,1,.3,1) .2s both}
-body.au-arrivee .sidebar{animation:auFondu .9s ease .3s both}
-body.au-arrivee .view.active{animation:auArrVue 1.1s cubic-bezier(.16,1,.3,1) .35s both}
-@keyframes auArrHaut{from{opacity:0;transform:translateY(-14px)}}
-@keyframes auArrVue{from{opacity:0;transform:translateY(26px) scale(.985)}}
-@media (max-width:620px){
-  .au-blob.a{width:420px;height:420px;opacity:.65}
-  .au-rayons{width:400px;height:400px;margin:-200px 0 0 -200px}
-  .au-orbite{width:184px;height:184px}
-  .au-trait{top:92px}
-  .au-mot-b{font-size:32px}
-  .au-bas-b{padding:0 20px 26px}
-  }
-/* Mouvement réduit : un fondu, le logo posé. */
-html.v2-calme #boot-overlay :is(.au-scene3d,.au-onde,.au-trait,.au-rayons,.au-mot-b span,.au-sous-b span,.au-anneau),
-html.v2-calme body.au-arrivee :is(.hud-bar,.sidebar,.view.active){animation:none!important;opacity:1}
-html.v2-calme #boot-overlay .au-braises{display:none}
+/* La scène : 440 × 300, le nom en bas, la lentille au-dessus ; réduite au téléphone (--k). */
+.au-vl-sc{position:relative;flex:0 0 auto;width:440px;height:300px;--k:1;transform:scale(var(--k))}
+.au-vl-mot{position:absolute;left:0;right:0;top:186px;display:flex;justify-content:center;font-size:40px}
+.au-vl-sc>.au-vl-mot{animation:auVlMot .6s ease .04s both}
+@keyframes auVlMot{from{opacity:0;filter:blur(6px)}}
+/* Le nom, comme partout : MINOTOR en blanc (police d'Apple), TRADING en or entre deux filets d'or. */
+.au-vl-mq{display:flex;flex-direction:column;align-items:stretch;width:max-content;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif}
+.au-vl-mq-m{display:flex;justify-content:center;font-weight:600;line-height:1;letter-spacing:.14em;margin-right:-.14em}
+.au-vl-mq-m span{display:inline-block;color:transparent;background:linear-gradient(180deg,#FFFFFF,#F4F1EA 50%,#CFC9BC);-webkit-background-clip:text;background-clip:text;padding:.04em 0 .1em}
+.au-vl-mq-s{display:flex;align-items:center;gap:10px;margin-top:.62em;font-size:.29em;font-weight:600;letter-spacing:.42em;color:rgba(243,220,138,.85)}
+.au-vl-mq-s b{font-weight:600;margin-right:-.42em}
+.au-vl-mq-s i{display:block;flex:1;height:1px;min-width:10px}
+.au-vl-mq-s i.g{background:linear-gradient(90deg,transparent,rgba(212,175,55,.65))}
+.au-vl-mq-s i.d{background:linear-gradient(90deg,rgba(212,175,55,.65),transparent)}
+/* La lentille est posée à sa place finale (centre à 220 × 96) ; deux enveloppes la font venir de la gauche du nom
+   (centre à 108 × 211), puis monter. */
+.au-vl-lx{position:absolute;z-index:2;left:150px;top:26px;width:140px;height:140px;animation:auVlX .84s cubic-bezier(.36,0,.22,1) .24s both}
+.au-vl-ly{position:absolute;inset:0;animation:auVlY .58s cubic-bezier(.3,1.22,.55,1) 1.02s both}
+@keyframes auVlX{from{transform:translateX(-112px)}}
+@keyframes auVlY{from{transform:translateY(115px)}}
+.au-vl-lens{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#000;animation:auVlLens .52s cubic-bezier(.22,1,.36,1) .16s both}
+@keyframes auVlLens{from{opacity:0;transform:scale(.55)}}
+/* Dans la lentille, la même scène grossie 1,34 fois autour de son centre. Ses deux enveloppes la décalent à l'inverse
+   de la lentille, de 1,34 fois son chemin, au même rythme : sous le verre, le nom reste à sa place, en plus grand. */
+.au-vl-mx{position:absolute;inset:0;animation:auVlMX .84s cubic-bezier(.36,0,.22,1) .24s both}
+.au-vl-my{position:absolute;inset:0;animation:auVlMY .58s cubic-bezier(.3,1.22,.55,1) 1.02s both}
+@keyframes auVlMX{from{transform:translateX(150.08px)}}
+@keyframes auVlMY{from{transform:translateY(-154.1px)}}
+.au-vl-mag{position:absolute;left:-150px;top:-26px;width:440px;height:300px;transform:scale(1.34);transform-origin:220px 96px}
+/* L'arête du verre : un filet de lumière qui fait le tour pendant l'attente. */
+.au-vl-lens::before{content:'';position:absolute;inset:0;z-index:3;border-radius:50%;padding:1.6px;pointer-events:none;
+  background:conic-gradient(rgba(255,255,255,0) 0deg,rgba(255,255,255,.9) 34deg,rgba(255,255,255,0) 84deg,rgba(255,255,255,0) 196deg,rgba(255,255,255,.38) 226deg,rgba(255,255,255,0) 262deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:auVlRim 7s linear 1.5s infinite}
+@keyframes auVlRim{to{transform:rotate(360deg)}}
+/* Le verre lui-même : un reflet en haut, l'épaisseur sombre en bas, un filet clair sur le bord. */
+.au-vl-lens::after{content:'';position:absolute;inset:0;z-index:3;border-radius:50%;pointer-events:none;
+  background:radial-gradient(90% 55% at 50% 0%,rgba(255,255,255,.15),transparent 62%),radial-gradient(120% 120% at 32% 18%,rgba(255,255,255,.09),rgba(255,255,255,.03) 42%,rgba(255,255,255,.01) 68%,rgba(255,255,255,.06));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.17),inset 0 14px 26px rgba(255,255,255,.05),inset 0 -20px 34px rgba(0,0,0,.55),inset 0 0 22px 4px rgba(255,255,255,.035)}
+/* Le taureau, dans le verre. */
+.au-vl-logo{position:absolute;z-index:2;left:50%;top:50%;display:block;width:84px;height:84px;margin:-42px 0 0 -42px;
+  background:var(--au-logo) center/contain no-repeat;animation:auVlLogo .64s cubic-bezier(.22,1,.36,1) 1.06s both}
+@keyframes auVlLogo{from{opacity:0;filter:blur(10px);transform:scale(.84)}}
+/* La sortie */
+#boot-overlay.au-sort .au-vl-lens{animation:auVlLensOut .64s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes auVlLensOut{to{opacity:0;transform:scale(1.35);filter:blur(12px)}}
+#boot-overlay.au-sort .au-vl-sc>.au-vl-mot{animation:auVlMotOut .42s ease forwards}
+@keyframes auVlMotOut{to{opacity:0;filter:blur(4px)}}
+/* Ce que dit le préchargeur, pour un lecteur d'écran seulement. */
+.au-vl-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+@media (max-width:620px){.au-vl-sc{--k:.82}}
+/* L'arrivée sur le site : le fond du préchargeur s'efface et la vue se pose. */
+body.au-arrivee .view.active{animation:auArrVue .62s cubic-bezier(.22,1,.36,1) .22s both;transform-origin:50% 40vh}
+@keyframes auArrVue{from{transform:scale(.985)}}
+/* Mouvement réduit : la lentille posée avec le taureau, qui paraît puis s'efface en fondu. */
+html.v2-calme #boot-overlay *,html.v2-calme #boot-overlay *::before,html.v2-calme #boot-overlay *::after,html.v2-calme body.au-arrivee .view.active{animation:none!important}
+html.v2-calme #boot-overlay .au-vl-sc{animation:auFondu .3s ease both!important}
+html.v2-calme #boot-overlay.au-boot{transition:opacity .3s ease,visibility 0s .3s}
 @media (prefers-reduced-motion:reduce){
-  #boot-overlay :is(.au-scene3d,.au-onde,.au-trait,.au-rayons,.au-mot-b span,.au-sous-b span,.au-anneau),
-  body.au-arrivee :is(.hud-bar,.sidebar,.view.active){animation:none!important;opacity:1}
-  #boot-overlay .au-braises{display:none}
+  #boot-overlay *,#boot-overlay *::before,#boot-overlay *::after,body.au-arrivee .view.active{animation:none!important}
+  #boot-overlay .au-vl-sc{animation:auFondu .3s ease both!important}
+  #boot-overlay.au-boot{transition:opacity .3s ease,visibility 0s .3s}
 }
+/* Le reflet qui balaie un mot de l'écran d'accès (« prop firms »). */
+@keyframes auBalaye{0%{background-position:100% 0}45%,100%{background-position:0% 0}}
 
 /* ═══ L'ÉCRAN D'ACCÈS ═══ */
 #login-overlay.au-acces{background:#050506!important;padding:0!important;overflow-y:auto;overflow-x:hidden;align-items:stretch;justify-content:center;font-family:var(--au-sans)}
@@ -12834,40 +12780,35 @@ html.v2-calme #boot-overlay .au-braises{display:none}
 @media (max-width:420px){
   .au-carte{padding:22px 18px;border-radius:24px}
   #login-overlay .au-titre{font-size:24px}
-  .au-orbite{width:176px;height:176px}
   .au-logo-w.grand{width:112px;height:112px}
-  .au-l3{width:118px;height:118px}
   .au-mot{font-size:30px}
 }
 /* Mouvement réduit : des fondus, rien qui bouge. */
-html.v2-calme :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-anneau,.au-anneau-p,.au-v-flot,.au-firmes-p,.au-v-scene),
-html.v2-calme .au-orbite .au-logo-w,html.v2-calme .au-marque-h .au-logo-w{animation:none!important}
-html.v2-calme :is(.au-marque>*,.au-carte,.au-orbite,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
+html.v2-calme :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene),
+html.v2-calme .au-marque-h .au-logo-w{animation:none!important}
+html.v2-calme :is(.au-marque>*,.au-carte,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
 html.v2-calme .au-v-courbe .ligne{animation:none!important;stroke-dashoffset:0}
 html.v2-calme .au-v-anneau .p{animation:none!important;stroke-dashoffset:28}
 html.v2-calme .au-v-dd em i{animation:none!important;width:61%}
 html.v2-calme .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 @media (prefers-reduced-motion:reduce){
   :is(.au-blob,.au-grille,.au-logo-w,.au-logo-w::before,.au-logo-reflet,.au-v-flot,.au-firmes-p,.au-v-scene){animation:none!important}
-  :is(.au-marque>*,.au-carte,.au-orbite,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
+  :is(.au-marque>*,.au-carte,.au-mot span,.au-sous){animation:auFondu .5s ease both!important}
   .au-v-courbe .ligne{animation:none!important;stroke-dashoffset:0}
   .au-v-anneau .p{animation:none!important;stroke-dashoffset:28}
   .au-v-dd em i{animation:none!important;width:61%}
   .au-v-courbe :is(.aire,.pt){animation:none!important;opacity:1}
 }
 
-/* Le nom (police d'Apple, MINOTOR en blanc) : TRADING en or réparti sur la largeur de MINOTOR (écran d'accès et préchargeur). */
+/* Le nom (police d'Apple, MINOTOR en blanc) : TRADING en or réparti sur la largeur de MINOTOR (écran d'accès). */
 .au-marque-h>div:last-child{display:inline-flex;flex-direction:column;width:max-content}
-.au-marque-h .au-sous,.au-sous-b{display:flex;align-items:center;gap:10px;letter-spacing:.42em!important;padding-left:0!important;font-size:11.5px;font-weight:600;color:rgba(243,220,138,.85)}
+.au-marque-h .au-sous{display:flex;align-items:center;gap:10px;letter-spacing:.42em!important;padding-left:0!important;font-size:11.5px;font-weight:600;color:rgba(243,220,138,.85)}
 .au-marque-h .au-sous i{font-style:normal}
-.au-marque-h .au-sous i:last-child,.au-sous-b span:last-child{margin-right:-.42em}
-.au-marque-h .au-sous::before,.au-marque-h .au-sous::after,.au-sous-b::before,.au-sous-b::after{content:'';flex:1;height:1px;min-width:10px}
-.au-marque-h .au-sous::before,.au-sous-b::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.65))}
-.au-marque-h .au-sous::after,.au-sous-b::after{background:linear-gradient(90deg,rgba(212,175,55,.65),transparent)}
+.au-marque-h .au-sous i:last-child{margin-right:-.42em}
+.au-marque-h .au-sous::before,.au-marque-h .au-sous::after{content:'';flex:1;height:1px;min-width:10px}
+.au-marque-h .au-sous::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.65))}
+.au-marque-h .au-sous::after{background:linear-gradient(90deg,rgba(212,175,55,.65),transparent)}
 .au-marque-h .au-mot{letter-spacing:.14em;margin-right:-.14em}
-.au-mot-b{letter-spacing:.14em}
-#boot-overlay .au-nom-b{display:flex;flex-direction:column;align-items:stretch;width:max-content;max-width:100%;margin:0 auto}
-#boot-overlay .au-nom-b .au-mot-b{margin-right:-.14em}
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — la page (outils/compta/compta.js), au style d'Apple
    Choix de l'utilisateur (13 octobre 2026) : « pourquoi les accents sont en
@@ -29606,36 +29547,18 @@ html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-sh
   <option value="Tradeify"></option>
 </datalist>
 
-<!-- PRÉCHARGEUR — motion design et logo en verre liquide (outils/auth/auth.css et auth.js).
-     Affiché dès l'ouverture de la page ; il s'efface quand on sait s'il faut
+<!-- PRÉCHARGEUR — « Verre liquide » : une lentille de verre glisse sur le nom, monte, et le taureau y paraît
+     (outils/auth/auth.css et auth.js). Affiché dès l'ouverture de la page ; il s'efface quand on sait s'il faut
      montrer l'écran d'accès ou l'espace du trader (bootTerminer). -->
 <div class="boot-overlay au-boot active" id="boot-overlay" data-casse="non">
-  <div class="au-fond" aria-hidden="true"><i class="au-blob a"></i><i class="au-blob b"></i><i class="au-blob c"></i><div class="au-grille"></div></div>
-  <canvas class="au-braises" id="au-braises" aria-hidden="true"></canvas>
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-    <filter id="au-liquide" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.026" numOctaves="2" seed="7" result="bruit"/>
-      <feDisplacementMap id="au-liquide-d" in="SourceGraphic" in2="bruit" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-    </filter></defs></svg>
-  <div class="au-boot-c">
-    <div class="au-orbite">
-      <i class="au-rayons" aria-hidden="true"></i>
-      <i class="au-onde"></i><i class="au-onde o2"></i>
-      <svg class="au-anneau" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="au-or" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#D4AF37"/><stop offset="1" stop-color="#8A6614" stop-opacity="0"/></linearGradient></defs>
-        <circle class="au-anneau-f" cx="100" cy="100" r="94"/><circle class="au-anneau-p" cx="100" cy="100" r="94"/></svg>
-      <i class="au-l3-sol" aria-hidden="true"></i>
-      <div class="au-scene3d"><div class="au-l3" aria-hidden="true"><i class="au-l3-halo"></i><i class="au-l3-dos"></i><i class="au-l3-paroi" style="--z:-11.0px;--k:0.00"></i><i class="au-l3-paroi" style="--z:-9.5px;--k:0.07"></i><i class="au-l3-paroi" style="--z:-8.1px;--k:0.13"></i><i class="au-l3-paroi" style="--z:-6.6px;--k:0.20"></i><i class="au-l3-paroi" style="--z:-5.1px;--k:0.27"></i><i class="au-l3-paroi" style="--z:-3.7px;--k:0.33"></i><i class="au-l3-paroi" style="--z:-2.2px;--k:0.40"></i><i class="au-l3-paroi" style="--z:-0.7px;--k:0.47"></i><i class="au-l3-paroi" style="--z:0.7px;--k:0.53"></i><i class="au-l3-paroi" style="--z:2.2px;--k:0.60"></i><i class="au-l3-paroi" style="--z:3.7px;--k:0.67"></i><i class="au-l3-paroi" style="--z:5.1px;--k:0.73"></i><i class="au-l3-paroi" style="--z:6.6px;--k:0.80"></i><i class="au-l3-paroi" style="--z:8.1px;--k:0.87"></i><i class="au-l3-paroi" style="--z:9.5px;--k:0.93"></i><i class="au-l3-paroi" style="--z:11.0px;--k:1.00"></i><i class="au-l3-or"><b></b></i><i class="au-l3-face"></i><i class="au-l3-arete"></i><i class="au-l3-reflet"></i><i class="au-l3-eclat"></i></div></div>
-    </div>
-    <i class="au-trait" aria-hidden="true"></i>
-    <div class="au-nom-b">
-    <div class="au-mot au-mot-b" aria-label="Minotor"><b><span style="--i:0">M</span></b><b><span style="--i:1">I</span></b><b><span style="--i:2">N</span></b><b><span style="--i:3">O</span></b><b><span style="--i:4">T</span></b><b><span style="--i:5">O</span></b><b><span style="--i:6">R</span></b></div>
-    <div class="au-sous au-sous-b" aria-hidden="true"><span style="--i:0">T</span><span style="--i:1">R</span><span style="--i:2">A</span><span style="--i:3">D</span><span style="--i:4">I</span><span style="--i:5">N</span><span style="--i:6">G</span></div>
-    </div>
+  <div class="au-vl-sc">
+    <div class="au-vl-mot"><div class="au-vl-mq" role="img" aria-label="Minotor Trading"><div class="au-vl-mq-m"><span>M</span><span>I</span><span>N</span><span>O</span><span>T</span><span>O</span><span>R</span></div><div class="au-vl-mq-s"><i class="g"></i><b>TRADING</b><i class="d"></i></div></div></div>
+    <div class="au-vl-lx" aria-hidden="true"><div class="au-vl-ly"><div class="au-vl-lens">
+      <div class="au-vl-mx"><div class="au-vl-my"><div class="au-vl-mag"><div class="au-vl-mot"><div class="au-vl-mq"><div class="au-vl-mq-m"><span>M</span><span>I</span><span>N</span><span>O</span><span>T</span><span>O</span><span>R</span></div><div class="au-vl-mq-s"><i class="g"></i><b>TRADING</b><i class="d"></i></div></div></div></div></div></div>
+      <i class="au-vl-logo"></i>
+    </div></div></div>
   </div>
-  <div class="au-bas-b" aria-hidden="true">
-    <div class="au-etat" id="au-etat" role="status">Connexion sécurisée…</div>
-  </div>
-  <i class="au-ligne" aria-hidden="true"><i id="au-ligne"></i></i>
+  <div class="au-vl-sr" id="au-etat" role="status">Chargement de ton espace…</div>
 </div>
 <script>/* Le logo en verre liquide : l'alpha du logo (#jd-seal) sert de masque, dès le premier affichage. */
 (function(){var i=document.querySelector('#jd-seal image');if(i)document.documentElement.style.setProperty('--au-logo','url("'+i.getAttribute('href')+'")')})();</script>
@@ -56217,134 +56140,50 @@ function notifAnnoncesBascule(b){
     }
   },1000);
 })();
-
 /* ═══ MINOTOR — L'ÉCRAN D'ACCÈS ET LE PRÉCHARGEUR ═══
-   Le préchargeur (#boot-overlay) est affiché dès l'ouverture de la page. Une seule
-   boucle (requestAnimationFrame) le fait vivre : braises d'or sur un canvas,
-   déformation liquide du logo à son arrivée (filtre SVG #au-liquide), rotation 3D
-   au repos (--rx, --ry, --ty, reflet --au-balaye), chargement --au-p (ligne,
-   or en fusion dans le logo). bootTerminer(fn) le fait sortir quand on sait
-   quoi montrer : l'intro se joue en entier (2,4 s au moins), le chargement file à
-   100 %, puis éclair, onde, éclat, le logo plonge et le site arrive en fondu (fn
-   est appelé à cet instant : c'est là que l'écran d'accès apparaît). Aucun son. */
-var auBoot={t0:performance.now(),fin:false,tm:0,t1:0,t2:0,t3:0,p:0,raf:0,sortie:false,apres:null,px:0,py:0,eclat:false,cv:null,cx:null,P:[],W:0,H:0,ox:0,oy:0,dpr:1,der:0};
-var AU_MSGS=['Connexion sécurisée…','Chargement de ton espace…','Synchronisation de tes comptes…','Mise à jour des prix des prop firms…','Presque prêt…'];
+   Le préchargeur (#boot-overlay, « Verre liquide ») est affiché dès l'ouverture de la page : une lentille de verre
+   glisse sur le nom, monte, et le taureau y paraît (auth.css : tout en CSS, rien à faire image par image).
+   bootTerminer(fn) le fait sortir quand on sait quoi montrer : l'intro se joue en entier (1,7 s au moins, 0,2 s en
+   mouvement réduit), puis la lentille s'ouvre, le fond s'efface et le site arrive (fn est appelé à cet instant :
+   c'est là que l'écran d'accès apparaît). runBootSequence() le relance (connexion depuis l'écran d'accès). Aucun son. */
+var auBoot={t0:performance.now(),fin:false,tf:0,t2:0,t3:0,sortie:false,apres:null};
+var AU_MIN=1700,AU_MIN_CALME=200;
 function auCalme(){return document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
-function auMessages(){
-  var e=document.getElementById('au-etat');if(!e)return;
-  var i=0;e.textContent=AU_MSGS[0];clearInterval(auBoot.tm);
-  auBoot.tm=setInterval(function(){
-    if(i>=AU_MSGS.length-1)return;
-    i++;e.classList.remove('au-msg');void e.offsetWidth;e.textContent=AU_MSGS[i];e.classList.add('au-msg');
-  },1150);
-}
-/* ── Les braises ── */
-function auToile(){
-  var c=auBoot.cv||(auBoot.cv=document.getElementById('au-braises'));if(!c)return false;
-  var o=document.getElementById('boot-overlay'),r=o.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
-  if(r.width!==auBoot.W||r.height!==auBoot.H||d!==auBoot.dpr){auBoot.W=r.width;auBoot.H=r.height;auBoot.dpr=d;c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
-  var or=o.querySelector('.au-orbite');if(or){var q=or.getBoundingClientRect();if(q.width){auBoot.ox=q.left+q.width/2-r.left;auBoot.oy=q.top+q.height/2-r.top}}
-  auBoot.cx=auBoot.cx||c.getContext('2d');return !!auBoot.cx;
-}
-function auHasard(a,b){return a+Math.random()*(b-a)}
-// Convergence : en spirale depuis le bord, accélérant vers le logo.
-function auConverge(n){var R=Math.min(auBoot.W,auBoot.H);for(var k=0;k<n;k++){var a=auHasard(0,6.283),r=R*auHasard(.32,.7);auBoot.P.push({m:'c',a:a,r:r,vr:-auHasard(.9,2),va:auHasard(.006,.014)*(Math.random()<.5?-1:1),s:auHasard(.7,2),al:auHasard(.35,.95),x:auBoot.ox+Math.cos(a)*r,y:auBoot.oy+Math.sin(a)*r})}}
-// Éclat : depuis le logo, vers l'extérieur, freiné.
-function auEclat(n,v1,v2){for(var k=0;k<n;k++){var a=auHasard(0,6.283),v=auHasard(v1,v2);auBoot.P.push({m:'e',x:auBoot.ox+Math.cos(a)*auHasard(20,60),y:auBoot.oy+Math.sin(a)*auHasard(20,60),vx:Math.cos(a)*v,vy:Math.sin(a)*v,v:0,vie:0,max:auHasard(45,95),s:auHasard(.8,2.4),al:auHasard(.5,1)})}}
-// Braises : autour du logo, elles montent en scintillant.
-function auBraise(){var a=auHasard(0,6.283),r=auHasard(80,190);auBoot.P.push({m:'b',x:auBoot.ox+Math.cos(a)*r,y:auBoot.oy+Math.sin(a)*r*.7,vx:auHasard(-.15,.15),vy:-auHasard(.15,.55),vie:0,max:auHasard(140,260),s:auHasard(.5,1.5),al:auHasard(.3,.8),ph:auHasard(0,6.283)})}
-function auDessine(dt){
-  var c=auBoot.cx;if(!c)return;var d=auBoot.dpr;
-  c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,auBoot.W,auBoot.H);c.globalCompositeOperation='lighter';c.lineCap='round';
-  var L=auBoot.P,garde=[];
-  for(var k=0;k<L.length;k++){
-    var p=L[k],a=1;p.px=p.x;p.py=p.y;
-    if(p.m==='c'){p.vr*=Math.pow(1.03,dt);p.r+=p.vr*dt;p.a+=p.va*dt*(260/Math.max(60,p.r));p.x=auBoot.ox+Math.cos(p.a)*p.r;p.y=auBoot.oy+Math.sin(p.a)*p.r;
-      if(p.r<46)continue;a=Math.min(1,(p.r-46)/90)}
-    else if(p.m==='e'){p.vx*=Math.pow(.955,dt);p.vy*=Math.pow(.955,dt);p.vy+=.02*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vie+=dt;if(p.vie>p.max)continue;a=1-p.vie/p.max}
-    else{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vie+=dt;if(p.vie>p.max)continue;a=Math.sin(Math.PI*p.vie/p.max)*(.6+.4*Math.sin(p.ph+p.vie*.15))}
-    garde.push(p);
-    var al=Math.max(0,a*p.al);
-    c.strokeStyle='rgba(243,214,128,'+al.toFixed(3)+')';c.lineWidth=p.s;
-    // Une traînée de 34 px au plus, même quand les images se font rares.
-    var dx=p.x-p.px,dy=p.y-p.py,lg=Math.hypot(dx,dy),k2=lg>34?34/lg:1;
-    c.beginPath();c.moveTo(p.x-dx*k2,p.y-dy*k2);c.lineTo(p.x+.01,p.y+.01);c.stroke();
-    if(p.s>1.6){c.fillStyle='rgba(255,246,214,'+(al*.5).toFixed(3)+')';c.beginPath();c.arc(p.x,p.y,p.s*1.6,0,6.283);c.fill()}
-  }
-  auBoot.P=garde;
-}
-/* ── La boucle ── */
-function auBoucle(now){
-  var o=document.getElementById('boot-overlay');
-  if(!o||!o.classList.contains('active')||o.classList.contains('hidden')){auBoot.raf=0;return}
-  var t=(now-auBoot.t0)/1000, dt=Math.min(8,auBoot.der?(now-auBoot.der)/16.67:1);auBoot.der=now;
+function auEtat(t){var e=document.getElementById('au-etat');if(e)e.textContent=t}
+function auSortie(){
+  var o=document.getElementById('boot-overlay');if(!o||auBoot.sortie)return;
+  auBoot.sortie=true;auEtat('Bienvenue');
   var calme=auCalme();
-  // Le chargement : il avance seul vers 92 %, file à 100 % quand on sait quoi montrer.
-  var cible=auBoot.fin?1:Math.min(.92,1-Math.exp(-t/1.6));
-  auBoot.p+=(cible-auBoot.p)*Math.min(1,(auBoot.fin?.12:.05)*dt);
-  if(auBoot.fin&&cible-auBoot.p<.004)auBoot.p=1;
-  o.style.setProperty('--au-p',auBoot.p.toFixed(4));
-  if(!calme){
-    // La forge : le verre arrive liquide et se fige.
-    var dm=document.getElementById('au-liquide-d');
-    if(t<1.9){o.classList.add('au-forge');if(dm){var f=Math.max(0,Math.min(1,(t-.3)/1.4));dm.setAttribute('scale',(64*Math.pow(1-f,2.2)).toFixed(2))}}
-    else if(o.classList.contains('au-forge')){o.classList.remove('au-forge')}
-    // Le logo vit : rotation lente, flottement, la souris l'incline ; le reflet suit.
-    if(t>1.82){
-      o.classList.add('au-vivant');
-      var u=t-1.82, mont=Math.min(1,u/1.2), e=mont*mont*(3-2*mont);
-      // Assez d'angle pour que l'épaisseur du verre se voie.
-      var ry=(Math.sin(u*.8)*30+auBoot.px*18)*e, rx=(Math.sin(u*1.2+.6)*10-auBoot.py*12)*e, ty=Math.sin(u*1.6)*5*e;
-      var sc=o.querySelector('.au-scene3d');if(sc){sc.style.setProperty('--ry',ry.toFixed(2)+'deg');sc.style.setProperty('--rx',rx.toFixed(2)+'deg');sc.style.setProperty('--ty',ty.toFixed(2)+'px')}
-      o.style.setProperty('--au-balaye',(50-ry*1.8).toFixed(1)+'%');o.style.setProperty('--au-ryn',ry.toFixed(2));o.style.setProperty('--au-tyn',ty.toFixed(2));
-    }
-    // Les braises
-    if(auToile()){
-      if(t>.1&&t<1.25)auConverge(Math.min(12,Math.round(4*dt)));
-      if(t>1.45&&!auBoot.eclat){auBoot.eclat=true;auEclat(70,4,11)}
-      if(t>1.9&&auBoot.P.length<70&&Math.random()<.35*dt)auBraise();
-      auDessine(dt);
-    }
-  }
-  // La sortie : l'intro jouée en entier et le chargement à 100 %.
-  if(auBoot.fin&&!auBoot.sortie&&auBoot.p>=1&&t>=2.4)auSortie(o,calme);
-  auBoot.raf=requestAnimationFrame(auBoucle);
-}
-function auSortie(o,calme){
-  auBoot.sortie=true;clearInterval(auBoot.tm);
-  var e=document.getElementById('au-etat');if(e){e.classList.remove('au-msg');void e.offsetWidth;e.textContent='Bienvenue';e.classList.add('au-msg')}
-  if(!calme&&auToile())auEclat(150,6,17);
   o.classList.add('au-sort');
   if(typeof auBoot.apres==='function'){try{auBoot.apres()}catch(x){}auBoot.apres=null}
   document.body.classList.add('au-arrivee');
-  auBoot.t2=setTimeout(function(){o.classList.add('hidden');o.classList.remove('active','au-sort','au-vivant','au-forge')},1250);
-  auBoot.t3=setTimeout(function(){document.body.classList.remove('au-arrivee')},2100);
+  auBoot.t2=setTimeout(function(){o.classList.add('hidden');o.classList.remove('active','au-sort')},calme?400:900);
+  auBoot.t3=setTimeout(function(){document.body.classList.remove('au-arrivee')},calme?450:1000);
 }
 function runBootSequence(){
   var o=document.getElementById('boot-overlay');if(!o)return;
   // Une fin encore en attente (écran d'accès montré juste avant) ne doit pas l'effacer.
-  clearTimeout(auBoot.t1);clearTimeout(auBoot.t2);clearTimeout(auBoot.t3);
+  clearTimeout(auBoot.tf);clearTimeout(auBoot.t2);clearTimeout(auBoot.t3);
   auBoot.fin=false;auBoot.apres=null;
-  // Reparti (connexion depuis l'écran d'accès) : on rejoue l'intro depuis le début.
+  // Reparti (connexion depuis l'écran d'accès) : on rejoue l'intro depuis le début (un élément qui réapparaît
+  // rejoue ses animations).
   if(o.classList.contains('hidden')||!o.classList.contains('active')||auBoot.sortie){
-    o.classList.remove('active','hidden','au-sort','au-vivant','au-forge');void o.offsetWidth;o.classList.add('active');
-    auBoot.t0=performance.now();auBoot.p=0;auBoot.P=[];auBoot.eclat=false;auBoot.der=0;
+    document.body.classList.remove('au-arrivee');
+    o.classList.remove('active','hidden','au-sort');void o.offsetWidth;o.classList.add('active');
+    auBoot.t0=performance.now();
   }
   auBoot.sortie=false;
-  auMessages();
-  if(!auBoot.raf)auBoot.raf=requestAnimationFrame(auBoucle);
+  auEtat('Chargement de ton espace…');
 }
 function bootTerminer(apres){
   var o=document.getElementById('boot-overlay');
-  if(!o||!o.classList.contains('active')||o.classList.contains('hidden')){if(typeof apres==='function')apres();return}
+  if(!o||!o.classList.contains('active')||o.classList.contains('hidden')||auBoot.sortie){if(typeof apres==='function')apres();return}
   if(typeof apres==='function'){var a0=auBoot.apres;auBoot.apres=a0?function(){a0();apres()}:apres}
   if(auBoot.fin)return;
   auBoot.fin=true;
-  if(!auBoot.raf)auBoot.raf=requestAnimationFrame(auBoucle);
+  var reste=(auCalme()?AU_MIN_CALME:AU_MIN)-(performance.now()-auBoot.t0);
+  auBoot.tf=setTimeout(auSortie,Math.max(0,reste));
 }
-document.addEventListener('pointermove',function(e){auBoot.px=e.clientX/innerWidth-.5;auBoot.py=e.clientY/innerHeight-.5},{passive:true});
-auMessages();
-auBoot.raf=requestAnimationFrame(auBoucle);
 // Filet : Firebase injoignable, le préchargeur ne retient personne.
 setTimeout(function(){
   if(auBoot.fin)return;

@@ -42,7 +42,7 @@ par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chance
 passer, durée probable, stop du jour conseillé), compte à rebours de jours,
 sections « Ce que ton historique en dit » et « Le catalogue » de la page
 Propfirms (les prix viennent du comparateur), le multivers, la constellation, le mur
-des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil, le bouton « Équation du risque » à côté de la bascule de phase de Mes comptes (`.phase-rit`, 15 octobre 2026).
+des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil, le bouton « Équation du risque » à côté de la bascule de phase de Mes comptes (`.phase-rit`, 15 octobre 2026), le préchargeur d'autrefois (braises d'or, taureau de verre en 3D, ondes, rayons, messages et ligne de chargement ; remplacé par « Verre liquide », 15 octobre 2026).
 
 ### Préférences de contenu
 
@@ -904,31 +904,35 @@ dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre 
 Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
 d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
 **sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
-PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-sous-b` dans `.au-nom-b`). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (MINOTOR blanc que balaie un reflet d'or, `.au-mot-b`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.hud-subtitle`, `.au-sous`, `.au-vl-mq-s` du préchargeur). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (le nom sous la lentille de verre, `.au-vl-mq`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). Sur mobile la barre ne garde que MINOTOR.
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
 `auth.css` et `auth.js`, injectés par `python3 outils/comparateur/injecte.py`.
-**Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : une intro en motion
-design pilotée par une seule boucle `auBoucle` (requestAnimationFrame) — braises d'or
-sur canvas (`#au-braises` : convergence en spirale, éclats, braises qui montent),
-taureau en **verre 3D** (`.au-l3` : le logo empilé en tranches le long de Z sur
-24 px — dos translucide, 16 parois creuses dont seule l'arête est éclairée, or en
-fusion au cœur, face givrée dont la lumière suit la rotation `--au-ryn`, liseré,
-reflet, halo loin derrière, ombre au sol `.au-l3-sol`) qui surgit en 3D
-(`.au-scene3d`, sans filtre ni opacité < 1 au repos : ils aplatiraient la 3D), déformé
-par un filtre SVG (`#au-liquide`, `feDisplacementMap`, sur les tranches visibles) qui
-se fige ; l'or monte aux deux tiers avec le chargement (`--au-p`) et remplit tout à la sortie, ondes de choc, trait de lumière,
-rayons qui tournent, lettres de MINOTOR qui montent de leur fente puis balayées d'or,
-message et fine ligne de chargement en bas (pas de compteur en pourcentage, choix de
-l'utilisateur) ; au repos le logo tourne doucement (et suit la
-souris), le reflet suit sa rotation. L'alpha du logo `#jd-seal` sert de masque
-(`--au-logo`, posé par un petit script juste après le préchargeur).
-`runBootSequence` le (re)lance ; `bootTerminer(fn)` déclenche la sortie quand l'intro
-a joué (2,4 s au moins) et que le chargement a filé à 100 % : éclair, onde, éclat,
-le logo plonge, et le site arrive en fondu (`body.au-arrivee` : barre, menu, vue ;
-opacité et glissement seulement) ; `fn` est appelé à cet instant (l'écran d'accès
-apparaît alors). Filet à 12 s. Aucun son. Mouvement réduit : un fondu.
+**Préchargeur** (`#boot-overlay.au-boot`, actif dès l'ouverture) : **« Verre liquide »**, la proposition C (choix de
+l'utilisateur parmi cinq, 15 octobre 2026 : « je suis pas fan de l'animation, on peut faire beaucoup mieux et dans le style
+d'Apple » puis « j'aime beaucoup le C » ; planche des cinq : l'artefact AGUsBJkczfo1VxdNoBym5U). Sur un fond noir franc, le nom
+(`.au-vl-mq` : MINOTOR blanc, TRADING en or entre deux filets d'or, police d'Apple) sort du flou ; **une lentille de verre**
+(`.au-vl-lens`, 140 px : reflet en haut, épaisseur sombre en bas, filet clair) paraît sur le M et le I, **glisse en grossissant
+le nom** (dedans, la même scène grossie 1,34 fois, `.au-vl-mag`), puis **monte au-dessus** avec un léger rebond, et **le
+taureau** (`--au-logo` en image) y paraît ; tant que le site se charge, **un filet de lumière fait le tour de l'arête** (un
+tour en 7 s). Repères : nom à 0,04 s, lentille à 0,16 s, glissé de 0,24 à 1,08 s, montée de 1,02 à 1,6 s, taureau à 1,06 s.
+**Rien d'autre que transform, opacity et filter ne bouge** (le navigateur joue tout hors du fil principal : l'intro reste
+fluide pendant que la page de plusieurs Mo se charge) : la lentille vient de la gauche par deux enveloppes (`.au-vl-lx`
+glisse, `.au-vl-ly` monte, chacune son rythme) et la scène grossie recule d'autant (`.au-vl-mx` / `.au-vl-my`, 1,34 fois le
+chemin, même rythme) ; l'arête tourne en `rotate` — **jamais de propriété personnalisée animée** (un `@property` global
+comme `--cx` casserait les autres modules), ni boucle image par image (plus de canvas ni de braises). Plus de message ni
+de ligne de chargement : `#au-etat` (`role=status`) ne parle qu'au lecteur d'écran (« Chargement de ton espace… », puis
+« Bienvenue »). `runBootSequence` le (re)lance (un élément qui réapparaît rejoue ses animations) ; `bootTerminer(fn)`
+déclenche la sortie quand l'intro a joué (`AU_MIN` 1,7 s ; 0,2 s en mouvement réduit) : la lentille s'ouvre et se floute
+(0,64 s), le nom s'efface (0,42 s), le fond noir s'efface de 0,22 à 0,84 s pendant que la vue se pose (`body.au-arrivee` :
+`.view.active` de 0,985 à 1) ; `fn` est appelé à cet instant (l'écran d'accès apparaît alors) ; une fin demandée pendant
+la sortie appelle `fn` tout de suite. Rangé (`hidden`) 0,9 s après. Filet à 12 s. Aucun son. Mouvement réduit : la lentille
+posée avec le taureau, un fondu à l'arrivée et au départ. L'espacement des lettres du nom est déclaré aussi dans `v2.css`
+(`.au-vl-mq-m` et ses lettres, `.au-vl-mq-s` et son `b`), sinon la couche `v2zero` l'effacerait. Le préfixe `au-v-` est
+pris par la vitrine de l'écran d'accès : celui du préchargeur est `au-vl-`.
+L'alpha du logo `#jd-seal` sert de masque à l'écran d'accès, à la barre et au mode boss (`--au-logo`, posé par un petit
+script juste après le préchargeur).
 `base.mjs` attend que le préchargeur ait fini avant de rendre la page aux tests.
 **Écran d'accès** (`#login-overlay.au-acces`, `data-tab`) : à gauche la marque
 (accroche avec « prop firms » en or ; vitrine `#au-vitrine` : carte de compte en verre
@@ -2998,7 +3002,7 @@ node accueil.mjs          # accueil : bandeau intact, plus de bandeau arc-en-cie
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
 node synchro.mjs 1440 900 # plusieurs onglets ou appareils : ce qu'écrit l'autre appareil arrive ici (séance, compte cramé), un onglet en retard n'efface plus rien (notification limitée à son champ, transaction qui relit et fusionne), le même compte des deux côtés, transaction rejouée, l'écho ignoré, la fiche ouverte (jamais pendant une saisie), refus dits une fois, relance hors ligne, écriture simple sans le SDK (et 390 844)
 node barre.mjs           # menu du compte et notifications au style d'Apple : pastille rouge, bulle sur le côté (photo et taureau en badge ; retenue au survol, partie après 6 s, croix, clic qui mène), annonces économiques sur un agenda simulé (un quart d'heure avant, jour d'annonces, seulement les américaines fortes), centre en cartes, croix d'une carte, interrupteur de Mon profil ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844 : les bulles sous la barre, sur toute la largeur)
-node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
+node acces.mjs           # écran d'accès et préchargeur « Verre liquide » (affiché, état dit au lecteur d'écran, seuls transform / opacity / filter animés, lentille au-dessus du nom, sortie jamais avant 1,7 s, écran d'accès à la sortie, tout rangé, fin tardive, mouvement réduit), Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
 node admin.mjs           # admin : la vue d'ensemble par thèmes (depuis minuit, à traiter, le parcours cumulé — un clic sur une étape filtre les membres arrêtés avant —, le retour par semaine d'inscription, l'activité, l'argent, le fil, les classements), Membres (colonne Séance, filtres, et le dossier : parcours, fonctions, présence 13 semaines, profil, argent, données), Usage (pages, fonctions, profil, arrivée, appareils, santé des données et sa pastille), Prop firms (coût d'un financé, membres d'une firme), Communauté (engagement, posts qui marchent, plus suivis), Comparateur (ordre, de la visite au site, l'éditeur d'une firme) ; les compteurs anonymes (un membre : visite, appareil, heure, chaque page une fois, en une écriture, Mon profil ouvert par son enveloppe compté aussi ; un admin jamais) ; le style d'Apple à chaque onglet : plus d'or hors de l'action principale, aucune animation en boucle, rien hors de l'écran (et 1280 800, 390 844, 360 740)
