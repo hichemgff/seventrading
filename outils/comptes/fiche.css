@@ -30,6 +30,11 @@ html.v2 #modal-hero.cpt-fh{--cs:#30D158;
   position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:18px;margin:0!important;padding:20px 24px 24px!important;
   border-radius:26px 26px 0 0!important;background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile)!important;
   border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;border-bottom:0!important;box-shadow:var(--lg-arete)!important;color:#EDEDF0;font-family:Geist,Inter,system-ui,sans-serif}
+/* L'épuration a retiré la bande des chiffres qui fermait le pupitre par en bas : il redevient une plaque entière (ses coins
+   et son filet du bas ; remarque de l'utilisateur, 15 octobre 2026 : « pourquoi c'est pas arrondi en bas »). Soudé à la
+   bande seulement si elle est encore là (l'ancien ordre, sans le module de la fiche). */
+html.v2 #modal-hero.cpt-fh{border-radius:26px!important;border-bottom:1px solid var(--lg-filet,rgba(255,255,255,.09))!important}
+html.v2 #modal-hero.cpt-fh:has(+#modal-kpi:not(.cpd-cache)){border-radius:26px 26px 0 0!important;border-bottom:0!important}
 html.v2 #modal-hero.cpt-fh.t-neg{--cs:#FF453A}
 html.v2 #modal-hero.cpt-fh.t-nul{--cs:#FF9F43}
 html.v2 #modal-hero.cpt-fh.t-off{--cs:#8E8E93}
@@ -236,7 +241,8 @@ html.v2 #account-page-host #modal-days .day-card.cpt-eclaire{animation:cpt-eclai
   html.v2 #modal-kpi.cpt-fk .kpi.kpi:nth-child(n+4){border-top:1px solid rgba(255,255,255,.08)!important}
 }
 @media (max-width:640px){
-  html.v2 #modal-hero.cpt-fh{padding:16px 16px 20px!important;border-radius:22px 22px 0 0!important}
+  html.v2 #modal-hero.cpt-fh{padding:16px 16px 20px!important;border-radius:22px!important}
+  html.v2 #modal-hero.cpt-fh:has(+#modal-kpi:not(.cpd-cache)){border-radius:22px 22px 0 0!important}
   .cpt-fh-corps{grid-template-columns:1fr;gap:18px;justify-items:stretch}
   .cpt-fh-g{margin:0 auto;width:190px;height:190px}
   .cpt-fh-g .cpt-md.xl{--md-w:190px}

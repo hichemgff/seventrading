@@ -139,17 +139,24 @@ ok(ci.ordre.every((d,i,t)=>!i||t[i-1]<=d),'… à sa place dans l’ordre des da
 await p.evaluate(()=>window.scrollTo(0,0));await pause(200);
 await p.click('#modal-hero .sj-cta:visible');await pause(400);
 await p.click('#sj [data-mode=main]');await pause(150);
-await p.click('#sj [data-jour="2026-10-09"]');await pause(200);
+// (la séance du 9 : sa tuile tant qu'elle est parmi les quatre derniers jours de bourse, sinon « Une autre date »)
+if(await p.locator('#sj [data-jour="2026-10-09"]').count())await p.click('#sj [data-jour="2026-10-09"]');
+else await p.evaluate(()=>{const i=document.getElementById('sj-date');i.value='2026-10-09';i.dispatchEvent(new Event('change',{bubbles:true}))});
+await pause(200);
 s=await sheet();ok(s&&s.relève&&/2 trades du relevé/.test(s.deja),'la séance d’un relevé : « calculé depuis ton relevé » ('+(s&&s.deja.trim())+')');
 await p.click('#sj [data-score="9"]');await p.click('#sj [data-a=ok]');await pause(700);
 const rel=await p.evaluate(()=>{const d=getUserData().accounts[currentAccount].challenge.days.find(x=>String(x.date).slice(0,10)==='2026-10-09');return {pl:d.pl,sc:d.score}});
 ok(rel.pl===ci.pl&&rel.sc===9,'… sa note est posée, son P&L ne bouge pas ('+JSON.stringify(rel)+')');
 
-// ── 7. « + Séance » du titre ouvre la feuille (plus de ligne vide) ; la barre collante la porte aussi ──
+// ── 7. La première ligne du journal, « Saisir une séance », ouvre la feuille (plus de ligne vide) ; la barre collante la porte aussi ──
 const n0=(await jours()).length;
 await p.evaluate(()=>document.getElementById('cpd-t-seances').scrollIntoView({block:'center'}));await pause(300);
-await p.click('.fc-add-day');await pause(400);
-ok(!!(await sheet())&&(await jours()).length===n0,'« + Séance » ouvre la feuille, sans ajouter de ligne vide');
+const lg=await p.evaluate(()=>{const h=document.getElementById('modal-days'),a=h.querySelector(':scope>.sj-ajout'),r=a&&a.getBoundingClientRect();
+  return {premiere:!!a&&h.firstElementChild===a,txt:a?a.querySelector('b').textContent:'',h:r?Math.round(r.height):0,pastille:getComputedStyle(document.querySelector('#cpd-t-seances .fc-add-day')).display}});
+ok(lg.premiere&&lg.txt==='Saisir une séance'&&lg.h>=44,'le journal commence par « Saisir une séance » '+JSON.stringify(lg));
+ok(lg.pastille==='none','… et la petite pastille « + Séance » du titre n’est plus là (elle redirait la même chose)');
+await p.click('#modal-days>.sj-ajout');await pause(400);
+ok(!!(await sheet())&&(await jours()).length===n0,'« Saisir une séance » ouvre la feuille, sans ajouter de ligne vide');
 await p.keyboard.press('Escape');await pause(300);
 await p.evaluate(()=>window.scrollTo({top:2200,behavior:'instant'}));await pause(600);
 const plus=await p.evaluate(()=>{const b=document.querySelector('.cpd-nav .cpd-nav-plus');const cs=b&&getComputedStyle(b);const r=b&&b.getBoundingClientRect();
@@ -173,8 +180,23 @@ s=await sheet();ok(s&&s.lien==='Ouvrir le groupe'&&/Mes deux Apex/.test(await p.
 await p.click('#sj [data-a=groupe]');await pause(700);
 ok(await p.evaluate(()=>currentView==='lien'||!!document.querySelector('#view-lien.active,#view-lien:not([style*="none"])')),'« Ouvrir le groupe » ouvre la page du groupe');
 
+// ── 8 bis. Un compte validé ou cramé garde « Saisir ma séance » (on y saisit la séance qui l'a validé ou cramé) ──
+const fins=await p.evaluate(()=>{const A=getUserData().accounts,K=Object.keys(A);return {passe:K.find(k=>A[k].phase==='challenge'&&A[k].state==='passed'),crame:K.find(k=>A[k].state==='blown')}});
+for(const [quoi,k] of Object.entries(fins)){
+  if(!k){ok(false,'un compte '+quoi+' dans les données');continue}
+  await p.evaluate(k=>{try{closeAccountPage()}catch(_){};const a=getUserData().accounts[k];openPhase(a.phase==='funded'?'funded':'challenge');openAccountPage(k);window.scrollTo(0,0)},k);await pause(900);
+  const b=await p.evaluate(()=>{const v=[...document.querySelectorAll('#modal-hero .sj-cta')].filter(e=>e.offsetParent);const h=getComputedStyle(document.getElementById('modal-hero'));
+    return {n:v.length,txt:v[0]&&v[0].textContent.trim(),rond:h.borderBottomLeftRadius,filet:h.borderBottomWidth}});
+  ok(b.n===1&&b.txt==='Saisir ma séance','compte '+quoi+' : « Saisir ma séance » dans le pupitre ('+JSON.stringify(b)+')');
+  ok(parseFloat(b.rond)>=20&&b.filet==='1px','… et le pupitre est arrondi en bas, avec son filet ('+b.rond+', '+b.filet+')');
+  await p.click('#modal-hero .sj-cta:visible');await pause(400);
+  ok(!!(await sheet()),'… qui ouvre la feuille');
+  await p.keyboard.press('Escape');await pause(300);
+}
+
 // ── 9. Le journal vide dit quoi faire ──
 await fiche(C.neuf);
+ok(!(await p.evaluate(()=>!!document.querySelector('#modal-days>.sj-ajout'))),'journal vide : pas de ligne « Saisir une séance » (ses deux boutons le disent)');
 const vide=await p.evaluate(()=>{const v=document.querySelector('#modal-days .fc-vide .sj-vide');return v?{t:v.querySelector('b').textContent,b:[...v.querySelectorAll('button')].map(x=>x.textContent.trim())}:null});
 ok(vide&&vide.t==='Ta première séance'&&vide.b.join('|')==='Importer mon relevé|Saisir à la main','journal vide : '+JSON.stringify(vide));
 await p.evaluate(()=>document.querySelector('#modal-days .fc-vide').scrollIntoView({block:'center'}));await pause(300);

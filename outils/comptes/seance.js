@@ -458,4 +458,23 @@ function sjSeancesBrancher(){
       +'<button type="button" class="sj-verre" onclick="sjOuvrir(\'main\')">'+sjSF('square_pencil','fiche')+'<span>Saisir à la main</span></button></div>'
       +'</div>';
   }
+  // Une vraie ligne en tête du journal, là où la séance nouvelle va s'afficher (la plus récente en haut) — remarque de
+  // l'utilisateur, 15 octobre 2026 : « le bouton séance n'est pas forcément visible, on pourrait mieux faire ». Elle
+  // remplace la petite pastille « + Séance » du titre (cachée en v2, seance.css) ; le journal vide garde ses deux boutons.
+  var h=document.getElementById('modal-days');
+  if(h){
+    var row=h.querySelector(':scope>.sj-ajout');
+    if(!h.querySelector(':scope>.day-card')){if(row)row.remove()}
+    else{
+      if(!row){
+        row=document.createElement('button');row.type='button';row.className='sj-ajout';
+        row.setAttribute('aria-haspopup','dialog');row.setAttribute('data-casse','non');row.setAttribute('data-carre','');
+        row.innerHTML='<span class="sj-ajout-i" aria-hidden="true">'+sjSF('plus','plus')+'</span>'
+          +'<span class="sj-ajout-t"><b>Saisir une séance</b><em>Importe ton relevé Tradovate, ou saisis ton résultat à la main</em></span>'
+          +'<span class="sj-ajout-ch" aria-hidden="true">'+sjSF('chevron_right','fleche')+'</span>';
+        row.onclick=function(e){e.preventDefault();sjOuvrir()};
+      }
+      if(h.firstElementChild!==row)h.insertBefore(row,h.firstElementChild);
+    }
+  }
 }

@@ -66,8 +66,8 @@ await p.screenshot({path:S+'shots/seances_fiche_'+W+'.png'});
 await p.evaluate(n=>{closeAccountPage();openAccountPage(n)},neuf.n);
 await p.waitForTimeout(500);
 ok(await p.evaluate(()=>!!document.querySelector('#modal-days .fc-vide')),'fiche sans séance : message');
-await p.click('.fc-add-day');await p.waitForTimeout(400);
-ok(await p.evaluate(()=>!!document.getElementById('sj')&&!document.querySelectorAll('#modal-days .day-card').length),'« + Séance » ouvre la feuille de saisie (pas de ligne vide)');
+await p.click('#modal-hero .sj-cta:visible');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!!document.getElementById('sj')&&!document.querySelectorAll('#modal-days .day-card').length),'« Saisir ma séance » ouvre la feuille de saisie (pas de ligne vide)');
 await p.click('#sj [data-mode=main]');await p.click('#sj [data-res=validated]');await p.fill('#sj-montant','150');await p.click('#sj [data-a=ok]');await p.waitForTimeout(600);
 ok(await p.evaluate(()=>document.querySelectorAll('#modal-days .day-card').length===1),'la séance saisie dans la feuille arrive dans le journal');
 // Aucun identifiant interne (ACC-01-C) affiché : le compte sans nom en reçoit un

@@ -65,8 +65,10 @@ function cptFaitHTML(lab,val,sub,cls){
 }
 /* L'action principale d'un compte en cours : saisir la séance du jour (la feuille de seance.js). Demande d'un client :
    il cherchait où rentrer ses trades et devait descendre tout en bas de la fiche. */
+// L'action principale de la fiche, quel que soit l'état du compte (remarque de l'utilisateur, 15 octobre 2026 : un challenge
+// validé ou un compte cramé n'avait plus le bouton ; on y saisit encore la séance qui l'a validé ou cramé).
 function cptSaisirHTML(E,cls){
-  if(E.st!=='active'||typeof sjOuvrir!=='function')return '';
+  if(typeof sjOuvrir!=='function')return '';
   return '<button type="button" class="sj-cta'+cls+'" aria-haspopup="dialog" onclick="event.stopPropagation();sjOuvrir()">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
 }
 function cptFicheHeroHTML(E){
