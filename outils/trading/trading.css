@@ -218,24 +218,32 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 /* Attraper : le titre et la poignée ; poser : l'ombre (à la couleur du bloc) montre la place ; le coin et les bords redimensionnent. */
 .mt-plan:not(.pile) .mt-b-h{cursor:grab;touch-action:none}
 #mt.verrou .mt-plan .mt-b-h{cursor:auto;touch-action:auto}
-.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:3;top:4px;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:999px;cursor:grab;touch-action:none;
+.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:4;top:4px;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:999px;cursor:grab;touch-action:none;
   display:grid;place-items:center;opacity:0;transition:opacity .2s}
 .mt-poignee::before{content:'';width:30px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));transition:background .2s,width .2s}
 .mt-b:hover>.mt-poignee,.mt-poignee:focus-visible,#mt.edition .mt-poignee{opacity:1}
 .mt-poignee:hover::before,.mt-poignee:focus-visible::before{background:var(--mt-c);width:40px}
 .mt-poignee:focus-visible{outline:2px solid var(--mt-ct);outline-offset:1px}
+/* Les quatre bords et les quatre coins redimensionnent (le haut : une bande fine au-dessus du titre, que la poignée de
+   déplacement garde en son milieu). */
 .mt-rz{position:absolute;z-index:3;touch-action:none}
 .mt-rz.e{top:28px;bottom:28px;right:0;width:9px;cursor:ew-resize}
+.mt-rz.w{top:28px;bottom:28px;left:0;width:9px;cursor:ew-resize}
 .mt-rz.s{left:28px;right:28px;bottom:0;height:9px;cursor:ns-resize}
-.mt-rz.e::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:var(--mt-c);opacity:0;transition:opacity .15s}
+.mt-rz.n{left:28px;right:28px;top:0;height:7px;cursor:ns-resize}
+.mt-rz.e::after,.mt-rz.w::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:var(--mt-c);opacity:0;transition:opacity .15s}
 .mt-rz.e::after{top:50%;right:2px;width:2px;height:40px;margin-top:-20px}
+.mt-rz.w::after{top:50%;left:2px;width:2px;height:40px;margin-top:-20px}
 .mt-rz.s::after{left:50%;bottom:2px;height:2px;width:40px;margin-left:-20px}
-.mt-rz.e:hover::after,.mt-rz.s:hover::after{opacity:1}
+.mt-rz.e:hover::after,.mt-rz.w:hover::after,.mt-rz.s:hover::after{opacity:1}
 .mt-rz.se{right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;border-bottom-right-radius:20px}
+.mt-rz.sw{left:0;bottom:0;width:24px;height:24px;cursor:nesw-resize;border-bottom-left-radius:20px}
+.mt-rz.ne{right:0;top:0;width:18px;height:18px;cursor:nesw-resize;border-top-right-radius:20px}
+.mt-rz.nw{left:0;top:0;width:18px;height:18px;cursor:nwse-resize;border-top-left-radius:20px}
 .mt-rz.se i{position:absolute;right:6px;bottom:6px;width:10px;height:10px;border-right:2px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));border-bottom:2px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));border-bottom-right-radius:5px;opacity:0;transition:opacity .2s,border-color .2s}
 .mt-b:hover>.mt-rz.se i,#mt.edition .mt-rz.se i{opacity:1}
 .mt-rz.se:hover i{border-color:var(--mt-c)}
-#mt.colonne .mt-rz.e,#mt.colonne .mt-rz.se{display:none}
+#mt.colonne :is(.mt-rz.e,.mt-rz.w,.mt-rz.se,.mt-rz.sw,.mt-rz.ne,.mt-rz.nw){display:none}
 #mt.verrou .mt-rz,#mt.verrou .mt-poignee,.mt-plan.pile .mt-rz,.mt-plan.pile .mt-poignee{display:none}
 .mt-ombre{--mt-c:#fff;position:absolute;display:none;border-radius:20px;pointer-events:none;border:1.5px dashed color-mix(in srgb,var(--mt-c) 75%,transparent);
   background:color-mix(in srgb,var(--mt-c) 9%,transparent);box-shadow:inset 0 0 44px -12px color-mix(in srgb,var(--mt-c) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--mt-c) 8%,transparent);
@@ -243,6 +251,9 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 #mt.glisse .mt-ombre{display:block}
 #mt.glisse,#mt.glisse *{-webkit-user-select:none;user-select:none}
 #mt.glisse iframe{pointer-events:none}
+/* Vue partagée : le voisin d'à côté suit la séparation sans retard pendant le geste ; lâché, il se cale sur la grille en douceur.
+   Il passe devant l'ombre du bloc tenu (qui montre où ce dernier se posera), jamais devant le bloc tenu. */
+.mt-plan>.mt-b.mt-suit{z-index:1;transition:top .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .mt-plan>.mt-b.prise{z-index:20;transition:box-shadow .2s,border-color .2s;cursor:grabbing;--mt-cl:color-mix(in srgb,var(--mt-c) 85%,#fff);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--mt-c) 30%,transparent),0 40px 80px -30px rgba(0,0,0,.95),0 0 64px -18px color-mix(in srgb,var(--mt-c) 60%,transparent)}
 #mt.glisse .mt-b-h{cursor:grabbing}
@@ -364,6 +375,49 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-zone b{color:#fff;font-weight:600}
 .mt-zone-ok{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mt-mu)}
 .mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:rgba(48,209,88,.45);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* La carte réduite : l'annonce est loin (plus de 8 h, toujours la veille au soir), elle laisse la place au calendrier
+   (demande de l'utilisateur, 15 octobre 2026). L'annonce et son jour à gauche, le compte à rebours en petit à droite, les
+   comptes à mettre à plat en une ligne, « Comprendre l'annonce » et le dépliant des prévisions et des règles des firmes. */
+.mt-ch.reduit{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"e n" "t n" "z z" "a a" "d d";column-gap:16px;align-items:start;
+  padding:12px 14px 14px;border-radius:14px}
+.mt-ch-e{grid-area:e;display:flex;align-items:center;gap:8px;min-width:0;font-style:normal;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--mt-c) 70%,#fff)}
+.mt-ch-e>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-ch-e i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--mt-c);box-shadow:0 0 10px var(--mt-c)}
+.mt-ch.reduit>.mt-ch-t{grid-area:t;min-width:0}
+.mt-ch.reduit .mt-ch-t b{margin-top:6px;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mt-ch.reduit .mt-ch-t span{margin-top:3px;font-size:12px}
+.mt-ch-c{grid-area:n;align-self:center;font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt-ch-c.long{font-size:20px;letter-spacing:-.01em}
+.mt-ch-z{grid-area:z;display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:12.5px;color:var(--mt-tx);line-height:1.4}
+.mt-ch-z svg{flex:0 0 auto;width:14px;height:14px;margin-top:2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mt-ch-z b{color:#fff;font-weight:600}
+.mt-ch-a{grid-area:a;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+#mt .mt-ch-a .mt-nx-cpr{margin-top:0}
+.mt-ch-dt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 13px;border-radius:999px;position:relative;z-index:1;
+  font-size:12.5px;font-weight:600;color:var(--mt-tx);border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);transition:color .15s,background .15s,border-color .15s}
+.mt-ch-dt:hover{color:#fff;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.mt-ch-dt>svg{flex:0 0 auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .2s}
+.mt-ch-dt[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.mt-ch-dt:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.mt-ch-det{grid-area:d;min-width:0}
+.mt-ch-det[hidden]{display:none}
+.mt-ch-det>.mt-ch-p,.mt-ch-det>.mt-zones{margin-top:12px}
+/* Étroit (au téléphone) : le compte à rebours monte sur la ligne de l'étiquette ; l'étiquette et « Comprendre » se raccourcissent. */
+@container mtb (max-width:340px){
+  .mt-ch.reduit{grid-template-areas:"e n" "t t" "z z" "a a" "d d";column-gap:10px}
+  .mt-ch-lg{display:none}
+  .mt-ch-c{font-size:22px}
+  .mt-ch-c.long{font-size:17px}
+}
+/* Large : l'annonce à gauche, le compte à rebours, puis « Comprendre » et « Détails » sur la même rangée. */
+@container mtb (min-width:760px){
+  .mt-ch.reduit{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"e n a" "t n a" "z z z" "d d d";column-gap:20px}
+  .mt-ch.reduit>.mt-ch-a{margin-top:0;align-self:center;flex-wrap:nowrap}
+}
+@container mtb (min-width:860px){
+  .mt-ch-det:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
+  .mt-ch-det>.mt-zones{padding-top:0;border-top:0}
+}
 /* ── Le calendrier Forex Factory, jour par jour (dans le bloc du chrono) ──
    Les jours en pastilles (lettre, date, un point rouge par annonce forte), le bouton des filtres et son panneau,
    puis la liste du jour : heure, impact, devise, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
@@ -826,7 +880,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-edit{margin:12px 12px 0;padding:14px 16px}
   /* Au doigt : des cibles d'au moins 40 px. */
   .mt-bt,.mt-bt.rond{height:40px}.mt-bt.rond,.mt-act .mt-bt:not(.rond){width:40px}
-  .mt-pil.bt,.mt-chip,.mt-lien{min-height:40px}
+  .mt-pil.bt,.mt-chip,.mt-lien,.mt-ch-dt{min-height:40px}
   .mt-lien{display:inline-flex;align-items:center;padding:0 12px}
   .mt-rail.petit button{height:40px;padding:0 13px}
   .mt-eb{width:40px;height:40px;border-radius:11px}
@@ -888,27 +942,28 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent}
 .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal-vide{flex:1 1 0px;min-height:0}
 @container mtb ((max-width:859px) and (max-height:920px)) or ((max-width:399px) and (max-height:980px)){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
-  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-nx-cpr{align-self:flex-start}
 }
 /* La source du calendrier : seulement dans un très grand bloc. */
 @container mtb (max-height:1100px){#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}}
-@container mtb (max-width:859px) and (max-height:600px){#mt .mt-b-chrono.fixe .mt-ch-p{display:none}}
+@container mtb (max-width:859px) and (max-height:600px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch-p{display:none}}
 @container mtb (max-width:859px) and (max-height:500px){
-  #mt .mt-b-chrono.fixe :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
-  .mt-b-chrono.fixe .mt-zones{margin-top:12px;padding-top:10px}
+  #mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
+  .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{margin-top:12px;padding-top:10px}
 }
-@container mtb (max-width:859px) and (max-height:400px){#mt .mt-b-chrono.fixe .mt-zones{display:none}}
+@container mtb (max-width:859px) and (max-height:400px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{display:none}}
 @container mtb (max-height:300px){
   .mt-b-chrono.fixe .mt-ch{padding:10px 14px 12px}
   .mt-b-chrono.fixe .mt-ch-t b{margin-top:4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mt-b-chrono.fixe .mt-ch.reduit .mt-ch-t b{display:block}
   .mt-b-chrono.fixe .mt-ch-n{margin:6px 0 0}
   .mt-b-chrono.fixe .mt-ch-r .mt-res{padding:6px 0}
   /* La pastille de l'en-tête redit le compte à rebours : elle laisse sa place. */
   #mt .mt-b-chrono.fixe .mt-b-x{display:none}
 }
-@container mtb (max-height:220px){#mt .mt-b-chrono.fixe .mt-ch-t em{display:none}}
+@container mtb (max-height:220px){#mt .mt-b-chrono.fixe :is(.mt-ch-t em,.mt-ch-e .mt-ch-lg){display:none}}
 .mt-ch-g,.mt-ch-d{display:contents}
 @container mtb (min-width:860px){
   .mt-ch{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:center}
@@ -922,18 +977,33 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-ch-n:not(.long){font-size:clamp(40px,min(9.5cqi,22cqh),160px)}
 }
 @container mtb (min-width:860px) and (max-height:560px){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
-  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch{flex:1 0 auto}
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto}
 }
 @container mtb (min-width:860px) and (max-height:400px){
-  #mt .mt-b-chrono.fixe :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
+  #mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
   .mt-b-chrono.fixe .mt-ch-d>.mt-ch-p+.mt-zones{margin-top:8px;padding-top:8px}
 }
 @container mtb (min-width:860px) and (max-height:300px){
-  #mt .mt-b-chrono.fixe .mt-zones{display:none}
+  #mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{display:none}
   .mt-b-chrono.fixe .mt-ch-p>div{padding:4px 0}
 }
-@container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe .mt-ch-p .mt-ch-p-h{display:none}}
+@container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch-p .mt-ch-p-h{display:none}}
+/* La carte réduite (l'annonce est loin) : le calendrier est l'élément principal et reste en vue bien plus longtemps. Un
+   bloc bas perd d'abord le titre du calendrier et ses filtres, puis le calendrier (la carte remplit alors le bloc) ; plus
+   bas encore, la carte perd ses boutons, puis la ligne des comptes à mettre à plat. Les seuils suivent ce que la carte
+   mesure à chaque largeur : plus haute dans un bloc étroit (≤ 340 px), d'une seule rangée dans un bloc large (≥ 760 px). */
+.mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{min-height:64px}
+@container mtb ((max-width:340px) and (max-height:619px)) or ((min-width:341px) and (max-width:759px) and (max-height:534px)) or ((min-width:760px) and (max-height:479px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cal-st,.mt-cf,.mt-cf-p){display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cj{margin-top:14px}
+}
+@container mtb ((max-width:340px) and (max-height:414px)) or ((min-width:341px) and (max-width:759px) and (max-height:354px)) or ((min-width:760px) and (max-height:299px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cj,.mt-cal,.mt-cal-vide){display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch{flex:1 0 auto;align-content:center}
+}
+@container mtb (max-height:240px){#mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-ch-a,.mt-ch-det){display:none}}
+@container mtb (max-height:190px){#mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch-z{display:none}}
 
 /* ── Les niveaux : agrandis, ils s'étagent comme sur une échelle de prix (l'écart entre deux niveaux suit leur écart en
    points, et le dit) ; dans un bloc large et bas, ils passent sur deux colonnes ── */

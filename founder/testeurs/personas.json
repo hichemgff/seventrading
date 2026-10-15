@@ -1,0 +1,356 @@
+[
+ {
+  "id": "P001",
+  "prenom": "Sofia",
+  "age": 30,
+  "segment": "Trader financé expérimenté",
+  "experience": "plus de 3 ans de trading",
+  "comptes": "plusieurs comptes financés et un compte live, des payouts tous les mois",
+  "jargon": "tu maîtrises tout le vocabulaire du trading et des prop firms",
+  "attente": "des statistiques sérieuses, une comptabilité propre et de la discipline",
+  "appareil": "ordinateur",
+  "outil": "un carnet papier",
+  "plateforme": "Tradovate",
+  "firmes": [
+   "Take Profit Trader",
+   "Bulenox"
+  ],
+  "doute": "« Trop d'informations : je veux juste savoir si je suis dans le vert. »",
+  "habitude": "tu regardes ton P&L après chaque trade",
+  "taches": [
+   "T1",
+   "T3",
+   "T5",
+   "T7"
+  ],
+  "a_voir": [
+   "trading",
+   "equation"
+  ]
+ },
+ {
+  "id": "P002",
+  "prenom": "Pauline",
+  "age": 31,
+  "segment": "Scalpeur des annonces",
+  "experience": "1 à 3 ans de trading",
+  "comptes": "trois à six comptes",
+  "jargon": "tu maîtrises tout, et tu suis le calendrier économique",
+  "attente": "savoir quand ne pas trader et préparer tes séances",
+  "appareil": "ordinateur",
+  "outil": "un fichier Excel",
+  "plateforme": "TradingView",
+  "firmes": [
+   "Alpha Futures",
+   "Apex",
+   "Lucid"
+  ],
+  "doute": "« Les chiffres sont-ils justes ? Je veux pouvoir vérifier. »",
+  "habitude": "tu trades l'ouverture américaine à 15:30, après le travail",
+  "taches": [
+   "T2",
+   "T4",
+   "T1",
+   "T6"
+  ],
+  "a_voir": [
+   "cycles",
+   "communaute"
+  ]
+ },
+ {
+  "id": "P003",
+  "prenom": "Samir",
+  "age": 29,
+  "segment": "Trader régulier multi-comptes",
+  "experience": "1 à 2 ans de trading",
+  "comptes": "5 à 10 comptes, dont un ou deux financés, copie ses trades sur plusieurs comptes",
+  "jargon": "tu connais tout le vocabulaire des prop firms",
+  "attente": "tout suivre au même endroit sans y passer des heures",
+  "appareil": "ordinateur",
+  "outil": "TradeZella",
+  "plateforme": "NinjaTrader",
+  "firmes": [
+   "Tradeify",
+   "Lucid"
+  ],
+  "doute": "« Je regarde tout sur mon téléphone. »",
+  "habitude": "tu ne regardes jamais tes statistiques",
+  "taches": [
+   "T7",
+   "T2",
+   "T5",
+   "T3"
+  ],
+  "a_voir": [
+   "comparateur",
+   "compta"
+  ]
+ },
+ {
+  "id": "P004",
+  "prenom": "Karim",
+  "age": 39,
+  "segment": "Trader à temps partiel",
+  "experience": "6 mois à 2 ans de trading",
+  "comptes": "deux ou trois comptes",
+  "jargon": "les mots de base, pas les termes techniques",
+  "attente": "une vue rapide le soir après le travail",
+  "appareil": "ordinateur",
+  "outil": "le tableau de bord de sa prop firm, rien d'autre",
+  "plateforme": "TradingView",
+  "firmes": [
+   "Funded Next",
+   "Take Profit Trader",
+   "Topstep"
+  ],
+  "doute": "« Je regarde tout sur mon téléphone. »",
+  "habitude": "tu achètes tes challenges pendant les promos",
+  "taches": [
+   "T6",
+   "T1",
+   "T4",
+   "T3"
+  ],
+  "a_voir": [
+   "challenges",
+   "coffre"
+  ]
+ },
+ {
+  "id": "P005",
+  "prenom": "Dylan",
+  "age": 39,
+  "segment": "Trader financé expérimenté",
+  "experience": "plus de 3 ans de trading",
+  "comptes": "plusieurs comptes financés et un compte live, des payouts tous les mois",
+  "jargon": "tu maîtrises tout le vocabulaire du trading et des prop firms",
+  "attente": "des statistiques sérieuses, une comptabilité propre et de la discipline",
+  "appareil": "telephone",
+  "outil": "le tableau de bord de sa prop firm, rien d'autre",
+  "plateforme": "TradingView",
+  "firmes": [
+   "Lucid",
+   "Tradeify"
+  ],
+  "doute": "« Trop d'informations : je veux juste savoir si je suis dans le vert. »",
+  "habitude": "tu trades l'ouverture américaine à 15:30, après le travail",
+  "taches": [
+   "T5",
+   "T7",
+   "T4",
+   "T2"
+  ],
+  "a_voir": [
+   "calendrier",
+   "mois"
+  ]
+ },
+ {
+  "id": "P006",
+  "prenom": "Lina",
+  "age": 23,
+  "segment": "Trader régulier multi-comptes",
+  "experience": "1 à 2 ans de trading",
+  "comptes": "5 à 10 comptes, dont un ou deux financés, copie ses trades sur plusieurs comptes",
+  "jargon": "tu connais tout le vocabulaire des prop firms",
+  "attente": "tout suivre au même endroit sans y passer des heures",
+  "appareil": "telephone",
+  "outil": "le tableau de bord de sa prop firm, rien d'autre",
+  "plateforme": "TradingView",
+  "firmes": [
+   "Tradeify",
+   "Take Profit Trader",
+   "Funded Next"
+  ],
+  "doute": "« Encore une appli de plus, je n'ai pas le temps de tout remplir. »",
+  "habitude": "tu trades l'ouverture américaine à 15:30, après le travail",
+  "taches": [
+   "T5",
+   "T3",
+   "T6",
+   "T1"
+  ],
+  "a_voir": [
+   "discipline",
+   "dico"
+  ]
+ },
+ {
+  "id": "P007",
+  "prenom": "Lucas",
+  "age": 44,
+  "segment": "Trader à temps partiel",
+  "experience": "6 mois à 2 ans de trading",
+  "comptes": "deux ou trois comptes",
+  "jargon": "les mots de base, pas les termes techniques",
+  "attente": "une vue rapide le soir après le travail",
+  "appareil": "telephone",
+  "outil": "Notion",
+  "plateforme": "NinjaTrader",
+  "firmes": [
+   "Tradeify",
+   "Apex"
+  ],
+  "doute": "« Je n'aime pas les applis où il faut tout configurer avant de voir quelque chose. »",
+  "habitude": "tu achètes tes challenges pendant les promos",
+  "taches": [
+   "T7",
+   "T2",
+   "T4",
+   "T6"
+  ],
+  "a_voir": [
+   "stats",
+   "objectifs"
+  ]
+ },
+ {
+  "id": "P008",
+  "prenom": "Maxime",
+  "age": 25,
+  "segment": "Débutant en challenge",
+  "experience": "moins de 6 mois de trading",
+  "comptes": "un ou deux challenges, jamais encore financé",
+  "jargon": "tu connais « challenge », « drawdown » et « payout » de nom, pas encore « buffer », « EOD » ni « profit factor »",
+  "attente": "comprendre où tu en es et arrêter de cramer tes comptes",
+  "appareil": "ordinateur",
+  "outil": "un carnet papier",
+  "plateforme": "Tradovate",
+  "firmes": [
+   "Bulenox",
+   "My Funded Futures",
+   "Apex"
+  ],
+  "doute": "« Ça a l'air fait pour des pros, pas pour moi. »",
+  "habitude": "tu fais le point le dimanche soir",
+  "taches": [
+   "T1",
+   "T5",
+   "T3",
+   "T7"
+  ],
+  "a_voir": [
+   "finances",
+   "live"
+  ]
+ },
+ {
+  "id": "P009",
+  "prenom": "Nour",
+  "age": 20,
+  "segment": "Débutant en challenge",
+  "experience": "moins de 6 mois de trading",
+  "comptes": "un ou deux challenges, jamais encore financé",
+  "jargon": "tu connais « challenge », « drawdown » et « payout » de nom, pas encore « buffer », « EOD » ni « profit factor »",
+  "attente": "comprendre où tu en es et arrêter de cramer tes comptes",
+  "appareil": "ordinateur",
+  "outil": "un fichier Excel",
+  "plateforme": "NinjaTrader",
+  "firmes": [
+   "Apex",
+   "Topstep"
+  ],
+  "doute": "« Encore une appli de plus, je n'ai pas le temps de tout remplir. »",
+  "habitude": "tu gardes chaque facture pour ta comptabilité",
+  "taches": [
+   "T6",
+   "T2",
+   "T1",
+   "T4"
+  ],
+  "a_voir": [
+   "empire",
+   "trading"
+  ]
+ },
+ {
+  "id": "P010",
+  "prenom": "Bilal",
+  "age": 34,
+  "segment": "Trader régulier multi-comptes",
+  "experience": "1 à 2 ans de trading",
+  "comptes": "5 à 10 comptes, dont un ou deux financés, copie ses trades sur plusieurs comptes",
+  "jargon": "tu connais tout le vocabulaire des prop firms",
+  "attente": "tout suivre au même endroit sans y passer des heures",
+  "appareil": "ordinateur",
+  "outil": "un fichier Excel",
+  "plateforme": "Tradovate",
+  "firmes": [
+   "Topstep",
+   "Lucid",
+   "Take Profit Trader"
+  ],
+  "doute": "« Je regarde tout sur mon téléphone. »",
+  "habitude": "tu trades l'ouverture américaine à 15:30, après le travail",
+  "taches": [
+   "T2",
+   "T3",
+   "T7",
+   "T5"
+  ],
+  "a_voir": [
+   "equation",
+   "cycles"
+  ]
+ },
+ {
+  "id": "P011",
+  "prenom": "Hugo",
+  "age": 26,
+  "segment": "Débutant en challenge",
+  "experience": "moins de 6 mois de trading",
+  "comptes": "un ou deux challenges, jamais encore financé",
+  "jargon": "tu connais « challenge », « drawdown » et « payout » de nom, pas encore « buffer », « EOD » ni « profit factor »",
+  "attente": "comprendre où tu en es et arrêter de cramer tes comptes",
+  "appareil": "ordinateur",
+  "outil": "le tableau de bord de sa prop firm, rien d'autre",
+  "plateforme": "Tradovate",
+  "firmes": [
+   "Topstep",
+   "Bulenox"
+  ],
+  "doute": "« Je n'aime pas les applis où il faut tout configurer avant de voir quelque chose. »",
+  "habitude": "tu coupes dès que tu perds deux trades de suite",
+  "taches": [
+   "T4",
+   "T3",
+   "T6",
+   "T1"
+  ],
+  "a_voir": [
+   "communaute",
+   "comparateur"
+  ]
+ },
+ {
+  "id": "P012",
+  "prenom": "Sarah",
+  "age": 27,
+  "segment": "Trader régulier multi-comptes",
+  "experience": "1 à 2 ans de trading",
+  "comptes": "5 à 10 comptes, dont un ou deux financés, copie ses trades sur plusieurs comptes",
+  "jargon": "tu connais tout le vocabulaire des prop firms",
+  "attente": "tout suivre au même endroit sans y passer des heures",
+  "appareil": "telephone",
+  "outil": "un fichier Excel",
+  "plateforme": "Tradovate",
+  "firmes": [
+   "Alpha Futures",
+   "Take Profit Trader",
+   "Lucid"
+  ],
+  "doute": "« Est-ce que mes données sont en sécurité ? »",
+  "habitude": "tu achètes tes challenges pendant les promos",
+  "taches": [
+   "T2",
+   "T5",
+   "T7",
+   "T4"
+  ],
+  "a_voir": [
+   "compta",
+   "challenges"
+  ]
+ }
+]

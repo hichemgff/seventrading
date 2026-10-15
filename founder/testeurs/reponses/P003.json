@@ -1,0 +1,100 @@
+{
+ "id": "P003",
+ "premiere_impression": "Très soigné, sombre, ça fait outil sérieux : tout de suite mon net ($9,244), mes payouts, mes dépenses et mes 8 comptes avec leur avancement, donc exactement le « tout au même endroit » que je cherche. Par contre la page n'en finit pas (sept fois défiler pour arriver en bas) et plein de blocs ressemblent à du décor (citation, « Le trésor », certificats) : je ne savais pas où regarder en premier.",
+ "taches": {
+  "T7": {
+   "facile": 4,
+   "commentaire": "Comparateur repéré tout de suite dans le menu, filtre 50K, et le n°1 de la liste est Funded Next Flex à $69.99 avec le code FNFLEX sur la carte ; la fiche donne un « Total tout compris », ça m'a aidé. Ce qui m'a fait douter : l'Apex Intraday 50K affiche $24.90 (−90 %) mais n'est que 6e, il faut ouvrir la fiche pour voir $59 d'activation soit $83.90 ; et le bandeau « Le moins cher $50.30 » en haut est un 25K, même avec le filtre 50K."
+  },
+  "T2": {
+   "facile": 4,
+   "commentaire": "Sur l'accueil, l'onglet « Ce mois » donne directement « Bénéfice net · octobre 2026 : $1,979.00 » avec $2,300 de payouts et $321 de dépenses, et le bloc calendrier plus bas dit la même chose (« Argent réel +$1,979 »), donc je suis confiant. Piège : l'onglet ouvert par défaut est « Depuis le début », donc le gros chiffre du haut ($9,244) n'est pas celui du mois si on ne voit pas les onglets ; et il y a plusieurs noms pour du net (Net réel, Bénéfice net, Argent réel, Bilan net)."
+  },
+  "T5": {
+   "facile": 3,
+   "commentaire": "« Financés » est parlant, la carte Apex 100K PA dit « Buffer dans $615 », la fiche « Retirable $0 » et plus bas « Avant de pouvoir retirer $615 » : donc non, il manque $615 (buffer à $103,100). Mais j'ai dû recouper plusieurs chiffres ($615, $3,315 restants, objectif $5,800, plafond $2,700, minimum $500) et nulle part une phrase du genre « tu ne peux pas demander de payout aujourd'hui » ; je ne sais pas non plus si mes 5 jours qualifiants sont faits."
+  },
+  "T3": {
+   "facile": 3,
+   "commentaire": "Je suis allé à « Équation du risque » parce que c'est dans « Ma journée » : « Prudence 15/20 » saute aux yeux, mais le nombre de contrats est caché plus bas, il faut déplier « compte par compte » pour voir que Topstep 50K = 1 micro. Ça se contredit : d'après l'échelle 15 devrait être « Feu vert » (un encadré rouge explique que la journée seule est en prudence), et la ligne Topstep affiche « feu vert » alors que le titre dit Prudence. Et beaucoup de jargon (branche, T2, matelas, clip size)."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Mon tableau de bord : bénéfice net, payouts reçus et dépenses, la situation de chacun de mes 8 comptes (progression vers l'objectif ou le prochain payout), mes 30 dernières séances, le calendrier du mois avec les jours d'annonces et mes objectifs.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Page très longue, je ne sais pas quoi lire en premier ; « Mode boss », « Jalons » et « Le trésor / La vitrine » ne m'ont rien dit ; le gros chiffre du haut est « Depuis le début » par défaut, pas le mois.",
+   "manque": "Un bloc « aujourd'hui » tout en haut (comptes à surveiller, feu du jour) à la place de la citation, et que tout se mette à jour tout seul : je vois « Saisir ma séance » sur la fiche d'un compte et rien qui parle de NinjaTrader, avec 8 comptes en copy je ne ressaisis pas à la main."
+  },
+  "comparateur": {
+   "comprend": "Un catalogue de 185 comptes d'évaluation chez 12 prop firms, avec le prix après code promo, le code, l'objectif, le drawdown, l'activation et une note Minotor, qu'on filtre par taille et qu'on classe par prix pour choisir où acheter son prochain challenge.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "« Classés par prix » ne dit pas que l'activation est comptée : l'Apex 50K à $24.90 est 6e ; le bandeau « Le moins cher $50.30 » est un 25K même quand je filtre 50K ; « Objectif 1,5× le drawdown » et la note sur 10 ne sont pas expliqués sur la carte.",
+   "manque": "La date de fin de chaque promo sur la carte (je ne la vois que pour Bulenox, en bandeau J-1), et des prix plus frais : « mis à jour le 10 octobre » alors qu'on est le 14, pour une décision d'achat ça m'inquiète."
+  },
+  "compta": {
+   "comprend": "Mon bilan d'argent : ce que j'ai encaissé en payouts moins ce que j'ai dépensé en comptes, par mois et par prop firm, avec le journal de chaque dépense et de chaque payout.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "mois",
+   "perdu": "« À préciser » sur beaucoup de lignes de dépense (préciser quoi ?), « Part des firmes ≈ $767 · 7 % du demandé » (je suppose que c'est ce que les firmes gardent), « 11 à préciser ».",
+   "manque": "Un filtre « Ce mois » (je vois seulement Tout / 12 mois / 2026) et moins de lignes « À préciser » à compléter à la main."
+  },
+  "finances": {
+   "comprend": "La liste de mes comptes financés (2 en cours, 1 cramé) avec leur avancement vers le prochain payout, ce qui est retirable et ce qui a déjà été payé.",
+   "clarte": 3,
+   "utilite": 5,
+   "frequence": "semaine",
+   "perdu": "« Retirable $624 » en haut mais « Payouts prêts 0 — aucun pour l'instant » : je ne sais pas lequel croire ; « 100 % payés » alors qu'il y a un compte cramé ; « Mode boss ».",
+   "manque": "Sur chaque carte, une phrase simple : « tu peux demander X $ aujourd'hui » ou « il te manque X $ », au lieu de « Buffer dans $615 » pour l'un et « Payout dans $598 » pour l'autre."
+  },
+  "fiche": {
+   "comprend": "La page détaillée d'un compte, ici l'Apex 100K PA : solde, gain dans le compte, buffer à atteindre, retirable, payouts déjà sortis, courbe, séances, et la règle de payout de la firme.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "Beaucoup de montants pour la même question ($615 avant le buffer, $3,315 restant, objectif $5,800, plafond $2,700, minimum $500) ; « Safety net », « Payout n°3 », « Reste », « Avant le buffer » : je ne sais pas lequel répond à « puis-je retirer ? ». Le bandeau du haut affiche Apex 100K PA +$7,435 alors que le compte est à +$2,485 (le reste, $4,950, est déjà retiré).",
+   "manque": "La réponse directe en haut de la fiche (je peux / je ne peux pas retirer, et combien), et mon avancement sur la règle « 5 jours qualifiants ($250 min) » : elle est affichée mais je ne vois pas où j'en suis."
+  },
+  "equation": {
+   "comprend": "Un avis avant la séance : une note sur 20 (marché NQ, moment de la journée, mes comptes) qui donne un feu (stop, prudence, feu vert), une taille conseillée en micros par compte et un nombre de points à attendre avant d'entrer.",
+   "clarte": 2,
+   "utilite": 3,
+   "frequence": "semaine",
+   "perdu": "15/20 est marqué « Prudence » alors que l'échelle dit « Feu vert 15 et plus » (un encadré rouge l'explique) ; feu vert sur ma ligne Topstep mais prudence sur les Apex alors que le titre dit Prudence ; « branche de l'arbre », « attends T2 → T4 », « matelas », « dynamique », « clip size », « poser l'équation ».",
+   "manque": "Un résumé en trois secondes (feu + nombre de contrats par compte) sans jargon, une explication de ce que veulent dire T2, T3, T4, et de comprendre d'où vient « base 2 (ta discipline) » face au « 1 micro » conseillé."
+  }
+ },
+ "pas_ouvertes": "J'ai suivi mes tâches plutôt que le menu. Challenges, Live, Calendrier, Objectifs : je les avais déjà vus en résumé sur l'accueil. Statistiques : je ne regarde jamais mes stats. Discipline et Dictionnaire : je devine ce que c'est, pas pressé. Mode Trading et Mois par mois : le nom ne dit pas ce qu'il y a dedans (Mois par mois ressemble à la Compta). Empire, Cycles, Coffre-fort : aucune idée de ce que c'est. Communauté, Raccourcis clavier : pas ma priorité.",
+ "mots_flous": [
+  "Équation du risque / Poser l'équation",
+  "Branche de l'arbre / Attends T2 → T4",
+  "Matelas et Dynamique (À chaque entrée)",
+  "Clip size",
+  "Mode boss",
+  "Le trésor / La vitrine / Mes repères",
+  "Empire",
+  "Cycles",
+  "Coffre-fort 0",
+  "À préciser (dans la compta)",
+  "Part des firmes",
+  "Reporter sur",
+  "Jalons",
+  "Note Minotor sur 10 et « Objectif 1,5× le drawdown »"
+ ],
+ "top3": [
+  "accueil",
+  "finances",
+  "compta"
+ ],
+ "moins_utile": "equation",
+ "remplace": "Mon suivi de comptes dans TradeZella, surtout la partie payouts, dépenses et « suis-je rentable » ; pour le journal de trades je ne sais pas, je n'ai pas vu comment les trades de NinjaTrader arrivent.",
+ "frein": "Ne pas voir comment mes trades NinjaTrader arrivent tout seuls (je vois « Saisir ma séance », « Importer », « Lier des comptes » mais jamais le nom NinjaTrader) ; la densité de l'accueil et le jargon maison ; des chiffres qui se contredisent par endroits (Retirable $624 / Payouts prêts 0, 15/20 en Prudence) ; et je n'ai testé que sur ordinateur alors que je regarde tout sur mon téléphone, je ne sais pas ce que ça donne là-bas.",
+ "manque": "Une réponse en une phrase aux questions du quotidien (puis-je retirer et combien, conditions du jour, nombre de contrats) sans devoir recouper cinq chiffres, et une connexion automatique à NinjaTrader et à mes prop firms pour que mes 8 comptes se mettent à jour sans que j'y passe du temps.",
+ "recommande": 7,
+ "mot_de_la_fin": "Ça ressemble au tableau de bord de comptes de prop firms que je cherche, la compta et le comparateur m'ont vraiment plu, mais il faut le simplifier et que ça se remplisse tout seul pour que je l'ouvre chaque jour sans y passer des heures."
+}

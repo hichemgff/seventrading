@@ -1,0 +1,127 @@
+{"type":"ouvrir","appareil":"telephone","t":16203,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":25358,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/002.png","t":25491,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":30352,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/003.png","t":30503,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":35063,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/004.png","t":35181,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":39638,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/005.png","t":39730,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":45059,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/006.png","t":45342,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":49965,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/007.png","t":50132,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"✕","t":64141,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/008.png","t":64253,"tache":null}
+{"type":"geste","cmd":"clic","args":"7","ecran":"accueil","section":"accueil","cible":"Topstep 50K Topstep · $50K Challenge 51 % mode boss P&L du challenge +$1,516 S…","t":68431,"tache":null}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/009.png","t":69499,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":74598,"tache":null}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/010.png","t":74753,"tache":null}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"fiche","section":"fiche","t":81686,"tache":null}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/011.png","t":82077,"tache":null}
+{"type":"geste","cmd":"clic","args":"7","ecran":"fiche","section":"fiche","cible":"Retour","t":85733,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P007/012.png","t":86595,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"challenges","section":"challenges","cible":"☰","t":92981,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P007/013.png","t":93106,"tache":null}
+{"type":"geste","cmd":"clic","args":"Statistiques","ecran":"challenges","section":"challenges","cible":"Statistiques","t":96170,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P007/014.png","t":97043,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"stats","section":"stats","t":103681,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P007/015.png","t":103771,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"stats","section":"stats","t":108687,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P007/016.png","t":108806,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"stats","section":"stats","t":114886,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P007/017.png","t":114980,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"stats","section":"stats","cible":"☰","t":119970,"tache":null}
+{"type":"vue","ecran":"stats","nom":"Statistiques","section":"stats","nomSection":"Statistiques","change":true,"capture":"founder/testeurs/captures/P007/018.png","t":120119,"tache":null}
+{"type":"geste","cmd":"clic","args":"Objectifs","ecran":"stats","section":"stats","cible":"Objectifs —","t":123584,"tache":null}
+{"type":"vue","ecran":"objectifs","nom":"Objectifs","section":"objectifs","nomSection":"Objectifs","change":true,"capture":"founder/testeurs/captures/P007/019.png","t":124526,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"objectifs","section":"objectifs","t":129810,"tache":null}
+{"type":"vue","ecran":"objectifs","nom":"Objectifs","section":"objectifs","nomSection":"Objectifs","change":true,"capture":"founder/testeurs/captures/P007/020.png","t":129963,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"objectifs","section":"objectifs","t":135253,"tache":null}
+{"type":"vue","ecran":"objectifs","nom":"Objectifs","section":"objectifs","nomSection":"Objectifs","change":true,"capture":"founder/testeurs/captures/P007/021.png","t":135352,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"objectifs","section":"objectifs","t":141314,"tache":null}
+{"type":"vue","ecran":"objectifs","nom":"Objectifs","section":"objectifs","nomSection":"Objectifs","change":true,"capture":"founder/testeurs/captures/P007/022.png","t":141424,"tache":null}
+{"type":"tache-debut","id":"T7","t":147765,"tache":"T7"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/023.png","t":148675,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":153143,"tache":"T7"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/024.png","t":153297,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"Comparateur","ecran":"accueil","section":"accueil","cible":"Comparateur","t":156737,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/025.png","t":157675,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"25","ecran":"comparateur","section":"comparateur","cible":"50K","t":163732,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/026.png","t":163854,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"comparateur","section":"comparateur","t":167504,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/027.png","t":167716,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"comparateur","section":"comparateur","t":175607,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/028.png","t":176024,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"haut","ecran":"comparateur","section":"comparateur","t":184238,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/029.png","t":184394,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"16","ecran":"comparateur","section":"comparateur","cible":"Flex 50K chez Funded Next","t":189070,"tache":"T7"}
+{"type":"vue","ecran":"comparateur-fenetre","nom":"Comparateur › fenêtre « Flex 50K »","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/030.png","t":189988,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"Fermer","ecran":"comparateur-fenetre","section":"comparateur","cible":"Fermer","t":199547,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/031.png","t":200422,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"comparateur","section":"comparateur","t":204025,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/032.png","t":204164,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"21","ecran":"comparateur","section":"comparateur","cible":"Liste","t":208231,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":false,"capture":"founder/testeurs/captures/P007/033.png","t":208371,"tache":"T7"}
+{"type":"sans-effet","cmd":"clic","cible":"Liste","t":208371,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"comparateur","section":"comparateur","t":211721,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/034.png","t":211860,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"comparateur","section":"comparateur","t":237666,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/035.png","t":237790,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"18","ecran":"comparateur","section":"comparateur","cible":"↑","t":242132,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/036.png","t":242298,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"12","ecran":"comparateur","section":"comparateur","cible":"Petit budget 11","t":264867,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/037.png","t":265009,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"comparateur","section":"comparateur","t":269264,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P007/038.png","t":269435,"tache":"T7"}
+{"type":"tache-fin","id":"T7","reponse":"Apex Trader Funding, formule Intraday 50K, 24,90 $ (au lieu de 249 $, -90 %). Attention : la liste dite classée par prix met Funded Next Flex à 69,99 $ (code FNFLEX) en premier et l'Apex à 24,90 $ en 6e position, je n'ai pas pu vérifier les 2 dernières lignes.","gestes":15,"duree":165418,"sections":["accueil","comparateur"],"ok":true,"detail":"réponse : Apex Trader Funding, formule Intraday 50K, 24,90 $ (au lieu de 249 $, -90 %). Attention : la liste dite classée par prix met Funded Next Fle · nommée en premier : Apex Trader Funding","attendu":"tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $","t":313183,"tache":"T7"}
+{"type":"tache-debut","id":"T2","t":317531,"tache":"T2"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/039.png","t":318445,"tache":"T2"}
+{"type":"geste","cmd":"clic","args":"Ce mois","ecran":"accueil","section":"accueil","cible":"Ce mois","t":322846,"tache":"T2"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/040.png","t":323016,"tache":"T2"}
+{"type":"tache-fin","id":"T2","reponse":"1 979 $ (Bénéfice net d'octobre 2026 sur l'accueil, onglet Ce mois : 2 300 $ de payouts moins 321 $ de dépenses)","gestes":1,"duree":14011,"sections":["accueil"],"ok":true,"detail":"réponse : 1 979 $ (Bénéfice net d'octobre 2026 sur l'accueil, onglet Ce mois : 2 300 $ de payouts moins 321 $ de dépenses)","attendu":"1979 $ (payouts 2300 − dépenses 321)","t":331542,"tache":"T2"}
+{"type":"tache-debut","id":"T4","t":335451,"tache":"T4"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":false,"capture":"founder/testeurs/captures/P007/041.png","t":336375,"tache":"T4"}
+{"type":"sans-effet","cmd":"tache","cible":"T4 debut","t":336375,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":342365,"tache":"T4"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/042.png","t":342535,"tache":"T4"}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":346494,"tache":"T4"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/043.png","t":346727,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"Challenges","t":350359,"tache":"T4"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P007/044.png","t":351225,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"17","ecran":"challenges","section":"challenges","cible":"Topstep 50K · 51 %","t":355866,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/045.png","t":356777,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Saisir ma séance","ecran":"fiche","section":"fiche","cible":"Saisir ma séance","t":360581,"tache":"T4"}
+{"type":"vue","ecran":"fiche-fenetre","nom":"Fiche d’un compte › fenêtre « Ta séance »","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/046.png","t":361470,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Choisir le fichier","ecran":"fiche-fenetre","section":"fiche","cible":"Choisir le fichier","t":373443,"tache":"T4"}
+{"type":"vue","ecran":"fiche-fenetre","nom":"Fiche d’un compte › fenêtre « Ta séance »","section":"fiche","nomSection":"Fiche d’un compte","change":false,"capture":"founder/testeurs/captures/P007/047.png","t":373628,"tache":"T4"}
+{"type":"sans-effet","cmd":"clic","cible":"Choisir le fichier","t":373628,"tache":"T4"}
+{"type":"geste","cmd":"fichier","args":"releve-du-jour.csv","ecran":"fiche-fenetre","section":"fiche","cible":"releve-du-jour.csv","t":377579,"tache":"T4"}
+{"type":"vue","ecran":"import-releve","nom":"Import d’un relevé de trades","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/048.png","t":378503,"tache":"T4"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"import-releve","section":"fiche","t":385051,"tache":"T4"}
+{"type":"vue","ecran":"import-releve","nom":"Import d’un relevé de trades","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/049.png","t":385254,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Importer 5 trades","ecran":"import-releve","section":"fiche","cible":"Importer 5 trades","t":394485,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/050.png","t":395482,"tache":"T4"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"fiche","section":"fiche","t":403112,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/051.png","t":403299,"tache":"T4"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":411359,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P007/052.png","t":411547,"tache":"T4"}
+{"type":"tache-fin","id":"T4","reponse":"Fiche Topstep 50K > Saisir ma séance > Importer le relevé : j'ai choisi releve-du-jour.csv (5 trades lus), vérifié l'aperçu (+351,50 $ brut, -5,92 $ de frais, +345,58 $ net) et cliqué Importer 5 trades. La séance du 14 oct. apparaît (13 séances). Petit doute : le solde du compte a monté de 371 $ (51","gestes":11,"duree":98851,"sections":["accueil","challenges","fiche"],"ok":true,"detail":"séance du jour sur le Topstep : 345.58 $ · 5 trades importés","attendu":"une séance aujourd’hui d’environ +350 $ sur le Topstep 50K","t":434303,"tache":"T4"}
+{"type":"tache-debut","id":"T6","t":438834,"tache":"T6"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/053.png","t":439741,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":445797,"tache":"T6"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P007/054.png","t":445971,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"Discipline","ecran":"accueil","section":"accueil","cible":"Discipline —","t":449633,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P007/055.png","t":450526,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":457152,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P007/056.png","t":457285,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":461021,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P007/057.png","t":461123,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"Tout cocher","ecran":"discipline","section":"discipline","cible":"Tout cocher","t":468910,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P007/058.png","t":469061,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"13","ecran":"discipline","section":"discipline","cible":"Pas d’overtrading","t":473171,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P007/059.png","t":473309,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"discipline","section":"discipline","t":480211,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P007/060.png","t":480371,"tache":"T6"}
+{"type":"tache-fin","id":"T6","reponse":"Menu > Discipline > checklist du soir : Tout cocher puis j'ai décoché « Pas d'overtrading » ; ça affiche 5/6 engagements tenus, 83 %, Partiel, et le bilan est compté automatiquement (22 bilans).","gestes":7,"duree":48765,"sections":["accueil","discipline"],"ok":true,"detail":"5 règle(s) cochée(s)","attendu":"5 règles cochées sur 6, sans « Pas d’overtrading »","t":487599,"tache":"T6"}
+{"type":"fermer","erreurs":0,"t":493816,"tache":null}

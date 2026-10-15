@@ -1,0 +1,129 @@
+{"type": "ouvrir", "appareil": "ordinateur", "t": 15480, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "accueil", "section": "accueil", "t": 22367, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/002.png", "t": 22622, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "accueil", "section": "accueil", "t": 27598, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/003.png", "t": 27802, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "accueil", "section": "accueil", "t": 32529, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/004.png", "t": 32774, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "accueil", "section": "accueil", "t": 38317, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/005.png", "t": 38525, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "menu", "ecran": "accueil", "section": "accueil", "t": 39526, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": false, "capture": "founder/testeurs/captures/P001/006.png", "t": 39910, "tache": null}
+{"type": "sans-effet", "cmd": "defiler", "cible": "menu", "t": 39910, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "debut", "ecran": "accueil", "section": "accueil", "t": 48625, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/007.png", "t": 48914, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "Ce mois", "ecran": "accueil", "section": "accueil", "cible": "Ce mois", "t": 52617, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/008.png", "t": 52921, "tache": null}
+{"type": "geste", "cmd": "survoler", "args": "5", "ecran": "accueil", "section": "accueil", "cible": "Net réel ▲ $9,244", "t": 60099, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": false, "capture": "founder/testeurs/captures/P001/009.png", "t": 60373, "tache": null}
+{"type": "sans-effet", "cmd": "survoler", "cible": "Net réel ▲ $9,244", "t": 60374, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "19", "ecran": "accueil", "section": "accueil", "cible": "Traduire mon net en choses concrètes", "t": 66541, "tache": null}
+{"type": "vue", "ecran": "accueil-fenetre", "nom": "Tableau de bord › fenêtre « Mes repères »", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/010.png", "t": 67670, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "Annuler", "ecran": "accueil-fenetre", "section": "accueil", "cible": "Annuler", "t": 72735, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/011.png", "t": 73736, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "menu haut", "ecran": "accueil", "section": "accueil", "t": 78576, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": false, "capture": "founder/testeurs/captures/P001/012.png", "t": 78828, "tache": null}
+{"type": "sans-effet", "cmd": "defiler", "cible": "menu haut", "t": 78828, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "menu haut", "ecran": "accueil", "section": "accueil", "t": 86338, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": false, "capture": "founder/testeurs/captures/P001/013.png", "t": 86600, "tache": null}
+{"type": "sans-effet", "cmd": "defiler", "cible": "menu haut", "t": 86600, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "menu debut", "ecran": "accueil", "section": "accueil", "t": 93991, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": false, "capture": "founder/testeurs/captures/P001/014.png", "t": 94257, "tache": null}
+{"type": "sans-effet", "cmd": "defiler", "cible": "menu debut", "t": 94257, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "18", "ecran": "accueil", "section": "accueil", "cible": "Mode Trading", "t": 103538, "tache": null}
+{"type": "vue", "ecran": "trading", "nom": "Mode Trading", "section": "trading", "nomSection": "Mode Trading", "change": true, "capture": "founder/testeurs/captures/P001/015.png", "t": 104869, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "trading", "section": "trading", "t": 110794, "tache": null}
+{"type": "vue", "ecran": "trading", "nom": "Mode Trading", "section": "trading", "nomSection": "Mode Trading", "change": true, "capture": "founder/testeurs/captures/P001/016.png", "t": 111175, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "trading", "section": "trading", "t": 117905, "tache": null}
+{"type": "vue", "ecran": "trading", "nom": "Mode Trading", "section": "trading", "nomSection": "Mode Trading", "change": true, "capture": "founder/testeurs/captures/P001/017.png", "t": 118261, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "trading", "section": "trading", "t": 125839, "tache": null}
+{"type": "vue", "ecran": "trading", "nom": "Mode Trading", "section": "trading", "nomSection": "Mode Trading", "change": true, "capture": "founder/testeurs/captures/P001/018.png", "t": 126177, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "7", "ecran": "trading", "section": "trading", "cible": "Quitter le Mode Trading", "t": 133154, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/019.png", "t": 134195, "tache": null}
+{"type": "geste", "cmd": "touche", "args": "Échap", "ecran": "accueil", "section": "accueil", "t": 142109, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/020.png", "t": 142450, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "Équation du risque", "ecran": "accueil", "section": "accueil", "rate": "introuvable", "t": 145946, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "menu haut", "ecran": "accueil", "section": "accueil", "t": 149564, "tache": null}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": false, "capture": "founder/testeurs/captures/P001/021.png", "t": 149850, "tache": null}
+{"type": "sans-effet", "cmd": "defiler", "cible": "menu haut", "t": 149850, "tache": null}
+{"type": "geste", "cmd": "clic", "args": "2", "ecran": "accueil", "section": "accueil", "cible": "Rechercher", "t": 155116, "tache": null}
+{"type": "vue", "ecran": "palette", "nom": "Recherche (⌘K)", "section": "palette", "nomSection": "Recherche (⌘K)", "change": true, "capture": "founder/testeurs/captures/P001/022.png", "t": 156236, "tache": null}
+{"type": "geste", "cmd": "ecrire", "args": "1 Équation du risque", "ecran": "palette", "section": "palette", "cible": "Chercher", "t": 161233, "tache": null}
+{"type": "vue", "ecran": "palette", "nom": "Recherche (⌘K)", "section": "palette", "nomSection": "Recherche (⌘K)", "change": true, "capture": "founder/testeurs/captures/P001/023.png", "t": 161583, "tache": null}
+{"type": "geste", "cmd": "touche", "args": "Entrée", "ecran": "palette", "section": "palette", "t": 165521, "tache": null}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/024.png", "t": 166447, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "equation", "section": "equation", "t": 173892, "tache": null}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/025.png", "t": 174093, "tache": null}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "equation", "section": "equation", "t": 184597, "tache": null}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/026.png", "t": 184807, "tache": null}
+{"type": "tache-debut", "id": "T1", "t": 193350, "tache": "T1"}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/027.png", "t": 194427, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "2", "ecran": "accueil", "section": "accueil", "cible": "Rechercher", "t": 199446, "tache": "T1"}
+{"type": "vue", "ecran": "palette", "nom": "Recherche (⌘K)", "section": "palette", "nomSection": "Recherche (⌘K)", "change": true, "capture": "founder/testeurs/captures/P001/028.png", "t": 200745, "tache": "T1"}
+{"type": "geste", "cmd": "ecrire", "args": "1 ajouter un compte", "ecran": "palette", "section": "palette", "cible": "Chercher", "t": 204119, "tache": "T1"}
+{"type": "vue", "ecran": "palette", "nom": "Recherche (⌘K)", "section": "palette", "nomSection": "Recherche (⌘K)", "change": true, "capture": "founder/testeurs/captures/P001/029.png", "t": 204405, "tache": "T1"}
+{"type": "geste", "cmd": "touche", "args": "Entrée", "ecran": "palette", "section": "palette", "t": 207322, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/030.png", "t": 208482, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "2", "ecran": "ajout", "section": "ajout", "cible": "Challenge", "t": 215593, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/031.png", "t": 216030, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "5", "ecran": "ajout", "section": "ajout", "cible": "(icône sans nom)", "t": 219300, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/032.png", "t": 219744, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "8", "ecran": "ajout", "section": "ajout", "cible": "Apex Trader Funding", "t": 222908, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/033.png", "t": 223216, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "6", "ecran": "ajout", "section": "ajout", "cible": "(icône sans nom)", "t": 229515, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/034.png", "t": 230034, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "8", "ecran": "ajout", "section": "ajout", "cible": "Intraday", "t": 236565, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/035.png", "t": 237117, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "8", "ecran": "ajout", "section": "ajout", "cible": "$50K", "t": 240310, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/036.png", "t": 240753, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "Suivant →", "ecran": "ajout", "section": "ajout", "cible": "Suivant →", "t": 250904, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/037.png", "t": 251198, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "Suivant →", "ecran": "ajout", "section": "ajout", "cible": "Suivant →", "t": 255623, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/038.png", "t": 256066, "tache": "T1"}
+{"type": "geste", "cmd": "clic", "args": "Suivant →", "ecran": "ajout", "section": "ajout", "cible": "Suivant →", "t": 280916, "tache": "T1"}
+{"type": "vue", "ecran": "ajout", "nom": "Ajouter un compte", "section": "ajout", "nomSection": "Ajouter un compte", "change": true, "capture": "founder/testeurs/captures/P001/039.png", "t": 281217, "tache": "T1"}
+{"type": "tache-fin", "id": "T1", "reponse": "abandon : au bout de 12 gestes j’étais à la dernière étape (4/4) sans avoir pu cliquer sur « Créer le compte ». Le formulaire (Challenge, Apex, Intraday, 50K, 4 étapes) était clair mais long : « Funded » est coché par défaut, je ne savais pas quelle formule correspond à mon achat à 167 $, et il prér", "gestes": 12, "duree": 110397, "sections": ["accueil", "palette", "ajout"], "ok": false, "detail": "aucun compte créé", "attendu": "un challenge Apex 50K de plus", "t": 303747, "tache": "T1"}
+{"type": "tache-debut", "id": "T3", "t": 308598, "tache": "T3"}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/040.png", "t": 309687, "tache": "T3"}
+{"type": "geste", "cmd": "clic", "args": "2", "ecran": "accueil", "section": "accueil", "cible": "Rechercher", "t": 322017, "tache": "T3"}
+{"type": "vue", "ecran": "palette", "nom": "Recherche (⌘K)", "section": "palette", "nomSection": "Recherche (⌘K)", "change": true, "capture": "founder/testeurs/captures/P001/041.png", "t": 323113, "tache": "T3"}
+{"type": "geste", "cmd": "ecrire", "args": "1 équation", "ecran": "palette", "section": "palette", "cible": "Chercher", "t": 327501, "tache": "T3"}
+{"type": "vue", "ecran": "palette", "nom": "Recherche (⌘K)", "section": "palette", "nomSection": "Recherche (⌘K)", "change": true, "capture": "founder/testeurs/captures/P001/042.png", "t": 328032, "tache": "T3"}
+{"type": "geste", "cmd": "touche", "args": "Entrée", "ecran": "palette", "section": "palette", "t": 331577, "tache": "T3"}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/043.png", "t": 332888, "tache": "T3"}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "equation", "section": "equation", "t": 341871, "tache": "T3"}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/044.png", "t": 342099, "tache": "T3"}
+{"type": "geste", "cmd": "clic", "args": "Voir compte par compte (8)", "ecran": "equation", "section": "equation", "cible": "Voir compte par compte (8)", "t": 346064, "tache": "T3"}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/045.png", "t": 346330, "tache": "T3"}
+{"type": "geste", "cmd": "clic", "args": "12", "ecran": "equation", "section": "equation", "cible": "Tes comptes : 2 sur 2 (la branche est un conseil, non notée)", "t": 357760, "tache": "T3"}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/046.png", "t": 358003, "tache": "T3"}
+{"type": "geste", "cmd": "clic", "args": "39", "ecran": "equation", "section": "equation", "cible": "Détail", "t": 381475, "tache": "T3"}
+{"type": "vue", "ecran": "equation", "nom": "Équation du risque", "section": "equation", "nomSection": "Équation du risque", "change": true, "capture": "founder/testeurs/captures/P001/047.png", "t": 381684, "tache": "T3"}
+{"type": "tache-fin", "id": "T3", "reponse": "Prudence (15/20, demi-taille) ; sur Topstep 50K : 1 micro (base 2 × 0,5). Mais la ligne Topstep affiche « feu vert » alors que le titre dit Prudence, et Mode Trading donne « taille max 5 contrats » pour ce compte : ce n’est pas évident de savoir lequel croire.", "gestes": 7, "duree": 81145, "sections": ["accueil", "palette", "equation"], "ok": true, "detail": "réponse : Prudence (15/20, demi-taille) ; sur Topstep 50K : 1 micro (base 2 × 0,5). Mais la ligne Topstep affiche « feu vert » alors que le titre dit ", "attendu": "feu prudence (15/20)", "t": 389743, "tache": "T3"}
+{"type": "tache-debut", "id": "T5", "t": 394887, "tache": "T5"}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/048.png", "t": 395921, "tache": "T5"}
+{"type": "geste", "cmd": "clic", "args": "6", "ecran": "accueil", "section": "accueil", "cible": "Apex 100K PA ▲ $7,435 +7.44 %", "t": 401624, "tache": "T5"}
+{"type": "vue", "ecran": "fiche", "nom": "Fiche d’un compte", "section": "fiche", "nomSection": "Fiche d’un compte", "change": true, "capture": "founder/testeurs/captures/P001/049.png", "t": 402791, "tache": "T5"}
+{"type": "geste", "cmd": "clic", "args": "29", "ecran": "fiche", "section": "fiche", "cible": "Payouts ×2", "t": 415946, "tache": "T5"}
+{"type": "vue", "ecran": "fiche", "nom": "Fiche d’un compte", "section": "fiche", "nomSection": "Fiche d’un compte", "change": true, "capture": "founder/testeurs/captures/P001/050.png", "t": 416318, "tache": "T5"}
+{"type": "geste", "cmd": "defiler", "args": "", "ecran": "fiche", "section": "fiche", "t": 430861, "tache": "T5"}
+{"type": "vue", "ecran": "fiche", "nom": "Fiche d’un compte", "section": "fiche", "nomSection": "Fiche d’un compte", "change": true, "capture": "founder/testeurs/captures/P001/051.png", "t": 431261, "tache": "T5"}
+{"type": "tache-fin", "id": "T5", "reponse": "Non, pas aujourd’hui : retirable 0 $. Il me manque 615 $ pour atteindre le buffer (safety net 103 100 $) ; pour le payout n°3 (2 700 $ max) il faut 5 800 $ de gain dans le compte, soit 3 315 $ de plus (date probable 4 nov.). Le minimum d’une demande est 500 $.", "gestes": 3, "duree": 50047, "sections": ["accueil", "fiche"], "ok": true, "detail": "réponse : Non, pas aujourd’hui : retirable 0 $. Il me manque 615 $ pour atteindre le buffer (safety net 103 100 $) ; pour le payout n°3 (2 700 $ max) ", "attendu": "non : il manque 615 $", "t": 444934, "tache": "T5"}
+{"type": "tache-debut", "id": "T7", "t": 449911, "tache": "T7"}
+{"type": "vue", "ecran": "accueil", "nom": "Tableau de bord", "section": "accueil", "nomSection": "Tableau de bord", "change": true, "capture": "founder/testeurs/captures/P001/052.png", "t": 451004, "tache": "T7"}
+{"type": "geste", "cmd": "clic", "args": "Comparateur", "ecran": "accueil", "section": "accueil", "cible": "Comparateur", "t": 455555, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur", "nom": "Comparateur", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/053.png", "t": 456611, "tache": "T7"}
+{"type": "geste", "cmd": "clic", "args": "31", "ecran": "comparateur", "section": "comparateur", "cible": "50K", "t": 463502, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur", "nom": "Comparateur", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/054.png", "t": 463735, "tache": "T7"}
+{"type": "geste", "cmd": "clic", "args": "Liste", "ecran": "comparateur", "section": "comparateur", "cible": "Liste", "t": 474774, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur", "nom": "Comparateur", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/055.png", "t": 475024, "tache": "T7"}
+{"type": "geste", "cmd": "clic", "args": "45", "ecran": "comparateur", "section": "comparateur", "cible": "Flex 50K chez Funded Next", "t": 480854, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur-fenetre", "nom": "Comparateur › fenêtre « Flex 50K »", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/056.png", "t": 482129, "tache": "T7"}
+{"type": "geste", "cmd": "clic", "args": "2", "ecran": "comparateur-fenetre", "section": "comparateur", "cible": "Fermer", "t": 500859, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur", "nom": "Comparateur", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/057.png", "t": 501878, "tache": "T7"}
+{"type": "geste", "cmd": "ecrire", "args": "36 Apex", "ecran": "comparateur", "section": "comparateur", "cible": "Chercher une firme ou une formule", "t": 506053, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur", "nom": "Comparateur", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/058.png", "t": 506264, "tache": "T7"}
+{"type": "geste", "cmd": "clic", "args": "51", "ecran": "comparateur", "section": "comparateur", "cible": "Intraday 50K chez Apex Trader Funding", "t": 522253, "tache": "T7"}
+{"type": "vue", "ecran": "comparateur-fenetre", "nom": "Comparateur › fenêtre « Intraday 50K »", "section": "comparateur", "nomSection": "Comparateur", "change": true, "capture": "founder/testeurs/captures/P001/059.png", "t": 523382, "tache": "T7"}
+{"type": "tache-fin", "id": "T7", "reponse": "Funded Next, formule Flex 50K : 69,99 $ tout compris avec le code FNFLEX (activation gratuite). Attention : Apex Intraday 50K affiche 24,90 $ (code SAVENOW) mais avec 59 $ d’activation ça fait 83,90 $, donc plus cher ; et la carte « Le moins cher » en haut (Lucid 50,30 $) est du 25K, elle ne suit pa", "gestes": 7, "duree": 78688, "sections": ["accueil", "comparateur"], "ok": true, "detail": "réponse : Funded Next, formule Flex 50K : 69,99 $ tout compris avec le code FNFLEX (activation gratuite). Attention : Apex Intraday 50K affiche 24,90  · revérifiée avec la clé corrigée après le pilote (le moins cher tout compris)", "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $", "t": 528599, "tache": "T7"}
+{"type": "fermer", "erreurs": 0, "t": 535231, "tache": null}

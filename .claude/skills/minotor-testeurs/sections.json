@@ -1,0 +1,142 @@
+[
+ {
+  "id": "accueil",
+  "nom": "Tableau de bord",
+  "role": "L'accueil : le bénéfice net (payouts reçus moins dépenses), le trésor des payouts, les comptes en cours, les séances récentes, le mois en calendrier et les objectifs."
+ },
+ {
+  "id": "challenges",
+  "nom": "Mes comptes › Challenges",
+  "role": "Les comptes d'évaluation en cours, validés et cramés : une carte par compte avec l'avancement vers l'objectif, le mode boss à partir de 50 %."
+ },
+ {
+  "id": "finances",
+  "nom": "Mes comptes › Financés",
+  "role": "Les comptes financés : le gain encore dans le compte, le buffer de la firme, le payout suivant et ce qui est retirable."
+ },
+ {
+  "id": "live",
+  "nom": "Mes comptes › Live",
+  "role": "Les comptes live (payés avec de l'argent réel par la firme), suivis comme les financés."
+ },
+ {
+  "id": "fiche",
+  "nom": "Fiche d'un compte",
+  "role": "Le détail d'un compte : solde, parcours vers l'objectif ou le payout, courbe, calendrier, carnet de trades, journal des séances, réglages et règles ; « Saisir ma séance » pour importer le relevé ou saisir à la main."
+ },
+ {
+  "id": "ajout",
+  "nom": "Ajouter un compte",
+  "role": "L'assistant de création d'un compte (type, prop firm, formule et taille du comparateur, règles), qui peut aussi ajouter l'achat en comptabilité."
+ },
+ {
+  "id": "equation",
+  "nom": "Équation du risque",
+  "role": "Avant la séance : douze paramètres lus sur le marché et sur ton historique, une note sur 20 et un feu (vert, prudence, stop), la taille et la branche conseillées par compte."
+ },
+ {
+  "id": "trading",
+  "nom": "Mode Trading",
+  "role": "L'écran à garder ouvert pendant la séance : chrono des annonces, comptes en séance et leurs règles, discipline, fil de news, niveaux, Fed, taux."
+ },
+ {
+  "id": "discipline",
+  "nom": "Discipline",
+  "role": "Les règles du trader (routine, horaires, taille, mental) et le bilan du soir : cocher ce qui a été tenu, compte par compte, avec la série de jours parfaits."
+ },
+ {
+  "id": "stats",
+  "nom": "Statistiques",
+  "role": "Est-ce que je gagne, où est mon edge, à quelle heure je gagne ou perds, mes erreurs qui coûtent, mes comptes : avec un coach qui propose une règle."
+ },
+ {
+  "id": "calendrier",
+  "nom": "Calendrier",
+  "role": "Le P&L de chaque jour et de chaque semaine, les payouts, dépenses, validations, Discipline et annonces économiques, avec le panneau du jour."
+ },
+ {
+  "id": "objectifs",
+  "nom": "Objectifs",
+  "role": "Des objectifs de la semaine ou du mois (payouts, budget, comptes validés, discipline) et leur avancement."
+ },
+ {
+  "id": "empire",
+  "nom": "Empire",
+  "role": "Le jeu : niveau et XP gagnés en tradant avec discipline, la ligne d'horizon des comptes, les missions du jour, et un monde en 3D."
+ },
+ {
+  "id": "compta",
+  "nom": "Comptabilité",
+  "role": "Toutes les dépenses (comptes achetés, resets, activations, abonnements) et les payouts reçus : bilan net, par prop firm, journal, bilan pour le comptable."
+ },
+ {
+  "id": "mois",
+  "nom": "Mois par mois",
+  "role": "La comptabilité d'un mois précis, mois après mois."
+ },
+ {
+  "id": "coffre",
+  "nom": "Coffre-fort",
+  "role": "Le trésor des payouts : mois par mois, la vitrine des certificats, par prop firm, et les justificatifs rangés."
+ },
+ {
+  "id": "comparateur",
+  "nom": "Comparateur",
+  "role": "Toutes les prop firms et leurs formules : prix (avec code promo), règles, lecture Minotor, comparaison côte à côte, guides."
+ },
+ {
+  "id": "cycles",
+  "nom": "Cycles",
+  "role": "Le panier des comptes à acheter, cycle par cycle, et la cagnotte : la part des payouts réinvestie et le plan conseillé."
+ },
+ {
+  "id": "dico",
+  "nom": "Dictionnaire",
+  "role": "Le lexique du trader (264 termes), le terme du jour, des cartes mémoire et un quiz."
+ },
+ {
+  "id": "communaute",
+  "nom": "Communauté",
+  "role": "Le fil des traders, le classement (sans montants), comparer ses séances avec celles des autres, les profils."
+ },
+ {
+  "id": "groupe",
+  "nom": "Page d'un groupe linké",
+  "role": "Des comptes tradés ensemble : un relevé importé va dans chacun."
+ },
+ {
+  "id": "profil",
+  "nom": "Mon profil",
+  "role": "Les données personnelles, la sécurité et les préférences du membre."
+ },
+ {
+  "id": "palette",
+  "nom": "Recherche (⌘K)",
+  "role": "La recherche de la barre du haut : aller à une page ou lancer une action (« Ajouter un compte ») en tapant son nom."
+ },
+ {
+  "id": "aide",
+  "nom": "Aide des raccourcis",
+  "role": "La liste des raccourcis clavier (G puis une lettre pour aller à une page)."
+ },
+ {
+  "id": "notifications",
+  "nom": "Notifications",
+  "role": "La cloche de la barre du haut : demandes d'abonnement, nouveaux abonnés, respects et commentaires."
+ },
+ {
+  "id": "onboarding",
+  "nom": "Configuration du compte",
+  "role": "Les questions d'arrivée d'un nouveau membre."
+ },
+ {
+  "id": "macro",
+  "nom": "Macroéconomie",
+  "role": "L'ancienne page des annonces économiques."
+ },
+ {
+  "id": "admin",
+  "nom": "Admin",
+  "role": "Le pilotage réservé aux deux créateurs."
+ }
+]

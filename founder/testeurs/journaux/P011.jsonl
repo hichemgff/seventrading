@@ -1,0 +1,127 @@
+{"type":"ouvrir","appareil":"ordinateur","t":15769,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":25817,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/002.png","t":26043,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":31173,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/003.png","t":31353,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":37059,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/004.png","t":37260,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":43050,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/005.png","t":43318,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":49653,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/006.png","t":49870,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":56587,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/007.png","t":56811,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":62774,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/008.png","t":62971,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":69429,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/009.png","t":69620,"tache":null}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","rate":"introuvable","t":79817,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":83592,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/010.png","t":83762,"tache":null}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":93434,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/011.png","t":94848,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":103441,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/012.png","t":103616,"tache":null}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"equation","section":"equation","t":111821,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/013.png","t":112768,"tache":null}
+{"type":"geste","cmd":"clic","args":"Communauté","ecran":"accueil","section":"accueil","rate":"introuvable","t":116073,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":119164,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/014.png","t":119341,"tache":null}
+{"type":"geste","cmd":"clic","args":"Communauté","ecran":"accueil","section":"accueil","cible":"Communauté","t":122790,"tache":null}
+{"type":"vue","ecran":"communaute-fil","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/015.png","t":123716,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"communaute-fil","section":"communaute","t":130535,"tache":null}
+{"type":"vue","ecran":"communaute-fil","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/016.png","t":130732,"tache":null}
+{"type":"geste","cmd":"clic","args":"Classement","ecran":"communaute-fil","section":"communaute","cible":"Classement","t":138973,"tache":null}
+{"type":"vue","ecran":"communaute-classement","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/017.png","t":139886,"tache":null}
+{"type":"geste","cmd":"clic","args":"Comparer les séances","ecran":"communaute-classement","section":"communaute","cible":"Comparer les séances","t":146804,"tache":null}
+{"type":"vue","ecran":"communaute-comparer-les-seances","nom":"Communauté","section":"communaute","nomSection":"Communauté","change":true,"capture":"founder/testeurs/captures/P011/018.png","t":147747,"tache":null}
+{"type":"geste","cmd":"clic","args":"Comparateur","ecran":"communaute-comparer-les-seances","section":"communaute","cible":"Comparateur","t":155227,"tache":null}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P011/019.png","t":156265,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"comparateur","section":"comparateur","t":162586,"tache":null}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P011/020.png","t":162810,"tache":null}
+{"type":"geste","cmd":"clic","args":"14","ecran":"comparateur","section":"comparateur","cible":"50K","t":170066,"tache":null}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P011/021.png","t":170319,"tache":null}
+{"type":"geste","cmd":"clic","args":"49","ecran":"comparateur","section":"comparateur","cible":"Momentum (Trailing) 50K chez Bulenox","t":180505,"tache":null}
+{"type":"vue","ecran":"comparateur-fenetre","nom":"Comparateur › fenêtre « Momentum (Trailing) 50K »","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P011/022.png","t":181832,"tache":null}
+{"type":"geste","cmd":"clic","args":"Fermer","ecran":"comparateur-fenetre","section":"comparateur","cible":"Fermer","t":193603,"tache":null}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P011/023.png","t":194782,"tache":null}
+{"type":"tache-debut","id":"T4","t":199738,"tache":"T4"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/024.png","t":200773,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"18","ecran":"accueil","section":"accueil","cible":"Mode Trading","t":218660,"tache":"T4"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P011/025.png","t":219979,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"7","ecran":"trading","section":"trading","cible":"Quitter le Mode Trading","t":235475,"tache":"T4"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/026.png","t":236551,"tache":"T4"}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"accueil","section":"accueil","t":241916,"tache":"T4"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/027.png","t":242220,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"9","ecran":"accueil","section":"accueil","cible":"Topstep 50K ▲ $1,516 +3.03 %","t":248034,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P011/028.png","t":249076,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Saisir ma séance","ecran":"fiche","section":"fiche","cible":"Saisir ma séance","t":254958,"tache":"T4"}
+{"type":"vue","ecran":"fiche-fenetre","nom":"Fiche d’un compte › fenêtre « Ta séance »","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P011/029.png","t":256020,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Choisir le fichier","ecran":"fiche-fenetre","section":"fiche","cible":"Choisir le fichier","t":264996,"tache":"T4"}
+{"type":"vue","ecran":"fiche-fenetre","nom":"Fiche d’un compte › fenêtre « Ta séance »","section":"fiche","nomSection":"Fiche d’un compte","change":false,"capture":"founder/testeurs/captures/P011/030.png","t":265297,"tache":"T4"}
+{"type":"sans-effet","cmd":"clic","cible":"Choisir le fichier","t":265297,"tache":"T4"}
+{"type":"geste","cmd":"fichier","args":"releve-du-jour.csv","ecran":"fiche-fenetre","section":"fiche","cible":"releve-du-jour.csv","t":269015,"tache":"T4"}
+{"type":"vue","ecran":"import-releve","nom":"Import d’un relevé de trades","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P011/031.png","t":270416,"tache":"T4"}
+{"type":"geste","cmd":"clic","args":"Importer 5 trades","ecran":"import-releve","section":"fiche","cible":"Importer 5 trades","t":284798,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P011/032.png","t":286007,"tache":"T4"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"fiche","section":"fiche","t":296248,"tache":"T4"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P011/033.png","t":296502,"tache":"T4"}
+{"type":"tache-fin","id":"T4","reponse":"Depuis la bande du haut j'ai ouvert Topstep 50K, clic sur « Saisir ma séance », puis « Choisir le fichier » : j'ai importé releve-du-jour.csv et validé « Importer 5 trades » (séance du 14 oct., +351,50 $ brut, −5,92 $ de frais, +345,58 $ net ajoutés, 13 séances maintenant).","gestes":9,"duree":113940,"sections":["accueil","trading","fiche"],"ok":true,"detail":"séance du jour sur le Topstep : 345.58 $ · 5 trades importés","attendu":"une séance aujourd’hui d’environ +350 $ sur le Topstep 50K","t":313678,"tache":"T4"}
+{"type":"tache-debut","id":"T3","t":318544,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/034.png","t":319683,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":325465,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/035.png","t":325778,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":329575,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/036.png","t":330600,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"12","ecran":"equation","section":"equation","cible":"Tes comptes : 2 sur 2 (la branche est un conseil, non notée)","t":337572,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/037.png","t":337820,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"39","ecran":"equation","section":"equation","cible":"Détail","t":352919,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P011/038.png","t":353251,"tache":"T3"}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"equation","section":"equation","t":364855,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/039.png","t":365964,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"18","ecran":"accueil","section":"accueil","cible":"Mode Trading","t":371637,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P011/040.png","t":373067,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"trading","section":"trading","t":379036,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P011/041.png","t":379430,"tache":"T3"}
+{"type":"tache-fin","id":"T3","reponse":"Feu : Prudence (15/20, « demi-taille ») ; pour le Topstep 50K l'Équation du risque me conseille 1 micro aujourd'hui (base 2 divisée par deux), et dans Mode Trading la firme autorise 5 contrats max : donc 1 micro conseillé, 5 contrats grand maximum.","gestes":7,"duree":75081,"sections":["accueil","equation","trading"],"ok":true,"detail":"réponse : Feu : Prudence (15/20, « demi-taille ») ; pour le Topstep 50K l'Équation du risque me conseille 1 micro aujourd'hui (base 2 divisée par deux · équation pas ouverte à la fin","attendu":"feu prudence (15/20)","t":393625,"tache":"T3"}
+{"type":"tache-debut","id":"T6","t":397892,"tache":"T6"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/042.png","t":399164,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"Discipline","ecran":"accueil","section":"accueil","cible":"Discipline —","t":404839,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P011/043.png","t":405792,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":412749,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P011/044.png","t":412947,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"Tout cocher","ecran":"discipline","section":"discipline","cible":"Tout cocher","t":420322,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P011/045.png","t":420524,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"19","ecran":"discipline","section":"discipline","cible":"Pas d’overtrading","t":424657,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P011/046.png","t":424872,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"discipline","section":"discipline","t":432623,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P011/047.png","t":432857,"tache":"T6"}
+{"type":"tache-fin","id":"T6","reponse":"Menu Discipline, descendu jusqu'à « Ta checklist du soir » : j'ai cliqué « Tout cocher » puis décoché « Pas d'overtrading » ; ça affiche 5/6, « Partiel », et Discipline 5/6 dans le menu.","gestes":5,"duree":39837,"sections":["accueil","discipline"],"ok":true,"detail":"5 règle(s) cochée(s)","attendu":"5 règles cochées sur 6, sans « Pas d’overtrading »","t":437729,"tache":"T6"}
+{"type":"tache-debut","id":"T1","t":441433,"tache":"T1"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P011/048.png","t":442590,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"Challenges","t":446587,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P011/049.png","t":447600,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Ajouter un compte","ecran":"challenges","section":"challenges","cible":"Ajouter un compte","t":452887,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/050.png","t":454363,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"5","ecran":"ajout","section":"ajout","cible":"(icône sans nom)","t":461310,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/051.png","t":461679,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Apex Trader Funding","ecran":"ajout","section":"ajout","cible":"Apex Trader Funding","t":466500,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/052.png","t":466982,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"6","ecran":"ajout","section":"ajout","cible":"(icône sans nom)","t":474551,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/053.png","t":474893,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"Intraday","t":480524,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/054.png","t":481131,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"$50K","t":484184,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/055.png","t":484788,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Suivant →","ecran":"ajout","section":"ajout","cible":"Suivant →","t":492499,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/056.png","t":493013,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Suivant →","ecran":"ajout","section":"ajout","cible":"Suivant →","t":497585,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/057.png","t":498149,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Suivant →","ecran":"ajout","section":"ajout","cible":"Suivant →","t":502595,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P011/058.png","t":503070,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Créer le compte","ecran":"ajout","section":"ajout","cible":"Créer le compte","t":544112,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P011/059.png","t":545131,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Comptabilité","ecran":"challenges","section":"challenges","cible":"Comptabilité","t":553258,"tache":"T1"}
+{"type":"vue","ecran":"compta","nom":"Comptabilité","section":"compta","nomSection":"Comptabilité","change":true,"capture":"founder/testeurs/captures/P011/060.png","t":554232,"tache":"T1"}
+{"type":"tache-fin","id":"T1","reponse":"Challenges > Ajouter un compte : Challenge, Apex Trader Funding, formule « Intraday » (j'ai deviné), 50K, puis Suivant ×3 et Créer le compte : « Apex Trader Funding 50K » est ajouté (solde 50 000 $), mais l'achat est compté 24,90 $ (prix du comparateur) au lieu de mes 167 $ et je n'ai pas trouvé où ","gestes":12,"duree":124820,"sections":["accueil","challenges","ajout","compta"],"ok":true,"detail":"comptes créés : Apex Trader Funding 50K (Apex Trader Funding, 50000, challenge)","attendu":"un challenge Apex 50K de plus","t":566253,"tache":"T1"}
+{"type":"fermer","erreurs":0,"t":571348,"tache":null}

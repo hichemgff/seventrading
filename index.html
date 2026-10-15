@@ -13496,6 +13496,9 @@ html .cpb-marque span{display:flex;justify-content:space-between;font-family:-ap
 .kal-couches{gap:6px;padding:0}
 .kal-couches button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .kal-barre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+/* la mesure (P&L de trading · Argent réel) puis la portée, côte à côte (sélecteurs segmentés d'Apple) */
+.kal-bg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;max-width:100%}
+.kal-mes button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
 .kal-portee{align-items:center}
 .kal-cpt-b{display:inline-flex;align-items:center;gap:7px;height:30px;max-width:220px;padding:0 10px 0 13px;border-radius:999px;border:0;
   font:600 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -13630,6 +13633,11 @@ html.v2 .kal-k.serie>b svg{width:20px;height:20px;color:var(--k-n)!important}
 .kal-ar i{flex:1 1 0;min-width:4px;height:100%;transform-origin:left}
 .kal-ar i.p{background:var(--k-g)}.kal-ar i.d{background:var(--k-r)}
 .kal-salle .kal-i-jl b.jal{font-size:26px}
+/* l'argent réel : ta rentabilité (la piste se remplit de la part de tes dépenses que tes payouts ont remboursée), les
+   payouts et les dépenses du mois */
+.kal-salle :is(.kal-i-rt,.kal-i-pa,.kal-i-de)>b{font-size:26px}
+.kal-k b.kal-nb.eq{color:var(--k-o)}
+.kal-i-rt .ap-pg{margin:2px 0 1px}
 
 /* ══════ La grille du mois ══════ */
 .kal-scene>.kal-grille,.kal-grille{position:relative;isolation:isolate;padding:10px;border-radius:26px;background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
@@ -13792,6 +13800,8 @@ html.v2 #kal-p .kal-p-net.eq b{color:var(--k-o)!important}
   .kal-tete h1{font-size:25px}
   .kal-nav{width:100%}.kal-per{flex:1;min-width:0}
   .kal-barre{flex-direction:column;align-items:stretch}
+  .kal-bg{flex-direction:column;align-items:stretch;width:100%}
+  .kal-bg>.kal-seg{flex:0 0 auto;max-width:100%}
   .kal-portee,.kal-couches{overflow-x:auto;scrollbar-width:none;max-width:100%}
   .kal-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kal-k.vedette{grid-column:1/-1}
@@ -25938,24 +25948,32 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 /* Attraper : le titre et la poignée ; poser : l'ombre (à la couleur du bloc) montre la place ; le coin et les bords redimensionnent. */
 .mt-plan:not(.pile) .mt-b-h{cursor:grab;touch-action:none}
 #mt.verrou .mt-plan .mt-b-h{cursor:auto;touch-action:auto}
-.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:3;top:4px;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:999px;cursor:grab;touch-action:none;
+.mt-poignee{all:unset;box-sizing:border-box;position:absolute;z-index:4;top:4px;left:50%;width:60px;height:16px;margin-left:-30px;border-radius:999px;cursor:grab;touch-action:none;
   display:grid;place-items:center;opacity:0;transition:opacity .2s}
 .mt-poignee::before{content:'';width:30px;height:4px;border-radius:999px;background:color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));transition:background .2s,width .2s}
 .mt-b:hover>.mt-poignee,.mt-poignee:focus-visible,#mt.edition .mt-poignee{opacity:1}
 .mt-poignee:hover::before,.mt-poignee:focus-visible::before{background:var(--mt-c);width:40px}
 .mt-poignee:focus-visible{outline:2px solid var(--mt-ct);outline-offset:1px}
+/* Les quatre bords et les quatre coins redimensionnent (le haut : une bande fine au-dessus du titre, que la poignée de
+   déplacement garde en son milieu). */
 .mt-rz{position:absolute;z-index:3;touch-action:none}
 .mt-rz.e{top:28px;bottom:28px;right:0;width:9px;cursor:ew-resize}
+.mt-rz.w{top:28px;bottom:28px;left:0;width:9px;cursor:ew-resize}
 .mt-rz.s{left:28px;right:28px;bottom:0;height:9px;cursor:ns-resize}
-.mt-rz.e::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:var(--mt-c);opacity:0;transition:opacity .15s}
+.mt-rz.n{left:28px;right:28px;top:0;height:7px;cursor:ns-resize}
+.mt-rz.e::after,.mt-rz.w::after,.mt-rz.s::after{content:'';position:absolute;border-radius:999px;background:var(--mt-c);opacity:0;transition:opacity .15s}
 .mt-rz.e::after{top:50%;right:2px;width:2px;height:40px;margin-top:-20px}
+.mt-rz.w::after{top:50%;left:2px;width:2px;height:40px;margin-top:-20px}
 .mt-rz.s::after{left:50%;bottom:2px;height:2px;width:40px;margin-left:-20px}
-.mt-rz.e:hover::after,.mt-rz.s:hover::after{opacity:1}
+.mt-rz.e:hover::after,.mt-rz.w:hover::after,.mt-rz.s:hover::after{opacity:1}
 .mt-rz.se{right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;border-bottom-right-radius:20px}
+.mt-rz.sw{left:0;bottom:0;width:24px;height:24px;cursor:nesw-resize;border-bottom-left-radius:20px}
+.mt-rz.ne{right:0;top:0;width:18px;height:18px;cursor:nesw-resize;border-top-right-radius:20px}
+.mt-rz.nw{left:0;top:0;width:18px;height:18px;cursor:nwse-resize;border-top-left-radius:20px}
 .mt-rz.se i{position:absolute;right:6px;bottom:6px;width:10px;height:10px;border-right:2px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));border-bottom:2px solid color-mix(in srgb,var(--mt-c) 45%,rgba(255,255,255,.2));border-bottom-right-radius:5px;opacity:0;transition:opacity .2s,border-color .2s}
 .mt-b:hover>.mt-rz.se i,#mt.edition .mt-rz.se i{opacity:1}
 .mt-rz.se:hover i{border-color:var(--mt-c)}
-#mt.colonne .mt-rz.e,#mt.colonne .mt-rz.se{display:none}
+#mt.colonne :is(.mt-rz.e,.mt-rz.w,.mt-rz.se,.mt-rz.sw,.mt-rz.ne,.mt-rz.nw){display:none}
 #mt.verrou .mt-rz,#mt.verrou .mt-poignee,.mt-plan.pile .mt-rz,.mt-plan.pile .mt-poignee{display:none}
 .mt-ombre{--mt-c:#fff;position:absolute;display:none;border-radius:20px;pointer-events:none;border:1.5px dashed color-mix(in srgb,var(--mt-c) 75%,transparent);
   background:color-mix(in srgb,var(--mt-c) 9%,transparent);box-shadow:inset 0 0 44px -12px color-mix(in srgb,var(--mt-c) 45%,transparent),0 0 0 4px color-mix(in srgb,var(--mt-c) 8%,transparent);
@@ -25963,6 +25981,9 @@ html.v2-calme .mt-pil.mt-pil-dir i{animation:none}
 #mt.glisse .mt-ombre{display:block}
 #mt.glisse,#mt.glisse *{-webkit-user-select:none;user-select:none}
 #mt.glisse iframe{pointer-events:none}
+/* Vue partagée : le voisin d'à côté suit la séparation sans retard pendant le geste ; lâché, il se cale sur la grille en douceur.
+   Il passe devant l'ombre du bloc tenu (qui montre où ce dernier se posera), jamais devant le bloc tenu. */
+.mt-plan>.mt-b.mt-suit{z-index:1;transition:top .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1),box-shadow .25s,border-color .25s}
 .mt-plan>.mt-b.prise{z-index:20;transition:box-shadow .2s,border-color .2s;cursor:grabbing;--mt-cl:color-mix(in srgb,var(--mt-c) 85%,#fff);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px color-mix(in srgb,var(--mt-c) 30%,transparent),0 40px 80px -30px rgba(0,0,0,.95),0 0 64px -18px color-mix(in srgb,var(--mt-c) 60%,transparent)}
 #mt.glisse .mt-b-h{cursor:grabbing}
@@ -26084,6 +26105,49 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-zone b{color:#fff;font-weight:600}
 .mt-zone-ok{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mt-mu)}
 .mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:rgba(48,209,88,.45);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* La carte réduite : l'annonce est loin (plus de 8 h, toujours la veille au soir), elle laisse la place au calendrier
+   (demande de l'utilisateur, 15 octobre 2026). L'annonce et son jour à gauche, le compte à rebours en petit à droite, les
+   comptes à mettre à plat en une ligne, « Comprendre l'annonce » et le dépliant des prévisions et des règles des firmes. */
+.mt-ch.reduit{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"e n" "t n" "z z" "a a" "d d";column-gap:16px;align-items:start;
+  padding:12px 14px 14px;border-radius:14px}
+.mt-ch-e{grid-area:e;display:flex;align-items:center;gap:8px;min-width:0;font-style:normal;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--mt-c) 70%,#fff)}
+.mt-ch-e>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-ch-e i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--mt-c);box-shadow:0 0 10px var(--mt-c)}
+.mt-ch.reduit>.mt-ch-t{grid-area:t;min-width:0}
+.mt-ch.reduit .mt-ch-t b{margin-top:6px;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.mt-ch.reduit .mt-ch-t span{margin-top:3px;font-size:12px}
+.mt-ch-c{grid-area:n;align-self:center;font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt-ch-c.long{font-size:20px;letter-spacing:-.01em}
+.mt-ch-z{grid-area:z;display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:12.5px;color:var(--mt-tx);line-height:1.4}
+.mt-ch-z svg{flex:0 0 auto;width:14px;height:14px;margin-top:2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mt-ch-z b{color:#fff;font-weight:600}
+.mt-ch-a{grid-area:a;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+#mt .mt-ch-a .mt-nx-cpr{margin-top:0}
+.mt-ch-dt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 13px;border-radius:999px;position:relative;z-index:1;
+  font-size:12.5px;font-weight:600;color:var(--mt-tx);border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);transition:color .15s,background .15s,border-color .15s}
+.mt-ch-dt:hover{color:#fff;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
+.mt-ch-dt>svg{flex:0 0 auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .2s}
+.mt-ch-dt[aria-expanded="true"]>svg{transform:rotate(180deg)}
+.mt-ch-dt:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.mt-ch-det{grid-area:d;min-width:0}
+.mt-ch-det[hidden]{display:none}
+.mt-ch-det>.mt-ch-p,.mt-ch-det>.mt-zones{margin-top:12px}
+/* Étroit (au téléphone) : le compte à rebours monte sur la ligne de l'étiquette ; l'étiquette et « Comprendre » se raccourcissent. */
+@container mtb (max-width:340px){
+  .mt-ch.reduit{grid-template-areas:"e n" "t t" "z z" "a a" "d d";column-gap:10px}
+  .mt-ch-lg{display:none}
+  .mt-ch-c{font-size:22px}
+  .mt-ch-c.long{font-size:17px}
+}
+/* Large : l'annonce à gauche, le compte à rebours, puis « Comprendre » et « Détails » sur la même rangée. */
+@container mtb (min-width:760px){
+  .mt-ch.reduit{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"e n a" "t n a" "z z z" "d d d";column-gap:20px}
+  .mt-ch.reduit>.mt-ch-a{margin-top:0;align-self:center;flex-wrap:nowrap}
+}
+@container mtb (min-width:860px){
+  .mt-ch-det:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
+  .mt-ch-det>.mt-zones{padding-top:0;border-top:0}
+}
 /* ── Le calendrier Forex Factory, jour par jour (dans le bloc du chrono) ──
    Les jours en pastilles (lettre, date, un point rouge par annonce forte), le bouton des filtres et son panneau,
    puis la liste du jour : heure, impact, devise, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
@@ -26546,7 +26610,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-edit{margin:12px 12px 0;padding:14px 16px}
   /* Au doigt : des cibles d'au moins 40 px. */
   .mt-bt,.mt-bt.rond{height:40px}.mt-bt.rond,.mt-act .mt-bt:not(.rond){width:40px}
-  .mt-pil.bt,.mt-chip,.mt-lien{min-height:40px}
+  .mt-pil.bt,.mt-chip,.mt-lien,.mt-ch-dt{min-height:40px}
   .mt-lien{display:inline-flex;align-items:center;padding:0 12px}
   .mt-rail.petit button{height:40px;padding:0 13px}
   .mt-eb{width:40px;height:40px;border-radius:11px}
@@ -26608,27 +26672,28 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent}
 .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal-vide{flex:1 1 0px;min-height:0}
 @container mtb ((max-width:859px) and (max-height:920px)) or ((max-width:399px) and (max-height:980px)){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
-  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-nx-cpr{align-self:flex-start}
 }
 /* La source du calendrier : seulement dans un très grand bloc. */
 @container mtb (max-height:1100px){#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}}
-@container mtb (max-width:859px) and (max-height:600px){#mt .mt-b-chrono.fixe .mt-ch-p{display:none}}
+@container mtb (max-width:859px) and (max-height:600px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch-p{display:none}}
 @container mtb (max-width:859px) and (max-height:500px){
-  #mt .mt-b-chrono.fixe :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
-  .mt-b-chrono.fixe .mt-zones{margin-top:12px;padding-top:10px}
+  #mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
+  .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{margin-top:12px;padding-top:10px}
 }
-@container mtb (max-width:859px) and (max-height:400px){#mt .mt-b-chrono.fixe .mt-zones{display:none}}
+@container mtb (max-width:859px) and (max-height:400px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{display:none}}
 @container mtb (max-height:300px){
   .mt-b-chrono.fixe .mt-ch{padding:10px 14px 12px}
   .mt-b-chrono.fixe .mt-ch-t b{margin-top:4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mt-b-chrono.fixe .mt-ch.reduit .mt-ch-t b{display:block}
   .mt-b-chrono.fixe .mt-ch-n{margin:6px 0 0}
   .mt-b-chrono.fixe .mt-ch-r .mt-res{padding:6px 0}
   /* La pastille de l'en-tête redit le compte à rebours : elle laisse sa place. */
   #mt .mt-b-chrono.fixe .mt-b-x{display:none}
 }
-@container mtb (max-height:220px){#mt .mt-b-chrono.fixe .mt-ch-t em{display:none}}
+@container mtb (max-height:220px){#mt .mt-b-chrono.fixe :is(.mt-ch-t em,.mt-ch-e .mt-ch-lg){display:none}}
 .mt-ch-g,.mt-ch-d{display:contents}
 @container mtb (min-width:860px){
   .mt-ch{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:center}
@@ -26642,18 +26707,33 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch-g>.mt-ch-n:not(.long){font-size:clamp(40px,min(9.5cqi,22cqh),160px)}
 }
 @container mtb (min-width:860px) and (max-height:560px){
-  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
-  .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-ch{flex:1 0 auto}
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto}
 }
 @container mtb (min-width:860px) and (max-height:400px){
-  #mt .mt-b-chrono.fixe :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
+  #mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-nx-cpr,.mt-ch-t span,.mt-zones-t,.mt-zone-ok,.mt-zone-st){display:none}
   .mt-b-chrono.fixe .mt-ch-d>.mt-ch-p+.mt-zones{margin-top:8px;padding-top:8px}
 }
 @container mtb (min-width:860px) and (max-height:300px){
-  #mt .mt-b-chrono.fixe .mt-zones{display:none}
+  #mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{display:none}
   .mt-b-chrono.fixe .mt-ch-p>div{padding:4px 0}
 }
-@container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe .mt-ch-p .mt-ch-p-h{display:none}}
+@container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch-p .mt-ch-p-h{display:none}}
+/* La carte réduite (l'annonce est loin) : le calendrier est l'élément principal et reste en vue bien plus longtemps. Un
+   bloc bas perd d'abord le titre du calendrier et ses filtres, puis le calendrier (la carte remplit alors le bloc) ; plus
+   bas encore, la carte perd ses boutons, puis la ligne des comptes à mettre à plat. Les seuils suivent ce que la carte
+   mesure à chaque largeur : plus haute dans un bloc étroit (≤ 340 px), d'une seule rangée dans un bloc large (≥ 760 px). */
+.mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{min-height:64px}
+@container mtb ((max-width:340px) and (max-height:619px)) or ((min-width:341px) and (max-width:759px) and (max-height:534px)) or ((min-width:760px) and (max-height:479px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cal-st,.mt-cf,.mt-cf-p){display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cj{margin-top:14px}
+}
+@container mtb ((max-width:340px) and (max-height:414px)) or ((min-width:341px) and (max-width:759px) and (max-height:354px)) or ((min-width:760px) and (max-height:299px)){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cj,.mt-cal,.mt-cal-vide){display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch{flex:1 0 auto;align-content:center}
+}
+@container mtb (max-height:240px){#mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-ch-a,.mt-ch-det){display:none}}
+@container mtb (max-height:190px){#mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch-z{display:none}}
 
 /* ── Les niveaux : agrandis, ils s'étagent comme sur une échelle de prix (l'écart entre deux niveaux suit leur écart en
    points, et le dit) ; dans un bloc large et bas, ils passent sur deux colonnes ── */
@@ -57348,9 +57428,14 @@ function cpbCsv(){
    le pupitre en anneau d'Activité (apAnneau), pistes (apProg) et barres pleines ; aucun décor.
    Injecté par outils/comparateur/injecte.py ; renderCalendar (index.html) appelle kalRendre.
    ══════════════════════════════════════════════════════════════════ */
-var KAL={vue:'mois',portee:'tout',sel:null,relief:false,couches:{argent:true,jalons:true,risk:true,macro:true,notes:true}};
-(function(){try{var s=JSON.parse(localStorage.getItem('jd-kal')||'{}');if(s.vue==='annee')KAL.vue='annee';if(s.portee)KAL.portee=String(s.portee);KAL.relief=!!s.relief;if(s.couches)Object.keys(KAL.couches).forEach(function(k){if(k in s.couches)KAL.couches[k]=!!s.couches[k]})}catch(_){}})();
-function kalSauver(){try{localStorage.setItem('jd-kal',JSON.stringify({vue:KAL.vue,portee:KAL.portee,couches:KAL.couches,relief:KAL.relief}))}catch(_){}}
+/* La mesure (demande de l'utilisateur, 15 octobre 2026 : « voir aussi la rentabilité d'argent réel, payouts et dépenses,
+   comment évolue ma rentabilité au fil des jours… une autre vue, n'efface rien ») : « pl » = le P&L de trading (la vue
+   d'avant, inchangée) ; « argent » = l'argent réel, payouts reçus − dépenses, jour par jour, et ta rentabilité depuis le
+   début (la courbe passe zéro quand tes payouts ont remboursé tes dépenses). L'accueil garde le P&L. */
+var KAL={vue:'mois',mesure:'pl',portee:'tout',sel:null,relief:false,couches:{argent:true,jalons:true,risk:true,macro:true,notes:true}};
+(function(){try{var s=JSON.parse(localStorage.getItem('jd-kal')||'{}');if(s.vue==='annee')KAL.vue='annee';if(s.mesure==='argent')KAL.mesure='argent';if(s.portee)KAL.portee=String(s.portee);KAL.relief=!!s.relief;if(s.couches)Object.keys(KAL.couches).forEach(function(k){if(k in s.couches)KAL.couches[k]=!!s.couches[k]})}catch(_){}})();
+function kalSauver(){try{localStorage.setItem('jd-kal',JSON.stringify({vue:KAL.vue,mesure:KAL.mesure,portee:KAL.portee,couches:KAL.couches,relief:KAL.relief}))}catch(_){}}
+function kalArg(){return KAL.mesure==='argent'}
 var KAL_TAGS=[['repos','Repos'],['news','Jour de news'],['revue','Revue'],['off','Absent']];
 var KAL_ICO={
   g:'<path d="M15 6l-6 6 6 6"/>',d:'<path d="M9 6l6 6-6 6"/>',
@@ -57391,8 +57476,28 @@ function kalDansPortee(cle,a,ph){
   if(p.indexOf('c:')===0)return p.slice(2)===cle;
   return true;
 }
-/* Tout ce que porte chaque jour d'une période. */
-function kalJours(de,a){
+/* L'argent du registre qui compte selon la portée : tout ; un compte (la ligne le nomme, par son nom ou sa clé) ; en vue
+   « Argent réel », aussi les challenges, les financés ou le Live (les lignes qui nomment un compte de cette phase). La vue
+   P&L ne range pas l'argent par phase (comme avant) : null = aucune ligne. */
+function kalArgentFiltre(data,arg){
+  var A=data.accounts||{},p=KAL.portee;
+  if(p==='tout')return function(){return true};
+  var nomDe=function(c){return A[c]?String(typeof nomCompte==='function'?nomCompte(A[c]):c).trim().toLowerCase():''};
+  var cpt=function(r){return String(r.account||'').trim().toLowerCase()};
+  if(p.indexOf('c:')===0){var n=nomDe(p.slice(2)),k=p.slice(2).toLowerCase();return function(r){var x=cpt(r);return !!x&&(x===n||x===k)}}
+  if(!arg)return null;
+  var ph={};Object.keys(A).forEach(function(c){var ac=A[c];if(!ac)return;var v=ac.phase==='funded'?(ac.live?'live':'funded'):'challenge';ph[c.toLowerCase()]=v;ph[nomDe(c)]=v});
+  return function(r){var x=cpt(r);return !!x&&ph[x]===p};
+}
+/* L'argent réel d'avant une date (même portée) : ce qui a été reçu, dépensé, et le net — le point de départ de la courbe. */
+function kalArgentAvant(de){
+  var data=ensureAccountingShape(getUserData()||{}),f=kalArgentFiltre(data,true),o={pay:0,dep:0,net:0};if(!f)return o;
+  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(iso&&iso<de&&f(r))o.pay+=Number(r.amount)||0});
+  (data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(iso&&iso<de&&f(r))o.dep+=Number(r.price)||0});
+  o.net=o.pay-o.dep;return o;
+}
+/* Tout ce que porte chaque jour d'une période (arg : la vue « Argent réel », l'argent se range aussi par phase). */
+function kalJours(de,a,arg){
   var data=ensureRiskShape(ensureAccountingShape(getUserData()||{})), A=data.accounts||{}, J={};
   var jr=function(iso){return J[iso]||(J[iso]={iso:iso,pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[],po:[]})};
   var dans=function(iso){return iso&&iso>=de&&iso<=a};
@@ -57421,13 +57526,14 @@ function kalJours(de,a){
     if(dans(p)&&ok(ac.passedAt)&&(KAL.portee==='tout'||KAL.portee==='challenge'||compteSeul))jr(p).val.push({cle:cle,nom:nomDe(cle)});
     if(dans(c)&&ok(ac.blownAt))jr(c).cra.push({cle:cle,nom:nomDe(cle)});
   });
-  // L'argent du registre (tous comptes, ou celui choisi)
-  var nomSeul=compteSeul?String(nomDe(compteSeul)).toLowerCase():'';
+  // L'argent du registre (tous comptes, ou celui choisi ; en vue « Argent réel », aussi par phase)
   // Jamais d'identifiant interne : une ligne qui nomme un compte par sa clé prend son nom lisible.
   var qui=function(r){var c=String(r.account||'').trim();return c?(A[c]?nomDe(c):c):(r.propfirm||'—')};
-  var garde=function(r){return KAL.portee==='tout'||(nomSeul&&String(r.account||'').trim().toLowerCase()===nomSeul)};
-  (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:qui(r),f:r.propfirm||'',v:v})});
-  if(KAL.portee==='tout'||nomSeul)(data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:qui(r),f:r.propfirm||'',v:v,c:r.comment||''})});
+  var garde=kalArgentFiltre(data,!!arg);
+  if(garde){
+    (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:qui(r),f:r.propfirm||'',v:v})});
+    (data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:qui(r),f:r.propfirm||'',v:v,c:r.comment||''})});
+  }
   return {J:J,data:data};
 }
 function kalRisk(data,iso){
@@ -57448,13 +57554,14 @@ function kalRendre(){
   }
   var k=calKey(), data=getUserData()||{};
   var tete='<header class="kal-tete"><div><div class="kal-sur">Trading</div><h1>Calendrier</h1>'
-    +'<p>'+(KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' jour par jour':'Ton P&L de trading jour par jour, et tout ce que la journée a laissé')+'</p></div>'
+    +'<p>'+(kalArg()?(KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' en argent réel, jour par jour':'Ton argent réel jour par jour : les payouts reçus, les dépenses, et ta rentabilité au fil des jours')
+      :KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' jour par jour':'Ton P&L de trading jour par jour, et tout ce que la journée a laissé')+'</p></div>'
     +'<div class="kal-nav">'
       +'<button type="button" class="kal-rond" onclick="kalDecaler(-1)" aria-label="Précédent" data-tip="'+(KAL.vue==='annee'?'Année précédente':'Mois précédent')+'">'+kalIco('g')+'</button>'
       +'<b class="kal-per">'+esc(KAL.vue==='annee'?k.slice(0,4):monthLabel(k))+'</b>'
       +'<button type="button" class="kal-rond" onclick="kalDecaler(1)" aria-label="Suivant" data-tip="'+(KAL.vue==='annee'?'Année suivante':'Mois suivant')+'">'+kalIco('d')+'</button>'
       +'<button type="button" class="kal-auj'+(k===todayISO().slice(0,7)?' on':'')+'" onclick="resetCal()">Aujourd\'hui</button>'
-      +(KAL.vue==='mois'?'<button type="button" class="kal-auj kal-relief-b'+(KAL.relief?' on':'')+'" aria-pressed="'+KAL.relief+'" onclick="kalRelief()" data-tip="Le mois en relief : chaque jour monte en tour selon son P&L">Relief 3D</button>':'')
+      +(KAL.vue==='mois'?'<button type="button" class="kal-auj kal-relief-b'+(KAL.relief?' on':'')+'" aria-pressed="'+KAL.relief+'" onclick="kalRelief()" data-tip="Le mois en relief : chaque jour monte en tour selon son '+(kalArg()?'argent réel':'P&L')+'">Relief 3D</button>':'')
       +'<div class="kal-seg" role="group" aria-label="Vue"><button type="button" class="'+(KAL.vue==='mois'?'on':'')+'" onclick="kalVue(\'mois\')">Mois</button><button type="button" class="'+(KAL.vue==='annee'?'on':'')+'" onclick="kalVue(\'annee\')">Année</button></div>'
     +'</div></header>';
   // Portée et couches
@@ -57467,8 +57574,12 @@ function kalRendre(){
     +(seul?(fLogo(seul.propFirm,'sm')||'')+'<span>'+esc(nomCompte(seul))+'</span>':'<span>Un compte</span>')
     +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
   var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Discipline','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
-  var barre='<div class="kal-barre"><div class="kal-portee">'+portees.map(function(p){
-      return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div>'
+  // Ce que mesure le calendrier : le P&L de trading (la vue d'avant) ou l'argent réel (payouts − dépenses).
+  var mes=[['pl','P&L de trading'],['argent','Argent réel']];
+  var barre='<div class="kal-barre"><div class="kal-bg"><div class="kal-seg kal-mes" role="radiogroup" aria-label="Ce que montre le calendrier" onkeydown="kalMesureClavier(event)">'+mes.map(function(m){var on=KAL.mesure===m[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="kalMesure(\''+m[0]+'\')" data-tip="'+(m[0]==='pl'?'Le P&L de tes séances, jour par jour':'Les payouts reçus moins les dépenses, jour par jour, et ta rentabilité depuis le début')+'">'+m[1]+'</button>'}).join('')+'</div>'
+    +'<div class="kal-portee">'+portees.map(function(p){
+      return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div></div>'
     +'<div class="kal-couches" role="group" aria-label="Ce que montrent les cases">'+couches.map(function(c){
       return '<button type="button" class="'+(KAL.couches[c[0]]?'on':'')+'" aria-pressed="'+!!KAL.couches[c[0]]+'" onclick="kalCouche(\''+c[0]+'\')">'+kalIco(c[2])+c[1]+'</button>'}).join('')+'</div></div>';
   var cle=KAL.vue+k, anime=!!window.kalEntree||KAL._cle!==cle, dir=window.kalDir||0;
@@ -57494,12 +57605,16 @@ function kalAnimer(host,anime,dir){
   });
 }
 /* Les barres du mois : une barre pleine par jour autour d'une ligne de zéro en filet plein — un gain monte en vert, une
-   perte descend en rouge, un jour tradé à zéro est un petit trait orange, un jour sans séance n'a pas de barre. */
-function kalCodeHTML(k,J){
+   perte descend en rouge, un jour tradé à zéro est un petit trait orange, un jour sans séance n'a pas de barre.
+   M = la mesure ({v : la valeur d'un jour, t : le jour compte-t-il}) ; sans elle, le P&L de trading. */
+var KAL_PL={v:function(o){return o.pl},t:function(o){return !!o&&o.n>0}};
+var KAL_AR={v:function(o){return o.pay-o.dep},t:function(o){return !!o&&!!(o.pay||o.dep)}};
+function kalCodeHTML(k,J,M){
+  M=M||KAL_PL;
   var y=+k.slice(0,4), m=+k.slice(5,7), nb=new Date(y,m,0).getDate(), mx=1, h='';
-  for(var d=1;d<=nb;d++){var o=J[k+'-'+String(d).padStart(2,'0')];if(o&&o.n)mx=Math.max(mx,Math.abs(o.pl))}
-  for(d=1;d<=nb;d++){var iso=k+'-'+String(d).padStart(2,'0'), o2=J[iso], t=o2&&o2.n;
-    h+='<i class="'+(t?(o2.pl>0?'p':o2.pl<0?'n':'z'):'')+'" data-iso="'+iso+'" style="--h:'+(t?Math.max(6,Math.abs(o2.pl)/mx*100):0).toFixed(0)+'%;--d:'+d+'"></i>'}
+  for(var d=1;d<=nb;d++){var o=J[k+'-'+String(d).padStart(2,'0')];if(M.t(o))mx=Math.max(mx,Math.abs(M.v(o)))}
+  for(d=1;d<=nb;d++){var iso=k+'-'+String(d).padStart(2,'0'), o2=J[iso], t=M.t(o2), v=t?M.v(o2):0;
+    h+='<i class="'+(t?(v>0?'p':v<0?'n':'z'):'')+'" data-iso="'+iso+'" style="--h:'+(t?Math.max(6,Math.abs(v)/mx*100):0).toFixed(0)+'%;--d:'+d+'"></i>'}
   return '<div class="kal-code" aria-hidden="true">'+h+'</div>';
 }
 /* Les liens : survoler la courbe montre le jour (viseur, point, bulle) et allume sa case et sa barre ;
@@ -57514,7 +57629,7 @@ function kalLier(host){
       pts.forEach(function(p){var dd=Math.abs(parseFloat(p.style.left)-r);if(dd<bd){bd=dd;b=p}});if(!b)return;
       var iso=b.getAttribute('data-iso'), pl=+b.getAttribute('data-pl'), cum=+b.getAttribute('data-cum'), dt=new Date(iso+'T00:00:00');
       c.classList.add('vise');x.style.left=b.style.left;tip.style.left=b.style.left;tip.style.top=b.style.top;
-      tip.innerHTML='<small>'+dt.getDate()+' '+esc(monthLabel(iso.slice(0,7)).split(' ')[0].toLowerCase())+'</small><b class="'+(pl>=0?'v':'r')+'">'+kalM(pl)+'</b><em>cumul '+kalM(cum)+'</em>';
+      tip.innerHTML='<small>'+dt.getDate()+' '+esc(monthLabel(iso.slice(0,7)).split(' ')[0].toLowerCase())+'</small><b class="'+(pl>=0?'v':'r')+'">'+kalM(pl)+'</b><em>'+esc(c.getAttribute('data-cum-lib')||'cumul')+' '+kalM(cum)+'</em>';
       tip.classList.toggle('g',parseFloat(b.style.left)>70);poser(iso)};
     c.onpointerleave=function(){c.classList.remove('vise');poser(null)};
     c.onclick=function(){if(cour&&typeof kalPanneau==='function'&&host.id==='kal')kalPanneau(cour)};
@@ -57525,32 +57640,75 @@ function kalLier(host){
   g.onpointerleave=function(){poser(null)};
 }
 /* La courbe du mois : le P&L cumulé jour après jour, en trait plein vert (ou rouge), sans aire ; la ligne de zéro en
-   filet plein. Les jours tradés gardent un repère invisible (le viseur les lit) : le point du jour ne paraît qu'au survol. */
-function kalCourbeHTML(k,J){
+   filet plein. Les jours tradés gardent un repère invisible (le viseur les lit) : le point du jour ne paraît qu'au survol.
+   En argent réel (M = KAL_AR, depart = le net d'avant le mois) : ta rentabilité depuis le début, jour après jour — la
+   ligne de zéro, c'est le point où tes payouts ont remboursé tes dépenses. */
+function kalCourbeHTML(k,J,M,depart){
+  M=M||KAL_PL;depart=Number(depart)||0;var arg=M===KAL_AR;
   var y=+k.slice(0,4), m=+k.slice(5,7), nb=new Date(y,m,0).getDate(), auj=todayISO();
-  var fin=k<auj.slice(0,7)?nb:k===auj.slice(0,7)?+auj.slice(8,10):0, P=[], cum=0, der=0;
-  for(var d=1;d<=nb;d++){var iso=k+'-'+String(d).padStart(2,'0'),o=J[iso];if(o&&o.n){cum+=o.pl;der=d}P.push({d:d,v:cum,t:!!(o&&o.n)})}
-  var n=Math.max(fin,der);if(!der)return '<div class="kal-v-c vide"><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="60" x2="600" y2="60" class="z"/></svg><span>Pas encore de séance ce mois-ci</span></div>';
+  var fin=k<auj.slice(0,7)?nb:k===auj.slice(0,7)?+auj.slice(8,10):0, P=[], cum=depart, der=0;
+  for(var d=1;d<=nb;d++){var iso=k+'-'+String(d).padStart(2,'0'),o=J[iso],t=M.t(o);if(t){cum+=M.v(o);der=d}P.push({d:d,v:cum,t:t})}
+  var n=Math.max(fin,der);
+  // Rien ce mois-ci : la phrase sur la ligne du zéro (en argent réel, la rentabilité d'avant reste tracée, à plat).
+  if(!der&&!(arg&&depart&&n))return '<div class="kal-v-c vide"><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="60" x2="600" y2="60" class="z"/></svg><span>'+(arg?'Aucun payout ni dépense ce mois-ci':'Pas encore de séance ce mois-ci')+'</span></div>';
   P=P.slice(0,n);
-  var vs=P.map(function(p){return p.v}), lo=Math.min(0,Math.min.apply(null,vs)), hi=Math.max(0,Math.max.apply(null,vs)), sp=(hi-lo)||1;
+  var vs=P.map(function(p){return p.v}).concat([depart]), lo=Math.min.apply(null,vs), hi=Math.max.apply(null,vs), zero=true;
+  // En argent réel, la rentabilité peut être loin de zéro : la courbe se cadre alors sur ses propres valeurs (sinon elle
+  // paraîtrait plate) et la ligne de zéro n'est tracée que si elle est proche.
+  if(arg){var s0=Math.max(hi-lo,Math.abs(hi)*.04,50);zero=0>=lo-.6*s0&&0<=hi+.6*s0;if(!zero){lo-=.12*s0;hi+=.12*s0}}
+  if(zero){lo=Math.min(0,lo);hi=Math.max(0,hi)}
+  var sp=(hi-lo)||1;
   var X=function(d){return (d-1)/Math.max(1,nb-1)*592+4}, Y=function(v){return 10+(hi-v)/sp*100};
   var lig=P.map(function(p,i){return (i?'L':'M')+X(p.d).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' ');
   var y0=Y(0).toFixed(1), pos=cum>=0, L=P[P.length-1];
-  return '<div class="kal-v-c"><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">'
-    +'<line x1="0" y1="'+y0+'" x2="600" y2="'+y0+'" class="z"/>'
+  return '<div class="kal-v-c"'+(arg?' data-cum-lib="depuis le début"':'')+'><svg viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true">'
+    +(zero?'<line x1="0" y1="'+y0+'" x2="600" y2="'+y0+'" class="z"/>':'')
     +'<path d="'+lig+'" class="ligne '+(pos?'pos':'neg')+'" pathLength="1" vector-effect="non-scaling-stroke"/></svg>'
     +'<i class="kal-v-x" aria-hidden="true"></i><span class="kal-v-tip" aria-hidden="true"></span>'
-    +P.filter(function(p){return p.t}).map(function(p,i){var iso=k+'-'+String(p.d).padStart(2,'0');return '<i class="kal-v-pt'+(p===L||p.d===der?' fin':'')+' '+(pos?'pos':'neg')+'" data-iso="'+iso+'" data-cum="'+p.v+'" data-pl="'+(J[iso]?J[iso].pl:0)+'" style="left:'+(X(p.d)/6).toFixed(2)+'%;top:'+(Y(p.v)/1.2).toFixed(2)+'%;--k:'+i+'"></i>'}).join('')
+    +P.filter(function(p){return p.t}).map(function(p,i){var iso=k+'-'+String(p.d).padStart(2,'0');return '<i class="kal-v-pt'+(p===L||p.d===der?' fin':'')+' '+(pos?'pos':'neg')+'" data-iso="'+iso+'" data-cum="'+p.v+'" data-pl="'+(J[iso]?M.v(J[iso]):0)+'" style="left:'+(X(p.d)/6).toFixed(2)+'%;top:'+(Y(p.v)/1.2).toFixed(2)+'%;--k:'+i+'"></i>'}).join('')
     +'</div>';
 }
 
+/* Le pupitre de l'argent réel : le net du mois (payouts reçus − dépenses), la courbe de ta rentabilité depuis le début
+   (zéro = tes payouts ont remboursé tes dépenses) et les barres des jours ; puis ta rentabilité, les payouts du mois, les
+   dépenses du mois, le meilleur et le pire jour. Le vert ne dit qu'un gain, le rouge une perte. */
+function kalArgentHeroHTML(k,J,ouvre){
+  var jm=Object.keys(J).filter(function(i){return i.slice(0,7)===k&&KAL_AR.t(J[i])}).sort().map(function(i){return J[i]});
+  var pay=0,dep=0,nP=0,nD=0;jm.forEach(function(o){pay+=o.pay;dep+=o.dep;nP+=o.payL.filter(function(x){return x.v}).length;nD+=o.depL.filter(function(x){return x.v}).length});
+  var net=pay-dep, av=kalArgentAvant(k+'-01'), tp=av.pay+pay, td=av.dep+dep, tn=tp-td;
+  var vv=function(o){return o.pay-o.dep};
+  var best=jm.reduce(function(b,o){return !b||vv(o)>vv(b)?o:b},null), pire=jm.reduce(function(b,o){return !b||vv(o)<vv(b)?o:b},null);
+  var mxj=Math.max(1,best?Math.abs(vv(best)):0,pire?Math.abs(vv(pire)):0);
+  var cB=best&&vv(best)>0?'v':best&&vv(best)<0?'r':'z', cP=pire&&vv(pire)<0?'r':pire&&vv(pire)>0?'v':'z', T={v:'pos',r:'neg',z:'neu'};
+  var ton=net>0?'pos':net<0?'neg':jm.length?'eq':'vide', tonT=tn>0?'v':tn<0?'r':tp||td?'eq':'';
+  var fin=k+'-'+String(new Date(+k.slice(0,4),+k.slice(5,7),0).getDate()).padStart(2,'0'), jusqu=fin<todayISO()?'fin '+esc(monthLabel(k).split(' ')[0].toLowerCase()):'aujourd’hui';
+  var bp=function(o,c){return '<button type="button" class="'+c+'" '+(o?'onclick="'+ouvre+'(\''+o.iso+'\')"':'disabled')+'><b>'+(o?kalM(vv(o)):'—')+'</b><small>'+(o?'le '+new Date(o.iso+'T00:00:00').getDate():'')+'</small>'+kalPg(o?Math.abs(vv(o))/mxj:0,T[c],'kal-bp-pg')+'</button>'};
+  return '<section class="kal-kpis kal-hero kal-salle kal-arg '+ton+'" style="--kn:4">'
+    +'<div data-carre class="kal-k vedette '+ton+'">'
+      +'<span class="kal-s-mot" aria-hidden="true">'+esc(monthLabel(k).split(' ')[0])+'</span>'
+      +'<div class="kal-v-t"><span>Argent réel · '+esc(monthLabel(k))+'</span><b class="kal-nb" data-v="'+net+'">'+kalM(net)+'</b>'
+        +'<em>'+(jm.length?kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés':'Aucun payout ni dépense ce mois-ci')+'</em></div>'
+      +'<div class="kal-v-z">'+kalCourbeHTML(k,J,KAL_AR,av.net)+(jm.length?kalCodeHTML(k,J,KAL_AR):'')+'</div>'
+    +'</div>'
+    // ta rentabilité depuis le début : le net de tout ton argent réel jusqu'à la fin du mois (ou aujourd'hui), et ce que
+    // rapporte 1 $ dépensé — la piste se remplit de la part de tes dépenses que tes payouts ont remboursée
+    +'<div data-carre class="kal-k kal-i-rt"><span>Ta rentabilité</span><b class="kal-nb '+tonT+'" data-v="'+tn+'">'+kalM(tn)+'</b>'
+      +kalPg(td?Math.min(1,tp/td):tp?1:0,tn>=0&&(tp||td)?'pos':'neu','kal-rt-pg')
+      +'<em>'+(td?'pour 1 $ dépensé : '+kalM(tp/td).replace('+','')+' reçus':tp?'aucune dépense':'rien encore')+' · depuis le début, jusqu’à '+jusqu+'</em></div>'
+    +'<div data-carre class="kal-k kal-i-pa"><span>Payouts reçus</span><b class="kal-nb '+(pay?'v':'')+'" data-v="'+pay+'">'+kalM(pay).replace('+','')+'</b><em>'+(nP?cpPlur(nP,'payout')+' ce mois-ci':'aucun ce mois-ci')+'</em></div>'
+    +'<div data-carre class="kal-k kal-i-de"><span>Dépenses</span><b class="kal-nb '+(dep?'r':'')+'" data-v="'+(-dep)+'">'+kalM(-dep)+'</b><em>'+(nD?cpPlur(nD,'dépense')+' ce mois-ci':'aucune ce mois-ci')+'</em></div>'
+    +'<div data-carre class="kal-k kal-i-bp"><span>Meilleur · pire jour</span><div class="kal-bp">'+bp(best,cB)+bp(pire,cP)+'</div></div>'
+    +'</section>';
+}
 function kalMoisHTML(k,opt){
   opt=opt||{};var mini=!!opt.mini, acc=!!opt.accueil, relief=KAL.relief&&!mini&&!acc, ouvre=mini||acc?'kalDepuisAccueil':'kalPanneau';
+  // La mesure : l'argent réel seulement sur la page Calendrier (l'accueil garde le P&L de trading).
+  var arg=kalArg()&&!mini&&!acc, M=arg?KAL_AR:KAL_PL, vJ=M.v, tJ=M.t;
   var y=+k.slice(0,4), m=+k.slice(5,7);
   var first=new Date(y,m-1,1), last=new Date(y,m,0);
   var start=new Date(first);start.setDate(start.getDate()-((first.getDay()+6)%7));
   var fin=new Date(last);fin.setDate(fin.getDate()+(6-((last.getDay()+6)%7)));
-  var R=kalJours(isoDay(start),isoDay(fin)), J=R.J, data=R.data;
+  var R=kalJours(isoDay(start),isoDay(fin),arg), J=R.J, data=R.data;
   var dansMois=function(iso){return iso.slice(0,7)===k};
   // Statistiques du mois
   var jm=Object.keys(J).filter(dansMois).map(function(i){return J[i]});
@@ -57596,18 +57754,21 @@ function kalMoisHTML(k,opt){
       +'<span class="kal-ar" aria-hidden="true">'+(pay?'<i class="p" style="flex-grow:'+pay+'"></i>':'')+(dep?'<i class="d" style="flex-grow:'+dep+'"></i>':'')+'</span><em>'+kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés</em></div>':'')
     +(KAL.couches.jalons?'<div data-carre class="kal-k kal-i-jl"><span>Jalons</span><b class="jal"><i class="'+(nVal?'v':'')+'">'+kalSF('checkmark','ok')+nVal+'</i><i class="'+(nCra?'r':'')+'">'+kalSF('xmark','x')+nCra+'</i></b><em>validés · cramés</em></div>':'')
     +'</section>';
+  if(arg)kpis=kalArgentHeroHTML(k,J,ouvre);
   // La grille
-  var mx=Math.max(1,...Object.keys(J).map(function(i){return Math.abs(J[i].pl)}));
+  var mx=Math.max(1,...Object.keys(J).filter(function(i){return tJ(J[i])}).map(function(i){return Math.abs(vJ(J[i]))}));
+  // En argent réel, une case dit ce qui a bougé ce jour-là : « payout · 2 dépenses ».
+  var sousA=function(o){var a=[];if(o.pay)a.push(o.payL.length>1?o.payL.length+' payouts':'payout');if(o.dep)a.push(o.depL.length>1?o.depL.length+' dépenses':'dépense');return a.join(' · ')};
   var auj=todayISO(), h='<div class="kal-tete-g"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span><span>Dim</span><span class="sem">Semaine</span></div>';
   var c=new Date(start), ligne=0;
   while(c<=fin){
     var cases='', sp=0, sn=0, sv=0, wk=isoDay(c), bs=[];
     for(var i=0;i<7;i++){
       var iso=isoDay(c), o=J[iso]||null, hors=!dansMois(iso);
-      var it=o&&o.n?Math.min(1,Math.abs(o.pl)/mx):0;
-      if(o&&o.n&&!hors){sp+=o.pl;sn++;if(o.pl>0)sv++}
+      var t=tJ(o), v=t?vJ(o):0, it=t?Math.min(1,Math.abs(v)/mx):0;
+      if(t&&!hors){sp+=v;sn++;if(v>0)sv++}
       // la semaine : une barre pleine par jour autour de zéro (gain en haut, perte en bas, zéro en petit trait orange)
-      bs.push(o&&o.n&&!hors?'<u class="'+(o.pl>0?'p':o.pl<0?'n':'z')+'" style="--h:'+Math.max(14,it*100).toFixed(0)+'%"></u>':'<u></u>');
+      bs.push(t&&!hors?'<u class="'+(v>0?'p':v<0?'n':'z')+'" style="--h:'+Math.max(14,it*100).toFixed(0)+'%"></u>':'<u></u>');
       var risk=KAL.couches.risk?kalRisk(data,iso):'', note=KAL.couches.notes?kalNote(data,iso):null, mac=KAL.couches.macro?kalMacro(iso):[];
       var ic='';
       // l'argent en pastilles grises, le montant à sa couleur ; les jalons et la note, un symbole gris et un mot
@@ -57617,52 +57778,60 @@ function kalMoisHTML(k,opt){
       if(o&&KAL.couches.jalons&&o.cra.length)ic+='<i class="kal-cra" data-tip="'+esc(o.cra.map(function(x){return x.nom}).join(', '))+' cramé'+(o.cra.length>1?'s':'')+'">'+kalSF('xmark','x')+'<b>'+(o.cra.length>1?o.cra.length+' cramés':'Cramé')+'</b></i>';
       if(note&&(note.txt||note.tag)){var tg=note.tag?(KAL_TAGS.find(function(t){return t[0]===note.tag})||['',''])[1]:'';
         ic+='<i class="kal-not" data-tip="'+esc((tg?tg+(note.txt?' — ':''):'')+String(note.txt||'').slice(0,80))+'">'+kalSF('doc_text','note')+(tg?'<em>'+esc(tg)+'</em>':'')+'</i>'}
-      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(o&&o.n?(o.pl>0?' pos':o.pl<0?' neg':' eq'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+'" data-iso="'+iso+'" style="--w:'+(ligne+i)+';--c:'+i+';--r:'+ligne+'" onclick="'+ouvre+'(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(o&&o.n?' : '+esc(kalM(o.pl)):'')+'">'
+      cases+='<button type="button" class="kal-j'+(hors?' hors':'')+(iso===auj?' auj':'')+(t?(v>0?' pos':v<0?' neg':' eq'):'')+(KAL.sel===iso?' sel':'')+(note&&note.tag?' t-'+note.tag:'')+'" data-iso="'+iso+'" style="--w:'+(ligne+i)+';--c:'+i+';--r:'+ligne+'" onclick="'+ouvre+'(\''+iso+'\')" aria-label="'+esc(new Date(iso+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+(t?' : '+esc(kalM(v))+(arg?' d’argent réel':''):'')+'">'
         +'<span class="kal-j-h"><span class="kal-j-n">'+c.getDate()+'</span>'
           +(risk?kalRiskHTML(risk,'Discipline : '+kalRiskLib(risk)):'')
           +(mac.length?'<span class="kal-mac">'+mac.map(function(x){return '<em>'+esc(x)+'</em>'}).join('')+'</span>':'')+'</span>'
-        +(o&&o.n?'<b class="kal-j-pl kal-nb" data-c="1" data-v="'+o.pl+'">'+kalM(o.pl,true)+'</b><span class="kal-j-s">'+(o.trades?cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' %':cpPlur(o.n,'séance'))+'</span>':'')
+        +(t?'<b class="kal-j-pl kal-nb" data-c="1" data-v="'+v+'">'+kalM(v,true)+'</b><span class="kal-j-s">'+(arg?sousA(o):o.trades?cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' %':cpPlur(o.n,'séance'))+'</span>':'')
         +(ic?'<span class="kal-j-ic">'+ic+'</span>':'')
-        +(relief&&o&&o.n&&!hors?'<span class="kal-tour '+(o.pl>=0?'up':'down')+'" style="--h:'+Math.round(8+it*96)+'px;--k:'+(ligne*7+i)+'" aria-hidden="true"><i class="h"></i><i class="f"></i><i class="c"></i><i class="o"></i></span>':'')
+        +(relief&&t&&!hors?'<span class="kal-tour '+(v>=0?'up':'down')+'" style="--h:'+Math.round(8+it*96)+'px;--k:'+(ligne*7+i)+'" aria-hidden="true"><i class="h"></i><i class="f"></i><i class="c"></i><i class="o"></i></span>':'')
         +'</button>';
       c.setDate(c.getDate()+1);
     }
     h+='<div class="kal-ligne" style="--l:'+(ligne++)+'">'+cases
-      +'<button type="button" class="kal-sem'+(sn?(sp>0?' pos':sp<0?' neg':' eq'):'')+'" onclick="jumpWeek(\''+wk+'\')" data-tip="Voir les objectifs de cette semaine"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?kalM(sp,true):'—')+'</b><i class="kal-sem-b" aria-hidden="true">'+bs.join('')+'</i><em>'+(sn?sn+' j · '+sv+' vert'+(sv>1?'s':''):'')+'</em></button></div>';
+      +'<button type="button" class="kal-sem'+(sn?(sp>0?' pos':sp<0?' neg':' eq'):'')+'" onclick="jumpWeek(\''+wk+'\')" data-tip="Voir les objectifs de cette semaine"><span>S'+isoWeekNo(wk)+'</span><b>'+(sn?kalM(sp,true):'—')+'</b><i class="kal-sem-b" aria-hidden="true">'+bs.join('')+'</i><em>'+(sn?sn+' j'+(arg?'':' · '+sv+' vert'+(sv>1?'s':'')):'')+'</em></button></div>';
   }
   if(mini)return kpis+'<section class="kal-grille mini">'+h+'</section>';
   // La légende : les couleurs ne disent que les chiffres (plus de carrés verts ou rouges)
   return kpis+'<div class="kal-scene'+(relief?' relief':'')+'"><section class="kal-grille">'+h+'</section></div>'
-    +'<p class="kal-leg"><span><b class="v">+$</b>jour gagnant</span><span><b class="r">−$</b>jour perdant</span><span><b class="o">$0</b>à l’équilibre</span>'
+    +(arg?'<p class="kal-leg"><span><b class="v">+$</b>plus de payouts que de dépenses</span><span><b class="r">−$</b>plus de dépenses</span><span><b class="o">$0</b>à l’équilibre</span>'
+      :'<p class="kal-leg"><span><b class="v">+$</b>jour gagnant</span><span><b class="r">−$</b>jour perdant</span><span><b class="o">$0</b>à l’équilibre</span>')
     +'<span><em class="kal-leg-mac">CPI</em>annonces : CPI, PPI, NFP, FOMC</span><span>Survole la courbe ou une case : le jour s’allume partout.</span></p>';
 }
 
 function kalAnneeHTML(an){
-  var R=kalJours(an+'-01-01',an+'-12-31'), J=R.J;
-  var tot=0,nj=0,nv=0,parMois=[];
+  // En argent réel : chaque jour à son net (payouts − dépenses), chaque mois à son net, la rentabilité depuis le début.
+  var arg=kalArg(), M=arg?KAL_AR:KAL_PL;
+  var R=kalJours(an+'-01-01',an+'-12-31',arg), J=R.J;
+  var tot=0,nj=0,nv=0,parMois=[],payY=0,depY=0;
   var mois=[];for(var m=1;m<=12;m++){
     var k=an+'-'+String(m).padStart(2,'0'), y=+an;
     var first=new Date(y,m-1,1), nb=new Date(y,m,0).getDate(), dec=(first.getDay()+6)%7;
-    var cases='', mp=0, mn=0;
+    var cases='', mp=0, mn=0, mm=0;
     for(var b=0;b<dec;b++)cases+='<i class="v"></i>';
     for(var d=1;d<=nb;d++){
-      var iso=k+'-'+String(d).padStart(2,'0'), o=J[iso];
-      if(o&&o.n){mp+=o.pl;mn++;if(o.pl>0)nv++}
-      // une case pleine par jour tradé (vert, rouge, orange à zéro), sans chaleur ni transparence
-      cases+='<i class="'+(o&&o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+(iso===todayISO()?' auj':'')+'"'+(o&&o.n?' data-tip="'+esc(d+' '+monthLabel(k).split(' ')[0].toLowerCase()+' : '+kalM(o.pl))+'"':'')+'></i>';
+      var iso=k+'-'+String(d).padStart(2,'0'), o=J[iso], t=M.t(o), v=t?M.v(o):0;
+      if(t){mp+=v;mn++;if(v>0)nv++;if(arg){payY+=o.pay;depY+=o.dep;mm+=o.payL.filter(function(x){return x.v}).length+o.depL.filter(function(x){return x.v}).length}}
+      // une case pleine par jour tradé (vert, rouge, orange à zéro), sans chaleur ni transparence — en argent réel, par jour
+      // de payout ou de dépense
+      cases+='<i class="'+(t?(v>0?'pos':v<0?'neg':'eq'):'')+(iso===todayISO()?' auj':'')+'"'+(t?' data-tip="'+esc(d+' '+monthLabel(k).split(' ')[0].toLowerCase()+' : '+kalM(v))+'"':'')+'></i>';
     }
     tot+=mp;nj+=mn;if(mn)parMois.push({k:k,pl:mp,n:mn});
     mois.push('<button type="button" class="kal-mo" style="--m:'+(m-1)+'" onclick="kalAllerMois(\''+k+'\')"><span class="kal-mo-h"><b>'+esc(monthLabel(k).split(' ')[0])+'</b><em class="'+(mn?(mp>0?'v':mp<0?'r':'eq'):'')+'">'+(mn?kalM(mp,true):'—')+'</em></span>'
       +'<span class="kal-mo-j"><u>L</u><u>M</u><u>M</u><u>J</u><u>V</u><u>S</u><u>D</u></span><span class="kal-mo-g">'+cases+'</span>'
-      +'<span class="kal-mo-p">'+(mn?cpPlur(mn,'jour tradé','jours tradés'):'Aucune séance')+'</span></button>');
+      +'<span class="kal-mo-p">'+(arg?(mm?cpPlur(mm,'mouvement'):'Ni payout ni dépense'):mn?cpPlur(mn,'jour tradé','jours tradés'):'Aucune séance')+'</span></button>');
   }
   var bm=parMois.reduce(function(b,o){return !b||o.pl>b.pl?o:b},null), pm=parMois.reduce(function(b,o){return !b||o.pl<b.pl?o:b},null);
   var mv=parMois.filter(function(o){return o.pl>0}).length;
   var nomM=function(o){return o?monthLabel(o.k).split(' ')[0]:''};
-  return '<section class="kal-kpis an"><div class="kal-k vedette '+(tot>0?'pos':tot<0?'neg':nj?'eq':'vide')+'"><span>P&L de trading '+an+'</span><b class="kal-nb" data-v="'+tot+'">'+kalM(tot)+'</b><em>'+cpPlur(nj,'jour tradé','jours tradés')+(nj?' · '+Math.round(nv/nj*100)+' % de jours verts':'')+'</em></div>'
+  // En argent réel, la quatrième tuile : ta rentabilité depuis le début, jusqu'à la fin de l'année (ou aujourd'hui).
+  var rt=arg?kalArgentAvant((+an+1)+'-01-01'):null, rtT=rt?(rt.net>0?'v':rt.net<0?'r':''):'';
+  return '<section class="kal-kpis an'+(arg?' kal-arg':'')+'"><div class="kal-k vedette '+(tot>0?'pos':tot<0?'neg':nj?'eq':'vide')+'"><span>'+(arg?'Argent réel ':'P&L de trading ')+an+'</span><b class="kal-nb" data-v="'+tot+'">'+kalM(tot)+'</b>'
+      +'<em>'+(arg?(nj?kalM(payY).replace('+','')+' reçus · '+kalM(depY).replace('+','')+' dépensés':'Ni payout ni dépense cette année'):cpPlur(nj,'jour tradé','jours tradés')+(nj?' · '+Math.round(nv/nj*100)+' % de jours verts':''))+'</em></div>'
     +'<div class="kal-k"><span>Meilleur mois</span><b class="'+(bm&&bm.pl>0?'v':bm&&bm.pl<0?'r':'')+'">'+(bm?kalM(bm.pl):'—')+'</b><em>'+esc(nomM(bm))+'</em></div>'
     +'<div class="kal-k"><span>Pire mois</span><b class="'+(pm&&pm.pl<0?'r':'')+'">'+(pm?kalM(pm.pl):'—')+'</b><em>'+esc(nomM(pm))+'</em></div>'
-    +'<div class="kal-k"><span>Mois gagnants</span><b>'+mv+' / '+parMois.length+'</b><em>moy. '+(parMois.length?kalM(tot/parMois.length):'—')+' par mois</em></div></section>'
+    +(arg?'<div class="kal-k"><span>Ta rentabilité</span><b class="'+rtT+'">'+kalM(rt.net)+'</b><em>'+(rt.dep?'pour 1 $ dépensé : '+kalM(rt.pay/rt.dep).replace('+','')+' reçus':'depuis le début')+' · '+mv+' / '+parMois.length+' mois rentables</em></div>'
+      :'<div class="kal-k"><span>Mois gagnants</span><b>'+mv+' / '+parMois.length+'</b><em>moy. '+(parMois.length?kalM(tot/parMois.length):'—')+' par mois</em></div>')+'</section>'
     +'<section class="kal-annee">'+mois.join('')+'</section>';
 }
 
@@ -57727,6 +57896,14 @@ function kalDecaler(d){
 function kalVue(v){KAL.vue=v;kalSauver();kalRendre()}
 function kalAllerMois(k){calMonth=k;KAL.vue='mois';kalSauver();kalRendre();if(typeof renderHomeCal==='function')renderHomeCal()}
 function kalPortee(p){KAL.portee=p;kalSauver();kalRendre()}
+function kalMesure(m){if(m!=='argent')m='pl';if(KAL.mesure===m)return;KAL.mesure=m;kalSauver();window.kalEntree=1;kalRendre()}
+// Au clavier, dans le choix de la mesure : ← → passent de l'une à l'autre (le focus suit).
+function kalMesureClavier(e){
+  if(['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)<0)return;
+  // (les flèches du calendrier changent de mois : ici, elles ne changent que la mesure)
+  e.preventDefault();e.stopPropagation();var m=e.key==='Home'?'pl':e.key==='End'?'argent':KAL.mesure==='pl'?'argent':'pl';kalMesure(m);
+  var b=document.querySelector('#kal .kal-mes [aria-checked="true"]');if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
 function kalCouche(k){KAL.couches[k]=!KAL.couches[k];kalSauver();kalRendre()}
 
 /* ─── Le panneau du jour ─── */
@@ -57734,7 +57911,7 @@ function kalPanneau(iso,garder){
   KAL.sel=iso;
   var p=document.getElementById('kal-p');
   if(!p){p=document.createElement('aside');p.id='kal-p';p.className='kal-p';p.setAttribute('data-casse','non');p.setAttribute('role','dialog');p.setAttribute('aria-label','La journée');document.body.appendChild(p)}
-  var R=kalJours(iso,iso), o=R.J[iso]||{pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[]}, data=R.data;
+  var arg=kalArg(), R=kalJours(iso,iso,arg), o=R.J[iso]||{pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[]}, data=R.data;
   var dt=new Date(iso+'T00:00:00'), note=kalNote(data,iso)||{}, risk=kalRisk(data,iso), mac=kalMacro(iso);
   // Les sections : la liste groupée d'Apple (le titre au-dessus, les lignes dans un bloc arrondi, séparées par un filet).
   var sec=function(t,c){return c?'<section class="kal-p-s"><h4>'+t+'</h4><div class="kal-p-g">'+c+'</div></section>':''};
@@ -57743,7 +57920,7 @@ function kalPanneau(iso,garder){
       +'<span class="t"><b>'+esc(s.nom)+'</b><small>'+(s.ph==='challenge'?'Challenge':s.live?'Live':'Financé')+' · séance '+s.seance+(s.trades?' · '+cpPlur(s.trades,'trade')+' · '+Math.round(s.gagnants/s.trades*100)+' %':'')+(s.note10?' · note '+s.note10+'/10':'')+'</small>'
       +(s.note?'<i>'+esc(String(s.note).slice(0,140))+'</i>':'')+'</span><em class="'+(s.pl>=0?'v':'r')+'">'+kalM(s.pl)+'</em></button>';
   }).join('');
-  var arg=o.payL.map(function(x){return '<div class="kal-p-l v">'+(fLogo(x.f,'sm')||'')+'<span>Payout · '+esc(x.q)+'</span><b>'+kalM(x.v)+'</b></div>'}).join('')
+  var argL=o.payL.map(function(x){return '<div class="kal-p-l v">'+(fLogo(x.f,'sm')||'')+'<span>Payout · '+esc(x.q)+'</span><b>'+kalM(x.v)+'</b></div>'}).join('')
     +o.depL.map(function(x){return '<div class="kal-p-l r">'+(fLogo(x.f,'sm')||'')+'<span>'+esc(x.c||'Dépense')+' · '+esc(x.q)+'</span><b>'+kalM(-x.v)+'</b></div>'}).join('');
   // un jalon : la tuile grise au symbole blanc, le nom, et le mot (« validé » en vert, « cramé » en rouge)
   var jal=o.val.map(function(x){return '<button type="button" class="kal-p-jal v" onclick="kalOuvrirCompte(\''+esc(x.cle)+'\')"><span class="kal-p-tu">'+kalSF('checkmark','ok')+'</span><span class="t">'+esc(x.nom)+'</span><small>Challenge validé</small></button>'}).join('')
@@ -57757,9 +57934,11 @@ function kalPanneau(iso,garder){
     +'<div class="kal-p-nav"><button type="button" class="kal-rond" onclick="kalPanneauDecaler(-1)" aria-label="Jour précédent" data-tip="Jour précédent (←)">'+kalIco('g')+'</button><button type="button" class="kal-rond" onclick="kalPanneauDecaler(1)" aria-label="Jour suivant" data-tip="Jour suivant (→)">'+kalIco('d')+'</button>'
       +'<button type="button" class="kal-rond" onclick="kalFermer()" aria-label="Fermer" data-tip="Fermer (Échap)">'+kalIco('x')+'</button></div></header>'
     +'<div class="kal-p-corps">'
-    +'<div class="kal-p-net '+(o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+'"><span>P&L de trading</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
-    +sec('Séances <i>'+o.comptes.length+'</i>',se)
-    +sec('Argent',arg)
+    // En argent réel, la journée s'ouvre sur son net (payouts − dépenses) et l'argent passe avant les séances.
+    +(arg?'<div class="kal-p-net '+(o.pay||o.dep?(o.pay-o.dep>0?'pos':o.pay-o.dep<0?'neg':'eq'):'')+'"><span>Argent réel</span><b>'+(o.pay||o.dep?kalM(o.pay-o.dep):'—')+'</b><em>'+(o.pay||o.dep?kalM(o.pay).replace('+','')+' reçus · '+kalM(o.dep).replace('+','')+' dépensés':'Ni payout ni dépense ce jour-là')+'</em></div>'
+      +sec('Argent',argL)+sec('Séances <i>'+o.comptes.length+'</i>',se)
+    :'<div class="kal-p-net '+(o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+'"><span>P&L de trading</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
+      +sec('Séances <i>'+o.comptes.length+'</i>',se)+sec('Argent',argL))
     +sec('Jalons',jal)
     +'<section class="kal-p-s"><h4>Discipline</h4><div class="kal-p-g">'+rk+'</div></section>'
     +'<section class="kal-p-s"><h4>Note du jour</h4>'+tags+'<textarea class="kal-p-note" rows="4" placeholder="Ce que tu retiens de la journée, ton état d\'esprit, les news…" oninput="kalNoteSaisie(\''+iso+'\',this.value)">'+esc(note.txt||'')+'</textarea></section>'
@@ -65235,9 +65414,10 @@ function mtBandeauMaj(){
 
 /* ══════════ La grille et ses blocs ══════════
    Mur : 12 colonnes ; Colonne : une seule. Chaque bloc s'attrape par son titre (ou sa poignée) et se pose
-   où l'on veut ; ses voisins se poussent et tout se tasse vers le haut. Le coin et les bords le
-   redimensionnent ; un double-clic sur le coin rend la hauteur au contenu. Sous 860 px, les blocs
-   s'empilent dans le même ordre. */
+   où l'on veut ; ses voisins se poussent et tout se tasse vers le haut. Ses quatre bords et ses quatre coins
+   le redimensionnent (demande de l'utilisateur, 15 octobre 2026 : aussi par la gauche et par le haut) ; un
+   double-clic sur un bord ou un coin rend la hauteur au contenu. Sous 860 px, les blocs s'empilent dans le même
+   ordre. */
 function mtDispo(){var P=mtPref();return P[P.format]}
 function mtNCols(){return mtPref().format==='colonne'?1:12}
 function mtEtroit(){return window.innerWidth<=860}
@@ -65253,7 +65433,7 @@ function mtGrille(){
   g.innerHTML='<div class="mt-plan'+(et?' pile':'')+'" id="mt-plan">'+vis.map(function(o,k){
     var b=o.b,B=mtBlocInfo(b);
     return '<section class="mt-b mt-b-'+b+(B.bib?' mt-bib-bloc mt-bk-'+B.type:'')+(o.auto?'':' fixe')+'" id="mt-b-'+b+'" data-b="'+b+'" tabindex="-1" style="--i:'+(i++)+';'+mtCouleur(b)+'" aria-label="'+esc(B.t)+'">'
-      +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches, Maj + flèches pour la taille" data-tip="Attrape pour déplacer"></button>'
+      +'<button type="button" class="mt-poignee" aria-label="Déplacer « '+esc(B.t)+' » avec les flèches ; Maj + flèches pour la taille, Alt + Maj + flèches par la gauche et le haut" data-tip="Attrape pour déplacer"></button>'
       +'<header class="mt-b-h"><span class="mt-b-i">'+mtIco(B.i)+'</span><div class="mt-b-tt"><h3>'+esc(B.t)+'</h3><small>'+esc(B.s)+'</small></div>'
         // Un élément de la bibliothèque a ses réglages (période, symbole, retrait) derrière ce bouton, collé à sa pastille :
         // si la place manque, les deux passent ensemble sous le titre.
@@ -65261,7 +65441,7 @@ function mtGrille(){
         +(B.bib?'<button type="button" class="mt-bt rond mt-bb-r'+(typeof MTB!=='undefined'&&MTB.regl===b?' on':'')+'" id="mt-r-'+b+'" aria-expanded="'+(typeof MTB!=='undefined'&&MTB.regl===b)+'" aria-controls="mt-c-'+b+'" onclick="mtBibReglages_(\''+b+'\')" data-tip="Réglages de ce bloc" aria-label="Réglages de « '+esc(B.t)+' »">'+mtIco('reglage')+'</button></span>':'')
         +mtEditBoutons(b,k,vis.length,et)+'</header>'
       +'<div class="mt-b-c" id="mt-c-'+b+'"></div>'
-      +'<span class="mt-rz e" data-rz="e" aria-hidden="true"></span><span class="mt-rz s" data-rz="s" aria-hidden="true"></span>'
+      +['n','s','e','w','ne','nw','sw'].map(function(k){return '<span class="mt-rz '+k+'" data-rz="'+k+'" aria-hidden="true"></span>'}).join('')
       +'<span class="mt-rz se" data-rz="se" aria-hidden="true"><i></i></span>'
       +'</section>';
   }).join('')+'<div class="mt-ombre" id="mt-ombre" aria-hidden="true"></div></div>';
@@ -65276,12 +65456,60 @@ function mtGrille(){
 }
 // Tasser : chaque bloc, dans l'ordre, se pose juste sous les blocs déjà posés qui partagent ses colonnes.
 // Pendant un glisser, l'ordre se lit au milieu des autres blocs : le bloc tenu passe devant un voisin dès
-// que son haut (en montant) ou son bas (en descendant) dépasse le milieu de ce voisin.
-function mtTasser(L,tenu,dir){
-  var cle=function(o){return !tenu?o.y:o===tenu?(dir>0?o.y+o.h:o.y):o.y+o.h/2};
+// que son haut (en montant) ou son bas (en descendant) dépasse le milieu de ce voisin. Pendant un
+// redimensionnement (taille), l'ordre reste celui des hauts, et le bloc tenu passe devant un voisin qui
+// commence à la même hauteur : celui par-dessus lequel on a tiré son bord passe dessous (les blocs côte à côte,
+// eux, se partagent la place sans descendre : mtPartage).
+function mtTasser(L,tenu,dir,taille){
+  var cle=function(o){return !tenu||taille?o.y:o===tenu?(dir>0?o.y+o.h:o.y):o.y+o.h/2};
   var S=L.slice().sort(function(a,b){var d=cle(a)-cle(b);if(d)return d;if(a===tenu)return -1;if(b===tenu)return 1;return a.x-b.x});
   var poses=[];
   S.forEach(function(o){var y=0;poses.forEach(function(p){if(p.x<o.x+o.w&&o.x<p.x+p.w)y=Math.max(y,p.y+p.h)});o.y=y;poses.push(o)});
+}
+/* La vue partagée (demande de l'utilisateur, 15 octobre 2026 : « comme dans Arc, quand on agrandit la fenêtre de gauche,
+   celle de droite se réduit ») : le bord gauche ou droit d'un bloc est la séparation entre lui et les blocs côte à côte avec
+   lui (leurs rangées se font face sur plus que l'espace entre deux blocs, mtFace).
+   - Le bord avance : ces voisins rétrécissent ; un voisin à sa largeur minimale glisse et fait rétrécir les siens (en
+     cascade) ; quand toute la chaîne est au minimum, le bord s'arrête. Rien ne descend.
+   - Le bord recule : le voisin collé le suit (il grandit), aussi loin que la place libérée est libre sur toute sa hauteur.
+   - Un voisin par-dessus lequel on a tiré le bord tout entier (le bord voulu ePass au-delà de son autre bord ; au clavier,
+     forcer : le voisin collé) passe dessous, comme avant.
+   o = le bloc tenu, D = la disposition de départ ({o, x, y, w, h}), s = +1 (bord droit) ou −1 (bord gauche), e = la place
+   voulue du bord en colonnes (fractionnaire pour l'image pendant le geste), n = le nombre de colonnes. Rien n'est écrit :
+   rend {e : le bord retenu, pos : Map(bloc → {x, w}) des voisins qui changent, passes : les blocs qui passent dessous}. */
+var MT_FACE=2;
+function mtFace(a,b){return Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y)>MT_FACE}
+function mtPartage(o,D,s,e,ePass,n,forcer){
+  // Tout se calcule vers la droite ; le bord gauche, en miroir.
+  var m=Math.min(MT_MINW,n),L=D.map(function(r){return {o:r.o,x:s>0?r.x:n-r.x-r.w,y:r.y,w:r.w,h:r.h}}),
+    d=L.filter(function(r){return r.o===o})[0];
+  if(!d)return {e:e,pos:new Map(),passes:[]};
+  var bd=d.x+d.w,E=s>0?e:n-e,EP=s>0?ePass:n-ePass,autres=L.filter(function(r){return r!==d}),
+    faces=autres.filter(function(r){return r.x>=bd&&mtFace(r,d)}),
+    passes=faces.filter(function(r){return forcer?r.x===bd:r.x+r.w<=EP}),
+    reste=autres.filter(function(r){return passes.indexOf(r)<0}),
+    cote=reste.filter(function(r){return r.x>=bd}),
+    loin=function(r){return cote.filter(function(c){return c.x>=r.x+r.w&&mtFace(c,r)})};
+  // Jusqu'où chaque bloc peut céder : à sa largeur minimale, il glisse et pousse les siens, jusqu'au bord de la salle.
+  var lim=new Map(),max=n;
+  cote.slice().sort(function(a,b){return b.x-a.x}).forEach(function(r){var f=n;loin(r).forEach(function(c){f=Math.min(f,lim.get(c))});lim.set(r,f-m)});
+  faces.forEach(function(r){if(passes.indexOf(r)<0)max=Math.min(max,lim.get(r))});
+  E=Math.min(E,max);
+  var pos=new Map(),req=new Map();
+  faces.forEach(function(r){if(passes.indexOf(r)<0)req.set(r,E)});
+  cote.slice().sort(function(a,b){return a.x-b.x}).forEach(function(r){
+    var q=req.get(r);if(q===undefined||q<=r.x)return;
+    var dr=Math.max(r.x+r.w,q+m);pos.set(r,{x:q,w:dr-q});
+    loin(r).forEach(function(c){req.set(c,req.has(c)?Math.max(req.get(c),dr):dr)});
+  });
+  // Le bord recule : le voisin collé le suit, jusqu'au premier bloc qui lui fait face de ce côté-là.
+  if(E<bd)faces.forEach(function(r){
+    if(r.x!==bd)return;
+    var g=E;autres.forEach(function(z){if(z!==r&&z.x+z.w<=r.x&&mtFace(z,r))g=Math.max(g,z.x+z.w)});
+    if(g<r.x)pos.set(r,{x:g,w:r.x+r.w-g});
+  });
+  var P=new Map();pos.forEach(function(v,r){P.set(r.o,{x:s>0?v.x:n-v.x-v.w,w:v.w})});
+  return {e:s>0?E:n-E,pos:P,passes:passes.map(function(r){return r.o})};
 }
 function mtDisposer(mesurer){
   var plan=document.getElementById('mt-plan');if(!plan||!MT.ouvert)return;
@@ -65296,12 +65524,14 @@ function mtDisposer(mesurer){
   vis.forEach(function(o){
     o.w=Math.max(Math.min(MT_MINW,n),Math.min(n,Math.round(o.w)||n));o.x=Math.max(0,Math.min(n-o.w,Math.round(o.x)||0));
     var el=document.getElementById('mt-b-'+o.b);el.classList.toggle('fixe',!o.auto);el.style.order='';
+    // Pendant le geste, un voisin de la vue partagée suit la séparation au pixel près (gl.vue) ; lâché, il se cale sur la grille.
+    var v=gl&&gl.vue&&gl.vue.get(o);el.classList.toggle('mt-suit',!!v);
     if(gl&&gl.o===o)return;
-    el.style.left=(o.x*(cw+G))+'px';el.style.width=(o.w*cw+(o.w-1)*G)+'px';
+    el.style.left=((v||o).x*(cw+G))+'px';el.style.width=((v||o).w*(cw+G)-G)+'px';
     el.style.height=o.auto?'auto':(o.h*U-G)+'px';
   });
   if(mesurer)vis.forEach(function(o){if(!o.auto||(gl&&gl.o===o))return;var el=document.getElementById('mt-b-'+o.b);o.h=Math.max(MT_MINH,Math.ceil((el.offsetHeight+G)/U))});
-  mtTasser(vis,gl&&gl.mode==='bouge'?gl.o:null,gl?gl.dir:0);
+  mtTasser(vis,gl?gl.o:null,gl?gl.dir:0,!!gl&&gl.mode==='taille');
   var bas=0;
   vis.forEach(function(o){bas=Math.max(bas,o.y+o.h);if(gl&&gl.o===o)return;document.getElementById('mt-b-'+o.b).style.top=(o.y*U)+'px'});
   if(gl){
@@ -65342,8 +65572,8 @@ function mtPrise(e){
 function mtDemarrer(){
   var pr=MT.prise,o=pr.o,el=pr.el,plan=document.getElementById('mt-plan'),pl=plan.getBoundingClientRect(),r=el.getBoundingClientRect();
   pr.parti=true;
-  MT.glisse={o:o,el:el,mode:pr.rz?'taille':'bouge',dir:0,y0:o.y,left:r.left-pl.left,top:r.top-pl.top,
-    depart:mtVisibles().map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}})};
+  MT.glisse={o:o,el:el,mode:pr.rz?'taille':'bouge',dir:0,y0:o.y,left:r.left-pl.left,top:r.top-pl.top,l0:r.left-pl.left,t0:r.top-pl.top,
+    nord:pr.rz.charAt(0)==='n',pt0:pl.top,depart:mtVisibles().map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}})};
   if(pr.rz&&o.auto){o.auto=false;o.h=Math.max(MT_MINH,Math.round((r.height+MT_G)/MT_U))}
   el.classList.add('prise');
   if(pr.rz)el.classList.add('fixe');
@@ -65360,21 +65590,47 @@ function mtBouge(e){
   e.preventDefault();
   var gl=MT.glisse,o=gl.o,el=gl.el,plan=document.getElementById('mt-plan');if(!plan)return;
   var pl=plan.getBoundingClientRect(),n=mtNCols(),cw=MT.cw,G=MT_G,U=MT_U;
-  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas.
-  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y}});
+  // On repart toujours de la disposition d'avant le geste : les voisins ne dérivent pas (leur largeur aussi : ceux d'à côté
+  // se partagent la place à chaque mouvement, depuis leur taille de départ ; par le haut, leur hauteur aussi).
+  gl.depart.forEach(function(d){if(d.o!==o){d.o.x=d.x;d.o.y=d.y;d.o.w=d.w;if(gl.nord){d.o.h=d.h;d.o.auto=d.auto}}});
+  gl.vue=null;
   if(gl.mode==='bouge'){
     var left=Math.max(-cw/2,Math.min(pl.width-el.offsetWidth+cw/2,e.clientX-pl.left-pr.ox)),top=Math.max(-24,e.clientY-pl.top-pr.oy);
     gl.left=left;gl.top=top;el.style.left=left+'px';el.style.top=top+'px';
     o.x=Math.max(0,Math.min(n-o.w,Math.round(left/(cw+G))));o.y=Math.max(0,top/U);gl.dir=o.y>gl.y0?1:-1;
   }else{
-    var d=gl.depart.filter(function(x){return x.o===o})[0],dx=e.clientX-pr.x0,dy=e.clientY-pr.y0;
-    var minW=Math.min(MT_MINW,n)*cw+(Math.min(MT_MINW,n)-1)*G,maxW=pl.width-o.x*(cw+G);
-    var wp=pr.rz!=='s'&&n>1?Math.max(minW,Math.min(maxW,pr.w0+dx)):pr.w0,hp=pr.rz!=='e'?Math.max(MT_MINH*U-G,pr.h0+dy):pr.h0;
-    el.style.width=wp+'px';el.style.height=hp+'px';
-    o.w=Math.max(Math.min(MT_MINW,n),Math.min(n-o.x,Math.round((wp+G)/(cw+G))));o.h=Math.max(MT_MINH,Math.round((hp+G)/U));
-    o.y=d.y;gl.top=d.y*U;
+    // Le déplacement se lit dans la salle : si elle a défilé pendant le geste, le bord suit quand même le pointeur.
+    var d=gl.depart.filter(function(x){return x.o===o})[0],dx=e.clientX-pr.x0,dy=e.clientY-pr.y0+(gl.pt0-pl.top),R=pr.rz;
+    var minC=Math.min(MT_MINW,n);
+    // La largeur : par la droite, le bord gauche reste ; par la gauche, le bord droit reste. Le bord est une séparation
+    // (mtPartage) : les blocs côte à côte se partagent la place — en colonnes pour la grille, au pixel près pour l'image.
+    if(n>1&&/[ew]/.test(R)){
+      var est=R.indexOf('e')>=0,xg=d.x,xd=d.x+d.w,
+        f=est?Math.max(xg+minC,Math.min(n,xd+dx/(cw+G))):Math.max(0,Math.min(xd-minC,xg+dx/(cw+G))),
+        Pm=mtPartage(o,gl.depart,est?1:-1,Math.round(f),Math.round(f),n),Pv=mtPartage(o,gl.depart,est?1:-1,f,Math.round(f),n);
+      if(est){o.x=xg;o.w=Pm.e-xg;el.style.width=((Pv.e-xg)*(cw+G)-G)+'px'}
+      else{o.x=Pm.e;o.w=xd-Pm.e;gl.left=Pv.e*(cw+G);el.style.left=gl.left+'px';el.style.width=((xd-Pv.e)*(cw+G)-G)+'px'}
+      Pm.pos.forEach(function(v,b){b.x=v.x;b.w=v.w});
+      // Celui par-dessus lequel on a tiré le bord passe dessous (il se range après le bloc tenu).
+      Pm.passes.forEach(function(b){var q=gl.depart.filter(function(x){return x.o===b})[0];b.y=Math.max(q.y,d.y+.5)});
+      gl.vue=Pv.pos;
+    }
+    // La hauteur : par le bas, le haut reste ; par le haut, le bas reste et les blocs juste au-dessus cèdent la place.
+    if(R.charAt(0)==='s'){
+      var hp=Math.max(MT_MINH*U-G,pr.h0+dy);el.style.height=hp+'px';
+      o.h=Math.max(MT_MINH,Math.round((hp+G)/U));o.y=d.y;gl.top=d.y*U;
+    }else if(gl.nord&&!gl.depart.some(function(p){var q=p.o;return q!==o&&q.x<o.x+o.w&&o.x<q.x+q.w&&q.y<d.y&&q.y+q.h>d.y})){
+      var b0=gl.t0+pr.h0,tp=Math.max(mtHautMin(o,gl.depart)*U,Math.min(b0-(MT_MINH*U-G),gl.t0+dy));
+      el.style.top=tp+'px';el.style.height=(b0-tp)+'px';gl.top=tp;
+      mtHaut(o,Math.round(tp/U),gl.depart,Math.round((b0+G)/U));o.y=d.y;
+    }else if(gl.nord){
+      // Un bloc à peine plus haut, qui ne lui fait pas face (il déborde de moins que l'espace entre deux blocs), et dont il a
+      // pris les colonnes : le bloc passe sous lui ; son haut ne se règle pas (rien ne rétrécit au-dessus pour rien).
+      el.style.top=gl.t0+'px';el.style.height=pr.h0+'px';gl.top=gl.t0;o.h=Math.max(MT_MINH,Math.round((pr.h0+G)/U));o.y=d.y;
+    }else{el.style.height=pr.h0+'px';o.y=d.y;gl.top=d.y*U}
   }
-  mtDisposer(false);
+  // Un voisin qui change de largeur et suit son contenu se remesure : ceux du dessous se poussent avec lui.
+  mtDisposer(!!(gl.vue&&gl.vue.size));
   // Près du haut ou du bas de l'écran, la salle défile.
   var sc=document.getElementById('mt');
   if(e.clientY>window.innerHeight-56)sc.scrollTop+=18;else if(e.clientY<140&&sc.scrollTop>0)sc.scrollTop-=18;
@@ -65398,24 +65654,56 @@ function mtLacher(e,annuler){
   if(!annuler)mtGarder();
   if(MT.edition)mtEditRendre();
 }
-// Double-clic sur le coin : la hauteur suit de nouveau le contenu.
+/* Par le haut : le bas du bloc reste où il est, son haut va à la rangée T ; les blocs juste au-dessus de lui (dans ses
+   colonnes) raccourcissent d'autant, jamais sous leur hauteur minimale — ou rallongent quand il descend. D = la
+   disposition d'avant le geste ({o, x, y, w, h, auto}), basR = la rangée de son bas. Rend la rangée retenue. */
+function mtDessus(o,D){
+  var d=D.filter(function(x){return x.o===o})[0];if(!d)return [];
+  // Chacun à sa place du moment : un voisin côte à côte a pu rétrécir (vue partagée), un autre passer dessous.
+  return D.filter(function(p){var q=p.o;return q!==o&&q.y<d.y&&q.x<o.x+o.w&&o.x<q.x+q.w});
+}
+function mtHautMin(o,D){var m=0;mtDessus(o,D).forEach(function(p){m=Math.max(m,p.y+MT_MINH)});return m}
+function mtHaut(o,T,D,basR){
+  var d=D.filter(function(x){return x.o===o})[0];if(!d)return T;
+  T=Math.max(mtHautMin(o,D),Math.min(basR-MT_MINH,T));
+  mtDessus(o,D).forEach(function(p){
+    if(T<d.y&&p.y+p.h>T){p.o.h=T-p.y;p.o.auto=false}
+    else if(T>d.y&&p.y+p.h===d.y){p.o.h=T-p.y;p.o.auto=false}
+  });
+  o.h=basR-T;o.auto=false;
+  return T;
+}
+// Double-clic sur un bord ou un coin : la hauteur suit de nouveau le contenu.
 function mtAjuster(e){
   var rz=e.target.closest('.mt-rz');if(!rz||MT.etroit||mtPref().verrou)return;
   var el=rz.closest('.mt-b'),o=el&&mtBlocDe(el.dataset.b);if(!o)return;
   e.preventDefault();o.auto=true;mtDisposer(true);mtGarder();
 }
-// Au clavier, sur la poignée : flèches = déplacer, Maj + flèches = redimensionner.
+// Au clavier, sur la poignée : flèches = déplacer, Maj + flèches = redimensionner par la droite et le bas,
+// Alt + Maj + flèches = par la gauche et le haut. La largeur se partage avec les blocs côte à côte, comme à la souris
+// (mtPartage) ; quand ils sont tous à leur largeur minimale, un appui de plus fait passer le voisin collé dessous.
+function mtLargeurClavier(o,est,pas,vis,n){
+  var m=Math.min(MT_MINW,n),vise=est?o.x+o.w+pas:o.x+pas;
+  if(est?vise<o.x+m||vise>n:vise<0||vise>o.x+o.w-m)return;
+  var D=vis.map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h}}),P=mtPartage(o,D,est?1:-1,vise,vise,n);
+  if(P.e!==vise)P=mtPartage(o,D,est?1:-1,vise,vise,n,true);
+  if(P.e!==vise)return;
+  var xd=o.x+o.w,y0=o.y;
+  if(est)o.w=vise-o.x;else{o.x=vise;o.w=xd-vise}
+  P.pos.forEach(function(v,b){b.x=v.x;b.w=v.w});
+  P.passes.forEach(function(b){b.y=Math.max(b.y,y0+.5)});
+}
 function mtTouche(e){
   var poi=e.target.closest&&e.target.closest('.mt-poignee');if(!poi||MT.etroit||mtPref().verrou)return;
   var k=e.key;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(k)<0)return;
   var el=poi.closest('.mt-b'),o=mtBlocDe(el.dataset.b),n=mtNCols(),vis=mtVisibles();if(!o)return;
   e.preventDefault();
   var croise=function(p){return p!==o&&p.x<o.x+o.w&&o.x<p.x+p.w};
-  if(e.shiftKey){
-    if(k==='ArrowLeft')o.w=Math.max(Math.min(MT_MINW,n),o.w-1);
-    else if(k==='ArrowRight')o.w=Math.min(n-o.x,o.w+1);
-    else{if(o.auto){o.auto=false}o.h=Math.max(MT_MINH,o.h+(k==='ArrowDown'?5:-5))}
-  }else if(k==='ArrowLeft')o.x=Math.max(0,o.x-1);
+  // Par la gauche (Alt), le bord droit reste ; par le haut, le bas reste (les blocs juste au-dessus cèdent la place).
+  if(e.shiftKey&&(k==='ArrowLeft'||k==='ArrowRight'))mtLargeurClavier(o,!e.altKey,k==='ArrowRight'?1:-1,vis,n);
+  else if(e.shiftKey&&e.altKey)mtHaut(o,o.y+(k==='ArrowUp'?-5:5),vis.map(function(x){return {o:x,x:x.x,y:x.y,w:x.w,h:x.h,auto:x.auto}}),o.y+o.h);
+  else if(e.shiftKey){if(o.auto){o.auto=false}o.h=Math.max(MT_MINH,o.h+(k==='ArrowDown'?5:-5))}
+  else if(k==='ArrowLeft')o.x=Math.max(0,o.x-1);
   else if(k==='ArrowRight')o.x=Math.min(n-o.w,o.x+1);
   else if(k==='ArrowUp'){var h=vis.filter(function(p){return croise(p)&&p.y<o.y}).sort(function(a,b){return b.y-a.y})[0];if(h)o.y=h.y-.5}
   else{var b=vis.filter(function(p){return croise(p)&&p.y>o.y}).sort(function(a,c){return a.y-c.y})[0];if(b)o.y=b.y+.5}
@@ -65484,7 +65772,7 @@ function mtEditRendre(){
   var P=mtPref(),D=mtDispo(),et=mtEtroit();
   e.innerHTML='<div class="mt-edit-t"><b>'+mtIco('reglage')+'Ton écran'+(P.format==='mur'?' en mur':' en colonne')+'</b>'
       +'<span>'+(et?'Monte, descends ou masque les blocs. Sur un écran plus large, attrape-les par leur titre et tire leurs coins.'
-        :'Attrape un bloc par son titre pour le poser où tu veux, tire son coin ou ses bords pour le redimensionner. Double-clic sur le coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
+        :'Attrape un bloc par son titre pour le poser où tu veux, tire un coin ou un bord (les quatre) pour le redimensionner : deux blocs côte à côte se partagent la place, l’un grandit quand l’autre rétrécit (tire par-dessus tout le voisin pour le faire passer dessous). Double-clic sur un bord ou un coin : la hauteur suit le contenu.')+' Chaque format garde sa disposition.</span></div>'
     +'<div class="mt-edit-a">'
       +'<button type="button" class="mt-sw'+(P.bandeau?' on':'')+'" role="switch" aria-checked="'+P.bandeau+'" onclick="mtBandeauBascule()"><i></i>Bandeau des marchés</button>'
       +(et?'':'<button type="button" class="mt-sw'+(P.verrou?' on':'')+'" role="switch" aria-checked="'+!!P.verrou+'" onclick="mtVerrou()"><i></i>Verrouiller la disposition</button>')
@@ -65508,6 +65796,9 @@ function mtSeconde(){
   document.querySelectorAll('#mt [data-mt-chrono]').forEach(function(e){e.textContent=mtChrono(+e.getAttribute('data-mt-chrono')-now)});
   var N=mtProchaine(now),ph=N?N.phase:'';
   if(ph!==MT.phase||(N&&N.cle!==MT.cle)){MT.phase=ph;MT.cle=N&&N.cle;mtRendreBloc('chrono');mtRendreBloc('comptes');mtRendreBloc('briefing')}
+  // La carte de l'annonce reprend sa taille à 8 h de l'annonce ; à minuit (Paris), « demain » devient « aujourd'hui »
+  // et le calendrier passe au jour nouveau.
+  else if(mtChReduit(N,now)!==!!MT.chRed||mtParts(now,'Europe/Paris').iso!==MT.chJour)mtRendreBloc('chrono');
   var root=document.documentElement,C=typeof MTA!=='undefined'&&MTA.cine.on?MTA.cine:null;
   root.classList.toggle('mt-alerte-5',ph==='proche');root.classList.toggle('mt-alerte-1',ph==='imminent');
   if(C&&C.etat!=='compte')document.title=(C.etat==='chiffre'?'● ':'⏱ ')+'C’est tombé · '+mtNomCourt(C.N.evts[0])+' · Minotor';
@@ -65622,12 +65913,50 @@ function mtNewsDe(a){
   var m=/±\s*(\d+)\s*min/i.exec(t),interdit=/interdit|restreint/i.test(t)&&!/^autoris/i.test(t);
   return {txt:t,min:m?+m[1]:null,interdit:interdit};
 }
+/* La carte de l'annonce se fait petite quand l'annonce est loin — plus de 8 h avant, donc toujours la veille au soir
+   (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le
+   calendrier ») : le compte à rebours en petit, les prévisions et les règles des firmes dans un dépliant ; le
+   calendrier, juste dessous, devient l'élément principal du bloc. Elle reprend sa taille à 8 h de l'annonce. */
+var MT_CH_LOIN=8*3600e3;
+function mtChReduit(N,now){return !!N&&N.phase==='calme'&&N.ts-now>MT_CH_LOIN}
+// Le dépliant de la carte réduite : ouvert pour une annonce (sa clé), refermé pour la suivante.
+function mtChDetails(k){MT.chDet=MT.chDet===k?null:k;mtRendreBloc('chrono')}
+// Les prévisions de l'annonce (et de celles de la même minute), en petit tableau.
+function mtChPrevHTML(N){
+  var pv=N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,4);
+  return pv.length?'<div class="mt-ch-p" role="table" aria-label="Prévisions">'
+    +'<div class="mt-ch-p-h" role="row"><span role="columnheader">Prévisions</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
+    +pv.map(function(e){return '<div role="row"><span role="cell">'+esc(mtNomCourt(e))+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')
+  +'</div>':'';
+}
+// La règle news de la firme de chaque compte en séance, pour cette annonce (mtZones, assistant.js), puis ta stratégie.
+function mtChZonesHTML(N,Zs,st){
+  var libres=Zs.libres;
+  if(!Zs.G.length&&!libres&&!st)return '';
+  return '<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Zs.G.map(function(g){
+    return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+esc(mtNoms(g.noms))+'</b> : '
+      +(g.min==null?(/^tier 1 interdites$/i.test(g.r.txt)?'annonces Tier 1 interdites':esc(g.r.txt))+' — sois flat avant '+mtHM(N.ts)
+        :'sois flat de <b>'+mtHM(g.de)+'</b> à <b>'+mtHM(g.a)+'</b> (±'+g.min+' min)')
+      +'</span></div>';
+  }).join('')
+  +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(Zs.G.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
+  +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
+  +'</div>';
+}
+// Le jour de l'annonce en mots : « Aujourd’hui à 20:00 », « Demain, jeudi 15 oct. à 14:30 », « Lundi 19 oct. à 14:30 ».
+function mtChQuand(ts,now){
+  var j=mtParts(ts,'Europe/Paris').iso,auj=mtParts(now,'Europe/Paris').iso,dt=mtJourTxt(ts,{weekday:'long',day:'numeric',month:'short'});
+  return (j===auj?'Aujourd’hui':j===mtIsoPlus(auj,1)?'Demain, '+dt:dt.charAt(0).toUpperCase()+dt.slice(1))+' à '+mtHM(ts);
+}
 /* Le chrono : en tête, le temps qui reste (il suit la seconde, même quand le contenu défile dans un bloc
    rétréci) ; puis la pièce maîtresse — l'annonce, son compte à rebours, ses prévisions en petit tableau et la
-   règle news de chaque compte en séance — ; puis les annonces du jour et les suivantes en tableau aligné
-   (heure, impact, annonce, réel / prévu / précédent). */
+   règle news de chaque compte en séance (en petit quand l'annonce est loin, mtChReduit) — ; puis les annonces du
+   jour et les suivantes en tableau aligné (heure, impact, annonce, réel / prévu / précédent). */
 function mtB_chrono(el,x){
-  var now=Date.now(),N=mtProchaine(now),L=mtEvts();
+  var now=Date.now(),N=mtProchaine(now),L=mtEvts(),red=mtChReduit(N,now);
+  // Ce que la seconde suivante compare (mtSeconde) : la carte réduite ou non, le jour de Paris.
+  MT.chRed=red;MT.chJour=mtParts(now,'Europe/Paris').iso;
+  el.classList.toggle('mt-ch-red',red);
   if(!MT.agenda.evts&&!MT.agenda.err&&!L.length){if(x)x.innerHTML='';el.innerHTML=mtAttente(false);return}
   if(x){
     if(N&&N.phase!=='tombe'){var dd=N.ts-now;
@@ -65636,7 +65965,29 @@ function mtB_chrono(el,x){
     }else x.innerHTML=N?'<span class="mt-pil mt-ch-pil">'+mtIco('ok')+'<span>Tombé à '+mtHM(N.ts)+'</span></span>':'';
   }
   var h='';
-  if(N){
+  if(N&&red){
+    // La carte réduite : l'annonce, son jour et son compte à rebours en petit, les comptes à mettre à plat en une ligne ;
+    // les prévisions et les règles des firmes dans un dépliant.
+    var Zr=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},str=typeof mtStrategie==='function'?mtStrategie(N,Zr):'';
+    var glr=mtGlose(N.evts[0].titre),dr=N.ts-now,lr=dr>86400e3,pvH=mtChPrevHTML(N),znH=mtChZonesHTML(N,Zr,str),ouv=MT.chDet===N.cle;
+    var nb=Zr.G.reduce(function(s,g){return s+g.noms.length},0);
+    var noms=N.evts.map(function(e){return esc(e.titre)}).join(' · ');
+    h+='<div class="mt-ch calme reduit">'
+      // Chaque partie est une case de la grille (mise en page selon la largeur du bloc, trading.css).
+      +'<em class="mt-ch-e"><i aria-hidden="true"></i><span>Prochaine annonce<span class="mt-ch-lg"> à fort impact</span></span></em>'
+      +'<div class="mt-ch-c'+(lr?' long':'')+'" '+(lr?'data-mt-dans="'+N.ts+'">'+mtDuree(dr):'data-mt-chrono="'+N.ts+'">'+mtChrono(dr))+'</div>'
+      +'<div class="mt-ch-t"><b'+(N.evts.length>2?' data-tip="'+noms+'"':'')+'>'+noms+'</b>'
+        +'<span>'+mtChQuand(N.ts,now)+(glr?' · '+esc(glr):'')+'</span></div>'
+      +(nb?'<div class="mt-ch-z"'+(typeof mtZoneRegle==='function'?' data-tip="'+esc(Zr.G.map(function(g){return mtNoms(g.noms)+' : '+mtZoneRegle(g,N)}).join(' · '))+'"':'')+'>'
+        +mtIco('alerte')+'<span><b>'+nb+' compte'+(nb>1?'s':'')+'</b> à mettre à plat autour de '+mtHM(N.ts)+'</span></div>':'')
+      +'<div class="mt-ch-a">'
+        +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span>Comprendre<span class="mt-ch-lg"> l’annonce</span></span></button>':'')
+        +(pvH||znH?'<button type="button" class="mt-ch-dt" data-mf="ch-det" aria-expanded="'+ouv+'" aria-controls="mt-ch-det" onclick="mtChDetails(\''+N.cle+'\')" data-tip="'
+          +(pvH&&znH?'Les prévisions et les règles de tes firmes':pvH?'Les prévisions':'Les règles de tes firmes')+'"><span>Détails</span>'+mtIco('bas')+'</button>':'')
+      +'</div>'
+      +(pvH||znH?'<div class="mt-ch-det" id="mt-ch-det"'+(ouv?'':' hidden')+'>'+pvH+znH+'</div>':'')
+    +'</div>';
+  }else if(N){
     var e0=N.evts[0],d=N.ts-now,loin=d>86400e3,gl=mtGlose(e0.titre);
     // Deux parties : l'annonce et son compte à rebours (.mt-ch-g), puis les prévisions ou les chiffres tombés et les règles
     // des firmes (.mt-ch-d). Dans un bloc étroit elles s'effacent (display:contents) ; dans un bloc large, deux colonnes.
@@ -65657,25 +66008,10 @@ function mtB_chrono(el,x){
       }).join('')+'</div>';
     }else{
       h+='<div class="mt-ch-n'+(loin?' long':'')+'" '+(loin?'data-mt-dans="'+N.ts+'">'+mtDuree(d):'data-mt-chrono="'+N.ts+'">'+mtChrono(d))+'</div></div><div class="mt-ch-d">';
-      var pv=N.evts.filter(function(e){return e.prevu||e.prec}).slice(0,4);
-      if(pv.length)h+='<div class="mt-ch-p" role="table" aria-label="Prévisions">'
-        +'<div class="mt-ch-p-h" role="row"><span role="columnheader">Prévisions</span><span role="columnheader">Prévu</span><span role="columnheader">Préc.</span></div>'
-        +pv.map(function(e){return '<div role="row"><span role="cell">'+esc(mtNomCourt(e))+'</span><b role="cell">'+esc(e.prevu||'—')+'</b><span role="cell">'+esc(e.prec||'—')+'</span></div>'}).join('')
-      +'</div>';
+      h+=mtChPrevHTML(N);
     }
-    // La règle news de la firme de chaque compte en séance, pour cette annonce (mtZones, assistant.js), puis ta stratégie.
-    var Zs=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},libres=Zs.libres,st=N.phase!=='tombe'&&typeof mtStrategie==='function'?mtStrategie(N,Zs):'';
-    if(Zs.G.length||libres||st){
-      h+='<div class="mt-zones"><div class="mt-zones-t">Tes comptes pendant l’annonce</div>'+Zs.G.map(function(g){
-        return '<div class="mt-zone">'+mtIco('alerte')+'<span><b>'+esc(mtNoms(g.noms))+'</b> : '
-          +(g.min==null?(/^tier 1 interdites$/i.test(g.r.txt)?'annonces Tier 1 interdites':esc(g.r.txt))+' — sois flat avant '+mtHM(N.ts)
-            :'sois flat de <b>'+mtHM(g.de)+'</b> à <b>'+mtHM(g.a)+'</b> (±'+g.min+' min)')
-          +'</span></div>';
-      }).join('')
-      +(libres?'<small class="mt-zone-ok">'+mtIco('ok')+(Zs.G.length?libres+' autre'+(libres>1?'s':'')+' compte'+(libres>1?'s':''):(libres>1?'Tes '+libres+' comptes':'Ton compte'))+' : news autorisées par la firme</small>':'')
-      +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
-      +'</div>';
-    }
+    var Zs=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},st=N.phase!=='tombe'&&typeof mtStrategie==='function'?mtStrategie(N,Zs):'';
+    h+=mtChZonesHTML(N,Zs,st);
     h+='</div></div>';
   }else{
     h+=mtVide('Aucune annonce à fort impact à venir','Le calendrier de la semaine est vide pour les États-Unis.');

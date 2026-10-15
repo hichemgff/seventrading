@@ -1,0 +1,106 @@
+{
+ "id": "P010",
+ "premiere_impression": "Très soigné, tout noir avec des touches d'or : je vois tout de suite mes comptes Apex, Lucid, TPT et Topstep et un gros bénéfice net, ça fait nettement plus sérieux que mon Excel. Mais c'est très dense et l'accueil n'en finit pas (huit écrans de haut), je ne savais pas par où commencer et des mots comme « Mode boss » ou « Le trésor » m'ont laissé perplexe.",
+ "taches": {
+  "T2": {
+   "facile": 5,
+   "commentaire": "Un clic sur l'onglet « Ce mois » en haut de l'accueil : $1,979, avec $2,300 de payouts et $321 de dépenses écrits juste dessous, donc je vois d'où vient le chiffre. Seul piège : l'accueil s'ouvre sur « Depuis le début » ($9,244), et plus bas il y a aussi $5,053 de P&L de trading et « Argent réel » $1,979 pour le même mois ; un pressé peut se tromper."
+  },
+  "T3": {
+   "facile": 4,
+   "commentaire": "Le feu saute aux yeux dès l'ouverture : « Prudence 15/20, demi-taille ». Pour les contrats j'ai dû remonter le menu, ouvrir la rubrique « Tes comptes » puis « Détail » : Topstep 50K = 1 micro MNQ (base 2 de ma discipline × 0,50). Ça m'a gêné que ce chiffre ne soit pas sur le premier écran, et que l'écran dise « avant la séance » alors qu'il est 23 h à Paris."
+  },
+  "T7": {
+   "facile": 4,
+   "commentaire": "Comparateur clair : filtre 50K, classé par prix, Funded Next Flex 50K à $69.99 avec le code FNFLEX (au lieu de $133.99), puis Lucid à $75.60. Deux petits pièges : la carte « Le moins cher » du haut montre un 25K à $50.30, et il faut ouvrir la fiche pour voir le code promo et le « total tout compris » ; en plus le Comparateur est tout en bas du menu, il faut le faire défiler."
+  },
+  "T5": {
+   "facile": 4,
+   "commentaire": "Financés puis la fiche Apex 100K PA : « Retirable $0 » et « Reste $615 avant le buffer », donc non. Mais en haut de Financés un gros « Retirable $624 » côtoie « Payouts prêts : 0 », ça m'a fait douter ; et la barre « Buffer +$3,100 puis Payout n°3 +$5,800 » ne dit pas clairement à partir de quand je peux demander."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Mon poste de pilotage : le net du mois, de l'année ou depuis le début (payouts reçus moins dépenses), tous mes comptes avec leur avancement, mes dernières séances, un calendrier des jours verts et rouges avec les annonces (CPI, NFP, FOMC) et mes objectifs de la semaine et du mois.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "Trois noms pour des chiffres voisins (« Net réel » dans la bande du haut, « Bénéfice net global », « Argent réel ») ; $5,053 de P&L de trading contre $1,979 d'argent réel pour le même mois ; « Mode boss » ; « Jalons validés · cramés » ; et la page est très longue.",
+   "manque": "Un résumé tout en haut, sans défiler : feu du jour, net du mois, prochain payout possible. Je n'ai pas vu le feu de l'équation sur l'accueil."
+  },
+  "stats": {
+   "comprend": "Le bilan de mes résultats sur 30 jours, le mois ou l'année : net, espérance par trade, profit factor, % de trades gagnants, pire recul, mes meilleures heures et mes erreurs (trades de revanche), avec une règle à ajouter à ma Discipline.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "« Edge » (je préfère « espérance »), « comptes linkés », « À confirmer (6) » : je ne sais pas ce que Minotor me demande de confirmer.",
+   "manque": "Je n'ai regardé que l'onglet Résultat ; je voudrais voir mon créneau de 15:30 comparé aux autres directement sur le premier écran."
+  },
+  "equation": {
+   "comprend": "Mon feu du jour (Stop, Prudence ou Feu vert), noté sur 20 d'après le marché NQ (amplitude, volatilité, rétracement), le moment (jour, annonces, heure) et mes comptes, avec la taille en micros conseillée compte par compte. Il me dit aussi d'éviter 15:30–16:30, qui est justement mon créneau.",
+   "clarte": 3,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Branche de l'arbre T2 → T4 », « Matelas », « Dynamique », « Tendance au carnet », « Efficacité 0,16 : la contrepartie est là », « Reporter sur » et « Poser l'équation » ; il est écrit « avant la séance » à 23 h.",
+   "manque": "Une phrase finale en clair, du genre « aujourd'hui : prudence, 1 micro par compte, pas avant 16:30 » ; là elle est noyée dans quatre rubriques et plusieurs écrans."
+  },
+  "cycles": {
+   "comprend": "Un planificateur pour réinvestir une part de mes payouts (la « cagnotte ») dans de nouveaux challenges, par vagues d'achats, avec les prix du comparateur et un plan proposé firme par firme.",
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": "mois",
+   "perdu": "Le nom « Cycles » ne dit rien (je pensais à des cycles de trading) ; « cagnotte », « grand livre », « tranche », « réserve », « tarif de pack » ; le chiffre « ×95 comptes » chez Apex me paraît irréaliste.",
+   "manque": "Une phrase simple tout en haut, du genre « avec ta cagnotte, achète ça maintenant », sans devoir lire tout le plan."
+  },
+  "comparateur": {
+   "comprend": "Un classement des 185 comptes d'évaluation de 12 prop firms, filtrable par taille, avec le prix après remise, le code promo, l'objectif, le drawdown, l'activation et une note Minotor.",
+   "clarte": 5,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "La carte « Le moins cher » en haut est un 25K, on peut la prendre pour le 50K ; « Note Minotor 8/10 » : calculée comment ?",
+   "manque": "Le prix « avec code promo » et le code directement sur la carte (j'ai dû ouvrir la fiche pour voir FNFLEX) ; la date de fin de promo sur chaque offre (je n'ai vu qu'un bandeau pour Bulenox)."
+  },
+  "finances": {
+   "comprend": "Mes comptes financés (3) : ce qui est retirable, les payouts prêts, ceux en cours ou cramés, et la course vers le prochain payout.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "Un gros « Retirable $624 » en haut alors que « Payouts prêts : 0 » juste à côté ; « BOSS Payout dans $598 » ; « Grouper : Mois / Semaine / Aucun ».",
+   "manque": "Un oui ou non en toutes lettres, par compte : « tu peux demander ton payout aujourd'hui »."
+  },
+  "fiche": {
+   "comprend": "Le détail d'un compte (ici l'Apex 100K PA) : solde, gain, ce qu'il reste avant le buffer, retirable, séances, courbe, payouts, calendrier et carnet de trades, avec les boutons pour saisir ma séance ou noter un payout sorti.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "semaine",
+   "perdu": "La barre « Le parcours » (Après le payout n°2 → Buffer +$3,100 → Payout n°3 +$5,800) : je ne sais pas si je peux retirer dès que j'ai passé le buffer ou seulement à +$5,800 ; « Tu es ici 43 % ».",
+   "manque": "Les autres conditions Apex pour demander un payout (jours minimum, constance) cochées ou non, avec un oui ou non clair."
+  }
+ },
+ "pas_ouvertes": "Mes tâches m'ont envoyé ailleurs, le menu est long (une vingtaine d'entrées, il faut le faire défiler) et l'accueil montre déjà un bout du calendrier, des objectifs et du coffre. Challenges, Live, Calendrier, Objectifs, Comptabilité : je vois à peu près ce que c'est, je n'ai juste pas eu de raison d'y aller. Empire, Coffre-fort, Mode Trading, Mois par mois : leurs noms ne me disent pas ce qu'il y a dedans (Mode Trading m'intriguait mais je ne sais pas à quoi il sert) ; Discipline, je devine mes règles grâce aux boutons « Ajouter à ma Discipline ». Je n'ai pas compris non plus les petites pastilles « – » à côté de Discipline, Objectifs et Mois par mois.",
+ "mots_flous": [
+  "Mode boss / BOSS (« 3 en mode boss », « BOSS Buffer dans $615 »)",
+  "Branche de l'arbre (Attends T2 → T4)",
+  "Matelas et Dynamique (« pas de matelas, pas d'entrée »)",
+  "Tendance au carnet et « Efficacité 0,16 : la contrepartie est là »",
+  "Cagnotte, Grand livre, Tranche, tarif de pack (section Cycles)",
+  "Cycles (le nom ne dit pas que c'est du réinvestissement de payouts)",
+  "Net réel / Bénéfice net global / Argent réel (trois noms proches)",
+  "Jalons validés · cramés",
+  "Le trésor, La vitrine, Empire, Coffre-fort, Mode Trading",
+  "Retirable $624 alors que Payouts prêts = 0",
+  "À confirmer (6) dans Statistiques",
+  "Reporter sur / Poser l'équation"
+ ],
+ "top3": [
+  "accueil",
+  "equation",
+  "stats"
+ ],
+ "moins_utile": "cycles",
+ "remplace": "Mon fichier Excel de suivi (net, payouts, dépenses par compte) et mes tours des sites de prop firms pour comparer les prix et chercher les codes promo. L'équation pourrait aussi remplacer ma décision au feeling avant 15:30.",
+ "frein": "Je n'ai vu nulle part comment mes trades Tradovate arrivent dans l'outil : si je dois tout saisir à la main séance par séance (j'ai vu « Saisir ma séance » et « Saisie manuelle »), j'abandonne en une semaine. Et c'est dense, plein de jargon maison, alors que je regarde tout sur mon téléphone : l'accueil fait déjà huit écrans de haut sur ordinateur.",
+ "manque": "Un résumé d'une phrase au début de l'accueil (feu du jour, taille, prochain payout possible), un oui ou non clair pour « je peux demander mon payout » avec toutes les conditions, et l'explication de comment mes trades entrent (import automatique ou non).",
+ "recommande": 8,
+ "mot_de_la_fin": "Ça ressemble enfin à un vrai tableau de bord de multi-comptes et j'ai trouvé mes quatre réponses vite, mais il faut parler plus simplement et me montrer comment mes trades arrivent sans que j'y passe des heures."
+}

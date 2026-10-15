@@ -166,6 +166,15 @@ if(mobile){
   ok(R.pile&&!R.size.length&&!R.esp&&R.hNiv===''&&R.ch==='contents','en pile : aucun bloc n’est un conteneur à deux dimensions ('+JSON.stringify(R)+'), le contenu garde sa mise en page');
   const deb=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   ok(deb<=1,'en pile : rien ne déborde de l’écran ('+deb+' px)');
+  // La carte réduite au téléphone : le compte à rebours sur la ligne de l'étiquette, les deux boutons sur une rangée.
+  maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
+  const RT=await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch'),q=s=>c.querySelector(s).getBoundingClientRect();
+    return {red:c.classList.contains('reduit'),h:Math.round(c.getBoundingClientRect().height),e:c.querySelector('.mt-ch-e').innerText.trim(),
+      ligne:Math.abs(q('.mt-ch-e').top+q('.mt-ch-e').height/2-(q('.mt-ch-c').top+q('.mt-ch-c').height/2))<=8,
+      rang:Math.abs(q('.mt-nx-cpr').top-q('.mt-ch-dt').top)<=2,cible:Math.min(q('.mt-nx-cpr').height,q('.mt-ch-dt').height),
+      dans:q('.mt-ch-c').right<=c.getBoundingClientRect().right-8}});
+  ok(RT.red&&RT.h<=220&&RT.e==='Prochaine annonce'&&RT.ligne&&RT.rang&&RT.cible>=40&&RT.dans,'au téléphone, la carte réduite ('+RT.h+' px) : « '+RT.e+' » et le compte à rebours sur une ligne, « Comprendre » et « Détails » sur une rangée, cibles de '+RT.cible+' px');
+  await p.locator('#mt-b-chrono').screenshot({path:S+'shots/mtt_chrono_reduite_'+W+'.png'});
   ok(!natives.length,'aucune boîte native');
   console.log(errs.length?errs.join('\n'):'NO ERRORS');if(errs.length)process.exitCode=1;
   await fin();process.exit();
@@ -174,7 +183,7 @@ if(mobile){
 // ══════════ Un bloc qui suit son contenu : conteneur en largeur seulement ══════════
 const A0=await p.evaluate(()=>[...document.querySelectorAll('.mt-plan>.mt-b')].map(e=>({b:e.dataset.b,ct:getComputedStyle(e).containerType,fixe:e.classList.contains('fixe')})));
 ok(A0.length>=10&&A0.every(x=>!x.fixe&&x.ct==='inline-size'),'la disposition de départ : '+A0.length+' blocs à la hauteur de leur contenu, conteneurs en largeur seulement');
-const fs0=un(await mes('chrono','.mt-ch-n'),0).fs;
+const fs0=un(await mes('chrono','.mt-ch-n'),0).fs,carte0=un(await mes('chrono','.mt-ch'),0).h;
 const a1=await p.evaluate(()=>({esp:[...document.querySelectorAll('.mt-niv-e')].filter(e=>getComputedStyle(e).display!=='none').length,ch:getComputedStyle(document.querySelector('.mt-ch-g')).display,
   w:Math.round(document.getElementById('mt-b-chrono').getBoundingClientRect().width)}));
 ok(a1.esp===0&&a1.ch==='contents','à la hauteur du contenu : l’échelle des niveaux reste une liste, la carte du chrono en portrait dans un bloc de '+a1.w+' px (compte à rebours de '+fs0+' px)'+(a1.esp||a1.ch!=='contents'?' — '+JSON.stringify(a1):''));
@@ -216,6 +225,137 @@ const g2=await lc('oblig'),o2=await mes('oblig');
 ok(o1.fixe&&g1.g>g0.g+120&&suit(g1)&&g2.g<g1.g-120&&suit(g2),
   'le graphique des obligations suit le geste : '+g0.g+' px → '+g1.g+' (agrandi, bloc de '+o1.h+' px) → '+g2.g+' (réduit, bloc de '+o2.h+' px), le tracé toujours à la taille de son cadre ('+g1.r+', '+g2.r+')');
 await p.evaluate(()=>{const o=mtBlocDe('oblig');o.auto=true;mtDisposer(true)});await tic(800);
+
+// ══════════ Les quatre bords et les quatre coins (aussi par la gauche et par le haut) ══════════
+// (demande de l'utilisateur, 15 octobre 2026 : « permettre d'agrandir ou de réduire une section à gauche et en haut également »)
+const boites=()=>p.evaluate(()=>{const pl=document.getElementById('mt-plan').getBoundingClientRect(),o={};
+  document.querySelectorAll('#mt-plan>.mt-b').forEach(b=>{const r=b.getBoundingClientRect();o[b.dataset.b]={x:Math.round(r.left-pl.left),y:Math.round(r.top-pl.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom-pl.top),d:Math.round(r.right-pl.left)}});return o});
+const grille=()=>p.evaluate(()=>{const o={};mtDispo().blocs.forEach(b=>o[b.b]={x:b.x,y:b.y,w:b.w,h:b.h,auto:b.auto});return o});
+const chevauche=L=>{const k=Object.keys(L);for(let i=0;i<k.length;i++)for(let j=i+1;j<k.length;j++){const a=L[k[i]],b=L[k[j]];if(a.x<b.x+b.w-1&&b.x<a.x+a.w-1&&a.y<b.y+b.h-1&&b.y<a.y+a.h-1)return k[i]+'/'+k[j]}return ''};
+// Une poignée amenée dans l'écran (vers 420 px du haut, loin du défilement automatique), prise à côté de la poignée de
+// déplacement pour le bord du haut, puis tirée.
+const bord=async(b,k,dx,dy,fin)=>{
+  const c=await p.evaluate(([b,k])=>{const m=document.getElementById('mt'),e=document.querySelector('#mt-b-'+b+' .mt-rz.'+k);m.scrollTop=Math.max(0,m.scrollTop+e.getBoundingClientRect().top-420);
+    const r=e.getBoundingClientRect();return {x:/^[ns]$/.test(k)?r.left+30:r.left+r.width/2,y:/^[ew]$/.test(k)?r.top+30:r.top+r.height/2}},[b,k]);
+  await p.waitForTimeout(150);await p.mouse.move(c.x,c.y);await p.mouse.down();
+  for(let i=1;i<=10;i++){await p.mouse.move(c.x+dx*i/10,c.y+dy*i/10);await p.waitForTimeout(16)}
+  if(fin)await fin();
+  await p.mouse.up();await p.waitForTimeout(600);await p.clock.runFor(400)};
+const retablir=async()=>{await p.evaluate(()=>mtRetablir());await tic(800)};
+await retablir();
+let B0=await boites(),G0=await grille();
+// Le bord gauche : le bord droit reste où il est ; le voisin côte à côte rétrécit d'autant (vue partagée), il ne descend pas.
+await bord('comptes','w',-118,0);
+let B1=await boites(),G1=await grille();
+ok(G1.comptes.x===G0.comptes.x-1&&G1.comptes.w===G0.comptes.w+1&&Math.abs(B1.comptes.d-B0.comptes.d)<=1&&!G1.comptes.auto&&G1.chrono.y===G0.chrono.y&&G1.chrono.x===G0.chrono.x&&G1.chrono.w===G0.chrono.w-1&&!chevauche(B1),
+  'tiré par la gauche, « Tes comptes » gagne une colonne ('+G0.comptes.x+'+'+G0.comptes.w+' → '+G1.comptes.x+'+'+G1.comptes.w+'), son bord droit ne bouge pas ; le chrono, côte à côte, en perd une ('+G0.chrono.w+' → '+G1.chrono.w+') et reste à sa place, rien ne se chevauche');
+await retablir();
+// Le bord du haut : le bas reste où il est, le bloc juste au-dessus raccourcit d'autant.
+B0=await boites();G0=await grille();
+await bord('fed','n',0,-104);
+B1=await boites();G1=await grille();
+ok(Math.abs(B1.fed.b-B0.fed.b)<=2&&B0.fed.y-B1.fed.y>=88&&B0.fed.y-B1.fed.y<=120&&G0.oblig.h-G1.oblig.h===G1.fed.h-G0.fed.h&&!G1.oblig.auto&&!chevauche(B1),
+  'tiré par le haut (−104 px), la Fed grandit vers le haut ('+B0.fed.y+' → '+B1.fed.y+' px), son bas reste ('+B0.fed.b+' → '+B1.fed.b+') ; les obligations, juste au-dessus, cèdent '+(G0.oblig.h-G1.oblig.h)+' rangées');
+await capture('fed','haut');
+await retablir();B0=await boites();G0=await grille();
+await bord('fed','n',0,90);
+B1=await boites();G1=await grille();
+ok(Math.abs(B1.fed.b-B0.fed.b)<=2&&B1.fed.y-B0.fed.y>=72&&G1.oblig.h-G0.oblig.h===G0.fed.h-G1.fed.h&&!chevauche(B1),
+  'repoussé par le haut (+90 px), la Fed rétrécit vers le bas, son bas reste ; les obligations rallongent d’autant (+'+(G1.oblig.h-G0.oblig.h)+' rangées)');
+await retablir();B0=await boites();G0=await grille();
+await bord('chrono','n',0,-80);
+B1=await boites();G1=await grille();
+ok(Math.abs(B1.chrono.b-B0.chrono.b)<=2&&B0.chrono.y-B1.chrono.y>=64&&B1.briefing.h<B0.briefing.h-60&&!G1.briefing.auto&&!chevauche(B1),
+  'le chrono tiré par le haut : le briefing, au-dessus, raccourcit ('+B0.briefing.h+' → '+B1.briefing.h+' px), le chrono grandit vers le haut et garde son bas');
+// Échap pendant le geste : tout revient.
+await retablir();B0=await boites();
+await bord('fed','n',0,-120,()=>p.keyboard.press('Escape'));
+B1=await boites();
+ok(JSON.stringify(B0)===JSON.stringify(B1),'Échap pendant le geste : rien n’a bougé');
+// Le coin haut-gauche : le voisin côte à côte (plus haut) rétrécit, le bloc du dessus cède la place.
+B0=await boites();G0=await grille();
+await bord('lourds','nw',-118,-60);
+B1=await boites();G1=await grille();
+ok(G1.lourds.x===G0.lourds.x-1&&G1.lourds.x+G1.lourds.w===G0.lourds.x+G0.lourds.w&&G1.lourds.y<G0.lourds.y&&G1.mouvement.w===G0.mouvement.w-1&&G1.mouvement.y===G0.mouvement.y&&G1.discipline.h<G0.discipline.h&&!chevauche(B1),
+  'le coin haut-gauche des poids lourds : ils gagnent une colonne et montent ('+G0.lourds.y+' → '+G1.lourds.y+') ; le mouvement, côte à côte, rétrécit sans descendre ; la discipline, au-dessus, cède '+(G0.discipline.h-G1.discipline.h)+' rangées');
+// Au clavier : Alt + Maj + flèches = par le haut et par la gauche.
+await retablir();G0=await grille();
+await p.evaluate(()=>{document.querySelector('#mt-b-fed .mt-poignee').focus()});
+await p.keyboard.press('Alt+Shift+ArrowUp');await tic(500);
+G1=await grille();
+await p.keyboard.press('Alt+Shift+ArrowLeft');await tic(500);
+const G2=await grille(),lbl=await p.evaluate(()=>document.querySelector('#mt-b-fed .mt-poignee').getAttribute('aria-label'));
+ok(G1.fed.h===G0.fed.h+5&&G1.oblig.h===G0.oblig.h-5&&G2.fed.x===G0.fed.x-1&&G2.fed.x+G2.fed.w===G0.fed.x+G0.fed.w&&/Alt \+ Maj/.test(lbl),
+  'au clavier : Alt + Maj + ↑ grandit par le haut (les obligations cèdent 5 rangées), Alt + Maj + ← par la gauche (le bord droit reste)');
+// Double-clic sur un bord : la hauteur suit de nouveau le contenu.
+{const c=await p.evaluate(()=>{const m=document.getElementById('mt'),e=document.querySelector('#mt-b-fed .mt-rz.w');m.scrollTop=Math.max(0,m.scrollTop+e.getBoundingClientRect().top-420);const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+30}});
+ await p.waitForTimeout(150);await p.mouse.dblclick(c.x,c.y);await tic(500)}
+ok((await grille()).fed.auto===true,'double-clic sur le bord gauche : la hauteur suit de nouveau le contenu');
+const rz=await p.evaluate(()=>[...document.querySelectorAll('#mt-b-fed .mt-rz')].map(e=>e.dataset.rz+':'+getComputedStyle(e).cursor).join(' '));
+ok(['n:ns-resize','s:ns-resize','e:ew-resize','w:ew-resize','ne:nesw-resize','nw:nwse-resize','sw:nesw-resize','se:nwse-resize'].every(x=>rz.includes(x)),'quatre bords et quatre coins, chacun avec son curseur ('+rz+')');
+await retablir();
+
+// ══════════ La vue partagée : deux blocs côte à côte se partagent la place ══════════
+// (demande de l'utilisateur, 15 octobre 2026 : « quand y'a deux éléments côte à côte, l'élément qui s'agrandit fait réduire
+// celui qui est collé et inversement, comme dans Arc »). Disposition de départ : chrono | comptes | fil, de 4 colonnes chacun.
+{
+  const P=await p.evaluate(()=>MT.cw+MT_G);
+  const prendre=async(b,k)=>{const c=await p.evaluate(([b,k])=>{const m=document.getElementById('mt'),e=document.querySelector('#mt-b-'+b+' .mt-rz.'+k);m.scrollTop=Math.max(0,m.scrollTop+e.getBoundingClientRect().top-420);
+      const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+30}},[b,k]);
+    await p.waitForTimeout(150);await p.mouse.move(c.x,c.y);await p.mouse.down();return c};
+  const tirer=async(c,dx)=>{for(let i=1;i<=10;i++){await p.mouse.move(c.x+dx*i/10,c.y);await p.waitForTimeout(16)}};
+  const lacher=async()=>{await p.mouse.up();await p.waitForTimeout(600);await p.clock.runFor(400)};
+  const suivent=()=>p.evaluate(()=>[...document.querySelectorAll('#mt-plan>.mt-b.mt-suit')].map(e=>e.dataset.b).sort().join(','));
+  const largeurs=G=>['chrono','comptes','fil'].map(b=>b+' '+G[b].x+'+'+G[b].w).join(' · ');
+  await retablir();B0=await boites();G0=await grille();
+  // Pendant le geste, au pixel près : le bord du voisin suit la séparation (l'écart entre deux blocs reste le même).
+  let c=await prendre('fil','w');await tirer(c,-P*.6);
+  let Bm=await boites(),sv=await suivent(),tr=await p.evaluate(()=>getComputedStyle(document.getElementById('mt-b-comptes')).transitionProperty);
+  ok(sv==='comptes'&&Math.abs((Bm.fil.x-Bm.comptes.d)-16)<=1&&Bm.fil.x<B0.fil.x-60&&Bm.comptes.x===B0.comptes.x&&Bm.comptes.y===B0.comptes.y&&!/left|width/.test(tr),
+    'pendant le geste : le bord gauche du fil avance de '+(B0.fil.x-Bm.fil.x)+' px, « Tes comptes » le suit au pixel près (écart '+(Bm.fil.x-Bm.comptes.d)+' px), sans retard ni descente');
+  await tirer({x:c.x-P*.6,y:c.y},-P*.4);await lacher();
+  B1=await boites();G1=await grille();
+  ok(G1.fil.x===G0.fil.x-1&&G1.fil.w===G0.fil.w+1&&G1.comptes.x===G0.comptes.x&&G1.comptes.w===G0.comptes.w-1&&G1.comptes.y===G0.comptes.y&&JSON.stringify(G1.chrono)===JSON.stringify(G0.chrono)&&!chevauche(B1)&&!(await suivent()),
+    'lâché d’une colonne : le fil en gagne une, « Tes comptes » en perd une et reste à sa place, le chrono ne bouge pas ('+largeurs(G1)+')');
+  await capture('fil','partage');
+  // Deux colonnes : « Tes comptes » est à sa largeur minimale, il glisse et le chrono rétrécit à son tour (en cascade).
+  await retablir();c=await prendre('fil','w');await tirer(c,-P*2);
+  Bm=await boites();sv=await suivent();
+  await lacher();B1=await boites();G1=await grille();
+  ok(sv==='chrono,comptes'&&G1.fil.x===G0.fil.x-2&&G1.comptes.w===3&&G1.comptes.x===G0.comptes.x-1&&G1.chrono.w===3&&G1.chrono.y===G0.chrono.y&&G1.comptes.y===G0.comptes.y&&!chevauche(B1),
+    'deux colonnes : « Tes comptes », à 3 colonnes, glisse et le chrono rétrécit à son tour, les deux suivent pendant le geste ('+largeurs(G1)+')');
+  // Plus loin : toute la chaîne est au minimum, le bord s'arrête.
+  await retablir();c=await prendre('fil','w');await tirer(c,-P*3);
+  Bm=await boites();await lacher();G1=await grille();
+  ok(G1.fil.x===G0.fil.x-2&&G1.comptes.w===3&&G1.chrono.w===3&&Math.abs(Bm.fil.x-(B0.fil.x-2*P))<=2,
+    'trois colonnes : chacun à sa largeur minimale, le bord s’arrête à deux (le pointeur continue, le bloc non) ('+largeurs(G1)+')');
+  // Par-dessus tout le voisin : il passe dessous, comme avant ; le chrono retrouve sa largeur.
+  await retablir();c=await prendre('fil','w');await tirer(c,-P*4);await lacher();
+  B1=await boites();G1=await grille();
+  ok(G1.fil.x===G0.comptes.x&&G1.comptes.y>=G1.fil.y+G1.fil.h&&G1.comptes.x===G0.comptes.x&&G1.comptes.w===G0.comptes.w&&JSON.stringify(G1.chrono)===JSON.stringify(G0.chrono)&&!chevauche(B1),
+    'tiré par-dessus tout « Tes comptes » : il passe sous le fil, avec sa largeur ; le chrono n’a pas bougé ('+largeurs(G1)+')');
+  // Et inversement : le bord recule, le voisin collé grandit avec lui.
+  await retablir();c=await prendre('comptes','e');await tirer(c,P);await lacher();
+  G1=await grille();B1=await boites();
+  ok(G1.comptes.w===G0.comptes.w+1&&G1.fil.x===G0.fil.x+1&&G1.fil.w===G0.fil.w-1&&G1.oblig.x===G0.oblig.x+1&&G1.fil.y===G0.fil.y&&!chevauche(B1),
+    'par la droite : « Tes comptes » gagne une colonne, le fil et les obligations, côte à côte, en perdent une sans descendre');
+  c=await prendre('comptes','e');await tirer(c,-P);await lacher();
+  const G2=await grille();
+  ok(G2.comptes.w===G0.comptes.w&&G2.fil.x===G0.fil.x&&G2.fil.w===G0.fil.w&&!chevauche(await boites()),
+    'et inversement : « Tes comptes » rend sa colonne, le fil collé à lui grandit d’autant ('+G2.fil.x+'+'+G2.fil.w+')');
+  // Échap pendant le geste : tout revient, même les voisins.
+  await retablir();B0=await boites();
+  c=await prendre('fil','w');await tirer(c,-P*2);await p.keyboard.press('Escape');await lacher();
+  ok(JSON.stringify(await boites())===JSON.stringify(B0)&&!(await suivent()),'Échap pendant le partage : le fil et ses voisins reviennent');
+  // Au clavier : Alt + Maj + ← partage aussi ; bloqué, un appui de plus fait passer le voisin collé dessous.
+  await retablir();G0=await grille();
+  await p.evaluate(()=>{document.querySelector('#mt-b-fil .mt-poignee').focus()});
+  const K=[];for(let i=0;i<3;i++){await p.keyboard.press('Alt+Shift+ArrowLeft');await tic(400);K.push(await grille())}
+  ok(K[0].fil.x===G0.fil.x-1&&K[0].comptes.w===G0.comptes.w-1&&K[0].comptes.y===G0.comptes.y&&K[1].chrono.w===3&&K[1].comptes.w===3&&K[1].fil.x===G0.fil.x-2
+    &&K[2].fil.x===G0.fil.x-3&&K[2].comptes.y>=K[2].fil.y+K[2].fil.h&&!chevauche(await boites()),
+    'au clavier : Alt + Maj + ← fait rétrécir « Tes comptes », puis le chrono ; bloqué, l’appui suivant fait passer « Tes comptes » dessous');
+  await retablir();
+}
 
 // ══════════ Chaque bloc, à quatre tailles ══════════
 // grand : 8 colonnes × 100 rangées (≈ 930 × 784) ; haut : 3 × 110 (≈ 340 × 864) ; petit : 3 × 28 (≈ 340 × 208) ; bas : 12 × 30 (≈ 1 400 × 224).
@@ -338,6 +478,61 @@ for(const [i,b] of kb.entries()){
   ok(un(M3,0).vu&&un(M3,0).dans&&!un(M3,1).vu&&!un(M3,2).vu&&M3.deb<=4,(i?'le CPI':'l’ES')+' dans un tout petit bloc ('+M3.w+'×'+M3.h+') : le dernier chiffre seul, en vue ; le graphique et les périodes attendent un bloc plus grand');
   await capture(b,'bib');
 }
+
+// ══════════ La carte réduite : l'annonce est loin (plus de 8 h), le calendrier passe devant ══════════
+// (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le calendrier »)
+const red=()=>p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch');if(!c)return null;const q=s=>c.querySelector(s),vis=x=>!!x&&getComputedStyle(x).display!=='none'&&x.getClientRects().length>0;
+  const cal=document.querySelector('#mt-b-chrono .mt-cal-st');
+  return {red:c.classList.contains('reduit'),grand:!!q('.mt-ch-n'),h:Math.round(c.getBoundingClientRect().height),n:(q('.mt-ch-c')||{}).textContent||'',e:(q('.mt-ch-e')||{}).textContent||'',
+    t:(q('.mt-ch-t span')||{}).textContent||'',z:(q('.mt-ch-z')||{}).textContent||'',dt:q('.mt-ch-dt')&&q('.mt-ch-dt').getAttribute('aria-expanded'),det:vis(q('#mt-ch-det')),
+    prev:[...c.querySelectorAll('#mt-ch-det .mt-ch-p>div:not(.mt-ch-p-h)')].map(r=>r.textContent),zones:[...c.querySelectorAll('#mt-ch-det .mt-zone')].map(x=>x.textContent),
+    focus:document.activeElement&&document.activeElement.classList.contains('mt-ch-dt'),ecart:cal&&vis(cal)?Math.round(cal.getBoundingClientRect().top-c.getBoundingClientRect().bottom):null,
+    jour:(document.querySelector('#mt-b-chrono .mt-cj-d.on')||{}).dataset?.j||''}});
+await p.evaluate(()=>{const P=mtPref();P.mur=mtDispoPropre(null,'mur');mtGarder();mtGrille()});await tic(800);
+maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
+// Le CPI de 14:30 a pu ouvrir le compte à rebours plein écran pendant les gestes d'avant : on le referme, avec les bulles.
+await p.evaluate(()=>{if(typeof mtCineFermer==='function')mtCineFermer('fin');MTA.bulles.vis.slice().forEach(b=>mtBulleFermer(b.id));MTA.bulles.file=[];MTA.flash.file=[];if(MTA.flash.cur)mtFlashFermer(true,true)});await tic(800);
+let r1=await red();
+ok(r1&&r1.red&&!r1.grand&&/^14:44:\d\d$/.test(r1.n)&&r1.t==='Demain, jeudi 15 oct. à 14:30 · Prix à la production (PPI)'&&/^Prochaine annonce à fort impact$/.test(r1.e),
+  'à 23:45, le PPI de demain : la carte réduite (« '+r1.t+' », compte à rebours '+r1.n+' en petit)');
+ok(r1.h<=200&&r1.h*2<carte0&&r1.ecart!==null&&r1.ecart<=40,'elle fait '+r1.h+' px au lieu de '+carte0+' : le calendrier vient juste dessous ('+r1.ecart+' px)');
+ok(r1.z==='2 comptes à mettre à plat autour de 14:30'&&r1.dt==='false'&&!r1.det,'les comptes à mettre à plat en une ligne ; prévisions et règles des firmes repliées');
+await p.click('#mt-b-chrono .mt-ch-dt');await tic(400);
+let r2=await red();
+ok(r2.dt==='true'&&r2.det&&r2.prev.length===1&&/PPI/.test(r2.prev[0])&&/0\.2%/.test(r2.prev[0])&&r2.zones.some(z=>/Alpha Zero 50K/.test(z)&&/14:28/.test(z))&&r2.zones.some(z=>/TPT Pro 50K/.test(z))&&r2.focus,
+  '« Détails » déplie les prévisions et les règles des firmes, le focus reste sur le bouton ('+r2.prev.join()+')');
+await p.keyboard.press('Enter');await tic(400);
+r2=await red();
+ok(r2.dt==='false'&&!r2.det&&r2.focus,'au clavier, Entrée le replie (focus gardé)');
+await capture('chrono','reduite');
+// Posée à la main : le calendrier reste en vue là où la grande carte le cachait ; rien ne déborde, nulle part.
+const tailles=[[3,28],[3,60],[4,48],[4,66],[6,54],[8,48],[12,36],[12,60],[8,100]],TR=[];
+for(const [w,h] of tailles){
+  await poser('chrono',w,h);
+  const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c');
+  TR.push({w,h,m});
+}
+const tx=TR.map(x=>x.w+'×'+x.h+' '+x.m.w+'×'+x.m.h+(un(x.m,3).vu?' cal '+tous(x.m,4).filter(y=>y.dans).length:'')+' déb '+x.m.deb+' vide '+x.m.vide);
+ok(TR.every(x=>x.m.deb<=2&&x.m.vide<=40&&un(x.m,1).vu&&un(x.m,1).dans&&un(x.m,2).vu&&un(x.m,2).dans),'carte réduite posée à la main : l’annonce et le compte à rebours toujours en vue, rien ne déborde, pas de grand vide ('+tx.join(' · ')+')');
+const at=(w,h)=>TR.find(x=>x.w===w&&x.h===h).m;
+ok(tous(at(4,66),4).filter(y=>y.dans).length>=3&&tous(at(12,60),4).filter(y=>y.dans).length>=3&&tous(at(8,100),4).filter(y=>y.dans).length>=6,
+  'le calendrier reste en vue avec ses annonces dès 512 px de haut (la grande carte le cachait sous 958 px)');
+ok(!un(at(3,28),3).vu&&!un(at(12,36),3).vu,'un bloc très bas garde la carte seule');
+const W12=at(12,60);
+ok(Math.abs(un(W12,5).y-un(W12,6).y)<=20&&un(W12,5).x>un(W12,6).x,'dans un bloc large, « Comprendre » et « Détails » sur la rangée du compte à rebours');
+await capture('chrono','reduite_large');
+// À minuit, « demain » devient « aujourd’hui » (sans recharger) ; à 8 h de l'annonce, la grande carte revient.
+await poser('chrono',4,0);
+maintenant=Date.parse('2026-10-14T21:59:58Z');await p.clock.pauseAt(maintenant);await tic(800);
+await p.clock.runFor(8000);await p.waitForTimeout(200);
+let r3=await red();
+ok(r3.red&&r3.t==='Aujourd’hui à 14:30 · Prix à la production (PPI)'&&r3.jour==='2026-10-15','minuit passé : « '+r3.t+' », le calendrier passe au jeudi');
+maintenant=Date.parse('2026-10-15T04:29:56Z');await p.clock.pauseAt(maintenant);await tic(800);
+r3=await red();
+ok(r3.red,'8 h 00 avant le PPI : encore réduite');
+await p.clock.runFor(6000);await p.waitForTimeout(200);
+r3=await red();
+ok(!r3.red&&r3.grand&&r3.h>r1.h*2,'à 8 h de l’annonce, la grande carte revient d’elle-même ('+r3.h+' px)');
 
 ok(await p.evaluate(()=>!document.querySelector('#mt [title]')),'aucune bulle title dans la salle');
 ok(!natives.length,'aucune boîte native');

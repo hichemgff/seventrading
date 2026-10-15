@@ -1,0 +1,3457 @@
+{
+ "testeurs": 12,
+ "reponses": 12,
+ "journaux": 12,
+ "groupes": {
+  "appareil": {
+   "ordinateur": {
+    "testeurs": 8,
+    "essais": 32,
+    "reussies": 31,
+    "clarte": 3.38,
+    "recommande": 6.88
+   },
+   "telephone": {
+    "testeurs": 4,
+    "essais": 16,
+    "reussies": 15,
+    "clarte": 3.55,
+    "recommande": 7
+   }
+  },
+  "segment": {
+   "Trader financé expérimenté": {
+    "testeurs": 2,
+    "essais": 8,
+    "reussies": 7,
+    "clarte": 3.47,
+    "recommande": 7
+   },
+   "Scalpeur des annonces": {
+    "testeurs": 1,
+    "essais": 4,
+    "reussies": 4,
+    "clarte": 3.67,
+    "recommande": 7
+   },
+   "Trader régulier multi-comptes": {
+    "testeurs": 4,
+    "essais": 16,
+    "reussies": 15,
+    "clarte": 3.59,
+    "recommande": 7.25
+   },
+   "Trader à temps partiel": {
+    "testeurs": 2,
+    "essais": 8,
+    "reussies": 8,
+    "clarte": 3.24,
+    "recommande": 6.5
+   },
+   "Débutant en challenge": {
+    "testeurs": 3,
+    "essais": 12,
+    "reussies": 12,
+    "clarte": 3.3,
+    "recommande": 6.67
+   }
+  }
+ },
+ "premiers": {
+  "P001": "palette",
+  "P002": "trading",
+  "P005": "stats",
+  "P006": "challenges",
+  "P007": "fiche",
+  "P008": "equation",
+  "P009": "compta",
+  "P010": "stats",
+  "P011": "equation",
+  "P012": "profil"
+ },
+ "sections": [
+  {
+   "id": "accueil",
+   "nom": "Tableau de bord",
+   "visiteurs": 12,
+   "spontanes": 12,
+   "ecrans": 189,
+   "sans_effet": 1,
+   "avis": 12,
+   "clarte": 3.25,
+   "utilite": 4.17,
+   "frequence": {
+    "jour": 11,
+    "semaine": 1,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 7,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P001",
+     "Quatre « net » différents (Bénéfice net global 9 244 $, P&L en cours +15 676 $, net sur 30 séances +14 285 $, P&L d’octobre +5 053 $) : je ne sais pas lequel est mon vrai résultat. Et « mode boss », « jalons », « pour 1 $ dépensé »."
+    ],
+    [
+     "P002",
+     "« Le trésor », « La vitrine », « Mode boss », « Traduire mon net en choses concrètes » : je ne sais pas ce qu'il y a derrière avant de cliquer. Deux gros chiffres verts différents ($9,244 en haut, +$15,676 plus bas) et il faut réfléchir pour savoir lequel est mon vrai argent. La citation de James Dean prend de la place pour rien."
+    ],
+    [
+     "P003",
+     "Page très longue, je ne sais pas quoi lire en premier ; « Mode boss », « Jalons » et « Le trésor / La vitrine » ne m'ont rien dit ; le gros chiffre du haut est « Depuis le début » par défaut, pas le mois."
+    ],
+    [
+     "P004",
+     "Beaucoup de gros chiffres verts différents (9 244 $, +15 676 $, +14 285 $, +5 053 $) sans savoir lequel est mon vrai gain ; page très longue ; « mode boss », « cramés », « jalons », « au rythme », « Régler »."
+    ],
+    [
+     "P005",
+     "« Mode boss », « Prêts », « Le trésor », « Traduire mon net en choses concrètes » (je n'ai pas osé cliquer). La page est interminable sur téléphone : 23 % seulement après quatre défilements."
+    ],
+    [
+     "P006",
+     "« Le trésor » (le cadran avec les mois), « Traduire mon net en choses concrètes », « mode boss », « Prêts : 0 » ; et « Net réel » en haut face à « Bénéfice net global » : c'est le même chiffre ?"
+    ],
+    [
+     "P007",
+     "Mode boss, Prêts, La course, Le trésor et le coffre, La vitrine ; je n'ai pas compris ce que fait « Traduire mon net en choses concrètes » ; page très longue ; 3 en mode boss ici mais 1 dans Challenges."
+    ],
+    [
+     "P008",
+     "« Mode Trading » et « Traduire mon net en choses concrètes », « Le trésor / coffre / vitrine / certificats », « Jalons », « Pour 1 $ dépensé » ; la bande défilante montre +7 435 $ pour Apex 100K PA alors que sa carte dit +2 485 $ ; la page est très longue."
+    ],
+    [
+     "P009",
+     "Beaucoup trop long à défiler, des blocs partout. Mots que je ne comprends pas : « mode boss », « buffer », « Jalons », « Traduire mon net en choses concrètes », « Le trésor / La vitrine ». « Net réel », « Argent réel » et « Bénéfice net » : trois noms pour des chiffres qui se ressemblent. Et l'accueil m'a montré 1 954 $ pour le mois alors que le Calendrier disait 1 812 $ au même moment."
+    ],
+    [
+     "P010",
+     "Trois noms pour des chiffres voisins (« Net réel » dans la bande du haut, « Bénéfice net global », « Argent réel ») ; $5,053 de P&L de trading contre $1,979 d'argent réel pour le même mois ; « Mode boss » ; « Jalons validés · cramés » ; et la page est très longue."
+    ],
+    [
+     "P011",
+     "Mode boss, buffer, jalons, « Traduire mon net en choses concrètes ». Plusieurs gains différents sur la même page (9 244 $, 15 676 $, 14 285 $, 5 053 $) : je ne sais pas lequel est vraiment à moi. Et la page est interminable."
+    ],
+    [
+     "P012",
+     "« Mode boss », « Traduire mon net en choses concrètes », « Le trésor / le coffre / la vitrine / certificats » ; deux façons de dire la même chose (« Pour 1 $ dépensé $7.92 reçus » puis « Pour 1 $ investi 7,9 $ rentabilisé ») avec deux formats de nombres ; et la page est très longue à descendre."
+    ]
+   ],
+   "manque": [
+    [
+     "P001",
+     "Le P&L du jour compte par compte, tout en haut, avant la citation et le coffre."
+    ],
+    [
+     "P002",
+     "Mes annonces du lendemain et l'heure où je dois être à plat, directement sur l'accueil (je ne les ai vues qu'en notification). Pouvoir cliquer sur « Dépenses $321 » pour voir les lignes : je n'ai pas vu de lien."
+    ],
+    [
+     "P003",
+     "Un bloc « aujourd'hui » tout en haut (comptes à surveiller, feu du jour) à la place de la citation, et que tout se mette à jour tout seul : je vois « Saisir ma séance » sur la fiche d'un compte et rien qui parle de NinjaTrader, avec 8 comptes en copy je ne ressaisis pas à la main."
+    ],
+    [
+     "P004",
+     "Une version courte avec seulement l'essentiel du soir (mes comptes, ce qu'il me reste avant de perdre le compte, ma séance du jour) et un bouton « Saisir ma séance » visible en haut."
+    ],
+    [
+     "P005",
+     "Un chiffre « aujourd'hui » tout en haut (P&L du jour, ce qu'il reste avant la limite de perte) et mes comptes avant tout le décor du coffre et de la vitrine."
+    ],
+    [
+     "P006",
+     "En haut, sans scroller : ce qu'il faut savoir avant 15:30 (feu du jour, comptes à plat, payout possible). Pour arriver à mes comptes il faut descendre de plusieurs écrans."
+    ],
+    [
+     "P007",
+     "Un bloc « aujourd'hui » tout en haut (mon résultat du jour, ce qu'il me reste à faire ce soir) et une page plus courte."
+    ],
+    [
+     "P008",
+     "Une phrase en haut qui dit où j'en suis et quoi faire aujourd'hui ; moins de blocs d'un coup ; je n'ai pas vu d'alerte claire du type « tu es à X $ de cramer ce compte »."
+    ],
+    [
+     "P009",
+     "Une version courte avec seulement les quatre ou cinq chiffres qui comptent, des boutons directs « Saisir ma séance » et « Ajouter un compte », et pour chaque compte combien il me reste avant de le cramer (je vois « Drawdown $2,000 » mais pas ce qu'il reste)."
+    ],
+    [
+     "P010",
+     "Un résumé tout en haut, sans défiler : feu du jour, net du mois, prochain payout possible. Je n'ai pas vu le feu de l'équation sur l'accueil."
+    ],
+    [
+     "P011",
+     "Un résumé tout en haut : où j'en suis sur chaque compte et combien je peux encore perdre avant de le cramer, sans descendre."
+    ],
+    [
+     "P012",
+     "Un bouton direct « enregistrer ma séance » et, pour chaque compte financé, un « payout possible / pas encore » visible sans ouvrir le compte."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "Mon tableau de bord : le bénéfice net (payouts moins dépenses), le coffre des payouts, mes 8 comptes en cours avec leur avancement, mes 30 dernières séances et le calendrier du mois."
+    ],
+    [
+     "P002",
+     "Le résumé de mon argent : bénéfice net (payouts − dépenses) sur le mois, l'année ou depuis le début, mon coffre de payouts, puis mes comptes en cours avec leur avancement vers l'objectif. C'est aussi là que j'ai vu l'alerte « Demain, jour d'annonces »."
+    ],
+    [
+     "P003",
+     "Mon tableau de bord : bénéfice net, payouts reçus et dépenses, la situation de chacun de mes 8 comptes (progression vers l'objectif ou le prochain payout), mes 30 dernières séances, le calendrier du mois avec les jours d'annonces et mes objectifs."
+    ],
+    [
+     "P004",
+     "Le résumé de tout : mon bénéfice net, payouts reçus et dépenses, mes comptes en cours avec leur avancement, mes 30 dernières séances, le calendrier du mois et mes objectifs de la semaine."
+    ],
+    [
+     "P005",
+     "La page d'accueil : mon net en gros (ce mois, cette année ou depuis le début), payouts reçus contre dépenses, le coffre avec mes payouts mois par mois, la vitrine des payouts, puis mes 8 comptes en cours avec leur avancement vers l'objectif."
+    ],
+    [
+     "P006",
+     "Ma page d'accueil : gain net global, payouts reçus, dépenses, le coffre mois par mois, puis mes 8 comptes en cours avec leur avancement vers l'objectif."
+    ],
+    [
+     "P007",
+     "La page d'accueil : en haut, ce qu'il me reste de gain une fois les dépenses retirées de mes payouts (sur le mois, l'année ou depuis le début), puis mes payouts en vitrine et la liste de tous mes comptes avec leur avancement."
+    ],
+    [
+     "P008",
+     "Le résumé de tout : mon bénéfice net global, ce que j'ai reçu en payouts et dépensé, mes comptes en cours, mes 30 dernières séances et un calendrier des gains par jour. Un peu mon carnet papier, mais en grand."
+    ],
+    [
+     "P009",
+     "La vue d'ensemble : mon bénéfice net (payouts moins dépenses) avec les onglets Ce mois / Cette année / Depuis le début, mes comptes en cours avec leur avancement, mes dernières séances, le calendrier du mois et mes objectifs."
+    ],
+    [
+     "P010",
+     "Mon poste de pilotage : le net du mois, de l'année ou depuis le début (payouts reçus moins dépenses), tous mes comptes avec leur avancement, mes dernières séances, un calendrier des jours verts et rouges avec les annonces (CPI, NFP, FOMC) et mes objectifs de la semaine et du mois."
+    ],
+    [
+     "P011",
+     "Un résumé de tout : mon net, mes payouts et dépenses, mes comptes en cours avec leur progression, mes 30 dernières séances, un calendrier des gains par jour et mes objectifs."
+    ],
+    [
+     "P012",
+     "Mon tableau de bord : le net gagné (payouts moins dépenses) sur le mois, l'année ou depuis le début, mon coffre de payouts, la vitrine des payouts encaissés et mes 8 comptes en cours avec leur avancée vers l'objectif ou le payout."
+    ]
+   ]
+  },
+  {
+   "id": "challenges",
+   "nom": "Mes comptes › Challenges",
+   "visiteurs": 9,
+   "spontanes": 4,
+   "ecrans": 35,
+   "sans_effet": 0,
+   "avis": 9,
+   "clarte": 3.78,
+   "utilite": 4.44,
+   "frequence": {
+    "jour": 6,
+    "semaine": 3,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 4,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P002",
+     "« Lier des comptes » et « Copy Apex » / « Déployer les 3 comptes » (je devine le copy-trading mais rien ne l'explique), « mode boss », « Grouper Mois / Semaine »."
+    ],
+    [
+     "P004",
+     "« Mode boss », « Cramés », « Lier des comptes », « Déployer » et « Copy Apex, 3 comptes linkés » ; le bouton « Challenge passé » : je ne sais pas si c'est un statut ou un bouton qui valide le challenge."
+    ],
+    [
+     "P005",
+     "« En cours 5 » à côté de « 2 sur 5 terminés » et « Validés 2 / Cramés 3 » : je n'ai pas compris si ce sont les mêmes 5 comptes. « Reste à faire », « mode boss »."
+    ],
+    [
+     "P006",
+     "« Lier des comptes » (je devine : mes comptes qui copient les mêmes trades) ; beaucoup de chiffres avant d'arriver à la liste des comptes."
+    ],
+    [
+     "P007",
+     "« Réussite 40 % · 2 sur 5 terminés » alors que juste à côté « En cours 5 » : on dirait dix comptes ; « 1 en mode boss » ici contre 3 sur l'accueil ; « Lier des comptes ». Je n'ai regardé que le haut de la page."
+    ],
+    [
+     "P008",
+     "Le bouton « Challenge passé » sur les cartes (on dirait un état, pas une action), « mode boss / BOSS », « Grouper Mois / Semaine », « Lier des comptes » et « Copy Apex », « cramés » (je devine)."
+    ],
+    [
+     "P009",
+     "« Mode boss », « Lier des comptes », « Déployer les 3 comptes de Copy Apex », « Grouper Mois / Semaine »."
+    ],
+    [
+     "P011",
+     "« Lier des comptes », Copy Apex, « Grouper par Mois »."
+    ],
+    [
+     "P012",
+     "« Mode boss », « Lier des comptes », « Déployer » et « 3 comptes linkés » sur le groupe Copy Apex."
+    ]
+   ],
+   "manque": [
+    [
+     "P002",
+     "Un bouton « + séance » visible directement sur la carte du compte, sans passer par le menu ⋯. Sur les cartes que j'ai vues, je n'ai pas vu ma marge avant le drawdown."
+    ],
+    [
+     "P004",
+     "Voir clairement sur chaque carte ce qu'il me reste avant de perdre le compte (je vois un drawdown de 2 000 $ mais pas combien il m'en reste) et un accès direct pour saisir ma séance (je ne l'ai trouvé que dans la fiche du compte)."
+    ],
+    [
+     "P005",
+     "Ce que m'ont coûté les challenges cramés."
+    ],
+    [
+     "P006",
+     "Un tri ou un regroupement par prop firm (Tradeify, TPT, Funded Next, Apex) et un ajout de compte où je peux vraiment choisir la firme."
+    ],
+    [
+     "P007",
+     "Que la liste de mes comptes soit visible sans descendre, avec pour chacun la distance avant de cramer."
+    ],
+    [
+     "P008",
+     "Voir tout de suite combien il me reste à perdre avant de cramer chaque compte (le « Drawdown » de l'accueil ne dit pas si c'est la limite ou ce qu'il reste) ; saisir ma séance plus directement (c'est caché dans le menu ⋯)."
+    ],
+    [
+     "P009",
+     "Pour chaque compte, combien il me reste avant la perte max (en $) bien visible, et un tri par comptes les plus en danger."
+    ],
+    [
+     "P011",
+     "Un tri ou une alerte « le plus proche de cramer »."
+    ],
+    [
+     "P012",
+     "Je n'ai pas compris si « Ouvrir le groupe » me laisse saisir une séance une seule fois pour mes 3 comptes copiés ; avec 10 comptes il y a beaucoup de défilement."
+    ]
+   ],
+   "comprend": [
+    [
+     "P002",
+     "La liste de mes comptes en challenge : P&L en cours, avancement vers l'objectif (% de $3K), validés et cramés, « mode boss » quand je m'approche du but, plus les boutons pour ajouter ou lier des comptes et un menu ⋯ par compte."
+    ],
+    [
+     "P004",
+     "La liste de mes comptes d'évaluation : le chemin vers l'objectif de chacun, ceux qui sont en cours, validés ou cramés, et le bouton pour ajouter un compte."
+    ],
+    [
+     "P005",
+     "La liste de mes challenges : P&L cumulé (+4 114 $), la course vers l'objectif de chacun, taux de réussite, combien validés ou cramés, et ce qui reste à faire (10 886 $)."
+    ],
+    [
+     "P006",
+     "La liste de mes challenges (évaluations) : P&L, progression vers l'objectif, validés, cramés, reste à faire, avec le bouton pour ajouter un compte."
+    ],
+    [
+     "P007",
+     "La liste de mes challenges en cours avec leur gain total, le nombre réussis ou cramés et ce qu'il reste à faire pour tous les valider."
+    ],
+    [
+     "P008",
+     "La liste de mes challenges (évaluations) en cours, validés ou cramés, avec la progression vers l'objectif et ce qu'il reste à gagner ; c'est aussi là qu'on ajoute un compte."
+    ],
+    [
+     "P009",
+     "La liste de mes comptes challenge (en cours, validés, cramés) avec le % d'avancement vers l'objectif et le P&L de chacun ; c'est aussi là qu'on ajoute un compte."
+    ],
+    [
+     "P011",
+     "La liste de tous mes challenges (en cours, validés, cramés) avec leur progression, et le bouton pour en ajouter un."
+    ],
+    [
+     "P012",
+     "La liste de mes comptes d'évaluation (en cours, validés, cramés) avec P&L, progression vers l'objectif et reste à faire, une carte par compte, mes groupes de comptes copiés (Copy Apex) ; c'est aussi là que j'ajoute ou lie un compte."
+    ]
+   ]
+  },
+  {
+   "id": "finances",
+   "nom": "Mes comptes › Financés",
+   "visiteurs": 4,
+   "spontanes": 0,
+   "ecrans": 7,
+   "sans_effet": 0,
+   "avis": 4,
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": {
+    "jour": 0,
+    "semaine": 3,
+    "mois": 1,
+    "jamais": 0
+   },
+   "regulier": 75,
+   "top3": 1,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P003",
+     "« Retirable $624 » en haut mais « Payouts prêts 0 — aucun pour l'instant » : je ne sais pas lequel croire ; « 100 % payés » alors qu'il y a un compte cramé ; « Mode boss »."
+    ],
+    [
+     "P005",
+     "« Retirable 624 $ » à côté de « Payouts prêts 0 » : je ne sais pas si je peux retirer ou non, ni sur quel compte. « Mode boss »."
+    ],
+    [
+     "P008",
+     "« Buffer » (je ne sais pas ce que c'est), « Retirable », « Payout sorti » (on dirait demander un payout, alors que la bulle dit que c'est pour en signaler un), « mode boss », « XFA », « Payé ×2 »."
+    ],
+    [
+     "P010",
+     "Un gros « Retirable $624 » en haut alors que « Payouts prêts : 0 » juste à côté ; « BOSS Payout dans $598 » ; « Grouper : Mois / Semaine / Aucun »."
+    ]
+   ],
+   "manque": [
+    [
+     "P003",
+     "Sur chaque carte, une phrase simple : « tu peux demander X $ aujourd'hui » ou « il te manque X $ », au lieu de « Buffer dans $615 » pour l'un et « Payout dans $598 » pour l'autre."
+    ],
+    [
+     "P005",
+     "Pour chaque compte, une ligne claire « payout possible : oui ou non, pourquoi, combien » directement dans la liste."
+    ],
+    [
+     "P008",
+     "Une phrase qui explique le buffer et comment demander un payout chez la prop firm ; je ne vois pas de bouton pour demander un payout, seulement pour le noter après coup."
+    ],
+    [
+     "P010",
+     "Un oui ou non en toutes lettres, par compte : « tu peux demander ton payout aujourd'hui »."
+    ]
+   ],
+   "comprend": [
+    [
+     "P003",
+     "La liste de mes comptes financés (2 en cours, 1 cramé) avec leur avancement vers le prochain payout, ce qui est retirable et ce qui a déjà été payé."
+    ],
+    [
+     "P005",
+     "La liste de mes comptes financés : total déjà retiré (7 672 $ en 4 payouts), ce qui est retirable, les payouts prêts, combien de comptes en cours ou cramés, et la course de chaque compte vers son prochain payout."
+    ],
+    [
+     "P008",
+     "Mes comptes financés (après avoir réussi un challenge) : ce que je peux retirer, les payouts déjà retirés et la distance avant le prochain payout. Pas encore pour moi, je n'ai jamais été financé."
+    ],
+    [
+     "P010",
+     "Mes comptes financés (3) : ce qui est retirable, les payouts prêts, ceux en cours ou cramés, et la course vers le prochain payout."
+    ]
+   ]
+  },
+  {
+   "id": "live",
+   "nom": "Mes comptes › Live",
+   "visiteurs": 1,
+   "spontanes": 0,
+   "ecrans": 3,
+   "sans_effet": 0,
+   "avis": 1,
+   "clarte": 2,
+   "utilite": 1,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 0,
+    "jamais": 1
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P008",
+     "La différence entre Financé et Live n'est expliquée nulle part ; la carte TPT affiche −195 $ alors que la bande du haut dit +2 280 $ pour ce même compte."
+    ]
+   ],
+   "manque": [
+    [
+     "P008",
+     "Une phrase en haut qui dit ce qu'est un compte Live et en quoi il diffère d'un compte financé."
+    ]
+   ],
+   "comprend": [
+    [
+     "P008",
+     "Je suppose que ce sont les comptes avec de l'argent réel, mais je ne vois pas la différence avec Financés : même page, avec un seul compte (TPT)."
+    ]
+   ]
+  },
+  {
+   "id": "fiche",
+   "nom": "Fiche d'un compte",
+   "visiteurs": 12,
+   "spontanes": 1,
+   "ecrans": 88,
+   "sans_effet": 1,
+   "avis": 12,
+   "clarte": 3.67,
+   "utilite": 4.75,
+   "frequence": {
+    "jour": 7,
+    "semaine": 5,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 9,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P001",
+     "« BOSS », « Payé ×2 » ; trois montants pour une seule question (retirable 0 $, 615 $ avant le buffer, 3 315 $ restant)."
+    ],
+    [
+     "P002",
+     "Date au format américain (10/14/2026) et heures en PM dans la séance alors que le graphique est en heure de Paris."
+    ],
+    [
+     "P003",
+     "Beaucoup de montants pour la même question ($615 avant le buffer, $3,315 restant, objectif $5,800, plafond $2,700, minimum $500) ; « Safety net », « Payout n°3 », « Reste », « Avant le buffer » : je ne sais pas lequel répond à « puis-je retirer ? ». Le bandeau du haut affiche Apex 100K PA +$7,435 alors que le compte est à +$2,485 (le reste, $4,950, est déjà retiré)."
+    ],
+    [
+     "P004",
+     "« Mode boss », « Dupliquer », « Créé le / Passé le / Cramé le » en haut et le bouton « Challenge passé »."
+    ],
+    [
+     "P005",
+     "Le haut de la page (dates Créé le / Passé le / Cramé le, deux cartes empilées) avant d'arriver aux vrais chiffres. « BOSS » et « Payout n°3 +5 800 $ » à côté du buffer. Dates en 06/19/2026 et heures en 03:34 PM alors que le reste est en français. Le bouton « Payout sorti » qui n'est pas une demande de payout."
+    ],
+    [
+     "P006",
+     "Deux montants pour « combien il me manque » : 615 $ avant le buffer et 3 315 $ dans « Prochain payout » ; « Payé ×2 », « Payout visé » ; cinq ou six écrans à scroller ; les dates du haut sont au format américain (06/19/2026)."
+    ],
+    [
+     "P007",
+     "« Dupliquer » (je ne sais pas ce que ça duplique) ; Créé le / Passé le / Cramé le avec des dates à l'américaine (09/28/2026) ; le bandeau « BOSS » ; dans la fenêtre d'import « barème » et « horodatages » ; et pourquoi le solde a monté de 371 $ alors que ma séance fait +345,58 $."
+    ],
+    [
+     "P008",
+     "« Buffer », « Safety net », « Retirable », « Plafond du payout n°3 », « jours qualifiants », « profit factor » ; deux pourcentages différents (43 % « Tu es ici » et 80 % « buffer ») ; le cercle « 3 315 $ restant » contre « 615 $ avant le buffer »."
+    ],
+    [
+     "P009",
+     "« BOSS / Mode boss », « Passé le / Cramé le », « Plages horaires » avec « 2c ». Surtout, après l'import, le solde a bougé de +371 $ pour une séance à +346 $, et ma pire séance est passée de -5 $ à -2 $ toute seule."
+    ],
+    [
+     "P010",
+     "La barre « Le parcours » (Après le payout n°2 → Buffer +$3,100 → Payout n°3 +$5,800) : je ne sais pas si je peux retirer dès que j'ai passé le buffer ou seulement à +$5,800 ; « Tu es ici 43 % »."
+    ],
+    [
+     "P011",
+     "Mode boss / BOSS."
+    ],
+    [
+     "P012",
+     "Le bouton « $ » sans texte dont l'info-bulle dit « Signaler un payout : son montant sort du solde » (je croyais que c'était pour demander un payout) et « Payout sorti » ; « Le parcours : Tu es ici 43 % — Après le payout n°2 / Buffer / Payout n°3 » ; dates en mm/dd/yyyy ; après mon import, le solde du Topstep a augmenté de $371 pour une séance de +$345.58."
+    ]
+   ],
+   "manque": [
+    [
+     "P001",
+     "Un « oui / non, tu peux demander un payout aujourd’hui » écrit clairement, et le compteur des 5 jours qualifiants à 250 $ (je ne vois pas combien j’en ai)."
+    ],
+    [
+     "P002",
+     "Une ligne qui explique les écarts de solde (mon solde a bougé de +371 $ pour une séance de +345,58 $). Je n'ai pas vu, en haut de la fiche, mon plancher de drawdown, le niveau à ne pas toucher."
+    ],
+    [
+     "P003",
+     "La réponse directe en haut de la fiche (je peux / je ne peux pas retirer, et combien), et mon avancement sur la règle « 5 jours qualifiants ($250 min) » : elle est affichée mais je ne vois pas où j'en suis."
+    ],
+    [
+     "P004",
+     "Une explication du solde après l'import : la séance fait +345,58 $ mais le solde a pris +371 $."
+    ],
+    [
+     "P005",
+     "Une confirmation visible après l'enregistrement d'une séance, et la réponse directe à « puis-je demander mon payout ? » tout en haut de la fiche."
+    ],
+    [
+     "P006",
+     "Une phrase tout en haut : « Payout possible aujourd'hui : non, il manque 615 $ » (ou « oui, jusqu'à X $ ») au lieu de recouper trois cartes."
+    ],
+    [
+     "P007",
+     "Un bouton « + séance » accessible depuis l'accueil (il m'a fallu menu, Challenges, compte, puis « Saisir ma séance ») ; je n'ai vu d'import que pour Tradovate, rien pour NinjaTrader."
+    ],
+    [
+     "P008",
+     "Un seul chiffre bien visible « tu peux retirer X $ » ou « il te manque Y $ » avec une phrase simple ; l'endroit où saisir le prix payé du challenge (je ne l'ai pas trouvé)."
+    ],
+    [
+     "P009",
+     "Voir en haut de la page combien il me reste avant la perte max, et pouvoir ouvrir « Saisir ma séance » depuis l'accueil."
+    ],
+    [
+     "P010",
+     "Les autres conditions Apex pour demander un payout (jours minimum, constance) cochées ou non, avec un oui ou non clair."
+    ],
+    [
+     "P011",
+     "Je n'ai pas vu en haut combien je peux encore perdre avant de cramer le compte (seulement l'objectif et ce qu'il reste à gagner)."
+    ],
+    [
+     "P012",
+     "Une phrase claire « tu peux / tu ne peux pas demander un payout aujourd'hui » avec les conditions de la prop firm (jours gagnants, montant minimum), pas seulement « Retirable $0 »."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "La fiche d’un compte (ici Apex 100K PA) : solde, buffer, retirable, parcours vers le prochain payout, règles de payout de la firme, payouts passés, courbe, calendrier, carnet."
+    ],
+    [
+     "P002",
+     "La page d'un compte : solde, avancement vers l'objectif, liste de mes séances avec P&L, cumul, note de 1 à 10, plages horaires et notes, plus la courbe, le calendrier, le carnet de trades et les réglages (règles du compte)."
+    ],
+    [
+     "P003",
+     "La page détaillée d'un compte, ici l'Apex 100K PA : solde, gain dans le compte, buffer à atteindre, retirable, payouts déjà sortis, courbe, séances, et la règle de payout de la firme."
+    ],
+    [
+     "P004",
+     "La page d'un seul compte (mon Topstep 50K) : sa progression vers l'objectif, le solde, les séances, les trades, les réglages, et le bouton « Saisir ma séance » avec l'import du relevé."
+    ],
+    [
+     "P005",
+     "La fiche d'un compte : solde, buffer et ce qu'il reste avant, retirable, payouts déjà sortis, parcours, stats de séances, courbe avec les payouts marqués, et le bouton pour saisir ou importer ma séance avec note sur 10, plages horaires et notes."
+    ],
+    [
+     "P006",
+     "La page d'un compte : solde, buffer, ce qui est retirable, parcours, séances, courbe, prochain payout, règle de payout de la firme et historique des payouts."
+    ],
+    [
+     "P007",
+     "La page d'un seul compte (ici Topstep 50K) : solde, objectif, ce qu'il reste à gagner, mes séances gagnantes et perdantes, et le bouton pour enregistrer une séance (import du relevé ou saisie à la main)."
+    ],
+    [
+     "P008",
+     "La page d'un compte : solde, progression vers l'objectif ou le buffer, séances, courbe, calendrier, et un onglet Payouts qui dit ce que je peux retirer avec la règle de la prop firm."
+    ],
+    [
+     "P009",
+     "La page d'un compte : solde, avancement vers l'objectif, séances, courbe, carnet de trades, et le gros bouton « Saisir ma séance » (importer le relevé ou saisir à la main)."
+    ],
+    [
+     "P010",
+     "Le détail d'un compte (ici l'Apex 100K PA) : solde, gain, ce qu'il reste avant le buffer, retirable, séances, courbe, payouts, calendrier et carnet de trades, avec les boutons pour saisir ma séance ou noter un payout sorti."
+    ],
+    [
+     "P011",
+     "La page d'un compte : solde, avancement vers l'objectif, nombre de séances, courbe, carnet de trades, et le bouton pour saisir ma séance."
+    ],
+    [
+     "P012",
+     "Le détail d'un compte : solde, buffer, ce qu'il reste avant le buffer ou l'objectif, ce que je peux retirer, mes séances (meilleure, pire, série verte), la courbe, et le bouton pour saisir ou importer une séance."
+    ]
+   ]
+  },
+  {
+   "id": "ajout",
+   "nom": "Ajouter un compte",
+   "visiteurs": 7,
+   "spontanes": 0,
+   "ecrans": 67,
+   "sans_effet": 6,
+   "avis": 7,
+   "clarte": 2.86,
+   "utilite": 4,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 7,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P001",
+     "Les formules « Intraday / EOD / Sans Activation » (laquelle est mon achat à 167 $ ?), « Rules of engagement », « Daily Loss Limit » à 0 ; « Funded » coché par défaut."
+    ],
+    [
+     "P002",
+     "Pas de champ pour le prix que j'ai payé : il propose 24,90 $ « avec le code SAVENOW ». « Formule d'évaluation » (Intraday / EOD / Sans Activation) sans prix visible avant de choisir. L'étape « 2 / 4 — Prop firm & nom » ne parle pas de la firme (déjà choisie à l'étape 1). « Rules of engagement » en anglais, Daily Loss Limit à 0 pour dire « aucune »."
+    ],
+    [
+     "P004",
+     "« Formule d'évaluation » (Intraday, EOD, Sans Activation), « Comptes linkés », « Rules of engagement / Clip size / Daily Loss Limit » en anglais ; pas de champ pour mon prix réel (24,90 $ avec code au lieu de 167 $)."
+    ],
+    [
+     "P006",
+     "La liste des prop firms (demandée deux fois, étapes 1 et 2) que je n'ai pas réussi à ouvrir ; aucun champ pour le prix payé (167 $) ; « Rules of engagement » en anglais ; compte créé sous le nom « Compte 50K » avec un « ? » à la place du logo."
+    ],
+    [
+     "P008",
+     "« Formule d'évaluation » (Intraday, EOD, Sans Activation), « Rules of engagement », « Clip size » et « Daily Loss Limit » en anglais, « Comptes linkés » ; l'étape 2 s'appelle « Prop firm & nom » alors que la prop firm se choisit à l'étape 1 ; l'achat est proposé à 24,90 $ et pas aux 167 $ que j'ai payés."
+    ],
+    [
+     "P009",
+     "« Formule d'évaluation » (Intraday, EOD, Sans Activation), « Clip size », « Rules of engagement » (en anglais), « Comptes linkés / Copy Apex ». L'étape « Prop firm & nom » n'a pas de choix de prop firm. Le prix affiché (24,90 $ avec un code promo) n'est pas ce que j'ai payé."
+    ],
+    [
+     "P011",
+     "« Formule d'évaluation » (Intraday, EOD, sans activation : laquelle ai-je achetée ?), « Rules of engagement » et « Clip size » en anglais. Le prix proposé (24,90 $ avec le code SAVENOW) n'est pas celui que j'ai payé (167 $)."
+    ]
+   ],
+   "manque": [
+    [
+     "P001",
+     "Un champ pour le prix réellement payé (167 $, activation comprise) au lieu des 24,90 $ imposés ; « Challenge » présélectionné ; un bouton « Ajouter un compte » visible sur l’accueil (je suis passée par la recherche)."
+    ],
+    [
+     "P002",
+     "Un champ « prix payé » (et la date d'achat) modifiable, et le prix de chaque formule affiché pour retrouver celle que j'ai achetée. Un nom automatique du type « Apex 50K #4 » comme mes autres comptes (il a mis « Apex Trader Funding 50K »)."
+    ],
+    [
+     "P004",
+     "Un champ « prix payé » (avec la date d'achat) et une phrase qui explique Intraday / EOD."
+    ],
+    [
+     "P006",
+     "Choisir la firme, saisir le prix payé et la date d'achat, et avoir des règles propres à la firme (drawdown 2 000 $ proposé, c'est 2 500 $ chez Apex 50K) au lieu de valeurs génériques."
+    ],
+    [
+     "P008",
+     "Un champ « prix payé » (et si j'avais un code promo) ; une explication de EOD / Intraday."
+    ],
+    [
+     "P009",
+     "Un champ pour taper le prix réellement payé (et la facture), et une aide pour savoir quelle formule j'ai achetée."
+    ],
+    [
+     "P011",
+     "Un champ « prix payé » que je peux modifier."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "L’assistant en 4 étapes pour créer un compte (challenge, financé ou live) : firme, formule, taille, nom, objectif, règles, et l’achat ajouté à la comptabilité."
+    ],
+    [
+     "P002",
+     "L'assistant en 4 étapes pour ajouter un compte : type (Challenge, Funded, Live), firme, formule et taille, nombre et nom, objectif, règles (clip size, drawdown, daily loss limit) et l'option d'ajouter l'achat à la comptabilité."
+    ],
+    [
+     "P004",
+     "L'assistant en 4 étapes pour ajouter un compte (challenge, funded ou live) : prop firm, formule, taille, nom, objectif et règles, avec les valeurs de la firme préremplies."
+    ],
+    [
+     "P006",
+     "Le formulaire en 4 étapes pour créer un compte : type et taille, prop firm et nom, objectif, règles (clip size, drawdown, daily loss limit)."
+    ],
+    [
+     "P008",
+     "Un assistant en 4 étapes pour ajouter un compte : type (challenge, funded, live), prop firm, formule, taille, nom, objectif et règles, avec les valeurs de la prop firm déjà remplies."
+    ],
+    [
+     "P009",
+     "L'assistant en 4 étapes pour ajouter un compte : type (Challenge, Funded, Live), prop firm, formule, taille, objectif et règles pré-remplies d'après la firme."
+    ],
+    [
+     "P011",
+     "Un assistant en 4 étapes pour ajouter un compte : type, prop firm, formule et taille, nom, objectif et règles, avec des valeurs préremplies d'après le comparateur."
+    ]
+   ]
+  },
+  {
+   "id": "equation",
+   "nom": "Équation du risque",
+   "visiteurs": 6,
+   "spontanes": 2,
+   "ecrans": 34,
+   "sans_effet": 0,
+   "avis": 6,
+   "clarte": 2.33,
+   "utilite": 3.83,
+   "frequence": {
+    "jour": 3,
+    "semaine": 3,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 3,
+   "moins_utile": 2,
+   "perdu": [
+    [
+     "P001",
+     "« Branche de l’arbre (attends T2 → T4) », « Matelas », « Dynamique », « Tendance au carnet », « Clip size » ; le titre dit Prudence mais la ligne Topstep dit feu vert ; 1 micro ici contre 5 contrats max dans Mode Trading."
+    ],
+    [
+     "P003",
+     "15/20 est marqué « Prudence » alors que l'échelle dit « Feu vert 15 et plus » (un encadré rouge l'explique) ; feu vert sur ma ligne Topstep mais prudence sur les Apex alors que le titre dit Prudence ; « branche de l'arbre », « attends T2 → T4 », « matelas », « dynamique », « clip size », « poser l'équation »."
+    ],
+    [
+     "P004",
+     "« Clip size », « branche de l'arbre », « attends T2 → T4 », « matelas », « dynamique », « amplitude », « retracement », « VXN », « ATR » ; 15/20 donne Prudence alors que l'échelle dit « Feu vert : 15 et plus » ; Prudence en haut mais « feu vert » sur la ligne de mon Topstep."
+    ],
+    [
+     "P008",
+     "Amplitude, Retracement, VXN, ATR, Clip size, « Attends T2 → T4 », « Branche de l'arbre », Matelas, Dynamique, « Tier 1 interdites », Copy Apex ; 15/20 est écrit Prudence alors que l'échelle donne feu vert à partir de 15 ; la page est énorme."
+    ],
+    [
+     "P010",
+     "« Branche de l'arbre T2 → T4 », « Matelas », « Dynamique », « Tendance au carnet », « Efficacité 0,16 : la contrepartie est là », « Reporter sur » et « Poser l'équation » ; il est écrit « avant la séance » à 23 h."
+    ],
+    [
+     "P011",
+     "Clip size, branche de l'arbre, « Attends T2 → T4 », matelas, dynamique, VXN, ATR, retracement. Et 15/20 est écrit Prudence alors que l'échelle donne le feu vert dès 15."
+    ]
+   ],
+   "manque": [
+    [
+     "P001",
+     "Une phrase simple en haut (« Aujourd’hui : prudence, max X contrats par compte ») et l’explication de la méthode T1 → T4 : je ne sais pas si elle colle à ma façon de trader (je n’ai pas ouvert « Ta stratégie »)."
+    ],
+    [
+     "P003",
+     "Un résumé en trois secondes (feu + nombre de contrats par compte) sans jargon, une explication de ce que veulent dire T2, T3, T4, et de comprendre d'où vient « base 2 (ta discipline) » face au « 1 micro » conseillé."
+    ],
+    [
+     "P004",
+     "Une phrase simple tout en haut du genre « Aujourd'hui : PRUDENCE, Topstep 50K : 1 micro maximum », sans devoir fouiller."
+    ],
+    [
+     "P008",
+     "Un résumé en une phrase sans jargon (« aujourd'hui : 1 micro, trade entre 15h30 et 17h30 ») et l'explication des mots au survol."
+    ],
+    [
+     "P010",
+     "Une phrase finale en clair, du genre « aujourd'hui : prudence, 1 micro par compte, pas avant 16:30 » ; là elle est noyée dans quatre rubriques et plusieurs écrans."
+    ],
+    [
+     "P011",
+     "Une phrase simple en haut du genre « Aujourd'hui, 1 micro maximum sur ton Topstep », et le sens des mots au survol."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "Ma checklist de risque avant la séance : 8 paramètres (marché, moment, mes comptes) donnent un feu Stop / Prudence / Feu vert sur 20 et une taille du jour par compte, plus une « branche » à attendre."
+    ],
+    [
+     "P003",
+     "Un avis avant la séance : une note sur 20 (marché NQ, moment de la journée, mes comptes) qui donne un feu (stop, prudence, feu vert), une taille conseillée en micros par compte et un nombre de points à attendre avant d'entrer."
+    ],
+    [
+     "P004",
+     "Un tableau qui me dit chaque jour, avant de trader, si c'est feu vert, prudence ou stop d'après le marché, l'heure et mes règles, et la taille à prendre en micros pour chacun de mes comptes."
+    ],
+    [
+     "P008",
+     "Un feu du jour (stop, prudence ou feu vert) noté sur 20 avant de trader, qui regarde le marché, l'heure et mes comptes et me dit quelle taille prendre (ici prudence, demi-taille, 1 micro)."
+    ],
+    [
+     "P010",
+     "Mon feu du jour (Stop, Prudence ou Feu vert), noté sur 20 d'après le marché NQ (amplitude, volatilité, rétracement), le moment (jour, annonces, heure) et mes comptes, avec la taille en micros conseillée compte par compte. Il me dit aussi d'éviter 15:30–16:30, qui est justement mon créneau."
+    ],
+    [
+     "P011",
+     "Un score sur 20 qui me dit avant de trader si la journée est bonne (feu vert, prudence ou stop) et de combien réduire ma taille, compte par compte."
+    ]
+   ]
+  },
+  {
+   "id": "trading",
+   "nom": "Mode Trading",
+   "visiteurs": 6,
+   "spontanes": 1,
+   "ecrans": 28,
+   "sans_effet": 3,
+   "avis": 6,
+   "clarte": 2.5,
+   "utilite": 3.5,
+   "frequence": {
+    "jour": 3,
+    "semaine": 3,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 3,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P001",
+     "Beaucoup de blocs d’un coup ; plusieurs « Source indisponible pour le moment » et « Carte indisponible » ; une alerte « Flat à 22:45 » qui recouvre le contenu ; « Mur / Colonne » ; en quittant, le menu du compte s’est ouvert tout seul."
+    ],
+    [
+     "P002",
+     "« Poser mon équation » / « ton feu, ta taille et ta branche » : je n'ai pas compris. « Mur » et « Colonne », l'onglet « Mes mots ». Les pastilles « Flat à 22:59 » en bas à droite se superposent au fil, la carte thermique affiche « TradingView ne répond pas », et en cliquant sur la croix pour quitter, le menu du compte s'est ouvert par-dessus."
+    ],
+    [
+     "P004",
+     "Écran très chargé et fil de news en anglais ; « IBL », « Mur / Colonne », « Bibliothèque » ; le bouton pour quitter n'a pas répondu au premier clic et je me suis retrouvé à l'accueil avec le petit menu du compte ouvert."
+    ],
+    [
+     "P006",
+     "« IBL +330 pts », « 159 % du mouvement attendu » ; quatre icônes en haut sans texte ; la bande rouge « Mets-toi à plat » reste collée en bas et cache le contenu ; il faut ouvrir « Poser mon équation » pour voir le feu."
+    ],
+    [
+     "P009",
+     "Trop dense, je ne comprends pas la moitié : « MOC Imbalance », « FedWatch », « Tier 1 », « VXN », « Le mouvement attendu ±410 pts », « Ton équation du jour n'est pas posée ». Le bloc « Les obligations US » affichait « Chargement... » quand je l'ai vu."
+    ],
+    [
+     "P011",
+     "Mur / Colonne, « Le briefing », « Poser mon équation » (je ne sais pas ce que ça change), Tier 1, IBL. Je croyais y enregistrer ma séance."
+    ]
+   ],
+   "manque": [
+    [
+     "P001",
+     "Une version courte par défaut (je n’ai pas testé « Personnaliser » pour masquer courbe des taux, Fed, poids lourds) et le P&L du jour par compte à côté des limites."
+    ],
+    [
+     "P002",
+     "Un verdict simple pour ma séance de 15:30 en haut de l'écran (trader, ne pas trader, taille réduite jusqu'à telle heure). Une alerte hors de la page : le chrono ne sert que si je laisse l'écran ouvert. J'ai recalculé le « mouvement attendu » du NQ (volatilité implicite) et ça colle, mais je n'ai pas vu de lien vers la source des prévisions d'annonces."
+    ],
+    [
+     "P004",
+     "Ce que j'y cherchais, saisir ma séance, n'y est pas. Le rappel des règles de chaque firme avant une annonce est une bonne idée, mais je trade sur TradingView."
+    ],
+    [
+     "P006",
+     "Le feu du jour et le nombre de contrats directement dans le briefing, sans devoir ouvrir l'équation."
+    ],
+    [
+     "P009",
+     "Une vue simple pour débutante avec seulement l'heure de la prochaine news, ce que mes comptes ont le droit de faire pendant l'annonce et mes règles ; des explications des sigles."
+    ],
+    [
+     "P011",
+     "Mon feu du jour tout en haut : il dit « équation non posée » alors que l'Équation du risque m'avait déjà dit Prudence. Le bouton « Pause : respirer avant le trade suivant » m'intrigue, mais je ne l'ai pas ouvert."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "Un écran de salle de marché à laisser allumé pendant la séance : heures Paris et New York, indices, chrono des annonces, fil de news, règles de chaque firme (heure de flat, news, taille max) et ma checklist de discipline."
+    ],
+    [
+     "P002",
+     "Une salle de trading pour préparer et vivre la séance : compte à rebours de la prochaine grosse annonce (Core PPI, Retail Sales…) avec prévu et précédent, calendrier Forex Factory en heure de Paris, heure à laquelle chaque firme veut que je sois à plat, règles news de chaque firme (Tier 1 interdit chez TPT), fil FinancialJuice, mouvement attendu du NQ, niveaux, Fed."
+    ],
+    [
+     "P004",
+     "Un écran plein écran à garder ouvert pendant que je trade : heures de Paris et New York, compte à rebours de la prochaine annonce, news en direct, règles de chaque prop firm pour mes comptes et l'équation du jour."
+    ],
+    [
+     "P006",
+     "Mon cockpit de séance : heures Paris et New York, briefing du jour (annonces à fort impact, mouvement attendu du NQ), mon équation du jour, les comptes qui doivent être à plat, ma discipline, le fil d'actus, le chrono et le calendrier des news."
+    ],
+    [
+     "P009",
+     "Un écran plein écran à laisser allumé pendant que je trade : heures Paris / New York, compte à rebours avant la prochaine annonce, calendrier des news, fil d'infos, indices, et les règles de chacun de mes comptes (perte max, taille max, news autorisées ou pas) avec ma checklist."
+    ],
+    [
+     "P011",
+     "Un écran de salle de marchés à laisser ouvert pendant que je trade : heures Paris et New York, indices, chrono avant les annonces, fil d'infos, et les règles de chacun de mes comptes (taille max, perte max)."
+    ]
+   ]
+  },
+  {
+   "id": "discipline",
+   "nom": "Discipline",
+   "visiteurs": 6,
+   "spontanes": 0,
+   "ecrans": 38,
+   "sans_effet": 0,
+   "avis": 6,
+   "clarte": 4.33,
+   "utilite": 4,
+   "frequence": {
+    "jour": 5,
+    "semaine": 1,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 3,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P002",
+     "Rien de bloquant. Pas de bouton « enregistrer » : j'ai dû regarder le 5/6 dans le menu pour être sûre que c'était pris."
+    ],
+    [
+     "P004",
+     "Rien de bloquant ; « Configurer » et « Comptes suivis 0 / tes règles valent pour tous » m'ont paru flous."
+    ],
+    [
+     "P006",
+     "Pas de bouton « Enregistrer » : je n'ai su que c'était pris en compte qu'en voyant « 5/6 Partiel » en haut et 5/6 dans le menu ; deux boutons pour les règles (« Configurer » et « Régler ») ; le petit × de la carte s'appelle « Effacer les règles de cette carte »."
+    ],
+    [
+     "P007",
+     "« Tout est respecté » en haut et « Tout cocher » en bas, c'est la même chose ? ; « Configurer » et « Régler » ; « Comptes suivis 0 · tes règles valent pour tous » et « 6 pour tous · 0 par compte » ; pas de bouton « Valider »."
+    ],
+    [
+     "P009",
+     "Deux boutons presque pareils (« Tout est respecté » et « Tout cocher »), « Comptes suivis 0 », « Règles du jour 6 pour tous · 0 par compte » ; pas de bouton Enregistrer (ça se sauve tout seul)."
+    ],
+    [
+     "P011",
+     "Rien de grave : deux boutons presque pareils (« Tout est respecté » en haut, « Tout cocher » en bas)."
+    ]
+   ],
+   "manque": [
+    [
+     "P002",
+     "Un rappel à la fin de ma session (17:30) pour ne pas oublier le bilan (je n'ai pas ouvert « Configurer », il est peut-être déjà là). Pouvoir retrouver les séances où j'ai coché « non tenu » pour les relire."
+    ],
+    [
+     "P004",
+     "Un message « bilan enregistré » ou un bouton Valider, et la checklist visible sans devoir descendre."
+    ],
+    [
+     "P006",
+     "Que « Équation du risque remplie » et « Journal de trading rempli » se cochent toutes seules quand je les fais dans Minotor, et un rappel en fin de séance (17:30)."
+    ],
+    [
+     "P007",
+     "Que « Équation du risque remplie » et « Journal de trading rempli » se cochent tout seuls quand je l'ai fait dans Minotor ; un rappel le soir (je n'en ai pas vu)."
+    ],
+    [
+     "P009",
+     "Je n'ai pas vu de rappel le soir si j'oublie de cocher, ni de lien entre une règle non tenue et mes pertes du jour."
+    ],
+    [
+     "P011",
+     "Que ça me prévienne pendant la séance, par exemple après deux pertes de suite, plutôt que de cocher à la main le soir."
+    ]
+   ],
+   "comprend": [
+    [
+     "P002",
+     "Mon bilan du soir : une checklist de mes règles de trader (6 chez moi), je coche ce que j'ai tenu, et il calcule ma série, ma moyenne, mes jours parfaits et la règle la plus difficile (le revenge trading chez moi), avec un « mot du soir » libre."
+    ],
+    [
+     "P004",
+     "Ma liste de règles de trader à cocher chaque soir, avec le pourcentage de parole tenue, ma série de jours parfaits et l'historique des dernières semaines."
+    ],
+    [
+     "P006",
+     "Ma checklist du soir : je coche les règles que j'ai tenues (équation, journal, horaires, contrats max, pas de revenge ni d'overtrading), et ça calcule mon % de parole tenue, ma série et mon calendrier."
+    ],
+    [
+     "P007",
+     "Ma liste de règles de trader que je coche chaque soir, avec le pourcentage de parole tenue, la série de jours parfaits et un petit mot du soir."
+    ],
+    [
+     "P009",
+     "Ma checklist de règles du soir : je coche ce que j'ai respecté, ça donne un score du jour, une série de jours parfaits et la règle que je tiens le moins bien (« Pas de revenge trading », 83 %)."
+    ],
+    [
+     "P011",
+     "Ma checklist du soir : je coche les règles que j'ai tenues (pas de revenge trading, 2 contrats max…) et ça calcule ma série et mon pourcentage de parole tenue."
+    ]
+   ]
+  },
+  {
+   "id": "stats",
+   "nom": "Statistiques",
+   "visiteurs": 3,
+   "spontanes": 2,
+   "ecrans": 16,
+   "sans_effet": 0,
+   "avis": 3,
+   "clarte": 3.67,
+   "utilite": 4.33,
+   "frequence": {
+    "jour": 0,
+    "semaine": 3,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 2,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P005",
+     "« nouveau · avant — » sous chaque stat, « À confirmer (6) ». Sur Horaires, deux « meilleures » plages différentes à l'écran (16:45-17:45 à +3 365 $ et 17:00-18:00 à +2 823 $)."
+    ],
+    [
+     "P007",
+     "Edge, Espérance par trade, Profit factor, « équilibre 47 % », « nouveau · avant — » (rien derrière le tiret), « fuite n°1 », « jalon » ; deux « net » différents (+8 995 $ ici sur 30 jours, 9 244 $ sur l'accueil) : lequel est mon vrai gain ?"
+    ],
+    [
+     "P010",
+     "« Edge » (je préfère « espérance »), « comptes linkés », « À confirmer (6) » : je ne sais pas ce que Minotor me demande de confirmer."
+    ]
+   ],
+   "manque": [
+    [
+     "P005",
+     "Je n'ai pas vu de découpage par instrument ou par setup (je n'ai pas ouvert les onglets Edge et Comptes, peut-être que c'est là)."
+    ],
+    [
+     "P007",
+     "Des mots simples (ou une bulle d'explication) à la place d'Edge et Profit factor, et une période « cette semaine » ou « aujourd'hui » : je n'ai vu que 30 jours, ce mois, 3 mois, cette année, depuis le début. Je n'ai regardé que l'onglet Résultat."
+    ],
+    [
+     "P010",
+     "Je n'ai regardé que l'onglet Résultat ; je voudrais voir mon créneau de 15:30 comparé aux autres directement sur le premier écran."
+    ]
+   ],
+   "comprend": [
+    [
+     "P005",
+     "Mes statistiques de trading sur 30 jours, un mois, l'année : net, espérance par trade, profit factor, % de trades gagnants, plus gros recul, mes meilleures et pires heures (ma plage de 15:00-16:00, l'ouverture US, ressort comme la pire) et le classement de mes erreurs qui coûtent de l'argent (mes trades de revanche : -233 $, avec une règle à ajouter)."
+    ],
+    [
+     "P007",
+     "Mes résultats de trading sur une période : le net, le nombre de trades, le pourcentage de trades gagnants, la courbe, ma meilleure heure, mes erreurs, avec un conseil pour ma prochaine séance."
+    ],
+    [
+     "P010",
+     "Le bilan de mes résultats sur 30 jours, le mois ou l'année : net, espérance par trade, profit factor, % de trades gagnants, pire recul, mes meilleures heures et mes erreurs (trades de revanche), avec une règle à ajouter à ma Discipline."
+    ]
+   ]
+  },
+  {
+   "id": "calendrier",
+   "nom": "Calendrier",
+   "visiteurs": 3,
+   "spontanes": 0,
+   "ecrans": 12,
+   "sans_effet": 0,
+   "avis": 3,
+   "clarte": 4,
+   "utilite": 3.33,
+   "frequence": {
+    "jour": 0,
+    "semaine": 3,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 0,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P004",
+     "Les réglages en haut (Relief 3D, Argent, Jalons, Discipline, Annonces, Notes) ; c'est le même calendrier qu'en bas de l'accueil."
+    ],
+    [
+     "P005",
+     "Les petits ✓ et ○ sur certains jours, « Relief 3D », « Jalons ». « Survole la courbe » alors que je suis sur téléphone. Aucune pastille d'annonce sur le 15 alors que la notification parle de demain."
+    ],
+    [
+     "P009",
+     "« Relief 3D », « Jalons », « Journée ouverte / Ouvrir ». Le panneau d'aujourd'hui dit « Pas de séance ce jour-là » mais ne me laisse pas en ajouter une."
+    ]
+   ],
+   "manque": [
+    [
+     "P004",
+     "Un bouton « Ajouter ma séance » dans le panneau du jour : je l'ai cherché ici, il n'y a que Dépense et Payout."
+    ],
+    [
+     "P005",
+     "Rien d'essentiel ; les filtres en haut sont coupés sur le côté du téléphone (je vois « Liv… » et « An… »)."
+    ],
+    [
+     "P009",
+     "Un bouton « Ajouter ma séance » dans le panneau du jour."
+    ]
+   ],
+   "comprend": [
+    [
+     "P004",
+     "Mon calendrier du mois avec mon gain ou ma perte de chaque jour et les jours d'annonces (CPI, NFP, FOMC) ; un clic sur un jour ouvre la note du jour, une dépense ou un payout."
+    ],
+    [
+     "P005",
+     "Un calendrier de mon P&L jour par jour avec le total de chaque semaine. En touchant un jour, je vois mes séances par compte avec la note sur 10 et mon commentaire. En haut : P&L du mois, jours gagnants, meilleur et pire jour, série verte et l'argent réel du mois."
+    ],
+    [
+     "P009",
+     "Un calendrier de mon P&L jour par jour (vert / rouge) avec les annonces (CPI, NFP, FOMC), mes dépenses et mes payouts ; un clic sur un jour ouvre un panneau."
+    ]
+   ]
+  },
+  {
+   "id": "objectifs",
+   "nom": "Objectifs",
+   "visiteurs": 1,
+   "spontanes": 0,
+   "ecrans": 4,
+   "sans_effet": 0,
+   "avis": 1,
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": {
+    "jour": 0,
+    "semaine": 1,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 0,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P007",
+     "« Série : gagne celle-ci pour l'allumer » ; « Au rythme $3,000 en fin de semaine » alors que la cible est 1 500 $ et que j'en suis à 1 200 $ ; « Régler » et « Configurer » (quelle différence ?) ; « Lu dans ta comptabilité » ; le menu affiche 0/6 mais la page dit 0/3."
+    ]
+   ],
+   "manque": [
+    [
+     "P007",
+     "Des objectifs déjà prêts à l'emploi, sans passer par « Configurer », par exemple un gain du mois ; je n'ai vu aucun objectif de résultat en trading."
+    ]
+   ],
+   "comprend": [
+    [
+     "P007",
+     "Des objectifs sur la semaine ou le mois (payouts à recevoir, plafond de dépenses, une règle perso) avec une jauge qui dit si je suis dans le rythme ou en retard."
+    ]
+   ]
+  },
+  {
+   "id": "empire",
+   "nom": "Empire",
+   "visiteurs": 1,
+   "spontanes": 0,
+   "ecrans": 4,
+   "sans_effet": 0,
+   "avis": 1,
+   "clarte": 3,
+   "utilite": 2,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 1,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P009",
+     "Tout le vocabulaire du jeu : « Héraclès », « Or de l'empire », « XP », « Conquête », et les noms de missions (« Consulte l'oracle », « Fil d'Ariane », « La toison d'or ») : il faut lire la ligne en dessous pour comprendre."
+    ]
+   ],
+   "manque": [
+    [
+     "P009",
+     "Une version sans le jeu : juste mes comptes cramés avec la cause et ce que chacun m'a coûté, plus le tableau par prop firm. Pouvoir cacher les missions."
+    ]
+   ],
+   "comprend": [
+    [
+     "P009",
+     "Mon parcours en mode jeu : chaque compte est un « édifice », les comptes cramés sont des « ruines » avec la raison (genre « Revenge trade après le CPI »), un niveau avec de l'XP, des missions du jour, et « Tes terres » : ce que chaque prop firm m'a coûté et rendu."
+    ]
+   ]
+  },
+  {
+   "id": "compta",
+   "nom": "Comptabilité",
+   "visiteurs": 5,
+   "spontanes": 1,
+   "ecrans": 20,
+   "sans_effet": 1,
+   "avis": 5,
+   "clarte": 3.4,
+   "utilite": 4.4,
+   "frequence": {
+    "jour": 0,
+    "semaine": 2,
+    "mois": 3,
+    "jamais": 0
+   },
+   "regulier": 40,
+   "top3": 2,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P003",
+     "« À préciser » sur beaucoup de lignes de dépense (préciser quoi ?), « Part des firmes ≈ $767 · 7 % du demandé » (je suppose que c'est ce que les firmes gardent), « 11 à préciser »."
+    ],
+    [
+     "P004",
+     "« Part des firmes ≈ 767 $ » (7 % du demandé), « 11 à préciser », « Réussite 2/5 éval validées » ; je n'ai vu qu'un seul écran, sans descendre."
+    ],
+    [
+     "P009",
+     "« Part des firmes ≈ $767 », « 11 à préciser », « Sans prop firm », les « ×13,2 ». « Apex » et « Apex Trader Funding » sont comptés comme deux firmes différentes. Le bandeau « 2 comptes sans ligne d'achat... au prix du comparateur »."
+    ],
+    [
+     "P011",
+     "« Part des firmes ≈ 767 $ », « 11 à préciser », « 2 comptes sans ligne d'achat ». Je n'ai vu que le haut de la page."
+    ],
+    [
+     "P012",
+     "« 11 à préciser » et « Part des firmes ≈ $767 » ; « Apex Trader Funding » et « Apex » comptés comme deux firmes différentes ; sur téléphone le graphique mois par mois et le tableau du journal sont coupés à droite, et les dates sont en format américain (10/12/2026)."
+    ]
+   ],
+   "manque": [
+    [
+     "P003",
+     "Un filtre « Ce mois » (je vois seulement Tout / 12 mois / 2026) et moins de lignes « À préciser » à compléter à la main."
+    ],
+    [
+     "P004",
+     "Je n'ai pas vu, en haut de la page, où corriger le prix de l'achat que je venais d'ajouter (24,90 $ au lieu de 167 $)."
+    ],
+    [
+     "P009",
+     "Un endroit pour joindre ma facture à chaque achat (je ne l'ai pas vu) et pouvoir mettre le prix réellement payé dès l'ajout du compte."
+    ],
+    [
+     "P011",
+     "Je n'ai pas eu le temps de chercher où corriger le prix d'un achat (le mien est compté 24,90 $ au lieu de 167 $)."
+    ],
+    [
+     "P012",
+     "Un filtre « Ce mois » ou un choix de mois (il n'y a que Tout, 12 mois, 2026) et un journal lisible en entier sur téléphone."
+    ]
+   ],
+   "comprend": [
+    [
+     "P003",
+     "Mon bilan d'argent : ce que j'ai encaissé en payouts moins ce que j'ai dépensé en comptes, par mois et par prop firm, avec le journal de chaque dépense et de chaque payout."
+    ],
+    [
+     "P004",
+     "Le bilan de mes sous : combien j'ai encaissé en payouts, combien j'ai dépensé en challenges et si je suis rentable, avec des boutons Dépense, Payout, Importer et Bilan."
+    ],
+    [
+     "P009",
+     "Mes dépenses (achats de comptes) et mes payouts, le bilan (combien j'ai investi, encaissé, si je suis rentable), les chiffres par prop firm et un journal où chaque achat est une ligne que je peux modifier."
+    ],
+    [
+     "P011",
+     "Mes entrées et sorties d'argent : payouts reçus, dépenses en challenges, bilan net et combien j'encaisse pour 1 $ investi."
+    ],
+    [
+     "P012",
+     "Mon bilan d'argent à la place de mon Excel : ce que j'ai dépensé en comptes, ce que j'ai reçu en payouts, le net, le rendement par dollar dépensé, le détail par prop firm et un journal de toutes les lignes, avec import, ajout de dépense ou de payout."
+    ]
+   ]
+  },
+  {
+   "id": "mois",
+   "nom": "Mois par mois",
+   "visiteurs": 2,
+   "spontanes": 0,
+   "ecrans": 5,
+   "sans_effet": 0,
+   "avis": 2,
+   "clarte": 4,
+   "utilite": 4.5,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 2,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 1,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P002",
+     "La page s'appelle « Comptabilité » alors que j'ai cliqué sur « Mois par mois », et il y a aussi une entrée « Comptabilité » dans le menu : je ne vois pas la différence. « Part des firmes ≈ $122 », « 5 % du demandé », « 1 à préciser » : je n'ai pas compris ces cartes."
+    ],
+    [
+     "P005",
+     "« Part des firmes ≈ 122 $ », « Réussite » avec « 1 à préciser », le badge « ×4,8 » sur Apex. La page s'appelle « Comptabilité » alors que le menu a aussi une entrée Comptabilité à part."
+    ]
+   ],
+   "manque": [
+    [
+     "P002",
+     "Sur le premier écran je n'ai vu que des totaux, pas les lignes de dépenses et de payouts : j'aimerais les voir juste sous le bilan pour vérifier chaque dollar (je n'ai pas fait défiler plus bas)."
+    ],
+    [
+     "P005",
+     "Je n'ai pas vu de distinction achat / reset / activation dans les dépenses ; sinon c'est la compta propre que je cherchais."
+    ]
+   ],
+   "comprend": [
+    [
+     "P002",
+     "La compta du mois : payouts encaissés, dépenses (achats de comptes), bilan net et « pour 1 $ investi », avec un bandeau qui me prévient quand des comptes n'ont pas de ligne d'achat, et des boutons pour importer, ajouter une dépense ou un payout."
+    ],
+    [
+     "P005",
+     "La comptabilité du mois : ce que j'ai encaissé en payouts, ce que j'ai dépensé en comptes, le net (+1 979 $ en octobre), le détail par prop firm, un journal des dépenses et des payouts avec export CSV, et des boutons pour ajouter une dépense ou un payout."
+    ]
+   ]
+  },
+  {
+   "id": "coffre",
+   "nom": "Coffre-fort",
+   "visiteurs": 1,
+   "spontanes": 0,
+   "ecrans": 3,
+   "sans_effet": 0,
+   "avis": 1,
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 1,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 0,
+   "perdu": [
+    [
+     "P004",
+     "« Justifiés 0/7 », « preuves à ranger », « Part retenue », « Les compartiments » ; le grand cadran rond avec les mois est joli mais je ne sais pas ce qu'il m'apprend ; le menu affiche 0 à côté de Coffre-fort alors que la page parle de 7 preuves à ranger."
+    ]
+   ],
+   "manque": [
+    [
+     "P004",
+     "Que mes justificatifs ne restent pas « gardés sur cet appareil » : je regarde tout sur mon téléphone."
+    ]
+   ],
+   "comprend": [
+    [
+     "P004",
+     "Un coffre où sont rangés mes payouts, mois par mois et prop firm par prop firm, avec un certificat par payout à partager et un endroit pour garder les preuves de virement."
+    ]
+   ]
+  },
+  {
+   "id": "comparateur",
+   "nom": "Comparateur",
+   "visiteurs": 8,
+   "spontanes": 0,
+   "ecrans": 62,
+   "sans_effet": 1,
+   "avis": 8,
+   "clarte": 3.88,
+   "utilite": 4,
+   "frequence": {
+    "jour": 0,
+    "semaine": 1,
+    "mois": 7,
+    "jamais": 0
+   },
+   "regulier": 12,
+   "top3": 1,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P001",
+     "La carte « Le moins cher » ignore le filtre 50K ; Apex affiche 24,90 $ alors que le total est 83,90 $ ; la note sur 10 sans explication sur les cartes."
+    ],
+    [
+     "P003",
+     "« Classés par prix » ne dit pas que l'activation est comptée : l'Apex 50K à $24.90 est 6e ; le bandeau « Le moins cher $50.30 » est un 25K même quand je filtre 50K ; « Objectif 1,5× le drawdown » et la note sur 10 ne sont pas expliqués sur la carte."
+    ],
+    [
+     "P005",
+     "« J-1 » sur la bannière Bulenox, le petit rond avec un chiffre (8, 4) sur chaque offre, les chiffres sur « Petit budget », « Les mieux notés », « Sans constance », « Pour débuter ». La tuile « Le moins cher » ne suit pas le filtre de taille."
+    ],
+    [
+     "P007",
+     "« Classés par prix » alors que l'Apex à 24,90 $ est 6e derrière un 69,99 $ ; le bandeau « Le moins cher » ne suit pas mon filtre 50K ; « Sans constance », « Petit budget » (à partir de combien ?), « Pour débuter », « Affiner », EOD, DLL, INTRADAY ; le chiffre dans le rond vert ou rouge (8, 4) ; pas sûr que le gros prix soit déjà avec le code."
+    ],
+    [
+     "P008",
+     "« Constance », « EOD / INTRADAY / TRAIL », « Activation » et « Total tout compris », « Flex (DLL) », « Objectif 1,3× le drawdown » ; la note sur 10 (8, 4...) sans qu'on dise ce qu'elle mesure ; « Mis à jour le 10 octobre » alors qu'on est le 14."
+    ],
+    [
+     "P010",
+     "La carte « Le moins cher » en haut est un 25K, on peut la prendre pour le 50K ; « Note Minotor 8/10 » : calculée comment ?"
+    ],
+    [
+     "P011",
+     "EOD, TRAIL, DLL, activation, constance, « Objectif 1,3× le drawdown », et d'où vient la note sur 10. Le raccourci « Pour débuter » est une bonne idée mais il est écrit en sigles (EOD, sans constance ni activation)."
+    ],
+    [
+     "P012",
+     "Le classement « Prix croissant » ne suit pas les prix affichés : Funded Next à $69.99 est n°1 alors qu'Apex Intraday 50K à $24.90 est n°6 ; « Le moins cher $50.30 » en haut reste sur du 25K quand je filtre sur 50K ; « Constance », « Sans constance », « Petit budget », « Pour débuter » et les ronds de note (8, 4) sans explication."
+    ]
+   ],
+   "manque": [
+    [
+     "P001",
+     "La date de fin de promo sur chaque offre (je n’ai vu que « J-1 Bulenox » en haut)."
+    ],
+    [
+     "P003",
+     "La date de fin de chaque promo sur la carte (je ne la vois que pour Bulenox, en bandeau J-1), et des prix plus frais : « mis à jour le 10 octobre » alors qu'on est le 14, pour une décision d'achat ça m'inquiète."
+    ],
+    [
+     "P005",
+     "Écrire clairement « prix avec code » et la fraîcheur des prix (la mise à jour affichée date du 10 octobre, on est le 14)."
+    ],
+    [
+     "P007",
+     "Un vrai tri par prix après promo, que « Le moins cher » suive la taille choisie, et la date de fin de promo sur chaque carte (je n'ai vu que « J-1 Bulenox » en haut)."
+    ],
+    [
+     "P008",
+     "Une explication simple de EOD / intraday / activation ; savoir si le code promo marche encore aujourd'hui."
+    ],
+    [
+     "P010",
+     "Le prix « avec code promo » et le code directement sur la carte (j'ai dû ouvrir la fiche pour voir FNFLEX) ; la date de fin de promo sur chaque offre (je n'ai vu qu'un bandeau pour Bulenox)."
+    ],
+    [
+     "P011",
+     "Une explication des sigles au survol, et un filtre « le plus simple à valider » pour un débutant."
+    ],
+    [
+     "P012",
+     "Un prix tout compris (évaluation + activation + code appliqué) affiché sur chaque carte, un tri explicite par prix de l'évaluation, et la date de fin de chaque promo sur la carte (je n'ai vu que « J-1 Bulenox » en haut)."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "Le comparateur des challenges de 12 prop firms : prix avec code promo, objectif, drawdown, activation, note Minotor ; filtre par taille et tri par prix."
+    ],
+    [
+     "P003",
+     "Un catalogue de 185 comptes d'évaluation chez 12 prop firms, avec le prix après code promo, le code, l'objectif, le drawdown, l'activation et une note Minotor, qu'on filtre par taille et qu'on classe par prix pour choisir où acheter son prochain challenge."
+    ],
+    [
+     "P005",
+     "Un comparateur de comptes d'évaluation de 12 prop firms (185 offres) avec prix barré, remise, code promo à copier, règles (objectif, drawdown, DLL, constance, scalping) et lien vers le site officiel. On filtre par taille et c'est classé par prix."
+    ],
+    [
+     "P007",
+     "Un comparateur des challenges de toutes les prop firms : prix, promos et codes, règles principales, pour choisir où acheter mon prochain compte."
+    ],
+    [
+     "P008",
+     "Un comparateur des challenges de 12 prop firms avec prix, remises et codes promo ; je filtre par taille (50K), c'est classé par prix, avec le code à copier et un « total tout compris »."
+    ],
+    [
+     "P010",
+     "Un classement des 185 comptes d'évaluation de 12 prop firms, filtrable par taille, avec le prix après remise, le code promo, l'objectif, le drawdown, l'activation et une note Minotor."
+    ],
+    [
+     "P011",
+     "Une liste de 185 challenges de 12 prop firms, avec prix, objectif, drawdown, remises et codes promo, pour choisir le moins cher ou le mieux noté."
+    ],
+    [
+     "P012",
+     "Un comparateur des comptes d'évaluation et financés de 12 prop firms avec prix, remise, code promo, objectif, drawdown, activation et règles, pour choisir où acheter mon prochain challenge au meilleur prix."
+    ]
+   ]
+  },
+  {
+   "id": "cycles",
+   "nom": "Cycles",
+   "visiteurs": 2,
+   "spontanes": 0,
+   "ecrans": 7,
+   "sans_effet": 0,
+   "avis": 2,
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 2,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P002",
+     "Le titre « Cycles » ne dit rien, il faut lire la phrase en dessous. « Cagnotte », « tranche », « grand livre », « tarif de pack », « À privilégier ». « ×95 comptes » pour Apex alors que le plan s'arrête à 24 comptes au total. « 0 validé sur 1 terminé » pour Top Step et « 0 validé sur 0 terminé » pour TPT à côté de payouts reçus : ça ne colle pas."
+    ],
+    [
+     "P010",
+     "Le nom « Cycles » ne dit rien (je pensais à des cycles de trading) ; « cagnotte », « grand livre », « tranche », « réserve », « tarif de pack » ; le chiffre « ×95 comptes » chez Apex me paraît irréaliste."
+    ]
+   ],
+   "manque": [
+    [
+     "P002",
+     "Un lien vers la règle officielle de chaque firme à côté des plafonds de comptes (le texte dit seulement « vérifie la règle de chaque firme »)."
+    ],
+    [
+     "P010",
+     "Une phrase simple tout en haut, du genre « avec ta cagnotte, achète ça maintenant », sans devoir lire tout le plan."
+    ]
+   ],
+   "comprend": [
+    [
+     "P002",
+     "Un planificateur de réinvestissement : quelle part de chaque payout je remets dans de nouveaux comptes (la « cagnotte »), puis un plan d'achats par tranches chez Lucid, Apex, TPT avec les prix du comparateur et mes résultats par firme."
+    ],
+    [
+     "P010",
+     "Un planificateur pour réinvestir une part de mes payouts (la « cagnotte ») dans de nouveaux challenges, par vagues d'achats, avec les prix du comparateur et un plan proposé firme par firme."
+    ]
+   ]
+  },
+  {
+   "id": "dico",
+   "nom": "Dictionnaire",
+   "visiteurs": 1,
+   "spontanes": 0,
+   "ecrans": 6,
+   "sans_effet": 0,
+   "avis": 1,
+   "clarte": 4,
+   "utilite": 2,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 1,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P006",
+     "Rien de bloquant ; « Sus 2 fois de suite » sous « Termes appris » ; sur téléphone le champ de recherche et les résultats sont coupés (« Dra… »)."
+    ]
+   ],
+   "manque": [
+    [
+     "P006",
+     "Je connais déjà ces mots ; je n'ai pas vu de fiche propre à une firme (règles Tradeify, TPT, Funded Next)."
+    ]
+   ],
+   "comprend": [
+    [
+     "P006",
+     "Un lexique de 264 termes des prop firms, des futures et du marché, avec une fiche par mot, des cartes mémoire et un quiz."
+    ]
+   ]
+  },
+  {
+   "id": "communaute",
+   "nom": "Communauté",
+   "visiteurs": 2,
+   "spontanes": 0,
+   "ecrans": 7,
+   "sans_effet": 0,
+   "avis": 2,
+   "clarte": 4,
+   "utilite": 2,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 2,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 2,
+   "perdu": [
+    [
+     "P002",
+     "« Respect » (« 0 respect » dans « Ta semaine » : j'imagine l'équivalent d'un like). « Comparer les séances ». Les séances partagées affichent 09:30 → 11:15 sans dire en quelle heure, alors que moi je trade à 15:30."
+    ],
+    [
+     "P011",
+     "« Respect » (je devine que c'est un like), « Story avec résultats », « Le moral du jour »."
+    ]
+   ],
+   "manque": [
+    [
+     "P002",
+     "Savoir avant de publier qui peut voir ma séance (je ne l'ai pas vu à l'écran). Un filtre « jours d'annonces » : le seul post utile pour moi était celui de LeaScalp sur le CPI."
+    ],
+    [
+     "P011",
+     "Savoir si les résultats affichés sont vérifiés, et pouvoir ne voir que des traders de mon niveau (je n'ai jamais été financé, le classement aux payouts ne me parle pas)."
+    ]
+   ],
+   "comprend": [
+    [
+     "P002",
+     "Un réseau social de traders : un fil de posts avec des séances partagées (courbe, net, nombre de trades), un classement des payouts du mois, des traders à suivre, « Respect » et commentaires. Je peux publier ma propre séance."
+    ],
+    [
+     "P011",
+     "Un réseau social de traders : on y voit des séances partagées, un classement aux payouts, et on peut comparer sa journée à celle des autres."
+    ]
+   ]
+  },
+  {
+   "id": "profil",
+   "nom": "Mon profil",
+   "visiteurs": 1,
+   "spontanes": 1,
+   "ecrans": 3,
+   "sans_effet": 0,
+   "avis": 1,
+   "clarte": 4,
+   "utilite": 2,
+   "frequence": {
+    "jour": 0,
+    "semaine": 0,
+    "mois": 1,
+    "jamais": 0
+   },
+   "regulier": 0,
+   "top3": 0,
+   "moins_utile": 1,
+   "perdu": [
+    [
+     "P012",
+     "« Profil public » : public pour qui, et qu'est-ce qui est visible ? Je n'ai trouvé aucune page qui explique ce qui est partagé ou protégé."
+    ]
+   ],
+   "manque": [
+    [
+     "P012",
+     "Tout ce qui rassure sur la sécurité : double authentification, où sont hébergées mes données, comment elles sont protégées, exporter ou supprimer mes données. Je n'ai vu que le changement de mot de passe (6 caractères minimum)."
+    ]
+   ],
+   "comprend": [
+    [
+     "P012",
+     "Mes infos de compte, mon mot de passe, mon adresse e-mail et quelques préférences (fuseau horaire Tradovate, animations, notifications d'annonces économiques, visite guidée)."
+    ]
+   ]
+  },
+  {
+   "id": "palette",
+   "nom": "Recherche (⌘K)",
+   "visiteurs": 2,
+   "spontanes": 1,
+   "ecrans": 8,
+   "sans_effet": 0,
+   "avis": 2,
+   "clarte": 5,
+   "utilite": 4,
+   "frequence": {
+    "jour": 1,
+    "semaine": 1,
+    "mois": 0,
+    "jamais": 0
+   },
+   "regulier": 100,
+   "top3": 0,
+   "moins_utile": 0,
+   "perdu": [],
+   "manque": [
+    [
+     "P012",
+     "Je n'y ai vu que des pages et des comptes, pas d'actions comme « saisir une séance » ou « ajouter une dépense »."
+    ]
+   ],
+   "comprend": [
+    [
+     "P001",
+     "La recherche : on tape une section ou une action (« Ajouter un compte ») et on y saute directement."
+    ],
+    [
+     "P012",
+     "La recherche du haut : on tape un nom (une section ou un de mes comptes) et on y va directement."
+    ]
+   ]
+  }
+ ],
+ "taches": [
+  {
+   "id": "T1",
+   "nom": "Ajouter un compte",
+   "n": 7,
+   "ok": 5,
+   "partiel": 1,
+   "rate": 1,
+   "gestes": 12,
+   "facile": 2.71,
+   "essais": [
+    {
+     "testeur": "P001",
+     "segment": "Trader financé expérimenté",
+     "appareil": "ordinateur",
+     "ok": false,
+     "gestes": 12,
+     "duree": 110397,
+     "reponse": "abandon : au bout de 12 gestes j’étais à la dernière étape (4/4) sans avoir pu cliquer sur « Créer le compte ». Le formulaire (Challenge, Apex, Intraday, 50K, 4 étapes) était clair mais long : « Funded » est coché par défaut, je ne savais pas quelle formule correspond à mon achat à 167 $, et il prér",
+     "detail": "aucun compte créé",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "palette",
+      "ajout"
+     ],
+     "facile": 2,
+     "commentaire": "Ce qui m’a aidée : la recherche « Ajouter un compte » (je ne pouvais plus remonter le menu de gauche) et le formulaire pré-rempli (objectif, drawdown, contrats). Ce qui m’a bloquée : 4 étapes et 2 listes à ouvrir, donc 12 gestes sans pouvoir cliquer sur « Créer le compte » ; « Funded » est coché par défaut alors que j’achète un challenge ; je ne sais pas quelle formule (Intraday, EOD, sans activation) correspond à mes 167 $ ; et le prix proposé, 24,90 $ avec un code, n’est pas ce que j’ai payé, sans champ pour le corriger."
+    },
+    {
+     "testeur": "P002",
+     "segment": "Scalpeur des annonces",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 15,
+     "duree": 173420,
+     "reponse": "Challenges > Ajouter un compte : Challenge, Apex Trader Funding, formule Intraday, 50K, créé (nom auto « Apex Trader Funding 50K ») ; mais l'assistant proposait l'achat à 24,90 $ (code SAVENOW) sans champ pour mes 167 $, j'ai donc désactivé l'ajout automatique à la comptabilité : mes 167 $ ne sont p",
+     "detail": "comptes créés : Apex Trader Funding 50K (Apex Trader Funding, 50000, challenge)",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "challenges",
+      "ajout",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "J'ai trouvé « Ajouter un compte » dans Challenges et l'assistant en 4 étapes est bien guidé (firme, formule, taille, règles préremplies) : compte créé. Mais je n'ai trouvé nulle part où mettre mes 167 $ : il propose 24,90 $ « avec le code SAVENOW », je ne savais pas quelle formule (Intraday, EOD, Sans Activation) correspond à mon achat, j'ai donc coupé l'ajout automatique à la compta et mes 167 $ ne sont pas enregistrés. Les règles préremplies (drawdown 2 000 $, 6 minis) ne sont pas non plus celles de mes autres Apex 50K vues dans le Mode Trading (2 500 $, 4 contrats)."
+    },
+    {
+     "testeur": "P004",
+     "segment": "Trader à temps partiel",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 12,
+     "duree": 122744,
+     "reponse": "Challenges > Ajouter un compte : assistant en 4 étapes (Apex Trader Funding, formule Intraday, 50K), compte créé et visible parmi mes challenges. Mais le prix prérempli est 24,90 $ (code SAVENOW), pas mes 167 $, et je n'ai trouvé aucun champ pour le changer : Minotor a enregistré 24,90 $ dans ma com",
+     "detail": "comptes créés : Apex Trader Funding 50K (Apex Trader Funding, 50000, challenge)",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "challenges",
+      "ajout",
+      "compta"
+     ],
+     "facile": 3,
+     "commentaire": "Aidé : le bouton « Ajouter un compte » bien visible dans Challenges et un assistant en 4 étapes qui préremplit les règles Apex (objectif 3 000 $, drawdown 2 000 $, 6 minis). Bloqué : aucun champ pour mon prix, Minotor a mis 24,90 $ (code SAVENOW) au lieu de mes 167 $ et l'a ajouté à ma compta (le net est passé de 9 244 $ à 9 219 $) ; j'ai dû deviner la « formule » (Intraday ou EOD ?) et la dernière étape est en anglais."
+    },
+    {
+     "testeur": "P006",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": "partiel",
+     "gestes": 12,
+     "duree": 198618,
+     "reponse": "abandon : j'ai créé un challenge 50K via « Ajouter un compte » (4 étapes) mais je n'ai pas réussi à ouvrir la liste des prop firms pour choisir Apex, et aucune étape ne demande les 167 $ ; il apparaît comme « Compte 50K » sans logo, pas comme mon Apex 50K",
+     "detail": "comptes créés : Compte 50K (—, 50000, challenge)",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "challenges",
+      "ajout"
+     ],
+     "facile": 2,
+     "commentaire": "Le bouton « Ajouter un compte » se trouve facilement dans Challenges, mais pas sur l'accueil. Ensuite je n'ai pas réussi à ouvrir la liste des prop firms pour choisir Apex (elle est demandée deux fois, aux étapes 1 et 2), aucune étape ne demande les 167 $, et le compte s'est créé en « Compte 50K » avec un « ? » à la place du logo. « Rules of engagement » est en anglais, et il propose 2 000 $ de drawdown alors que c'est 2 500 $ chez Apex 50K."
+    },
+    {
+     "testeur": "P008",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 15,
+     "duree": 156717,
+     "reponse": "Compte ajouté : Apex 50K nommé Apex 50K #4 (Challenges > Ajouter un compte, 4 étapes, formule Intraday choisie au hasard car je ne connais pas EOD). Mais je n'ai pas pu saisir mes 167 $ : l'assistant proposait l'achat à 24,90 $ (code promo SAVENOW) sans champ pour mon vrai prix, donc j'ai décoché l'",
+     "detail": "comptes créés : Apex 50K #4 (Apex Trader Funding, 50000, challenge)",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "challenges",
+      "ajout",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "Le bouton « Ajouter un compte » est clair, mais seulement dans Challenges (pas sur l'accueil), et l'assistant en 4 étapes remplit tout seul objectif, drawdown et contrats max : très bien, le compte « Apex 50K #4 » est apparu dans ma liste. Ce qui m'a bloqué : « Formule d'évaluation » (Intraday, EOD, Sans Activation) que je ne connais pas, et surtout mon prix : l'assistant propose d'ajouter l'achat à 24,90 $ (code promo) alors que j'ai payé 167 $, sans champ pour le changer. J'ai décoché l'achat puis j'ai cherché où mettre mes 167 $ (menu ⋯, fiche du compte) sans le trouver dans mes 15 gestes (je n'ai pas eu le temps d'ouvrir l'onglet Réglages)."
+    },
+    {
+     "testeur": "P009",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 16,
+     "duree": 177998,
+     "reponse": "Challenges > Ajouter un compte (4 étapes) : Challenge Apex Trader Funding, formule Intraday (choisie au hasard, je ne sais pas ce que c'est), 50K, compte créé et visible. Mais l'appli a mis l'achat à 24,90 $ (code promo) au lieu de mes 167 $ : j'ai tapé 167 sur la ligne dans Comptabilité > Journal, ",
+     "detail": "comptes créés : Apex Trader Funding 50K (Apex Trader Funding, 50000, challenge)",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "challenges",
+      "ajout",
+      "compta"
+     ],
+     "facile": 3,
+     "commentaire": "Facile à trouver (Challenges > « Ajouter un compte », 4 étapes pré-remplies) et le compte apparaît tout de suite. Mais je ne savais pas quelle « Formule d'évaluation » choisir (Intraday, EOD, Sans Activation...), j'ai pris Intraday au hasard. L'appli a noté l'achat à 24,90 $ (code promo) au lieu de mes 167 $ sans me laisser taper le vrai prix : j'ai dû aller dans Comptabilité > Journal, en défilant, retaper 167 dans la ligne. Ça s'est bien enregistré tout seul (je l'ai revu ensuite dans le calendrier : achat -167 $) mais ça m'a pris mes 15 gestes. La dernière étape est en anglais (« Rules of engagement », « Clip size »)."
+    },
+    {
+     "testeur": "P011",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 12,
+     "duree": 124820,
+     "reponse": "Challenges > Ajouter un compte : Challenge, Apex Trader Funding, formule « Intraday » (j'ai deviné), 50K, puis Suivant ×3 et Créer le compte : « Apex Trader Funding 50K » est ajouté (solde 50 000 $), mais l'achat est compté 24,90 $ (prix du comparateur) au lieu de mes 167 $ et je n'ai pas trouvé où ",
+     "detail": "comptes créés : Apex Trader Funding 50K (Apex Trader Funding, 50000, challenge)",
+     "attendu": "un challenge Apex 50K de plus",
+     "sections": [
+      "accueil",
+      "challenges",
+      "ajout",
+      "compta"
+     ],
+     "facile": 3,
+     "commentaire": "« Ajouter un compte » se trouve vite dans Challenges et l'assistant en 4 étapes est clair, avec des valeurs préremplies. Mais je ne sais pas quelle « formule d'évaluation » j'ai achetée (Intraday, EOD…), j'ai deviné Intraday. Et le dernier écran compte l'achat à 24,90 $ au lieu de mes 167 $, sans champ pour le changer."
+    }
+   ]
+  },
+  {
+   "id": "T2",
+   "nom": "Le gain du mois",
+   "n": 7,
+   "ok": 7,
+   "partiel": 0,
+   "rate": 0,
+   "gestes": 1,
+   "facile": 4.57,
+   "essais": [
+    {
+     "testeur": "P002",
+     "segment": "Scalpeur des annonces",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 2,
+     "duree": 28336,
+     "reponse": "$1,979",
+     "detail": "réponse : $1,979",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil",
+      "mois"
+     ],
+     "facile": 4,
+     "commentaire": "J'ai cliqué sur l'onglet « Ce mois » de l'accueil : « Bénéfice net · octobre 2026 » affiche $1,979 (2 300 $ de payouts − 321 $ de dépenses), et « Mois par mois » donne le même chiffre. Ce qui m'a aidée : la soustraction est écrite sous le gros chiffre. Ce qui m'a gênée : l'accueil s'ouvre sur « Depuis le début » ($9,244), et un bandeau signale que 2 comptes n'ont pas de ligne d'achat, donc ce net est peut-être un peu trop beau."
+    },
+    {
+     "testeur": "P003",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 1,
+     "duree": 11317,
+     "reponse": "$1,979 (bénéfice net octobre 2026 : $2,300 de payouts moins $321 de dépenses)",
+     "detail": "réponse : $1,979 (bénéfice net octobre 2026 : $2,300 de payouts moins $321 de dépenses)",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil"
+     ],
+     "facile": 4,
+     "commentaire": "Sur l'accueil, l'onglet « Ce mois » donne directement « Bénéfice net · octobre 2026 : $1,979.00 » avec $2,300 de payouts et $321 de dépenses, et le bloc calendrier plus bas dit la même chose (« Argent réel +$1,979 »), donc je suis confiant. Piège : l'onglet ouvert par défaut est « Depuis le début », donc le gros chiffre du haut ($9,244) n'est pas celui du mois si on ne voit pas les onglets ; et il y a plusieurs noms pour du net (Net réel, Bénéfice net, Argent réel, Bilan net)."
+    },
+    {
+     "testeur": "P005",
+     "segment": "Trader financé expérimenté",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 1,
+     "duree": 10823,
+     "reponse": "1 979 $ en octobre (2 300 $ de payouts reçus moins 321 $ de dépenses), même chiffre sur l'accueil onglet Ce mois, dans Mois par mois et dans le Calendrier",
+     "detail": "réponse : 1 979 $ en octobre (2 300 $ de payouts reçus moins 321 $ de dépenses), même chiffre sur l'accueil onglet Ce mois, dans M",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil"
+     ],
+     "facile": 5,
+     "commentaire": "Accueil, onglet « Ce mois » : 1 979 $ (2 300 $ de payouts moins 321 $ de dépenses). Le même chiffre apparaît dans Mois par mois (« Bilan net ») et dans le Calendrier (« Argent réel »), ça rassure. Seuls bémols : l'accueil s'ouvre sur « Depuis le début » (9 244 $), il faut penser à cliquer sur Ce mois, et le Calendrier affiche à côté un autre chiffre d'octobre (5 053 $ de P&L de trading)."
+    },
+    {
+     "testeur": "P007",
+     "segment": "Trader à temps partiel",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 1,
+     "duree": 14011,
+     "reponse": "1 979 $ (Bénéfice net d'octobre 2026 sur l'accueil, onglet Ce mois : 2 300 $ de payouts moins 321 $ de dépenses)",
+     "detail": "réponse : 1 979 $ (Bénéfice net d'octobre 2026 sur l'accueil, onglet Ce mois : 2 300 $ de payouts moins 321 $ de dépenses)",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil"
+     ],
+     "facile": 5,
+     "commentaire": "L'accueil a un onglet « Ce mois » : un clic et j'ai « Bénéfice net · octobre 2026 : 1 979 $ » avec juste dessous payouts 2 300 $ et dépenses 321 $, c'est exactement ma question. Seul bémol : l'onglet choisi à l'ouverture est « Depuis le début » (9 244 $), il faut penser à changer."
+    },
+    {
+     "testeur": "P009",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 1,
+     "duree": 13428,
+     "reponse": "$1,979.00",
+     "detail": "réponse : $1,979.00",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil"
+     ],
+     "facile": 4,
+     "commentaire": "L'onglet « Ce mois » en haut de l'accueil donne exactement ma réponse : « Bénéfice net · octobre 2026 $1,979.00 », avec 2 300 $ de payouts et 321 $ de dépenses juste dessous. Le piège : l'accueil s'ouvre sur « Depuis le début » (9 244 $) et la bande du haut « Net réel 9 244 $ » est aussi le total depuis le début, on peut prendre le mauvais chiffre."
+    },
+    {
+     "testeur": "P010",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 1,
+     "duree": 18292,
+     "reponse": "$1,979 : bénéfice net octobre 2026 (payouts reçus $2,300 moins dépenses $321), onglet Ce mois de l accueil",
+     "detail": "réponse : $1,979 : bénéfice net octobre 2026 (payouts reçus $2,300 moins dépenses $321), onglet Ce mois de l accueil",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil"
+     ],
+     "facile": 5,
+     "commentaire": "Un clic sur l'onglet « Ce mois » en haut de l'accueil : $1,979, avec $2,300 de payouts et $321 de dépenses écrits juste dessous, donc je vois d'où vient le chiffre. Seul piège : l'accueil s'ouvre sur « Depuis le début » ($9,244), et plus bas il y a aussi $5,053 de P&L de trading et « Argent réel » $1,979 pour le même mois ; un pressé peut se tromper."
+    },
+    {
+     "testeur": "P012",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 1,
+     "duree": 12119,
+     "reponse": "1 979 $ : Minotor affiche « Bénéfice net · octobre 2026 : $1,979.00 » sur l'accueil, onglet Ce mois (payouts 2 300 $ moins dépenses 321 $)",
+     "detail": "réponse : 1 979 $ : Minotor affiche « Bénéfice net · octobre 2026 : $1,979.00 » sur l'accueil, onglet Ce mois (payouts 2 300 $ moi",
+     "attendu": "1979 $ (payouts 2300 − dépenses 321)",
+     "sections": [
+      "accueil"
+     ],
+     "facile": 5,
+     "commentaire": "L'onglet « Ce mois » est juste sous le gros chiffre de l'accueil : j'ai lu « Bénéfice net · octobre 2026 : $1,979.00 » avec payouts $2,300 et dépenses $321 dessous, donc je peux vérifier le calcul. Petit piège : l'accueil s'ouvre sur « Depuis le début » ($9,244) et le bandeau du haut affiche toujours « Net réel $9,244 », on peut prendre le mauvais chiffre ; la Comptabilité n'a pas de filtre « Ce mois »."
+    }
+   ]
+  },
+  {
+   "id": "T3",
+   "nom": "Les conditions du jour",
+   "n": 7,
+   "ok": 7,
+   "partiel": 0,
+   "rate": 0,
+   "gestes": 4,
+   "facile": 3,
+   "essais": [
+    {
+     "testeur": "P001",
+     "segment": "Trader financé expérimenté",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 7,
+     "duree": 81145,
+     "reponse": "Prudence (15/20, demi-taille) ; sur Topstep 50K : 1 micro (base 2 × 0,5). Mais la ligne Topstep affiche « feu vert » alors que le titre dit Prudence, et Mode Trading donne « taille max 5 contrats » pour ce compte : ce n’est pas évident de savoir lequel croire.",
+     "detail": "réponse : Prudence (15/20, demi-taille) ; sur Topstep 50K : 1 micro (base 2 × 0,5). Mais la ligne Topstep affiche « feu vert » alors que le titre dit ",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "palette",
+      "equation"
+     ],
+     "facile": 3,
+     "commentaire": "J’ai fini par trouver : Prudence 15/20, demi-taille, 1 micro sur le Topstep 50K (le détail « base 2 × 0,5 » m’a aidée). Ce qui bloque : le titre dit Prudence mais la ligne Topstep dit « feu vert », Mode Trading annonce 5 contrats max pour le même compte, et « branche de l’arbre / attends T2 » ne me dit rien. Je ne sais pas lequel croire."
+    },
+    {
+     "testeur": "P003",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 4,
+     "duree": 63288,
+     "reponse": "Prudence (15/20, demi-taille) ; 1 micro (MNQ) max sur Topstep 50K (conseil 1 micro, base 2 de ma discipline) ; la ligne Topstep affiche pourtant « feu vert » 15:30→17:30",
+     "detail": "réponse : Prudence (15/20, demi-taille) ; 1 micro (MNQ) max sur Topstep 50K (conseil 1 micro, base 2 de ma discipline) ; la ligne Topstep affiche pour",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "equation"
+     ],
+     "facile": 3,
+     "commentaire": "Je suis allé à « Équation du risque » parce que c'est dans « Ma journée » : « Prudence 15/20 » saute aux yeux, mais le nombre de contrats est caché plus bas, il faut déplier « compte par compte » pour voir que Topstep 50K = 1 micro. Ça se contredit : d'après l'échelle 15 devrait être « Feu vert » (un encadré rouge explique que la journée seule est en prudence), et la ligne Topstep affiche « feu vert » alors que le titre dit Prudence. Et beaucoup de jargon (branche, T2, matelas, clip size)."
+    },
+    {
+     "testeur": "P004",
+     "segment": "Trader à temps partiel",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 4,
+     "duree": 60453,
+     "reponse": "Équation du risque : en haut le feu du jour est Prudence (15/20, demi-taille) ; pour Topstep 50K, taille du jour = 1 micro (MNQ) au maximum (base 2 de ma discipline, divisée par deux), branche « attends T2 ». Sa ligne affiche pourtant « feu vert », ce qui me trouble : Prudence ou vert ?",
+     "detail": "réponse : Équation du risque : en haut le feu du jour est Prudence (15/20, demi-taille) ; pour Topstep 50K, taille du jour = 1 micro (MNQ) au maximum ",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "equation"
+     ],
+     "facile": 3,
+     "commentaire": "J'ai pensé à l'Équation du risque seulement parce que Mode Trading m'avait proposé de « poser mon équation » ; le nom seul ne m'aurait rien dit. En haut on lit tout de suite « Prudence, demi-taille » (15/20), mais pour la taille sur Topstep il faut ouvrir « compte par compte » puis « Tes comptes » (1 micro) ; la ligne Topstep affiche « feu vert » alors que le titre dit Prudence, et c'est plein de jargon (clip size, branche, T2)."
+    },
+    {
+     "testeur": "P006",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 11,
+     "duree": 106157,
+     "reponse": "Prudence (15 sur 20, demi-taille) et 1 micro MNQ au maximum sur le Topstep 50K (base 2 de ma discipline, divisée par deux)",
+     "detail": "réponse : Prudence (15 sur 20, demi-taille) et 1 micro MNQ au maximum sur le Topstep 50K (base 2 de ma discipline, divisée par deux)",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "trading"
+     ],
+     "facile": 2,
+     "commentaire": "Pas de feu sur l'accueil : je suis passée par Mode Trading puis « Poser mon équation » (une dizaine de gestes). Le verdict est net en haut (« Prudence 15/20, demi-taille »), mais 15/20 est dans la case « Feu vert 15 et plus » alors que c'est Prudence (une phrase rouge explique le plafond, mais on se perd), et le nombre de contrats est beaucoup plus bas dans la fenêtre : défiler ne la bougeait pas, j'ai dû passer par les pastilles du haut pour trouver « Clip size » (1 micro pour le Topstep 50K, base 2 de ma discipline)."
+    },
+    {
+     "testeur": "P008",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 4,
+     "duree": 57718,
+     "reponse": "PRUDENCE (15/20, demi-taille) et 1 micro (MNQ) au maximum sur Topstep 50K (section Tes comptes > Clip size). Petite confusion : la ligne de Topstep dit aussi 'feu vert 15:30 → 17:30' alors que le titre dit Prudence, et je ne comprends pas 'Attends T2'.",
+     "detail": "réponse : PRUDENCE (15/20, demi-taille) et 1 micro (MNQ) au maximum sur Topstep 50K (section Tes comptes > Clip size). Petite confusion : la ligne de ",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "equation"
+     ],
+     "facile": 3,
+     "commentaire": "En ouvrant l'Équation du risque, « Prudence » en gros et « demi-taille » m'ont tout de suite parlé, et le « 1 micro » pour Topstep 50K se trouve dans « Tes comptes > Clip size » (ou « compte par compte »). Ce qui m'a gêné : il a fallu défiler et chercher pour trouver le nombre de contrats ; l'échelle dit « Feu vert : 15 et plus » alors que mon score est 15/20 et affiché Prudence ; la ligne Topstep dit « feu vert 15:30 → 17:30 » ; et « Attends T2 » ne veut rien dire pour moi."
+    },
+    {
+     "testeur": "P010",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 4,
+     "duree": 46404,
+     "reponse": "Prudence (15/20, demi-taille) ; sur le Topstep 50K : 1 micro MNQ (base 2 de ma discipline x 0,50)",
+     "detail": "réponse : Prudence (15/20, demi-taille) ; sur le Topstep 50K : 1 micro MNQ (base 2 de ma discipline x 0,50)",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "equation"
+     ],
+     "facile": 4,
+     "commentaire": "Le feu saute aux yeux dès l'ouverture : « Prudence 15/20, demi-taille ». Pour les contrats j'ai dû remonter le menu, ouvrir la rubrique « Tes comptes » puis « Détail » : Topstep 50K = 1 micro MNQ (base 2 de ma discipline × 0,50). Ça m'a gêné que ce chiffre ne soit pas sur le premier écran, et que l'écran dise « avant la séance » alors qu'il est 23 h à Paris."
+    },
+    {
+     "testeur": "P011",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 7,
+     "duree": 75081,
+     "reponse": "Feu : Prudence (15/20, « demi-taille ») ; pour le Topstep 50K l'Équation du risque me conseille 1 micro aujourd'hui (base 2 divisée par deux), et dans Mode Trading la firme autorise 5 contrats max : donc 1 micro conseillé, 5 contrats grand maximum.",
+     "detail": "réponse : Feu : Prudence (15/20, « demi-taille ») ; pour le Topstep 50K l'Équation du risque me conseille 1 micro aujourd'hui (base 2 divisée par deux · équation pas ouverte à la fin",
+     "attendu": "feu prudence (15/20)",
+     "sections": [
+      "accueil",
+      "equation",
+      "trading"
+     ],
+     "facile": 3,
+     "commentaire": "Le feu saute aux yeux (Prudence, 15/20, « demi-taille »), mais pour mes contrats j'ai dû descendre dans « Tes comptes » : 1 micro pour le Topstep, sous le mot « clip size » qui ne me parle pas. Mode Trading affiche 5 contrats max pour le même compte : deux chiffres, je ne sais pas lequel suivre. Et l'échelle dit « Feu vert à partir de 15 » alors que mon 15/20 est écrit Prudence."
+    }
+   ]
+  },
+  {
+   "id": "T4",
+   "nom": "Enregistrer sa séance",
+   "n": 7,
+   "ok": 7,
+   "partiel": 0,
+   "rate": 0,
+   "gestes": 11,
+   "facile": 3.29,
+   "essais": [
+    {
+     "testeur": "P002",
+     "segment": "Scalpeur des annonces",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 10,
+     "duree": 99186,
+     "reponse": "Challenges > menu ⋯ du Topstep 50K > Saisir ma séance > importé releve-du-jour.csv : séance du 14 oct. enregistrée (5 trades, +351,50 $ brut, +345,58 $ net après 5,92 $ de frais)",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "challenges",
+      "fiche"
+     ],
+     "facile": 4,
+     "commentaire": "Je suis passée par Challenges, le menu ⋯ de la carte Topstep, puis « Saisir ma séance » : l'import du relevé Tradovate est très clair (brut +351,50 $, frais 5,92 $ calculés d'après le barème Topstep, net +345,58 $, 5 trades, et le graphique de la séance en prime). Ce qui m'a gênée : l'entrée est cachée dans un menu ⋯ au lieu d'un bouton visible, et après l'import le solde du Topstep a bougé de +371 $ (51 516 → 51 887) alors que ma séance fait +345,58 $ : 25 $ d'écart que je n'explique pas. La fiche affiche aussi la date en 10/14/2026 et des heures en PM."
+    },
+    {
+     "testeur": "P004",
+     "segment": "Trader à temps partiel",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 14,
+     "duree": 151672,
+     "reponse": "Cherché longtemps (Mode Trading puis Calendrier, rien pour saisir une séance), trouvé via Challenges > fiche Topstep 50K > Saisir ma séance > Importer le relevé : releve-du-jour.csv, Importer 5 trades. Séance du 14 oct enregistrée à +345,58 $ net (351,50 brut moins 5,92 de frais), pas pile mes 350 $",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "trading",
+      "calendrier",
+      "challenges",
+      "fiche"
+     ],
+     "facile": 2,
+     "commentaire": "Très dur à trouver : j'ai essayé Mode Trading puis le Calendrier (là il n'y a que Dépense et Payout), puis j'ai ouvert mon Topstep depuis Challenges et trouvé « Saisir ma séance ». Là, l'import du relevé est très bien (5 trades lus, frais Topstep calculés, graphique de la séance). Mais la séance est enregistrée à +345,58 $ et pas +350 $, et le solde du compte a pris +371 $ : un écart que je ne comprends pas."
+    },
+    {
+     "testeur": "P005",
+     "segment": "Trader financé expérimenté",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 14,
+     "duree": 106286,
+     "reponse": "Fiche Topstep 50K > Saisir ma séance > importé releve-du-jour.csv : 5 trades, brut +351,50 $, frais 5,92 $, net +345,58 $ enregistré à la date du jour (le solde est passé à 51 887 $)",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "challenges",
+      "fiche"
+     ],
+     "facile": 4,
+     "commentaire": "Fiche Topstep 50K > Saisir ma séance > Importer le relevé > releve-du-jour.csv. L'écran explique bien : 5 trades lus, frais Topstep 5,92 $, brut 351,50 $, net 345,58 $, pas de doublon. Ce qui m'a gêné : aucun message « c'est enregistré », je me suis retrouvé au milieu d'un formulaire de séance et j'ai dû vérifier moi-même ; ma séance était à +350 $ et Minotor a noté +345,58 $ net de frais ; surtout le solde a monté de 371 $ (reste à faire passé de 1 484 à 1 113 $), un écart d'environ 25 $ que je n'ai pas compris, ce qui m'inquiète pour une compta propre."
+    },
+    {
+     "testeur": "P007",
+     "segment": "Trader à temps partiel",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 11,
+     "duree": 98851,
+     "reponse": "Fiche Topstep 50K > Saisir ma séance > Importer le relevé : j'ai choisi releve-du-jour.csv (5 trades lus), vérifié l'aperçu (+351,50 $ brut, -5,92 $ de frais, +345,58 $ net) et cliqué Importer 5 trades. La séance du 14 oct. apparaît (13 séances). Petit doute : le solde du compte a monté de 371 $ (51",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "challenges",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "Le bouton « Saisir ma séance » est bien visible sur la fiche du compte et l'import du CSV a très bien marché (aperçu clair, frais calculés tout seuls). Mais depuis l'accueil il faut passer par le menu (que j'ai dû remonter), Challenges, puis le compte : 11 gestes avec ma vérification. Le net importé est +345,58 $ (pas mes +350 $) et le solde du compte a monté de 371 $ : je n'ai pas compris l'écart. Je n'ai pas essayé « Saisir à la main »."
+    },
+    {
+     "testeur": "P009",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 12,
+     "duree": 140618,
+     "reponse": "Fiche du Topstep 50K > Saisir ma séance > Importer le relevé > releve-du-jour.csv : 5 trades importés, séance du 14 oct. ajoutée à +345,58 $ net (351,50 $ brut moins 5,92 $ de frais calculés par l'appli), donc pas tout à fait mes +350 $ ; le solde du compte a bougé de +371 $ (51 516 -> 51 887), pas ",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "calendrier",
+      "challenges",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "J'ai d'abord cherché dans le Calendrier : le jour d'aujourd'hui dit « Pas de séance ce jour-là » et ne propose que Dépense ou Payout, impasse. Le bon endroit est la page du compte (Challenges > Topstep 50K > « Saisir ma séance »), puis « Importer le relevé » : très clair, avec un aperçu « Ce qui sera écrit » et un clic pour importer les 5 trades. Mais ça donne +345,58 $ (351,50 $ brut moins 5,92 $ de frais calculés par l'appli) et pas mes 350 $, et le solde du compte a bougé de +371 $ (51 516 -> 51 887) alors que ma séance fait +346 $ : je ne comprends pas l'écart."
+    },
+    {
+     "testeur": "P011",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 9,
+     "duree": 113940,
+     "reponse": "Depuis la bande du haut j'ai ouvert Topstep 50K, clic sur « Saisir ma séance », puis « Choisir le fichier » : j'ai importé releve-du-jour.csv et validé « Importer 5 trades » (séance du 14 oct., +351,50 $ brut, −5,92 $ de frais, +345,58 $ net ajoutés, 13 séances maintenant).",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "trading",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "L'import du relevé est super : aperçu clair (5 trades, frais 5,92 $, net +345,58 $) et la séance apparaît aussitôt. Mais rien dans le menu ne dit « séance » : j'ai perdu quelques gestes dans Mode Trading avant de tomber, en cliquant Topstep 50K en haut, sur « Saisir ma séance ». Et le solde du Topstep est passé de 51 516 $ à 51 887 $ (+371 $) pour une séance à +345,58 $ : je n'ai pas compris l'écart."
+    },
+    {
+     "testeur": "P012",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 10,
+     "duree": 109310,
+     "reponse": "Recherche « Topstep » > Topstep 50K actif > « Saisir ma séance » > import de releve-du-jour.csv : 5 trades, brut +351,50 $, frais Topstep -5,92 $ ajoutés tout seuls, net +345,58 $ enregistré au 14 oct. (pas exactement mes +350 $). Le solde du compte est passé de 51 516 $ à 51 887 $, soit +371 $ au l",
+     "detail": "séance du jour sur le Topstep : 345.58 $ · 5 trades importés",
+     "attendu": "une séance aujourd’hui d’environ +350 $ sur le Topstep 50K",
+     "sections": [
+      "accueil",
+      "palette",
+      "fiche"
+     ],
+     "facile": 4,
+     "commentaire": "Pas de bouton « enregistrer ma séance » sur l'accueil : je suis passée par la recherche (Topstep > Topstep 50K actif > « Saisir ma séance »), puis import du CSV. Le guide « Où le trouver sur Tradovate » et l'aperçu (5 trades, frais Topstep −$5.92 calculés tout seuls, net +$345.58) m'ont bien aidée, même si ce n'est pas exactement mes +350 $. Ce qui m'a gênée : le tableau « Séances touchées » est coupé sur téléphone, je n'ai pas vu de message de confirmation, et le solde du compte est passé de $51,516 à $51,887 (+$371 au lieu de +$345.58), un écart que je n'explique pas."
+    }
+   ]
+  },
+  {
+   "id": "T5",
+   "nom": "Le prochain payout",
+   "n": 7,
+   "ok": 7,
+   "partiel": 0,
+   "rate": 0,
+   "gestes": 5,
+   "facile": 3.43,
+   "essais": [
+    {
+     "testeur": "P001",
+     "segment": "Trader financé expérimenté",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 3,
+     "duree": 50047,
+     "reponse": "Non, pas aujourd’hui : retirable 0 $. Il me manque 615 $ pour atteindre le buffer (safety net 103 100 $) ; pour le payout n°3 (2 700 $ max) il faut 5 800 $ de gain dans le compte, soit 3 315 $ de plus (date probable 4 nov.). Le minimum d’une demande est 500 $.",
+     "detail": "réponse : Non, pas aujourd’hui : retirable 0 $. Il me manque 615 $ pour atteindre le buffer (safety net 103 100 $) ; pour le payout n°3 (2 700 $ max) ",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "fiche"
+     ],
+     "facile": 4,
+     "commentaire": "Cliquer sur Apex 100K PA dans le bandeau du haut m’a emmenée droit sur la fiche : retirable 0 $, 615 $ avant le buffer, payout n°3 visé 2 700 $ (3 315 $ restant, date probable 4 nov.), minimum de demande 500 $. Clair, mais trois montants pour une seule question, et je ne vois pas où j’en suis sur les 5 jours qualifiants."
+    },
+    {
+     "testeur": "P003",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 5,
+     "duree": 55325,
+     "reponse": "Non : retirable $0 aujourd'hui, il me manque $615 pour atteindre le buffer (safety net $103,100) avant de pouvoir retirer ; ensuite payout n°3 visé $2,700",
+     "detail": "réponse : Non : retirable $0 aujourd'hui, il me manque $615 pour atteindre le buffer (safety net $103,100) avant de pouvoir retirer ; ensuite payout n",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "finances",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "« Financés » est parlant, la carte Apex 100K PA dit « Buffer dans $615 », la fiche « Retirable $0 » et plus bas « Avant de pouvoir retirer $615 » : donc non, il manque $615 (buffer à $103,100). Mais j'ai dû recouper plusieurs chiffres ($615, $3,315 restants, objectif $5,800, plafond $2,700, minimum $500) et nulle part une phrase du genre « tu ne peux pas demander de payout aujourd'hui » ; je ne sais pas non plus si mes 5 jours qualifiants sont faits."
+    },
+    {
+     "testeur": "P005",
+     "segment": "Trader financé expérimenté",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 9,
+     "duree": 61780,
+     "reponse": "Non : retirable 0 $ aujourd'hui, il me manque 615 $ avant le buffer (solde 102 485 $, cible 103 100 $)",
+     "detail": "réponse : Non : retirable 0 $ aujourd'hui, il me manque 615 $ avant le buffer (solde 102 485 $, cible 103 100 $)",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "finances",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "J'ai trouvé la réponse : non, retirable 0 $ et il me manque 615 $ avant le buffer (solde 102 485 $, cible 103 100 $). Mais il faut passer par Financés, ouvrir la fiche Apex et descendre de deux écrans. La page Financés affiche « Retirable 624 $ » sans dire sur quel compte, alors que l'Apex dit 0 $. Le bouton « Payout sorti » sert seulement à déclarer un payout déjà fait, pas à voir si j'y ai droit, et « Payout n°3 +5 800 $ » sur le parcours m'a fait douter du vrai montant manquant."
+    },
+    {
+     "testeur": "P006",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 6,
+     "duree": 62117,
+     "reponse": "Non, pas aujourd'hui : Retirable 0 $, il me manque 615 $ pour atteindre le buffer de 3 100 $ (safety net 103 100 $, solde 102 485 $) ; ensuite le payout n°3 est plafonné à 2 700 $ (minimum 500 $ par demande)",
+     "detail": "réponse : Non, pas aujourd'hui : Retirable 0 $, il me manque 615 $ pour atteindre le buffer de 3 100 $ (safety net 103 100 $, solde 102 485 $) ; ensui",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "J'ai touché « Apex 100K PA » dans le bandeau du haut et je suis tombée sur le compte : le trio Buffer / Reste 615 $ / Retirable 0 $ juste sous le solde répond vite, et la carte « Retraits » le confirme (615 $ avant le buffer, plafond 2 700 $, minimum 500 $ par demande). Ce qui m'a freinée : la carte « Prochain payout » annonce 3 315 $ restants (objectif 5 800 $), donc deux montants différents pour « combien il me manque », et je ne sais pas si 615 $ suffisent vu le minimum de 500 $. Il faut aussi scroller cinq fois pour tout recouper."
+    },
+    {
+     "testeur": "P008",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 4,
+     "duree": 55368,
+     "reponse": "NON, pas aujourd'hui : Retirable = 0 $, il me manque 615 $ pour atteindre le buffer (103 100 $ de solde, j'en suis à 102 485 $). Attention : le gros cercle de l'onglet Payouts affiche '3 315 $ restant' (objectif du payout n°3 à 5 800 $), ce qui m'a embrouillé entre 615 $ et 3 315 $.",
+     "detail": "réponse : NON, pas aujourd'hui : Retirable = 0 $, il me manque 615 $ pour atteindre le buffer (103 100 $ de solde, j'en suis à 102 485 $). Attention :",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "finances",
+      "fiche"
+     ],
+     "facile": 3,
+     "commentaire": "La carte Apex 100K dans Financés dit « Buffer dans $615 » et la fiche dit « Retirable $0 », donc j'ai compris que c'est non et qu'il me manque 615 $ ; l'onglet Payouts qui détaille la règle m'a aidé. Ce qui m'a bloqué : je ne sais pas ce qu'est un buffer, le gros cercle de cet onglet affiche « $3,315 restant » (un autre chiffre que 615 $) sans dire lequel compte, et je ne sais pas si le minimum de 500 $ par demande s'ajoute aux 615 $."
+    },
+    {
+     "testeur": "P010",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 3,
+     "duree": 31270,
+     "reponse": "Non : retirable $0 sur l Apex 100K PA, il me manque $615 pour atteindre le buffer (solde cible $103,100, actuel $102,485)",
+     "detail": "réponse : Non : retirable $0 sur l Apex 100K PA, il me manque $615 pour atteindre le buffer (solde cible $103,100, actuel $102,485)",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "finances",
+      "fiche"
+     ],
+     "facile": 4,
+     "commentaire": "Financés puis la fiche Apex 100K PA : « Retirable $0 » et « Reste $615 avant le buffer », donc non. Mais en haut de Financés un gros « Retirable $624 » côtoie « Payouts prêts : 0 », ça m'a fait douter ; et la barre « Buffer +$3,100 puis Payout n°3 +$5,800 » ne dit pas clairement à partir de quand je peux demander."
+    },
+    {
+     "testeur": "P012",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 5,
+     "duree": 37762,
+     "reponse": "Non : sur la fiche Apex 100K PA, « Retirable » affiche $0 ; il me manque $615 pour atteindre le buffer (solde $102,485, cible $103,100)",
+     "detail": "réponse : Non : sur la fiche Apex 100K PA, « Retirable » affiche $0 ; il me manque $615 pour atteindre le buffer (solde $102,485, cible $103,100)",
+     "attendu": "non : il manque 615 $",
+     "sections": [
+      "accueil",
+      "fiche"
+     ],
+     "facile": 4,
+     "commentaire": "J'ai cliqué sur « Apex 100K PA » dans le bandeau du haut, puis fait défiler la fiche : « Retirable $0 » et « Reste $615 avant le buffer » (solde $102,485, cible $103,100), donc non. Mais aucune phrase ne dit « pas de payout aujourd'hui », il faut le déduire ; le bouton « $ » sert à signaler un payout déjà sorti (pas à en demander un) et je ne vois pas les autres conditions de la prop firm (jours gagnants, minimum)."
+    }
+   ]
+  },
+  {
+   "id": "T6",
+   "nom": "Le bilan du soir",
+   "n": 6,
+   "ok": 6,
+   "partiel": 0,
+   "rate": 0,
+   "gestes": 5.0,
+   "facile": 4.33,
+   "essais": [
+    {
+     "testeur": "P002",
+     "segment": "Scalpeur des annonces",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 5,
+     "duree": 40846,
+     "reponse": "Discipline > « Tout est respecté », puis décoché « Pas d'overtrading » dans la checklist du soir : bilan du jour à 5/6, marqué Partiel",
+     "detail": "5 règle(s) cochée(s)",
+     "attendu": "5 règles cochées sur 6, sans « Pas d’overtrading »",
+     "sections": [
+      "accueil",
+      "discipline"
+     ],
+     "facile": 5,
+     "commentaire": "Discipline, bouton « Tout est respecté », puis je descends à la checklist du soir et je décoche « Pas d'overtrading » : 5/6, l'écran passe à « Partiel » et le menu affiche 5/6. C'est évident et rapide. Seul petit doute : pas de bouton « enregistrer », j'ai dû voir le 5/6 dans le menu pour être sûre que c'était pris."
+    },
+    {
+     "testeur": "P004",
+     "segment": "Trader à temps partiel",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 5,
+     "duree": 36972,
+     "reponse": "Menu Discipline, descendu jusqu'à la checklist du soir, cliqué Tout cocher puis décoché Pas d'overtrading : ça affiche 5/6, Partiel, 83 %, enregistré tout seul (sans bouton de validation).",
+     "detail": "5 règle(s) cochée(s)",
+     "attendu": "5 règles cochées sur 6, sans « Pas d’overtrading »",
+     "sections": [
+      "accueil",
+      "discipline"
+     ],
+     "facile": 4,
+     "commentaire": "Aidé : le menu « Discipline » (j'ai pensé « mes règles »), puis « Tout cocher » et je décoche « Pas d'overtrading » : le menu affiche 5/6 et le haut de page dit « Partiel, 83 % ». Un peu gênant : la checklist est sous la ligne de flottaison et il n'y a ni bouton Valider ni message « enregistré », j'ai dû remonter pour être sûr."
+    },
+    {
+     "testeur": "P006",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 8,
+     "duree": 41387,
+     "reponse": "Dans Discipline, j'ai touché « Tout est respecté » (6/6) puis décoché « Pas d'overtrading » dans la checklist du soir : le bilan du jour affiche 5/6, Partiel",
+     "detail": "5 règle(s) cochée(s)",
+     "attendu": "5 règles cochées sur 6, sans « Pas d’overtrading »",
+     "sections": [
+      "accueil",
+      "discipline"
+     ],
+     "facile": 4,
+     "commentaire": "« Tout est respecté », puis je décoche « Pas d'overtrading » dans la checklist, qu'il faut aller chercher en scrollant deux fois : le bilan passe à 5/6 « Partiel » et le menu affiche 5/6. Pas de bouton « Enregistrer » : j'ai dû remonter pour être sûre que c'était pris en compte, et le petit × de la carte s'appelle « Effacer les règles de cette carte », je n'y ai pas touché."
+    },
+    {
+     "testeur": "P007",
+     "segment": "Trader à temps partiel",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 7,
+     "duree": 48765,
+     "reponse": "Menu > Discipline > checklist du soir : Tout cocher puis j'ai décoché « Pas d'overtrading » ; ça affiche 5/6 engagements tenus, 83 %, Partiel, et le bilan est compté automatiquement (22 bilans).",
+     "detail": "5 règle(s) cochée(s)",
+     "attendu": "5 règles cochées sur 6, sans « Pas d’overtrading »",
+     "sections": [
+      "accueil",
+      "discipline"
+     ],
+     "facile": 4,
+     "commentaire": "Le nom « Discipline » (dans « Ma journée ») m'a mis sur la piste, la page parle du « bilan du soir » et la checklist est simple : « Tout cocher » puis je décoche « Pas d'overtrading ». Pas de bouton « Valider » : j'ai dû remonter en haut pour voir 5/6, 83 %, « Partiel », et comprendre que c'était enregistré."
+    },
+    {
+     "testeur": "P009",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 5,
+     "duree": 39812,
+     "reponse": "Discipline : j'ai cliqué Tout cocher puis décoché « Pas d'overtrading » → 5/6 règles tenues, affiché Partiel (le badge du menu passe à 5/6)",
+     "detail": "5 règle(s) cochée(s)",
+     "attendu": "5 règles cochées sur 6, sans « Pas d’overtrading »",
+     "sections": [
+      "accueil",
+      "discipline"
+     ],
+     "facile": 4,
+     "commentaire": "Ce qui m'a aidé : j'avais déjà vu dans l'Empire la mission « Fais ton bilan de Discipline : coche ce que tu as tenu aujourd'hui », donc je suis allée dans Discipline. Là, « Aujourd'hui, as-tu tenu parole ? », « Tout cocher », puis un clic pour décocher « Pas d'overtrading » : ça affiche 5/6, « Partiel », et le menu passe à 5/6. Ce qui m'a gênée : aucun bouton Enregistrer (j'ai douté une seconde que ce soit pris en compte) et deux boutons presque identiques (« Tout est respecté » en haut, « Tout cocher » plus bas)."
+    },
+    {
+     "testeur": "P011",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 5,
+     "duree": 39837,
+     "reponse": "Menu Discipline, descendu jusqu'à « Ta checklist du soir » : j'ai cliqué « Tout cocher » puis décoché « Pas d'overtrading » ; ça affiche 5/6, « Partiel », et Discipline 5/6 dans le menu.",
+     "detail": "5 règle(s) cochée(s)",
+     "attendu": "5 règles cochées sur 6, sans « Pas d’overtrading »",
+     "sections": [
+      "accueil",
+      "discipline"
+     ],
+     "facile": 5,
+     "commentaire": "Discipline est dans le menu et « Aujourd'hui, as-tu tenu parole ? » est limpide. « Tout cocher » puis un clic pour décocher « Pas d'overtrading » : 5/6, « Partiel », et le menu affiche 5/6. Seul bémol : il faut descendre pour voir les cases."
+    }
+   ]
+  },
+  {
+   "id": "T7",
+   "nom": "Le challenge le moins cher",
+   "n": 7,
+   "ok": 7,
+   "partiel": 0,
+   "rate": 0,
+   "gestes": 7,
+   "facile": 3.43,
+   "essais": [
+    {
+     "testeur": "P001",
+     "segment": "Trader financé expérimenté",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 7,
+     "duree": 78688,
+     "reponse": "Funded Next, formule Flex 50K : 69,99 $ tout compris avec le code FNFLEX (activation gratuite). Attention : Apex Intraday 50K affiche 24,90 $ (code SAVENOW) mais avec 59 $ d’activation ça fait 83,90 $, donc plus cher ; et la carte « Le moins cher » en haut (Lucid 50,30 $) est du 25K, elle ne suit pa",
+     "detail": "réponse : Funded Next, formule Flex 50K : 69,99 $ tout compris avec le code FNFLEX (activation gratuite). Attention : Apex Intraday 50K affiche 24,90  · revérifiée avec la clé corrigée après le pilote (le moins cher tout compris)",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 4,
+     "commentaire": "Comparateur, filtre 50K, tri par prix : premier résultat Funded Next Flex à 69,99 $ avec le code FNFLEX, et la fiche confirme « total tout compris ». Pièges : la carte « Le moins cher » en haut ne suit pas le filtre (elle reste sur un 25K Lucid à 50,30 $), et Apex affiche 24,90 $ en gros alors que l’activation de 59 $ porte le total à 83,90 $."
+    },
+    {
+     "testeur": "P003",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 6,
+     "duree": 59547,
+     "reponse": "Funded Next (Flex 50K) à $69.99 avec le code FNFLEX, tout compris (activation gratuite) ; Apex affiche $24.90 mais $83.90 avec l'activation de $59",
+     "detail": "réponse : Funded Next (Flex 50K) à $69.99 avec le code FNFLEX, tout compris (activation gratuite) ; Apex affiche $24.90 mais $83.90 avec l'activation  · nommée en premier : Funded Next",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 4,
+     "commentaire": "Comparateur repéré tout de suite dans le menu, filtre 50K, et le n°1 de la liste est Funded Next Flex à $69.99 avec le code FNFLEX sur la carte ; la fiche donne un « Total tout compris », ça m'a aidé. Ce qui m'a fait douter : l'Apex Intraday 50K affiche $24.90 (−90 %) mais n'est que 6e, il faut ouvrir la fiche pour voir $59 d'activation soit $83.90 ; et le bandeau « Le moins cher $50.30 » en haut est un 25K, même avec le filtre 50K."
+    },
+    {
+     "testeur": "P005",
+     "segment": "Trader financé expérimenté",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 8,
+     "duree": 56754,
+     "reponse": "Funded Next (offre Flex 50K) à 69,99 $ avec le code FNFLEX (au lieu de 133,99 $), devant Lucid Daily Intraday 75,60 $",
+     "detail": "réponse : Funded Next (offre Flex 50K) à 69,99 $ avec le code FNFLEX (au lieu de 133,99 $), devant Lucid Daily Intraday 75,60 $ · nommée en premier : Funded Next",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 4,
+     "commentaire": "Comparateur, filtre 50K, liste classée par prix : Funded Next Flex à 69,99 $ avec le code FNFLEX (133,99 $ barré), devant Lucid à 75,60 $. Le prix barré, la remise et le code à copier aident beaucoup. Piège : la grande tuile « Le moins cher » en haut reste sur un 25K Lucid à 50,30 $ même quand on filtre 50K, et nulle part il n'est écrit que le prix est déjà avec le code (je l'ai déduit du prix barré). Les prix datent du 10 octobre."
+    },
+    {
+     "testeur": "P007",
+     "segment": "Trader à temps partiel",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 15,
+     "duree": 165418,
+     "reponse": "Apex Trader Funding, formule Intraday 50K, 24,90 $ (au lieu de 249 $, -90 %). Attention : la liste dite classée par prix met Funded Next Flex à 69,99 $ (code FNFLEX) en premier et l'Apex à 24,90 $ en 6e position, je n'ai pas pu vérifier les 2 dernières lignes.",
+     "detail": "réponse : Apex Trader Funding, formule Intraday 50K, 24,90 $ (au lieu de 249 $, -90 %). Attention : la liste dite classée par prix met Funded Next Fle · nommée en premier : Apex Trader Funding",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 2,
+     "commentaire": "Le filtre 50K, la vue Liste (tous les prix d'un coup d'œil) et le code bien visible sur chaque carte m'ont aidé. Mais la liste dite « classée par prix » met Funded Next à 69,99 $ en 1er et l'Apex à 24,90 $ en 6e, et le bandeau « Le moins cher » reste sur un 25K à 50,30 $ même quand je filtre 50K : j'ai dû vérifier tout seul et je n'ai pas pu voir les deux dernières lignes dans mes 15 gestes."
+    },
+    {
+     "testeur": "P008",
+     "segment": "Débutant en challenge",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 7,
+     "duree": 85433,
+     "reponse": "Funded Next (formule Flex 50K) à 69,99 $ avec le code FNFLEX, activation gratuite, total tout compris 69,99 $ : c'est le n°1 du classement par prix (Comparateur, filtre 50K). Apex Intraday 50K affiche 24,90 $ avec la promo mais +59 $ d'activation, donc plus cher au total (environ 83,90 $).",
+     "detail": "réponse : Funded Next (formule Flex 50K) à 69,99 $ avec le code FNFLEX, activation gratuite, total tout compris 69,99 $ : c'est le n°1 du classement p · nommée en premier : Funded Next",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 4,
+     "commentaire": "Le Comparateur est assez évident : je clique 50K, c'est classé par prix, et la fiche de l'offre donne le code promo (FNFLEX) et un « Total tout compris ». Ce qui m'a fait réfléchir : Apex affiche 24,90 $ en vert (plus bas) mais avec 59 $ d'activation en plus, la case « Le moins cher » du haut parle du 25K (50,30 $), et je ne comprends pas bien EOD / Intraday."
+    },
+    {
+     "testeur": "P010",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "ordinateur",
+     "ok": true,
+     "gestes": 4,
+     "duree": 39848,
+     "reponse": "Funded Next (Flex 50K) à $69.99 avec le code FNFLEX (au lieu de $133.99) ; en 2e Lucid Daily Intraday DLL 50K à $75.60",
+     "detail": "réponse : Funded Next (Flex 50K) à $69.99 avec le code FNFLEX (au lieu de $133.99) ; en 2e Lucid Daily Intraday DLL 50K à $75.60 · nommée en premier : Funded Next",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 4,
+     "commentaire": "Comparateur clair : filtre 50K, classé par prix, Funded Next Flex 50K à $69.99 avec le code FNFLEX (au lieu de $133.99), puis Lucid à $75.60. Deux petits pièges : la carte « Le moins cher » du haut montre un 25K à $50.30, et il faut ouvrir la fiche pour voir le code promo et le « total tout compris » ; en plus le Comparateur est tout en bas du menu, il faut le faire défiler."
+    },
+    {
+     "testeur": "P012",
+     "segment": "Trader régulier multi-comptes",
+     "appareil": "telephone",
+     "ok": true,
+     "gestes": 13,
+     "duree": 151864,
+     "reponse": "Funded Next, Flex 50K à $69.99 avec le code FNFLEX : c'est le n°1 du classement « par prix ». Mais Apex Trader Funding Intraday 50K est affiché $24.90 (code SAVENOW, +$59 d'activation) en n°6, donc l'ordre ne suit pas le prix affiché et je ne suis pas sûre de ce qui est vraiment le moins cher",
+     "detail": "réponse : Funded Next, Flex 50K à $69.99 avec le code FNFLEX : c'est le n°1 du classement « par prix ». Mais Apex Trader Funding Intraday 50K est affi · nommée en premier : Funded Next",
+     "attendu": "tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $",
+     "sections": [
+      "accueil",
+      "comparateur"
+     ],
+     "facile": 2,
+     "commentaire": "Le chemin est simple (menu > Comparateur > 50K, le tri « Prix croissant » est déjà actif) et j'ai vu les codes promo, mais la réponse m'a laissée dans le doute : n°1 Funded Next Flex $69.99 (code FNFLEX), alors qu'Apex Intraday 50K est affiché $24.90 (code SAVENOW) en n°6. Je suppose que le tri compte l'activation ($59 chez Apex), mais ce n'est écrit nulle part, donc je ne sais pas ce que Minotor appelle « le moins cher ». J'ai répondu Funded Next en signalant Apex."
+    }
+   ]
+  }
+ ],
+ "nps": -17,
+ "recommande": 6.92,
+ "mots_flous": [
+  [
+   "traduire mon net en choses concrètes",
+   8
+  ],
+  [
+   "empire",
+   7
+  ],
+  [
+   "cycles",
+   7
+  ],
+  [
+   "mode boss",
+   7
+  ],
+  [
+   "jalons",
+   7
+  ],
+  [
+   "part des firmes",
+   5
+  ],
+  [
+   "clip size",
+   5
+  ],
+  [
+   "équation du risque",
+   4
+  ],
+  [
+   "mur / colonne",
+   3
+  ],
+  [
+   "branche de l'arbre / attends t2 → t4",
+   3
+  ],
+  [
+   "mode boss / boss",
+   3
+  ],
+  [
+   "le trésor / la vitrine / certificats",
+   2
+  ],
+  [
+   "lier des comptes / copy apex",
+   2
+  ],
+  [
+   "au rythme",
+   2
+  ],
+  [
+   "buffer",
+   2
+  ],
+  [
+   "matelas / dynamique",
+   2
+  ],
+  [
+   "relief 3d",
+   2
+  ],
+  [
+   "nouveau · avant —",
+   2
+  ],
+  [
+   "mode trading",
+   2
+  ],
+  [
+   "profit factor",
+   2
+  ],
+  [
+   "pour 1 $ dépensé",
+   1
+  ],
+  [
+   "net réel / bénéfice net global / p&l en cours (quel net est le bon ?)",
+   1
+  ],
+  [
+   "branche de l’arbre (attends t2 → t4)",
+   1
+  ],
+  [
+   "matelas",
+   1
+  ],
+  [
+   "dynamique",
+   1
+  ],
+  [
+   "tendance au carnet",
+   1
+  ],
+  [
+   "efficacité 0,16 : la contrepartie est là",
+   1
+  ],
+  [
+   "rules of engagement",
+   1
+  ],
+  [
+   "le trésor / la vitrine / coffre-fort",
+   1
+  ],
+  [
+   "équation du risque / équation du jour / « ta branche",
+   1
+  ],
+  [
+   "cagnotte",
+   1
+  ],
+  [
+   "tranche",
+   1
+  ],
+  [
+   "grand livre",
+   1
+  ],
+  [
+   "tarif de pack",
+   1
+  ],
+  [
+   "mes mots",
+   1
+  ],
+  [
+   "respect (« 0 respect »)",
+   1
+  ],
+  [
+   "équation du risque / poser l'équation",
+   1
+  ],
+  [
+   "matelas et dynamique (à chaque entrée)",
+   1
+  ],
+  [
+   "le trésor / la vitrine / mes repères",
+   1
+  ],
+  [
+   "coffre-fort 0",
+   1
+  ],
+  [
+   "à préciser (dans la compta)",
+   1
+  ],
+  [
+   "reporter sur",
+   1
+  ],
+  [
+   "note minotor sur 10 et « objectif 1,5× le drawdown",
+   1
+  ],
+  [
+   "cramés (j'ai deviné : comptes perdus)",
+   1
+  ],
+  [
+   "régler (bouton sur les objectifs)",
+   1
+  ],
+  [
+   "formule d'évaluation : intraday, eod, sans activation",
+   1
+  ],
+  [
+   "lier des comptes / comptes linkés / déployer",
+   1
+  ],
+  [
+   "challenge passé (bouton)",
+   1
+  ],
+  [
+   "justifiés / preuves à ranger / part retenue",
+   1
+  ],
+  [
+   "ibl",
+   1
+  ],
+  [
+   "live, empire, cycles (menu)",
+   1
+  ],
+  [
+   "rules of engagement (en anglais)",
+   1
+  ],
+  [
+   "prêts",
+   1
+  ],
+  [
+   "le trésor",
+   1
+  ],
+  [
+   "coffre-fort",
+   1
+  ],
+  [
+   "à confirmer / à préciser",
+   1
+  ],
+  [
+   "j-1",
+   1
+  ],
+  [
+   "retirable (624 $) face à payouts prêts (0)",
+   1
+  ],
+  [
+   "payout sorti (je croyais que c'était pour demander un payout)",
+   1
+  ],
+  [
+   "le trésor / ouvrir le coffre-fort (le cadran avec les mois)",
+   1
+  ],
+  [
+   "mode boss (je devine : à partir de 50 % de l'objectif)",
+   1
+  ],
+  [
+   "prêts : 0, « aucun pour l'instant",
+   1
+  ],
+  [
+   "net réel (bandeau du haut) face à bénéfice net global",
+   1
+  ],
+  [
+   "lier des comptes / comptes linkés (je devine : mes comptes qui copient les mêmes trades)",
+   1
+  ],
+  [
+   "empire et cycles dans le menu",
+   1
+  ],
+  [
+   "branche de l'arbre · « attends t2 → t4 » (équation du risque)",
+   1
+  ],
+  [
+   "matelas, dynamique, « non négociable à chaque entrée » (équation du risque)",
+   1
+  ],
+  [
+   "ibl +330 pts (mode trading)",
+   1
+  ],
+  [
+   "payé ×2 sous retirable 0 $, et payout visé (fiche d'un compte)",
+   1
+  ],
+  [
+   "sus 2 fois de suite (dictionnaire)",
+   1
+  ],
+  [
+   "rules of engagement, objectif total challenge (ajouter un compte)",
+   1
+  ],
+  [
+   "prêts (0, aucun pour l'instant)",
+   1
+  ],
+  [
+   "la course",
+   1
+  ],
+  [
+   "le trésor / le coffre",
+   1
+  ],
+  [
+   "la vitrine",
+   1
+  ],
+  [
+   "edge",
+   1
+  ],
+  [
+   "espérance par trade",
+   1
+  ],
+  [
+   "équilibre 47 %",
+   1
+  ],
+  [
+   "fuite n°1",
+   1
+  ],
+  [
+   "jalon",
+   1
+  ],
+  [
+   "lier des comptes / comptes linkés",
+   1
+  ],
+  [
+   "série : gagne celle-ci pour l'allumer",
+   1
+  ],
+  [
+   "régler (et configurer)",
+   1
+  ],
+  [
+   "dupliquer",
+   1
+  ],
+  [
+   "sans constance",
+   1
+  ],
+  [
+   "eod / dll / intraday",
+   1
+  ],
+  [
+   "le chiffre dans le rond vert ou rouge des cartes du comparateur (8, 4)",
+   1
+  ],
+  [
+   "barème, horodatages (fenêtre d'import)",
+   1
+  ],
+  [
+   "buffer (et safety net)",
+   1
+  ],
+  [
+   "équation du risque (le nom)",
+   1
+  ],
+  [
+   "amplitude, retracement, vxn, atr",
+   1
+  ],
+  [
+   "attends t2 → t4 / branche de l'arbre",
+   1
+  ],
+  [
+   "matelas, dynamique",
+   1
+  ],
+  [
+   "eod / intraday / sans activation / trail",
+   1
+  ],
+  [
+   "payout sorti",
+   1
+  ],
+  [
+   "challenge passé (le bouton)",
+   1
+  ],
+  [
+   "copy apex / lier des comptes / comptes linkés",
+   1
+  ],
+  [
+   "retirable / plafond du payout / jours qualifiants",
+   1
+  ],
+  [
+   "live (la différence avec financés)",
+   1
+  ],
+  [
+   "empire, cycles, mode trading, discipline (noms du menu)",
+   1
+  ],
+  [
+   "xfa",
+   1
+  ],
+  [
+   "constance, activation, total tout compris",
+   1
+  ],
+  [
+   "nfp, fomc, cpi, ppi (sigles du calendrier)",
+   1
+  ],
+  [
+   "buffer (carte apex 100k pa : « 80 % buffer »)",
+   1
+  ],
+  [
+   "eod",
+   1
+  ],
+  [
+   "formule d'évaluation (intraday, eod, sans activation)",
+   1
+  ],
+  [
+   "rules of engagement (écran en anglais)",
+   1
+  ],
+  [
+   "équation du risque (et « ta branche »)",
+   1
+  ],
+  [
+   "comptes linkés / copy apex / déployer",
+   1
+  ],
+  [
+   "net réel / argent réel / bénéfice net / bilan net (quatre noms pour des chiffres voisins)",
+   1
+  ],
+  [
+   "part des firmes ≈ $767",
+   1
+  ],
+  [
+   "à préciser (11 à préciser en compta)",
+   1
+  ],
+  [
+   "pour 1 $ investi / ×13,2",
+   1
+  ],
+  [
+   "live (type de compte, différence avec financé)",
+   1
+  ],
+  [
+   "moc imbalance, fedwatch, tier 1, vxn (mode trading)",
+   1
+  ],
+  [
+   "or de l'empire, conquête, édifices",
+   1
+  ],
+  [
+   "cycles, coffre-fort, mois par mois (menu)",
+   1
+  ],
+  [
+   "mode boss / boss (« 3 en mode boss », « boss buffer dans $615 »)",
+   1
+  ],
+  [
+   "branche de l'arbre (attends t2 → t4)",
+   1
+  ],
+  [
+   "matelas et dynamique (« pas de matelas, pas d'entrée »)",
+   1
+  ],
+  [
+   "tendance au carnet et « efficacité 0,16 : la contrepartie est là",
+   1
+  ],
+  [
+   "cagnotte, grand livre, tranche, tarif de pack (section cycles)",
+   1
+  ],
+  [
+   "cycles (le nom ne dit pas que c'est du réinvestissement de payouts)",
+   1
+  ],
+  [
+   "net réel / bénéfice net global / argent réel (trois noms proches)",
+   1
+  ],
+  [
+   "jalons validés · cramés",
+   1
+  ],
+  [
+   "le trésor, la vitrine, empire, coffre-fort, mode trading",
+   1
+  ],
+  [
+   "retirable $624 alors que payouts prêts = 0",
+   1
+  ],
+  [
+   "à confirmer (6) dans statistiques",
+   1
+  ],
+  [
+   "reporter sur / poser l'équation",
+   1
+  ],
+  [
+   "eod / trail / dll",
+   1
+  ],
+  [
+   "activation",
+   1
+  ],
+  [
+   "constance",
+   1
+  ],
+  [
+   "formule d'évaluation",
+   1
+  ],
+  [
+   "poser l'équation",
+   1
+  ],
+  [
+   "régler",
+   1
+  ],
+  [
+   "net réel / bénéfice net global",
+   1
+  ],
+  [
+   "coffre-fort (0) alors que le coffre de l'accueil affiche $10,580",
+   1
+  ],
+  [
+   "payout sorti / signaler un payout",
+   1
+  ],
+  [
+   "déployer / lier des comptes / comptes linkés",
+   1
+  ],
+  [
+   "11 à préciser",
+   1
+  ],
+  [
+   "prix croissant (quel prix : évaluation seule ou avec activation ?)",
+   1
+  ],
+  [
+   "sans constance / petit budget / pour débuter",
+   1
+  ],
+  [
+   "profil public",
+   1
+  ]
+ ],
+ "global": {
+  "P001": {
+   "premiere_impression": "Très soigné, sombre et premium, et le gros chiffre vert de 9 244 $ répond tout de suite à ma question : je suis dans le vert. Mais juste en dessous ça déborde (citation, coffre, vitrine, séances, calendrier, plusieurs « net » différents) et j’ai eu peur de me noyer dans les chiffres.",
+   "remplace": "Mon carnet papier : le suivi de mes comptes, de mes payouts et de mes dépenses, et peut-être mes allers-retours entre les sites des firmes pour comparer les promos. Pas Tradovate.",
+   "frein": "La saisie : je n’ai pas vu de lien automatique avec Tradovate, seulement « Saisir ma séance » et un import CSV évoqué ; si je dois tout ressaisir après chaque trade, je laisse tomber. Et des chiffres qui se contredisent (net, feu, contrats) me feraient douter de l’outil.",
+   "manque": "Un écran « aujourd’hui » ultra simple et cohérent (P&L du jour, marge avant drawdown, feu et taille max par compte) et la connexion automatique à Tradovate.",
+   "pas_ouvertes": "Challenges, Financés, Live, Statistiques, Calendrier, Comptabilité et Discipline : leurs noms me parlaient, je pensais retrouver ces infos dans l’accueil ou les fiches, et mes tâches m’ont envoyée ailleurs. Empire, Cycles, Objectifs, Mois par mois et Coffre-fort ne me disaient pas grand-chose. Et après avoir fait défiler le menu de gauche, je n’ai pas réussi à le remonter, donc j’ai contourné par la recherche et les gros boutons.",
+   "mot_de_la_fin": "Belle application avec de vraies bonnes idées pour un trader financé (buffer et payout, règles de chaque firme, comparateur tout compris), mais elle en dit trop à la fois : si elle commençait par un « voilà où tu en es et ce que tu peux faire aujourd’hui » clair et sans contradiction, je l’ouvrirais tous les jours.",
+   "recommande": 7
+  },
+  "P002": {
+   "premiere_impression": "Très beau et très complet : un écran sombre avec un gros « Bénéfice net global » et, juste dessous, les payouts reçus et les dépenses, donc j'ai pu refaire la soustraction de tête (10 580 − 1 336 = 9 244) et ça m'a rassurée. En revanche je ne savais pas où cliquer en premier : il y a beaucoup de blocs et des noms qui ne me parlent pas (« Le trésor », « La vitrine », « Mode boss »).",
+   "remplace": "Mon fichier Excel de suivi (comptes, séances, payouts, dépenses), et en grande partie le calendrier économique que j'ouvre avant chaque séance ainsi que mon pense-bête des heures de flat par firme. Pas TradingView.",
+   "frein": "La confiance dans les chiffres : un écart de 25 $ sur le solde de mon Topstep après l'import, et l'impossibilité de saisir le vrai prix de mon Apex (167 $ au lieu de 24,90 $). Ensuite, l'import d'un CSV à la main pour chaque séance, et un Mode Trading très dense.",
+   "manque": "Pouvoir vérifier chaque chiffre : un clic sur « Dépenses », sur un solde ou sur une carte de la compta pour voir les lignes qui le composent, et pouvoir saisir le vrai prix payé d'un compte. Aussi être prévenue hors de la page (alerte avant l'annonce et avant l'heure de flat), car le chrono ne sert que si je laisse le Mode Trading ouvert.",
+   "pas_ouvertes": "Je suis allée là où j'avais un besoin : annonces, mes comptes, saisir ma séance, bilan du soir. Financés, Live, Statistiques, Calendrier, Objectifs et Comparateur : les noms me parlent mais ne répondaient à aucune des tâches ni à ma question du moment. « Empire » et « Coffre-fort » ne me disent pas ce qu'il y a dedans, surtout « Empire ». « Équation du risque » m'intrigue mais je ne voyais pas ce qu'on attendait de moi. « Comptabilité » à côté de « Mois par mois » : je n'ai pas compris la différence. « Dictionnaire » ne m'est pas utile, je connais le vocabulaire.",
+   "mot_de_la_fin": "Pour une scalpeuse des annonces, le Mode Trading avec les heures de flat et les règles news par firme, c'est exactement ce qui me manque dans Excel, et le reste est soigné ; mais tant que je ne peux pas vérifier chaque chiffre et saisir mes vrais prix, je garderai mon fichier à côté.",
+   "recommande": 7
+  },
+  "P003": {
+   "premiere_impression": "Très soigné, sombre, ça fait outil sérieux : tout de suite mon net ($9,244), mes payouts, mes dépenses et mes 8 comptes avec leur avancement, donc exactement le « tout au même endroit » que je cherche. Par contre la page n'en finit pas (sept fois défiler pour arriver en bas) et plein de blocs ressemblent à du décor (citation, « Le trésor », certificats) : je ne savais pas où regarder en premier.",
+   "remplace": "Mon suivi de comptes dans TradeZella, surtout la partie payouts, dépenses et « suis-je rentable » ; pour le journal de trades je ne sais pas, je n'ai pas vu comment les trades de NinjaTrader arrivent.",
+   "frein": "Ne pas voir comment mes trades NinjaTrader arrivent tout seuls (je vois « Saisir ma séance », « Importer », « Lier des comptes » mais jamais le nom NinjaTrader) ; la densité de l'accueil et le jargon maison ; des chiffres qui se contredisent par endroits (Retirable $624 / Payouts prêts 0, 15/20 en Prudence) ; et je n'ai testé que sur ordinateur alors que je regarde tout sur mon téléphone, je ne sais pas ce que ça donne là-bas.",
+   "manque": "Une réponse en une phrase aux questions du quotidien (puis-je retirer et combien, conditions du jour, nombre de contrats) sans devoir recouper cinq chiffres, et une connexion automatique à NinjaTrader et à mes prop firms pour que mes 8 comptes se mettent à jour sans que j'y passe du temps.",
+   "pas_ouvertes": "J'ai suivi mes tâches plutôt que le menu. Challenges, Live, Calendrier, Objectifs : je les avais déjà vus en résumé sur l'accueil. Statistiques : je ne regarde jamais mes stats. Discipline et Dictionnaire : je devine ce que c'est, pas pressé. Mode Trading et Mois par mois : le nom ne dit pas ce qu'il y a dedans (Mois par mois ressemble à la Compta). Empire, Cycles, Coffre-fort : aucune idée de ce que c'est. Communauté, Raccourcis clavier : pas ma priorité.",
+   "mot_de_la_fin": "Ça ressemble au tableau de bord de comptes de prop firms que je cherche, la compta et le comparateur m'ont vraiment plu, mais il faut le simplifier et que ça se remplisse tout seul pour que je l'ouvre chaque jour sans y passer des heures.",
+   "recommande": 7
+  },
+  "P004": {
+   "premiere_impression": "Très belle application sombre et pro : un énorme chiffre vert (mon bénéfice net) et mes comptes en cartes, on comprend vite que c'est fait pour suivre ses prop firms. Mais l'accueil n'en finit pas, avec plein de chiffres différents et de mots que je ne connais pas (mode boss, cramés, jalons) : ce n'est pas la vue rapide du soir que j'attends.",
+   "remplace": "Les tableaux de bord de mes prop firms (Funded Next, Take Profit Trader, Topstep) : voir tous mes comptes au même endroit au lieu d'ouvrir trois sites. Pas TradingView, et pour les chiffres officiels je garderais le tableau de ma prop firm.",
+   "frein": "Je regarde tout sur mon téléphone et je n'ai rien vu qui me dise si Minotor se lit aussi bien sur mobile (les justificatifs sont même « gardés sur cet appareil »). Il faut aussi saisir ou importer chaque séance moi-même, alors que le tableau de ma prop firm se met à jour tout seul, et le jargon me ferait lâcher.",
+   "manque": "Une vue du soir en 5 secondes (mes comptes, ce qu'il me reste avant de perdre chacun, ma séance du jour) que je puisse aussi lire sur mon téléphone, avec un gros bouton « Saisir ma séance » sur l'accueil, des mots simples ou un lexique qui s'ouvre sur place, et le vrai prix payé quand j'ajoute un compte.",
+   "pas_ouvertes": "Je suis resté sur ce que les tâches demandaient. Financés, Statistiques, Objectifs et Mois par mois me parlent mais je n'en avais pas besoin ce soir ; Live, Empire et Cycles ne me disent rien du tout ; Comparateur m'intrigue (les prix et promos des prop firms ?) mais je n'ai pas cliqué ; Dictionnaire aurait dû m'aider pour les mots flous, je n'y ai pas pensé ; Communauté ne m'attire pas.",
+   "mot_de_la_fin": "Très beau et visiblement très complet, mais on sent un outil fait par des traders avancés : il me faudrait deux clics le soir pour voir mes comptes, saisir ma séance et cocher mes règles, sans devoir deviner les mots.",
+   "recommande": 6
+  },
+  "P005": {
+   "premiere_impression": "Dès l'ouverture j'ai vu un gros chiffre vert (9 244 $) et une bande en haut qui reste affichée : oui, je suis dans le vert, c'est ce que je voulais savoir. Mais en descendant ça ne s'arrête plus (coffre, vitrine de certificats, 8 comptes avec graphiques) et une notification m'a caché le titre au démarrage : sur téléphone, c'est beaucoup d'informations d'un coup.",
+   "remplace": "Le tableau de bord de ma prop firm : ici j'aurais tous mes comptes (Lucid, Tradeify et les autres) au même endroit, plus la compta payouts / dépenses que je ne tiens nulle part aujourd'hui.",
+   "frein": "Devoir saisir ou importer chaque séance à la main (je n'ai pas essayé « Lier des comptes »), et le moindre chiffre qui ne colle pas à ma prop firm : mon import de 345,58 $ a fait bouger le solde de 371 $, et si je ne peux pas me fier au solde ou au retirable, je n'utilise plus. Sur téléphone, l'accueil est aussi beaucoup trop long.",
+   "manque": "Une réponse simple et fiable à « puis-je demander mon payout aujourd'hui, et pour combien ? » avec les conditions de la firme, et une vue « aujourd'hui » en tête d'accueil (P&L du jour, marge avant la limite de perte par compte) pour l'ouverture de 15:30. Je n'ai pas ouvert Mode Trading, c'est peut-être là.",
+   "pas_ouvertes": "J'ai surtout suivi mes tâches, donc je n'ai pas ouvert Live, Équation du risque, Mode Trading, Discipline, Objectifs, Empire, Comptabilité, Coffre-fort, Cycles, Dictionnaire ni Communauté. Les noms qui me parlaient : Discipline, Équation du risque, Mode Trading et Comptabilité (je serais allé voir ensuite). Empire, Cycles, Coffre-fort et Objectifs ne me disaient pas ce qu'il y a dedans. Dictionnaire et Communauté ne m'intéressent pas, je connais le vocabulaire. Les « — » à côté de Discipline et Objectifs me faisaient croire que ces sections étaient vides.",
+   "mot_de_la_fin": "Les stats (mes heures, mes trades de revanche) et la compta sont sérieuses et m'ont parlé, mais sur téléphone l'accueil est un mur d'informations : montrez-moi d'abord mon vert du jour et mon payout possible, le reste après.",
+   "recommande": 7
+  },
+  "P006": {
+   "premiere_impression": "Très soigné, tout en noir avec mon gain net en gros et en vert dès l'ouverture : ça donne envie, et la bulle « Demain, jour d'annonces » qui apparaît tout de suite est pile ce qui m'intéresse. Mais l'accueil est très long, plein de cartes et de mots maison (« Le trésor », « mode boss »), et ma première question, « par où je commence pour voir mes comptes ? », est restée sans réponse.",
+   "remplace": "Les tableaux de bord de mes prop firms, un par un : ici je verrais mes comptes au même endroit, mais seulement si je n'ai pas à tout ressaisir. Sinon, rien : je garderais les dashboards des firmes en parallèle.",
+   "frein": "Le temps : pour mes 5 à 10 comptes je n'ai vu que « Saisir ma séance » et un import CSV, rien qui se synchronise avec Tradeify, TPT ou Funded Next ; plus l'ajout de compte qui m'a bloquée (pas de choix de firme, pas de prix) et le nombre de mots maison.",
+   "manque": "Une vue du jour en haut de l'accueil (feu, contrats max, comptes à plat, payout possible), des comptes qui se mettent à jour sans saisie, et un ajout de compte complet (firme, prix payé).",
+   "pas_ouvertes": "Je suis restée sur ce qu'on me demandait et sur mes réflexes (comptes, payout, conditions avant 15:30, bilan du soir), donc je n'ai pas fait le tour du menu. Financés, Live, Statistiques, Calendrier, Comptabilité, Comparateur et Objectifs me parlent tout de suite et je les ouvrirais ensuite ; « Coffre-fort » je devine que ce sont les payouts (vu sur l'accueil) ; « Empire », « Cycles » et « Mois par mois » ne me disent pas ce qu'il y a dedans ; « Communauté » et « Raccourcis clavier » ne m'attirent pas sur téléphone.",
+   "mot_de_la_fin": "On sent que c'est fait par des gens qui connaissent les prop firms (le « Retirable 0 $ », les règles par firme), mais c'est dense et plein de mots maison : je ne l'adopterais que si mes comptes se remplissent presque tout seuls.",
+   "recommande": 7
+  },
+  "P007": {
+   "premiere_impression": "Très soigné, sombre et doré, avec tout de suite un gros chiffre vert (9 244 $) et mes payouts et dépenses : ça me parle et je n'ai rien eu à configurer. Mais en descendant la page ne finit jamais (après quatre défilements j'étais à 23 %) et il y a plein de mots que je ne connais pas : mode boss, le trésor, la vitrine, la course.",
+   "remplace": "Mon tableau Notion où je note mes comptes, mes séances et mes dépenses, et mon calcul à la main de ce que je gagne vraiment dans le mois.",
+   "frein": "Devoir recréer mes comptes, mes règles et mes objectifs avant de voir un premier chiffre : ici tout est déjà rempli, je ne sais pas ce que ça donne à vide, et c'est ma crainte. Et si les chiffres ne tombent pas juste (371 $ contre 345,58 $, classement par prix faux), je n'aurai plus confiance. Je n'ai vu qu'un import Tradovate, pas NinjaTrader.",
+   "manque": "Un moyen très rapide de saisir ma séance depuis l'accueil, un résumé du jour en haut, et une explication simple pour chaque mot technique.",
+   "pas_ouvertes": "Je suis surtout allé là où mes tâches me menaient, et rien ne m'appelait ailleurs. Financés, Live, Calendrier, Comptabilité et Dictionnaire me parlent. Mais Empire, Équation du risque, Mode Trading, Cycles, Coffre-fort et Mois par mois ne me disent pas ce qu'il y a dedans (Comptabilité, Mois par mois et Coffre-fort ont l'air de parler d'argent, je ne vois pas la différence), et « Raccourcis clavier » ne sert à rien sur téléphone.",
+   "mot_de_la_fin": "Plus complet et plus beau que mon Notion, et le comparateur de promos et le bilan du soir me plaisent vraiment, mais il faut alléger l'accueil, expliquer les mots techniques et que les chiffres tombent toujours juste.",
+   "recommande": 7
+  },
+  "P008": {
+   "premiere_impression": "Waouh, ça fait très pro : tout noir, un énorme chiffre vert de bénéfice, une bande de cours qui défile et plein de cartes de comptes, on dirait une salle de marché. Mon doute « c'est fait pour des pros » a plutôt grandi avec tous ces chiffres et ces mots (buffer, mode boss...), mais j'ai reconnu des noms que je connais (Apex, Topstep) et des montants en $ qui me parlent.",
+   "remplace": "Mon carnet papier (suivi de mes comptes, de mes gains et de mes payouts). Le comparateur m'éviterait aussi de chercher les promos site par site.",
+   "frein": "Le jargon et la quantité d'infos d'un coup : je ne sais pas par où commencer et je me sens vite perdu. Il faudrait aussi que je saisisse mes séances (ou que j'importe un CSV Tradovate) tous les soirs, et quand deux chiffres se contredisent (615 $ ou 3 315 $, +2 280 $ ou −195 $) je ne sais plus lequel croire.",
+   "manque": "Un vrai mode débutant : un parcours « pour commencer » et des explications simples au bon endroit pour les mots (buffer, EOD, mode boss...), au lieu d'un Dictionnaire que je n'ai vu que dans le menu ; et une alerte claire « il te reste X $ avant de cramer ce compte ».",
+   "pas_ouvertes": "Je n'ai pas ouvert Mode Trading, Discipline, Statistiques, Calendrier, Objectifs, Empire, Comptabilité, Mois par mois, Coffre-fort, Cycles, Dictionnaire ni Communauté : mes tâches ne passaient pas par là et j'ai suivi les gros chiffres. Statistiques, Calendrier, Objectifs, Comptabilité et Dictionnaire me parlent, mais « Empire », « Mode Trading », « Discipline », « Cycles », « Coffre-fort » et « Mois par mois » ne me disent pas ce que j'y trouverais (surtout par rapport à Calendrier et Comptabilité), et les pastilles « — » ou « 0 » à côté de Discipline, Objectifs, Mois par mois et Coffre-fort donnent l'impression que c'est vide.",
+   "mot_de_la_fin": "Plus complet et plus beau que mon carnet papier, mais il parle encore la langue des pros : si on m'explique les mots simplement, je m'y mettrais pour de vrai.",
+   "recommande": 6
+  },
+  "P009": {
+   "premiere_impression": "Très beau et très pro : tout noir avec des chiffres verts, et le gros bénéfice net tout en haut m'a parlé tout de suite. Mais l'accueil est immense (il faut défiler très longtemps) et plein de mots que je ne connais pas (mode boss, buffer, jalons), donc j'ai eu peur de devoir tout remplir.",
+   "remplace": "Mon fichier Excel où je note mes comptes, mes séances et mes achats / payouts. Pas mes factures : je n'ai pas vu où les garder.",
+   "frein": "Le temps et la confiance : je dois ajouter chaque compte et saisir chaque séance moi-même, et le prix de mon achat était faux par défaut (24,90 $ au lieu de 167 $), je ne l'ai corrigé qu'en fouillant dans la compta. Si en plus les chiffres bougent bizarrement (solde +371 $ pour une séance de +346 $, accueil à 1 954 $ contre 1 812 $ dans le calendrier), je retourne sur mon Excel. Et l'accueil est trop chargé, avec trop de mots que je ne connais pas.",
+   "manque": "Un accueil simple qui dit en trois chiffres où j'en suis et combien il me reste avant de cramer chaque compte, une saisie de séance en un clic depuis l'accueil, et le vrai prix payé avec la facture quand j'ajoute un compte.",
+   "pas_ouvertes": "Je n'ai ouvert que ce qu'il me fallait. Financés et Live : pas pour moi pour l'instant (je n'ai jamais été financée) et je ne vois pas la différence entre les deux. Équation du risque : le nom fait « maths », je n'ai pas compris que c'était pour régler ma taille avant de trader. Statistiques, Objectifs, Comparateur : les noms parlent (le formulaire d'ajout parle d'ailleurs de « valeurs reprises du comparateur »), mais j'avais déjà vu les objectifs sur l'accueil et pas le temps pour le reste. Mois par mois, Coffre-fort, Cycles : je ne sais pas ce que c'est. Dictionnaire : il m'aurait aidée pour « buffer » ou « EOD », mais je n'y ai pas pensé. Communauté et Raccourcis clavier : pas maintenant.",
+   "mot_de_la_fin": "Très complet et très beau, ça pourrait remplacer mon Excel, mais je voudrais l'ouvrir, voir où j'en suis, noter ma séance en dix secondes et fermer ; pour l'instant il y en a trop et je ne peux pas me fier à tous les chiffres.",
+   "recommande": 7
+  },
+  "P010": {
+   "premiere_impression": "Très soigné, tout noir avec des touches d'or : je vois tout de suite mes comptes Apex, Lucid, TPT et Topstep et un gros bénéfice net, ça fait nettement plus sérieux que mon Excel. Mais c'est très dense et l'accueil n'en finit pas (huit écrans de haut), je ne savais pas par où commencer et des mots comme « Mode boss » ou « Le trésor » m'ont laissé perplexe.",
+   "remplace": "Mon fichier Excel de suivi (net, payouts, dépenses par compte) et mes tours des sites de prop firms pour comparer les prix et chercher les codes promo. L'équation pourrait aussi remplacer ma décision au feeling avant 15:30.",
+   "frein": "Je n'ai vu nulle part comment mes trades Tradovate arrivent dans l'outil : si je dois tout saisir à la main séance par séance (j'ai vu « Saisir ma séance » et « Saisie manuelle »), j'abandonne en une semaine. Et c'est dense, plein de jargon maison, alors que je regarde tout sur mon téléphone : l'accueil fait déjà huit écrans de haut sur ordinateur.",
+   "manque": "Un résumé d'une phrase au début de l'accueil (feu du jour, taille, prochain payout possible), un oui ou non clair pour « je peux demander mon payout » avec toutes les conditions, et l'explication de comment mes trades entrent (import automatique ou non).",
+   "pas_ouvertes": "Mes tâches m'ont envoyé ailleurs, le menu est long (une vingtaine d'entrées, il faut le faire défiler) et l'accueil montre déjà un bout du calendrier, des objectifs et du coffre. Challenges, Live, Calendrier, Objectifs, Comptabilité : je vois à peu près ce que c'est, je n'ai juste pas eu de raison d'y aller. Empire, Coffre-fort, Mode Trading, Mois par mois : leurs noms ne me disent pas ce qu'il y a dedans (Mode Trading m'intriguait mais je ne sais pas à quoi il sert) ; Discipline, je devine mes règles grâce aux boutons « Ajouter à ma Discipline ». Je n'ai pas compris non plus les petites pastilles « – » à côté de Discipline, Objectifs et Mois par mois.",
+   "mot_de_la_fin": "Ça ressemble enfin à un vrai tableau de bord de multi-comptes et j'ai trouvé mes quatre réponses vite, mais il faut parler plus simplement et me montrer comment mes trades arrivent sans que j'y passe des heures.",
+   "recommande": 8
+  },
+  "P011": {
+   "premiere_impression": "Ça fait très pro : tout est sombre, plein de chiffres, et je vois tout de suite mes comptes et mon net sans rien configurer, ce qui me rassure. Mais la page d'accueil n'en finit plus (huit écrans à descendre) et je ne comprends pas la moitié des mots (mode boss, buffer, jalons).",
+   "remplace": "Les tableaux de bord de Topstep et de Bulenox : tout serait au même endroit, avec mes séances et mes règles. Pas Tradovate, où je continue de trader.",
+   "frein": "Le jargon (mode boss, buffer, clip size, EOD…) et des écrans trop chargés : je me sens débutant face à un outil de pro. Il faudrait aussi importer à la main un CSV Tradovate après chaque séance, et je ne sais pas si mes vrais comptes se rempliraient tout seuls.",
+   "manque": "Un mode débutant : un seul écran qui dit en trois lignes où j'en suis sur chaque compte, combien je peux encore perdre avant de le cramer, et si je dois m'arrêter aujourd'hui (par exemple après deux pertes de suite). Plus les mots expliqués au survol.",
+   "pas_ouvertes": "Financés et Live : je n'ai encore aucun compte financé, donc je ne me suis pas senti concerné. Statistiques, Calendrier, Objectifs : les noms parlent, mais l'accueil m'en montrait déjà un bout et je ne voulais pas me noyer. Mois par mois, Empire, Coffre-fort, Cycles : je ne vois pas ce qu'il y a derrière. Dictionnaire m'aurait aidé sur les mots flous, j'y ai pensé trop tard.",
+   "mot_de_la_fin": "Beau et complet : je vois mes comptes sans rien configurer, mais il parle trop comme un pro. Si on m'explique les mots et qu'on me dit simplement « arrête-toi aujourd'hui », je l'utiliserais tous les jours.",
+   "recommande": 7
+  },
+  "P012": {
+   "premiere_impression": "Très beau et très lisible : dès l'ouverture j'ai un gros chiffre vert (mon net de 9 244 $) et mes comptes avec leur progression, c'est bien plus parlant que mon Excel. En revanche l'accueil est interminable à faire défiler et plein de mots maison (mode boss, trésor, vitrine) que je ne comprends pas tout de suite.",
+   "remplace": "Mon fichier Excel de suivi (P&L par compte, dépenses, payouts, net), et mes allers-retours sur les sites des prop firms pour guetter les promos si le comparateur est fiable.",
+   "frein": "D'abord la sécurité de mes données : je n'ai trouvé nulle part où elles sont stockées ni comment elles sont protégées, seulement un mot de passe de 6 caractères minimum, pas de double authentification et un « Profil public » que je ne comprends pas. Ensuite le temps de saisie : j'ai 5 à 10 comptes qui copient les mêmes trades et je n'ai vu qu'un import de CSV par compte.",
+   "manque": "Des garanties visibles sur la sécurité de mes données (où elles sont, double authentification, export et suppression) et, sur chaque compte financé, un « payout possible aujourd'hui : oui/non » avec les règles de la prop firm.",
+   "pas_ouvertes": "Je suis allée là où mes tâches m'envoyaient. Financés, Live, Statistiques et Calendrier me parlent mais je n'avais pas de raison d'y aller ; « Équation du risque », « Empire », « Cycles », « Discipline » et « Mode Trading » ne me disent pas ce qu'il y a dedans ; « Mois par mois » me semble déjà couvert par la Comptabilité ; « Coffre-fort 0 » m'intrigue mais le 0 me fait croire que c'est vide, alors que l'accueil parle d'un coffre à $10,580 ; « Dictionnaire » et « Communauté » ne m'ont pas attirée.",
+   "mot_de_la_fin": "Plus complet et plus agréable que mon Excel, je sais où j'en suis en trois secondes, mais j'hésiterais à y mettre mes vrais comptes tant que je ne suis pas rassurée sur mes données, et le comparateur doit arrêter de me faire douter sur « le moins cher ».",
+   "recommande": 7
+  }
+ },
+ "cartes": {
+  "P001": {
+   "prenom": "Sofia",
+   "segment": "Trader financé expérimenté",
+   "appareil": "ordinateur",
+   "outil": "un carnet papier"
+  },
+  "P002": {
+   "prenom": "Pauline",
+   "segment": "Scalpeur des annonces",
+   "appareil": "ordinateur",
+   "outil": "un fichier Excel"
+  },
+  "P003": {
+   "prenom": "Samir",
+   "segment": "Trader régulier multi-comptes",
+   "appareil": "ordinateur",
+   "outil": "TradeZella"
+  },
+  "P004": {
+   "prenom": "Karim",
+   "segment": "Trader à temps partiel",
+   "appareil": "ordinateur",
+   "outil": "le tableau de bord de sa prop firm, rien d'autre"
+  },
+  "P005": {
+   "prenom": "Dylan",
+   "segment": "Trader financé expérimenté",
+   "appareil": "telephone",
+   "outil": "le tableau de bord de sa prop firm, rien d'autre"
+  },
+  "P006": {
+   "prenom": "Lina",
+   "segment": "Trader régulier multi-comptes",
+   "appareil": "telephone",
+   "outil": "le tableau de bord de sa prop firm, rien d'autre"
+  },
+  "P007": {
+   "prenom": "Lucas",
+   "segment": "Trader à temps partiel",
+   "appareil": "telephone",
+   "outil": "Notion"
+  },
+  "P008": {
+   "prenom": "Maxime",
+   "segment": "Débutant en challenge",
+   "appareil": "ordinateur",
+   "outil": "un carnet papier"
+  },
+  "P009": {
+   "prenom": "Nour",
+   "segment": "Débutant en challenge",
+   "appareil": "ordinateur",
+   "outil": "un fichier Excel"
+  },
+  "P010": {
+   "prenom": "Bilal",
+   "segment": "Trader régulier multi-comptes",
+   "appareil": "ordinateur",
+   "outil": "un fichier Excel"
+  },
+  "P011": {
+   "prenom": "Hugo",
+   "segment": "Débutant en challenge",
+   "appareil": "ordinateur",
+   "outil": "le tableau de bord de sa prop firm, rien d'autre"
+  },
+  "P012": {
+   "prenom": "Sarah",
+   "segment": "Trader régulier multi-comptes",
+   "appareil": "telephone",
+   "outil": "un fichier Excel"
+  }
+ }
+}

@@ -1,0 +1,106 @@
+{"type":"ouvrir","appareil":"ordinateur","t":17893,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":26585,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/002.png","t":27003,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":32898,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/003.png","t":33074,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":38701,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/004.png","t":38939,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":45115,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/005.png","t":45342,"tache":null}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":53970,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/006.png","t":55198,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":61805,"tache":null}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/007.png","t":62056,"tache":null}
+{"type":"geste","cmd":"touche","args":"Échap","ecran":"equation","section":"equation","t":69431,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/008.png","t":70452,"tache":null}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"Challenges","t":74772,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/009.png","t":75718,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":81613,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/010.png","t":81878,"tache":null}
+{"type":"geste","cmd":"clic","args":"Financés","ecran":"challenges","section":"challenges","cible":"Financés","t":89638,"tache":null}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/011.png","t":90535,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"finances","section":"finances","t":97890,"tache":null}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/012.png","t":98086,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"finances","section":"finances","t":106022,"tache":null}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/013.png","t":106208,"tache":null}
+{"type":"geste","cmd":"clic","args":"Live","ecran":"finances","section":"finances","cible":"Live","t":112114,"tache":null}
+{"type":"vue","ecran":"live","nom":"Mes comptes › Live","section":"live","nomSection":"Live","change":true,"capture":"founder/testeurs/captures/P008/014.png","t":113002,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"live","section":"live","t":122272,"tache":null}
+{"type":"vue","ecran":"live","nom":"Mes comptes › Live","section":"live","nomSection":"Live","change":true,"capture":"founder/testeurs/captures/P008/015.png","t":122443,"tache":null}
+{"type":"geste","cmd":"survoler","args":"25","ecran":"live","section":"live","cible":"Payout sorti","t":133074,"tache":null}
+{"type":"vue","ecran":"live","nom":"Mes comptes › Live","section":"live","nomSection":"Live","change":true,"capture":"founder/testeurs/captures/P008/016.png","t":133276,"tache":null}
+{"type":"tache-debut","id":"T1","t":137988,"tache":"T1"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/017.png","t":139068,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Challenges","ecran":"accueil","section":"accueil","cible":"Challenges","t":144189,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/018.png","t":145123,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"20","ecran":"challenges","section":"challenges","cible":"Ajouter un compte","t":148313,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/019.png","t":149845,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"5","ecran":"ajout","section":"ajout","cible":"(icône sans nom)","t":156007,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/020.png","t":156638,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"Apex Trader Funding","t":160281,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/021.png","t":160697,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"6","ecran":"ajout","section":"ajout","cible":"(icône sans nom)","t":166617,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/022.png","t":166981,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"Intraday","t":173351,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/023.png","t":173684,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"$50K","t":177199,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/024.png","t":177810,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"11","ecran":"ajout","section":"ajout","cible":"Suivant →","t":184598,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/025.png","t":185147,"tache":"T1"}
+{"type":"geste","cmd":"ecrire","args":"4 Apex 50K #4","ecran":"ajout","section":"ajout","cible":"Ex: Apex 50K n°2","t":194330,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":false,"capture":"founder/testeurs/captures/P008/026.png","t":194790,"tache":"T1"}
+{"type":"sans-effet","cmd":"ecrire","cible":"Ex: Apex 50K n°2","t":194790,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"Suivant →","t":201444,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/027.png","t":201903,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"4","ecran":"ajout","section":"ajout","cible":"Suivant →","t":207928,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P008/028.png","t":208708,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"5","ecran":"ajout","section":"ajout","cible":"Ajouter l'achat ($24.90) à la comptabilité","t":263989,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":false,"capture":"founder/testeurs/captures/P008/029.png","t":264592,"tache":"T1"}
+{"type":"sans-effet","cmd":"clic","cible":"Ajouter l'achat ($24.90) à la comptabilité","t":264592,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"7","ecran":"ajout","section":"ajout","cible":"Créer le compte","t":268481,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/030.png","t":269459,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"51","ecran":"challenges","section":"challenges","cible":"Actions du compte","t":277377,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P008/031.png","t":277609,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"47","ecran":"challenges","section":"challenges","cible":"Ouvrir la fiche","t":285456,"tache":"T1"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P008/032.png","t":286405,"tache":"T1"}
+{"type":"tache-fin","id":"T1","reponse":"Compte ajouté : Apex 50K nommé Apex 50K #4 (Challenges > Ajouter un compte, 4 étapes, formule Intraday choisie au hasard car je ne connais pas EOD). Mais je n'ai pas pu saisir mes 167 $ : l'assistant proposait l'achat à 24,90 $ (code promo SAVENOW) sans champ pour mon vrai prix, donc j'ai décoché l'","gestes":15,"duree":156717,"sections":["accueil","challenges","ajout","fiche"],"ok":true,"detail":"comptes créés : Apex 50K #4 (Apex Trader Funding, 50000, challenge)","attendu":"un challenge Apex 50K de plus","t":294705,"tache":"T1"}
+{"type":"tache-debut","id":"T5","t":299413,"tache":"T5"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/033.png","t":300653,"tache":"T5"}
+{"type":"geste","cmd":"clic","args":"Financés","ecran":"accueil","section":"accueil","cible":"Financés","t":306702,"tache":"T5"}
+{"type":"vue","ecran":"finances","nom":"Mes comptes › Financés","section":"finances","nomSection":"Financés","change":true,"capture":"founder/testeurs/captures/P008/034.png","t":307612,"tache":"T5"}
+{"type":"geste","cmd":"clic","args":"45","ecran":"finances","section":"finances","cible":"Apex 100K PA : ouvrir la fiche","t":312070,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P008/035.png","t":313215,"tache":"T5"}
+{"type":"geste","cmd":"clic","args":"30","ecran":"fiche","section":"fiche","cible":"Payouts ×2","t":324411,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P008/036.png","t":324702,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":346231,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P008/037.png","t":346531,"tache":"T5"}
+{"type":"tache-fin","id":"T5","reponse":"NON, pas aujourd'hui : Retirable = 0 $, il me manque 615 $ pour atteindre le buffer (103 100 $ de solde, j'en suis à 102 485 $). Attention : le gros cercle de l'onglet Payouts affiche '3 315 $ restant' (objectif du payout n°3 à 5 800 $), ce qui m'a embrouillé entre 615 $ et 3 315 $.","gestes":4,"duree":55368,"sections":["accueil","finances","fiche"],"ok":true,"detail":"réponse : NON, pas aujourd'hui : Retirable = 0 $, il me manque 615 $ pour atteindre le buffer (103 100 $ de solde, j'en suis à 102 485 $). Attention :","attendu":"non : il manque 615 $","t":354781,"tache":"T5"}
+{"type":"tache-debut","id":"T3","t":358840,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/038.png","t":359981,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"Équation du risque","ecran":"accueil","section":"accueil","cible":"Équation du risque","t":373119,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/039.png","t":374334,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"equation","section":"equation","t":386386,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/040.png","t":386656,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"16","ecran":"equation","section":"equation","cible":"Voir compte par compte (9)","t":393634,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/041.png","t":393889,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"12","ecran":"equation","section":"equation","cible":"Tes comptes : 2 sur 2 (la branche est un conseil, non notée)","t":407505,"tache":"T3"}
+{"type":"vue","ecran":"equation","nom":"Équation du risque","section":"equation","nomSection":"Équation du risque","change":true,"capture":"founder/testeurs/captures/P008/042.png","t":407771,"tache":"T3"}
+{"type":"tache-fin","id":"T3","reponse":"PRUDENCE (15/20, demi-taille) et 1 micro (MNQ) au maximum sur Topstep 50K (section Tes comptes > Clip size). Petite confusion : la ligne de Topstep dit aussi 'feu vert 15:30 → 17:30' alors que le titre dit Prudence, et je ne comprends pas 'Attends T2'.","gestes":4,"duree":57718,"sections":["accueil","equation"],"ok":true,"detail":"réponse : PRUDENCE (15/20, demi-taille) et 1 micro (MNQ) au maximum sur Topstep 50K (section Tes comptes > Clip size). Petite confusion : la ligne de ","attendu":"feu prudence (15/20)","t":416558,"tache":"T3"}
+{"type":"tache-debut","id":"T7","t":420304,"tache":"T7"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/043.png","t":421392,"tache":"T7"}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":426077,"tache":"T7"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P008/044.png","t":426501,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"Comparateur","ecran":"accueil","section":"accueil","cible":"Comparateur","t":433061,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P008/045.png","t":434056,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"31","ecran":"comparateur","section":"comparateur","cible":"50K","t":441698,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P008/046.png","t":441924,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"41","ecran":"comparateur","section":"comparateur","cible":"Liste","t":456830,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P008/047.png","t":457096,"tache":"T7"}
+{"type":"geste","cmd":"ecrire","args":"36 Apex","ecran":"comparateur","section":"comparateur","cible":"Chercher une firme ou une formule","t":464268,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P008/048.png","t":464479,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"44","ecran":"comparateur","section":"comparateur","cible":"Recherche « Apex » ×","t":483670,"tache":"T7"}
+{"type":"vue","ecran":"comparateur","nom":"Comparateur","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P008/049.png","t":483923,"tache":"T7"}
+{"type":"geste","cmd":"clic","args":"45","ecran":"comparateur","section":"comparateur","cible":"Flex 50K chez Funded Next","t":488627,"tache":"T7"}
+{"type":"vue","ecran":"comparateur-fenetre","nom":"Comparateur › fenêtre « Flex 50K »","section":"comparateur","nomSection":"Comparateur","change":true,"capture":"founder/testeurs/captures/P008/050.png","t":489844,"tache":"T7"}
+{"type":"tache-fin","id":"T7","reponse":"Funded Next (formule Flex 50K) à 69,99 $ avec le code FNFLEX, activation gratuite, total tout compris 69,99 $ : c'est le n°1 du classement par prix (Comparateur, filtre 50K). Apex Intraday 50K affiche 24,90 $ avec la promo mais +59 $ d'activation, donc plus cher au total (environ 83,90 $).","gestes":7,"duree":85433,"sections":["accueil","comparateur"],"ok":true,"detail":"réponse : Funded Next (formule Flex 50K) à 69,99 $ avec le code FNFLEX, activation gratuite, total tout compris 69,99 $ : c'est le n°1 du classement p · nommée en premier : Funded Next","attendu":"tout compris (activation comprise) : Funded Next Flex à 69.99 $ ; prix d’achat seul : Apex Trader Funding Intraday à 24.9 $","t":505737,"tache":"T7"}
+{"type":"fermer","erreurs":0,"t":511411,"tache":null}

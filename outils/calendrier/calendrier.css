@@ -47,6 +47,9 @@
 .kal-couches{gap:6px;padding:0}
 .kal-couches button svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .kal-barre{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+/* la mesure (P&L de trading · Argent réel) puis la portée, côte à côte (sélecteurs segmentés d'Apple) */
+.kal-bg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;max-width:100%}
+.kal-mes button:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:1px}
 .kal-portee{align-items:center}
 .kal-cpt-b{display:inline-flex;align-items:center;gap:7px;height:30px;max-width:220px;padding:0 10px 0 13px;border-radius:999px;border:0;
   font:600 13px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -181,6 +184,11 @@ html.v2 .kal-k.serie>b svg{width:20px;height:20px;color:var(--k-n)!important}
 .kal-ar i{flex:1 1 0;min-width:4px;height:100%;transform-origin:left}
 .kal-ar i.p{background:var(--k-g)}.kal-ar i.d{background:var(--k-r)}
 .kal-salle .kal-i-jl b.jal{font-size:26px}
+/* l'argent réel : ta rentabilité (la piste se remplit de la part de tes dépenses que tes payouts ont remboursée), les
+   payouts et les dépenses du mois */
+.kal-salle :is(.kal-i-rt,.kal-i-pa,.kal-i-de)>b{font-size:26px}
+.kal-k b.kal-nb.eq{color:var(--k-o)}
+.kal-i-rt .ap-pg{margin:2px 0 1px}
 
 /* ══════ La grille du mois ══════ */
 .kal-scene>.kal-grille,.kal-grille{position:relative;isolation:isolate;padding:10px;border-radius:26px;background-color:var(--lg-teinte,rgba(15,15,17,.66));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));border:1px solid var(--lg-filet,rgba(255,255,255,.09))}
@@ -343,6 +351,8 @@ html.v2 #kal-p .kal-p-net.eq b{color:var(--k-o)!important}
   .kal-tete h1{font-size:25px}
   .kal-nav{width:100%}.kal-per{flex:1;min-width:0}
   .kal-barre{flex-direction:column;align-items:stretch}
+  .kal-bg{flex-direction:column;align-items:stretch;width:100%}
+  .kal-bg>.kal-seg{flex:0 0 auto;max-width:100%}
   .kal-portee,.kal-couches{overflow-x:auto;scrollbar-width:none;max-width:100%}
   .kal-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .kal-k.vedette{grid-column:1/-1}

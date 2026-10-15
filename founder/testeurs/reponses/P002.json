@@ -1,0 +1,125 @@
+{
+ "id": "P002",
+ "premiere_impression": "Très beau et très complet : un écran sombre avec un gros « Bénéfice net global » et, juste dessous, les payouts reçus et les dépenses, donc j'ai pu refaire la soustraction de tête (10 580 − 1 336 = 9 244) et ça m'a rassurée. En revanche je ne savais pas où cliquer en premier : il y a beaucoup de blocs et des noms qui ne me parlent pas (« Le trésor », « La vitrine », « Mode boss »).",
+ "taches": {
+  "T2": {
+   "facile": 4,
+   "commentaire": "J'ai cliqué sur l'onglet « Ce mois » de l'accueil : « Bénéfice net · octobre 2026 » affiche $1,979 (2 300 $ de payouts − 321 $ de dépenses), et « Mois par mois » donne le même chiffre. Ce qui m'a aidée : la soustraction est écrite sous le gros chiffre. Ce qui m'a gênée : l'accueil s'ouvre sur « Depuis le début » ($9,244), et un bandeau signale que 2 comptes n'ont pas de ligne d'achat, donc ce net est peut-être un peu trop beau."
+  },
+  "T4": {
+   "facile": 4,
+   "commentaire": "Je suis passée par Challenges, le menu ⋯ de la carte Topstep, puis « Saisir ma séance » : l'import du relevé Tradovate est très clair (brut +351,50 $, frais 5,92 $ calculés d'après le barème Topstep, net +345,58 $, 5 trades, et le graphique de la séance en prime). Ce qui m'a gênée : l'entrée est cachée dans un menu ⋯ au lieu d'un bouton visible, et après l'import le solde du Topstep a bougé de +371 $ (51 516 → 51 887) alors que ma séance fait +345,58 $ : 25 $ d'écart que je n'explique pas. La fiche affiche aussi la date en 10/14/2026 et des heures en PM."
+  },
+  "T1": {
+   "facile": 3,
+   "commentaire": "J'ai trouvé « Ajouter un compte » dans Challenges et l'assistant en 4 étapes est bien guidé (firme, formule, taille, règles préremplies) : compte créé. Mais je n'ai trouvé nulle part où mettre mes 167 $ : il propose 24,90 $ « avec le code SAVENOW », je ne savais pas quelle formule (Intraday, EOD, Sans Activation) correspond à mon achat, j'ai donc coupé l'ajout automatique à la compta et mes 167 $ ne sont pas enregistrés. Les règles préremplies (drawdown 2 000 $, 6 minis) ne sont pas non plus celles de mes autres Apex 50K vues dans le Mode Trading (2 500 $, 4 contrats)."
+  },
+  "T6": {
+   "facile": 5,
+   "commentaire": "Discipline, bouton « Tout est respecté », puis je descends à la checklist du soir et je décoche « Pas d'overtrading » : 5/6, l'écran passe à « Partiel » et le menu affiche 5/6. C'est évident et rapide. Seul petit doute : pas de bouton « enregistrer », j'ai dû voir le 5/6 dans le menu pour être sûre que c'était pris."
+  }
+ },
+ "sections": {
+  "accueil": {
+   "comprend": "Le résumé de mon argent : bénéfice net (payouts − dépenses) sur le mois, l'année ou depuis le début, mon coffre de payouts, puis mes comptes en cours avec leur avancement vers l'objectif. C'est aussi là que j'ai vu l'alerte « Demain, jour d'annonces ».",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "« Le trésor », « La vitrine », « Mode boss », « Traduire mon net en choses concrètes » : je ne sais pas ce qu'il y a derrière avant de cliquer. Deux gros chiffres verts différents ($9,244 en haut, +$15,676 plus bas) et il faut réfléchir pour savoir lequel est mon vrai argent. La citation de James Dean prend de la place pour rien.",
+   "manque": "Mes annonces du lendemain et l'heure où je dois être à plat, directement sur l'accueil (je ne les ai vues qu'en notification). Pouvoir cliquer sur « Dépenses $321 » pour voir les lignes : je n'ai pas vu de lien."
+  },
+  "trading": {
+   "comprend": "Une salle de trading pour préparer et vivre la séance : compte à rebours de la prochaine grosse annonce (Core PPI, Retail Sales…) avec prévu et précédent, calendrier Forex Factory en heure de Paris, heure à laquelle chaque firme veut que je sois à plat, règles news de chaque firme (Tier 1 interdit chez TPT), fil FinancialJuice, mouvement attendu du NQ, niveaux, Fed.",
+   "clarte": 3,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Poser mon équation » / « ton feu, ta taille et ta branche » : je n'ai pas compris. « Mur » et « Colonne », l'onglet « Mes mots ». Les pastilles « Flat à 22:59 » en bas à droite se superposent au fil, la carte thermique affiche « TradingView ne répond pas », et en cliquant sur la croix pour quitter, le menu du compte s'est ouvert par-dessus.",
+   "manque": "Un verdict simple pour ma séance de 15:30 en haut de l'écran (trader, ne pas trader, taille réduite jusqu'à telle heure). Une alerte hors de la page : le chrono ne sert que si je laisse l'écran ouvert. J'ai recalculé le « mouvement attendu » du NQ (volatilité implicite) et ça colle, mais je n'ai pas vu de lien vers la source des prévisions d'annonces."
+  },
+  "cycles": {
+   "comprend": "Un planificateur de réinvestissement : quelle part de chaque payout je remets dans de nouveaux comptes (la « cagnotte »), puis un plan d'achats par tranches chez Lucid, Apex, TPT avec les prix du comparateur et mes résultats par firme.",
+   "clarte": 3,
+   "utilite": 3,
+   "frequence": "mois",
+   "perdu": "Le titre « Cycles » ne dit rien, il faut lire la phrase en dessous. « Cagnotte », « tranche », « grand livre », « tarif de pack », « À privilégier ». « ×95 comptes » pour Apex alors que le plan s'arrête à 24 comptes au total. « 0 validé sur 1 terminé » pour Top Step et « 0 validé sur 0 terminé » pour TPT à côté de payouts reçus : ça ne colle pas.",
+   "manque": "Un lien vers la règle officielle de chaque firme à côté des plafonds de comptes (le texte dit seulement « vérifie la règle de chaque firme »)."
+  },
+  "communaute": {
+   "comprend": "Un réseau social de traders : un fil de posts avec des séances partagées (courbe, net, nombre de trades), un classement des payouts du mois, des traders à suivre, « Respect » et commentaires. Je peux publier ma propre séance.",
+   "clarte": 4,
+   "utilite": 2,
+   "frequence": "mois",
+   "perdu": "« Respect » (« 0 respect » dans « Ta semaine » : j'imagine l'équivalent d'un like). « Comparer les séances ». Les séances partagées affichent 09:30 → 11:15 sans dire en quelle heure, alors que moi je trade à 15:30.",
+   "manque": "Savoir avant de publier qui peut voir ma séance (je ne l'ai pas vu à l'écran). Un filtre « jours d'annonces » : le seul post utile pour moi était celui de LeaScalp sur le CPI."
+  },
+  "mois": {
+   "comprend": "La compta du mois : payouts encaissés, dépenses (achats de comptes), bilan net et « pour 1 $ investi », avec un bandeau qui me prévient quand des comptes n'ont pas de ligne d'achat, et des boutons pour importer, ajouter une dépense ou un payout.",
+   "clarte": 4,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "La page s'appelle « Comptabilité » alors que j'ai cliqué sur « Mois par mois », et il y a aussi une entrée « Comptabilité » dans le menu : je ne vois pas la différence. « Part des firmes ≈ $122 », « 5 % du demandé », « 1 à préciser » : je n'ai pas compris ces cartes.",
+   "manque": "Sur le premier écran je n'ai vu que des totaux, pas les lignes de dépenses et de payouts : j'aimerais les voir juste sous le bilan pour vérifier chaque dollar (je n'ai pas fait défiler plus bas)."
+  },
+  "challenges": {
+   "comprend": "La liste de mes comptes en challenge : P&L en cours, avancement vers l'objectif (% de $3K), validés et cramés, « mode boss » quand je m'approche du but, plus les boutons pour ajouter ou lier des comptes et un menu ⋯ par compte.",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "« Lier des comptes » et « Copy Apex » / « Déployer les 3 comptes » (je devine le copy-trading mais rien ne l'explique), « mode boss », « Grouper Mois / Semaine ».",
+   "manque": "Un bouton « + séance » visible directement sur la carte du compte, sans passer par le menu ⋯. Sur les cartes que j'ai vues, je n'ai pas vu ma marge avant le drawdown."
+  },
+  "fiche": {
+   "comprend": "La page d'un compte : solde, avancement vers l'objectif, liste de mes séances avec P&L, cumul, note de 1 à 10, plages horaires et notes, plus la courbe, le calendrier, le carnet de trades et les réglages (règles du compte).",
+   "clarte": 4,
+   "utilite": 5,
+   "frequence": "jour",
+   "perdu": "Date au format américain (10/14/2026) et heures en PM dans la séance alors que le graphique est en heure de Paris.",
+   "manque": "Une ligne qui explique les écarts de solde (mon solde a bougé de +371 $ pour une séance de +345,58 $). Je n'ai pas vu, en haut de la fiche, mon plancher de drawdown, le niveau à ne pas toucher."
+  },
+  "ajout": {
+   "comprend": "L'assistant en 4 étapes pour ajouter un compte : type (Challenge, Funded, Live), firme, formule et taille, nombre et nom, objectif, règles (clip size, drawdown, daily loss limit) et l'option d'ajouter l'achat à la comptabilité.",
+   "clarte": 3,
+   "utilite": 4,
+   "frequence": "mois",
+   "perdu": "Pas de champ pour le prix que j'ai payé : il propose 24,90 $ « avec le code SAVENOW ». « Formule d'évaluation » (Intraday / EOD / Sans Activation) sans prix visible avant de choisir. L'étape « 2 / 4 — Prop firm & nom » ne parle pas de la firme (déjà choisie à l'étape 1). « Rules of engagement » en anglais, Daily Loss Limit à 0 pour dire « aucune ».",
+   "manque": "Un champ « prix payé » (et la date d'achat) modifiable, et le prix de chaque formule affiché pour retrouver celle que j'ai achetée. Un nom automatique du type « Apex 50K #4 » comme mes autres comptes (il a mis « Apex Trader Funding 50K »)."
+  },
+  "discipline": {
+   "comprend": "Mon bilan du soir : une checklist de mes règles de trader (6 chez moi), je coche ce que j'ai tenu, et il calcule ma série, ma moyenne, mes jours parfaits et la règle la plus difficile (le revenge trading chez moi), avec un « mot du soir » libre.",
+   "clarte": 5,
+   "utilite": 4,
+   "frequence": "jour",
+   "perdu": "Rien de bloquant. Pas de bouton « enregistrer » : j'ai dû regarder le 5/6 dans le menu pour être sûre que c'était pris.",
+   "manque": "Un rappel à la fin de ma session (17:30) pour ne pas oublier le bilan (je n'ai pas ouvert « Configurer », il est peut-être déjà là). Pouvoir retrouver les séances où j'ai coché « non tenu » pour les relire."
+  }
+ },
+ "pas_ouvertes": "Je suis allée là où j'avais un besoin : annonces, mes comptes, saisir ma séance, bilan du soir. Financés, Live, Statistiques, Calendrier, Objectifs et Comparateur : les noms me parlent mais ne répondaient à aucune des tâches ni à ma question du moment. « Empire » et « Coffre-fort » ne me disent pas ce qu'il y a dedans, surtout « Empire ». « Équation du risque » m'intrigue mais je ne voyais pas ce qu'on attendait de moi. « Comptabilité » à côté de « Mois par mois » : je n'ai pas compris la différence. « Dictionnaire » ne m'est pas utile, je connais le vocabulaire.",
+ "mots_flous": [
+  "Empire",
+  "Le trésor / La vitrine / Coffre-fort",
+  "Mode boss",
+  "Équation du risque / équation du jour / « ta branche »",
+  "Cycles",
+  "cagnotte",
+  "tranche",
+  "grand livre",
+  "tarif de pack",
+  "Mur / Colonne",
+  "Mes mots",
+  "Respect (« 0 respect »)",
+  "Part des firmes",
+  "Traduire mon net en choses concrètes",
+  "Lier des comptes / Copy Apex"
+ ],
+ "top3": [
+  "trading",
+  "challenges",
+  "fiche"
+ ],
+ "moins_utile": "communaute",
+ "remplace": "Mon fichier Excel de suivi (comptes, séances, payouts, dépenses), et en grande partie le calendrier économique que j'ouvre avant chaque séance ainsi que mon pense-bête des heures de flat par firme. Pas TradingView.",
+ "frein": "La confiance dans les chiffres : un écart de 25 $ sur le solde de mon Topstep après l'import, et l'impossibilité de saisir le vrai prix de mon Apex (167 $ au lieu de 24,90 $). Ensuite, l'import d'un CSV à la main pour chaque séance, et un Mode Trading très dense.",
+ "manque": "Pouvoir vérifier chaque chiffre : un clic sur « Dépenses », sur un solde ou sur une carte de la compta pour voir les lignes qui le composent, et pouvoir saisir le vrai prix payé d'un compte. Aussi être prévenue hors de la page (alerte avant l'annonce et avant l'heure de flat), car le chrono ne sert que si je laisse le Mode Trading ouvert.",
+ "recommande": 7,
+ "mot_de_la_fin": "Pour une scalpeuse des annonces, le Mode Trading avec les heures de flat et les règles news par firme, c'est exactement ce qui me manque dans Excel, et le reste est soigné ; mais tant que je ne peux pas vérifier chaque chiffre et saisir mes vrais prix, je garderai mon fichier à côté."
+}

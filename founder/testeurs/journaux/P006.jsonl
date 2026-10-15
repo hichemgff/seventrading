@@ -1,0 +1,140 @@
+{"type":"ouvrir","appareil":"telephone","t":18171,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":27158,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/002.png","t":27273,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":31451,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/003.png","t":31577,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":35985,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/004.png","t":36104,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"accueil","section":"accueil","t":40936,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/005.png","t":41020,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":45563,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/006.png","t":45699,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"accueil","section":"accueil","t":49732,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/007.png","t":49873,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":60209,"tache":null}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/008.png","t":60355,"tache":null}
+{"type":"geste","cmd":"clic","args":"8","ecran":"accueil","section":"accueil","cible":"Challenges","t":63507,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P006/009.png","t":64356,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"challenges","section":"challenges","t":68982,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P006/010.png","t":69086,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"challenges","section":"challenges","cible":"☰","t":75191,"tache":null}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P006/011.png","t":75497,"tache":null}
+{"type":"geste","cmd":"clic","args":"13","ecran":"challenges","section":"challenges","cible":"Discipline —","t":78727,"tache":null}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/012.png","t":79524,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":84114,"tache":null}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/013.png","t":84214,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":88206,"tache":null}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/014.png","t":88347,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":93054,"tache":null}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/015.png","t":93181,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"discipline","section":"discipline","cible":"☰","t":98184,"tache":null}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/016.png","t":98388,"tache":null}
+{"type":"geste","cmd":"defiler","args":"menu","ecran":"discipline","section":"discipline","t":101510,"tache":null}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/017.png","t":101659,"tache":null}
+{"type":"geste","cmd":"clic","args":"16","ecran":"discipline","section":"discipline","cible":"Dictionnaire","t":104635,"tache":null}
+{"type":"vue","ecran":"dico","nom":"Dictionnaire","section":"dico","nomSection":"Dictionnaire","change":true,"capture":"founder/testeurs/captures/P006/018.png","t":105479,"tache":null}
+{"type":"geste","cmd":"defiler","args":"","ecran":"dico","section":"dico","t":110391,"tache":null}
+{"type":"vue","ecran":"dico","nom":"Dictionnaire","section":"dico","nomSection":"Dictionnaire","change":true,"capture":"founder/testeurs/captures/P006/019.png","t":110481,"tache":null}
+{"type":"geste","cmd":"clic","args":"19","ecran":"dico","section":"dico","cible":"Ouvrir la fiche : Abonnement mensuel","t":117220,"tache":null}
+{"type":"vue","ecran":"dico-fenetre","nom":"Dictionnaire › fenêtre « Abonnement mensuel »","section":"dico","nomSection":"Dictionnaire","change":true,"capture":"founder/testeurs/captures/P006/020.png","t":118088,"tache":null}
+{"type":"geste","cmd":"clic","args":"1","ecran":"dico-fenetre","section":"dico","cible":"Fermer la fiche","t":128959,"tache":null}
+{"type":"vue","ecran":"dico","nom":"Dictionnaire","section":"dico","nomSection":"Dictionnaire","change":true,"capture":"founder/testeurs/captures/P006/021.png","t":129791,"tache":null}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"dico","section":"dico","t":133105,"tache":null}
+{"type":"vue","ecran":"dico","nom":"Dictionnaire","section":"dico","nomSection":"Dictionnaire","change":true,"capture":"founder/testeurs/captures/P006/022.png","t":133210,"tache":null}
+{"type":"geste","cmd":"ecrire","args":"7 drawdown","ecran":"dico","section":"dico","cible":"Chercher un terme","t":135993,"tache":null}
+{"type":"vue","ecran":"dico","nom":"Dictionnaire","section":"dico","nomSection":"Dictionnaire","change":true,"capture":"founder/testeurs/captures/P006/023.png","t":136087,"tache":null}
+{"type":"tache-debut","id":"T5","t":143243,"tache":"T5"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/024.png","t":144142,"tache":"T5"}
+{"type":"geste","cmd":"clic","args":"6","ecran":"accueil","section":"accueil","cible":"Apex 100K PA ▲ $7,435 +7.44 %","t":150678,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P006/025.png","t":151644,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":156625,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P006/026.png","t":156806,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":162735,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P006/027.png","t":162920,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":168129,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P006/028.png","t":168295,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":187785,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P006/029.png","t":187945,"tache":"T5"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"fiche","section":"fiche","t":193304,"tache":"T5"}
+{"type":"vue","ecran":"fiche","nom":"Fiche d’un compte","section":"fiche","nomSection":"Fiche d’un compte","change":true,"capture":"founder/testeurs/captures/P006/030.png","t":193492,"tache":"T5"}
+{"type":"tache-fin","id":"T5","reponse":"Non, pas aujourd'hui : Retirable 0 $, il me manque 615 $ pour atteindre le buffer de 3 100 $ (safety net 103 100 $, solde 102 485 $) ; ensuite le payout n°3 est plafonné à 2 700 $ (minimum 500 $ par demande)","gestes":6,"duree":62117,"sections":["accueil","fiche"],"ok":true,"detail":"réponse : Non, pas aujourd'hui : Retirable 0 $, il me manque 615 $ pour atteindre le buffer de 3 100 $ (safety net 103 100 $, solde 102 485 $) ; ensui","attendu":"non : il manque 615 $","t":205360,"tache":"T5"}
+{"type":"tache-debut","id":"T3","t":209942,"tache":"T3"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/031.png","t":210896,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"7","ecran":"accueil","section":"accueil","cible":"Mode Trading","t":216474,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/032.png","t":217480,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"trading","section":"trading","t":223375,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/033.png","t":223709,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"trading","section":"trading","t":230380,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/034.png","t":230581,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"trading","section":"trading","t":235561,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/035.png","t":235786,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"6","ecran":"trading","section":"trading","cible":"Poser mon équation","t":241142,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/036.png","t":241372,"tache":"T3"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"trading","section":"trading","t":249649,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/037.png","t":249856,"tache":"T3"}
+{"type":"geste","cmd":"touche","args":"Espace","ecran":"trading","section":"trading","t":256402,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/038.png","t":256685,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"16","ecran":"trading","section":"trading","cible":"Tes comptes : Clip size, Branche de l'arbre","t":273979,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":false,"capture":"founder/testeurs/captures/P006/039.png","t":274187,"tache":"T3"}
+{"type":"sans-effet","cmd":"clic","cible":"Tes comptes : Clip size, Branche de l'arbre","t":274187,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"19","ecran":"trading","section":"trading","cible":"Clip size · tes comptes : Prudent","t":287670,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":true,"capture":"founder/testeurs/captures/P006/040.png","t":287927,"tache":"T3"}
+{"type":"geste","cmd":"clic","args":"23","ecran":"trading","section":"trading","cible":"Détail","t":304302,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":false,"capture":"founder/testeurs/captures/P006/041.png","t":304497,"tache":"T3"}
+{"type":"sans-effet","cmd":"clic","cible":"Détail","t":304497,"tache":"T3"}
+{"type":"geste","cmd":"touche","args":"Bas","ecran":"trading","section":"trading","t":308613,"tache":"T3"}
+{"type":"vue","ecran":"trading","nom":"Mode Trading","section":"trading","nomSection":"Mode Trading","change":false,"capture":"founder/testeurs/captures/P006/042.png","t":308820,"tache":"T3"}
+{"type":"sans-effet","cmd":"touche","cible":"Bas","t":308821,"tache":"T3"}
+{"type":"tache-fin","id":"T3","reponse":"Prudence (15 sur 20, demi-taille) et 1 micro MNQ au maximum sur le Topstep 50K (base 2 de ma discipline, divisée par deux)","gestes":11,"duree":106157,"sections":["accueil","trading"],"ok":true,"detail":"réponse : Prudence (15 sur 20, demi-taille) et 1 micro MNQ au maximum sur le Topstep 50K (base 2 de ma discipline, divisée par deux)","attendu":"feu prudence (15/20)","t":316099,"tache":"T3"}
+{"type":"tache-debut","id":"T6","t":320176,"tache":"T6"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/043.png","t":321193,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":324357,"tache":"T6"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/044.png","t":324567,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"menu haut","ecran":"accueil","section":"accueil","t":328264,"tache":"T6"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/045.png","t":328435,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"13","ecran":"accueil","section":"accueil","cible":"Discipline —","t":331603,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/046.png","t":332486,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"11","ecran":"discipline","section":"discipline","cible":"Tout est respecté","t":338792,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/047.png","t":338918,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":343594,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/048.png","t":343733,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"","ecran":"discipline","section":"discipline","t":346648,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/049.png","t":346988,"tache":"T6"}
+{"type":"geste","cmd":"clic","args":"13","ecran":"discipline","section":"discipline","cible":"Pas d’overtrading","t":350187,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/050.png","t":350300,"tache":"T6"}
+{"type":"geste","cmd":"defiler","args":"debut","ecran":"discipline","section":"discipline","t":357934,"tache":"T6"}
+{"type":"vue","ecran":"discipline","nom":"Discipline","section":"discipline","nomSection":"Discipline","change":true,"capture":"founder/testeurs/captures/P006/051.png","t":358092,"tache":"T6"}
+{"type":"tache-fin","id":"T6","reponse":"Dans Discipline, j'ai touché « Tout est respecté » (6/6) puis décoché « Pas d'overtrading » dans la checklist du soir : le bilan du jour affiche 5/6, Partiel","gestes":8,"duree":41387,"sections":["accueil","discipline"],"ok":true,"detail":"5 règle(s) cochée(s)","attendu":"5 règles cochées sur 6, sans « Pas d’overtrading »","t":361563,"tache":"T6"}
+{"type":"tache-debut","id":"T1","t":365308,"tache":"T1"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/052.png","t":366271,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"1","ecran":"accueil","section":"accueil","cible":"☰","t":370834,"tache":"T1"}
+{"type":"vue","ecran":"accueil","nom":"Tableau de bord","section":"accueil","nomSection":"Tableau de bord","change":true,"capture":"founder/testeurs/captures/P006/053.png","t":371069,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"accueil","section":"accueil","cible":"Challenges","t":374661,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P006/054.png","t":375571,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"11","ecran":"challenges","section":"challenges","cible":"Ajouter un compte","t":379119,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P006/055.png","t":380116,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"6","ecran":"ajout","section":"ajout","cible":"$50K","t":386568,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":false,"capture":"founder/testeurs/captures/P006/056.png","t":386775,"tache":"T1"}
+{"type":"sans-effet","cmd":"clic","cible":"$50K","t":386775,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Choisir ma propfirm","ecran":"ajout","section":"ajout","rate":"introuvable","t":389520,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":false,"capture":"founder/testeurs/captures/P006/057.png","t":392207,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Prop firm","ecran":"ajout","section":"ajout","rate":"introuvable","t":405149,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"13","ecran":"ajout","section":"ajout","cible":"Suivant →","t":430419,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P006/058.png","t":430686,"tache":"T1"}
+{"type":"geste","cmd":"touche","args":"Tab","ecran":"ajout","section":"ajout","t":442085,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":false,"capture":"founder/testeurs/captures/P006/059.png","t":442246,"tache":"T1"}
+{"type":"sans-effet","cmd":"touche","cible":"Tab","t":442246,"tache":"T1"}
+{"type":"geste","cmd":"touche","args":"Tab","ecran":"ajout","section":"ajout","t":447785,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":false,"capture":"founder/testeurs/captures/P006/060.png","t":448155,"tache":"T1"}
+{"type":"sans-effet","cmd":"touche","cible":"Tab","t":448155,"tache":"T1"}
+{"type":"geste","cmd":"touche","args":"Bas","ecran":"ajout","section":"ajout","t":454901,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P006/061.png","t":455133,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"Choisir la prop firm","ecran":"ajout","section":"ajout","rate":"introuvable","t":484328,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"8","ecran":"ajout","section":"ajout","cible":"Suivant →","t":489333,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P006/062.png","t":489538,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"4","ecran":"ajout","section":"ajout","cible":"Suivant →","t":496392,"tache":"T1"}
+{"type":"vue","ecran":"ajout","nom":"Ajouter un compte","section":"ajout","nomSection":"Ajouter un compte","change":true,"capture":"founder/testeurs/captures/P006/063.png","t":496633,"tache":"T1"}
+{"type":"geste","cmd":"clic","args":"6","ecran":"ajout","section":"ajout","cible":"Créer le compte","t":539489,"tache":"T1"}
+{"type":"vue","ecran":"challenges","nom":"Mes comptes › Challenges","section":"challenges","nomSection":"Challenges","change":true,"capture":"founder/testeurs/captures/P006/064.png","t":540467,"tache":"T1"}
+{"type":"tache-fin","id":"T1","reponse":"abandon : j'ai créé un challenge 50K via « Ajouter un compte » (4 étapes) mais je n'ai pas réussi à ouvrir la liste des prop firms pour choisir Apex, et aucune étape ne demande les 167 $ ; il apparaît comme « Compte 50K » sans logo, pas comme mon Apex 50K","gestes":12,"duree":198618,"sections":["accueil","challenges","ajout"],"ok":"partiel","detail":"comptes créés : Compte 50K (—, 50000, challenge)","attendu":"un challenge Apex 50K de plus","t":563926,"tache":"T1"}
+{"type":"fermer","erreurs":0,"t":570701,"tache":null}
