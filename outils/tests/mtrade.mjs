@@ -380,7 +380,7 @@ ok(a0.moment==='avant'&&a0.mo==='Pré-ouverture'&&/Relis ton plan/.test(a0.cs),'
 ok(a0.avant==='briefing,chrono,niveaux','les blocs mis en avant pour la pré-ouverture : '+a0.avant);
 ok(/n’est pas posée/.test(a0.pj)&&a0.pjb,'le plan du jour : l’équation n’est pas posée, « Poser mon équation » (action principale)');
 const b0=await bulles();
-ok(b0.some(b=>/ambre/.test(b.cls)&&/CPI et 2 autres à 14:30/.test(b.t)&&/dans 03:5\d/.test(b.t)&&/Alpha Zero 50K dès 14:28/.test(b.t)&&/TPT Pro 50K avant 14:30/.test(b.t)&&/tu coupes autour, flat de 14:25 à 14:45/.test(b.t)),
+ok(b0.some(b=>/ambre/.test(b.cls)&&/CPI et 2 autres à 14:30/.test(b.t)&&/dans 03:[45]\d/.test(b.t)&&/Alpha Zero 50K dès 14:28/.test(b.t)&&/TPT Pro 50K avant 14:30/.test(b.t)&&/tu coupes autour, flat de 14:25 à 14:45/.test(b.t)),
   'une bulle à 5 min de l’annonce : les comptes à mettre à plat et ta stratégie'+(b0.length?'':' (aucune bulle)'));
 ok(b0.length&&b0.every(b=>b.b),'chaque bulle porte la couleur de son bloc');
 await p.screenshot({path:S+'shots/mt_bulle_'+W+'.png'});
@@ -428,7 +428,8 @@ let c=await p.evaluate(()=>{const e=document.querySelector('.mt-ch');return {cls
   }});Object.assign(c,await cal());
 ok(/proche/.test(c.cls)&&c.alerte,'à 4 minutes du CPI : cadre ambre');
 ok(/CPI m\/m · Core CPI m\/m · CPI y\/y/.test(c.t)&&/Inflation/.test(c.t)&&/14:30/.test(c.t),'le groupe d’annonces : '+c.t);
-ok(/^0?3:5\d$/.test(c.n),'le compte à rebours : '+c.n);
+// L'horloge de la page avance aussi en temps réel : la salle met plusieurs secondes à s'ouvrir sur une machine lente.
+ok(/^0?3:[45]\d$/.test(c.n),'le compte à rebours : '+c.n);
 ok(/⏱/.test(c.titre)&&/CPI/.test(c.titre),'le titre de l’onglet compte aussi : '+c.titre);
 ok(c.zones.some(z=>/Alpha Zero 50K/.test(z)&&/14:28/.test(z)&&/14:32/.test(z)),'Alpha : flat de 14:28 à 14:32 : '+c.zones.join(' | '));
 ok(c.zones.some(z=>/TPT Pro 50K/.test(z)&&/Tier 1 interdites/.test(z)),'TPT : Tier 1 interdites');
@@ -436,7 +437,7 @@ ok(/1 autre compte/.test(c.ok),'Apex : news autorisées ('+c.ok+')');
 ok(c.jours==='L12·0 M13·0 M14*·3 J15·1 V16·1','le calendrier : les jours de la semaine en pastilles, aujourd’hui choisi, un point rouge par annonce forte ('+c.jours+')');
 ok(c.lignes.join(' | ')==='11:40 USD FOMC Member Bowman Speaks ·passe | MAINTENANT 14:26 | 14:30 USD CPI m/m ·prochain | 14:30 USD Core CPI m/m ·prochain | 14:30 USD CPI y/y ·prochain | 16:30 USD Crude Oil Inventories | 19:00 USD FOMC Member Waller Speaks | 20:00 USD Beige Book',
   'aujourd’hui (USD, tous impacts) : passées éteintes, « maintenant », la prochaine en avant : '+c.lignes.join(' | '));
-ok(c.cpt.length===1&&/^0?3:5\d$/.test(c.cpt[0])&&c.glose.includes('Livre beige de la Fed')&&c.glose.includes('Inflation (CPI)'),'la prochaine annonce a son compte à rebours ('+c.cpt.join()+'), chaque annonce sa glose en français');
+ok(c.cpt.length===1&&/^0?3:[45]\d$/.test(c.cpt[0])&&c.glose.includes('Livre beige de la Fed')&&c.glose.includes('Inflation (CPI)'),'la prochaine annonce a son compte à rebours ('+c.cpt.join()+'), chaque annonce sa glose en français');
 await p.screenshot({path:S+'shots/mt_mur_'+W+'.png'});
 // Ce qui compte maintenant : 4 à 5 lignes, chacune à la couleur de son bloc, qui mènent au bloc et l'allument.
 const bf=await p.evaluate(()=>[...document.querySelectorAll('.mt-bf-l')].map(l=>({b:l.dataset.vers,c:getComputedStyle(l).getPropertyValue('--mt-c').trim(),bt:l.tagName==='BUTTON',
@@ -1176,8 +1177,8 @@ await p.clock.runFor(800);await p.waitForTimeout(100);
 await p.screenshot({path:S+'shots/mt_flat_'+W+'.png'});
 // Le soir, la prochaine annonce forte est demain : la carte du chrono se fait petite, le calendrier passe devant.
 const chr=await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch');return {red:c.classList.contains('reduit'),grand:!!c.querySelector('.mt-ch-n'),
-  n:(c.querySelector('.mt-ch-c')||{}).textContent||'',t:(c.querySelector('.mt-ch-t span')||{}).textContent||'',h:Math.round(c.getBoundingClientRect().height)}});
-ok(chr.red&&!chr.grand&&/^16:1\d:\d\d$/.test(chr.n)&&/^Demain, jeudi 15 oct\. à 14:30/.test(chr.t)&&chr.h<=(mobile?230:200),'le soir, l’annonce de demain : la carte du chrono en petit ('+chr.h+' px, « '+chr.t+' », '+chr.n+')');
+  n:(c.querySelector('.mt-ch-c span')||{}).textContent||'',q:(c.querySelector('.mt-ch-q')||{}).textContent||'',t:c.querySelector('.mt-ch-m')?c.querySelector('.mt-ch-m').getAttribute('data-tip'):'',h:Math.round(c.getBoundingClientRect().height)}});
+ok(chr.red&&!chr.grand&&/^16:1\d:\d\d$/.test(chr.n)&&chr.q==='Demain à 14:30'&&/^Demain, jeudi 15 oct\. à 14:30/.test(chr.t)&&chr.h<=(mobile?100:80),'le soir, l’annonce de demain : la carte du chrono en petit ('+chr.h+' px, « '+chr.q+' », '+chr.n+')');
 
 // ── Le journal du jour ──
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});

@@ -24,7 +24,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -300,7 +300,7 @@ function mtOuvrir(){
   var el=document.getElementById('mt');
   if(!el){el=document.createElement('div');el.id='mt';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mode Trading');document.body.appendChild(el)}
   MT.ouvert=true;MT.edition=false;MT.choix=false;MT.phase='';MT.cartePosee='';MT.titre=document.title;
-  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.filtres=false;
+  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;MT.cal.filtres=false;
   if(typeof mtAssistantOuvrir==='function')mtAssistantOuvrir();
   document.documentElement.classList.add('mt-actif');
   mtCharpente();
@@ -987,8 +987,9 @@ function mtNewsDe(a){
 }
 /* La carte de l'annonce se fait petite quand l'annonce est loin — plus de 8 h avant, donc toujours la veille au soir
    (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le
-   calendrier ») : le compte à rebours en petit, les prévisions et les règles des firmes dans un dépliant ; le
-   calendrier, juste dessous, devient l'élément principal du bloc. Elle reprend sa taille à 8 h de l'annonce. */
+   calendrier », puis « encore plus petit, que j'aie une bonne vision de tout ») : deux lignes, une seule dans un bloc
+   large ; les prévisions et les règles des firmes dans un dépliant ; le calendrier, juste dessous, devient l'élément
+   principal du bloc. Elle reprend sa taille à 8 h de l'annonce. */
 var MT_CH_LOIN=8*3600e3;
 function mtChReduit(N,now){return !!N&&N.phase==='calme'&&N.ts-now>MT_CH_LOIN}
 // Le dépliant de la carte réduite : ouvert pour une annonce (sa clé), refermé pour la suivante.
@@ -1015,10 +1016,11 @@ function mtChZonesHTML(N,Zs,st){
   +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
   +'</div>';
 }
-// Le jour de l'annonce en mots : « Aujourd’hui à 20:00 », « Demain, jeudi 15 oct. à 14:30 », « Lundi 19 oct. à 14:30 ».
-function mtChQuand(ts,now){
-  var j=mtParts(ts,'Europe/Paris').iso,auj=mtParts(now,'Europe/Paris').iso,dt=mtJourTxt(ts,{weekday:'long',day:'numeric',month:'short'});
-  return (j===auj?'Aujourd’hui':j===mtIsoPlus(auj,1)?'Demain, '+dt:dt.charAt(0).toUpperCase()+dt.slice(1))+' à '+mtHM(ts);
+// Le jour de l'annonce en mots : « Aujourd’hui à 20:00 », « Demain, jeudi 15 oct. à 14:30 », « Lundi 19 oct. à 14:30 » ;
+// en court (court), sans redire la date de demain : « Demain à 14:30 », « Lun. 19 oct. à 14:30 ».
+function mtChQuand(ts,now,court){
+  var j=mtParts(ts,'Europe/Paris').iso,auj=mtParts(now,'Europe/Paris').iso,dt=mtJourTxt(ts,{weekday:court?'short':'long',day:'numeric',month:'short'});
+  return (j===auj?'Aujourd’hui':j===mtIsoPlus(auj,1)?(court?'Demain':'Demain, '+dt):dt.charAt(0).toUpperCase()+dt.slice(1))+' à '+mtHM(ts);
 }
 /* Le chrono : en tête, le temps qui reste (il suit la seconde, même quand le contenu défile dans un bloc
    rétréci) ; puis la pièce maîtresse — l'annonce, son compte à rebours, ses prévisions en petit tableau et la
@@ -1038,24 +1040,25 @@ function mtB_chrono(el,x){
   }
   var h='';
   if(N&&red){
-    // La carte réduite : l'annonce, son jour et son compte à rebours en petit, les comptes à mettre à plat en une ligne ;
-    // les prévisions et les règles des firmes dans un dépliant.
+    // La carte réduite, en deux lignes (une seule dans un bloc large) : l'annonce et son compte à rebours ; puis son jour, les
+    // comptes à mettre à plat et ce qu'elle est, avec « Comprendre » et « Détails » au bout. Les prévisions et les règles des
+    // firmes dans le dépliant.
     var Zr=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},str=typeof mtStrategie==='function'?mtStrategie(N,Zr):'';
     var glr=mtGlose(N.evts[0].titre),dr=N.ts-now,lr=dr>86400e3,pvH=mtChPrevHTML(N),znH=mtChZonesHTML(N,Zr,str),ouv=MT.chDet===N.cle;
     var nb=Zr.G.reduce(function(s,g){return s+g.noms.length},0);
     var noms=N.evts.map(function(e){return esc(e.titre)}).join(' · ');
-    h+='<div class="mt-ch calme reduit">'
+    h+='<div class="mt-ch calme reduit"><span class="mt-sr">Prochaine annonce à fort impact</span>'
       // Chaque partie est une case de la grille (mise en page selon la largeur du bloc, trading.css).
-      +'<em class="mt-ch-e"><i aria-hidden="true"></i><span>Prochaine annonce<span class="mt-ch-lg"> à fort impact</span></span></em>'
-      +'<div class="mt-ch-c'+(lr?' long':'')+'" '+(lr?'data-mt-dans="'+N.ts+'">'+mtDuree(dr):'data-mt-chrono="'+N.ts+'">'+mtChrono(dr))+'</div>'
-      +'<div class="mt-ch-t"><b'+(N.evts.length>2?' data-tip="'+noms+'"':'')+'>'+noms+'</b>'
-        +'<span>'+mtChQuand(N.ts,now)+(glr?' · '+esc(glr):'')+'</span></div>'
-      +(nb?'<div class="mt-ch-z"'+(typeof mtZoneRegle==='function'?' data-tip="'+esc(Zr.G.map(function(g){return mtNoms(g.noms)+' : '+mtZoneRegle(g,N)}).join(' · '))+'"':'')+'>'
-        +mtIco('alerte')+'<span><b>'+nb+' compte'+(nb>1?'s':'')+'</b> à mettre à plat autour de '+mtHM(N.ts)+'</span></div>':'')
+      +'<div class="mt-ch-t"><i aria-hidden="true"></i><b'+(N.evts.length>1?' data-tip="'+noms+'"':'')+'>'+noms+'</b></div>'
+      +'<div class="mt-ch-c'+(lr?' long':'')+'"><small>dans</small> <span '+(lr?'data-mt-dans="'+N.ts+'">'+mtDuree(dr):'data-mt-chrono="'+N.ts+'">'+mtChrono(dr))+'</span></div>'
+      +'<div class="mt-ch-m" data-tip="'+mtChQuand(N.ts,now)+(glr?' · '+esc(glr):'')+'"><span class="mt-ch-q">'+mtChQuand(N.ts,now,true)+'</span>'
+        +(nb?' · <span class="mt-ch-z"'+(typeof mtZoneRegle==='function'?' data-tip="'+esc(Zr.G.map(function(g){return mtNoms(g.noms)+' : '+mtZoneRegle(g,N)}).join(' · '))+'"':'')+'>'
+          +mtIco('alerte')+'<b>'+nb+' compte'+(nb>1?'s':'')+'</b><span class="mt-ch-zl"> à mettre à plat</span></span>':'')
+        +(glr?' · <span class="mt-ch-gl">'+esc(glr)+'</span>':'')+'</div>'
       +'<div class="mt-ch-a">'
-        +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span>Comprendre<span class="mt-ch-lg"> l’annonce</span></span></button>':'')
-        +(pvH||znH?'<button type="button" class="mt-ch-dt" data-mf="ch-det" aria-expanded="'+ouv+'" aria-controls="mt-ch-det" onclick="mtChDetails(\''+N.cle+'\')" data-tip="'
-          +(pvH&&znH?'Les prévisions et les règles de tes firmes':pvH?'Les prévisions':'Les règles de tes firmes')+'"><span>Détails</span>'+mtIco('bas')+'</button>':'')
+        +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" aria-label="Comprendre l’annonce" data-tip="Comprendre l’annonce" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span class="mt-ch-lg">Comprendre</span></button>':'')
+        +(pvH||znH?'<button type="button" class="mt-ch-dt" data-mf="ch-det" aria-expanded="'+ouv+'" aria-controls="mt-ch-det" aria-label="Détails" onclick="mtChDetails(\''+N.cle+'\')" data-tip="'
+          +(pvH&&znH?'Les prévisions et les règles de tes firmes':pvH?'Les prévisions':'Les règles de tes firmes')+'"><span class="mt-ch-lg2">Détails</span>'+mtIco('bas')+'</button>':'')
       +'</div>'
       +(pvH||znH?'<div class="mt-ch-det" id="mt-ch-det"'+(ouv?'':' hidden')+'>'+pvH+znH+'</div>':'')
     +'</div>';
@@ -1091,6 +1094,33 @@ function mtB_chrono(el,x){
   // Puis le calendrier complet de Forex Factory, jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
   h+=mtCalHTML(now,N);
   el.innerHTML=h;
+  // La liste se place à l'image suivante, avant d'être peinte (sans forcer la mise en page de toute la salle à chaque
+  // redessin) ; quand le bloc change de taille (un geste, une transition), elle se recale avec lui.
+  if(!el._mtCal){el._mtCal=true;requestAnimationFrame(function(){el._mtCal=false;mtCalPlacer(el)})}
+  if(!el._mtRo&&window.ResizeObserver){el._mtRo=new ResizeObserver(function(){mtCalPlacer(el)});el._mtRo.observe(el)}
+}
+/* Dans un bloc posé à la main, la liste du calendrier défile seule. Un jour s'ouvre sur ce qui arrive (la ligne
+   « Maintenant », l'annonce d'avant au-dessus) et la suit au fil des redessins ; dès que le trader la fait défiler
+   lui-même, elle reste où il l'a mise pour ce jour-là (un redessin du fil, toutes les 30 s, ne la remonte plus). */
+function mtCalPlacer(el){
+  var ul=el&&el.querySelector('.mt-cal ul');if(!ul)return;
+  var max=ul.scrollHeight-ul.clientHeight;
+  if(max>1){
+    var t=0;
+    if(MT.cal.posJ===MT.cal.sel&&MT.cal.pos!=null)t=MT.cal.pos;
+    else{var nw=ul.querySelector('.mt-cal-now'),vs=nw&&(nw.previousElementSibling||nw);if(vs)t=ul.scrollTop+vs.getBoundingClientRect().top-ul.getBoundingClientRect().top}
+    t=Math.max(0,Math.min(max,Math.round(t)));
+    // La position posée ici est retenue : l'évènement « scroll » qu'elle déclenche n'est pas un geste du trader.
+    if(Math.abs(ul.scrollTop-t)>=1){ul._mtT=t;ul.scrollTop=t}
+  }
+  mtCalBords(ul);
+}
+// Ce qui dépasse en haut ou en bas de la liste s'efface en fondu (comme sous la barre d'une vue d'iOS).
+function mtCalBords(ul){var max=ul.scrollHeight-ul.clientHeight;ul.classList.toggle('d-h',max>1&&ul.scrollTop>1);ul.classList.toggle('d-b',max>1&&ul.scrollTop<max-1)}
+function mtCalDefile(ul){
+  mtCalBords(ul);
+  if(ul._mtT!=null&&Math.abs(ul.scrollTop-ul._mtT)<1)return;
+  ul._mtT=null;MT.cal.pos=ul.scrollTop;MT.cal.posJ=MT.cal.sel;
 }
 
 /* ══════════ Le calendrier économique, jour par jour (Forex Factory) ══════════
@@ -1200,7 +1230,7 @@ function mtCalHTML(now,N){
     });
     if(!posee&&ajd)lis.push(mtCalMaintenant(now));
     h+='<div class="mt-cal'+(reel?' avec-reel':'')+'" data-carre><div class="mt-cal-th" aria-hidden="true"><span>Heure</span><span></span><span>Devise</span><span>Annonce</span><span class="rl">Réel</span><span class="pv">Prévu</span><span class="pr">Préc.</span></div>'
-      +'<ul aria-label="'+esc('Annonces du '+jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'">'+lis.join('')+'</ul></div>';
+      +'<ul aria-label="'+esc('Annonces du '+jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'" onscroll="mtCalDefile(this)">'+lis.join('')+'</ul></div>';
   }else{
     var cache=D.length-G.length,suite=J.slice(i+1).find(function(d){return deJour(d).some(function(e){return mtCalGarde(e,F)})});
     h+='<div class="mt-cal-vide"><b>'+(D.length?'Aucune annonce avec tes filtres ce jour-là':'Aucune annonce ce jour-là')+'</b>'
