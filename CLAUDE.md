@@ -419,7 +419,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
 (Liquid Glass), à leurs mesures (relevées dans Framework7 v9, licence MIT). Trois parties :
 - **`apple.css`**, injecté **en tout dernier** par `outils/comparateur/injecte.py` (après `vert.css`) ; chaque règle est
   forcée par `html.v2 :is(<sélecteurs>,#ap#ap#ap#ap)` (comme le `#vc` de `vert.css`). Le monde (`#md`), la citation du jour,
-  le bilan, le code et Before 30 gardent leur police ; l'admin garde sa salle de contrôle noir et or.
+  le bilan, le code et Before 30 gardent leur police ; l'admin est au même style que le reste du site depuis le 15 octobre 2026.
   - **La police d'Apple partout** (`--ap-font` : `-apple-system`, le vrai SF Pro sur Mac, iPhone et iPad, Inter ailleurs ; SF
     Pro et les SF Symbols ne peuvent pas être servis par un site) ; les grands titres en SF Pro Display gras, approche serrée.
     Geist ne sert plus que là où `apple.css` ne passe pas.
@@ -472,7 +472,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   recherche et le bouton du menu (masques), la cloche et `BARRE_IC` ; puis **les 22 jeux d'icônes des modules** (`A2_ICO`,
   `CPT_IC`, `EQ_ICO`, `MT_ICO`… ; table `C` des noms qui reviennent, `P` de ceux propres à un module) : chaque entrée reçoit
   son symbole dans le `<svg>` du module (un `<svg class="jd-sfi">` intérieur à 88 % de la case, `path.jd-sfp` plein), qui
-  garde sa classe et sa taille ; une entrée sans équivalent garde son tracé ; l'admin et le monde gardent les leurs. Une
+  garde sa classe et sa taille ; une entrée sans équivalent garde son tracé ; l'admin a les siens (`ADM_SF` de `pilotage.js`) et le monde garde les siens. Une
   nouvelle icône : un nom de `JD_SF` dans la table (et dans `NOMS`, puis relancer `symboles.py`, s'il manque).
 - **Les vrais SF Symbols** (demandés par l'utilisateur) : **impossibles sur un site**. La licence d'Apple les réserve aux apps
   de ses plateformes (images « fournies par le système » des accords Xcode et SDK d'Apple ; un site n'y entre pas), et ce sont
@@ -630,30 +630,47 @@ firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journa
 
 - Sources : `outils/admin/pilotage.js` et `pilotage.css`, injectés avec le
   comparateur par `python3 outils/comparateur/injecte.py`.
-- **Centre de pilotage** (nouveau design) : en-tête « Centre de pilotage » avec l'état des données
-  (`#adm-etat`, `admEtatMaj` : point vert, heure de lecture, Actualiser) et onglets à icônes `.adm-nav`
-  avec pastilles (`admNbMaj` : total à traiter, signalements en rouge, membres à relancer, promos / fiches).
+- **Centre de pilotage** : en-tête « Centre de pilotage » (grand titre de 32 px) avec l'état des données
+  (`#adm-etat`, `admEtatMaj` : heure de lecture en gris, « Actualiser » en capsule de verre) et les onglets `.adm-nav`
+  (sélecteur segmenté d'Apple, symboles `ADM_NAV_SF` posés par `admNavIcones`) avec pastilles (`admNbMaj` : total à traiter,
+  grises, rouges — le badge d'Apple — pour un signalement ou une règle Firestore manquante ; membres à relancer, promos /
+  fiches) ; au téléphone, le symbole seul sauf l'onglet ouvert, que le rail ramène au milieu (`admNavCentrer`).
   **Vue d'ensemble** (`admPilotage`) : période 7 / 30 / 90 jours (`adm.per`) comparée à la précédente
-  (`admEcart`), exports CSV ; quatre tuiles à mini-barres (nouveaux membres, actifs, payouts déclarés,
-  posts) ; **À traiter** (`admATraiter` : signalements, promos qui finissent sous 7 j, nouveaux inscrits
+  (`admEcart`), exports CSV, dans le pupitre ; **À traiter** (`admATraiter` : signalements, promos qui finissent sous 7 j, nouveaux inscrits
   sans compte, membres qui ne reviennent plus, fiches à revérifier, comptes sans e-mail, règles Firestore
   manquantes — chacun avec son bouton d'action) ; **Activation des membres** (inscrits → onboarding →
   un compte → une séance → un challenge validé → un payout, % et part de l'étape d'avant) ; graphiques ;
   **Ce qui se passe** (fil des derniers événements : inscriptions, comptes ouverts, validés, cramés,
   payouts, posts ; clic = fiche du membre) ; meilleurs payouts, plus présents, firmes les plus suivies.
-  **Membres** : dernière visite (verte si récente, rouge au-delà de 14 j) et présence sur 30 jours
-  (`adminPresenceHTML`), tri par dernière visite par défaut, compteurs sur les filtres. Les autres
-  onglets reprennent la même matière (tuiles, sections, chiffres en Geist). Test : `admin.mjs`.
-- **Salle de contrôle** (style de l'admin, choix de l'utilisateur) : chaque onglet ouvre sur un **bandeau
-  en direct** (`admHero` : fond noir et or animé — grille en perspective, faisceau, lueur —, « En direct »,
-  quatre chiffres géants qui montent `admCompter`, écart, courbe néon `admSpark` ou jauge, défilé
-  d'événements) : vue d'ensemble, `admHeroMembres`, `admHeroFirmes`, `admHeroCommu`, `admHeroComparateur`,
-  et le **dossier d'un membre** (`admDossier`). Panneaux de cockpit partout (fond noir, liseré et équerres
-  d'or qui suivent l'arrondi, titres en petites capitales dorées), lignes à trait d'or au survol,
-  pipeline des membres, courbe d'activité néon (`admAire`), posts en cartes (halo rouge si signalé).
-  Dossier : challenges et financés **repliés par défaut** (`adminPlis`, résumé actifs / passés / cramés),
-  dépenses limitées aux 8 dernières (`adminDepTout`). L'effet d'apparition au défilement (`jd-rv`) est
-  coupé dans l'admin ; une carte de compte incomplète se dessine sur une copie normalisée.
+  **Membres** : dernière visite (en blanc si récente, en orange au-delà de 14 j) et présence sur 30 jours
+  (`adminPresenceHTML`, une case grise pleine par jour de visite), tri par dernière visite par défaut, compteurs
+  sur les filtres. Test : `admin.mjs`.
+- **Au style d'Apple, comme le reste du site** (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le
+  reste du site » ; la salle de contrôle noir et or d'avant — grille en perspective, faisceau, néon, « En direct », défilé,
+  équerres et titres dorés, trait d'or, clignotements — est retirée : ne pas y revenir). Chaque onglet ouvre sur **le pupitre**
+  (`admHero` : le verre sombre du site, **le mot géant de la page** — Pilotage, Membres, Firmes, Communauté, Comparateur, Dossier —,
+  le seul, immobile, à la taille de sa longueur `--n` ; le titre et sa phrase grise ; quatre chiffres à filets : tuile grise au
+  symbole blanc `.adm-ki`, chiffre blanc — vert pour un gain, rouge pour une perte, `t` —, l'écart en capsule grise `.adm-ec` dont
+  seul le texte dit le sens — `up` vert, `dn` rouge, `att` orange pour ce qui attend (**jamais la classe `.or`**, prise par une règle
+  globale qui force l'or) —, une petite courbe pleine `admSpark` façon Bourse, une piste `apProg` ou l'anneau d'Activité
+  `apAnneau`) : vue d'ensemble, `admHeroMembres`, `admHeroFirmes`, `admHeroCommu`, `admHeroComparateur` et **le dossier d'un
+  membre** (`admDossier`). Les plaques : le verre du site, 24 px, sans liseré ni lueur, titrées d'une tuile grise au symbole
+  blanc (`admBoxH`, `.adm-tu`) ; les symboles façon SF Symbols (`ADM_SF`, `admIco`, tracé au trait d'autrefois en secours).
+  **Les listes groupées d'iOS** (remplissage gris, filets fins) : À traiter (le nombre en pastille — rouge pour ce qui est
+  urgent, orange pour ce qui attend —, le bouton de verre à droite), le pipeline (étape dans un disque gris, piste grise
+  `apProg`), les classements (rang dans un disque gris), les fiches à revérifier, le journal, la liste des firmes du
+  comparateur ; les membres et les prop firms en lignes de la liste de macOS (rangées serrées par requête de conteneur `adml`,
+  `admsec`). **Les graphiques pleins** (`admBarres`, ton `t` : gris pour un nombre, vert les payouts, rouge les achats ; au
+  survol, les autres barres passent à leur teinte pleine plus sombre ; un mois sur trois légendé) ; l'activité en trait plein
+  gris (`admAire`), le point de fin cerclé de sombre. Filtres des membres en pastilles d'Apple, tris et périodes en
+  sélecteurs segmentés, « Supprimer » en capsule teintée de rouge, l'or pour la seule action principale ; « Signalé » dans la
+  pastille rouge des badges ; un code promo dans la liste des firmes en capsule grise (l'or reste au comparateur). Le
+  « tout est à jour » : le rond plein des Rappels. Dossier : challenges et financés **repliés par défaut** (`adminPlis`, une
+  plaque de verre par phase, actifs / passés / cramés en capsules grises — passés en vert, cramés en rouge, à zéro en gris `z`),
+  dépenses limitées aux 8 dernières (`adminDepTout`). L'effet d'apparition au défilement (`jd-rv`) est coupé dans l'admin ;
+  une carte de compte incomplète se dessine sur une copie normalisée. `admin.mjs` contrôle le style à chaque onglet (plus
+  d'or hors de l'action principale et des codes promo, aucune animation en boucle, aucun dégradé d'or, rien hors de l'écran)
+  et `apple.mjs` passe aussi l'admin (seul le mot géant du pupitre reste, comme sur les autres pages).
 - Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
   par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
   `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
@@ -2276,7 +2293,7 @@ disparaît aussi — les variables d'or de chaque module (`--a2-or`, `--k-or`, `
 « Payé », sceau d'un payout justifié), **rouge** = ce qui coûte, **blanc** = le neutre (jauges et cartes de challenge,
 anneaux « en cours », « Sommet » de la courbe, radar, long, annonces du calendrier, aujourd'hui en disque blanc,
 « moyen » des jauges et des notes, frise / horloge / barres du guide, meilleure tranche de l'horloge des stats
-cerclée de blanc). L'admin (salle de contrôle noir et or), l'écran d'accès, le bilan et Before 30 ne sont pas touchés.
+cerclée de blanc). L'écran d'accès, le bilan et Before 30 ne sont pas touchés (l'admin est au style d'Apple, voir « L'admin »).
 **Troisième passe, page par page avec l'utilisateur** : **plus aucun or plein nulle part** (« c'est horrible ») — les
 ronds « + » (Ajouter un compte, photo de profil, centre d'ajout), compteurs et étiquettes en verre clair ou disque blanc ;
 **un gain en vert** (la vitrine : chaque certificat a un **liseré vert et le montant vert** ; **le record est une carte d'or brillante** — fond d'or, liseré d'or clair, reflet qui passe en boucle `a2Brille`, étiquette « Record » en or, montant en blanc —, payout du calendrier, « Payé », meilleur mois du coffre, médaillons des
@@ -2920,7 +2937,7 @@ node barre.mjs           # menu du compte et notifications au style d'Apple : pa
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
-node admin.mjs           # admin : Pilotage, Membres, Prop firms, Communauté (et 390 844)
+node admin.mjs           # admin : Pilotage, Membres (et le dossier d'un membre), Prop firms, Communauté, Comparateur (et l'éditeur d'une firme) ; le style d'Apple à chaque onglet : plus d'or hors de l'action principale, aucune animation en boucle, rien hors de l'écran (et 390 844)
 node before30.mjs 1440 900 # Before 30, le site à part : démo, gestes, import, Firebase simulé (n'écrit que before30) (et 390 844)
 node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, before30 jamais écrasé
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site

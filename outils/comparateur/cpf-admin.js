@@ -17,6 +17,7 @@ function cpfAdmOnglet(o){
   if(o==='comptes'&&typeof renderAdmin==='function'){renderAdmin();if(typeof admCharger==='function'&&!adm.charge)admCharger()}
   else if(o==='firmes')cpfAdmRender();
   else if(typeof admRender==='function')admRender();
+  if(typeof admNavCentrer==='function')admNavCentrer();
 }
 function cpfAdmCopie(x){return JSON.parse(JSON.stringify(x))}
 function cpfAdmMsg(t,type){cpfAdm.msg=t;cpfAdm.msgT=type||'ok';cpfAdmRender()}

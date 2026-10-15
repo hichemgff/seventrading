@@ -32,18 +32,15 @@ html.v2 :is(
   .cpf-zone .cpx-px em,.cpx-px em,.cpx-tl-h em,.cpx-gc-h em.cpx-gc-p,.cpx-cw-o-p em,
   .cpx-c-s i.cpf-ddt.dd-static,.cpx-gc-dd i.cpf-ddt.dd-static,.cpx-fm-t i.cpf-ddt.dd-static,.cpx-ddt-h i.cpf-ddt.dd-static,
   .cpf-zone .cpx-sty-c.ok .cpx-sty-i,.cpx-pf span.cpx-pf-l,.cpf-zone .ok i,#view-comparateur .ok>i,
-  #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p,
-  #view-admin .adm-ec.up
+  #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 /* les mêmes avec une bordure : le liseré passe par la bordure */
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.ok,.cpf-pill.ok,
-  #st2 .st2-live,#view-admin .adm-live,#view-admin .cpf-adm-n,
+  #st2 .st2-live,
   #vt-host .vt-mb.top,#acc2 .vt-mb.top,
   .cpt-bd.ok,.cpt-bd.ok.vif
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:none!important}
-html.v2 :is(#view-admin .adm-live,#view-admin .cpf-adm-n
-,#vc#vc#vc#vc){color:var(--v-txt)!important}
 html.v2 :is(.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,
   .cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
@@ -57,8 +54,7 @@ html.v2 :is(
   .cpt-pill.ko,.acc-grp-e em.blown,.cpt-sec-h .acc-grp-e em.blown,
   .cpx-c-s i.cpf-ddt.dd-trail,.cpx-gc-dd i.cpf-ddt.dd-trail,.cpx-fm-t i.cpf-ddt.dd-trail,.cpx-ddt-h i.cpf-ddt.dd-trail,
   .cpf-zone .cpx-sty-c.bad .cpx-sty-i,.cpf-zone .bad i,
-  #view-sim .pf2-chips i.x,
-  #view-admin .adm-ec.dn
+  #view-sim .pf2-chips i.x
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
@@ -78,8 +74,7 @@ html.v2 :is(
   #cm .cc-fr-l i.g,#cm .cc-bd i.g,#cm .cm-moral i.v,#cm .auj i.g,#cm .cc-cl-leg i.g,
   .cpf-zone .cpf-ddr i.g,.cpf-ddr i.g,.cpf-zone .g u.cpx-bw,.cpx-fm-r i.cpx-bw,.cpf-zone .cpx-sty-r u.ok,.cpx-sty-r u.ok,.cpx-cw-bar u,
   .cpf-zone .cpx-lec-j.facile u,.cpx-lec-j.facile u,
-  #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2,
-  #view-admin .adm-jg em
+  #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2
 ,#vc#vc#vc#vc){background:var(--vb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
 /* … et rouge */
 html.v2 :is(
@@ -120,8 +115,7 @@ html.v2 :is(.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd 
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;background-image:none!important;box-shadow:none!important}
 html.v2 :is(
   .cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
-  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,
-  #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok
+  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
 /* les points « en direct » à la teinte de leur ton */
 html.v2 :is(.cpt-salle:not(.t-neg):not(.t-nul) .cpt-s-live,.vt-live,.cp-hero:not(.neg):not(.nul) .cp-s-live,#modal-hero:not(.t-neg):not(.t-nul) .cpt-s-live
@@ -183,9 +177,6 @@ html.v2 :is(.ch-legend i[style*="#248A3D" i]:not(.ln),.ch-legend i[style*="#30D1
 ,#vc#vc#vc#vc){background:var(--ch-v)!important;box-shadow:none!important}
 html.v2 :is(.ch-legend i[style*="#FF453A" i]:not(.ln)
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;box-shadow:none!important}
-/* les aires des courbes du calendrier : plus d'aire translucide ; celles de l'admin (sa salle noir et or) restent */
-html.v2 :is(#view-admin .adm-sp path,#view-admin .adm-sp.in path
-,#vc#vc#vc#vc){opacity:.4!important}
 
 /* ── 6. Les lisérés, points et barres dessinés en CSS (::before / ::after) ── */
 /* le liseré du haut d'une carte, d'une plaque de la fiche, d'une ligne de la liste : le vert profond du certificat,

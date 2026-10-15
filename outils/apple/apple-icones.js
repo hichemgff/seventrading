@@ -4,7 +4,7 @@
    posé dans le <svg> du module : un <svg> intérieur à la grille 56 × 56, à 88 % de la case (les symboles d'Apple
    remplissent plus leur case que les tracés au trait), sa classe et sa taille restent celles du module. Une entrée
    sans équivalent garde son tracé. Le Mode Trading, l'équation et les autres modules s'en servent tels quels ;
-   l'admin (salle de contrôle noir et or, choix de l'utilisateur) et le monde gardent les leurs. */
+   l'admin choisit les siens (ADM_SF de pilotage.js) et le monde garde les siens. */
 (function(){
   if(typeof JD_SF!=='object')return;
   // les noms qui reviennent d'un module à l'autre

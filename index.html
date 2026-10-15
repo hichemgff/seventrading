@@ -6227,7 +6227,7 @@ html.v2 :is(.view h2,#ap#ap#ap#ap){letter-spacing:-.018em!important}
 html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
-  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#ap#ap#ap#ap){letter-spacing:-.055em!important}
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){letter-spacing:-.055em!important}
 html.v2 :is(.vt-cp-rg,.cp-f-rg,.emp-te-rg,.dsc-rr .rg,.cy2-f-dec .rg,#account-page-host .cpd-rg .acc-rule::after,#soc-host .cc-pod-m span,
   .cpf-zone .cpx-s-n,.cy2-pa-n,.dsc-pa-n,.emp-pa-n,.obj-s-dec i,#ap#ap#ap#ap){letter-spacing:-.04em!important}
 html.v2 :is(.nav-group,#ap#ap#ap#ap){letter-spacing:.005em!important;text-transform:none!important}
@@ -11315,615 +11315,583 @@ html.v2-calme .cpf-zone .cpx-gp *,html.v2-calme .cpf-zone .cpx-gp *::before,html
   .cpf-zone .cpx-sty{grid-template-columns:1fr}
 }
 
-/* ═══ ADMIN : PILOTAGE, PROP FIRMS, COMMUNAUTÉ — la grammaire de « Mon profil » et des tuiles KPI ═══ */
-.cpf-adm-tabs{max-width:100%;overflow-x:auto;scrollbar-width:none}
-.cpf-adm-tabs::-webkit-scrollbar{display:none}
-.cpf-adm-tabs button{flex:0 0 auto}
-#view-admin .adm-sec{margin-bottom:14px}
-#view-admin .adm-st{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#view-admin .adm-st2{margin:18px 0 8px!important;font-size:13px!important;color:var(--c-body)!important;border:0!important;padding:0!important}
-#view-admin .adm-haut{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin:0 0 12px}
-#view-admin .adm-haut .cpf-adm-n{margin:0}
-#view-admin .adm-k4{grid-template-columns:repeat(4,minmax(0,1fr))!important;margin-top:12px}
-#view-admin .kpi-val.gold{color:var(--c-gold-l)}
-#view-admin .kpi-sub{line-height:1.4}
-#view-admin .cpf-adm-alert{margin:0 0 12px}
-#view-admin .cpf-adm-alert.info{border-color:rgba(91,157,255,.3);background:var(--c-blue-s)}
-#view-admin .cpf-adm-alert.info b{color:var(--c-blue)}
-.adm-load{display:flex;gap:8px;padding:18px 0}
-.adm-load i{width:10px;height:10px;border-radius:50%;background:var(--c-gold,#D4AF37);animation:admPoint 1s ease-in-out infinite}
-.adm-load i:nth-child(2){animation-delay:.15s}.adm-load i:nth-child(3){animation-delay:.3s}
-@keyframes admPoint{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:none}}
-html.v2-calme .adm-load i{animation:none;opacity:.6}
-
-/* Les graphiques */
-#view-admin .adm-graphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px;margin-top:4px}
-#view-admin .adm-graphs>.adm-gc:last-child:nth-child(odd):not(:first-child){grid-column:1/-1}
-#view-admin .adm-graphs.un{grid-template-columns:1fr;margin-top:14px}
-#view-admin .adm-gc{padding:14px 16px 10px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(255,255,255,.01);
-  border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)!important}
-#view-admin .adm-gc-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-#view-admin .adm-gc-h span{font-size:13px;color:var(--c-body);font-weight:500}
-#view-admin .adm-gc-h b{font:700 20px var(--c-mono);color:var(--c-ink);margin-left:auto}
-#view-admin .adm-gc-h small{width:100%;text-align:right;color:var(--c-mute);font-size:11.5px;margin-top:-4px}
-#view-admin .adm-ch{width:100%;height:auto;display:block;stroke:none!important}
-#view-admin .adm-ch *{stroke:none}
-#view-admin .adm-ch .g{stroke:rgba(255,255,255,.06)!important;stroke-width:1}
-#view-admin .adm-ch .base{stroke:rgba(255,255,255,.16)!important;stroke-width:1}
-#view-admin .adm-ch .ax{fill:var(--c-mute);font:10px var(--c-mono)}
-#view-admin .adm-ch .b{fill:rgba(212,175,55,.55);transition:fill .12s}
-#view-admin .adm-ch .b.fort{fill:#E9C75F}
-#view-admin .adm-ch .hit{fill:transparent}
-#view-admin .adm-ch g:hover .b{fill:#F3DC8A}
-#view-admin .adm-ch g:hover .hit{fill:rgba(255,255,255,.03)}
-#view-admin .adm-tab-b{all:unset;cursor:pointer;font-size:12px;color:var(--c-gold-l);margin-top:4px}
-#view-admin .adm-tab-b:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px;border-radius:4px}
-#view-admin .adm-tab{display:none;max-height:220px;overflow:auto;margin-top:8px}
-#view-admin .adm-tab.on{display:block}
-#view-admin .adm-tab table{width:100%;border-collapse:collapse;font-size:12.5px}
-#view-admin .adm-tab td{padding:5px 4px;border-top:1px solid rgba(255,255,255,.06)!important;color:var(--c-body)}
-#view-admin .adm-tab td:last-child{text-align:right;font-family:var(--c-mono);color:var(--c-ink)}
-
-/* Les listes de membres */
-#view-admin .adm-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-#view-admin .adm-2col>.adm-sec{margin-bottom:14px}
-#view-admin .adm-ll{display:flex;flex-direction:column;gap:6px}
-.cpf-zone .adm-ml{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;
-  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07);transition:border-color .15s}
-.cpf-zone .adm-ml:hover{border-color:rgba(212,175,55,.35)}
-.cpf-zone .adm-ml:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
-.cpf-zone .adm-ml>span:last-child{display:flex;flex-direction:column;min-width:0}
-.cpf-zone .adm-ml b{font-size:13.5px;font-weight:600;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cpf-zone .adm-ml small{font-size:12px;color:var(--c-mute)}
-.cpf-zone .adm-ml .adm2-av{width:32px;height:32px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
-  background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#8A6614)}
-.cpf-zone .adm-ml .adm2-av img{width:100%;height:100%;object-fit:cover}
-.cpf-zone .adm-ml .adm2-av b{color:#1a1206;font-size:11px;font-weight:800}
-
-/* Prop firms : une ligne par firme */
-#view-admin .adm-bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
-#view-admin .adm-bar2 .cpf-sort{margin:0}
-#view-admin .adm-pf-th,#view-admin .adm-pf{display:grid;grid-template-columns:30px minmax(180px,1.4fr) 120px minmax(170px,1.3fr) 130px 140px 18px;gap:14px;align-items:center}
-#view-admin .adm-pf-th{padding:0 14px 8px;color:var(--c-mute);font-size:12px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:6px}
-#view-admin .adm-pf{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px minmax(180px,1.4fr) 120px minmax(170px,1.3fr) 130px 140px 18px;gap:14px;align-items:center;
-  width:100%;padding:10px 14px;margin:0 0 6px;border-radius:14px;cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
-  border:1px solid rgba(255,255,255,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;transition:border-color .15s}
-#view-admin .adm-pf:hover{border-color:rgba(212,175,55,.32)}
-#view-admin .adm-pf.on{border-color:var(--c-gold);background:linear-gradient(180deg,rgba(212,175,55,.12),rgba(212,175,55,.03))}
-#view-admin .adm-pf:focus-visible{outline:2px solid var(--c-gold);outline-offset:2px}
-#view-admin .adm-pf.on .adm2-chev{transform:rotate(90deg);color:var(--c-gold-l)}
-#view-admin .adm2-chev{width:14px;height:14px;color:var(--c-mute)}
-#view-admin .adm-pf-n,#view-admin .adm-pf-c,#view-admin .adm-pf-r{display:flex;flex-direction:column;min-width:0;gap:2px}
-#view-admin .adm-pf-n b{font-size:14px;color:var(--c-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#view-admin .adm-pf small{font-size:11.5px;color:var(--c-mute)}
-#view-admin .adm-pf-c b,#view-admin .adm-pf-r b{font:600 14px var(--c-mono);color:var(--c-ink)}
-#view-admin .adm-pf-c b.plus{color:var(--c-green)}#view-admin .adm-pf-c b.moins{color:var(--c-red)}
-#view-admin .adm-pf-r i{display:block;height:5px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-#view-admin .adm-pf-r em{display:block;height:100%;border-radius:999px;background:var(--c-green)}
-#view-admin .adm-pf-det{margin:-2px 0 10px;padding:4px 14px 14px;border-radius:0 0 14px 14px}
-#view-admin .adm-pf-det .adm-k4{margin-top:4px}
-#view-admin .adm-pubrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-#view-admin .adm-pubrow b{font-size:14px;color:var(--c-ink)}
-#view-admin .adm-pubrow .cpf-adm-n{margin:4px 0 0;max-width:62ch}
-#view-admin .adm-pubb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-#view-admin .adm-seuil{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),rgba(10,10,12,.55)!important;border-color:rgba(255,255,255,.1)!important}
-
-/* Communauté */
-#view-admin .adm-posts{display:flex;flex-direction:column;gap:8px}
-#view-admin .adm-post{padding:12px 14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01));border:1px solid rgba(255,255,255,.07)}
-#view-admin .adm-post.sig{border-color:rgba(255,69,58,.35);background:linear-gradient(180deg,rgba(255,69,58,.08),rgba(255,69,58,.02))}
-#view-admin .adm-post-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-#view-admin .adm-post-h b{font-size:14px;color:var(--c-ink)}
-#view-admin .adm-post-h small{font-size:12px;color:var(--c-mute)}
-#view-admin .adm-post p{margin:8px 0 0;color:var(--c-body);font-size:13.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
-#view-admin .adm-post .pf-pied{margin-top:10px}
-#view-admin .adm-sig{margin-top:6px;font-size:13px;color:var(--c-red);font-weight:600}
-
-/* Comparateur : intérêt et journal */
-.cpf-zone .adm-clics{display:flex;flex-direction:column;gap:7px}
-.cpf-zone .adm-clics>div{display:grid;grid-template-columns:22px 150px 1fr 40px;gap:10px;align-items:center;font-size:13px;color:var(--c-ink)}
-.cpf-zone .adm-clics i{display:block;height:7px;border-radius:999px;background:rgba(255,255,255,.07);overflow:hidden}
-.cpf-zone .adm-clics em{display:block;height:100%;border-radius:999px;background:rgba(212,175,55,.75)}
-.cpf-zone .adm-clics b{font:600 12.5px var(--c-mono);text-align:right}
-.cpf-zone .adm-journal{display:flex;flex-direction:column}
-.cpf-zone .adm-journal>div{display:grid;grid-template-columns:minmax(140px,200px) 1fr auto;gap:12px;padding:9px 2px;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
-.cpf-zone .adm-journal>div:first-child{border-top:0}
-.cpf-zone .adm-journal b{color:var(--c-ink)}.cpf-zone .adm-journal span{color:var(--c-body)}.cpf-zone .adm-journal small{color:var(--c-mute);font-family:var(--c-mono);font-size:12px}
-#cpf-adm .adm-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-#cpf-adm .adm-sec{margin-bottom:14px}
-#cpf-adm .adm-st2{margin:14px 0 8px!important;font-size:13px!important;color:var(--c-body)!important;border:0!important;padding:0!important}
-#cpf-adm .adm-ll{display:flex;flex-direction:column;gap:6px}
-
-/* Membres : filtres */
-#admin-host .adm2-filtres{margin-top:12px;align-items:center}
-#admin-host .adm2-csv{margin-left:auto}
-
-/* Guides : les membres Minotor */
-.cpf-zone .cpf-membres>div{border-color:rgba(48,209,88,.22)!important}
-.cpf-zone .cpf-membres b.vert{color:var(--c-green)}
-.cpf-zone .cpf-membres+.cpf-note{margin-top:10px}
-.cpf-zone .cpf-membres small{color:var(--c-mute);font-size:11.5px}
-.cpf-zone .cpf-tag-m{background:var(--c-green-s)!important;border-color:rgba(48,209,88,.3)!important;color:var(--c-green)}
-
-@media (max-width:1100px){
-  #view-admin .adm-k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-  #view-admin .adm-2col,#cpf-adm .adm-2col{grid-template-columns:1fr}
-  #view-admin .adm-graphs{grid-template-columns:1fr}
-  #view-admin .adm-pf-th{display:none}
-  #view-admin .adm-pf{grid-template-columns:30px 1fr auto;grid-template-areas:"lg nm net" "rs rs rs"}
-  #view-admin .adm-pf>.cpf-logo{grid-area:lg}#view-admin .adm-pf>.adm-pf-n{grid-area:nm}#view-admin .adm-pf>.adm-pf-r{grid-area:rs}
-  #view-admin .adm-pf>.adm-pf-c:nth-of-type(5){grid-area:net;text-align:right}
-  #view-admin .adm-pf>.adm-pf-c:not(:nth-of-type(5)),#view-admin .adm-pf>.adm2-chev{display:none}
-}
-@media (max-width:620px){
-  #view-admin .adm-k4 .kpi-val{font-size:22px!important}
-  #view-admin .adm-ch .ax{font-size:15px}
-  #view-admin .adm-graphs{grid-template-columns:1fr}
-  .cpf-zone .adm-clics>div{grid-template-columns:22px 100px 1fr 34px}
-  .cpf-zone .adm-journal>div{grid-template-columns:1fr;gap:2px}
-  #admin-host .adm2-filtres{flex-wrap:nowrap;overflow-x:auto}
-}
-
-/* ═══ LE CENTRE DE PILOTAGE (nouveau design de l'admin) ═══ */
-#view-admin{--ad-or:#D4AF37;--ad-or-l:#F3DC8A;--ad-in:#30D158;--ad-out:#FF453A;--ad-mu:rgba(237,237,237,.55);--ad-mu2:rgba(237,237,237,.4);
-  --ad-verre:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015) 40%),rgba(14,14,17,.78);--ad-filet:rgba(255,255,255,.08)}
-/* L'en-tête */
-#view-admin .adm-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 14px}
-#view-admin .adm-tete .section-title{margin-bottom:4px!important}
-#view-admin .adm-tete-s{margin:0;font-size:13px;color:var(--ad-mu)}
-#view-admin .adm-etat{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ad-mu)}
-#view-admin .adm-pt{width:8px;height:8px;border-radius:50%;background:#8a8a8a}
-#view-admin .adm-pt.ok{background:var(--ad-in);box-shadow:0 0 0 3px rgba(48,209,88,.15),0 0 10px rgba(48,209,88,.6);animation:admPouls 2.4s ease-in-out infinite}
-@keyframes admPouls{50%{box-shadow:0 0 0 6px rgba(48,209,88,.05),0 0 14px rgba(48,209,88,.8)}}
-#view-admin .adm-rafr,#view-admin .adm-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;
-  color:rgba(255,255,255,.85);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);transition:border-color .2s,color .2s,background .2s;white-space:nowrap}
-#view-admin .adm-rafr svg,#view-admin .adm-b svg{width:14px;height:14px}
-#view-admin .adm-rafr:hover,#view-admin .adm-b:hover{border-color:rgba(212,175,55,.45);color:var(--ad-or-l)}
-#view-admin .adm-rafr:focus-visible,#view-admin .adm-b:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
-/* La navigation : onglets à icônes et pastilles */
-#view-admin .adm-nav{display:flex!important;width:max-content;max-width:100%;gap:2px;padding:4px!important;margin:0 0 18px!important;border-radius:16px!important}
-#view-admin .adm-nav button{display:inline-flex!important;align-items:center;gap:8px;height:38px!important;padding:0 16px!important;border-radius:12px!important;font-size:13.5px!important;font-weight:500!important;
-  color:rgba(237,237,237,.72)!important;background:transparent!important;border:1px solid transparent!important;transition:background .2s,color .2s}
-#view-admin .adm-nav button svg{width:16px;height:16px;flex:0 0 16px;opacity:.8}
-#view-admin .adm-nav button:hover:not(.on){background:rgba(255,255,255,.05)!important;color:#fff!important}
-#view-admin .adm-nav button.on{color:var(--ad-or-l)!important;font-weight:600!important;background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.07))!important;border-color:rgba(212,175,55,.32)!important;box-shadow:inset 0 1px 0 rgba(255,240,200,.14)!important}
-#view-admin .adm-nav button.on svg{opacity:1}
-#view-admin .adm-nb{font-style:normal;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:999px;font-size:10.5px;font-weight:700;line-height:18px;text-align:center;
-  color:#1a1206;background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
-#view-admin .adm-nb.r{color:#fff;background:linear-gradient(180deg,#FF453A,#FF453A);box-shadow:0 0 10px rgba(255,69,58,.5)}
-/* Les contrôles de période et les exports */
-#view-admin .adm-ctrl{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
-#view-admin .adm-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
-#view-admin .adm-seg button{all:unset;cursor:pointer;height:30px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent}
-#view-admin .adm-seg button.on{color:var(--ad-or-l);background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.1));border-color:rgba(212,175,55,.32)}
-#view-admin .adm-seg button:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:1px}
-#view-admin .adm-ctrl-s{font-size:12.5px;color:var(--ad-mu2)}
-#view-admin .adm-exp{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-/* Les quatre tuiles */
-#view-admin .adm-ts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
-#view-admin .adm-t{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px;padding:16px 16px 14px;border-radius:18px;background:var(--ad-verre);border:1px solid var(--ad-filet);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-#view-admin .adm-t.or{background:radial-gradient(100% 120% at 0 0,rgba(212,175,55,.16),transparent 60%),var(--ad-verre);border-color:rgba(212,175,55,.28)}
-#view-admin .adm-t-h{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12.5px;color:var(--ad-mu)}
-#view-admin .adm-t-i{width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--ad-or-l);background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.22)}
-#view-admin .adm-t-i svg{width:14px;height:14px}
-#view-admin .adm-ec{margin-left:auto;white-space:nowrap;flex:0 0 auto;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--ad-mu);background:rgba(255,255,255,.05)}
-#view-admin .adm-ec.up{color:var(--ad-in);background:rgba(48,209,88,.1)}
-#view-admin .adm-ec.dn{color:var(--ad-out);background:rgba(255,69,58,.1)}
-#view-admin .adm-t>b{margin-top:6px;font-size:28px;font-weight:700;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums}
-#view-admin .adm-t.or>b{background:linear-gradient(180deg,#FBEFC4,#D4AF37 70%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent}
-#view-admin .adm-t>small{font-size:12px;color:var(--ad-mu2)}
-#view-admin .adm-mini{display:flex;align-items:flex-end;gap:3px;height:30px;margin-top:10px}
-#view-admin .adm-mini i{flex:1;border-radius:3px 3px 1px 1px;background:rgba(212,175,55,.32)}
-#view-admin .adm-mini i.der{background:linear-gradient(180deg,#F3DC8A,#D4AF37)}
-/* Les boîtes */
-#view-admin .adm-box{border-radius:20px;padding:16px 18px;background:var(--ad-verre);border:1px solid var(--ad-filet);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);min-width:0}
-#view-admin .adm-box-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-#view-admin .adm-box-h h3{margin:0;display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:#fff}
-#view-admin .adm-box-h h3 svg{width:16px;height:16px;color:var(--ad-or-l)}
-#view-admin .adm-box-h>span{margin-left:auto;font-size:12px;color:var(--ad-mu2)}
-#view-admin .adm-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start;margin:0 0 14px}
-#view-admin .adm-2col-b{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr)}
-#view-admin .adm-3col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 14px}
-/* À traiter */
-#view-admin .adm-todo-l{display:flex;flex-direction:column;gap:8px}
-#view-admin .adm-td{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-left:3px solid rgba(255,255,255,.2)}
-#view-admin .adm-td.r{border-left-color:#FF453A;background:linear-gradient(90deg,rgba(255,69,58,.08),rgba(255,255,255,.02))}
-#view-admin .adm-td.o{border-left-color:#D4AF37;background:linear-gradient(90deg,rgba(212,175,55,.08),rgba(255,255,255,.02))}
-#view-admin .adm-td.b{border-left-color:rgba(255,255,255,.25)}
-#view-admin .adm-td-i{width:32px;height:32px;flex:0 0 32px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:var(--ad-mu);background:rgba(255,255,255,.05)}
-#view-admin .adm-td.r .adm-td-i{color:var(--ad-out);background:rgba(255,69,58,.12)}
-#view-admin .adm-td.o .adm-td-i{color:var(--ad-or-l);background:rgba(212,175,55,.12)}
-#view-admin .adm-td-i svg{width:16px;height:16px}
-#view-admin .adm-td>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#view-admin .adm-td b{font-size:13.5px;font-weight:600;color:#fff}
-#view-admin .adm-td b em{font-style:normal;color:var(--ad-or-l)}
-#view-admin .adm-td.r b em{color:var(--ad-out)}
-#view-admin .adm-td small{font-size:12px;color:var(--ad-mu2)}
-#view-admin .adm-todo-ok{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:rgba(48,209,88,.06);border:1px solid rgba(48,209,88,.22)}
-#view-admin .adm-todo-ok>span{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F2F2F4;background:linear-gradient(180deg,#8DE6A3,#30D158)}
-#view-admin .adm-todo-ok>span svg{width:18px;height:18px}
-#view-admin .adm-todo-ok b{display:block;font-size:14px;color:#fff}
-#view-admin .adm-todo-ok small{font-size:12.5px;color:var(--ad-mu)}
-/* L'activation */
-#view-admin .adm-act{display:flex;flex-direction:column;gap:10px}
-#view-admin .adm-act-r{display:grid;grid-template-columns:160px minmax(0,1fr) 48px 42px 42px;align-items:center;gap:10px;font-size:12.5px;color:var(--ad-mu)}
-#view-admin .adm-act-r i{height:10px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
-#view-admin .adm-act-r em{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B38A22,#F3DC8A)}
-#view-admin .adm-act-r b{text-align:right;font-size:13.5px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-#view-admin .adm-act-r small{text-align:right;font-variant-numeric:tabular-nums}
-#view-admin .adm-act-p{color:var(--ad-mu2)}
-/* Le fil */
-#view-admin .adm-fil-l{display:flex;flex-direction:column;gap:2px;max-height:620px;overflow:auto;scrollbar-width:thin}
-#view-admin .adm-ev{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;transition:background .15s}
-#view-admin .adm-ev:hover{background:rgba(255,255,255,.04)}
-#view-admin .adm-ev:focus-visible{outline:2px solid rgba(243,220,138,.6)}
-#view-admin .adm-ev-i{width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--ad-mu);background:rgba(255,255,255,.05)}
-#view-admin .adm-ev-i.ok{color:var(--ad-in);background:rgba(48,209,88,.1)}
-#view-admin .adm-ev-i.ko{color:var(--ad-out);background:rgba(255,69,58,.1)}
-#view-admin .adm-ev-i.or{color:var(--ad-or-l);background:rgba(212,175,55,.12)}
-#view-admin .adm-ev-i svg{width:13px;height:13px}
-#view-admin .adm-ev .adm2-av{width:28px;height:28px;flex:0 0 28px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#8A6614)}
-#view-admin .adm-ev .adm2-av img{width:100%;height:100%;object-fit:cover}
-#view-admin .adm-ev .adm2-av b{color:#1a1206;font-size:10px;font-weight:800}
-#view-admin .adm-ev-t{flex:1;min-width:0;font-size:12.5px;color:var(--ad-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#view-admin .adm-ev-t b{color:#fff;font-weight:600}
-#view-admin .adm-ev small{flex:0 0 auto;font-size:11.5px;color:var(--ad-mu2)}
-/* Les classements */
-#view-admin .adm-rang{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-#view-admin .adm-rang li{display:flex;align-items:center;gap:8px}
-#view-admin .adm-rang li>em{font-style:normal;width:20px;flex:0 0 20px;text-align:center;font-size:12px;font-weight:700;color:var(--ad-mu2)}
-#view-admin .adm-rang li:first-child>em{color:var(--ad-or-l)}
-#view-admin .adm-rang .adm-ml{flex:1;min-width:0}
-/* Les graphiques, au style du site */
-#view-admin .adm-2col-b .adm-graphs{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-#view-admin .adm-2col-b .adm-graphs>.adm-gc:first-child{grid-column:1/-1}
-#view-admin .adm-2col-b .adm-graphs>.adm-gc:last-child:nth-child(odd):not(:first-child){grid-column:auto}
-#view-admin .adm-2col-b .adm-fil{position:sticky;top:110px}
-#view-admin .adm-2col-b .adm-fil-l{max-height:min(860px,calc(100vh - 220px))}
-#view-admin .adm-gc{border-radius:18px!important;background:var(--ad-verre)!important;border-color:var(--ad-filet)!important}
-#view-admin .adm-gc-h b{font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums}
-#view-admin .adm-ch .ax{font-family:var(--v-sans,Geist,sans-serif)!important}
-#view-admin .adm-ch .b{fill:#D4AF37!important;opacity:.5}
-#view-admin .adm-ch .b.fort,#view-admin .adm-ch g:hover .b{fill:#F3DC8A!important;opacity:1}
-/* Les anciennes sections des autres onglets prennent la même matière */
-#view-admin .adm-sec,#admin-host .settings-section,#cpf-adm .settings-section{border-radius:20px!important;background:var(--ad-verre)!important;border-color:var(--ad-filet)!important}
-#view-admin .kpi,#admin-host .kpi{border-radius:16px!important;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;border:1px solid var(--ad-filet)!important}
-#view-admin .kpi-val,#admin-host .kpi-val{font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-/* Les membres : dernière visite et présence */
-#admin-host .adm2-th,#admin-host .adm2-row{grid-template-columns:40px minmax(170px,1.5fr) 88px minmax(110px,140px) 54px 124px 56px 100px minmax(30px,.4fr) 14px!important;gap:10px!important}
-#admin-host .adm2-vu b{font-size:12.5px;font-weight:600;color:var(--ad-mu)}
-#admin-host .adm2-vu.frais b{color:var(--ad-in)}
-#admin-host .adm2-vu.vieux b{color:var(--ad-out)}
-#admin-host .adm2-pr{display:flex;align-items:center;gap:8px;min-width:0}
-#admin-host .adm2-pr-c{display:grid;grid-template-columns:repeat(30,1fr);gap:1.5px;flex:1;min-width:0;height:14px}
-#admin-host .adm2-pr-c i{border-radius:2px;background:rgba(255,255,255,.07)}
-#admin-host .adm2-pr-c i.on{background:linear-gradient(180deg,#F3DC8A,#C9A23C)}
-#admin-host .adm2-pr small{font-size:11.5px;color:var(--ad-mu2);flex:0 0 auto}
-#admin-host .adm2-filtres .cpf-chip em{font-style:normal;margin-left:4px;font-size:11px;opacity:.65}
-@media (max-width:1180px){
-  #view-admin .adm-ts{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #view-admin .adm-2col,#view-admin .adm-2col-b{grid-template-columns:1fr}
-  #view-admin .adm-3col{grid-template-columns:1fr}
-}
-@media (max-width:1100px){
-  #admin-host .adm2-th>span:nth-child(4),#admin-host .adm2-row>.adm2-pr{display:none}
-  #admin-host .adm2-th,#admin-host .adm2-row{grid-template-columns:40px minmax(170px,1.5fr) 88px 54px 124px 56px 100px minmax(30px,.4fr) 14px!important}
-}
-@media (max-width:640px){
-  #view-admin .adm-nav button span{display:none}
-  #view-admin .adm-nav button{padding:0 12px!important}
-  #view-admin .adm-ts{grid-template-columns:1fr 1fr;gap:8px}
-  #view-admin .adm-t{padding:12px}
-  #view-admin .adm-t>b{font-size:22px}
-  #view-admin .adm-exp{margin-left:0}
-  #view-admin .adm-act-r{grid-template-columns:110px minmax(0,1fr) 36px 36px;font-size:11.5px}
-  #view-admin .adm-act-r .adm-act-p{display:none}
-  #view-admin .adm-2col-b .adm-graphs{grid-template-columns:1fr}
-}
-html.v2-calme #view-admin .adm-pt.ok{animation:none}
-
-/* Les tuiles des autres onglets prennent le dessin des tuiles de la vue d'ensemble. */
-#view-admin .kpi-grid{gap:12px!important}
-#view-admin .kpi{padding:16px!important;border-radius:18px!important;background:var(--ad-verre)!important;border:1px solid var(--ad-filet)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important}
-#view-admin .kpi-lbl{font-family:var(--v-sans,Geist,sans-serif)!important;font-size:12.5px!important;color:var(--ad-mu)!important;letter-spacing:0!important;text-transform:none!important}
-#view-admin .kpi-val{font-size:26px!important;font-weight:700!important;margin-top:6px!important}
-#view-admin .kpi-val:not(.green):not(.red):not(.gold){color:#fff!important}
-#view-admin .kpi-sub{font-size:12px!important;color:var(--ad-mu2)!important}
-/* Plus de chiffres en police mono dans l'admin */
-#view-admin :is(.adm-pf,.adm2-row,.adm-pf-det,.adm-gc-h,.adm-clics,.adm-journal) :is(b,small,span){font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums}
-#view-admin .adm-journal small{font-family:var(--v-sans,Geist,sans-serif)!important}
-/* La liste des membres : des lignes de verre plus nettes */
-#admin-host .adm2-row{border-radius:14px!important;background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012))!important}
-#admin-host .adm2-nb{font-size:13px;color:var(--ad-mu2);font-weight:500;margin-left:6px}
-
-/* ═══ LA SALLE DE CONTRÔLE ═══ */
-/* Le bandeau vivant */
-#view-admin .adm-hero{position:relative;overflow:hidden;margin:0 0 16px;padding:22px 24px 0;border-radius:24px;isolation:isolate;
-  background:radial-gradient(60% 120% at 0% 0%,rgba(212,175,55,.28),transparent 60%),radial-gradient(50% 100% at 100% 100%,rgba(48,209,88,.08),transparent 60%),linear-gradient(180deg,#100e09,#07070a);
-  border:1px solid rgba(212,175,55,.32);box-shadow:inset 0 1px 0 rgba(255,240,200,.14),0 30px 70px -30px rgba(0,0,0,.95),0 0 60px -30px rgba(212,175,55,.45)}
-#view-admin .adm-hero-fond{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#view-admin .adm-hero-fond i:nth-child(1){position:absolute;inset:-50%;background-image:linear-gradient(rgba(243,220,138,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(243,220,138,.06) 1px,transparent 1px);
-  background-size:44px 44px;transform:perspective(600px) rotateX(58deg) translateY(-6%);transform-origin:50% 100%;animation:admGrille 6s linear infinite;
-  -webkit-mask:linear-gradient(180deg,transparent 30%,#000 75%);mask:linear-gradient(180deg,transparent 30%,#000 75%)}
-#view-admin .adm-hero-fond i:nth-child(2){position:absolute;top:0;bottom:0;width:30%;left:-30%;background:linear-gradient(90deg,transparent,rgba(243,220,138,.12),transparent);animation:admBalaye 7s ease-in-out infinite}
-#view-admin .adm-hero-fond i:nth-child(3){position:absolute;width:420px;height:420px;right:-120px;top:-180px;border-radius:50%;background:radial-gradient(circle,rgba(243,220,138,.22),transparent 65%);animation:admFlotte 9s ease-in-out infinite}
-@keyframes admGrille{to{background-position:0 44px}}
-@keyframes admBalaye{0%{left:-30%}60%,100%{left:110%}}
-@keyframes admFlotte{50%{transform:translate(-80px,40px)}}
-#view-admin .adm-hero-h{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
-#view-admin .adm-live{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
-  color:#8DE6A3;background:rgba(48,209,88,.1);border:1px solid rgba(48,209,88,.35)}
-#view-admin .adm-live i{width:8px;height:8px;border-radius:50%;background:#30D158;box-shadow:0 0 10px #30D158;animation:admLive 1.4s ease-in-out infinite}
-@keyframes admLive{50%{opacity:.25}}
-#view-admin .adm-hero-h h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;color:#fff}
-#view-admin .adm-hero-h p{margin:3px 0 0;font-size:12.5px;color:var(--ad-mu);text-transform:capitalize}
-#view-admin .adm-hero-d{margin-left:auto}
-#view-admin .adm-hero .adm-ctrl{margin:0}
-#view-admin .adm-hero .adm-ctrl-s{display:none}
-#view-admin .adm-hms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:22px -24px 0;border-top:1px solid rgba(243,220,138,.14)}
-#view-admin .adm-hm{position:relative;padding:18px 24px 0;border-right:1px solid rgba(243,220,138,.1);min-width:0;overflow:hidden}
-#view-admin .adm-hm:last-child{border-right:0}
-#view-admin .adm-hm-l{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,220,138,.7)}
-#view-admin .adm-hm>b{display:block;margin-top:6px;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 30px rgba(255,255,255,.12)}
-#view-admin .adm-hm.or>b{background:linear-gradient(180deg,#FFF6D6,#E7C25A 60%,#B38A22);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 18px rgba(231,194,90,.35))}
-#view-admin .adm-hm.in>b{color:#EBFAEE}
-#view-admin .adm-hm-s{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
-#view-admin .adm-hm-s .adm-ec{margin-left:0}
-#view-admin .adm-hm-s small{font-size:12px;color:var(--ad-mu2)}
-#view-admin .adm-sp{display:block;width:calc(100% + 48px);height:52px;margin:10px -24px 0;color:#E7C25A}
-#view-admin .adm-sp.in{color:#30D158}
-#view-admin .adm-sp.out{color:#FF453A}
-#view-admin .adm-sp .ln{fill:none;stroke:currentColor;stroke-width:2;filter:drop-shadow(0 0 6px currentColor)}
-#view-admin .adm-defile{position:relative;margin:0 -24px;height:38px;overflow:hidden;border-top:1px solid rgba(243,220,138,.14);background:rgba(0,0,0,.35);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-#view-admin .adm-defile>div{display:inline-flex;height:38px;align-items:center;gap:30px;white-space:nowrap;padding-left:24px;animation:admDefile 50s linear infinite}
-#view-admin .adm-defile:hover>div{animation-play-state:paused}
-#view-admin .adm-defile span{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ad-mu)}
-#view-admin .adm-defile span b{color:#fff;font-weight:600}
-#view-admin .adm-defile span em{font-style:normal;color:var(--ad-mu2);font-size:11.5px}
-#view-admin .adm-defile span i{width:6px;height:6px;border-radius:50%;background:rgba(237,237,237,.45)}
-#view-admin .adm-defile span.or i{background:#E7C25A;box-shadow:0 0 6px #E7C25A}
-#view-admin .adm-defile span.ok i{background:#30D158;box-shadow:0 0 6px #30D158}
-#view-admin .adm-defile span.ko i{background:#FF453A;box-shadow:0 0 6px #FF453A}
-@keyframes admDefile{to{transform:translateX(-50%)}}
-/* Les panneaux du cockpit : noirs, filet d'or, équerres aux coins, titres en petites capitales */
-#view-admin .adm-box,#view-admin .adm-gc{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 30%),#09090b!important;
-  border:1px solid rgba(212,175,55,.16)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 40px -28px rgba(0,0,0,.95)!important}
-#view-admin .adm-box::before,#view-admin .adm-gc::before,#view-admin .adm-box::after,#view-admin .adm-gc::after{content:'';position:absolute;width:14px;height:14px;pointer-events:none;border:2px solid rgba(243,220,138,.6)}
-#view-admin .adm-box::before,#view-admin .adm-gc::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
-#view-admin .adm-box::after,#view-admin .adm-gc::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
-#view-admin .adm-box-h h3{font-size:11.5px!important;font-weight:800!important;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.85)!important}
-#view-admin .adm-gc-h span{font-size:11px!important;font-weight:800!important;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,220,138,.75)!important}
-#view-admin .adm-sc{display:grid;gap:14px;margin:0 0 14px;align-items:start}
-#view-admin .adm-sc-1{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
-#view-admin .adm-sc-2{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
-#view-admin .adm-petits{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px}
-#view-admin .adm-petits>.adm-gc:last-child:nth-child(odd):not(:first-child){grid-column:auto}
-/* Les alertes clignotent selon leur gravité */
-#view-admin .adm-td{border-left-width:0!important;position:relative;padding-left:16px!important}
-#view-admin .adm-td::before{content:'';position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:rgba(255,255,255,.25)}
-#view-admin .adm-td.r::before{background:#FF453A;box-shadow:0 0 12px #FF453A;animation:admLive 1.6s ease-in-out infinite}
-#view-admin .adm-td.o::before{background:#E7C25A;box-shadow:0 0 10px rgba(231,194,90,.7)}
-/* Le pipeline */
-#view-admin .adm-pipe{position:relative;display:flex;flex-direction:column;gap:6px}
-#view-admin .adm-pipe::before{content:'';position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:linear-gradient(180deg,rgba(243,220,138,.6),rgba(243,220,138,.05))}
-#view-admin .adm-pipe-r{position:relative;display:flex;align-items:center;gap:14px;padding:6px 10px 6px 0}
-#view-admin .adm-pipe-n{position:relative;width:40px;height:40px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#09090b}
-#view-admin .adm-pipe-n svg{position:absolute;inset:0;width:100%;height:100%}
-#view-admin .adm-pipe-n .f{fill:none;stroke:rgba(255,255,255,.08);stroke-width:3}
-#view-admin .adm-pipe-n .v{fill:none;stroke:#E7C25A;stroke-width:3;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(231,194,90,.8))}
-#view-admin .adm-pipe-n em{font-style:normal;font-size:12px;font-weight:800;color:#F3DC8A}
-#view-admin .adm-pipe-r.zero .adm-pipe-n em{color:var(--ad-mu2)}
-#view-admin .adm-pipe-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-#view-admin .adm-pipe-t b{font-size:13.5px;font-weight:600;color:#fff}
-#view-admin .adm-pipe-t small{font-size:11.5px;color:var(--ad-mu2)}
-#view-admin .adm-pipe-v{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
-#view-admin .adm-pipe-v b{font-size:18px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
-#view-admin .adm-pipe-v small{font-size:11.5px;color:#F3DC8A}
-/* La courbe néon */
-#view-admin .adm-neon-v{margin-left:auto;font-size:22px;font-weight:700;color:#fff}
-#view-admin .adm-neon-v small{font-size:12px;font-weight:500;color:var(--ad-mu2)}
-#view-admin .adm-neon .adm-box-h>span{margin-left:10px}
-#view-admin .adm-aire{display:block;width:100%;height:auto}
-#view-admin .adm-aire .g{stroke:rgba(255,255,255,.06)}
-#view-admin .adm-aire .ax{fill:var(--ad-mu2);font:10.5px var(--v-sans,Geist,sans-serif)}
-#view-admin .adm-aire .lu{fill:none;stroke:#E7C25A;stroke-width:8;opacity:.18;filter:blur(4px)}
-#view-admin .adm-aire .ln{fill:none;stroke:#F3DC8A;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:0;animation:admTrace 1.8s cubic-bezier(.65,0,.35,1) both}
-#view-admin .adm-aire .ar{animation:admApparait 1.2s .8s both}
-#view-admin .adm-aire .hit{fill:transparent}
-#view-admin .adm-aire .pt{fill:#F3DC8A;opacity:0;transition:opacity .15s}
-#view-admin .adm-aire g:hover .pt{opacity:1}
-#view-admin .adm-aire g:hover .hit{fill:rgba(255,255,255,.03)}
-#view-admin .adm-aire .dern{fill:#FFF6D6;filter:drop-shadow(0 0 8px #E7C25A)}
-#view-admin .adm-aire .onde{fill:none;stroke:#F3DC8A;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:admOnde 2s ease-out infinite}
-@keyframes admTrace{from{stroke-dashoffset:1}}
-@keyframes admApparait{from{opacity:0}}
-@keyframes admOnde{from{transform:scale(.6);opacity:1}to{transform:scale(3);opacity:0}}
-/* Le fil en direct : les premiers arrivent en glissant */
-#view-admin .adm-fil .adm-ev{animation:admArrive .5s cubic-bezier(.16,1,.3,1) both}
-#view-admin .adm-fil .adm-ev:nth-child(1){animation-delay:.05s}#view-admin .adm-fil .adm-ev:nth-child(2){animation-delay:.1s}#view-admin .adm-fil .adm-ev:nth-child(3){animation-delay:.15s}
-#view-admin .adm-fil .adm-ev:nth-child(4){animation-delay:.2s}#view-admin .adm-fil .adm-ev:nth-child(5){animation-delay:.25s}#view-admin .adm-fil .adm-ev:nth-child(n+6){animation-delay:.3s}
-@keyframes admArrive{from{opacity:0;transform:translateX(14px)}}
-#view-admin .adm-fil .adm-box-h h3::after{content:'';width:7px;height:7px;margin-left:4px;border-radius:50%;background:#30D158;box-shadow:0 0 8px #30D158;animation:admLive 1.4s ease-in-out infinite}
-/* Les autres onglets prennent aussi les panneaux du cockpit */
-#view-admin :is(#admin-host,#cpf-adm) .settings-section,#view-admin .adm-sec{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 30%),#09090b!important;border:1px solid rgba(212,175,55,.16)!important}
-#view-admin :is(#admin-host,#cpf-adm) .settings-section-title,#view-admin .adm-sec .settings-section-title{font-size:11.5px!important;font-weight:800!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:rgba(243,220,138,.85)!important}
-html.v2-calme #view-admin :is(.adm-hero-fond i,.adm-live i,.adm-defile>div,.adm-td.r::before,.adm-aire .ln,.adm-aire .ar,.adm-aire .onde,.adm-fil .adm-ev,.adm-fil .adm-box-h h3::after){animation:none!important}
-@media (prefers-reduced-motion:reduce){#view-admin :is(.adm-hero-fond i,.adm-live i,.adm-defile>div,.adm-aire .ln,.adm-aire .onde,.adm-fil .adm-ev){animation:none!important}}
-@media (max-width:1180px){
-  #view-admin .adm-hms{grid-template-columns:repeat(2,minmax(0,1fr))}
-  #view-admin .adm-hm:nth-child(2){border-right:0}
-  #view-admin .adm-hm:nth-child(-n+2){border-bottom:1px solid rgba(243,220,138,.1)}
-  #view-admin .adm-sc-1,#view-admin .adm-sc-2{grid-template-columns:1fr}
-  #view-admin .adm-petits{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media (max-width:640px){
-  #view-admin .adm-hero{padding:16px 16px 0}
-  #view-admin .adm-hms,#view-admin .adm-defile{margin-left:-16px;margin-right:-16px}
-  #view-admin .adm-hm{padding:14px 16px 0}
-  #view-admin .adm-hm>b{font-size:26px}
-  #view-admin .adm-sp{width:calc(100% + 32px);margin:8px -16px 0;height:38px}
-  #view-admin .adm-hero-d{margin-left:0;width:100%}
-  #view-admin .adm-petits{grid-template-columns:1fr}
-}
-#view-admin .adm-aire :is(rect,.pt,.ar){stroke:none!important}
-/* Le fil prend la hauteur du graphique d'activité et défile dedans. */
-#view-admin .adm-sc-2{align-items:stretch}
-#view-admin .adm-sc-2 .adm-fil{display:flex;flex-direction:column;height:0;min-height:100%;position:static}
-#view-admin .adm-sc-2 .adm-fil-l{flex:1;min-height:0;max-height:none!important;overflow:auto}
-#view-admin .adm-sc-2 .adm-neon{display:flex;flex-direction:column;justify-content:space-between}
-@media (max-width:1180px){#view-admin .adm-sc-2 .adm-fil{height:auto;min-height:0}#view-admin .adm-sc-2 .adm-fil-l{max-height:420px!important}}
-/* Les bandeaux des onglets */
-#view-admin .adm-hero-o .adm-hero-h h2{font-size:22px}
-#view-admin .adm-sp-vide{display:block;height:52px;margin-top:10px}
-#view-admin .adm-defile span b{color:#fff}
-#view-admin .adm-seul{margin:0 0 14px}
-#view-admin #admin-host .adm2-outils .adm2-bar{margin-top:4px}
-@media (max-width:640px){#view-admin .adm-sp-vide{height:38px}}
-#view-admin .adm-jg{display:flex;flex-direction:column;gap:6px;margin:16px 0 18px}
-#view-admin .adm-jg>i{display:block;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
-#view-admin .adm-jg>i>em{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#B38A22,#F3DC8A);box-shadow:0 0 10px rgba(231,194,90,.5)}
-#view-admin .adm-jg.in>i>em{background:linear-gradient(90deg,#1C7B34,#8DE6A3);box-shadow:0 0 10px rgba(48,209,88,.5)}
-#view-admin .adm-jg.out>i>em{background:linear-gradient(90deg,#952822,#FF453A);box-shadow:0 0 10px rgba(255,69,58,.5)}
-#view-admin .adm-jg small{font-size:11.5px;color:var(--ad-mu2)}
-#view-admin .adm-seul .adm-gc{margin:0}
-
-/* ═══ SALLE DE CONTRÔLE : TOUTES LES CARTES DES ONGLETS ═══ */
+/* ═══ L'ADMIN — le centre de pilotage (pilotage.js), les membres (renderAdmin d'index.html), le comparateur (cpf-admin.js) ═══
+   Au style d'Apple, comme le reste du site (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le reste du
+   site » ; la salle de contrôle noir et or d'avant est retirée — ne pas y revenir) :
+   · les plaques : le verre sombre du site (--lg-*), 24 px de rayon, sans liseré, sans équerre ni lueur ;
+   · le pupitre de chaque onglet (.adm-hero) : le verre du site, le mot géant de la page (le seul, immobile), le titre et sa
+     phrase grise, puis quatre chiffres séparés par des filets (tuile d'icône grise au symbole blanc, chiffre en blanc — vert
+     pour un gain, rouge pour une perte —, l'écart en capsule grise, une petite courbe pleine, une piste ou un anneau d'Activité) ;
+   · les onglets, les périodes et les tris : le sélecteur segmenté d'Apple (piste grise, pouce gris ; apple.css) ;
+   · les listes groupées d'iOS : un remplissage gris, des filets fins, des tuiles d'icône grises au symbole blanc ;
+   · les graphiques pleins : gris pour un nombre (membres, comptes, clics), vert pour un gain (payouts), rouge pour une dépense ;
+   · l'orange pour ce qui attend (une promo qui finit, un membre qui ne revient plus, une fiche à revérifier) ; la pastille rouge
+     des badges d'Apple pour ce qui est urgent (un signalement, une règle Firestore qui manque) ; l'or pour la seule action
+     principale (apple.css) ;
+   · plus de grille en perspective, de faisceau, de néon, de défilé, de point « en direct » ni de clignotement.
+   Rien ne bouge en mouvement réduit. */
+#view-admin{--ad-mu:rgba(235,235,245,.6);--ad-mu2:rgba(235,235,245,.38);--ad-ln:var(--ap-sep,rgba(84,84,88,.6));
+  --ad-fill:rgba(118,118,128,.12);--ad-tuile:#3A3A3C;--ad-pouce:var(--ap-pouce,#5C5C61);
+  --ad-verre:var(--lg-teinte,rgba(20,20,22,.6));--ad-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  --ad-filet:var(--lg-filet,rgba(255,255,255,.085));--ad-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))}
+#view-admin :is(.adm-tete,.adm-nav,#adm-plus,#admin-host,#cpf-adm){font-variant-numeric:tabular-nums}
 /* Rien ne reste caché par l'effet d'apparition au défilement */
 #view-admin .jd-rv{opacity:1!important;transform:none!important}
-/* Chaque panneau : noir profond, filet d'or, équerres aux coins */
-#view-admin :is(#admin-host,#cpf-adm) .settings-section,#view-admin #adm-plus .adm-sec{position:relative;border-radius:20px!important;padding:18px 20px!important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 20px 40px -28px rgba(0,0,0,.95)!important}
-#view-admin :is(#admin-host,#cpf-adm) .settings-section::before,#view-admin #adm-plus .adm-sec::before,
-#view-admin :is(#admin-host,#cpf-adm) .settings-section::after,#view-admin #adm-plus .adm-sec::after{content:'';position:absolute;width:14px;height:14px;pointer-events:none;border:2px solid rgba(243,220,138,.6)}
-#view-admin :is(#admin-host,#cpf-adm) .settings-section::before,#view-admin #adm-plus .adm-sec::before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:12px}
-#view-admin :is(#admin-host,#cpf-adm) .settings-section::after,#view-admin #adm-plus .adm-sec::after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:12px}
-#view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title{border-bottom:1px solid rgba(243,220,138,.12)!important;padding-bottom:10px!important;margin-bottom:12px!important}
-#view-admin .cpf-adm-n{color:var(--ad-mu2)!important;font-size:12.5px!important}
-/* Les lignes : des plaques sombres, un trait d'or à gauche au survol */
-#view-admin :is(.adm2-row,.adm-pf,.adm-ml,.cpf-adm-tr:not(.th)){position:relative;background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.012))!important;
-  border:1px solid rgba(212,175,55,.1)!important;box-shadow:none!important;transition:border-color .2s,background .2s,transform .2s!important}
-#view-admin :is(.adm2-row,.adm-pf,.adm-ml)::before{content:'';position:absolute;left:-1px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,#F3DC8A,#B38A22);
-  opacity:0;transition:opacity .2s;box-shadow:0 0 12px rgba(231,194,90,.7)}
-#view-admin :is(.adm2-row,.adm-pf,.adm-ml):hover{border-color:rgba(212,175,55,.35)!important;background:linear-gradient(90deg,rgba(212,175,55,.08),rgba(255,255,255,.015))!important}
-#view-admin :is(.adm2-row,.adm-pf,.adm-ml):hover::before,#view-admin :is(.adm2-row,.adm-pf).on::before{opacity:1}
-#view-admin :is(.adm2-row,.adm-pf).on{border-color:rgba(212,175,55,.5)!important;background:linear-gradient(90deg,rgba(212,175,55,.14),rgba(212,175,55,.02))!important}
-#view-admin .adm2-th,#view-admin .adm-pf-th,#view-admin .cpf-adm-tr.th{font-size:10.5px!important;font-weight:800!important;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,220,138,.55)!important;background:transparent!important;border:0!important}
-/* Avatars : un anneau d'or */
-#view-admin .adm2-av{box-shadow:0 0 0 2px #09090b,0 0 0 3px rgba(243,220,138,.45)}
-/* Les pastilles actifs / passés / cramés en néon */
-#view-admin .adm2-etats i{font-family:var(--v-sans,Geist,sans-serif)!important;font-style:normal;font-weight:700}
-#view-admin .adm2-etats i.a{color:#93C5FD!important;background:rgba(59,130,246,.12)!important;box-shadow:0 0 8px rgba(59,130,246,.25)}
-#view-admin .adm2-etats i.p{color:#8DE6A3!important;background:rgba(48,209,88,.12)!important;box-shadow:0 0 8px rgba(48,209,88,.25)}
-#view-admin .adm2-etats i.x{color:#FF453A!important;background:rgba(255,69,58,.12)!important;box-shadow:0 0 8px rgba(255,69,58,.25)}
-#view-admin .adm2-net{font-family:var(--v-sans,Geist,sans-serif)!important;font-weight:700!important}
-/* Les champs et les filtres */
-#view-admin :is(#admin-host,#cpf-adm) .cpf-search{background:#050506!important;border:1px solid rgba(212,175,55,.2)!important;border-radius:999px!important}
-#view-admin :is(#admin-host,#cpf-adm) .cpf-search:focus-within{border-color:rgba(243,220,138,.6)!important;box-shadow:0 0 0 3px rgba(212,175,55,.12),0 0 18px -4px rgba(231,194,90,.5)!important}
-#view-admin .cpf-chip.on{color:#F3DC8A!important;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08))!important;border-color:rgba(212,175,55,.45)!important;box-shadow:0 0 14px -4px rgba(231,194,90,.6)!important}
-#view-admin .cpf-sort button.on,#view-admin .cpf-seg button.on{color:#F3DC8A!important;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08))!important}
-/* Les comptes sans e-mail : une alerte rouge */
-#view-admin #admin-host .adm2-orph{border-color:rgba(255,69,58,.35)!important;background:radial-gradient(80% 140% at 0 0,rgba(255,69,58,.12),transparent 60%),#09090b!important}
-#view-admin #admin-host .adm2-orph::before,#view-admin #admin-host .adm2-orph::after{border-color:rgba(255,69,58,.7)!important}
-#view-admin #admin-host .adm2-orph .settings-section-title{color:#FF453A!important;border-bottom-color:rgba(255,69,58,.2)!important}
-/* Le dossier d'un membre */
-#view-admin .adm2-dossier{margin:0 0 14px}
-#view-admin .adm2-dossier .adm-hero{margin-bottom:16px}
-#view-admin .adm2-dos-a{display:flex;align-items:center;gap:12px}
-#view-admin .adm2-dos-a .adm2-av.lg{width:56px;height:56px;box-shadow:0 0 0 3px #09090b,0 0 0 4.5px rgba(243,220,138,.6),0 0 24px rgba(231,194,90,.35)}
-#view-admin .adm2-st{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.85)}
-#view-admin .adm2-st span{font-size:11px;letter-spacing:0;padding:2px 9px;border-radius:999px;color:#F3DC8A;background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.3)}
-#view-admin .adm2-st::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(243,220,138,.3),transparent)}
-#view-admin .adm2-dossier .acc-cards{gap:16px}
-#view-admin .adm-card-wrap .adm-card-open{border-radius:999px!important;background:rgba(212,175,55,.08)!important;border:1px solid rgba(212,175,55,.3)!important;color:#F3DC8A!important;font-weight:600}
-#view-admin .adm-card-wrap .adm-card-del{border-radius:999px!important;background:transparent!important;border:1px solid rgba(255,69,58,.3)!important;color:#FF453A!important}
-#view-admin .adm2-gt{border-radius:16px;overflow:hidden;border:1px solid rgba(212,175,55,.14)!important;background:#09090b!important}
-#view-admin .adm2-gt th{font-size:10.5px!important;font-weight:800!important;letter-spacing:.14em;text-transform:uppercase;color:rgba(243,220,138,.55)!important;background:rgba(255,255,255,.02)!important}
-#view-admin .adm2-gt td{font-family:var(--v-sans,Geist,sans-serif)!important;font-variant-numeric:tabular-nums}
-#view-admin .adm2-gt tr:hover td{background:rgba(212,175,55,.05)}
-#view-admin .adm2-brut{margin-top:14px}
-/* Prop firms : la ligne, sa barre de réussite néon, son détail en tuiles */
-#view-admin .adm-pf-r i{background:rgba(255,255,255,.06)!important;height:6px!important;border-radius:999px}
-#view-admin .adm-pf-r i em{background:linear-gradient(90deg,#1C7B34,#8DE6A3)!important;box-shadow:0 0 10px rgba(48,209,88,.6)}
-#view-admin .adm-pf-det{padding:4px 0 10px!important}
-#view-admin .adm-pf-det .kpi{background:linear-gradient(180deg,rgba(212,175,55,.06),rgba(0,0,0,0)),#0b0b0d!important;border:1px solid rgba(212,175,55,.18)!important}
-#view-admin .adm-pf-det .kpi-lbl{font-size:10.5px!important;font-weight:800!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:rgba(243,220,138,.6)!important}
-#view-admin .adm-pubrow{padding:14px;border-radius:16px;background:linear-gradient(90deg,rgba(212,175,55,.08),transparent);border:1px solid rgba(212,175,55,.2)}
-/* Communauté : les posts */
+
+/* ══════════ L'en-tête ══════════ */
+#view-admin .adm-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 18px}
+#view-admin .adm-tete>div:first-child{min-width:0;flex:1 1 360px}
+#view-admin .adm-tete .section-title{margin:0 0 6px!important;font-family:var(--ap-display,var(--v-sans))!important;font-size:32px!important;line-height:1.1!important;
+  font-weight:700!important;letter-spacing:-.022em!important;color:#FFFFFF!important}
+#view-admin .adm-tete-s{margin:0;font-size:14px;line-height:1.45;color:var(--ad-mu)}
+#view-admin .adm-etat{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#view-admin .adm-etat-t{font-size:13px;color:var(--ad-mu)}
+
+/* ══════════ Les boutons (la matière vient d'apple.css : la capsule de verre, la capsule rouge pour supprimer) ══════════ */
+#view-admin :is(.adm-rafr,.adm-b){all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 15px;
+  border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;color:#FFFFFF}
+#view-admin :is(.adm-rafr,.adm-b) svg{width:15px;height:15px;flex:0 0 auto}
+#view-admin :is(.adm-rafr,.adm-b,.adm-tab-b,.adm-ev,.adm-ml,.adm-pf):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+
+/* ══════════ Les onglets : le sélecteur segmenté d'Apple, et leurs pastilles ══════════ */
+#view-admin .adm-nav{display:flex!important;width:max-content;max-width:100%;gap:2px!important;padding:2px!important;margin:0 0 22px!important;border:0!important;
+  overflow-x:auto;scrollbar-width:none}
+#view-admin .adm-nav::-webkit-scrollbar{display:none}
+#view-admin .adm-nav button{flex:0 0 auto;display:inline-flex!important;align-items:center;gap:8px;height:36px!important;padding:0 16px!important;font-size:13.5px!important;cursor:pointer}
+#view-admin .adm-nav button svg{width:17px;height:17px;flex:0 0 17px}
+#view-admin .adm-nav button:focus-visible{outline:2px solid rgba(255,255,255,.72)!important;outline-offset:-2px}
+#view-admin .adm-nb{font-style:normal;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;font-size:11.5px;font-weight:600;line-height:20px;text-align:center;
+  color:rgba(235,235,245,.82);background:rgba(118,118,128,.32)}
+#view-admin .adm-nb.r{color:#FFFFFF;background:#FF453A}
+#view-admin .adm-nb[hidden]{display:none}
+
+/* ══════════ Le chargement ══════════ */
+#view-admin .adm-load{display:flex;gap:8px;padding:18px 0}
+#view-admin .adm-load i{width:9px;height:9px;border-radius:50%;background:#8E8E93;animation:admPoint 1s ease-in-out infinite}
+#view-admin .adm-load i:nth-child(2){animation-delay:.15s}
+#view-admin .adm-load i:nth-child(3){animation-delay:.3s}
+@keyframes admPoint{0%,100%{opacity:.3}50%{opacity:1}}
+
+/* ══════════ Le pupitre de chaque onglet ══════════ */
+#view-admin .adm-hero{position:relative;isolation:isolate;overflow:hidden;container:admh/inline-size;margin:0 0 22px;border-radius:26px;
+  background-color:var(--ad-verre)!important;background-image:var(--ad-voile)!important;border:1px solid var(--ad-filet)!important;box-shadow:var(--ad-arete)!important}
+/* le mot géant de la page (apple.css lui donne ses lettres pleines, très discrètes), à la taille de sa longueur */
+#view-admin .adm-s-mot{position:absolute;z-index:0;right:2%;top:50%;transform:translateY(-50%);pointer-events:none;white-space:nowrap;font-style:normal;
+  font-size:min(170px,calc(150cqi / var(--n,8)));line-height:1;font-weight:800;color:transparent}
+#view-admin .adm-hero-h{position:relative;z-index:1;display:flex;align-items:center;gap:14px 20px;flex-wrap:wrap;padding:22px 24px 20px}
+#view-admin .adm-hero-t{min-width:0;flex:1 1 300px}
+#view-admin .adm-sur{display:block;font-size:13px;font-weight:500;color:var(--ad-mu);margin-bottom:4px}
+#view-admin .adm-hero-t h2{margin:0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:#FFFFFF;overflow-wrap:anywhere}
+#view-admin .adm-hero-t p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ad-mu)}
+#view-admin .adm-hero-t p::first-letter{text-transform:uppercase}
+#view-admin .adm-hero-d{flex:0 1 auto;margin-left:auto;min-width:0}
+/* la période, comparée à la précédente, et les exports */
+#view-admin .adm-ctrl{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin:0}
+#view-admin .adm-ctrl-s{display:none}
+#view-admin .adm-exp{display:flex;gap:6px;flex-wrap:wrap}
+/* les quatre chiffres, à filets */
+#view-admin .adm-hms{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--ad-ln)}
+#view-admin .adm-hm{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 20px 18px}
+#view-admin .adm-hm+.adm-hm{border-left:1px solid var(--ad-ln)}
+#view-admin .adm-hm-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:600;color:var(--ad-mu);white-space:nowrap}
+#view-admin .adm-hm-l>span:last-child{overflow:hidden;text-overflow:ellipsis}
+/* la tuile d'icône des réglages d'iOS : grise, le symbole blanc */
+#view-admin .adm-ki{width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--ad-tuile);color:#FFFFFF}
+#view-admin .adm-ki svg{width:15px;height:15px}
+#view-admin .adm-hm>b{display:block;margin-top:6px;font-size:32px;line-height:1.05;font-weight:700;letter-spacing:-.025em;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-hm.t-pos>b{color:#30D158}
+#view-admin .adm-hm.t-neg>b{color:#FF453A}
+#view-admin .adm-hm-s{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;margin-top:4px;min-width:0}
+#view-admin .adm-hm-s small{font-size:12.5px;color:var(--ad-mu2)}
+/* l'écart, en capsule grise : seul son texte dit le sens (vert une hausse, rouge une baisse, orange ce qui attend — .att :
+   la classe .or est prise par une règle globale qui force l'or) */
+#view-admin .adm-ec{display:inline-flex;align-items:center;flex:0 0 auto;height:22px;padding:0 9px;box-sizing:border-box;border-radius:999px;white-space:nowrap;
+  font-size:12px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E}
+#view-admin .adm-ec.up{color:#30D158}
+#view-admin .adm-ec.dn{color:#FF453A}
+#view-admin .adm-ec.att{color:#FF9F43}
+/* la petite courbe façon Bourse : un trait plein, la ligne de zéro en filet, ni aire ni lueur */
+#view-admin svg.adm-sp{display:block;width:100%;height:40px;margin-top:12px;overflow:visible}
+#view-admin svg.adm-sp line.z{stroke:#3A3A3C;stroke-width:1}
+#view-admin svg.adm-sp polyline{fill:none;stroke:var(--ap-c,#8E8E93);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#view-admin .adm-sp-vide{display:block;height:40px;margin-top:12px}
+#view-admin .adm-jg{display:flex;flex-direction:column;gap:7px;margin-top:16px}
+#view-admin .adm-hm-an{display:flex;align-items:center;gap:10px;min-height:40px;margin-top:10px}
+#view-admin :is(.adm-jg,.adm-hm-an) small{font-size:12px;line-height:1.35;color:var(--ad-mu2)}
+
+/* ══════════ Les plaques : le verre sombre du site ══════════ */
+#view-admin :is(.adm-box,.adm-gc),
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section{position:relative;min-width:0;container:admsec/inline-size;border-radius:24px!important;padding:18px 20px!important;margin:0 0 16px!important;
+  background-color:var(--ad-verre)!important;background-image:var(--ad-voile)!important;border:1px solid var(--ad-filet)!important;box-shadow:var(--ad-arete)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(160%);backdrop-filter:blur(24px) saturate(160%)}
+#view-admin :is(.adm-box,.adm-gc)::before,#view-admin :is(.adm-box,.adm-gc)::after,
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section::before,#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section::after{content:none!important}
+/* l'en-tête d'une plaque : la tuile grise au symbole blanc, le titre en 17 px */
+#view-admin .adm-box-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 14px}
+#view-admin .adm-box-h h3{margin:0;display:flex;align-items:center;gap:12px;min-width:0;font-size:17px;font-weight:600;letter-spacing:-.012em;color:#FFFFFF}
+#view-admin .adm-tu{width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--ad-tuile);color:#FFFFFF}
+#view-admin .adm-tu svg{width:18px;height:18px}
+#view-admin .adm-box-h>span{margin-left:auto;font-size:13px;color:var(--ad-mu2)}
+/* les titres des sections des onglets */
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section-title{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;margin:0 0 12px!important;padding:0!important;border:0!important;
+  font-family:var(--v-sans)!important;font-size:17px!important;font-weight:600!important;letter-spacing:-.012em!important;text-transform:none!important;color:#FFFFFF!important}
+#view-admin .settings-section-title.adm-st{justify-content:space-between}
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section-title.adm-st2{margin:18px 0 8px!important;font-size:13px!important;font-weight:600!important;letter-spacing:0!important;color:var(--ad-mu)!important}
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section-title.adm-st+.settings-section-title.adm-st2{margin-top:2px!important}
+#view-admin .cpf-adm-n{margin:0 0 12px;font-size:13px!important;line-height:1.45;color:var(--ad-mu2)!important;background:none!important;border:0!important}
+/* « tout est à jour » : le rond plein des Rappels d'Apple, la coche blanche */
+#view-admin .adm-st2+.cpf-adm-n{display:flex;align-items:center;gap:10px;margin:0!important;padding:11px 14px;border-radius:14px;background:var(--ad-fill)!important;color:var(--ad-mu)!important}
+#view-admin .adm-st2+.cpf-adm-n::before{content:'';flex:0 0 20px;width:20px;height:20px;border-radius:50%;
+  background:#30D158 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.6 8.4l2.9 2.8 5.9-6.4' fill='none' stroke='%23FFFFFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+/* les messages : un remplissage gris, le titre en blanc (orange pour un avertissement, rouge pour une erreur) */
+#view-admin .cpf-adm-alert{margin:0 0 14px!important;padding:13px 16px!important;border-radius:16px!important;border:0!important;background:var(--ad-fill)!important;background-image:none!important;
+  box-shadow:none!important;font-size:13px;line-height:1.5;color:var(--ad-mu)!important}
+#view-admin .cpf-adm-alert b{color:#FFFFFF!important}
+#view-admin .cpf-adm-alert.warn b{color:#FF9F43!important}
+#view-admin .cpf-adm-alert.bad b{color:#FF453A!important}
+#view-admin .cpf-adm-alert pre{background:rgba(0,0,0,.42)!important;color:rgba(235,235,245,.85)!important;border-radius:10px!important}
+#view-admin .cpf-lien{color:#FFFFFF!important;text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:3px}
+#view-admin .cpf-lien:hover{text-decoration-color:#FFFFFF}
+/* les choix d'une liste (périodes, tris) : le sélecteur segmenté d'Apple (sa matière vient d'apple.css) */
+#view-admin .adm-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+#view-admin .adm-seg::-webkit-scrollbar{display:none}
+#view-admin .adm-seg button{all:unset;box-sizing:border-box;flex:0 0 auto;display:inline-flex;align-items:center;cursor:pointer;height:32px;padding:0 14px;border-radius:999px;font-size:13px;white-space:nowrap}
+#view-admin .adm-seg button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#view-admin .adm-tri{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%}
+#view-admin .adm-lab{font-size:12.5px;font-weight:600;color:var(--ad-mu);white-space:nowrap}
+/* un message vide : la tuile grise, le texte au milieu, sans cadre à lui (pas de carte dans une carte) */
+#view-admin :is(#adm-plus,#cpf-adm) .adm-vide{display:flex!important;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:22px 16px!important;border-radius:0!important;
+  border:0!important;background:none!important}
+#view-admin :is(#adm-plus,#cpf-adm) .adm-vide>span{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;color:#FFFFFF;background:var(--ad-tuile)}
+#view-admin :is(#adm-plus,#cpf-adm) .adm-vide>span svg{width:20px;height:20px}
+#view-admin :is(#adm-plus,#cpf-adm) .adm-vide b{font-size:14px;color:#FFFFFF}
+#view-admin :is(#adm-plus,#cpf-adm) .adm-vide small{max-width:320px;font-size:12.5px;line-height:1.5;color:var(--ad-mu2)}
+
+/* ══════════ La mise en page de la vue d'ensemble ══════════ */
+#view-admin .adm-sc{display:grid;gap:16px;margin:0 0 16px;align-items:start}
+#view-admin .adm-sc>*,#view-admin .adm-3col>*,#view-admin .adm-2col>*,#view-admin .adm-graphs>.adm-gc{margin:0!important}
+#view-admin .adm-sc-1{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}
+#view-admin .adm-sc-2{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);align-items:stretch}
+/* le fil prend la hauteur du graphique d'activité et défile dedans */
+#view-admin .adm-sc-2 .adm-fil{display:flex;flex-direction:column;height:0;min-height:100%}
+#view-admin .adm-sc-2 .adm-fil-l{flex:1;min-height:0;max-height:none;overflow:auto}
+#view-admin .adm-3col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 16px}
+#view-admin .adm-2col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch;margin:0 0 16px}
+
+/* ══════════ À traiter : la liste groupée d'iOS ══════════ */
+#view-admin .adm-todo-l{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-td{position:relative;display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 12px 10px 14px}
+#view-admin .adm-td+.adm-td::before{content:'';position:absolute;top:0;right:0;left:58px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-td-i{width:30px;height:30px;flex:0 0 30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--ad-tuile)}
+#view-admin .adm-td-i svg{width:17px;height:17px}
+#view-admin .adm-td>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .adm-td b{font-size:14.5px;font-weight:500;line-height:1.35;color:#FFFFFF}
+/* le nombre : la pastille d'Apple — rouge pour ce qui est urgent, orange pour ce qui attend, grise sinon */
+#view-admin .adm-td b em{font-style:normal;display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 7px;margin-right:6px;box-sizing:border-box;
+  border-radius:999px;vertical-align:1px;font-size:12px;font-weight:700;color:#FFFFFF;background:#48484A}
+#view-admin .adm-td.r b em{background:#FF453A}
+#view-admin .adm-td.o b em{color:#FF9F43;background:#2C2C2E}
+#view-admin .adm-td small{font-size:12.5px;line-height:1.35;color:var(--ad-mu2)}
+#view-admin .adm-td .adm-b{flex:0 0 auto;height:32px;padding:0 14px}
+#view-admin .adm-todo-ok{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:var(--ad-fill)}
+#view-admin .adm-todo-ok>span{width:30px;height:30px;flex:0 0 30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:#30D158}
+#view-admin .adm-todo-ok>span svg{width:16px;height:16px}
+#view-admin .adm-todo-ok b{display:block;font-size:14.5px;font-weight:500;color:#FFFFFF}
+#view-admin .adm-todo-ok small{font-size:12.5px;color:var(--ad-mu2)}
+
+/* ══════════ Le pipeline des membres : une ligne par étape, sa piste grise ══════════ */
+#view-admin .adm-pipe{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-pipe-r{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) minmax(70px,150px) 60px;align-items:center;gap:14px;min-height:56px;padding:9px 16px 9px 14px}
+#view-admin .adm-pipe-r+.adm-pipe-r::before{content:'';position:absolute;top:0;right:0;left:56px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-pipe-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ad-tuile);font-size:12.5px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-pipe-t{min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .adm-pipe-t b{font-size:14.5px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-pipe-t small{font-size:12px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-pipe-g{display:block;min-width:0}
+#view-admin .adm-pipe-v{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+#view-admin .adm-pipe-v b{font-size:16px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-pipe-v small{font-size:12px;color:var(--ad-mu2)}
+#view-admin .adm-pipe-r.zero :is(.adm-pipe-t b,.adm-pipe-v b){color:var(--ad-mu)}
+
+/* ══════════ L'activité : un trait plein gris (un nombre de membres n'est ni un gain ni une perte) ══════════ */
+#view-admin .adm-neon .adm-box-h>span{margin-left:0}
+#view-admin .adm-neon-v{margin-left:auto;font-size:22px;font-weight:700;letter-spacing:-.02em;color:#FFFFFF}
+#view-admin .adm-neon-v small{font-size:12.5px;font-weight:500;color:var(--ad-mu2)}
+#view-admin svg.adm-aire{display:block;width:100%;height:auto;overflow:visible}
+#view-admin svg.adm-aire .g{stroke:rgba(84,84,88,.34);stroke-width:1}
+#view-admin svg.adm-aire .ax{fill:rgba(235,235,245,.42);stroke:none;font-size:13px;font-family:var(--v-sans)}
+#view-admin svg.adm-aire .ln{fill:none;stroke:#AEAEB2;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}
+#view-admin svg.adm-aire .hit{fill:transparent;stroke:none}
+#view-admin svg.adm-aire g:hover .hit{fill:rgba(255,255,255,.035)}
+#view-admin svg.adm-aire .pt{fill:#AEAEB2;stroke:#141416;stroke-width:2;opacity:0;transition:opacity .15s}
+#view-admin svg.adm-aire g:hover .pt{opacity:1}
+#view-admin svg.adm-aire .dern{fill:#AEAEB2;stroke:#141416;stroke-width:2}
+
+/* ══════════ Ce qui se passe : la liste des derniers événements ══════════ */
+#view-admin .adm-fil-l{display:flex;flex-direction:column;max-height:620px;margin:0 -8px;overflow:auto;scrollbar-width:thin}
+#view-admin .adm-ev{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px;border-radius:12px;transition:background .15s}
+#view-admin .adm-ev:hover{background:rgba(255,255,255,.045)}
+#view-admin .adm-ev-i{width:26px;height:26px;flex:0 0 26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#FFFFFF;background:var(--ad-tuile)}
+#view-admin .adm-ev-i svg{width:15px;height:15px}
+#view-admin .adm-ev .adm2-av{width:28px;height:28px;flex:0 0 28px}
+#view-admin .adm-ev .adm2-av b{font-size:10.5px}
+#view-admin .adm-ev-t{flex:1;min-width:0;font-size:13px;color:var(--ad-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-ev-t b{color:#FFFFFF;font-weight:600}
+#view-admin .adm-ev small{flex:0 0 auto;font-size:12px;color:var(--ad-mu2)}
+
+/* ══════════ Les avatars : la teinte du membre (jd-av, barre.css), sans anneau ══════════ */
+#view-admin .adm2-av{width:32px;height:32px;flex:0 0 auto;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
+#view-admin .adm2-av:not(.jd-av){background:#3A3A3C!important}
+#view-admin .adm2-av img{width:100%;height:100%;object-fit:cover}
+#view-admin .adm2-av b{font-size:12px;font-weight:650;color:#FFFFFF}
+#view-admin .adm2-av.lg{width:56px;height:56px}
+#view-admin .adm2-av.lg b{font-size:18px}
+
+/* ══════════ Les graphiques : des barres pleines, à la couleur de ce qu'elles comptent ══════════ */
+#view-admin .adm-graphs{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:16px;margin:0 0 16px}
+#view-admin .adm-graphs.un{grid-template-columns:1fr}
+#view-admin .adm-petits{grid-template-columns:repeat(4,minmax(0,1fr))}
+#view-admin .adm-gc{padding:16px 18px 12px!important}
+#view-admin .adm-gc-h{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;margin-bottom:10px}
+#view-admin .adm-gc-h span{font-size:13px;font-weight:600;color:var(--ad-mu)}
+#view-admin .adm-gc-h b{margin-top:2px;font-size:24px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#FFFFFF}
+#view-admin .adm-gc-h b.hausse{color:#30D158}
+#view-admin .adm-gc-h b.baisse{color:#FF453A}
+#view-admin .adm-gc-h small{font-size:12px;color:var(--ad-mu2)}
+#view-admin svg.adm-ch{display:block;width:100%;height:auto;overflow:visible;--ad-sombre:#48484A}
+#view-admin svg.adm-ch.ap-t-pos{--ad-sombre:#18692C}
+#view-admin svg.adm-ch.ap-t-neg{--ad-sombre:#7C221C}
+#view-admin svg.adm-ch .g{stroke:rgba(84,84,88,.34);stroke-width:1}
+#view-admin svg.adm-ch .base{stroke:#3A3A3C;stroke-width:1}
+#view-admin svg.adm-ch .ax{fill:rgba(235,235,245,.42);stroke:none;font-size:10px;font-family:var(--v-sans)}
+#view-admin .adm-petits svg.adm-ch .ax{font-size:14px}
+#view-admin svg.adm-ch .b{fill:var(--ap-c,#8E8E93);stroke:none;opacity:1;transition:fill .15s}
+#view-admin svg.adm-ch .hit{fill:transparent;stroke:none}
+#view-admin svg.adm-ch g:hover .hit{fill:rgba(255,255,255,.035)}
+/* au survol d'une barre, les autres passent à leur teinte pleine plus sombre (jamais d'opacité) */
+#view-admin svg.adm-ch:has(g:hover) g:not(:hover) .b{fill:var(--ad-sombre)}
+#view-admin .adm-tab-b{all:unset;cursor:pointer;display:inline-flex;align-items:center;height:28px;margin-top:6px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--ad-mu)}
+#view-admin .adm-tab-b:hover{color:#FFFFFF}
+#view-admin .adm-tab{display:none;max-height:220px;margin-top:6px;overflow:auto}
+#view-admin .adm-tab.on{display:block}
+#view-admin .adm-tab table{width:100%;border-collapse:collapse;font-size:12.5px}
+#view-admin .adm-tab td{padding:6px 4px;border-top:1px solid rgba(84,84,88,.34)!important;color:var(--ad-mu)}
+#view-admin .adm-tab td:last-child{text-align:right;color:#FFFFFF}
+
+/* ══════════ Les classements et les listes de membres ou de firmes : la liste groupée d'iOS ══════════ */
+#view-admin :is(.adm-rang,.adm-ll){display:flex;flex-direction:column;margin:0;padding:0 6px;list-style:none;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-rang li{position:relative;display:flex;align-items:center;gap:4px;padding:0 0 0 8px}
+#view-admin .adm-rang li+li::before,#view-admin .adm-ll>.adm-ml+.adm-ml::before{content:'';position:absolute;top:0;right:0;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-rang li+li::before{left:50px}
+#view-admin .adm-ll>.adm-ml+.adm-ml::before{left:52px}
+/* le rang dans un disque gris */
+#view-admin .adm-rang li>em{font-style:normal;width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2C2C2E;
+  font-size:11.5px;font-weight:600;color:rgba(235,235,245,.72)}
+#view-admin .adm-rang .adm-ml{flex:1;min-width:0}
+#view-admin .adm-ml{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 10px;border-radius:12px;transition:background .15s}
+#view-admin div.adm-ml{cursor:default}
+#view-admin button.adm-ml:hover{background:rgba(255,255,255,.045)}
+#view-admin .adm-ml>span:last-child{display:flex;flex-direction:column;gap:2px;min-width:0}
+#view-admin .adm-ml b{font-size:14.5px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-ml small{font-size:12.5px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-ml>.cpf-logo{flex:0 0 auto}
+
+/* ══════════ Prop firms : une ligne par firme, son détail en tuiles grises ══════════ */
+#view-admin .adm-bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+#view-admin .adm-pf{all:unset;box-sizing:border-box;position:relative;width:100%;padding:12px 16px;border-radius:14px;cursor:pointer;transition:background .15s}
+#view-admin .adm-pf-th,#view-admin .adm-pf{display:grid;grid-template-columns:32px minmax(170px,1.4fr) 120px minmax(170px,1.3fr) 130px 150px 14px;gap:14px;align-items:center}
+#view-admin .adm-pf-th{padding:0 16px 8px;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ad-mu2);border-bottom:1px solid var(--ad-ln)}
+#view-admin :is(.adm-pf,.adm-pf-det)+.adm-pf::before{content:'';position:absolute;top:0;right:0;left:62px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-pf:hover{background:rgba(255,255,255,.045)}
+#view-admin .adm-pf.on{background:rgba(255,255,255,.075)}
+#view-admin :is(.adm-pf:hover,.adm-pf.on)::before,#view-admin :is(.adm-pf:hover,.adm-pf.on)+.adm-pf::before{opacity:0}
+#view-admin .adm-pf-n,#view-admin .adm-pf-c,#view-admin .adm-pf-r{display:flex;flex-direction:column;min-width:0;gap:3px}
+#view-admin .adm-pf-n b{font-size:14.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-pf small{font-size:12px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin :is(.adm-pf-c,.adm-pf-r) b{font-size:14.5px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-pf-c b.plus{color:#30D158}
+#view-admin .adm-pf-c b.moins{color:#FF453A}
+/* la réussite des évaluations : la piste d'Apple, pleine de vert (une évaluation réussie) */
+#view-admin .adm-pf-r i{display:block;height:6px;border-radius:999px;background:#2C2C2E;overflow:hidden}
+#view-admin .adm-pf-r em{display:block;height:100%;border-radius:999px;background:#30D158}
+#view-admin .adm2-chev{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:rgba(235,235,245,.3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#view-admin :is(.adm-pf.on,.adm2-row.on) .adm2-chev{transform:rotate(90deg);stroke:rgba(235,235,245,.6)}
+#view-admin .adm-pf-det{margin:2px 0 10px;padding:6px 16px 12px}
+#view-admin .adm-k4{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+#view-admin .adm-pf-det .kpi{padding:13px 14px!important;border-radius:14px!important;background:var(--ad-fill)!important;background-image:none!important;border:0!important;box-shadow:none!important}
+#view-admin .adm-pf-det .kpi-lbl{font-family:var(--v-sans)!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--ad-mu)!important}
+#view-admin .adm-pf-det .kpi-val{margin-top:4px!important;font-family:var(--v-sans)!important;font-size:19px!important;font-weight:700!important;letter-spacing:-.015em!important}
+#view-admin .adm-pf-det .kpi-val:not(.green):not(.red){color:#FFFFFF!important}
+#view-admin .adm-pf-det .kpi-val.green{color:#30D158!important}
+#view-admin .adm-pf-det .kpi-val.red{color:#FF453A!important}
+#view-admin .adm-pf-det .kpi-sub{font-size:12px!important;color:var(--ad-mu2)!important}
+#view-admin .adm-pubrow{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:var(--ad-fill)}
+#view-admin .adm-pubrow b{font-size:14.5px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-pubrow .cpf-adm-n{max-width:62ch;margin:4px 0 0!important}
+#view-admin .adm-pubb{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* ══════════ La Communauté : les posts sur le remplissage gris ══════════ */
 #view-admin .adm-posts{display:flex;flex-direction:column;gap:10px}
-#view-admin .adm-post{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 16px!important;border-radius:16px!important;
-  background:linear-gradient(90deg,rgba(255,255,255,.03),rgba(255,255,255,.01))!important;border:1px solid rgba(212,175,55,.1)!important;transition:border-color .2s}
-#view-admin .adm-post:hover{border-color:rgba(212,175,55,.3)!important}
-#view-admin .adm-post-g .adm2-av{width:40px;height:40px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F3DC8A,#D4AF37 55%,#8A6614)}
-#view-admin .adm-post-g .adm2-av img{width:100%;height:100%;object-fit:cover}
-#view-admin .adm-post-g .adm2-av b{color:#1a1206;font-size:12px;font-weight:800}
-#view-admin .adm-post-h b{color:#fff!important;font-size:14.5px!important}
-#view-admin .adm-post p{margin:6px 0 0!important;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.35);border-left:2px solid rgba(243,220,138,.4);color:rgba(237,237,237,.85)!important}
+#view-admin .adm-post{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:14px 16px;border-radius:18px;border:0;background:var(--ad-fill)}
+#view-admin div.adm-post.sig{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#view-admin .adm-post-g .adm2-av{width:40px;height:40px}
+#view-admin .adm-post-g .adm2-av b{font-size:13px}
+#view-admin .adm-post-h{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+#view-admin .adm-post-h b{font-size:14.5px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-post-h small{font-size:12.5px;color:var(--ad-mu2)}
+/* signalé : la pastille rouge des badges d'Apple, la raison en gris */
+#view-admin .adm-sig{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:var(--ad-mu)}
+#view-admin .adm-sig-b{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;color:#FFFFFF;background:#FF453A}
+#view-admin .adm-post p{margin:8px 0 0;font-size:14px;line-height:1.5;color:rgba(235,235,245,.85);white-space:pre-wrap;word-break:break-word}
 #view-admin .adm-post-k{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-#view-admin .adm-post-k span{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:11.5px;color:var(--ad-mu);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
-#view-admin .adm-post-k svg{width:12px;height:12px;color:#F3DC8A}
+#view-admin .adm-post-k span{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-size:12px;color:rgba(235,235,245,.72);background:#2C2C2E}
+#view-admin .adm-post-k svg{width:13px;height:13px}
 #view-admin .adm-post-a{display:flex;flex-direction:column;gap:6px;align-items:stretch}
-#view-admin .adm-b.ko{color:#FF453A;border-color:rgba(255,69,58,.35)}
-#view-admin .adm-b.ko:hover{color:#fff;background:rgba(255,69,58,.25);border-color:rgba(255,69,58,.6)}
-#view-admin .adm-post.sig{border-color:rgba(255,69,58,.45)!important;background:radial-gradient(80% 140% at 0 0,rgba(255,69,58,.14),transparent 60%),#0b0b0d!important;box-shadow:0 0 30px -12px rgba(255,69,58,.6)!important;animation:admAlerte 2.6s ease-in-out infinite}
-@keyframes admAlerte{50%{box-shadow:0 0 40px -8px rgba(255,69,58,.75)}}
-#view-admin .adm-sig{display:inline-flex!important;align-items:center;gap:6px;margin-top:8px!important;padding:4px 10px;border-radius:999px;background:rgba(255,69,58,.12);border:1px solid rgba(255,69,58,.35);color:#FF453A!important;font-size:12px!important}
-#view-admin .adm-sig svg{width:13px;height:13px}
-/* Comparateur : surveiller, intérêt, journal, tableau des firmes */
-#view-admin .adm-clics>div i{height:8px!important;border-radius:999px;background:rgba(255,255,255,.06)!important}
-#view-admin .adm-clics>div i em{border-radius:999px;background:linear-gradient(90deg,#B38A22,#F3DC8A)!important;box-shadow:0 0 10px rgba(231,194,90,.55)}
-#view-admin .adm-clics>div b{font-family:var(--v-sans,Geist,sans-serif)!important;color:#F3DC8A}
-#view-admin .adm-journal>div{position:relative;padding:10px 12px 10px 26px!important;border-radius:12px;border:1px solid rgba(212,175,55,.1);background:rgba(255,255,255,.02);margin-bottom:6px}
-#view-admin .adm-journal>div::before{content:'';position:absolute;left:11px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:#E7C25A;box-shadow:0 0 8px #E7C25A}
-#view-admin #cpf-adm .cpf-adm-t{border:0!important;background:transparent!important;display:flex;flex-direction:column;gap:6px;overflow:visible!important}
-#view-admin #cpf-adm .cpf-adm-tr:not(.th){border-radius:14px;padding:10px 14px}
-#view-admin #cpf-adm .cpf-adm-tr:not(.th):hover{border-color:rgba(212,175,55,.35)!important;background:linear-gradient(90deg,rgba(212,175,55,.08),rgba(255,255,255,.015))!important}
-#view-admin #cpf-adm .cpf-adm-f b{color:#fff}
-#view-admin #cpf-adm .cpf-adm-alert{border-radius:16px!important}
-@media (max-width:640px){
-  #view-admin .adm-post{grid-template-columns:36px minmax(0,1fr)}
-  #view-admin .adm-post-a{grid-column:1/-1;flex-direction:row}
-  #view-admin .adm2-dos-a .adm2-av.lg{display:none}
+
+/* ══════════ Le comparateur : l'intérêt des membres, le journal ══════════ */
+#view-admin .adm-clics{display:flex;flex-direction:column;gap:10px}
+#view-admin .adm-clics>div{display:grid;grid-template-columns:24px minmax(90px,150px) minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13.5px;color:#FFFFFF}
+#view-admin .adm-clics>div>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-clics i{display:block;height:8px;border-radius:999px;background:#2C2C2E;overflow:hidden}
+#view-admin .adm-clics em{display:block;height:100%;border-radius:999px;background:#8E8E93}
+#view-admin .adm-clics b{font-size:13.5px;font-weight:600;text-align:right;color:#FFFFFF}
+#view-admin .adm-journal{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-journal>div{position:relative;display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr) auto;gap:12px;align-items:center;min-height:48px;padding:10px 16px;font-size:13.5px}
+#view-admin .adm-journal>div+div::before{content:'';position:absolute;top:0;right:0;left:16px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-journal b{font-weight:600;color:#FFFFFF}
+#view-admin .adm-journal span{color:var(--ad-mu)}
+#view-admin .adm-journal small{font-size:12.5px;color:var(--ad-mu2)}
+/* la liste des firmes du comparateur : la liste groupée d'iOS */
+#view-admin #cpf-adm .cpf-adm-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px!important}
+#view-admin #cpf-adm .cpf-adm-edh>.cpf-adm-acts{margin:0 0 0 auto!important}
+#view-admin #cpf-adm .cpf-adm-t{display:block;border:0!important;border-radius:18px!important;overflow:hidden;background:var(--ad-fill)!important;background-image:none!important;box-shadow:none!important}
+#view-admin #cpf-adm .cpf-adm-tr{position:relative;padding:10px 16px;border:0!important;background:transparent!important;box-shadow:none!important}
+#view-admin #cpf-adm .cpf-adm-tr+.cpf-adm-tr::before{content:'';position:absolute;top:0;right:0;left:16px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin #cpf-adm .cpf-adm-tr.th{font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--ad-mu2)!important}
+#view-admin #cpf-adm .cpf-adm-tr:not(.th):hover{background:rgba(255,255,255,.035)!important}
+#view-admin #cpf-adm .cpf-adm-f{display:flex;align-items:center;gap:10px;min-width:0}
+#view-admin #cpf-adm .cpf-adm-f b{font-size:14.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin #cpf-adm .cpf-adm-f small{font-family:var(--v-sans)!important;font-size:11.5px;color:var(--ad-mu2)}
+#view-admin #cpf-adm .cpf-old{color:#FF9F43!important}
+/* le code promo d'une firme : une information ici, pas une action — la capsule grise d'Apple (l'or reste au comparateur) */
+#view-admin #cpf-adm .cpf-code.mini{height:22px;padding:0 8px;border:0!important;border-radius:999px!important;background:#2C2C2E!important;background-image:none!important;
+  box-shadow:none!important;font-family:var(--ap-mono,monospace)!important;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.85)!important}
+#view-admin #cpf-adm .cpf-adm-tr .cpf-mu{color:var(--ad-mu2)}
+/* l'éditeur d'une firme : le retour en capsule de verre, les sections en sélecteur segmenté, le corps en plaque */
+#view-admin #cpf-adm .cpf-back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 15px;border-radius:999px;font-size:13px;font-weight:600;color:#FFFFFF}
+#view-admin #cpf-adm .cpf-adm-secs{gap:2px!important;padding:2px!important;border:0!important}
+#view-admin #cpf-adm .cpf-adm-secs button{height:32px;padding:0 14px}
+#view-admin #cpf-adm .cpf-adm-body{padding:20px!important;border-radius:24px!important;background-color:var(--ad-verre)!important;background-image:var(--ad-voile)!important;
+  border:1px solid var(--ad-filet)!important;box-shadow:var(--ad-arete)!important}
+#view-admin #cpf-adm .cpf-adm-body h4{font-size:15px;font-weight:600;color:#FFFFFF}
+#view-admin #cpf-adm .cpf-adm-sale.on{color:#FF9F43}
+#view-admin #cpf-adm .cpf-adm-plans button,#view-admin #cpf-adm .cpf-adm-pl button{border:0!important;box-shadow:none!important;background:rgba(118,118,128,.18)!important;background-image:none!important;color:rgba(235,235,245,.78)!important}
+#view-admin #cpf-adm :is(.cpf-adm-plans,.cpf-adm-pl) button:hover:not(.on){background:rgba(118,118,128,.28)!important;color:#FFFFFF!important}
+#view-admin #cpf-adm :is(.cpf-adm-plans,.cpf-adm-pl) button.on{background:var(--ad-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+#view-admin #cpf-adm .cpf-adm-plans button i{color:rgba(235,235,245,.55);font-family:var(--v-sans)}
+#view-admin #cpf-adm .cpf-adm-plans button.plus{background:rgba(255,255,255,.075)!important;color:#FFFFFF!important}
+#view-admin #cpf-adm .cpf-adm-gw{border:0!important;background:var(--ad-fill)!important;background-image:none!important;box-shadow:none!important}
+#view-admin #cpf-adm .cpf-adm-gr th{color:var(--ad-mu)!important;background:#1C1C1E!important}
+#view-admin #cpf-adm .cpf-adm-gr td:first-child{background:#141416!important}
+#view-admin #cpf-adm .cpf-adm-gr th button{color:#FFFFFF;border:0;background:rgba(118,118,128,.24)}
+#view-admin #cpf-adm .cpf-adm-gr :is(input:not([type=checkbox]),select):focus{border-color:rgba(255,255,255,.28)!important;box-shadow:0 0 0 3px rgba(255,255,255,.08)!important}
+#view-admin #cpf-adm .cpf-adm-mv button{width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.075);color:#FFFFFF}
+#view-admin #cpf-adm .cpf-adm-mv button:hover{background:rgba(255,255,255,.115)}
+#view-admin #cpf-adm .cpf-choix:focus-visible{border-color:rgba(255,255,255,.4)}
+
+/* ══════════ Les membres (renderAdmin) ══════════ */
+#view-admin #admin-host .adm2-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+#view-admin #admin-host .adm2-bar .cpf-search{flex:1 1 240px;min-width:200px;height:40px}
+#view-admin #admin-host .adm2-rech{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px}
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-btn svg{width:15px;height:15px;flex:0 0 auto}
+/* les filtres : les pastilles d'Apple, grises, le pouce gris quand elles sont choisies */
+#view-admin #admin-host .adm2-filtres{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+#view-admin #admin-host .adm2-filtres .cpf-chip{height:32px!important;padding:0 13px!important;border-radius:999px!important;border:0!important;box-shadow:none!important;
+  background:rgba(118,118,128,.18)!important;background-image:none!important;color:rgba(235,235,245,.78)!important;font-size:13px!important;font-weight:500!important}
+#view-admin #admin-host .adm2-filtres .cpf-chip:hover:not(.on){background:rgba(118,118,128,.28)!important;color:#FFFFFF!important}
+#view-admin #admin-host .adm2-filtres .cpf-chip.on{background:var(--ad-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+#view-admin #admin-host .adm2-filtres .cpf-chip em{font-style:normal;margin-left:5px;font-size:12px;color:rgba(235,235,245,.55)}
+#view-admin #admin-host .adm2-filtres .cpf-chip.on em{color:rgba(235,235,245,.82)}
+#view-admin #admin-host .adm2-csv{margin-left:auto}
+/* la liste : des lignes de la liste de macOS, séparées par des filets fins */
+#view-admin #admin-host .adm2-nb{margin-left:2px;font-family:var(--v-sans)!important;font-size:13px;font-weight:500;color:var(--ad-mu2)}
+#view-admin #admin-host .adm2-liste{container:adml/inline-size}
+#view-admin #admin-host .adm2-row{all:unset;box-sizing:border-box;position:relative;width:100%;padding:10px 16px;border-radius:14px;cursor:pointer;transition:background .15s}
+#view-admin #admin-host .adm2-th,#view-admin #admin-host .adm2-row{display:grid;grid-template-columns:40px minmax(150px,1.5fr) 80px minmax(96px,140px) 48px 116px 52px 96px minmax(24px,.4fr) 14px!important;
+  gap:10px!important;align-items:center}
+#view-admin #admin-host .adm2-th{padding:0 16px 8px;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ad-mu2);border-bottom:1px solid var(--ad-ln)}
+#view-admin #admin-host .adm2-th>span{text-align:left!important}
+#view-admin #admin-host .adm2-th>span:nth-child(8){text-align:right!important}
+#view-admin #admin-host .adm2-row+.adm2-row::before{content:'';position:absolute;top:0;right:0;left:66px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin #admin-host .adm2-row:hover{background:rgba(255,255,255,.045)}
+#view-admin #admin-host .adm2-row.on{background:rgba(255,255,255,.08)}
+#view-admin #admin-host :is(.adm2-row:hover,.adm2-row.on)::before,#view-admin #admin-host :is(.adm2-row:hover,.adm2-row.on)+.adm2-row::before{opacity:0}
+#view-admin #admin-host .adm2-row:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#view-admin #admin-host .adm2-row.vide{opacity:.62}
+#view-admin #admin-host .adm2-row.vide:is(:hover,.on){opacity:1}
+#view-admin #admin-host .adm2-row .adm2-av{width:40px;height:40px}
+#view-admin #admin-host .adm2-row .adm2-av b{font-size:13px}
+#view-admin #admin-host .adm2-id{display:flex;flex-direction:column;gap:2px;min-width:0}
+#view-admin #admin-host .adm2-id b{font-size:14.5px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin #admin-host .adm2-id small{font-family:var(--v-sans)!important;font-size:12px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin #admin-host .adm2-c b{font-family:var(--v-sans)!important;font-size:14.5px;font-weight:600;color:#FFFFFF}
+/* la dernière visite : en blanc si elle est récente, en orange au-delà de 14 jours */
+#view-admin #admin-host .adm2-vu b{font-size:13px;font-weight:500;color:var(--ad-mu)}
+#view-admin #admin-host .adm2-vu.frais b{font-weight:600;color:#FFFFFF}
+#view-admin #admin-host .adm2-vu.vieux b{color:#FF9F43}
+/* la présence sur 30 jours : une case par jour, pleine et grise les jours de visite */
+#view-admin #admin-host .adm2-pr{display:flex;align-items:center;gap:8px;min-width:0}
+#view-admin #admin-host .adm2-pr-c{display:grid;grid-template-columns:repeat(30,1fr);gap:1.5px;flex:1;min-width:0;height:14px}
+#view-admin #admin-host .adm2-pr-c i{border-radius:2px;background:#2C2C2E}
+#view-admin #admin-host .adm2-pr-c i.on{background:#8E8E93}
+#view-admin #admin-host .adm2-pr small{flex:0 0 auto;font-size:12px;color:var(--ad-mu2)}
+/* actifs · passés · cramés : des capsules grises, le nombre en vert (passés) ou en rouge (cramés) s'il n'est pas nul */
+#view-admin #admin-host .adm2-etats{display:flex;gap:4px}
+#view-admin #admin-host .adm2-etats i{font-style:normal;min-width:30px;height:24px;padding:0 8px;box-sizing:border-box;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--v-sans)!important;font-size:12.5px;font-weight:600;background:#2C2C2E!important;box-shadow:none!important;color:rgba(235,235,245,.78)!important}
+#view-admin #admin-host .adm2-etats i.p:not(.z){color:#30D158!important}
+#view-admin #admin-host .adm2-etats i.x:not(.z){color:#FF453A!important}
+#view-admin #admin-host .adm2-etats i.z{color:rgba(235,235,245,.38)!important}
+#view-admin #admin-host .adm2-net{font-family:var(--v-sans)!important;font-size:14.5px;font-weight:600;text-align:right;color:var(--ad-mu)}
+#view-admin #admin-host .adm2-net.plus{color:#30D158}
+#view-admin #admin-host .adm2-net.moins{color:#FF453A}
+#view-admin #admin-host .adm2-esp{display:flex;gap:4px;flex-wrap:wrap;min-width:0}
+#view-admin #admin-host .adm2-esp i{font-style:normal;display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;border:0;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E}
+@container adml (max-width:840px){
+  #view-admin #admin-host .adm2-th{display:none}
+  #view-admin #admin-host .adm2-row{grid-template-columns:40px minmax(0,1fr) auto!important;grid-template-areas:"av id net" "av etats vu";row-gap:6px!important}
+  #view-admin #admin-host .adm2-row>.adm2-av{grid-area:av;align-self:start}
+  #view-admin #admin-host .adm2-row>.adm2-id{grid-area:id}
+  #view-admin #admin-host .adm2-row>.adm2-net{grid-area:net}
+  #view-admin #admin-host .adm2-row>.adm2-etats{grid-area:etats}
+  #view-admin #admin-host .adm2-row>.adm2-vu{grid-area:vu;text-align:right}
+  #view-admin #admin-host .adm2-row>:is(.adm2-c,.adm2-esp,.adm2-chev,.adm2-pr){display:none}
 }
-html.v2-calme #view-admin .adm-post.sig{animation:none}
-/* Retouches : équerres qui suivent l'arrondi, sous-titres sans trait, espaces, panneaux de même hauteur */
-#view-admin :is(#admin-host,#cpf-adm) .settings-section::before,#view-admin #adm-plus .adm-sec::before,#view-admin :is(.adm-box,.adm-gc)::before{width:24px!important;height:24px!important;border-top-left-radius:20px!important}
-#view-admin :is(#admin-host,#cpf-adm) .settings-section::after,#view-admin #adm-plus .adm-sec::after,#view-admin :is(.adm-box,.adm-gc)::after{width:24px!important;height:24px!important;border-bottom-right-radius:20px!important}
-#view-admin :is(.adm-box,.adm-gc){border-radius:20px!important}
-#view-admin .settings-section-title.adm-st2{border:0!important;padding:0!important;margin:16px 0 8px!important;font-size:10.5px!important;color:rgba(243,220,138,.6)!important;letter-spacing:.14em!important}
-#view-admin .settings-section-title.adm-st+.settings-section-title.adm-st2,#view-admin .settings-section-title+.adm-st2{margin-top:2px!important}
-#view-admin .adm-2col{align-items:stretch!important}
-#view-admin .adm-2col>.adm-sec{margin-bottom:14px!important;height:auto}
-#view-admin #cpf-adm .cpf-adm-acts{margin-bottom:14px!important;display:flex;flex-wrap:wrap;gap:8px}
-#view-admin #cpf-adm .cpf-adm-alert{margin-top:0!important}
-#view-admin .adm-ll{gap:8px}
-#view-admin .adm-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:26px 16px;border-radius:16px;border:1px dashed rgba(212,175,55,.22);background:rgba(255,255,255,.015)}
-#view-admin .adm-vide>span{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#F3DC8A;background:rgba(212,175,55,.1);border:1px solid rgba(212,175,55,.25);margin-bottom:4px}
-#view-admin .adm-vide>span svg{width:18px;height:18px}
-#view-admin .adm-vide b{font-size:13.5px;color:#fff}
-#view-admin .adm-vide small{font-size:12px;color:var(--ad-mu2);max-width:320px;line-height:1.5}
-#view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st2{border:0!important;padding:0!important;margin:18px 0 8px!important;font-size:10.5px!important;color:rgba(243,220,138,.55)!important}
-#view-admin :is(#admin-host,#cpf-adm,#adm-plus) .settings-section-title.adm-st+.settings-section-title.adm-st2{margin-top:4px!important}
-#view-admin .adm-st2+.cpf-adm-n{display:inline-flex;align-items:center;gap:6px;margin:0!important;padding:6px 12px;border-radius:999px;background:rgba(48,209,88,.08);border:1px solid rgba(48,209,88,.25);color:#8DE6A3!important}
-#view-admin .adm-st2+.cpf-adm-n::before{content:'✓';font-weight:800}
-/* Le dossier : challenges et financés repliables, dépenses limitées */
-#view-admin button.adm2-pli{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;margin:14px 0 0;padding:12px 16px;border-radius:14px;
-  font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,220,138,.85);background:linear-gradient(90deg,rgba(212,175,55,.06),rgba(255,255,255,.01));border:1px solid rgba(212,175,55,.16);transition:border-color .2s,background .2s}
-#view-admin button.adm2-pli::after{display:none}
-#view-admin button.adm2-pli:hover{border-color:rgba(212,175,55,.4);background:linear-gradient(90deg,rgba(212,175,55,.12),rgba(255,255,255,.01))}
-#view-admin button.adm2-pli:focus-visible{outline:2px solid rgba(243,220,138,.6);outline-offset:2px}
-#view-admin .adm2-res{margin-left:auto;display:flex;gap:6px;font-style:normal;letter-spacing:0;text-transform:none}
-#view-admin .adm2-res i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
-#view-admin .adm2-res i.a{color:#93C5FD;background:rgba(59,130,246,.12)}
-#view-admin .adm2-res i.p{color:#8DE6A3;background:rgba(48,209,88,.12)}
-#view-admin .adm2-res i.x{color:#FF453A;background:rgba(255,69,58,.12)}
-#view-admin button.adm2-pli svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:#F3DC8A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
-#view-admin button.adm2-pli.ouv svg{transform:rotate(180deg)}
-#view-admin button.adm2-pli.ouv{border-radius:14px 14px 4px 4px}
-#view-admin button.adm2-pli+.acc-cards,#view-admin button.adm2-pli+.tv-mu{margin-top:14px}
-#view-admin .adm2-plus{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
-#view-admin .adm2-plus small{font-size:12px;color:var(--ad-mu2)}
-@media (max-width:640px){#view-admin .adm2-res i{font-size:10.5px;padding:2px 7px}#view-admin button.adm2-pli{flex-wrap:wrap}}
+/* les comptes sans e-mail : une plaque comme les autres, l'action de suppression en capsule rouge */
+#view-admin #admin-host .adm2-orph .settings-section-title{color:#FFFFFF!important}
+/* le dossier d'un membre */
+#view-admin #admin-host .adm2-fiche{margin:0 0 16px}
+#view-admin #admin-host .adm2-dossier{padding:0!important;border:0!important;background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+#view-admin .adm2-dos-a{display:flex;align-items:center;gap:12px}
+#view-admin .adm2-dos-a .adm2-av.lg{width:52px;height:52px}
+#view-admin #admin-host button.adm2-pli{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:58px;margin:12px 0 0;padding:12px 18px;
+  border-radius:20px;font-size:16px;font-weight:600;letter-spacing:-.01em;color:#FFFFFF;background-color:var(--ad-verre);background-image:var(--ad-voile);border:1px solid var(--ad-filet);transition:background-color .2s}
+#view-admin #admin-host button.adm2-pli:hover{background-color:rgba(44,44,48,.62)}
+#view-admin #admin-host button.adm2-pli:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#view-admin #admin-host button.adm2-pli::after{display:none}
+#view-admin #admin-host .adm2-st>span{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 8px;box-sizing:border-box;border-radius:999px;
+  font-size:12px;font-weight:600;letter-spacing:0;color:rgba(235,235,245,.72);background:#2C2C2E}
+#view-admin #admin-host .adm2-res{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;font-style:normal}
+#view-admin #admin-host .adm2-res i{font-style:normal;display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E}
+#view-admin #admin-host .adm2-res i.p:not(.z){color:#30D158}
+#view-admin #admin-host .adm2-res i.x:not(.z){color:#FF453A}
+#view-admin #admin-host .adm2-res i.z{color:rgba(235,235,245,.38)}
+#view-admin #admin-host button.adm2-pli svg{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:rgba(235,235,245,.6);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+#view-admin #admin-host button.adm2-pli.ouv svg{transform:rotate(180deg)}
+#view-admin #admin-host button.adm2-pli+:is(.acc-cards,.tv-mu){margin-top:14px}
+#view-admin #admin-host .adm2-dossier .acc-cards{gap:16px}
+#view-admin #admin-host h4.adm2-st{display:flex;align-items:center;gap:10px;margin:26px 0 12px;font-size:17px;font-weight:600;letter-spacing:-.012em;text-transform:none;color:#FFFFFF}
+#view-admin #admin-host h4.adm2-st::after{display:none}
+#view-admin #admin-host .adm-card-wrap{display:flex;flex-direction:column;gap:8px}
+#view-admin #admin-host .adm-card-wrap :is(.adm-card-open,.adm-card-del){height:38px;margin:0;font-size:13px!important;font-weight:600}
+/* l'historique des dépenses : la liste de macOS, le montant en rouge */
+#view-admin #admin-host .adm2-gt{border:0!important;border-radius:18px!important;overflow:auto;background:var(--ad-fill)!important;background-image:none!important;box-shadow:none!important}
+#view-admin #admin-host .adm2-gt table{width:100%;border-collapse:collapse}
+#view-admin #admin-host .adm2-gt th{padding:10px 14px!important;text-align:left;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;
+  color:var(--ad-mu2)!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--ad-ln)!important}
+#view-admin #admin-host .adm2-gt th:last-child{text-align:right}
+#view-admin #admin-host .adm2-gt td{padding:10px 14px!important;font-family:var(--v-sans)!important;font-size:13.5px;color:#FFFFFF;border:0!important;border-top:1px solid rgba(84,84,88,.3)!important}
+#view-admin #admin-host .adm2-gt tbody tr:first-child td{border-top:0!important}
+#view-admin #admin-host .adm2-gt td.tv-mu{color:var(--ad-mu)!important}
+#view-admin #admin-host .adm2-gt td.adm2-moins{text-align:right;color:#FF453A}
+#view-admin #admin-host .adm2-gt tbody tr:hover td{background:rgba(255,255,255,.035)}
+#view-admin #admin-host .adm2-plus{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}
+#view-admin #admin-host .adm2-plus small{font-size:12.5px;color:var(--ad-mu2)}
+#view-admin #admin-host .adm2-brut{margin-top:18px}
+#view-admin #admin-host .adm2-brut pre{margin:12px 0 0;max-height:420px;overflow:auto;padding:14px;border-radius:14px;border:0;background:rgba(0,0,0,.42);color:rgba(235,235,245,.85);font:12px/1.5 var(--ap-mono,monospace)}
+
+/* ══════════ Guides du comparateur : les membres Minotor (hors admin) ══════════ */
+.cpf-zone .cpf-membres>div{border-color:rgba(255,255,255,.08)!important}
+.cpf-zone .cpf-membres b.vert{color:#30D158}
+.cpf-zone .cpf-membres+.cpf-note{margin-top:10px}
+.cpf-zone .cpf-membres small{color:var(--c-mute);font-size:11.5px}
+.cpf-zone .cpf-tag-m{background:#2C2C2E!important;border-color:transparent!important;color:#30D158}
+
+/* ══════════ Les tailles d'écran ══════════ */
+@container admh (max-width:760px){
+  #view-admin .adm-hms{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-admin .adm-hm:nth-child(odd){border-left:0}
+  #view-admin .adm-hm:nth-child(n+3){border-top:1px solid var(--ad-ln)}
+}
+@container admh (max-width:520px){
+  #view-admin .adm-hero-h{padding:18px 16px 16px}
+  #view-admin .adm-hero-t h2{font-size:22px}
+  #view-admin .adm-hero-d{margin-left:0;width:100%}
+  #view-admin .adm-hm{padding:14px 14px 16px}
+  #view-admin .adm-hm>b{font-size:24px}
+  #view-admin .adm-hm-l{font-size:12px}
+}
+@container admsec (max-width:820px){
+  #view-admin .adm-pf-th{display:none}
+  #view-admin .adm-pf{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"lg nm net" "lg rs rs";row-gap:8px}
+  #view-admin .adm-pf>.cpf-logo{grid-area:lg;align-self:start}
+  #view-admin .adm-pf>.adm-pf-n{grid-area:nm}
+  #view-admin .adm-pf>.adm-pf-r{grid-area:rs}
+  #view-admin .adm-pf>.adm-pf-c[data-l=Net]{grid-area:net;align-items:flex-end;text-align:right}
+  #view-admin .adm-pf>.adm-pf-c:not([data-l=Net]),#view-admin .adm-pf>.adm2-chev{display:none}
+  #view-admin .adm-k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@container admsec (max-width:520px){
+  #view-admin .adm-pipe-r{grid-template-columns:28px minmax(0,1fr) 54px;grid-template-areas:"n t v" "n g g";row-gap:6px}
+  #view-admin .adm-pipe-n{grid-area:n;align-self:start}
+  #view-admin .adm-pipe-t{grid-area:t}
+  #view-admin .adm-pipe-g{grid-area:g}
+  #view-admin .adm-pipe-v{grid-area:v}
+  #view-admin .adm-post{grid-template-columns:36px minmax(0,1fr)}
+  #view-admin .adm-post-g .adm2-av{width:36px;height:36px}
+  #view-admin .adm-post-a{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}
+  #view-admin .adm-clics>div{grid-template-columns:24px minmax(70px,110px) minmax(0,1fr) 34px}
+  #view-admin .adm-journal>div{grid-template-columns:1fr;gap:2px}
+}
+@container admsec (max-width:360px){
+  #view-admin .adm-td{flex-wrap:wrap}
+  #view-admin .adm-td>div{flex:1 1 calc(100% - 44px)}
+  #view-admin .adm-td .adm-b{margin-left:44px}
+}
+@media (max-width:1180px){
+  #view-admin .adm-sc-1,#view-admin .adm-sc-2,#view-admin .adm-3col{grid-template-columns:1fr}
+  #view-admin .adm-sc-2 .adm-fil{height:auto;min-height:0}
+  #view-admin .adm-sc-2 .adm-fil-l{max-height:420px}
+  #view-admin .adm-petits{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1100px){
+  #view-admin .adm-2col{grid-template-columns:1fr}
+  #view-admin .adm-graphs{grid-template-columns:1fr}
+  #view-admin .adm-graphs.adm-petits{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  #view-admin .adm-tete .section-title{font-size:28px!important}
+  #view-admin .adm-tete-s{font-size:13.5px}
+  /* les onglets : le symbole seul, le nom de l'onglet ouvert */
+  #view-admin .adm-nav button{padding:0 13px!important}
+  #view-admin .adm-nav button:not(.on) span{display:none}
+  #view-admin .adm-hero{border-radius:22px}
+  #view-admin :is(.adm-box,.adm-gc),#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section{border-radius:22px!important;padding:16px!important}
+  #view-admin .adm-exp{width:100%}
+  #view-admin .adm-graphs.adm-petits{grid-template-columns:1fr}
+  #view-admin .adm-graphs.un svg.adm-ch .ax{font-size:28px}
+  #view-admin svg.adm-aire .ax{font-size:18px}
+  #view-admin .adm2-dos-a .adm2-av.lg{display:none}
+  #view-admin #admin-host .adm2-filtres{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  #view-admin #admin-host .adm2-filtres::-webkit-scrollbar{display:none}
+  #view-admin #admin-host .adm2-filtres>*{flex:0 0 auto}
+  #view-admin #admin-host .adm2-csv{margin-left:0}
+  /* le dossier : le chevron reste à droite du titre, les comptes passent dessous */
+  #view-admin #admin-host button.adm2-pli svg{order:2;margin-left:auto}
+  #view-admin #admin-host .adm2-res{order:3;margin-left:0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){#view-admin .adm-load i{animation:none;opacity:.6}}
+html.v2-calme #view-admin .adm-load i{animation:none;opacity:.6}
 
 /* ═══ LA BARRE DU HAUT : MENU DU COMPTE ET NOTIFICATIONS (outils/barre/barre.js) ═══ */
 .hud-status{overflow:visible!important}
@@ -28468,18 +28436,15 @@ html.v2 :is(
   .cpf-zone .cpx-px em,.cpx-px em,.cpx-tl-h em,.cpx-gc-h em.cpx-gc-p,.cpx-cw-o-p em,
   .cpx-c-s i.cpf-ddt.dd-static,.cpx-gc-dd i.cpf-ddt.dd-static,.cpx-fm-t i.cpf-ddt.dd-static,.cpx-ddt-h i.cpf-ddt.dd-static,
   .cpf-zone .cpx-sty-c.ok .cpx-sty-i,.cpx-pf span.cpx-pf-l,.cpf-zone .ok i,#view-comparateur .ok>i,
-  #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p,
-  #view-admin .adm-ec.up
+  #view-sim .pf2-chips i.f,#view-sim .pf2-chips i.p
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;box-shadow:inset 0 0 0 1px var(--vc-b)!important;color:#F2F2F4!important}
 /* les mêmes avec une bordure : le liseré passe par la bordure */
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.ok,.cpf-pill.ok,
-  #st2 .st2-live,#view-admin .adm-live,#view-admin .cpf-adm-n,
+  #st2 .st2-live,
   #vt-host .vt-mb.top,#acc2 .vt-mb.top,
   .cpt-bd.ok,.cpt-bd.ok.vif
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important;box-shadow:none!important}
-html.v2 :is(#view-admin .adm-live,#view-admin .cpf-adm-n
-,#vc#vc#vc#vc){color:var(--v-txt)!important}
 html.v2 :is(.cpt-bd.ok .cpt-bd-i,.cpt-bd.ok.vif .cpt-bd-d,
   .cpf-pill.ok,#vt-host .vt-mb.top .vt-mb-v,#acc2 .vt-mb.top .vt-mb-v,#st2 .st2-live
 ,#vc#vc#vc#vc){color:#F2F2F4!important}
@@ -28493,8 +28458,7 @@ html.v2 :is(
   .cpt-pill.ko,.acc-grp-e em.blown,.cpt-sec-h .acc-grp-e em.blown,
   .cpx-c-s i.cpf-ddt.dd-trail,.cpx-gc-dd i.cpf-ddt.dd-trail,.cpx-fm-t i.cpf-ddt.dd-trail,.cpx-ddt-h i.cpf-ddt.dd-trail,
   .cpf-zone .cpx-sty-c.bad .cpx-sty-i,.cpf-zone .bad i,
-  #view-sim .pf2-chips i.x,
-  #view-admin .adm-ec.dn
+  #view-sim .pf2-chips i.x
 ,#vc#vc#vc#vc){background:var(--rc-f)!important;box-shadow:inset 0 0 0 1px var(--rc-b)!important;color:#F2F2F4!important}
 html.v2 :is(
   .cpf-zone .cpx-sty-c span.cpf-pill.bad,.cpf-pill.bad,#cpf-s-finance .cpf-alert.bad,.cpf-alert.bad,
@@ -28514,8 +28478,7 @@ html.v2 :is(
   #cm .cc-fr-l i.g,#cm .cc-bd i.g,#cm .cm-moral i.v,#cm .auj i.g,#cm .cc-cl-leg i.g,
   .cpf-zone .cpf-ddr i.g,.cpf-ddr i.g,.cpf-zone .g u.cpx-bw,.cpx-fm-r i.cpx-bw,.cpf-zone .cpx-sty-r u.ok,.cpx-sty-r u.ok,.cpx-cw-bar u,
   .cpf-zone .cpx-lec-j.facile u,.cpx-lec-j.facile u,
-  #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2,
-  #view-admin .adm-jg em
+  #eq .eq-lv i.n2,#eq .eq-cp-in i.eq-cp-d.n2
 ,#vc#vc#vc#vc){background:var(--vb-f)!important;background-image:none!important;box-shadow:inset 0 0 0 1px var(--vb-t)!important}
 /* … et rouge */
 html.v2 :is(
@@ -28556,8 +28519,7 @@ html.v2 :is(.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd 
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;background-image:none!important;box-shadow:none!important}
 html.v2 :is(
   .cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,
-  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i,
-  #view-admin .adm-live i,#view-admin #adm-etat span.adm-pt.ok,#adm-etat .adm-pt.ok
+  #mt .mt-direct i,#mt .mt-cpt-n i.mt-ph.funded,#eq .eq-n.n2 i,#eq .eq-src.ok i,#eq .eq-etat.n2 i,#eq .eq-leg i.vert,#eq .eq-fr-l.vert .eq-fr-n i
 ,#vc#vc#vc#vc){background:var(--v-net)!important;background-image:none!important}
 /* les points « en direct » à la teinte de leur ton */
 html.v2 :is(.cpt-salle:not(.t-neg):not(.t-nul) .cpt-s-live,.vt-live,.cp-hero:not(.neg):not(.nul) .cp-s-live,#modal-hero:not(.t-neg):not(.t-nul) .cpt-s-live
@@ -28619,9 +28581,6 @@ html.v2 :is(.ch-legend i[style*="#248A3D" i]:not(.ln),.ch-legend i[style*="#30D1
 ,#vc#vc#vc#vc){background:var(--ch-v)!important;box-shadow:none!important}
 html.v2 :is(.ch-legend i[style*="#FF453A" i]:not(.ln)
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;box-shadow:none!important}
-/* les aires des courbes du calendrier : plus d'aire translucide ; celles de l'admin (sa salle noir et or) restent */
-html.v2 :is(#view-admin .adm-sp path,#view-admin .adm-sp.in path
-,#vc#vc#vc#vc){opacity:.4!important}
 
 /* ── 6. Les lisérés, points et barres dessinés en CSS (::before / ::after) ── */
 /* le liseré du haut d'une carte, d'une plaque de la fiche, d'une ligne de la liste : le vert profond du certificat,
@@ -28876,7 +28835,7 @@ html.v2 :is(.a2-ca,.vt-cp,.vt-ce,.st2-c,.cy2-f,.dsc-rv .dsc-ci,.cp-f,.kal-j,.v2-
 html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
-  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#ap#ap#ap#ap){
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){
   -webkit-text-stroke:0!important;color:transparent!important;font-family:var(--ap-display)!important;font-weight:800!important;letter-spacing:-.055em!important;
   background:linear-gradient(180deg,rgba(235,235,245,.085),rgba(235,235,245,.012) 88%)!important;-webkit-background-clip:text!important;background-clip:text!important}
 /* les rangs et numéros en filigrane : même matière */
@@ -28922,27 +28881,30 @@ html.v2 :is(.cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt
 html.v2 :is(.cp-btn.cp-or,.dsc-btn.dore,.vt-b.or,.jda-ok:not(.rouge),.cpf-zone .cpf-btn.gold,.sf-btn.dore,.settings-btn-primary,#st2 .st2-or,.obj-btn.dore,#ap#ap#ap#ap):active{transform:scale(.97)}
 
 /* Les autres boutons : la capsule de verre d'iOS 26 (verre clair, libellé blanc, arête de lumière) */
-html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger):not(.cpf-danger),.cpt-b2,
   .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #view-admin .adm-rafr,#view-admin .adm-b:not(.ko),.adm-card-open,#cpf-adm .cpf-back,
   #ap#ap#ap#ap){
   background:var(--ap-verre)!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:var(--ap-arete)!important;
   border-radius:9999px!important;font-weight:600!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   transition:background .2s,color .2s,transform .25s var(--ap-ressort)!important}
-html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger):not(.cpf-danger),.cpt-b2,
   .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #view-admin .adm-rafr,#view-admin .adm-b:not(.ko),.adm-card-open,#cpf-adm .cpf-back,
   #ap#ap#ap#ap):hover:not([disabled]){background:var(--ap-verre-h)!important;color:#FFFFFF!important}
-html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger):not(.cpf-danger),.cpt-b2,
   .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #view-admin .adm-rafr,#view-admin .adm-b:not(.ko),.adm-card-open,#cpf-adm .cpf-back,
   #ap#ap#ap#ap):active:not([disabled]){transform:scale(.97);background:var(--ap-verre-a)!important}
 /* le bouton d'un choix déjà en vigueur (« Aujourd'hui » quand on y est) : éteint, comme un bouton désactivé d'Apple */
 html.v2 :is(.kal-auj.on,#ap#ap#ap#ap){background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.5)!important;box-shadow:none!important}
 /* Détruire : la capsule teintée de rouge */
-html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap){background:rgba(255,69,58,.18)!important;border-color:transparent!important;color:#FF6961!important;
+html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,.settings-btn.cpf-danger,#view-admin .adm-b.ko,.adm-card-del,#ap#ap#ap#ap){background:rgba(255,69,58,.18)!important;border-color:transparent!important;color:#FF6961!important;
   box-shadow:inset 0 1px 0 rgba(255,180,175,.12),inset 0 0 0 1px rgba(255,69,58,.16)!important;border-radius:9999px!important;font-weight:600!important}
-html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.26)!important}
+html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,.settings-btn.cpf-danger,#view-admin .adm-b.ko,.adm-card-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.26)!important}
 
 /* Les boutons ronds (⋯, ‹ ›, ×, étoile, − +) : le bouton de verre circulaire d'iOS 26 */
 html.v2 :is(.cpt-mb,.dc2-fav:not(.lg),.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
@@ -28965,21 +28927,21 @@ html.v2 :is(.row-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.22)!importan
 /* ════════ LES SÉLECTEURS SEGMENTÉS : la piste grise et le pouce d'Apple ════════ */
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap){
   background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]){
   background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:rgba(255,255,255,.9)!important;
   border-radius:9999px!important;font-weight:500!important;text-shadow:none!important;transition:background .25s var(--ap-doux),color .2s!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]):hover:not(.on):not(.active):not([aria-selected=true]):not([aria-checked=true]){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]):hover:not(.on):not(.active):not([aria-selected=true]):not([aria-checked=true]){
   background:rgba(255,255,255,.05)!important;color:#FFFFFF!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
   background:var(--ap-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
 /* leurs petits compteurs */
 html.v2 :is(.acc-seg,.phase-toggle,.cpt-grp,.cpt-fil,.a2-rail,.vt-vit-tabs,.cpx-tailles,#ap#ap#ap#ap)>:is(button,a) :is(i,em,small){background:transparent!important;color:rgba(235,235,245,.55)!important;border-color:transparent!important}
@@ -41397,7 +41359,7 @@ function adminLigneCompte(u){
     +'<span class="adm2-id"><b>'+esc(I.nom)+'</b><small data-tip="'+esc(I.uidTip)+'">'+esc(I.sous)+'</small></span>'
     +adminPresenceHTML(u.uid)
     +'<span class="adm2-c" data-l="Comptes"><b>'+R.n+'</b></span>'
-    +'<span class="adm2-etats" data-l="Actifs · passés · cramés"><i class="a" data-tip="Actifs">'+R.actifs+'</i><i class="p" data-tip="Passés">'+R.passes+'</i><i class="x" data-tip="Cramés">'+R.crames+'</i></span>'
+    +'<span class="adm2-etats" data-l="Actifs · passés · cramés"><i class="a'+(R.actifs?'':' z')+'" data-tip="Actifs">'+R.actifs+'</i><i class="p'+(R.passes?'':' z')+'" data-tip="Passés">'+R.passes+'</i><i class="x'+(R.crames?'':' z')+'" data-tip="Cramés">'+R.crames+'</i></span>'
     +'<span class="adm2-c" data-l="Payouts"><b>'+R.payouts+'</b></span>'
     +'<span class="adm2-net '+(R.net>0?'plus':R.net<0?'moins':'')+'" data-l="Net réel">'+money(R.net)+'</span>'
     +'<span class="adm2-esp">'+(R.before30?'<i>Before 30</i>':'')+(R.cycles>1?'<i>'+R.cycles+' cycles</i>':'')+'</span>'
@@ -41507,7 +41469,7 @@ function adminCartesHTML(d,uid){
     const k=uid+'|'+ph, ouv=!!adminPlis[k];
     const c=function(st){return noms.filter(function(n){return (accs[n].state||'active')===st}).length};
     return '<button type="button" class="adm2-st adm2-pli'+(ouv?' ouv':'')+'" aria-expanded="'+ouv+'" onclick="adminPlier(\''+esc(k)+'\')">'+titre+' <span>'+noms.length+'</span>'
-      +'<em class="adm2-res"><i class="a">'+c('active')+' actif'+(c('active')>1?'s':'')+'</i><i class="p">'+c('passed')+' passé'+(c('passed')>1?'s':'')+'</i><i class="x">'+c('blown')+' cramé'+(c('blown')>1?'s':'')+'</i></em>'
+      +'<em class="adm2-res"><i class="a'+(c('active')?'':' z')+'">'+c('active')+' actif'+(c('active')>1?'s':'')+'</i><i class="p'+(c('passed')?'':' z')+'">'+c('passed')+' passé'+(c('passed')>1?'s':'')+'</i><i class="x'+(c('blown')?'':' z')+'">'+c('blown')+' cramé'+(c('blown')>1?'s':'')+'</i></em>'
       +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>'
       +(ouv?groupe(ph,titre.slice(0,-1)):'');
   };
@@ -41660,8 +41622,8 @@ function renderAdmin(){
       +'</div>')
       +'<div class="adm2-bar"><label class="cpf-search"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>'
         +'<input type="text" id="adm2-q" placeholder="Chercher un membre…" value="'+esc(adminQ)+'" oninput="adminChercher(this.value)" autocomplete="off" spellcheck="false" aria-label="Chercher un membre"></label>'
-        +'<div class="cpf-sort"><span>Trier par</span>'+tris.map(function(t){return '<button type="button" class="'+(adminTri===t[0]?'on':'')+'" onclick="adminTri=\''+t[0]+'\';renderAdmin()">'+t[1]+'</button>'}).join('')+'</div>'
-        +'<button type="button" class="settings-btn" onclick="adminCharger();if(typeof admCharger===\'function\')admCharger(true)">↻ Recharger</button></div>'
+        +'<div class="adm-tri"><span class="adm-lab">Trier par</span><div class="adm-seg" role="radiogroup" aria-label="Trier les membres">'+tris.map(function(t){return '<button type="button" role="radio" aria-checked="'+(adminTri===t[0])+'" class="'+(adminTri===t[0]?'on':'')+'" onclick="adminTri=\''+t[0]+'\';renderAdmin()">'+t[1]+'</button>'}).join('')+'</div></div>'
+        +'<button type="button" class="settings-btn adm2-rech" onclick="adminCharger();if(typeof admCharger===\'function\')admCharger(true)">'+(typeof admIco==='function'?admIco('rafr'):'↻ ')+'Recharger</button></div>'
       +'<div class="cpf-presets adm2-filtres">'+[['tous','Tous'],['nouveaux','Nouveaux (30 j)'],['actifs','Actifs (7 j)'],['inactifs','Inactifs (14 j +)'],['sans','Sans compte']].map(function(f){
         const n=adminFiltre===f[0], av=adminFiltre;adminFiltre=f[0];const c=adminFiltrer(L.slice()).length;adminFiltre=av;
         return '<button type="button" class="cpf-chip'+(n?' on':'')+'" onclick="adminFiltre=\''+f[0]+'\';renderAdmin()">'+f[1]+' <em>'+c+'</em></button>'}).join('')
@@ -53318,6 +53280,7 @@ function cpfAdmOnglet(o){
   if(o==='comptes'&&typeof renderAdmin==='function'){renderAdmin();if(typeof admCharger==='function'&&!adm.charge)admCharger()}
   else if(o==='firmes')cpfAdmRender();
   else if(typeof admRender==='function')admRender();
+  if(typeof admNavCentrer==='function')admNavCentrer();
 }
 function cpfAdmCopie(x){return JSON.parse(JSON.stringify(x))}
 function cpfAdmMsg(t,type){cpfAdm.msg=t;cpfAdm.msgT=type||'ok';cpfAdmRender()}
@@ -54297,7 +54260,8 @@ function admClics(n){
 }
 function admSomme(o){return Object.keys(o||{}).reduce(function(s,k){return s+(Number(o[k])||0)},0)}
 
-/* ─── Graphiques : une seule série, barres fines en or, bulle au survol ─── */
+/* ─── Graphiques : une seule série en barres pleines, au style d'Apple (opt.t : 'neu' un nombre, gris ; 'pos' un gain, vert ;
+   'neg' une dépense, rouge), bulle au survol ─── */
 function admBarres(points,opt){
   opt=opt||{};
   var W=opt.W||560,H=opt.H||170,pg=34,pb=26,ph=12, n=points.length||1, max=Math.max.apply(null,points.map(function(p){return p.v}).concat([opt.min||1]));
@@ -54312,12 +54276,12 @@ function admBarres(points,opt){
       +(h?'<path d="M'+x.toFixed(1)+','+(H-pb)+' V'+(y+Math.min(4,h)).toFixed(1)+' q0,-4 4,-4 h'+(l-8).toFixed(1)+' q4,0 4,4 V'+(H-pb)+' Z" class="b'+(p.fort?' fort':'')+'"/>':'')
       +((p.court!=null?p.court!=='':(i%(opt.chaque||1)===0||i===n-1))?'<text x="'+(x+l/2).toFixed(1)+'" y="'+(H-8)+'" class="ax" text-anchor="middle">'+esc(p.court!=null?p.court:p.lab)+'</text>':'')+'</g>';
   }).join('');
-  return '<svg class="adm-ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.titre||'')+'">'+grad+'<line x1="'+pg+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" class="base"/>'+barres+'</svg>';
+  return '<svg class="adm-ch ap-t-'+(opt.t||'neu')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.titre||'')+'">'+grad+'<line x1="'+pg+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" class="base"/>'+barres+'</svg>';
 }
 function admRond(m){var p=Math.pow(10,Math.floor(Math.log10(m))),r=m/p;return (r<=1?1:r<=2?2:r<=4?4:r<=5?5:10)*p}
 function admCourt(v){v=Number(v)||0;return v>=1e6?'$'+(v/1e6).toFixed(1).replace('.0','')+'M':v>=1000?'$'+(Math.round(v/100)/10).toString().replace('.',',')+'k':'$'+Math.round(v)}
-function admCarteGraph(titre,total,sous,svg,tableau){
-  return '<div class="adm-gc"><div class="adm-gc-h"><span>'+esc(titre)+'</span><b>'+total+'</b>'+(sous?'<small>'+esc(sous)+'</small>':'')+'</div>'+svg
+function admCarteGraph(titre,total,sous,svg,tableau,t){
+  return '<div class="adm-gc"><div class="adm-gc-h"><span>'+esc(titre)+'</span><b'+(t==='pos'?' class="hausse"':t==='neg'?' class="baisse"':'')+'>'+total+'</b>'+(sous?'<small>'+esc(sous)+'</small>':'')+'</div>'+svg
     +(tableau?'<button type="button" class="adm-tab-b" onclick="this.nextElementSibling.classList.toggle(\'on\');this.textContent=this.nextElementSibling.classList.contains(\'on\')?\'Masquer le tableau\':\'Voir le tableau\'">Voir le tableau</button><div class="adm-tab">'+tableau+'</div>':'')+'</div>';
 }
 function admTableau(points,argent){return '<table><tbody>'+points.map(function(p){return '<tr><td>'+esc(p.lab)+'</td><td>'+(argent?money(p.v):admNum(p.v))+'</td></tr>'}).join('')+'</tbody></table>'}
@@ -54360,9 +54324,15 @@ function admBarreHaut(){admEtatMaj();return ''}
 function admEtatMaj(){
   var e=document.getElementById('adm-etat'); if(!e)return;
   var lu=adm.d&&adm.d.lu?new Date(adm.d.lu).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'';
-  e.innerHTML='<span class="adm-pt'+(adm.d?' ok':'')+'"></span><span>'+(adm.d?'Données lues à '+lu:'Lecture…')+'</span>'
+  e.innerHTML='<span class="adm-etat-t">'+(adm.d?'Données lues à '+lu:'Lecture…')+'</span>'
     +'<button type="button" class="adm-rafr" onclick="admCharger(true)" aria-label="Actualiser" data-tip="Relire toutes les données">'+admIco('rafr')+'Actualiser</button>';
-  admNbMaj();
+  admNavIcones();admNbMaj();admNavCentrer();
+}
+/* Au téléphone, le rail des onglets défile : l'onglet ouvert vient au milieu. */
+function admNavCentrer(){
+  var n=document.querySelector('#view-admin .adm-nav'),b=n&&n.querySelector('button.on');
+  if(!b||n.scrollWidth<=n.clientWidth+1)return;
+  n.scrollLeft=Math.max(0,b.offsetLeft-(n.clientWidth-b.offsetWidth)/2);
 }
 var ADM_IC={
   rafr:'<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>',
@@ -54380,9 +54350,32 @@ var ADM_IC={
   feu:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-3.5 2-5 1 1.5 1.5 2 3 2-1-2-1-4 0-7z"/>',
   dollar:'<path d="M12 3v18M16.5 7.5c-.8-1.4-2.6-2-4.5-2-2.5 0-4.5 1.2-4.5 3.2 0 4.6 9.5 2.4 9.5 7 0 2-2 3.3-5 3.3-2 0-3.8-.7-4.7-2.2"/>',
   bulle:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
-  csv:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'
+  csv:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  poub:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  fermer:'<path d="M6 6l12 12M18 6L6 18"/>'
 };
-function admIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ADM_IC[n]||'')+'</svg>'}
+/* Au style d'Apple (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le reste du site ») : chaque icône
+   prend son symbole façon SF Symbols (JD_SF, outils/apple/symboles.js) ; sans le jeu, le tracé au trait d'autrefois. */
+var ADM_SF={rafr:'arrow_clockwise',drap:'flag',sig:'exclamationmark_triangle',promo:'tag',fiche:'doc_text',dodo:'moon',neuf:'person_badge_plus',
+  vide:'tray',poub:'trash',cle:'lock',ok:'checkmark',compte:'creditcard',coupe:'rosette',feu:'flame',dollar:'money_dollar_circle',bulle:'chat_bubble',
+  csv:'arrow_down_doc',fermer:'xmark',membres:'person_2',actifs:'waveform_path_ecg',net:'plusminus',grille:'square_grid_2x2',firme:'building_2',
+  reglages:'slider_horizontal_3',oeil:'eye',pourcent:'percent',calendrier:'calendar'};
+function admIco(n){
+  var f=ADM_SF[n];
+  if(f&&typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF[f])return jdSF(f,'adm-sf');
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ADM_IC[n]||'')+'</svg>';
+}
+/* Les onglets de l'en-tête (écrits dans index.html au trait) prennent leur symbole une fois. */
+var ADM_NAV_SF={pilotage:'grille',comptes:'membres',pf:'firme',com:'bulle',firmes:'reglages'};
+function admNavIcones(){
+  document.querySelectorAll('.adm-nav button[data-o]').forEach(function(b){
+    if(b.dataset.sf)return;var s=b.querySelector('svg'),n=ADM_NAV_SF[b.dataset.o];if(!s||!n)return;
+    var t=document.createElement('span');t.innerHTML=admIco(n);var x=t.firstElementChild;
+    if(x&&x.classList.contains('jd-sf')){s.replaceWith(x);b.dataset.sf='1'}
+  });
+}
+/* L'en-tête d'une plaque : la tuile grise au symbole blanc, le titre, ce qui va à droite. */
+function admBoxH(ic,titre,droite){return '<div class="adm-box-h"><h3><span class="adm-tu">'+admIco(ic)+'</span>'+titre+'</h3>'+(droite||'')+'</div>'}
 
 /* Ce qui demande une action, calculé une fois et partagé par la vue d'ensemble et les pastilles. */
 function admATraiter(){
@@ -54422,14 +54415,9 @@ function admPer(){return adm.per||30}
 function admEntre(iso,a,b){iso=admJ(iso);return !!iso&&iso>a&&iso<=b}
 function admEcart(v,av){
   if(!av&&!v)return '<span class="adm-ec">=</span>';
-  if(!av)return '<span class="adm-ec up">nouveau</span>';
+  if(!av)return '<span class="adm-ec">nouveau</span>';
   var p=Math.round((v-av)/Math.abs(av)*100);
   return '<span class="adm-ec '+(p>0?'up':p<0?'dn':'')+'">'+(p>0?'▲ +':p<0?'▼ ':'')+p+' %</span>';
-}
-/* Une petite série en barres pour chaque tuile. */
-function admMini(vals){
-  var mx=Math.max.apply(null,vals.concat([1]));
-  return '<span class="adm-mini" aria-hidden="true">'+vals.map(function(v,i){return '<i style="height:'+(v?Math.max(8,v/mx*100):3).toFixed(0)+'%"'+(i===vals.length-1?' class="der"':'')+'></i>'}).join('')+'</span>';
 }
 function admSeries(n,fn){
   // n jours découpés en 12 tranches au plus
@@ -54455,19 +54443,12 @@ function admPilotage(){
   var tete='<div class="adm-ctrl"><div class="adm-seg" role="radiogroup" aria-label="Période">'+per.map(function(x){return '<button type="button" role="radio" aria-checked="'+(n===x[0])+'" class="'+(n===x[0]?'on':'')+'" onclick="adm.per='+x[0]+';admRender()">'+x[1]+'</button>'}).join('')+'</div>'
     +'<span class="adm-ctrl-s">comparé aux '+n+' jours d’avant</span>'
     +'<div class="adm-exp"><button type="button" class="adm-b" onclick="admCsvMembres()">'+admIco('csv')+'Membres</button><button type="button" class="adm-b" onclick="admCsvFirmes()">'+admIco('csv')+'Prop firms</button><button type="button" class="adm-b" onclick="admCsvClics()">'+admIco('csv')+'Clics</button></div></div>';
-  // Les quatre tuiles
+  // Les chiffres de la période et de la précédente
   var iN=compte(insc,d0,auj), iA=compte(insc,d1,d0), aN=actifsEntre(d0,auj), aA=actifsEntre(d1,d0);
-  var pN=somme(pays,d0,auj), pA=somme(pays,d1,d0), poN=compte(posts,d0,auj), poA=compte(posts,d1,d0);
-  var tuile=function(ic,l,v,ec,sub,mini,cls){return '<div class="adm-t'+(cls?' '+cls:'')+'"><div class="adm-t-h"><span class="adm-t-i">'+admIco(ic)+'</span><span>'+l+'</span>'+ec+'</div><b>'+v+'</b><small>'+sub+'</small>'+mini+'</div>'};
-  var tuiles='<div class="adm-ts">'
-    +tuile('neuf','Nouveaux membres','+'+admNum(iN),admEcart(iN,iA),admNum(M.length)+' membres au total',admMini(admSeries(n,function(a,b){return compte(insc,a,b)})))
-    +tuile('feu','Membres actifs',admNum(aN),admEcart(aN,aA),(M.length?admPct(aN,M.length)+' % des membres':'')+' sont venus',admMini(admSeries(n,function(a,b){return actifsEntre(a,b)})))
-    +tuile('dollar','Payouts déclarés',money(pN).replace(/\.00$/,''),admEcart(pN,pA),compte(pays,d0,auj)+' payout'+(compte(pays,d0,auj)>1?'s':'')+' sur la période',admMini(admSeries(n,function(a,b){return somme(pays,a,b)})),'or')
-    +tuile('bulle','Posts publiés',admNum(poN),admEcart(poN,poA),(adm.d.reports||[]).length?(adm.d.reports||[]).length+' signalement(s) en attente':'aucun signalement',admMini(admSeries(n,function(a,b){return compte(posts,a,b)})))
-  +'</div>';
+  var pN=somme(pays,d0,auj), pA=somme(pays,d1,d0);
   // À traiter
   var A=admATraiter();
-  var traiter='<section class="adm-box adm-todo"><div class="adm-box-h"><h3>'+admIco('drap')+'À traiter</h3><span>'+(A.length?A.length+' point'+(A.length>1?'s':''):'tout est à jour')+'</span></div>'
+  var traiter='<section class="adm-box adm-todo">'+admBoxH('drap','À traiter','<span>'+(A.length?A.length+' point'+(A.length>1?'s':''):'tout est à jour')+'</span>')
     +(A.length?'<div class="adm-todo-l">'+A.map(function(x){return '<div class="adm-td '+x.grav+'"><span class="adm-td-i">'+admIco(x.k)+'</span><div><b><em>'+x.n+'</em> '+esc(x.t)+'</b><small>'+esc(x.s)+'</small></div><button type="button" class="adm-b" onclick="'+x.go+'">'+esc(x.b)+'</button></div>'}).join('')+'</div>'
       :'<div class="adm-todo-ok"><span>'+admIco('ok')+'</span><div><b>Rien à traiter</b><small>Pas de signalement, de promo qui se termine ni de membre à relancer.</small></div></div>')
   +'</section>';
@@ -54480,10 +54461,11 @@ function admPilotage(){
     ['Un challenge validé',R.filter(function(r){return r.passes>0}).length],
     ['Un payout déclaré',R.filter(function(r){return r.payouts>0}).length]
   ];
-  var activ='<section class="adm-box adm-pipe-b"><div class="adm-box-h"><h3>'+admIco('coupe')+'Pipeline des membres</h3><span>jusqu’où ils vont</span></div><div class="adm-pipe">'
+  var activ='<section class="adm-box adm-pipe-b">'+admBoxH('coupe','Pipeline des membres','<span>jusqu’où ils vont</span>')+'<div class="adm-pipe">'
     +et.map(function(e,i){var pc=admPct(e[1],M.length)||0,pr=i?admPct(e[1],et[i-1][1]):null;
-      return '<div class="adm-pipe-r'+(pc?'':' zero')+'" style="--p:'+pc+'"><span class="adm-pipe-n"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/><circle cx="18" cy="18" r="15" class="v" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 18 18)"/></svg><em>'+(i+1)+'</em></span>'
+      return '<div class="adm-pipe-r'+(pc?'':' zero')+'"><span class="adm-pipe-n">'+(i+1)+'</span>'
         +'<span class="adm-pipe-t"><b>'+e[0]+'</b><small>'+(!i?'le point de départ':pr!=null?pr+' % de l’étape d’avant':'—')+'</small></span>'
+        +'<span class="adm-pipe-g">'+(typeof apProg==='function'?apProg(pc/100,{t:'neu',h:6,lib:pc+' % des inscrits'}):'')+'</span>'
         +'<span class="adm-pipe-v"><b>'+admNum(e[1])+'</b><small>'+pc+' %</small></span></div>'}).join('')
   +'</div></section>';
   // Le fil de ce qui se passe
@@ -54493,10 +54475,10 @@ function admPilotage(){
   M.forEach(function(u){Object.keys(u.data.accounts||{}).forEach(function(k){var a=u.data.accounts[k];
     if(a.passedAt)ev.push({d:admJ(a.passedAt),u:u,ic:'coupe',t:'a validé '+(typeof nomCompte==='function'?nomCompte(a):k),c:'ok'});
     if(a.blownAt)ev.push({d:admJ(a.blownAt),u:u,ic:'feu',t:'a cramé '+(typeof nomCompte==='function'?nomCompte(a):k),c:'ko'})})});
-  pays.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'dollar',t:'a déclaré un payout de '+money(x.v).replace(/\.00$/,'')+(x.f?' ('+x.f+')':''),c:'or'})});
+  pays.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'dollar',t:'a déclaré un payout de '+money(x.v).replace(/\.00$/,'')+(x.f?' ('+x.f+')':''),c:'pay'})});
   posts.forEach(function(x){var u=M.find(function(m){return m.uid===x.p.uid});if(u)ev.push({d:x.d,u:u,ic:'bulle',t:'a publié « '+String(x.p.texte||'').slice(0,48)+(String(x.p.texte||'').length>48?'…':'')+' »'})});
   ev=ev.filter(function(e){return e.d&&e.d<=auj}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}).slice(0,14);
-  var fil='<section class="adm-box adm-fil"><div class="adm-box-h"><h3>'+admIco('bulle')+'Ce qui se passe</h3><span>les derniers événements</span></div>'
+  var fil='<section class="adm-box adm-fil">'+admBoxH('bulle','Ce qui se passe','<span>les derniers événements</span>')
     +(ev.length?'<div class="adm-fil-l">'+ev.map(function(e){var I=adminIdentite(e.u);return '<button type="button" class="adm-ev" onclick="admVoirMembre(\''+cpfJs(e.u.uid)+'\')"><span class="adm-ev-i '+(e.c||'')+'">'+admIco(e.ic)+'</span>'+adminAvatar(I)+'<span class="adm-ev-t"><b>'+esc(I.nom.split('@')[0])+'</b> '+esc(e.t)+'</span><small>'+admRelatif(e.d)+'</small></button>'}).join('')+'</div>'
       :'<p class="cpf-adm-n">Rien encore.</p>')
   +'</section>';
@@ -54508,82 +54490,71 @@ function admPilotage(){
   M.forEach(function(u){((u.data.accounting||{}).expenses||[]).forEach(function(e){var m=admMois(e.date);pmD[m]=(pmD[m]||0)+(Number(e.price)||0)})});
   var pS=sem.map(function(s,i){return {lab:'Semaine du '+admDateCourte(s),court:i%3===0?admDateCourte(s).replace(/ \d+$/,''):'',v:inscSem[s]||0,fort:i===sem.length-1}});
   var pJ=jours.map(function(j,i){return {lab:admDateCourte(j),court:i%5===0?String(+j.slice(8)):'',v:actJour[j]||0,fort:i===jours.length-1}});
-  var pM=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:admNomMois(m),v:Math.round(pmP[m]||0),fort:i===mois.length-1}});
-  var pC=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:admNomMois(m),v:pmC[m]||0,fort:i===mois.length-1}});
-  var pD=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:admNomMois(m),v:Math.round(pmD[m]||0),fort:i===mois.length-1}});
-  var graphs='<div class="adm-graphs">'
-    +admCarteGraph('Membres actifs par jour',admNum(pJ[pJ.length-1].v),'aujourd’hui · 30 derniers jours',admBarres(pJ,{titre:'Membres actifs par jour',unite:'membres'}),admTableau(pJ))
-    +admCarteGraph('Inscriptions par semaine',admNum(pS.reduce(function(s,p){return s+p.v},0)),'12 dernières semaines',admBarres(pS,{W:340,H:190,chaque:3,titre:'Inscriptions par semaine',unite:'inscrits'}),admTableau(pS))
-    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci · 12 derniers mois',admBarres(pM,{W:340,H:190,chaque:3,titre:'Payouts déclarés par mois',argent:true}),admTableau(pM,true))
-    +admCarteGraph('Comptes ouverts par mois',admNum(pC[pC.length-1].v),'ce mois-ci · 12 derniers mois',admBarres(pC,{W:340,H:190,chaque:3,titre:'Comptes ouverts par mois',unite:'comptes'}),admTableau(pC))
-    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'dépenses déclarées · 12 derniers mois',admBarres(pD,{W:340,H:190,chaque:3,titre:'Achats de comptes par mois',argent:true}),admTableau(pD,true))
-  +'</div>';
+  var mc=function(m,i){return i%3===0||i===mois.length-1?admNomMois(m):''};
+  var pM=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:mc(m,i),v:Math.round(pmP[m]||0),fort:i===mois.length-1}});
+  var pC=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:mc(m,i),v:pmC[m]||0,fort:i===mois.length-1}});
+  var pD=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:mc(m,i),v:Math.round(pmD[m]||0),fort:i===mois.length-1}});
   // Les meilleurs
   var topPay=M.map(function(u,i){return {u:u,r:R[i]}}).filter(function(x){return x.r.totPay>0}).sort(function(a,b){return b.r.totPay-a.r.totPay}).slice(0,5);
   var topAct=M.map(function(u){return {u:u,n:admNbJours(u.uid,30)}}).filter(function(x){return x.n}).sort(function(a,b){return b.n-a.n}).slice(0,5);
   var topF=admStatsFirmes().sort(function(a,b){return b.comptes-a.comptes}).slice(0,5);
   var rang=function(L,f){return L.length?'<ol class="adm-rang">'+L.map(function(x,i){return '<li><em>'+(i+1)+'</em>'+f(x)+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Rien encore.</p>'};
   var tops='<div class="adm-3col">'
-    +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('dollar')+'Meilleurs payouts</h3></div>'+rang(topPay,function(x){return admMembreLien(x.u,money(x.r.totPay).replace(/\.00$/,'')+' · '+admPl(x.r.payouts,'payout'))})+'</section>'
-    +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('feu')+'Les plus présents</h3><span>30 jours</span></div>'+rang(topAct,function(x){return admMembreLien(x.u,x.n+' jour'+(x.n>1?'s':'')+' de visite')})+'</section>'
-    +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('compte')+'Firmes les plus suivies</h3></div>'+rang(topF,function(s){return '<button type="button" class="adm-ml" onclick="adm.pfOuv=\''+cpfJs(s.id)+'\';cpfAdmOnglet(\'pf\')">'+(s.f?cpfLogo(s.f,'sm'):'<span class="cpf-logo sm"><b>'+esc(s.nom.slice(0,2).toUpperCase())+'</b></span>')+'<span><b>'+esc(s.nom)+'</b><small>'+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+'</small></span></button>'})+'</section>'
+    +'<section class="adm-box">'+admBoxH('dollar','Meilleurs payouts')+rang(topPay,function(x){return admMembreLien(x.u,money(x.r.totPay).replace(/\.00$/,'')+' · '+admPl(x.r.payouts,'payout'))})+'</section>'
+    +'<section class="adm-box">'+admBoxH('feu','Les plus présents','<span>30 jours</span>')+rang(topAct,function(x){return admMembreLien(x.u,x.n+' jour'+(x.n>1?'s':'')+' de visite')})+'</section>'
+    +'<section class="adm-box">'+admBoxH('compte','Firmes les plus suivies')+rang(topF,function(s){return '<button type="button" class="adm-ml" onclick="adm.pfOuv=\''+cpfJs(s.id)+'\';cpfAdmOnglet(\'pf\')">'+(s.f?cpfLogo(s.f,'sm'):'<span class="cpf-logo sm"><b>'+esc(s.nom.slice(0,2).toUpperCase())+'</b></span>')+'<span><b>'+esc(s.nom)+'</b><small>'+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+'</small></span></button>'})+'</section>'
   +'</div>';
   // Le bandeau vivant
   var P0=typeof profilDonnees==='function'?profilDonnees():{}, h=+new Date().toLocaleString('en-GB',{hour:'2-digit',hour12:false,timeZone:'Europe/Paris'});
   var net=R.reduce(function(x,r){return x+r.net},0);
   var sN=admSeries(n,function(a,b){return compte(insc,a,b)}), sA=admSeries(n,function(a,b){return actifsEntre(a,b)}), sP=admSeries(n,function(a,b){return somme(pays,a,b)});
   var cumN=0, sNet=pM.map(function(x,i){cumN+=x.v-pD[i].v;return cumN});
-  var gros=function(l,v,data,ec,sub,spark,cls){return '<div class="adm-hm'+(cls?' '+cls:'')+'"><span class="adm-hm-l">'+l+'</span><b class="adm-compte" data-v="'+v+'" data-f="'+(data||'')+'">'+(data==='$'?money(v).replace(/\.00$/,''):admNum(v))+'</b><div class="adm-hm-s">'+ec+'<small>'+sub+'</small></div>'+admSpark(spark,cls)+'</div>'};
-  var defile=ev.slice(0,12).map(function(e){var I=adminIdentite(e.u);return '<span class="'+(e.c||'')+'"><i></i><b>'+esc(I.nom.split('@')[0])+'</b> '+esc(e.t)+' <em>'+admRelatif(e.d)+'</em></span>'}).join('');
-  var hero='<section class="adm-hero" data-carre>'
-    +'<div class="adm-hero-fond" aria-hidden="true"><i></i><i></i><i></i></div>'
-    +'<div class="adm-hero-h"><span class="adm-live"><i></i>En direct</span><div><h2>'+(h<18&&h>=5?'Bonjour':'Bonsoir')+(P0.prenom||P0.pseudo?', '+esc(P0.prenom||P0.pseudo):'')+'</h2><p><span id="adm-horloge">'+admHorloge()+'</span> · '+admNum(M.length)+' membres suivis</p></div>'
-      +'<div class="adm-hero-d">'+tete+'</div></div>'
-    +'<div class="adm-hms">'
-      +gros('Membres',M.length,'',admEcart(iN,iA),'+'+admNum(iN)+' sur '+n+' j',sN)
-      +gros('Actifs',aN,'',admEcart(aN,aA),(M.length?admPct(aN,M.length):0)+' % des membres',sA,'in')
-      +gros('Payouts déclarés',Math.round(pN),'$',admEcart(pN,pA),admPl(compte(pays,d0,auj),'payout'),sP,'or')
-      +gros('Net des membres',Math.round(net),'$','<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(net>=0?'▲ gagnants':'▼ perdants')+'</span>','payouts − dépenses',sNet,net>=0?'in':'out')
-    +'</div>'
-    +(defile?'<div class="adm-defile" aria-hidden="true"><div>'+defile+defile+'</div></div>':'')
-  +'</section>';
-  var neon='<section class="adm-box adm-neon"><div class="adm-box-h"><h3>'+admIco('feu')+'Activité</h3><span>membres actifs chaque jour · 30 jours</span><b class="adm-neon-v">'+admNum(pJ[pJ.length-1].v)+'<small> aujourd’hui</small></b></div>'+admAire(pJ,{unite:'membres'})+'</section>';
+  var hero=admHero({cle:'pilotage',mot:'Pilotage',titre:(h<18&&h>=5?'Bonjour':'Bonsoir')+(P0.prenom||P0.pseudo?', '+esc(P0.prenom||P0.pseudo):''),
+    sous:'<span id="adm-horloge">'+admHorloge()+'</span> · '+admNum(M.length)+' membres suivis',droite:tete,
+    chiffres:[
+      {l:'Membres',ic:'membres',v:M.length,ec:admEcart(iN,iA),sub:'+'+admNum(iN)+' sur '+n+' j',spark:sN},
+      {l:'Actifs',ic:'actifs',v:aN,ec:admEcart(aN,aA),sub:(M.length?admPct(aN,M.length):0)+' % des membres',spark:sA},
+      {l:'Payouts déclarés',ic:'dollar',v:Math.round(pN),f:'$',t:pN>0?'pos':'',ec:admEcart(pN,pA),sub:admPl(compte(pays,d0,auj),'payout'),spark:sP,st:'pos'},
+      {l:'Net des membres',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec'+(net>0?' up">▲ gagnants':net<0?' dn">▼ perdants':'">à l’équilibre')+'</span>',sub:'payouts − dépenses',spark:sNet,st:net>=0?'pos':'neg'}
+    ]});
+  var neon='<section class="adm-box adm-neon">'+admBoxH('actifs','Activité','<span>membres actifs chaque jour · 30 jours</span><b class="adm-neon-v">'+admNum(pJ[pJ.length-1].v)+'<small> aujourd’hui</small></b>')+admAire(pJ,{unite:'membres'})+'</section>';
   var petits='<div class="adm-graphs adm-petits">'
     +admCarteGraph('Inscriptions par semaine',admNum(pS.reduce(function(x,p){return x+p.v},0)),'12 semaines',admBarres(pS,{W:340,H:170,titre:'Inscriptions par semaine',unite:'inscrits'}),admTableau(pS))
-    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pM,{W:340,H:170,titre:'Payouts déclarés par mois',argent:true}),admTableau(pM,true))
+    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pM,{W:340,H:170,titre:'Payouts déclarés par mois',argent:true,t:'pos'}),admTableau(pM,true),pM[pM.length-1].v>0?'pos':'')
     +admCarteGraph('Comptes ouverts par mois',admNum(pC[pC.length-1].v),'ce mois-ci',admBarres(pC,{W:340,H:170,titre:'Comptes ouverts par mois',unite:'comptes'}),admTableau(pC))
-    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pD,{W:340,H:170,titre:'Achats de comptes par mois',argent:true}),admTableau(pD,true))
+    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pD,{W:340,H:170,titre:'Achats de comptes par mois',argent:true,t:'neg'}),admTableau(pD,true),pD[pD.length-1].v>0?'neg':'')
   +'</div>';
-  setTimeout(function(){admCompter();admHorlogeLancer()},0);
+  setTimeout(admHorlogeLancer,0);
   return admBarreHaut()+admAvert()+hero
     +'<div class="adm-sc adm-sc-1">'+traiter+activ+'</div>'
     +'<div class="adm-sc adm-sc-2">'+neon+fil+'</div>'
     +petits
     +tops;
 }
-/* Une petite courbe néon (bandeau). */
+/* La petite courbe d'un chiffre du pupitre : la courbe façon Bourse d'Apple — un trait plein, la ligne de zéro en filet, ni aire
+   ni lueur. t : 'neu' (un nombre, gris), 'pos' (un gain, vert), 'neg' (une perte, rouge). */
 var ADM_UID=0;
-function admSpark(v,cls){
-  if(!v||v.length<2)return '';
-  var mx=Math.max.apply(null,v.concat([0])),mn=Math.min.apply(null,v.concat([0])),e=mx-mn||1,W=200,H=44,id='admsp'+(++ADM_UID);
-  var pts=v.map(function(x,i){return [(i/(v.length-1)*W).toFixed(1),(H-3-(x-mn)/e*(H-8)).toFixed(1)]});
-  var l='M'+pts.map(function(p){return p.join(' ')}).join(' L');
-  return '<svg class="adm-sp '+(cls||'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
-    +'<path d="'+l+' L'+W+' '+H+' L0 '+H+' Z" fill="url(#'+id+')"/><path d="'+l+'" class="ln" vector-effect="non-scaling-stroke"/></svg>';
+function admSpark(v,t){
+  if(!v||v.length<2)return '<span class="adm-sp-vide"></span>';
+  var mx=Math.max.apply(null,v.concat([0])),mn=Math.min.apply(null,v.concat([0])),e=mx-mn||1,W=200,H=40;
+  var Y=function(x){return (H-2-(x-mn)/e*(H-6)).toFixed(1)};
+  return '<svg class="adm-sp ap-t-'+(t||'neu')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+    +'<line class="z" x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" vector-effect="non-scaling-stroke"/>'
+    +'<polyline points="'+v.map(function(x,i){return (i/(v.length-1)*W).toFixed(1)+','+Y(x)}).join(' ')+'" vector-effect="non-scaling-stroke"/></svg>';
 }
-/* Le graphique en aire néon de l'activité, avec une bulle par jour. */
+/* L'activité, jour par jour : un trait plein gris (un nombre de membres n'est ni un gain ni une perte), le quadrillage en filets,
+   une bulle par jour ; ni aire, ni lueur, ni onde. */
 function admAire(pts,opt){
   opt=opt||{};
-  var W=760,H=220,pg=30,pb=24,ph=14,n=pts.length,mx=admRond(Math.max.apply(null,pts.map(function(p){return p.v}).concat([1]))),id='admai'+(++ADM_UID);
+  var W=760,H=220,pg=30,pb=24,ph=14,n=pts.length,mx=admRond(Math.max.apply(null,pts.map(function(p){return p.v}).concat([1])));
   var X=function(i){return pg+i*(W-pg-8)/(n-1)}, Y=function(v){return H-pb-(v/mx)*(H-pb-ph)};
   var l='M'+pts.map(function(p,i){return X(i).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' L');
   var grille=[0,.5,1].map(function(t){var y=Y(mx*t);return '<line x1="'+pg+'" x2="'+W+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="g"/><text x="'+(pg-6)+'" y="'+(y+4).toFixed(1)+'" class="ax" text-anchor="end">'+Math.round(mx*t)+'</text>'}).join('');
   var zones=pts.map(function(p,i){var x=X(i),w=(W-pg-8)/(n-1);return '<g data-tip="'+esc(p.lab+' : '+admNum(p.v)+(opt.unite?' '+opt.unite:''))+'"><rect x="'+(x-w/2).toFixed(1)+'" y="'+ph+'" width="'+w.toFixed(1)+'" height="'+(H-pb-ph)+'" class="hit"/><circle cx="'+x.toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.5" class="pt"/>'+(p.court?'<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" class="ax" text-anchor="middle">'+esc(p.court)+'</text>':'')+'</g>'}).join('');
   var der=pts[n-1];
-  return '<svg class="adm-aire" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activité"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C25A" stop-opacity=".45"/><stop offset="1" stop-color="#E7C25A" stop-opacity="0"/></linearGradient></defs>'
-    +grille+'<path d="'+l+' L'+X(n-1).toFixed(1)+' '+(H-pb)+' L'+pg+' '+(H-pb)+' Z" fill="url(#'+id+')" class="ar"/>'
-    +'<path d="'+l+'" class="lu"/><path d="'+l+'" class="ln" pathLength="1"/>'+zones
-    +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="6" class="dern"/><circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="6" class="onde"/></svg>';
+  return '<svg class="adm-aire" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activité">'
+    +grille+'<path d="'+l+'" class="ln" pathLength="1"/>'+zones
+    +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="4.5" class="dern"/></svg>';
 }
 /* Les chiffres du bandeau montent de zéro ; l'horloge tourne. */
 function admCompter(){
@@ -54595,25 +54566,36 @@ function admCompter(){
     requestAnimationFrame(pas);
   });
 }
-function admHorloge(){return new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Paris'})}
+function admHorloge(){return new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}
 var ADM_H=0;
-function admHorlogeLancer(){clearInterval(ADM_H);ADM_H=setInterval(function(){var e=document.getElementById('adm-horloge');if(!e||!e.offsetParent){clearInterval(ADM_H);return}e.textContent=admHorloge()},1000)}
+function admHorlogeLancer(){clearInterval(ADM_H);ADM_H=setInterval(function(){var e=document.getElementById('adm-horloge');if(!e||!e.offsetParent){clearInterval(ADM_H);return}e.textContent=admHorloge()},15000)}
 
 
-/* ═══ Les bandeaux en direct des onglets (même dessin que celui de la vue d'ensemble) ═══
-   o = {cle, titre, sous, live, chiffres:[{l,v,f,ec,sub,spark,cls}], defile:[{t,c}]} */
+/* ═══ Le pupitre de chaque onglet, au style d'Apple (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le
+   reste du site ») : le verre sombre du site, le mot géant de la page (le seul), le titre et sa phrase grise, puis quatre
+   chiffres séparés par des filets — leur libellé gris et son symbole, le chiffre en blanc (en vert pour un gain, en rouge pour
+   une perte), l'écart en capsule grise, et une petite courbe pleine, une piste ou un anneau d'Activité. Plus de « En direct »,
+   de grille en perspective, de faisceau, de lueur, de néon ni de défilé.
+   o = {cle, mot, sur, titre, sous, droite, chiffres:[{l, ic, v, f, aff, t ('pos'|'neg'), ec, sub, spark, st, jauge, jt, jl, anneau, al}]} */
 var ADM_VU={};
 function admHero(o){
-  var gros=function(c){return '<div class="adm-hm'+(c.cls?' '+c.cls:'')+'"><span class="adm-hm-l">'+c.l+'</span><b class="adm-compte" data-v="'+(Number(c.v)||0)+'" data-f="'+(c.f||'')+'">'+(c.aff!=null?c.aff:c.f==='$'?money(c.v).replace(/\.00$/,''):c.f==='%'?(c.v==null?'—':c.v+' %'):admNum(c.v))+'</b>'
-    +'<div class="adm-hm-s">'+(c.ec||'')+'<small>'+(c.sub||'')+'</small></div>'+(c.spark?admSpark(c.spark,c.cls):c.jauge!=null?'<span class="adm-jg '+(c.cls||'')+'"><i><em style="width:'+Math.max(2,Math.min(100,c.jauge)).toFixed(1)+'%"></em></i><small>'+(c.jl||'')+'</small></span>':'<span class="adm-sp-vide"></span>')+'</div>'};
-  var def=(o.defile||[]).map(function(d){return '<span class="'+(d.c||'')+'"><i></i>'+d.t+'</span>'}).join('');
+  var vis=function(c){
+    if(c.spark)return admSpark(c.spark,c.st||c.t||'neu');
+    if(c.jauge!=null)return '<span class="adm-jg">'+(typeof apProg==='function'?apProg(Math.max(0,Math.min(100,c.jauge))/100,{t:c.jt||'neu',h:6}):'')+'<small>'+(c.jl||'')+'</small></span>';
+    if(c.anneau)return '<span class="adm-hm-an">'+(typeof apAnneau==='function'?apAnneau(c.anneau,{w:40,ep:16,lib:c.al||''}):'')+'<small>'+(c.jl||'')+'</small></span>';
+    return '<span class="adm-sp-vide"></span>'};
+  var gros=function(c){
+    var val=c.aff!=null?c.aff:c.f==='$'?money(c.v).replace(/\.00$/,''):c.f==='%'?(c.v==null?'—':c.v+' %'):admNum(c.v);
+    return '<div class="adm-hm'+(c.t?' t-'+c.t:'')+'"><span class="adm-hm-l">'+(c.ic?'<span class="adm-ki">'+admIco(c.ic)+'</span>':'')+'<span>'+c.l+'</span></span>'
+      +'<b class="adm-compte" data-v="'+(Number(c.v)||0)+'" data-f="'+(c.f||'')+'">'+val+'</b>'
+      +'<div class="adm-hm-s">'+(c.ec||'')+'<small>'+(c.sub||'')+'</small></div>'+vis(c)+'</div>'};
   var maint=Date.now(), anim=maint-(ADM_VU[o.cle]||0)>4000; ADM_VU[o.cle]=maint;
   if(anim)setTimeout(admCompter,0);
-  return '<section class="adm-hero adm-hero-o" data-carre data-casse="non">'
-    +'<div class="adm-hero-fond" aria-hidden="true"><i></i><i></i><i></i></div>'
-    +'<div class="adm-hero-h"><span class="adm-live"><i></i>'+(o.live||'En direct')+'</span><div><h2>'+o.titre+'</h2><p>'+(o.sous||'')+'</p></div>'+(o.droite?'<div class="adm-hero-d">'+o.droite+'</div>':'')+'</div>'
+  return '<section class="adm-hero" data-carre data-casse="non">'
+    +(o.mot?'<span class="adm-s-mot" aria-hidden="true" style="--n:'+String(o.mot).length+'">'+esc(o.mot)+'</span>':'')
+    +'<div class="adm-hero-h"><div class="adm-hero-t">'+(o.sur?'<span class="adm-sur">'+o.sur+'</span>':'')+'<h2>'+o.titre+'</h2><p>'+(o.sous||'')+'</p></div>'
+      +(o.droite?'<div class="adm-hero-d">'+o.droite+'</div>':'')+'</div>'
     +'<div class="adm-hms">'+o.chiffres.map(gros).join('')+'</div>'
-    +(def?'<div class="adm-defile" aria-hidden="true"><div>'+def+def+'</div></div>':'')
   +'</section>';
 }
 
@@ -54622,23 +54604,18 @@ function admDossier(u,R,I){
   var d=u.data||{}, A=d.accounts||{}, acc=d.accounting||{}, P=admPres(u.uid)||{};
   var pays=(acc.payouts||[]).map(function(x){return {d:admJ(x.date),v:Number(x.amount)||0,f:x.propfirm||''}});
   var deps=(acc.expenses||[]).map(function(x){return {d:admJ(x.date),v:Number(x.price)||0}});
-  var cpts=[],ev=[];
-  Object.keys(A).forEach(function(k){var a=A[k],nm=typeof nomCompte==='function'?nomCompte(a):k;
-    if(a.createdAt){cpts.push({d:admJ(a.createdAt)});ev.push({d:admJ(a.createdAt),t:'a ouvert <b>'+esc(nm)+'</b>'})}
-    if(a.passedAt)ev.push({d:admJ(a.passedAt),t:'a validé <b>'+esc(nm)+'</b>',c:'ok'});
-    if(a.blownAt)ev.push({d:admJ(a.blownAt),t:'a cramé <b>'+esc(nm)+'</b>',c:'ko'})});
-  pays.forEach(function(x){ev.push({d:x.d,t:'payout de <b>'+money(x.v).replace(/\.00$/,'')+'</b>'+(x.f?' ('+esc(x.f)+')':''),c:'or'})});
-  ev=ev.filter(function(e){return e.d}).sort(function(a,b){return a.d<b.d?1:-1}).slice(0,10).map(function(e){return {t:e.t+' <em>'+admRelatif(e.d)+'</em>',c:e.c}});
+  var cpts=[];
+  Object.keys(A).forEach(function(k){if(A[k].createdAt)cpts.push({d:admJ(A[k].createdAt)})});
   var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
   var j30=0;if(P.jours)j30=admNbJours(u.uid,30);
-  var droite='<div class="adm2-dos-a">'+adminAvatar(I,true)+'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('ok')+'Fermer le dossier</button></div>';
-  return admHero({cle:'dos-'+u.uid,live:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
+  var droite='<div class="adm2-dos-a">'+adminAvatar(I,true)+'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('fermer')+'Fermer le dossier</button></div>';
+  return admHero({cle:'dos-'+u.uid,mot:'Dossier',sur:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
     chiffres:[
-      {l:'Comptes',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés',spark:admParMois(cpts)},
-      {l:'Payouts encaissés',v:Math.round(R.totPay),f:'$',ec:'<span class="adm-ec up">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,cls:'or'},
-      {l:'Dépenses',v:Math.round(R.totDep),f:'$',ec:'<span class="adm-ec dn">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,cls:'out'},
-      {l:'Net réel',v:Math.round(R.net),f:'$',ec:'<span class="adm-ec '+(R.net>=0?'up':'dn')+'">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),cls:R.net>=0?'in':'out'}
-    ],defile:ev});
+      {l:'Comptes',ic:'compte',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés',spark:admParMois(cpts)},
+      {l:'Payouts encaissés',ic:'dollar',v:Math.round(R.totPay),f:'$',t:R.totPay>0?'pos':'',ec:'<span class="adm-ec">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,st:'pos'},
+      {l:'Dépenses',ic:'compte',v:Math.round(R.totDep),f:'$',t:R.totDep>0?'neg':'',ec:'<span class="adm-ec">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,st:'neg'},
+      {l:'Net réel',ic:'net',v:Math.round(R.net),f:'$',t:R.net>0?'pos':R.net<0?'neg':'',ec:'<span class="adm-ec">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),st:R.net>=0?'pos':'neg'}
+    ]});
 }
 /* Petites séries communes */
 function admParMois(L,val){var m=admListeMois(12),o={};L.forEach(function(x){var k=admMois(x.d);o[k]=(o[k]||0)+(val?val(x):1)});return m.map(function(k){return o[k]||0})}
@@ -54659,15 +54636,13 @@ function admHeroMembres(L,T){
   var sC=admParMois(cpts), pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
   var sNet=admCumul(pm.map(function(v,i){return v-dm[i]}));
   var somme=function(k){return T.reduce(function(s,r){return s+r[k]},0)}, net=somme('net');
-  var recents=insc.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,6).map(function(x){return {t:'<b>'+admNomCourt(x.u)+'</b> a rejoint Minotor <em>'+admRelatif(x.d)+'</em>',c:'ok'}});
-  var venus=L.filter(function(u){return P[u.uid]&&P[u.uid].vuLe}).sort(function(a,b){return P[a.uid].vuLe<P[b.uid].vuLe?1:-1}).slice(0,6).map(function(u){return {t:'<b>'+admNomCourt(u)+'</b> est venu <em>'+admRelatif(P[u.uid].vuLe)+'</em>'}});
-  return admHero({cle:'membres',titre:'Les membres',sous:admNum(L.length)+' comptes Minotor · lecture seule, sauf suppression confirmée',
+  return admHero({cle:'membres',mot:'Membres',titre:'Les membres',sous:admNum(L.length)+' comptes Minotor · lecture seule, sauf suppression confirmée',
     chiffres:[
-      {l:'Inscrits',v:L.length,ec:admEcart(n30,n60),sub:'+'+n30+' sur 30 j',spark:sI},
-      {l:'Actifs 7 jours',v:a7,ec:admEcart(a7,a7b),sub:(L.length?admPct(a7,L.length):0)+' % des membres',spark:sA,cls:'in'},
-      {l:'Comptes de trading',v:somme('n'),ec:'<span class="adm-ec">'+somme('actifs')+' actifs</span>',sub:somme('passes')+' passés · '+somme('crames')+' cramés',spark:sC,cls:'or'},
-      {l:'Net cumulé',v:Math.round(net),f:'$',ec:'<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(net>=0?'▲':'▼')+' '+money(somme('totPay')).replace(/\.00$/,'')+' encaissés</span>',sub:'payouts − dépenses',spark:sNet,cls:net>=0?'in':'out'}
-    ],defile:recents.concat(venus)});
+      {l:'Inscrits',ic:'membres',v:L.length,ec:admEcart(n30,n60),sub:'+'+n30+' sur 30 j',spark:sI},
+      {l:'Actifs 7 jours',ic:'actifs',v:a7,ec:admEcart(a7,a7b),sub:(L.length?admPct(a7,L.length):0)+' % des membres',spark:sA},
+      {l:'Comptes de trading',ic:'compte',v:somme('n'),ec:'<span class="adm-ec">'+somme('actifs')+' actifs</span>',sub:somme('passes')+' passés · '+somme('crames')+' cramés',spark:sC},
+      {l:'Net cumulé',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec '+(somme('totPay')>0?'up':'')+'">'+money(somme('totPay')).replace(/\.00$/,'')+' encaissés</span>',sub:'payouts − dépenses',spark:sNet,st:net>=0?'pos':'neg'}
+    ]});
 }
 /* Prop firms */
 function admHeroFirmes(S){
@@ -54678,14 +54653,14 @@ function admHeroFirmes(S){
   var mp=admParMois(pas), mc=admParMois(cra), taux=mp.map(function(p,i){return p+mc[i]?Math.round(p/(p+mc[i])*100):null});
   var dern=50;taux=taux.map(function(t){if(t!=null)dern=t;return dern});
   var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v}), net=tot.pay-tot.dep, r=admPct(tot.p,tot.p+tot.x);
-  var defile=S.slice().sort(function(a,b){return b.comptes-a.comptes}).slice(0,10).map(function(s){return {t:'<b>'+esc(s.nom)+'</b> '+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+' · '+money(s.totPay).replace(/\.00$/,'')+' de payouts',c:s.reussite>=60?'ok':s.reussite!=null&&s.reussite<40?'ko':'or'}});
-  return admHero({cle:'firmes',titre:'Les prop firms des membres',sous:'Ce que vivent les membres, firme par firme, d’après leurs comptes suivis',
+  return admHero({cle:'firmes',mot:'Firmes',titre:'Les prop firms des membres',sous:'Ce que vivent les membres, firme par firme, d’après leurs comptes suivis',
     chiffres:[
-      {l:'Firmes suivies',v:S.filter(function(s){return s.comptes}).length,ec:'<span class="adm-ec">'+admPl(tot.c,'compte')+'</span>',sub:S.filter(function(s){return !s.f}).length+' hors comparateur',spark:admParMois(cpts)},
-      {l:'Réussite des évals',v:r,f:'%',ec:'<span class="adm-ec '+(r>=50?'up':'dn')+'">'+tot.p+' passées</span>',sub:tot.x+' cramées',spark:taux,cls:'in'},
-      {l:'Payouts déclarés',v:Math.round(tot.pay),f:'$',ec:'',sub:'toutes firmes',spark:pm,cls:'or'},
-      {l:'Rentabilité',v:Math.round(net),f:'$',ec:'<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(tot.dep?(net>=0?'+':'')+Math.round(net/tot.dep*100)+' %':'—')+'</span>',sub:'payouts − dépenses',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),cls:net>=0?'in':'out'}
-    ],defile:defile});
+      {l:'Firmes suivies',ic:'firme',v:S.filter(function(s){return s.comptes}).length,ec:'<span class="adm-ec">'+admPl(tot.c,'compte')+'</span>',sub:S.filter(function(s){return !s.f}).length+' hors comparateur',spark:admParMois(cpts)},
+      {l:'Réussite des évals',ic:'coupe',v:r,f:'%',ec:'<span class="adm-ec'+(tot.p?' up':'')+'">'+tot.p+' passées</span>',sub:tot.x+' cramées',
+        anneau:tot.p+tot.x?[{v:tot.p,t:'pos'},{v:tot.x,t:'neg'}]:null,al:tot.p+' passées, '+tot.x+' cramées',jl:tot.p+tot.x?'passées en vert, cramées en rouge':'pas encore d’éval terminée'},
+      {l:'Payouts déclarés',ic:'dollar',v:Math.round(tot.pay),f:'$',t:tot.pay>0?'pos':'',ec:'',sub:'toutes firmes',spark:pm,st:'pos'},
+      {l:'Rentabilité',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec'+(tot.dep&&net>0?' up':tot.dep&&net<0?' dn':'')+'">'+(tot.dep?(net>=0?'+':'')+Math.round(net/tot.dep*100)+' %':'—')+'</span>',sub:'payouts − dépenses',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),st:net>=0?'pos':'neg'}
+    ]});
 }
 /* Communauté */
 function admHeroCommu(){
@@ -54697,14 +54672,13 @@ function admHeroCommu(){
   var sR=sem.map(function(s){return ps.filter(function(x){return admSemaine(x.d)===s}).reduce(function(t,x){return t+Object.keys(x.p.votes||{}).length},0)});
   var j7=Date.now()-7*864e5, j14=Date.now()-14*864e5, n7=posts.filter(function(p){return p.cree>j7}).length, n14=posts.filter(function(p){return p.cree>j14&&p.cree<=j7}).length;
   var com=posts.reduce(function(t,p){return t+(p.nCom||0)},0), resp=posts.reduce(function(t,p){return t+Object.keys(p.votes||{}).length},0);
-  var defile=posts.slice(0,10).map(function(p){var sig=rep.some(function(r){return r.pid===p.id});return {t:'<b>'+esc(p.pseudo||'Anonyme')+'</b> « '+esc(String(p.texte||'').slice(0,50))+(String(p.texte||'').length>50?'…':'')+' » <em>'+Object.keys(p.votes||{}).length+' respects</em>',c:sig?'ko':''}});
-  return admHero({cle:'commu',titre:'La Communauté',sous:'Le Fil, les profils et la modération',
+  return admHero({cle:'commu',mot:'Communauté',titre:'La Communauté',sous:'Le Fil, les profils et la modération',
     chiffres:[
-      {l:'Profils publics',v:pub,ec:'<span class="adm-ec">'+priv+' privés</span>',sub:'visibles dans la Communauté',spark:null,jauge:admPct(pub+priv,admMembres().length)||0,jl:(admPct(pub+priv,admMembres().length)||0)+' % des membres ont un profil'},
-      {l:'Posts',v:posts.length,ec:admEcart(n7,n14),sub:n7+' cette semaine',spark:sP,cls:'or'},
-      {l:'Respects et commentaires',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' respects',spark:sR.map(function(v,i){return v+sC[i]}),cls:'in'},
-      {l:'Signalements',v:rep.length,ec:'<span class="adm-ec '+(rep.length?'dn':'up')+'">'+(rep.length?'à traiter':'tout est propre')+'</span>',sub:rep.length?'ci-dessous':'aucun en attente',spark:null,cls:rep.length?'out':'in',jauge:posts.length?(rep.length/posts.length*100):0,jl:posts.length?Math.round(rep.length/posts.length*100)+' % des posts signalés':'aucun post'}
-    ],defile:defile});
+      {l:'Profils publics',ic:'membres',v:pub,ec:'<span class="adm-ec">'+priv+' privés</span>',sub:'visibles dans la Communauté',jauge:admPct(pub+priv,admMembres().length)||0,jl:(admPct(pub+priv,admMembres().length)||0)+' % des membres ont un profil'},
+      {l:'Posts',ic:'bulle',v:posts.length,ec:admEcart(n7,n14),sub:n7+' cette semaine',spark:sP},
+      {l:'Respects et commentaires',ic:'feu',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' respects',spark:sR.map(function(v,i){return v+sC[i]})},
+      {l:'Signalements',ic:'sig',v:rep.length,ec:'<span class="adm-ec'+(rep.length?' att':'')+'">'+(rep.length?rep.length+' à traiter':'tout est propre')+'</span>',sub:rep.length?'ci-dessous':'aucun en attente',jauge:posts.length?(rep.length/posts.length*100):0,jl:posts.length?Math.round(rep.length/posts.length*100)+' % des posts signalés':'aucun post'}
+    ]});
 }
 /* Comparateur */
 function admHeroComparateur(){
@@ -54717,15 +54691,13 @@ function admHeroComparateur(){
   var sCo=jours.map(function(j){return tot(E[j],'code')});
   var sV=jours.map(function(j){return tot(E[j],'vue')});
   var inter=admSomme(C.guide)+admSomme(C.code)+admSomme(C.site);
-  var defile=promos.map(function(f){var pr=cpfPromoFirme(f);return {t:'<b>'+esc(f.nom)+'</b> '+esc(pr.code||(pr.cache?'code à venir':'sans code'))+' '+esc(pr.remises[0]||''),c:'or'}})
-    .concat(finit.sort(function(a,b){return a.n-b.n}).map(function(x){return {t:'<b>'+esc(x.f.nom)+'</b> promo '+(x.n<0?'terminée':x.n===0?'dernier jour':'finit dans '+x.n+' j'),c:x.n<=3?'ko':''}}));
-  return admHero({cle:'cpf',titre:'Le comparateur',sous:F.length+' prop firms · '+(cpf.src==='firestore'?'données publiées':'données de départ intégrées'),
+  return admHero({cle:'cpf',mot:'Comparateur',titre:'Le comparateur',sous:F.length+' prop firms · '+(cpf.src==='firestore'?'données publiées':'données de départ intégrées'),
     chiffres:[
-      {l:'Firmes publiées',v:pub,ec:'<span class="adm-ec">'+(F.length-pub)+' masquées</span>',sub:F.length+' fiches au total',spark:null,jauge:admPct(pub,F.length)||0,jl:(admPct(pub,F.length)||0)+' % du catalogue en ligne'},
-      {l:'Promos actives',v:promos.length,ec:'<span class="adm-ec '+(finit.length?'dn':'')+'">'+finit.length+' finissent</span>',sub:'sous 14 jours',spark:null,cls:'or',jauge:admPct(promos.length,F.length)||0,jl:(admPct(promos.length,F.length)||0)+' % des firmes en promo'},
-      {l:'Visites (30 j)',v:C.vue,ec:'',sub:C.cmp+' comparaisons',spark:sV,cls:'in'},
-      {l:'Intérêt (30 j)',v:inter,ec:'<span class="adm-ec up">'+admSomme(C.code)+' codes copiés</span>',sub:admSomme(C.guide)+' guides · '+admSomme(C.site)+' clics site',spark:sI,cls:'or'}
-    ],defile:defile});
+      {l:'Firmes publiées',ic:'firme',v:pub,ec:'<span class="adm-ec">'+(F.length-pub)+' masquées</span>',sub:F.length+' fiches au total',jauge:admPct(pub,F.length)||0,jl:(admPct(pub,F.length)||0)+' % du catalogue en ligne'},
+      {l:'Promos actives',ic:'promo',v:promos.length,ec:'<span class="adm-ec'+(finit.length?' att':'')+'">'+finit.length+' finissent</span>',sub:'sous 14 jours',jauge:admPct(promos.length,F.length)||0,jl:(admPct(promos.length,F.length)||0)+' % des firmes en promo'},
+      {l:'Visites (30 j)',ic:'oeil',v:C.vue,ec:'',sub:C.cmp+' comparaisons',spark:sV},
+      {l:'Intérêt (30 j)',ic:'feu',v:inter,ec:'<span class="adm-ec">'+admSomme(C.code)+' codes copiés</span>',sub:admSomme(C.guide)+' guides · '+admSomme(C.site)+' clics site',spark:sI}
+    ]});
 }
 
 /* ─── 2. PROP FIRMS : ce que vivent les membres ─── */
@@ -54745,7 +54717,7 @@ function admPropFirms(){
       +'<span class="adm-pf-c" data-l="Comptes"><b>'+s.comptes+'</b><small>'+s.ch+' évals · '+s.fi+' financés</small></span>'
       +'<span class="adm-pf-r" data-l="Réussite des évals">'+(r==null?'<small>pas encore de résultat</small>':'<b>'+r+' %</b><i><em style="width:'+r+'%"></em></i><small>'+s.chPasse+' passées · '+s.chCrame+' cramées</small>')+'</span>'
       +'<span class="adm-pf-c" data-l="Payouts"><b>'+money(s.totPay)+'</b><small>'+s.nPay+' versement'+(s.nPay>1?'s':'')+'</small></span>'
-      +'<span class="adm-pf-c" data-l="Net"><b class="'+(s.net>=0?'plus':'moins')+'">'+money(s.net)+'</b><small>'+(s.roi==null?'—':(s.roi>0?'+':'')+s.roi+' % des dépenses')+'</small></span>'
+      +'<span class="adm-pf-c" data-l="Net"><b class="'+(s.net>0?'plus':s.net<0?'moins':'')+'">'+money(s.net)+'</b><small>'+(s.roi==null?'—':(s.roi>0?'+':'')+s.roi+' % des dépenses')+'</small></span>'
       +'<svg class="adm2-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>'
       +(ouv?'<div class="adm-pf-det"><div class="kpi-grid adm-k4">'
         +admKpi('Évals en cours',s.chActif,s.ch+' évaluations au total')
@@ -54760,7 +54732,7 @@ function admPropFirms(){
   }).join('');
   var publie=pub&&pub.firmes?Object.keys(pub.firmes).length:0;
   return admBarreHaut()+admAvert()+admHeroFirmes(S)
-  +admSec('Par prop firm','<div class="adm-bar2"><div class="cpf-sort"><span>Trier par</span>'+tris.map(function(t){return '<button type="button" class="'+(tri===t[0]?'on':'')+'" onclick="adm.pfTri=\''+t[0]+'\';admRender()">'+t[1]+'</button>'}).join('')+'</div>'
+  +admSec('Par prop firm','<div class="adm-bar2"><div class="adm-tri"><span class="adm-lab">Trier par</span><div class="adm-seg" role="radiogroup" aria-label="Trier les prop firms">'+tris.map(function(t){return '<button type="button" role="radio" aria-checked="'+(tri===t[0])+'" class="'+(tri===t[0]?'on':'')+'" onclick="adm.pfTri=\''+t[0]+'\';admRender()">'+t[1]+'</button>'}).join('')+'</div></div>'
       +'<button type="button" class="settings-btn" onclick="admCsvFirmes()">Exporter (CSV)</button></div>'
       +'<div class="adm-pf-th"><span></span><span>Firme</span><span>Comptes</span><span>Réussite des évals</span><span>Payouts</span><span>Net</span><span></span></div>'
       +(lignes||'<p class="cpf-adm-n">Aucun compte suivi pour l’instant.</p>'))
@@ -54799,13 +54771,13 @@ function admCommunaute(){
     return '<article class="adm-post'+(signal?' sig':'')+'">'
       +'<div class="adm-post-g">'+adminAvatar(I)+'</div>'
       +'<div class="adm-post-c"><div class="adm-post-h"><b>'+esc(p.pseudo||'Anonyme')+'</b><small>'+admRelatif(d.toISOString())+' · '+d.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+'</small></div>'
-        +(signal?'<div class="adm-sig">'+admIco('sig')+'Signalé : « '+esc(signal.raison||'sans raison')+' »</div>':'')
+        +(signal?'<div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>« '+esc(signal.raison||'sans raison')+' »</span></div>':'')
         +'<p>'+esc(String(p.texte||'').slice(0,320))+(String(p.texte||'').length>320?'…':'')+'</p>'
         +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' respect'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
       +'<div class="adm-post-a">'+(signal?'<button type="button" class="adm-b" onclick="admIgnorer(\''+cpfJs(signal.id)+'\')">'+admIco('ok')+'Ignorer</button>':'')
-        +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('vide')+'Supprimer</button></div></article>';
+        +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('poub')+'Supprimer</button></div></article>';
   };
-  var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig">Signalement d’un post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
+  var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</span></div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
   return admBarreHaut()+admAvert()+admHeroCommu()
   +'<div class="adm-graphs un adm-seul">'+admCarteGraph('Posts par semaine',admNum(pS[pS.length-1].v),'cette semaine · 12 dernières semaines',admBarres(pS,{W:1100,H:200,titre:'Posts par semaine',unite:'posts'}),admTableau(pS))+'</div>'
   +(rep.length?admSec('Signalements à traiter','<div class="adm-posts">'+sigs+'</div>'):'')
@@ -93988,7 +93960,7 @@ function jdMenuReplier(off){
    posé dans le <svg> du module : un <svg> intérieur à la grille 56 × 56, à 88 % de la case (les symboles d'Apple
    remplissent plus leur case que les tracés au trait), sa classe et sa taille restent celles du module. Une entrée
    sans équivalent garde son tracé. Le Mode Trading, l'équation et les autres modules s'en servent tels quels ;
-   l'admin (salle de contrôle noir et or, choix de l'utilisateur) et le monde gardent les leurs. */
+   l'admin choisit les siens (ADM_SF de pilotage.js) et le monde garde les siens. */
 (function(){
   if(typeof JD_SF!=='object')return;
   // les noms qui reviennent d'un module à l'autre

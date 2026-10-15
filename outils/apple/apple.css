@@ -89,7 +89,7 @@ html.v2 :is(.a2-ca,.vt-cp,.vt-ce,.st2-c,.cy2-f,.dsc-rv .dsc-ci,.cp-f,.kal-j,.v2-
 html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
-  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#ap#ap#ap#ap){
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){
   -webkit-text-stroke:0!important;color:transparent!important;font-family:var(--ap-display)!important;font-weight:800!important;letter-spacing:-.055em!important;
   background:linear-gradient(180deg,rgba(235,235,245,.085),rgba(235,235,245,.012) 88%)!important;-webkit-background-clip:text!important;background-clip:text!important}
 /* les rangs et numéros en filigrane : même matière */
@@ -135,27 +135,30 @@ html.v2 :is(.cp-btn.cp-or,#dsc .dsc-btn.dore,.dsc-btn.dore,#vt-host .vt-b.or,.vt
 html.v2 :is(.cp-btn.cp-or,.dsc-btn.dore,.vt-b.or,.jda-ok:not(.rouge),.cpf-zone .cpf-btn.gold,.sf-btn.dore,.settings-btn-primary,#st2 .st2-or,.obj-btn.dore,#ap#ap#ap#ap):active{transform:scale(.97)}
 
 /* Les autres boutons : la capsule de verre d'iOS 26 (verre clair, libellé blanc, arête de lumière) */
-html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger):not(.cpf-danger),.cpt-b2,
   .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #view-admin .adm-rafr,#view-admin .adm-b:not(.ko),.adm-card-open,#cpf-adm .cpf-back,
   #ap#ap#ap#ap){
   background:var(--ap-verre)!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:var(--ap-arete)!important;
   border-radius:9999px!important;font-weight:600!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   transition:background .2s,color .2s,transform .25s var(--ap-ressort)!important}
-html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger):not(.cpf-danger),.cpt-b2,
   .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #view-admin .adm-rafr,#view-admin .adm-b:not(.ko),.adm-card-open,#cpf-adm .cpf-back,
   #ap#ap#ap#ap):hover:not([disabled]){background:var(--ap-verre-h)!important;color:#FFFFFF!important}
-html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
+html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger):not(.cpf-danger),.cpt-b2,
   .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
+  #view-admin .adm-rafr,#view-admin .adm-b:not(.ko),.adm-card-open,#cpf-adm .cpf-back,
   #ap#ap#ap#ap):active:not([disabled]){transform:scale(.97);background:var(--ap-verre-a)!important}
 /* le bouton d'un choix déjà en vigueur (« Aujourd'hui » quand on y est) : éteint, comme un bouton désactivé d'Apple */
 html.v2 :is(.kal-auj.on,#ap#ap#ap#ap){background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.5)!important;box-shadow:none!important}
 /* Détruire : la capsule teintée de rouge */
-html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap){background:rgba(255,69,58,.18)!important;border-color:transparent!important;color:#FF6961!important;
+html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,.settings-btn.cpf-danger,#view-admin .adm-b.ko,.adm-card-del,#ap#ap#ap#ap){background:rgba(255,69,58,.18)!important;border-color:transparent!important;color:#FF6961!important;
   box-shadow:inset 0 1px 0 rgba(255,180,175,.12),inset 0 0 0 1px rgba(255,69,58,.16)!important;border-radius:9999px!important;font-weight:600!important}
-html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.26)!important}
+html.v2 :is(.settings-btn-danger,.blown-btn,.jda-ok.rouge,.settings-btn.cpf-danger,#view-admin .adm-b.ko,.adm-card-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.26)!important}
 
 /* Les boutons ronds (⋯, ‹ ›, ×, étoile, − +) : le bouton de verre circulaire d'iOS 26 */
 html.v2 :is(.cpt-mb,.dc2-fav:not(.lg),.obj-nb,.dsc-nb,.a2-vit-nav button,.a2-btn.st2-rond,.vt-vit-nav button,.dsc-c-x,.obj-c-nb,.cyc-ic,.kal-rond,.cp-rond,
@@ -178,21 +181,21 @@ html.v2 :is(.row-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.22)!importan
 /* ════════ LES SÉLECTEURS SEGMENTÉS : la piste grise et le pouce d'Apple ════════ */
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap){
   background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]){
   background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:rgba(255,255,255,.9)!important;
   border-radius:9999px!important;font-weight:500!important;text-shadow:none!important;transition:background .25s var(--ap-doux),color .2s!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]):hover:not(.on):not(.active):not([aria-selected=true]):not([aria-checked=true]){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]):hover:not(.on):not(.active):not([aria-selected=true]):not([aria-checked=true]){
   background:rgba(255,255,255,.05)!important;color:#FFFFFF!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
-  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
   background:var(--ap-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
 /* leurs petits compteurs */
 html.v2 :is(.acc-seg,.phase-toggle,.cpt-grp,.cpt-fil,.a2-rail,.vt-vit-tabs,.cpx-tailles,#ap#ap#ap#ap)>:is(button,a) :is(i,em,small){background:transparent!important;color:rgba(235,235,245,.55)!important;border-color:transparent!important}

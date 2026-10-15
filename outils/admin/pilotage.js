@@ -138,7 +138,8 @@ function admClics(n){
 }
 function admSomme(o){return Object.keys(o||{}).reduce(function(s,k){return s+(Number(o[k])||0)},0)}
 
-/* ─── Graphiques : une seule série, barres fines en or, bulle au survol ─── */
+/* ─── Graphiques : une seule série en barres pleines, au style d'Apple (opt.t : 'neu' un nombre, gris ; 'pos' un gain, vert ;
+   'neg' une dépense, rouge), bulle au survol ─── */
 function admBarres(points,opt){
   opt=opt||{};
   var W=opt.W||560,H=opt.H||170,pg=34,pb=26,ph=12, n=points.length||1, max=Math.max.apply(null,points.map(function(p){return p.v}).concat([opt.min||1]));
@@ -153,12 +154,12 @@ function admBarres(points,opt){
       +(h?'<path d="M'+x.toFixed(1)+','+(H-pb)+' V'+(y+Math.min(4,h)).toFixed(1)+' q0,-4 4,-4 h'+(l-8).toFixed(1)+' q4,0 4,4 V'+(H-pb)+' Z" class="b'+(p.fort?' fort':'')+'"/>':'')
       +((p.court!=null?p.court!=='':(i%(opt.chaque||1)===0||i===n-1))?'<text x="'+(x+l/2).toFixed(1)+'" y="'+(H-8)+'" class="ax" text-anchor="middle">'+esc(p.court!=null?p.court:p.lab)+'</text>':'')+'</g>';
   }).join('');
-  return '<svg class="adm-ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.titre||'')+'">'+grad+'<line x1="'+pg+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" class="base"/>'+barres+'</svg>';
+  return '<svg class="adm-ch ap-t-'+(opt.t||'neu')+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.titre||'')+'">'+grad+'<line x1="'+pg+'" x2="'+W+'" y1="'+(H-pb)+'" y2="'+(H-pb)+'" class="base"/>'+barres+'</svg>';
 }
 function admRond(m){var p=Math.pow(10,Math.floor(Math.log10(m))),r=m/p;return (r<=1?1:r<=2?2:r<=4?4:r<=5?5:10)*p}
 function admCourt(v){v=Number(v)||0;return v>=1e6?'$'+(v/1e6).toFixed(1).replace('.0','')+'M':v>=1000?'$'+(Math.round(v/100)/10).toString().replace('.',',')+'k':'$'+Math.round(v)}
-function admCarteGraph(titre,total,sous,svg,tableau){
-  return '<div class="adm-gc"><div class="adm-gc-h"><span>'+esc(titre)+'</span><b>'+total+'</b>'+(sous?'<small>'+esc(sous)+'</small>':'')+'</div>'+svg
+function admCarteGraph(titre,total,sous,svg,tableau,t){
+  return '<div class="adm-gc"><div class="adm-gc-h"><span>'+esc(titre)+'</span><b'+(t==='pos'?' class="hausse"':t==='neg'?' class="baisse"':'')+'>'+total+'</b>'+(sous?'<small>'+esc(sous)+'</small>':'')+'</div>'+svg
     +(tableau?'<button type="button" class="adm-tab-b" onclick="this.nextElementSibling.classList.toggle(\'on\');this.textContent=this.nextElementSibling.classList.contains(\'on\')?\'Masquer le tableau\':\'Voir le tableau\'">Voir le tableau</button><div class="adm-tab">'+tableau+'</div>':'')+'</div>';
 }
 function admTableau(points,argent){return '<table><tbody>'+points.map(function(p){return '<tr><td>'+esc(p.lab)+'</td><td>'+(argent?money(p.v):admNum(p.v))+'</td></tr>'}).join('')+'</tbody></table>'}
@@ -201,9 +202,15 @@ function admBarreHaut(){admEtatMaj();return ''}
 function admEtatMaj(){
   var e=document.getElementById('adm-etat'); if(!e)return;
   var lu=adm.d&&adm.d.lu?new Date(adm.d.lu).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'';
-  e.innerHTML='<span class="adm-pt'+(adm.d?' ok':'')+'"></span><span>'+(adm.d?'Données lues à '+lu:'Lecture…')+'</span>'
+  e.innerHTML='<span class="adm-etat-t">'+(adm.d?'Données lues à '+lu:'Lecture…')+'</span>'
     +'<button type="button" class="adm-rafr" onclick="admCharger(true)" aria-label="Actualiser" data-tip="Relire toutes les données">'+admIco('rafr')+'Actualiser</button>';
-  admNbMaj();
+  admNavIcones();admNbMaj();admNavCentrer();
+}
+/* Au téléphone, le rail des onglets défile : l'onglet ouvert vient au milieu. */
+function admNavCentrer(){
+  var n=document.querySelector('#view-admin .adm-nav'),b=n&&n.querySelector('button.on');
+  if(!b||n.scrollWidth<=n.clientWidth+1)return;
+  n.scrollLeft=Math.max(0,b.offsetLeft-(n.clientWidth-b.offsetWidth)/2);
 }
 var ADM_IC={
   rafr:'<path d="M20 11a8 8 0 10-2.3 5.7"/><path d="M20 4v7h-7"/>',
@@ -221,9 +228,32 @@ var ADM_IC={
   feu:'<path d="M12 3c1 4 5 5.5 5 10a5 5 0 01-10 0c0-2.5 1.5-3.5 2-5 1 1.5 1.5 2 3 2-1-2-1-4 0-7z"/>',
   dollar:'<path d="M12 3v18M16.5 7.5c-.8-1.4-2.6-2-4.5-2-2.5 0-4.5 1.2-4.5 3.2 0 4.6 9.5 2.4 9.5 7 0 2-2 3.3-5 3.3-2 0-3.8-.7-4.7-2.2"/>',
   bulle:'<path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>',
-  csv:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'
+  csv:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>',
+  poub:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  fermer:'<path d="M6 6l12 12M18 6L6 18"/>'
 };
-function admIco(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ADM_IC[n]||'')+'</svg>'}
+/* Au style d'Apple (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le reste du site ») : chaque icône
+   prend son symbole façon SF Symbols (JD_SF, outils/apple/symboles.js) ; sans le jeu, le tracé au trait d'autrefois. */
+var ADM_SF={rafr:'arrow_clockwise',drap:'flag',sig:'exclamationmark_triangle',promo:'tag',fiche:'doc_text',dodo:'moon',neuf:'person_badge_plus',
+  vide:'tray',poub:'trash',cle:'lock',ok:'checkmark',compte:'creditcard',coupe:'rosette',feu:'flame',dollar:'money_dollar_circle',bulle:'chat_bubble',
+  csv:'arrow_down_doc',fermer:'xmark',membres:'person_2',actifs:'waveform_path_ecg',net:'plusminus',grille:'square_grid_2x2',firme:'building_2',
+  reglages:'slider_horizontal_3',oeil:'eye',pourcent:'percent',calendrier:'calendar'};
+function admIco(n){
+  var f=ADM_SF[n];
+  if(f&&typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF[f])return jdSF(f,'adm-sf');
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(ADM_IC[n]||'')+'</svg>';
+}
+/* Les onglets de l'en-tête (écrits dans index.html au trait) prennent leur symbole une fois. */
+var ADM_NAV_SF={pilotage:'grille',comptes:'membres',pf:'firme',com:'bulle',firmes:'reglages'};
+function admNavIcones(){
+  document.querySelectorAll('.adm-nav button[data-o]').forEach(function(b){
+    if(b.dataset.sf)return;var s=b.querySelector('svg'),n=ADM_NAV_SF[b.dataset.o];if(!s||!n)return;
+    var t=document.createElement('span');t.innerHTML=admIco(n);var x=t.firstElementChild;
+    if(x&&x.classList.contains('jd-sf')){s.replaceWith(x);b.dataset.sf='1'}
+  });
+}
+/* L'en-tête d'une plaque : la tuile grise au symbole blanc, le titre, ce qui va à droite. */
+function admBoxH(ic,titre,droite){return '<div class="adm-box-h"><h3><span class="adm-tu">'+admIco(ic)+'</span>'+titre+'</h3>'+(droite||'')+'</div>'}
 
 /* Ce qui demande une action, calculé une fois et partagé par la vue d'ensemble et les pastilles. */
 function admATraiter(){
@@ -263,14 +293,9 @@ function admPer(){return adm.per||30}
 function admEntre(iso,a,b){iso=admJ(iso);return !!iso&&iso>a&&iso<=b}
 function admEcart(v,av){
   if(!av&&!v)return '<span class="adm-ec">=</span>';
-  if(!av)return '<span class="adm-ec up">nouveau</span>';
+  if(!av)return '<span class="adm-ec">nouveau</span>';
   var p=Math.round((v-av)/Math.abs(av)*100);
   return '<span class="adm-ec '+(p>0?'up':p<0?'dn':'')+'">'+(p>0?'▲ +':p<0?'▼ ':'')+p+' %</span>';
-}
-/* Une petite série en barres pour chaque tuile. */
-function admMini(vals){
-  var mx=Math.max.apply(null,vals.concat([1]));
-  return '<span class="adm-mini" aria-hidden="true">'+vals.map(function(v,i){return '<i style="height:'+(v?Math.max(8,v/mx*100):3).toFixed(0)+'%"'+(i===vals.length-1?' class="der"':'')+'></i>'}).join('')+'</span>';
 }
 function admSeries(n,fn){
   // n jours découpés en 12 tranches au plus
@@ -296,19 +321,12 @@ function admPilotage(){
   var tete='<div class="adm-ctrl"><div class="adm-seg" role="radiogroup" aria-label="Période">'+per.map(function(x){return '<button type="button" role="radio" aria-checked="'+(n===x[0])+'" class="'+(n===x[0]?'on':'')+'" onclick="adm.per='+x[0]+';admRender()">'+x[1]+'</button>'}).join('')+'</div>'
     +'<span class="adm-ctrl-s">comparé aux '+n+' jours d’avant</span>'
     +'<div class="adm-exp"><button type="button" class="adm-b" onclick="admCsvMembres()">'+admIco('csv')+'Membres</button><button type="button" class="adm-b" onclick="admCsvFirmes()">'+admIco('csv')+'Prop firms</button><button type="button" class="adm-b" onclick="admCsvClics()">'+admIco('csv')+'Clics</button></div></div>';
-  // Les quatre tuiles
+  // Les chiffres de la période et de la précédente
   var iN=compte(insc,d0,auj), iA=compte(insc,d1,d0), aN=actifsEntre(d0,auj), aA=actifsEntre(d1,d0);
-  var pN=somme(pays,d0,auj), pA=somme(pays,d1,d0), poN=compte(posts,d0,auj), poA=compte(posts,d1,d0);
-  var tuile=function(ic,l,v,ec,sub,mini,cls){return '<div class="adm-t'+(cls?' '+cls:'')+'"><div class="adm-t-h"><span class="adm-t-i">'+admIco(ic)+'</span><span>'+l+'</span>'+ec+'</div><b>'+v+'</b><small>'+sub+'</small>'+mini+'</div>'};
-  var tuiles='<div class="adm-ts">'
-    +tuile('neuf','Nouveaux membres','+'+admNum(iN),admEcart(iN,iA),admNum(M.length)+' membres au total',admMini(admSeries(n,function(a,b){return compte(insc,a,b)})))
-    +tuile('feu','Membres actifs',admNum(aN),admEcart(aN,aA),(M.length?admPct(aN,M.length)+' % des membres':'')+' sont venus',admMini(admSeries(n,function(a,b){return actifsEntre(a,b)})))
-    +tuile('dollar','Payouts déclarés',money(pN).replace(/\.00$/,''),admEcart(pN,pA),compte(pays,d0,auj)+' payout'+(compte(pays,d0,auj)>1?'s':'')+' sur la période',admMini(admSeries(n,function(a,b){return somme(pays,a,b)})),'or')
-    +tuile('bulle','Posts publiés',admNum(poN),admEcart(poN,poA),(adm.d.reports||[]).length?(adm.d.reports||[]).length+' signalement(s) en attente':'aucun signalement',admMini(admSeries(n,function(a,b){return compte(posts,a,b)})))
-  +'</div>';
+  var pN=somme(pays,d0,auj), pA=somme(pays,d1,d0);
   // À traiter
   var A=admATraiter();
-  var traiter='<section class="adm-box adm-todo"><div class="adm-box-h"><h3>'+admIco('drap')+'À traiter</h3><span>'+(A.length?A.length+' point'+(A.length>1?'s':''):'tout est à jour')+'</span></div>'
+  var traiter='<section class="adm-box adm-todo">'+admBoxH('drap','À traiter','<span>'+(A.length?A.length+' point'+(A.length>1?'s':''):'tout est à jour')+'</span>')
     +(A.length?'<div class="adm-todo-l">'+A.map(function(x){return '<div class="adm-td '+x.grav+'"><span class="adm-td-i">'+admIco(x.k)+'</span><div><b><em>'+x.n+'</em> '+esc(x.t)+'</b><small>'+esc(x.s)+'</small></div><button type="button" class="adm-b" onclick="'+x.go+'">'+esc(x.b)+'</button></div>'}).join('')+'</div>'
       :'<div class="adm-todo-ok"><span>'+admIco('ok')+'</span><div><b>Rien à traiter</b><small>Pas de signalement, de promo qui se termine ni de membre à relancer.</small></div></div>')
   +'</section>';
@@ -321,10 +339,11 @@ function admPilotage(){
     ['Un challenge validé',R.filter(function(r){return r.passes>0}).length],
     ['Un payout déclaré',R.filter(function(r){return r.payouts>0}).length]
   ];
-  var activ='<section class="adm-box adm-pipe-b"><div class="adm-box-h"><h3>'+admIco('coupe')+'Pipeline des membres</h3><span>jusqu’où ils vont</span></div><div class="adm-pipe">'
+  var activ='<section class="adm-box adm-pipe-b">'+admBoxH('coupe','Pipeline des membres','<span>jusqu’où ils vont</span>')+'<div class="adm-pipe">'
     +et.map(function(e,i){var pc=admPct(e[1],M.length)||0,pr=i?admPct(e[1],et[i-1][1]):null;
-      return '<div class="adm-pipe-r'+(pc?'':' zero')+'" style="--p:'+pc+'"><span class="adm-pipe-n"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" class="f"/><circle cx="18" cy="18" r="15" class="v" pathLength="100" stroke-dasharray="'+pc+' 100" transform="rotate(-90 18 18)"/></svg><em>'+(i+1)+'</em></span>'
+      return '<div class="adm-pipe-r'+(pc?'':' zero')+'"><span class="adm-pipe-n">'+(i+1)+'</span>'
         +'<span class="adm-pipe-t"><b>'+e[0]+'</b><small>'+(!i?'le point de départ':pr!=null?pr+' % de l’étape d’avant':'—')+'</small></span>'
+        +'<span class="adm-pipe-g">'+(typeof apProg==='function'?apProg(pc/100,{t:'neu',h:6,lib:pc+' % des inscrits'}):'')+'</span>'
         +'<span class="adm-pipe-v"><b>'+admNum(e[1])+'</b><small>'+pc+' %</small></span></div>'}).join('')
   +'</div></section>';
   // Le fil de ce qui se passe
@@ -334,10 +353,10 @@ function admPilotage(){
   M.forEach(function(u){Object.keys(u.data.accounts||{}).forEach(function(k){var a=u.data.accounts[k];
     if(a.passedAt)ev.push({d:admJ(a.passedAt),u:u,ic:'coupe',t:'a validé '+(typeof nomCompte==='function'?nomCompte(a):k),c:'ok'});
     if(a.blownAt)ev.push({d:admJ(a.blownAt),u:u,ic:'feu',t:'a cramé '+(typeof nomCompte==='function'?nomCompte(a):k),c:'ko'})})});
-  pays.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'dollar',t:'a déclaré un payout de '+money(x.v).replace(/\.00$/,'')+(x.f?' ('+x.f+')':''),c:'or'})});
+  pays.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'dollar',t:'a déclaré un payout de '+money(x.v).replace(/\.00$/,'')+(x.f?' ('+x.f+')':''),c:'pay'})});
   posts.forEach(function(x){var u=M.find(function(m){return m.uid===x.p.uid});if(u)ev.push({d:x.d,u:u,ic:'bulle',t:'a publié « '+String(x.p.texte||'').slice(0,48)+(String(x.p.texte||'').length>48?'…':'')+' »'})});
   ev=ev.filter(function(e){return e.d&&e.d<=auj}).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0}).slice(0,14);
-  var fil='<section class="adm-box adm-fil"><div class="adm-box-h"><h3>'+admIco('bulle')+'Ce qui se passe</h3><span>les derniers événements</span></div>'
+  var fil='<section class="adm-box adm-fil">'+admBoxH('bulle','Ce qui se passe','<span>les derniers événements</span>')
     +(ev.length?'<div class="adm-fil-l">'+ev.map(function(e){var I=adminIdentite(e.u);return '<button type="button" class="adm-ev" onclick="admVoirMembre(\''+cpfJs(e.u.uid)+'\')"><span class="adm-ev-i '+(e.c||'')+'">'+admIco(e.ic)+'</span>'+adminAvatar(I)+'<span class="adm-ev-t"><b>'+esc(I.nom.split('@')[0])+'</b> '+esc(e.t)+'</span><small>'+admRelatif(e.d)+'</small></button>'}).join('')+'</div>'
       :'<p class="cpf-adm-n">Rien encore.</p>')
   +'</section>';
@@ -349,82 +368,71 @@ function admPilotage(){
   M.forEach(function(u){((u.data.accounting||{}).expenses||[]).forEach(function(e){var m=admMois(e.date);pmD[m]=(pmD[m]||0)+(Number(e.price)||0)})});
   var pS=sem.map(function(s,i){return {lab:'Semaine du '+admDateCourte(s),court:i%3===0?admDateCourte(s).replace(/ \d+$/,''):'',v:inscSem[s]||0,fort:i===sem.length-1}});
   var pJ=jours.map(function(j,i){return {lab:admDateCourte(j),court:i%5===0?String(+j.slice(8)):'',v:actJour[j]||0,fort:i===jours.length-1}});
-  var pM=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:admNomMois(m),v:Math.round(pmP[m]||0),fort:i===mois.length-1}});
-  var pC=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:admNomMois(m),v:pmC[m]||0,fort:i===mois.length-1}});
-  var pD=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:admNomMois(m),v:Math.round(pmD[m]||0),fort:i===mois.length-1}});
-  var graphs='<div class="adm-graphs">'
-    +admCarteGraph('Membres actifs par jour',admNum(pJ[pJ.length-1].v),'aujourd’hui · 30 derniers jours',admBarres(pJ,{titre:'Membres actifs par jour',unite:'membres'}),admTableau(pJ))
-    +admCarteGraph('Inscriptions par semaine',admNum(pS.reduce(function(s,p){return s+p.v},0)),'12 dernières semaines',admBarres(pS,{W:340,H:190,chaque:3,titre:'Inscriptions par semaine',unite:'inscrits'}),admTableau(pS))
-    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci · 12 derniers mois',admBarres(pM,{W:340,H:190,chaque:3,titre:'Payouts déclarés par mois',argent:true}),admTableau(pM,true))
-    +admCarteGraph('Comptes ouverts par mois',admNum(pC[pC.length-1].v),'ce mois-ci · 12 derniers mois',admBarres(pC,{W:340,H:190,chaque:3,titre:'Comptes ouverts par mois',unite:'comptes'}),admTableau(pC))
-    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'dépenses déclarées · 12 derniers mois',admBarres(pD,{W:340,H:190,chaque:3,titre:'Achats de comptes par mois',argent:true}),admTableau(pD,true))
-  +'</div>';
+  var mc=function(m,i){return i%3===0||i===mois.length-1?admNomMois(m):''};
+  var pM=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:mc(m,i),v:Math.round(pmP[m]||0),fort:i===mois.length-1}});
+  var pC=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:mc(m,i),v:pmC[m]||0,fort:i===mois.length-1}});
+  var pD=mois.map(function(m,i){return {lab:admNomMois(m)+' '+m.slice(0,4),court:mc(m,i),v:Math.round(pmD[m]||0),fort:i===mois.length-1}});
   // Les meilleurs
   var topPay=M.map(function(u,i){return {u:u,r:R[i]}}).filter(function(x){return x.r.totPay>0}).sort(function(a,b){return b.r.totPay-a.r.totPay}).slice(0,5);
   var topAct=M.map(function(u){return {u:u,n:admNbJours(u.uid,30)}}).filter(function(x){return x.n}).sort(function(a,b){return b.n-a.n}).slice(0,5);
   var topF=admStatsFirmes().sort(function(a,b){return b.comptes-a.comptes}).slice(0,5);
   var rang=function(L,f){return L.length?'<ol class="adm-rang">'+L.map(function(x,i){return '<li><em>'+(i+1)+'</em>'+f(x)+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Rien encore.</p>'};
   var tops='<div class="adm-3col">'
-    +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('dollar')+'Meilleurs payouts</h3></div>'+rang(topPay,function(x){return admMembreLien(x.u,money(x.r.totPay).replace(/\.00$/,'')+' · '+admPl(x.r.payouts,'payout'))})+'</section>'
-    +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('feu')+'Les plus présents</h3><span>30 jours</span></div>'+rang(topAct,function(x){return admMembreLien(x.u,x.n+' jour'+(x.n>1?'s':'')+' de visite')})+'</section>'
-    +'<section class="adm-box"><div class="adm-box-h"><h3>'+admIco('compte')+'Firmes les plus suivies</h3></div>'+rang(topF,function(s){return '<button type="button" class="adm-ml" onclick="adm.pfOuv=\''+cpfJs(s.id)+'\';cpfAdmOnglet(\'pf\')">'+(s.f?cpfLogo(s.f,'sm'):'<span class="cpf-logo sm"><b>'+esc(s.nom.slice(0,2).toUpperCase())+'</b></span>')+'<span><b>'+esc(s.nom)+'</b><small>'+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+'</small></span></button>'})+'</section>'
+    +'<section class="adm-box">'+admBoxH('dollar','Meilleurs payouts')+rang(topPay,function(x){return admMembreLien(x.u,money(x.r.totPay).replace(/\.00$/,'')+' · '+admPl(x.r.payouts,'payout'))})+'</section>'
+    +'<section class="adm-box">'+admBoxH('feu','Les plus présents','<span>30 jours</span>')+rang(topAct,function(x){return admMembreLien(x.u,x.n+' jour'+(x.n>1?'s':'')+' de visite')})+'</section>'
+    +'<section class="adm-box">'+admBoxH('compte','Firmes les plus suivies')+rang(topF,function(s){return '<button type="button" class="adm-ml" onclick="adm.pfOuv=\''+cpfJs(s.id)+'\';cpfAdmOnglet(\'pf\')">'+(s.f?cpfLogo(s.f,'sm'):'<span class="cpf-logo sm"><b>'+esc(s.nom.slice(0,2).toUpperCase())+'</b></span>')+'<span><b>'+esc(s.nom)+'</b><small>'+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+'</small></span></button>'})+'</section>'
   +'</div>';
   // Le bandeau vivant
   var P0=typeof profilDonnees==='function'?profilDonnees():{}, h=+new Date().toLocaleString('en-GB',{hour:'2-digit',hour12:false,timeZone:'Europe/Paris'});
   var net=R.reduce(function(x,r){return x+r.net},0);
   var sN=admSeries(n,function(a,b){return compte(insc,a,b)}), sA=admSeries(n,function(a,b){return actifsEntre(a,b)}), sP=admSeries(n,function(a,b){return somme(pays,a,b)});
   var cumN=0, sNet=pM.map(function(x,i){cumN+=x.v-pD[i].v;return cumN});
-  var gros=function(l,v,data,ec,sub,spark,cls){return '<div class="adm-hm'+(cls?' '+cls:'')+'"><span class="adm-hm-l">'+l+'</span><b class="adm-compte" data-v="'+v+'" data-f="'+(data||'')+'">'+(data==='$'?money(v).replace(/\.00$/,''):admNum(v))+'</b><div class="adm-hm-s">'+ec+'<small>'+sub+'</small></div>'+admSpark(spark,cls)+'</div>'};
-  var defile=ev.slice(0,12).map(function(e){var I=adminIdentite(e.u);return '<span class="'+(e.c||'')+'"><i></i><b>'+esc(I.nom.split('@')[0])+'</b> '+esc(e.t)+' <em>'+admRelatif(e.d)+'</em></span>'}).join('');
-  var hero='<section class="adm-hero" data-carre>'
-    +'<div class="adm-hero-fond" aria-hidden="true"><i></i><i></i><i></i></div>'
-    +'<div class="adm-hero-h"><span class="adm-live"><i></i>En direct</span><div><h2>'+(h<18&&h>=5?'Bonjour':'Bonsoir')+(P0.prenom||P0.pseudo?', '+esc(P0.prenom||P0.pseudo):'')+'</h2><p><span id="adm-horloge">'+admHorloge()+'</span> · '+admNum(M.length)+' membres suivis</p></div>'
-      +'<div class="adm-hero-d">'+tete+'</div></div>'
-    +'<div class="adm-hms">'
-      +gros('Membres',M.length,'',admEcart(iN,iA),'+'+admNum(iN)+' sur '+n+' j',sN)
-      +gros('Actifs',aN,'',admEcart(aN,aA),(M.length?admPct(aN,M.length):0)+' % des membres',sA,'in')
-      +gros('Payouts déclarés',Math.round(pN),'$',admEcart(pN,pA),admPl(compte(pays,d0,auj),'payout'),sP,'or')
-      +gros('Net des membres',Math.round(net),'$','<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(net>=0?'▲ gagnants':'▼ perdants')+'</span>','payouts − dépenses',sNet,net>=0?'in':'out')
-    +'</div>'
-    +(defile?'<div class="adm-defile" aria-hidden="true"><div>'+defile+defile+'</div></div>':'')
-  +'</section>';
-  var neon='<section class="adm-box adm-neon"><div class="adm-box-h"><h3>'+admIco('feu')+'Activité</h3><span>membres actifs chaque jour · 30 jours</span><b class="adm-neon-v">'+admNum(pJ[pJ.length-1].v)+'<small> aujourd’hui</small></b></div>'+admAire(pJ,{unite:'membres'})+'</section>';
+  var hero=admHero({cle:'pilotage',mot:'Pilotage',titre:(h<18&&h>=5?'Bonjour':'Bonsoir')+(P0.prenom||P0.pseudo?', '+esc(P0.prenom||P0.pseudo):''),
+    sous:'<span id="adm-horloge">'+admHorloge()+'</span> · '+admNum(M.length)+' membres suivis',droite:tete,
+    chiffres:[
+      {l:'Membres',ic:'membres',v:M.length,ec:admEcart(iN,iA),sub:'+'+admNum(iN)+' sur '+n+' j',spark:sN},
+      {l:'Actifs',ic:'actifs',v:aN,ec:admEcart(aN,aA),sub:(M.length?admPct(aN,M.length):0)+' % des membres',spark:sA},
+      {l:'Payouts déclarés',ic:'dollar',v:Math.round(pN),f:'$',t:pN>0?'pos':'',ec:admEcart(pN,pA),sub:admPl(compte(pays,d0,auj),'payout'),spark:sP,st:'pos'},
+      {l:'Net des membres',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec'+(net>0?' up">▲ gagnants':net<0?' dn">▼ perdants':'">à l’équilibre')+'</span>',sub:'payouts − dépenses',spark:sNet,st:net>=0?'pos':'neg'}
+    ]});
+  var neon='<section class="adm-box adm-neon">'+admBoxH('actifs','Activité','<span>membres actifs chaque jour · 30 jours</span><b class="adm-neon-v">'+admNum(pJ[pJ.length-1].v)+'<small> aujourd’hui</small></b>')+admAire(pJ,{unite:'membres'})+'</section>';
   var petits='<div class="adm-graphs adm-petits">'
     +admCarteGraph('Inscriptions par semaine',admNum(pS.reduce(function(x,p){return x+p.v},0)),'12 semaines',admBarres(pS,{W:340,H:170,titre:'Inscriptions par semaine',unite:'inscrits'}),admTableau(pS))
-    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pM,{W:340,H:170,titre:'Payouts déclarés par mois',argent:true}),admTableau(pM,true))
+    +admCarteGraph('Payouts déclarés par mois',money(pM[pM.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pM,{W:340,H:170,titre:'Payouts déclarés par mois',argent:true,t:'pos'}),admTableau(pM,true),pM[pM.length-1].v>0?'pos':'')
     +admCarteGraph('Comptes ouverts par mois',admNum(pC[pC.length-1].v),'ce mois-ci',admBarres(pC,{W:340,H:170,titre:'Comptes ouverts par mois',unite:'comptes'}),admTableau(pC))
-    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pD,{W:340,H:170,titre:'Achats de comptes par mois',argent:true}),admTableau(pD,true))
+    +admCarteGraph('Achats de comptes par mois',money(pD[pD.length-1].v).replace(/\.00$/,''),'ce mois-ci',admBarres(pD,{W:340,H:170,titre:'Achats de comptes par mois',argent:true,t:'neg'}),admTableau(pD,true),pD[pD.length-1].v>0?'neg':'')
   +'</div>';
-  setTimeout(function(){admCompter();admHorlogeLancer()},0);
+  setTimeout(admHorlogeLancer,0);
   return admBarreHaut()+admAvert()+hero
     +'<div class="adm-sc adm-sc-1">'+traiter+activ+'</div>'
     +'<div class="adm-sc adm-sc-2">'+neon+fil+'</div>'
     +petits
     +tops;
 }
-/* Une petite courbe néon (bandeau). */
+/* La petite courbe d'un chiffre du pupitre : la courbe façon Bourse d'Apple — un trait plein, la ligne de zéro en filet, ni aire
+   ni lueur. t : 'neu' (un nombre, gris), 'pos' (un gain, vert), 'neg' (une perte, rouge). */
 var ADM_UID=0;
-function admSpark(v,cls){
-  if(!v||v.length<2)return '';
-  var mx=Math.max.apply(null,v.concat([0])),mn=Math.min.apply(null,v.concat([0])),e=mx-mn||1,W=200,H=44,id='admsp'+(++ADM_UID);
-  var pts=v.map(function(x,i){return [(i/(v.length-1)*W).toFixed(1),(H-3-(x-mn)/e*(H-8)).toFixed(1)]});
-  var l='M'+pts.map(function(p){return p.join(' ')}).join(' L');
-  return '<svg class="adm-sp '+(cls||'')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>'
-    +'<path d="'+l+' L'+W+' '+H+' L0 '+H+' Z" fill="url(#'+id+')"/><path d="'+l+'" class="ln" vector-effect="non-scaling-stroke"/></svg>';
+function admSpark(v,t){
+  if(!v||v.length<2)return '<span class="adm-sp-vide"></span>';
+  var mx=Math.max.apply(null,v.concat([0])),mn=Math.min.apply(null,v.concat([0])),e=mx-mn||1,W=200,H=40;
+  var Y=function(x){return (H-2-(x-mn)/e*(H-6)).toFixed(1)};
+  return '<svg class="adm-sp ap-t-'+(t||'neu')+'" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+    +'<line class="z" x1="0" x2="'+W+'" y1="'+Y(0)+'" y2="'+Y(0)+'" vector-effect="non-scaling-stroke"/>'
+    +'<polyline points="'+v.map(function(x,i){return (i/(v.length-1)*W).toFixed(1)+','+Y(x)}).join(' ')+'" vector-effect="non-scaling-stroke"/></svg>';
 }
-/* Le graphique en aire néon de l'activité, avec une bulle par jour. */
+/* L'activité, jour par jour : un trait plein gris (un nombre de membres n'est ni un gain ni une perte), le quadrillage en filets,
+   une bulle par jour ; ni aire, ni lueur, ni onde. */
 function admAire(pts,opt){
   opt=opt||{};
-  var W=760,H=220,pg=30,pb=24,ph=14,n=pts.length,mx=admRond(Math.max.apply(null,pts.map(function(p){return p.v}).concat([1]))),id='admai'+(++ADM_UID);
+  var W=760,H=220,pg=30,pb=24,ph=14,n=pts.length,mx=admRond(Math.max.apply(null,pts.map(function(p){return p.v}).concat([1])));
   var X=function(i){return pg+i*(W-pg-8)/(n-1)}, Y=function(v){return H-pb-(v/mx)*(H-pb-ph)};
   var l='M'+pts.map(function(p,i){return X(i).toFixed(1)+' '+Y(p.v).toFixed(1)}).join(' L');
   var grille=[0,.5,1].map(function(t){var y=Y(mx*t);return '<line x1="'+pg+'" x2="'+W+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" class="g"/><text x="'+(pg-6)+'" y="'+(y+4).toFixed(1)+'" class="ax" text-anchor="end">'+Math.round(mx*t)+'</text>'}).join('');
   var zones=pts.map(function(p,i){var x=X(i),w=(W-pg-8)/(n-1);return '<g data-tip="'+esc(p.lab+' : '+admNum(p.v)+(opt.unite?' '+opt.unite:''))+'"><rect x="'+(x-w/2).toFixed(1)+'" y="'+ph+'" width="'+w.toFixed(1)+'" height="'+(H-pb-ph)+'" class="hit"/><circle cx="'+x.toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.5" class="pt"/>'+(p.court?'<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" class="ax" text-anchor="middle">'+esc(p.court)+'</text>':'')+'</g>'}).join('');
   var der=pts[n-1];
-  return '<svg class="adm-aire" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activité"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E7C25A" stop-opacity=".45"/><stop offset="1" stop-color="#E7C25A" stop-opacity="0"/></linearGradient></defs>'
-    +grille+'<path d="'+l+' L'+X(n-1).toFixed(1)+' '+(H-pb)+' L'+pg+' '+(H-pb)+' Z" fill="url(#'+id+')" class="ar"/>'
-    +'<path d="'+l+'" class="lu"/><path d="'+l+'" class="ln" pathLength="1"/>'+zones
-    +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="6" class="dern"/><circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="6" class="onde"/></svg>';
+  return '<svg class="adm-aire" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Activité">'
+    +grille+'<path d="'+l+'" class="ln" pathLength="1"/>'+zones
+    +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(der.v).toFixed(1)+'" r="4.5" class="dern"/></svg>';
 }
 /* Les chiffres du bandeau montent de zéro ; l'horloge tourne. */
 function admCompter(){
@@ -436,25 +444,36 @@ function admCompter(){
     requestAnimationFrame(pas);
   });
 }
-function admHorloge(){return new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Paris'})}
+function admHorloge(){return new Date().toLocaleString('fr-FR',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}
 var ADM_H=0;
-function admHorlogeLancer(){clearInterval(ADM_H);ADM_H=setInterval(function(){var e=document.getElementById('adm-horloge');if(!e||!e.offsetParent){clearInterval(ADM_H);return}e.textContent=admHorloge()},1000)}
+function admHorlogeLancer(){clearInterval(ADM_H);ADM_H=setInterval(function(){var e=document.getElementById('adm-horloge');if(!e||!e.offsetParent){clearInterval(ADM_H);return}e.textContent=admHorloge()},15000)}
 
 
-/* ═══ Les bandeaux en direct des onglets (même dessin que celui de la vue d'ensemble) ═══
-   o = {cle, titre, sous, live, chiffres:[{l,v,f,ec,sub,spark,cls}], defile:[{t,c}]} */
+/* ═══ Le pupitre de chaque onglet, au style d'Apple (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le
+   reste du site ») : le verre sombre du site, le mot géant de la page (le seul), le titre et sa phrase grise, puis quatre
+   chiffres séparés par des filets — leur libellé gris et son symbole, le chiffre en blanc (en vert pour un gain, en rouge pour
+   une perte), l'écart en capsule grise, et une petite courbe pleine, une piste ou un anneau d'Activité. Plus de « En direct »,
+   de grille en perspective, de faisceau, de lueur, de néon ni de défilé.
+   o = {cle, mot, sur, titre, sous, droite, chiffres:[{l, ic, v, f, aff, t ('pos'|'neg'), ec, sub, spark, st, jauge, jt, jl, anneau, al}]} */
 var ADM_VU={};
 function admHero(o){
-  var gros=function(c){return '<div class="adm-hm'+(c.cls?' '+c.cls:'')+'"><span class="adm-hm-l">'+c.l+'</span><b class="adm-compte" data-v="'+(Number(c.v)||0)+'" data-f="'+(c.f||'')+'">'+(c.aff!=null?c.aff:c.f==='$'?money(c.v).replace(/\.00$/,''):c.f==='%'?(c.v==null?'—':c.v+' %'):admNum(c.v))+'</b>'
-    +'<div class="adm-hm-s">'+(c.ec||'')+'<small>'+(c.sub||'')+'</small></div>'+(c.spark?admSpark(c.spark,c.cls):c.jauge!=null?'<span class="adm-jg '+(c.cls||'')+'"><i><em style="width:'+Math.max(2,Math.min(100,c.jauge)).toFixed(1)+'%"></em></i><small>'+(c.jl||'')+'</small></span>':'<span class="adm-sp-vide"></span>')+'</div>'};
-  var def=(o.defile||[]).map(function(d){return '<span class="'+(d.c||'')+'"><i></i>'+d.t+'</span>'}).join('');
+  var vis=function(c){
+    if(c.spark)return admSpark(c.spark,c.st||c.t||'neu');
+    if(c.jauge!=null)return '<span class="adm-jg">'+(typeof apProg==='function'?apProg(Math.max(0,Math.min(100,c.jauge))/100,{t:c.jt||'neu',h:6}):'')+'<small>'+(c.jl||'')+'</small></span>';
+    if(c.anneau)return '<span class="adm-hm-an">'+(typeof apAnneau==='function'?apAnneau(c.anneau,{w:40,ep:16,lib:c.al||''}):'')+'<small>'+(c.jl||'')+'</small></span>';
+    return '<span class="adm-sp-vide"></span>'};
+  var gros=function(c){
+    var val=c.aff!=null?c.aff:c.f==='$'?money(c.v).replace(/\.00$/,''):c.f==='%'?(c.v==null?'—':c.v+' %'):admNum(c.v);
+    return '<div class="adm-hm'+(c.t?' t-'+c.t:'')+'"><span class="adm-hm-l">'+(c.ic?'<span class="adm-ki">'+admIco(c.ic)+'</span>':'')+'<span>'+c.l+'</span></span>'
+      +'<b class="adm-compte" data-v="'+(Number(c.v)||0)+'" data-f="'+(c.f||'')+'">'+val+'</b>'
+      +'<div class="adm-hm-s">'+(c.ec||'')+'<small>'+(c.sub||'')+'</small></div>'+vis(c)+'</div>'};
   var maint=Date.now(), anim=maint-(ADM_VU[o.cle]||0)>4000; ADM_VU[o.cle]=maint;
   if(anim)setTimeout(admCompter,0);
-  return '<section class="adm-hero adm-hero-o" data-carre data-casse="non">'
-    +'<div class="adm-hero-fond" aria-hidden="true"><i></i><i></i><i></i></div>'
-    +'<div class="adm-hero-h"><span class="adm-live"><i></i>'+(o.live||'En direct')+'</span><div><h2>'+o.titre+'</h2><p>'+(o.sous||'')+'</p></div>'+(o.droite?'<div class="adm-hero-d">'+o.droite+'</div>':'')+'</div>'
+  return '<section class="adm-hero" data-carre data-casse="non">'
+    +(o.mot?'<span class="adm-s-mot" aria-hidden="true" style="--n:'+String(o.mot).length+'">'+esc(o.mot)+'</span>':'')
+    +'<div class="adm-hero-h"><div class="adm-hero-t">'+(o.sur?'<span class="adm-sur">'+o.sur+'</span>':'')+'<h2>'+o.titre+'</h2><p>'+(o.sous||'')+'</p></div>'
+      +(o.droite?'<div class="adm-hero-d">'+o.droite+'</div>':'')+'</div>'
     +'<div class="adm-hms">'+o.chiffres.map(gros).join('')+'</div>'
-    +(def?'<div class="adm-defile" aria-hidden="true"><div>'+def+def+'</div></div>':'')
   +'</section>';
 }
 
@@ -463,23 +482,18 @@ function admDossier(u,R,I){
   var d=u.data||{}, A=d.accounts||{}, acc=d.accounting||{}, P=admPres(u.uid)||{};
   var pays=(acc.payouts||[]).map(function(x){return {d:admJ(x.date),v:Number(x.amount)||0,f:x.propfirm||''}});
   var deps=(acc.expenses||[]).map(function(x){return {d:admJ(x.date),v:Number(x.price)||0}});
-  var cpts=[],ev=[];
-  Object.keys(A).forEach(function(k){var a=A[k],nm=typeof nomCompte==='function'?nomCompte(a):k;
-    if(a.createdAt){cpts.push({d:admJ(a.createdAt)});ev.push({d:admJ(a.createdAt),t:'a ouvert <b>'+esc(nm)+'</b>'})}
-    if(a.passedAt)ev.push({d:admJ(a.passedAt),t:'a validé <b>'+esc(nm)+'</b>',c:'ok'});
-    if(a.blownAt)ev.push({d:admJ(a.blownAt),t:'a cramé <b>'+esc(nm)+'</b>',c:'ko'})});
-  pays.forEach(function(x){ev.push({d:x.d,t:'payout de <b>'+money(x.v).replace(/\.00$/,'')+'</b>'+(x.f?' ('+esc(x.f)+')':''),c:'or'})});
-  ev=ev.filter(function(e){return e.d}).sort(function(a,b){return a.d<b.d?1:-1}).slice(0,10).map(function(e){return {t:e.t+' <em>'+admRelatif(e.d)+'</em>',c:e.c}});
+  var cpts=[];
+  Object.keys(A).forEach(function(k){if(A[k].createdAt)cpts.push({d:admJ(A[k].createdAt)})});
   var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
   var j30=0;if(P.jours)j30=admNbJours(u.uid,30);
-  var droite='<div class="adm2-dos-a">'+adminAvatar(I,true)+'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('ok')+'Fermer le dossier</button></div>';
-  return admHero({cle:'dos-'+u.uid,live:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
+  var droite='<div class="adm2-dos-a">'+adminAvatar(I,true)+'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('fermer')+'Fermer le dossier</button></div>';
+  return admHero({cle:'dos-'+u.uid,mot:'Dossier',sur:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
     chiffres:[
-      {l:'Comptes',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés',spark:admParMois(cpts)},
-      {l:'Payouts encaissés',v:Math.round(R.totPay),f:'$',ec:'<span class="adm-ec up">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,cls:'or'},
-      {l:'Dépenses',v:Math.round(R.totDep),f:'$',ec:'<span class="adm-ec dn">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,cls:'out'},
-      {l:'Net réel',v:Math.round(R.net),f:'$',ec:'<span class="adm-ec '+(R.net>=0?'up':'dn')+'">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),cls:R.net>=0?'in':'out'}
-    ],defile:ev});
+      {l:'Comptes',ic:'compte',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés',spark:admParMois(cpts)},
+      {l:'Payouts encaissés',ic:'dollar',v:Math.round(R.totPay),f:'$',t:R.totPay>0?'pos':'',ec:'<span class="adm-ec">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,st:'pos'},
+      {l:'Dépenses',ic:'compte',v:Math.round(R.totDep),f:'$',t:R.totDep>0?'neg':'',ec:'<span class="adm-ec">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,st:'neg'},
+      {l:'Net réel',ic:'net',v:Math.round(R.net),f:'$',t:R.net>0?'pos':R.net<0?'neg':'',ec:'<span class="adm-ec">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),st:R.net>=0?'pos':'neg'}
+    ]});
 }
 /* Petites séries communes */
 function admParMois(L,val){var m=admListeMois(12),o={};L.forEach(function(x){var k=admMois(x.d);o[k]=(o[k]||0)+(val?val(x):1)});return m.map(function(k){return o[k]||0})}
@@ -500,15 +514,13 @@ function admHeroMembres(L,T){
   var sC=admParMois(cpts), pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
   var sNet=admCumul(pm.map(function(v,i){return v-dm[i]}));
   var somme=function(k){return T.reduce(function(s,r){return s+r[k]},0)}, net=somme('net');
-  var recents=insc.slice().sort(function(a,b){return a.d<b.d?1:-1}).slice(0,6).map(function(x){return {t:'<b>'+admNomCourt(x.u)+'</b> a rejoint Minotor <em>'+admRelatif(x.d)+'</em>',c:'ok'}});
-  var venus=L.filter(function(u){return P[u.uid]&&P[u.uid].vuLe}).sort(function(a,b){return P[a.uid].vuLe<P[b.uid].vuLe?1:-1}).slice(0,6).map(function(u){return {t:'<b>'+admNomCourt(u)+'</b> est venu <em>'+admRelatif(P[u.uid].vuLe)+'</em>'}});
-  return admHero({cle:'membres',titre:'Les membres',sous:admNum(L.length)+' comptes Minotor · lecture seule, sauf suppression confirmée',
+  return admHero({cle:'membres',mot:'Membres',titre:'Les membres',sous:admNum(L.length)+' comptes Minotor · lecture seule, sauf suppression confirmée',
     chiffres:[
-      {l:'Inscrits',v:L.length,ec:admEcart(n30,n60),sub:'+'+n30+' sur 30 j',spark:sI},
-      {l:'Actifs 7 jours',v:a7,ec:admEcart(a7,a7b),sub:(L.length?admPct(a7,L.length):0)+' % des membres',spark:sA,cls:'in'},
-      {l:'Comptes de trading',v:somme('n'),ec:'<span class="adm-ec">'+somme('actifs')+' actifs</span>',sub:somme('passes')+' passés · '+somme('crames')+' cramés',spark:sC,cls:'or'},
-      {l:'Net cumulé',v:Math.round(net),f:'$',ec:'<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(net>=0?'▲':'▼')+' '+money(somme('totPay')).replace(/\.00$/,'')+' encaissés</span>',sub:'payouts − dépenses',spark:sNet,cls:net>=0?'in':'out'}
-    ],defile:recents.concat(venus)});
+      {l:'Inscrits',ic:'membres',v:L.length,ec:admEcart(n30,n60),sub:'+'+n30+' sur 30 j',spark:sI},
+      {l:'Actifs 7 jours',ic:'actifs',v:a7,ec:admEcart(a7,a7b),sub:(L.length?admPct(a7,L.length):0)+' % des membres',spark:sA},
+      {l:'Comptes de trading',ic:'compte',v:somme('n'),ec:'<span class="adm-ec">'+somme('actifs')+' actifs</span>',sub:somme('passes')+' passés · '+somme('crames')+' cramés',spark:sC},
+      {l:'Net cumulé',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec '+(somme('totPay')>0?'up':'')+'">'+money(somme('totPay')).replace(/\.00$/,'')+' encaissés</span>',sub:'payouts − dépenses',spark:sNet,st:net>=0?'pos':'neg'}
+    ]});
 }
 /* Prop firms */
 function admHeroFirmes(S){
@@ -519,14 +531,14 @@ function admHeroFirmes(S){
   var mp=admParMois(pas), mc=admParMois(cra), taux=mp.map(function(p,i){return p+mc[i]?Math.round(p/(p+mc[i])*100):null});
   var dern=50;taux=taux.map(function(t){if(t!=null)dern=t;return dern});
   var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v}), net=tot.pay-tot.dep, r=admPct(tot.p,tot.p+tot.x);
-  var defile=S.slice().sort(function(a,b){return b.comptes-a.comptes}).slice(0,10).map(function(s){return {t:'<b>'+esc(s.nom)+'</b> '+admPl(s.comptes,'compte')+' · '+(s.reussite==null?'pas encore de résultat':s.reussite+' % de réussite')+' · '+money(s.totPay).replace(/\.00$/,'')+' de payouts',c:s.reussite>=60?'ok':s.reussite!=null&&s.reussite<40?'ko':'or'}});
-  return admHero({cle:'firmes',titre:'Les prop firms des membres',sous:'Ce que vivent les membres, firme par firme, d’après leurs comptes suivis',
+  return admHero({cle:'firmes',mot:'Firmes',titre:'Les prop firms des membres',sous:'Ce que vivent les membres, firme par firme, d’après leurs comptes suivis',
     chiffres:[
-      {l:'Firmes suivies',v:S.filter(function(s){return s.comptes}).length,ec:'<span class="adm-ec">'+admPl(tot.c,'compte')+'</span>',sub:S.filter(function(s){return !s.f}).length+' hors comparateur',spark:admParMois(cpts)},
-      {l:'Réussite des évals',v:r,f:'%',ec:'<span class="adm-ec '+(r>=50?'up':'dn')+'">'+tot.p+' passées</span>',sub:tot.x+' cramées',spark:taux,cls:'in'},
-      {l:'Payouts déclarés',v:Math.round(tot.pay),f:'$',ec:'',sub:'toutes firmes',spark:pm,cls:'or'},
-      {l:'Rentabilité',v:Math.round(net),f:'$',ec:'<span class="adm-ec '+(net>=0?'up':'dn')+'">'+(tot.dep?(net>=0?'+':'')+Math.round(net/tot.dep*100)+' %':'—')+'</span>',sub:'payouts − dépenses',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),cls:net>=0?'in':'out'}
-    ],defile:defile});
+      {l:'Firmes suivies',ic:'firme',v:S.filter(function(s){return s.comptes}).length,ec:'<span class="adm-ec">'+admPl(tot.c,'compte')+'</span>',sub:S.filter(function(s){return !s.f}).length+' hors comparateur',spark:admParMois(cpts)},
+      {l:'Réussite des évals',ic:'coupe',v:r,f:'%',ec:'<span class="adm-ec'+(tot.p?' up':'')+'">'+tot.p+' passées</span>',sub:tot.x+' cramées',
+        anneau:tot.p+tot.x?[{v:tot.p,t:'pos'},{v:tot.x,t:'neg'}]:null,al:tot.p+' passées, '+tot.x+' cramées',jl:tot.p+tot.x?'passées en vert, cramées en rouge':'pas encore d’éval terminée'},
+      {l:'Payouts déclarés',ic:'dollar',v:Math.round(tot.pay),f:'$',t:tot.pay>0?'pos':'',ec:'',sub:'toutes firmes',spark:pm,st:'pos'},
+      {l:'Rentabilité',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec'+(tot.dep&&net>0?' up':tot.dep&&net<0?' dn':'')+'">'+(tot.dep?(net>=0?'+':'')+Math.round(net/tot.dep*100)+' %':'—')+'</span>',sub:'payouts − dépenses',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),st:net>=0?'pos':'neg'}
+    ]});
 }
 /* Communauté */
 function admHeroCommu(){
@@ -538,14 +550,13 @@ function admHeroCommu(){
   var sR=sem.map(function(s){return ps.filter(function(x){return admSemaine(x.d)===s}).reduce(function(t,x){return t+Object.keys(x.p.votes||{}).length},0)});
   var j7=Date.now()-7*864e5, j14=Date.now()-14*864e5, n7=posts.filter(function(p){return p.cree>j7}).length, n14=posts.filter(function(p){return p.cree>j14&&p.cree<=j7}).length;
   var com=posts.reduce(function(t,p){return t+(p.nCom||0)},0), resp=posts.reduce(function(t,p){return t+Object.keys(p.votes||{}).length},0);
-  var defile=posts.slice(0,10).map(function(p){var sig=rep.some(function(r){return r.pid===p.id});return {t:'<b>'+esc(p.pseudo||'Anonyme')+'</b> « '+esc(String(p.texte||'').slice(0,50))+(String(p.texte||'').length>50?'…':'')+' » <em>'+Object.keys(p.votes||{}).length+' respects</em>',c:sig?'ko':''}});
-  return admHero({cle:'commu',titre:'La Communauté',sous:'Le Fil, les profils et la modération',
+  return admHero({cle:'commu',mot:'Communauté',titre:'La Communauté',sous:'Le Fil, les profils et la modération',
     chiffres:[
-      {l:'Profils publics',v:pub,ec:'<span class="adm-ec">'+priv+' privés</span>',sub:'visibles dans la Communauté',spark:null,jauge:admPct(pub+priv,admMembres().length)||0,jl:(admPct(pub+priv,admMembres().length)||0)+' % des membres ont un profil'},
-      {l:'Posts',v:posts.length,ec:admEcart(n7,n14),sub:n7+' cette semaine',spark:sP,cls:'or'},
-      {l:'Respects et commentaires',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' respects',spark:sR.map(function(v,i){return v+sC[i]}),cls:'in'},
-      {l:'Signalements',v:rep.length,ec:'<span class="adm-ec '+(rep.length?'dn':'up')+'">'+(rep.length?'à traiter':'tout est propre')+'</span>',sub:rep.length?'ci-dessous':'aucun en attente',spark:null,cls:rep.length?'out':'in',jauge:posts.length?(rep.length/posts.length*100):0,jl:posts.length?Math.round(rep.length/posts.length*100)+' % des posts signalés':'aucun post'}
-    ],defile:defile});
+      {l:'Profils publics',ic:'membres',v:pub,ec:'<span class="adm-ec">'+priv+' privés</span>',sub:'visibles dans la Communauté',jauge:admPct(pub+priv,admMembres().length)||0,jl:(admPct(pub+priv,admMembres().length)||0)+' % des membres ont un profil'},
+      {l:'Posts',ic:'bulle',v:posts.length,ec:admEcart(n7,n14),sub:n7+' cette semaine',spark:sP},
+      {l:'Respects et commentaires',ic:'feu',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' respects',spark:sR.map(function(v,i){return v+sC[i]})},
+      {l:'Signalements',ic:'sig',v:rep.length,ec:'<span class="adm-ec'+(rep.length?' att':'')+'">'+(rep.length?rep.length+' à traiter':'tout est propre')+'</span>',sub:rep.length?'ci-dessous':'aucun en attente',jauge:posts.length?(rep.length/posts.length*100):0,jl:posts.length?Math.round(rep.length/posts.length*100)+' % des posts signalés':'aucun post'}
+    ]});
 }
 /* Comparateur */
 function admHeroComparateur(){
@@ -558,15 +569,13 @@ function admHeroComparateur(){
   var sCo=jours.map(function(j){return tot(E[j],'code')});
   var sV=jours.map(function(j){return tot(E[j],'vue')});
   var inter=admSomme(C.guide)+admSomme(C.code)+admSomme(C.site);
-  var defile=promos.map(function(f){var pr=cpfPromoFirme(f);return {t:'<b>'+esc(f.nom)+'</b> '+esc(pr.code||(pr.cache?'code à venir':'sans code'))+' '+esc(pr.remises[0]||''),c:'or'}})
-    .concat(finit.sort(function(a,b){return a.n-b.n}).map(function(x){return {t:'<b>'+esc(x.f.nom)+'</b> promo '+(x.n<0?'terminée':x.n===0?'dernier jour':'finit dans '+x.n+' j'),c:x.n<=3?'ko':''}}));
-  return admHero({cle:'cpf',titre:'Le comparateur',sous:F.length+' prop firms · '+(cpf.src==='firestore'?'données publiées':'données de départ intégrées'),
+  return admHero({cle:'cpf',mot:'Comparateur',titre:'Le comparateur',sous:F.length+' prop firms · '+(cpf.src==='firestore'?'données publiées':'données de départ intégrées'),
     chiffres:[
-      {l:'Firmes publiées',v:pub,ec:'<span class="adm-ec">'+(F.length-pub)+' masquées</span>',sub:F.length+' fiches au total',spark:null,jauge:admPct(pub,F.length)||0,jl:(admPct(pub,F.length)||0)+' % du catalogue en ligne'},
-      {l:'Promos actives',v:promos.length,ec:'<span class="adm-ec '+(finit.length?'dn':'')+'">'+finit.length+' finissent</span>',sub:'sous 14 jours',spark:null,cls:'or',jauge:admPct(promos.length,F.length)||0,jl:(admPct(promos.length,F.length)||0)+' % des firmes en promo'},
-      {l:'Visites (30 j)',v:C.vue,ec:'',sub:C.cmp+' comparaisons',spark:sV,cls:'in'},
-      {l:'Intérêt (30 j)',v:inter,ec:'<span class="adm-ec up">'+admSomme(C.code)+' codes copiés</span>',sub:admSomme(C.guide)+' guides · '+admSomme(C.site)+' clics site',spark:sI,cls:'or'}
-    ],defile:defile});
+      {l:'Firmes publiées',ic:'firme',v:pub,ec:'<span class="adm-ec">'+(F.length-pub)+' masquées</span>',sub:F.length+' fiches au total',jauge:admPct(pub,F.length)||0,jl:(admPct(pub,F.length)||0)+' % du catalogue en ligne'},
+      {l:'Promos actives',ic:'promo',v:promos.length,ec:'<span class="adm-ec'+(finit.length?' att':'')+'">'+finit.length+' finissent</span>',sub:'sous 14 jours',jauge:admPct(promos.length,F.length)||0,jl:(admPct(promos.length,F.length)||0)+' % des firmes en promo'},
+      {l:'Visites (30 j)',ic:'oeil',v:C.vue,ec:'',sub:C.cmp+' comparaisons',spark:sV},
+      {l:'Intérêt (30 j)',ic:'feu',v:inter,ec:'<span class="adm-ec">'+admSomme(C.code)+' codes copiés</span>',sub:admSomme(C.guide)+' guides · '+admSomme(C.site)+' clics site',spark:sI}
+    ]});
 }
 
 /* ─── 2. PROP FIRMS : ce que vivent les membres ─── */
@@ -586,7 +595,7 @@ function admPropFirms(){
       +'<span class="adm-pf-c" data-l="Comptes"><b>'+s.comptes+'</b><small>'+s.ch+' évals · '+s.fi+' financés</small></span>'
       +'<span class="adm-pf-r" data-l="Réussite des évals">'+(r==null?'<small>pas encore de résultat</small>':'<b>'+r+' %</b><i><em style="width:'+r+'%"></em></i><small>'+s.chPasse+' passées · '+s.chCrame+' cramées</small>')+'</span>'
       +'<span class="adm-pf-c" data-l="Payouts"><b>'+money(s.totPay)+'</b><small>'+s.nPay+' versement'+(s.nPay>1?'s':'')+'</small></span>'
-      +'<span class="adm-pf-c" data-l="Net"><b class="'+(s.net>=0?'plus':'moins')+'">'+money(s.net)+'</b><small>'+(s.roi==null?'—':(s.roi>0?'+':'')+s.roi+' % des dépenses')+'</small></span>'
+      +'<span class="adm-pf-c" data-l="Net"><b class="'+(s.net>0?'plus':s.net<0?'moins':'')+'">'+money(s.net)+'</b><small>'+(s.roi==null?'—':(s.roi>0?'+':'')+s.roi+' % des dépenses')+'</small></span>'
       +'<svg class="adm2-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4"/></svg></button>'
       +(ouv?'<div class="adm-pf-det"><div class="kpi-grid adm-k4">'
         +admKpi('Évals en cours',s.chActif,s.ch+' évaluations au total')
@@ -601,7 +610,7 @@ function admPropFirms(){
   }).join('');
   var publie=pub&&pub.firmes?Object.keys(pub.firmes).length:0;
   return admBarreHaut()+admAvert()+admHeroFirmes(S)
-  +admSec('Par prop firm','<div class="adm-bar2"><div class="cpf-sort"><span>Trier par</span>'+tris.map(function(t){return '<button type="button" class="'+(tri===t[0]?'on':'')+'" onclick="adm.pfTri=\''+t[0]+'\';admRender()">'+t[1]+'</button>'}).join('')+'</div>'
+  +admSec('Par prop firm','<div class="adm-bar2"><div class="adm-tri"><span class="adm-lab">Trier par</span><div class="adm-seg" role="radiogroup" aria-label="Trier les prop firms">'+tris.map(function(t){return '<button type="button" role="radio" aria-checked="'+(tri===t[0])+'" class="'+(tri===t[0]?'on':'')+'" onclick="adm.pfTri=\''+t[0]+'\';admRender()">'+t[1]+'</button>'}).join('')+'</div></div>'
       +'<button type="button" class="settings-btn" onclick="admCsvFirmes()">Exporter (CSV)</button></div>'
       +'<div class="adm-pf-th"><span></span><span>Firme</span><span>Comptes</span><span>Réussite des évals</span><span>Payouts</span><span>Net</span><span></span></div>'
       +(lignes||'<p class="cpf-adm-n">Aucun compte suivi pour l’instant.</p>'))
@@ -640,13 +649,13 @@ function admCommunaute(){
     return '<article class="adm-post'+(signal?' sig':'')+'">'
       +'<div class="adm-post-g">'+adminAvatar(I)+'</div>'
       +'<div class="adm-post-c"><div class="adm-post-h"><b>'+esc(p.pseudo||'Anonyme')+'</b><small>'+admRelatif(d.toISOString())+' · '+d.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+'</small></div>'
-        +(signal?'<div class="adm-sig">'+admIco('sig')+'Signalé : « '+esc(signal.raison||'sans raison')+' »</div>':'')
+        +(signal?'<div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>« '+esc(signal.raison||'sans raison')+' »</span></div>':'')
         +'<p>'+esc(String(p.texte||'').slice(0,320))+(String(p.texte||'').length>320?'…':'')+'</p>'
         +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' respect'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
       +'<div class="adm-post-a">'+(signal?'<button type="button" class="adm-b" onclick="admIgnorer(\''+cpfJs(signal.id)+'\')">'+admIco('ok')+'Ignorer</button>':'')
-        +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('vide')+'Supprimer</button></div></article>';
+        +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('poub')+'Supprimer</button></div></article>';
   };
-  var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig">Signalement d’un post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
+  var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</span></div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
   return admBarreHaut()+admAvert()+admHeroCommu()
   +'<div class="adm-graphs un adm-seul">'+admCarteGraph('Posts par semaine',admNum(pS[pS.length-1].v),'cette semaine · 12 dernières semaines',admBarres(pS,{W:1100,H:200,titre:'Posts par semaine',unite:'posts'}),admTableau(pS))+'</div>'
   +(rep.length?admSec('Signalements à traiter','<div class="adm-posts">'+sigs+'</div>'):'')
