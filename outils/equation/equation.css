@@ -50,6 +50,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   background:var(--e-clair),rgba(12,12,14,.8);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
 .eq-logo svg{width:19px;height:19px}
 .eq-marque div{display:grid;min-width:0}
+/* Le taureau de Minotor, comme dans la barre du Mode Trading (.mt-sceau). */
+.eq-sceau{width:38px;height:38px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.35))}
 .eq-marque b{font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:#F6F6F7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq-marque small{font-size:12px;color:var(--e-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq-jour{display:flex;align-items:center;gap:8px;justify-content:center;min-width:0}
@@ -134,63 +136,42 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 
 /* ── Le haut : la roue, la lecture, le report et « Poser l'équation » ── */
 .eq-haut{position:relative;overflow:hidden;border-radius:28px;padding:24px 28px;display:grid;
-  grid-template-columns:260px minmax(0,1fr) minmax(290px,340px);grid-template-rows:auto 1fr;grid-template-areas:'roue tete cote' 'roue corps cote';column-gap:30px;row-gap:16px;align-items:start}
-.eq-haut::before{content:'';position:absolute;left:-150px;top:-190px;width:620px;height:620px;pointer-events:none;border-radius:50%;
-  background:radial-gradient(closest-side,var(--e-feu),transparent 72%);opacity:.3;transition:background .6s}
-.eq-haut.vert{--e-feu:rgba(48,209,88,.5)}.eq-haut.prudence{--e-feu:rgba(245,165,36,.45)}.eq-haut.stop{--e-feu:rgba(255,69,58,.48)}
+  grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto auto 1fr;grid-template-areas:'roue tete' 'roue corps' 'cote corps';column-gap:40px;row-gap:16px;align-items:start}
+/* Le report et « Poser l'équation » sous les anneaux : les lignes des familles prennent la largeur (le haut reste compact). */
 .eq-haut>*{position:relative;min-width:0}
-.eq-h-roue{grid-area:roue;align-self:center;display:grid;place-items:center}
+.eq-h-roue{grid-area:roue;align-self:start;display:grid;place-items:center;padding-top:6px}
 .eq-h-tete{grid-area:tete;display:grid;gap:8px;align-content:start}
 .eq-h-corps{grid-area:corps;display:grid;gap:12px;align-content:start}
-.eq-h-cote{grid-area:cote;display:flex;flex-direction:column;justify-content:space-between;gap:16px;align-self:stretch}
+.eq-h-cote{grid-area:cote;display:flex;flex-direction:column;justify-content:flex-start;gap:14px;align-self:start;margin-top:10px}
 
-/* La roue des douze : les niveaux (segments), les familles (anneau fin et noms), le score (dedans). */
-.eq-roue{position:relative;width:260px;height:260px}
+/* Les anneaux (eqRoueHTML) : un anneau par famille notée — dehors le marché, au milieu le moment, dedans tes comptes —,
+   rempli de ses points, à la couleur de son état (vert, ambre, rouge ; gris sans réglage), plein et opaque ; le symbole de
+   la famille au départ de chacun ; le score et le feu au centre. Les couleurs des familles ne vont plus qu'aux symboles. */
+.eq-roue{position:relative;width:300px;height:300px}
 .eq-roue>svg{width:100%;height:100%;overflow:visible}
-.eq-r-fond{stroke:rgba(255,255,255,.06)}
-.eq-r-arc{stroke:rgba(255,255,255,.4);transition:stroke-dasharray .8s cubic-bezier(.2,.8,.2,1),stroke .4s}
-.eq-roue.vert .eq-r-arc{stroke:rgba(48,209,88,.45);filter:drop-shadow(0 0 5px rgba(48,209,88,.22))}
-.eq-roue.prudence .eq-r-arc{stroke:var(--e-a);filter:drop-shadow(0 0 6px rgba(245,165,36,.55))}
-.eq-roue.stop .eq-r-arc{stroke:var(--e-r);filter:drop-shadow(0 0 6px rgba(255,69,58,.55))}
-.eq-seg{cursor:pointer}
-/* chaque segment est une petite carte certificat : fond sombre, lueur au bord extérieur, liseré net à sa couleur d'état */
-.eq-seg path{fill:rgba(255,255,255,.025);stroke:rgba(255,255,255,.09);stroke-width:1.2;stroke-linejoin:round;transition:fill .35s,stroke .35s,opacity .25s,filter .25s}
-.eq-seg.n2 path{fill:url(#eq-cg-v);stroke:rgba(48,209,88,.5);filter:drop-shadow(0 0 4px rgba(48,209,88,.16))}
-.eq-seg.n1 path{fill:url(#eq-cg-a);stroke:rgba(245,165,36,.58)}
-.eq-seg.n0 path{fill:url(#eq-cg-r);stroke:rgba(255,69,58,.62)}
-.eq-seg.lock path,.eq-seg.conseil path{fill:rgba(255,255,255,.035);stroke:rgba(255,255,255,.13)}
-.eq-seg-i{fill:none;stroke:rgba(255,255,255,.4);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;transition:opacity .25s}
-.eq-seg.n2 .eq-seg-i{stroke:rgba(48,209,88,.55)}.eq-seg.n1 .eq-seg-i{stroke:#F5A524}.eq-seg.n0 .eq-seg-i{stroke:#FF453A}
-.eq-seg.lock .eq-seg-i,.eq-seg.conseil .eq-seg-i{stroke:rgba(237,237,240,.55)}
-.eq-seg.vide .eq-seg-i{stroke:rgba(255,255,255,.46)}
-.eq-seg:hover path{filter:brightness(1.25)}
-.eq-seg.vide:hover path{stroke:rgba(255,255,255,.2)}
-.eq-fa{fill:none;stroke:var(--eq-c);stroke-width:3.5;stroke-linecap:round;cursor:pointer;opacity:.92;transition:stroke-width .2s,opacity .2s}
-.eq-fa:hover{stroke-width:5.5;opacity:1}
-.eq-fl{font:600 12px var(--v-sans,'Geist',sans-serif);fill:var(--eq-c);text-anchor:middle;dominant-baseline:central;letter-spacing:.04em;pointer-events:none}
-/* Survoler l'anneau d'une famille éclaire ses segments, les autres s'effacent. */
-.eq-roue:has(.eq-fa.f-marche:hover) .eq-seg:not(.f-marche) :is(path,.eq-seg-i),
-.eq-roue:has(.eq-fa.f-moment:hover) .eq-seg:not(.f-moment) :is(path,.eq-seg-i),
-.eq-roue:has(.eq-fa.f-comptes:hover) .eq-seg:not(.f-comptes) :is(path,.eq-seg-i),
-.eq-roue:has(.eq-fa.f-entree:hover) .eq-seg:not(.f-entree) :is(path,.eq-seg-i){opacity:.22}
-/* Survoler une famille du sommaire fait de même sur la roue. */
-#eq:has(.eq-nv.f-marche:hover) .eq-roue :is(.eq-seg:not(.f-marche) :is(path,.eq-seg-i),.eq-fa:not(.f-marche),.eq-fl:not(.f-marche)),
-#eq:has(.eq-nv.f-moment:hover) .eq-roue :is(.eq-seg:not(.f-moment) :is(path,.eq-seg-i),.eq-fa:not(.f-moment),.eq-fl:not(.f-moment)),
-#eq:has(.eq-nv.f-comptes:hover) .eq-roue :is(.eq-seg:not(.f-comptes) :is(path,.eq-seg-i),.eq-fa:not(.f-comptes),.eq-fl:not(.f-comptes)),
-#eq:has(.eq-nv.f-entree:hover) .eq-roue :is(.eq-seg:not(.f-entree) :is(path,.eq-seg-i),.eq-fa:not(.f-entree),.eq-fl:not(.f-entree)){opacity:.22}
-#eq.entree .eq-seg path{animation:eqSeg .6s calc(var(--i)*45ms + .1s) cubic-bezier(.2,.8,.2,1) both}
-#eq.entree .eq-fa{stroke-dasharray:100;animation:eqTrace .9s .35s cubic-bezier(.2,.8,.2,1) both}
-#eq.entree .eq-fls{animation:eqSeg .6s .7s both}
+.eq-an{cursor:pointer}
+.eq-an-p,.eq-an-a{fill:none}
+.eq-an-a{stroke-linecap:round}
+.eq-an-i{color:#FFFFFF;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.eq-an:hover :is(.eq-an-a,.eq-an-t){filter:brightness(1.12)}
+/* Survoler une famille — sa ligne à côté, ou le sommaire — éclaire son anneau ; les autres passent à leur teinte sombre. */
+.eq-haut:has(.eq-lf.f-marche:hover) .eq-an:not(.f-marche),.eq-haut:has(.eq-lf.f-moment:hover) .eq-an:not(.f-moment),
+.eq-haut:has(.eq-lf.f-comptes:hover) .eq-an:not(.f-comptes),.eq-haut:has(.eq-lf.f-entree:hover) .eq-an:not(.f-entree),
+#eq:has(.eq-nv.f-marche:hover) .eq-an:not(.f-marche),#eq:has(.eq-nv.f-moment:hover) .eq-an:not(.f-moment),
+#eq:has(.eq-nv.f-comptes:hover) .eq-an:not(.f-comptes),#eq:has(.eq-nv.f-entree:hover) .eq-an:not(.f-entree){filter:saturate(.35) brightness(.45)}
+.eq-an{transition:filter .25s}
+#eq.entree .eq-an-a{animation:eqAnTrace 1.2s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(var(--k) * 140ms + 120ms)}
+#eq.entree .eq-an-t{transform-box:fill-box;transform-origin:center;animation:eqAnTete .5s cubic-bezier(.34,1.36,.64,1) both;animation-delay:calc(var(--k) * 140ms + 60ms)}
+#eq.entree .eq-an-i{animation:eqSeg .4s both;animation-delay:calc(var(--k) * 140ms + 280ms)}
 @keyframes eqSeg{from{opacity:0}to{opacity:1}}
-@keyframes eqTrace{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
-.eq-r-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;pointer-events:none;text-align:center}
-.eq-r-c b{font-size:54px;font-weight:600;letter-spacing:-.05em;line-height:1;color:#fff}
+@keyframes eqAnTrace{from{stroke-dashoffset:var(--len)}}
+@keyframes eqAnTete{from{opacity:0;transform:scale(.4)}}
+.eq-r-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;pointer-events:none;text-align:center}
+.eq-r-c b{font-size:44px;font-weight:700;letter-spacing:-.045em;line-height:1;color:#fff}
 .eq-r-c b.vide{color:var(--e-mu2)}
-.eq-r-c b i{font-style:normal;font-size:17px;font-weight:500;letter-spacing:0;color:var(--e-mu);margin-left:3px}
-.eq-r-c span{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;color:var(--e-mu);background:rgba(255,255,255,.05)}
-.eq-roue.vert .eq-r-c span{color:var(--e-v-p);background:rgba(48,209,88,.07);border:1px solid rgba(48,209,88,.45)}
-.eq-roue.prudence .eq-r-c span{color:var(--e-a-p);background:rgba(245,165,36,.07);border:1px solid rgba(245,165,36,.45)}
-.eq-roue.stop .eq-r-c span{color:var(--e-r-p);background:rgba(255,69,58,.07);border:1px solid rgba(255,69,58,.5)}
+.eq-r-c b i{font-style:normal;font-size:16px;font-weight:600;letter-spacing:0;color:var(--e-mu);margin-left:2px}
+.eq-r-c span{font-size:13px;font-weight:700;color:var(--e-mu)}
+.eq-r-c .e-v{color:#30D158}.eq-r-c .e-a{color:#F5A524}.eq-r-c .e-r{color:#FF453A}
 
 /* La lecture : le feu en grand, la taille, les trois feux, ce qui pèse. */
 .eq-sur{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:500;color:var(--e-mu);min-width:0}
@@ -226,32 +207,55 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-info>svg:last-child{width:11px;height:11px;transition:transform .25s}
 #eq .eq-info[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
 #eq .eq-info:hover,#eq .eq-info[aria-expanded="true"]{color:#fff;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
-.eq-h-info{display:grid;gap:8px;justify-items:start;max-width:640px}
+.eq-h-info{display:grid;gap:8px;justify-items:start;max-width:880px}
+.eq-h-info-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.eq-h-info-l>.eq-lf-leg{margin:0}
+#eq .eq-h-info-l>.eq-info{margin-left:0}
 .eq-regle{display:grid;gap:10px;width:100%;padding:12px 14px;border-radius:16px;background:rgba(0,0,0,.22);border:1px solid rgba(255,255,255,.06);animation:eqDet .3s ease-out}
 .eq-regle .eq-cpt{margin:0}
 .eq-regle-t{margin:0;font-size:12.5px;line-height:1.55;color:var(--e-mu)}
-/* Ce qui pèse : chaque pastille porte la couleur de la famille du paramètre (icône, contour), son niveau garde celle de l'état. */
-.eq-pese{display:grid;gap:8px;max-width:660px}
-.eq-pese-l{display:grid;grid-template-columns:100px minmax(0,1fr);gap:10px;align-items:start}
-.eq-pese-l>em{display:inline-flex;align-items:center;gap:7px;height:30px;font-style:normal;font-size:12px;font-weight:500;color:var(--e-mu)}
-.eq-pese-l>em::before{content:'';width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:rgba(255,255,255,.3)}
-.eq-pese-l.r>em::before{background:var(--e-r)}.eq-pese-l.a>em::before{background:var(--e-a)}.eq-pese-l.ok>em::before{background:var(--e-v)}
-.eq-pese-l.v>em::before{background:transparent;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)!important}
-.eq-pese-l>div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
-#eq .eq-pp{display:inline-flex;align-items:center;gap:7px;max-width:100%;height:30px;padding:0 12px 0 5px;border-radius:999px;font-size:12px;font-weight:500;color:#fff;
-  background:color-mix(in srgb,var(--eq-c) 9%,rgba(255,255,255,.02));border:1px solid color-mix(in srgb,var(--eq-c) 46%,transparent);transition:background .2s,border-color .2s,transform .15s}
-#eq .eq-pp-i{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:var(--eq-c);background:color-mix(in srgb,var(--eq-c) 18%,transparent)}
+/* Les familles en lignes (eqFamLignesHTML) : le symbole (à la couleur de la famille, sur une tuile grise), le nom et sa
+   place, les points en grand à la couleur de l'état, ce qu'il manque, puis chaque paramètre en pastille : le rond à la
+   couleur de son niveau, « −1 », « −2 » ; hors de la note, en gris. */
+.eq-lfs{display:grid;gap:2px;max-width:880px}
+.eq-lf{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start;padding:8px 12px;margin:0 -12px;border-radius:18px;transition:background .2s}
+.eq-lf:hover{background:rgba(118,118,128,.12)}
+.eq-lf-i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#3A3A3C;color:var(--eq-c)}
+.eq-lf-i svg{width:18px;height:18px}
+.eq-lf.hors .eq-lf-i{background:#2C2C2E}
+.eq-lf-c{display:grid;gap:3px;min-width:0}
+.eq-lf-t{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;min-width:0}
+#eq .eq-lf-n{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;padding:0;border:0;background:none;color:#fff;text-align:left;min-width:0}
+#eq .eq-lf-n b{font-size:15.5px;font-weight:600}
+#eq .eq-lf-n small{font-size:12.5px;font-weight:500;color:var(--e-mu2)}
+.eq-lf-t em{font-style:normal;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.eq-lf-t em small{font-size:11px;font-weight:700;letter-spacing:.05em;margin-left:4px;color:var(--e-mu2)}
+.eq-lf-t em.e-v{color:#30D158}.eq-lf-t em.e-a{color:#F5A524}.eq-lf-t em.e-r{color:#FF453A}.eq-lf-t em.e-x{color:var(--e-mu2)}
+.eq-lf-d{margin:0;font-size:13.5px;line-height:1.45;color:var(--e-mu);max-width:72ch}
+.eq-lf-d b{color:#fff;font-weight:600}
+.eq-lf-p{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+#eq .eq-pp{display:inline-flex;align-items:center;gap:7px;max-width:100%;height:30px;padding:0 11px 0 5px;border-radius:999px;font-size:12.5px;font-weight:500;color:#fff;
+  background:#2C2C2E;border:0;transition:background .2s}
+#eq button.eq-pp:hover{background:#3A3A3C}
+#eq .eq-pp-i{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;color:#FFFFFF;background:#48484A}
 #eq .eq-pp-i svg{width:12px;height:12px}
+#eq .eq-pp.e-v .eq-pp-i{background:#30D158}
+#eq .eq-pp.e-a .eq-pp-i{background:#F5A524}
+#eq .eq-pp.e-r .eq-pp-i{background:#FF453A}
+#eq .eq-pp.e-h{background:#1C1C1E}
+#eq .eq-pp.e-h .eq-pp-i{background:#2C2C2E;color:var(--eq-c)}
 #eq .eq-pp b{font-weight:600;white-space:nowrap}
 #eq .eq-pp>span:not(.eq-pp-i){color:var(--e-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-#eq .eq-pp.r>span:not(.eq-pp-i){color:var(--e-r-l)}
-#eq .eq-pp.a>span:not(.eq-pp-i){color:var(--e-a-l)}
-#eq button.eq-pp:hover{transform:translateY(-1px);background:color-mix(in srgb,var(--eq-c) 16%,rgba(255,255,255,.02));border-color:color-mix(in srgb,var(--eq-c) 72%,transparent)}
-#eq .eq-pp.v{color:var(--e-tx)}
-#eq .eq-pp.go{padding:0 12px;color:#fff;background:var(--e-clair);border-color:rgba(255,255,255,.24)}
-#eq .eq-pp.go svg,#eq .eq-pp.ok svg{width:14px;height:14px}
-#eq .eq-pp.ok{padding:0 12px;color:var(--e-v-p);background:rgba(48,209,88,.1);border-color:rgba(48,209,88,.34)}
-.eq-pp-plus{display:inline-flex;align-items:center;height:30px;font-size:12px;color:var(--e-mu2)}
+#eq .eq-pp>em{font-style:normal;font-weight:700;margin-left:-1px}
+#eq .eq-pp>em.e-a{color:#F5A524}#eq .eq-pp>em.e-r{color:#FF453A}
+#eq .eq-pp.go{padding:0 13px;gap:7px;color:#fff;background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important}
+#eq .eq-pp.go svg{width:14px;height:14px}
+.eq-lf-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:4px 0 0;font-size:12.5px;color:var(--e-mu)}
+.eq-lf-leg>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.eq-lf-leg i{width:10px;height:10px;border-radius:50%}
+.eq-lf-leg i.e-v{background:#30D158}.eq-lf-leg i.e-a{background:#F5A524}.eq-lf-leg i.e-r{background:#FF453A}
+.eq-lf-leg i.e-h{background:#2C2C2E;border:1px solid #636366}
+#eq .eq-pp-s{font-size:inherit;font-weight:inherit;color:inherit}
 .eq-retenu{margin:0;display:flex;align-items:flex-start;gap:8px;max-width:640px;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.45;color:#fff;background:rgba(255,69,58,.08);border:1px solid rgba(255,69,58,.3)}
 .eq-retenu svg{width:15px;height:15px;flex:0 0 auto;color:var(--e-r-l);margin-top:1px}
 
@@ -298,6 +302,24 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-poser-t{margin:0;font-size:12px;line-height:1.45;color:var(--e-mu);text-align:center}
 .eq-poser-t b{display:inline-flex;align-items:center;gap:6px;font-weight:500;color:var(--e-v-p)}
 .eq-poser-t svg{width:14px;height:14px}
+/* Posée : son état (un rond gris coché, l'heure, le report) et « Repartir de zéro » en capsule de verre ; plus de « Poser à
+   nouveau », qui réécrivait la même chose (chaque réglage s'enregistre et se reporte déjà de lui-même). */
+.eq-poser.fait{gap:10px}
+.eq-posee{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px;border-radius:18px;background:rgba(118,118,128,.12)}
+.eq-posee-i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;background:#3A3A3C;color:#fff}
+.eq-posee-i svg{width:16px;height:16px}
+.eq-posee>span:last-child{display:grid;gap:2px;min-width:0}
+.eq-posee b{font-size:14.5px;font-weight:600;color:#fff}
+.eq-posee small{font-size:12px;line-height:1.4;color:var(--e-mu)}
+#eq .eq-raz{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;padding:0 20px;border-radius:999px;font-size:14.5px;font-weight:600;color:#fff;
+  background:rgba(255,255,255,.075);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;transition:background .2s,transform .2s}
+#eq .eq-raz:hover{background:rgba(255,255,255,.12)}
+#eq .eq-raz:active{transform:scale(.98)}
+#eq .eq-raz svg{width:17px;height:17px}
+#eq .eq-raz-l{justify-self:center;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;
+  color:var(--e-mu);background:transparent;border:0;transition:color .2s,background .2s}
+#eq .eq-raz-l:hover{color:#fff;background:rgba(255,255,255,.06)}
+#eq .eq-raz-l svg{width:13px;height:13px}
 
 /* ── L'avis du jour : la carte du verdict, trois colonnes à filets ── */
 .eq-avis2{position:relative;border-radius:24px;padding:18px 22px 20px;display:grid;gap:14px}
@@ -1144,16 +1166,16 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 
 /* ── Écrans moyens ── */
 @media (max-width:1320px){
-  .eq-haut{grid-template-columns:236px minmax(0,1fr) minmax(270px,310px);column-gap:24px}
-  .eq-roue{width:236px;height:236px}
-  .eq-r-c b{font-size:48px}
+  .eq-haut{grid-template-columns:260px minmax(0,1fr);column-gap:30px}
+  .eq-roue{width:260px;height:260px}
+  .eq-r-c b{font-size:40px}
   .eq-grille>:is(.t-retracement,.t-volatilite,.t-carnet,.t-position){grid-column:span 6}
   .eq-grille>.t-jour{grid-column:span 4}
   .eq-grille>.t-macro{grid-column:span 8}
 }
 @media (max-width:1180px){
-  .eq-haut{grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:'roue tete' 'roue corps' 'cote cote'}
-  .eq-roue{width:220px;height:220px}
+  .eq-haut{grid-template-columns:240px minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:'roue tete' 'roue corps' 'cote cote'}
+  .eq-roue{width:240px;height:240px}
   .eq-h-cote{flex-direction:row;align-items:flex-end;gap:14px}
   .eq-h-cote .eq-rep{flex:1 1 auto;min-width:0}
   .eq-h-cote .eq-poser{flex:0 0 300px}
@@ -1180,9 +1202,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-haut{grid-template-columns:184px minmax(0,1fr);grid-template-areas:'roue tete' 'corps corps' 'cote cote';padding:20px 18px;border-radius:24px;column-gap:18px;row-gap:16px}
   .eq-h-roue{align-self:center}
   .eq-roue{width:184px;height:184px}
-  .eq-r-c b{font-size:40px}
-  .eq-r-c b i{font-size:14px}
-  .eq-fl{display:none}
+  .eq-r-c b{font-size:34px}
+  .eq-r-c b i{font-size:13px}
   .eq-h-cote{flex-direction:column;align-items:stretch}
   .eq-h-cote .eq-poser{flex:none}
   .eq-grille>:is(.t-jour,.t-macro){grid-column:span 12}
@@ -1226,6 +1247,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-marque small{display:none}
   .eq-marque b{font-size:15px}
   .eq-logo{width:34px;height:34px;border-radius:10px}
+  .eq-sceau{width:34px;height:34px}
+  .eq-top .eq-marque{gap:10px}
   #eq .eq-rail button span{display:none}
   #eq .eq-rail button{padding:0 11px}
   .eq-act{gap:6px}
@@ -1234,7 +1257,26 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-roue{width:124px;height:124px}
   .eq-r-c b{font-size:28px}
   .eq-r-c b i{font-size:11px;margin-left:1px}
-  .eq-r-c span,.eq-seg-i{display:none}
+  .eq-r-c span,.eq-an-i{display:none}
+  /* Les familles au téléphone : l'icône plus petite, et leurs paramètres en liste groupée d'iOS sur toute la largeur
+     (une ligne par paramètre : son icône, son nom, son niveau à droite, ce qu'il coûte), plus de pastilles en vrac. */
+  .eq-lf{grid-template-columns:30px minmax(0,1fr);gap:10px}
+  .eq-lf-i{width:30px;height:30px}
+  .eq-lf-i svg{width:16px;height:16px}
+  .eq-lf-t em{font-size:21px}
+  .eq-lf-d{font-size:13px}
+  .eq-lf-c{grid-template-columns:minmax(0,1fr)}
+  .eq-lf-p{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:8px 0 0 -40px;border-radius:14px;overflow:hidden;background:#1C1C1E}
+  #eq .eq-lf-p>.eq-pp{position:relative;display:flex;width:100%;max-width:none;height:auto;min-height:46px;padding:6px 14px 6px 12px;gap:11px;border-radius:0;background:transparent;font-size:14px}
+  #eq .eq-lf-p .eq-pp-s{display:none}
+  #eq .eq-lf-p>.eq-pp+.eq-pp::before{content:'';position:absolute;left:46px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
+  #eq .eq-lf-p>button.eq-pp:hover,#eq .eq-lf-p>button.eq-pp:active{background:rgba(118,118,128,.16)}
+  #eq .eq-lf-p>.eq-pp>.eq-pp-i{width:24px;height:24px}
+  #eq .eq-lf-p>.eq-pp>.eq-pp-i svg{width:13px;height:13px}
+  #eq .eq-lf-p>.eq-pp>b{flex:0 0 auto}
+  #eq .eq-lf-p>.eq-pp>span:not(.eq-pp-i){flex:1 1 0;min-width:0;margin-left:auto;text-align:right;white-space:normal;overflow:visible;text-wrap:balance;line-height:1.25}
+  #eq .eq-lf-p>.eq-pp>em{flex:0 0 auto;min-width:22px;text-align:right}
+  .eq-lf-leg{gap:6px 12px}
   .eq-titre{font-size:30px}
   .eq-phrase{font-size:13px}
   .eq-sur{font-size:12px}
@@ -1296,7 +1338,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-cc-t{padding-right:20px}
   .eq-amp-t small{font-size:11px}
   .eq-logo{display:none}
-  .eq-marque b{font-size:14.5px}
+  .eq-marque b{font-size:14px}
+  .eq-sceau{width:32px;height:32px}
   .eq-mx{gap:6px}
   .eq-mxc{gap:7px;padding:8px}
   .eq-mxc-i{width:22px;height:22px;border-radius:7px}
@@ -1306,6 +1349,17 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-roue{width:112px;height:112px}
   .eq-r-c b{font-size:25px}
   .eq-titre{font-size:27px}
+}
+/* Les petits téléphones : chaque paramètre sur deux lignes (son nom, puis son niveau en gris dessous, ce qu'il coûte à
+   droite), comme une cellule « sous-titre » d'iOS — le nom n'est plus coupé, le niveau ne se plie plus en deux. */
+@media (max-width:380px){
+  #eq .eq-lf-p>.eq-pp{display:grid;grid-template-columns:24px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:11px;row-gap:1px;align-items:center;padding:7px 14px 7px 12px}
+  #eq .eq-lf-p>.eq-pp>.eq-pp-i{grid-column:1;grid-row:1/3}
+  #eq .eq-lf-p>.eq-pp{text-align:left}
+  #eq .eq-lf-p>.eq-pp>b{grid-column:2;grid-row:1;justify-self:start;white-space:normal;overflow:visible}
+  #eq .eq-lf-p>.eq-pp>span:not(.eq-pp-i){grid-column:2;grid-row:2;justify-self:start;margin:0;text-align:left;font-size:12.5px}
+  #eq .eq-lf-p>.eq-pp>em{grid-column:3;grid-row:1/3}
+  #eq .eq-lf-p>.eq-pp+.eq-pp::before{left:47px}
 }
 /* Au doigt (et sur téléphone) : des cibles d'au moins 40 px. */
 @media (max-width:560px),(pointer:coarse){
@@ -1321,7 +1375,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   #eq .eq-pp{height:40px}
   .eq-pese-l>em{min-height:22px}
   #eq .eq-chip{height:40px}
-  #eq .eq-lien,#eq .eq-info,#eq .eq-av-plus,#eq .eq-rep-plus,#eq .eq-cp-plusl{height:40px}
+  #eq .eq-lien,#eq .eq-info,#eq .eq-av-plus,#eq .eq-rep-plus,#eq .eq-cp-plusl,#eq .eq-raz-l{height:40px}
   #eq .eq-det-b,#eq .eq-note-b{height:40px;padding:0 13px}
   #eq .eq-badge{height:28px}
   #eq .eq-badge.ic{width:28px}

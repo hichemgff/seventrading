@@ -2156,7 +2156,9 @@ function eqDefautHTML(m){
 function eqBarreHTML(mob){
   var now=eqParts(Date.now(),'Europe/Paris');
   return '<header class="eq-top">'
-    +'<div class="eq-marque"><span class="eq-logo">'+eqIco('equation')+'</span><div><b>Équation du risque</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
+    // Le taureau de Minotor, comme dans la barre du Mode Trading (remarque de l'utilisateur, 15 octobre 2026 : « pourquoi dans la
+    // page équation du risque le logo disparaît », puis « fais comme ce que t'as fait sur Mode Trading »).
+    +'<div class="eq-marque"><svg class="eq-sceau" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg><div><b>Équation du risque</b><small>Avant la séance · Paris '+(now.h<10?'0':'')+now.h+':'+(now.mi<10?'0':'')+now.mi+'</small></div></div>'
     +(mob?'':eqJourHTML())
     +'<div class="eq-act">'+(mob?'':eqDefautHTML())
       +'<button type="button" class="eq-pil eq-strat-b'+(EQ.cfg?' on':'')+'" onclick="eqStratOuvrir()" aria-haspopup="dialog" aria-label="Ta stratégie : tes réponses, et ce qu’elles règlent" data-tip="Ta stratégie : marché, amplitude, heures, arbre, annonces">'+eqIco('reglage')+'<span>Ta stratégie</span></button>'
@@ -2194,7 +2196,7 @@ function eqNavHTML(){
   });
   h+=pil('eq-hist-s','hist','',eqIco('histo')+'<span>Historique</span>','Tes équations passées');
   return '<nav class="eq-nav" aria-label="Les sections de l’équation"><div class="eq-nav-r" onscroll="eqRailOmbres(this)">'+h+'</div>'
-    +'<div class="eq-nav-d'+(bas?' on':'')+'" aria-hidden="'+(!bas)+'"><button type="button" class="eq-nav-go" onclick="eqPoser()" tabindex="'+(bas?0:-1)+'">'+eqIco('ok')+'<span>'+(f.posee?'Poser à nouveau':'Poser l’équation')+'</span></button></div></nav>';
+    +(f.posee?'':'<div class="eq-nav-d'+(bas?' on':'')+'" aria-hidden="'+(!bas)+'"><button type="button" class="eq-nav-go" onclick="eqPoser()" tabindex="'+(bas?0:-1)+'">'+eqIco('ok')+'<span>Poser l’équation</span></button></div>')+'</nav>';
 }
 function eqSection(id){
   var el=document.getElementById('eq'),s=document.getElementById(id);if(!el||!s)return;
@@ -2250,41 +2252,84 @@ function eqDefile(){
    avec son icône (celle de sa tuile) ; dynamique et matelas en blanc, au cadenas (non négociables) ; la branche,
    un conseil, en blanc aussi, avec son icône, à sa place dans « Tes comptes ». Autour,
    un fin anneau découpé par famille, à sa couleur, et son nom : un clic mène à la section. Dedans, le score. */
+/* ── Les anneaux (choix de l'utilisateur, 15 octobre 2026, au troisième tour de la planche : l'ancienne roue « ne ressemble
+   pas à notre style Apple » et « on n'y comprend rien » ; puis « l'option 1 me paraît plus compréhensible ») : comme les
+   anneaux d'Activité, un anneau par famille notée — dehors le marché, au milieu le moment, dedans tes comptes —, rempli de
+   ses points et à la couleur de son état : vert, tout est pour toi ; ambre, il lui manque des points ; rouge, elle est
+   surtout contre toi (moins de la moitié de ses points) ; gris, rien n'est réglé. Les couleurs des familles ne disaient
+   que « quelle famille » : un stop ressemblait à un feu vert. Au départ de chaque anneau, le symbole de sa famille ; au
+   centre, le score et le feu. Les lignes à côté (eqFamLignesHTML) disent quel paramètre pèse. Les paramètres hors de la
+   note (la branche, la tendance au carnet, la dynamique et le matelas) ne sont pas dans les anneaux. ── */
+var EQ_AN={v:['#30D158','#123F1F'],a:['#F5A524','#4A3412'],r:['#FF453A','#4A1815'],x:['#8E8E93','#2C2C2E']};
+// Les familles notées de la fiche (une fiche d'avant peut en noter quatre), chacune avec ses paramètres notés.
+function eqAnFams(f){
+  var notes=eqNotes(f||EQ.f);
+  return EQ_FAM.map(function(F){return {F:F,ids:F.ids.filter(function(id){return notes.indexOf(id)>=0})}}).filter(function(x){return x.ids.length});
+}
+function eqAnPts(ids){var s=0,m=0,reg=0;ids.forEach(function(id){var n=eqEtat(id).niv;m+=2;if(n!=null){s+=n;reg+=2}});return {s:s,m:m,reg:reg}}
+function eqAnEtat(P){if(!P.reg)return 'x';var q=P.s/P.reg;return q>=1?'v':q>=.5?'a':'r'}
+function eqAnOu(i,n){return i===0?'dehors':i===n-1?'dedans':n===3?'au milieu':(i+1)+'ᵉ anneau'}
 function eqRoueHTML(S){
-  var c=150,r=104,ep=28,segs='',anneau='',defs='',noms='';
-  // Un segment = une petite carte certificat : un secteur à fond sombre, une lueur au bord extérieur et un liseré net.
-  var R1=r+ep/2, R2=r-ep/2;
-  var secteur=function(a0,a1){var A=pt(a0,R1),B=pt(a1,R1),C2=pt(a1,R2),D=pt(a0,R2);
-    return 'M'+f2(A[0])+' '+f2(A[1])+' A'+R1+' '+R1+' 0 0 1 '+f2(B[0])+' '+f2(B[1])+' L'+f2(C2[0])+' '+f2(C2[1])+' A'+R2+' '+R2+' 0 0 0 '+f2(D[0])+' '+f2(D[1])+' Z'};
-  var lueur=function(id,rgb,a){return '<radialGradient id="'+id+'" gradientUnits="userSpaceOnUse" cx="150" cy="150" r="'+R1+'"><stop offset="'+(R2/R1).toFixed(3)+'" stop-color="rgb('+rgb+')" stop-opacity=".05"/><stop offset="1" stop-color="rgb('+rgb+')" stop-opacity="'+a+'"/></radialGradient>'};
-  defs+=lueur('eq-cg-v','48,209,88',.2)+lueur('eq-cg-a','245,165,36',.22)+lueur('eq-cg-r','255,69,58',.24);
-  var pt=function(a,rr){var t=(a-90)*Math.PI/180;return [c+rr*Math.cos(t),c+rr*Math.sin(t)]},f2=function(x){return x.toFixed(2)};
-  var arc=function(a0,a1,rr,rev){var A=pt(rev?a1:a0,rr),B=pt(rev?a0:a1,rr);
-    return 'M'+f2(A[0])+' '+f2(A[1])+' A'+rr+' '+rr+' 0 '+(Math.abs(a1-a0)>180?1:0)+' '+(rev?0:1)+' '+f2(B[0])+' '+f2(B[1])};
-  EQ_ORDRE.forEach(function(id,i){
-    var p=eqP(id),e=eqEtat(id),F=eqFam(id),M=EQ_META[id]||{},lock=e.lock,m=pt(i*30+15,r);
-    var cls=lock?'lock':e.conseil?'conseil'+(e.indic?' indic':''):e.niv==null?'vide':'n'+e.niv;
-    var tip=p.name+' · '+F.nom.toLowerCase()+' : '+(lock?'non négociable, à chaque entrée':e.conseil?(e.indic?'une indication, non notée':'un conseil, non noté')+(e.auto&&e.auto.val?' — '+eqMin1(e.auto.val):''):e.niv==null?'à régler':p.opts[e.niv]);
-    segs+='<g class="eq-seg '+cls+(e.estAuto?' auto':'')+' f-'+F.id+'" style="--i:'+i+'" data-tip="'+eqE(tip)+'" onclick="eqVers(\''+id+'\')">'
-      +'<path d="'+secteur(i*30+2.2,i*30+27.8)+'"/>'
-      +'<g class="eq-seg-i" transform="translate('+f2(m[0]-6.6)+' '+f2(m[1]-6.6)+') scale(.55)">'+(EQ_ICO[lock?'cadenas':(M.i||'cible')]||'')+'</g></g>';
+  var c=150,FS=eqAnFams(EQ.f),ep=FS.length>3?21:26,gap=4,R0=c-ep/2-4,svg='',lib=[];
+  FS.forEach(function(x,i){
+    var F=x.F,r=R0-i*(ep+gap),C=2*Math.PI*r,P=eqAnPts(x.ids),e=eqAnEtat(P),col=EQ_AN[e],v=P.m?P.s/P.m:0,ar=P.m-P.reg;
+    var dit=F.nom+' ('+eqAnOu(i,FS.length)+') : '+eqPlur(P.s,'point')+' sur '+P.m+(ar?', '+eqPlur(ar/2,'paramètre')+' à régler':'');
+    lib.push(dit);
+    svg+='<g class="eq-an f-'+F.id+' e-'+e+'" data-fam="'+F.id+'" data-tip="'+eqE(dit)+'" onclick="eqSection(\'eq-f-'+F.id+'\')" style="--k:'+i+'">'
+      +'<circle class="eq-an-p" cx="'+c+'" cy="'+c+'" r="'+r.toFixed(1)+'" stroke="'+col[1]+'" stroke-width="'+ep+'"/>'
+      +(v>0?'<circle class="eq-an-a" cx="'+c+'" cy="'+c+'" r="'+r.toFixed(1)+'" stroke="'+col[0]+'" stroke-width="'+ep+'" transform="rotate(-90 '+c+' '+c+')" style="--len:'+C.toFixed(1)+';stroke-dasharray:'+(v>=1?C+1:C*v).toFixed(1)+' '+(C+20).toFixed(1)+'"/>':'')
+      +'<circle class="eq-an-t" cx="'+c+'" cy="'+(c-r).toFixed(1)+'" r="'+(ep/2).toFixed(1)+'" fill="'+col[0]+'"/>'
+      +'<g class="eq-an-i" transform="translate('+(c-ep*.32).toFixed(2)+' '+(c-r-ep*.32).toFixed(2)+') scale('+(ep*.64/24).toFixed(3)+')">'+(EQ_ICO[F.i]||'')+'</g>'
+      +'</g>';
   });
-  var d=0;
-  EQ_FAM.forEach(function(F){
-    var n=F.ids.length,a0=d*30+3,a1=(d+n)*30-3,mid=(a0+a1)/2,rev=mid>100&&mid<260;
-    anneau+='<path class="eq-fa f-'+F.id+'" d="'+arc(a0,a1,131)+'" pathLength="100" style="--eq-c:'+F.c+'" data-tip="'+eqE(F.nom+' : '+F.ids.map(function(x){return eqP(x).name}).join(', '))+'" onclick="eqSection(\'eq-f-'+F.id+'\')"/>';
-    defs+='<path id="eq-fp-'+F.id+'" d="'+arc(a0,a1,143,rev)+'"/>';
-    noms+='<text class="eq-fl f-'+F.id+'" style="--eq-c:'+F.c+'"><textPath href="#eq-fp-'+F.id+'" startOffset="50%">'+eqE(F.court)+'</textPath></text>';
-    d+=n;
-  });
-  var R0=80,C=2*Math.PI*R0,v=S.max?S.s/S.max*C:0,cl=S.feu||'vide';
-  return '<div class="eq-roue '+cl+'"><svg viewBox="0 0 300 300" role="img" aria-label="La roue des douze paramètres, par famille">'
-      +'<defs>'+defs+'</defs>'
-      +'<circle class="eq-r-fond" cx="150" cy="150" r="'+R0+'" fill="none" stroke-width="4"/>'
-      +(v>.5?'<circle class="eq-r-arc" cx="150" cy="150" r="'+R0+'" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="'+v.toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 150 150)"/>':'')
-      +segs+'<g class="eq-fam-r">'+anneau+'</g><g class="eq-fls" aria-hidden="true">'+noms+'</g></svg>'
-    +'<div class="eq-r-c">'+(S.complet?'<b>'+S.aff+'<i>/'+S.affMax+'</i></b><span>'+EQ_FEUX[S.feu].nom+'</span>'
+  var fe=S.feu?{vert:'v',prudence:'a',stop:'r'}[S.feu]:'';
+  return '<div class="eq-roue '+(S.feu||'vide')+'"><svg viewBox="0 0 300 300" role="img" aria-label="'+eqE('Les anneaux de tes familles : '+lib.join(' · '))+'">'+svg+'</svg>'
+    +'<div class="eq-r-c">'+(S.complet?'<b class="e-'+fe+'">'+S.aff+'<i>/'+S.affMax+'</i></b><span class="e-'+fe+'">'+EQ_FEUX[S.feu].nom+'</span>'
       :'<b'+(S.nb?'':' class="vide"')+'>'+S.nb+'<i>/'+S.n+'</i></b><span>réglés</span>')+'</div></div>';
+}
+/* Les familles en lignes, à côté des anneaux : le symbole, le nom et sa place, les points en grand à la couleur de l'état,
+   ce qu'il lui manque en une phrase, puis chaque paramètre en pastille (le rond à la couleur de son niveau, « −1 », « −2 ») ;
+   un clic mène à sa tuile. Les paramètres hors de la note y sont, en gris (un conseil, une indication) ; « À chaque
+   entrée », non notée, a sa ligne. Survoler une famille éclaire son anneau. */
+function eqFamLignesHTML(S){
+  var FS=eqAnFams(EQ.f),notes=eqNotes(EQ.f),NIV=['contre toi','à surveiller','pour toi'];
+  var pas=function(id,F){
+    var p=eqP(id),e=eqEtat(id),M=EQ_META[id]||{},n=e.niv,cl,mot,pts='',dit;
+    if(notes.indexOf(id)>=0){cl=n==null?'x':n===2?'v':n===1?'a':'r';mot=n==null?'à régler':(id==='macro'&&e.auto&&e.auto.court&&n===0?e.auto.court:p.opts[n]);
+      if(n!=null&&n<2)pts='<em class="e-'+cl+'">−'+(2-n)+'</em>';
+      dit=p.name+' : '+(n==null?'à régler':mot+' — '+NIV[n]+', '+eqPlur(n,'point')+' sur 2')}
+    else if(e.lock){cl='h';mot=EQ_LOCK_TXT[id]?EQ_LOCK_TXT[id].exige.toLowerCase():'exigé à chaque entrée';dit=p.name+' : '+mot+', hors de la note'}
+    else{cl='h';var av=e.auto&&e.auto.val!=null?eqMin1(e.auto.val):e.val!=null?eqMin1(e.val):'';mot=(av?av+' · ':'')+(e.indic?'une indication':'un conseil');dit=p.name+' : '+mot+', hors de la note'}
+    // Hors de la note, la fin de la valeur (« · un conseil », « à chaque entrée ») est une précision : au téléphone, la liste
+    // la laisse (la légende dit « hors de la note ») ; la bulle et le libellé lu la gardent.
+    var motH=eqE(mot),cp=cl==='h'?mot.search(/ · | à chaque entrée$/):-1;
+    if(cp>0)motH=eqE(mot.slice(0,cp))+'<small class="eq-pp-s">'+eqE(mot.slice(cp))+'</small>';
+    return '<button type="button" class="eq-pp e-'+cl+'" style="--eq-c:'+F.c+'" data-id="'+id+'" onclick="eqVers(this.dataset.id)" aria-label="'+eqE(dit)+'" data-tip="'+eqE(dit)+'">'
+      +'<span class="eq-pp-i">'+eqIco(e.lock?'cadenas':(M.i||'cible'))+'</span><b>'+eqE(p.name)+'</b><span>'+motH+'</span>'+pts+'</button>'};
+  var L=EQ_FAM.map(function(F){
+    var x=FS.filter(function(y){return y.F.id===F.id})[0], i=x?FS.indexOf(x):-1, ids=F.ids;
+    var tete='<span class="eq-lf-i" style="--eq-c:'+F.c+'">'+eqIco(F.i)+'</span>', corps;
+    if(x){
+      var P=eqAnPts(x.ids),e=eqAnEtat(P),perdu=P.reg-P.s,ar=(P.m-P.reg)/2;
+      var faibles=x.ids.filter(function(id){var n=eqEtat(id).niv;return n!=null&&n<2});
+      var ph=!P.reg?'À régler.':!perdu?'Tout est pour toi.':'Il manque <b>'+eqPlur(perdu,'point')+'</b> : '+faibles.map(function(id){var n=eqEtat(id).niv;return eqE(eqP(id).name.toLowerCase()+' '+eqP(id).opts[n].toLowerCase())}).join(', ')+'.';
+      if(P.reg&&ar)ph+=' '+eqPlur(ar,'paramètre')+' à régler.';
+      corps='<div class="eq-lf-t"><button type="button" class="eq-lf-n" onclick="eqSection(\'eq-f-'+F.id+'\')"><b>'+eqE(F.nom)+'</b><small>'+eqAnOu(i,FS.length)+'</small></button>'
+        +'<em class="e-'+e+'">'+P.s+'/'+P.m+'<small>POINTS</small></em></div><p class="eq-lf-d">'+ph+'</p>';
+    }else{
+      corps='<div class="eq-lf-t"><button type="button" class="eq-lf-n" onclick="eqSection(\'eq-f-'+F.id+'\')"><b>'+eqE(F.nom)+'</b><small>hors de la note</small></button></div>'
+        +'<p class="eq-lf-d">'+eqE(F.id==='entree'?'Pas de dynamique, pas de matelas : pas d’entrée.':eqFamDit(F))+'</p>';
+    }
+    return '<div class="eq-lf f-'+F.id+(x?'':' hors')+'" data-fam="'+F.id+'">'+tete+'<div class="eq-lf-c">'+corps+'<div class="eq-lf-p">'+ids.map(function(id){return pas(id,F)}).join('')+'</div></div></div>';
+  });
+  return '<div class="eq-lfs">'+L.join('')+'</div>';
+}
+// La légende des couleurs, puis « Régler pas à pas » (tant que des paramètres attendent) : une seule ligne sous les familles.
+function eqFamLegendeHTML(S){
+  var notes=eqNotes(EQ.f),hors=EQ_ORDRE.some(function(id){return notes.indexOf(id)<0});
+  return '<p class="eq-lf-leg"><span><i class="e-v"></i>pour toi · 2 points</span><span><i class="e-a"></i>à surveiller · 1 point</span><span><i class="e-r"></i>contre toi · 0 point</span>'
+    +(hors?'<span><i class="e-h"></i>hors de la note</span>':'')+'</p>'
+    +(S.complet?'':'<button type="button" class="eq-pp go" onclick="eqMode(\'pas\')">'+eqIco('pas')+'Régler pas à pas</button>');
 }
 
 /* ── Le haut : la roue, la lecture (le feu en grand, la taille, les trois feux, ce qui pèse), puis le
@@ -2304,7 +2349,6 @@ function eqHautHTML(){
       +'Dynamique et matelas ne se notent pas : sans eux, pas d’entrée. La branche non plus : c’est un conseil, compte par compte — la branche à attendre aujourd’hui. '
       +(S.n===9?'':'Ni la tendance au carnet : une indication sur le marché, rien de plus. ')
       +eqPlur(St.feuRV,'paramètre')+' au rouge empêchent le feu vert, '+St.feuRS+' font le stop.';
-  var posee=f.posee?'Posée à '+eqHM(f.posee)+(f.poseeDsc?' · Discipline cochée':''):'';
   var sur=(k===auj?'Ton équation du jour':k>auj?'Ton équation de '+(k===eqDecale(auj,1)?'demain':'ce '+eqDate(k,{weekday:'long'})):'L’équation du '+eqDate(k,{weekday:'long',day:'numeric',month:'long'}))
     +(S.v1?' · écrite avant la refonte (sur 24)':'');
   // « Comment c'est noté » : l'échelle des trois feux, le décompte et la règle, repliés sous un seul bouton (simplifier la
@@ -2320,34 +2364,18 @@ function eqHautHTML(){
     +'<div class="eq-h-tete"><div class="eq-sur">'+eqIco('equation')+'<span>'+eqE(sur)+'</span></div>'
       +'<h1 class="eq-titre" data-f="h-haut" tabindex="-1">'+eqE(titre)+'</h1><p class="eq-phrase">'+phrase+'</p></div>'
     +'<div class="eq-h-corps">'
-      +eqPeseHTML(S)
+      +eqFamLignesHTML(S)
       +(S.retenu?'<p class="eq-retenu">'+eqIco('alerte')+'<span>La journée seule (sans ton clip'+(S.n===10?' ni ta branche':'')+') est '+(S.feu==='stop'?'au stop':'en prudence')+' : le feu ne peut pas être plus clément, même avec une petite taille.</span></p>':'')
-      +'<div class="eq-h-info"><button type="button" class="eq-info" data-f="h-info" aria-expanded="'+rOuv+'" aria-controls="eq-regle" onclick="eqRegleBascule()">'+eqIco('info')+'<span>Comment c’est noté</span>'+eqIco('chevron')+'</button>'+regleH+'</div>'
+      +'<div class="eq-h-info"><div class="eq-h-info-l">'+eqFamLegendeHTML(S)+'<button type="button" class="eq-info" data-f="h-info" aria-expanded="'+rOuv+'" aria-controls="eq-regle" onclick="eqRegleBascule()">'+eqIco('info')+'<span>Comment c’est noté</span>'+eqIco('chevron')+'</button></div>'+regleH+'</div>'
     +'</div>'
     +'<div class="eq-h-cote">'+eqReportHTML()
-      +'<div class="eq-poser"><button type="button" class="eq-go" onclick="eqPoser()">'+eqIco('ok')+'<span>'+(f.posee?'Poser à nouveau':'Poser l’équation')+'</span></button>'
-        +'<p class="eq-poser-t">'+(posee?'<b>'+eqIco('ok')+eqE(posee)+'</b>':eqE(f.accs.length?'Elle ira sur '+eqPlur(f.accs.length,'compte')+' et dans ta Discipline.':'Choisis tes comptes : elle ira sur leur séance du jour.'))+'</p></div>'
+      +(f.posee?eqPoseeHTML()
+        :'<div class="eq-poser"><button type="button" class="eq-go" onclick="eqPoser()">'+eqIco('ok')+'<span>Poser l’équation</span></button>'
+        +'<p class="eq-poser-t">'+eqE(f.accs.length?'Elle ira sur '+eqPlur(f.accs.length,'compte')+' et dans ta Discipline.':'Choisis tes comptes : elle ira sur leur séance du jour.')+'</p>'
+        // Déjà commencée (une fiche touchée) : repartir de zéro avant même de la poser.
+        +(f._neuf?'':'<button type="button" class="eq-raz-l" data-f="raz-l" onclick="eqRepartir()">'+eqIco('retablir')+'<span>Repartir de zéro</span></button>')+'</div>')
     +'</div>'
   +'</section>';
-}
-// Ce qui pèse : les paramètres au rouge et en ambre, en pastilles marquées de la couleur de leur famille
-// (un clic mène à la tuile) ; ce qui reste à régler.
-function eqPeseHTML(S){
-  var notes=eqNotes(EQ.f),ids=EQ_ORDRE.filter(function(id){return notes.indexOf(id)>=0});
-  var pas=function(id,c){var p=eqP(id),e=eqEtat(id),F=eqFam(id),M=EQ_META[id]||{},v=c==='v'?'':id==='macro'&&e.auto&&e.auto.court&&e.niv===0?e.auto.court:p.opts[e.niv];
-    return '<button type="button" class="eq-pp '+c+'" style="--eq-c:'+F.c+'" data-id="'+id+'" onclick="eqVers(this.dataset.id)" aria-label="'+eqE(p.name+' ('+F.nom.toLowerCase()+')'+(v?' : '+v:' : à régler'))+'">'
-      +'<span class="eq-pp-i">'+eqIco(M.i||'cible')+'</span><b>'+eqE(p.name)+'</b>'+(v?'<span>'+eqE(v)+'</span>':'')+'</button>'};
-  var R=ids.filter(function(id){return eqEtat(id).niv===0}).map(function(id){return pas(id,'r')});
-  var Am=ids.filter(function(id){return eqEtat(id).niv===1}).map(function(id){return pas(id,'a')});
-  var V=ids.filter(function(id){return eqEtat(id).niv==null});
-  var l=[];
-  if(R.length)l.push('<div class="eq-pese-l r"><em>Contre toi</em><div>'+R.join('')+'</div></div>');
-  if(Am.length)l.push('<div class="eq-pese-l a"><em>À surveiller</em><div>'+Am.join('')+'</div></div>');
-  if(V.length)l.push('<div class="eq-pese-l v"><em>À régler</em><div>'+V.slice(0,6).map(function(id){return pas(id,'v')}).join('')
-    +(V.length>6?'<span class="eq-pp-plus">+ '+(V.length-6)+'</span>':'')
-    +'<button type="button" class="eq-pp go" onclick="eqMode(\'pas\')">'+eqIco('pas')+'Pas à pas</button></div></div>');
-  if(!l.length&&S.complet)l.push('<div class="eq-pese-l ok"><em>Contre toi</em><div><span class="eq-pp ok">'+eqIco('ok')+'Rien au rouge, rien en ambre</span></div></div>');
-  return l.length?'<div class="eq-pese">'+l.join('')+'</div>':'';
 }
 function eqReportHTML(){
   var f=EQ.f,d=getUserData()||{},A=d.accounts||{},act=eqActifs(),v2=!eqAncienne(f);
@@ -2367,8 +2395,10 @@ function eqReportHTML(){
     return '<div class="eq-rep-ph"><div class="eq-rep-pt"><span class="eq-ph '+p+'">'+({challenge:'Challenges',funded:'Financés',live:'Live'}[p])+'</span>'
       +(par[p].length>1?'<button type="button" class="eq-lien" onclick="eqPhaseTout(\''+p+'\')">'+(tous?'Aucun':'Tous')+'</button>':'')+'</div>'
       +'<div class="eq-chips">'+par[p].map(chip).join('')+'</div></div>'}).join('');
-  var bascule=long?'<button type="button" class="eq-rep-plus'+(ouvert?' on':'')+'" aria-expanded="'+ouvert+'" onclick="eqRepBascule()">'+eqIco(ouvert?'moins':'plus')
-    +(ouvert?'Replier la liste':vises.length?'Changer de comptes':'Choisir parmi tes '+act.length+' comptes actifs')+'</button>':'';
+  // (Le libellé tient dans la colonne des anneaux : « Choisir mes comptes », le nombre de comptes actifs dans la bulle.)
+  var bascule=long?'<button type="button" class="eq-rep-plus'+(ouvert?' on':'')+'" aria-expanded="'+ouvert+'" onclick="eqRepBascule()"'
+    +(ouvert||vises.length?'':' data-tip="'+eqE(eqPlur(act.length,'compte actif','comptes actifs'))+'"')+'>'+eqIco(ouvert?'moins':'plus')
+    +(ouvert?'Replier la liste':vises.length?'Changer de comptes':'Choisir mes comptes')+'</button>':'';
   return '<div class="eq-rep'+(long?' long':'')+(ouvert?' ouvert':'')+'">'+tete
     +(ouvert?groupes+liste:(vises.length?'<div class="eq-chips">'+vises.map(chip).join('')+'</div>':'')+groupes)
     +bascule+'</div>';
@@ -3424,6 +3454,68 @@ function eqPoser(){
   var S=eqScore();
   eqRendre();
   eqToast((S.feu?EQ_FEUX[S.feu].nom+' · ':'')+'Équation posée'+(n?' · reportée sur '+eqPlur(n,'compte'):'')+(c?' · Discipline cochée':''));
+}
+/* Une équation posée : son état, et « Repartir de zéro » (remarque de l'utilisateur, 15 octobre 2026 : « quand j'appuie sur
+   le bouton poser à nouveau il se passe rien, je peux pas repartir de zéro »). Tout réglage s'enregistre et se reporte sur
+   les comptes visés à l'instant (eqToucher → eqEcrire → eqReporter) : « Poser à nouveau » réécrivait la même chose. */
+function eqPoseeHTML(){
+  var f=EQ.f,n=(f.accs||[]).length;
+  return '<div class="eq-poser fait"><div class="eq-posee" role="status"><span class="eq-posee-i">'+eqIco('ok')+'</span><span><b>Équation posée à '+eqHM(f.posee)+'</b>'
+      +'<small>'+eqE((n?'Reportée sur '+eqPlur(n,'compte'):'Gardée pour la journée')+(f.poseeDsc?' · Discipline cochée':'')+'. Tes changements s’enregistrent d’eux-mêmes.')+'</small></span></div>'
+    +'<button type="button" class="eq-raz" data-f="raz" onclick="eqRepartir()">'+eqIco('retablir')+'<span>Repartir de zéro</span></button></div>';
+}
+// Ce que la fiche avait reporté sur la séance d'un compte s'efface (seulement s'il n'a pas été changé sur la séance) ; une
+// séance que le report avait créée et qui ne porte plus rien s'efface aussi.
+function eqDereporter(f,k,d){
+  var ids=RISK_PARAMS.map(function(p){return p.id}).concat(['avis']),v2=!eqAncienne(f);
+  (f.accs||[]).forEach(function(nom){
+    var acc=d.accounts&&d.accounts[nom],ph=acc&&(acc.phase||'challenge'),pd=acc&&acc[ph];
+    if(!pd||!Array.isArray(pd.days))return;
+    var i=pd.days.findIndex(function(x){return String(x&&x.date||'').slice(0,10)===k}),j=pd.days[i];if(!j||!j.risk)return;
+    ids.forEach(function(id){
+      var t=v2&&f===EQ.f&&EQ_CPT.indexOf(id)>=0?eqTexteCompte(id,nom):f.eq[id];
+      if(String(t||'').trim()&&j.risk[id]===t)delete j.risk[id];
+    });
+    if(Object.keys(j.risk).some(function(x){return j.risk[x]}))return;
+    delete j.risk;
+    var tr=pd.tv&&pd.tv.trades,vide=typeof jourVide==='function'&&jourVide(Object.assign({},j,{date:''}))&&!(Number(j.payout)>0)&&!j.payoutCpta&&j.ddReste==null
+      &&!(Array.isArray(tr)&&tr.some(function(x){return x&&x.date===k}));
+    if(vide)pd.days.splice(i,1);
+  });
+}
+// La case « Équation du risque » de la Discipline, cochée en posant, se décoche (le verdict automatique suit).
+function eqDecocherDiscipline(k,accs){
+  if(typeof riskItems!=='function'||typeof riskDay!=='function')return 0;
+  var it=riskItems(k).filter(function(x){return eqNorm(x.label).indexOf('equation du risque')>=0&&(!x.compte||accs.indexOf(x.compte)>=0)});
+  if(!it.length)return 0;
+  var d=riskDay(k);if(!d.checks)return 0;
+  it.forEach(function(x){delete d.checks[x.key]});
+  var tous=riskItems(k),fait=tous.filter(function(x){return d.checks[x.key]}).length;
+  if(d.vAuto&&tous.length&&typeof dscVerdictAuto==='function')d.verdict=dscVerdictAuto(Math.round(fait/tous.length*100));
+  return it.length;
+}
+async function eqRepartir(){
+  var f=EQ.f,k=EQ.k;if(!f||f._neuf||typeof jdConfirmer!=='function')return;
+  var n=(f.accs||[]).length,quand=k===eqAuj()?'du jour':k>eqAuj()?'de '+(k===eqDecale(eqAuj(),1)?'demain':'ce '+eqDate(k,{weekday:'long'})):'du '+eqDate(k,{weekday:'long',day:'numeric',month:'long'});
+  var ok=await jdConfirmer({titre:'Repartir de zéro ?',
+    texte:'L’équation '+quand+' s’efface : tes niveaux, tes notes, tes réglages par compte et l’avis. Elle repart des données du moment, à régler puis à poser.'
+      +(n?' Ce qu’elle avait reporté sur '+(n>1?'tes '+n+' comptes':'ton compte')+' s’efface aussi'+(f.poseeDsc?', et la case « Équation du risque » de ta Discipline se décoche.':'.')
+        :(f.poseeDsc?' La case « Équation du risque » de ta Discipline se décoche.':'')),
+    ok:'Repartir de zéro',annuler:'Annuler',danger:true});
+  if(!ok||!EQ.ouvert||EQ.f!==f||EQ.k!==k)return;
+  clearTimeout(EQ.tNote);
+  var d=eqData();
+  eqDereporter(f,k,d);
+  if(f.posee&&f.poseeDsc)eqDecocherDiscipline(k,f.accs||[]);
+  if(d.rituals[k]===f||d.rituals[k])delete d.rituals[k];
+  saveUserData(d);
+  // Une fiche neuve, comme à la première ouverture du jour ; les comptes visés restent choisis.
+  EQ.sale=false;EQ.f={v:4,eq:{},accs:(f.accs||[]).slice(),n:{},cpt:{},_neuf:true};
+  EQ.vu=null;EQ.avisEd=false;EQ.hAjout=null;EQ.notes={};EQ.nivOuv=null;EQ.pas=0;EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;
+  var el=document.getElementById('eq');if(el)el.scrollTop=0;
+  eqCalculerAutos();eqRendre();
+  var h=document.querySelector('#eq [data-f="h-haut"]');if(h)try{h.focus({preventScroll:true})}catch(_){}
+  eqToast('Équation remise à zéro · règle-la, puis pose-la');
 }
 function eqToast(t){
   var e=document.getElementById('eq-toast');if(!e)return;

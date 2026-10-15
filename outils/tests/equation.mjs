@@ -697,17 +697,22 @@ await p.waitForFunction(()=>document.querySelectorAll('#eq .eq-src.ok').length==
 
 // ══════════ 3. L'écran ══════════
 const s0=await p.evaluate(()=>{const e=document.getElementById('eq');return {on:e.classList.contains('on'),pos:getComputedStyle(e).position,z:+getComputedStyle(e).zIndex,
-  tuiles:document.querySelectorAll('#eq .eq-t').length,lock:document.querySelectorAll('#eq .eq-t.eq-lock').length,segs:document.querySelectorAll('#eq .eq-seg').length,segL:document.querySelectorAll('#eq .eq-seg.lock').length,strokeL:[...new Set([...document.querySelectorAll('#eq .eq-seg.lock')].map(g=>getComputedStyle(g.querySelector('path')).stroke))],
-  segC:[...document.querySelectorAll('#eq .eq-seg.conseil')].map(g=>g.className.baseVal.match(/f-(\w+)/)[1]+':'+getComputedStyle(g.querySelector('path')).stroke+':'+g.getAttribute('data-tip')),tConseil:document.querySelectorAll('#eq .eq-t.conseil').length,
-  tIndic:document.querySelectorAll('#eq .eq-t.indic').length,segI:document.querySelectorAll('#eq .eq-seg.indic').length,
+  tuiles:document.querySelectorAll('#eq .eq-t').length,lock:document.querySelectorAll('#eq .eq-t.eq-lock').length,an:[...document.querySelectorAll('#eq .eq-an[data-fam]')].map(g=>g.dataset.fam).join(','),pp:document.querySelectorAll('#eq .eq-lf .eq-pp[data-id]').length,
+  ppH:[...document.querySelectorAll('#eq .eq-lf .eq-pp.e-h')].map(b=>b.dataset.id+':'+b.getAttribute('aria-label')),tConseil:document.querySelectorAll('#eq .eq-t.conseil').length,
+  tIndic:document.querySelectorAll('#eq .eq-t.indic').length,
+  logo:(()=>{const l=document.querySelector('#eq .eq-top .eq-sceau'),u=l&&l.querySelector('use'),r=l&&l.getBoundingClientRect(),m=document.querySelector('#eq .eq-top .eq-marque b');
+    return {ok:!!u&&u.getAttribute('href')==='#jd-seal'&&r.width>=30&&r.height>=30&&getComputedStyle(l).display!=='none'&&r.left>=0,w:r?Math.round(r.width):0,nom:m&&m.textContent,ancien:!!document.querySelector('#eq .eq-top .eq-logo')}})(),
   ancien:!!document.querySelector('.jdr.on'),scroll:getComputedStyle(document.body).overflow,date:document.querySelector('#eq .eq-date span').textContent,
   srcs:[...document.querySelectorAll('#eq .eq-src')].map(s=>s.className.split(' ')[1]+':'+s.textContent),titles:document.querySelectorAll('#eq [title]').length,
   selects:document.querySelectorAll('#eq select').length,cases:[...document.querySelectorAll('#eq input[type=checkbox]')].length}});
 ok(s0.on&&s0.pos==='fixed'&&s0.z>=2000&&!s0.ancien,'l’écran s’ouvre en plein écran, au-dessus de l’app');
-ok(s0.tuiles===12&&s0.lock===2&&s0.tConseil===2&&s0.tIndic===1&&s0.segs===12&&s0.segL===2&&s0.segI===1,'douze paramètres : 8 tuiles notées, la branche en conseil, la tendance au carnet en indication, 2 verrouillées ; la roue garde ses 12 segments, dont 2 au cadenas');
-ok(s0.segC.length===2&&s0.strokeL.length===1&&s0.segC[1]==='comptes:'+s0.strokeL[0]+":Branche de l'arbre · tes comptes : un conseil, non noté — attends T2 → T4"
-  &&/^marche:/.test(s0.segC[0])&&s0.segC[0].split(':')[1]===s0.strokeL[0]&&/:Tendance au carnet · le marché : une indication, non notée — (haussière|baissière|neutre)$/.test(s0.segC[0]),
-  'la roue : la tendance (le marché) et la branche (tes comptes) en segments neutres (« '+s0.segC.map(x=>x.split(':').slice(2).join(':')).join(' » ; « ')+' »)');
+ok(s0.tuiles===12&&s0.lock===2&&s0.tConseil===2&&s0.tIndic===1&&s0.an==='marche,moment,comptes'&&s0.pp===12&&s0.ppH.length===4,
+  'douze paramètres : 8 tuiles notées, la branche en conseil, la tendance au carnet en indication, 2 verrouillées ; trois anneaux (le marché, le moment, tes comptes : « À chaque entrée » ne se note pas), douze pastilles sous leurs familles, dont 4 hors de la note');
+const ppH=Object.fromEntries(s0.ppH.map(x=>[x.split(':')[0],x.slice(x.indexOf(':')+1)]));
+ok(ppH.branche==="Branche de l'arbre : attends T2 → T4 · un conseil, hors de la note"&&/^Tendance au carnet : (haussière|baissière|neutre) · une indication, hors de la note$/.test(ppH.carnet)
+  &&ppH.dynamique==='Dynamique : exigée à chaque entrée, hors de la note'&&ppH.matelas==='Matelas : exigé à chaque entrée, hors de la note',
+  'hors de la note : la tendance (« '+ppH.carnet+' »), la branche (« '+ppH.branche+' »), dynamique et matelas, en pastilles sombres');
+ok(s0.logo.ok&&s0.logo.nom==='Équation du risque'&&!s0.logo.ancien,'la barre du haut garde le logo : le taureau de Minotor ('+s0.logo.w+' px), puis « '+s0.logo.nom+' », comme dans le Mode Trading');
 ok(/Aujourd’hui/.test(s0.date)&&/mercredi 14 octobre/.test(s0.date),'la journée : '+s0.date);
 ok(s0.scroll==='hidden','la page derrière ne défile plus');
 ok(s0.srcs.filter(x=>/^ok:/.test(x)).length===5&&/Marché/.test(s0.srcs[0]),'cinq sources au vert : '+s0.srcs.join(' | '));
@@ -753,23 +758,33 @@ const etats=await p.evaluate(()=>EQ_NOTES.map(id=>{const t=document.getElementBy
 const ETAT_RGB={0:'255, 69, 58',1:'245, 165, 36',2:'48, 209, 88'};
 ok(etats.every(x=>x.on&&x.txt===x.on&&x.n!=null&&x.n===x.onN),'chaque tuile notée dit son niveau en mot, avec son point d’état, à côté de sa valeur ('+etats.map(x=>x.txt).join(', ')+')');
 ok(etats.every(x=>x.onBord.indexOf(ETAT_RGB[x.n])>=0&&x.etatBord.indexOf(ETAT_RGB[x.n])>=0&&x.onBord!==x.famBord),'le niveau choisi et la pastille d’état sont aux couleurs d’état (rouge, ambre, vert), jamais à celle de la famille');
-// La roue : les segments dans l'ordre des familles, l'anneau fin découpé par famille (à sa couleur), leurs noms.
-const roue=await p.evaluate(()=>({segs:[...document.querySelectorAll('#eq .eq-seg')].map(g=>g.className.baseVal.match(/f-(\w+)/)[1]).join(','),
-  anneau:[...document.querySelectorAll('#eq .eq-fa')].map(a=>getComputedStyle(a).stroke),noms:[...document.querySelectorAll('#eq .eq-fl')].map(t=>t.textContent).join(','),
-  nomsVus:[...document.querySelectorAll('#eq .eq-fl')].filter(t=>getComputedStyle(t).display!=='none').length,
-  niv:[...document.querySelectorAll('#eq .eq-seg:not(.lock):not(.vide):not(.conseil) path:not(.jd-sfp)')].every(x=>/255, 69, 58|245, 165, 36|48, 209, 88/.test(getComputedStyle(x).stroke))}));
-ok(roue.segs==='marche,marche,marche,marche,marche,moment,moment,moment,comptes,comptes,entree,entree'&&roue.anneau.length===4&&roue.anneau.every((c,i)=>c===couleurs.rgb[['marche','moment','comptes','entree'][i]])
-  &&roue.noms==='Marché,Moment,Comptes,Entrée'&&roue.niv,'la roue : segments aux couleurs du niveau, rangés par famille, et l’anneau des familles à leurs couleurs ('+roue.noms+(roue.nomsVus?'':', noms masqués sur un petit écran')+')');
-ok(mobile?roue.nomsVus===0:roue.nomsVus===4,'les noms des familles autour de la roue : '+(mobile?'masqués sur téléphone (roue réduite)':'lisibles'));
-// Ce qui pèse : chaque pastille à la couleur de la famille de son paramètre.
-const pese=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-pp[data-id]')].map(b=>b.dataset.id+':'+getComputedStyle(b).getPropertyValue('--eq-c').trim().toUpperCase()));
-ok(pese.length>=4&&pese.every(x=>{const [id,c]=x.split(':');return c===couleurs.secs.find(s=>s.tuiles.some(t=>t.id===id)).c}),'« Contre toi » et « À surveiller » : chaque pastille à la couleur de sa famille ('+pese.length+')');
+// La roue (« l'option 1 », choix de l'utilisateur, 15 octobre 2026) : un anneau par famille notée, de l'extérieur vers
+// l'intérieur, à la couleur de son état — vert si tout est pour toi, ambre s'il manque des points, rouge sous la moitié, gris
+// tant que rien n'est réglé — rempli de ses points ; chaque ligne de famille dit la même chose, en points.
+const ETAT_AN={v:'rgb(48, 209, 88)',a:'rgb(245, 165, 36)',r:'rgb(255, 69, 58)',x:'rgb(142, 142, 147)'};
+const roue=await p.evaluate(()=>{const A=[...document.querySelectorAll('#eq .eq-an[data-fam]')],notes=eqNotes(EQ.f);
+  const attendu=EQ_FAM.filter(F=>F.ids.some(id=>notes.includes(id))).map(F=>{let s=0,reg=0;F.ids.filter(id=>notes.includes(id)).forEach(id=>{const n=eqEtat(id).niv;if(n!=null){s+=n;reg+=2}});
+    return !reg?'x':s===reg?'v':s/reg>=.5?'a':'r'});
+  return {fams:A.map(g=>g.dataset.fam).join(','),etats:A.map(g=>([...g.classList].find(c=>/^e-[varx]$/.test(c))||'').slice(2)).join(','),attendu:attendu.join(','),
+    arcs:A.map(g=>getComputedStyle(g.querySelector('.eq-an-a')).stroke),glyphes:A.filter(g=>{const i=g.querySelector('.eq-an-i');return i&&getComputedStyle(i).display!=='none'}).length,
+    lignes:[...document.querySelectorAll('#eq .eq-lf')].map(l=>l.dataset.fam+':'+((l.querySelector('.eq-lf-t em')||{}).className||'hors')).join('|'),
+    pts:[...document.querySelectorAll('#eq .eq-lf .eq-lf-t em')].map(e=>e.textContent.replace(/\s/g,'')).join(' '),
+    centre:document.querySelector('#eq .eq-r-c').textContent,tips:A.every(g=>/points?/.test(g.getAttribute('data-tip')||''))}});
+ok(roue.fams==='marche,moment,comptes'&&roue.etats===roue.attendu&&roue.arcs.every((c,i)=>c===ETAT_AN[roue.etats.split(',')[i]])&&roue.tips,
+  'la roue : un anneau par famille notée (le marché dehors, tes comptes dedans), à la couleur de son état ('+roue.etats+'), le score au centre (« '+roue.centre+' »)');
+ok(roue.lignes===roue.etats.split(',').map((e,i)=>roue.fams.split(',')[i]+':e-'+e).join('|')+'|entree:hors'&&/^\d+\/8POINTS \d+\/6POINTS \d+\/2POINTS$/.test(roue.pts),
+  'à côté, une ligne par famille, à la même couleur que son anneau ('+roue.pts+'), puis « À chaque entrée », hors de la note');
+ok(mobile?roue.glyphes===0:roue.glyphes===3,'le symbole de chaque famille au départ de son anneau : '+(mobile?'masqué sur téléphone (roue réduite)':'visible'));
+// Sous chaque famille, ses paramètres en pastilles, à la couleur de leur famille ; leur niveau en couleur d'état.
+const pese=await p.evaluate(()=>[...document.querySelectorAll('#eq .eq-lf .eq-pp[data-id]')].map(b=>b.dataset.id+':'+getComputedStyle(b).getPropertyValue('--eq-c').trim().toUpperCase()+':'+([...b.classList].find(c=>/^e-/.test(c))||'')+':'+(eqEtat(b.dataset.id).niv)));
+ok(pese.length===12&&pese.every(x=>{const [id,c,e,n]=x.split(':');return c===couleurs.secs.find(s=>s.tuiles.some(t=>t.id===id)).c&&(e==='e-h'||e==='e-'+({0:'r',1:'a',2:'v'}[n]||'x'))}),
+  'sous chaque famille, ses paramètres en pastilles à la couleur de leur famille, leur point à la couleur de leur niveau ('+pese.length+')');
 // La bande « À chaque entrée » : sobre, les deux non négociables côte à côte (empilés sur téléphone).
 const bande=await p.evaluate(()=>{const e=document.querySelector('#eq-f-entree .eq-ent'),L=[...e.querySelectorAll('.eq-lock')].map(x=>x.getBoundingClientRect());
   return {n:L.length,h:Math.round(e.getBoundingClientRect().height),cote:L.length===2&&Math.abs(L[0].top-L[1].top)<2,lien:!!e.querySelector('.eq-lien'),tag:e.querySelectorAll('.eq-lock-tag').length}});
 ok(bande.n===2&&bande.tag===2&&bande.lien&&(mobile?bande.h<420:bande.cote&&bande.h<200),'dynamique et matelas : une bande de rappel sobre ('+bande.h+' px'+(bande.cote?', côte à côte':'')+')');
 // Les cibles au doigt : 40 px au moins sur téléphone.
-const ciblesSel='#eq .eq-n,#eq .eq-etat-b,#eq .eq-av-tout,#eq .eq-nv,#eq .eq-cp-v button,#eq .eq-det-b,#eq .eq-note-b,#eq .eq-chip,#eq .eq-rond,#eq .eq-go,#eq .eq-pp,#eq .eq-lien,#eq .eq-cp-r,#eq .eq-cp-plus,#eq .eq-rail button,#eq .eq-pil,#eq .eq-defaut,#eq .eq-cc,#eq .eq-amp-b,#eq .eq-arb-p button,#eq .eq-hp-perso input,#eq .eq-hp-x';
+const ciblesSel='#eq .eq-n,#eq .eq-etat-b,#eq .eq-av-tout,#eq .eq-nv,#eq .eq-cp-v button,#eq .eq-det-b,#eq .eq-note-b,#eq .eq-chip,#eq .eq-rond,#eq .eq-go,#eq .eq-raz,#eq .eq-raz-l,#eq .eq-pp,#eq .eq-lien,#eq .eq-cp-r,#eq .eq-cp-plus,#eq .eq-rail button,#eq .eq-pil,#eq .eq-defaut,#eq .eq-cc,#eq .eq-amp-b,#eq .eq-arb-p button,#eq .eq-hp-perso input,#eq .eq-hp-x';
 const cibles=()=>p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(b=>b.getClientRects().length).map(b=>{const r=b.getBoundingClientRect();return {c:b.className||b.parentElement.className,rail:!!b.closest('.eq-rail'),h:Math.round(r.height)}}).filter(x=>x.h<(x.rail?36:40)),ciblesSel);
 if(mobile){
   const cb=await cibles();
@@ -967,7 +982,7 @@ ok(mobile?!poserNav.vu:poserNav.on,mobile?'téléphone : le sommaire garde toute
 await shot('sommaire');
 // La roue mène à la tuile et l'allume dans la couleur de sa famille.
 await p.evaluate(()=>document.getElementById('eq').scrollTop=0);await p.waitForTimeout(150);
-await p.locator('#eq .eq-seg.f-moment').nth(1).dispatchEvent('click');
+await p.locator('#eq .eq-lf .eq-pp[data-id="macro"]').dispatchEvent('click');
 await p.waitForFunction(()=>{const t=document.getElementById('eq-t-macro'),r=t.getBoundingClientRect();return r.top>=0&&r.top<innerHeight*.6},null,{timeout:4000}).catch(()=>{});
 await p.waitForTimeout(150);
 const vise=await p.evaluate(()=>{const t=document.querySelector('#eq .eq-t.vise');if(!t)return null;const r=t.getBoundingClientRect();
@@ -1103,7 +1118,8 @@ for(const id of ['amplitude','retracement','jour','heure','volatilite','carnet',
   const d=await p.evaluate(id=>{const e=document.querySelector('#eq-t-'+id+' .eq-det');return e?{svg:e.querySelectorAll('svg').length,txt:e.textContent.length}:null},id);
   ok(d&&d.txt>40,'détail de « '+id+' » : '+(d?d.svg+' graphique(s), '+d.txt+' caractères':'absent'));
   await p.evaluate(id=>document.getElementById('eq-t-'+id).scrollIntoView({block:'start'}),id);await p.waitForTimeout(60);
-  await (await p.$('#eq-t-'+id)).screenshot({path:S+'shots/eq2_d_'+id+'_'+W+'.png'});
+  // (un localisateur : si la relecture des sources redessine la tuile pendant la capture, il la retrouve)
+  await p.locator('#eq-t-'+id).screenshot({path:S+'shots/eq2_d_'+id+'_'+W+'.png'});
 }
 const dets=await p.evaluate(()=>({gb:document.querySelectorAll('#eq-t-amplitude .eq-gb').length,plein:document.querySelectorAll('#eq-t-amplitude .eq-gb.plein').length,
   jg:document.querySelectorAll('#eq-t-retracement .eq-jg').length,ef:document.querySelectorAll('#eq-t-retracement .eq-ef5 span').length,cb:!!document.querySelector('#eq-t-volatilite .eq-cb'),
@@ -1137,6 +1153,11 @@ ok(pz.f.v===4&&pz.f.score===13&&pz.f.feu==='prudence'&&!(pz.f.n.carnet&&pz.f.n.c
   &&!(pz.f.n.branche&&pz.f.n.branche.niv!=null)&&pz.f.eq.branche==='Attends T2 → T4'&&/ATR pondéré 390/.test(pz.f.n.amplitude.pq)&&/^Ta base 60 pts × semaine normale/.test(nb(pz.f.n.amplitude.pq))&&/^Attends T2 : Apex/.test(pz.f.n.branche.pq),
   'la fiche v4 : score affiché sur 20 (13), marché, valeurs par compte (la branche : son conseil {c}), pourquoi enregistré, plus de sens ni de niveau de branche ni de tendance (sa lecture « Haussière » gardée)');
 ok(pz.dsc['rule:r1']===true&&/Prudence · Équation posée · reportée sur 3 comptes · Discipline cochée/.test(pz.toast),'« '+pz.toast+' »');
+// Posée : plus de « Poser à nouveau » (il réécrivait la même chose : chaque réglage s'enregistre et se reporte déjà) ; son état,
+// et « Repartir de zéro ».
+const pzE=await p.evaluate(()=>({go:!!document.querySelector('#eq .eq-go'),nav:!!document.querySelector('#eq .eq-nav-go'),etat:(document.querySelector('#eq .eq-posee')||{}).textContent||'',raz:(document.querySelector('#eq .eq-raz')||{}).textContent||''}));
+ok(!pzE.go&&!pzE.nav&&/^Équation posée à \d\d:\d\dReportée sur 3 comptes · Discipline cochée\. Tes changements s’enregistrent d’eux-mêmes\.$/.test(pzE.etat)&&pzE.raz==='Repartir de zéro',
+  'posée : son état (« '+pzE.etat+' ») et « Repartir de zéro », plus de « Poser à nouveau »');
 const fiche=await p.evaluate(()=>dayRiskCount(getUserData().accounts['MT-APEX'].challenge.days.find(x=>x.date==='2026-10-14')));
 ok(fiche===12,'la fiche du compte compte 12 / 12 paramètres');
 
@@ -1206,19 +1227,19 @@ const rrInd=await p.evaluate(()=>{const d=getUserData();d.rituals['2026-10-05']=
 ok(rrInd.some(x=>/Contexte macro/.test(x))&&!rrInd.some(x=>/Tendance au carnet/.test(x)),'« Le plus souvent au rouge » : jamais la tendance au carnet, une indication, même notée au rouge sur une fiche v3 ('+rrInd.join(' | ')+')');
 // Une fiche v2 : la branche y était notée (trop tôt) ; elle garde ses dix paramètres et son score.
 await p.click('#eq .eq-j >> text="6"');await p.waitForTimeout(200);
-const v2=await p.evaluate(()=>({k:EQ.k,c:document.querySelector('#eq .eq-r-c').textContent,br:(document.querySelector('#eq-t-branche .eq-n.on')||{}).textContent||'',cons:document.querySelectorAll('#eq .eq-t.conseil,#eq .eq-seg.conseil').length,
-  segB:[...document.querySelectorAll('#eq .eq-seg')][EQ_ORDRE.indexOf('branche')].className.baseVal,
+const v2=await p.evaluate(()=>({k:EQ.k,c:document.querySelector('#eq .eq-r-c').textContent,br:(document.querySelector('#eq-t-branche .eq-n.on')||{}).textContent||'',cons:document.querySelectorAll('#eq .eq-t.conseil').length,
+  segB:document.querySelector('#eq .eq-lf .eq-pp[data-id="branche"]').className,
   nav:(document.querySelector('#eq .eq-nv[data-aller="eq-f-comptes"]')||{}).textContent||'',info:(document.querySelector('#eq-regle .eq-regle-t')||{}).textContent||''}));
-ok(v2.k==='2026-10-06'&&v2.c==='14/20Prudence'&&v2.br==='Trop tôt'&&!v2.cons&&/\bn0\b/.test(v2.segB)&&/2\/4/.test(v2.nav.replace(/\s/g,''))&&/dix paramètres notés 0, 1 ou 2, sur 20 \(la branche était notée alors\)/.test(v2.info),
+ok(v2.k==='2026-10-06'&&v2.c==='14/20Prudence'&&v2.br==='Trop tôt'&&!v2.cons&&/\be-r\b/.test(v2.segB)&&/2\/4/.test(v2.nav.replace(/\s/g,''))&&/dix paramètres notés 0, 1 ou 2, sur 20 \(la branche était notée alors\)/.test(v2.info),
   'la fiche v2 du 6 : 14 / 20, prudence, sa branche notée « trop tôt » ('+v2.c+', « Tes comptes » '+v2.nav.replace(/\s+/g,' ').trim()+')');
 await p.click('#eq .eq-j.vert >> text="12"');await p.waitForTimeout(200);
 const vieux=await p.evaluate(()=>({k:EQ.k,t:document.querySelector('#eq .eq-titre').textContent,c:document.querySelector('#eq .eq-r-c').textContent,sur:document.querySelector('#eq .eq-sur').textContent,
   am:(document.querySelector('#eq-t-amplitude .eq-n.on')||{}).textContent,cle:(document.querySelector('#eq-t-amplitude .eq-cv b')||{}).textContent,b:(document.querySelector('#eq-t-amplitude .eq-badge')||{}).textContent,
-  lock:document.querySelector('#eq-t-dynamique').textContent,segL:document.querySelectorAll('#eq .eq-seg.lock').length,vol:document.querySelector('#eq-t-volatilite .eq-n.on').textContent,
+  lock:document.querySelector('#eq-t-dynamique').textContent,segL:document.querySelectorAll('#eq .eq-lf .eq-pp.e-h').length,anV1:document.querySelectorAll('#eq .eq-an[data-fam]').length,vol:document.querySelector('#eq-t-volatilite .eq-n.on').textContent,
   br:(document.querySelector('#eq-t-branche .eq-n.on')||{}).textContent,brOpts:[...document.querySelectorAll('#eq-t-branche .eq-n span')].map(s=>s.textContent).join('/'),
   carnet:(document.querySelector('#eq-t-carnet .eq-n.on')||{}).textContent,avis:document.querySelector('#eq .eq-av-z').textContent}));
 ok(vieux.k==='2026-10-12'&&/Feu vert/.test(vieux.t)&&/23\/24/.test(vieux.c)&&vieux.am==='Franche'&&/140 pts/.test(vieux.cle)&&vieux.b==='Relu'&&/sur 24/.test(vieux.sur),'l’équation d’autrefois (textes) est relue sur 24 : '+vieux.t+' '+vieux.c);
-ok(/Autrefois : Explosive/.test(vieux.lock)&&vieux.segL===0&&vieux.vol==='Idéale'&&/Bonne journée en vue/.test(vieux.avis),'dynamique « explosive » d’autrefois gardée dans son score ; la volatilité écrite n’est pas écrasée');
+ok(/Autrefois : Explosive/.test(vieux.lock)&&vieux.segL===0&&vieux.anV1===4&&vieux.vol==='Idéale'&&/Bonne journée en vue/.test(vieux.avis),'dynamique « explosive » d’autrefois gardée dans son score ; la volatilité écrite n’est pas écrasée');
 ok(vieux.br==='T1'&&vieux.brOpts==='T4 et au-delà/T2 – T3/T1'&&vieux.carnet==='Pour moi','la branche « T1 » et la tendance « Pour moi » d’autrefois sont relues avec leurs mots d’alors (avec un sens du jour gardé)');
 const vieuxEnt=await p.evaluate(()=>(document.querySelector('#eq-f-entree .eq-fam-sc')||{}).textContent||'');
 ok(/^\d\/4$/.test(vieuxEnt),'une fiche d’autrefois (sur 24) note encore dynamique et matelas : « À chaque entrée » '+vieuxEnt);
@@ -1557,7 +1578,9 @@ if(nomB){
   const b3=await lit(nomB);
   ok(b3.v===b0.v&&!b3.man&&!b3.xm&&b3.t==null,'↺ : la branche revient au conseil (T'+b3.v+')');
 }else ok(false,'un compte avec une branche entre T2 et T3 pour essayer − / +');
-ok(mobile||eg.haut<560,'le haut reste compact : '+eg.haut+' px');
+// Le haut : les anneaux, et une ligne par famille avec ses paramètres (« l'option 1 », choix de l'utilisateur) ; il tient dans le
+// premier écran.
+ok(mobile||eg.haut<760,'le haut reste compact : '+eg.haut+' px');
 ok(eg.sh<(mobile?9800:4700),'avec '+eg.n+' comptes, la page reste compacte : '+eg.sh+' px');
 ok(eg.lignes<=5&&/Voir compte par compte \(\d+\)/.test(eg.bt),'l’avis : '+eg.lignes+' lignes regroupées par conseil, puis « '+eg.bt+' »');
 ok(mobile||eg.av<900,'l’avis reste court : '+eg.av+' px (colonnes '+eg.cols.join(' / ')+')');
@@ -1613,6 +1636,37 @@ if(!etroit){
   await shot('pleine_largeur');
   await p.setViewportSize({width:W,height:H});await p.waitForTimeout(400);
 }
+// « Repartir de zéro » (remarque de l'utilisateur, 15 octobre 2026 : « quand j'appuie sur le bouton poser à nouveau il se passe
+// rien, je peux pas repartir de zéro ») : une confirmation, puis la fiche du jour, son report et la case de la Discipline
+// s'effacent ; Annuler ne touche à rien ; elle se repose derrière.
+await p.evaluate(()=>{document.getElementById('eq').scrollTop=0;EQ.f.accs=eqActifs().slice(0,2);EQ.f.n.jour={niv:0,man:true,nivMan:true,note:'Ma note'};eqToucher();eqRendre()});
+// Pas encore posée mais déjà commencée : le lien « Repartir de zéro » sous « Poser l'équation ».
+if(!(await p.$('#eq .eq-raz'))){ok(!!(await p.$('#eq .eq-poser .eq-raz-l')),'commencée, pas encore posée : « Repartir de zéro » en lien sous « Poser l’équation »');await p.click('#eq .eq-go');await p.waitForTimeout(250)}
+const lireRaz=()=>p.evaluate(()=>{const d=getUserData(),k=EQ.k,f=EQ.f;
+  const seances=(f.accs||[]).map(n=>{const a=d.accounts[n],pd=a&&a[a.phase||'challenge'],j=pd&&pd.days.find(x=>String(x.date||'').slice(0,10)===k);return j?(j.risk?Object.keys(j.risk).length:0):'-'});
+  const it=riskItems(k).filter(x=>/quation du risque/i.test(x.label)),rd=(riskData().days||{})[k]||{};
+  return {k,neuf:!!f._neuf,posee:!!f.posee,jour:f.n.jour?f.n.jour.niv:null,fiche:!!d.rituals[k],accs:(f.accs||[]).length,seances:seances.join(','),dsc:it.map(x=>!!(rd.checks&&rd.checks[x.key])).join(','),
+    go:(document.querySelector('#eq .eq-go')||{}).textContent||null,raz:!!document.querySelector('#eq .eq-raz'),toast:document.getElementById('eq-toast').textContent,
+    focus:!!document.activeElement&&document.activeElement.classList.contains('eq-titre')}});
+const raz0=await lireRaz();
+await p.click('#eq .eq-raz');await p.waitForTimeout(150);await p.clock.runFor(400);await p.waitForTimeout(150);
+const dlg=await p.evaluate(()=>({t:(document.querySelector('.jda-t')||{}).textContent,x:(document.querySelector('.jda-x')||{}).textContent,ok:(document.querySelector('.jda-ok')||{}).textContent,rouge:!!document.querySelector('.jda-ok.rouge')}));
+ok(dlg.t==='Repartir de zéro ?'&&dlg.ok==='Repartir de zéro'&&dlg.rouge&&/s’efface : tes niveaux, tes notes, tes réglages par compte et l’avis/.test(dlg.x)&&/Ce qu’elle avait reporté sur tes 2 comptes s’efface aussi/.test(dlg.x),
+  '« Repartir de zéro » demande confirmation, en rouge (« '+dlg.x+' »)');
+await shot('repartir_dialogue');
+await p.click('.jda-non');await p.waitForTimeout(150);await p.clock.runFor(400);await p.waitForTimeout(200);
+const raz1=await lireRaz();
+ok(raz1.posee&&raz1.fiche&&raz1.jour===0&&raz1.seances===raz0.seances&&raz1.dsc===raz0.dsc&&raz1.raz,'Annuler : rien ne change (fiche posée, saisie, report « '+raz1.seances+' », Discipline gardés)');
+await p.click('#eq .eq-raz');await p.waitForTimeout(150);await p.clock.runFor(400);await p.waitForTimeout(150);
+await p.click('.jda-ok');await p.waitForTimeout(150);await p.clock.runFor(400);await p.waitForTimeout(300);
+const raz2=await lireRaz();
+ok(raz0.posee&&/[1-9]/.test(raz0.seances)&&raz2.neuf&&!raz2.posee&&raz2.jour==null&&!raz2.fiche&&raz2.accs===2&&!/[1-9]/.test(raz2.seances)&&!/true/.test(raz2.dsc)&&raz2.go==='Poser l’équation'&&!raz2.raz,
+  'repartie de zéro ('+raz0.k+') : plus de fiche ni de saisie, le report effacé des séances ('+raz0.seances+' → '+raz2.seances+'), la Discipline décochée ('+(raz0.dsc||'sans règle')+' → '+(raz2.dsc||'sans règle')+'), les comptes visés gardés, « Poser l’équation » revient');
+ok(/^Équation remise à zéro/.test(raz2.toast)&&raz2.focus,'« '+raz2.toast+' », le focus sur le titre');
+await shot('repartir_fait');
+await p.click('#eq .eq-go');await p.waitForTimeout(300);
+const raz3=await lireRaz();
+ok(raz3.posee&&raz3.fiche&&/[1-9]/.test(raz3.seances)&&!raz3.neuf,'reposée derrière : la fiche et le report ('+raz3.seances+') repartent');
 await p.evaluate(()=>fermerRituel());
 
 ok(!natives.length,'aucune boîte native'+(natives.length?' : '+natives.join(' | '):''));

@@ -1900,8 +1900,8 @@ données, jamais une prédiction (aucune chance de réussite), **jamais un conse
   un jour passé garde sa version, la fiche du jour (ou d'un jour à venir) passe en v4 dès qu'elle est ouverte (`eqFicheDe`
   → `eqFicheMaj` : l'ancien niveau de la branche, puis celui de la tendance, s'effacent ; leur note reste). **Dynamique et matelas
   ne se notent pas** : la
-  famille « À chaque entrée », une **bande de rappel sobre** (`EQ_LOCK`, « Pas de dynamique, pas d'entrée. », segments
-  blancs au cadenas dans la roue, reportés « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
+  famille « À chaque entrée », une **bande de rappel sobre** (`EQ_LOCK`, « Pas de dynamique, pas d'entrée. », pastilles
+  sombres au cadenas dans le haut, hors de la note, reportés « Exigée à chaque entrée »), avec « Ajouter à ma Discipline » (`eqDscAjouter`, `jdConfirmer`).
 - **Quatre paramètres par compte** (`EQ_CPT` : amplitude, heure, clip size, branche) : une ligne par compte visé (logo,
   phase, conseil, saisie ; **3** puis « + N comptes · dont N au rouge », `eqPlusComptes` — clip size et branche, côte à côte sur une même rangée, se déplient et se replient **ensemble** ; sur une tuile large, en cartes
   côte à côte), la tuile prend **le plus faible** (la branche : de « Attends T2 » à « Attends T2 → T4 »), chaque compte a
@@ -2038,8 +2038,8 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   retirés — une fiche d'avant qui en a un se relit) : les deux dernières séances (24 h), moyenne de la variation et de la
   pente (régression des clôtures) en ATR : |score| < 0,35 (`tendSeuil`) marché équilibré, ≥ 0,35 tendance nette, ≥ 0,7
   (`tendFort`) à sens unique ; structure des plus hauts / bas. **Une indication, sans niveau** (fiche v4) : une pastille
-  neutre « Indication » à la place des trois niveaux, hors du score et du feu, un segment neutre de la roue (comme la
-  branche), pas dans « ce qui pèse », une ligne « — une indication, hors de la note » dans l'avis, sa seule lecture
+  neutre « Indication » à la place des trois niveaux, hors du score et du feu, une pastille sombre « une indication » sous
+  sa famille dans le haut (comme la branche), hors des anneaux, une ligne « — une indication, hors de la note » dans l'avis, sa seule lecture
   (« Baissière ») dans le report et dans `n.carnet.val` ; une fiche v3 la notait encore Contre moi / Neutre / Pour moi.
 - **Clip size** (par compte) : base (clip de la Discipline, règle « N contrats au maximum », `acc.clipSize`, clip habituel
   des carnets, sinon 1) × financé 0,8 / live 0,6 × 0,5 si drawdown restant < 35 % ou challenge à 80 % de l'objectif × 0,5
@@ -2070,8 +2070,7 @@ un morceau manquant est nommé dans `manque`, 502 seulement si tout manque. Le c
   stop », ↺ rend « Aucune entrée » ; **toujours hors du score**. Le Mode Trading lit la branche choisie (« attends T3 (ton choix · conseil T2) », `mtPlanBranche` ; un jour de stop :
   « journée au stop · 1 micro max (conseil : aucune entrée) · attends T2 (ton choix · conseil : aucune entrée) »). La tuile : « Attends T2 → T4 », une pastille neutre
   « Conseil » au lieu des trois niveaux ; chaque compte « Attends T2 » (`.eq-cp-att`) et ses raisons en court (« arbre T1 ·
-  prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. La roue la montre en segment neutre
-  (gris comme les segments au cadenas, jamais une couleur de niveau ni du blanc, `.eq-seg.conseil`, avec son icône) dans « Tes comptes », que le sommaire note sur le clip seul (« 2/2 ») ; l'avis
+  prudence : +1 ») ; le détail : l'image de l'arbre et les raisons compte par compte. Le haut la montre sous « Tes comptes » en pastille sombre (« attends T2 → T4 · un conseil », `.eq-pp.e-h`, jamais une couleur de niveau), hors de l'anneau, que le sommaire et l'anneau notent sur le clip seul (« 2/2 ») ; l'avis
   dit « attends T2 », le report « Attends T2 » (« Aucune entrée · journée au stop »), le pas à pas la rappelle (1 2 3 sans
   effet). Plus de pastilles T1 – T4 ni d'alerte de branche.
 - **Contexte macro** (`eqCalcMacro`, composantes en couleurs pleines) : annonces du jour (chiffre tombé), pétrole (± 3 %
@@ -2099,12 +2098,16 @@ où on se situe), **Le moment** `#A98BFF` violet (jour, contexte macro, heure), 
 size, branche), **À chaque entrée** `#C5CBD5` argent (dynamique, matelas, non notés). Teintes vérifiées (CIEDE2000 ≥ 19 entre
 familles, ≥ 20 face au rouge et au cyan ; icônes ≥ 6:1 sur le fond des tuiles, contours ≥ 3:1 ; « Le moment » est le violet de la phase Live du reste du site, que l'équation ne montre qu'en pastille « Live » titrée). **Ne jamais mélanger identité et
 état** : la famille va au contour (`color-mix` 52 %), au liseré du haut, à la lueur du coin, à l'icône, à l'en-tête de
-section (icône, titre, sous-score), au sommaire, à l'anneau de la roue, aux noms des paramètres dans l'avis, au pas à pas ;
-le **niveau** reste en rouge / ambre / vert (pastille d'état mot + point à côté de la valeur, trois niveaux, segments de
-la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleur de famille. **Un seul ordre partout**
-(`EQ_ORDRE`) : la roue (depuis midi), les sections, le sommaire, « ce qui pèse », l'avis, le pas à pas (`EQ.pas` indexe
+section (icône, titre, sous-score), au sommaire, au symbole de sa ligne dans le haut, aux noms des paramètres dans l'avis, au
+pas à pas ; le **niveau** reste en rouge / ambre / vert (pastille d'état mot + point à côté de la valeur, trois niveaux, point
+des pastilles du haut, feu) — et **les anneaux du haut prennent la couleur de l'état de leur famille** (choix de l'utilisateur :
+« je vois pas une grosse différence quand c'est positif ou négatif »). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleur de famille. **Un seul ordre partout**
+(`EQ_ORDRE`) : les lignes et les anneaux du haut (le marché dehors), les sections, le sommaire, l'avis, le pas à pas (`EQ.pas` indexe
 `EQ_ORDRE` ; dynamique et matelas en dernier, avant l'avis), les réglages experts (groupes rangés par famille).
-- **La tête collante** `.eq-tete` : la barre (journée ‹ › au milieu — colonne de droite `minmax(max-content,1fr)` : les actions
+- **La tête collante** `.eq-tete` : la barre (à gauche **le taureau de Minotor** `.eq-sceau`, comme dans le Mode Trading
+  `.mt-sceau` — remarque de l'utilisateur, 15 octobre 2026 : « pourquoi dans la page équation du risque le logo disparaît »,
+  puis « fais comme ce que t'as fait sur Mode Trading » ; il reste au téléphone —, « Équation du risque » et l'heure de Paris ;
+  journée ‹ › au milieu — colonne de droite `minmax(max-content,1fr)` : les actions
   gardent leur ligne, jamais par-dessus la journée ; avec la pastille « Stratégie par défaut », Tableau / Pas à pas / Ta stratégie
   passent en icônes sous 1 560 px, et la pastille se réduit à « Régler » sous 1 180 px ; sur téléphone, sous 860 px, la journée descend au
   début de la page `.eq-jour-m` ; « Ta stratégie » à droite) et **le sommaire** `.eq-nav` : le feu (score, retour en haut),
@@ -2112,7 +2115,8 @@ la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleu
   Clic → `eqSection` (défilement, focus sur le titre de la section) ; la pastille de la section lue s'allume
   (IntersectionObserver sur `#eq`, `eqNavSuivre`, `eqNavMaj` ; après un clic, `EQ.navLock` tient la pastille jusqu'au
   prochain geste du trader ; en bas de page, l'historique). Le haut passé, « Poser l'équation » reste à droite du sommaire
-  (`.eq-nav-d`). Sur téléphone, rail qui défile (fondus). Survoler une famille du sommaire éclaire ses segments sur la roue.
+  (`.eq-nav-d`, tant qu'elle n'est pas posée). Sur téléphone, rail qui défile (fondus). Survoler une famille du sommaire (ou sa
+  ligne dans le haut) laisse son anneau seul en couleur.
 - **La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 15 octobre 2026 : « simplifie sans rien enlever… dans le
   fond c'est super bien, mais dans la forme c'est encore un peu trop confus, il y a un peu trop d'explications ») : l'écran
   montre d'abord les valeurs et les niveaux ; chaque explication reste à un clic (« Comment c'est noté », « Détail », « Lire
@@ -2120,13 +2124,37 @@ la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleu
   visuellement caché ; `#eq [hidden]` cache vraiment). Ne pas remettre en vue les trois feux, le décompte, les pourquoi, les
   calculs par compte ni les phrases des familles. Test : bloc « La forme simplifiée » d'`equation.mjs` (rien de tout cela en
   vue à l'ouverture, chaque chose retrouvée à sa place, ligne `MESURE` : texte visible et hauteurs).
-- **Le haut** `#eq-haut-s` : la roue (segments au niveau avec l'icône de leur tuile ; anneau fin découpé par famille
-  `.eq-fa` et noms `.eq-fl` ; score à l'intérieur ; clic sur un segment = `eqVers` : la tuile vient et s'allume dans la
-  couleur de sa famille `.vise` ; clic sur l'anneau = la section), le feu en grand, « Demi-taille. » et sa phrase, **ce qui
-  pèse** (pastilles à la couleur de famille, niveau en couleur d'état), puis « Comment c'est noté » (`.eq-info`,
-  `eqRegleBascule`, `EQ.regleOuv`, `aria-expanded`) qui déplie `#eq-regle` : les trois feux et leurs seuils, le décompte
-  (au rouge, en ambre, au vert, automatiques) et la règle ; à droite Reporter sur et la seule action principale,
-  **« Poser l'équation »**.
+- **Le haut** `#eq-haut-s` (« l'option 1 » de la planche des anneaux, choix de l'utilisateur, 15 octobre 2026 : « ça ressemble
+  pas à notre style Apple et même je comprends rien », puis « l'option 1 me paraît plus compréhensible » ; plus de roue à
+  segments, de noms autour ni de « ce qui pèse ») : à gauche **les anneaux** (`eqRoueHTML`, `.eq-an`, l'anneau d'Activité
+  d'Apple) — un par famille notée, dehors le marché, au milieu le moment, dedans tes comptes (« À chaque entrée » ne se note
+  pas ; une fiche d'autrefois, où dynamique et matelas sont notés, en a quatre) —, chacun **à la couleur de son état**
+  (`eqAnPts`, `eqAnEtat`, `EQ_AN` : vert = tout est pour toi, ambre = il manque des points, rouge = moins de la moitié des
+  points réglés, gris = rien de réglé), rempli de ses points sur une piste sombre du même ton, le symbole de la famille en
+  blanc au départ (caché au téléphone), le score et le feu au centre (`.eq-r-c`) ; un clic = la section. Dessous, Reporter sur
+  (« Choisir mes comptes ») et la seule action principale, **« Poser l'équation »** (sous 1 180 px, côte à côte sous le
+  reste). À droite : le feu en grand, « Demi-taille. » et sa phrase, puis **une ligne par famille** (`eqFamLignesHTML`,
+  `.eq-lf`, 880 px au plus) — son symbole à sa couleur, son nom et sa place (« dehors »), ses points à la couleur de son
+  anneau (« 6/8 POINTS »), ce qui manque en une phrase (« Il manque 2 points : retracement partiel, … »), puis **ses
+  paramètres en pastilles** (`.eq-pp` : un rond au symbole du paramètre à la couleur de son niveau, son nom, son niveau en
+  mot, ce qu'il coûte « −1 » / « −2 » ; hors de la note — branche, tendance, dynamique, matelas — une pastille sombre `.e-h`
+  au symbole à la couleur de la famille, « · un conseil » en `.eq-pp-s` ; un clic = `eqVers` : la tuile vient et s'allume
+  dans la couleur de sa famille `.vise`) ; survoler une ligne laisse son anneau seul en couleur. Au téléphone, les pastilles
+  deviennent **une liste groupée d'iOS** (nom à gauche, niveau à droite, « −2 » au bout ; sans « · un conseil » ni « à chaque
+  entrée » ; sous 380 px, le niveau sous le nom). Puis une ligne : la légende (`eqFamLegendeHTML` : pour toi · 2 points, à
+  surveiller · 1 point, contre toi · 0 point, hors de la note), « Régler pas à pas » tant que des paramètres attendent, et
+  « Comment c'est noté » (`.eq-info`, `eqRegleBascule`, `EQ.regleOuv`, `aria-expanded`) qui déplie `#eq-regle` : les trois
+  feux et leurs seuils, le décompte (au rouge, en ambre, au vert, automatiques) et la règle.
+- **Posée** (remarque de l'utilisateur, 15 octobre 2026 : « quand j'appuie sur le bouton poser à nouveau il se passe rien, je
+  peux pas repartir de zéro » — chaque réglage s'enregistre et se reporte déjà sur les comptes visés, `eqToucher` →
+  `eqEcrire` → `eqReporter` : « Poser à nouveau » réécrivait la même chose) : « Poser l'équation » laisse la place à son état
+  (`eqPoseeHTML` : « Équation posée à 09:12 », le report, « Discipline cochée », « Tes changements s'enregistrent
+  d'eux-mêmes ») et à **« Repartir de zéro »** (`.eq-raz`, capsule de verre ; `eqRepartir` → `jdConfirmer` en rouge) : la
+  fiche du jour s'efface (niveaux, notes, réglages par compte, avis), ce qu'elle avait reporté sur les séances aussi quand la
+  séance le dit encore (`eqDereporter` ; une séance que le report avait créée et qui ne porte plus rien s'efface), la case
+  « Équation du risque » de la Discipline se décoche si la pose l'avait cochée (`eqDecocherDiscipline`) ; les comptes visés
+  restent choisis, l'équation repart des données du moment (« Équation remise à zéro », le focus sur le titre). Pas encore
+  posée mais déjà commencée (une fiche touchée) : le même geste en lien discret sous « Poser l'équation » (`.eq-raz-l`).
 - **L'avis** : la carte du verdict, trois colonnes à filets (Le marché — lignes regroupées par famille, la macro sous « Le
   moment » —, Tes comptes — puces à la couleur de la famille qui les donne, `eqPuceHTML` —, Alertes et Rappel). L'avis
   **proposé** dit d'abord le niveau de chaque ligne du marché (« Amplitude limite, attendre 65 à 75 pts ») : la suite (après
@@ -2151,7 +2179,7 @@ la roue, feu). Pas de vert, de rouge, d'ambre, d'or ni de turquoise comme couleu
   (comptes en cartes), quatre tuiles du marché sur une rangée, jour + macro, clip + branche ; 2 colonnes sous 1 320 px, 1
   sous 700 px.
 - **Animations** : apparition au défilement (`animation-timeline: view()` — opacité seule, rien ne bouge sous le doigt ;
-  liseré et filet qui se tirent), allumage d'une tuile réglée (`.allume`), roue qui se dessine à l'ouverture, l'arbre de
+  liseré et filet qui se tirent), allumage d'une tuile réglée (`.allume`), anneaux qui se tracent à l'ouverture, l'arbre de
   la stratégie qui se trace (`eqArTrace`) ; rien en mouvement réduit. Sur téléphone et au doigt : cibles d'au moins 40 px
   (la stratégie comprise).
 Report, « Poser » (`eqPoser`, règle « Équation du risque » de la Discipline cochée `eqCocherDiscipline`), pas à pas (la
@@ -2376,9 +2404,8 @@ couleur, le reste avec le vert que j'aime », puis « le vert pâle c'est que po
 - Take Profit Trader, Lucid et deux teintes de la palette des firmes (`v7.js`) ont un vert forêt `#1D7443` (un vert de firme
   qui reste sous l'éclat du liseré), comme la première formule des guides (`CPX_PC`) ; les « + » de Cycles prennent la
   matière du certificat à la couleur de leur firme.
-- La roue de l'équation : chaque segment est **une petite carte certificat** (`eqRoueHTML` : un secteur fermé, fond sombre,
-  lueur au bord extérieur `#eq-cg-v` / `-a` / `-r`, liseré net vert / ambre / rouge selon le niveau, icône à sa couleur),
-  verrouillés et branche (conseil) en gris ; les points d'état de l'équation (niveaux, pastilles, sources, feux) gardent leur
+- Les anneaux de l'équation (`eqRoueHTML`) : la couleur pleine de l'état de leur famille (vert, ambre, rouge, gris) sur une
+  piste sombre du même ton — plus de segments en cartes certificat ; les points d'état de l'équation (niveaux, pastilles, sources, feux) gardent leur
   rouge / ambre / vert — seul le vert passe au vert profond (`.n2`, `.ok`, `.vert`) ; la pastille « Conseil » a un point gris ; la tuile du cadenas (`.eq-lock-i`) garde l'argent de sa famille « À chaque
   entrée » (une identité en argent, pas un blanc d'accent) ; « Feu vert » en pastille certificat.
 - La tuile « Rythme » (coffre et accueil, `vtRythmeHTML`) : au style d'Apple, le chiffre et les écarts entre les derniers payouts en barres grises pleines (`apBarres`) ; plus de frise (« pas Apple »).
@@ -3044,7 +3071,7 @@ node mtaille.mjs 1440 1000 # Mode Trading : le contenu suit la taille du bloc �
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès et pins parasols, départ des Jeux (ligne, bornes, trépied), open world (et 390 844)
-node equation.mjs 1440 900 # équation du risque : la forme simplifiée (à l'ouverture, ni les trois feux, ni le décompte, ni les pourquoi, ni les calculs par compte, ni les phrases des familles, ni l'explication des lignes de l'avis en vue ; chacun retrouvé : « Comment c'est noté », le menu des niveaux sous la pastille — focus, ↑ ↓, Échap, clic ailleurs, le niveau coché ne change rien —, « Détail » avec le pourquoi, la source et l'heure, « Lire les explications », les bulles ; ligne MESURE), moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, segment neutre de la roue, avis, report, pas à pas ; choisie quand même un jour de stop), le contrat mini / micro (question 1 et tuile du clip, la taille dite dans le contrat, 1 micro jamais trop gros, « Aucune entrée » un jour de stop), tendance sans sens (aucun achat ni vente), 8 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v3 à neuf et v2 à dix paramètres gardées), la tendance au carnet en indication (pastille neutre, hors du score, de la roue notée, de ce qui pèse et du pas à pas) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), roue par famille, sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, les comptes linkés réglés d'un coup (une ligne de groupe en tête : − / + depuis le plus prudent, valeur tapée, ↺, l'écart « 65–70 », dépliée avec la branche et le clip ensemble, un compte réglé à part, les heures du groupe dans la Discipline, focus gardé ; parmi 36 comptes, « + N comptes »), feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt, toute la largeur à 1878 px (et 1280 800, 390 844, 360 740)
+node equation.mjs 1440 900 # équation du risque : la forme simplifiée (à l'ouverture, ni les trois feux, ni le décompte, ni les pourquoi, ni les calculs par compte, ni les phrases des familles, ni l'explication des lignes de l'avis en vue ; chacun retrouvé : « Comment c'est noté », le menu des niveaux sous la pastille — focus, ↑ ↓, Échap, clic ailleurs, le niveau coché ne change rien —, « Détail » avec le pourquoi, la source et l'heure, « Lire les explications », les bulles ; ligne MESURE), moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), seuil d'amplitude = base × semaine × type × avancement (à l'aise, drawdown faible, objectif proche, palier, live ; plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases — plusieurs sessions, la session asiatique, tes tranches ajoutées / retirées, chevauchements réunis, minuit, ancienne forme relue, au moins une exigée —, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), la branche en conseil (« Attends T2 », sans niveau, réglable d'un cran − / + et ↺, jamais notée, pastille hors de la note, avis, report, pas à pas ; choisie quand même un jour de stop), le contrat mini / micro (question 1 et tuile du clip, la taille dite dans le contrat, 1 micro jamais trop gros, « Aucune entrée » un jour de stop), tendance sans sens (aucun achat ni vente), 8 tuiles notées ramenées sur 20 (feu sur la valeur exacte, fiches v3 à neuf et v2 à dix paramètres gardées), la tendance au carnet en indication (pastille neutre, hors du score, des anneaux et du pas à pas) + la bande « à chaque entrée », familles et couleurs (distinctes, aucune d'état, contrastes ≥ 3:1, niveau lisible sans elles), les anneaux du haut (un par famille notée, à la couleur de son état ; quatre sur une fiche d'autrefois) et leurs lignes (points, pastilles à la couleur de leur famille et de leur niveau, un clic mène à la tuile), le logo (le taureau, comme le Mode Trading), « Repartir de zéro » (confirmation en rouge, Annuler ne change rien, fiche, report des séances et case de la Discipline effacés, comptes gardés, reposer derrière), sommaire (clic → section, suit la lecture), par compte, saisie jamais écrasée, les comptes linkés réglés d'un coup (une ligne de groupe en tête : − / + depuis le plus prudent, valeur tapée, ↺, l'écart « 65–70 », dépliée avec la branche et le clip ensemble, un compte réglé à part, les heures du groupe dans la Discipline, focus gardé ; parmi 36 comptes, « + N comptes »), feu, avis, report, Discipline, historique, pas à pas, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés (clip et branche dépliés / repliés ensemble, jamais de vide sous le pourquoi d'une tuile étirée), barre du haut avec « Stratégie par défaut » (rien sur la journée, boutons sur une ligne, journée au milieu), cibles de 40 px au doigt, toute la largeur à 1878 px (et 1280 800, 390 844, 360 740)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
