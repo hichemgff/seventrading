@@ -92,8 +92,8 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   tout de suite ; les notifications n'écrivent que leur champ (`jdSauverChamps`, `updateDoc`) ; l'admin qui retire le compte d'un
   membre n'efface que lui ; une écriture refusée se dit (`jdEchec` : hors ligne, elle repart seule — 5 s, 15 s, 30 s, puis chaque
   minute, et au retour du réseau — ; refusée par Firestore, une fenêtre `jdAlerte`, une fois). Les vraies fonctions du SDK sont
-  dans `window.fbTx` : un test qui simule `window.fbFns.doc` retombe sur l'écriture simple d'autrefois (`jdEcrireUser`). Un onglet
-  ouvert avant ce correctif garde l'ancien code jusqu'à son rechargement. Test : `synchro.mjs` (Firestore simulé : transactions
+  dans `window.fbTx` : un test qui simule `window.fbFns.doc` retombe sur l'écriture simple d'autrefois (`jdEcrireUser`). En production
+  depuis le 15 octobre 2026 : un onglet ouvert avant ce correctif garde l'ancien code jusqu'à son rechargement. Test : `synchro.mjs` (Firestore simulé : transactions
   rejouées, écoute, updateDoc ; l'autre appareil, l'onglet en retard, le même compte des deux côtés, la fiche ouverte, les refus).
   Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
   compte d'un groupe linké) y vivent aussi.
@@ -2553,7 +2553,7 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   « Le compte » (épuration) : la plaque « La vie du compte » `#cpd-vie` (`cpdVie`), où `renderAccountLife` l'écrit
   (`.cpd-vie-c` ; `.cpt-bar-vie0` cache l'ancienne place). Le titre commence toujours par le nom du compte.
 - **La fiche épurée** (demande de l'utilisateur, 14 octobre 2026 : « beaucoup trop d'information et de répétition » ; plan
-  en six points approuvé, montré sur la branche) — l'ordre (`cpdOrdonner`) : **le pupitre** (médaille, solde, gain, trois
+  en six points approuvé, montré sur la branche, en production le 15 octobre 2026) — l'ordre (`cpdOrdonner`) : **le pupitre** (médaille, solde, gain, trois
   instruments, « Saisir ma séance », la règle en pastilles) ; **le sommaire** (`cpdNavItems` : Séances · Payouts (financé) ·
   Analyse · Le compte, et « + Séance ») ; **les séances**, la plus récente en haut (`cpdJournal` : les dix dernières, puis
   « Voir les N séances plus anciennes » `.cpd-jv`, `CPD.jTout` ; les plus anciennes ont `.cpd-jx` ; une séance ouverte
