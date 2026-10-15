@@ -34,6 +34,76 @@ ok(pm.lbl==='Bénéfice net · 2026'&&pm.sub.startsWith(pm.att),'cette année : 
 ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('jd-home-filtre')).mode==='annee'),'le choix est gardé');
 pm=await per('Depuis le début');
 ok(pm.lbl==='Bénéfice net global'&&pm.sub.startsWith(pm.att)&&pm.acc,'depuis le début : '+pm.sub);
+// Les repères (« Ton net te paie »), revus après la remarque d'un client (« ça bugue, je ne comprends pas comment
+// l'utiliser ») : un prix à la française, Entrée qui passe au champ suivant, une ligne à moitié remplie signalée,
+// les repères au-delà du troisième, un net négatif expliqué, un multiple énorme qui tient dans l'anneau.
+const px=await p.evaluate(()=>[['1.200',1200],['1 200',1200],['1 200',1200],['1,200',1200],['1 200,50 €',1200.5],['1.200,50',1200.5],['1,200.50',1200.5],
+  ['12,5',12.5],['0.25',.25],['900',900],['900 €',900],['2.5',2.5],['-5',NaN],['abc',NaN],['',NaN]].filter(([s,v])=>{const r=echPrix(s);return !(Number.isNaN(v)?Number.isNaN(r):r===v)}).map(x=>x[0]));
+ok(!px.length,'prix à la française : « 1.200 », « 1 200 », « 1 200,50 € », « 12,5 » lus juste'+(px.length?' — faux : '+px.join(' | '):''));
+const ct=await p.evaluate(()=>[echCourt(345),echCourt(1234),echCourt(26e3),echCourt(1.3e6),echCourt(.4),echCourt(2.25)].join(' '));
+ok(ct==='×345 ×1,2 k ×26 k ×1,3 M 40 % ×2,3','chiffres courts des médaillons : '+ct);
+await p.evaluate(async()=>{const d=getUserData();window.__svR=JSON.stringify(d.reperes||[]);d.reperes=[];await saveUserData(d);homeNetRendre()});
+const r0=await p.evaluate(()=>{const e=document.querySelector('#h-ech .ech2-0');return e?e.innerText.replace(/\s+/g,' '):''});
+ok(/Et en vrai, ton net représente quoi \?/.test(r0)&&/Ajouter un repère/.test(r0),'sans repère : l’invitation explique (« '+r0.slice(0,60)+'… »)');
+await p.click('#h-ech .ech2-vide');await p.waitForSelector('.ech-dlg');await p.waitForTimeout(120);
+const foc=()=>p.evaluate(()=>{const a=document.activeElement;return (a.dataset.i||'')+':'+(a.dataset.k||a.className||a.tagName)});
+ok(await foc()==='0:label'&&await p.evaluate(()=>/Comment ça marche/.test(document.querySelector('.ech-expl').textContent)),'la fenêtre s’ouvre sur le nom, et dit comment ça marche');
+await p.keyboard.type('Loyer');await p.keyboard.press('Enter');
+ok(await p.evaluate(()=>!!document.querySelector('.ech-dlg'))&&await foc()==='0:montant','Entrée dans le nom passe au prix (la fenêtre reste ouverte)');
+await p.keyboard.type('1.200');
+const r1=await p.evaluate(()=>{const net=Number(document.getElementById('h-net-global').dataset.net)/jdTaux(getUserData());
+  return {res:document.querySelector('.ech-dlg [data-r="0"]').textContent,att:net>0?echFait(net/1200):'—'}});
+ok(r1.res===r1.att,'« 1.200 » = 1 200 € : ton net en paie '+r1.res+' (attendu '+r1.att+')');
+await p.click('.ech-dlg [data-add]');await p.keyboard.type('Voyage au Japon');await p.click('.ech-dlg [data-ok]');await p.waitForTimeout(150);
+const r2=await p.evaluate(()=>{const m=document.querySelector('.ech-dlg .ech-msg');return {ouv:!!document.querySelector('.ech-dlg'),msg:m&&!m.hidden?m.textContent:'',err:!!document.querySelector('.ech-dlg [data-row="1"].err')}});
+ok(r2.ouv&&/prix de « Voyage au Japon »/.test(r2.msg)&&r2.err&&await foc()==='1:montant','une ligne sans prix se signale au lieu de disparaître : « '+r2.msg+' »');
+await p.keyboard.type('3 500');
+ok(await p.evaluate(()=>document.querySelector('.ech-dlg .ech-msg').hidden&&!document.querySelector('.ech-dlg .err')),'le message s’efface dès que le prix est tapé');
+for(const i of [0,1,2]){await p.click('.ech-dlg [data-idee="'+i+'"]');await p.waitForTimeout(60)}
+const r3=await p.evaluate(()=>({n:document.querySelectorAll('.ech-dlg .ech-r').length,note:document.querySelector('.ech-dlg .ech-note').textContent,
+  eteintes:[0,1,2].every(i=>document.querySelector('.ech-dlg [data-idee="'+i+'"]').disabled)&&!document.querySelector('.ech-dlg [data-idee="3"]').disabled,
+  focIdee:document.activeElement.dataset.idee}));
+ok(r3.n===5&&/3 premiers/.test(r3.note)&&r3.eteintes&&r3.focIdee==='3','idées : 5 repères, celles ajoutées s’éteignent, le focus passe à la suivante · '+r3.note);
+await p.click('.ech-dlg [data-up="4"]');
+ok(await p.evaluate(()=>document.querySelector('.ech-dlg [data-i="3"][data-k="label"]').value==='semaines de vacances'),'↑ remonte un repère');
+await p.keyboard.press('Control+Enter');await p.waitForTimeout(300);
+const r4=await p.evaluate(()=>({ouv:!!document.querySelector('.ech-dlg'),R:getUserData().reperes.map(r=>r.label+'='+r.montant),md:document.querySelectorAll('#h-ech .ech3').length,
+  plus:(document.querySelector('#h-ech .ech2-plus')||{}).textContent,foc:document.activeElement.classList.contains('ech2-ed'),
+  tip:(document.querySelector('#h-ech .ech3')||{dataset:{}}).dataset.tip||''}));
+ok(!r4.ouv&&r4.R.join(' | ')==='Loyer=1200 | Voyage au Japon=3500 | mois de loyer=900 | semaines de vacances=1500 | billets Paris–Tokyo=1100','⌘ / Ctrl + Entrée enregistre : '+r4.R.join(' | '));
+ok(r4.md===3&&r4.plus==='+2'&&r4.foc,'l’accueil montre les 3 premiers et « +2 » ; le focus revient sur « Modifier »');
+ok(/^Ton net \(.+\s€\) paie .+« Loyer » \(1\s200\s€\)/.test(r4.tip),'la bulle d’un médaillon dit le calcul : '+r4.tip);
+await p.screenshot({path:S+'shots/reperes_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.home-hero').getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height}})});
+// Un médaillon ouvre sa ligne ; « +2 » ouvre le quatrième ; Échap sans changement ferme tout de suite
+await p.click('#h-ech .ech3:nth-child(2)');await p.waitForSelector('.ech-dlg');await p.waitForTimeout(120);
+ok(await foc()==='1:montant','un clic sur un médaillon ouvre sa ligne (le prix)');
+await p.keyboard.press('Escape');await p.waitForTimeout(150);
+ok(await p.evaluate(()=>!document.querySelector('.ech-dlg')&&!document.querySelector('.jda-ov')),'Échap sans changement ferme sans rien demander');
+await p.click('#h-ech .ech2-plus');await p.waitForSelector('.ech-dlg');await p.waitForTimeout(120);
+ok(await foc()==='3:montant','« +2 » ouvre la fenêtre sur le quatrième repère');
+// Un prix minuscule s'explique ; fermer avec des changements demande confirmation
+await p.fill('.ech-dlg [data-i="3"][data-k="montant"]','1,2');
+ok(await p.evaluate(()=>/1,2 € seulement \?/.test((document.querySelector('.ech-dlg [data-row="3"] .ech-av')||{}).textContent||'')),'un prix de 1,2 € fait demander s’il ne manquait pas des zéros');
+await p.keyboard.press('Escape');await p.waitForSelector('.jda-ov');
+ok(await p.evaluate(()=>/Abandonner les changements/.test(document.querySelector('.jda-ov').textContent)),'fermer avec des changements : « Abandonner les changements ? »');
+await p.click('.jda-ov .jda-non');await p.waitForTimeout(450);
+ok(await p.evaluate(()=>!!document.querySelector('.ech-dlg')&&!document.querySelector('.jda-ov')),'« Continuer » garde la fenêtre ouverte');
+await p.click('.ech-dlg .modal-close');await p.waitForSelector('.jda-ov');await p.click('.jda-ov .jda-ok');await p.waitForTimeout(450);
+ok(await p.evaluate(()=>!document.querySelector('.ech-dlg')&&getUserData().reperes[3].montant===1500),'« Abandonner » ferme sans rien changer');
+// Un net qui n'est pas positif sur la période : les médaillons s'expliquent au lieu de disparaître sans un mot
+const r5=await p.evaluate(()=>{const d=getUserData(),m=homeFiltre.mode;homeFiltre.mode='mois';setHTML('h-ech',echHTML(d,-250));
+  const e=document.querySelector('#h-ech .ech2');const r={t:e.innerText.replace(/\s+/g,' '),per:!!e.querySelector('.ech2-per'),tout:echNetTout(d)};homeFiltre.mode=m;return r});
+ok(/Ce mois-ci, ton net n’est pas positif : tes 5 repères reviennent dès qu’il l’est/.test(r5.t)&&r5.per===(r5.tout>0),'net négatif ce mois-ci : « '+r5.t.slice(0,90)+'… »'+(r5.per?' et « Voir avec ton net depuis le début »':''));
+if(r5.per){await p.click('#h-ech .ech2-per');await p.waitForTimeout(350);
+  ok(await p.evaluate(()=>homeFiltre.mode==='tout'&&document.querySelectorAll('#h-ech .ech3').length===3),'« Voir avec ton net depuis le début » ramène les médaillons')}
+// Un multiple énorme (un café à 2,50 €) tient dans son anneau
+await p.evaluate(async()=>{const d=getUserData();d.reperes.unshift({label:'cafés',montant:2.5});await saveUserData(d);homeNetRendre()});await p.waitForTimeout(300);
+const r6=await p.evaluate(()=>{const b=document.querySelector('#h-ech .ech3 b'),g=document.createRange();g.selectNodeContents(b);const t=g.getBoundingClientRect(),r=b.closest('.ech3-r').getBoundingClientRect();
+  const l=document.querySelector('#h-ech .ech2-l'),B=[...l.children].map(c=>c.getBoundingClientRect());
+  return {txt:b.textContent,w:t.width,in:r.width-12,ligne:B.every(x=>x.top<B[0].bottom&&x.bottom>B[0].top),titres:document.querySelectorAll('#h-ech [title]').length}});
+ok(r6.w<=r6.in&&r6.ligne,'un gros multiple tient dans l’anneau ('+r6.txt+' : '+Math.round(r6.w)+' px sur '+Math.round(r6.in)+'), les médaillons et « +N » sur une ligne');
+ok(!r6.titres,'aucune bulle title dans les repères');
+await p.evaluate(async r=>{const d=getUserData();d.reperes=JSON.parse(r);await saveUserData(d);homeNetRendre()},await p.evaluate(()=>window.__svR));
 // La phrase du jour : dans le bandeau, la même toute la journée, une autre demain
 const q=await p.evaluate(()=>{const e=document.getElementById('home-quote');const t=e.querySelector('.hq-t p').textContent;
   const autres=[];for(let i=1;i<=3;i++){const d=new Date(Date.parse(todayISO()+'T12:00:00Z')+i*864e5).toISOString().slice(0,10);autres.push(a2PhraseDuJour(d)[0])}
