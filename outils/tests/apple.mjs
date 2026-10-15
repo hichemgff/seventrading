@@ -31,6 +31,8 @@ const etats=[
  ['financés',"switchView('dashboard');accVue('vue','cartes');openPhase('funded')"],['live',"switchView('dashboard');openPhase('live')"],
  ['fiche challenge',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0])"],
  ['fiche financée',"openPhase('funded');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].funded&&(D[k].funded.days||[]).length);openAccountPage(k)"],
+ ['fiche financée dépliée',"openPhase('funded');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].funded&&(D[k].funded.days||[]).length);openAccountPage(k);cpdCompteBasculer(true);cpdAnaChoisir('cal');var b=document.querySelector('#acc-dd .cpd-prb');b&&b.getAttribute('aria-expanded')!=='true'&&b.click()"],
+ ['fiche challenge dépliée',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0]);cpdCompteBasculer(true);cpdAnaChoisir('trades')"],
  ['agrandir la courbe',"openPhase('challenge');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].challenge&&(D[k].challenge.days||[]).length>2);k&&openChartModal(k)"],
  ['séance ouverte',"var d=document.querySelector('#modal-days .day-card .dc-sum');d&&d.click()"],
  ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],
@@ -45,7 +47,11 @@ const etats=[
  ['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
- ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],['profil',"openSettings()"]];
+ ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],['profil',"openSettings()"],
+ // l'admin, au style d'Apple depuis le 15 octobre 2026 (choix de l'utilisateur : « le même design que le reste du site »)
+ ['admin',"switchView('admin');cpfAdmOnglet('pilotage')"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],
+ ['admin prop firms',"switchView('admin');cpfAdmOnglet('pf')"],['admin communauté',"switchView('admin');cpfAdmOnglet('com')"],
+ ['admin comparateur',"switchView('admin');cpfAdmOnglet('firmes')"]];
 const tout={}, total={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
@@ -66,10 +72,13 @@ for(const [nom,js] of etats){
       return {t:ton(r,g,b),a,r,g,b}});
     const prem=t=>coul(t)[0];
     const exclu='#boot-overlay,#login-overlay,#md,.mapx-scene,#view-before30,#cpb-print,.cpb-doc,.jd-cal,.jd-av,.cm-av,.sf-av,.adm2-av,.pf-av,.v2-av,img,.jd-flogo,'
-      +(premiere?'':'.v2-tick,')+'.a2-ce,#vc-ov,.vt-cf,.vt-cf2,#view-admin,.tradingview-widget-container,canvas,.tv-lightweight-charts,.cpt-md,.acc-boss,.jdk,.v2-aide,#jd-seal,.hud-logo,.au-mot,.hud-subtitle';
-    // les interrupteurs d'iOS (verts quand ils sont activés) et la pastille rouge de la cloche (le badge d'Apple, choix de l'utilisateur)
-    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.jd-sw,.rv-sw,.hud-notif-n';
-    const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal'];
+      +(premiere?'':'.v2-tick,')+'.a2-ce,#vc-ov,.vt-cf,.vt-cf2,.tradingview-widget-container,canvas,.tv-lightweight-charts,.cpt-md,.acc-boss,.jdk,.v2-aide,#jd-seal,.hud-logo,.au-mot,.hud-subtitle';
+    // les interrupteurs d'iOS (verts quand ils sont activés), la pastille rouge de la cloche (le badge d'Apple, choix de l'utilisateur)
+    // et la coche verte d'une règle tenue (le rond plein des Rappels : la Discipline, les conditions d'un payout remplies)
+    // et la capsule teintée de rouge d'Apple pour détruire (supprimer, cramer)
+    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.jd-sw,.rv-sw,.hud-notif-n,'
+      +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger';
+    const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
     const nomDe=e=>{const cl=x=>[...(x.classList||[])].filter(c=>!/^jd-|^vu$|^fini$|^deja$|^ap-t-/.test(c));
       const c=cl(e).slice(0,3).join('.');let a=e.parentElement;while(a&&!cl(a).length&&!a.id)a=a.parentElement;

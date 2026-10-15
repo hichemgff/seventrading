@@ -1,4 +1,4 @@
-// Séances du carnet repliées par défaut ; payouts des comptes → comptabilité (après profit split).
+// Séances repliées par défaut (le journal de la fiche) ; payouts des comptes → comptabilité (après profit split).
 import {ouvrir,S} from './base.mjs';
 const W=+process.argv[2]||1440, H=+process.argv[3]||900;
 const {p,errs,fin}=await ouvrir(8378,W,H,false);
@@ -20,10 +20,11 @@ await p.evaluate(()=>{
   openPhase('funded');openAccountPage('ACC-01-F');
 });
 await p.waitForTimeout(900);
-const pl=await p.evaluate(()=>[...document.querySelectorAll('.tv-seance')].map(s=>s.classList.contains('plie')+':'+getComputedStyle(s.querySelector('.tv-s-b')).display));
-ok(pl.length===2&&pl.every(x=>x==='true:none'),'séances du carnet repliées à l\'ouverture : '+pl.join(','));
-await p.click('.tv-seance .tv-s-h');await p.waitForTimeout(300);
-ok(await p.evaluate(()=>!document.querySelector('.tv-seance').classList.contains('plie')),'un clic déplie la séance');
+// Le carnet n'a plus sa liste des séances (le journal les donne) : les séances du journal sont repliées à l'ouverture
+const pl=await p.evaluate(()=>({tv:document.querySelectorAll('#tv-sec .tv-seance').length,j:[...document.querySelectorAll('#modal-days>.day-card')].map(c=>c.classList.contains('open'))}));
+ok(pl.tv===0&&pl.j.length===1&&pl.j.every(x=>!x),'séances repliées à l\'ouverture : '+JSON.stringify(pl));
+await p.click('#modal-days>.day-card .dc-sum');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>document.querySelector('#modal-days>.day-card').classList.contains('open')),'un clic déplie la séance');
 // Profit split lu dans le comparateur
 const sp=await p.evaluate(()=>({t:splitTextes(getUserData().accounts['ACC-01-F']),d0:splitDefaut(getUserData().accounts['ACC-01-F'],0),inc:splitDefaut(getUserData().accounts['ACC-02-F'],0),
   a:splitPct('100% puis 90/10',0),b:splitPct('100% puis 90/10',1),c:splitPct('80/20 au-dessus de $4k de solde / 50/50 sous $4k (à tranches)',0),d:splitPct('progressif 75→100%',0),e:splitPct('100% (aucun split en Sim Funded)',0),f:splitPct('95/5',0)}));

@@ -57,11 +57,14 @@ ok(fh.hero&&fh.parcours===3&&fh.kpi[0]==='Séances'&&fh.entete==='none'&&fh.cal>
 await p.screenshot({path:S+'shots/comptes_fiche_'+W+'.png'});
 // Les blocs paraissent quand on les voit
 const avant=await p.evaluate(()=>{const r=document.getElementById('acc-rules-grid').closest('.acc-rules-section');return {rv:r.classList.contains('cpt-rv'),vu:r.classList.contains('vu')}});
+// Elles attendent dans « Le compte », replié : elles paraissent quand il s'ouvre
+await p.click('#cpd-compte');await p.waitForTimeout(300);
 await p.evaluate(()=>document.querySelector('.acc-rules-section').scrollIntoView({block:'center'}));await p.waitForTimeout(900);
 const apres=await p.evaluate(()=>document.querySelector('.acc-rules-section').classList.contains('vu'));
-ok(avant.rv&&!avant.vu&&apres,'les règles paraissent au défilement ('+JSON.stringify(avant)+' → '+apres+')');
-// Un clic sur une case du calendrier ouvre la séance
-await p.evaluate(()=>document.getElementById('cpt-fcal').scrollIntoView({block:'center'}));await p.waitForTimeout(700);
+ok(avant.rv&&!avant.vu&&apres,'les règles paraissent à l’ouverture de « Le compte » ('+JSON.stringify(avant)+' → '+apres+')');
+await p.click('#cpd-compte');await p.waitForTimeout(300);
+// Un clic sur une case du calendrier (l'onglet de l'analyse) ouvre la séance
+await p.evaluate(()=>{cpdAnaChoisir('cal');document.getElementById('cpt-fcal').scrollIntoView({block:'center'})});await p.waitForTimeout(700);
 await p.click('#cpt-fcal button.cpd-j');await p.waitForTimeout(900);
 ok(await p.evaluate(()=>!!document.querySelector('#modal-days .day-card.open')),'le calendrier ouvre la séance');
 // Cramer puis supprimer depuis la fiche

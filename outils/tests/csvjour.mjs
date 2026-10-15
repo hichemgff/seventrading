@@ -20,8 +20,8 @@ await p.evaluate(()=>adjustDaysCount(1));await p.waitForTimeout(600);
 const apres=await p.evaluate(n=>getUserData().accounts[n].challenge.days.length,nom);
 const ok=(c,m)=>{console.log((c?'OK   ':'ÉCHEC ')+m);if(!c)process.exitCode=1};
 ok(apres===avant+1,'« + Séance » : la séance vide reste dans les données ('+avant+' → '+apres+')');
-// la nouvelle séance : la dernière carte
-const last=p.locator('.day-card').last();
+// la nouvelle séance : la carte du haut (le journal montre la plus récente en premier)
+const last=p.locator('#modal-days>.day-card').first();
 await last.scrollIntoViewIfNeeded();
 // déplier si besoin
 const btn=last.locator('.day-csv');

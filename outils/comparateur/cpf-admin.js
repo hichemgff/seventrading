@@ -17,6 +17,7 @@ function cpfAdmOnglet(o){
   if(o==='comptes'&&typeof renderAdmin==='function'){renderAdmin();if(typeof admCharger==='function'&&!adm.charge)admCharger()}
   else if(o==='firmes')cpfAdmRender();
   else if(typeof admRender==='function')admRender();
+  if(typeof admNavCentrer==='function')admNavCentrer();
 }
 function cpfAdmCopie(x){return JSON.parse(JSON.stringify(x))}
 function cpfAdmMsg(t,type){cpfAdm.msg=t;cpfAdm.msgT=type||'ok';cpfAdmRender()}
@@ -171,8 +172,40 @@ async function cpfAdmAppliquerReleve(){
    texte déjà corrigé (ou modifié depuis dans l'admin) reste tel quel. ─── */
 var CPF_CORRECTIFS=[
   {id:'apex-min-500',firme:'apex',type:'finances',champ:'cap',note:'Apex : minimum de 500 $ par demande de payout',
-   manque:function(v){return !/\bmin\b/i.test(String(v||''))},corrige:function(v){return String(v||'').trim()+' - min $500'}}
+   manque:function(v){return !/\bmin\b/i.test(String(v||''))},corrige:function(v){return String(v||'').trim()+' - min $500'}},
+  /* Les jours d'un payout (14 octobre 2026, demande de l'utilisateur : « Lucid, 5 jours de trading à 150 $ sur le 50K ») :
+     les règles relues dans le centre d'aide de Lucid et de Tradeify. depart = {formule: {champ: ancien texte}} — un champ
+     qui a encore l'ancien texte (celui de mapropfirm) prend celui des données de départ, taille par taille. */
+  {id:'lucid-2026-10',firme:'lucid',type:'finances',note:'Lucid : 5 jours gagnants au minimum de la taille (Flex), objectif de profit (Pro, Direct), plafonds et minimum de 500 $, cycle en gain',
+   depart:{flex:{frequence:/^\s*5 jours gagnants min\/cycle\s*$/i,cap:/^\s*50%\s*\/\s*cycle\s*$/i},
+     direct:{frequence:/jours profitables/i,cap:/^(?![\s\S]*\bmin\b)/i,buffer:/^\s*buffer requis\s*$/i},
+     pro:{frequence:/tous les 3 jours/i,cap:/^(?![\s\S]*\bmin\b)/i},
+     'daily-dll':{frequence:/^\s*quotidien \(après buffer\)\s*$/i},'daily-no-dll':{frequence:/^\s*quotidien \(après buffer\)\s*$/i}}},
+  {id:'tradeify-select-2026-10',firme:'tradeify',type:'finances',note:'Tradeify Select : le minimum d’un jour gagnant (Flex), cycle en gain',
+   depart:{'select-flex':{frequence:/^\s*5 jours gagnants\/cycle\s*$/i},'select-daily':{frequence:/^\s*quotidien \(après buffer\)\s*$/i}}}
 ];
+// Un champ des données de départ (firmes.json) : la firme, la formule, la taille.
+function cpfDepartVal(firme,type,plan,taille,champ){
+  var f=((CPF_DEPART&&CPF_DEPART.firmes)||[]).find(function(x){return x.id===firme}), p=f&&(f[type]||[]).find(function(x){return x.id===plan});
+  var t=p&&(p.tailles||[]).find(function(x){return Number(x.t)===Number(taille)});
+  return t&&t[champ]!=null?t[champ]:null;
+}
+function cpfCorriger(c,copie){
+  var n=0;
+  (copie[c.type]||[]).forEach(function(pl){
+    var dp=c.depart&&c.depart[pl.id];
+    if(c.depart&&!dp)return;
+    (pl.tailles||[]).forEach(function(t){
+      if(dp){Object.keys(dp).forEach(function(ch){
+        if(!dp[ch].test(String(t[ch]==null?'':t[ch])))return;
+        var v=cpfDepartVal(c.firme,c.type,pl.id,t.t,ch);
+        if(v!=null&&v!==t[ch]){t[ch]=v;n++}
+      })}
+      else if(c.manque(t[c.champ])){t[c.champ]=c.corrige(t[c.champ]);n++}
+    });
+  });
+  return n;
+}
 async function cpfCorrectifs(){
   if(cpf.corrEnCours||cpf.src!=='firestore'||!cpf.d||typeof adminAutorise!=='function'||!adminAutorise())return;
   var faits=(cpf.meta&&Array.isArray(cpf.meta.correctifs))?cpf.meta.correctifs:[], F=window.fbFns, poses=[], ecrits=0;
@@ -183,8 +216,7 @@ async function cpfCorrectifs(){
     for(var i=0;i<A.length;i++){
       var c=A[i], f=(cpf.d.firmes||[]).find(function(x){return x.id===c.firme});
       if(!f)continue;   // la firme n'est pas (encore) dans Firestore : rien à corriger, on regardera la prochaine fois
-      var copie=cpfAdmCopie(f), n=0;
-      (copie[c.type]||[]).forEach(function(pl){(pl.tailles||[]).forEach(function(t){if(c.manque(t[c.champ])){t[c.champ]=c.corrige(t[c.champ]);n++}})});
+      var copie=cpfAdmCopie(f), n=cpfCorriger(c,copie);
       if(n){
         try{await F.addDoc(F.collection(window.fbDb,'firmesHisto'),{id:c.firme,date:Date.now(),par:(currentUser&&currentUser.email)||'',fiche:JSON.stringify(cpfAdmPropre(f)),note:'avant le correctif : '+c.note})}catch(e){}
         var fiche=cpfAdmPropre(copie); fiche.majLe=cpfAujourdhui();

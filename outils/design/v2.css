@@ -193,13 +193,13 @@ html.v2 .red,html.v2 .neg,html.v2 .down{color:var(--v-red)}
 
 /* ─── Boutons : filet sur fond sombre, 6 px ─── */
 html.v2 :is(.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.tv-b,.doc-act,.sec-go,.days-step-btn,
-  .rm-vb,.rm-cpt-b,.cyc-t,.cyc-add,.ech-add,.acc-rules-add,.goal-today,.goal-gear,.fc-fold,.mapx-leg-b,.phase-rit,.jdr-back,
+  .rm-vb,.rm-cpt-b,.cyc-t,.cyc-add,.ech-add,.acc-rules-add,.goal-today,.goal-gear,.fc-fold,.mapx-leg-b,.jdr-back,
   .cf-annuler,.onb2-back,.onb2-add,.plg-add,.hfil-p,.adm-card-open,.soc-mini,.b30-g-del,.day-csv,.jd-vid,.jd-shot){
   font-family:var(--v-sans)!important;font-size:13px!important;font-weight:500!important;
   background:var(--v-surface)!important;border:1px solid var(--v-line-2)!important;color:var(--v-ink)!important;
   border-radius:var(--v-r-sm)!important;transition:background .12s,border-color .12s,color .12s!important}
 html.v2 :is(.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.tv-b,.doc-act,.sec-go,.days-step-btn,
-  .rm-vb,.rm-cpt-b,.cyc-t,.cyc-add,.ech-add,.acc-rules-add,.goal-today,.goal-gear,.fc-fold,.mapx-leg-b,.phase-rit,.jdr-back,
+  .rm-vb,.rm-cpt-b,.cyc-t,.cyc-add,.ech-add,.acc-rules-add,.goal-today,.goal-gear,.fc-fold,.mapx-leg-b,.jdr-back,
   .cf-annuler,.onb2-back,.onb2-add,.plg-add,.hfil-p,.adm-card-open,.soc-mini,.b30-g-del,.day-csv,.jd-vid,.jd-shot):hover{
   background:var(--v-surface-3)!important;border-color:var(--v-line-3)!important;color:#fff!important}
 /* L'action principale : l'or plein, texte noir. */

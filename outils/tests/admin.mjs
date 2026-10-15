@@ -54,11 +54,40 @@ await p.evaluate(()=>{
   switchView('admin');
 });
 await p.waitForTimeout(1200);
+// Le style d'Apple (choix de l'utilisateur, 15 octobre 2026 : « le même design que le reste du site ») : plus d'or hors de
+// l'action principale et des codes promo, aucune animation en boucle, aucun dégradé d'or, rien qui sorte de l'écran.
+const styleKo=[];
+const verifStyle=async nom=>{
+  const r=await p.evaluate(()=>{
+    const R=[], hote=document.getElementById('view-admin');
+    const rgb=s=>{const m=String(s||'').match(/rgba?\(([^)]+)\)/);if(!m)return null;const v=m[1].split(/[ ,\/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v.length>3?v[3]:1}};
+    const teinte=c=>{const r=c.r/255,g=c.g/255,b=c.b/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;if(!d)return {h:0,s:0,l};
+      const s=d/(1-Math.abs(2*l-1));let h=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;if(h<0)h+=360;return {h,s,l}};
+    const or=c=>{if(!c||c.a<.12)return false;const t=teinte(c);return t.h>=39&&t.h<=56&&t.s>.35&&t.l>.3&&t.l<.88};
+    const nom=el=>(el.tagName.toLowerCase()+'.'+String(el.className&&el.className.baseVal!=null?el.className.baseVal:el.className).trim().replace(/\s+/g,'.')).slice(0,70);
+    hote.querySelectorAll('*').forEach(el=>{
+      const b=el.getBoundingClientRect();if(!b.width||!b.height)return;
+      if(el.closest('.settings-btn-primary,.cpf-code,.acc-cards,.cpf-logo,.jd-flogo,.cpf-btn.gold,.jd-av'))return;
+      const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0)return;
+      const txt=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
+      if(txt&&or(rgb(cs.color)))R.push('or (texte) '+nom(el)+' « '+el.textContent.trim().slice(0,28)+' »');
+      if(or(rgb(cs.backgroundColor)))R.push('or (fond) '+nom(el));
+      for(const k of ['Top','Right','Bottom','Left'])if(parseFloat(cs['border'+k+'Width'])>0&&or(rgb(cs['border'+k+'Color']))){R.push('or (bord) '+nom(el));break}
+      if(/gradient/.test(cs.backgroundImage)&&/rgba?\((2[0-4]\d|25[0-5]), (1[6-9]\d|2[0-3]\d), ([0-9]{1,2}|1[0-3]\d)[,)]/.test(cs.backgroundImage))R.push('dégradé d’or '+nom(el));
+      if(cs.animationName!=='none'&&cs.animationIterationCount==='infinite'&&cs.animationPlayState!=='paused'&&!el.closest('.adm-load'))R.push('animation en boucle '+nom(el)+' ('+cs.animationName+')');
+      if(el.tagName!=='svg'&&!el.closest('svg')&&b.right>innerWidth+1&&!el.closest('.adm-nav,.adm-seg,.adm2-filtres,.cpf-adm-gw,.adm2-gt,.adm-fil-l,.adm-tab,.cpf-adm-secs'))R.push('sort de l’écran '+nom(el));
+    });
+    return [...new Set(R)].slice(0,25);
+  });
+  console.log('style '+nom+' :',r.length?'\n  '+r.join('\n  '):'rien');
+  if(r.length)styleKo.push(nom);
+};
 const etat=()=>p.evaluate(()=>({onglet:cpfAdm.onglet,debord:document.documentElement.scrollWidth>innerWidth,
   plus:(document.getElementById('adm-plus')||{}).offsetHeight|0,kpi:document.querySelectorAll('#adm-plus .kpi').length,
   graphes:document.querySelectorAll('#adm-plus svg.adm-ch').length,refus:adm.d&&adm.d.refus}));
 console.log('pilotage :',JSON.stringify(await etat()));
 await shot('1-pilotage');
+await verifStyle('pilotage');
 const defile=async()=>{await p.evaluate(async()=>{for(let y=0;y<document.body.scrollHeight;y+=400){scrollTo(0,y);await new Promise(r=>setTimeout(r,60))}scrollTo(0,0)});await p.waitForTimeout(500)};
 await defile(); await shot('1b-pilotage-complet',true);
 // Survol d'une barre : l'infobulle maison
@@ -66,6 +95,7 @@ const b=p.locator('#adm-plus svg.adm-ch g >> nth=-1'); if(await b.count()){await
 await p.evaluate(()=>cpfAdmOnglet('comptes')); await p.waitForTimeout(400);
 console.log('membres :',await p.evaluate(()=>document.querySelectorAll('#admin-host .adm2-ligne, #admin-host [onclick^="adminOuvrir"]').length+' lignes · débord='+(document.documentElement.scrollWidth>innerWidth)));
 await shot('2-membres');
+await verifStyle('membres');
 await p.evaluate(()=>{const e=document.querySelector('#admin-host .adm2-liste');if(e)scrollTo(0,e.getBoundingClientRect().top+scrollY-90)});await p.waitForTimeout(200);await p.screenshot({path:S+'shots/adm-'+M+'-2c-liste.png'});
 console.log('sans e-mail :',await p.evaluate(()=>adminSansEmail().map(u=>u.uid).join(',')));
 await p.click('#admin-host .adm2-orph button'); await p.waitForTimeout(300); await shot('2b-sans-email');
@@ -73,9 +103,20 @@ await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(200);
 console.log('sans le mot :',await p.evaluate(()=>document.querySelector('.cpf-dlg .cpf-dlg-err').textContent));
 await p.fill('.cpf-dlg input[data-k=mot]','supprimer'); await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(500);
 console.log('après suppression :',await p.evaluate(()=>({restants:Object.keys(__db).filter(k=>/\/(x\d|y\d)$/.test(k)).join(','),carte:!!document.querySelector('#admin-host .adm2-orph'),membres:adminListe.length})));
+await p.evaluate(()=>{adminOuvrir('u2')}); await p.waitForTimeout(500);
+await p.evaluate(()=>{const f=document.getElementById('adm2-fiche');if(f)scrollTo(0,f.getBoundingClientRect().top+scrollY-80)}); await p.waitForTimeout(250);
+await p.screenshot({path:S+'shots/adm-'+M+'-2d-dossier.png'});
+await verifStyle('dossier');
+await p.evaluate(()=>{adminPlier('u2|challenge')}); await p.waitForTimeout(500);
+await p.evaluate(()=>{const f=document.querySelector('#adm2-fiche .adm2-pli');if(f)scrollTo(0,f.getBoundingClientRect().top+scrollY-90)}); await p.waitForTimeout(250);
+await p.screenshot({path:S+'shots/adm-'+M+'-2e-dossier-comptes.png'});
+console.log('dossier :',await p.evaluate(()=>({titre:(document.querySelector('#adm2-fiche .adm-hero h2')||{}).textContent,cartes:document.querySelectorAll('#adm2-fiche .account-card').length,
+  depenses:document.querySelectorAll('#adm2-fiche .adm2-gt tbody tr').length})));
+await p.evaluate(()=>{adminFermer()}); await p.waitForTimeout(300);
 await p.evaluate(()=>cpfAdmOnglet('pf')); await p.waitForTimeout(400);
 console.log('prop firms :',await p.evaluate(()=>admStatsFirmes().map(s=>s.nom+' '+s.comptes+'c '+(s.reussite==null?'—':s.reussite+'%')).join(' | ')));
 await shot('3-propfirms');
+await verifStyle('prop firms');
 await p.locator('#adm-plus .adm-pf >> nth=0').click(); await p.waitForTimeout(300);
 await shot('3b-propfirm-detail');
 await p.evaluate(()=>{adm.seuil=2;admRender()});await p.click('#adm-plus button:has-text("Publier")'); await p.waitForTimeout(300);
@@ -84,8 +125,17 @@ console.log('publié :',await p.evaluate(()=>{const s=__db['firmes/_stats'];retu
 await p.evaluate(()=>cpfAdmOnglet('com')); await p.waitForTimeout(400);
 console.log('communauté :',await p.evaluate(()=>document.querySelectorAll('#adm-plus .adm-post').length+' posts, '+document.querySelectorAll('#adm-plus .adm-post.sig').length+' signalé(s)'));
 await shot('4-communaute');
+await verifStyle('communauté');
 await p.evaluate(()=>cpfAdmOnglet('firmes')); await p.waitForTimeout(500);
 await shot('5-comparateur'); await defile(); await shot('5b-comparateur-complet',true);
+await verifStyle('comparateur');
+// l'éditeur d'une firme
+await p.evaluate(()=>cpfAdmOuvrir('apex')); await p.waitForTimeout(500);
+await p.evaluate(()=>scrollTo(0,0)); await p.waitForTimeout(150);
+await shot('5c-editeur'); await verifStyle('éditeur');
+await p.evaluate(()=>{cpfAdm.sec='evals';cpfAdmRender()}); await p.waitForTimeout(400);
+await shot('5d-editeur-formules',true); await verifStyle('éditeur, formules');
+await p.evaluate(()=>{cpfAdm.sale=false;cpfAdmFermer&&cpfAdmFermer()}); await p.waitForTimeout(300);
 // Le guide lit les stats publiées
 await p.evaluate(()=>{switchView('comparateur');cpf.charge=false;cpfCharger(true)}); await p.waitForTimeout(500);
 const pub=await p.evaluate(()=>Object.keys((cpf.stats||{}).firmes||{})[0]);
@@ -94,5 +144,6 @@ if(pub){await p.evaluate(id=>cpfAller('guide',id),pub);await p.waitForTimeout(40
   await p.waitForTimeout(300); await shot('6-guide-membres');}
 // CSV : téléchargement maison, pas de fenêtre
 console.log('fenêtres natives :',natives);
+console.log('style d’Apple :',styleKo.length?'à revoir ('+styleKo.join(', ')+')':'tenu partout');
 console.log("erreurs :",errs.length?errs.join("\n"):"aucune");
 await fin();

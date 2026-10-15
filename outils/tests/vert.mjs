@@ -30,6 +30,8 @@ const etats=[
  ['financés',"switchView('dashboard');accVue('vue','cartes');openPhase('funded')"],['live',"switchView('dashboard');openPhase('live')"],
  ['fiche challenge',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0])"],
  ['fiche financée',"openPhase('funded');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].funded&&(D[k].funded.days||[]).length);openAccountPage(k)"],
+ ['fiche financée dépliée',"openPhase('funded');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].funded&&(D[k].funded.days||[]).length);openAccountPage(k);cpdCompteBasculer(true);cpdAnaChoisir('cal');var b=document.querySelector('#acc-dd .cpd-prb');b&&b.getAttribute('aria-expanded')!=='true'&&b.click()"],
+ ['fiche challenge dépliée',"openPhase('challenge');openAccountPage(Object.keys(getUserData().accounts).find(k=>getUserData().accounts[k].challenge&&!getUserData().accounts[k].challenge.state)||Object.keys(getUserData().accounts)[0]);cpdCompteBasculer(true);cpdAnaChoisir('trades')"],
  ['agrandir la courbe',"openPhase('challenge');var D=getUserData().accounts,k=Object.keys(D).find(k=>D[k].challenge&&(D[k].challenge.days||[]).length>2);k&&openChartModal(k)"],
  ['séance ouverte',"var d=document.querySelector('#modal-days .day-card .dc-sum');d&&d.click()"],
  ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],

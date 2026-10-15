@@ -184,7 +184,9 @@ function notifRendre(){
     +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les respects, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
 }
 // Retenir ce qui a été vu est une écriture de suivi : sans la pastille « Enregistré ».
-function notifSauver(d){window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}}
+// Une écriture de suivi : seulement les notifications (jdSauverChamps) — un onglet resté ouvert ailleurs ne réécrit plus
+// tout le document avec ses vieilles données (bug du 14 octobre 2026 : une séance et un compte cramé effacés).
+function notifSauver(d){if(typeof jdSauverChamps==='function'&&d&&d.notifs&&jdSauverChamps(d,{notifs:d.notifs}))return;window.jdSauverMuet=1;try{saveUserData(d)}catch(e){}finally{window.jdSauverMuet=0}}
 function notifOuvrir(){
   var pop=document.getElementById('hud-notif-pop'), b=document.getElementById('hud-notif'); if(!pop)return;
   if(!pop.hidden){notifFermer();return}

@@ -169,6 +169,30 @@ html.v2 #account-page-host .cpd-nav .cpd-nav-plus .cpt-ic{width:15px;height:15px
 .sj-vide>p{margin:0;max-width:440px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.6)}
 .sj-vide-b{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px}
 .sj-vide .sj-sf{width:16px;height:16px}
+/* « Saisir une séance » : la première ligne du journal (une ligne de la liste d'Apple, aux colonnes des séances), la tuile
+   teintée d'or de l'action principale ; la pastille « + Séance » du titre n'a plus lieu d'être en v2. */
+html.v2 #account-page-host #modal-days>.sj-ajout{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:48px minmax(0,1fr) 16px;align-items:center;gap:16px;
+  width:100%;min-height:68px;padding:12px 20px;border-radius:22px 22px 0 0;cursor:pointer;font-family:var(--ap-font,inherit);color:#FFFFFF;-webkit-tap-highlight-color:transparent;transition:background .15s}
+html.v2 #account-page-host #modal-days>.sj-ajout:hover{background:rgba(255,255,255,.04)}
+html.v2 #account-page-host #modal-days>.sj-ajout:active{background:rgba(255,255,255,.07)}
+html.v2 #account-page-host #modal-days>.sj-ajout:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+html.v2 #account-page-host #modal-days>.sj-ajout+.day-card::before{content:''!important;display:block!important;position:absolute!important;left:84px!important;right:0!important;top:0!important;bottom:auto!important;width:auto!important;height:1px!important;
+  background:rgba(84,84,88,.6)!important;transform:scaleY(.5);transform-origin:top;border-radius:0!important;opacity:1!important;pointer-events:none;z-index:1}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-i{justify-self:center;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--ov-fond,rgba(212,175,55,.2));color:var(--ov-txt,#F1DB94);transition:background .2s}
+html.v2 #account-page-host #modal-days>.sj-ajout:hover .sj-ajout-i{background:var(--ov-fond-h,rgba(212,175,55,.28));color:var(--ov-txt-h,#FBEBB8)}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-i .sj-sf{width:19px;height:19px}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-t b{font-size:15.5px;font-weight:600;color:#FFFFFF;letter-spacing:-.01em}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-t em{font-style:normal;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.6)}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-ch{display:grid;place-items:center;color:rgba(235,235,245,.36)}
+html.v2 #account-page-host #modal-days>.sj-ajout .sj-ajout-ch .sj-sf{width:13px;height:13px}
+html.v2 #account-page-host #cpd-t-seances .fc-add-day{display:none!important}
+html:not(.v2) #modal-days>.sj-ajout{display:none!important}
+
+@media (max-width:860px){
+  html.v2 #account-page-host #modal-days>.sj-ajout{grid-template-columns:44px minmax(0,1fr) 14px;gap:12px;padding:10px 16px;min-height:64px}
+  html.v2 #account-page-host #modal-days>.sj-ajout+.day-card::before{left:72px!important}
+}
 
 /* ── au doigt : des cibles de 40 px au moins ── */
 @media (pointer:coarse){

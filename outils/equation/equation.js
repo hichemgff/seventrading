@@ -2043,6 +2043,8 @@ function eqOuvrir(jour){
     el.addEventListener('scroll',eqDefile,{passive:true});
     ['wheel','touchstart','pointerdown','keydown'].forEach(function(t){el.addEventListener(t,function(e){if(!(e.target&&e.target.closest&&e.target.closest('.eq-nv')))EQ.navLock=null},{passive:true})});
   }
+  // Le focus reviendra à ce qui a ouvert l'équation (le menu, la palette, le Mode Trading).
+  if(!EQ.ouvert){var ae=document.activeElement;EQ.avant=ae&&ae!==document.body&&!el.contains(ae)?ae:null}
   EQ.k=k;EQ.f=eqFicheDe(k);EQ.mode='tab';EQ.pas=0;EQ.ouvert=true;EQ.vu=null;EQ.strat=false;EQ.avisEd=false;EQ.hAjout=null;EQ.cfg=null;
   EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;EQ.notes={};EQ.flash=null;
   document.documentElement.classList.add('eq-actif');
@@ -2072,7 +2074,7 @@ function eqFermer(){
     }
     if(typeof dscMajNav==='function')dscMajNav();
   }catch(_){}
-  var b=document.querySelector('.phase-rit');if(b&&b.offsetParent)try{b.focus({preventScroll:true})}catch(_){}
+  var b=EQ.avant;EQ.avant=null;if(b&&b.isConnected&&b.offsetParent)try{b.focus({preventScroll:true})}catch(_){}
 }
 window.ouvrirRituel=function(jour){eqOuvrir(jour)};
 window.fermerRituel=function(){eqFermer()};

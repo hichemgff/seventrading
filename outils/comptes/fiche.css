@@ -30,6 +30,11 @@ html.v2 #modal-hero.cpt-fh{--cs:#30D158;
   position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;gap:18px;margin:0!important;padding:20px 24px 24px!important;
   border-radius:26px 26px 0 0!important;background-color:var(--lg-teinte,rgba(15,15,17,.66))!important;background-image:var(--lg-voile)!important;
   border:1px solid var(--lg-filet,rgba(255,255,255,.09))!important;border-bottom:0!important;box-shadow:var(--lg-arete)!important;color:#EDEDF0;font-family:Geist,Inter,system-ui,sans-serif}
+/* L'épuration a retiré la bande des chiffres qui fermait le pupitre par en bas : il redevient une plaque entière (ses coins
+   et son filet du bas ; remarque de l'utilisateur, 15 octobre 2026 : « pourquoi c'est pas arrondi en bas »). Soudé à la
+   bande seulement si elle est encore là (l'ancien ordre, sans le module de la fiche). */
+html.v2 #modal-hero.cpt-fh{border-radius:26px!important;border-bottom:1px solid var(--lg-filet,rgba(255,255,255,.09))!important}
+html.v2 #modal-hero.cpt-fh:has(+#modal-kpi:not(.cpd-cache)){border-radius:26px 26px 0 0!important;border-bottom:0!important}
 html.v2 #modal-hero.cpt-fh.t-neg{--cs:#FF453A}
 html.v2 #modal-hero.cpt-fh.t-nul{--cs:#FF9F43}
 html.v2 #modal-hero.cpt-fh.t-off{--cs:#8E8E93}
@@ -236,7 +241,8 @@ html.v2 #account-page-host #modal-days .day-card.cpt-eclaire{animation:cpt-eclai
   html.v2 #modal-kpi.cpt-fk .kpi.kpi:nth-child(n+4){border-top:1px solid rgba(255,255,255,.08)!important}
 }
 @media (max-width:640px){
-  html.v2 #modal-hero.cpt-fh{padding:16px 16px 20px!important;border-radius:22px 22px 0 0!important}
+  html.v2 #modal-hero.cpt-fh{padding:16px 16px 20px!important;border-radius:22px!important}
+  html.v2 #modal-hero.cpt-fh:has(+#modal-kpi:not(.cpd-cache)){border-radius:22px 22px 0 0!important}
   .cpt-fh-corps{grid-template-columns:1fr;gap:18px;justify-items:stretch}
   .cpt-fh-g{margin:0 auto;width:190px;height:190px}
   .cpt-fh-g .cpt-md.xl{--md-w:190px}
@@ -280,20 +286,20 @@ html.v2 #view-account .cpt-bar-sr{position:absolute;width:1px;height:1px;margin:
 html.v2 #view-account .cpt-bar-id .ap-badge{flex:0 0 auto}
 /* la vie du compte : trois étapes reliées, la durée — points et traits gris (un état n'a pas de couleur) */
 html.v2 #view-account .cpt-bar2 .acc-life{margin-left:auto!important;display:block!important}
-html.v2 #view-account .acc-life>div.cpt-vie{flex-direction:row;display:flex;align-items:center;gap:0;padding:6px 8px;border-radius:16px;background:rgba(118,118,128,.12)}
-html.v2 #view-account .acc-life .cpt-vie-e{display:flex;flex-direction:column;gap:3px;position:relative;padding:2px 6px 2px 22px;cursor:pointer}
-html.v2 #view-account .acc-life .cpt-vie-p{position:absolute;left:6px;top:7px;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid #636366;background:transparent}
-html.v2 #view-account .acc-life .cpt-vie-e.on .cpt-vie-p{border-color:#8E8E93;background:#8E8E93}
-html.v2 #view-account .acc-life .cpt-vie-t{font-size:11px;font-weight:600;color:rgba(235,235,245,.6);white-space:nowrap}
-html.v2 #view-account .acc-life .cpt-vie-e:not(.on) input.life-in{color:rgba(235,235,245,.35)!important}
-html.v2 #view-account .acc-life .cpt-vie input.life-in{width:120px!important;height:30px!important;border-radius:9px!important;font-size:12.5px!important;padding:0 8px!important;
+html.v2 #view-account :is(.acc-life,.cpd-vie-c)>div.cpt-vie{flex-direction:row;display:flex;align-items:center;gap:0;padding:6px 8px;border-radius:16px;background:rgba(118,118,128,.12)}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-e{display:flex;flex-direction:column;gap:3px;position:relative;padding:2px 6px 2px 22px;cursor:pointer}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-p{position:absolute;left:6px;top:7px;width:9px;height:9px;border-radius:50%;box-sizing:border-box;border:1.5px solid #636366;background:transparent}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-e.on .cpt-vie-p{border-color:#8E8E93;background:#8E8E93}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-t{font-size:11px;font-weight:600;color:rgba(235,235,245,.6);white-space:nowrap}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-e:not(.on) input.life-in{color:rgba(235,235,245,.35)!important}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie input.life-in{width:120px!important;height:30px!important;border-radius:9px!important;font-size:12.5px!important;padding:0 8px!important;
   background:rgba(118,118,128,.18)!important;border:1px solid transparent!important}
-html.v2 #view-account .acc-life .cpt-vie input.life-in:hover{background:rgba(118,118,128,.26)!important}
-html.v2 #view-account .acc-life .cpt-vie-l{flex:0 0 18px;height:2px;margin:16px 2px 0;border-radius:1px;background:#3A3A3C}
-html.v2 #view-account .acc-life .cpt-vie-l.on{background:#8E8E93}
-html.v2 #view-account .acc-life .cpt-vie-d{display:flex;flex-direction:column;gap:3px;margin-left:10px;padding:2px 4px 2px 12px;border-left:1px solid rgba(255,255,255,.08);font-size:12px;color:rgba(235,235,245,.6);white-space:nowrap}
-html.v2 #view-account .acc-life .cpt-vie-n{display:block;font-size:12px;color:rgba(235,235,245,.6);line-height:30px}
-html.v2 #view-account .acc-life .cpt-vie-d b{display:inline!important;font-size:17px!important;font-weight:650!important;color:#F2F2F4!important;font-variant-numeric:tabular-nums;margin:0 3px 0 0!important;padding:0!important}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie input.life-in:hover{background:rgba(118,118,128,.26)!important}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-l{flex:0 0 18px;height:2px;margin:16px 2px 0;border-radius:1px;background:#3A3A3C}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-l.on{background:#8E8E93}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-d{display:flex;flex-direction:column;gap:3px;margin-left:10px;padding:2px 4px 2px 12px;border-left:1px solid rgba(255,255,255,.08);font-size:12px;color:rgba(235,235,245,.6);white-space:nowrap}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-n{display:block;font-size:12px;color:rgba(235,235,245,.6);line-height:30px}
+html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-d b{display:inline!important;font-size:17px!important;font-weight:650!important;color:#F2F2F4!important;font-variant-numeric:tabular-nums;margin:0 3px 0 0!important;padding:0!important}
 @media (min-width:861px){
   html.v2 #view-account .acc-page-bar.cpt-bar2{flex-wrap:nowrap}
   html.v2 #view-account .cpt-bar2 .acc-page-title{flex:1 1 auto}
@@ -307,12 +313,23 @@ html.v2 #view-account .cpt-bar2 .acc-dup .cpt-ic{width:15px;height:15px;fill:non
   html.v2 #view-account .cpt-bar2 .acc-page-title{order:2;flex:1 1 100%}
   html.v2 #view-account .cpt-bar2 .acc-dup{order:1;margin-left:auto!important}
   html.v2 #view-account .cpt-bar2 .acc-life{order:3;width:100%;margin-left:0!important}
-  html.v2 #view-account .acc-life>div.cpt-vie{flex-wrap:wrap;row-gap:8px}
-  html.v2 #view-account .acc-life .cpt-vie-e{flex:1 1 100%;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;padding:2px 2px 2px 22px}
-  html.v2 #view-account .acc-life .cpt-vie-p{top:50%;margin-top:-5px}
-  html.v2 #view-account .acc-life .cpt-vie-t{font-size:12.5px}
-  html.v2 #view-account .acc-life .cpt-vie input.life-in{width:170px!important;height:40px!important}
-  html.v2 #view-account .acc-life .cpt-vie-l{display:none}
-  html.v2 #view-account .acc-life .cpt-vie-d{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:8px;margin:0;border-left:0;border-top:1px solid rgba(255,255,255,.06);padding:8px 6px 2px}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c)>div.cpt-vie{flex-wrap:wrap;row-gap:8px}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-e{flex:1 1 100%;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;padding:2px 2px 2px 22px}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-p{top:50%;margin-top:-5px}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-t{font-size:12.5px}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie input.life-in{width:170px!important;height:40px!important}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-l{display:none}
+  html.v2 #view-account :is(.acc-life,.cpd-vie-c) .cpt-vie-d{flex:1 1 100%;flex-direction:row;align-items:baseline;gap:8px;margin:0;border-left:0;border-top:1px solid rgba(255,255,255,.06);padding:8px 6px 2px}
   html.v2 #view-account .cpt-bar2 .acc-back,html.v2 #view-account .cpt-bar2 .acc-dup{height:40px!important}
 }
+
+/* L'épuration (14 octobre 2026) : la vie du compte est descendue dans « Le compte » (#cpd-vie) ; la barre du haut ne garde
+   que l'identité et « Dupliquer ». */
+html.v2 #view-account .cpt-bar-vie0 #acc-life{display:none!important}
+html.v2 #view-account .cpd-vie-c{margin-top:14px}
+html.v2 #view-account .cpd-vie-c>div.cpt-vie{display:inline-flex!important;flex-wrap:wrap;row-gap:8px;max-width:100%}
+/* La règle du challenge dans le pupitre : l'objectif, les jours, la constance en pastilles d'Apple */
+html.v2 #modal-hero.cpt-fh .cpt-fh-rg{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+html.v2 #modal-hero.cpt-fh .cpt-rg-l{display:flex;flex-wrap:wrap;gap:6px}
+html.v2 #modal-hero.cpt-fh .cpt-rg-c{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);white-space:nowrap}
+html.v2 #modal-hero.cpt-fh .cpt-rg-c.ok{color:#FFFFFF}

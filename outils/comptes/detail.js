@@ -81,15 +81,25 @@ function cpdOrdonner(b,E){
   var tTxt=function(re){return titres.filter(function(t){return re.test(t.textContent)})[0]||null};
   var tProg=tTxt(/Progression/), tPar=tTxt(/Paramètres|Réglages/), tSea=tTxt(/^\s*Séances/);
   var fin=E.ph==='funded';
-  var l=[q('#modal-hero'),q('#modal-kpi'),document.getElementById('cpd-nav'),document.getElementById('cpd-courbe')];
-  if(fin)l.push(q('#acc-jauge'),q('#acc-dd'));
-  l.push(document.getElementById('cpt-fcal'),q('#tv-sec'),tSea,q('#tv-file-jour'),q('#modal-days'),q('.modal-summary'),tPar,q('.cfg-grid'),q('#modal-remaining'));
+  var courbe=document.getElementById('cpd-courbe'), cal=document.getElementById('cpt-fcal'), tv=q('#tv-sec');
+  var ana=cpdAnaTete(b), cpt=cpdCompteTete(b,E), vie=cpdVie(b);
+  /* L'ordre (épuration demandée par l'utilisateur, 14 octobre 2026 : « beaucoup trop d'information et de répétition ») :
+     le pupitre ; le sommaire ; les séances, la plus récente en haut ; pour un financé, les payouts ; l'analyse — courbe,
+     calendrier, trades, un onglet à la fois ; puis « Le compte », replié : réglages, dates, drawdown, règles. */
+  var l=[q('#modal-hero'),document.getElementById('cpd-nav'),tSea,q('#tv-file-jour'),q('#modal-days')];
+  if(fin)l.push(q('#acc-dd'));
+  l.push(ana,courbe,cal,tv,cpt,vie,tPar,q('.cfg-grid'));
   if(!fin)l.push(q('#acc-dd'));
   l.push(q('.acc-rules-section'));
-  if(!fin)l.push(q('#acc-jauge'));
   l=l.filter(Boolean);
-  // Ce qui n'est plus montré (l'ancien graphique et son titre) part à la fin.
-  [tProg,q('.chart-card')].forEach(function(x){if(x){x.classList.add('cpd-cache');l.push(x)}});
+  // Ce qui n'est plus montré part à la fin : la bande des chiffres (l'analyse les dit), le total réalisé, le reste à
+  // faire (le pupitre les dit), le prochain payout (dans « Payouts »), l'ancien graphique et son titre.
+  [q('#modal-kpi'),q('.modal-summary'),q('#modal-remaining'),q('#acc-jauge'),tProg,q('.chart-card')].forEach(function(x){if(x){x.classList.add('cpd-cache');l.push(x)}});
+  [courbe,cal,tv].forEach(function(x){if(x)x.classList.add('cpd-anx')});
+  // La fiche se réutilise d'un compte à l'autre : #acc-dd rangé dans « Le compte » pour un challenge en sort pour un financé.
+  Array.prototype.forEach.call(b.querySelectorAll(':scope>.cpd-cmx'),function(x){x.classList.remove('cpd-cmx')});
+  [vie,tPar,q('.cfg-grid'),fin?null:q('#acc-dd'),q('.acc-rules-section')].forEach(function(x){if(x)x.classList.add('cpd-cmx')});
+  cpdAnaMontrer();
   var deja=true, enf=Array.prototype.slice.call(b.children).filter(function(x){return l.indexOf(x)>=0});
   for(var i=0;i<l.length;i++)if(enf[i]!==l[i]){deja=false;break}
   // Ne déplacer que si l'ordre a changé : déplacer un champ en cours de saisie lui ôterait la main.
@@ -115,14 +125,18 @@ function cpdRestaurer(){
   }
   b.querySelectorAll('.cfg-grid .cpd-tu').forEach(function(x){x.remove()});
   b.querySelectorAll('.cpd-cache').forEach(function(x){x.classList.remove('cpd-cache')});
+  b.querySelectorAll('.cpd-anx,.cpd-cmx').forEach(function(x){x.classList.remove('cpd-anx','cpd-cmx','on')});
+  b.classList.remove('cpd-cf');
+  var md=document.getElementById('modal-days');
+  if(md){Array.prototype.slice.call(md.querySelectorAll(':scope>.day-card')).sort(function(x,y){return cpdIdx(x)-cpdIdx(y)}).forEach(function(c){c.classList.remove('cpd-jx');md.appendChild(c)});
+    var vb=md.querySelector(':scope>.cpd-jv');if(vb)vb.remove()}
   // le reste à faire : la piste d'Apple n'existe qu'avec le nouveau design
   var mr=document.getElementById('modal-remaining');if(mr){mr.classList.remove('cpd-mr');delete mr.dataset.cpdSig;var v=mr.querySelector('.cpt-mr-viz');if(v&&v.querySelector('.cpd-mr-w'))v.remove()}
 }
 function cpdNavItems(E){
-  var tv=E.tv, l=[{c:'cpd-courbe',t:'Courbe',ic:'courbe'}];
-  if(E.ph==='funded')l.push({c:'acc-jauge',t:'Payouts',ic:'usd',n:E.nPay?'×'+E.nPay:''});
-  l.push({c:'cpt-fcal',t:'Calendrier',ic:'cal'},{c:'tv-sec',t:'Carnet',ic:'carnet',n:tv?tv.n+' trades':''},
-    {c:'cpd-t-seances',t:'Séances',ic:'liste',n:String(E.nSe)},{c:'cpd-t-reglages',t:'Réglages',ic:'reglages'});
+  var l=[{c:'cpd-t-seances',t:'Séances',ic:'liste',n:String(E.nSe)}];
+  if(E.ph==='funded')l.push({c:'acc-dd',t:'Payouts',ic:'usd',n:E.nPay?'×'+E.nPay:''});
+  l.push({c:'cpd-ana',t:'Analyse',ic:'courbe'},{c:'cpd-compte',t:'Le compte',ic:'reglages'});
   return l;
 }
 function cpdNavRendre(b,E){
@@ -142,6 +156,8 @@ function cpdNavHaut(){
 }
 function cpdAller(id){
   var e=document.getElementById(id);if(!e)return;
+  // « Le compte » s'ouvre quand on y va.
+  if(id==='cpd-compte'&&!cpdCompteOuvert())cpdCompteBasculer(true);
   CPD.navLock=Date.now();cpdNavMarquer(id);
   // Un bloc pas encore paru est encore décalé de son glissement d'arrivée : il paraît d'emblée, à sa place.
   if(e.classList.contains('cpt-rv')&&!e.classList.contains('vu')){e.classList.add('deja');cptVoir(e)}
@@ -174,6 +190,103 @@ function cpdNavBrancher(nav){
     var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
     if(j==null)return;e.preventDefault();l[(j+l.length)%l.length].focus();
   });
+}
+
+/* ── L'analyse : la courbe, le calendrier et les trades dans une seule plaque, un onglet à la fois (l'épuration :
+   chacun redisait les séances à sa façon) ; le choix se garde (localStorage jd-cpd-ana). ── */
+var CPD_ANA=[['courbe','Courbe','cpd-courbe','courbe'],['cal','Calendrier','cpt-fcal','cal'],['trades','Trades','tv-sec','carnet']];
+function cpdAnaVue(){var v='';try{v=localStorage.getItem('jd-cpd-ana')||''}catch(_){}return CPD_ANA.some(function(x){return x[0]===v})?v:'courbe'}
+function cpdAnaTete(b){
+  var h=document.getElementById('cpd-ana');
+  if(!h){h=document.createElement('div');h.id='cpd-ana';h.className='cpd-ana';h.setAttribute('data-casse','non');h.setAttribute('data-carre','');b.appendChild(h)}
+  var v=cpdAnaVue();
+  var html='<span class="cpd-ana-t"><span class="cpd-h-i" aria-hidden="true">'+cpdIco('rythme')+'</span><b>Analyse</b></span>'
+    +'<div class="cpd-ana-seg" role="tablist" aria-label="Analyse du compte">'+CPD_ANA.map(function(x){var on=x[0]===v;
+      return '<button type="button" role="tab" id="cpd-ana-'+x[0]+'" aria-selected="'+on+'" aria-controls="'+x[2]+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')
+        +' onclick="cpdAnaChoisir(\''+x[0]+'\')">'+cpdIco(x[3])+'<span>'+x[1]+'</span></button>'}).join('')+'</div>';
+  if(h.dataset.sig!==html){h.innerHTML=html;h.dataset.sig=html;cpdAnaBrancher(h)}
+  return h;
+}
+// L'onglet choisi : sa section se montre, les deux autres attendent.
+function cpdAnaMontrer(){
+  var v=cpdAnaVue();
+  CPD_ANA.forEach(function(x){var e=document.getElementById(x[2]);if(!e)return;
+    e.classList.toggle('on',x[0]===v);e.setAttribute('role','tabpanel');e.setAttribute('aria-labelledby','cpd-ana-'+x[0])});
+}
+function cpdAnaChoisir(v,focus){
+  if(!CPD_ANA.some(function(x){return x[0]===v}))return;
+  try{localStorage.setItem('jd-cpd-ana',v)}catch(_){}
+  var b=cpdCorps(), d=getUserData();if(!b)return;
+  cpdAnaTete(b);cpdAnaMontrer();
+  // Une section cachée s'est dessinée sans largeur : elle se redessine à sa taille, et paraît tout de suite.
+  try{
+    if(d&&currentAccount&&d.accounts[currentAccount]){
+      var E=cptEtat(currentAccount,d,currentPhase);
+      if(v==='courbe'){var c=document.getElementById('cpd-courbe');if(c)c.dataset.sig='';cpdCourbeRendre(b,E)}
+      else if(v==='cal')cptCalRendre(E);
+    }
+  }catch(e){console.warn('analyse',e)}
+  var x=CPD_ANA.filter(function(y){return y[0]===v})[0], s=x&&document.getElementById(x[2]);
+  if(s&&s.classList.contains('cpt-rv')&&!s.classList.contains('vu'))cptVoir(s);
+  if(focus){var t=document.getElementById('cpd-ana-'+v);if(t)t.focus()}
+}
+function cpdAnaBrancher(h){
+  var seg=h.querySelector('.cpd-ana-seg');if(!seg||seg.dataset.br)return;seg.dataset.br='1';
+  seg.addEventListener('keydown',function(e){
+    var i=CPD_ANA.map(function(x){return x[0]}).indexOf(cpdAnaVue()), n=CPD_ANA.length;
+    var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?n-1:null;
+    if(j==null)return;e.preventDefault();cpdAnaChoisir(CPD_ANA[(j+n)%n][0],true);
+  });
+}
+/* ── « Le compte » : réglages, dates, drawdown (challenge) et règles, repliés en bas (on les règle une fois) ; ouvert ou
+   fermé se garde (localStorage jd-cpd-compte). ── */
+function cpdCompteOuvert(){try{return localStorage.getItem('jd-cpd-compte')==='1'}catch(_){return false}}
+function cpdCompteTete(b,E){
+  var h=document.getElementById('cpd-compte');
+  if(!h){h=document.createElement('button');h.type='button';h.id='cpd-compte';h.className='cpd-cpt';h.setAttribute('data-casse','non');h.setAttribute('aria-controls','cpd-vie');
+    h.addEventListener('click',function(){cpdCompteBasculer()});b.appendChild(h)}
+  var o=cpdCompteOuvert(), fin=E&&E.ph==='funded';
+  var html='<span class="cpd-h-i" aria-hidden="true">'+cpdIco('reglages')+'</span>'
+    +'<span class="cpd-cpt-t"><b>Le compte</b><em>Réglages, dates du compte'+(fin?'':', drawdown')+' et règles</em></span><span class="cpd-cpt-ch" aria-hidden="true"></span>';
+  if(h.dataset.sig!==html){h.innerHTML=html;h.dataset.sig=html}
+  h.setAttribute('aria-expanded',o?'true':'false');
+  b.classList.toggle('cpd-cf',!o);
+  return h;
+}
+function cpdCompteBasculer(force){
+  var o=force!=null?!!force:!cpdCompteOuvert();
+  try{localStorage.setItem('jd-cpd-compte',o?'1':'0')}catch(_){}
+  var b=cpdCorps();if(!b)return;
+  b.classList.toggle('cpd-cf',!o);
+  var h=document.getElementById('cpd-compte');if(h)h.setAttribute('aria-expanded',o?'true':'false');
+  // ce qui s'ouvre paraît tout de suite (il n'a pas pu paraître replié)
+  if(o)b.querySelectorAll(':scope>.cpd-cmx').forEach(function(x){if(x.classList.contains('cpt-rv')&&!x.classList.contains('vu'))cptVoir(x)});
+}
+// La vie du compte (créé, passé, cramé, la durée) : descendue de la barre du haut dans « Le compte » (renderAccountLife y écrit).
+function cpdVie(b){
+  var h=document.getElementById('cpd-vie');
+  if(!h){h=document.createElement('section');h.id='cpd-vie';h.className='cpd cpd-vie';h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
+    h.innerHTML=cpdTete('date','La vie du compte','Ouvert, validé ou cramé : les dates se corrigent ici')+'<div class="cpd-vie-c"></div>';b.appendChild(h)}
+  return h;
+}
+/* ── Le journal : la plus récente en haut (l'ordre des séances reste S1 la plus ancienne), les dix dernières, puis « Voir
+   les N plus anciennes ». Une séance ouverte d'ailleurs (le calendrier) se montre même parmi les plus anciennes. ── */
+function cpdIdx(c){return +String((c&&c.id)||'').replace('dc-','')||0}
+function cpdJournal(){
+  var h=document.getElementById('modal-days');if(!h||!cptV2())return;
+  var cards=Array.prototype.slice.call(h.querySelectorAll(':scope>.day-card')).sort(function(x,y){return cpdIdx(y)-cpdIdx(x)});
+  var bt=h.querySelector(':scope>.cpd-jv');
+  if(!cards.length){if(bt)bt.remove();return}
+  cards.forEach(function(c){h.appendChild(c)});
+  var cle=currentAccount+'|'+currentPhase;CPD.jTout=CPD.jTout||{};
+  var tout=!!CPD.jTout[cle], n=cards.length, nb=0;
+  cards.forEach(function(c,k){var x=k>=10&&!tout&&!c.classList.contains('open');c.classList.toggle('cpd-jx',x);if(x)nb++});
+  if(n<=10){if(bt)bt.remove();return}
+  if(!bt){bt=document.createElement('button');bt.type='button';bt.className='cpd-bt cpd-jv'}
+  bt.setAttribute('aria-expanded',tout?'true':'false');
+  bt.innerHTML=cpdIco(tout?'chev-g':'liste')+'<span>'+(tout?'Afficher seulement les 10 dernières':'Voir les '+nb+' séance'+(nb>1?'s':'')+' plus ancienne'+(nb>1?'s':''))+'</span>';
+  bt.onclick=function(){CPD.jTout[cle]=!tout;cpdJournal();if(tout){var t=document.getElementById('cpd-t-seances');if(t)t.scrollIntoView({block:'start',behavior:cptCalme()?'auto':'smooth'})}};
+  h.appendChild(bt);
 }
 
 /* ══ 2. La courbe du compte ══
@@ -408,7 +521,7 @@ function cpdCourbeKs(E,P){
   return k('Sommet',pic>0?cptS(pic):'—',pic>0?'séance '+kp:'pas encore au-dessus du départ',pic>0?'v':'')
     +k('Plus gros recul',rec>0?cptS(-rec):'—',rec>0?(ka?'de la séance '+ka:'du départ')+' à la '+kb:'aucun recul',rec>0?'r':'')
     +k('Séances vertes',P.length?Math.round(g.length/P.length*100)+' %':'—',g.length+' sur '+P.length)
-    +k('Gain / perte moyens',(g.length?cpdC(sg/g.length):'—')+' / '+(p.length?cpdC(sp/p.length):'—'),pf?'profit factor '+pf.toFixed(2).replace('.',','):'aucune séance perdante')
+    +k('Gain / perte moyens',(g.length?cpdC(sg/g.length):'—')+' / '+(p.length?cpdC(sp/p.length):'—'),pf?'profit factor des séances '+pf.toFixed(2).replace('.',','):'aucune séance perdante')
     +k('Par séance',P.length?cptS(moy):'—','en moyenne',moy>0?'v':moy<0?'r':'');
 }
 function cpdTableHTML(E,P){
@@ -539,7 +652,7 @@ function cpdTvNet(R,taux,sous){
       +'<small>'+(brut>0?'Les frais prennent <b>'+Math.round(fr/brut*100)+' %</b> du brut':'Les frais s’ajoutent à la perte')+' · '+R.contrats+' contrat'+(R.contrats>1?'s':'')+(fc?' × '+tvUsd(fc)+' A/R':'')+'</small></div>'
     +'<div class="cpd-tvn-k">'
       +'<span class="cpd-k"><em>Espérance par trade</em><b class="'+(R.esper>0?'hausse':R.esper<0?'baisse':'')+'">'+tvSigne(R.esper)+'</b><small>sur '+R.n+' trade'+(R.n>1?'s':'')+'</small></span>'
-      +'<span class="cpd-k"><em>Profit factor</em><b>'+(R.pf?R.pf.toFixed(2).replace('.',','):'—')+'</b><small>'+(R.pf>=1?'les gains couvrent les pertes':R.pf?'les pertes pèsent plus':'aucune perte')+'</small></span>'
+      +'<span class="cpd-k"><em>Profit factor des trades</em><b>'+(R.pf?R.pf.toFixed(2).replace('.',','):'—')+'</b><small>'+(R.pf>=1?'les gains couvrent les pertes':R.pf?'les pertes pèsent plus':'aucune perte')+'</small></span>'
     +'</div></div>';
 }
 /* Les trois cadrans du carnet (choix de l'utilisateur : l'anneau à crans « pas au style d'Apple, faut changer ») :
@@ -686,7 +799,8 @@ function cpdTvSeances(C,taux){
   if(o.c)window.tvCadrans=env('c',cpdTvCadrans);
   if(o.g)window.tvGrille=env('g',cpdTvGrille);
   if(o.k)window.tvCourbe=env('k',cpdTvCourbe);
-  if(o.s)window.tvSeancesHTML=env('s',cpdTvSeances);
+  // (l'épuration : la liste « séance par séance » du carnet redisait le journal, qui montre déjà chaque séance et ses trades)
+  if(o.s)window.tvSeancesHTML=env('s',function(){return ''});
 })();
 // L'en-tête du carnet : la tuile grise, le titre, la phrase, les boutons (importer, réappliquer, vider) à symbole.
 function cpdTvTete(){
@@ -843,6 +957,7 @@ function cpdSeancesHabiller(){
     b.textContent=t;b.removeAttribute('title');b.setAttribute('aria-pressed',b.classList.contains('active')?'true':'false');b.setAttribute('data-tip',b.classList.contains('ok')?'Séance positive (P&L > 0)':b.classList.contains('fail')?'Séance négative (P&L < 0)':'Breakeven (P&L = 0 ou aucun trade)');
   });
   document.querySelectorAll('#modal-days [title]').forEach(function(x){if(!x.closest('.sg')){x.setAttribute('data-tip',x.getAttribute('title'));x.removeAttribute('title')}});
+  try{cpdJournal()}catch(e){console.warn('journal',e)}
 }
 
 /* ══ 6. Les réglages du compte : la liste des Réglages d'iOS ══
@@ -1054,13 +1169,6 @@ function cpdDdHTML(nom){
 }
 // Les retraits d'un financé ou d'un live : solde, payouts retirés, retirable, la règle de payout de la firme (lue dans le
 // comparateur : formule, buffer, plafond, objectif, minimum), puis la liste des payouts (une liste d'Apple).
-// Ce qu'il manque avant de pouvoir retirer : le buffer, l'objectif du payout, le minimum d'une demande.
-function cpdManque(C){
-  if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
-  if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
-  if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
-  return {v:0,t:C.B>0?'tout le gain est dans le buffer':'pas encore de gain'};
-}
 // La règle de payout en liste des Réglages d'iOS : une ligne par élément ; la formule se choisit quand la firme en a plusieurs.
 function cpdRegleHTML(acc,C){
   var R=C.R||{}, size=Number(acc.size)||0, L=[], li=function(ico,t,em,v,tip){
@@ -1093,9 +1201,16 @@ function cpdRegleHTML(acc,C){
   if(R.obj1>0||R.objN>0)L.push(li('cible','Objectif du payout',(R.obj1?argentDD(R.obj1)+' avant le 1er':'')+(R.objN?(R.obj1?', puis ':'')+argentDD(R.objN)+' depuis le dernier payout':''),argentDD(C.obj||R.obj1)));
   if(R.min>0)L.push(li('regle','Minimum d’une demande','',argentDD(R.min)));
   if(R.nMax>0)L.push(li('rythme','Payouts sur le compte',C.fini?'le maximum de la formule est atteint':'au plus, puis le compte se clôt',C.n-1+' / '+R.nMax));
+  // Les jours d'un cycle et la cohérence (demande de l'utilisateur, 14 octobre 2026) : ce que le cycle demande en plus.
+  var jj=function(x){return x+' jour'+(x>1?'s':'')};
+  if(R.jg>0)L.push(li('cal','Jours gagnants',(R.jgMin>0?'d’au moins '+argentDD(R.jgMin)+(R.jgApprox?' (le minimum dépend de la taille)':''):'en gain')+', dans chaque cycle'+(R.jApprox?' · le plus clément de ses formules':''),jj(R.jg)));
+  if(R.jMin>0)L.push(li('date','Jours de trading','au moins, dans chaque cycle',jj(R.jMin)));
+  if(R.coh&&R.coh.length)L.push(li('couches','Cohérence','la part de la meilleure journée dans le profit du cycle, au plus'+(R.coh.length>1?' (selon le n° du payout)':''),R.coh.map(function(v){return Math.round(v*100)+' %'}).join(' → ')));
+  if(R.netPos)L.push(li('rythme','Cycle en gain','le profit depuis le dernier payout doit rester positif',null));
+  if(R.tous>0)L.push(li('horloge','Délai','un payout tous les '+R.tous+' jours',null));
   if(R.freq)L.push(li('horloge','Fréquence',cptE(R.freq),null,R.freq));
   return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout <em>d’après le comparateur</em></div><div class="ap-gr-b">'+L.join('')+'</div>'
-    +'<p class="ap-gr-p">Le retirable suit cette règle : ce qui dépasse le buffer, dans la limite du plafond'+(R.pct>0?' et de la part du gain':'')+'. Un buffer ou un payout visé saisis passent avant.</p></div>';
+    +'<p class="ap-gr-p">Le retirable suit cette règle : ce qui dépasse le buffer, dans la limite du plafond'+(R.pct>0?' et de la part du gain':'')+(R.jg||R.jMin||(R.coh&&R.coh.length)?', une fois les jours et la cohérence tenus':'')+'. Un buffer ou un payout visé saisis passent avant.</p></div>';
 }
 async function cpdFormuleChoisir(v){
   var data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
@@ -1107,6 +1222,66 @@ async function cpdFormuleChoisir(v){
   try{updateModalSummary()}catch(_){}
   renderAccounts();
 }
+/* ── Les payouts d'un financé (l'épuration : « Prochain payout » et « Retraits » ne font plus qu'une plaque) ──
+   L'en-tête et ses réglages (buffer, payout visé) ; le prochain payout — l'anneau d'Activité vers lui, au centre ce qui
+   reste à faire (le seul « reste » de la plaque), et à côté ce qu'il faut pour le demander, ligne par ligne (le buffer, le
+   montant, les jours et la cohérence de la firme) — et le rythme ; les trois chiffres (solde, payouts retirés, retirable) ;
+   la règle de payout de la firme, repliée (ouverte quand la formule est à choisir ou devinée) ; la liste des payouts. */
+function cpdManque(C){
+  if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
+  if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
+  if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
+  var c=(C.manque||[]).find(function(x){return x.k===C.lim})||(C.manque||[])[0];
+  // Quand il ne manque que des jours (ou une date), le grand chiffre les dit : « 3 jours », pas « $0 ».
+  if(c&&(c.k==='jours'||c.k==='gagnants')){var r=Math.max(0,(c.req||0)-(c.fait||0));
+    return {v:0,big:r+' jour'+(r>1?'s':''),t:(c.k==='jours'?'de trading':c.min>0?'d’au moins '+argentDD(c.min):'gagnant'+(r>1?'s':''))+' encore à faire · '+c.fait+' / '+c.req}}
+  if(c&&c.k==='delai'){var d=String(c.le||'').split('-');return {v:0,big:d.length===3?d[2]+'/'+d[1]:String(c.le||''),t:'un payout tous les '+c.n+' jours : la prochaine demande permise'}}
+  if(c&&c.k==='cycle')return {v:Math.max(0,-(Number(c.cP)||0)),t:'pour repasser le cycle en gain'};
+  if(c&&typeof prCondTxt==='function')return {v:c.k==='coherence'?c.besoin:0,t:prCondTxt(c,true)};
+  return {v:0,t:C.B>0?'tout le gain est dans le buffer':'pas encore de gain'};
+}
+// Ce qu'il faut pour demander le payout n°N, ligne par ligne (une liste d'Apple : le rond plein des Rappels quand c'est tenu).
+function cpdCondsHTML(C){
+  var L=[], j=function(n){return n+' jour'+(n>1?'s':'')};
+  var li=function(ok,t,em,v){return '<div class="ap-li cpd-co'+(ok?' ok':'')+'"><span class="cpd-co-i" aria-hidden="true">'+(ok?cpdIco('ok'):'')+'</span>'
+    +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
+  if(C.B>0)L.push(li(C.gain>=C.B,'Le buffer de '+argentDD(C.B),C.bSrc==='saisi'?'saisi sur le compte : il reste dans le compte':'la règle de la firme : il reste dans le compte',C.gain>=C.B?null:'encore '+argentDD(C.B-C.gain)));
+  L.push(li(C.gain>=C.need,'Le payout n°'+C.n+' : '+argentDD(C.P),'un gain de '+argentDD(C.need)+' dans le compte'+(C.B>0?', buffer compris':''),null));
+  (C.conds||[]).forEach(function(c){
+    if(c.k==='jours')L.push(li(c.ok,'Jours de trading','au moins '+j(c.req)+' dans le cycle',c.fait+' / '+c.req));
+    else if(c.k==='gagnants')L.push(li(c.ok,'Jours gagnants'+(c.min>0?' ≥ '+argentDD(c.min):''),'au moins '+j(c.req)+' dans le cycle'+(c.approx?' (le minimum dépend de la taille)':''),c.fait+' / '+c.req));
+    else if(c.k==='coherence')L.push(li(c.ok,'Cohérence '+Math.round(c.c*100)+' %',c.best>0?'ta meilleure journée du cycle ('+argentDD(c.best)+') fait '+Math.round(c.cP>0?c.best/c.cP*100:100)+' % de son profit':'la meilleure journée ne dépasse pas cette part du profit',c.ok?null:'encore '+argentDD(c.besoin)));
+    else if(c.k==='cycle')L.push(li(c.ok,'Le cycle en gain','le profit depuis le dernier payout reste positif',c.ok?null:cptS(c.cP)));
+    else if(c.k==='delai'){var d=String(c.le||'').split('-');L.push(li(c.ok,'Un payout tous les '+c.n+' jours','depuis le dernier (ou l’ouverture)',c.ok?null:'dès le '+(d.length===3?d[2]+'/'+d[1]:c.le)))}
+  });
+  if(C.obj>0)L.push(li(!(C.depuis<C.obj),'L’objectif du payout : '+argentDD(C.obj),C.n>1?'depuis le dernier payout':'avant le premier',C.depuis<C.obj?'encore '+argentDD(C.obj-C.depuis):null));
+  if(C.min>0)L.push(li(C.lim!=='minimum','Le minimum d’une demande : '+argentDD(C.min),'',C.lim==='minimum'?'encore '+argentDD(Math.max(0,C.min-C.dessus)):null));
+  return '<div class="ap-gr cpd-cos"><div class="ap-gr-t">Pour demander le payout n°'+C.n+'</div><div class="ap-gr-b">'+L.join('')+'</div></div>';
+}
+// Le prochain payout : l'anneau, le rythme (séances qu'il faut à ton rythme, jours de la firme compris) et la date probable.
+function cpdProchainHTML(a,pd,C){
+  if((a.state||'active')!=='active'||!(C.need>0))return '';
+  var d=getUserData()||{}, reste=Math.max(0,C.need-C.gain), pct=Math.max(0,Math.min(100,C.gain/C.need*100));
+  var jr=(pd.days||[]).map(function(x){return Number(x.pl)||0}).filter(function(v){return v});
+  var tous=[];Object.values(d.accounts||{}).forEach(function(x){((x.funded&&x.funded.days)||[]).forEach(function(j){var v=Number(j.pl)||0;if(v)tous.push(v)})});
+  var base=jr.length>=3?jr:tous, moy=base.length?base.reduce(function(s,v){return s+v},0)/base.length:0;
+  var jm=0, delai='';(C.manque||[]).forEach(function(c){if(c.k==='jours'||c.k==='gagnants')jm=Math.max(jm,c.req-c.fait);if(c.k==='delai')delai=c.le});
+  var sa=reste<=0?0:(moy>0?Math.ceil(reste/moy):null), se=sa==null?null:Math.max(sa,jm);
+  var dIso=se==null?null:(se===0?todayISO():jaugeJoursOuvres(se));if(dIso instanceof Date)dIso=cpdIso(dIso);
+  if(dIso&&delai&&delai>dIso)dIso=delai;
+  var c0=(C.manque||[]).filter(function(c){return c.k!=='coherence'})[0];
+  var centre=C.etape==='dispo'?'<b class="hausse">✓</b><em>payout n°'+C.n+' disponible</em>'
+    :C.attente&&c0?'<b>'+(c0.k==='delai'?'—':Math.max(0,c0.req-c0.fait))+'</b><em>'+cptE(c0.k==='jours'?'jour'+(c0.req-c0.fait>1?'s':'')+' de trading':c0.k==='gagnants'?'jour'+(c0.req-c0.fait>1?'s':'')+' gagnant'+(c0.req-c0.fait>1?'s':'')+(c0.min>0?' ≥ '+argentDD(c0.min):''):prCondTxt(c0,true))+'</em><small>l’argent est là</small>'
+    :'<b data-v="'+Math.round(reste)+'">'+cptM(reste)+'</b><em>avant le payout n°'+C.n+'</em><small>'+Math.round(pct)+' % fait</small>';
+  var an=cpdAp('apAnneau')(pct/100,{t:'pos',ep:9,w:180,cls:'cpd-jg-an',c:centre,lib:Math.round(pct)+' % du payout n°'+C.n+' fait'});
+  var ry=C.etape==='dispo'?'Tu peux le demander maintenant.'
+    :moy>0?'À ton rythme ('+cptS(moy)+' par séance'+(jr.length>=3?'':' sur tes financés')+') : '+(se?se+' séance'+(se>1?'s':''):'c’est prêt')+(dIso&&se?', vers le '+cptE(fmtDay(dIso)):'')+'.'
+    :'Il faut un rythme positif pour estimer la date.';
+  return '<div class="cpd-pp">'+'<div class="cpd-pp-g">'+an+'</div>'
+    +'<div class="cpd-pp-d">'+cpdCondsHTML(C)+'<p class="cpd-pp-ry">'+cpdIco('rythme')+'<span>'+ry+'</span></p></div></div>';
+}
+var CPD_PR={};
+function cpdRegleBasculer(nom){CPD_PR[nom]=!CPD_PR[nom];var s=document.querySelector('#acc-dd .cpd-prw');if(s){s.classList.toggle('ouv',!!CPD_PR[nom]);var b=s.querySelector('.cpd-prb');if(b)b.setAttribute('aria-expanded',CPD_PR[nom]?'true':'false')}}
 function cpdRetraitsHTML(nom){
   var acc=getUserData().accounts[nom];if(!acc)return '';
   var pd=acc.funded||{days:[]}, size=Number(acc.size)||0;
@@ -1116,18 +1291,16 @@ function cpdRetraitsHTML(nom){
   // Le champ Buffer montre celui du cycle : saisi, sinon la règle de la firme (vide la rend, 0 = aucun).
   var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
   var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
-  var tete=cpdTete('coffre','Retraits',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
+  var tete=cpdTete('usd','Payouts',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
       +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
-  var prochain=C0.etape==='dispo'?'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>Disponible</b><small>retirable '+argentDD(C0.libre)+'</small></div>'
-    :C0.etape==='buffer'?'<div class="cpd-k"><em>Ensuite : payout n°'+C0.n+'</em><b>'+argentDD(C0.P)+'</b><small>visé une fois le buffer fait</small></div>'
-    :'<div class="cpd-k"><em>Payout n°'+C0.n+'</em><b>'+argentDD(C0.reste)+'</b><small>encore à faire · '+Math.round(C0.pct)+' % de l’étape</small></div>';
+  var pp='';try{pp=cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
   var M=cpdManque(C0), peut=C0.libre>0;
   var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
   var ks='<div class="cpd-ks cpd-rt-ks">'
     +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(solde)+'</b><span class="dd-s">'+(po?'après '+argentDD(poP)+' retirés'+(deb?' et '+argentDD(deb)+' payés avec le solde':''):'aucun payout retiré')+'</span></div>'
     +'<div class="dd-c"><span class="dd-l">Payouts retirés</span><b class="dd-v">'+argentDD(poP)+'</b><span class="dd-s">'+(n?n+' payout'+(n>1?'s':''):'Signale-les sur la séance')+'</span></div>'
-    +'<div class="dd-c fort '+(peut?'up':'')+'"><span class="dd-l">'+(peut?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+argentDD(peut?C0.libre:M.v)+'</b><span class="dd-s">'+cptE(retSous)+'</span></div>'
-    +prochain+'</div>';
+    +'<div class="dd-c fort '+(peut?'up':'')+'"><span class="dd-l">'+(peut?'Retirable':'Avant de pouvoir retirer')+'</span><b class="dd-v">'+(peut?argentDD(C0.libre):M.big?cptE(M.big):argentDD(M.v))+'</b><span class="dd-s">'+cptE(retSous)+'</span></div>'
+    +'</div>';
   var ligne=function(r,k,cls,titre,sousT,montant,retirer,tipX){
     return '<div class="po-l'+(cls?' '+cls:'')+'" style="--k:'+k+'">'+cpdPage(r.date,'cpd-rt-pg')
       +'<span class="cpd-rt-t"><b>'+titre+'</b><em>'+sousT+'</em></span>'
@@ -1145,8 +1318,14 @@ function cpdRetraitsHTML(nom){
       return ligne(r,k,'so',cptE(r.lib||'Payé avec le solde'),cptE((r.date?fmtDay(r.date):'Sans date')+' · payé avec le solde'+(r.dep?' · dépense à 0 $':'')),
         '<span class="baisse">−'+argentDD(r.montant)+'</span>',true,'Annuler cette sortie');
     }).join('')+'</div>';
+  // La règle de payout, repliée : elle s'ouvre seule quand la formule est à choisir, devinée, ou absente du comparateur.
   var rg='';try{rg=cpdRegleHTML(acc,C0)}catch(e){console.warn('règle de payout',e)}
-  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+ks+rg+liste
+  var R=C0.R||{}, aVoir=!R.f||R.live||R.devine||(R.ambigu&&R.ambigu.length>0);
+  if(rg&&!aVoir){var ouv=!!CPD_PR[nom];
+    rg='<div class="cpd-prw'+(ouv?' ouv':'')+'"><button type="button" class="cpd-prb" aria-expanded="'+ouv+'" onclick="cpdRegleBasculer(\''+cptJs(nom)+'\')">'+cpdIco('regle')
+      +'<span>La règle de payout de '+cptE(R.f&&R.f.nom||acc.propFirm||'la firme')+(R.formule?' · '+cptE(R.formule):'')+'</span><i class="cpd-prb-ch" aria-hidden="true"></i></button>'
+      +'<div class="cpd-prz">'+rg+'</div></div>'}
+  return '<section class="cpd cpd-rt" data-casse="non" data-carre>'+tete+pp+ks+rg+liste
     +'<div class="po-act"><button type="button" class="cpd-bt" onclick="signalerPayout(currentAccount)">'+cpdIco('plus')+'<span>Signaler un payout</span></button>'
     +'<button type="button" class="cpd-bt" onclick="payerAvecSolde(currentAccount)" data-tip="Un compte, un reset… payé avec l’argent du compte : le solde baisse, sans compter comme un payout">'+cpdIco('usd')+'<span>Payé avec le solde</span></button>'
     +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>Sur le compte, ou sur la séance où il a été demandé : son montant sort du solde du compte, et ta part (après le profit split) rejoint la comptabilité.</span></p></div></section>';

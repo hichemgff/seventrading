@@ -44,13 +44,31 @@ function cptParcoursHTML(E){
       +'<span class="cpt-pc-n'+(n.ok?' ok':'')+(i===0?' g':i===N.length-1?' d':'')+'" style="--at:'+n.at.toFixed(1)+'"><em>'+(n.ok&&i?'✓ ':'')+cptE(n.l)+'</em><b>'+n.v+'</b></span>'}).join('')
     +'</div>';
 }
+/* La règle du challenge (demande de l'utilisateur : « la consistance… sur les challenges aussi ; sur certaines prop firms
+   on a des jours minimum à trader ») : l'objectif, les jours de trading et la constance de la firme, en pastilles d'Apple
+   (✓ quand c'est tenu). Seulement quand la firme demande plus que l'objectif. */
+function cptRegleChHTML(E){
+  var CH=E.ch;if(!CH||E.st!=='active'||!CH.R||!(CH.R.jMin>1||CH.R.c>0))return '';
+  var R=CH.R, chip=function(ok,txt,tip){return '<span class="ap-badge cpt-rg-c'+(ok?' ok':'')+'"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'>'+(ok?'✓ ':'')+cptE(txt)+'</span>'};
+  var l=CH.conds.map(function(c){
+    if(c.k==='objectif')return chip(c.ok,'Objectif '+cptM(c.req));
+    if(c.k==='jours')return chip(c.ok,c.req+' jours de trading'+(c.ok?'':' · '+c.fait+'/'+c.req));
+    if(c.k==='constance')return chip(c.ok,'Constance '+Math.round(c.c*100)+' %'+(c.ok?'':' · encore '+cptM(c.besoin)),
+      'Ta meilleure journée ('+cptM(c.best)+') ne doit pas dépasser '+Math.round(c.c*100)+' % du profit'+(CH.eff>CH.T?' : l’objectif passe à '+cptM(CH.eff):''));
+    return '';
+  });
+  return '<div class="cpt-fh-rg"><span class="cpt-fh-lab">La règle de '+cptE(E.firme||'la firme')+(R.formule?' · '+cptE(R.formule):'')+(R.approx?' (la plus clémente de ses formules)':'')+'</span>'
+    +'<div class="cpt-rg-l">'+l.join('')+'</div></div>';
+}
 function cptFaitHTML(lab,val,sub,cls){
   return '<span class="cpt-ff'+(cls?' '+cls:'')+'"><em>'+lab+'</em><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span>';
 }
 /* L'action principale d'un compte en cours : saisir la séance du jour (la feuille de seance.js). Demande d'un client :
    il cherchait où rentrer ses trades et devait descendre tout en bas de la fiche. */
+// L'action principale de la fiche, quel que soit l'état du compte (remarque de l'utilisateur, 15 octobre 2026 : un challenge
+// validé ou un compte cramé n'avait plus le bouton ; on y saisit encore la séance qui l'a validé ou cramé).
 function cptSaisirHTML(E,cls){
-  if(E.st!=='active'||typeof sjOuvrir!=='function')return '';
+  if(typeof sjOuvrir!=='function')return '';
   return '<button type="button" class="sj-cta'+cls+'" aria-haspopup="dialog" onclick="event.stopPropagation();sjOuvrir()">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
 }
 function cptFicheHeroHTML(E){
@@ -91,7 +109,8 @@ function cptFicheHeroHTML(E){
       +'<div class="cpt-fh-d">'
         +'<span class="cpt-fh-lab">Le parcours</span>'
         +cptParcoursHTML(E)
-        +'<div class="cpt-fh-faits" data-carre>'+f.join('')+'</div>'
+        // (l'épuration : la rangée des faits — dernière séance, série, retirable — redisait les séances et les instruments)
+        +cptRegleChHTML(E)
       +'</div>'
     +'</div>';
 }
@@ -192,6 +211,8 @@ function cptJaugeTitre(h){
     if(!cptV2())return oJ.apply(this,arguments);
     try{
       var a=(getUserData().accounts||{})[nom];
+      // (l'épuration : le prochain payout vit dans la plaque « Payouts » de detail.js)
+      if(ph==='funded'&&a&&typeof cpdProchainHTML==='function')return '';
       if(ph==='funded'&&a){var C=fundedCycle(a,a.funded||{days:[]},null);
         if(typeof cpdJaugeHTML==='function')return cpdJaugeHTML(nom,ph,C.need,C.gain);
         return cptJaugeTitre(oJ.call(this,nom,ph,C.need,C.gain))}
@@ -223,7 +244,7 @@ function cptRvCle(e){
 var CPT_RV=null;
 function cptFicheRv(){
   var b=document.getElementById('modal-hero');b=b&&b.closest('.modal-body');if(!b)return;
-  var l=b.querySelectorAll(':scope>#cpd-courbe,:scope>#cpt-fcal,:scope>.cfg-grid,#modal-remaining,#acc-dd>*,.acc-rules-section,#acc-jauge>.jg,#acc-jauge>.cpd,#tv-sec,#modal-days>.day-card,#modal-days>.fc-vide,.modal-summary');
+  var l=b.querySelectorAll(':scope>#cpd-courbe,:scope>#cpt-fcal,:scope>#cpd-vie,:scope>.cfg-grid,#modal-remaining,#acc-dd>*,.acc-rules-section,#acc-jauge>.jg,#acc-jauge>.cpd,#tv-sec,#modal-days>.day-card,#modal-days>.fc-vide,.modal-summary');
   var calme=cptCalme()||!('IntersectionObserver' in window)||!cptV2();
   if(!CPT_RV&&!calme)CPT_RV=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;CPT_RV.unobserve(x.target);cptVoir(x.target)})},{rootMargin:'0px 0px -6% 0px',threshold:.06});
   var rang=0;
@@ -329,6 +350,7 @@ function cptSeancesHabiller(){
 /* ── Les séances au calendrier (dessin : cpdCalHTML de detail.js, mois par mois) ── */
 function cptAllerSeance(i){
   var c=document.getElementById('dc-'+i);if(!c)return;
+  c.classList.remove('cpd-jx');
   if(!c.classList.contains('open')&&typeof jourBascule==='function')jourBascule(i);
   c.scrollIntoView({block:'center',behavior:cptCalme()?'auto':'smooth'});
   c.classList.remove('cpt-eclaire');void c.offsetWidth;c.classList.add('cpt-eclaire');
@@ -382,7 +404,10 @@ function cptCalRendre(E){
     }).join('');
     var fin=acc.passedAt||acc.blownAt, dur=acc.createdAt?jours(acc.createdAt,fin||new Date().toISOString().slice(0,10)):null;
     html+=(dur!=null?'<span class="cpt-vie-d"><span class="cpt-vie-t">'+(fin?'Durée':'En cours depuis')+'</span><span class="cpt-vie-n"><b>'+dur+'</b> jour'+(dur>1?'s':'')+'</span></span>':'')+'</div>';
-    host.innerHTML=html;
+    // (l'épuration : la frise descend dans « Le compte », plaque #cpd-vie ; la barre ne garde que l'identité et Dupliquer)
+    var vie=document.querySelector('#cpd-vie .cpd-vie-c');
+    if(vie){vie.innerHTML=html;host.innerHTML='';bar.classList.add('cpt-bar-vie0')}
+    else{host.innerHTML=html;bar.classList.remove('cpt-bar-vie0')}
     // Dupliquer : icône, bulle maison
     var dup=bar.querySelector('.acc-dup');
     if(dup&&!dup.dataset.cpt){dup.dataset.cpt='1';dup.removeAttribute('title');dup.setAttribute('data-tip','Créer un ou plusieurs comptes identiques');dup.innerHTML=cptIco('copie')+'<span>Dupliquer</span>'}

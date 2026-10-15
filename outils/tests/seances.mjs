@@ -58,16 +58,16 @@ const fiche=await p.evaluate(()=>({mr:[...document.querySelectorAll('#modal-rema
 ok(fiche.mr.join()==='Total visé,Déjà réalisé,Reste à faire','reste à faire sans jours : '+fiche.mr.join(' | '));
 ok(!fiche.jours,'plus aucun « jour » sur la fiche : '+JSON.stringify(fiche.jours));
 ok(fiche.kpi[0]==='Séances=3','chiffres : '+fiche.kpi.join(' | '));
-ok(fiche.n.join()==='S1,S2,S3','séances numérotées : '+fiche.n.join());
-const y=await p.evaluate(()=>{const e=document.getElementById('modal-remaining');e.scrollIntoView({block:'start'});window.scrollBy(0,-120);return 0});
+ok(fiche.n.join()==='S3,S2,S1','séances numérotées, la plus récente en haut : '+fiche.n.join());
+const y=await p.evaluate(()=>{const e=document.getElementById('modal-days');e.scrollIntoView({block:'start'});window.scrollBy(0,-120);return 0});
 await p.waitForTimeout(400);
 await p.screenshot({path:S+'shots/seances_fiche_'+W+'.png'});
 // Un compte neuf : la fiche le dit
 await p.evaluate(n=>{closeAccountPage();openAccountPage(n)},neuf.n);
 await p.waitForTimeout(500);
 ok(await p.evaluate(()=>!!document.querySelector('#modal-days .fc-vide')),'fiche sans séance : message');
-await p.click('.fc-add-day');await p.waitForTimeout(400);
-ok(await p.evaluate(()=>!!document.getElementById('sj')&&!document.querySelectorAll('#modal-days .day-card').length),'« + Séance » ouvre la feuille de saisie (pas de ligne vide)');
+await p.click('#modal-hero .sj-cta:visible');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>!!document.getElementById('sj')&&!document.querySelectorAll('#modal-days .day-card').length),'« Saisir ma séance » ouvre la feuille de saisie (pas de ligne vide)');
 await p.click('#sj [data-mode=main]');await p.click('#sj [data-res=validated]');await p.fill('#sj-montant','150');await p.click('#sj [data-a=ok]');await p.waitForTimeout(600);
 ok(await p.evaluate(()=>document.querySelectorAll('#modal-days .day-card').length===1),'la séance saisie dans la feuille arrive dans le journal');
 // Aucun identifiant interne (ACC-01-C) affiché : le compte sans nom en reçoit un

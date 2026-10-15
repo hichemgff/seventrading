@@ -13,10 +13,16 @@ await p.evaluate(()=>{window.saveUserData=async d=>{userDataCache=d}});
 
 // ── 1. Le moteur, firme par firme (un compte posé à la main : gain, payouts retirés) ──
 const cas=await p.evaluate(()=>{
-  const mk=(firme,size,gain,pays,x)=>{
-    const tot=gain+(pays||[]).reduce((s,v)=>s+v,0);
+  // Le gain réparti sur dix séances égales d'avant les payouts (assez de jours gagnants, la constance tenue : ce test-ci
+  // regarde le buffer et le plafond ; les jours et la cohérence ont le leur, jours.mjs) ; o.apres : le profit du cycle
+  // en cours, en dix séances d'après le dernier payout ; o.n : le nombre de séances d'avant.
+  const mk=(firme,size,gain,pays,x,o)=>{
+    o=o||{};
+    const tot=gain+(pays||[]).reduce((s,v)=>s+v,0), n=o.n||10, apres=o.apres||0, days=[];
+    for(let i=0;i<n;i++)days.push({date:'2026-09-'+String(i+1).padStart(2,'0'),pl:Math.round((tot-apres)/n*100)/100,status:'validated'});
+    for(let i=0;apres&&i<10;i++)days.push({date:'2026-10-'+String(i+20),pl:Math.round(apres/10*100)/100,status:'validated'});
     return Object.assign({propFirm:firme,size,phase:'funded',state:'active',funded:{target:250,phaseTotal:1250,
-      days:[{date:'2026-10-01',pl:tot,status:'validated'}],retraits:(pays||[]).map((m,i)=>({date:'2026-10-0'+(i+2),montant:m}))}},x||{});
+      days,retraits:(pays||[]).map((m,i)=>({date:'2026-10-0'+(i+2),montant:m}))}},x||{});
   };
   const fin=(f,p,size)=>({f,p,t:size,type:'fin'});
   const C=(a)=>{const c=fundedCycle(a,a.funded);return {B:c.B,src:c.bSrc,P:c.P,need:c.need,ret:c.libre,lim:c.lim,etape:c.etape,n:c.n,amb:c.R.ambigu.length,live:c.R.live,cap:c.capN.v}};
@@ -30,7 +36,7 @@ const cas=await p.evaluate(()=>{
   L.apex25buf=C(mk('Apex',25000,1000,[]));
   L.apex50n2=C(mk('Apex',50000,2600,[1500],{cpf:fin('apex','eod',50000)}));
   L.bulMaster=C(mk('Bulenox',50000,5000,[],{cpf:fin('bulenox','master-eod',50000)}));
-  L.bulMaster4=C(mk('Bulenox',50000,5000,[1500,1500,1500],{cpf:fin('bulenox','master-eod',50000)}));
+  L.bulMaster4=C(mk('Bulenox',50000,5000,[1500,1500,1500],{cpf:fin('bulenox','master-eod',50000)},{apres:3000}));
   L.bulFT1=C(mk('Bulenox',25000,1200,[],{cpf:fin('bulenox','fast-track-eod',25000)}));
   L.bulFT2=C(mk('Bulenox',25000,1800,[],{cpf:fin('bulenox','fast-track-eod',25000)}));
   L.bulNom=C(mk('Bulenox',25000,1800,[]));
@@ -47,7 +53,7 @@ const cas=await p.evaluate(()=>{
   L.phiFund=C(mk('Phidias',50000,5000,[],{cpf:fin('phidias','fundamental',50000)}));
   L.topstep=C(mk('Topstep',50000,3000,[],{cpf:fin('topstep','xfa-standard',50000)}));
   L.tdMin=C(mk('TradeDay',50000,200,[],{cpf:fin('tradeday','fastpass-eod',50000)}));
-  L.tdOk=C(mk('TradeDay',50000,300,[],{cpf:fin('tradeday','fastpass-eod',50000)}));
+  L.tdOk=C(mk('TradeDay',50000,750,[],{cpf:fin('tradeday','fastpass-eod',50000)},{n:5}));
   L.tfyFlexCap=C(mk('Tradeify',50000,6000,[],{cpf:fin('tradeify','select-flex',50000)}));
   L.tfyFlexPart=C(mk('Tradeify',50000,3000,[],{cpf:fin('tradeify','select-flex',50000)}));
   L.tfyLight1=C(mk('Tradeify',50000,2500,[],{cpf:fin('tradeify','lightning',50000)}));
@@ -87,7 +93,7 @@ ok(v.lucDaily1.ret===0&&v.lucDaily1.lim==='minimum'&&v.lucDaily2.ret===600,'Luci
 ok(v.mffRapid.B===2100&&v.mffRapid.ret===2900,'MFF Rapid 50K : buffer $2,100, sans plafond ($2,900)');
 ok(v.phiExp.B===0&&v.phiNom.B===0&&v.phiFund.B===2600&&v.phiFund.ret===2000,'Phidias : Express sans buffer, Fundamental $2,600 et plafond $2,000 ; sans formule, rien (avant : $2,600)');
 ok(v.topstep.B===0&&v.topstep.ret===2000,'Topstep XFA Standard 50K : sans buffer, plafond $2,000');
-ok(v.tdMin.ret===0&&v.tdMin.lim==='minimum'&&v.tdOk.ret===300,'TradeDay FastPass : minimum de $250 par demande');
+ok(v.tdMin.ret===0&&v.tdMin.lim==='minimum'&&v.tdOk.ret===750,'TradeDay FastPass : minimum de $250 par demande (+$200 : rien ; cinq jours à $150 : $'+v.tdOk.ret+')');
 ok(v.tfyFlexCap.ret===2500&&v.tfyFlexPart.ret===1500&&v.tfyFlexPart.lim==='part','Tradeify Select Flex 50K : 50 % du gain, au plus $2,500');
 ok(v.tfyLight1.ret===0&&v.tfyLight2.ret===2000&&v.tfyLight2.etape==='dispo','Tradeify Lightning 50K : objectif $3,000 avant le 1er payout');
 ok(v.tfyLight3.n===2&&v.tfyLight3.ret===0&&v.tfyLight3.need===3200,'Tradeify Lightning 50K, payout n°2 : $2,000 à refaire depuis le dernier payout ('+JSON.stringify(v.tfyLight3)+')');
@@ -167,7 +173,7 @@ ok(rg2.cpf.p==='select-daily'&&!rg2.cpf.devine&&rg2.B===2100&&rg2.cap===1250&&/P
 await p.evaluate(()=>{
   const d=getUserData();
   d.accounts['BUF-APX-F']={propFirm:'Apex Trader Funding',size:50000,phase:'funded',state:'active',displayName:'Apex 50K EOD',cpf:{f:'apex',p:'eod',t:50000,type:'fin'},
-    funded:{target:250,phaseTotal:1250,days:[{date:'2026-10-01',pl:2200,status:'validated'},{date:'2026-10-02',pl:2800,status:'validated'}]}};
+    funded:{target:250,phaseTotal:1250,days:Array.from({length:10},(_,i)=>({date:'2026-10-'+String(i+1).padStart(2,'0'),pl:500,status:'validated'}))}};
   closeAccountPage();openPhase('funded');switchView('dashboard');
 });
 await p.waitForTimeout(1200);
@@ -178,6 +184,8 @@ ok(carte&&carte.w===320&&carte.h===599,'la carte garde 320 × 599 ('+(carte&&car
 await p.evaluate(()=>document.querySelector('.account-card[data-name="BUF-APX-F"]').scrollIntoView({block:'center'}));await p.waitForTimeout(900);
 await p.screenshot({path:S+'shots/buffers_carte_'+W+'.png',clip:await p.evaluate(()=>{const b=document.querySelector('.account-card[data-name="BUF-APX-F"]').getBoundingClientRect();return {x:Math.max(0,b.x-6),y:Math.max(0,b.y-6),width:b.width+12,height:b.height+12}})});
 await p.evaluate(()=>openAccountPage('BUF-APX-F'));await p.waitForTimeout(1500);
+// la règle de payout est repliée dans la plaque Payouts : on la déplie
+await p.evaluate(()=>{const b=document.querySelector('#acc-dd .cpd-prb');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()});await p.waitForTimeout(400);
 const fa=await p.evaluate(()=>{const s=document.querySelector('#acc-dd .cpd-rt');return {t:s?s.innerText:'',ret:[...document.querySelectorAll('#acc-dd .dd-c')].map(c=>c.innerText.replace(/\s+/g,' ').trim())}});
 ok(/Safety net \$52,100/.test(fa.t)&&/Plafond du payout n°1/.test(fa.t)&&/\$1,500/.test(fa.t)&&/max 6 payouts|Payouts sur le compte/.test(fa.t),'fiche Apex : la règle (safety net, plafond du payout n°1, 6 payouts)');
 ok(fa.ret.some(x=>/^Retirable \$1,500 plafond \$1,500 · \$2,900 au-dessus du buffer/.test(x)),'retirable de la fiche : '+fa.ret.join(' | '));
@@ -189,7 +197,7 @@ const lv=await p.evaluate(()=>{const s=document.querySelector('#acc-dd .cpd-pr')
 ok(/Compte live/.test(lv)&&/PRO\+/.test(lv),'live : « Compte live », la règle du financé ne vaut pas');
 // un Bulenox sans formule : à choisir
 await p.evaluate(()=>{const d=getUserData();d.accounts['BUF-BUL']={propFirm:'Bulenox',size:25000,phase:'funded',state:'active',displayName:'Bulenox 25K',
-  funded:{target:250,phaseTotal:1250,days:[{date:'2026-10-01',pl:1700,status:'validated'}]}};closeAccountPage();openPhase('funded');openAccountPage('BUF-BUL')});
+  funded:{target:250,phaseTotal:1250,days:Array.from({length:10},(_,i)=>({date:'2026-10-'+String(i+1).padStart(2,'0'),pl:170,status:'validated'}))}};closeAccountPage();openPhase('funded');openAccountPage('BUF-BUL')});
 await p.waitForTimeout(1400);
 const bu=await p.evaluate(()=>{const s=document.querySelector('#acc-dd .cpd-pr');return s?{t:s.innerText,sel:(s.querySelector('select')||{}).value}:null});
 ok(bu&&/choisis la tienne/.test(bu.t)&&bu.sel==='','Bulenox sans formule : « plusieurs formules : choisis la tienne »');

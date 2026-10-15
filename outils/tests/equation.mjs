@@ -487,8 +487,11 @@ ok(v2j.v16===4&&v2j.nc==='{"val":"Baissière","note":"Lourd"}'&&v2j.ind&&v2j.v5=
   'une fiche v3 de demain : la tendance devient une indication (son niveau s’efface, sa lecture et sa note restent : '+v2j.nc+') ; une v3 passée garde ses neuf paramètres : '+v2j.s5.aff+' / 20, '+v2j.s5.feu);
 
 // ══════════ 2. La première ouverture : « Ta stratégie » en cinq questions ══════════
-const bt=await p.evaluate(()=>{const b=document.querySelector('.phase-rit');return b&&{vu:b.getClientRects().length>0,txt:b.textContent.trim(),title:b.hasAttribute('title')}});
-ok(bt&&bt.vu&&/ÉQUATION DU RISQUE|Équation du risque/i.test(bt.txt)&&!bt.title,'le bouton « Équation du risque » est là : '+(bt&&bt.txt));
+// Le bouton « Équation du risque » d'à côté de la bascule de phase est retiré (choix de l'utilisateur, 15 octobre 2026) : le menu l'ouvre.
+const bt=await p.evaluate(()=>{const m=document.querySelector('.nav-item[data-view="equation"]');return {rit:!!document.querySelector('.phase-rit'),menu:!!m,txt:m?m.textContent.trim():''}});
+ok(!bt.rit&&bt.menu&&/Équation du risque/i.test(bt.txt),'plus de bouton « Équation du risque » à côté de la bascule de phase ; le menu l’ouvre (« '+bt.txt+' »)');
+const ouvrirEq=async()=>{const vu=await p.evaluate(()=>{const m=document.querySelector('.nav-item[data-view="equation"]');if(!m)return false;const r=m.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth});
+  if(vu)await p.click('.nav-item[data-view="equation"]');else await p.evaluate(()=>ouvrirRituel())};
 const cfg=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!c)return null;
   const cartes=[...c.querySelectorAll('.eq-cc')].map(b=>({v:b.dataset.v,on:b.getAttribute('aria-checked')==='true',reco:!!b.querySelector('.eq-reco'),t:b.textContent}));
   return {et:EQ.cfg&&EQ.cfg.etape,h:(c.querySelector('h2')||{}).textContent,dit:(c.querySelector('.eq-cfg-dit')||{}).textContent,sur:(c.querySelector('.eq-cfg-sur')||{}).textContent,cartes,
@@ -502,7 +505,7 @@ const deborde=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!
     if(r.right>q.right+1||r.left<q.left-1)out.push((e.className&&e.className.baseVal!=null?e.className.baseVal:e.className)||e.tagName)});
   if(c.scrollWidth>c.clientWidth+1)out.push('défilement horizontal');const m=c.querySelector('.eq-cfg-main');if(m&&m.scrollWidth>m.clientWidth+1)out.push('main horizontal');
   return [...new Set(out)].slice(0,6)});
-await p.click('.phase-rit');await p.waitForTimeout(300);await p.clock.runFor(600);await p.waitForTimeout(300);
+await ouvrirEq();await p.waitForTimeout(300);await p.clock.runFor(600);await p.waitForTimeout(300);
 let c0=await cfg();
 ok(c0&&c0.et===0&&/Quel marché trades-tu/.test(c0.h)&&/lit partout/.test(c0.dit)&&/Question 1 sur 5/.test(c0.sur),'première ouverture : la stratégie s’ouvre d’abord, une question par écran ('+(c0&&c0.h)+')');
 ok(c0&&c0.cartes.length===8&&c0.cartes.slice(0,6).map(x=>x.v).join(',')==='NQ,ES,YM,RTY,CL,GC'&&c0.cartes[0].on&&c0.cartes[0].reco&&c0.cartes.filter(x=>x.reco).length===1&&/MNQ/.test(c0.cartes[0].t)&&/M2K/.test(c0.cartes[3].t)&&/MGC/.test(c0.cartes[5].t),
@@ -519,7 +522,7 @@ await shot('cfg_marche');
 // Échap au premier écran de la première fois : l'équation se ferme, rien d'enregistré.
 await p.keyboard.press('Escape');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>!document.getElementById('eq').classList.contains('on')&&!getUserData().eqProfil&&!EQ.cfg),'Échap au premier écran : l’équation se ferme sans rien enregistrer');
-await p.click('.phase-rit');await p.waitForTimeout(300);await p.clock.runFor(400);await p.waitForTimeout(200);
+await ouvrirEq();await p.waitForTimeout(300);await p.clock.runFor(400);await p.waitForTimeout(200);
 c0=await cfg();ok(c0&&c0.et===0,'rouverte : la stratégie revient (rien n’avait été enregistré)');
 // Le clavier : flèche → l'ES ; Entrée continue.
 await p.focus('#eq-cfg .eq-cc.on');await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
