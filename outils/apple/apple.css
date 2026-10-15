@@ -136,18 +136,18 @@ html.v2 :is(.cp-btn.cp-or,.dsc-btn.dore,.vt-b.or,.jda-ok:not(.rouge),.cpf-zone .
 
 /* Les autres boutons : la capsule de verre d'iOS 26 (verre clair, libellé blanc, arête de lumière) */
 html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
-  .dsc-lien,.dc2-btn,.phase-rit,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
+  .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
   #ap#ap#ap#ap){
   background:var(--ap-verre)!important;border-color:transparent!important;color:#FFFFFF!important;box-shadow:var(--ap-arete)!important;
   border-radius:9999px!important;font-weight:600!important;text-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
   transition:background .2s,color .2s,transform .25s var(--ap-ressort)!important}
 html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
-  .dsc-lien,.dc2-btn,.phase-rit,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
+  .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
   #ap#ap#ap#ap):hover:not([disabled]){background:var(--ap-verre-h)!important;color:#FFFFFF!important}
 html.v2 :is(.cpt-act,.cpx-cmp,.cp-btn:not(.cp-or):not(.dsc-clip-ok),.obj-btn:not(.dore),.emp-b2,.settings-btn:not(.settings-btn-primary):not(.settings-btn-danger),.cpt-b2,
-  .dsc-lien,.dc2-btn,.phase-rit,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
+  .dsc-lien,.dc2-btn,.a2-btn:not(.st2-or):not(.st2-rond),.ch-tgl,.dsc-btn:not(.dore),.cpx-b,.ech2-vide,.a2-cf-but,.kal-mini,.a2-lien,.vt-b:not(.or),
   .cy2-b2,.cyc-add,.cpx-plus button,.kal-auj,.kal-cpt-b,.st2-un,.cpf-zone .cpf-btn:not(.gold),.jda-non,.cpf-promo-band,
   #ap#ap#ap#ap):active:not([disabled]){transform:scale(.97);background:var(--ap-verre-a)!important}
 /* le bouton d'un choix déjà en vigueur (« Aujourd'hui » quand on y est) : éteint, comme un bouton désactivé d'Apple */

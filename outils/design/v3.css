@@ -94,7 +94,7 @@ html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,
 html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go)::after{content:'';position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:250% 100%;background-position:130% 0;opacity:0}
 html.v2 :is(.login-btn,.settings-btn-primary,.onb2-next,.rm-appliquer,.mr-apply,.jdr-go,.cf-ok,.b30-imp-go,.cyc-go,.jd-go,.pc-cine-go):hover::after{opacity:1;animation:v2-reflet .9s var(--ease-out) forwards}
-html.v2 :is(.hud-status>button,.nav-burger,.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.sec-go,.phase-btn,.phase-rit,
+html.v2 :is(.hud-status>button,.nav-burger,.ledger-btn,.settings-btn,.per-nav,.per-now,.month-btn,.chart-tab,.acc-back,.sec-go,.phase-btn,
   .login-btn,.login-tab,.settings-btn-primary,.onb2-next,.onb2-back,.mr-apply,.jdr-go,.cf-ok,.cyc-go,.jd-go,.account-card button,.nav-item,.onb-choice,.hfil-p,.acc-seg-b,
   .jd-design-b,.ech-bar button,.m3-entree,.v2-nav-aide):active{transform:scale(.97)!important;transition:transform .08s!important}
 html.v2 :is(.hud-status>button,.nav-burger){transition:background .15s,border-color .15s,transform .15s var(--ease-spring)!important}
