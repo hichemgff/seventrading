@@ -72,12 +72,12 @@ await carte.locator('.vx-ok').click();
 await att(1600);
 const r1=await p.evaluate(async()=>{const d=getUserData().accounts.A.challenge.days[0];const v=(d.vocaux||[])[0]||{};
   return {n:(d.vocaux||[]).length,ms:v.ms,pk:v.pk,tx:v.tx,at:v.at,notes:d.notes,ta:document.querySelector('#dc-0 textarea').value,
-    local:await vxExiste(v.id),fs:Object.keys(window._fs),sync:v.sync,mark:!!document.querySelector('#dc-0 .dc-sum .dm.vxk'),item:!!document.querySelector('#dc-0 .vx-i'),rec:VX.rec}});
+    local:await vxExiste(v.id),fs:Object.keys(window._fs).filter(k=>/^vocaux\//.test(k)),sync:v.sync,mark:!!document.querySelector('#dc-0 .dc-sum .dm.vxk'),item:!!document.querySelector('#dc-0 .vx-i'),rec:VX.rec}});
 ok(r1.n===1&&r1.ms>=2000&&/[1-9]/.test(r1.pk||'')&&(r1.pk||'').length===40&&r1.tx===1&&/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(r1.at||''),'vocal gardé dans la séance : '+r1.ms+' ms, onde '+r1.pk+', à '+r1.at);
 ok(r1.notes==='Matin propre.\nBon setup sur l’ouverture j’ai respecté mon plan.'&&r1.ta===r1.notes,'le texte s’ajoute aux notes (majuscule, point) : '+JSON.stringify(r1.notes));
 ok(r1.local&&r1.mark&&r1.item&&!r1.rec,'son gardé sur l’appareil, marque dans le résumé de la séance, vocal dans la liste');
 ok(r1.fs.length===1&&/^vocaux\/u1_/.test(r1.fs[0])&&r1.sync===1,'copie dans Firestore pour un autre appareil : '+r1.fs.join());
-const doc1=await p.evaluate(()=>{const x=window._fs[Object.keys(window._fs)[0]];return {uid:x.uid,type:x.type,b64:(x.data||'').length,ms:x.ms}});
+const doc1=await p.evaluate(()=>{const x=window._fs[Object.keys(window._fs).find(k=>/^vocaux\//.test(k))];return {uid:x.uid,type:x.type,b64:(x.data||'').length,ms:x.ms}});
 ok(doc1.uid==='u1'&&/^audio\//.test(doc1.type)&&doc1.b64>1000,'document vocaux : '+JSON.stringify(doc1));
 
 // 2. Écouter : lecture, onde, vitesse, avancer

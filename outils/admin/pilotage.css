@@ -78,7 +78,7 @@
 #view-admin .adm-hm{position:relative;display:flex;flex-direction:column;gap:4px;min-width:0;padding:16px 20px 18px}
 #view-admin .adm-hm+.adm-hm{border-left:1px solid var(--ad-ln)}
 #view-admin .adm-hm-l{display:flex;align-items:center;gap:8px;min-width:0;font-size:12.5px;font-weight:600;color:var(--ad-mu);white-space:nowrap}
-#view-admin .adm-hm-l>span:last-child{overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-hm-l>.adm-hm-x{min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* la tuile d'icône des réglages d'iOS : grise, le symbole blanc */
 #view-admin .adm-ki{width:24px;height:24px;flex:0 0 24px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--ad-tuile);color:#FFFFFF}
 #view-admin .adm-ki svg{width:15px;height:15px}
@@ -185,7 +185,13 @@
 
 /* ══════════ Le pipeline des membres : une ligne par étape, sa piste grise ══════════ */
 #view-admin .adm-pipe{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
-#view-admin .adm-pipe-r{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) minmax(70px,150px) 60px;align-items:center;gap:14px;min-height:56px;padding:9px 16px 9px 14px}
+#view-admin .adm-pipe-r{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:grid;grid-template-columns:28px minmax(0,1fr) minmax(70px,150px) 60px 14px;align-items:center;gap:14px;
+  width:100%;min-height:56px;padding:9px 14px 9px 14px;transition:background .15s}
+#view-admin .adm-pipe-r:hover{background:rgba(255,255,255,.045)}
+#view-admin .adm-pipe-r:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#view-admin .adm-pipe-t small em{font-style:normal}
+/* l'étape avant laquelle on perd le plus de membres : son nombre en orange (ce qui attend) */
+#view-admin .adm-pipe-t small em.fuite{font-weight:600;color:#FF9F43}
 #view-admin .adm-pipe-r+.adm-pipe-r::before{content:'';position:absolute;top:0;right:0;left:56px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
 #view-admin .adm-pipe-n{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ad-tuile);font-size:12.5px;font-weight:600;color:#FFFFFF}
 #view-admin .adm-pipe-t{min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -196,6 +202,7 @@
 #view-admin .adm-pipe-v b{font-size:16px;font-weight:600;color:#FFFFFF}
 #view-admin .adm-pipe-v small{font-size:12px;color:var(--ad-mu2)}
 #view-admin .adm-pipe-r.zero :is(.adm-pipe-t b,.adm-pipe-v b){color:var(--ad-mu)}
+#view-admin .adm-pipe-r .adm2-chev{justify-self:end}
 
 /* ══════════ L'activité : un trait plein gris (un nombre de membres n'est ni un gain ni une perte) ══════════ */
 #view-admin .adm-neon .adm-box-h>span{margin-left:0}
@@ -283,7 +290,7 @@
 /* ══════════ Prop firms : une ligne par firme, son détail en tuiles grises ══════════ */
 #view-admin .adm-bar2{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 14px}
 #view-admin .adm-pf{all:unset;box-sizing:border-box;position:relative;width:100%;padding:12px 16px;border-radius:14px;cursor:pointer;transition:background .15s}
-#view-admin .adm-pf-th,#view-admin .adm-pf{display:grid;grid-template-columns:32px minmax(170px,1.4fr) 120px minmax(170px,1.3fr) 130px 150px 14px;gap:14px;align-items:center}
+#view-admin .adm-pf-th,#view-admin .adm-pf{display:grid;grid-template-columns:32px minmax(150px,1.3fr) 110px minmax(150px,1.2fr) 120px 120px 140px 14px;gap:14px;align-items:center}
 #view-admin .adm-pf-th{padding:0 16px 8px;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ad-mu2);border-bottom:1px solid var(--ad-ln)}
 #view-admin :is(.adm-pf,.adm-pf-det)+.adm-pf::before{content:'';position:absolute;top:0;right:0;left:62px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
 #view-admin .adm-pf:hover{background:rgba(255,255,255,.045)}
@@ -387,6 +394,7 @@
 #view-admin #admin-host .adm2-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
 #view-admin #admin-host .adm2-bar .cpf-search{flex:1 1 240px;min-width:200px;height:40px}
 #view-admin #admin-host .adm2-rech{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px}
+#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-btn:has(>svg){display:inline-flex;align-items:center;justify-content:center;gap:7px}
 #view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-btn svg{width:15px;height:15px;flex:0 0 auto}
 /* les filtres : les pastilles d'Apple, grises, le pouce gris quand elles sont choisies */
 #view-admin #admin-host .adm2-filtres{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 0}
@@ -401,11 +409,11 @@
 #view-admin #admin-host .adm2-nb{margin-left:2px;font-family:var(--v-sans)!important;font-size:13px;font-weight:500;color:var(--ad-mu2)}
 #view-admin #admin-host .adm2-liste{container:adml/inline-size}
 #view-admin #admin-host .adm2-row{all:unset;box-sizing:border-box;position:relative;width:100%;padding:10px 16px;border-radius:14px;cursor:pointer;transition:background .15s}
-#view-admin #admin-host .adm2-th,#view-admin #admin-host .adm2-row{display:grid;grid-template-columns:40px minmax(150px,1.5fr) 80px minmax(96px,140px) 48px 116px 52px 96px minmax(24px,.4fr) 14px!important;
+#view-admin #admin-host .adm2-th,#view-admin #admin-host .adm2-row{display:grid;grid-template-columns:40px minmax(150px,1.5fr) 80px minmax(96px,140px) 84px 48px 116px 52px 96px 14px!important;
   gap:10px!important;align-items:center}
 #view-admin #admin-host .adm2-th{padding:0 16px 8px;margin:0 0 4px;font-size:12px;font-weight:600;color:var(--ad-mu2);border-bottom:1px solid var(--ad-ln)}
 #view-admin #admin-host .adm2-th>span{text-align:left!important}
-#view-admin #admin-host .adm2-th>span:nth-child(8){text-align:right!important}
+#view-admin #admin-host .adm2-th>span:nth-child(9){text-align:right!important}
 #view-admin #admin-host .adm2-row+.adm2-row::before{content:'';position:absolute;top:0;right:0;left:66px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
 #view-admin #admin-host .adm2-row:hover{background:rgba(255,255,255,.045)}
 #view-admin #admin-host .adm2-row.on{background:rgba(255,255,255,.08)}
@@ -423,6 +431,12 @@
 #view-admin #admin-host .adm2-vu b{font-size:13px;font-weight:500;color:var(--ad-mu)}
 #view-admin #admin-host .adm2-vu.frais b{font-weight:600;color:#FFFFFF}
 #view-admin #admin-host .adm2-vu.vieux b{color:#FF9F43}
+/* la dernière séance saisie : de même, en blanc si elle est récente, en orange au-delà de 21 jours */
+#view-admin #admin-host .adm2-se b{font-size:13px;font-weight:500;color:var(--ad-mu);white-space:nowrap}
+#view-admin #admin-host .adm2-se.frais b{font-weight:600;color:#FFFFFF}
+#view-admin #admin-host .adm2-se.vieux b{color:#FF9F43}
+/* le filtre venu du parcours de la vue d'ensemble : une pastille choisie qui se retire d'un clic */
+#view-admin #admin-host .adm2-filtres .adm2-etape span{margin-left:6px;font-size:14px;line-height:1;color:rgba(235,235,245,.82)}
 /* la présence sur 30 jours : une case par jour, pleine et grise les jours de visite */
 #view-admin #admin-host .adm2-pr{display:flex;align-items:center;gap:8px;min-width:0}
 #view-admin #admin-host .adm2-pr-c{display:grid;grid-template-columns:repeat(30,1fr);gap:1.5px;flex:1;min-width:0;height:14px}
@@ -449,7 +463,7 @@
   #view-admin #admin-host .adm2-row>.adm2-net{grid-area:net}
   #view-admin #admin-host .adm2-row>.adm2-etats{grid-area:etats}
   #view-admin #admin-host .adm2-row>.adm2-vu{grid-area:vu;text-align:right}
-  #view-admin #admin-host .adm2-row>:is(.adm2-c,.adm2-esp,.adm2-chev,.adm2-pr){display:none}
+  #view-admin #admin-host .adm2-row>:is(.adm2-c,.adm2-esp,.adm2-chev,.adm2-pr,.adm2-se){display:none}
 }
 /* les comptes sans e-mail : une plaque comme les autres, l'action de suppression en capsule rouge */
 #view-admin #admin-host .adm2-orph .settings-section-title{color:#FFFFFF!important}
@@ -494,6 +508,252 @@
 #view-admin #admin-host .adm2-brut{margin-top:18px}
 #view-admin #admin-host .adm2-brut pre{margin:12px 0 0;max-height:420px;overflow:auto;padding:14px;border-radius:14px;border:0;background:rgba(0,0,0,.42);color:rgba(235,235,245,.85);font:12px/1.5 var(--ap-mono,monospace)}
 
+/* ══════════ La réorganisation (choix de l'utilisateur, 15 octobre 2026 : « le rendre plus utile, ergonomique et compréhensif ») ══════════ */
+/* les groupes de la vue d'ensemble : un titre et sa phrase, comme les rubriques d'une page d'Apple */
+#view-admin .adm-gt{display:flex;align-items:baseline;gap:4px 12px;flex-wrap:wrap;margin:30px 4px 12px}
+#view-admin .adm-gt h2{margin:0;font-size:22px;line-height:1.2;font-weight:700;letter-spacing:-.018em;color:#FFFFFF}
+#view-admin .adm-gt p{margin:0;font-size:13.5px;line-height:1.45;color:var(--ad-mu)}
+#view-admin .adm-hero+.adm-gt{margin-top:8px}
+/* l'aide : le symbole d'information gris et sa bulle (comment le chiffre est compté) */
+#view-admin .adm-aide{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;margin-left:-4px;border-radius:50%;color:rgba(235,235,245,.42);cursor:help}
+#view-admin .adm-aide svg{width:16px;height:16px}
+#view-admin .adm-aide:hover{color:#FFFFFF}
+#view-admin .adm-aide:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:1px;color:#FFFFFF}
+#view-admin .adm-gc-h .adm-aide{margin-left:4px;vertical-align:-5px}
+#view-admin .adm-hm-l[data-tip]{cursor:help;border-radius:6px}
+#view-admin .adm-hm-l[data-tip]:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#view-admin .adm-hm-i{display:inline-flex;flex:0 0 auto;color:rgba(235,235,245,.36)}
+#view-admin .adm-hm-i svg{width:14px;height:14px}
+#view-admin .adm-hm-l[data-tip]:hover .adm-hm-i{color:rgba(235,235,245,.8)}
+/* la phrase qui conclut une plaque */
+#view-admin .adm-box-p{margin:12px 2px 0;font-size:13px;line-height:1.5;color:var(--ad-mu)}
+#view-admin .adm-box-p b{font-weight:600;color:#FFFFFF}
+#view-admin .adm-box-h small,#view-admin .adm-kv small,#view-admin .adm-bl-v small{font-weight:500;color:var(--ad-mu2)}
+
+/* ── Aujourd'hui : la liste groupée d'iOS en deux colonnes, la valeur du jour et celle d'hier ── */
+#view-admin .adm-aj-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-aj{position:relative;display:flex;align-items:center;gap:12px;min-width:0;min-height:62px;padding:10px 14px}
+#view-admin .adm-aj:nth-child(n+3)::before{content:'';position:absolute;top:0;right:0;left:14px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-aj:nth-child(even)::after{content:'';position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--ad-ln);transform:scaleX(.5);transform-origin:left;pointer-events:none}
+#view-admin .adm-aj[data-tip]{cursor:help}
+#view-admin .adm-aj-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .adm-aj-t small{font-size:12.5px;font-weight:500;color:var(--ad-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-aj-t b{font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;white-space:nowrap}
+#view-admin .adm-aj-t b em{font-style:normal}
+#view-admin .adm-aj-t b em.pos{color:#30D158}
+#view-admin .adm-aj-h{flex:0 0 auto;text-align:right;font-size:11.5px;line-height:1.3;color:var(--ad-mu2)}
+#view-admin .adm-aj-h b{font-size:13px;font-weight:600;color:rgba(235,235,245,.78)}
+#view-admin .adm-aj-pied{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border-radius:14px;
+  font-size:13px;color:var(--ad-mu);background:var(--ad-fill);transition:background .15s}
+#view-admin .adm-aj-pied:hover{background:rgba(118,118,128,.2)}
+#view-admin .adm-aj-pied:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#view-admin .adm-aj-pied>span:not(.adm2-av){flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-aj-pied b{font-weight:600;color:#FFFFFF}
+#view-admin .adm-aj-pied .adm2-av{width:26px;height:26px}
+#view-admin .adm-aj-pied .adm2-av b{font-size:10px}
+#view-admin .adm-aj-vide{margin:10px 2px 0;font-size:13px;color:var(--ad-mu2)}
+
+/* ── Reviennent-ils ? Trois chiffres, puis le tableau des semaines d'inscription en gris pleins ── */
+#view-admin .adm-ret-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#view-admin .adm-ret-k>div{min-width:0;padding:11px 13px;border-radius:16px;background:var(--ad-fill);cursor:help}
+#view-admin .adm-ret-k small{display:block;font-size:12px;font-weight:600;line-height:1.3;color:var(--ad-mu)}
+#view-admin .adm-ret-k b{display:block;margin-top:5px;font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#FFFFFF}
+#view-admin .adm-ret-k em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;color:var(--ad-mu2)}
+#view-admin .adm-coh{display:grid;grid-template-columns:minmax(52px,1.3fr) 40px repeat(8,minmax(0,1fr));gap:3px;font-size:12px}
+#view-admin .adm-coh>span{display:flex;align-items:center;justify-content:center;min-width:0;height:30px;border-radius:7px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-coh>span.h{height:22px;font-size:11px;font-weight:600;color:var(--ad-mu2)}
+#view-admin .adm-coh>span.h:first-child,#view-admin .adm-coh>span.l{justify-content:flex-start;padding-left:2px}
+#view-admin .adm-coh>span.l{font-weight:500;color:rgba(235,235,245,.78);white-space:nowrap;overflow:hidden}
+#view-admin .adm-coh>span.n{font-weight:500;color:var(--ad-mu)}
+#view-admin .adm-coh>span.c{cursor:default;font-size:11.5px}
+#view-admin .adm-coh>span.c.f{background:none}
+
+/* ── L'activité : quatre repères au-dessus de la courbe ── */
+#view-admin .adm-act-k{display:flex;flex-wrap:wrap;gap:6px;margin:-2px 0 12px}
+#view-admin .adm-act-k span{display:inline-flex;align-items:baseline;gap:5px;height:28px;padding:0 11px;border-radius:999px;font-size:12.5px;line-height:28px;color:var(--ad-mu);background:#2C2C2E;cursor:help}
+#view-admin .adm-act-k b{font-size:13px;font-weight:700;color:#FFFFFF}
+#view-admin .adm-graphs.adm-p3{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ── L'argent : quatre chiffres, puis payouts au-dessus et achats en dessous de zéro ── */
+#view-admin .adm-arg-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#view-admin .adm-arg-k>div{min-width:0;padding:11px 13px;border-radius:16px;background:var(--ad-fill)}
+#view-admin .adm-arg-k small{display:block;font-size:12px;font-weight:600;color:var(--ad-mu)}
+#view-admin .adm-arg-k b{display:block;margin-top:5px;font-size:20px;line-height:1.1;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-arg-k b.pos{color:#30D158}
+#view-admin .adm-arg-k b.neg{color:#FF453A}
+#view-admin .adm-arg-k em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin svg.adm-div{--ad-sombre-v:#18692C;--ad-sombre-r:#7C221C}
+#view-admin svg.adm-div .pos{fill:#30D158;transition:fill .15s}
+#view-admin svg.adm-div .neg{fill:#FF453A;transition:fill .15s}
+#view-admin svg.adm-div:has(g:hover) g:not(:hover) .pos{fill:var(--ad-sombre-v)}
+#view-admin svg.adm-div:has(g:hover) g:not(:hover) .neg{fill:var(--ad-sombre-r)}
+#view-admin svg.adm-div .ax{font-size:12px}
+#view-admin svg.adm-div.ct .ax,#view-admin svg.adm-aire.ct .ax{font-size:16px}
+/* la version étroite d'un graphique large : seulement quand sa plaque est étroite */
+#view-admin svg:is(.adm-div,.adm-aire).ct{display:none}
+@container admsec (max-width:620px){
+  #view-admin svg:is(.adm-div,.adm-aire).lg{display:none}
+  #view-admin svg:is(.adm-div,.adm-aire).ct{display:block}
+}
+/* la légende : de petites barres pleines */
+#view-admin .adm-lg{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:10px;font-size:12.5px;color:var(--ad-mu)}
+#view-admin .adm-lg>span{display:inline-flex;align-items:center;gap:7px}
+#view-admin .adm-lg i{display:inline-block;width:12px;height:8px;border-radius:2px;background:#8E8E93}
+#view-admin .adm-lg i.pos{background:#30D158}
+#view-admin .adm-lg i.neg{background:#FF453A}
+#view-admin .adm-lg i.v{background:#636366}
+#view-admin .adm-lg i.s{background:#C7C7CC}
+#view-admin .adm-lg .adm-lg-d{margin-left:auto;color:var(--ad-mu2)}
+
+/* ── Les derniers événements, sur deux colonnes ── */
+#view-admin .adm-fil-l.deux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;max-height:none;overflow:visible;margin:0 -8px}
+#view-admin .adm-fil-l.deux>*{min-width:0}
+
+/* ── Une liste groupée d'iOS dont chaque ligne porte sa barre pleine ── */
+#view-admin .adm-bl{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-bl-r{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 14px}
+#view-admin button.adm-bl-r{cursor:pointer;transition:background .15s}
+#view-admin button.adm-bl-r:hover{background:rgba(255,255,255,.045)}
+#view-admin button.adm-bl-r:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#view-admin .adm-bl-r+.adm-bl-r::before{content:'';position:absolute;top:0;right:0;left:14px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-bl-r>:is(.adm-ki,.cpf-logo,.adm2-av){flex:0 0 auto}
+#view-admin .adm-bl-r>.adm2-av{width:30px;height:30px}
+#view-admin .adm-bl-r>.adm2-av b{font-size:11px}
+#view-admin .adm-bl-t{flex:1 1 42%;min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .adm-bl-t b{font-size:14px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-bl-t small{font-size:12px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* la piste d'Apple : opaque, la part pleine — gris pour un nombre, orange pour ce qui attend, vert ou rouge pour l'argent */
+#view-admin .adm-bl-g{display:block;flex:1 1 30%;min-width:40px;height:8px;border-radius:999px;background:#2C2C2E;overflow:hidden}
+#view-admin .adm-bl-g i{display:block;height:100%;border-radius:999px;background:#8E8E93}
+#view-admin .adm-bl-g i.pos{background:#30D158}
+#view-admin .adm-bl-g i.neg{background:#FF453A}
+#view-admin .adm-bl-g i.ora{background:#FF9F43}
+#view-admin .adm-bl-v{flex:0 0 auto;min-width:var(--vw,60px);display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap}
+#view-admin .adm-bl-sp{flex:0 0 14px}
+#view-admin .adm-bl-v small{font-size:11.5px}
+#view-admin .adm-bl-r .adm2-chev{flex:0 0 14px}
+
+/* ── La liste des Réglages d'iOS : un libellé, sa valeur ── */
+#view-admin .adm-kv{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill)}
+#view-admin .adm-kv-r{position:relative;display:flex;align-items:center;gap:12px;min-height:46px;padding:8px 14px}
+#view-admin .adm-kv-r+.adm-kv-r::before{content:'';position:absolute;top:0;right:0;left:50px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-kv-r>.adm-ki{flex:0 0 24px}
+#view-admin .adm-kv-l{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;font-size:14px;color:rgba(235,235,245,.82)}
+#view-admin .adm-kv-v{flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:4px 8px;text-align:right;font-size:14px;font-weight:600;color:#FFFFFF;overflow-wrap:anywhere}
+#view-admin .adm-kv-v small{font-size:12px}
+#view-admin .adm-kv-v.mu{font-weight:500;color:var(--ad-mu2)}
+#view-admin .adm-kv-v.pos{color:#30D158}
+#view-admin .adm-kv-v.neg{color:#FF453A}
+#view-admin .adm-kv-v.ora{color:#FF9F43}
+#view-admin .adm-kv-v code{font:12px var(--ap-mono,monospace);color:rgba(235,235,245,.85)}
+#view-admin .adm-kv-pg{display:inline-block;width:90px}
+#view-admin .adm-fl{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px 0 4px;border-radius:999px;font-size:12.5px;font-weight:600;color:#FFFFFF;background:#2C2C2E}
+#view-admin .adm-fl .cpf-logo{width:18px!important;height:18px!important}
+/* le petit bouton d'une ligne (« Copier ») : la capsule de verre d'Apple */
+#view-admin .adm-mini{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;color:#FFFFFF;
+  background:rgba(255,255,255,.075);transition:background .15s}
+#view-admin .adm-mini:hover{background:rgba(255,255,255,.12)}
+#view-admin .adm-mini:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+
+/* ── Usage : les fonctions, en lignes de la liste de macOS ── */
+#view-admin .adm-fx{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill);container:admfx/inline-size}
+#view-admin .adm-fx-th,#view-admin .adm-fx-r{display:grid;grid-template-columns:24px minmax(150px,1.3fr) minmax(170px,1.6fr) 90px 120px;gap:12px;align-items:center}
+#view-admin .adm-fx-th{padding:10px 14px 8px;font-size:12px;font-weight:600;color:var(--ad-mu2);border-bottom:1px solid var(--ad-ln)}
+#view-admin .adm-fx-th>span:nth-child(n+4){text-align:right}
+#view-admin .adm-fx-r{position:relative;min-height:48px;padding:7px 14px}
+#view-admin .adm-fx-r+.adm-fx-r::before{content:'';position:absolute;top:0;right:0;left:50px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-fx-t{min-width:0}
+#view-admin .adm-fx-t b{display:block;font-size:14px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-fx-a{display:flex;align-items:center;gap:10px;min-width:0}
+#view-admin .adm-fx-a .adm-bl-g{flex:1 1 auto}
+#view-admin .adm-fx-a b{flex:0 0 auto;min-width:26px;text-align:right;font-size:14px;font-weight:600;color:#FFFFFF}
+#view-admin .adm-fx-a small{flex:0 0 38px;text-align:right;font-size:12px;color:var(--ad-mu2)}
+#view-admin :is(.adm-fx-30,.adm-fx-m){text-align:right;font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap}
+#view-admin :is(.adm-fx-30,.adm-fx-m) small{font-weight:500;color:var(--ad-mu2)}
+#view-admin .adm-fx-r.zero .adm-fx-t b{color:var(--ad-mu)}
+@container admfx (max-width:560px){
+  #view-admin .adm-fx-th{display:none}
+  #view-admin .adm-fx-r{grid-template-columns:24px minmax(0,1fr) auto;grid-template-areas:"i t m" "i a a";row-gap:6px}
+  #view-admin .adm-fx-r>.adm-ki{grid-area:i;align-self:start;margin-top:2px}
+  #view-admin .adm-fx-t{grid-area:t}
+  #view-admin .adm-fx-a{grid-area:a}
+  #view-admin .adm-fx-m{grid-area:m}
+  #view-admin .adm-fx-30{display:none}
+}
+/* les petits titres d'une plaque et les grilles de l'onglet */
+#view-admin :is(#adm-plus,#admin-host) h4{margin:16px 2px 8px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ad-mu)}
+#view-admin .adm-us-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px}
+#view-admin .adm-us-g>div{min-width:0}
+#view-admin .adm-us-g>div>h4:first-child{margin-top:4px}
+#view-admin .adm-us-g>.adm-us-l{grid-column:1/-1}
+
+/* ── Le dossier : quatre plaques en deux colonnes ── */
+#view-admin .adm-dos-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 16px;align-items:start}
+#view-admin .adm-dos-g>.adm-box{margin:0!important}
+/* ce qu'il utilise : la tuile grise au symbole blanc s'il s'en sert, éteinte sinon */
+#view-admin .adm-fxm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+#view-admin .adm-fxm-r{display:flex;align-items:center;gap:10px;min-width:0;padding:7px 8px;border-radius:12px}
+#view-admin .adm-fxm-r.on{background:var(--ad-fill)}
+#view-admin .adm-fxm-r[data-tip]{cursor:help}
+#view-admin .adm-fxm-r .adm-ki{flex:0 0 24px}
+#view-admin .adm-fxm-r:not(.on) .adm-ki{background:#2C2C2E;color:rgba(235,235,245,.32)}
+#view-admin .adm-fxm-t{min-width:0;display:flex;flex-direction:column;gap:1px}
+#view-admin .adm-fxm-t b{font-size:13px;font-weight:500;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-fxm-r:not(.on) .adm-fxm-t b{color:var(--ad-mu2)}
+#view-admin .adm-fxm-t small{font-size:11.5px;color:var(--ad-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sa présence : 13 semaines, une case par jour, en gris pleins */
+#view-admin .adm-cal13{display:grid;grid-template-columns:18px repeat(13,16px);grid-auto-rows:16px;gap:4px;grid-auto-flow:row}
+#view-admin .adm-cal13 .lj{font-size:10.5px;line-height:16px;color:var(--ad-mu2)}
+#view-admin .adm-cal13 i{border-radius:4px;background:#2C2C2E;cursor:default}
+#view-admin .adm-cal13 i.v{background:#636366}
+#view-admin .adm-cal13 i.s{background:#C7C7CC}
+#view-admin .adm-cal13 i.f{background:none}
+#view-admin .adm-cal13 i.auj{outline:1.5px solid rgba(235,235,245,.6);outline-offset:1px}
+/* ses données */
+#view-admin .adm-donnees{margin-top:16px!important}
+
+/* ── Prop firms : les membres d'une firme ── */
+#view-admin .adm-pf-mt{margin:14px 2px 8px!important}
+#view-admin .adm-pf-mb{display:flex;flex-wrap:wrap;gap:6px}
+#view-admin .adm-chip{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px 0 4px;border-radius:999px;font-size:12.5px;font-weight:600;color:#FFFFFF;
+  background:rgba(118,118,128,.18);transition:background .15s}
+#view-admin .adm-chip:hover{background:rgba(118,118,128,.28)}
+#view-admin .adm-chip:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#view-admin .adm-chip .adm2-av{width:24px;height:24px}
+#view-admin .adm-chip .adm2-av b{font-size:9.5px}
+#view-admin .adm-chip.plus{cursor:default;padding:0 12px;color:var(--ad-mu)}
+
+/* ── Le comparateur : de la visite au site, puis firme par firme ── */
+#view-admin .adm-ent{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+#view-admin .adm-ent-e{position:relative;min-width:0;display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:16px;background:var(--ad-fill)}
+#view-admin .adm-ent-e .adm-ki{margin-bottom:4px}
+#view-admin .adm-ent-e small{font-size:12px;font-weight:600;color:var(--ad-mu)}
+#view-admin .adm-ent-e b{font-size:22px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#FFFFFF}
+#view-admin .adm-ent-e em{font-style:normal;font-size:11.5px;color:var(--ad-mu2)}
+#view-admin .adm-ent-e em[data-tip]{cursor:help}
+#view-admin .adm-cl{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--ad-fill);container:admcl/inline-size}
+/* (la remise à zéro du bouton d'abord : après la grille, « all » l'effacerait) */
+#view-admin .adm-cl-r{all:unset;box-sizing:border-box;position:relative;width:100%;min-height:52px;padding:8px 14px;cursor:pointer;transition:background .15s}
+#view-admin .adm-cl-th,#view-admin .adm-cl-r{display:grid;grid-template-columns:32px minmax(120px,1.2fr) minmax(80px,1fr) 64px 64px 64px 84px;gap:12px;align-items:center}
+#view-admin .adm-cl-th{padding:10px 14px 8px;font-size:12px;font-weight:600;color:var(--ad-mu2);border-bottom:1px solid var(--ad-ln)}
+#view-admin .adm-cl-th>span:nth-child(n+4){text-align:right}
+#view-admin .adm-cl-r:hover{background:rgba(255,255,255,.045)}
+#view-admin .adm-cl-r:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+#view-admin .adm-cl-r+.adm-cl-r::before{content:'';position:absolute;top:0;right:0;left:58px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#view-admin .adm-cl-n{min-width:0;display:flex;flex-direction:column;gap:2px}
+#view-admin .adm-cl-n b{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-admin .adm-cl-n small{font-size:12px;color:var(--ad-mu2)}
+#view-admin .adm-cl-r>span[data-l]{text-align:right;font-size:14px;font-weight:600;color:#FFFFFF}
+@container admcl (max-width:560px){
+  #view-admin .adm-cl-th{display:none}
+  #view-admin .adm-cl-r{grid-template-columns:32px minmax(0,1fr) 64px;grid-template-areas:"lg n t" "lg g g"}
+  #view-admin .adm-cl-r>.cpf-logo{grid-area:lg;align-self:start}
+  #view-admin .adm-cl-r>.adm-cl-n{grid-area:n}
+  #view-admin .adm-cl-r>.adm-bl-g{grid-area:g}
+  #view-admin .adm-cl-r>span[data-l="Clic / guide"]{grid-area:t}
+  #view-admin .adm-cl-r>span[data-l]:not([data-l="Clic / guide"]){display:none}
+}
+
 /* ══════════ Guides du comparateur : les membres Minotor (hors admin) ══════════ */
 .cpf-zone .cpf-membres>div{border-color:rgba(255,255,255,.08)!important}
 .cpf-zone .cpf-membres b.vert{color:#30D158}
@@ -514,6 +774,7 @@
   #view-admin .adm-hm{padding:14px 14px 16px}
   #view-admin .adm-hm>b{font-size:24px}
   #view-admin .adm-hm-l{font-size:12px}
+  #view-admin .adm-hm-i{display:none}
 }
 @container admsec (max-width:820px){
   #view-admin .adm-pf-th{display:none}
@@ -526,8 +787,10 @@
   #view-admin .adm-k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @container admsec (max-width:520px){
-  #view-admin .adm-pipe-r{grid-template-columns:28px minmax(0,1fr) 54px;grid-template-areas:"n t v" "n g g";row-gap:6px}
+  #view-admin .adm-pipe-r{grid-template-columns:28px minmax(0,1fr) 54px 14px;grid-template-areas:"n t v c" "n g g g";row-gap:6px}
+  #view-admin .adm-pipe-r>.adm2-chev{grid-area:c}
   #view-admin .adm-pipe-n{grid-area:n;align-self:start}
+  #view-admin .adm-pipe-t :is(b,small){white-space:normal}
   #view-admin .adm-pipe-t{grid-area:t}
   #view-admin .adm-pipe-g{grid-area:g}
   #view-admin .adm-pipe-v{grid-area:v}
@@ -542,7 +805,35 @@
   #view-admin .adm-td>div{flex:1 1 calc(100% - 44px)}
   #view-admin .adm-td .adm-b{margin-left:44px}
 }
+@container admsec (max-width:460px){
+  #view-admin .adm-aj-l{grid-template-columns:1fr}
+  #view-admin .adm-aj:nth-child(n+2)::before{content:'';position:absolute;top:0;right:0;left:14px;height:1px;background:var(--ad-ln);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+  #view-admin .adm-aj:nth-child(even)::after{display:none}
+  #view-admin .adm-ret-k{grid-template-columns:1fr}
+  #view-admin .adm-ret-k>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 10px}
+  #view-admin .adm-ret-k small{flex:1 1 100%}
+  #view-admin .adm-ret-k b{margin-top:0}
+  #view-admin .adm-arg-k,#view-admin .adm-ent{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-admin .adm-fxm{grid-template-columns:1fr}
+  #view-admin .adm-coh{grid-template-columns:46px 42px repeat(8,minmax(0,1fr));gap:2px}
+  #view-admin .adm-coh>span{height:26px;border-radius:5px;font-size:10.5px}
+  #view-admin .adm-coh>span.h{font-size:10px}
+  /* la liste des Réglages : le libellé et sa valeur se partagent la ligne, chacun passe à la ligne dans sa moitié */
+  #view-admin .adm-kv-l{flex:1 1 50%}
+  #view-admin .adm-kv-v{flex:1 1 50%}
+  /* la liste à barres : le libellé et la valeur sur la première ligne, la barre dessous, le chevron à droite */
+  #view-admin .adm-bl-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"i t v c" "i g g c";gap:7px 0;align-items:center}
+  #view-admin .adm-bl-r>:is(.adm-ki,.cpf-logo,.adm2-av){grid-area:i;align-self:start;margin:1px 12px 0 0}
+  #view-admin .adm-bl-t{grid-area:t}
+  #view-admin .adm-bl-v{grid-area:v;min-width:0;margin-left:10px}
+  #view-admin .adm-bl-g{grid-area:g;min-width:0}
+  #view-admin .adm-bl-r>:is(.adm2-chev,.adm-bl-sp){grid-area:c;margin-left:10px}
+  #view-admin .adm-lg .adm-lg-d{margin-left:0;flex:1 1 100%}
+}
 @media (max-width:1180px){
+  #view-admin .adm-dos-g{grid-template-columns:1fr}
+  #view-admin .adm-graphs.adm-p3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-admin .adm-us-g{grid-template-columns:1fr}
   #view-admin .adm-sc-1,#view-admin .adm-sc-2,#view-admin .adm-3col{grid-template-columns:1fr}
   #view-admin .adm-sc-2 .adm-fil{height:auto;min-height:0}
   #view-admin .adm-sc-2 .adm-fil-l{max-height:420px}
@@ -562,7 +853,11 @@
   #view-admin .adm-hero{border-radius:22px}
   #view-admin :is(.adm-box,.adm-gc),#view-admin :is(#adm-plus,#admin-host,#cpf-adm) .settings-section{border-radius:22px!important;padding:16px!important}
   #view-admin .adm-exp{width:100%}
-  #view-admin .adm-graphs.adm-petits{grid-template-columns:1fr}
+  #view-admin .adm-graphs.adm-petits,#view-admin .adm-graphs.adm-p3{grid-template-columns:1fr}
+  #view-admin .adm-fil-l.deux{grid-template-columns:minmax(0,1fr)}
+  #view-admin .adm-gt{margin:24px 2px 10px}
+  #view-admin .adm-gt h2{font-size:20px}
+  #view-admin svg.adm-div .ax{font-size:22px}
   #view-admin .adm-graphs.un svg.adm-ch .ax{font-size:28px}
   #view-admin svg.adm-aire .ax{font-size:18px}
   #view-admin .adm2-dos-a .adm2-av.lg{display:none}

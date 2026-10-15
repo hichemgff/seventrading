@@ -366,7 +366,7 @@ match /vocaux/{id} {
 
 - **Retiré de Minotor** (choix de l'utilisateur, accord de Hichem) : plus d'entrée de menu, de vue, de fenêtres ni de
   code `before30*` dans `index.html`. Restent : `B30_TAUX_DEFAUT` / `B30_TAUX_MAJ`, `eurC`, `b30CsvParse` (lecture des
-  relevés Tradovate) et la mention « Before 30 » des stats de l'admin (lecture seule).
+  relevés Tradovate) et la mention « Before 30 » du dossier d'un membre dans l'admin (lecture seule, son parcours).
 - **Le site** : `before30/index.html` (coquille, Firebase 10.12 en module, même projet `seven-tracking`), `style.css`
   (la matière de Minotor à l'azur : verre liquide, pupitres « salle de contrôle », sol en perspective, mot géant en
   contour ; l'or reste à la pocket Minotor Trading), `js/donnees.js` (données, calculs, import CSV / PDF, démo),
@@ -619,14 +619,59 @@ match /firmesHisto/{id} { allow read, write: if admin(); }
 
 ## L'admin (menu Admin, réservé aux deux créateurs)
 
-Cinq onglets : **Pilotage** (KPI membres / trading déclaré / communauté,
-graphiques en barres SVG maison avec tableau, « À relancer », « Les plus
-engagés », exports CSV), **Membres** (`renderAdmin`, fiche complète), **Prop
-firms** (stats calculées sur les comptes des membres, `admStatsFirmes`, et
-publication anonyme dans `firmes/_stats` au-delà d'un seuil d'évaluations
-terminées → bloc « Chez les membres Minotor » des guides), **Communauté**
-(posts récents, signalements, suppression) et **Comparateur** (éditeur des
-firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journal).
+Six onglets : **Vue d'ensemble**, **Membres** (`renderAdmin`, le dossier d'un membre), **Usage** (ce que les membres
+utilisent vraiment), **Prop firms** (stats calculées sur les comptes des membres, `admStatsFirmes`, et publication anonyme
+dans `firmes/_stats` au-delà d'un seuil d'évaluations terminées → bloc « Chez les membres Minotor » des guides),
+**Communauté** (engagement, signalements, posts) et **Comparateur** (à surveiller, éditeur des firmes, intérêt, journal).
+
+**Réorganisé** (demande de l'utilisateur, 15 octobre 2026 : « le réorganiser, le rendre plus utile, ergonomique et
+compréhensif, et rajouter des infos qu'on ne voit pas ») — chaque chiffre dit comment il est compté (bulle `data-tip` sur son
+libellé, symbole d'information gris `.adm-hm-i` ; `admAideHTML` à côté d'un titre de plaque), chaque bloc dit ce qu'il faut en
+retenir (`.adm-box-p`), un nom mène toujours au dossier (`admVoirMembre`) :
+- **Vue d'ensemble** (`admPilotage`), rangée par thèmes (`admGroupe` : un titre de 22 px et sa phrase) : le pupitre (Membres,
+  Actifs, **Séances saisies**, Payouts déclarés de la période, chaque écart comparé à la période d'avant — en nombre quand il n'y
+  avait rien avant, `admEcart`) ; **Aujourd'hui** : « Depuis minuit » (huit cases comparées à hier : membres venus, ouvertures de
+  Minotor, inscriptions, séances saisies, comptes ouverts, payouts déclarés, posts, équations posées ; le dernier arrivé et son
+  heure, `vuTs`) et **À traiter** (`admATraiter`, plus « document approche 1 Mo ») ; **La croissance** : « Jusqu'où vont les
+  membres » (six étapes **cumulées**, `ADM_ETAPES` / `admEtape` : chaque étape suppose les précédentes, « au total » compte ceux qui
+  en ont sauté une ; l'étape avant laquelle on perd le plus de monde en orange ; **un clic = les membres arrêtés juste avant**,
+  `admVoirEtape` → filtre `etapeN` des Membres, pastille « Arrêtés avant « … » » qui se retire d'un clic) et « Reviennent-ils ? »
+  (`admRetentionHTML` : revenus dans la semaine, encore là après un mois, jours de visite par membre actif ; le tableau des
+  semaines d'inscription S0 → S7 en gris pleins, plus clairs quand la part est grande) ; **L'activité** : les membres venus chaque
+  jour (moyenne, semaine, 30 jours, jours par membre actif), inscriptions et **séances saisies par semaine**, comptes ouverts par
+  mois ; **L'argent des membres** : payouts au-dessus et achats en dessous de zéro, mois par mois (`admDiv` : la même échelle,
+  chaque moitié à la place de son plus grand mois), et quatre chiffres (payouts, achats, net sur 12 mois, net depuis le début
+  avec gagnants et perdants) ; **Ce qui se passe** (18 événements sur deux colonnes, l'onboarding terminé compris) ; **Les
+  classements** (meilleurs payouts, ceux qui saisissent le plus, les plus présents, les firmes les plus suivies). Les exports CSV
+  vivent dans leur onglet (Membres, Prop firms, Comparateur).
+- **Membres** : colonne **Séance** (sa dernière séance saisie, `adminSeanceHTML` : blanc sous 4 jours, orange au-delà de 21) à
+  la place des Espaces, tri par dernière séance, filtres « Onboarding en cours » et « Avec un payout » ; l'export CSV dit aussi
+  les séances, la dernière, les trades, les fonctions, l'étape du parcours et la taille du document. **Le dossier**
+  (`admDossier` + `admDossierPlus` + `admDossierDonnees`) : « Copier l'e-mail » dans le pupitre ; **son parcours** (inscrit,
+  onboarding — terminé, ou l'étape où il s'est arrêté —, premier compte, première et dernière séance, visite guidée, dernière
+  visite et son heure ; Before 30 s'il en a un) ; **ce qu'il utilise** (les 18 fonctions `ADM_FX`, chacune avec son nombre et sa
+  dernière fois) ; **sa présence** sur 13 semaines (une case par jour : visite, séance saisie ; aujourd'hui cerclé) ; **son profil
+  de trader** (les réponses de l'onboarding : expérience, styles, marchés, plateformes, firmes ; fuseau ; Communauté, abonnés et
+  abonnements, posts) ; **son argent mois par mois** (`admDiv`) ; puis ses comptes et ses dépenses, et **ses données** (taille du
+  document sur 1 Mo et la part des carnets, version d'écriture `_v`, e-mail et identifiant à copier).
+- **Usage** (`admUsage`, nouvel onglet, pastille = documents qui approchent 1 Mo) : **les pages les plus ouvertes** (30 jours, la
+  part des visites ; celles qu'on n'ouvre jamais), **les fonctions qu'ils utilisent** (`ADM_FX` lues par `admLecture` dans chaque
+  document, mémorisé par document : membres qui s'en servent et %, ces 30 jours quand la date est connue, en moyenne), **qui sont
+  les membres** (les réponses de l'onboarding, `setup`), **leur arrivée** (onboarding terminé / en cours / pas commencé, la moitié le
+  termine en N jours, où ils s'arrêtent ; la visite guidée ; fonctions par membre), **appareils et heures**, **la santé des
+  données** (`ADM_LIM` = 1 Mio : le plus gros document, la médiane, au-delà de 70 % (orange) et de 90 % (rouge), les plus lourds et la part de
+  leurs carnets). Pièces : `admBarListe` (liste groupée d'iOS à barres pleines, `vw` = largeur des valeurs pour que les barres s'alignent),
+  `admKv` (liste des Réglages d'iOS).
+- **Prop firms** : **le coût d'un financé** (dépenses ÷ évaluations passées : dans le pupitre, en colonne, en tri, dans le CSV) ;
+  le détail d'une firme montre aussi les membres qui y tradent (pastilles → dossier).
+- **Communauté** : les signalements d'abord, puis **l'engagement** (respects et commentaires par post, posts avec une séance ou
+  une image, sans réaction, membres avec un pseudo), **les posts qui marchent** (respects + 2 × commentaires) et **les plus suivis**
+  (`admAbonnes` : les profils publics qui les suivent).
+- **Comparateur** (`cpfAdmListe`) : à surveiller d'abord (fiches à revérifier, promos qui finissent, `admSanteComparateur`), puis
+  « Les firmes du comparateur » (les outils et la liste réunis ; « 6 formules » et dessous « 20 tailles », `cpfFormulesNb` ; la
+  dernière colonne à 100 px dans `responsive.css` — en `auto`, celle de l'en-tête, vide, valait 0 et décalait les titres), puis **de la visite au site d'une firme**
+  (`admComparateurInteret` : visites → guides → codes → sites et le taux de chaque étape, puis firme par firme avec « clic /
+  guide » ; l'export des clics et des visites) et le journal.
 
 - Sources : `outils/admin/pilotage.js` et `pilotage.css`, injectés avec le
   comparateur par `python3 outils/comparateur/injecte.py`.
@@ -634,16 +679,12 @@ firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journa
   (`#adm-etat`, `admEtatMaj` : heure de lecture en gris, « Actualiser » en capsule de verre) et les onglets `.adm-nav`
   (sélecteur segmenté d'Apple, symboles `ADM_NAV_SF` posés par `admNavIcones`) avec pastilles (`admNbMaj` : total à traiter,
   grises, rouges — le badge d'Apple — pour un signalement ou une règle Firestore manquante ; membres à relancer, promos /
-  fiches) ; au téléphone, le symbole seul sauf l'onglet ouvert, que le rail ramène au milieu (`admNavCentrer`).
-  **Vue d'ensemble** (`admPilotage`) : période 7 / 30 / 90 jours (`adm.per`) comparée à la précédente
-  (`admEcart`), exports CSV, dans le pupitre ; **À traiter** (`admATraiter` : signalements, promos qui finissent sous 7 j, nouveaux inscrits
-  sans compte, membres qui ne reviennent plus, fiches à revérifier, comptes sans e-mail, règles Firestore
-  manquantes — chacun avec son bouton d'action) ; **Activation des membres** (inscrits → onboarding →
-  un compte → une séance → un challenge validé → un payout, % et part de l'étape d'avant) ; graphiques ;
-  **Ce qui se passe** (fil des derniers événements : inscriptions, comptes ouverts, validés, cramés,
-  payouts, posts ; clic = fiche du membre) ; meilleurs payouts, plus présents, firmes les plus suivies.
-  **Membres** : dernière visite (en blanc si récente, en orange au-delà de 14 j) et présence sur 30 jours
-  (`adminPresenceHTML`, une case grise pleine par jour de visite), tri par dernière visite par défaut, compteurs
+  fiches ; Usage = documents qui approchent 1 Mo) ; au téléphone, le symbole seul sauf l'onglet ouvert, que le rail ramène au
+  milieu (`admNavCentrer`). La période de la vue d'ensemble : 7 / 30 / 90 jours (`adm.per`), comparée à la précédente.
+  **À traiter** (`admATraiter`) : signalements, promos qui finissent sous 7 j, nouveaux inscrits sans compte, membres qui ne
+  reviennent plus, documents qui approchent 1 Mo, fiches à revérifier, comptes sans e-mail, règles Firestore manquantes —
+  chacun avec son bouton d'action. **Membres** : dernière visite (en blanc si récente, en orange au-delà de 14 j) et présence
+  sur 30 jours (`adminPresenceHTML`, une case grise pleine par jour de visite), tri par dernière visite par défaut, compteurs
   sur les filtres. Test : `admin.mjs`.
 - **Au style d'Apple, comme le reste du site** (choix de l'utilisateur, 15 octobre 2026 : « il faut le même design que le
   reste du site » ; la salle de contrôle noir et or d'avant — grille en perspective, faisceau, néon, « En direct », défilé,
@@ -671,9 +712,16 @@ firmes + santé : fiches à revérifier, promos qui finissent, intérêt, journa
   une carte de compte incomplète se dessine sur une copie normalisée. `admin.mjs` contrôle le style à chaque onglet (plus
   d'or hors de l'action principale et des codes promo, aucune animation en boucle, aucun dégradé d'or, rien hors de l'écran)
   et `apple.mjs` passe aussi l'admin (seul le mot géant du pupitre reste, comme sur les autres pages).
-- Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `jours`, écrit une fois par jour
-  par `admSuivreConnexion`) et `evenements/{AAAA-MM-JJ}` (compteurs `vue`,
-  `guide`, `code`, `site`, `cmp` via `cpfCompter`, jamais pour les admins).
+- Suivi : `presence/{uid}` (`creeLe`, `vuLe`, `vuTs`, `jours`, écrit une fois par jour par `admSuivreConnexion`) et
+  `evenements/{AAAA-MM-JJ}` (compteurs anonymes, sans nom ni identifiant, jamais pour un admin ni pendant la lecture seule
+  d'un compte : `vue`, `guide`, `code`, `site`, `cmp` du comparateur via `cpfCompter`, et depuis le 15 octobre 2026
+  `sessions.n` — une ouverture de Minotor par chargement —, `appareil.tel|tab|ordi`, `heure.hHH` de Paris et `pages.<page>` —
+  chaque page ouverte une fois par visite, `admCompterPage` appelé par `switchView`, Challenges / Financés / Live séparés, la
+  fiche = `fiche` ; les écrans par-dessus la page (`mtOuvrir`, `eqOuvrir`, `mdOuvrir`, `openSettings`, `sjOuvrir`,
+  `cpaOuvrir`, `cpbOuvrir`, `tuOuvrir`, `vcOuvrir`) sont enveloppés une fois par `admSuivreSession` ; les compteurs attendent 2,5 s dans une file et partent en une
+  seule écriture, `admCompterTout` → `admCompterEnvoyer`, aussi dès que la page passe en arrière-plan ou se ferme). La règle
+  `evenements` publiée suffit. Dans les tests, cette écriture arrive aussi dans le Firestore simulé dès qu'un membre (pas un
+  admin) ouvre une page : un test qui lit ses écritures les filtre par chemin (`vocal.mjs` ne regarde que `vocaux/`).
 - Règles Firestore (publiées avec le reste) :
 
 ```
@@ -2937,7 +2985,7 @@ node barre.mjs           # menu du compte et notifications au style d'Apple : pa
 node acces.mjs           # écran d'accès, préchargeur, Google (et 390 844)
 node onboarding.mjs       # onboarding d'un compte neuf : les trois chemins, passer / revenir / reprendre, données écrites, clavier, rien qui déborde (1440, 390, 360)
 node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape posée sur un élément visible (jamais sous la barre du haut, la Communauté ouverte sur son pupitre), bulle dans l'écran (sans illustration au téléphone si elle couperait la cible), clavier, téléphone, relance (Mon profil, palette, aide), reprise, rappel (1440, 1280, 390, 360)
-node admin.mjs           # admin : Pilotage, Membres (et le dossier d'un membre), Prop firms, Communauté, Comparateur (et l'éditeur d'une firme) ; le style d'Apple à chaque onglet : plus d'or hors de l'action principale, aucune animation en boucle, rien hors de l'écran (et 390 844)
+node admin.mjs           # admin : la vue d'ensemble par thèmes (depuis minuit, à traiter, le parcours cumulé — un clic sur une étape filtre les membres arrêtés avant —, le retour par semaine d'inscription, l'activité, l'argent, le fil, les classements), Membres (colonne Séance, filtres, et le dossier : parcours, fonctions, présence 13 semaines, profil, argent, données), Usage (pages, fonctions, profil, arrivée, appareils, santé des données et sa pastille), Prop firms (coût d'un financé, membres d'une firme), Communauté (engagement, posts qui marchent, plus suivis), Comparateur (ordre, de la visite au site, l'éditeur d'une firme) ; les compteurs anonymes (un membre : visite, appareil, heure, chaque page une fois, en une écriture, Mon profil ouvert par son enveloppe compté aussi ; un admin jamais) ; le style d'Apple à chaque onglet : plus d'or hors de l'action principale, aucune animation en boucle, rien hors de l'écran (et 1280 800, 390 844, 360 740)
 node before30.mjs 1440 900 # Before 30, le site à part : démo, gestes, import, Firebase simulé (n'écrit que before30) (et 390 844)
 node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, before30 jamais écrasé
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site

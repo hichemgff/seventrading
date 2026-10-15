@@ -49,7 +49,7 @@ const etats=[
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
  ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],['profil',"openSettings()"],
  // l'admin, au style d'Apple depuis le 15 octobre 2026 (choix de l'utilisateur : « le même design que le reste du site »)
- ['admin',"switchView('admin');cpfAdmOnglet('pilotage')"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],
+ ['admin',"switchView('admin');cpfAdmOnglet('pilotage')"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],['admin usage',"switchView('admin');cpfAdmOnglet('usage')"],
  ['admin prop firms',"switchView('admin');cpfAdmOnglet('pf')"],['admin communauté',"switchView('admin');cpfAdmOnglet('com')"],
  ['admin comparateur',"switchView('admin');cpfAdmOnglet('firmes')"]];
 const tout={}, total={};
@@ -76,7 +76,7 @@ for(const [nom,js] of etats){
     // les interrupteurs d'iOS (verts quand ils sont activés), la pastille rouge de la cloche (le badge d'Apple, choix de l'utilisateur)
     // et la coche verte d'une règle tenue (le rond plein des Rappels : la Discipline, les conditions d'un payout remplies)
     // et la capsule teintée de rouge d'Apple pour détruire (supprimer, cramer)
-    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.jd-sw,.rv-sw,.hud-notif-n,'
+    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,'
       +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger';
     const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};

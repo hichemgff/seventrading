@@ -243,6 +243,8 @@ async function cpfAdmPublierDepart(){
   catch(e){cpfAdm.occupe=false;cpfAdmMsg('Erreur : '+(e.code||e.message),'bad')}
 }
 function cpfCopierTexte(t){try{navigator.clipboard.writeText(t);if(typeof sfToast==='function')sfToast('Copié')}catch(e){}}
+// « 6 formules » et, dessous, « 20 tailles » (une seule ligne ne tenait pas dans sa colonne)
+function cpfFormulesNb(n,t){return '<span class="cpf-adm-nb">'+n+(n>1?' formules':' formule')+'<em>'+t+(t>1?' tailles':' taille')+'</em></span>'}
 function cpfAdmListe(){
   var F=cpfFirmes(true), auj=cpfAujourdhui();
   var acts='<div class="cpf-adm-acts">'+cpfBtn('+ Nouvelle firme','cpfAdmNouvelle()','ok')+cpfBtn('Exporter (JSON)','cpfAdmExport()')
@@ -255,15 +257,19 @@ function cpfAdmListe(){
       return '<div class="cpf-adm-tr">'
         +'<span class="cpf-adm-f">'+cpfLogo(f,'sm')+'<b>'+esc(f.nom)+'</b><small>'+esc(f.id)+'</small></span>'
         +'<span>'+cpfInter(pub,'cpfAdmPublier(\''+cpfJs(f.id)+'\','+!pub+')','',cpf.src!=='firestore'?' disabled data-tip="Publie d’abord les données de départ"':' aria-label="Publiée"')+'</span>'
-        +'<span>'+(f.evals||[]).length+' formules · '+nE+'</span><span>'+(f.finances||[]).length+' formules · '+nF+'</span>'
+        +cpfFormulesNb((f.evals||[]).length,nE)+cpfFormulesNb((f.finances||[]).length,nF)
         +'<span>'+(pr?'<b class="cpf-code mini">'+esc(pr.code||(pr.cache?'code à venir':'sans code'))+'</b> '+esc(pr.remises[0]||''):'<span class="cpf-mu">—</span>')+'</span>'
         +'<span class="'+(age>60?'cpf-old':'')+'">'+(f.majLe?esc(cpfDateCourte(f.majLe)):'—')+(age>60?' · à revérifier':'')+'</span>'
         +'<span>'+cpfBtn('Modifier','cpfAdmOuvrir(\''+cpfJs(f.id)+'\')')+'</span></div>';
     }).join('')+'</div>';
-  return (typeof admHeroComparateur==='function'?admHeroComparateur():'')+cpfSection('Prop firms du comparateur',acts+cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':''),
-      'Une fiche par firme : infos, promo, règles, textes du guide, formules d’évaluation et formules financées.')
+  // Réorganisé (choix de l'utilisateur, 15 octobre 2026) : ce qui est à revoir d'abord, puis les firmes et leurs outils réunis,
+  // puis ce que les membres font du comparateur.
+  return (typeof admHeroComparateur==='function'?admHeroComparateur():'')
     +(typeof admSanteComparateur==='function'?admSanteComparateur():'')
-    +cpfSection('Les firmes',lignes+'<p class="cpf-adm-n">Lecture pour tout compte connecté, écriture pour les deux admins. <button type="button" class="cpf-lien" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles Firestore</button></p>');
+    +cpfSection('Les firmes du comparateur',acts+cpfAdmEtat()+(cpfAdm.msg?'<div class="cpf-adm-alert '+cpfAdm.msgT+'">'+esc(cpfAdm.msg)+'</div>':'')
+      +lignes+'<p class="cpf-adm-n">Lecture pour tout compte connecté, écriture pour les deux admins. <button type="button" class="cpf-lien" onclick="cpfCopierTexte(CPF_REGLES_FS)">Copier les règles Firestore</button></p>',
+      'Une fiche par firme : infos, promo, règles, textes du guide, formules d’évaluation et formules financées. « Modifier » ouvre la fiche.')
+    +(typeof admComparateurInteret==='function'?admComparateurInteret():'');
 }
 
 /* ─── Éditeur ─── */
