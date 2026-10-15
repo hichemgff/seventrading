@@ -59,6 +59,12 @@
 #dsc .dsc-btn.dore{color:#F1DB94;background:rgba(212,175,55,.2)}
 #dsc :is(.dsc-btn,.dsc-nb,.dsc-auj,.dsc-lien,.dsc-c-x,.dsc-it,.dsc-mj):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
 
+/* Lu par un lecteur d'écran seulement : l'explication passe dans une bulle (data-tip) — simplifier la forme sans rien
+   enlever (choix de l'utilisateur, 15 octobre 2026). */
+:is(#dsc,#dsc-cfg) .dsc-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+#dsc .dsc-k[data-tip],#dsc .dsc-ms[data-tip],#dsc .dsc-pl-i[data-tip],#dsc .dsc-s-d>.dsc-lab[data-tip]{cursor:help}
+
 /* ══════════ Le pupitre ══════════ */
 .dsc-salle{--tt:#FFFFFF;position:relative;isolation:isolate;overflow:hidden;container:dscs/inline-size;margin:0 0 22px;border-radius:26px;
   background-color:var(--d-verre);background-image:var(--d-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085))}
@@ -401,10 +407,9 @@ html.v2-calme #dsc,html.v2-calme #dsc *,html.v2-calme #dsc *::before,html.v2-cal
 }
 /* au téléphone : l'anneau à côté du score, la frise dessous, les instruments deux par deux */
 @container dscs (max-width:580px){
-  .dsc-s-haut{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"lab lab" "ti ti" "c sc" "so so" "act act" "d d";gap:14px 16px;padding:20px 16px 18px;min-height:0}
+  .dsc-s-haut{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"ti ti" "c sc" "act act" "d d";gap:14px 16px;padding:20px 16px 18px;min-height:0}
   .dsc-s-g{display:contents}
-  .dsc-lab{grid-area:lab}.dsc-titre{grid-area:ti}.dsc-sc,.dsc-s-p{grid-area:sc;align-self:center}.dsc-sous{grid-area:so}.dsc-act{grid-area:act}.dsc-s-c{grid-area:c}.dsc-s-d{grid-area:d}
-  .dsc-s-haut:has(.dsc-s-p){grid-template-areas:"lab lab" "ti ti" "c sc" "act act" "d d"}
+  .dsc-titre{grid-area:ti}.dsc-sc,.dsc-s-p{grid-area:sc;align-self:center}.dsc-act{grid-area:act}.dsc-s-c{grid-area:c}.dsc-s-d{grid-area:d}
   .dsc-cad{width:150px;height:150px}
   .dsc-cad-c b{font-size:33px}.dsc-cad-c b i{font-size:15px}.dsc-cad-c>span{font-size:11px;max-width:86px}
   .dsc-sc b{font-size:52px}.dsc-sc span{font-size:22px}

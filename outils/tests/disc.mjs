@@ -90,6 +90,21 @@ ok(c0.code===35&&/\bvide\b/.test(c0.auj)&&/\bauj\b/.test(c0.auj)&&/\bok\b/.test(
 ok(c0.mj===35&&c0.ms===5&&c0.mjAuj===await p.evaluate(()=>todayISO())&&/\bok\b/.test(c0.mjHier),'cinq semaines : 35 cases, 5 bilans de semaine, aujourd’hui marqué, hier parfait');
 ok(c0.dore===1&&c0.cfgDore&&c0.cfgCouleur==='rgb(241, 219, 148)','« Configurer » : la seule action en verre doré ('+c0.cfgCouleur+')');
 await p.screenshot({path:S+'shots/disc_'+W+'.png',fullPage:true});
+// La forme simplifiée (choix de l'utilisateur, 15 octobre 2026 : « plus simple, plus clair, sans rien enlever ») : les phrases
+// d'explication ne sont plus en vue — un lecteur d'écran les lit, une bulle les montre — ; les chiffres, les cases et les actions restent.
+const simple=await p.evaluate(()=>{const vu=e=>{if(!e||!e.getClientRects().length)return false;for(let x=e;x&&x.id!=='dsc';x=x.parentElement)if(x.classList.contains('dsc-sr'))return false;return true};
+  const qa=s=>[...document.querySelectorAll(s)];
+  return {vus:qa('#dsc .dsc-tete-t p,#dsc .dsc-s-g .dsc-lab,#dsc .dsc-sous,#dsc .dsc-k em,#dsc .dsc-liste .dsc-pl-t em,#dsc .dsc-soir .dsc-pl-t em,#dsc .dsc-sem .dsc-pl-t em,#dsc .dsc-rr-p .dsc-pl-t em,#dsc .dsc-ms small,#dsc .dsc-s-d .dsc-lab em').filter(vu).map(e=>e.textContent.slice(0,30)),
+    lus:qa('#dsc .dsc-sr').length,
+    bulles:{k:qa('#dsc .dsc-k[data-tip]').length,ms:qa('#dsc .dsc-ms[data-tip]').length,h1:!!document.querySelector('#dsc h1[data-tip]'),
+      frise:(document.querySelector('#dsc .dsc-s-d .dsc-lab')||{getAttribute:()=>''}).getAttribute('data-tip')||'',
+      moy:(document.querySelector('#dsc .dsc-k.moy')||{getAttribute:()=>''}).getAttribute('data-tip')||''},
+    restent:{titre:!!document.querySelector('#dsc .dsc-titre'),sc:!!document.querySelector('#dsc .dsc-sc b'),cad:!!document.querySelector('#dsc .dsc-cad'),
+      its:qa('#dsc .dsc-it').length,tout:!!document.querySelector('#dsc-tout'),vals:qa('#dsc .dsc-k b').length}}});
+ok(!simple.vus.length&&simple.lus>=12,'la forme simplifiée : aucune phrase d’explication en vue ('+simple.lus+' lues par un lecteur d’écran)'+(simple.vus.length?' — en vue : '+simple.vus.join(' | '):''));
+ok(simple.bulles.k===5&&simple.bulles.ms===5&&simple.bulles.h1&&/bilan/.test(simple.bulles.frise)&&/30 jours|pas encore de bilan/.test(simple.bulles.moy),
+  'rien n’est perdu : chaque instrument, chaque semaine, le titre et les 35 jours ont leur bulle (« '+simple.bulles.moy+' »)');
+ok(simple.restent.titre&&simple.restent.sc&&simple.restent.cad&&simple.restent.its===c0.tot&&simple.restent.tout&&simple.restent.vals===5,'les chiffres, l’anneau, les règles à cocher et « Tout est respecté » restent en vue');
 
 // 2. Cocher une règle : la ligne et sa case du cadran s'allument, le score suit, le verdict aussi
 const k1=await p.evaluate(()=>document.querySelector('#dsc .dsc-it').dataset.k);
