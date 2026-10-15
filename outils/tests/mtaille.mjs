@@ -166,14 +166,19 @@ if(mobile){
   ok(R.pile&&!R.size.length&&!R.esp&&R.hNiv===''&&R.ch==='contents','en pile : aucun bloc n’est un conteneur à deux dimensions ('+JSON.stringify(R)+'), le contenu garde sa mise en page');
   const deb=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);
   ok(deb<=1,'en pile : rien ne déborde de l’écran ('+deb+' px)');
-  // La carte réduite au téléphone : le compte à rebours sur la ligne de l'étiquette, les deux boutons sur une rangée.
+  // La carte réduite au téléphone : l'annonce et son compte à rebours sur une ligne, puis son jour et les deux boutons ;
+  // la pastille de l'en-tête, qui redirait le compte à rebours, laisse sa place.
   maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
-  const RT=await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch'),q=s=>c.querySelector(s).getBoundingClientRect();
-    return {red:c.classList.contains('reduit'),h:Math.round(c.getBoundingClientRect().height),e:c.querySelector('.mt-ch-e').innerText.trim(),
-      ligne:Math.abs(q('.mt-ch-e').top+q('.mt-ch-e').height/2-(q('.mt-ch-c').top+q('.mt-ch-c').height/2))<=8,
-      rang:Math.abs(q('.mt-nx-cpr').top-q('.mt-ch-dt').top)<=2,cible:Math.min(q('.mt-nx-cpr').height,q('.mt-ch-dt').height),
-      dans:q('.mt-ch-c').right<=c.getBoundingClientRect().right-8}});
-  ok(RT.red&&RT.h<=220&&RT.e==='Prochaine annonce'&&RT.ligne&&RT.rang&&RT.cible>=40&&RT.dans,'au téléphone, la carte réduite ('+RT.h+' px) : « '+RT.e+' » et le compte à rebours sur une ligne, « Comprendre » et « Détails » sur une rangée, cibles de '+RT.cible+' px');
+  const RT=await p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch'),q=s=>c.querySelector(s).getBoundingClientRect(),cc=c.getBoundingClientRect();
+    const px=document.querySelector('#mt-b-chrono .mt-b-x'),z=c.querySelector('.mt-ch-z');
+    return {red:c.classList.contains('reduit'),h:Math.round(cc.height),t:c.querySelector('.mt-ch-t b').innerText.trim(),
+      ligne:Math.abs(q('.mt-ch-t b').top+q('.mt-ch-t b').height/2-(q('.mt-ch-c').top+q('.mt-ch-c').height/2))<=8,
+      rang:Math.abs(q('.mt-nx-cpr').top-q('.mt-ch-dt').top)<=2,cible:Math.round(Math.min(q('.mt-nx-cpr').height,q('.mt-ch-dt').height,q('.mt-nx-cpr').width,q('.mt-ch-dt').width)),
+      dans:q('.mt-ch-c').right<=cc.right-8&&q('.mt-ch-a').right<=cc.right-8,
+      z:z?z.querySelector('b').innerText.trim()+(z.querySelector('.mt-ch-zl').getBoundingClientRect().width>1?' à mettre à plat':''):'',zDans:!!z&&z.getBoundingClientRect().right<=q('.mt-ch-m').right+1,
+      pil:!!px&&getComputedStyle(px).display!=='none'&&!!px.firstElementChild}});
+  ok(RT.red&&RT.h<=100&&RT.t==='PPI m/m'&&RT.ligne&&RT.rang&&RT.cible>=40&&RT.dans&&!RT.pil,'au téléphone, la carte réduite ('+RT.h+' px) : « '+RT.t+' » et son compte à rebours sur une ligne, « Comprendre » et « Détails » sur une rangée, cibles de '+RT.cible+' px, pas de pastille en double dans l’en-tête');
+  ok(RT.z==='2 comptes'&&RT.zDans,'« 2 comptes » à mettre à plat, en entier sur la deuxième ligne (« '+RT.z+' »)');
   await p.locator('#mt-b-chrono').screenshot({path:S+'shots/mtt_chrono_reduite_'+W+'.png'});
   ok(!natives.length,'aucune boîte native');
   console.log(errs.length?errs.join('\n'):'NO ERRORS');if(errs.length)process.exitCode=1;
@@ -376,6 +381,10 @@ const ELAS=['chrono','niveaux','mouvement','lourds','briefing','fed','oblig','ca
 ok(ELAS.every(b=>R[b].grand.vide<=40&&R[b].haut.vide<=40),'agrandis (grand et haut), aucun grand vide sous le contenu : '+ELAS.map(b=>b+' '+R[b].grand.vide+'/'+R[b].haut.vide).join(', '));
 
 // ── Le chrono ──
+// L'horloge de la page avance aussi en temps réel : les gestes d'avant ont pu mener au CPI de 14:30. La grande carte se
+// mesure avant l'annonce (14:27:30), compte à rebours plein écran et bulles refermés.
+await p.clock.setSystemTime(Date.parse('2026-10-14T12:27:30Z'));await tic(800);
+await p.evaluate(()=>{if(typeof mtCineFermer==='function')mtCineFermer('fin');MTA.bulles.vis.slice().forEach(b=>mtBulleFermer(b.id));MTA.bulles.file=[];MTA.flash.file=[];if(MTA.flash.cur)mtFlashFermer(true,true);mtRendreBloc('chrono')});await tic(300);
 await poser('chrono',8,100);
 let c=await mes('chrono','.mt-ch-n','.mt-ch-g','.mt-ch-d','.mt-cal','.mt-cal li:not(.mt-cal-now)');
 let lay=await p.evaluate(()=>({ch:getComputedStyle(document.querySelector('.mt-ch')).display,ul:getComputedStyle(document.querySelector('.mt-cal ul')).overflowY}));
@@ -480,23 +489,30 @@ for(const [i,b] of kb.entries()){
 }
 
 // ══════════ La carte réduite : l'annonce est loin (plus de 8 h), le calendrier passe devant ══════════
-// (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le calendrier »)
+// (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le calendrier »,
+// puis « encore plus petit, comme ça j'ai une bonne vision de tout » : deux lignes, une seule dans un bloc large)
 const red=()=>p.evaluate(()=>{const c=document.querySelector('#mt-b-chrono .mt-ch');if(!c)return null;const q=s=>c.querySelector(s),vis=x=>!!x&&getComputedStyle(x).display!=='none'&&x.getClientRects().length>0;
   const cal=document.querySelector('#mt-b-chrono .mt-cal-st');
-  return {red:c.classList.contains('reduit'),grand:!!q('.mt-ch-n'),h:Math.round(c.getBoundingClientRect().height),n:(q('.mt-ch-c')||{}).textContent||'',e:(q('.mt-ch-e')||{}).textContent||'',
-    t:(q('.mt-ch-t span')||{}).textContent||'',z:(q('.mt-ch-z')||{}).textContent||'',dt:q('.mt-ch-dt')&&q('.mt-ch-dt').getAttribute('aria-expanded'),det:vis(q('#mt-ch-det')),
+  return {red:c.classList.contains('reduit'),grand:!!q('.mt-ch-n'),h:Math.round(c.getBoundingClientRect().height),n:(q('.mt-ch-c span')||{}).textContent||'',e:(q('.mt-sr')||{}).textContent||'',
+    t:q('.mt-ch-m')?q('.mt-ch-m').getAttribute('data-tip'):'',q:(q('.mt-ch-q')||{}).textContent||'',z:(q('.mt-ch-z')||{}).textContent||'',zt:q('.mt-ch-z')?q('.mt-ch-z').getAttribute('data-tip'):'',
+    dt:q('.mt-ch-dt')&&q('.mt-ch-dt').getAttribute('aria-expanded'),det:vis(q('#mt-ch-det')),
     prev:[...c.querySelectorAll('#mt-ch-det .mt-ch-p>div:not(.mt-ch-p-h)')].map(r=>r.textContent),zones:[...c.querySelectorAll('#mt-ch-det .mt-zone')].map(x=>x.textContent),
     focus:document.activeElement&&document.activeElement.classList.contains('mt-ch-dt'),ecart:cal&&vis(cal)?Math.round(cal.getBoundingClientRect().top-c.getBoundingClientRect().bottom):null,
     jour:(document.querySelector('#mt-b-chrono .mt-cj-d.on')||{}).dataset?.j||''}});
+// La liste du calendrier, dans sa fenêtre qui défile : les lignes vraiment visibles, la position, les fondus.
+const liste=()=>p.evaluate(()=>{const ul=document.querySelector('#mt-b-chrono .mt-cal ul');if(!ul)return null;const ru=ul.getBoundingClientRect();
+  const vis=[...ul.querySelectorAll('li')].filter(l=>{const r=l.getBoundingClientRect();return r.top>=ru.top-1&&r.bottom<=ru.bottom+1});
+  return {st:Math.round(ul.scrollTop),max:ul.scrollHeight-ul.clientHeight,lignes:vis.length,now:vis.some(l=>l.classList.contains('mt-cal-now')),
+    prem:(vis.find(l=>!l.classList.contains('mt-cal-now'))?.querySelector('time')||{}).textContent||'',dh:ul.classList.contains('d-h'),db:ul.classList.contains('d-b')}});
 await p.evaluate(()=>{const P=mtPref();P.mur=mtDispoPropre(null,'mur');mtGarder();mtGrille()});await tic(800);
 maintenant=Date.parse('2026-10-14T21:45:45Z');await p.clock.pauseAt(maintenant);await tic(1500);
 // Le CPI de 14:30 a pu ouvrir le compte à rebours plein écran pendant les gestes d'avant : on le referme, avec les bulles.
 await p.evaluate(()=>{if(typeof mtCineFermer==='function')mtCineFermer('fin');MTA.bulles.vis.slice().forEach(b=>mtBulleFermer(b.id));MTA.bulles.file=[];MTA.flash.file=[];if(MTA.flash.cur)mtFlashFermer(true,true)});await tic(800);
 let r1=await red();
-ok(r1&&r1.red&&!r1.grand&&/^14:44:\d\d$/.test(r1.n)&&r1.t==='Demain, jeudi 15 oct. à 14:30 · Prix à la production (PPI)'&&/^Prochaine annonce à fort impact$/.test(r1.e),
-  'à 23:45, le PPI de demain : la carte réduite (« '+r1.t+' », compte à rebours '+r1.n+' en petit)');
-ok(r1.h<=200&&r1.h*2<carte0&&r1.ecart!==null&&r1.ecart<=40,'elle fait '+r1.h+' px au lieu de '+carte0+' : le calendrier vient juste dessous ('+r1.ecart+' px)');
-ok(r1.z==='2 comptes à mettre à plat autour de 14:30'&&r1.dt==='false'&&!r1.det,'les comptes à mettre à plat en une ligne ; prévisions et règles des firmes repliées');
+ok(r1&&r1.red&&!r1.grand&&/^14:44:\d\d$/.test(r1.n)&&r1.q==='Demain à 14:30'&&r1.t==='Demain, jeudi 15 oct. à 14:30 · Prix à la production (PPI)'&&r1.e==='Prochaine annonce à fort impact',
+  'à 23:45, le PPI de demain : la carte réduite (« '+r1.q+' », en entier dans sa bulle ; compte à rebours '+r1.n+' en petit)');
+ok(r1.h<=76&&r1.h*5<carte0&&r1.ecart!==null&&r1.ecart<=24,'elle fait '+r1.h+' px au lieu de '+carte0+' : le calendrier vient juste dessous ('+r1.ecart+' px)');
+ok(r1.z==='2 comptes à mettre à plat'&&/Alpha Zero 50K/.test(r1.zt)&&/14:28/.test(r1.zt)&&r1.dt==='false'&&!r1.det,'les comptes à mettre à plat dans la deuxième ligne (leurs règles dans la bulle : « '+r1.zt+' ») ; prévisions et règles des firmes repliées');
 await p.click('#mt-b-chrono .mt-ch-dt');await tic(400);
 let r2=await red();
 ok(r2.dt==='true'&&r2.det&&r2.prev.length===1&&/PPI/.test(r2.prev[0])&&/0\.2%/.test(r2.prev[0])&&r2.zones.some(z=>/Alpha Zero 50K/.test(z)&&/14:28/.test(z))&&r2.zones.some(z=>/TPT Pro 50K/.test(z))&&r2.focus,
@@ -506,21 +522,50 @@ r2=await red();
 ok(r2.dt==='false'&&!r2.det&&r2.focus,'au clavier, Entrée le replie (focus gardé)');
 await capture('chrono','reduite');
 // Posée à la main : le calendrier reste en vue là où la grande carte le cachait ; rien ne déborde, nulle part.
-const tailles=[[3,28],[3,60],[4,48],[4,66],[6,54],[8,48],[12,36],[12,60],[8,100]],TR=[];
+const tailles=[[3,20],[3,28],[3,44],[3,60],[4,20],[4,44],[4,48],[4,66],[6,54],[8,48],[12,18],[12,36],[12,40],[12,60],[8,100]],TR=[];
 for(const [w,h] of tailles){
   await poser('chrono',w,h);
-  const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c');
-  TR.push({w,h,m});
+  const m=await mes('chrono','.mt-ch','.mt-ch-c','.mt-ch-t b','.mt-cal','.mt-cal li:not(.mt-cal-now)','.mt-ch-a','.mt-ch-c','.mt-ch-m','.mt-cal-st','.mt-cf');
+  TR.push({w,h,m,l:await liste()});
 }
-const tx=TR.map(x=>x.w+'×'+x.h+' '+x.m.w+'×'+x.m.h+(un(x.m,3).vu?' cal '+tous(x.m,4).filter(y=>y.dans).length:'')+' déb '+x.m.deb+' vide '+x.m.vide);
+const tx=TR.map(x=>x.w+'×'+x.h+' '+x.m.w+'×'+x.m.h+' carte '+un(x.m,0).h+(un(x.m,3).vu?' cal '+(x.l?x.l.lignes:0)+(un(x.m,8).vu?' avec titre':''):'')+' déb '+x.m.deb+' vide '+x.m.vide);
 ok(TR.every(x=>x.m.deb<=2&&x.m.vide<=40&&un(x.m,1).vu&&un(x.m,1).dans&&un(x.m,2).vu&&un(x.m,2).dans),'carte réduite posée à la main : l’annonce et le compte à rebours toujours en vue, rien ne déborde, pas de grand vide ('+tx.join(' · ')+')');
-const at=(w,h)=>TR.find(x=>x.w===w&&x.h===h).m;
-ok(tous(at(4,66),4).filter(y=>y.dans).length>=3&&tous(at(12,60),4).filter(y=>y.dans).length>=3&&tous(at(8,100),4).filter(y=>y.dans).length>=6,
-  'le calendrier reste en vue avec ses annonces dès 512 px de haut (la grande carte le cachait sous 958 px)');
-ok(!un(at(3,28),3).vu&&!un(at(12,36),3).vu,'un bloc très bas garde la carte seule');
-const W12=at(12,60);
-ok(Math.abs(un(W12,5).y-un(W12,6).y)<=20&&un(W12,5).x>un(W12,6).x,'dans un bloc large, « Comprendre » et « Détails » sur la rangée du compte à rebours');
+const at=(w,h)=>TR.find(x=>x.w===w&&x.h===h);
+ok(['4,44','3,44','12,40','6,54','8,48'].every(k=>{const x=at(...k.split(',').map(Number));return un(x.m,3).vu&&x.l&&x.l.lignes>=2&&!un(x.m,8).vu})
+  &&at(4,66).l.lignes>=4&&un(at(4,66).m,8).vu&&un(at(4,66).m,9).vu&&at(12,60).l.lignes>=3&&at(8,100).l.lignes>=7,
+  'le calendrier reste en vue dès 336 px de haut (304 dans un bloc large ; la grande carte le cachait sous 958 px), son titre et ses filtres quand ils laissent trois lignes à la liste');
+ok(!un(at(3,28).m,3).vu&&!un(at(12,36).m,3).vu&&un(at(3,28).m,7).vu,'un bloc bas garde la carte seule, ses deux lignes');
+ok(['3,20','4,20','12,18'].every(k=>{const x=at(...k.split(',').map(Number));return !un(x.m,7).vu&&!un(x.m,5).vu}),'un bloc tout petit : la carte n’a plus que sa première ligne, l’annonce et son compte à rebours ('+['3,20','4,20','12,18'].map(k=>un(at(...k.split(',').map(Number)).m,0).h+' px').join(', ')+')');
+const W12=at(12,60).m;
+ok(un(W12,0).h<=52&&Math.abs(un(W12,5).y-un(W12,6).y)<=20&&Math.abs(un(W12,7).y-un(W12,6).y)<=20&&un(W12,5).x<un(W12,6).x,'dans un bloc large, la carte tient sur une ligne ('+un(W12,0).h+' px) : l’annonce, son jour, « Comprendre » et « Détails », le compte à rebours au bout');
+const W3=at(3,60).m;
+ok(un(W3,0).h<=80&&un(at(3,60).m,3).vu,'dans un bloc étroit, sa deuxième ligne passe sur deux (carte de '+un(W3,0).h+' px) et le calendrier reste en vue');
 await capture('chrono','reduite_large');
+// La liste qui défile s'ouvre sur « Maintenant » (l'annonce d'avant au-dessus) ; le haut s'efface en fondu.
+await poser('chrono',4,48);
+let L=await liste();
+ok(L&&L.max>40&&L.st>0&&L.now&&['19:00','20:00'].includes(L.prem)&&L.dh,'la liste s’ouvre sur ce qui arrive : la ligne « Maintenant » et les annonces d’avant ('+L.prem+'), le haut en fondu ('+JSON.stringify(L)+')');
+// Le trader la fait défiler : un redessin (le fil, toutes les 30 s), un autre jour puis le retour la laissent où il l'a mise.
+await p.mouse.move(...await p.evaluate(()=>{const r=document.querySelector('#mt-b-chrono .mt-cal ul').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}));
+await p.mouse.wheel(0,-2000);await tic(600);
+L=await liste();
+const enHaut=L.st===0&&L.prem==='11:40'&&!L.dh&&L.db;
+await p.evaluate(()=>mtRendreBloc('chrono'));await tic(300);
+const apres=await liste();
+await p.click('#mt-b-chrono .mt-cj-d[data-j="2026-10-15"]');await tic(400);
+const demain=await liste();
+await p.click('#mt-b-chrono .mt-cj-d[data-j="2026-10-14"]');await tic(400);
+const retour=await liste();
+ok(enHaut&&apres.st===0&&apres.prem==='11:40'&&retour.st===0&&retour.prem==='11:40'&&(!demain||demain.st===0),
+  'remontée à la main, la liste reste en haut après un redessin, un autre jour et le retour ('+[L,apres,retour].map(x=>x.st+'/'+x.prem).join(', ')+')');
+// À la réouverture de la salle (le jour et la position oubliés), elle repart de « Maintenant ».
+await p.evaluate(()=>{MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;mtRendreBloc('chrono')});await tic(300);
+L=await liste();
+ok(L.now&&L.st>0&&L.dh,'une nouvelle visite repart de « Maintenant »');
+// Agrandi au point de tout montrer, plus de défilement ni de fondu.
+await poser('chrono',4,100);
+L=await liste();
+ok(L.max<=1&&!L.dh&&!L.db&&L.lignes>=8,'agrandi, toute la journée tient : plus de fondu ('+L.lignes+' lignes)');
 // À minuit, « demain » devient « aujourd’hui » (sans recharger) ; à 8 h de l'annonce, la grande carte revient.
 await poser('chrono',4,0);
 maintenant=Date.parse('2026-10-14T21:59:58Z');await p.clock.pauseAt(maintenant);await tic(800);

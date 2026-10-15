@@ -26361,43 +26361,55 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-zone-ok{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mt-mu)}
 .mt-zone-ok svg{width:15px;height:15px;fill:none;stroke:rgba(48,209,88,.45);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* La carte réduite : l'annonce est loin (plus de 8 h, toujours la veille au soir), elle laisse la place au calendrier
-   (demande de l'utilisateur, 15 octobre 2026). L'annonce et son jour à gauche, le compte à rebours en petit à droite, les
-   comptes à mettre à plat en une ligne, « Comprendre l'annonce » et le dépliant des prévisions et des règles des firmes. */
-.mt-ch.reduit{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"e n" "t n" "z z" "a a" "d d";column-gap:16px;align-items:start;
-  padding:12px 14px 14px;border-radius:14px}
-.mt-ch-e{grid-area:e;display:flex;align-items:center;gap:8px;min-width:0;font-style:normal;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--mt-c) 70%,#fff)}
-.mt-ch-e>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mt-ch-e i{flex:0 0 auto;width:8px;height:8px;border-radius:50%;background:var(--mt-c);box-shadow:0 0 10px var(--mt-c)}
-.mt-ch.reduit>.mt-ch-t{grid-area:t;min-width:0}
-.mt-ch.reduit .mt-ch-t b{margin-top:6px;font-size:15px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.mt-ch.reduit .mt-ch-t span{margin-top:3px;font-size:12px}
-.mt-ch-c{grid-area:n;align-self:center;font-size:28px;font-weight:600;letter-spacing:-.025em;line-height:1;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mt-ch-c.long{font-size:20px;letter-spacing:-.01em}
-.mt-ch-z{grid-area:z;display:flex;align-items:flex-start;gap:7px;margin-top:10px;font-size:12.5px;color:var(--mt-tx);line-height:1.4}
-.mt-ch-z svg{flex:0 0 auto;width:14px;height:14px;margin-top:2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+   (demande de l'utilisateur, 15 octobre 2026 ; puis « encore plus petit, que j'aie une bonne vision de tout »). Deux lignes :
+   l'annonce (un point à la couleur du bloc) et son compte à rebours en petit ; puis son jour, les comptes à mettre à plat
+   et ce qu'elle est, en une ligne qui se coupe, avec « Comprendre » et « Détails » au bout. Dans un bloc large, une seule
+   ligne. Le dépliant des prévisions et des règles des firmes s'ouvre dessous. */
+.mt-ch.reduit{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"t n" "m a" "d d";column-gap:12px;row-gap:3px;align-items:center;
+  padding:8px 10px 8px 13px;border-radius:12px}
+.mt-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.mt-ch.reduit>.mt-ch-t{grid-area:t;min-width:0;display:flex;align-items:center;gap:8px}
+.mt-ch.reduit>.mt-ch-t>i{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--mt-c);box-shadow:0 0 8px var(--mt-c)}
+.mt-ch.reduit>.mt-ch-t>b{display:block;margin:0;min-width:0;font-size:14.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-ch-c{grid-area:n;justify-self:end;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mt-ch-c small{font-size:12px;font-weight:500;letter-spacing:0;color:var(--mt-mu)}
+.mt-ch-c.long span{font-size:13.5px}
+.mt-ch-m{grid-area:m;min-width:0;padding-left:15px;font-size:12px;line-height:1.4;color:var(--mt-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-ch-q{color:var(--mt-tx)}
+.mt-ch-q,.mt-ch-z{white-space:nowrap}
 .mt-ch-z b{color:#fff;font-weight:600}
-.mt-ch-a{grid-area:a;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
-#mt .mt-ch-a .mt-nx-cpr{margin-top:0}
-.mt-ch-dt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px 0 13px;border-radius:999px;position:relative;z-index:1;
-  font-size:12.5px;font-weight:600;color:var(--mt-tx);border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);transition:color .15s,background .15s,border-color .15s}
+.mt-ch-z svg{width:13px;height:13px;margin-right:4px;vertical-align:-2px;fill:none;stroke:var(--mt-ambre-t);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.mt-ch-a{grid-area:a;justify-self:end;display:flex;align-items:center;gap:6px}
+#mt .mt-ch-a .mt-nx-cpr{margin-top:0;height:28px;min-width:28px;padding:0 7px;justify-content:center;gap:6px}
+.mt-ch-a .mt-ch-lg{display:none}
+.mt-ch-dt{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;min-width:28px;padding:0 8px 0 11px;border-radius:999px;position:relative;z-index:1;
+  font-size:12px;font-weight:600;color:var(--mt-tx);border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.04);transition:color .15s,background .15s,border-color .15s}
 .mt-ch-dt:hover{color:#fff;background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.2)}
-.mt-ch-dt>svg{flex:0 0 auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .2s}
+.mt-ch-dt>svg{flex:0 0 auto;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.75;transition:transform .2s}
 .mt-ch-dt[aria-expanded="true"]>svg{transform:rotate(180deg)}
 .mt-ch-dt:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
 .mt-ch-det{grid-area:d;min-width:0}
 .mt-ch-det[hidden]{display:none}
-.mt-ch-det>.mt-ch-p,.mt-ch-det>.mt-zones{margin-top:12px}
-/* Étroit (au téléphone) : le compte à rebours monte sur la ligne de l'étiquette ; l'étiquette et « Comprendre » se raccourcissent. */
-@container mtb (max-width:340px){
-  .mt-ch.reduit{grid-template-areas:"e n" "t t" "z z" "a a" "d d";column-gap:10px}
-  .mt-ch-lg{display:none}
-  .mt-ch-c{font-size:22px}
-  .mt-ch-c.long{font-size:17px}
+.mt-ch-det>.mt-ch-p,.mt-ch-det>.mt-zones{margin-top:10px}
+/* Étroit : « Détails » se réduit à son chevron ; plus étroit encore, la pastille de l'en-tête du bloc, qui redit le
+   compte à rebours de la carte et passerait à la ligne, laisse sa place. */
+@container mtb (max-width:379px){
+  #mt .mt-b-chrono:has(>.mt-ch-red)>.mt-b-h .mt-b-x{display:none}
+  /* Le jour et les comptes à mettre à plat ne tiennent plus sur une ligne : deux lignes au plus. */
+  .mt-ch.reduit>.mt-ch-m{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}
 }
-/* Large : l'annonce à gauche, le compte à rebours, puis « Comprendre » et « Détails » sur la même rangée. */
-@container mtb (min-width:760px){
-  .mt-ch.reduit{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"e n a" "t n a" "z z z" "d d d";column-gap:20px}
-  .mt-ch.reduit>.mt-ch-a{margin-top:0;align-self:center;flex-wrap:nowrap}
+@container mtb (max-width:419px){
+  .mt-ch-dt{padding:0}
+  .mt-ch-dt .mt-ch-lg2{display:none}
+  /* « 2 comptes » suffit (la suite reste lue par un lecteur d'écran, et la bulle dit tout). */
+  .mt-ch-zl{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+/* Assez large : « Comprendre » dit son nom. */
+@container mtb (min-width:600px){.mt-ch-a .mt-ch-lg{display:inline}#mt .mt-ch-a .mt-nx-cpr{padding:0 12px 0 9px}}
+/* Large : une seule ligne — l'annonce, son jour et le reste, les boutons, le compte à rebours. */
+@container mtb (min-width:900px){
+  .mt-ch.reduit{grid-template-columns:minmax(0,max-content) minmax(140px,1fr) auto auto;grid-template-areas:"t m a n" "d d d d";column-gap:14px;padding:8px 12px 8px 14px}
+  .mt-ch-m{padding-left:0}
 }
 @container mtb (min-width:860px){
   .mt-ch-det:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
@@ -26866,6 +26878,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   /* Au doigt : des cibles d'au moins 40 px. */
   .mt-bt,.mt-bt.rond{height:40px}.mt-bt.rond,.mt-act .mt-bt:not(.rond){width:40px}
   .mt-pil.bt,.mt-chip,.mt-lien,.mt-ch-dt{min-height:40px}
+  #mt .mt-ch-a .mt-nx-cpr,.mt-ch-dt{min-width:40px}
   .mt-lien{display:inline-flex;align-items:center;padding:0 12px}
   .mt-rail.petit button{height:40px;padding:0 13px}
   .mt-eb{width:40px;height:40px;border-radius:11px}
@@ -26926,6 +26939,10 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
   scrollbar-color:color-mix(in srgb,var(--mt-c) 40%,transparent) transparent}
 .mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal-vide{flex:1 1 0px;min-height:0}
+/* La liste qui défile : ce qui dépasse en haut ou en bas s'efface en fondu (mtCalBords). */
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul.d-h{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px);mask-image:linear-gradient(to bottom,transparent,#000 22px)}
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul.d-b{-webkit-mask-image:linear-gradient(to top,transparent,#000 22px);mask-image:linear-gradient(to top,transparent,#000 22px)}
+.mt-plan:not(.pile)>.mt-b-chrono.fixe .mt-cal ul.d-h.d-b{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
 @container mtb ((max-width:859px) and (max-height:920px)) or ((max-width:399px) and (max-height:980px)){
   #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) :is(.mt-cal-st,.mt-cj,.mt-cf,.mt-cf-p,.mt-cal,.mt-cal-vide),#mt .mt-b-chrono.fixe .mt-b-c>.mt-src{display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
@@ -26940,15 +26957,14 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 }
 @container mtb (max-width:859px) and (max-height:400px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-zones{display:none}}
 @container mtb (max-height:300px){
-  .mt-b-chrono.fixe .mt-ch{padding:10px 14px 12px}
-  .mt-b-chrono.fixe .mt-ch-t b{margin-top:4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mt-b-chrono.fixe .mt-ch.reduit .mt-ch-t b{display:block}
+  .mt-b-chrono.fixe .mt-ch:not(.reduit){padding:10px 14px 12px}
+  .mt-b-chrono.fixe .mt-ch:not(.reduit) .mt-ch-t b{margin-top:4px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mt-b-chrono.fixe .mt-ch-n{margin:6px 0 0}
   .mt-b-chrono.fixe .mt-ch-r .mt-res{padding:6px 0}
   /* La pastille de l'en-tête redit le compte à rebours : elle laisse sa place. */
   #mt .mt-b-chrono.fixe .mt-b-x{display:none}
 }
-@container mtb (max-height:220px){#mt .mt-b-chrono.fixe :is(.mt-ch-t em,.mt-ch-e .mt-ch-lg){display:none}}
+@container mtb (max-height:220px){#mt .mt-b-chrono.fixe .mt-ch-t em{display:none}}
 .mt-ch-g,.mt-ch-d{display:contents}
 @container mtb (min-width:860px){
   .mt-ch{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:32px;align-items:center}
@@ -26975,20 +26991,26 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 }
 @container mtb (min-width:860px) and (max-height:240px){#mt .mt-b-chrono.fixe>.mt-b-c:not(.mt-ch-red) .mt-ch-p .mt-ch-p-h{display:none}}
 /* La carte réduite (l'annonce est loin) : le calendrier est l'élément principal et reste en vue bien plus longtemps. Un
-   bloc bas perd d'abord le titre du calendrier et ses filtres, puis le calendrier (la carte remplit alors le bloc) ; plus
-   bas encore, la carte perd ses boutons, puis la ligne des comptes à mettre à plat. Les seuils suivent ce que la carte
-   mesure à chaque largeur : plus haute dans un bloc étroit (≤ 340 px), d'une seule rangée dans un bloc large (≥ 760 px). */
+   bloc bas perd d'abord le titre du calendrier et ses filtres (quand ils laisseraient moins de trois lignes à la liste),
+   puis le calendrier (quand il n'en tiendrait plus une) : la carte remplit alors le bloc. Plus bas encore, la carte ne
+   garde que sa première ligne, l'annonce et son compte à rebours. Les seuils suivent ce que la carte mesure : 72 px sur
+   deux lignes, 49 px sur une seule dans un bloc large (≥ 900 px), 78 px sous 380 px de large (sa deuxième ligne en fait
+   deux, et le bouton des filtres passe à la ligne) ; l'en-tête du bloc prend 48 px de la hauteur du conteneur. */
 .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{min-height:64px}
-@container mtb ((max-width:340px) and (max-height:619px)) or ((min-width:341px) and (max-width:759px) and (max-height:534px)) or ((min-width:760px) and (max-height:479px)){
+@container mtb ((max-width:379px) and (max-height:457px)) or ((min-width:380px) and (max-width:899px) and (max-height:428px)) or ((min-width:900px) and (max-height:405px)){
   #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cal-st,.mt-cf,.mt-cf-p){display:none}
-  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cj{margin-top:14px}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cj{margin-top:12px}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-cal{margin-top:8px}
 }
-@container mtb ((max-width:340px) and (max-height:414px)) or ((min-width:341px) and (max-width:759px) and (max-height:354px)) or ((min-width:760px) and (max-height:299px)){
+@container mtb ((max-width:379px) and (max-height:273px)) or ((max-width:899px) and (max-height:267px)) or ((min-width:900px) and (max-height:244px)){
   #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-cj,.mt-cal,.mt-cal-vide){display:none}
   .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch{flex:1 0 auto;align-content:center}
 }
-@container mtb (max-height:240px){#mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-ch-a,.mt-ch-det){display:none}}
-@container mtb (max-height:190px){#mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch-z{display:none}}
+/* Un bloc tout petit : la carte garde sa première ligne, l'annonce et son compte à rebours. */
+@container mtb ((max-width:379px) and (max-height:125px)) or ((max-width:899px) and (max-height:119px)) or (max-height:96px){
+  #mt .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red :is(.mt-ch-m,.mt-ch-a,.mt-ch-det){display:none}
+  .mt-plan:not(.pile)>.mt-b-chrono.fixe>.mt-ch-red .mt-ch.reduit{padding-top:6px;padding-bottom:6px}
+}
 
 /* ── Les niveaux : agrandis, ils s'étagent comme sur une échelle de prix (l'écart entre deux niveaux suit leur écart en
    points, et le dit) ; dans un bloc large et bas, ils passent sur deux colonnes ── */
@@ -65837,7 +65859,7 @@ async function objCfgEnregistrer(){
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -66113,7 +66135,7 @@ function mtOuvrir(){
   var el=document.getElementById('mt');
   if(!el){el=document.createElement('div');el.id='mt';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mode Trading');document.body.appendChild(el)}
   MT.ouvert=true;MT.edition=false;MT.choix=false;MT.phase='';MT.cartePosee='';MT.titre=document.title;
-  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.filtres=false;
+  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;MT.cal.filtres=false;
   if(typeof mtAssistantOuvrir==='function')mtAssistantOuvrir();
   document.documentElement.classList.add('mt-actif');
   mtCharpente();
@@ -66800,8 +66822,9 @@ function mtNewsDe(a){
 }
 /* La carte de l'annonce se fait petite quand l'annonce est loin — plus de 8 h avant, donc toujours la veille au soir
    (demande de l'utilisateur, 15 octobre 2026 : « la grosse annonce de demain en plus petit, qu'on voie mieux le
-   calendrier ») : le compte à rebours en petit, les prévisions et les règles des firmes dans un dépliant ; le
-   calendrier, juste dessous, devient l'élément principal du bloc. Elle reprend sa taille à 8 h de l'annonce. */
+   calendrier », puis « encore plus petit, que j'aie une bonne vision de tout ») : deux lignes, une seule dans un bloc
+   large ; les prévisions et les règles des firmes dans un dépliant ; le calendrier, juste dessous, devient l'élément
+   principal du bloc. Elle reprend sa taille à 8 h de l'annonce. */
 var MT_CH_LOIN=8*3600e3;
 function mtChReduit(N,now){return !!N&&N.phase==='calme'&&N.ts-now>MT_CH_LOIN}
 // Le dépliant de la carte réduite : ouvert pour une annonce (sa clé), refermé pour la suivante.
@@ -66828,10 +66851,11 @@ function mtChZonesHTML(N,Zs,st){
   +(st?'<small class="mt-zone-st">'+mtIco('cible')+'<span>Ta stratégie : '+esc(st)+'</span></small>':'')
   +'</div>';
 }
-// Le jour de l'annonce en mots : « Aujourd’hui à 20:00 », « Demain, jeudi 15 oct. à 14:30 », « Lundi 19 oct. à 14:30 ».
-function mtChQuand(ts,now){
-  var j=mtParts(ts,'Europe/Paris').iso,auj=mtParts(now,'Europe/Paris').iso,dt=mtJourTxt(ts,{weekday:'long',day:'numeric',month:'short'});
-  return (j===auj?'Aujourd’hui':j===mtIsoPlus(auj,1)?'Demain, '+dt:dt.charAt(0).toUpperCase()+dt.slice(1))+' à '+mtHM(ts);
+// Le jour de l'annonce en mots : « Aujourd’hui à 20:00 », « Demain, jeudi 15 oct. à 14:30 », « Lundi 19 oct. à 14:30 » ;
+// en court (court), sans redire la date de demain : « Demain à 14:30 », « Lun. 19 oct. à 14:30 ».
+function mtChQuand(ts,now,court){
+  var j=mtParts(ts,'Europe/Paris').iso,auj=mtParts(now,'Europe/Paris').iso,dt=mtJourTxt(ts,{weekday:court?'short':'long',day:'numeric',month:'short'});
+  return (j===auj?'Aujourd’hui':j===mtIsoPlus(auj,1)?(court?'Demain':'Demain, '+dt):dt.charAt(0).toUpperCase()+dt.slice(1))+' à '+mtHM(ts);
 }
 /* Le chrono : en tête, le temps qui reste (il suit la seconde, même quand le contenu défile dans un bloc
    rétréci) ; puis la pièce maîtresse — l'annonce, son compte à rebours, ses prévisions en petit tableau et la
@@ -66851,24 +66875,25 @@ function mtB_chrono(el,x){
   }
   var h='';
   if(N&&red){
-    // La carte réduite : l'annonce, son jour et son compte à rebours en petit, les comptes à mettre à plat en une ligne ;
-    // les prévisions et les règles des firmes dans un dépliant.
+    // La carte réduite, en deux lignes (une seule dans un bloc large) : l'annonce et son compte à rebours ; puis son jour, les
+    // comptes à mettre à plat et ce qu'elle est, avec « Comprendre » et « Détails » au bout. Les prévisions et les règles des
+    // firmes dans le dépliant.
     var Zr=typeof mtZones==='function'?mtZones(N):{G:[],libres:0},str=typeof mtStrategie==='function'?mtStrategie(N,Zr):'';
     var glr=mtGlose(N.evts[0].titre),dr=N.ts-now,lr=dr>86400e3,pvH=mtChPrevHTML(N),znH=mtChZonesHTML(N,Zr,str),ouv=MT.chDet===N.cle;
     var nb=Zr.G.reduce(function(s,g){return s+g.noms.length},0);
     var noms=N.evts.map(function(e){return esc(e.titre)}).join(' · ');
-    h+='<div class="mt-ch calme reduit">'
+    h+='<div class="mt-ch calme reduit"><span class="mt-sr">Prochaine annonce à fort impact</span>'
       // Chaque partie est une case de la grille (mise en page selon la largeur du bloc, trading.css).
-      +'<em class="mt-ch-e"><i aria-hidden="true"></i><span>Prochaine annonce<span class="mt-ch-lg"> à fort impact</span></span></em>'
-      +'<div class="mt-ch-c'+(lr?' long':'')+'" '+(lr?'data-mt-dans="'+N.ts+'">'+mtDuree(dr):'data-mt-chrono="'+N.ts+'">'+mtChrono(dr))+'</div>'
-      +'<div class="mt-ch-t"><b'+(N.evts.length>2?' data-tip="'+noms+'"':'')+'>'+noms+'</b>'
-        +'<span>'+mtChQuand(N.ts,now)+(glr?' · '+esc(glr):'')+'</span></div>'
-      +(nb?'<div class="mt-ch-z"'+(typeof mtZoneRegle==='function'?' data-tip="'+esc(Zr.G.map(function(g){return mtNoms(g.noms)+' : '+mtZoneRegle(g,N)}).join(' · '))+'"':'')+'>'
-        +mtIco('alerte')+'<span><b>'+nb+' compte'+(nb>1?'s':'')+'</b> à mettre à plat autour de '+mtHM(N.ts)+'</span></div>':'')
+      +'<div class="mt-ch-t"><i aria-hidden="true"></i><b'+(N.evts.length>1?' data-tip="'+noms+'"':'')+'>'+noms+'</b></div>'
+      +'<div class="mt-ch-c'+(lr?' long':'')+'"><small>dans</small> <span '+(lr?'data-mt-dans="'+N.ts+'">'+mtDuree(dr):'data-mt-chrono="'+N.ts+'">'+mtChrono(dr))+'</span></div>'
+      +'<div class="mt-ch-m" data-tip="'+mtChQuand(N.ts,now)+(glr?' · '+esc(glr):'')+'"><span class="mt-ch-q">'+mtChQuand(N.ts,now,true)+'</span>'
+        +(nb?' · <span class="mt-ch-z"'+(typeof mtZoneRegle==='function'?' data-tip="'+esc(Zr.G.map(function(g){return mtNoms(g.noms)+' : '+mtZoneRegle(g,N)}).join(' · '))+'"':'')+'>'
+          +mtIco('alerte')+'<b>'+nb+' compte'+(nb>1?'s':'')+'</b><span class="mt-ch-zl"> à mettre à plat</span></span>':'')
+        +(glr?' · <span class="mt-ch-gl">'+esc(glr)+'</span>':'')+'</div>'
       +'<div class="mt-ch-a">'
-        +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span>Comprendre<span class="mt-ch-lg"> l’annonce</span></span></button>':'')
-        +(pvH||znH?'<button type="button" class="mt-ch-dt" data-mf="ch-det" aria-expanded="'+ouv+'" aria-controls="mt-ch-det" onclick="mtChDetails(\''+N.cle+'\')" data-tip="'
-          +(pvH&&znH?'Les prévisions et les règles de tes firmes':pvH?'Les prévisions':'Les règles de tes firmes')+'"><span>Détails</span>'+mtIco('bas')+'</button>':'')
+        +(typeof mtNxChrono==='function'?'<button type="button" class="mt-lien mt-nx-cpr" data-mf="ch-cpr" aria-haspopup="dialog" aria-label="Comprendre l’annonce" data-tip="Comprendre l’annonce" onclick="mtNxChrono()">'+mtIco('comprendre')+'<span class="mt-ch-lg">Comprendre</span></button>':'')
+        +(pvH||znH?'<button type="button" class="mt-ch-dt" data-mf="ch-det" aria-expanded="'+ouv+'" aria-controls="mt-ch-det" aria-label="Détails" onclick="mtChDetails(\''+N.cle+'\')" data-tip="'
+          +(pvH&&znH?'Les prévisions et les règles de tes firmes':pvH?'Les prévisions':'Les règles de tes firmes')+'"><span class="mt-ch-lg2">Détails</span>'+mtIco('bas')+'</button>':'')
       +'</div>'
       +(pvH||znH?'<div class="mt-ch-det" id="mt-ch-det"'+(ouv?'':' hidden')+'>'+pvH+znH+'</div>':'')
     +'</div>';
@@ -66904,6 +66929,33 @@ function mtB_chrono(el,x){
   // Puis le calendrier complet de Forex Factory, jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
   h+=mtCalHTML(now,N);
   el.innerHTML=h;
+  // La liste se place à l'image suivante, avant d'être peinte (sans forcer la mise en page de toute la salle à chaque
+  // redessin) ; quand le bloc change de taille (un geste, une transition), elle se recale avec lui.
+  if(!el._mtCal){el._mtCal=true;requestAnimationFrame(function(){el._mtCal=false;mtCalPlacer(el)})}
+  if(!el._mtRo&&window.ResizeObserver){el._mtRo=new ResizeObserver(function(){mtCalPlacer(el)});el._mtRo.observe(el)}
+}
+/* Dans un bloc posé à la main, la liste du calendrier défile seule. Un jour s'ouvre sur ce qui arrive (la ligne
+   « Maintenant », l'annonce d'avant au-dessus) et la suit au fil des redessins ; dès que le trader la fait défiler
+   lui-même, elle reste où il l'a mise pour ce jour-là (un redessin du fil, toutes les 30 s, ne la remonte plus). */
+function mtCalPlacer(el){
+  var ul=el&&el.querySelector('.mt-cal ul');if(!ul)return;
+  var max=ul.scrollHeight-ul.clientHeight;
+  if(max>1){
+    var t=0;
+    if(MT.cal.posJ===MT.cal.sel&&MT.cal.pos!=null)t=MT.cal.pos;
+    else{var nw=ul.querySelector('.mt-cal-now'),vs=nw&&(nw.previousElementSibling||nw);if(vs)t=ul.scrollTop+vs.getBoundingClientRect().top-ul.getBoundingClientRect().top}
+    t=Math.max(0,Math.min(max,Math.round(t)));
+    // La position posée ici est retenue : l'évènement « scroll » qu'elle déclenche n'est pas un geste du trader.
+    if(Math.abs(ul.scrollTop-t)>=1){ul._mtT=t;ul.scrollTop=t}
+  }
+  mtCalBords(ul);
+}
+// Ce qui dépasse en haut ou en bas de la liste s'efface en fondu (comme sous la barre d'une vue d'iOS).
+function mtCalBords(ul){var max=ul.scrollHeight-ul.clientHeight;ul.classList.toggle('d-h',max>1&&ul.scrollTop>1);ul.classList.toggle('d-b',max>1&&ul.scrollTop<max-1)}
+function mtCalDefile(ul){
+  mtCalBords(ul);
+  if(ul._mtT!=null&&Math.abs(ul.scrollTop-ul._mtT)<1)return;
+  ul._mtT=null;MT.cal.pos=ul.scrollTop;MT.cal.posJ=MT.cal.sel;
 }
 
 /* ══════════ Le calendrier économique, jour par jour (Forex Factory) ══════════
@@ -67013,7 +67065,7 @@ function mtCalHTML(now,N){
     });
     if(!posee&&ajd)lis.push(mtCalMaintenant(now));
     h+='<div class="mt-cal'+(reel?' avec-reel':'')+'" data-carre><div class="mt-cal-th" aria-hidden="true"><span>Heure</span><span></span><span>Devise</span><span>Annonce</span><span class="rl">Réel</span><span class="pv">Prévu</span><span class="pr">Préc.</span></div>'
-      +'<ul aria-label="'+esc('Annonces du '+jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'">'+lis.join('')+'</ul></div>';
+      +'<ul aria-label="'+esc('Annonces du '+jtxt(sel,{weekday:'long',day:'numeric',month:'long'}))+'" onscroll="mtCalDefile(this)">'+lis.join('')+'</ul></div>';
   }else{
     var cache=D.length-G.length,suite=J.slice(i+1).find(function(d){return deJour(d).some(function(e){return mtCalGarde(e,F)})});
     h+='<div class="mt-cal-vide"><b>'+(D.length?'Aucune annonce avec tes filtres ce jour-là':'Aucune annonce ce jour-là')+'</b>'
