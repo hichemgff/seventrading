@@ -618,7 +618,10 @@ html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>.target-config,#cpd#
 html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>.target-config,#cpd#cpd#cpd#cpd#cpd):hover{background:none!important;background-image:none!important;box-shadow:none!important;transform:none!important}
 html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>.target-config~.target-config,#cpd#cpd#cpd#cpd#cpd)::after{content:''!important;display:block!important;position:absolute;left:60px;right:0;top:0;height:1px;
   background:rgba(84,84,88,.6);transform:scaleY(.5);transform-origin:top;pointer-events:none}
-html.v2 #account-page-host .cfg-grid>.target-config[style*="display: none"]+.target-config::after,html.v2 #account-page-host .cfg-grid>.target-config[style*="display:none"]+.target-config::after{display:none!important}
+/* L'ancienne ligne « Buffer et payout (Apex) » : la règle du dessus la montrait sur toutes les fiches (un TPT, un challenge,
+   avec ses valeurs par défaut 1 100 / 2 100 — bug du 15 octobre 2026). Le buffer et le payout visé se règlent dans la
+   plaque Payouts, pour toutes les firmes : la ligne ne sert plus qu'à l'ancien thème. */
+html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>#modal-buffer-config,#cpd#cpd#cpd#cpd#cpd#cpd){display:none!important}
 .cpd-tu{flex:0 0 30px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
 .cpd-tu .cpt-ic{width:18px;height:18px}
 html.v2 #account-page-host .cfg-grid>.target-config>div:not(.cpd-tu):first-of-type{flex:1 1 auto;min-width:0;padding-left:0!important}

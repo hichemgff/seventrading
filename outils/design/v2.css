@@ -597,7 +597,10 @@ html.v2 .onb2-brand b{font-family:var(--v-brand)!important;font-size:17px!import
 /* Le logo du bilan pour le comptable (bilan.css) : son espacement doit être déclaré ici pour passer la remise à zéro du design. */
 html.v2 .cpb-marque b{letter-spacing:.22em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
-html.v2 :is(.au-marque-h .au-sous,.au-sous-b){letter-spacing:.42em!important}
+html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
+/* Le nom du préchargeur (outils/auth/auth.css, « Verre liquide ») : l'espacement va sur chaque lettre. */
+html.v2 :is(.au-vl-mq-m,.au-vl-mq-m span){letter-spacing:.14em!important}
+html.v2 :is(.au-vl-mq-s,.au-vl-mq-s b){letter-spacing:.42em!important}
 html.v2 .au-sous{letter-spacing:.62em!important}
 html.v2 .onb2-brand span{font-family:var(--v-brand)!important;font-size:9.5px!important;font-weight:600!important;letter-spacing:.38em!important;text-transform:uppercase!important;color:rgba(243,220,138,.85)!important}
 html.v2 .onb2-eyebrow{font-family:var(--v-mono)!important;font-size:12px!important;font-weight:500!important;color:var(--v-gold-lit)!important}
