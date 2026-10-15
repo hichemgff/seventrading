@@ -22076,6 +22076,7 @@ html.v2-calme .cpt-md-m::after{animation:none!important;display:none}
 /* l'objectif hors du cadre : une pastille grise épinglée en haut */
 .cpt-epi{position:absolute;left:2px;top:1px;z-index:4;box-sizing:border-box;height:15px;line-height:15px;padding:0 6px;border-radius:999px;font-size:9px;font-weight:650;color:rgba(235,235,245,.85);background:#3A3A3C;white-space:nowrap;pointer-events:none}
 .cpt-cv5 .cpt-cv-lab{right:44px;background:none;border:0;padding:0;font-size:8.5px;font-weight:650;color:rgba(235,235,245,.6);transform:translateY(calc(-100% - 2px))}
+.cpt-cv5 .cpt-cv-lab.dessous{transform:translateY(3px)}
 /* le point de fin : plein, cerclé de la couleur du puits, sans anneau qui pulse */
 .cpt-cv5 .cpt-cvp.fin{width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-width:2px}
 .cpt-cv5 .cpt-cvp.g{background:#30D158}.cpt-cv5 .cpt-cvp.p{background:#FF453A}
@@ -23052,7 +23053,10 @@ html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>.target-config,#cpd#
 html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>.target-config,#cpd#cpd#cpd#cpd#cpd):hover{background:none!important;background-image:none!important;box-shadow:none!important;transform:none!important}
 html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>.target-config~.target-config,#cpd#cpd#cpd#cpd#cpd)::after{content:''!important;display:block!important;position:absolute;left:60px;right:0;top:0;height:1px;
   background:rgba(84,84,88,.6);transform:scaleY(.5);transform-origin:top;pointer-events:none}
-html.v2 #account-page-host .cfg-grid>.target-config[style*="display: none"]+.target-config::after,html.v2 #account-page-host .cfg-grid>.target-config[style*="display:none"]+.target-config::after{display:none!important}
+/* L'ancienne ligne « Buffer et payout (Apex) » : la règle du dessus la montrait sur toutes les fiches (un TPT, un challenge,
+   avec ses valeurs par défaut 1 100 / 2 100 — bug du 15 octobre 2026). Le buffer et le payout visé se règlent dans la
+   plaque Payouts, pour toutes les firmes : la ligne ne sert plus qu'à l'ancien thème. */
+html.v2 :is(#account-page-host .modal-body.cpd-on>.cfg-grid>#modal-buffer-config,#cpd#cpd#cpd#cpd#cpd#cpd){display:none!important}
 .cpd-tu{flex:0 0 30px;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
 .cpd-tu .cpt-ic{width:18px;height:18px}
 html.v2 #account-page-host .cfg-grid>.target-config>div:not(.cpd-tu):first-of-type{flex:1 1 auto;min-width:0;padding-left:0!important}
@@ -30941,8 +30945,9 @@ function ddLigneCarte(acc){
      « $1,500 puis $1,000 » : compté depuis le dernier retrait) ;
    · un compte live n'a pas de règle de la firme : le comparateur décrit le financé (chez Take Profit Trader, le PRO+
      n'a pas de buffer) ; seul un buffer saisi compte.
-   Payout visé : saisi (acc.payoutVise), sinon le plafond de la firme pour ce n° de payout, sinon le dernier payout
-   retiré, sinon le buffer, sinon l'objectif du financé. Retirable : ce qui dépasse le buffer, dans la limite du plafond
+   Payout visé : saisi (acc.payoutVise), sinon le minimum d'une demande de la firme (le payout s'ouvre dès qu'il peut
+   sortir), sinon le plafond de la firme pour ce n° de payout, sinon le dernier payout retiré, sinon le buffer, sinon
+   l'objectif du financé. Retirable : ce qui dépasse le buffer, dans la limite du plafond
    et de la part du gain, une fois l'objectif et le minimum atteints. Après un retrait, le solde redescend et le cycle
    repart vers le payout suivant. */
 function prNombre(s){return Number(String(s||'').replace(/[^\d.]/g,''))||0}
@@ -31216,10 +31221,13 @@ function fundedCycle(acc,pd,total){
   const po=payoutsTotal(pd), solde=size+total-po, gain=solde-size;
   const l=payoutsListe(pd), n=l.length+1, der=l.length?l[0].montant:0;
   const R=payoutRegle(acc), BC=bufferCompte(acc,R), B=BC.v, CAP=prCapPour(R.cap,n,der);
-  // Le payout visé.
+  // Le payout visé. Une firme qui a un minimum de demande (Lucid, Apex : 500 $) ouvre le payout dès que ce minimum peut
+  // sortir : son plafond ne fait que borner le retirable (demande de l'utilisateur, 15 octobre 2026 : « il prend en compte
+  // le maximum payout, il faut lui indiquer le minimum payout, 500 $ chez Lucid »).
   let P, pSrc;
   if(Number(acc.payoutVise)>0){P=Number(acc.payoutVise);pSrc='saisi'}
   else if(/apex/i.test(acc.propFirm||'')&&acc.apexPayoutLocked&&Number(acc.apexPayout)>B){P=Number(acc.apexPayout)-B;pSrc='saisi'}
+  else if(R.min>0){P=R.min;pSrc='minimum'}
   else if(CAP.v>0){P=CAP.v;pSrc='plafond'}
   else{P=der||B||objectifGlobal(pd,'funded')||1000;pSrc=der?'dernier':B?'buffer':'objectif'}
   if(R.min>0&&P<R.min)P=R.min;
@@ -84120,7 +84128,11 @@ function cptCourbeHTML(E,W,H){
   if(cb!=null){
     if(ycb!=null){
       g+='<line class="cb" x1="0" x2="'+CW+'" y1="'+ycb.toFixed(1)+'" y2="'+ycb.toFixed(1)+'"/>';
-      obj='<span class="cpt-cv-lab'+(cb<=last?' ok':'')+'" style="top:'+pc(ycb,H)+'">'+cptE(lab)+'</span><span class="cpt-tg o" style="top:'+pc(ycb,H)+'">'+cptKAxe(cb)+'</span>';
+      // La dernière valeur tout près de l'objectif (un payout qui s'ouvre au minimum de la firme) : l'étiquette passe sous
+      // la ligne (le point de fin la couvrait) et la pastille de l'objectif laisse l'échelle à celle de la valeur.
+      var dessous=yl>=ycb-15&&yl<=ycb+2, cache=Math.abs(yl-ycb)<15;
+      obj='<span class="cpt-cv-lab'+(cb<=last?' ok':'')+(dessous?' dessous':'')+'" style="top:'+pc(ycb,H)+'">'+cptE(lab)+'</span>'
+        +(cache?'':'<span class="cpt-tg o" style="top:'+pc(ycb,H)+'">'+cptKAxe(cb)+'</span>');
     }else obj='<span class="cpt-epi">'+cptE(lab)+' '+cptKAxe(cb)+' ↑</span>';
   }
   var cl=last<0?'p':'g';
@@ -86108,7 +86120,8 @@ function cpdSeancesHabiller(){
 }
 
 /* ══ 6. Les réglages du compte : la liste des Réglages d'iOS ══
-   Objectif, nom, prop firm (et le buffer Apex) : une ligne chacun — la tuile grise et son symbole blanc, le libellé et sa
+   Objectif, nom, prop firm : une ligne chacun (l'ancienne ligne du buffer Apex est cachée, detail.css : la plaque Payouts
+   règle le buffer de toutes les firmes) — la tuile grise et son symbole blanc, le libellé et sa
    précision, le champ à droite (le champ d'Apple, gris sans filet). Le reste à faire dessous : ses trois chiffres et la
    piste d'Apple (apProg) — plus de carte encadrée de vert ni de piste hachurée. */
 function cpdReglagesHabiller(b){
@@ -86439,7 +86452,7 @@ function cpdRetraitsHTML(nom){
   var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
   var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete=cpdTete('usd','Payouts',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
-      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='minimum'?'le minimum d’une demande chez la firme (le payout s’ouvre dès qu’il peut sortir)':C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
   var pp='';try{pp=cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
   var M=cpdManque(C0), peut=C0.libre>0;
   var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;

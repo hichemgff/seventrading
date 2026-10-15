@@ -452,7 +452,11 @@ function cptCourbeHTML(E,W,H){
   if(cb!=null){
     if(ycb!=null){
       g+='<line class="cb" x1="0" x2="'+CW+'" y1="'+ycb.toFixed(1)+'" y2="'+ycb.toFixed(1)+'"/>';
-      obj='<span class="cpt-cv-lab'+(cb<=last?' ok':'')+'" style="top:'+pc(ycb,H)+'">'+cptE(lab)+'</span><span class="cpt-tg o" style="top:'+pc(ycb,H)+'">'+cptKAxe(cb)+'</span>';
+      // La dernière valeur tout près de l'objectif (un payout qui s'ouvre au minimum de la firme) : l'étiquette passe sous
+      // la ligne (le point de fin la couvrait) et la pastille de l'objectif laisse l'échelle à celle de la valeur.
+      var dessous=yl>=ycb-15&&yl<=ycb+2, cache=Math.abs(yl-ycb)<15;
+      obj='<span class="cpt-cv-lab'+(cb<=last?' ok':'')+(dessous?' dessous':'')+'" style="top:'+pc(ycb,H)+'">'+cptE(lab)+'</span>'
+        +(cache?'':'<span class="cpt-tg o" style="top:'+pc(ycb,H)+'">'+cptKAxe(cb)+'</span>');
     }else obj='<span class="cpt-epi">'+cptE(lab)+' '+cptKAxe(cb)+' ↑</span>';
   }
   var cl=last<0?'p':'g';

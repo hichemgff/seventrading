@@ -25,7 +25,7 @@ const cas=await p.evaluate(()=>{
       days,retraits:(pays||[]).map((m,i)=>({date:'2026-10-0'+(i+2),montant:m}))}},x||{});
   };
   const fin=(f,p,size)=>({f,p,t:size,type:'fin'});
-  const C=(a)=>{const c=fundedCycle(a,a.funded);return {B:c.B,src:c.bSrc,P:c.P,need:c.need,ret:c.libre,lim:c.lim,etape:c.etape,n:c.n,amb:c.R.ambigu.length,live:c.R.live,cap:c.capN.v}};
+  const C=(a)=>{const c=fundedCycle(a,a.funded);return {B:c.B,src:c.bSrc,P:c.P,ps:c.pSrc,need:c.need,ret:c.libre,lim:c.lim,etape:c.etape,n:c.n,amb:c.R.ambigu.length,live:c.R.live,cap:c.capN.v}};
   const L={};
   L.tpt=C(mk('Take Profit Trader',25000,1915,[609,378],{cpf:fin('tpt','pro',25000)}));
   L.tptNom=C(mk('Take Profit Trader',25000,1915,[]));
@@ -45,6 +45,9 @@ const cas=await p.evaluate(()=>{
   L.fnNom=C(mk('Funded Next',50000,1500,[]));
   L.fnDaily=C(mk('Funded Next',50000,4000,[],{cpf:fin('fundednext','rapid-daily',50000)}));
   L.lucFlex=C(mk('Lucid Trading',50000,3000,[],{cpf:fin('lucid','flex',50000)}));
+  // Le cas de l'utilisateur (15 octobre 2026) : Lucid Flex 25K à +$1,111, le payout s'ouvre au minimum de la firme.
+  L.lucFlex25=C(mk('Lucid Trading',25000,1111,[],{cpf:fin('lucid','flex',25000)}));
+  L.lucFlex25b=C(mk('Lucid Trading',25000,900,[],{cpf:fin('lucid','flex',25000)}));
   L.lucDaily1=C(mk('Lucid Trading',50000,2400,[],{cpf:fin('lucid','daily-dll',50000)}));
   L.lucDaily2=C(mk('Lucid Trading',50000,2700,[],{cpf:fin('lucid','daily-dll',50000)}));
   L.mffRapid=C(mk('My Funded Futures',50000,5000,[],{cpf:fin('mff','rapid',50000)}));
@@ -75,11 +78,11 @@ const v=cas;
 ok(v.tpt.B===1500&&v.tpt.src==='firme'&&v.tpt.ret===415,'Take Profit Trader PRO 25K : buffer = drawdown $1,500, retirable $'+v.tpt.ret+' (sans plafond)');
 ok(v.tptNom.B===1500,'Take Profit Trader sans formule : sa seule formule financée ($'+v.tptNom.B+')');
 ok(v.tptLive.B===0&&v.tptLive.live&&v.tptLive.ret===1915,'Take Profit Trader live (PRO+) : aucun buffer, tout le gain est retirable ($'+v.tptLive.ret+')');
-ok(v.apex50a.B===2100&&v.apex50a.P===1500&&v.apex50a.need===3600&&v.apex50a.ret===900&&v.apex50a.etape==='payout','Apex 50K à +$3,000 : safety net $52,100 (buffer $2,100), payout n°1 plafonné à $1,500, retirable $'+v.apex50a.ret+' ('+JSON.stringify(v.apex50a)+')');
+ok(v.apex50a.B===2100&&v.apex50a.P===500&&v.apex50a.ps==='minimum'&&v.apex50a.need===2600&&v.apex50a.ret===900&&v.apex50a.etape==='dispo'&&v.apex50a.cap===1500,'Apex 50K à +$3,000 : safety net $52,100 (buffer $2,100), le payout s’ouvre au minimum de $500 (à +$2,600), retirable $'+v.apex50a.ret+', plafond $1,500 ('+JSON.stringify(v.apex50a)+')');
 ok(v.apex50b.ret===1500&&v.apex50b.lim==='plafond'&&v.apex50b.etape==='dispo','Apex 50K à +$5,000 : retirable $1,500, le plafond de la firme ('+v.apex50b.lim+')');
 ok(v.apex50nom.B===2100&&v.apex50nom.amb===0,'Apex sans formule : même règle pour toutes ses formules ($'+v.apex50nom.B+')');
 ok(v.apex25buf.etape==='buffer'&&v.apex25buf.B===1100&&v.apex25buf.ret===0,'Apex 25K à +$1,000 : encore sous le buffer de $1,100, rien à retirer');
-ok(v.apex50n2.n===2&&v.apex50n2.P>=1500&&v.apex50n2.cap>=1500,'Apex 50K, payout n°2 : plafond d’au moins $1,500 (de $1,500 à $3,000 selon le n°) → $'+v.apex50n2.cap);
+ok(v.apex50n2.n===2&&v.apex50n2.P===500&&v.apex50n2.cap>=1500,'Apex 50K, payout n°2 : visé au minimum ($500), plafond d’au moins $1,500 (de $1,500 à $3,000 selon le n°) → $'+v.apex50n2.cap);
 ok(v.bulMaster.B===2600&&v.bulMaster.ret===1500&&v.bulMaster.lim==='plafond','Bulenox Master 50K : safety net $2,600, payout plafonné à $1,500 (P1-3)');
 ok(v.bulMaster4.n===4&&v.bulMaster4.cap===0&&v.bulMaster4.ret===2400&&!v.bulMaster4.lim,'Bulenox Master 50K, payout n°4 : le plafond est levé, tout ce qui dépasse le safety net ($'+v.bulMaster4.ret+')');
 ok(v.bulFT1.B===0&&v.bulFT1.ret===0&&v.bulFT1.lim==='objectif'&&v.bulFT1.etape==='payout','Bulenox Fast Track 25K à +$1,200 : objectif du 1er payout ($1,500) pas atteint, ce n’est pas un buffer');
@@ -89,6 +92,8 @@ ok(v.ffn4.B===3600&&v.ffn4.cap===2500,'FFN Standard MAX 100K, payout n°4 : buff
 ok(v.fnPro.B===0&&v.fnNom.B===0,'Funded Next Rapid Pro 50K : aucun buffer ; sans formule non plus (avant : $2,100 de la formule Rapid Daily)');
 ok(v.fnDaily.B===2100&&v.fnDaily.ret===1200,'Funded Next Rapid Daily 50K : buffer $2,100, payout plafonné à $1,200');
 ok(v.lucFlex.ret===1500&&v.lucFlex.lim==='part','Lucid Flex 50K à +$3,000 : 50 % du gain, $1,500');
+ok(v.lucFlex25.P===500&&v.lucFlex25.ps==='minimum'&&v.lucFlex25.need===1000&&v.lucFlex25.etape==='dispo'&&Math.round(v.lucFlex25.ret)===556&&v.lucFlex25.lim==='part'&&v.lucFlex25.cap===1000,'Lucid Flex 25K à +$1,111 : le payout s’ouvre au minimum de $500 (50 % du gain : à +$1,000), retirable $'+Math.round(v.lucFlex25.ret)+', plafond $1,000 ('+JSON.stringify(v.lucFlex25)+')');
+ok(v.lucFlex25b.etape==='payout'&&v.lucFlex25b.need===1000&&v.lucFlex25b.ret===0&&v.lucFlex25b.lim==='minimum','Lucid Flex 25K à +$900 : $450 sous le minimum de $500, payout n°1 à +$1,000 ('+JSON.stringify(v.lucFlex25b)+')');
 ok(v.lucDaily1.ret===0&&v.lucDaily1.lim==='minimum'&&v.lucDaily2.ret===600,'Lucid Daily 50K : buffer $2,100, minimum de $500 par demande ($0 à +$2,400, $600 à +$2,700)');
 ok(v.mffRapid.B===2100&&v.mffRapid.ret===2900,'MFF Rapid 50K : buffer $2,100, sans plafond ($2,900)');
 ok(v.phiExp.B===0&&v.phiNom.B===0&&v.phiFund.B===2600&&v.phiFund.ret===2000,'Phidias : Express sans buffer, Fundamental $2,600 et plafond $2,000 ; sans formule, rien (avant : $2,600)');

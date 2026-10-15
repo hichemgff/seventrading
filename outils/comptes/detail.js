@@ -961,7 +961,8 @@ function cpdSeancesHabiller(){
 }
 
 /* ══ 6. Les réglages du compte : la liste des Réglages d'iOS ══
-   Objectif, nom, prop firm (et le buffer Apex) : une ligne chacun — la tuile grise et son symbole blanc, le libellé et sa
+   Objectif, nom, prop firm : une ligne chacun (l'ancienne ligne du buffer Apex est cachée, detail.css : la plaque Payouts
+   règle le buffer de toutes les firmes) — la tuile grise et son symbole blanc, le libellé et sa
    précision, le champ à droite (le champ d'Apple, gris sans filet). Le reste à faire dessous : ses trois chiffres et la
    piste d'Apple (apProg) — plus de carte encadrée de vert ni de piste hachurée. */
 function cpdReglagesHabiller(b){
@@ -1292,7 +1293,7 @@ function cpdRetraitsHTML(nom){
   var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
   var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete=cpdTete('usd','Payouts',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
-      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='minimum'?'le minimum d’une demande chez la firme (le payout s’ouvre dès qu’il peut sortir)':C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
   var pp='';try{pp=cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
   var M=cpdManque(C0), peut=C0.libre>0;
   var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;

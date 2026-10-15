@@ -70,6 +70,10 @@ await p.click('#cpd-compte');await p.waitForTimeout(400);
 ok((await visibles()).indexOf('cfg-grid')<0,'« Le compte » se replie');
 await p.click('#cpd-nav button[data-cible="cpd-compte"]');await p.waitForTimeout(1300);
 ok((await visibles()).indexOf('cfg-grid')>0,'le sommaire ouvre « Le compte »');
+// La ligne « Buffer et payout (Apex) » ne se montre plus (bug du 15 octobre 2026 : sur un TPT, un challenge, avec les valeurs
+// par défaut 1 100 / 2 100) : les réglages ne gardent que l'objectif, le nom et la prop firm.
+const lignes=await p.evaluate(()=>[...document.querySelectorAll('.cfg-grid>.target-config')].filter(e=>e.offsetParent!==null).map(e=>e.querySelector('.target-config-label').textContent.trim()));
+ok(lignes.join('|')==='Objectif global|Nom affiché|Prop Firm','réglages d’un challenge : '+lignes.join(', '));
 await p.evaluate(()=>cpdCompteBasculer(false));
 await p.evaluate(()=>window.scrollTo(0,document.getElementById('modal-days').getBoundingClientRect().top+scrollY-200));await p.waitForTimeout(1200);
 ok(await p.evaluate(()=>(document.querySelector('#cpd-nav button.on')||{}).getAttribute?.('data-cible')==='cpd-t-seances'),'le sommaire suit la lecture');
@@ -181,6 +185,13 @@ await p.evaluate(()=>document.querySelector('#acc-dd .cpd-prb').scrollIntoView({
 await p.click('#acc-dd .cpd-prb');await p.waitForTimeout(400);
 ok(await p.evaluate(()=>document.querySelector('#acc-dd .cpd-prb').getAttribute('aria-expanded')==='true'&&document.querySelector('#acc-dd .cpd-prz').offsetParent!==null&&/Buffer/.test(document.querySelector('#acc-dd .cpd-prz').textContent)),'la règle se déplie : buffer, plafond…');
 await p.click('#acc-dd .cpd-prb');await p.waitForTimeout(300);
+// Un financé Apex non plus : son buffer se règle dans la plaque Payouts, comme pour toutes les firmes.
+const bufApex=await p.evaluate(async()=>{const d=getUserData(), k='APX-09-F';
+  d.accounts[k]=Object.assign(JSON.parse(JSON.stringify(d.accounts['TPT-01-F'])),{propFirm:'Apex Trader Funding',displayName:'Apex 50K PA',cpf:{f:'apex',p:'eod',t:50000,type:'fin'}});
+  openAccountPage(k);await new Promise(r=>setTimeout(r,900));cpdCompteBasculer(true);await new Promise(r=>setTimeout(r,300));
+  const o={k,ligne:getComputedStyle(document.getElementById('modal-buffer-config')).display,champ:!!document.querySelector('#acc-dd input[aria-label="Buffer"]')};
+  cpdCompteBasculer(false);delete d.accounts[k];openAccountPage('TPT-01-F');await new Promise(r=>setTimeout(r,900));return o});
+ok(!!bufApex.k&&bufApex.ligne==='none'&&bufApex.champ,'un financé Apex : pas de ligne « Buffer et payout (Apex) », le buffer se règle dans Payouts ('+JSON.stringify(bufApex)+')');
 ok(fi.po===1&&fi.rp.some(t=>/Buffer/.test(t))&&fi.rp.some(t=>/Payout n°2/.test(t)),'financé : le payout sur la courbe, buffer et payout n°2 ('+fi.rp.join(' · ')+')');
 const recul=await p.evaluate(()=>{const P=cpdPoints(cptEtat('TPT-01-F',getUserData(),'funded'));let pic=0,r=0;P.forEach(x=>{pic=Math.max(pic,x.cum);r=Math.max(r,pic-x.cum)});return Math.round(r)});
 ok(fi.rec&&Math.abs(parseFloat(fi.rec.replace(/[^0-9.]/g,''))-recul)<=1,'le recul suit le trading, pas le payout : '+fi.rec+' (attendu '+recul+')');
