@@ -161,6 +161,19 @@ const cl2=await p.evaluate(()=>({clic:window.__clic||0,fiche:!!document.querySel
 ok(cl.b&&!cl.go&&!cl.aide&&cl.t==='Buffer','un terme dans ce qui se clique : la bulle (« '+cl.t+' »), sans « Clic sur le mot », le curseur reste la main');
 ok(cl2.clic===1&&!cl2.fiche,'son clic garde son rôle (la fiche du dictionnaire ne s’ouvre pas) '+JSON.stringify(cl2));
 await p.evaluate(()=>document.getElementById('lx-clic').remove());await p.mouse.move(5,H-5);await pause(300);
+// un bouton qui redessine son module au clic (− / + d'une fiche) : le texte neuf qui arrive sous la souris n'a pas été
+// cliqué, la fiche du dictionnaire ne s'ouvre pas (bug du 16 octobre 2026 : le « + » de la branche de l'équation l'ouvrait)
+await p.evaluate(()=>{const d=document.createElement('div');d.id='lx-redessin';d.setAttribute('style','position:fixed;left:520px;top:420px;z-index:3000;font-size:18px;color:#fff');
+  const pose=()=>{d.innerHTML='<button type="button" style="font:inherit;color:#fff;background:#2C2C2E;border:0;padding:14px 22px">+</button>';
+    d.firstChild.onclick=()=>{window.__redessin=(window.__redessin||0)+1;d.innerHTML='<span style="display:inline-block;padding:14px 0">Le buffer de ton compte</span>'}};
+  pose();document.body.appendChild(d)});
+await lu();await pause(300);
+const rb=await p.evaluate(()=>{const q=document.querySelector('#lx-redessin button').getBoundingClientRect();return {x:q.left+q.width/2,y:q.top+q.height/2}});
+await p.mouse.move(rb.x,rb.y);await pause(200);await p.mouse.click(rb.x,rb.y);await pause(500);
+const rd=await p.evaluate(()=>{const s=document.querySelector('#lx-redessin span');
+  return {clic:window.__redessin||0,fiche:!!document.querySelector('#dc2-fiche.on'),texte:s?s.textContent:''}});
+ok(rd.clic===1&&/buffer/.test(rd.texte)&&!rd.fiche,'un bouton qui redessine son module au clic : le terme arrivé sous la souris n’ouvre pas la fiche '+JSON.stringify(rd));
+await p.evaluate(()=>document.getElementById('lx-redessin').remove());await p.mouse.move(5,H-5);await pause(300);
 
 // 5. Mon profil → Préférences : l'interrupteur
 await p.evaluate(()=>openSettings());await pause(900);

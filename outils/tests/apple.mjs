@@ -47,7 +47,9 @@ const etats=[
  ['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
- ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],['profil',"openSettings()"],
+ ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],
+ // l'équation au-delà de sa stratégie : la page, la fiche d'un voyant (lu, et ta forme), le chemin
+ ['équation page',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();"],['équation fiche',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('amplitude')"],['équation forme',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('forme')"],['équation chemin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(1)"],['équation fin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(eqCheminEtapes().length)"],['équation avis',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqNivChoisir('forme',2);eqNotes(EQ.f).forEach(function(id,i){eqNiv(id,i%3)});var s=document.getElementById('eq-avis-s');s&&s.scrollIntoView({block:'start'})"],['profil',"openSettings()"],
  // l'admin, au style d'Apple depuis le 15 octobre 2026 (choix de l'utilisateur : « le même design que le reste du site »)
  ['admin',"switchView('admin');cpfAdmOnglet('pilotage')"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],['admin usage',"switchView('admin');cpfAdmOnglet('usage')"],
  ['admin prop firms',"switchView('admin');cpfAdmOnglet('pf')"],['admin communauté',"switchView('admin');cpfAdmOnglet('com')"],
@@ -76,7 +78,10 @@ for(const [nom,js] of etats){
     // les interrupteurs d'iOS (verts quand ils sont activés), la pastille rouge de la cloche (le badge d'Apple, choix de l'utilisateur)
     // et la coche verte d'une règle tenue (le rond plein des Rappels : la Discipline, les conditions d'un payout remplies)
     // et la capsule teintée de rouge d'Apple pour détruire (supprimer, cramer)
+    // et le feu tricolore de l'équation du risque, ses niveaux (pour toi, à surveiller, contre toi) : leur rouge, leur ambre et leur
+    // vert disent un état, choix de l'utilisateur (CLAUDE.md, « L'équation du risque »)
     const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,'
+      +'.eq-vo-e,.eq-fr-n>i,.eq-feu3,.eq-sa,.eq-cj-f,.eq-s3>i,.eq-etat>i,.eq-lv,.eq-ch-prog,.eq-ch-g,.eq-nv-f,.eq-cp-d,.eq-chn-s,.eq-fe-l,.eq-avv-bar,.eq-avv-nb,.eq-avv-e,.eq-avv-sq,.eq-avv-cr,.eq-avv-f,.eq-avv-gr>h4,.eq-avv-stop,.eq-avv-ch.fo,'
       +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger';
     const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};

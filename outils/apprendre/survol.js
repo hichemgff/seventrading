@@ -557,10 +557,13 @@ document.addEventListener('mousemove',function(e){
 },{passive:true});
 document.addEventListener('mousedown',function(){if(LX.actif&&(LX.sur||LX.montre))lxOublier()},true);
 // Un clic sur un terme, là où un clic ne fait rien d'autre : sa fiche du dictionnaire (pas pendant une sélection de texte).
+// Le texte sous le pointeur doit être celui qu'on a cliqué : un bouton qui redessine son module au clic (− / + d'une fiche,
+// un dépliant) laisse sous la souris un texte neuf, qui n'a pas été cliqué — sa cible est alors sortie de la page.
 document.addEventListener('click',function(e){
   if(!LX.actif||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||typeof dicoOuvrir!=='function')return;
   try{var sel=getSelection();if(sel&&!sel.isCollapsed)return}catch(x){}
-  var s=lxSous(e.clientX,e.clientY);if(!s||!lxFicheAuClic(s))return;
+  var c=e.target;if(!c||c.nodeType!==1||!c.isConnected)return;
+  var s=lxSous(e.clientX,e.clientY);if(!s||!c.contains(s.n)||!lxFicheAuClic(s))return;
   lxOublier();dicoOuvrir(s.m.id);
 });
 document.addEventListener('scroll',function(){if(LX.sur||LX.montre)lxOublier()},true);
