@@ -244,7 +244,7 @@
     ['m','Cycles','firme',function(){switchView('sim')}],
     ['t','Mode Trading','ecran',function(){if(typeof mtOuvrir==='function')mtOuvrir()}],
     ['a','Comptabilité','compta',function(){switchView('compta-global')}],
-    ['n','Mois par mois','mois',function(){switchView('compta-mensuel')}],
+    ['n','Comptabilité, mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
     ['d','Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]

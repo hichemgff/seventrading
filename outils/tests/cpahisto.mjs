@@ -103,6 +103,37 @@ await p.click('#cpa .cpa-act .cp-btn');await p.waitForTimeout(300);
 const s9=await p.evaluate(()=>CPA.lot.map(g=>[g.date,g.pu,g.firme,g.type]));
 ok(s9.length===1&&s9[0][0]==='2026-03-14'&&s9[0][1]===49&&/Topstep/.test(s9[0][2])&&s9[0][3]==='abonnement','une facture seule : une ligne '+JSON.stringify(s9));
 
+// 10. Un tableau collé (onglet « Coller un tableau ») : la colonne Statut écarte ce qui n'a pas été payé, la colonne Produit
+//     donne le libellé, un prix en euros passe au taux ; « Nombre » est une quantité
+const tab=async(txt,kind)=>p.evaluate(([txt,kind])=>{CPA.lot=[];CPA.lus=[];cpaOuvrir('coller','g',kind||'dep');document.getElementById('cpa-tab').value=txt;cpaLireTableau();
+  return {l:CPA.lot.map(g=>({d:g.date,m:Math.round(g.pu*g.qte*100)/100,q:g.qte,f:g.firme,t:g.type,lib:g.libelle,ref:g.ref||'',note:g.note||'',manque:g.manque||'',kind:g.kind})),
+    lus:(CPA.lus[0]||{}).txt||'',picker:!!document.querySelector('#cpa .cpa-coller .cpa-lus-f'),vide:document.getElementById('cpa-tab').value}},[txt,kind]);
+const t1=await tab('Date\tProp firm\tProduit\tPrix\tStatut\n03/10/2026\tApex\t50K Evaluation\t$167.00\tPayé\n28/09/2026\tTopstep\t50K Combine\t49\tRemboursé\n21/09/2026\tLucid\tFlex 25K\t89,00 €\tPayé');
+ok(t1.l.length===2&&t1.l[0].d==='2026-10-03'&&t1.l[0].m===167&&/Apex/.test(t1.l[0].f)&&t1.l[0].lib==='Apex Trader Funding 50K Evaluation','un tableau : chaque ligne payée, son produit en libellé ('+(t1.l[0]||{}).lib+')');
+ok(Math.abs(t1.l[1].m-Math.round(89*taux*100)/100)<0.02&&/89,00 €/.test(t1.l[1].note)&&/1 écartée \(1 remboursé\)/.test(t1.lus)&&t1.vide==='','la ligne remboursée écartée et dite, l’euro converti : '+t1.lus);
+// 11. Un CSV en anglais : « Paid at » est une date (pas le montant), « Order ID » le n° ; sans prop firm, le choix d'un clic
+const t2=await tab('Order ID,Paid at,Product,Amount,Status\n#1001,10/03/2026,50K Evaluation,$167.00,Paid\n#1002,09/28/2026,Reset 50K,$80.00,Refunded\n#1003,09/13/2026,100K Evaluation,$207.00,Paid');
+ok(t2.l.length===2&&t2.l[0].d==='2026-10-03'&&t2.l[1].d==='2026-09-13'&&t2.l[0].m===167&&t2.l[0].ref==='1001'&&t2.l.every(x=>!x.f&&/prop firm/.test(x.manque)),'un CSV américain : dates au mois / jour, n° de commande, « à compléter : prop firm » '+JSON.stringify(t2.l.map(x=>x.d+' '+x.m)));
+ok(t2.picker&&/choisis la prop firm/.test(t2.lus),'le choix de la prop firm dans l’onglet du tableau');
+await p.click('#cpa .cpa-coller .cpa-lus-f .cpa-fi[aria-label*="Apex"]');await p.waitForTimeout(250);
+const t2b=await p.evaluate(()=>({l:CPA.lot.map(g=>g.firme+'|'+g.libelle+'|'+(g.manque||'')),picker:!!document.querySelector('#cpa .cpa-coller .cpa-lus-f')}));
+ok(t2b.l.every(x=>/^Apex Trader Funding\|Apex Trader Funding (50|100)K Evaluation\|$/.test(x))&&!t2b.picker,'un clic : Apex pour les deux lignes '+JSON.stringify(t2b.l));
+// 12. Un tableau en Markdown, un relevé de banque (débits en euros), « Nombre » = une quantité, un tableau sans en-tête
+const t3=await tab('| Date | Firme | Montant |\n|---|---|---|\n| 03/10/2026 | Apex | 167,00 € |\n| 28/09/2026 | Topstep | 49 $ |');
+ok(t3.l.length===2&&/Apex/.test(t3.l[0].f)&&Math.abs(t3.l[0].m-Math.round(167*taux*100)/100)<0.02&&t3.l[1].m===49,'un tableau en Markdown');
+const t4=await tab('Date\tLibellé\tDébit\n03/10/2026\tCARTE APEX TRADER FUNDING\t-167,00 €\n29/09/2026\tCARTE TOPSTEP\t-45,00 €');
+ok(t4.l.length===2&&/Apex/.test(t4.l[0].f)&&/Topstep/.test(t4.l[1].f)&&t4.l.every(x=>x.m>0),'un relevé de banque collé : la firme lue dans le libellé, le débit en positif');
+const t5=await tab('Date;Prop firm;Nombre;Prix\n03/10/2026;Apex;3;501');
+ok(t5.l.length===1&&t5.l[0].q===3&&t5.l[0].m===501,'« Nombre » : une quantité (3 × $167), pas un compte');
+const t6=await tab('03/10/2026\tApex Trader Funding\t50K\t167\n28/09/2026\tTopstep\t\t49');
+ok(t6.l.length===2&&t6.l[0].d==='2026-10-03'&&t6.l[0].m===167&&t6.l[1].m===49&&/Topstep/.test(t6.l[1].f),'sans en-tête : les colonnes devinées à leur contenu');
+// 13. Une page copiée telle quelle (chaque champ sur sa ligne) : lue comme un historique, une fiche par achat
+const t7=await tab('Billing history\nDate\nDescription\nAmount\nStatus\nOct 3, 2026\nApex 50K Evaluation\n$167.00\nPaid\nSep 28, 2026\nApex 100K Evaluation\n$207.00\nPaid\nSep 21, 2026\nReset 50K\n$80.00\nRefunded');
+ok(t7.l.length===2&&t7.l[0].d==='2026-10-03'&&t7.l[0].m===167&&t7.l[1].m===207&&t7.l.every(x=>/Apex/.test(x.f))&&/1 écartée \(1 remboursé\)/.test(t7.lus),'une page copiée sans colonnes : 2 achats (le remboursé écarté) — '+t7.lus);
+const t8=await tab('Apex Trader Funding\nPayout history\nOct 3, 2026   Payout   $1,000.00   Completed\nSep 19, 2026   Payout   $750.00   Completed','pay');
+ok(t8.l.length===2&&t8.l.every(x=>x.kind==='pay')&&t8.l[0].m===1000,'des payouts collés depuis une page : 2 payouts');
+await p.evaluate(()=>{CPA.lot=[];CPA.lus=[];cpaMode('dep')});
+
 ok(natives===0,'aucune boîte native');
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
 await fin();

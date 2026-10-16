@@ -12886,7 +12886,7 @@ html.v2 :is(#cp-m,#cp-g) .cp-mo.on .cp-mo-l{color:#fff;font-weight:600}
 
 /* ─── Le pupitre : le bilan et les cinq instruments ─── */
 .cp-hero{margin:0 0 18px}
-.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-bienvenue,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
+.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
   border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
 .cp-salle{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin:0 0 18px;border-radius:26px;overflow:hidden;isolation:isolate;
   background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
@@ -13062,6 +13062,70 @@ html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0
 html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td{color:#fff!important;background:rgba(118,118,128,.1)!important;border-color:rgba(84,84,88,.34)!important;font-weight:600}
 html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td.pos{color:var(--cpv-l)!important}
 .cp-j-pied{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 20px 12px;font-size:12.5px;color:var(--cp-mute)}
+/* Le journal vide : le message et ses gestes, à la largeur de l'écran (le tableau reste dans la page, caché) */
+.cp-journal .ledger-scroll.cp-j-cache{display:none}
+.cp-j-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 20px 28px}
+.cp-j-vide-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:6px}
+html.v2 .cp-j-vide-i>svg{width:22px;height:22px;color:#fff}
+.cp-j-vide>b{font-size:15px;font-weight:600;color:#fff}
+.cp-j-vide>span{font-size:13px;line-height:1.45;color:var(--cp-mute);max-width:420px}
+.cp-j-vide-a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* ─── La barre sous le titre : la vue (Vue d'ensemble · Mois par mois, le sélecteur segmenté d'Apple), puis la période ou le mois ─── */
+.cp-barre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-6px 0 20px}
+.cp-vue{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
+.cp-vue button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;border-radius:999px;border:0;background:transparent;
+  color:rgba(255,255,255,.88);font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background .25s,color .2s}
+.cp-vue button:hover:not(.on){background:rgba(255,255,255,.06)}
+.cp-vue button.on{color:#fff;font-weight:600;background:#5C5C61}
+html.v2 .cp-vue button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.cp-vue .jd-sf{width:15px;height:15px;flex:0 0 15px}
+.cp-vue button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-mois-l{min-width:124px;text-align:center;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ─── Les dépenses passées : déposer une capture de son historique, ou les trois autres façons ─── */
+.cp-passe{margin:0 0 22px;padding:20px 22px 22px;border-radius:24px;background-color:var(--cp-verre);background-image:var(--cp-voile)}
+.cp-pa-h{display:flex;align-items:flex-start;gap:14px}
+.cp-pa-ht{flex:1;min-width:0}
+.cp-pa-i{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.cp-pa-i .jd-sf{width:22px;height:22px}
+.cp-pa-h h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.015em;color:#fff;text-wrap:balance}
+.cp-pa-h p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--cp-mute)}
+.cp-pa-x{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.075)}
+.cp-pa-x:hover{background:rgba(255,255,255,.12)}
+.cp-pa-x .jd-sf{width:12px;height:12px}
+.cp-depot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:16px;padding:22px 18px 20px;border-radius:20px;cursor:pointer;
+  border:1.5px dashed rgba(235,235,245,.26);background:rgba(118,118,128,.1);transition:border-color .2s,background .2s}
+.cp-depot:hover{border-color:rgba(235,235,245,.5);background:rgba(118,118,128,.16)}
+.cp-depot:focus-within{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-depot-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:4px}
+.cp-depot-i .jd-sf{width:24px;height:24px}
+.cp-depot-t{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cp-depot b{font-size:16px;font-weight:600;color:#fff}
+.cp-depot-t>span{max-width:520px;font-size:13px;line-height:1.45;color:var(--cp-mute)}
+.cp-depot em{margin-top:8px;font-style:normal;flex:0 0 auto}
+/* la version courte : une bande (le symbole, ce qu'on dépose, le bouton) */
+.cp-passe:not(.complet) .cp-depot{flex-direction:row;text-align:left;gap:14px;padding:14px 16px}
+.cp-passe:not(.complet) .cp-depot-i{margin:0;flex:0 0 44px}
+.cp-passe:not(.complet) .cp-depot-t{flex:1;align-items:flex-start;gap:2px}
+.cp-passe:not(.complet) .cp-depot b{font-size:15px}
+.cp-passe:not(.complet) .cp-depot em{margin:0}
+.cp-pa-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.cp-pa-t{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:16px;border:0;cursor:pointer;text-align:left;font-family:inherit;color:#fff;
+  background:rgba(118,118,128,.12);transition:background .2s}
+.cp-pa-t:hover{background:rgba(118,118,128,.2)}
+.cp-pa-t:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-pa-ti{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.cp-pa-ti .jd-sf{width:18px;height:18px}
+.cp-pa-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cp-pa-tt b{font-size:14.5px;font-weight:600}
+.cp-pa-tt span{font-size:12.5px;line-height:1.4;color:var(--cp-mute)}
+.cp-pa-t em{flex:0 0 auto;min-width:24px;height:24px;padding:0 8px;border-radius:999px;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:600;background:#2C2C2E;color:#fff}
+.cp-pa-t>svg:last-child{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:rgba(235,235,245,.36);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-pa-c{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cp-pa-c li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--cp-mute)}
+.cp-pa-c b{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:#3A3A3C}
+@media (max-width:760px){.cp-pa-c{grid-template-columns:minmax(0,1fr)}}
 
 /* ─── Mobile ─── */
 @media (max-width:1100px){.cp-salle .cp-bilan{grid-template-columns:1fr;gap:18px}.cp-c{min-height:140px}}
@@ -13073,6 +13137,16 @@ html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td.pos{color:var(--cpv-l)!important}
   .cp-tete-a .cp-rail button{flex:1 0 auto}
   .cp-tete-a>.cp-btn{flex:1 1 0;justify-content:center}
   .cp-nav{width:100%}.cp-nav .cp-auj{flex:1}
+  .cp-barre{flex-direction:column;align-items:stretch;margin-top:-10px}
+  .cp-vue{width:100%}.cp-vue button{flex:1;padding:0 10px}
+  .cp-barre .cp-rail{width:100%;overflow-x:auto;scrollbar-width:none}
+  .cp-barre .cp-rail button{flex:1 0 auto}
+  .cp-nav .cp-mois-l{flex:1;min-width:0}
+  .cp-passe{padding:18px 16px 18px;border-radius:22px}
+  .cp-pa-h h2{font-size:18px}
+  .cp-passe:not(.complet) .cp-depot{flex-wrap:wrap}
+  .cp-passe:not(.complet) .cp-depot-t{flex:1 1 180px}
+  .cp-passe:not(.complet) .cp-depot em{width:100%;justify-content:center}
   .cp-salle{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px}
   .cp-salle .cp-bilan{padding:20px 16px 16px;min-height:0}
   .cp-salle .cp-bilan>.cp-s-mot{font-size:72px;top:auto;bottom:-6px;transform:none}
@@ -13427,28 +13501,7 @@ html.v2 #cpa#cpa .cpa-rond:active{transform:scale(.92)}
   transition:opacity .25s,transform .35s cubic-bezier(.34,1.36,.64,1)}
 #cpa-toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ─── La page : avis, bienvenue, lots du journal ─── */
-.cp-avis{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:18px;
-  font-size:13.5px;color:rgba(235,235,245,.72);background-color:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085));
-  transition:background-color .2s}
-.cp-avis:hover{background-color:rgba(255,255,255,.05)}
-html.v2 :is(#cp-g,#cp-m) .cp-avis{background-color:var(--lg-teinte,rgba(20,20,22,.6))!important;border-color:var(--lg-filet,rgba(255,255,255,.085))!important}
-html.v2 :is(#cp-g,#cp-m) .cp-avis b{color:#fff!important}
-.cp-avis>span:nth-child(2){flex:1}
-.cp-avis em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:600;color:rgba(235,235,245,.6)}
-.cp-avis em>svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html.v2 :is(#cp-g,#cp-m) .cp-avis-i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
-  color:#fff!important;background:#3A3A3C!important;box-shadow:none!important;border-color:transparent!important}
-.cp-avis-i>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.cp-bienvenue{border-radius:22px;padding:18px 22px;margin:0 0 18px;display:grid;gap:4px;font-size:13.5px;color:rgba(235,235,245,.6);
-  background-color:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085))}
-.cp-bienvenue>b{color:#fff;font-size:17px}
-.cp-bv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
-.cp-bv-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;padding:14px;border-radius:16px;background:rgba(118,118,128,.12);border:0;transition:background .2s}
-.cp-bv-c:hover{background:rgba(118,118,128,.2)}
-html.v2 :is(#cp-g,#cp-m) .cp-bv-c .cp-tu-i{color:#fff!important;background:#3A3A3C!important;box-shadow:none!important}
-.cp-bv-c b{font-size:14px!important;color:#fff!important}
-.cp-bv-c>span:last-child{font-size:12.5px;color:rgba(235,235,245,.6)}
+/* ─── La page : les lots du journal ─── */
 .cp-tbl tr.cp-cache{display:none}
 .cp-tbl tr.cp-lot-h td{padding:8px 14px!important;background:rgba(118,118,128,.07)}
 .cp-tbl tr.cp-lot-h.ouvert td{background:rgba(118,118,128,.12)}
@@ -29974,9 +30027,6 @@ html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-sh
   <div class="nav-item" data-view="compta-global" onclick="switchView('compta-global')">
     <span class="nav-item-icon">▤</span> Comptabilité
   </div>
-  <div class="nav-item" data-view="compta-mensuel" onclick="switchView('compta-mensuel')">
-    <span class="nav-item-icon">▦</span> Mois par mois <span class="nav-badge" id="nav-month">—</span>
-  </div>
   <div class="nav-item" data-view="payout" onclick="switchView('payout')">
     <span class="nav-item-icon">◈</span> Coffre-fort <span class="nav-badge" id="nav-vault">0</span>
   </div>
@@ -40836,8 +40886,10 @@ function switchView(view){
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+view));
   // The two Trading entries share the dashboard view, so the active one is
   // decided by the phase rather than by the view alone.
+  // « Mois par mois » est une vue de la comptabilité (plus d'entrée à part dans le menu) : « Comptabilité » reste allumée.
+  const navVue=view==='compta-mensuel'?'compta-global':view;
   document.querySelectorAll('.nav-item').forEach(n=>{
-    const match=n.dataset.view===view&&(!n.dataset.phase||n.dataset.phase===phaseVue());
+    const match=n.dataset.view===navVue&&(!n.dataset.phase||n.dataset.phase===phaseVue());
     n.classList.toggle('active',match);
   });
   closeSidebar();
@@ -52249,7 +52301,7 @@ function jumpWeek(iso){
      ['Discipline','bouclier','risk'],['Calendrier','calendrier','calendar'],['Objectifs','drapeau','goals'],
      ['Statistiques','stats','stats'],['Empire','couronne','empire'],['Cycles','firme','sim'],['Comparateur','comparer','comparateur'],
      ['Communauté','commu','commu'],['Dictionnaire du trader','livre','dico'],['Mode Trading','ecran','_mt'],
-     ['Comptabilité','compta','compta-global'],['Mois par mois','mois','compta-mensuel'],
+     ['Comptabilité','compta','compta-global'],['Comptabilité, mois par mois','mois','compta-mensuel'],
      ['Coffre-fort des payouts','coffre','payout']].forEach(function(v){
       if(!document.getElementById('view-'+v[2])&&v[2].charAt(0)!=='_')return;
       add('Aller à',v[1],v[0],'',function(){
@@ -52291,7 +52343,7 @@ function jumpWeek(iso){
         (data.accounting?data.accounting.payouts:[]).forEach(function(r){if(r.date)m[r.date.slice(0,7)]=1});
         return m})())
     ).filter(function(v,i,a){return v&&a.indexOf(v)===i}).sort().reverse().forEach(function(k){
-      add('Mois','mois',libMois(k),'Mois par mois',function(){selectMonth(k);switchView('compta-mensuel')});
+      add('Mois','mois',libMois(k),'Comptabilité, mois par mois',function(){selectMonth(k);switchView('compta-mensuel')});
     });
     Object.keys((data.risk&&data.risk.days)||{}).sort().reverse().slice(0,40).forEach(function(k){
       const d=data.risk.days[k];
@@ -55771,7 +55823,7 @@ var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges
   fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Équation du risque','function'],trading:['Mode Trading','desktopcomputer'],
   risk:['Discipline','checkmark_shield'],riskday:['Discipline (un jour)','checkmark_shield'],stats:['Statistiques','chart_bar'],calendar:['Calendrier','calendar'],
   goals:['Objectifs','flag'],empire:['Empire','building_columns'],monde:['L’empire en 3D','globe'],'compta-global':['Comptabilité','money_dollar_circle'],
-  'compta-mensuel':['Mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],
+  'compta-mensuel':['Comptabilité, mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],
   dico:['Dictionnaire','book'],commu:['Communauté','person_2'],macro:['Macroéconomie','globe'],profil:['Mon profil','person_crop_circle'],seance:['Saisir ma séance','square_pencil'],
   ajout:['Centre d’ajout (comptabilité)','plus_circle'],bilan:['Bilan pour le comptable','doc_on_doc'],visite:['Visite guidée','compass'],certificat:['Certificats','rosette']};
 var ADM_APP={ordi:'Ordinateur',tel:'Téléphone',tab:'Tablette'};
@@ -56643,10 +56695,11 @@ var CP={
     if(s.gper)CP.g.per=String(s.gper);
     if(s.gong==='pay')CP.g.ong='pay';
     if(s.mong==='pay')CP.m.ong='pay';
+    if(typeof s.passeN==='number')CP.passeN=s.passeN;
   }catch(_){}
 })();
 function cpSauver(){
-  try{localStorage.setItem('jd-cpta',JSON.stringify({gper:CP.g.per,gong:CP.g.ong,mong:CP.m.ong}))}catch(_){}
+  try{localStorage.setItem('jd-cpta',JSON.stringify({gper:CP.g.per,gong:CP.g.ong,mong:CP.m.ong,passeN:CP.passeN}))}catch(_){}
 }
 
 /* Les montants de la page : sans centimes au-delà de 100 $. */
@@ -56933,30 +56986,35 @@ function cptaVue(kind){
   var anime=!!window.cpEntree||avant!==cle, dir=kind==='m'&&avant&&avant!==cle?(cle>avant?1:-1):0; window.cpEntree=0; CP._cle[kind]=cle;
 
   // ── En-tête : titre, période, ajouts.
-  var titre, sous, choix='';
+  var titre='Comptabilité', sous, choix='';
   if(kind==='m'){
-    titre=monthLabel(currentMonth);
-    sous=cpPlur(L.exp.length,'dépense')+' · '+cpPlur(L.pay.length,'payout');
+    sous=monthLabel(currentMonth)+' · '+cpPlur(L.exp.length,'dépense')+' · '+cpPlur(L.pay.length,'payout');
     choix='<div class="cp-nav" role="group" aria-label="Mois">'
       +'<button type="button" class="cp-rond" onclick="cpMois(-1)" aria-label="Mois précédent" data-tip="Mois précédent">'+cpIco('g')+'</button>'
-      +'<button type="button" class="cp-auj'+(currentMonth===todayISO().slice(0,7)?' on':'')+'" onclick="selectMonth(todayISO().slice(0,7))">Ce mois-ci</button>'
-      +'<button type="button" class="cp-rond" onclick="cpMois(1)" aria-label="Mois suivant" data-tip="Mois suivant">'+cpIco('d')+'</button></div>';
+      +'<span class="cp-mois-l" aria-live="polite">'+esc(monthLabel(currentMonth))+'</span>'
+      +'<button type="button" class="cp-rond" onclick="cpMois(1)" aria-label="Mois suivant" data-tip="Mois suivant">'+cpIco('d')+'</button>'
+      +'<button type="button" class="cp-auj'+(currentMonth===todayISO().slice(0,7)?' on':'')+'" onclick="selectMonth(todayISO().slice(0,7))">Ce mois-ci</button></div>';
   }else{
     var ans=[...new Set(a.expenses.concat(a.payouts).map(function(r){return String(r.date||'').slice(0,4)}).filter(function(x){return /^\d{4}$/.test(x)}))].sort().reverse();
     if(st.per!=='tout'&&st.per!=='12'&&ans.indexOf(st.per)<0)st.per='tout';
     var opts=[['tout','Tout'],['12','12 mois']].concat(ans.map(function(y){return [y,y]}));
-    titre='Vue globale';
     sous=st.per==='tout'?'Toutes périodes':st.per==='12'?'Les 12 derniers mois':'Année '+st.per;
     choix='<div class="cp-rail" role="group" aria-label="Période">'+opts.map(function(o){
       return '<button type="button" class="'+(st.per===o[0]?'on':'')+'" aria-pressed="'+(st.per===o[0])+'" onclick="cpPeriode(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>';
   }
-  var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Comptabilité</div>'
+  // « Mois par mois » n'a plus d'entrée à part dans le menu (choix de l'utilisateur, 16 octobre 2026) : c'est une vue de la
+  // comptabilité, choisie dans la barre sous le titre (le sélecteur segmenté d'Apple), à côté de la période ou du mois.
+  var vue='<div class="cp-vue" role="radiogroup" aria-label="Vue de la comptabilité" onkeydown="cpVueTouche(event,\''+kind+'\')">'
+    +'<button type="button" role="radio" aria-checked="'+(kind==='g')+'" tabindex="'+(kind==='g'?0:-1)+'" class="'+(kind==='g'?'on':'')+'" onclick="cpVue(\'g\')">'+cpSf('square_grid_2x2','cp-vue-i')+'Vue d’ensemble</button>'
+    +'<button type="button" role="radio" aria-checked="'+(kind==='m')+'" tabindex="'+(kind==='m'?0:-1)+'" class="'+(kind==='m'?'on':'')+'" onclick="cpVue(\'m\')">'+cpSf('calendar','cp-vue-i')+'Mois par mois</button></div>';
+  var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Mon argent</div>'
     +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
-    +'<div class="cp-tete-a">'+choix
+    +'<div class="cp-tete-a">'
     +'<button type="button" class="cp-btn" onclick="cpbOuvrir()" data-tip="Un document propre, en $ et en €, à donner à ton comptable">'+cpIco('doc')+'Bilan</button>'
-    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\',CP[\''+kind+'\'].ong===\'pay\'?\'pay\':\'dep\')" data-tip="PDF, photos, mails ou tableau Excel">'+cpIco('csv')+'Importer</button>'
+    +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'factures\',\''+kind+'\',CP[\''+kind+'\'].ong===\'pay\'?\'pay\':\'dep\')" data-tip="Une capture de ton historique de commandes, des factures, un relevé de banque ou un tableau">'+cpIco('csv')+'Importer</button>'
     +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
-    +'<button type="button" class="cp-btn cp-or" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>';
+    +'<button type="button" class="cp-btn cp-or" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>'
+    +'<div class="cp-barre">'+vue+choix+'</div>';
 
   // ── Le rail des mois (vue mensuelle) : une colonne par mois, payouts en haut, dépenses en bas.
   var rail='';
@@ -57028,7 +57086,7 @@ function cptaVue(kind){
 
   // ── Le graphique.
   var gid=kind==='m'?'m-chart':'g-chart';
-  var graphe='<section class="chart-card cp-graphe"><div class="cp-st"><h2>'+(kind==='m'?'Jour par jour':'Mois par mois')+'</h2></div><div id="'+gid+'"></div></section>';
+  var graphe='<section class="chart-card cp-graphe"><div class="cp-st"><h2>'+(kind==='m'?'Jour par jour':'Mois après mois')+'</h2></div><div id="'+gid+'"></div></section>';
 
   // ── Les prop firms.
   var maxF=Math.max(1,...S.liste.map(function(f){return Math.max(f.payout,f.spent)}));
@@ -57060,8 +57118,13 @@ function cptaVue(kind){
     +'<div data-slot="corps"></div></section>';
 
   var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
-  var avis=(!vide&&sans)?'<button type="button" class="cp-avis" onclick="cpaOuvrir(\'comptes\',\''+kind+'\',\'dep\')"><span class="cp-avis-i">'+cpIco('plus')+'</span><span><b>'+cpPlur(sans,'compte')+' sans ligne d\'achat</b> — '+(sans>1?'ils manquent':'il manque')+' dans tes dépenses. Les ajouter en un clic, au prix du comparateur.</span><em>Voir'+cpIco('d')+'</em></button>':'';
-  host.innerHTML=tete+rail+(vide&&kind==='g'?cpBienvenue(sans):avis)+'<section class="cp-hero cp-salle '+ton+'" data-carre>'+bilan+tuiles+'</section>'+graphe+secF+journal;
+  // Les dépenses d'avant Minotor (retour d'un client, 16 octobre 2026 : il ne savait pas comment les rentrer) : le panneau
+  // entier sur une comptabilité vide, en plus court tant que des comptes n'ont pas leur ligne d'achat ou qu'il y a peu de
+  // dépenses (« Masquer » le range jusqu'à ce qu'un compte de plus manque).
+  var passe='';
+  if(vide&&kind==='g')passe=cpPasseHTML(kind,sans,true);
+  else if(kind==='g'&&(sans>0||a.expenses.length<5)&&!(CP.passeN!=null&&sans<=CP.passeN))passe=cpPasseHTML(kind,sans,false);
+  host.innerHTML=tete+rail+passe+'<section class="cp-hero cp-salle '+ton+'" data-carre>'+bilan+tuiles+'</section>'+journal+secF+graphe;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
   else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
@@ -57070,6 +57133,45 @@ function cptaVue(kind){
   cpLier(host);
   cpAnimer(host,anime,dir);
 }
+
+/* La vue de la comptabilité : Vue d'ensemble ou Mois par mois (les flèches du clavier passent de l'une à l'autre). */
+function cpVue(k){if(k==='m')switchView('compta-mensuel');else switchView('compta-global')}
+function cpVueTouche(e,k){
+  if(!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key))return;
+  e.preventDefault();
+  var n=(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='End')?'m':'g';
+  if(n===k)return;
+  cpVue(n);
+  setTimeout(function(){var b=document.querySelector('#cp-'+n+' .cp-vue [aria-checked=true]');if(b)try{b.focus({preventScroll:true})}catch(_){}},40);
+}
+/* « Ajoute tes dépenses passées » : déposer une capture de son historique de commandes (chaque achat devient une ligne,
+   outils/compta/ajout.js), ou les trois autres façons — ses comptes Minotor sans ligne d'achat, un tableau collé, une par
+   une —, et, sur une comptabilité vide, comment faire en trois temps. */
+function cpPasseHTML(kind,sans,complet){
+  var tu=function(o,sf,t,d,n){return '<button type="button" class="cp-pa-t" onclick="cpaOuvrir(\''+o+'\',\''+kind+'\',\'dep\')">'
+    +'<span class="cp-pa-ti">'+cpSf(sf)+'</span><span class="cp-pa-tt"><b>'+t+'</b><span>'+d+'</span></span>'+(n?'<em>'+n+'</em>':'')+cpIco('d')+'</button>'};
+  return '<section class="cp-passe'+(complet?' complet':'')+'" aria-labelledby="cp-pa-t-'+kind+'">'
+    +'<div class="cp-pa-h"><span class="cp-pa-i">'+cpSf('tray_arrow_down')+'</span><div class="cp-pa-ht"><h2 id="cp-pa-t-'+kind+'">'+(complet?'Ajoute tes dépenses passées':'Il te manque des dépenses passées ?')+'</h2>'
+      +'<p>'+(complet?'Tout ce que tu as déjà payé à tes prop firms, sans tout saisir à la main.':'Une capture de ton historique de commandes suffit : chaque achat devient une ligne.')+'</p></div>'
+      +(complet?'':'<button type="button" class="cp-pa-x" onclick="cpPasseMasquer('+sans+')" aria-label="Masquer ce panneau" data-tip="Masquer">'+cpSf('xmark')+'</button>')+'</div>'
+    +'<label class="cp-depot"><input type="file" multiple accept="application/pdf,image/*,.txt,.eml" hidden onchange="cpPasseFichiers(\''+kind+'\',this.files);this.value=\'\'"/>'
+      +'<span class="cp-depot-i">'+cpSf('photo')+'</span><span class="cp-depot-t"><b>Dépose une capture de ton historique de commandes</b>'
+      +'<span>ou une facture, un PDF, un relevé de banque : tu relis les lignes trouvées, puis tu enregistres</span></span><em class="cp-btn sm">Choisir un fichier</em></label>'
+    +'<div class="cp-pa-l">'
+      +(sans?tu('comptes','creditcard','Depuis tes comptes Minotor',cpPlur(sans,'compte')+' sans ligne d’achat, au prix du comparateur',String(sans)):'')
+      +tu('coller','rectangle_grid_1x2','Colle un tableau','Excel, Google Sheets, Notion ou un CSV')
+      +tu('rapide','bolt','Une par une','5 × Apex 50K le même jour ? Une seule saisie')
+    +'</div>'
+    +(complet?'<ol class="cp-pa-c"><li><b>1</b><span>Ouvre ton historique d’achats chez ta prop firm (Orders, Billing, Invoices), ou ton relevé de banque</span></li>'
+      +'<li><b>2</b><span>Fais une capture d’écran : dix achats d’un coup, c’est très bien</span></li><li><b>3</b><span>Dépose-la ici : tu relis les lignes, puis tu enregistres</span></li></ol>':'')
+    +'</section>';
+}
+function cpPasseFichiers(kind,files){
+  var L=Array.prototype.slice.call(files||[]);if(!L.length)return;
+  cpaOuvrir('factures',kind,'dep');
+  setTimeout(function(){if(typeof cpaFichiers==='function')cpaFichiers(L)},60);
+}
+function cpPasseMasquer(n){CP.passeN=n;cpSauver();cpRendre(typeof currentView!=='undefined'&&currentView==='compta-mensuel'?'m':'g')}
 
 /* L'arrivée : le pupitre se pose, la courbe se trace, les barres poussent, les chiffres comptent, les firmes
    et le journal arrivent en cascade ; changer de mois tourne la page. Rien en mouvement réduit. */
@@ -57149,17 +57251,6 @@ function cpLier(host){
     });
   }
   // Plus de halo qui suit la souris ni de carte qui s'incline (choix de l'utilisateur : le style d'Apple).
-}
-
-function cpBienvenue(sans){
-  var b=function(o,ico,t,d){return '<button type="button" class="cp-bv-c" onclick="cpaOuvrir(\''+o+'\',\'g\',\'dep\')"><span class="cp-tu-i">'+cpIco(ico)+'</span><b>'+t+'</b><span>'+d+'</span></button>'};
-  return '<div class="cp-bienvenue"><b>Ta comptabilité démarre ici.</b><span>Tu arrives en cours d\'année ? Pas besoin de tout saisir ligne par ligne.</span>'
-    +'<div class="cp-bv">'
-    +(sans?b('comptes','plus','Depuis mes comptes',cpPlur(sans,'compte')+' déjà créé'+(sans>1?'s':'')+', au prix du comparateur'):'')
-    +b('factures','csv','Mes factures','Dépose tes PDF, photos ou mails : ils sont lus pour toi')
-    +b('coller','in','Mon tableau','Colle tes lignes d\'Excel, Sheets ou Notion')
-    +b('rapide','plus','Saisie rapide','5 × Apex 50K le même jour ? Une seule saisie')
-    +'</div></div>';
 }
 
 /* Les lignes qui se regroupent dans le journal : un lot, ou des achats
@@ -57282,7 +57373,26 @@ function cpJournal(kind){
   var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+(o.unites||liste.length)+'</span>'
       +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',25)">Afficher '+Math.min(25,reste)+' de plus</button>'
       +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',0)">Tout afficher</button></div>':'';
-  host.querySelector('[data-slot=corps]').innerHTML='<div class="ledger-scroll"><table class="tbl cp-tbl '+st.ong+'" id="'+id+'">'+tbl+'</table></div>'+pied;
+  // Rien à montrer : le message et ce qu'on peut faire, sous la largeur de l'écran (dans le tableau, centré sur toutes ses
+  // colonnes, il se coupait au téléphone) ; le tableau reste dans la page, caché, avec ses en-têtes.
+  var videH='';
+  if(!liste.length){
+    var vb=function(on,t){return '<button type="button" class="cp-btn sm" onclick="'+on+'">'+t+'</button>'};
+    videH='<div class="cp-j-vide" role="status"><span class="cp-j-vide-i">'+cpSf(filtreOn?'search':st.ong==='pay'?'arrow_down_circle':'tray')+'</span>'
+      +'<b>'+(filtreOn?'Aucune ligne ne correspond':st.ong==='pay'?'Aucun payout sur cette période':'Aucune dépense sur cette période')+'</b>'
+      +'<span>'+(filtreOn?'Change ta recherche, ou retire le filtre de la firme.':st.ong==='pay'?'Note ce que tes prop firms t’ont versé : le reçu, et le demandé si tu le connais.':'Ajoute une dépense à la main, ou dépose une capture de ton historique de commandes.')+'</span>'
+      +'<div class="cp-j-vide-a">'+(filtreOn
+        ?(q?vb("cpEffacerQ('"+kind+"')",'Effacer la recherche'):'')+(st.firme?vb("cpFirme('"+kind+"','')",'Retirer le filtre'):'')
+        :st.ong==='pay'?vb("cpaOuvrir('rapide','"+kind+"','pay')",cpIco('plus')+'Payout')+vb("cpaOuvrir('factures','"+kind+"','pay')",cpIco('csv')+'Importer')
+        :vb("cpaOuvrir('rapide','"+kind+"','dep')",cpIco('plus')+'Dépense')+vb("cpaOuvrir('factures','"+kind+"','dep')",cpIco('csv')+'Importer une capture'))
+      +'</div></div>';
+  }
+  host.querySelector('[data-slot=corps]').innerHTML='<div class="ledger-scroll'+(videH?' cp-j-cache':'')+'"><table class="tbl cp-tbl '+st.ong+'" id="'+id+'">'+tbl+'</table></div>'+videH+pied;
+}
+function cpEffacerQ(kind){
+  CP[kind].q='';CP[kind].n=25;
+  var i=document.querySelector('#cp-j-'+kind+' .cp-q input');if(i){i.value='';try{i.focus({preventScroll:true})}catch(_){}}
+  cpJournal(kind);
 }
 
 /* ─── Les gestes ─── */
@@ -57484,6 +57594,9 @@ function cpaRendre(){
         +cpaIco(t[2])+'<span>'+t[1]+'</span>'+(t[0]==='comptes'&&sans?'<em>'+sans+'</em>':'')+'</button>'}).join('')+'</nav>'
     +'<div class="cpa-corps"><section class="cpa-g" data-slot="g"></section><aside class="cpa-lot" data-slot="lot"></aside></div></div>';
   cpaGauche(); cpaLot();
+  // Au téléphone, les onglets défilent : celui qui est ouvert vient en vue (sinon « Coller un tableau » restait coupé au bord).
+  var nav=ov.querySelector('.cpa-tabs'), on=nav&&nav.querySelector('.on');
+  if(on&&nav.scrollWidth>nav.clientWidth+1){var rn=nav.getBoundingClientRect(), ro=on.getBoundingClientRect();nav.scrollLeft+=(ro.left-rn.left)-(nav.clientWidth-ro.width)/2}
 }
 function cpaOnglet(o){CPA.ong=o;cpaRendre()}
 function cpaMode(m){CPA.mode=m;CPA.coller.kind=m;if(m==='pay'&&CPA.ong==='comptes')CPA.ong='rapide';cpaRendre()}
@@ -57966,14 +58079,11 @@ function cpaFacturesHTML(){
     +'<label class="cpa-champ"><span>Colle le texte d\'un mail de confirmation ou d\'une facture</span>'
       +'<textarea id="cpa-mail" rows="5" placeholder="'+(CPA.mode==='pay'?'Your payout of $1,000.00 from Apex Trader Funding has been sent… Oct 3, 2026':'Receipt from Topstep… Amount paid $49.00… Date paid Oct 3, 2026')+'"></textarea></label>'
     +'<div class="cpa-act"><button type="button" class="cp-btn" onclick="cpaLireMail()">'+cpaIco('doc')+'Lire le texte</button></div>'
-    +(CPA.lus.length?'<ul class="cpa-lus">'+CPA.lus.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
-      +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmes().map(function(x){
-        return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
-      +'</li>'}).join('')+'</ul>':'')
+    +cpaLusHTML(CPA.lus.filter(function(l){return !l.tab}))
     +'<p class="cpa-aide">La lecture se fait dans ton navigateur : tes factures ne quittent pas ton appareil. Vérifie chaque ligne du lot avant d\'enregistrer — les factures lues sont aussi rangées dans le coffre-fort.</p>'
     +'</div>';
 }
-function cpaLu(nom,etat,txt,o){CPA.lus.unshift(Object.assign({nom:nom,etat:etat,txt:txt},o||{}));if(CPA.ong==='factures')cpaGauche()}
+function cpaLu(nom,etat,txt,o){CPA.lus.unshift(Object.assign({nom:nom,etat:etat,txt:txt},o||{}));if(CPA.ong==='factures'||CPA.ong==='coller')cpaGauche()}
 function cpaLireMail(){
   var t=document.getElementById('cpa-mail');
   var v=t?t.value:'';
@@ -58008,20 +58118,21 @@ function cpaPousserLecture(r,nom,fichier,err,o){
     pu:r.montant?(r.montant/(r.qte||1)):0,type:r.type||'achat',compte:'',note:r.devise==='EUR'?'payé '+r.brutDevise:'',ref:r.ref||'',source:o.source||nom,fichier:fichier||null,
     lect:o.lect||'',multi:!!o.lect,manque:err||(manque.length?'À compléter : '+manque.join(', '):'')});
   if(manque.length===3&&!err)g.garde=false;
-  if(!o.silence)cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'),{lect:g.id,sansF:r.firme?0:1});
+  if(!o.silence)cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'),{lect:g.id,sansF:r.firme?0:1,tab:!!o.tab});
   return g;
 }
 /* Ce qu'un fichier a donné : une facture (une ligne), ou un historique (une ligne par achat, dans l'ordre du document :
    la première en haut du lot ; le fichier ne rejoint le coffre-fort qu'une fois). */
-function cpaPousserTout(R,nom,fichier){
-  if(!R.historique){cpaPousserLecture(R[0]||{},nom,fichier);return}
+function cpaPousserTout(R,nom,fichier,o){
+  o=o||{};
+  if(!R.historique){cpaPousserLecture(R[0]||{},nom,fichier,null,{tab:o.tab});return}
   var lect=uid(), n=R.length, sansF=0, tot=0, ec=R.ecartees||[];
   for(var i=n-1;i>=0;i--){var g=cpaPousserLecture(R[i],nom,i===0?fichier:null,null,{lect:lect,source:nom+' · '+(i+1)+'/'+n,silence:true});if(!g.firme)sansF++;tot+=g.pu*g.qte}
   var mots={};ec.forEach(function(e){mots[e.pourquoi]=(mots[e.pourquoi]||0)+1});
   var ecTxt=Object.keys(mots).map(function(k){return mots[k]+' '+k+(mots[k]>1&&!/^(pas|un )/.test(k)?'s':'')}).join(', ');
   var quoi=CPA.mode==='pay'?['payout lu','payouts lus']:['achat lu','achats lus'];
   cpaLu(nom,n&&!sansF?'ok':'ko',(n?n+' '+(n>1?quoi[1]:quoi[0])+' · '+cpM(tot):'Aucun '+(CPA.mode==='pay'?'payout':'achat de prop firm')+' trouvé')
-    +(ec.length?' · '+ec.length+' écartée'+(ec.length>1?'s':'')+' ('+ecTxt+')':'')+(sansF?' · choisis la prop firm':''),{lect:lect,sansF:sansF,n:n});
+    +(ec.length?' · '+ec.length+' écartée'+(ec.length>1?'s':'')+' ('+ecTxt+')':'')+(sansF?' · choisis la prop firm':''),{lect:lect,sansF:sansF,n:n,tab:!!o.tab});
   if(n>1)cpaToast(n+' '+(n>1?quoi[1]:quoi[0])+' dans '+nom);
 }
 /* Les lignes d'un fichier sans prop firm (son logo ne se lit pas) : un clic la donne à toutes. */
@@ -58258,6 +58369,22 @@ function cpaHistorique(texte,mode){
   var dateSeule=function(j){var y=L[j];return !!y&&!pris[j]&&y.d.length>0&&!mt(y).length};
   var nAp=seuls.filter(function(k){return dateSeule(k+1)}).length, nAv=seuls.filter(function(k){return dateSeule(k-1)}).length, dec=nAp>=nAv?1:-1;
   if(Math.max(nAp,nAv)>=2)seuls.forEach(function(k){var j=k+dec;if(!pris[k]&&dateSeule(j)){pris[k]=pris[j]=1;recs.push({k:Math.min(k,j),lignes:[Math.min(k,j),Math.max(k,j)],kd:j,km:k})}});
+  // 3. une fiche par achat, chaque champ sur sa ligne (une page copiée telle quelle, dont le tableau est fait de blocs ; une
+  //    carte d'appli) : la date, le produit, le montant, le statut. Une fiche commence à une date seule (ou au n° de commande
+  //    juste avant) et va jusqu'à la suivante ; son montant est le premier qui n'est pas un total.
+  if(recs.length<2){
+    var num=function(j){var y=L[j];return !!y&&!y.d.length&&!mt(y).length&&/#\s?\d|\b(order|commande|invoice|facture)\b/.test(y.T)};
+    var deb=[];L.forEach(function(x,k){if(x.d.length&&!mt(x).length)deb.push(k)});
+    var blocs=[];
+    deb.forEach(function(k,i){
+      var a=num(k-1)&&(i===0||deb[i-1]<k-1)?k-1:k, b=i+1<deb.length?(num(deb[i+1]-1)&&deb[i+1]-1>k?deb[i+1]-1:deb[i+1]):L.length;
+      var km=-1;for(var j=k+1;j<b;j++){if(mt(L[j]).length&&!somm(L[j])){km=j;break}}
+      if(km<0)return;
+      var lg=[];for(var z=a;z<b;z++)lg.push(z);
+      blocs.push({k:a,lignes:lg,kd:k,km:km});
+    });
+    if(blocs.length>=2)recs=blocs;
+  }
   if(recs.length<2)return null;
   recs.sort(function(a,b){return a.k-b.k});
   var doc=cpaFirmeTexte(t), out=[], ecartees=[], firmes={};
@@ -58300,66 +58427,156 @@ function cpaAnalyserTout(texte,mode){
 
 /* ─── Coller un tableau ─── */
 function cpaCollerHTML(){
-  var k=CPA.coller.kind;
+  var k=CPA.coller.kind, lus=CPA.lus.filter(function(l){return l.tab});
   return '<div class="cpa-coller">'
     +'<div class="cpa-seg"><button type="button" class="'+(k==='dep'?'on':'')+'" onclick="CPA.coller.kind=\'dep\';cpaGauche()">Ce sont des dépenses</button><button type="button" class="'+(k==='pay'?'on':'')+'" onclick="CPA.coller.kind=\'pay\';cpaGauche()">Ce sont des payouts</button></div>'
-    +'<label class="cpa-champ"><span>Colle les lignes copiées d\'Excel, Google Sheets, Notion… (une ligne = '+(k==='pay'?'un payout':'un achat')+')</span>'
-    +'<textarea id="cpa-tab" rows="10" spellcheck="false" placeholder="Date\tProp firm\tCompte\tPrix\n03/01/2026\tApex\t50K #1\t$35\n03/01/2026\tTopstep\t\t49"></textarea></label>'
+    +'<label class="cpa-champ"><span>Colle les lignes copiées d\'Excel, Google Sheets, Notion, ou ta page d’historique de commandes (une ligne = '+(k==='pay'?'un payout':'un achat')+')</span>'
+    +'<textarea id="cpa-tab" rows="10" spellcheck="false" placeholder="Date\tProp firm\tProduit\tPrix\tStatut\n03/01/2026\tApex\t50K Evaluation\t$35\tPayé\n03/01/2026\tTopstep\t50K Combine\t49\tPayé"></textarea></label>'
     +'<div class="cpa-act"><label class="cp-btn sm"><input type="file" accept=".csv,.tsv,.txt,text/csv" hidden onchange="cpaCsvFichier(this.files[0]);this.value=\'\'"/>'+cpaIco('up')+'Ouvrir un CSV</label>'
     +'<button type="button" class="cp-btn cp-or" onclick="cpaLireTableau()">'+cpaIco('grille')+'Lire le tableau</button></div>'
-    +'<p class="cpa-aide">Les colonnes sont reconnues toutes seules : date, prop firm, compte, prix ou montant, quantité, note. L\'export CSV du journal se relit tel quel.</p>'
+    +cpaLusHTML(lus)
+    +'<p class="cpa-aide">Les colonnes sont reconnues toutes seules : date, prop firm, produit, compte, prix ou montant, quantité, statut, note. Ce qui n’a pas été payé (échoué, annulé, remboursé) est écarté. Une page copiée telle quelle, sans colonnes, se lit comme un historique. L\'export CSV du journal se relit tel quel.</p>'
     +'</div>';
+}
+/* Ce qui a été lu (un fichier, un texte, un tableau) et, pour des lignes sans prop firm, son choix d'un clic. */
+function cpaLusHTML(L){
+  return L.length?'<ul class="cpa-lus">'+L.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
+    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmes().map(function(x){
+      return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
+    +'</li>'}).join('')+'</ul>':'';
 }
 function cpaCsvFichier(f){if(!f)return;f.text().then(function(t){var a=document.getElementById('cpa-tab');if(a)a.value=t;cpaLireTableau()})}
 function cpaLireTableau(){
-  var a=document.getElementById('cpa-tab'), txt=a?a.value:'';
-  var R=cpaTableau(txt,CPA.coller.kind);
-  if(!R.lignes.length){cpaToast('Aucune ligne reconnue');return}
-  R.lignes.slice().reverse().forEach(function(g){cpaPousser(g)});
+  var a=document.getElementById('cpa-tab'), txt=a?a.value:'', kind=CPA.coller.kind;
+  if(!String(txt).trim()){cpaToast('Colle d\'abord les lignes de ton tableau');return}
+  var R=cpaTableau(txt,kind);
+  if(R.texte){
+    // Pas de colonnes : la lecture d'un historique (ou d'une facture), comme une capture.
+    var m=CPA.mode;CPA.mode=kind;
+    try{cpaPousserTout(cpaAnalyserTout(txt,kind),'Texte collé',null,{tab:true})}finally{CPA.mode=m}
+    if(a)a.value='';cpaGauche();return;
+  }
+  if(!R.lignes.length&&!R.ecartees.length){cpaToast('Aucune ligne reconnue');return}
+  var lect=uid(), sansF=0, tot=0;
+  R.lignes.slice().reverse().forEach(function(g){g.lect=lect;g.multi=true;var x=cpaPousser(g);if(!x.firme)sansF++;tot+=x.pu*x.qte});
+  var n=R.lignes.length, mots={};R.ecartees.forEach(function(e){mots[e.pourquoi]=(mots[e.pourquoi]||0)+1});
+  var ec=Object.keys(mots).map(function(k){return mots[k]+' '+k+(mots[k]>1&&!/^(pas|un |en )/.test(k)?'s':'')}).join(', ');
+  var quoi=kind==='pay'?['payout lu','payouts lus']:['achat lu','achats lus'];
+  CPA.lus.unshift({nom:'Tableau collé',etat:n&&!sansF?'ok':'ko',tab:true,lect:lect,sansF:sansF,n:sansF,
+    txt:(n?n+' '+(n>1?quoi[1]:quoi[0])+' · '+cpM(tot):'Aucune ligne à ajouter')+(R.ecartees.length?' · '+R.ecartees.length+' écartée'+(R.ecartees.length>1?'s':'')+' ('+ec+')':'')
+      +(R.ignorees?' · '+cpPlur(R.ignorees,'ligne ignorée','lignes ignorées'):'')+(sansF?' · choisis la prop firm':'')});
   if(a)a.value='';
-  cpaToast(cpPlur(R.lignes.length,'ligne lue','lignes lues')+(R.ignorees?' · '+cpPlur(R.ignorees,'ignorée','ignorées'):''));
+  cpaGauche();
+  cpaToast(cpPlur(n,'ligne lue','lignes lues')+(R.ecartees.length?' · '+R.ecartees.length+' écartée'+(R.ecartees.length>1?'s':''):''));
 }
 function cpaCellules(l,sep){
+  if(sep==='|'){var c=l.trim().replace(/^\||\|$/g,'');return c.split('|')}
   if(sep!==',')return l.split(sep);
   var out=[],c='',q=false;
   for(var i=0;i<l.length;i++){var ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===','&&!q){out.push(c);c=''}else c+=ch}
   out.push(c);return out;
 }
+/* Un tableau collé (Excel, Google Sheets, Notion, un CSV, un tableau en Markdown) : une ligne par achat (retour d'un client,
+   16 octobre 2026 : il ne savait pas comment rentrer ses dépenses d'avant). Les colonnes se reconnaissent à leur en-tête —
+   chacune à une seule clé, la première qui va : « Date paid » est une date, pas un montant ; « Nombre » une quantité, pas un
+   compte ; « Sous-total » ou « TVA » ne sont jamais le prix —, sinon à leur contenu. Une colonne Statut écarte ce qui n'a pas
+   été payé (échoué, annulé, remboursé) ; une colonne Produit (« 50K Evaluation ») donne le libellé, la taille et le type ; un
+   montant en euros passe au taux de Minotor ; la prop firm qui manque se lit dans la ligne, sinon se choisit d'un clic pour
+   toutes. Un texte sans colonnes (une page copiée telle quelle) n'est pas un tableau : {texte:true} (cpaAnalyserTout). */
+var CPA_TAB_COLS=[
+  ['_',/sub-?total|sous-?total|^tax|\btva\b|\bvat\b|discount|remise|coupon|reduction/],
+  ['statut',/^(statut|status|etat|state)\b|statut du paiement|payment status/],
+  ['ref',/^(n°|no\.?|num(ero)?|#|id|ref(erence)?)$|(order|invoice|commande|facture|transaction)\s*(id|number|n°|no\.?|#|num(ero)?)|^ref\b|reference/],
+  ['date',/^date|\bdate\b|^jour|^le$|paid (at|on)|paye le|achete le|commande le|purchased|created/],
+  ['firme',/prop ?firm|^firm|firme|societe|broker|vendor|fournisseur|merchant|marchand|beneficiaire|payee/],
+  ['produit',/produit|product|^plan\b|item|article|offre|offer|evaluation|challenge|forfait|designation|description|libelle/],
+  ['taille',/taille|\bsize\b|capital|starting balance|balance initiale/],
+  ['compte',/compte|account|^nom( |$)|login|identifiant|username/],
+  ['brut',/demande|brut|requested|gross/],
+  ['prix',/prix|price|montant|amount|cout|cost|total|recu|\bnet\b|paid|paye|debit|charge|\$|€|usd|eur/],
+  ['qte',/qte|quantite|qty|quantity|nombre|^nb\b|units?$/],
+  ['note',/note|comment|remarque|memo|detail|description|libelle/],
+  ['type',/^type|categorie|category|nature/]
+];
+var CPA_STATUTS=/^(paid|payee?s?|paye|completed?|complete|succeeded|success|reussie?|validee?|approved|settled|failed|refunded|cancel+ed|annulee?|remboursee?|echouee?|declined|pending|en attente|void(ed)?|unpaid|impayee?)$/;
 function cpaTableau(txt,kind){
-  var L=String(txt||'').replace(/^﻿/,'').split(/\r?\n/).filter(function(l){return l.trim()});
-  if(!L.length)return {lignes:[],ignorees:0};
-  var sep=L[0].indexOf('\t')>=0?'\t':(L[0].split(';').length>L[0].split(',').length?';':',');
-  var rows=L.map(function(l){return cpaCellules(l,sep).map(function(c){return c.trim().replace(/^"|"$/g,'')})});
-  var H=rows[0].map(function(h){return cpaSansAccent(h).toLowerCase()});
+  var L=String(txt||'').replace(/^﻿/,'').split(/\r?\n/).filter(function(l){return l.trim()&&!/^[\s|:+-]+$/.test(l)});
+  var vide={lignes:[],ignorees:0,ecartees:[]};
+  if(!L.length)return vide;
+  var nb=function(l,c){return l.split(c).length-1};
+  var sep=L[0].indexOf('\t')>=0?'\t':/^\s*\|.*\|\s*$/.test(L[0])?'|':nb(L[0],';')>nb(L[0],',')?';':nb(L[0],',')?',':null;
+  var rows=sep?L.map(function(l){return cpaCellules(l,sep).map(function(c){return c.trim().replace(/^"|"$/g,'').trim()})}):[];
+  // Un tableau : au moins deux colonnes (trois pour une virgule, qui est aussi celle des dates et des montants en anglais),
+  // et le même nombre de cellules sur la plupart des lignes. Sinon, c'est un texte.
+  if(sep){
+    var n0=rows[0].length, memes=rows.filter(function(r){return r.length===n0}).length;
+    if(n0<(sep===','?3:2)||memes<Math.max(1,Math.ceil(rows.length*0.7)))sep=null;
+  }
+  if(!sep)return {texte:true,lignes:[],ignorees:0,ecartees:[]};
+  var a0=function(c){return cpaDates(c).length||cpaMontantsSignes(c).length};
+  var H=rows[0].map(function(h){return cpaSansAccent(h).toLowerCase().trim()});
   var col={}, entete=false;
-  var regles=[['date',/^date|jour/],['firme',/prop|firm|firme|societe|broker/],['compte',/compte|account|nom/],
-    ['brut',/demande|brut|requested|gross/],['prix',/prix|price|montant|amount|cout|cost|total|recu|net|paid|\$/],['qte',/qte|quantite|qty|quantity|nombre/],['note',/note|comment|description|libelle|detail/],['type',/^type|categorie/]];
-  H.forEach(function(h,i){regles.forEach(function(r){if(col[r[0]]==null&&r[1].test(h)){col[r[0]]=i;entete=true}})});
+  if(!rows[0].some(a0)){
+    H.forEach(function(h,i){
+      if(!h)return;
+      for(var j=0;j<CPA_TAB_COLS.length;j++){var r=CPA_TAB_COLS[j];
+        if(r[1].test(h)){if(r[0]==='_')break;if(col[r[0]]==null){col[r[0]]=i;entete=true;break}}}
+    });
+  }
   if(!entete){
-    // Sans en-tête : on devine chaque colonne à son contenu.
-    var ex=rows[0];
+    // Sans en-tête : chaque colonne se devine à son contenu (la première ligne qui en a le plus).
+    var ex=rows.slice(0,6).sort(function(x,y){return y.filter(Boolean).length-x.filter(Boolean).length})[0];
     ex.forEach(function(c,i){
+      var C=cpaSansAccent(c).toLowerCase();
       if(col.date==null&&cpaDates(c).length)col.date=i;
-      else if(col.prix==null&&/\d/.test(c)&&(cpaMontants(c).length||/^-?\d+([.,]\d{1,2})?$/.test(c.replace(/\s/g,''))))col.prix=i;
+      else if(col.statut==null&&CPA_STATUTS.test(C))col.statut=i;
+      else if(col.prix==null&&/\d/.test(c)&&(cpaMontantsSignes(c).length||/^-?\d+([.,]\d{1,2})?$/.test(c.replace(/\s/g,''))))col.prix=i;
       else if(col.firme==null&&cpaFirmeDe(c))col.firme=i;
+      else if(col.produit==null&&/\b\d{2,3}\s?k\b|evaluation|challenge|combine|reset|activation|subscription|abonnement/.test(C))col.produit=i;
       else if(col.compte==null&&c)col.compte=i;
       else if(col.note==null&&c)col.note=i;
     });
   }
-  var corps=entete?rows.slice(1):rows, out=[], ign=0;
+  var corps=entete?rows.slice(1):rows, out=[], ign=0, ecartees=[];
+  // L'ordre des dates d'un tableau : jour / mois, sauf si la colonne le contredit (un « 13 » en second) ou que le tableau
+  // est en anglais.
+  var ang=false;
+  if(col.date!=null){
+    var cs=corps.map(function(r){return String(r[col.date]||'')}), m1=false, m2=false;
+    cs.forEach(function(c){var m=c.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);if(m){if(+m[1]>12)m1=true;if(+m[2]>12)m2=true}});
+    var hT=H.join(' ');
+    ang=m2&&!m1?true:m1?false:(/\b(amount|price|paid|status|order|product|item|account|date paid)\b/.test(hT)&&!/\b(prix|montant|compte|firme|statut|produit|quantite|commande|paye)\b/.test(hT));
+  }
   corps.forEach(function(r){
     var v=function(k){return col[k]!=null?String(r[col[k]]||'').trim():''};
-    var d=cpaDates(v('date')), m=v('prix');
-    var px=cpaMontants(m).length?cpaMontants(m)[0]:{v:cpaNombre(m),dev:'USD'};
-    var montant=px.dev==='EUR'?px.v*(typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345):px.v;
+    var tout=r.join(' '), T=cpaSansAccent(tout).toLowerCase();
+    if(!tout.trim())return;
+    var st=cpaSansAccent(v('statut')).toLowerCase();
+    var pp=CPA_PAS_PAYE.find(function(x){return x[0].test(st||T)});
+    if(pp){ecartees.push({t:tout,pourquoi:pp[1]});return}
+    if(st&&/^(pending|en attente)$/.test(st)){ecartees.push({t:tout,pourquoi:'en attente'});return}
+    var d=cpaDates(v('date'),ang), m=v('prix'), ms=cpaMontantsSignes(m);
+    var px=ms.length?ms[0]:{v:Math.abs(cpaNombre(m)),dev:/€|eur/i.test(m)?'EUR':'USD'};
+    var montant=Math.round((px.dev==='EUR'?px.v*cpaTaux():px.v)*100)/100;
     if(!(montant>0)&&!d.length){ign++;return}
-    var F=cpaFirmeDe(v('firme')), q=parseInt(v('qte'),10);
+    var q=parseInt(v('qte'),10); q=q>1&&q<100?q:1;
+    var F=cpaFirmeDe(v('firme'))||(v('firme')?cpaFirmeDe(cpaFirmeTexte(v('firme'))):null)||cpaFirmeDe(cpaFirmeTexte(tout));
+    var firme=F?F.nom:v('firme');
+    var prod=v('produit'), P=cpaSansAccent(prod+' '+v('type')+' '+v('note')).toLowerCase();
     var ty=cpaSansAccent(v('type')).toLowerCase();
-    out.push({kind:kind==='pay'||/payout|retrait/.test(ty)?'pay':'dep',date:d.length?d[0].iso:'',firme:F?F.nom:v('firme'),libelle:v('note')||((F?F.nom:v('firme'))+(v('compte')?' · '+v('compte'):'')),
-      qte:q>1&&q<100?q:1,pu:Math.round(montant/(q>1&&q<100?q:1)*100)/100,type:/reset/.test(ty)?'reset':/activ/.test(ty)?'activation':'achat',
-      compte:v('compte'),note:'',source:'Tableau collé',manque:!d.length?'À compléter : date':(!(montant>0)?'À compléter : montant':'')});
+    var tm=(prod+' '+v('taille')).match(/\b(25|50|75|100|150|200|250|300)\s?k\b/i)||(prod+' '+v('taille')).match(/\$?\s?(25|50|75|100|150|200|250|300)[,.\s]?000\b/);
+    var taille=tm?+tm[1]*1000:0;
+    var type=/reset|reinitialisation/.test(P)?'reset':/activation/.test(P)?'activation':/subscription|abonnement|monthly|mensuel|renewal|renouvellement|recurring/.test(P)?'abonnement':'achat';
+    var pay=kind==='pay'||/payout|retrait/.test(ty);
+    var lib=prod?((F&&cpaSansAccent(prod).toLowerCase().indexOf(cpaSansAccent(F.nom).toLowerCase())<0?F.nom+' ':'')+prod)
+      :[firme,taille?cpaK(taille):'',pay?'Payout':(type!=='achat'?CPA_TYPE_LIB[type]:''),v('compte')?'· '+v('compte'):''].filter(Boolean).join(' ');
+    var note=[v('note')&&v('note')!==prod?v('note'):'',px.dev==='EUR'?'payé '+cpNb(px.v,2)+' €':''].filter(Boolean).join(' · ');
+    var g={kind:pay?'pay':'dep',date:d.length?d[0].iso:'',firme:firme,libelle:lib,qte:q,pu:Math.round(montant/q*100)/100,type:type,
+      compte:v('compte'),note:note,ref:v('ref').replace(/^#\s?/,''),source:'Tableau collé'};
+    var man=cpaManque(g);g.manque=man.length?'À compléter : '+man.join(', '):'';
+    out.push(g);
   });
-  return {lignes:out,ignorees:ign};
+  return {lignes:out,ignorees:ign,ecartees:ecartees};
 }
 
 /* ─── Depuis mes comptes ─── */
@@ -92797,10 +93014,10 @@ function tuEtapes(){
       texte:'Le P&L de chaque séance en vert ou en rouge, tes payouts, tes dépenses et les annonces qui font bouger le marché. Un clic ouvre la journée.'},
     {id:'argent',ch:'Mon argent',illu:'argent',menu:true,cible:function(){return tuGroupe('Mon argent')},pos:'droite',
       titre:'Ton argent réel',
-      liste:[['compta','Comptabilité','chaque achat, chaque payout, ton net'],['mois','Mois par mois','le détail d’un mois'],['coffre','Coffre-fort','tes payouts, leurs preuves, tes certificats']]},
+      liste:[['compta','Comptabilité','chaque achat, chaque payout, ton net ; aussi mois par mois'],['coffre','Coffre-fort','tes payouts, leurs preuves, tes certificats']]},
     {id:'compta',ch:'Mon argent',illu:'compta',vue:'compta-global',cible:function(){return document.querySelector('#cp-g .cp-salle')||document.querySelector('#cp-g .cp-hero')||document.getElementById('cp-g')},nav:'#sidebar .nav-item[data-view="compta-global"]',pos:'bas',
       titre:'Au dollar près',
-      texte:'Dépensé, encaissé, net. « Importer » lit tes factures et tes reçus, « + Payout » enregistre un retrait, « Bilan » prépare le dossier de ton comptable.'},
+      texte:'Dépensé, encaissé, net, en vue d’ensemble ou mois par mois. « Importer » lit une capture de ton historique, tes factures et tes reçus, « + Payout » enregistre un retrait, « Bilan » prépare le dossier de ton comptable.'},
     {id:'propfirms',ch:'Prop firms',illu:'firmes',menu:true,cible:function(){return tuGroupe('Prop firms')},pos:'droite',
       titre:'Les prop firms',
       liste:[['comparer','Comparateur','chaque offre, son prix avec code officiel, notre lecture'],['firme','Cycles','ton panier et tes cycles d’achat']]},
@@ -94465,7 +94682,7 @@ function jdMenuReplier(off){
     ['m','Cycles','firme',function(){switchView('sim')}],
     ['t','Mode Trading','ecran',function(){if(typeof mtOuvrir==='function')mtOuvrir()}],
     ['a','Comptabilité','compta',function(){switchView('compta-global')}],
-    ['n','Mois par mois','mois',function(){switchView('compta-mensuel')}],
+    ['n','Comptabilité, mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
     ['d','Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]

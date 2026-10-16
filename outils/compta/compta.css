@@ -75,7 +75,7 @@ html.v2 :is(#cp-m,#cp-g) .cp-mo.on .cp-mo-l{color:#fff;font-weight:600}
 
 /* ─── Le pupitre : le bilan et les cinq instruments ─── */
 .cp-hero{margin:0 0 18px}
-.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-bienvenue,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
+.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
   border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
 .cp-salle{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin:0 0 18px;border-radius:26px;overflow:hidden;isolation:isolate;
   background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
@@ -251,6 +251,70 @@ html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0
 html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td{color:#fff!important;background:rgba(118,118,128,.1)!important;border-color:rgba(84,84,88,.34)!important;font-weight:600}
 html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td.pos{color:var(--cpv-l)!important}
 .cp-j-pied{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 20px 12px;font-size:12.5px;color:var(--cp-mute)}
+/* Le journal vide : le message et ses gestes, à la largeur de l'écran (le tableau reste dans la page, caché) */
+.cp-journal .ledger-scroll.cp-j-cache{display:none}
+.cp-j-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 20px 28px}
+.cp-j-vide-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:6px}
+html.v2 .cp-j-vide-i>svg{width:22px;height:22px;color:#fff}
+.cp-j-vide>b{font-size:15px;font-weight:600;color:#fff}
+.cp-j-vide>span{font-size:13px;line-height:1.45;color:var(--cp-mute);max-width:420px}
+.cp-j-vide-a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* ─── La barre sous le titre : la vue (Vue d'ensemble · Mois par mois, le sélecteur segmenté d'Apple), puis la période ou le mois ─── */
+.cp-barre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-6px 0 20px}
+.cp-vue{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
+.cp-vue button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 16px;border-radius:999px;border:0;background:transparent;
+  color:rgba(255,255,255,.88);font:500 14px/1 inherit;font-family:inherit;cursor:pointer;transition:background .25s,color .2s}
+.cp-vue button:hover:not(.on){background:rgba(255,255,255,.06)}
+.cp-vue button.on{color:#fff;font-weight:600;background:#5C5C61}
+html.v2 .cp-vue button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.cp-vue .jd-sf{width:15px;height:15px;flex:0 0 15px}
+.cp-vue button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-mois-l{min-width:124px;text-align:center;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ─── Les dépenses passées : déposer une capture de son historique, ou les trois autres façons ─── */
+.cp-passe{margin:0 0 22px;padding:20px 22px 22px;border-radius:24px;background-color:var(--cp-verre);background-image:var(--cp-voile)}
+.cp-pa-h{display:flex;align-items:flex-start;gap:14px}
+.cp-pa-ht{flex:1;min-width:0}
+.cp-pa-i{width:40px;height:40px;flex:0 0 40px;border-radius:11px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.cp-pa-i .jd-sf{width:22px;height:22px}
+.cp-pa-h h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.015em;color:#fff;text-wrap:balance}
+.cp-pa-h p{margin:3px 0 0;font-size:14px;line-height:1.45;color:var(--cp-mute)}
+.cp-pa-x{width:30px;height:30px;flex:0 0 30px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.075)}
+.cp-pa-x:hover{background:rgba(255,255,255,.12)}
+.cp-pa-x .jd-sf{width:12px;height:12px}
+.cp-depot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;margin-top:16px;padding:22px 18px 20px;border-radius:20px;cursor:pointer;
+  border:1.5px dashed rgba(235,235,245,.26);background:rgba(118,118,128,.1);transition:border-color .2s,background .2s}
+.cp-depot:hover{border-color:rgba(235,235,245,.5);background:rgba(118,118,128,.16)}
+.cp-depot:focus-within{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-depot-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:4px}
+.cp-depot-i .jd-sf{width:24px;height:24px}
+.cp-depot-t{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.cp-depot b{font-size:16px;font-weight:600;color:#fff}
+.cp-depot-t>span{max-width:520px;font-size:13px;line-height:1.45;color:var(--cp-mute)}
+.cp-depot em{margin-top:8px;font-style:normal;flex:0 0 auto}
+/* la version courte : une bande (le symbole, ce qu'on dépose, le bouton) */
+.cp-passe:not(.complet) .cp-depot{flex-direction:row;text-align:left;gap:14px;padding:14px 16px}
+.cp-passe:not(.complet) .cp-depot-i{margin:0;flex:0 0 44px}
+.cp-passe:not(.complet) .cp-depot-t{flex:1;align-items:flex-start;gap:2px}
+.cp-passe:not(.complet) .cp-depot b{font-size:15px}
+.cp-passe:not(.complet) .cp-depot em{margin:0}
+.cp-pa-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:12px}
+.cp-pa-t{display:flex;align-items:center;gap:12px;min-width:0;padding:12px 14px;border-radius:16px;border:0;cursor:pointer;text-align:left;font-family:inherit;color:#fff;
+  background:rgba(118,118,128,.12);transition:background .2s}
+.cp-pa-t:hover{background:rgba(118,118,128,.2)}
+.cp-pa-t:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-pa-ti{width:32px;height:32px;flex:0 0 32px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.cp-pa-ti .jd-sf{width:18px;height:18px}
+.cp-pa-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.cp-pa-tt b{font-size:14.5px;font-weight:600}
+.cp-pa-tt span{font-size:12.5px;line-height:1.4;color:var(--cp-mute)}
+.cp-pa-t em{flex:0 0 auto;min-width:24px;height:24px;padding:0 8px;border-radius:999px;display:grid;place-items:center;font-style:normal;font-size:12.5px;font-weight:600;background:#2C2C2E;color:#fff}
+.cp-pa-t>svg:last-child{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:rgba(235,235,245,.36);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cp-pa-c{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cp-pa-c li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45;color:var(--cp-mute)}
+.cp-pa-c b{width:22px;height:22px;flex:0 0 22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;background:#3A3A3C}
+@media (max-width:760px){.cp-pa-c{grid-template-columns:minmax(0,1fr)}}
 
 /* ─── Mobile ─── */
 @media (max-width:1100px){.cp-salle .cp-bilan{grid-template-columns:1fr;gap:18px}.cp-c{min-height:140px}}
@@ -262,6 +326,16 @@ html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td.pos{color:var(--cpv-l)!important}
   .cp-tete-a .cp-rail button{flex:1 0 auto}
   .cp-tete-a>.cp-btn{flex:1 1 0;justify-content:center}
   .cp-nav{width:100%}.cp-nav .cp-auj{flex:1}
+  .cp-barre{flex-direction:column;align-items:stretch;margin-top:-10px}
+  .cp-vue{width:100%}.cp-vue button{flex:1;padding:0 10px}
+  .cp-barre .cp-rail{width:100%;overflow-x:auto;scrollbar-width:none}
+  .cp-barre .cp-rail button{flex:1 0 auto}
+  .cp-nav .cp-mois-l{flex:1;min-width:0}
+  .cp-passe{padding:18px 16px 18px;border-radius:22px}
+  .cp-pa-h h2{font-size:18px}
+  .cp-passe:not(.complet) .cp-depot{flex-wrap:wrap}
+  .cp-passe:not(.complet) .cp-depot-t{flex:1 1 180px}
+  .cp-passe:not(.complet) .cp-depot em{width:100%;justify-content:center}
   .cp-salle{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:22px}
   .cp-salle .cp-bilan{padding:20px 16px 16px;min-height:0}
   .cp-salle .cp-bilan>.cp-s-mot{font-size:72px;top:auto;bottom:-6px;transform:none}
