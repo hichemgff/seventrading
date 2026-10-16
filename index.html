@@ -6188,7 +6188,6 @@ tr.soc-aimant td{background:rgba(61,255,136,.05)}
 @layer v2fort,v2zero;
 @layer v2fort{
 html.v2 .hud-title{letter-spacing:.24em!important}
-html.v2 .hud-subtitle{letter-spacing:.34em!important;text-transform:uppercase!important}
 html.v2 .hud-status>button{letter-spacing:normal!important}
 html.v2 .section-title{letter-spacing:-.02em!important}
 html.v2 .kpi-val,html.v2 .metric-value{letter-spacing:-.035em!important}
@@ -6773,16 +6772,15 @@ html.v2 .hud-title{font-family:var(--v-brand)!important;font-size:16px!important
   letter-spacing:.24em!important;margin-right:-.24em!important;line-height:1!important;animation:none!important;
   background:linear-gradient(180deg,#FFFFFF 0%,#F4F1EA 55%,#CFC9BC 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;
   color:transparent!important;-webkit-text-fill-color:transparent!important}
-/* Le nom : MINOTOR en blanc (police d'Apple), TRADING en or réparti sur la même largeur. */
+/* Le nom : MINOTOR en blanc (police d'Apple). */
 html.v2 .hud-brand>div{display:inline-flex!important;flex-direction:column;width:max-content;padding-left:4px;position:relative}
-/* Plus de filet entre le logo et le nom (choix de l'utilisateur). */
-html.v2 .hud-subtitle{display:flex!important;align-items:center;gap:6px;font-family:var(--v-brand)!important;font-size:8.5px!important;font-weight:600!important;
-  letter-spacing:.34em!important;color:rgba(243,220,138,.8)!important;margin-top:6px!important;text-transform:uppercase!important;overflow:visible!important;line-height:1!important}
-html.v2 .hud-subtitle i{font-style:normal}
-html.v2 .hud-subtitle i:last-child{margin-right:-.34em}
-html.v2 .hud-subtitle::before,html.v2 .hud-subtitle::after{content:'';flex:1;height:1px;min-width:6px}
-html.v2 .hud-subtitle::before{background:linear-gradient(90deg,transparent,rgba(212,175,55,.6))}
-html.v2 .hud-subtitle::after{background:linear-gradient(90deg,rgba(212,175,55,.6),transparent)}
+/* Seul MINOTOR reste à côté du logo (choix de l'utilisateur, 16 octobre 2026 : « enlève le texte trading et laisse juste
+   minotor, bien centré par rapport au logo » ; ni filet ni TRADING) : le nom est rogné à la hauteur de ses capitales (text-box), puis centré sur
+   le taureau (1 px plus bas sur ordinateur : ses cornes montent l'encre du logo) ; 3 px de marge dedans pour que le dégradé couvre le bas
+   des O et des R, qui passent sous la ligne de base. */
+html.v2 .hud-subtitle{display:none!important}
+html.v2 .hud-brand>div{justify-content:center;align-self:center;overflow:visible!important}
+html.v2 .hud-title{text-box:trim-both cap alphabetic;position:relative;top:1px;overflow:visible!important;padding:3px 0!important;margin-top:-3px!important;margin-bottom:-3px!important}
 html.v2 .hud-status{gap:8px!important}
 html.v2 .hud-online{display:none!important}
 html.v2 .hud-stat{display:flex;align-items:center;gap:8px;margin-right:6px}
@@ -7157,7 +7155,7 @@ html.v2 .boot-progress-bar{background:var(--v-gold)!important}
   html.v2 .hud-bar{padding:0 12px!important;gap:8px!important}
   html.v2 .hud-status{gap:6px!important}
   html.v2 .hud-subtitle{display:none!important}
-  html.v2 .hud-title{font-size:15px!important;letter-spacing:.12em!important;margin-right:-.12em!important}
+  html.v2 .hud-title{font-size:15px!important;letter-spacing:.12em!important;margin-right:-.12em!important;top:0}
   html.v2 .hud-seal{width:36px!important;height:36px!important;margin-right:8px!important}
   html.v2 .nav-burger{margin-right:10px!important}
 }
