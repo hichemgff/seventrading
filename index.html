@@ -6207,7 +6207,10 @@ html.v2 .wiz-days{letter-spacing:-.03em!important}
 html.v2 .fc-h-bal{letter-spacing:-.045em!important}
 html.v2 .acc-page-title{letter-spacing:-.02em!important}
 html.v2 .onb2-brand b{letter-spacing:.2em!important}
-html.v2 .cpb-marque b{letter-spacing:.22em!important}
+html.v2 .cpb-marque b{letter-spacing:.32em!important}
+html.v2 .cpb-dt-d b{letter-spacing:-.03em!important}
+html.v2 :is(.cpb-syn b,.cpb-reg-h h2){letter-spacing:-.022em!important}
+html.v2 .cpb-h{letter-spacing:-.01em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
 html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
 html.v2 :is(.au-vl-mq-m,.au-vl-mq-m span){letter-spacing:.14em!important}
@@ -7276,8 +7279,12 @@ html.v2 .acc-life input{height:32px!important;padding:0 8px!important;font-size:
 html.v2 .onb-overlay{background:var(--v-mesh),#030303!important}
 html.v2 .onb2-rail{background:rgba(10,10,10,.85)!important;border-right:1px solid var(--v-line)!important}
 html.v2 .onb2-brand b{font-family:var(--v-brand)!important;font-size:17px!important;font-weight:600!important;letter-spacing:.2em!important;color:#fff!important}
-/* Le logo du bilan pour le comptable (bilan.css) : son espacement doit être déclaré ici pour passer la remise à zéro du design. */
-html.v2 .cpb-marque b{letter-spacing:.22em!important}
+/* Le bilan pour le comptable (bilan.css) : l'espacement de sa marque et de ses titres doit être déclaré ici pour passer la
+   remise à zéro du design (MINOTOR espacé ; TRADING se répartit lettre à lettre, sans espacement ; les titres serrés d'Apple). */
+html.v2 .cpb-marque b{letter-spacing:.32em!important}
+html.v2 .cpb-dt-d b{letter-spacing:-.03em!important}
+html.v2 :is(.cpb-syn b,.cpb-reg-h h2){letter-spacing:-.022em!important}
+html.v2 .cpb-h{letter-spacing:-.01em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
 html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
 /* Le nom du préchargeur (outils/auth/auth.css, « Verre liquide ») : l'espacement va sur chaque lettre. */
@@ -13735,130 +13742,193 @@ html.cpa-bloque #cpa-toast{bottom:92px}
 }
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — le bilan pour le comptable (outils/compta/bilan.js)
-   La fenêtre reprend le verre du centre d'ajout ; le document est un papier
-   clair à bandeau noir et or, prévu pour l'A4.
+   Au style d'Apple (16 octobre 2026) : la fenêtre en listes des Réglages d'iOS sur le verre sombre du site ;
+   le document en pages A4 (794 × 1123 px, soit 210 × 297 mm), sur un papier blanc qui s'imprime bien.
    ══════════════════════════════════════════════════════════════════ */
 .cpb-ov{position:fixed;inset:0;z-index:2400;display:none;padding:20px;
-  background:rgba(4,4,6,.66);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
-  --cp-in:#30D158;--cp-out:#FF453A;--cp-or:#D4AF37;--cp-or-l:#F3DC8A;--cp-mute:rgba(237,237,237,.56);--cp-mute2:rgba(237,237,237,.38);color:#EDEDED}
+  background:rgba(0,0,0,.5);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  color:#FFFFFF;--cpb-l2:rgba(235,235,245,.6);--cpb-l3:rgba(235,235,245,.45)}
 .cpb-ov.on{display:block;animation:cpa-fond .25s ease-out}
 .cpb-ov *{box-sizing:border-box}
-.cpb{height:100%;display:grid;grid-template-columns:360px minmax(0,1fr);border-radius:28px;overflow:hidden;
-  background:#0f0f12;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 80px -30px rgba(0,0,0,.95);animation:cpa-monte .35s cubic-bezier(.2,.8,.2,1)}
-.cpb-reg{overflow:auto;padding:24px 22px;border-right:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 40%)}
-.cpb-reg-h h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;color:#fff}
-.cpb-reg-h p{margin:6px 0 18px;font-size:12.5px;color:var(--cp-mute);line-height:1.5}
-.cpb-bloc{margin:0 0 18px}
-.cpb-bloc .cpa-ligne{margin:10px 0 0}
-.cpb-ov .cpa-champ input,.cpb-ov .cpa-champ textarea{width:100%;height:40px;padding:0 13px!important;border-radius:12px!important;font:400 13.5px/1.3 inherit;font-family:inherit;color:#fff!important;
-  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0}
-.cpb-ov .cpa-champ textarea{height:auto;padding:10px 13px!important;resize:vertical}
-.cpb-ov .cpa-champ input:focus,.cpb-ov .cpa-champ textarea:focus{border-color:rgba(212,175,55,.55)!important}
-.cpb-ov .cpa-aide-mini{display:block;margin:6px 0 0;font-size:11.5px;line-height:1.45;color:var(--cp-mute2)}
-.cpb-secs{display:grid;gap:4px}
-.cpb-sec{display:flex;align-items:center;gap:11px;height:38px;padding:0 6px;border-radius:10px;border:0;background:transparent;color:#ddd;font:500 13px/1 inherit;font-family:inherit;cursor:pointer;text-align:left}
-.cpb-sec:hover{background:rgba(255,255,255,.04)}
-.cpb-sec .cpa-int{width:38px;height:22px;pointer-events:none}
-.cpb-sec .cpa-int i{width:16px;height:16px}
-.cpb-sec[aria-checked=true] .cpa-int{background:linear-gradient(180deg,#F0D27A,#C99A2E);border-color:rgba(243,220,138,.6)}
-.cpb-sec[aria-checked=true] .cpa-int i{transform:translateX(16px)}
-.cpb-act{display:grid;gap:8px;margin:20px 0 10px}
-.cpb-act .cp-btn{justify-content:center}
-.cpb-go{height:46px!important;font-size:14px!important}
-.cpb-apercu{position:relative;overflow:auto;background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.08),transparent 60%),#18181c}
-.cpb-x{position:sticky;top:16px;float:right;margin:16px 16px 0 0;z-index:2}
-.cpb-pages{padding:28px 28px 60px}
-.cpb-pages .cpb-doc{margin:0 auto;max-width:794px;box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);border-radius:6px}
+.cpb{height:100%;display:grid;grid-template-columns:380px minmax(0,1fr);border-radius:28px;overflow:hidden;
+  background:#0B0B0D;border:1px solid rgba(255,255,255,.1);animation:cpa-monte .35s cubic-bezier(.2,.8,.2,1)}
+.cpb-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
-/* ─── Le document (écran et impression) ─── */
-.cpb-doc{--p-or:#B8912A;--p-or-l:#D4AF37;--p-encre:#17150f;--p-gris:#6b675e;--p-filet:#e8e3d7;--p-fond:#fbfaf6;--p-in:#248A3D;--p-out:#CC372E;
-  background:var(--p-fond);color:var(--p-encre);font-family:Geist,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;line-height:1.45;overflow:hidden;
-  -webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cpb-tete{display:flex;align-items:center;gap:14px;padding:26px 34px;background:radial-gradient(90% 140% at 100% 0%,rgba(212,175,55,.28),transparent 60%),#0d0c0a;color:#fff}
-.cpb-logo{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.35))}
-.cpb-marque{display:grid;line-height:1}
-html .cpb-marque b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:20px;letter-spacing:.22em!important;margin-right:-.22em;font-weight:600;background:linear-gradient(180deg,#FFFFFF,#F4F1EA 55%,#CFC9BC);-webkit-background-clip:text;background-clip:text;color:transparent}
-html .cpb-marque span{display:flex;justify-content:space-between;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:8.5px;font-weight:600;color:#E0B84A;margin-top:6px}
-.cpb-marque span i{font-style:normal}
-.cpb-tete-d{margin-left:auto;text-align:right;display:grid;gap:3px}
-.cpb-tete-d span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8c58a}
-.cpb-tete-d b{font-size:20px;font-weight:600;letter-spacing:-.01em}
-.cpb-tete-d em{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.65)}
-.cpb-id{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:16px 34px;border-bottom:1px solid var(--p-filet);background:#f5f2ea}
-.cpb-id div{display:grid;gap:2px}
-.cpb-id span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--p-gris)}
-.cpb-id b{font-size:13px;font-weight:600}
-.cpb-id em{font-style:normal;font-size:10px;color:var(--p-gris)}
-.cpb-s{padding:20px 34px 6px}
-.cpb-s h3{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:-.005em;color:var(--p-encre)}
-.cpb-s h3::before{content:'';width:4px;height:13px;border-radius:2px;background:linear-gradient(180deg,#E9C75F,#A87F1B);align-self:center}
-.cpb-s h3 small{font-size:10px;font-weight:400;color:var(--p-gris)}
-.cpb-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
-.cpb-k{display:grid;gap:2px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--p-filet);border-top:3px solid var(--p-or-l)}
-.cpb-k span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--p-gris)}
-.cpb-k b{font-size:17px;font-weight:600;letter-spacing:-.02em}
-.cpb-k em{font-style:normal;font-size:11px;color:var(--p-gris)}
-.cpb-k small{font-size:9.5px;color:var(--p-gris)}
-.cpb-k.in{border-top-color:var(--p-in)}.cpb-k.in b{color:var(--p-in)}
-.cpb-k.out{border-top-color:var(--p-out)}.cpb-k.out b{color:var(--p-out)}
-.cpb-k.net{background:#0d0c0a;border-color:#0d0c0a;border-top-color:var(--p-or-l)}
-.cpb-k.net span,.cpb-k.net em,.cpb-k.net small{color:#cfc3a0}
-.cpb-k.net b{color:#F3DC8A}
-.cpb-k.net.neg b{color:#ff453a}
-.cpb-t{width:100%;border-collapse:collapse;font-size:10.5px}
-.cpb-t th{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--p-gris);text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--p-encre)}
-.cpb-t td{padding:6px 8px;border-bottom:1px solid var(--p-filet);vertical-align:middle}
-.cpb-t tbody tr:nth-child(even) td{background:rgba(184,145,42,.035)}
-.cpb-t .n{text-align:right;white-space:nowrap}
-.cpb-t td.neg{color:var(--p-out)}
-.cpb-t tfoot td{font-weight:600;border-top:1.5px solid var(--p-encre);border-bottom:0;padding-top:8px}
-.cpb-t.mini td{padding:5px 0;font-size:10.5px}
-.cpb-t.mini td:first-child{color:var(--p-gris)}
-.cpb-t.det td:nth-child(4){max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.cpb-f{display:inline-flex;align-items:center;gap:7px}
-.cpb-f .jd-flogo{width:16px;height:16px;border-radius:4px;background:#0d0c0a}
-.cpb-graphe{margin:0 0 12px;padding:12px 14px 8px;border-radius:10px;background:#fff;border:1px solid var(--p-filet)}
-.cpb-graphe svg{display:block;width:100%;height:auto}
-.cpb-graphe rect.in{fill:var(--p-in)}.cpb-graphe rect.out{fill:var(--p-out)}
-.cpb-graphe .axe{stroke:var(--p-filet);stroke-width:1}
-.cpb-graphe text{font-size:9px;fill:var(--p-gris);font-family:Geist,Inter,system-ui,sans-serif}
-.cpb-graphe figcaption{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--p-gris);margin-top:4px}
-.cpb-graphe figcaption i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-left:8px}
-.cpb-graphe figcaption i.in{background:var(--p-in);margin-left:0}.cpb-graphe figcaption i.out{background:var(--p-out)}
-.cpb-part{display:inline-block;width:48px;height:5px;border-radius:3px;background:var(--p-filet);margin-right:6px;vertical-align:middle;overflow:hidden}
-.cpb-part i{display:block;height:100%;background:linear-gradient(90deg,#A87F1B,#E9C75F)}
-.cpb-note{margin:8px 0 0;font-size:9.5px;color:var(--p-gris)}
-.cpb-vide{margin:0;font-size:10.5px;color:var(--p-gris);font-style:italic}
-.cpb-texte{margin:0;font-size:11px;white-space:normal}
-.cpb-pied{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 34px 16px;border-top:1px solid var(--p-filet);font-size:9px;color:var(--p-gris)}
+/* ─── Les réglages : les listes des Réglages d'iOS ─── */
+.cpb-reg{display:flex;flex-direction:column;min-height:0;border-right:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 30%),#121214}
+.cpb-reg-c{flex:1 1 auto;min-height:0;overflow:auto;padding:26px 20px 18px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin}
+.cpb-reg-h{padding:0 2px 8px}
+.cpb-reg-h h2{margin:0;font-size:24px;font-weight:800;line-height:1.15;color:#FFFFFF;outline:none}
+/* le titre prend le focus à l'ouverture (pour un lecteur d'écran) : pas d'anneau autour */
+html.v2 :is(#cpb,#ap#ap#ap#ap) #cpb-t:focus{outline:none!important;box-shadow:none!important}
+.cpb-reg-h p{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--cpb-l2)}
+.cpb-gr-t{margin:12px 14px 1px;font-size:13px;font-weight:600;color:var(--cpb-l2)}
+.cpb-gr-t label{cursor:pointer}
+.cpb-gr{border-radius:16px;overflow:hidden;background:#1C1C1E;flex:0 0 auto}
+.cpb-li{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:7px 12px;
+  font-family:inherit;font-size:15px;line-height:1.25;color:#FFFFFF;cursor:default}
+.cpb-li+.cpb-li::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:rgba(84,84,88,.55);pointer-events:none}
+.cpb-tu{width:28px;height:28px;flex:0 0 28px;border-radius:7px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.cpb-tu>svg{width:15px;height:15px}
+.cpb-li-l{flex:1 1 auto;min-width:0;cursor:inherit}
+label.cpb-li-l{cursor:pointer}
+.cpb-li-v{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--cpb-l2)}
+button.cpb-li{cursor:pointer;transition:background .15s}
+button.cpb-li:hover{background:rgba(255,255,255,.04)}
+button.cpb-li:active{background:rgba(255,255,255,.07)}
+button.cpb-li:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px;border-radius:12px}
+.cpb-li .cpa-int{flex:0 0 auto;margin-left:auto;pointer-events:none}
+.cpb-gr-p{margin:3px 14px 0;font-size:12.5px;line-height:1.45;color:var(--cpb-l3)}
+.cpb-taux{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14.5px}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-li-v input{width:176px;max-width:100%;height:34px;border-radius:10px!important;padding:0 10px!important;
+  font:500 14.5px/1 inherit;font-family:inherit;color:#FFFFFF!important;text-align:right;background-color:rgba(118,118,128,.24)!important;
+  border:0!important;box-shadow:none!important;outline:none}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-li-v input:focus{background-color:rgba(118,118,128,.32)!important;box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-taux input{width:96px}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-li-v input[type=month]{width:156px;text-align:left}
+html.v2 :is(#cpb,#ap#ap#ap#ap) textarea.cpb-note{display:block;flex:0 0 auto;width:100%;min-height:78px;resize:vertical;border-radius:14px!important;padding:11px 13px!important;
+  font:400 14px/1.45 inherit;font-family:inherit;color:#FFFFFF!important;background:#1C1C1E!important;border:0!important;box-shadow:none!important;outline:none}
+html.v2 :is(#cpb,#ap#ap#ap#ap) textarea.cpb-note:focus{box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}
+/* la période : le sélecteur segmenté d'Apple (piste grise, pouce #5C5C61) ; il défile s'il y a beaucoup d'années */
+.cpb-seg{display:flex;gap:2px;padding:2px;border-radius:11px;background:rgba(118,118,128,.24);overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+.cpb-seg::-webkit-scrollbar{display:none}
+.cpb-seg>button{all:unset;box-sizing:border-box;flex:1 0 auto;height:32px;padding:0 11px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:13.5px;font-weight:500;color:#FFFFFF;white-space:nowrap;cursor:pointer;transition:background .18s}
+.cpb-seg>button:hover:not(.on){background:rgba(255,255,255,.05)}
+.cpb-seg>button.on{background:#5C5C61;font-weight:600}
+.cpb-seg>button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+/* les deux actions, en bas de la colonne */
+.cpb-act{flex:0 0 auto;display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,.06)}
+.cpb-act .cp-btn{flex:1 1 0;min-width:0;justify-content:center;height:46px!important;font-size:14.5px!important;white-space:nowrap}
+.cpb-act .cp-btn svg{width:15px;height:15px;flex:0 0 15px}
 
+/* ─── L'aperçu : les pages l'une sous l'autre, « Page N sur M » ─── */
+.cpb-apercu{position:relative;min-width:0;min-height:0;overflow:auto;background:#0B0B0D;scrollbar-width:thin}
+.cpb-ap-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;height:62px;padding:0 20px;pointer-events:none}
+.cpb-ap-h>*{pointer-events:auto}
+.cpb-pgr{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 5px 0 14px;border-radius:999px;background:rgba(44,44,48,.78);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);font-size:13px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond{width:26px!important;height:26px!important;min-width:26px!important}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond svg{width:11px!important;height:11px!important}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond:disabled{opacity:.35;cursor:default}
+.cpb-x{position:absolute!important;right:18px;top:13px}
+/* le bouton Fermer passe au-dessus des pages blanches : la matière du compteur de pages, opaque */
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-x{background:rgba(44,44,48,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.cpb-pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:4px 28px 48px}
+.cpb-pages .cpb-pgw{position:relative;flex:0 0 auto;width:calc(794px * var(--cpb-k,1));height:calc(1123px * var(--cpb-k,1));scroll-margin-top:70px}
+.cpb-pages .cpb-pg{position:absolute;left:0;top:0;transform:scale(var(--cpb-k,1));transform-origin:0 0;border-radius:6px}
+
+/* ─── Le document : des pages A4 sur papier blanc ─── */
+.cpb-doc{--b-papier:#FFFFFF;--b-encre:#1D1D1F;--b-encre2:#6E6E73;--b-filet:#E5E5EA;--b-filet2:#D2D2D7;--b-panneau:#F5F5F7;
+  --b-vert:#248A3D;--b-rouge:#D70015;--b-or:#A8841F;
+  --b-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--b-titre:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;color-scheme:light}
+.cpb-pg{position:relative;width:794px;height:1123px;display:flex;flex-direction:column;padding:46px 52px 26px;overflow:hidden;
+  background:var(--b-papier);color:var(--b-encre);font:400 11.5px/1.5 var(--b-ui);font-variant-numeric:tabular-nums;text-align:left}
+.cpb-pg *{box-sizing:border-box}
+.cpb-pg-c{flex:1 1 auto;min-height:0;overflow:hidden}
+.cpb-pg-p{flex:0 0 auto;display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:11px;border-top:1px solid var(--b-filet);
+  font-size:9.5px;line-height:1.3;color:var(--b-encre2)}
+.cpb-pc{min-width:0}
+.cpb-doc .p{color:var(--b-vert)!important}
+.cpb-doc .r{color:var(--b-rouge)!important}
+/* l'en-tête : l'icône de l'app, la marque, la période */
+.cpb-dt{display:flex;align-items:flex-start;gap:14px}
+.cpb-dt-ic{width:46px;height:46px;flex:0 0 46px;border-radius:11px;background:#000000;display:grid;place-items:center}
+.cpb-dt-ic svg{width:34px;height:34px;display:block}
+.cpb-marque{display:flex;flex-direction:column;justify-content:center;align-items:stretch;height:46px;line-height:1}
+.cpb-marque b{display:block;font-family:var(--b-titre);font-size:17px;font-weight:600;color:var(--b-encre);margin-right:-.32em}
+.cpb-marque span{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-family:var(--b-ui);font-size:8.5px;font-weight:600;line-height:1;color:var(--b-or)}
+.cpb-marque span>i{flex:0 0 13px;height:1px;background:var(--b-or)}
+.cpb-marque span>em{font-style:normal}
+.cpb-dt-d{margin-left:auto;text-align:right;min-width:0}
+.cpb-dt-d small{display:block;font-size:11px;font-weight:600;color:var(--b-encre2)}
+.cpb-dt-d b{display:block;font-family:var(--b-titre);font-size:30px;font-weight:800;line-height:1.1;margin-top:2px;color:var(--b-encre)}
+.cpb-dt-d em{display:block;font-style:normal;font-size:11.5px;color:var(--b-encre2);margin-top:3px}
+.cpb-did{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px;border-top:1px solid var(--b-filet2);border-bottom:1px solid var(--b-filet)}
+.cpb-did>div{padding:10px 0 11px;min-width:0}
+.cpb-did>div+div{padding-left:16px;border-left:1px solid var(--b-filet)}
+.cpb-did small{display:block;font-size:10px;font-weight:600;color:var(--b-encre2)}
+.cpb-did b{display:block;font-size:12.5px;font-weight:600;margin-top:1px;overflow-wrap:anywhere}
+.cpb-did em{display:block;font-style:normal;font-size:10px;color:var(--b-encre2);overflow-wrap:anywhere}
+/* les titres et la synthèse */
+.cpb-h{display:flex;align-items:baseline;gap:8px;margin:0;font-family:var(--b-titre);font-size:16px;font-weight:700;line-height:1.3;color:var(--b-encre)}
+.cpb-h small{font-family:var(--b-ui);font-size:12px;font-weight:500;color:var(--b-encre2)}
+.cpb-syn{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);border-radius:14px;background:var(--b-panneau);padding:16px 18px}
+.cpb-syn>div{min-width:0}
+.cpb-syn>div+div{padding-left:18px;margin-left:18px;border-left:1px solid var(--b-filet2)}
+.cpb-syn small{display:block;font-size:10.5px;font-weight:600;color:var(--b-encre2)}
+.cpb-syn b{display:block;font-family:var(--b-titre);font-size:21px;font-weight:700;line-height:1.25;margin-top:3px;white-space:nowrap;color:var(--b-encre)}
+.cpb-syn .net b{font-size:28px}
+.cpb-syn em{display:block;font-style:normal;font-size:11px;color:var(--b-encre2);margin-top:1px}
+.cpb-roi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;font-size:11.5px;color:var(--b-encre2)}
+.cpb-roi i{display:block;height:6px;border-radius:999px;background:var(--b-filet);position:relative;overflow:hidden}
+.cpb-roi i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#30D158;border-radius:999px}
+.cpb-roi b{color:var(--b-encre);font-weight:600}
+/* les tableaux, légers comme dans Numbers */
+.cpb-tb{width:100%;border-collapse:collapse;font:inherit;font-size:11px;line-height:1.4;color:inherit;font-variant-numeric:tabular-nums}
+.cpb-tb th{text-align:left;font-size:10px;font-weight:600;color:var(--b-encre2);padding:0 6px 6px;border-bottom:1px solid var(--b-filet2);white-space:nowrap;background:none}
+.cpb-tb td{padding:5px 6px;border-bottom:1px solid var(--b-filet);vertical-align:top;background:none;color:var(--b-encre)}
+.cpb-tb .n{text-align:right;white-space:nowrap}
+.cpb-tb tfoot td{font-weight:700;border-bottom:none;border-top:1px solid var(--b-encre);background:var(--b-panneau)}
+.cpb-tb.det td:nth-child(4){overflow-wrap:anywhere}
+.cpb-tb.dep td:nth-child(3),.cpb-tb.pay td:nth-child(3){overflow-wrap:anywhere}
+.cpb-f{display:inline-flex;align-items:center;gap:6px;vertical-align:top}
+.cpb-f .jd-flogo{width:16px!important;height:16px!important;flex:0 0 16px!important;border-radius:4px;background:#1C1C1E;display:inline-grid;place-items:center;overflow:hidden}
+.cpb-f .jd-flogo img{width:12px!important;height:12px!important;object-fit:contain}
+.cpb-gf{margin:0;border-radius:12px;background:var(--b-panneau);padding:12px 14px 8px}
+.cpb-gf svg{display:block;width:100%;height:auto;overflow:visible}
+.cpb-gf .axe{stroke:var(--b-filet2);stroke-width:1}
+.cpb-gf .in{fill:#30D158}.cpb-gf .out{fill:#FF453A}
+.cpb-gf text{font-size:9.5px;fill:var(--b-encre2);font-family:var(--b-ui)}
+.cpb-gf figcaption{display:flex;gap:14px;font-size:10px;color:var(--b-encre2);margin-top:4px}
+.cpb-gf figcaption i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cpb-gf figcaption i.in{background:#30D158}.cpb-gf figcaption i.out{background:#FF453A}
+.cpb-part{white-space:nowrap}
+.cpb-part i{display:inline-block;width:70px;height:6px;border-radius:999px;background:var(--b-filet);vertical-align:middle;margin-right:8px;position:relative;overflow:hidden}
+.cpb-part i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#8E8E93;border-radius:999px}
+.cpb-nt{margin:0;font-size:10px;line-height:1.45;color:var(--b-encre2)}
+.cpb-vide{margin:0;font-size:11px;color:var(--b-encre2)}
+.cpb-texte{margin:0;font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.cpb-suite{display:flex;align-items:flex-start;height:22px;font-size:10px;font-weight:600;color:var(--b-encre2)}
+
+/* ─── La mesure (hors de l'écran) et l'impression ─── */
+.cpb-mesure{position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;contain:layout style}
+.cpb-mesure .cpb-pg.libre{height:auto}
+.cpb-mesure .cpb-pg.libre .cpb-pg-c{flex:none;overflow:visible}
 #cpb-print{display:none}
 @media print{
-  :root.cpb-imprime.cpb-imprime,:root.cpb-imprime.cpb-imprime body{overflow:visible!important;height:auto!important;background:#fbfaf6!important;background-image:none!important;color-scheme:light!important}
+  :root.cpb-imprime.cpb-imprime,:root.cpb-imprime.cpb-imprime body{overflow:visible!important;height:auto!important;background:#FFFFFF!important;background-image:none!important;color-scheme:light!important}
   :root.cpb-imprime.cpb-imprime::before,:root.cpb-imprime.cpb-imprime::after,:root.cpb-imprime.cpb-imprime body::before,:root.cpb-imprime.cpb-imprime body::after{display:none!important}
   html.cpb-imprime body>*:not(#cpb-print){display:none!important}
   html.cpb-imprime #cpb-print{display:block!important}
-  html.cpb-imprime .cpb-doc{max-width:none;box-shadow:none;border-radius:0;font-size:10.5px}
-  html.cpb-imprime .cpb-saut{break-before:page}
-  html.cpb-imprime .cpb-t tr,html.cpb-imprime .cpb-k,html.cpb-imprime .cpb-graphe{break-inside:avoid}
-  html.cpb-imprime .cpb-t thead{display:table-header-group}
-  html.cpb-imprime .cpb-s h3{break-after:avoid}
-  @page{size:A4;margin:10mm 0 12mm}
-  @page{@bottom-right{content:counter(page) " / " counter(pages);font:9px Geist,Inter,system-ui,sans-serif;color:#6b675e;margin-right:12mm}}
+  /* le fond noir du site et la marge du bas de la page (60 px) ne s'impriment pas : sinon une feuille de plus, noire */
+  html.v2.cpb-imprime :is(body,#ap#ap#ap#ap#ap){padding:0!important;margin:0!important;min-height:0!important;background:#FFFFFF!important;background-image:none!important}
+  html.cpb-imprime #cpb-print{margin:0!important;padding:0!important}
+  html.cpb-imprime #cpb-print .cpb-pg{width:210mm;height:296.5mm;border-radius:0;break-after:page;break-inside:avoid}
+  html.cpb-imprime #cpb-print .cpb-pg:last-child{break-after:auto}
+  @page{size:A4;margin:0}
 }
 
+/* ─── Sur un écran étroit : les réglages, puis les pages à la largeur de l'écran ─── */
 @media screen and (max-width:900px){
   .cpb-ov{padding:0}
-  .cpb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:0;border:0;overflow:auto;height:100%;display:block}
-  .cpb-reg{border-right:0;border-bottom:1px solid rgba(255,255,255,.07);overflow:visible}
+  .cpb{display:block;height:100%;overflow:auto;border-radius:0;border:0}
+  .cpb-reg{border-right:0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .cpb-reg-c{overflow:visible;padding:22px 16px 12px}
+  .cpb-reg-h{padding-right:44px}
+  .cpb-act{padding:12px 16px 18px}
   .cpb-apercu{overflow:visible}
-  .cpb-pages{padding:16px 10px 40px}
-  .cpb-x{position:fixed;top:12px;right:12px;margin:0}
-  .cpb-doc{font-size:10px}
-  .cpb-tete{padding:18px 16px;flex-wrap:wrap}.cpb-tete-d{margin-left:0;text-align:left;width:100%}
-  .cpb-id{grid-template-columns:1fr;padding:12px 16px}.cpb-s{padding:16px 16px 4px}.cpb-pied{padding:12px 16px}
-  .cpb-kpis{grid-template-columns:1fr}
-  .cpb-s{overflow-x:auto}
+  .cpb-ap-h{height:56px;padding:0 16px}
+  .cpb-x{position:fixed!important;top:12px;right:12px;z-index:4}
+  .cpb-pages{padding:2px 10px 40px;gap:14px}
+  .cpb-li{min-height:48px}
+  .cpb-seg>button{height:36px}
+}
+@media (pointer:coarse){
+  html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond{width:36px!important;height:36px!important;min-width:36px!important}
+  .cpb-pgr{height:44px}
 }
 /* ══════════════════════════════════════════════════════════════════
    CALENDRIER (outils/calendrier/calendrier.js) — la page (#kal), le même mois sur l'accueil (#kal-home), le panneau
@@ -29945,9 +30015,6 @@ html.v2 :is(.pf-sw,.cpa-int,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important
   box-shadow:0 0 0 .5px rgba(0,0,0,.04)!important;transition:transform .32s var(--ap-ressort),width .2s!important}
 html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap){background:#30D158!important}
 html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(18px)!important}
-html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap){width:44px!important;height:22px!important}
-html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap)>i{width:26px!important;height:18px!important}
-html.v2 :is(.cpb-sec .cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(14px)!important}
 html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap){width:56px!important;height:28px!important;border:0!important;background:#39393D!important;box-shadow:none!important}
 html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important;width:32px!important;height:24px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
   transition:transform .32s var(--ap-ressort)!important}
@@ -59475,15 +59542,24 @@ document.addEventListener('dragover',function(e){
 });
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — LE BILAN POUR LE COMPTABLE
-   Un document A4 aux couleurs de la maison (bandeau noir et or, puis papier
-   clair qui s'imprime bien) : synthèse en $ et en €, mois par mois, par prop
-   firm, dépenses par nature, détail des dépenses et des payouts, justificatifs
-   du coffre-fort, note. Aperçu dans la page, « Enregistrer en PDF » passe par
-   l'impression du navigateur (texte net et sélectionnable), et les lignes se
+   Au style d'Apple (choix de l'utilisateur, 16 octobre 2026, sur la planche « La comptabilité, réorganisée » : « le bilan
+   tel que montré ») : la fenêtre prend les listes des Réglages d'iOS (la période, le nom, le taux, les sections, la note)
+   et montre le document en vraies pages A4 qu'on feuillette (« Page 1 sur 3 »), sur un papier blanc qui s'imprime bien :
+   l'icône de l'app, la police d'Apple, des chiffres verts ou rouges seulement, des barres pleines, des tableaux légers
+   comme dans Numbers — plus de bandeau noir, de filets d'or ni de cartes à liseré. Le contenu ne change pas : synthèse
+   en $ et en €, mois par mois, par prop firm, dépenses par nature, détail des dépenses et des payouts, justificatifs du
+   coffre-fort, note. Les pages sont composées ici (cpbPaginer : chaque morceau mesuré, un tableau coupé entre deux
+   lignes et ses en-têtes repris, un titre jamais seul en bas d'une page) ; « Enregistrer en PDF » imprime ces mêmes pages
+   (l'impression du navigateur : un texte net et sélectionnable, « page N sur M » au pied de chacune) et les lignes se
    téléchargent en CSV pour un tableur.
    Injecté par outils/comparateur/injecte.py.
    ══════════════════════════════════════════════════════════════════ */
-var CPB={per:'',de:'',a:'',taux:0,nom:'',note:'',sec:{mois:true,firmes:true,nature:true,dep:true,pay:true,docs:true},ouvert:false};
+var CPB={per:'',de:'',a:'',taux:0,nom:'',note:'',sec:{mois:true,firmes:true,nature:true,dep:true,pay:true,docs:true},ouvert:false,pg:0,nPg:1,avant:null,obs:null,verrou:0};
+var CPB_SECS=[['mois','calendar','Mois par mois'],['firmes','building_2','Par prop firm'],['nature','chart_bar','Dépenses par nature'],
+  ['dep','cart','Détail des dépenses'],['pay','money_dollar_circle','Détail des payouts'],['docs','archivebox','Justificatifs du coffre-fort']];
+function cpbSf(n,c){return typeof jdSF==='function'?jdSF(n,c):''}
+/* Le compte d'une ligne par son nom (jamais l'identifiant interne d'un compte suivi), comme dans le journal. */
+function cpbCompte(v){return typeof cpjCompte==='function'?cpjCompte(v):String(v==null?'':v).trim()}
 
 function cpbAns(){
   var a=acctData();
@@ -59549,141 +59625,353 @@ function cpbDonnees(){
   return {B:B,exp:exp,pay:pay,S:S,mois:mois,nat:nat,docs:docs,brut:brut,approx:approx};
 }
 
-/* ─── La fenêtre : réglages à gauche, aperçu à droite ─── */
+/* ─── La fenêtre : les réglages à gauche (listes des Réglages d'iOS), l'aperçu des pages à droite ─── */
 function cpbOuvrir(){
   if(!CPB.per){var ans=cpbAns();CPB.per=ans.indexOf(todayISO().slice(0,4))>=0?todayISO().slice(0,4):(ans[0]||'tout')}
   if(!CPB.taux)CPB.taux=typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345;
   if(!CPB.nom){var pr=((getUserData()||{}).profil)||{};CPB.nom=[pr.prenom,pr.nom].filter(Boolean).join(' ')||pr.pseudo||''}
   var ov=document.getElementById('cpb');
   if(!ov){
-    ov=document.createElement('div');ov.id='cpb';ov.className='cpb-ov';ov.setAttribute('data-casse','non');
+    ov=document.createElement('div');ov.id='cpb';ov.className='cpb-ov';ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');
     ov.addEventListener('mousedown',function(e){if(e.target===ov)cpbFermer()});
     document.body.appendChild(ov);
   }
-  CPB.ouvert=true;ov.classList.add('on');document.documentElement.classList.add('cpa-bloque');
+  CPB.avant=document.activeElement;CPB.ouvert=true;CPB.pg=0;
+  ov.classList.add('on');document.documentElement.classList.add('cpa-bloque');
   cpbRendre();
+  var t=document.getElementById('cpb-t');if(t)try{t.focus({preventScroll:true})}catch(_){}
+  // une page mesurée avec une police de secours n'aurait pas la bonne hauteur : les polices arrivées, l'aperçu se recompose
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(CPB.ouvert)cpbApercu()});
 }
 function cpbFermer(){
   var ov=document.getElementById('cpb');if(ov)ov.classList.remove('on');
   document.documentElement.classList.remove('cpa-bloque');CPB.ouvert=false;
+  if(CPB.obs){CPB.obs.disconnect();CPB.obs=null}
+  var a=CPB.avant;CPB.avant=null;if(a&&a.isConnected)try{a.focus({preventScroll:true})}catch(_){}
 }
 document.addEventListener('keydown',function(e){
-  if(CPB.ouvert&&e.key==='Escape'&&!document.querySelector('.jd-cal,.jd-cf-pop.on')){e.preventDefault();cpbFermer()}
+  if(!CPB.ouvert)return;
+  if(e.key==='Escape'&&!document.querySelector('.jd-cal,.jd-cf-pop.on')){e.preventDefault();cpbFermer();return}
+  if(e.key==='Tab'){
+    // le focus reste dans la fenêtre
+    var d=document.querySelector('#cpb .cpb');if(!d)return;
+    var B=[].slice.call(d.querySelectorAll('button:not([disabled]),input,textarea,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});
+    if(!B.length)return;
+    var i=B.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();B[B.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===B.length-1)){e.preventDefault();B[0].focus()}
+  }
 });
+function cpbLi(sf,lab,ctl,id){
+  return '<div class="cpb-li"><span class="cpb-tu" aria-hidden="true">'+cpbSf(sf)+'</span><label class="cpb-li-l" for="'+id+'">'+lab+'</label><span class="cpb-li-v">'+ctl+'</span></div>';
+}
 function cpbRendre(){
   var ov=document.getElementById('cpb');if(!ov)return;
   var ans=cpbAns(), opts=ans.map(function(y){return [y,y]}).concat([['12','12 mois'],['tout','Tout'],['perso','Choisir']]);
-  var sec=[['mois','Mois par mois'],['firmes','Par prop firm'],['nature','Dépenses par nature'],['dep','Détail des dépenses'],['pay','Détail des payouts'],['docs','Justificatifs du coffre-fort']];
-  ov.innerHTML='<div class="cpb" role="dialog" aria-modal="true" aria-label="Bilan pour le comptable">'
-    +'<aside class="cpb-reg">'
-      +'<div class="cpb-reg-h"><div class="cpa-sur">Comptabilité</div><h2>Bilan pour ton comptable</h2><p>Un document propre, en dollars et en euros, à enregistrer en PDF ou à imprimer.</p></div>'
-      +'<div class="cpb-bloc"><div class="cpa-lab">Période</div><div class="cpa-chips">'+opts.map(function(o){
-        return '<button type="button" class="cpa-chip'+(CPB.per===o[0]?' on':'')+'" onclick="cpbChamp(\'per\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'
-        +(CPB.per==='perso'?'<div class="cpa-ligne"><label class="cpa-champ"><span>Du mois</span><input type="month" value="'+esc(CPB.de)+'" onchange="cpbChamp(\'de\',this.value)"/></label><label class="cpa-champ"><span>Au mois</span><input type="month" value="'+esc(CPB.a)+'" onchange="cpbChamp(\'a\',this.value)"/></label></div>':'')
-      +'</div>'
-      +'<div class="cpb-bloc"><label class="cpa-champ"><span>Nom sur le document</span><input value="'+esc(CPB.nom)+'" placeholder="Prénom Nom" onchange="cpbChamp(\'nom\',this.value)"/></label></div>'
-      +'<div class="cpb-bloc"><label class="cpa-champ"><span>Taux de conversion <i>1 € = … $</i></span><input type="number" step="0.00001" inputmode="decimal" value="'+CPB.taux+'" onchange="cpbChamp(\'taux\',this.value)"/></label>'
-        +'<p class="cpa-aide-mini">Taux indicatif unique ; ton comptable peut appliquer le taux du jour de chaque opération.</p></div>'
-      +'<div class="cpb-bloc"><div class="cpa-lab">Sections</div><div class="cpb-secs">'+sec.map(function(s){
-        return '<button type="button" class="cpb-sec" role="switch" aria-checked="'+!!CPB.sec[s[0]]+'" onclick="cpbSection(\''+s[0]+'\')"><span class="cpa-int" aria-hidden="true"><i></i></span>'+s[1]+'</button>'}).join('')+'</div></div>'
-      +'<div class="cpb-bloc"><label class="cpa-champ"><span>Note pour ton comptable <i>facultatif</i></span><textarea rows="3" placeholder="Statut, régime fiscal, précisions…" onchange="cpbChamp(\'note\',this.value)">'+esc(CPB.note)+'</textarea></label></div>'
-      +'<div class="cpb-act">'
-        +'<button type="button" class="cp-btn cp-or cpb-go" onclick="cpbImprimer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>Enregistrer en PDF</button>'
-        +'<button type="button" class="cp-btn" onclick="cpbCsv()">Lignes en CSV</button>'
-      +'</div>'
-      +'<p class="cpa-aide-mini">« Enregistrer en PDF » ouvre l\'impression : choisis « Enregistrer au format PDF » comme imprimante.</p>'
-    +'</aside>'
-    +'<section class="cpb-apercu"><button type="button" class="cpa-x cpb-x" onclick="cpbFermer()" aria-label="Fermer">×</button><div class="cpb-pages" id="cpb-pages">'+cpbDocHTML()+'</div></section>'
-    +'</div>';
+  ov.innerHTML='<div class="cpb" role="dialog" aria-modal="true" aria-labelledby="cpb-t">'
+    +'<aside class="cpb-reg" aria-label="Réglages du bilan"><div class="cpb-reg-c">'
+      +'<header class="cpb-reg-h"><h2 id="cpb-t" tabindex="-1">Bilan pour ton comptable</h2><p>Un document en dollars et en euros, à enregistrer en PDF.</p></header>'
+      +'<div class="cpb-gr-t" id="cpb-per-t">Période</div>'
+      +'<div class="cpb-seg" role="radiogroup" aria-labelledby="cpb-per-t" onkeydown="cpbSegTouche(event)">'+opts.map(function(o){var on=CPB.per===o[0];
+        return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')+' data-v="'+o[0]+'" onclick="cpbPeriode(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'
+      +(CPB.per==='perso'?'<div class="cpb-gr cpb-gr-mois">'
+        +cpbLi('calendar','Du mois','<input id="cpb-de" type="month" value="'+esc(CPB.de)+'" onchange="cpbChamp(\'de\',this.value)"/>','cpb-de')
+        +cpbLi('calendar','Au mois','<input id="cpb-a" type="month" value="'+esc(CPB.a)+'" onchange="cpbChamp(\'a\',this.value)"/>','cpb-a')+'</div>':'')
+      +'<div class="cpb-gr-t">Sur le document</div><div class="cpb-gr">'
+        +cpbLi('person_crop_circle','Nom','<input id="cpb-nom" value="'+esc(CPB.nom)+'" placeholder="Prénom Nom" autocomplete="name" spellcheck="false" oninput="cpbChamp(\'nom\',this.value)"/>','cpb-nom')
+        +cpbLi('money_euro_circle','Taux','<span class="cpb-taux"><span aria-hidden="true">1 € =</span><input id="cpb-taux" type="number" step="0.00001" min="0.01" inputmode="decimal" value="'+CPB.taux+'" onchange="cpbChamp(\'taux\',this.value)"/><span aria-hidden="true">$</span></span>','cpb-taux')
+      +'</div><p class="cpb-gr-p">Un seul taux, indicatif : ton comptable peut appliquer celui du jour de chaque opération.</p>'
+      +'<div class="cpb-gr-t">Sections</div><div class="cpb-gr">'+CPB_SECS.map(function(s){var on=!!CPB.sec[s[0]];
+        return '<button type="button" class="cpb-li cpb-sec" role="switch" aria-checked="'+on+'" data-sec="'+s[0]+'" onclick="cpbSection(\''+s[0]+'\')">'
+          +'<span class="cpb-tu" aria-hidden="true">'+cpbSf(s[1])+'</span><span class="cpb-li-l">'+s[2]+'</span><span class="cpa-int" aria-hidden="true" aria-checked="'+on+'"><i></i></span></button>'}).join('')+'</div>'
+      +'<div class="cpb-gr-t"><label for="cpb-note">Note pour ton comptable</label></div>'
+      +'<textarea id="cpb-note" class="cpb-note" rows="3" placeholder="Statut, régime fiscal, précisions…" oninput="cpbChamp(\'note\',this.value)">'+esc(CPB.note)+'</textarea>'
+    +'</div>'
+    +'<div class="cpb-act">'
+      +'<button type="button" class="cp-btn cpb-csv" onclick="cpbCsv()" data-tip="Les lignes de la période, pour un tableur">'+cpbSf('arrow_down_to_line')+'Lignes en CSV</button>'
+      +'<button type="button" class="cp-btn cp-or cpb-go" onclick="cpbImprimer()" aria-describedby="cpb-go-d" data-tip="L’impression s’ouvre : choisis « Enregistrer au format PDF »">'+cpbSf('doc_text')+'Enregistrer en PDF</button>'
+      +'<span class="cpb-sr" id="cpb-go-d">L’impression s’ouvre : choisis « Enregistrer au format PDF » comme imprimante.</span>'
+    +'</div></aside>'
+    +'<section class="cpb-apercu" aria-label="Aperçu du document">'
+      +'<div class="cpb-ap-h"><div class="cpb-pgr" role="group" aria-label="Pages du document"><span id="cpb-pgr-t" aria-live="polite">Page 1 sur 1</span>'
+        +'<button type="button" class="cp-rond" id="cpb-pgr-p" onclick="cpbPage(-1)" aria-label="Page précédente" data-tip="Page précédente">'+(cpbSf('chevron_left')||'‹')+'</button>'
+        +'<button type="button" class="cp-rond" id="cpb-pgr-n" onclick="cpbPage(1)" aria-label="Page suivante" data-tip="Page suivante">'+(cpbSf('chevron_right')||'›')+'</button></div>'
+        +'<button type="button" class="cp-rond cpb-x" onclick="cpbFermer()" aria-label="Fermer le bilan" data-tip="Fermer">'+(cpbSf('xmark')||'×')+'</button></div>'
+      +'<div class="cpb-pages" id="cpb-pages"></div>'
+    +'</section></div>';
+  cpbApercu();
+}
+/* La période : la liste se redessine, le choix garde la main. */
+function cpbPeriode(v){
+  if(CPB.per===v)return;
+  CPB.per=v;
+  if(v==='perso'&&!CPB.de){var t=todayISO().slice(0,7);CPB.de=t.slice(0,4)+'-01';CPB.a=t}
+  CPB.pg=0;
+  var c=document.querySelector('#cpb .cpb-reg-c'), y=c?c.scrollTop:0;
+  cpbRendre();
+  var c2=document.querySelector('#cpb .cpb-reg-c');if(c2)c2.scrollTop=y;
+  var b=document.querySelector('#cpb .cpb-seg [data-v="'+v+'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
+function cpbSegTouche(e){
+  var B=[].slice.call(e.currentTarget.querySelectorAll('button')), i=B.findIndex(function(b){return b.getAttribute('aria-checked')==='true'}), n=i;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=Math.min(B.length-1,i+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=Math.max(0,i-1);
+  else if(e.key==='Home')n=0;else if(e.key==='End')n=B.length-1;else return;
+  e.preventDefault();if(n!==i&&B[n])cpbPeriode(B[n].dataset.v);
 }
 function cpbChamp(k,v){
-  if(k==='taux')v=parseFloat(String(v).replace(',','.'))||CPB.taux;
+  if(k==='per'){cpbPeriode(v);return}
+  if(k==='taux'){v=parseFloat(String(v).replace(',','.'));if(!(v>0))v=CPB.taux;var t=document.getElementById('cpb-taux');if(t&&+t.value!==v)t.value=v}
   CPB[k]=v;
-  if(k==='per'&&v==='perso'&&!CPB.de){var t=todayISO().slice(0,7);CPB.de=t.slice(0,4)+'-01';CPB.a=t}
-  if(k==='nom'||k==='note'||k==='taux'){var p=document.getElementById('cpb-pages');if(p)p.innerHTML=cpbDocHTML();return}
-  cpbRendre();
+  // le nom et la note se tapent : le nom change tout de suite dans l'en-tête, la page se recompose quand on s'arrête
+  if(k==='nom'){var b=document.querySelector('#cpb-pages .cpb-did b');if(b)b.textContent=v||'—'}
+  if(k==='nom'||k==='note'){cpbApercuBientot();return}
+  cpbApercu();
 }
-function cpbSection(k){CPB.sec[k]=!CPB.sec[k];cpbRendre()}
+function cpbSection(k){
+  CPB.sec[k]=!CPB.sec[k];
+  var b=document.querySelector('#cpb .cpb-sec[data-sec="'+k+'"]'), on=String(!!CPB.sec[k]);
+  if(b){b.setAttribute('aria-checked',on);var s=b.querySelector('.cpa-int');if(s)s.setAttribute('aria-checked',on)}
+  cpbApercu();
+}
 
-/* ─── Le document ─── */
-function cpbDocHTML(){
-  var D=cpbDonnees(), S=D.S||{payout:0,spent:0,net:0,achats:0,val:0,paid:0,liste:[]}, B=D.B;
+/* ─── L'aperçu : les pages, à l'échelle de la colonne, et « Page N sur M » qui suit la lecture ─── */
+function cpbApercu(){
+  var host=document.getElementById('cpb-pages');if(!host)return;
+  var ap=host.closest('.cpb-apercu'), y=ap?ap.scrollTop:0;
+  CPB.nPg=cpbPaginer(host,{apercu:true});
+  if(CPB.pg>CPB.nPg-1)CPB.pg=CPB.nPg-1;
+  cpbEchelle();
+  if(ap)ap.scrollTop=y;
+  cpbPagerMaj();cpbSuivre();
+}
+var cpbT=0;
+function cpbApercuBientot(){clearTimeout(cpbT);cpbT=setTimeout(function(){if(CPB.ouvert)cpbApercu()},300)}
+function cpbEchelle(){
+  var host=document.getElementById('cpb-pages'), ap=host&&host.closest('.cpb-apercu');if(!ap)return;
+  var cs=getComputedStyle(host), pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  host.style.setProperty('--cpb-k',Math.max(.3,Math.min(1,(ap.clientWidth-pad)/794)).toFixed(4));
+}
+window.addEventListener('resize',function(){if(CPB.ouvert)cpbEchelle()});
+function cpbPagerMaj(){
+  var t=document.getElementById('cpb-pgr-t');if(t)t.textContent='Page '+(CPB.pg+1)+' sur '+CPB.nPg;
+  var p=document.getElementById('cpb-pgr-p'), n=document.getElementById('cpb-pgr-n');
+  if(p)p.disabled=CPB.pg<=0;if(n)n.disabled=CPB.pg>=CPB.nPg-1;
+}
+function cpbPage(d){
+  var i=Math.max(0,Math.min(CPB.nPg-1,CPB.pg+d)), pg=document.querySelector('#cpb-pages .cpb-pgw[data-pg="'+i+'"]');if(!pg)return;
+  CPB.pg=i;CPB.verrou=Date.now();cpbPagerMaj();
+  var calme=document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  pg.scrollIntoView({block:'start',behavior:calme?'auto':'smooth'});
+  if(i===0||i===CPB.nPg-1){var b=document.getElementById(i===0?'cpb-pgr-n':'cpb-pgr-p');if(b&&document.activeElement&&document.activeElement.disabled)try{b.focus({preventScroll:true})}catch(_){}}
+}
+/* La page la plus visible donne son numéro (après un clic sur ‹ ›, le défilement doux ne le fait pas clignoter). */
+function cpbSuivre(){
+  if(CPB.obs){CPB.obs.disconnect();CPB.obs=null}
+  if(!('IntersectionObserver' in window))return;
+  var host=document.getElementById('cpb-pages');if(!host)return;
+  var vis={};
+  CPB.obs=new IntersectionObserver(function(E){
+    E.forEach(function(e){vis[e.target.dataset.pg]=e.isIntersecting?e.intersectionRatio:0});
+    if(CPB.verrou&&Date.now()-CPB.verrou<800)return;
+    var best=-1,bv=0;Object.keys(vis).forEach(function(k){if(vis[k]>bv){bv=vis[k];best=+k}});
+    if(best>=0&&best!==CPB.pg){CPB.pg=best;cpbPagerMaj()}
+  },{threshold:[0,.15,.3,.5,.7,.85,1]});
+  host.querySelectorAll('.cpb-pgw').forEach(function(p){CPB.obs.observe(p)});
+}
+
+/* ─── Les pages A4 : chaque morceau du document est mesuré, puis posé page par page ───
+   Un morceau : un titre (« h », jamais seul en bas d'une page : il part avec le début de ce qui le suit), un bloc (« b »,
+   d'un seul tenant) ou un tableau (« tab », coupé entre deux lignes : ses en-têtes reviennent, « suite » sur la page
+   d'après, jamais moins de deux lignes en bas d'une page ni une seule en haut de la suivante, le total avec la dernière). */
+function cpbPiedHTML(i,n){
+  return '<footer class="cpb-pg-p"><span>Établi avec Minotor Trading à partir des montants déclarés par le trader.</span><span>minotortrading.com · page '+i+' sur '+n+'</span></footer>';
+}
+function cpbPieceHTML(p,mt,part){
+  var st=' style="margin-top:'+(mt||0)+'px"';
+  if(p.t!=='tab')return '<div class="cpb-pc'+(p.t==='h'?' cpb-pc-h':'')+(p.cls?' '+p.cls:'')+'"'+st+'>'+p.h+'</div>';
+  var de=part?part.de:0, a=part?part.a:p.rows.length, fin=part?part.fin:true, suite=!!(part&&part.de>0&&p.titre);
+  return '<div class="cpb-pc cpb-pc-t"'+st+'>'+(suite?'<div class="cpb-suite">'+esc(p.titre)+' · suite</div>':'')
+    +'<table class="cpb-tb'+(p.cls?' '+p.cls:'')+'">'+(p.th?'<thead>'+p.th+'</thead>':'')+'<tbody>'+p.rows.slice(de,a).join('')+'</tbody>'
+    +(fin&&p.tf?'<tfoot>'+p.tf+'</tfoot>':'')+'</table></div>';
+}
+function cpbMesurer(P){
+  var m=document.createElement('div');m.className='cpb-mesure';m.setAttribute('aria-hidden','true');m.setAttribute('data-lx','non');m.setAttribute('data-casse','non');
+  m.innerHTML='<section class="cpb-pg cpb-doc"><div class="cpb-pg-c"></div>'+cpbPiedHTML(1,1)+'</section>'
+    +'<section class="cpb-pg cpb-doc libre"><div class="cpb-pg-c">'+P.map(function(p){return cpbPieceHTML(p,0)}).join('')+'<div class="cpb-suite">Suite</div></div></section>';
+  document.body.appendChild(m);
+  var cap=m.querySelector('.cpb-pg:not(.libre) .cpb-pg-c').clientHeight, E=m.querySelectorAll('.cpb-pg.libre .cpb-pc');
+  P.forEach(function(p,i){
+    var e=E[i];p.H=e.offsetHeight;
+    if(p.t==='tab'){var tb=e.querySelector('table');p.hT=tb.tHead?tb.tHead.offsetHeight:0;p.hF=tb.tFoot?tb.tFoot.offsetHeight:0;
+      p.hR=[].map.call(tb.tBodies[0].rows,function(r){return r.offsetHeight})}
+  });
+  var hS=m.querySelector('.cpb-pg.libre .cpb-pg-c>.cpb-suite').offsetHeight;
+  m.remove();
+  return {cap:cap,hS:hS};
+}
+function cpbPaginer(host,o){
+  var D=cpbDonnees(), P=cpbPieces(D), M=cpbMesurer(P), cap=M.cap-6, hS=M.hS;
+  var somme=function(L,a,b){var s=0;for(var i=a;i<b;i++)s+=L[i];return s};
+  var pages=[[]], used=0;
+  var vide=function(){return !pages[pages.length-1].length};
+  var neuve=function(){pages.push([]);used=0};
+  var poser=function(p,h,part){var mt=vide()?0:p.mt;pages[pages.length-1].push(cpbPieceHTML(p,mt,part));used+=mt+h};
+  // la place que demande le début de ce qui suit un titre
+  var debut=function(q){if(!q)return 0;if(q.t!=='tab')return q.mt+q.H;var n=Math.min(2,q.hR.length);return q.mt+q.hT+somme(q.hR,0,n)+(q.hR.length<=2?q.hF:0)+2};
+  for(var i=0;i<P.length;i++){
+    var p=P[i];
+    if(p.t==='h'){if(!vide()&&used+p.mt+p.H+debut(P[i+1])>cap)neuve();poser(p,p.H);continue}
+    if(p.t!=='tab'||!p.hR.length){if(!vide()&&used+p.mt+p.H>cap)neuve();poser(p,p.H);continue}
+    var n=p.hR.length, k=0;
+    while(k<n){
+      var mt=vide()?0:p.mt, suite=k>0&&p.titre?hS:0, dispo=cap-used-mt-p.hT-suite-2, s=0, j=k;
+      while(j<n){var h=p.hR[j]+(j===n-1?p.hF:0);if(s+h>dispo)break;s+=p.hR[j];j++}
+      if(!vide()&&(j===k||(j-k<2&&n-k>1))){neuve();continue}
+      if(j===k)j=k+1;
+      if(j<n&&n-j===1&&j-k>2)j--;
+      var fin=j===n;
+      poser(p,p.hT+suite+somme(p.hR,k,j)+(fin?p.hF:0)+2,{de:k,a:j,fin:fin});
+      k=j;if(k<n)neuve();
+    }
+  }
+  if(pages.length>1&&vide())pages.pop();
+  // Dans l'aperçu, chaque page est réduite à la largeur de la colonne par une mise à l'échelle (transform), dans une
+  // enveloppe à sa taille réduite : la page garde exactement la mise en page mesurée (un zoom la recomposerait).
+  var N=pages.length, env=!!(o&&o.apercu);
+  host.innerHTML=pages.map(function(pg,ix){
+    var h='<section class="cpb-pg cpb-doc" data-pg="'+ix+'" aria-label="Page '+(ix+1)+' sur '+N+'"><div class="cpb-pg-c">'+pg.join('')+'</div>'+cpbPiedHTML(ix+1,N)+'</section>';
+    return env?'<div class="cpb-pgw" data-pg="'+ix+'">'+h+'</div>':h}).join('');
+  return N;
+}
+/* Le document entier (toutes ses pages), pour qui le veut d'un bloc. */
+function cpbDocHTML(){var t=document.createElement('div');cpbPaginer(t);return t.innerHTML}
+
+/* ─── Le contenu du document, en morceaux ─── */
+function cpbBarre(x,w,h,base,r){
+  // une barre pleine posée sur la ligne de base, seulement les coins du haut arrondis
+  if(h<=0)return '';r=Math.min(r,w/2,h);
+  return 'M'+x.toFixed(1)+' '+base+'V'+(base-h+r).toFixed(1)+'Q'+x.toFixed(1)+' '+(base-h).toFixed(1)+' '+(x+r).toFixed(1)+' '+(base-h).toFixed(1)
+    +'H'+(x+w-r).toFixed(1)+'Q'+(x+w).toFixed(1)+' '+(base-h).toFixed(1)+' '+(x+w).toFixed(1)+' '+(base-h+r).toFixed(1)+'V'+base+'Z';
+}
+function cpbGrapheHTML(M){
+  var mx=Math.max(1,...M.map(function(m){return Math.max(m.p,m.d)})), W=690, H=110, n=M.length, pas=W/n;
+  var bw=Math.max(2,Math.min(16,pas*.32)), eti=n<=14?1:Math.ceil(n/12), pIn='', pOut='', t='';
+  M.forEach(function(m,i){
+    var x=(i+.5)*pas, hp=m.p>0?Math.max(1.5,m.p/mx*H):0, hd=m.d>0?Math.max(1.5,m.d/mx*H):0;
+    pIn+=cpbBarre(x-bw-1,bw,hp,H,2.5);pOut+=cpbBarre(x+1,bw,hd,H,2.5);
+    if(i%eti===0)t+='<text x="'+x.toFixed(1)+'" y="'+(H+14)+'" text-anchor="middle">'+esc(cpMoisCourt(m.k))+'</text>';
+  });
+  return '<figure class="cpb-gf"><svg viewBox="0 -4 '+W+' '+(H+20)+'" role="img" aria-label="Payouts reçus et dépenses, mois par mois">'
+    +'<line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" class="axe"/><path d="'+pIn+'" class="in"/><path d="'+pOut+'" class="out"/>'+t+'</svg>'
+    +'<figcaption><span><i class="in"></i>Payouts reçus</span><span><i class="out"></i>Dépenses</span></figcaption></figure>';
+}
+function cpbLogo(nom){
+  var l=typeof fLogo==='function'?String(fLogo(nom||'','sm')||''):'';
+  return (l||'<span class="jd-flogo vide"></span>').replace(' loading="lazy"','');
+}
+function cpbPieces(D){
+  var S=D.S||{payout:0,spent:0,net:0,achats:0,val:0,paid:0,liste:[]}, B=D.B, P=[];
   var mail=(typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'';
-  var logo='<svg class="cpb-logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg>';
-  var kpi=function(cls,lab,usd,sous){return '<div class="cpb-k '+cls+'"><span>'+lab+'</span><b>'+cpbUsd(usd)+'</b><em>≈ '+cpbEur(usd)+'</em>'+(sous?'<small>'+sous+'</small>':'')+'</div>'};
-  var h='<article class="cpb-doc">'
-    +'<header class="cpb-tete">'+logo+'<div class="cpb-marque"><b>MINOTOR</b><span>'+'TRADING'.split('').map(function(c){return '<i>'+c+'</i>'}).join('')+'</span></div>'
-      +'<div class="cpb-tete-d"><span>Bilan de trading · prop firms</span><b>'+esc(B.lib)+'</b><em>Du '+cpbDateLongue(B.de)+' au '+cpbDateLongue(B.a)+'</em></div></header>'
-    +'<div class="cpb-id"><div><span>Établi pour</span><b>'+esc(CPB.nom||'—')+'</b>'+(mail?'<em>'+esc(mail)+'</em>':'')+'</div>'
-      +'<div><span>Établi le</span><b>'+cpbDateLongue(todayISO())+'</b><em>Montants en dollars US · équivalent en euros au taux de 1 € = '+String(CPB.taux).replace('.',',')+' $</em></div></div>'
-    +'<section class="cpb-s"><h3>Synthèse</h3><div class="cpb-kpis">'
-      +kpi('in','Payouts reçus',S.payout,cpPlur(D.pay.length,'versement'))
-      +kpi('out','Dépenses',S.spent,cpPlur(D.exp.length,'opération'))
-      +kpi('net '+(S.net>=0?'pos':'neg'),'Résultat net',S.net,S.spent>0?'Rapport payouts / dépenses : '+cpNb(S.payout/S.spent,2):'')
-    +'</div>'
-    +'<table class="cpb-t mini"><tbody>'
-      +'<tr><td>Montant demandé aux prop firms (avant profit split et frais)</td><td class="n">'+(D.approx?'≈ ':'')+cpbUsd(D.brut)+'</td></tr>'
-      +'<tr><td>Part conservée par les prop firms et frais de retrait</td><td class="n">'+(D.approx?'≈ ':'')+cpbUsd(Math.max(0,D.brut-S.payout))+'</td></tr>'
-      +'<tr><td>Comptes d\'évaluation achetés · validés · ayant versé un payout</td><td class="n">'+S.achats+' · '+S.val+' · '+S.paid+'</td></tr>'
-    +'</tbody></table>'
-    +(D.approx?'<p class="cpb-note">≈ : le montant demandé n\'a pas été saisi pour tous les payouts ; il est estimé d\'après le profit split de la formule.</p>':'')
-    +'</section>';
+  var der=function(){return P.length?P[P.length-1].t:''};
+  var titre=function(t,sous){P.push({t:'h',mt:26,h:'<h5 class="cpb-h">'+t+(sous?'<small>'+sous+'</small>':'')+'</h5>'})};
+  var bloc=function(h,cls,mt){P.push({t:'b',mt:mt==null?(der()==='h'?10:12):mt,h:h,cls:cls||''})};
+  var tab=function(cls,th,rows,tf,nom){P.push({t:'tab',mt:der()==='h'?10:12,cls:cls,th:th,rows:rows,tf:tf||'',titre:nom||''})};
+  var n=function(v){return '<td class="n">'+v+'</td>'};
+  var ton=function(v){return v>0?' p':v<0?' r':''};
+  // L'en-tête : l'icône de l'app, la marque, la période ; puis pour qui, quand, en quelle devise.
+  P.push({t:'b',mt:0,cls:'cpb-pc-tete',h:'<header class="cpb-dt"><span class="cpb-dt-ic"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg></span>'
+    +'<div class="cpb-marque"><b>MINOTOR</b><span><i></i>'+'TRADING'.split('').map(function(c){return '<em>'+c+'</em>'}).join('')+'<i></i></span></div>'
+    +'<div class="cpb-dt-d"><small>Bilan de trading · prop firms</small><b>'+esc(B.lib)+'</b><em>Du '+cpbDateLongue(B.de)+' au '+cpbDateLongue(B.a)+'</em></div></header>'
+    +'<div class="cpb-did"><div><small>Établi pour</small><b>'+esc(CPB.nom||'—')+'</b>'+(mail?'<em>'+esc(mail)+'</em>':'')+'</div>'
+    +'<div><small>Établi le</small><b>'+cpbDateLongue(todayISO())+'</b></div>'
+    +'<div><small>Devise</small><b>Dollars US · 1 € = '+String(CPB.taux).replace('.',',')+' $</b></div></div>'});
+  // La synthèse
+  titre('Synthèse');
+  bloc('<div class="cpb-syn"><div class="net"><small>Résultat net</small><b class="cpb-net'+ton(S.net)+'">'+(S.net>0?'+':'')+cpbUsd(S.net)+'</b><em>≈ '+cpbEur(S.net)+'</em></div>'
+    +'<div><small>Payouts reçus</small><b class="cpb-in'+(S.payout>0?' p':'')+'">'+cpbUsd(S.payout)+'</b><em>'+cpPlur(D.pay.length,'versement')+' · ≈ '+cpbEur(S.payout)+'</em></div>'
+    +'<div><small>Dépenses</small><b class="cpb-out'+(S.spent>0?' r':'')+'">'+cpbUsd(S.spent)+'</b><em>'+cpPlur(D.exp.length,'opération')+' · ≈ '+cpbEur(S.spent)+'</em></div></div>'
+    +(S.spent>0?'<div class="cpb-roi"><span>Pour 1 $ dépensé</span><i style="--p:'+Math.min(100,S.payout/S.spent*100).toFixed(1)+'%"></i><b>'+cpbNb(S.payout/S.spent)+' $ reçus</b></div>':''));
+  tab('mini','',[
+    '<tr><td>Montant demandé aux prop firms (avant profit split et frais)</td>'+n((D.approx?'≈ ':'')+cpbUsd(D.brut))+'</tr>',
+    '<tr><td>Part conservée par les prop firms et frais de retrait</td>'+n((D.approx?'≈ ':'')+cpbUsd(Math.max(0,D.brut-S.payout)))+'</tr>',
+    '<tr><td>Comptes d’évaluation achetés · validés · ayant versé un payout</td>'+n(S.achats+' · '+S.val+' · '+S.paid)+'</tr>'],'','Synthèse');
+  if(D.approx)bloc('<p class="cpb-nt">≈ : le montant demandé n’a pas été saisi pour tous les payouts ; il est estimé d’après le profit split de la formule.</p>','',6);
+  // Mois par mois
   if(CPB.sec.mois&&D.mois.length){
-    var mx=Math.max(1,...D.mois.map(function(m){return Math.max(m.p,m.d)}));
-    var W=640,Hh=120,bw=Math.min(18,(W/D.mois.length)*0.3);
-    var bars=D.mois.map(function(m,i){
-      var x=(i+0.5)*W/D.mois.length;
-      return '<rect x="'+(x-bw-1).toFixed(1)+'" y="'+(Hh-m.p/mx*Hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(m.p/mx*Hh).toFixed(1)+'" rx="2" class="in"/>'
-        +'<rect x="'+(x+1).toFixed(1)+'" y="'+(Hh-m.d/mx*Hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(m.d/mx*Hh).toFixed(1)+'" rx="2" class="out"/>'
-        +'<text x="'+x.toFixed(1)+'" y="'+(Hh+14)+'" text-anchor="middle">'+esc(cpMoisCourt(m.k))+'</text>';
-    }).join('');
-    h+='<section class="cpb-s"><h3>Mois par mois</h3>'
-      +(D.mois.length>1?'<figure class="cpb-graphe"><svg viewBox="0 -6 '+W+' '+(Hh+24)+'" role="img" aria-label="Payouts et dépenses par mois"><line x1="0" x2="'+W+'" y1="'+Hh+'" y2="'+Hh+'" class="axe"/>'+bars+'</svg>'
-        +'<figcaption><i class="in"></i>Payouts reçus<i class="out"></i>Dépenses</figcaption></figure>':'')
-      +'<table class="cpb-t"><thead><tr><th>Mois</th><th class="n">Payouts</th><th class="n">Dépenses</th><th class="n">Net</th><th class="n">Net cumulé</th><th class="n">Net en €</th></tr></thead><tbody>'
-      +D.mois.map(function(m){return '<tr><td>'+esc(monthLabel(m.k))+'</td><td class="n">'+(m.p?cpbUsd(m.p):'—')+'</td><td class="n">'+(m.d?cpbUsd(m.d):'—')+'</td><td class="n '+(m.net<0?'neg':'')+'">'+cpbUsd(m.net)+'</td><td class="n">'+cpbUsd(m.cum)+'</td><td class="n">'+cpbEur(m.net)+'</td></tr>'}).join('')
-      +'</tbody><tfoot><tr><td>Total</td><td class="n">'+cpbUsd(S.payout)+'</td><td class="n">'+cpbUsd(S.spent)+'</td><td class="n">'+cpbUsd(S.net)+'</td><td></td><td class="n">'+cpbEur(S.net)+'</td></tr></tfoot></table></section>';
+    titre('Mois par mois');
+    if(D.mois.length>1)bloc(cpbGrapheHTML(D.mois));
+    tab('','<tr><th>Mois</th><th class="n">Payouts</th><th class="n">Dépenses</th><th class="n">Net</th><th class="n">Net cumulé</th><th class="n">Net en €</th></tr>',
+      D.mois.map(function(m){return '<tr><td>'+esc(monthLabel(m.k))+'</td>'+n(m.p?cpbUsd(m.p):'—')+n(m.d?cpbUsd(m.d):'—')
+        +'<td class="n'+(m.net<0?' r':'')+'">'+cpbUsd(m.net)+'</td>'+n(cpbUsd(m.cum))+n(cpbEur(m.net))+'</tr>'}),
+      '<tr><td>Total</td>'+n(cpbUsd(S.payout))+n(cpbUsd(S.spent))+'<td class="n'+(S.net<0?' r':'')+'">'+cpbUsd(S.net)+'</td><td></td>'+n(cpbEur(S.net))+'</tr>','Mois par mois');
   }
+  // Par prop firm
   if(CPB.sec.firmes&&S.liste.length){
-    h+='<section class="cpb-s"><h3>Par prop firm</h3><table class="cpb-t"><thead><tr><th>Prop firm</th><th class="n">Comptes</th><th class="n">Dépenses</th><th class="n">Payouts</th><th class="n">Net</th><th class="n">Net en €</th></tr></thead><tbody>'
-      +S.liste.map(function(f){var n=f.payout-f.spent;return '<tr><td><span class="cpb-f">'+(fLogo(f.nom||'')||'')+esc(f.nom||'Sans prop firm')+'</span></td><td class="n">'+f.achats+'</td><td class="n">'+cpbUsd(f.spent)+'</td><td class="n">'+cpbUsd(f.payout)+'</td><td class="n '+(n<0?'neg':'')+'">'+cpbUsd(n)+'</td><td class="n">'+cpbEur(n)+'</td></tr>'}).join('')
-      +'</tbody></table></section>';
+    titre('Par prop firm');
+    tab('','<tr><th>Prop firm</th><th class="n">Comptes</th><th class="n">Dépenses</th><th class="n">Payouts</th><th class="n">Net</th><th class="n">Net en €</th></tr>',
+      S.liste.map(function(f){var v=f.payout-f.spent;
+        return '<tr><td><span class="cpb-f">'+cpbLogo(f.nom)+'<span>'+esc(f.nom||'Sans prop firm')+'</span></span></td>'+n(f.achats)+n(cpbUsd(f.spent))+n(cpbUsd(f.payout))
+          +'<td class="n'+ton(v)+'">'+(v>0?'+':'')+cpbUsd(v)+'</td>'+n(cpbEur(v))+'</tr>'}),
+      '<tr><td>Total</td>'+n(S.achats)+n(cpbUsd(S.spent))+n(cpbUsd(S.payout))+'<td class="n">'+(S.net>0?'+':'')+cpbUsd(S.net)+'</td>'+n(cpbEur(S.net))+'</tr>','Par prop firm');
   }
+  // Dépenses par nature
   var natK=Object.keys(D.nat);
   if(CPB.sec.nature&&natK.length){
-    h+='<section class="cpb-s"><h3>Dépenses par nature</h3><table class="cpb-t"><thead><tr><th>Nature</th><th class="n">Opérations</th><th class="n">Montant</th><th class="n">En €</th><th class="n">Part</th></tr></thead><tbody>'
-      +natK.sort(function(x,y){return D.nat[y].m-D.nat[x].m}).map(function(k){var v=D.nat[k];return '<tr><td>'+esc(k)+'</td><td class="n">'+v.n+'</td><td class="n">'+cpbUsd(v.m)+'</td><td class="n">'+cpbEur(v.m)+'</td><td class="n"><span class="cpb-part"><i style="width:'+(S.spent?v.m/S.spent*100:0).toFixed(1)+'%"></i></span>'+(S.spent?Math.round(v.m/S.spent*100):0)+' %</td></tr>'}).join('')
-      +'</tbody></table></section>';
+    titre('Dépenses par nature');
+    tab('nat','<tr><th>Nature</th><th class="n">Opérations</th><th class="n">Montant</th><th class="n">En €</th><th>Part</th></tr>',
+      natK.sort(function(x,y){return D.nat[y].m-D.nat[x].m}).map(function(k){var v=D.nat[k], pc=S.spent?v.m/S.spent*100:0;
+        return '<tr><td>'+esc(k)+'</td>'+n(v.n)+n(cpbUsd(v.m))+n(cpbEur(v.m))+'<td class="cpb-part"><i style="--p:'+pc.toFixed(1)+'%"></i>'+Math.round(pc)+' %</td></tr>'}),'','Dépenses par nature');
   }
+  // Le détail des dépenses
   if(CPB.sec.dep){
-    h+='<section class="cpb-s cpb-saut"><h3>Détail des dépenses <small>'+cpPlur(D.exp.length,'ligne')+'</small></h3>'+(D.exp.length?'<table class="cpb-t det"><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Libellé</th><th class="n">Montant</th><th class="n">En €</th></tr></thead><tbody>'
-      +D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(r.account||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td><td class="n">'+cpbUsd(r.price)+'</td><td class="n">'+cpbEur(r.price)+'</td></tr>'}).join('')
-      +'</tbody><tfoot><tr><td colspan="4">Total des dépenses</td><td class="n">'+cpbUsd(S.spent)+'</td><td class="n">'+cpbEur(S.spent)+'</td></tr></tfoot></table>':'<p class="cpb-vide">Aucune dépense sur la période.</p>')+'</section>';
+    titre('Détail des dépenses',cpPlur(D.exp.length,'ligne'));
+    if(D.exp.length)tab('det dep','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Libellé</th><th class="n">Montant</th><th class="n">En €</th></tr>',
+      D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(cpbCompte(r.account)||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td>'
+        +n(cpbUsd(r.price))+n(cpbEur(r.price))+'</tr>'}),
+      '<tr><td colspan="4">Total des dépenses</td>'+n(cpbUsd(S.spent))+n(cpbEur(S.spent))+'</tr>','Détail des dépenses');
+    else bloc('<p class="cpb-vide">Aucune dépense sur la période.</p>');
   }
+  // Le détail des payouts
   if(CPB.sec.pay){
-    h+='<section class="cpb-s"><h3>Détail des payouts <small>'+cpPlur(D.pay.length,'ligne')+'</small></h3>'+(D.pay.length?'<table class="cpb-t det"><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th class="n">Demandé</th><th class="n">Frais et part firme</th><th class="n">Reçu</th><th class="n">Reçu en €</th></tr></thead><tbody>'
-      +D.pay.map(function(r){var b=Number(r.brut)||0,n=Number(r.amount)||0;return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(r.account||'—')+'</td><td class="n">'+(b?cpbUsd(b):'—')+'</td><td class="n">'+(b?cpbUsd(b-n):'—')+'</td><td class="n">'+cpbUsd(n)+'</td><td class="n">'+cpbEur(n)+'</td></tr>'}).join('')
-      +'</tbody><tfoot><tr><td colspan="5">Total reçu</td><td class="n">'+cpbUsd(S.payout)+'</td><td class="n">'+cpbEur(S.payout)+'</td></tr></tfoot></table>':'<p class="cpb-vide">Aucun payout sur la période.</p>')+'</section>';
+    titre('Détail des payouts',cpPlur(D.pay.length,'ligne'));
+    if(D.pay.length)tab('det pay','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th class="n">Demandé</th><th class="n">Frais et part firme</th><th class="n">Reçu</th><th class="n">Reçu en €</th></tr>',
+      D.pay.map(function(r){var b=Number(r.brut)||0, v=Number(r.amount)||0, c=cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):'');
+        return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(c||'—')+'</td>'+n(b?cpbUsd(b):'—')+n(b?cpbUsd(b-v):'—')+n(cpbUsd(v))+n(cpbEur(v))+'</tr>'}),
+      '<tr><td colspan="5">Total reçu</td>'+n(cpbUsd(S.payout))+n(cpbEur(S.payout))+'</tr>','Détail des payouts');
+    else bloc('<p class="cpb-vide">Aucun payout sur la période.</p>');
   }
+  // Les justificatifs du coffre-fort
   if(CPB.sec.docs){
-    h+='<section class="cpb-s"><h3>Justificatifs <small>coffre-fort</small></h3>'+(D.docs.length?'<table class="cpb-t det"><thead><tr><th>Date</th><th>Document</th><th>Prop firm</th><th>Nature</th><th class="n">Montant</th></tr></thead><tbody>'
-      +D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(v.propfirm||'—')+'</td><td>'+(v.doc==='facture'?'Facture d\'achat':'Preuve de payout')+'</td><td class="n">'+(Number(v.amount)>0?cpbUsd(v.amount):'—')+'</td></tr>'}).join('')
-      +'</tbody></table><p class="cpb-note">Les fichiers sont conservés sur l\'appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>':'<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>')+'</section>';
+    titre('Justificatifs','coffre-fort');
+    if(D.docs.length){
+      tab('det docs','<tr><th>Date</th><th>Document</th><th>Prop firm</th><th>Nature</th><th class="n">Montant</th></tr>',
+        D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(v.propfirm||'—')+'</td><td>'+(v.doc==='facture'?'Facture d’achat':'Preuve de payout')+'</td>'
+          +n(Number(v.amount)>0?cpbUsd(v.amount):'—')+'</tr>'}),'','Justificatifs');
+      bloc('<p class="cpb-nt">Les fichiers sont conservés sur l’appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>','',6);
+    }else bloc('<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>');
   }
-  if(String(CPB.note||'').trim())h+='<section class="cpb-s"><h3>Note</h3><p class="cpb-texte">'+esc(CPB.note).replace(/\n/g,'<br>')+'</p></section>';
-  h+='<footer class="cpb-pied"><span>Document établi avec Minotor Trading à partir des montants déclarés par le trader.</span><span>minotortrading.com</span></footer></article>';
-  return h;
+  // La note
+  var note=String(CPB.note||'').trim();
+  if(note){titre('Note');note.split(/\n+/).forEach(function(l,i){bloc('<p class="cpb-texte">'+esc(l)+'</p>','',i?6:10)})}
+  return P;
 }
 
-/* Le PDF : l'impression du navigateur, sur le seul document. */
-function cpbImprimer(){
+/* Le PDF : l'impression du navigateur, sur les seules pages du document (composées à nouveau, les polices arrivées). */
+function cpbImpressionPreparer(){
   var vieux=document.getElementById('cpb-print');if(vieux)vieux.remove();
-  var d=document.createElement('div');d.id='cpb-print';d.setAttribute('data-casse','non');d.innerHTML=cpbDocHTML();
+  var d=document.createElement('div');d.id='cpb-print';d.setAttribute('data-casse','non');d.setAttribute('data-lx','non');
   document.body.appendChild(d);
+  var n=cpbPaginer(d);
+  document.documentElement.classList.add('cpb-imprime');
+  return n;
+}
+function cpbImpressionFin(){document.documentElement.classList.remove('cpb-imprime');var x=document.getElementById('cpb-print');if(x)x.remove()}
+function cpbImprimer(){
+  cpbImpressionPreparer();
   var titre=document.title;
   document.title='Bilan Minotor — '+cpbBornes().lib+(CPB.nom?' — '+CPB.nom:'');
-  document.documentElement.classList.add('cpb-imprime');
-  var fin=function(){document.documentElement.classList.remove('cpb-imprime');document.title=titre;var x=document.getElementById('cpb-print');if(x)x.remove();window.removeEventListener('afterprint',fin)};
+  var fin=function(){cpbImpressionFin();document.title=titre;window.removeEventListener('afterprint',fin)};
   window.addEventListener('afterprint',fin);
   setTimeout(function(){try{window.print()}catch(_){}setTimeout(function(){if(document.documentElement.classList.contains('cpb-imprime')&&!matchMedia('print').matches)fin()},1500)},60);
 }
@@ -59691,8 +59979,8 @@ function cpbCsv(){
   var D=cpbDonnees(), c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')}, eu=function(v){return ((Number(v)||0)/(CPB.taux||1.13345)).toFixed(2).replace('.',',')};
   var L=[['Type','Date','Prop firm','Compte','Libellé','Demandé ($)','Montant ($)','Montant (€)']];
-  D.exp.forEach(function(r){L.push(['Dépense',r.date,r.propfirm,r.account,r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
-  D.pay.forEach(function(r){L.push(['Payout',r.date,r.propfirm,r.account,r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
+  D.exp.forEach(function(r){L.push(['Dépense',r.date,r.propfirm,cpbCompte(r.account),r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
+  D.pay.forEach(function(r){L.push(['Payout',r.date,r.propfirm,cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):''),r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
   L.sort(function(x,y){return x===L[0]?-1:y===L[0]?1:String(x[1]).localeCompare(String(y[1]))});
   var txt='﻿'+L.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));

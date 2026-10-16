@@ -915,7 +915,7 @@ dégradé profond, reflet, initiales blanches (`.jd-av`, `barre.css`) — barre 
 Le symbole `#jd-seal` (webp 512 en `data:`, utilisé par la barre, le préchargeur, l'écran
 d'accès, le bilan, l'onboarding) est le **taureau à cornes en or** choisi par l'utilisateur,
 **sans aucune mention de sa source** (choix de l'utilisateur) ; favicon et apple-touch-icon en
-PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.au-sous`, `.au-vl-mq-s` du préchargeur). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (le nom sous la lentille de verre, `.au-vl-mq`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<i>`), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). **La barre du haut ne garde que MINOTOR** (choix de l'utilisateur, 16 octobre 2026 : « enlève le texte trading et laisse juste minotor, bien centré par rapport au logo » ; `.hud-subtitle` caché), rogné à la hauteur de ses capitales (`text-box`) et centré au pixel sur l'encre du taureau (1 px plus bas sur ordinateur : ses cornes montent l'encre du logo ; 3 px de marge dedans, sinon le dégradé coupe le bas des O et des R).
+PNG 180 (carré noir arrondi). Le nom s'écrit **MINOTOR TRADING** dans **la police d'Apple** (choix de l'utilisateur) : `--v-brand` de `v2.css` = `-apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter…` — le vrai SF Pro sur Mac / iPhone / iPad, **Inter** ailleurs (chargée dans `#jd-polices` ; SF Pro ne peut pas être hébergée : licence Apple). Même pile pour `.au-mot` (`auth.css`) et la marque des certificats (`VC_MARQUE`, `certificat.js`). **Couleurs : MINOTOR en blanc** (dégradé blanc → ivoire), **TRADING et les filets en or** — pas tout en or (choix de l'utilisateur). MINOTOR en grand (600, espacé), TRADING en petites capitales espacées, lettres en `<i>`, centré entre deux filets d'or (`.au-sous`, `.au-vl-mq-s` du préchargeur). **Partout le même logo** (choix de l'utilisateur) : barre du haut, préchargeur (le nom sous la lentille de verre, `.au-vl-mq`), écran d'accès, onboarding (`.ob-marque`), bilan pour le comptable (`.cpb-marque`, TRADING lettre à lettre en `<em>` entre deux filets), certificats, et l'image de partage `og.png` — régénérée par `node outils/tests/og.mjs` (taureau `#jd-seal` lu dans `index.html`). Michroma reste chargée pour les titres des certificats (PAYOUT, CERTIFICAT). **Espacement des lettres** : la couche `v2zero` d'`injecte.py` le remet à zéro partout ; seul ce que déclarent `v2.css` et `outils/apple/apple.css` passe (couche `v2fort` : les titres serrés d'Apple, le jour de la page de calendrier `.ap-date` en capitales) — un espacement voulu ailleurs (bilan, accès) se déclare donc dans `v2.css` (ou `apple.css`). Logo de la barre : 44 px (36 px sur mobile), **sans filet entre le logo et le nom** (choix de l'utilisateur), animé comme sur l’écran d’accès (`.hud-halo` d’or qui tourne, `.hud-reflet` masqué par `--au-logo`, flottement `hudFlotte` ; rien en mouvement réduit). **La barre du haut ne garde que MINOTOR** (choix de l'utilisateur, 16 octobre 2026 : « enlève le texte trading et laisse juste minotor, bien centré par rapport au logo » ; `.hud-subtitle` caché), rogné à la hauteur de ses capitales (`text-box`) et centré au pixel sur l'encre du taureau (1 px plus bas sur ordinateur : ses cornes montent l'encre du logo ; 3 px de marge dedans, sinon le dégradé coupe le bas des O et des R).
 
 ### L'écran d'accès et le préchargeur (`outils/auth/`)
 
@@ -1162,16 +1162,41 @@ en une ligne « ×N », dont la feuille règle le prix commun, ouvre chaque acha
 Factures. Test : `cpaj.mjs` (factures factices dans `outils/tests/factices/`, CDN
 servis par curl ; et 390 844).
 
-**Le bilan pour le comptable** (`outils/compta/bilan.js` et `bilan.css`, bouton « Bilan » de
-l'en-tête, `cpbOuvrir`) : réglages à gauche (période : années, 12 mois, tout, ou de tel mois à
-tel mois ; nom ; taux 1 € = … $, par défaut `B30_TAUX_DEFAUT` ; sections en interrupteurs ;
-note), aperçu A4 à droite. Le document (`cpbDocHTML`) : bandeau noir et or (logo `#jd-seal`,
-MINOTOR en Cinzel), papier clair, synthèse en $ et en €, demandé / part des firmes, mois par
-mois (barres + tableau), par prop firm, dépenses par nature (`cpbNature` d'après le libellé),
-détail des dépenses et des payouts, justificatifs du coffre-fort, note. « Enregistrer en PDF »
-= impression du navigateur sur `#cpb-print` seul (`html.cpb-imprime`, `@page` A4, numéros de
-page, `color-scheme:light`) ; « Lignes en CSV » = un fichier daté. Test : `bilan.mjs`
-(PDF dans `shots/bilan.pdf`).
+**Le bilan pour le comptable** (`outils/compta/bilan.js` et `bilan.css`, bouton « Bilan » de l'en-tête, `cpbOuvrir`), **au style
+d'Apple** (choix de l'utilisateur, 16 octobre 2026, sur la planche de la comptabilité : « le bilan tel que montré » ; plus de bandeau
+noir, de filets d'or, de cartes à liseré ni de Cinzel — ne pas y revenir). **La fenêtre** (`#cpb`, `role=dialog`, focus gardé dedans,
+Échap la ferme et rend le focus au bouton « Bilan », `data-lx="non"`) : à gauche les listes des Réglages d'iOS (`.cpb-gr`,
+`.cpb-li`, tuile grise `.cpb-tu`) — la période en sélecteur segmenté (`.cpb-seg`, `role=radiogroup` : les années, 12 mois, Tout,
+Choisir — de tel mois à tel mois, `cpbPeriode`, ← → / Début / Fin, `cpbSegTouche`), « Sur le document » (Nom, Taux 1 € = … $ —
+par défaut `B30_TAUX_DEFAUT`, « Un seul taux, indicatif… »), les six sections en interrupteurs d'iOS (`button.cpb-sec[role=switch]`
+et son `.cpa-int[aria-checked]`, vert d'Apple quand c'est activé, `cpbSection`), la note ; en bas « Lignes en CSV » (capsule de
+verre) et « Enregistrer en PDF » (capsule teintée d'or, la seule action principale ; « choisis Enregistrer au format PDF » dans sa
+bulle et pour un lecteur d'écran). À droite **l'aperçu : de vraies pages A4** (794 × 1123 px) l'une sous l'autre, à la largeur de
+la colonne (`cpbEchelle` → `--cpb-k`, une mise à l'échelle par `transform` dans une enveloppe `.cpb-pgw` : un `zoom` recomposait le
+texte autrement que la mesure, et une ligne se cachait en bas d'une page au téléphone), avec en haut **« Page N sur M » ‹ ›**
+(`.cpb-pgr`, `cpbPage`, le numéro suit la lecture — `cpbSuivre`, IntersectionObserver) et × (opaque : il passe sur le papier).
+Le nom se tape et se lit tout de suite dans l'en-tête ; la page se recompose quand on s'arrête (`cpbApercuBientot`). **Le document,
+page par page** (`cpbPieces` → `cpbMesurer` → `cpbPaginer` : chaque morceau mesuré hors de l'écran, `.cpb-mesure`) : un titre
+n'est jamais seul en bas d'une page (il part avec le début de ce qui le suit), un tableau se coupe entre deux lignes (jamais moins
+de deux en bas d'une page ni une seule en haut de la suivante, ses en-têtes repris, « Détail des dépenses · suite » `.cpb-suite`,
+le total avec la dernière ligne), et le pied de chaque page dit « page N sur M ». Sur papier blanc (`.cpb-doc`, police d'Apple
+`-apple-system` / Inter ; `.cpb-doc` reste hors de la police imposée par `apple.css`) : **l'icône de l'app** (le taureau `#jd-seal`
+sur son carré noir), la marque (MINOTOR espacé, TRADING en or réparti lettre à lettre entre deux filets — l'espacement déclaré dans
+`v2.css`, sinon la couche `v2zero` l'efface), la période en grand (« Année 2026 », du … au …) ; établi pour (le nom, l'e-mail du
+compte), établi le, la devise et le taux ; **la synthèse** sur un panneau gris (résultat net en grand, payouts reçus, dépenses, en
+$ et en €), « Pour 1 $ dépensé » en piste pleine, demandé / part des firmes / comptes en tableau léger ; mois par mois (barres pleines
+vertes et rouges aux coins du haut arrondis, `cpbGrapheHTML`, puis le tableau et son total), par prop firm (logo sur une tuile
+sombre, net vert ou rouge signé), dépenses par nature (`cpbNature` d'après le libellé, la part en piste grise), détail des dépenses
+et des payouts (le compte par son nom, `cpbCompte` → `cpjCompte` ; un payout groupé nomme ses comptes), justificatifs du
+coffre-fort, note. Vert `#248A3D` et rouge `#D70015` (les nuances lisibles sur papier blanc d'Apple) pour les seuls chiffres ;
+les barres au vert et au rouge d'Apple. Tableaux à la Numbers : en-têtes gris, filets fins, total sur fond gris. **« Enregistrer en
+PDF »** = l'impression du navigateur sur ces mêmes pages (`cpbImpressionPreparer` : `#cpb-print`, composé à nouveau, `data-casse`
+et `data-lx` à `non` ; `html.cpb-imprime`, `@page{size:A4;margin:0}` — ni en-tête ni pied du navigateur —, une page de 296,5 mm par
+feuille ; le fond noir du site et la marge du bas de la page, plus forts que l'impression, sont forcés à zéro : ils ajoutaient une
+feuille noire ; `cpbImpressionFin`) ; le titre de la page devient « Bilan Minotor — Année 2026 — nom » (le nom du fichier
+proposé). « Lignes en CSV » = un fichier daté (« ; », le compte par son nom). `cpbDocHTML()` rend toutes les pages d'un bloc.
+Test : `bilan.mjs` (1440 900, 1024 768, 390 844, 360 740 ; le PDF dans `shots/bilan.pdf`, autant de feuilles A4 que de pages dans
+l'aperçu).
 
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
@@ -3309,7 +3334,7 @@ node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tab
 node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne par achat (historique de commandes sombre : 8 achats sur 10 lignes, l'échouée et la remboursée écartées et dites ; factures claires ; relevé de banque : les seuls débits des prop firms, convertis en dollars ; capture de téléphone en cartes), les montants (ni l'année, ni un n° de commande, ni une taille), l'ordre de la capture, deux achats le même jour restent deux, la firme qui ne se lit pas choisie d'un clic, une dépense par achat et un fichier au coffre, la capture réimportée décochée, un historique de payouts, une facture seule inchangée ; les tableaux collés (statut payé / remboursé, produit en libellé, euros convertis, CSV américain à « Paid at » et « Order ID », la prop firm choisie d'un clic dans l'onglet, Markdown, relevé de banque, « Nombre » = quantité, sans en-tête) et une page copiée sans colonnes, fiche par fiche, dépenses ou payouts (et 390 844)
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats, dans la feuille du journal : lu sur le compte (payé ×N, un clic ouvre sa fiche), à la main (le menu de l'issue : souris, clavier, Échap qui ne ferme que lui, un second clic le referme), relier à un compte suivi (et 390 844)
-node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
+node bilan.mjs            # bilan pour le comptable au style d'Apple : la fenêtre (focus, Échap), les pages A4 (rien ne déborde, « page N sur M », aucun titre seul en bas d'une page, un tableau coupé reprend ses en-têtes), « Page N sur M » ‹ ›, la période (souris, clavier, Choisir), le nom et le taux qui suivent, une section retirée, le PDF (autant de feuilles A4 que de pages, rien d'autre d'imprimé), le CSV (et 1024 768, 390 844, 360 740)
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluriel, sigles, faux amis), le HTML intact, ce qui n'est jamais souligné, une fois par texte, un texte ajouté / modifié / retiré, la bulle (définition, catégorie, dans l'écran, ne prend pas la souris, curseur), le clic sur le mot (sa fiche ; pas dans ce qui se clique, pas en sélectionnant, pas sur le texte neuf qu'un bouton redessine sous la souris), le défilement et le bouton qui la rangent, Mon profil → Préférences, le dictionnaire, l'ancien thème, la lecture en tranches, rien au doigt

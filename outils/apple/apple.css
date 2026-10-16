@@ -228,9 +228,6 @@ html.v2 :is(.pf-sw,.cpa-int,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important
   box-shadow:0 0 0 .5px rgba(0,0,0,.04)!important;transition:transform .32s var(--ap-ressort),width .2s!important}
 html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap){background:#30D158!important}
 html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(18px)!important}
-html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap){width:44px!important;height:22px!important}
-html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap)>i{width:26px!important;height:18px!important}
-html.v2 :is(.cpb-sec .cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(14px)!important}
 html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap){width:56px!important;height:28px!important;border:0!important;background:#39393D!important;box-shadow:none!important}
 html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important;width:32px!important;height:24px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
   transition:transform .32s var(--ap-ressort)!important}
