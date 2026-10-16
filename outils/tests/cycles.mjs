@@ -8,6 +8,9 @@
 // spectre) ; renommer et supprimer un cycle en fenêtres maison ; les plaques paraissent au défilement ;
 // rien ne déborde, aucune bulle title ni case native, cibles de 40 px au doigt ; rien ne bouge en mouvement réduit ;
 // l'ancien thème garde son rendu ; aucune fenêtre native, aucune erreur.
+// La forme simplifiée (16 octobre 2026) : la phrase de la page, d'où vient le prix d'une carte, la consigne de la quantité,
+// « un clic ouvre un cycle », la phrase des prop firms et du plan passent dans une bulle (data-tip) et restent lues par un
+// lecteur d'écran (.cy2-sr) ; rien n'est perdu ; ligne MESURE.
 //   node cycles.mjs            (1440 × 900)
 //   node cycles.mjs 390 844    (téléphone ; aussi 1280 800, 360 740)
 import {ouvrir,empireGros,S} from './base.mjs';
@@ -82,6 +85,37 @@ ok(R.rows.every((r,i,a)=>!i||parseFloat(a[i-1].v.replace(/[^\d.]/g,''))>=parseFl
 ok(R.pills.length===3&&R.pills[0]==='Cycle 1|true','les cycles en pastilles, le premier choisi : '+R.pills.join(' · '));
 ok(R.plan.length===3&&R.plan[0]&&!R.plan[1]&&R.planTot===R.planAtt,'tout le plan : une colonne par cycle, celle du cycle affiché allumée, total '+R.planTot);
 ok(R.ks.length===6&&R.ks[0]==='Comptes='+R.attKs.comptes&&R.ks[4]==='HT / TVA='+R.attKs.ht&&R.ks[5]==='Abonnements='+R.attKs.mois,'six instruments : '+R.ks.join(' · '));
+
+// 2 bis. La forme simplifiée : ce qui explique ou redit passe dans une bulle, et reste lu par un lecteur d'écran
+const FS=await p.evaluate(()=>{const q=s=>document.querySelector(s), qa=s=>[...document.querySelectorAll(s)];
+  const cache=e=>{if(!e)return null;const r=e.getBoundingClientRect();return r.width<=1&&r.height<=1};
+  const n=t=>String(t||'').replace(/[\s\u00A0\u202F]+/g,' ').trim();
+  const vis=el=>{const out=[];const marche=x=>{for(const c of x.childNodes){if(c.nodeType===3){if(c.textContent.trim())out.push(c.textContent)}else if(c.nodeType===1){
+    const cs=getComputedStyle(c);if(cs.display==='none'||cs.visibility==='hidden'||c.hidden||c.classList.contains('cy2-sr'))continue;marche(c)}}};if(el)marche(el);return n(out.join(''))};
+  const tip=e=>e?n(e.getAttribute('data-tip')):'';
+  const cartes=qa('#sim-cartes .cy2-f').filter(c=>c.querySelector('.cy2-f-pu'));
+  return {h1:tip(q('#sim-hero .cy2-tete h1')),p:cache(q('#sim-hero .cy2-tete p.cy2-sr')),pT:n((q('#sim-hero .cy2-tete p')||{}).textContent),
+    pfEm:vis(q('#cy2-pf-h em')),pfH:tip(q('#cy2-pf-h h2')),nG:simGroupes(getUserData().catalogue).length,
+    notes:cartes.map(c=>({sr:cache(c.querySelector('.cy2-f-note')),t:n((c.querySelector('.cy2-f-note')||{}).textContent),tip:tip(c.querySelector('.cy2-f-pu b'))})),
+    notesVues:qa('#sim-cartes .cy2-f-note').filter(e=>!cache(e)&&!e.closest('.cy2-f-info')).length,
+    calc:cartes.filter(c=>c.querySelector('.cy2-f-calc.vide')).map(c=>({sr:cache(c.querySelector('.cy2-f-calc.vide')),tip:tip(c.querySelector('.cy2-q.grand button.p'))})),
+    aucun:qa('#sim-cartes .cy2-f-chips i').filter(i=>/Aucun compte/.test(i.textContent)).map(cache),
+    planEm:vis(q('#cy2-salle .cy2-plan-t em')),planC:tip(q('#cy2-salle .cy2-plan-c')),
+    recapH:tip(q('#cy2-plan h2')),recapSr:cache(q('#cy2-plan .cy2-st-t em')),recapT:n((q('#cy2-plan .cy2-st-t em')||{}).textContent),
+    vu:vis(document.getElementById('view-sim'))}});
+ok(/^Compose tes vagues d’achats, une à une/.test(FS.h1)&&FS.p&&FS.h1===FS.pT,'la phrase de la page : dans la bulle du titre « Cycles », lue par un lecteur d’écran');
+ok(FS.pfEm===FS.nG+' firmes'&&/prix du comparateur/.test(FS.pfH),'les prop firms : « '+FS.pfEm+' » en vue, le reste dans la bulle du titre');
+ok(FS.notes.length>5&&FS.notes.every(x=>x.sr&&/^Prix du comparateur|./.test(x.t)&&x.tip===x.t)&&!FS.notesVues,'d’où vient le prix de chaque carte : dans la bulle du prix (« '+(FS.notes[0]||{}).t+' »), lu par un lecteur d’écran');
+ok(FS.calc.length>3&&FS.calc.every(x=>x.sr&&x.tip==='Ajoute un compte de cette taille au cycle'),'« Monte la quantité… » : dans la bulle du + ('+FS.calc.length+' cartes), lu par un lecteur d’écran');
+ok(FS.aucun.length>0&&FS.aucun.every(Boolean),'« Aucun compte chez elle » (que « 0 compte en cours » dit déjà) : lu par un lecteur d’écran seulement');
+ok(FS.planEm==='3 cycles · 18 comptes'&&FS.planC==='Un clic sur une colonne ouvre son cycle','tout le plan : « '+FS.planEm+' », la consigne dans la bulle des colonnes');
+ok(/^Chaque cycle garde ses comptes de son côté/.test(FS.recapH)&&FS.recapSr&&FS.recapH===FS.recapT,'le plan, cycle par cycle : sa phrase dans la bulle du titre');
+for(const t of ['Compose tes vagues','Prix du comparateur','Monte la quantité','un clic ouvre un cycle','ce que tu détiens déjà','Chaque cycle garde','Aucun compte chez elle'])
+  ok(!FS.vu.includes(t),'hors de la vue : « '+t+' »');
+await p.hover('#sim-hero .cy2-tete h1');await p.waitForTimeout(250);
+ok(await p.evaluate(t=>{const b=document.querySelector('.cpf-tip.on');return !!b&&b.textContent.replace(/[\s\u00A0]+/g,' ').trim()===t},FS.h1),'au survol du titre, la bulle dit la phrase de la page');
+await p.mouse.move(2,2);
+console.log('MESURE texte en vue de la page Cycles : '+FS.vu.length+' caractères');
 
 // 3. Les gestes du pupitre : la durée des abonnements, un autre cycle par sa colonne
 await p.evaluate(()=>document.querySelector('#cy2-salle .cy2-q-mois button.p').click());await p.waitForTimeout(300);

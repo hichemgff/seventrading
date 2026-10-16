@@ -21,6 +21,13 @@
    Les données et les gestes ne changent pas : panierCalc, simQte, simPick, simSetMois, simSetResets,
    simSetActives, simCycle…, cpfPfSync à chaque affichage (ensureSimShape), l'ordre du comparateur (simGroupes).
    L'ancien thème garde son rendu (.sim-v1, renderSim d'origine). Préfixe cy2-, état CY2.
+   La forme simplifiée (choix de l'utilisateur, 16 octobre 2026 : « la même chose pour la partie cycle », après l'équation,
+   la Discipline et les Statistiques — plus clair, sans rien enlever) : une phrase qui explique ou redit passe dans la bulle
+   (data-tip) de ce qu'elle explique et reste lue par un lecteur d'écran (.cy2-sr) — la phrase de la page (titre « Cycles »),
+   « un clic ouvre un cycle » (colonnes de « Tout le plan »), ce que montre la liste des prop firms (son titre ; « 12 firmes »
+   reste), d'où vient le prix d'une carte (le prix), « Monte la quantité… » (le + d'une taille pas encore prise), « Aucun
+   compte chez elle » (que « 0 compte en cours » dit déjà), la phrase du plan cycle par cycle (son titre). Ce qui porte une
+   bulle d'explication a le curseur d'aide (.cy2-tt).
    Test : outils/tests/cycles.mjs (et cycdrag, pftout, pfcpf). */
 var CY2={entree:false,actif:'',tot:{},sig:{},vus:{},io:null,ancre:null,focus:null,rendu:0};
 
@@ -111,11 +118,11 @@ function cy2Donnees(){
 }
 
 /* ── Les boutons de la page ── */
-function cy2QteHTML(cle,n,moins,plus,lab,cls,max){
+function cy2QteHTML(cle,n,moins,plus,lab,cls,max,tipPlus){
   return '<div class="cy2-q'+(cls?' '+cls:'')+'" role="group" aria-label="'+cy2E(lab)+'">'
     +'<button type="button" class="m" aria-label="Un de moins" onclick="'+moins+'"'+(n>0?'':' disabled')+' data-cy="'+cy2E(cle)+':m">'+cy2Ico('moins')+'</button>'
     +'<b>'+n+'</b>'
-    +'<button type="button" class="p" aria-label="Un de plus" onclick="'+plus+'"'+(max!=null&&n>=max?' disabled':'')+' data-cy="'+cy2E(cle)+':p">'+cy2Ico('plus')+'</button></div>';
+    +'<button type="button" class="p" aria-label="Un de plus" onclick="'+plus+'"'+(max!=null&&n>=max?' disabled':'')+(tipPlus?' data-tip="'+cy2E(tipPlus)+'"':'')+' data-cy="'+cy2E(cle)+':p">'+cy2Ico('plus')+'</button></div>';
 }
 function cy2AllerFirmes(){
   var h=document.getElementById('cy2-pf-h')||document.getElementById('sim-cartes');
@@ -132,8 +139,9 @@ async function cy2Vider(){
 
 /* ══ L'en-tête de la page ══ */
 function cy2TeteHTML(D){
-  return '<header class="cy2-tete"><div class="cy2-tete-t"><span class="cy2-sur">Prop firms</span><h1>Cycles</h1>'
-    +'<p>Compose tes vagues d’achats, une à une : les prix viennent du comparateur et se mettent à jour tout seuls, abonnements, resets et activations compris.</p></div>'
+  var dit='Compose tes vagues d’achats, une à une : les prix viennent du comparateur et se mettent à jour tout seuls, abonnements, resets et activations compris.';
+  return '<header class="cy2-tete"><div class="cy2-tete-t"><span class="cy2-sur">Prop firms</span><h1 class="cy2-tt" data-tip="'+cy2E(dit)+'">Cycles</h1>'
+    +'<p class="cy2-sr">'+dit+'</p></div>'
     +'<div class="cy2-tete-a"><button type="button" class="cy2-b2" onclick="switchView(\'comparateur\')">'+cy2Ico('comparer')+'<span>Le comparateur</span></button></div></header>';
 }
 
@@ -201,8 +209,8 @@ function cy2ColonnesHTML(D){
   }).join('');
   return '<div class="cy2-plan">'
     +'<div class="cy2-plan-t"><span class="cy2-lab">Tout le plan</span><b data-v="'+tot.toFixed(2)+'">'+simFmt(tot)+'</b>'
-      +'<em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+' · un clic ouvre un cycle</em></div>'
-    +'<div class="cy2-plan-c" role="group" aria-label="Les cycles du plan">'+cols+'</div></div>';
+      +'<em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+'<span class="cy2-sr"> · un clic ouvre un cycle</span></em></div>'
+    +'<div class="cy2-plan-c" role="group" aria-label="Les cycles du plan" data-tip="Un clic sur une colonne ouvre son cycle">'+cols+'</div></div>';
 }
 function cy2KHTML(cls,ico,lab,val,sub,viz,num){
   return '<div class="cy2-k'+(cls?' '+cls:'')+'"><span class="cy2-k-h"><i class="cy2-k-i">'+cy2Ico(ico)+'</i>'+lab+'</span>'
@@ -307,7 +315,8 @@ function cy2PanHTML(D){
 function cy2TeteFirmesHTML(D){
   var n=simGroupes(D.C.cat).length;
   return '<header class="cy2-st cy2-st-pf" id="cy2-pf-h"><span class="cy2-st-i">'+cy2Ico('firme')+'</span>'
-    +'<div class="cy2-st-t"><h2>Les prop firms</h2><em>'+cy2Pl(n,'firme')+' · ce que tu détiens déjà chez chacune, puis ce que tu composes · prix du comparateur</em></div></header>';
+    +'<div class="cy2-st-t"><h2 class="cy2-tt" data-tip="Ce que tu détiens déjà chez chacune, puis ce que tu composes · prix du comparateur">Les prop firms</h2>'
+      +'<em>'+cy2Pl(n,'firme')+'<span class="cy2-sr"> · ce que tu détiens déjà chez chacune, puis ce que tu composes · prix du comparateur</span></em></div></header>';
 }
 /* Le code officiel de la taille choisie (verre doré, un clic le copie) ; « Code à venir » quand la remise
    relevée n'a pas encore de code public. */
@@ -361,11 +370,12 @@ function cy2CarteHTML(g,i,C,PARC){
   var offre=o
     ?'<div class="cy2-f-of">'
         +'<div class="cy2-f-prix">'
-          +'<div class="cy2-f-pu"><b class="px">'+simFmt(pu)+'</b>'+(Number(o.plein)>pu?'<s>'+simFmt(o.plein)+'</s>':'')
-            +'<em>'+(f.recurrent?'par mois · par compte':'par compte')+(pu!==Number(o.prix)?' · tarif de pack':'')+'</em></div>'
-          +cy2QteHTML('q:'+S.k+':'+S.o,n,'simQte(\''+kJ+'\',\''+oJ+'\',-1)','simQte(\''+kJ+'\',\''+oJ+'\',1)','Comptes '+g.nom+' '+cy2K(o.taille),'grand')
+          +'<div class="cy2-f-pu"><b class="px'+(note?' cy2-tt':'')+'"'+(note?' data-tip="'+cy2E(note)+'"':'')+'>'+simFmt(pu)+'</b>'+(Number(o.plein)>pu?'<s>'+simFmt(o.plein)+'</s>':'')
+            +'<em>'+(f.recurrent?'par mois · par compte':'par compte')+(pu!==Number(o.prix)?' · tarif de pack':'')+'</em>'
+            +(note?'<span class="cy2-f-note cy2-sr">'+cy2E(note)+'</span>':'')+'</div>'
+          +cy2QteHTML('q:'+S.k+':'+S.o,n,'simQte(\''+kJ+'\',\''+oJ+'\',-1)','simQte(\''+kJ+'\',\''+oJ+'\',1)','Comptes '+g.nom+' '+cy2K(o.taille),'grand',null,n?'':'Ajoute un compte de cette taille au cycle')
         +'</div>'
-        +'<p class="cy2-f-calc'+(n?'':' vide')+'">'+(n?n+' × '+simFmt(pu)+(x&&x.mois>1?' × '+x.mois+' mois':'')+(x&&(x.resets||x.activ)?' + options':'')+(x&&x.tva?' + TVA':'')+' = <b>'+simFmt(x?x.total:0)+'</b>':'Monte la quantité pour ajouter cette taille au cycle')+'</p>'
+        +'<p class="cy2-f-calc'+(n?'':' vide cy2-sr')+'">'+(n?n+' × '+simFmt(pu)+(x&&x.mois>1?' × '+x.mois+' mois':'')+(x&&(x.resets||x.activ)?' + options':'')+(x&&x.tva?' + TVA':'')+' = <b>'+simFmt(x?x.total:0)+'</b>':'Monte la quantité pour ajouter cette taille au cycle')+'</p>'
         +'<dl class="cy2-f-sp" data-carre>'
           +spec('Objectif',Number(o.objectif)?simFmt(o.objectif):'—')+spec('Perte max',Number(o.perteMax)?simFmt(o.perteMax):'—')
           +spec('Reset',Number(o.reset)?simFmt(o.reset):'—')+(Number(o.activation)?spec('Activation',simFmt(o.activation)):'')
@@ -384,9 +394,9 @@ function cy2CarteHTML(g,i,C,PARC){
       +(site?'<a class="cy2-f-site" href="'+cy2E(site)+'" target="_blank" rel="noopener noreferrer" data-tip="Ouvrir le site de '+cy2E(g.nom)+'" aria-label="Le site de '+cy2E(g.nom)+'">'+cy2Ico('lien')+'</a>':'')
     +'</header>'
     +'<div class="cy2-f-parc"><span class="cy2-f-n'+(actifs?'':' zero')+'"><b>'+actifs+'</b> compte'+(actifs>1?'s':'')+' en cours</span>'
-      +'<span class="cy2-f-chips">'+(chips.length?chips.map(function(p){return '<i class="'+p[0]+'">'+p[1]+'</i>'}).join(''):'<i>Aucun compte chez elle</i>')+'</span></div>'
+      +'<span class="cy2-f-chips">'+(chips.length?chips.map(function(p){return '<i class="'+p[0]+'">'+p[1]+'</i>'}).join(''):'<i class="cy2-sr">Aucun compte chez elle</i>')+'</span></div>'
     +gam+tailles+offre
-    +((code||note)?'<div class="cy2-f-info">'+(note?'<p class="cy2-f-note">'+cy2E(note)+'</p>':'')+(code?'<div class="cy2-f-code">'+code+'</div>':'')+'</div>':'')
+    +((code||(note&&!o))?'<div class="cy2-f-info">'+(note&&!o?'<p class="cy2-f-note">'+cy2E(note)+'</p>':'')+(code?'<div class="cy2-f-code">'+code+'</div>':'')+'</div>':'')
     +'<footer class="cy2-f-pied'+(siennes.length?'':' vide')+'">'
       +'<span class="cy2-f-pan">'+(siennes.length
         ?'<em>Dans ce cycle</em>'+siennes.map(function(y){return '<i>'+y.l.n+' × '+cy2K(y.o.taille)+(y.f.gamme&&g.gammes.length>1?' <u>'+cy2E(y.f.gamme)+'</u>':'')+'</i>'}).join('')
@@ -418,8 +428,8 @@ function cy2PlanHTML(D){
       +'<b class="cy2-pl-v">'+simFmt(x.K.net)+'</b></div>';
   }).join('');
   return '<section class="cy2-pl cpx-rv" id="cy2-plan" data-casse="non">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+cy2Ico('plan')+'</span><div class="cy2-st-t"><h2>Le plan, cycle par cycle</h2>'
-      +'<em>Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.</em></div></header>'
+    +'<header class="cy2-st"><span class="cy2-st-i">'+cy2Ico('plan')+'</span><div class="cy2-st-t"><h2 class="cy2-tt" data-tip="Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.">Le plan, cycle par cycle</h2>'
+      +'<em class="cy2-sr">Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.</em></div></header>'
     +'<div class="cy2-pl-th" aria-hidden="true"><span>Cycle</span><span>Ce qu’il contient</span><span>Comptes</span><span>Remise</span><span></span><span>Total</span></div>'
     +'<div class="cy2-pl-l">'+lignes+'</div>'
     +'<footer class="cy2-pl-t"><span>Tout le plan</span><em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+'</em><b>'+simFmt(tot)+'</b></footer>'
