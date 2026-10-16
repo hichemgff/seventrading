@@ -1,4 +1,4 @@
-// Le mode Swing (outils/swing/, 16 octobre 2026) : les deux modes et la bascule en haut de l'accueil (souris, clavier,
+// Le mode Swing (outils/swing/, 16 octobre 2026) : les deux modes et la bascule de la barre du haut (souris, clavier,
 // la transition, mouvement réduit, la palette, Mon profil, le menu « Ma semaine »), le mode Scalping inchangé, le moteur
 // sur des relevés réels (le daily, les week-ends sans les lundis de rollover, la saison, les échéances et le rollover, les
 // annonces, le risque, le stress test, les règles des firmes, le feu de la semaine, l'onboarding), le cockpit bloc par
@@ -21,6 +21,9 @@ const nb=s=>String(s==null?'':s).replace(/[  ]/g,' ');
 fs.mkdirSync(S+'shots',{recursive:true});
 const shot=async n=>p.screenshot({path:S+'shots/sw_'+n+'_'+W+'.png'});
 const pause=async(ms=260)=>{await p.waitForTimeout(ms)};
+// La bascule de la barre du haut : le sélecteur segmenté (ou, au téléphone, le bouton rond qui passe à l'autre mode).
+const etroit=W<=560;
+const basculer=async vers=>{if(etroit){const v=await p.getAttribute('#jdm .jdm-rond','data-jdm');if(v!==vers)throw new Error('le bouton rond mène à '+v);await p.click('#jdm .jdm-rond')}else await p.click('#jdm .jdm-b[data-jdm="'+vers+'"]')};
 const clic=async(sel,ms)=>{await p.click(sel);await pause(ms)};
 await p.clock.setFixedTime(new Date(SW_HEURE));
 await swRoutes(p);
@@ -30,15 +33,22 @@ await swRoutes(p);
 await p.evaluate(SW_DONNEES);
 await p.evaluate(()=>switchView('home'));await pause(900);
 
-// ═══ 1. Le mode Scalping : la bascule, et rien d'autre ═══
-const s0=await p.evaluate(()=>{const b=document.getElementById('jdm'),c=document.querySelector('#view-home>.container');
+// ═══ 1. Le mode Scalping : la bascule dans la barre du haut, et rien d'autre ═══
+const s0=await p.evaluate(()=>{const b=document.getElementById('jdm'),c=document.querySelector('#view-home>.container'),st=document.querySelector('.hud-bar .hud-status');
   const g=[...document.querySelectorAll('.sidebar .nav-group')].map(x=>x.textContent.trim());
-  return {premier:c.firstElementChild===b,radios:b?b.querySelectorAll('[role=radio]').length:0,coche:b&&b.querySelector('[aria-checked=true]').dataset.jdm,
+  const R=e=>e.getBoundingClientRect(),vis=e=>e&&e.offsetParent!==null,ctrl=[...b.querySelectorAll('.jdm-seg,.jdm-rond')].filter(vis)[0];
+  const gauche=Math.max(R(document.querySelector('.hud-brand')).right,vis(document.querySelector('.v2-crumb'))?R(document.querySelector('.v2-crumb')).right:0);
+  return {barre:b.parentElement===st&&b.nextElementSibling===st.querySelector('.hud-act'),accueil:!c.contains(b)&&c.firstElementChild.classList.contains('home-hero'),
+    ctrl:ctrl&&ctrl.className,place:ctrl?Math.round(R(ctrl).left-gauche):-1,dansBarre:ctrl&&R(ctrl).bottom<=R(document.querySelector('.hud-bar')).bottom+1,
+    rond:vis(b.querySelector('.jdm-rond'))?[b.querySelector('.jdm-rond').offsetHeight,document.querySelector('.hud-act').offsetHeight]:null,
+    radios:b?b.querySelectorAll('[role=radio]').length:0,coche:b&&b.querySelector('[aria-checked=true]').dataset.jdm,
     swing:document.documentElement.classList.contains('jd-swing'),hero:getComputedStyle(document.querySelector('#view-home .home-hero')).display!=='none',
     acc2:document.getElementById('acc2').children.length>0,sw:getComputedStyle(document.getElementById('sw')).display,mode:getUserData().mode,
     journee:g.includes('Ma journée'),semaine:g.includes('Ma semaine'),eq:document.querySelector('.sidebar .nav-item[data-view="equation"]').textContent.trim(),
     pos:!!document.querySelector('.sidebar .nav-item[data-view="positions"]'),onclick:document.querySelector('.sidebar .nav-item[data-view="equation"]').getAttribute('onclick')}});
-ok(s0.premier&&s0.radios===2&&s0.coche==='scalping','la bascule en tête de l’accueil : deux modes, Scalping coché');
+ok(s0.barre&&s0.accueil&&s0.radios===2&&s0.coche==='scalping','la bascule dans la barre du haut, avant la recherche (l’accueil commence par son bandeau, comme avant) : deux modes, Scalping coché');
+ok(s0.ctrl===(etroit?'jdm-rond':'jdm-seg')&&s0.place>=4&&s0.dansBarre&&(!etroit||s0.rond[0]===s0.rond[1]),
+  (etroit?'au téléphone, un bouton rond de la taille de la recherche':'le sélecteur segmenté')+', sans toucher au logo ni au fil d’Ariane ('+s0.place+' px d’écart)');
 ok(!s0.swing&&s0.hero&&s0.acc2&&s0.sw==='none'&&s0.mode===undefined,'le mode Scalping : l’accueil d’avant (bandeau, #acc2), le cockpit caché, rien d’écrit');
 ok(s0.journee&&!s0.semaine&&/Équation du risque/.test(s0.eq)&&!s0.pos&&/ouvrirRituel/.test(s0.onclick),'le menu du Scalping : « Ma journée », « Équation du risque », pas de « Mes positions »');
 await shot('01_scalping');
@@ -96,7 +106,7 @@ ok(ri.f0.feu===null&&ri.f1.feu==='ambre'&&ri.f1.parForme&&ri.f2.feu==='rouge'&&r
   'le feu : il attend ta forme ; pas au top = prudence au mieux ; pas en état = stop ; deux voyants rouges = stop ; une indication ne compte pas');
 
 // ═══ 3. Basculer en Swing : la transition, le cockpit, le menu ═══
-await p.click('#jdm .jdm-b[data-jdm="swing"]');await pause(320);
+await basculer('swing');await pause(320);
 const tr=await p.evaluate(()=>{const z=document.getElementById('jdm-zoom');return {on:!!z&&z.classList.contains('on'),m:z&&z.querySelector('.jdm-z-m .vers').textContent,t:z?z.querySelectorAll('.jdm-z-t').length:0}});
 ok(tr.on&&tr.m==='Swing'&&tr.t===11,'la transition « le temps change d’échelle » : la règle du temps, de la seconde au mois, vers « Swing »');
 await shot('02_transition');
@@ -106,8 +116,9 @@ const s1=await p.evaluate(()=>{const g=[...document.querySelectorAll('.sidebar .
     acc:getComputedStyle(document.getElementById('acc2')).display,sw:getComputedStyle(document.getElementById('sw')).display,blocs:[...document.querySelectorAll('#sw .sw-b')].map(b=>b.id+':'+(b.innerHTML.length>200)),
     casse:[...document.querySelectorAll('#sw .sw-b')].filter(b=>/n’a pas pu se dessiner/.test(b.textContent)).length,zoom:document.getElementById('jdm-zoom').classList.contains('on'),
     semaine:g.includes('Ma semaine'),eq:eq.textContent.trim(),pos:(document.querySelector('.sidebar .nav-item[data-view="positions"]')||{}).textContent,coche:document.querySelector('#jdm [aria-checked=true]').dataset.jdm,
-    focus:document.activeElement&&document.activeElement.dataset.jdm}});
-ok(s1.swing&&s1.mode==='swing'&&JSON.stringify(s1.modes)==='["scalping","swing"]'&&s1.coche==='swing'&&s1.focus==='swing','en Swing : le mode écrit (et les deux modes connus), la bascule cochée, le focus gardé');
+    focus:document.activeElement&&(document.activeElement.classList.contains('jdm-rond')?'rond>'+document.activeElement.dataset.jdm:document.activeElement.dataset.jdm),
+    rond:(document.querySelector('#jdm .jdm-rond')||{}).getAttribute('aria-label')}});
+ok(s1.swing&&s1.mode==='swing'&&JSON.stringify(s1.modes)==='["scalping","swing"]'&&s1.coche==='swing'&&s1.focus===(etroit?'rond>scalping':'swing')&&s1.rond==='Mode Swing. Passer en mode Scalping','en Swing : le mode écrit (et les deux modes connus), la bascule cochée, le focus gardé');
 ok(s1.hero==='none'&&s1.acc==='none'&&s1.sw==='block'&&!s1.zoom,'le cockpit à la place du bandeau et de #acc2 ; la transition rangée');
 ok(s1.blocs.length===10&&s1.blocs.every(x=>/:true$/.test(x))&&!s1.casse,'les dix blocs dessinés : '+s1.blocs.map(x=>x.split(':')[0].replace('sw-','')).join(', '));
 ok(s1.semaine&&s1.eq==='Plan de la semaine'&&/Mes positions/.test(s1.pos||''),'le menu du Swing : « Ma semaine », « Plan de la semaine », « Mes positions »');
@@ -315,11 +326,21 @@ await p.fill('#jdk-q','position');await pause(250);
 ok(await p.evaluate(()=>[...document.querySelectorAll('#jdk-l .jdk-it')].some(x=>/Ouvrir une position/.test(x.textContent))),'la palette : « Ouvrir une position »');
 await p.keyboard.press('Escape');await pause(200);
 await p.evaluate(()=>window.scrollTo(0,0));
-await p.focus('#jdm .jdm-b[data-jdm="swing"]');await p.keyboard.press('ArrowLeft');await pause(1700);
-const kb=await p.evaluate(()=>({m:getUserData().mode,f:document.activeElement&&document.activeElement.dataset.jdm,sw:document.documentElement.classList.contains('jd-swing'),hero:getComputedStyle(document.querySelector('#view-home .home-hero')).display}));
-ok(kb.m==='scalping'&&kb.f==='scalping'&&!kb.sw&&kb.hero!=='none','au clavier : ← revient au Scalping, le focus sur la bascule, l’accueil d’avant');
+if(etroit){await p.focus('#jdm .jdm-rond');await p.keyboard.press('Enter')}else{await p.focus('#jdm .jdm-b[data-jdm="swing"]');await p.keyboard.press('ArrowLeft')}
+await p.waitForFunction(()=>!document.getElementById('jdm-zoom').classList.contains('on'),null,{timeout:8000}).catch(()=>{});await pause(300);
+const kb=await p.evaluate(()=>({m:getUserData().mode,f:document.activeElement&&(document.activeElement.classList.contains('jdm-rond')?'rond>'+document.activeElement.dataset.jdm:document.activeElement.dataset.jdm),sw:document.documentElement.classList.contains('jd-swing'),hero:getComputedStyle(document.querySelector('#view-home .home-hero')).display}));
+ok(kb.m==='scalping'&&kb.f===(etroit?'rond>swing':'scalping')&&!kb.sw&&kb.hero!=='none','au clavier : '+(etroit?'Entrée sur le bouton rond':'←')+' revient au Scalping, le focus sur la bascule, l’accueil d’avant');
+// Depuis une autre page : la bascule mène au tableau de bord du nouveau mode, avec la transition.
+await p.evaluate(()=>switchView('stats'));await pause(500);
+await basculer('swing');await pause(300);
+const ap=await p.evaluate(()=>({z:document.getElementById('jdm-zoom').classList.contains('on'),v:currentView}));
+await p.waitForFunction(()=>!document.getElementById('jdm-zoom').classList.contains('on'),null,{timeout:8000}).catch(()=>{});await pause(300);
+const ap2=await p.evaluate(()=>({v:currentView,m:getUserData().mode,sw:getComputedStyle(document.getElementById('sw')).display,y:Math.round(scrollY),
+  f:document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest('#jdm')}));
+ok(ap.z&&ap2.v==='home'&&ap2.m==='swing'&&ap2.sw==='block'&&ap2.y===0&&ap2.f,'depuis les Statistiques : la transition, puis le tableau de bord Swing, en haut de page, le focus sur la bascule');
+await p.evaluate(()=>jdModeChoisir('scalping',{sans:1}));await pause(500);
 await p.evaluate(()=>{document.documentElement.classList.add('v2-calme')});
-await p.click('#jdm .jdm-b[data-jdm="swing"]');await pause(150);
+await basculer('swing');await pause(150);
 const calme=await p.evaluate(()=>({sw:document.documentElement.classList.contains('jd-swing'),z:(document.getElementById('jdm-zoom')||{classList:{contains:()=>false}}).classList.contains('on'),
   anim:[...document.querySelectorAll('#sw *')].filter(e=>e.getAnimations&&e.getAnimations().some(a=>a.playState==='running')).length}));
 ok(calme.sw&&!calme.z&&calme.anim===0,'en mouvement réduit : la bascule tout de suite, sans transition ni animation');
@@ -347,7 +368,7 @@ const au=await p.evaluate(m=>{
   const zone=[document.getElementById('sw'),document.getElementById('jdm')];
   const t=zone.reduce((n,z)=>n+z.querySelectorAll('[title]').length,0),sel=zone.reduce((n,z)=>n+z.querySelectorAll('select,input[type=checkbox],input[type=radio]').length,0);
   const deb=[];document.querySelectorAll('#sw .sw-b, #sw .sw-p, #sw .sw-j, #sw .sw-cd').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.right>innerWidth+1&&!e.closest('.sw-sem,.sw-cal-g'))deb.push(e.id||e.className)});
-  const petits=[];if(m)document.querySelectorAll('#sw button, #sw [role=radio], #sw [role=switch], #sw [role=slider], #jdm button').forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&(r.height<40||r.width<40))petits.push((b.dataset.f||b.className)+' '+Math.round(r.width)+'×'+Math.round(r.height))});
+  const petits=[];if(m)document.querySelectorAll('#sw button, #sw [role=radio], #sw [role=switch], #sw [role=slider]').forEach(b=>{const r=b.getBoundingClientRect();if(r.width&&(r.height<40||r.width<40))petits.push((b.dataset.f||b.className)+' '+Math.round(r.width)+'×'+Math.round(r.height))});
   return {t,sel,h:document.documentElement.scrollWidth>innerWidth+1,deb,petits:petits.slice(0,8)}},mobile);
 ok(!au.t&&!au.sel,'ni title, ni select, ni case ou bouton radio natifs');
 ok(!au.h&&!au.deb.length,'rien ne déborde de la page'+(au.deb.length?' '+JSON.stringify(au.deb):''));

@@ -7,9 +7,12 @@
      déclarés à l'onboarding (jdModesDeStyles) : ['scalping'], ['swing'] ou les deux. Tout le monde a la bascule.
    - html.jd-swing : posé en mode Swing ; ce qui change ailleurs (le menu, la Discipline…) s'y accroche. Le mode Scalping
      n'a aucune adaptation : sans cette classe, tout est exactement comme avant.
-   - La bascule #jdm (en tête de #view-home) : le sélecteur segmenté d'Apple (radiogroup ; ← → Début Fin), le pouce qui
-     glisse. Changer de mode joue « le temps change d'échelle » (#jdm-zoom) : la règle du temps glisse de la minute à la
-     semaine (ou l'inverse) ; seulement transform et opacity, rien en mouvement réduit.
+   - La bascule #jdm, dans la barre du haut, avant la recherche (choix de l'utilisateur : « sur la barre du haut, pour ne pas
+     dérégler le design du dashboard » ; le tableau de bord n'a rien en plus) : le sélecteur segmenté d'Apple (radiogroup ;
+     ← → Début Fin), le pouce qui glisse ; au téléphone (moins de 560 px), un bouton rond comme la recherche et la cloche,
+     au symbole du mode en cours, qui passe à l'autre. Changer de mode joue « le temps change d'échelle » (#jdm-zoom) : la
+     règle du temps glisse de la minute à la semaine (ou l'inverse) ; seulement transform et opacity, rien en mouvement
+     réduit. Depuis une autre page, la bascule mène au tableau de bord du nouveau mode.
    - En mode Swing, renderHome dessine le cockpit swing (#sw, outils/swing/swing.js) à la place du bandeau « Bonjour » et
      de #acc2, qui ne sont ni dessinés ni montrés ; revenir au Scalping redessine l'accueil d'avant, tel quel.
    - Le menu en mode Swing (jdModeMenu) : « Ma journée » devient « Ma semaine », « Équation du risque » devient « Plan de la
@@ -40,15 +43,16 @@ function jdModesDeStyles(st){
 }
 function jdmIco(n){return typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF[n]?jdSF(n):''}
 
-/* ─── La bascule et l'hôte du cockpit, posés une fois dans l'accueil ─── */
+/* ─── La bascule (dans la barre du haut) et l'hôte du cockpit (dans l'accueil), posés une fois ─── */
 function jdModeMonter(){
-  var c=document.querySelector('#view-home>.container');if(!c)return;
-  if(!document.getElementById('jdm')){
-    var b=document.createElement('div');b.id='jdm';b.className='jdm';b.setAttribute('data-casse','non');
-    c.insertBefore(b,c.firstChild);
-    b.addEventListener('click',function(e){var x=e.target.closest('[data-jdm]');if(x)jdModeChoisir(x.getAttribute('data-jdm'),{focus:true})});
+  var st=document.querySelector('.hud-bar .hud-status');
+  if(st&&!document.getElementById('jdm')){
+    var b=document.createElement('div');b.id='jdm';b.className='jdm';b.setAttribute('data-casse','non');b.setAttribute('data-carre','');
+    st.insertBefore(b,st.querySelector('.hud-act')||st.firstChild);
+    b.addEventListener('click',function(e){var x=e.target.closest('[data-jdm]');if(x)jdModeChoisir(x.getAttribute('data-jdm'),{focus:true,aller:true})});
     b.addEventListener('keydown',jdModeTouche);
   }
+  var c=document.querySelector('#view-home>.container');if(!c)return;
   if(!document.getElementById('sw')){
     var s=document.createElement('div');s.id='sw';s.className='sw';s.setAttribute('data-casse','non');
     var a=document.getElementById('acc2');
@@ -58,13 +62,16 @@ function jdModeMonter(){
 }
 function jdModeBascule(){
   var b=document.getElementById('jdm');if(!b)return;
-  var m=jdMode();
+  var m=jdMode(),A=JDM_MODES.filter(function(x){return x.id===m})[0],B=JDM_MODES.filter(function(x){return x.id!==m})[0];
   b.innerHTML='<div class="jdm-seg" role="radiogroup" aria-label="Mode du tableau de bord" style="--i:'+(m==='swing'?1:0)+'">'
     +'<i class="jdm-pouce" aria-hidden="true"></i>'
     +JDM_MODES.map(function(x){var on=x.id===m;
       return '<button type="button" role="radio" class="jdm-b'+(on?' on':'')+'" data-jdm="'+x.id+'" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" data-tip="'+jdmE(x.tip)+'">'
         +'<span class="jdm-i" aria-hidden="true">'+jdmIco(x.sf)+'</span><span class="jdm-l">'+x.l+'</span></button>'}).join('')
-    +'</div>';
+    +'</div>'
+    // Au téléphone : un bouton rond, au symbole du mode en cours ; il passe à l'autre.
+    +'<button type="button" class="jdm-rond" data-jdm="'+B.id+'" aria-label="'+jdmE('Mode '+A.l+'. Passer en mode '+B.l)+'" data-tip="'+jdmE('Mode '+A.l+' · passer en '+B.l)+'">'
+      +'<span class="jdm-i" aria-hidden="true">'+jdmIco(A.sf)+'</span></button>';
 }
 function jdModeTouche(e){
   var b=e.target.closest('.jdm-b');if(!b)return;
@@ -74,7 +81,7 @@ function jdModeTouche(e){
   else if(e.key==='Home')j=0;else if(e.key==='End')j=L.length-1;
   else return;
   e.preventDefault();
-  if(j!==i)jdModeChoisir(L[j],{focus:true});
+  if(j!==i)jdModeChoisir(L[j],{focus:true,aller:true});
 }
 
 /* ─── Le mode appliqué : la classe, la bascule, le menu ─── */
@@ -126,15 +133,21 @@ function jdModeChoisir(m,o){
   if(!Array.isArray(d.modes)||d.modes.indexOf(m)<0)d.modes=(Array.isArray(d.modes)?d.modes:['scalping']).concat([m]).filter(function(x,i,a){return a.indexOf(x)===i});
   try{if(typeof saveUserData==='function')saveUserData(d)}catch(e){console.error('mode:',e)}
   var accueil=typeof currentView==='undefined'||currentView==='home';
+  // Depuis une autre page, la bascule de la barre du haut (o.aller) mène au tableau de bord du nouveau mode.
   var poser=function(){
     jdModeAppliquer(d);
     if(accueil){window.a2oEntree=1;window.swEntree=1;try{renderHome()}catch(e){console.error('mode:',e)}}
+    else if(o.aller&&typeof switchView==='function'){try{switchView('home');window.scrollTo(0,0)}catch(e){console.error('mode:',e)}}
     if(o.focus)jdModeFocus();
   };
-  if(!accueil||!o.focus&&o.sans||jdModeCalme()||!jdModeV2()){poser();return}
+  if(!accueil&&!o.aller||!o.focus&&o.sans||jdModeCalme()||!jdModeV2()){poser();return}
   jdModeZoom(de,m,poser);
 }
-function jdModeFocus(){var b=document.querySelector('#jdm .jdm-b.on');if(b)b.focus({preventScroll:true})}
+// Le focus revient à la bascule : le mode coché, ou le bouton rond au téléphone.
+function jdModeFocus(){
+  var L=[document.querySelector('#jdm .jdm-b.on'),document.querySelector('#jdm .jdm-rond')];
+  for(var i=0;i<L.length;i++){var b=L[i];if(b&&b.offsetParent!==null){b.focus({preventScroll:true});return}}
+}
 
 /* « Le temps change d'échelle » : une règle du temps (de la seconde au mois) glisse sous une fenêtre de verre — la
    minute pour le Scalping, la semaine pour le Swing. 1,1 s ; la vue nouvelle est posée sous le voile à mi-chemin. */
@@ -181,7 +194,7 @@ function jdModeZoom(de,vers,poser){
   if(typeof switchView==='function'){
     var sv=switchView;
     switchView=function(v){
-      try{jdModeAppliquer();if(v==='home')window.swEntree=1}catch(_){}
+      try{jdModeMonter();jdModeAppliquer();if(v==='home')window.swEntree=1}catch(_){}
       var r=sv.apply(this,arguments);
       try{if(typeof swQuitter==='function'&&v!=='home')swQuitter()}catch(_){}
       return r;
