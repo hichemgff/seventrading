@@ -100,16 +100,20 @@ await p.fill('#cp-j-g .cp-q input','');await p.waitForTimeout(300);
 // La feuille d'une dépense : modifier le prix et le libellé, Enregistrer
 const e1=await p.evaluate(()=>{const b=document.querySelector('#cp-j-g .cpj-r[data-t=exp]');return b.dataset.id});
 await p.click(`#cp-j-g .cpj-r[data-id="${e1}"]`);await p.waitForTimeout(400);
-const sh=await p.evaluate(()=>{const f=document.querySelector(tel()? '#cpj-ov .cpj-f':'#cpj-cote .cpj-f');function tel(){return innerWidth<700}
-  return f&&{dlg:f.getAttribute('role'),ok:f.querySelector('.cpj-ok').disabled,prix:f.querySelector('[data-k=price]').value,stat:!!f.querySelector('.cp-stp'),sel:!!document.querySelector('#cp-j-g .cpj-r.sel')}});
+const sh=await p.evaluate(id=>{const f=document.querySelector(tel()? '#cpj-ov .cpj-f':'#cpj-cote .cpj-f');function tel(){return innerWidth<700}
+  const d=getUserData(),r=d.accounting.expenses.find(x=>x.id===id),A=d.accounts,cle=Object.keys(A).find(k=>k.toLowerCase()===String(r.account||'').toLowerCase());
+  return f&&{dlg:f.getAttribute('role'),ok:f.querySelector('.cpj-ok').disabled,prix:f.querySelector('[data-k=price]').value,stat:!!f.querySelector('.cp-stp'),sel:!!document.querySelector('#cp-j-g .cpj-r.sel'),
+    brut:r.account,cle:cle||'',nom:cle?nomCompte(A[cle]):String(r.account||''),champ:f.querySelector('[data-k=account]').value}},e1);
 ok(sh&&sh.dlg===(tel?'dialog':'region')&&sh.ok&&sh.stat&&(tel||sh.sel),'la feuille d’une dépense '+(tel?'par-dessus la page':'dans la colonne, la ligne éclairée')+' : prix '+(sh&&sh.prix)+', « Enregistrer » éteint tant que rien ne change');
+ok(sh&&sh.cle&&sh.champ===sh.nom&&sh.champ!==sh.cle,'le champ Compte montre le nom du compte (« '+(sh&&sh.champ)+' »), jamais son identifiant (« '+(sh&&sh.brut)+' » dans la ligne)');
 const sel=tel?'#cpj-ov':'#cpj-cote';
 await p.fill(sel+' [data-k=price]','123.45');await p.fill(sel+' [data-k=comment]','Apex 50K · essai');
 const on=await p.evaluate(s=>!document.querySelector(s+' .cpj-ok').disabled,sel);
 await p.click(sel+' .cpj-ok');await p.waitForTimeout(500);
 const sv=await p.evaluate(id=>{const r=getUserData().accounting.expenses.find(x=>x.id===id);const b=document.querySelector(`#cp-j-g .cpj-r[data-id="${id}"]`);
-  return {price:r.price,comment:r.comment,ligne:b&&b.querySelector('.cpj-mt b').textContent,titre:b&&b.querySelector('.cpj-t b').textContent,ok:(document.querySelector('.cpj-ok')||{}).disabled}},e1);
+  return {price:r.price,comment:r.comment,acc:r.account,ligne:b&&b.querySelector('.cpj-mt b').textContent,titre:b&&b.querySelector('.cpj-t b').textContent,ok:(document.querySelector('.cpj-ok')||{}).disabled}},e1);
 ok(on&&sv.price===123.45&&sv.comment==='Apex 50K · essai'&&sv.ligne==='$123.45'&&sv.titre==='Apex 50K · essai'&&sv.ok,'« Enregistrer » : le prix et le libellé s’écrivent, la ligne les montre ('+sv.ligne+', « '+sv.titre+' »)');
+ok(sv.acc===sh.brut,'le compte, laissé tel quel, ne change pas dans la ligne (« '+sv.acc+' »)');
 // Des changements, puis Échap : « Abandonner les changements ? » — Continuer les garde, Abandonner ne les écrit pas
 await p.fill(sel+' [data-k=price]','999');await p.focus(sel+' [data-k=price]');await p.keyboard.press('Escape');await p.waitForSelector('.jda-ov');
 const dq=await p.evaluate(()=>document.querySelector('.jda-ov h2,.jda-ov .jda-t')&&document.querySelector('.jda-ov').textContent);

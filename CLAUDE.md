@@ -1084,7 +1084,8 @@ mois (‹ « Octobre 2026 » `.cp-mois-l` › et « Ce mois-ci »). La vue d'ens
   comme avant. Une synchro ou un enregistrement redessine la feuille ouverte sans perdre ce qui est tapé (`cpjMaj`) ; passer à une
   autre vue range la feuille de la colonne (ses changements l'attendent au retour du journal), elle ne ressurgit jamais par-dessus
   la page. **Jamais d'identifiant de compte à l'écran** : une ligne qui garde l'identifiant d'un compte suivi (« APE-18-C », d'un
-  ancien import) montre son nom (`cpjCompte`, aussi dans le CSV) ; le champ Compte garde ce qui est écrit.
+  ancien import) montre son nom (`cpjCompte`, aussi dans le CSV et dans le champ Compte de la feuille : laissé tel quel, la ligne
+  ne change pas ; une saisie écrit ce qui est tapé).
 **Bilan net** (net, « pour 1 $ investi », barres encaissé / dépensé, état de rentabilité, petite courbe du net cumulé), cinq
 instruments (payouts reçus, dépenses, pour 1 $ investi, **réussite** lue sur les comptes eux-mêmes quand la ligne d'achat les
 nomme — validé, cramé, en cours, financé payé — sinon sur le statut choisi, part des firmes = demandé − reçu), le graphique

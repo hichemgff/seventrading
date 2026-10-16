@@ -965,7 +965,8 @@ function cpjLotRows(ids){var a=acctData();return a.expenses.filter(function(e){r
 function cpjValeurs(t,id,ids){
   if(t==='lot'){var R=cpjLotRows(ids||[]);if(!R.length)return null;var pu=Number(R[0].price)||0;return {pu:R.every(function(x){return (Number(x.price)||0)===pu})?String(pu):''}}
   var r=cpjRow(t,id);if(!r)return null;
-  var o={date:r.date||'',propfirm:r.propfirm||'',account:r.account||'',comment:r.comment||''};
+  // Le compte par son nom (jamais l'identifiant d'un compte suivi) : laissé tel quel, rien ne change dans la ligne.
+  var o={date:r.date||'',propfirm:r.propfirm||'',account:cpjCompte(r.account),comment:r.comment||''};
   if(t==='pay'){o.amount=String(Number(r.amount)||0);o.brut=Number(r.brut)>0?String(Number(r.brut)):'';o.split=Number(r.split)>0?String(Number(r.split)):''}
   else o.price=String(Number(r.price)||0);
   return o;
@@ -1109,7 +1110,7 @@ function cpjFeuilleHTML(ov){
       +cpjLi('building_2','Prop firm',cpjIn('propfirm','text',{list:'propfirm-list',logo:true}),{for:'cpj-i-propfirm'})
       +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account'})
       +cpjLi('money_dollar_circle','Prix',cpjIn('price','usd'),{for:'cpj-i-price'})
-      +cpjLi('square_pencil','Libellé',cpjIn('comment','text',{ph:'Apex 50K, reset, activation…'}),{for:'cpj-i-comment'})+'</div>';
+      +cpjLi('square_pencil','Libellé',cpjIn('comment','text',{ph:'Apex 50K, reset…'}),{for:'cpj-i-comment'})+'</div>';
     if(cpAchat(r))h+='<div class="cpj-gr-t">Statut</div><div class="cpj-gr">'+cpjStatutLi(r)+'</div>';
     else h+='<p class="cpj-note">Frais d’activation : ce n’est pas un compte acheté, il n’entre pas dans le taux de réussite.</p>';
     var lk=Object.keys(CP_LOTS).find(function(k){return (CP_LOTS[k]||[]).indexOf(r.id)>=0&&CP_LOTS[k].length>1});
