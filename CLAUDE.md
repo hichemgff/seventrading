@@ -1980,9 +1980,10 @@ données, jamais une prédiction (aucune chance de réussite), **jamais un conse
   (base × 0,25), sinon un autre marché à l'échelle des bases conseillées ; « données ES (repli) ».
 
 **« Ta stratégie »** (`EQ_CFG`, `eqCfg*`, `#eq-cfg` par-dessus l'équation rendue inerte) — la première ouverture sans
-`data.eqProfil` pose d'abord **cinq questions**, une par écran, dans l'esprit de l'onboarding (grandes cartes, le choix
-conseillé posé et marqué « Conseillé », progression, Retour / Continuer, « Passer » ; chaque écran dit en une phrase ce que
-la réponse change, `EQ_CFG_DIT`) : **le marché** (les six de l'onboarding avec leur micro, leur indice et leur ouverture
+`data.eqProfil` pose d'abord **six questions** (cinq pour une stratégie sans arbre), une par écran, dans l'esprit de
+l'onboarding (grandes cartes, le choix conseillé posé et marqué « Conseillé », progression, Retour / Continuer, « Passer » ;
+chaque écran dit en une phrase ce que la réponse change, `EQ_CFG_DIT`) : **ta stratégie** (la bibliothèque et les tiennes,
+voir « Les stratégies » plus bas ; ses réglages conseillés se posent dans les questions suivantes), **le marché** (les six de l'onboarding avec leur micro, leur indice et leur ouverture
 à Paris ; conseillé = le premier de `setup.instruments`, sinon NQ, `eqMarcheConseille` ; dessous, **le contrat** — « Tu trades
 le mini ou le micro ? », aucun choisi d'office, ce que vaut un point de chacun : NQ 20 $, MNQ 2 $… ; choix de l'utilisateur,
 14 octobre 2026 : « il faut demander si c'est du micro Nasdaq ou du mini »), **ton amplitude de base**
@@ -1996,7 +1997,8 @@ Discipline, `DSC_SESSIONS` / `eqAsie` — et **Tes horaires** : autant de tranch
 tranche » part de la fin de la dernière, × en retire une ; décoché, « Tes horaires » garde ses tranches de côté) — champs de
 136 px, où une heure sur 12 h « 03:00 PM » tient aussi ; au moins une session ou une tranche, une tranche sans durée bloque
 « Continuer » ; ← → d'une case à l'autre, Espace coche, Entrée continue ; frise avec la réunion des tranches et le prime
-time de chacune ; `eqCfgHeure`, `eqCfgTrancheAjouter`, `eqCfgTrancheRetirer`), **l'arbre** (l'image de
+time de chacune ; `eqCfgHeure`, `eqCfgTrancheAjouter`, `eqCfgTrancheRetirer` ; une fenêtre de New York conseillée par la
+stratégie a sa carte, à l'heure de Paris du jour), **l'arbre** (seulement pour une stratégie qui entre par séquences ; l'image de
 la séquence amplitude → dynamique → matelas répétée quatre fois, `eqArbreHTML`, et T1 à T4 par type de compte ;
 conseillé : challenge T1, financé T2, live T3, `EQ_ARBRE_DEF`), **les annonces** (je coupe autour · je réduis ma taille —
 conseillé — · je les trade, `EQ_ANN`) ; puis **le récapitulatif** (une ligne par réponse et ce qu'elle règle — « Ouverture
@@ -2013,7 +2015,7 @@ membre ne voit pas ces réglages et ses anciennes surcharges sont ignorées (un 
 base conseillée). Clavier : Entrée continue (sur une carte : la choisit), flèches dans un groupe, Échap revient d'un
 écran (au premier écran de la première fois : l'équation se ferme sans rien écrire ; au récapitulatif ouvert ensuite :
 retour à l'équation, `jdConfirmer` s'il y a des changements) ; ⌘K, le chemin et les raccourcis de l'app attendent.
-**`data.eqProfil`** = `{v:1, marche, contrat ('mini' | 'micro' ; absent = pas encore dit), ampMin (la base, en unités de prix), heures:{sessions:['ouverture'|'seance'|'europe'|'asie'…],
+**`data.eqProfil`** = `{v:1, strat (la stratégie choisie : 'minotor' par défaut, ou l'id d'une des tiennes), marche, contrat ('mini' | 'micro' ; absent = pas encore dit), ampMin (la base, en unités de prix), heures:{sessions:['ouverture'|'seance'|'europe'|'asie'|'ny|HH:MM|HH:MM'…],
 perso:[{de, a}…]}, arbre:{challenge, funded, live}, annonces:'coupe'|'reduis'|'trade', maj, passe}` ; l'ancienne forme des
 heures `{type, de, a}` se relit (`eqHeuresNet` : sessions rangées sans doublon, tranches invalides écartées, l'ouverture si
 rien).
@@ -2022,6 +2024,75 @@ d'avant la stratégie (celles du NQ, `eqStratDefaut`) → le marché (seuils en 
 volatilité) → les réponses (base, heures, arbre, annonces : une annonce forte pèse `mxNews` 90 / 60 / 15 min ; « je les
 trade » ôte au Jour son cran d'annonce) → les surcharges. Sans stratégie, ou avec la stratégie conseillée sur le NQ :
 exactement les seuils d'avant.
+
+**Les stratégies** (`outils/equation/strategies.js` et `strategies.css`, injectés juste après `equation.*` ; préfixe `eqSt` ;
+demande de l'utilisateur, 16 octobre 2026 : « que l'équation du risque puisse permettre à tout le monde de rentrer sa propre
+stratégie, et cela changerait les paramètres de l'équation selon la stratégie adoptée ; des stratégies de trading déjà
+existantes, et la possibilité de créer une stratégie manuellement »). Une stratégie dit à l'équation :
+- **ce qu'elle regarde** : chacune des six lectures du marché (`EQ_ST_PARAMS` : amplitude, retracement, volatilité, tendance
+  au carnet, où on se situe, contexte macro) est **notée**, **une indication** (lue et montrée, hors de la note) ou **ignorée**
+  (ni tuile, ni ligne d'avis ; l'amplitude ne s'ignore jamais : son seuil sert partout) ; le jour, l'heure et le clip size
+  restent notés, ta forme passe toujours avant le feu ;
+- **ce qui est pour elle** : l'ordre de ses trois lectures, de la pire à la meilleure (`o`, des indices de `EQ_ST_LECT` dans
+  l'ordre d'origine : un retracement net est pour un contrarien, contre une cassure) ;
+- **ses règles d'entrée** (la famille « À chaque entrée » : non négociables, hors de la note, chacune peut rejoindre la
+  Discipline ; `{id 'e-…', nom, regle, dit, dsc}`) ;
+- **l'arbre** (T1 → T4 : la branche à attendre, compte par compte) — sans arbre, pas de branche ;
+- **ses réglages conseillés** (`conseil` : les heures — dont des **fenêtres de New York** `ny|HH:MM|HH:MM`, ramenées chaque jour
+  à Paris en suivant les changements d'heure, `eqSessNy`, `EQ_NY_NOMS` —, les annonces, l'amplitude × la base du marché,
+  `eqStAmpReco`).
+
+**La bibliothèque** (`EQ_STRATS`) : **Contrarien Minotor** (l'origine : exactement l'équation d'avant — la tendance en
+indication, l'arbre, la dynamique et le matelas), **Opening Range Breakout** (Toby Crabel), **Retour à la VWAP**, **Pullback
+dans la tendance**, **ICT Silver Bullet** (10:00 → 11:00 à New York, amplitude × 0,75), **Cassure du range asiatique** (la
+session européenne), **Comblement du gap**, **Scalping au carnet** (× 0,4), **Range : supports et résistances**, **Trading des
+annonces** (8:25 → 9:30 à New York, « je les trade », × 1,25, la news majeure pour elle). Chacune : sa famille (`EQ_ST_STYLES`,
+un symbole, jamais une couleur), son origine (des faits vérifiables), sa phrase, quatre étapes, quand elle marche, quoi éviter,
+trois règles. Une méthode décrite, **jamais un conseil d'achat ou de vente** (le test le vérifie).
+
+**La première question de « Ta stratégie »** (`eqCfgE_strategie`) : dix cartes (`.eq-cc.stc` ; l'origine marquée « D'origine »,
+les tiennes « À toi » sous « Tes stratégies ») et, collée à droite, **la fiche de celle choisie** (`eqStDetailHTML`,
+`aside.eq-std` : comment elle marche, ce que l'équation regarde — chaque lecture notée, en indication ou ignorée, ce qui est
+**pour toi** puis **contre toi**, l'un sous l'autre —, à chaque entrée, ses réglages conseillés, quand elle marche, à éviter ;
+pour une des tiennes, « Modifier ma stratégie » et « Supprimer »), puis « Créer ma stratégie » (`.eq-st-cree`). Choisir une
+stratégie (`eqStChoisir`) pose ses réglages conseillés — seulement quand elle change : heures, annonces, amplitude, l'arbre par
+défaut —, que les questions suivantes marquent « Conseillé ». Les questions suivent la stratégie (`EQ_CFG_TOUS`, `EQ_CFG`
+mutable, `eqCfgSync`, `EQ_CFG_RECAP` = sa longueur : la question de l'arbre seulement pour une stratégie à arbre). Le
+récapitulatif commence par elle (`eqStRecapLigne` : ses notés et ce qui est pour toi, ses indications, ses règles).
+
+**Créer ma stratégie** (`eqStCreer`, `eqStModifier` ; `EQ.cfg.cree`, trois écrans `EQ_ST_CR` dans la même fenêtre) : **ton
+idée** (son nom — exigé : « Donne un nom à ta stratégie. » —, sa phrase, « Elle part de… » : de zéro ou d'une des dix,
+`eqStDepuis`, qui copie ses lectures, ses règles et ses réglages), **le marché** (chaque lecture en sélecteur segmenté Notée ·
+Indication · Ignorée ; notée, ses trois lectures rangées de la meilleure à la pire, ↑ ↓, le focus suit, `eqStCrOrdre`), **à
+chaque entrée** (ses règles en champs — son nom, ce qu'elle veut dire —, × en retire une, « Ajouter une règle », six idées
+`EQ_ST_SUGG`, six règles au plus ; la carte « J'entre par séquences (l'arbre T1 → T4) »). Entrée dans un champ passe au suivant
+(au dernier, l'écran suivant, `eqStCrEntree`) ; Retour et Échap reviennent d'un écran ; quitter avec des changements →
+`jdConfirmer`. « Utiliser cette stratégie » (`eqStCrFinir`) la range dans le brouillon (`EQ.cfg.persos`) et la choisit :
+ouverte depuis le récapitulatif ou depuis « Modifier » de sa ligne, retour au récapitulatif ; sinon, la question suivante.
+Rien n'est écrit avant « Enregistrer ma stratégie » (`data.eqStrategies`, douze au plus) ; supprimer (`eqStSupprimer`,
+`jdConfirmer` en rouge) rend la main à l'origine.
+
+**Dans l'équation** : chaque fiche garde sa stratégie (`f.st` = `eqStSnap` : `{id, nom, court, notes, indic, conseil, off,
+ord, entree, arbre}`, de quoi la relire sans la bibliothèque — une stratégie supprimée depuis garde son nom et ses règles —,
+sans tableau dans un tableau), sur une fiche v5 seulement (`eqAvecForme`) ; une fiche d'avant (sans `st`) = l'origine. La
+fiche d'aujourd'hui (et d'après) suit la stratégie choisie (`eqStSuivre`, appelé par `eqFicheDe` et `eqCalculerAutos`) :
+quand elle change, ce qui n'est plus regardé s'efface (niveau, texte ; la branche et sa saisie par compte ; les règles
+d'avant), un niveau tapé garde **sa lecture** (« Net » reste « Net », à son nouveau rang). `eqStAppliquer` règle les globales
+des familles d'après la fiche affichée (`EQ_FAM[].ids`, `EQ_ORDRE`, `EQ_FAM_DE`, `EQ_LOCK`, `EQ_INDIC`, `EQ_CONSEIL`,
+`EQ_LOCK_TXT`, `EQ_META` : une règle = un paramètre, « Obligatoire à chaque entrée ») ; `eqNotes`, `eqEstConseil`,
+`eqEstIndic` lisent la fiche (les listes d'origine, `EQ_CONSEIL_ORIG` / `EQ_INDIC_ORIG`, pour une fiche d'avant). **Les
+niveaux** : le moteur lit toujours la lecture d'origine (`A[id].nivO`) ; le niveau affiché est son rang dans la stratégie
+(`niv = ord.indexOf(nivO)`, `eqStNiv` / `eqStCanon` ; `eqRegime` lit la lecture d'origine) ; les trois mots d'un paramètre
+suivent son ordre (`eqStPar`, appelé par `eqP`). Suivent aussi : la pastille du haut (`.eq-stp`, `eqStPastilleHTML` : son nom
+court, un clic ouvre « Ta stratégie » ; éteinte un jour passé), l'avis (« Ta stratégie : … » ; son rappel nomme ses règles, les
+sigles gardés, `eqMin1`), le chemin (l'étape « À chaque entrée » : ses règles et sa méthode pas à pas, `eqStEntreeVueHTML`),
+la fiche d'une règle (sa règle, « Ajouter à ma Discipline » avec sa ligne `dsc`), `eqEcrire` (`f.eq['e-…']` = « Obligatoire à
+chaque entrée » ; rien pour ce qu'elle ignore), le report et le Mode Trading (pas de branche sans arbre). Une famille d'une
+seule tuile garde son titre sur une ligne (`.eq-fv{min-width:min-content}`, l'en-tête en `min-width:auto`).
+
+**À valider avec l'utilisateur** : les dix stratégies telles qu'écrites (leurs lectures notées, leurs ordres — « où on se
+situe » en indication pour les cassures, la volatilité endormie contre elles et contre la Silver Bullet, la news majeure pour
+le trading des annonces —, leurs règles, leurs heures, leurs annonces, leurs facteurs d'amplitude). Test : `strategies.mjs`.
 
 **Les marchés** (`EQ_MARCHES`, `EQ_VOLX` ; seuils de volatilité aux mêmes rangs que VXN 30 / 16 sur cinq ans de clôtures ;
 bases à la même part du range quotidien que 60 pts sur le NQ ; séance de New York ramenée à Paris en suivant les
@@ -3299,7 +3370,8 @@ node mtaille.mjs 1440 1000 # Mode Trading : le contenu suit la taille du bloc �
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès et pins parasols, départ des Jeux (ligne, bornes, trépied), open world (et 390 844)
-node equation.mjs 1440 900 # équation du risque : le moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), ta forme (un verrou avant le feu : en forme le feu ne change pas, pas au top Prudence au plus, pas en état Stop ; le feu attend qu'elle soit dite ; une fiche v4 sans elle), seuil d'amplitude = base × semaine × type × avancement (plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, cinq questions, clavier, Échap, l'amplitude de base, les heures en cases et tes tranches, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), l'écran (le haut : le feu en trois lampes, le score dans l'anneau, ce qui compte en pastilles, la question de ta forme ; un voyant par paramètre rangé par famille, son état et son mot ; la fiche d'un voyant en pleine page — à la place du tableau, sa barre (retour, les treize voyants en traits, ‹ ›), la question à gauche et ce que Minotor voit à droite, instrument « Lu pour toi », trois niveaux en sélecteur segmenté, ← → d'un paramètre à l'autre sans que rien ne saute, Échap qui ramène au tableau à l'endroit quitté et rend le focus, le détail et son pourquoi ; le chemin en pleine page — une question par écran, la barre des étapes, ta forme d'abord, 1 2 3, « C'est juste », rien ne saute d'une étape à l'autre (la barre, la question et la barre d'action à la même place), « Régler compte par compte » puis « ‹ Le chemin », la fin sur ton feu, « Poser l'équation », « Revoir une étape » ; l'avis en images — le verdict et ta taille en crans, ta lecture du jour en traits et en lignes, une carte par compte à quatre pictogrammes, ta journée sur la frise, les alertes et le rappel, l'avis écrit par le trader en tête ; « Refaire mon équation » : confirmation en rouge, fiche, report et case de la Discipline effacés, le chemin qui repart ; tes comptes aujourd'hui et « Reporter sur »), la forme simplifiée (rien de ce qui explique en vue, chaque chose retrouvée ; ligne MESURE), la branche en conseil (réglable d'un cran, jamais notée), le contrat mini / micro, la tendance en indication, les comptes linkés réglés d'un coup, saisie jamais écrasée, feu, avis, report, Discipline, historique, fiches v1 / v2 / v3 / v4, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt, toute la largeur (et 1280 800, 390 844, 360 740)
+node equation.mjs 1440 900 # équation du risque : le moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), ta forme (un verrou avant le feu : en forme le feu ne change pas, pas au top Prudence au plus, pas en état Stop ; le feu attend qu'elle soit dite ; une fiche v4 sans elle), seuil d'amplitude = base × semaine × type × avancement (plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, six questions — la stratégie d'abord, l'origine choisie —, clavier, Échap, l'amplitude de base, les heures en cases et tes tranches, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), l'écran (le haut : le feu en trois lampes, le score dans l'anneau, ce qui compte en pastilles, la question de ta forme ; un voyant par paramètre rangé par famille, son état et son mot ; la fiche d'un voyant en pleine page — à la place du tableau, sa barre (retour, les treize voyants en traits, ‹ ›), la question à gauche et ce que Minotor voit à droite, instrument « Lu pour toi », trois niveaux en sélecteur segmenté, ← → d'un paramètre à l'autre sans que rien ne saute, Échap qui ramène au tableau à l'endroit quitté et rend le focus, le détail et son pourquoi ; le chemin en pleine page — une question par écran, la barre des étapes, ta forme d'abord, 1 2 3, « C'est juste », rien ne saute d'une étape à l'autre (la barre, la question et la barre d'action à la même place), « Régler compte par compte » puis « ‹ Le chemin », la fin sur ton feu, « Poser l'équation », « Revoir une étape » ; l'avis en images — le verdict et ta taille en crans, ta lecture du jour en traits et en lignes, une carte par compte à quatre pictogrammes, ta journée sur la frise, les alertes et le rappel, l'avis écrit par le trader en tête ; « Refaire mon équation » : confirmation en rouge, fiche, report et case de la Discipline effacés, le chemin qui repart ; tes comptes aujourd'hui et « Reporter sur »), la forme simplifiée (rien de ce qui explique en vue, chaque chose retrouvée ; ligne MESURE), la branche en conseil (réglable d'un cran, jamais notée), le contrat mini / micro, la tendance en indication, les comptes linkés réglés d'un coup, saisie jamais écrasée, feu, avis, report, Discipline, historique, fiches v1 / v2 / v3 / v4, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt, toute la largeur (et 1280 800, 390 844, 360 740)
+node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque (dix, chacune ses règles, ses étapes, ses réglages conseillés ; jamais d'achat ni de vente), ce qu'elles font de l'équation (notées, indications, ignorées, ordres ; l'origine = l'équation d'avant), Firestore (aucun tableau dans un tableau), l'amplitude conseillée, les fenêtres de New York ramenées à Paris jour par jour, la fiche qui suit la stratégie (« Net » tapé garde sa lecture), la première question (souris, clavier, fiche à droite), Silver Bullet de bout en bout (pas de branche, ses trois règles, les niveaux remis dans son ordre, sa fenêtre, la fiche d'une règle et la Discipline, le chemin, l'avis, poser, le report, le Mode Trading), les jours passés avec leur stratégie, revenir à l'origine, créer sa stratégie (trois écrans, clavier, ordre, règles, arbre), la modifier, la supprimer, rien de natif ni qui déborde (et 390 844 : cibles de 40 px)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)

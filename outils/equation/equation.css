@@ -418,6 +418,11 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
    surveiller, rouge contre toi ; gris pour ce qui ne se note pas), son nom, son mot, une petite ligne. Un clic ouvre sa fiche. ── */
 .eq-vos{display:flex;flex-wrap:wrap;gap:26px 18px;align-items:flex-start;min-width:0}
 .eq-fv{flex:var(--n) 1 calc(var(--n) * 168px + (var(--n) - 1) * 10px);display:grid;gap:12px;min-width:0}
+/* Une famille d'une seule tuile (Tes comptes sans arbre, une seule règle d'entrée) garde son titre sur une ligne : elle
+   s'élargit plutôt que de faire descendre sa tuile sous celles de ses voisines. */
+.eq-fv{min-width:min-content}
+.eq-fv>.eq-fv-h{flex-wrap:nowrap;min-width:auto}
+.eq-fv>.eq-fv-h h2{white-space:nowrap}
 .eq-fv-h,.eq-sec-h{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;min-width:0}
 .eq-fv-i,.eq-fam-i{flex:0 0 auto;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--eq-c,#fff);background:color-mix(in srgb,var(--eq-c,#8E8E93) 16%,#1C1C1E)}
 .eq-fv-i svg,.eq-fam-i svg{width:16px;height:16px}
