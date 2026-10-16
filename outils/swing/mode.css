@@ -1,0 +1,64 @@
+/* ══════════════════════════════════════════════════════════════════
+   LES DEUX MODES — la bascule Scalping · Swing en tête du tableau de bord
+   (#jdm), la transition « le temps change d'échelle » (#jdm-zoom), l'hôte du
+   cockpit swing (#sw) et ce qui se cache en mode Swing (outils/swing/mode.js).
+   Le mode Scalping n'a que la bascule : sans html.jd-swing, l'accueil est
+   exactement celui d'avant. Le sélecteur segmenté d'Apple : la piste grise
+   rgba(118,118,128,.24), le pouce #5C5C61 qui glisse. Seuls transform et
+   opacity bougent ; rien en mouvement réduit.
+   ══════════════════════════════════════════════════════════════════ */
+.jdm,#sw{display:none}
+html.v2 .jdm{display:flex;justify-content:center;margin:0 0 18px;min-width:0}
+html.v2.jd-swing #sw{display:block}
+html.v2.jd-swing #view-home>.container>.home-hero,html.v2.jd-swing #view-home #acc2{display:none!important}
+
+html.v2 .jdm-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(320px,100%);height:44px;padding:3px;
+  border-radius:999px;background:rgba(118,118,128,.24)}
+html.v2 .jdm-pouce{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px) / 2);border-radius:999px;background:#5C5C61;
+  transform:translateX(calc(var(--i,0) * 100%));transition:transform .5s cubic-bezier(.32,.72,0,1)}
+html.v2 .jdm-b{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:0;padding:0 12px;border:0;border-radius:999px;
+  background:transparent!important;cursor:pointer;font:inherit;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif);
+  font-size:14.5px;font-weight:600;color:rgba(235,235,245,.62);transition:color .3s,transform .25s cubic-bezier(.34,1.36,.64,1)}
+html.v2 .jdm-b:hover{color:#fff}
+html.v2 .jdm-b.on{color:#fff}
+html.v2 .jdm-b:active{transform:scale(.97)}
+html.v2 .jdm-b:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+html.v2 .jdm-i{display:inline-grid;place-items:center;width:18px;height:18px}
+html.v2 .jdm-i svg{width:17px;height:17px}
+html.v2 .jdm-l{white-space:nowrap}
+
+/* « Le temps change d'échelle » : une règle du temps glisse sous une fenêtre de verre. */
+.jdm-z{position:fixed;left:0;right:0;top:var(--haut,0px);bottom:0;z-index:1950;display:none;place-items:center;pointer-events:none;
+  --pas:104px;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif)}
+.jdm-z.on{display:grid}
+.jdm-z::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);opacity:0;transition:opacity .3s}
+.jdm-z.va::before{opacity:1}
+.jdm-z.sort::before{opacity:0;transition:opacity .42s}
+.jdm-z-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:scale(.97);transition:opacity .28s,transform .5s cubic-bezier(.32,.72,0,1)}
+.jdm-z.va .jdm-z-c{opacity:1;transform:none}
+.jdm-z.sort .jdm-z-c{opacity:0;transform:scale(1.02);transition:opacity .36s,transform .42s}
+.jdm-z-m,.jdm-z-s{position:relative;display:grid;place-items:center}
+.jdm-z-m>*,.jdm-z-s>*{grid-area:1/1;transition:opacity .36s .26s,transform .5s cubic-bezier(.32,.72,0,1) .22s}
+.jdm-z-m b{font-size:clamp(40px,6vw,64px);line-height:1.05;font-weight:800;letter-spacing:-.035em;color:#fff}
+.jdm-z-s span{font-size:15px;font-weight:600;color:rgba(235,235,245,.6)}
+.jdm-z .vers{opacity:0;transform:translateY(12px)}
+.jdm-z.va .de{opacity:0;transform:translateY(-12px)}
+.jdm-z.va .vers{opacity:1;transform:none}
+.jdm-z-r{position:relative;width:min(780px,92vw);height:84px;margin-top:22px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
+.jdm-z-p{position:absolute;left:50%;top:22px;height:60px;transform:translateX(calc(var(--de,3) * var(--pas) * -1));transition:transform .66s cubic-bezier(.32,.72,0,1) .14s}
+.jdm-z.va .jdm-z-p{transform:translateX(calc(var(--vers,8) * var(--pas) * -1))}
+.jdm-z-t{position:absolute;left:calc(var(--k) * var(--pas));top:0;display:flex;flex-direction:column;align-items:center;gap:9px;transform:translateX(-50%)}
+.jdm-z-t i{display:block;width:2px;height:22px;border-radius:1px;background:#8E8E93}
+.jdm-z-t em{font-style:normal;font-size:13px;font-weight:600;color:rgba(235,235,245,.62);white-space:nowrap}
+.jdm-z-mi{position:absolute;left:calc(var(--k) * var(--pas));top:6px;width:1px;height:10px;background:#48484A;transform:translateX(-50%)}
+.jdm-z-f{position:absolute;left:50%;top:10px;width:calc(var(--pas) * 2 + 24px);height:64px;border-radius:18px;transform:translateX(-50%);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+@media (max-width:640px){.jdm-z{--pas:78px}.jdm-z-t em{font-size:12px}}
+/* Au doigt : chaque mode est une cible de 44 px. */
+@media (max-width:760px){html.v2 .jdm-seg{height:50px}}
+html.v2-calme .jdm-z{display:none!important}
+@media (prefers-reduced-motion:reduce){.jdm-z{display:none!important}html.v2 .jdm-pouce{transition:none}}
+
+/* Le menu en mode Swing : « Plan de la semaine » et « Mes positions » ont la forme des autres entrées. */
+html.v2 .sidebar .nav-item.jdm-nav .nav-item-icon svg{width:18px;height:18px}

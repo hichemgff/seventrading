@@ -74,6 +74,12 @@ js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-
 VX = ICI.parent / 'vocal'
 css = css.replace(_resp, (VX / 'vocal.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
+# Les deux modes, Scalping et Swing (outils/swing/) : la bascule en tête du tableau de bord, le cockpit swing et les
+# feuilles de ses positions, puis ce qui change dans les sections communes en mode Swing (adapte.js : la Discipline,
+# l'onboarding). Styles avant responsive.css ; code en dernier (mode.js enveloppe renderHome et switchView).
+SWG = ICI.parent / 'swing'
+css = css.replace(_resp, (SWG / 'mode.css').read_text(encoding='utf-8') + (SWG / 'swing.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (SWG / 'swing.js').read_text(encoding='utf-8') + (SWG / 'positions.js').read_text(encoding='utf-8') + (SWG / 'mode.js').read_text(encoding='utf-8') + (SWG / 'adapte.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

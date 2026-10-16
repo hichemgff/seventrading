@@ -112,6 +112,10 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
   **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ;
   `MACRO_CAL` / `macroDe` servent toujours au calendrier, à l'équation et au Mode Trading.
+  **En mode Swing** (voir « Les deux modes : Scalping et Swing »), `jdModeMenu` change trois choses et les rend telles quelles
+  au retour du Scalping : le titre « Ma journée » devient **« Ma semaine »**, « Équation du risque » devient **« Plan de la
+  semaine »** (`swAller('plan')` ; l'équation reste dans la palette et le Mode Trading) et **« Mes positions »**
+  (`data-view="positions"`, `data-jdm-ajout`, `swAller('pos')`) s'ajoute dessous.
 - **Live** : un compte funded avec `live:true`, montré dans la 3ᵉ section « Live »
   (onglet `#btn-l`, menu `data-phase="live"`). `currentPhase` reste `'funded'` ;
   `vueLive`, `phaseVue()`, `dansVue(a)` séparent Financés et Live.
@@ -375,6 +379,144 @@ match /vocaux/{id} {
   allow create, update: if connecte() && request.resource.data.uid == request.auth.uid;
 }
 ```
+
+## Les deux modes : Scalping et Swing (`outils/swing/`, demande de l'utilisateur, 16 octobre 2026)
+
+« Minotor est adapté pour les personnes qui font du scalping, c'est parfait ; il faut refaire un dashboard pour le swing, un
+bouton en haut du dashboard pour changer de mode. À l'onboarding : swing seul → le dashboard swing ; les deux → les deux
+modes ; scalping seul → le dashboard scalping ; tout le monde peut changer de mode. La partie actuelle, qui devient le
+scalping, tu ne changes absolument rien. Les sections communes (Empire, Discipline, Objectifs…) restent, mais à l'intérieur
+tu adaptes ce qui doit l'être pour le swing. » Des comptes et une comptabilité propres au swing : **plus tard** (« on verra
+ça plus tard ») — le carnet de positions n'écrit ni dans les séances ni dans la comptabilité.
+Fichiers : `mode.js` / `mode.css` (le mode, la bascule, la transition, le menu, la palette, Mon profil), `swing.js` /
+`swing.css` (le cockpit : moteur, sources, blocs, gestes), `positions.js` (les feuilles et le menu ⋯ des positions),
+`adapte.js` (la Discipline et l'onboarding en mode Swing) ; injectés par `python3 outils/comparateur/injecte.py` (styles avant
+`responsive.css`, code après la vocale : swing, positions, mode, adapte). Rien de natif, aucun `title`, aucune nouvelle
+fonction Vercel.
+- **Le mode** : `data.mode` = `'scalping'` | `'swing'` (absent = Scalping : rien ne change pour qui ne bascule pas) ;
+  `data.modes` = les modes déclarés (`jdModesDeStyles(styles)` : Swing seul → `swing` ; Swing et Scalping ou Day trading →
+  les deux, le Scalping d'abord ; sinon Scalping). `jdMode()` ; `html.jd-swing` en mode Swing (et seulement avec `html.v2` :
+  l'ancien thème n'a qu'un mode). **Le mode Scalping n'a que la bascule en plus** : sans `jd-swing`, tout est comme avant.
+- **La bascule** `#jdm` (premier enfant de `#view-home>.container`, posée par `jdModeMonter`, qui pose aussi l'hôte `#sw`
+  après `#acc2`) : le sélecteur segmenté d'Apple (`.jdm-seg`, `role=radiogroup`, pouce `#5C5C61` qui glisse ; Scalping au
+  symbole éclair, Swing à la lune ; ← → Début Fin, `jdModeTouche` ; 50 px de haut au téléphone, cibles de 44 px).
+  `jdModeChoisir(m, {focus, sans})` écrit le mode (et l'ajoute à `modes`), puis sur l'accueil joue **« le temps change
+  d'échelle »** (`jdModeZoom`, `#jdm-zoom` sous la barre du haut et sa bande : une règle du temps de « 1 s » à « 1 mois »
+  glisse sous une fenêtre de verre, de « 5 min » à « 3 j » ou l'inverse, le nom du mode et « la minute » / « la semaine » ;
+  1,1 s, la vue nouvelle posée à 0,52 s sous le voile ; seulement `transform` et `opacity`, rien en mouvement réduit ni avec
+  `{sans:1}`). `renderHome` enveloppé : en mode Swing il dessine `#sw` (`swRendre`) au lieu du bandeau « Bonjour » et de
+  `#acc2` (cachés par `mode.css`) ; revenir au Scalping redessine l'accueil d'avant. `switchView` enveloppé (le mode
+  appliqué, `swEntree`, `swQuitter` en quittant l'accueil) ; `jdV2Maj` enveloppé au premier rendu (`jdModeV2Envelopper`).
+- **Partout ailleurs** : la palette ⌘K (`jdModePalette`, groupe « Mode » : « Passer en mode Swing / Scalping » ; en Swing,
+  « Plan de la semaine », « Ouvrir une position », « Le stress test » ; `ICO_SF` : `eclair` → bolt, `lune` → moon), **Mon
+  profil → Préférences** (« Mode du tableau de bord », `#pf-mode`, `jdModeProfil`), le menu (voir « Architecture »).
+- **Le cockpit Swing** `#sw` (`data-casse="non"`, au style d'Apple : le verre du site, tuiles grises au symbole blanc,
+  sélecteurs segmentés au pouce gris, le vert pour un gain, le rouge pour une perte, l'orange pour ce qui attend, l'or pour la
+  seule action principale) — dix blocs (`SW_BLOCS`, chacun ses sources `dep` ; `swBloc` ne redessine que si son HTML change et
+  rend le focus par `data-f` ; « Le marché en daily » garde son graphique tant que le marché et ses bougies ne changent pas,
+  `swMkPoser`, et garde le focus) :
+  1. **Ta semaine** (`#sw-salle`, le pupitre : le mot géant « S42 », le seul de la page) : salut, jour et semaine, « Ta semaine
+     en swing », le feu de la semaine en trois lampes (un clic : le plan), « Ouvrir une position » (capsule d'or), « Stress
+     test » ; le latent des positions ouvertes en grand, le risque au stop, le réalisé de la semaine et du mois ; puis **la
+     semaine en bougies** (`swSemaineHTML` : les vraies bougies daily du marché de référence de lundi à vendredi, à la même
+     échelle, la clôture de la semaine d'avant en filet, aujourd'hui éclairé et son cours, la variation, les annonces fortes,
+     les résultats, le rollover, le réalisé du jour) et **la porte du week-end** (fermeture le vendredi à 17 h et réouverture
+     le dimanche à 18 h de New York, compte à rebours, un week-end sur dix, les positions exposées).
+  2. **Ton plan de la semaine** (`#sw-plan`) : **ta forme d'abord** (En forme · Pas au top · Pas en état, trois piles,
+     `data.swing.plans[semaine].forme`), le feu (lampes, « Taille normale / Demi-taille / Aucune nouvelle position », l'anneau
+     du score sur 10) et **six voyants** (`swLectures`, le pourquoi dans la bulle) : **Volatilité** (indice du marché — VXN
+     agité dès 22, extrême dès 30 ; VIX 19 / 26 — et ATR 14 j ÷ ATR 50 j, 1,2 / 1,6 ; « Calme » sous 16 et 0,9), **Calendrier**
+     des cinq prochaines séances (la Fed pèse 2, une autre annonce forte 1, deux résultats de poids lourds 1 : chargée dès 3,
+     quelques annonces dès 1), **Le week-end** (le stop le plus exposé face aux gaps de son marché : sous le gap d'un week-end
+     sur dix = exposé, sous un sur trente-trois = à surveiller ; une position sans stop = exposé), **Tes comptes** (le risque au
+     stop de chaque compte face à son drawdown restant, `ddEtat` : à surveiller dès 25 %, contre toi dès 50 %), **Règles des
+     firmes** (une position gardée la nuit sur un compte qui demande d'être à plat = hors règle ; ouverte aujourd'hui = « À plat
+     ce soir ») et **Tendance de fond** (le cours face aux moyennes 20 / 50 / 200 j : une indication, hors de la note). **Le
+     feu** (`swFeu`) : cinq voyants notés 0 / 1 / 2 ramenés sur 10 ; vert dès 8 sans aucun zéro, stop sous 4 ou dès deux zéros,
+     sinon prudence ; il attend ta forme ; pas au top = prudence au mieux, pas en état = stop. **Le risque par position**
+     (`swRisqueMax`) : 20 % du drawdown restant (`pref.risque`), la moitié en prudence, rien au stop. « Poser mon plan »
+     (`swPlanPoser`) garde le feu, le score et les voyants (`plans[semaine] = {forme, feu, s, posee, jour, lect}`) et coche la
+     règle « Plan de la semaine posé » de la Discipline si elle existe (`swCocherDiscipline`).
+  3. **Tes positions** (`#sw-pos`) : une carte par position ouverte (`swPosCarteHTML` : l'actif, le sens, la taille, les
+     comptes et leurs logos — ou « Hors compte Minotor » —, **l'échelle de prix** `swEchelleHTML` : stop, entrée, cibles et
+     cours sur une piste, la part entre l'entrée et le cours en vert ou en rouge, les crans de R, les étiquettes qui se
+     chevaucheraient s'effacent ; latent et R, cours — « estimé en direct » ou différé —, risque au stop et sa part du DD,
+     **ce qui l'attend** `swAlertes` — la règle de la firme, une pastille par firme, « Hors règle · Apex Trader Funding (2
+     comptes) » ou « À plat à 22:59 » et son compte à rebours (en orange : un avertissement, jamais le rouge d'une perte) ; la prochaine annonce forte ; le rollover ; les résultats des
+     poids lourds pour le Nasdaq ; sans stop —, la thèse et son invalidation, « Déplacer le stop », « Clôturer », ⋯).
+  4. **Le stress test** (`#sw-stress`) : le curseur (`role=slider`, de −10 à +10 %, flèches ±0,1, Maj ±1, Page ↑ ↓ ±1, Début,
+     Fin, souris et doigt sur la piste) part d'**un week-end sur dix du côté qui te coûte** (le signe du delta de tes
+     positions, `swDelta`) ; les repères du passé (`swReperes` : pire week-end, un week-end sur dix, une semaine sur dix, pire
+     semaine, un jour sur dix, pire jour de l'année, aucun mouvement) ; **Gap** (le stop est sauté : la sortie au prix
+     d'ouverture) ou **Continu** (le stop tient, la dernière cible est prise) ; chaque actif bouge du même pourcentage ; tes
+     comptes (`swComptesSous` : drawdown restant avant → après, « Cramé » à zéro, « Au bord » sous 10 %, la perte max du jour
+     atteinte) et tes positions (stop sauté, exécuté, cible prise).
+  5. **Les 30 prochains jours** (`#sw-cal`, `role=grid`, flèches d'un jour à l'autre) : les semaines de bourse de lundi à
+     vendredi jusqu'à dans 30 jours — les annonces américaines fortes (Forex Factory pour les semaines qu'il publie, sinon
+     `MACRO_CAL` : CPI, PPI, NFP à 8 h 30 et la Fed à 14 h de New York, ramenées à Paris), les décisions de la Fed
+     (`SW_FOMC` et `api/taux`, avec la probabilité des contrats fed funds), les résultats des huit poids lourds, les OPEX et
+     les « quatre sorcières », l'échéance et **le rollover des indices** (`swTrimestres` : le troisième vendredi, la veille s'il
+     est férié ; le rollover huit jours plus tôt), la fin du contrat du pétrole et le premier avis de l'or s'ils sont tradés, les
+     fériés et demi-séances (`SW_FERIES`, `SW_DEMI`), les fins de mois.
+  6. **Le marché en daily** (`#sw-mk`) : NQ · ES · YM · RTY · CL · GC (`SW_MK`), six mois de bougies (Lightweight Charts,
+     moyennes 20 / 50 / 200 j, le haut et le bas de la semaine d'avant, légende qui suit le réticule) et sept faits (le cours,
+     l'ATR 14 j, le range de la semaine face à l'ATR hebdo, la semaine et le mois d'avant, le plus haut sur un an, les
+     moyennes). Le marché choisi devient le marché de référence de tout le cockpit (`SW.ui.mk`, `swMarche` : sinon celui des
+     positions, de ta stratégie de l'équation, de l'onboarding, le NQ).
+  7. **Les week-ends** (`#sw-we`) : la répartition des gaps du dimanche soir face à la clôture du vendredi (cinq ans de
+     bougies hebdo, de −2,5 à +2,5 %), tes stops posés dessus, la moitié, un sur dix, le pire, le plus fort ; **les lundis qui
+     suivent une échéance trimestrielle sont écartés** (`swLundiRoll` : la série continue de Yahoo y change de contrat, un faux
+     gap de 1 à 3 %), le pétrole et l'or n'ont pas de statistique de week-end (un contrat par mois).
+  8. **La saison** (`#sw-sais`) : la médiane de chaque mois sur dix ans de l'indice et ses années en hausse ; le mois en cours
+     n'est pas compté.
+  9. **Où swinguer** (`#sw-regles`) : tes comptes par firme et l'heure à laquelle elle demande d'être à plat (le comparateur,
+     `mtRegles` / `mtFlat` du Mode Trading) ; un interrupteur d'iOS par compte, **« Ce compte l'autorise »**
+     (`data.swing.overnight[k]`, `swNuit`) : sa règle ne signale plus rien.
+  10. **Ton journal swing** (`#sw-jr`) : la frise des positions sur douze semaines, réussite, R moyen, total, tenue moyenne, les
+     clôturées (page de calendrier, entrée → sortie, motif, $ et R ; ⋯ : Rouvrir, Supprimer).
+- **Les feuilles** (`positions.js`, `#sw-f`, une feuille d'Apple, dialogue modal, focus gardé, en bas d'écran au téléphone ;
+  Échap ou × avec des changements → `jdConfirmer` ; ⌘ / Ctrl + Entrée enregistre) : **ouvrir / modifier une position**
+  (l'actif en tuiles — `SW_CT` : NQ, MNQ, ES, MES, YM, MYM, RTY, M2K, CL, MCL, GC, MGC, et « Autre » : un symbole Yahoo, son
+  nom, la valeur d'un point —, le sens, les contrats par compte, les comptes et les groupes linkés, l'entrée — « Au cours » —,
+  la date et l'heure de Paris, le stop, trois cibles, la thèse, l'invalidation ; **à mesure** : la distance du stop en points
+  et en ATR, le risque par compte et sa part du drawdown du compte le plus exposé, le R de chaque cible, **la taille que permet
+  ton plan de la semaine** et « Prendre N » ; refus : entrée manquante, stop ou cible du mauvais côté, date future),
+  **déplacer le stop** (« Au point mort », l'historique ; `stop0` garde le R de départ), **clôturer** (prix au cours, date,
+  heure, motif — cible, stop, thèse invalidée, à la main —, le résultat en $ et en R). Le menu ⋯ (`#sw-menu`, `role=menu`,
+  flèches, Échap rend le focus) : Modifier, Déplacer le stop, Clôturer, Supprimer (`jdConfirmer`).
+- **Les données** : `data.swing = {v:1, positions, plans, pref:{sym, risque}, overnight}` ; une position `{id, sym, (y, nom, pv
+  pour un autre actif), sens, qty (par compte), comptes, entree, date, heure, stop, stop0, cibles, these, invalid, cree, maj,
+  stops:[{t, v}], ferme:{prix, date, heure, motif}}`. Lu sans rien écrire (`swS`) ; écrit par `swEcrire` (puis `saveUserData`).
+- **Les sources** (celles du Mode Trading et de la bibliothèque, aucune nouvelle) : `api/serie` (un an de bougies daily du
+  contrat continu, cinq ans de bougies hebdo, dix ans de mois de l'indice ; `spark` pour un autre actif), `api/marche`
+  (`q=cotes` toutes les 30 s ; `q=direct`, le direct estimé du NQ, de l'ES et du Dow pendant la séance de Wall Street, s'il y a
+  une position dessus ; `q=resultats`), `api/agenda`, `api/taux q=fed`. Les calculs d'un relevé sont gardés avec lui
+  (`SW_MEMO`, une WeakMap : `swDaily`, `swHebdo`, `swSaison`) — sans elle, chaque bloc refaisait les bougies (l'heure de New
+  York par `Intl`), 200 ms à chaque redessin. Chaque seconde (`swTic`) : les comptes à rebours ; les cours toutes les 30 s ;
+  tout, toutes les 10 minutes et à minuit.
+- **Les sections communes en mode Swing** (`adapte.js` ; le mode Scalping ne voit rien de tout cela) : **la Discipline**
+  (« Configurer » montre la bibliothèque du swing, `DSC_BIBLIO_SWING` : Routine — Plan de la semaine posé, Revue du week-end
+  faite, Journal de trading rempli —, Positions — Stop posé à l'entrée, Plan écrit avant d'entrer, Pas de moyenne à la baisse,
+  Risque par position limité —, Les nuits et les week-ends — À plat selon les règles de ma firme, Positions protégées avant une
+  annonce majeure, Exposition du week-end choisie —, Clip size, Mental — Pas de micro-gestion, Laisser courir jusqu'au plan ;
+  une règle ajoutée en mode Swing porte `mode:'swing'` et n'entre pas dans la checklist du soir du mode Scalping, `riskItems` ;
+  les règles d'avant, sans mode, restent dans les deux), **l'onboarding** (sous « Ton style », `obModeNote` dit le tableau de
+  bord qu'il aura ; `obEcrire` écrit `mode` et `modes` — rien si l'étape est passée — ; l'arrivée le redit ; un trader qui ne
+  fait que du swing reçoit la routine et le mental du swing, `obBiblio`), **le dictionnaire** (cinq termes, `m:'swing'` →
+  « Le cockpit Swing » : gap du week-end, stress test, OPEX, saisonnalité, thèse et invalidation ; leurs formes au survol).
+  Pas encore adaptés : les Statistiques, le Calendrier, les comptes et la comptabilité (à voir avec l'utilisateur).
+- **À valider avec l'utilisateur** (valeurs de départ) : les seuils des voyants et du feu (vert dès 8 / 10 sans zéro, stop sous 4
+  ou dès deux zéros), le risque par position (20 % du drawdown restant, la moitié en prudence), la lecture des règles des firmes
+  (l'heure de flat du comparateur = pas de position gardée la nuit, sauf « Ce compte l'autorise »), le marquage `mode:'swing'`
+  des règles de la Discipline, la bibliothèque du swing, les minutages de la transition.
+- **Le style** : comme l'équation du risque, le mot d'un voyant reste blanc et sa pastille dit l'état (`.sw-vo-e`, exemptée dans
+  `apple.mjs` comme `.eq-vo-e`) ; « Hors règle » et « gardée la nuit » en orange (un avertissement) ; sur l'échelle d'une position,
+  le cours en étiquette pleine verte ou rouge au chiffre blanc (`.sw-ld-p`, comme `.cpt-tg` dans `vert.mjs`) et son repère en gris ;
+  les barres de la saison et des week-ends sont fines (22 px au plus, 60 % de leur colonne) ; l'interrupteur `.sw-sw` dessine sa
+  piste par `::before` (44 px de haut au téléphone).
+- Test : `swing.mjs` (1440 900, 1280 800, 390 844, 360 740 ; relevés réels `sw-releve.json` du 16 octobre 2026, horloge du
+  vendredi 16 octobre à 15:20 de Paris, trader de démonstration de `swdemo.mjs`) ; le style : `apple.mjs` et `vert.mjs` avec
+  `seul=swing`.
 
 ## Before 30, le site à part (`before30/`, projet Vercel « before30 »)
 
@@ -998,8 +1140,9 @@ de zéro —, sur une copie posée d'un coup à la fin : une erreur en route ne 
 par `assurerNoms`, « Déjà réalisé » = première séance « Reporté à la création du compte »), leurs achats dans
 `accounting.expenses` (reliés par `lot`), les comptes identiques liés dans `data.liens` ; les règles dans `risk.regles` (comme
 la Discipline les écrit : `{id, label, desc, accounts:[], jours:[]}`) et l'ancienne liste `data.rules` gardée d'accord ;
-`hasChallenge`, `hasFunded`, `onboarded=true`, `onboardedAt` ; le brouillon effacé ; `socPublier()`. Règles passées : la
-Discipline garde ses règles de départ. Test : `onboarding.mjs`.
+`hasChallenge`, `hasFunded`, `onboarded=true`, `onboardedAt` ; `mode` et `modes` d'après le style (`jdModesDeStyles` : Swing
+seul → Swing, avec un style de la journée → les deux ; dit sous « Ton style » par `obModeNote` et à l'arrivée) ; le brouillon
+effacé ; `socPublier()`. Règles passées : la Discipline garde ses règles de départ. Test : `onboarding.mjs`.
 
 **La visite guidée** (`tutoriel.js` et `tutoriel.css`, préfixe `tu`, état `TU`) : `tuOuvrir()` — après l'onboarding
 (« Lancer la visite guidée »), puis depuis **Mon profil → Préférences** (« Revoir la visite » / « Reprendre la visite »,
@@ -1201,6 +1344,8 @@ l'aperçu).
 
 ### L'accueil (`outils/accueil/accueil.js` et `accueil.css`)
 
+En tête, **la bascule Scalping · Swing** (`#jdm`) ; en mode Swing, le cockpit swing (`#sw`) remplace le bandeau et `#acc2`
+(voir « Les deux modes : Scalping et Swing »). Ce qui suit est l'accueil du mode Scalping, inchangé.
 Le bandeau « Bonjour » (`.home-hero` : salut, date, bénéfice net global, « Voir autrement » /
 « Repères ») **ne se touche pas** (choix de l'utilisateur), sauf le **bouton « Mode Trading »** (`#mt-lance`, sous la phrase, sans sous-titre) et la **phrase du jour** demandée ensuite
 (`#home-quote`, `a2Phrase` : motivation pour la vie en général, pas seulement le trading — `A2_PHRASES`
@@ -1215,7 +1360,8 @@ Test : `accueil.mjs` (et 390 844).
 ### La Discipline, ex-Risk Management (`outils/discipline/discipline.js` et `discipline.css`)
 
 Le menu « Risk Management » s'appelle **Discipline** (vue `risk`, `#nav-risk`, palette, aide, calendrier :
-couche « Discipline »). La vue n'a plus qu'un hôte `#dsc`, dessiné par `dscRendre` (appelé par `renderRisk`) :
+couche « Discipline »). En mode Swing, « Configurer » montre la bibliothèque du swing et les règles ajoutées en Swing restent
+hors de la checklist du Scalping (voir « Les deux modes : Scalping et Swing »). La vue n'a plus qu'un hôte `#dsc`, dessiné par `dscRendre` (appelé par `renderRisk`) :
 en haut le jour (‹ › , « Aujourd'hui », `DSC.date`), le titre (« Aujourd'hui, as-tu tenu parole ? », « Le bilan
 du… », « Ce qui t'attend demain »), « Configurer » et « Tout est respecté », l'anneau du jour (une case
 par règle), trois tuiles (série de jours parfaits — un jour sans bilan ne la casse pas —, moyenne et jours
@@ -2463,7 +2609,7 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
 - **Les données** (`lexique.js`) : `DICO_CATS` (9 catégories, chacune à sa couleur d'identité — les teintes vérifiées du
   Mode Trading : Prop firms azur `#74B2F8`, Risque magenta `#FD6CD4`, Ordres argent `#DCDFE5`, Futures bleu `#4F76E2`,
   Analyse violet `#A852F1`, Macro orange `#F87103`, Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier
-  `#8990A3` ; ni vert, ni rouge, ni or, ni turquoise), `DICO_TERMES` (**264 termes** `{i, t, en, c, d, x, l, m, a}` : nom,
+  `#8990A3` ; ni vert, ni rouge, ni or, ni turquoise), `DICO_TERMES` (**269 termes** `{i, t, en, c, d, x, l, m, a}` : nom,
   nom anglais, catégorie, définition en 1 à 3 phrases, exemple chiffré, termes liés, endroit de Minotor, mots de recherche)
   et `DICO_MINOTOR` (clé → [libellé, ouverture] : équation, Discipline, challenges, financés, live, comparateur, stats,
   calendrier, Mode Trading, comptabilité, coffre, objectifs, cycles). Des définitions, **jamais un conseil** ; aucune règle
@@ -2518,7 +2664,7 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
   HTML d'une vue au caractère près) et la position du texte sous le pointeur (`caretPositionFromPoint`, sinon `caretRangeFromPoint`) ;
   un navigateur sans surlignages garde la bulle, sans pointillés. Le texte est relu quand il change (`MutationObserver` sur `body`,
   par tranches de 5 à 14 ms quand le navigateur est libre, `requestIdleCallback`) ; un texte retiré part des surlignages
-  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 244 termes, ~470 formes) : jamais un mot courant seul
+  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 249 termes, ~480 formes) : jamais un mot courant seul
   (point, position, volume, solde, tendance, support, marge, discipline, routine, journal, plan, patience…), les sigles en majuscules
   seulement (`=ES`, `=MES`, `=NQ`, `=CPI`… : « tu es », « mes comptes »), des expressions pour les faux amis (« Take Profit » sans
   « Trader », « le range » / « du range » mais pas « Range ici », « à plat » mais pas « mis à plat », « longs » devant « / shorts »),
@@ -3428,6 +3574,7 @@ node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
 node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès et pins parasols, départ des Jeux (ligne, bornes, trépied), open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : le moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), ta forme (un verrou avant le feu : en forme le feu ne change pas, pas au top Prudence au plus, pas en état Stop ; le feu attend qu'elle soit dite ; une fiche v4 sans elle), seuil d'amplitude = base × semaine × type × avancement (plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, six questions — la stratégie d'abord, l'origine choisie —, clavier, Échap, l'amplitude de base, les heures en cases et tes tranches, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), l'écran (le haut : le feu en trois lampes, le score dans l'anneau, ce qui compte en pastilles, la question de ta forme ; un voyant par paramètre rangé par famille, son état et son mot ; la fiche d'un voyant en pleine page — à la place du tableau, sa barre (retour, les treize voyants en traits, ‹ ›), la question à gauche et ce que Minotor voit à droite, instrument « Lu pour toi », trois niveaux en sélecteur segmenté, ← → d'un paramètre à l'autre sans que rien ne saute, Échap qui ramène au tableau à l'endroit quitté et rend le focus, le détail et son pourquoi ; le chemin en pleine page — une question par écran, la barre des étapes, ta forme d'abord, 1 2 3, « C'est juste », rien ne saute d'une étape à l'autre (la barre, la question et la barre d'action à la même place), « Régler compte par compte » puis « ‹ Le chemin », la fin sur ton feu, « Poser l'équation », « Revoir une étape » ; l'avis en images — le verdict et ta taille en crans, ta lecture du jour en traits et en lignes, une carte par compte à quatre pictogrammes, ta journée sur la frise, les alertes et le rappel, l'avis écrit par le trader en tête ; « Refaire mon équation » : confirmation en rouge, fiche, report et case de la Discipline effacés, le chemin qui repart ; tes comptes aujourd'hui et « Reporter sur »), la forme simplifiée (rien de ce qui explique en vue, chaque chose retrouvée ; ligne MESURE), la branche en conseil (réglable d'un cran, jamais notée), le contrat mini / micro, la tendance en indication, les comptes linkés réglés d'un coup, saisie jamais écrasée, feu, avis, report, Discipline, historique, fiches v1 / v2 / v3 / v4, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt, toute la largeur (et 1280 800, 390 844, 360 740)
+node swing.mjs 1440 900   # les deux modes et le cockpit Swing : la bascule (souris, clavier, transition, mouvement réduit, palette, Mon profil, menu « Ma semaine »), le Scalping inchangé ; le moteur sur relevés réels (daily, week-ends sans les lundis de rollover, saison, rollover et échéances, annonces, risque, stress test gap / continu, feu et forme, onboarding) ; le cockpit bloc par bloc (la semaine en bougies et la porte du week-end, le plan et ta forme, poser le plan et la Discipline cochée, les positions et leur échelle, la feuille — ouvrir, refus, aide à mesure, ⌘ Entrée, Échap —, déplacer le stop, clôturer, supprimer, le menu ⋯ au clavier, le stress test au curseur, au clavier et à la souris, les 30 jours au clavier, le daily et l'ES, les week-ends, la saison, « Ce compte l'autorise »), le menu depuis une autre page, la Discipline en Swing (bibliothèque, règles hors du Scalping) ; rien de natif, rien qui déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque (dix, chacune ses règles, ses étapes, ses réglages conseillés ; jamais d'achat ni de vente), ce qu'elles font de l'équation (notées, indications, ignorées, ordres ; l'origine = l'équation d'avant), Firestore (aucun tableau dans un tableau), l'amplitude conseillée, les fenêtres de New York ramenées à Paris jour par jour, la fiche qui suit la stratégie (« Net » tapé garde sa lecture), la première question (souris, clavier, fiche à droite), Silver Bullet de bout en bout (pas de branche, ses trois règles, les niveaux remis dans son ordre, sa fenêtre, la fiche d'une règle et la Discipline, le chemin, l'avis, poser, le report, le Mode Trading), les jours passés avec leur stratégie, revenir à l'origine, créer sa stratégie (trois écrans, clavier, ordre, règles, arbre), la modifier, la supprimer, rien de natif ni qui déborde (et 390 844 : cibles de 40 px)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
@@ -3454,7 +3601,8 @@ python3 -I testeurs_outil_test.py  # le panel de testeurs : profils distribués 
 temps, prennent chacune un `JD_PORT` différent) et injecte des données fictives (`empireGros`) ; `objectifsDuJour(p)` / `OBJECTIFS_JS` y ajoute
 des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait paraître le bloc de l'accueil sans défiler) :
 `orplein`, `ordose`, `coins`, `responsive` et `orverre` finissent par l'état « accueil objectifs » ;
-`sfmock.mjs` simule Firestore et une communauté de traders. Les captures vont
+`sfmock.mjs` simule Firestore et une communauté de traders ; `swdemo.mjs`, le mode Swing (les relevés réels du 16 octobre
+2026, l'heure, un trader de démonstration et ses positions : `swing.mjs`, et `apple.mjs` / `vert.mjs` avec `seul=swing`). Les captures vont
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.
 

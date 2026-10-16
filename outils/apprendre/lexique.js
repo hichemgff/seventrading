@@ -35,7 +35,8 @@ var DICO_MINOTOR={
   compta:['La comptabilité',function(){switchView('compta-global')}],
   coffre:['Le coffre-fort',function(){switchView('payout')}],
   obj:['Tes objectifs',function(){switchView('goals')}],
-  cycles:['Les cycles d’achat',function(){switchView('sim')}]
+  cycles:['Les cycles d’achat',function(){switchView('sim')}],
+  swing:['Le cockpit Swing',function(){if(typeof swAller==='function')swAller('pos')}]
 };
 var DICO_TERMES=[
 /* ── Prop firms & comptes ── */
@@ -165,11 +166,14 @@ var DICO_TERMES=[
 {i:'premarket',t:'Pré-ouverture',en:'Pre-market',c:'futures',d:'Les heures avant l’ouverture de Wall Street, où les annonces de 8 h 30 (New York) font souvent bouger les futures.',l:['ouverture','cpi','nfp'],a:'premarket'},
 {i:'poids-lourds',t:'Poids lourds',en:'Megacaps',c:'futures',d:'Les plus grosses capitalisations (Nvidia, Microsoft, Apple, Amazon…). Elles pèsent assez dans le Nasdaq-100 et le S&P 500 pour faire bouger les indices à elles seules, surtout autour de leurs résultats.',l:['nq','resultats','es'],m:'mt',a:'megacaps magnificent seven'},
 {i:'triple-witching',t:'Quatre sorcières',en:'Triple witching',c:'futures',d:'Le troisième vendredi de mars, juin, septembre et décembre, quand expirent ensemble futures et options sur indices et sur actions : gros volumes et mouvements parfois brusques en fin de séance.',l:['echeance','volume'],m:'cal',a:'witching expiration'},
+{i:'opex',t:'OPEX',en:'Options expiration',c:'futures',d:'L’échéance mensuelle des options sur actions et sur indices, le troisième vendredi du mois. Les positions d’options qui expirent peuvent aimanter le prix vers certains niveaux, ou accélérer un mouvement en fin de séance.',x:'Vendredi 16 octobre 2026 : OPEX mensuelle ; en décembre, elle tombe avec l’échéance des futures (les quatre sorcières).',l:['triple-witching','echeance'],m:'swing',a:'expiration options'},
 
 /* ── Analyse technique ── */
 {i:'support',t:'Support',en:'',c:'analyse',d:'Une zone de prix où les acheteurs se sont déjà montrés et où une baisse s’est arrêtée. Plus elle a été testée, plus elle est surveillée.',l:['resistance','range','retest'],m:'eq'},
 {i:'resistance',t:'Résistance',en:'Resistance',c:'analyse',d:'Une zone de prix où les vendeurs ont déjà stoppé une hausse. Une résistance cassée devient souvent un support.',l:['support','breakout','retest'],m:'eq'},
 {i:'tendance',t:'Tendance',en:'Trend',c:'analyse',d:'La direction dominante du prix. Haussière : des plus hauts et des plus bas de plus en plus hauts ; baissière : l’inverse.',l:['hh-hl','structure','ligne-tendance'],m:'eq'},
+{i:'saisonnalite',t:'Saisonnalité',en:'Seasonality',c:'stats',d:'La tendance d’un marché à se comporter d’une certaine façon à une période de l’année, lue sur son historique. Une lecture du passé, jamais une garantie : une année ne ressemble pas forcément aux précédentes.',x:'Sur dix ans, le Nasdaq 100 a fini octobre en hausse cinq années sur neuf.',l:['tendance'],m:'swing',a:'saison'},
+{i:'these-invalidation',t:'Thèse et invalidation',en:'Trade thesis, invalidation',c:'psycho',d:'La raison écrite d’une position (ce que tu vois, ce que tu attends) et ce qui prouverait qu’elle est fausse. L’invalidation place le stop : quand elle arrive, la thèse ne tient plus, la position se ferme.',x:'Thèse : rebond sur la moyenne 50 jours. Invalidation : une clôture daily sous 29 050.',l:['stop-loss','swing-trading'],m:'swing',a:'these plan'},
 {i:'range',t:'Range',en:'',c:'analyse',d:'Un marché qui oscille entre un support et une résistance sans tendance nette. Le mot désigne aussi l’écart entre le plus haut et le plus bas d’une période.',l:['breakout','atr','consolidation'],m:'eq',a:'fourchette'},
 {i:'breakout',t:'Cassure',en:'Breakout',c:'analyse',d:'Une sortie franche du prix au-delà d’un niveau (résistance, haut du range), souvent avec du volume.',l:['fakeout','retest','range'],a:'breakout'},
 {i:'fakeout',t:'Fausse cassure',en:'Fakeout',c:'analyse',d:'Une cassure qui échoue : le prix franchit le niveau puis revient vite à l’intérieur, piégeant ceux qui l’ont suivie.',l:['breakout','sweep','liquidite'],a:'false breakout piège'},
@@ -201,6 +205,8 @@ var DICO_TERMES=[
 {i:'engulfing',t:'Bougie englobante',en:'Engulfing',c:'analyse',d:'Une bougie dont le corps recouvre entièrement celui de la précédente, dans le sens opposé : un signe possible de retournement.',l:['bougie','pin-bar']},
 {i:'pin-bar',t:'Pin bar',en:'',c:'analyse',d:'Une bougie à petit corps et à très longue mèche d’un seul côté : le prix est allé loin, puis a été rejeté.',l:['meche','bougie','sweep']},
 {i:'gap',t:'Gap',en:'',c:'analyse',d:'Un écart entre la clôture d’une période et l’ouverture de la suivante, sans échange entre les deux. Les futures se traitant presque 24 h sur 24, on parle surtout de l’écart entre la clôture de la veille et l’ouverture de la séance américaine.',l:['fvg','ouverture'],a:'trou'},
+{i:'gap-week-end',t:'Gap du week-end',en:'Weekend gap',c:'risque',d:'L’écart entre la clôture du vendredi (17 h à New York) et la réouverture du dimanche soir (18 h). Une position gardée le week-end y est exposée sans pouvoir bouger : un stop sauté par le gap est exécuté au prix d’ouverture, pas à son niveau.',x:'Long NQ, stop 1 % sous le cours : un dimanche qui rouvre à −1,5 %, et la sortie se fait 0,5 % plus bas que le stop.',l:['gap','overnight','stop-loss'],m:'swing',a:'weekend'},
+{i:'stress-test',t:'Stress test',en:'',c:'risque',d:'Faire subir à ses positions un mouvement brusque du marché (le pire week-end, le pire jour, une semaine sur dix) pour voir ce qu’il coûterait, compte par compte, et lesquels ne tiendraient pas.',x:'Tes trois positions passées au pire week-end de cinq ans : −2 400 $, et un compte qui ne garde que 44 $ de drawdown.',l:['exposition','gap-week-end','drawdown-max'],m:'swing'},
 {i:'initial-balance',t:'Initial balance',en:'',c:'analyse',d:'Le range de la première heure de la séance américaine (9 h 30 – 10 h 30 à New York). Le voir cassé ou respecté donne le ton de la journée.',l:['opening-range','ouverture','range'],m:'eq',a:'IB'},
 {i:'opening-range',t:'Range d’ouverture',en:'Opening range (ORB)',c:'analyse',d:'Le plus haut et le plus bas des premières minutes de la séance (5, 15 ou 30 selon le trader). Les stratégies dites ORB jouent sa cassure.',l:['initial-balance','breakout','ouverture'],m:'eq',a:'ORB'},
 {i:'pdh-pdl',t:'PDH et PDL',en:'Previous day high / low',c:'analyse',d:'Le plus haut et le plus bas de la veille, des niveaux très regardés. Avec la clôture de la veille, ils encadrent la journée.',l:['support','resistance','pivots'],m:'mt',a:'veille plus haut plus bas'},
