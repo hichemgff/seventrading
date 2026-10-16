@@ -49,7 +49,9 @@ const etats=[
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['comparaison',"switchView('comparateur');cpfAller('liste');var O=cpfOffres('eval');cpf.sel=[O[0].id,O[3].id];cpfModal(true)"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
- ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],['profil',"openSettings()"],
+ ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],
+ // l'équation au-delà de sa stratégie : la page, la fiche d'un voyant (lu, et ta forme), le chemin
+ ['équation page',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();"],['équation fiche',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('amplitude')"],['équation forme',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('forme')"],['équation chemin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(1)"],['équation fin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(eqCheminEtapes().length)"],['profil',"openSettings()"],
  ['admin',"switchView('admin');try{cpfAdmOnglet('pilotage')}catch(e){}"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],
  ['admin firmes',"switchView('admin');cpfAdmOnglet('firmes')"],['admin commu',"switchView('admin');cpfAdmOnglet('com')"]];
 const tout={};
@@ -351,7 +353,7 @@ for(const [nom,js] of etats){
       const w=(parseFloat(s.strokeWidth)||1)*(s.vectorEffect==='non-scaling-stroke'?1:k);
       if(w<3)return;                                   // un trait fin reste un trait net
       if(q.width<16&&q.height<16)return;               // un point, un halo : un repère, pas un anneau
-      if(e.closest('#eq .eq-roue'))return;              // la roue de l'équation : ses niveaux rouge / ambre / vert (la règle de l'équation)
+      if(e.closest('#eq .eq-sa'))return;                // l'anneau du score de l'équation : la couleur de son feu (la règle de l'équation)
       if(e.closest('.ap-an'))return;                    // l'anneau d'Activité d'Apple (apAnneau) : un gain en vert plein, c'est sa règle
       if(e.closest('#view-comparateur .cpf-ring,#view-comparateur .cpf-rc,.cpx-ov .cpf-ring,.cpx-ov .cpf-rc'))return;   // la note du comparateur : l'anneau plein d'une bonne note (style Apple)
       const svg=e.ownerSVGElement||e.closest('svg');const key=hote(e)+' '+nomDe(svg)+' '+e.tagName.toLowerCase()+([...e.classList].length?'.'+[...e.classList].slice(0,2).join('.'):'')+'  [trait '+Math.round(w)+' px]';
