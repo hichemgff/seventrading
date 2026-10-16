@@ -7,8 +7,10 @@ let natives=0;p.on('dialog',d=>{natives++;d.dismiss()});
 const ok=(c,m)=>console.log((c?'OK  ':'KO  ')+' '+m);
 await empireGros(p);
 await p.evaluate(()=>switchView('compta-global'));await p.waitForTimeout(1000);
-const th=await p.evaluate(()=>{const a=[...document.querySelectorAll('#tbl-expenses th')].map(t=>t.textContent);cpOnglet('g','pay');return a.concat([...document.querySelectorAll('#tbl-payouts th')].map(t=>t.textContent))});
-ok(!th.some(t=>/comment/i.test(t)),'journal sans colonne Commentaire : '+th.filter(Boolean).join(' | '));
+await p.evaluate(()=>cpVue('j'));await p.waitForTimeout(600);
+const jr=await p.evaluate(()=>{cpOnglet('g','pay');const b=document.querySelector('#cp-j-g .cpj-r');return {n:document.querySelectorAll('#cp-j-g .cpj-r').length,champs:document.querySelectorAll('#cp-j-g .cpj-r input').length,
+  t:b&&b.querySelector('.cpj-t b').textContent}});
+ok(jr.n>0&&!jr.champs&&/^Payout/.test(jr.t||''),'le journal des payouts en lignes du Wallet, sans champ ni colonne Commentaire ('+jr.n+' lignes, « '+jr.t+' »)');
 const n0=await p.evaluate(()=>getUserData().accounting.payouts.length);
 await p.click('#cp-g .cp-tete button:has-text("Payout")');await p.waitForSelector('#cpa.on');
 ok(await p.evaluate(()=>CPA.mode==='pay'&&/payouts/.test(document.querySelector('#cpa h2').textContent)&&document.querySelectorAll('#cpa .cpa-tabs button').length===3),'fenêtre en mode payout');

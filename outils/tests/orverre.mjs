@@ -45,7 +45,9 @@ for(const [v,nom] of vues){
 await p.evaluate(OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS);await p.waitForTimeout(900);
 noter('accueil objectifs',await scan());
 // Les fenêtres
-const fen=[['centre d’ajout (payouts)',()=>{switchView('compta-global');cpaOuvrir('rapide','g','pay')},()=>cpaFermer(true)],
+const fen=[['le journal',()=>{switchView('compta-global');cpVue('j')},()=>{}],
+  ['la feuille du journal',()=>{switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)},()=>cpjFermer(true)],
+  ['centre d’ajout (payouts)',()=>{switchView('compta-global');cpaOuvrir('rapide','g','pay')},()=>cpaFermer(true)],
   ['centre d’ajout (dépenses)',()=>{cpaOuvrir('rapide','g','dep')},()=>cpaFermer(true)],
   ['configurer la discipline',()=>{switchView('risk');dscCfgOuvrir()},()=>dscCfgFermer(true)],
   ['configurer, par compte',()=>{dscCfgOuvrir('compte',Object.keys(getUserData().accounts).slice(0,2),'biblio')},()=>dscCfgFermer(true)],

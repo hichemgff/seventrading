@@ -23,7 +23,7 @@ const CATS=(A.find(x=>x.startsWith('cat='))||'').slice(4).split(',').filter(Bool
 const {p,errs,fin}=await ouvrir(+(process.env.JD_PORT||0)+8710+W%41,W,H,false);
 await empireGros(p);await communaute(p);
 await p.evaluate(()=>{currentUser=Object.assign(currentUser||{},{uid:'moi',email:'eyniss.bouzned@gmail.com'})});
-const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
+const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','cpjFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
   +"document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov,#vc-ov').forEach(e=>e.remove());document.querySelectorAll('.modal-overlay.active,.settings-overlay.active').forEach(m=>m.classList.remove('active'));";
 const etats=[
  ['accueil',"switchView('home')"],
@@ -38,7 +38,7 @@ const etats=[
  ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],
  ['objectifs',"switchView('goals')"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],
  ['dictionnaire',"switchView('dico')"],
- ['compta',"switchView('compta-global')"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
+ ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta payouts',"switchView('compta-global');cpVue('j');cpOnglet('g','pay')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
  ['discipline',"switchView('risk')"],['disc cfg',"switchView('risk');dscCfgOuvrir()"],
  ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],
@@ -82,7 +82,7 @@ for(const [nom,js] of etats){
     // vert disent un état, choix de l'utilisateur (CLAUDE.md, « L'équation du risque »)
     const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,'
       +'.eq-vo-e,.eq-fr-n>i,.eq-feu3,.eq-sa,.eq-cj-f,.eq-s3>i,.eq-etat>i,.eq-lv,.eq-ch-prog,.eq-ch-g,.eq-nv-f,.eq-cp-d,.eq-chn-s,.eq-fe-l,.eq-avv-bar,.eq-avv-nb,.eq-avv-e,.eq-avv-sq,.eq-avv-cr,.eq-avv-f,.eq-avv-gr>h4,.eq-avv-stop,.eq-avv-ch.fo,'
-      +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger';
+      +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
     const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
     const nomDe=e=>{const cl=x=>[...(x.classList||[])].filter(c=>!/^jd-|^vu$|^fini$|^deja$|^ap-t-/.test(c));

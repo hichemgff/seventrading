@@ -593,8 +593,12 @@ html.v2 .acc-life input{height:32px!important;padding:0 8px!important;font-size:
 html.v2 .onb-overlay{background:var(--v-mesh),#030303!important}
 html.v2 .onb2-rail{background:rgba(10,10,10,.85)!important;border-right:1px solid var(--v-line)!important}
 html.v2 .onb2-brand b{font-family:var(--v-brand)!important;font-size:17px!important;font-weight:600!important;letter-spacing:.2em!important;color:#fff!important}
-/* Le logo du bilan pour le comptable (bilan.css) : son espacement doit être déclaré ici pour passer la remise à zéro du design. */
-html.v2 .cpb-marque b{letter-spacing:.22em!important}
+/* Le bilan pour le comptable (bilan.css) : l'espacement de sa marque et de ses titres doit être déclaré ici pour passer la
+   remise à zéro du design (MINOTOR espacé ; TRADING se répartit lettre à lettre, sans espacement ; les titres serrés d'Apple). */
+html.v2 .cpb-marque b{letter-spacing:.32em!important}
+html.v2 .cpb-dt-d b{letter-spacing:-.03em!important}
+html.v2 :is(.cpb-syn b,.cpb-reg-h h2){letter-spacing:-.022em!important}
+html.v2 .cpb-h{letter-spacing:-.01em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
 html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
 /* Le nom du préchargeur (outils/auth/auth.css, « Verre liquide ») : l'espacement va sur chaque lettre. */

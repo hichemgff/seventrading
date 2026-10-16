@@ -6207,7 +6207,10 @@ html.v2 .wiz-days{letter-spacing:-.03em!important}
 html.v2 .fc-h-bal{letter-spacing:-.045em!important}
 html.v2 .acc-page-title{letter-spacing:-.02em!important}
 html.v2 .onb2-brand b{letter-spacing:.2em!important}
-html.v2 .cpb-marque b{letter-spacing:.22em!important}
+html.v2 .cpb-marque b{letter-spacing:.32em!important}
+html.v2 .cpb-dt-d b{letter-spacing:-.03em!important}
+html.v2 :is(.cpb-syn b,.cpb-reg-h h2){letter-spacing:-.022em!important}
+html.v2 .cpb-h{letter-spacing:-.01em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
 html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
 html.v2 :is(.au-vl-mq-m,.au-vl-mq-m span){letter-spacing:.14em!important}
@@ -7276,8 +7279,12 @@ html.v2 .acc-life input{height:32px!important;padding:0 8px!important;font-size:
 html.v2 .onb-overlay{background:var(--v-mesh),#030303!important}
 html.v2 .onb2-rail{background:rgba(10,10,10,.85)!important;border-right:1px solid var(--v-line)!important}
 html.v2 .onb2-brand b{font-family:var(--v-brand)!important;font-size:17px!important;font-weight:600!important;letter-spacing:.2em!important;color:#fff!important}
-/* Le logo du bilan pour le comptable (bilan.css) : son espacement doit être déclaré ici pour passer la remise à zéro du design. */
-html.v2 .cpb-marque b{letter-spacing:.22em!important}
+/* Le bilan pour le comptable (bilan.css) : l'espacement de sa marque et de ses titres doit être déclaré ici pour passer la
+   remise à zéro du design (MINOTOR espacé ; TRADING se répartit lettre à lettre, sans espacement ; les titres serrés d'Apple). */
+html.v2 .cpb-marque b{letter-spacing:.32em!important}
+html.v2 .cpb-dt-d b{letter-spacing:-.03em!important}
+html.v2 :is(.cpb-syn b,.cpb-reg-h h2){letter-spacing:-.022em!important}
+html.v2 .cpb-h{letter-spacing:-.01em!important}
 html.v2 .au-mot{letter-spacing:.14em!important}
 html.v2 .au-marque-h .au-sous{letter-spacing:.42em!important}
 /* Le nom du préchargeur (outils/auth/auth.css, « Verre liquide ») : l'espacement va sur chaque lettre. */
@@ -12884,7 +12891,7 @@ html.v2 :is(#cp-m,#cp-g) .cp-mo.on .cp-mo-l{color:#fff;font-weight:600}
 
 /* ─── Le pupitre : le bilan et les cinq instruments ─── */
 .cp-hero{margin:0 0 18px}
-.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
+.cp-bilan,.cp-tu,.cp-f,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
   border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
 .cp-salle{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin:0 0 18px;border-radius:26px;overflow:hidden;isolation:isolate;
   background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
@@ -13021,12 +13028,7 @@ html.v2 .cp .cp-graphe{border-radius:24px!important;margin-bottom:18px!important
 .cp-f-p span{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;color:rgba(235,235,245,.72);background:var(--cp-piste)}
 .cp-vide{border-radius:20px;padding:26px;text-align:center;font-size:13.5px;color:var(--cp-mute)}
 
-/* ─── Le journal ─── */
-html.v2 .cp .cp-journal{border-radius:24px;padding:20px 0 6px;margin:0 0 30px;overflow:hidden;background-color:var(--cp-verre)!important;background-image:var(--cp-voile)!important;
-  border:1px solid var(--cp-filet)!important;box-shadow:var(--cp-arete)!important}
-.cp-j-tete{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 20px 16px;border-bottom:1px solid rgba(84,84,88,.34)}
-.cp-j-tete .cp-st{margin:0}
-.cp-j-outils{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* ─── Le journal : la barre (onglets, recherche, firme), le journal vide qui dit quoi faire ─── */
 .cp-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24);border:0}
 .cp-seg button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;
   color:rgba(255,255,255,.9);font:500 13px/1 inherit;font-family:inherit;cursor:pointer;transition:color .2s,background .25s}
@@ -13046,28 +13048,212 @@ html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0
   color:#fff;background:rgba(118,118,128,.24);border:0}
 .cp-puce span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#636366;font-size:14px;line-height:1;color:#fff}
 .cp-puce:hover span{background:#8E8E93}
-.cp-journal .import-bar{margin:12px 20px 0}
-.cp-journal .ledger-scroll{padding:0 6px}
-.cp-tbl{width:100%}
-.cp-tbl tr.cp-ml td{padding:18px 14px 8px!important;border-bottom:0!important;background:transparent!important}
-.cp-tbl tr.cp-ml b{font-size:15px;font-weight:600;color:#fff;margin-right:10px}
-.cp-tbl tr.cp-ml span{font-size:12.5px;color:var(--cp-mute)}
-.cp-tbl tbody tr:not(.cp-ml){transition:background .2s}
-.cp-tbl tbody tr:not(.cp-ml):hover{background:rgba(255,255,255,.03)}
-.cp-tbl tr.cp-neuf{animation:cp-neuf 1.6s ease-out}
-@keyframes cp-neuf{0%{background:rgba(255,255,255,.1)}100%{background:transparent}}
-/* le total : en blanc (plus en or) */
-html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td{color:#fff!important;background:rgba(118,118,128,.1)!important;border-color:rgba(84,84,88,.34)!important;font-weight:600}
-html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td.pos{color:var(--cpv-l)!important}
 .cp-j-pied{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 20px 12px;font-size:12.5px;color:var(--cp-mute)}
-/* Le journal vide : le message et ses gestes, à la largeur de l'écran (le tableau reste dans la page, caché) */
-.cp-journal .ledger-scroll.cp-j-cache{display:none}
 .cp-j-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 20px 28px}
 .cp-j-vide-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:6px}
 html.v2 .cp-j-vide-i>svg{width:22px;height:22px;color:#fff}
 .cp-j-vide>b{font-size:15px;font-weight:600;color:#fff}
 .cp-j-vide>span{font-size:13px;line-height:1.45;color:var(--cp-mute);max-width:420px}
 .cp-j-vide-a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* ─── Tes prop firms et tes dernières opérations, côte à côte (choix de l'utilisateur, 16 octobre 2026 : « A ») ─── */
+#cp-g,#cp-m{container-type:inline-size;container-name:cpg}
+.cp-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 22px;align-items:start;margin:26px 0 22px}
+.cp-duo>.cp-sec{margin:0 0 18px}
+@container cpg (min-width:900px){.cp-duo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.cp-duo .cp-firmes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* sur une colonne, les dernières opérations d'abord ; au téléphone, les firmes défilent en largeur */
+@container cpg (max-width:899px){.cp-duo-o{order:-1}}
+.cp-vue-c{display:none}
+@media (max-width:640px){
+  .cp-duo .cp-firmes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
+  .cp-duo .cp-firmes::-webkit-scrollbar{display:none}
+  .cp-duo .cp-f{flex:0 0 min(270px,78vw);scroll-snap-align:start}
+  .cp-vue .jd-sf{display:none}
+  .cp-vue-l{display:none}.cp-vue-c{display:inline}
+}
+.cp-f-tout{margin:12px auto 0;display:flex}
+.cp-st .cp-lien{margin-left:auto}
+.cp-ops-t{flex-wrap:nowrap}.cp-ops-t h2{white-space:nowrap}
+.cp-lien{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 10px;border:0;border-radius:999px;cursor:pointer;background:transparent;
+  font:600 14px/1 inherit;font-family:inherit;color:rgba(235,235,245,.72);white-space:nowrap;transition:color .2s,background .2s}
+.cp-lien:hover{color:#fff;background:rgba(255,255,255,.06)}
+.cp-lien:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-lien .cp-lien-c,.cp-lien>svg{width:12px;height:12px;flex:0 0 12px;color:rgba(235,235,245,.45)}
+.cpj-plus{margin:10px 4px 0;font-size:12.5px;color:var(--cp-mute)}
+
+/* ─── Le journal, façon Wallet : une ligne par opération, le montant à droite, un clic ouvre sa feuille ─── */
+.cpj-page{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start;margin:0 0 30px}
+.cpj-cote{display:none}
+@container cpg (min-width:980px){
+  .cpj-page{grid-template-columns:minmax(0,1fr) 380px}
+  .cpj-cote{display:flex;flex-direction:column;position:sticky;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 14px);max-height:calc(100vh - var(--bar-h,64px) - var(--v2-tick,0px) - 28px)}
+  .cpj-cote>.cpj-f{min-height:0}
+}
+.cpj{min-width:0}
+.cpj-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+/* la recherche, sur toute la largeur sous les onglets (le champ de recherche d'iOS sous la barre) */
+.cpj-bar .cp-q{order:9;flex:1 1 100%}
+html.v2 .cp .cpj-bar .cp-q input,.cp .cpj-bar .cp-q input{width:100%}
+.cpj-bar>.cp-btn:last-child{margin-left:auto}
+.cpj-fi{display:inline-flex;align-items:center;gap:6px}
+.cpj-fb .jd-flogo{width:20px;height:20px;border-radius:6px}
+.cpj-fb .cpj-fb-c,.cpj-fb>svg.cpj-fb-c{width:11px;height:11px;margin-left:2px;color:rgba(235,235,245,.6)}
+.cpj-fb.on{background:rgba(118,118,128,.3)}
+.cp-puce-x{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:#3A3A3C}
+.cp-puce-x:hover{background:#48484A}
+.cp-puce-x>svg{width:11px;height:11px}
+.cpj-som{margin:0 4px 14px;font-size:13px;color:var(--cp-mute)}
+html.v2 :is(#cp-g,#cp-m) .cpj-som b{color:#fff;font-weight:600}
+.cpj .import-bar:empty{display:none}
+.cpj .import-bar{margin:0 0 12px}
+.cpj-mb+.cpj-mb{margin-top:22px}
+.cpj-m{display:flex;align-items:baseline;gap:10px;margin:0 6px 8px}
+.cpj-m b{font-size:17px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.cpj-m span{margin-left:auto;font-size:13px;font-weight:500;color:var(--cp-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* le groupe : la liste groupée d'iOS, dans le verre du site ; un filet fin entre deux lignes, à partir du texte */
+.cpj-g{border-radius:22px;overflow:hidden;background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
+.cpj-r{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 14px;gap:12px;align-items:center;
+  width:100%;min-height:62px;padding:10px 16px;cursor:pointer;color:#fff;font-family:inherit;transition:background .18s}
+.cpj-r+.cpj-r::before{content:'';position:absolute;left:68px;right:0;top:0;height:1px;background:rgba(84,84,88,.42)}
+.cpj-r:hover{background:rgba(255,255,255,.04)}
+.cpj-r:active{background:rgba(255,255,255,.07)}
+.cpj-r.sel{background:rgba(118,118,128,.24)}
+.cpj-r.sel::before,.cpj-r.sel+.cpj-r::before{opacity:0}
+.cpj-r:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px;border-radius:14px}
+.cpj-lg{position:relative;display:block;width:40px;height:40px}
+.cpj-lg .jd-flogo{width:40px!important;height:40px!important;border-radius:11px;background:#1C1C1E}
+.cpj-lg .jd-flogo img{padding:5px}
+.cpj-lg .jd-flogo.vide{display:block;background:#3A3A3C}
+.cpj-n{position:absolute;right:-6px;bottom:-5px;min-width:22px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+  font:700 11px/1 inherit;font-family:inherit;font-style:normal;color:#fff;background:#48484A;border:2px solid #1C1C1E}
+.cpj-t{min-width:0;display:grid;gap:2px}
+.cpj-t b{font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpj-t small{font-size:13px;line-height:1.3;color:var(--cp-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpj-ss{display:none}
+.cpj-ss.valide,.cpj-ss.paye{color:var(--cpv-l)}.cpj-ss.crame{color:var(--cpr-l)}
+.cpj-s{display:flex;justify-content:flex-end;min-width:0}
+/* le statut : la capsule grise d'Apple, seul le mot dit le gain ou la perte */
+.cpj-st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;
+  color:rgba(235,235,245,.8);background:var(--cp-piste)}
+.cpj-st>svg{width:13px;height:13px;color:rgba(235,235,245,.6);flex:0 0 13px}
+.cpj-st .cpj-st-l{width:11px;height:11px;opacity:.6}
+html.v2 :is(#cp-g,#cp-m) .cpj-st:is(.valide,.paye)>span{color:var(--cpv-l)}
+html.v2 :is(#cp-g,#cp-m) .cpj-st.crame>span{color:var(--cpr-l)}
+.cpj-st.vide{background:rgba(118,118,128,.16);color:rgba(235,235,245,.6)}
+.cpj-st.act{background:rgba(118,118,128,.12);color:rgba(235,235,245,.5)}
+.cpj-pts{display:inline-flex;gap:4px}
+.cpj-pts i{font-style:normal;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;
+  color:rgba(235,235,245,.78);background:var(--cp-piste)}
+.cpj-pts i>svg{width:11px;height:11px;color:rgba(235,235,245,.6)}
+html.v2 :is(#cp-g,#cp-m) .cpj-pts i:is(.valide,.paye){color:var(--cpv-l)}
+html.v2 :is(#cp-g,#cp-m) .cpj-pts i.crame{color:var(--cpr-l)}
+.cpj-pts i.vide{color:rgba(235,235,245,.5);background:rgba(118,118,128,.16)}
+.cpj-mt{display:grid;justify-items:end;gap:2px;text-align:right;white-space:nowrap}
+.cpj-mt b{font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+html.v2 :is(#cp-g,#cp-m) .cpj-mt b.pos{color:var(--cpv-l)}
+.cpj-mt small{font-size:12px;font-weight:500;color:var(--cp-mute2)}
+.cpj-ch{display:grid;place-items:center;color:#636366}
+.cpj-ch>svg{width:12px;height:12px}
+/* les dernières opérations : la ligne courte, le statut dit dans la ligne du dessous */
+.cpj-g.court .cpj-r{grid-template-columns:40px minmax(0,1fr) auto 14px}
+.cpj-g.court .cpj-s{display:none}
+.cpj-g.court .cpj-ss{display:inline}
+
+/* ─── La feuille « Modifier » : la feuille de verre d'Apple, ses champs en liste des Réglages d'iOS ─── */
+.cpj-f{display:flex;flex-direction:column;gap:0;max-height:100%;border-radius:28px;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),#1A1A1C;border:1px solid rgba(255,255,255,.09)}
+.cpj-f-h{display:flex;align-items:center;gap:12px;padding:18px 18px 14px}
+.cpj-f-lg{position:relative;flex:0 0 44px;width:44px;height:44px}
+.cpj-f-lg .jd-flogo{width:44px!important;height:44px!important;border-radius:12px;background:#111113}
+.cpj-f-lg .jd-flogo img{padding:6px}
+.cpj-f-lg .jd-flogo.vide{display:block;background:#3A3A3C}
+.cpj-f-tt{flex:1;min-width:0}
+.cpj-f-tt h2{margin:0;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.015em;color:#fff;overflow-wrap:anywhere;outline:0}
+.cpj-f-tt small{display:block;margin-top:2px;font-size:13px;color:var(--cp-mute,rgba(235,235,245,.6))}
+.cpj-f-h .cp-rond{flex:0 0 auto;width:34px;height:34px}
+.cpj-f-h .cp-rond>svg{width:13px;height:13px}
+.cpj-f-h,.cpj-f-p{flex:0 0 auto}
+.cpj-f-c{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:0 16px 6px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.cpj-f-c>*{flex:0 0 auto}
+.cpj-gr-t{margin:10px 14px 4px;font-size:12.5px;font-weight:600;color:var(--cp-mute,rgba(235,235,245,.6))}
+.cpj-gr{border-radius:16px;overflow:hidden;background:#2C2C2E}
+.cpj-li{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:7px 12px;font-size:15px;color:#fff;font-family:inherit}
+.cpj-li+.cpj-li::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:rgba(84,84,88,.5)}
+.cpj-tu{width:28px;height:28px;flex:0 0 28px;border-radius:7px;display:grid;place-items:center;background:#48484A;color:#fff}
+.cpj-tu>svg{width:15px;height:15px}
+.cpj-li-l{flex:0 1 auto;min-width:0;display:grid;gap:1px;cursor:default}
+label.cpj-li-l{cursor:pointer}
+.cpj-li-l small{font-size:12px;line-height:1.35;color:rgba(235,235,245,.55);font-weight:400}
+.cpj-li-v{margin-left:auto;flex:1 1 0;min-width:0;max-width:62%;display:flex;align-items:center;justify-content:flex-end;gap:6px;color:rgba(235,235,245,.7);font-variant-numeric:tabular-nums}
+.cpj-li-v b{color:#fff;font-weight:600;white-space:nowrap}
+.cpj-li-v>svg,.cpj-li-v .cp-lien-c{width:11px;height:11px;flex:0 0 11px;color:#636366}
+.cpj-li-v>:is(input,.jd-usd,.jd-pct,.jd-fin){flex:1 1 auto;min-width:0}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v input.cpj-in{width:100%;height:36px;border-radius:10px!important;padding:0 10px!important;font:500 14.5px/1 inherit;font-family:inherit;
+  color:#fff!important;text-align:right;background-color:rgba(118,118,128,.24)!important;border:0!important;box-shadow:none!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v input.cpj-in:focus{background-color:rgba(118,118,128,.32)!important;box-shadow:0 0 0 3px rgba(255,255,255,.1)!important;outline:none}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v .jd-usd>input.cpj-in{padding-left:24px!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v .jd-pct>input.cpj-in{padding-right:30px!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v input.cpj-in[type=date]{text-align:left}
+.cpj-fin{display:flex;align-items:center;gap:8px}
+.cpj-fin-l{flex:0 0 auto;display:inline-flex}
+.cpj-fin-l .jd-flogo{width:22px!important;height:22px!important;border-radius:6px}
+.cpj-fin-l:empty{display:none}
+.cpj-li.ro .cpj-li-v b{font-size:15px}
+.cpj-li-b{cursor:pointer;transition:background .18s}
+.cpj-li-b:hover{background:rgba(255,255,255,.05)}
+.cpj-li-b:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px;border-radius:12px}
+.cpj-li-b .cpj-ss{display:inline}
+.cpj-li .cp-stp{flex:0 0 auto}
+/* dans la feuille, la capsule du statut se pose sur le gris du groupe : un cran plus claire */
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cpj-li .cp-stp:is(.cours,.valide,.paye,.crame,.vide,.act){background:#3A3A3C!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cpj-li .cp-stp:is(.cours,.valide,.paye,.crame,.vide):hover{background:#48484A!important}
+.cpj-note{margin:10px 14px 0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6)}
+.cpj-lot-l{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:12px 14px;border-radius:16px;cursor:pointer;background:#2C2C2E;
+  font-size:14px;font-weight:500;color:#fff;font-family:inherit}
+.cpj-lot-l:hover{background:#3A3A3C}
+.cpj-lot-l:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cpj-lot-l>svg:first-child{width:16px;height:16px;color:rgba(235,235,245,.6)}
+.cpj-lot-l>span{flex:1}
+.cpj-lot-l .cp-lien-c,.cpj-lot-l>svg:last-child{width:11px;height:11px;color:#636366}
+.cpj-f-p{display:flex;gap:10px;padding:14px 16px 16px;margin-top:6px}
+.cpj-f-p .cp-btn{flex:1;justify-content:center;height:46px;font-size:15px}
+.cpj-f-p .cp-btn>svg{width:15px;height:15px}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-f-p .cpj-sup{color:#FF6961!important;background:rgba(255,69,58,.16)!important;box-shadow:none!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-f-p .cpj-sup:hover{background:rgba(255,69,58,.24)!important}
+/* « Enregistrer » éteint tant que rien n'a changé (un choix déjà en vigueur, comme le bouton désactivé d'Apple) */
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-f-p .cpj-ok:disabled{background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.36)!important;box-shadow:none!important;border-color:transparent!important;cursor:default;transform:none!important}
+/* la colonne, quand rien n'est choisi */
+.cpj-rien{align-items:center;text-align:center;gap:6px;padding:40px 26px}
+.cpj-rien-i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:6px}
+.cpj-rien-i>svg{width:24px;height:24px}
+.cpj-rien b{font-size:16px;font-weight:600}
+.cpj-rien>span:last-child{font-size:13px;line-height:1.45;color:rgba(235,235,245,.6);max-width:280px}
+/* par-dessus la page (petits écrans, vue d'ensemble, un mois) : une feuille au centre ; au téléphone, elle monte du bas */
+#cpj-ov{z-index:2400;--cp-piste:#2C2C2E;--cp-tuile:#3A3A3C;--cp-gris:#8E8E93;--cpv:#30D158;--cpv-l:#30D158;--cpr:#FF453A;--cpr-l:#FF453A;--cpo:#FF9F43;
+  --cp-mute:rgba(235,235,245,.6);--cp-mute2:rgba(235,235,245,.36);--cp-verre:var(--lg-teinte,rgba(20,20,22,.6));--cp-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  --cp-filet:var(--lg-filet,rgba(255,255,255,.085));--cp-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))}
+#cpj-ov .cpj-f{width:min(440px,100%);max-height:min(860px,calc(100vh - 48px));animation:cpa-monte .35s cubic-bezier(.32,.72,0,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),rgba(26,26,28,.96);overscroll-behavior:contain}
+html.cpj-bloque,html.cpj-bloque body{overflow:hidden!important}
+@media (max-width:640px){
+  #cpj-ov{align-items:flex-end;padding:0}
+  #cpj-ov .cpj-f{width:100%;max-height:92vh;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:cpj-monte .38s cubic-bezier(.32,.72,0,1)}
+  @keyframes cpj-monte{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .cpj-li-v{max-width:58%}
+}
+/* au téléphone, la ligne courte du Wallet : le logo, ce que c'est, le montant ; le statut passe dans la ligne du dessous */
+@media (max-width:640px){
+  .cpj-r,.cpj-g.court .cpj-r{grid-template-columns:36px minmax(0,1fr) auto;gap:11px;padding:9px 14px;min-height:58px}
+  .cpj-r+.cpj-r::before{left:61px}
+  .cpj-lg,.cpj-lg .jd-flogo{width:36px!important;height:36px!important}
+  .cpj-s,.cpj-ch{display:none}
+  .cpj-ss{display:inline}
+  .cpj-bar .cp-seg{flex:1 1 auto}.cpj-bar .cp-seg button{flex:1;justify-content:center}
+  .cpj-m{margin:0 4px 8px}
+  .cp-st{row-gap:4px}
+}
+@media (max-width:640px) and (pointer:coarse){.cpj-r{min-height:60px}.cp-lien{height:40px}.cp-puce-x{width:40px;height:40px}}
 
 /* ─── La barre sous le titre : la vue (Vue d'ensemble · Mois par mois, le sélecteur segmenté d'Apple), puis la période ou le mois ─── */
 .cp-barre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-6px 0 20px}
@@ -13156,16 +13342,11 @@ html.v2 .cp-vue button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!impor
   .cp-c{min-height:110px}.cp-code{height:42px;gap:2px}
   .cp-firmes{grid-template-columns:minmax(0,1fr)}
   .cp-f .cp-f-n{font-size:26px}
-  .cp-j-tete{padding:0 14px 14px}
-  .cp-j-outils{width:100%}
-  .cp-q{flex:1 1 100%}
-  .cp .cp-q input,html.v2 .cp .cp-q input{width:100%}
-  .cp-seg{flex:1 1 auto}.cp-seg button{flex:1;justify-content:center}
   .cp-mo{flex:0 0 52px}
+  .cpj-bar .cp-q input,html.v2 .cp .cpj-bar .cp-q input{width:100%}
 }
 
 /* ─── Le statut d'une ligne d'achat : la capsule grise d'Apple, l'issue dite par le texte ─── */
-.cp-st-td{white-space:nowrap}
 .cp-stp{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;cursor:pointer;
   font:600 12.5px/1 inherit;font-family:inherit;white-space:nowrap;color:rgba(235,235,245,.8);background:var(--cp-piste);border:0;
   transition:background .2s,transform .25s cubic-bezier(.34,1.36,.64,1)}
@@ -13175,14 +13356,14 @@ html.v2 .cp-vue button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!impor
 .cp-stp:active{transform:scale(.97)}
 .cp-stp .cp-stp-l{width:12px;height:12px;opacity:.6;margin-left:1px}
 /* (des feuilles communes peignaient encore « Payé » d'or ou de vert, « En cours » d'un filet : on reprend la main) */
-html.v2 :is(#cp-g,#cp-m) .cp-stp:is(.cours,.valide,.paye,.crame,.vide,.act){background:var(--cp-piste)!important;border:0!important;box-shadow:none!important;color:rgba(235,235,245,.8)!important;text-shadow:none!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp:is(.cours,.valide,.paye,.crame,.vide):hover{background:#3A3A3C!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp:is(.valide,.paye){color:var(--cpv-l)!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp.crame{color:var(--cpr-l)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp:is(.cours,.valide,.paye,.crame,.vide,.act){background:var(--cp-piste)!important;border:0!important;box-shadow:none!important;color:rgba(235,235,245,.8)!important;text-shadow:none!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp:is(.cours,.valide,.paye,.crame,.vide):hover{background:#3A3A3C!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp:is(.valide,.paye){color:var(--cpv-l)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp.crame{color:var(--cpr-l)!important}
 /* le symbole reste gris : seul le mot dit le gain ou la perte */
-html.v2 :is(#cp-g,#cp-m) .cp-stp>svg{color:rgba(235,235,245,.6)!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp.vide{background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.6)!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp.act{cursor:default;background:rgba(118,118,128,.12)!important;color:rgba(235,235,245,.5)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp>svg{color:rgba(235,235,245,.6)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp.vide{background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.6)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp.act{cursor:default;background:rgba(118,118,128,.12)!important;color:rgba(235,235,245,.5)!important}
 .cp-stp.act:hover{transform:none}
 /* le menu de l'issue : le verre épais d'Apple, une coche sur le choix en cours */
 .cp-stm{position:fixed;z-index:2500;width:236px;padding:6px;border-radius:16px;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);
@@ -13205,13 +13386,6 @@ html.v2 :is(#cp-g,#cp-m) .cp-stp.act{cursor:default;background:rgba(118,118,128,
 .cp-stm button.lien{font-weight:400}
 .cp-stm button.lien small{margin-left:auto;font-size:12px;color:rgba(235,235,245,.5)}
 .cp-stm{max-height:min(460px,calc(100vh - 20px));overflow:auto}
-/* le statut d'un lot : des pastilles grises, le nombre au ton de l'issue */
-.cp-lot-pts{display:inline-flex;gap:4px}
-.cp-lot-pt{font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;
-  color:rgba(235,235,245,.72);background:var(--cp-piste)}
-.cp-lot-pt.paye,.cp-lot-pt.valide{color:var(--cpv-l)}
-.cp-lot-pt.crame{color:var(--cpr-l)}
-.cp-lot-pt.vide{color:rgba(235,235,245,.5);background:rgba(118,118,128,.16)}
 html.v2-calme .cp-stp svg,html.v2-calme .cp-stm{animation:none!important}
 /* Registre des payouts : le profit split de la ligne (saisi en blanc, sinon lu en gris). */
 html.v2 .jd-pct{position:relative;display:block}
@@ -13221,12 +13395,6 @@ html.v2 :is(#jd-cp,.jd-pct)>input.cell-in:not([type=checkbox]):not([type=radio])
 html.v2 .jd-pct.man>input.cell-in{color:#fff!important;font-weight:600}
 /* « auto » : le demandé estimé avec le profit split du comparateur, en gris discret (plus en or) */
 html.v2 :is(#cp-g,#cp-m) .jd-usd.auto::after{color:rgba(235,235,245,.45)!important;opacity:1!important}
-/* Registre des payouts : un payout groupé (plusieurs comptes) porte une pastille 🔗 N. */
-html.v2 .pay-acc{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
-html.v2 .pay-acc>input.cell-in{flex:1 1 auto;min-width:0}
-html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:999px;font-style:normal;
-  font-size:12px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E;border:0;white-space:nowrap;cursor:default}
-
 /* ══════ L'arrivée (cpAnimer) : le mouvement d'Apple — les chiffres comptent, la courbe se trace, les barres
    poussent, les cartes paraissent ; changer de mois fait glisser la page. Rien en mouvement réduit. ══════ */
 .cp-anim .cp-salle{animation:cp-entre .6s cubic-bezier(.32,.72,0,1) both}
@@ -13249,10 +13417,10 @@ html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;he
 .cp-anim .cp-f{animation:cp-entre .55s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.5s + var(--r,0)*50ms)}
 .cp-anim .cp-f-bal i{animation:cp-pousse-c .9s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.75s + var(--r,0)*50ms)}
 @keyframes cp-pousse-c{from{transform:scaleX(0)}to{transform:none}}
-.cp-anim .cp-journal{animation:cp-entre .6s cubic-bezier(.32,.72,0,1) .6s both}
-.cp-anim .cp-tbl tbody tr{animation:cp-ligne .45s cubic-bezier(.32,.72,0,1) both;animation-delay:.8s}
-.cp-anim .cp-tbl tbody tr:nth-child(n+3){animation-delay:.85s}.cp-anim .cp-tbl tbody tr:nth-child(n+6){animation-delay:.9s}
-.cp-anim .cp-tbl tbody tr:nth-child(n+10){animation-delay:.95s}.cp-anim .cp-tbl tbody tr:nth-child(n+15){animation-delay:1s}
+.cp-anim .cpj-g,.cp-anim .cpj-m,.cp-anim .cpj-bar,.cp-anim .cpj-som,.cp-anim .cpj-cote{animation:cp-entre .55s cubic-bezier(.32,.72,0,1) .25s both}
+.cp-anim .cp-duo-o .cpj-g{animation-delay:.55s}
+.cp-anim .cpj-r{animation:cp-ligne .45s cubic-bezier(.32,.72,0,1) both;animation-delay:.45s}
+.cp-anim .cpj-r:nth-child(n+3){animation-delay:.5s}.cp-anim .cpj-r:nth-child(n+6){animation-delay:.55s}.cp-anim .cpj-r:nth-child(n+10){animation-delay:.6s}
 @keyframes cp-ligne{from{opacity:0}to{opacity:1}}
 /* changer de mois : la page glisse dans le sens du mois choisi */
 .cp-glisse-d .cp-salle{animation:cp-pd .55s cubic-bezier(.32,.72,0,1) both}
@@ -13574,130 +13742,193 @@ html.cpa-bloque #cpa-toast{bottom:92px}
 }
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — le bilan pour le comptable (outils/compta/bilan.js)
-   La fenêtre reprend le verre du centre d'ajout ; le document est un papier
-   clair à bandeau noir et or, prévu pour l'A4.
+   Au style d'Apple (16 octobre 2026) : la fenêtre en listes des Réglages d'iOS sur le verre sombre du site ;
+   le document en pages A4 (794 × 1123 px, soit 210 × 297 mm), sur un papier blanc qui s'imprime bien.
    ══════════════════════════════════════════════════════════════════ */
 .cpb-ov{position:fixed;inset:0;z-index:2400;display:none;padding:20px;
-  background:rgba(4,4,6,.66);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
-  --cp-in:#30D158;--cp-out:#FF453A;--cp-or:#D4AF37;--cp-or-l:#F3DC8A;--cp-mute:rgba(237,237,237,.56);--cp-mute2:rgba(237,237,237,.38);color:#EDEDED}
+  background:rgba(0,0,0,.5);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);
+  color:#FFFFFF;--cpb-l2:rgba(235,235,245,.6);--cpb-l3:rgba(235,235,245,.45)}
 .cpb-ov.on{display:block;animation:cpa-fond .25s ease-out}
 .cpb-ov *{box-sizing:border-box}
-.cpb{height:100%;display:grid;grid-template-columns:360px minmax(0,1fr);border-radius:28px;overflow:hidden;
-  background:#0f0f12;border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 40px 80px -30px rgba(0,0,0,.95);animation:cpa-monte .35s cubic-bezier(.2,.8,.2,1)}
-.cpb-reg{overflow:auto;padding:24px 22px;border-right:1px solid rgba(255,255,255,.07);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01) 40%)}
-.cpb-reg-h h2{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em;color:#fff}
-.cpb-reg-h p{margin:6px 0 18px;font-size:12.5px;color:var(--cp-mute);line-height:1.5}
-.cpb-bloc{margin:0 0 18px}
-.cpb-bloc .cpa-ligne{margin:10px 0 0}
-.cpb-ov .cpa-champ input,.cpb-ov .cpa-champ textarea{width:100%;height:40px;padding:0 13px!important;border-radius:12px!important;font:400 13.5px/1.3 inherit;font-family:inherit;color:#fff!important;
-  background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0}
-.cpb-ov .cpa-champ textarea{height:auto;padding:10px 13px!important;resize:vertical}
-.cpb-ov .cpa-champ input:focus,.cpb-ov .cpa-champ textarea:focus{border-color:rgba(212,175,55,.55)!important}
-.cpb-ov .cpa-aide-mini{display:block;margin:6px 0 0;font-size:11.5px;line-height:1.45;color:var(--cp-mute2)}
-.cpb-secs{display:grid;gap:4px}
-.cpb-sec{display:flex;align-items:center;gap:11px;height:38px;padding:0 6px;border-radius:10px;border:0;background:transparent;color:#ddd;font:500 13px/1 inherit;font-family:inherit;cursor:pointer;text-align:left}
-.cpb-sec:hover{background:rgba(255,255,255,.04)}
-.cpb-sec .cpa-int{width:38px;height:22px;pointer-events:none}
-.cpb-sec .cpa-int i{width:16px;height:16px}
-.cpb-sec[aria-checked=true] .cpa-int{background:linear-gradient(180deg,#F0D27A,#C99A2E);border-color:rgba(243,220,138,.6)}
-.cpb-sec[aria-checked=true] .cpa-int i{transform:translateX(16px)}
-.cpb-act{display:grid;gap:8px;margin:20px 0 10px}
-.cpb-act .cp-btn{justify-content:center}
-.cpb-go{height:46px!important;font-size:14px!important}
-.cpb-apercu{position:relative;overflow:auto;background:radial-gradient(120% 60% at 50% 0%,rgba(212,175,55,.08),transparent 60%),#18181c}
-.cpb-x{position:sticky;top:16px;float:right;margin:16px 16px 0 0;z-index:2}
-.cpb-pages{padding:28px 28px 60px}
-.cpb-pages .cpb-doc{margin:0 auto;max-width:794px;box-shadow:0 30px 70px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.06);border-radius:6px}
+.cpb{height:100%;display:grid;grid-template-columns:380px minmax(0,1fr);border-radius:28px;overflow:hidden;
+  background:#0B0B0D;border:1px solid rgba(255,255,255,.1);animation:cpa-monte .35s cubic-bezier(.2,.8,.2,1)}
+.cpb-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 
-/* ─── Le document (écran et impression) ─── */
-.cpb-doc{--p-or:#B8912A;--p-or-l:#D4AF37;--p-encre:#17150f;--p-gris:#6b675e;--p-filet:#e8e3d7;--p-fond:#fbfaf6;--p-in:#248A3D;--p-out:#CC372E;
-  background:var(--p-fond);color:var(--p-encre);font-family:Geist,Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-size:11.5px;line-height:1.45;overflow:hidden;
-  -webkit-print-color-adjust:exact;print-color-adjust:exact}
-.cpb-tete{display:flex;align-items:center;gap:14px;padding:26px 34px;background:radial-gradient(90% 140% at 100% 0%,rgba(212,175,55,.28),transparent 60%),#0d0c0a;color:#fff}
-.cpb-logo{width:46px;height:46px;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(212,175,55,.35))}
-.cpb-marque{display:grid;line-height:1}
-html .cpb-marque b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:20px;letter-spacing:.22em!important;margin-right:-.22em;font-weight:600;background:linear-gradient(180deg,#FFFFFF,#F4F1EA 55%,#CFC9BC);-webkit-background-clip:text;background-clip:text;color:transparent}
-html .cpb-marque span{display:flex;justify-content:space-between;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-size:8.5px;font-weight:600;color:#E0B84A;margin-top:6px}
-.cpb-marque span i{font-style:normal}
-.cpb-tete-d{margin-left:auto;text-align:right;display:grid;gap:3px}
-.cpb-tete-d span{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#d8c58a}
-.cpb-tete-d b{font-size:20px;font-weight:600;letter-spacing:-.01em}
-.cpb-tete-d em{font-style:normal;font-size:10.5px;color:rgba(255,255,255,.65)}
-.cpb-id{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:16px 34px;border-bottom:1px solid var(--p-filet);background:#f5f2ea}
-.cpb-id div{display:grid;gap:2px}
-.cpb-id span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--p-gris)}
-.cpb-id b{font-size:13px;font-weight:600}
-.cpb-id em{font-style:normal;font-size:10px;color:var(--p-gris)}
-.cpb-s{padding:20px 34px 6px}
-.cpb-s h3{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font-size:13px;font-weight:600;letter-spacing:-.005em;color:var(--p-encre)}
-.cpb-s h3::before{content:'';width:4px;height:13px;border-radius:2px;background:linear-gradient(180deg,#E9C75F,#A87F1B);align-self:center}
-.cpb-s h3 small{font-size:10px;font-weight:400;color:var(--p-gris)}
-.cpb-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 12px}
-.cpb-k{display:grid;gap:2px;padding:12px 14px;border-radius:10px;background:#fff;border:1px solid var(--p-filet);border-top:3px solid var(--p-or-l)}
-.cpb-k span{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--p-gris)}
-.cpb-k b{font-size:17px;font-weight:600;letter-spacing:-.02em}
-.cpb-k em{font-style:normal;font-size:11px;color:var(--p-gris)}
-.cpb-k small{font-size:9.5px;color:var(--p-gris)}
-.cpb-k.in{border-top-color:var(--p-in)}.cpb-k.in b{color:var(--p-in)}
-.cpb-k.out{border-top-color:var(--p-out)}.cpb-k.out b{color:var(--p-out)}
-.cpb-k.net{background:#0d0c0a;border-color:#0d0c0a;border-top-color:var(--p-or-l)}
-.cpb-k.net span,.cpb-k.net em,.cpb-k.net small{color:#cfc3a0}
-.cpb-k.net b{color:#F3DC8A}
-.cpb-k.net.neg b{color:#ff453a}
-.cpb-t{width:100%;border-collapse:collapse;font-size:10.5px}
-.cpb-t th{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;font-weight:600;color:var(--p-gris);text-align:left;padding:6px 8px;border-bottom:1.5px solid var(--p-encre)}
-.cpb-t td{padding:6px 8px;border-bottom:1px solid var(--p-filet);vertical-align:middle}
-.cpb-t tbody tr:nth-child(even) td{background:rgba(184,145,42,.035)}
-.cpb-t .n{text-align:right;white-space:nowrap}
-.cpb-t td.neg{color:var(--p-out)}
-.cpb-t tfoot td{font-weight:600;border-top:1.5px solid var(--p-encre);border-bottom:0;padding-top:8px}
-.cpb-t.mini td{padding:5px 0;font-size:10.5px}
-.cpb-t.mini td:first-child{color:var(--p-gris)}
-.cpb-t.det td:nth-child(4){max-width:220px;overflow:hidden;text-overflow:ellipsis}
-.cpb-f{display:inline-flex;align-items:center;gap:7px}
-.cpb-f .jd-flogo{width:16px;height:16px;border-radius:4px;background:#0d0c0a}
-.cpb-graphe{margin:0 0 12px;padding:12px 14px 8px;border-radius:10px;background:#fff;border:1px solid var(--p-filet)}
-.cpb-graphe svg{display:block;width:100%;height:auto}
-.cpb-graphe rect.in{fill:var(--p-in)}.cpb-graphe rect.out{fill:var(--p-out)}
-.cpb-graphe .axe{stroke:var(--p-filet);stroke-width:1}
-.cpb-graphe text{font-size:9px;fill:var(--p-gris);font-family:Geist,Inter,system-ui,sans-serif}
-.cpb-graphe figcaption{display:flex;align-items:center;gap:6px;font-size:9.5px;color:var(--p-gris);margin-top:4px}
-.cpb-graphe figcaption i{width:9px;height:9px;border-radius:2px;display:inline-block;margin-left:8px}
-.cpb-graphe figcaption i.in{background:var(--p-in);margin-left:0}.cpb-graphe figcaption i.out{background:var(--p-out)}
-.cpb-part{display:inline-block;width:48px;height:5px;border-radius:3px;background:var(--p-filet);margin-right:6px;vertical-align:middle;overflow:hidden}
-.cpb-part i{display:block;height:100%;background:linear-gradient(90deg,#A87F1B,#E9C75F)}
-.cpb-note{margin:8px 0 0;font-size:9.5px;color:var(--p-gris)}
-.cpb-vide{margin:0;font-size:10.5px;color:var(--p-gris);font-style:italic}
-.cpb-texte{margin:0;font-size:11px;white-space:normal}
-.cpb-pied{display:flex;justify-content:space-between;gap:12px;margin-top:18px;padding:12px 34px 16px;border-top:1px solid var(--p-filet);font-size:9px;color:var(--p-gris)}
+/* ─── Les réglages : les listes des Réglages d'iOS ─── */
+.cpb-reg{display:flex;flex-direction:column;min-height:0;border-right:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 30%),#121214}
+.cpb-reg-c{flex:1 1 auto;min-height:0;overflow:auto;padding:26px 20px 18px;display:flex;flex-direction:column;gap:7px;scrollbar-width:thin}
+.cpb-reg-h{padding:0 2px 8px}
+.cpb-reg-h h2{margin:0;font-size:24px;font-weight:800;line-height:1.15;color:#FFFFFF;outline:none}
+/* le titre prend le focus à l'ouverture (pour un lecteur d'écran) : pas d'anneau autour */
+html.v2 :is(#cpb,#ap#ap#ap#ap) #cpb-t:focus{outline:none!important;box-shadow:none!important}
+.cpb-reg-h p{margin:5px 0 0;font-size:14px;line-height:1.45;color:var(--cpb-l2)}
+.cpb-gr-t{margin:12px 14px 1px;font-size:13px;font-weight:600;color:var(--cpb-l2)}
+.cpb-gr-t label{cursor:pointer}
+.cpb-gr{border-radius:16px;overflow:hidden;background:#1C1C1E;flex:0 0 auto}
+.cpb-li{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:7px 12px;
+  font-family:inherit;font-size:15px;line-height:1.25;color:#FFFFFF;cursor:default}
+.cpb-li+.cpb-li::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:rgba(84,84,88,.55);pointer-events:none}
+.cpb-tu{width:28px;height:28px;flex:0 0 28px;border-radius:7px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.cpb-tu>svg{width:15px;height:15px}
+.cpb-li-l{flex:1 1 auto;min-width:0;cursor:inherit}
+label.cpb-li-l{cursor:pointer}
+.cpb-li-v{margin-left:auto;flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:6px;color:var(--cpb-l2)}
+button.cpb-li{cursor:pointer;transition:background .15s}
+button.cpb-li:hover{background:rgba(255,255,255,.04)}
+button.cpb-li:active{background:rgba(255,255,255,.07)}
+button.cpb-li:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px;border-radius:12px}
+.cpb-li .cpa-int{flex:0 0 auto;margin-left:auto;pointer-events:none}
+.cpb-gr-p{margin:3px 14px 0;font-size:12.5px;line-height:1.45;color:var(--cpb-l3)}
+.cpb-taux{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-size:14.5px}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-li-v input{width:176px;max-width:100%;height:34px;border-radius:10px!important;padding:0 10px!important;
+  font:500 14.5px/1 inherit;font-family:inherit;color:#FFFFFF!important;text-align:right;background-color:rgba(118,118,128,.24)!important;
+  border:0!important;box-shadow:none!important;outline:none}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-li-v input:focus{background-color:rgba(118,118,128,.32)!important;box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-taux input{width:96px}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-li-v input[type=month]{width:156px;text-align:left}
+html.v2 :is(#cpb,#ap#ap#ap#ap) textarea.cpb-note{display:block;flex:0 0 auto;width:100%;min-height:78px;resize:vertical;border-radius:14px!important;padding:11px 13px!important;
+  font:400 14px/1.45 inherit;font-family:inherit;color:#FFFFFF!important;background:#1C1C1E!important;border:0!important;box-shadow:none!important;outline:none}
+html.v2 :is(#cpb,#ap#ap#ap#ap) textarea.cpb-note:focus{box-shadow:0 0 0 3px rgba(255,255,255,.1)!important}
+/* la période : le sélecteur segmenté d'Apple (piste grise, pouce #5C5C61) ; il défile s'il y a beaucoup d'années */
+.cpb-seg{display:flex;gap:2px;padding:2px;border-radius:11px;background:rgba(118,118,128,.24);overflow-x:auto;scrollbar-width:none;flex:0 0 auto}
+.cpb-seg::-webkit-scrollbar{display:none}
+.cpb-seg>button{all:unset;box-sizing:border-box;flex:1 0 auto;height:32px;padding:0 11px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  font-family:inherit;font-size:13.5px;font-weight:500;color:#FFFFFF;white-space:nowrap;cursor:pointer;transition:background .18s}
+.cpb-seg>button:hover:not(.on){background:rgba(255,255,255,.05)}
+.cpb-seg>button.on{background:#5C5C61;font-weight:600}
+.cpb-seg>button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+/* les deux actions, en bas de la colonne */
+.cpb-act{flex:0 0 auto;display:flex;gap:10px;padding:14px 20px 20px;border-top:1px solid rgba(255,255,255,.06)}
+.cpb-act .cp-btn{flex:1 1 0;min-width:0;justify-content:center;height:46px!important;font-size:14.5px!important;white-space:nowrap}
+.cpb-act .cp-btn svg{width:15px;height:15px;flex:0 0 15px}
 
+/* ─── L'aperçu : les pages l'une sous l'autre, « Page N sur M » ─── */
+.cpb-apercu{position:relative;min-width:0;min-height:0;overflow:auto;background:#0B0B0D;scrollbar-width:thin}
+.cpb-ap-h{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:center;height:62px;padding:0 20px;pointer-events:none}
+.cpb-ap-h>*{pointer-events:auto}
+.cpb-pgr{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 5px 0 14px;border-radius:999px;background:rgba(44,44,48,.78);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);font-size:13px;font-weight:600;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond{width:26px!important;height:26px!important;min-width:26px!important}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond svg{width:11px!important;height:11px!important}
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond:disabled{opacity:.35;cursor:default}
+.cpb-x{position:absolute!important;right:18px;top:13px}
+/* le bouton Fermer passe au-dessus des pages blanches : la matière du compteur de pages, opaque */
+html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-x{background:rgba(44,44,48,.86)!important;-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.cpb-pages{display:flex;flex-direction:column;align-items:center;gap:22px;padding:4px 28px 48px}
+.cpb-pages .cpb-pgw{position:relative;flex:0 0 auto;width:calc(794px * var(--cpb-k,1));height:calc(1123px * var(--cpb-k,1));scroll-margin-top:70px}
+.cpb-pages .cpb-pg{position:absolute;left:0;top:0;transform:scale(var(--cpb-k,1));transform-origin:0 0;border-radius:6px}
+
+/* ─── Le document : des pages A4 sur papier blanc ─── */
+.cpb-doc{--b-papier:#FFFFFF;--b-encre:#1D1D1F;--b-encre2:#6E6E73;--b-filet:#E5E5EA;--b-filet2:#D2D2D7;--b-panneau:#F5F5F7;
+  --b-vert:#248A3D;--b-rouge:#D70015;--b-or:#A8841F;
+  --b-ui:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;--b-titre:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact;color-scheme:light}
+.cpb-pg{position:relative;width:794px;height:1123px;display:flex;flex-direction:column;padding:46px 52px 26px;overflow:hidden;
+  background:var(--b-papier);color:var(--b-encre);font:400 11.5px/1.5 var(--b-ui);font-variant-numeric:tabular-nums;text-align:left}
+.cpb-pg *{box-sizing:border-box}
+.cpb-pg-c{flex:1 1 auto;min-height:0;overflow:hidden}
+.cpb-pg-p{flex:0 0 auto;display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:11px;border-top:1px solid var(--b-filet);
+  font-size:9.5px;line-height:1.3;color:var(--b-encre2)}
+.cpb-pc{min-width:0}
+.cpb-doc .p{color:var(--b-vert)!important}
+.cpb-doc .r{color:var(--b-rouge)!important}
+/* l'en-tête : l'icône de l'app, la marque, la période */
+.cpb-dt{display:flex;align-items:flex-start;gap:14px}
+.cpb-dt-ic{width:46px;height:46px;flex:0 0 46px;border-radius:11px;background:#000000;display:grid;place-items:center}
+.cpb-dt-ic svg{width:34px;height:34px;display:block}
+.cpb-marque{display:flex;flex-direction:column;justify-content:center;align-items:stretch;height:46px;line-height:1}
+.cpb-marque b{display:block;font-family:var(--b-titre);font-size:17px;font-weight:600;color:var(--b-encre);margin-right:-.32em}
+.cpb-marque span{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-family:var(--b-ui);font-size:8.5px;font-weight:600;line-height:1;color:var(--b-or)}
+.cpb-marque span>i{flex:0 0 13px;height:1px;background:var(--b-or)}
+.cpb-marque span>em{font-style:normal}
+.cpb-dt-d{margin-left:auto;text-align:right;min-width:0}
+.cpb-dt-d small{display:block;font-size:11px;font-weight:600;color:var(--b-encre2)}
+.cpb-dt-d b{display:block;font-family:var(--b-titre);font-size:30px;font-weight:800;line-height:1.1;margin-top:2px;color:var(--b-encre)}
+.cpb-dt-d em{display:block;font-style:normal;font-size:11.5px;color:var(--b-encre2);margin-top:3px}
+.cpb-did{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:26px;border-top:1px solid var(--b-filet2);border-bottom:1px solid var(--b-filet)}
+.cpb-did>div{padding:10px 0 11px;min-width:0}
+.cpb-did>div+div{padding-left:16px;border-left:1px solid var(--b-filet)}
+.cpb-did small{display:block;font-size:10px;font-weight:600;color:var(--b-encre2)}
+.cpb-did b{display:block;font-size:12.5px;font-weight:600;margin-top:1px;overflow-wrap:anywhere}
+.cpb-did em{display:block;font-style:normal;font-size:10px;color:var(--b-encre2);overflow-wrap:anywhere}
+/* les titres et la synthèse */
+.cpb-h{display:flex;align-items:baseline;gap:8px;margin:0;font-family:var(--b-titre);font-size:16px;font-weight:700;line-height:1.3;color:var(--b-encre)}
+.cpb-h small{font-family:var(--b-ui);font-size:12px;font-weight:500;color:var(--b-encre2)}
+.cpb-syn{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);border-radius:14px;background:var(--b-panneau);padding:16px 18px}
+.cpb-syn>div{min-width:0}
+.cpb-syn>div+div{padding-left:18px;margin-left:18px;border-left:1px solid var(--b-filet2)}
+.cpb-syn small{display:block;font-size:10.5px;font-weight:600;color:var(--b-encre2)}
+.cpb-syn b{display:block;font-family:var(--b-titre);font-size:21px;font-weight:700;line-height:1.25;margin-top:3px;white-space:nowrap;color:var(--b-encre)}
+.cpb-syn .net b{font-size:28px}
+.cpb-syn em{display:block;font-style:normal;font-size:11px;color:var(--b-encre2);margin-top:1px}
+.cpb-roi{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:12px;font-size:11.5px;color:var(--b-encre2)}
+.cpb-roi i{display:block;height:6px;border-radius:999px;background:var(--b-filet);position:relative;overflow:hidden}
+.cpb-roi i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#30D158;border-radius:999px}
+.cpb-roi b{color:var(--b-encre);font-weight:600}
+/* les tableaux, légers comme dans Numbers */
+.cpb-tb{width:100%;border-collapse:collapse;font:inherit;font-size:11px;line-height:1.4;color:inherit;font-variant-numeric:tabular-nums}
+.cpb-tb th{text-align:left;font-size:10px;font-weight:600;color:var(--b-encre2);padding:0 6px 6px;border-bottom:1px solid var(--b-filet2);white-space:nowrap;background:none}
+.cpb-tb td{padding:5px 6px;border-bottom:1px solid var(--b-filet);vertical-align:top;background:none;color:var(--b-encre)}
+.cpb-tb .n{text-align:right;white-space:nowrap}
+.cpb-tb tfoot td{font-weight:700;border-bottom:none;border-top:1px solid var(--b-encre);background:var(--b-panneau)}
+.cpb-tb.det td:nth-child(4){overflow-wrap:anywhere}
+.cpb-tb.dep td:nth-child(3),.cpb-tb.pay td:nth-child(3){overflow-wrap:anywhere}
+.cpb-f{display:inline-flex;align-items:center;gap:6px;vertical-align:top}
+.cpb-f .jd-flogo{width:16px!important;height:16px!important;flex:0 0 16px!important;border-radius:4px;background:#1C1C1E;display:inline-grid;place-items:center;overflow:hidden}
+.cpb-f .jd-flogo img{width:12px!important;height:12px!important;object-fit:contain}
+.cpb-gf{margin:0;border-radius:12px;background:var(--b-panneau);padding:12px 14px 8px}
+.cpb-gf svg{display:block;width:100%;height:auto;overflow:visible}
+.cpb-gf .axe{stroke:var(--b-filet2);stroke-width:1}
+.cpb-gf .in{fill:#30D158}.cpb-gf .out{fill:#FF453A}
+.cpb-gf text{font-size:9.5px;fill:var(--b-encre2);font-family:var(--b-ui)}
+.cpb-gf figcaption{display:flex;gap:14px;font-size:10px;color:var(--b-encre2);margin-top:4px}
+.cpb-gf figcaption i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cpb-gf figcaption i.in{background:#30D158}.cpb-gf figcaption i.out{background:#FF453A}
+.cpb-part{white-space:nowrap}
+.cpb-part i{display:inline-block;width:70px;height:6px;border-radius:999px;background:var(--b-filet);vertical-align:middle;margin-right:8px;position:relative;overflow:hidden}
+.cpb-part i::after{content:'';position:absolute;inset:0 auto 0 0;width:var(--p);background:#8E8E93;border-radius:999px}
+.cpb-nt{margin:0;font-size:10px;line-height:1.45;color:var(--b-encre2)}
+.cpb-vide{margin:0;font-size:11px;color:var(--b-encre2)}
+.cpb-texte{margin:0;font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.cpb-suite{display:flex;align-items:flex-start;height:22px;font-size:10px;font-weight:600;color:var(--b-encre2)}
+
+/* ─── La mesure (hors de l'écran) et l'impression ─── */
+.cpb-mesure{position:fixed;left:-30000px;top:0;visibility:hidden;pointer-events:none;contain:layout style}
+.cpb-mesure .cpb-pg.libre{height:auto}
+.cpb-mesure .cpb-pg.libre .cpb-pg-c{flex:none;overflow:visible}
 #cpb-print{display:none}
 @media print{
-  :root.cpb-imprime.cpb-imprime,:root.cpb-imprime.cpb-imprime body{overflow:visible!important;height:auto!important;background:#fbfaf6!important;background-image:none!important;color-scheme:light!important}
+  :root.cpb-imprime.cpb-imprime,:root.cpb-imprime.cpb-imprime body{overflow:visible!important;height:auto!important;background:#FFFFFF!important;background-image:none!important;color-scheme:light!important}
   :root.cpb-imprime.cpb-imprime::before,:root.cpb-imprime.cpb-imprime::after,:root.cpb-imprime.cpb-imprime body::before,:root.cpb-imprime.cpb-imprime body::after{display:none!important}
   html.cpb-imprime body>*:not(#cpb-print){display:none!important}
   html.cpb-imprime #cpb-print{display:block!important}
-  html.cpb-imprime .cpb-doc{max-width:none;box-shadow:none;border-radius:0;font-size:10.5px}
-  html.cpb-imprime .cpb-saut{break-before:page}
-  html.cpb-imprime .cpb-t tr,html.cpb-imprime .cpb-k,html.cpb-imprime .cpb-graphe{break-inside:avoid}
-  html.cpb-imprime .cpb-t thead{display:table-header-group}
-  html.cpb-imprime .cpb-s h3{break-after:avoid}
-  @page{size:A4;margin:10mm 0 12mm}
-  @page{@bottom-right{content:counter(page) " / " counter(pages);font:9px Geist,Inter,system-ui,sans-serif;color:#6b675e;margin-right:12mm}}
+  /* le fond noir du site et la marge du bas de la page (60 px) ne s'impriment pas : sinon une feuille de plus, noire */
+  html.v2.cpb-imprime :is(body,#ap#ap#ap#ap#ap){padding:0!important;margin:0!important;min-height:0!important;background:#FFFFFF!important;background-image:none!important}
+  html.cpb-imprime #cpb-print{margin:0!important;padding:0!important}
+  html.cpb-imprime #cpb-print .cpb-pg{width:210mm;height:296.5mm;border-radius:0;break-after:page;break-inside:avoid}
+  html.cpb-imprime #cpb-print .cpb-pg:last-child{break-after:auto}
+  @page{size:A4;margin:0}
 }
 
+/* ─── Sur un écran étroit : les réglages, puis les pages à la largeur de l'écran ─── */
 @media screen and (max-width:900px){
   .cpb-ov{padding:0}
-  .cpb{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;border-radius:0;border:0;overflow:auto;height:100%;display:block}
-  .cpb-reg{border-right:0;border-bottom:1px solid rgba(255,255,255,.07);overflow:visible}
+  .cpb{display:block;height:100%;overflow:auto;border-radius:0;border:0}
+  .cpb-reg{border-right:0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .cpb-reg-c{overflow:visible;padding:22px 16px 12px}
+  .cpb-reg-h{padding-right:44px}
+  .cpb-act{padding:12px 16px 18px}
   .cpb-apercu{overflow:visible}
-  .cpb-pages{padding:16px 10px 40px}
-  .cpb-x{position:fixed;top:12px;right:12px;margin:0}
-  .cpb-doc{font-size:10px}
-  .cpb-tete{padding:18px 16px;flex-wrap:wrap}.cpb-tete-d{margin-left:0;text-align:left;width:100%}
-  .cpb-id{grid-template-columns:1fr;padding:12px 16px}.cpb-s{padding:16px 16px 4px}.cpb-pied{padding:12px 16px}
-  .cpb-kpis{grid-template-columns:1fr}
-  .cpb-s{overflow-x:auto}
+  .cpb-ap-h{height:56px;padding:0 16px}
+  .cpb-x{position:fixed!important;top:12px;right:12px;z-index:4}
+  .cpb-pages{padding:2px 10px 40px;gap:14px}
+  .cpb-li{min-height:48px}
+  .cpb-seg>button{height:36px}
+}
+@media (pointer:coarse){
+  html.v2 :is(#cpb,#ap#ap#ap#ap) .cpb-pgr .cp-rond{width:36px!important;height:36px!important;min-width:36px!important}
+  .cpb-pgr{height:44px}
 }
 /* ══════════════════════════════════════════════════════════════════
    CALENDRIER (outils/calendrier/calendrier.js) — la page (#kal), le même mois sur l'accueil (#kal-home), le panneau
@@ -29797,10 +30028,11 @@ html.v2 :is(.view h1,.home-hero h1,.cpd-h-t b,.cpt-fh-n,#cpt-salle .cpt-s-t,.cpa
 html.v2 :is(.view h2,#ap#ap#ap#ap){font-family:var(--ap-display)!important;letter-spacing:-.018em}
 
 /* ─── Le fond : noir franc, comme le mode sombre d'Apple : plus de grille dorée ni de nappes de lumière
-   derrière la page (l'ambiance d'autrefois, body::before / ::after, et l'aurore) ─── */
+   derrière la page (l'ambiance d'autrefois, body::before / ::after, l'aurore, et la grille de points d'or
+   qui s'allumait autour de la souris, .v2-grille de v4.js) ─── */
 html.v2 :is(body,#ap#ap#ap#ap){background:#000000!important}
 html.v2 :is(body,#ap#ap#ap#ap)::before,html.v2 :is(body,#ap#ap#ap#ap)::after{background:none!important;opacity:0!important}
-html.v2 :is(.jd-aurora,.jd-grain,.scanline,.v2-aurore,#ap#ap#ap#ap){display:none!important}
+html.v2 :is(.jd-aurora,.jd-grain,.scanline,.v2-aurore,.v2-grille,#ap#ap#ap#ap){display:none!important}
 
 /* ─── Les décors retirés : sols, halos, rayons, projecteurs ─── */
 html.v2 :is([class$="-s-fond"],[class*="-s-fond "],[class$="-pl-dec"],[class*="-pl-dec "],.cpd-dec,.cpt-fh-dec,.cpt-dec,.cy2-f-dec,.dsc-c-dec,.a2-ca-dec,.cc-fond,#ap#ap#ap#ap) :is(.sol,.halo,.rayon,.spot,.cpt-sol,.cpt-spot,.cpt-halo,.a2-ca-spot){display:none!important}
@@ -29954,9 +30186,6 @@ html.v2 :is(.pf-sw,.cpa-int,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important
   box-shadow:0 0 0 .5px rgba(0,0,0,.04)!important;transition:transform .32s var(--ap-ressort),width .2s!important}
 html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap){background:#30D158!important}
 html.v2 :is(.pf-sw.on,.cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(18px)!important}
-html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap){width:44px!important;height:22px!important}
-html.v2 :is(.cpb-sec .cpa-int,#ap#ap#ap#ap)>i{width:26px!important;height:18px!important}
-html.v2 :is(.cpb-sec .cpa-int[aria-checked=true],#ap#ap#ap#ap)>i{transform:translateX(14px)!important}
 html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap){width:56px!important;height:28px!important;border:0!important;background:#39393D!important;box-shadow:none!important}
 html.v2 :is(#ob .ob-sw,#ap#ap#ap#ap)>i{top:2px!important;left:2px!important;width:32px!important;height:24px!important;border-radius:9999px!important;background:#FFFFFF!important;box-shadow:none!important;
   transition:transform .32s var(--ap-ressort)!important}
@@ -57090,18 +57319,20 @@ function auCompter(){
   },{passive:true});
 })();
 /* ══════════════════════════════════════════════════════════════════
-   COMPTABILITÉ — la page refaite (vue globale et mois par mois)
-   Une seule mise en page pour les deux vues : en tête le bilan net et la
-   rentabilité, quatre tuiles (payouts, dépenses, réussite, part des firmes),
-   le graphique des flux, une carte par prop firm (un clic filtre le
-   journal), puis le journal : dépenses ou payouts, du plus récent au plus
-   ancien, rangés par mois, recherche, export CSV. Les lignes restent celles
-   des registres d'index.html (expensesTableHTML, payoutsTableHTML, editRow).
-   Injecté par outils/comparateur/injecte.py.
+   COMPTABILITÉ — la page refaite : trois vues (Vue d'ensemble · Mois par mois · Journal)
+   Vue d'ensemble : le bilan net et la rentabilité, quatre tuiles (payouts, dépenses,
+   réussite, part des firmes), puis tes prop firms et tes dernières opérations côte à
+   côte, puis le graphique des flux. Mois par mois : le rail des mois, le même pupitre,
+   les firmes et les opérations du mois, le graphique jour par jour. Journal : toutes
+   les opérations façon Wallet (outils/compta/compta.js, « Le journal »), une feuille
+   « Modifier » au clic. Les écritures passent par les registres d'index.html
+   (rowAppliquer, delRow). Injecté par outils/comparateur/injecte.py.
    ══════════════════════════════════════════════════════════════════ */
 var CP={
+  vue:'g',   // la vue globale : 'g' (vue d'ensemble) ou 'j' (le journal entier)
   g:{per:'tout',ong:'dep',firme:'',q:'',n:25},
-  m:{ong:'dep',firme:'',q:'',n:25}
+  m:{ong:'dep',firme:'',q:'',n:25},
+  fTout:{g:false,m:false}   // toutes les prop firms dépliées
 };
 (function(){
   try{
@@ -57113,7 +57344,8 @@ var CP={
   }catch(_){}
 })();
 function cpSauver(){
-  try{localStorage.setItem('jd-cpta',JSON.stringify({gper:CP.g.per,gong:CP.g.ong,mong:CP.m.ong,passeN:CP.passeN}))}catch(_){}
+  // Un mois venu de « Mois par mois » ne reste pas la période de la page d'une visite à l'autre.
+  try{localStorage.setItem('jd-cpta',JSON.stringify({gper:/^\d{4}-\d{2}$/.test(CP.g.per)?'tout':CP.g.per,gong:CP.g.ong,mong:CP.m.ong,passeN:CP.passeN}))}catch(_){}
 }
 
 /* Les montants de la page : sans centimes au-delà de 100 $. */
@@ -57147,6 +57379,8 @@ function cpLignes(kind){
       garde=function(r){var k=monthKey(r.date);return k>=dep&&k<=t};
     }else if(/^\d{4}$/.test(per)){
       garde=function(r){return String(r.date||'').slice(0,4)===per};
+    }else if(/^\d{4}-\d{2}$/.test(per)){
+      garde=function(r){return monthKey(r.date)===per};
     }else garde=function(){return true};
   }
   // Les lignes d'un même lot restent côte à côte.
@@ -57229,7 +57463,7 @@ function cpStatutHTML(r){
 function cpStatutCompte(cle){if(typeof openAccountPage==='function')openAccountPage(cle)}
 function cpStatutMenu(ev,id){
   ev.stopPropagation();
-  var vieux=document.getElementById('cp-stm');if(vieux){var meme=vieux.dataset.id===id;vieux.remove();if(meme)return}
+  var vieux=document.getElementById('cp-stm');if(vieux){var meme=vieux.dataset.id===id;if(vieux._fini)vieux._fini(meme);else vieux.remove();if(meme)return}
   var r=acctData().expenses.find(function(e){return e.id===id});if(!r)return;
   var cur=cpEtatManuel(r), m=document.createElement('div');
   m.id='cp-stm';m.className='cp-stm';m.dataset.id=id;m.setAttribute('role','menu');m.setAttribute('data-casse','non');
@@ -57239,16 +57473,37 @@ function cpStatutMenu(ev,id){
     +(cur?'<button type="button" role="menuitem" class="eff" onclick="cpStatutChoisir(\''+id+'\',\'\')">Effacer</button>':'')
     +cpRelierHTML(r);
   document.body.appendChild(m);
-  var b=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  var ouvreur=ev.currentTarget, b=ouvreur.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
   var x=Math.min(innerWidth-w-10,Math.max(10,b.left+b.width/2-w/2)), y=b.bottom+8;
   if(y+h>innerHeight-10)y=Math.max(10,b.top-h-8);
   m.style.left=x+'px';m.style.top=y+'px';
-  setTimeout(function(){
-    var fermer=function(e){if(!m.contains(e.target)){m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',ech,true)}};
-    var ech=function(e){if(e.key==='Escape'){m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',ech,true)}};
-    document.addEventListener('mousedown',fermer,true);document.addEventListener('keydown',ech,true);
-  },0);
+  // Le clavier tout de suite (Échap ferme le menu, jamais la feuille qui l'a ouvert ; flèches, Début, Fin) ; le clic à côté
+  // après ce clic-ci. Un menu retiré (un choix) emporte ses écouteurs.
+  var fini=function(rendre){
+    document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',kd,true);
+    if(m.isConnected)m.remove();
+    if(rendre&&ouvreur&&ouvreur.isConnected)try{ouvreur.focus({preventScroll:true})}catch(_){}
+  };
+  // un clic sur le bouton qui l'a ouvert le referme (son propre clic) ; ailleurs, le menu part
+  var fermer=function(e){if(!m.isConnected){fini();return}if(m.contains(e.target)||(ouvreur&&ouvreur.contains(e.target)))return;fini()};
+  var kd=function(e){
+    if(!m.isConnected){fini();return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fini(true);return}
+    if(e.key==='Tab'){fini();return}
+    if(/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)){
+      var B=[].slice.call(m.querySelectorAll('button')), i=B.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();
+      var n=e.key==='Home'?0:e.key==='End'?B.length-1:Math.max(0,Math.min(B.length-1,i<0?0:i+(e.key==='ArrowDown'?1:-1)));
+      if(B[n])B[n].focus();
+    }
+  };
+  m._fini=fini;
+  document.addEventListener('keydown',kd,true);
+  setTimeout(function(){if(m.isConnected)document.addEventListener('mousedown',fermer,true)},0);
+  var p=m.querySelector('button.on')||m.querySelector('button');if(p)try{p.focus({preventScroll:true})}catch(_){}
 }
+/* Après un choix du menu : le menu part (et ses écouteurs), le focus revient au statut de la feuille redessinée. */
+function cpStatutFin(){var m=document.getElementById('cp-stm');if(m){if(m._fini)m._fini();else m.remove()}}
+function cpStatutFocus(){var t=document.querySelector('#cpj-ov.on .cp-stp')||document.querySelector('#cpj-cote .cp-stp');if(t)try{t.focus({preventScroll:true})}catch(_){}}
 /* Les comptes suivis de la même firme qui n'ont pas encore leur ligne d'achat :
    relier la ligne à l'un d'eux fait suivre le statut tout seul. */
 function cpRelierHTML(r){
@@ -57271,20 +57526,20 @@ function cpRelierHTML(r){
 }
 function cpRelier(id,cle){
   var r=acctData().expenses.find(function(e){return e.id===id}), a=((getUserData()||{}).accounts||{})[cle];
-  var m=document.getElementById('cp-stm');if(m)m.remove();
+  cpStatutFin();
   if(!r||!a)return;
   r.account=typeof nomCompte==='function'?nomCompte(a):cle;
   delete r.statut;
-  persist(); afterRowChange();
+  persist(); afterRowChange(); cpStatutFocus();
 }
 function cpStatutChoisir(id,k){
   var r=acctData().expenses.find(function(e){return e.id===id});
-  var m=document.getElementById('cp-stm');if(m)m.remove();
+  cpStatutFin();
   if(!r)return;
   if(k)r.statut=k;else delete r.statut;
   // Les anciennes cases restent d'accord (carte de l'Empire, export).
   r.validated=k==='valide'||k==='paye'; r.paidOut=k==='paye';
-  persist(); afterRowChange();
+  persist(); afterRowChange(); cpStatutFocus();
 }
 /* Les chiffres d'une période. */
 function cpStats(exp,pay){
@@ -57394,9 +57649,14 @@ function cpIco(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(CP_ICO[
 function cptaVue(kind){
   var host=document.getElementById(kind==='m'?'cp-m':'cp-g');
   if(!host)return;
+  // La vue d'ensemble et le journal partagent l'hôte de la vue globale : arrivée par le menu (ou la palette), la page
+  // s'ouvre sur la vue d'ensemble ; un choix de la barre (cpVue) garde le journal.
+  if(kind==='g'){if(window.cpEntree&&!CP._garder)CP.vue='g';CP._garder=0}
+  var vj=kind==='g'&&CP.vue==='j', vk=kind==='m'?'m':vj?'j':'g';
+  window.CP_IDX=cpIndexComptes(getUserData()||{});
   var st=CP[kind], L=cpLignes(kind), S=cpStats(L.exp,L.pay);
   var a=acctData(), vide=!a.expenses.length&&!a.payouts.length;
-  var cle=kind==='m'?currentMonth:CP.g.per, avant=(CP._cle||(CP._cle={}))[kind];
+  var cle=kind==='m'?currentMonth:CP.vue+'|'+CP.g.per, avant=(CP._cle||(CP._cle={}))[kind];
   var anime=!!window.cpEntree||avant!==cle, dir=kind==='m'&&avant&&avant!==cle?(cle>avant?1:-1):0; window.cpEntree=0; CP._cle[kind]=cle;
 
   // ── En-tête : titre, période, ajouts.
@@ -57410,17 +57670,22 @@ function cptaVue(kind){
       +'<button type="button" class="cp-auj'+(currentMonth===todayISO().slice(0,7)?' on':'')+'" onclick="selectMonth(todayISO().slice(0,7))">Ce mois-ci</button></div>';
   }else{
     var ans=[...new Set(a.expenses.concat(a.payouts).map(function(r){return String(r.date||'').slice(0,4)}).filter(function(x){return /^\d{4}$/.test(x)}))].sort().reverse();
-    if(st.per!=='tout'&&st.per!=='12'&&ans.indexOf(st.per)<0)st.per='tout';
+    var estMois=/^\d{4}-\d{2}$/.test(st.per);
+    if(st.per!=='tout'&&st.per!=='12'&&!estMois&&ans.indexOf(st.per)<0)st.per='tout';
     var opts=[['tout','Tout'],['12','12 mois']].concat(ans.map(function(y){return [y,y]}));
-    sous=st.per==='tout'?'Toutes périodes':st.per==='12'?'Les 12 derniers mois':'Année '+st.per;
+    // Un mois venu de « Mois par mois » (« Tout le mois dans le journal ») : un choix de plus, en tête.
+    if(estMois)opts.unshift([st.per,monthLabel(st.per)]);
+    sous=st.per==='tout'?'Toutes périodes':st.per==='12'?'Les 12 derniers mois':estMois?monthLabel(st.per):'Année '+st.per;
     choix='<div class="cp-rail" role="group" aria-label="Période">'+opts.map(function(o){
       return '<button type="button" class="'+(st.per===o[0]?'on':'')+'" aria-pressed="'+(st.per===o[0])+'" onclick="cpPeriode(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>';
   }
-  // « Mois par mois » n'a plus d'entrée à part dans le menu (choix de l'utilisateur, 16 octobre 2026) : c'est une vue de la
-  // comptabilité, choisie dans la barre sous le titre (le sélecteur segmenté d'Apple), à côté de la période ou du mois.
-  var vue='<div class="cp-vue" role="radiogroup" aria-label="Vue de la comptabilité" onkeydown="cpVueTouche(event,\''+kind+'\')">'
-    +'<button type="button" role="radio" aria-checked="'+(kind==='g')+'" tabindex="'+(kind==='g'?0:-1)+'" class="'+(kind==='g'?'on':'')+'" onclick="cpVue(\'g\')">'+cpSf('square_grid_2x2','cp-vue-i')+'Vue d’ensemble</button>'
-    +'<button type="button" role="radio" aria-checked="'+(kind==='m')+'" tabindex="'+(kind==='m'?0:-1)+'" class="'+(kind==='m'?'on':'')+'" onclick="cpVue(\'m\')">'+cpSf('calendar','cp-vue-i')+'Mois par mois</button></div>';
+  // La vue : Vue d'ensemble · Mois par mois · Journal (le sélecteur segmenté d'Apple), à côté de la période ou du mois.
+  // (au téléphone, « Mois par mois » se dit « Mois » : les trois tiennent sur une ligne)
+  var V=[['g','square_grid_2x2','Vue d’ensemble',''],['m','calendar','Mois par mois','Mois'],['j','list_bullet','Journal','']];
+  var vue='<div class="cp-vue" role="radiogroup" aria-label="Vue de la comptabilité" onkeydown="cpVueTouche(event,\''+vk+'\')">'
+    +V.map(function(v){var on=v[0]===vk;
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-vue="'+v[0]+'" onclick="cpVue(\''+v[0]+'\')"'+(v[3]?' aria-label="'+v[2]+'"':'')+'>'+cpSf(v[1],'cp-vue-i')
+        +(v[3]?'<span class="cp-vue-l">'+v[2]+'</span><span class="cp-vue-c" aria-hidden="true">'+v[3]+'</span>':v[2])+'</button>'}).join('')+'</div>';
   var tete='<header class="cp-tete"><div class="cp-tete-t"><div class="cp-sur">Mon argent</div>'
     +'<h1 class="cp-titre">'+esc(titre)+'</h1><p class="cp-sous">'+esc(sous)+'</p></div>'
     +'<div class="cp-tete-a">'
@@ -57429,6 +57694,15 @@ function cptaVue(kind){
     +'<button type="button" class="cp-btn" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'dep\')">'+cpIco('plus')+'Dépense</button>'
     +'<button type="button" class="cp-btn cp-or" onclick="cpaOuvrir(\'rapide\',\''+kind+'\',\'pay\')">'+cpIco('plus')+'Payout</button></div></header>'
     +'<div class="cp-barre">'+vue+choix+'</div>';
+
+  // ── Le journal entier : sa vue à lui (la liste et, sur un grand écran, la feuille « Modifier » à côté).
+  if(vj){
+    host.innerHTML=tete+cpJournalPageHTML();
+    cpJournal('g');
+    cpAnimer(host,anime,0);
+    cpjMaj();
+    return;
+  }
 
   // ── Le rail des mois (vue mensuelle) : une colonne par mois, payouts en haut, dépenses en bas.
   var rail='';
@@ -57453,7 +57727,8 @@ function cptaVue(kind){
     if(np||S.net)compare='<span class="cp-cmp '+(dlt>=0?'ok':'ko')+'">'+(dlt>=0?'▲ ':'▼ ')+cpM(Math.abs(dlt))+' <small>vs '+esc(monthLabel(prev).split(' ')[0].toLowerCase())+'</small></span>';
   }
   var B=cpSeries(kind,L.exp,L.pay);
-  var mot=kind==='m'?monthLabel(currentMonth).split(' ')[0]:(st.per==='tout'?'Bilan':st.per==='12'?'12 mois':st.per);
+  var moisG=kind==='g'&&/^\d{4}-\d{2}$/.test(st.per)?st.per:'';
+  var mot=kind==='m'?monthLabel(currentMonth).split(' ')[0]:moisG?monthLabel(moisG).split(' ')[0]:(st.per==='tout'?'Bilan':st.per==='12'?'12 mois':st.per);
   // Le mot géant reste (un par page, dans le pupitre du haut) ; plus de point « en direct », de sol ni de halo.
   var bilan='<div class="cp-bilan '+(pos?'pos':'neg')+'" data-carre>'
     +'<span class="cp-s-mot" aria-hidden="true">'+esc(mot)+'</span>'
@@ -57466,7 +57741,7 @@ function cptaVue(kind){
         +'<div class="cp-bal-l'+(S.spent?'':' z')+'"><span>Dépensé</span>'+cpPiste(S.spent/maxB,'neg','cp-bal-t')+'<b>'+cpM(S.spent)+'</b></div>'
       +'</div>'+etat
     +'</div>'
-    +'<div class="cp-b-d">'+cpCourbeHTML(B,kind)+cpCodeHTML(B)+'</div>'
+    +'<div class="cp-b-d">'+cpCourbeHTML(B,kind==='m'||moisG?'m':kind)+cpCodeHTML(B)+'</div>'
     +'</div>';
 
   // ── Les instruments.
@@ -57500,14 +57775,17 @@ function cptaVue(kind){
 
   // ── Le graphique.
   var gid=kind==='m'?'m-chart':'g-chart';
-  var graphe='<section class="chart-card cp-graphe"><div class="cp-st"><h2>'+(kind==='m'?'Jour par jour':'Mois après mois')+'</h2></div><div id="'+gid+'"></div></section>';
+  var graphe='<section class="chart-card cp-graphe"><div class="cp-st"><h2>'+(kind==='m'||moisG?'Jour par jour':'Mois après mois')+'</h2></div><div id="'+gid+'"></div></section>';
 
-  // ── Les prop firms.
+  // ── Les prop firms (à gauche) : quatre, puis les autres d'un clic ; un clic sur une firme ouvre son journal.
   var maxF=Math.max(1,...S.liste.map(function(f){return Math.max(f.payout,f.spent)}));
-  var firmes=S.liste.length?'<div class="cp-firmes">'+S.liste.map(function(f,ix){
-    var n=f.payout-f.spent, on=st.firme===f.cle, nom=f.nom||'Sans prop firm', fin=f.achats-(f.cours||0);
+  // Au téléphone, les firmes défilent en largeur (toutes) ; ailleurs, quatre, puis les autres d'un clic.
+  var tel=!!(window.matchMedia&&matchMedia('(max-width:640px)').matches);
+  var nF=S.liste.length, tout=tel||!!CP.fTout[kind], vusF=tout?S.liste:S.liste.slice(0,4);
+  var firmes=nF?'<div class="cp-firmes">'+vusF.map(function(f,ix){
+    var n=f.payout-f.spent, nom=f.nom||'Sans prop firm', fin=f.achats-(f.cours||0);
     // Une carte de verre sans liseré, sans rang en filigrane ni inclinaison : le net dit tout (vert ou rouge).
-    return '<button type="button" class="cp-f '+(n>0?'pos':n<0?'neg':'nul')+(on?' on':'')+'" style="--r:'+ix+'" aria-pressed="'+on+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')">'
+    return '<button type="button" class="cp-f '+(n>0?'pos':n<0?'neg':'nul')+'" style="--r:'+ix+'" onclick="cpFirme(\''+kind+'\',\''+esc(f.cle)+'\')" data-tip="Ouvrir le journal de '+esc(nom)+'">'
       +'<span class="cp-f-h">'+(fLogo(nom)||'<span class="jd-flogo vide"></span>')+'<span class="cp-f-nm"><b>'+esc(nom)+'</b><small>'
         +[f.achats?cpPlur(f.achats,'compte'):'',f.nPay?cpPlur(f.nPay,'payout'):''].filter(Boolean).join(' · ')+'</small></span>'
         +(f.spent>0&&f.payout>0?'<span class="cp-x">×'+cpNb(f.payout/f.spent,1)+'</span>':'')+'</span>'
@@ -57517,19 +57795,12 @@ function cptaVue(kind){
       +(fin>0?'<span class="cp-f-p"><span>'+Math.round(f.val/fin*100)+' % validés</span>'+(f.val?'<span>'+f.paid+' / '+f.val+' payés</span>':'')+'</span>':'')
       +'</button>';
 }).join('')+'</div>'
+    +(nF>4&&!tel?'<button type="button" class="cp-btn sm cp-f-tout" aria-expanded="'+tout+'" onclick="cpFirmesTout(\''+kind+'\')">'+(tout?'Réduire':'Voir les '+(nF-4)+' autres')+'</button>':'')
     :'<div class="cp-vide">Tes prop firms apparaîtront ici dès la première dépense ou le premier payout.</div>';
-  var secF='<section class="cp-sec"><div class="cp-st"><h2>Par prop firm</h2><span>'+(st.firme?'Le journal ne montre que cette firme · un clic pour tout revoir':'Un clic sur une firme filtre le journal')+'</span></div>'+firmes+'</section>';
+  var secF='<section class="cp-sec cp-duo-f"><div class="cp-st"><h2>Par prop firm</h2>'+(nF?'<span>'+cpPlur(nF,'firme')+'</span>':'')+'</div>'+firmes+'</section>';
 
-  // ── Le journal.
-  var journal='<section class="cp-journal" id="cp-j-'+kind+'">'
-    +'<div class="cp-j-tete"><div class="cp-st"><h2>Journal</h2></div>'
-    +'<div class="cp-j-outils"><div class="cp-seg" role="tablist" data-slot="seg"></div>'
-    +'<label class="cp-q">'+cpIco('loupe')+'<input type="search" value="'+esc(st.q)+'" placeholder="Rechercher une firme, un compte, une note…" aria-label="Rechercher dans le journal" oninput="cpChercher(\''+kind+'\',this.value)"/></label>'
-    +'<span data-slot="puce"></span>'
-    +'<button type="button" class="cp-btn sm" onclick="cpCsv(\''+kind+'\')" data-tip="Télécharger ce journal (CSV)">'+cpIco('csv')+'CSV</button>'
-    +'<button type="button" class="cp-btn sm" data-slot="ajout"></button></div></div>'
-    +(kind==='g'?'<div class="import-bar" id="import-bar"></div>':'')
-    +'<div data-slot="corps"></div></section>';
+  // ── Les dernières opérations (à droite) : dépenses et payouts mêlés, du plus récent ; un clic ouvre la feuille « Modifier ».
+  var secO='<section class="cp-sec cp-duo-o cp-ops" id="cp-ops-'+kind+'">'+cpOpsHTML(kind,L)+'</section>';
 
   var sans=typeof cpaComptesSansAchat==='function'?cpaComptesSansAchat().length:0;
   // Les dépenses d'avant Minotor (retour d'un client, 16 octobre 2026 : il ne savait pas comment les rentrer) : le panneau
@@ -57538,25 +57809,35 @@ function cptaVue(kind){
   var passe='';
   if(vide&&kind==='g')passe=cpPasseHTML(kind,sans,true);
   else if(kind==='g'&&(sans>0||a.expenses.length<5)&&!(CP.passeN!=null&&sans<=CP.passeN))passe=cpPasseHTML(kind,sans,false);
-  host.innerHTML=tete+rail+passe+'<section class="cp-hero cp-salle '+ton+'" data-carre>'+bilan+tuiles+'</section>'+journal+secF+graphe;
+  host.innerHTML=tete+rail+passe+'<section class="cp-hero cp-salle '+ton+'" data-carre>'+bilan+tuiles+'</section>'
+    +'<div class="cp-duo">'+secF+secO+'</div>'+graphe;
 
   if(kind==='m')renderMonthChart(L.exp,L.pay);
+  else if(moisG)renderMonthChart(L.exp,L.pay,moisG,'g-chart');
   else renderChart(L.exp.slice().reverse(),L.pay.slice().reverse(),'g-chart');
-  cpJournal(kind);
   if(kind==='m'){var r=host.querySelector('.cp-mo.on');if(r&&r.parentNode)r.parentNode.scrollLeft=r.offsetLeft-r.parentNode.clientWidth/2+r.offsetWidth/2}
   cpLier(host);
   cpAnimer(host,anime,dir);
+  cpjMaj();
 }
 
-/* La vue de la comptabilité : Vue d'ensemble ou Mois par mois (les flèches du clavier passent de l'une à l'autre). */
-function cpVue(k){if(k==='m')switchView('compta-mensuel');else switchView('compta-global')}
+/* La vue de la comptabilité : Vue d'ensemble · Mois par mois · Journal (les flèches du clavier passent de l'une à l'autre).
+   Le journal vit dans l'hôte de la vue globale ; un choix ici le garde (CP._garder), le menu ramène à la vue d'ensemble. */
+function cpVue(k){
+  if(k==='m'){switchView('compta-mensuel');return}
+  CP.vue=k==='j'?'j':'g';CP._garder=1;
+  if(typeof currentView!=='undefined'&&currentView==='compta-global'){window.cpEntree=1;renderGlobal();window.scrollTo(0,0)}
+  else switchView('compta-global');
+}
 function cpVueTouche(e,k){
-  if(!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key))return;
+  var O=['g','m','j'],i=O.indexOf(k),n;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=O[Math.min(2,i+1)];
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=O[Math.max(0,i-1)];
+  else if(e.key==='Home')n='g';else if(e.key==='End')n='j';else return;
   e.preventDefault();
-  var n=(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='End')?'m':'g';
   if(n===k)return;
   cpVue(n);
-  setTimeout(function(){var b=document.querySelector('#cp-'+n+' .cp-vue [aria-checked=true]');if(b)try{b.focus({preventScroll:true})}catch(_){}},40);
+  setTimeout(function(){var b=document.querySelector((n==='m'?'#cp-m':'#cp-g')+' .cp-vue [aria-checked=true]');if(b)try{b.focus({preventScroll:true})}catch(_){}},40);
 }
 /* « Ajoute tes dépenses passées » : déposer une capture de son historique de commandes (chaque achat devient une ligne,
    outils/compta/ajout.js), ou les trois autres façons — ses comptes Minotor sans ligne d'achat, un tableau collé, une par
@@ -57602,10 +57883,11 @@ function cpAnimer(host,anime,dir){
 function cpSeries(kind,exp,pay){
   var b=[], fin=0, idx={};
   var ajoute=function(k,lab){idx[k]=b.length;b.push({k:k,lab:lab,p:0,d:0})};
-  if(kind==='m'){
-    var y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7), nb=new Date(y,m,0).getDate(), auj=todayISO();
-    fin=currentMonth===auj.slice(0,7)?+auj.slice(8,10):(currentMonth>auj.slice(0,7)?0:nb);
-    for(var d=1;d<=nb;d++)ajoute(currentMonth+'-'+String(d).padStart(2,'0'),d+' '+monthLabel(currentMonth).split(' ')[0].toLowerCase());
+  var M=kind==='m'?currentMonth:(/^\d{4}-\d{2}$/.test(CP.g.per)?CP.g.per:'');
+  if(M){
+    var y=+M.slice(0,4), m=+M.slice(5,7), nb=new Date(y,m,0).getDate(), auj=todayISO();
+    fin=M===auj.slice(0,7)?+auj.slice(8,10):(M>auj.slice(0,7)?0:nb);
+    for(var d=1;d<=nb;d++)ajoute(M+'-'+String(d).padStart(2,'0'),d+' '+monthLabel(M).split(' ')[0].toLowerCase());
     pay.forEach(function(r){var i=idx[r.date];if(i!=null)b[i].p+=Number(r.amount)||0});
     exp.forEach(function(r){var i=idx[r.date];if(i!=null)b[i].d+=Number(r.price)||0});
     b.forEach(function(x,i){if((x.p||x.d)&&i+1>fin)fin=i+1});
@@ -57617,7 +57899,7 @@ function cpSeries(kind,exp,pay){
     fin=b.length;
   }
   var c=0;b.forEach(function(x,i){if(i<fin){c+=x.p-x.d;x.c=c}});
-  return {b:b,fin:fin,kind:kind};
+  return {b:b,fin:fin,kind:M?'m':kind};
 }
 /* La courbe du net cumulé : un point par colonne qui a bougé, viseur et bulle au survol. */
 function cpCourbeHTML(B,kind){
@@ -57674,55 +57956,7 @@ function cpGroupeCle(r){
   if(r.price==null)return '';
   return 'A'+(r.date||'')+'|'+cpCle(r.propfirm)+'|'+(Number(r.price)||0)+'|'+String(r.comment||'').trim().toLowerCase();
 }
-var CP_LOTS={}, CP_LOTS_OUV={};
-function cpLotEntete(rows,lk,cols,montant){
-  CP_LOTS[lk]=rows.map(function(r){return r.id});
-  var r=rows[0], tot=rows.reduce(function(s,x){return s+montant(x)},0), ouv=cpLotEntete.ouvert(lk);
-  var pu=Number(r.price)||0, meme=rows.every(function(x){return (Number(x.price)||0)===pu});
-  var titre=String(r.comment||'').trim()||(r.propfirm||'Dépense');
-  var d=r.date?new Date(r.date+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'';
-  var comptes=rows.filter(function(x){return x.account}).length;
-  var I=window.CP_IDX||cpIndexComptes(getUserData()||{}), nb={};
-  rows.forEach(function(x){if(!cpAchat(x))return;var e=cpIssue(I,x).etat||'vide';nb[e]=(nb[e]||0)+1});
-  var points=['paye','valide','cours','crame','vide'].filter(function(k){return nb[k]}).map(function(k){
-    return '<i class="cp-lot-pt '+k+'" data-tip="'+nb[k]+' '+(k==='vide'?'à préciser':CP_ETATS[k][0].toLowerCase())+'">'+nb[k]+'</i>'}).join('');
-  return '<tr class="cp-lot-h'+(ouv?' ouvert':'')+'" data-lot="'+lk+'"><td colspan="'+cols+'"><div class="cp-lot">'
-    +'<button type="button" class="cp-lot-ch" onclick="cpLotBasculer(\''+lk+'\')" aria-expanded="'+ouv+'" aria-label="Déplier le lot">'
-      +(cpSf('chevron_right')||'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>')+'</button>'
-    +'<span class="cp-lot-d">'+esc(d)+'</span>'
-    +(fLogo(r.propfirm)||'<span class="jd-flogo vide"></span>')
-    +'<span class="cp-lot-t"><b>'+esc(titre)+'</b><small>'+esc(r.propfirm||'')+(comptes?' · '+comptes+' compte'+(comptes>1?'s':'')+' nommé'+(comptes>1?'s':''):'')+'</small></span>'
-    +(points?'<span class="cp-lot-pts">'+points+'</span>':'')
-    +'<span class="cp-lot-n">×'+rows.length+'</span>'
-    +'<label class="cp-lot-pu" data-tip="Prix de chaque achat du lot"><span class="jd-usd"><input class="cell-in num" type="number" step="0.01" value="'+(meme?pu:'')+'" placeholder="'+(meme?'':'variable')+'" onchange="cpLotPrix(\''+lk+'\',this.value)" aria-label="Prix unitaire du lot"/></span></label>'
-    +'<b class="cp-lot-tot">'+money(tot)+'</b>'
-    +'<button type="button" class="row-del" onclick="cpLotSupprimer(\''+lk+'\')" data-tip="Supprimer le lot" aria-label="Supprimer le lot">×</button>'
-    +'</div></td></tr>';
-}
-cpLotEntete.cle=function(k){var h=5381;for(var i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))>>>0;return 'k'+h.toString(36)};
-cpLotEntete.ouvert=function(lk){return !!CP_LOTS_OUV[lk]};
-function cpLotBasculer(lk){
-  CP_LOTS_OUV[lk]=!CP_LOTS_OUV[lk];
-  document.querySelectorAll('tr[data-lotk="'+lk+'"]').forEach(function(tr){tr.classList.toggle('cp-cache',!CP_LOTS_OUV[lk])});
-  document.querySelectorAll('tr.cp-lot-h[data-lot="'+lk+'"]').forEach(function(tr){
-    tr.classList.toggle('ouvert',!!CP_LOTS_OUV[lk]);
-    var b=tr.querySelector('.cp-lot-ch');if(b)b.setAttribute('aria-expanded',String(!!CP_LOTS_OUV[lk]));
-  });
-}
-function cpLotPrix(lk,v){
-  var ids=CP_LOTS[lk]||[], p=Math.round((parseFloat(String(v).replace(',','.'))||0)*100)/100;
-  acctData().expenses.forEach(function(e){if(ids.indexOf(e.id)>=0)e.price=p});
-  persist(); afterRowChange();
-}
-function cpLotSupprimer(lk){
-  var ids=CP_LOTS[lk]||[];
-  cpfDialogue({titre:'Supprimer ce lot ?',texte:'Les '+ids.length+' dépenses du lot seront effacées de ta comptabilité.',ok:'Supprimer',danger:true})
-    .then(function(r){
-      if(!r)return;
-      var a=acctData();a.expenses=a.expenses.filter(function(e){return ids.indexOf(e.id)<0});
-      persist(); afterRowChange();
-    });
-}
+var CP_LOTS={};
 
 function cpRailMois(){
   var a=acctData(), auj=todayISO().slice(0,7);
@@ -57749,60 +57983,6 @@ function cpRailMois(){
   }).join('')+'</div></nav>';
 }
 
-/* Le journal seul : la recherche le redessine sans toucher au reste. */
-function cpJournal(kind){
-  var host=document.getElementById('cp-j-'+kind);
-  if(!host)return;
-  window.CP_IDX=cpIndexComptes(getUserData()||{});
-  var st=CP[kind], L=cpLignes(kind);
-  var q=String(st.q||'').trim().toLowerCase();
-  var filtre=function(r){
-    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
-    if(!q)return true;
-    return [r.propfirm,r.account,r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
-  };
-  var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre);
-  var seg=host.querySelector('[data-slot=seg]');
-  seg.innerHTML=[['dep','Dépenses',exp.length],['pay','Payouts',pay.length]].map(function(o){
-    return '<button type="button" role="tab" class="'+o[0]+(st.ong===o[0]?' on':'')+'" aria-selected="'+(st.ong===o[0])+'" onclick="cpOnglet(\''+kind+'\',\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>';
-  }).join('');
-  var puce=host.querySelector('[data-slot=puce]');
-  if(st.firme){
-    var nom=(L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'Sans prop firm';
-    puce.innerHTML='<button type="button" class="cp-puce" onclick="cpFirme(\''+kind+'\',\'\')" data-tip="Retirer le filtre">'+fLogo(nom,'sm')+esc(nom)+'<span aria-hidden="true">×</span></button>';
-  }else puce.innerHTML='';
-  var aj=host.querySelector('[data-slot=ajout]');
-  aj.innerHTML=cpIco('plus')+'Ligne';
-  aj.setAttribute('data-tip',st.ong==='pay'?'Un payout vide, à remplir ici':'Une dépense vide, à remplir ici');
-  aj.setAttribute('onclick',"cpAjouter('"+kind+"','"+st.ong+"')");
-
-  var liste=st.ong==='pay'?pay:exp;
-  var total=liste.reduce(function(s,r){return s+(Number(st.ong==='pay'?r.amount:r.price)||0)},0);
-  var filtreOn=!!(q||st.firme);
-  var vide=filtreOn?'Aucune ligne ne correspond':(st.ong==='pay'?'Aucun payout sur cette période — clique sur « + Payout »':'Aucune dépense sur cette période — clique sur « + Dépense »');
-  var o={mois:kind==='g',limite:st.n,grouper:st.ong!=='pay'};
-  var id=kind==='m'?(st.ong==='pay'?'tbl-m-payouts':'tbl-m-expenses'):(st.ong==='pay'?'tbl-payouts':'tbl-expenses');
-  var tbl=st.ong==='pay'?payoutsTableHTML(liste,total,vide,o):expensesTableHTML(liste,total,vide,o);
-  var reste=(o.unites||liste.length)-st.n;
-  var pied=reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+(o.unites||liste.length)+'</span>'
-      +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',25)">Afficher '+Math.min(25,reste)+' de plus</button>'
-      +'<button type="button" class="cp-btn sm" onclick="cpPlus(\''+kind+'\',0)">Tout afficher</button></div>':'';
-  // Rien à montrer : le message et ce qu'on peut faire, sous la largeur de l'écran (dans le tableau, centré sur toutes ses
-  // colonnes, il se coupait au téléphone) ; le tableau reste dans la page, caché, avec ses en-têtes.
-  var videH='';
-  if(!liste.length){
-    var vb=function(on,t){return '<button type="button" class="cp-btn sm" onclick="'+on+'">'+t+'</button>'};
-    videH='<div class="cp-j-vide" role="status"><span class="cp-j-vide-i">'+cpSf(filtreOn?'search':st.ong==='pay'?'arrow_down_circle':'tray')+'</span>'
-      +'<b>'+(filtreOn?'Aucune ligne ne correspond':st.ong==='pay'?'Aucun payout sur cette période':'Aucune dépense sur cette période')+'</b>'
-      +'<span>'+(filtreOn?'Change ta recherche, ou retire le filtre de la firme.':st.ong==='pay'?'Note ce que tes prop firms t’ont versé : le reçu, et le demandé si tu le connais.':'Ajoute une dépense à la main, ou dépose une capture de ton historique de commandes.')+'</span>'
-      +'<div class="cp-j-vide-a">'+(filtreOn
-        ?(q?vb("cpEffacerQ('"+kind+"')",'Effacer la recherche'):'')+(st.firme?vb("cpFirme('"+kind+"','')",'Retirer le filtre'):'')
-        :st.ong==='pay'?vb("cpaOuvrir('rapide','"+kind+"','pay')",cpIco('plus')+'Payout')+vb("cpaOuvrir('factures','"+kind+"','pay')",cpIco('csv')+'Importer')
-        :vb("cpaOuvrir('rapide','"+kind+"','dep')",cpIco('plus')+'Dépense')+vb("cpaOuvrir('factures','"+kind+"','dep')",cpIco('csv')+'Importer une capture'))
-      +'</div></div>';
-  }
-  host.querySelector('[data-slot=corps]').innerHTML='<div class="ledger-scroll'+(videH?' cp-j-cache':'')+'"><table class="tbl cp-tbl '+st.ong+'" id="'+id+'">'+tbl+'</table></div>'+videH+pied;
-}
 function cpEffacerQ(kind){
   CP[kind].q='';CP[kind].n=25;
   var i=document.querySelector('#cp-j-'+kind+' .cp-q input');if(i){i.value='';try{i.focus({preventScroll:true})}catch(_){}}
@@ -57818,11 +57998,13 @@ function cpMois(d){
   selectMonth(y+'-'+String(m).padStart(2,'0'));
 }
 function cpOnglet(kind,o){CP[kind].ong=o;CP[kind].n=25;cpSauver();cpJournal(kind)}
+/* Une firme : dans le journal, le filtre (un second clic le retire) ; ailleurs, son journal à elle (le mois affiché pour
+   « Mois par mois »). */
 function cpFirme(kind,cle){
-  var st=CP[kind];
-  st.firme=st.firme===cle?'':cle; st.n=25;
-  cpRendre(kind);
-  if(st.firme){var j=document.getElementById('cp-j-'+kind);if(j)j.scrollIntoView({behavior:document.documentElement.classList.contains('v2-calme')?'auto':'smooth',block:'start'})}
+  if(kind==='g'&&CP.vue==='j'){CP.g.firme=CP.g.firme===cle?'':cle;CP.g.n=25;cpJournal('g');return}
+  CP.g.firme=cle;CP.g.q='';CP.g.n=25;
+  if(kind==='m')CP.g.per=currentMonth;
+  cpVue('j');
 }
 var cpQT=0;
 function cpChercher(kind,v){
@@ -57830,46 +58012,21 @@ function cpChercher(kind,v){
   clearTimeout(cpQT); cpQT=setTimeout(function(){cpJournal(kind)},120);
 }
 function cpPlus(kind,n){CP[kind].n=n?CP[kind].n+n:1e6;cpJournal(kind)}
-function cpAjouter(kind,type){
-  var st=CP[kind];
-  st.ong=type; st.q=''; cpSauver();
-  var nom='';
-  if(st.firme){
-    var L=cpLignes(kind);
-    nom=(L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'';
-  }
-  var row=type==='pay'
-    ?{id:uid(),date:newRowDate(),propfirm:nom,account:'',amount:0,comment:''}
-    :{id:uid(),date:newRowDate(),propfirm:nom,account:'',price:0,validated:false,paidOut:false,comment:''};
-  // Une ligne datée hors de la période choisie disparaîtrait aussitôt : on revient à « Tout ».
-  if(kind==='g'&&CP.g.per!=='tout'&&CP.g.per!=='12'&&String(row.date).slice(0,4)!==CP.g.per)CP.g.per='tout';
-  (type==='pay'?acctData().payouts:acctData().expenses).push(row);
-  persist(); cpRendre(kind);
-  var tr=document.querySelector('#cp-j-'+kind+' tr[data-id="'+row.id+'"]');
-  if(tr){
-    tr.classList.add('cp-neuf');
-    tr.scrollIntoView({behavior:'auto',block:'center'});
-    var champ=tr.querySelector('td:nth-child(2) input')||tr.querySelector('input');
-    if(champ)try{champ.focus({preventScroll:true})}catch(_){}
-  }
-}
-
 /* Le journal affiché, en CSV (séparateur « ; », lisible par Excel en français). */
 function cpCsv(kind){
   var st=CP[kind], L=cpLignes(kind), q=String(st.q||'').trim().toLowerCase();
   var f=function(r){
     if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
-    return !q||[r.propfirm,r.account,r.comment,r.date].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0});
+    return !q||[r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
   };
   var c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')};
-  var lignes;
+  var lignes, I=window.CP_IDX=cpIndexComptes(getUserData()||{});
   if(st.ong==='pay')lignes=[['Date','Prop firm','Compte','Demandé ($)','Reçu ($)','Frais ($)','Commentaire']].concat(L.pay.filter(f).map(function(r){
-    var b=Number(r.brut)||0;return [r.date,r.propfirm,r.account,b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',r.comment]}));
-  else var I=cpIndexComptes(getUserData()||{});
-    lignes=[['Date','Prop firm','Compte','Prix ($)','Statut','Commentaire']].concat(L.exp.filter(f).map(function(r){
+    var b=Number(r.brut)||0;return [r.date,r.propfirm,cpjCompte(r.account),b?n(b):'',n(r.amount),b?n(b-(Number(r.amount)||0)):'',r.comment]}));
+  else lignes=[['Date','Prop firm','Compte','Prix ($)','Statut','Commentaire']].concat(L.exp.filter(f).map(function(r){
     var x=cpAchat(r)?cpIssue(I,r):{etat:'act'};
-    return [r.date,r.propfirm,r.account,n(r.price),x.etat==='act'?'Activation':x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
+    return [r.date,r.propfirm,cpjCompte(r.account),n(r.price),x.etat==='act'?'Activation':x.etat?CP_ETATS[x.etat][0]+(x.lie?' (compte)':''):'',r.comment]}));
   var txt='﻿'+lignes.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var per=kind==='m'?currentMonth:(CP.g.per==='tout'?'tout':CP.g.per==='12'?'12-mois':CP.g.per);
   var lien=document.createElement('a');
@@ -57895,6 +58052,499 @@ function cpCompter(host){
     if(k<1)requestAnimationFrame(pas);
   })(t0);
 }
+
+/* ─── Le journal, façon Wallet (choix de l'utilisateur, 16 octobre 2026 : « A, J1 et le bilan ») ───
+   Une ligne par opération, comme les transactions de l'Apple Card : le logo de la firme, ce que c'est, le compte et la
+   date dessous, le statut, le montant à droite ; rangées par mois avec leur total. Un lot d'achats identiques tient en
+   une ligne « ×N ». Plus aucun champ encadré : un clic ouvre la feuille « Modifier » (tous les champs, le statut,
+   supprimer). Sur un grand écran, la feuille tient la colonne de droite du journal ; ailleurs, elle monte par-dessus
+   la page. La vue d'ensemble n'en montre que les dernières opérations ; le journal entier est sa propre vue. */
+function cpLotCle(k){var h=5381;for(var i=0;i<k.length;i++)h=((h<<5)+h+k.charCodeAt(i))>>>0;return 'k'+h.toString(36)}
+/* Les unités d'une liste : une ligne, ou un lot (les achats d'un même lot, ou identiques, côte à côte). */
+function cpjUnites(list,t,grouper){
+  var U=[];
+  list.forEach(function(r){
+    var k=grouper?cpGroupeCle(r):'', der=U[U.length-1];
+    if(k&&der&&der.k===k)der.rows.push(r);else U.push({t:t,k:k,rows:[r]});
+  });
+  U.forEach(function(u){if(u.rows.length>1){u.lk=cpLotCle(u.k);CP_LOTS[u.lk]=u.rows.map(function(r){return r.id})}});
+  return U;
+}
+function cpjDateCourte(iso,annee){
+  var d=new Date(String(iso||'')+'T00:00:00');if(isNaN(d))return 'sans date';
+  var o={day:'numeric',month:'short'};if(annee&&String(iso).slice(0,4)!==todayISO().slice(0,4))o.year='numeric';
+  return d.toLocaleDateString('fr-FR',o);
+}
+function cpjDateLongue(iso){var d=new Date(String(iso||'')+'T00:00:00');return isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}
+/* Le compte d'une ligne, par son nom : une ligne qui garde l'identifiant d'un compte suivi (« APE-18-C », d'un ancien import)
+   montre le nom du compte (jamais d'identifiant interne à l'écran) ; un compte qui n'est pas suivi garde ce qui a été tapé. */
+function cpjCompte(v){
+  v=String(v==null?'':v).trim();if(!v)return '';
+  var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), o=I[v.toLowerCase()];
+  return o&&o.nom?String(o.nom):v;
+}
+/* Ce qu'est devenu le compte d'une ligne d'achat (lu sur le compte, choisi à la main, ou à préciser). */
+function cpjEtat(r){
+  if(!cpAchat(r))return {k:'act',lib:'Activation',ic:cpSf('bolt')};
+  var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), x=cpIssue(I,r);
+  if(!x.etat)return {k:'vide',lib:'À préciser',x:x,ic:''};
+  return {k:x.etat,lib:CP_ETATS[x.etat][0]+(x.etat==='paye'&&x.nPay>1?' ×'+x.nPay:''),x:x,ic:cpEtatIco(x.etat)};
+}
+var CPJ_PL={paye:['payé','payés'],valide:['validé','validés'],cours:['en cours','en cours'],crame:['cramé','cramés'],vide:['à préciser','à préciser']};
+/* Les issues d'un lot : une pastille par issue, le nombre de comptes dedans. */
+function cpjPointsHTML(rows){
+  var nb={};rows.forEach(function(x){if(!cpAchat(x))return;var k=cpjEtat(x).k;nb[k]=(nb[k]||0)+1});
+  var L=['paye','valide','cours','crame','vide'].filter(function(k){return nb[k]});
+  if(!L.length)return '';
+  return '<span class="cpj-pts" role="img" aria-label="'+esc(L.map(function(k){return nb[k]+' '+CPJ_PL[k][nb[k]>1?1:0]}).join(', '))+'">'
+    +L.map(function(k){return '<i class="'+k+'">'+(k!=='vide'?cpEtatIco(k):'')+nb[k]+'</i>'}).join('')+'</span>';
+}
+/* Le titre, la ligne du dessous et le montant d'une unité. */
+function cpjInfos(u,o){
+  o=o||{};
+  var r=u.rows[0], lot=u.rows.length>1, F=String(r.propfirm||'').trim(), d=cpjDateCourte(r.date,o.annee), X={sous:[],mtS:'',etat:null,pts:''};
+  if(u.t==='pay'){
+    var grp=typeof cptaGroupe==='function'&&cptaGroupe(r), v=Number(r.amount)||0, b=Number(r.brut)||0;
+    X.titre=grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(r.account)||F||'—');
+    if(grp)X.sous.push(cpPlur(r.comptes.length,'compte'));else if(r.account&&F)X.sous.push(F);
+    X.sous.push(d);
+    X.mt=(v>0?'+':'')+money(v); X.cls=v>0?'pos':'';
+    if(b>0)X.mtS=(r.brutAuto?'≈ ':'')+'demandé '+money(b);
+  }else{
+    var c=String(r.comment||'').trim(), tot=u.rows.reduce(function(s,x){return s+(Number(x.price)||0)},0);
+    X.titre=c||F||'Dépense';
+    if(lot){var nm=u.rows.filter(function(x){return x.account}).length;X.sous.push(cpPlur(u.rows.length,nm===u.rows.length?'compte':'achat'))}
+    else X.sous.push(cpjCompte(r.account)||'aucun compte');
+    X.sous.push(d);
+    X.mt=(o.signe&&tot>0?'−':'')+money(tot);
+    if(lot){var pu=Number(r.price)||0;if(u.rows.every(function(x){return (Number(x.price)||0)===pu}))X.mtS=money(pu)+' chacun';X.pts=cpjPointsHTML(u.rows)}
+    else X.etat=cpjEtat(r);
+  }
+  return X;
+}
+/* Une ligne du journal : un bouton qui ouvre sa feuille. */
+function cpjLigneHTML(u,o){
+  o=o||{};
+  var r=u.rows[0], lot=u.rows.length>1, X=cpjInfos(u,o), F=String(r.propfirm||'').trim();
+  var t=lot?'lot':u.t, id=lot?u.lk:r.id, sel=!!(CPJ&&CPJ.col&&CPJ.t===t&&CPJ.id===id);
+  var st=X.etat?'<span class="cpj-st '+X.etat.k+'">'+(X.etat.ic||'')+'<span>'+esc(X.etat.lib)+'</span>'+(X.etat.x&&X.etat.x.lie?cpSf('link','cpj-st-l'):'')+'</span>':X.pts;
+  var ss=X.etat?'<span class="cpj-ss '+X.etat.k+'"> · '+esc(X.etat.lib)+'</span>':'';
+  return '<button type="button" class="cpj-r'+(sel?' sel':'')+' '+u.t+'" data-t="'+t+'" data-id="'+esc(id)+'"'+(sel?' aria-current="true"':'')+' onclick="cpjOuvrir(this.dataset.t,this.dataset.id)">'
+    +'<span class="cpj-lg">'+(fLogo(F)||'<span class="jd-flogo vide"></span>')+(lot?'<em class="cpj-n">×'+u.rows.length+'</em>':'')+'</span>'
+    +'<span class="cpj-t"><b>'+esc(X.titre)+'</b><small>'+esc(X.sous.join(' · '))+ss+'</small></span>'
+    +'<span class="cpj-s">'+st+'</span>'
+    +'<span class="cpj-mt"><b class="'+(X.cls||'')+'">'+esc(X.mt)+'</b>'+(X.mtS?'<small>'+esc(X.mtS)+'</small>':'')+'</span>'
+    +'<span class="cpj-ch" aria-hidden="true">'+(cpSf('chevron_right')||'›')+'</span></button>';
+}
+function cpjChev(){return cpSf('chevron_right','cp-lien-c')||'<span class="cp-lien-c" aria-hidden="true">›</span>'}
+/* Les dernières opérations (vue d'ensemble) ou celles du mois : dépenses et payouts mêlés, du plus récent. */
+function cpOpsHTML(kind,L){
+  var U=cpjUnites(L.exp,'exp',true).concat(cpjUnites(L.pay,'pay',false));
+  U.sort(function(x,y){return String(y.rows[0].date||'').localeCompare(String(x.rows[0].date||''))||(x.t===y.t?0:x.t==='pay'?-1:1)});
+  var max=kind==='m'?8:6, vus=U.slice(0,max), n=L.exp.length+L.pay.length;
+  var lien=kind==='m'?'<button type="button" class="cp-lien" onclick="cpJournalMois()">Tout le mois dans le journal'+cpjChev()+'</button>'
+    :'<button type="button" class="cp-lien" onclick="cpVue(\'j\')">Tout le journal'+cpjChev()+'</button>';
+  var tete='<div class="cp-st cp-ops-t"><h2>'+(kind==='m'?'Ce mois-ci':'Dernières opérations')+'</h2>'+lien+'</div>';
+  if(!vus.length){
+    var vb=function(on,t){return '<button type="button" class="cp-btn sm" onclick="'+on+'">'+t+'</button>'};
+    return tete+'<div class="cp-j-vide" role="status"><span class="cp-j-vide-i">'+cpSf('tray')+'</span><b>'+(kind==='m'?'Rien ce mois-ci':'Aucune opération sur cette période')+'</b>'
+      +'<span>Ajoute une dépense ou un payout, ou dépose une capture de ton historique de commandes.</span><div class="cp-j-vide-a">'
+      +vb("cpaOuvrir('rapide','"+kind+"','dep')",cpIco('plus')+'Dépense')+vb("cpaOuvrir('rapide','"+kind+"','pay')",cpIco('plus')+'Payout')+vb("cpaOuvrir('factures','"+kind+"','dep')",cpIco('csv')+'Importer')+'</div></div>';
+  }
+  return tete+'<div class="cpj-g court">'+vus.map(function(u){return cpjLigneHTML(u,{signe:true,annee:kind!=='m'})}).join('')+'</div>'
+    +(U.length>max?'<p class="cpj-plus">et '+cpPlur(U.length-max,'autre opération','autres opérations')+(kind==='m'?' ce mois-ci':' sur cette période')+'</p>':'');
+}
+function cpFirmesTout(kind){CP.fTout[kind]=!CP.fTout[kind];cpRendre(kind);var b=document.querySelector('#cp-'+kind+' .cp-f-tout');if(b)try{b.focus({preventScroll:true})}catch(_){}}
+function cpJournalMois(){CP.g.per=currentMonth;CP.g.firme='';CP.g.q='';CP.g.n=25;cpVue('j')}
+
+/* La vue Journal : la barre (dépenses ou payouts, recherche, firme, CSV), la liste, et la feuille à côté. */
+function cpJournalPageHTML(){
+  var st=CP.g;
+  return '<div class="cpj-page" id="cpj-page">'
+    +'<section class="cpj" id="cp-j-g" aria-label="Journal">'
+      +'<div class="cpj-bar">'
+        +'<div class="cp-seg" role="tablist" aria-label="Dépenses ou payouts" data-slot="seg"></div>'
+        +'<label class="cp-q">'+cpIco('loupe')+'<input type="search" value="'+esc(st.q)+'" placeholder="Rechercher une firme, un compte, une note…" aria-label="Rechercher dans le journal" oninput="cpChercher(\'g\',this.value)"/></label>'
+        +'<span class="cpj-fi" data-slot="puce"></span>'
+        +'<button type="button" class="cp-btn sm" onclick="cpCsv(\'g\')" data-tip="Télécharger ce journal (CSV)">'+cpIco('csv')+'CSV</button>'
+      +'</div>'
+      +'<p class="cpj-som" data-slot="som" aria-live="polite" data-lx="non"></p>'
+      +'<div class="import-bar" id="import-bar"></div>'
+      +'<div data-slot="corps"></div>'
+    +'</section>'
+    +'<aside class="cpj-cote" id="cpj-cote" aria-label="Modifier une opération"></aside>'
+  +'</div>';
+}
+function cpjPerTxt(){var p=CP.g.per;return p==='tout'?'toutes périodes':p==='12'?'les 12 derniers mois':/^\d{4}-\d{2}$/.test(p)?monthLabel(p).toLowerCase():'en '+p}
+/* Le journal seul : la recherche le redessine sans toucher à la barre (le champ garde la main). */
+function cpJournal(kind){
+  if(kind!=='g')return;
+  var host=document.getElementById('cp-j-g');
+  if(!host)return;
+  window.CP_IDX=cpIndexComptes(getUserData()||{});
+  var st=CP.g, L=cpLignes('g');
+  var q=String(st.q||'').trim().toLowerCase();
+  var filtre=function(r){
+    if(st.firme&&cpCle(r.propfirm)!==st.firme)return false;
+    if(!q)return true;
+    return [r.propfirm,r.account,cpjCompte(r.account),r.comment,r.date,r.price,r.amount,r.brut].some(function(v){return String(v==null?'':v).toLowerCase().indexOf(q)>=0});
+  };
+  var exp=L.exp.filter(filtre), pay=L.pay.filter(filtre), payO=st.ong==='pay';
+  host.querySelector('[data-slot=seg]').innerHTML=[['dep','Dépenses',exp.length],['pay','Payouts',pay.length]].map(function(o){
+    return '<button type="button" role="tab" class="'+o[0]+(st.ong===o[0]?' on':'')+'" aria-selected="'+(st.ong===o[0])+'" onclick="cpOnglet(\'g\',\''+o[0]+'\')">'+o[1]+'<em>'+o[2]+'</em></button>';
+  }).join('');
+  // La firme : « Toutes les firmes » ouvre la liste des firmes de la période ; une firme choisie se retire d'un clic.
+  var nomF=st.firme?((L.exp.concat(L.pay).find(function(r){return cpCle(r.propfirm)===st.firme})||{}).propfirm||'Sans prop firm'):'';
+  host.querySelector('[data-slot=puce]').innerHTML='<button type="button" class="cp-btn sm cpj-fb'+(st.firme?' on':'')+'" aria-haspopup="menu" onclick="cpjFirmeMenu(event)">'
+      +(st.firme?(fLogo(nomF,'sm')||'')+esc(nomF):cpSf('building_2')+'Toutes les firmes')+(cpSf('chevron_down','cpj-fb-c')||'')+'</button>'
+    +(st.firme?'<button type="button" class="cp-puce-x" onclick="cpFirme(\'g\',\'\')" aria-label="Retirer le filtre de la firme" data-tip="Retirer le filtre">'+(cpSf('xmark')||'×')+'</button>':'');
+  var liste=payO?pay:exp, total=liste.reduce(function(s,r){return s+(Number(payO?r.amount:r.price)||0)},0);
+  var filtreOn=!!(q||st.firme);
+  host.querySelector('[data-slot=som]').innerHTML='<b>'+cpPlur(liste.length,payO?'payout':'dépense')+'</b> · '+money(total)+(payO?' reçus':'')+' · '+esc(cpjPerTxt())+(st.firme?' · chez '+esc(nomF):'');
+  var corps=host.querySelector('[data-slot=corps]');
+  if(!liste.length){
+    var vb=function(on,t){return '<button type="button" class="cp-btn sm" onclick="'+on+'">'+t+'</button>'};
+    corps.innerHTML='<div class="cp-j-vide" role="status"><span class="cp-j-vide-i">'+cpSf(filtreOn?'search':payO?'arrow_down_circle':'tray')+'</span>'
+      +'<b>'+(filtreOn?'Aucune ligne ne correspond':payO?'Aucun payout sur cette période':'Aucune dépense sur cette période')+'</b>'
+      +'<span>'+(filtreOn?'Change ta recherche, ou retire le filtre de la firme.':payO?'Note ce que tes prop firms t’ont versé : le reçu, et le demandé si tu le connais.':'Ajoute une dépense à la main, ou dépose une capture de ton historique de commandes.')+'</span>'
+      +'<div class="cp-j-vide-a">'+(filtreOn
+        ?(q?vb("cpEffacerQ('g')",'Effacer la recherche'):'')+(st.firme?vb("cpFirme('g','')",'Retirer le filtre'):'')
+        :payO?vb("cpaOuvrir('rapide','g','pay')",cpIco('plus')+'Payout')+vb("cpaOuvrir('factures','g','pay')",cpIco('csv')+'Importer')
+        :vb("cpaOuvrir('rapide','g','dep')",cpIco('plus')+'Dépense')+vb("cpaOuvrir('factures','g','dep')",cpIco('csv')+'Importer une capture'))
+      +'</div></div>';
+  }else{
+    var U=cpjUnites(liste,payO?'pay':'exp',!payO), vus=U.slice(0,st.n), h='', mois=null;
+    vus.forEach(function(u){
+      var k=monthKey(u.rows[0].date);
+      if(k!==mois){
+        if(mois!==null)h+='</div></div>';
+        mois=k;
+        var du=liste.filter(function(x){return monthKey(x.date)===k}), tot=du.reduce(function(s,x){return s+(Number(payO?x.amount:x.price)||0)},0);
+        h+='<div class="cpj-mb"><div class="cpj-m" data-lx="non"><b>'+(k?esc(monthLabel(k)):'Sans date')+'</b><span>'+cpPlur(du.length,payO?'payout':'dépense')+' · '+money(tot)+'</span></div><div class="cpj-g">';
+      }
+      h+=cpjLigneHTML(u,{});
+    });
+    if(mois!==null)h+='</div></div>';
+    var reste=U.length-st.n;
+    corps.innerHTML='<div class="cpj-l">'+h+'</div>'+(reste>0?'<div class="cp-j-pied"><span>'+st.n+' lignes sur '+U.length+'</span>'
+      +'<button type="button" class="cp-btn sm" onclick="cpPlus(\'g\',25)">Afficher '+Math.min(25,reste)+' de plus</button>'
+      +'<button type="button" class="cp-btn sm" onclick="cpPlus(\'g\',0)">Tout afficher</button></div>':'');
+  }
+  cpjCoteMaj();
+}
+/* La liste des firmes de la période, pour le filtre du journal (le menu maison du statut, à la même matière). */
+function cpjFirmeMenu(ev){
+  ev.stopPropagation();
+  var vieux=document.getElementById('cp-stm');if(vieux){var meme=vieux.dataset.id==='firmes';if(vieux._fini)vieux._fini();else vieux.remove();if(meme)return}
+  var L=cpLignes('g'), F={};
+  L.exp.concat(L.pay).forEach(function(r){var k=cpCle(r.propfirm);if(!F[k])F[k]={k:k,nom:String(r.propfirm||'').trim()||'Sans prop firm',n:0};F[k].n++});
+  var liste=Object.keys(F).map(function(k){return F[k]}).sort(function(a,b){return b.n-a.n||a.nom.localeCompare(b.nom)});
+  var m=document.createElement('div');
+  m.id='cp-stm';m.className='cp-stm cpj-fm';m.dataset.id='firmes';m.setAttribute('role','menu');m.setAttribute('data-casse','non');
+  var on=CP.g.firme;
+  m.innerHTML='<div class="cp-stm-t">Prop firm</div>'
+    +'<button type="button" role="menuitem" class="'+(!on?'on':'')+'" onclick="cpjFirmeChoisir(\'\')">'+cpSf('building_2')+'Toutes les firmes'+(!on?'<span class="cp-stm-ok" aria-hidden="true">'+(cpSf('checkmark')||'✓')+'</span>':'')+'</button>'
+    +liste.map(function(f){return '<button type="button" role="menuitem" class="'+(on===f.k?'on':'')+'" onclick="cpjFirmeChoisir(\''+esc(f.k)+'\')">'+(fLogo(f.nom,'sm')||'<span class="jd-flogo vide"></span>')
+      +'<span class="cpj-fm-n">'+esc(f.nom)+'</span><small>'+f.n+'</small>'+(on===f.k?'<span class="cp-stm-ok" aria-hidden="true">'+(cpSf('checkmark')||'✓')+'</span>':'')+'</button>'}).join('');
+  document.body.appendChild(m);
+  var b=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth, h=m.offsetHeight;
+  var x=Math.min(innerWidth-w-10,Math.max(10,b.left)), y=b.bottom+8;
+  if(y+h>innerHeight-10)y=Math.max(10,b.top-h-8);
+  m.style.left=x+'px';m.style.top=y+'px';
+  var p=m.querySelector('button.on')||m.querySelector('button');if(p)try{p.focus({preventScroll:true})}catch(_){}
+  // Le clavier tout de suite, le clic à côté après ce clic-ci ; un menu retiré (un choix) emporte ses écouteurs.
+  var fini=function(){if(m.isConnected)m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',kd,true)};
+  var ouvreur=ev.currentTarget;
+  var fermer=function(e){if(!m.isConnected){fini();return}if(m.contains(e.target)||(ouvreur&&ouvreur.contains(e.target)))return;fini()};
+  var kd=function(e){
+    if(!m.isConnected){fini();return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();fini();var t=document.querySelector('#cp-j-g .cpj-fb');if(t)try{t.focus({preventScroll:true})}catch(_){}return}
+    if(e.key==='Tab'){fini();return}
+    if(/^(ArrowDown|ArrowUp|Home|End)$/.test(e.key)){var B=[].slice.call(m.querySelectorAll('button')),i=B.indexOf(document.activeElement);e.preventDefault();e.stopPropagation();
+      var n=B[e.key==='Home'?0:e.key==='End'?B.length-1:Math.max(0,Math.min(B.length-1,i+(e.key==='ArrowDown'?1:-1)))];if(n)n.focus()}
+  };
+  m._fini=fini;
+  document.addEventListener('keydown',kd,true);
+  setTimeout(function(){if(m.isConnected)document.addEventListener('mousedown',fermer,true)},0);
+}
+function cpjFirmeChoisir(k){
+  var m=document.getElementById('cp-stm');if(m){if(m._fini)m._fini();else m.remove()}
+  CP.g.firme=k;CP.g.n=25;cpJournal('g');
+  var t=document.querySelector('#cp-j-g .cpj-fb');if(t)try{t.focus({preventScroll:true})}catch(_){}
+}
+
+/* ─── La feuille « Modifier » ───
+   Une copie des champs de la ligne (CPJ.d) qu'on règle, puis « Enregistrer » applique tout d'un coup (rowAppliquer
+   d'index.html, les mêmes conséquences qu'autrefois dans le tableau : le demandé estimé, le compte financé qui perd
+   le payout…). Fermer avec des changements demande si on les abandonne. Le statut et la suppression agissent tout
+   de suite, comme avant. */
+var CPJ=null;
+var CPJ_CH={exp:['date','propfirm','account','price','comment'],pay:['date','propfirm','account','amount','split','brut','comment'],lot:['pu']};
+function cpjRow(t,id){var a=acctData();return (t==='pay'?a.payouts:a.expenses).find(function(x){return x.id===id})||null}
+function cpjLotRows(ids){var a=acctData();return a.expenses.filter(function(e){return ids.indexOf(e.id)>=0})}
+function cpjValeurs(t,id,ids){
+  if(t==='lot'){var R=cpjLotRows(ids||[]);if(!R.length)return null;var pu=Number(R[0].price)||0;return {pu:R.every(function(x){return (Number(x.price)||0)===pu})?String(pu):''}}
+  var r=cpjRow(t,id);if(!r)return null;
+  // Le compte par son nom (jamais l'identifiant d'un compte suivi) : laissé tel quel, rien ne change dans la ligne.
+  var o={date:r.date||'',propfirm:r.propfirm||'',account:cpjCompte(r.account),comment:r.comment||''};
+  if(t==='pay'){o.amount=String(Number(r.amount)||0);o.brut=Number(r.brut)>0?String(Number(r.brut)):'';o.split=Number(r.split)>0?String(Number(r.split)):''}
+  else o.price=String(Number(r.price)||0);
+  return o;
+}
+function cpjNum(f){return f==='price'||f==='amount'||f==='brut'||f==='split'||f==='pu'}
+function cpjEgal(f,a,b){
+  if(cpjNum(f)){var x=parseFloat(String(a==null?'':a).replace(',','.'))||0,y=parseFloat(String(b==null?'':b).replace(',','.'))||0;return Math.round(x*100)===Math.round(y*100)}
+  return String(a==null?'':a).trim()===String(b==null?'':b).trim();
+}
+function cpjChanges(){if(!CPJ||!CPJ.o)return [];return CPJ_CH[CPJ.t].filter(function(f){return !cpjEgal(f,CPJ.d[f],CPJ.o[f])})}
+/* La colonne de droite du journal est là (un grand écran, la vue Journal) : la feuille s'y pose ; sinon, par-dessus. */
+function cpjDansJournal(){return typeof currentView!=='undefined'&&currentView==='compta-global'&&CP.vue==='j'}
+function cpjCol(){
+  var c=document.getElementById('cpj-cote');
+  return !!(c&&cpjDansJournal()&&getComputedStyle(c).display!=='none');
+}
+function cpjAbandon(){
+  return jdConfirmer({titre:'Abandonner les changements ?',texte:'Ce que tu as modifié sur cette ligne ne sera pas enregistré.',ok:'Abandonner',annuler:'Continuer',danger:true});
+}
+function cpjOuvrir(t,id,o){
+  o=o||{};
+  if(CPJ&&CPJ.t===t&&CPJ.id===id&&!o.retour){cpjFocus();return}
+  var go=function(){
+    var ids=t==='lot'?(CP_LOTS[id]||[]).slice():null, v=cpjValeurs(t,id,ids);
+    if(!v)return;
+    var avant=CPJ;
+    CPJ={t:t,id:id,ids:ids,o:v,d:Object.assign({},v),retour:o.retour||null,col:cpjCol()};
+    if(CPJ.col){if(avant&&!avant.col)cpjOv(false);cpjCoteMaj();cpjMarquer()}else cpjOv(true);
+    cpjFocus();
+  };
+  if(CPJ&&cpjChanges().length){cpjAbandon().then(function(ok){if(ok)go()});return}
+  go();
+}
+function cpjRetour(){if(CPJ&&CPJ.retour){var r=CPJ.retour;CPJ=null;cpjOuvrir(r.t,r.id)}}
+function cpjFermer(force){
+  if(!CPJ)return;
+  if(!force&&cpjChanges().length){cpjAbandon().then(function(ok){if(ok)cpjFermer(true)});return}
+  var J=CPJ;CPJ=null;
+  cpjOv(false);cpjCoteMaj();cpjMarquer();
+  var b=document.querySelector('.cpj-r[data-t="'+J.t+'"][data-id="'+(window.CSS&&CSS.escape?CSS.escape(J.id):J.id)+'"]');
+  if(!b&&J.retour)b=document.querySelector('.cpj-r[data-t="lot"][data-id="'+(window.CSS&&CSS.escape?CSS.escape(J.retour.id):J.retour.id)+'"]');
+  if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
+function cpjFocus(){
+  setTimeout(function(){var h=document.getElementById('cpj-f-t');if(h)try{h.focus({preventScroll:true})}catch(_){}},20);
+}
+/* La ligne choisie s'éclaire dans la liste (la feuille est à côté). */
+function cpjMarquer(){
+  document.querySelectorAll('#cp-j-g .cpj-r').forEach(function(b){
+    var on=!!(CPJ&&CPJ.col&&b.dataset.t===CPJ.t&&b.dataset.id===CPJ.id);
+    b.classList.toggle('sel',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+  });
+}
+/* La colonne de droite : la feuille, ou ce qu'elle attend. */
+function cpjCoteMaj(){
+  var c=document.getElementById('cpj-cote');if(!c)return;
+  if(CPJ&&CPJ.col){c.innerHTML=cpjFeuilleHTML(false);cpjHauteur();return}
+  c.innerHTML='<div class="cpj-f cpj-rien"><span class="cpj-rien-i">'+cpSf('square_pencil')+'</span><b>Choisis une opération</b><span>Un clic sur une ligne ouvre sa feuille : date, firme, compte, montant, statut.</span></div>';
+}
+/* Après un rendu de la page (un enregistrement, une synchro) : la feuille ouverte se redessine, sa copie gardée. */
+function cpjMaj(){
+  if(!CPJ)return;
+  if(CPJ.t==='lot'?!cpjLotRows(CPJ.ids||[]).length:!cpjRow(CPJ.t,CPJ.id)){CPJ=null;cpjOv(false);cpjCoteMaj();return}
+  var v=cpjValeurs(CPJ.t,CPJ.id,CPJ.ids);
+  if(v){CPJ_CH[CPJ.t].forEach(function(f){if(cpjEgal(f,CPJ.d[f],CPJ.o[f]))CPJ.d[f]=v[f]});CPJ.o=v}
+  var col=cpjCol();
+  if(CPJ.col&&!col){
+    // Toujours dans le journal, l'écran a rétréci : la feuille passe par-dessus la page.
+    if(cpjDansJournal()){CPJ.col=false;cpjOv(true);return}
+    // On a quitté le journal (la vue d'ensemble, le mois) : la feuille se range ; ses changements l'attendent au retour.
+    if(!cpjChanges().length)CPJ=null;
+    return;
+  }
+  if(CPJ.col){cpjCoteMaj();cpjMarquer();return}
+  var ov=document.getElementById('cpj-ov');
+  if(ov&&ov.classList.contains('on')){var a=document.activeElement,k=a&&a.dataset?a.dataset.k:'';ov.innerHTML=cpjFeuilleHTML(true);
+    var n=k&&ov.querySelector('[data-k="'+k+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
+}
+function cpjOv(on){
+  var ov=document.getElementById('cpj-ov');
+  if(!on){if(ov){ov.classList.remove('on');ov.innerHTML=''}document.documentElement.classList.remove('cpa-bloque','cpj-bloque');return}
+  if(!ov){
+    ov=document.createElement('div');ov.id='cpj-ov';ov.className='cpa-ov cpj-ov';ov.setAttribute('data-casse','non');
+    ov.addEventListener('mousedown',function(e){if(e.target===ov)cpjFermer()});
+    document.body.appendChild(ov);
+  }
+  ov.innerHTML=cpjFeuilleHTML(true);
+  ov.classList.add('on');
+  document.documentElement.classList.add('cpa-bloque','cpj-bloque');
+}
+/* Les pièces de la feuille : une ligne des Réglages d'iOS (tuile grise, libellé, champ à droite). */
+function cpjLi(sf,lab,ctl,o){
+  o=o||{};
+  return '<div class="cpj-li'+(o.cls?' '+o.cls:'')+'"><span class="cpj-tu" aria-hidden="true">'+cpSf(sf)+'</span>'
+    +(o.for?'<label class="cpj-li-l" for="'+o.for+'">':'<span class="cpj-li-l">')+lab+(o.sous?'<small>'+o.sous+'</small>':'')+(o.for?'</label>':'</span>')
+    +'<span class="cpj-li-v">'+ctl+'</span></div>';
+}
+function cpjIn(f,type,o){
+  o=o||{};
+  var v=CPJ.d[f]==null?'':CPJ.d[f], a=' id="cpj-i-'+f+'" class="cell-in cpj-in'+(type==='usd'||type==='pct'?' num':'')+'" data-k="'+f+'" oninput="cpjChamp(this)" onchange="cpjChamp(this)"';
+  if(type==='date')return '<input type="date"'+a+' value="'+esc(v)+'"/>';
+  if(type==='usd')return '<span class="jd-usd'+(o.auto?' auto':'')+'"'+(o.tip?' data-tip="'+esc(o.tip)+'"':'')+'><input type="number" step="0.01" inputmode="decimal"'+a+' value="'+esc(v)+'" placeholder="'+esc(o.ph||'0')+'"'+(o.lab?' aria-label="'+esc(o.lab)+'"':'')+'/></span>';
+  if(type==='pct')return '<span class="jd-pct'+(o.man?' man':'')+'"'+(o.tip?' data-tip="'+esc(o.tip)+'"':'')+'><input type="number" step="0.1" min="1" max="100" inputmode="decimal"'+a+' value="'+esc(v)+'" placeholder="'+esc(o.ph||'—')+'"/></span>';
+  var inp='<input type="text"'+a+(o.list?' list="'+o.list+'" autocomplete="off"':'')+' value="'+esc(v)+'" placeholder="'+esc(o.ph||'—')+'"/>';
+  return o.logo?'<span class="jd-fin cpj-fin"><span class="cpj-fin-l">'+(fLogo(v,'sm')||'')+'</span>'+inp+'</span>':inp;
+}
+/* Le statut dans la feuille : lu sur le compte (un clic ouvre sa fiche), choisi à la main ou à préciser (le menu). */
+function cpjStatutLi(r){
+  var e=cpjEtat(r), x=e.x||{};
+  if(x.lie)return cpjLi(CP_SF[x.etat]||'checkmark_circle','Statut','<button type="button" class="cp-stp '+x.etat+' lie" onclick="cpjFiche(\''+esc(x.cle)+'\')" data-tip="'+esc('Lu sur le compte '+x.nom+' : ouvrir sa fiche')+'">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_right','cp-stp-l')||'')+'</button>',{sous:'Lu sur le compte'});
+  return cpjLi(e.k==='vide'?'info_circle':(CP_SF[e.k]||'checkmark_circle'),'Statut','<button type="button" class="cp-stp '+e.k+'" onclick="cpStatutMenu(event,\''+r.id+'\')">'+(e.ic||'')+'<span>'+esc(e.lib)+'</span>'+(cpSf('chevron_down','cp-stp-l')||'')+'</button>',
+    {sous:e.k==='vide'?'Nomme le compte pour qu’il se lise seul':'Choisi à la main'});
+}
+function cpjFiche(cle){
+  var go=function(){CPJ=null;cpjOv(false);cpjCoteMaj();cpStatutCompte(cle)};
+  if(cpjChanges().length){cpjAbandon().then(function(ok){if(ok)go()});return}
+  go();
+}
+function cpjTete(titre,sous,F,ret,lot){
+  return '<header class="cpj-f-h">'+(ret?'<button type="button" class="cp-rond cpj-ret" onclick="cpjRetour()" aria-label="Revenir au lot" data-tip="Revenir au lot">'+cpIco('g')+'</button>':'')
+    +'<span class="cpj-f-lg">'+(fLogo(F)||'<span class="jd-flogo vide"></span>')+(lot?'<em class="cpj-n">×'+lot+'</em>':'')+'</span>'
+    +'<div class="cpj-f-tt"><h2 id="cpj-f-t" tabindex="-1">'+esc(titre)+'</h2><small>'+esc(sous)+'</small></div>'
+    +'<button type="button" class="cp-rond cpj-x" onclick="cpjFermer()" aria-label="Fermer la feuille" data-tip="Fermer">'+(cpSf('xmark')||'×')+'</button></header>';
+}
+function cpjPied(sup){
+  return '<footer class="cpj-f-p"><button type="button" class="cp-btn cpj-sup" onclick="cpjSupprimer()">'+cpSf('trash')+sup+'</button>'
+    +'<button type="button" class="cp-btn cp-or cpj-ok" onclick="cpjEnregistrer()"'+(cpjChanges().length?'':' disabled')+'>Enregistrer</button></footer>';
+}
+function cpjFeuilleHTML(ov){
+  var J=CPJ;if(!J)return '';
+  var att=' role="'+(ov?'dialog':'region')+'"'+(ov?' aria-modal="true"':'')+' aria-labelledby="cpj-f-t"';
+  if(J.t==='lot')return cpjLotHTML(ov,att);
+  var r=cpjRow(J.t,J.id);if(!r)return '';
+  var d=J.d, pay=J.t==='pay', F=String(d.propfirm||'').trim(), dl=cpjDateLongue(d.date);
+  var grp=pay&&typeof cptaGroupe==='function'&&cptaGroupe(r);
+  var titre=pay?(grp?(String(r.comment||'').trim().split(' · split')[0]||'Payout groupé'):'Payout · '+(cpjCompte(d.account)||F||'—')):(String(d.comment||'').trim()||F||'Dépense');
+  var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,(pay?'Payout':'Dépense')+(dl?' du '+dl:''),F,J.retour,0)+'<div class="cpj-f-c">';
+  if(!pay){
+    h+='<div class="cpj-gr-t">La dépense</div><div class="cpj-gr">'
+      +cpjLi('calendar','Date',cpjIn('date','date'),{for:'cpj-i-date'})
+      +cpjLi('building_2','Prop firm',cpjIn('propfirm','text',{list:'propfirm-list',logo:true}),{for:'cpj-i-propfirm'})
+      +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account'})
+      +cpjLi('money_dollar_circle','Prix',cpjIn('price','usd'),{for:'cpj-i-price'})
+      +cpjLi('square_pencil','Libellé',cpjIn('comment','text',{ph:'Apex 50K, reset…'}),{for:'cpj-i-comment'})+'</div>';
+    if(cpAchat(r))h+='<div class="cpj-gr-t">Statut</div><div class="cpj-gr">'+cpjStatutLi(r)+'</div>';
+    else h+='<p class="cpj-note">Frais d’activation : ce n’est pas un compte acheté, il n’entre pas dans le taux de réussite.</p>';
+    var lk=Object.keys(CP_LOTS).find(function(k){return (CP_LOTS[k]||[]).indexOf(r.id)>=0&&CP_LOTS[k].length>1});
+    if(lk&&!J.retour)h+='<button type="button" class="cpj-lot-l" onclick="cpjOuvrir(\'lot\',\''+lk+'\')">'+cpSf('rectangle_stack')+'<span>Fait partie d’un lot de '+CP_LOTS[lk].length+' achats</span>'+cpjChev()+'</button>';
+  }else{
+    var data=getUserData()||{}, est=Number(r.brut)>0?0:(data.accounting&&typeof cptaBrutEstime==='function'?cptaBrutEstime(data,r):0);
+    var lu=Number(r.brut)>0&&Number(r.amount)>0?String(Math.round(Number(r.amount)/Number(r.brut)*1000)/10):'';
+    h+='<div class="cpj-gr-t">Le payout</div><div class="cpj-gr">'
+      +cpjLi('calendar','Date',cpjIn('date','date'),{for:'cpj-i-date'})
+      +cpjLi('building_2','Prop firm',cpjIn('propfirm','text',{list:'propfirm-list',logo:true}),{for:'cpj-i-propfirm'})
+      +cpjLi('creditcard','Compte',cpjIn('account','text',{list:'account-list'}),{for:'cpj-i-account',sous:grp?'Payout groupé · '+esc(r.comptes.join(' · ')):''})+'</div>'
+      +'<div class="cpj-gr-t">Les montants</div><div class="cpj-gr">'
+      +cpjLi('arrow_down_circle','Reçu',cpjIn('amount','usd'),{for:'cpj-i-amount',sous:'Ce qui arrive vraiment'})
+      +cpjLi('arrow_up_circle','Demandé',cpjIn('brut','usd',{ph:est?'≈ '+est:'—',auto:!!r.brutAuto&&Number(r.brut)>0,tip:r.brutAuto?(Number(r.split)>0?'Calculé avec ton profit split ('+Number(r.split)+' %)':'Calculé avec le profit split du comparateur : modifie-le si le montant réel diffère'):''}),{for:'cpj-i-brut',sous:'Ce qui sort du compte'})
+      +cpjLi('percent','Profit split',cpjIn('split','pct',{ph:lu||'—',man:Number(r.split)>0,tip:Number(r.split)>0?'Profit split saisi pour ce payout':'Lu dans le demandé et le reçu : tape le tien pour recalculer le demandé'}),{for:'cpj-i-split'})
+      +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('minus')+'</span><span class="cpj-li-l">Frais<small>Demandé − reçu</small></span><span class="cpj-li-v"><b id="cpj-frais">'+cpjFrais()+'</b></span></div></div>'
+      +'<div class="cpj-gr-t">Note</div><div class="cpj-gr">'+cpjLi('square_pencil','Commentaire',cpjIn('comment','text'),{for:'cpj-i-comment'})+'</div>';
+  }
+  return h+'</div>'+cpjPied('Supprimer')+'</div>';
+}
+/* Les frais du payout, d'après ce qui est tapé : le demandé (ou son estimation) moins le reçu. */
+function cpjFrais(){
+  if(!CPJ||CPJ.t!=='pay')return '—';
+  var r=cpjRow('pay',CPJ.id)||{}, n=parseFloat(String(CPJ.d.amount).replace(',','.'))||0, b=parseFloat(String(CPJ.d.brut).replace(',','.'))||0, approx=false;
+  if(!(b>0)){var data=getUserData()||{};b=data.accounting&&typeof cptaBrutEstime==='function'?cptaBrutEstime(data,r):0;approx=true}
+  if(!(b>0))return '—';
+  var f=b-n;return (approx?'≈ ':'')+(f>0?'−':'')+money(Math.abs(f));
+}
+/* Le lot : le prix de chaque achat, le total, ses dépenses (une feuille chacune), le supprimer d'un coup. */
+function cpjLotHTML(ov,att){
+  var J=CPJ, R=cpjLotRows(J.ids||[]);if(!R.length)return '';
+  var r=R[0], F=String(r.propfirm||'').trim(), tot=R.reduce(function(s,x){return s+(Number(x.price)||0)},0), dl=cpjDateLongue(r.date);
+  var titre=String(r.comment||'').trim()||F||'Lot';
+  var pu=parseFloat(String(J.d.pu).replace(',','.'));
+  var h='<div class="cpj-f'+(ov?' ov':'')+'"'+att+' data-lx="non">'+cpjTete(titre,cpPlur(R.length,'dépense')+(dl?' du '+dl:''),F,null,R.length)+'<div class="cpj-f-c">'
+    +'<div class="cpj-gr-t">Le lot</div><div class="cpj-gr">'
+    +cpjLi('money_dollar_circle','Prix de chaque achat',cpjIn('pu','usd',{ph:'variable',lab:'Prix unitaire du lot'}),{for:'cpj-i-pu'})
+    +'<div class="cpj-li ro"><span class="cpj-tu" aria-hidden="true">'+cpSf('cart')+'</span><span class="cpj-li-l">Total</span><span class="cpj-li-v"><b id="cpj-lot-tot">'+money(pu>=0&&String(J.d.pu).trim()!==''?pu*R.length:tot)+'</b></span></div></div>'
+    +'<div class="cpj-gr-t">Ses '+R.length+' dépenses</div><div class="cpj-gr">'
+    +R.map(function(x){var e=cpjEtat(x);
+      return '<button type="button" class="cpj-li cpj-li-b" onclick="cpjOuvrir(\'exp\',\''+x.id+'\',{retour:{t:\'lot\',id:\''+J.id+'\'}})">'
+        +'<span class="cpj-tu" aria-hidden="true">'+cpSf('creditcard')+'</span><span class="cpj-li-l">'+esc(cpjCompte(x.account)||'Sans compte')+'<small><span class="cpj-ss '+e.k+'">'+esc(e.lib)+'</span></small></span>'
+        +'<span class="cpj-li-v"><b>'+money(Number(x.price)||0)+'</b>'+cpjChev()+'</span></button>'}).join('')+'</div>'
+    +'</div>'+cpjPied('Supprimer le lot')+'</div>';
+  return h;
+}
+/* Un champ tapé : la copie change, le bouton « Enregistrer » s'allume ; rien ne se redessine (le champ garde la main). */
+function cpjChamp(el){
+  if(!CPJ||!el)return;
+  var k=el.dataset.k;CPJ.d[k]=el.value;
+  var f=el.closest('.cpj-f');if(!f)return;
+  var ok=f.querySelector('.cpj-ok');if(ok)ok.disabled=!cpjChanges().length;
+  if(k==='propfirm'){var lg=fLogo(el.value)||'<span class="jd-flogo vide"></span>', a=f.querySelector('.cpj-f-lg');
+    if(a){var n=a.querySelector('.cpj-n');a.innerHTML=lg+(n?n.outerHTML:'')}
+    var p=f.querySelector('.cpj-fin-l');if(p)p.innerHTML=fLogo(el.value,'sm')||''}
+  if(CPJ.t==='pay'&&(k==='amount'||k==='brut')){var fr=f.querySelector('#cpj-frais');if(fr)fr.textContent=cpjFrais()}
+  if(CPJ.t==='lot'&&k==='pu'){var R=cpjLotRows(CPJ.ids||[]),t=f.querySelector('#cpj-lot-tot'),v=parseFloat(String(el.value).replace(',','.'));
+    if(t)t.textContent=money(isNaN(v)?R.reduce(function(s,x){return s+(Number(x.price)||0)},0):v*R.length)}
+}
+function cpjEnregistrer(){
+  if(!CPJ)return;
+  var ch=cpjChanges();if(!ch.length)return;
+  var J=CPJ;
+  if(J.t==='lot'){
+    var p=Math.round((parseFloat(String(J.d.pu).replace(',','.'))||0)*100)/100;
+    acctData().expenses.forEach(function(e){if(J.ids.indexOf(e.id)>=0)e.price=p});
+  }else CPJ_CH[J.t].forEach(function(f){if(ch.indexOf(f)>=0)rowAppliquer(J.t,J.id,f,J.d[f])});
+  persist();
+  // La copie repart des valeurs enregistrées ; un lot dont le prix change garde ses dépenses (sa clé peut changer).
+  var v=cpjValeurs(J.t,J.id,J.ids);if(v){J.o=v;J.d=Object.assign({},v)}
+  if(J.t==='lot'){var cle=cpLotCle(cpGroupeCle(cpjLotRows(J.ids)[0]||{}));if(J.ids.length){CP_LOTS[cle]=J.ids.slice();J.id=cle}}
+  afterRowChange();
+  if(typeof cpaToast==='function')cpaToast('Enregistré');
+  cpjFocus();
+}
+function cpjSupprimer(){
+  if(!CPJ)return;
+  var J=CPJ, lot=J.t==='lot', n=lot?(J.ids||[]).length:1;
+  jdConfirmer({titre:lot?'Supprimer ce lot ?':J.t==='pay'?'Supprimer ce payout ?':'Supprimer cette dépense ?',
+    texte:lot?'Les '+n+' dépenses du lot seront effacées de ta comptabilité.':J.t==='pay'?'Il sera effacé de ta comptabilité, et du compte qu’il nomme.':'Elle sera effacée de ta comptabilité.',
+    ok:'Supprimer',annuler:'Garder',danger:true}).then(function(ok){
+    if(!ok)return;
+    CPJ=null;cpjOv(false);
+    if(lot){var a=acctData();a.expenses=a.expenses.filter(function(e){return J.ids.indexOf(e.id)<0});persist();afterRowChange()}
+    else delRow(J.t,J.id);
+    if(typeof cpaToast==='function')cpaToast(lot?'Lot supprimé':'Supprimé');
+  });
+}
+/* Le clavier de la feuille : Échap la ferme, ⌘ / Ctrl + Entrée enregistre ; par-dessus la page, Tab reste dedans. */
+document.addEventListener('keydown',function(e){
+  if(!CPJ||e.defaultPrevented)return;
+  var ov=document.getElementById('cpj-ov'), dansOv=!!(ov&&ov.classList.contains('on'));
+  var f=document.querySelector(dansOv?'#cpj-ov .cpj-f':'#cpj-cote .cpj-f:not(.cpj-rien)');if(!f)return;
+  var dedans=f.contains(document.activeElement);
+  if(e.key==='Escape'){if(!dansOv&&!dedans)return;e.preventDefault();cpjFermer();return}
+  if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&dedans){e.preventDefault();cpjEnregistrer();return}
+  if(e.key==='Tab'&&dansOv){
+    var B=[].slice.call(f.querySelectorAll('button:not([disabled]),input,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});
+    if(!B.length)return;
+    var i=B.indexOf(document.activeElement);
+    if(e.shiftKey&&(i<=0)){e.preventDefault();B[B.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===B.length-1)){e.preventDefault();B[0].focus()}
+  }
+});
+/* La colonne de la feuille tient dans ce qui reste de l'écran sous son haut (le pied « Supprimer · Enregistrer » reste en vue,
+   avant même qu'elle ne colle sous la barre). */
+function cpjHauteur(){
+  var c=document.getElementById('cpj-cote');if(!c||!c.offsetParent)return;
+  var top=Math.max(c.getBoundingClientRect().top,parseFloat(getComputedStyle(c).top)||0);
+  c.style.maxHeight=Math.max(320,innerHeight-top-14)+'px';
+}
+window.addEventListener('scroll',function(){if(!CPJ||!CPJ.col||cpjHauteur._r)return;cpjHauteur._r=requestAnimationFrame(function(){cpjHauteur._r=0;cpjHauteur()})},{passive:true});
+/* Sur un écran qui change de taille, la feuille passe de la colonne à la fenêtre (ou l'inverse). */
+window.addEventListener('resize',function(){clearTimeout(cpjMaj._t);cpjMaj._t=setTimeout(function(){if(CPJ){var c=cpjCol();if(c!==CPJ.col){if(c){CPJ.col=true;cpjOv(false);cpjCoteMaj();cpjMarquer()}else cpjMaj()}}},150)});
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — LE CENTRE D'AJOUT
    Pour qui arrive en cours d'année avec des dizaines d'achats à saisir :
@@ -59064,15 +59714,24 @@ document.addEventListener('dragover',function(e){
 });
 /* ══════════════════════════════════════════════════════════════════
    COMPTABILITÉ — LE BILAN POUR LE COMPTABLE
-   Un document A4 aux couleurs de la maison (bandeau noir et or, puis papier
-   clair qui s'imprime bien) : synthèse en $ et en €, mois par mois, par prop
-   firm, dépenses par nature, détail des dépenses et des payouts, justificatifs
-   du coffre-fort, note. Aperçu dans la page, « Enregistrer en PDF » passe par
-   l'impression du navigateur (texte net et sélectionnable), et les lignes se
+   Au style d'Apple (choix de l'utilisateur, 16 octobre 2026, sur la planche « La comptabilité, réorganisée » : « le bilan
+   tel que montré ») : la fenêtre prend les listes des Réglages d'iOS (la période, le nom, le taux, les sections, la note)
+   et montre le document en vraies pages A4 qu'on feuillette (« Page 1 sur 3 »), sur un papier blanc qui s'imprime bien :
+   l'icône de l'app, la police d'Apple, des chiffres verts ou rouges seulement, des barres pleines, des tableaux légers
+   comme dans Numbers — plus de bandeau noir, de filets d'or ni de cartes à liseré. Le contenu ne change pas : synthèse
+   en $ et en €, mois par mois, par prop firm, dépenses par nature, détail des dépenses et des payouts, justificatifs du
+   coffre-fort, note. Les pages sont composées ici (cpbPaginer : chaque morceau mesuré, un tableau coupé entre deux
+   lignes et ses en-têtes repris, un titre jamais seul en bas d'une page) ; « Enregistrer en PDF » imprime ces mêmes pages
+   (l'impression du navigateur : un texte net et sélectionnable, « page N sur M » au pied de chacune) et les lignes se
    téléchargent en CSV pour un tableur.
    Injecté par outils/comparateur/injecte.py.
    ══════════════════════════════════════════════════════════════════ */
-var CPB={per:'',de:'',a:'',taux:0,nom:'',note:'',sec:{mois:true,firmes:true,nature:true,dep:true,pay:true,docs:true},ouvert:false};
+var CPB={per:'',de:'',a:'',taux:0,nom:'',note:'',sec:{mois:true,firmes:true,nature:true,dep:true,pay:true,docs:true},ouvert:false,pg:0,nPg:1,avant:null,obs:null,verrou:0};
+var CPB_SECS=[['mois','calendar','Mois par mois'],['firmes','building_2','Par prop firm'],['nature','chart_bar','Dépenses par nature'],
+  ['dep','cart','Détail des dépenses'],['pay','money_dollar_circle','Détail des payouts'],['docs','archivebox','Justificatifs du coffre-fort']];
+function cpbSf(n,c){return typeof jdSF==='function'?jdSF(n,c):''}
+/* Le compte d'une ligne par son nom (jamais l'identifiant interne d'un compte suivi), comme dans le journal. */
+function cpbCompte(v){return typeof cpjCompte==='function'?cpjCompte(v):String(v==null?'':v).trim()}
 
 function cpbAns(){
   var a=acctData();
@@ -59138,141 +59797,353 @@ function cpbDonnees(){
   return {B:B,exp:exp,pay:pay,S:S,mois:mois,nat:nat,docs:docs,brut:brut,approx:approx};
 }
 
-/* ─── La fenêtre : réglages à gauche, aperçu à droite ─── */
+/* ─── La fenêtre : les réglages à gauche (listes des Réglages d'iOS), l'aperçu des pages à droite ─── */
 function cpbOuvrir(){
   if(!CPB.per){var ans=cpbAns();CPB.per=ans.indexOf(todayISO().slice(0,4))>=0?todayISO().slice(0,4):(ans[0]||'tout')}
   if(!CPB.taux)CPB.taux=typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345;
   if(!CPB.nom){var pr=((getUserData()||{}).profil)||{};CPB.nom=[pr.prenom,pr.nom].filter(Boolean).join(' ')||pr.pseudo||''}
   var ov=document.getElementById('cpb');
   if(!ov){
-    ov=document.createElement('div');ov.id='cpb';ov.className='cpb-ov';ov.setAttribute('data-casse','non');
+    ov=document.createElement('div');ov.id='cpb';ov.className='cpb-ov';ov.setAttribute('data-casse','non');ov.setAttribute('data-lx','non');
     ov.addEventListener('mousedown',function(e){if(e.target===ov)cpbFermer()});
     document.body.appendChild(ov);
   }
-  CPB.ouvert=true;ov.classList.add('on');document.documentElement.classList.add('cpa-bloque');
+  CPB.avant=document.activeElement;CPB.ouvert=true;CPB.pg=0;
+  ov.classList.add('on');document.documentElement.classList.add('cpa-bloque');
   cpbRendre();
+  var t=document.getElementById('cpb-t');if(t)try{t.focus({preventScroll:true})}catch(_){}
+  // une page mesurée avec une police de secours n'aurait pas la bonne hauteur : les polices arrivées, l'aperçu se recompose
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){if(CPB.ouvert)cpbApercu()});
 }
 function cpbFermer(){
   var ov=document.getElementById('cpb');if(ov)ov.classList.remove('on');
   document.documentElement.classList.remove('cpa-bloque');CPB.ouvert=false;
+  if(CPB.obs){CPB.obs.disconnect();CPB.obs=null}
+  var a=CPB.avant;CPB.avant=null;if(a&&a.isConnected)try{a.focus({preventScroll:true})}catch(_){}
 }
 document.addEventListener('keydown',function(e){
-  if(CPB.ouvert&&e.key==='Escape'&&!document.querySelector('.jd-cal,.jd-cf-pop.on')){e.preventDefault();cpbFermer()}
+  if(!CPB.ouvert)return;
+  if(e.key==='Escape'&&!document.querySelector('.jd-cal,.jd-cf-pop.on')){e.preventDefault();cpbFermer();return}
+  if(e.key==='Tab'){
+    // le focus reste dans la fenêtre
+    var d=document.querySelector('#cpb .cpb');if(!d)return;
+    var B=[].slice.call(d.querySelectorAll('button:not([disabled]),input,textarea,[tabindex="0"]')).filter(function(x){return x.offsetParent!==null});
+    if(!B.length)return;
+    var i=B.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();B[B.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===B.length-1)){e.preventDefault();B[0].focus()}
+  }
 });
+function cpbLi(sf,lab,ctl,id){
+  return '<div class="cpb-li"><span class="cpb-tu" aria-hidden="true">'+cpbSf(sf)+'</span><label class="cpb-li-l" for="'+id+'">'+lab+'</label><span class="cpb-li-v">'+ctl+'</span></div>';
+}
 function cpbRendre(){
   var ov=document.getElementById('cpb');if(!ov)return;
   var ans=cpbAns(), opts=ans.map(function(y){return [y,y]}).concat([['12','12 mois'],['tout','Tout'],['perso','Choisir']]);
-  var sec=[['mois','Mois par mois'],['firmes','Par prop firm'],['nature','Dépenses par nature'],['dep','Détail des dépenses'],['pay','Détail des payouts'],['docs','Justificatifs du coffre-fort']];
-  ov.innerHTML='<div class="cpb" role="dialog" aria-modal="true" aria-label="Bilan pour le comptable">'
-    +'<aside class="cpb-reg">'
-      +'<div class="cpb-reg-h"><div class="cpa-sur">Comptabilité</div><h2>Bilan pour ton comptable</h2><p>Un document propre, en dollars et en euros, à enregistrer en PDF ou à imprimer.</p></div>'
-      +'<div class="cpb-bloc"><div class="cpa-lab">Période</div><div class="cpa-chips">'+opts.map(function(o){
-        return '<button type="button" class="cpa-chip'+(CPB.per===o[0]?' on':'')+'" onclick="cpbChamp(\'per\',\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'
-        +(CPB.per==='perso'?'<div class="cpa-ligne"><label class="cpa-champ"><span>Du mois</span><input type="month" value="'+esc(CPB.de)+'" onchange="cpbChamp(\'de\',this.value)"/></label><label class="cpa-champ"><span>Au mois</span><input type="month" value="'+esc(CPB.a)+'" onchange="cpbChamp(\'a\',this.value)"/></label></div>':'')
-      +'</div>'
-      +'<div class="cpb-bloc"><label class="cpa-champ"><span>Nom sur le document</span><input value="'+esc(CPB.nom)+'" placeholder="Prénom Nom" onchange="cpbChamp(\'nom\',this.value)"/></label></div>'
-      +'<div class="cpb-bloc"><label class="cpa-champ"><span>Taux de conversion <i>1 € = … $</i></span><input type="number" step="0.00001" inputmode="decimal" value="'+CPB.taux+'" onchange="cpbChamp(\'taux\',this.value)"/></label>'
-        +'<p class="cpa-aide-mini">Taux indicatif unique ; ton comptable peut appliquer le taux du jour de chaque opération.</p></div>'
-      +'<div class="cpb-bloc"><div class="cpa-lab">Sections</div><div class="cpb-secs">'+sec.map(function(s){
-        return '<button type="button" class="cpb-sec" role="switch" aria-checked="'+!!CPB.sec[s[0]]+'" onclick="cpbSection(\''+s[0]+'\')"><span class="cpa-int" aria-hidden="true"><i></i></span>'+s[1]+'</button>'}).join('')+'</div></div>'
-      +'<div class="cpb-bloc"><label class="cpa-champ"><span>Note pour ton comptable <i>facultatif</i></span><textarea rows="3" placeholder="Statut, régime fiscal, précisions…" onchange="cpbChamp(\'note\',this.value)">'+esc(CPB.note)+'</textarea></label></div>'
-      +'<div class="cpb-act">'
-        +'<button type="button" class="cp-btn cp-or cpb-go" onclick="cpbImprimer()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19h14"/></svg>Enregistrer en PDF</button>'
-        +'<button type="button" class="cp-btn" onclick="cpbCsv()">Lignes en CSV</button>'
-      +'</div>'
-      +'<p class="cpa-aide-mini">« Enregistrer en PDF » ouvre l\'impression : choisis « Enregistrer au format PDF » comme imprimante.</p>'
-    +'</aside>'
-    +'<section class="cpb-apercu"><button type="button" class="cpa-x cpb-x" onclick="cpbFermer()" aria-label="Fermer">×</button><div class="cpb-pages" id="cpb-pages">'+cpbDocHTML()+'</div></section>'
-    +'</div>';
+  ov.innerHTML='<div class="cpb" role="dialog" aria-modal="true" aria-labelledby="cpb-t">'
+    +'<aside class="cpb-reg" aria-label="Réglages du bilan"><div class="cpb-reg-c">'
+      +'<header class="cpb-reg-h"><h2 id="cpb-t" tabindex="-1">Bilan pour ton comptable</h2><p>Un document en dollars et en euros, à enregistrer en PDF.</p></header>'
+      +'<div class="cpb-gr-t" id="cpb-per-t">Période</div>'
+      +'<div class="cpb-seg" role="radiogroup" aria-labelledby="cpb-per-t" onkeydown="cpbSegTouche(event)">'+opts.map(function(o){var on=CPB.per===o[0];
+        return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')+' data-v="'+o[0]+'" onclick="cpbPeriode(\''+o[0]+'\')">'+o[1]+'</button>'}).join('')+'</div>'
+      +(CPB.per==='perso'?'<div class="cpb-gr cpb-gr-mois">'
+        +cpbLi('calendar','Du mois','<input id="cpb-de" type="month" value="'+esc(CPB.de)+'" onchange="cpbChamp(\'de\',this.value)"/>','cpb-de')
+        +cpbLi('calendar','Au mois','<input id="cpb-a" type="month" value="'+esc(CPB.a)+'" onchange="cpbChamp(\'a\',this.value)"/>','cpb-a')+'</div>':'')
+      +'<div class="cpb-gr-t">Sur le document</div><div class="cpb-gr">'
+        +cpbLi('person_crop_circle','Nom','<input id="cpb-nom" value="'+esc(CPB.nom)+'" placeholder="Prénom Nom" autocomplete="name" spellcheck="false" oninput="cpbChamp(\'nom\',this.value)"/>','cpb-nom')
+        +cpbLi('money_euro_circle','Taux','<span class="cpb-taux"><span aria-hidden="true">1 € =</span><input id="cpb-taux" type="number" step="0.00001" min="0.01" inputmode="decimal" value="'+CPB.taux+'" onchange="cpbChamp(\'taux\',this.value)"/><span aria-hidden="true">$</span></span>','cpb-taux')
+      +'</div><p class="cpb-gr-p">Un seul taux, indicatif : ton comptable peut appliquer celui du jour de chaque opération.</p>'
+      +'<div class="cpb-gr-t">Sections</div><div class="cpb-gr">'+CPB_SECS.map(function(s){var on=!!CPB.sec[s[0]];
+        return '<button type="button" class="cpb-li cpb-sec" role="switch" aria-checked="'+on+'" data-sec="'+s[0]+'" onclick="cpbSection(\''+s[0]+'\')">'
+          +'<span class="cpb-tu" aria-hidden="true">'+cpbSf(s[1])+'</span><span class="cpb-li-l">'+s[2]+'</span><span class="cpa-int" aria-hidden="true" aria-checked="'+on+'"><i></i></span></button>'}).join('')+'</div>'
+      +'<div class="cpb-gr-t"><label for="cpb-note">Note pour ton comptable</label></div>'
+      +'<textarea id="cpb-note" class="cpb-note" rows="3" placeholder="Statut, régime fiscal, précisions…" oninput="cpbChamp(\'note\',this.value)">'+esc(CPB.note)+'</textarea>'
+    +'</div>'
+    +'<div class="cpb-act">'
+      +'<button type="button" class="cp-btn cpb-csv" onclick="cpbCsv()" data-tip="Les lignes de la période, pour un tableur">'+cpbSf('arrow_down_to_line')+'Lignes en CSV</button>'
+      +'<button type="button" class="cp-btn cp-or cpb-go" onclick="cpbImprimer()" aria-describedby="cpb-go-d" data-tip="L’impression s’ouvre : choisis « Enregistrer au format PDF »">'+cpbSf('doc_text')+'Enregistrer en PDF</button>'
+      +'<span class="cpb-sr" id="cpb-go-d">L’impression s’ouvre : choisis « Enregistrer au format PDF » comme imprimante.</span>'
+    +'</div></aside>'
+    +'<section class="cpb-apercu" aria-label="Aperçu du document">'
+      +'<div class="cpb-ap-h"><div class="cpb-pgr" role="group" aria-label="Pages du document"><span id="cpb-pgr-t" aria-live="polite">Page 1 sur 1</span>'
+        +'<button type="button" class="cp-rond" id="cpb-pgr-p" onclick="cpbPage(-1)" aria-label="Page précédente" data-tip="Page précédente">'+(cpbSf('chevron_left')||'‹')+'</button>'
+        +'<button type="button" class="cp-rond" id="cpb-pgr-n" onclick="cpbPage(1)" aria-label="Page suivante" data-tip="Page suivante">'+(cpbSf('chevron_right')||'›')+'</button></div>'
+        +'<button type="button" class="cp-rond cpb-x" onclick="cpbFermer()" aria-label="Fermer le bilan" data-tip="Fermer">'+(cpbSf('xmark')||'×')+'</button></div>'
+      +'<div class="cpb-pages" id="cpb-pages"></div>'
+    +'</section></div>';
+  cpbApercu();
+}
+/* La période : la liste se redessine, le choix garde la main. */
+function cpbPeriode(v){
+  if(CPB.per===v)return;
+  CPB.per=v;
+  if(v==='perso'&&!CPB.de){var t=todayISO().slice(0,7);CPB.de=t.slice(0,4)+'-01';CPB.a=t}
+  CPB.pg=0;
+  var c=document.querySelector('#cpb .cpb-reg-c'), y=c?c.scrollTop:0;
+  cpbRendre();
+  var c2=document.querySelector('#cpb .cpb-reg-c');if(c2)c2.scrollTop=y;
+  var b=document.querySelector('#cpb .cpb-seg [data-v="'+v+'"]');if(b)try{b.focus({preventScroll:true})}catch(_){}
+}
+function cpbSegTouche(e){
+  var B=[].slice.call(e.currentTarget.querySelectorAll('button')), i=B.findIndex(function(b){return b.getAttribute('aria-checked')==='true'}), n=i;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=Math.min(B.length-1,i+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=Math.max(0,i-1);
+  else if(e.key==='Home')n=0;else if(e.key==='End')n=B.length-1;else return;
+  e.preventDefault();if(n!==i&&B[n])cpbPeriode(B[n].dataset.v);
 }
 function cpbChamp(k,v){
-  if(k==='taux')v=parseFloat(String(v).replace(',','.'))||CPB.taux;
+  if(k==='per'){cpbPeriode(v);return}
+  if(k==='taux'){v=parseFloat(String(v).replace(',','.'));if(!(v>0))v=CPB.taux;var t=document.getElementById('cpb-taux');if(t&&+t.value!==v)t.value=v}
   CPB[k]=v;
-  if(k==='per'&&v==='perso'&&!CPB.de){var t=todayISO().slice(0,7);CPB.de=t.slice(0,4)+'-01';CPB.a=t}
-  if(k==='nom'||k==='note'||k==='taux'){var p=document.getElementById('cpb-pages');if(p)p.innerHTML=cpbDocHTML();return}
-  cpbRendre();
+  // le nom et la note se tapent : le nom change tout de suite dans l'en-tête, la page se recompose quand on s'arrête
+  if(k==='nom'){var b=document.querySelector('#cpb-pages .cpb-did b');if(b)b.textContent=v||'—'}
+  if(k==='nom'||k==='note'){cpbApercuBientot();return}
+  cpbApercu();
 }
-function cpbSection(k){CPB.sec[k]=!CPB.sec[k];cpbRendre()}
+function cpbSection(k){
+  CPB.sec[k]=!CPB.sec[k];
+  var b=document.querySelector('#cpb .cpb-sec[data-sec="'+k+'"]'), on=String(!!CPB.sec[k]);
+  if(b){b.setAttribute('aria-checked',on);var s=b.querySelector('.cpa-int');if(s)s.setAttribute('aria-checked',on)}
+  cpbApercu();
+}
 
-/* ─── Le document ─── */
-function cpbDocHTML(){
-  var D=cpbDonnees(), S=D.S||{payout:0,spent:0,net:0,achats:0,val:0,paid:0,liste:[]}, B=D.B;
+/* ─── L'aperçu : les pages, à l'échelle de la colonne, et « Page N sur M » qui suit la lecture ─── */
+function cpbApercu(){
+  var host=document.getElementById('cpb-pages');if(!host)return;
+  var ap=host.closest('.cpb-apercu'), y=ap?ap.scrollTop:0;
+  CPB.nPg=cpbPaginer(host,{apercu:true});
+  if(CPB.pg>CPB.nPg-1)CPB.pg=CPB.nPg-1;
+  cpbEchelle();
+  if(ap)ap.scrollTop=y;
+  cpbPagerMaj();cpbSuivre();
+}
+var cpbT=0;
+function cpbApercuBientot(){clearTimeout(cpbT);cpbT=setTimeout(function(){if(CPB.ouvert)cpbApercu()},300)}
+function cpbEchelle(){
+  var host=document.getElementById('cpb-pages'), ap=host&&host.closest('.cpb-apercu');if(!ap)return;
+  var cs=getComputedStyle(host), pad=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  host.style.setProperty('--cpb-k',Math.max(.3,Math.min(1,(ap.clientWidth-pad)/794)).toFixed(4));
+}
+window.addEventListener('resize',function(){if(CPB.ouvert)cpbEchelle()});
+function cpbPagerMaj(){
+  var t=document.getElementById('cpb-pgr-t');if(t)t.textContent='Page '+(CPB.pg+1)+' sur '+CPB.nPg;
+  var p=document.getElementById('cpb-pgr-p'), n=document.getElementById('cpb-pgr-n');
+  if(p)p.disabled=CPB.pg<=0;if(n)n.disabled=CPB.pg>=CPB.nPg-1;
+}
+function cpbPage(d){
+  var i=Math.max(0,Math.min(CPB.nPg-1,CPB.pg+d)), pg=document.querySelector('#cpb-pages .cpb-pgw[data-pg="'+i+'"]');if(!pg)return;
+  CPB.pg=i;CPB.verrou=Date.now();cpbPagerMaj();
+  var calme=document.documentElement.classList.contains('v2-calme')||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  pg.scrollIntoView({block:'start',behavior:calme?'auto':'smooth'});
+  if(i===0||i===CPB.nPg-1){var b=document.getElementById(i===0?'cpb-pgr-n':'cpb-pgr-p');if(b&&document.activeElement&&document.activeElement.disabled)try{b.focus({preventScroll:true})}catch(_){}}
+}
+/* La page la plus visible donne son numéro (après un clic sur ‹ ›, le défilement doux ne le fait pas clignoter). */
+function cpbSuivre(){
+  if(CPB.obs){CPB.obs.disconnect();CPB.obs=null}
+  if(!('IntersectionObserver' in window))return;
+  var host=document.getElementById('cpb-pages');if(!host)return;
+  var vis={};
+  CPB.obs=new IntersectionObserver(function(E){
+    E.forEach(function(e){vis[e.target.dataset.pg]=e.isIntersecting?e.intersectionRatio:0});
+    if(CPB.verrou&&Date.now()-CPB.verrou<800)return;
+    var best=-1,bv=0;Object.keys(vis).forEach(function(k){if(vis[k]>bv){bv=vis[k];best=+k}});
+    if(best>=0&&best!==CPB.pg){CPB.pg=best;cpbPagerMaj()}
+  },{threshold:[0,.15,.3,.5,.7,.85,1]});
+  host.querySelectorAll('.cpb-pgw').forEach(function(p){CPB.obs.observe(p)});
+}
+
+/* ─── Les pages A4 : chaque morceau du document est mesuré, puis posé page par page ───
+   Un morceau : un titre (« h », jamais seul en bas d'une page : il part avec le début de ce qui le suit), un bloc (« b »,
+   d'un seul tenant) ou un tableau (« tab », coupé entre deux lignes : ses en-têtes reviennent, « suite » sur la page
+   d'après, jamais moins de deux lignes en bas d'une page ni une seule en haut de la suivante, le total avec la dernière). */
+function cpbPiedHTML(i,n){
+  return '<footer class="cpb-pg-p"><span>Établi avec Minotor Trading à partir des montants déclarés par le trader.</span><span>minotortrading.com · page '+i+' sur '+n+'</span></footer>';
+}
+function cpbPieceHTML(p,mt,part){
+  var st=' style="margin-top:'+(mt||0)+'px"';
+  if(p.t!=='tab')return '<div class="cpb-pc'+(p.t==='h'?' cpb-pc-h':'')+(p.cls?' '+p.cls:'')+'"'+st+'>'+p.h+'</div>';
+  var de=part?part.de:0, a=part?part.a:p.rows.length, fin=part?part.fin:true, suite=!!(part&&part.de>0&&p.titre);
+  return '<div class="cpb-pc cpb-pc-t"'+st+'>'+(suite?'<div class="cpb-suite">'+esc(p.titre)+' · suite</div>':'')
+    +'<table class="cpb-tb'+(p.cls?' '+p.cls:'')+'">'+(p.th?'<thead>'+p.th+'</thead>':'')+'<tbody>'+p.rows.slice(de,a).join('')+'</tbody>'
+    +(fin&&p.tf?'<tfoot>'+p.tf+'</tfoot>':'')+'</table></div>';
+}
+function cpbMesurer(P){
+  var m=document.createElement('div');m.className='cpb-mesure';m.setAttribute('aria-hidden','true');m.setAttribute('data-lx','non');m.setAttribute('data-casse','non');
+  m.innerHTML='<section class="cpb-pg cpb-doc"><div class="cpb-pg-c"></div>'+cpbPiedHTML(1,1)+'</section>'
+    +'<section class="cpb-pg cpb-doc libre"><div class="cpb-pg-c">'+P.map(function(p){return cpbPieceHTML(p,0)}).join('')+'<div class="cpb-suite">Suite</div></div></section>';
+  document.body.appendChild(m);
+  var cap=m.querySelector('.cpb-pg:not(.libre) .cpb-pg-c').clientHeight, E=m.querySelectorAll('.cpb-pg.libre .cpb-pc');
+  P.forEach(function(p,i){
+    var e=E[i];p.H=e.offsetHeight;
+    if(p.t==='tab'){var tb=e.querySelector('table');p.hT=tb.tHead?tb.tHead.offsetHeight:0;p.hF=tb.tFoot?tb.tFoot.offsetHeight:0;
+      p.hR=[].map.call(tb.tBodies[0].rows,function(r){return r.offsetHeight})}
+  });
+  var hS=m.querySelector('.cpb-pg.libre .cpb-pg-c>.cpb-suite').offsetHeight;
+  m.remove();
+  return {cap:cap,hS:hS};
+}
+function cpbPaginer(host,o){
+  var D=cpbDonnees(), P=cpbPieces(D), M=cpbMesurer(P), cap=M.cap-6, hS=M.hS;
+  var somme=function(L,a,b){var s=0;for(var i=a;i<b;i++)s+=L[i];return s};
+  var pages=[[]], used=0;
+  var vide=function(){return !pages[pages.length-1].length};
+  var neuve=function(){pages.push([]);used=0};
+  var poser=function(p,h,part){var mt=vide()?0:p.mt;pages[pages.length-1].push(cpbPieceHTML(p,mt,part));used+=mt+h};
+  // la place que demande le début de ce qui suit un titre
+  var debut=function(q){if(!q)return 0;if(q.t!=='tab')return q.mt+q.H;var n=Math.min(2,q.hR.length);return q.mt+q.hT+somme(q.hR,0,n)+(q.hR.length<=2?q.hF:0)+2};
+  for(var i=0;i<P.length;i++){
+    var p=P[i];
+    if(p.t==='h'){if(!vide()&&used+p.mt+p.H+debut(P[i+1])>cap)neuve();poser(p,p.H);continue}
+    if(p.t!=='tab'||!p.hR.length){if(!vide()&&used+p.mt+p.H>cap)neuve();poser(p,p.H);continue}
+    var n=p.hR.length, k=0;
+    while(k<n){
+      var mt=vide()?0:p.mt, suite=k>0&&p.titre?hS:0, dispo=cap-used-mt-p.hT-suite-2, s=0, j=k;
+      while(j<n){var h=p.hR[j]+(j===n-1?p.hF:0);if(s+h>dispo)break;s+=p.hR[j];j++}
+      if(!vide()&&(j===k||(j-k<2&&n-k>1))){neuve();continue}
+      if(j===k)j=k+1;
+      if(j<n&&n-j===1&&j-k>2)j--;
+      var fin=j===n;
+      poser(p,p.hT+suite+somme(p.hR,k,j)+(fin?p.hF:0)+2,{de:k,a:j,fin:fin});
+      k=j;if(k<n)neuve();
+    }
+  }
+  if(pages.length>1&&vide())pages.pop();
+  // Dans l'aperçu, chaque page est réduite à la largeur de la colonne par une mise à l'échelle (transform), dans une
+  // enveloppe à sa taille réduite : la page garde exactement la mise en page mesurée (un zoom la recomposerait).
+  var N=pages.length, env=!!(o&&o.apercu);
+  host.innerHTML=pages.map(function(pg,ix){
+    var h='<section class="cpb-pg cpb-doc" data-pg="'+ix+'" aria-label="Page '+(ix+1)+' sur '+N+'"><div class="cpb-pg-c">'+pg.join('')+'</div>'+cpbPiedHTML(ix+1,N)+'</section>';
+    return env?'<div class="cpb-pgw" data-pg="'+ix+'">'+h+'</div>':h}).join('');
+  return N;
+}
+/* Le document entier (toutes ses pages), pour qui le veut d'un bloc. */
+function cpbDocHTML(){var t=document.createElement('div');cpbPaginer(t);return t.innerHTML}
+
+/* ─── Le contenu du document, en morceaux ─── */
+function cpbBarre(x,w,h,base,r){
+  // une barre pleine posée sur la ligne de base, seulement les coins du haut arrondis
+  if(h<=0)return '';r=Math.min(r,w/2,h);
+  return 'M'+x.toFixed(1)+' '+base+'V'+(base-h+r).toFixed(1)+'Q'+x.toFixed(1)+' '+(base-h).toFixed(1)+' '+(x+r).toFixed(1)+' '+(base-h).toFixed(1)
+    +'H'+(x+w-r).toFixed(1)+'Q'+(x+w).toFixed(1)+' '+(base-h).toFixed(1)+' '+(x+w).toFixed(1)+' '+(base-h+r).toFixed(1)+'V'+base+'Z';
+}
+function cpbGrapheHTML(M){
+  var mx=Math.max(1,...M.map(function(m){return Math.max(m.p,m.d)})), W=690, H=110, n=M.length, pas=W/n;
+  var bw=Math.max(2,Math.min(16,pas*.32)), eti=n<=14?1:Math.ceil(n/12), pIn='', pOut='', t='';
+  M.forEach(function(m,i){
+    var x=(i+.5)*pas, hp=m.p>0?Math.max(1.5,m.p/mx*H):0, hd=m.d>0?Math.max(1.5,m.d/mx*H):0;
+    pIn+=cpbBarre(x-bw-1,bw,hp,H,2.5);pOut+=cpbBarre(x+1,bw,hd,H,2.5);
+    if(i%eti===0)t+='<text x="'+x.toFixed(1)+'" y="'+(H+14)+'" text-anchor="middle">'+esc(cpMoisCourt(m.k))+'</text>';
+  });
+  return '<figure class="cpb-gf"><svg viewBox="0 -4 '+W+' '+(H+20)+'" role="img" aria-label="Payouts reçus et dépenses, mois par mois">'
+    +'<line x1="0" x2="'+W+'" y1="'+H+'" y2="'+H+'" class="axe"/><path d="'+pIn+'" class="in"/><path d="'+pOut+'" class="out"/>'+t+'</svg>'
+    +'<figcaption><span><i class="in"></i>Payouts reçus</span><span><i class="out"></i>Dépenses</span></figcaption></figure>';
+}
+function cpbLogo(nom){
+  var l=typeof fLogo==='function'?String(fLogo(nom||'','sm')||''):'';
+  return (l||'<span class="jd-flogo vide"></span>').replace(' loading="lazy"','');
+}
+function cpbPieces(D){
+  var S=D.S||{payout:0,spent:0,net:0,achats:0,val:0,paid:0,liste:[]}, B=D.B, P=[];
   var mail=(typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'';
-  var logo='<svg class="cpb-logo" viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg>';
-  var kpi=function(cls,lab,usd,sous){return '<div class="cpb-k '+cls+'"><span>'+lab+'</span><b>'+cpbUsd(usd)+'</b><em>≈ '+cpbEur(usd)+'</em>'+(sous?'<small>'+sous+'</small>':'')+'</div>'};
-  var h='<article class="cpb-doc">'
-    +'<header class="cpb-tete">'+logo+'<div class="cpb-marque"><b>MINOTOR</b><span>'+'TRADING'.split('').map(function(c){return '<i>'+c+'</i>'}).join('')+'</span></div>'
-      +'<div class="cpb-tete-d"><span>Bilan de trading · prop firms</span><b>'+esc(B.lib)+'</b><em>Du '+cpbDateLongue(B.de)+' au '+cpbDateLongue(B.a)+'</em></div></header>'
-    +'<div class="cpb-id"><div><span>Établi pour</span><b>'+esc(CPB.nom||'—')+'</b>'+(mail?'<em>'+esc(mail)+'</em>':'')+'</div>'
-      +'<div><span>Établi le</span><b>'+cpbDateLongue(todayISO())+'</b><em>Montants en dollars US · équivalent en euros au taux de 1 € = '+String(CPB.taux).replace('.',',')+' $</em></div></div>'
-    +'<section class="cpb-s"><h3>Synthèse</h3><div class="cpb-kpis">'
-      +kpi('in','Payouts reçus',S.payout,cpPlur(D.pay.length,'versement'))
-      +kpi('out','Dépenses',S.spent,cpPlur(D.exp.length,'opération'))
-      +kpi('net '+(S.net>=0?'pos':'neg'),'Résultat net',S.net,S.spent>0?'Rapport payouts / dépenses : '+cpNb(S.payout/S.spent,2):'')
-    +'</div>'
-    +'<table class="cpb-t mini"><tbody>'
-      +'<tr><td>Montant demandé aux prop firms (avant profit split et frais)</td><td class="n">'+(D.approx?'≈ ':'')+cpbUsd(D.brut)+'</td></tr>'
-      +'<tr><td>Part conservée par les prop firms et frais de retrait</td><td class="n">'+(D.approx?'≈ ':'')+cpbUsd(Math.max(0,D.brut-S.payout))+'</td></tr>'
-      +'<tr><td>Comptes d\'évaluation achetés · validés · ayant versé un payout</td><td class="n">'+S.achats+' · '+S.val+' · '+S.paid+'</td></tr>'
-    +'</tbody></table>'
-    +(D.approx?'<p class="cpb-note">≈ : le montant demandé n\'a pas été saisi pour tous les payouts ; il est estimé d\'après le profit split de la formule.</p>':'')
-    +'</section>';
+  var der=function(){return P.length?P[P.length-1].t:''};
+  var titre=function(t,sous){P.push({t:'h',mt:26,h:'<h5 class="cpb-h">'+t+(sous?'<small>'+sous+'</small>':'')+'</h5>'})};
+  var bloc=function(h,cls,mt){P.push({t:'b',mt:mt==null?(der()==='h'?10:12):mt,h:h,cls:cls||''})};
+  var tab=function(cls,th,rows,tf,nom){P.push({t:'tab',mt:der()==='h'?10:12,cls:cls,th:th,rows:rows,tf:tf||'',titre:nom||''})};
+  var n=function(v){return '<td class="n">'+v+'</td>'};
+  var ton=function(v){return v>0?' p':v<0?' r':''};
+  // L'en-tête : l'icône de l'app, la marque, la période ; puis pour qui, quand, en quelle devise.
+  P.push({t:'b',mt:0,cls:'cpb-pc-tete',h:'<header class="cpb-dt"><span class="cpb-dt-ic"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#jd-seal"/></svg></span>'
+    +'<div class="cpb-marque"><b>MINOTOR</b><span><i></i>'+'TRADING'.split('').map(function(c){return '<em>'+c+'</em>'}).join('')+'<i></i></span></div>'
+    +'<div class="cpb-dt-d"><small>Bilan de trading · prop firms</small><b>'+esc(B.lib)+'</b><em>Du '+cpbDateLongue(B.de)+' au '+cpbDateLongue(B.a)+'</em></div></header>'
+    +'<div class="cpb-did"><div><small>Établi pour</small><b>'+esc(CPB.nom||'—')+'</b>'+(mail?'<em>'+esc(mail)+'</em>':'')+'</div>'
+    +'<div><small>Établi le</small><b>'+cpbDateLongue(todayISO())+'</b></div>'
+    +'<div><small>Devise</small><b>Dollars US · 1 € = '+String(CPB.taux).replace('.',',')+' $</b></div></div>'});
+  // La synthèse
+  titre('Synthèse');
+  bloc('<div class="cpb-syn"><div class="net"><small>Résultat net</small><b class="cpb-net'+ton(S.net)+'">'+(S.net>0?'+':'')+cpbUsd(S.net)+'</b><em>≈ '+cpbEur(S.net)+'</em></div>'
+    +'<div><small>Payouts reçus</small><b class="cpb-in'+(S.payout>0?' p':'')+'">'+cpbUsd(S.payout)+'</b><em>'+cpPlur(D.pay.length,'versement')+' · ≈ '+cpbEur(S.payout)+'</em></div>'
+    +'<div><small>Dépenses</small><b class="cpb-out'+(S.spent>0?' r':'')+'">'+cpbUsd(S.spent)+'</b><em>'+cpPlur(D.exp.length,'opération')+' · ≈ '+cpbEur(S.spent)+'</em></div></div>'
+    +(S.spent>0?'<div class="cpb-roi"><span>Pour 1 $ dépensé</span><i style="--p:'+Math.min(100,S.payout/S.spent*100).toFixed(1)+'%"></i><b>'+cpbNb(S.payout/S.spent)+' $ reçus</b></div>':''));
+  tab('mini','',[
+    '<tr><td>Montant demandé aux prop firms (avant profit split et frais)</td>'+n((D.approx?'≈ ':'')+cpbUsd(D.brut))+'</tr>',
+    '<tr><td>Part conservée par les prop firms et frais de retrait</td>'+n((D.approx?'≈ ':'')+cpbUsd(Math.max(0,D.brut-S.payout)))+'</tr>',
+    '<tr><td>Comptes d’évaluation achetés · validés · ayant versé un payout</td>'+n(S.achats+' · '+S.val+' · '+S.paid)+'</tr>'],'','Synthèse');
+  if(D.approx)bloc('<p class="cpb-nt">≈ : le montant demandé n’a pas été saisi pour tous les payouts ; il est estimé d’après le profit split de la formule.</p>','',6);
+  // Mois par mois
   if(CPB.sec.mois&&D.mois.length){
-    var mx=Math.max(1,...D.mois.map(function(m){return Math.max(m.p,m.d)}));
-    var W=640,Hh=120,bw=Math.min(18,(W/D.mois.length)*0.3);
-    var bars=D.mois.map(function(m,i){
-      var x=(i+0.5)*W/D.mois.length;
-      return '<rect x="'+(x-bw-1).toFixed(1)+'" y="'+(Hh-m.p/mx*Hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(m.p/mx*Hh).toFixed(1)+'" rx="2" class="in"/>'
-        +'<rect x="'+(x+1).toFixed(1)+'" y="'+(Hh-m.d/mx*Hh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(m.d/mx*Hh).toFixed(1)+'" rx="2" class="out"/>'
-        +'<text x="'+x.toFixed(1)+'" y="'+(Hh+14)+'" text-anchor="middle">'+esc(cpMoisCourt(m.k))+'</text>';
-    }).join('');
-    h+='<section class="cpb-s"><h3>Mois par mois</h3>'
-      +(D.mois.length>1?'<figure class="cpb-graphe"><svg viewBox="0 -6 '+W+' '+(Hh+24)+'" role="img" aria-label="Payouts et dépenses par mois"><line x1="0" x2="'+W+'" y1="'+Hh+'" y2="'+Hh+'" class="axe"/>'+bars+'</svg>'
-        +'<figcaption><i class="in"></i>Payouts reçus<i class="out"></i>Dépenses</figcaption></figure>':'')
-      +'<table class="cpb-t"><thead><tr><th>Mois</th><th class="n">Payouts</th><th class="n">Dépenses</th><th class="n">Net</th><th class="n">Net cumulé</th><th class="n">Net en €</th></tr></thead><tbody>'
-      +D.mois.map(function(m){return '<tr><td>'+esc(monthLabel(m.k))+'</td><td class="n">'+(m.p?cpbUsd(m.p):'—')+'</td><td class="n">'+(m.d?cpbUsd(m.d):'—')+'</td><td class="n '+(m.net<0?'neg':'')+'">'+cpbUsd(m.net)+'</td><td class="n">'+cpbUsd(m.cum)+'</td><td class="n">'+cpbEur(m.net)+'</td></tr>'}).join('')
-      +'</tbody><tfoot><tr><td>Total</td><td class="n">'+cpbUsd(S.payout)+'</td><td class="n">'+cpbUsd(S.spent)+'</td><td class="n">'+cpbUsd(S.net)+'</td><td></td><td class="n">'+cpbEur(S.net)+'</td></tr></tfoot></table></section>';
+    titre('Mois par mois');
+    if(D.mois.length>1)bloc(cpbGrapheHTML(D.mois));
+    tab('','<tr><th>Mois</th><th class="n">Payouts</th><th class="n">Dépenses</th><th class="n">Net</th><th class="n">Net cumulé</th><th class="n">Net en €</th></tr>',
+      D.mois.map(function(m){return '<tr><td>'+esc(monthLabel(m.k))+'</td>'+n(m.p?cpbUsd(m.p):'—')+n(m.d?cpbUsd(m.d):'—')
+        +'<td class="n'+(m.net<0?' r':'')+'">'+cpbUsd(m.net)+'</td>'+n(cpbUsd(m.cum))+n(cpbEur(m.net))+'</tr>'}),
+      '<tr><td>Total</td>'+n(cpbUsd(S.payout))+n(cpbUsd(S.spent))+'<td class="n'+(S.net<0?' r':'')+'">'+cpbUsd(S.net)+'</td><td></td>'+n(cpbEur(S.net))+'</tr>','Mois par mois');
   }
+  // Par prop firm
   if(CPB.sec.firmes&&S.liste.length){
-    h+='<section class="cpb-s"><h3>Par prop firm</h3><table class="cpb-t"><thead><tr><th>Prop firm</th><th class="n">Comptes</th><th class="n">Dépenses</th><th class="n">Payouts</th><th class="n">Net</th><th class="n">Net en €</th></tr></thead><tbody>'
-      +S.liste.map(function(f){var n=f.payout-f.spent;return '<tr><td><span class="cpb-f">'+(fLogo(f.nom||'')||'')+esc(f.nom||'Sans prop firm')+'</span></td><td class="n">'+f.achats+'</td><td class="n">'+cpbUsd(f.spent)+'</td><td class="n">'+cpbUsd(f.payout)+'</td><td class="n '+(n<0?'neg':'')+'">'+cpbUsd(n)+'</td><td class="n">'+cpbEur(n)+'</td></tr>'}).join('')
-      +'</tbody></table></section>';
+    titre('Par prop firm');
+    tab('','<tr><th>Prop firm</th><th class="n">Comptes</th><th class="n">Dépenses</th><th class="n">Payouts</th><th class="n">Net</th><th class="n">Net en €</th></tr>',
+      S.liste.map(function(f){var v=f.payout-f.spent;
+        return '<tr><td><span class="cpb-f">'+cpbLogo(f.nom)+'<span>'+esc(f.nom||'Sans prop firm')+'</span></span></td>'+n(f.achats)+n(cpbUsd(f.spent))+n(cpbUsd(f.payout))
+          +'<td class="n'+ton(v)+'">'+(v>0?'+':'')+cpbUsd(v)+'</td>'+n(cpbEur(v))+'</tr>'}),
+      '<tr><td>Total</td>'+n(S.achats)+n(cpbUsd(S.spent))+n(cpbUsd(S.payout))+'<td class="n">'+(S.net>0?'+':'')+cpbUsd(S.net)+'</td>'+n(cpbEur(S.net))+'</tr>','Par prop firm');
   }
+  // Dépenses par nature
   var natK=Object.keys(D.nat);
   if(CPB.sec.nature&&natK.length){
-    h+='<section class="cpb-s"><h3>Dépenses par nature</h3><table class="cpb-t"><thead><tr><th>Nature</th><th class="n">Opérations</th><th class="n">Montant</th><th class="n">En €</th><th class="n">Part</th></tr></thead><tbody>'
-      +natK.sort(function(x,y){return D.nat[y].m-D.nat[x].m}).map(function(k){var v=D.nat[k];return '<tr><td>'+esc(k)+'</td><td class="n">'+v.n+'</td><td class="n">'+cpbUsd(v.m)+'</td><td class="n">'+cpbEur(v.m)+'</td><td class="n"><span class="cpb-part"><i style="width:'+(S.spent?v.m/S.spent*100:0).toFixed(1)+'%"></i></span>'+(S.spent?Math.round(v.m/S.spent*100):0)+' %</td></tr>'}).join('')
-      +'</tbody></table></section>';
+    titre('Dépenses par nature');
+    tab('nat','<tr><th>Nature</th><th class="n">Opérations</th><th class="n">Montant</th><th class="n">En €</th><th>Part</th></tr>',
+      natK.sort(function(x,y){return D.nat[y].m-D.nat[x].m}).map(function(k){var v=D.nat[k], pc=S.spent?v.m/S.spent*100:0;
+        return '<tr><td>'+esc(k)+'</td>'+n(v.n)+n(cpbUsd(v.m))+n(cpbEur(v.m))+'<td class="cpb-part"><i style="--p:'+pc.toFixed(1)+'%"></i>'+Math.round(pc)+' %</td></tr>'}),'','Dépenses par nature');
   }
+  // Le détail des dépenses
   if(CPB.sec.dep){
-    h+='<section class="cpb-s cpb-saut"><h3>Détail des dépenses <small>'+cpPlur(D.exp.length,'ligne')+'</small></h3>'+(D.exp.length?'<table class="cpb-t det"><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Libellé</th><th class="n">Montant</th><th class="n">En €</th></tr></thead><tbody>'
-      +D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(r.account||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td><td class="n">'+cpbUsd(r.price)+'</td><td class="n">'+cpbEur(r.price)+'</td></tr>'}).join('')
-      +'</tbody><tfoot><tr><td colspan="4">Total des dépenses</td><td class="n">'+cpbUsd(S.spent)+'</td><td class="n">'+cpbEur(S.spent)+'</td></tr></tfoot></table>':'<p class="cpb-vide">Aucune dépense sur la période.</p>')+'</section>';
+    titre('Détail des dépenses',cpPlur(D.exp.length,'ligne'));
+    if(D.exp.length)tab('det dep','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th>Libellé</th><th class="n">Montant</th><th class="n">En €</th></tr>',
+      D.exp.map(function(r){return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(cpbCompte(r.account)||'—')+'</td><td>'+esc(r.comment||cpbNature(r))+'</td>'
+        +n(cpbUsd(r.price))+n(cpbEur(r.price))+'</tr>'}),
+      '<tr><td colspan="4">Total des dépenses</td>'+n(cpbUsd(S.spent))+n(cpbEur(S.spent))+'</tr>','Détail des dépenses');
+    else bloc('<p class="cpb-vide">Aucune dépense sur la période.</p>');
   }
+  // Le détail des payouts
   if(CPB.sec.pay){
-    h+='<section class="cpb-s"><h3>Détail des payouts <small>'+cpPlur(D.pay.length,'ligne')+'</small></h3>'+(D.pay.length?'<table class="cpb-t det"><thead><tr><th>Date</th><th>Prop firm</th><th>Compte</th><th class="n">Demandé</th><th class="n">Frais et part firme</th><th class="n">Reçu</th><th class="n">Reçu en €</th></tr></thead><tbody>'
-      +D.pay.map(function(r){var b=Number(r.brut)||0,n=Number(r.amount)||0;return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(r.account||'—')+'</td><td class="n">'+(b?cpbUsd(b):'—')+'</td><td class="n">'+(b?cpbUsd(b-n):'—')+'</td><td class="n">'+cpbUsd(n)+'</td><td class="n">'+cpbEur(n)+'</td></tr>'}).join('')
-      +'</tbody><tfoot><tr><td colspan="5">Total reçu</td><td class="n">'+cpbUsd(S.payout)+'</td><td class="n">'+cpbEur(S.payout)+'</td></tr></tfoot></table>':'<p class="cpb-vide">Aucun payout sur la période.</p>')+'</section>';
+    titre('Détail des payouts',cpPlur(D.pay.length,'ligne'));
+    if(D.pay.length)tab('det pay','<tr><th>Date</th><th>Prop firm</th><th>Compte</th><th class="n">Demandé</th><th class="n">Frais et part firme</th><th class="n">Reçu</th><th class="n">Reçu en €</th></tr>',
+      D.pay.map(function(r){var b=Number(r.brut)||0, v=Number(r.amount)||0, c=cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):'');
+        return '<tr><td>'+cpbDateCourte(r.date)+'</td><td>'+esc(r.propfirm||'—')+'</td><td>'+esc(c||'—')+'</td>'+n(b?cpbUsd(b):'—')+n(b?cpbUsd(b-v):'—')+n(cpbUsd(v))+n(cpbEur(v))+'</tr>'}),
+      '<tr><td colspan="5">Total reçu</td>'+n(cpbUsd(S.payout))+n(cpbEur(S.payout))+'</tr>','Détail des payouts');
+    else bloc('<p class="cpb-vide">Aucun payout sur la période.</p>');
   }
+  // Les justificatifs du coffre-fort
   if(CPB.sec.docs){
-    h+='<section class="cpb-s"><h3>Justificatifs <small>coffre-fort</small></h3>'+(D.docs.length?'<table class="cpb-t det"><thead><tr><th>Date</th><th>Document</th><th>Prop firm</th><th>Nature</th><th class="n">Montant</th></tr></thead><tbody>'
-      +D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(v.propfirm||'—')+'</td><td>'+(v.doc==='facture'?'Facture d\'achat':'Preuve de payout')+'</td><td class="n">'+(Number(v.amount)>0?cpbUsd(v.amount):'—')+'</td></tr>'}).join('')
-      +'</tbody></table><p class="cpb-note">Les fichiers sont conservés sur l\'appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>':'<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>')+'</section>';
+    titre('Justificatifs','coffre-fort');
+    if(D.docs.length){
+      tab('det docs','<tr><th>Date</th><th>Document</th><th>Prop firm</th><th>Nature</th><th class="n">Montant</th></tr>',
+        D.docs.map(function(v){return '<tr><td>'+cpbDateCourte(v.date)+'</td><td>'+esc(v.name||'—')+'</td><td>'+esc(v.propfirm||'—')+'</td><td>'+(v.doc==='facture'?'Facture d’achat':'Preuve de payout')+'</td>'
+          +n(Number(v.amount)>0?cpbUsd(v.amount):'—')+'</tr>'}),'','Justificatifs');
+      bloc('<p class="cpb-nt">Les fichiers sont conservés sur l’appareil du trader (coffre-fort Minotor) et peuvent être fournis sur demande.</p>','',6);
+    }else bloc('<p class="cpb-vide">Aucun justificatif enregistré sur la période.</p>');
   }
-  if(String(CPB.note||'').trim())h+='<section class="cpb-s"><h3>Note</h3><p class="cpb-texte">'+esc(CPB.note).replace(/\n/g,'<br>')+'</p></section>';
-  h+='<footer class="cpb-pied"><span>Document établi avec Minotor Trading à partir des montants déclarés par le trader.</span><span>minotortrading.com</span></footer></article>';
-  return h;
+  // La note
+  var note=String(CPB.note||'').trim();
+  if(note){titre('Note');note.split(/\n+/).forEach(function(l,i){bloc('<p class="cpb-texte">'+esc(l)+'</p>','',i?6:10)})}
+  return P;
 }
 
-/* Le PDF : l'impression du navigateur, sur le seul document. */
-function cpbImprimer(){
+/* Le PDF : l'impression du navigateur, sur les seules pages du document (composées à nouveau, les polices arrivées). */
+function cpbImpressionPreparer(){
   var vieux=document.getElementById('cpb-print');if(vieux)vieux.remove();
-  var d=document.createElement('div');d.id='cpb-print';d.setAttribute('data-casse','non');d.innerHTML=cpbDocHTML();
+  var d=document.createElement('div');d.id='cpb-print';d.setAttribute('data-casse','non');d.setAttribute('data-lx','non');
   document.body.appendChild(d);
+  var n=cpbPaginer(d);
+  document.documentElement.classList.add('cpb-imprime');
+  return n;
+}
+function cpbImpressionFin(){document.documentElement.classList.remove('cpb-imprime');var x=document.getElementById('cpb-print');if(x)x.remove()}
+function cpbImprimer(){
+  cpbImpressionPreparer();
   var titre=document.title;
   document.title='Bilan Minotor — '+cpbBornes().lib+(CPB.nom?' — '+CPB.nom:'');
-  document.documentElement.classList.add('cpb-imprime');
-  var fin=function(){document.documentElement.classList.remove('cpb-imprime');document.title=titre;var x=document.getElementById('cpb-print');if(x)x.remove();window.removeEventListener('afterprint',fin)};
+  var fin=function(){cpbImpressionFin();document.title=titre;window.removeEventListener('afterprint',fin)};
   window.addEventListener('afterprint',fin);
   setTimeout(function(){try{window.print()}catch(_){}setTimeout(function(){if(document.documentElement.classList.contains('cpb-imprime')&&!matchMedia('print').matches)fin()},1500)},60);
 }
@@ -59280,8 +60151,8 @@ function cpbCsv(){
   var D=cpbDonnees(), c=function(v){v=String(v==null?'':v);return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var n=function(v){return (Number(v)||0).toFixed(2).replace('.',',')}, eu=function(v){return ((Number(v)||0)/(CPB.taux||1.13345)).toFixed(2).replace('.',',')};
   var L=[['Type','Date','Prop firm','Compte','Libellé','Demandé ($)','Montant ($)','Montant (€)']];
-  D.exp.forEach(function(r){L.push(['Dépense',r.date,r.propfirm,r.account,r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
-  D.pay.forEach(function(r){L.push(['Payout',r.date,r.propfirm,r.account,r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
+  D.exp.forEach(function(r){L.push(['Dépense',r.date,r.propfirm,cpbCompte(r.account),r.comment||cpbNature(r),'',n(-(Number(r.price)||0)),eu(-(Number(r.price)||0))])});
+  D.pay.forEach(function(r){L.push(['Payout',r.date,r.propfirm,cpbCompte(r.account)||(Array.isArray(r.comptes)?r.comptes.join(', '):''),r.comment,Number(r.brut)>0?n(r.brut):'',n(r.amount),eu(r.amount)])});
   L.sort(function(x,y){return x===L[0]?-1:y===L[0]?1:String(x[1]).localeCompare(String(y[1]))});
   var txt='﻿'+L.map(function(l){return l.map(c).join(';')}).join('\r\n');
   var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));

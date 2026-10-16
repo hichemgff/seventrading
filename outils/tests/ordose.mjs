@@ -8,7 +8,7 @@ await p.route(/flag-icons/,r=>r.continue());
 await empireGros(p);
 await p.evaluate(()=>{window.fbFns=null;currentUser={uid:'moi',email:'eyniss.bouzned@gmail.com'}});
 const etats=[['accueil',"switchView('home')"],['tableau de bord',"switchView('dashboard')"],['objectifs',"switchView('goals')"],['dictionnaire',"switchView('dico')"],
-  ['compta',"switchView('compta-global')"],['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
+  ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
   ['discipline',"switchView('risk')"],['calendrier',"switchView('calendar')"],['empire',"switchView('empire')"],['macro',"switchView('macro')"],
   ['comparateur',"switchView('comparateur');cpfAller('liste')"],['guides',"switchView('comparateur');cpfAller('guides')"],
   ['guide',"switchView('comparateur');cpfAller('guide','apex')"],['fiche compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]];
@@ -16,7 +16,7 @@ const etats=[['accueil',"switchView('home')"],['tableau de bord',"switchView('da
 etats.push(['accueil objectifs',OBJECTIFS_JS+";switchView('home');"+OBJECTIFS_VOIR_JS]);
 let total=0;
 for(const [nom,js] of etats){
-  await p.evaluate(()=>{try{closeModal()}catch(e){}});
+  await p.evaluate(()=>{try{closeModal()}catch(e){};try{cpjFermer(true)}catch(e){}});
   await p.evaluate(js); await p.waitForTimeout(1600);
   await p.evaluate(()=>{document.querySelectorAll('.cpx-rv').forEach(e=>e.classList.add('vu'))});
   const r=await p.evaluate(()=>{

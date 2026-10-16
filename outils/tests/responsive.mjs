@@ -15,7 +15,7 @@ const ferme=()=>p.evaluate(()=>{
   try{closeModal()}catch(e){}
   try{if(typeof cpf!=='undefined'){cpf.modal=false;cpf.fiche='';cpf.aff=false}}catch(e){}
   try{if(typeof mtFermer==='function'&&document.getElementById('mt'))mtFermer()}catch(e){}
-  ['cpbFermer','cpaFermer','dscCfgFermer','objCfgFermer'].forEach(f=>{try{if(typeof window[f]==='function')window[f](true)}catch(e){}});
+  ['cpbFermer','cpaFermer','cpjFermer','dscCfgFermer','objCfgFermer'].forEach(f=>{try{if(typeof window[f]==='function')window[f](true)}catch(e){}});
   document.querySelectorAll('#cpb,#dsc-cfg,#obj-cfg').forEach(e=>e.remove());
   document.querySelectorAll('#cpf-portail,.cpa-ov,.jda-ov').forEach(e=>{if(e.id==='cpf-portail')e.innerHTML='';else e.remove()});
   document.documentElement.classList.remove('cpf-bloque');
@@ -41,6 +41,7 @@ etats.push(['guides',"switchView('comparateur');cpfOnglet('eval');cpfAller('guid
 etats.push(['centre ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"]);
 etats.push(['centre payout',"switchView('compta-global');cpaOuvrir('saisie','payout','payout')"]);
 etats.push(['bilan',"switchView('compta-global');cpbOuvrir()"]);
+etats.push(['compta journal',"switchView('compta-global');cpVue('j')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"]);
 etats.push(['discipline config',"switchView('risk');dscCfgOuvrir()"]);
 etats.push(['objectifs config',"switchView('goals');objCfgOuvrir({})"]);
 etats.push(['mode trading',"mtOuvrir()"]);
