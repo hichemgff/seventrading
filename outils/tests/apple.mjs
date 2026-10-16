@@ -72,7 +72,7 @@ for(const [nom,js] of etats){
       return {t:ton(r,g,b),a,r,g,b}});
     const prem=t=>coul(t)[0];
     const exclu='#boot-overlay,#login-overlay,#md,.mapx-scene,#view-before30,#cpb-print,.cpb-doc,.jd-cal,.jd-av,.cm-av,.sf-av,.adm2-av,.pf-av,.v2-av,img,.jd-flogo,'
-      +(premiere?'':'.v2-tick,')+'.a2-ce,#vc-ov,.vt-cf,.vt-cf2,.tradingview-widget-container,canvas,.tv-lightweight-charts,.cpt-md,.acc-boss,.jdk,.v2-aide,#jd-seal,.hud-logo,.au-mot,.hud-subtitle';
+      +(premiere?'':'.v2-tick,')+'.a2-ce,#vc-ov,.vt-cf,.vt-cf2,.tradingview-widget-container,canvas,.tv-lightweight-charts,.cpt-md,.acc-boss,.jdk,.v2-aide,#jd-seal,.hud-logo,.au-mot,.hud-subtitle,.vdo-lg,.vdo iframe';
     // les interrupteurs d'iOS (verts quand ils sont activés), la pastille rouge de la cloche (le badge d'Apple, choix de l'utilisateur)
     // et la coche verte d'une règle tenue (le rond plein des Rappels : la Discipline, les conditions d'un payout remplies)
     // et la capsule teintée de rouge d'Apple pour détruire (supprimer, cramer)

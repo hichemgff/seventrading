@@ -23931,6 +23931,59 @@ html:not(.v2) #modal-days>.sj-ajout{display:none!important}
 /* ── mouvement réduit : rien ne bouge ── */
 html.v2-calme :is(.sj-ov,.sj-ov .sj,.sj-ov *){transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){:is(.sj-ov,.sj-ov .sj,.sj-ov *){transition:none!important;animation:none!important}}
+/* ══ La vidéo d'une séance, lue sur le site (outils/comptes/video.css) ══
+   L'affiche : l'image de la vidéo, un voile uni, le bouton de lecture de verre (le blanc du symbole, jamais une couleur),
+   la marque de la plateforme dans une capsule de verre (son logo garde sa couleur) ; puis le lecteur, au même cadre. */
+.vdo-z{margin-top:12px}
+.vdo-z:empty{display:none}
+.vdo{position:relative;width:100%;max-width:980px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;isolation:isolate}
+.vdo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+html.v2 .vdo .vdo-l{all:unset;box-sizing:border-box;position:absolute;inset:0;display:block;cursor:pointer;background:#1C1C1E;-webkit-tap-highlight-color:transparent}
+.vdo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ap-doux,cubic-bezier(.2,.8,.2,1))}
+.vdo-l:hover .vdo-img{transform:scale(1.025)}
+.vdo-voile{position:absolute;inset:0;background:rgba(0,0,0,.2);transition:background .25s}
+.vdo-l:hover .vdo-voile{background:rgba(0,0,0,.1)}
+.vdo-jouer{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;
+  background:rgba(28,28,30,.52);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.2);
+  transition:transform .3s var(--ap-ressort,cubic-bezier(.34,1.56,.64,1)),background .2s}
+.vdo-l:hover .vdo-jouer{transform:scale(1.07);background:rgba(44,44,46,.62)}
+.vdo-l:active .vdo-jouer{transform:scale(.95)}
+html.v2 .vdo .vdo-sf{width:26px;height:26px;margin-left:3px;display:block;color:#FFFFFF}
+.vdo-mq{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;border-radius:999px;
+  color:#FFFFFF;font-size:12.5px;font-weight:600;white-space:nowrap;
+  background:rgba(28,28,30,.55);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.vdo-mq b{font-weight:600}
+.vdo-mq em{font-style:normal;font-weight:500;color:rgba(235,235,245,.7)}
+.vdo-lg{width:20px;height:14px;flex:0 0 20px;display:block}
+.vdo-vimeo .vdo-lg,.vdo-twitch .vdo-lg{width:16px;height:16px;flex-basis:16px}
+.vdo:has(>.vdo-l:focus-visible){outline:2px solid rgba(255,255,255,.75);outline-offset:3px}
+.vdo-aide{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:rgba(235,235,245,.55)}
+/* mis de côté le temps d'un rendu (déplacé sans être rechargé) */
+.vdo.vdo-parque{position:fixed!important;left:-10000px!important;top:0!important;width:640px!important;height:360px!important}
+@media (max-width:560px){
+  .vdo{border-radius:12px}
+  .vdo-jouer{width:56px;height:56px;margin:-28px 0 0 -28px}
+  html.v2 .vdo .vdo-sf{width:23px;height:23px}
+  .vdo-mq{left:10px;bottom:10px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){.vdo-img,.vdo-jouer,.vdo-voile{transition:none}.vdo-l:hover .vdo-img{transform:none}}
+html.v2-calme .vdo-img,html.v2-calme .vdo-jouer,html.v2-calme .vdo-voile{transition:none}
+html.v2-calme .vdo-l:hover .vdo-img{transform:none}
+
+/* La séance dépliée : le champ prend toute la largeur quand il a sa vidéo (les horaires aussi, au-dessus) ; le lien qui
+   ouvrait la plateforme ailleurs se cache pour une vidéo qui se lit ici. */
+html.v2 #account-page-host #modal-days .cpd-sbt.k-vid.a-vdo{grid-column:span 12}
+html.v2 #account-page-host #modal-days .cpd-sb:has(>.k-vid.a-vdo)>.cpd-sbt.k-hor{grid-column:span 12}
+html.v2 #account-page-host #modal-days .k-vid .day-vid[hidden]{display:none!important}
+
+/* La feuille « Saisir ma séance » : la ligne du lien et son lecteur */
+.sj-vd{flex-direction:column;align-items:stretch;gap:8px;padding-top:12px;padding-bottom:12px}
+html.v2 .sj-ov .sj-vd input{display:block;width:100%;height:42px;box-sizing:border-box;margin:0;padding:0 12px;border:0!important;border-radius:12px!important;
+  background:rgba(118,118,128,.2)!important;color:#FFFFFF!important;font:400 15px/1 var(--ap-font,inherit)!important;box-shadow:none!important;outline:none}
+html.v2 .sj-ov .sj-vd input::placeholder{color:rgba(235,235,245,.36)}
+html.v2 .sj-ov .sj-vd input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.18)!important}
+.sj-vd .vdo-z{margin-top:4px}
+.sj-vd .vdo-aide{margin-top:0}
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
    Au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13 octobre
@@ -86478,10 +86531,14 @@ function cpdSeancesHabiller(){
         x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label','Noter '+x.textContent+' sur 10');x.setAttribute('aria-pressed',v===sc?'true':'false');
         x.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}});
     }
-    // la vidéo : le logo de la plateforme
+    // la vidéo : le logo de la plateforme ; un lien YouTube, Vimeo ou Twitch se lit ici, dans la séance (video.js : il ne
+    // sort plus du site) ; un autre lien reste un lien, qui l'ouvre ailleurs
     var vd=champ.vid;
-    if(vd){var a=vd.querySelector('.day-vid');if(a){var yt=cpdEstYT(a.getAttribute('href'));a.innerHTML=(yt?CPD_YT:cpdIco('play'))+'<span>'+cptE(a.textContent.replace(/^[^A-Za-zÀ-ÿ]+/,''))+'</span>';a.classList.add(yt?'yt':'au')}
-      var fi=vd.querySelector('.cpd-fi');if(fi&&cpdEstYT(d.video))fi.outerHTML='<span class="cpd-fi yt" aria-hidden="true">'+CPD_YT+'</span>'}
+    if(vd){var a=vd.querySelector('.day-vid');
+      if(a){var yt=cpdEstYT(a.getAttribute('href')), lit=typeof vdoInfo==='function'&&!!vdoInfo(a.getAttribute('href'));
+        a.innerHTML=(yt?CPD_YT:cpdIco('play'))+'<span>'+(lit?cptE(a.textContent.replace(/^[^A-Za-zÀ-ÿ]+/,'')):'Ouvrir le lien')+'</span>';a.classList.add(yt?'yt':'au')}
+      var fi=vd.querySelector('.cpd-fi');if(fi&&cpdEstYT(d.video))fi.outerHTML='<span class="cpd-fi yt" aria-hidden="true">'+CPD_YT+'</span>';
+      if(typeof vdoChamp==='function')vdoChamp(vd,i,d.video)}
     if(champ.cap)champ.cap.classList.add('cpd-cache');
     // l'ordre des plaques
     var haut=document.createElement('div');haut.className='cpd-sb-haut';
@@ -87040,11 +87097,12 @@ function cpdReglesRendre(b){
    · « Importer le relevé » (conseillé) : on dépose ou on choisit le CSV Tradovate, l'aperçu de l'import habituel
      s'ouvre (tvFichier) ; une fois validé, la séance s'ouvre et s'allume dans le journal ;
    · « Saisir à la main » : le jour (les quatre derniers jours de bourse en tuiles, ou une autre date), le résultat
-     (Gain / Breakeven / Perte et son montant), la note sur 10 et les notes, facultatives. Une séance déjà là ce
+     (Gain / Breakeven / Perte et son montant), la note sur 10, les notes et la vidéo, facultatives (un lien YouTube,
+     Vimeo ou Twitch se lit dans la feuille, puis dans la séance : video.js). Une séance déjà là ce
      jour-là se met à jour (celle d'un relevé garde le P&L de ses trades) ; une nouvelle prend sa place dans l'ordre
      des dates, ou celle d'une séance vide d'autrefois (« + Séance »).
    Préfixe sj, état SJ. Rien de natif : bulles data-tip, calendrier maison (v11.js), fenêtres jdAlerte / jdConfirmer. */
-var SJ={el:null,nom:'',ph:'',mode:'csv',date:'',res:'',montant:'',score:0,notes:'',charge:-1,prec:null,imp:null,msg:'',survol:false};
+var SJ={el:null,nom:'',ph:'',mode:'csv',date:'',res:'',montant:'',score:0,notes:'',video:'',charge:-1,prec:null,imp:null,msg:'',msgV:'',survol:false};
 
 function sjV2(){return typeof cptV2==='function'?cptV2():document.documentElement.classList.contains('v2')}
 function sjE(s){return typeof cptE==='function'?cptE(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -87091,8 +87149,8 @@ function sjOuvrir(mode){
   if(!data||!currentAccount||!data.accounts[currentAccount]||!data.accounts[currentAccount][currentPhase])return;
   sjFermer(true);
   var pd=data.accounts[currentAccount][currentPhase];
-  SJ.nom=currentAccount;SJ.ph=currentPhase;SJ.msg='';SJ.survol=false;SJ.charge=-1;
-  SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';
+  SJ.nom=currentAccount;SJ.ph=currentPhase;SJ.msg='';SJ.msgV='';SJ.survol=false;SJ.charge=-1;
+  SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.video='';
   // Le jour : aujourd'hui (ou le dernier jour de bourse le week-end).
   SJ.date=sjOuvres(1)[0]||sjAuj();
   // Le mode : celui qu'on demande ; sinon le relevé, sauf pour un compte qui n'a jamais eu que des saisies à la main.
@@ -87142,8 +87200,10 @@ function sjRendre(){
   var ov=SJ.el;if(!ov)return;
   var box=ov.querySelector('.sj');
   var ae=document.activeElement, f=ae&&box.contains(ae)?ae.getAttribute('data-f'):null, sel=null;
-  try{if(f&&(ae.type==='text'||ae.tagName==='TEXTAREA'))sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
+  try{if(f&&(ae.type==='text'||ae.type==='url'||ae.tagName==='TEXTAREA'))sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
   var corps=box.querySelector('.sj-corps'), haut=corps?corps.scrollTop:0;
+  // la vidéo qui tourne continue (video.js : déplacée sans être rechargée, sinon reprise à son instant)
+  var vdo=typeof vdoAvant==='function'?vdoAvant(box):[];
   box.innerHTML='<span class="sj-poignee" aria-hidden="true"></span>'
     +'<header class="sj-tete">'+sjLogo()
       +'<div class="sj-tete-t"><h2 id="sj-t">Ta séance</h2><p id="sj-st">'+sjE(sjSousTitre())+'</p></div>'
@@ -87152,6 +87212,7 @@ function sjRendre(){
       +sjSeg('csv','Importer le relevé','tray_arrow_down','fleche')+sjSeg('main','Saisir à la main','square_pencil','fiche')+'</div>'
     +'<div class="sj-corps">'+(SJ.mode==='csv'?sjCsvHTML():sjMainHTML())+'</div>'
     +(SJ.mode==='main'?sjPiedHTML():'');
+  if(vdo.length)try{vdoApres(box,vdo)}catch(_){}
   var c2=box.querySelector('.sj-corps');if(c2)c2.scrollTop=haut;
   if(f){var e=box.querySelector('[data-f="'+f+'"]');if(e&&!e.disabled){try{e.focus({preventScroll:true})}catch(_){}
     if(sel)try{e.setSelectionRange(Math.min(sel[0],e.value.length),Math.min(sel[1],e.value.length))}catch(_){}}}
@@ -87240,8 +87301,28 @@ function sjMainHTML(){
       +'</div>'
       +'<label class="sj-li sj-nt"><span class="sj-li-t"><b>Notes de session</b></span>'
       +'<textarea id="sj-notes" data-f="notes" rows="3" placeholder="Setups pris, ce que tu as bien fait, ce que tu changes demain…">'+sjE(SJ.notes)+'</textarea></label>'
+      +'<div class="sj-li sj-vd"><span class="sj-li-t"><b>Vidéo de la séance</b><em>Colle le lien YouTube, Vimeo ou Twitch : elle se lit ici, dans Minotor</em></span>'
+      +'<input type="url" id="sj-video" data-f="video" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…" value="'+sjE(SJ.video)+'" aria-label="Lien de la vidéo de la séance"'
+      +(SJ.msgV?' aria-invalid="true" aria-describedby="sj-msgv"':'')+'>'
+      +'<div class="vdo-z" id="sj-vdo">'+sjVideoHTML()+'</div>'
+      +(SJ.msgV?'<p class="sj-msg" id="sj-msgv" role="alert">'+sjE(SJ.msgV)+'</p>':'')
+      +'</div>'
     +'</div></section>';
   return h;
+}
+/* La vidéo : son lecteur dès que le lien est reconnu ; un lien qui ne se lit pas ici le dit (il restera un lien). */
+function sjVideoHTML(){
+  var u=String(SJ.video||'').trim();if(!u)return '';
+  var i=typeof vdoInfo==='function'?vdoInfo(u):null;
+  if(i)return vdoHTML(i,{k:'sj',lib:'la vidéo de ta séance'});
+  return '<p class="vdo-aide">'+(/^https?:\/\/\S+$/i.test(u)?'Ce lien ne se lit pas ici (YouTube, Vimeo et Twitch le peuvent) : il restera un lien, qui s’ouvre dans un nouvel onglet.'
+    :'Colle l’adresse complète de la vidéo, qui commence par https://')+'</p>';
+}
+function sjVideoMaj(){
+  var z=SJ.el&&SJ.el.querySelector('#sj-vdo');if(!z)return;
+  var u=String(SJ.video||'').trim(), i=u&&typeof vdoInfo==='function'?vdoInfo(u):null, v=z.querySelector('.vdo');
+  if(i&&v&&v.getAttribute('data-k')===vdoCle(i,'sj')&&+v.getAttribute('data-t')===(i.t||0))return;
+  z.innerHTML=sjVideoHTML();
 }
 function sjResBtn(v,t,sf,repli){
   var on=SJ.res===v;
@@ -87273,8 +87354,8 @@ function sjCharger(){
     var d=pd.days[i], pl=parseFloat(d.pl)||0, st=sjStatut(d);
     SJ.res=st==='validated'||st==='failed'||st==='zero'?st:(pl>0?'validated':pl<0?'failed':'');
     SJ.montant=pl?String(Math.abs(pl)).replace('.',','):'';
-    SJ.score=Number(d.score)||0;SJ.notes=d.notes||'';SJ.charge=i;
-  }else if(SJ.charge>=0){SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.charge=-1}
+    SJ.score=Number(d.score)||0;SJ.notes=d.notes||'';SJ.video=d.video||'';SJ.msgV='';SJ.charge=i;
+  }else if(SJ.charge>=0){SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.video='';SJ.msgV='';SJ.charge=-1}
 }
 function sjChoisirJour(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))||iso===SJ.date)return;
@@ -87315,6 +87396,11 @@ function sjBrancher(ov){
       if(!SJ.res&&sjMontant()>0){SJ.res='validated';sjRendre()}
     }
     else if(t.id==='sj-notes')SJ.notes=t.value;
+    else if(t.id==='sj-video'){
+      SJ.video=t.value;
+      if(SJ.msgV){SJ.msgV='';var pv=ov.querySelector('#sj-msgv');if(pv)pv.remove();t.removeAttribute('aria-invalid');t.removeAttribute('aria-describedby')}
+      clearTimeout(SJ.vt);SJ.vt=setTimeout(sjVideoMaj,160);
+    }
   });
   ov.addEventListener('change',function(e){
     var t=e.target;
@@ -87357,7 +87443,7 @@ function sjClavier(e){
   }
   if(!ov.contains(t))return;
   if(e.key==='Enter'&&SJ.mode==='main'){
-    if(t.id==='sj-montant'){e.preventDefault();sjEnregistrer();return}
+    if(t.id==='sj-montant'||t.id==='sj-video'){e.preventDefault();sjEnregistrer();return}
     if(t.id==='sj-notes'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sjEnregistrer();return}
   }
   // Les groupes de choix : les flèches passent au voisin et le choisissent (Début, Fin aux bouts).
@@ -87405,6 +87491,9 @@ function sjEnregistrer(){
   var pd=acc[SJ.ph];if(!Array.isArray(pd.days))pd.days=[];
   var iso=SJ.date, nT=sjJourDe(pd,iso)>=0?sjTrades(pd,iso).length:0;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){SJ.msg='Choisis le jour de la séance.';sjRendre();return}
+  var vu=String(SJ.video||'').trim();
+  if(vu&&!/^https?:\/\/\S+$/i.test(vu)){SJ.msgV='Ce n’est pas une adresse : colle le lien complet de la vidéo (https://…).';sjRendre();
+    var vi=SJ.el&&SJ.el.querySelector('#sj-video');if(vi)try{vi.focus()}catch(_){}return}
   if(!nT){
     if(!SJ.res){SJ.msg='Dis si la séance est un gain, un breakeven ou une perte.';sjRendre();var r=SJ.el&&SJ.el.querySelector('.sj-res [role=radio]');if(r)r.focus();return}
     if(SJ.res!=='zero'&&!(sjMontant()>0)){SJ.msg='Indique le montant de ta séance (après les frais).';sjRendre();var m=SJ.el&&SJ.el.querySelector('#sj-montant');if(m)m.focus();return}
@@ -87429,6 +87518,7 @@ function sjEnregistrer(){
   }
   d.score=SJ.score||0;
   d.notes=String(SJ.notes||'');
+  d.video=vu;
   if(typeof lkRecopier==='function'){lkRecopier(SJ.nom,SJ.ph,d,'notes',data);lkRecopier(SJ.nom,SJ.ph,d,'score',data)}
   // Comme « + Séance » : l'objectif d'un financé ne suit pas le nombre de séances.
   if(SJ.ph==='funded'&&!(pd.phaseTotal>0)&&typeof objectifGlobal==='function')pd.phaseTotal=objectifGlobal(pd,'funded');
@@ -87511,6 +87601,234 @@ function sjSeancesBrancher(){
     }
   }
 }
+/* ══ La vidéo d'une séance, lue sur le site (outils/comptes/video.js) ══
+   Demande de l'utilisateur, 16 octobre 2026 : « quand je rentre le lien de la vidéo YouTube, la vidéo apparaît sur notre
+   site, pas que ça sort l'user du site : le but, c'est qu'il reste sur notre site ». Un lien YouTube (youtu.be, watch,
+   shorts, live, embed ; www., m., music.), Vimeo ou Twitch (une vidéo, un clip) devient un lecteur dans la page :
+   · à la souris, l'image de la vidéo et un bouton de lecture de verre (rien n'est chargé chez la plateforme avant le
+     clic, sauf l'image), puis le lecteur intégré qui démarre ; au doigt, le lecteur tout de suite (chargé quand on le
+     voit) : un seul geste lance la vidéo, sur iPhone aussi ;
+   · YouTube en mode confidentialité renforcée (youtube-nocookie.com), à l'instant du lien (t=1m30s, start=90) ;
+   · un nouveau rendu de la séance (une note, un état) ne coupe pas la vidéo : elle est déplacée sans être rechargée
+     (moveBefore), sinon elle reprend à l'instant où elle en était ;
+   · une séance repliée ou une fiche quittée met la vidéo en pause (Twitch : le lecteur se referme).
+   Un autre lien reste un lien (il ne peut pas se lire ici). Préfixe vdo, état VDO. Utilisé par la séance dépliée
+   (detail.js) et la feuille « Saisir ma séance » (seance.js). Rien de natif : bulles data-tip, nom du lecteur en aria-label. */
+var VDO={temps:{},etat:{},veille:0};
+
+function vdoE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function vdoDoigt(){return !!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)}
+// Un instant écrit à la façon de YouTube : « 90 », « 90s », « 1m30s », « 1h2m3s ».
+function vdoT(v){
+  v=String(v||'').trim().toLowerCase();if(!v)return 0;
+  if(/^\d+$/.test(v))return +v;
+  var m=/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(v);
+  return m&&(m[1]||m[2]||m[3])?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0;
+}
+function vdoTTxt(t){t=Math.max(0,Math.round(t||0));var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+  return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')}
+
+/* Ce que dit un lien : {p, id, t, nom, src, img, hd} — p = yt | vimeo | twitch ; null si ce n'est pas une vidéo qui se lit ici. */
+function vdoInfo(u){
+  var s=String(u||'').trim();if(!/^https?:\/\/\S+$/i.test(s))return null;
+  var url;try{url=new URL(s)}catch(_){return null}
+  var h=url.hostname.toLowerCase().replace(/^(www|m|music)\./,''), p=url.pathname, q=url.searchParams, m, t, id;
+  // YouTube
+  if(h==='youtu.be'){m=/^\/([\w-]{11})(?:[/?#]|$)/.exec(p);id=m&&m[1]}
+  else if(h==='youtube.com'||h==='youtube-nocookie.com'){
+    if(p==='/watch'||p==='/watch/')id=/^[\w-]{11}$/.test(q.get('v')||'')?q.get('v'):null;
+    else{m=/^\/(?:shorts|live|embed|v|e)\/([\w-]{11})(?:[/?#]|$)/.exec(p);id=m&&m[1]}
+  }
+  if(id){
+    t=vdoT(q.get('t')||q.get('start')||(/(?:^|[#&])t=([^&]+)/.exec(url.hash)||[])[1]);
+    return {p:'yt',id:id,t:t,nom:'YouTube',
+      img:'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg',hd:'https://i.ytimg.com/vi/'+id+'/maxresdefault.jpg',
+      src:'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1&enablejsapi=1&origin='+encodeURIComponent(location.origin)};
+  }
+  // Vimeo : vimeo.com/123456789, vimeo.com/123456789/abcdef12 (une vidéo non répertoriée), player.vimeo.com/video/123456789?h=…
+  if(h==='vimeo.com'||h==='player.vimeo.com'){
+    m=/^\/(?:video\/)?(\d{6,12})(?:\/([0-9a-f]{6,20}))?\/?$/i.exec(p);
+    if(m){var hs=m[2]||q.get('h')||'';t=vdoT((/(?:^|[#&])t=([^&]+)/.exec(url.hash)||[])[1]);
+      return {p:'vimeo',id:m[1],t:t,nom:'Vimeo',
+        src:'https://player.vimeo.com/video/'+m[1]+'?dnt=1&playsinline=1'+(hs?'&h='+encodeURIComponent(hs):'')}}
+  }
+  // Twitch : une vidéo (twitch.tv/videos/123) ou un clip (clips.twitch.tv/Nom, twitch.tv/chaine/clip/Nom)
+  if(h==='twitch.tv'||h==='clips.twitch.tv'){
+    var par='&parent='+encodeURIComponent(location.hostname||'localhost');
+    m=/^\/videos\/(\d+)\/?$/.exec(p);
+    if(h==='twitch.tv'&&m)return {p:'twitch',id:m[1],t:vdoT(q.get('t')),nom:'Twitch',src:'https://player.twitch.tv/?video=v'+m[1]+par};
+    m=h==='clips.twitch.tv'?/^\/([\w-]{4,})\/?$/.exec(p):/^\/[\w-]+\/clip\/([\w-]{4,})\/?$/.exec(p);
+    if(m)return {p:'twitch',id:m[1],t:0,nom:'Twitch',src:'https://clips.twitch.tv/embed?clip='+encodeURIComponent(m[1])+par};
+  }
+  return null;
+}
+function vdoCle(i,k){return k+':'+i.p+':'+i.id}
+// L'adresse du lecteur, démarré (à la souris) ou non (au doigt), à l'instant voulu.
+function vdoSrc(i,jouer,t){
+  t=Math.max(0,Math.floor(t||0));
+  if(i.p==='yt')return i.src+(jouer?'&autoplay=1':'')+(t?'&start='+t:'');
+  if(i.p==='vimeo')return i.src+(jouer?'&autoplay=1':'')+(t?'#t='+t+'s':'');
+  return i.src+'&autoplay='+(jouer?'true':'false')+(t?'&time='+Math.floor(t/3600)+'h'+Math.floor(t%3600/60)+'m'+(t%60)+'s':'');
+}
+var VDO_LOGO={
+  yt:'<svg class="vdo-lg" viewBox="0 0 28 20" aria-hidden="true"><rect width="28" height="20" rx="5.6" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.4-4.4z" fill="#fff"/></svg>',
+  vimeo:'<svg class="vdo-lg" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#1AB7EA"/><path d="M15.6 7.1c-.1 1.2-.9 2.8-2.5 4.9-1.6 2.1-3 3.2-4.1 3.2-.7 0-1.3-.6-1.8-1.9l-1-3.5c-.4-1.3-.8-1.9-1.2-1.9-.1 0-.4.2-1 .6L3.4 8c.6-.5 1.2-1.1 1.8-1.6.8-.7 1.4-1.1 1.8-1.1.9-.1 1.5.6 1.7 2 .2 1.5.4 2.4.5 2.8.3 1.2.6 1.8.9 1.8.3 0 .7-.4 1.2-1.2.5-.8.8-1.4.8-1.8.1-.7-.2-1-.8-1-.3 0-.6.1-.9.2.6-1.9 1.7-2.9 3.4-2.8 1.3 0 1.9.8 1.8 2.4z" fill="#fff"/></svg>',
+  twitch:'<svg class="vdo-lg" viewBox="0 0 20 20" aria-hidden="true"><rect width="20" height="20" rx="5" fill="#9146FF"/><path d="M5.6 4 4.5 6.6v8.2h2.8v1.5h1.6l1.5-1.5h2.3l3-3V4H5.6zm9 6.9-1.7 1.7h-2.8l-1.5 1.5v-1.5H6.3V5.1h8.3v5.8zM12.5 7.3h-1v3h1v-3zm-2.8 0h-1v3h1v-3z" fill="#fff"/></svg>'};
+function vdoJouerSF(){
+  return typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF.play_fill?jdSF('play_fill','vdo-sf')
+    :'<svg class="vdo-sf" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6c0 .8.9 1.3 1.6.9l10.6-6.8c.6-.4.6-1.3 0-1.7L9.6 4.3C8.9 3.9 8 4.4 8 5.2z" fill="currentColor"/></svg>';
+}
+/* Le lecteur : o.k = la clé de l'endroit (une séance, la feuille), o.lib = ce qu'il montre (« la vidéo de la séance »). */
+function vdoHTML(i,o){
+  o=o||{};if(!i)return '';
+  var k=vdoCle(i,o.k||'v'), lib=o.lib||'la vidéo de la séance';
+  var at=' class="vdo vdo-'+i.p+'" data-k="'+vdoE(k)+'" data-p="'+i.p+'" data-id="'+vdoE(i.id)+'" data-t="'+(i.t||0)+'" data-src="'+vdoE(i.src)+'" data-lib="'+vdoE(lib)+'" data-carre=""';
+  // Au doigt : le lecteur tout de suite, chargé quand on le voit (un seul geste pour lire, sur iPhone aussi).
+  if(vdoDoigt())return '<div'+at.replace('class="vdo ','class="vdo joue ')+'>'+vdoIframe(i,false,i.t,lib,true)+'</div>';
+  return '<div'+at+'>'+vdoAfficheHTML(i,lib)+'</div>';
+}
+function vdoAfficheHTML(i,lib){
+  return '<button type="button" class="vdo-l" aria-label="'+vdoE('Lire '+lib+' ('+i.nom+(i.t?', à '+vdoTTxt(i.t):'')+')')+'">'
+    +(i.img?'<img class="vdo-img" src="'+vdoE(i.img)+'" data-hd="'+vdoE(i.hd||'')+'" alt="" decoding="async" onload="vdoImg(this)" onerror="this.remove()">':'')
+    +'<span class="vdo-voile" aria-hidden="true"></span>'
+    +'<span class="vdo-jouer" aria-hidden="true">'+vdoJouerSF()+'</span>'
+    +'<span class="vdo-mq" aria-hidden="true">'+(VDO_LOGO[i.p]||'')+'<b>'+vdoE(i.nom)+'</b>'+(i.t?'<em>à '+vdoTTxt(i.t)+'</em>':'')+'</span>'
+    +'</button>';
+}
+function vdoIframe(i,jouer,t,lib,lazy){
+  return '<iframe src="'+vdoE(vdoSrc(i,jouer,t))+'" aria-label="'+vdoE((lib.charAt(0).toUpperCase()+lib.slice(1))+' · '+i.nom)+'"'
+    +(lazy?' loading="lazy"':'')+' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"'
+    +' allowfullscreen referrerpolicy="strict-origin-when-cross-origin" onload="vdoEcoute(this)"></iframe>';
+}
+// L'image en grand quand YouTube l'a (sinon il répond par une vignette grise de 120 px : on garde celle de 480 px).
+function vdoImg(img){
+  if(!img||img.dataset.essai||!img.dataset.hd)return;img.dataset.essai='1';
+  var t=new Image();t.onload=function(){if(t.naturalWidth>120&&img.isConnected)img.src=img.dataset.hd};t.src=img.dataset.hd;
+}
+function vdoInfoDe(v){
+  var p=v.getAttribute('data-p'), id=v.getAttribute('data-id'), src=v.getAttribute('data-src');
+  return p&&id&&src?{p:p,id:id,t:+v.getAttribute('data-t')||0,nom:p==='yt'?'YouTube':p==='vimeo'?'Vimeo':'Twitch',src:src}:null;
+}
+// Lire : l'affiche laisse la place au lecteur. o = {t : l'instant, auto : il démarre (oui), focus : il prend le focus (oui) —
+// Espace, K… de la plateforme}.
+function vdoJouer(v,o){
+  o=o||{};var i=v&&vdoInfoDe(v);if(!i)return;
+  var lib=v.getAttribute('data-lib')||'la vidéo de la séance';
+  v.classList.add('joue');delete v.dataset.pause;
+  v.innerHTML=vdoIframe(i,o.auto!==false,o.t==null?i.t:o.t,lib,false);
+  var f=v.querySelector('iframe');
+  if(o.focus!==false&&f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(_){}},60);
+  vdoVeiller();
+}
+// L'affiche revient (Twitch, qu'on ne sait pas mettre en pause d'ici).
+function vdoArreter(v){
+  var i=vdoInfoDe(v);if(!i)return;
+  v.classList.remove('joue');v.innerHTML=vdoAfficheHTML(i,v.getAttribute('data-lib')||'la vidéo de la séance');
+}
+// Mettre en pause un lecteur qu'on ne voit plus (séance repliée, fiche quittée).
+function vdoPause(v){
+  var f=v.querySelector('iframe'), p=v.getAttribute('data-p');if(!f||!f.contentWindow)return;
+  try{
+    if(p==='yt')f.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'https://www.youtube-nocookie.com');
+    else if(p==='vimeo')f.contentWindow.postMessage(JSON.stringify({method:'pause'}),'https://player.vimeo.com');
+    else vdoArreter(v);
+  }catch(_){}
+}
+// YouTube dit où il en est (le protocole de son API intégrée) : la vidéo peut reprendre à cet instant après un rendu.
+function vdoEcoute(f){
+  var v=f.closest&&f.closest('.vdo');if(!v||v.getAttribute('data-p')!=='yt')return;
+  try{f.contentWindow.postMessage(JSON.stringify({event:'listening',id:v.getAttribute('data-k'),channel:'widget'}),'https://www.youtube-nocookie.com')}catch(_){}
+}
+window.addEventListener('message',function(e){
+  if(!/^https:\/\/www\.youtube(-nocookie)?\.com$/.test(e.origin||''))return;
+  var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d)}catch(_){return}}
+  if(!d||!d.info)return;
+  var l=document.querySelectorAll('.vdo.joue iframe');
+  for(var j=0;j<l.length;j++)if(l[j].contentWindow===e.source){var k=l[j].closest('.vdo').getAttribute('data-k');
+    if(typeof d.info.currentTime==='number')VDO.temps[k]=d.info.currentTime;
+    if(typeof d.info.playerState==='number')VDO.etat[k]=d.info.playerState;
+    break}
+});
+// Tant qu'un lecteur tourne : celui qu'on ne voit plus se met en pause (une seule fois).
+function vdoVeiller(){
+  if(VDO.veille)return;
+  VDO.veille=setInterval(function(){
+    var l=document.querySelectorAll('.vdo.joue');
+    if(!l.length){clearInterval(VDO.veille);VDO.veille=0;return}
+    l.forEach(function(v){
+      if(v.classList.contains('vdo-parque'))return;
+      var vu=!!v.getClientRects().length&&!v.closest('[hidden],[inert]');
+      if(!vu&&!v.dataset.pause){v.dataset.pause='1';vdoPause(v)}else if(vu&&v.dataset.pause)delete v.dataset.pause;
+    });
+  },1200);
+}
+document.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest&&e.target.closest('.vdo-l');if(!b)return;
+  e.preventDefault();vdoJouer(b.closest('.vdo'));
+});
+
+/* Un rendu qui va tout redessiner : les lecteurs qui tournent sont mis de côté (déplacés sans être rechargés quand le
+   navigateur sait le faire), puis remis à la place de leur nouvelle affiche ; sinon ils reprennent à leur instant. */
+function vdoAvant(root){
+  var L=[];if(!root)return L;
+  root.querySelectorAll('.vdo.joue').forEach(function(v){
+    var k=v.getAttribute('data-k'), x={k:k,p:v.getAttribute('data-p'),t:VDO.temps[k],etat:VDO.etat[k]};
+    // un lecteur posé au doigt et jamais lancé : rien à reprendre
+    x.repos=!!v.querySelector('iframe[loading=lazy]')&&x.t==null;
+    if(typeof document.body.moveBefore==='function'){try{v.classList.add('vdo-parque');document.body.moveBefore(v,null);x.el=v}catch(_){v.classList.remove('vdo-parque')}}
+    L.push(x);
+  });
+  return L;
+}
+function vdoApres(root,L){
+  (L||[]).forEach(function(x){
+    var ph=null;
+    if(root)root.querySelectorAll('.vdo').forEach(function(v){if(!ph&&v.getAttribute('data-k')===x.k)ph=v});
+    if(x.el){
+      if(ph){try{ph.parentNode.moveBefore(x.el,ph);ph.remove();x.el.classList.remove('vdo-parque');return}catch(_){}}
+      x.el.remove();
+    }
+    if(!ph||x.repos)return;
+    // Sans déplacement possible : elle reprend à son instant, démarrée si elle tournait (YouTube le dit ; les autres
+    // reviennent à l'arrêt, au début du lien).
+    vdoJouer(ph,{t:x.t,auto:x.p==='yt'?(x.etat==null||x.etat===1||x.etat===3):false,focus:false});
+  });
+}
+
+/* La séance dépliée : le lecteur sous le lien, qui paraît dès qu'on colle le lien (l'enregistrement part au changement,
+   comme avant). Un lien qui ne se lit pas ici le dit et reste un lien. */
+function vdoChamp(champ,i,url){
+  if(!champ)return;
+  var inp=champ.querySelector('input[type=url]');if(!inp)return;
+  inp.setAttribute('placeholder','Colle le lien YouTube, Vimeo ou Twitch : la vidéo se lit ici');
+  inp.setAttribute('aria-label','Lien de la vidéo de la séance');
+  var maj=function(u){
+    var info=vdoInfo(u), z=champ.querySelector(':scope>.vdo-z');
+    if(!z){z=document.createElement('div');z.className='vdo-z';champ.appendChild(z)}
+    var a=champ.querySelector('.day-vid');
+    if(a)a.hidden=!!info;
+    champ.classList.toggle('a-vdo',!!info);
+    var cle=info?vdoCle(info,'f:'+i):'', v=z.querySelector('.vdo');
+    if(info&&v&&v.getAttribute('data-k')===cle&&+v.getAttribute('data-t')===(info.t||0))return;
+    if(info){z.innerHTML=vdoHTML(info,{k:'f:'+i});return}
+    var s=String(u||'').trim();
+    z.innerHTML=s?'<p class="vdo-aide">'+(/^https?:\/\/\S+$/i.test(s)
+      ?'Ce lien ne se lit pas ici (YouTube, Vimeo et Twitch le peuvent) : il s’ouvre dans un nouvel onglet.'
+      :'Colle l’adresse complète de la vidéo, qui commence par https://')+'</p>':'';
+  };
+  maj(url);
+  var tm=0;
+  inp.addEventListener('input',function(){clearTimeout(tm);var u=inp.value;tm=setTimeout(function(){maj(u)},160)});
+}
+
+(function(){
+  // La séance redessinée (une note, un état, un nouveau lien) : la vidéo qui tourne continue.
+  var o=window.renderDays;
+  if(typeof o==='function')window.renderDays=function(){
+    var root=document.getElementById('modal-days'), g=vdoAvant(root);
+    try{return o.apply(this,arguments)}finally{try{vdoApres(document.getElementById('modal-days'),g)}catch(e){console.warn('vidéo',e)}}
+  };
+})();
 /* ══════════════════════════════════════════════════════════════════
    LE LEXIQUE DU TRADER — les données du Dictionnaire (outils/apprendre/)
    Une entrée : i (identifiant, jamais affiché), t (le terme), en (le nom

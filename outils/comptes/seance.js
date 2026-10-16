@@ -7,11 +7,12 @@
    · « Importer le relevé » (conseillé) : on dépose ou on choisit le CSV Tradovate, l'aperçu de l'import habituel
      s'ouvre (tvFichier) ; une fois validé, la séance s'ouvre et s'allume dans le journal ;
    · « Saisir à la main » : le jour (les quatre derniers jours de bourse en tuiles, ou une autre date), le résultat
-     (Gain / Breakeven / Perte et son montant), la note sur 10 et les notes, facultatives. Une séance déjà là ce
+     (Gain / Breakeven / Perte et son montant), la note sur 10, les notes et la vidéo, facultatives (un lien YouTube,
+     Vimeo ou Twitch se lit dans la feuille, puis dans la séance : video.js). Une séance déjà là ce
      jour-là se met à jour (celle d'un relevé garde le P&L de ses trades) ; une nouvelle prend sa place dans l'ordre
      des dates, ou celle d'une séance vide d'autrefois (« + Séance »).
    Préfixe sj, état SJ. Rien de natif : bulles data-tip, calendrier maison (v11.js), fenêtres jdAlerte / jdConfirmer. */
-var SJ={el:null,nom:'',ph:'',mode:'csv',date:'',res:'',montant:'',score:0,notes:'',charge:-1,prec:null,imp:null,msg:'',survol:false};
+var SJ={el:null,nom:'',ph:'',mode:'csv',date:'',res:'',montant:'',score:0,notes:'',video:'',charge:-1,prec:null,imp:null,msg:'',msgV:'',survol:false};
 
 function sjV2(){return typeof cptV2==='function'?cptV2():document.documentElement.classList.contains('v2')}
 function sjE(s){return typeof cptE==='function'?cptE(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -58,8 +59,8 @@ function sjOuvrir(mode){
   if(!data||!currentAccount||!data.accounts[currentAccount]||!data.accounts[currentAccount][currentPhase])return;
   sjFermer(true);
   var pd=data.accounts[currentAccount][currentPhase];
-  SJ.nom=currentAccount;SJ.ph=currentPhase;SJ.msg='';SJ.survol=false;SJ.charge=-1;
-  SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';
+  SJ.nom=currentAccount;SJ.ph=currentPhase;SJ.msg='';SJ.msgV='';SJ.survol=false;SJ.charge=-1;
+  SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.video='';
   // Le jour : aujourd'hui (ou le dernier jour de bourse le week-end).
   SJ.date=sjOuvres(1)[0]||sjAuj();
   // Le mode : celui qu'on demande ; sinon le relevé, sauf pour un compte qui n'a jamais eu que des saisies à la main.
@@ -109,8 +110,10 @@ function sjRendre(){
   var ov=SJ.el;if(!ov)return;
   var box=ov.querySelector('.sj');
   var ae=document.activeElement, f=ae&&box.contains(ae)?ae.getAttribute('data-f'):null, sel=null;
-  try{if(f&&(ae.type==='text'||ae.tagName==='TEXTAREA'))sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
+  try{if(f&&(ae.type==='text'||ae.type==='url'||ae.tagName==='TEXTAREA'))sel=[ae.selectionStart,ae.selectionEnd]}catch(_){}
   var corps=box.querySelector('.sj-corps'), haut=corps?corps.scrollTop:0;
+  // la vidéo qui tourne continue (video.js : déplacée sans être rechargée, sinon reprise à son instant)
+  var vdo=typeof vdoAvant==='function'?vdoAvant(box):[];
   box.innerHTML='<span class="sj-poignee" aria-hidden="true"></span>'
     +'<header class="sj-tete">'+sjLogo()
       +'<div class="sj-tete-t"><h2 id="sj-t">Ta séance</h2><p id="sj-st">'+sjE(sjSousTitre())+'</p></div>'
@@ -119,6 +122,7 @@ function sjRendre(){
       +sjSeg('csv','Importer le relevé','tray_arrow_down','fleche')+sjSeg('main','Saisir à la main','square_pencil','fiche')+'</div>'
     +'<div class="sj-corps">'+(SJ.mode==='csv'?sjCsvHTML():sjMainHTML())+'</div>'
     +(SJ.mode==='main'?sjPiedHTML():'');
+  if(vdo.length)try{vdoApres(box,vdo)}catch(_){}
   var c2=box.querySelector('.sj-corps');if(c2)c2.scrollTop=haut;
   if(f){var e=box.querySelector('[data-f="'+f+'"]');if(e&&!e.disabled){try{e.focus({preventScroll:true})}catch(_){}
     if(sel)try{e.setSelectionRange(Math.min(sel[0],e.value.length),Math.min(sel[1],e.value.length))}catch(_){}}}
@@ -207,8 +211,28 @@ function sjMainHTML(){
       +'</div>'
       +'<label class="sj-li sj-nt"><span class="sj-li-t"><b>Notes de session</b></span>'
       +'<textarea id="sj-notes" data-f="notes" rows="3" placeholder="Setups pris, ce que tu as bien fait, ce que tu changes demain…">'+sjE(SJ.notes)+'</textarea></label>'
+      +'<div class="sj-li sj-vd"><span class="sj-li-t"><b>Vidéo de la séance</b><em>Colle le lien YouTube, Vimeo ou Twitch : elle se lit ici, dans Minotor</em></span>'
+      +'<input type="url" id="sj-video" data-f="video" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…" value="'+sjE(SJ.video)+'" aria-label="Lien de la vidéo de la séance"'
+      +(SJ.msgV?' aria-invalid="true" aria-describedby="sj-msgv"':'')+'>'
+      +'<div class="vdo-z" id="sj-vdo">'+sjVideoHTML()+'</div>'
+      +(SJ.msgV?'<p class="sj-msg" id="sj-msgv" role="alert">'+sjE(SJ.msgV)+'</p>':'')
+      +'</div>'
     +'</div></section>';
   return h;
+}
+/* La vidéo : son lecteur dès que le lien est reconnu ; un lien qui ne se lit pas ici le dit (il restera un lien). */
+function sjVideoHTML(){
+  var u=String(SJ.video||'').trim();if(!u)return '';
+  var i=typeof vdoInfo==='function'?vdoInfo(u):null;
+  if(i)return vdoHTML(i,{k:'sj',lib:'la vidéo de ta séance'});
+  return '<p class="vdo-aide">'+(/^https?:\/\/\S+$/i.test(u)?'Ce lien ne se lit pas ici (YouTube, Vimeo et Twitch le peuvent) : il restera un lien, qui s’ouvre dans un nouvel onglet.'
+    :'Colle l’adresse complète de la vidéo, qui commence par https://')+'</p>';
+}
+function sjVideoMaj(){
+  var z=SJ.el&&SJ.el.querySelector('#sj-vdo');if(!z)return;
+  var u=String(SJ.video||'').trim(), i=u&&typeof vdoInfo==='function'?vdoInfo(u):null, v=z.querySelector('.vdo');
+  if(i&&v&&v.getAttribute('data-k')===vdoCle(i,'sj')&&+v.getAttribute('data-t')===(i.t||0))return;
+  z.innerHTML=sjVideoHTML();
 }
 function sjResBtn(v,t,sf,repli){
   var on=SJ.res===v;
@@ -240,8 +264,8 @@ function sjCharger(){
     var d=pd.days[i], pl=parseFloat(d.pl)||0, st=sjStatut(d);
     SJ.res=st==='validated'||st==='failed'||st==='zero'?st:(pl>0?'validated':pl<0?'failed':'');
     SJ.montant=pl?String(Math.abs(pl)).replace('.',','):'';
-    SJ.score=Number(d.score)||0;SJ.notes=d.notes||'';SJ.charge=i;
-  }else if(SJ.charge>=0){SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.charge=-1}
+    SJ.score=Number(d.score)||0;SJ.notes=d.notes||'';SJ.video=d.video||'';SJ.msgV='';SJ.charge=i;
+  }else if(SJ.charge>=0){SJ.res='';SJ.montant='';SJ.score=0;SJ.notes='';SJ.video='';SJ.msgV='';SJ.charge=-1}
 }
 function sjChoisirJour(iso){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(String(iso||''))||iso===SJ.date)return;
@@ -282,6 +306,11 @@ function sjBrancher(ov){
       if(!SJ.res&&sjMontant()>0){SJ.res='validated';sjRendre()}
     }
     else if(t.id==='sj-notes')SJ.notes=t.value;
+    else if(t.id==='sj-video'){
+      SJ.video=t.value;
+      if(SJ.msgV){SJ.msgV='';var pv=ov.querySelector('#sj-msgv');if(pv)pv.remove();t.removeAttribute('aria-invalid');t.removeAttribute('aria-describedby')}
+      clearTimeout(SJ.vt);SJ.vt=setTimeout(sjVideoMaj,160);
+    }
   });
   ov.addEventListener('change',function(e){
     var t=e.target;
@@ -324,7 +353,7 @@ function sjClavier(e){
   }
   if(!ov.contains(t))return;
   if(e.key==='Enter'&&SJ.mode==='main'){
-    if(t.id==='sj-montant'){e.preventDefault();sjEnregistrer();return}
+    if(t.id==='sj-montant'||t.id==='sj-video'){e.preventDefault();sjEnregistrer();return}
     if(t.id==='sj-notes'&&(e.metaKey||e.ctrlKey)){e.preventDefault();sjEnregistrer();return}
   }
   // Les groupes de choix : les flèches passent au voisin et le choisissent (Début, Fin aux bouts).
@@ -372,6 +401,9 @@ function sjEnregistrer(){
   var pd=acc[SJ.ph];if(!Array.isArray(pd.days))pd.days=[];
   var iso=SJ.date, nT=sjJourDe(pd,iso)>=0?sjTrades(pd,iso).length:0;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){SJ.msg='Choisis le jour de la séance.';sjRendre();return}
+  var vu=String(SJ.video||'').trim();
+  if(vu&&!/^https?:\/\/\S+$/i.test(vu)){SJ.msgV='Ce n’est pas une adresse : colle le lien complet de la vidéo (https://…).';sjRendre();
+    var vi=SJ.el&&SJ.el.querySelector('#sj-video');if(vi)try{vi.focus()}catch(_){}return}
   if(!nT){
     if(!SJ.res){SJ.msg='Dis si la séance est un gain, un breakeven ou une perte.';sjRendre();var r=SJ.el&&SJ.el.querySelector('.sj-res [role=radio]');if(r)r.focus();return}
     if(SJ.res!=='zero'&&!(sjMontant()>0)){SJ.msg='Indique le montant de ta séance (après les frais).';sjRendre();var m=SJ.el&&SJ.el.querySelector('#sj-montant');if(m)m.focus();return}
@@ -396,6 +428,7 @@ function sjEnregistrer(){
   }
   d.score=SJ.score||0;
   d.notes=String(SJ.notes||'');
+  d.video=vu;
   if(typeof lkRecopier==='function'){lkRecopier(SJ.nom,SJ.ph,d,'notes',data);lkRecopier(SJ.nom,SJ.ph,d,'score',data)}
   // Comme « + Séance » : l'objectif d'un financé ne suit pas le nombre de séances.
   if(SJ.ph==='funded'&&!(pd.phaseTotal>0)&&typeof objectifGlobal==='function')pd.phaseTotal=objectifGlobal(pd,'funded');

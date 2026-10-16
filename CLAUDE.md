@@ -2704,10 +2704,28 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   linké dit que le relevé ne remplit que lui et mène au groupe (`lkOuvrir`) — et **« Saisir à la main »** : le jour (les
   quatre derniers jours de bourse en tuiles, `sjOuvres` — le week-end, vendredi —, ou « Une autre date » au calendrier
   maison, pas après aujourd'hui), le résultat (Gain / Breakeven / Perte au pouce gris, montant net en $ : vert / rouge
-  seulement sur le montant ; « -250 » choisit Perte), la note sur 10 et les notes, facultatives. Une séance déjà là ce
+  seulement sur le montant ; « -250 » choisit Perte), la note sur 10, les notes et **la vidéo de la séance** (`#sj-video`,
+  `SJ.video` : son lecteur paraît dans la feuille dès que le lien est reconnu, `sjVideoMaj` ; un texte qui n'est pas une
+  adresse est refusé, `SJ.msgV`), facultatives. Une séance déjà là ce
   jour-là se reprend et se met à jour (« Séance N déjà là », « Ouvrir ») ; celle d'un relevé garde le P&L de ses trades
   (« Calculé depuis ton relevé ») ; notes et note se recopient dans les comptes linkés (`lkRecopier`). Après
   l'enregistrement, la séance s'ouvre à l'écran (`cptAllerSeance`). Test : `seance.mjs` (1440, 390, 360).
+- **La vidéo d'une séance se lit sur le site** (`video.js` / `video.css`, préfixe `vdo`, état `VDO` ; demande de l'utilisateur,
+  16 octobre 2026 : « quand je rentre le lien de la vidéo YouTube, la vidéo apparaît sur notre site, pas que ça sort l'user du
+  site ») : un lien YouTube (youtu.be, watch, shorts, live, embed ; www., m., music.), Vimeo (public ou non répertorié) ou
+  Twitch (une vidéo, un clip) devient un lecteur (`vdoInfo` → `vdoHTML`) dans la séance dépliée (`vdoChamp`, appelé par
+  `cpdSeancesHabiller` : sous le champ du lien, le champ sur toute la largeur `.a-vdo` ; l'aperçu suit la saisie, le lien
+  s'enregistre au changement comme avant) et dans la feuille « Saisir ma séance ». À la souris, l'affiche (l'image de YouTube —
+  `maxresdefault` quand elle existe, sinon `hqdefault`, `vdoImg` —, un voile uni, le bouton de lecture de verre, la marque dans
+  une capsule de verre et l'instant du lien « à 1:30 ») puis, au clic, le lecteur qui démarre et prend le focus ; au doigt, le
+  lecteur tout de suite, `loading="lazy"` (un seul geste pour lire, sur iPhone aussi). YouTube en confidentialité renforcée
+  (`youtube-nocookie.com`, `enablejsapi=1` : il dit où il en est, `VDO.temps` / `VDO.etat`), l'instant du lien respecté
+  (`t=1m30s`, `start=`), `referrerpolicy="strict-origin-when-cross-origin"` (sans l'origine, YouTube refuse de lire), nommé par
+  `aria-label` (jamais `title`). **Une séance redessinée** (une note, un état) **ne coupe pas la vidéo** (`renderDays` enveloppé :
+  `vdoAvant` / `vdoApres` la déplacent sans la recharger, `moveBefore` ; sans lui, elle reprend à son instant, en pause si elle
+  l'était) ; une séance repliée ou une fiche quittée la met en pause (`vdoVeiller`, `vdoPause` ; Twitch : l'affiche revient). Le
+  lien « Voir sur YouTube » qui sortait du site est caché pour une vidéo qui se lit ici ; un autre lien le dit (« ne se lit pas
+  ici ») et reste « Ouvrir le lien ». Test : `video.mjs` (1440, 390).
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
   plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou
   boss, action utile et ⋯ — sans « Ouvrir la fiche » — ; **la médaille de la carte en grand** (`cptMedailleHTML(E, E.n,
@@ -3044,6 +3062,7 @@ node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fic
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules (la plus récente en haut), fiche « Reste à faire », pas de séance le week-end
+node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
 node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes

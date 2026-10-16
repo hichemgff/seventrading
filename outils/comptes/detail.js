@@ -931,10 +931,14 @@ function cpdSeancesHabiller(){
         x.setAttribute('role','button');x.setAttribute('tabindex','0');x.setAttribute('aria-label','Noter '+x.textContent+' sur 10');x.setAttribute('aria-pressed',v===sc?'true':'false');
         x.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();x.click()}}});
     }
-    // la vidéo : le logo de la plateforme
+    // la vidéo : le logo de la plateforme ; un lien YouTube, Vimeo ou Twitch se lit ici, dans la séance (video.js : il ne
+    // sort plus du site) ; un autre lien reste un lien, qui l'ouvre ailleurs
     var vd=champ.vid;
-    if(vd){var a=vd.querySelector('.day-vid');if(a){var yt=cpdEstYT(a.getAttribute('href'));a.innerHTML=(yt?CPD_YT:cpdIco('play'))+'<span>'+cptE(a.textContent.replace(/^[^A-Za-zÀ-ÿ]+/,''))+'</span>';a.classList.add(yt?'yt':'au')}
-      var fi=vd.querySelector('.cpd-fi');if(fi&&cpdEstYT(d.video))fi.outerHTML='<span class="cpd-fi yt" aria-hidden="true">'+CPD_YT+'</span>'}
+    if(vd){var a=vd.querySelector('.day-vid');
+      if(a){var yt=cpdEstYT(a.getAttribute('href')), lit=typeof vdoInfo==='function'&&!!vdoInfo(a.getAttribute('href'));
+        a.innerHTML=(yt?CPD_YT:cpdIco('play'))+'<span>'+(lit?cptE(a.textContent.replace(/^[^A-Za-zÀ-ÿ]+/,'')):'Ouvrir le lien')+'</span>';a.classList.add(yt?'yt':'au')}
+      var fi=vd.querySelector('.cpd-fi');if(fi&&cpdEstYT(d.video))fi.outerHTML='<span class="cpd-fi yt" aria-hidden="true">'+CPD_YT+'</span>';
+      if(typeof vdoChamp==='function')vdoChamp(vd,i,d.video)}
     if(champ.cap)champ.cap.classList.add('cpd-cache');
     // l'ordre des plaques
     var haut=document.createElement('div');haut.className='cpd-sb-haut';

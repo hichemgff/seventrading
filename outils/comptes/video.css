@@ -1,0 +1,53 @@
+/* ══ La vidéo d'une séance, lue sur le site (outils/comptes/video.css) ══
+   L'affiche : l'image de la vidéo, un voile uni, le bouton de lecture de verre (le blanc du symbole, jamais une couleur),
+   la marque de la plateforme dans une capsule de verre (son logo garde sa couleur) ; puis le lecteur, au même cadre. */
+.vdo-z{margin-top:12px}
+.vdo-z:empty{display:none}
+.vdo{position:relative;width:100%;max-width:980px;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;isolation:isolate}
+.vdo iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#000}
+html.v2 .vdo .vdo-l{all:unset;box-sizing:border-box;position:absolute;inset:0;display:block;cursor:pointer;background:#1C1C1E;-webkit-tap-highlight-color:transparent}
+.vdo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ap-doux,cubic-bezier(.2,.8,.2,1))}
+.vdo-l:hover .vdo-img{transform:scale(1.025)}
+.vdo-voile{position:absolute;inset:0;background:rgba(0,0,0,.2);transition:background .25s}
+.vdo-l:hover .vdo-voile{background:rgba(0,0,0,.1)}
+.vdo-jouer{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;color:#FFFFFF;
+  background:rgba(28,28,30,.52);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid rgba(255,255,255,.2);
+  transition:transform .3s var(--ap-ressort,cubic-bezier(.34,1.56,.64,1)),background .2s}
+.vdo-l:hover .vdo-jouer{transform:scale(1.07);background:rgba(44,44,46,.62)}
+.vdo-l:active .vdo-jouer{transform:scale(.95)}
+html.v2 .vdo .vdo-sf{width:26px;height:26px;margin-left:3px;display:block;color:#FFFFFF}
+.vdo-mq{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px 0 8px;border-radius:999px;
+  color:#FFFFFF;font-size:12.5px;font-weight:600;white-space:nowrap;
+  background:rgba(28,28,30,.55);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.vdo-mq b{font-weight:600}
+.vdo-mq em{font-style:normal;font-weight:500;color:rgba(235,235,245,.7)}
+.vdo-lg{width:20px;height:14px;flex:0 0 20px;display:block}
+.vdo-vimeo .vdo-lg,.vdo-twitch .vdo-lg{width:16px;height:16px;flex-basis:16px}
+.vdo:has(>.vdo-l:focus-visible){outline:2px solid rgba(255,255,255,.75);outline-offset:3px}
+.vdo-aide{margin:10px 0 0;font-size:12.5px;line-height:1.45;color:rgba(235,235,245,.55)}
+/* mis de côté le temps d'un rendu (déplacé sans être rechargé) */
+.vdo.vdo-parque{position:fixed!important;left:-10000px!important;top:0!important;width:640px!important;height:360px!important}
+@media (max-width:560px){
+  .vdo{border-radius:12px}
+  .vdo-jouer{width:56px;height:56px;margin:-28px 0 0 -28px}
+  html.v2 .vdo .vdo-sf{width:23px;height:23px}
+  .vdo-mq{left:10px;bottom:10px;height:28px}
+}
+@media (prefers-reduced-motion:reduce){.vdo-img,.vdo-jouer,.vdo-voile{transition:none}.vdo-l:hover .vdo-img{transform:none}}
+html.v2-calme .vdo-img,html.v2-calme .vdo-jouer,html.v2-calme .vdo-voile{transition:none}
+html.v2-calme .vdo-l:hover .vdo-img{transform:none}
+
+/* La séance dépliée : le champ prend toute la largeur quand il a sa vidéo (les horaires aussi, au-dessus) ; le lien qui
+   ouvrait la plateforme ailleurs se cache pour une vidéo qui se lit ici. */
+html.v2 #account-page-host #modal-days .cpd-sbt.k-vid.a-vdo{grid-column:span 12}
+html.v2 #account-page-host #modal-days .cpd-sb:has(>.k-vid.a-vdo)>.cpd-sbt.k-hor{grid-column:span 12}
+html.v2 #account-page-host #modal-days .k-vid .day-vid[hidden]{display:none!important}
+
+/* La feuille « Saisir ma séance » : la ligne du lien et son lecteur */
+.sj-vd{flex-direction:column;align-items:stretch;gap:8px;padding-top:12px;padding-bottom:12px}
+html.v2 .sj-ov .sj-vd input{display:block;width:100%;height:42px;box-sizing:border-box;margin:0;padding:0 12px;border:0!important;border-radius:12px!important;
+  background:rgba(118,118,128,.2)!important;color:#FFFFFF!important;font:400 15px/1 var(--ap-font,inherit)!important;box-shadow:none!important;outline:none}
+html.v2 .sj-ov .sj-vd input::placeholder{color:rgba(235,235,245,.36)}
+html.v2 .sj-ov .sj-vd input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.18)!important}
+.sj-vd .vdo-z{margin-top:4px}
+.sj-vd .vdo-aide{margin-top:0}
