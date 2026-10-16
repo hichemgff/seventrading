@@ -13346,6 +13346,12 @@ html.v2 #cpa .cpa-coche{font-style:normal;display:inline-grid;place-items:center
 .cpa-lus b{color:#fff;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cpa-lus span{color:var(--cp-mute)}
 .cpa-lus li.ko span{color:#FF9F43}
+/* une capture dont la prop firm ne se lit pas (son logo) : un clic la donne à toutes ses lignes */
+.cpa-lus li .cpa-lus-f{grid-column:1/-1;margin-top:8px}
+.cpa-lus-f em{display:block;font-style:normal;font-size:12.5px;font-weight:500;color:#fff;margin-bottom:8px}
+.cpa-firmes.mini{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.cpa-firmes.mini .cpa-fi{height:40px;border-radius:11px}
+.cpa-firmes.mini .cpa-fi .jd-flogo{width:24px;height:24px;border-radius:7px}
 .cpa-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;margin:0 0 16px;background:rgba(118,118,128,.24);border:0}
 .cpa-seg button{height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.9);font:500 13px/1 inherit;font-family:inherit;cursor:pointer;transition:background .25s}
 .cpa-seg button.on{color:#fff;font-weight:600;background:#5C5C61}
@@ -57810,7 +57816,7 @@ function cpaDoublon(g){
   if(g.kind==='pay'){
     if(a.payouts.some(function(r){return r.date===date&&Math.abs((Number(r.amount)||0)-g.pu*g.qte)<0.01}))return 'Même payout déjà enregistré';
   }else if(g.pu>0&&a.expenses.some(function(r){return r.date===date&&Math.abs((Number(r.price)||0)-g.pu)<0.01&&(!k||k==='_'||cpCle(r.propfirm)===k)}))return 'Même dépense déjà dans ta compta';
-  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&cpCle(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'}))return 'Déjà dans le lot';
+  if(CPA.lot.some(function(x){return x.kind===g.kind&&x.date===date&&Math.abs(x.pu-g.pu)<0.01&&cpCle(x.firme)===k&&x.qte===g.qte&&g.source!=='Saisie rapide'&&!(g.lect&&x.lect===g.lect)&&x.id!==g.id}))return 'Déjà dans le lot';
   return '';
 }
 function cpaTotalLot(){
@@ -57919,7 +57925,7 @@ async function cpaEnregistrer(){
     try{
       await vaultPut(id,g.fichier);
       data.vault.push({id:id,name:g.fichier.name,type:g.fichier.type,size:g.fichier.size,added:todayISO(),date:g.date||todayISO(),
-        propfirm:g.firme||'',account:g.compte||'',amount:g.kind==='pay'?g.pu*g.qte:0,doc:g.kind==='pay'?'':'facture'});
+        propfirm:g.firme||'',account:g.compte||'',amount:g.kind==='pay'&&!g.multi?g.pu*g.qte:0,doc:g.kind==='pay'&&!g.multi?'':'facture'});
     }catch(_){}
   }
   await saveUserData(data);
@@ -57934,23 +57940,25 @@ function cpaFacturesHTML(){
   return '<div class="cpa-fact">'
     +'<label class="cpa-drop" ondragover="event.preventDefault();this.classList.add(\'sur\')" ondragleave="this.classList.remove(\'sur\')">'
       +'<input type="file" multiple accept="application/pdf,image/*,.txt,.eml" onchange="cpaFichiers(this.files);this.value=\'\'" hidden/>'
-      +'<span class="cpa-drop-i">'+cpaIco('up')+'</span><b>'+(CPA.mode==='pay'?'Dépose tes certificats et reçus de payout ici':'Dépose tes factures ici')+'</b>'
-      +'<span>PDF, photos, captures d\'écran ou mails enregistrés · plusieurs d\'un coup</span><em class="cp-btn sm">Choisir des fichiers</em></label>'
+      +'<span class="cpa-drop-i">'+cpaIco('up')+'</span><b>'+(CPA.mode==='pay'?'Dépose tes certificats, reçus ou ton historique de payouts':'Dépose tes factures ou ton historique d\'achats')+'</b>'
+      +'<span>PDF, photos, captures d\'écran ou mails enregistrés · plusieurs d\'un coup · une capture de ton historique de commandes donne une ligne par achat</span><em class="cp-btn sm">Choisir des fichiers</em></label>'
     +'<div class="cpa-ou"><span>ou</span></div>'
     +'<label class="cpa-champ"><span>Colle le texte d\'un mail de confirmation ou d\'une facture</span>'
       +'<textarea id="cpa-mail" rows="5" placeholder="'+(CPA.mode==='pay'?'Your payout of $1,000.00 from Apex Trader Funding has been sent… Oct 3, 2026':'Receipt from Topstep… Amount paid $49.00… Date paid Oct 3, 2026')+'"></textarea></label>'
     +'<div class="cpa-act"><button type="button" class="cp-btn" onclick="cpaLireMail()">'+cpaIco('doc')+'Lire le texte</button></div>'
-    +(CPA.lus.length?'<ul class="cpa-lus">'+CPA.lus.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span></li>'}).join('')+'</ul>':'')
+    +(CPA.lus.length?'<ul class="cpa-lus">'+CPA.lus.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
+      +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmes().map(function(x){
+        return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
+      +'</li>'}).join('')+'</ul>':'')
     +'<p class="cpa-aide">La lecture se fait dans ton navigateur : tes factures ne quittent pas ton appareil. Vérifie chaque ligne du lot avant d\'enregistrer — les factures lues sont aussi rangées dans le coffre-fort.</p>'
     +'</div>';
 }
-function cpaLu(nom,etat,txt){CPA.lus.unshift({nom:nom,etat:etat,txt:txt});if(CPA.ong==='factures')cpaGauche()}
+function cpaLu(nom,etat,txt,o){CPA.lus.unshift(Object.assign({nom:nom,etat:etat,txt:txt},o||{}));if(CPA.ong==='factures')cpaGauche()}
 function cpaLireMail(){
   var t=document.getElementById('cpa-mail');
   var v=t?t.value:'';
   if(!v.trim()){cpaToast('Colle d\'abord le texte du mail');return}
-  var r=cpaAnalyser(v);
-  cpaPousserLecture(r,'Mail collé',null);
+  cpaPousserTout(cpaAnalyserTout(v),'Texte collé',null);
   if(t)t.value='';
 }
 async function cpaFichiers(files){
@@ -57961,25 +57969,52 @@ async function cpaFichiers(files){
     var g=cpaPousser({kind:CPA.mode,lecture:'Lecture en cours…',source:f.name,qte:1,pu:0});
     try{
       var texte=await cpaTexteDe(f,function(m){g.lecture=m;cpaLot()});
-      var r=cpaAnalyser(texte||'');
       CPA.lot=CPA.lot.filter(function(x){return x.id!==g.id});
-      cpaPousserLecture(r,f.name,f);
+      cpaPousserTout(cpaAnalyserTout(texte||''),f.name,f);
     }catch(e){
       CPA.lot=CPA.lot.filter(function(x){return x.id!==g.id});
       cpaPousserLecture({},f.name,f,'Lecture impossible ('+(e&&e.message||'fichier')+')');
     }
   }
 }
-function cpaPousserLecture(r,nom,fichier,err){
+function cpaManque(g){var m=[];if(!(g.pu>0))m.push('montant');if(!g.date)m.push('date');if(!g.firme)m.push('prop firm');return m}
+function cpaPousserLecture(r,nom,fichier,err,o){
+  o=o||{};
   var manque=[];
   if(!r.montant)manque.push('montant');
   if(!r.date)manque.push('date');
   if(!r.firme)manque.push('prop firm');
   var g=cpaPousser({kind:CPA.mode==='pay'?'pay':(r.kind||'dep'),date:r.date||todayISO(),firme:r.firme||'',libelle:r.libelle||'',qte:r.qte||1,
-    pu:r.montant?(r.montant/(r.qte||1)):0,type:r.type||'achat',compte:'',note:r.devise==='EUR'?'payé '+r.brutDevise:'',ref:r.ref||'',source:nom,fichier:fichier||null,
-    manque:err||(manque.length?'À compléter : '+manque.join(', '):'')});
+    pu:r.montant?(r.montant/(r.qte||1)):0,type:r.type||'achat',compte:'',note:r.devise==='EUR'?'payé '+r.brutDevise:'',ref:r.ref||'',source:o.source||nom,fichier:fichier||null,
+    lect:o.lect||'',multi:!!o.lect,manque:err||(manque.length?'À compléter : '+manque.join(', '):'')});
   if(manque.length===3&&!err)g.garde=false;
-  cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'));
+  if(!o.silence)cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'),{lect:g.id,sansF:r.firme?0:1});
+  return g;
+}
+/* Ce qu'un fichier a donné : une facture (une ligne), ou un historique (une ligne par achat, dans l'ordre du document :
+   la première en haut du lot ; le fichier ne rejoint le coffre-fort qu'une fois). */
+function cpaPousserTout(R,nom,fichier){
+  if(!R.historique){cpaPousserLecture(R[0]||{},nom,fichier);return}
+  var lect=uid(), n=R.length, sansF=0, tot=0, ec=R.ecartees||[];
+  for(var i=n-1;i>=0;i--){var g=cpaPousserLecture(R[i],nom,i===0?fichier:null,null,{lect:lect,source:nom+' · '+(i+1)+'/'+n,silence:true});if(!g.firme)sansF++;tot+=g.pu*g.qte}
+  var mots={};ec.forEach(function(e){mots[e.pourquoi]=(mots[e.pourquoi]||0)+1});
+  var ecTxt=Object.keys(mots).map(function(k){return mots[k]+' '+k+(mots[k]>1&&!/^(pas|un )/.test(k)?'s':'')}).join(', ');
+  var quoi=CPA.mode==='pay'?['payout lu','payouts lus']:['achat lu','achats lus'];
+  cpaLu(nom,n&&!sansF?'ok':'ko',(n?n+' '+(n>1?quoi[1]:quoi[0])+' · '+cpM(tot):'Aucun '+(CPA.mode==='pay'?'payout':'achat de prop firm')+' trouvé')
+    +(ec.length?' · '+ec.length+' écartée'+(ec.length>1?'s':'')+' ('+ecTxt+')':'')+(sansF?' · choisis la prop firm':''),{lect:lect,sansF:sansF,n:n});
+  if(n>1)cpaToast(n+' '+(n>1?quoi[1]:quoi[0])+' dans '+nom);
+}
+/* Les lignes d'un fichier sans prop firm (son logo ne se lit pas) : un clic la donne à toutes. */
+function cpaFirmeLecture(lect,id){
+  var F=cpaFirmes().find(function(x){return x.id===id});if(!F)return;
+  CPA.lot.forEach(function(g){
+    if(g.lect!==lect&&g.id!==lect||g.firme)return;
+    g.firme=F.nom;g.libelle=[F.nom,g.libelle].filter(Boolean).join(' ').trim();
+    var m=cpaManque(g);g.manque=m.length?'À compléter : '+m.join(', '):'';
+    var d=cpaDoublon(Object.assign({},g,{source:''}));if(d&&!g.doublon)g.garde=false;g.doublon=d;
+  });
+  CPA.lus.forEach(function(l){if(l.lect===lect){l.sansF=0;l.etat='ok';l.txt=String(l.txt||'').replace(/ · choisis la prop firm$/,'')+' · '+F.nom}});
+  cpaGauche();cpaLot();
 }
 function cpaScript(url){
   return new Promise(function(ok,ko){
@@ -57994,14 +58029,10 @@ async function cpaTexteDe(f,etape){
     etape('Lecture du PDF…');
     if(!window.pdfjsLib){await cpaScript(CPA_PDF);window.pdfjsLib.GlobalWorkerOptions.workerSrc=CPA_PDF_W}
     var doc=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise, out='';
-    for(var p=1;p<=Math.min(doc.numPages,4);p++){
-      var page=await doc.getPage(p), c=await page.getTextContent(), y0=null;
-      c.items.forEach(function(it){
-        var y=Math.round(it.transform[5]);
-        if(y0!==null&&Math.abs(y-y0)>2)out+='\n';else if(out&&!/\s$/.test(out))out+=' ';
-        out+=it.str; y0=y;
-      });
-      out+='\n';
+    // un historique peut faire plusieurs pages : jusqu'à 12
+    for(var p=1;p<=Math.min(doc.numPages,12);p++){
+      var page=await doc.getPage(p), c=await page.getTextContent();
+      out+=cpaPdfLignes(c.items)+'\n';
     }
     if(out.replace(/\s/g,'').length>30)return out;
     // Un PDF scanné n'a pas de texte : on lit l'image de la première page.
@@ -58018,8 +58049,47 @@ async function cpaOcr(img,etape){
   etape('Lecture de l\'image (la première fois prend quelques secondes)…');
   if(!window.Tesseract)await cpaScript(CPA_OCR);
   if(!CPA.ocr)CPA.ocr=await window.Tesseract.createWorker('eng');
-  var r=await CPA.ocr.recognize(img);
-  return (r&&r.data&&r.data.text)||'';
+  var src=img;try{src=await cpaOcrPrep(img)}catch(_){src=img}
+  var r=await CPA.ocr.recognize(src,{},{text:true,blocks:true}), d=(r&&r.data)||{};
+  return cpaOcrLignes(d)||d.text||'';
+}
+/* L'image prête à lire : agrandie quand le texte est petit (une capture d'écran), en gris, inversée quand le fond est
+   sombre (le tableau de bord d'une prop firm) — la lecture y gagne beaucoup. */
+async function cpaOcrPrep(img){
+  var bmp=img instanceof HTMLCanvasElement?img:await createImageBitmap(img);
+  var w=bmp.width, h=bmp.height;if(!w||!h)return img;
+  var k=w<1400?Math.min(2,2800/w):1;if(w*h*k*k>16e6)k=Math.sqrt(16e6/(w*h));
+  var cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w*k));cv.height=Math.max(1,Math.round(h*k));
+  var x=cv.getContext('2d',{willReadFrequently:true});x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(bmp,0,0,cv.width,cv.height);
+  var id=x.getImageData(0,0,cv.width,cv.height), D=id.data, sm=0, n=0, i;
+  for(i=0;i<D.length;i+=64){sm+=.299*D[i]+.587*D[i+1]+.114*D[i+2];n++}
+  var sombre=n&&sm/n<110;
+  for(i=0;i<D.length;i+=4){var g=.299*D[i]+.587*D[i+1]+.114*D[i+2];if(sombre)g=255-g;D[i]=D[i+1]=D[i+2]=g}
+  x.putImageData(id,0,0);
+  if(bmp!==img&&bmp.close)try{bmp.close()}catch(_){}
+  return cv;
+}
+/* Les lignes lues, remises à leur hauteur : ce qui est à la même hauteur forme une ligne, de gauche à droite (une table que
+   la lecture découpe en colonnes redevient une ligne par achat). */
+function cpaOcrLignes(d){
+  var L=[];
+  (d.blocks||[]).forEach(function(b){(b.paragraphs||[]).forEach(function(pa){(pa.lines||[]).forEach(function(li){
+    var tx=String(li.text||'').replace(/\s+/g,' ').trim();if(tx&&li.bbox)L.push({t:tx,x:li.bbox.x0,c:(li.bbox.y0+li.bbox.y1)/2,h:li.bbox.y1-li.bbox.y0})})})});
+  return cpaRangees(L);
+}
+function cpaRangees(L){
+  if(!L.length)return '';
+  L.sort(function(a,b){return a.c-b.c});
+  var rows=[];
+  L.forEach(function(l){var r=rows[rows.length-1];if(r&&Math.abs(l.c-r.c)<=Math.max(3,Math.min(l.h,r.h)*.5))r.l.push(l);else rows.push({c:l.c,h:l.h,l:[l]})});
+  return rows.map(function(r){return r.l.sort(function(a,b){return a.x-b.x}).map(function(l){return l.t}).join('   ')}).join('\n');
+}
+/* Les lignes d'une page de PDF : les morceaux à la même hauteur forment une ligne, de gauche à droite. */
+function cpaPdfLignes(items){
+  var L=(items||[]).filter(function(it){return it&&it.str&&it.str.trim()}).map(function(it){var h=Math.abs(it.transform[3])||Math.abs(it.height)||8;
+    // le PDF compte la hauteur depuis le bas de la page : on la retourne pour lire de haut en bas
+    return {t:String(it.str).trim(),x:it.transform[4],c:-it.transform[5],h:h}});
+  return cpaRangees(L).replace(/   /g,' ');
 }
 
 /* Ce que dit une facture : firme, montant total, date, taille, quantité, type, numéro. */
@@ -58035,9 +58105,10 @@ function cpaNombre(s){
   else if(p>=0&&/\.\d{3}$/.test(s)&&s.split('.').length>1&&!/\.\d{1,2}$/.test(s))s=s.replace(/\./g,'');
   var n=parseFloat(s);return isNaN(n)?0:n;
 }
-function cpaDates(t){
+function cpaAnglais(t){var T=cpaSansAccent(t).toLowerCase();return /\b(receipt|invoice|amount|paid|total|order|date)\b/.test(T)&&!/\b(facture|montant|paye|commande|operations?|virement|prelevement)\b/.test(T)}
+function cpaDates(t,ang){
   var out=[], T=cpaSansAccent(t).toLowerCase(), m, re;
-  var anglais=/\b(receipt|invoice|amount|paid|total|order|date)\b/.test(T)&&!/\b(facture|montant|paye|commande)\b/.test(T);
+  var anglais=ang==null?cpaAnglais(t):!!ang;
   var pousse=function(y,mo,d,i){
     y=+y;if(y<100)y+=2000;mo=+mo;d=+d;
     if(y<2018||y>2100||mo<1||mo>12||d<1||d>31)return;
@@ -58052,36 +58123,53 @@ function cpaDates(t){
     if(a>12)pousse(m[3],b,a,m.index);else if(b>12)pousse(m[3],a,b,m.index);
     else if(anglais)pousse(m[3],a,b,m.index);else pousse(m[3],b,a,m.index);
   }
-  re=/\b([a-z]{3,9})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/g;while((m=re.exec(T)))if(CPA_MOIS[m[1]])pousse(m[3],CPA_MOIS[m[1]],m[2],m.index);
-  re=/\b(\d{1,2})(?:er)?\s+([a-z]{3,9})\.?,?\s+(20\d{2})\b/g;while((m=re.exec(T)))if(CPA_MOIS[m[2]])pousse(m[3],CPA_MOIS[m[2]],m[1],m.index);
+  re=/\b([a-z]{3,9})\.?\s*(\d{1,2})(?:st|nd|rd|th)?\s*,?\s*(20\d{2})\b/g;while((m=re.exec(T)))if(CPA_MOIS[m[1]])pousse(m[3],CPA_MOIS[m[1]],m[2],m.index);
+  re=/\b(\d{1,2})(?:er)?\s*([a-z]{3,9})\.?\s*,?\s*(20\d{2})\b/g;while((m=re.exec(T)))if(CPA_MOIS[m[2]])pousse(m[3],CPA_MOIS[m[2]],m[1],m.index);
   return out;
 }
 function cpaMontants(t){
-  var out=[], m;
-  var re=/(US\s?\$|\$\s?US|USD|EUR|€|\$)\s?(-?\d{1,3}(?:[\s,.  ]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)|(-?\d{1,3}(?:[\s,.  ]\d{3})*(?:[.,]\d{1,2})?|-?\d+(?:[.,]\d{1,2})?)\s?(US\s?\$|\$\s?US|USD|EUR|€|\$)/gi;
+  return cpaMontantsSignes(t).filter(function(x){return x.s>=0}).map(function(x){return {v:x.v,dev:x.dev,i:x.i}});
+}
+/* Les montants d'un texte, avec leur signe (s : -1 un débit « -167,00 € », +1 un crédit « +2 450,00 € », 0 sans signe).
+   Un nombre suivi du $ du montant d'après (« Oct 6, 2026 $129.00 », « Order #3301 $77.50 ») n'est pas un montant. */
+function cpaMontantsSignes(t){
+  t=String(t||'');
+  // le $ après un nombre ne vaut que s'il n'ouvre pas le montant suivant ; « € » et « USD » après un nombre, toujours
+  var out=[], m, N='(\\d{1,3}(?:[ ,.\\u00a0\\u202f]\\d{3})*(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)', DEV='(US\\s?\\$|\\$\\s?US|USD|EUR|€|\\$)',
+    DEV2='(US\\s?\\$|\\$\\s?US|USD|EUR|€|\\$(?![ \\u00a0]?[-−+]?\\d))', SG='([-−–—“+]\\s?)?';
+  var re=new RegExp(SG+DEV+'\\s?'+SG+N+'|'+SG+N+'\\s?'+DEV2,'gi');
   while((m=re.exec(t))){
-    var dev=(m[1]||m[4]||'').toUpperCase(), v=cpaNombre(m[2]||m[3]);
+    var dev=(m[2]||m[7]||'').toUpperCase(), v=cpaNombre(m[4]||m[6]), sg=m[1]||m[3]||m[5]||'';
     if(!(v>0))continue;
-    out.push({v:v,dev:/EUR|€/.test(dev)?'EUR':'USD',i:m.index});
+    // Un signe collé à un mot (« N-5 $ ») n'en est pas un : seulement en tête de ligne ou après une espace.
+    var av=m.index>0?t.charAt(m.index-1):' ';
+    var sig=/[-−–—“]/.test(sg)&&/[\s(|:;]/.test(av)?-1:/\+/.test(sg)?1:0;
+    out.push({v:v,dev:/EUR|€/.test(dev)?'EUR':'USD',i:m.index,s:sig,fin:m.index+m[0].length});
   }
   return out;
 }
-function cpaAnalyser(texte){
-  var t=String(texte||''), T=cpaSansAccent(t).toLowerCase(), r={};
-  // La prop firm : son nom, un alias ou son site.
-  var best=null,score=0;
+/* La prop firm d'un texte : son nom, un alias ou son site — celle qui y revient le plus. */
+function cpaFirmeTexte(texte){
+  var T=cpaSansAccent(String(texte||'')).toLowerCase(), best=null, score=0;
   var cands=cpaFirmes().map(function(f){return {nom:f.nom,mots:[f.nom].concat(f.site?[String(f.site).replace(/^https?:\/\/(www\.)?/,'').split('/')[0]]:[])}});
   Object.keys(CPA_ALIAS).forEach(function(a){var c=cands.find(function(x){return x.nom===CPA_ALIAS[a]});if(c&&a.length>3)c.mots.push(a)});
   var Tc=T.replace(/[^a-z0-9]/g,'');
   cands.forEach(function(c){
-    var s=0;
+    var sc=0;
     c.mots.forEach(function(w){
       var k=cpaSansAccent(w).toLowerCase().replace(/[^a-z0-9]/g,'');
       if(k.length<4)return;
-      var n=Tc.split(k).length-1; s+=n*k.length;
+      var n=Tc.split(k).length-1; sc+=n*k.length;
     });
-    if(s>score){score=s;best=c.nom}
+    if(sc>score){score=sc;best=c.nom}
   });
+  return best;
+}
+function cpaTaux(){try{return typeof jdTaux==='function'?jdTaux(getUserData()):(typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345)}catch(_){return 1.13345}}
+function cpaAnalyser(texte){
+  var t=String(texte||''), T=cpaSansAccent(t).toLowerCase(), r={};
+  // La prop firm : son nom, un alias ou son site.
+  var best=cpaFirmeTexte(t);
   if(best)r.firme=best;
   // Le montant : celui d'une ligne « total / payé », sinon le plus grand.
   var M=cpaMontants(t);
@@ -58098,7 +58186,7 @@ function cpaAnalyser(texte){
     if(!dans.length){var pet=M.filter(function(x){return x.v<5000});if(pet.length)choix=pet.reduce(function(a,b){return b.v>a.v?b:a})}
     r.devise=choix.dev;
     r.brutDevise=(choix.dev==='EUR'?cpNb(choix.v,2)+' €':cpM(choix.v));
-    r.montant=Math.round((choix.dev==='EUR'?choix.v*(typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345):choix.v)*100)/100;
+    r.montant=Math.round((choix.dev==='EUR'?choix.v*cpaTaux():choix.v)*100)/100;
   }
   // La date : celle qui suit « date / paid / payé », sinon la première.
   var D=cpaDates(t);
@@ -58121,6 +58209,73 @@ function cpaAnalyser(texte){
   if(F)plan=cpaPlans(F).find(function(p){var n=cpaSansAccent(p.nom).toLowerCase();return n.length>2&&cpCle(p.nom)!==cpCle(F.nom)&&T.indexOf(n)>=0})||null;
   r.libelle=[r.firme,r.taille?cpaK(r.taille):'',plan?plan.nom:'',r.kind==='pay'?'Payout':(r.type!=='achat'?CPA_TYPE_LIB[r.type]:'')].filter(Boolean).join(' ');
   return r;
+}
+
+/* ─── Un historique : plusieurs achats dans un même fichier ───
+   Retour d'un client, rapporté par l'utilisateur le 16 octobre 2026 : « sur le screen, ça ne capte qu'un compte alors
+   qu'il y en avait une dizaine ». Une capture d'un historique de commandes ou de factures, ou un relevé de banque, a une
+   ligne par achat — sa date et son montant sur la même ligne, ou sur deux lignes voisines (les cartes d'une appli de
+   téléphone, le même décalage pour toutes) : chacune devient une ligne du lot. Ce qui n'a pas été payé (échoué, annulé,
+   remboursé) est écarté et dit ; dans un relevé de banque (plusieurs firmes, ou des débits et des crédits), seules les
+   lignes d'une prop firm restent, ses débits pour des dépenses, ses crédits pour des payouts. Une facture seule (ses dates
+   et ses montants sur des lignes différentes) garde la lecture d'une facture (cpaAnalyser). */
+var CPA_TAILLES=[25000,50000,75000,100000,150000,200000,250000,300000];
+var CPA_SOMMAIRE=/\b(sub-?total|sous-?total|total|amount (?:due|paid)|montant (?:du|paye|total)|balance|solde|tax(?:es)?|tva|vat|discount|remise|coupon|reduction)\b/;
+var CPA_PAS_PAYE=[[/\b(failed|declined|denied|reject\w*|echou\w*|refus\w*|rejet\w*)\b/,'échoué'],[/\b(refunded|refund|rembours\w*|chargeback)\b/,'remboursé'],
+  [/\b(void(?:ed)?|cancel+ed|annul\w*|expired)\b/,'annulé'],[/\b(unpaid|impaye\w*)\b/,'impayé']];
+function cpaHistorique(texte,mode){
+  var t=String(texte||''), ang=cpaAnglais(t);
+  var L=t.split(/\r?\n/).map(function(l){var x=l.replace(/\s+/g,' ').trim();return {t:x,T:cpaSansAccent(x).toLowerCase(),d:x?cpaDates(x,ang):[],m:x?cpaMontantsSignes(x):[]}})
+    .filter(function(x){return x.t});
+  // un montant rond qui est une taille de compte ($50,000) n'est pas un prix
+  var mt=function(x){return x.m.filter(function(a){return CPA_TAILLES.indexOf(a.v)<0})};
+  var somm=function(x){return CPA_SOMMAIRE.test(x.T)&&!/#\s?\d|\b(order|commande|invoice|facture)\b/.test(x.T)};
+  var recs=[], pris={};
+  // 1. une ligne : sa date et son montant
+  L.forEach(function(x,k){if(x.d.length&&mt(x).length){recs.push({k:k,lignes:[k],kd:k,km:k});pris[k]=1}});
+  // 2. deux lignes voisines : le montant sur l'une, la date sur l'autre — le même décalage pour toutes
+  var seuls=[];L.forEach(function(x,k){if(!pris[k]&&mt(x).length&&!x.d.length&&!somm(x))seuls.push(k)});
+  var dateSeule=function(j){var y=L[j];return !!y&&!pris[j]&&y.d.length>0&&!mt(y).length};
+  var nAp=seuls.filter(function(k){return dateSeule(k+1)}).length, nAv=seuls.filter(function(k){return dateSeule(k-1)}).length, dec=nAp>=nAv?1:-1;
+  if(Math.max(nAp,nAv)>=2)seuls.forEach(function(k){var j=k+dec;if(!pris[k]&&dateSeule(j)){pris[k]=pris[j]=1;recs.push({k:Math.min(k,j),lignes:[Math.min(k,j),Math.max(k,j)],kd:j,km:k})}});
+  if(recs.length<2)return null;
+  recs.sort(function(a,b){return a.k-b.k});
+  var doc=cpaFirmeTexte(t), out=[], ecartees=[], firmes={};
+  recs.forEach(function(r){
+    r.t=r.lignes.map(function(k){return L[k].t}).join(' · ');r.T=cpaSansAccent(r.t).toLowerCase();
+    r.date=L[r.kd].d[0].iso;var ms=mt(L[r.km]);r.mt=ms[ms.length-1];
+    r.firme=cpaFirmeTexte(r.t);if(r.firme)firmes[r.firme]=1;
+  });
+  // un relevé de banque : plusieurs firmes, ou des débits et des crédits
+  var releve=Object.keys(firmes).length>=2||recs.some(function(r){return r.mt.s!==0}), pay=mode==='pay';
+  recs.forEach(function(r){
+    var pp=CPA_PAS_PAYE.find(function(x){return x[0].test(r.T)});
+    if(pp){ecartees.push({t:r.t,pourquoi:pp[1]});return}
+    if(releve&&!r.firme){ecartees.push({t:r.t,pourquoi:'pas une prop firm'});return}
+    if(releve&&(pay?r.mt.s<0:r.mt.s>0)){ecartees.push({t:r.t,pourquoi:pay?'un débit':'un crédit'});return}
+    var x={date:r.date,firme:r.firme||doc||'',devise:r.mt.dev,ligne:r.t};
+    x.brutDevise=r.mt.dev==='EUR'?cpNb(r.mt.v,2)+' €':cpM(r.mt.v);
+    x.montant=Math.round((r.mt.dev==='EUR'?r.mt.v*cpaTaux():r.mt.v)*100)/100;
+    var q=r.T.match(/\bfor (\d{1,2}) items?\b/)||r.T.match(/\b(?:qty|quantity|quantite|qte)\s*[:x]?\s*(\d{1,2})\b/)||r.T.match(/\b(\d{1,2})\s*[x×]\s/);
+    if(q&&+q[1]>1&&+q[1]<50)x.qte=+q[1];
+    var tm=r.T.match(/\b(25|50|75|100|150|200|250|300)\s?k\b/)||r.T.match(/\$\s?(25|50|75|100|150|200|250|300)[,.\s]?000\b/);
+    if(tm)x.taille=+tm[1]*1000;
+    x.type=/\breset\b|reinitialisation/.test(r.T)?'reset':/\bactivation\b/.test(r.T)?'activation':/subscription|abonnement|monthly|mensuel|renewal|renouvellement|recurring/.test(r.T)?'abonnement':'achat';
+    var ref=r.t.match(/#\s?([A-Z0-9][A-Z0-9-]{2,})/i)||r.t.match(/\b(?:order|invoice|receipt|commande|facture)\s*(?:number|no\.?|n[°o]\.?)?\s*:?\s*([A-Z0-9]*\d[A-Z0-9-]{2,})/i);
+    if(ref)x.ref=ref[1];
+    x.kind=pay||/\b(payout|withdrawal|retrait|profit split)\b/.test(r.T)?'pay':'dep';
+    var F=x.firme&&cpaFirmeDe(x.firme), plan=null;
+    if(F)plan=cpaPlans(F).find(function(p){var n=cpaSansAccent(p.nom).toLowerCase();return n.length>2&&cpCle(p.nom)!==cpCle(F.nom)&&r.T.indexOf(n)>=0})||null;
+    x.libelle=[x.firme,x.taille?cpaK(x.taille):'',plan?plan.nom:'',x.kind==='pay'?'Payout':(x.type!=='achat'?CPA_TYPE_LIB[x.type]:'')].filter(Boolean).join(' ');
+    out.push(x);
+  });
+  return {lignes:out,ecartees:ecartees,firme:doc,releve:releve};
+}
+/* Tout ce qu'un fichier ou un texte contient : plusieurs achats (un historique) ou une seule facture. */
+function cpaAnalyserTout(texte,mode){
+  var H=cpaHistorique(texte,mode||CPA.mode);
+  if(H&&H.lignes.length+H.ecartees.length>=2){var o=H.lignes.slice();o.ecartees=H.ecartees;o.historique=true;o.releve=H.releve;return o}
+  var u=[cpaAnalyser(texte)];u.ecartees=[];return u;
 }
 
 /* ─── Coller un tableau ─── */

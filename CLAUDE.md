@@ -1078,8 +1078,23 @@ formule, taille avec prix à code, type, quantité ×N, « Chaque mois » jusqu'
 **Factures & reçus** (PDF par pdf.js 3.11.174 de cdnjs, photos et PDF scannés par
 Tesseract.js 5.1.1 de jsdelivr, chargés à la demande ; `.txt`/`.eml` ; texte d'un mail
 collé — `cpaAnalyser` trouve firme, total, date, taille, quantité, type, n° ; en € →
-converti au taux par défaut ; tout reste dans le navigateur ; les factures vont au
-coffre-fort avec `doc:'facture'`, hors « Montant justifié »), **Coller un tableau**
+converti au taux (`cpaTaux` → `jdTaux`) ; tout reste dans le navigateur ; les factures vont au
+coffre-fort avec `doc:'facture'`, hors « Montant justifié » ; **un historique donne une ligne par achat** (retour d'un
+client, 16 octobre 2026 : « sur le screen, ça ne capte qu'un compte alors qu'il y en avait une dizaine » — l'analyse ne
+gardait qu'un achat par fichier, et parfois un faux montant : l'année de « Oct 6, 2026 $129.00 », un n° de commande, le salaire
+d'un relevé) : `cpaAnalyserTout` → `cpaHistorique` lit chaque ligne qui a sa date et son montant (ou deux lignes voisines, les
+cartes d'une appli de téléphone, au même décalage pour toutes) ; une ligne échouée, refusée, annulée ou remboursée est écartée
+et dite (`CPA_PAS_PAYE`) ; un relevé de banque (plusieurs firmes, ou des débits et des crédits) ne garde que les lignes d'une
+prop firm, ses débits pour des dépenses, ses crédits pour des payouts ; une facture seule (dates et montants sur des lignes
+différentes) reste une facture. Les montants (`cpaMontantsSignes`, signés) : le $ après un nombre ne vaut que s'il n'ouvre pas
+le montant suivant, une taille de compte n'est pas un prix. La lecture d'une image est préparée (`cpaOcrPrep` : agrandie sous
+1 400 px, en gris, inversée sur fond sombre) et ses lignes remises à leur hauteur (`cpaOcrLignes`, `cpaRangees` : une table lue
+en colonnes redevient une ligne par achat) ; un PDF de même (`cpaPdfLignes`, 12 pages). Dans le lot (`cpaPousserTout`), les
+lignes d'un fichier gardent l'ordre de la capture (« · 3/8 »), ne sont jamais « déjà dans le lot » entre elles (`lect`), le
+fichier ne rejoint le coffre-fort qu'une fois ; la liste des fichiers lus dit « 8 achats lus · $1,185 · 2 écartées (1 échoué, 1
+remboursé) », et quand la firme ne se lit pas (son logo) demande « Ces 3 lignes viennent de quelle prop firm ? » avec les logos
+(`cpaFirmeLecture` : un clic pour toutes) ; réimportée, une capture arrive décochée (« déjà enregistrée »). Test : `cpahisto.mjs`
+(captures fabriquées par `node factices/fabrique.mjs` : historique sombre, factures claires, relevé de banque, téléphone)), **Coller un tableau**
 (Excel, Sheets, Notion, CSV ; colonnes reconnues par l'en-tête ou le contenu) et
 **Depuis mes comptes** (`cpaComptesSansAchat` : comptes sans ligne d'achat, au prix du
 comparateur ; aussi proposé par un bandeau doré sur la page). Un achat ×N donne N lignes
@@ -3093,6 +3108,7 @@ node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), ret
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
 node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
+node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne par achat (historique de commandes sombre : 8 achats sur 10 lignes, l'échouée et la remboursée écartées et dites ; factures claires ; relevé de banque : les seuls débits des prop firms, convertis en dollars ; capture de téléphone en cartes), les montants (ni l'année, ni un n° de commande, ni une taille), l'ordre de la capture, deux achats le même jour restent deux, la firme qui ne se lit pas choisie d'un clic, une dépense par achat et un fichier au coffre, la capture réimportée décochée, un historique de payouts, une facture seule inchangée (et 390 844)
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV

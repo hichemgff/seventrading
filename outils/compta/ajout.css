@@ -139,6 +139,12 @@ html.v2 #cpa .cpa-coche{font-style:normal;display:inline-grid;place-items:center
 .cpa-lus b{color:#fff;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cpa-lus span{color:var(--cp-mute)}
 .cpa-lus li.ko span{color:#FF9F43}
+/* une capture dont la prop firm ne se lit pas (son logo) : un clic la donne à toutes ses lignes */
+.cpa-lus li .cpa-lus-f{grid-column:1/-1;margin-top:8px}
+.cpa-lus-f em{display:block;font-style:normal;font-size:12.5px;font-weight:500;color:#fff;margin-bottom:8px}
+.cpa-firmes.mini{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.cpa-firmes.mini .cpa-fi{height:40px;border-radius:11px}
+.cpa-firmes.mini .cpa-fi .jd-flogo{width:24px;height:24px;border-radius:7px}
 .cpa-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;margin:0 0 16px;background:rgba(118,118,128,.24);border:0}
 .cpa-seg button{height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;color:rgba(255,255,255,.9);font:500 13px/1 inherit;font-family:inherit;cursor:pointer;transition:background .25s}
 .cpa-seg button.on{color:#fff;font-weight:600;background:#5C5C61}
