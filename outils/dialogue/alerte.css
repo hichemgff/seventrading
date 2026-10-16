@@ -30,6 +30,8 @@
 .jda-ok:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .jda-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;margin-top:10px}
 .jda-ov.confirmer .jda-b>*,.jda-ov.demander .jda-b>*{flex:1 1 auto;min-width:120px;white-space:nowrap}
+.jda-b.empile{flex-direction:column-reverse;flex-wrap:nowrap}
+.jda-b.empile>*{flex:0 0 auto;width:100%}
 .jda-non{color:#EDEDED;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font-weight:500}
 .jda-non:hover{background:rgba(255,255,255,.1)}
 .jda-non:focus-visible{outline:2px solid rgba(255,255,255,.35);outline-offset:3px}

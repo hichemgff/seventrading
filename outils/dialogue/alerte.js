@@ -90,6 +90,10 @@ function jdaSuivant(){
     +'</div></div>';
   document.body.appendChild(ov);
   JDA.el=ov;
+  // Deux boutons dont un libellé ne tient pas dans sa moitié (« Refaire mon équation ») : l'un sous l'autre, l'action en haut,
+  // comme une alerte d'iOS — le texte ne déborde jamais du bouton.
+  var bb=ov.querySelector('.jda-b');
+  if(bb&&bb.children.length>1&&[].some.call(bb.children,function(b){return b.scrollWidth>b.clientWidth+1}))bb.classList.add('empile');
   var prec=document.activeElement, fait=false, inp=ov.querySelector('.jda-in');
   function fin(oui){
     if(fait)return;fait=true;

@@ -14237,6 +14237,8 @@ html.v2-calme .kal *,html.v2-calme .kal *::before,html.v2-calme .kal *::after{an
 .jda-ok:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .jda-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%;margin-top:10px}
 .jda-ov.confirmer .jda-b>*,.jda-ov.demander .jda-b>*{flex:1 1 auto;min-width:120px;white-space:nowrap}
+.jda-b.empile{flex-direction:column-reverse;flex-wrap:nowrap}
+.jda-b.empile>*{flex:0 0 auto;width:100%}
 .jda-non{color:#EDEDED;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);font-weight:500}
 .jda-non:hover{background:rgba(255,255,255,.1)}
 .jda-non:focus-visible{outline:2px solid rgba(255,255,255,.35);outline-offset:3px}
@@ -17946,8 +17948,7 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 #eq .eq-rep-plus svg{width:14px;height:14px;stroke-width:2}
 #eq .eq-rep-plus.on{color:var(--e-mu);background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08)}
 .eq-ph{font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:999px;color:var(--e-iv);background:rgba(255,255,255,.07);white-space:nowrap;font-style:normal}
-.eq-ph.funded{color:var(--e-v-p);background:rgba(48,209,88,.14)}
-.eq-ph.live{color:#c4b5fd;background:rgba(139,92,246,.16)}
+/* La phase n'est plus une couleur (le style d'Apple) : Financé et Live en pastille grise, comme Challenge. */
 .eq-chips{display:flex;flex-wrap:wrap;gap:6px}
 #eq .eq-chip{display:inline-flex;align-items:center;gap:7px;max-width:100%;height:32px;padding:0 11px 0 6px;border-radius:999px;font-size:12.5px;font-weight:500;color:var(--e-tx);
   background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09);transition:background .2s,border-color .2s,color .2s}
@@ -17974,58 +17975,138 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-posee b{font-size:14px;font-weight:600;color:#fff}
 .eq-posee small{font-size:12px;line-height:1.35;color:var(--e-mu)}
 
-/* ── L'avis du jour : la carte du verdict, trois colonnes à filets ── */
-.eq-avis2{position:relative;border-radius:24px;padding:18px 22px 20px;display:grid;gap:14px}
+/* ── L'avis du jour, en images : le verdict (le feu, le score, ta taille en crans), puis trois cartes — ta lecture du jour,
+   tes comptes, ta journée. L'état en couleurs pleines (vert, ambre, rouge) ; la couleur d'une famille dans ses tuiles d'icône
+   seulement. ── */
+.eq-avis2{position:relative;border-radius:24px;padding:18px 22px 22px;display:grid;gap:16px}
 .eq-av-h{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .eq-av-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.eq-av-tete{margin:0;font-size:clamp(19px,1.6vw,23px);font-weight:650;letter-spacing:-.02em;line-height:1.25;color:#fff}
+.eq-av-tete{margin:0;font-size:clamp(22px,2vw,30px);font-weight:700;letter-spacing:-.025em;line-height:1.15;color:#fff}
 .eq-av-tete.vert{color:var(--e-v-l)}.eq-av-tete.prudence{color:var(--e-a-l)}.eq-av-tete.stop{color:var(--e-r-l)}
+.eq-av-tete span{margin-left:12px;font-size:.62em;font-weight:600;color:var(--e-mu);letter-spacing:0}
 .eq-av-vide{margin:0;font-size:13.5px;color:var(--e-mu)}
-.eq-av-z{display:grid;gap:14px}
-.eq-av-g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);align-items:stretch;border-top:1px solid var(--e-ln)}
-.eq-av-col{display:grid;gap:16px;align-content:start;min-width:0;padding:14px 20px 2px}
-.eq-av-col:first-child{padding-left:0}
-.eq-av-col:last-child{padding-right:0}
-.eq-av-col+.eq-av-col{border-left:1px solid var(--e-ln)}
-.eq-av-b{display:grid;gap:8px;min-width:0}
-.eq-av-b h3{margin:0;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--e-mu);text-transform:none;letter-spacing:.01em}
-.eq-av-b[style] h3{color:color-mix(in srgb,var(--eq-c) 72%,#fff)}
-.eq-av-b[style] h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--eq-c)}
-.eq-av-b.alertes h3{color:var(--e-r-l)}
-.eq-av-b ul{list-style:none;margin:0;padding:0;display:grid;gap:7px}
-.eq-av-b li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:9px;align-items:baseline;font-size:12.5px;line-height:1.5;color:var(--e-mu)}
-.eq-av-b li b{color:#fff;font-weight:600}
-.eq-av-b li.fam b{color:color-mix(in srgb,var(--eq-c) 60%,#fff)}
-.eq-av-fl{margin:4px 0 -1px;display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:600;color:color-mix(in srgb,var(--eq-c) 72%,#fff)}
-.eq-av-fl i{width:14px;height:2px;border-radius:2px;background:var(--eq-c)}
-/* L'avis proposé : le niveau d'abord ; l'explication de chaque ligne attend « Lire les explications ». */
-.eq-avis2:not(.tout) .eq-av-x{display:none}
-#eq .eq-av-tout{justify-self:start;margin:2px 0 0 -10px}
-.eq-av-d{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2);transform:translateY(-1px)}
-.eq-av-d.n0{background:var(--e-r)}.eq-av-d.n1{background:var(--e-a)}.eq-av-d.n2{background:var(--e-v)}
-.eq-av-b li.eq-av-cpt{grid-template-columns:auto minmax(0,1fr);row-gap:6px;align-items:center}
-.eq-av-cpt>div{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
-.eq-av-cpt>span{grid-column:2;display:flex;flex-wrap:wrap;gap:5px}
-.eq-av-cpt u{text-decoration:none;font-size:11.5px;color:#fff;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);white-space:nowrap}
-.eq-av-cpt u.fam{background:color-mix(in srgb,var(--eq-c) 10%,transparent);border-color:color-mix(in srgb,var(--eq-c) 42%,transparent)}
-.eq-av-cpt u.feu{color:var(--e-mu)}
-.eq-av-cpt u.feu.vert{color:var(--e-v-p);border-color:rgba(48,209,88,.4)}.eq-av-cpt u.feu.prudence{color:var(--e-a-p);border-color:rgba(245,165,36,.4)}.eq-av-cpt u.feu.stop{color:var(--e-r-p);border-color:rgba(255,69,58,.4)}
-.eq-av-f{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25)}
+.eq-av-z{display:grid;gap:16px}
+.eq-av-f{width:10px;height:10px;border-radius:50%;flex:0 0 auto;background:rgba(255,255,255,.25)}
 .eq-av-f.vert{background:var(--e-v)}.eq-av-f.prudence{background:var(--e-a)}.eq-av-f.stop{background:var(--e-r)}
 .eq-av-lg{display:inline-flex;align-items:center;flex:0 0 auto}
-.eq-av-lg i{font-style:normal;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:9px;font-weight:600;color:#fff;background:#141417;overflow:hidden;box-shadow:0 0 0 2px #0d0d10!important}
-.eq-av-lg i .jd-flogo{width:22px!important;height:22px!important;border-radius:7px}
+.eq-av-lg i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:9px;font-weight:600;color:#fff;background:#141417;overflow:hidden;box-shadow:0 0 0 2px #0d0d10!important}
+.eq-av-lg i .jd-flogo{width:24px!important;height:24px!important;border-radius:7px}
 .eq-av-lg.pile i+i{margin-left:-7px}
-.eq-av-b ul.long{max-height:420px;overflow-y:auto;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
-.eq-av-b li.eq-av-reste{grid-template-columns:minmax(0,1fr);font-size:12px;color:var(--e-mu2)}
 #eq .eq-av-plus{justify-self:start;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:12px;font-weight:500;color:#fff;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
 #eq .eq-av-plus:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
 #eq .eq-av-plus svg{width:12px;height:12px;stroke-width:2}
-.eq-av-b li.al{color:#fff}
-.eq-av-b li.al svg{width:14px;height:14px;color:var(--e-r-l);transform:translateY(2px)}
-.eq-av-b li.ok svg{width:14px;height:14px;color:var(--e-v-l);transform:translateY(2px)}
-.eq-av-b li.rap{color:#fff}
-.eq-av-b li.rap svg{width:14px;height:14px;color:var(--eq-c);transform:translateY(2px)}
+/* Le verdict. */
+.eq-avv-v{display:flex;align-items:center;flex-wrap:wrap;gap:14px 26px;padding:16px 18px;border-radius:20px;background:rgba(118,118,128,.1)}
+.eq-feu3.ligne{grid-auto-flow:column;gap:7px;padding:7px}
+.eq-feu3.ligne i{width:24px;height:24px}
+.eq-avv-vt{display:grid;gap:4px;min-width:0;flex:1 1 220px}
+.eq-avv-vt small{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--e-mu)}
+.eq-avv-vt small svg{width:13px;height:13px}
+.eq-avv-ta{display:grid;grid-template-columns:auto auto;grid-template-areas:'t t' 'c b';align-items:center;gap:6px 12px}
+.eq-avv-ta small{grid-area:t;font-size:12px;font-weight:600;color:var(--e-mu)}
+.eq-avv-ta b{grid-area:b;font-size:16px;font-weight:650;color:#fff;white-space:nowrap}
+.eq-avv-cr{grid-area:c;display:flex;gap:4px}
+.eq-avv-cr i{width:14px;height:22px;border-radius:5px;background:#2C2C2E}
+.eq-avv-cr.vert i.on{background:#30D158}.eq-avv-cr.prudence i.on{background:#F5A524}
+.eq-avv-cr.stop i{background:#2C2C2E;box-shadow:inset 0 0 0 1.5px #FF453A!important}
+.eq-avv-stop{flex:1 0 100%;margin:0;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:#FF453A}
+.eq-avv-stop svg{width:16px;height:16px;stroke-width:2.4!important}
+/* Les trois cartes. */
+.eq-avv-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:'lec jour' 'cpt cpt';gap:14px;align-items:start}
+.eq-avv-g>.lecture{grid-area:lec}.eq-avv-g>.journee{grid-area:jour}.eq-avv-g>.comptes{grid-area:cpt}
+.eq-avv-c{display:grid;gap:12px;align-content:start;min-width:0;padding:16px 16px 18px;border-radius:20px;background:rgba(118,118,128,.1)}
+.eq-avv-c h3{margin:0;display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff}
+.eq-avv-c h3 em{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;color:#fff;background:#2C2C2E}
+.eq-avv-c h4{margin:0 0 6px;font-size:12px;font-weight:600;color:var(--e-mu)}
+.eq-avv-gr.r h4{color:#FF6961}.eq-avv-gr.a h4{color:var(--e-a-l)}.eq-avv-gr.v h4{color:#30D158}
+.eq-avv-gr{display:grid;gap:6px}
+.eq-avv-gr h4{margin:2px 0 0}
+.eq-avv-bar{display:flex;gap:4px}
+.eq-avv-bar i{flex:1 1 0;height:12px;border-radius:999px;background:#3A3A3C}
+.eq-avv-bar i.e-v{background:#30D158}.eq-avv-bar i.e-a{background:#F5A524}.eq-avv-bar i.e-r{background:#FF453A}
+.eq-avv-nb{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--e-mu)}
+.eq-avv-nb span{display:inline-flex;align-items:center;gap:6px}
+.eq-avv-nb b{color:#fff;font-weight:650}
+.eq-avv-nb i{width:8px;height:8px;border-radius:50%;background:#636366}
+.eq-avv-nb .e-v i{background:#30D158}.eq-avv-nb .e-a i{background:#F5A524}.eq-avv-nb .e-r i{background:#FF453A}
+.eq-avv-i{width:30px;height:30px;flex:0 0 auto;border-radius:9px;display:grid;place-items:center;color:var(--eq-c);background:color-mix(in srgb,var(--eq-c) 16%,#1C1C1E)}
+.eq-avv-i svg{width:15px;height:15px}
+.eq-avv-i svg.eq-bat{width:18px;height:10px}
+#eq .eq-avv-l{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:50px;padding:7px 10px 7px 8px;border-radius:14px;
+  text-align:left;color:#fff;background:rgba(0,0,0,.2);border:0;transition:background .2s}
+#eq .eq-avv-l:hover{background:rgba(0,0,0,.34)}
+.eq-avv-n{display:grid;gap:1px;min-width:0}
+.eq-avv-n b{font-size:14px;font-weight:600}
+.eq-avv-n small{font-size:12px;color:var(--e-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-avv-e{font-style:normal;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:600;color:#fff;white-space:nowrap}
+.eq-avv-e i{width:8px;height:8px;border-radius:50%;background:#636366}
+.eq-avv-e.e-v i{background:#30D158}.eq-avv-e.e-a i{background:#F5A524}.eq-avv-e.e-r i{background:#FF453A}
+.eq-avv-chs{display:flex;flex-wrap:wrap;gap:6px}
+#eq .eq-avv-ch{display:inline-flex;align-items:center;gap:8px;min-height:40px;max-width:100%;padding:4px 12px 4px 4px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;
+  background:rgba(0,0,0,.2);border:0;transition:background .2s}
+#eq .eq-avv-ch:hover{background:rgba(0,0,0,.34)}
+#eq .eq-avv-ch .eq-avv-i{width:30px;height:30px;border-radius:50%}
+.eq-avv-ch>span:not(.eq-avv-i){white-space:nowrap}
+.eq-avv-ch em{font-style:normal;font-weight:500;color:var(--e-mu);white-space:nowrap}
+#eq .eq-avv-ch.fo.n2 em{color:#30D158}#eq .eq-avv-ch.fo.n1 em{color:var(--e-a-l)}#eq .eq-avv-ch.fo.n0 em{color:#FF6961}
+/* Tes comptes : une carte par compte, quatre pictogrammes. */
+.eq-avv-as{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px}
+.eq-avv-as.long{max-height:620px;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.eq-avv-a{display:grid;gap:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,.2);min-width:0}
+.eq-avv-ah{display:flex;align-items:center;gap:8px;min-width:0}
+.eq-avv-ah b{font-size:14px;font-weight:600;color:#fff;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-avv-ah .eq-avv-f,.eq-avv-ah>.eq-av-f{margin-left:auto}
+.eq-avv-f{width:10px;height:10px;border-radius:50%;flex:0 0 auto;margin-left:auto;background:rgba(255,255,255,.25)}
+.eq-avv-f.vert{background:#30D158}.eq-avv-f.prudence{background:#F5A524}.eq-avv-f.stop{background:#FF453A}
+.eq-avv-ps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.eq-avv-p{display:grid;gap:6px;align-content:start;padding:9px 10px;border-radius:12px;background:#1C1C1E;min-width:0;cursor:help}
+.eq-avv-p small{font-size:11px;font-weight:600;color:var(--e-mu2)}
+.eq-avv-p b{font-size:13px;font-weight:650;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-avv-sq{display:flex;flex-wrap:wrap;gap:3px;min-height:16px}
+.eq-avv-sq i{width:10px;height:16px;border-radius:3px;background:#2C2C2E}
+.eq-avv-sq i.v{background:#30D158}.eq-avv-sq i.a{background:#F5A524}.eq-avv-sq i.r{background:#FF453A}
+.eq-avv-br{display:flex;gap:3px;min-height:16px}
+.eq-avv-br i{font-style:normal;display:grid;place-items:center;min-width:24px;height:18px;padding:0 4px;border-radius:6px;font-size:10px;font-weight:700;color:var(--e-mu2);background:#2C2C2E}
+.eq-avv-br i.avant{color:rgba(255,255,255,.22);background:#232325}
+.eq-avv-br i.on{color:#fff;background:#5C5C61}
+.eq-avv-br.stop i{color:rgba(255,255,255,.22)}
+.eq-avv-am{display:flex;align-items:center;height:18px;color:#AEAEB2}
+.eq-avv-am svg{width:18px;height:18px}
+.eq-avv-p .eq-ins-j{gap:0}
+.eq-avv-p .eq-ins-jp{height:8px;margin-top:5px}
+.eq-avv-p .eq-ins-je{display:none}
+.eq-avv-p .eq-ins-jp>u{top:-3px;bottom:-3px}
+/* Ta journée : la frise de 8 h à 22 h en grand ; à plat (rouge sombre plein) et taille réduite (ambre sombre plein). */
+.eq-avv-jr .eq-ins-jp{height:18px;margin-top:28px}
+.eq-avv-jr .eq-ins-jp>i.flat{top:-3px;bottom:-3px;border-radius:5px;background:#7C221C}
+.eq-avv-jr .eq-ins-jp>i.reduit{top:-3px;bottom:-3px;border-radius:5px;background:#6B4A12}
+.eq-avv-jr .eq-ins-jp>u.fort{top:-7px;bottom:-7px}
+.eq-avv-leg{margin:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11.5px;color:var(--e-mu)}
+.eq-avv-leg span{display:inline-flex;align-items:center;gap:6px}
+.eq-avv-leg i{width:14px;height:8px;border-radius:3px;background:#636366}
+.eq-avv-leg i.prime{background:#30D158}.eq-avv-leg i.flat{background:#7C221C}.eq-avv-leg i.reduit{background:#6B4A12}.eq-avv-leg i.fort{width:3px;height:12px;border-radius:2px;background:#FF453A}
+.eq-avv-al{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.eq-avv-al li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:9px 10px;border-radius:14px;background:rgba(0,0,0,.2)}
+.eq-avv-al time{display:grid;place-items:center;min-width:52px;height:26px;padding:0 8px;border-radius:8px;font-size:13px;font-weight:700;color:#fff;background:#3A3A3C}
+.eq-avv-al li>div{display:grid;gap:2px;min-width:0}
+.eq-avv-al b{font-size:13.5px;font-weight:650;color:#fff}
+.eq-avv-al span{font-size:13px;line-height:1.4;color:#fff}
+.eq-avv-al small{font-size:12px;line-height:1.4;color:var(--e-mu)}
+.eq-avv-al li.al>svg{width:16px;height:16px;margin:2px 0 0 4px;color:#F5A524}
+.eq-avv-al li.ok>svg{width:16px;height:16px;margin:2px 0 0 4px;color:#30D158}
+.eq-avv-rap{display:grid;gap:6px}
+.eq-avv-lk{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;background:#2C2C2E}
+.eq-avv-lk svg{width:13px;height:13px;color:#AEAEB2}
+/* Pas encore d'avis, ou l'avis écrit par le trader. */
+.eq-avv-att{display:grid;gap:12px;padding:16px 18px;border-radius:20px;background:rgba(118,118,128,.1)}
+.eq-avv-att>p{margin:0;font-size:14px;color:var(--e-mu)}
+.eq-avv-pg .eq-ins-p{margin:6px 0 24px}
+.eq-avv-ch em{margin-left:2px}
+.eq-avv-mot{display:grid;gap:6px;padding:14px 18px;border-radius:20px;background:rgba(118,118,128,.1)}
+.eq-avv-mot h3{margin:0 0 4px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--e-mu)}
+.eq-avv-mot h3 svg{width:14px;height:14px}
+.eq-avv-mot p{margin:0;font-size:14px;line-height:1.5;color:#fff}
+.eq-avv-vide{margin:0;font-size:13px;color:var(--e-mu)}
 #eq #eq-avis,#eq .eq-pas-ta{width:100%;min-height:200px;resize:vertical;padding:12px 14px;border-radius:16px;font:400 13.5px/1.6 var(--v-sans,'Geist',sans-serif);color:#fff;
   background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 2px rgba(0,0,0,.45)!important;outline:0;transition:border-color .2s,box-shadow .2s}
 #eq #eq-avis:focus,#eq .eq-pas-ta:focus{border-color:rgba(255,255,255,.32);box-shadow:0 0 0 3px rgba(255,255,255,.07)!important}
@@ -18553,109 +18634,184 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-rr li>i{grid-column:1/-1;height:6px;border-radius:999px;background:rgba(255,255,255,.05);overflow:hidden}
 .eq-rr li>i b{display:block;height:100%;border-radius:999px;background:var(--e-r)}
 
-/* ── Par-dessus l'équation : la fiche d'un voyant et le chemin, des feuilles de verre épais d'Apple (flou de 36 px, 32 px de
-   rayon, un filet clair) ; au téléphone, des feuilles qui montent du bas. L'équation derrière est inerte et ne défile plus. ── */
-#eq.voir,#eq.pas{overflow:hidden}
-.eq-vf-ov,.eq-ch-ov{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px}
-.eq-vf-fond{position:absolute;inset:0;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:eqPasIn .25s ease-out}
-.eq-ch-ov{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:eqPasIn .3s ease-out}
-@keyframes eqPasIn{from{opacity:0}to{opacity:1}}
-.eq-vf,.eq-chm{position:relative;display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);border-radius:32px;overflow:hidden;
-  background:rgba(30,30,32,.92);-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);border:1px solid rgba(255,255,255,.1);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 30px 80px -30px rgba(0,0,0,.95)!important;animation:eqFeuille .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes eqFeuille{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-.eq-vf{width:min(720px,100%)}
-.eq-vf-h{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px 8px 22px}
-.eq-vf-fam{display:inline-flex;align-items:center;gap:9px;min-width:0;font-size:13.5px;font-weight:600;color:#fff}
-.eq-vf-fam>span:not(.eq-fv-i){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eq-vf-fam small{font-size:12px;font-weight:500;color:var(--e-mu);white-space:nowrap}
+/* ── Le chemin et la fiche d'un voyant, en pleine page (choix de l'utilisateur, 16 octobre 2026 : « je pense que c'était mieux
+   en pleine page » ; en fenêtre, ils « sautaient » d'une étape à l'autre, la fenêtre se recentrant sur sa nouvelle hauteur). La
+   barre du haut reste ; dessous, les étapes en traits (eqChNavHTML, eqVfNavHTML) ; la page part de son haut, la barre d'action
+   reste collée en bas, au même endroit à chaque étape. Une vue nouvelle paraît en fondu (l'opacité seule : rien ne se déplace). ── */
+#eq.on.pas,#eq.on.voir{display:flex;flex-direction:column}
+#eq.pas>.eq-tete,#eq.voir>.eq-tete{flex:0 0 auto}
+.eq-chp,.eq-vfp{flex:1 0 auto;display:flex;flex-direction:column;min-width:0}
+#eq .neuf{animation:eqFondu .24s ease-out}
+@keyframes eqFondu{from{opacity:0}to{opacity:1}}
+/* La barre des étapes : une suite de traits par famille, son nom au-dessus (le point à sa couleur) ; l'étape montrée, plus
+   haute et cerclée de blanc ; une étape réglée à la couleur de son niveau. Le doigt touche 14 px au-dessus et au-dessous. */
+.eq-chn{display:flex;align-items:center;gap:16px;min-height:56px;margin:0 auto;padding:2px var(--eq-gout) 10px}
+.eq-chn-r{position:relative;flex:1 1 auto;display:flex;align-items:flex-end;gap:14px;min-width:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 2px 4px}
+.eq-chn-r::-webkit-scrollbar{display:none}
+.eq-chn-r.fd{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.eq-chn-r.fg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.eq-chn-r.fg.fd{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.eq-chn-g{flex:var(--n) 1 0;display:grid;gap:7px}
+.eq-chn-g.fin{flex:0 0 auto;min-width:58px}
+.eq-chn-l{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--e-mu2);white-space:nowrap;transition:color .2s}
+.eq-chn-l i{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:var(--eq-c)}
+.eq-chn-g.on .eq-chn-l{color:#fff}
+.eq-chn-s{display:flex;align-items:center;gap:4px;height:14px}
+#eq .eq-chn-s button{position:relative;flex:1 1 0;min-width:10px;height:6px;padding:0;border:0;border-radius:999px;background:#3A3A3C;transition:background .3s,height .2s}
+#eq .eq-chn-s button::after{content:'';position:absolute;left:-2px;right:-2px;top:-14px;bottom:-14px}
+#eq .eq-chn-s button:hover{background:#48484A}
+#eq .eq-chn-s button.e-v{background:#30D158}#eq .eq-chn-s button.e-a{background:#F5A524}#eq .eq-chn-s button.e-r{background:#FF453A}
+#eq .eq-chn-s button.h{background:#636366}
+#eq .eq-chn-s button.now{height:10px;box-shadow:0 0 0 2px #070709,0 0 0 3.5px rgba(255,255,255,.88)!important}
+#eq .eq-chn-s button.now:not(.e-v):not(.e-a):not(.e-r):not(.h){background:#AEAEB2}
+.eq-chn-n{flex:0 0 auto;font-size:13px;font-weight:500;color:var(--e-mu);white-space:nowrap}
+/* La fiche : « ‹ L'équation » à gauche, la famille et son rang, ‹ › à droite. */
+#eq .eq-retour{flex:0 0 auto;padding:0 14px 0 10px}
+#eq .eq-retour svg{width:16px;height:16px}
+.eq-vfn .eq-vf-fam{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:7px;font-size:13.5px;font-weight:600;color:#fff;white-space:nowrap}
+.eq-vfn .eq-vf-fam small{font-size:12px;font-weight:500;color:var(--e-mu)}
 .eq-vf-nav{display:flex;align-items:center;gap:6px;flex:0 0 auto}
 #eq .eq-vf-nav .eq-rond:disabled{opacity:.35}
-.eq-vf-c{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 22px 22px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
-/* Le chemin : une question par écran, la progression en haut (un trait par étape, à la couleur de son niveau une fois réglée). */
-.eq-chm{width:min(580px,100%)}
-.eq-ch-hd{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:18px 16px 4px 24px}
-.eq-ch-prog{flex:1 1 auto;display:flex;gap:4px;min-width:0}
-#eq .eq-ch-prog button{flex:1 1 0;min-width:5px;height:5px;padding:0;border:0;border-radius:999px;background:#3A3A3C;transition:background .3s,height .2s;position:relative}
-/* Un trait fin, mais une cible de doigt : la zone qu'on touche dépasse le trait de 16 px au-dessus et au-dessous. */
-#eq .eq-ch-prog button::after{content:'';position:absolute;left:-2px;right:-2px;top:-16px;bottom:-16px}
-#eq .eq-ch-prog button.e-v{background:#30D158}#eq .eq-ch-prog button.e-a{background:#F5A524}#eq .eq-ch-prog button.e-r{background:#FF453A}
-#eq .eq-ch-prog button.h{background:#636366}
-#eq .eq-ch-prog button.fin{flex:0 0 22px}
-#eq .eq-ch-prog button.now{background:#AEAEB2;height:7px}
-.eq-ch-c{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 24px 6px;display:grid;gap:14px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
-.eq-ch-c>*{animation:eqChMonte .4s cubic-bezier(.2,.8,.2,1) both}
-.eq-ch-c>*:nth-child(2){animation-delay:40ms}.eq-ch-c>*:nth-child(3){animation-delay:80ms}.eq-ch-c>*:nth-child(4){animation-delay:120ms}.eq-ch-c>*:nth-child(n+5){animation-delay:160ms}
-@keyframes eqChMonte{from{opacity:0;transform:translateY(8px)}}
-.eq-ch-sur{margin:0;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:500;color:var(--e-mu)}
-.eq-ch-t{margin:0;font-size:30px;font-weight:750;letter-spacing:-.03em;line-height:1.1;color:#fff;outline:0;text-wrap:balance}
-.eq-ch-d{margin:-6px 0 0;font-size:14.5px;line-height:1.5;color:var(--e-mu)}
-.eq-ch-lit{margin:0;font-size:14px;line-height:1.45;color:#fff}
+
+/* Le chemin : la question à gauche, ce que Minotor voit à droite ; la fin sur une colonne. */
+.eq-chp-in{width:100%;max-width:1400px;margin:0 auto;padding:34px var(--eq-gout) 34px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:28px 60px;align-items:start}
+.eq-chp-in.fin{grid-template-columns:minmax(0,1fr);max-width:980px}
+.eq-chp-q{display:grid;gap:16px;align-content:start;min-width:0}
+.eq-chp-v{min-width:0;display:grid;gap:14px}
+.eq-chp-v .eq-lu{padding:22px 24px 24px;border-radius:24px;gap:14px}
+.eq-chp-v .eq-lu-t{font-size:13px}
+.eq-chp-v .eq-ins figcaption{font-size:14px}
+.eq-ch-sur{margin:0;display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:500;color:var(--e-mu)}
+.eq-ch-t{margin:0;font-size:44px;font-weight:750;letter-spacing:-.035em;line-height:1.06;color:#fff;outline:0;text-wrap:balance}
+.eq-ch-d{margin:-4px 0 4px;font-size:16px;line-height:1.5;color:var(--e-mu);max-width:60ch}
+.eq-ch-lit{margin:2px 0 0;font-size:16px;line-height:1.45;color:#fff}
 .eq-ch-lit b{font-weight:700}
 .eq-ch-lit b.e-v{color:#30D158}.eq-ch-lit b.e-a{color:#F5A524}.eq-ch-lit b.e-r{color:#FF453A}
-.eq-ch-lit small{font-size:12.5px;color:var(--e-mu)}
-.eq-chm .eq-seg3{border-radius:14px}
-#eq .eq-chm .eq-s3{min-height:46px;font-size:14px;border-radius:12px}
+.eq-ch-lit small{font-size:13px;color:var(--e-mu)}
+/* Les trois niveaux, en grandes cartes : la touche, le symbole de l'état dans son disque, le niveau et ce qu'il veut dire. */
+.eq-chp .eq-seg3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border-radius:0;background:none}
+#eq .eq-chp .eq-s3{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:112px;padding:14px 16px 14px;border-radius:20px;text-align:left;
+  color:#fff;background:rgba(118,118,128,.12);border:1.5px solid transparent;font-size:16px;font-weight:600;transition:background .2s,border-color .2s,transform .15s}
+#eq .eq-chp .eq-s3:hover{background:rgba(118,118,128,.2)}
+#eq .eq-chp .eq-s3.on{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.62)}
+#eq .eq-chp .eq-s3 kbd{position:absolute;right:14px;top:14px;font-size:11px;color:var(--e-mu2)}
+#eq .eq-chp .eq-s3 i{width:28px;height:28px;margin-bottom:6px;display:grid;place-items:center;color:#fff}
+#eq .eq-chp .eq-s3 i svg{width:15px;height:15px;stroke-width:2.6!important}
+#eq .eq-chp .eq-s3 i b{font-size:15px;font-weight:800;line-height:1}
+#eq .eq-chp .eq-s3 span{font-size:17px;line-height:1.2}
+#eq .eq-chp .eq-s3 small{font-size:13px;font-weight:500;color:var(--e-mu)}
+#eq .eq-chp .eq-s3.on small{color:rgba(255,255,255,.78)}
+/* Ta forme : trois grandes cartes (ses piles). */
 .eq-fq.ch{display:grid;gap:10px;margin:0}
 .eq-fq.ch .eq-fq-t{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
-#eq .eq-fq.ch .eq-fq-b{min-height:86px;padding:14px 64px 14px 16px;border-radius:20px;gap:14px;background:rgba(118,118,128,.12)}
+#eq .eq-fq.ch .eq-fq-b{min-height:88px;padding:14px 64px 14px 18px;border-radius:20px;gap:16px;background:rgba(118,118,128,.12)}
 #eq .eq-fq.ch .eq-fq-b:hover{background:rgba(118,118,128,.2)}
 #eq .eq-fq.ch .eq-fq-b.on{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.6)}
-.eq-fq.ch .eq-fq-c b{font-size:16px}
-.eq-fq.ch .eq-fq-c small{font-size:13px}
-#eq .eq-fq.ch .eq-fq-ok{right:16px;width:26px;height:26px;margin-top:-13px}
+.eq-fq.ch .eq-fq-c b{font-size:17px}
+.eq-fq.ch .eq-fq-c small{font-size:13.5px}
+#eq .eq-fq.ch .eq-fq-ok{right:18px;width:28px;height:28px;margin-top:-14px}
+/* Ce que ta forme fait au feu : pour chaque réponse, les feux encore possibles. */
+.eq-fe ul{list-style:none;margin:0;padding:0;display:grid;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.18)}
+.eq-fe li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'p b l' 'p s l';column-gap:14px;row-gap:1px;align-items:center;min-height:64px;padding:10px 16px}
+.eq-fe li+li::before{content:'';position:absolute;left:62px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
+.eq-fe li>.eq-bat{grid-area:p}
+.eq-fe li>b{grid-area:b;font-size:15px;font-weight:650;color:#fff;align-self:end}
+.eq-fe li>small{grid-area:s;font-size:12.5px;color:var(--e-mu);align-self:start}
+.eq-fe li.on{background:rgba(255,255,255,.07)}
+.eq-fe-l{grid-area:l;display:flex;gap:5px;padding:5px 7px;border-radius:999px;background:#141416}
+.eq-fe-l i{width:14px;height:14px;border-radius:50%;background:#2C2C2E}
+.eq-fe-l i.r.ok{background:#FF453A}.eq-fe-l i.a.ok{background:#F5A524}.eq-fe-l i.v.ok{background:#30D158}
+/* Les comptes d'une étape. */
 .eq-ch-cpt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);border-radius:16px;overflow:hidden;background:rgba(118,118,128,.12)}
-.eq-ch-cpt li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto);gap:2px 10px;align-items:center;min-height:42px;padding:6px 14px;font-size:13px;color:var(--e-mu)}
-.eq-ch-cpt li+li::before{content:'';position:absolute;left:34px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
+.eq-ch-cpt li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto);gap:2px 10px;align-items:center;min-height:44px;padding:6px 16px;font-size:13.5px;color:var(--e-mu)}
+.eq-ch-cpt li+li::before{content:'';position:absolute;left:36px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
 .eq-ch-cpt li b{color:#fff;font-weight:600;min-width:0}
 .eq-ch-cpt li>.eq-cp-d{grid-area:auto}
 .eq-ch-cpt li span{min-width:0;text-align:right}
-/* Au téléphone, ce que dit le compte passe sous son nom. */
 @media (max-width:520px){.eq-ch-cpt li{grid-template-columns:auto minmax(0,1fr)}.eq-ch-cpt li span{grid-column:2;text-align:left}}
+.eq-chp-q>.eq-lien{justify-self:start;margin-left:-10px}
 .eq-cp-d{width:10px;height:10px;border-radius:50%;background:transparent;border:1.5px solid #636366}
 .eq-cp-d.n0{background:#FF453A;border:0}.eq-cp-d.n1{background:#F5A524;border:0}.eq-cp-d.n2{background:#30D158;border:0}
+/* Dynamique et matelas : leurs règles à gauche, la séquence à droite. */
 .eq-ch-lock{display:grid;gap:10px}
-.eq-ch-lk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.12)}
+.eq-ch-lk{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;padding:16px 18px;border-radius:20px;background:rgba(118,118,128,.12)}
 .eq-ch-lk>div{display:grid;gap:3px;min-width:0}
-.eq-ch-lk b{font-size:16px;font-weight:650;color:#fff}
-.eq-ch-lk span{font-size:14px;font-weight:600;color:#fff}
-.eq-ch-lk small{font-size:12.5px;line-height:1.45;color:var(--e-mu)}
+.eq-ch-lk b{font-size:17px;font-weight:650;color:#fff}
+.eq-ch-lk span{font-size:14.5px;font-weight:600;color:#fff}
+.eq-ch-lk small{font-size:13px;line-height:1.45;color:var(--e-mu)}
 .eq-ch-lk>:is(.eq-lien,.eq-lock-dsc){grid-column:2;justify-self:start;margin-left:-10px}
-.eq-ch-p{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 24px 8px}
-#eq .eq-ch-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;color:#fff;
+.eq-lock-v .eq-arbre{margin:4px 0 0}
+/* La barre d'action, collée en bas de l'écran : « Précédent » à gauche, les touches au milieu, l'action à droite. */
+.eq-chp-pied{position:sticky;bottom:0;z-index:5;margin-top:auto;background:rgba(7,7,9,.94);border-top:1px solid var(--e-ln);
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+.eq-chp-pin{max-width:1400px;margin:0 auto;padding:14px var(--eq-gout) calc(14px + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.eq-chp-pg{justify-self:start;min-width:0}.eq-chp-pd{justify-self:end;min-width:0}
+#eq .eq-ch-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;min-width:210px;padding:0 22px;border-radius:999px;font-size:15.5px;font-weight:600;color:#fff;
   background:rgba(255,255,255,.075);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;transition:background .2s,transform .15s}
 #eq .eq-ch-b:hover:not(:disabled){background:rgba(255,255,255,.12)}
 #eq .eq-ch-b:active:not(:disabled){transform:scale(.98)}
 #eq .eq-ch-b:disabled{opacity:.35}
 #eq .eq-ch-b svg{width:17px;height:17px}
-.eq-ch-k{margin:0;padding:2px 24px 14px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:11px;color:var(--e-mu2)}
+.eq-ch-k{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:11.5px;color:var(--e-mu2)}
 .eq-ch-k span{display:inline-flex;align-items:center;gap:4px}
 .eq-ch-k kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:6px;font:600 10.5px var(--v-sans,'Geist',sans-serif);color:#fff;background:#2C2C2E}
-/* Le bout du chemin : ton feu, ce qui est pour toi, à surveiller, contre toi ; « Poser l'équation », « Revoir une étape ». */
-.eq-ch-feu{display:flex;align-items:center;gap:18px;min-width:0}
+/* Le bout du chemin : ton feu en grand et son anneau, le bilan avec les symboles de chaque groupe, « Revoir une étape ». */
+.eq-chp-fin{display:grid;gap:20px;min-width:0}
+.eq-ch-feu{display:flex;align-items:center;gap:22px;min-width:0;padding:22px 26px;border-radius:28px;background:var(--e-verre);border:1px solid var(--e-ln)}
 .eq-ch-ft{flex:1 1 auto;display:grid;gap:4px;min-width:0}
-.eq-ch-feu .eq-titre{font-size:40px}
-.eq-ch-feu .eq-taille2{font-size:20px;cursor:default}
-.eq-ch-feu .eq-feu3 i{width:24px;height:24px}
-.eq-ch-bil{list-style:none;margin:0;padding:0;display:grid;border-radius:18px;overflow:hidden;background:rgba(118,118,128,.12)}
-.eq-ch-bil li{position:relative;display:grid;grid-template-columns:24px auto minmax(0,1fr);gap:12px;align-items:center;min-height:46px;padding:7px 16px}
-.eq-ch-bil li+li::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
-.eq-ch-g{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:transparent;border:1.5px solid #636366}
-.eq-ch-g svg{width:12px;height:12px;stroke-width:2.6!important}
-.eq-ch-g b{font-size:13px;font-weight:800}
+.eq-ch-feu .eq-titre{font-size:52px}
+.eq-ch-feu .eq-taille2{font-size:22px;cursor:default}
+.eq-ch-feu .eq-feu3 i{width:26px;height:26px}
+.eq-ch-bil{list-style:none;margin:0;padding:0;display:grid;border-radius:20px;overflow:hidden;background:rgba(118,118,128,.12)}
+.eq-ch-bil li{position:relative;display:grid;grid-template-columns:26px auto auto minmax(0,1fr);gap:14px;align-items:center;min-height:58px;padding:9px 18px}
+.eq-ch-bil li+li::before{content:'';position:absolute;left:58px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
+.eq-ch-g{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;background:transparent;border:1.5px solid #636366}
+.eq-ch-g svg{width:13px;height:13px;stroke-width:2.6!important}
+.eq-ch-g b{font-size:14px;font-weight:800}
 .eq-ch-bil li.e-v .eq-ch-g{background:#30D158;border:0}.eq-ch-bil li.e-a .eq-ch-g{background:#F5A524;border:0}.eq-ch-bil li.e-r .eq-ch-g{background:#FF453A;border:0}
 .eq-ch-bil li.e-h .eq-ch-g{background:#3A3A3C;border:0;color:#AEAEB2}
-.eq-ch-bil li>b{font-size:14.5px;font-weight:600;color:#fff;white-space:nowrap}
-.eq-ch-bil li>span:last-child{font-size:13px;color:var(--e-mu);text-align:right;min-width:0;overflow-wrap:anywhere}
-.eq-ch-rev{display:grid;border-radius:18px;overflow:hidden;background:rgba(118,118,128,.12)}
-#eq .eq-ch-re{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:48px;padding:7px 14px;text-align:left;color:#fff;background:transparent;border:0}
-#eq .eq-ch-re+.eq-ch-re::before{content:'';position:absolute;left:56px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
+.eq-ch-bil li>b{font-size:15.5px;font-weight:650;color:#fff;white-space:nowrap}
+.eq-ch-ics{display:flex;flex-wrap:wrap;gap:5px}
+.eq-ch-ics i{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--eq-c);background:color-mix(in srgb,var(--eq-c) 16%,#1C1C1E)}
+.eq-ch-ics i svg{width:15px;height:15px}
+.eq-ch-ics i svg.eq-bat{width:18px;height:10px}
+.eq-ch-bil li>span:last-child{font-size:13.5px;color:var(--e-mu);text-align:right;min-width:0;overflow-wrap:anywhere}
+.eq-ch-rev{display:grid;border-radius:20px;overflow:hidden;background:rgba(118,118,128,.12)}
+#eq .eq-ch-re{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:52px;padding:7px 16px;text-align:left;color:#fff;background:transparent;border:0}
+#eq .eq-ch-re+.eq-ch-re::before{content:'';position:absolute;left:58px;right:0;top:0;height:1px;background:rgba(84,84,88,.34)}
 #eq .eq-ch-re:hover{background:rgba(118,118,128,.14)}
-#eq .eq-ch-re b{font-size:14px;font-weight:600}
-#eq .eq-ch-re>span:not(.eq-fv-i){font-size:12.5px;color:var(--e-mu);white-space:nowrap}
+#eq .eq-ch-re b{font-size:14.5px;font-weight:600}
+#eq .eq-ch-re>span:not(.eq-fv-i){font-size:13px;color:var(--e-mu);white-space:nowrap}
 #eq .eq-ch-re>span.e-v{color:#30D158}#eq .eq-ch-re>span.e-a{color:#F5A524}#eq .eq-ch-re>span.e-r{color:#FF453A}
 #eq .eq-ch-re>svg{width:14px;height:14px;color:var(--e-mu2)}
-.eq-chm.fin .eq-ch-sur{font-weight:600}
+#eq .eq-ch-re .eq-fv-i>span{display:grid;place-items:center;width:100%;height:100%}
+.eq-chp.fin .eq-ch-sur{font-weight:600}
+
+/* La fiche d'un voyant : la question à gauche (le nom, la valeur, les niveaux), ce que Minotor voit à droite ; dessous, sur
+   toute la largeur, les comptes, « Note » et « Détail ». */
+.eq-vfp>.eq-vf{width:100%;max-width:1400px;margin:0 auto;padding:30px var(--eq-gout) 96px;min-width:0}
+.eq-t.page{gap:22px}
+.eq-t-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:24px 60px;align-items:start;min-width:0}
+.eq-t-top.seul{grid-template-columns:minmax(0,1fr);max-width:820px}
+.eq-t-a{display:grid;gap:18px;align-content:start;min-width:0}
+.eq-t-b{min-width:0;display:grid;gap:14px}
+.eq-t.page .eq-t-i{width:52px;height:52px;border-radius:15px}
+.eq-t.page .eq-t-i svg{width:25px;height:25px}
+.eq-t.page .eq-t-n b{font-size:36px;letter-spacing:-.03em}
+.eq-t.page .eq-t-hint{font-size:14.5px}
+.eq-t.page .eq-cv b{font-size:36px}
+.eq-t.page .eq-cv span{font-size:14px}
+.eq-t.page .eq-t-b .eq-lu{padding:22px 24px 24px;border-radius:24px;gap:14px}
+.eq-t.page .eq-t-b .eq-ins figcaption{font-size:14px}
+#eq .eq-t.page .eq-s3{min-height:48px;font-size:14.5px;border-radius:11px}
+.eq-t.page .eq-seg3{border-radius:13px}
+/* La règle de dynamique et de matelas : la règle à gauche, la séquence à droite. */
+.eq-vfp .eq-t.eq-lock{grid-template-columns:auto minmax(0,1fr) minmax(0,1.08fr);column-gap:18px}
+.eq-vfp .eq-lock-i{width:52px;height:52px;border-radius:15px}
+.eq-vfp .eq-lock-i svg{width:25px;height:25px}
+.eq-vfp .eq-lock-h b{font-size:36px}
+.eq-vfp .eq-lock-r{font-size:17px}
+.eq-vfp .eq-lock-v{margin-left:42px}
 
 /* ── « Ta stratégie » : le panneau des réglages, rangé par famille ── */
 .eq-st{position:fixed;inset:0;z-index:11;display:flex;justify-content:flex-end}
@@ -18907,9 +19063,6 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-hd-a{width:auto;flex:1 1 auto;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
   .eq-hd-a>.eq-hd-t{grid-column:1/-1;text-align:left}
   .eq-hd-a>.eq-posee{grid-column:1/-1}
-  .eq-av-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  .eq-av-g>.eq-av-col:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--e-ln);padding-left:0;padding-right:0;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
-  .eq-av-g>.eq-av-col:nth-child(2){padding-right:0}
   .eq-hist-g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .eq-hist-g>.eq-bloc:last-child{grid-column:1/-1}
   #eq .eq-nv .eq-lv{display:none}
@@ -18928,10 +19081,9 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-jour-m .eq-jour{justify-content:space-between;gap:8px}
   .eq-jour-m .eq-date{flex:1 1 auto;justify-content:center}
   .eq-haut{padding:20px 18px 14px;border-radius:24px;row-gap:14px}
-  .eq-av-g{grid-template-columns:minmax(0,1fr)}
-  .eq-av-col,.eq-av-col:first-child,.eq-av-col:last-child,.eq-av-g>.eq-av-col:nth-child(2){padding:14px 0 2px}
-  .eq-av-col+.eq-av-col{border-left:0;border-top:1px solid var(--e-ln)}
-  .eq-av-g>.eq-av-col:nth-child(3){grid-template-columns:minmax(0,1fr)}
+  .eq-avv-g{grid-template-columns:minmax(0,1fr);grid-template-areas:'lec' 'cpt' 'jour'}
+  .eq-avv-ch>span:not(.eq-avv-i),.eq-avv-ch em{white-space:normal}
+  #eq .eq-avv-ch{border-radius:18px;text-align:left}
   .eq-hist-g{grid-template-columns:minmax(0,1fr)}
   .eq-hist-g>.eq-bloc:last-child{grid-column:auto}
   #eq .eq-strat-b span{display:none}
@@ -18939,17 +19091,44 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   /* Les voyants : chaque famille sur toute la largeur, deux voyants par ligne. */
   .eq-fv{flex:1 1 100%}
   .eq-vo-l{grid-template-columns:repeat(2,minmax(0,1fr))}
-  /* La fiche d'un voyant et le chemin : des feuilles qui montent du bas, sur toute la largeur. */
-  .eq-vf-ov,.eq-ch-ov{place-items:end center;padding:0}
-  .eq-vf,.eq-chm{width:100%;max-height:calc(100dvh - 24px);border-radius:28px 28px 0 0;border-bottom:0;animation:eqMonteBas .38s cubic-bezier(.2,.8,.2,1)}
-  .eq-vf::before,.eq-chm::before{content:'';position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(255,255,255,.22)}
-  .eq-vf-h{padding:20px 14px 6px 18px}
-  .eq-vf-c{padding:6px 18px calc(18px + env(safe-area-inset-bottom))}
-  .eq-ch-hd{padding:22px 12px 4px 18px}
-  .eq-ch-c{padding:12px 18px 6px}
-  .eq-ch-p{padding:12px 18px calc(12px + env(safe-area-inset-bottom))}
-  .eq-ch-k{display:none}
-  .eq-ch-t{font-size:26px}
+  /* Le chemin et la fiche, en pleine page : une seule colonne ; la barre des étapes défile au doigt (la famille montrée au
+     milieu) ; la barre d'action en deux boutons. */
+  .eq-chn{gap:10px;min-height:52px;padding:0 16px 8px}
+  .eq-chn-r{gap:12px}
+  .eq-chn-n{display:none}
+  .eq-chp-in,.eq-t-top,.eq-chp-in.fin{grid-template-columns:minmax(0,1fr);padding:20px 16px 24px;gap:16px}
+  /* Au téléphone, ce que Minotor voit passe juste sous la question, avant les niveaux : on voit, puis on choisit (ta forme
+     garde ses trois cartes d'abord). */
+  .eq-chp-in:not(.fin)>.eq-chp-q{display:contents}
+  .eq-chp-in>.eq-chp-q>.eq-ch-sur{order:1}.eq-chp-in>.eq-chp-q>.eq-ch-t{order:2}.eq-chp-in>.eq-chp-q>.eq-ch-d{order:3}
+  .eq-chp-in>.eq-chp-v{order:4}
+  .eq-chp-in>.eq-chp-q>.eq-ch-lit{order:5}
+  .eq-chp-in>.eq-chp-q>:is(.eq-seg3,.eq-fq,.eq-ch-lock){order:6}
+  .eq-chp-in>.eq-chp-q>.eq-ch-cpt{order:7}.eq-chp-in>.eq-chp-q>.eq-lien{order:8}
+  .eq-chp-in:has(.eq-fe)>.eq-chp-v,.eq-chp-in:has(.eq-ch-lock)>.eq-chp-v{order:9}
+  .eq-ch-d{margin:-2px 0 0}
+  .eq-t-top{padding:0}
+  /* La fiche au téléphone, comme le chemin : on voit (ce que Minotor lit), puis on choisit (les trois niveaux) ; ta forme garde
+     ses trois choix d'abord, ce qu'elle fait au feu dessous. */
+  .eq-t-top:not(.seul){display:flex;flex-direction:column;gap:16px}
+  .eq-t-top:not(.seul)>.eq-t-a{display:contents}
+  .eq-t-top>.eq-t-a>.eq-t-h{order:1}.eq-t-top>.eq-t-a>.eq-t-cle{order:2}.eq-t-top>.eq-t-b{order:3}
+  .eq-t-top>.eq-t-a>:is(.eq-t-niv,.eq-fq){order:4}.eq-t-top>.eq-t-a>.eq-pq{order:5}
+  .eq-t-top:has(.eq-fe)>.eq-t-b{order:6}
+  .eq-vfp>.eq-vf{padding:18px 16px 80px}
+  .eq-chp-pin{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:10px}
+  .eq-chp-pin>.eq-ch-k{display:none}
+  .eq-chp-pg,.eq-chp-pd{justify-self:stretch}
+  #eq .eq-ch-b{width:100%;min-width:0;padding:0 14px}
+  .eq-ch-t{font-size:32px}
+  .eq-ch-d{font-size:15px}
+  .eq-t.page .eq-t-n b,.eq-vfp .eq-lock-h b{font-size:28px}
+  .eq-t.page .eq-cv b{font-size:28px}
+  .eq-vfp .eq-t.eq-lock{grid-template-columns:auto minmax(0,1fr)}
+  .eq-vfp .eq-lock-v{grid-column:1/-1;margin-left:0}
+  .eq-vfn .eq-vf-fam{display:none}
+  #eq .eq-retour span{display:none}
+  #eq .eq-retour{padding:0 11px}
   .eq-cj-r{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
   .eq-cj-v{grid-column:1/-1;justify-content:flex-start}
   /* La stratégie : la marque et la croix sur une ligne, la progression dessous ; les cartes sur deux colonnes. */
@@ -19005,11 +19184,14 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-fq:not(.ch):not(.vf) .eq-fq-t{grid-column:1/-1}
   #eq .eq-fq:not(.ch) .eq-fq-b{flex-direction:column;align-items:flex-start;gap:6px;padding:10px 10px 10px;min-height:0}
   #eq .eq-fq:not(.ch) .eq-fq-ok{top:14px;right:8px;margin-top:0;width:20px;height:20px}
-  #eq .eq-chm .eq-s3 kbd{display:none}
-  #eq .eq-chm .eq-s3{font-size:13.5px;padding:4px 6px}
+  #eq .eq-chp .eq-s3 kbd{display:none}
+  #eq .eq-chp .eq-s3{min-height:96px;padding:12px 12px 12px}
+  #eq .eq-chp .eq-s3 span{font-size:15px}
+  #eq .eq-chp .eq-s3 small{font-size:12px}
   #eq .eq-s3 span{overflow-wrap:normal}
-  .eq-chm.fin .eq-ch-p{grid-template-columns:minmax(0,1fr)}
-  .eq-chm.fin .eq-ch-b.or{order:-1}
+  #eq .eq-t.page .eq-s3{font-size:13px;padding:4px 6px;gap:5px}
+  .eq-chp.fin .eq-chp-pin{grid-template-columns:minmax(0,1fr)}
+  .eq-chp.fin .eq-chp-pd{order:-1}
   .eq-titre{font-size:34px}
   .eq-taille2{font-size:19px}
   .eq-fq.vf{grid-template-columns:minmax(0,1fr)}
@@ -19048,14 +19230,20 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-rec li>.eq-pil{grid-column:2;justify-self:start}
   .eq-cfg-pd{gap:8px}
   #eq .eq-cfg-go{padding:0 16px}
+  .eq-ch-feu{padding:16px 16px;gap:14px}
   .eq-ch-feu .eq-titre{font-size:32px}
+  .eq-ch-feu .eq-taille2{font-size:18px}
   .eq-ch-feu .eq-feu3{display:none}
+  .eq-ch-feu .eq-sa{--w:88px!important}
+  .eq-ch-bil li{grid-template-columns:26px minmax(0,1fr) auto;row-gap:6px}
+  .eq-ch-bil li>span:last-child{grid-column:2/-1;text-align:left}
   #eq .eq-fq.ch .eq-fq-b{min-height:78px}
 }
 /* Les trois niveaux sur un petit téléphone : le point au-dessus du mot (« Insuffisante » tient dans son tiers). */
 @media (max-width:380px){
   #eq .eq-s3{flex-direction:column;gap:5px;padding:7px 4px;font-size:12.5px}
-  #eq .eq-chm .eq-s3{font-size:13px;padding:7px 4px}
+  #eq .eq-chp .eq-s3{padding:10px 10px}
+  #eq .eq-t.page .eq-s3{font-size:12.5px;padding:7px 4px}
 }
 @media (max-width:400px){
   .eq-top{gap:8px}
@@ -19108,8 +19296,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   .eq-defaut{height:40px}
   #eq .eq-cfg-go{height:44px}
   .eq-ar-c{height:22px}
-  #eq .eq-ch-prog button{height:7px}
-  #eq .eq-ch-prog button.now{height:9px}
+  #eq .eq-chn-s button{height:7px}
+  #eq .eq-chn-s button.now{height:11px}
 }
 
 /* ── Mouvement réduit ── */
@@ -29668,6 +29856,9 @@ html.v2 :is(.jda,#ap#ap#ap#ap) .jda-t{font-size:17px!important;font-weight:600!i
 html.v2 :is(.jda,#ap#ap#ap#ap) .jda-x{font-size:15px!important;line-height:1.45!important;color:rgba(235,235,245,.62)!important}
 html.v2 :is(.jda,#ap#ap#ap#ap) .jda-b{justify-content:stretch!important;margin-top:12px!important}
 html.v2 :is(.jda,#ap#ap#ap#ap) .jda-b>*{flex:1 1 0!important;min-width:0!important;height:48px!important;font-size:17px!important}
+/* Un libellé trop long pour sa moitié : les deux boutons l'un sous l'autre, l'action en haut (alerte.js pose .empile). */
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-b.empile{flex-direction:column-reverse!important;flex-wrap:nowrap!important;gap:8px!important}
+html.v2 :is(.jda,#ap#ap#ap#ap) .jda-b.empile>*{flex:0 0 auto!important;width:100%!important}
 html.v2 :is(.jda,#ap#ap#ap#ap) .jda-in{background:rgba(118,118,128,.2)!important;border-color:transparent!important;box-shadow:none!important;border-radius:14px!important}
 
 /* Les grandes fenêtres et les feuilles : le verre épais, les coins de 32 px d'iOS 26 */
@@ -41105,9 +41296,19 @@ function addPayout(){
   persist(); afterRowChange();
 }
 function editRow(kind,id,field,value,el){
+  if(!rowAppliquer(kind,id,field,value))return;
+  persist();
+  renderAfterEdit(el,function(){
+    if(currentView==='compta-global')renderGlobal(); else renderMonthly();
+  });
+}
+/* Ce qu'un champ change sur sa ligne, et ce qui en découle (le demandé estimé, le compte financé qui perd le payout) :
+   sans enregistrer ni redessiner. La feuille « Modifier » du journal (outils/compta/compta.js) applique ainsi tous ses
+   champs, puis enregistre une fois. */
+function rowAppliquer(kind,id,field,value){
   const list=kind==='exp'?acctData().expenses:acctData().payouts;
   const row=list.find(r=>r.id===id);
-  if(!row)return;
+  if(!row)return false;
   // Le profit split de la ligne : saisi, il recalcule le demandé depuis le reçu ;
   // effacé, celui du comparateur revient.
   if(kind==='pay'&&field==='split'){
@@ -41125,10 +41326,7 @@ function editRow(kind,id,field,value,el){
   if(kind==='pay'&&field!=='comment')cptaBrutAuto(getUserData(),row);
   // Un payout du registre qui nomme un compte financé sort de son solde (le demandé).
   if(kind==='pay'&&(field==='amount'||field==='brut'||field==='split'||field==='account'||field==='date'))cptaLigneVersCompte(getUserData(),row,true);
-  persist();
-  renderAfterEdit(el,function(){
-    if(currentView==='compta-global')renderGlobal(); else renderMonthly();
-  });
+  return true;
 }
 function delRow(kind,id){
   const a=acctData();
@@ -41625,22 +41823,24 @@ function renderChart(exp,pay,hostId){
   });
   renderMoneyChart(H,buckets,months.length+' mois — '+monthLabel(months[0])+' → '+monthLabel(months[months.length-1]),{unite:'Mois'});
 }
-function renderMonthChart(exp,pay){
-  const y=+currentMonth.slice(0,4), m=+currentMonth.slice(5,7);
+/* Un mois jour par jour (le mois affiché par défaut ; la vue d'ensemble de la comptabilité y passe un mois choisi). */
+function renderMonthChart(exp,pay,mois,hostId){
+  const M=mois||currentMonth;
+  const y=+M.slice(0,4), m=+M.slice(5,7);
   const nb=new Date(y,m,0).getDate();
-  const auj=todayISO(), moisEnCours=currentMonth===auj.slice(0,7);
+  const auj=todayISO(), moisEnCours=M===auj.slice(0,7);
   const buckets=[];
   for(var d=1;d<=nb;d++){
-    const key=currentMonth+'-'+String(d).padStart(2,'0');
+    const key=M+'-'+String(d).padStart(2,'0');
     const w=new Date(key+'T00:00:00').getDay();
-    buckets.push({label:String(d), full:d+' '+monthLabel(currentMonth), iso:key, weekend:(w===0||w===6),
+    buckets.push({label:String(d), full:d+' '+monthLabel(M), iso:key, weekend:(w===0||w===6),
       pay:pay.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.amount)||0)},0),
       dep:exp.filter(function(r){return r.date===key}).reduce(function(a,r){return a+(Number(r.price)||0)},0)});
   }
   // Un cumul ne se prolonge pas sur des journees qui ne sont pas arrivees :
   // la courbe s'arretait au 30 en tracant un plat qui ne voulait rien dire.
-  const upto=moisEnCours?(+auj.slice(8,10)-1):(currentMonth>auj.slice(0,7)?0:nb-1);
-  renderMoneyChart('m-chart',buckets,monthLabel(currentMonth)+' — jour par jour',{upto:upto,unite:'Jour'});
+  const upto=moisEnCours?(+auj.slice(8,10)-1):(M>auj.slice(0,7)?0:nb-1);
+  renderMoneyChart(hostId||'m-chart',buckets,monthLabel(M)+' — jour par jour',{upto:upto,unite:'Jour'});
 }
 
 // ─── Monthly view ───
@@ -59602,6 +59802,10 @@ function jdaSuivant(){
     +'</div></div>';
   document.body.appendChild(ov);
   JDA.el=ov;
+  // Deux boutons dont un libellé ne tient pas dans sa moitié (« Refaire mon équation ») : l'un sous l'autre, l'action en haut,
+  // comme une alerte d'iOS — le texte ne déborde jamais du bouton.
+  var bb=ov.querySelector('.jda-b');
+  if(bb&&bb.children.length>1&&[].some.call(bb.children,function(b){return b.scrollWidth>b.clientWidth+1}))bb.classList.add('empile');
   var prec=document.activeElement, fait=false, inp=ov.querySelector('.jda-in');
   function fin(oui){
     if(fait)return;fait=true;
@@ -73320,10 +73524,10 @@ function eqArbreHTML(sel,o){
     +(o.court?'':'<p class="eq-ar-leg"><span>'+eqIco('amplitude')+'amplitude</span><i>→</i><span>'+eqIco('eclair')+'dynamique</span><i>→</i><span>'+eqIco('matelas')+'matelas</span><em>= une séquence</em></p>');
 }
 /* ══════════ L'avis : proposé d'après tout ce qui précède, modifiable ══════════
-   En texte, une ligne par point (eq.avis) ; à l'écran, en blocs (le feu, le marché, tes comptes,
-   les alertes, le rappel). Une fois réécrit par le trader, il n'est plus remplacé. */
+   En texte, une ligne par point (eq.avis : ce qu'enregistre la fiche et que « Modifier » réécrit) ; à l'écran, en images
+   (eqAvisHTML : le verdict, ta lecture du jour, tes comptes, ta journée). Une fois réécrit par le trader, il n'est plus
+   remplacé et s'affiche en tête, tel quel. */
 function eqAvisAuto(f){return f.avisAuto===true||(f.avisAuto!==false&&!String(f.eq.avis||'').trim())}
-var EQ_AV_TITRES=['Toi','Le marché','Tes comptes','Alertes','Rappel'];
 function eqLigneParam(id){
   var e=eqEtat(id),A=EQ.auto[id],p=eqP(id),niv=e.niv!=null?p.opts[e.niv]:'à régler';
   if(e.man||!A||!A.R)return p.name+' : '+niv+(e.man?' (ta saisie)':'')+'.';
@@ -73366,12 +73570,14 @@ function eqLabelGroupe(g){
   var lk=eqGroupesLk((EQ.ctx&&EQ.ctx.infos)||[]).find(function(x){return x.m.length===g.L.length&&x.m.every(function(n){return g.L.indexOf(n)>=0})});
   return (lk?lk.nom+' · ':'')+g.L.length+' '+EQ_PH_PL[g.type];
 }
-function eqAlertes(){
-  var L=[],C=EQ.ctx||{},S=C.S||eqStrat(),A=EQ.auto;
+function eqAlertes(o){
+  var L=[],C=EQ.ctx||{},S=C.S||eqStrat(),A=EQ.auto;o=o||{};
   var J=A.jour&&A.jour.R;if(J&&J.alertes)J.alertes.filter(function(x){return !/ à \d\d:\d\d$/.test(x.t)}).forEach(function(x){L.push(x.t+'.')});
   var M=A.macro&&A.macro.R,an=(C.an&&C.an.L||[]).filter(function(e){return e.fort});
-  // Chaque annonce forte (réunies par heure) : ce que tu fais (ta réponse aux annonces), puis les règles news de tes firmes.
-  if(M&&M.plans)M.plans.forEach(function(x){L.push(x.nom+' à '+x.hm+' : '+x.t+(x.regles?' ; '+x.regles:'')+'.')});
+  // Chaque annonce forte (réunies par heure) : ce que tu fais (ta réponse aux annonces), puis les règles news de tes firmes
+  // (pas dans « Ta journée » de l'avis en images, qui les montre à part, avec leur heure).
+  if(o.sansPlans&&M&&M.plans){}
+  else if(M&&M.plans)M.plans.forEach(function(x){L.push(x.nom+' à '+x.hm+' : '+x.t+(x.regles?' ; '+x.regles:'')+'.')});
   else an.forEach(function(e){L.push(String(e.titre).replace(/\s+m\/m$/i,'')+' à '+e.hm+(M&&M.reglesTxt?' : '+M.reglesTxt:'')+'.')});
   if(eqRegime()==='extreme')L.push('Volatilité extrême : taille réduite (× '+eqNum(S.clipExt,2)+').');
   var I=C.infos||[],cp=function(id,i){return A[id]&&A[id].cpt&&A[id].cpt[i.nom]};
@@ -73406,104 +73612,8 @@ function eqAvisPropose(){
   if(S.feu==='stop')L.push('· Aujourd’hui, je ne trade pas.');
   return L.join('\n');
 }
-// Le bloc « Tes comptes » de l'avis proposé : un compte par ligne jusqu'à quatre ; au-delà, un groupe par
-// conseil identique (logos empilés), quatre lignes au plus, puis le détail compte par compte sur demande.
-// Une puce d'un compte, dans la couleur de la famille qui la donne : le clip et la branche (tes comptes),
-// le seuil d'amplitude (le marché), la fenêtre (le moment) ; le feu garde la couleur de son état.
-function eqPuceFam(t){
-  t=String(t||'');
-  if(/^feu /.test(t))return null;
-  if(/contrat|branche|\bT[1-4]\b|aucune/i.test(t))return eqFam('clipsize');
-  if(/(pts?|ticks?)$/.test(t))return eqFam('amplitude');
-  if(/→|\d\d:\d\d/.test(t))return eqFam('heure');
-  return null;
-}
-function eqPuceHTML(x){
-  var f=/^feu (vert|prudence|stop)/.exec(x),F=f?null:eqPuceFam(x);
-  return '<u'+(f?' class="feu '+f[1]+'"':F?' class="fam" style="--eq-c:'+F.c+'"':'')+'>'+eqE(x)+'</u>';
-}
-function eqAvisComptesHTML(){
-  var GA=eqGroupesAvis(),A=(getUserData()||{}).accounts||{},n=GA.X.length,ouv=n>4&&!!EQ.avCpt;
-  var logos=function(L){return '<span class="eq-av-lg'+(L.length>1?' pile':'')+'">'+L.slice(0,3).map(function(nm){var a=A[nm]||{};
-    return '<i>'+(fLogo(a.propFirm||'','sm')||eqE(String(eqNomCompte(nm)).slice(0,2)))+'</i>'}).join('')+'</span>'};
-  // Le feu d'un compte : son point de couleur ; la puce « feu … » seulement quand il n'est pas celui de la journée (le verdict le dit).
-  var jour=eqScore().feu;
-  var ligne=function(L,type,p,feu,lab){return '<li class="eq-av-cpt"><i class="eq-av-f '+(feu||'')+'" role="img" aria-label="'+eqE(eqMaj1(eqFeuTxt(feu)))+'" data-tip="'+eqE(eqMaj1(eqFeuTxt(feu)))+'"></i><div>'+logos(L)+'<b>'+eqE(lab)+'</b>'
-    +(L.length===1?'<em class="eq-ph '+type+'">'+EQ_PH[type]+'</em>':'')+'</div><span>'+p.concat(feu&&feu===jour?[]:[eqFeuTxt(feu)]).map(eqPuceHTML).join('')+'</span></li>'};
-  var h;
-  if(n<=4||ouv)h=GA.X.map(function(x){return ligne([x.nom],x.type,x.p,x.feu,eqNomCompte(x.nom))}).join('');
-  else{
-    h=GA.G.slice(0,4).map(function(g){return ligne(g.L,g.type,g.p,g.feu,eqLabelGroupe(g))}).join('');
-    var reste=GA.G.slice(4).reduce(function(x,g){return x+g.L.length},0);
-    if(reste)h+='<li class="eq-av-reste"><span>Et '+eqPlur(reste,'autre compte')+', au conseil propre.</span></li>';
-  }
-  var bt=n>4?'<button type="button" class="eq-av-plus" aria-expanded="'+ouv+'" onclick="eqAvisComptesBascule()">'+eqIco(ouv?'moins':'plus')+(ouv?'Regrouper par conseil':'Voir compte par compte ('+n+')')+'</button>':'';
-  return '<div class="eq-av-b tes-comptes" style="--eq-c:'+eqFam('clipsize').c+'"><h3>Tes comptes'+(n>1?' · '+n:'')+'</h3><ul'+(ouv?' class="long"':'')+'>'+h+'</ul>'+bt+'</div>';
-}
+// « Voir compte par compte » de l'avis en images (eqAvvComptesHTML) : le détail de chaque compte, ou ses groupes par conseil.
 function eqAvisComptesBascule(){EQ.avCpt=!EQ.avCpt;eqRendre()}
-function eqAvisTout(){EQ.avTout=!EQ.avTout;eqRendre()}
-// Une ligne du marché de l'avis proposé : [le niveau et la valeur, l'explication] — coupée au premier « — » ou « ; ».
-function eqAvisCoupe(x){
-  x=String(x||'');var i=[' — ',' ; '].map(function(s){return x.indexOf(s)}).filter(function(i){return i>0}).sort(function(a,b){return a-b})[0];
-  return i==null?[x,'']:[x.slice(0,i),x.slice(i)];
-}
-// Le texte de l'avis en blocs (le trader peut l'avoir réécrit : ce qui ne suit pas la forme reste en paragraphes).
-function eqAvisBlocs(txt){
-  var lignes=String(txt||'').split(/\n/).map(function(l){return l.trim()}).filter(Boolean),tete='',B=[],cur=null;
-  lignes.forEach(function(l,i){
-    if(EQ_AV_TITRES.indexOf(l)>=0){cur={t:l,li:[]};B.push(cur);return}
-    if(!cur&&i===0&&!/^·/.test(l)){tete=l;return}
-    if(!cur){cur={t:'',li:[]};B.push(cur)}
-    cur.li.push(l.replace(/^·\s*/,''));
-  });
-  return {tete:tete,B:B};
-}
-// Le paramètre d'une ligne de l'avis (« Amplitude : … », « Tendance sur deux jours : … », « Macro : … »).
-function eqAvisId(l){
-  var m=/^([^:]+?)\s*:/.exec(String(l||'')),id=null;if(!m)return null;
-  var n=eqNorm(m[1]);RISK_PARAMS.forEach(function(p){if(eqNorm(p.name)===n)id=p.id});
-  if(n==='tendance sur deux jours')id='carnet';if(n==='macro')id='macro';if(n==='ta forme')id='forme';
-  return id;
-}
-// Les blocs de l'avis qui portent une famille : le marché, tes comptes, le rappel (à chaque entrée).
-var EQ_AV_FAM={'toi':'forme','le-marche':'amplitude','tes-comptes':'clipsize','rappel':'dynamique'};
-function eqAvisCorpsHTML(txt,auto){
-  var P=eqAvisBlocs(txt),S=eqScore();
-  if(!P.tete&&!P.B.length)return '<p class="eq-av-vide">'+(S.complet?'Écris ta synthèse : ce que tu retiens, et ce que tu fais aujourd’hui.':'L’avis arrive quand '+(S.avecForme?'ta forme et ':'')+'les '+({12:'douze',10:'dix',9:'neuf',8:'huit'}[S.nNotes]||S.nNotes)+' paramètres notés sont réglés'+(S.n-S.nb>0?' (encore '+(S.n-S.nb)+')':'')+'.')+'</p>';
-  var dot=function(id){var e=id?eqEtat(id):null;return e&&e.niv!=null?'<i class="eq-av-d n'+e.niv+'"></i>':'<i class="eq-av-d"></i>'};
-  // L'avis proposé dit d'abord le niveau (« Amplitude limite, attendre 65 à 75 pts ») ; son explication (après « — » ou
-  // « ; ») attend « Lire les explications ». Un avis réécrit par le trader reste tel qu'il l'a écrit.
-  var coupe=0;
-  var ligneMarche=function(l){var id=eqAvisId(l),F=id?eqFam(id):null,m2=/^([^:]+?)\s*:\s*(.*)$/.exec(l),c=m2&&auto?eqAvisCoupe(m2[2]):null;
-    if(c&&c[1])coupe++;
-    return '<li'+(F?' class="fam" style="--eq-c:'+F.c+'"':'')+'>'+dot(id)+'<span>'+(m2?'<b>'+eqE(m2[1])+'</b> '+(c&&c[1]?eqE(c[0])+'<span class="eq-av-x">'+eqE(c[1])+'</span>':eqE(m2[2])):eqE(l))+'</span></li>'};
-  var bloc=function(b){
-    var cl=eqNorm(b.t).replace(/\s+/g,'-')||'libre',Fb=EQ_AV_FAM[cl]?eqFam(EQ_AV_FAM[cl]):null;
-    if(b.t==='Tes comptes'&&auto)return eqAvisComptesHTML();
-    var corps;
-    if(b.t==='Toi')corps='<ul>'+b.li.map(ligneMarche).join('')+'</ul>';
-    else if(b.t==='Le marché'){
-      // Les lignes regroupées par famille : le marché, puis le moment (la macro) ; ce que le trader a écrit à sa façon, à la fin.
-      var G={},ordre=[],rang=function(k){var i=EQ_FAM.findIndex(function(F){return F.id===k});return i<0?99:i};
-      b.li.forEach(function(l){var id=eqAvisId(l),k=id?eqFam(id).id:'libre';if(!G[k]){G[k]=[];ordre.push(k)}G[k].push(l)});
-      ordre.sort(function(x,y){return rang(x)-rang(y)});
-      corps=ordre.map(function(k){var F=k==='libre'?null:EQ_FAM[rang(k)];
-        return (F&&F.id!=='marche'?'<p class="eq-av-fl" style="--eq-c:'+F.c+'"><i></i>'+eqE(F.nom)+'</p>':'')+'<ul>'+G[k].map(ligneMarche).join('')+'</ul>'}).join('');
-      if(coupe)corps+='<button type="button" class="eq-lien eq-av-tout" data-f="av-tout" aria-expanded="'+!!EQ.avTout+'" onclick="eqAvisTout()">'+eqIco(EQ.avTout?'moins':'plus')+(EQ.avTout?'Masquer les explications':'Lire les explications')+'</button>';
-    }else corps='<ul>'+b.li.map(function(l){
-      if(b.t==='Tes comptes'){var m=/^(.+?)\s\((challenge|financé|live)\)\s*:\s*(.*)$/.exec(l)||/^(.+?)()\s*:\s*(.*\s·\s.*)$/.exec(l);
-        if(m){var morceaux=m[3].split(' · '),feu=/^feu (vert|prudence|stop)/.exec(morceaux[morceaux.length-1]||'');
-          return '<li class="eq-av-cpt"><i class="eq-av-f '+(feu?feu[1]:'')+'"></i><div><b>'+eqE(m[1])+'</b>'+(m[2]?'<em class="eq-ph '+({financé:'funded',live:'live'}[m[2]]||'challenge')+'">'+eqE(eqMaj1(m[2]))+'</em>':'')+'</div><span>'+morceaux.map(eqPuceHTML).join('')+'</span></li>'}}
-      if(b.t==='Alertes')return '<li class="'+(/^Rien à signaler/.test(l)?'ok':'al')+'">'+eqIco(/^Rien/.test(l)?'ok':'alerte')+'<span>'+eqE(l)+'</span></li>';
-      if(b.t==='Rappel')return '<li class="rap">'+eqIco('cadenas')+'<span>'+eqE(l)+'</span></li>';
-      return '<li><span>'+eqE(l)+'</span></li>'}).join('')+'</ul>';
-    return '<div class="eq-av-b '+cl+'"'+(Fb?' style="--eq-c:'+Fb.c+'"':'')+'>'+(b.t?'<h3>'+eqE(b.t)+'</h3>':'')+corps+'</div>'};
-  var marche=P.B.filter(function(b){return b.t==='Toi'||b.t==='Le marché'}),cpts=P.B.filter(function(b){return b.t==='Tes comptes'}),reste=P.B.filter(function(b){return b.t!=='Toi'&&b.t!=='Le marché'&&b.t!=='Tes comptes'});
-  var fc=/^(Feu vert|Prudence|Stop)\b/.exec(P.tete);
-  return (P.tete?'<p class="eq-av-tete '+(fc?{'Feu vert':'vert','Prudence':'prudence','Stop':'stop'}[fc[1]]:'')+'">'+eqE(P.tete)+'</p>':'')
-    +(P.B.length?'<div class="eq-av-g">'+(marche.length?'<div class="eq-av-col">'+marche.map(bloc).join('')+'</div>':'')+(cpts.length?'<div class="eq-av-col">'+cpts.map(bloc).join('')+'</div>':'')
-      +(reste.length?'<div class="eq-av-col">'+reste.map(bloc).join('')+'</div>':'')+'</div>':'');
-}
 
 /* ══════════ L'écriture ══════════
    Chaque geste écrit : la fiche entre dans data.rituals, l'automatique du moment y est gardé
@@ -73693,7 +73803,7 @@ function eqOuvrir(jour){
   // Le focus reviendra à ce qui a ouvert l'équation (le menu, la palette, le Mode Trading).
   if(!EQ.ouvert){var ae=document.activeElement;EQ.avant=ae&&ae!==document.body&&!el.contains(ae)?ae:null}
   EQ.k=k;EQ.f=eqFicheDe(k);EQ.mode='tab';EQ.pas=0;EQ.ouvert=true;EQ.vu=null;EQ.strat=false;EQ.avisEd=false;EQ.hAjout=null;EQ.cfg=null;
-  EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;EQ.notes={};EQ.flash=null;EQ.nivOuv=null;EQ.voir=null;EQ.chRev=false;EQ.cjOuv=false;EQ.repVoir=false;
+  EQ.navOn='eq-haut-s';EQ.navLock=null;EQ.hautVu=true;EQ.notes={};EQ.flash=null;EQ.nivOuv=null;EQ.voir=null;EQ.chRev=false;EQ.cjOuv=false;EQ.repVoir=false;EQ.vueR=null;EQ.scTab=0;EQ.voirRetour=null;
   document.documentElement.classList.add('eq-actif');
   el.classList.add('on');el.classList.toggle('entree',!eqCalme());
   // La première fois (pas encore de stratégie) : les cinq questions d'abord.
@@ -73708,7 +73818,7 @@ function eqFermer(){
   if(!EQ.ouvert)return;
   clearTimeout(EQ.tNote);clearInterval(EQ.timer);EQ.timer=null;
   if(EQ.f&&EQ.sale){eqEcrire()}
-  EQ.ouvert=false;EQ.sale=false;EQ.strat=false;EQ.cfg=null;EQ.voir=null;EQ.mode='tab';EQ.chRev=false;
+  EQ.ouvert=false;EQ.sale=false;EQ.strat=false;EQ.cfg=null;EQ.voir=null;EQ.mode='tab';EQ.chRev=false;EQ.voirRetour=null;EQ.vueR=null;
   [EQ.io,EQ.ioH].forEach(function(o){if(o)try{o.disconnect()}catch(_){}});EQ.io=EQ.ioH=null;
   var el=document.getElementById('eq');if(el){el.classList.remove('on','entree')}
   document.documentElement.classList.remove('eq-actif');
@@ -73749,27 +73859,31 @@ function eqRendre(){
   // Le focus revient à son équivalent (data-f) après le rendu.
   var a=document.activeElement,fo=a&&el.contains(a)?a.getAttribute('data-f'):null,sel=null;
   if(fo&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'))try{sel=[a.selectionStart,a.selectionEnd]}catch(_){}
-  var sc=el.scrollTop,sp=el.querySelector('.eq-st-c'),ss=sp?sp.scrollTop:0,rl=el.querySelector('.eq-nav-r'),rs=rl?rl.scrollLeft:0,mob=eqMob();
+  var sc=el.scrollTop,sp=el.querySelector('.eq-st-c'),ss=sp?sp.scrollTop:0,rl=el.querySelector('.eq-nav-r,.eq-chn-r'),rs=rl?rl.scrollLeft:0,mob=eqMob();
   var cz=el.querySelector('#eq-cfg'),cs=cz?cz.scrollTop:0,tz=el.querySelector('#eq-toast'),vz=el.querySelector('#eq-vif');
-  var vc=el.querySelector('.eq-vf-c'),vs=vc?vc.scrollTop:0,cc=el.querySelector('.eq-ch-c'),chs=cc?cc.scrollTop:0;
-  var pas=EQ.mode==='pas',voir=!!EQ.voir&&!pas,ine=EQ.cfg||pas||voir?' inert':'';
+  var pas=EQ.mode==='pas',voir=!!EQ.voir&&!pas,ine=EQ.cfg?' inert':'';
+  // Le chemin et la fiche d'un voyant sont des pages de l'équation (choix de l'utilisateur, 16 octobre 2026 : « je pense que
+  // c'était mieux en pleine page » ; en fenêtre, elles « sautaient » d'une étape à l'autre) : la barre du haut reste, une barre
+  // des étapes dessous, l'action au même endroit en bas. Une vue nouvelle (une autre étape, une autre fiche, le retour au tableau)
+  // part de son haut — le tableau retrouve l'endroit où on l'avait laissé — et paraît en fondu, sans rien déplacer ; un nouveau
+  // rendu de la même vue ne bouge rien. Seule « Ta stratégie » passe encore par-dessus : l'équation derrière est inerte.
+  var vue=pas?'pas:'+EQ.pas:voir?'voir:'+EQ.voir:'tab',neuve=vue!==EQ.vueR,fondu=neuve&&EQ.vueR!=null&&!eqCalme();
+  if(neuve&&EQ.vueR==='tab')EQ.scTab=sc;
   el.className='on'+(el.classList.contains('entree')&&EQ.vu===null&&!EQ.cfg?' entree':'')+(pas?' pas':'')+(voir?' voir':'')+(EQ.cfg?' cfg':'');
-  // La stratégie (la première fois, ou « Ta stratégie »), le chemin et la fiche d'un voyant passent par-dessus : l'équation
-  // derrière est inerte.
-  el.innerHTML='<div class="eq-tete"'+ine+'>'+eqBarreHTML(mob)+eqNavHTML()+'</div>'
-    +'<main class="eq-main"'+ine+'>'+(mob?'<div class="eq-jour-m">'+eqJourHTML()+'</div>'+eqDefautHTML(true):'')+eqHautHTML()+eqVoyantsHTML()+eqComptesJourHTML()+eqAvisHTML()+eqHistHTML()+'</main>'
-    +(pas?eqCheminHTML():'')+(voir?eqVfHTML():'')+(EQ.cfg?eqCfgHTML():'')+(EQ.strat&&eqAdmin()?eqStratHTML():'');
+  var page=pas?eqCheminHTML(fondu,ine):voir?eqVfHTML(fondu,ine)
+    :'<main class="eq-main'+(fondu?' neuf':'')+'"'+ine+'>'+(mob?'<div class="eq-jour-m">'+eqJourHTML()+'</div>'+eqDefautHTML(true):'')+eqHautHTML()+eqVoyantsHTML()+eqComptesJourHTML()+eqAvisHTML()+eqHistHTML()+'</main>';
+  el.innerHTML='<div class="eq-tete"'+ine+'>'+eqBarreHTML(mob)+(pas?eqChNavHTML():voir?eqVfNavHTML():eqNavHTML())+'</div>'
+    +page+(EQ.cfg?eqCfgHTML():'')+(EQ.strat&&eqAdmin()?eqStratHTML():'');
   // Le message en cours (« Ta stratégie est enregistrée »…) et ce qu'entend un lecteur d'écran survivent au nouveau rendu.
   if(!tz){tz=document.createElement('div');tz.className='eq-toast';tz.id='eq-toast';tz.setAttribute('role','status')}
   if(!vz){vz=document.createElement('p');vz.className='eq-sr';vz.id='eq-vif';vz.setAttribute('aria-live','polite')}
   el.appendChild(tz);el.appendChild(vz);
   EQ.vu=EQ.k;EQ.flash=null;
-  el.scrollTop=sc;
+  el.scrollTop=neuve?(vue==='tab'?(EQ.scTab||0):0):sc;
+  EQ.vueR=vue;
   var cz2=el.querySelector('#eq-cfg');if(cz2)cz2.scrollTop=cs;
   var sp2=el.querySelector('.eq-st-c');if(sp2)sp2.scrollTop=ss;
-  var vc2=el.querySelector('.eq-vf-c');if(vc2)vc2.scrollTop=vs;
-  var cc2=el.querySelector('.eq-ch-c');if(cc2)cc2.scrollTop=chs;
-  var rl2=el.querySelector('.eq-nav-r');if(rl2){rl2.scrollLeft=rs;eqRailOmbres(rl2)}
+  var rl2=el.querySelector('.eq-nav-r,.eq-chn-r');if(rl2){rl2.scrollLeft=rs;eqRailOmbres(rl2);if(neuve&&rl2.classList.contains('eq-chn-r'))eqChnCentrer(rl2)}
   if(fo){var b=el.querySelector('[data-f="'+fo+'"]');if(b&&!b.closest('[inert]')){try{b.focus({preventScroll:true});if(sel&&b.setSelectionRange)b.setSelectionRange(sel[0],sel[1])}catch(_){}}}
   eqNavSuivre();
 }
@@ -73839,8 +73953,10 @@ function eqNavHTML(){
     +(f.posee?'':'<div class="eq-nav-d'+(bas?' on':'')+'" aria-hidden="'+(!bas)+'"><button type="button" class="eq-nav-go" onclick="eqPoser()" tabindex="'+(bas?0:-1)+'">'+eqIco('ok')+'<span>Poser l’équation</span></button></div>')+'</nav>';
 }
 function eqSection(id){
-  var el=document.getElementById('eq'),s=document.getElementById(id);if(!el||!s)return;
-  if(EQ.mode==='pas'||EQ.voir){EQ.mode='tab';EQ.voir=null;eqRendre();s=document.getElementById(id);if(!s)return}
+  var el=document.getElementById('eq');if(!el)return;
+  // Depuis le chemin ou une fiche (des pages à part), le tableau revient d'abord.
+  if(EQ.mode==='pas'||EQ.voir){EQ.mode='tab';EQ.voir=null;EQ.voirRetour=null;eqRendre()}
+  var s=document.getElementById(id);if(!s)return;
   EQ.navOn=id;EQ.navLock=id;eqNavMaj();
   var doux=eqCalme()?'auto':'smooth';
   if(id==='eq-haut-s')try{el.scrollTo({top:0,behavior:doux})}catch(_){el.scrollTop=0}
@@ -74110,16 +74226,136 @@ function eqReportHTML(){
 function eqRepBascule(){EQ.repOuvert=!EQ.repOuvert;eqRendre()}
 function eqRegleBascule(){EQ.regleOuv=!EQ.regleOuv;eqRendre()}
 // L'avis du jour : la carte du verdict, en colonnes à filets ; « Modifier » ouvre le texte (une ligne par point).
+/* ── L'avis du jour, en images (remarque de l'utilisateur, 16 octobre 2026 : « ça n'a rien changé, je t'avais demandé de rendre
+   ça plus visuel ») : le verdict (le feu en trois lampes, le score, ta taille en crans) ; ta lecture du jour (les paramètres
+   notés en traits à la couleur de leur état, puis ce qui est contre toi et à surveiller en lignes, ce qui est pour toi en
+   pastilles ; un clic ouvre la fiche) ; tes comptes (pour chacun, sa taille en carrés, la branche à attendre sur T1 → T4, son
+   seuil d'amplitude, sa fenêtre sur la journée) ; ta journée (de 8 h à 22 h : tes heures, ton prime time, les annonces et ce que
+   tu fais autour, maintenant), puis les alertes et le rappel. Le texte proposé reste celui qu'enregistre la fiche (« Modifier »
+   le réécrit) ; un avis écrit par le trader s'affiche en tête, tel quel. ── */
 function eqAvisHTML(){
   var f=EQ.f,S=eqScore(),auto=eqAvisAuto(f),avP=eqAvisPropose(),txt=auto?(avP||f.eq.avis||''):(f.eq.avis||'');
   var tag=!auto?(avP?'<button type="button" class="eq-lien" onclick="eqAvisReprendre()">'+eqIco('retablir')+'Reprendre la proposition</button>':'')
     :(avP?'<em class="eq-tag">'+eqIco('auto')+'Proposé d’après tes paramètres</em>':'');
-  return '<section class="eq-avis2 '+(S.feu||'neutre')+(EQ.avisEd?' ed':'')+(EQ.avTout?' tout':'')+'" id="eq-avis-s" data-nav="eq-avis-s" aria-label="L’avis du jour">'
+  var corps=EQ.avisEd?'<textarea id="eq-avis" data-f="avis" rows="10" maxlength="3000" placeholder="Ta synthèse : ce que tu retiens, et ce que tu fais aujourd’hui. Une ligne par point." oninput="eqAvis(this.value)">'+eqE(txt)+'</textarea>'
+    :'<div class="eq-av-z" id="eq-avis-z">'+eqAvisZoneHTML(S,auto,txt)+'</div>';
+  return '<section class="eq-avis2 '+(S.feu||'neutre')+(EQ.avisEd?' ed':'')+'" id="eq-avis-s" data-nav="eq-avis-s" aria-label="L’avis du jour">'
     +'<header class="eq-av-h"><b data-f="h-avis" tabindex="-1">'+eqIco('plume')+'L’avis du jour</b><div class="eq-av-act">'+tag
       +(EQ.avisEd?'<button type="button" class="eq-pil" onclick="eqAvisEdition(false)">'+eqIco('ok')+'Terminé</button>'
         :'<button type="button" class="eq-pil" onclick="eqAvisEdition(true)">'+eqIco('plume')+(txt?'Modifier':'Écrire mon avis')+'</button>')+'</div></header>'
-    +(EQ.avisEd?'<textarea id="eq-avis" data-f="avis" rows="10" maxlength="3000" placeholder="Ta synthèse : ce que tu retiens, et ce que tu fais aujourd’hui. Une ligne par point." oninput="eqAvis(this.value)">'+eqE(txt)+'</textarea>'
-      :'<div class="eq-av-z" id="eq-avis-z">'+eqAvisCorpsHTML(txt,auto)+'</div>')
+    +corps+'</section>';
+}
+// Le contenu de l'avis, en images : ce qui manque tant que tout n'est pas réglé ; ton avis écrit en tête ; le verdict, puis
+// ta lecture, tes comptes et ta journée.
+function eqAvisZoneHTML(S,auto,txt){
+  return !S.complet&&auto?eqAvvAttenteHTML(S):(auto?'':eqAvvMotHTML(txt))+(S.complet?eqAvvVerdictHTML(S)+'<div class="eq-avv-g">'+eqAvvLectureHTML()+eqAvvComptesHTML()+eqAvvJourneeHTML(S)+'</div>':'');
+}
+function eqHmMin(t){var m=/^(\d\d?):(\d\d)/.exec(String(t||''));return m?+m[1]*60+ +m[2]:null}
+// Pas encore d'avis : ce qui manque, en tuiles (un clic ouvre la fiche), et combien sont réglés.
+function eqAvvAttenteHTML(S){
+  var M=S.manque||[];
+  return '<div class="eq-avv-att"><p>L’avis arrive quand '+(S.avecForme&&M.indexOf('forme')>=0?'ta forme et ':'')+'les paramètres notés sont réglés.</p>'
+    +'<div class="eq-avv-pg">'+eqPisteHTML(S.n?S.nb/S.n:0,'x',[],S.nb+' / '+S.n+' réglés')+'</div>'
+    +(M.length?'<div class="eq-avv-chs">'+M.map(function(id){var e=eqEtat(id),F=eqFam(id),Mt=EQ_META[id]||{};
+      return '<button type="button" class="eq-avv-ch" data-id="'+id+'" onclick="eqVoir(this.dataset.id)"><span class="eq-avv-i" style="--eq-c:'+F.c+'">'+(id==='forme'?eqBattHTML(e.niv,16):eqIco(Mt.i||'cible'))+'</span>'+eqE(eqP(id).name)+'<em>à régler</em></button>'}).join('')+'</div>':'')+'</div>';
+}
+// L'avis écrit par le trader, tel quel, en tête.
+function eqAvvMotHTML(txt){
+  var L=String(txt||'').split(/\n/).map(function(l){return l.trim()}).filter(Boolean);
+  return L.length?'<div class="eq-avv-mot"><h3>'+eqIco('plume')+'Ton avis</h3>'+L.map(function(l){return '<p>'+eqE(l.replace(/^·\s*/,''))+'</p>'}).join('')+'</div>':'';
+}
+// Le verdict : le feu en trois lampes, son nom et le score ; ta taille en quatre crans (taille normale : les quatre, demi-taille :
+// deux, on ne trade pas : aucun) ; un jour de stop, la phrase qui le dit.
+function eqAvvVerdictHTML(S){
+  var F=S.feu?EQ_FEUX[S.feu]:null,n=S.feu==='vert'?4:S.feu==='prudence'?2:0;
+  var cr='<span class="eq-avv-cr '+(S.feu||'')+'" aria-hidden="true">'+[0,1,2,3].map(function(i){return '<i'+(i<n?' class="on"':'')+'></i>'}).join('')+'</span>';
+  return '<div class="eq-avv-v '+(S.feu||'')+'">'+eqFeu3HTML(S.feu,'ligne')
+    +'<div class="eq-avv-vt"><p class="eq-av-tete '+(S.feu||'')+'">'+eqE(F?F.nom:'—')+' <span>'+S.aff+'/'+S.affMax+'</span></p>'
+      +(S.parForme?'<small>'+eqIco('coeur')+'Ta forme le limite aujourd’hui</small>':'')+'</div>'
+    +'<div class="eq-avv-ta" role="img" aria-label="'+eqE('Ta taille : '+(F?F.taille:'à venir'))+'"><small>Ta taille</small>'+cr+'<b>'+eqE(F?F.taille:'')+'</b></div>'
+    +(S.feu==='stop'?'<p class="eq-avv-stop">'+eqIco('x')+'Aujourd’hui, je ne trade pas.</p>':'')+'</div>';
+}
+// Ta lecture du jour : les paramètres notés, en traits (dans l'ordre de la page), puis regroupés par état.
+function eqAvvLectureHTML(){
+  var f=EQ.f,notes=eqNotes(f),ordre=eqVoOrdre().filter(function(id){return notes.indexOf(id)>=0}),G={r:[],a:[],v:[],x:[]};
+  ordre.forEach(function(id){var e=eqEtat(id);G[e.niv==null?'x':EQ_EC[e.niv]].push(id)});
+  var ec=function(e){return e.niv==null?'x':EQ_EC[e.niv]};
+  var tuile=function(id,e,w){var Fm=eqFam(id),M=EQ_META[id]||{};return '<span class="eq-avv-i" style="--eq-c:'+Fm.c+'">'+(id==='forme'?eqBattHTML(e.niv,w||16):eqIco(M.i||'cible'))+'</span>'};
+  var tip=function(id){try{return eqLigneParam(id)}catch(_){return eqP(id).name}};
+  var bar='<div class="eq-avv-bar" role="img" aria-label="'+eqE(ordre.map(function(id){var e=eqEtat(id);return eqP(id).name+' '+(e.niv==null?'à régler':eqP(id).opts[e.niv].toLowerCase())}).join(', '))+'">'
+    +ordre.map(function(id){var e=eqEtat(id);return '<i class="e-'+ec(e)+'" data-tip="'+eqE(eqP(id).name+' · '+(e.niv==null?'à régler':eqP(id).opts[e.niv]))+'"></i>'}).join('')+'</div>';
+  var cpt='<p class="eq-avv-nb">'+[['v','pour toi'],['a','à surveiller'],['r','contre toi'],['x','à régler']].filter(function(x){return G[x[0]].length})
+    .map(function(x){return '<span class="e-'+x[0]+'"><i></i><b>'+G[x[0]].length+'</b> '+x[1]+'</span>'}).join('')+'</p>';
+  var ligne=function(id){var e=eqEtat(id),p=eqP(id),det=eqVoDet(id,e);
+    return '<button type="button" class="eq-avv-l e-'+ec(e)+'" data-id="'+id+'" onclick="eqVoir(this.dataset.id)" data-tip="'+eqE(tip(id))+'">'+tuile(id,e)
+      +'<span class="eq-avv-n"><b>'+eqE(p.name)+'</b>'+(det?'<small>'+eqE(det)+'</small>':'')+'</span><em class="eq-avv-e e-'+ec(e)+'"><i></i>'+eqE(e.niv==null?'À régler':p.opts[e.niv])+'</em></button>'};
+  var puce=function(id,mot,cls){var e=eqEtat(id);
+    return '<button type="button" class="eq-avv-ch'+(cls?' '+cls:'')+'" data-id="'+id+'" onclick="eqVoir(this.dataset.id)" data-tip="'+eqE(tip(id))+'">'+tuile(id,e)+'<span>'+eqE(eqP(id).name)+'</span> <em>'+eqE(mot)+'</em></button>'};
+  var grp=function(k,t,L,rang){return L.length?'<div class="eq-avv-gr '+k+'"><h4>'+t+'</h4>'+(rang?L.map(ligne).join(''):'<div class="eq-avv-chs">'+L.map(function(id){var e=eqEtat(id);return puce(id,eqP(id).opts[e.niv])}).join('')+'</div>')+'</div>':''};
+  // Ta forme (avant le feu) et la tendance (une indication) : en tête, en pastilles.
+  var fo=eqAvecForme(f)?eqEtat('forme'):null,ind=EQ_INDIC.filter(function(id){var e=eqEtat(id);return e.indic&&EQ.auto[id]&&EQ.auto[id].val});
+  var avant=(fo&&fo.niv!=null?puce('forme',EQ_FORME_P.opts[fo.niv].toLowerCase(),'fo n'+fo.niv):'')+ind.map(function(id){return puce(id,String(EQ.auto[id].val)+' · indication','ind')}).join('');
+  return '<section class="eq-avv-c lecture" aria-labelledby="eq-avv-h1"><h3 id="eq-avv-h1"><span class="eq-fv-i" style="--eq-c:'+eqFam('amplitude').c+'" aria-hidden="true">'+eqIco('amplitude')+'</span>Ta lecture du jour</h3>'
+    +bar+cpt+(avant?'<div class="eq-avv-chs">'+avant+'</div>':'')
+    +grp('r','Contre toi',G.r,true)+grp('a','À surveiller',G.a,true)+grp('x','À régler',G.x,true)+grp('v','Pour toi',G.v,false)
+  +'</section>';
+}
+// Tes comptes : une carte par compte (au-delà de quatre, une par conseil identique), quatre pictogrammes.
+function eqAvvComptesHTML(){
+  var C=EQ.ctx||{},I=C.infos||[],A=EQ.auto,acc=(getUserData()||{}).accounts||{},mk=C.mk||eqMk();
+  var tete='<h3 id="eq-avv-h2"><span class="eq-fv-i" style="--eq-c:'+eqFam('clipsize').c+'" aria-hidden="true">'+eqIco('portefeuille')+'</span>Tes comptes'+(I.length>1?' <em>'+I.length+'</em>':'')+'</h3>';
+  if(!I.length)return '<section class="eq-avv-c comptes" aria-labelledby="eq-avv-h2">'+tete+'<p class="eq-avv-vide">Aucun compte visé.</p><button type="button" class="eq-pil" onclick="eqRepVoir()">'+eqIco('lien')+'Choisir mes comptes</button></section>';
+  var GA=eqGroupesAvis(),n=GA.X.length,ouv=n>4&&!!EQ.avCpt;
+  var items=n<=4||ouv?GA.X.map(function(x){return {L:[x.nom],type:x.type,feu:x.feu,lab:eqNomCompte(x.nom)}}):GA.G.slice(0,4).map(function(g){return {L:g.L,type:g.type,feu:g.feu,lab:eqLabelGroupe(g)}});
+  var cpt=function(id,nom){return A[id]&&A[id].cpt&&A[id].cpt[nom]};
+  var logos=function(L){return '<span class="eq-av-lg'+(L.length>1?' pile':'')+'">'+L.slice(0,3).map(function(nm){var a=acc[nm]||{};return '<i>'+(fLogo(a.propFirm||'','sm')||eqE(String(eqNomCompte(nm)).slice(0,2)))+'</i>'}).join('')+'</span>'};
+  var carte=function(it){
+    var nom=it.L[0],c=cpt('clipsize',nom),b=cpt('branche',nom),am=cpt('amplitude',nom),h=cpt('heure',nom),P=[];
+    if(c){var tot=Math.min(8,Math.max(c.base||1,c.clip||0,c.conseil||0,1)),sq='';
+      for(var k=0;k<tot;k++)sq+='<i class="'+(k<c.clip?(k<Math.max(c.conseil,c.micro?1:0)?'v':c.niv===1?'a':'r'):'')+'"></i>';
+      P.push(['Taille','<span class="eq-avv-sq">'+sq+'</span>',c.clip===0?'Aucune entrée':eqClipU(c.clip,A.clipsize.ct),'Ta taille du jour'+(c.base?' (ta base : '+c.base+')':'')])}
+    if(b){var bt=b.stop?0:b.au?5:b.conseil;
+      P.push(['Branche','<span class="eq-avv-br'+(b.stop?' stop':'')+'">'+[1,2,3,4].map(function(t){return '<i class="'+(bt===t||(bt===5&&t===4)?'on':bt&&t<bt?'avant':'')+'">T'+t+(bt===5&&t===4?'+':'')+'</i>'}).join('')+'</span>',
+        b.stop?'Aucune entrée':'Attends '+eqBrConseil(b),'La branche à attendre (un conseil)'])}
+    if(am)P.push(['Seuil','<span class="eq-avv-am" aria-hidden="true">'+eqIco('amplitude')+'</span>','≥ '+eqPts(am.seuil,mk),'Ton seuil d’amplitude : attendre au moins ce mouvement']);
+    if(h&&h.W){var now=C.auj?eqParisMin(C.now||Date.now()):null;
+      P.push(['Heures',eqJourneeHTML(h.W.map(function(w){return {de:w.de,a:w.a,c:'fen'}}).concat((h.prime||[]).map(function(w){return {de:w.de,a:w.a,c:'prime'}})),now!=null?[{m:now,c:'now'}]:[]),
+        h.info?eqFenTxt(h.info):eqFenDef().t,'Ta fenêtre (en gris) et ton prime time (en vert)'])}
+    var F=it.feu;
+    return '<div class="eq-avv-a">'
+      +'<div class="eq-avv-ah">'+logos(it.L)+'<b>'+eqE(it.lab)+'</b>'+(it.L.length===1?'<em class="eq-ph">'+EQ_PH[it.type]+'</em>':'')
+        +'<i class="eq-avv-f '+(F||'')+'" role="img" aria-label="'+eqE(eqMaj1(eqFeuTxt(F)))+'" data-tip="'+eqE(eqMaj1(eqFeuTxt(F)))+'"></i></div>'
+      +(P.length?'<div class="eq-avv-ps">'+P.map(function(x){return '<div class="eq-avv-p" data-tip="'+eqE(x[3])+'"><small>'+x[0]+'</small>'+x[1]+'<b>'+eqE(x[2])+'</b></div>'}).join('')+'</div>':'')
+    +'</div>'};
+  var reste=n>4&&!ouv?GA.G.slice(4).reduce(function(x,g){return x+g.L.length},0):0;
+  return '<section class="eq-avv-c comptes" aria-labelledby="eq-avv-h2">'+tete+'<div class="eq-avv-as'+(ouv?' long':'')+'">'+items.map(carte).join('')+'</div>'
+    +(reste?'<p class="eq-avv-vide">Et '+eqPlur(reste,'autre compte')+', au conseil propre.</p>':'')
+    +(n>4?'<button type="button" class="eq-av-plus" aria-expanded="'+ouv+'" onclick="eqAvisComptesBascule()">'+eqIco(ouv?'moins':'plus')+(ouv?'Regrouper par conseil':'Voir compte par compte ('+n+')')+'</button>':'')
+  +'</section>';
+}
+// Ta journée : de 8 h à 22 h (heure de Paris), tes heures et ton prime time, les annonces et ce que tu fais autour ; puis les
+// alertes (une annonce forte par heure, avec l'heure en pastille) et le rappel des deux règles d'entrée.
+function eqAvvJourneeHTML(S){
+  var C=EQ.ctx||{},A=EQ.auto,M=A.macro&&A.macro.R,an=(C.an&&C.an.L)||[],now=C.auj?eqParisMin(C.now||Date.now()):null;
+  var W=[];if(A.heure&&A.heure.cpt)Object.keys(A.heure.cpt).forEach(function(nm){(A.heure.cpt[nm].W||[]).forEach(function(w){W.push(w)})});
+  if(!W.length)W=(C.heures&&C.heures.L)||[];
+  var prime=(A.heure&&A.heure.prime)||[],plans=(M&&M.plans)||[];
+  var B=W.map(function(w){return {de:w.de,a:w.a,c:'fen'}}).concat(prime.map(function(w){return {de:w.de,a:w.a,c:'prime'}}));
+  plans.forEach(function(pl){var m=/(\d\d:\d\d) à (\d\d:\d\d)/.exec(pl.t);if(m)B.push({de:eqHmMin(m[1]),a:eqHmMin(m[2]),c:/flat/.test(pl.t)?'flat':'reduit'})});
+  var Mk=an.filter(function(e){return !e.fort}).map(function(e){return {m:e.m,c:'moyen'}})
+    .concat(plans.map(function(pl,j){return {m:eqHmMin(pl.hm),c:'fort',t:j<2?pl.hm+' '+String(pl.nom).slice(0,18):''}}));
+  if(!plans.length)an.filter(function(e){return e.fort}).forEach(function(e){Mk.push({m:e.m,c:'fort'})});
+  if(now!=null)Mk.push({m:now,c:'now'});
+  var leg='<p class="eq-avv-leg"><span><i class="fen"></i>tes heures</span>'+(prime.length?'<span><i class="prime"></i>prime time</span>':'')
+    +(B.some(function(x){return x.c==='flat'})?'<span><i class="flat"></i>à plat</span>':'')+(B.some(function(x){return x.c==='reduit'})?'<span><i class="reduit"></i>taille réduite</span>':'')
+    +(Mk.some(function(x){return x.c==='fort'})?'<span><i class="fort"></i>annonce forte</span>':'')+'</p>';
+  var autres=eqAlertes({sansPlans:true});
+  var al=plans.map(function(pl){return '<li class="pl"><time>'+eqE(pl.hm)+'</time> <div><b>'+eqE(pl.nom)+'</b> <span>'+eqE(eqMaj1(eqAnnCourt(pl)))+'</span>'+(pl.regles?' <small>'+eqE(pl.regles)+'</small>':'')+'</div></li>'}).join('')
+    +autres.map(function(t){return '<li class="al">'+eqIco('alerte')+'<div><span>'+eqE(t)+'</span></div></li>'}).join('');
+  return '<section class="eq-avv-c journee" aria-labelledby="eq-avv-h3"><h3 id="eq-avv-h3"><span class="eq-fv-i" style="--eq-c:'+eqFam('heure').c+'" aria-hidden="true">'+eqIco('horloge')+'</span>Ta journée</h3>'
+    +'<div class="eq-avv-jr" role="img" aria-label="'+eqE('Ta journée, heure de Paris : '+(W.length?W.map(function(w){return eqHm(w.de)+' → '+eqHm(w.a)}).join(', '):'tes heures')+(plans.length?' ; '+plans.map(function(pl){return pl.nom+' à '+pl.hm+', '+eqAnnCourt(pl)}).join(' ; '):''))+'">'+eqJourneeHTML(B,Mk)+'</div>'+leg
+    +'<ul class="eq-avv-al">'+(al||'<li class="ok">'+eqIco('ok')+'<div><span>Rien à signaler.</span></div></li>')+'</ul>'
+    +'<div class="eq-avv-rap"><h4>À chaque entrée</h4><div class="eq-avv-chs">'+EQ_LOCK.map(function(x){return '<span class="eq-avv-lk">'+eqIco('cadenas')+eqE(EQ_LOCK_TXT[x].exige.replace(/ à chaque entrée$/,'').replace(/^Exigée?/,function(m){return eqP(x).name+' '+m.toLowerCase()}))+'</span>'}).join('')+'</div></div>'
   +'</section>';
 }
 // Les sources, chacune dans la famille qu'elle nourrit : le marché ; l'agenda et le fil (le moment) ; tes carnets et ta discipline (tes comptes).
@@ -74237,34 +74473,47 @@ function eqRepVoir(ouvrir){
     var b=document.querySelector('#eq [data-f="cj-rep"]');if(b)try{b.focus({preventScroll:true})}catch(_){}}
 }
 
-/* ── La fiche d'un voyant : par-dessus la page (l'équation derrière est inerte) ; ‹ › (← →) d'un paramètre à l'autre ;
-   Échap ou × la ferme et rendent le focus au voyant. ── */
+/* ── La fiche d'un voyant, en pleine page (choix de l'utilisateur, 16 octobre 2026 : « je pense que c'était mieux en pleine
+   page ») : sous la barre du haut, « ‹ L'équation » (« ‹ Le chemin » quand on vient du chemin), la famille et son rang, les
+   voyants en traits à la couleur de leur état (un clic y va) et ‹ › (← →) d'un paramètre à l'autre. Échap (ou « ‹ ») ramène où
+   on était — le tableau à l'endroit quitté, le focus sur le voyant ; le chemin, à son étape. ── */
 function eqVoir(id){
   if(!id)return;
   EQ.voir=id;EQ.nivOuv=null;eqRendre();
-  setTimeout(function(){var h=document.querySelector('#eq-vf [data-f="vf-x"]');if(h&&EQ.voir===id)try{h.focus({preventScroll:true})}catch(_){}},30);
+  setTimeout(function(){var h=document.querySelector('#eq [data-f="vf-x"]');if(h&&EQ.voir===id)try{h.focus({preventScroll:true})}catch(_){}},30);
 }
 function eqVoirFermer(){
-  var id=EQ.voir;if(!id)return;EQ.voir=null;EQ.hAjout=null;eqRendre();
+  var id=EQ.voir;if(!id)return;EQ.voir=null;EQ.hAjout=null;
+  var r=EQ.voirRetour;EQ.voirRetour=null;
+  if(r&&r.mode==='pas'){EQ.mode='pas';EQ.pas=r.pas;eqRendre();eqChFocus();return}
+  eqRendre();
   var b=document.getElementById('eq-vo-'+id);if(b)try{b.focus({preventScroll:true})}catch(_){}
 }
 function eqVoirDe(d){
   var L=eqVoOrdre(),i=L.indexOf(EQ.voir),j=i+d;if(i<0||j<0||j>=L.length)return;
-  EQ.voir=L[j];EQ.hAjout=null;var c=document.querySelector('#eq-vf .eq-vf-c');if(c)c.scrollTop=0;eqRendre();
-  var b=document.querySelector('#eq-vf [data-f="'+(d<0?'vf-prec':'vf-suiv')+'"]');if(b&&!b.disabled)try{b.focus({preventScroll:true})}catch(_){}
+  EQ.voir=L[j];EQ.hAjout=null;eqRendre();
+  var b=document.querySelector('#eq [data-f="'+(d<0?'vf-prec':'vf-suiv')+'"]');if(b&&!b.disabled)try{b.focus({preventScroll:true})}catch(_){}
 }
-function eqVfHTML(){
+function eqVoirAller(id){if(!id||id===EQ.voir)return;EQ.voir=id;EQ.hAjout=null;eqRendre()}
+// La barre de la fiche : le retour, la famille et le rang, les voyants en traits, ‹ ›.
+function eqVfNavHTML(){
+  var id=EQ.voir,L=eqVoOrdre(),i=L.indexOf(id),F=eqFam(id),rang=F.ids.indexOf(id),ch=EQ.voirRetour&&EQ.voirRetour.mode==='pas';
+  var G=eqFamsVues().map(function(Fm){return '<div class="eq-chn-g'+(Fm===F?' on':'')+'" style="--eq-c:'+Fm.c+';--n:'+Fm.ids.length+'"><span class="eq-chn-l"><i aria-hidden="true"></i>'+eqE(Fm.nom)+'</span><span class="eq-chn-s">'
+    +Fm.ids.map(function(x){var e=eqEtat(x),st=e.lock?{c:'h',t:'non négociable'}:e.conseil?{c:'h',t:e.indic?'une indication':'un conseil'}:e.niv==null?{c:'',t:'à régler'}:{c:'e-'+EQ_EC[e.niv],t:eqP(x).opts[e.niv]};
+      return '<button type="button" class="'+(x===id?'now ':'')+st.c+'" data-f="vfp-'+x+'" data-id="'+x+'" onclick="eqVoirAller(this.dataset.id)" aria-label="'+eqE(eqP(x).name+' — '+st.t)+'" data-tip="'+eqE(eqP(x).name+' · '+st.t)+'"'+(x===id?' aria-current="page"':'')+'></button>'}).join('')
+    +'</span></div>'}).join('');
+  return '<nav class="eq-chn eq-vfn" aria-label="Les voyants">'
+    +'<button type="button" class="eq-pil eq-retour" data-f="vf-x" onclick="eqVoirFermer()" aria-label="'+(ch?'Revenir au chemin':'Revenir à l’équation')+' (Échap)" data-tip="'+(ch?'Revenir au chemin':'Revenir à l’équation')+' (Échap)">'+eqIco('retourG')+'<span>'+(ch?'Le chemin':'L’équation')+'</span></button>'
+    +'<div class="eq-chn-r" onscroll="eqRailOmbres(this)">'+G+'</div>'
+    +'<span class="eq-vf-fam"><span>'+eqE(F.nom)+'</span>'+(F.ids.length>1?'<small>'+(rang+1)+' sur '+F.ids.length+'</small>':'')+'</span>'
+    +'<span class="eq-vf-nav"><button type="button" class="eq-rond" data-f="vf-prec" onclick="eqVoirDe(-1)" aria-label="Paramètre précédent" data-tip="Précédent (←)"'+(i>0?'':' disabled')+'>‹</button>'
+    +'<button type="button" class="eq-rond" data-f="vf-suiv" onclick="eqVoirDe(1)" aria-label="Paramètre suivant" data-tip="Suivant (→)"'+(i<L.length-1?'':' disabled')+'>›</button></span></nav>';
+}
+function eqVfHTML(fondu,ine){
   var id=EQ.voir;if(!id)return '';
-  var L=eqVoOrdre(),i=L.indexOf(id),F=eqFam(id),rang=F.ids.indexOf(id),p=eqP(id);
-  return '<div class="eq-vf-ov" id="eq-vf" role="dialog" aria-modal="true" aria-label="'+eqE(p.name)+'">'
-    +'<div class="eq-vf-fond" onclick="eqVoirFermer()"></div>'
-    +'<div class="eq-vf" style="--eq-c:'+F.c+'">'
-      +'<header class="eq-vf-h"><span class="eq-vf-fam"><span class="eq-fv-i" aria-hidden="true">'+eqIco(F.i)+'</span><span>'+eqE(F.nom)+'</span>'+(F.ids.length>1?'<small>'+(rang+1)+' sur '+F.ids.length+'</small>':'')+'</span>'
-        +'<span class="eq-vf-nav"><button type="button" class="eq-rond" data-f="vf-prec" onclick="eqVoirDe(-1)" aria-label="Paramètre précédent" data-tip="Précédent (←)"'+(i>0?'':' disabled')+'>‹</button>'
-        +'<button type="button" class="eq-rond" data-f="vf-suiv" onclick="eqVoirDe(1)" aria-label="Paramètre suivant" data-tip="Suivant (→)"'+(i<L.length-1?'':' disabled')+'>›</button>'
-        +'<button type="button" class="eq-rond" data-f="vf-x" onclick="eqVoirFermer()" aria-label="Fermer (Échap)" data-tip="Fermer (Échap)">'+eqIco('x')+'</button></span></header>'
-      +'<div class="eq-vf-c">'+(F.lock?eqLockHTML(id):eqTuileHTML(id,0))+'</div>'
-    +'</div></div>';
+  var F=eqFam(id),p=eqP(id);
+  return '<main class="eq-vfp'+(fondu?' neuf':'')+'" id="eq-vf" aria-label="'+eqE(p.name)+'"'+(ine||'')+'>'
+    +'<div class="eq-vf" style="--eq-c:'+F.c+'">'+(F.lock?eqLockHTML(id,true):eqTuileHTML(id,0,true))+'</div></main>';
 }
 // Une règle de la Discipline (même libellé) est-elle déjà là ?
 function eqDscDeja(label){
@@ -74274,7 +74523,7 @@ function eqNoteH(id,note,nom){
   return '<input class="eq-note" data-f="note-'+id+'" maxlength="240" value="'+eqE(note||'')+'" placeholder="Une note…" oninput="eqNote(\''+id+'\',this.value)" aria-label="Note sur '+eqE(nom)+'"/>';
 }
 function eqNoteBtn(id,nom){return '<button type="button" class="eq-note-b" data-id="'+id+'" onclick="eqNoteOuvre(this.dataset.id)" aria-label="Ajouter une note sur '+eqE(nom)+'">'+eqIco('plume')+'<span>Note</span></button>'}
-function eqLockHTML(id){
+function eqLockHTML(id,page){
   var p=eqP(id),T=EQ_LOCK_TXT[id],e=eqEtat(id),n=EQ.f.n[id]||{},M=EQ_META[id]||{},deja=eqDscDeja(T.dsc),v1=eqAncienne(EQ.f),ouv=!!(n.note||EQ.notes[id]);
   // La règle en clair ; ce qu'elle veut dire (« elle se lit au moment d'entrer… ») dans la bulle de son icône. Une fiche
   // d'autrefois garde visible le niveau qu'elle avait.
@@ -74287,7 +74536,10 @@ function eqLockHTML(id){
         +(deja?'<span class="eq-lock-dsc">'+eqIco('bouclier')+'Dans ta Discipline</span>':'<button type="button" class="eq-lien" data-id="'+id+'" onclick="eqDscAjouter(this.dataset.id)">'+eqIco('plus')+'Ajouter à ma Discipline</button>')
         +(ouv?'':eqNoteBtn(id,p.name))+'</div>'
       +(ouv?eqNoteH(id,n.note,p.name):'')
-    +'</div></div>';
+    +'</div>'
+    // En pleine page : où elle se lit, sur ta séquence (amplitude → dynamique → matelas, quatre fois).
+    +(page?'<div class="eq-lu eq-lock-v"><p class="eq-lu-t">Où elle se lit : à chaque séquence</p>'+eqArbreHTML((eqProfilEff()||{}).arbre||{},{})+'</div>':'')
+  +'</div>';
 }
 /* Le contenu de la fiche d'un voyant, la même anatomie pour tous : l'en-tête (l'icône à la couleur de la famille, le nom, la
    source ou ta saisie — sa bulle dit d'où vient la donnée et son heure), la valeur en grand et sa pastille d'état ; puis
@@ -74299,7 +74551,9 @@ function eqSeg3HTML(id,e,pre){
   var p=eqP(id);
   return '<div class="eq-seg3" role="radiogroup" aria-label="'+eqE('Le niveau : '+p.name)+'">'+p.opts.map(function(o,j){var on=e.niv===j;
     return '<button type="button" role="radio" aria-checked="'+on+'" class="eq-s3 n'+j+(on?' on':'')+'" data-f="'+pre+'-'+id+'-'+j+'" onclick="eqNivChoisir(\''+id+'\','+j+')">'
-      +(pre==='ch'?'<kbd>'+(j+1)+'</kbd>':'')+'<i></i><span>'+eqE(o)+'</span></button>'}).join('')+'</div>';
+      // Dans le chemin, de grandes cartes : la touche, le symbole de l'état, le niveau et ce qu'il veut dire.
+      +(pre==='ch'?'<kbd>'+(j+1)+'</kbd><i>'+(j===2?eqIco('ok'):j===1?'<b>!</b>':eqIco('x'))+'</i><span>'+eqE(o)+'</span><small>'+['contre toi','à surveiller','pour toi'][j]+'</small>'
+        :'<i></i><span>'+eqE(o)+'</span>')+'</button>'}).join('')+'</div>';
 }
 function eqLuTitre(id,e,A){
   var auj=EQ.k===eqAuj(),p=eqP(id);
@@ -74307,7 +74561,7 @@ function eqLuTitre(id,e,A){
   if(A&&(e.estAuto||e.conseil))return 'Lu pour toi'+(A.t&&auj?' · '+eqHM(A.t):'');
   return 'Ce que Minotor voit';
 }
-function eqTuileHTML(id,i){
+function eqTuileHTML(id,i,page){
   var p=eqP(id),e=eqEtat(id),M=EQ_META[id]||{},A=e.auto,cpt=EQ_CPT.indexOf(id)>=0,auj=EQ.k===eqAuj();
   var mx=id==='macro'&&A&&A.R&&A.R.C&&A.R.C.length>1,ouv=!!EQ.ouv[id],noteOuv=!!(e.note||EQ.notes[id]),cons=!!e.conseil;
   var cls='eq-t t-'+id+(cons?' conseil'+(e.indic?' indic':''):e.niv==null?' vide':' n'+e.niv)+(e.estAuto?' est-auto':'')+(e.man?' man':'')+(ouv?' ouv':'')+(EQ.flash===id?' allume':'');
@@ -74346,11 +74600,26 @@ function eqTuileHTML(id,i){
       +(srcT?'<p class="eq-t-src">'+eqIco('auto')+'<span>'+eqE(srcT)+'</span></p>':'')+mxL+(id==='position'&&A&&A.R?eqRangeHTML(A.R):'')+(A&&A.det||'')+'</div>':'';
   var pied=noteOuv&&!aDet?'':'<div class="eq-t-pied"><span class="eq-t-act">'+(noteOuv?'':eqNoteBtn(id,p.name))
       +(aDet?'<button type="button" class="eq-det-b'+(ouv?' on':'')+'" aria-expanded="'+ouv+'" aria-controls="eq-det-'+id+'" data-id="'+id+'" data-f="det-'+id+'" onclick="eqDetail(this.dataset.id)">'+eqIco('histo')+'<span>Détail</span>'+eqIco('chevron')+'</button>':'')+'</span></div>';
-  return '<article class="'+cls+'" id="eq-t-'+id+'" style="--i:'+i+'" aria-labelledby="eq-tn-'+id+'">'
-    +'<header class="eq-t-h"><span class="eq-t-i" data-tip="'+eqE(p.hint)+'">'+(id==='forme'?eqBattHTML(e.niv,24):eqIco(M.i||'cible'))+'</span><div class="eq-t-n"><b id="eq-tn-'+id+'">'+eqE(p.name)+'</b><span class="eq-t-hint">'+eqE(p.hint)+'</span></div>'+badge+'</header>'
-    +cleH+lu+niv+pqVide+propre+pied+det
+  var tete='<header class="eq-t-h"><span class="eq-t-i" data-tip="'+eqE(p.hint)+'">'+(id==='forme'?eqBattHTML(e.niv,24):eqIco(M.i||'cible'))+'</span><div class="eq-t-n"><b id="eq-tn-'+id+'">'+eqE(p.name)+'</b><span class="eq-t-hint">'+eqE(p.hint)+'</span></div>'+badge+'</header>';
+  // En pleine page : la question à gauche (le nom, la valeur, les niveaux), ce que Minotor voit à droite (ta forme : ce qu'elle
+  // fait au feu) ; dessous, sur toute la largeur, les comptes, « Note » et « Détail ».
+  var droite=id==='forme'?eqFormeEffetHTML():lu;
+  var haut=page?'<div class="eq-t-top'+(droite?'':' seul')+'"><div class="eq-t-a">'+tete+cleH+niv+pqVide+'</div>'+(droite?'<div class="eq-t-b">'+droite+'</div>':'')+'</div>':tete+cleH+lu+niv+pqVide;
+  return '<article class="'+cls+(page?' page':'')+'" id="eq-t-'+id+'" style="--i:'+i+'" aria-labelledby="eq-tn-'+id+'">'
+    +haut+propre+pied+det
     +(noteOuv?eqNoteH(id,e.note,p.name):'')
   +'</article>';
+}
+// Ce que ta forme fait au feu, en image : pour chaque réponse, les feux encore possibles (en forme : les trois ; pas au top :
+// le rouge et l'ambre ; pas en état : le rouge seul) ; la réponse du jour éclairée.
+function eqFormeEffetHTML(){
+  var e=eqEtat('forme');
+  return '<div class="eq-lu eq-fe"><p class="eq-lu-t">Ce que ta forme fait au feu</p><ul>'+[2,1,0].map(function(j){
+    var on=e.niv===j,l=function(c,ok){return '<i class="'+c+(ok?' ok':'')+'"></i>'};
+    return '<li class="n'+j+(on?' on':'')+'">'+eqBattHTML(j,30)+'<b>'+eqE(EQ_FORME_P.opts[j])+'</b>'
+      +'<span class="eq-fe-l" aria-hidden="true">'+l('r',1)+l('a',j>0)+l('v',j>1)+'</span>'
+      +'<small>'+(j===2?'Le feu ne change pas':j===1?'Prudence au plus · demi-taille':'Stop · aucune entrée')+'</small></li>'}).join('')+'</ul>'
+    +'<p class="eq-pq">Elle passe avant le feu, sans points : seul toi peux la dire.</p></div>';
 }
 // Un niveau choisi (la fiche, le chemin, ta forme dans le haut) : le niveau déjà coché ne change rien. Choisie dans le haut,
 // ta forme laisse la place au feu : le focus passe au titre.
@@ -74686,21 +74955,45 @@ function eqChEtat(x){
   return e.niv==null?{c:'',t:'à régler'}:{c:'e-'+EQ_EC[e.niv],t:eqP(x).opts[e.niv]+' · '+['contre toi','à surveiller','pour toi'][e.niv]};
 }
 function eqChNom(x){return x==='entree'?'À chaque entrée':eqP(x).name}
-function eqCheminHTML(){
+/* ── Le chemin, en pleine page (choix de l'utilisateur, 16 octobre 2026 : « c'était mieux en pleine page » ; en fenêtre, il
+   « sautait » d'une étape à l'autre) : une question par écran. Sous la barre du haut, les étapes en traits rangés par famille
+   (eqChNavHTML) ; à gauche la question — sa famille et son rang, ce qu'elle veut dire, ce que Minotor lit, les trois niveaux en
+   grandes cartes (touches 1 2 3), les comptes —, à droite ce que Minotor voit, en image ; au téléphone, l'un sous l'autre. En
+   bas, l'action au même endroit à chaque étape : « Précédent », et « C'est juste » (une lecture automatique), « Continuer » (un
+   niveau choisi), « Passer » (laisser à régler) ou « Compris ». La fin : ton feu, le bilan en images, « Poser l'équation »,
+   « Revoir une étape ». ── */
+function eqChNavHTML(){
+  var L=eqCheminEtapes(),N=L.length,i=Math.max(0,Math.min(N,EQ.pas)),fin=i>=N,G=[],cur=null;
+  L.forEach(function(x,j){var F=eqFam(x==='entree'?'dynamique':x);if(!cur||cur.F!==F){cur={F:F,L:[]};G.push(cur)}cur.L.push(j)});
+  var seg=function(j){var x=L[j],st=eqChEtat(x);
+    return '<button type="button" class="'+(j===i?'now ':'')+st.c+'" data-f="chp-'+j+'" onclick="eqPasAller('+j+')" aria-label="'+eqE('Étape '+(j+1)+' : '+eqChNom(x)+' — '+st.t)+'" data-tip="'+eqE(eqChNom(x)+' · '+st.t)+'"'+(j===i?' aria-current="step"':'')+'></button>'};
+  var h=G.map(function(g){return '<div class="eq-chn-g'+(g.L.indexOf(i)>=0?' on':'')+'" style="--eq-c:'+g.F.c+';--n:'+g.L.length+'"><span class="eq-chn-l"><i aria-hidden="true"></i>'+eqE(g.F.nom)+'</span><span class="eq-chn-s">'+g.L.map(seg).join('')+'</span></div>'}).join('')
+    +'<div class="eq-chn-g fin'+(fin?' on':'')+'" style="--n:1"><span class="eq-chn-l">Ton feu</span><span class="eq-chn-s"><button type="button" class="fin'+(fin?' now':'')+'" data-f="chp-fin" onclick="eqPasAller('+N+')" aria-label="Fin du chemin : ton feu" data-tip="Ton feu"'+(fin?' aria-current="step"':'')+'></button></span></div>';
+  return '<nav class="eq-chn" aria-label="Les étapes du chemin">'
+    +'<button type="button" class="eq-pil eq-retour" data-f="ch-x" onclick="eqMode(\'tab\')" aria-label="Revenir à l’équation (Échap)" data-tip="Revenir à l’équation (Échap)">'+eqIco('retourG')+'<span>L’équation</span></button>'
+    +'<div class="eq-chn-r eq-ch-prog" onscroll="eqRailOmbres(this)">'+h+'</div>'
+    +(fin?'':'<span class="eq-chn-n" aria-hidden="true">Étape '+(i+1)+' sur '+N+'</span>')+'</nav>';
+}
+// Sur un rail qui défile (le téléphone), la famille de l'étape montrée vient au milieu.
+function eqChnCentrer(r){
+  var g=r&&r.querySelector('.eq-chn-g.on');if(!g||r.scrollWidth<=r.clientWidth+1)return;
+  var x=Math.max(0,g.offsetLeft-(r.clientWidth-g.offsetWidth)/2);r.scrollLeft=x;eqRailOmbres(r);
+}
+function eqCheminHTML(fondu,ine){
   var L=eqCheminEtapes(),N=L.length,i=Math.max(0,Math.min(N,EQ.pas)),fin=i>=N,id=fin?null:L[i];
-  var prog='<div class="eq-ch-prog" role="group" aria-label="Les étapes du chemin">'+L.map(function(x,j){var st=eqChEtat(x);
-      return '<button type="button" class="'+(j===i?'now ':'')+st.c+'" data-f="chp-'+j+'" onclick="eqPasAller('+j+')" aria-label="'+eqE('Étape '+(j+1)+' : '+eqChNom(x)+' — '+st.t)+'" data-tip="'+eqE(eqChNom(x)+' · '+st.t)+'"'+(j===i?' aria-current="step"':'')+'></button>'}).join('')
-    +'<button type="button" class="fin'+(fin?' now':'')+'" data-f="chp-fin" onclick="eqPasAller('+N+')" aria-label="Fin du chemin : ton feu" data-tip="Ton feu"'+(fin?' aria-current="step"':'')+'></button></div>';
   var corps,pied,Fc=fin?null:eqFam(id==='entree'?'dynamique':id);
+  var tuile=function(x){var F2=eqFam(x==='entree'?'dynamique':x),M=EQ_META[x==='entree'?'dynamique':x]||{};
+    return '<i style="--eq-c:'+F2.c+'">'+(x==='forme'?eqBattHTML(eqEtat('forme').niv,18):eqIco(x==='entree'?'cadenas':M.i||'cible'))+'</i>'};
   if(fin){
     var S=eqScore(),F=S.feu?EQ_FEUX[S.feu]:null,G={v:[],a:[],r:[],x:[],h:[]};
     L.forEach(function(x){if(x==='entree'){G.h.push(x);return}var e=eqEtat(x);if(e.lock||e.conseil)G.h.push(x);else G[e.niv==null?'x':EQ_EC[e.niv]].push(x)});
     var noms=function(T){var n=[];T.forEach(function(x){if(x==='entree')n.push('dynamique','matelas');else n.push(eqChNom(x).toLowerCase())});return n.length>3?n.slice(0,2).join(', ')+' et '+(n.length-2)+' autres':eqEt(n)};
-    var ligne=function(c,ic,lab,T,val){return T.length?'<li class="e-'+c+'"><span class="eq-ch-g">'+ic+'</span><b>'+lab+'</b><span>'+eqE(val)+'</span></li>':''};
-    corps='<p class="eq-ch-sur">Fin du chemin</p>'
-      +'<div class="eq-ch-feu">'+eqFeu3HTML(S.feu)+'<div class="eq-ch-ft"><p class="eq-sur">'+(EQ.k===eqAuj()?'Ton feu aujourd’hui':'Ton feu')+'</p>'
+    // Le bilan : chaque groupe avec les symboles de ses paramètres, dans les tuiles de leur famille.
+    var ligne=function(c,ic,lab,T,val){return T.length?'<li class="e-'+c+'"><span class="eq-ch-g">'+ic+'</span><b>'+lab+'</b><span class="eq-ch-ics" aria-hidden="true">'+T.map(tuile).join('')+'</span><span>'+eqE(val)+'</span></li>':''};
+    corps='<section class="eq-chp-fin">'
+      +'<div class="eq-ch-feu">'+eqFeu3HTML(S.feu)+'<div class="eq-ch-ft"><p class="eq-ch-sur">Fin du chemin</p><p class="eq-sur">'+(EQ.k===eqAuj()?'Ton feu aujourd’hui':'Ton feu')+'</p>'
         +'<h2 class="eq-titre '+(S.feu||'')+'" data-f="ch-h" tabindex="-1">'+eqE(F?F.nom:'Encore '+(S.n-S.nb)+' à régler')+'</h2>'
-        +'<p class="eq-taille2">'+eqE(F?F.taille:'Le feu s’allume quand les paramètres notés sont réglés.')+'</p></div>'+eqScoreAnneauHTML(S,92)+'</div>'
+        +'<p class="eq-taille2">'+eqE(F?F.taille:'Le feu s’allume quand les paramètres notés sont réglés.')+'</p></div>'+eqScoreAnneauHTML(S,128)+'</div>'
       +'<ul class="eq-ch-bil">'
         +ligne('v',eqIco('ok'),'Pour toi',G.v,G.v.length>3?eqPlur(G.v.length,'paramètre'):noms(G.v))
         +ligne('a','<b>!</b>','À surveiller',G.a,noms(G.a))
@@ -74708,67 +75001,75 @@ function eqCheminHTML(){
         +ligne('x','','À régler',G.x,noms(G.x))
         +ligne('h',eqIco('cadenas'),'Hors de la note',G.h,noms(G.h))
       +'</ul>'
-      +(EQ.chRev?'<div class="eq-ch-rev" role="list" aria-label="Revoir une étape">'+L.map(function(x,j){var st=eqChEtat(x),M=EQ_META[x==='entree'?'dynamique':x]||{};
-          return '<button type="button" role="listitem" class="eq-ch-re" data-f="chr-'+j+'" onclick="eqPasAller('+j+')"><span class="eq-fv-i" style="--eq-c:'+eqFam(x==='entree'?'dynamique':x).c+'">'+(x==='forme'?eqBattHTML(eqEtat('forme').niv,20):eqIco(x==='entree'?'cadenas':M.i||'cible'))+'</span>'
-            +'<b>'+eqE(eqChNom(x))+'</b><span class="'+st.c+'">'+eqE(st.t)+'</span>'+eqIco('fleche')+'</button>'}).join('')+'</div>':'');
-    pied=(EQ.f.posee?'<button type="button" class="eq-ch-b" data-f="ch-revoir" aria-expanded="'+!!EQ.chRev+'" onclick="eqChRevoir()">'+eqIco('chemin')+'<span>Revoir une étape</span></button>'
-        +'<button type="button" class="eq-ch-b or" data-f="ch-voir" onclick="eqMode(\'tab\')">'+eqIco('ok')+'<span>Voir mon équation</span></button>'
-      :'<button type="button" class="eq-ch-b" data-f="ch-revoir" aria-expanded="'+!!EQ.chRev+'" onclick="eqChRevoir()">'+eqIco('chemin')+'<span>Revoir une étape</span></button>'
-        +'<button type="button" class="eq-ch-b or" data-f="ch-poser" onclick="eqChPoser()">'+eqIco('ok')+'<span>Poser l’équation</span></button>');
+      +(EQ.chRev?'<div class="eq-ch-rev" role="list" aria-label="Revoir une étape">'+L.map(function(x,j){var st=eqChEtat(x);
+          return '<button type="button" role="listitem" class="eq-ch-re" data-f="chr-'+j+'" onclick="eqPasAller('+j+')"><span class="eq-fv-i">'+tuile(x).replace(/^<i style="([^"]*)">/,'<span style="$1">').replace(/<\/i>$/,'</span>')+'</span>'
+            +'<b>'+eqE(eqChNom(x))+'</b><span class="'+st.c+'">'+eqE(st.t)+'</span>'+eqIco('fleche')+'</button>'}).join('')+'</div>':'')
+    +'</section>';
+    pied='<span class="eq-chp-pg"><button type="button" class="eq-ch-b" data-f="ch-revoir" aria-expanded="'+!!EQ.chRev+'" onclick="eqChRevoir()">'+eqIco('chemin')+'<span>Revoir une étape</span></button></span>'
+      +eqChTouchesHTML(0)
+      +'<span class="eq-chp-pd">'+(EQ.f.posee?'<button type="button" class="eq-ch-b or" data-f="ch-voir" onclick="EQ.scTab=0;eqMode(\'tab\')">'+eqIco('ok')+'<span>Voir mon équation</span></button>'
+        :'<button type="button" class="eq-ch-b or" data-f="ch-poser" onclick="eqChPoser()">'+eqIco('ok')+'<span>Poser l’équation</span></button>')+'</span>';
   }else{
     var e=id==='entree'?null:eqEtat(id),A=e&&e.auto,p=id==='entree'?null:eqP(id),note=!!(e&&!e.lock&&!e.conseil);
-    var sur='<p class="eq-ch-sur"><span class="eq-fv-i" aria-hidden="true">'+eqIco(Fc.i)+'</span><span>'+eqE(Fc.nom)+' · étape '+(i+1)+' sur '+N+'</span></p>';
+    var q='<p class="eq-ch-sur"><span class="eq-fv-i" aria-hidden="true">'+eqIco(Fc.i)+'</span><span>'+eqE(Fc.nom)+' · étape '+(i+1)+' sur '+N+'</span></p>';
     var titre=id==='forme'?'Comment tu te sens aujourd’hui ?':eqChNom(id);
-    corps=sur+'<h2 class="eq-ch-t" data-f="ch-h" tabindex="-1">'+eqE(titre)+'</h2><p class="eq-ch-d">'+eqE(EQ_CH_DIT[id]||(p&&p.hint)||'')+'</p>';
-    if(id==='forme')corps+=eqFormeChoixHTML('ch');
+    q+='<h2 class="eq-ch-t" data-f="ch-h" tabindex="-1">'+eqE(titre)+'</h2><p class="eq-ch-d">'+eqE(EQ_CH_DIT[id]||(p&&p.hint)||'')+'</p>';
+    var v='';
+    if(id==='forme'){q+=eqFormeChoixHTML('ch');v=eqFormeEffetHTML()}
     else if(id==='entree'){
-      corps+='<div class="eq-ch-lock">'+EQ_LOCK.map(function(x){var T=EQ_LOCK_TXT[x],deja=eqDscDeja(T.dsc);
+      q+='<div class="eq-ch-lock">'+EQ_LOCK.map(function(x){var T=EQ_LOCK_TXT[x],deja=eqDscDeja(T.dsc);
         return '<div class="eq-ch-lk"><span class="eq-fv-i" aria-hidden="true">'+eqIco((EQ_META[x]||{}).i||'cadenas')+'</span><div><b>'+eqE(eqP(x).name)+'</b><span>'+eqE(T.regle)+'</span><small>'+eqE(T.dit)+'</small></div>'
           +(deja?'<em class="eq-lock-dsc">'+eqIco('bouclier')+'Dans ta Discipline</em>':'<button type="button" class="eq-lien" data-id="'+x+'" data-f="ch-dsc-'+x+'" onclick="eqDscAjouter(this.dataset.id)">'+eqIco('plus')+'Ajouter à ma Discipline</button>')+'</div>'}).join('')+'</div>';
+      v='<div class="eq-lu ch eq-lock-v"><p class="eq-lu-t">Où elles se lisent : à chaque séquence</p>'+eqArbreHTML((eqProfilEff()||{}).arbre||{},{})+'</div>';
     }else{
       var ins=eqInstrHTML(id),pq=A&&A.pq?A.pq:(e.pq||'');
       var lit=note&&e.niv!=null?'<p class="eq-ch-lit">'+(e.man?'Ton niveau : ':'Minotor lit : ')+'<b class="e-'+EQ_EC[e.niv]+'">'+eqE(p.opts[e.niv])+'</b>'+(e.man&&A&&A.niv!=null&&A.niv!==e.niv?' <small>(Minotor lisait « '+eqE(p.opts[A.niv])+' »)</small>':'')+'</p>'
         :e.conseil&&A&&A.val?'<p class="eq-ch-lit">'+(e.indic?'L’indication : ':'Le conseil : ')+'<b>'+eqE(A.val)+'</b></p>':'';
-      corps+='<div class="eq-lu ch">'+(ins?'<p class="eq-lu-t">'+eqE(eqLuTitre(id,e,A))+'</p>'+ins
-        :pq?'<p class="eq-lu-t">'+eqE(eqLuTitre(id,e,A))+'</p><p class="eq-pq">'+eqE(pq)+'</p>':'<p class="eq-pq vide">Pas de lecture automatique pour ce jour : choisis le niveau.</p>')+lit+'</div>';
-      if(note)corps+=eqSeg3HTML(id,e,'ch');
+      v='<div class="eq-lu ch">'+(ins?'<p class="eq-lu-t">'+eqE(eqLuTitre(id,e,A))+'</p>'+ins
+        :pq?'<p class="eq-lu-t">'+eqE(eqLuTitre(id,e,A))+'</p><p class="eq-pq">'+eqE(pq)+'</p>':'<p class="eq-pq vide">Pas de lecture automatique pour ce jour : choisis le niveau.</p>')+'</div>';
+      q+=lit;
+      if(note)q+=eqSeg3HTML(id,e,'ch');
       if(EQ_CPT.indexOf(id)>=0&&A&&A.cpt&&(EQ.ctx.infos||[]).length){
         var Gc=eqGrouper(EQ.ctx.infos||[],function(info){return (note?eqNivCompte(id,info.nom):'')+'|'+eqTexteCompte(id,info.nom)}).slice(0,5);
-        corps+='<ul class="eq-ch-cpt">'+Gc.map(function(g){var nv=note?eqNivCompte(id,g.L[0].nom):null,t=eqTexteCompte(id,g.L[0].nom);
+        q+='<ul class="eq-ch-cpt">'+Gc.map(function(g){var nv=note?eqNivCompte(id,g.L[0].nom):null,t=eqTexteCompte(id,g.L[0].nom);
           return '<li><i class="eq-cp-d'+(nv!=null?' n'+nv:'')+'"></i><b>'+eqE(g.L.length>3?g.L.length+' comptes':eqNoms(g.L))+'</b><span>'+eqE(t)+'</span></li>'}).join('')+'</ul>'
           +'<button type="button" class="eq-lien" data-f="ch-vo-'+id+'" onclick="eqChVoir(\''+id+'\')">'+eqIco('reglage')+'Régler compte par compte</button>';
       }
     }
+    corps='<section class="eq-chp-q">'+q+'</section>'+(v?'<aside class="eq-chp-v" aria-label="Ce que Minotor voit">'+v+'</aside>':'');
     // L'action : « C'est juste » confirme une lecture automatique, « Continuer » un niveau choisi, « Passer » laisse à régler ;
     // un conseil, une indication et la dynamique / le matelas : « Compris ».
     var prim=!note?['Compris','or']:e.niv==null?['Passer','']:e.estAuto&&!e.man?['C’est juste','or']:['Continuer','or'];
-    pied='<button type="button" class="eq-ch-b" data-f="ch-prec" onclick="eqPasAller('+(i-1)+')"'+(i<=0?' disabled':'')+'>'+eqIco('retourG')+'<span>Précédent</span></button>'
-      +'<button type="button" class="eq-ch-b '+prim[1]+'" data-f="ch-suiv" onclick="eqPasAller('+(i+1)+')"><span>'+prim[0]+'</span>'+eqIco('fleche')+'</button>';
+    pied='<span class="eq-chp-pg"><button type="button" class="eq-ch-b" data-f="ch-prec" onclick="eqPasAller('+(i-1)+')"'+(i<=0?' disabled':'')+'>'+eqIco('retourG')+'<span>Précédent</span></button></span>'
+      +eqChTouchesHTML(note?1:0)
+      +'<span class="eq-chp-pd"><button type="button" class="eq-ch-b '+prim[1]+'" data-f="ch-suiv" onclick="eqPasAller('+(i+1)+')"><span>'+prim[0]+'</span>'+eqIco('fleche')+'</button></span>';
   }
-  return '<div class="eq-ch-ov" role="dialog" aria-modal="true" aria-label="Le chemin de ton équation"><div class="eq-chm'+(Fc?'':' fin')+'"'+(Fc?' style="--eq-c:'+Fc.c+'"':'')+'>'
-    +'<div class="eq-ch-hd">'+prog+'<button type="button" class="eq-rond" data-f="ch-x" onclick="eqMode(\'tab\')" aria-label="Revenir à l’équation (Échap)" data-tip="Revenir à l’équation (Échap)">'+eqIco('x')+'</button></div>'
-    +'<div class="eq-ch-c">'+corps+'</div>'
-    +'<footer class="eq-ch-p">'+pied+'</footer>'
-    +'<p class="eq-ch-k" aria-hidden="true"><span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>niveau</span><span><kbd>←</kbd><kbd>→</kbd>étapes</span><span><kbd>Échap</kbd>l’équation</span></p>'
-  +'</div></div>';
+  return '<main class="eq-chm eq-chp'+(fin?' fin':'')+(fondu?' neuf':'')+'" aria-label="Le chemin de ton équation"'+(Fc?' style="--eq-c:'+Fc.c+'"':'')+(ine||'')+'>'
+    +'<div class="eq-chp-in'+(fin?' fin':'')+'">'+corps+'</div>'
+    +'<footer class="eq-ch-p eq-chp-pied"><div class="eq-chp-pin">'+pied+'</div></footer>'
+  +'</main>';
+}
+// Les touches, au milieu de la barre du bas (sur ordinateur seulement).
+function eqChTouchesHTML(niv){
+  return '<p class="eq-ch-k" aria-hidden="true">'+(niv===1?'<span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>niveau</span>':'')+'<span><kbd>←</kbd><kbd>→</kbd>étapes</span><span><kbd>Échap</kbd>l’équation</span></p>';
 }
 // Le chemin s'ouvre sur le premier paramètre noté encore à régler (ta forme d'abord), sinon sur ton feu.
 function eqMode(m){
-  EQ.mode=m==='pas'?'pas':'tab';EQ.strat=false;EQ.voir=null;EQ.chRev=false;
+  EQ.mode=m==='pas'?'pas':'tab';EQ.strat=false;EQ.voir=null;EQ.voirRetour=null;EQ.chRev=false;
   if(EQ.mode==='pas'){var L=eqCheminEtapes(),j=L.findIndex(function(id){if(id==='entree')return false;var e=eqEtat(id);return !e.lock&&!e.conseil&&e.niv==null});EQ.pas=j<0?L.length:j}
   eqRendre();
   if(EQ.mode==='pas'){eqChFocus();eqChAnnonce()}
 }
 // i : la place dans le chemin (eqCheminEtapes) ; sa longueur = la fin du chemin.
 function eqPasAller(i){var N=eqCheminEtapes().length;EQ.pas=Math.max(0,Math.min(N,i));EQ.chRev=false;
-  var c=document.querySelector('#eq .eq-ch-c');if(c)c.scrollTop=0;eqRendre();eqChFocus();eqChAnnonce()}
+  eqRendre();eqChFocus();eqChAnnonce()}
 function eqChAnnonce(){var L=eqCheminEtapes(),i=EQ.pas;eqDire(i>=L.length?'Fin du chemin : ton feu':'Étape '+(i+1)+' sur '+L.length+' : '+eqChNom(L[i]))}
-function eqChFocus(){setTimeout(function(){if(EQ.mode!=='pas')return;var h=document.querySelector('#eq .eq-chm [data-f="ch-h"]');if(h&&!document.querySelector('#eq .eq-chm :focus'))try{h.focus({preventScroll:true})}catch(_){}},30)}
+function eqChFocus(){setTimeout(function(){if(EQ.mode!=='pas')return;var h=document.querySelector('#eq .eq-chp [data-f="ch-h"]');if(h&&!document.querySelector('#eq .eq-chp :focus'))try{h.focus({preventScroll:true})}catch(_){}},30)}
 function eqChRevoir(){EQ.chRev=!EQ.chRev;eqRendre();if(EQ.chRev){var b=document.querySelector('#eq [data-f="chr-0"]');if(b)try{b.focus({preventScroll:true})}catch(_){}}}
 // Poser depuis le bout du chemin : l'équation revient, posée.
-function eqChPoser(){EQ.mode='tab';EQ.chRev=false;eqPoser();var h=document.querySelector('#eq [data-f="h-haut"]');if(h)try{h.focus({preventScroll:true})}catch(_){}}
-// « Régler compte par compte » : la fiche du voyant, par-dessus l'équation.
-function eqChVoir(id){EQ.mode='tab';EQ.chRev=false;eqVoir(id)}
+function eqChPoser(){EQ.mode='tab';EQ.chRev=false;EQ.scTab=0;eqPoser();var h=document.querySelector('#eq [data-f="h-haut"]');if(h)try{h.focus({preventScroll:true})}catch(_){}}
+// « Régler compte par compte » : la fiche du voyant, en pleine page ; « ‹ Le chemin » ramène à l'étape.
+function eqChVoir(id){EQ.voirRetour={mode:'pas',pas:EQ.pas};EQ.mode='tab';EQ.chRev=false;eqVoir(id)}
 /* ══════════ « Ta stratégie » : cinq questions, puis le récapitulatif ══════════
    La première fois qu'on ouvre l'équation (pas de data.eqProfil), la stratégie se règle d'abord, une question par
    écran, en langage de trader : le marché, l'amplitude de base, les heures, l'arbre, les annonces — le choix
@@ -75271,7 +75572,7 @@ function eqAvisReprendre(){EQ.f.avisAuto=true;EQ.avisEd=false;eqToucher();eqRend
 // L'avis proposé suit les paramètres sans redessiner la page (le focus reste dans la note).
 function eqMajAvis(){
   if(!eqAvisAuto(EQ.f)||EQ.avisEd)return;
-  var z=document.getElementById('eq-avis-z');if(z)z.innerHTML=eqAvisCorpsHTML(eqAvisPropose(),true);
+  var z=document.getElementById('eq-avis-z');if(z)z.innerHTML=eqAvisZoneHTML(eqScore(),true,'');
 }
 function eqCompte(n){var f=EQ.f,i=f.accs.indexOf(n);if(i>=0)f.accs.splice(i,1);else f.accs.push(n);eqToucher();eqRendre()}
 function eqGroupe(id){
