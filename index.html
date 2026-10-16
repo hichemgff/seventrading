@@ -24435,6 +24435,34 @@ html.dc2-bloque,html.dc2-bloque body{overflow:hidden!important}
   #dico *,#dico *::before,#dico *::after,#dc2-fiche *,#dc2-fiche *::before,#dc2-fiche *::after{animation:none!important;transition:none!important}
 }
 html.v2-calme #dico *,html.v2-calme #dico *::before,html.v2-calme #dico *::after,html.v2-calme #dc2-fiche *,html.v2-calme #dc2-fiche *::before,html.v2-calme #dc2-fiche *::after{animation:none!important;transition:none!important}
+/* ═══ MINOTOR — LE DICTIONNAIRE AU SURVOL (outils/apprendre/survol.js) ═══
+   Les termes du lexique, partout dans l'app : des pointillés discrets (le gris des libellés d'Apple, jamais une couleur
+   d'accent), plus nets sous la souris ; la bulle de verre de macOS 26 (verre épais, 16 px de rayon, sans ombre) — la
+   catégorie en petit (son point à sa couleur, comme dans le dictionnaire), le terme, son nom anglais, la définition, et
+   « Clic sur le mot : sa fiche du dictionnaire » là où le clic l'ouvre. Elle ne prend jamais la souris (pointer-events:none).
+   Rien ne bouge en mouvement réduit. */
+::highlight(jd-lex){text-decoration-line:underline;text-decoration-style:dotted;text-decoration-color:rgba(235,235,245,.45);
+  text-decoration-thickness:1.5px;text-underline-offset:3px}
+::highlight(jd-lex-sur){text-decoration-line:underline;text-decoration-style:solid;text-decoration-color:rgba(235,235,245,.92);
+  text-decoration-thickness:1.5px;text-underline-offset:3px;background-color:rgba(255,255,255,.08)}
+html.lx-aide,html.lx-aide *{cursor:help!important}
+#lx-bulle{position:fixed;z-index:5200;left:0;top:0;box-sizing:border-box;width:max-content;max-width:min(330px,calc(100vw - 16px));
+  padding:12px 14px 11px;border-radius:16px;text-align:left;pointer-events:none;color:#FFFFFF;
+  font:13px/1.45 var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif);letter-spacing:0;
+  background:rgba(38,38,42,.95);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);
+  border:1px solid rgba(255,255,255,.11);box-shadow:none;opacity:0;transform:translateY(4px);
+  transition:opacity .16s ease,transform .22s cubic-bezier(.32,.72,0,1)}
+#lx-bulle[hidden]{display:none!important}
+#lx-bulle.on{opacity:1;transform:none}
+#lx-bulle .lx-c{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:11.5px;font-weight:500;color:rgba(235,235,245,.6)}
+#lx-bulle .lx-c i{flex:0 0 auto;width:7px;height:7px;border-radius:50%}
+#lx-bulle .lx-t{display:block;font-size:15px;line-height:1.25;font-weight:600;color:#FFFFFF}
+#lx-bulle .lx-en{display:block;margin-top:2px;font-style:normal;font-size:12px;color:rgba(235,235,245,.6)}
+#lx-bulle .lx-d{margin:7px 0 0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.86)}
+#lx-bulle .lx-go{display:inline-flex;align-items:center;gap:3px;margin-top:9px;font-size:12px;font-weight:500;color:rgba(235,235,245,.55)}
+#lx-bulle .lx-go svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html.v2-calme #lx-bulle{transition:none;transform:none}
+@media (prefers-reduced-motion:reduce){#lx-bulle{transition:none;transform:none}}
 /* ═══ MINOTOR — LA PAGE DE L'EMPIRE (outils/empire/empire.js, hôte #emp) ═══
    Au style d'Apple, iOS 26 et macOS 26 (choix de l'utilisateur, 13 octobre 2026) : le verre sombre du site (--lg-*), les
    pièces du socle (outils/apple/apple.css : .ap-an, .ap-pg, .ap-gr, .ap-li, .ap-tu, .ap-badge, .ap-date), les couleurs de
@@ -24704,6 +24732,12 @@ html.v2 #view-sim.cy2-on>.container>.section-title,html.v2 #view-sim.cy2-on>.con
 html.v2 #view-sim.cy2-on :is(#sim-hero,#sim-cartes,#sim-recap){font-family:var(--cy-g);color:var(--cy-tx);font-variant-numeric:tabular-nums}
 html.v2 #view-sim.cy2-on :is(#sim-hero,#sim-cartes,#sim-recap) *{box-sizing:border-box}
 .cy2-ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* La forme simplifiée (choix de l'utilisateur, 16 octobre 2026 : « la même chose pour la partie cycle ») : une phrase qui
+   explique ou redit passe dans la bulle (data-tip) de ce qu'elle explique, et reste lue par un lecteur d'écran (.cy2-sr,
+   visuellement caché ; aussi pour reinvest.js). Ce qui porte une bulle d'explication prend le curseur d'aide (.cy2-tt). */
+#view-sim .cy2-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;animation:none!important}
+#view-sim .cy2-tt{cursor:help}
 
 /* ══════════ L'en-tête ══════════ */
 .cy2-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 20px}
@@ -25450,9 +25484,21 @@ html.v2 #view-sim .rv-plier .cy2-ic{transform:rotate(180deg)}
 .rv-plan-vide b{font-size:15px;font-weight:600;color:#FFFFFF}
 .rv-plan-vide p{margin:0;font-size:13px;line-height:1.5;color:var(--cy-mu);max-width:560px}
 /* pourquoi ce plan : chaque raison à son symbole gris, ou au logo de sa firme */
-.rv-pq{margin-top:18px;padding-top:16px;border-top:1px solid var(--cy-ln)}
+.rv-pq{margin-top:18px;padding-top:10px;border-top:1px solid var(--cy-ln)}
 .rv-pq .cy2-lab{margin-bottom:10px}
-.rv-pq ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+/* la forme simplifiée : replié par défaut, un bouton qui dit combien de raisons il y a et montre leurs symboles */
+html.v2 #view-sim .rv-pq-b{all:unset;box-sizing:border-box;width:calc(100% + 20px);min-height:40px;margin:0 -10px;display:flex;align-items:center;gap:10px;padding:0 10px;
+  border-radius:12px;cursor:pointer;color:var(--cy-mu);transition:background .2s}
+html.v2 #view-sim .rv-pq-b:hover{background:rgba(255,255,255,.045)}
+html.v2 #view-sim .rv-pq-b:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:1px}
+html.v2 #view-sim .rv-pq-b .cy2-lab{margin:0;flex:0 0 auto}
+.rv-pq-ap{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;overflow:hidden}
+.rv-pq-ap>span{flex:0 0 auto}
+.rv-pq-b>em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--cy-mu2);white-space:nowrap}
+html.v2 #view-sim .rv-pq-b>.cy2-ic{width:14px;height:14px;color:rgba(235,235,245,.6);transition:transform .3s var(--cy-ressort)}
+html.v2 #view-sim .rv-pq-b[aria-expanded="true"]>.cy2-ic{transform:rotate(180deg)}
+.rv-pq ul{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
+.rv-pq ul[hidden]{display:none!important}
 .rv-pq li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 .rv-pq-i{display:flex;width:22px;height:22px;align-items:center;justify-content:center;color:rgba(235,235,245,.6)}
 .rv-pq-i .rv-sym{width:16px;height:16px}
@@ -25491,14 +25537,16 @@ html.v2 #view-sim :is(.rv,.rv-tr) .cy2-lab{flex-wrap:wrap;row-gap:2px}
 
 /* ce que tes payouts te permettent : une liste, une ligne par firme (son logo dit qui elle est) */
 .rv-pf-l{display:flex;flex-direction:column}
-.rv-pf{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"lg t x" "lg f x" "lg o o";align-items:center;gap:2px 12px;
+.rv-pf{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"lg t x" "lg o x";align-items:center;gap:2px 12px;
   padding:12px 0;border-top:1px solid var(--cy-ln)}
 .rv-pf-l>.rv-pf:first-child{border-top:0}
 .rv-pf-lg{grid-area:lg;align-self:start;display:flex;width:36px;height:36px}
 html.v2 #view-sim .rv-pf-lg .jd-flogo.cy2-lg{width:36px!important;height:36px!important;border-radius:10px!important;font-size:11px}
 .rv-pf-t{grid-area:t;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .rv-pf-t b{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rv-pf-f{grid-area:f;font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu)}
+/* les faits d'une firme : lus par un lecteur d'écran (.cy2-sr) et dans la bulle de son verdict */
+.rv-pf-f{font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu)}
+.rv-perm .cy2-st-t>em b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
 .rv-pf-o{grid-area:o;font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu2);margin-top:2px}
 .rv-pf-x{grid-area:x;align-self:center;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:56px}
 .rv-pf-x b{font-size:22px;line-height:1.05;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;font-variant-numeric:tabular-nums}
@@ -34988,6 +35036,7 @@ function profilRendre(){
       +'<div class="pf-pref"><div><b>Animations</b><span>Cadrans, défilements et transitions. Éteins-les pour un affichage immobile.</span></div>'
         +'<button type="button" class="pf-sw'+(anim?' on':'')+'" role="switch" aria-checked="'+anim+'" aria-label="Animations" onclick="profilAnim(this)"><i></i></button></div>'
       +(typeof profilNotifHTML==='function'?profilNotifHTML():'')
+      +(typeof lxProfilHTML==='function'?lxProfilHTML():'')
       +profilVisiteHTML()
     +'</section>'
     +'<section class="settings-section pf-sec" id="pf-s-data" data-casse="non">'
@@ -89452,6 +89501,594 @@ document.addEventListener('keydown',function(e){
   var w=function(v){if(v!=='dico')dicoFermer();return sw.apply(this,arguments)};
   w._dico=1;window.switchView=w;
 })();
+/* ═══ MINOTOR — LE DICTIONNAIRE AU SURVOL (outils/apprendre/survol.js et survol.css) ═══
+   Demande de l'utilisateur (16 octobre 2026) : « les termes qu'on retrouve dans Minotor Trading et qui sont dans le
+   dictionnaire : quand on passe sa souris dessus, une explication du terme en question ». Partout dans l'app — sauf le
+   menu, la barre du haut, la bande défilante, le dictionnaire lui-même, l'admin, le monde, les champs, les boutons et les
+   liens, et ce qui a déjà sa propre bulle (data-tip, data-st, data-a2) —, un terme du lexique (DICO_TERMES : drawdown,
+   buffer, payout, profit factor, FOMC…) est souligné de pointillés discrets ; la souris posée dessus, une bulle de verre
+   dit sa définition (sa catégorie, son nom anglais). La bulle ne prend jamais la souris (pointer-events:none) : elle ne
+   cache ni ne vole aucun clic, et se range dès que la souris quitte le terme. Un clic sur le mot ouvre sa fiche du
+   dictionnaire (dicoOuvrir) — seulement là où un clic ne fait rien d'autre (le curseur n'y est pas la main : dans une
+   carte ou une ligne qui s'ouvre, le clic garde son rôle), et jamais quand on sélectionne du texte ; la bulle le dit.
+   Sans toucher au HTML des modules : le soulignement passe par les surlignages de CSS (CSS.highlights et ::highlight, sur
+   des StaticRange : rien n'est inséré dans la page, aucun module n'est dérangé, ses textContent ne changent pas) ; le terme
+   sous la souris est lu à la position du texte sous le pointeur (caretPositionFromPoint, sinon caretRangeFromPoint). Un
+   navigateur sans surlignages garde la bulle, sans les pointillés. Seulement à la souris (hover:hover et pointer:fine) :
+   au doigt, rien n'est souligné.
+   Les formes reconnues (LX_FORMES, par identifiant du lexique) : un mot courant du français (point, position, volume,
+   solde, tendance, support, marge, discipline…) n'est jamais reconnu seul ; un sigle (ES, MES, NQ, CPI…) ne l'est qu'en
+   majuscules, préfixé de « = » (sinon « tu es », « mes comptes ») ; une forme « /…/ » est une expression (« Take Profit »
+   sans « Trader », « longs » devant « shorts ») ; les autres prennent le pluriel d'elles-mêmes, sans tenir compte de la
+   casse. La forme la plus longue l'emporte (« drawdown EOD » avant « drawdown », « perte max du jour » avant « perte max »).
+   (« Momentum » n'y est pas : c'est aussi le nom d'une formule de Bulenox.) Dans un même texte, un terme n'est souligné
+   qu'une fois — la bulle vient sur chacune de ses occurrences.
+   Le texte est relu quand il change (MutationObserver, par tranches de quelques millisecondes quand le navigateur est
+   libre) ; les surlignages d'un texte retiré de la page partent avec lui.
+   Mon profil → Préférences : « Définitions au survol » (localStorage jdLexique = 'off' les coupe, sur cet appareil).
+   Préfixe lx, état LX. Test : outils/tests/lexique.mjs. */
+var LX_FORMES={
+  // Prop firms & comptes
+  'prop-firm':['prop firm','prop-firm'],
+  'challenge':['challenge'],
+  'objectif-profit':['objectif de profit','profit target'],
+  'compte-finance':['compte financé','financé','financée'],
+  'compte-live':['compte live','=Live','=LIVE'],
+  'payout':['payout'],
+  'profit-split':['profit split'],
+  'buffer':['buffer'],
+  'regle-constance':['règle de constance','constance','consistency','cohérence'],
+  'activation':['frais d\'activation','activation'],
+  'reset':['reset'],
+  'drawdown-max':['drawdown maximum','drawdown max','max drawdown','drawdown','perte max','=MLL'],
+  'eod-drawdown':['drawdown EOD','EOD drawdown','end of day','=EOD'],
+  'trailing-drawdown':['drawdown trailing intraday','drawdown trailing','trailing drawdown','trailing'],
+  'drawdown-statique':['drawdown statique','static drawdown'],
+  'dll':['perte max du jour','perte maximale journalière','perte journalière','daily loss limit','daily loss','=DLL'],
+  'seuil-liquidation':['seuil de liquidation'],
+  'compte-crame':['compte cramé','cramé','cramée'],
+  'jours-min':['jours de trading minimum','minimum de jours de trading','jours minimum'],
+  'scaling':['plan de scaling','scaling plan','scaling'],
+  'contrats-max':['contrats maximum','contrats max','max contracts'],
+  'regle-news':['règle des annonces','règle news','news rule'],
+  // « à plat » : pas « mis à plat », « mettre à plat » (passer en revue)
+  'flat':['être à plat',"/(?<!(?:mis|mise|mises|mettre|met|mets|mettons|mettez)[\\s\\u00A0]+)à[\\s\\u00A0]+plat/",'flat'],
+  'inactivite':['règle d\'inactivité','inactivité'],
+  'copy-trading':['copy trading','copy-trading','trade copier'],
+  'hedging':['hedging','hedge'],
+  'compte-direct':['compte direct','instant funding'],
+  'abonnement':['abonnement mensuel'],
+  'equity':['equity'],
+  'kyc':['=KYC'],
+  'comptes-lies':['comptes liés','compte linké','groupe linké'],
+  'code-promo':['code promo','code de réduction'],
+  // Risque & gestion
+  'risk-reward':['ratio risque / rendement','risque / rendement','risk / reward','risk reward','=R:R'],
+  'stop-loss':['stop loss','stop-loss'],
+  'take-profit':['/take[-\\u2011\\s\\u00A0]?profit(?![-\\u2011\\s\\u00A0]+trader)/'],
+  'sizing':['taille de position','position sizing','sizing'],
+  'clip-size':['clip size','clip-size'],
+  'break-even':['break-even','breakeven','break even','point mort','seuil de rentabilité'],
+  'stop-suiveur':['stop suiveur','trailing stop'],
+  'mae':['=MAE'],
+  'mfe':['=MFE'],
+  'risque-ruine':['risque de ruine','risk of ruin'],
+  'scale-in':['renforcer une position','scale in','scale-in','pyramider','pyramidage'],
+  'scale-out':['sortie partielle','scale out','scale-out'],
+  'runner':['runner'],
+  'moyenne-baisse':['moyenner à la baisse','averaging down'],
+  'levier':['effet de levier','leverage'],
+  'correlation':['corrélation'],
+  'stop-mental':['stop mental'],
+  'stop-journee':['stop de journée','daily stop'],
+  'asymetrie':['asymétrie'],
+  // Ordres & exécution
+  'ordre-marche':['ordre au marché','market order'],
+  'ordre-limite':['ordre limite','limit order'],
+  'ordre-stop':['ordre stop','stop market'],
+  'stop-limite':['ordre stop limite','stop limite','stop-limit','stop limit'],
+  'oco':['=OCO'],
+  'bracket':['ordre bracket','bracket'],
+  'mit':['market if touched'],
+  'slippage':['slippage'],
+  'bid-ask':['bid et ask','bid / ask','bid-ask'],
+  'spread':['spread'],
+  'file-attente':['file d\'attente','queue position'],
+  'maker-taker':['maker','taker'],
+  'ioc-fok':['=IOC','=FOK'],
+  'day-gtc':['=GTC','good till canceled'],
+  'flatten':['flatten'],
+  'reverse':['retourner sa position'],
+  'long':['=Long','=Longs','=LONG','/longs?(?=[\\s\\u00A0]*(?:\\/|et|ou)[\\s\\u00A0]*shorts?(?![\\p{L}\\p{N}_]))/'],
+  'short':['short'],
+  'scalping':['scalping'],
+  'day-trading':['day trading','day-trading','daytrading'],
+  'swing-trading':['swing trading','swing'],
+  'latence':['latence'],
+  'iceberg':['ordre iceberg','iceberg'],
+  'frais':['frais et commissions','commission'],
+  'round-turn':['aller-retour','round turn','round-turn'],
+  // Futures & marchés
+  'future':['contrat à terme'],
+  'cme':['=CME'],
+  'globex':['globex'],
+  'tick':['tick'],
+  'valeur-tick':['valeur du tick','tick value'],
+  'nq':['=NQ'],
+  'mnq':['=MNQ'],
+  'es':['=ES'],
+  'mes':['=MES'],
+  'ym':['=YM','=MYM'],
+  'rty':['=RTY','=M2K'],
+  'cl':['=CL','=MCL'],
+  'gc':['=GC','=MGC'],
+  'micro':['contrat micro'],
+  'emini':['e-mini'],
+  'contrat-continu':['contrat continu'],
+  'roll':['rollover','roll'],
+  'notionnel':['valeur notionnelle','notionnel'],
+  'overnight':['overnight'],
+  'rth':['=RTH'],
+  'pause-quotidienne':['pause quotidienne','pause des futures','daily maintenance'],
+  'session-asie':['session asiatique','session asian','session asie'],
+  'session-europe':['session européenne','session de Londres','london session'],
+  'session-us':['session américaine','session US','session de New York','new york session'],
+  'ouverture':['ouverture de Wall Street','ouverture US','cash open'],
+  'reglement':['prix de règlement','settlement'],
+  'open-interest':['intérêt ouvert','open interest'],
+  'limites-prix':['limites de prix','limit up','limit down','coupe-circuit','circuit breaker'],
+  'base':['fair value'],
+  'indice-comptant':['indice au comptant','cash index'],
+  'premarket':['pré-ouverture','pré-marché','premarket','pre-market'],
+  'poids-lourds':['poids lourds','megacaps','magnificent seven'],
+  'triple-witching':['quatre sorcières','triple witching','quadruple witching'],
+  // Analyse technique
+  'resistance':['résistance'],
+  // « le range », « du range », « milieu de range » : pas « Range ici… » (le verbe ranger)
+  'range':["/(?<=(?:^|[\\s\\u00A0(])(?:le|du|un|de|en|ce|son|ton|au|les|des|ces|tes|ses|mon|ma|sa|ta|d['’]|l['’])[\\s\\u00A0]*)ranges?/"],
+  'breakout':['breakout','cassure'],
+  'fakeout':['fausse cassure','fakeout','false breakout'],
+  'retest':['retest'],
+  'retracement':['retracement','pullback'],
+  'fibonacci':['retracements de Fibonacci','fibonacci','fibo'],
+  'extension-fibo':['extension de Fibonacci','extensions de Fibonacci'],
+  'vwap':['=VWAP'],
+  'bandes-vwap':['bandes du VWAP'],
+  'moyenne-mobile':['moyenne mobile','moving average','=SMA','=EMA'],
+  'atr':['=ATR'],
+  'volume-profile':['profil de volume','volume profile'],
+  'poc':['=POC'],
+  'value-area':['zone de valeur','value area','=VAH','=VAL'],
+  'hvn-lvn':['=HVN','=LVN'],
+  // la liquidité d'un marché (au singulier) : pas « les liquidités » (la monnaie que la Fed injecte)
+  'liquidite':['=liquidité','=Liquidité'],
+  'sweep':['chasse aux stops','stop hunt','liquidity sweep','sweep'],
+  'equal-highs':['sommets égaux','equal highs','equal lows'],
+  'order-block':['order block'],
+  'fvg':['fair value gap','=FVG'],
+  'bos':['cassure de structure','break of structure','=BOS'],
+  'choch':['=CHoCH','=CHOCH'],
+  'swing-point':['swing high','swing low'],
+  'structure':['structure de marché','market structure'],
+  'bougie':['bougie','chandelier japonais'],
+  'meche':['mèche'],
+  'doji':['doji'],
+  'engulfing':['bougie englobante','engulfing'],
+  'pin-bar':['pin bar','pin-bar'],
+  'gap':['gap'],
+  'initial-balance':['initial balance'],
+  'opening-range':['range d\'ouverture','opening range','=ORB'],
+  'pdh-pdl':['=PDH','=PDL'],
+  'pivots':['points pivots','point pivot','pivot points'],
+  'confluence':['confluence'],
+  'delta':['delta'],
+  'delta-cumule':['delta cumulé','=CVD'],
+  'footprint':['footprint'],
+  'order-flow':['order flow','flux d\'ordres','orderflow'],
+  'absorption':['absorption'],
+  'divergence':['divergence'],
+  'rsi':['=RSI'],
+  'macd':['=MACD'],
+  'unite-temps':['unité de temps','timeframe'],
+  'consolidation':['consolidation'],
+  'ligne-tendance':['ligne de tendance','trendline'],
+  'double-top':['double sommet','double creux','double top','double bottom'],
+  'mean-reversion':['retour à la moyenne','mean reversion'],
+  'trend-following':['suivi de tendance','trend following'],
+  'killzone':['killzone','kill zone'],
+  'volatilite':['volatilité'],
+  // Macro & annonces
+  'cpi':['=CPI','=IPC'],
+  'ppi':['=PPI'],
+  'nfp':['=NFP','non-farm payrolls','nonfarm payrolls'],
+  'fomc':['=FOMC'],
+  'fed':['=Fed','réserve fédérale'],
+  'taux-directeur':['taux directeur','fed funds rate'],
+  'fed-funds-futures':['futures sur fed funds','contrats fed funds','fed funds futures','fedwatch'],
+  'pce':['=PCE'],
+  'pib':['=PIB','=GDP'],
+  'jobless':['inscriptions au chômage','jobless claims'],
+  'ism':['=ISM','=PMI'],
+  'ventes-detail':['ventes au détail','retail sales'],
+  'jolts':['=JOLTS'],
+  'dot-plot':['dot plot'],
+  'minutes':['minutes du FOMC'],
+  'hawkish-dovish':['hawkish','dovish'],
+  'vix':['=VIX'],
+  'vxn':['=VXN'],
+  'mouvement-attendu':['mouvement attendu','expected move'],
+  'taux-10-ans':['taux à 10 ans','rendement à 10 ans'],
+  'dxy':['=DXY','indice dollar','dollar index'],
+  'resultats':['résultats trimestriels','earnings'],
+  'calendrier-eco':['calendrier économique','economic calendar'],
+  'risk-on':['risk-on','risk-off','risk on','risk off'],
+  'stocks-petrole':['stocks de pétrole','crude oil inventories'],
+  // Statistiques
+  'win-rate':['win rate','taux de réussite'],
+  'profit-factor':['profit factor'],
+  'esperance':['espérance','expectancy'],
+  'gain-moyen':['gain moyen','perte moyenne','average win','average loss'],
+  'ratio-gain-perte':['ratio gain / perte','payoff ratio'],
+  'drawdown-perf':['plus gros recul'],
+  'run-up':['run-up','run up'],
+  'courbe-equite':['courbe d\'équité','equity curve','P&L cumulé'],
+  'sharpe':['ratio de Sharpe','sharpe'],
+  'sortino':['ratio de Sortino','sortino'],
+  'ecart-type':['écart-type','écart type'],
+  'serie':['série verte'],
+  'pnl':['P&L','PnL'],
+  'pnl-realise':['P&L réalisé'],
+  'pnl-latent':['P&L latent','P&L non réalisé'],
+  'pnl-net':['P&L net','P&L brut'],
+  'echantillon':['échantillon'],
+  'journee-verte':['journée verte','jour vert','green day'],
+  'recovery':['facteur de récupération','recovery factor'],
+  'roi':['=ROI'],
+  'kelly':['critère de Kelly','kelly'],
+  'taux-validation':['taux de validation','pass rate'],
+  // Psychologie
+  'revenge-trading':['revenge trading','revenge','revanche'],
+  'overtrading':['overtrading','sur-trading','surtrading'],
+  'fomo':['=FOMO'],
+  'tilt':['tilt'],
+  'plan-trading':['plan de trading','trading plan'],
+  'journal':['journal de trading','trading journal'],
+  'setup':['setup'],
+  'checklist':['checklist'],
+  'biais-confirmation':['biais de confirmation'],
+  'aversion-perte':['aversion à la perte'],
+  'exces-confiance':['excès de confiance'],
+  'biais-recence':['biais de récence'],
+  'gambler':['erreur du joueur'],
+  'couts-irrecuperables':['coûts irrécupérables','sunk cost'],
+  'process':['process'],
+  'revue':['revue de la semaine'],
+  'repos':['jour de repos'],
+  'biais-retrospectif':['biais rétrospectif'],
+  // Plateformes & outils
+  'tradovate':['tradovate'],
+  'rithmic':['rithmic'],
+  'ninjatrader':['ninjatrader'],
+  'tradingview':['tradingview'],
+  'dom':['=DOM'],
+  'carnet':['carnet d\'ordres','order book'],
+  'time-sales':['time & sales','time and sales'],
+  'cqg':['=CQG'],
+  'sierra':['sierra chart'],
+  'quantower':['quantower'],
+  'atm':['stratégie ATM'],
+  'replay':['replay de marché','market replay'],
+  'simulation':['compte de simulation','paper trading','compte démo'],
+  'donnees-differees':['données en différé','différé'],
+  'vps':['=VPS'],
+  'heatmap':['heatmap de liquidité','bookmap'],
+  'csv':['relevé CSV','=CSV'],
+  'raccourcis':['raccourcis de trading','hotkeys']
+};
+/* Là où rien n'est souligné : les champs, les boutons et les liens, ce qui a déjà sa bulle, ce qui ne se lit pas (aria-hidden,
+   inert), les menus et les barres, ce qui défile tout seul, le dictionnaire lui-même, l'admin, le monde, l'accès. */
+var LX_HORS='script,style,noscript,template,textarea,input,select,option,button,a,svg,canvas,code,pre,kbd,samp,iframe,video,audio,nav,'
+  +'[contenteditable=""],[contenteditable="true"],[aria-hidden="true"],[inert],[data-lx="non"],'
+  +'[role="button"],[role="link"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="option"],[role="tab"],[role="radio"],'
+  +'[role="checkbox"],[role="switch"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="textbox"],[role="tooltip"],[role="listbox"],[role="menu"],'
+  +'[data-tip],[data-st],[data-a2],'
+  +'#lx-bulle,#view-dico,#dico,#dc2-fiche,#view-admin,#md,#boot-overlay,#login-overlay,.hud-bar,.v2-tick,.jdk,.v2-aide,#ntf-banc,#hud-notif-pop,'
+  +'.hud-moi-pop,.cpf-tip,.a2-tt,#st2-tt,.jd-cf-pop,.jd-cal,#cpb-ov,#vc-ov';
+// Les petits mots d'une forme ne prennent pas de pluriel.
+var LX_PETITS={a:1,'à':1,au:1,aux:1,de:1,des:1,du:1,d:1,en:1,et:1,la:1,le:1,les:1,l:1,ou:1,sur:1,par:1,pour:1,un:1,une:1,sa:1,of:1,the:1,and:1,on:1,'if':1,'in':1,till:1};
+var LX={on:true,actif:false,re:null,reS:null,ci:[],cs:[],ids:{},noeuds:new Map(),sans:new WeakMap(),hl:null,hlSur:null,mo:null,
+  file:[],fi:0,planif:0,sur:null,montre:null,tMontre:0,tCache:0,x:-1,y:-1,raf:0,bulle:null,souris:null};
+
+/* ── Les motifs ── */
+function lxEsc(s){return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}
+// Une forme écrite en clair → le motif d'une expression : espaces souples, apostrophe droite ou typographique, trait
+// d'union ou insécable, « / » entouré ou non d'espaces, et le pluriel de chaque mot (sauf les petits mots).
+function lxMotif(f,exact){
+  var out='', m, re=/([\p{L}\p{N}&]+)|([\s  ]+)|(['’])|(-)|(\/)|(.)/gu;
+  while((m=re.exec(f))){
+    if(m[1]){var w=m[1];out+=lxEsc(w);
+      if(!exact&&w.length>=3&&/\p{L}$/u.test(w)&&!/[sxz]$/i.test(w)&&!LX_PETITS[w.toLowerCase()])out+='(?:s|x)?'}
+    else if(m[2])out+='[\\s\\u00A0\\u202F]+';
+    else if(m[3])out+="['’]";
+    else if(m[4])out+='[-\\u2011]';
+    else if(m[5])out+='[\\s\\u00A0\\u202F]*\\/[\\s\\u00A0\\u202F]*';
+    else out+=lxEsc(m[6]);
+  }
+  return out;
+}
+function lxCompiler(){
+  if(LX.re)return true;
+  if(typeof DICO_TERMES==='undefined'||typeof dicoTerme!=='function')return false;
+  var ci=[],cs=[];
+  Object.keys(LX_FORMES).forEach(function(id){
+    if(!dicoTerme(id))return;
+    LX.ids[id]=1;
+    LX_FORMES[id].forEach(function(f){
+      if(f.charAt(0)==='/')ci.push({id:id,src:f.slice(1,f.lastIndexOf('/')),n:f.length});
+      else if(f.charAt(0)==='=')cs.push({id:id,src:lxMotif(f.slice(1),true),n:f.length-1});
+      else ci.push({id:id,src:lxMotif(f,false),n:f.length});
+    });
+  });
+  var tri=function(a,b){return b.n-a.n};ci.sort(tri);cs.sort(tri);
+  var B='(?<![\\p{L}\\p{N}_])', A='(?![\\p{L}\\p{N}_])';
+  try{
+    LX.re=new RegExp(B+'(?:'+ci.map(function(x){return x.src}).join('|')+')'+A,'giu');
+    LX.reS=new RegExp(B+'(?:'+cs.map(function(x){return x.src}).join('|')+')'+A,'gu');
+    ci.forEach(function(x){x.re=new RegExp('(?:'+x.src+')','iuy')});
+    cs.forEach(function(x){x.re=new RegExp('(?:'+x.src+')','uy')});
+  }catch(e){console.warn('lexique au survol',e);LX.re=null;return false}
+  LX.ci=ci;LX.cs=cs;LX.cache=new Map();
+  return true;
+}
+// Le terme d'un texte reconnu : la forme la plus longue qui le décrit en entier, lue à sa place dans le texte (une forme
+// peut regarder ce qui l'entoure : « le range », « longs / shorts »).
+function lxIdDe(t,i,n,sens){
+  var mot=t.substr(i,n), k=(sens?'=':'~')+mot, c=LX.cache.get(k);if(c!==undefined)return c;
+  var L=sens?LX.cs:LX.ci, id=null;
+  for(var j=0;j<L.length;j++){var re=L[j].re;re.lastIndex=i;var mm=re.exec(t);if(mm&&mm[0].length===n){id=L[j].id;break}}
+  LX.cache.set(k,id);return id;
+}
+// Les termes d'un texte : [{s, e, id}], sans chevauchement (le plus long l'emporte).
+function lxTrouver(t){
+  if(!t||t.length<2||!/\p{L}/u.test(t))return [];
+  var out=[], m, id;
+  LX.re.lastIndex=0;
+  while((m=LX.re.exec(t))){id=lxIdDe(t,m.index,m[0].length,false);if(id)out.push({s:m.index,e:m.index+m[0].length,id:id})}
+  var cs=[];LX.reS.lastIndex=0;
+  while((m=LX.reS.exec(t))){id=lxIdDe(t,m.index,m[0].length,true);if(id)cs.push({s:m.index,e:m.index+m[0].length,id:id})}
+  if(!cs.length)return out;
+  out=out.concat(cs).sort(function(a,b){return a.s-b.s||(b.e-b.s)-(a.e-a.s)});
+  var r=[], fin=-1;
+  out.forEach(function(x){
+    if(x.s>=fin){r.push(x);fin=x.e;return}
+    var d=r[r.length-1];if(d&&x.e-x.s>d.e-d.s&&x.s<d.e){r[r.length-1]=x;fin=x.e}
+  });
+  return r;
+}
+
+/* ── Où on souligne ── */
+function lxPref(){try{return localStorage.getItem('jdLexique')!=='off'}catch(e){return true}}
+function lxSouris(){try{return matchMedia('(hover: hover) and (pointer: fine)').matches}catch(e){return false}}
+function lxV2(){return document.documentElement.classList.contains('v2')}
+function lxHorsDe(el){try{return !el||!!el.closest(LX_HORS)}catch(e){return true}}
+function lxSurlignages(){return !!(window.CSS&&CSS.highlights&&window.Highlight&&window.StaticRange)}
+
+/* ── Les surlignages : un texte lu, ses termes posés (et ceux d'avant retirés) ── */
+function lxPoser(n,ms){
+  var anc=LX.noeuds.get(n);
+  if(anc&&anc.r&&LX.hl)anc.r.forEach(function(r){LX.hl.delete(r)});
+  if(!ms.length){if(anc)LX.noeuds.delete(n);LX.sans.set(n,n.data);return}
+  // un terme n'est souligné qu'une fois dans un même texte (la bulle vient sur chacune de ses occurrences)
+  var rs=[], vus={};
+  if(LX.hl)ms.forEach(function(x){if(vus[x.id])return;vus[x.id]=1;
+    try{var r=new StaticRange({startContainer:n,startOffset:x.s,endContainer:n,endOffset:x.e});LX.hl.add(r);rs.push(r)}catch(e){}});
+  LX.noeuds.set(n,{d:n.data,m:ms,r:rs});
+}
+function lxLireTexte(n){
+  var rec=LX.noeuds.get(n);if(rec&&rec.d===n.data)return rec.m;
+  if(LX.sans.get(n)===n.data)return null;
+  var ms=lxTrouver(n.data);lxPoser(n,ms);
+  return ms.length?LX.noeuds.get(n).m:null;
+}
+// Un texte sous la souris, lu à la demande (s'il n'a pas encore été parcouru).
+function lxTermesDe(n){
+  var rec=LX.noeuds.get(n);if(rec&&rec.d===n.data)return rec.m;
+  if(LX.sans.get(n)===n.data)return null;
+  if(lxHorsDe(n.parentElement)){LX.sans.set(n,n.data);return null}
+  return lxLireTexte(n);
+}
+// Le parcours d'une partie de la page, qui peut reprendre là où il s'est arrêté.
+function lxFiltre(x){
+  if(x.nodeType===3)return NodeFilter.FILTER_ACCEPT;
+  try{return x.matches(LX_HORS)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_SKIP}catch(e){return NodeFilter.FILTER_REJECT}
+}
+function lxFile(n){LX.file.push(n);lxPlanifier()}
+function lxPlanifier(){
+  if(LX.planif||!LX.actif)return;
+  LX.planif=window.requestIdleCallback?requestIdleCallback(lxTraiter,{timeout:700}):setTimeout(lxTraiter,80);
+}
+function lxTraiter(dl){
+  LX.planif=0;if(!LX.actif){LX.file=[];LX.fi=0;return}
+  var t0=performance.now(), budget=dl&&dl.timeRemaining?Math.min(14,Math.max(5,dl.timeRemaining())):8;
+  while(LX.fi<LX.file.length){
+    var it=LX.file[LX.fi];
+    if(it&&it.w){
+      var w=it.w, x;
+      while((x=w.nextNode())){if(x.nodeType===3)lxLireTexte(x);if(performance.now()-t0>budget)break}
+      if(x){lxPlanifier();return}
+      LX.fi++;continue;
+    }
+    LX.fi++;
+    if(!it||!it.isConnected)continue;
+    if(it.nodeType===3){if(!lxHorsDe(it.parentElement))lxLireTexte(it)}
+    else if(it.nodeType===1&&!lxHorsDe(it)){
+      LX.file[--LX.fi]={w:document.createTreeWalker(it,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:lxFiltre})};
+    }
+    if(performance.now()-t0>budget){lxPlanifier();return}
+  }
+  LX.file=[];LX.fi=0;
+  lxElaguer();
+}
+// Ce qui a quitté la page part des surlignages.
+function lxElaguer(){
+  LX.noeuds.forEach(function(rec,n){if(!n.isConnected){if(LX.hl)rec.r.forEach(function(r){LX.hl.delete(r)});LX.noeuds.delete(n)}});
+}
+
+/* ── La bulle ── */
+function lxBulle(){
+  if(LX.bulle&&LX.bulle.isConnected)return LX.bulle;
+  var b=document.createElement('div');b.id='lx-bulle';b.hidden=true;
+  b.setAttribute('aria-hidden','true');b.setAttribute('data-casse','non');b.setAttribute('data-carre','');b.setAttribute('data-lx','non');
+  document.body.appendChild(b);LX.bulle=b;return b;
+}
+// Un clic sur ce terme ouvre-t-il sa fiche ? Seulement là où un clic ne fait rien d'autre : le curseur n'y est pas la main,
+// et rien autour n'a son propre clic (onclick…, une étiquette de case ou d'interrupteur, ce qui prend le focus, ce qui se glisse).
+var LX_CLIC='[onclick],[onmousedown],[onmouseup],[onpointerdown],[onpointerup],label,summary,[tabindex],[draggable="true"]';
+function lxFicheAuClic(s){
+  var el=s&&s.n.parentElement;if(!el)return false;
+  try{return getComputedStyle(el).cursor!=='pointer'&&!el.closest(LX_CLIC)}catch(e){return false}
+}
+function lxMontrer(s){
+  var t=dicoTerme(s.m.id);if(!t||!s.n.isConnected)return;
+  var c=typeof dicoCat==='function'?dicoCat(t.c):{c:'#8E8E93',n:''}, T=typeof dicoT==='function'?dicoT:function(x){return String(x)};
+  var b=lxBulle();
+  b.setAttribute('data-id',t.i);
+  b.innerHTML='<span class="lx-c"><i style="background:'+c.c+'"></i>'+T(c.n)+'</span>'
+    +'<b class="lx-t">'+T(t.t)+'</b>'+(t.en?'<em class="lx-en">'+T(t.en)+'</em>':'')
+    +'<p class="lx-d">'+T(t.d)+'</p>'
+    +(lxFicheAuClic(s)?'<span class="lx-go">Clic sur le mot : sa fiche du dictionnaire<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>':'');
+  // la place : sous le terme (la ligne sous la souris), sinon au-dessus ; jamais hors de l'écran
+  var R=lxRect(s);if(!R){lxCacher(true);return}
+  b.classList.remove('on');b.hidden=false;b.style.left='0px';b.style.top='0px';
+  var w=b.offsetWidth, h=b.offsetHeight, W=innerWidth, H=innerHeight;
+  var x=Math.max(8,Math.min(W-w-8,R.left+R.width/2-w/2)), y=R.bottom+8;
+  if(y+h>H-8)y=Math.max(8,R.top-h-8);
+  b.style.left=Math.round(x)+'px';b.style.top=Math.round(y)+'px';
+  void b.offsetWidth;b.classList.add('on');
+  LX.montre=s;
+}
+// Le rectangle du terme sous la souris (la ligne où elle est, si le terme passe à la ligne).
+function lxRect(s){
+  var r;try{r=document.createRange();r.setStart(s.n,s.m.s);r.setEnd(s.n,s.m.e)}catch(e){return null}
+  var L=r.getClientRects(), best=null;
+  for(var i=0;i<L.length;i++){var q=L[i];if(!best||(LX.y>=q.top-2&&LX.y<=q.bottom+2))best=q}
+  return best;
+}
+// Ranger la bulle : tout de suite (vite), ou après un court fondu — que la souris interrompt en revenant sur un terme
+// (LX.montre reste le terme montré tant que la bulle n'est pas rangée : un terme voisin vient alors sans attendre).
+function lxCacher(vite){
+  clearTimeout(LX.tMontre);
+  var b=LX.bulle;
+  if(!b||b.hidden){clearTimeout(LX.tCache);LX.tCache=0;LX.montre=null;return}
+  if(vite){clearTimeout(LX.tCache);LX.tCache=0;b.classList.remove('on');b.hidden=true;LX.montre=null;return}
+  if(LX.tCache)return;
+  b.classList.remove('on');
+  LX.tCache=setTimeout(function(){LX.tCache=0;b.hidden=true;LX.montre=null},160);
+}
+
+/* ── La souris ── */
+function lxPos(x,y){
+  try{
+    if(document.caretPositionFromPoint){var p=document.caretPositionFromPoint(x,y);return p&&p.offsetNode?{n:p.offsetNode,o:p.offset}:null}
+    if(document.caretRangeFromPoint){var r=document.caretRangeFromPoint(x,y);return r?{n:r.startContainer,o:r.startOffset}:null}
+  }catch(e){}
+  return null;
+}
+// Le terme sous la souris : celui du texte sous le pointeur, si le pointeur est vraiment sur lui.
+function lxSous(x,y){
+  var p=lxPos(x,y);if(!p||!p.n||p.n.nodeType!==3)return null;
+  var ms=lxTermesDe(p.n);if(!ms)return null;
+  for(var i=0;i<ms.length;i++){
+    var m=ms[i];if(p.o<m.s-1||p.o>m.e+1)continue;
+    var r=document.createRange();try{r.setStart(p.n,m.s);r.setEnd(p.n,m.e)}catch(e){continue}
+    var L=r.getClientRects();
+    for(var j=0;j<L.length;j++){var q=L[j];if(x>=q.left-1&&x<=q.right+1&&y>=q.top-2&&y<=q.bottom+2)return {n:p.n,m:m}}
+  }
+  return null;
+}
+function lxSurligner(s){
+  var html=document.documentElement;
+  if(LX.hlSur&&(LX.hlSur.size||s)){LX.hlSur.clear();if(s)try{LX.hlSur.add(new StaticRange({startContainer:s.n,startOffset:s.m.s,endContainer:s.n,endOffset:s.m.e}))}catch(e){}}
+  html.classList.toggle('lx-aide',!!s&&lxFicheAuClic(s));
+}
+function lxSuivre(){
+  LX.raf=0;if(!LX.actif)return;
+  var s=lxSous(LX.x,LX.y);
+  if(!s&&!LX.sur){if(LX.montre)lxCacher(false);return}
+  if(s&&LX.sur&&LX.sur.n===s.n&&LX.sur.m===s.m)return;
+  clearTimeout(LX.tMontre);
+  LX.sur=s;lxSurligner(s);
+  if(s){
+    clearTimeout(LX.tCache);LX.tCache=0;
+    LX.tMontre=setTimeout(function(){if(LX.sur===s)lxMontrer(s)},LX.montre?90:380);
+  }else if(LX.montre)lxCacher(false);
+}
+function lxOublier(){
+  if(LX.sur){LX.sur=null;lxSurligner(null)}
+  lxCacher(true);
+}
+
+/* ── Le branchement ── */
+function lxAppliquer(){
+  var doit=lxPref()&&lxSouris()&&lxV2()&&lxCompiler();
+  if(doit===LX.actif)return;
+  LX.actif=doit;
+  if(!doit){
+    if(LX.mo){LX.mo.disconnect();LX.mo=null}
+    if(LX.hl)LX.hl.clear();if(LX.hlSur)LX.hlSur.clear();
+    LX.noeuds=new Map();LX.sans=new WeakMap();LX.file=[];LX.fi=0;
+    lxOublier();return;
+  }
+  if(lxSurlignages()){
+    if(!LX.hl){LX.hl=new Highlight();LX.hlSur=new Highlight();LX.hlSur.priority=1}
+    CSS.highlights.set('jd-lex',LX.hl);CSS.highlights.set('jd-lex-sur',LX.hlSur);
+    LX.mo=new MutationObserver(function(recs){
+      for(var i=0;i<recs.length;i++){var r=recs[i];
+        if(r.type==='characterData')LX.file.push(r.target);
+        else for(var j=0;j<r.addedNodes.length;j++){var n=r.addedNodes[j];if(n.nodeType===1||n.nodeType===3)LX.file.push(n)}}
+      lxPlanifier();
+    });
+    LX.mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+    lxFile(document.body);
+  }
+}
+document.addEventListener('mousemove',function(e){
+  if(!LX.actif)return;
+  LX.x=e.clientX;LX.y=e.clientY;
+  if(e.buttons){if(LX.sur||LX.montre)lxOublier();return}
+  if(!LX.raf)LX.raf=requestAnimationFrame(lxSuivre);
+},{passive:true});
+document.addEventListener('mousedown',function(){if(LX.actif&&(LX.sur||LX.montre))lxOublier()},true);
+// Un clic sur un terme, là où un clic ne fait rien d'autre : sa fiche du dictionnaire (pas pendant une sélection de texte).
+document.addEventListener('click',function(e){
+  if(!LX.actif||e.defaultPrevented||e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||typeof dicoOuvrir!=='function')return;
+  try{var sel=getSelection();if(sel&&!sel.isCollapsed)return}catch(x){}
+  var s=lxSous(e.clientX,e.clientY);if(!s||!lxFicheAuClic(s))return;
+  lxOublier();dicoOuvrir(s.m.id);
+});
+document.addEventListener('scroll',function(){if(LX.sur||LX.montre)lxOublier()},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&LX.montre)lxOublier()},true);
+document.addEventListener('mouseleave',function(){if(LX.actif)lxOublier()});
+window.addEventListener('blur',function(){if(LX.actif)lxOublier()});
+// Le nouveau design et la préférence se suivent : une bascule de thème (classe v2 sur <html>) relance ou arrête tout.
+(function(){
+  try{new MutationObserver(function(){lxAppliquer()}).observe(document.documentElement,{attributes:true,attributeFilter:['class']})}catch(e){}
+  try{matchMedia('(hover: hover) and (pointer: fine)').addEventListener('change',lxAppliquer)}catch(e){}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lxAppliquer);else lxAppliquer();
+})();
+
+/* ── Mon profil → Préférences ── */
+function lxProfilHTML(){
+  var on=lxPref();
+  return '<div class="pf-pref"><div><b>Définitions au survol</b><span>Les termes du dictionnaire (drawdown, buffer, payout…) sont soulignés en pointillés : la souris posée dessus, leur définition s’affiche. Sur ordinateur.</span></div>'
+    +'<button type="button" class="pf-sw'+(on?' on':'')+'" role="switch" aria-checked="'+on+'" aria-label="Définitions au survol" onclick="lxBascule(this)"><i></i></button></div>';
+}
+function lxBascule(b){
+  var on=!b.classList.contains('on');
+  try{localStorage.setItem('jdLexique',on?'on':'off')}catch(e){}
+  b.classList.toggle('on',on);b.setAttribute('aria-checked',on);
+  lxAppliquer();
+}
 /* ═══ MINOTOR — LA PAGE DE L'EMPIRE (vue « empire », hôte #emp) ═══
    Refaite au style d'Apple, iOS 26 et macOS 26 (choix de l'utilisateur, 13 octobre 2026 : « Empire, faut me refaire toute
    la page », puis « c'est pas dans l'esprit du site ») : les pièces du socle (outils/apple/apple-ui.js et la fin
@@ -89998,6 +90635,13 @@ function empCompter(el,delai){
    Les données et les gestes ne changent pas : panierCalc, simQte, simPick, simSetMois, simSetResets,
    simSetActives, simCycle…, cpfPfSync à chaque affichage (ensureSimShape), l'ordre du comparateur (simGroupes).
    L'ancien thème garde son rendu (.sim-v1, renderSim d'origine). Préfixe cy2-, état CY2.
+   La forme simplifiée (choix de l'utilisateur, 16 octobre 2026 : « la même chose pour la partie cycle », après l'équation,
+   la Discipline et les Statistiques — plus clair, sans rien enlever) : une phrase qui explique ou redit passe dans la bulle
+   (data-tip) de ce qu'elle explique et reste lue par un lecteur d'écran (.cy2-sr) — la phrase de la page (titre « Cycles »),
+   « un clic ouvre un cycle » (colonnes de « Tout le plan »), ce que montre la liste des prop firms (son titre ; « 12 firmes »
+   reste), d'où vient le prix d'une carte (le prix), « Monte la quantité… » (le + d'une taille pas encore prise), « Aucun
+   compte chez elle » (que « 0 compte en cours » dit déjà), la phrase du plan cycle par cycle (son titre). Ce qui porte une
+   bulle d'explication a le curseur d'aide (.cy2-tt).
    Test : outils/tests/cycles.mjs (et cycdrag, pftout, pfcpf). */
 var CY2={entree:false,actif:'',tot:{},sig:{},vus:{},io:null,ancre:null,focus:null,rendu:0};
 
@@ -90088,11 +90732,11 @@ function cy2Donnees(){
 }
 
 /* ── Les boutons de la page ── */
-function cy2QteHTML(cle,n,moins,plus,lab,cls,max){
+function cy2QteHTML(cle,n,moins,plus,lab,cls,max,tipPlus){
   return '<div class="cy2-q'+(cls?' '+cls:'')+'" role="group" aria-label="'+cy2E(lab)+'">'
     +'<button type="button" class="m" aria-label="Un de moins" onclick="'+moins+'"'+(n>0?'':' disabled')+' data-cy="'+cy2E(cle)+':m">'+cy2Ico('moins')+'</button>'
     +'<b>'+n+'</b>'
-    +'<button type="button" class="p" aria-label="Un de plus" onclick="'+plus+'"'+(max!=null&&n>=max?' disabled':'')+' data-cy="'+cy2E(cle)+':p">'+cy2Ico('plus')+'</button></div>';
+    +'<button type="button" class="p" aria-label="Un de plus" onclick="'+plus+'"'+(max!=null&&n>=max?' disabled':'')+(tipPlus?' data-tip="'+cy2E(tipPlus)+'"':'')+' data-cy="'+cy2E(cle)+':p">'+cy2Ico('plus')+'</button></div>';
 }
 function cy2AllerFirmes(){
   var h=document.getElementById('cy2-pf-h')||document.getElementById('sim-cartes');
@@ -90109,8 +90753,9 @@ async function cy2Vider(){
 
 /* ══ L'en-tête de la page ══ */
 function cy2TeteHTML(D){
-  return '<header class="cy2-tete"><div class="cy2-tete-t"><span class="cy2-sur">Prop firms</span><h1>Cycles</h1>'
-    +'<p>Compose tes vagues d’achats, une à une : les prix viennent du comparateur et se mettent à jour tout seuls, abonnements, resets et activations compris.</p></div>'
+  var dit='Compose tes vagues d’achats, une à une : les prix viennent du comparateur et se mettent à jour tout seuls, abonnements, resets et activations compris.';
+  return '<header class="cy2-tete"><div class="cy2-tete-t"><span class="cy2-sur">Prop firms</span><h1 class="cy2-tt" data-tip="'+cy2E(dit)+'">Cycles</h1>'
+    +'<p class="cy2-sr">'+dit+'</p></div>'
     +'<div class="cy2-tete-a"><button type="button" class="cy2-b2" onclick="switchView(\'comparateur\')">'+cy2Ico('comparer')+'<span>Le comparateur</span></button></div></header>';
 }
 
@@ -90178,8 +90823,8 @@ function cy2ColonnesHTML(D){
   }).join('');
   return '<div class="cy2-plan">'
     +'<div class="cy2-plan-t"><span class="cy2-lab">Tout le plan</span><b data-v="'+tot.toFixed(2)+'">'+simFmt(tot)+'</b>'
-      +'<em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+' · un clic ouvre un cycle</em></div>'
-    +'<div class="cy2-plan-c" role="group" aria-label="Les cycles du plan">'+cols+'</div></div>';
+      +'<em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+'<span class="cy2-sr"> · un clic ouvre un cycle</span></em></div>'
+    +'<div class="cy2-plan-c" role="group" aria-label="Les cycles du plan" data-tip="Un clic sur une colonne ouvre son cycle">'+cols+'</div></div>';
 }
 function cy2KHTML(cls,ico,lab,val,sub,viz,num){
   return '<div class="cy2-k'+(cls?' '+cls:'')+'"><span class="cy2-k-h"><i class="cy2-k-i">'+cy2Ico(ico)+'</i>'+lab+'</span>'
@@ -90284,7 +90929,8 @@ function cy2PanHTML(D){
 function cy2TeteFirmesHTML(D){
   var n=simGroupes(D.C.cat).length;
   return '<header class="cy2-st cy2-st-pf" id="cy2-pf-h"><span class="cy2-st-i">'+cy2Ico('firme')+'</span>'
-    +'<div class="cy2-st-t"><h2>Les prop firms</h2><em>'+cy2Pl(n,'firme')+' · ce que tu détiens déjà chez chacune, puis ce que tu composes · prix du comparateur</em></div></header>';
+    +'<div class="cy2-st-t"><h2 class="cy2-tt" data-tip="Ce que tu détiens déjà chez chacune, puis ce que tu composes · prix du comparateur">Les prop firms</h2>'
+      +'<em>'+cy2Pl(n,'firme')+'<span class="cy2-sr"> · ce que tu détiens déjà chez chacune, puis ce que tu composes · prix du comparateur</span></em></div></header>';
 }
 /* Le code officiel de la taille choisie (verre doré, un clic le copie) ; « Code à venir » quand la remise
    relevée n'a pas encore de code public. */
@@ -90338,11 +90984,12 @@ function cy2CarteHTML(g,i,C,PARC){
   var offre=o
     ?'<div class="cy2-f-of">'
         +'<div class="cy2-f-prix">'
-          +'<div class="cy2-f-pu"><b class="px">'+simFmt(pu)+'</b>'+(Number(o.plein)>pu?'<s>'+simFmt(o.plein)+'</s>':'')
-            +'<em>'+(f.recurrent?'par mois · par compte':'par compte')+(pu!==Number(o.prix)?' · tarif de pack':'')+'</em></div>'
-          +cy2QteHTML('q:'+S.k+':'+S.o,n,'simQte(\''+kJ+'\',\''+oJ+'\',-1)','simQte(\''+kJ+'\',\''+oJ+'\',1)','Comptes '+g.nom+' '+cy2K(o.taille),'grand')
+          +'<div class="cy2-f-pu"><b class="px'+(note?' cy2-tt':'')+'"'+(note?' data-tip="'+cy2E(note)+'"':'')+'>'+simFmt(pu)+'</b>'+(Number(o.plein)>pu?'<s>'+simFmt(o.plein)+'</s>':'')
+            +'<em>'+(f.recurrent?'par mois · par compte':'par compte')+(pu!==Number(o.prix)?' · tarif de pack':'')+'</em>'
+            +(note?'<span class="cy2-f-note cy2-sr">'+cy2E(note)+'</span>':'')+'</div>'
+          +cy2QteHTML('q:'+S.k+':'+S.o,n,'simQte(\''+kJ+'\',\''+oJ+'\',-1)','simQte(\''+kJ+'\',\''+oJ+'\',1)','Comptes '+g.nom+' '+cy2K(o.taille),'grand',null,n?'':'Ajoute un compte de cette taille au cycle')
         +'</div>'
-        +'<p class="cy2-f-calc'+(n?'':' vide')+'">'+(n?n+' × '+simFmt(pu)+(x&&x.mois>1?' × '+x.mois+' mois':'')+(x&&(x.resets||x.activ)?' + options':'')+(x&&x.tva?' + TVA':'')+' = <b>'+simFmt(x?x.total:0)+'</b>':'Monte la quantité pour ajouter cette taille au cycle')+'</p>'
+        +'<p class="cy2-f-calc'+(n?'':' vide cy2-sr')+'">'+(n?n+' × '+simFmt(pu)+(x&&x.mois>1?' × '+x.mois+' mois':'')+(x&&(x.resets||x.activ)?' + options':'')+(x&&x.tva?' + TVA':'')+' = <b>'+simFmt(x?x.total:0)+'</b>':'Monte la quantité pour ajouter cette taille au cycle')+'</p>'
         +'<dl class="cy2-f-sp" data-carre>'
           +spec('Objectif',Number(o.objectif)?simFmt(o.objectif):'—')+spec('Perte max',Number(o.perteMax)?simFmt(o.perteMax):'—')
           +spec('Reset',Number(o.reset)?simFmt(o.reset):'—')+(Number(o.activation)?spec('Activation',simFmt(o.activation)):'')
@@ -90361,9 +91008,9 @@ function cy2CarteHTML(g,i,C,PARC){
       +(site?'<a class="cy2-f-site" href="'+cy2E(site)+'" target="_blank" rel="noopener noreferrer" data-tip="Ouvrir le site de '+cy2E(g.nom)+'" aria-label="Le site de '+cy2E(g.nom)+'">'+cy2Ico('lien')+'</a>':'')
     +'</header>'
     +'<div class="cy2-f-parc"><span class="cy2-f-n'+(actifs?'':' zero')+'"><b>'+actifs+'</b> compte'+(actifs>1?'s':'')+' en cours</span>'
-      +'<span class="cy2-f-chips">'+(chips.length?chips.map(function(p){return '<i class="'+p[0]+'">'+p[1]+'</i>'}).join(''):'<i>Aucun compte chez elle</i>')+'</span></div>'
+      +'<span class="cy2-f-chips">'+(chips.length?chips.map(function(p){return '<i class="'+p[0]+'">'+p[1]+'</i>'}).join(''):'<i class="cy2-sr">Aucun compte chez elle</i>')+'</span></div>'
     +gam+tailles+offre
-    +((code||note)?'<div class="cy2-f-info">'+(note?'<p class="cy2-f-note">'+cy2E(note)+'</p>':'')+(code?'<div class="cy2-f-code">'+code+'</div>':'')+'</div>':'')
+    +((code||(note&&!o))?'<div class="cy2-f-info">'+(note&&!o?'<p class="cy2-f-note">'+cy2E(note)+'</p>':'')+(code?'<div class="cy2-f-code">'+code+'</div>':'')+'</div>':'')
     +'<footer class="cy2-f-pied'+(siennes.length?'':' vide')+'">'
       +'<span class="cy2-f-pan">'+(siennes.length
         ?'<em>Dans ce cycle</em>'+siennes.map(function(y){return '<i>'+y.l.n+' × '+cy2K(y.o.taille)+(y.f.gamme&&g.gammes.length>1?' <u>'+cy2E(y.f.gamme)+'</u>':'')+'</i>'}).join('')
@@ -90395,8 +91042,8 @@ function cy2PlanHTML(D){
       +'<b class="cy2-pl-v">'+simFmt(x.K.net)+'</b></div>';
   }).join('');
   return '<section class="cy2-pl cpx-rv" id="cy2-plan" data-casse="non">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+cy2Ico('plan')+'</span><div class="cy2-st-t"><h2>Le plan, cycle par cycle</h2>'
-      +'<em>Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.</em></div></header>'
+    +'<header class="cy2-st"><span class="cy2-st-i">'+cy2Ico('plan')+'</span><div class="cy2-st-t"><h2 class="cy2-tt" data-tip="Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.">Le plan, cycle par cycle</h2>'
+      +'<em class="cy2-sr">Chaque cycle garde ses comptes de son côté : seule cette plaque les additionne, pour dire ce que le plan entier engage.</em></div></header>'
     +'<div class="cy2-pl-th" aria-hidden="true"><span>Cycle</span><span>Ce qu’il contient</span><span>Comptes</span><span>Remise</span><span></span><span>Total</span></div>'
     +'<div class="cy2-pl-l">'+lignes+'</div>'
     +'<footer class="cy2-pl-t"><span>Tout le plan</span><em>'+cy2Pl(D.plan.length,'cycle')+' · '+cy2Pl(cpt,'compte')+'</em><b>'+simFmt(tot)+'</b></footer>'
@@ -90608,9 +91255,18 @@ function cy2Nettoyer(){
    reset, activation, abonnement) y puise ; vide, la dépense est avancée par la part du trader (« de ta poche ») et la
    cagnotte reste à zéro — elle ne doit rien. Hors cagnotte : les plateformes et données, ce qui a été payé avec le solde
    d'un financé (dépense à 0 $, payeSolde), ce qui précède le premier payout. Préfixe rv, état RV.
+   La forme simplifiée (16 octobre 2026, comme le reste de la page Cycles) : en vue les montants, les états, les graphiques
+   et les gestes ; dans une bulle (data-tip), et lus par un lecteur d'écran (.cy2-sr) : comment se fait le disponible (mis
+   de côté − payé), « tout est libre » et l'avance de ta poche (la bulle du chiffre), l'exemple chiffré de la part (son
+   titre), le rythme réel (son instrument), « un clic sur la part… » (« Payout par payout »), la phrase de « Ce que tes
+   payouts te permettent » (son titre ; la somme à engager reste) et les faits de chaque firme (son verdict), la fin de la
+   phrase du plan (la réserve et ce qui reste libre, redits au pied du plan), la raison de « Base prudente » (la pastille),
+   les phrases du grand livre, de « Tes tranches » et de « payé par ta cagnotte » (leurs titres), la raison du surcoût
+   d'une scission (le surcoût reste). « Pourquoi ce plan » se replie (RV.pq, gardé dans jd-rv avec le plan replié) : un
+   bouton dit combien de raisons il y a et montre leurs symboles ; la liste reste dans la page (hidden).
    Test : outils/tests/reinvest.mjs. */
 var RV_PCT_DEFAUT=30, RV_RES_DEFAUT=20, RV_RES_PRUDENT=30, RV_TR_DEFAUT=3, RV_JOURS_DEFAUT=14, RV_PRUDENT_MAX=3;
-var RV={livre:false,livreN:24,flip:'',sim:0,perm:false,scN:3,fus:{},dernier:null,cle:'',vus:{}};
+var RV={livre:false,livreN:24,flip:'',sim:0,perm:false,pq:false,scN:3,fus:{},dernier:null,cle:'',vus:{}};
 
 /* ── Petits outils ── */
 function rvClamp(v,a,b){v=Number(v);if(!isFinite(v))return a;return Math.max(a,Math.min(b,v))}
@@ -91212,13 +91868,17 @@ function rvSalleHTML(X){
         +(eng>L.bal?'<i class="x" style="flex:'+Math.max(.04,(eng-L.bal)/eng).toFixed(3)+'"></i>':'')+'</span>'
       +'<em>'+(eng>0?'<b>'+rvF(eng)+'</b> réservés pour tes tranches · ':'')+'<b>'+rvF(libre)+'</b> libres'+(eng>L.bal?' · <b class="rv-co">'+rvF(eng-L.bal)+'</b> de plus que la cagnotte':'')+'</em></div>'
     :'';
+  // la forme simplifiée : comment le chiffre se fait (mis de côté − payé), « tout est libre » et l'avance de ta poche passent
+  // dans la bulle du chiffre — les instruments du bas les redisent — et restent lus par un lecteur d'écran (.cy2-sr)
+  var libreT='Aucune tranche ne la réserve pour l’instant : tout est libre pour le plan proposé.', pocheT='Et '+rvF(L.poche)+' avancés par ta part, quand la cagnotte était vide.';
+  var tipD='Mis de côté '+rvF(L.mis)+' − payé par la cagnotte '+rvF(L.parC)+'.'+(barre?'':' '+libreT)+(L.poche>=1?' '+pocheT:'');
   var g='<div class="rv-s-g">'
     +'<span class="rv-k-lab">Disponible pour tes prochains cycles</span>'
-    +'<b class="rv-dispo" data-v="'+L.bal.toFixed(2)+'">'+rvF(L.bal)+'</b>'
+    +'<b class="rv-dispo cy2-tt" data-v="'+L.bal.toFixed(2)+'" data-tip="'+rvE(tipD)+'">'+rvF(L.bal)+'</b>'
     +'<span class="rv-eur">≈ '+rvEur(L.bal,d)+'</span>'
-    +'<p class="rv-form"><span>Mis de côté <b>'+rvF(L.mis)+'</b></span><i aria-hidden="true">−</i><span>payé par la cagnotte <b>'+rvF(L.parC)+'</b></span></p>'
-    +(barre||'<p class="rv-libre">Aucune tranche ne la réserve pour l’instant : tout est libre pour le plan proposé.</p>')
-    +(L.poche>=1?'<p class="rv-poche">Et <b>'+rvF(L.poche)+'</b> avancés par ta part, quand la cagnotte était vide.</p>':'')
+    +'<p class="rv-form cy2-sr"><span>Mis de côté <b>'+rvF(L.mis)+'</b></span><i aria-hidden="true">−</i><span>payé par la cagnotte <b>'+rvF(L.parC)+'</b></span></p>'
+    +(barre||'<p class="rv-libre cy2-sr">'+libreT+'</p>')
+    +(L.poche>=1?'<p class="rv-poche cy2-sr">Et <b>'+rvF(L.poche)+'</b> avancés par ta part, quand la cagnotte était vide.</p>':'')
     +part
   +'</div>';
   return '<section class="rv-salle" id="rv-salle" data-casse="non" aria-labelledby="rv-t">'+tete
@@ -91227,12 +91887,19 @@ function rvSalleHTML(X){
     +rvKsHTML(X)
   +'</section>';
 }
+/* Ton rythme réel, en une phrase : la part de tes payouts que tes achats ont prise, face à ta part. */
+function rvReelTxt(X){
+  if(X.reel==null)return '';
+  var r=Math.round(rvClamp(X.reel,0,100)), v=X.R.pct;
+  return 'Ton rythme réel : tes achats ont pris '+r+'\u00A0% de tes payouts'+(r>v+2?' — plus que ta part : le reste est venu de ta poche.':r<v-2?' — moins que ta part : la cagnotte grossit.':'.');
+}
 /* La part réinvestie : le curseur maison, − / +, les choix rapides, ce que ça donne sur un payout. */
 function rvPartHTML(X){
   var R=X.R, L=X.L, v=R.pct, ref=L.nPay?rvR2(L.recu/L.nPay):1000, reel=X.reel;
   var r=reel!=null?Math.round(rvClamp(reel,0,100)):null;
+  var exT='Sur '+(L.nPay?'ton payout moyen de ':'un payout de ')+rvF(ref)+' : '+rvF(ref*v/100)+' repartent en comptes, '+rvF(ref-ref*v/100)+' restent pour toi.';
   return '<div class="rv-part" role="group" aria-labelledby="rv-part-t">'
-    +'<div class="rv-part-t"><b id="rv-part-t">Part de chaque payout réinvestie</b>'+(R.pctChoisi?'':'<em class="rv-defaut">part par défaut</em>')+'</div>'
+    +'<div class="rv-part-t"><b id="rv-part-t" class="cy2-tt" data-tip="'+rvE(exT)+'">Part de chaque payout réinvestie</b>'+(R.pctChoisi?'':'<em class="rv-defaut">part par défaut</em>')+'</div>'
     +'<div class="rv-part-c">'
       +'<div class="cy2-q rv-q" role="group" aria-label="Ajuster la part">'
         +'<button type="button" class="m" aria-label="5 % de moins" onclick="rvPart('+Math.max(0,v-5)+')"'+(v>0?'':' disabled')+' data-cy="rv:pm">'+rvIco('moins')+'</button></div>'
@@ -91246,8 +91913,8 @@ function rvPartHTML(X){
     +'</div>'
     +'<div class="rv-chips" role="group" aria-label="Choix rapides">'+[20,30,50,75,100].map(function(c){
       return '<button type="button" class="'+(c===v?'on':'')+'" aria-pressed="'+(c===v)+'" onclick="rvPart('+c+')" data-cy="rv:pc:'+c+'">'+c+'\u00A0%</button>'}).join('')+'</div>'
-    +'<p class="rv-part-d">Sur '+(L.nPay?'ton payout moyen de ':'un payout de ')+'<b>'+rvF(ref)+'</b> : <b>'+rvF(ref*v/100)+'</b> repartent en comptes, <b class="rv-cv">'+rvF(ref-ref*v/100)+'</b> restent pour toi.</p>'
-    +(r!=null?'<p class="rv-reel">Ton rythme réel : tes achats ont pris <b>'+r+'\u00A0%</b> de tes payouts'+(r>v+2?' — plus que ta part : le reste est venu de ta poche.':r<v-2?' — moins que ta part : la cagnotte grossit.':'.')+'</p>':'')
+    +'<p class="rv-part-d cy2-sr">Sur '+(L.nPay?'ton payout moyen de ':'un payout de ')+'<b>'+rvF(ref)+'</b> : <b>'+rvF(ref*v/100)+'</b> repartent en comptes, <b class="rv-cv">'+rvF(ref-ref*v/100)+'</b> restent pour toi.</p>'
+    +(r!=null?'<p class="rv-reel cy2-sr">'+rvReelTxt(X)+'</p>':'')
   +'</div>';
 }
 /* Le grand livre en images : mois par mois, les payouts (ta part en vert — un gain —, la part mise de côté en gris), les
@@ -91314,12 +91981,13 @@ function rvPayoutsHTML(X){
   }).join('');
   var nPerso=Object.keys(R.par).length;
   return '<div class="rv-po">'
-    +'<span class="cy2-lab">Payout par payout<em>'+(nPerso?rvPl(nPerso,'part réglée','parts réglées')+' à la main · ':'')+'un clic sur la part la règle pour ce payout seul</em></span>'
+    +'<span class="cy2-lab cy2-tt" data-tip="Un clic sur la part la règle pour ce payout seul">Payout par payout<em>'+(nPerso?rvPl(nPerso,'part réglée','parts réglées')+' à la main':'')
+      +'<span class="cy2-sr">'+(nPerso?' · ':'')+'un clic sur la part la règle pour ce payout seul</span></em></span>'
     +'<div class="rv-po-l" role="list">'+cartes+'</div>'
   +'</div>';
 }
-function rvKHTML(cls,ico,lab,val,sub,viz){
-  return '<div class="rv-k'+(cls?' '+cls:'')+'"><span class="cy2-k-h"><i class="cy2-k-i">'+rvIco(ico)+'</i>'+lab+'</span><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+(viz||'')+'</div>';
+function rvKHTML(cls,ico,lab,val,sub,viz,tip){
+  return '<div class="rv-k'+(cls?' '+cls:'')+(tip?' cy2-tt':'')+'"'+(tip?' data-tip="'+rvE(tip)+'"':'')+'><span class="cy2-k-h"><i class="cy2-k-i">'+rvIco(ico)+'</i>'+lab+'</span><b>'+val+'</b>'+(sub?'<small>'+sub+'</small>':'')+(viz||'')+'</div>';
 }
 function rvKsHTML(X){
   var L=X.L, T=X.T, R=X.R, moy=L.recu>0?L.mis/L.recu*100:R.pct, r=X.reel;
@@ -91331,7 +91999,7 @@ function rvKsHTML(X){
     +rvKHTML('','panier','Payé par la cagnotte',rvF(L.parC),rvPl(L.nDep,'dépense')+(L.poche>=1?' · '+rvF(L.poche)+' de ta poche':''))
     +rvKHTML(T.engage>0?'':'z','reserve','Réservé',T.engage>0?rvF(T.engage):'—',nT?rvPl(nT,'tranche')+' à acheter':'aucune tranche en attente')
     +rvKHTML('v','toi','Pour toi',rvF(rvR2(L.recu-L.mis)),rvPc(100-moy)+' de tes payouts')
-    +rvKHTML(r!=null?'':'z','rythme','Ton rythme réel',r!=null?rvPc(r):'—',r!=null?'de tes payouts':'pas encore de payout',jauge)
+    +rvKHTML(r!=null?'':'z','rythme','Ton rythme réel',r!=null?rvPc(r):'—',r!=null?'de tes payouts':'pas encore de payout',jauge,rvReelTxt(X))
   +'</div>';
 }
 
@@ -91364,8 +92032,9 @@ function rvLivreHTML(X){
   }).join('');
   return '<section class="rv-pl rv-livre" id="rv-livre" data-casse="non" aria-labelledby="rv-livre-t">'
     +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('livre')+'</span>'
-      +'<div class="cy2-st-t"><h2 id="rv-livre-t">Le grand livre de ta cagnotte</h2><em>Chaque payout y verse sa part ; chaque achat de compte, reset, activation ou abonnement y puise. Le plus récent d’abord.'
-        +(L.horsN?' Plateformes, données et achats payés avec le solde d’un financé restent hors cagnotte.':'')+'</em></div>'
+      +(function(){var t='Chaque payout y verse sa part ; chaque achat de compte, reset, activation ou abonnement y puise. Le plus récent d’abord.'
+          +(L.horsN?' Plateformes, données et achats payés avec le solde d’un financé restent hors cagnotte.':'');
+        return '<div class="cy2-st-t"><h2 id="rv-livre-t" class="cy2-tt" data-tip="'+rvE(t)+'">Le grand livre de ta cagnotte</h2><em class="cy2-sr">'+t+'</em></div>'})()
       +'<span class="rv-livre-a">'
         +(X.R.depuis?'<button type="button" class="cy2-b2" onclick="rvDepuis(\'\')" data-cy="rv:depuis:tout">'+rvIco('retour')+'<span>Reprendre tout l’historique</span></button>'
           :'<button type="button" class="cy2-b2" onclick="rvDepuis(\'auj\')" data-cy="rv:depuis:auj">'+rvIco('zero')+'<span>Repartir de zéro</span></button>')
@@ -91391,11 +92060,11 @@ function rvPermHTML(X){
     var opt=x?(x.gamme?x.gamme+' ':'')+rvK(x.taille)+' à '+rvF(x.prix)+(x.recur?' par mois':''):'';
     return '<div class="rv-pf v-'+v+'" style="'+rvTeinte(h.nom)+';--k:'+i+'">'
       +'<span class="rv-pf-lg">'+rvLogo(h.nom)+'</span>'
-      +'<span class="rv-pf-t"><b>'+rvE(h.nom)+'</b><i class="rv-v '+v+'">'+lab+'</i></span>'
+      +'<span class="rv-pf-t cy2-tt" data-tip="'+rvE(h.nom+' · '+faits)+'"><b>'+rvE(h.nom)+'</b><i class="rv-v '+v+'">'+lab+'</i></span>'
       +(ecarte?'<span class="rv-pf-x hors"><b>—</b><small>écartée</small></span>'
         :x?'<span class="rv-pf-x"'+(n?'':' data-tip="Ta cagnotte libre ne couvre pas encore ce compte"')+'><b'+(n?'':' class="rv-cm"')+'>×'+n+'</b><small>compte'+(n>1?'s':'')+'</small></span>'
         :'<span class="rv-pf-x hors"><b>—</b><small>hors comparateur</small></span>')
-      +'<em class="rv-pf-f">'+rvE(faits)+'</em>'
+      +'<em class="rv-pf-f cy2-sr">'+rvE(faits)+'</em>'
       +(opt&&!ecarte?'<em class="rv-pf-o">'+rvE(opt+(bloq[h.fid]?' · plafond de comptes atteint':''))+'</em>':'')
     +'</div>';
   };
@@ -91412,8 +92081,10 @@ function rvPermHTML(X){
   var sous=E>0?'Avec '+rvF(E)+' à engager'+(RV.sim>0?' (payout simulé compris)':'')+', réserve de '+rvPc(P.res)+' gardée : combien de comptes ta cagnotte paie, firme par firme.'
     :X.T.engage>0?'Ta cagnotte est engagée dans tes tranches : ce qu’ont donné tes firmes, en attendant le prochain payout.'
     :'Ce qu’ont donné tes firmes jusqu’ici ; ta cagnotte dira combien de comptes elles valent dès qu’elle aura de quoi.';
+  // la forme simplifiée : en vue, la somme à engager seule ; la phrase entière dans la bulle du titre et pour un lecteur d'écran
+  var sousV=E>0?'<em aria-hidden="true"><b>'+rvF(E)+'</b> à engager'+(RV.sim>0?' · payout simulé compris':'')+'</em>':'';
   return '<section class="rv-pl rv-perm cpx-rv" id="rv-perm" data-casse="non" aria-labelledby="rv-perm-t">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('permet')+'</span><div class="cy2-st-t"><h2 id="rv-perm-t">Ce que tes payouts te permettent</h2><em>'+rvE(sous)+'</em></div></header>'
+    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('permet')+'</span><div class="cy2-st-t"><h2 id="rv-perm-t" class="cy2-tt" data-tip="'+rvE(sous)+'">Ce que tes payouts te permettent</h2>'+sousV+'<em class="cy2-sr">'+rvE(sous)+'</em></div></header>'
     +(lignes?'<div class="rv-pf-l">'+lignes+'</div>':'<p class="rv-vide">Pas encore de compte suivi : tes premiers challenges diront chez qui tu réussis le mieux.</p>')
     +sansH
   +'</section>';
@@ -91455,9 +92126,16 @@ function rvPlanHTML(X){
   }
   // chaque raison à son symbole (une firme : son logo), gris comme le texte — jamais une couleur d'état
   var PQ_SF={prudent:'info_circle',taille:'square_stack_3d_up',rythme:'calendar',plafond:'exclamationmark_triangle',reserve:'lock',ecarte:'xmark_circle'};
-  var pq=P.raisons.length?'<div class="rv-pq"><span class="cy2-lab">Pourquoi ce plan</span><ul>'+P.raisons.map(function(r){
-      var m=r.fid?'<span class="rv-pq-lg" aria-hidden="true">'+rvLogo(r.nom||'')+'</span>':'<span class="rv-pq-i" aria-hidden="true">'+(rvSym(PQ_SF[r.k]||'info_circle')||'<i class="rv-pq-p"></i>')+'</span>';
-      return '<li class="'+r.k+'"'+(r.fid?' style="'+rvTeinte(r.nom||'')+'"':'')+'>'+m+'<p>'+rvE(r.t)+(r.o?' <span>'+rvE(r.o)+'</span>':'')+'</p></li>'}).join('')+'</ul></div>':'';
+  // La forme simplifiée : « Pourquoi ce plan » se replie (RV.pq, gardé sur l'appareil) — un bouton qui dit combien de raisons
+  // il y a et montre leurs symboles ; la liste reste dans la page (hidden quand elle est repliée).
+  var marque=function(r){return r.fid?'<span class="rv-pq-lg" aria-hidden="true">'+rvLogo(r.nom||'')+'</span>':'<span class="rv-pq-i" aria-hidden="true">'+(rvSym(PQ_SF[r.k]||'info_circle')||'<i class="rv-pq-p"></i>')+'</span>'};
+  var pq=P.raisons.length?'<div class="rv-pq'+(RV.pq?' ouvert':'')+'">'
+      +'<button type="button" class="rv-pq-b" aria-expanded="'+!!RV.pq+'" aria-controls="rv-pq-l" onclick="rvPqBascule()" data-cy="rv:pq">'
+        +'<span class="cy2-lab">Pourquoi ce plan</span>'
+        +'<span class="rv-pq-ap" aria-hidden="true">'+P.raisons.map(marque).join('')+'</span>'
+        +'<em>'+rvPl(P.raisons.length,'raison')+'</em>'+rvIco('chevron')+'</button>'
+      +'<ul id="rv-pq-l"'+(RV.pq?'':' hidden')+'>'+P.raisons.map(function(r){
+      return '<li class="'+r.k+'"'+(r.fid?' style="'+rvTeinte(r.nom||'')+'"':'')+'>'+marque(r)+'<p>'+rvE(r.t)+(r.o?' <span>'+rvE(r.o)+'</span>':'')+'</p></li>'}).join('')+'</ul></div>':'';
   var parts=[['e','Engagé',P.total],['r','Réserve',P.reserve],['l','Reste libre',P.reste]].filter(function(z){return z[2]>=.01||z[0]!=='l'});
   var pied=P.tranches.length?'<footer class="rv-pl-pied">'
       +'<div class="rv-tot"><span class="rv-tot-t"><em>Ta cagnotte libre</em><b>'+rvF(P.libre)+'</b></span>'
@@ -91468,8 +92146,9 @@ function rvPlanHTML(X){
           +'<button type="button" class="cy2-b1" onclick="rvCreer(\'tout\')" data-cy="rv:crt">'+rvIco('plus')+'<span>'+(P.tranches.length>1?'Créer les '+P.tranches.length+' tranches':'Créer ce cycle')+'</span></button>')+'</div>'
     +'</footer>':'';
   return '<section class="rv-pl rv-plan cpx-rv'+(sim?' sim':'')+'" id="rv-plan" data-casse="non" aria-labelledby="rv-plan-t">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('plan')+'</span><div class="cy2-st-t"><h2 id="rv-plan-t">Le plan proposé'+(P.prudent?' <i class="rv-v peu">Base prudente</i>':'')+'</h2>'
-      +'<em>'+rvE(rvPhrase(P,X.Hs.H)||'Une proposition lue sur ton historique : jamais une garantie, jamais une prédiction. À toi de décider.')+'</em></div>'
+    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('plan')+'</span><div class="cy2-st-t"><h2 id="rv-plan-t">Le plan proposé'+(P.prudent?' <i class="rv-v peu cy2-tt" data-tip="'+rvE((P.raisons.find(function(r){return r.k==='prudent'})||{t:'Ton historique est encore court : petites tailles, peu de comptes par tranche, une réserve plus grande.'}).t)+'">Base prudente</i>':'')+'</h2>'
+      +'<em>'+(function(){var t=rvPhrase(P,X.Hs.H);if(!t)return rvE('Une proposition lue sur ton historique : jamais une garantie, jamais une prédiction. À toi de décider.');
+        var i=t.indexOf('. ');return i>0?rvE(t.slice(0,i+1))+'<span class="cy2-sr">'+rvE(t.slice(i+1))+'</span>':rvE(t)})()+'</em></div>'
       +'<button type="button" class="rv-x rv-plier" aria-label="Replier le plan et les conseils" data-tip="Replier le plan" aria-expanded="true" aria-controls="rv-plan" onclick="rvPlier(true)" data-cy="rv:plier">'+rvIco('chevron')+'</button></header>'
     +reg+corps+pq+pied
   +'</section>';
@@ -91512,7 +92191,8 @@ function rvTranchesHTML(D){
             +'<b class="rv-sc-gv">'+rvF(g.total)+'</b>'
             +'<span class="rv-sc-gl">'+g.lignes.map(function(l){return '<i style="'+rvTeinte(l.nom)+'">'+l.n+' × '+rvE(l.nom)+' '+rvK(l.taille)+'</i>'}).join('')+'</span></div>'}).join('')+'</div>'
       +(function(){var tot=A.reduce(function(a,g){return a+g.total},0), dif=rvR2(tot-K.net);
-        return dif>=.5?'<p class="rv-sc-w">'+rvIco('alerte')+'<span>Scindé, le cycle coûte <b>'+rvF(dif)+'</b> de plus : le tarif de pack (5 comptes de la même taille) ne joue plus dans des tranches plus petites.</span></p>':''})()
+        return dif>=.5?'<p class="rv-sc-w cy2-tt" data-tip="Le tarif de pack (5 comptes de la même taille) ne joue plus dans des tranches plus petites.">'+rvIco('alerte')
+          +'<span>Scindé, le cycle coûte <b>'+rvF(dif)+'</b> de plus<span class="cy2-sr"> : le tarif de pack (5 comptes de la même taille) ne joue plus dans des tranches plus petites.</span></span></p>':''})()
       +'<div class="rv-sc-b"><button type="button" class="cy2-b2" onclick="rvScinder(\''+rvJs(K.P.id)+'\','+N+')" data-cy="rv:sc">'+rvIco('scinder')+'<span>Scinder en '+N+' tranches</span></button></div>';
   }
   // Fusionner
@@ -91525,11 +92205,13 @@ function rvTranchesHTML(D){
       +'<div class="rv-sc-b"><button type="button" class="cy2-b2" onclick="rvFusionner()"'+(choisis.length>=2?'':' disabled')+' data-cy="rv:fu">'+rvIco('fusionner')+'<span>'+(choisis.length>=2?'Fusionner les '+choisis.length+' cycles':'Choisis au moins deux cycles')+'</span></button></div>';
   // Payer le cycle affiché par la cagnotte
   var cag=!!(C.P.rv&&C.P.rv.cagnotte!==false);
-  var ca='<div class="rv-ca"><div class="rv-ca-t"><b>« '+rvE(C.P.nom)+' » payé par ta cagnotte</b><em>'+(cag?'Ses comptes non achetés y restent réservés : le plan proposé ne les compte pas deux fois.':'Activé, ses comptes non achetés sont réservés dans ta cagnotte jusqu’à leur achat.')+'</em></div>'
+  var caT=cag?'Ses comptes non achetés y restent réservés : le plan proposé ne les compte pas deux fois.':'Activé, ses comptes non achetés sont réservés dans ta cagnotte jusqu’à leur achat.';
+  var ca='<div class="rv-ca"><div class="rv-ca-t"><b class="cy2-tt" data-tip="'+rvE(caT)+'">« '+rvE(C.P.nom)+' » payé par ta cagnotte</b><em class="cy2-sr">'+caT+'</em></div>'
     +'<button type="button" class="rv-sw'+(cag?' on':'')+'" role="switch" aria-checked="'+cag+'" aria-label="Payé par ta cagnotte" onclick="rvCagnotte(\''+rvJs(C.P.id)+'\','+(!cag)+')"'+(C.lignes.length?'':' disabled')+' data-cy="rv:cag"><i></i></button></div>';
   return '<section class="rv-pl rv-tr cpx-rv" id="rv-tr" data-casse="non" aria-labelledby="rv-tr-t">'
-    +'<header class="cy2-st"><span class="cy2-st-i">'+rvIco('tranches')+'</span><div class="cy2-st-t"><h2 id="rv-tr-t">Tes tranches</h2>'
-      +'<em>Une vague à la fois : scinde un cycle en tranches étalées dans le temps, ou fusionne-les. Les tranches payées par ta cagnotte y restent réservées jusqu’à leur achat, lu dans ta comptabilité.</em></div></header>'
+    +(function(){var t='Une vague à la fois : scinde un cycle en tranches étalées dans le temps, ou fusionne-les. Les tranches payées par ta cagnotte y restent réservées jusqu’à leur achat, lu dans ta comptabilité.';
+      return '<header class="cy2-st"><span class="cy2-st-i">'+rvIco('tranches')+'</span><div class="cy2-st-t"><h2 id="rv-tr-t" class="cy2-tt" data-tip="'+rvE(t)+'">Tes tranches</h2>'
+        +'<em class="cy2-sr">'+t+'</em></div></header>'})()
     +frise
     +'<div class="rv-tr-g">'
       +'<div class="rv-tr-b rv-sc"><span class="cy2-lab">'+rvIco('scinder')+'Scinder ce cycle</span>'+sc+'</div>'
@@ -91589,12 +92271,14 @@ function rvHautHTML(D){
     :'<div class="rv-duo">'+rvPlanHTML(X)+rvPermHTML(X)+'</div>';
   return '<div class="rv" id="rv" data-casse="non">'+rvSalleHTML(X)+rvLivreHTML(X)+duo+'</div>';
 }
+function rvGarder(){try{localStorage.setItem('jd-rv',JSON.stringify({plie:RV.plie,pq:!!RV.pq}))}catch(e){}}
+function rvPqBascule(){RV.pq=!RV.pq;rvGarder();renderSim()}
 function rvPlier(on){
-  RV.plie=!!on;try{localStorage.setItem('jd-rv',JSON.stringify({plie:RV.plie}))}catch(e){}
+  RV.plie=!!on;rvGarder();
   renderSim();
   setTimeout(function(){var b=document.querySelector(on?'[data-cy="rv:deplier"]':'[data-cy="rv:plier"]');if(b)try{b.focus({preventScroll:true})}catch(_){}},30);
 }
-(function(){try{var j=JSON.parse(localStorage.getItem('jd-rv')||'{}');RV.plie=!!j.plie}catch(e){}})();
+(function(){try{var j=JSON.parse(localStorage.getItem('jd-rv')||'{}');RV.plie=!!j.plie;RV.pq=!!j.pq}catch(e){}})();
 
 /* ══ Les gestes ══ */
 async function rvPart(v){

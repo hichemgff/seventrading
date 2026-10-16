@@ -13,6 +13,12 @@ html.v2 #view-sim.cy2-on>.container>.section-title,html.v2 #view-sim.cy2-on>.con
 html.v2 #view-sim.cy2-on :is(#sim-hero,#sim-cartes,#sim-recap){font-family:var(--cy-g);color:var(--cy-tx);font-variant-numeric:tabular-nums}
 html.v2 #view-sim.cy2-on :is(#sim-hero,#sim-cartes,#sim-recap) *{box-sizing:border-box}
 .cy2-ic{width:16px;height:16px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* La forme simplifiée (choix de l'utilisateur, 16 octobre 2026 : « la même chose pour la partie cycle ») : une phrase qui
+   explique ou redit passe dans la bulle (data-tip) de ce qu'elle explique, et reste lue par un lecteur d'écran (.cy2-sr,
+   visuellement caché ; aussi pour reinvest.js). Ce qui porte une bulle d'explication prend le curseur d'aide (.cy2-tt). */
+#view-sim .cy2-sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;
+  clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important;animation:none!important}
+#view-sim .cy2-tt{cursor:help}
 
 /* ══════════ L'en-tête ══════════ */
 .cy2-tete{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:0 0 20px}

@@ -277,9 +277,21 @@ html.v2 #view-sim .rv-plier .cy2-ic{transform:rotate(180deg)}
 .rv-plan-vide b{font-size:15px;font-weight:600;color:#FFFFFF}
 .rv-plan-vide p{margin:0;font-size:13px;line-height:1.5;color:var(--cy-mu);max-width:560px}
 /* pourquoi ce plan : chaque raison à son symbole gris, ou au logo de sa firme */
-.rv-pq{margin-top:18px;padding-top:16px;border-top:1px solid var(--cy-ln)}
+.rv-pq{margin-top:18px;padding-top:10px;border-top:1px solid var(--cy-ln)}
 .rv-pq .cy2-lab{margin-bottom:10px}
-.rv-pq ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+/* la forme simplifiée : replié par défaut, un bouton qui dit combien de raisons il y a et montre leurs symboles */
+html.v2 #view-sim .rv-pq-b{all:unset;box-sizing:border-box;width:calc(100% + 20px);min-height:40px;margin:0 -10px;display:flex;align-items:center;gap:10px;padding:0 10px;
+  border-radius:12px;cursor:pointer;color:var(--cy-mu);transition:background .2s}
+html.v2 #view-sim .rv-pq-b:hover{background:rgba(255,255,255,.045)}
+html.v2 #view-sim .rv-pq-b:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:1px}
+html.v2 #view-sim .rv-pq-b .cy2-lab{margin:0;flex:0 0 auto}
+.rv-pq-ap{display:flex;align-items:center;gap:5px;min-width:0;flex:0 1 auto;overflow:hidden}
+.rv-pq-ap>span{flex:0 0 auto}
+.rv-pq-b>em{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--cy-mu2);white-space:nowrap}
+html.v2 #view-sim .rv-pq-b>.cy2-ic{width:14px;height:14px;color:rgba(235,235,245,.6);transition:transform .3s var(--cy-ressort)}
+html.v2 #view-sim .rv-pq-b[aria-expanded="true"]>.cy2-ic{transform:rotate(180deg)}
+.rv-pq ul{list-style:none;margin:8px 0 4px;padding:0;display:flex;flex-direction:column;gap:10px}
+.rv-pq ul[hidden]{display:none!important}
 .rv-pq li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start}
 .rv-pq-i{display:flex;width:22px;height:22px;align-items:center;justify-content:center;color:rgba(235,235,245,.6)}
 .rv-pq-i .rv-sym{width:16px;height:16px}
@@ -318,14 +330,16 @@ html.v2 #view-sim :is(.rv,.rv-tr) .cy2-lab{flex-wrap:wrap;row-gap:2px}
 
 /* ce que tes payouts te permettent : une liste, une ligne par firme (son logo dit qui elle est) */
 .rv-pf-l{display:flex;flex-direction:column}
-.rv-pf{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"lg t x" "lg f x" "lg o o";align-items:center;gap:2px 12px;
+.rv-pf{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"lg t x" "lg o x";align-items:center;gap:2px 12px;
   padding:12px 0;border-top:1px solid var(--cy-ln)}
 .rv-pf-l>.rv-pf:first-child{border-top:0}
 .rv-pf-lg{grid-area:lg;align-self:start;display:flex;width:36px;height:36px}
 html.v2 #view-sim .rv-pf-lg .jd-flogo.cy2-lg{width:36px!important;height:36px!important;border-radius:10px!important;font-size:11px}
 .rv-pf-t{grid-area:t;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
 .rv-pf-t b{font-size:14px;font-weight:600;color:#FFFFFF;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.rv-pf-f{grid-area:f;font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu)}
+/* les faits d'une firme : lus par un lecteur d'écran (.cy2-sr) et dans la bulle de son verdict */
+.rv-pf-f{font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu)}
+.rv-perm .cy2-st-t>em b{color:#FFFFFF;font-weight:600;font-variant-numeric:tabular-nums}
 .rv-pf-o{grid-area:o;font-style:normal;font-size:12px;line-height:1.4;color:var(--cy-mu2);margin-top:2px}
 .rv-pf-x{grid-area:x;align-self:center;display:flex;flex-direction:column;align-items:flex-end;text-align:right;min-width:56px}
 .rv-pf-x b{font-size:22px;line-height:1.05;font-weight:700;letter-spacing:-.015em;color:#FFFFFF;font-variant-numeric:tabular-nums}
