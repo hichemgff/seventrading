@@ -339,7 +339,7 @@ const ve=await p.evaluate(()=>{const D=window._st2D, E=D.ET, t=[...document.quer
     lec:document.querySelector('#st2-b-equation p.st2-lec').textContent,seuil:st2Pct(E.seuil),
     ja:document.querySelectorAll('#st2-b-equation .st2-ja').length,cr:document.querySelectorAll('#st2-b-equation .st2-ja-cr').length}});
 ok(JSON.stringify(ve.t.map(nb))===JSON.stringify(ve.att.map(nb)),'l’équation de ton edge : '+ve.t.join(' · '));
-ok(nb(ve.lec).includes(nb(ve.seuil))&&/(il te manque \d+ point|de marge|pile à l’équilibre)/.test(ve.lec)&&ve.ja===3&&ve.cr>=2,'l’équilibre que demande ton ratio ('+ve.seuil+'), trois jauges avec leur repère orange');
+ok(nb(ve.lec).includes(nb(ve.seuil))&&/(il te manque \d+ point|de marge|pile à l’équilibre)/i.test(ve.lec)&&ve.ja===3&&ve.cr>=2,'l’équilibre que demande ton ratio ('+ve.seuil+'), trois jauges avec leur repère orange');
 await p.evaluate(()=>window.__ouvrir('quand'));await p.waitForTimeout(200);
 const vq=await p.evaluate(()=>{const D=window._st2D, HD=st2HorDsc(D), T=D.T;
   const ins=T.filter(t=>t.pSec>=15.5*3600&&t.pSec<17.5*3600).length;
@@ -411,6 +411,95 @@ const anx=await p.evaluate(()=>[...document.querySelectorAll('#st2-comptes .st2-
   let loin=0;if(c)[...c.children].forEach(e=>{const b=e.getBoundingClientRect();[[b.left,b.top],[b.right,b.top],[b.left,b.bottom],[b.right,b.bottom]].forEach(([x,y])=>{loin=Math.max(loin,Math.hypot(x-cx,y-cy))})});
   return {ok:!pointilles&&!!c&&loin<=rin+1,n:((r.querySelector('.st2-ring-l')||{}).textContent||'').split(' ')[0],loin:Math.round(loin),rin:Math.round(rin)}}));
 ok(anx.length===3&&anx.every(x=>x.ok),'anneaux d’issue : l’anneau d’Activité, sans pointillés, le cœur dans le disque sous l’arc ('+anx.map(x=>x.n+' '+x.loin+' / '+x.rin+' px').join(' · ')+')');
+
+// 8 bis. La forme simplifiée (choix de l'utilisateur, après l'équation et la Discipline : « la même chose pour les
+// statistiques ») : en vue, les chiffres, les états, les graphiques, les conclusions courtes et les actions ; ce qui
+// explique ou redit passe dans une bulle (data-st, au survol, au toucher et au clavier) et reste lu par un lecteur
+// d'écran (.st2-sr). Rien n'est perdu.
+await p.evaluate(()=>{window.__ouvrir('gain');window.scrollTo(0,0)});await p.waitForTimeout(200);
+const FS_JS=()=>{
+  window.__vu=e=>{if(!e||e.closest('.st2-sr,[hidden]'))return false;const r=e.getBoundingClientRect();return r.width>1&&r.height>1};
+  window.__t=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/\s+/g,' ').trim()};
+  window.__tip=e=>e&&e.hasAttribute('data-st')?window.__t(ST2_TIPS[+e.getAttribute('data-st')]||''):'';
+  // les lignes d'une bulle, sans son en-tête
+  window.__tipL=e=>{if(!e||!e.hasAttribute('data-st'))return [];const d=document.createElement('div');d.innerHTML=ST2_TIPS[+e.getAttribute('data-st')]||'';
+    return [...d.children].filter(x=>!x.classList.contains('a2-tt-h')).map(x=>x.textContent.replace(/\s+/g,' ').trim()).filter(Boolean)};
+  // le texte en vue d'un élément (sans ce que lit seulement un lecteur d'écran)
+  window.__vis=el=>{const L=[];const w=n=>{for(const k of n.childNodes){if(k.nodeType===3){const t=k.textContent.trim();if(t)L.push(t)}
+    else if(k.nodeType===1){if(k.classList.contains('st2-sr')||k.hidden)continue;const c=getComputedStyle(k);if(c.display==='none'||c.visibility==='hidden')continue;w(k)}}};w(el);return L.join(' ')};
+};
+await p.evaluate(FS_JS);
+const fs=await p.evaluate(()=>{
+  const nb=s=>String(s).replace(/\s+/g,' ').trim(), vu=window.__vu, tip=window.__tip;
+  const v=document.getElementById('st2-verdict'), fa=document.getElementById('st2-faire');
+  const caches=['.st2-cov0','#st2-verdict .st2-ve-p','#st2-verdict .st2-ks4 .st2-k-l','#st2-faire .st2-ct-src','#st2-faire .st2-ct-s','#st2-faire .st2-ct-p','.st2-pl-sur'];
+  const enVue=caches.filter(s=>[...document.querySelectorAll(s)].some(vu)), absents=caches.filter(s=>!document.querySelector(s));
+  const aj=tip(document.querySelector('.st2-ajour')), cov0=nb(document.querySelector('.st2-cov0').textContent);
+  const vt=v.querySelector('h2.st2-ve-v .st2-tt-t'), vp=v.querySelector('.st2-ve-p');
+  const ks=[...v.querySelectorAll('.st2-ks4>.st2-k')].map(c=>({tip:tip(c),lec:nb((c.querySelector('.st2-k-l')||{}).textContent||'')}));
+  const fF=fa.querySelector('.st2-ct.faire .st2-ct-m b'), gF=fa.querySelector('.st2-ct.force .st2-ct-m b'), gP=fa.querySelector('.st2-ct.force .st2-ct-p');
+  // restent en vue : le net, son écart, le verdict, les quatre valeurs et leur écart, le geste, la force, leurs chiffres
+  const restent=[v.querySelector('.st2-net'),v.querySelector('.st2-s-cmp'),v.querySelector('h2.st2-ve-v'),v.querySelector('.st2-cov'),...v.querySelectorAll('.st2-ks4 dd'),...v.querySelectorAll('.st2-ks4 .st2-dl'),
+    fa.querySelector('.st2-ct.faire .st2-ct-f>b'),fF,fa.querySelector('.st2-ct-r'),fa.querySelector('.st2-ct.force h3'),gF,fa.querySelector('.st2-or')].filter(Boolean);
+  return {enVue,absents,n:caches.length,
+    ajour:aj.includes(cov0)&&/Recalculé/.test(aj)&&document.querySelector('.st2-ajour').tabIndex===0,
+    verdict:!vp||(!!vt&&tip(vt).includes(nb(vp.textContent))),
+    ks:ks.length===4&&ks.every(k=>k.lec&&k.tip.includes(k.lec)),
+    faire:!!fF&&vu(fF)&&/Elle vise ta fuite n°1/.test(tip(fF))&&fF.tabIndex===0,
+    garde:!gF||(vu(gF)&&!!gP&&tip(gF).includes(nb(gP.textContent))),
+    restent:restent.length>=14&&restent.every(vu),nRestent:restent.length}});
+ok(!fs.absents.length&&!fs.enVue.length,'la forme simplifiée : la couverture de la barre, la phrase du verdict, la lecture des chiffres clés, d’où vient le geste, la preuve de la force et « Rubrique N sur 5 » ne se voient plus et restent lus par un lecteur d’écran'+(fs.enVue.length?' — encore en vue : '+fs.enVue.join(', '):'')+(fs.absents.length?' — absents : '+fs.absents.join(', '):''));
+ok(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde,'rien n’est perdu : la couverture dans la bulle « À jour », la phrase du verdict dans la sienne, la lecture de chaque chiffre clé dans sa bulle, d’où vient le geste et la preuve de la force dans la bulle de leur chiffre'+(fs.ajour&&fs.verdict&&fs.ks&&fs.faire&&fs.garde?'':' '+JSON.stringify(fs)));
+ok(fs.restent,'restent en vue : le net, son écart, le verdict, la couverture, les quatre valeurs et leur écart, le geste et son chiffre, sa règle, la force et son chiffre, l’action dorée ('+fs.nRestent+')');
+// Rubrique par rubrique : la conclusion courte en vue ; ce qui l'explique dans la bulle du titre du bloc (et lu par un
+// lecteur d'écran) ; ce qui redit les chiffres d'à côté, lu par un lecteur d'écran seulement.
+const fsR={}, MESURE={};
+for(const id of RUBS){
+  await p.evaluate(id=>{window.__ouvrir(id);window.scrollTo(0,0)},id);await p.waitForTimeout(150);
+  fsR[id]=await p.evaluate(id=>{
+    const s=document.getElementById('st2-'+id), out={pb:[],tips:0,lecMax:0,lecMaxTxt:''};
+    s.querySelectorAll('.st2-bloc').forEach(b=>{
+      const P=b.querySelector(':scope>p.st2-lec'), tt=b.querySelector(':scope>.st2-bl-h h3 .st2-tt-t');
+      const lecT=P?P.textContent.replace(/\s+/g,' '):'';
+      if(tt){out.tips++;
+        if(tt.tabIndex!==0)out.pb.push(b.id+' : titre à bulle non focusable');
+        window.__tipL(tt).forEach(l=>{if(!lecT.includes(l))out.pb.push(b.id+' : « '+l.slice(0,40)+' » pas lu par un lecteur d’écran')})}
+      if(P&&P.classList.contains('st2-sr')&&!tt&&b.id!=='st2-b-tailles')out.pb.push(b.id+' : aucune conclusion en vue ni bulle');
+      if(P&&!P.classList.contains('st2-sr')){const t=window.__vis(P);if(t.length>out.lecMax){out.lecMax=t.length;out.lecMaxTxt=t}}
+    });
+    // le classement des erreurs : la preuve de chaque erreur dans la bulle de son titre
+    s.querySelectorAll('.st2-err-l').forEach(li=>{const t=li.querySelector('.st2-err-t'), pr=li.querySelector('.st2-err-p');
+      if(!t||!pr||window.__vu(pr)||!window.__tip(t).includes(pr.textContent.replace(/\s+/g,' ').trim()))out.pb.push('erreur « '+(t?t.textContent.slice(0,30):'?')+' » : preuve en vue ou perdue')});
+    // les listes (sur-trading, revanche, durées, tailles…) : le libellé, la barre et la valeur en vue ; l'échantillon de
+    // chaque ligne dans sa bulle, « trop peu » en vue
+    s.querySelectorAll('.st2-dv[data-st]').forEach(r=>{const e=r.querySelector('.st2-dv-l em.st2-sr'), t=window.__tip(r);
+      if(!e){out.pb.push('ligne « '+r.textContent.slice(0,20)+' » : échantillon en vue');return}
+      e.textContent.split(' · ').forEach(x=>{if(!t.includes(x.replace(/\s+/g,' ').trim()))out.pb.push('ligne « '+r.textContent.slice(0,20)+' » : « '+x+' » hors de sa bulle')});
+      if(r.classList.contains('peu')&&!/trop peu/.test(window.__vis(r)))out.pb.push('ligne « '+r.textContent.slice(0,20)+' » : « trop peu » hors de vue')});
+    // les jours de la semaine : sous la barre, le jour et son net ; la part de vertes dans la bulle
+    s.querySelectorAll('.st2-jw-gr .st2-dg-c[data-st]').forEach(c=>{if(!/vertes/.test(window.__tip(c)))out.pb.push('jour sans « vertes » dans sa bulle')});
+    s.querySelectorAll('#st2-b-jours .st2-jw>em').forEach(e=>{if(window.__vu(e))out.pb.push('jour : la part de vertes encore en vue')});
+    // les jours d'annonce : le compte cramé dans la bulle de la colonne
+    s.querySelectorAll('.st2-an-c').forEach(c=>{if(!/cramé|aucune journée/i.test(window.__tip(c)))out.pb.push('annonce : le compte cramé hors de la bulle')});
+    out.vis=window.__vis(document.getElementById('st2')).length;out.h=document.documentElement.scrollHeight;
+    return out},id);
+  MESURE[id]={texte:fsR[id].vis,hauteur:fsR[id].h,bulles:fsR[id].tips,conclusion:fsR[id].lecMax};
+}
+const pbs=Object.entries(fsR).flatMap(([id,o])=>o.pb.map(x=>id+' › '+x));
+ok(!pbs.length,'chaque bloc : sa conclusion en vue, ce qui l’explique dans la bulle de son titre et lu par un lecteur d’écran ; preuves des erreurs, vertes des jours, comptes cramés des annonces dans leur bulle'+(pbs.length?' : '+pbs.slice(0,6).join(' | '):''));
+const lecMax=Math.max(...Object.values(fsR).map(o=>o.lecMax));
+ok(lecMax<=200,'chaque conclusion en vue tient en une ou deux lignes (la plus longue : '+lecMax+' caractères)'+(lecMax>200?' : '+Object.values(fsR).find(o=>o.lecMax===lecMax).lecMaxTxt:''));
+console.log('MESURE',JSON.stringify(MESURE));
+// Au clavier et au toucher, la bulle d'un titre de bloc s'ouvre.
+await p.evaluate(()=>{window.__ouvrir('gain');window.scrollTo(0,0)});await p.waitForTimeout(150);
+const bt=await p.evaluate(async()=>{const t=document.querySelector('#st2-b-recul .st2-bl-h .st2-tt-t');if(!t)return {t:false};
+  t.scrollIntoView({block:'center'});await new Promise(r=>setTimeout(r,150));t.focus();await new Promise(r=>setTimeout(r,80));
+  const tt=document.getElementById('st2-tt'), clav=tt.classList.contains('on')&&/descente/.test(tt.textContent);t.blur();
+  const r=t.getBoundingClientRect();t.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',clientX:r.left+5,clientY:r.top+5}));
+  await new Promise(r=>setTimeout(r,80));const doigt=tt.classList.contains('on')&&/descente/.test(tt.textContent);
+  return {t:true,clav,doigt}});
+ok(bt.t&&bt.clav&&bt.doigt,'la bulle d’un titre de bloc s’ouvre au clavier (focus) et au toucher');
+await p.waitForTimeout(3400);
 
 // 9. Le détail se déplie (souris et clavier), et se souvient.
 await p.evaluate(()=>window.__ouvrir('gain'));await p.waitForTimeout(200);
@@ -639,7 +728,8 @@ ok(anc.s>=anc.b+6&&anc.s<=anc.b+40,'un onglet amène sa rubrique juste sous la b
 // 23. Rubrique par rubrique, détails ouverts : rien ne déborde, cibles de 40 px au doigt, la palette, le style Apple.
 for(const id of RUBS){
   await p.evaluate(id=>{window.__ouvrir(id);document.querySelectorAll('#st2-'+id+' [data-det][aria-expanded="false"]').forEach(b=>b.click());window.scrollTo(0,0)},id);await p.waitForTimeout(300);
-  const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-nav,.a2-rail,[data-st2-rail],.st2-s-fond,.st2-s-mot,.st2-pl-dec')})
+  // (le texte lu par un lecteur d'écran seulement, .st2-sr, est découpé à 1 px : il ne déborde pas)
+  const deb=await p.evaluate(()=>[...document.querySelectorAll('#st2 *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.left<-1)&&!e.closest('.st2-nav,.a2-rail,[data-st2-rail],.st2-s-fond,.st2-s-mot,.st2-pl-dec,.st2-sr')})
     .map(e=>(e.className&&e.className.baseVal!==undefined?e.className.baseVal:e.className)+' '+Math.round(e.getBoundingClientRect().right)).slice(0,8));
   ok(!deb.length,id+' : rien ne déborde à '+W+' px'+(deb.length?' : '+deb.join(' ; '):''));
   if(W<=860){

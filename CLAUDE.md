@@ -2475,16 +2475,16 @@ suit la lecture.
   bloc : `st2BlocMaj`) ; la page vient à la rubrique sous la barre (`st2DocY` : la place d'un élément sans ses décalages
   d'entrée). Au téléphone : les cinq noms sans icône, le rail défile, l'onglet choisi au milieu.
 - **L'essentiel** (`#st2-verdict.st2-salle`, le pupitre) : le net qui compte, son écart à la jumelle, « Tu progresses / recules /
-  tiens ton niveau » et ce qui a le plus bougé, la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
+  tiens ton niveau » (ce qui a le plus bougé : dans sa bulle), la couverture, la courbe du cumul (jumelle en fantôme, viseur) et le code-barres
   des journées ; dessous **quatre chiffres clés** (`st2KsHTML`, par trade dès qu'il y a des relevés, sinon par journée) :
   **l'espérance**, **le profit factor** (« Pour 1 $ perdu, tu gagnes $X »), **les trades gagnants face à l'équilibre** que demande
   ton ratio gain / perte (dans l'anneau d'Activité), **le plus gros recul** et le temps pour le rattraper (`st2Recul`) — chacun
-  avec sa phrase et son écart à la jumelle ; sous le seuil d'échantillon, la phrase dit « à confirmer », sans couleur. Au
-  téléphone : le net et sa phrase, les quatre chiffres, puis la courbe.
-- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** (le geste qui vise la fuite n°1, sa règle,
-  d'où il vient ; « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles` — la seule action
+  avec son écart à la jumelle, sa phrase dans sa bulle ; sous le seuil d'échantillon, la phrase reste en vue et dit « à
+  confirmer », sans couleur. Au téléphone : le net et son verdict, les quatre chiffres, puis la courbe.
+- **Le mot du coach** (`#st2-faire`, `st2FaireHTML`) : **À faire à ta prochaine séance** (le geste qui vise la fuite n°1, ce
+  qu'elle coûte, sa règle — d'où il vient : dans la bulle du chiffre ; « Ajouter à ma Discipline » → `st2Regle` → `jdConfirmer`, la règle rejoint `risk.regles` — la seule action
   dorée ; « Toutes tes erreurs ») et **À garder** (la force n°1). `st2CoachMaj` les redessine après un ajout.
-- **Une rubrique** (`st2Rub`) : « Rubrique N sur 5 », la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
+- **Une rubrique** (`st2Rub`) : « Rubrique N sur 5 » (pour un lecteur d'écran), la question en titre, **la réponse en une phrase** (`p.st2-rep`), des **blocs**
   (`st2BlocHTML`, `article.st2-bloc`) qui **commencent par leur conclusion** (`p.st2-lec`), avec leur échantillon (« N trades · à
   confirmer » sous 30 trades, 20 journées ou séances : `st2EchHTML`, `ST2_SEUIL` ; une ligne sous son seuil reste grise, « trop
   peu »), leur graphique, et **le détail qui se déplie** (`st2DetHTML`, `aria-expanded`, gardé dans `ST2.det`) ; au pied, la
@@ -2516,6 +2516,31 @@ suit la lecture.
   échantillon minimal (`seuil`), « solide » à 30 cas ; dont la taille qui grossit après une perte, les trades hors de tes horaires,
   la perte max du jour frôlée. Le gros chiffre d'un constat dit la même chose que son titre (`fig`). Rien de prédit (ni Monte Carlo,
   ni chances de passer), aucun conseil d'achat ou de vente, pas d'entonnoir, plus de section « Ton profil ».
+**La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 16 octobre 2026, après l'équation et la Discipline :
+« maintenant tu vas faire la même chose pour statistiques ») : en vue, les chiffres, les états, les graphiques, une conclusion
+courte par bloc et les actions ; ce qui explique ou redit passe dans une **bulle** (`st2Tip` → `data-st` : au survol, au toucher —
+au-dessus de l'élément, 3,2 s — et au clavier : l'élément est focusable, `.st2-tt-t`) et reste lu par un lecteur d'écran
+(`.st2-sr`). La couverture de la barre (« 21 journées · 208 trades · heures de Paris ») dans la bulle « À jour » ; la phrase du
+verdict dans la bulle du verdict ; la lecture de chaque chiffre clé dans sa bulle, sous son titre (`st2Cel(…, cache)`,
+`.st2-tt-l`) ; dans « À faire », **le chiffre de la fuite** (`st2CtFig(f, [d'où il vient])` : « −$1,042 au-delà du 1er trade »)
+remplace la phrase « Elle vise ta fuite n°1 … », passée dans sa bulle ; dans « À garder », ce que mesure le chiffre et sa preuve
+dans la bulle du chiffre ; « N autres sont classées ci-dessous » pour un lecteur d'écran. **Les blocs** (`st2BlocHTML` : `o.lecX` =
+ce qui explique — comment c'est compté, comment le lire, ce qui a bougé —, dans la bulle du titre du bloc et lu par un lecteur
+d'écran ; `o.lecSr` = ce qui redit les chiffres posés juste dessous, pour un lecteur d'écran seulement) : la courbe en barres
+(« Chaque barre est … »), le recul (« −$1,612 · Pas encore rattrapé : il reste … » ; d'où à où et la descente dans la bulle), la
+régularité (ce que pèsent les plus grosses journées : en tête de son détail), le rapport de la semaine (la semaine en vue ;
+« quelle que soit la période » dans la bulle), l'équation de ton edge (« Il te manque 11 points pour être à l'équilibre (61 %) » ;
+le raisonnement et le levier qui a bougé dans la bulle), long ou short, l'horloge (la règle d'arrêt), tes horaires, les jours de
+la semaine (sous chaque barre, le jour et son net ; la part de vertes dans la bulle de la colonne), les annonces (le compte cramé
+dans la bulle de la colonne), le classement des erreurs (son mode d'emploi dans la bulle du titre, **la preuve de chaque erreur
+dans la bulle de son titre** ; le geste « À faire », le chiffre, les badges et les actions restent), le sur-trading (la moyenne
+de trades par séance), la revanche (sa définition), les durées, la perte max du jour, la Discipline (la date du relevé), la note,
+la constance, les tailles, les prop firms (« aucune dépense ni payout »). **Les listes divergentes** (`st2DvHTML`) : le libellé, la
+barre et la valeur ; l'échantillon de chaque ligne (« 6 séances · 17 % vertes ») dans sa bulle, « trop peu » en vue. Les états
+vides (`st2VideRub`, `st2SansTradesHTML`, la page vierge) gardent leurs explications. Texte en vue à 1 440 px (essentiel et coach
+compris) : Résultat 2 970 → 2 066 caractères, Edge 2 699 → 1 809, Horaires 2 763 → 1 890, Erreurs 5 984 → 3 898, Comptes
+2 482 → 1 698. Ne pas remettre ces phrases en vue. Test : `stats2.mjs` (« la forme simplifiée », « rien n'est perdu », « restent
+en vue », la bulle d'un titre au clavier et au toucher, ligne `MESURE`).
 **Au style d'Apple** (13 octobre 2026, règles communes du chantier iOS 26 / macOS 26 ; il remplace la « salle de contrôle »
 d'avant) : le pupitre `#st2-verdict.st2-salle` a le verre du site et **le mot géant de la période** (`.st2-s-mot`, le seul de la
 page), plus de sol, de halo, de faisceau ni de point « en direct » ; l'écart face à la jumelle en capsule grise ; la courbe du
@@ -3055,7 +3080,7 @@ node bilan.mjs            # bilan pour le comptable : périodes, €, sections, 
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
-node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
+node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)

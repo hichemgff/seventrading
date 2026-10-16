@@ -38,6 +38,12 @@
 #st2 :focus-visible{outline:2px solid rgba(255,255,255,.6);outline-offset:2px}
 #st2 .st2-s{scroll-margin-top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 140px);min-width:0}
 #st2 .st2-sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* La forme simplifiée (choix de l'utilisateur, après l'équation et la Discipline) : ce qui explique passe dans une bulle
+   (data-st) posée sur ce qu'il explique — un titre de bloc, le verdict du pupitre, un chiffre, le titre d'une erreur. */
+#st2 .st2-tt-t{cursor:help}
+#st2 .st2-tt-t:focus-visible{outline-offset:3px;border-radius:6px}
+#st2-tt .st2-tt-l{margin:1px 0 5px;color:rgba(245,245,247,.95)}
+#st2-tt b.st2-eq{color:#FF9F43}
 /* les tons : t-pos (vert), t-neg (rouge), t-nul (orange, le zéro) — --t pour le texte, --te pour les éléments */
 #st2 .t-pos,#st2.t-pos .st2-nav{--t:48,209,88;--te:48,209,88;--tl:var(--st2-vl);--tp:var(--st2-vp)}
 #st2 .t-neg,#st2.t-neg .st2-nav{--t:255,69,58;--te:255,69,58;--tl:var(--st2-rl);--tp:var(--st2-rp)}
@@ -300,7 +306,10 @@ html.v2 #st2 .st2-nav button.on :is(span,em,i,small){color:inherit!important;bac
 #st2 :is(.st2-ct-b,.st2-err-b) .a2-lien{height:32px;padding:0 14px;gap:6px;font-size:13px;color:#fff}
 #st2 :is(.st2-ct-b,.st2-err-b) .a2-lien svg{width:13px;height:13px;flex:0 0 auto}
 #st2 .st2-ct-f{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-#st2 .st2-ct-f b{font-size:16.5px;font-weight:650;line-height:1.4;color:#fff}
+#st2 .st2-ct-f>b{font-size:16.5px;font-weight:650;line-height:1.4;color:#fff}
+/* le chiffre de la fuite sous le geste (la forme simplifiée : il remplace la phrase « Elle vise ta fuite n°1 … »,
+   passée dans sa bulle) */
+#st2 .st2-ct-f>.st2-ct-m{margin:-2px 0 0}
 #st2 .st2-ct-f>span:not(.st2-ct-r){font-size:12px;color:var(--st2-mu)}
 /* la règle proposée : une pastille grise d'Apple, son symbole en gris clair */
 #st2 .st2-ct-r{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 11px;border-radius:12px;font-size:12px;line-height:1.35;color:var(--st2-tx);
