@@ -58,7 +58,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
 - **Libellés en français** (le jargon des traders reste : drawdown, payout, buffer, profit factor…) : plus de « Accounts
   Tracking » (la page des comptes s'appelle « Mes comptes »), « EQUITY DETAILS », « Win Rate », « FUNDED PAYOUT » ; une
   phase s'écrit Challenge / Financé / Live (`estLive`). La palette (⌘K) et l'aide (?) nomment les vues **comme le menu**
-  (« Comptabilité », « Mois par mois »).
+  (« Comptabilité », « Comptabilité, mois par mois »).
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
   quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites
@@ -104,7 +104,8 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   **Le menu est rangé par titres** (choix de l'utilisateur, sans titres repliables ni pastilles en plus) : Tableau de bord ;
   **Mes comptes** (Challenges, Financés, Live) ; **Ma journée** (Équation du risque — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
-  Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » —, Mois par mois,
+  Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » ; « Mois par mois »,
+  `compta-mensuel`, n'a plus d'entrée de menu : c'est une vue de la page, choix de l'utilisateur, 16 octobre 2026 —,
   Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; **Apprendre** (Dictionnaire, `data-view="dico"`) ; puis Communauté seule, et Admin comme avant (plus d'entrée
   Before 30 : un ancien lien `switchView('before30')` ramène à l'accueil). Icônes du
   nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
@@ -1023,10 +1024,26 @@ plus tard se rappelle une fois, discrètement (`tuRappel`, appelé par `enterApp
 
 ### La comptabilité (`outils/compta/compta.js` et `compta.css`)
 
-Les vues `compta-global` (« Vue globale ») et `compta-mensuel` (« Mois par mois »)
+Les vues `compta-global` (« Vue d'ensemble ») et `compta-mensuel` (« Mois par mois »)
 n'ont plus qu'un hôte (`#cp-g`, `#cp-m`) dessiné par `cptaVue(kind)` (appelé par
-`renderGlobal` / `renderMonthly`) : en-tête (période Tout / 12 mois / années, ou
-‹ mois › et « Ce mois-ci », boutons + Dépense / + Payout), rail des mois (une
+`renderGlobal` / `renderMonthly`). **Réorganisée** (retour d'un client rapporté par l'utilisateur, 16 octobre 2026 : il ne
+comprenait pas comment rentrer ses dépenses d'avant ; et « enlève la section mois par mois… mettre une vue dans la
+comptabilité pour ça ») : **une seule page « Comptabilité »** (le menu n'a plus « Mois par mois » ; `switchView` allume
+« Comptabilité » pour les deux vues, `navVue` ; la palette et l'aide disent « Comptabilité, mois par mois ») ; sous le titre,
+**la barre** `.cp-barre` : **la vue** en sélecteur segmenté d'Apple (`.cp-vue`, `role=radiogroup` : Vue d'ensemble · Mois par
+mois, `cpVue`, ← → / Début / Fin et le focus qui suit, `cpVueTouche`) puis la période (Tout / 12 mois / années) ou le mois
+(‹ « Octobre 2026 » `.cp-mois-l` › et « Ce mois-ci ») ; **« Ajoute tes dépenses passées »** (`cpPasseHTML`, vue d'ensemble
+seulement, avant le bilan) : la zone de dépôt « Dépose une capture de ton historique de commandes » (`label.cp-depot`,
+`cpPasseFichiers` → le centre d'ajout sur Factures, chaque achat devient une ligne), puis trois tuiles — « Depuis tes comptes
+Minotor » (le nombre de comptes sans ligne d'achat, `cpaComptesSansAchat`), « Colle un tableau », « Une par une » ; entier sur
+une comptabilité vide (avec « comment faire » en trois temps), en plus court tant que des comptes n'ont pas leur ligne
+d'achat ou qu'il y a moins de cinq dépenses, × le range (`cpPasseMasquer`, `CP.passeN` gardé dans `jd-cpta` : il revient
+quand un compte de plus manque) — il remplace le bandeau « N comptes sans ligne d'achat » et la bienvenue d'autrefois ;
+puis, dans cet ordre, le bilan, **le journal**, les prop firms et le graphique (« Mois après mois », « Jour par jour »). **Le
+journal vide** dit quoi faire (`.cp-j-vide` : « Aucune dépense sur cette période », « + Dépense » et « Importer une capture » ;
+« Aucun payout… » ; une recherche sans résultat : « Effacer la recherche » `cpEffacerQ`, « Retirer le filtre ») — le tableau
+reste dans la page, caché, avec ses en-têtes (au téléphone, le message centré sur ses colonnes se coupait). En-tête : boutons
+Bilan, Importer, + Dépense / + Payout ; rail des mois (une
 colonne par mois, payouts en haut, dépenses en bas, clic = mois), **bilan net**
 (net, « pour 1 $ investi », barres encaissé / dépensé, état de rentabilité, petite
 courbe du net cumulé, écart avec le mois d'avant), quatre tuiles (payouts reçus,
@@ -1094,10 +1111,19 @@ lignes d'un fichier gardent l'ordre de la capture (« · 3/8 »), ne sont jamais
 fichier ne rejoint le coffre-fort qu'une fois ; la liste des fichiers lus dit « 8 achats lus · $1,185 · 2 écartées (1 échoué, 1
 remboursé) », et quand la firme ne se lit pas (son logo) demande « Ces 3 lignes viennent de quelle prop firm ? » avec les logos
 (`cpaFirmeLecture` : un clic pour toutes) ; réimportée, une capture arrive décochée (« déjà enregistrée »). Test : `cpahisto.mjs`
-(captures fabriquées par `node factices/fabrique.mjs` : historique sombre, factures claires, relevé de banque, téléphone)), **Coller un tableau**
-(Excel, Sheets, Notion, CSV ; colonnes reconnues par l'en-tête ou le contenu) et
+(captures fabriquées par `node factices/fabrique.mjs` : historique sombre, factures claires, relevé de banque, téléphone)) ;
+une page copiée telle quelle, chaque champ sur sa ligne (un tableau fait de blocs, une carte d'appli), se lit aussi fiche par
+fiche (étape 3 de `cpaHistorique` : une fiche commence à une date seule, ou au n° de commande juste avant, et prend son
+premier montant qui n'est pas un total), **Coller un tableau** (`cpaTableau` : Excel, Sheets, Notion, CSV, Markdown ; chaque
+en-tête à une seule clé, la première qui va — `CPA_TAB_COLS` : « Date paid » est une date, « Nombre » une quantité,
+« Sous-total » ou « TVA » jamais le prix —, sinon le contenu ; la colonne **Statut** écarte ce qui n'a pas été payé, la colonne
+**Produit** donne le libellé, la taille et le type, un **n° de commande** va au commentaire ; un montant en euros au taux de
+Minotor `cpaTaux`, un débit en positif ; l'ordre jour / mois lu dans la colonne (un « 13 » en second = mois / jour) ou la
+langue des en-têtes ; la prop firm qui manque se lit dans la ligne, sinon se choisit d'un clic pour toutes, dans l'onglet
+même (`cpaLusHTML`, les lectures marquées `tab`) ; un texte sans colonnes — moins de trois cellules par virgule, des lignes
+inégales — n'est pas un tableau : il passe par la lecture d'un historique, `{texte:true}`) et
 **Depuis mes comptes** (`cpaComptesSansAchat` : comptes sans ligne d'achat, au prix du
-comparateur ; aussi proposé par un bandeau doré sur la page). Un achat ×N donne N lignes
+comparateur ; aussi la tuile « Depuis tes comptes Minotor » du panneau des dépenses passées). Un achat ×N donne N lignes
 reliées par `lot` ; le journal montre un lot (ou des achats identiques : `cpGroupeCle`)
 en une ligne « ×N » repliée (`cpLotEntete`, `cpLotBasculer`), avec un prix commun
 (`cpLotPrix`) et la suppression du lot. Glisser des fichiers sur la page ouvre l'onglet
@@ -3106,9 +3132,9 @@ node jours.mjs 1440 900   # les jours et la constance des prop firms (et les jou
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
-node compta.mjs           # comptabilité : bilan, prop firms, journal, mois par mois (et 390 844)
+node compta.mjs           # comptabilité : bilan, prop firms, journal (ordre bilan → journal → firmes → graphe), la vue Vue d'ensemble · Mois par mois dans la page (plus d'entrée de menu, le menu reste sur « Comptabilité », au clavier), « Ajoute tes dépenses passées » (court, × qui le range pour de bon ; entier sur une compta vide ; une capture déposée dessus ouvre le centre d'ajout et lit chaque achat), le journal vide qui dit quoi faire (+ Dépense, payouts, recherche sans résultat) (et 390 844)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
-node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne par achat (historique de commandes sombre : 8 achats sur 10 lignes, l'échouée et la remboursée écartées et dites ; factures claires ; relevé de banque : les seuls débits des prop firms, convertis en dollars ; capture de téléphone en cartes), les montants (ni l'année, ni un n° de commande, ni une taille), l'ordre de la capture, deux achats le même jour restent deux, la firme qui ne se lit pas choisie d'un clic, une dépense par achat et un fichier au coffre, la capture réimportée décochée, un historique de payouts, une facture seule inchangée (et 390 844)
+node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne par achat (historique de commandes sombre : 8 achats sur 10 lignes, l'échouée et la remboursée écartées et dites ; factures claires ; relevé de banque : les seuls débits des prop firms, convertis en dollars ; capture de téléphone en cartes), les montants (ni l'année, ni un n° de commande, ni une taille), l'ordre de la capture, deux achats le même jour restent deux, la firme qui ne se lit pas choisie d'un clic, une dépense par achat et un fichier au coffre, la capture réimportée décochée, un historique de payouts, une facture seule inchangée ; les tableaux collés (statut payé / remboursé, produit en libellé, euros convertis, CSV américain à « Paid at » et « Order ID », la prop firm choisie d'un clic dans l'onglet, Markdown, relevé de banque, « Nombre » = quantité, sans en-tête) et une page copiée sans colonnes, fiche par fiche, dépenses ou payouts (et 390 844)
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV

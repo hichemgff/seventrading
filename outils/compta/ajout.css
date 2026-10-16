@@ -220,28 +220,7 @@ html.v2 #cpa#cpa .cpa-rond:active{transform:scale(.92)}
   transition:opacity .25s,transform .35s cubic-bezier(.34,1.36,.64,1)}
 #cpa-toast.on{opacity:1;transform:translate(-50%,0)}
 
-/* ─── La page : avis, bienvenue, lots du journal ─── */
-.cp-avis{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:0 0 18px;padding:12px 16px;border-radius:18px;
-  font-size:13.5px;color:rgba(235,235,245,.72);background-color:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085));
-  transition:background-color .2s}
-.cp-avis:hover{background-color:rgba(255,255,255,.05)}
-html.v2 :is(#cp-g,#cp-m) .cp-avis{background-color:var(--lg-teinte,rgba(20,20,22,.6))!important;border-color:var(--lg-filet,rgba(255,255,255,.085))!important}
-html.v2 :is(#cp-g,#cp-m) .cp-avis b{color:#fff!important}
-.cp-avis>span:nth-child(2){flex:1}
-.cp-avis em{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-weight:600;color:rgba(235,235,245,.6)}
-.cp-avis em>svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-html.v2 :is(#cp-g,#cp-m) .cp-avis-i{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:0 0 auto;
-  color:#fff!important;background:#3A3A3C!important;box-shadow:none!important;border-color:transparent!important}
-.cp-avis-i>svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
-.cp-bienvenue{border-radius:22px;padding:18px 22px;margin:0 0 18px;display:grid;gap:4px;font-size:13.5px;color:rgba(235,235,245,.6);
-  background-color:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile);border:1px solid var(--lg-filet,rgba(255,255,255,.085))}
-.cp-bienvenue>b{color:#fff;font-size:17px}
-.cp-bv{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
-.cp-bv-c{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:6px;padding:14px;border-radius:16px;background:rgba(118,118,128,.12);border:0;transition:background .2s}
-.cp-bv-c:hover{background:rgba(118,118,128,.2)}
-html.v2 :is(#cp-g,#cp-m) .cp-bv-c .cp-tu-i{color:#fff!important;background:#3A3A3C!important;box-shadow:none!important}
-.cp-bv-c b{font-size:14px!important;color:#fff!important}
-.cp-bv-c>span:last-child{font-size:12.5px;color:rgba(235,235,245,.6)}
+/* ─── La page : les lots du journal ─── */
 .cp-tbl tr.cp-cache{display:none}
 .cp-tbl tr.cp-lot-h td{padding:8px 14px!important;background:rgba(118,118,128,.07)}
 .cp-tbl tr.cp-lot-h.ouvert td{background:rgba(118,118,128,.12)}

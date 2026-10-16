@@ -1031,7 +1031,7 @@ var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges
   fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Équation du risque','function'],trading:['Mode Trading','desktopcomputer'],
   risk:['Discipline','checkmark_shield'],riskday:['Discipline (un jour)','checkmark_shield'],stats:['Statistiques','chart_bar'],calendar:['Calendrier','calendar'],
   goals:['Objectifs','flag'],empire:['Empire','building_columns'],monde:['L’empire en 3D','globe'],'compta-global':['Comptabilité','money_dollar_circle'],
-  'compta-mensuel':['Mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],
+  'compta-mensuel':['Comptabilité, mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],
   dico:['Dictionnaire','book'],commu:['Communauté','person_2'],macro:['Macroéconomie','globe'],profil:['Mon profil','person_crop_circle'],seance:['Saisir ma séance','square_pencil'],
   ajout:['Centre d’ajout (comptabilité)','plus_circle'],bilan:['Bilan pour le comptable','doc_on_doc'],visite:['Visite guidée','compass'],certificat:['Certificats','rosette']};
 var ADM_APP={ordi:'Ordinateur',tel:'Téléphone',tab:'Tablette'};

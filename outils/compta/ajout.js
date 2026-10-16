@@ -111,6 +111,9 @@ function cpaRendre(){
         +cpaIco(t[2])+'<span>'+t[1]+'</span>'+(t[0]==='comptes'&&sans?'<em>'+sans+'</em>':'')+'</button>'}).join('')+'</nav>'
     +'<div class="cpa-corps"><section class="cpa-g" data-slot="g"></section><aside class="cpa-lot" data-slot="lot"></aside></div></div>';
   cpaGauche(); cpaLot();
+  // Au téléphone, les onglets défilent : celui qui est ouvert vient en vue (sinon « Coller un tableau » restait coupé au bord).
+  var nav=ov.querySelector('.cpa-tabs'), on=nav&&nav.querySelector('.on');
+  if(on&&nav.scrollWidth>nav.clientWidth+1){var rn=nav.getBoundingClientRect(), ro=on.getBoundingClientRect();nav.scrollLeft+=(ro.left-rn.left)-(nav.clientWidth-ro.width)/2}
 }
 function cpaOnglet(o){CPA.ong=o;cpaRendre()}
 function cpaMode(m){CPA.mode=m;CPA.coller.kind=m;if(m==='pay'&&CPA.ong==='comptes')CPA.ong='rapide';cpaRendre()}
@@ -593,14 +596,11 @@ function cpaFacturesHTML(){
     +'<label class="cpa-champ"><span>Colle le texte d\'un mail de confirmation ou d\'une facture</span>'
       +'<textarea id="cpa-mail" rows="5" placeholder="'+(CPA.mode==='pay'?'Your payout of $1,000.00 from Apex Trader Funding has been sent… Oct 3, 2026':'Receipt from Topstep… Amount paid $49.00… Date paid Oct 3, 2026')+'"></textarea></label>'
     +'<div class="cpa-act"><button type="button" class="cp-btn" onclick="cpaLireMail()">'+cpaIco('doc')+'Lire le texte</button></div>'
-    +(CPA.lus.length?'<ul class="cpa-lus">'+CPA.lus.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
-      +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmes().map(function(x){
-        return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
-      +'</li>'}).join('')+'</ul>':'')
+    +cpaLusHTML(CPA.lus.filter(function(l){return !l.tab}))
     +'<p class="cpa-aide">La lecture se fait dans ton navigateur : tes factures ne quittent pas ton appareil. Vérifie chaque ligne du lot avant d\'enregistrer — les factures lues sont aussi rangées dans le coffre-fort.</p>'
     +'</div>';
 }
-function cpaLu(nom,etat,txt,o){CPA.lus.unshift(Object.assign({nom:nom,etat:etat,txt:txt},o||{}));if(CPA.ong==='factures')cpaGauche()}
+function cpaLu(nom,etat,txt,o){CPA.lus.unshift(Object.assign({nom:nom,etat:etat,txt:txt},o||{}));if(CPA.ong==='factures'||CPA.ong==='coller')cpaGauche()}
 function cpaLireMail(){
   var t=document.getElementById('cpa-mail');
   var v=t?t.value:'';
@@ -635,20 +635,21 @@ function cpaPousserLecture(r,nom,fichier,err,o){
     pu:r.montant?(r.montant/(r.qte||1)):0,type:r.type||'achat',compte:'',note:r.devise==='EUR'?'payé '+r.brutDevise:'',ref:r.ref||'',source:o.source||nom,fichier:fichier||null,
     lect:o.lect||'',multi:!!o.lect,manque:err||(manque.length?'À compléter : '+manque.join(', '):'')});
   if(manque.length===3&&!err)g.garde=false;
-  if(!o.silence)cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'),{lect:g.id,sansF:r.firme?0:1});
+  if(!o.silence)cpaLu(nom,err||manque.length?'ko':'ok',err||(r.montant?(r.firme||'Firme ?')+' · '+cpM(r.montant)+(r.date?' · '+r.date.split('-').reverse().join('/'):''):'Rien trouvé : complète la ligne dans le lot'),{lect:g.id,sansF:r.firme?0:1,tab:!!o.tab});
   return g;
 }
 /* Ce qu'un fichier a donné : une facture (une ligne), ou un historique (une ligne par achat, dans l'ordre du document :
    la première en haut du lot ; le fichier ne rejoint le coffre-fort qu'une fois). */
-function cpaPousserTout(R,nom,fichier){
-  if(!R.historique){cpaPousserLecture(R[0]||{},nom,fichier);return}
+function cpaPousserTout(R,nom,fichier,o){
+  o=o||{};
+  if(!R.historique){cpaPousserLecture(R[0]||{},nom,fichier,null,{tab:o.tab});return}
   var lect=uid(), n=R.length, sansF=0, tot=0, ec=R.ecartees||[];
   for(var i=n-1;i>=0;i--){var g=cpaPousserLecture(R[i],nom,i===0?fichier:null,null,{lect:lect,source:nom+' · '+(i+1)+'/'+n,silence:true});if(!g.firme)sansF++;tot+=g.pu*g.qte}
   var mots={};ec.forEach(function(e){mots[e.pourquoi]=(mots[e.pourquoi]||0)+1});
   var ecTxt=Object.keys(mots).map(function(k){return mots[k]+' '+k+(mots[k]>1&&!/^(pas|un )/.test(k)?'s':'')}).join(', ');
   var quoi=CPA.mode==='pay'?['payout lu','payouts lus']:['achat lu','achats lus'];
   cpaLu(nom,n&&!sansF?'ok':'ko',(n?n+' '+(n>1?quoi[1]:quoi[0])+' · '+cpM(tot):'Aucun '+(CPA.mode==='pay'?'payout':'achat de prop firm')+' trouvé')
-    +(ec.length?' · '+ec.length+' écartée'+(ec.length>1?'s':'')+' ('+ecTxt+')':'')+(sansF?' · choisis la prop firm':''),{lect:lect,sansF:sansF,n:n});
+    +(ec.length?' · '+ec.length+' écartée'+(ec.length>1?'s':'')+' ('+ecTxt+')':'')+(sansF?' · choisis la prop firm':''),{lect:lect,sansF:sansF,n:n,tab:!!o.tab});
   if(n>1)cpaToast(n+' '+(n>1?quoi[1]:quoi[0])+' dans '+nom);
 }
 /* Les lignes d'un fichier sans prop firm (son logo ne se lit pas) : un clic la donne à toutes. */
@@ -885,6 +886,22 @@ function cpaHistorique(texte,mode){
   var dateSeule=function(j){var y=L[j];return !!y&&!pris[j]&&y.d.length>0&&!mt(y).length};
   var nAp=seuls.filter(function(k){return dateSeule(k+1)}).length, nAv=seuls.filter(function(k){return dateSeule(k-1)}).length, dec=nAp>=nAv?1:-1;
   if(Math.max(nAp,nAv)>=2)seuls.forEach(function(k){var j=k+dec;if(!pris[k]&&dateSeule(j)){pris[k]=pris[j]=1;recs.push({k:Math.min(k,j),lignes:[Math.min(k,j),Math.max(k,j)],kd:j,km:k})}});
+  // 3. une fiche par achat, chaque champ sur sa ligne (une page copiée telle quelle, dont le tableau est fait de blocs ; une
+  //    carte d'appli) : la date, le produit, le montant, le statut. Une fiche commence à une date seule (ou au n° de commande
+  //    juste avant) et va jusqu'à la suivante ; son montant est le premier qui n'est pas un total.
+  if(recs.length<2){
+    var num=function(j){var y=L[j];return !!y&&!y.d.length&&!mt(y).length&&/#\s?\d|\b(order|commande|invoice|facture)\b/.test(y.T)};
+    var deb=[];L.forEach(function(x,k){if(x.d.length&&!mt(x).length)deb.push(k)});
+    var blocs=[];
+    deb.forEach(function(k,i){
+      var a=num(k-1)&&(i===0||deb[i-1]<k-1)?k-1:k, b=i+1<deb.length?(num(deb[i+1]-1)&&deb[i+1]-1>k?deb[i+1]-1:deb[i+1]):L.length;
+      var km=-1;for(var j=k+1;j<b;j++){if(mt(L[j]).length&&!somm(L[j])){km=j;break}}
+      if(km<0)return;
+      var lg=[];for(var z=a;z<b;z++)lg.push(z);
+      blocs.push({k:a,lignes:lg,kd:k,km:km});
+    });
+    if(blocs.length>=2)recs=blocs;
+  }
   if(recs.length<2)return null;
   recs.sort(function(a,b){return a.k-b.k});
   var doc=cpaFirmeTexte(t), out=[], ecartees=[], firmes={};
@@ -927,66 +944,156 @@ function cpaAnalyserTout(texte,mode){
 
 /* ─── Coller un tableau ─── */
 function cpaCollerHTML(){
-  var k=CPA.coller.kind;
+  var k=CPA.coller.kind, lus=CPA.lus.filter(function(l){return l.tab});
   return '<div class="cpa-coller">'
     +'<div class="cpa-seg"><button type="button" class="'+(k==='dep'?'on':'')+'" onclick="CPA.coller.kind=\'dep\';cpaGauche()">Ce sont des dépenses</button><button type="button" class="'+(k==='pay'?'on':'')+'" onclick="CPA.coller.kind=\'pay\';cpaGauche()">Ce sont des payouts</button></div>'
-    +'<label class="cpa-champ"><span>Colle les lignes copiées d\'Excel, Google Sheets, Notion… (une ligne = '+(k==='pay'?'un payout':'un achat')+')</span>'
-    +'<textarea id="cpa-tab" rows="10" spellcheck="false" placeholder="Date\tProp firm\tCompte\tPrix\n03/01/2026\tApex\t50K #1\t$35\n03/01/2026\tTopstep\t\t49"></textarea></label>'
+    +'<label class="cpa-champ"><span>Colle les lignes copiées d\'Excel, Google Sheets, Notion, ou ta page d’historique de commandes (une ligne = '+(k==='pay'?'un payout':'un achat')+')</span>'
+    +'<textarea id="cpa-tab" rows="10" spellcheck="false" placeholder="Date\tProp firm\tProduit\tPrix\tStatut\n03/01/2026\tApex\t50K Evaluation\t$35\tPayé\n03/01/2026\tTopstep\t50K Combine\t49\tPayé"></textarea></label>'
     +'<div class="cpa-act"><label class="cp-btn sm"><input type="file" accept=".csv,.tsv,.txt,text/csv" hidden onchange="cpaCsvFichier(this.files[0]);this.value=\'\'"/>'+cpaIco('up')+'Ouvrir un CSV</label>'
     +'<button type="button" class="cp-btn cp-or" onclick="cpaLireTableau()">'+cpaIco('grille')+'Lire le tableau</button></div>'
-    +'<p class="cpa-aide">Les colonnes sont reconnues toutes seules : date, prop firm, compte, prix ou montant, quantité, note. L\'export CSV du journal se relit tel quel.</p>'
+    +cpaLusHTML(lus)
+    +'<p class="cpa-aide">Les colonnes sont reconnues toutes seules : date, prop firm, produit, compte, prix ou montant, quantité, statut, note. Ce qui n’a pas été payé (échoué, annulé, remboursé) est écarté. Une page copiée telle quelle, sans colonnes, se lit comme un historique. L\'export CSV du journal se relit tel quel.</p>'
     +'</div>';
+}
+/* Ce qui a été lu (un fichier, un texte, un tableau) et, pour des lignes sans prop firm, son choix d'un clic. */
+function cpaLusHTML(L){
+  return L.length?'<ul class="cpa-lus">'+L.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
+    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmes().map(function(x){
+      return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
+    +'</li>'}).join('')+'</ul>':'';
 }
 function cpaCsvFichier(f){if(!f)return;f.text().then(function(t){var a=document.getElementById('cpa-tab');if(a)a.value=t;cpaLireTableau()})}
 function cpaLireTableau(){
-  var a=document.getElementById('cpa-tab'), txt=a?a.value:'';
-  var R=cpaTableau(txt,CPA.coller.kind);
-  if(!R.lignes.length){cpaToast('Aucune ligne reconnue');return}
-  R.lignes.slice().reverse().forEach(function(g){cpaPousser(g)});
+  var a=document.getElementById('cpa-tab'), txt=a?a.value:'', kind=CPA.coller.kind;
+  if(!String(txt).trim()){cpaToast('Colle d\'abord les lignes de ton tableau');return}
+  var R=cpaTableau(txt,kind);
+  if(R.texte){
+    // Pas de colonnes : la lecture d'un historique (ou d'une facture), comme une capture.
+    var m=CPA.mode;CPA.mode=kind;
+    try{cpaPousserTout(cpaAnalyserTout(txt,kind),'Texte collé',null,{tab:true})}finally{CPA.mode=m}
+    if(a)a.value='';cpaGauche();return;
+  }
+  if(!R.lignes.length&&!R.ecartees.length){cpaToast('Aucune ligne reconnue');return}
+  var lect=uid(), sansF=0, tot=0;
+  R.lignes.slice().reverse().forEach(function(g){g.lect=lect;g.multi=true;var x=cpaPousser(g);if(!x.firme)sansF++;tot+=x.pu*x.qte});
+  var n=R.lignes.length, mots={};R.ecartees.forEach(function(e){mots[e.pourquoi]=(mots[e.pourquoi]||0)+1});
+  var ec=Object.keys(mots).map(function(k){return mots[k]+' '+k+(mots[k]>1&&!/^(pas|un |en )/.test(k)?'s':'')}).join(', ');
+  var quoi=kind==='pay'?['payout lu','payouts lus']:['achat lu','achats lus'];
+  CPA.lus.unshift({nom:'Tableau collé',etat:n&&!sansF?'ok':'ko',tab:true,lect:lect,sansF:sansF,n:sansF,
+    txt:(n?n+' '+(n>1?quoi[1]:quoi[0])+' · '+cpM(tot):'Aucune ligne à ajouter')+(R.ecartees.length?' · '+R.ecartees.length+' écartée'+(R.ecartees.length>1?'s':'')+' ('+ec+')':'')
+      +(R.ignorees?' · '+cpPlur(R.ignorees,'ligne ignorée','lignes ignorées'):'')+(sansF?' · choisis la prop firm':'')});
   if(a)a.value='';
-  cpaToast(cpPlur(R.lignes.length,'ligne lue','lignes lues')+(R.ignorees?' · '+cpPlur(R.ignorees,'ignorée','ignorées'):''));
+  cpaGauche();
+  cpaToast(cpPlur(n,'ligne lue','lignes lues')+(R.ecartees.length?' · '+R.ecartees.length+' écartée'+(R.ecartees.length>1?'s':''):''));
 }
 function cpaCellules(l,sep){
+  if(sep==='|'){var c=l.trim().replace(/^\||\|$/g,'');return c.split('|')}
   if(sep!==',')return l.split(sep);
   var out=[],c='',q=false;
   for(var i=0;i<l.length;i++){var ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===','&&!q){out.push(c);c=''}else c+=ch}
   out.push(c);return out;
 }
+/* Un tableau collé (Excel, Google Sheets, Notion, un CSV, un tableau en Markdown) : une ligne par achat (retour d'un client,
+   16 octobre 2026 : il ne savait pas comment rentrer ses dépenses d'avant). Les colonnes se reconnaissent à leur en-tête —
+   chacune à une seule clé, la première qui va : « Date paid » est une date, pas un montant ; « Nombre » une quantité, pas un
+   compte ; « Sous-total » ou « TVA » ne sont jamais le prix —, sinon à leur contenu. Une colonne Statut écarte ce qui n'a pas
+   été payé (échoué, annulé, remboursé) ; une colonne Produit (« 50K Evaluation ») donne le libellé, la taille et le type ; un
+   montant en euros passe au taux de Minotor ; la prop firm qui manque se lit dans la ligne, sinon se choisit d'un clic pour
+   toutes. Un texte sans colonnes (une page copiée telle quelle) n'est pas un tableau : {texte:true} (cpaAnalyserTout). */
+var CPA_TAB_COLS=[
+  ['_',/sub-?total|sous-?total|^tax|\btva\b|\bvat\b|discount|remise|coupon|reduction/],
+  ['statut',/^(statut|status|etat|state)\b|statut du paiement|payment status/],
+  ['ref',/^(n°|no\.?|num(ero)?|#|id|ref(erence)?)$|(order|invoice|commande|facture|transaction)\s*(id|number|n°|no\.?|#|num(ero)?)|^ref\b|reference/],
+  ['date',/^date|\bdate\b|^jour|^le$|paid (at|on)|paye le|achete le|commande le|purchased|created/],
+  ['firme',/prop ?firm|^firm|firme|societe|broker|vendor|fournisseur|merchant|marchand|beneficiaire|payee/],
+  ['produit',/produit|product|^plan\b|item|article|offre|offer|evaluation|challenge|forfait|designation|description|libelle/],
+  ['taille',/taille|\bsize\b|capital|starting balance|balance initiale/],
+  ['compte',/compte|account|^nom( |$)|login|identifiant|username/],
+  ['brut',/demande|brut|requested|gross/],
+  ['prix',/prix|price|montant|amount|cout|cost|total|recu|\bnet\b|paid|paye|debit|charge|\$|€|usd|eur/],
+  ['qte',/qte|quantite|qty|quantity|nombre|^nb\b|units?$/],
+  ['note',/note|comment|remarque|memo|detail|description|libelle/],
+  ['type',/^type|categorie|category|nature/]
+];
+var CPA_STATUTS=/^(paid|payee?s?|paye|completed?|complete|succeeded|success|reussie?|validee?|approved|settled|failed|refunded|cancel+ed|annulee?|remboursee?|echouee?|declined|pending|en attente|void(ed)?|unpaid|impayee?)$/;
 function cpaTableau(txt,kind){
-  var L=String(txt||'').replace(/^﻿/,'').split(/\r?\n/).filter(function(l){return l.trim()});
-  if(!L.length)return {lignes:[],ignorees:0};
-  var sep=L[0].indexOf('\t')>=0?'\t':(L[0].split(';').length>L[0].split(',').length?';':',');
-  var rows=L.map(function(l){return cpaCellules(l,sep).map(function(c){return c.trim().replace(/^"|"$/g,'')})});
-  var H=rows[0].map(function(h){return cpaSansAccent(h).toLowerCase()});
+  var L=String(txt||'').replace(/^﻿/,'').split(/\r?\n/).filter(function(l){return l.trim()&&!/^[\s|:+-]+$/.test(l)});
+  var vide={lignes:[],ignorees:0,ecartees:[]};
+  if(!L.length)return vide;
+  var nb=function(l,c){return l.split(c).length-1};
+  var sep=L[0].indexOf('\t')>=0?'\t':/^\s*\|.*\|\s*$/.test(L[0])?'|':nb(L[0],';')>nb(L[0],',')?';':nb(L[0],',')?',':null;
+  var rows=sep?L.map(function(l){return cpaCellules(l,sep).map(function(c){return c.trim().replace(/^"|"$/g,'').trim()})}):[];
+  // Un tableau : au moins deux colonnes (trois pour une virgule, qui est aussi celle des dates et des montants en anglais),
+  // et le même nombre de cellules sur la plupart des lignes. Sinon, c'est un texte.
+  if(sep){
+    var n0=rows[0].length, memes=rows.filter(function(r){return r.length===n0}).length;
+    if(n0<(sep===','?3:2)||memes<Math.max(1,Math.ceil(rows.length*0.7)))sep=null;
+  }
+  if(!sep)return {texte:true,lignes:[],ignorees:0,ecartees:[]};
+  var a0=function(c){return cpaDates(c).length||cpaMontantsSignes(c).length};
+  var H=rows[0].map(function(h){return cpaSansAccent(h).toLowerCase().trim()});
   var col={}, entete=false;
-  var regles=[['date',/^date|jour/],['firme',/prop|firm|firme|societe|broker/],['compte',/compte|account|nom/],
-    ['brut',/demande|brut|requested|gross/],['prix',/prix|price|montant|amount|cout|cost|total|recu|net|paid|\$/],['qte',/qte|quantite|qty|quantity|nombre/],['note',/note|comment|description|libelle|detail/],['type',/^type|categorie/]];
-  H.forEach(function(h,i){regles.forEach(function(r){if(col[r[0]]==null&&r[1].test(h)){col[r[0]]=i;entete=true}})});
+  if(!rows[0].some(a0)){
+    H.forEach(function(h,i){
+      if(!h)return;
+      for(var j=0;j<CPA_TAB_COLS.length;j++){var r=CPA_TAB_COLS[j];
+        if(r[1].test(h)){if(r[0]==='_')break;if(col[r[0]]==null){col[r[0]]=i;entete=true;break}}}
+    });
+  }
   if(!entete){
-    // Sans en-tête : on devine chaque colonne à son contenu.
-    var ex=rows[0];
+    // Sans en-tête : chaque colonne se devine à son contenu (la première ligne qui en a le plus).
+    var ex=rows.slice(0,6).sort(function(x,y){return y.filter(Boolean).length-x.filter(Boolean).length})[0];
     ex.forEach(function(c,i){
+      var C=cpaSansAccent(c).toLowerCase();
       if(col.date==null&&cpaDates(c).length)col.date=i;
-      else if(col.prix==null&&/\d/.test(c)&&(cpaMontants(c).length||/^-?\d+([.,]\d{1,2})?$/.test(c.replace(/\s/g,''))))col.prix=i;
+      else if(col.statut==null&&CPA_STATUTS.test(C))col.statut=i;
+      else if(col.prix==null&&/\d/.test(c)&&(cpaMontantsSignes(c).length||/^-?\d+([.,]\d{1,2})?$/.test(c.replace(/\s/g,''))))col.prix=i;
       else if(col.firme==null&&cpaFirmeDe(c))col.firme=i;
+      else if(col.produit==null&&/\b\d{2,3}\s?k\b|evaluation|challenge|combine|reset|activation|subscription|abonnement/.test(C))col.produit=i;
       else if(col.compte==null&&c)col.compte=i;
       else if(col.note==null&&c)col.note=i;
     });
   }
-  var corps=entete?rows.slice(1):rows, out=[], ign=0;
+  var corps=entete?rows.slice(1):rows, out=[], ign=0, ecartees=[];
+  // L'ordre des dates d'un tableau : jour / mois, sauf si la colonne le contredit (un « 13 » en second) ou que le tableau
+  // est en anglais.
+  var ang=false;
+  if(col.date!=null){
+    var cs=corps.map(function(r){return String(r[col.date]||'')}), m1=false, m2=false;
+    cs.forEach(function(c){var m=c.match(/\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/);if(m){if(+m[1]>12)m1=true;if(+m[2]>12)m2=true}});
+    var hT=H.join(' ');
+    ang=m2&&!m1?true:m1?false:(/\b(amount|price|paid|status|order|product|item|account|date paid)\b/.test(hT)&&!/\b(prix|montant|compte|firme|statut|produit|quantite|commande|paye)\b/.test(hT));
+  }
   corps.forEach(function(r){
     var v=function(k){return col[k]!=null?String(r[col[k]]||'').trim():''};
-    var d=cpaDates(v('date')), m=v('prix');
-    var px=cpaMontants(m).length?cpaMontants(m)[0]:{v:cpaNombre(m),dev:'USD'};
-    var montant=px.dev==='EUR'?px.v*(typeof B30_TAUX_DEFAUT!=='undefined'?B30_TAUX_DEFAUT:1.13345):px.v;
+    var tout=r.join(' '), T=cpaSansAccent(tout).toLowerCase();
+    if(!tout.trim())return;
+    var st=cpaSansAccent(v('statut')).toLowerCase();
+    var pp=CPA_PAS_PAYE.find(function(x){return x[0].test(st||T)});
+    if(pp){ecartees.push({t:tout,pourquoi:pp[1]});return}
+    if(st&&/^(pending|en attente)$/.test(st)){ecartees.push({t:tout,pourquoi:'en attente'});return}
+    var d=cpaDates(v('date'),ang), m=v('prix'), ms=cpaMontantsSignes(m);
+    var px=ms.length?ms[0]:{v:Math.abs(cpaNombre(m)),dev:/€|eur/i.test(m)?'EUR':'USD'};
+    var montant=Math.round((px.dev==='EUR'?px.v*cpaTaux():px.v)*100)/100;
     if(!(montant>0)&&!d.length){ign++;return}
-    var F=cpaFirmeDe(v('firme')), q=parseInt(v('qte'),10);
+    var q=parseInt(v('qte'),10); q=q>1&&q<100?q:1;
+    var F=cpaFirmeDe(v('firme'))||(v('firme')?cpaFirmeDe(cpaFirmeTexte(v('firme'))):null)||cpaFirmeDe(cpaFirmeTexte(tout));
+    var firme=F?F.nom:v('firme');
+    var prod=v('produit'), P=cpaSansAccent(prod+' '+v('type')+' '+v('note')).toLowerCase();
     var ty=cpaSansAccent(v('type')).toLowerCase();
-    out.push({kind:kind==='pay'||/payout|retrait/.test(ty)?'pay':'dep',date:d.length?d[0].iso:'',firme:F?F.nom:v('firme'),libelle:v('note')||((F?F.nom:v('firme'))+(v('compte')?' · '+v('compte'):'')),
-      qte:q>1&&q<100?q:1,pu:Math.round(montant/(q>1&&q<100?q:1)*100)/100,type:/reset/.test(ty)?'reset':/activ/.test(ty)?'activation':'achat',
-      compte:v('compte'),note:'',source:'Tableau collé',manque:!d.length?'À compléter : date':(!(montant>0)?'À compléter : montant':'')});
+    var tm=(prod+' '+v('taille')).match(/\b(25|50|75|100|150|200|250|300)\s?k\b/i)||(prod+' '+v('taille')).match(/\$?\s?(25|50|75|100|150|200|250|300)[,.\s]?000\b/);
+    var taille=tm?+tm[1]*1000:0;
+    var type=/reset|reinitialisation/.test(P)?'reset':/activation/.test(P)?'activation':/subscription|abonnement|monthly|mensuel|renewal|renouvellement|recurring/.test(P)?'abonnement':'achat';
+    var pay=kind==='pay'||/payout|retrait/.test(ty);
+    var lib=prod?((F&&cpaSansAccent(prod).toLowerCase().indexOf(cpaSansAccent(F.nom).toLowerCase())<0?F.nom+' ':'')+prod)
+      :[firme,taille?cpaK(taille):'',pay?'Payout':(type!=='achat'?CPA_TYPE_LIB[type]:''),v('compte')?'· '+v('compte'):''].filter(Boolean).join(' ');
+    var note=[v('note')&&v('note')!==prod?v('note'):'',px.dev==='EUR'?'payé '+cpNb(px.v,2)+' €':''].filter(Boolean).join(' · ');
+    var g={kind:pay?'pay':'dep',date:d.length?d[0].iso:'',firme:firme,libelle:lib,qte:q,pu:Math.round(montant/q*100)/100,type:type,
+      compte:v('compte'),note:note,ref:v('ref').replace(/^#\s?/,''),source:'Tableau collé'};
+    var man=cpaManque(g);g.manque=man.length?'À compléter : '+man.join(', '):'';
+    out.push(g);
   });
-  return {lignes:out,ignorees:ign};
+  return {lignes:out,ignorees:ign,ecartees:ecartees};
 }
 
 /* ─── Depuis mes comptes ─── */
