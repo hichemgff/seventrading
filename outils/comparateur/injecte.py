@@ -50,8 +50,10 @@ js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', '
 # Le Dictionnaire (outils/apprendre/) : le lexique du trader, les cartes mémoire et le quiz. Styles avant
 # responsive.css (donc avant or-verre / or-rare), code à la fin (lexique.js d'abord : les données).
 AP = ICI.parent / 'apprendre'
-css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').read_text(encoding='utf-8')
+css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + (AP / 'survol.css').read_text(encoding='utf-8') + _resp, 1)
+# Le dictionnaire au survol (survol.*) : les termes du lexique soulignés partout, leur définition dans une bulle — après dico.js
+# (dicoTerme, dicoCat, dicoT, dicoOuvrir).
+js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').read_text(encoding='utf-8') + (AP / 'survol.js').read_text(encoding='utf-8')
 # La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
 # comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
 EM = ICI.parent / 'empire'

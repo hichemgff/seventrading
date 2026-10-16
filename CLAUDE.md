@@ -2289,6 +2289,36 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
   cascade, instruments ; cascade au changement de catégorie `.dc2-casc`) ; les pistes ne se remplissent qu'à l'arrivée ; retournement
   des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
   `responsive.css`, JS à la fin). Test : `dico.mjs`.
+- **Le dictionnaire au survol** (`outils/apprendre/survol.js` et `survol.css`, préfixe `lx`, état `LX` ; demande de l'utilisateur,
+  16 octobre 2026 : « les termes qu'on retrouve dans Minotor Trading et qui sont dans le dictionnaire : quand il passe sa souris
+  dessus, une explication du terme ») : partout dans l'app, un terme du lexique est souligné de pointillés discrets (le gris des
+  libellés, `::highlight(jd-lex)` ; plus net sous la souris, `jd-lex-sur`) ; la souris posée dessus (380 ms), une bulle de verre
+  (`#lx-bulle`, celle de macOS 26) dit sa catégorie (le point à sa couleur), son nom, son nom anglais et sa définition. **La bulle ne
+  prend jamais la souris** (`pointer-events:none` : elle ne cache ni ne vole aucun clic) et se range dès que la souris quitte le terme
+  (aussi au défilement, à un bouton enfoncé — rien pendant un glisser —, à Échap). **Un clic sur le mot ouvre sa fiche**
+  (`dicoOuvrir`) — seulement là où un clic ne fait rien d'autre (`lxFicheAuClic` : le curseur n'y est pas la main, et rien autour n'a
+  son propre clic, `LX_CLIC` : `onclick`…, `label`, `summary`, `tabindex`, `draggable`), jamais pendant une sélection de texte ; la
+  bulle le dit (« Clic sur le mot : sa fiche du dictionnaire ») et le curseur y est celui de l'aide (`html.lx-aide`) ; dans une carte
+  ou une ligne qui s'ouvre, la bulle vient sans cette phrase et le clic garde son rôle. **Sans toucher au HTML des modules** : les
+  surlignages de CSS (`CSS.highlights`, des `StaticRange` : rien n'est inséré, aucun `textContent` ne change — le test compare le
+  HTML d'une vue au caractère près) et la position du texte sous le pointeur (`caretPositionFromPoint`, sinon `caretRangeFromPoint`) ;
+  un navigateur sans surlignages garde la bulle, sans pointillés. Le texte est relu quand il change (`MutationObserver` sur `body`,
+  par tranches de 5 à 14 ms quand le navigateur est libre, `requestIdleCallback`) ; un texte retiré part des surlignages
+  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 244 termes, ~470 formes) : jamais un mot courant seul
+  (point, position, volume, solde, tendance, support, marge, discipline, routine, journal, plan, patience…), les sigles en majuscules
+  seulement (`=ES`, `=MES`, `=NQ`, `=CPI`… : « tu es », « mes comptes »), des expressions pour les faux amis (« Take Profit » sans
+  « Trader », « le range » / « du range » mais pas « Range ici », « à plat » mais pas « mis à plat », « longs » devant « / shorts »),
+  pas « levier » seul (« le levier qui a le plus bougé » des Statistiques), « liquidité » au singulier (pas « les liquidités » de la
+  Fed), ni « glissement » (le glisser-déposer), « consensus » (celui de Comparer), « Momentum » (une formule de Bulenox) ou
+  « abonnement » seul (les abonnés de la Communauté) ; le pluriel vient seul, la forme la plus longue l'emporte (« drawdown EOD »,
+  « perte max du jour »), identifiée à sa place dans le texte (`lxIdDe`, expressions collantes `y`) ; un terme n'est souligné qu'une
+  fois dans un même texte (la bulle vient sur chacune de ses occurrences). **Jamais souligné** (`LX_HORS`) : champs, boutons, liens,
+  `nav` (le menu), la barre du haut, la bande défilante, la palette, l'aide, les notifications, ce qui a déjà sa bulle (`data-tip`,
+  `data-st`, `data-a2`), les listes et calendriers maison, `aria-hidden` (les mots géants), `inert`, les rôles interactifs, le
+  dictionnaire lui-même, l'admin, le monde, l'accès, le bilan et les certificats. Seulement à la souris (`hover:hover` et
+  `pointer:fine`) et dans le nouveau design : rien au doigt, rien dans l'ancien thème. **Mon profil → Préférences** : « Définitions au
+  survol » (`lxProfilHTML`, `lxBascule` ; `localStorage` `jdLexique` = `off` les coupe, sur cet appareil). Lire tout ce qu'une session
+  de test affiche : ~100 ms en ~35 tranches, la plus longue ~10 ms. Injecté juste après `dico.js`. Test : `lexique.mjs`.
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
@@ -3164,6 +3194,7 @@ node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
+node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluriel, sigles, faux amis), le HTML intact, ce qui n'est jamais souligné, une fois par texte, un texte ajouté / modifié / retiré, la bulle (définition, catégorie, dans l'écran, ne prend pas la souris, curseur), le clic sur le mot (sa fiche ; pas dans ce qui se clique, pas en sélectionnant), le défilement et le bouton qui la rangent, Mon profil → Préférences, le dictionnaire, l'ancien thème, la lecture en tranches, rien au doigt
 node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
 node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
