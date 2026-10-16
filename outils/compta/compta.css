@@ -75,7 +75,7 @@ html.v2 :is(#cp-m,#cp-g) .cp-mo.on .cp-mo-l{color:#fff;font-weight:600}
 
 /* ─── Le pupitre : le bilan et les cinq instruments ─── */
 .cp-hero{margin:0 0 18px}
-.cp-bilan,.cp-tu,.cp-f,.cp-journal,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
+.cp-bilan,.cp-tu,.cp-f,.cp-vide{background-color:var(--cp-verre);background-image:var(--cp-voile);
   border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
 .cp-salle{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin:0 0 18px;border-radius:26px;overflow:hidden;isolation:isolate;
   background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
@@ -212,12 +212,7 @@ html.v2 .cp .cp-graphe{border-radius:24px!important;margin-bottom:18px!important
 .cp-f-p span{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:500;color:rgba(235,235,245,.72);background:var(--cp-piste)}
 .cp-vide{border-radius:20px;padding:26px;text-align:center;font-size:13.5px;color:var(--cp-mute)}
 
-/* ─── Le journal ─── */
-html.v2 .cp .cp-journal{border-radius:24px;padding:20px 0 6px;margin:0 0 30px;overflow:hidden;background-color:var(--cp-verre)!important;background-image:var(--cp-voile)!important;
-  border:1px solid var(--cp-filet)!important;box-shadow:var(--cp-arete)!important}
-.cp-j-tete{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:0 20px 16px;border-bottom:1px solid rgba(84,84,88,.34)}
-.cp-j-tete .cp-st{margin:0}
-.cp-j-outils{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+/* ─── Le journal : la barre (onglets, recherche, firme), le journal vide qui dit quoi faire ─── */
 .cp-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24);border:0}
 .cp-seg button{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px;border-radius:999px;border:0;background:transparent;
   color:rgba(255,255,255,.9);font:500 13px/1 inherit;font-family:inherit;cursor:pointer;transition:color .2s,background .25s}
@@ -237,28 +232,212 @@ html.v2 .cp .cp-q input,.cp .cp-q input{width:260px;height:34px;padding:0 14px 0
   color:#fff;background:rgba(118,118,128,.24);border:0}
 .cp-puce span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#636366;font-size:14px;line-height:1;color:#fff}
 .cp-puce:hover span{background:#8E8E93}
-.cp-journal .import-bar{margin:12px 20px 0}
-.cp-journal .ledger-scroll{padding:0 6px}
-.cp-tbl{width:100%}
-.cp-tbl tr.cp-ml td{padding:18px 14px 8px!important;border-bottom:0!important;background:transparent!important}
-.cp-tbl tr.cp-ml b{font-size:15px;font-weight:600;color:#fff;margin-right:10px}
-.cp-tbl tr.cp-ml span{font-size:12.5px;color:var(--cp-mute)}
-.cp-tbl tbody tr:not(.cp-ml){transition:background .2s}
-.cp-tbl tbody tr:not(.cp-ml):hover{background:rgba(255,255,255,.03)}
-.cp-tbl tr.cp-neuf{animation:cp-neuf 1.6s ease-out}
-@keyframes cp-neuf{0%{background:rgba(255,255,255,.1)}100%{background:transparent}}
-/* le total : en blanc (plus en or) */
-html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td{color:#fff!important;background:rgba(118,118,128,.1)!important;border-color:rgba(84,84,88,.34)!important;font-weight:600}
-html.v2 :is(#cp-g,#cp-m) .cp-tbl tfoot td.pos{color:var(--cpv-l)!important}
 .cp-j-pied{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px 20px 12px;font-size:12.5px;color:var(--cp-mute)}
-/* Le journal vide : le message et ses gestes, à la largeur de l'écran (le tableau reste dans la page, caché) */
-.cp-journal .ledger-scroll.cp-j-cache{display:none}
 .cp-j-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:30px 20px 28px}
 .cp-j-vide-i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:6px}
 html.v2 .cp-j-vide-i>svg{width:22px;height:22px;color:#fff}
 .cp-j-vide>b{font-size:15px;font-weight:600;color:#fff}
 .cp-j-vide>span{font-size:13px;line-height:1.45;color:var(--cp-mute);max-width:420px}
 .cp-j-vide-a{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+
+/* ─── Tes prop firms et tes dernières opérations, côte à côte (choix de l'utilisateur, 16 octobre 2026 : « A ») ─── */
+#cp-g,#cp-m{container-type:inline-size;container-name:cpg}
+.cp-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:4px 22px;align-items:start;margin:26px 0 22px}
+.cp-duo>.cp-sec{margin:0 0 18px}
+@container cpg (min-width:900px){.cp-duo{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.cp-duo .cp-firmes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* sur une colonne, les dernières opérations d'abord ; au téléphone, les firmes défilent en largeur */
+@container cpg (max-width:899px){.cp-duo-o{order:-1}}
+.cp-vue-c{display:none}
+@media (max-width:640px){
+  .cp-duo .cp-firmes{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px 4px;scroll-padding:0 16px}
+  .cp-duo .cp-firmes::-webkit-scrollbar{display:none}
+  .cp-duo .cp-f{flex:0 0 min(270px,78vw);scroll-snap-align:start}
+  .cp-vue .jd-sf{display:none}
+  .cp-vue-l{display:none}.cp-vue-c{display:inline}
+}
+.cp-f-tout{margin:12px auto 0;display:flex}
+.cp-st .cp-lien{margin-left:auto}
+.cp-ops-t{flex-wrap:nowrap}.cp-ops-t h2{white-space:nowrap}
+.cp-lien{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 4px 0 10px;border:0;border-radius:999px;cursor:pointer;background:transparent;
+  font:600 14px/1 inherit;font-family:inherit;color:rgba(235,235,245,.72);white-space:nowrap;transition:color .2s,background .2s}
+.cp-lien:hover{color:#fff;background:rgba(255,255,255,.06)}
+.cp-lien:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cp-lien .cp-lien-c,.cp-lien>svg{width:12px;height:12px;flex:0 0 12px;color:rgba(235,235,245,.45)}
+.cpj-plus{margin:10px 4px 0;font-size:12.5px;color:var(--cp-mute)}
+
+/* ─── Le journal, façon Wallet : une ligne par opération, le montant à droite, un clic ouvre sa feuille ─── */
+.cpj-page{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start;margin:0 0 30px}
+.cpj-cote{display:none}
+@container cpg (min-width:980px){
+  .cpj-page{grid-template-columns:minmax(0,1fr) 380px}
+  .cpj-cote{display:flex;flex-direction:column;position:sticky;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 14px);max-height:calc(100vh - var(--bar-h,64px) - var(--v2-tick,0px) - 28px)}
+  .cpj-cote>.cpj-f{min-height:0}
+}
+.cpj{min-width:0}
+.cpj-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px}
+/* la recherche, sur toute la largeur sous les onglets (le champ de recherche d'iOS sous la barre) */
+.cpj-bar .cp-q{order:9;flex:1 1 100%}
+html.v2 .cp .cpj-bar .cp-q input,.cp .cpj-bar .cp-q input{width:100%}
+.cpj-bar>.cp-btn:last-child{margin-left:auto}
+.cpj-fi{display:inline-flex;align-items:center;gap:6px}
+.cpj-fb .jd-flogo{width:20px;height:20px;border-radius:6px}
+.cpj-fb .cpj-fb-c,.cpj-fb>svg.cpj-fb-c{width:11px;height:11px;margin-left:2px;color:rgba(235,235,245,.6)}
+.cpj-fb.on{background:rgba(118,118,128,.3)}
+.cp-puce-x{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:#3A3A3C}
+.cp-puce-x:hover{background:#48484A}
+.cp-puce-x>svg{width:11px;height:11px}
+.cpj-som{margin:0 4px 14px;font-size:13px;color:var(--cp-mute)}
+html.v2 :is(#cp-g,#cp-m) .cpj-som b{color:#fff;font-weight:600}
+.cpj .import-bar:empty{display:none}
+.cpj .import-bar{margin:0 0 12px}
+.cpj-mb+.cpj-mb{margin-top:22px}
+.cpj-m{display:flex;align-items:baseline;gap:10px;margin:0 6px 8px}
+.cpj-m b{font-size:17px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.cpj-m span{margin-left:auto;font-size:13px;font-weight:500;color:var(--cp-mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* le groupe : la liste groupée d'iOS, dans le verre du site ; un filet fin entre deux lignes, à partir du texte */
+.cpj-g{border-radius:22px;overflow:hidden;background-color:var(--cp-verre);background-image:var(--cp-voile);border:1px solid var(--cp-filet);box-shadow:var(--cp-arete)}
+.cpj-r{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) auto auto 14px;gap:12px;align-items:center;
+  width:100%;min-height:62px;padding:10px 16px;cursor:pointer;color:#fff;font-family:inherit;transition:background .18s}
+.cpj-r+.cpj-r::before{content:'';position:absolute;left:68px;right:0;top:0;height:1px;background:rgba(84,84,88,.42)}
+.cpj-r:hover{background:rgba(255,255,255,.04)}
+.cpj-r:active{background:rgba(255,255,255,.07)}
+.cpj-r.sel{background:rgba(118,118,128,.24)}
+.cpj-r.sel::before,.cpj-r.sel+.cpj-r::before{opacity:0}
+.cpj-r:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px;border-radius:14px}
+.cpj-lg{position:relative;display:block;width:40px;height:40px}
+.cpj-lg .jd-flogo{width:40px!important;height:40px!important;border-radius:11px;background:#1C1C1E}
+.cpj-lg .jd-flogo img{padding:5px}
+.cpj-lg .jd-flogo.vide{display:block;background:#3A3A3C}
+.cpj-n{position:absolute;right:-6px;bottom:-5px;min-width:22px;height:18px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+  font:700 11px/1 inherit;font-family:inherit;font-style:normal;color:#fff;background:#48484A;border:2px solid #1C1C1E}
+.cpj-t{min-width:0;display:grid;gap:2px}
+.cpj-t b{font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpj-t small{font-size:13px;line-height:1.3;color:var(--cp-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpj-ss{display:none}
+.cpj-ss.valide,.cpj-ss.paye{color:var(--cpv-l)}.cpj-ss.crame{color:var(--cpr-l)}
+.cpj-s{display:flex;justify-content:flex-end;min-width:0}
+/* le statut : la capsule grise d'Apple, seul le mot dit le gain ou la perte */
+.cpj-st{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap;
+  color:rgba(235,235,245,.8);background:var(--cp-piste)}
+.cpj-st>svg{width:13px;height:13px;color:rgba(235,235,245,.6);flex:0 0 13px}
+.cpj-st .cpj-st-l{width:11px;height:11px;opacity:.6}
+html.v2 :is(#cp-g,#cp-m) .cpj-st:is(.valide,.paye)>span{color:var(--cpv-l)}
+html.v2 :is(#cp-g,#cp-m) .cpj-st.crame>span{color:var(--cpr-l)}
+.cpj-st.vide{background:rgba(118,118,128,.16);color:rgba(235,235,245,.6)}
+.cpj-st.act{background:rgba(118,118,128,.12);color:rgba(235,235,245,.5)}
+.cpj-pts{display:inline-flex;gap:4px}
+.cpj-pts i{font-style:normal;display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;
+  color:rgba(235,235,245,.78);background:var(--cp-piste)}
+.cpj-pts i>svg{width:11px;height:11px;color:rgba(235,235,245,.6)}
+html.v2 :is(#cp-g,#cp-m) .cpj-pts i:is(.valide,.paye){color:var(--cpv-l)}
+html.v2 :is(#cp-g,#cp-m) .cpj-pts i.crame{color:var(--cpr-l)}
+.cpj-pts i.vide{color:rgba(235,235,245,.5);background:rgba(118,118,128,.16)}
+.cpj-mt{display:grid;justify-items:end;gap:2px;text-align:right;white-space:nowrap}
+.cpj-mt b{font-size:15.5px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff}
+html.v2 :is(#cp-g,#cp-m) .cpj-mt b.pos{color:var(--cpv-l)}
+.cpj-mt small{font-size:12px;font-weight:500;color:var(--cp-mute2)}
+.cpj-ch{display:grid;place-items:center;color:#636366}
+.cpj-ch>svg{width:12px;height:12px}
+/* les dernières opérations : la ligne courte, le statut dit dans la ligne du dessous */
+.cpj-g.court .cpj-r{grid-template-columns:40px minmax(0,1fr) auto 14px}
+.cpj-g.court .cpj-s{display:none}
+.cpj-g.court .cpj-ss{display:inline}
+
+/* ─── La feuille « Modifier » : la feuille de verre d'Apple, ses champs en liste des Réglages d'iOS ─── */
+.cpj-f{display:flex;flex-direction:column;gap:0;max-height:100%;border-radius:28px;overflow:hidden;color:#fff;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),#1A1A1C;border:1px solid rgba(255,255,255,.09)}
+.cpj-f-h{display:flex;align-items:center;gap:12px;padding:18px 18px 14px}
+.cpj-f-lg{position:relative;flex:0 0 44px;width:44px;height:44px}
+.cpj-f-lg .jd-flogo{width:44px!important;height:44px!important;border-radius:12px;background:#111113}
+.cpj-f-lg .jd-flogo img{padding:6px}
+.cpj-f-lg .jd-flogo.vide{display:block;background:#3A3A3C}
+.cpj-f-tt{flex:1;min-width:0}
+.cpj-f-tt h2{margin:0;font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.015em;color:#fff;overflow-wrap:anywhere;outline:0}
+.cpj-f-tt small{display:block;margin-top:2px;font-size:13px;color:var(--cp-mute,rgba(235,235,245,.6))}
+.cpj-f-h .cp-rond{flex:0 0 auto;width:34px;height:34px}
+.cpj-f-h .cp-rond>svg{width:13px;height:13px}
+.cpj-f-h,.cpj-f-p{flex:0 0 auto}
+.cpj-f-c{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;padding:0 16px 6px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.cpj-f-c>*{flex:0 0 auto}
+.cpj-gr-t{margin:10px 14px 4px;font-size:12.5px;font-weight:600;color:var(--cp-mute,rgba(235,235,245,.6))}
+.cpj-gr{border-radius:16px;overflow:hidden;background:#2C2C2E}
+.cpj-li{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:7px 12px;font-size:15px;color:#fff;font-family:inherit}
+.cpj-li+.cpj-li::before{content:'';position:absolute;left:52px;right:0;top:0;height:1px;background:rgba(84,84,88,.5)}
+.cpj-tu{width:28px;height:28px;flex:0 0 28px;border-radius:7px;display:grid;place-items:center;background:#48484A;color:#fff}
+.cpj-tu>svg{width:15px;height:15px}
+.cpj-li-l{flex:0 1 auto;min-width:0;display:grid;gap:1px;cursor:default}
+label.cpj-li-l{cursor:pointer}
+.cpj-li-l small{font-size:12px;line-height:1.35;color:rgba(235,235,245,.55);font-weight:400}
+.cpj-li-v{margin-left:auto;flex:1 1 0;min-width:0;max-width:62%;display:flex;align-items:center;justify-content:flex-end;gap:6px;color:rgba(235,235,245,.7);font-variant-numeric:tabular-nums}
+.cpj-li-v b{color:#fff;font-weight:600;white-space:nowrap}
+.cpj-li-v>svg,.cpj-li-v .cp-lien-c{width:11px;height:11px;flex:0 0 11px;color:#636366}
+.cpj-li-v>:is(input,.jd-usd,.jd-pct,.jd-fin){flex:1 1 auto;min-width:0}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v input.cpj-in{width:100%;height:36px;border-radius:10px!important;padding:0 10px!important;font:500 14.5px/1 inherit;font-family:inherit;
+  color:#fff!important;text-align:right;background-color:rgba(118,118,128,.24)!important;border:0!important;box-shadow:none!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v input.cpj-in:focus{background-color:rgba(118,118,128,.32)!important;box-shadow:0 0 0 3px rgba(255,255,255,.1)!important;outline:none}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v .jd-usd>input.cpj-in{padding-left:24px!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v .jd-pct>input.cpj-in{padding-right:30px!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-li-v input.cpj-in[type=date]{text-align:left}
+.cpj-fin{display:flex;align-items:center;gap:8px}
+.cpj-fin-l{flex:0 0 auto;display:inline-flex}
+.cpj-fin-l .jd-flogo{width:22px!important;height:22px!important;border-radius:6px}
+.cpj-fin-l:empty{display:none}
+.cpj-li.ro .cpj-li-v b{font-size:15px}
+.cpj-li-b{cursor:pointer;transition:background .18s}
+.cpj-li-b:hover{background:rgba(255,255,255,.05)}
+.cpj-li-b:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px;border-radius:12px}
+.cpj-li-b .cpj-ss{display:inline}
+.cpj-li .cp-stp{flex:0 0 auto}
+/* dans la feuille, la capsule du statut se pose sur le gris du groupe : un cran plus claire */
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cpj-li .cp-stp:is(.cours,.valide,.paye,.crame,.vide,.act){background:#3A3A3C!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cpj-li .cp-stp:is(.cours,.valide,.paye,.crame,.vide):hover{background:#48484A!important}
+.cpj-note{margin:10px 14px 0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6)}
+.cpj-lot-l{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:12px 14px;border-radius:16px;cursor:pointer;background:#2C2C2E;
+  font-size:14px;font-weight:500;color:#fff;font-family:inherit}
+.cpj-lot-l:hover{background:#3A3A3C}
+.cpj-lot-l:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.cpj-lot-l>svg:first-child{width:16px;height:16px;color:rgba(235,235,245,.6)}
+.cpj-lot-l>span{flex:1}
+.cpj-lot-l .cp-lien-c,.cpj-lot-l>svg:last-child{width:11px;height:11px;color:#636366}
+.cpj-f-p{display:flex;gap:10px;padding:14px 16px 16px;margin-top:6px}
+.cpj-f-p .cp-btn{flex:1;justify-content:center;height:46px;font-size:15px}
+.cpj-f-p .cp-btn>svg{width:15px;height:15px}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-f-p .cpj-sup{color:#FF6961!important;background:rgba(255,69,58,.16)!important;box-shadow:none!important}
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-f-p .cpj-sup:hover{background:rgba(255,69,58,.24)!important}
+/* « Enregistrer » éteint tant que rien n'a changé (un choix déjà en vigueur, comme le bouton désactivé d'Apple) */
+html.v2 :is(#cp-g,#cpj-ov,#ap#ap#ap#ap) .cpj-f-p .cpj-ok:disabled{background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.36)!important;box-shadow:none!important;border-color:transparent!important;cursor:default;transform:none!important}
+/* la colonne, quand rien n'est choisi */
+.cpj-rien{align-items:center;text-align:center;gap:6px;padding:40px 26px}
+.cpj-rien-i{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#3A3A3C;color:#fff;margin-bottom:6px}
+.cpj-rien-i>svg{width:24px;height:24px}
+.cpj-rien b{font-size:16px;font-weight:600}
+.cpj-rien>span:last-child{font-size:13px;line-height:1.45;color:rgba(235,235,245,.6);max-width:280px}
+/* par-dessus la page (petits écrans, vue d'ensemble, un mois) : une feuille au centre ; au téléphone, elle monte du bas */
+#cpj-ov{z-index:2400;--cp-piste:#2C2C2E;--cp-tuile:#3A3A3C;--cp-gris:#8E8E93;--cpv:#30D158;--cpv-l:#30D158;--cpr:#FF453A;--cpr-l:#FF453A;--cpo:#FF9F43;
+  --cp-mute:rgba(235,235,245,.6);--cp-mute2:rgba(235,235,245,.36);--cp-verre:var(--lg-teinte,rgba(20,20,22,.6));--cp-voile:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
+  --cp-filet:var(--lg-filet,rgba(255,255,255,.085));--cp-arete:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))}
+#cpj-ov .cpj-f{width:min(440px,100%);max-height:min(860px,calc(100vh - 48px));animation:cpa-monte .35s cubic-bezier(.32,.72,0,1);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015) 40%),rgba(26,26,28,.96);overscroll-behavior:contain}
+html.cpj-bloque,html.cpj-bloque body{overflow:hidden!important}
+@media (max-width:640px){
+  #cpj-ov{align-items:flex-end;padding:0}
+  #cpj-ov .cpj-f{width:100%;max-height:92vh;border-radius:28px 28px 0 0;padding-bottom:env(safe-area-inset-bottom);animation:cpj-monte .38s cubic-bezier(.32,.72,0,1)}
+  @keyframes cpj-monte{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+  .cpj-li-v{max-width:58%}
+}
+/* au téléphone, la ligne courte du Wallet : le logo, ce que c'est, le montant ; le statut passe dans la ligne du dessous */
+@media (max-width:640px){
+  .cpj-r,.cpj-g.court .cpj-r{grid-template-columns:36px minmax(0,1fr) auto;gap:11px;padding:9px 14px;min-height:58px}
+  .cpj-r+.cpj-r::before{left:61px}
+  .cpj-lg,.cpj-lg .jd-flogo{width:36px!important;height:36px!important}
+  .cpj-s,.cpj-ch{display:none}
+  .cpj-ss{display:inline}
+  .cpj-bar .cp-seg{flex:1 1 auto}.cpj-bar .cp-seg button{flex:1;justify-content:center}
+  .cpj-m{margin:0 4px 8px}
+  .cp-st{row-gap:4px}
+}
+@media (max-width:640px) and (pointer:coarse){.cpj-r{min-height:60px}.cp-lien{height:40px}.cp-puce-x{width:40px;height:40px}}
 
 /* ─── La barre sous le titre : la vue (Vue d'ensemble · Mois par mois, le sélecteur segmenté d'Apple), puis la période ou le mois ─── */
 .cp-barre{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:-6px 0 20px}
@@ -347,16 +526,11 @@ html.v2 .cp-vue button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!impor
   .cp-c{min-height:110px}.cp-code{height:42px;gap:2px}
   .cp-firmes{grid-template-columns:minmax(0,1fr)}
   .cp-f .cp-f-n{font-size:26px}
-  .cp-j-tete{padding:0 14px 14px}
-  .cp-j-outils{width:100%}
-  .cp-q{flex:1 1 100%}
-  .cp .cp-q input,html.v2 .cp .cp-q input{width:100%}
-  .cp-seg{flex:1 1 auto}.cp-seg button{flex:1;justify-content:center}
   .cp-mo{flex:0 0 52px}
+  .cpj-bar .cp-q input,html.v2 .cp .cpj-bar .cp-q input{width:100%}
 }
 
 /* ─── Le statut d'une ligne d'achat : la capsule grise d'Apple, l'issue dite par le texte ─── */
-.cp-st-td{white-space:nowrap}
 .cp-stp{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;border-radius:999px;cursor:pointer;
   font:600 12.5px/1 inherit;font-family:inherit;white-space:nowrap;color:rgba(235,235,245,.8);background:var(--cp-piste);border:0;
   transition:background .2s,transform .25s cubic-bezier(.34,1.36,.64,1)}
@@ -366,14 +540,14 @@ html.v2 .cp-vue button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!impor
 .cp-stp:active{transform:scale(.97)}
 .cp-stp .cp-stp-l{width:12px;height:12px;opacity:.6;margin-left:1px}
 /* (des feuilles communes peignaient encore « Payé » d'or ou de vert, « En cours » d'un filet : on reprend la main) */
-html.v2 :is(#cp-g,#cp-m) .cp-stp:is(.cours,.valide,.paye,.crame,.vide,.act){background:var(--cp-piste)!important;border:0!important;box-shadow:none!important;color:rgba(235,235,245,.8)!important;text-shadow:none!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp:is(.cours,.valide,.paye,.crame,.vide):hover{background:#3A3A3C!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp:is(.valide,.paye){color:var(--cpv-l)!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp.crame{color:var(--cpr-l)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp:is(.cours,.valide,.paye,.crame,.vide,.act){background:var(--cp-piste)!important;border:0!important;box-shadow:none!important;color:rgba(235,235,245,.8)!important;text-shadow:none!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp:is(.cours,.valide,.paye,.crame,.vide):hover{background:#3A3A3C!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp:is(.valide,.paye){color:var(--cpv-l)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp.crame{color:var(--cpr-l)!important}
 /* le symbole reste gris : seul le mot dit le gain ou la perte */
-html.v2 :is(#cp-g,#cp-m) .cp-stp>svg{color:rgba(235,235,245,.6)!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp.vide{background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.6)!important}
-html.v2 :is(#cp-g,#cp-m) .cp-stp.act{cursor:default;background:rgba(118,118,128,.12)!important;color:rgba(235,235,245,.5)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp>svg{color:rgba(235,235,245,.6)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp.vide{background:rgba(118,118,128,.16)!important;color:rgba(235,235,245,.6)!important}
+html.v2 :is(#cp-g,#cp-m,#cpj-ov) .cp-stp.act{cursor:default;background:rgba(118,118,128,.12)!important;color:rgba(235,235,245,.5)!important}
 .cp-stp.act:hover{transform:none}
 /* le menu de l'issue : le verre épais d'Apple, une coche sur le choix en cours */
 .cp-stm{position:fixed;z-index:2500;width:236px;padding:6px;border-radius:16px;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);
@@ -396,13 +570,6 @@ html.v2 :is(#cp-g,#cp-m) .cp-stp.act{cursor:default;background:rgba(118,118,128,
 .cp-stm button.lien{font-weight:400}
 .cp-stm button.lien small{margin-left:auto;font-size:12px;color:rgba(235,235,245,.5)}
 .cp-stm{max-height:min(460px,calc(100vh - 20px));overflow:auto}
-/* le statut d'un lot : des pastilles grises, le nombre au ton de l'issue */
-.cp-lot-pts{display:inline-flex;gap:4px}
-.cp-lot-pt{font-style:normal;font-size:11.5px;font-weight:600;min-width:22px;height:22px;padding:0 7px;border-radius:999px;display:inline-grid;place-items:center;
-  color:rgba(235,235,245,.72);background:var(--cp-piste)}
-.cp-lot-pt.paye,.cp-lot-pt.valide{color:var(--cpv-l)}
-.cp-lot-pt.crame{color:var(--cpr-l)}
-.cp-lot-pt.vide{color:rgba(235,235,245,.5);background:rgba(118,118,128,.16)}
 html.v2-calme .cp-stp svg,html.v2-calme .cp-stm{animation:none!important}
 /* Registre des payouts : le profit split de la ligne (saisi en blanc, sinon lu en gris). */
 html.v2 .jd-pct{position:relative;display:block}
@@ -412,12 +579,6 @@ html.v2 :is(#jd-cp,.jd-pct)>input.cell-in:not([type=checkbox]):not([type=radio])
 html.v2 .jd-pct.man>input.cell-in{color:#fff!important;font-weight:600}
 /* « auto » : le demandé estimé avec le profit split du comparateur, en gris discret (plus en or) */
 html.v2 :is(#cp-g,#cp-m) .jd-usd.auto::after{color:rgba(235,235,245,.45)!important;opacity:1!important}
-/* Registre des payouts : un payout groupé (plusieurs comptes) porte une pastille 🔗 N. */
-html.v2 .pay-acc{position:relative;display:flex;align-items:center;gap:6px;min-width:0}
-html.v2 .pay-acc>input.cell-in{flex:1 1 auto;min-width:0}
-html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 8px;border-radius:999px;font-style:normal;
-  font-size:12px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E;border:0;white-space:nowrap;cursor:default}
-
 /* ══════ L'arrivée (cpAnimer) : le mouvement d'Apple — les chiffres comptent, la courbe se trace, les barres
    poussent, les cartes paraissent ; changer de mois fait glisser la page. Rien en mouvement réduit. ══════ */
 .cp-anim .cp-salle{animation:cp-entre .6s cubic-bezier(.32,.72,0,1) both}
@@ -440,10 +601,10 @@ html.v2 .pay-grp{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;he
 .cp-anim .cp-f{animation:cp-entre .55s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.5s + var(--r,0)*50ms)}
 .cp-anim .cp-f-bal i{animation:cp-pousse-c .9s cubic-bezier(.32,.72,0,1) both;animation-delay:calc(.75s + var(--r,0)*50ms)}
 @keyframes cp-pousse-c{from{transform:scaleX(0)}to{transform:none}}
-.cp-anim .cp-journal{animation:cp-entre .6s cubic-bezier(.32,.72,0,1) .6s both}
-.cp-anim .cp-tbl tbody tr{animation:cp-ligne .45s cubic-bezier(.32,.72,0,1) both;animation-delay:.8s}
-.cp-anim .cp-tbl tbody tr:nth-child(n+3){animation-delay:.85s}.cp-anim .cp-tbl tbody tr:nth-child(n+6){animation-delay:.9s}
-.cp-anim .cp-tbl tbody tr:nth-child(n+10){animation-delay:.95s}.cp-anim .cp-tbl tbody tr:nth-child(n+15){animation-delay:1s}
+.cp-anim .cpj-g,.cp-anim .cpj-m,.cp-anim .cpj-bar,.cp-anim .cpj-som,.cp-anim .cpj-cote{animation:cp-entre .55s cubic-bezier(.32,.72,0,1) .25s both}
+.cp-anim .cp-duo-o .cpj-g{animation-delay:.55s}
+.cp-anim .cpj-r{animation:cp-ligne .45s cubic-bezier(.32,.72,0,1) both;animation-delay:.45s}
+.cp-anim .cpj-r:nth-child(n+3){animation-delay:.5s}.cp-anim .cpj-r:nth-child(n+6){animation-delay:.55s}.cp-anim .cpj-r:nth-child(n+10){animation-delay:.6s}
 @keyframes cp-ligne{from{opacity:0}to{opacity:1}}
 /* changer de mois : la page glisse dans le sens du mois choisi */
 .cp-glisse-d .cp-salle{animation:cp-pd .55s cubic-bezier(.32,.72,0,1) both}

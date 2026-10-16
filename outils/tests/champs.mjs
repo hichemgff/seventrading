@@ -46,7 +46,7 @@ const tout=async()=>{await p.evaluate(async()=>{const h=document.documentElement
 const etapes=[
   ['l’accueil',()=>switchView('home')],['les challenges',()=>{switchView('dashboard');openPhase('challenge')}],['les financés',()=>{switchView('dashboard');openPhase('funded')}],
   ['le comparateur',()=>switchView('comparateur')],['la Communauté',()=>switchView('commu')],['le dictionnaire',()=>switchView('dico')],
-  ['la comptabilité',()=>switchView('compta-global')],['mois par mois',()=>switchView('compta-mensuel')],['le calendrier',()=>switchView('calendar')],
+  ['la comptabilité',()=>switchView('compta-global')],['le journal',()=>{switchView('compta-global');cpVue('j')}],['la feuille du journal',()=>{switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)}],['mois par mois',()=>switchView('compta-mensuel')],['le calendrier',()=>switchView('calendar')],
   ['les cycles',()=>switchView('sim')],['les statistiques',()=>switchView('stats')],['la Discipline',()=>switchView('risk')],['les objectifs',()=>switchView('goals')],
   ['le coffre-fort',()=>switchView('payout')],['l’Empire',()=>switchView('empire')],
   ['la fiche d’un challenge',()=>{switchView('dashboard');openPhase('challenge');const D=getUserData().accounts;openAccountPage(Object.keys(D).find(k=>D[k].phase==='challenge'))}],

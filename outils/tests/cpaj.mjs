@@ -69,17 +69,17 @@ const apres=await p.evaluate(()=>({n:getUserData().accounting.expenses.length,ou
 ok(apres.n===n0+att&&!apres.ouvert,'enregistré : +'+(apres.n-n0)+' dépenses (attendu '+att+')');
 ok(apres.lots>=2,'lots gardés : '+apres.lots+' · factures au coffre : '+apres.factures);
 ok(await p.evaluate(()=>cpaComptesSansAchat().length)===0,'plus aucun compte sans achat');
-// Journal : lot ×5 replié, dépliable, prix commun
-await p.evaluate(()=>{cpPeriode('tout');cpOnglet('g','dep');cpPlus('g',0)});
-const j=await p.evaluate(()=>{const h=[...document.querySelectorAll('#tbl-expenses tr.cp-lot-h')].find(t=>t.querySelector('.cp-lot-n').textContent==='×5');
-  if(!h)return null;const lk=h.dataset.lot;const avant=[...document.querySelectorAll('tr[data-lotk="'+lk+'"]')].filter(t=>!t.classList.contains('cp-cache')).length;
-  cpLotBasculer(lk);const apres=[...document.querySelectorAll('tr[data-lotk="'+lk+'"]')].filter(t=>!t.classList.contains('cp-cache')).length;return {lk,avant,apres}});
-ok(j&&j.avant===0&&j.apres===5,'journal : lot ×5 replié puis déplié '+JSON.stringify(j));
-await p.evaluate(lk=>cpLotPrix(lk,'60'),j&&j.lk);
-const px=await p.evaluate(lk=>CP_LOTS[lk].map(id=>getUserData().accounting.expenses.find(e=>e.id===id).price),j&&j.lk);
-ok(px.length===5&&px.every(v=>v===60),'prix du lot changé pour les 5');
-await p.evaluate(()=>document.querySelector('#tbl-expenses tr.cp-lot-h').scrollIntoView({block:'center'}));
+// Journal : le lot ×5 en une ligne (le journal façon Wallet) ; sa feuille liste ses achats et règle leur prix commun
+await p.evaluate(()=>{cpPeriode('tout');cpVue('j')});await p.waitForTimeout(600);
+await p.evaluate(()=>{cpOnglet('g','dep');cpPlus('g',0)});
+const j=await p.evaluate(()=>{const b=[...document.querySelectorAll('#cp-j-g .cpj-r[data-t=lot]')].find(x=>x.querySelector('.cpj-n').textContent==='×5');
+  if(!b)return null;b.scrollIntoView({block:'center'});const lk=b.dataset.id;b.click();return {lk,n:document.querySelectorAll('.cpj-f .cpj-li-b').length}});
+ok(j&&j.n===5,'journal : le lot ×5 en une ligne, sa feuille liste ses 5 achats '+JSON.stringify(j));
 await p.screenshot({path:S+'shots/cpaj_journal_'+W+'.png'});
+await p.evaluate(()=>{const i=document.querySelector('.cpj-f [data-k=pu]');i.value='60';cpjChamp(i);cpjEnregistrer()});await p.waitForTimeout(500);
+const px=await p.evaluate(()=>(CPJ&&CPJ.ids||[]).map(id=>getUserData().accounting.expenses.find(e=>e.id===id).price));
+ok(px.length===5&&px.every(v=>v===60),'prix du lot changé pour les 5');
+await p.evaluate(()=>cpjFermer(true));
 const larg=await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1);
 ok(larg,'rien ne déborde en largeur');
 console.log('fenêtres natives :',natives,'erreurs :',errs.length?errs.slice(0,3):'aucune');

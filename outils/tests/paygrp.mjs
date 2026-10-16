@@ -65,35 +65,34 @@ ok(r80&&r80.sp===80&&r80.b===1000&&r80.auto,'split 80 % gardé sur la ligne, dem
 const solde=await p.evaluate(()=>payoutsTotal(getUserData().accounts['P12-F'].funded));
 ok(solde===1000+1000+375,'le compte TPT PRO+ 12 voit sortir ses demandés (1000 + 1000 + sa part 375 du groupe) : '+solde);
 ok(await p.evaluate(()=>!cptaVersComptes(getUserData())),'au chargement, rien ne bouge (liens du groupe reconnus)');
-// 4. Le registre : colonne Profit split
-await p.evaluate(()=>{cpOnglet('g','pay');renderGlobal()});await p.waitForTimeout(500);
-const th=await p.evaluate(()=>[...document.querySelectorAll('#tbl-payouts th')].map(t=>t.textContent).join('|'));
-ok(/Profit split/.test(th),'colonne Profit split : '+th);
+// 4. Le journal : la feuille d'un payout, son profit split (lu dans le demandé et le reçu, ou tapé)
+await p.evaluate(()=>{cpVue('j')});await p.waitForTimeout(600);
+await p.evaluate(()=>{cpOnglet('g','pay');cpPlus('g',0)});await p.waitForTimeout(300);
 const id=await p.evaluate(()=>getUserData().accounting.payouts.find(x=>x.amount===900&&x.account==='TPT PRO+ 12').id);
-const inp=`#tbl-payouts tr[data-id="${id}"] input[aria-label="Profit split"]`;
-ok(await p.getAttribute(inp,'placeholder')==='90','split lu (demandé 1000 / reçu 900) : '+await p.getAttribute(inp,'placeholder'));
-await p.fill(inp,'75');await p.locator(inp).dispatchEvent('change');await p.waitForTimeout(400);
+const ouvrirPay=async id=>{await p.evaluate(id=>{const b=document.querySelector(`#cp-j-g .cpj-r[data-id="${id}"]`);b.scrollIntoView({block:'center'});b.click()},id);await p.waitForTimeout(400)};
+await ouvrirPay(id);
+const inp='.cpj-f [data-k=split]';
+ok(await p.getAttribute(inp,'placeholder')==='90','split lu dans la feuille (demandé 1000 / reçu 900) : '+await p.getAttribute(inp,'placeholder'));
+await p.fill(inp,'75');await p.click('.cpj-f .cpj-ok');await p.waitForTimeout(400);
 const r4=await p.evaluate(id=>{const x=getUserData().accounting.payouts.find(r=>r.id===id);return {b:x.brut,sp:x.split,auto:!!x.brutAuto}},id);
-ok(r4.b===1200&&r4.sp===75&&r4.auto,'split 75 % saisi au registre → demandé 1200 : '+JSON.stringify(r4));
+ok(r4.b===1200&&r4.sp===75&&r4.auto,'split 75 % saisi dans la feuille → demandé 1200 : '+JSON.stringify(r4));
 ok(await p.evaluate(()=>payoutsTotal(getUserData().accounts['P12-F'].funded))===1200+1000+375,'le compte suit le nouveau demandé');
-await p.evaluate(()=>{document.activeElement&&document.activeElement.blur();const e=document.querySelector('#tbl-payouts');e.scrollIntoView({block:'start'});window.scrollBy(0,-80)});await p.waitForTimeout(500);
 await p.screenshot({path:S+'shots/paygrp_registre_'+W+'.png'});
-const inp2=`#tbl-payouts tr[data-id="${id}"] input[aria-label="Profit split"]`;
-await p.fill(inp2,'');await p.locator(inp2).dispatchEvent('change');await p.waitForTimeout(400);
+await p.fill(inp,'');await p.click('.cpj-f .cpj-ok');await p.waitForTimeout(400);
 const r5=await p.evaluate(id=>{const d=getUserData();const x=d.accounting.payouts.find(r=>r.id===id);return {b:x.brut,sp:x.split,est:cptaBrutEstime(d,x)}},id);
 ok(r5.sp===undefined&&r5.b===r5.est,'split effacé : le comparateur revient ('+JSON.stringify(r5)+')');
-// 5. Le payout groupé dans le registre et sur les fiches
+await p.evaluate(()=>cpjFermer(true));
+// 5. Le payout groupé dans le journal et sur les fiches
 const gid=await p.evaluate(()=>getUserData().accounting.payouts.find(x=>x.amount===900&&x.comptes).id);
 await p.evaluate(()=>renderGlobal());await p.waitForTimeout(300);
-const pas=await p.evaluate(gid=>{const e=document.querySelector(`#tbl-payouts tr[data-id="${gid}"] .pay-grp`);return e?e.textContent+'|'+e.getAttribute('data-tip'):''},gid);
-ok(/🔗 3/.test(pas)&&/TPT PRO\+ 13/.test(pas),'pastille du groupe au registre : '+pas);
-const inpA=`#tbl-payouts tr[data-id="${gid}"] input[aria-label="Montant reçu"]`;
-const aRecu=await p.locator(inpA).count();
-if(aRecu){await p.fill(inpA,'1200');await p.locator(inpA).dispatchEvent('change')}
-else await p.evaluate(gid=>editRow('pay',gid,'amount','1200'),gid);
-await p.waitForTimeout(300);
+const pas=await p.evaluate(gid=>{const b=document.querySelector(`#cp-j-g .cpj-r[data-id="${gid}"]`);return b?b.querySelector('.cpj-t').textContent:''},gid);
+await ouvrirPay(gid);
+const sous=await p.evaluate(()=>{const i=document.querySelector('.cpj-f [data-k=account]');return i.closest('.cpj-li').querySelector('small').textContent});
+ok(/3 comptes/.test(pas)&&/TPT PRO\+ 13/.test(sous),'le payout groupé au journal : « '+pas+' » ; dans sa feuille : « '+sous+' »');
+await p.fill('.cpj-f [data-k=amount]','1200');await p.click('.cpj-f .cpj-ok');await p.waitForTimeout(400);
 const p5=await p.evaluate(()=>['P11-F','P12-F','P13-F'].map(k=>payoutsTotal(getUserData().accounts[k].funded)));
 ok(p5.join()==='1000,2625,500','reçu 1200 → 400 par compte, demandés recalculés : '+p5.join(' / '));
+await p.evaluate(()=>cpjFermer(true));
 // Retirer la part d'un compte depuis la fiche : refusé, fenêtre maison
 await p.evaluate(()=>{currentAccount='P13-F'});
 await p.evaluate(()=>{const l=payoutsCompte(getUserData().accounts['P13-F'].funded);retirerPayout(l.findIndex(x=>x.groupe))});

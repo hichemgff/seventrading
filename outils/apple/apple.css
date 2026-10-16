@@ -70,10 +70,11 @@ html.v2 :is(.view h1,.home-hero h1,.cpd-h-t b,.cpt-fh-n,#cpt-salle .cpt-s-t,.cpa
 html.v2 :is(.view h2,#ap#ap#ap#ap){font-family:var(--ap-display)!important;letter-spacing:-.018em}
 
 /* ─── Le fond : noir franc, comme le mode sombre d'Apple : plus de grille dorée ni de nappes de lumière
-   derrière la page (l'ambiance d'autrefois, body::before / ::after, et l'aurore) ─── */
+   derrière la page (l'ambiance d'autrefois, body::before / ::after, l'aurore, et la grille de points d'or
+   qui s'allumait autour de la souris, .v2-grille de v4.js) ─── */
 html.v2 :is(body,#ap#ap#ap#ap){background:#000000!important}
 html.v2 :is(body,#ap#ap#ap#ap)::before,html.v2 :is(body,#ap#ap#ap#ap)::after{background:none!important;opacity:0!important}
-html.v2 :is(.jd-aurora,.jd-grain,.scanline,.v2-aurore,#ap#ap#ap#ap){display:none!important}
+html.v2 :is(.jd-aurora,.jd-grain,.scanline,.v2-aurore,.v2-grille,#ap#ap#ap#ap){display:none!important}
 
 /* ─── Les décors retirés : sols, halos, rayons, projecteurs ─── */
 html.v2 :is([class$="-s-fond"],[class*="-s-fond "],[class$="-pl-dec"],[class*="-pl-dec "],.cpd-dec,.cpt-fh-dec,.cpt-dec,.cy2-f-dec,.dsc-c-dec,.a2-ca-dec,.cc-fond,#ap#ap#ap#ap) :is(.sol,.halo,.rayon,.spot,.cpt-sol,.cpt-spot,.cpt-halo,.a2-ca-spot){display:none!important}

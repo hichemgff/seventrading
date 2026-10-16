@@ -12,7 +12,11 @@ await p.evaluate(()=>{kalFermer();document.querySelector('#kal .kal-cpt-b').clic
 await p.keyboard.press('Escape');
 await p.evaluate(()=>{switchView('compta-global');cpaOuvrir('rapide','g','pay');const F=cpaFirmes().find(f=>/apex/i.test(f.nom));cpaPFirme(F.id)});await verif('centre d\'ajout (payouts)');
 await p.evaluate(()=>{cpaFermer(true);cpaOuvrir('comptes','g','dep')});await verif('centre d\'ajout (depuis mes comptes)');
-await p.evaluate(()=>{cpaFermer(true);cpOnglet('g','dep');const b=document.querySelector('#tbl-expenses .cp-stp:not(.lie):not(.act)');b&&b.click()});await verif('menu du statut');
-await p.evaluate(()=>{const m=document.getElementById('cp-stm');m&&m.remove();cpbOuvrir()});await verif('bilan');
+await p.evaluate(()=>{cpaFermer(true);cpVue('j')});await verif('le journal');
+await p.evaluate(()=>{cpOnglet('g','dep');const b=document.querySelector('#cp-j-g .cpj-r[data-t=exp]');b&&b.click()});await verif('la feuille « Modifier »');
+await p.evaluate(()=>{cpjFermer(true);const s=document.querySelector('#cp-j-g .cpj-r[data-t=exp] .cpj-st.vide');s&&s.closest('.cpj-r').click()});await p.waitForTimeout(300);
+await p.evaluate(()=>{const b=document.querySelector('.cpj-f .cp-stp');b&&b.click()});await verif('menu du statut');
+await p.evaluate(()=>{document.querySelector('#cp-j-g .cpj-fb').click()});await verif('menu des firmes du journal');
+await p.evaluate(()=>{const m=document.getElementById('cp-stm');m&&m.remove();cpjFermer(true);cpbOuvrir()});await verif('bilan');
 console.log('erreurs :',errs.length?errs.slice(0,3):'aucune');
 await fin();

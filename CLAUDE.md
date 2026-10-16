@@ -439,7 +439,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
     Geist ne sert plus que là où `apple.css` ne passe pas.
   - **Les couleurs sémantiques du mode sombre** (`--ap-*` : libellés, séparateurs, remplissages, couleurs système) ; `--v-*` et
     `--bg` ramenés à Apple (noirs francs, filet `rgba(84,84,88,.34)`, texte secondaire `rgba(235,235,245,.62)`).
-  - **Le fond noir franc** (plus de grille dorée ni d'aurore : `body::before/::after`, `.v2-aurore`, `.jd-aurora`) et **aucun
+  - **Le fond noir franc** (plus de grille dorée ni d'aurore : `body::before/::after`, `.v2-aurore`, `.jd-aurora`, et `.v2-grille` de `v4.js` — la grille de points d'or qui s'allumait autour de la souris, oubliée jusqu'au 16 octobre 2026) et **aucun
     décor** (choix de l'utilisateur : « les retirer ») : ni sol en perspective, ni halo qui suit la souris, ni rayon, ni
     projecteur, ni inclinaison des cartes. **Les mots géants restent** (« pas si dégueu, mais à adapter au style Apple ») :
     lettres pleines très discrètes (dégradé `rgba(235,235,245,.085)` → `.012`), SF Pro Display 800, approche −0,055 em ; les
@@ -1025,45 +1025,77 @@ plus tard se rappelle une fois, discrètement (`tuRappel`, appelé par `enterApp
 
 ### La comptabilité (`outils/compta/compta.js` et `compta.css`)
 
-Les vues `compta-global` (« Vue d'ensemble ») et `compta-mensuel` (« Mois par mois »)
-n'ont plus qu'un hôte (`#cp-g`, `#cp-m`) dessiné par `cptaVue(kind)` (appelé par
-`renderGlobal` / `renderMonthly`). **Réorganisée** (retour d'un client rapporté par l'utilisateur, 16 octobre 2026 : il ne
-comprenait pas comment rentrer ses dépenses d'avant ; et « enlève la section mois par mois… mettre une vue dans la
-comptabilité pour ça ») : **une seule page « Comptabilité »** (le menu n'a plus « Mois par mois » ; `switchView` allume
+Les vues `compta-global` et `compta-mensuel` n'ont plus qu'un hôte (`#cp-g`, `#cp-m`) dessiné par `cptaVue(kind)` (appelé par
+`renderGlobal` / `renderMonthly`). **Réorganisée deux fois le 16 octobre 2026** : après le retour d'un client rapporté par
+l'utilisateur (il ne comprenait pas comment rentrer ses dépenses d'avant ; « enlève la section mois par mois… mettre une vue dans
+la comptabilité pour ça »), puis sur la planche « La comptabilité, réorganisée » (choix de l'utilisateur : « A, J1 et le bilan »,
+« vasy je valide tes choix »). **Une seule page « Comptabilité »** (le menu n'a plus « Mois par mois » ; `switchView` allume
 « Comptabilité » pour les deux vues, `navVue` ; la palette et l'aide disent « Comptabilité, mois par mois ») ; sous le titre,
-**la barre** `.cp-barre` : **la vue** en sélecteur segmenté d'Apple (`.cp-vue`, `role=radiogroup` : Vue d'ensemble · Mois par
-mois, `cpVue`, ← → / Début / Fin et le focus qui suit, `cpVueTouche`) puis la période (Tout / 12 mois / années) ou le mois
-(‹ « Octobre 2026 » `.cp-mois-l` › et « Ce mois-ci ») ; **« Ajoute tes dépenses passées »** (`cpPasseHTML`, vue d'ensemble
-seulement, avant le bilan) : la zone de dépôt « Dépose une capture de ton historique de commandes » (`label.cp-depot`,
-`cpPasseFichiers` → le centre d'ajout sur Factures, chaque achat devient une ligne), puis trois tuiles — « Depuis tes comptes
-Minotor » (le nombre de comptes sans ligne d'achat, `cpaComptesSansAchat`), « Colle un tableau », « Une par une » ; entier sur
-une comptabilité vide (avec « comment faire » en trois temps), en plus court tant que des comptes n'ont pas leur ligne
-d'achat ou qu'il y a moins de cinq dépenses, × le range (`cpPasseMasquer`, `CP.passeN` gardé dans `jd-cpta` : il revient
-quand un compte de plus manque) — il remplace le bandeau « N comptes sans ligne d'achat » et la bienvenue d'autrefois ;
-puis, dans cet ordre, le bilan, **le journal**, les prop firms et le graphique (« Mois après mois », « Jour par jour »). **Le
-journal vide** dit quoi faire (`.cp-j-vide` : « Aucune dépense sur cette période », « + Dépense » et « Importer une capture » ;
-« Aucun payout… » ; une recherche sans résultat : « Effacer la recherche » `cpEffacerQ`, « Retirer le filtre ») — le tableau
-reste dans la page, caché, avec ses en-têtes (au téléphone, le message centré sur ses colonnes se coupait). En-tête : boutons
-Bilan, Importer, + Dépense / + Payout ; rail des mois (une
-colonne par mois, payouts en haut, dépenses en bas, clic = mois), **bilan net**
-(net, « pour 1 $ investi », barres encaissé / dépensé, état de rentabilité, petite
-courbe du net cumulé, écart avec le mois d'avant), quatre tuiles (payouts reçus,
-dépenses, **réussite** lue sur les comptes eux-mêmes quand la ligne d'achat les
-nomme — validé, cramé, en cours, financé payé — sinon sur les cases, part des
-firmes = demandé − reçu), le graphique `renderMoneyChart`, une carte par prop
-firm (net, barres, ×ROI ; un clic filtre le journal), puis le **journal** :
-onglets Dépenses / Payouts, recherche, filtre de firme, CSV (`cpCsv`, « ; »), du
-plus récent au plus ancien, rangé par mois (`registreLignes`), 25 lignes puis
-« Afficher plus ». Les lignes restent celles d'`expensesTableHTML` /
-`payoutsTableHTML` (`data-id` sur chaque `tr`). Une dépense « Activation… »
-n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets gardés
-dans `localStorage` `jd-cpta`). Les chiffres montent à l'arrivée (`window.cpEntree`
-posé par `switchView`). Injecté par `python3 outils/comparateur/injecte.py`.
-Test : `compta.mjs` (et 390 844).
-**Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026 : « le vert n'est pas une couleur d'accent ! le vert doit être représenté que pour du gain ou positif ») : le bilan et les tuiles ne font qu'**un pupitre** `.cp-salle` (`.cp-hero`, ton `pos` / `neg` / `nul` / `vide`) dans **le verre sombre du site** (`--lg-*`) — plus de point « en direct », de sol, de halo ni de faisceau ; seul **le mot géant** reste (« Bilan », l'année, « 12 mois » ou le mois, `.cp-s-mot`, le seul de la page). À gauche le net en grand (`.cp-net`, qui compte : vert en gain, rouge en perte, orange à l'équilibre), l'écart avec le mois d'avant en capsule grise (`.cp-cmp`, texte vert / rouge), « pour 1 $ investi », Encaissé / Dépensé en **pistes d'Apple** (`cpPiste` → `apProg` : capsule opaque #2C2C2E, part pleine), l'état de rentabilité en capsule grise (`.cp-etat` : seul son texte est vert, rouge ou orange) ; à droite **la courbe du net cumulé** façon Bourse (`cpSeries` → `cpCourbeHTML` : trait plein vert / rouge selon le net, ligne de zéro en filet plein, ni aire ni point au bout — les points ne servent qu'au viseur gris `.cp-c-x` et à la bulle `.cp-c-tip`) et **le code-barres** (`cpCodeHTML` : barres pleines, payouts au-dessus de zéro, dépenses en dessous ; survol = le point de la courbe ; clic en vue globale = ce mois dans « Mois par mois »). Cinq instruments sans cadre (`data-carre`), icônes en tuiles grises au symbole blanc : payouts reçus et dépenses (12 dernières colonnes en mini-barres pleines `.cp-mb`, **chacune à sa propre échelle**, un mois vide en petit trait gris), **pour 1 $ investi** (piste : la part de tes frais que les payouts couvrent, pleine une fois rentabilisé), **réussite** (`cpAnneau` → l'anneau d'Activité `apAnneau` en deux parts : évaluations validées en vert, cramées en rouge, le taux en blanc au centre), part des firmes (piste du reçu sur le demandé). **Par prop firm** (`.cp-f`) : carte de verre **sans liseré, lueur, rang en filigrane ni inclinaison** — logo, comptes · payouts, ×ROI et % validés / payés en pastilles grises, net en grand vert / rouge qui compte, **balance** `.cp-f-bal` en barres pleines (dépensé en rouge vers la gauche, reçu en vert vers la droite, depuis un axe central). Rail des mois de « Mois par mois » : barres pleines, mois choisi au pouce gris, le mois en cours marqué d'un petit point gris. Graphique `renderMoneyChart` : réticule gris, sans halo. **Le journal** : onglets en sélecteur segmenté, recherche au symbole loupe ; colonne Statut (`cpStatutHTML`) en capsule grise au symbole façon SF Symbols (`CP_SF`, `cpEtatIco` : horloge, coche, flamme, dollar ; lien en blanc) — seul le texte dit l'issue : vert pour Validé et Payé ×N, rouge pour Cramé, gris pour En cours et À préciser ; menu du statut en verre, coche blanche. `cpLier` ne relie plus que la courbe et les barres (plus de halo qui suit la souris ni de carte qui s'incline). **Animations** (`cpAnimer`, à l'arrivée, au changement de période ou de mois — pas quand on filtre une firme ou qu'on cherche) : mot qui se resserre, courbe qui se trace, barres et pistes qui poussent, anneau qui se dessine, chiffres qui comptent, instruments, firmes et lignes du journal en cascade ; changer de mois tourne la page (`cp-glisse-d/g`). Rien en mouvement réduit.
+**la barre** `.cp-barre` : **la vue** en sélecteur segmenté d'Apple (`.cp-vue`, `role=radiogroup` : **Vue d'ensemble · Mois par
+mois · Journal**, `cpVue('g' | 'm' | 'j')`, ← → / Début / Fin et le focus qui suit, `cpVueTouche` ; au téléphone « Mois », sans
+icônes : les trois tiennent sur une ligne) puis la période (Tout / 12 mois / années, et le mois venu de « Mois par mois ») ou le
+mois (‹ « Octobre 2026 » `.cp-mois-l` › et « Ce mois-ci »). La vue d'ensemble et le journal partagent `#cp-g` (`CP.vue` = `g` |
+`j`) : le menu et la palette ouvrent toujours la vue d'ensemble (`window.cpEntree`), un choix de la barre garde le journal
+(`CP._garder`). En-tête : Bilan, Importer, + Dépense, + Payout (capsule teintée d'or).
+- **La vue d'ensemble** (A), dans cet ordre : **« Ajoute tes dépenses passées »** (`cpPasseHTML`, avant le bilan) : la zone de
+  dépôt « Dépose une capture de ton historique de commandes » (`label.cp-depot`, `cpPasseFichiers` → le centre d'ajout sur
+  Factures, chaque achat devient une ligne), puis trois tuiles — « Depuis tes comptes Minotor » (le nombre de comptes sans ligne
+  d'achat, `cpaComptesSansAchat`), « Colle un tableau », « Une par une » ; entier sur une comptabilité vide (avec « comment
+  faire » en trois temps), en plus court tant que des comptes n'ont pas leur ligne d'achat ou qu'il y a moins de cinq dépenses,
+  × le range (`cpPasseMasquer`, `CP.passeN` gardé dans `jd-cpta` : il revient quand un compte de plus manque) ; **le pupitre**
+  (le bilan net et ses cinq instruments) ; puis **côte à côte** (`.cp-duo`, requête de conteneur `cpg`) **Par prop firm**
+  (`.cp-duo-f`, une carte par firme : net, balance, ×ROI ; quatre puis « Voir les N autres » `cpFirmesTout` ; un clic ouvre **le
+  journal de la firme**, `cpFirme`) et **Dernières opérations** (`.cp-duo-o`, `cpOpsHTML` : les six plus récentes, dépenses et
+  payouts mêlés, en lignes du journal — une dépense « −$149.00 » —, « et N autres opérations sur cette période », « Tout le
+  journal » ; un clic ouvre la feuille par-dessus la page) ; enfin le graphique (« Mois après mois » ; « Jour par jour » pour un
+  mois). Au téléphone, les opérations passent avant les firmes, qui défilent en largeur (toutes).
+- **Mois par mois** : le rail des mois (une colonne par mois, payouts en haut, dépenses en bas, clic = mois), le pupitre du mois
+  (et l'écart avec le mois d'avant), ses prop firms et **« Ce mois-ci »** (huit opérations ; « Tout le mois dans le journal » →
+  `cpJournalMois`), le graphique jour par jour (`renderMonthChart(exp, pay, mois, hôte)` d'`index.html`, aussi pour un mois choisi
+  dans la vue d'ensemble).
+- **Le journal** (J1, façon Wallet : les transactions de l'Apple Card ; `cpJournalPageHTML`, `cpJournal('g')`) : la barre
+  (Dépenses / Payouts en sélecteur segmenté avec leur nombre `cpOnglet`, la recherche `cpChercher` qui garde la main — firme,
+  compte et son nom, note, date, montant —, « Toutes les firmes » qui ouvre la liste des firmes de la période `cpjFirmeMenu` —
+  logos, nombre de lignes ; flèches, Entrée, Échap — et la croix du filtre, CSV `cpCsv`), le sommaire (« 68 dépenses ·
+  $9,882.00 · toutes périodes »), puis **une ligne par opération** (`cpjLigneHTML`, un `button.cpj-r` : le logo de la firme, ce
+  que c'est — le libellé, ou « Payout · compte » —, dessous le compte et la date, le statut en pastille, le montant à droite — un
+  payout en vert, le demandé dessous —, un chevron), **rangées par mois avec leur total** (`.cpj-mb` : « Août 2026 · 3 dépenses ·
+  $397.00 »), 25 puis « Afficher 25 de plus » / « Tout afficher » (`cpPlus`). **Un lot** (les achats d'un même lot, ou
+  identiques et côte à côte : `cpGroupeCle` → `cpjUnites`, clé `cpLotCle`, `CP_LOTS`) tient en une ligne « ×N » (« 5 comptes ·
+  22 sept. », « $149.00 chacun », ses issues en pastilles `cpjPointsHTML`). **Plus aucun champ encadré** : un clic ouvre **la
+  feuille « Modifier »** — sur un grand écran dans la colonne de droite du journal (`#cpj-cote`, collée sous la barre, sa hauteur
+  suit l'écran `cpjHauteur` ; la ligne choisie s'éclaire, `cpjMarquer` ; sans ligne choisie : « Choisis une opération »),
+  ailleurs par-dessus la page (`#cpj-ov`, `role=dialog`, Tab gardé dedans ; au téléphone, une feuille qui monte du bas) ; elle
+  passe de l'une à l'autre quand l'écran change de taille. Vide, le journal dit quoi faire (`.cp-j-vide` : « Aucune dépense sur
+  cette période », « + Dépense » et « Importer une capture » ; « Aucun payout… » ; une recherche sans résultat : « Effacer la
+  recherche » `cpEffacerQ`, « Retirer le filtre »).
+- **La feuille** (`cpjOuvrir(t, id)`, `t` = `exp` | `pay` | `lot` ; état `CPJ`) : en tête le logo, le titre, « Dépense du 5 août
+  2026 » et × ; des groupes des Réglages d'iOS (`cpjLi` : tuile grise, libellé, champ à droite ; `cpjIn`) — une dépense : Date,
+  Prop firm (son logo suit la saisie), Compte, Prix, Libellé, puis **Statut** (`cpjStatutLi` : lu sur le compte — un clic ouvre
+  sa fiche, `cpjFiche` —, ou choisi à la main dans le menu de l'issue `cpStatutMenu`, qui propose aussi de relier la ligne à un
+  compte suivi, `cpRelier`) et « Fait partie d'un lot de N achats » ; un payout : Date, Prop firm, Compte (« Payout groupé · … »),
+  Reçu, Demandé (l'estimation du profit split en indice, « auto »), Profit split, Frais (demandé − reçu, qui suit la saisie,
+  `cpjFrais`), Commentaire ; un lot : le prix de chaque achat, le total, ses N dépenses (chacune ouvre sa feuille, ‹ revient au
+  lot, `cpjRetour`), « Supprimer le lot ». **On règle une copie** (`CPJ.d`, champs `CPJ_CH`) ; « Enregistrer » (allumé dès qu'un
+  champ change ; ⌘ / Ctrl + Entrée) applique tout d'un coup par **`rowAppliquer(kind, id, champ, valeur)`** d'`index.html` (ce
+  que faisait `editRow`, conséquences comprises : le demandé estimé, le reçu saisi, le compte financé qui gagne ou perd le
+  payout…), puis `persist()` et `afterRowChange()` ; fermer avec des changements (×, Échap, un clic à côté, une autre ligne) →
+  `jdConfirmer` (« Abandonner les changements ? ») ; « Supprimer » → `jdConfirmer` puis `delRow` ; le statut agit tout de suite,
+  comme avant. Une synchro ou un enregistrement redessine la feuille ouverte sans perdre ce qui est tapé (`cpjMaj`) ; passer à une
+  autre vue range la feuille de la colonne (ses changements l'attendent au retour du journal), elle ne ressurgit jamais par-dessus
+  la page. **Jamais d'identifiant de compte à l'écran** : une ligne qui garde l'identifiant d'un compte suivi (« APE-18-C », d'un
+  ancien import) montre son nom (`cpjCompte`, aussi dans le CSV) ; le champ Compte garde ce qui est écrit.
+**Bilan net** (net, « pour 1 $ investi », barres encaissé / dépensé, état de rentabilité, petite courbe du net cumulé), cinq
+instruments (payouts reçus, dépenses, pour 1 $ investi, **réussite** lue sur les comptes eux-mêmes quand la ligne d'achat les
+nomme — validé, cramé, en cours, financé payé — sinon sur le statut choisi, part des firmes = demandé − reçu), le graphique
+`renderMoneyChart`. Le CSV (`cpCsv`, « ; ») : ce que montre le journal (onglet, période, firme, recherche). Une dépense
+« Activation… » n'est pas un compte acheté (`cpAchat`). État dans `CP` (période et onglets gardés dans `localStorage` `jd-cpta` ;
+la vue, non). Les chiffres montent à l'arrivée (`window.cpEntree` posé par `switchView`). Injecté par `python3
+outils/comparateur/injecte.py`. Tests : `compta.mjs` (1440 900, 390 844, 360 740), `cpstatut.mjs`, `payreg.mjs`, `paygrp.mjs`,
+`cpapay.mjs`, `cpaj.mjs`.
+**Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026 : « le vert n'est pas une couleur d'accent ! le vert doit être représenté que pour du gain ou positif ») : le bilan et les tuiles ne font qu'**un pupitre** `.cp-salle` (`.cp-hero`, ton `pos` / `neg` / `nul` / `vide`) dans **le verre sombre du site** (`--lg-*`) — plus de point « en direct », de sol, de halo ni de faisceau ; seul **le mot géant** reste (« Bilan », l'année, « 12 mois » ou le mois, `.cp-s-mot`, le seul de la page). À gauche le net en grand (`.cp-net`, qui compte : vert en gain, rouge en perte, orange à l'équilibre), l'écart avec le mois d'avant en capsule grise (`.cp-cmp`, texte vert / rouge), « pour 1 $ investi », Encaissé / Dépensé en **pistes d'Apple** (`cpPiste` → `apProg` : capsule opaque #2C2C2E, part pleine), l'état de rentabilité en capsule grise (`.cp-etat` : seul son texte est vert, rouge ou orange) ; à droite **la courbe du net cumulé** façon Bourse (`cpSeries` → `cpCourbeHTML` : trait plein vert / rouge selon le net, ligne de zéro en filet plein, ni aire ni point au bout — les points ne servent qu'au viseur gris `.cp-c-x` et à la bulle `.cp-c-tip`) et **le code-barres** (`cpCodeHTML` : barres pleines, payouts au-dessus de zéro, dépenses en dessous ; survol = le point de la courbe ; clic en vue globale = ce mois dans « Mois par mois »). Cinq instruments sans cadre (`data-carre`), icônes en tuiles grises au symbole blanc : payouts reçus et dépenses (12 dernières colonnes en mini-barres pleines `.cp-mb`, **chacune à sa propre échelle**, un mois vide en petit trait gris), **pour 1 $ investi** (piste : la part de tes frais que les payouts couvrent, pleine une fois rentabilisé), **réussite** (`cpAnneau` → l'anneau d'Activité `apAnneau` en deux parts : évaluations validées en vert, cramées en rouge, le taux en blanc au centre), part des firmes (piste du reçu sur le demandé). **Par prop firm** (`.cp-f`) : carte de verre **sans liseré, lueur, rang en filigrane ni inclinaison** — logo, comptes · payouts, ×ROI et % validés / payés en pastilles grises, net en grand vert / rouge qui compte, **balance** `.cp-f-bal` en barres pleines (dépensé en rouge vers la gauche, reçu en vert vers la droite, depuis un axe central). Rail des mois de « Mois par mois » : barres pleines, mois choisi au pouce gris, le mois en cours marqué d'un petit point gris. Graphique `renderMoneyChart` : réticule gris, sans halo. **Le journal** : la liste groupée d'iOS (`.cpj-g` : lignes de 62 px séparées d'un filet, le logo tel quel) ; onglets en sélecteur segmenté, recherche en capsule au symbole loupe ; le statut d'une ligne en capsule grise au symbole façon SF Symbols (`.cpj-st`, `CP_SF`, `cpEtatIco` : horloge, coche, flamme, dollar ; le lien au compte en blanc) — seul le texte dit l'issue : vert pour Validé et Payé ×N, rouge pour Cramé, gris pour En cours et À préciser ; le montant d'un payout en vert, d'une dépense en blanc ; le menu du statut et celui des firmes en verre, coche blanche ; **la feuille** : le verre épais d'Apple, « Enregistrer » en capsule teintée d'or (la seule action principale), « Supprimer » en capsule teintée de rouge (exemptée dans `apple.mjs`, comme les autres boutons qui détruisent). `cpLier` ne relie plus que la courbe et les barres (plus de halo qui suit la souris ni de carte qui s'incline). **Animations** (`cpAnimer`, à l'arrivée, au changement de période ou de mois — pas quand on filtre une firme ou qu'on cherche) : mot qui se resserre, courbe qui se trace, barres et pistes qui poussent, anneau qui se dessine, chiffres qui comptent, instruments, firmes et lignes du journal en cascade ; changer de mois tourne la page (`cp-glisse-d/g`). Rien en mouvement réduit.
 **Le centre d'ajout** (`outils/compta/ajout.js` et `ajout.css`, `cpaOuvrir(onglet, kind, mode)`) :
-boutons « Importer », « + Dépense » et « + Payout » de l'en-tête (« + Ligne » du journal = ligne vide
-d'autrefois). Deux modes (`CPA.mode`, bascule Dépenses / Payouts dans l'en-tête de la
+boutons « Importer », « + Dépense » et « + Payout » de l'en-tête. Deux modes (`CPA.mode`, bascule Dépenses / Payouts dans l'en-tête de la
 fenêtre). Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : la bascule Dépenses / Payouts (`.cpa-mode`), les onglets et les choix (`.cpa-seg`) sont des sélecteurs segmentés d'Apple (piste grise, pouce #5C5C61 — ni rouge ni vert) ; firmes en tuiles à logo (anneau gris quand elle est choisie), comptes, groupes, types et quantités en pastilles grises (pouce gris une fois cochées), coche et lien en symboles blancs (`jdSF`) ; récapitulatif du bas (`.cpa-recap`) en verre flouté de barre d'outils ; un montant n'est vert (payout) ou rouge (dépense) que s'il n'est pas nul ; l'orange pour ce qui manque (`.cpa-manque`, fichier illisible) ; zone de dépôt en pointillés neutres, lignes du lot sur remplissage gris, le « + » d'une ligne en bouton de verre (`.cpa-rond`), le message de fin en capsule de verre ; « Chaque mois » au symbole `arrow_2_circlepath` (clé `cycle` de `CPA_ICO` : `rep` est traduit en « divide » par `apple-icones.js`). L'or ne reste qu'à « Enregistrer » (`.cp-btn.cp-or`). **Payouts** : saisie rapide (logos, comptes financés/Live de la firme en
 pastilles — `cpaComptesFinances` —, date, **demandé** ou **reçu** : l'autre se calcule avec
 `splitDefaut` ; la ligne garde le demandé saisi et sort du compte par
@@ -1079,17 +1111,17 @@ et **une seule ligne** en comptabilité (« Payout groupé · nom du groupe », 
 `row.comptes` = noms, `row.groupe` = id du groupe linké). Chaque compte en reçoit sa part
 (`cptaGroupeVersComptes` : reçu partagé à parts égales `cptaPart`, demandé de chacun selon son
 profit split, ou le demandé saisi partagé ; retraits `groupe:true`, liés par `cpta`, tous
-recréés à chaque modification ; `cptaLiensDe` = tous les liens d'une ligne). Le registre montre
-une pastille « 🔗 N » (bulle : les comptes) ; changer le compte de la ligne la rend simple ;
+recréés à chaque modification ; `cptaLiensDe` = tous les liens d'une ligne). Le journal le dit
+(« N comptes » sous le titre, « Payout groupé · … » dans la feuille) ; changer le compte de la ligne la rend simple ;
 la supprimer retire toutes les parts ; sur la fiche, une part s'affiche « Payout groupé » et ne
-se retire pas seule (fenêtre qui renvoie au registre). Test : `paygrp.mjs`. **Plus de cases « Validé / Payout »** : une colonne **Statut** (`cpStatutHTML`) — pastille lue
+se retire pas seule (fenêtre qui renvoie au registre). Test : `paygrp.mjs`. **Plus de cases « Validé / Payout »** : un **statut** (`cpjEtat` ; `cpStatutHTML` dans l'ancien thème) — pastille lue
 sur le compte que la ligne nomme (`cpIssue` : En cours, Validé, Cramé, **Payé ×N** avec le
 nombre et le total des payouts du financé ; lien vers la fiche), ou choisie à la main pour un
 ancien compte non suivi (`cpStatutMenu`, champ `statut`, validated/paidOut gardés d'accord),
 « À préciser » sinon (hors du taux de réussite) ; le menu propose aussi de **relier** la ligne
 à un compte suivi de la même firme sans ligne d'achat (`cpRelier`). Test : `cpstatut.mjs`.
-Le journal n'a plus de colonne Commentaire (le commentaire reste dans les
-données et la recherche ; il titre un lot). Test : `cpapay.mjs`. Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on relit, corrige
+Le commentaire d'une dépense titre sa ligne du journal (son libellé) et son lot ; il reste dans la recherche.
+Test : `cpapay.mjs`. Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on relit, corrige
 (crayon), puis « Enregistrer » ; un doublon probable (même jour, montant, firme, ou n°
 de facture) arrive décoché. Quatre onglets : **Saisie rapide** (logos du comparateur,
 formule, taille avec prix à code, type, quantité ×N, « Chaque mois » jusqu'à un mois),
@@ -1126,8 +1158,7 @@ inégales — n'est pas un tableau : il passe par la lecture d'un historique, `{
 **Depuis mes comptes** (`cpaComptesSansAchat` : comptes sans ligne d'achat, au prix du
 comparateur ; aussi la tuile « Depuis tes comptes Minotor » du panneau des dépenses passées). Un achat ×N donne N lignes
 reliées par `lot` ; le journal montre un lot (ou des achats identiques : `cpGroupeCle`)
-en une ligne « ×N » repliée (`cpLotEntete`, `cpLotBasculer`), avec un prix commun
-(`cpLotPrix`) et la suppression du lot. Glisser des fichiers sur la page ouvre l'onglet
+en une ligne « ×N », dont la feuille règle le prix commun, ouvre chaque achat et supprime le lot. Glisser des fichiers sur la page ouvre l'onglet
 Factures. Test : `cpaj.mjs` (factures factices dans `outils/tests/factices/`, CDN
 servis par curl ; et 390 844).
 
@@ -3273,11 +3304,11 @@ node jours.mjs 1440 900   # les jours et la constance des prop firms (et les jou
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
-node compta.mjs           # comptabilité : bilan, prop firms, journal (ordre bilan → journal → firmes → graphe), la vue Vue d'ensemble · Mois par mois dans la page (plus d'entrée de menu, le menu reste sur « Comptabilité », au clavier), « Ajoute tes dépenses passées » (court, × qui le range pour de bon ; entier sur une compta vide ; une capture déposée dessus ouvre le centre d'ajout et lit chaque achat), le journal vide qui dit quoi faire (+ Dépense, payouts, recherche sans résultat) (et 390 844)
+node compta.mjs           # comptabilité : trois vues dans la page (Vue d'ensemble · Mois par mois · Journal, au clavier ; le menu reste sur « Comptabilité » et rouvre la vue d'ensemble) ; la vue d'ensemble (le bilan, tes prop firms et tes dernières opérations côte à côte, le graphique ; au téléphone, les opérations d'abord et les firmes qui défilent ; un clic sur une firme ouvre son journal) ; le journal façon Wallet (une ligne par opération sans champ, les mois et leur total, un lot ×N, la recherche qui garde la main, le menu des firmes, la période, CSV des dépenses et des payouts, le compte par son nom) ; la feuille « Modifier » (dans la colonne ou par-dessus la page, Enregistrer, abandonner les changements, le statut, un payout et ses frais, supprimer, un lot et ses achats, rangée en quittant le journal, son brouillon gardé) ; « Mois par mois » et « Tout le mois dans le journal » ; « Ajoute tes dépenses passées » (court, × qui le range pour de bon ; entier sur une compta vide ; une capture déposée dessus ouvre le centre d'ajout et lit chaque achat) ; la compta vide qui dit quoi faire (et 390 844, 360 740)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
 node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne par achat (historique de commandes sombre : 8 achats sur 10 lignes, l'échouée et la remboursée écartées et dites ; factures claires ; relevé de banque : les seuls débits des prop firms, convertis en dollars ; capture de téléphone en cartes), les montants (ni l'année, ni un n° de commande, ni une taille), l'ordre de la capture, deux achats le même jour restent deux, la firme qui ne se lit pas choisie d'un clic, une dépense par achat et un fichier au coffre, la capture réimportée décochée, un historique de payouts, une facture seule inchangée ; les tableaux collés (statut payé / remboursé, produit en libellé, euros convertis, CSV américain à « Paid at » et « Order ID », la prop firm choisie d'un clic dans l'onglet, Markdown, relevé de banque, « Nombre » = quantité, sans en-tête) et une page copiée sans colonnes, fiche par fiche, dépenses ou payouts (et 390 844)
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
-node cpstatut.mjs         # statut des achats : lu sur le compte (payé ×N), à la main, relier à un compte suivi
+node cpstatut.mjs         # statut des achats, dans la feuille du journal : lu sur le compte (payé ×N, un clic ouvre sa fiche), à la main (le menu de l'issue : souris, clavier, Échap qui ne ferme que lui, un second clic le referme), relier à un compte suivi (et 390 844)
 node bilan.mjs            # bilan pour le comptable : périodes, €, sections, PDF A4, CSV
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
