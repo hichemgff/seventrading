@@ -16,9 +16,11 @@
  * l'onglet Tradovate vers l'onglet Minotor du même navigateur. */
 'use strict';
 
-var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj'];
+var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck'];
 var JOURS = 10;                             // au-delà, le relevé CSV prend le relais
-var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0 };
+// histo    : {env|compte : {csv, at, emp}}, le relevé « Performance » capté (tout l'historique) ;
+// histoAck : {env|compte : emp}, le relevé déjà importé par Minotor.
+var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {} };
 var sante = {};                             // env → {derniere}
 var pret = charger();
 
@@ -31,6 +33,7 @@ function charger() {
         S.file = o.file || {}; S.envoye = o.envoye || {}; S.comptes = o.comptes || {};
         S.envoyer = Array.isArray(o.envoyer) ? o.envoyer : []; S.uid = o.uid || '';
         S.rp = o.rp || {}; S.origine = o.origine || ''; S.maj = o.maj || 0;
+        S.histo = o.histo || {}; S.histoAck = o.histoAck || {};
         un();
       });
     } catch (e) { un(); }
@@ -112,6 +115,49 @@ function accuser(cle, ids) {
   sauver(['envoye']);
 }
 
+// ── L'historique capté (le relevé « Performance ») ──
+// Un compte Tradovate (par son nom) est-il relié à un compte Minotor ?
+function compteLie(env, nom) {
+  for (var i = 0; i < S.envoyer.length; i++) {
+    var c = S.comptes[S.envoyer[i]];
+    if (c && c.env === env && c.nom === nom) return true;
+  }
+  return false;
+}
+function elaguerHisto() {
+  var limite = Date.now() - JOURS * 864e5;
+  Object.keys(S.histo).forEach(function (key) {
+    if ((S.histo[key].at || 0) < limite) { delete S.histo[key]; delete S.histoAck[key]; }
+  });
+}
+// Le trader a ouvert son relevé Performance : on garde le dernier par compte.
+function recevoirHisto(m) {
+  var env = m.env; if (env !== 'demo' && env !== 'live') return;
+  var compte = String(m.compte || ''), csv = String(m.csv || '');
+  if (!csv) return;
+  var emp = csv.length + ':' + csv.slice(0, 80);
+  var key = env + '|' + compte, cur = S.histo[key];
+  sante[env] = { derniere: Date.now() };
+  try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
+  if (cur && cur.emp === emp) return;        // le même relevé : rien à refaire
+  S.histo[key] = { csv: csv, at: Date.now(), emp: emp };
+  elaguerHisto();
+  if (compteLie(env, compte)) S.maj = Date.now();   // l'onglet Minotor écoute ce changement
+  sauver(['histo', 'histoAck', 'maj']);
+}
+// Les relevés qui attendent Minotor : seulement pour un compte relié, pas encore importé.
+function histoEnAttente() {
+  var out = [];
+  Object.keys(S.histo).forEach(function (key) {
+    var h = S.histo[key]; if (S.histoAck[key] === h.emp) return;
+    var i = key.indexOf('|'), env = key.slice(0, i), nom = key.slice(i + 1);
+    if (!compteLie(env, nom)) return;
+    out.push({ cle: key, env: env, compte: nom, csv: h.csv, emp: h.emp });
+  });
+  return out;
+}
+function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; sauver(['histoAck']); } }
+
 // À l'installation : la page de bienvenue, une fois.
 chrome.runtime.onInstalled.addListener(function (d) {
   if (d && d.reason === 'install') {
@@ -123,7 +169,8 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
   pret.then(function () {
     if (!msg || !msg.k) { repondre({}); return; }
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente() }); return; }
+    if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
+    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente() }); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
@@ -131,13 +178,14 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
       sauver(['uid', 'envoyer', 'origine']);
-      repondre({ comptes: S.comptes, lots: lotsEnAttente() });
+      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente() });
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }
+    if (msg.k === 'histoAck') { accuserHisto(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'etat') {
       var n = 0; lotsEnAttente().forEach(function (l) { n += l.rows.length; });
-      repondre({ uid: S.uid, envoyer: S.envoyer, comptes: S.comptes, enAttente: n, sante: sante, origine: S.origine });
+      repondre({ uid: S.uid, envoyer: S.envoyer, comptes: S.comptes, enAttente: n, histo: histoEnAttente().length, sante: sante, origine: S.origine });
       return;
     }
     repondre({});

@@ -72,10 +72,36 @@ const TRADOVATE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><t
     return { instance: a instanceof WebSocket, natif: a.send === WebSocket.prototype.send && typeof a.close === 'function', open: WebSocket.OPEN === 1 };
   };
   window.__recevoir = function (i, data) { window.__ws[i].dispatchEvent(new MessageEvent('message', { data: data })); };
+  // Le relevé « Performance » : comme l'appli (superagent → XHR POST), avec un jeton en en-tête que le crochet ne doit jamais lire.
+  window.__rapport = function (url, body) {
+    return new Promise(function (res, rej) {
+      var x = new XMLHttpRequest();
+      x.open('POST', url);
+      x.setRequestHeader('Authorization', 'Bearer JETON-NE-DOIT-JAMAIS-ETRE-LU');
+      x.setRequestHeader('Content-Type', 'application/json');
+      x.onload = function () { res(x.status); };
+      x.onerror = function () { rej(new Error('xhr')); };
+      x.send(body);
+    });
+  };
 </script></body></html>`;
 await ctx.route('https://trader.tradovate.com/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
   headers: { 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss://*.tradovateapi.com https://*.tradovateapi.com" },
   body: TRADOVATE }));
+// Le relevé « Performance » : Playwright le sert (jamais de vrai réseau). Une ligne redit le trade du jour
+// (même id 101-103 → pas de doublon), deux ramènent des semaines passées.
+const CSVH = [
+  'symbol,_priceFormat,_priceFormatType,_tickSize,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,duration',
+  'MNQZ6,0.01,0,0.25,101,103,2,21000.25,21010.25,40,10/03/2026 15:31:02,10/03/2026 15:35:10,248',
+  'MNQZ6,0.01,0,0.25,701,702,1,21000,21012,24,10/03/2026 15:31:00,10/03/2026 15:33:00,120',
+  'MNQZ6,0.01,0,0.25,703,704,2,21010,21030,80,10/06/2026 16:00:00,10/06/2026 16:05:00,300'
+].join('\r\n');
+await ctx.route('https://rpt-demo.tradovateapi.com/**', r => {
+  // Comme le serveur de Tradovate : un relevé cross-origin avec un jeton en en-tête → pré-vol CORS.
+  const cors = { 'access-control-allow-origin': 'https://trader.tradovate.com', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'POST,OPTIONS' };
+  if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors, body: '' });
+  r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'application/json' }, cors), body: JSON.stringify({ data: CSVH }) });
+});
 
 // ── L'extension ──
 let sw = ctx.serviceWorkers()[0] || await ctx.waitForEvent('serviceworker', { timeout: 15000 });
@@ -244,6 +270,28 @@ ok(c && c.find(x => x.startsWith(T4.id)) === T4.id + ':L:30:17:30:00', 'l’ongl
 ok(c && c.length === 5, 'le carnet a les 5 trades, sans doublon (' + (c && c.length) + ')');
 const seances = await m.evaluate(n => (getUserData().accounts[n].challenge.days || []).filter(d => String(d.date || '').slice(0, 10) === todayISO()).map(d => d.pl), C.nom);
 ok(seances.length === 1, 'une seule séance pour le jour : P&L net ' + JSON.stringify(seances));
+
+// ── L'HISTORIQUE : le trader ouvre son relevé « Performance » dans Tradovate ──
+// Le crochet en lit la RÉPONSE (ses trades passés), jamais l'en-tête (le jeton). Minotor l'importe sur la carte.
+const REPORT = 'https://rpt-demo.tradovateapi.com/v1/reports/requestreport';
+const avant = (await carnet()).length;
+await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performance', params: [{ name: 'account', value: 'APEX-123456-07' }], representationType: 'csv', timezone: 0 })), { url: REPORT });
+ok(!!(await attendre(async () => { const d = await disque(); return d.histo && d.histo['demo|APEX-123456-07']; }, 5000)), 'le worker a reçu le relevé Performance capté');
+const dh = await disque();
+ok(!JSON.stringify(dh.histo || {}).includes('JETON'), 'le relevé stocké ne contient pas le jeton (jamais lu dans l’en-tête)');
+c = await attendre(async () => { const l = await carnet(); return l.length === avant + 2 ? l : null; }, 7000, 100);
+ok(c && c.length === avant + 2, 'l’historique arrive sur la carte : +2 trades passés (' + (c && c.length) + ' au total)');
+ok(c && c.some(x => x.startsWith('701-702')) && c.some(x => x.startsWith('703-704')), 'les trades des semaines passées sont là (701-702, 703-704)');
+ok(c && c.filter(x => x.startsWith('101-103')).length === 1, 'le trade du jour (même id) n’est pas doublé');
+const histoDates = await m.evaluate(n => (getUserData().accounts[n].challenge.days || []).map(d => String(d.date || '').slice(0, 10)).filter(d => d === '2026-10-03' || d === '2026-10-06'), C.nom);
+ok(histoDates.includes('2026-10-03') && histoDates.includes('2026-10-06'), 'les séances passées sont créées (03 et 06 octobre)');
+const toastH = await m.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
+ok(/d’historique import/.test(toastH), 'une bulle annonce l’import de l’historique : ' + JSON.stringify(toastH.slice(0, 70)));
+// Rouvrir le même relevé : aucun doublon.
+await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performance', params: [{ name: 'account', value: 'APEX-123456-07' }], representationType: 'csv', timezone: 0 })), { url: REPORT });
+await pause(1500);
+ok((await carnet()).length === avant + 2, 'rouvrir le même relevé ne double rien');
+await m.screenshot({ path: S + 'shots/tvxe2e_histo_' + W + '.png' });
 
 // ── Rien vers Tradovate, rien de cassé ──
 ok(sockets.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && sockets.length === 2, 'seules les deux sockets de la page simulée ont été ouvertes (l’extension n’en ouvre aucune)');

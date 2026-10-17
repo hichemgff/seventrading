@@ -29,7 +29,11 @@ trader.tradovate.com                              minotortrading.com
   par un `Proxy` et écoute passivement. Ne touche jamais à ce que l'appli envoie
   (le jeton y passe en clair), ni au `sessionStorage`, ni aux en-têtes. **Le
   magasin des entités vit ici, le temps de la page** : il publie des trades déjà
-  calculés (les neufs aussitôt, tout une fois par minute).
+  calculés (les neufs aussitôt, tout une fois par minute). Il observe **aussi**,
+  en lecture seule, la *réponse* du relevé **« Performance »** que le trader ouvre
+  dans Tradovate (tout l'historique du compte) et le nom du compte dans les
+  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton), jamais
+  une requête de notre fait : le trader reste le seul à demander son relevé.
 - **`bridge.js`** (monde isolé) — relaie du monde principal au service worker
   (la CSP de Tradovate interdit au monde principal d'appeler l'extérieur).
 - **`sw.js`** — **sans état en mémoire** (Chrome l'endort après 30 s sans
@@ -61,8 +65,14 @@ dans l'étude.
    Synchro Tradovate**, et relie chaque compte Tradovate à son compte Minotor.
 
 Les trades du jour arrivent à la liaison, puis chaque nouveau trade en
-quelques secondes, tant que les deux onglets restent ouverts. Les jours
-d'avant : le relevé CSV, comme toujours (mêmes identifiants, jamais de doublon).
+quelques secondes, tant que les deux onglets restent ouverts.
+
+**Tout l'historique d'un compte** (ses jours et semaines passés) : le flux en
+direct ne porte que la journée en cours, mais il suffit d'**ouvrir une fois ton
+relevé « Performance » dans Tradovate** — l'extension en lit la réponse et Minotor
+range tous tes trades passés sur la carte, par le même chemin que l'import CSV
+(mêmes identifiants de paire d'exécutions → jamais de doublon avec le direct ni
+avec un CSV déposé). Le relevé CSV déposé à la main reste là en secours.
 
 ## La mettre à jour
 

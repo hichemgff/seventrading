@@ -87,6 +87,90 @@
     } catch (e) {}
   }
 
+  /* ── L'historique : le relevé « Performance » que le trader ouvre dans Tradovate ──
+   *
+   * Le flux de la socket ne porte que la journée de bourse en cours ; tout
+   * l'historique vit derrière le relevé « Performance », que l'appli Tradovate
+   * va chercher par HTTP quand le trader ouvre sa page d'historique. On lit, en
+   * lecture seule, la RÉPONSE de ce relevé (les trades passés) et le nom du
+   * compte dans les PARAMÈTRES de la requête (pour le ranger sur le bon compte).
+   * On ne lit JAMAIS l'en-tête Authorization (où passe le jeton), on n'envoie
+   * aucune requête : le trader reste le seul à demander son relevé. La page
+   * Minotor l'importe par son chemin CSV habituel (mêmes identifiants de paire
+   * d'exécutions → jamais de doublon avec le direct ou un CSV). */
+  var histoVus = {};      // empreinte → 1 : un même relevé n'est publié qu'une fois
+  function envRpt(url) {
+    try {
+      var h = new URL(url, window.location.href).host;
+      if (/(^|[.\/])rpt-live\b/.test(h)) return 'live';
+      if (/(^|[.\/])rpt-demo\b/.test(h)) return 'demo';
+    } catch (e) {}
+    return '';
+  }
+  // Le nom du compte, lu dans le corps de la requête (jamais dans les en-têtes).
+  // null = ce n'est pas le relevé « Performance » (format aller-retour) : on l'ignore.
+  function comptePerf(body) {
+    try {
+      var o = typeof body === 'string' ? JSON.parse(body) : body;
+      if (!o || o.name !== 'Performance') return null;
+      var p = (o.params || []).filter(function (x) { return x && x.name === 'account'; })[0];
+      return p && p.value != null ? String(p.value) : '';
+    } catch (e) { return null; }
+  }
+  function publierHisto(env, compte, texte) {
+    if (!env || typeof texte !== 'string') return;
+    var csv = texte;
+    if (csv.charAt(0) === '{') { try { var j = JSON.parse(csv); if (j && typeof j.data === 'string') csv = j.data; } catch (e) {} }
+    if (!csv || csv.indexOf('buyFillId') < 0) return;      // pas un relevé Performance aller-retour
+    var emp = env + '|' + (compte || '') + '|' + csv.length + '|' + csv.slice(0, 80);
+    if (histoVus[emp]) return; histoVus[emp] = 1;
+    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, histo: { env: env, compte: compte || '', csv: csv } }, window.location.origin); } catch (e) {}
+  }
+
+  function enveloppeHttp() {
+    // XHR : l'appli Tradovate passe par superagent, donc par XMLHttpRequest.
+    try {
+      var O = XMLHttpRequest.prototype.open, S = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.open = function (m, u) { try { this.__tvxUrl = u; } catch (e) {} return O.apply(this, arguments); };
+      XMLHttpRequest.prototype.send = function (b) {
+        try {
+          var u = this.__tvxUrl;
+          if (u && String(u).indexOf('requestreport') >= 0) {
+            var corps = b;
+            this.addEventListener('load', function () {
+              try {
+                if (this.status !== 200) return;
+                var compte = comptePerf(corps);           // null si ce n'est pas le relevé Performance
+                if (compte === null) return;              // on ne lit même pas la réponse des autres relevés
+                var env = envRpt(u), self = this;
+                setTimeout(function () { publierHisto(env, compte, self.responseText); }, 0);
+              } catch (e) {}
+            }, { passive: true });
+          }
+        } catch (e) {}
+        return S.apply(this, arguments);
+      };
+    } catch (e) {}
+    // fetch : au cas où l'appli y migre un jour.
+    try {
+      var F = window.fetch;
+      if (typeof F === 'function') {
+        window.fetch = function (input, init) {
+          var u = (input && input.url) || input;
+          var p = F.apply(this, arguments);
+          try {
+            if (u && String(u).indexOf('requestreport') >= 0 && comptePerf(init && init.body) !== null) {
+              p.then(function (res) {
+                try { res.clone().text().then(function (txt) { publierHisto(envRpt(u), comptePerf(init && init.body), txt); }); } catch (e) {}
+              });
+            }
+          } catch (e) {}
+          return p;
+        };
+      }
+    } catch (e) {}
+  }
+
   // Un Proxy sur le constructeur : on rend TOUJOURS l'instance native, telle
   // quelle. Tout le reste est dans un try/catch — en cas d'échec, on ne fait
   // rien, l'appli se connecte normalement.
@@ -105,4 +189,5 @@
     }
   }
   enveloppe();
+  enveloppeHttp();
 })();

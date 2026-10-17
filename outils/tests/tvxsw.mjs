@@ -141,6 +141,41 @@ async function run() {
   // 10. L'état pour le popup compte les trades en attente.
   t('le popup sait combien de trades attendent', (await sw({ k: 'etat' })).enAttente === 1);
 
+  // 11. L'HISTORIQUE : le relevé « Performance » capté (tous les trades passés du compte).
+  //     Les comptes 88 (APEX-123456-07) et 99 (TPT-777) sont reliés ; le relevé attend le compte relié,
+  //     part une fois, ne revient pas ; un même relevé ne crée aucun remous ; un plus complet repart ;
+  //     un relevé d'un compte non relié est gardé mais pas livré ; tout survit au redémarrage, et s'élague.
+  const CSV = 'symbol,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp\r\n'
+    + 'MNQZ6,2001,2002,2,21000.25,21010.25,40,10/03/2026 15:31:00,10/03/2026 15:33:00';
+  const majH0 = local.maj;
+  horloge += 5000;
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV });
+  t('un relevé Performance capté est gardé sur le disque', local.histo && local.histo['demo|APEX-123456-07'] && local.histo['demo|APEX-123456-07'].csv.indexOf('buyFillId') >= 0);
+  t('… et réveille l’onglet Minotor (le compte est relié)', local.maj !== majH0);
+  r = await sw({ k: 'pull' });
+  t('pull rend l’historique du compte relié', r.histo && r.histo.length === 1 && r.histo[0].compte === 'APEX-123456-07' && r.histo[0].csv === CSV);
+  const empH = r.histo[0].emp;
+  await sw({ k: 'histoAck', cle: 'demo|APEX-123456-07', emp: empH });
+  t('après l’accusé, l’historique ne revient plus', (await sw({ k: 'pull' })).histo.length === 0);
+  const majAvant = local.maj, ecritsAvant = ecrits.filter(w => w.zone === 'local').length;
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV });
+  t('rouvrir le même relevé ne réveille pas Minotor', local.maj === majAvant);
+  t('… n’écrit rien sur le disque', ecrits.filter(w => w.zone === 'local').length === ecritsAvant);
+  t('… et ne le réoffre pas', (await sw({ k: 'pull' })).histo.length === 0);
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV + '\r\nMNQZ6,2003,2004,1,21010.25,21005.25,-10,10/16/2026 15:40:00,10/16/2026 15:42:00' });
+  r = await sw({ k: 'pull' });
+  t('un relevé plus complet repart (empreinte neuve)', r.histo.length === 1 && r.histo[0].emp !== empH);
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-NON-RELIÉ', csv: CSV });
+  r = await sw({ k: 'pull' });
+  t('un relevé d’un compte non relié n’est pas livré', !r.histo.some(function (h) { return h.compte === 'APEX-NON-RELIÉ'; }));
+  t('… mais il est gardé pour quand on le reliera', !!local.histo['demo|APEX-NON-RELIÉ']);
+  sw = demarrer();
+  r = await sw({ k: 'pull' });
+  t('après un redémarrage, l’historique non accusé est toujours là', r.histo.some(function (h) { return h.compte === 'APEX-123456-07'; }));
+  horloge += 11 * 864e5;                        // 11 jours plus tard
+  await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV + ' encore' });
+  t('un relevé de plus de 10 jours est élagué', !local.histo['demo|APEX-NON-RELIÉ'] && !!local.histo['demo|APEX-123456-07']);
+
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }

@@ -99884,6 +99884,12 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
         .catch(function (e) { console.error('Synchro Tradovate :', e); });
       return;
     }
+    if (d.type === 'histo') {
+      // Le relevé « Performance » capté : tout l'historique du compte, dans la même file.
+      TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerHisto(d); })
+        .catch(function (e) { console.error('Synchro Tradovate (historique) :', e); });
+      return;
+    }
   }
 
   // Le compte Minotor relié à une clé Tradovate (env|id).
@@ -99940,6 +99946,61 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
   }
   function tvxSign(t) { return t.date + '|' + t.t0 + '|' + t.t1 + '|' + t.sens + '|' + (t.sym || '') + '|' + t.qty + '|' + t.ent + '|' + t.sor; }
   function dernierRp(rp) { var o = {}; rp.forEach(function (r) { o[r.td] = r.pnl; }); return o; }
+
+  // Le compte Minotor relié à un compte Tradovate désigné par son nom (le relevé Performance le porte, pas l'id).
+  function compteParNom(env, nom) {
+    var d = getUserData(); if (!d || !d.accounts) return null;
+    var noms = Object.keys(d.accounts);
+    for (var i = 0; i < noms.length; i++) {
+      var x = d.accounts[noms[i]].tvx;
+      if (x && x.env === env && String(x.nom) === String(nom)) return noms[i];
+    }
+    return null;
+  }
+
+  /* ── L'arrivée de l'historique (le relevé « Performance ») ──
+     Le flux en direct ne porte que la journée en cours ; quand le trader ouvre son
+     relevé d'historique dans Tradovate, l'extension en capte la réponse (jamais le
+     jeton) et nous l'envoie ici. On l'importe par le MÊME parseur que l'import CSV
+     (tvLire) : les paires d'exécutions portent les mêmes identifiants que le direct
+     et qu'un CSV déposé, donc rien n'est jamais compté deux fois. */
+  async function appliquerHisto(h) {
+    if (!h || !h.csv || !on()) return;
+    var nom = compteParNom(h.env, String(h.compte || ''));
+    if (!nom) { return; }                               // pas (encore) relié : on n'accuse pas, le relevé attend
+    if (typeof tvLire !== 'function') return;
+    var lu = tvLire(h.csv);
+    var trades = (lu && lu.trades) || [];
+    if (!trades.length) { versExt('histoAck', { cle: h.cle, emp: h.emp }); return; } // vide ou illisible : inutile de le réoffrir
+    var d = getUserData();
+    var acc = d.accounts[nom], x = acc.tvx || {};
+    var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
+    if (!C) return;                                     // pas de carnet : on réessaiera au prochain tirage
+    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
+    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
+    var neuf = [];
+    trades.forEach(function (t) {
+      if (x.depuis && t.date < x.depuis) return;        // un plancher éventuel (après un reset) reste respecté
+      if (deja[t.id]) return;                           // même paire d'exécutions qu'un trade déjà là
+      if (sign[tvxSign(t)]) return;                     // même trade importé autrement
+      deja[t.id] = 1; sign[tvxSign(t)] = 1; neuf.push(t);
+    });
+    if (neuf.length) {
+      C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
+      var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
+      if (C.tv.trades.length > MAX) C.tv.trades = C.tv.trades.slice(-MAX);
+      if (x.id != null) acc.tvx = Object.assign({}, x, { vu: Date.now(), histo: todayISOsafe() });
+      try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
+      toastHisto(nom, neuf.length);
+      redessiner(nom);
+    }
+    versExt('histoAck', { cle: h.cle, emp: h.emp });
+  }
+  function todayISOsafe() { return (typeof todayISO === 'function') ? todayISO() : new Date().toISOString().slice(0, 10); }
+  function toastHisto(nom, n) {
+    var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
+    toast(n + ' trade' + (n > 1 ? 's' : '') + ' d’historique importé' + (n > 1 ? 's' : '') + ' · ' + esc(nm), '');
+  }
 
   // La vue ouverte se redessine comme après une synchro entre appareils : à la même hauteur, jamais pendant une saisie.
   function redessiner(nom) {
@@ -100007,7 +100068,10 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
       var x = d.accounts[n].tvx; if (x && (x.env + '|' + x.id) === cle && n !== nom) delete d.accounts[n].tvx;
     });
     var c = TVX.vus[cle] || {};
-    d.accounts[nom].tvx = { env: env, id: id, nom: c.nom || String(id), depuis: (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().slice(0, 10)) };
+    // Pas de plancher « depuis » à la liaison : on veut TOUT l'historique du compte sur la carte
+    // (le relevé Performance capté le ramène, le direct ne porte que la journée). Les identifiants de
+    // paire d'exécutions évitent les doublons. `depuis` ne sert qu'à écarter l'avant d'un reset, s'il est posé un jour.
+    d.accounts[nom].tvx = { env: env, id: id, nom: c.nom || String(id) };
     await saveUserData(d);
     envoyerReady();
     rafraichirPanneau();
@@ -100068,10 +100132,11 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
         relies.forEach(function (n) {
           var x = d.accounts[n].tvx;
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + (x.env === 'live' ? 'Live' : 'Démo') + '</span></div>'
+            + '<span>' + esc(x.nom) + ' · ' + (x.env === 'live' ? 'Live' : 'Démo') + (x.histo ? ' · historique importé' : '') + '</span></div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
         });
         h += '</div>';
+        h += '<div class="tvx-aide tvx-aide-hist">Pour récupérer <b>tout l’historique</b> d’un compte relié (les jours et semaines déjà passés), ouvre une fois ton relevé <b>Performance</b> dans Tradovate : Minotor le range tout seul sur la carte. Le direct, lui, ne porte que la journée en cours.</div>';
       }
       if (vus.length) {
         h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';

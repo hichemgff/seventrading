@@ -41,7 +41,8 @@ const jour0 = () => p.evaluate(n => (getUserData().accounts[n].challenge.days ||
 function lot(rows, rp, cid, cnom, env) {
   return { id: (env || 'demo') + '|' + (cid || 88), env: env || 'demo', cid: cid || 88, cnom: cnom || 'APEX-123456-07', at: 1, rows, rp: rp || [] };
 }
-// Les trades sont datés d'aujourd'hui : la liaison fixe « depuis » à aujourd'hui, et un trade d'avant est (à raison) ignoré.
+// Les trades du direct sont datés d'aujourd'hui. La liaison ne pose plus de plancher « depuis »
+// (on veut tout l'historique) ; le garde-fou « depuis » est testé à part (section 7), posé à la main.
 const auj = await p.evaluate(() => todayISO());
 const T = (hms) => Date.parse(auj + 'T' + hms + 'Z');
 const RL = { id: '101-103', sym: 'MNQZ6', q: 2, pa: 21000.25, pv: 21010.25, vpp: 2,
@@ -89,7 +90,7 @@ ok(!(await pageMsgs()).some(m => m.type === 'ack'), '… et n’est pas accusé 
 await p.evaluate(a => tvxLierCle('demo|88', a), C.nom); await pause(300);
 const lie = await p.evaluate(n => getUserData().accounts[n].tvx, C.nom);
 ok(lie && lie.env === 'demo' && lie.id === 88, 'le compte Minotor est relié au compte Tradovate');
-ok(lie && lie.depuis, '… avec une date « depuis »');
+ok(lie && !lie.depuis, '… sans plancher « depuis » : tout l’historique sera accepté');
 ready = (await pageMsgs()).filter(m => m.type === 'ready').pop();
 ok(ready && ready.envoyer.includes('demo|88'), 'la liaison redemande le compte à l’extension (ready · envoyer)');
 
@@ -153,6 +154,45 @@ const panneau = await p.evaluate(() => {
 ok(panneau && panneau.relies >= 1, 'le panneau Mon profil liste le(s) compte(s) relié(s) (' + (panneau && panneau.relies) + ')');
 ok(panneau && panneau.texte && panneau.sw, '… avec l’état et l’interrupteur de synchro');
 await p.screenshot({ path: S + 'shots/tvsync_profil_' + W + '.png' });
+try { await p.evaluate(() => closeSettings()); } catch (e) {}
+await pause(200);
+
+// ── 11. L'HISTORIQUE : le relevé « Performance » capté importe tout le passé sur la carte ──
+const HN = await p.evaluate(() => {
+  const A = getUserData().accounts;
+  const nom = Object.keys(A).filter(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active' && !A[k].tvx)[0];
+  // Un trade déjà présent (même id qu'une ligne du relevé) : il ne doit pas doubler.
+  A[nom].challenge.tv = { frais: 1.3, trades: [{ id: '501-502', sym: 'MNQZ6', qty: 1, sens: 'L', ent: 21000, sor: 21012, brut: 24, date: '2026-10-03', t0: '15:31:00', t1: '15:33:00', sec: 120 }], fraisJour: {} };
+  A[nom].tvx = { env: 'demo', id: 55, nom: 'HIST-1' };
+  getUserData().tvFuseau = 'Europe/Paris';
+  return nom;
+});
+const CSVH = [
+  'symbol,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp',
+  'MNQZ6,501,502,1,21000,21012,24,10/03/2026 15:31:00,10/03/2026 15:33:00',
+  'MNQZ6,503,504,2,21010,21030,80,10/06/2026 16:00:00,10/06/2026 16:05:00',
+  'MNQZ6,505,506,1,21040,21020,-40,10/14/2026 14:20:00,10/14/2026 14:26:00'
+].join('\r\n');
+const carnetH = () => p.evaluate(n => (getUserData().accounts[n].challenge.tv.trades || []).map(t => ({ id: t.id, date: t.date, brut: t.brut })), HN);
+// Un relevé pour un compte NON relié : rien, pas d'accusé (il attend dans l'extension).
+await ext('histo', { env: 'demo', compte: 'INCONNU-1', csv: CSVH, emp: 'eX', cle: 'demo|INCONNU-1' });
+await pause(300);
+ok((await carnetH()).length === 1, 'un relevé d’un compte non relié n’est pas importé');
+ok(!(await pageMsgs()).some(m => m.type === 'histoAck' && m.cle === 'demo|INCONNU-1'), '… et n’est pas accusé');
+// Le relevé du compte relié : tout l'historique arrive, sans doubler l'existant.
+await ext('histo', { env: 'demo', compte: 'HIST-1', csv: CSVH, emp: 'e1', cle: 'demo|HIST-1' });
+await pause(600);
+let ch = await carnetH();
+ok(ch.length === 3, 'le relevé Performance ramène tout l’historique sur la carte (3 trades, ' + ch.length + ')');
+ok(ch.filter(t => t.id === '501-502').length === 1, 'le trade déjà présent (même id) n’est pas doublé');
+ok(ch.some(t => t.id === '503-504' && t.date === '2026-10-06') && ch.some(t => t.id === '505-506' && t.date === '2026-10-14'), 'les trades des semaines passées sont datés correctement');
+const toastH = await p.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
+ok(/2 trades d’historique importés/.test(toastH), 'une bulle annonce l’import de l’historique : ' + JSON.stringify(toastH.slice(0, 60)));
+ok((await pageMsgs()).some(m => m.type === 'histoAck' && m.cle === 'demo|HIST-1' && m.emp === 'e1'), 'le relevé est accusé (il ne sera plus réoffert)');
+// Rejoué : aucun doublon.
+await ext('histo', { env: 'demo', compte: 'HIST-1', csv: CSVH, emp: 'e2', cle: 'demo|HIST-1' });
+await pause(400);
+ok((await carnetH()).length === 3, 'le même relevé rejoué ne double rien');
 
 ok(errs.length === 0, 'aucune erreur de page' + (errs.length ? ' — ' + errs.slice(0, 3).join(' | ') : ''));
 await fin();
