@@ -9,6 +9,7 @@
     "https://trader.tradovate.com/*",
     "https://web-trader.ninjatrader.com/*",
     "https://seventrading.vercel.app/*",
+    "https://*.vercel.app/*",
     "https://minotortrading.com/*",
     "https://www.minotortrading.com/*"
   ],
@@ -36,6 +37,7 @@
     {
       "matches": [
         "https://seventrading.vercel.app/*",
+        "https://*.vercel.app/*",
         "https://minotortrading.com/*",
         "https://www.minotortrading.com/*"
       ],

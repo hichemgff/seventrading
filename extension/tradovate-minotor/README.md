@@ -54,6 +54,14 @@ dans l'étude.
 - Écrire à NinjaTrader (accès partenaire en lecture seule), publier la politique
   de confidentialité, préparer la fiche du store.
 
+## Note sur le build de test
+
+Ce manifeste inclut `https://*.vercel.app/*` pour que la synchro marche aussi sur
+les **aperçus Vercel** d'une branche (pratique pour tester avant la production).
+Pour la publication sur le Chrome Web Store, **retirer ce motif** et ne garder que
+`minotortrading.com` et `seventrading.vercel.app` : le store refuse un accès à des
+hôtes plus larges que nécessaire.
+
 ## Licence
 
 Code sous licence MIT (voir `LICENSE`). « Tradovate » et « NinjaTrader » sont des
