@@ -171,7 +171,7 @@ ok(fi.ordre.every((v,i,a)=>v>=0&&(!i||v>a[i-1])),'l’ordre : le pupitre, le som
 const pc=await p.evaluate(()=>{const c=document.querySelector('#swd-pos .sw-p'),K=[...c.querySelectorAll('.sw-k')],t=e=>e.textContent.replace(/\s+/g,' ').trim();
   return {id:c.id,l:t(K[0].querySelector('span')),v:t(K[0].querySelector('b')),e:t(K[0].querySelector('em')),rl:t(K[2].querySelector('span')),rv:t(K[2].querySelector('b')),re:t(K[2].querySelector('em')),
     lat:swcEtat('APX-1-C',getUserData()).lat,cock:!!document.querySelector('#sw .sw-p .sw-k span')&&[...document.querySelectorAll('#sw .sw-k span')].some(x=>/ce compte/.test(x.textContent))}});
-ok(pc.id==='swd-p-p1'&&pc.l==='Latent · ce compte'&&Math.abs(parseFloat(pc.v.replace(/[^\d.]/g,''))-Math.abs(pc.lat))<.01&&/sur 2 comptes/.test(pc.e)
+ok(pc.id==='swd-p-p1'&&pc.l==='Latent · ce compte'&&Math.abs(parseFloat(pc.v.replace(/[^\d.]/g,''))-Math.abs(pc.lat))<.01&&/−\$515 en tout/.test(pc.e)
   &&pc.rl==='Risque · ce compte'&&pc.rv==='$940'&&/% de son DD · \$1,880 en tout/.test(pc.re)&&!pc.cock,
   'la position copiée sur deux comptes, dans la fiche : la part de ce compte (latent '+pc.v+', risque '+pc.rv+' · '+pc.re+'), le total dessous ; le cockpit garde le total');
 ok(/3 séances/.test(fi.sc)&&/À plat à 22:59/.test(fi.nuit),'un compte des deux modes le dit (ses 3 séances de scalping comptent dans le solde) ; la nuit de la firme sous le parcours');

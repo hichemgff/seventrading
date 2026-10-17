@@ -26741,6 +26741,9 @@ html.v2 .sidebar .nav-item.jdm-nav .nav-item-icon svg{width:18px;height:18px}
 :is(#sw,.swd) .sw-p-ks>.sw-k{padding:12px 12px 0;border-left:1px solid var(--s-filet)}
 :is(#sw,.swd) .sw-p-ks>.sw-k:first-child{border-left:0;padding-left:2px}
 :is(#sw,.swd) .sw-p-ks>.sw-k b{font-size:18px}
+/* dans la fiche d'un compte (sw-fiche.js), la part du compte : « · ce compte » se tait quand la carte est étroite */
+@container sw (max-width:520px){:is(#sw,.swd) .sw-k .sw-kc{display:none}}
+:is(#sw,.swd) .sw-nw{white-space:nowrap}
 :is(#sw,.swd) .sw-p-al{display:flex;flex-wrap:wrap;gap:6px}
 :is(#sw,.swd) .sw-al{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;height:28px;padding:0 10px;border-radius:999px;background:#2C2C2E;font-size:12.5px;color:#fff}
 :is(#sw,.swd) .sw-al svg{width:14px;height:14px;flex:0 0 auto;color:#AEAEB2}
@@ -98940,11 +98943,11 @@ function swPosCarteHTML(p,now,k){
     +'<div class="sw-p-ks">'
       +(un
         // Dans la fiche d'un compte : sa part (le même nombre de contrats sur chaque compte), et le total de la position dessous.
-        ?'<div class="sw-k"><span>Latent · ce compte</span><b class="'+(pl1==null?'t-vide':swTon(pl1))+'">'+(pl1==null?'—':swUsd(pl1,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+(pl!=null?' · '+swUsd(pl,true)+' sur '+n+' comptes':'')+'</em></div>'
+        ?'<div class="sw-k"><span>Latent<span class="sw-kc"> · ce compte</span></span><b class="'+(pl1==null?'t-vide':swTon(pl1))+'">'+(pl1==null?'—':swUsd(pl1,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+(pl!=null?' · <span class="sw-nw">'+swUsd(pl,true)+'</span> en tout':'')+'</em></div>'
         :'<div class="sw-k"><span>Latent</span><b class="'+(pl==null?'t-vide':swTon(pl))+'">'+(pl==null?'—':swUsd(pl,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+'</em></div>')
       +'<div class="sw-k"><span>Cours</span><b>'+(c?swPx(c.p,p.sym):'—')+'</b><em>'+(c?(c.est?'estimé en direct':I.fut?'différé ~10 min':'différé'):swErr('cotes')?'source indisponible':'arrive…')+'</em></div>'
       +(un
-        ?'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé · ce compte':'Risque · ce compte')+'</span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)))+'</b><em>'+(r1==null?'perte non bornée':r1>0&&Ek&&Ek.room>0?Math.round(r1/Ek.room*100)+' % de son DD · '+swUsd(r1*n)+' en tout':swUsd(Math.abs(r1)*n)+' sur '+n+' comptes')+'</em></div>'
+        ?'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé':'Risque')+'<span class="sw-kc"> · ce compte</span></span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)))+'</b><em>'+(r1==null?'perte non bornée':r1>0&&Ek&&Ek.room>0?Math.round(r1/Ek.room*100)+' % de son DD · <span class="sw-nw">'+swUsd(r1*n)+'</span> en tout':'<span class="sw-nw">'+swUsd(Math.abs(r1)*n)+'</span> sur '+n+' comptes')+'</em></div>'
         :'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé au stop':'Risque au stop')+'</span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)*n))+'</b><em>'+(r1==null?'perte non bornée':pire&&r1>0?Math.round(pire.q*100)+' % du DD · '+swE(swNom(pire.k)):atr!=null?'stop à '+atr.toFixed(1).replace('.',',')+' ATR':n>1?swUsd(Math.abs(r1))+' par compte':'')+'</em></div>')
     +'</div>'
     +(al.length?'<div class="sw-p-al">'+al.map(function(x){return '<span class="sw-al t-'+x.t+'" data-tip="'+swE(x.d)+'">'+swSF(x.sf)+'<b>'+swE(x.l)+'</b>'+(x.cd?'<em data-cd="'+x.cd+'">'+swDuree(x.cd-now)+'</em>':'')+'</span>'}).join('')+'</div>':'')

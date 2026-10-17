@@ -588,8 +588,8 @@ pas, sauf une chose : Mes comptes y cache les comptes réglés « Swing » seule
   - le sommaire (`cpdNavItems` enveloppé) : Positions · Journal · Payouts (financé) · Analyse · Le compte ; « + Position » ;
   - **Tes positions** (`#swd-pos`) : les cartes du cockpit et tous leurs gestes — **les styles du cockpit valent pour
     `:is(#sw,.swd)`** (`swing.css`) ; une position copiée sur plusieurs comptes y montre **la part de ce compte** (« Latent ·
-    ce compte », « Risque · ce compte » et la part de son drawdown, le total dessous : `swPosCarteHTML(p, now, k)`, la carte
-    `#swd-p-…`, le cockpit garde le total) ; une note pour un compte des deux modes ;
+    ce compte », « Risque · ce compte » — « ce compte » se tait sur une carte étroite —, la part de son drawdown et le total
+    « en tout » : `swPosCarteHTML(p, now, k)`, la carte `#swd-p-…` ; le cockpit garde le total) ; une note pour un compte des deux modes ;
   - **Ton journal** (`#swd-jr`) : une ligne par position clôturée (date, actif, sens, motif, R, net du compte), 10 puis
     « Voir les N plus anciennes », ⋯ : Rouvrir, Supprimer ;
   - les Payouts d'un financé, inchangés ;

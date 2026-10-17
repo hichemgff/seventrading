@@ -241,6 +241,9 @@
 :is(#sw,.swd) .sw-p-ks>.sw-k{padding:12px 12px 0;border-left:1px solid var(--s-filet)}
 :is(#sw,.swd) .sw-p-ks>.sw-k:first-child{border-left:0;padding-left:2px}
 :is(#sw,.swd) .sw-p-ks>.sw-k b{font-size:18px}
+/* dans la fiche d'un compte (sw-fiche.js), la part du compte : « · ce compte » se tait quand la carte est étroite */
+@container sw (max-width:520px){:is(#sw,.swd) .sw-k .sw-kc{display:none}}
+:is(#sw,.swd) .sw-nw{white-space:nowrap}
 :is(#sw,.swd) .sw-p-al{display:flex;flex-wrap:wrap;gap:6px}
 :is(#sw,.swd) .sw-al{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:100%;height:28px;padding:0 10px;border-radius:999px;background:#2C2C2E;font-size:12.5px;color:#fff}
 :is(#sw,.swd) .sw-al svg{width:14px;height:14px;flex:0 0 auto;color:#AEAEB2}
