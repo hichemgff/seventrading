@@ -695,7 +695,7 @@ function mtPlanCompte(P,n){
     // v3 : une branche choisie par le trader (1 à 4, 5 = au-delà de T4), le conseil restant dans c / au.
     if(c.branche.man&&+c.branche.t>=1&&+c.branche.t<=5){r.man=true;r.tm=+c.branche.t}}
   if(c&&c.amplitude&&c.amplitude.val!=null&&isFinite(+c.amplitude.val))r.amp=+c.amplitude.val;
-  var a=mtCompte(n),pd=a&&a[a.phase||'challenge'],j=pd&&Array.isArray(pd.days)?pd.days.find(function(x){return x&&x.date===P.k}):null;
+  var a=mtCompte(n),pd=a&&a[a.phase||'challenge'],j=pd&&Array.isArray(pd.days)?pd.days.find(function(x){return x&&!x.sw&&x.date===P.k}):null;
   r.heure=String(j&&j.risk&&j.risk.heure||f.eq&&f.eq.heure||'').split(' — ')[0].trim();
   return r;
 }

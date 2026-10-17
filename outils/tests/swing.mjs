@@ -182,7 +182,9 @@ ok(await p.evaluate(()=>/stop se place au-dessous/.test(document.getElementById(
 await p.fill('#swf-stop','29050');await p.fill('#swf-c1','30200');
 await clic('#sw-f [data-swf="cpt"][data-v="APX-1-C"]',250);
 const aide=await p.evaluate(()=>({s:document.getElementById('swf-aide-stop').textContent,r:document.getElementById('swf-aide-r').textContent,t:document.getElementById('swf-taille').textContent}));
-ok(/350 pts/.test(nb(aide.s))&&/\$700/.test(aide.s)&&/28 %/.test(nb(aide.s))&&/\+2,3 R/.test(aide.r),'à mesure : 350 pts, $700 par compte, 28 % du drawdown d’Apex 50K #1, C1 +2,3 R');
+// La position clôturée le 24 sept. (+$3,957.96) compte dans le solde d’Apex 50K #1 (outils/swing/sw-comptes.js) : le seuil EOD
+// est plafonné au départ, il reste $4,787.96 de drawdown — $700, c’est 15 %.
+ok(/350 pts/.test(nb(aide.s))&&/\$700/.test(aide.s)&&/15 %/.test(nb(aide.s))&&/\+2,3 R/.test(aide.r),'à mesure : 350 pts, $700 par compte, 15 % du drawdown d’Apex 50K #1, C1 +2,3 R ('+nb(aide.s).replace(/\s+/g,' ')+')');
 ok(/Ton plan de la semaine/.test(aide.t),'la taille que permet ton plan de la semaine : '+nb(aide.t).slice(0,110));
 await shot('05_feuille');
 await p.keyboard.press(process.platform==='darwin'?'Meta+Enter':'Control+Enter');await pause(400);

@@ -1930,10 +1930,11 @@ function eqEcrire(){
 function eqJourDuCompte(acc,k){
   var ph=acc.phase||'challenge',pd=acc[ph]; if(!pd)return null;
   if(!Array.isArray(pd.days))pd.days=[];
-  var i=pd.days.findIndex(function(x){return String(x.date||'').slice(0,10)===k});
+  // (jamais une séance swing : elle ne porte que le résultat des positions clôturées ce jour-là)
+  var i=pd.days.findIndex(function(x){return !x.sw&&String(x.date||'').slice(0,10)===k});
   if(i>=0)return pd.days[i];
   if(typeof jourWeekend==='function'&&jourWeekend(k))return null;
-  i=pd.days.findIndex(function(x){return !String(x.date||'').trim()});
+  i=pd.days.findIndex(function(x){return !x.sw&&!String(x.date||'').trim()});
   if(i>=0){pd.days[i].date=k;return pd.days[i]}
   pd.days.push(Object.assign(typeof emptyDay==='function'?emptyDay():{pl:0,notes:'',date:''},{date:k}));
   return pd.days[pd.days.length-1];
@@ -3925,7 +3926,7 @@ function eqDereporter(f,k,d){
   (f.accs||[]).forEach(function(nom){
     var acc=d.accounts&&d.accounts[nom],ph=acc&&(acc.phase||'challenge'),pd=acc&&acc[ph];
     if(!pd||!Array.isArray(pd.days))return;
-    var i=pd.days.findIndex(function(x){return String(x&&x.date||'').slice(0,10)===k}),j=pd.days[i];if(!j||!j.risk)return;
+    var i=pd.days.findIndex(function(x){return x&&!x.sw&&String(x.date||'').slice(0,10)===k}),j=pd.days[i];if(!j||!j.risk)return;
     ids.forEach(function(id){
       var t=v2&&f===EQ.f&&EQ_CPT.indexOf(id)>=0?eqTexteCompte(id,nom):f.eq[id];
       if(String(t||'').trim()&&j.risk[id]===t)delete j.risk[id];

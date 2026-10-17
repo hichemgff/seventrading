@@ -182,7 +182,7 @@ for(const [W,H] of TAILLES){
   await suivant(p,1400);
   const D=await p.evaluate(()=>{const d=getUserData();return {
     onb:d.onboarded,br:!!d.obBrouillon,ls:localStorage.getItem('jd-ob:neuf-a'),
-    acc:Object.keys(d.accounts).sort().map(k=>{const a=d.accounts[k];return {k,nom:a.displayName,ph:a.phase,size:a.size,dd:a.drawdown,ddType:a.ddType,ct:a.challenge.target,pt:a.funded.phaseTotal,cpf:!!a.cpf,live:!!a.live,rules:a.rules.length}}),
+    acc:Object.keys(d.accounts).sort().map(k=>{const a=d.accounts[k];return {k,nom:a.displayName,ph:a.phase,size:a.size,dd:a.drawdown,ddType:a.ddType,ct:a.challenge.target,pt:a.funded.phaseTotal,cpf:!!a.cpf,live:!!a.live,rules:a.rules.length,mode:a.mode||''}}),
     dep:d.accounting.expenses.map(e=>({a:e.account,p:e.price,lot:!!e.lot,c:e.comment})),liens:(d.liens||[]).map(l=>l.comptes.length),
     regles:(d.risk.regles||[]).map(r=>r.label),rules:d.rules.challenge.length,clip:d.setup.clipSize,setup:d.setup,fz:d.tvFuseau,
     social:d.social,profil:{prenom:d.profil.prenom,photo:!!d.profil.photo,mini:!!d.profil.mini},hc:d.hasChallenge,hf:d.hasFunded,pub:window.__pub}});
@@ -192,6 +192,7 @@ for(const [W,H] of TAILLES){
   ok(D.acc.filter(a=>a.ph==='challenge').every(a=>a.ct===3000&&a.dd===2000&&a.ddType==='eod'&&a.cpf&&a.rules>=3),'challenges : objectif, drawdown, type, formule et règles du comparateur');
   ok(D.dep.length===2&&D.dep.every(e=>e.p>0&&e.lot&&/^Achat/.test(e.c)),'comptabilité : deux achats, reliés en lot');
   ok(D.liens.length===1&&D.liens[0]===2,'comptes linkés : un groupe de deux');
+  ok(D.acc.every(a=>!a.mode),'un trader de scalping : ses comptes n’ont pas de mode (ils restent au Scalping)');
   ok(D.regles.length===6&&D.regles.indexOf('Trader uniquement en session US (15:30 → 22:00)')>=0&&D.regles.indexOf('Trader uniquement de 09:30 à 11:00')>=0&&D.regles.indexOf('1 contrat au maximum')>=0,'Discipline : six règles dans risk.regles ('+D.regles.length+')');
   ok(D.rules===6&&D.clip===1,'data.rules (ancienne liste) et setup.clipSize gardés d’accord');
   ok(D.setup.instrument==='NQ, ES'&&D.setup.experience==='3ans'&&D.setup.plateformes[0]==='tradovate'&&D.fz==='America/New_York','setup : contrats, expérience, plateforme ; fuseau du relevé');
@@ -221,7 +222,8 @@ for(const [W,H] of TAILLES){
 
   // ═══ Chemin 3 : « J'ai déjà des comptes » — un live en cours, saisie à la main ═══
   await nouveau(p,'neuf-c');
-  await p.evaluate(()=>{OB.s.chemin='encours';OB.s.firmes=['_autre'];obAller('comptes',1)});await p.waitForTimeout(700);
+  // Ce trader fait du swing et du day trading (outils/swing/sw-comptes.js) : ses comptes se tradent dans les deux modes.
+  await p.evaluate(()=>{OB.s.chemin='encours';OB.s.firmes=['_autre'];OB.s.styles=['Swing','Day trading'];OB.s.vues.trading=1;obAller('comptes',1)});await p.waitForTimeout(700);
   const ic=await p.evaluate(()=>OB.s.comptes[0].id);
   await p.click(`#ob [data-c="${ic}"][data-k="f"][data-v="_autre"]`);await p.waitForTimeout(150);
   await p.fill(`#ob input[data-k="fnom"][data-c="${ic}"]`,'Earn2Trade');
@@ -236,10 +238,11 @@ for(const [W,H] of TAILLES){
   ok(await etape(p)==='regles','compte en cours complet → Tes règles');
   await p.evaluate(()=>obAller('recap',1));await p.waitForTimeout(500);
   await suivant(p,1300);
-  const D3=await p.evaluate(()=>{const d=getUserData();const k=Object.keys(d.accounts)[0],a=d.accounts[k];return {k,live:a.live,ph:a.phase,firm:a.propFirm,size:a.size,cree:a.createdAt,j:a.funded.days[0],dep:d.accounting.expenses[0]}});
+  const D3=await p.evaluate(()=>{const d=getUserData();const k=Object.keys(d.accounts)[0],a=d.accounts[k];return {k,live:a.live,ph:a.phase,firm:a.propFirm,size:a.size,cree:a.createdAt,j:a.funded.days[0],dep:d.accounting.expenses[0],mode:a.mode,dm:d.mode,dms:(d.modes||[]).join(',')}});
   ok(D3.k==='ACC-01-F'&&D3.live===true&&D3.ph==='funded'&&D3.firm==='Earn2Trade'&&D3.size===100000,'live : compte financé marqué live, firme saisie');
   ok(D3.j&&D3.j.pl===1840.5&&D3.j.notes==='Reporté à la création du compte'&&/^2026-0[89]/.test(D3.j.date)&&/^2026-09-01/.test(D3.cree),'déjà réalisé → première séance ; date d’ouverture gardée');
   ok(D3.dep&&D3.dep.price===150&&D3.dep.date==='2026-09-01'&&D3.dep.propfirm==='Earn2Trade','achat daté de l’ouverture');
+  ok(D3.mode==='deux'&&D3.dm==='scalping'&&D3.dms==='scalping,swing','swing et day trading : le compte se trade dans les deux modes, le tableau de bord commence au Scalping ('+D3.mode+', '+D3.dm+', '+D3.dms+')');
   await p.click('#ob [data-ob="seul"]');await p.waitForTimeout(500);
 
   // ═══ Reprendre là où on s'était arrêté ═══

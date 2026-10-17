@@ -57,7 +57,12 @@ const etats=[
  ['équation page',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();"],['équation fiche',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('amplitude')"],['équation forme',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('forme')"],['équation chemin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(1)"],['équation fin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(eqCheminEtapes().length)"],['équation avis',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqNivChoisir('forme',2);eqNotes(EQ.f).forEach(function(id,i){eqNiv(id,i%3)});var s=document.getElementById('eq-avis-s');s&&s.scrollIntoView({block:'start'})"],['profil',"openSettings()"],
  ['admin',"switchView('admin');try{cpfAdmOnglet('pilotage')}catch(e){}"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],
  ['admin firmes',"switchView('admin');cpfAdmOnglet('firmes')"],['admin commu',"switchView('admin');cpfAdmOnglet('com')"]];
-if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')"],['swing feuille',"swPosOuvrir('p1')"],['swing stress',"try{swfFermer(true)}catch(e){};SW.ui.sc=-9.86;swBloc('sw-stress')"]);
+if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')"],['swing feuille',"swPosOuvrir('p1')"],['swing stress',"try{swfFermer(true)}catch(e){};SW.ui.sc=-9.86;swBloc('sw-stress')"],
+  // les comptes en mode Swing (outils/swing/sw-comptes.js, sw-fiche.js) : Mes comptes, la fiche d'un challenge et d'un financé, le choix des comptes
+  ['swing comptes',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge')"],
+  ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
+  ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
+  ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
 const tout={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;

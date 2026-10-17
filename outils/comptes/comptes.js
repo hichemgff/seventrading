@@ -22,6 +22,8 @@ var CPT={vue:'cartes',q:'',tri:{col:'',dir:1},menu:null,rendu:0,scroll:null};
 }catch(_){}})();
 function cptV2(){return document.documentElement.classList.contains('v2')}
 function cptPrend(){return cptV2()}
+// Le mode Swing (outils/swing/) : la page, les cartes, la liste et le menu prennent leur version swing.
+function cptSwing(){return cptV2()&&typeof swcSw==='function'&&typeof swcCarteHTML==='function'&&swcSw()}
 function cptE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function cptJs(s){return cptE(String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'"))}
 function cptN(v){return Math.abs(Math.round(Number(v)||0)).toLocaleString('en-US')}
@@ -457,11 +459,14 @@ function jdDecoupeSigne(P,y0,y1,y2,w){
 // sur les séances ; dessous, le P&L de chaque séance en barres pleines, comme le volume d'un graphique de trading.
 function cptPasAxe(et,max){var P=[25,50,100,200,250,500,1000,2000,2500,5000,10000,20000,25000,50000];for(var i=0;i<P.length;i++)if(et/P[i]<=max)return P[i];return 100000}
 function cptKAxe(v){if(!v)return '0';var a=Math.abs(v);return (v<0?'−':'')+(a>=1000?(Math.round(a/100)/10).toString().replace('.',',')+'K':String(Math.round(a)))}
-function cptCourbeHTML(E,W,H){
-  W=W||288;H=H||100;
+function cptCourbeHTML(E,W,H,o){
+  W=W||288;H=H||100;o=o||{};
+  // o (le mode Swing) : lib / libs = le mot d'un point (« Clôture », « jours ») ; lat = le latent des positions ouvertes,
+  // en pointillé du dernier point vers la droite.
+  var lib=o.lib||'Séance', libs=o.libs||'séances', lat=typeof o.lat==='number'&&isFinite(o.lat)&&o.lat?o.lat:null;
   var S=[0], cum=0, pl=[];
   E.jours.forEach(function(d){var v=parseFloat(d.pl)||0;pl.push(v);cum+=v;S.push(cum)});
-  if(S.length<3)return '<div class="cpt-sk vide">'+(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance')+'</div>';
+  if(S.length<3)return '<div class="cpt-sk vide">'+(o.lib?(E.nSe?'La courbe arrive au deuxième jour':'Pas encore de position clôturée'):(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance'))+'</div>';
   // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
   var C=E.cyc, cb=null, lab='';
   if(C){
@@ -470,7 +475,8 @@ function cptCourbeHTML(E,W,H){
   }else if(E.cible>0){cb=E.cible;lab='Objectif'}
   if(!(cb>0)){cb=null;lab=''}
   var n=S.length-1, AX=40, CW=W-AX, HP=Math.round(H*.72), vt=HP+7;
-  var mx=Math.max(0,Math.max.apply(null,S)), mn=Math.min(0,Math.min.apply(null,S));
+  var SL=lat!=null?S.concat([S[S.length-1]+lat]):S;
+  var mx=Math.max(0,Math.max.apply(null,SL)), mn=Math.min(0,Math.min.apply(null,SL));
   if(mx===mn)mx=mn+1;
   // un objectif hors du cadre s'épingle en haut : on laisse de la place au-dessus de la ligne pour sa pastille
   var epi=cb!=null&&cb>mx+(mx-mn)*.1, e0=mx-mn;mx+=e0*(epi?.32:.1);mn-=e0*.07;
@@ -510,19 +516,24 @@ function cptCourbeHTML(E,W,H){
   }
   var cl=last<0?'p':'g';
   g+='<line class="gd '+cl+'" x1="'+X(n).toFixed(1)+'" x2="'+CW+'" y1="'+yl.toFixed(1)+'" y2="'+yl.toFixed(1)+'"/>';
+  // le latent (mode Swing) : un pointillé du dernier point jusqu'au bord, à la hauteur du solde avec les positions ouvertes
+  var latH='';
+  if(lat!=null){var yq=Y(last+lat), cq=last+lat<0?'p':'g';
+    g+='<line class="lat '+cq+'" x1="'+X(n).toFixed(1)+'" x2="'+CW+'" y1="'+yl.toFixed(1)+'" y2="'+yq.toFixed(1)+'"/>';
+    if(Math.abs(yq-yl)>=13)latH='<span class="cpt-tg lat" style="top:'+pc(yq,H)+'" data-tip="Avec le latent">'+(last+lat>0?'+':last+lat<0?'−':'')+Math.abs(Math.round(last+lat)).toLocaleString('en-US')+'</span>'}
   var dt=function(j){var k=String((E.jours[j-1]||{}).date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(k))return '';
     try{return new Date(k+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','')}catch(_){return ''}};
   var data=[];
   for(var j=1;j<=n;j++)data.push(pc(X(j),W).replace('%','')+'|'+pc(Y(S[j]),H).replace('%','')+'|'+j+'|'+Math.round(pl[j-1])+'|'+Math.round(S[j])+'|'+dt(j));
   var d1=dt(1), dn=dt(n);
-  return '<div class="cpt-cv cpt-cv5" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'" data-cw="'+pc(CW,W).replace('%','')+'">'
+  return '<div class="cpt-cv cpt-cv5" data-pts="'+cptE(data.join(';'))+'" data-t="'+(cb!=null?Math.round(cb):0)+'" data-cw="'+pc(CW,W).replace('%','')+'"'+(o.lib?' data-lib="'+cptE(lib)+'"':'')+'>'
     +'<svg class="cpt-sk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+g
     +'<line class="sep" x1="0" x2="'+CW+'" y1="'+(vt-4)+'" y2="'+(vt-4)+'"/>'+bars
     +(T.g?'<path class="l g" d="'+T.g.trim()+'"/>':'')+(T.p?'<path class="l p" d="'+T.p.trim()+'"/>':'')+'</svg>'
-    +ax+obj
+    +ax+obj+latH
     +'<span class="cpt-tg '+cl+'" style="top:'+pc(yl,H)+'">'+(last>0?'+':last<0?'−':'')+Math.abs(Math.round(last)).toLocaleString('en-US')+'</span>'
     +'<i class="cpt-cvp fin '+cl+'" style="left:'+pc(X(n),W)+';top:'+pc(yl,H)+'"></i></div>'
-    +'<div class="cpt-ech"><span>'+cptE(d1||'Séance 1')+'</span><em>'+n+' séances</em><span>'+cptE(dn||'Séance '+n)+'</span></div>';
+    +'<div class="cpt-ech"><span>'+cptE(d1||lib+' 1')+'</span><em>'+n+' '+libs+'</em><span>'+cptE(dn||lib+' '+n)+'</span></div>';
 }
 // L'action utile à l'état : une seule, le reste dans le menu ⋯.
 function cptActionHTML(E,fiche){
@@ -544,6 +555,7 @@ function cptCarteHTML(name,data){
   var ro=false;try{ro=data!==getUserData()}catch(_){}
   var acc=(data.accounts||{})[name];
   if(!acc)return '';
+  if(!ro&&cptSwing())return swcCarteHTML(name,data);
   var ph=currentPhase, pd=acc[ph];
   // Comme la carte d'origine : la cible quotidienne d'un financé selon sa taille, si elle manque.
   if(!ro&&ph==='funded'&&pd&&typeof FUNDED_DAILY_MIN==='object'&&FUNDED_DAILY_MIN[acc.size||50000]&&(!pd.target||pd.target===0))pd.target=FUNDED_DAILY_MIN[acc.size||50000];
@@ -596,7 +608,7 @@ document.addEventListener('pointermove',function(e){
   x.style.left=b.x+'%';x.style.setProperty('--py',b.y+'%');x.classList.toggle('p',b.c<0);
   y.style.top=b.y+'%';y.style.width=cw+'%';
   v.style.top=b.y+'%';v.textContent=(b.c>0?'+':b.c<0?'−':'')+Math.abs(b.c).toLocaleString('en-US');
-  bu.innerHTML='<small>Séance '+b.j+(b.d?' · '+cptE(b.d):'')+'</small><b class="'+(b.v>0?'hausse':b.v<0?'baisse':'nul')+'">'+cptS(b.v)+'</b>'
+  bu.innerHTML='<small>'+cptE(cv.dataset.lib||'Séance')+' '+b.j+(b.d?' · '+cptE(b.d):'')+'</small><b class="'+(b.v>0?'hausse':b.v<0?'baisse':'nul')+'">'+cptS(b.v)+'</b>'
     +(tgt>0?'<em>'+Math.round(b.c/tgt*100)+' %</em>':'');
 },{passive:true});
 function cptViseurOff(w){w.classList.remove('vise');w.querySelectorAll('.cpt-sk-x,.cpt-sk-y,.cpt-sk-v,.cpt-sk-b').forEach(function(el){el.remove()})}
@@ -608,7 +620,9 @@ function cptMenuItems(E,fiche){
   var marque=a.payoutSorti?'Retirer la marque payout':'Marquer un payout sorti';
   if(E.st==='active'){
     // La séance du jour d'abord (depuis la carte : la fiche s'ouvre, puis la feuille). Sur la fiche, le pupitre la porte déjà.
-    if(!fiche&&typeof sjDepuisCarte==='function'){mk('plus','Saisir ma séance','sjDepuisCarte');sep()}
+    // En mode Swing : ouvrir une position sur ce compte (la feuille du carnet, le compte coché).
+    if(cptSwing()){mk('plus','Ouvrir une position','swcPosition');sep()}
+    else if(!fiche&&typeof sjDepuisCarte==='function'){mk('plus','Saisir ma séance','sjDepuisCarte');sep()}
     if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');
@@ -625,6 +639,8 @@ function cptMenuItems(E,fiche){
     mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('poub','Supprimer définitivement','deleteAccountPermanently','danger');
   }
+  // En mode Swing : le mode du compte (Scalping, Swing ou les deux), juste avant la suppression.
+  if(cptSwing()){var js=it.lastIndexOf('-'), im={ic:'reglages',t:'Mode du compte',fn:'swcChoixOuvrir',cls:''};if(js>0)it.splice(js,0,im);else it.push(im)}
   if(fiche)it=it.filter(function(x){return x==='-'||x.fn!=='openAccountPage'}).filter(function(x,i,t){return x!=='-'||(i>0&&t[i-1]!=='-'&&i<t.length-1)});
   return it;
 }
@@ -717,7 +733,10 @@ function cptRendre(){
   CPT.rendu=Date.now();
   cptMenuFermer();
   var P=cptPage();
-  var tous=Object.keys(data.accounts||{}).filter(function(n){return dansVue(data.accounts[n])});
+  // Les comptes du mode affiché (outils/swing/sw-comptes.js) : en Swing, ceux du swing et des deux modes ; en Scalping,
+  // ceux du scalping et des deux modes (sans compte réglé en Swing, rien ne change).
+  var sw=cptSwing(), po=typeof swcPortes==='function'?swcPortes(data):{}, md=sw?'swing':'scalping';
+  var tous=Object.keys(data.accounts||{}).filter(function(n){return dansVue(data.accounts[n])&&(typeof jdCompteDuMode!=='function'||jdCompteDuMode(n,md,data,po))});
   var cpt={active:0,passed:0,blown:0,payout:0};
   tous.forEach(function(n){
     var st=data.accounts[n].state||'active';
@@ -725,7 +744,8 @@ function cptRendre(){
     if(data.accounts[n].payoutSorti)cpt.payout++;
   });
   var fil=accFiltre();
-  var E={};tous.forEach(function(n){E[n]=cptEtat(n,data,currentPhase)});
+  var E={};tous.forEach(function(n){E[n]=cptEtat(n,data,currentPhase);if(sw)E[n].X=swcEtat(n,data)});
+  if(sw&&typeof swcCharger==='function')swcCharger();
   var q=cptNorm(CPT.q);
   var filtered=tous.filter(function(n){
     if(q&&cptNorm(cptCompteTexte(E[n])).indexOf(q)<0)return false;
@@ -734,7 +754,7 @@ function cptRendre(){
     var st=data.accounts[n].state||'active';
     return fil===((st==='passed'||st==='blown')?st:'active');
   });
-  cptSalle(data,tous,E,P);
+  if(sw)swcSalle(data,tous,E,P);else cptSalle(data,tous,E,P);
   cptBarre(bar,tous.length,cpt,fil,P);
   var vd=document.getElementById('view-dashboard');
   if(vd){vd.classList.add('cpt-on');vd.classList.toggle('cpt-liste-on',CPT.vue==='liste');vd.classList.remove('v7-liste-on')}
@@ -988,13 +1008,14 @@ function cptLargPiste(h){
 /* ── La liste ── */
 var CPT_COLS=[['nom','Compte'],['etat','État'],['solde','Solde','r'],['pl','P&L','r'],['prog','Avancement'],['reste','Prochaine étape','r'],['seances','Séances','r'],['der','Dernière séance','r']];
 function cptTeteHTML(){
-  return '<div class="cpt-tr cpt-th" role="row">'+CPT_COLS.map(function(c){
+  return '<div class="cpt-tr cpt-th" role="row">'+(cptSwing()?SWC_COLS:CPT_COLS).map(function(c){
     var on=CPT.tri.col===c[0];
     return '<span role="columnheader" class="c-'+c[0]+(c[2]?' r':'')+(on?' on':'')+'" aria-sort="'+(on?(CPT.tri.dir>0?'ascending':'descending'):'none')+'"><button type="button" onclick="event.stopPropagation();cptTrier(\''+c[0]+'\')">'+c[1]
       +'<i aria-hidden="true">'+(on?(CPT.tri.dir>0?'▲':'▼'):'')+'</i></button></span>';
   }).join('')+'<span class="c-act" aria-hidden="true"></span></div>';
 }
 function cptCle(E,col){
+  if(E.X&&typeof swcCle==='function'){var v=swcCle(E,col);if(v!=null)return v}
   return col==='nom'?E.nom.toLowerCase():col==='firme'?E.firme.toLowerCase():col==='etat'?({active:0,passed:1,blown:2})[E.st]:col==='solde'?E.solde:col==='pl'?E.total
     :col==='prog'?E.pct:col==='reste'?(E.st==='active'?E.reste:Infinity):col==='seances'?E.nSe:col==='der'?String(E.der&&E.der.date||''):0;
 }
@@ -1003,6 +1024,7 @@ function cptTrierNoms(l,E){
   return l.slice().sort(function(a,b){var u=cptCle(E[a],c), v=cptCle(E[b],c);return (u<v?-1:u>v?1:0)*CPT.tri.dir});
 }
 function cptLigneTabHTML(E,lk){
+  if(E.X&&typeof swcLigneTabHTML==='function')return swcLigneTabHTML(E,lk);
   var n=cptJs(E.n), C=E.cyc;
   // l'état en pastille d'Apple : le texte en vert pour Validé, Payé, l'objectif atteint ; en rouge pour Cramé
   var etat=E.st==='passed'?['Validé','pos']:E.st==='blown'?['Cramé','neg']:E.boss?['Mode boss','']:E.fait?(C?['Payout prêt','']:['Atteint','pos']):(C&&E.nPay?['Payé ×'+E.nPay,'pos']:['En cours','']);

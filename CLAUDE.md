@@ -386,12 +386,18 @@ match /vocaux/{id} {
 bouton en haut du dashboard pour changer de mode. À l'onboarding : swing seul → le dashboard swing ; les deux → les deux
 modes ; scalping seul → le dashboard scalping ; tout le monde peut changer de mode. La partie actuelle, qui devient le
 scalping, tu ne changes absolument rien. Les sections communes (Empire, Discipline, Objectifs…) restent, mais à l'intérieur
-tu adaptes ce qui doit l'être pour le swing. » Des comptes et une comptabilité propres au swing : **plus tard** (« on verra
-ça plus tard ») — le carnet de positions n'écrit ni dans les séances ni dans la comptabilité.
+tu adaptes ce qui doit l'être pour le swing. » Puis, le 17 octobre 2026 : « chaque détail du dashboard swing doit être
+adapté au swing — la discipline, les comptes, les challenges… même les détails des comptes ; tout doit être changé de A à Z ».
+**Section par section, chacune montrée sur l'aperçu de la branche avant tout déploiement** (choix de l'utilisateur : « tu
+déploies pas à chaque fois, je veux voir l'aperçu »). Faits : les comptes (voir « Les comptes en mode Swing » plus bas) ;
+la comptabilité sera **une seule, filtrée par mode** (Tout · Scalping · Swing, choix de l'utilisateur, à faire) : une position
+clôturée écrit dans le solde de ses comptes, jamais dans la comptabilité.
 Fichiers : `mode.js` / `mode.css` (le mode, la bascule, la transition, le menu, la palette, Mon profil), `swing.js` /
 `swing.css` (le cockpit : moteur, sources, blocs, gestes), `positions.js` (les feuilles et le menu ⋯ des positions),
-`adapte.js` (la Discipline et l'onboarding en mode Swing) ; injectés par `python3 outils/comparateur/injecte.py` (styles avant
-`responsive.css`, code après la vocale : swing, positions, mode, adapte). Rien de natif, aucun `title`, aucune nouvelle
+`adapte.js` (la Discipline et l'onboarding en mode Swing), `sw-comptes.js` / `sw-comptes.css` (le mode d'un compte, les
+positions dans le solde, Mes comptes en mode Swing) et `sw-fiche.js` / `sw-fiche.css` (la fiche d'un compte en mode Swing) ;
+injectés par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : mode, swing, sw-comptes, sw-fiche ; code
+après la vocale : swing, positions, mode, adapte, sw-comptes, sw-fiche). Rien de natif, aucun `title`, aucune nouvelle
 fonction Vercel.
 - **Le mode** : `data.mode` = `'scalping'` | `'swing'` (absent = Scalping : rien ne change pour qui ne bascule pas) ;
   `data.modes` = les modes déclarés (`jdModesDeStyles(styles)` : Swing seul → `swing` ; Swing et Scalping ou Day trading →
@@ -405,8 +411,9 @@ fonction Vercel.
   rond de verre de la taille de la recherche et de la cloche (`.jdm-rond`, au symbole du mode en cours, il passe à l'autre ;
   `aria-label` « Mode Swing. Passer en mode Scalping ») ; sous 380 px, la flèche du menu du compte (`.hud-moi-ch`) laisse sa place.
   `#jdm` porte `data-carre` (le filet des coins de `v12.js` ne l'arrondit pas à 8 px). `jdModeChoisir(m, {focus, sans,
-  aller})` écrit le mode (et l'ajoute à `modes`), puis sur l'accueil — ou depuis une autre page avec `aller` (la bascule de la
-  barre) : la vue passe au tableau de bord du nouveau mode, en haut de page — joue **« le temps change
+  aller})` écrit le mode (et l'ajoute à `modes`), puis sur l'accueil, sur Mes comptes et sur la fiche d'un compte (la page
+  reste et se redessine dans le nouveau mode, `jdModePageSur` / `jdModePageRendre`), ou depuis une autre page avec `aller` (la
+  bascule de la barre : la vue passe au tableau de bord du nouveau mode), en haut de page — joue **« le temps change
   d'échelle »** (`jdModeZoom`, `#jdm-zoom` sous la barre du haut et sa bande : une règle du temps de « 1 s » à « 1 mois »
   glisse sous une fenêtre de verre, de « 5 min » à « 3 j » ou l'inverse, le nom du mode et « la minute » / « la semaine » ;
   1,1 s, la vue nouvelle posée à 0,52 s sous le voile ; seulement `transform` et `opacity`, rien en mouvement réduit ni avec
@@ -492,7 +499,8 @@ fonction Vercel.
   flèches, Échap rend le focus) : Modifier, Déplacer le stop, Clôturer, Supprimer (`jdConfirmer`).
 - **Les données** : `data.swing = {v:1, positions, plans, pref:{sym, risque}, overnight}` ; une position `{id, sym, (y, nom, pv
   pour un autre actif), sens, qty (par compte), comptes, entree, date, heure, stop, stop0, cibles, these, invalid, cree, maj,
-  stops:[{t, v}], ferme:{prix, date, heure, motif}}`. Lu sans rien écrire (`swS`) ; écrit par `swEcrire` (puis `saveUserData`).
+  stops:[{t, v}], ferme:{prix, date, heure, motif}}`. Lu sans rien écrire (`swS`) ; écrit par `swEcrire` (puis `swcSync`, qui
+  remet les séances swing des comptes d'accord, puis `saveUserData`). Le mode d'un compte : `acc.mode` (voir plus bas).
 - **Les sources** (celles du Mode Trading et de la bibliothèque, aucune nouvelle) : `api/serie` (un an de bougies daily du
   contrat continu, cinq ans de bougies hebdo, dix ans de mois de l'indice ; `spark` pour un autre actif), `api/marche`
   (`q=cotes` toutes les 30 s ; `q=direct`, le direct estimé du NQ, de l'ES et du Dow pendant la séance de Wall Street, s'il y a
@@ -510,7 +518,10 @@ fonction Vercel.
   bord qu'il aura ; `obEcrire` écrit `mode` et `modes` — rien si l'étape est passée — ; l'arrivée le redit ; un trader qui ne
   fait que du swing reçoit la routine et le mental du swing, `obBiblio`), **le dictionnaire** (cinq termes, `m:'swing'` →
   « Le cockpit Swing » : gap du week-end, stress test, OPEX, saisonnalité, thèse et invalidation ; leurs formes au survol).
-  Pas encore adaptés : les Statistiques, le Calendrier, les comptes et la comptabilité (à voir avec l'utilisateur).
+  Les comptes : voir « Les comptes en mode Swing ». Pas encore adaptés (la suite, section par section, chacune sur l'aperçu de
+  la branche) : la Discipline au-delà de sa bibliothèque, les Statistiques, le Calendrier, les Objectifs, le Mode Trading, la
+  comptabilité (une seule, filtrée par mode), le coffre, l'Empire, la Communauté, le comparateur, Cycles, l'onboarding et la
+  visite guidée.
 - **À valider avec l'utilisateur** (valeurs de départ) : les seuils des voyants et du feu (vert dès 8 / 10 sans zéro, stop sous 4
   ou dès deux zéros), le risque par position (20 % du drawdown restant, la moitié en prudence), la lecture des règles des firmes
   (l'heure de flat du comparateur = pas de position gardée la nuit, sauf « Ce compte l'autorise »), le marquage `mode:'swing'`
@@ -523,6 +534,75 @@ fonction Vercel.
 - Test : `swing.mjs` (1440 900, 1280 800, 390 844, 360 740 ; relevés réels `sw-releve.json` du 16 octobre 2026, horloge du
   vendredi 16 octobre à 15:20 de Paris, trader de démonstration de `swdemo.mjs`) ; le style : `apple.mjs` et `vert.mjs` avec
   `seul=swing`.
+
+### Les comptes en mode Swing (`outils/swing/sw-comptes.*`, `sw-fiche.*`, 17 octobre 2026)
+
+Choix de l'utilisateur : **« au choix, compte par compte »** — un compte se trade en Scalping, en Swing ou dans les deux ; un
+compte des deux modes apparaît des deux côtés, et son solde compte ses séances et ses positions. Le mode Scalping ne change
+pas, sauf une chose : Mes comptes y cache les comptes réglés « Swing » seulement.
+- **Le mode d'un compte** (`jdCompteMode(k)`) : `acc.mode` = `'scalping'` | `'swing'` | `'deux'` ; absent : `'deux'` si une
+  position du carnet swing le nomme (`swcPortes`), sinon `'scalping'` (un compte d'avant reste où il était).
+  `jdCompteDuMode(k, mode)` filtre Mes comptes. Il se règle :
+  - dans « Mode du compte » du menu ⋯ d'une carte (`swcChoixOuvrir(k)`) ;
+  - dans « Tes comptes en swing » du pupitre : la feuille `#sw-f` de type `comptes` (`swcChoixHTML` / `swcChoixOk`), un
+    sélecteur segmenté Scalping · Les deux · Swing par compte, rangés par phase, les comptes terminés derrière un
+    interrupteur, « N comptes en swing », Enregistrer ;
+  - dans « Le compte » de la fiche (en Swing ; en Scalping, `#swd-mode-sc` pour un membre qui a le Swing).
+  - Un compte créé en mode Swing naît `'swing'` (`createAccountFromWizard` enveloppé).
+  - À l'onboarding (`obEcrire`) : Swing seul → `'swing'` ; Swing et un style de la journée → `'deux'`.
+  - Une position ouverte sur un compte `'scalping'` le passe en `'deux'`. Dans la feuille d'une position, les comptes du swing
+    d'abord, ceux du scalping derrière « Tes comptes en scalping ».
+- **Les positions clôturées comptent dans le solde** (`swcSync(d)`, appelé par `swEcrire` et au chargement par
+  `swcSyncCharge`, écriture muette) : chaque compte d'une position clôturée reçoit son net dans **une séance swing par compte et
+  par date de clôture** (`pd.days` de sa phase : `{pl, status, date, sw:{v:1, pos:[{id, sym, sens, qty, e, s, de, h, m, brut,
+  frais, net}]}}`), rangée à sa date après les séances de scalping du même jour.
+  - Net = brut − frais (`swcFrais` : le barème des commissions de la firme, `tvTauxB(tvBaremeDe(a))`, aller-retour par
+    contrat ; 0 pour un autre actif).
+  - Idempotent (`swcCanon`) : rouvrir ou supprimer une position la retire, changer sa date la déplace, une séance de scalping
+    ne bouge jamais.
+  - Le solde, le drawdown EOD, l'objectif, le cycle de payout, les jours de la firme, le calendrier, les Statistiques et
+    l'Empire la comptent d'eux-mêmes ; **la comptabilité, non**.
+  - **Rien du scalping n'y écrit** : chaque recherche d'une séance par sa date saute les séances swing (`tvViser`,
+    `tvBaremeSuivre`, `lkJour`, `sjJourDe`, `eqJourDuCompte` et le dé-report de l'équation, `mtPlan` de l'assistant) — un CSV,
+    une saisie à la main, le report de l'équation ou la note d'un groupe linké vont toujours dans une séance de scalping.
+  - **Une date compte une fois** pour les jours des règles des firmes : `prParDate` réunit la séance swing et la séance de
+    scalping d'un même jour (`fundedCycle`, `challengeCycle`).
+- **Mes comptes en Swing** (`cptRendre` → `swcSalle`, `cptCarteHTML` → `swcCarteHTML`, `swcLigneTabHTML`, `SWC_COLS`) :
+  - le pupitre : « Tes challenges en swing » ; le réalisé (les payouts d'un financé), le latent dessous ; « Ouvrir une
+    position » (capsule d'or), « Ajouter un compte », « Tes comptes en swing » ; la course ; cinq instruments (positions, latent,
+    risque au stop — la part du drawdown restant du compte le plus exposé —, le week-end, la nuit « Hors règle » ou la réussite).
+    Sans compte en swing : « Quels comptes trades-tu en swing ? ». Au téléphone, l'action d'or sur toute la largeur ;
+  - **la carte** (toujours 320 × 599, les blocs de la carte de scalping) : le bandeau (mode boss, « Hors règle » en orange,
+    « N positions », « À plat », « Prêt ») ; la médaille et le grand chiffre ; le latent dans la bulle du solde ; le graphique
+    « cours et volume » par jour (« Jour N », « N jours ») avec **le latent en pointillé gris** (un pointillé n'est jamais vert ni
+    rouge) et sa pastille grise (`o.lat` de `cptCourbeHTML`) ; trois instruments (Reste, Latent, Risque au stop ; un compte terminé : Positions, R moyen, Durée) ; la
+    ligne des jours de la firme ou de la nuit ; les positions ouvertes en pastilles (le sens en gris), sinon le code-barres des
+    nets ; l'action « Ouvrir une position » (`swcPosition(k)` : la feuille, ce compte coché) ;
+  - la liste : Latent, Positions « N · M », Risque au stop ;
+  - le menu ⋯ : « Ouvrir une position » à la place de « Saisir ma séance », et « Mode du compte » ;
+  - les cours toutes les 30 s (`swcCharger`) ne redessinent que les cartes qui changent (`swcMajCartes`, jamais celle qui a
+    le focus) ; écrire une position redessine la page ou la fiche (`swMaj` enveloppé → `swcApres`).
+- **La fiche en Swing** (`sw-fiche.js` : `swdHeroHTML`, `swdPoser`, `swdApres`) :
+  - le pupitre : « Ouvrir une position » (capsule d'or), le solde « avec le latent $X », les instruments de la carte, le
+    parcours, la règle de la firme, puis la nuit, le week-end et le drawdown avec le latent en pastilles (`swdNuitPucesHTML`) ;
+  - le sommaire (`cpdNavItems` enveloppé) : Positions · Journal · Payouts (financé) · Analyse · Le compte ; « + Position » ;
+  - **Tes positions** (`#swd-pos`) : les cartes du cockpit et tous leurs gestes — **les styles du cockpit valent pour
+    `:is(#sw,.swd)`** (`swing.css`) ; une position copiée sur plusieurs comptes y montre **la part de ce compte** (« Latent ·
+    ce compte », « Risque · ce compte » et la part de son drawdown, le total dessous : `swPosCarteHTML(p, now, k)`, la carte
+    `#swd-p-…`, le cockpit garde le total) ; une note pour un compte des deux modes ;
+  - **Ton journal** (`#swd-jr`) : une ligne par position clôturée (date, actif, sens, motif, R, net du compte), 10 puis
+    « Voir les N plus anciennes », ⋯ : Rouvrir, Supprimer ;
+  - les Payouts d'un financé, inchangés ;
+  - l'analyse en trois onglets, Courbe · Calendrier · Positions (`CPD_ANA_SW`, gardés dans `jd-cpd-ana-sw` ; les mots du
+    jour, `cpdMots` : « J3 », « 4 jours », « Jours verts ») ; **Tes positions en chiffres** (`#swd-st` : réussite en anneau, R
+    moyen, par position, profit factor, tenue, meilleure, pire, frais payés, long · short, par actif) ; un clic sur un jour de
+    la courbe ou du calendrier allume sa ligne du journal (`cptAllerSeance` enveloppé) ;
+  - dans « Le compte » : **la nuit et le mode** (`#swd-nuit` : « Ce compte l'autorise », `data.swing.overnight`, et le mode) ;
+  - les séances de scalping, le carnet et « Saisir ma séance » attendent le mode Scalping (cachés par `.swd-on`).
+  - **En Scalping**, une séance swing du journal se lit sans se modifier (`swdSeanceSwing` : ses positions, « Passer en mode
+    Swing ») ; la fiche ne change pas autrement.
+- Test : `swcomptes.mjs` (1440 900, 390 844, 360 740 ; le trader de démonstration de `swdemo.mjs`) ; le style : `apple.mjs` et
+  `vert.mjs` avec `seul=swing` (« swing comptes », « swing fiche », « swing financé », « swing choix »).
 
 ## Before 30, le site à part (`before30/`, projet Vercel « before30 »)
 
@@ -1147,7 +1227,8 @@ par `assurerNoms`, « Déjà réalisé » = première séance « Reporté à la 
 `accounting.expenses` (reliés par `lot`), les comptes identiques liés dans `data.liens` ; les règles dans `risk.regles` (comme
 la Discipline les écrit : `{id, label, desc, accounts:[], jours:[]}`) et l'ancienne liste `data.rules` gardée d'accord ;
 `hasChallenge`, `hasFunded`, `onboarded=true`, `onboardedAt` ; `mode` et `modes` d'après le style (`jdModesDeStyles` : Swing
-seul → Swing, avec un style de la journée → les deux ; dit sous « Ton style » par `obModeNote` et à l'arrivée) ; le brouillon
+seul → Swing, avec un style de la journée → les deux ; dit sous « Ton style » par `obModeNote` et à l'arrivée) et le mode
+de chaque compte créé (`acc.mode` : `'swing'` pour qui ne fait que du swing, `'deux'` avec un style de la journée, rien sinon) ; le brouillon
 effacé ; `socPublier()`. Règles passées : la Discipline garde ses règles de départ. Test : `onboarding.mjs`.
 
 **La visite guidée** (`tutoriel.js` et `tutoriel.css`, préfixe `tu`, état `TU`) : `tuOuvrir()` — après l'onboarding
@@ -3042,7 +3123,9 @@ des cartes, **sans liseré, lueur, bordure verte ni mot géant dans une carte** 
 perte — la phase n'est plus une couleur** (Financé n'est plus vert ni Live violet : la pastille grise de la phase suffit) ;
 un seul mot géant par pupitre (le nom de la page ; la taille du compte sur la fiche), en lettres pleines discrètes
 d'`apple.css`. Plus de sol en perspective, de halo qui suit la souris, de faisceau, de point « en direct » ni de cadran à
-graduations (`cptCadranHTML`, `cptPisteHTML`, `cptSalleLier`, `cptFicheLier` retirés).
+graduations (`cptCadranHTML`, `cptPisteHTML`, `cptSalleLier`, `cptFicheLier` retirés). **En mode Swing**, le pupitre, la
+carte, la liste, le menu ⋯ et la fiche sont ceux de « Les comptes en mode Swing » (`cptSwing()`, voir « Les deux modes ») ;
+ce qui suit décrit le mode Scalping.
 Fichiers : `comptes.js` / `comptes.css` (la page, les cartes, la liste, le menu) et `fiche.js` / `fiche.css` (la fiche),
 injectés par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code en dernier). Dans le nouveau
 design, `renderAccounts` et `carteCompte` d'`index.html` sont remplacés (`cptRendre`, `cptCarteHTML` ; l'ancien thème
@@ -3581,6 +3664,7 @@ node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, 
 node monde.mjs            # le monde de l'Empire : archipel, cité antique (parcelles plates, édifices en pièces, temples des firmes et logos, théâtres, stoas, Labyrinthe à un seul chemin, Minotaure de bronze, trottoirs), marche, ponts, étiquettes, ciel de Paris (nuit lisible même sans lune, braseros qui éclairent, pluie), chevaux et chars (attachés, montés, menés, allures, jamais dans l'eau, descendre, vus par les autres), circulation à droite (cavaliers et chars, PNJ en selle, cavaliers figés au loin, doubler une monture laissée sur la voie sans la toucher), nager (entrer dans l'eau, sous un pont, remonter sur un ponton, garde-corps), navires (trières, galères, marchands, barques, à flot, rames qui battent ; prendre la barre, ni fond ni pont, lâcher la barre), vrais personnages (allures, salut, portraits, corps et teint), skins de héros, statues (sur leurs socles, jamais sur une chaussée, lions et Poséidon, invite), fil d'Ariane (seulement avec le bilan de Discipline, aucun mur traversé, pelote), double hache et frise, cyprès et pins parasols, départ des Jeux (ligne, bornes, trépied), open world (et 390 844)
 node equation.mjs 1440 900 # équation du risque : le moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), ta forme (un verrou avant le feu : en forme le feu ne change pas, pas au top Prudence au plus, pas en état Stop ; le feu attend qu'elle soit dite ; une fiche v4 sans elle), seuil d'amplitude = base × semaine × type × avancement (plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, six questions — la stratégie d'abord, l'origine choisie —, clavier, Échap, l'amplitude de base, les heures en cases et tes tranches, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), l'écran (le haut : le feu en trois lampes, le score dans l'anneau, ce qui compte en pastilles, la question de ta forme ; un voyant par paramètre rangé par famille, son état et son mot ; la fiche d'un voyant en pleine page — à la place du tableau, sa barre (retour, les treize voyants en traits, ‹ ›), la question à gauche et ce que Minotor voit à droite, instrument « Lu pour toi », trois niveaux en sélecteur segmenté, ← → d'un paramètre à l'autre sans que rien ne saute, Échap qui ramène au tableau à l'endroit quitté et rend le focus, le détail et son pourquoi ; le chemin en pleine page — une question par écran, la barre des étapes, ta forme d'abord, 1 2 3, « C'est juste », rien ne saute d'une étape à l'autre (la barre, la question et la barre d'action à la même place), « Régler compte par compte » puis « ‹ Le chemin », la fin sur ton feu, « Poser l'équation », « Revoir une étape » ; l'avis en images — le verdict et ta taille en crans, ta lecture du jour en traits et en lignes, une carte par compte à quatre pictogrammes, ta journée sur la frise, les alertes et le rappel, l'avis écrit par le trader en tête ; « Refaire mon équation » : confirmation en rouge, fiche, report et case de la Discipline effacés, le chemin qui repart ; tes comptes aujourd'hui et « Reporter sur »), la forme simplifiée (rien de ce qui explique en vue, chaque chose retrouvée ; ligne MESURE), la branche en conseil (réglable d'un cran, jamais notée), le contrat mini / micro, la tendance en indication, les comptes linkés réglés d'un coup, saisie jamais écrasée, feu, avis, report, Discipline, historique, fiches v1 / v2 / v3 / v4, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt, toute la largeur (et 1280 800, 390 844, 360 740)
 node swing.mjs 1440 900   # les deux modes et le cockpit Swing : la bascule dans la barre du haut (sans toucher au logo ni au fil d'Ariane ; bouton rond au téléphone ; souris, clavier, transition, depuis une autre page, mouvement réduit, palette, Mon profil, menu « Ma semaine »), le Scalping inchangé ; le moteur sur relevés réels (daily, week-ends sans les lundis de rollover, saison, rollover et échéances, annonces, risque, stress test gap / continu, feu et forme, onboarding) ; le cockpit bloc par bloc (la semaine en bougies et la porte du week-end, le plan et ta forme, poser le plan et la Discipline cochée, les positions et leur échelle, la feuille — ouvrir, refus, aide à mesure, ⌘ Entrée, Échap —, déplacer le stop, clôturer, supprimer, le menu ⋯ au clavier, le stress test au curseur, au clavier et à la souris, les 30 jours au clavier, le daily et l'ES, les week-ends, la saison, « Ce compte l'autorise »), le menu depuis une autre page, la Discipline en Swing (bibliothèque, règles hors du Scalping) ; rien de natif, rien qui déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
+node swcomptes.mjs 1440 900 # les comptes en mode Swing : le moteur (une position clôturée écrit son net — brut moins les commissions de la firme — dans une séance swing par compte et par date, idempotent, rouvrir / reclôturer / changer de date, deux positions le même jour, les recherches du scalping qui sautent les séances swing, une date comptée une fois pour les jours de la firme, le mode d'un compte et son filtre) ; Mes comptes (le pupitre, les cartes à 320 × 599, leur contenu, la feuille depuis une carte — le compte coché, les comptes du scalping derrière un interrupteur, Échap —, le menu ⋯, « Tes comptes en swing » au clavier, la liste et son tri, les cours mis à jour à leur place) ; la fiche (l'action, le sommaire, l'ordre des plaques, la note des deux modes, les onglets de l'analyse et leur clé, la courbe par jour, un jour qui allume sa ligne du journal, clôturer depuis la fiche, rouvrir depuis le journal, « Ce compte l'autorise », le mode) ; en Scalping (la séance swing en lecture seule, le mode du compte, Mes comptes filtré) ; la bascule qui reste sur la page ; aucun title, rien de natif, rien qui déborde, cibles de 40 px au téléphone (et 390 844, 360 740)
 node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque (dix, chacune ses règles, ses étapes, ses réglages conseillés ; jamais d'achat ni de vente), ce qu'elles font de l'équation (notées, indications, ignorées, ordres ; l'origine = l'équation d'avant), Firestore (aucun tableau dans un tableau), l'amplitude conseillée, les fenêtres de New York ramenées à Paris jour par jour, la fiche qui suit la stratégie (« Net » tapé garde sa lecture), la première question (souris, clavier, fiche à droite), Silver Bullet de bout en bout (pas de branche, ses trois règles, les niveaux remis dans son ordre, sa fenêtre, la fiche d'une règle et la Discipline, le chemin, l'avis, poser, le report, le Mode Trading), les jours passés avec leur stratégie, revenir à l'origine, créer sa stratégie (trois écrans, clavier, ordre, règles, arbre), la modifier, la supprimer, rien de natif ni qui déborde (et 390 844 : cibles de 40 px)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
