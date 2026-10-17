@@ -23,7 +23,8 @@ const C = await p.evaluate(() => {
   const nom = Object.keys(A).find(k => A[k].phase === 'challenge' && (A[k].state || 'active') === 'active');
   A[nom].challenge.tv = { frais: 1.3, trades: [], fraisJour: {} };
   getUserData().tvFuseau = 'Europe/Paris';
-  window.currentUser = { uid: 'u-test' };
+  // Le « let currentUser » d'index.html, comme dans l'app (pas window.currentUser, qui n'existe pas).
+  window.fbFns = null; currentUser = { uid: 'u-test', email: 't@e.fr' };
   // On capte ce que la page envoie à l'extension.
   window.__page = []; window.addEventListener('message', e => { if (e.data && e.data.source === 'minotor-tvx-page') window.__page.push(e.data); });
   tvxDemarrer();
@@ -45,6 +46,22 @@ const auj = await p.evaluate(() => todayISO());
 const T = (hms) => Date.parse(auj + 'T' + hms + 'Z');
 const RL = { id: '101-103', sym: 'MNQZ6', q: 2, pa: 21000.25, pv: 21010.25, vpp: 2,
   tb: T('13:31:02'), ts: T('13:35:10'), td: auj };
+
+// ── 0. sans l'extension : rien pour un membre, le panneau pour un admin ──
+const panneauSans = async (email) => p.evaluate(async (em) => {
+  currentUser = Object.assign({}, currentUser, { email: em });
+  openSettings(); await new Promise(r => setTimeout(r, 400));
+  const el = document.getElementById('tvx-pref');
+  const r = el ? { la: true, txt: el.textContent, html: el.innerHTML } : { la: false };
+  try { closeSettings(); } catch (e) { document.querySelectorAll('.modal-overlay.open,.modal-overlay.show').forEach(m => m.classList.remove('open', 'show')); }
+  return r;
+}, email);
+let ps = await panneauSans('t@e.fr');
+ok(!ps.la, 'sans l’extension, un membre ne voit pas « Synchro Tradovate »');
+ps = await panneauSans('eyniss.bouzned@gmail.com');
+ok(ps.la && /Extension non détectée/.test(ps.txt), 'sans l’extension, un admin voit le panneau et « Extension non détectée »');
+ok(ps.la && !/href=/.test(ps.html), '… sans lien mort vers l’accueil');
+await p.evaluate(() => { currentUser = Object.assign({}, currentUser, { email: 't@e.fr' }); });
 
 // ── 1. hello : détection + la page répond « ready » ──
 await ext('hello'); await pause(200);
@@ -89,7 +106,7 @@ const j = await jour0();
 ok(j.some(d => d.date === auj && d.st === 'validated'), 'la séance est créée, P&L positif');
 const toast1 = await p.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
 ok(/1 trade arrivé/.test(toast1) && /APEX-123456-07/.test(toast1), 'une bulle annonce l’arrivée : ' + JSON.stringify(toast1.slice(0, 60)));
-ok((await pageMsgs()).some(m => m.type === 'ack' && m.lotId === 'demo|88'), 'le lot est accusé');
+ok((await pageMsgs()).some(m => m.type === 'ack' && m.lotId === 'demo|88' && Array.isArray(m.ids) && m.ids.includes('101-103')), 'le lot est accusé, trade par trade (ids)');
 await p.screenshot({ path: S + 'shots/tvsync_arrivee_' + W + '.png' });
 
 // ── 6. dédoublonnage : même id, puis même signature avec un autre id ──

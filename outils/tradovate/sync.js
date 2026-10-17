@@ -21,7 +21,11 @@
 
   function on() { try { return localStorage.getItem('jd-tvx-on') !== '0'; } catch (e) { return true; } }
   function setOn(v) { try { localStorage.setItem('jd-tvx-on', v ? '1' : '0'); } catch (e) {} }
-  function uid() { return (window.currentUser && window.currentUser.uid) || ''; }
+  // currentUser, currentView, currentAccount sont des « let » d'index.html : des noms globaux, pas des propriétés de window.
+  function uid() {
+    try { if (typeof currentUser !== 'undefined' && currentUser && currentUser.uid) return currentUser.uid; } catch (e) {}
+    return (window.currentUser && window.currentUser.uid) || '';
+  }
 
   /* ── La conversion d'une ligne de l'extension au format de tvLire ──
      Une ligne : {id:'buyFillId-sellFillId', sym, q, pa (buyPrice), pv (sellPrice),
@@ -88,7 +92,12 @@
       proposerLiaison();
       return;
     }
-    if (d.type === 'lot') { appliquerLot(d.lot); return; }
+    if (d.type === 'lot') {
+      // Un lot à la fois : deux tirages rapprochés ne rangent jamais deux fois le même trade.
+      TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerLot(d.lot); })
+        .catch(function (e) { console.error('Synchro Tradovate :', e); });
+      return;
+    }
   }
 
   // Le compte Minotor relié à une clé Tradovate (env|id).
@@ -117,7 +126,7 @@
     var d = getUserData();
     var acc = d.accounts[nom], x = acc.tvx || {};
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
-    if (!C) { versExt('ack', { lotId: lot.id }); return; }
+    if (!C) return;                                    // pas de carnet : les trades attendent dans l'extension
     var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris';
     var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
     var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
@@ -141,14 +150,17 @@
     }
     // On garde le dernier solde du jour, pour le contrôle de complétude.
     if (lot.rp && lot.rp.length) { acc.tvx = Object.assign({}, acc.tvx, { rp: dernierRp(lot.rp) }); try { await saveUserData(d); } catch (e) {} }
-    versExt('ack', { lotId: lot.id });
+    versExt('ack', { lotId: lot.id, ids: (lot.rows || []).map(function (r) { return String(r.id); }) });
   }
   function tvxSign(t) { return t.date + '|' + t.t0 + '|' + t.t1 + '|' + t.sens + '|' + (t.sym || '') + '|' + t.qty + '|' + t.ent + '|' + t.sor; }
   function dernierRp(rp) { var o = {}; rp.forEach(function (r) { o[r.td] = r.pnl; }); return o; }
 
+  // La vue ouverte se redessine comme après une synchro entre appareils : à la même hauteur, jamais pendant une saisie.
   function redessiner(nom) {
     try {
-      if (window.currentView === 'account' && window.currentAccount === nom && typeof openAccountPage === 'function') openAccountPage(nom);
+      if (typeof jdSyncVue === 'function') { jdSyncVue(); return; }
+      var vue = (typeof currentView !== 'undefined') ? currentView : '', cpt = (typeof currentAccount !== 'undefined') ? currentAccount : null;
+      if (vue === 'account' && cpt === nom && typeof openAccountPage === 'function') openAccountPage(nom);
       else if (typeof renderAccounts === 'function') renderAccounts();
     } catch (e) {}
   }
@@ -249,6 +261,8 @@
     var d = (typeof getUserData === 'function') ? getUserData() : null;
     if (!d) return '';
     var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
+    // Avant le lancement public, un membre sans l'extension ne voit rien (les admins, si).
+    if (!TVX.ext && !relies.length && !(typeof adminAutorise === 'function' && adminAutorise())) return '';
     var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
     var actif = on();
     var etat = !TVX.ext
@@ -261,8 +275,7 @@
       + '<div class="tvx-etat">' + etat + '</div>';
 
     if (!TVX.ext) {
-      h += '<div class="tvx-aide">Installe « Minotor pour Tradovate » (Chrome ou Edge), ouvre <b>trader.tradovate.com</b>, puis reviens ici. '
-        + '<a href="https://minotortrading.com/" target="_blank" rel="noopener">Comment l’installer</a></div>';
+      h += '<div class="tvx-aide">Installe l’extension « Minotor pour Tradovate » dans ce navigateur (Chrome, Edge, Brave ou Arc), ouvre <b>trader.tradovate.com</b>, puis reviens ici.</div>';
     } else {
       if (relies.length) {
         h += '<div class="tvx-relies">';
@@ -280,7 +293,7 @@
           var c = TVX.vus[cle];
           h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + (c.env === 'live' ? 'Live' : 'Démo') + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
             + '<div class="tvx-vu-a"><select class="jd-sel" data-cle="' + esc(cle) + '" onchange="tvxLier(this)">' + optionsComptes(cle) + '</select>'
-            + '<button type="button" class="settings-btn tvx-x" onclick="tvxIgnorer(\'' + esc(cle) + '\')" title="Ne plus proposer">Ignorer</button></div></div>';
+            + '<button type="button" class="settings-btn tvx-x" onclick="tvxIgnorer(\'' + esc(cle) + '\')" data-tip="Ne plus proposer ce compte">Ignorer</button></div></div>';
         });
         h += '</div>';
       }

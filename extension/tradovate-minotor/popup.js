@@ -9,12 +9,13 @@ function rendre(e) {
   var comptes = e.comptes ? Object.keys(e.comptes).map(function (k) { return e.comptes[k]; }) : [];
   var envoyer = e.envoyer || [];
   var sante = e.sante || {};
-  var actif = ['demo', 'live'].some(function (env) { return sante[env] && (Date.now() - sante[env].derniere) < 120000; });
+  // L'onglet Tradovate republie tout chaque minute tant que sa connexion vit : au-delà de 2 min 30, il dort ou il est fermé.
+  var actif = ['demo', 'live'].some(function (env) { return sante[env] && (Date.now() - sante[env].derniere) < 150000; });
 
   var pt = document.getElementById('tx-pt'), tt = document.getElementById('tx-etat-t');
   pt.className = 'tx-pt' + (actif ? ' on' : (comptes.length ? ' att' : ''));
   tt.textContent = actif ? 'En écoute · trades en direct'
-    : comptes.length ? 'Onglet Tradovate en veille' : 'Aucun onglet Tradovate ouvert';
+    : comptes.length ? 'Onglet Tradovate en veille ou fermé' : 'Aucun onglet Tradovate ouvert';
 
   var ul = document.getElementById('tx-comptes'); ul.innerHTML = '';
   comptes.forEach(function (c) {
@@ -30,8 +31,16 @@ function rendre(e) {
     li.appendChild(g); li.appendChild(b); ul.appendChild(li);
   });
   document.getElementById('tx-vide').hidden = comptes.length > 0;
+
+  // Des trades lus qui attendent l'onglet Minotor.
+  var att = document.getElementById('tx-att'), n = Number(e.enAttente) || 0;
+  att.hidden = !n;
+  att.textContent = n ? (n + (n > 1 ? ' trades attendent' : ' trade attend') + ' ton onglet Minotor : ouvre-le pour qu’ils y entrent.') : '';
+
+  // « Ouvrir Minotor » mène là où tu as relié tes comptes (la production, ou un aperçu).
+  if (e.origine) document.getElementById('tx-ouvrir').href = e.origine + '/';
 }
 
 try {
-  chrome.runtime.sendMessage({ k: 'etat' }, function (e) { rendre(e); });
+  chrome.runtime.sendMessage({ k: 'etat' }, function (e) { void chrome.runtime.lastError; rendre(e); });
 } catch (e) { rendre({}); }

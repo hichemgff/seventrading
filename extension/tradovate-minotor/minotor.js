@@ -5,17 +5,20 @@
  * dans l'onglet Tradovate, et la page l'écrit elle-même, par son chemin habituel.
  *
  * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'}
+ *   (ack porte lotId et les ids des trades rangés)
  * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'} */
 (function () {
   'use strict';
-  var VER = '0.1.0';
+  var VER = '0.2.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
   }
   function auWorker(msg) {
     return new Promise(function (ok) {
-      try { chrome.runtime.sendMessage(msg, function (r) { ok(r || {}); }); } catch (e) { ok({}); }
+      try {
+        chrome.runtime.sendMessage(msg, function (r) { void chrome.runtime.lastError; ok(r || {}); });
+      } catch (e) { ok({}); }
     });
   }
 
@@ -38,13 +41,13 @@
     if (!d || d.source !== 'minotor-tvx-page') return;
     if (d.type === 'whois') { versPage('hello'); tirer(); return; }
     if (d.type === 'ready') { auWorker({ k: 'ready', uid: d.uid, envoyer: d.envoyer || [] }).then(pousser); return; }
-    if (d.type === 'ack') { auWorker({ k: 'ack', lotId: d.lotId }); return; }
+    if (d.type === 'ack') { auWorker({ k: 'ack', lotId: d.lotId, ids: Array.isArray(d.ids) ? d.ids : undefined }); return; }
   }, false);
 
-  // Quand le service worker reçoit de nouveaux trades, le disque change : on tire.
+  // Un trade attend Minotor (maj), ou un compte Tradovate apparaît : on tire.
   try {
     chrome.storage.onChanged.addListener(function (ch, zone) {
-      if (zone === 'local' && (ch.comptes || ch.envoye)) tirer();
+      if (zone === 'local' && (ch.maj || ch.comptes)) tirer();
     });
   } catch (e) {}
 

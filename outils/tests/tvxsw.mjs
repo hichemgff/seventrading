@@ -1,6 +1,11 @@
-/* Le service worker de l'extension (extension/tradovate-minotor/sw.js) : la file
- * d'attente, les comptes vus, l'accusé de réception. Dans un bac à sable Node
- * (chrome.* et importScripts simulés), sans navigateur.
+/* Le service worker de l'extension (extension/tradovate-minotor/sw.js), dans un
+ * bac à sable Node (chrome.* simulé), sans navigateur. Les trades lui arrivent
+ * déjà calculés par l'onglet Tradovate (hook.js) ; il les garde sur le disque de
+ * l'extension jusqu'à ce que Minotor les accuse. On vérifie : la file, les
+ * comptes vus, la liaison (ready), l'accusé trade par trade (un trade arrivé
+ * entre le tirage et l'accusé reste), le signal `maj` qui réveille l'onglet
+ * Minotor, et surtout le REDÉMARRAGE : Chrome endort le worker après 30 s sans
+ * activité — un worker neuf, relancé sur le même disque, doit tout retrouver.
  *
  *   node outils/tests/tvxsw.mjs
  */
@@ -11,111 +16,132 @@ import { dirname, join } from 'path';
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const EXT = join(ICI, '..', '..', 'extension', 'tradovate-minotor');
+const SRC = fs.readFileSync(join(EXT, 'sw.js'), 'utf8');
 
 let ok = 0, ko = 0;
-function t(nom, cond) { if (cond) ok++; else { ko++; console.error('✗', nom); } }
+function t(nom, cond) { if (cond) { ok++; console.log('OK   ' + nom); } else { ko++; console.error('ÉCHEC ' + nom); } }
 
-// ── Le bac à sable : un faux chrome, un faux stockage, importScripts ──
-let horloge = 1000;
-const store = {};
-const listeners = { message: null, installed: null };
-const chrome = {
-  storage: { local: {
-    get: (keys, cb) => { const o = {}; (keys || []).forEach(k => { if (k in store) o[k] = store[k]; }); cb(o); },
-    set: (o) => { Object.assign(store, JSON.parse(JSON.stringify(o))); }
-  } },
-  runtime: {
-    onMessage: { addListener: (fn) => { listeners.message = fn; } },
-    onInstalled: { addListener: (fn) => { listeners.installed = fn; } },
-    getURL: (p) => p
-  },
-  tabs: { create: () => {} }
-};
-const FakeDate = function (...a) { return new Date(...a); };
-FakeDate.now = () => horloge; FakeDate.parse = Date.parse; FakeDate.UTC = Date.UTC;
-const ctx = {
-  self: {}, chrome, console,
-  Date: FakeDate,
-  Object, Array, JSON, Math, String, Number, Boolean,
-  setTimeout: (f) => f && f(), Promise
-};
-ctx.self.importScripts = (f) => vm.runInContext(fs.readFileSync(join(EXT, f), 'utf8'), ctx, { filename: f });
-ctx.importScripts = ctx.self.importScripts;
-vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(join(EXT, 'sw.js'), 'utf8'), ctx, { filename: 'sw.js' });
-
-const P = ctx.self.TVXParse;
-t('parse.js chargé par importScripts', !!P);
-
-// Un appel au worker, comme chrome.runtime.sendMessage, qui rend la réponse.
-function envoyer(msg) {
-  return new Promise((res) => {
-    let rep = {};
-    const r = listeners.message(msg, {}, (x) => { rep = x; });
-    // onMessage rend true (asynchrone) ; la réponse arrive dans le callback, résolu par nos faux setTimeout/Promise.
-    setTimeout(() => res(rep), 0);
-  });
+// ── Le disque de l'extension (survit au worker) ──
+let horloge = Date.parse('2026-10-17T14:00:00Z');
+const local = {}, session = {};
+const ecrits = [];                                   // l'historique des écritures (pour le signal maj)
+function zone(obj, nom) {
+  return {
+    get: (keys, cb) => { const o = {}; (keys || []).forEach(k => { if (k in obj) o[k] = JSON.parse(JSON.stringify(obj[k])); }); cb(o); },
+    set: (o) => { const c = JSON.parse(JSON.stringify(o)); Object.assign(obj, c); ecrits.push({ zone: nom, cles: Object.keys(c), maj: c.maj }); }
+  };
 }
 
-// Une trame de synchro avec un compte et un trade complet.
-function trame() {
-  return 'a' + JSON.stringify([{ s: 200, i: 1, d: {
-    users: [{ id: 7 }],
-    accounts: [{ id: 88, name: 'APEX-123456-07', evaluationSize: 50000 }],
-    products: [{ id: 2, name: 'MNQ', valuePerPoint: 2 }],
-    contractMaturities: [{ id: 20, productId: 2 }],
-    contracts: [{ id: 200, name: 'MNQZ6', contractMaturityId: 20 }],
-    orders: [{ id: 900, accountId: 88 }, { id: 901, accountId: 88 }],
-    fills: [
-      { id: 101, orderId: 900, contractId: 200, timestamp: '2026-10-16T13:31:02Z', tradeDate: { year: 2026, month: 10, day: 16 }, action: 'Buy', qty: 2, price: 21000.25 },
-      { id: 103, orderId: 901, contractId: 200, timestamp: '2026-10-16T13:35:10Z', tradeDate: { year: 2026, month: 10, day: 16 }, action: 'Sell', qty: 2, price: 21010.25 }
-    ],
-    fillPairs: [{ id: 50, buyFillId: 101, sellFillId: 103, qty: 2, buyPrice: 21000.25, sellPrice: 21010.25, active: true }],
-    cashBalances: [{ accountId: 88, tradeDate: { year: 2026, month: 10, day: 16 }, realizedPnL: 40 }]
-  } }]);
+// Un worker neuf : un contexte vierge, le même disque. C'est ce que fait Chrome au réveil.
+function demarrer() {
+  const L = { message: null, installed: null };
+  const chrome = {
+    storage: { local: zone(local, 'local'), session: zone(session, 'session') },
+    runtime: {
+      onMessage: { addListener: (fn) => { L.message = fn; } },
+      onInstalled: { addListener: (fn) => { L.installed = fn; } },
+      getURL: (p) => p
+    },
+    tabs: { create: () => {} }
+  };
+  const FakeDate = function (...a) { return a.length ? new Date(...a) : new Date(horloge); };
+  FakeDate.now = () => horloge; FakeDate.parse = Date.parse; FakeDate.UTC = Date.UTC;
+  const ctx = { self: {}, chrome, console, Date: FakeDate, URL, Object, Array, JSON, Math, String, Number, Boolean, Promise, setTimeout };
+  ctx.importScripts = () => { throw new Error('le worker n’a plus besoin de parse.js'); };
+  vm.createContext(ctx);
+  vm.runInContext(SRC, ctx, { filename: 'sw.js' });
+  // Un appel au worker, comme chrome.runtime.sendMessage, qui rend la réponse.
+  return function envoyer(msg, sender) {
+    return new Promise((res) => { L.message(msg, sender || {}, (x) => res(x)); });
+  };
 }
+
+// Une ligne telle que hook.js la publie (parse.rows).
+const R = (id, cid, hh, extra) => Object.assign({
+  id, sym: 'MNQZ6', q: 2, pa: 21000.25, pv: 21010.25, vpp: 2,
+  tb: Date.parse('2026-10-17T' + hh + ':00Z'), ts: Date.parse('2026-10-17T' + hh + ':40Z'),
+  td: '2026-10-17', cid, cnom: 'APEX-123456-07', env: 'demo'
+}, extra || {});
+const CPT = [{ env: 'demo', id: 88, nom: 'APEX-123456-07', nickname: '', taille: 50000 }, { env: 'demo', id: 99, nom: 'TPT-777', nickname: '', taille: 25000 }];
+const SLD = [{ cid: 88, td: '2026-10-17', pnl: 40 }];
 
 async function run() {
-  // Le flux arrive, mais aucun compte n'est encore demandé par Minotor.
-  await envoyer({ k: 'ev', env: 'demo', events: P.frames(trame()) });
-  let e = await envoyer({ k: 'etat' });
-  t('le compte est vu', e.comptes['demo|88'] && e.comptes['demo|88'].nom === 'APEX-123456-07');
-  t('aucun lot tant que le compte n’est pas relié', e.enAttente === 0);
+  let sw = demarrer();
 
-  // Minotor relie le compte (ready) : le lot apparaît.
-  let r = await envoyer({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] });
-  t('ready rend le lot en attente', r.lots.length === 1 && r.lots[0].rows.length === 1);
-  t('le lot porte l’id buy-sell', r.lots[0].rows[0].id === '101-103');
-  t('le lot porte le realizedPnL', r.lots[0].rp[0].pnl === 40);
+  // 1. Le flux arrive, mais Minotor n'a encore relié aucun compte.
+  await sw({ k: 'tv', env: 'demo', rows: [R('101-103', 88, '13:31')], comptes: CPT, soldes: SLD, complet: true });
+  let e = await sw({ k: 'etat' });
+  t('les comptes vus sont retenus', e.comptes['demo|88'] && e.comptes['demo|88'].nom === 'APEX-123456-07' && e.comptes['demo|99']);
+  t('aucun trade en attente tant que rien n’est relié', e.enAttente === 0);
+  t('la santé du flux est notée', e.sante.demo && e.sante.demo.derniere === horloge);
+  t('… le trade est quand même gardé sur le disque', local.file && local.file['demo|88'] && local.file['demo|88']['101-103']);
+  t('un compte d’un autre environnement ne passe pas', (await sw({ k: 'tv', env: 'replay', rows: [R('1-2', 5, '13:00')], comptes: [], soldes: [] }), !local.file['replay|5']));
 
-  // Un pull rend le même lot ; sans accusé, il reste.
-  r = await envoyer({ k: 'pull' });
-  t('pull rend le lot', r.lots.length === 1);
+  // 2. Minotor relie le compte 88 : le lot part dans la réponse, et l'origine est notée pour le popup.
+  let r = await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88'] }, { origin: 'https://seventrading-abc.vercel.app' });
+  t('ready rend le trade d’avant la liaison', r.lots.length === 1 && r.lots[0].rows.length === 1 && r.lots[0].rows[0].id === '101-103');
+  t('… avec le nom du compte et le P&L réalisé du jour', r.lots[0].cnom === 'APEX-123456-07' && r.lots[0].rp[0].pnl === 40);
+  t('… et l’origine de l’onglet Minotor est notée', (await sw({ k: 'etat' })).origine === 'https://seventrading-abc.vercel.app');
 
-  // Accusé de réception : le lot part et ne revient pas.
-  await envoyer({ k: 'ack', lotId: 'demo|88' });
-  r = await envoyer({ k: 'pull' });
-  t('après l’accusé, plus de lot', r.lots.length === 0);
+  // 3. Sans accusé, le lot reste.
+  r = await sw({ k: 'pull' });
+  t('pull rend le même lot tant qu’il n’est pas accusé', r.lots.length === 1);
 
-  // La même trame rejouée n'ajoute rien (déjà accusé).
-  await envoyer({ k: 'ev', env: 'demo', events: P.frames(trame()) });
-  r = await envoyer({ k: 'pull' });
-  t('rejeu après accusé : rien de neuf', r.lots.length === 0);
+  // 4. La course : un trade arrive entre le tirage et l'accusé. L'accusé nomme les trades rangés : le nouveau reste.
+  const avantMaj = local.maj;
+  horloge += 5000;
+  await sw({ k: 'tv', env: 'demo', rows: [R('110-111', 88, '14:00')], comptes: CPT, soldes: SLD });
+  t('un trade neuf d’un compte relié change « maj » (l’onglet Minotor est réveillé)', local.maj && local.maj !== avantMaj);
+  await sw({ k: 'ack', lotId: 'demo|88', ids: ['101-103'] });
+  r = await sw({ k: 'pull' });
+  t('après l’accusé, seul le trade arrivé entre-temps attend', r.lots.length === 1 && r.lots[0].rows.length === 1 && r.lots[0].rows[0].id === '110-111');
 
-  // Un nouveau trade sur le même compte refait un lot.
-  horloge = 2000;
-  const t2 = 'a' + JSON.stringify([
-    { e: 'props', d: { entityType: 'fill', eventType: 'Created', entity: { id: 110, orderId: 902, contractId: 200, timestamp: '2026-10-16T14:00:00Z', tradeDate: { year: 2026, month: 10, day: 16 }, action: 'Buy', qty: 1, price: 21050 } } },
-    { e: 'props', d: { entityType: 'order', eventType: 'Created', entity: { id: 902, accountId: 88 } } },
-    { e: 'props', d: { entityType: 'fill', eventType: 'Created', entity: { id: 111, orderId: 903, contractId: 200, timestamp: '2026-10-16T14:04:00Z', tradeDate: { year: 2026, month: 10, day: 16 }, action: 'Sell', qty: 1, price: 21060 } } },
-    { e: 'props', d: { entityType: 'order', eventType: 'Created', entity: { id: 903, accountId: 88 } } },
-    { e: 'props', d: { entityType: 'fillPair', eventType: 'Created', entity: { id: 51, buyFillId: 110, sellFillId: 111, qty: 1, buyPrice: 21050, sellPrice: 21060, active: true } } }
-  ]);
-  await envoyer({ k: 'ev', env: 'demo', events: P.frames(t2) });
-  r = await envoyer({ k: 'pull' });
-  t('un nouveau trade refait un lot', r.lots.length === 1 && r.lots[0].rows.length === 1 && r.lots[0].rows[0].id === '110-111');
+  // 5. LE REDÉMARRAGE : Chrome endort le worker (mémoire perdue) ; un worker neuf relit le disque.
+  sw = demarrer();
+  r = await sw({ k: 'pull' });
+  t('après un redémarrage, le trade en attente est toujours là', r.lots.length === 1 && r.lots[0].rows[0].id === '110-111');
+  t('… les comptes vus aussi', r.comptes && r.comptes['demo|88'] && r.comptes['demo|99']);
+  e = await sw({ k: 'etat' });
+  t('… la liaison et l’origine aussi', e.envoyer.includes('demo|88') && e.origine === 'https://seventrading-abc.vercel.app');
+  t('… et la santé du flux (storage.session)', e.sante.demo && e.sante.demo.derniere > 0);
 
-  console.log((ko ? '✗' : '✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
+  // 6. La republication complète de chaque minute ne double rien et ne réveille pas Minotor pour rien.
+  const n0 = ecrits.filter(w => w.zone === 'local').length, maj0 = local.maj;
+  horloge += 60000;
+  await sw({ k: 'tv', env: 'demo', rows: [R('101-103', 88, '13:31'), R('110-111', 88, '14:00')], comptes: CPT, soldes: SLD, complet: true });
+  t('la republication complète n’écrit rien sur le disque', ecrits.filter(w => w.zone === 'local').length === n0);
+  t('… et ne change pas « maj »', local.maj === maj0);
+  r = await sw({ k: 'pull' });
+  t('… le trade déjà accusé ne revient pas', r.lots.length === 1 && r.lots[0].rows.length === 1);
+
+  // 7. L'accusé du reste ; puis un trade d'un compte non relié ne réveille pas Minotor.
+  await sw({ k: 'ack', lotId: 'demo|88', ids: ['110-111'] });
+  t('plus rien en attente', (await sw({ k: 'pull' })).lots.length === 0);
+  const maj1 = local.maj;
+  horloge += 5000;
+  await sw({ k: 'tv', env: 'demo', rows: [R('300-301', 99, '15:00', { cnom: 'TPT-777' })], comptes: CPT, soldes: SLD });
+  t('un trade d’un compte non relié ne change pas « maj »', local.maj === maj1);
+  r = await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88', 'demo|99'] }, { origin: 'https://minotortrading.com' });
+  t('relier le second compte rend son trade', r.lots.length === 1 && r.lots[0].id === 'demo|99' && r.lots[0].rows[0].id === '300-301');
+  t('… et l’origine suit le dernier onglet Minotor', (await sw({ k: 'etat' })).origine === 'https://minotortrading.com');
+  await sw({ k: 'ready', uid: 'u1', envoyer: ['demo|88', 'demo|99'] }, { origin: 'http://localhost:8080' });
+  t('une origine qui n’est pas en https n’est pas retenue', (await sw({ k: 'etat' })).origine === 'https://minotortrading.com');
+
+  // 8. Un accusé sans ids (une page d'avant) accuse tout le compte, comme autrefois.
+  await sw({ k: 'ack', lotId: 'demo|99' });
+  t('un accusé sans ids accuse tout le compte', (await sw({ k: 'pull' })).lots.length === 0);
+
+  // 9. Au-delà de 10 jours, un trade quitte la file (et son accusé avec lui).
+  horloge = Date.parse('2026-10-29T10:00:00Z');
+  await sw({ k: 'tv', env: 'demo', rows: [R('400-401', 88, '13:00', { tb: Date.parse('2026-10-29T09:00:00Z'), ts: Date.parse('2026-10-29T09:01:00Z'), td: '2026-10-29' })], comptes: CPT, soldes: [] });
+  t('les trades de plus de 10 jours sont élagués', !local.file['demo|88']['101-103'] && !local.envoye['demo|88']['101-103'] && local.file['demo|88']['400-401']);
+  r = await sw({ k: 'pull' });
+  t('… et le trade du jour attend', r.lots.length === 1 && r.lots[0].rows[0].id === '400-401');
+
+  // 10. L'état pour le popup compte les trades en attente.
+  t('le popup sait combien de trades attendent', (await sw({ k: 'etat' })).enAttente === 1);
+
+  console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }
-run();
+run().catch(e => { console.error(e); process.exit(1); });

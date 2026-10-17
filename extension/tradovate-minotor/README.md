@@ -5,52 +5,76 @@ l'onglet du trader (`trader.tradovate.com`) et les envoie à son journal
 **Minotor Trading**, à mesure qu'ils passent. Elle ne voit jamais le mot de
 passe ni le jeton Tradovate, n'envoie rien à Tradovate, ne passe aucun ordre.
 
-C'est la voie « navigateur » étudiée dans `../../` (voir l'étude) : elle
-contourne le fait que l'API de Tradovate est fermée aux comptes de prop firms,
-parce qu'elle n'appelle pas l'API — elle observe le flux que la page reçoit.
+C'est la voie « navigateur » étudiée avant de coder : elle contourne le fait que
+l'API de Tradovate est fermée aux comptes de prop firms, parce qu'elle n'appelle
+pas l'API — elle observe le flux que la page reçoit.
 
 ## Comment ça marche
 
 ```
-trader.tradovate.com                        minotortrading.com
-┌─────────────────────────┐                 ┌─────────────────────┐
-│ hook.js (monde MAIN)     │  postMessage    │ minotor.js (isolé)   │
-│  enveloppe WebSocket ────┼──► bridge.js ──► │  ◄── service worker  │
-│  (lecture seule)         │   (isolé)   sw.js│  ──► la page écrit    │
-└─────────────────────────┘                 └─────────────────────┘
+trader.tradovate.com                              minotortrading.com
+┌──────────────────────────────┐                 ┌──────────────────────────┐
+│ hook.js (monde MAIN)          │                 │ minotor.js (isolé)        │
+│  écoute la socket (lecture)   │                 │  tire la file quand       │
+│  garde le magasin d'entités   │  postMessage    │  « maj » change           │
+│  calcule les trades ──────────┼─► bridge.js ──► │ ◄── sw.js (sur le disque) │
+│  (parse.js)                   │    (isolé)  sw  │  ──► la page les range    │
+└──────────────────────────────┘                 └──────────────────────────┘
 ```
 
 - **`parse.js`** — le cœur : des trames Tradovate (`'a'`+JSON, `props`,
   l'instantané de `user/syncrequest`) aux trades aller-retour `fillPair`. Pur,
-  testé par `outils/tests/tvxparse.mjs`. Partagé par le crochet et le service
-  worker.
+  testé par `outils/tests/tvxparse.mjs`.
 - **`hook.js`** (monde principal, `document_start`) — enveloppe `window.WebSocket`
   par un `Proxy` et écoute passivement. Ne touche jamais à ce que l'appli envoie
-  (le jeton y passe en clair), ni au `sessionStorage`, ni aux en-têtes.
+  (le jeton y passe en clair), ni au `sessionStorage`, ni aux en-têtes. **Le
+  magasin des entités vit ici, le temps de la page** : il publie des trades déjà
+  calculés (les neufs aussitôt, tout une fois par minute).
 - **`bridge.js`** (monde isolé) — relaie du monde principal au service worker
   (la CSP de Tradovate interdit au monde principal d'appeler l'extérieur).
-- **`sw.js`** — garde le magasin d'entités, en dérive les trades, met en file ce
-  qui est nouveau, et le remet à l'onglet Minotor.
+- **`sw.js`** — **sans état en mémoire** (Chrome l'endort après 30 s sans
+  activité) : la file des trades, les accusés et les comptes vus vivent sur le
+  disque de l'extension (`chrome.storage.local`) ; il change la clé `maj` quand
+  un trade attend Minotor.
 - **`minotor.js`** (sur les domaines Minotor) — le pont avec la page ; la page
-  écrit les trades par son chemin habituel (le même que l'import CSV).
+  écrit les trades par son chemin habituel (le même que l'import CSV), puis
+  accuse chaque trade rangé.
 
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le
 même navigateur. Une v2 (dépôt dans le nuage, pour le téléphone) est décrite
 dans l'étude.
 
-## Charger en développement (Chrome / Edge)
+## L'installer (Chrome, Edge, Brave ou Arc), avant le Chrome Web Store
 
-1. `chrome://extensions` → activer « Mode développeur ».
-2. « Charger l'extension non empaquetée » → choisir ce dossier.
-3. Ouvrir `trader.tradovate.com`, se connecter.
-4. Ouvrir Minotor → Mon profil → Préférences → **Synchro Tradovate** → relier.
+1. Décompresse le zip et **range le dossier à un endroit où il restera**
+   (Documents, par exemple) : le navigateur le relit à chaque démarrage, le
+   supprimer retire l'extension.
+2. Ouvre `chrome://extensions` (`edge://extensions`, `brave://extensions`,
+   `arc://extensions`) et active le **mode développeur**.
+3. « **Charger l'extension non empaquetée** » → choisis le dossier qui contient
+   `manifest.json`.
+4. Épingle l'extension (l'icône puzzle) pour voir son état d'un coup d'œil.
+5. Ouvre **trader.tradovate.com** et connecte-toi — un onglet déjà ouvert avant
+   l'installation doit être **rechargé**.
+6. Dans le même navigateur, ouvre Minotor → **Mon profil → Préférences →
+   Synchro Tradovate**, et relie chaque compte Tradovate à son compte Minotor.
+
+Les trades du jour arrivent à la liaison, puis chaque nouveau trade en
+quelques secondes, tant que les deux onglets restent ouverts. Les jours
+d'avant : le relevé CSV, comme toujours (mêmes identifiants, jamais de doublon).
+
+## La mettre à jour
+
+Remplace les fichiers du dossier, clique sur ⟳ sur la carte de l'extension
+dans `chrome://extensions`, puis **recharge l'onglet Tradovate** (et l'onglet
+Minotor) : un onglet ouvert avant la mise à jour garde l'ancien code.
 
 ## Ce qui reste à faire avant un lancement public
 
 - **Un essai sur un vrai compte de prop firm** : vérifier que les identifiants
   des paires et le brut recalculé collent au relevé « Performance », et ce que
-  contient l'instantané (la journée en cours seule ?). Voir l'étude, étape 1.
+  contient l'instantané (la journée en cours seule ?).
 - Écrire à NinjaTrader (accès partenaire en lecture seule), publier la politique
   de confidentialité, préparer la fiche du store.
 
