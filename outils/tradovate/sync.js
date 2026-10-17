@@ -1,0 +1,315 @@
+/* Synchro Tradovate — le côté Minotor (outils/tradovate/sync.js, préfixe tvx).
+ *
+ * Reçoit les trades que l'extension « Minotor pour Tradovate » lit dans l'onglet
+ * trader.tradovate.com du trader, et les range dans le carnet du bon compte, par
+ * le même chemin que l'import CSV (mêmes id, donc jamais de doublon entre les
+ * deux). Rien n'est écrit tant que le trader n'a pas relié l'extension et choisi
+ * quel compte Tradovate va vers quel compte Minotor.
+ *
+ * Transport v1 : par l'onglet Minotor ouvert (postMessage), sans aucun secret,
+ * sans écriture extérieure dans Firestore. C'est l'onglet (la page) qui écrit,
+ * par saveUserData, avec la fusion entre appareils habituelle.
+ *
+ * Protocole (voir extension/tradovate-minotor/minotor.js) :
+ *   page → ext : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'}
+ *   ext → page : {source:'minotor-tvx-ext',  type:'hello'|'comptes'|'lot'}
+ */
+(function () {
+  'use strict';
+  var TVX = { ext: false, vus: {}, dernier: 0, demarre: false };
+  window.TVX = TVX;
+
+  function on() { try { return localStorage.getItem('jd-tvx-on') !== '0'; } catch (e) { return true; } }
+  function setOn(v) { try { localStorage.setItem('jd-tvx-on', v ? '1' : '0'); } catch (e) {} }
+  function uid() { return (window.currentUser && window.currentUser.uid) || ''; }
+
+  /* ── La conversion d'une ligne de l'extension au format de tvLire ──
+     Une ligne : {id:'buyFillId-sellFillId', sym, q, pa (buyPrice), pv (sellPrice),
+     vpp, tb (ms UTC du fill d'achat), ts (ms UTC du fill de vente), td, cnom}.
+     On refait exactement ce que tvLire fait d'un relevé CSV : sens par l'ordre
+     des horodatages, entrée/sortie, brut = (vente−achat)×qty×valeur du point,
+     heures tronquées à la seconde et ramenées au fuseau du compte (data.tvFuseau),
+     la date = l'ouverture. Marquée o:'x' (provenance : extension). */
+  function tvxLocal(ms, tz) {
+    var sec = Math.floor(ms / 1000) * 1000;          // tronqué à la seconde, comme tvLire
+    var off = (typeof sgDecalage === 'function') ? sgDecalage(sec, tz) : 0;
+    var d = new Date(sec + off * 1000);
+    var s = d.toISOString();
+    return { iso: s.slice(0, 10), hms: s.slice(11, 19), ms: sec };
+  }
+  function tvDepuisExt(row, tz) {
+    tz = tz || ((typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris');
+    var tb = tvxLocal(Number(row.tb), tz), ts = tvxLocal(Number(row.ts), tz);
+    var pa = Number(row.pa), pv = Number(row.pv), q = Math.abs(Number(row.q) || 0), vpp = Number(row.vpp);
+    var long = tb.ms <= ts.ms;
+    var ouvre = long ? tb : ts, ferme = long ? ts : tb;
+    var brut = Math.round((pv - pa) * q * vpp * 100) / 100;
+    return {
+      id: String(row.id),
+      sym: String(row.sym || ''),
+      qty: q, sens: long ? 'L' : 'S',
+      ent: long ? pa : pv, sor: long ? pv : pa, brut: brut,
+      date: ouvre.iso, t0: ouvre.hms, t1: ferme.hms,
+      sec: Math.round(Math.abs(ts.ms - tb.ms) / 1000),
+      o: 'x'
+    };
+  }
+  window.tvDepuisExt = tvDepuisExt;
+
+  /* ── Le dialogue avec l'extension ── */
+  function versExt(type, extra) {
+    try { window.postMessage(Object.assign({ source: 'minotor-tvx-page', type: type }, extra || {}), window.location.origin); } catch (e) {}
+  }
+  // Les comptes Tradovate reliés (acc.tvx) : la carte compte Minotor par clé env|id, et la liste à recevoir.
+  function liens() {
+    var d = (typeof getUserData === 'function') ? getUserData() : null, map = {}, envoyer = [];
+    if (d && d.accounts) Object.keys(d.accounts).forEach(function (nom) {
+      var x = d.accounts[nom] && d.accounts[nom].tvx;
+      if (x && x.env && x.id != null) { var cle = x.env + '|' + x.id; map[cle] = nom; envoyer.push(cle); }
+    });
+    return { map: map, envoyer: envoyer };
+  }
+  function envoyerReady() { if (TVX.ext && on() && uid()) versExt('ready', { uid: uid(), envoyer: liens().envoyer }); }
+
+  function surMessage(ev) {
+    if (ev.source !== window) return;
+    var d = ev.data;
+    if (!d || d.source !== 'minotor-tvx-ext') return;
+    if (d.type === 'hello') {
+      TVX.ext = true;
+      try { document.documentElement.dataset.tvxExt = '1'; } catch (e) {}
+      envoyerReady();
+      rafraichirPanneau();
+      return;
+    }
+    if (d.type === 'comptes') {
+      (d.liste || []).forEach(function (c) { if (c && c.cle) TVX.vus[c.cle] = c; });
+      rafraichirPanneau();
+      proposerLiaison();
+      return;
+    }
+    if (d.type === 'lot') { appliquerLot(d.lot); return; }
+  }
+
+  // Le compte Minotor relié à une clé Tradovate (env|id).
+  function compteDe(cle) {
+    var d = getUserData(); if (!d || !d.accounts) return null;
+    var noms = Object.keys(d.accounts);
+    for (var i = 0; i < noms.length; i++) {
+      var x = d.accounts[noms[i]].tvx;
+      if (x && (x.env + '|' + x.id) === cle) return noms[i];
+    }
+    return null;
+  }
+  function phaseDe(nom, d) {
+    if (typeof lkPhaseDe === 'function') return lkPhaseDe(nom, d);
+    var a = (d || getUserData()).accounts[nom];
+    return (a && a.phase) || 'challenge';
+  }
+
+  /* ── L'arrivée d'un lot ── */
+  async function appliquerLot(lot) {
+    if (!lot || !on()) return;                          // synchro coupée : les trades attendent dans l'extension
+    var cle = lot.env + '|' + lot.cid;
+    TVX.vus[cle] = Object.assign({}, TVX.vus[cle], { env: lot.env, id: lot.cid, nom: lot.cnom, cle: cle });
+    var nom = compteDe(cle);
+    if (!nom) { rafraichirPanneau(); proposerLiaison(); return; } // pas encore relié : on n'accuse pas réception
+    var d = getUserData();
+    var acc = d.accounts[nom], x = acc.tvx || {};
+    var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
+    if (!C) { versExt('ack', { lotId: lot.id }); return; }
+    var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris';
+    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
+    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
+    var neuf = [];
+    (lot.rows || []).forEach(function (r) {
+      var t = tvDepuisExt(r, tz);
+      // `depuis` : un reset ou un rachat ignore les trades d'avant la liaison.
+      if (x.depuis && t.date < x.depuis) return;
+      if (deja[t.id]) return;                           // même id qu'un trade déjà là (CSV ou extension)
+      if (sign[tvxSign(t)]) return;                     // même trade importé autrement (CSV repassé par Excel)
+      deja[t.id] = 1; sign[tvxSign(t)] = 1; neuf.push(t);
+    });
+    if (neuf.length) {
+      C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
+      var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
+      if (C.tv.trades.length > MAX) C.tv.trades = C.tv.trades.slice(-MAX);
+      if (x.id != null) { acc.tvx = Object.assign({}, x, { vu: Date.now() }); }
+      try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
+      annoncer(lot, nom, neuf);
+      redessiner(nom);
+    }
+    // On garde le dernier solde du jour, pour le contrôle de complétude.
+    if (lot.rp && lot.rp.length) { acc.tvx = Object.assign({}, acc.tvx, { rp: dernierRp(lot.rp) }); try { await saveUserData(d); } catch (e) {} }
+    versExt('ack', { lotId: lot.id });
+  }
+  function tvxSign(t) { return t.date + '|' + t.t0 + '|' + t.t1 + '|' + t.sens + '|' + (t.sym || '') + '|' + t.qty + '|' + t.ent + '|' + t.sor; }
+  function dernierRp(rp) { var o = {}; rp.forEach(function (r) { o[r.td] = r.pnl; }); return o; }
+
+  function redessiner(nom) {
+    try {
+      if (window.currentView === 'account' && window.currentAccount === nom && typeof openAccountPage === 'function') openAccountPage(nom);
+      else if (typeof renderAccounts === 'function') renderAccounts();
+    } catch (e) {}
+  }
+
+  /* ── Les messages à l'écran ── */
+  function annoncer(lot, nom, neuf) {
+    var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
+    var dates = {}; neuf.forEach(function (t) { dates[t.date] = (dates[t.date] || 0) + 1; });
+    var manque = completude(lot, nom);
+    var txt = neuf.length + ' trade' + (neuf.length > 1 ? 's' : '') + ' arrivé' + (neuf.length > 1 ? 's' : '')
+      + ' · ' + esc(lot.cnom) + ' → ' + esc(nm);
+    toast(txt, manque);
+  }
+  // L'écart entre la somme des bruts captés d'une journée et le P&L réalisé que donne Tradovate.
+  function completude(lot, nom) {
+    if (!lot.rp || !lot.rp.length) return '';
+    var C = tvCtxDe(nom, phaseDe(nom)); if (!C) return '';
+    var parDate = {}; C.tv.trades.forEach(function (t) { parDate[t.date] = (parDate[t.date] || 0) + t.brut; });
+    var pire = '';
+    lot.rp.forEach(function (r) {
+      var somme = Math.round((parDate[r.td] || 0) * 100) / 100;
+      if (Math.abs(somme - r.pnl) > 1) pire = 'Écart de ' + tvxUsd(r.pnl - somme) + ' le ' + r.td + ' : importe ton relevé pour compléter.';
+    });
+    return pire;
+  }
+  function tvxUsd(v) { var n = Number(v) || 0; return (n < 0 ? '−' : '') + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function toast(txt, sous) {
+    var banc = document.getElementById('tvx-banc');
+    if (!banc) { banc = document.createElement('div'); banc.id = 'tvx-banc'; banc.setAttribute('aria-live', 'polite'); document.body.appendChild(banc); }
+    var el = document.createElement('div'); el.className = 'tvx-toast';
+    el.innerHTML = '<span class="tvx-toast-logo"></span><div><b>' + txt + '</b>' + (sous ? '<span>' + esc(sous) + '</span>' : '') + '</div>';
+    banc.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('vu'); });
+    setTimeout(function () { el.classList.remove('vu'); setTimeout(function () { el.remove(); }, 400); }, sous ? 8000 : 5000);
+  }
+
+  // Une bulle discrète quand un compte Tradovate inconnu apparaît.
+  var proposeFait = {};
+  function proposerLiaison() {
+    if (!on() || !uid()) return;
+    var l = liens().map;
+    Object.keys(TVX.vus).forEach(function (cle) {
+      if (l[cle] || proposeFait[cle] || (ignores()[cle])) return;
+      proposeFait[cle] = 1;
+      var c = TVX.vus[cle];
+      toast('Nouveau compte Tradovate : ' + esc(c.nom || c.id), 'Relie-le à un compte Minotor dans Mon profil → Synchro Tradovate.');
+    });
+  }
+  function ignores() { var d = getUserData(); return (d && d.tvsync && d.tvsync.ignores) || {}; }
+
+  /* ── Les liaisons ── */
+  async function tvxLier(cle, nom) {
+    var d = getUserData(); if (!d || !d.accounts[nom]) return;
+    var p = cle.split('|'), env = p[0], id = Number(p[1]) || p[1];
+    // Un compte Tradovate ne va qu'à un seul compte Minotor : on défait une liaison concurrente.
+    Object.keys(d.accounts).forEach(function (n) {
+      var x = d.accounts[n].tvx; if (x && (x.env + '|' + x.id) === cle && n !== nom) delete d.accounts[n].tvx;
+    });
+    var c = TVX.vus[cle] || {};
+    d.accounts[nom].tvx = { env: env, id: id, nom: c.nom || String(id), depuis: (typeof todayISO === 'function' ? todayISO() : new Date().toISOString().slice(0, 10)) };
+    await saveUserData(d);
+    envoyerReady();
+    rafraichirPanneau();
+  }
+  window.tvxLier = function (sel) { var cle = sel.getAttribute('data-cle'); var nom = sel.value; if (nom) tvxLier(cle, nom); };
+  window.tvxLierCle = function (cle, nom) { return tvxLier(cle, nom); };   // liaison directe (tests, futur)
+  window.tvxDelier = async function (nom) {
+    var d = getUserData(); if (!d || !d.accounts[nom] || !d.accounts[nom].tvx) return;
+    if (typeof jdConfirmer === 'function' && !await jdConfirmer({ titre: 'Délier ce compte de Tradovate ?', texte: 'Les trades déjà reçus restent dans son carnet. Les nouveaux ne seront plus synchronisés.', ok: 'Délier' })) return;
+    delete d.accounts[nom].tvx; await saveUserData(d); envoyerReady(); rafraichirPanneau();
+  };
+  window.tvxIgnorer = async function (cle) {
+    var d = getUserData(); if (!d) return; d.tvsync = d.tvsync || {}; d.tvsync.ignores = d.tvsync.ignores || {}; d.tvsync.ignores[cle] = 1;
+    await saveUserData(d); rafraichirPanneau();
+  };
+  window.tvxActiver = function (btn) {
+    var v = !on(); setOn(v); if (btn) { btn.classList.toggle('on', v); btn.setAttribute('aria-checked', String(v)); }
+    if (v) envoyerReady(); else versExt('ready', { uid: uid(), envoyer: [] });
+    rafraichirPanneau();
+  };
+
+  /* ── Mon profil → Préférences → Synchro Tradovate ── */
+  function optionsComptes(selCle) {
+    var d = getUserData(); if (!d || !d.accounts) return '';
+    var dejaLie = {}; Object.keys(d.accounts).forEach(function (n) { var x = d.accounts[n].tvx; if (x) dejaLie[x.env + '|' + x.id] = n; });
+    var html = '<option value="">Choisir un compte…</option>';
+    ['challenge', 'funded'].forEach(function (ph) {
+      var noms = Object.keys(d.accounts).filter(function (n) { return (d.accounts[n].phase || 'challenge') === ph && !d.accounts[n].tvx; });
+      if (!noms.length) return;
+      html += '<optgroup label="' + (ph === 'challenge' ? 'Challenges' : 'Financés / Live') + '">';
+      noms.forEach(function (n) { html += '<option value="' + esc(n) + '">' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + '</option>'; });
+      html += '</optgroup>';
+    });
+    return html;
+  }
+  function tvSyncProfilHTML() {
+    var d = (typeof getUserData === 'function') ? getUserData() : null;
+    if (!d) return '';
+    var relies = Object.keys(d.accounts || {}).filter(function (n) { return d.accounts[n].tvx; });
+    var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
+    var actif = on();
+    var etat = !TVX.ext
+      ? '<span class="tvx-pt"></span> Extension non détectée'
+      : (actif ? '<span class="tvx-pt on"></span> Reliée · synchro active' : '<span class="tvx-pt att"></span> Extension présente · synchro en pause');
+
+    var h = '<div class="pf-pref tvx-pref" id="tvx-pref"><div style="flex:1">'
+      + '<b>Synchro Tradovate</b>'
+      + '<span>Tes trades arrivent tout seuls dans Minotor pendant que tu trades, via l’extension de navigateur. En lecture seule : jamais ton mot de passe.</span>'
+      + '<div class="tvx-etat">' + etat + '</div>';
+
+    if (!TVX.ext) {
+      h += '<div class="tvx-aide">Installe « Minotor pour Tradovate » (Chrome ou Edge), ouvre <b>trader.tradovate.com</b>, puis reviens ici. '
+        + '<a href="https://minotortrading.com/" target="_blank" rel="noopener">Comment l’installer</a></div>';
+    } else {
+      if (relies.length) {
+        h += '<div class="tvx-relies">';
+        relies.forEach(function (n) {
+          var x = d.accounts[n].tvx;
+          h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + '</b>'
+            + '<span>' + esc(x.nom) + ' · ' + (x.env === 'live' ? 'Live' : 'Démo') + '</span></div>'
+            + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
+        });
+        h += '</div>';
+      }
+      if (vus.length) {
+        h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';
+        vus.forEach(function (cle) {
+          var c = TVX.vus[cle];
+          h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + (c.env === 'live' ? 'Live' : 'Démo') + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
+            + '<div class="tvx-vu-a"><select class="jd-sel" data-cle="' + esc(cle) + '" onchange="tvxLier(this)">' + optionsComptes(cle) + '</select>'
+            + '<button type="button" class="settings-btn tvx-x" onclick="tvxIgnorer(\'' + esc(cle) + '\')" title="Ne plus proposer">Ignorer</button></div></div>';
+        });
+        h += '</div>';
+      }
+      if (!relies.length && !vus.length) {
+        h += '<div class="tvx-aide">Ouvre <b>trader.tradovate.com</b> et connecte-toi : tes comptes apparaîtront ici, à relier à tes comptes Minotor.</div>';
+      }
+    }
+    h += '</div>'
+      + '<button type="button" class="pf-sw' + (actif ? ' on' : '') + '" role="switch" aria-checked="' + actif + '" aria-label="Synchro Tradovate sur cet appareil" onclick="tvxActiver(this)"><i></i></button>'
+      + '</div>';
+    return h;
+  }
+  window.tvSyncProfilHTML = tvSyncProfilHTML;
+
+  function rafraichirPanneau() {
+    var pref = document.getElementById('tvx-pref');
+    if (pref && pref.parentNode) { var tmp = document.createElement('div'); tmp.innerHTML = tvSyncProfilHTML(); var neuf = tmp.firstChild; if (neuf) pref.parentNode.replaceChild(neuf, pref); }
+  }
+
+  /* ── Démarrage ── */
+  function tvxDemarrer() {
+    if (TVX.demarre) { envoyerReady(); return; }
+    TVX.demarre = true;
+    window.addEventListener('message', surMessage, false);
+    versExt('whois');
+    // L'extension peut se charger après nous : on redemande une fois.
+    setTimeout(function () { versExt('whois'); }, 1500);
+  }
+  window.tvxDemarrer = tvxDemarrer;
+  // Au cas où la page est déjà prête et connectée.
+  if (document.readyState !== 'loading') setTimeout(function () { if (uid()) tvxDemarrer(); }, 300);
+})();

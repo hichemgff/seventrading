@@ -1,0 +1,52 @@
+/* Synchro Tradovate — Mon profil → Préférences, et les bulles d'arrivée.
+   Au style du site (verre sombre, or rare, vert pour un gain). */
+
+/* Le panneau dans Mon profil */
+html.v2 .tvx-pref { align-items: flex-start; }
+html.v2 .tvx-etat { margin-top: 8px; font-size: 13px; color: var(--ap-txt2, rgba(235,235,245,.62)); display: flex; align-items: center; gap: 7px; }
+html.v2 .tvx-pt { width: 9px; height: 9px; border-radius: 50%; background: #8E8E93; flex: 0 0 9px; }
+html.v2 .tvx-pt.on { background: #30D158; }
+html.v2 .tvx-pt.att { background: #E3B23C; }
+html.v2 .tvx-aide { margin-top: 10px; font-size: 13px; color: var(--ap-txt2, rgba(235,235,245,.62)); line-height: 1.5; }
+html.v2 .tvx-aide a { color: #F1DB94; }
+
+html.v2 .tvx-relies, html.v2 .tvx-vus { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+html.v2 .tvx-vus-t { font-size: 12px; color: var(--ap-txt2, rgba(235,235,245,.62)); margin-bottom: 2px; }
+html.v2 .tvx-lie, html.v2 .tvx-vu {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 10px 12px;
+}
+html.v2 .tvx-lie b, html.v2 .tvx-vu b { font-weight: 600; font-size: 14px; display: block; }
+html.v2 .tvx-lie span, html.v2 .tvx-vu span { font-size: 12px; color: var(--ap-txt2, rgba(235,235,245,.62)); }
+html.v2 .tvx-vu-a { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+html.v2 .tvx-vu-a select.jd-sel { min-width: 170px; }
+html.v2 .tvx-x { font-size: 12.5px; padding: 6px 12px; }
+
+/* Les bulles d'arrivée (bas à droite, sous la barre), façon notification */
+#tvx-banc {
+  position: fixed; right: 18px; bottom: 18px; z-index: 4000;
+  display: flex; flex-direction: column; gap: 8px; max-width: min(360px, calc(100vw - 32px));
+  pointer-events: none;
+}
+#tvx-banc .tvx-toast {
+  pointer-events: auto;
+  display: flex; gap: 11px; align-items: flex-start;
+  background: rgba(20,20,22,.9); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255,255,255,.12); border-radius: 15px; padding: 12px 14px;
+  color: #f2f2f4; font-size: 13.5px; line-height: 1.4;
+  transform: translateX(24px); opacity: 0; transition: transform .35s cubic-bezier(.22,1,.36,1), opacity .35s;
+}
+#tvx-banc .tvx-toast.vu { transform: none; opacity: 1; }
+#tvx-banc .tvx-toast b { font-weight: 600; display: block; }
+#tvx-banc .tvx-toast span { display: block; margin-top: 3px; font-size: 12px; color: rgba(235,235,245,.62); }
+#tvx-banc .tvx-toast-logo {
+  width: 26px; height: 26px; border-radius: 7px; flex: 0 0 26px; background: #0b0b0d;
+  -webkit-mask: var(--au-logo) center/72% no-repeat; mask: var(--au-logo) center/72% no-repeat;
+  background: linear-gradient(145deg, #F1DB94, #E3B23C);
+}
+@media (prefers-reduced-motion: reduce) {
+  #tvx-banc .tvx-toast { transition: opacity .2s; transform: none; }
+}
+@media (max-width: 860px) {
+  #tvx-banc { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+}
