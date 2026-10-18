@@ -103114,7 +103114,7 @@ function swPosMenu(btn,id,ferme){
   var it=function(a,sf,l,danger){return '<button type="button" role="menuitem" class="sw-mi'+(danger?' danger':'')+'" data-sm="'+a+'">'+swSF(sf)+'<span>'+l+'</span></button>'};
   m.innerHTML=ferme||p.ferme?it('rouvrir','arrow_counterclockwise','Rouvrir la position')+it('suppr','trash','Supprimer',true)
     :it('mod','pencil','Modifier')+it('stop','slider_horizontal_3','Déplacer le stop')+it('fermer','checkmark_circle','Clôturer')+it('suppr','trash','Supprimer',true);
-  m.setAttribute('data-id',id);m.classList.add('on');SWF.menuBtn=btn;btn.setAttribute('aria-expanded','true');
+  m.setAttribute('data-id',id);m.classList.add('on');SWF.menuBtn=btn;SWF.menuXY=[window.scrollX,window.scrollY];btn.setAttribute('aria-expanded','true');
   var r=btn.getBoundingClientRect(),w=m.offsetWidth,h=m.offsetHeight,x=Math.min(window.innerWidth-w-8,Math.max(8,r.right-w)),y=r.bottom+6;
   if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);
   m.style.left=x+'px';m.style.top=y+'px';
@@ -103125,7 +103125,13 @@ function swMenuFermer(rendre){
   m.classList.remove('on');var b=SWF.menuBtn;SWF.menuBtn=null;
   if(b){b.setAttribute('aria-expanded','false');if(rendre&&b.isConnected)b.focus({preventScroll:true})}
 }
-window.addEventListener('scroll',function(){swMenuFermer()},{passive:true});
+// La page défile : le menu se range. Pas pour un défilement qui ne la déplace pas (l'ancrage du navigateur réajuste la page
+// d'une fraction de pixel quand un bloc au-dessus se redessine, par exemple quand les cours arrivent) : il refermait le menu
+// à peine ouvert.
+window.addEventListener('scroll',function(){
+  var o=SWF.menuXY;if(o&&Math.abs(window.scrollY-o[1])<6&&Math.abs(window.scrollX-o[0])<6)return;
+  swMenuFermer();
+},{passive:true});
 function swPosSupprimer(id){
   var p=swfPosition(id);if(!p)return;
   var I=swInst(p),go=function(){swEcrire(function(S){S.positions=S.positions.filter(function(q){return q.id!==id})});swMaj(['pos'])};
