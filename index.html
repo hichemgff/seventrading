@@ -35023,7 +35023,8 @@ function lireMontant(v){return Math.max(0,parseFloat(String(v||'').replace(/\s/g
 function markChallengePassed(nom){
   const a=getUserData().accounts[nom];
   if(!a||a.state==='passed')return;
-  if(estDemo(a)){validerDemo(nom);return}
+  // (la promesse de la validation en démo : l'île de v5.js dit « Validé en démo » une fois la fenêtre confirmée)
+  if(estDemo(a))return validerDemo(nom);
   const act=activationDe(a);
   if(!ESSAI_DD){
     cpfDialogue({titre:'Marquer '+nomDe(nom)+' comme passé ?',texte:'Le compte financé correspondant sera créé automatiquement.',
