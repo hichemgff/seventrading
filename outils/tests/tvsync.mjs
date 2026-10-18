@@ -17,6 +17,21 @@ const pause = ms => p.waitForTimeout(ms);
 
 await empireGros(p);
 
+// ── −1. avant la connexion (bug du 18 octobre 2026) : l'extension donne ses comptes dès que la page est prête,
+// avant enterApp, et ne les redonne plus. La page doit déjà écouter, et garder les comptes pour après.
+const avant = await p.evaluate(async () => {
+  const demarre = !!(window.TVX && TVX.demarre);
+  const sansUid = !(typeof currentUser !== 'undefined' && currentUser && currentUser.uid);
+  window.postMessage({ source: 'minotor-tvx-ext', type: 'comptes', liste: [{ cle: 'demo|777', env: 'demo', id: 777, nom: 'LFF-AVANT-1' }] }, location.origin);
+  window.postMessage({ source: 'minotor-tvx-ext', type: 'lot', lot: { id: 'demo|777', env: 'demo', cid: 777, cnom: 'LFF-AVANT-1', rows: [], rp: [] } }, location.origin);
+  await new Promise(r => setTimeout(r, 200));
+  const vu = !!(TVX.vus && TVX.vus['demo|777']);
+  delete TVX.vus['demo|777'];
+  return { demarre, sansUid, vu };
+});
+ok(!avant.demarre && avant.sansUid, 'le cas se joue bien avant la connexion (pas de tvxDemarrer, pas d’uid)');
+ok(avant.vu, 'un compte Tradovate reçu avant la connexion est gardé (il apparaîtra à relier)');
+
 // Un compte challenge en cours, carnet vidé, pour recevoir la synchro.
 const C = await p.evaluate(() => {
   const A = getUserData().accounts;

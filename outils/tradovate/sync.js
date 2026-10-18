@@ -92,6 +92,8 @@
       proposerLiaison();
       return;
     }
+    // Avant la connexion, un lot ou un relevé n'a pas encore de compte où aller : l'extension les réoffre au « whois » de la connexion.
+    if (!uid() && (d.type === 'lot' || d.type === 'histo')) return;
     if (d.type === 'lot') {
       // Un lot à la fois : deux tirages rapprochés ne rangent jamais deux fois le même trade.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerLot(d.lot); })
@@ -387,12 +389,17 @@
   function tvxDemarrer() {
     if (TVX.demarre) { envoyerReady(); return; }
     TVX.demarre = true;
-    window.addEventListener('message', surMessage, false);
+    ecouter();
     versExt('whois');
     // L'extension peut se charger après nous : on redemande une fois.
     setTimeout(function () { versExt('whois'); }, 1500);
   }
   window.tvxDemarrer = tvxDemarrer;
+  // On écoute l'extension dès le chargement, AVANT la connexion : elle donne les comptes Tradovate vus
+  // dès que la page est prête, et ne les redonne plus ensuite (bug du 18 octobre 2026 : un onglet Tradovate
+  // déjà ouvert, la page Minotor rechargée → « en attente de ton onglet Tradovate » pour toujours).
+  function ecouter() { if (TVX.ecoute) return; TVX.ecoute = true; window.addEventListener('message', surMessage, false); }
+  ecouter();
   // Au cas où la page est déjà prête et connectée.
   if (document.readyState !== 'loading') setTimeout(function () { if (uid()) tvxDemarrer(); }, 300);
 })();
