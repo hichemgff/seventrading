@@ -15,9 +15,10 @@ export const AUDIT=()=>{
   const chemin=e=>{const r=[];for(let x=e;x&&x!==document.body&&r.length<4;x=x.parentElement)r.unshift(nom(x));return r.join(' > ')};
   const fondDe=e=>{const pile=[];for(let x=e;x;x=x.parentElement){const b=rgba(getComputedStyle(x).backgroundColor);if(b[3]>0)pile.push(b);if(b[3]>=.99)break}
     let f=[242,242,247,1];for(let i=pile.length-1;i>=0;i--)f=over(pile[i],f);return f};
-  // Hors du contrôle : ce qui reste sombre exprès, ce qui est caché, et ce qui est éteint (un jour à venir, un bouton inactif :
+  // Hors du contrôle : ce qui reste sombre exprès (la carte du Nasdaq 100 du Mode Trading comprise : le dessin de TradingView),
+  // ce qui est caché, et ce qui est éteint (un jour à venir, un bouton inactif :
   // les règles de contraste du WCAG ne visent pas un contrôle inactif).
-  const HORS='#md,.vt-cf2,#vc-ov,#sf-story,#wow-cine,#mt-cine,[aria-hidden="true"],svg,canvas,.cpb-doc,#cpb-print,script,style,noscript,.dc2-l.vide,[disabled],[aria-disabled="true"],.futur';
+  const HORS='#md,.vt-cf2,#vc-ov,#sf-story,#wow-cine,#mt-cine,.mt-carte:not(.mt-carte-att),[aria-hidden="true"],svg,canvas,.cpb-doc,#cpb-print,script,style,noscript,.dc2-l.vide,[disabled],[aria-disabled="true"],.futur';
   const out={texte:[],sombre:[]},vus=new Set(),tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;
   while((n=tw.nextNode())){
     if(!n.nodeValue.trim())continue;const e=n.parentElement;if(!e||vus.has(e))continue;vus.add(e);if(e.closest(HORS))continue;
@@ -30,7 +31,7 @@ export const AUDIT=()=>{
     if(k<lim*.66)out.texte.push(k.toFixed(2)+' « '+n.nodeValue.trim().slice(0,30)+' » '+c.color+' · '+chemin(e));
   }
   for(const e of document.querySelectorAll('body *')){
-    if(e.closest('#md,.vt-cf2,#vc-ov,#sf-story,#wow-cine,#mt-cine,canvas,img,video,svg,.cpb-doc,iframe'))continue;
+    if(e.closest('#md,.vt-cf2,#vc-ov,#sf-story,#wow-cine,#mt-cine,.mt-carte:not(.mt-carte-att),canvas,img,video,svg,.cpb-doc,iframe'))continue;
     // La tuile d'un logo de prop firm reste sombre en clair, comme une icône d'app (clair.css ; logoclair.mjs).
     if(e.matches(':is(.jd-flogo,.cpf-logo,.cpf-plat,.cpt-lg,.v7-firme,.cy2-f-lg,.vt-cp-lg):has(>img),.obj-c-logo:has(img)'))continue;
     const r=e.getBoundingClientRect();if(r.width*r.height<1800||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;

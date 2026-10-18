@@ -816,35 +816,90 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-ld-b.neg>i{background:var(--mt-rouge);left:auto;right:0}
 .mt-lds li>em{font-style:normal;font-size:12.5px;font-weight:600;text-align:right}
 
-/* ── La carte thermique du Nasdaq 100 (dessinée par Minotor) ──
-   Une case par valeur, posée en pourcentages ; un filet sombre les sépare. Les couleurs sont pleines : le vert d'un gain
-   et le rouge d'une perte d'Apple en trois crans (à ±1 % et ±2,5 %), le gris à l'équilibre ; le texte est blanc. */
-.mt-carte{position:relative;height:460px;border-radius:14px;overflow:hidden;background:#0E0E10}
+/* ── La carte thermique du Nasdaq 100 ──
+   Au dessin choisi par l'utilisateur (celui de la carte d'avant, sans logo) : un cadre noir au filet gris ; les secteurs et
+   leur en-tête « Secteur › » (13 px, gris clair) ; des cases nettes, séparées de 2 px, aux sept crans pleins, le symbole et la
+   variation en blanc ; la légende en bas à gauche ; au survol, le secteur en bleu et la bulle du bas. Les chiffres ne sont
+   pas à chasse fixe (le texte est mesuré au canevas pour tenir dans sa case). */
+.mt-carte{position:relative;height:460px;box-sizing:border-box;border:1px solid #4A4A4A;border-radius:14px;overflow:hidden;background:#000;
+  display:flex;flex-direction:column;color:#DBDBDB;font-variant-numeric:normal;line-height:normal;container:mtcarte/inline-size}
 #mt.colonne .mt-carte{height:380px}
-.mt-carte.mt-carte-att{display:flex;align-items:center;justify-content:center}
-.mt-hm{position:absolute;inset:0}
-.mt-hm-s{position:absolute;box-sizing:border-box;padding:0 6px;display:flex;align-items:center;overflow:hidden;pointer-events:none}
-.mt-hm-s>span{font-size:10.5px;font-weight:600;color:var(--mt-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
-.mt-hm-t{position:absolute;box-sizing:border-box;border:1px solid #0E0E10;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  overflow:hidden;color:#fff;text-align:center;line-height:1.08;font-variant-numeric:tabular-nums;cursor:default}
-.mt-hm-t b{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
-.mt-hm-t em{font-style:normal;font-weight:600;color:rgba(255,255,255,.86);white-space:nowrap}
-.mt-hm-t.v3,.mt-hm-lg i.v3{background:#30D158}
-.mt-hm-t.v2,.mt-hm-lg i.v2{background:#248A3D}
-.mt-hm-t.v1,.mt-hm-lg i.v1{background:#18692C}
-.mt-hm-t.n,.mt-hm-lg i.n{background:#3A3A3C}
-.mt-hm-t.r1,.mt-hm-lg i.r1{background:#7C221C}
-.mt-hm-t.r2,.mt-hm-lg i.r2{background:#CC372E}
-.mt-hm-t.r3,.mt-hm-lg i.r3{background:#FF453A}
-.mt-hm-t:hover{border-color:#8E8E93}
-.mt-hm-pied{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:12px;color:var(--mt-mu)}
-.mt-hm-lg{display:inline-flex;align-items:center;gap:3px}
-.mt-hm-lg i{display:inline-block;width:18px;height:8px;border-radius:2px}
-.mt-hm-lg em{font-style:normal;font-size:11px;color:var(--mt-mu2);margin:0 4px 0 2px}
-.mt-hm-n b{font-weight:650}
-.mt-hm-n b.pos{color:var(--mt-vert-t)}
-.mt-hm-n b.neg{color:var(--mt-rouge-t)}
-.mt-hm-src{margin-top:6px}
+.mt-carte.mt-carte-att{display:flex;align-items:center;justify-content:center;border-color:transparent;background:#0E0E10}
+.mt-hm-fil{flex:0 0 36px;box-sizing:border-box;display:flex;align-items:center;gap:6px;padding:0 10px 0 4px;min-width:0;font-size:14px;line-height:16px}
+.mt-hm-fil[hidden]{display:none}
+.mt-hm-tous{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;height:24px;padding-right:2px;border-radius:6px;color:#3179F5;cursor:pointer}
+.mt-hm-tous svg{width:24px;height:24px;flex:none}
+.mt-hm-tous:hover span{text-decoration:underline;text-underline-offset:2px}
+.mt-hm-tous:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.mt-hm-pt{flex:none;color:#8C8C8C}
+.mt-hm-sn{font-weight:400;color:#DBDBDB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mt-hm{position:relative;flex:1 1 auto;min-height:0;overflow:hidden;container:mthm/inline-size}
+.mt-hm.agrandie{cursor:grab}
+.mt-hm.glisse{cursor:grabbing}
+.mt-hm.glisse .mt-hm-s:hover{background:none}
+.mt-hm-sc{position:absolute;left:0;top:0;will-change:transform}
+.mt-hm-s{position:absolute;box-sizing:border-box;border-radius:3px}
+.mt-hm-s:hover{background:#3179F5}
+.mt-hm-h{all:unset;box-sizing:border-box;position:absolute;left:0;top:0;right:0;height:19px;padding:0 4px 0 8px;display:flex;align-items:center;gap:7px;
+  font-size:13px;line-height:19px;color:#DBDBDB;white-space:nowrap;overflow:hidden;cursor:pointer;border-radius:3px 3px 0 0}
+.mt-hm-h svg{flex:none;width:5px;height:8px}
+.mt-hm-s:hover>.mt-hm-h{color:#fff}
+.mt-hm-h:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.mt-hm-t{position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+  color:#fff;text-align:center;line-height:1.2;white-space:nowrap;cursor:pointer}
+.mt-carte.ouvert .mt-hm-t,.mt-hm.agrandie .mt-hm-t{cursor:inherit}
+.mt-hm-t b{font-weight:400}
+.mt-hm-t i{font-style:normal;margin-top:.25em}
+.mt-hm-t:hover{outline:1px solid #3179F5;outline-offset:-1px}
+.mt-hm-t.c0{background:#F23645}.mt-hm-t.c1{background:#B22833}.mt-hm-t.c2{background:#801922}.mt-hm-t.c3{background:#3D3D3D}
+.mt-hm-t.c4{background:#1A3326}.mt-hm-t.c5{background:#056636}.mt-hm-t.c6{background:#089950}
+/* La bulle du bas : le symbole, puis le prix, la capitalisation et la variation, chacun avec son libellé en capitales grises. */
+.mt-hm-b{position:absolute;left:50%;bottom:16px;z-index:3;transform:translateX(-50%);box-sizing:border-box;max-width:calc(100% - 24px);display:none;align-items:flex-start;gap:16px;
+  padding:12px 16px;border-radius:6px;background:#1F1F1F;color:#fff;font-size:14px;white-space:nowrap;pointer-events:none}
+.mt-hm-b.on{display:flex}
+.mt-hm-bn{align-self:center;font-size:18px;font-weight:700;line-height:21px}
+.mt-hm-bi{display:flex;align-items:flex-start}
+.mt-hm-bi.prix{padding-left:10px}
+.mt-hm-bi>svg{width:28px;height:28px;flex:none;color:#DBDBDB}
+.mt-hm-bi>span{display:flex;flex-direction:column}
+.mt-hm-bi b{font-size:18px;font-weight:400;line-height:21px;margin-top:2px}
+.mt-hm-bi em{font-style:normal;font-size:11px;line-height:14px;margin-top:5px;color:#8C8C8C}
+@container mthm (max-width:600px){
+  .mt-hm-b{gap:12px;padding:10px 12px;bottom:10px}
+  .mt-hm-bi>svg{display:none}
+  .mt-hm-bi.prix{padding-left:0}
+  .mt-hm-bn,.mt-hm-bi b{font-size:15px;line-height:18px}
+  .mt-hm-bi em{font-size:10px;line-height:12px;margin-top:3px}
+}
+@container mthm (max-width:430px){
+  .mt-hm-b.on{display:grid;grid-template-columns:auto auto;gap:8px 18px}
+}
+/* + / − / recadrer : à droite, au milieu, au survol de la carte (pas au doigt). */
+.mt-hm-zm{position:absolute;right:16px;top:50%;z-index:2;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;opacity:0;pointer-events:none;transition:opacity .15s}
+.mt-hm:hover .mt-hm-zm,.mt-hm-zm:focus-within{opacity:1;pointer-events:auto}
+.mt-hm-zg{display:flex;flex-direction:column}
+.mt-hm-zb{all:unset;box-sizing:border-box;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;background:#1F1F1F;color:#DBDBDB;cursor:pointer}
+.mt-hm-zg>.mt-hm-zb:first-child{border-radius:8px 8px 0 0}
+.mt-hm-zg>.mt-hm-zb:last-child{border-radius:0 0 8px 8px}
+.mt-hm-zb:hover{background:#2E2E2E;color:#fff}
+.mt-hm-zb svg{width:28px;height:28px}
+.mt-hm-zb:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (hover:none){.mt-hm-zm{display:none}}
+/* La légende : sept crans (un clic masque ou rend les valeurs du cran) ; masqué, son trait passe au gris sombre. */
+.mt-hm-lg{flex:0 0 42px;box-sizing:border-box;display:flex;gap:2px;padding:4px 6px;min-width:0}
+.mt-hm-li{all:unset;box-sizing:border-box;flex:0 1 55.4px;min-width:0;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:4px 0 0;border-radius:8px 8px 0 0;cursor:pointer}
+.mt-hm-li span{font-size:13px;line-height:18px;color:#DBDBDB;white-space:nowrap}
+.mt-hm-li i{display:block;align-self:stretch;height:8px}
+.mt-hm-li:first-child i{border-radius:2px 0 0 2px}
+.mt-hm-li:last-child i{border-radius:0 2px 2px 0}
+.mt-hm-li:hover{background:#2E2E2E}
+.mt-hm-li.off span{color:#5E5E5E}
+.mt-hm-li.off i{background:#252525!important}
+.mt-hm-li:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@container mtcarte (max-width:440px){.mt-hm-li span{font-size:11.5px}}
+@container mtcarte (max-width:340px){.mt-hm-li span{font-size:10.5px}}
+.mt-hm-src{margin-top:8px}
 
 /* ── Un bloc étroit (sa propre largeur, pas celle de l'écran : un bloc se rétrécit librement) ──
    Par défaut, l'en-tête d'un groupe de comptes met son résumé sous le nom (trois instruments par rangée) ; un bloc
@@ -1196,7 +1251,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 
 /* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent ── */
 @container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd,#mt .mt-b-carte.fixe .mt-hm-src{display:none}}
-@container mtb (max-height:280px){#mt .mt-b-carte.fixe .mt-hm-pied{display:none}}
+@container mtb (max-height:280px){#mt .mt-b-carte.fixe .mt-hm-lg{display:none}}
 
 /* ── Mouvement réduit : rien ne bouge (l'éclat d'un bloc reste fixe le temps de le repérer) ── */
 html.v2-calme #mt *,html.v2-calme #mt *::before,html.v2-calme #mt *::after,html.v2-calme #mt,html.v2-calme #mt::after,html.v2-calme #mt-lance .mt-l-i::after{animation:none!important;transition:none!important}

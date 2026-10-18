@@ -22,6 +22,10 @@ html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b
 /* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
    écran de Comparer, le compte à rebours du Mode Trading. */
 html.v2.clair :is(#sf-story,#wow-cine,#mt-cine){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* La carte du Nasdaq 100 du Mode Trading : le dessin de TradingView, gardé tel quel par l'utilisateur (le cadre noir, les
+   sept crans pleins, le symbole et la variation en blanc) ; en clair, elle le garde, comme un écran posé dans la salle — ses
+   jumelles claires mettaient le texte en noir sur des cases rouge et vert foncé. La carte qui arrive, elle, suit la salle. */
+html.v2.clair .mt-carte:not(.mt-carte-att){--jd-cs:dark;color-scheme:dark}
 /* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
    rouge se lise sur le clair. */
 html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}
