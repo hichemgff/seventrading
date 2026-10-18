@@ -847,7 +847,7 @@ function cpdTvTete(){
    dix crans « plus d'actualité ») : la page de calendrier de sa date, son rang, le jour et son état (« Positive » en vert,
    sans point), ses horaires et ce qu'elle porte (icônes grises), la petite courbe de ses trades façon Bourse (apSpark), sa
    note dans une petite jauge (apJauge), le P&L en vert ou en rouge, le cumul après elle, et le chevron. */
-var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['micro','Vocal'],po:['usd','']};
+var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['micro','Vocal'],po:['usd',''],vrf:['regle','Séance vérifiée']};
 // La petite courbe d'une séance : le cumul de ses trades, depuis zéro, façon Bourse (trait plein, ligne de départ en filet).
 function cpdSpark(l,W,H){
   if(!l||!l.length)return '';
@@ -863,8 +863,14 @@ function cpdResume(d,i){
   if(d.notes)m.push(['note','Notes de session']);
   if(Array.isArray(d.vocaux)&&d.vocaux.length)m.push(['vxk',d.vocaux.length+' vocal'+(d.vocaux.length>1?'s':'')+' dans les notes']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
+  // Une séance vérifiée (ses trades viennent de Tradovate par la synchro, outils/tradovate/verifiee.js) : son sceau en tête.
+  if(typeof tvvSeance==='function'){
+    if(!CPD.tvv||CPD.tvv.cle!==CPD.tvj.cle)CPD.tvv={cle:CPD.tvj.cle,X:tvvCtx(data.accounts[currentAccount],pd)};
+    var V=tvvSeance(data.accounts[currentAccount],pd,d,CPD.tvv.X);
+    if(V&&V.v)m.unshift(['vrf',tvvTip(V)]);
+  }
   var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);
-    var ic=yt?CPD_YT:x[0]==='vxk'&&typeof VX_IC!=='undefined'&&VX_IC.micro?VX_IC.micro:cpdIco(CPD_MARQUES[x[0]][0]);
+    var ic=yt?CPD_YT:x[0]==='vxk'&&typeof VX_IC!=='undefined'&&VX_IC.micro?VX_IC.micro:x[0]==='vrf'&&typeof tvvSceau==='function'?tvvSceau():cpdIco(CPD_MARQUES[x[0]][0]);
     return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+ic+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
@@ -890,7 +896,7 @@ function cpdResume(d,i){
   var oJ=window.jourResume, oD=window.renderDays;
   if(typeof oJ==='function')window.jourResume=function(d,i){if(!cptV2())return oJ.apply(this,arguments);try{return cpdResume(d,i)}catch(e){console.warn('séance',e);return oJ.apply(this,arguments)}};
   // Le carnet par jour se relit à chaque rendu des séances (un import vient de l'enrichir).
-  if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
+  if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;CPD.tvv=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
 })();
 // Le vrai logo YouTube (le lien d'une séance filmée), sinon une icône de lecture.
 var CPD_YT='<svg class="cpd-yt" viewBox="0 0 28 20" aria-hidden="true"><rect x="0" y="0" width="28" height="20" rx="5.6" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.4-4.4z" fill="#fff"/></svg>';

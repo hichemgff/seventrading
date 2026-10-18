@@ -158,7 +158,8 @@ function cmCertifies(d){
   });
   return ok;
 }
-/* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre) et P&L par date, sur 400 jours. */
+/* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre), P&L et séances vérifiées (sv = le nombre de
+   comptes dont la séance du jour vient de Tradovate par la synchro, outils/tradovate/verifiee.js) par date, sur 400 jours. */
 function socJours(d){
   d=d||{};
   var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
@@ -171,6 +172,7 @@ function socJours(d){
   Object.values(d.accounts||{}).forEach(function(a){
     ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)})});
   });
+  if(typeof tvvJours==='function'){var V=tvvJours(d,lim);Object.keys(V).forEach(function(iso){add(iso,'sv',V[iso])})}
   return j;
 }
 function socStats(d){
@@ -565,7 +567,10 @@ function cmGPayload(iso,k){
   l.forEach(function(t){net+=nt(t)});
   var T=l.slice(0,80).map(function(t){
     return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,nt(t),Math.max(0,Number(t.sec)||0)].join('|')});
-  return {iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+  var out={iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+  // Ses trades viennent tous de Tradovate (la synchro) : la séance publiée est « vérifiée » (v:1).
+  if(typeof tvvLot==='function'&&tvvLot(l).v)out.v=1;
+  return out;
 }
 /* La séance d'un compte, un jour (ce que montre la carte de séance, ses records compris), sur les mêmes trades que son graphique. */
 function cmSeanceCompte(iso,k){
@@ -573,6 +578,7 @@ function cmSeanceCompte(iso,k){
   var cpt=typeof nomCompte==='function'?nomCompte(G.a):k;
   var s=sfSeance(G.l.map(function(t){return {t0:t.t0,t1:t.t1,ent:t.ent,sor:t.sor,sens:t.sens,qty:t.qty,net:tvNet(t,G.taux),cpt:cpt}}),iso,0);
   s.prs=sfRecords(s);
+  if(typeof tvvLot==='function'&&tvvLot(G.l).v)s.v=1;
   return s;
 }
 function cmGTrades(g){
@@ -599,15 +605,24 @@ function cmGrapheHTML(p,o){
   var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
     +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
     +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
-  if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var ver=cmVerifieeHTML(g);
+  if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+(ver?'<div class="cm-g-k">'+ver+'</div>':'')+'</div>';
   var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
   return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
     +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
-    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+    +'<div class="cm-g-k">'+ver+'<span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
       +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
       +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
     +prs
   +'</div>';
+}
+/* « Vérifiée » : la séance publiée (son graphique g, ou sa carte s) dont les trades viennent de Tradovate par la synchro
+   — la pastille de « Certifié » (grise, le sceau blanc). Comme un payout certifié, elle ne se fabrique pas à la main. */
+function cmVerifiee(x){return !!(x&&typeof x==='object'&&Number(x.v)===1)}
+function cmVerifieeHTML(x,court){
+  if(!cmVerifiee(x))return '';
+  var t='Séance vérifiée : ses trades viennent de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.';
+  return '<em class="cm-cert ok cm-vrf" role="img" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">'+cmI('certif')+(court?'':'Vérifiée')+'</em>';
 }
 /* Les graphiques se montent quand on les voit (un relevé de bougies chacun). */
 function cmGMonterTout(root){

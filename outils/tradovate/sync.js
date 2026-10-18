@@ -33,7 +33,8 @@
      On refait exactement ce que tvLire fait d'un relevé CSV : sens par l'ordre
      des horodatages, entrée/sortie, brut = (vente−achat)×qty×valeur du point,
      heures tronquées à la seconde et ramenées au fuseau du compte (data.tvFuseau),
-     la date = l'ouverture. Marquée o:'x' (provenance : extension). */
+     la date = l'ouverture. Marquée o:'x' (provenance : la synchro en direct ; o:'h' pour l'historique capté — c'est ce
+     qui fait une séance « vérifiée », outils/tradovate/verifiee.js). */
   function tvxLocal(ms, tz) {
     var sec = Math.floor(ms / 1000) * 1000;          // tronqué à la seconde, comme tvLire
     var off = (typeof sgDecalage === 'function') ? sgDecalage(sec, tz) : 0;
@@ -136,17 +137,20 @@
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
     if (!C) return;                                    // pas de carnet : les trades attendent dans l'extension
     var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris';
-    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
-    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
-    var neuf = [];
+    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
+    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
+    var neuf = [], conf = 0;
     (lot.rows || []).forEach(function (r) {
       var t = tvDepuisExt(r, tz);
       // `depuis` : un reset ou un rachat ignore les trades d'avant la liaison.
       if (x.depuis && t.date < x.depuis) return;
-      if (deja[t.id]) return;                           // même id qu'un trade déjà là (CSV ou extension)
-      if (sign[tvxSign(t)]) return;                     // même trade importé autrement (CSV repassé par Excel)
-      deja[t.id] = 1; sign[tvxSign(t)] = 1; neuf.push(t);
+      // Même id qu'un trade déjà là (CSV ou extension), ou même trade importé autrement (CSV repassé par Excel) :
+      // on ne le double pas ; s'il venait d'un relevé déposé et que Tradovate le redit à l'identique, il devient vérifié.
+      var ex = deja[t.id] || sign[tvxSign(t)];
+      if (ex) { if (tvxConfirmer(ex, t, 'x')) conf++; return; }
+      deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
     });
+    if (!neuf.length && conf) { try { await saveUserData(d); } catch (e) {} redessiner(nom); }
     if (neuf.length) {
       C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
@@ -164,6 +168,15 @@
     versExt('ack', { lotId: lot.id, ids: (lot.rows || []).map(function (r) { return String(r.id); }) });
   }
   function tvxSign(t) { return t.date + '|' + t.t0 + '|' + t.t1 + '|' + t.sens + '|' + (t.sym || '') + '|' + t.qty + '|' + t.ent + '|' + t.sor; }
+  /* Un trade déjà au carnet, venu d'un relevé déposé, que Tradovate redit à l'identique (mêmes heures, sens, contrat,
+     quantité, prix et brut) : il prend la provenance de la synchro — sa séance peut devenir « vérifiée »
+     (outils/tradovate/verifiee.js). Un trade qui diffère reste tel quel : on ne réécrit jamais ce qui est là. */
+  function tvxConfirmer(ex, t, o) {
+    if (!ex || typeof ex !== 'object' || ex.o === 'x' || ex.o === 'h') return false;
+    if (tvxSign(ex) !== tvxSign(t) || Math.abs((Number(ex.brut) || 0) - (Number(t.brut) || 0)) > 0.005) return false;
+    ex.o = o; return true;
+  }
+  window.tvxConfirmer = tvxConfirmer;
   function dernierRp(rp) { var o = {}; rp.forEach(function (r) { o[r.td] = r.pnl; }); return o; }
 
   // Le compte Minotor relié à un compte Tradovate désigné par son nom (le relevé Performance le porte, pas l'id).
@@ -196,15 +209,28 @@
     var acc = d.accounts[nom], x = acc.tvx || {};
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
     if (!C) return;                                     // pas de carnet : on réessaiera au prochain tirage
-    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
-    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
-    var neuf = [];
+    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
+    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
+    var neuf = [], conf = 0;
     trades.forEach(function (t) {
       if (x.depuis && t.date < x.depuis) return;        // un plancher éventuel (après un reset) reste respecté
-      if (deja[t.id]) return;                           // même paire d'exécutions qu'un trade déjà là
-      if (sign[tvxSign(t)]) return;                     // même trade importé autrement
-      deja[t.id] = 1; sign[tvxSign(t)] = 1; neuf.push(t);
+      // Le relevé vient de Tradovate lui-même (la réponse que l'extension a captée, pas un fichier retouché) :
+      // ses trades sont marqués o:'h' ; un trade déjà là (même paire d'exécutions, ou importé autrement) n'est pas
+      // doublé, mais devient vérifié s'il est identique.
+      t.o = 'h';
+      var ex = deja[t.id] || sign[tvxSign(t)];
+      if (ex) { if (tvxConfirmer(ex, t, 'h')) conf++; return; }
+      deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
     });
+    if (!neuf.length) {
+      // Tout était déjà au carnet (un relevé déposé avant la liaison) : l'historique est là, et ce que Tradovate redit
+      // à l'identique devient vérifié.
+      var marquer = x.id != null && !x.histo;
+      if (marquer) acc.tvx = Object.assign({}, x, { histo: todayISOsafe() });
+      if (conf || marquer) { try { await saveUserData(d); } catch (e) {} }
+      if (conf) { toastVerifies(nom, conf); redessiner(nom); }
+      rafraichirPanneau();
+    }
     if (neuf.length) {
       C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
@@ -221,6 +247,10 @@
   function toastHisto(nom, n) {
     var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
     toast(n + ' trade' + (n > 1 ? 's' : '') + ' d’historique importé' + (n > 1 ? 's' : '') + ' · ' + esc(nm), '');
+  }
+  function toastVerifies(nom, n) {
+    var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
+    toast(n + ' trade' + (n > 1 ? 's' : '') + ' déjà là, vérifié' + (n > 1 ? 's' : '') + ' par Tradovate · ' + esc(nm), (n > 1 ? 'Leurs séances portent' : 'Sa séance porte') + ' maintenant « Vérifiée » quand tous ses trades viennent de Tradovate.');
   }
 
   // La vue ouverte se redessine comme après une synchro entre appareils : à la même hauteur, jamais pendant une saisie.

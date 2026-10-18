@@ -10,6 +10,11 @@ html.v2 #account-page-host #modal-days .cpd-sb>.dbf-w{grid-column:1/-1;min-width
 .dbf-tu .dbf-ic{width:18px;height:18px}
 .dbf-h h3{margin:0;font-size:17px;font-weight:600;line-height:1.25;color:#FFFFFF}
 .dbf-h em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+.dbf-h>div{flex:1 1 auto;min-width:0}
+/* Une séance vérifiée (ses trades viennent de Tradovate) : la pastille « Vérifiée » au bout du titre ; une séance qui ne
+   l'est qu'en partie le dit en une ligne grise. */
+.dbf-h>.tvv{margin-left:auto}
+.dbf-vno{margin:-6px 0 0;font-size:12.5px;line-height:1.45;color:rgba(235,235,245,.6)}
 .dbf-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
 .dbf-t{display:grid;gap:2px;padding:2px 12px;min-width:0;border-left:1px solid rgba(84,84,88,.55)}
 .dbf-t:first-child{border-left:0;padding-left:0}

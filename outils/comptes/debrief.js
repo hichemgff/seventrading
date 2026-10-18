@@ -87,11 +87,14 @@ function dbfDe(k,ph,i){
   // Ce que l'équation de ce jour-là t'avait dit, face à tes trades (eqPlanReel, equation.js).
   var PRj=null;try{PRj=typeof eqPlanReel==='function'?eqPlanReel(s.jour):null}catch(_){PRj=null}
   var PR=PRj&&PRj.cpt[k]||null;
-  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,PR:PR,PRauj:!!(PRj&&PRj.auj),txt:dbfTexte(s,E,DS,PR)};
+  // La séance vérifiée : ses trades viennent de Tradovate par la synchro (outils/tradovate/verifiee.js).
+  var V=typeof tvvSeance==='function'?tvvSeance(acc,pd,d):null;
+  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,PR:PR,PRauj:!!(PRj&&PRj.auj),V:V,txt:dbfTexte(s,E,DS,PR,V)};
 }
 // Le texte, prêt à rejoindre les notes de la séance.
-function dbfTexte(s,E,DS,PR){
+function dbfTexte(s,E,DS,PR,V){
   var t='De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' : '+dbfPl(s.n,'trade')+', '+dbfUsd(s.net,true)+' net, '+dbfPl(s.g,'gagnant')+' sur '+s.n+'.';
+  if(V&&V.v)t+=' Séance vérifiée : ses trades viennent de Tradovate.';
   if(s.n>1&&s.best&&s.pire&&s.best.net>0)t+=' Meilleur trade '+dbfUsd(s.best.net,true)+' à '+dbfHM(s.best.s)+(s.pire.net<0?', pire '+dbfUsd(s.pire.net,true)+' à '+dbfHM(s.pire.s):'')+'.';
   if(DS){
     // (la preuve d'une règle générale nomme le compte : ici, il va de soi)
@@ -124,7 +127,9 @@ function dbfHTML(B){
     ['Durée moyenne',dbfDuree(s.dur),s.g&&s.p?'gagnants '+dbfDuree(s.durG)+' · perdants '+dbfDuree(s.durP):''],
     ['Taille',String(s.max)+' contrat'+(s.max>1?'s':''),'au plus']];
   return '<section class="dbf" data-casse="non" aria-label="Le débrief de la séance">'
-    +'<header class="dbf-h"><span class="dbf-tu" aria-hidden="true">'+dbfIco('doc_text')+'</span><div><h3>Le débrief</h3><em>De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' · écrit par Minotor d’après ton relevé</em></div></header>'
+    +'<header class="dbf-h"><span class="dbf-tu" aria-hidden="true">'+dbfIco('doc_text')+'</span><div><h3>Le débrief</h3><em>De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' · écrit par Minotor d’après '+(B.V&&B.V.v?'tes trades Tradovate':'ton relevé')+'</em></div>'
+      +(B.V&&B.V.v&&typeof tvvPastille==='function'?tvvPastille(B.V,'dbf-vrf'):'')+'</header>'
+    +(B.V&&!B.V.v&&B.V.n>0&&typeof tvvTip==='function'?'<p class="dbf-vno">'+esc(tvvTip(B.V))+'</p>':'')
     +'<div class="dbf-k">'+tuiles.map(function(x){return '<div class="dbf-t"><span>'+x[0]+'</span><b'+(x[3]?' class="'+x[3]+'"':'')+'>'+esc(x[1])+'</b>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'}).join('')+'</div>'
     +(B.DS?'<div class="dbf-dsc">'+B.DS.ok.map(function(o){return '<span class="dbf-p ok" data-tip="'+esc(o.v.tip||'')+'">'+dbfIco('checkmark_seal')+esc(o.x.label)+'</span>'}).join('')
       +B.DS.ko.map(function(o){return '<span class="dbf-p ko" data-tip="'+esc(o.v.txt)+'">'+dbfIco('xmark_circle')+esc(o.x.label)+'</span>'}).join('')+'</div>':'')

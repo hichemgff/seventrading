@@ -22327,6 +22327,27 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
   #soc-host .cc-chev{width:36px;height:36px}
   html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-tf{height:40px;min-width:44px}
 }
+/* Les séances vérifiées (outils/tradovate/verifiee.js : leurs trades viennent de Tradovate par la synchro) : le sceau
+   blanc à la coche sombre, comme « Certifié » d'un payout ; à côté du pseudo, une pastille grise « Vérifiée » (le sceau
+   seul au téléphone) ; dans le classement, le nombre de séances vérifiées de la période. */
+#soc-host .cc .cc-sceau{flex:0 0 auto;fill:currentColor;stroke:none}
+#soc-host .cc .cc-sceau .p{fill:#fff;stroke:none}
+#soc-host .cc .cc-sceau .c{fill:none;stroke:#1C1C1E;stroke-width:2.3}
+#soc-host .cc-ver{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 8px 0 4px;border-radius:999px;font-size:11px;font-weight:600;color:#fff;background:var(--cc-piste);cursor:default}
+#soc-host .cc-ver .cc-sceau{width:14px;height:14px}
+#soc-host .cc-ver.mini{padding:0 3px}
+#soc-host .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+#soc-host .cc-cl-se .cc-sceau{width:14px;height:14px}
+#soc-host .cc-cl-se{color:var(--cc-body)}
+#soc-host .cc-pod-sv{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--cc-body)}
+#soc-host .cc-pod-sv .cc-sceau{width:13px;height:13px}
+#soc-host .cc-cl-leg .cc-leg-sv .cc-sceau{width:13px;height:13px}
+/* Au téléphone, la légende des jours se tait (la bande des jours aussi) ; celle du sceau reste : il est sur les lignes. */
+#soc-host .cc-cl-leg>span.cc-leg-sv{display:inline-flex}
+@media (max-width:560px){
+  #soc-host .cc-ver{padding:0 3px}
+  #soc-host .cc-ver .cc-ver-l{display:none}
+}
 /* Rien ne bouge en mouvement réduit. */
 html.v2-calme :is(#soc-host .cc,#wow-cine) *,html.v2-calme :is(#soc-host .cc,#wow-cine) *::before,html.v2-calme :is(#soc-host .cc,#wow-cine) *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){
@@ -22531,6 +22552,14 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-cert svg{width:15px;height:15px}
 .cm-cert svg .p{fill:#fff}
 .cm-cert svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.2}
+/* « Vérifiée » : une séance publiée dont les trades viennent de Tradovate (la synchro de Minotor) — la pastille de
+   « Certifié » ; sur une tuile du mur, le sceau seul à côté du jour. */
+.cm-vrf{cursor:default}
+.cm-act-h>.cm-vrf{margin-top:1px}
+.cm-tuile-v{display:inline-flex;vertical-align:-2px;margin-left:5px}
+.cm-tuile-v svg{width:12px;height:12px}
+.cm-tuile-v svg .p{fill:#fff;stroke:none}
+.cm-tuile-v svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.4}
 
 /* ═══ UNE ANNONCE, UNE NEWS ═══ */
 .cm-ev{position:relative;border-radius:18px;padding:14px 16px 12px;background:rgba(118,118,128,.12);border:0}
@@ -25187,6 +25216,11 @@ html.v2 #account-page-host #modal-days .cpd-sb>.dbf-w{grid-column:1/-1;min-width
 .dbf-tu .dbf-ic{width:18px;height:18px}
 .dbf-h h3{margin:0;font-size:17px;font-weight:600;line-height:1.25;color:#FFFFFF}
 .dbf-h em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+.dbf-h>div{flex:1 1 auto;min-width:0}
+/* Une séance vérifiée (ses trades viennent de Tradovate) : la pastille « Vérifiée » au bout du titre ; une séance qui ne
+   l'est qu'en partie le dit en une ligne grise. */
+.dbf-h>.tvv{margin-left:auto}
+.dbf-vno{margin:-6px 0 0;font-size:12.5px;line-height:1.45;color:rgba(235,235,245,.6)}
 .dbf-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
 .dbf-t{display:grid;gap:2px;padding:2px 12px;min-width:0;border-left:1px solid rgba(84,84,88,.55)}
 .dbf-t:first-child{border-left:0;padding-left:0}
@@ -27973,6 +28007,20 @@ html.v2 .tvx-guide-f { margin-top: 8px; font-size: 11.5px; line-height: 1.45; co
 @media (max-width: 860px) {
   #tvx-banc { left: 16px; right: 16px; bottom: 16px; max-width: none; }
 }
+/* ═══ LES SÉANCES VÉRIFIÉES (outils/tradovate/verifiee.js) ═══
+   La pastille « Vérifiée », comme « Certifié » d'un payout : la pastille grise d'Apple, le sceau blanc et sa coche
+   sombre ; le blanc n'y est pas un accent (le libellé, et le sceau qui dit « la preuve est là »). */
+.tvv{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 6px;border-radius:999px;font-style:normal;
+  font-size:11.5px;font-weight:600;line-height:1;color:#fff;background:#2C2C2E;white-space:nowrap;cursor:default;vertical-align:middle}
+.tvv .tvv-s{width:15px;height:15px;flex:0 0 15px}
+.tvv .tvv-s .p{fill:#fff}
+.tvv .tvv-s .c{fill:none;stroke:#1C1C1E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Le journal de la fiche : le sceau parmi les marques de la séance (blanc : la preuve est là) */
+.dc-marks .dm.vrf{color:#fff}
+.dc-marks .dm.vrf .tvv-s{width:14px;height:14px}
+.dc-marks .dm.vrf .tvv-s .p{fill:#fff}
+.dc-marks .dm.vrf .tvv-s .c{fill:none;stroke:#1C1C1E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){.tvv{height:28px}}
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -44529,8 +44577,10 @@ function socTradesPartages(d,o){
       pd.tv.trades.forEach(function(t){
         if(!t.date||t.date<lim)return;
         // Firestore refuse les tableaux imbriqués : un trade = une chaîne.
+        // Un 12e champ, « 1 », quand le trade vient de Tradovate par la synchro (outils/tradovate/verifiee.js) :
+        // « Comparer » dit sa séance vérifiée. Les lecteurs d'autrefois s'arrêtent au 11e.
         (jours[t.date]=jours[t.date]||[]).push([t.t0,t.t1,prix?t.ent:'',prix?t.sor:'',t.sens,t.qty,net?tvNet(t,taux):'',t.sec||0,cpt,
-          (typeof sgRacine==='function'?sgRacine(t.sym):'').replace(/\|/g,''),tzc].join('|'));
+          (typeof sgRacine==='function'?sgRacine(t.sym):'').replace(/\|/g,''),tzc].concat(typeof tvvTrade==='function'&&tvvTrade(t)?['1']:[]).join('|'));
       });
     });
   });
@@ -86990,7 +87040,7 @@ function cmPoulsTxt(p,s){
   if(E.rp)return 'a repartagé une publication';
   if(E.pay)return 'a partagé un payout';
   if(E.chal)return 'a validé un challenge';
-  if(s||E.g)return 'a publié sa séance';
+  if(s||E.g)return typeof cmVerifiee==='function'&&(cmVerifiee(E.g)||cmVerifiee(s))?'a publié une séance vérifiée':'a publié sa séance';
   if(E.ev)return 'a commenté une actu macro';
   return p.img?'a publié '+(cmNi(p)>1?'des images':'une image'):'a publié une analyse';
 }
@@ -87397,7 +87447,8 @@ function sfActiviteHTML(s,o){
   const up=s.net>=0, h=s.n?[sfHM(s.d0),sfHM(s.d1)]:null;
   const k=function(l,v,c){return '<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
   return '<div class="cm-act cm-anim '+(up?'hausse':'baisse')+(o.vu?' cm-vu cm-deja':'')+'" data-montant="seance">'
-    +'<div class="cm-act-h"><span class="cm-act-ic">'+cmI('courbe')+'</span><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(tvJourTxt(s.iso))+(s.cpt&&s.cpt.length?' · '+esc(s.cpt.join(', ')):'')+'</span></div></div>'
+    +'<div class="cm-act-h"><span class="cm-act-ic">'+cmI('courbe')+'</span><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(tvJourTxt(s.iso))+(s.cpt&&s.cpt.length?' · '+esc(s.cpt.join(', ')):'')+'</span></div>'
+      +(typeof cmVerifieeHTML==='function'?cmVerifieeHTML(s):'')+'</div>'
     +'<div class="cm-kpis">'
       +'<div class="cm-k-net"><span>Net</span><b class="cm-net '+(up?'pos':'neg')+'" data-n="'+s.net+'">'+tvSigne(s.net)+'</b></div>'
       +k('Trades',s.n||'—')
@@ -87866,15 +87917,17 @@ function cmTuileHTML(p,o){
   var E=cmEnv(p), rp=E.rp, src=rp&&socPost(rp.pid)?socPost(rp.pid):p, Es=rp?cmEnv(src):E, s=Es.s;
   var n=sfLikes(p).length, c=p.nCom||0, nom=p.pseudo||sf.noms[p.uid]||'Trader', C=CM_CATS[cmCat(src)]||CM_CATS.analyse;
   var corps='', cls='', mt='';
+  // Une séance vérifiée (ses trades viennent de Tradovate) : le sceau à côté de son jour.
+  var vrf=typeof cmVerifiee==='function'&&(cmVerifiee(Es.g)||cmVerifiee(s)), sc=vrf?'<i class="cm-tuile-v" aria-hidden="true">'+cmI('certif')+'</i>':'';
   if((Es.pay||Es.chal)&&src.img){corps='<img data-pid="'+esc(src.id)+'" alt=""/>';cls='img pay';mt='payout'}
   else if(Es.pay||Es.chal){var x=Es.pay||Es.chal;corps='<span class="cm-t-pb">'+(fLogo(x.f)||cmI('payout'))+'<b class="pos">'+(Es.pay?cmUsd(x.v):'Validé')+'</b><em>'+esc(x.f||'')+'</em></span>';cls='pay';mt='payout'}
-  else if(s){corps='<span class="cm-tuile-d">'+esc(sfJourCourt(s.iso))+'</span><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b>'+sfCourbe(s.pts,null,{h:70});cls='s '+(s.net>=0?'hausse':'baisse');mt='seance'}
-  else if(Es.g){var G=cmGStats(Es.g);corps='<span class="cm-tuile-d">'+esc(cmDateC(Es.g.iso))+' · '+esc(Es.g.sym||'')+'</span><b class="'+tvCls(G.net)+'">'+tvSigne(G.net)+'</b>'+sfCourbe(G.pts,null,{h:70});cls='s g '+(G.net>=0?'hausse':'baisse');mt='seance'}
+  else if(s){corps='<span class="cm-tuile-d">'+esc(sfJourCourt(s.iso))+sc+'</span><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b>'+sfCourbe(s.pts,null,{h:70});cls='s '+(s.net>=0?'hausse':'baisse');mt='seance'}
+  else if(Es.g){var G=cmGStats(Es.g);corps='<span class="cm-tuile-d">'+esc(cmDateC(Es.g.iso))+' · '+esc(Es.g.sym||'')+sc+'</span><b class="'+tvCls(G.net)+'">'+tvSigne(G.net)+'</b>'+sfCourbe(G.pts,null,{h:70});cls='s g '+(G.net>=0?'hausse':'baisse');mt='seance'}
   else if(src.img){corps='<img data-pid="'+esc(src.id)+'" alt=""/>';cls='img'}
   else if(Es.ev){corps='<span class="cm-t-ev">'+cmI('globe')+'<b>'+esc(Es.ev.fr||Es.ev.t)+'</b><em>'+esc(cmJourHeure(Es.ev.j,Es.ev.h))+'</em></span>';cls='ev'}
   else{corps='<p>'+esc(sfTexte(src).slice(0,160)||sfTexte(p).slice(0,160))+'</p>';cls='texte'}
   var badge=rp?'repartage':cmNi(src)>1?'images':Es.g?'bougies':Es.pay?'certif':'';
-  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+' de '+nom+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
+  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
   return '<button type="button" class="cm-tuile '+cls+(o.big?' big':'')+'" data-pid="'+esc(p.id)+'" onclick="cmPostOuvrir(\''+esc(p.id)+'\''+(o.liste?',\''+esc(o.liste)+'\'':'')+')"'+(mt?' data-montant="'+mt+'"':'')+' aria-label="'+esc(lib)+'">'
     +corps+(badge?'<span class="cm-tuile-b" aria-hidden="true">'+cmI(badge)+'</span>':'')
     +'<em class="cm-tuile-n" aria-hidden="true">'+cmI('coeurp')+n+'<span>'+cmI('bulle')+c+'</span></em></button>';
@@ -88018,6 +88071,10 @@ function spPageHTML(){
   const quatre=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}).length;
   var tab=sf.svTab; if(tab!=='trophees'&&!(tab==='enregistres'&&P.moi))tab='apercu';
   const verifie=svVerifie(uid), prive=P.moi&&socProfil().prive, posts=P.posts.filter(function(p){return !sfPrive(p.uid)});
+  // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro : stats.jours[jour].sv) disent mieux
+  // « Trader vérifié » que des trades importés.
+  const nSv=Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length;
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};
   var corps='';
@@ -88030,7 +88087,7 @@ function spPageHTML(){
   else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur">'+[0,1,2].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
     :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
   const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
-    +(verifie?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· trades importés</em></span>':'')
+    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· '+esc(vMot)+'</em></span>':'')
     +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
     +(P.depuis?'<span class="cm-pf-li">'+cmI('calendrier')+'Trade depuis '+esc(new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))+'</span>':'');
   const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
@@ -88043,7 +88100,7 @@ function spPageHTML(){
     +'<section class="cm-pf-hero cm-ig-h cm-plaque" aria-label="Profil de '+esc(P.nom)+'">'
       +'<div class="cm-ig-top">'
         +'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl')
-          +(verifie?'<span class="cm-pf-ok" data-tip="Trader vérifié : trades importés">'+cmI('verifie')+'</span>':'')+'</span>'
+          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
         +'<div class="cm-ig-id">'
           +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
             +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
@@ -88276,6 +88333,8 @@ var CC_IC={
   cadenas:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
   vide:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-2"/></svg>'
 };
+/* Le sceau d'une séance vérifiée (ses trades viennent de Tradovate) : celui de « Certifié » (outils/tradovate/verifiee.js). */
+function ccSceau(){return typeof tvvSceau==='function'?tvvSceau('cc-sceau'):''}
 
 /* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
 document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
@@ -88301,11 +88360,12 @@ function ccDec(iso,tz){
 }
 
 /* ── Les séances du jour ── */
-/* Un trade partagé : « t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau ». */
+/* Un trade partagé : « t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v » — v = 1 quand il vient de Tradovate
+   par la synchro (outils/tradovate/verifiee.js ; absent d'un relevé déposé et des partages d'autrefois). */
 function ccLire(x,u,iso){
   var a=String(x).split('|'), n=function(k){var v=Number(a[k]);return isFinite(v)?v:0};
   var tz=(typeof SC_TZ!=='undefined'&&SC_TZ[a[10]])||'Europe/Paris';
-  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,qui:u.pseudo,uid:u.uid};
+  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,v:a[11]==='1',qui:u.pseudo,uid:u.uid};
   var d=ccDec(iso,tz);
   t.p0=coachSec(t.t0)+d;t.p1=coachSec(t.t1)+d;if(t.p1<t.p0)t.p1+=86400;
   return t;
@@ -88341,7 +88401,10 @@ function ccTrader(u,iso,coul){
   var comptes=Object.keys(parCompte).sort(function(a,b){return a.localeCompare(b,'fr',{numeric:true})});
   var g=ccRegrouper(l), syms=[];
   g.forEach(function(t){var r=scRacine([t]);if(r&&syms.indexOf(r)<0)syms.push(r)});
-  return {uid:u.uid,pseudo:pseudo,moi:moi,c:coul,l:l,parCompte:parCompte,comptes:comptes,g:g,syms:syms,
+  // La séance vérifiée : tous ses trades du jour viennent de Tradovate ; compte par compte, de même.
+  var nV=l.filter(function(t){return t.v}).length, verC={};
+  comptes.forEach(function(c){verC[c]=parCompte[c].every(function(t){return t.v})});
+  return {uid:u.uid,pseudo:pseudo,moi:moi,c:coul,l:l,parCompte:parCompte,comptes:comptes,g:g,syms:syms,nV:nV,ver:l.length>0&&nV===l.length,verC:verC,
     net:Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100,tz:(l[0]&&l[0].tz)||'Europe/Paris',
     d0:l.length?Math.min.apply(null,l.map(function(t){return t.p0})):0,d1:l.length?Math.max.apply(null,l.map(function(t){return t.p1})):0};
 }
@@ -88525,7 +88588,7 @@ function ccTraderHTML(T,B,iso,i){
   return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+i+'">'
     +'<h3 class="cc-tr-h"><button type="button" class="cc-tr-b" id="cc-b-'+h+'" aria-expanded="'+ouv+'" aria-controls="cc-p-'+h+'" onclick="ccBasculer(this)">'
       +'<span class="cc-qui"><span class="cc-av-w">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'
-        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+'</b>'
+        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+ccVerHTML(T)+'</b>'
         +'<small>'+esc(meta)+'</small><small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'</small></span></span>'
       +ccFriseHTML(T,B)
       +'<span class="cc-chif"><span><b>'+nC+'</b>'+(nC>1?'comptes':'compte')+'</span><span><b>'+nT+'</b>'+(nT>1?'trades':'trade')+'</span></span>'
@@ -88534,6 +88597,16 @@ function ccTraderHTML(T,B,iso,i){
     +'</button></h3>'
     +'<div class="cc-tr-p" id="cc-p-'+h+'" role="region" aria-labelledby="cc-b-'+h+'"'+(ouv?'':' hidden')+'>'+(ouv?ccPanneauHTML(T,iso):'')+'</div>'
   +'</div>';
+}
+/* « Vérifiée » à côté du pseudo : sa séance du jour vient de Tradovate, trade par trade (la synchro de Minotor), pas
+   d'une saisie. Le sceau dit tout au survol ; un lecteur d'écran l'entend dans le nom du bouton. */
+function ccVerTxt(T){
+  return T.ver?'Séance vérifiée : '+(T.l.length>1?'ses '+T.l.length+' trades viennent':'son trade vient')+' de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.'
+    :T.nV?ccS(T.nV,'trade')+' sur '+T.l.length+' '+(T.nV>1?'viennent':'vient')+' de Tradovate : la séance n’est pas entièrement vérifiée.':'';
+}
+function ccVerHTML(T){
+  if(!T.ver)return '';
+  return '<span class="cc-ver" data-tip="'+esc(ccVerTxt(T))+'">'+ccSceau()+'<span class="cc-ver-l" aria-hidden="true">Vérifiée</span><span class="cc-sr">, séance vérifiée par Tradovate</span></span>';
 }
 /* Déplier / replier : seul le panneau change, les autres graphiques restent. */
 function ccBasculer(btn){
@@ -88597,6 +88670,10 @@ function ccPanneauHTML(T,iso){
   return '<div class="cc-p-in">'+bar+'<div class="cc-vues">'+vues+'</div></div>';
 }
 function ccResume(T,mode){
+  var v=T.nV?' '+esc(ccVerTxt(T)):'';
+  return ccResume0(T,mode)+v;
+}
+function ccResume0(T,mode){
   var nB=T.l.length, nG=T.g.length, nC=T.comptes.length;
   if(nC<2)return T.comptes[0]?'Un seul compte ce jour-là : <b>'+esc(T.comptes[0])+'</b>.':'Toutes ses séances du jour, sur un seul graphique.';
   if(mode==='compte')return 'Un graphique par compte : <b>'+esc(ccS(nC,'compte'))+'</b>, '+esc(ccS(nB,'trade'))+' en tout.';
@@ -88617,8 +88694,9 @@ function ccVueHTML(T,iso,cle,l,sym,compte){
   var col={};col[T.uid]=T.c;
   var titre='Séance du '+tvJourTxt(iso)+' · '+T.pseudo+(nom?' · '+nom:(T.comptes.length>1?' · '+T.comptes.length+' comptes regroupés':''))+(sym?' · '+sym:'');
   var nb='<span class="cc-vue-nb">'+esc(ccS(l.length,'trade'))+'</span><em class="'+tvCls(net)+'">'+tvSigne(net)+'</em>';
+  var vc=compte!=null&&T.verC&&T.verC[compte]?'<span class="cc-ver mini" data-tip="'+esc('Vérifié : les trades de ce compte viennent de Tradovate, par la synchro de Minotor.')+'">'+ccSceau()+'<span class="cc-sr">, vérifié par Tradovate</span></span>':'';
   var tete=compte!=null
-    ?'<div class="cc-vue-h">'+(fLogo(compte,'sm')||'<i class="cc-pt" style="--c:'+T.c+'" aria-hidden="true"></i>')+'<b>'+esc(compte||'Tous ses comptes')+'</b>'+nb+'</div>'
+    ?'<div class="cc-vue-h">'+(fLogo(compte,'sm')||'<i class="cc-pt" style="--c:'+T.c+'" aria-hidden="true"></i>')+'<b>'+esc(compte||'Tous ses comptes')+'</b>'+vc+nb+'</div>'
     :(sym?'<div class="cc-vue-h"><span class="cc-sym">'+esc(sym)+'</span>'+nb+'</div>':'');
   return '<div class="cc-vue">'+tete
     +rpBloc(id,rpBarre(id,l)+scBlocHTML(id,l,iso)+'<div class="tv-chart sc-repli" hidden>'+socCmpChart(l,iso,col,id,nom)+'</div>',titre)
@@ -88927,17 +89005,19 @@ function ccClJours(P){
 function ccClListe(P){
   var moi=currentUser&&currentUser.uid, J0=ccClJours(P);
   var l=(soc.public||[]).filter(function(u){return u&&u.visible&&u.stats&&!u.prive}).map(function(u){
-    var J=u.stats.jours||{}, pay=0, nPay=0, der='';
+    var J=u.stats.jours||{}, pay=0, nPay=0, der='', sv=0;
     Object.keys(J).forEach(function(iso){
       if(iso>P.a||(!P.tout&&iso<P.de))return;
       var j=J[iso]||{}, py=Number(j.pay)||0;
       if(py>0){pay+=py;nPay+=Number(j.pn)||1;if(iso>der)der=iso}
+      // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro) : un jour compte une fois.
+      if(Number(j.sv)>0)sv++;
     });
     if(P.tout){
       if(u.stats.pay!=null&&isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
       if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))nPay=Number(u.stats.nPay);
     }
-    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,der:der,val:nPay,
+    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,der:der,val:nPay,sv:sv,
       bande:J0.map(function(i){var j=J[i]||{};return {iso:i,p:(Number(j.pay)||0)>0}})};
   });
   var cle=function(x){return [x.nPay,x.pay]};
@@ -88958,11 +89038,17 @@ function socClassementHTML(){
       ?(classes.length?ccPodiumHTML(classes.slice(0,3)):ccVideHTML(CC_IC.trophee,'Pas encore de payout certifié '+ccClPerLib(P),'Le podium se remplit au premier payout encaissé avec son certificat.'))
         +ccClRangsHTML(classes.slice(3),autres,P)
       :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.'))
-    +'<p class="cc-cl-leg"><span><i class="o p"></i>jour de payout certifié</span><span><i class="o"></i>jour sans payout</span>'
+    +'<p class="cc-cl-leg"><span><i class="o p"></i>jour de payout certifié</span><span><i class="o"></i>jour sans payout</span><span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>'
       +'<em>Seuls les payouts qui ont le certificat de la prop firm comptent. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
   +'</div>';
 }
 function ccClUnite(x){return x.nPay>1?'payouts':'payout'}
+/* Ses séances vérifiées sur la période (leurs trades viennent de Tradovate, par la synchro de Minotor). */
+function ccClSvTxt(x){return x.sv?x.sv+' séance'+(x.sv>1?'s':'')+' vérifiée'+(x.sv>1?'s':''):''}
+function ccClSvHTML(x){
+  if(!x.sv)return '';
+  return ccSceau()+'<span class="l" aria-hidden="true">'+esc(ccClSvTxt(x))+'</span><span class="c" aria-hidden="true">'+x.sv+'</span><span class="cc-sr">'+esc(ccClSvTxt(x))+' par Tradovate</span>';
+}
 function ccClSous(x){
   if(!x.der)return x.nPay?'certifiés':'aucun payout certifié';
   var j=Math.round((new Date(todayISO()+'T12:00:00')-new Date(x.der+'T12:00:00'))/864e5);
@@ -88997,10 +89083,10 @@ function ccClMoiHTML(moi,classes,P){
     return '<div class="cc-moi off"><span class="cc-moi-i">'+(S.prive?CC_IC.cadenas:CC_IC.trophee)+'</span><span class="cc-moi-t"><b>Ta place</b><em>'+esc(pq)+'</em></span></div>';
   }
   var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+'</span>';
-  if(!moi.rang)return '<div class="cc-moi">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P))+'.</em></span></div>';
+  if(!moi.rang)return '<div class="cc-moi">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P)+(moi.sv?' · '+ccClSvTxt(moi):''))+'.</em></span></div>';
   return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+'. Voir ta ligne">'+av
     +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
-    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi))+'</em></span></button>';
+    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi)+(moi.sv?' · '+ccClSvTxt(moi):''))+'</em></span></button>';
 }
 function ccClVoirMoi(){
   var el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)');
@@ -89018,11 +89104,12 @@ function ccPodiumHTML(top){
   return '<section class="cc-pod" aria-label="Le podium">'+places.map(function(x){
     if(!x)return '<div class="cc-pod-c vide" aria-hidden="true"></div>';
     var pos=top.indexOf(x)+1;
-    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés')+'">'
+    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés'+(x.sv?', '+ccClSvTxt(x)+' par Tradovate':''))+'">'
       +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(x.rang>3?pos:x.rang)+'</span>'
       +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
       +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
       +'<span class="cc-pod-s">'+esc(ccClSous(x))+'</span>'
+      +(x.sv?'<span class="cc-pod-sv">'+ccSceau()+esc(ccClSvTxt(x))+'</span>':'')
       +ccBandeHTML(x.bande,'pod')
       +'<span class="cc-pod-m" aria-hidden="true"></span>'
     +'</button>';
@@ -89036,7 +89123,7 @@ function ccClLigneHTML(x){
     +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
     +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
     +ccBandeHTML(x.bande,'l')
-    +'<span class="cc-cl-se"></span>'
+    +'<span class="cc-cl-se"'+(x.sv?' data-tip="'+esc(ccClSvTxt(x)+' : leurs trades viennent de Tradovate, par la synchro de Minotor')+'"':'')+'>'+ccClSvHTML(x)+'</span>'
   +'</button></li>';
 }
 function ccClRangsHTML(reste,autres,P){
@@ -89214,7 +89301,8 @@ function cmCertifies(d){
   });
   return ok;
 }
-/* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre) et P&L par date, sur 400 jours. */
+/* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre), P&L et séances vérifiées (sv = le nombre de
+   comptes dont la séance du jour vient de Tradovate par la synchro, outils/tradovate/verifiee.js) par date, sur 400 jours. */
 function socJours(d){
   d=d||{};
   var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
@@ -89227,6 +89315,7 @@ function socJours(d){
   Object.values(d.accounts||{}).forEach(function(a){
     ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)})});
   });
+  if(typeof tvvJours==='function'){var V=tvvJours(d,lim);Object.keys(V).forEach(function(iso){add(iso,'sv',V[iso])})}
   return j;
 }
 function socStats(d){
@@ -89621,7 +89710,10 @@ function cmGPayload(iso,k){
   l.forEach(function(t){net+=nt(t)});
   var T=l.slice(0,80).map(function(t){
     return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,nt(t),Math.max(0,Number(t.sec)||0)].join('|')});
-  return {iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+  var out={iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+  // Ses trades viennent tous de Tradovate (la synchro) : la séance publiée est « vérifiée » (v:1).
+  if(typeof tvvLot==='function'&&tvvLot(l).v)out.v=1;
+  return out;
 }
 /* La séance d'un compte, un jour (ce que montre la carte de séance, ses records compris), sur les mêmes trades que son graphique. */
 function cmSeanceCompte(iso,k){
@@ -89629,6 +89721,7 @@ function cmSeanceCompte(iso,k){
   var cpt=typeof nomCompte==='function'?nomCompte(G.a):k;
   var s=sfSeance(G.l.map(function(t){return {t0:t.t0,t1:t.t1,ent:t.ent,sor:t.sor,sens:t.sens,qty:t.qty,net:tvNet(t,G.taux),cpt:cpt}}),iso,0);
   s.prs=sfRecords(s);
+  if(typeof tvvLot==='function'&&tvvLot(G.l).v)s.v=1;
   return s;
 }
 function cmGTrades(g){
@@ -89655,15 +89748,24 @@ function cmGrapheHTML(p,o){
   var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
     +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
     +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
-  if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var ver=cmVerifieeHTML(g);
+  if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+(ver?'<div class="cm-g-k">'+ver+'</div>':'')+'</div>';
   var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
   return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
     +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
-    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+    +'<div class="cm-g-k">'+ver+'<span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
       +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
       +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
     +prs
   +'</div>';
+}
+/* « Vérifiée » : la séance publiée (son graphique g, ou sa carte s) dont les trades viennent de Tradovate par la synchro
+   — la pastille de « Certifié » (grise, le sceau blanc). Comme un payout certifié, elle ne se fabrique pas à la main. */
+function cmVerifiee(x){return !!(x&&typeof x==='object'&&Number(x.v)===1)}
+function cmVerifieeHTML(x,court){
+  if(!cmVerifiee(x))return '';
+  var t='Séance vérifiée : ses trades viennent de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.';
+  return '<em class="cm-cert ok cm-vrf" role="img" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">'+cmI('certif')+(court?'':'Vérifiée')+'</em>';
 }
 /* Les graphiques se montent quand on les voit (un relevé de bougies chacun). */
 function cmGMonterTout(root){
@@ -93064,7 +93166,7 @@ function cpdTvTete(){
    dix crans « plus d'actualité ») : la page de calendrier de sa date, son rang, le jour et son état (« Positive » en vert,
    sans point), ses horaires et ce qu'elle porte (icônes grises), la petite courbe de ses trades façon Bourse (apSpark), sa
    note dans une petite jauge (apJauge), le P&L en vert ou en rouge, le cumul après elle, et le chevron. */
-var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['micro','Vocal'],po:['usd','']};
+var CPD_MARQUES={vid:['play','Séance filmée'],hr:['horloge',''],shot:['image','Capture du graphique'],note:['crayon','Notes de session'],vxk:['micro','Vocal'],po:['usd',''],vrf:['regle','Séance vérifiée']};
 // La petite courbe d'une séance : le cumul de ses trades, depuis zéro, façon Bourse (trait plein, ligne de départ en filet).
 function cpdSpark(l,W,H){
   if(!l||!l.length)return '';
@@ -93080,8 +93182,14 @@ function cpdResume(d,i){
   if(d.notes)m.push(['note','Notes de session']);
   if(Array.isArray(d.vocaux)&&d.vocaux.length)m.push(['vxk',d.vocaux.length+' vocal'+(d.vocaux.length>1?'s':'')+' dans les notes']);
   if(Number(d.payout)>0)m.push(['po','Payout retiré : '+argentDD(Number(d.payout))]);
+  // Une séance vérifiée (ses trades viennent de Tradovate par la synchro, outils/tradovate/verifiee.js) : son sceau en tête.
+  if(typeof tvvSeance==='function'){
+    if(!CPD.tvv||CPD.tvv.cle!==CPD.tvj.cle)CPD.tvv={cle:CPD.tvj.cle,X:tvvCtx(data.accounts[currentAccount],pd)};
+    var V=tvvSeance(data.accounts[currentAccount],pd,d,CPD.tvv.X);
+    if(V&&V.v)m.unshift(['vrf',tvvTip(V)]);
+  }
   var marques=m.map(function(x){var yt=x[0]==='vid'&&cpdEstYT(d.video);
-    var ic=yt?CPD_YT:x[0]==='vxk'&&typeof VX_IC!=='undefined'&&VX_IC.micro?VX_IC.micro:cpdIco(CPD_MARQUES[x[0]][0]);
+    var ic=yt?CPD_YT:x[0]==='vxk'&&typeof VX_IC!=='undefined'&&VX_IC.micro?VX_IC.micro:x[0]==='vrf'&&typeof tvvSceau==='function'?tvvSceau():cpdIco(CPD_MARQUES[x[0]][0]);
     return '<i class="dm '+x[0]+(yt?' yt':'')+'" data-tip="'+cptE(x[1])+'" aria-label="'+cptE(x[1])+'">'+ic+'</i>'}).join('');
   var et=st==='validated'?['ok','Positive']:st==='failed'?['ko','Négative']:st==='zero'?['eq','Breakeven']:['vide','À saisir'];
   var dt=d.date?new Date(d.date+'T00:00:00'):null, iso=String(d.date||'').slice(0,10), tj=CPD.tvj.o[iso];
@@ -93107,7 +93215,7 @@ function cpdResume(d,i){
   var oJ=window.jourResume, oD=window.renderDays;
   if(typeof oJ==='function')window.jourResume=function(d,i){if(!cptV2())return oJ.apply(this,arguments);try{return cpdResume(d,i)}catch(e){console.warn('séance',e);return oJ.apply(this,arguments)}};
   // Le carnet par jour se relit à chaque rendu des séances (un import vient de l'enrichir).
-  if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
+  if(typeof oD==='function')window.renderDays=function(){CPD.tvj=null;CPD.tvv=null;var r=oD.apply(this,arguments);try{if(cptV2())cpdSeancesHabiller()}catch(e){console.warn('séances',e)}return r};
 })();
 // Le vrai logo YouTube (le lien d'une séance filmée), sinon une icône de lecture.
 var CPD_YT='<svg class="cpd-yt" viewBox="0 0 28 20" aria-hidden="true"><rect x="0" y="0" width="28" height="20" rx="5.6" fill="#FF0000"/><path d="M11.2 5.6v8.8l7.4-4.4z" fill="#fff"/></svg>';
@@ -94555,11 +94663,14 @@ function dbfDe(k,ph,i){
   // Ce que l'équation de ce jour-là t'avait dit, face à tes trades (eqPlanReel, equation.js).
   var PRj=null;try{PRj=typeof eqPlanReel==='function'?eqPlanReel(s.jour):null}catch(_){PRj=null}
   var PR=PRj&&PRj.cpt[k]||null;
-  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,PR:PR,PRauj:!!(PRj&&PRj.auj),txt:dbfTexte(s,E,DS,PR)};
+  // La séance vérifiée : ses trades viennent de Tradovate par la synchro (outils/tradovate/verifiee.js).
+  var V=typeof tvvSeance==='function'?tvvSeance(acc,pd,d):null;
+  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,PR:PR,PRauj:!!(PRj&&PRj.auj),V:V,txt:dbfTexte(s,E,DS,PR,V)};
 }
 // Le texte, prêt à rejoindre les notes de la séance.
-function dbfTexte(s,E,DS,PR){
+function dbfTexte(s,E,DS,PR,V){
   var t='De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' : '+dbfPl(s.n,'trade')+', '+dbfUsd(s.net,true)+' net, '+dbfPl(s.g,'gagnant')+' sur '+s.n+'.';
+  if(V&&V.v)t+=' Séance vérifiée : ses trades viennent de Tradovate.';
   if(s.n>1&&s.best&&s.pire&&s.best.net>0)t+=' Meilleur trade '+dbfUsd(s.best.net,true)+' à '+dbfHM(s.best.s)+(s.pire.net<0?', pire '+dbfUsd(s.pire.net,true)+' à '+dbfHM(s.pire.s):'')+'.';
   if(DS){
     // (la preuve d'une règle générale nomme le compte : ici, il va de soi)
@@ -94592,7 +94703,9 @@ function dbfHTML(B){
     ['Durée moyenne',dbfDuree(s.dur),s.g&&s.p?'gagnants '+dbfDuree(s.durG)+' · perdants '+dbfDuree(s.durP):''],
     ['Taille',String(s.max)+' contrat'+(s.max>1?'s':''),'au plus']];
   return '<section class="dbf" data-casse="non" aria-label="Le débrief de la séance">'
-    +'<header class="dbf-h"><span class="dbf-tu" aria-hidden="true">'+dbfIco('doc_text')+'</span><div><h3>Le débrief</h3><em>De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' · écrit par Minotor d’après ton relevé</em></div></header>'
+    +'<header class="dbf-h"><span class="dbf-tu" aria-hidden="true">'+dbfIco('doc_text')+'</span><div><h3>Le débrief</h3><em>De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' · écrit par Minotor d’après '+(B.V&&B.V.v?'tes trades Tradovate':'ton relevé')+'</em></div>'
+      +(B.V&&B.V.v&&typeof tvvPastille==='function'?tvvPastille(B.V,'dbf-vrf'):'')+'</header>'
+    +(B.V&&!B.V.v&&B.V.n>0&&typeof tvvTip==='function'?'<p class="dbf-vno">'+esc(tvvTip(B.V))+'</p>':'')
     +'<div class="dbf-k">'+tuiles.map(function(x){return '<div class="dbf-t"><span>'+x[0]+'</span><b'+(x[3]?' class="'+x[3]+'"':'')+'>'+esc(x[1])+'</b>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'}).join('')+'</div>'
     +(B.DS?'<div class="dbf-dsc">'+B.DS.ok.map(function(o){return '<span class="dbf-p ok" data-tip="'+esc(o.v.tip||'')+'">'+dbfIco('checkmark_seal')+esc(o.x.label)+'</span>'}).join('')
       +B.DS.ko.map(function(o){return '<span class="dbf-p ko" data-tip="'+esc(o.v.txt)+'">'+dbfIco('xmark_circle')+esc(o.x.label)+'</span>'}).join('')+'</div>':'')
@@ -104287,7 +104400,8 @@ function swdSeanceSwing(c,d){
      On refait exactement ce que tvLire fait d'un relevé CSV : sens par l'ordre
      des horodatages, entrée/sortie, brut = (vente−achat)×qty×valeur du point,
      heures tronquées à la seconde et ramenées au fuseau du compte (data.tvFuseau),
-     la date = l'ouverture. Marquée o:'x' (provenance : extension). */
+     la date = l'ouverture. Marquée o:'x' (provenance : la synchro en direct ; o:'h' pour l'historique capté — c'est ce
+     qui fait une séance « vérifiée », outils/tradovate/verifiee.js). */
   function tvxLocal(ms, tz) {
     var sec = Math.floor(ms / 1000) * 1000;          // tronqué à la seconde, comme tvLire
     var off = (typeof sgDecalage === 'function') ? sgDecalage(sec, tz) : 0;
@@ -104390,17 +104504,20 @@ function swdSeanceSwing(c,d){
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
     if (!C) return;                                    // pas de carnet : les trades attendent dans l'extension
     var tz = (typeof sgFuseau === 'function') ? sgFuseau() : 'Europe/Paris';
-    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
-    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
-    var neuf = [];
+    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
+    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
+    var neuf = [], conf = 0;
     (lot.rows || []).forEach(function (r) {
       var t = tvDepuisExt(r, tz);
       // `depuis` : un reset ou un rachat ignore les trades d'avant la liaison.
       if (x.depuis && t.date < x.depuis) return;
-      if (deja[t.id]) return;                           // même id qu'un trade déjà là (CSV ou extension)
-      if (sign[tvxSign(t)]) return;                     // même trade importé autrement (CSV repassé par Excel)
-      deja[t.id] = 1; sign[tvxSign(t)] = 1; neuf.push(t);
+      // Même id qu'un trade déjà là (CSV ou extension), ou même trade importé autrement (CSV repassé par Excel) :
+      // on ne le double pas ; s'il venait d'un relevé déposé et que Tradovate le redit à l'identique, il devient vérifié.
+      var ex = deja[t.id] || sign[tvxSign(t)];
+      if (ex) { if (tvxConfirmer(ex, t, 'x')) conf++; return; }
+      deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
     });
+    if (!neuf.length && conf) { try { await saveUserData(d); } catch (e) {} redessiner(nom); }
     if (neuf.length) {
       C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
@@ -104418,6 +104535,15 @@ function swdSeanceSwing(c,d){
     versExt('ack', { lotId: lot.id, ids: (lot.rows || []).map(function (r) { return String(r.id); }) });
   }
   function tvxSign(t) { return t.date + '|' + t.t0 + '|' + t.t1 + '|' + t.sens + '|' + (t.sym || '') + '|' + t.qty + '|' + t.ent + '|' + t.sor; }
+  /* Un trade déjà au carnet, venu d'un relevé déposé, que Tradovate redit à l'identique (mêmes heures, sens, contrat,
+     quantité, prix et brut) : il prend la provenance de la synchro — sa séance peut devenir « vérifiée »
+     (outils/tradovate/verifiee.js). Un trade qui diffère reste tel quel : on ne réécrit jamais ce qui est là. */
+  function tvxConfirmer(ex, t, o) {
+    if (!ex || typeof ex !== 'object' || ex.o === 'x' || ex.o === 'h') return false;
+    if (tvxSign(ex) !== tvxSign(t) || Math.abs((Number(ex.brut) || 0) - (Number(t.brut) || 0)) > 0.005) return false;
+    ex.o = o; return true;
+  }
+  window.tvxConfirmer = tvxConfirmer;
   function dernierRp(rp) { var o = {}; rp.forEach(function (r) { o[r.td] = r.pnl; }); return o; }
 
   // Le compte Minotor relié à un compte Tradovate désigné par son nom (le relevé Performance le porte, pas l'id).
@@ -104450,15 +104576,28 @@ function swdSeanceSwing(c,d){
     var acc = d.accounts[nom], x = acc.tvx || {};
     var C = (typeof tvCtxDe === 'function') ? tvCtxDe(nom, phaseDe(nom, d)) : null;
     if (!C) return;                                     // pas de carnet : on réessaiera au prochain tirage
-    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = 1; });
-    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = 1; });
-    var neuf = [];
+    var deja = {}; C.tv.trades.forEach(function (t) { deja[t.id] = t; });
+    var sign = {}; C.tv.trades.forEach(function (t) { sign[tvxSign(t)] = t; });
+    var neuf = [], conf = 0;
     trades.forEach(function (t) {
       if (x.depuis && t.date < x.depuis) return;        // un plancher éventuel (après un reset) reste respecté
-      if (deja[t.id]) return;                           // même paire d'exécutions qu'un trade déjà là
-      if (sign[tvxSign(t)]) return;                     // même trade importé autrement
-      deja[t.id] = 1; sign[tvxSign(t)] = 1; neuf.push(t);
+      // Le relevé vient de Tradovate lui-même (la réponse que l'extension a captée, pas un fichier retouché) :
+      // ses trades sont marqués o:'h' ; un trade déjà là (même paire d'exécutions, ou importé autrement) n'est pas
+      // doublé, mais devient vérifié s'il est identique.
+      t.o = 'h';
+      var ex = deja[t.id] || sign[tvxSign(t)];
+      if (ex) { if (tvxConfirmer(ex, t, 'h')) conf++; return; }
+      deja[t.id] = t; sign[tvxSign(t)] = t; neuf.push(t);
     });
+    if (!neuf.length) {
+      // Tout était déjà au carnet (un relevé déposé avant la liaison) : l'historique est là, et ce que Tradovate redit
+      // à l'identique devient vérifié.
+      var marquer = x.id != null && !x.histo;
+      if (marquer) acc.tvx = Object.assign({}, x, { histo: todayISOsafe() });
+      if (conf || marquer) { try { await saveUserData(d); } catch (e) {} }
+      if (conf) { toastVerifies(nom, conf); redessiner(nom); }
+      rafraichirPanneau();
+    }
     if (neuf.length) {
       C.tv.trades = (typeof tvTrier === 'function') ? tvTrier(C.tv.trades.concat(neuf)) : C.tv.trades.concat(neuf);
       var MAX = (typeof TV_MAX === 'number') ? TV_MAX : 3000;
@@ -104475,6 +104614,10 @@ function swdSeanceSwing(c,d){
   function toastHisto(nom, n) {
     var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
     toast(n + ' trade' + (n > 1 ? 's' : '') + ' d’historique importé' + (n > 1 ? 's' : '') + ' · ' + esc(nm), '');
+  }
+  function toastVerifies(nom, n) {
+    var nm = (typeof nomDe === 'function') ? nomDe(nom) : nom;
+    toast(n + ' trade' + (n > 1 ? 's' : '') + ' déjà là, vérifié' + (n > 1 ? 's' : '') + ' par Tradovate · ' + esc(nm), (n > 1 ? 'Leurs séances portent' : 'Sa séance porte') + ' maintenant « Vérifiée » quand tous ses trades viennent de Tradovate.');
   }
 
   // La vue ouverte se redessine comme après une synchro entre appareils : à la même hauteur, jamais pendant une saisie.
@@ -104670,6 +104813,95 @@ function swdSeanceSwing(c,d){
   // Au cas où la page est déjà prête et connectée.
   if (document.readyState !== 'loading') setTimeout(function () { if (uid()) tvxDemarrer(); }, 300);
 })();
+/* ═══ LES SÉANCES VÉRIFIÉES (outils/tradovate/verifiee.js, préfixe tvv) ═══
+   Une des idées de la synchro Tradovate choisies par l'utilisateur (18 octobre 2026) : « Une séance arrivée par la
+   synchro vient de Tradovate, pas d'une saisie à la main. Elle aurait un badge, comme les payouts certifiés, ce qui
+   rend le Classement et Comparer bien plus crédibles. »
+   La provenance d'un trade du carnet, posée par outils/tradovate/sync.js : o:'x' = le flux en direct de la synchro,
+   o:'h' = l'historique capté par la synchro (le relevé « Performance » que le trader ouvre dans Tradovate). Un relevé
+   déposé à la main (un fichier CSV, qu'on peut retoucher), une saisie ou un trade d'autrefois n'en ont pas ; mais un
+   trade du relevé que la synchro redit ensuite à l'identique le devient (tvxConfirmer). */
+function tvvTrade(t){return !!t&&(t.o==='x'||t.o==='h')}
+/* Des trades : combien viennent de Tradovate ; v = tous. */
+function tvvLot(L){
+  L=L||[];var n=0;L.forEach(function(t){if(tvvTrade(t))n++});
+  return {n:n,N:L.length,v:L.length>0&&n===L.length};
+}
+/* Ce qu'il faut pour juger les séances d'un carnet : ses trades par jour et ses deux barèmes (celui d'aujourd'hui, et
+   les taux qui ont écrit ses séances, pd.tv.tx : tant que le comparateur n'est pas lu, ils peuvent différer). */
+function tvvCtx(acc,pd){
+  var J={};((pd&&pd.tv&&pd.tv.trades)||[]).forEach(function(t){if(t&&t.date)(J[t.date]=J[t.date]||[]).push(t)});
+  var f1=null,f2=null;
+  try{if(typeof tvTauxFn==='function'){f1=tvTauxFn(pd,acc);f2=pd.tv&&pd.tv.tx?tvTauxFn(pd,acc,pd.tv.tx):f1}}catch(e){f1=f2=null}
+  return {J:J,f1:f1,f2:f2};
+}
+/* Une séance vérifiée : ses trades viennent tous de Tradovate, et son P&L est celui de ses trades — pas retouché à la
+   main, des frais jamais négatifs. Une séance swing (des positions saisies) ne l'est jamais.
+   → null (pas de trade ce jour-là) ou {iso, n, N, v, pq} ; pq dit pourquoi elle ne l'est pas : 'releve' (ses trades
+   viennent d'un relevé déposé), 'partiel' (une partie seulement de Tradovate), 'pl' (son P&L retouché), 'frais'. */
+function tvvSeance(acc,pd,d,X){
+  if(!d||d.sw||!pd)return null;
+  var iso=String(d.date||'').slice(0,10);if(!iso)return null;
+  X=X||tvvCtx(acc,pd);
+  var L=X.J[iso]||[];if(!L.length)return null;
+  var R=tvvLot(L);R.iso=iso;R.pq='';
+  if(!R.v){R.pq=R.n?'partiel':'releve';return R}
+  if(!X.f1||typeof tvNet!=='function')return R;
+  var brut=0;L.forEach(function(t){brut+=Number(t.brut)||0});brut=Math.round(brut*100)/100;
+  var net=function(f){var s=0;L.forEach(function(t){s+=tvNet(t,f)});return Math.round(s*100)/100};
+  var pl=Math.round((Number(d.pl)||0)*100)/100, n1=net(X.f1), n2=X.f2===X.f1?n1:net(X.f2);
+  var m=Math.abs(pl-n1)<=.011?n1:Math.abs(pl-n2)<=.011?n2:null;
+  if(m==null){R.v=false;R.pq='pl';return R}
+  if(m>brut+.005){R.v=false;R.pq='frais';return R}
+  return R;
+}
+/* La séance n°i d'un compte (sa phase) : la fiche, le débrief. */
+function tvvDe(k,ph,i){
+  var d0=typeof getUserData==='function'?getUserData():null, a=d0&&d0.accounts&&d0.accounts[k], pd=a&&a[ph];
+  var d=pd&&pd.days&&pd.days[i];
+  return d?tvvSeance(a,pd,d):null;
+}
+/* Ses séances vérifiées, jour par jour : le nombre de comptes dont la séance l'est (le profil public le publie,
+   stats.jours[jour].sv ; le Classement et le profil les comptent). */
+function tvvJours(d,lim){
+  var out={};
+  Object.keys((d&&d.accounts)||{}).forEach(function(k){
+    var a=d.accounts[k];
+    ['challenge','funded'].forEach(function(ph){
+      var pd=a&&a[ph];
+      if(!pd||!Array.isArray(pd.days)||!pd.tv||!Array.isArray(pd.tv.trades)||!pd.tv.trades.some(tvvTrade))return;
+      var X=tvvCtx(a,pd), vu={};
+      pd.days.forEach(function(x){
+        var r=tvvSeance(a,pd,x,X);
+        if(r&&r.v&&!vu[r.iso]&&(!lim||r.iso>=lim)){vu[r.iso]=1;out[r.iso]=(out[r.iso]||0)+1}
+      });
+    });
+  });
+  return out;
+}
+/* Les mots : la bulle d'une séance, ce qui manque. */
+function tvvPl(n,m){return n+' '+m+(n>1?'s':'')}
+function tvvTip(R){
+  if(!R)return '';
+  if(R.v)return 'Séance vérifiée : '+(R.N>1?'ses '+R.N+' trades viennent':'son trade vient')+' de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.';
+  if(R.pq==='partiel')return tvvPl(R.n,'trade')+' sur '+R.N+' '+(R.n>1?'viennent':'vient')+' de Tradovate : les autres, d’un relevé déposé. La séance n’est pas vérifiée.';
+  if(R.pq==='pl')return 'Ses trades viennent de Tradovate, mais son P&L a été retouché à la main : la séance n’est pas vérifiée.';
+  if(R.pq==='frais')return 'Ses trades viennent de Tradovate, mais ses frais font monter le net au-dessus du brut : la séance n’est pas vérifiée.';
+  return '';
+}
+/* Le sceau de « Vérifiée » : celui de « Certifié » d'un payout, le symbole checkmark_seal (façon SF Symbols) ; dans
+   l'ancien thème, sans le jeu de symboles, un sceau dessiné (le sceau blanc, la coche sombre). */
+var TVV_SCEAU='<svg class="tvv-s" viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="c" d="M8.6 12.2l2.3 2.3 4.6-4.8"/></svg>';
+function tvvSceau(cls){
+  if(typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF.checkmark_seal)return jdSF('checkmark_seal','tvv-s'+(cls?' '+cls:''));
+  return cls?TVV_SCEAU.replace('class="tvv-s"','class="tvv-s '+cls+'"'):TVV_SCEAU;
+}
+/* La pastille « Vérifiée » : grise, le sceau blanc ; sa bulle dit d'où viennent les trades (un lecteur d'écran l'entend). */
+function tvvPastille(R,cls){
+  if(!R||!R.v)return '';
+  var t=tvvTip(R);
+  return '<span class="tvv'+(cls?' '+cls:'')+'" role="img" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">'+tvvSceau()+'<span>Vérifiée</span></span>';
+}
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->

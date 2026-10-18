@@ -360,17 +360,19 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `html.v2-calme` ou « mouvement réduit » = bascule sans animation.
 - Collections de la Communauté :
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`
-    : `pay` = le montant des payouts **certifiés** du jour, `pn` = leur nombre, `pnl` ; `stats.pay` / `stats.nPay` de même),
+    : `pay` = le montant des payouts **certifiés** du jour, `pn` = leur nombre, `pnl`, `sv` = le nombre de comptes dont la
+    séance du jour est **vérifiée** — voir « Les séances vérifiées » ; `stats.pay` / `stats.nPay` de même),
     bio, ville, tags, couverture, firmes, `suivis`, et `geo` = `{la, lo}` arrondis à 0,1° seulement si le membre a choisi
     d'apparaître dans « Autour de moi » ; pour un profil privé : `prive:true`, `autorises` (abonnés acceptés), rien d'autre.
-  - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau`,
-    contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ;
-    les deux derniers champs manquent dans les anciens partages)
+  - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v`,
+    contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ; `v` = `1` quand le trade vient de
+    Tradovate par la synchro (absent sinon : les lecteurs d'autrefois s'arrêtent au 11e) ;
+    contrat et fuseau manquent dans les anciens partages)
     + réglages `cmp` (apparaître dans Comparer) et `story` (`res`/`masque`/`non`).
   - `prive/{uid}` — profil complet d'un compte privé, lisible par ses abonnés acceptés.
   - `posts/{pid}`, `posts/{pid}/comments/{cid}`, `postImg/{pid}`, `reports/{rid}`. Une publication porte aussi (18 octobre
     2026) `cat` (seance | payout | challenge | macro | micro | analyse), `ni` (son nombre d'images), `g` (le graphique relié
-    au compte : `{iso, k, cpt, f, sym, tz, n, net, t:['t0|t1|ent|sor|sens|qty|net|sec']}`), `pay` (`{id, f, c, v, d, n,
+    au compte : `{iso, k, cpt, f, sym, tz, n, net, t:['t0|t1|ent|sor|sens|qty|net|sec'], v}` — `v` = 1 : vérifiée), `pay` (`{id, f, c, v, d, n,
     cert}`), `chal` (`{id, f, c, d, t, se, v}`), `ev` (une annonce ou une news : `{k, id, t, fr, j, h, pays, imp, pr, pc, v,
     th, gl, urg}`), `rp` (un repartage : `{pid, uid, pseudo, cat}`) ; refusés par les règles, ils partent dans une enveloppe
     au bout du texte (`cmEnvTexte`, après `SF_MARQUE`, lue par `cmEnv`) que **l'ancienne version lit sans se tromper** (elle
@@ -3915,6 +3917,42 @@ jamais pendant une saisie) ; les lots se rangent un à la fois (`TVX.file`) ; un
   profondeur 3 et effacerait ces trades) ; c'est l'onglet qui écrit, par `saveUserData`. L'extension ne reçoit aucun
   secret (pas le jeton de rafraîchissement Firebase, contrairement à Loryn avec sa session Supabase).
 
+### Les séances vérifiées (`outils/tradovate/verifiee.js` + `verifiee.css`, préfixe `tvv`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « une séance arrivée par la synchro vient de
+Tradovate, pas d'une saisie à la main ; elle aurait un badge, comme les payouts certifiés, ce qui rend le Classement et
+Comparer bien plus crédibles ». Injecté avec `sync.js` (styles avant `responsive.css`, code en dernier).
+- **La provenance d'un trade** (`t.o`, posée par `sync.js`) : `'x'` = le flux en direct (`tvDepuisExt`), `'h'` = l'historique
+  capté (`appliquerHisto` : la réponse du relevé « Performance » que le trader ouvre, pas un fichier) ; un relevé déposé
+  (CSV, un fichier qu'on peut retoucher), une saisie, un trade d'autrefois n'en ont pas. **Un trade déjà au carnet que la
+  synchro redit à l'identique** (même id ou même signature, même brut) **prend sa provenance** (`tvxConfirmer`) — jamais un
+  trade qui diffère, et rien n'est réécrit ni doublé ; un relevé capté dont tous les trades sont déjà là marque l'historique
+  importé (`acc.tvx.histo`) et le dit (« N trades déjà là, vérifiés par Tradovate »). Un CSV importé ensuite n'ajoute que ce
+  qui manque : les trades de la synchro gardent leur provenance.
+- **Une séance vérifiée** (`tvvSeance(acc, pd, jour, X)` → `null` sans trade ce jour-là, sinon `{iso, n, N, v, pq}` ;
+  `tvvCtx` prépare les trades par jour et les deux barèmes, celui d'aujourd'hui et `pd.tv.tx`) : **tous** ses trades viennent
+  de Tradovate **et** son P&L est celui de ses trades (au centime, à l'un des deux barèmes ; des frais jamais négatifs) ;
+  sinon `pq` = `releve` (un relevé déposé), `partiel`, `pl` (P&L retouché à la main — un import suivant, qui réécrit le P&L
+  de chaque séance d'après ses trades, la rend vérifiée de nouveau), `frais`. Une séance swing ne l'est jamais. `tvvLot(L)` :
+  des trades, tous de Tradovate ? `tvvJours(d)` : les jours vérifiés (le nombre de comptes). Mots : `tvvTip`, pastille
+  `tvvPastille` (grise, le sceau blanc `checkmark_seal` de `tvvSceau` — celui de « Certifié » —, `role=img`, la bulle et
+  `aria-label` disent d'où viennent les trades).
+- **La fiche** : le sceau en tête des marques d'une séance du journal (`cpdResume`, `vrf`, sa bulle) ; **le débrief** :
+  « Vérifiée » au bout de son en-tête, « écrit par Minotor d'après tes trades Tradovate », et le texte prêt le dit ; une
+  séance en partie de Tradovate le dit en une ligne grise (`.dbf-vno`).
+- **La Communauté** : une séance publiée porte `g.v = 1` et `s.v = 1` quand **ses trades** viennent tous de Tradovate
+  (`cmGPayload`, `cmSeanceCompte` ; la publication montre les trades et leur net, pas le P&L de la séance) — l'enveloppe du
+  texte les garde ; la pastille « Vérifiée » (`cmVerifieeHTML`, celle de « Certifié ») sous son graphique (`.cm-g-k`) ou dans
+  l'en-tête de sa carte de séance ; le pouls dit « a publié une séance vérifiée » ; une tuile du mur, le sceau à côté de son
+  jour (« Séance vérifiée de … » pour un lecteur d'écran). **Comparer** (`ccLire` lit le 12e champ) : « Vérifiée » à côté du
+  pseudo quand tous ses trades du jour viennent de Tradovate (le sceau seul au téléphone ; un lecteur d'écran l'entend dans le
+  nom du bouton), le résumé du panneau le dit (ou « N trades sur M viennent de Tradovate »), et « Par compte » met le sceau sur
+  chaque compte vérifié. **Le Classement** (`stats.jours[jour].sv`, un jour compte une fois) : « N séances vérifiées » de la
+  période dans la colonne `.cc-cl-se` de chaque ligne (le nombre au téléphone), sur le podium, dans « Ta place » (même pas
+  encore classé), et une légende du sceau (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
+  par Tradovate » (sinon « trades importés » comme avant).
+- Test : `seancev.mjs` (1440 900, 390 844).
+
 ### À faire avant un lancement public (dans l'étude)
 
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
@@ -4065,6 +4103,7 @@ node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules (la plus récente en haut), fiche « Reste à faire », pas de séance le week-end
 node planreel.mjs 1440 900 # ton plan face au réel : la taille (une position renforcée, un NQ = dix micros, ta saisie), les horaires (la fenêtre de la Discipline, sinon les heures de ta stratégie), les annonces (je coupe, je réduis, je les trade), une journée au stop, en mini ; seulement les comptes visés ; rien d'écrit ; « Tes comptes aujourd'hui » de l'équation et son décompte, le débrief (sa ligne, son texte), le Mode Trading, les bulles (et 390 844)
 node debrief.mjs 1440 900 # le débrief qui s'écrit tout seul : en tête de la séance dépliée, ses chiffres (positions, net, gagnants, durées, taille), ses règles de la Discipline, ce qui change de tes habitudes (plus de trades, taille, début plus tôt, perdants tenus plus longtemps), le texte prêt, « Ajouter à mes notes », « Ta note sur 10 », « Ton vocal » ; la fin de séance en notification « Ta séance est prête » (une seule), qui ouvre la fiche et la séance ; pas de débrief sans relevé ; avant cinq séances ; ni title ni natif, rien ne déborde (et 390 844 : cibles de 40 px)
+node seancev.mjs 1440 900 # les séances vérifiées : le moteur (la synchro, l'historique capté, un relevé déposé, en partie, le P&L retouché, des frais négatifs, une séance swing), la synchro qui confirme un trade du relevé redit à l'identique (pas un trade qui diffère, rien de doublé), un relevé capté déjà là ; le profil public (sv par jour) et le 12e champ des trades partagés ; la fiche (le sceau du journal, le débrief et sa pastille, une séance en partie) ; la Communauté (v:1 publié et sa pastille, une séance en partie sans, l'enveloppe, une publication d'autrefois, le pouls, le mur), Comparer (à côté du pseudo, le résumé, Par compte, rien ne déborde, le sceau seul au téléphone), le Classement (une ligne, ta place classé ou pas, la légende), le profil (le sien, un autre, sans séance vérifiée) (et 390 844)
 node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif atteint (le jour, l'heure du trade qui l'a franchi) et le drawdown touché en cours de séance (sous le seuil EOD alors que la clôture est remontée), rien pour un trailing ni sans drawdown ; une notification par proposition, qui ouvre la fiche ; la plaque en tête de la fiche, « Valider le challenge » au jour atteint (passedAt), « Marquer cramé » avec le jour et la raison écrite, « Pas cramé » qui la fait taire ; un relevé qui arrive relit les comptes ; la carte (« Drawdown touché ? », 320 × 599) (et 390 844)
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)

@@ -197,6 +197,14 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-cert svg{width:15px;height:15px}
 .cm-cert svg .p{fill:#fff}
 .cm-cert svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.2}
+/* « Vérifiée » : une séance publiée dont les trades viennent de Tradovate (la synchro de Minotor) — la pastille de
+   « Certifié » ; sur une tuile du mur, le sceau seul à côté du jour. */
+.cm-vrf{cursor:default}
+.cm-act-h>.cm-vrf{margin-top:1px}
+.cm-tuile-v{display:inline-flex;vertical-align:-2px;margin-left:5px}
+.cm-tuile-v svg{width:12px;height:12px}
+.cm-tuile-v svg .p{fill:#fff;stroke:none}
+.cm-tuile-v svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.4}
 
 /* ═══ UNE ANNONCE, UNE NEWS ═══ */
 .cm-ev{position:relative;border-radius:18px;padding:14px 16px 12px;background:rgba(118,118,128,.12);border:0}

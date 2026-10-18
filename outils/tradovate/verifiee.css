@@ -1,0 +1,14 @@
+/* ═══ LES SÉANCES VÉRIFIÉES (outils/tradovate/verifiee.js) ═══
+   La pastille « Vérifiée », comme « Certifié » d'un payout : la pastille grise d'Apple, le sceau blanc et sa coche
+   sombre ; le blanc n'y est pas un accent (le libellé, et le sceau qui dit « la preuve est là »). */
+.tvv{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px 0 6px;border-radius:999px;font-style:normal;
+  font-size:11.5px;font-weight:600;line-height:1;color:#fff;background:#2C2C2E;white-space:nowrap;cursor:default;vertical-align:middle}
+.tvv .tvv-s{width:15px;height:15px;flex:0 0 15px}
+.tvv .tvv-s .p{fill:#fff}
+.tvv .tvv-s .c{fill:none;stroke:#1C1C1E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+/* Le journal de la fiche : le sceau parmi les marques de la séance (blanc : la preuve est là) */
+.dc-marks .dm.vrf{color:#fff}
+.dc-marks .dm.vrf .tvv-s{width:14px;height:14px}
+.dc-marks .dm.vrf .tvv-s .p{fill:#fff}
+.dc-marks .dm.vrf .tvv-s .c{fill:none;stroke:#1C1C1E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (pointer:coarse){.tvv{height:28px}}

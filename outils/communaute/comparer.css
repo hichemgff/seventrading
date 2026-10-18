@@ -535,6 +535,27 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
   #soc-host .cc-chev{width:36px;height:36px}
   html.v2 :is(#soc-host,#wow-cine) .sg.sg-com .sg-tf{height:40px;min-width:44px}
 }
+/* Les séances vérifiées (outils/tradovate/verifiee.js : leurs trades viennent de Tradovate par la synchro) : le sceau
+   blanc à la coche sombre, comme « Certifié » d'un payout ; à côté du pseudo, une pastille grise « Vérifiée » (le sceau
+   seul au téléphone) ; dans le classement, le nombre de séances vérifiées de la période. */
+#soc-host .cc .cc-sceau{flex:0 0 auto;fill:currentColor;stroke:none}
+#soc-host .cc .cc-sceau .p{fill:#fff;stroke:none}
+#soc-host .cc .cc-sceau .c{fill:none;stroke:#1C1C1E;stroke-width:2.3}
+#soc-host .cc-ver{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:19px;padding:0 8px 0 4px;border-radius:999px;font-size:11px;font-weight:600;color:#fff;background:var(--cc-piste);cursor:default}
+#soc-host .cc-ver .cc-sceau{width:14px;height:14px}
+#soc-host .cc-ver.mini{padding:0 3px}
+#soc-host .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+#soc-host .cc-cl-se .cc-sceau{width:14px;height:14px}
+#soc-host .cc-cl-se{color:var(--cc-body)}
+#soc-host .cc-pod-sv{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--cc-body)}
+#soc-host .cc-pod-sv .cc-sceau{width:13px;height:13px}
+#soc-host .cc-cl-leg .cc-leg-sv .cc-sceau{width:13px;height:13px}
+/* Au téléphone, la légende des jours se tait (la bande des jours aussi) ; celle du sceau reste : il est sur les lignes. */
+#soc-host .cc-cl-leg>span.cc-leg-sv{display:inline-flex}
+@media (max-width:560px){
+  #soc-host .cc-ver{padding:0 3px}
+  #soc-host .cc-ver .cc-ver-l{display:none}
+}
 /* Rien ne bouge en mouvement réduit. */
 html.v2-calme :is(#soc-host .cc,#wow-cine) *,html.v2-calme :is(#soc-host .cc,#wow-cine) *::before,html.v2-calme :is(#soc-host .cc,#wow-cine) *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){
