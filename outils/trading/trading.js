@@ -309,7 +309,7 @@ function mtOuvrir(){
   var el=document.getElementById('mt');
   if(!el){el=document.createElement('div');el.id='mt';el.setAttribute('data-casse','non');el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mode Trading');document.body.appendChild(el)}
   MT.ouvert=true;MT.edition=false;MT.choix=false;MT.phase='';MT.cartePosee='';MT.titre=document.title;
-  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;MT.cal.filtres=false;
+  MT.fil.amorce=false;MT.cal.jour=null;MT.cal.pos=MT.cal.posJ=null;MT.cal.filtres=false;MT.carteV=null;
   if(typeof mtAssistantOuvrir==='function')mtAssistantOuvrir();
   document.documentElement.classList.add('mt-actif');
   mtCharpente();
@@ -366,6 +366,8 @@ function mtClavier(e){
   if(typeof MTA!=='undefined'&&MTA.jrOuv){e.preventDefault();e.stopPropagation();mtJournal(false);var jb=document.querySelector('#mt-x-briefing .mt-jr-b');if(jb)try{jb.focus({preventScroll:true})}catch(_){}return}
   // La bibliothèque (et, dans un bloc de la bibliothèque, ses réglages) se ferme d'abord.
   if(typeof mtBibEchap==='function'&&mtBibEchap()){e.preventDefault();e.stopPropagation();return}
+  // La carte du Nasdaq 100 : un secteur ouvert en grand revient à tous les secteurs (le focus est dans la carte).
+  if(typeof mtHmEchap==='function'&&mtHmEchap()){e.preventDefault();e.stopPropagation();return}
   if(MT.cal.filtres){MT.cal.filtres=false;mtRendreBloc('chrono');var fb=document.querySelector('#mt [data-mf="cal-f"]');if(fb)try{fb.focus({preventScroll:true})}catch(_){}e.preventDefault();return}
   if(MT.choix){MT.choix=false;mtRendreBloc('comptes');e.preventDefault();return}
   if(MT.edition){mtEdition(false);e.preventDefault();return}
@@ -2031,29 +2033,32 @@ function mtB_lourds(el,x){
 }
 
 /* ══════════ La carte thermique du Nasdaq 100 ══════════
-   Dessinée par Minotor : une case par valeur, sa surface = sa capitalisation, sa couleur = sa variation du jour (le vert
-   d'un gain, le rouge d'une perte, en trois crans pleins ; le gris à l'équilibre), rangées par secteur. Les rectangles
-   s'emboîtent au plus près du carré (l'algorithme « squarified » de Bruls, Huizing et van Wijk) : d'abord les secteurs,
-   puis les valeurs dans chacun. Le survol d'une case dit la valeur, son cours, sa variation et sa capitalisation ; la
-   carte se redessine quand le bloc change de taille. */
-var MT_SECTEURS=[
-  ['tech','Technologie',['AAPL','MSFT','PLTR','CSCO','PANW','CRWD','SHOP','FTNT','DDOG','SNPS','CDNS','ADBE','APP','INTU','ADSK','WDAY','ROP','MSTR','NBIS','CRWV','STX','WDC','LITE','TEAM','ZS','CTSH','CDW','ANSS','MDB','TTD','DELL']],
-  ['semi','Semi-conducteurs',['NVDA','AVGO','MU','AMD','ASML','INTC','AMAT','LRCX','TXN','KLAC','MRVL','ARM','ADI','QCOM','MPWR','TER','NXPI','ALAB','MCHP','ON','GFS','SMCI','SNDK']],
-  ['comm','Communication',['GOOGL','GOOG','META','NFLX','TMUS','CMCSA','CHTR','EA','TTWO','WBD','SIRI']],
-  ['conso','Consommation',['AMZN','TSLA','BKNG','PDD','SBUX','ABNB','MAR','MELI','DASH','ROST','ORLY','LULU','JD']],
-  ['base','Biens de base',['WMT','COST','PEP','MNST','MDLZ','CCEP','KDP','KHC']],
-  ['sante','Santé',['AMGN','GILD','ISRG','VRTX','MRNA','REGN','IDXX','DXCM','GEHC','ALNY','AZN','BIIB','ILMN']],
-  ['indus','Industrie',['SPCX','ADP','CSX','CTAS','HON','HONA','FAST','PCAR','PAYX','ODFL','AXON','CPRT','FER','RKLB','VRSK','TRI']],
-  ['util','Services publics',['CEG','AEP','XEL','EXC']],
-  ['energie','Énergie',['BKR','FANG']],
-  ['fin','Finance',['PYPL']],
-  ['mat','Matériaux',['LIN']],
-  ['immo','Immobilier',['CSGP']]
-];
-var MT_SECT_DE=null;
-function mtSecteur(sym){
-  if(!MT_SECT_DE){MT_SECT_DE={};MT_SECTEURS.forEach(function(x){x[2].forEach(function(s){MT_SECT_DE[s]=x[0]})})}
-  return MT_SECT_DE[sym]||'autres';
+   Dessinée par Minotor, au dessin choisi par l'utilisateur (18 octobre 2026 : celui de la carte d'avant, sans aucun logo) :
+   un cadre noir au filet gris ; les valeurs rangées par secteur, chacun sous son en-tête « Secteur › » (un clic l'ouvre en
+   grand, « ‹ Tous » ou Échap y ramène) ; la surface d'une case = la capitalisation, sa couleur = la variation du jour en
+   sept crans pleins (l'équilibre de −0,5 à +0,5 %, puis trois crans de chaque côté, au pas qui couvre 95 % des valeurs du
+   jour) ; le symbole et la variation en blanc, à la taille de la case, coupés en « ... » quand ils ne tiennent pas. Le
+   pavage « squarified » (Bruls, Huizing et van Wijk) : d'abord les secteurs, puis les valeurs dans chacun. Au survol, le
+   secteur s'éclaire en bleu et la bulle du bas dit le prix, la capitalisation et la variation ; la légende masque ou rend
+   un cran ; + / − / recadrer (et ⌘ ou Ctrl + molette, le pincement d'un pavé tactile) agrandissent la carte, qu'on fait
+   glisser. La molette seule fait défiler la salle. Pas les petits logos des entreprises. */
+// Les secteurs (leur nom à l'écran) et le secteur de chaque valeur ; une valeur inconnue (un nouvel entrant) va dans « Divers ».
+var MT_HM_SECT={et:'Technologie électronique',ts:'Services technologiques',rt:'Commerce de détail',co:'Communications',
+  cd:'Biens de consommation durables',ht:'Technologie de la santé',pm:'Producteurs-fabricants',cs:'Services au consommateur',
+  cn:'Produits de consommation non durables',cm:'Services commerciaux',ut:'Services publics',pi:'Industries de transformation',
+  tr:'Transports',is:'Services industriels',ds:'Services de distribution',fi:'Finance',em:'Minéraux énergétiques',
+  hs:'Services de santé',nm:'Minéraux non énergétiques',di:'Divers'};
+var MT_HM_VAL={
+  et:'NVDA AAPL AVGO MU AMD ASML INTC CSCO TXN ARM KLAC MRVL ADI SNDK QCOM STX WDC MPWR NXPI TER ALAB MCHP AXON RKLB HONA ON GFS SMCI',
+  ts:'GOOGL GOOG MSFT META PLTR NFLX PANW CRWD FTNT ADP ADBE APP DDOG CDNS SNPS INTU ADSK TRI WDAY NBIS PAYX TTWO ROP CRWV ZS TEAM MDB TTD CTSH EA ANSS',
+  rt:'AMZN WMT COST PDD MELI ROST ORLY CPRT JD DLTR EBAY LULU',co:'SPCX TMUS',cd:'TSLA',
+  ht:'AMGN GILD ISRG VRTX MRNA REGN IDXX DXCM GEHC ALNY AZN BIIB ILMN',pm:'LRCX AMAT LITE PCAR HON',
+  cs:'BKNG SBUX ABNB MAR CMCSA CHTR WBD SIRI',cn:'PEP MNST MDLZ CCEP KDP KHC',cm:'SHOP CTAS PYPL',ut:'CEG AEP XEL EXC',
+  pi:'LIN',tr:'CSX DASH ODFL',is:'BKR FER',ds:'FAST',fi:'MSTR',em:'FANG'};
+var MT_HM_DE=null;
+function mtHmSecteur(s){
+  if(!MT_HM_DE){MT_HM_DE={};Object.keys(MT_HM_VAL).forEach(function(k){MT_HM_VAL[k].split(' ').forEach(function(x){MT_HM_DE[x]=k})})}
+  return MT_HM_DE[s]||'di';
 }
 // Le pavage : L = [{v (la surface voulue), …}] ; rend [{o, x, y, w, h}] dans le rectangle (x, y, w, h).
 function mtPaver(L,x,y,w,h){
@@ -2075,11 +2080,49 @@ function mtPaver(L,x,y,w,h){
   if(rang.length)poser();
   return out;
 }
-// Les crans de couleur : ±1 % et ±2,5 %.
-function mtCarteTon(p){return p==null||!isFinite(p)||p===0?'n':p>=2.5?'v3':p>=1?'v2':p>0?'v1':p<=-2.5?'r3':p<=-1?'r2':'r1'}
-function mtPctFr(p){return (p>0?'+':p<0?'−':'')+Math.abs(p).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %'}
-// La capitalisation en milliards de dollars : « 5 454 Md$ », « 24,5 Md$ ».
-function mtMds(cap){var v=cap/1e9;return v.toLocaleString('fr-FR',{maximumFractionDigits:v<100?1:0})+' Md$'}
+// Les valeurs de la carte : Alphabet ne compte qu'une fois (GOOGL porte la capitalisation de toute l'entreprise, GOOG s'efface).
+function mtHmValeurs(D){
+  var R=(D&&D.rows||[]).filter(function(x){return x&&x.s&&x.cap>0&&x.pct!=null&&isFinite(x.pct)});
+  if(R.some(function(x){return x.s==='GOOGL'}))R=R.filter(function(x){return x.s!=='GOOG'});
+  return R;
+}
+// Les sept crans (0 à 6 ; 3 = l'équilibre) et leurs couleurs ; le pas, le plus petit qui couvre 95 % des variations du jour.
+var MT_HM_TONS=['#F23645','#B22833','#801922','#3D3D3D','#1A3326','#056636','#089950'];
+var MT_HM_PAS=[.5,1,1.5,2,2.5,3,4,5,7.5,10,15,20];
+function mtHmPas(R){
+  var A=R.map(function(x){return Math.abs(x.pct)}).sort(function(a,b){return a-b}),q=A.length?A[Math.min(A.length-1,Math.floor(.95*A.length))]:0;
+  for(var i=0;i<MT_HM_PAS.length;i++)if(.5+3*MT_HM_PAS[i]>=q)return MT_HM_PAS[i];
+  return MT_HM_PAS[MT_HM_PAS.length-1];
+}
+function mtHmCran(p,w){var a=Math.abs(p);if(!(a>.5))return 3;var n=Math.min(3,Math.ceil((a-.5)/w-1e-9));return p>0?3+n:3-n}
+// « −1,43% », « +0,43% » ; la légende, sans signe plus ni zéros inutiles (« 1,75% », « 0% »).
+function mtHmPct(p,leg){
+  var t=Math.abs(p).toLocaleString('fr-FR',leg?{maximumFractionDigits:2}:{minimumFractionDigits:2,maximumFractionDigits:2});
+  return (p<0?'−':p>0&&!leg?'+':'')+t+'%';
+}
+function mtHmCap(c){
+  var U=[[1e12,'T'],[1e9,'B'],[1e6,'M'],[1e3,'K']];
+  for(var i=0;i<U.length;i++)if(c>=U[i][0])return (c/U[i][0]).toLocaleString('fr-FR',{maximumFractionDigits:2})+' '+U[i][1];
+  return String(Math.round(c));
+}
+function mtHmPrix(p){return p>0?p.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'—'}
+// Un texte à la largeur qu'il a : entier, sinon coupé en « ... » (au moins un caractère, sauf pour un en-tête : « ... » seul).
+function mtHmCtx(){if(!MT.hmCtx)MT.hmCtx=document.createElement('canvas').getContext('2d');return MT.hmCtx}
+function mtHmCoupe(ctx,t,max,min){
+  if(max<=0)return '';
+  if(ctx.measureText(t).width<=max)return t;
+  for(var n=t.length-1;n>=(min==null?1:min);n--){var s=t.slice(0,n).replace(/\s+$/,'')+'...';if(ctx.measureText(s).width<=max)return s}
+  return '';
+}
+var MT_HM_SVG={
+  chev:'<svg viewBox="0 0 5 8" aria-hidden="true"><path d="M.7.7 4.2 4 .7 7.3" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tous:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 6.6 8.8 12l5.4 5.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 5.5v17M5.5 14h17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+  moins:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5.5 14h17" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+  cadre:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M6 6l5 5m0-4v4H7m15-5-5 5m0-4v4h4M6 22l5-5m0 4v-4H7m15 5-5-5m0 4v-4h4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  cap:'<svg viewBox="0 0 28 28" aria-hidden="true"><path d="M7 12V7h5m4 0h5v5m0 4v5h-5m-4 0H7v-5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  var:'<svg viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="6" width="7" height="7" rx="1" fill="#F23645"/><rect x="15" y="6" width="7" height="7" rx="1" fill="#B22833"/><rect x="6" y="15" width="7" height="7" rx="1" fill="#056636"/><rect x="15" y="15" width="7" height="7" rx="1" fill="#089950"/></svg>'
+};
 function mtB_carte(el){
   var N=MT.ndx,D=N.d;
   if(!D){
@@ -2087,46 +2130,187 @@ function mtB_carte(el){
     el.innerHTML=N.err?mtVide('Carte indisponible','Les cours du Nasdaq 100 ne répondent pas. Nouvel essai dans une minute.'):'<div class="mt-carte mt-carte-att" role="status">'+mtVide('La carte arrive…','Les cent valeurs du Nasdaq 100, leur poids et leur variation du jour.')+'</div>';
     MT.carteZ=null;return;
   }
-  var R=D.rows.filter(function(x){return x&&x.s&&x.cap>0&&x.pct!=null});
+  var R=mtHmValeurs(D);
   var up=R.filter(function(x){return x.pct>0}).length,dn=R.filter(function(x){return x.pct<0}).length;
   var tri=R.slice().sort(function(a,b){return b.pct-a.pct}),h1=tri[0],b1=tri[tri.length-1];
-  var resume=R.length+' valeurs : '+up+' en hausse, '+dn+' en baisse'+(h1?' ; plus forte hausse : '+(h1.n||h1.s)+' ('+mtPctFr(h1.pct)+')':'')+(b1&&b1!==h1?' ; plus forte baisse : '+(b1.n||b1.s)+' ('+mtPctFr(b1.pct)+')':'');
+  var resume=R.length+' valeurs : '+up+' en hausse, '+dn+' en baisse'+(h1?' ; plus forte hausse : '+(h1.n||h1.s)+' ('+mtHmPct(h1.pct)+')':'')+(b1&&b1!==h1?' ; plus forte baisse : '+(b1.n||b1.s)+' ('+mtHmPct(b1.pct)+')':'');
   var z=el.querySelector('.mt-hm');
   if(!z){
-    // data-carre : le filet des coins de v12.js laisse les cases nettes (il en ferait des pastilles).
-    el.innerHTML='<div class="mt-carte" data-carre><div class="mt-hm" role="img"></div></div>'
-      +'<div class="mt-hm-pied"><span class="mt-hm-lg" aria-hidden="true">'+[['r3','−2,5 %'],['r2','−1 %'],['r1',''],['n','0'],['v1',''],['v2','+1 %'],['v3','+2,5 %']].map(function(x){return '<i class="'+x[0]+'"></i>'+(x[1]?'<em>'+x[1]+'</em>':'')}).join('')+'</span>'
-        +'<span class="mt-hm-n"></span></div>'
+    // data-carre : le filet des coins de v12.js laisse les cases nettes (il en ferait des pastilles) ; data-casse : les libellés
+    // en capitales de la bulle restent en capitales (la couche v2 efface aussi text-transform).
+    el.innerHTML='<div class="mt-carte" data-carre data-casse="non">'
+        +'<div class="mt-hm-fil" hidden><button type="button" class="mt-hm-tous" data-mf="hm-tous" aria-label="Revenir à tous les secteurs" onclick="mtHmOuvrir(null)">'+MT_HM_SVG.tous+'<span>Tous</span></button>'
+          +'<span class="mt-hm-pt" aria-hidden="true">•</span><b class="mt-hm-sn"></b></div>'
+        +'<div class="mt-hm" role="group"><div class="mt-hm-sc"></div>'
+          +'<div class="mt-hm-zm"><div class="mt-hm-zg"><button type="button" class="mt-hm-zb" data-mf="hm-zp" aria-label="Agrandir la carte" onclick="mtHmZoomer(1)">'+MT_HM_SVG.plus+'</button>'
+            +'<button type="button" class="mt-hm-zb" data-mf="hm-zm" aria-label="Réduire la carte" onclick="mtHmZoomer(-1)">'+MT_HM_SVG.moins+'</button></div>'
+            +'<button type="button" class="mt-hm-zb" data-mf="hm-zc" aria-label="Recadrer la carte" onclick="mtHmZoomer(0)">'+MT_HM_SVG.cadre+'</button></div>'
+          +'<div class="mt-hm-b" aria-hidden="true"></div></div>'
+        +'<div class="mt-hm-lg" role="group" aria-label="Légende : les crans de variation (un clic masque ou rend un cran)"></div>'
+      +'</div>'
       +'<p class="mt-src mt-hm-src"></p>';
     z=el.querySelector('.mt-hm');
+    mtHmLier(z);
   }
-  z.setAttribute('aria-label','La carte du Nasdaq 100. '+resume+'.');
-  el.querySelector('.mt-hm-n').innerHTML='<b class="pos">'+up+'</b> en hausse · <b class="neg">'+dn+'</b> en baisse';
-  el.querySelector('.mt-hm-src').textContent='La carte Minotor · surface = capitalisation · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
+  z.setAttribute('aria-label','La carte du Nasdaq 100, par secteur. '+resume+'.');
+  el.querySelector('.mt-hm-src').textContent='Carte Minotor · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
   MT.carteZ=z;
   mtCarteDessiner(z);
   if(!z._ro&&window.ResizeObserver){z._ro=new ResizeObserver(function(){mtCarteDessiner(z)});z._ro.observe(z)}
 }
-function mtCarteDessiner(z){
+// L'état de la carte (le temps d'une ouverture de la salle) : le secteur ouvert, l'agrandissement et le glissé, les crans masqués.
+function mtHmEtat(){if(!MT.carteV)MT.carteV={sect:null,k:1,ox:0,oy:0,cache:[]};return MT.carteV}
+function mtHmBorner(V,W,H){V.ox=Math.max(0,Math.min(W*V.k-W,V.ox));V.oy=Math.max(0,Math.min(H*V.k-H,V.oy))}
+function mtHmPose(z){var V=mtHmEtat(),sc=z.querySelector('.mt-hm-sc');if(sc)sc.style.transform='translate('+(-V.ox).toFixed(1)+'px,'+(-V.oy).toFixed(1)+'px)'}
+function mtCarteDessiner(z,force){
   var D=MT.ndx.d;if(!D||!z||!z.isConnected)return;
+  var V=mtHmEtat(),car=z.parentNode,R=mtHmValeurs(D),w=mtHmPas(R),ici={};
+  R.forEach(function(x){ici[mtHmSecteur(x.s)]=1});
+  if(V.sect&&!ici[V.sect]){V.sect=null;V.k=1;V.ox=V.oy=0}
+  var fil=car.querySelector('.mt-hm-fil');
+  if(fil){if(fil.hidden!==!V.sect)fil.hidden=!V.sect;if(V.sect)fil.querySelector('.mt-hm-sn').textContent=MT_HM_SECT[V.sect]||''}
+  car.classList.toggle('ouvert',!!V.sect);
+  mtHmLegendeRendre(car,w);
   var W=z.clientWidth,H=z.clientHeight;if(W<40||H<40)return;
-  var sig=MT.ndx.t+'|'+W+'x'+H;if(z._sig===sig)return;z._sig=sig;
-  var S={};
-  D.rows.forEach(function(x){if(!x||!x.s||!(x.cap>0)||x.pct==null)return;var k=mtSecteur(x.s);(S[k]=S[k]||{k:k,v:0,L:[]}).L.push({v:x.cap,x:x});S[k].v+=x.cap});
-  var noms={autres:'Autres valeurs'};MT_SECTEURS.forEach(function(x){noms[x[0]]=x[1]});
-  var px=function(v,t){return (v/t*100).toFixed(3)+'%'},h='';
-  mtPaver(Object.keys(S).map(function(k){return S[k]}),0,0,W,H).forEach(function(r){
-    var G=r.o,ban=r.h>=64&&r.w>=70?15:0,g=1;
-    if(ban)h+='<div class="mt-hm-s" style="left:'+px(r.x,W)+';top:'+px(r.y,H)+';width:'+px(r.w,W)+';height:'+ban+'px"><span>'+esc(noms[G.k]||G.k)+'</span></div>';
-    mtPaver(G.L,r.x+g,r.y+g+ban,r.w-2*g,r.h-2*g-ban).forEach(function(c){
-      var x=c.o.x,fs=Math.max(8,Math.min(24,c.w/3.6,c.h/2.7)),sym=c.w>=26&&c.h>=15,pc=sym&&c.h>=fs*2.3+6&&c.w>=40;
-      var tip=(x.n||x.s)+' ('+x.s+') · '+mtPctFr(x.pct)+(x.p?' · $'+mtPx(x.p):'')+' · '+mtMds(x.cap);
-      h+='<div class="mt-hm-t '+mtCarteTon(x.pct)+'" style="left:'+px(c.x,W)+';top:'+px(c.y,H)+';width:'+px(c.w,W)+';height:'+px(c.h,H)+'" data-tip="'+esc(tip)+'">'
-        +(sym?'<b style="font-size:'+fs.toFixed(1)+'px">'+esc(x.s)+'</b>':'')
-        +(pc?'<em style="font-size:'+Math.max(8,fs*.72).toFixed(1)+'px">'+mtPctFr(x.pct)+'</em>':'')+'</div>';
+  mtHmBorner(V,W,H);
+  z.classList.toggle('agrandie',V.k>1.001);
+  var sig=[MT.ndx.t,W,H,V.sect||'',V.k.toFixed(4),V.cache.join(','),R.length].join('|');
+  if(!force&&z._sig===sig){mtHmPose(z);return}
+  z._sig=sig;
+  var ae=document.activeElement,mf=ae&&z.contains(ae)&&ae.getAttribute('data-mf');
+  var ctx=mtHmCtx(),fam=getComputedStyle(z).fontFamily||'sans-serif',VW=W*V.k,VH=H*V.k,h='';
+  var vis=R.filter(function(x){return V.cache.indexOf(mtHmCran(x.pct,w))<0});
+  var n1=function(v){return v.toFixed(1)+'px'};
+  // Une case : la police suit sa taille ; le symbole entier ou rien, la variation coupée en « −5,0... » au besoin ; une petite
+  // case garde le symbole seul, une minuscule ne dit rien (mais reste : chaque valeur a sa case, même d'un pixel).
+  var tuile=function(x,X,Y,TW,TH,dx,dy){
+    TW=Math.max(0,TW);TH=Math.max(0,TH);
+    var f=TH>=166&&TW>=120?24:TH>=128&&TW>=96?18:TH>=88&&TW>=70?14:TH>=56&&TW>=52?12:11;
+    var deux=f>11||TH>=30&&TW>=26,un=deux||TH>=14&&TW>=18,t='',p='';
+    if(un){ctx.font=f+'px '+fam;t=ctx.measureText(x.s).width<=TW-8?x.s:'';if(t&&deux)p=mtHmCoupe(ctx,mtHmPct(x.pct),TW-8,3)}
+    return '<div class="mt-hm-t c'+mtHmCran(x.pct,w)+'" data-s="'+esc(x.s)+'" aria-hidden="true" style="left:'+n1(X-dx)+';top:'+n1(Y-dy)+';width:'+n1(TW)+';height:'+n1(TH)+(t||p?';font-size:'+f+'px':'')+'">'
+      +(t?'<b>'+esc(t)+'</b>':'')+(p?'<i>'+esc(p)+'</i>':'')+'</div>';
+  };
+  if(V.sect){
+    mtPaver(vis.filter(function(x){return mtHmSecteur(x.s)===V.sect}).map(function(x){return {v:x.cap,x:x}}),1,1,VW-2,VH-2)
+      .forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,0,0)});
+  }else{
+    var S={};
+    vis.forEach(function(x){var k=mtHmSecteur(x.s);(S[k]=S[k]||{k:k,v:0,L:[]}).L.push({v:x.cap,x:x});S[k].v+=x.cap});
+    mtPaver(Object.keys(S).map(function(k){return S[k]}),2,2,VW-4,VH-4).forEach(function(r){
+      var G=r.o,nom=MT_HM_SECT[G.k]||G.k,lib='',tete=r.h>=28&&r.w>=10,cx=r.w>=8?3:0;
+      // L'en-tête (19 px) : le nom et son chevron, à la largeur du secteur (« Commerce de... › », puis « ... › ») ; trop étroit, la
+      // place reste prise, sans nom ; un secteur trop bas n'a pas d'en-tête (ses cases prennent toute sa hauteur).
+      if(tete){ctx.font='13px '+fam;lib=mtHmCoupe(ctx,nom,r.w-22,0)}
+      h+='<div class="mt-hm-s" data-k="'+G.k+'" style="left:'+n1(r.x)+';top:'+n1(r.y)+';width:'+n1(r.w)+';height:'+n1(r.h)+'">'
+        +(tete?'<button type="button" class="mt-hm-h" data-k="'+G.k+'" data-mf="hm-'+G.k+'" aria-label="'+esc(nom+' : '+G.L.length+' valeur'+(G.L.length>1?'s':'')+'. Ouvrir le secteur en grand')+'" onclick="mtHmOuvrir(this.dataset.k)">'
+          +(lib?'<span>'+esc(lib)+'</span>'+MT_HM_SVG.chev:'')+'</button>':'');
+      mtPaver(G.L,r.x+cx,r.y+(tete?18:cx),r.w-2*cx,r.h-(tete?21:2*cx)).forEach(function(c){h+=tuile(c.o.x,c.x+1,c.y+1,c.w-2,c.h-2,r.x,r.y)});
+      h+='</div>';
     });
+  }
+  var sc=z.querySelector('.mt-hm-sc');
+  sc.style.width=n1(VW);sc.style.height=n1(VH);sc.innerHTML=h;
+  mtHmPose(z);
+  if(z._bs){var bx=R.find(function(x){return x.s===z._bs});mtHmBulle(z,bx&&V.cache.indexOf(mtHmCran(bx.pct,w))<0&&(!V.sect||mtHmSecteur(bx.s)===V.sect)?bx:null,true)}
+  if(mf&&document.activeElement!==ae){var n=z.querySelector('[data-mf="'+mf+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
+}
+// La légende : sept crans, chacun un bouton qui masque ou rend ses valeurs (la carte se repave sans elles).
+function mtHmLegendeRendre(car,w){
+  var lg=car.querySelector('.mt-hm-lg');if(!lg)return;
+  var V=mtHmEtat(),sig=w+'|'+V.cache.join(',');if(lg._sig===sig)return;lg._sig=sig;
+  var ae=document.activeElement,af=ae&&lg.contains(ae)?ae.getAttribute('data-i'):null;
+  var c=[.5+.5*w,.5+1.5*w,.5+2.5*w],b=[.5,.5+w,.5+2*w],sg=function(v){return (v>0?'+':'')+mtHmPct(v,1)};
+  var lab=[-c[2],-c[1],-c[0],0,c[0],c[1],c[2]];
+  var tip=['Moins de '+sg(-b[2]),sg(-b[2])+' à '+sg(-b[1]),sg(-b[1])+' à '+sg(-b[0]),sg(-b[0])+' à '+sg(b[0]),sg(b[0])+' à '+sg(b[1]),sg(b[1])+' à '+sg(b[2]),'Plus de '+sg(b[2])];
+  lg.innerHTML=lab.map(function(v,i){var on=V.cache.indexOf(i)<0;
+    return '<button type="button" class="mt-hm-li'+(on?'':' off')+'" data-i="'+i+'" data-mf="hm-l'+i+'" aria-pressed="'+on+'" data-tip="'+esc(tip[i])+'" aria-label="'+esc(tip[i]+(on?' : affiché. Masquer ce cran':' : masqué. Afficher ce cran'))+'" onclick="mtHmLegende(this)">'
+      +'<span>'+mtHmPct(v,1)+'</span><i style="background:'+MT_HM_TONS[i]+'"></i></button>'}).join('');
+  if(af!=null){var n=lg.querySelector('[data-i="'+af+'"]');if(n)try{n.focus({preventScroll:true})}catch(_){}}
+}
+function mtHmLegende(b){
+  var i=+b.dataset.i,V=mtHmEtat(),j=V.cache.indexOf(i);
+  if(j<0)V.cache.push(i);else V.cache.splice(j,1);
+  V.cache.sort();
+  var z=MT.carteZ;if(z&&z.isConnected)mtCarteDessiner(z,true);
+}
+// La bulle du bas : le symbole, le prix, la capitalisation et la variation de la case survolée (ou touchée).
+function mtHmVal(s){var D=MT.ndx.d;return D?mtHmValeurs(D).find(function(x){return x.s===s})||null:null}
+function mtHmBulle(z,x,rendre){
+  var b=z.querySelector('.mt-hm-b');if(!b)return;
+  if(!x){b.classList.remove('on');z._bs='';return}
+  if(!rendre&&z._bs===x.s&&b.classList.contains('on'))return;
+  z._bs=x.s;
+  b.innerHTML='<b class="mt-hm-bn">'+esc(x.s)+'</b>'
+    +'<span class="mt-hm-bi prix"><span><b>'+mtHmPrix(x.p)+'</b><em>PRIX</em></span></span>'
+    +'<span class="mt-hm-bi">'+MT_HM_SVG.cap+'<span><b>'+mtHmCap(x.cap)+'</b><em>CAPITALISATION BOURSIÈRE</em></span></span>'
+    +'<span class="mt-hm-bi">'+MT_HM_SVG.var+'<span><b>'+mtHmPct(x.pct)+'</b><em>VARIATION DU JOUR</em></span></span>';
+  b.classList.add('on');
+}
+// Les gestes : survoler (la bulle), toucher (la bulle reste), cliquer une case (son secteur en grand), glisser la carte
+// agrandie, ⌘ ou Ctrl + molette (et le pincement d'un pavé tactile) pour agrandir autour du pointeur.
+function mtHmLier(z){
+  z.addEventListener('pointermove',function(e){
+    var P=z._pan;
+    if(P&&e.pointerId===P.id){
+      var dx=e.clientX-P.x,dy=e.clientY-P.y,V=mtHmEtat();
+      if(!P.bouge&&Math.abs(dx)+Math.abs(dy)<4)return;
+      if(!P.bouge){P.bouge=true;z.classList.add('glisse');mtHmBulle(z,null)}
+      V.ox=P.ox-dx;V.oy=P.oy-dy;mtHmBorner(V,z.clientWidth,z.clientHeight);mtHmPose(z);return;
+    }
+    if(e.pointerType!=='mouse')return;
+    var t=e.target.closest&&e.target.closest('.mt-hm-t');
+    mtHmBulle(z,t?mtHmVal(t.dataset.s):null);
   });
-  z.innerHTML=h;
+  z.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse'&&!z._pan)mtHmBulle(z,null)});
+  z.addEventListener('pointerdown',function(e){
+    if(e.target.closest('button'))return;
+    if(e.pointerType!=='mouse'){var t=e.target.closest('.mt-hm-t');mtHmBulle(z,t?mtHmVal(t.dataset.s):null)}
+    if(e.pointerType==='mouse'&&e.button===0&&mtHmEtat().k>1.001){
+      var V=mtHmEtat();z._pan={x:e.clientX,y:e.clientY,ox:V.ox,oy:V.oy,id:e.pointerId,bouge:false};
+      try{z.setPointerCapture(e.pointerId)}catch(_){}
+    }
+  });
+  var fin=function(){if(!z._pan)return;if(z._pan.bouge)z._glisseFin=Date.now();z._pan=null;z.classList.remove('glisse')};
+  z.addEventListener('pointerup',fin);z.addEventListener('pointercancel',fin);
+  z.addEventListener('click',function(e){
+    if(z._glisseFin&&Date.now()-z._glisseFin<350)return;
+    var t=e.target.closest('.mt-hm-t');if(!t||mtHmEtat().sect)return;
+    if(e.pointerType&&e.pointerType!=='mouse')return;
+    mtHmOuvrir(mtHmSecteur(t.dataset.s));
+  });
+  z.addEventListener('wheel',function(e){
+    if(!e.ctrlKey&&!e.metaKey)return;
+    e.preventDefault();var r=z.getBoundingClientRect();
+    mtHmZoom(z,Math.exp(-Math.max(-60,Math.min(60,e.deltaY))*.01),e.clientX-r.left,e.clientY-r.top);
+  },{passive:false});
+}
+// Agrandir autour d'un point (le centre par défaut) ; × 8 au plus.
+function mtHmZoom(z,f,cx,cy){
+  var V=mtHmEtat(),k0=V.k,k=Math.max(1,Math.min(8,k0*f)),W=z.clientWidth,H=z.clientHeight;
+  if(Math.abs(k-k0)<1e-4)return;
+  if(cx==null){cx=W/2;cy=H/2}
+  V.ox=(V.ox+cx)*k/k0-cx;V.oy=(V.oy+cy)*k/k0-cy;V.k=k;
+  mtHmBulle(z,null);mtCarteDessiner(z);
+}
+function mtHmZoomer(d){
+  var z=MT.carteZ;if(!z||!z.isConnected)return;
+  if(!d){var V=mtHmEtat();V.k=1;V.ox=V.oy=0;mtCarteDessiner(z);return}
+  mtHmZoom(z,d>0?1.5:1/1.5);
+}
+// Un secteur en grand (« ‹ Tous » ou Échap y ramène) ; le focus va à « Tous », puis revient à l'en-tête du secteur.
+function mtHmOuvrir(k){
+  var z=MT.carteZ;if(!z||!z.isConnected)return;
+  var V=mtHmEtat(),avant=V.sect;
+  V.sect=k||null;V.k=1;V.ox=V.oy=0;
+  mtHmBulle(z,null);mtCarteDessiner(z,true);
+  var f=k?z.parentNode.querySelector('.mt-hm-tous'):avant&&z.querySelector('.mt-hm-h[data-k="'+avant+'"]');
+  if(f)try{f.focus({preventScroll:true})}catch(_){}
+}
+function mtHmEchap(){
+  var V=MT.carteV,b=document.getElementById('mt-b-carte');
+  if(!V||!V.sect||!b||!b.contains(document.activeElement))return false;
+  mtHmOuvrir(null);return true;
 }
 
 /* ══════════ Le briefing ══════════
