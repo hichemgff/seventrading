@@ -83,6 +83,12 @@ SWG = ICI.parent / 'swing'
 css = css.replace(_resp, ''.join((SWG / f).read_text(encoding='utf-8') for f in ('mode.css', 'swing.css', 'sw-comptes.css', 'sw-fiche.css')) + _resp, 1)
 js = js + ''.join((SWG / f).read_text(encoding='utf-8') for f in ('swing.js', 'positions.js', 'mode.js', 'adapte.js', 'sw-comptes.js', 'sw-fiche.js'))
 
+# La synchro Tradovate (outils/tradovate/) : l'extension de navigateur remet les trades à la page, qui les range par le
+# chemin de l'import CSV. Styles avant responsive.css ; code en dernier (il lit tvCtxDe, tvAppliquer, sgFuseau).
+TV2 = ICI.parent / 'tradovate'
+css = css.replace(_resp, (TV2 / 'sync.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (TV2 / 'sync.js').read_text(encoding='utf-8')
+
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.
 css = css + (ICI.parent / 'couleurs' / 'vert.css').read_text(encoding='utf-8')

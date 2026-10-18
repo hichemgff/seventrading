@@ -3710,6 +3710,165 @@ Injecté par `python3 outils/comparateur/injecte.py` (juste après `cycles.*`). 
 et la fusion s'y vérifient sur une tranche composée par le test (6 Apex 50K au tarif de pack) : le plan proposé change avec la date
 (les promos du comparateur), et le 16 octobre 2026 sa tranche 1 n'avait plus de quoi faire jouer le pack.
 
+## La synchro Tradovate (`outils/tradovate/` + `extension/tradovate-minotor/`, demande de l'utilisateur, 17 octobre 2026)
+
+« Est-il possible de synchroniser directement via Tradovate les comptes ? » — puis « on le fait ». Les trades arrivent
+**en direct** dans Minotor pendant la séance, par une **extension de navigateur** qui lit, **en lecture seule**, le flux
+que l'onglet `trader.tradovate.com` du trader reçoit déjà. On ne passe pas par l'API de Tradovate (fermée aux comptes de
+prop firms : il faut être partenaire NinjaTrader) : on observe ce que la page reçoit. C'est la voie étudiée avant de coder
+(workflow de recherche, étude dans le bloc-notes de la session). **Avant un lancement public** (voir « À faire » plus bas) :
+un essai sur un vrai compte de prop firm et une demande écrite à NinjaTrader. Le code côté Minotor, lui, ne fait rien tant
+qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est sans risque en production.
+
+### L'extension (`extension/tradovate-minotor/`, hors Vercel)
+
+**Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git. Manifest V3, pour Chrome, Edge, Brave et
+Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.4.1**
+(18 octobre 2026) : **l'étape guidée pour l'historique**, après l'échec de la « voie 2 ». La voie 2 (l'extension demandait
+elle-même `reports/requestreport` sur la socket de trading déjà authentifiée, sans lire le jeton) a été **essayée sur le vrai
+compte de l'utilisateur et refusée (404)** : la socket de trading ne sert pas les relevés, qui vivent sur le serveur `rpt-*`
+(jeton requis). La voie 3 (prendre le jeton) est **écartée** — c'est la promesse « jamais ton jeton », et le garde-fou de
+sécurité de la session l'a bloquée. La 0.4.1 **retire la voie 2** (plus de `demandes`/`essais`/`requestreport` envoyé : le
+crochet redevient purement passif) et met **l'étape guidée** dans Mon profil → Synchro Tradovate : sous chaque compte relié
+sans historique importé (`!acc.tvx.histo`), les trois clics (`tvx-guide` : Rapports → Performance → ce compte → Download CSV) ;
+une fois le relevé capté et importé, la ligne passe à « ✓ historique importé » (`rafraichirPanneau` appelé par `appliquerHisto`)
+et l'étape guidée disparaît. La capture passive (le crochet lit la *réponse* du relevé que le trader ouvre) reste la seule voie
+de l'historique ; le direct arrive tout seul. Le côté Minotor écoute l'extension dès le chargement, avant la connexion (bug du
+même jour : les comptes reçus avant `enterApp` étaient perdus). Test `tvsync` : l'étape guidée à la liaison, « ✓ historique
+importé » après l'import. La 0.3.1 (18 octobre 2026 ; la 0.3.0 du 17) : **la reprise de tout l'historique d'un compte à sa liaison** — par **« Download CSV »** du relevé Performance (la vue « Go » arrive en HTML et n'est pas lue), le compte du relevé reconnu par son nom, son identifiant ou son surnom (`memeCompte`) (demande de l'utilisateur : « quand je lie un
+compte qui a déjà une semaine, deux semaines d'historique, récupère tous les trades et intègre-les sur la carte »). Le flux en
+direct ne porte que la journée en cours (Tradovate archive le reste en fin de séance) ; tout l'historique vit derrière le relevé
+**« Performance »** que l'appli va chercher par HTTP. **Capture passive** (choix de l'utilisateur parmi trois — capture passive,
+requête active avec le jeton, CSV manuel) : quand le trader **ouvre son relevé Performance dans Tradovate**, le crochet en lit la
+*réponse* (en lecture seule) et Minotor l'importe par son chemin CSV habituel — jamais le jeton, jamais une requête de notre fait
+(la requête active aurait brisé la promesse « jamais ton jeton », c'est ce que fait Loryn). La **0.2.0** (même jour) avait déjà
+corrigé la 0.1, qui ne livrait que les trades déjà là à la liaison — Chrome endort le service worker après 30 s sans activité et
+il perdait son magasin d'entités, l'onglet Minotor n'était jamais prévenu d'un trade neuf, et un accusé pouvait emporter un trade
+arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur la 0.1.
+- **`parse.js`** — le cœur, **pur** : des trames Tradovate (`'a'`+JSON, `{e:"props",d:{entityType,eventType,entity}}`,
+  l'instantané de `user/syncrequest` reconnu à `d.users`) aux trades aller-retour. Un `Store` idempotent par type et id
+  (jamais d'effacement sur `Deleted`/`Invalidate` : l'archivage de fin de séance ne retire pas un trade déjà envoyé),
+  `rows(store,env)` = une ligne par `fillPair` reliée à ses deux fills, au contrat et au produit (valeur du point ;
+  secours par racine `VPP`), le compte par l'ordre (`order.accountId` ; un fill n'a pas d'`accountId`). N'émet une ligne
+  que lorsqu'il a tout (jamais de P&L deviné). Chargé par le crochet (monde MAIN) et par le test Node (double export
+  CommonJS + global, sans syntaxe de module) ; le service worker n'en a plus besoin.
+- **`hook.js`** (monde MAIN, `document_start`, sur `trader.tradovate.com` et `web-trader.ninjatrader.com`) — enveloppe
+  `window.WebSocket` par un `Proxy` qui rend **toujours** l'instance native, et écoute passivement (`addEventListener`,
+  jamais `send`). Ne lit que les sockets `wss://(demo|live).tradovateapi.com/v1/websocket` (jamais `md*`, `replay`,
+  `tryit`, `risk-monitor`). **Ne touche jamais** à ce que l'appli envoie (la trame `authorize` y porte le jeton en clair),
+  ni à `sessionStorage['api_authenticator_state']`, ni aux en-têtes ; ne rejoue aucune requête (c'est ce que fait Loryn,
+  l'extension concurrente — on ne le fait pas, pour pouvoir dire « jamais ton jeton »). Préfiltre de chaîne + `setTimeout(0)`
+  pour ne pas ralentir l'appli. **Le magasin des entités vit ici, le temps de la page** (l'onglet ne dort jamais ; le
+  worker, si) : il publie des trades déjà calculés (`rows`), les comptes et les soldes du jour — jamais les trames —, les
+  neufs 250 ms après une rafale, **et tout, une fois par minute** (déclenché par les battements « h » de la socket) : le
+  worker reprend ce qu'il aurait manqué et sait que l'onglet écoute. **L'historique** : il enveloppe aussi `XMLHttpRequest`
+  (superagent) et `fetch` pour lire, **en lecture seule, la *réponse*** d'un `.../v1/reports/requestreport` **quand le trader
+  ouvre son relevé** — seulement le relevé **« Performance »** (le nom et le compte sont lus dans le *corps* de la requête, le
+  format aller-retour que `tvLire` sait importer ; les autres relevés, pas même lus) —, jamais l'en-tête `Authorization`
+  (le jeton), jamais `setRequestHeader`, et il n'émet aucune requête. Il publie `{dir:'hook', v:2, histo:{env, compte, csv}}`
+  (un même relevé, par empreinte, une seule fois).
+- **`bridge.js`** (monde isolé) — relaie du monde MAIN au service worker (la CSP de Tradovate interdit au monde MAIN
+  d'appeler l'extérieur ; `connect-src` ne liste pas Minotor).
+- **`sw.js`** — **sans état en mémoire** : tout ce qu'il sait est relu sur le disque à chaque réveil (`charger`).
+  `chrome.storage.local` : `file` (`{env|compte: {id: trade}}`, tous les comptes vus, élagués au-delà de 10 jours),
+  `envoye` (les accusés), `comptes`, `envoyer` (les comptes que Minotor veut), `uid`, `rp` (le P&L réalisé du jour),
+  `origine` (l'adresse https du dernier onglet Minotor qui a dit `ready` : le bouton « Ouvrir Minotor » du popup y mène),
+  **`maj`** (change quand un trade d'un compte relié attend : c'est ce que l'onglet Minotor écoute), **`histo`**
+  (`{env|nom du compte: {csv, at, emp}}`, le dernier relevé Performance capté, élagué à 10 jours) et **`histoAck`**
+  (`{env|nom: emp}`, le relevé déjà importé) ; la santé du flux dans `chrome.storage.session` (survit au sommeil du worker).
+  Un lot = les trades d'un compte relié pas encore accusés ; **l'accusé nomme ses trades** (`ids`) : un trade arrivé entre le
+  tirage et l'accusé reste. L'historique n'est livré (dans `pull`/`ready`, en plus des lots) que pour un compte **relié**
+  (le nom du relevé retrouvé dans `comptes` ↔ un cle de `envoyer`) et pas encore accusé ; un relevé identique (même empreinte)
+  ne réveille pas Minotor. À l'installation, ouvre `welcome.html`.
+- **`minotor.js`** (sur les domaines Minotor) — le pont avec la page ; il tire la file quand `maj` ou `comptes` changent
+  sur le disque de l'extension, et à chaque `whois`. Transport **v1 : par l'onglet Minotor ouvert**
+  (postMessage), **sans aucun secret, sans écriture extérieure dans Firestore** : c'est la page qui écrit (saveUserData).
+  Les trades attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le même navigateur. Une v2 (dépôt
+  anonyme dans Firestore, pour le téléphone) est décrite dans l'étude.
+- **`popup.*`** (l'état « En écoute » si l'onglet Tradovate a publié dans les 2 min 30, les comptes vus et reliés,
+  « N trades attendent ton onglet Minotor »), **`welcome.html`**, **`icons/`** (taureau d'or), **`README.md`**, **`LICENSE`**.
+- Protocole crochet → pont → worker : `{__tvx:1, dir:'hook', v:2, env, rows, comptes, soldes, complet}` → `{k:'tv', …}`, et
+  pour l'historique `{__tvx:1, dir:'hook', v:2, histo:{env, compte, csv}}` → `{k:'histo', env, compte, csv}`.
+  Protocole page ↔ extension : page → `{source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'}` (`ack` : `lotId`,
+  `ids` ; `histoAck` : `cle`, `emp`) ; extension → `{source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'}`
+  (`histo` : `env, compte, csv, emp, cle`). Un lot : `{id, env, cid, cnom, at, rows:[{id, sym, q, pa, pv,
+  vpp, tb, ts, td}], rp:[{td, pnl}]}` (des objets, jamais un tableau dans un tableau : Firestore).
+
+### Le côté Minotor (`outils/tradovate/sync.js` + `sync.css`, préfixe `tvx`, état `TVX`)
+
+Injecté par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css`, code en dernier). `enterApp` appelle
+`tvxDemarrer()` ; Mon profil → Préférences montre « Synchro Tradovate » (`tvSyncProfilHTML`, un appel optionnel ajouté
+dans `profilRendre`) **seulement si l'extension est là, si un compte est relié, ou pour les admins** (avant le lancement
+public, un membre sans l'extension ne voit rien). **Piège** (bug de la 0.1, masqué par le test d'alors) : `currentUser`,
+`currentView`, `currentAccount` sont des `let` d'`index.html` — des noms globaux, **pas des propriétés de `window`** :
+`window.currentUser` vaut `undefined` dans l'app, et la synchro ne s'activait jamais. Les lire par leur nom (`uid()`), et un
+test pose `currentUser = {…}` (jamais `window.currentUser`). La vue ouverte se redessine par `jdSyncVue` (à la même hauteur,
+jamais pendant une saisie) ; les lots se rangent un à la fois (`TVX.file`) ; un compte sans carnet n'accuse rien.
+- **`tvDepuisExt(row, tz)`** — la conversion d'une ligne de l'extension au **format exact de `tvLire`** (le relevé CSV) :
+  sens par l'ordre des horodatages, entrée/sortie, `brut = (vente−achat)×qty×valeur du point`, heures tronquées à la
+  seconde et ramenées au fuseau du compte (`data.tvFuseau`, via `sgDecalage`), date = l'ouverture, marquée `o:'x'`.
+  L'id reste `buyFillId-sellFillId` : **un trade reçu par l'extension et le même importé par CSV ont le même id, donc
+  jamais de doublon** entre les deux sources.
+- **`appliquerLot(lot)`** — trouve le compte Minotor relié (`acc.tvx = {env, id, nom}`) ; convertit ; dédoublonne
+  par id **et** par signature (`date|t0|t1|sens|sym|qty|ent|sor`, pour un CSV repassé par Excel qui aurait perdu ses id) ;
+  la garde **`depuis`** (facultative) ignore un trade d'avant un reset si elle est posée ; ajoute au carnet et **réutilise
+  `tvAppliquer`** (le même chemin que le CSV : séances créées, P&L recalculé, barème des commissions du comparateur) ; accuse
+  réception (`ack`) pour que l'extension vide sa file. **Contrôle de complétude** : compare la somme des bruts d'une journée au
+  `realizedPnL` que Tradovate donne par compte et par `tradeDate` (`rp`) et dit « Écart de X $ : importe ton relevé ».
+  Une bulle (`#tvx-banc`, au style du site) annonce « N trades arrivés · compte Tradovate → compte Minotor ».
+- **`appliquerHisto(h)`** — l'historique capté (le relevé « Performance ») : trouve le compte Minotor par le **nom** du compte
+  Tradovate (`compteParNom`, le relevé n'a pas d'id), passe le CSV par **le même `tvLire`** que l'import d'un relevé déposé
+  (mêmes identifiants de paire d'exécutions → aucun doublon avec le direct ni un CSV), dédoublonne par id et signature, ajoute,
+  `tvAppliquer`, bulle « N trades d'historique importés · compte », puis `histoAck` (`cle`, `emp`) pour que l'extension ne le
+  réoffre plus. Pas (encore) relié → on n'accuse pas, le relevé attend. Marque `acc.tvx.histo` à la date de l'import.
+- **La liaison** : `tvxLier(cle, nom)` (aussi `tvxLierCle` pour les tests) relie un compte Tradovate à un compte Minotor
+  (un de chaque côté) ; **plus de plancher `depuis` à la liaison** (demande de l'utilisateur : on veut TOUT l'historique sur la
+  carte ; `depuis` ne sert qu'à écarter l'avant d'un reset, s'il est posé un jour). `tvxDelier`, `tvxIgnorer`, `tvxActiver`
+  (interrupteur « synchro sur cet appareil », `localStorage` `jd-tvx-on`). Un compte Tradovate inconnu vu dans le flux est
+  proposé à la liaison (bulle + panneau Mon profil) ; le panneau rappelle d'**ouvrir une fois son relevé Performance** pour
+  récupérer tout l'historique, et marque « historique importé » une fois fait.
+- **Sécurité** : jamais d'écriture extérieure dans `users/{uid}` (la fusion à trois voies `jdFusion` s'arrête à la
+  profondeur 3 et effacerait ces trades) ; c'est l'onglet qui écrit, par `saveUserData`. L'extension ne reçoit aucun
+  secret (pas le jeton de rafraîchissement Firebase, contrairement à Loryn avec sa session Supabase).
+
+### À faire avant un lancement public (dans l'étude)
+
+1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
+   égalent-ils les ids des fills ? Le brut recalculé égale-t-il le `pnl` au centime ? L'instantané couvre-t-il la journée
+   en cours seule (d'où les trous quand l'onglet est fermé — le CSV reste le filet) ? `fillFee` est-il rempli sur les
+   comptes de démo des firmes ?
+2. **Écrire à NinjaTrader** (accès partenaire en lecture seule ; leur appli référence un serveur OAuth `mcp-demo/mcp-live`).
+3. **Sortir les carnets du document** `users/{uid}` (1 Mo) avant d'ouvrir la synchro à des comptes copiés, **et** regrouper
+   les copies d'un groupe linké par signature dans les Statistiques (chaque compte aura ses propres ids de fill). Non fait
+   dans cette première version : limitation à documenter au trader.
+4. Politique de confidentialité sur `minotortrading.com`, fiche du Chrome Web Store, déclaration « Limited Use ».
+
+### Tests
+
+- `node outils/tests/tvxparse.mjs` — le cœur de lecture sur des trames synthétiques (long, short, retournement,
+  idempotence, archivage, paire sans contrat qui attend, comptes, soldes).
+- `node outils/tests/tvxsw.mjs` — le service worker dans un bac à sable Node (`chrome.*` simulé) : file, comptes vus,
+  `ready`/`envoyer`, origine, l'accusé trade par trade (la course), `maj`, la republication de chaque minute qui n'écrit
+  rien, l'élagage à 10 jours, **le redémarrage** (un worker neuf sur le même disque retrouve tout), et **l'historique** (le
+  relevé Performance capté : gardé, livré au seul compte relié, accusé par empreinte, pas de remous si on le rouvre, un plus
+  complet repart, un compte non relié gardé mais pas livré, survit au redémarrage et s'élague).
+- `node outils/tests/tvxe2e.mjs 1440 900` — **la vraie extension chargée dans Chromium** (`--load-extension`, sans
+  réseau vers Tradovate : la page `trader.tradovate.com` est simulée avec une CSP comme la vraie, ses sockets vont vers
+  127.0.0.1:9, les trames sont posées sur la vraie socket enveloppée ; `minotortrading.com` est routé vers l'index du
+  dépôt) : la détection, la socket native intacte, la socket du marché jamais lue, la liaison par la liste de choix maison,
+  le trade du jour, un trade en direct (environ 1 s), **le worker arrêté pour de bon** (`ServiceWorker.stopAllWorkers`, un
+  marqueur prouve qu'il repart à neuf) puis le trade suivant, la synchro en pause puis reprise, l'onglet Minotor fermé puis
+  rouvert, le popup, et **l'historique** (le trader ouvre son relevé Performance — un XHR cross-origin avec un jeton en en-tête
+  que le crochet ne lit jamais, servi par Playwright avec CORS — : le worker le capte, les trades passés arrivent sur la carte,
+  le trade du jour n'est pas doublé, les séances passées créées, rouvrir ne double rien). Sur l'extension 0.1, il échoue dès le
+  trade en direct.
+- `node outils/tests/tvsync.mjs 1440 900` (et 390 844) — le côté Minotor de bout en bout, en simulant les messages de
+  l'extension : détection, `ready`, un lot avant liaison n'écrit rien, la liaison (sans plancher `depuis`), l'arrivée (mêmes id
+  que le CSV, sens et brut, fuseau, bulle, séance créée), dédoublonnage par id et par signature, garde `depuis` (posée à la
+  main), contrôle de complétude, fuseau de New York, le panneau Mon profil, et **l'historique** (le relevé Performance d'un
+  compte relié importé par `tvLire` — tout le passé sur la carte, sans doubler l'existant ; un relevé d'un compte non relié
+  ignoré ; rejoué, aucun doublon).
+
 ## Le pack Founder (`.claude/skills/founder-*`, demande de l'utilisateur, 14 octobre 2026)
 
 « J'aimerais intégrer ce skill » : les onze skills de [Jakeschincariol/founder-skill](https://github.com/Jakeschincariol/founder-skill)
@@ -3891,6 +4050,10 @@ node tutoriel.mjs         # visite guidée : après l'onboarding, chaque étape 
 node admin.mjs           # admin : la vue d'ensemble par thèmes (depuis minuit, à traiter, le parcours cumulé — un clic sur une étape filtre les membres arrêtés avant —, le retour par semaine d'inscription, l'activité, l'argent, le fil, les classements), Membres (colonne Séance, filtres, et le dossier : parcours, fonctions, présence 13 semaines, profil, argent, données), Usage (pages, fonctions, profil, arrivée, appareils, santé des données et sa pastille), Prop firms (coût d'un financé, membres d'une firme), Communauté (engagement, posts qui marchent, plus suivis), Comparateur (ordre, de la visite au site, l'éditeur d'une firme) ; les compteurs anonymes (un membre : visite, appareil, heure, chaque page une fois, en une écriture, Mon profil ouvert par son enveloppe compté aussi ; un admin jamais) ; le style d'Apple à chaque onglet : plus d'or hors de l'action principale, aucune animation en boucle, rien hors de l'écran (et 1280 800, 390 844, 360 740)
 node before30.mjs 1440 900 # Before 30, le site à part : démo, gestes, import, Firebase simulé (n'écrit que before30) (et 390 844)
 node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, before30 jamais écrasé
+node tvxparse.mjs         # synchro Tradovate : le cœur de lecture des trames (extension/tradovate-minotor/parse.js)
+node tvxsw.mjs            # synchro Tradovate : le service worker sans état (file, accusés trade par trade, redémarrage, historique capté)
+node tvsync.mjs 1440 900  # synchro Tradovate : le côté Minotor (liaison, arrivée, doublons, garde « depuis », historique du relevé Performance, panneau de Mon profil) (et 390 844)
+node tvxe2e.mjs 1440 900  # synchro Tradovate : la VRAIE extension dans Chromium, de la page Tradovate simulée au carnet (worker arrêté, historique Performance compris)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare

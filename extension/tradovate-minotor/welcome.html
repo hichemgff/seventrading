@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Relier Tradovate à ton journal Minotor</title>
+<style>
+  :root { --or:#E3B23C; --or-pale:#F1DB94; --vert:#30D158; --gris:#8E8E93;
+    --fond:#09090b; --carte:rgba(20,20,22,.72); --filet:rgba(255,255,255,.1);
+    --txt:#f2f2f4; --txt2:rgba(235,235,245,.62); }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fond); color:var(--txt); min-height:100vh;
+    font:16px/1.6 -apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif; }
+  .wrap { max-width:620px; margin:0 auto; padding:40px 20px 60px; }
+  .mq { display:flex; gap:12px; align-items:center; margin-bottom:28px; }
+  .mq img { width:44px; height:44px; border-radius:11px; }
+  .mq b { font-weight:700; letter-spacing:.02em; } .mq i { color:var(--or-pale); font-style:normal; font-weight:600; }
+  h1 { font-size:26px; line-height:1.2; letter-spacing:-.01em; margin:0 0 6px; }
+  .lede { color:var(--txt2); margin:0 0 26px; }
+  .carte { background:var(--carte); border:1px solid var(--filet); border-radius:16px; padding:18px 20px; margin:0 0 16px; }
+  .carte h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--txt2); margin:0 0 10px; font-weight:600; }
+  ul { margin:0; padding-left:20px; } li { margin:4px 0; }
+  .ex { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; background:#000; border:1px solid var(--filet);
+    border-radius:10px; padding:10px 12px; color:var(--or-pale); overflow-x:auto; }
+  .oui li::marker { content:'✓  '; } .non li::marker { content:'✕  '; color:var(--gris); }
+  .avert { border-color:rgba(227,178,60,.35); background:rgba(227,178,60,.08); }
+  .avert h2 { color:var(--or-pale); }
+  .cta { display:flex; gap:10px; flex-wrap:wrap; margin-top:24px; }
+  .btn { text-decoration:none; font-weight:600; padding:12px 18px; border-radius:11px; color:var(--txt);
+    background:rgba(255,255,255,.075); border:1px solid var(--filet); }
+  .btn.or { background:rgba(227,178,60,.2); color:var(--or-pale); border-color:rgba(227,178,60,.35); }
+  .pied { color:var(--txt2); font-size:13px; margin-top:28px; }
+  .pied a { color:var(--or-pale); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mq"><img src="icons/128.png" alt="" /><div><b>MINOTOR</b> <i>pour Tradovate</i></div></div>
+  <h1>Relier Tradovate à ton journal Minotor</h1>
+  <p class="lede">Cette extension lit les trades que Tradovate affiche déjà dans ton navigateur et les envoie à ton journal Minotor Trading, à mesure qu'ils passent. Tu gardes la main : rien ne quitte ton navigateur tant que tu n'as pas relié un compte dans Minotor, et tu peux tout mettre en pause depuis Minotor.</p>
+
+  <div class="carte"><h2>Ce qu'elle lit</h2>
+    <ul>
+      <li>tes exécutions : compte, contrat, sens, quantité, prix, heure, journée de bourse ;</li>
+      <li>quand tu ouvres ton relevé <b>Performance</b> dans Tradovate, elle en lit la réponse — tout ton historique — pour remplir tes trades passés d'un coup ;</li>
+      <li>seulement sur la page <b>trader.tradovate.com</b> (ou sa copie <b>web-trader.ninjatrader.com</b>), et seulement tant que l'onglet est ouvert.</li>
+    </ul>
+    <p style="margin:12px 0 0"><span style="color:var(--txt2);font-size:13px">Un exemple de ce qui part vers Minotor :</span></p>
+    <div class="ex">MNQZ6 · long · 2 · achat 21000.25 → vente 21010.25 · 16/10 15:31 → 15:35</div>
+  </div>
+
+  <div class="carte"><h2>Ce qu'elle ne lit jamais</h2>
+    <ul class="non">
+      <li>ton mot de passe et ton jeton Tradovate ;</li>
+      <li>les cotes, les graphiques, le carnet d'ordres ;</li>
+      <li>les autres sites, ton historique de navigation.</li>
+    </ul>
+    <p style="margin:12px 0 0"><span style="color:var(--txt2);font-size:13px">Elle ne passe aucun ordre, ne modifie pas la page, n'affiche aucune publicité et ne revend rien. Les données ne vont que vers ton seul compte Minotor.</span></p>
+  </div>
+
+  <div class="carte avert"><h2>Bon à savoir</h2>
+    <ul>
+      <li>le direct ne porte que la journée en cours ; pour tes jours et semaines d'avant, dans Tradovate, ouvre <b>Rapports → Performance</b>, choisis la période depuis l'ouverture du compte et <b>télécharge le CSV</b> — l'historique se range tout seul (et le relevé CSV reste là en secours) ;</li>
+      <li>Minotor n'est pas affilié à NinjaTrader, à Tradovate ni à aucune prop firm ; l'extension ne change rien à tes obligations envers eux.</li>
+    </ul>
+  </div>
+
+  <div class="cta">
+    <a class="btn or" href="https://minotortrading.com/" target="_blank" rel="noopener">Ouvrir Minotor et relier mon compte</a>
+  </div>
+  <p class="pied">Pour relier : dans Minotor, va dans <b>Mon profil → Préférences → Synchro Tradovate</b>. Une question ? <a href="https://minotortrading.com/" target="_blank" rel="noopener">minotortrading.com</a></p>
+</div>
+</body>
+</html>
