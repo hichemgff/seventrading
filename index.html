@@ -38609,10 +38609,13 @@ function mapxDateFr(iso){
 }
 function mapxK(v){v=Number(v)||0;return v>=1000?'$'+(Math.round(v/100)/10)+'K':'$'+Math.round(v)}
 
-/* ── Les donnees : comptes, payouts et achats rattaches a leur ile. */
+/* ── Les donnees : comptes, payouts et achats rattaches a leur ile.
+   L'Empire et le monde ne voient jamais un compte demo (outils/demo/) : ni
+   edifice, ni ruine, ni terre, ni chronique. */
 function mapxDonnees(){
   const data=ensureAccountingShape(getUserData()||{});
-  const accs=data.accounts||{};
+  const accs={};
+  Object.keys(data.accounts||{}).forEach(function(n){if(!estDemo(data.accounts[n]))accs[n]=data.accounts[n]});
   const nomsFirme={};
   firmIndex().list.forEach(function(f){nomsFirme[f.key]=f.name||f.key});
   const terrs={};
@@ -45546,7 +45549,8 @@ function socProfil(){
   return d.social||{pseudo:'',visible:false};
 }
 /* Payouts et P&L par date, sur 400 jours : de quoi classer au jour, à la
-   semaine ou au mois sans publier tout le compte. */
+   semaine ou au mois sans publier tout le compte. Un compte démo ne part
+   jamais dans la Communauté (outils/demo/). */
 function socJours(d){
   const j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
   const add=function(iso,k,v){
@@ -45556,6 +45560,7 @@ function socJours(d){
   };
   ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){add(r.date,'pay',r.amount)});
   Object.values(d.accounts||{}).forEach(function(a){
+    if(estDemo(a))return;
     ['challenge','funded'].forEach(function(ph){
       ((a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)});
     });
@@ -45563,7 +45568,7 @@ function socJours(d){
   return j;
 }
 function socStats(d){
-  const accs=Object.values(d.accounts||{});
+  const accs=Object.values(d.accounts||{}).filter(function(a){return !estDemo(a)});
   const pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return Number(r.amount)>0});
   const chal=accs.filter(function(a){return (a.phase||'challenge')==='challenge'});
   const val=chal.filter(function(a){return a.state==='passed'}).length;
@@ -45579,13 +45584,15 @@ function socStats(d){
 }
 /* Les trades partagés pour la comparaison : visibles d'office, un réglage
    « partage:false » les retire. Format compact — un document Firestore
-   plafonne à 1 Mo — et seulement les 120 derniers jours. */
+   plafonne à 1 Mo — et seulement les 120 derniers jours. Jamais ceux d'un
+   compte démo : ni Comparer, ni la story ne les voient. */
 function socTradesPartages(d,o){
   d=d||{}; o=o||{}; const jours={};
   const prix=o.prix!==false, net=o.net!==false;
   const lim=new Date(Date.now()-120*864e5).toISOString().slice(0,10);
   Object.keys(d.accounts||{}).forEach(function(k){
     const acc=d.accounts[k];
+    if(estDemo(acc))return;
     ['challenge','funded'].forEach(function(ph){
       const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
       const taux=tvTauxFn(pd,acc);
@@ -46001,11 +46008,12 @@ function sfMini(){
   }catch(_){return ''}
 }
 
-/* ── Les séances : les miennes depuis mes données, celles des autres depuis `partage` ── */
+/* ── Les séances : les miennes depuis mes données (jamais celles d'un compte démo), celles des autres depuis `partage` ── */
 function sfTradesMoi(iso){
   const d=getUserData()||{}, out=[];
   Object.keys(d.accounts||{}).forEach(function(k){
     const acc=d.accounts[k];
+    if(estDemo(acc))return;
     ['challenge','funded'].forEach(function(ph){
       const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
       const taux=tvTauxFn(pd,acc), cpt=String(acc.displayName||k);
@@ -46021,6 +46029,7 @@ function sfJoursMoi(){
   const d=getUserData()||{}, j=socJours(d,{sansSwing:true}), set={};
   Object.keys(j).forEach(function(iso){if(j[iso].pnl)set[iso]=1});
   Object.values(d.accounts||{}).forEach(function(acc){
+    if(estDemo(acc))return;
     ['challenge','funded'].forEach(function(ph){
       const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
       pd.tv.trades.forEach(function(t){if(t.date)set[t.date]=1});
@@ -46779,9 +46788,11 @@ function spDonnees(uid){
     posts:(soc.posts||[]).filter(function(p){return p.uid===uid})
   };
 }
+/* Mes prop firms et « Trade depuis » : celles et ceux des comptes réels (un compte démo n'est jamais montré). */
 function spFirmesMoi(){
   const l=[];
   Object.values((getUserData()||{}).accounts||{}).forEach(function(a){
+    if(estDemo(a))return;
     const f=String(a.propFirm||'').trim();
     if(f&&f!=='—'&&l.indexOf(f)<0)l.push(f);
   });
@@ -46790,6 +46801,7 @@ function spFirmesMoi(){
 function spDepuisMoi(){
   var m='';
   Object.values((getUserData()||{}).accounts||{}).forEach(function(a){
+    if(estDemo(a))return;
     const c=String(a.createdAt||'').slice(0,10);
     if(c&&(!m||c<m))m=c;
   });
@@ -46880,12 +46892,13 @@ const SV_IC={
   pouce:'<svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3zm0 0l4-8c1.4 0 2.5 1.1 2.5 2.5V9h5.2c1.2 0 2.1 1.1 1.9 2.3l-1.3 7A2 2 0 0117.3 20H7"/></svg>'
 };
 function svIsoDec(iso,n){const d=new Date(iso+'T00:00:00');d.setDate(d.getDate()+n);return spIso(d)}
-/* Les trades d'un profil, avec leur compte et leur jour. */
+/* Les trades d'un profil, avec leur compte et leur jour (les miens : ceux des comptes réels). */
 function svTrades(uid,depuis){
   const out=[], pv=(soc.privs||{})[uid];
   if(spMoi(uid)){
     Object.keys((getUserData()||{}).accounts||{}).forEach(function(k){
       const acc=getUserData().accounts[k];
+      if(estDemo(acc))return;
       ['challenge','funded'].forEach(function(ph){
         const pd=acc[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
         const taux=tvTauxFn(pd,acc), cpt=String(acc.displayName||k);
@@ -47848,11 +47861,13 @@ function wowVitrineHTML(d){
       +(t.sous?'<span>'+esc(t.sous)+'</span>':'')+'<u>'+fmtDay(new Date(t.quand).toISOString().slice(0,10))+'</u></div>';
   }).join('')+'</div>';
 }
-/* Les jours verts d'affilée, tous comptes confondus : la plus longue série
-   qui se termine aujourd'hui (ou à la dernière journée saisie). */
+/* Les jours verts d'affilée, tous comptes réels confondus : la plus longue série
+   qui se termine aujourd'hui (ou à la dernière journée saisie). Les succès (les
+   monuments de l'Empire) ne lisent jamais un compte démo. */
 function wowSerieVerte(d){
   var meilleure=0;
   Object.values(d.accounts||{}).forEach(function(a){
+    if(estDemo(a))return;
     ['challenge','funded'].forEach(function(ph){
       const jours=((a[ph]||{}).days||[]).filter(function(x){return x.date}).slice().sort(function(x,y){return x.date.localeCompare(y.date)});
       var s=0;
@@ -47874,7 +47889,7 @@ async function wowVerifierSuccesGlobaux(){
     });
     const pay=((d.accounting&&d.accounting.payouts)||[]).length;
     if(pay>=1)wowDebloquer('payout1','Premier payout','Le premier d’une longue série');
-    const val=Object.values(d.accounts||{}).filter(function(a){return a.state==='passed'}).length;
+    const val=Object.values(d.accounts||{}).filter(function(a){return a.state==='passed'&&!estDemo(a)}).length;
     if(val>=1)wowDebloquer('challenge1','Premier challenge passé','');
   }catch(e){console.error('succes:',e)}
 }
@@ -84354,10 +84369,12 @@ function mdCielChoisir(g,v){var S=MD;if(!S||!S.ciel2)return;var C=S.ciel2;C.pref
    quatre à six dessins (une matière par pièce) et ses animations s'espacent quand il est loin.
    Si le modèle ne se charge pas, le bonhomme d'autrefois prend le relais.
    ══════════════════════════════════════════════════════════════════════ */
-/* Les faits du trader, lus dans ses données. */
+/* Les faits du trader, lus dans ses données — ses comptes réels seulement : un compte démo ne débloque ni personnage, ni
+   monture, ni niveau (outils/demo/). */
 function mdFaits(data){
   data=data||getUserData()||{};
-  var A=data.accounts||{}, acc=data.accounting||{}, parJour={}, seances=0, val=0, fin=0, live=0;
+  var A0=data.accounts||{}, A={}, acc=data.accounting||{}, parJour={}, seances=0, val=0, fin=0, live=0;
+  Object.keys(A0).forEach(function(n){if(!estDemo(A0[n]))A[n]=A0[n]});
   Object.keys(A).forEach(function(n){
     var a=A[n]||{}, ph=a.phase==='funded'?'funded':'challenge';
     if(ph==='challenge'&&a.state==='passed')val++;
@@ -86114,10 +86131,12 @@ function mdmSemaine(iso){
   return {cle:jeu.getFullYear()+'-S'+(n<10?'0':'')+n,jours:jours};
 }
 
-/* ── Ce qu'on lit dans les données du trader ── */
+/* ── Ce qu'on lit dans les données du trader ── (ses comptes réels : la séance d'un compte démo, ou un compte démo cramé,
+   ne compte jamais dans les Travaux — outils/demo/) */
 function mdmContexte(data){
   data=data||getUserData()||{};
-  var j=mdmAuj(), sem=mdmSemaine(j), A=data.accounts||{}, risk=(data.risk&&data.risk.days)||{};
+  var j=mdmAuj(), sem=mdmSemaine(j), A0=data.accounts||{}, A={}, risk=(data.risk&&data.risk.days)||{};
+  Object.keys(A0).forEach(function(n){if(!estDemo(A0[n]))A[n]=A0[n]});
   var tenu=function(iso){try{return typeof dscScoreDe==='function'&&typeof dscTenu==='function'?dscTenu(dscScoreDe(iso)):!!risk[iso]}catch(_){return false}};
   var parfait=function(iso){try{return typeof dscParfait==='function'&&dscParfait(dscScoreDe(iso))}catch(_){return false}};
   // Les séances du jour, compte par compte (avec sa perte max du jour quand elle est saisie).
@@ -89756,7 +89775,8 @@ function cmCertifies(d){
 }
 /* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre) et P&L par date, sur 400 jours. */
 /* o.sansSwing : sans les séances swing (les positions clôturées d'un compte) — « Ta semaine » et le compositeur du scalping ;
-   le profil public, lui, garde toutes les journées. */
+   le profil public, lui, garde toutes les journées. Un compte démo n'y entre jamais (outils/demo/ : rien d'un compte démo ne
+   part dans la Communauté, ni ne s'y propose). */
 function socJours(d,o){
   d=d||{};var sansSw=!!(o&&o.sansSwing);
   var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
@@ -89767,13 +89787,14 @@ function socJours(d,o){
   };
   ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){if(r&&C[r.id]&&Number(r.amount)>0){add(r.date,'pay',r.amount);add(r.date,'pn',1)}});
   Object.values(d.accounts||{}).forEach(function(a){
+    if(estDemo(a))return;
     ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){if(sansSw&&x&&x.sw&&typeof x.sw==='object')return;add(x.date,'pnl',x.pl)})});
   });
   return j;
 }
 function socStats(d){
   d=d||{};
-  var accs=Object.values(d.accounts||{}), C=cmCertifies(d);
+  var accs=Object.values(d.accounts||{}).filter(function(a){return a&&!estDemo(a)}), C=cmCertifies(d);
   var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0&&C[r.id]});
   var chal=accs.filter(function(a){return (a.phase||'challenge')==='challenge'});
   var val=chal.filter(function(a){return a.state==='passed'}).length, cra=chal.filter(function(a){return a.state==='blown'}).length;
@@ -89790,9 +89811,13 @@ function cmPayListe(){
     return {id:r.id,f:r.propfirm||'',c:cmCompteNom(d,r.account),v:Number(r.amount)||0,d:String(r.date||'').slice(0,10),cert:!!C[r.id],deja:pt.indexOf('pay:'+r.id)>=0};
   }).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
 }
+// Un membre qui a des comptes démo : les états vides du compositeur le disent (seuls ses comptes réels se partagent). Sans compte
+// démo, les mêmes mots qu'avant.
+function cmADemo(){return typeof jdADemo==='function'&&jdADemo()}
+// Les challenges validés : jamais un compte démo (vcChallenges les écarte déjà ; on s'en assure ici, la Communauté y tient).
 function cmChalListe(){
   var d=getUserData()||{}, pt=socProfil().partages||[];
-  return (typeof vcChallenges==='function'?vcChallenges(d):[]).map(function(c){
+  return (typeof vcChallenges==='function'?vcChallenges(d):[]).filter(function(c){return !estDemo(c.a||(d.accounts||{})[c.id])}).map(function(c){
     return {id:c.id,f:c.f,c:c.nom,d:c.date,t:c.taille,se:c.nSe,v:Math.round((Number(c.pl)||0)*100)/100,deja:pt.indexOf('chal:'+c.id)>=0};
   });
 }
@@ -90127,11 +90152,13 @@ function cmLbAller(s){var L=CM.lb;if(!L)return;var k=Math.max(0,Math.min(L.n-1,L
 /* ═══ LE GRAPHIQUE RELIÉ AU COMPTE ═══
    Une séance d'un compte : ses trades (heure, sens, prix, net) et son contrat ; à l'affichage, les vraies bougies
    du contrat continu (api/bougies, comme le graphique de la séance) et les trades posés dessus. Petit dans le fil,
-   immobile (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand, où l'on zoome et change d'unité. */
+   immobile (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand, où l'on zoome et change d'unité.
+   Jamais la séance d'un compte démo : elle ne se propose ni ne part (outils/demo/). */
 function cmGJours(){
   var d=getUserData()||{}, J={}, lim=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
   Object.keys(d.accounts||{}).forEach(function(k){
     var a=d.accounts[k];
+    if(estDemo(a))return;
     ['challenge','funded'].forEach(function(ph){
       var pd=a&&a[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
       pd.tv.trades.forEach(function(t){
@@ -90145,7 +90172,7 @@ function cmGJours(){
 }
 /* Les trades d'un compte, un jour (la phase qui les a : un compte n'a qu'une phase par date) et leur barème. */
 function cmGListe(iso,k){
-  var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a)return null;
+  var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a||estDemo(a))return null;
   var r=null;
   ['challenge','funded'].forEach(function(x){
     var pd=a[x]; if(r||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
@@ -90477,7 +90504,8 @@ function cmSeanceCompo(){
 }
 function cmSeancePickHTML(){
   var J=cmSeanceJours();
-  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.</p></div>';
+  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+(cmADemo()?'Aucune séance de tes comptes réels sur les 45 derniers jours : seules elles se partagent, tes comptes démo restent ton entraînement.'
+    :'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.')+'</p></div>';
   var j=cmSeancePoser(sf.iso), C=cmSeanceCompo();
   return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ta séance <em>'+(j.cpts.length?'son graphique relié à ton compte : les vraies bougies et tes trades':'saisie sans relevé : son résultat, sans graphique')+'</em></div>'
     +'<div class="cm-jours" role="group" aria-label="La séance">'+J.slice(0,8).map(function(x){var on=x.iso===j.iso;
@@ -90513,7 +90541,8 @@ function cmPayPickHTML(){
 }
 function cmChalPickHTML(){
   var L=cmChalListe(), sel=sf.chalId;
-  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('check')+'Aucun challenge validé pour l’instant : le premier apparaîtra ici, prêt à partager.</p></div>';
+  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('check')+(cmADemo()?'Aucun challenge réel validé pour l’instant : un challenge validé en démo ne se partage pas.'
+    :'Aucun challenge validé pour l’instant : le premier apparaîtra ici, prêt à partager.')+'</p></div>';
   var x=L.find(function(y){return y.id===sel});
   var vus=x&&!CM.pkOuvert?[x]:CM.pkTout?L:L.slice(0,6);
   return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('check')+(x?'Ton challenge validé':'Choisis ton challenge validé')+' <em>son certificat se dessine tout seul</em>'
@@ -90547,7 +90576,8 @@ async function cmCertJoindre(type,id){
   renderCommu();
 }
 function cmPayChoisir(id){sf.att='payout';sf.payId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('payout',id)}
-function cmChalChoisir(id){sf.att='challenge';sf.chalId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('challenge',id)}
+// Seulement un challenge de la liste (jamais un compte démo : son certificat ne se dessine pas pour la Communauté).
+function cmChalChoisir(id){if(!cmChalListe().some(function(y){return y.id===id}))return;sf.att='challenge';sf.chalId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('challenge',id)}
 function cmPayPayload(id){
   var x=cmPayListe().find(function(y){return y.id===id}); if(!x)return null;
   var memes=cmPayListe().filter(function(y){return cmFirmeCle(y.f)===cmFirmeCle(x.f)}).reverse();
@@ -90700,7 +90730,8 @@ function cmRacHTML(){
     if(j){var c=j.cpts[0], s=c?cmSeanceCompte(j.iso,c.k):sfSeanceMoi(j.iso);
       h+=ligne(c?'bougies':'courbe','Ta dernière séance · '+esc(sfJourCourt(j.iso)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):'')+(c?' · '+esc(c.nom):''),
         b('cmRacSeance(\''+j.iso+'\')','courbe','Partager'));}
-    else h+=ligne('courbe','Ta séance se partage ici','Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
+    else h+=ligne('courbe','Ta séance se partage ici',cmADemo()?'Seules les séances de tes comptes réels se partagent : tes comptes démo restent ton entraînement.'
+      :'Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
   }else if(sec==='payouts'){
     var P=cmPayListe(), p=P.find(function(x){return !x.deja})||P[0], C=cmChalListe(), c=C.find(function(x){return !x.deja});
     if(p)h+=ligne('payout','Ton payout du '+esc(cmDateC(p.d))+(p.deja?' · déjà partagé':''),'<span data-montant="payout"><b class="pos">'+cmUsd(p.v)+'</b></span> · '+esc(p.f||'')+(p.cert?' · <em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':' · <em class="cm-cert">Sans certificat</em>'),
@@ -96645,7 +96676,8 @@ function empDonnees(){
   // Les terres, la chronique et les payouts du registre rattachés à leur compte (un payout noté sous le nom du
   // challenge revient au financé qui en est né) : mapxDonnees, la lecture de la carte d'autrefois.
   var M=null;try{M=typeof mapxDonnees==='function'?mapxDonnees():null}catch(_){M=null}
-  var C=Object.keys(A).map(function(n){
+  // Jamais un compte démo (outils/demo/) : l'Empire ne bâtit que le réel (mapxDonnees et mdFaits les écartent aussi).
+  var C=Object.keys(A).filter(function(n){return !estDemo(A[n])}).map(function(n){
     var a=A[n]||{}, ph=a.phase==='funded'?'funded':'challenge', E=null;
     try{if(typeof cptEtat==='function')E=cptEtat(n,data,ph)}catch(_){E=null}
     if(!E){
@@ -108657,10 +108689,17 @@ function sweR(v){return swNum(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).r
 function swePosNom(x){return x.nom+' '+(x.sens==='short'?'short':'long')}
 
 /* ══════════ 1. Les Travaux du swing ══════════ */
-// Les positions vivantes un jour donné (ouvertes ce jour-là ou avant, pas encore clôturées la veille).
+// Une position du réel : hors compte Minotor, ou sur au moins un compte réel. Une position des seuls comptes démo n'entre
+// jamais dans l'Empire ni dans ses Travaux (outils/demo/) ; comme swgFermees, un compte qui n'existe plus ne compte pas.
+function swePosReelle(p,A){
+  A=A||((typeof getUserData==='function'?getUserData():null)||{}).accounts||{};
+  var ex=(Array.isArray(p&&p.comptes)?p.comptes:[]).filter(function(k){return !!A[k]});
+  return !ex.length||ex.some(function(k){return !estDemo(A[k])});
+}
+// Les positions vivantes un jour donné (ouvertes ce jour-là ou avant, pas encore clôturées la veille), du réel.
 function sweVivantes(j){
   return swS().positions.filter(function(p){
-    if(!p)return false;var de=String(p.date||'').slice(0,10);if(!de||de>j)return false;
+    if(!p||!swePosReelle(p))return false;var de=String(p.date||'').slice(0,10);if(!de||de>j)return false;
     return !p.ferme||String(p.ferme.date||'').slice(0,10)>=j;
   });
 }
@@ -108668,7 +108707,7 @@ var SWE_MIS=[
   {id:'sw-stop',p:'jour',si:true,ico:'bouclier',nom:'Un stop sur chaque position',quoi:'Chaque position ouverte aujourd’hui a son stop dans la plateforme.',xp:40,or:15,aller:'sw-pos',
     lire:function(C){var L=sweVivantes(C.j);if(!L.length)return {sans:true};var n=L.filter(function(p){return swNum(+p.stop)}).length;return {ok:n===L.length,prog:[n,L.length]}}},
   {id:'sw-these',p:'jour',si:true,ico:'note',nom:'Une thèse pour chaque entrée',quoi:'La thèse et l’invalidation écrites pour chaque position ouverte aujourd’hui.',xp:30,or:10,aller:'sw-pos',
-    lire:function(C){var L=swS().positions.filter(function(p){return p&&String(p.date||'').slice(0,10)===C.j});if(!L.length)return {sans:true};
+    lire:function(C){var L=swS().positions.filter(function(p){return p&&String(p.date||'').slice(0,10)===C.j&&swePosReelle(p)});if(!L.length)return {sans:true};
       var n=L.filter(function(p){return String(p.these||'').trim()&&String(p.invalid||'').trim()}).length;return {ok:n===L.length,prog:[n,L.length]}}},
   {id:'sw-plan',p:'semaine',ico:'cible',nom:'Pose ton plan de la semaine',quoi:'Ta forme, le feu et la taille de la semaine, posés avant ta première position.',xp:80,or:30,aller:'sw-plan',
     lire:function(C){var P=swS().plans[swCleSem(C.j)];return {ok:!!(P&&P.posee)}}},
@@ -108728,10 +108767,12 @@ function sweDonnees(D){
   E.payes=E.C.filter(function(c){return c.paye});
   E.fin=E.C.filter(function(c){return c.ph==='funded'});
   E.M=sweMapx(d,sw,f);
-  E.pos=typeof swgFermees==='function'?swgFermees(d):[];
+  // Le réel seulement (outils/demo/) : une position copiée sur un compte démo n'apporte que sa part réelle.
+  E.pos=typeof swgFermees==='function'?swgFermees(d,{monde:'reel'}):[];
   E.bilan=typeof swgBilan==='function'?swgBilan(E.pos):null;
   E.age=sweAge(E.pos);
-  E.vide=!E.C.length&&!pays.length&&!deps.length&&!E.pos.length&&!swOuvertes(d).length;
+  var A=d.accounts||{};
+  E.vide=!E.C.length&&!pays.length&&!deps.length&&!E.pos.length&&!swOuvertes(d).filter(function(p){return swePosReelle(p,A)}).length;
   return E;
 }
 
@@ -110030,9 +110071,11 @@ function swmDeja(id){return (socProfil().partages||[]).indexOf('pos:'+id)>=0}
 
 /* ══════════ 2. Les positions : ma liste, ce que la publication emporte, ce qu'on en relit ══════════ */
 // Mes positions clôturées des 90 derniers jours, de la plus récente (swgFermees : le net de ses comptes, son R, sa tenue).
+// Seulement le réel (outils/demo/) : une position des seuls comptes démo ne se propose jamais ; une position copiée sur un
+// compte réel et un compte démo n'emporte que sa part réelle (ses comptes réels, leur net).
 function swmListe(d){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};
-  try{return swgFermees(d,{de:swPlus(swAuj(),-90)})}catch(e){console.error('swing, communauté :',e);return []}
+  try{return swgFermees(d,{de:swPlus(swAuj(),-90),monde:'reel'})}catch(e){console.error('swing, communauté :',e);return []}
 }
 // La position jointe : celle demandée, sinon la plus récente pas encore partagée, sinon la plus récente.
 function swmPoser(id){
@@ -110318,7 +110361,8 @@ function swmPerTouche(e,pid){
 /* ══════════ 6. Le compositeur, en Swing : « Position » ══════════ */
 function swmPickHTML(){
   var L=swmListe();
-  if(!L.length)return '<div class="cm-pk"><div class="cm-pk-vide swm-pk-vide">'+cmI('calques')+'<span>Aucune position clôturée sur les 90 derniers jours : clôture une position dans ton cockpit, elle se partage ici avec son graphique daily.</span>'
+  if(!L.length)return '<div class="cm-pk"><div class="cm-pk-vide swm-pk-vide">'+cmI('calques')+'<span>'+(cmADemo()?'Aucune position clôturée de tes comptes réels sur les 90 derniers jours : seules elles se partagent, tes comptes démo restent ton entraînement.'
+    :'Aucune position clôturée sur les 90 derniers jours : clôture une position dans ton cockpit, elle se partage ici avec son graphique daily.')+'</span>'
     +'<button type="button" class="cm-btn mini" onclick="swAller(\'pos\')">'+cmI('calques')+'Mes positions</button></div></div>';
   var x=swmPoser(sf.spId), vus=SWM.pkTout?L:L.slice(0,4);
   if(x){x=L.filter(function(y){return y.id===x.id})[0]||x;if(!vus.some(function(y){return y.id===x.id}))vus=vus.concat([x])}
@@ -110396,7 +110440,8 @@ function swmRacHTML(){
   var ligne=function(ic,titre,sous,boutons){return '<div class="cm-rac-l"><span class="cm-rac-i">'+cmI(ic)+'</span><div class="cm-rac-t"><b>'+titre+'</b><span>'+sous+'</span></div><div class="cm-rac-b">'+boutons+'</div></div>'};
   var L=swmListe(), x=L.filter(function(y){return !swmDeja(y.id)})[0]||L[0];
   var h;
-  if(!x)h=ligne('calques','Ta position se partage ici','Clôture une position dans ton cockpit : son graphique daily sera prêt en un clic.',b("swAller('pos')",'calques','Mes positions'));
+  if(!x)h=ligne('calques','Ta position se partage ici',cmADemo()?'Seules tes positions des comptes réels se partagent : tes comptes démo restent ton entraînement.'
+    :'Clôture une position dans ton cockpit : son graphique daily sera prêt en un clic.',b("swAller('pos')",'calques','Mes positions'));
   else{
     var der=x===L[0], ten=swmTenue({n:x.nuits,we:x.we});
     h=ligne('calques',(der?'Ta dernière position clôturée':'Ta position du '+esc(swDateC(x.iso)))+' · '+esc(x.nom)+' '+(x.sens==='short'?'short':'long')+(swmDeja(x.id)?' · déjà partagée':''),
@@ -110409,7 +110454,7 @@ function swmRacPosition(id){cmDetacher(true);sf.att='position';swmPoser(id);sf.d
 /* Ta semaine, en Swing : les positions clôturées de lundi à dimanche, une barre par jour (verte ou rouge, plus haute quand
    la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes respects ; « Partager ma position ». */
 function swmSemaineHTML(){
-  var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6)}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
+  var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6),monde:'reel'}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
   var jours=[];for(var k=0;k<7;k++){var iso=swPlus(lun,k),j=J[iso];jours.push({l:'LMMJVSD'[k],iso:iso,v:j?j.net:0,n:j?j.n:0,auj:iso===auj,fut:iso>auj})}
   var mx=Math.max.apply(null,jours.map(function(x){return Math.abs(x.v)}).concat([1]));
   var respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
@@ -112229,7 +112274,72 @@ function dmoPasserReel(name){
    Ce qui reste réel : la comptabilité, le coffre et ses certificats, le bilan, Cycles et Réinvestir, la bande défilante, Mon profil, l'admin. */
 
 /* ═══ Les comptes démo — dm-social ═══
-   Ce qui reste réel, côté Communauté et Empire : la Communauté (aucun moyen de partager une séance démo, ni rien d'autre), l'Empire et le monde. */
+   Ce qui reste réel, côté Communauté et Empire : la Communauté (aucun moyen de partager une séance démo, ni rien d'autre), l'Empire et le monde.
+   Choix de l'utilisateur (18 octobre 2026) : « il ne faut pas donner le moyen de partager ses séances ni rien ». Les filtres sont à la
+   source, dans chaque fonction qui lit les comptes pour la Communauté ou l'Empire :
+   - index.html : socJours, socStats, socTradesPartages (Comparer, la story, partage/{uid}), sfTradesMoi, sfJoursMoi (« Ta séance »,
+     « Ta semaine », le compositeur), spFirmesMoi, spDepuisMoi (le profil), svTrades (« Trader vérifié », Côte à côte), mapxDonnees
+     (les édifices, les terres, la chronique : la page de l'Empire, l'ancien monde 3D, le monde), wowSerieVerte et
+     wowVerifierSuccesGlobaux (les succès, monuments de l'Empire) ;
+   - outils/communaute/publier.js : socJours, socStats (le profil publié), cmGJours, cmGListe (la séance et son graphique), cmChalListe et
+     cmChalChoisir (« Challenge validé ») ;
+   - outils/swing/sw-commu.js : swmListe et « Ta semaine » (swgFermees du réel : une position des seuls comptes démo ne se propose
+     jamais, une position copiée sur un compte réel et un compte démo n'emporte que sa part réelle) ;
+   - outils/empire/empire.js : empDonnees ; outils/swing/sw-empire.js : sweDonnees et les Travaux du swing (swePosReelle) ;
+   - outils/monde/ : mdFaits (personnages, montures, niveau), mdmContexte (les Travaux).
+   Ici, les portes venues d'ailleurs vers la Communauté :
+   - le rapport de la semaine des Statistiques (rapPartager, « Partager dans la Communauté ») : en vue « Démo », il ne part pas (une
+     fenêtre le dit) ; en vue « Réel », il se calcule sur les seuls comptes réels ;
+   - « Publier dans la communauté » d'un certificat (vcCommunaute) : jamais celui d'un challenge démo.
+   Préfixe dms. Test : outils/tests/demosocial.mjs. */
+
+// Les données du trader sans ses comptes démo : une vue (les autres champs sont les mêmes objets), seulement pour lire.
+function dmsReel(d){
+  d=d||{};var A=d.accounts||{}, R={};
+  Object.keys(A).forEach(function(k){if(!estDemo(A[k]))R[k]=A[k]});
+  return Object.assign({},d,{accounts:R});
+}
+// f, le temps de sa partie synchrone, avec getUserData qui rend la vue réelle : f ne fait que lire pendant ce temps, et
+// getUserData revient à la vraie donnée dès son premier await. Comme sweMapx d'outils/swing/sw-empire.js.
+function dmsAvecReel(f,ctx,args){
+  var o=window.getUserData, d=typeof o==='function'?o():null;
+  if(!d)return f.apply(ctx,args);
+  var vue=dmsReel(d);
+  window.getUserData=function(){return vue};
+  try{return f.apply(ctx,args)}finally{window.getUserData=o}
+}
+// La page des Statistiques montre-t-elle tes comptes démo ? (le sélecteur « Réel · Démo » d'outils/demo/demo.js)
+function dmsStatsDemo(){
+  try{return typeof jdADemo==='function'&&jdADemo()&&typeof jdMondeVue==='function'&&jdMondeVue('stats')==='demo'}catch(_){return false}
+}
+
+(function(){
+  // Le rapport de la semaine (Statistiques → le Fil).
+  if(typeof rapPartager==='function'){
+    var oR=rapPartager;
+    window.rapPartager=function(){
+      if(dmsStatsDemo()){
+        if(typeof jdAlerte==='function')jdAlerte({titre:'Ta semaine démo reste à toi',type:'info',
+          texte:'La Communauté ne voit que tes comptes réels : une semaine de comptes démo ne se partage pas. Passe les Statistiques en « Réel » pour partager ta vraie semaine.'});
+        return Promise.resolve();
+      }
+      return dmsAvecReel(oR,this,arguments);
+    };
+  }
+  // Le certificat d'un challenge validé, vers le compositeur du Fil.
+  if(typeof vcCommunaute==='function'){
+    var oV=vcCommunaute;
+    window.vcCommunaute=function(){
+      var C=(typeof VC==='object'&&VC&&VC.C)||{};
+      if(C.type==='chal'&&typeof jdDemoK==='function'&&jdDemoK(C.id)){
+        if(typeof jdAlerte==='function')jdAlerte({titre:'Un challenge démo ne se partage pas',type:'info',
+          texte:'La Communauté ne voit que tes comptes réels : ton challenge démo reste ton entraînement.'});
+        return Promise.resolve();
+      }
+      return oV.apply(this,arguments);
+    };
+  }
+})();
 
 /* ═══ Les comptes démo — dm-stats ═══
    Les Statistiques : le sélecteur « Réel · Démo » (mode Scalping et mode Swing). */

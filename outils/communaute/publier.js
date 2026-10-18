@@ -160,7 +160,8 @@ function cmCertifies(d){
 }
 /* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre) et P&L par date, sur 400 jours. */
 /* o.sansSwing : sans les séances swing (les positions clôturées d'un compte) — « Ta semaine » et le compositeur du scalping ;
-   le profil public, lui, garde toutes les journées. */
+   le profil public, lui, garde toutes les journées. Un compte démo n'y entre jamais (outils/demo/ : rien d'un compte démo ne
+   part dans la Communauté, ni ne s'y propose). */
 function socJours(d,o){
   d=d||{};var sansSw=!!(o&&o.sansSwing);
   var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
@@ -171,13 +172,14 @@ function socJours(d,o){
   };
   ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){if(r&&C[r.id]&&Number(r.amount)>0){add(r.date,'pay',r.amount);add(r.date,'pn',1)}});
   Object.values(d.accounts||{}).forEach(function(a){
+    if(estDemo(a))return;
     ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){if(sansSw&&x&&x.sw&&typeof x.sw==='object')return;add(x.date,'pnl',x.pl)})});
   });
   return j;
 }
 function socStats(d){
   d=d||{};
-  var accs=Object.values(d.accounts||{}), C=cmCertifies(d);
+  var accs=Object.values(d.accounts||{}).filter(function(a){return a&&!estDemo(a)}), C=cmCertifies(d);
   var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0&&C[r.id]});
   var chal=accs.filter(function(a){return (a.phase||'challenge')==='challenge'});
   var val=chal.filter(function(a){return a.state==='passed'}).length, cra=chal.filter(function(a){return a.state==='blown'}).length;
@@ -194,9 +196,13 @@ function cmPayListe(){
     return {id:r.id,f:r.propfirm||'',c:cmCompteNom(d,r.account),v:Number(r.amount)||0,d:String(r.date||'').slice(0,10),cert:!!C[r.id],deja:pt.indexOf('pay:'+r.id)>=0};
   }).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
 }
+// Un membre qui a des comptes démo : les états vides du compositeur le disent (seuls ses comptes réels se partagent). Sans compte
+// démo, les mêmes mots qu'avant.
+function cmADemo(){return typeof jdADemo==='function'&&jdADemo()}
+// Les challenges validés : jamais un compte démo (vcChallenges les écarte déjà ; on s'en assure ici, la Communauté y tient).
 function cmChalListe(){
   var d=getUserData()||{}, pt=socProfil().partages||[];
-  return (typeof vcChallenges==='function'?vcChallenges(d):[]).map(function(c){
+  return (typeof vcChallenges==='function'?vcChallenges(d):[]).filter(function(c){return !estDemo(c.a||(d.accounts||{})[c.id])}).map(function(c){
     return {id:c.id,f:c.f,c:c.nom,d:c.date,t:c.taille,se:c.nSe,v:Math.round((Number(c.pl)||0)*100)/100,deja:pt.indexOf('chal:'+c.id)>=0};
   });
 }
@@ -531,11 +537,13 @@ function cmLbAller(s){var L=CM.lb;if(!L)return;var k=Math.max(0,Math.min(L.n-1,L
 /* ═══ LE GRAPHIQUE RELIÉ AU COMPTE ═══
    Une séance d'un compte : ses trades (heure, sens, prix, net) et son contrat ; à l'affichage, les vraies bougies
    du contrat continu (api/bougies, comme le graphique de la séance) et les trades posés dessus. Petit dans le fil,
-   immobile (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand, où l'on zoome et change d'unité. */
+   immobile (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand, où l'on zoome et change d'unité.
+   Jamais la séance d'un compte démo : elle ne se propose ni ne part (outils/demo/). */
 function cmGJours(){
   var d=getUserData()||{}, J={}, lim=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
   Object.keys(d.accounts||{}).forEach(function(k){
     var a=d.accounts[k];
+    if(estDemo(a))return;
     ['challenge','funded'].forEach(function(ph){
       var pd=a&&a[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
       pd.tv.trades.forEach(function(t){
@@ -549,7 +557,7 @@ function cmGJours(){
 }
 /* Les trades d'un compte, un jour (la phase qui les a : un compte n'a qu'une phase par date) et leur barème. */
 function cmGListe(iso,k){
-  var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a)return null;
+  var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a||estDemo(a))return null;
   var r=null;
   ['challenge','funded'].forEach(function(x){
     var pd=a[x]; if(r||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
@@ -881,7 +889,8 @@ function cmSeanceCompo(){
 }
 function cmSeancePickHTML(){
   var J=cmSeanceJours();
-  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.</p></div>';
+  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+(cmADemo()?'Aucune séance de tes comptes réels sur les 45 derniers jours : seules elles se partagent, tes comptes démo restent ton entraînement.'
+    :'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.')+'</p></div>';
   var j=cmSeancePoser(sf.iso), C=cmSeanceCompo();
   return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ta séance <em>'+(j.cpts.length?'son graphique relié à ton compte : les vraies bougies et tes trades':'saisie sans relevé : son résultat, sans graphique')+'</em></div>'
     +'<div class="cm-jours" role="group" aria-label="La séance">'+J.slice(0,8).map(function(x){var on=x.iso===j.iso;
@@ -917,7 +926,8 @@ function cmPayPickHTML(){
 }
 function cmChalPickHTML(){
   var L=cmChalListe(), sel=sf.chalId;
-  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('check')+'Aucun challenge validé pour l’instant : le premier apparaîtra ici, prêt à partager.</p></div>';
+  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('check')+(cmADemo()?'Aucun challenge réel validé pour l’instant : un challenge validé en démo ne se partage pas.'
+    :'Aucun challenge validé pour l’instant : le premier apparaîtra ici, prêt à partager.')+'</p></div>';
   var x=L.find(function(y){return y.id===sel});
   var vus=x&&!CM.pkOuvert?[x]:CM.pkTout?L:L.slice(0,6);
   return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('check')+(x?'Ton challenge validé':'Choisis ton challenge validé')+' <em>son certificat se dessine tout seul</em>'
@@ -951,7 +961,8 @@ async function cmCertJoindre(type,id){
   renderCommu();
 }
 function cmPayChoisir(id){sf.att='payout';sf.payId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('payout',id)}
-function cmChalChoisir(id){sf.att='challenge';sf.chalId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('challenge',id)}
+// Seulement un challenge de la liste (jamais un compte démo : son certificat ne se dessine pas pour la Communauté).
+function cmChalChoisir(id){if(!cmChalListe().some(function(y){return y.id===id}))return;sf.att='challenge';sf.chalId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('challenge',id)}
 function cmPayPayload(id){
   var x=cmPayListe().find(function(y){return y.id===id}); if(!x)return null;
   var memes=cmPayListe().filter(function(y){return cmFirmeCle(y.f)===cmFirmeCle(x.f)}).reverse();
@@ -1104,7 +1115,8 @@ function cmRacHTML(){
     if(j){var c=j.cpts[0], s=c?cmSeanceCompte(j.iso,c.k):sfSeanceMoi(j.iso);
       h+=ligne(c?'bougies':'courbe','Ta dernière séance · '+esc(sfJourCourt(j.iso)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):'')+(c?' · '+esc(c.nom):''),
         b('cmRacSeance(\''+j.iso+'\')','courbe','Partager'));}
-    else h+=ligne('courbe','Ta séance se partage ici','Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
+    else h+=ligne('courbe','Ta séance se partage ici',cmADemo()?'Seules les séances de tes comptes réels se partagent : tes comptes démo restent ton entraînement.'
+      :'Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
   }else if(sec==='payouts'){
     var P=cmPayListe(), p=P.find(function(x){return !x.deja})||P[0], C=cmChalListe(), c=C.find(function(x){return !x.deja});
     if(p)h+=ligne('payout','Ton payout du '+esc(cmDateC(p.d))+(p.deja?' · déjà partagé':''),'<span data-montant="payout"><b class="pos">'+cmUsd(p.v)+'</b></span> · '+esc(p.f||'')+(p.cert?' · <em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':' · <em class="cm-cert">Sans certificat</em>'),

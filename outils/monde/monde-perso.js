@@ -8,10 +8,12 @@
    quatre à six dessins (une matière par pièce) et ses animations s'espacent quand il est loin.
    Si le modèle ne se charge pas, le bonhomme d'autrefois prend le relais.
    ══════════════════════════════════════════════════════════════════════ */
-/* Les faits du trader, lus dans ses données. */
+/* Les faits du trader, lus dans ses données — ses comptes réels seulement : un compte démo ne débloque ni personnage, ni
+   monture, ni niveau (outils/demo/). */
 function mdFaits(data){
   data=data||getUserData()||{};
-  var A=data.accounts||{}, acc=data.accounting||{}, parJour={}, seances=0, val=0, fin=0, live=0;
+  var A0=data.accounts||{}, A={}, acc=data.accounting||{}, parJour={}, seances=0, val=0, fin=0, live=0;
+  Object.keys(A0).forEach(function(n){if(!estDemo(A0[n]))A[n]=A0[n]});
   Object.keys(A).forEach(function(n){
     var a=A[n]||{}, ph=a.phase==='funded'?'funded':'challenge';
     if(ph==='challenge'&&a.state==='passed')val++;
