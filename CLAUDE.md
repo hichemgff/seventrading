@@ -1929,8 +1929,8 @@ celui de cinq jours dans les dix premières minutes de la séance, quand l'écar
 non documentée — noms courts `nomCourt` — ; `q=resultats100` 6 h : les publications des 100 sur dix séances), `api/serie.js`
 et `api/macro.js` (la bibliothèque, ci-dessous), `api/explique.js` (l'explication d'un titre par Claude, optionnelle : voir
 « Les news expliquées »). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`, puis `horloge.*` — l'horloge de ta
-position, voir « La synchro Tradovate »). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`, puis `horloge.*` et `voix.*` — l'horloge de ta
+position et ta voix au moment du trade, voir « La synchro Tradovate »). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
 `api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
 York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
 2026 et 2027 de la page du FOMC).
@@ -4059,6 +4059,38 @@ temps passé en position, posé sur tes propres durées : « En position depuis 
 - Test : `mthorloge.mjs` (1440 900, 390 844 ; l'horloge de Playwright fait passer le temps) ; de bout en bout avec la vraie
   extension dans `tvxe2e.mjs`.
 
+### Ta voix au moment du trade (`outils/trading/voix.js` + `voix.css`, préfixe `mtv`, état `MTV`)
+
+Le bonus du débrief qui s'écrit tout seul (même liste d'idées, 18 octobre 2026) : « un bouton dans le Mode Trading pour dire
+cinq secondes au moment d'un trade : au replay, ta voix est posée à l'instant exact ». Injecté après `horloge.*`.
+- **« Dire »** dans la barre du Mode Trading (`mtvBouton`, `mtBarre` enveloppé ; juste avant « Pause », le symbole du micro —
+  `MT_ICO.micro` —, l'icône seule sous 1 180 px ; enfoncé pendant l'enregistrement) : **cinq secondes** (`MTV_MS`) de ta voix.
+  **L'instant gardé est celui du clic** (`ts`, le moment du trade), même si le navigateur demande d'abord le micro. **La
+  plaque** sous la barre (`#mt-voix`, z-index 31, le verre épais d'Apple) : l'anneau qui se remplit en cinq secondes autour du
+  point d'enregistrement, le compte à rebours, le niveau de la voix en barres pleines grises, **ce que tu dis écrit en direct**
+  (la retranscription de `vocal.js`, `vxSRDemarrer`), « Posée à 15:42:10 · Apex 50K » ; « Terminer » plus tôt (capsule teintée
+  d'or), « Annuler » ; **Échap** annule (le Mode Trading reste ouvert : `mtClavier` enveloppé). Ouvrir la salle range une bulle
+  de la cloche arrivée juste avant (elle reste dans la cloche).
+- **Sur quel compte** (`mtvCible`) : ceux de ta position ouverte (la synchro, `mthPositions` de l'horloge : une position
+  copiée sur un groupe = tous ses comptes), ou de la dernière vue il y a moins de trois minutes (une voix dite juste après la
+  sortie) ; sinon ton seul compte en séance ; sinon **« Sur quel compte ? »** dans la plaque (`mtvChoix` : tes groupes linkés
+  — un choix pour tout le groupe — puis tes autres comptes en séance ; le focus sur le premier ; « Ne pas garder », Échap).
+- **Gardée** (`mtvGarder`) : le son dans la réserve du coffre-fort (`vaultPut`) ; sa fiche dans **la séance du jour** de
+  chaque compte (`d.vocaux`, la forme de `vocal.js` plus `ts` — l'instant exact, en ms —, `mt: 1` et `txt` — ce que tu as dit ;
+  la séance est créée à sa date si elle n'existe pas encore, à sa place dans l'ordre : les trades de la synchro la rempliront) ;
+  ce que tu as dit dans ses notes (« 15:42:10 · Je rentre long sur la cassure. ») ; la copie dans Firestore (`vxEnvoyer`).
+  Elle apparaît dans la liste des vocaux de la séance (le lecteur maison de `vocal.js`).
+- **Sur le graphique de la séance** (`sgMonter` enveloppé ; `sgGraphes[cle]` garde maintenant aussi `prim`, `off`, `pas`,
+  `barres` et `T`) : **un repère au micro à l'instant exact** de chaque voix du Mode Trading (`mtvPoser` / `mtvPlacer` :
+  l'abscisse calculée comme celle des trades, la bougie puis sa fraction, `mtvX` ; un bouton rond gris en haut du graphique et
+  un filet gris plein jusqu'en bas ; suivi au défilement et au zoom, `subscribeVisibleLogicalRangeChange`, et au
+  redimensionnement) ; un clic **l'écoute** (`mtvEcouter` → `vxJouer`, le repère s'allume tant qu'elle parle). **« Rejouer avec
+  ta voix »** au pied du graphique (`mtvRejouer`) : la séance se rejoue (6 s de marché toutes les 100 ms, `MTV_PAS` /
+  `MTV_TIC` : les bougies et les trades à mesure, `prim.rejeu`, le cadrage gardé), et **à l'instant d'une voix, elle s'arrête,
+  ta voix se fait entendre, puis elle reprend** ; à la fin, toute la séance revient ; un second clic la met en pause
+  (« Reprendre »). Une autre unité de temps refait le graphique et ses repères.
+- Test : `mtvoix.mjs` (1440 900, 390 844 ; micro et retranscription simulés, bougies simulées).
+
 ### À faire avant un lancement public (dans l'étude)
 
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
@@ -4293,6 +4325,7 @@ node tvxsw.mjs            # synchro Tradovate : le service worker sans état (fi
 node tvsync.mjs 1440 900  # synchro Tradovate : le côté Minotor (liaison, arrivée, doublons, garde « depuis », historique du relevé Performance, panneau de Mon profil) (et 390 844)
 node tvxe2e.mjs 1440 900  # synchro Tradovate : la VRAIE extension dans Chromium, de la page Tradovate simulée au carnet (worker arrêté, historique Performance compris ; 0.5 : la position jusqu'à l'horloge, le solde jusqu'au payout détecté)
 node tvpayout.mjs 1440 900 # le payout détecté tout seul : la première lecture, un solde qui suit les trades, les commissions, une petite sortie, une sortie de $1,500 sans trade (la cloche, sa bulle, une fois), d'un jour à l'autre, jamais un challenge ni un compte cramé ni un payout déjà enregistré, le bandeau de la fiche (le solde lu et celui des trades), « L’enregistrer » (la fenêtre remplie, le payout dans le compte, la comptabilité, le certificat), la proposition suivante, « Ce n’est pas un payout », depuis la notification, une fenêtre annulée, la synchro en pause (et 390 844)
+node mtvoix.mjs 1440 900  # ta voix au moment du trade : « Dire » dans la barre du Mode Trading, la plaque (5 s, l'anneau, la voix écrite en direct), la voix sur le compte de ta position (séance du jour créée, notes, réserve, copie), sans position « Sur quel compte ? » (un groupe linké d'un choix), Annuler, Échap, le micro refusé ; sur le graphique de la séance, le repère à l'instant exact (entre l'entrée et la sortie du trade), l'écouter, « Rejouer avec ta voix » (s'arrête à ta voix, la fait entendre, reprend, finit), la pause, une autre unité de temps, la liste des vocaux (et 390 844)
 node mthorloge.mjs 1440 900 # l'horloge de ta position (Mode Trading) : rien sans position ni hors du Mode Trading, l'îlot (en bas à gauche, ne prend pas la souris), sa phrase, la position et le compte, tes durées, l'anneau qui se remplit, le cran, l'ambre au-delà de tes gagnants puis de tes perdants, un lecteur d'écran, ×3 comptes et +1, une position d'un autre jour, à plat, l'onglet Tradovate muet, un autre format, fermer et rouvrir, des gagnants plus longs, pas assez de trades, la synchro en pause, mouvement réduit (et 390 844)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
