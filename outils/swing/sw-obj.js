@@ -24,6 +24,8 @@
      proposées et les trois suggestions d'une période vide sont tirées de l'historique swing.
    - Les cartes : la courbe jour par jour sur la date de clôture ; « par position » au lieu de « par séance » ; le détail par
      prop firm sur les comptes des positions ; les jours de bourse au lieu des séances.
+   - Les comptes démo (outils/demo/) : un objectif de la vue « Démo » (demo:true) ne mesure que les positions de ses comptes
+     démo (swgFermees(d,{monde}), swoPosDuMonde) ; les autres, celles des comptes réels et hors compte Minotor.
    Jamais un conseil d'achat ou de vente. */
 
 function swoOn(){return typeof jdMode==='function'&&jdMode()==='swing'}
@@ -85,20 +87,31 @@ function swoD(){return (typeof getUserData==='function'?getUserData():null)||{}}
 var SWO_T=null;
 function swoTic(){
   if(!SWO_T){
-    SWO_T={m:{},f:null,g:{},room:{},ev:null,j:{}};
+    SWO_T={m:{},f:{},g:{},room:{},ev:{},j:{}};
     var vider=function(){SWO_T=null};
     try{Promise.resolve().then(vider)}catch(_){setTimeout(vider,0)}
   }
   return SWO_T;
 }
-function swoBase(d){var T=swoTic();return T.f||(T.f=swgFermees(d))}
+/* Le monde d'un objectif (outils/demo/) : un objectif de la vue « Démo » (demo:true) ne mesure que les positions de ses
+   comptes démo ; les autres, celles des comptes réels (et hors compte Minotor). Une position sur un compte réel et un compte
+   démo compte la part de chacun de son côté (swgFermees). */
+function swoMonde(g){return g&&g.demo?'demo':'reel'}
+function swoBase(d,m){var T=swoTic(), k=m||'reel';return T.f[k]||(T.f[k]=swgFermees(d,{monde:k}))}
+// Une position est du monde m si l'un de ses comptes en est ; sans compte Minotor, du réel.
+function swoPosDuMonde(p,A,m){
+  if(typeof jdMondeOk!=='function')return true;
+  var ex=((p&&p.comptes)||[]).filter(function(k){return !!A[k]});
+  if(!ex.length)return m!=='demo';
+  return ex.some(function(k){return jdMondeOk(A[k],m)});
+}
 // La prop firm d'un compte, comme la lit goalMatch (firmGroupOf relit tout le catalogue à chaque appel).
 function swoGrp(A,k){var T=swoTic();if(!(k in T.g)){var a=A[k];T.g[k]=a?firmGroupOf(a.propFirm):''}return T.g[k]}
 // Les positions clôturées dans la portée d'un objectif (sa prop firm, sa taille) : les parts de ses comptes qui en sont ;
 // une position hors compte seulement sans portée.
 function swoFermees(g,d){
   var A=d.accounts||{}, f=g.firm, z=Number(g.size)||0;
-  return swoBase(d).map(function(x){
+  return swoBase(d,swoMonde(g)).map(function(x){
     if(x.hors)return f||z?null:{x:x,iso:x.iso,net:x.net,R:x.R};
     if(!f&&!z)return {x:x,iso:x.iso,net:x.net,R:x.R};
     var P=x.parC.filter(function(c){var a=A[c.k];return a&&(!f||swoGrp(A,c.k)===f)&&(!z||Number(a.size||0)===z)});
@@ -132,10 +145,12 @@ function swoRoom0(a,iso){
     var D=ddEtat(c,ph);return D&&isFinite(D.room)?D.room:null;
   }catch(_){return null}
 }
-// Le risque au stop de départ d'une position, en part du drawdown restant de son compte le plus exposé (sans stop : 100 %).
-function swoRisquePct(p,A,de){
+// Le risque au stop de départ d'une position, en part du drawdown restant de son compte le plus exposé (sans stop : 100 %) ;
+// m : les comptes de ce monde seulement.
+function swoRisquePct(p,A,de,m){
   var best=null, I=swInst(p), s0=swNum(+p.stop0)?+p.stop0:(swNum(+p.stop)?+p.stop:null);
   (p.comptes||[]).forEach(function(k){
+    if(m&&A[k]&&typeof jdMondeOk==='function'&&!jdMondeOk(A[k],m))return;
     var room=swoRoom(A[k],de,k);if(!(room>0))return;
     var r=s0==null?room:Math.max(0,(+p.entree-s0)*swDir(p)*I.pv*(+p.qty||1));
     var q=r/room*100;if(best==null||q>best)best=q;
@@ -152,7 +167,7 @@ function swoMaxSerie(days,B,S){var cur=0;days.forEach(function(k){var v=B[k]!=nu
 /* La mesure d'un objectif du swing : {serie (jour de bourse → valeur, pour la courbe), val, n (positions mesurées), g
    (gagnantes, ou avec un stop), x (le détail)}. Les jours d'un week-end reviennent sur le vendredi (goalBucket). */
 function swoMesure(g){
-  var T=swoTic(), cle=[g.source,g.period,g.periodKey,g.firm||'',Number(g.size)||0].join('|');
+  var T=swoTic(), cle=[g.source,g.period,g.periodKey,g.firm||'',Number(g.size)||0,swoMonde(g)].join('|');
   return T.m[cle]||(T.m[cle]=swoMesure0(g));
 }
 function swoMesure0(g){
@@ -161,7 +176,9 @@ function swoMesure0(g){
   var M={serie:S,val:0,n:0,g:0,nR:0,x:{}};
   if(!s||!days.length)return M;
   var at=function(iso){return goalBucket(g,days,String(iso||'').slice(0,10))};
-  var src=g.source, P=swS(d).positions;
+  // Les positions du monde de l'objectif (outils/demo/) ; ouvertes : celles du monde aussi.
+  var mo=swoMonde(g), src=g.source, P=swS(d).positions.filter(function(p){return p&&swoPosDuMonde(p,A,mo)});
+  var nOuv=swOuvertes(d).filter(function(p){return swoPosDuMonde(p,A,mo)}).length;
   if(src==='sw-gain'||src==='sw-r'||src==='sw-nb'){
     swoFermees(g,d).forEach(function(y){var b=at(y.iso);if(!b)return;M.n++;if(y.net>0)M.g++;
       if(src==='sw-gain')S[b]+=y.net;else if(src==='sw-r'){if(swNum(y.R)){S[b]+=y.R;M.nR++}}else S[b]+=1});
@@ -184,7 +201,7 @@ function swoMesure0(g){
   }else if(src==='sw-risque'){
     var B={},pire=null;
     P.forEach(function(p){if(!p)return;var de=String(p.date||'').slice(0,10);var b=at(de);if(!b)return;
-      var q=swoRisquePct(p,A,de);if(q==null)return;M.n++;
+      var q=swoRisquePct(p,A,de,mo);if(q==null)return;M.n++;
       if(B[b]==null||q>B[b])B[b]=q;if(!pire||q>pire.q)pire={q:q,p:p,de:de}});
     M.val=swoMaxSerie(days,B,S);M.x.pire=pire;
   }else if(src==='sw-we'){
@@ -196,10 +213,10 @@ function swoMesure0(g){
         if(x<=de)continue;if(a?x>=a:x>auj)break;if(swWd(x)!==6)continue;
         var b=at(x);if(!b)continue;S[b]+=1;M.n++;sam[x]=1;
       }});
-    M.x.we=Object.keys(sam).length;M.x.weT=W;M.x.now=swOuvertes(d).length;
+    M.x.we=Object.keys(sam).length;M.x.weT=W;M.x.now=nOuv;
   }else if(src==='sw-simul'){
-    var Tc=swoTic(), ev=Tc.ev;
-    if(!ev){ev=Tc.ev=[];P.forEach(function(p){if(!p)return;var t0=swOuvMs(p);if(t0==null)return;var t1=p.ferme&&/^\d{4}-\d{2}-\d{2}/.test(String(p.ferme.date||''))?swoFermeMs(p):Infinity;if(t1<t0)t1=t0;ev.push([t0,t1])})}
+    var Tc=swoTic(), ev=Tc.ev[mo];
+    if(!ev){ev=Tc.ev[mo]=[];P.forEach(function(p){if(!p)return;var t0=swOuvMs(p);if(t0==null)return;var t1=p.ferme&&/^\d{4}-\d{2}-\d{2}/.test(String(p.ferme.date||''))?swoFermeMs(p):Infinity;if(t1<t0)t1=t0;ev.push([t0,t1])})}
     var bornes=function(j){return Tc.j[j]||(Tc.j[j]=swTzMs(j,0,'Europe/Paris'))};
     var B2={},pic=null, fin=R.to<auj?R.to:auj;
     for(var jj=R.from;jj<=fin;jj=swPlus(jj,1)){
@@ -211,7 +228,7 @@ function swoMesure0(g){
       var b=at(jj);if(!b||!m)continue;M.n=Math.max(M.n,1);
       if(B2[b]==null||m>B2[b])B2[b]=m;if(!pic||m>pic.m)pic={m:m,j:jj};
     }
-    M.val=swoMaxSerie(days,B2,S);M.x.pic=pic;M.x.now=swOuvertes(d).length;
+    M.val=swoMaxSerie(days,B2,S);M.x.pic=pic;M.x.now=nOuv;
   }
   // Une somme : au centime (un R garde sa précision : « 2,6 R » ici comme dans le calendrier, pas 2,55 arrondi à 2,5).
   if(s.sw==='flow'){var t=0,q=s.unit==='R'?1e6:100;Object.keys(S).forEach(function(k){S[k]=Math.round(S[k]*q)/q;t+=S[k]});M.val=Math.round(t*q)/q}
@@ -323,12 +340,14 @@ function swoPropose(source,per,dir){
 }
 // Trois objectifs suggérés pour une période vide, d'après ce que le trader fait en swing.
 function swoSuggestions(per){
-  var d=swoD(), F=swoBase(d), P=swS(d).positions.filter(Boolean), l=[];
+  // Le monde affiché de la page (outils/demo/) : en vue « Démo », d'après les positions des comptes démo.
+  var mo=typeof objMonde==='function'?objMonde():'reel', d=swoD(), A=d.accounts||{}, F=swoBase(d,mo), l=[];
+  var P=swS(d).positions.filter(function(p){return p&&swoPosDuMonde(p,A,mo)});
   var add=function(x){if(!l.some(function(y){return y[0]===x[0]}))l.push(x)};
   if(F.length)add(['sw-gain','up']);
   if(P.length)add(['sw-stop','up']);
   add(['sw-plan','up']);
-  if(F.some(function(x){return x.we>0})||swOuvertes(d).length)add(['sw-we','down']);
+  if(F.some(function(x){return x.we>0})||P.some(function(p){return !p.ferme}))add(['sw-we','down']);
   [['sw-gain','up'],['sw-reussite','up'],['sw-r','up']].forEach(add);
   return l.slice(0,3).map(function(x){
     var b=objBiblioDe(x[0],x[1]), Pp=swoPropose(x[0],per,x[1]);
@@ -342,10 +361,11 @@ function swoJours(h){
     .replace(/ par séance/g,' par jour')
     .replace(/(\d+) séances/g,'$1 jours').replace(/(\d+) séance\b/g,'$1 jour');
 }
-// Le badge de la pastille du menu : les objectifs de la semaine et du mois en cours, du mode affiché.
+// Le badge de la pastille du menu : les objectifs de la semaine et du mois en cours, du mode affiché ; les objectifs réels
+// seulement (un objectif démo reste dans la vue « Démo » de la page, outils/demo/).
 function swoBadge(){
   var nb=document.getElementById('nav-goals');if(!nb||typeof goalDone!=='function'||typeof mondayOf!=='function')return;
-  var d=swoD(), L=(d.goals||[]).filter(function(g){return g&&swoDuMode(g)&&g.periodKey===(g.period==='week'?mondayOf(parisNow()):todayISO().slice(0,7))});
+  var d=swoD(), L=(d.goals||[]).filter(function(g){return g&&!g.demo&&swoDuMode(g)&&g.periodKey===(g.period==='week'?mondayOf(parisNow()):todayISO().slice(0,7))});
   nb.textContent=L.length?L.filter(goalDone).length+'/'+L.length:'—';
 }
 // La courbe d'une part, d'un R ou d'un plus haut : la bulle du viseur dit la valeur du jour dans son unité.

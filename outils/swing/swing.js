@@ -29,6 +29,11 @@
    8. Où swinguer (#sw-regles) : tes comptes et l'heure à laquelle leur firme demande d'être à plat (le comparateur) ; une
       position gardée la nuit sur un tel compte est signalée ; « Ce compte l'autorise » le dit pour un compte.
    9. Ton journal swing (#sw-jr) : les positions clôturées sur une frise du temps (entrée → sortie) et leurs chiffres.
+   Les comptes démo (outils/demo/) : pour un membre qui en a, le sélecteur « Réel · Démo » du pupitre, sous le titre (la page
+   « accueil », comme le tableau de bord du Scalping) ; le cockpit lit alors les positions du monde affiché (swMonde,
+   swPosM, swNbM) : la semaine, le plan et ses voyants, les positions, le stress test, les 30 jours, les week-ends, « Où
+   swinguer » (un compte démo libre sous « Compte libre », sans règle de firme), le journal et le réalisé. Sans compte démo,
+   rien ne change.
    Données : api/serie (1A daily, 5A weekly, 10A monthly), api/marche (cotes, direct, resultats), api/agenda, api/taux (Fed) ;
    MACRO_CAL et les dates de la Fed en secours. Une source muette ne casse jamais un bloc. Jamais un conseil d'achat ou de
    vente : des faits, des lectures du passé et la gestion du risque. */
@@ -236,6 +241,23 @@ function swOuvMs(p){
   var iso=String(p&&p.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return null;
   var m=/^(\d{1,2}):(\d{2})/.exec(String(p.heure||''));return swTzMs(iso,m?(+m[1])*60+(+m[2]):9*60,'Europe/Paris');
 }
+/* Le monde du cockpit (outils/demo/) : le sélecteur « Réel · Démo » du pupitre — la page « accueil », le même choix que le
+   tableau de bord du Scalping. En Réel, les positions qui ont au moins un compte réel (ou aucun compte Minotor) ; en Démo,
+   celles qui ont au moins un compte démo ; leur latent, leur risque et leur résultat ne comptent que les comptes de ce monde
+   (un compte retiré compte dans le réel). Sans compte démo, swMonde() = null : rien ne change, toutes les positions et tous
+   les comptes. Les autres modules (la fiche d'un compte, le Mode Trading, la barre du haut) appellent ces fonctions sans
+   monde : comme avant. */
+function swMonde(){return typeof jdADemo==='function'&&typeof jdMondeVue==='function'&&jdADemo()?jdMondeVue('accueil'):null}
+function swCptM(k,m,A){if(!m)return true;var a=A&&A[k];return a?jdMondeOk(a,m):m==='reel'}
+// La part d'une position dans le monde m : le nombre de ses comptes de ce monde (sans monde : tous, swNbC).
+function swNbM(p,m,A){
+  if(!m)return swNbC(p);
+  A=A||((getUserData()||{}).accounts||{});
+  var L=(p&&p.comptes)||[];
+  if(!L.length)return m==='reel'?1:0;
+  return L.filter(function(k){return swCptM(k,m,A)}).length;
+}
+function swPosM(P,m){if(!m)return P;var A=(getUserData()||{}).accounts||{};return P.filter(function(p){return swNbM(p,m,A)>0})}
 
 /* ══════════ 5. Les sources ══════════ */
 function swGet(u){
@@ -526,7 +548,7 @@ function swRegle(p,now){
 /* ══════════ 9. Le stress test ══════════ */
 /* m : le mouvement en % du cours ; mode 'gap' (le stop est sauté : la sortie au prix d'ouverture) ou 'continu' (le stop
    tient ; la dernière cible est prise). Chaque actif bouge du même pourcentage, dans le même sens. */
-function swScenario(P,m,mode){
+function swScenario(P,m,mode,mo){
   return P.map(function(p){
     var c=swCours(p);if(!c||!swNum(+p.entree))return {p:p,ok:false};
     var d=swDir(p),x=c.p*(1+m/100),sortie=x,motif='',st=swNum(+p.stop)?+p.stop:null;
@@ -534,16 +556,16 @@ function swScenario(P,m,mode){
     if(st!=null&&(d>0?x<=st:x>=st)){if(mode==='continu')sortie=st;motif=mode==='continu'?'stop':'saute'}
     else if(cib.length){var der=d>0?Math.max.apply(null,cib):Math.min.apply(null,cib);if(d>0?x>=der:x<=der){if(mode==='continu')sortie=der;motif='cible'}}
     var pl1=swPL1(p,sortie),now1=swPL1(p,c.p);
-    return {p:p,ok:true,x:x,sortie:sortie,motif:motif,pl1:pl1,pl:pl1*swNbC(p),d1:pl1-now1,glisse:motif==='saute'?Math.abs(st-x):0};
+    return {p:p,ok:true,x:x,sortie:sortie,motif:motif,pl1:pl1,pl:pl1*swNbM(p,mo),d1:pl1-now1,glisse:motif==='saute'?Math.abs(st-x):0};
   });
 }
 /* Chaque compte sous le scénario : son drawdown restant (ddEtat, sur ce qui est réalisé) plus ce que ses positions font, et
    la perte max du jour (dailyLoss) face à ce que le scénario coûte d'ici là. Sans compte Minotor : « Hors compte ». */
-function swComptesSous(R){
+function swComptesSous(R,mo){
   var d=getUserData()||{},A=d.accounts||{},C={};
   R.forEach(function(r){
     if(!r.ok)return;
-    var ks=(r.p.comptes||[]).filter(function(k){return A[k]});if(!ks.length)ks=['_hors'];
+    var ex=(r.p.comptes||[]).filter(function(k){return A[k]}),ks=ex.filter(function(k){return swCptM(k,mo,A)});if(!ex.length)ks=['_hors'];
     ks.forEach(function(k){var c=C[k]||(C[k]={k:k,pl:0,d1:0,latent:0,n:0});c.pl+=r.pl1*(k==='_hors'?swNbC(r.p):1);c.d1+=r.d1*(k==='_hors'?swNbC(r.p):1);c.n++});
   });
   return Object.keys(C).map(function(k){
@@ -587,10 +609,11 @@ var SW_FORME=[
 var SW_FEUX={vert:{l:'Feu vert',t:'Taille normale',c:'vert'},ambre:{l:'Prudence',t:'Demi-taille',c:'ambre'},rouge:{l:'Stop',t:'Aucune nouvelle position',c:'rouge'}};
 /* Les voyants : {id, nom, sf, niv (0 contre toi, 1 à surveiller, 2 pour toi, null une indication), mot, det, tip}.
    Lus sur le marché de référence et les cinq prochaines séances. */
-function swLectures(now){
+function swLectures(now,mo){
   now=now||Date.now();
   var d=getUserData()||{},mk=swMarche(),M=SW_MK[mk],J=swDaily(swD('j',mk),M.trim),W=swHebdo(swD('w',mk),M.trim),c=swCotes(),L=[];
-  var P=swOuvertes(d);
+  // mo : le monde du cockpit (outils/demo/) ; sans lui, toutes les positions (la feuille d'une position, le Mode Trading).
+  var P=swPosM(swOuvertes(d),mo);
   // 1. La volatilité : l'indice de volatilité du marché et l'ATR face à sa moyenne.
   var vx=M.vx&&c[M.vx]&&swNum(c[M.vx].p)?c[M.vx].p:null,ra=J&&J.atr&&J.atr50?J.atr/J.atr50:null;
   if(vx!=null||ra!=null){
@@ -628,7 +651,7 @@ function swLectures(now){
   }
   // 4. Tes comptes : le risque au stop face au drawdown restant de chaque compte.
   var R=swScenario(P,0,'gap'),Cp={},Ad=d.accounts||{};
-  P.forEach(function(p){(p.comptes||[]).forEach(function(k){if(!Ad[k])return;var c=Cp[k]||(Cp[k]={k:k,r:0,sans:false});var r=swRisque1(p);if(r==null)c.sans=true;else c.r+=Math.max(0,r)})});
+  P.forEach(function(p){(p.comptes||[]).forEach(function(k){if(!Ad[k]||!swCptM(k,mo,Ad))return;var c=Cp[k]||(Cp[k]={k:k,r:0,sans:false});var r=swRisque1(p);if(r==null)c.sans=true;else c.r+=Math.max(0,r)})});
   var pireC=null;Object.keys(Cp).forEach(function(k){var E2=swDD(Ad[k]);if(!E2||!(E2.room>0))return;var c=Cp[k],q=c.sans?Infinity:c.r/E2.room;if(!pireC||q>pireC.q)pireC={k:k,q:q,r:c.r,room:E2.room}});
   if(!P.length)L.push({id:'cpt',nom:'Tes comptes',sf:'creditcard',niv:2,mot:'Aucun risque ouvert',det:'Aucune position',tip:'Aucune position ouverte : ton drawdown n’est pas exposé.'});
   else if(!pireC)L.push({id:'cpt',nom:'Tes comptes',sf:'creditcard',niv:null,mot:'Hors compte',det:Object.keys(Cp).length?'Drawdown non renseigné':'Sans compte Minotor',tip:'Tes positions ne sont reliées à aucun compte dont le drawdown est connu : renseigne-le sur la fiche du compte pour que Minotor le compare à ton risque.'});
@@ -636,8 +659,8 @@ function swLectures(now){
     L.push({id:'cpt',nom:'Tes comptes',sf:'creditcard',niv:nq,mot:pireC.q===Infinity?'Sans stop':Math.round(pireC.q*100)+' % du DD',det:swNom(pireC.k),
       tip:pireC.q===Infinity?'Une position de '+swNom(pireC.k)+' n’a pas de stop : son risque n’est pas borné.':'Si tous les stops de '+swNom(pireC.k)+' sautaient : −'+swUsd(pireC.r).replace('−','')+', soit '+Math.round(pireC.q*100)+' % de son drawdown restant ('+swUsd(pireC.room)+'). Pour toi sous 25 %, à surveiller jusqu’à 50 %.'});}
   // 5. Les règles des firmes : une position gardée la nuit sur un compte qui demande d'être à plat chaque soir.
-  var hors=[],avant=[];P.forEach(function(p){swRegle(p,now).forEach(function(x){if(x.etat==='hors')hors.push({p:p,x:x});else if(x.etat==='avant')avant.push({p:p,x:x})})});
-  var lies=P.some(function(p){return (p.comptes||[]).some(function(k){return Ad[k]})});
+  var hors=[],avant=[];P.forEach(function(p){swRegle(p,now).forEach(function(x){if(!swCptM(x.k,mo,Ad))return;if(x.etat==='hors')hors.push({p:p,x:x});else if(x.etat==='avant')avant.push({p:p,x:x})})});
+  var lies=P.some(function(p){return (p.comptes||[]).some(function(k){return Ad[k]&&swCptM(k,mo,Ad)})});
   if(!lies)L.push({id:'regles',nom:'Règles des firmes',sf:'checkmark_shield',niv:null,mot:P.length?'Hors compte':'Rien d’ouvert',det:P.length?'Positions sans compte de firme':'',tip:'Les firmes du comparateur demandent d’être à plat chaque soir : une position swing se tient sur un compte qui l’autorise.'});
   else{var nr=hors.length?0:avant.length?1:2;
     L.push({id:'regles',nom:'Règles des firmes',sf:'checkmark_shield',niv:nr,mot:hors.length?'Hors règle':avant.length?'À plat ce soir':'Respectées',
@@ -767,12 +790,12 @@ function swCompterTout(h){
 function swFeu3(feu,cls){
   return '<span class="sw-feu3'+(cls?' '+cls:'')+'" aria-hidden="true">'+['rouge','ambre','vert'].map(function(c){return '<i class="l-'+c+(feu===c?' on':'')+'"></i>'}).join('')+'</span>';
 }
-function swRealise(d,de,a){
-  return swFermees(d).filter(function(p){var x=String(p.ferme.date||'');return x>=de&&x<=a}).reduce(function(s,p){return s+swPL1(p,+p.ferme.prix)*swNbC(p)},0);
+function swRealise(d,de,a,mo){
+  return swPosM(swFermees(d),mo).filter(function(p){var x=String(p.ferme.date||'');return x>=de&&x<=a}).reduce(function(s,p){return s+swPL1(p,+p.ferme.prix)*swNbM(p,mo)},0);
 }
-function swExposition(d){
-  var P=swOuvertes(d),lat=0,n=0,risque=0,sans=0,est=false;
-  P.forEach(function(p){var c=swCours(p);if(c){lat+=swPL1(p,c.p)*swNbC(p);n++;if(c.est)est=true}var r=swRisque1(p);if(r==null)sans++;else risque+=Math.max(0,r)*swNbC(p)});
+function swExposition(d,mo){
+  var P=swPosM(swOuvertes(d),mo),lat=0,n=0,risque=0,sans=0,est=false;
+  P.forEach(function(p){var c=swCours(p),nb=swNbM(p,mo);if(c){lat+=swPL1(p,c.p)*nb;n++;if(c.est)est=true}var r=swRisque1(p);if(r==null)sans++;else risque+=Math.max(0,r)*nb});
   return {P:P,lat:lat,n:n,risque:risque,sans:sans,est:est};
 }
 
@@ -781,12 +804,15 @@ function swSalleHTML(){
   var d=getUserData()||{},now=Date.now(),auj=swAuj(),lun=swLundi(auj),S=swSemaine(auj),mk=swMarche();
   var moi=typeof profilDonnees==='function'?profilDonnees():{},appel=moi.pseudo||moi.prenom||'';
   var hP=swParts(now,'Europe/Paris').h,salut=(hP<5||hP>=18?'Bonsoir':'Bonjour')+(appel?', '+swE(appel):'');
-  var X=swExposition(d),realS=swRealise(d,lun,swPlus(lun,6)),realM=swRealise(d,auj.slice(0,7)+'-01',auj);
-  var L=swLectures(now),pl=swPlan(d),forme=pl&&swNum(pl.forme)?pl.forme:null,F=swFeu(L,forme),FE=F.feu?SW_FEUX[F.feu]:null;
+  var mo=swMonde(),X=swExposition(d,mo),realS=swRealise(d,lun,swPlus(lun,6),mo),realM=swRealise(d,auj.slice(0,7)+'-01',auj,mo);
+  var L=swLectures(now,mo),pl=swPlan(d),forme=pl&&swNum(pl.forme)?pl.forme:null,F=swFeu(L,forme),FE=F.feu?SW_FEUX[F.feu]:null;
+  // Réel · Démo (outils/demo/) : seulement pour un membre qui a un compte démo.
+  var seg=typeof jdMondeSegHTML==='function'?jdMondeSegHTML('accueil',{cls:'sw-monde'}):'';
   var g='<div class="sw-s-mot" aria-hidden="true">S'+S.n+'</div>'
     +'<div class="sw-s-haut"><div class="sw-s-g">'
       +'<p class="sw-s-lab"><span>'+salut+'</span><em>'+swJourL(auj)+' · semaine '+S.n+'</em></p>'
       +'<h1 class="sw-s-titre" data-lx="non">Ta semaine en swing</h1>'
+      +(seg?'<div class="sw-s-monde">'+seg+'</div>':'')
       +'<button type="button" class="sw-s-feu" data-sw="aller" data-b="plan" data-f="s-feu" aria-label="'+swE(FE?'Ton feu de la semaine : '+FE.l+', '+FE.t+'. Ouvrir ton plan':'Ton feu de la semaine attend ta forme. Ouvrir ton plan')+'">'
         +swFeu3(F.feu||'')+'<span class="sw-s-feu-t"><b>'+(FE?FE.l:'Ta forme d’abord')+'</b><em>'+(FE?FE.t+(pl&&pl.posee?' · plan posé':''):'Dis comment tu te sens pour allumer ton feu')+'</em></span>'+swSF('chevron_right','sw-chev')+'</button>'
       +'<div class="sw-s-act"><button type="button" class="sw-btn dore" data-sw="pos-ouvrir" data-f="s-ouvrir">'+swSF('plus')+'Ouvrir une position</button>'
@@ -802,12 +828,12 @@ function swSalleHTML(){
         +'<div class="sw-k"><span>Réalisé · '+SW_MOIS_L[+auj.slice(5,7)-1]+'</span><b class="'+swTon(realM)+'">'+swUsd(realM,true)+'</b><em>depuis le 1er</em></div>'
       +'</div>'
     +'</div></div>';
-  return g+swSemaineHTML(mk,now);
+  return g+swSemaineHTML(mk,now,mo);
 }
 /* La semaine en bougies : les vraies bougies daily du marché de référence, à la même échelle, la clôture de la semaine d'avant
    en filet ; aujourd'hui éclairé et son cours ; les annonces fortes, les résultats, les échéances ; le réalisé du jour.
    Puis la porte du week-end. */
-function swSemaineHTML(mk,now){
+function swSemaineHTML(mk,now,mo){
   var auj=swAuj(),wd=swWd(auj),we=wd===0||wd===6,lun=swLundi(auj),J=swDaily(swD('j',mk),SW_MK[mk].trim),c=swCoursCt(mk);
   var jours=[0,1,2,3,4].map(function(i){return swPlus(lun,i)});
   var bar={};if(J)J.D.forEach(function(b){if(b.iso>=lun&&b.iso<=jours[4])bar[b.iso]=b});
@@ -832,7 +858,7 @@ function swSemaineHTML(mk,now){
     }else svg='<svg class="sw-j-c vide" viewBox="0 0 60 140" preserveAspectRatio="none" aria-hidden="true">'+(pc?'<line class="pc" x1="0" x2="60" y1="'+y(pc)+'" y2="'+y(pc)+'" vector-effect="non-scaling-stroke"/>':'')+'</svg>';
     var p0=prev(iso),var_=b&&p0?(b.c/p0-1)*100:null;
     var ev=E.filter(function(e){return e.iso===iso&&e.t!=='mois'}),fort=ev.filter(function(e){return e.fort||e.t==='res'||e.t==='roll'||e.t==='ech'||e.t==='ferie'});
-    var real=swRealise(d,iso,iso);
+    var real=swRealise(d,iso,iso,mo);
     var tip=swJourL(iso)+(b?' · ouverture '+swPx(b.o,mk)+', plus haut '+swPx(b.h,mk)+', plus bas '+swPx(b.l,mk)+', '+(iso===auj?'cours ':'clôture ')+swPx(b.c,mk)+(var_!=null?' ('+swPct(var_,2)+')':''):'')
       +(ev.length?' · '+ev.map(function(e){return e.lib+(e.h?' '+e.h:'')}).join(', '):'');
     return '<div class="sw-j '+etat+(ferie?' ferie':'')+'" role="listitem" data-tip="'+swE(tip)+'">'
@@ -846,7 +872,7 @@ function swSemaineHTML(mk,now){
   }).join('');
   // La porte du week-end : la fermeture du vendredi (17 h à New York), la réouverture du dimanche (18 h à New York).
   var ven=jours[4];if(SW_FERIES[ven])ven=swOuvrePlus(ven,-1);
-  var ferme=swNyMs(ven,17*60),rouvre=swNyMs(swPlus(lun,6),18*60),W=swHebdo(swD('w',mk),SW_MK[mk].trim),X=swExposition(d);
+  var ferme=swNyMs(ven,17*60),rouvre=swNyMs(swPlus(lun,6),18*60),W=swHebdo(swD('w',mk),SW_MK[mk].trim),X=swExposition(d,mo);
   var ouvert=now<ferme,txt=ouvert?'Fermeture dans':now<rouvre?'Réouverture dans':'Rouvert';
   var cible=ouvert?ferme:rouvre;
   var porte='<div class="sw-j sw-porte'+(!ouvert&&now<rouvre?' on':'')+'" role="listitem" data-tip="'+swE('Le marché ferme '+swJourParis(ferme)+' à '+swHM(ferme)+' et rouvre '+swJourParis(rouvre)+' à '+swHM(rouvre)+' (heure de Paris).'+(W?' Depuis '+swDateC(W.de)+', un week-end sur dix, le '+mk+' a rouvert à plus de '+swPct(W.p90,2,false)+' de sa clôture ; le pire : '+swPct(W.pire.v,2)+' ('+swDateC(W.pire.k)+').':''))+'">'
@@ -866,7 +892,7 @@ function swForme3(n){
   return '<span class="sw-pile n'+n+'" aria-hidden="true"><i></i><i></i><i></i></span>';
 }
 function swPlanHTML(){
-  var d=getUserData()||{},now=Date.now(),L=swLectures(now),pl=swPlan(d),forme=pl&&swNum(pl.forme)?pl.forme:null,F=swFeu(L,forme),FE=F.feu?SW_FEUX[F.feu]:null;
+  var d=getUserData()||{},now=Date.now(),L=swLectures(now,swMonde()),pl=swPlan(d),forme=pl&&swNum(pl.forme)?pl.forme:null,F=swFeu(L,forme),FE=F.feu?SW_FEUX[F.feu]:null;
   var rm=F.feu?swRisqueMax(F.feu,d):null;
   var act=pl&&pl.posee?'<span class="sw-pose">'+swSF('checkmark_circle_fill')+'Posé '+(pl.jour&&pl.jour!==swAuj()?swJourC(pl.jour)+' ':'')+(pl.posee||'')+'</span>'
     :'<button type="button" class="sw-btn" data-sw="plan-poser" data-f="plan-poser"'+(F.feu?'':' disabled')+'>'+swSF('checkmark')+'Poser mon plan</button>';
@@ -918,11 +944,11 @@ function swEchelleHTML(p,c){
   return h+'</div>';
 }
 // Ce qui attend une position : la règle d'une firme, une annonce forte, le rollover, l'échéance, un stop absent.
-function swAlertes(p,c,now){
-  var A=[],I=swInst(p),auj=swAuj(),fin=swPlus(auj,14);
+function swAlertes(p,c,now,mo){
+  var A=[],I=swInst(p),auj=swAuj(),fin=swPlus(auj,14),Ad=mo?((getUserData()||{}).accounts||{}):null;
   if(!swNum(+p.stop))A.push({t:'neg',sf:'exclamationmark_triangle',l:'Sans stop',d:'Sans stop, la perte n’a pas de limite : un gap la prend en entier.'});
   var RG={};
-  swRegle(p,now).forEach(function(x){if(x.etat==='ok')return;var k=x.etat+'|'+(x.F.id||x.F.nom);(RG[k]||(RG[k]={x:x,L:[]})).L.push(swNom(x.k))});
+  swRegle(p,now).forEach(function(x){if(x.etat==='ok'||mo&&!swCptM(x.k,mo,Ad))return;var k=x.etat+'|'+(x.F.id||x.F.nom);(RG[k]||(RG[k]={x:x,L:[]})).L.push(swNom(x.k))});
   Object.keys(RG).forEach(function(k){
     var g=RG[k],x=g.x,qui=g.L.length>1?' ('+g.L.length+' comptes)':'',noms=g.L.join(', ');
     if(x.etat==='hors')A.push({t:'ora',sf:'checkmark_shield',l:'Hors règle · '+(x.F.nom||'')+qui,d:noms+' : '+(x.F.nom||'la firme')+' demande d’être à plat à '+x.flat+' (heure de Paris), d’après le comparateur. Une position gardée la nuit y enfreint la règle.'});
@@ -937,15 +963,16 @@ function swAlertes(p,c,now){
   return A;
 }
 // k (la fiche d'un compte, outils/swing/sw-fiche.js) : le latent et le risque au stop de ce compte seul, le total dessous.
-function swPosCarteHTML(p,now,k){
-  var I=swInst(p),c=swCours(p),pl1=c?swPL1(p,c.p):null,n=swNbC(p),pl=pl1!=null?pl1*n:null,R=c?swRmult(p,c.p):null,r1=swRisque1(p);
-  var d=getUserData()||{},A=d.accounts||{},cs=(p.comptes||[]).filter(function(k){return A[k]});
+// mo (le cockpit, outils/demo/) : les comptes du monde affiché seulement, et la part de la position sur eux.
+function swPosCarteHTML(p,now,k,mo){
+  var I=swInst(p),c=swCours(p),pl1=c?swPL1(p,c.p):null,n=swNbM(p,mo),pl=pl1!=null?pl1*n:null,R=c?swRmult(p,c.p):null,r1=swRisque1(p);
+  var d=getUserData()||{},A=d.accounts||{},cs=(p.comptes||[]).filter(function(x){return A[x]&&swCptM(x,mo,A)});
   var un=!!(k&&n>1&&cs.indexOf(k)>=0), Ek=un?swDD(A[k]):null;
   var ouv=swOuvMs(p),tenue=ouv?now-ouv:null;
   // Le compte le plus exposé : le risque au stop face à son drawdown restant.
   var pire=null;cs.forEach(function(k){var E=swDD(A[k]);if(E&&E.room>0&&r1!=null){var q=r1/E.room;if(!pire||q>pire.q)pire={k:k,q:q}}});
   var mk=I.c&&SW_MK[I.c]?I.c:null,J=mk?swDaily(swD('j',mk),SW_MK[mk].trim):null,atr=J&&J.atr&&c&&swNum(+p.stop)?Math.abs(c.p-p.stop)/J.atr:null;
-  var al=swAlertes(p,c,now);
+  var al=swAlertes(p,c,now,mo);
   return '<article class="sw-p" id="'+(k?'swd-p-':'sw-p-')+swE(p.id)+'" aria-label="'+swE((p.sens==='short'?'Short':'Long')+' '+I.court)+'">'
     +'<div class="sw-p-h"><span class="sw-p-ic" aria-hidden="true">'+swE((I.fut?I.court:I.y).slice(0,5))+'</span>'
       +'<div class="sw-p-t"><b>'+swE(I.nom)+'</b><span><em class="sw-sens" data-lx="non">'+(p.sens==='short'?'Short':'Long')+'</em>'+swPlur(+p.qty||1,I.fut?'contrat':'unité')+(n>1?' × '+n+' comptes':'')+(tenue!=null?' · tenue '+swDuree(tenue):'')+'</span></div>'
@@ -970,21 +997,21 @@ function swPosCarteHTML(p,now,k){
     +'</article>';
 }
 function swPosHTML(){
-  var d=getUserData()||{},now=Date.now(),P=swOuvertes(d);
+  var d=getUserData()||{},now=Date.now(),mo=swMonde(),P=swPosM(swOuvertes(d),mo);
   var tete=swTete('sw-pos','layers','Tes positions',P.length?swPlur(P.length,'position ouverte','positions ouvertes'):'Ton carnet de positions swing',
     '<button type="button" class="sw-btn" data-sw="pos-ouvrir" data-f="pos-ouvrir">'+swSF('plus')+'Ouvrir une position</button>',
     'Le carnet de tes positions swing : chacune sur son échelle de prix, avec son risque, ce qui l’attend et les règles de tes comptes. Une position clôturée entre dans le solde de ses comptes ; ta comptabilité ne bouge pas.');
   if(!P.length)return tete+'<div class="sw-vide-g"><span class="sw-vide-i" aria-hidden="true">'+swSF('layers')+'</span><div><b>Aucune position ouverte</b>'
     +'<p>Note ici tes positions : entrée, stop, cibles. Minotor suit leur risque face à ton drawdown, les annonces et le week-end qui les attendent, et les règles de tes comptes.</p>'
     +'<button type="button" class="sw-btn" data-sw="pos-ouvrir" data-f="pos-ouvrir2">'+swSF('plus')+'Ouvrir ma première position</button></div></div>';
-  return tete+'<div class="sw-ps">'+P.map(function(p){return swPosCarteHTML(p,now)}).join('')+'</div>';
+  return tete+'<div class="sw-ps">'+P.map(function(p){return swPosCarteHTML(p,now,null,mo)}).join('')+'</div>';
 }
 
 /* ─── 4. Le stress test ─── */
 // Le sens qui te coûte : le delta de tes positions (en $ par % de mouvement), son signe dit où le marché te fait mal.
-function swDelta(P){return P.reduce(function(s,p){var c=swCours(p);return c?s+swDir(p)*swInst(p).pv*(+p.qty||1)*swNbC(p)*c.p/100:s},0)}
+function swDelta(P,mo){return P.reduce(function(s,p){var c=swCours(p);return c?s+swDir(p)*swInst(p).pv*(+p.qty||1)*swNbM(p,mo)*c.p/100:s},0)}
 function swStressHTML(){
-  var d=getUserData()||{},P=swOuvertes(d),mk=swMarche(),Rp=swReperes(mk),dl=swDelta(P),sens=dl<0?1:-1;
+  var d=getUserData()||{},mo=swMonde(),P=swPosM(swOuvertes(d),mo),mk=swMarche(),Rp=swReperes(mk),dl=swDelta(P,mo),sens=dl<0?1:-1;
   var mode=SW.ui.scMode==='continu'?'continu':'gap';
   var defaut=Rp.filter(function(x){return x.k==='we-p90'})[0];
   var m=SW.ui.sc!=null?SW.ui.sc:defaut?swRepere(defaut,sens).v:sens*1;
@@ -1007,7 +1034,7 @@ function swStressHTML(){
       +'<div class="sw-st-m"><span>Le '+mk+' bouge de</span><b class="'+swTon(m)+'">'+swPct(m,1)+'</b><em>'+(x!=null?'il irait à '+swPx(x,mk):'')+'</em></div>'+cur+pres+'</div>'
       +'<div class="sw-vide-g"><span class="sw-vide-i" aria-hidden="true">'+swSF('exclamationmark_triangle')+'</span><div><b>Rien à tester pour l’instant</b><p>Ouvre une position : le stress test la passera au pire week-end, au pire jour et à la pire semaine du '+mk+', compte par compte.</p>'
       +'<button type="button" class="sw-btn" data-sw="pos-ouvrir" data-f="st-ouvrir">'+swSF('plus')+'Ouvrir une position</button></div></div></div>';
-  var R=swScenario(P,m,mode),tot=R.reduce(function(s,r){return s+(r.ok?r.pl:0)},0),C=swComptesSous(R);
+  var R=swScenario(P,m,mode,mo),tot=R.reduce(function(s,r){return s+(r.ok?r.pl:0)},0),C=swComptesSous(R,mo);
   var cr=C.filter(function(c){return c.crame}).length,dll=C.filter(function(c){return c.dllAtteinte&&!c.crame}).length;
   var verdict=[cr?'<span class="t-neg">'+swPlur(cr,'compte cramé','comptes cramés')+'</span>':'',dll?'<span class="t-ora">'+swPlur(dll,'perte max du jour atteinte','pertes max du jour atteintes')+'</span>':''].filter(Boolean).join(' · ')||(tot<0?'Tes comptes tiennent':tot>0?'Le mouvement te sert':'Rien ne bouge');
   var cpt=C.map(function(c){
@@ -1036,7 +1063,7 @@ function swStressHTML(){
 /* ─── 5. Les 30 prochains jours ─── */
 function swCalHTML(){
   var auj=swAuj(),lun=swLundi(auj),fin=swPlus(auj,30),finS=swPlus(swLundi(fin),4);
-  var E=swEvenements(lun,finS,{indices:true,cl:swTrade('CL'),gc:swTrade('GC')}),d=getUserData()||{},P=swOuvertes(d);
+  var E=swEvenements(lun,finS,{indices:true,cl:swTrade('CL'),gc:swTrade('GC')}),d=getUserData()||{},P=swPosM(swOuvertes(d),swMonde());
   var tete=swTete('sw-cal','calendar_today','Les 30 prochains jours','Ce que tes positions traverseront',
     '<span class="sw-cal-lg" aria-hidden="true">'+[['fed','Fed'],['infl','Inflation'],['emploi','Emploi'],['res','Résultats'],['roll','Rollover'],['opex','Échéances']].map(function(x){return '<span>'+swSF(SW_EV_SF[x[0]])+x[1]+'</span>'}).join('')+'</span>',
     'Les annonces américaines fortes (le calendrier Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
@@ -1141,7 +1168,7 @@ function swGraphe(hote,J,mk){
 
 /* ─── 7. Les week-ends et la saison ─── */
 function swWeHTML(){
-  var mk=swMarche(),M=SW_MK[mk],W=swHebdo(swD('w',mk),M.trim),d=getUserData()||{},P=swOuvertes(d);
+  var mk=swMarche(),M=SW_MK[mk],W=swHebdo(swD('w',mk),M.trim),d=getUserData()||{},P=swPosM(swOuvertes(d),swMonde());
   var tete=swTete('sw-we','moon','Les week-ends',W?swPlur(W.n,'week-end')+' du '+mk+' depuis '+swDateC(W.de):'Le gap du dimanche soir face à la clôture du vendredi','',
     'L’ouverture du dimanche soir face à la clôture du vendredi, semaine après semaine (bougies hebdo du contrat continu). Les lundis qui suivent une échéance trimestrielle sont écartés : la série y change de contrat et montrerait un faux gap. Une lecture du passé, jamais une prévision.');
   if(!M.trim)return tete+'<p class="sw-vide">Les gaps du week-end se lisent sur les indices (NQ, ES, YM, RTY) : les séries du pétrole et de l’or changent de contrat chaque mois.</p>';
@@ -1186,15 +1213,19 @@ function swSaisHTML(){
 
 /* ─── 8. Où swinguer ─── */
 function swReglesHTML(){
-  var d=getUserData()||{},now=Date.now(),C=swComptes(d),S=swS(d),P=swOuvertes(d);
+  var d=getUserData()||{},now=Date.now(),mo=swMonde(),S=swS(d),P=swPosM(swOuvertes(d),mo);
+  var C=swComptes(d).filter(function(x){return swCptM(x.k,mo,d.accounts||{})});
   var tete=swTete('sw-regles','checkmark_shield','Où swinguer','Tes comptes et l’heure à laquelle leur firme demande d’être à plat','',
     'D’après le comparateur de Minotor : l’heure à laquelle chaque firme demande d’être à plat (heure de Paris). Une position gardée la nuit sur un tel compte enfreint sa règle. Si ta firme ou ton offre l’autorise, dis-le pour ce compte. Vérifie toujours la règle chez la firme.');
-  if(!C.length)return tete+'<p class="sw-vide">Aucun compte de prop firm actif. Une position swing se tient sur un compte qui l’autorise : un compte personnel chez un courtier, ou une offre de firme qui garde les positions la nuit.</p>';
+  if(!C.length)return tete+'<p class="sw-vide">'+(mo==='demo'?'Aucun compte démo actif : un compte démo s’ajoute dans Mes comptes, section Démo, aux règles d’une prop firm ou libre.'
+    :'Aucun compte de prop firm actif. Une position swing se tient sur un compte qui l’autorise : un compte personnel chez un courtier, ou une offre de firme qui garde les positions la nuit.')+'</p>';
   var G={};
-  C.forEach(function(x){var F=swFirme(x.a),k=F&&F.id?F.id:'n:'+String(x.a.propFirm||'').toLowerCase();var g=G[k]||(G[k]={F:F,nom:F&&F.nom?F.nom:(x.a.propFirm||'Autre prop firm'),L:[]});g.L.push(x)});
+  // Un compte démo libre (son simulateur, sans prop firm, outils/demo/) : « Compte libre », sans règle de firme.
+  var libre=function(a){return typeof estDemo==='function'&&estDemo(a)&&(!a.propFirm||String(a.propFirm).trim()==='—')};
+  C.forEach(function(x){var L=libre(x.a),F=L?null:swFirme(x.a),k=L?'demo-libre':F&&F.id?F.id:'n:'+String(x.a.propFirm||'').toLowerCase();var g=G[k]||(G[k]={F:F,libre:L,nom:L?'Compte libre':F&&F.nom?F.nom:(x.a.propFirm||'Autre prop firm'),L:[]});g.L.push(x)});
   var lignes=Object.keys(G).map(function(k){
     var g=G[k],flat=swFlatTxt(g.F),pf=g.L[0].a.propFirm;
-    return '<div class="sw-rg"><div class="sw-rg-h">'+(swLogo(pf,'sw-lg')||'<span class="sw-tu p">'+swSF('building_2')+'</span>')+'<span class="sw-rg-t"><b>'+swE(g.nom)+'</b><em>'+(flat?'À plat chaque soir à '+flat:'Règle de nuit inconnue')+'</em></span>'
+    return '<div class="sw-rg"><div class="sw-rg-h">'+(g.libre?'<span class="sw-tu p">'+swSF('play_circle')+'</span>':swLogo(pf,'sw-lg')||'<span class="sw-tu p">'+swSF('building_2')+'</span>')+'<span class="sw-rg-t"><b>'+swE(g.nom)+'</b><em>'+(flat?'À plat chaque soir à '+flat:g.libre?'Ton simulateur : pas de règle de firme':'Règle de nuit inconnue')+'</em></span>'
         +'<span class="sw-rg-n">'+swPlur(g.L.length,'compte')+'</span></div>'
       +'<ul class="sw-rg-l">'+g.L.map(function(x){
         var ok=!!S.overnight[x.k],pos=P.filter(function(p){return (p.comptes||[]).indexOf(x.k)>=0}),hors=pos.some(function(p){return swRegle(p,now).some(function(r){return r.k===x.k&&r.etat==='hors'})});
@@ -1208,7 +1239,7 @@ function swReglesHTML(){
 
 /* ─── 9. Ton journal swing ─── */
 function swJrHTML(){
-  var d=getUserData()||{},F=swFermees(d),O=swOuvertes(d),auj=swAuj();
+  var d=getUserData()||{},mo=swMonde(),F=swPosM(swFermees(d),mo),O=swPosM(swOuvertes(d),mo),auj=swAuj();
   var tete=swTete('sw-jr','book','Ton journal swing',F.length?swPlur(F.length,'position clôturée','positions clôturées'):'Tes positions clôturées','',
     'Chaque position clôturée, de son entrée à sa sortie, et ce qu’elle a rapporté en dollars et en R (son risque de départ).');
   if(!F.length&&!O.length)return tete+'<p class="sw-vide">Ton journal se remplit quand tu clôtures une position : sa frise, sa réussite, son R moyen, sa tenue.</p>';
@@ -1219,14 +1250,14 @@ function swJrHTML(){
   var frise='<div class="sw-gt" role="list" aria-label="La frise de tes positions">'
     +'<div class="sw-gt-ax" aria-hidden="true">'+(function(){var o='';for(var w=de;w<=auj;w=swPlus(w,14))o+='<span style="left:'+x(w).toFixed(2)+'%">'+swDateC(w)+'</span>';return o})()+'</div>'
     +vus.map(function(p){
-      var I=swInst(p),a=x(String(p.date)),b=x(p.ferme?String(p.ferme.date):auj),pl=p.ferme?swPL1(p,+p.ferme.prix)*swNbC(p):null,R=p.ferme?plR(p):null;
+      var I=swInst(p),a=x(String(p.date)),b=x(p.ferme?String(p.ferme.date):auj),pl=p.ferme?swPL1(p,+p.ferme.prix)*swNbM(p,mo):null,R=p.ferme?plR(p):null;
       var tip=I.court+' '+(p.sens==='short'?'short':'long')+' · '+swJourC(String(p.date))+(p.ferme?' → '+swJourC(String(p.ferme.date))+' · '+swUsd(pl,true)+(R!=null?' ('+(R>0?'+':'')+R.toFixed(1).replace('.',',')+' R)':''):' · ouverte');
       return '<div class="sw-gt-r" role="listitem" data-tip="'+swE(tip)+'"><span class="sw-gt-n"><b>'+swE(I.court)+'</b><em>'+(p.sens==='short'?'Short':'Long')+'</em></span>'
         +'<span class="sw-gt-t"><i class="'+(pl==null?'ouv':pl>0?'pos':pl<0?'neg':'nul')+'" style="left:'+a.toFixed(2)+'%;width:'+Math.max(1.2,b-a).toFixed(2)+'%"></i></span>'
         +'<span class="sw-gt-v '+(pl==null?'t-vide':swTon(pl))+'">'+(pl==null?'ouverte':swUsd(pl,true))+'</span></div>';
     }).join('')+'</div>';
   if(!F.length)return tete+frise;
-  var pls=F.map(function(p){return swPL1(p,+p.ferme.prix)*swNbC(p)}),Rs=F.map(plR).filter(swNum),g=pls.filter(function(v){return v>0}).length;
+  var pls=F.map(function(p){return swPL1(p,+p.ferme.prix)*swNbM(p,mo)}),Rs=F.map(plR).filter(swNum),g=pls.filter(function(v){return v>0}).length;
   var ten=F.map(function(p){var a=swOuvMs(p),m=/^(\d{1,2}):(\d{2})/.exec(String(p.ferme.heure||''));var b=swTzMs(String(p.ferme.date),m?(+m[1])*60+(+m[2]):17*60,'Europe/Paris');return a?(b-a)/864e5:null}).filter(swNum);
   var tot$=pls.reduce(function(s,v){return s+v},0),mR=swMoy(Rs);
   var ks='<div class="sw-ks4">'
@@ -1237,7 +1268,7 @@ function swJrHTML(){
     +'</div>';
   var tout=SW.ui.jrTout,L=tout?F:F.slice(0,6);
   var liste='<ul class="sw-jl">'+L.map(function(p){
-    var I=swInst(p),pl=swPL1(p,+p.ferme.prix)*swNbC(p),R=plR(p);
+    var I=swInst(p),pl=swPL1(p,+p.ferme.prix)*swNbM(p,mo),R=plR(p);
     return '<li><span class="ap-date sw-jd" aria-hidden="true"><b>'+SW_JOURS[swWd(String(p.ferme.date))].replace('.','')+'</b><i>'+(+String(p.ferme.date).slice(8,10))+'</i><em>'+SW_MOIS[+String(p.ferme.date).slice(5,7)-1]+'</em></span>'
       +'<span class="sw-jl-t"><b>'+swE(I.court)+' · '+(p.sens==='short'?'Short':'Long')+'</b><em>'+swPx(+p.entree,p.sym)+' → '+swPx(+p.ferme.prix,p.sym)+(p.ferme.motif?' · '+swE(SW_MOTIFS[p.ferme.motif]||p.ferme.motif):'')+'</em></span>'
       +'<span class="sw-jl-v"><b class="'+swTon(pl)+'">'+swUsd(pl,true)+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'')+'</em></span>'
@@ -1270,7 +1301,7 @@ function swLier(h){
     var t=e.target;
     // Les groupes de boutons radio : ← → Début Fin.
     var rg=t.closest&&t.closest('[role="radiogroup"]');
-    if(rg&&t.getAttribute('role')==='radio'&&/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key)){
+    if(rg&&!rg.classList.contains('jd-monde')&&t.getAttribute('role')==='radio'&&/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key)){
       var L=[].slice.call(rg.querySelectorAll('[role="radio"]')),i=L.indexOf(t),j=e.key==='Home'?0:e.key==='End'?L.length-1:/Right|Down/.test(e.key)?Math.min(L.length-1,i+1):Math.max(0,i-1);
       e.preventDefault();if(j!==i){L[j].focus();L[j].click()}
       return;
@@ -1332,7 +1363,7 @@ function swForme(n){
 }
 // Poser le plan : le feu et ses voyants gardés pour la semaine ; la règle « Plan de la semaine posé » de la Discipline cochée.
 function swPlanPoser(){
-  var now=Date.now(),L=swLectures(now),k=swCleSem(swAuj()),pl=swPlan()||{},F=swFeu(L,swNum(pl.forme)?pl.forme:null);
+  var now=Date.now(),L=swLectures(now,swMonde()),k=swCleSem(swAuj()),pl=swPlan()||{},F=swFeu(L,swNum(pl.forme)?pl.forme:null);
   if(!F.feu)return;
   var coche=0;
   swEcrire(function(S,d){
