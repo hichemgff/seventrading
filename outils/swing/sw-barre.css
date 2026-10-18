@@ -1,0 +1,19 @@
+/* ═══ MINOTOR — LA BARRE DU HAUT EN MODE SWING (outils/swing/sw-barre.css) ═══
+   La bande défilante en mode Swing : une cote par position ouverte, après le net réel, au dessin des cotes des comptes.
+   Le sens (▲ long, ▼ short) dans une tuile ronde grise, comme le taureau du net réel — un sens n'est ni un gain ni une
+   perte —, l'actif en blanc, le latent en vert ou en rouge plein (les classes des comptes : .v2-tk-v), son multiple de R
+   (.v2-tk-p), « sans stop » en orange : ce qui demande l'attention. La carte d'une position visée depuis la bande ou une
+   alerte s'allume d'un filet clair, qui s'efface ; immobile en mouvement réduit. */
+html.v2 .v2-tk.swn-tk{gap:7px}
+html.v2 .swn-tk-s{flex:0 0 22px;width:22px;height:22px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+  border-radius:50%;background:#1C1C1E;border:1px solid rgba(255,255,255,.12);font-style:normal;font-size:9px;line-height:1;color:#D1D1D6}
+html.v2 .swn-tk-s.short{padding-top:1px}
+html.v2 .swn-tk .swn-lat{font-variant-numeric:tabular-nums;white-space:nowrap}
+html.v2 .swn-tk .swn-r{white-space:nowrap}
+html.v2 .swn-tk .swn-r:empty{display:none}
+html.v2 .v2-tk.swn-tk .swn-r.swn-sans{color:#FF9F43}
+/* La carte visée, dans le cockpit */
+html.v2 #sw .sw-p.swn-vise{outline:2px solid rgba(255,255,255,0);outline-offset:-2px;animation:swn-vise 2.3s cubic-bezier(.32,.72,0,1)}
+@keyframes swn-vise{0%,55%{outline-color:rgba(255,255,255,.55)}100%{outline-color:rgba(255,255,255,0)}}
+html.v2.v2-calme #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,255,.45)}
+@media (prefers-reduced-motion:reduce){html.v2 #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,255,.45)}}

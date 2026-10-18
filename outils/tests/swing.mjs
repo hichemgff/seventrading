@@ -332,14 +332,15 @@ if(etroit){await p.focus('#jdm .jdm-rond');await p.keyboard.press('Enter')}else{
 await p.waitForFunction(()=>!document.getElementById('jdm-zoom').classList.contains('on'),null,{timeout:8000}).catch(()=>{});await pause(300);
 const kb=await p.evaluate(()=>({m:getUserData().mode,f:document.activeElement&&(document.activeElement.classList.contains('jdm-rond')?'rond>'+document.activeElement.dataset.jdm:document.activeElement.dataset.jdm),sw:document.documentElement.classList.contains('jd-swing'),hero:getComputedStyle(document.querySelector('#view-home .home-hero')).display}));
 ok(kb.m==='scalping'&&kb.f===(etroit?'rond>swing':'scalping')&&!kb.sw&&kb.hero!=='none','au clavier : '+(etroit?'Entrée sur le bouton rond':'←')+' revient au Scalping, le focus sur la bascule, l’accueil d’avant');
-// Depuis une autre page : la bascule mène au tableau de bord du nouveau mode, avec la transition.
-await p.evaluate(()=>switchView('stats'));await pause(500);
+// Depuis une page qui n'a pas de version swing (le Dictionnaire) : la bascule mène au tableau de bord du nouveau mode,
+// avec la transition (une section adaptée au swing, elle, se redessine sur place : voir swsections.mjs).
+await p.evaluate(()=>switchView('dico'));await pause(500);
 await basculer('swing');await pause(300);
 const ap=await p.evaluate(()=>({z:document.getElementById('jdm-zoom').classList.contains('on'),v:currentView}));
 await p.waitForFunction(()=>!document.getElementById('jdm-zoom').classList.contains('on'),null,{timeout:8000}).catch(()=>{});await pause(300);
 const ap2=await p.evaluate(()=>({v:currentView,m:getUserData().mode,sw:getComputedStyle(document.getElementById('sw')).display,y:Math.round(scrollY),
   f:document.activeElement&&document.activeElement.closest&&!!document.activeElement.closest('#jdm')}));
-ok(ap.z&&ap2.v==='home'&&ap2.m==='swing'&&ap2.sw==='block'&&ap2.y===0&&ap2.f,'depuis les Statistiques : la transition, puis le tableau de bord Swing, en haut de page, le focus sur la bascule');
+ok(ap.z&&ap2.v==='home'&&ap2.m==='swing'&&ap2.sw==='block'&&ap2.y===0&&ap2.f,'depuis le Dictionnaire : la transition, puis le tableau de bord Swing, en haut de page, le focus sur la bascule');
 await p.evaluate(()=>jdModeChoisir('scalping',{sans:1}));await pause(500);
 await p.evaluate(()=>{document.documentElement.classList.add('v2-calme')});
 await basculer('swing');await pause(150);

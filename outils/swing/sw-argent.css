@@ -1,0 +1,73 @@
+/* ══════════════════════════════════════════════════════════════════
+   L'ARGENT EN MODE SWING (outils/swing/sw-argent.js) — la comptabilité filtrée
+   par mode, la feuille « Modifier » et son mode, le bilan, le coffre-fort.
+   Au style d'Apple : le sélecteur segmenté (la piste grise rgba(118,118,128,.24),
+   le pouce #5C5C61, comme la vue de la comptabilité) ; la note des lignes sans
+   mode en gris ; aucun vert ni rouge en accent ; rien ne bouge en mouvement réduit.
+   Un membre sans swing n'a rien de tout cela.
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ─── Le sélecteur Tout · Scalping · Swing (la comptabilité, le coffre) ─── */
+.swa-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24);flex:0 0 auto;max-width:100%}
+.swa-seg>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 15px;border-radius:999px;border:0;background:transparent;
+  color:rgba(255,255,255,.88);font:500 14px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;min-width:0;transition:background .25s,color .2s}
+.swa-seg>button:hover:not(.on){background:rgba(255,255,255,.06)}
+.swa-seg>button.on{color:#fff;font-weight:600;background:#5C5C61}
+html.v2 .swa-seg>button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.swa-seg .jd-sf{width:15px;height:15px;flex:0 0 15px}
+.swa-seg>button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.swa-seg>button>span{overflow:hidden;text-overflow:ellipsis}
+/* dans la barre de la comptabilité : collé à la vue, la période reste à droite */
+.cp-barre>.swa-seg{margin-right:auto}
+
+/* ─── La note des lignes sans mode (« 1 ligne sans compte n'est que dans « Tout » ») ─── */
+.swa-sans{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-8px 4px 20px;font-size:13px;line-height:1.4;color:rgba(235,235,245,.6)}
+.swa-sans>.jd-sf{width:15px;height:15px;flex:0 0 15px;color:#8E8E93}
+.swa-sans>span{cursor:help}
+.swa-lien{display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:999px;border:0;cursor:pointer;font:600 12.5px/1 inherit;font-family:inherit;color:#fff;
+  background:rgba(118,118,128,.24);transition:background .2s}
+.swa-lien:hover{background:rgba(118,118,128,.36)}
+.swa-lien:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+
+/* ─── Le journal « Lignes sans mode » : la puce, comme celle d'une firme ─── */
+.swa-jp{display:inline-flex;align-items:center;gap:6px}
+.swa-jpb{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;background:rgba(118,118,128,.3);white-space:nowrap}
+.swa-jpb>.jd-sf{width:14px;height:14px;flex:0 0 14px;color:rgba(235,235,245,.7)}
+.swa-som{color:#fff;font-weight:600}
+
+/* ─── La feuille « Modifier » : le mode de la ligne ─── */
+.swa-mseg{display:inline-flex;gap:2px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24);flex:0 0 auto;max-width:100%}
+.swa-mseg>button{display:inline-flex;align-items:center;justify-content:center;height:30px;padding:0 11px;border-radius:8px;border:0;background:transparent;cursor:pointer;
+  font:500 13px/1 inherit;font-family:inherit;color:rgba(255,255,255,.86);white-space:nowrap;transition:background .2s,color .2s}
+.swa-mseg>button:hover:not(.on){background:rgba(255,255,255,.06)}
+.swa-mseg>button.on{color:#fff;font-weight:600;background:#5C5C61}
+html.v2 .swa-mseg>button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.swa-mseg>button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:-2px}
+.swa-mli .cpj-li-l{flex:1 1 auto}
+.swa-ml{font-size:15px}
+/* le choix du mode sur sa propre rangée, sous son libellé, toute la largeur (la feuille est étroite dans sa colonne) */
+.swa-mle{flex-wrap:wrap;row-gap:8px;padding-bottom:12px}
+.swa-mle .cpj-li-v{flex:1 1 100%;max-width:none;justify-content:flex-start;padding-left:40px}
+.swa-mle .swa-mseg{display:flex;width:100%}
+.swa-mle .swa-mseg>button{flex:1 1 0;min-width:0}
+
+/* ─── Le coffre-fort : la barre au-dessus du trésor ─── */
+.swa-vt{display:flex;flex-direction:column;gap:10px}
+.swa-vt-r{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.swa-dit{font-size:13px;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums;cursor:help}
+.swa-vt .swa-sans{margin:0 4px}
+
+/* ─── Au téléphone : le sélecteur sur sa ligne, toute la largeur ; des cibles de 40 px au doigt ─── */
+@media (max-width:640px){
+  .cp-barre>.swa-seg,.swa-vt .swa-seg{display:flex;width:100%;margin-right:0}
+  .swa-seg>button{flex:1 1 0;padding:0 8px;height:40px}
+  .swa-lien{height:40px;padding:0 14px}
+  .swa-mseg>button{height:40px;padding:0 9px}
+}
+@media (pointer:coarse){
+  .swa-seg>button{min-height:40px}
+  .swa-lien{min-height:40px}
+  .swa-mseg>button{min-height:40px}
+}
+html.v2-calme :is(.swa-seg,.swa-mseg,.swa-lien) *, html.v2-calme :is(.swa-seg,.swa-mseg,.swa-lien){transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(.swa-seg,.swa-mseg,.swa-lien),:is(.swa-seg,.swa-mseg,.swa-lien) *{transition:none!important}}

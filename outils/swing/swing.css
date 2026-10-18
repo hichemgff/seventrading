@@ -176,7 +176,7 @@
 :is(#sw,.swd) .sw-forme-q{margin:0 0 8px;font-size:13.5px;font-weight:600;color:#fff}
 :is(#sw,.swd) .sw-forme.dite .sw-forme-q{color:var(--s-mute);font-weight:500}
 :is(#sw,.swd) .sw-forme-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-:is(#sw,.swd) .sw-fo{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px;padding:10px 6px;border:0;border-radius:14px;cursor:pointer;background:#2C2C2E;color:rgba(235,235,245,.8);
+:is(#sw,.swd) .sw-fo{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:72px;padding:10px 6px;border:0;border-radius:14px;cursor:pointer;background:#2C2C2E;color:rgba(235,235,245,.8);
   font-size:12.5px;font-weight:600;transition:background .2s,transform .25s var(--s-ressort)}
 :is(#sw,.swd) .sw-fo:hover{background:#3A3A3C}
 :is(#sw,.swd) .sw-fo:active{transform:scale(.97)}
@@ -537,7 +537,7 @@ html.sw-f-ouv{overflow:hidden}
 
 /* ══════════ Les largeurs ══════════ */
 @container sw (max-width:1100px){
-  :is(#sw,.swd) .sw-plan-g{grid-template-columns:1fr}
+  :is(#sw,.swd) .sw-plan-g{grid-template-columns:minmax(0,1fr)}
   :is(#sw,.swd) .sw-st-g{grid-template-columns:1fr}
   :is(#sw,.swd) .sw-mk-g{grid-template-columns:1fr}
   :is(#sw,.swd) .sw-duo{grid-template-columns:1fr}

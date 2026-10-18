@@ -875,24 +875,96 @@ ok(nv.mv[0]==='±429 pts'&&/\+24 pts/.test(nv.mvp)&&/6 %/.test(nv.mvp),'mouvemen
 ok(nv.ld===8&&nv.proche===1&&nv.res.some(r=>/demain soir/.test(r)),'poids lourds : 8, Nvidia publie demain : '+nv.res.join(' · '));
 ok(/3 annonces à fort impact/.test(nv.bf)&&/±429 pts/.test(nv.bf)&&/^rgb\(255, 255, 255\)$/.test(nv.bfc),'le briefing, une phrase-titre neutre (blanche) : '+nv.bf);
 
-// ── La carte thermique du Nasdaq 100, dessinée par Minotor (plus de widget d'un autre site) ──
+// ── La carte thermique du Nasdaq 100, dessinée par Minotor au dessin choisi par l'utilisateur (aucun logo, aucun widget) ──
 await p.evaluate(()=>document.querySelector('.mt-b-carte').scrollIntoView({block:'center'}));
 await p.waitForFunction(()=>document.querySelectorAll('.mt-b-carte .mt-hm-t').length>90,null,{timeout:6000}).catch(()=>{});
-const hm=await p.evaluate(()=>{
-  const z=document.querySelector('.mt-b-carte .mt-hm'),Z=z.getBoundingClientRect(),T=[...z.querySelectorAll('.mt-hm-t')];
+// Ce que la carte doit dire, calculé ici sur le relevé : GOOG compte dans GOOGL ; le pas des crans, le plus petit qui couvre
+// 95 % des variations ; le cran d'une variation (3 = l'équilibre, de −0,5 à +0,5 %).
+const HMV=ndx.rows.filter(x=>x.s!=='GOOG'),HMA=HMV.map(x=>Math.abs(x.pct)).sort((a,b)=>a-b);
+const HMW=[.5,1,1.5,2,2.5,3,4,5,7.5,10,15,20].find(w=>.5+3*w>=HMA[Math.floor(.95*HMA.length)]);
+const hmCran=v=>{const a=Math.abs(v);if(a<=.5)return 3;const n=Math.min(3,Math.ceil((a-.5)/HMW-1e-9));return v>0?3+n:3-n};
+const HMT=['rgb(242, 54, 69)','rgb(178, 40, 51)','rgb(128, 25, 34)','rgb(61, 61, 61)','rgb(26, 51, 38)','rgb(5, 102, 54)','rgb(8, 153, 80)'];
+const hmFr=(v,leg)=>(v<0?'−':v>0&&!leg?'+':'')+Math.abs(v).toLocaleString('fr-FR',leg?{maximumFractionDigits:2}:{minimumFractionDigits:2,maximumFractionDigits:2})+'%';
+const hmLire=()=>p.evaluate(()=>{
+  const z=document.querySelector('.mt-b-carte .mt-hm'),Z=z.getBoundingClientRect(),T=[...z.querySelectorAll('.mt-hm-t')],car=z.closest('.mt-carte');
   const dedans=T.every(t=>{const r=t.getBoundingClientRect();return r.left>=Z.left-1&&r.right<=Z.right+1&&r.top>=Z.top-1&&r.bottom<=Z.bottom+1});
   const aire=T.reduce((s,t)=>{const r=t.getBoundingClientRect();return s+r.width*r.height},0)/(Z.width*Z.height);
-  const t=n=>T.find(x=>(x.querySelector('b')||{}).textContent===n);
-  const nv=t('NVDA'),intc=t('INTC'),mu=t('MU');
-  return {n:T.length,dedans,aire:+aire.toFixed(3),secteurs:[...z.querySelectorAll('.mt-hm-s span')].map(x=>x.textContent),
-    nvda:nv?{cls:nv.className,tip:nv.dataset.tip,bg:getComputedStyle(nv).backgroundColor,w:nv.getBoundingClientRect().width}:null,
-    intc:intc?{cls:intc.className,bg:getComputedStyle(intc).backgroundColor}:null,mu:mu?mu.getBoundingClientRect().width:0,
-    label:z.getAttribute('aria-label'),n2:(document.querySelector('.mt-b-carte .mt-hm-n')||{}).textContent||'',src:(document.querySelector('.mt-b-carte .mt-hm-src')||{}).textContent||'',
-    iframe:document.querySelectorAll('.mt-b-carte iframe,.mt-b-carte script').length,ext:document.querySelector('.mt-b-carte').innerHTML.match(/tradingview|financialjuice|forex ?factory/ig)}});
-ok(hm.n===101&&hm.dedans&&hm.aire>.85&&!hm.iframe&&!hm.ext,'la carte du Nasdaq 100 dessinée par Minotor : '+hm.n+' valeurs, toutes dans la carte, '+Math.round(hm.aire*100)+' % de sa surface, aucun widget d’un autre site');
-ok(hm.secteurs.includes('Semi-conducteurs')&&hm.secteurs.includes('Technologie')&&hm.nvda&&hm.nvda.w>hm.mu,'rangée par secteur ('+hm.secteurs.slice(0,5).join(', ')+'…), la surface suit la capitalisation (NVDA '+Math.round(hm.nvda&&hm.nvda.w)+' px, MU '+Math.round(hm.mu)+' px)');
-ok(hm.intc&&/\br3\b/.test(hm.intc.cls)&&hm.intc.bg==='rgb(255, 69, 58)'&&/NVIDIA \(NVDA\) · /.test(hm.nvda.tip)&&/\d Md\$$/.test(hm.nvda.tip),'la couleur dit la variation (Intel −3,20 % : le rouge plein) ; la bulle : « '+(hm.nvda&&hm.nvda.tip)+' »');
-ok(/47 en hausse/.test(hm.n2)&&/54 en baisse/.test(hm.n2)&&/plus forte hausse/.test(hm.label)&&/^La carte Minotor/.test(hm.src),'le pied : « '+hm.n2+' » ; « '+hm.src.slice(0,60)+'… » ; la carte se lit au lecteur d’écran');
+  const t=n=>T.find(x=>x.dataset.s===n),sc=z.querySelector('.mt-hm-sc'),fil=car.querySelector('.mt-hm-fil');
+  return {n:T.length,syms:T.map(x=>x.dataset.s),dedans,aire:+aire.toFixed(3),zw:Z.width,
+    secteurs:[...z.querySelectorAll('.mt-hm-h')].map(x=>x.getAttribute('aria-label').split(' :')[0]),
+    entetes:[...z.querySelectorAll('.mt-hm-h span')].map(x=>x.textContent),
+    nvda:t('NVDA')?{txt:t('NVDA').innerText.replace(/\s+/g,' '),w:t('NVDA').getBoundingClientRect().width,fs:parseFloat(getComputedStyle(t('NVDA')).fontSize),c:getComputedStyle(t('NVDA')).color}:null,
+    mu:t('MU')?t('MU').getBoundingClientRect().width:0,
+    tons:Object.fromEntries(T.map(x=>[x.dataset.s,getComputedStyle(x).backgroundColor])),
+    leg:[...car.querySelectorAll('.mt-hm-li')].map(b=>({t:b.querySelector('span').textContent,c:getComputedStyle(b.querySelector('i')).backgroundColor,on:b.getAttribute('aria-pressed'),tip:b.dataset.tip})),
+    cadre:{bg:getComputedStyle(car).backgroundColor,bd:getComputedStyle(car).borderTopColor},
+    sc:{w:sc.getBoundingClientRect().width,tr:sc.style.transform},fil:fil&&!fil.hidden?fil.innerText.replace(/\s+/g,' '):null,
+    label:z.getAttribute('aria-label'),src:(document.querySelector('.mt-b-carte .mt-hm-src')||{}).textContent||'',
+    ae:document.activeElement&&(document.activeElement.className+'|'+(document.activeElement.dataset.k||'')),
+    titres:document.querySelectorAll('.mt-b-carte [title]').length,
+    autre:document.querySelectorAll('.mt-b-carte iframe,.mt-b-carte script,.mt-b-carte img,.mt-b-carte a[href]').length,ext:document.querySelector('.mt-b-carte').innerHTML.match(/tradingview|financialjuice|forex ?factory/ig)}});
+let hm=await hmLire();
+ok(hm.n===100&&!hm.syms.includes('GOOG')&&hm.dedans&&hm.aire>.65&&!hm.autre&&!hm.ext&&!hm.titres,'la carte du Nasdaq 100 dessinée par Minotor : '+hm.n+' valeurs (Alphabet une fois), toutes dans la carte, '+Math.round(hm.aire*100)+' % de sa surface, ni logo, ni lien, ni widget d’un autre site');
+ok(['Technologie électronique','Services technologiques','Commerce de détail','Technologie de la santé'].every(x=>hm.secteurs.includes(x))&&hm.nvda&&hm.nvda.w>hm.mu
+  &&hm.entetes.some(x=>/\.\.\.$/.test(x))&&hm.cadre.bg==='rgb(0, 0, 0)'&&hm.cadre.bd==='rgb(74, 74, 74)',
+  'rangée par secteur, chacun sous son en-tête « Secteur › » (« '+hm.entetes.slice(0,3).join(' », « ')+' »…, coupé en « ... » quand il est étroit) ; la surface suit la capitalisation (NVDA '+Math.round(hm.nvda&&hm.nvda.w)+' px, MU '+Math.round(hm.mu)+' px) ; le cadre noir au filet gris');
+const tonsOk=HMV.every(x=>hm.tons[x.s]===HMT[hmCran(x.pct)]);
+const legAtt=[-(.5+2.5*HMW),-(.5+1.5*HMW),-(.5+.5*HMW),0,.5+.5*HMW,.5+1.5*HMW,.5+2.5*HMW].map(v=>hmFr(v,1));
+ok(tonsOk&&hm.leg.map(x=>x.t).join(' ')===legAtt.join(' ')&&hm.leg.every((x,i)=>x.c===HMT[i]&&x.on==='true')&&hm.leg[2].tip==='−'+hmFr(.5+HMW,1)+' à −0,5%'
+  &&/^NVDA −1,29%$/.test(hm.nvda.txt)&&hm.nvda.c==='rgb(255, 255, 255)',
+  'sept crans de couleur au pas de '+HMW+' % (Intel '+hmFr(-3.2)+' : '+hm.tons.INTC+') ; la légende « '+hm.leg.map(x=>x.t).join(' ')+' » ; la case de Nvidia : « '+(hm.nvda&&hm.nvda.txt)+' » en blanc ('+(hm.nvda&&hm.nvda.fs)+' px)');
+ok(/plus forte hausse : Shopify \(\+4,90%\)/.test(hm.label)&&/plus forte baisse : Lumentum \(−9,78%\)/.test(hm.label)&&/46 en hausse, 54 en baisse/.test(hm.label)&&/^Carte Minotor · couleur = variation du jour · mis à jour à \d\d:\d\d$/.test(hm.src),
+  'la carte se lit au lecteur d’écran (« '+hm.label.slice(0,70)+'… ») ; dessous : « '+hm.src+' »');
+// Le survol d'une case : le secteur passe au bleu, la bulle du bas dit le prix, la capitalisation et la variation.
+const hmCase=s=>p.evaluate(s=>{const e=document.querySelector('.mt-b-carte .mt-hm-t[data-s="'+s+'"]');if(!e)return null;const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+Math.min(r.height/3,24)}},s);
+let hc=await hmCase('NVDA');await p.mouse.move(hc.x,hc.y);await p.waitForTimeout(150);
+await p.waitForFunction(()=>{const b=document.querySelector('.mt-b-carte .mt-hm-b');return b&&b.classList.contains('on')&&getComputedStyle(document.querySelector('.mt-b-carte .mt-hm-zm')).opacity==='1'},null,{timeout:2500}).catch(()=>{});
+const hmBulle=()=>p.evaluate(()=>{const b=document.querySelector('.mt-b-carte .mt-hm-b'),Z=b.closest('.mt-hm').getBoundingClientRect(),r=b.getBoundingClientRect(),s=document.querySelector('.mt-b-carte .mt-hm-s[data-k="et"]');
+  return {on:b.classList.contains('on'),txt:b.innerText.replace(/\s+/g,' ').trim(),dedans:r.left>=Z.left-.5&&r.right<=Z.right+.5&&r.bottom<=Z.bottom+.5&&r.top>=Z.top-.5,bleu:s?getComputedStyle(s).backgroundColor:'',
+    zm:getComputedStyle(document.querySelector('.mt-b-carte .mt-hm-zm')).opacity}});
+let hb=await hmBulle();
+ok(hb.on&&hb.txt==='NVDA 226,32 PRIX 5,45 T CAPITALISATION BOURSIÈRE −1,29% VARIATION DU JOUR'&&hb.dedans&&hb.bleu==='rgb(49, 121, 245)'&&hb.zm==='1',
+  'au survol de Nvidia : son secteur en bleu, la bulle du bas « '+hb.txt+' », dans la carte ; + / − / recadrer paraissent'+(hb.on&&hb.dedans&&hb.bleu==='rgb(49, 121, 245)'&&hb.zm==='1'?'':' — '+JSON.stringify(hb)));
+// La légende : un clic masque les valeurs d'un cran (la carte se repave sans elles), un second les rend.
+const nC2=HMV.filter(x=>hmCran(x.pct)===2).length;
+await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-li[data-i="2"]').click());await p.waitForTimeout(150);
+let hm2=await hmLire();
+await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-li[data-i="2"]').click());await p.waitForTimeout(150);
+let hm3=await hmLire();
+ok(nC2>5&&hm2.n===100-nC2&&hm2.leg[2].on==='false'&&hm2.leg[2].c==='rgb(37, 37, 37)'&&hm2.dedans&&hm2.aire>.6&&hm3.n===100&&hm3.leg[2].on==='true',
+  'la légende masque un cran ('+nC2+' valeurs en moins, la carte se repave : '+hm2.n+' cases, '+Math.round(hm2.aire*100)+' %) et le rend');
+// Un secteur en grand : « ‹ Tous • Secteur », ses seules valeurs, le focus sur « Tous » ; Échap revient, le focus sur l'en-tête.
+await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-h[data-k="et"]').click());await p.waitForTimeout(150);
+let hz=await hmLire();
+const ET=await p.evaluate(()=>MT_HM_VAL.et.split(' '));
+ok(hz.fil==='Tous • Technologie électronique'&&hz.n>=20&&hz.syms.every(s=>ET.includes(s))&&!hz.secteurs.length&&/mt-hm-tous/.test(hz.ae)&&hz.dedans&&hz.aire>.9,
+  'un clic sur l’en-tête ouvre le secteur en grand (« '+hz.fil+' », '+hz.n+' valeurs, le focus sur « Tous »)');
+await p.keyboard.press('Escape');await p.waitForTimeout(150);
+hz=await hmLire();
+ok(hz.fil===null&&hz.n===100&&/mt-hm-h\|et$/.test(hz.ae)&&await p.evaluate(()=>MT.ouvert),'Échap ramène à tous les secteurs (le focus revient à l’en-tête), la salle reste ouverte'+(hz.fil===null&&/mt-hm-h\|et$/.test(hz.ae)?'':' — '+JSON.stringify({fil:hz.fil,n:hz.n,ae:hz.ae})));
+await p.keyboard.press('Tab');await p.keyboard.press('Enter');await p.waitForTimeout(150);
+hz=await hmLire();const k2=hz.fil;
+await p.evaluate(()=>{const b=document.querySelector('.mt-b-carte .mt-hm-tous');b.focus();b.click()});await p.waitForTimeout(150);
+const hz2=await hmLire();
+ok(/^Tous • /.test(k2||'')&&hz2.fil===null&&hz2.n===100,'au clavier : Tab puis Entrée ouvre le secteur suivant (« '+k2+' ») ; « ‹ Tous » ramène à la carte entière');
+// Une case cliquée ouvre son secteur ; + agrandit (la carte glisse sous la souris), recadrer revient ; ⌘ / Ctrl + molette agrandit.
+hc=await hmCase('MSFT');await p.mouse.click(hc.x,hc.y);await p.waitForTimeout(150);
+hz=await hmLire();
+await p.evaluate(()=>mtHmOuvrir(null));await p.waitForTimeout(100);
+ok(hz.fil==='Tous • Services technologiques','un clic sur une case ouvre son secteur (« '+hz.fil+' »)');
+hc=await hmCase('NVDA');await p.mouse.move(hc.x,hc.y);
+await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-zb[data-mf="hm-zp"]').click());await p.waitForTimeout(150);
+let hk=await hmLire();
+const zr=await p.evaluate(()=>{const r=document.querySelector('.mt-b-carte .mt-hm').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}});
+await p.mouse.move(zr.x,zr.y);await p.mouse.down();await p.mouse.move(zr.x+60,zr.y+30,{steps:4});await p.mouse.move(zr.x-80,zr.y-40,{steps:6});await p.mouse.up();await p.waitForTimeout(100);
+const hk2=await hmLire(),glisse=await p.evaluate(()=>!document.querySelector('.mt-b-carte .mt-carte').classList.contains('ouvert'));
+await p.evaluate(()=>document.querySelector('.mt-b-carte .mt-hm-zb[data-mf="hm-zc"]').click());await p.waitForTimeout(150);
+const hk3=await hmLire();
+await p.mouse.move(zr.x,zr.y);await p.keyboard.down('Control');await p.mouse.wheel(0,-120);await p.keyboard.up('Control');await p.waitForTimeout(150);
+const hk4=await hmLire();
+await p.evaluate(()=>mtHmZoomer(0));await p.waitForTimeout(100);
+ok(Math.abs(hk.sc.w-1.5*hk.zw)<2&&hk.nvda.fs>=hm.nvda.fs&&hk2.sc.tr!==hk.sc.tr&&glisse&&Math.abs(hk3.sc.w-hk3.zw)<1&&hk4.sc.w>hk4.zw*1.2,
+  '+ agrandit la carte (×1,5 : '+Math.round(hk.sc.w)+' px pour '+Math.round(hk.zw)+'), elle glisse sous la souris ('+hk2.sc.tr+') sans ouvrir de secteur ; recadrer revient ; Ctrl + molette agrandit ('+Math.round(hk4.sc.w)+' px)');
 
 // ── La Fed (méthode FedWatch) et les obligations US : deux blocs ──
 const txLire=()=>p.evaluate(()=>{const b=document.getElementById('mt-b-fed'),o=document.getElementById('mt-b-oblig'),q=s=>(b.querySelector(s)||{}).textContent||'';return {pil:(document.querySelector('#mt-x-fed .mt-pil')||{}).textContent||'',

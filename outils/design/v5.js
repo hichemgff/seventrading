@@ -103,10 +103,13 @@
       var pc=a.size?t/a.size*100:0;
       items.push({k:k,n:(typeof nomCompte==='function'?nomCompte(a):(a.displayName||k)),ph:ph,live:!!a.live,t:t,pc:pc,f:a.propFirm||'',cum:cum.slice(-15)});
     });
-    R.classList.toggle('v2-a-tick',items.length>0);
-    if(!items.length)return;
+    // Le mode Swing (outils/swing/sw-barre.js) : les comptes du swing seulement, et tes positions après le net réel ; null en Scalping.
+    var swx=typeof window.jdTickSwing==='function'?window.jdTickSwing(items,d):null;
+    if(swx)items=swx.items;
+    R.classList.toggle('v2-a-tick',items.length>0||!!(swx&&swx.html));
+    if(!items.length&&!(swx&&swx.html))return;
     items.sort(function(a,b){return b.pc-a.pc});
-    var sig=net+'|'+items.map(function(x){return x.k+':'+Math.round(x.t)}).join(',');
+    var sig=net+'|'+items.map(function(x){return x.k+':'+Math.round(x.t)}).join(',')+(swx?'|'+swx.sig:'');
     if(sig===tickSig)return;
     var flash={};
     items.forEach(function(x){if(tickVal[x.k]!=null&&Math.round(tickVal[x.k])!==Math.round(x.t))flash[x.k]=x.t>tickVal[x.k]?'flash-up':'flash-down';tickVal[x.k]=x.t});
@@ -130,9 +133,10 @@
         +'<span class="v2-tk-v '+cl+'"><i aria-hidden="true">'+tri(x.t)+'</i>'+signe(x.t).replace(/^[+−-]/,'')+'</span>'
         +'<span class="v2-tk-p '+cl+'">'+(x.pc>=0?'+':'−')+Math.abs(x.pc).toFixed(2)+' %</span></span>';
     }).join('');
-    tickH=hn+h;
+    tickH=hn+(swx?swx.html:'')+h;
     requestAnimationFrame(tickRegler);
   }
+  window.jdTickMaj=function(){try{bandeau()}catch(e){}};
   /* Peu de comptes (la bande tient dans l'écran) : elle entre par le bord droit, traverse et
      revient par la droite (« entre »). Sinon : deux copies à la suite, en boucle sans couture.
      La vitesse ne dépend pas du nombre de comptes : 45 px par seconde. */

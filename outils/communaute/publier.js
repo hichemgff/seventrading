@@ -160,8 +160,10 @@ function cmCertifies(d){
 }
 /* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre), P&L et séances vérifiées (sv = le nombre de
    comptes dont la séance du jour vient de Tradovate par la synchro, outils/tradovate/verifiee.js) par date, sur 400 jours. */
-function socJours(d){
-  d=d||{};
+/* o.sansSwing : sans les séances swing (les positions clôturées d'un compte) — « Ta semaine » et le compositeur du scalping ;
+   le profil public, lui, garde toutes les journées. */
+function socJours(d,o){
+  d=d||{};var sansSw=!!(o&&o.sansSwing);
   var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
   var add=function(iso,k,v){
     iso=String(iso||'').slice(0,10); v=Number(v)||0;
@@ -170,7 +172,7 @@ function socJours(d){
   };
   ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){if(r&&C[r.id]&&Number(r.amount)>0){add(r.date,'pay',r.amount);add(r.date,'pn',1)}});
   Object.values(d.accounts||{}).forEach(function(a){
-    ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)})});
+    ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){if(sansSw&&x&&x.sw&&typeof x.sw==='object')return;add(x.date,'pnl',x.pl)})});
   });
   if(typeof tvvJours==='function'){var V=tvvJours(d,lim);Object.keys(V).forEach(function(iso){add(iso,'sv',V[iso])})}
   return j;
