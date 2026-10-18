@@ -63,6 +63,9 @@ if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')
   ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
   ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
   ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
+// la Discipline (la semaine, ses règles du swing, ce que Minotor vérifie) et l'Empire en mode Swing (outils/swing/sw-disc.js, sw-empire.js)
+if(SWING)etats.push(['swing discipline',"try{swfFermer(true)}catch(e){};var R=getUserData().risk;if(!R.regles.some(r=>r.id==='t-0'))['Stop posé à l’entrée','Plan écrit avant d’entrer','Risque par position limité','Revue du week-end faite'].forEach((l,i)=>R.regles.push({id:'t-'+i,label:l,desc:'',accounts:[],jours:[],mode:'swing'}));jdModeChoisir('swing',{sans:1});switchView('risk')"],
+  ['swing empire',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('empire')"]);
 const tout={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;

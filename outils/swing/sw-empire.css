@@ -1,1 +1,6 @@
-/* MINOTOR — mode Swing : empire (outils/swing/sw-empire.css). À écrire. */
+/* ═══ MINOTOR — L'EMPIRE EN MODE SWING (outils/swing/sw-empire.css) ═══
+   La page de l'Empire en mode Swing (sw-empire.js) garde les pièces de la page du Scalping (empire.css) : la carte héros, les
+   tuiles, les listes groupées d'iOS, la page de calendrier. Ici, ce qui est propre au swing : le R total d'une tuile garde
+   sa ligne, la ligne d'une position clôturée de la chronique ne coupe pas son montant. */
+#emp .swe-ks .emp-k>em span{white-space:nowrap}
+#emp .swe-ch-p .ap-li-v b{white-space:nowrap}
