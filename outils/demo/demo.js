@@ -46,7 +46,9 @@ function jdMondeChoisir(page,m,o){
   var f=JD_MONDE_RENDU[page];
   if(typeof f==='function'){try{f()}catch(e){console.warn('monde',page,e)}}
   if(!(o&&o.sansFocus)){
-    var b=document.querySelector('.jd-monde[data-page="'+page+'"] [aria-checked="true"]');
+    // le sélecteur visible de la page (un autre, dans un hôte caché — l'accueil du Scalping en mode Swing —, ne prend jamais le focus)
+    var L=[].slice.call(document.querySelectorAll('.jd-monde[data-page="'+page+'"] [aria-checked="true"]'));
+    var b=L.filter(function(x){return x.getClientRects().length>0})[0];
     if(b)try{b.focus({preventScroll:true})}catch(_){}
   }
 }
