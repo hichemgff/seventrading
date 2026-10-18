@@ -48,7 +48,7 @@ await p.evaluate(()=>{
     g:{iso:auj,k:'APX',cpt:'Apex 100K',f:'Apex',sym:'MNQ',tz:'P',n:3,net:182,t:[T(9,35,21400,21412,'L',1,24),T(10,5,21420,21395,'S',2,100),T(10,48,21390,21405,'L',1,30)]}};
   db['posts/p11']={uid:'u5',pseudo:'Marco.ES',texte:'Regardez cette ouverture.',img:false,cree:now-150*6e4,votes:{},nCom:0,cat:'seance',rp:{pid:'p0',uid:'u3',pseudo:'SniperNQ',cat:'seance'}};
   // Une publication dont les champs nouveaux ont été refusés : tout est dans l'enveloppe du texte.
-  db['posts/p12']={uid:'u6',pseudo:'QuantKid',texte:'Les semis tirent le marché ce matin.'+SF_MARQUE+JSON.stringify({v:2,cat:'micro'}),img:false,cree:now-170*6e4,votes:{},nCom:0};
+  db['posts/p12']={uid:'u6',pseudo:'QuantKid',texte:cmEnvTexte('Les semis tirent le marché ce matin.',{cat:'micro'},null),img:false,cree:now-170*6e4,votes:{},nCom:0};
   db['public/u4'].geo={la:48.9,lo:2.4};
   db['public/u7'].ville='Lyon, France';
   // Mon dernier payout a son certificat (rangé dans le coffre-fort, relié au payout).
@@ -83,6 +83,23 @@ ok(mi.sort().join()==='p12,p8'&&ma.join()==='p7','Micro : '+mi.join(', ')+' (don
 const env=await p.evaluate(()=>{const a=document.querySelector('#sf-p-p12');return a?a.innerText:''});
 await p.evaluate(()=>{sf.ana='tout';cmSecChoisir('tout')});await p.waitForTimeout(500);
 ok(!/JDS|\{"v":2/.test(env),'l’enveloppe ne se voit jamais dans le texte');
+// L'enveloppe que lit l'ancienne version (la production d'avant, un onglet resté ouvert : elle prend ce qui suit la marque
+// pour une séance) : une séance au premier niveau, sinon rien qu'elle sache lire ; la nouvelle relit tout, {v:2} compris.
+const EV=await p.evaluate(()=>{
+  const vieux=t=>{const i=t.indexOf(SF_MARQUE);if(i<0)return null;try{return JSON.parse(t.slice(i+SF_MARQUE.length))}catch(_){return null}};
+  const vieuxTexte=t=>{const i=t.indexOf(SF_MARQUE);return i<0?t:t.slice(0,i).trim()};
+  const s={iso:'2026-10-16',titre:'Séance',net:120,n:3,win:67,d0:34200,d1:36000,pts:[0,40,120],tr:[['09:31','L',40]]};
+  const pay={id:'q1',f:'Apex',c:'Apex 50K',v:1500,d:'2026-10-16',n:1,cert:true};
+  const tA=cmEnvTexte('Mon payout',{cat:'payout',pay:pay,ni:2},null), tB=cmEnvTexte('Ma séance',{cat:'seance',type:'seance',s:{x:1}},s);
+  const eA=cmEnv({texte:tA}), eB=cmEnv({texte:tB}), eC=cmEnv({texte:'Avant'+SF_MARQUE+JSON.stringify({v:2,cat:'micro'})});
+  return {vA:vieux(tA),txA:vieuxTexte(tA),vB:vieux(tB),txB:vieuxTexte(tB),
+    eA:{cat:eA.cat,pay:eA.pay&&eA.pay.id,ni:eA.ni,s:!!eA.s},eB:{cat:eB.cat,s:eB.s&&eB.s.n,v2:!!(eB.s&&eB.s._v2),x:!!(eB.s&&eB.s.x),tr:eB.s&&eB.s.tr&&eB.s.tr.length},eC:eC.cat,
+    txt:[sfTexte({texte:tA}),sfTexte({texte:tB})].join('|')};
+});
+ok(EV.vA===null&&EV.txA==='Mon payout'&&EV.vB&&EV.vB.n===3&&EV.vB.pts.length===3&&EV.txB==='Ma séance',
+  'l’ancienne version lit l’enveloppe sans se tromper : un payout, le texte seul ; une séance, la séance');
+ok(EV.eA.cat==='payout'&&EV.eA.pay==='q1'&&EV.eA.ni===2&&!EV.eA.s&&EV.eB.cat==='seance'&&EV.eB.s===3&&!EV.eB.v2&&!EV.eB.x&&EV.eB.tr===1&&EV.eC==='micro'&&EV.txt==='Mon payout|Ma séance',
+  'la nouvelle relit tout : '+JSON.stringify(EV.eA)+' · '+JSON.stringify(EV.eB)+' · {v:2} → '+EV.eC);
 // La catégorie de chaque publication, à côté de son heure.
 const cats=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.cm-liste .cm-post')].map(a=>[a.dataset.pid,(a.querySelector('.cm-cat')||{}).innerText||''])));
 ok(cats.p0==='Séance'&&cats.p6==='Payout'&&cats.p7==='Analyse macro'&&cats.p8==='Analyse micro'&&cats.p11==='Repartage','la catégorie en pastille : '+['p0','p6','p7','p8','p11'].map(k=>cats[k]).join(' · '));

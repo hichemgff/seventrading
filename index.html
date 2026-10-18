@@ -88148,8 +88148,10 @@ function ccClRangsHTML(reste,autres,P){
      · les payouts certifiés : seuls ceux dont le certificat de la prop firm est rangé dans le coffre-fort
        comptent dans la Communauté (classement, pouls, profils, trophées).
    Ce qu'une publication porte de plus part dans ses champs (cat, g, pay, chal, ev, rp, ni) ; si les règles
-   Firestore les refusent, dans une enveloppe glissée à la fin du texte (après SF_MARQUE : { v:2, … }), comme
-   la séance d'autrefois. La note et le repartage vivent dans le vote du membre (votes.<uid> = {l, n, r}) : la
+   Firestore les refusent, dans une enveloppe glissée à la fin du texte (après SF_MARQUE, cmEnvTexte), que
+   l'ancienne version lit sans se tromper : avec une séance, la séance au premier niveau (ce qu'elle a toujours
+   lu) et le reste dans « _v2 » ; sans séance, « ~ » devant le JSON, qu'elle ne sait pas lire (elle ne montre
+   que le texte et l'image). La note et le repartage vivent dans le vote du membre (votes.<uid> = {l, n, r}) : la
    règle qui laisse chacun respecter une publication les laisse passer aussi. Les images en plus :
    postImg/{pid}_2, _3… (la première reste postImg/{pid}).
    Styles : publier.css. Test : cminsta.mjs (et sfeed, commu).
@@ -88196,13 +88198,33 @@ function cmEnv(p){
   if(!p||typeof p!=='object')return {};
   var c=CM_ENV.get(p); if(c)return c;
   var E={}, t=String(p.texte||''), i=t.indexOf(SF_MARQUE);
-  if(i>=0){try{var j=JSON.parse(t.slice(i+SF_MARQUE.length));if(j&&j.v===2)E=Object.assign({},j);else if(j&&typeof j==='object')E={s:j}}catch(_){}}
+  if(i>=0){
+    var r=t.slice(i+SF_MARQUE.length);
+    try{
+      if(r.charAt(0)==='~'){var a=JSON.parse(r.slice(1));if(a&&typeof a==='object')E=Object.assign({},a)}
+      else{
+        var j=JSON.parse(r);
+        if(j&&j.v===2)E=Object.assign({},j);   // l'enveloppe des premiers essais
+        else if(j&&typeof j==='object'){var sj=Object.assign({},j);delete sj._v2;E=Object.assign({},j._v2&&typeof j._v2==='object'?j._v2:{},{s:sj})}
+      }
+    }catch(_){}
+  }
   ['cat','g','pay','chal','ev','rp','ni'].forEach(function(k){if(p[k]!=null)E[k]=p[k]});
   if(p.s&&typeof p.s==='object')E.s=p.s;
   CM_ENV.set(p,E);
   return E;
 }
 function sfPayload(p){return cmEnv(p).s||null}
+/* L'enveloppe : le texte, SF_MARQUE, puis ce que la publication porte de plus (x) et sa séance (s). L'ancienne
+   version (la production d'avant, un onglet resté ouvert) prend ce qui suit SF_MARQUE pour une séance : avec une
+   séance, ses champs restent au premier niveau et le reste va dans « _v2 » ; sans séance, « ~ » devant le JSON,
+   que JSON.parse refuse — elle ne montre alors que le texte et l'image, jamais une fausse séance. */
+function cmEnvTexte(texte,x,s){
+  x=Object.assign({},x); delete x.type; delete x.s;
+  var js=function(){return s?JSON.stringify(Object.assign({},s,{_v2:x})):'~'+JSON.stringify(Object.assign({v:2},x))}, j=js();
+  while(j.length>1800&&x.g&&x.g.t&&x.g.t.length>4){x.g=Object.assign({},x.g,{t:x.g.t.slice(0,Math.floor(x.g.t.length*.7))});j=js()}
+  return String(texte||'').slice(0,Math.max(0,1900-j.length))+SF_MARQUE+j;
+}
 function cmCat(p){
   var E=cmEnv(p);
   if(E.rp&&E.rp.cat&&CM_CATS[E.rp.cat])return E.rp.cat;
@@ -88443,7 +88465,7 @@ async function cmRepartagerOk(oid){
     try{ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{cat:rp.cat,rp:rp},mini?{av:mini}:{}))}
     catch(e){
       if(e.code!=='permission-denied'&&e.code!=='invalid-argument')throw e;
-      ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:t+SF_MARQUE+JSON.stringify({v:2,cat:rp.cat,rp:rp})}));
+      ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:cmEnvTexte(t,{cat:rp.cat,rp:rp},null)}));
     }
     await cmVoter(oid,function(v){v.r=true},true);
     spFermer(true); sfToast('Repartagée'); sf.pubie=ref.id;
@@ -89116,10 +89138,7 @@ async function sfPublier(){
     catch(e){
       if(e.code!=='permission-denied'&&e.code!=='invalid-argument')throw e;
       // Les règles n'acceptent que l'ancienne forme (ou Firestore refuse une donnée) : tout part dans l'enveloppe.
-      var env=Object.assign({v:2},plus); delete env.type; if(s)env.s=s;
-      var js=JSON.stringify(env);
-      while(js.length>1800&&env.g&&env.g.t&&env.g.t.length>4){env.g=Object.assign({},env.g,{t:env.g.t.slice(0,Math.floor(env.g.t.length*.7))});js=JSON.stringify(env)}
-      ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:texte.slice(0,Math.max(0,1900-js.length))+SF_MARQUE+js}));
+      ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:cmEnvTexte(texte,plus,s)}));
     }
     if(I.length){
       await F.setDoc(F.doc(window.fbDb,'postImg',ref.id),{uid:currentUser.uid,data:I[0]}); socImgCache[ref.id]=I[0];

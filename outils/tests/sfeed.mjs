@@ -52,8 +52,8 @@ log('publié :',await p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^post
 const pubLire=()=>p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x\d+$/.test(k)).sort((a,b)=>+a.slice(7)-+b.slice(7));const d=k.length?__db[k[k.length-1]]:null;
   const al=[...document.querySelectorAll('.jda-ov')].map(e=>e.innerText).join(' '),a=document.querySelector('.cm-post');
   const i=d?String(d.texte||'').indexOf('⁣JDS:'):-1,js=i>=0?JSON.parse(String(d.texte).slice(i+5)):null;
-  // l'enveloppe d'aujourd'hui ({v:2, cat, s}) ou la séance d'autrefois
-  const se=js&&(js.v===2?js.s:js);
+  // ce que lit l'ancienne version (la production d'avant) : la séance au premier niveau, le reste dans _v2
+  const se=js;
   return {d:!!d,type:d&&d.type,tr:d&&d.s&&d.s.tr,texte:!!(se&&se.n>0),seance:!!(a&&a.querySelector('.cm-act')),refus:window.__refus||[],alerte:/Publication impossible/.test(al)}});
 {const r=await pubLire();
  const okTr=Array.isArray(r.tr)&&r.tr.length>0&&r.tr.every(t=>t&&!Array.isArray(t)&&typeof t.h==='string'&&(t.s==='L'||t.s==='S')&&typeof t.n==='number');

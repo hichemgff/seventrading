@@ -363,7 +363,10 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     au compte : `{iso, k, cpt, f, sym, tz, n, net, t:['t0|t1|ent|sor|sens|qty|net|sec']}`), `pay` (`{id, f, c, v, d, n,
     cert}`), `chal` (`{id, f, c, d, t, se, v}`), `ev` (une annonce ou une news : `{k, id, t, fr, j, h, pays, imp, pr, pc, v,
     th, gl, urg}`), `rp` (un repartage : `{pid, uid, pseudo, cat}`) ; refusés par les règles, ils partent dans une enveloppe
-    au bout du texte (après `SF_MARQUE` : `{v:2, …}`, lue par `cmEnv`). Les images en plus : `postImg/{pid}_2`, `_3`… (six
+    au bout du texte (`cmEnvTexte`, après `SF_MARQUE`, lue par `cmEnv`) que **l'ancienne version lit sans se tromper** (elle
+    prend ce qui suit la marque pour une séance) : avec une séance, la séance au premier niveau et le reste dans `_v2` ; sans
+    séance, `~` puis `{v:2, …}`, qu'elle ne sait pas lire (le texte et l'image seulement, jamais une fausse séance) ; le
+    `{v:2, …}` seul des premiers essais se relit. Les images en plus : `postImg/{pid}_2`, `_3`… (six
     au plus). Le vote d'un membre : `votes.<uid>` = `{l (respect), n (sa note d'une séance, 1 à 5), r (repartagée)}`.
   - `annuaire/{empreinte}` — `{uid, maj}` : l'empreinte SHA-256 de « minotor: » + le numéro au format international, seulement
     si le membre l'a lié dans Explorer (jamais le numéro) ; lue une à une, jamais listée.
