@@ -1,2 +1,15 @@
 
-/* ═══ Les comptes démo — dm-kal ═══ */
+/* ═══ Les comptes démo — dm-kal ═══
+   Le sélecteur « Réel · Démo » du Calendrier : dans la barre, devant la mesure (le sélecteur segmenté d'Apple de demo.css,
+   à la hauteur des autres choix de la barre) ; au téléphone, sur toute la largeur (deux moitiés égales, cibles de 40 px).
+   La pastille « Démo » du pupitre et de l'année. */
+.kal-bg>.jd-monde{flex:0 0 auto}
+.kal-bg>.jd-monde>button{height:30px}
+.kal-k>span>.kal-dm-pil{margin-left:8px;vertical-align:middle}
+@media (max-width:760px){
+  .kal-bg>.jd-monde{display:flex;width:100%}
+  .kal-bg>.jd-monde>button{flex:1 1 0;min-width:0}
+}
+@media (max-width:760px),(pointer:coarse){
+  .kal-bg>.jd-monde>button{height:40px;min-height:40px}
+}
