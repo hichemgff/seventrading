@@ -72,6 +72,15 @@ if(SWING){const SWP="if(!getUserData().accounts['TRD-1-F'])"+(await import('./sw
 // la Communauté en mode Swing (outils/swing/sw-commu.js) : la section Positions (une position, un repartage), le compositeur, la grande vue
 if(SWING)etats.push(['swing commu',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});__db['posts/zsp']={uid:'u3',pseudo:'SniperNQ',texte:'Mon short sur le S&P.',img:false,cree:Date.now()-50*6e4,votes:{},nCom:0,cat:'position',sp:{sym:'MES',nom:'Micro S&P 500',sens:'short',qty:2,de:'2026-09-02',hDe:'16:20',iso:'2026-09-08',h:'17:30',e:7700,s:7580,st:7760,c:[7580],R:2,net:1192,n:6,we:1,m:'cible',th:'Divergence baissière sur le daily.'}};__db['posts/zsr']={uid:'u2',pseudo:'Eyniss',texte:'Belle gestion.',img:false,cree:Date.now()-60*6e4,votes:{},nCom:0,cat:'position',rp:{pid:'zsp',uid:'u3',pseudo:'SniperNQ',cat:'position'}};soc.posts=null;switchView('commu');soc.onglet='fil';sf.sec='positions';renderCommu()"],
   ['swing commu compo',"var b=document.querySelector('.cm-rac [onclick^=\"swmRacPosition\"]');b&&b.click()"],['swing commu grand',"swmOuvrir('zsp')"]);
+// le calendrier et les objectifs en mode Swing (outils/swing/sw-kal.js, sw-obj.js) : le mois, le panneau du jour, l'année ; une
+// semaine d'objectifs du swing et « Configurer »
+const SWO_G="var d=getUserData(),l=mondayOf(parisNow()),m=todayISO().slice(0,7),G=function(i,pe,s,di,t){return {id:i,period:pe,periodKey:pe==='week'?l:m,label:'',source:s,firm:'',size:0,dir:di,target:t,current:0,log:{},mode:'swing'}};"
+  +"d.goals=(d.goals||[]).filter(function(g){return g.mode!=='swing'}).concat([G('a1','week','sw-gain','up',800),G('a2','week','sw-stop','up',100),G('a3','week','sw-simul','down',2),G('a7','week','sw-we','down',1),G('a4','month','sw-r','up',3),G('a5','month','sw-reussite','up',60),G('a6','month','sw-risque','down',20)]);";
+if(SWING)etats.push(['swing calendrier',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';calMonth=null;switchView('calendar')"],
+  ['swing jour',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';calMonth=null;switchView('calendar');kalPanneau(todayISO())"],
+  ['swing année',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});calMonth=null;switchView('calendar');kalVue('annee')"],
+  ['swing objectifs',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';"+SWO_G+"OBJ.per='week';selWeek=null;switchView('goals')"],
+  ['swing objectifs cfg',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});"+SWO_G+"OBJ.per='week';switchView('goals');objCfgOuvrir({ong:'biblio'})"]);
 const tout={}, total={};
 // le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
 if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
