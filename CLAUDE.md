@@ -403,7 +403,7 @@ match /prive/{uid} {
 }
 ```
 
-### Règle Firestore de l'annuaire (« Trouver vos traders » par numéro, à publier)
+### Règle Firestore de l'annuaire (« Trouver vos traders » par numéro, publiée le 18 octobre 2026)
 
 Sans elle, la recherche par numéro et « Lier mon numéro » le disent (« la règle Firestore « annuaire » doit être publiée ») ;
 le reste d'Explorer marche. Personne ne prend l'empreinte d'un autre (`update` seulement sur la sienne, 18 octobre 2026) : lier
@@ -433,11 +433,17 @@ match /vocaux/{id} {
 }
 ```
 
-### Règle Firestore du direct (« En direct dans la Communauté », à publier)
+### Règle Firestore du direct (« En direct dans la Communauté », publiée le 18 octobre 2026)
 
 Sans elle, allumer le direct le dit tout de suite (une fenêtre, et la feuille « Modifier le profil ») et rien ne part ; le
 reste de la Communauté marche. Un abonné lit le direct d'un trader qu'il suit (`suivis` de son propre `public/{uid}`, qu'un
 profil privé publie aussi) ; un profil privé, seulement ses abonnés acceptés (`autorises`).
+**Le fichier de règles complet publié le 18 octobre 2026** (celui de la console, ces deux règles comprises) a été passé dans
+l'émulateur Firestore de Google (le jar `cloud-firestore-emulator` et `@firebase/rules-unit-testing`, installés hors du dépôt,
+projet `demo-…`) : 32 scénarios, direct (le propriétaire écrit, un champ en trop refusé ; l'abonné lit, le non-abonné, un membre
+sans profil et un visiteur non ; un profil privé : l'abonné accepté lit, les autres non ; lister refusé) et annuaire (lire une
+empreinte, jamais lister ; lier et relier la sienne ; prendre celle d'un autre, écrire au nom d'un autre, un champ en trop,
+effacer celle d'un autre : refusés). Pour arrêter l'émulateur, son numéro de processus (pas `pkill -f` : le motif tue le shell).
 
 ```
 match /direct/{uid} {
