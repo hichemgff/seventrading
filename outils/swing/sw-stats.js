@@ -398,39 +398,45 @@ function swsStyles(){
 }
 // Un petit lecteur de CSS : les règles (et celles des @media, @container, @supports) dont le sélecteur nomme #st2,
 // leur sélecteur réécrit pour #sws, leur déclaration recopiée telle quelle. Les commentaires et les chaînes sont sautés.
+// Il saute d'un caractère qui compte au suivant (une expression régulière) : quelques millisecondes pour 2 Mo.
 function swsCloner(t){
-  var i=0, n=t.length, re=/#st2(?![\w-])/;
-  var saute=function(){ // un commentaire ou une chaîne à la position i : on passe après
-    var c=t.charCodeAt(i);
-    if(c===47&&t.charCodeAt(i+1)===42){var e=t.indexOf('*/',i+2);i=e<0?n:e+2;return true}
-    if(c===34||c===39){i++;while(i<n&&t.charCodeAt(i)!==c){if(t.charCodeAt(i)===92)i++;i++}i++;return true}
-    return false;
+  var i=0, n=t.length, re=/#st2(?![\w-])/, SEL=/[{};()"']|\/\*/g, BLOC=/[{}"']|\/\*/g, BLANC=/\s*/y;
+  var apres=function(j,c){ // la fin d'un commentaire ou d'une chaîne qui commence en j
+    if(c==='/*'){var e=t.indexOf('*/',j+2);return e<0?n:e+2}
+    var k=j+1;while(k<n&&t[k]!==c){if(t[k]==='\\')k++;k++}return k+1;
   };
   var avant=function(){ // jusqu'à « { », « ; » ou « } » hors des parenthèses
-    var s=i, par=0;
-    while(i<n){
-      if(saute())continue;
-      var c=t.charCodeAt(i);
-      if(c===40)par++;else if(c===41)par--;
-      else if(par<=0&&(c===123||c===59||c===125))break;
-      i++;
+    var s=i, par=0, m, e=t.indexOf('{',i);
+    // le cas courant : un sélecteur sans « ; », « } », chaîne ni commentaire avant son « { »
+    if(e>=0){var x=t.slice(s,e);if(!/[;}"']|\/\*/.test(x)){i=e;return x}}
+    SEL.lastIndex=i;
+    while((m=SEL.exec(t))){var c=m[0];
+      if(c==='/*'||c==='"'||c==="'"){SEL.lastIndex=apres(m.index,c);continue}
+      if(c==='(')par++;else if(c===')')par--;
+      else if(par<=0){i=m.index;return t.slice(s,i)}
     }
-    return t.slice(s,i);
+    i=n;return t.slice(s);
   };
   var corps=function(){ // à « { » : le texte du bloc (blocs intérieurs compris), puis on passe après « } »
-    var s=++i, prof=1;
-    while(i<n){
-      if(saute())continue;
-      var c=t.charCodeAt(i);
-      if(c===123)prof++;else if(c===125){prof--;if(!prof)break}
-      i++;
+    var s=i+1, prof=1, m, e=t.indexOf('}',s);
+    // le cas courant : une déclaration sans bloc intérieur, chaîne ni commentaire
+    if(e>=0){var x=t.slice(s,e);if(!/[{"']|\/\*/.test(x)){i=e+1;return x}}
+    BLOC.lastIndex=s;
+    while((m=BLOC.exec(t))){var c=m[0];
+      if(c==='/*'||c==='"'||c==="'"){BLOC.lastIndex=apres(m.index,c);continue}
+      if(c==='{')prof++;else{prof--;if(!prof){i=m.index+1;return t.slice(s,m.index)}}
     }
-    var b=t.slice(s,i);i++;return b;
+    i=n;return t.slice(s);
+  };
+  var blanc=function(){ // les espaces et les commentaires
+    for(;;){BLANC.lastIndex=i;BLANC.exec(t);i=BLANC.lastIndex;
+      if(t.charCodeAt(i)===47&&t.charCodeAt(i+1)===42){i=apres(i,'/*');continue}
+      return}
   };
   var liste=function(){
     var out='';
     for(;;){
-      for(;;){if(i<n&&/\s/.test(t[i])){i++;continue}if(i<n&&saute())continue;break}
+      blanc();
       if(i>=n||t[i]==='}')return out;
       var sel=avant().trim();
       if(i>=n)return out;
