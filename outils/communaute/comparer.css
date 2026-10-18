@@ -332,6 +332,12 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 
 /* ══ LE CLASSEMENT ══ */
 #soc-host .cc-cl-ctl{display:flex;align-items:center;gap:10px 12px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid var(--cc-ln)}
+/* « N payouts sans certificat ne comptent pas · Certifier » : la capsule de verre, le sceau blanc */
+#soc-host .cc-cl-ctl .cc-cert{margin-left:auto;font-size:12.5px;font-weight:500;color:var(--cc-mute)}
+#soc-host .cc-cl-ctl .cc-cert b{font-weight:600;color:#fff}
+#soc-host .cc-cl-ctl .cc-cert svg{width:16px;height:16px}
+#soc-host .cc-cl-ctl .cc-cert svg .p{fill:#fff;stroke:none}
+#soc-host .cc-cl-ctl .cc-cert svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.2}
 /* Ta place : le remplissage gris d'Apple, un clic t'amène à ta ligne */
 #soc-host .cc-moi{all:unset;box-sizing:border-box;flex:0 1 380px;min-width:0;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:18px;cursor:pointer;
   background:rgba(118,118,128,.16);box-shadow:none;transition:background .2s,transform .25s cubic-bezier(.34,1.36,.64,1)}
@@ -391,6 +397,10 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 #soc-host .cc-bd i.g{background:var(--cc-g)}
 #soc-host .cc-bd i.r{background:var(--cc-r)}
 #soc-host .cc-bd i.p::after{content:'';position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+/* le classement des payouts : un jour sans payout = un petit trait gris ; un jour de payout certifié = une barre verte (un gain) */
+#soc-host .cc-bd i.o{height:4px;background:var(--cc-piste)}
+#soc-host .cc-bd i.o.p{height:14px;background:var(--cc-g)}
+#soc-host .cc-bd i.o.p::after{display:none}
 /* La suite du classement : des bandes de verre, ta ligne un peu plus claire */
 #soc-host .cc-cl-b{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 #soc-host .cc-cl-b h3{margin:4px 4px 0;font-size:15px;font-weight:600;color:#fff}
@@ -423,6 +433,9 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 #soc-host .cc-cl-leg i.g{background:var(--cc-g)}
 #soc-host .cc-cl-leg i.r{background:var(--cc-r)}
 #soc-host .cc-cl-leg i.p::after{content:'';position:absolute;left:50%;top:-5px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#fff}
+#soc-host .cc-cl-leg i.o{height:4px;background:var(--cc-piste)}
+#soc-host .cc-cl-leg i.o.p{height:12px;background:var(--cc-g)}
+#soc-host .cc-cl-leg i.o.p::after{display:none}
 #soc-host .cc-cl-leg em{flex:1 1 100%;font-style:normal;color:var(--cc-mute2)}
 
 /* ══ Tablettes et téléphones ══ */

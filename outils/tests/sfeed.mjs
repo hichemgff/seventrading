@@ -52,7 +52,9 @@ log('publié :',await p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^post
 const pubLire=()=>p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x\d+$/.test(k)).sort((a,b)=>+a.slice(7)-+b.slice(7));const d=k.length?__db[k[k.length-1]]:null;
   const al=[...document.querySelectorAll('.jda-ov')].map(e=>e.innerText).join(' '),a=document.querySelector('.cm-post');
   const i=d?String(d.texte||'').indexOf('⁣JDS:'):-1,js=i>=0?JSON.parse(String(d.texte).slice(i+5)):null;
-  return {d:!!d,type:d&&d.type,tr:d&&d.s&&d.s.tr,texte:!!(js&&js.n>0),seance:!!(a&&a.querySelector('.cm-act')),refus:window.__refus||[],alerte:/Publication impossible/.test(al)}});
+  // l'enveloppe d'aujourd'hui ({v:2, cat, s}) ou la séance d'autrefois
+  const se=js&&(js.v===2?js.s:js);
+  return {d:!!d,type:d&&d.type,tr:d&&d.s&&d.s.tr,texte:!!(se&&se.n>0),seance:!!(a&&a.querySelector('.cm-act')),refus:window.__refus||[],alerte:/Publication impossible/.test(al)}});
 {const r=await pubLire();
  const okTr=Array.isArray(r.tr)&&r.tr.length>0&&r.tr.every(t=>t&&!Array.isArray(t)&&typeof t.h==='string'&&(t.s==='L'||t.s==='S')&&typeof t.n==='number');
  const ok=r.d&&r.seance&&!r.alerte&&(strict?r.texte:(r.type==='seance'&&okTr&&!r.refus.length));
@@ -83,11 +85,16 @@ log('stories vues :',await p.evaluate(()=>Object.keys(sf.vus).length),'| fermée
 // profil
 await p.evaluate(()=>sfProfil('u3'));await p.waitForTimeout(900);
 await p.screenshot({path:S+'shots/sf_'+W+'_profil.png'});
-log('profil :',await p.evaluate(()=>document.querySelector('.cm-pf-qui h2').innerText+' · activités='+document.querySelectorAll('.cm-pa').length));
+await p.waitForTimeout(600);
+{const r=await p.evaluate(()=>({nom:(document.querySelector('.cm-ig-l1 h2')||{}).innerText||'',tuiles:document.querySelectorAll('#cm-ig-c .cm-tuile').length,
+  n:[...document.querySelectorAll('.cm-ig-n>*')].map(x=>x.innerText.replace(/\s+/g,' ')).join(' · '),rond:getComputedStyle(document.querySelector('.cm-ig-av .cm-ro')).borderRadius}));
+ const ok=/SniperNQ/.test(r.nom)&&r.tuiles>=1&&/publication/.test(r.n)&&/abonné/.test(r.n)&&/abonnement/.test(r.n)&&r.rond==='50%';
+ log((ok?'OK':'ÉCHEC')+' profil façon Instagram : '+r.nom+' · '+r.n+' · tuiles du mur='+r.tuiles+' · photo ronde='+r.rond);
+ if(!ok)process.exitCode=1;}
 await p.evaluate(()=>sfProfilRetour());
 // les autres onglets intacts
 await p.evaluate(()=>socOnglet('classement'));await p.waitForTimeout(500);
-log('classement :',await p.evaluate(()=>document.querySelectorAll('#soc-host tbody tr').length+' lignes, bandeau profil='+(document.getElementById('soc-profil').innerHTML!=='')));
+log('classement :',await p.evaluate(()=>document.querySelectorAll('#soc-host .cc-pod-c:not(.vide),#soc-host .cc-cl-l').length+' traders · critère='+(document.querySelector('#soc-host .cc-cl-tete h2')||{}).innerText+', bandeau profil='+(document.getElementById('soc-profil').innerHTML!=='')));
 await p.evaluate(()=>socOnglet('comparer'));await p.waitForTimeout(600);
-log('comparer :',await p.evaluate(()=>document.querySelectorAll('.soc-vue').length+' vues'));
+log('comparer :',await p.evaluate(()=>document.querySelectorAll('#soc-host .cc-tr').length+' traders'));
 console.log(errs.join('\n')||'NO ERRORS');await fin();
