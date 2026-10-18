@@ -11,20 +11,16 @@
  *   rp      : le P&L réalisé du jour de chaque compte (contrôle de complétude) ;
  *   maj     : change quand un trade attend Minotor (l'onglet Minotor l'écoute) ;
  *   origine : l'adresse du dernier onglet Minotor qui s'est présenté.
- *   demandes : les comptes reliés dont l'historique est à demander (l'onglet Tradovate les lit) ;
- *   essais   : {env|compte : {at, ok, statut, n, msg}}, ce qu'a répondu Tradovate.
  * Dans chrome.storage.session (survit au sommeil du worker) : la santé du flux.
  * Il ne contacte jamais Tradovate ni aucun serveur : il relaie seulement, de
- * l'onglet Tradovate vers l'onglet Minotor du même navigateur. La demande de
- * l'historique part de l'onglet Tradovate lui-même, par sa connexion déjà ouverte. */
+ * l'onglet Tradovate vers l'onglet Minotor du même navigateur. */
 'use strict';
 
-var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'demandes', 'essais'];
-var REESSAI_MS = 6 * 3600e3;              // un historique refusé n'est redemandé qu'après 6 h
+var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck'];
 var JOURS = 10;                             // au-delà, le relevé CSV prend le relais
 // histo    : {env|compte : {csv, at, emp}}, le relevé « Performance » capté (tout l'historique) ;
 // histoAck : {env|compte : emp}, le relevé déjà importé par Minotor.
-var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, demandes: [], essais: {} };
+var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {} };
 var sante = {};                             // env → {derniere}
 var pret = charger();
 
@@ -38,7 +34,6 @@ function charger() {
         S.envoyer = Array.isArray(o.envoyer) ? o.envoyer : []; S.uid = o.uid || '';
         S.rp = o.rp || {}; S.origine = o.origine || ''; S.maj = o.maj || 0;
         S.histo = o.histo || {}; S.histoAck = o.histoAck || {};
-        S.demandes = Array.isArray(o.demandes) ? o.demandes : []; S.essais = o.essais || {};
         un();
       });
     } catch (e) { un(); }
@@ -91,7 +86,7 @@ function recevoir(m) {
     if (JSON.stringify(S.rp[cle]) !== JSON.stringify(l)) { S.rp[cle] = l; change = true; }
   });
   if (attend) S.maj = Date.now();           // l'onglet Minotor écoute ce changement
-  if (change) { elaguer(); majDemandes(); sauver(); }
+  if (change) { elaguer(); sauver(); }
   sante[env] = { derniere: Date.now() };
   try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
 }
@@ -153,8 +148,7 @@ function recevoirHisto(m) {
   S.histo[key] = { csv: csv, at: Date.now(), emp: emp };
   elaguerHisto();
   if (compteLie(env, compte)) S.maj = Date.now();   // l'onglet Minotor écoute ce changement
-  majDemandes();
-  sauver(['histo', 'histoAck', 'maj', 'demandes']);
+  sauver(['histo', 'histoAck', 'maj']);
 }
 // Les relevés qui attendent Minotor : seulement pour un compte relié, pas encore importé.
 function histoEnAttente() {
@@ -167,31 +161,7 @@ function histoEnAttente() {
   });
   return out;
 }
-function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; majDemandes(); sauver(['histoAck', 'demandes']); } }
-
-// ── L'historique demandé à la liaison ──
-// Un compte relié dont on n'a ni importé ni capté l'historique : l'onglet Tradovate le demandera
-// (une fois ; refusé, pas avant 6 h). Rien n'est envoyé d'ici : c'est la liste que l'onglet lit.
-function majDemandes() {
-  var l = [];
-  S.envoyer.forEach(function (cle) {
-    var c = S.comptes[cle]; if (!c || !c.nom) return;
-    var key = c.env + '|' + c.nom, e = S.essais[key];
-    if (S.histoAck[key] || S.histo[key]) return;            // déjà là
-    if (e && (e.ok || Date.now() - (e.at || 0) < REESSAI_MS)) return;
-    l.push({ env: c.env, nom: c.nom, id: c.id });
-  });
-  if (JSON.stringify(l) === JSON.stringify(S.demandes)) return false;
-  S.demandes = l; return true;
-}
-// Ce que Tradovate a répondu à la demande d'historique.
-function recevoirEssai(m) {
-  var env = m.env; if (env !== 'demo' && env !== 'live') return;
-  var key = env + '|' + String(m.compte || '');
-  S.essais[key] = { at: Date.now(), ok: !!m.ok, statut: m.statut == null ? null : m.statut, n: Number(m.n) || 0, msg: String(m.msg || '').slice(0, 160) };
-  majDemandes();
-  sauver(['essais', 'demandes']);
-}
+function accuserHisto(cle, emp) { if (cle && emp) { S.histoAck[cle] = emp; sauver(['histoAck']); } }
 
 // À l'installation : la page de bienvenue, une fois.
 chrome.runtime.onInstalled.addListener(function (d) {
@@ -205,24 +175,22 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
     if (!msg || !msg.k) { repondre({}); return; }
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'essai') { recevoirEssai(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), essais: S.essais }); return; }
+    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente() }); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
       var o = '';
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
-      majDemandes();
-      sauver(['uid', 'envoyer', 'origine', 'demandes']);
-      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), essais: S.essais });
+      sauver(['uid', 'envoyer', 'origine']);
+      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente() });
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }
     if (msg.k === 'histoAck') { accuserHisto(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'etat') {
       var n = 0; lotsEnAttente().forEach(function (l) { n += l.rows.length; });
-      repondre({ uid: S.uid, envoyer: S.envoyer, comptes: S.comptes, enAttente: n, histo: histoEnAttente().length, sante: sante, origine: S.origine, essais: S.essais });
+      repondre({ uid: S.uid, envoyer: S.envoyer, comptes: S.comptes, enAttente: n, histo: histoEnAttente().length, sante: sante, origine: S.origine });
       return;
     }
     repondre({});

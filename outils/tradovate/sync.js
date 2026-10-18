@@ -12,12 +12,11 @@
  *
  * Protocole (voir extension/tradovate-minotor/minotor.js) :
  *   page → ext : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'}
- *   ext → page : {source:'minotor-tvx-ext',  type:'hello'|'comptes'|'lot'|'histo'|'essais'}
- *   (essais : ce que Tradovate a répondu à la demande d'historique faite à la liaison, extension 0.4)
+ *   ext → page : {source:'minotor-tvx-ext',  type:'hello'|'comptes'|'lot'}
  */
 (function () {
   'use strict';
-  var TVX = { ext: false, vus: {}, dernier: 0, demarre: false, essais: {} };
+  var TVX = { ext: false, vus: {}, dernier: 0, demarre: false };
   window.TVX = TVX;
 
   function on() { try { return localStorage.getItem('jd-tvx-on') !== '0'; } catch (e) { return true; } }
@@ -91,21 +90,6 @@
       (d.liste || []).forEach(function (c) { if (c && c.cle) TVX.vus[c.cle] = c; });
       rafraichirPanneau();
       proposerLiaison();
-      return;
-    }
-    if (d.type === 'essais') {
-      var avant = TVX.essais || {}, neufs = d.essais || {};
-      TVX.essais = neufs;
-      // Un refus qu'on n'avait pas encore vu, pour un compte relié : on le dit une fois.
-      var l = liens().map;
-      Object.keys(neufs).forEach(function (k) {
-        var e = neufs[k], a = avant[k];
-        if (!e || e.ok || (a && a.at === e.at) || !uid()) return;
-        var i = k.indexOf('|'), env = k.slice(0, i), nomT = k.slice(i + 1);
-        var lie = Object.keys(l).some(function (cle) { var x = TVX.vus[cle]; return x && x.env === env && String(x.nom) === nomT; });
-        if (lie) toast('Tradovate n’a pas donné l’historique de ' + esc(nomT), 'Dans Tradovate : Rapports → Performance, choisis ce compte et télécharge le CSV. Minotor le range tout seul.');
-      });
-      rafraichirPanneau();
       return;
     }
     // Avant la connexion, un lot ou un relevé n'a pas encore de compte où aller : l'extension les réoffre au « whois » de la connexion.
@@ -226,6 +210,7 @@
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
       toastHisto(nom, neuf.length);
       redessiner(nom);
+      rafraichirPanneau();                              // le panneau de Mon profil passe à « ✓ historique importé »
     }
     versExt('histoAck', { cle: h.cle, emp: h.emp });
   }
@@ -367,18 +352,22 @@
       if (relies.length) {
         h += '<div class="tvx-relies">';
         relies.forEach(function (n) {
-          var x = d.accounts[n].tvx, es = (TVX.essais || {})[x.env + '|' + x.nom];
-          // L'historique : importé, ou ce que Tradovate a répondu à la demande faite à la liaison.
-          var hist = x.histo ? ' · historique importé'
-            : !es ? ''
-            : es.ok ? ' · historique reçu : ' + es.n + ' trade' + (es.n > 1 ? 's' : '')
-            : ' · <em class="tvx-ko">Tradovate a refusé l’historique' + (es.statut ? ' (' + esc(String(es.statut)) + ')' : '') + '</em>';
+          var x = d.accounts[n].tvx;
           h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + (x.env === 'live' ? 'Live' : 'Démo') + hist + '</span></div>'
+            + '<span>' + esc(x.nom) + ' · ' + (x.env === 'live' ? 'Live' : 'Démo') + (x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>' : '') + '</span></div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
+          // L'étape guidée : tant que l'historique n'est pas importé, les trois clics à faire dans Tradovate.
+          if (!x.histo) {
+            h += '<div class="tvx-guide"><div class="tvx-guide-t">Récupérer tout l’historique de ce compte</div>'
+              + '<ol class="tvx-guide-l">'
+              + '<li>Dans <b>Tradovate</b>, ouvre <b>Rapports&nbsp;→&nbsp;Performance</b>.</li>'
+              + '<li>Choisis <b>' + esc(x.nom) + '</b> et la période depuis l’ouverture du compte.</li>'
+              + '<li>Clique sur <b>Download CSV</b>.</li>'
+              + '</ol>'
+              + '<div class="tvx-guide-f">Minotor range tout seul tes trades passés sur la carte, sans doublon. À faire une fois par compte ; le direct, lui, arrive tout seul pendant que tu trades.</div></div>';
+          }
         });
         h += '</div>';
-        h += '<div class="tvx-aide tvx-aide-hist">À la liaison, l’extension demande <b>tout l’historique</b> du compte à Tradovate, par ton onglet Tradovate ouvert. Si Tradovate le refuse : <b>Rapports → Performance</b>, choisis ce compte et la période depuis son ouverture, puis <b>télécharge le CSV</b> — Minotor le range tout seul sur la carte, sans doublon.</div>';
       }
       if (vus.length) {
         h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';

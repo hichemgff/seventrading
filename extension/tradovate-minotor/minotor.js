@@ -6,10 +6,10 @@
  *
  * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'}
  *   (ack porte lotId et les ids des trades rangés ; histoAck porte cle et emp)
- * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'essais'} */
+ * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'} */
 (function () {
   'use strict';
-  var VER = '0.4.0';
+  var VER = '0.4.1';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -32,8 +32,6 @@
     }
     if (r.lots) r.lots.forEach(function (lot) { versPage('lot', { lot: lot }); });
     if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle }); });
-    // Ce que Tradovate a répondu à la demande d'historique (toujours renvoyé : la page peut l'avoir manqué).
-    if (r.essais) versPage('essais', { essais: r.essais });
   }
 
   function tirer() { auWorker({ k: 'pull' }).then(pousser); }
@@ -51,7 +49,7 @@
   // Un trade attend Minotor (maj), ou un compte Tradovate apparaît : on tire.
   try {
     chrome.storage.onChanged.addListener(function (ch, zone) {
-      if (zone === 'local' && (ch.maj || ch.comptes || ch.essais)) tirer();
+      if (zone === 'local' && (ch.maj || ch.comptes)) tirer();
     });
   } catch (e) {}
 

@@ -189,6 +189,16 @@ const CSVH = [
   'MNQZ6,505,506,1,21040,21020,-40,10/14/2026 14:20:00,10/14/2026 14:26:00'
 ].join('\r\n');
 const carnetH = () => p.evaluate(n => (getUserData().accounts[n].challenge.tv.trades || []).map(t => ({ id: t.id, date: t.date, brut: t.brut })), HN);
+// Le panneau, pour le compte Tradovate « HIST-1 » : l'étape guidée est-elle là, l'historique est-il importé ?
+const panneauHist = async () => { await p.evaluate(() => openSettings()); await pause(400); const r = await p.evaluate(() => {
+  const el = document.getElementById('tvx-pref'); if (!el) return {};
+  const guides = [...el.querySelectorAll('.tvx-guide')].map(g => g.textContent);
+  const lie = [...el.querySelectorAll('.tvx-lie')].find(l => /HIST-1/.test(l.textContent));
+  return { guide: guides.some(t => /HIST-1/.test(t) && /Rapports.*Performance/.test(t) && /Download CSV/.test(t)), importe: !!(lie && /✓ historique importé/.test(lie.textContent)) };
+}); try { await p.evaluate(() => closeSettings()); } catch (e) {} await pause(150); return r; };
+// ── 11a. À la liaison, l'étape guidée (les trois clics) s'affiche pour ce compte ──
+let pg = await panneauHist();
+ok(pg.guide && !pg.importe, 'à la liaison, le panneau guide l’import : Rapports → Performance → Download CSV, pour HIST-1');
 // Un relevé pour un compte NON relié : rien, pas d'accusé (il attend dans l'extension).
 await ext('histo', { env: 'demo', compte: 'INCONNU-1', csv: CSVH, emp: 'eX', cle: 'demo|INCONNU-1' });
 await pause(300);
@@ -204,6 +214,9 @@ ok(ch.some(t => t.id === '503-504' && t.date === '2026-10-06') && ch.some(t => t
 const toastH = await p.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; return l.length ? l[l.length - 1].textContent : ''; });
 ok(/2 trades d’historique importés/.test(toastH), 'une bulle annonce l’import de l’historique : ' + JSON.stringify(toastH.slice(0, 60)));
 ok((await pageMsgs()).some(m => m.type === 'histoAck' && m.cle === 'demo|HIST-1' && m.emp === 'e1'), 'le relevé est accusé (il ne sera plus réoffert)');
+// ── 11b. Une fois importé, le panneau confirme et l'étape guidée disparaît ──
+pg = await panneauHist();
+ok(pg.importe && !pg.guide, 'l’historique importé : le panneau dit « ✓ historique importé » et l’étape guidée s’efface');
 // Rejoué : aucun doublon.
 await ext('histo', { env: 'demo', compte: 'HIST-1', csv: CSVH, emp: 'e2', cle: 'demo|HIST-1' });
 await pause(400);

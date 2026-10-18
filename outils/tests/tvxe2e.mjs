@@ -72,13 +72,6 @@ const TRADOVATE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><t
     return { instance: a instanceof WebSocket, natif: a.send === WebSocket.prototype.send && typeof a.close === 'function', open: WebSocket.OPEN === 1 };
   };
   window.__recevoir = function (i, data) { window.__ws[i].dispatchEvent(new MessageEvent('message', { data: data })); };
-  // La socket « connectée » (ouverte et authentifiée, comme chez Tradovate) : on note ce qu'on y envoie.
-  window.__envoyes = [];
-  window.__connecter = function (i) {
-    var s = window.__ws[i];
-    Object.defineProperty(s, 'readyState', { get: function () { return 1; }, configurable: true });
-    s.send = function (x) { window.__envoyes.push(String(x)); };
-  };
   // Le relevé « Performance » : comme l'appli (superagent → XHR POST), avec un jeton en en-tête que le crochet ne doit jamais lire.
   window.__rapport = function (url, body) {
     return new Promise(function (res, rej) {
@@ -157,8 +150,7 @@ const auj = C.auj, [Y, Mo, D] = auj.split('-').map(Number), td = { year: Y, mont
 const iso = h => auj + 'T' + h + 'Z';                    // l'heure UTC du jour de Paris (le trade tombe le jour même à Paris)
 const SNAP = 'a' + JSON.stringify([{ s: 200, i: 3, d: {
   users: [{ id: 7, name: 'trader' }],
-  accounts: [{ id: 88, name: 'APEX-123456-07', userId: 7, active: true, evaluationSize: 50000 },
-    { id: 89, name: 'LFF-AUTO-01', userId: 7, active: true, evaluationSize: 25000 }],
+  accounts: [{ id: 88, name: 'APEX-123456-07', userId: 7, active: true, evaluationSize: 50000 }],
   products: [{ id: 2, name: 'MNQ', valuePerPoint: 2 }],
   contractMaturities: [{ id: 20, productId: 2, expirationMonth: 202612 }],
   contracts: [{ id: 200, name: 'MNQZ6', contractMaturityId: 20 }],
@@ -193,7 +185,6 @@ const crochet = await tv.evaluate(() => ({ hook: window.__tvxHook === true, pars
 ok(crochet.hook && crochet.parse, 'le crochet est dans la page Tradovate, malgré sa CSP');
 const nat = await tv.evaluate(() => window.__ouvrir());
 ok(nat.instance && nat.natif && nat.open, 'la socket reste la socket native (instanceof, send, constantes) : l’appli n’y voit rien');
-await tv.evaluate(() => window.__connecter(0));
 await tv.evaluate(s => window.__recevoir(0, s), SNAP);
 // La socket du marché : une paire au même format, qui ne doit jamais être lue.
 await tv.evaluate(s => window.__recevoir(1, s), 'a' + JSON.stringify([props('fillPair', { id: 999, buyFillId: 1, sellFillId: 2, qty: 1, buyPrice: 1, sellPrice: 2 })]));
@@ -222,26 +213,6 @@ ok(lie && lie.env === 'demo' && lie.id === 88, 'relié par la liste de choix' + 
 let c = await attendre(async () => { const l = await carnet(); return l.length === 1 ? l : null; }, 4000);
 ok(c && c[0] === '101-103:L:40:15:31:02', 'le trade du jour entre dans le carnet (long, +$40, 15:31 à Paris) : ' + JSON.stringify(c));
 ok(!!(await attendre(async () => { const d = await disque(); return d.envoye && d.envoye['demo|88'] && d.envoye['demo|88']['101-103']; }, 3000)), '… et il est accusé dans l’extension');
-
-// ── L'historique demandé à la liaison (voie 2) : ici, Tradovate refuse ──
-const envoi = await attendre(() => tv.evaluate(() => window.__envoyes.find(x => x.indexOf('reports/requestreport\n') === 0)), 5000);
-ok(!!envoi, 'à la liaison, l’onglet Tradovate demande l’historique sur la connexion ouverte');
-const [pt, idReq, q, corpsTxt] = String(envoi || '').split('\n');
-let corps = {}; try { corps = JSON.parse(corpsTxt); } catch (e) {}
-const pAcc = (corps.params || []).find(x => x.name === 'account');
-ok(corps.name === 'Performance' && pAcc && pAcc.value === 'APEX-123456-07' && corps.representationType === 'csv' && q === '',
-  '… le relevé « Performance » de ce compte, en CSV : ' + JSON.stringify(corps).slice(0, 120));
-ok(!/JETON|authoriz|bearer|token/i.test(envoi || ''), '… sans jeton ni en-tête : seulement la demande de relevé');
-await tv.evaluate(a => window.__recevoir(0, 'a' + JSON.stringify([{ s: 404, i: Number(a), d: 'Not found' }])), idReq);
-const essaiKo = await attendre(async () => { const d = await disque(); return d.essais && d.essais['demo|APEX-123456-07']; }, 4000);
-ok(essaiKo && essaiKo.ok === false && essaiKo.statut === 404, 'le refus de Tradovate est retenu par le worker : ' + JSON.stringify(essaiKo));
-const toastKo = await attendre(() => m.evaluate(() => { const l = [...document.querySelectorAll('#tvx-banc .tvx-toast')]; const t = l.length ? l[l.length - 1].textContent : ''; return /pas donné l’historique/.test(t) ? t : null; }), 4000);
-ok(!!toastKo, 'Minotor le dit dans une bulle, avec le geste à faire : ' + JSON.stringify(String(toastKo).slice(0, 80)));
-const panKo = await attendre(() => m.evaluate(() => { const e = document.getElementById('tvx-pref'); const t = e ? e.textContent : ''; return /a refusé l’historique \(404\)/.test(t) ? t : null; }), 4000);
-ok(!!panKo, 'le panneau de Mon profil dit « Tradovate a refusé l’historique (404) »');
-await pause(800);
-ok((await tv.evaluate(() => window.__envoyes.filter(x => x.indexOf('reports/requestreport') === 0).length)) === 1, 'refusé : il n’est pas redemandé en boucle');
-ok((await carnet()).length === 1, '… et le carnet n’a pas bougé');
 await m.evaluate(() => { try { closeSettings(); } catch (e) {} });
 
 // ── Un trade en direct ──
@@ -297,9 +268,7 @@ const popup = await pop.evaluate(() => ({ etat: document.getElementById('tx-etat
   badge: [...document.querySelectorAll('.tx-badge')].map(b => b.textContent).join(','), lien: document.getElementById('tx-ouvrir').getAttribute('href') }));
 ok(/En écoute/.test(popup.etat), 'le popup : « ' + popup.etat + ' »');
 ok(/1 trade attend/.test(popup.att), 'le popup dit qu’un trade attend l’onglet Minotor : « ' + popup.att + ' »');
-ok(popup.badge === 'Relié,À relier', 'le popup montre le compte relié (et l’autre, à relier) : ' + popup.badge);
-const histoPop = await pop.evaluate(() => [...document.querySelectorAll('.tx-histo')].map(x => x.textContent).join(' | '));
-ok(/a refusé l’historique \(404\)/.test(histoPop), 'le popup dit que Tradovate a refusé l’historique : « ' + histoPop.slice(0, 90) + ' »');
+ok(popup.badge === 'Relié', 'le popup montre le compte relié');
 ok(popup.lien === 'https://minotortrading.com/', '« Ouvrir Minotor » mène au dernier onglet Minotor vu : ' + popup.lien);
 await pop.screenshot({ path: S + 'shots/tvxe2e_popup.png' });
 await pop.close();
@@ -332,40 +301,6 @@ await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performan
 await pause(1500);
 ok((await carnet()).length === avant + 2, 'rouvrir le même relevé ne double rien');
 await m.screenshot({ path: S + 'shots/tvxe2e_histo_' + W + '.png' });
-
-// ── L'historique demandé à la liaison (voie 2) : cette fois, Tradovate le donne ──
-const C2 = await m.evaluate(n1 => {
-  const A = getUserData().accounts;
-  const nom = Object.keys(A).find(k => k !== n1 && A[k].phase === 'challenge' && (A[k].state || 'active') === 'active');
-  A[nom].challenge.tv = { frais: 1.3, trades: [], fraisJour: {} };
-  return { nom };
-}, C.nom);
-const CSV2 = [
-  'symbol,_priceFormat,_priceFormatType,_tickSize,buyFillId,sellFillId,qty,buyPrice,sellPrice,pnl,boughtTimestamp,soldTimestamp,duration',
-  'MNQZ6,0.01,0,0.25,801,802,1,21000,21010,20,10/01/2026 15:31:00,10/01/2026 15:33:00,120',
-  'MNQZ6,0.01,0,0.25,803,804,1,21020,21015,-10,10/02/2026 16:00:00,10/02/2026 16:05:00,300',
-  'MNQZ6,0.01,0,0.25,805,806,2,21030,21040,40,10/07/2026 16:10:00,10/07/2026 16:15:00,300'
-].join('\r\n');
-const nAvant = await tv.evaluate(() => window.__envoyes.length);
-await m.evaluate(n => tvxLierCle('demo|89', n), C2.nom);
-const envoi2 = await attendre(() => tv.evaluate(n => window.__envoyes.slice(n).find(x => x.indexOf('reports/requestreport\n') === 0 && x.indexOf('LFF-AUTO-01') > 0), nAvant), 5000);
-ok(!!envoi2, 'liaison d’un second compte : l’historique est demandé pour lui');
-await tv.evaluate(a => window.__recevoir(0, 'a' + JSON.stringify([{ s: 200, i: Number(a.id), d: { data: a.csv } }])), { id: String(envoi2 || '').split('\n')[1], csv: CSV2 });
-const carnet2 = () => m.evaluate(n => (getUserData().accounts[n].challenge.tv.trades || []).map(t => t.id), C2.nom);
-const c2 = await attendre(async () => { const l = await carnet2(); return l.length === 3 ? l : null; }, 8000);
-ok(c2 && ['801-802', '803-804', '805-806'].every(x => c2.includes(x)), 'tout l’historique arrive tout seul sur la carte, sans rien ouvrir dans Tradovate : ' + JSON.stringify(c2));
-const essaiOk = await disque().then(d => d.essais && d.essais['demo|LFF-AUTO-01']);
-ok(essaiOk && essaiOk.ok === true && essaiOk.n === 3, 'le worker retient « Historique reçu : 3 trades » : ' + JSON.stringify(essaiOk));
-const dates2 = await m.evaluate(n => (getUserData().accounts[n].challenge.days || []).map(d => String(d.date || '').slice(0, 10)), C2.nom);
-ok(['2026-10-01', '2026-10-02', '2026-10-07'].every(x => dates2.includes(x)), 'ses séances passées sont créées (1er, 2 et 7 octobre)');
-const pop2 = await ctx.newPage(); suivre(pop2, 'popup');
-await pop2.goto('chrome-extension://' + EXT_ID + '/popup.html'); await pause(700);
-const histoPop2 = await pop2.evaluate(() => [...document.querySelectorAll('.tx-histo')].map(x => x.textContent).join(' | '));
-ok(/Historique reçu : 3 trades/.test(histoPop2), 'le popup dit « Historique reçu : 3 trades »');
-await pop2.screenshot({ path: S + 'shots/tvxe2e_popup_histo.png' });
-await pop2.close();
-await pause(800);
-ok((await tv.evaluate(() => window.__envoyes.filter(x => x.indexOf('reports/requestreport') === 0).length)) === 2, 'une demande par compte, pas une de plus');
 
 // ── Rien vers Tradovate, rien de cassé ──
 ok(sockets.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && sockets.length === 2, 'seules les deux sockets de la page simulée ont été ouvertes (l’extension n’en ouvre aucune)');

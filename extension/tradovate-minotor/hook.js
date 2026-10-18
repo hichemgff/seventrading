@@ -5,9 +5,6 @@
  * (la trame « authorize » y porte le jeton en clair), ni au stockage de session,
  * ni aux en-têtes. Il ne rejoue aucune requête. C'est ce qui permet de dire
  * honnêtement : « nous ne voyons jamais ton mot de passe ni ton jeton ».
- * Une seule chose part de lui : à la liaison d'un compte dans Minotor, une
- * demande de son relevé « Performance » (lecture seule), sur la connexion déjà
- * ouverte par l'appli — voir « L'historique demandé à la liaison ».
  *
  * Le magasin des entités vit ICI, le temps de la page : le service worker de
  * l'extension, lui, est endormi par Chrome après 30 s sans activité (Manifest V3)
@@ -65,86 +62,6 @@
     if (!plans[env]) plans[env] = setTimeout(function () { publier(env); }, ms);
   }
 
-  /* ── L'historique demandé à la liaison (choix du trader, 18 octobre 2026 : « voie 2 ») ──
-   *
-   * Pour un compte que le trader vient de relier dans Minotor, on demande UNE fois
-   * son relevé « Performance » (tout l'historique) à Tradovate, par la connexion
-   * que l'appli a déjà ouverte et authentifiée. On ne lit ni n'envoie jamais le
-   * jeton : on écrit seulement une demande de relevé sur cette connexion, au
-   * format des requêtes de Tradovate (« point d'accès \n id \n \n corps »).
-   * Une seule demande est permise : reports/requestreport, relevé « Performance »,
-   * en lecture seule. La réponse (le CSV) suit le même chemin que le relevé que le
-   * trader ouvre lui-même ; un refus est dit au trader (popup et Minotor). */
-  var socks = {};         // env → la connexion authentifiée (elle a livré nos entités)
-  var demandes = [];      // [{env, nom, id}] : les comptes dont l'historique est à demander
-  var tentes = {};        // env|nom → 1 : une demande par compte et par page
-  var enCours = {};       // id de la demande → {env, nom, minuteur}
-  var seq = 0;
-  var ATTENTE_MS = 45000; // sans réponse au bout de 45 s : on le dit
-
-  function mmjjaaaa(d) { return ('0' + (d.getMonth() + 1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2) + '/' + d.getFullYear(); }
-  function essai(env, nom, ok, statut, n, msg) {
-    try { window.postMessage({ __tvx: 1, dir: 'hook', v: 2, essai: { env: env, compte: nom, ok: ok, statut: statut, n: n, msg: msg || '' } }, window.location.origin); } catch (e) {}
-  }
-  function lancer() {
-    demandes.forEach(function (d) {
-      if (!d || !d.nom || (d.env !== 'demo' && d.env !== 'live')) return;
-      var k = d.env + '|' + d.nom, sock = socks[d.env];
-      if (tentes[k] || !sock || sock.readyState !== 1) return;
-      tentes[k] = 1;
-      var id = 900000000 + (++seq);
-      var fin = new Date(), debut = new Date(fin.getTime() - 400 * 864e5);
-      var tz = 'America/Chicago';
-      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (e) {}
-      var corps = {
-        name: 'Performance',
-        params: [
-          { name: 'startDate', value: mmjjaaaa(debut) },
-          { name: 'endDate', value: mmjjaaaa(fin) },
-          { name: 'account', value: d.nom }
-        ],
-        representationType: 'csv',
-        timezone: tz
-      };
-      enCours[id] = { env: d.env, nom: d.nom, minuteur: setTimeout(function () {
-        if (!enCours[id]) return;
-        delete enCours[id];
-        essai(d.env, d.nom, false, null, 0, 'Pas de réponse de Tradovate');
-      }, ATTENTE_MS) };
-      try { sock.send('reports/requestreport\n' + id + '\n\n' + JSON.stringify(corps)); }
-      catch (e) { clearTimeout(enCours[id].minuteur); delete enCours[id]; essai(d.env, d.nom, false, null, 0, 'Envoi impossible'); }
-    });
-  }
-  // La réponse à une de nos demandes : a[{"s":200,"i":id,"d":…}].
-  function reponse(data) {
-    var ids = Object.keys(enCours);
-    if (!ids.length || data.charAt(0) !== 'a') return;
-    var vise = ids.filter(function (id) { return data.indexOf('"i":' + id) >= 0; });
-    if (!vise.length) return;
-    var arr; try { arr = JSON.parse(data.slice(1)); } catch (e) { return; }
-    (Array.isArray(arr) ? arr : []).forEach(function (it) {
-      if (!it || it.i == null) return;
-      var r = enCours[String(it.i)]; if (!r) return;
-      clearTimeout(r.minuteur); delete enCours[String(it.i)];
-      var d = it.d, csv = typeof d === 'string' ? d : (d && typeof d.data === 'string' ? d.data : '');
-      if (it.s === 200 && csv && csv.indexOf('buyFillId') >= 0) {
-        var n = csv.split(/\r?\n/).filter(function (l) { return l.trim(); }).length - 1;
-        publierHisto(r.env, r.nom, csv);
-        essai(r.env, r.nom, true, 200, Math.max(0, n), '');
-      } else {
-        var msg = d && (d.errorText || d.errorMessage || d.message) ? String(d.errorText || d.errorMessage || d.message) : (it.s === 200 ? 'Réponse sans relevé' : '');
-        essai(r.env, r.nom, false, it.s == null ? null : it.s, 0, msg.slice(0, 160));
-      }
-    });
-  }
-  window.addEventListener('message', function (ev) {
-    if (ev.source !== window) return;
-    var d = ev.data;
-    if (!d || d.__tvx !== 1 || d.dir !== 'bridge' || d.v !== 2 || !Array.isArray(d.demandes)) return;
-    demandes = d.demandes.slice(0, 50);
-    lancer();
-  }, false);
-
   function surSocket(sock, url) {
     var env = TVXParse.envDeUrl(url);
     if (!env) return;                       // ni md, ni replay, ni tryit, ni risk-monitor
@@ -153,7 +70,6 @@
       sock.addEventListener('message', function (ev) {
         var data = ev && ev.data;
         if (typeof data !== 'string') return;
-        try { reponse(data); } catch (e) {}
         if (!utile(data)) {
           // Un battement (« h ») ou une trame sans nos entités : une fois par minute, tout repart.
           if (Date.now() - (complets[env] || 0) >= TOUT_MS) bientot(env, 0);
@@ -165,9 +81,7 @@
           try { events = TVXParse.frames(data); } catch (e) { return; }
           if (!events || !events.length) return;
           try { stores[env].ingest(events); } catch (e) { return; }
-          // Elle livre nos entités : elle est authentifiée, on peut y demander un historique.
-          if (socks[env] !== sock) { socks[env] = sock; lancer(); }
-          bientot(env, 250);              // une rafale d'exécutions ne fait qu'une publication
+          bientot(env, 250);                // une rafale d'exécutions ne fait qu'une publication
         }, 0);
       }, { passive: true });
     } catch (e) {}

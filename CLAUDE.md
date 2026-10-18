@@ -3704,18 +3704,19 @@ qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est san
 ### L'extension (`extension/tradovate-minotor/`, hors Vercel)
 
 **Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git. Manifest V3, pour Chrome, Edge, Brave et
-Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.4.0**
-(18 octobre 2026) : **l'historique demandé à la liaison, « voie 2 »** (choix de l'utilisateur, après « ça n'importe pas
-automatiquement l'historique complet ») — quand Minotor relie un compte, le worker le met dans `demandes` (`majDemandes` : relié,
-sans relevé capté ni importé, pas d'essai réussi, pas d'échec depuis moins de 6 h) ; `bridge.js` passe la liste au crochet, qui
-envoie **une fois** `reports/requestreport` (relevé « Performance », 400 jours, CSV) **sur la socket de trading que l'appli a déjà
-ouverte et authentifiée** (`lancer`, au format « point d'accès \n id \n \n corps », ids dès 900000000) — sans lire ni envoyer le
-jeton ; la réponse (`reponse` : `a[{s, i, d}]`) passe par `publierHisto` comme un relevé capté ; le résultat (`essai` → worker
-`essais`, `{at, ok, statut, n, msg}`) s'affiche dans le popup (« Historique reçu : N trades » / « Tradovate a refusé… ») et dans
-Mon profil de Minotor (message `essais`, `TVX.essais`, une bulle au refus). **Pas encore vérifié sur un vrai compte** : le relevé
-vit sur le serveur `rpt-*`, la socket de trading ne le sert peut-être pas ; refusé, le « Download CSV » reste la voie. Le côté
-Minotor écoute l'extension dès le chargement, avant la connexion (bug du même jour : les comptes reçus avant `enterApp` étaient
-perdus). La 0.3.1 (18 octobre 2026 ; la 0.3.0 du 17) : **la reprise de tout l'historique d'un compte à sa liaison** — par **« Download CSV »** du relevé Performance (la vue « Go » arrive en HTML et n'est pas lue), le compte du relevé reconnu par son nom, son identifiant ou son surnom (`memeCompte`) (demande de l'utilisateur : « quand je lie un
+Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.4.1**
+(18 octobre 2026) : **l'étape guidée pour l'historique**, après l'échec de la « voie 2 ». La voie 2 (l'extension demandait
+elle-même `reports/requestreport` sur la socket de trading déjà authentifiée, sans lire le jeton) a été **essayée sur le vrai
+compte de l'utilisateur et refusée (404)** : la socket de trading ne sert pas les relevés, qui vivent sur le serveur `rpt-*`
+(jeton requis). La voie 3 (prendre le jeton) est **écartée** — c'est la promesse « jamais ton jeton », et le garde-fou de
+sécurité de la session l'a bloquée. La 0.4.1 **retire la voie 2** (plus de `demandes`/`essais`/`requestreport` envoyé : le
+crochet redevient purement passif) et met **l'étape guidée** dans Mon profil → Synchro Tradovate : sous chaque compte relié
+sans historique importé (`!acc.tvx.histo`), les trois clics (`tvx-guide` : Rapports → Performance → ce compte → Download CSV) ;
+une fois le relevé capté et importé, la ligne passe à « ✓ historique importé » (`rafraichirPanneau` appelé par `appliquerHisto`)
+et l'étape guidée disparaît. La capture passive (le crochet lit la *réponse* du relevé que le trader ouvre) reste la seule voie
+de l'historique ; le direct arrive tout seul. Le côté Minotor écoute l'extension dès le chargement, avant la connexion (bug du
+même jour : les comptes reçus avant `enterApp` étaient perdus). Test `tvsync` : l'étape guidée à la liaison, « ✓ historique
+importé » après l'import. La 0.3.1 (18 octobre 2026 ; la 0.3.0 du 17) : **la reprise de tout l'historique d'un compte à sa liaison** — par **« Download CSV »** du relevé Performance (la vue « Go » arrive en HTML et n'est pas lue), le compte du relevé reconnu par son nom, son identifiant ou son surnom (`memeCompte`) (demande de l'utilisateur : « quand je lie un
 compte qui a déjà une semaine, deux semaines d'historique, récupère tous les trades et intègre-les sur la carte »). Le flux en
 direct ne porte que la journée en cours (Tradovate archive le reste en fin de séance) ; tout l'historique vit derrière le relevé
 **« Performance »** que l'appli va chercher par HTTP. **Capture passive** (choix de l'utilisateur parmi trois — capture passive,

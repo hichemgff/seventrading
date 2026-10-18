@@ -26,16 +26,6 @@ function rendre(e) {
     g.querySelector('.tx-meta').textContent = (c.env === 'live' ? 'Live' : 'Démo') + (c.taille ? ' · ' + fmtTaille(c.taille) : '');
     var b = document.createElement('span');
     var lie = envoyer.indexOf(c.cle) >= 0;
-    // L'historique demandé à la liaison : ce que Tradovate a répondu.
-    var es = lie && e.essais ? e.essais[c.env + '|' + c.nom] : null;
-    if (lie) {
-      var h = document.createElement('div');
-      h.className = 'tx-histo' + (es ? (es.ok ? ' ok' : ' ko') : '');
-      h.textContent = !es ? 'Historique : demande en cours…'
-        : es.ok ? 'Historique reçu : ' + es.n + ' trade' + (es.n > 1 ? 's' : '')
-        : 'Tradovate a refusé l’historique' + (es.statut ? ' (' + es.statut + ')' : '') + (es.msg ? ' · ' + es.msg : '') + '. Télécharge le CSV du relevé Performance.';
-      g.appendChild(h);
-    }
     b.className = 'tx-badge' + (lie ? ' lie' : '');
     b.textContent = lie ? 'Relié' : 'À relier';
     li.appendChild(g); li.appendChild(b); ul.appendChild(li);
