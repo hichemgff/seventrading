@@ -34222,6 +34222,8 @@ async function enterApp(user){
     if(typeof tuRappel==='function')setTimeout(function(){try{tuRappel()}catch(e){}},4200);
   }
   if(typeof bootTerminer==='function')bootTerminer();
+  // La synchro Tradovate (outils/tradovate/) : dire à l'extension qui est connecté, pour recevoir ses trades.
+  try{if(typeof tvxDemarrer==='function')tvxDemarrer();}catch(e){console.error('tvxDemarrer:',e)}
 }
 
 function getUserData(){return userDataCache}
@@ -37078,6 +37080,7 @@ function profilRendre(){
       +'<div class="pf-pref"><div><b>Animations</b><span>Cadrans, défilements et transitions. Éteins-les pour un affichage immobile.</span></div>'
         +'<button type="button" class="pf-sw'+(anim?' on':'')+'" role="switch" aria-checked="'+anim+'" aria-label="Animations" onclick="profilAnim(this)"><i></i></button></div>'
       +(typeof jdModeProfilHTML==='function'?jdModeProfilHTML():'')
+      +(typeof tvSyncProfilHTML==='function'?tvSyncProfilHTML():'')
       +(typeof profilNotifHTML==='function'?profilNotifHTML():'')
       +(typeof lxProfilHTML==='function'?lxProfilHTML():'')
       +profilVisiteHTML()
