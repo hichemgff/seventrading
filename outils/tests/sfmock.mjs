@@ -12,11 +12,12 @@ export async function communaute(p,opts={}){
       collection:(_,...a)=>({path:cle(a)}),
       doc:(_,...a)=>({path:cle(a),id:parts(a).slice(-1)[0]}),
       query:(c,...o)=>({path:c.path,o}),
-      orderBy:(f,d)=>({t:'o',f,d}),limit:n=>({t:'l',n}),
+      orderBy:(f,d)=>({t:'o',f,d}),limit:n=>({t:'l',n}),where:(f,op,v)=>({t:'w',f,op,v}),
       increment:n=>({__inc:n}),
       async getDocs(q){
         const pre=q.path+'/', l=[];
         Object.keys(db).forEach(k=>{if(k.startsWith(pre)&&!k.slice(pre.length).includes('/'))l.push({id:k.slice(pre.length),d:db[k]})});
+        (q.o||[]).forEach(o=>{if(o.t==='w'&&o.op==='=='){for(let i=l.length-1;i>=0;i--)if(l[i].d[o.f]!==o.v)l.splice(i,1)}});
         (q.o||[]).forEach(o=>{if(o.t==='o')l.sort((a,b)=>(o.d==='desc'?-1:1)*((a.d[o.f]||0)-(b.d[o.f]||0)))});
         const lim=(q.o||[]).find(o=>o.t==='l'); const r=lim?l.slice(0,lim.n):l;
         return {forEach:f=>r.forEach(x=>f({id:x.id,data:()=>JSON.parse(JSON.stringify(x.d))}))};

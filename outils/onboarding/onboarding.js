@@ -1176,6 +1176,10 @@ async function obEcrire(){
 
   // Les comptes, leurs achats, leurs groupes.
   var crees=[];
+  // Le mode de chaque compte suit ton style (outils/swing/sw-comptes.js) : Swing seul → ses comptes en Swing ; Swing et
+  // un style de la journée → dans les deux modes ; sinon rien (un compte sans mode est un compte de scalping).
+  var MC=!P.trading&&typeof jdModesDeStyles==='function'?jdModesDeStyles(S.styles):null;
+  var modeC=MC?(MC.modes.length>1?'deux':MC.mode==='swing'?'swing':''):'';
   if(S.chemin&&S.chemin!=='debut'&&!P.comptes){
     var suiv={'-C':0,'-F':0};
     Object.keys(d.accounts).forEach(function(n){var m=/^ACC-(\d+)(-C|-F)/.exec(n);if(m)suiv[m[2]]=Math.max(suiv[m[2]],+m[1])});
@@ -1203,6 +1207,7 @@ async function obEcrire(){
           funded:{target:typeof getFundedDailyTarget==='function'?getFundedDailyTarget(size):250,phaseTotal:phase==='funded'&&cible>0?cible:(typeof objectifFundedDefaut==='function'?objectifFundedDefaut(size):Math.round(size*.025)),days:[]}
         };
         if(c.ph==='live')acc.live=true;
+        if(modeC)acc.mode=modeC;
         if(c.cpf){acc.cpf=Object.assign({},c.cpf);(c.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})})}
         // Le buffer de la firme n'est pas recopié : fundedCycle le lit en direct dans le comparateur (acc.cpf) ; un live
         // n'a pas la règle du financé.

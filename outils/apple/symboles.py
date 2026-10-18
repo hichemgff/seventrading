@@ -15,7 +15,8 @@ xmark_circle plus_circle doc_on_doc arrow_down_to_line lightbulb cube briefcase 
 arrow_2_circlepath calendar_badge_plus envelope lock square_arrow_right chat_bubble heart hand_thumbsup bookmark paperplane
 photo arrow_right arrow_left arrow_up arrow_down arrow_up_right_circle line_horizontal_3 square_list rectangle_grid_1x2
 person_crop_circle_badge_plus layers money_euro_circle percent square_stack_3d_up chart_bar_alt_fill speedometer
-arrow_branch arrow_counterclockwise arrow_down_doc arrow_down_right arrow_up_left_arrow_down_right bag bed_double building_2 checkmark_seal compass divide drop eye_slash hammer info line_horizontal_3_decrease list_number lock_open moon person_badge_plus pin play_circle plusminus question speaker_3 square_pencil sun_max tray waveform waveform_path_ecg'''.split()
+arrow_branch arrow_counterclockwise arrow_down_doc arrow_down_right arrow_up_left_arrow_down_right bag bed_double building_2 checkmark_seal compass divide drop eye_slash hammer info line_horizontal_3_decrease list_number lock_open moon person_badge_plus pin play_circle plusminus question speaker_3 square_pencil sun_max tray waveform waveform_path_ecg
+phone location arrow_2_squarepath photo_on_rectangle square_grid_3x2 heart_fill bookmark_fill star_lefthalf_fill person_3'''.split()
 def leger(d):
   d=re.sub(r'-?\d+\.\d+',lambda m:('%.2f'%float(m.group())).rstrip('0').rstrip('.'),d)
   d=re.sub(r'\s*([MLCZHVQSATmlczhvqsat])\s*',r'\1',d)

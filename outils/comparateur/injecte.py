@@ -34,14 +34,15 @@ MO = ICI.parent / 'monde'
 css = css + (MO / 'monde.css').read_text(encoding='utf-8')
 js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-montures.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-mer.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js', 'monde-enseignes.js', 'monde-missions.js', 'monde-empire.js', 'monde-deco.js', 'monde-defis.js', 'monde-statues.js', 'monde-ariane.js'))
 # La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
-# Comparer les séances et le Classement (comparer.*). Les styles passent juste avant responsive.css (donc
-# avant or-verre / or-rare), le code après le Mode Trading et l'équation, comparer.js en dernier.
+# Comparer les séances et le Classement (comparer.*), ce qu'on publie (publier.* : sections, partage en un clic,
+# carrousel, graphique relié au compte, certificats, notes, repartages) et Explorer (explorer.*). Les styles passent
+# juste avant responsive.css (donc avant or-verre / or-rare), le code après le Mode Trading et l'équation.
 CM = ICI.parent / 'communaute'
-_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css'))
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css'))
 _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
 assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
 css = css.replace(_resp, _cm_css + _resp, 1)
-js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').read_text(encoding='utf-8')
+js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comparer.js', 'publier.js', 'explorer.js'))
 # Les comptes (outils/comptes/) : Challenges, Financés, Live — le pupitre, la barre, les cartes, la liste,
 # la fiche, et la feuille « Saisir ma séance » (seance.*). Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
 # que la couche v2, plus bas dans la page, enveloppe ensuite).
@@ -74,12 +75,13 @@ js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-
 VX = ICI.parent / 'vocal'
 css = css.replace(_resp, (VX / 'vocal.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
-# Les deux modes, Scalping et Swing (outils/swing/) : la bascule en tête du tableau de bord, le cockpit swing et les
+# Les deux modes, Scalping et Swing (outils/swing/) : la bascule dans la barre du haut, le cockpit swing et les
 # feuilles de ses positions, puis ce qui change dans les sections communes en mode Swing (adapte.js : la Discipline,
-# l'onboarding). Styles avant responsive.css ; code en dernier (mode.js enveloppe renderHome et switchView).
+# l'onboarding ; sw-comptes.js : le mode de chaque compte, les positions dans le solde, Mes comptes ; sw-fiche.js : la
+# fiche d'un compte). Styles avant responsive.css ; code en dernier (mode.js enveloppe renderHome et switchView).
 SWG = ICI.parent / 'swing'
-css = css.replace(_resp, (SWG / 'mode.css').read_text(encoding='utf-8') + (SWG / 'swing.css').read_text(encoding='utf-8') + _resp, 1)
-js = js + (SWG / 'swing.js').read_text(encoding='utf-8') + (SWG / 'positions.js').read_text(encoding='utf-8') + (SWG / 'mode.js').read_text(encoding='utf-8') + (SWG / 'adapte.js').read_text(encoding='utf-8')
+css = css.replace(_resp, ''.join((SWG / f).read_text(encoding='utf-8') for f in ('mode.css', 'swing.css', 'sw-comptes.css', 'sw-fiche.css')) + _resp, 1)
+js = js + ''.join((SWG / f).read_text(encoding='utf-8') for f in ('swing.js', 'positions.js', 'mode.js', 'adapte.js', 'sw-comptes.js', 'sw-fiche.js'))
 
 # La synchro Tradovate (outils/tradovate/) : l'extension de navigateur remet les trades à la page, qui les range par le
 # chemin de l'import CSV. Styles avant responsive.css ; code en dernier (il lit tvCtxDe, tvAppliquer, sgFuseau).

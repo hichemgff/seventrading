@@ -292,7 +292,7 @@ function ntfBulleFermer(el,glisse){
 }
 
 /* ─── Les annonces économiques (demande de l'utilisateur : « ajouter les annonces, prévenir quand c'est le jour des
-   news ») : les annonces américaines à fort impact du calendrier de Forex Factory (/api/agenda, celui du Mode Trading ;
+   news ») : les annonces américaines à fort impact du calendrier (api/agenda) (/api/agenda, celui du Mode Trading ;
    sinon les grandes dates de MACRO_CAL : CPI, PPI, NFP, Fed). Trois rendez-vous, à l'heure de Paris :
    - le jour même, dès la première visite, s'il reste une annonce : « Jour d'annonces » ;
    - la veille au soir, dès 18 h : « Demain, jour d'annonces » (le vendredi : lundi) ;

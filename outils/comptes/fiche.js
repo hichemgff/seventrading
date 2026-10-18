@@ -157,9 +157,13 @@ function cptFicheRendre(pd,cible){
   var E=cptEtat(nom,data,currentPhase);
   var h=document.getElementById('modal-hero'), k=document.getElementById('modal-kpi');
   if(!h||!k)return false;
-  h.className='fc-hero cpt-fh '+E.ton+(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'')+' cpt-'+E.st;
+  // Le mode Swing (outils/swing/sw-fiche.js) : le pupitre du swing, puis ses plaques (swdApres, plus bas).
+  var sw=typeof cptSwing==='function'&&cptSwing()&&typeof swdHeroHTML==='function';
+  if(sw)E.X=swcEtat(nom,data);
+  h.className='fc-hero cpt-fh '+E.ton+(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'')+' cpt-'+E.st+(sw?' swd-fh':'');
   h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
-  h.innerHTML=cptFicheHeroHTML(E);
+  h.innerHTML=sw?swdHeroHTML(E):cptFicheHeroHTML(E);
+  if(sw)h.dataset.swdSig=h.innerHTML;
   k.className='kpi-grid fc-kpi cpt-fk';
   k.setAttribute('data-carre','');
   k.innerHTML=cptFicheKpiHTML(E);
@@ -177,6 +181,7 @@ function cptFicheRendre(pd,cible){
   // La suite de la fiche (detail.js) : sommaire, courbe du compte, ordre des sections.
   if(typeof cpdRendre==='function'){try{cpdRendre(E)}catch(e){console.warn('fiche',e)}}
   else try{ficheChart(pd,pd.days||[],cible)}catch(e){console.warn('ficheChart',e)}
+  if(typeof swdApres==='function'){try{swdApres(E)}catch(e){console.warn('fiche swing',e)}}
   return true;
 }
 /* Après une action lancée depuis la fiche (menu ⋯, action utile) : la fiche suit l'état du compte,

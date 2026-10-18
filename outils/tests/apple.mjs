@@ -47,7 +47,7 @@ const etats=[
  ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],
  ['empire',"switchView('empire')"],
  ['commu fil',"switchView('commu');socOnglet('fil')"],['commu profil',"switchView('commu');sfProfil(sfMoi())"],
- ['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
+ ['commu explorer',"switchView('commu');socOnglet('explorer')"],['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
  ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],
@@ -57,7 +57,12 @@ const etats=[
  ['admin',"switchView('admin');cpfAdmOnglet('pilotage')"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],['admin usage',"switchView('admin');cpfAdmOnglet('usage')"],
  ['admin prop firms',"switchView('admin');cpfAdmOnglet('pf')"],['admin communauté',"switchView('admin');cpfAdmOnglet('com')"],
  ['admin comparateur',"switchView('admin');cpfAdmOnglet('firmes')"]];
-if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')"],['swing feuille',"swPosOuvrir('p1')"],['swing stress',"try{swfFermer(true)}catch(e){};SW.ui.sc=-9.86;swBloc('sw-stress')"]);
+if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')"],['swing feuille',"swPosOuvrir('p1')"],['swing stress',"try{swfFermer(true)}catch(e){};SW.ui.sc=-9.86;swBloc('sw-stress')"],
+  // les comptes en mode Swing (outils/swing/sw-comptes.js, sw-fiche.js) : Mes comptes, la fiche d'un challenge et d'un financé, le choix des comptes
+  ['swing comptes',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge')"],
+  ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
+  ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
+  ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
 const tout={}, total={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;

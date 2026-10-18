@@ -199,8 +199,9 @@ function swS(d){
   return {positions:Array.isArray(S.positions)?S.positions:[],plans:S.plans&&typeof S.plans==='object'?S.plans:{},
     pref:S.pref&&typeof S.pref==='object'?S.pref:{},overnight:S.overnight&&typeof S.overnight==='object'?S.overnight:{}};
 }
-// Écrire : la forme est posée sur les données elles-mêmes, puis saveUserData.
-function swEcrire(fn){
+// Écrire : la forme est posée sur les données elles-mêmes, puis saveUserData. fnD (facultatif) touche le reste des données
+// (un compte qui passe dans les deux modes) ; les positions clôturées se reportent sur le solde de leurs comptes (swcSync).
+function swEcrire(fn,fnD){
   var d=typeof getUserData==='function'?getUserData():null;if(!d)return;
   if(!d.swing||typeof d.swing!=='object')d.swing={};
   var S=d.swing;
@@ -210,6 +211,8 @@ function swEcrire(fn){
   if(!S.overnight||typeof S.overnight!=='object')S.overnight={};
   S.v=1;
   fn(S,d);
+  if(typeof fnD==='function')try{fnD(d)}catch(e){console.error('swing:',e)}
+  try{if(typeof swcSync==='function')swcSync(d)}catch(e){console.error('swing, soldes :',e)}
   try{saveUserData(d)}catch(e){console.error('swing:',e)}
 }
 function swOuvertes(d){return swS(d).positions.filter(function(p){return p&&!p.ferme})}
@@ -379,7 +382,7 @@ var SW_EV_SF={fed:'building_columns',infl:'percent',emploi:'person_2',macro:'cha
   ech:'hourglass',ferie:'lock',demi:'clock',mois:'calendar_today'};
 function swFomc(){var F=swD('fed');var L=F&&F.reunions?F.reunions.map(function(r){return r.date}):[];return SW_FOMC.concat(L).filter(function(x,i,a){return a.indexOf(x)===i}).sort()}
 function swFedDe(iso){var F=swD('fed');return F&&F.reunions?F.reunions.filter(function(r){return r.date===iso})[0]||null:null}
-// Le titre court d'une annonce de Forex Factory, en français quand on sait le dire.
+// Le titre court d'une annonce de l'agenda, en français quand on sait le dire.
 function swTitre(t){
   var s=String(t||'');
   var R=[[/^Core CPI/i,'CPI sous-jacent'],[/^CPI/i,'CPI'],[/^Core PPI/i,'PPI sous-jacent'],[/^PPI/i,'PPI'],[/Non-Farm|NFP/i,'NFP'],[/^Unemployment Rate/i,'Chômage'],
@@ -399,13 +402,13 @@ function swTypeTitre(t){
   return 'macro';
 }
 /* Les événements de [de, a] (dates de Paris) : {iso, h (HH:MM de Paris ou ''), t, lib, det, fort, ms}.
-   Les annonces américaines fortes de Forex Factory pour les semaines qu'il couvre (réunies par minute), sinon MACRO_CAL
+   Les annonces américaines fortes de l'agenda pour les semaines qu'il couvre (réunies par minute), sinon MACRO_CAL
    (CPI, PPI, NFP à 8 h 30 et la Fed à 14 h de New York) ; les résultats des huit poids lourds ; les décisions de la Fed ;
    OPEX et échéances trimestrielles, rollover ; CL et GC si on les trade ; fériés et demi-séances ; fins de mois. */
 function swEvenements(de,a,o){
   o=o||{};var out=[],A=swD('agenda'),sem=A&&A.sem||[];
   var couvert=function(iso){var ny=iso;return sem.some(function(s){return ny>=s.de&&ny<=s.a})};
-  // Forex Factory : les annonces américaines fortes, réunies par minute.
+  // L'agenda : les annonces américaines fortes, réunies par minute.
   if(A){
     var G={};
     (A.evts||[]).forEach(function(e){
@@ -420,7 +423,7 @@ function swEvenements(de,a,o){
       out.push({iso:g.iso,h:g.h,ms:g.ms,t:t,lib:noms[0]+(noms.length>1?' +'+(noms.length-1):''),det:noms.join(', ')+' · '+g.h+' (heure de Paris)',fort:true,src:'ff'});
     });
   }
-  // MACRO_CAL pour les jours que Forex Factory ne couvre pas.
+  // MACRO_CAL pour les jours que l'agenda ne couvre pas.
   var fomc=swFomc();
   for(var d=de;d<=a;d=swPlus(d,1)){
     if(!A||!couvert(d)){
@@ -930,15 +933,17 @@ function swAlertes(p,c,now){
   if(I.c&&SW_POIDS.length&&I.c==='NQ'){var res=E.filter(function(e){return e.t==='res'});if(res.length)A.push({t:'neu',sf:'chart_bar_square',l:res.slice(0,3).map(function(e){return e.lib}).join(', ')+(res.length>3?' +'+(res.length-3):'')+' · résultats',d:res.map(function(e){return e.det+' ('+swJourC(e.iso)+')'}).join(' ; ')})}
   return A;
 }
-function swPosCarteHTML(p,now){
+// k (la fiche d'un compte, outils/swing/sw-fiche.js) : le latent et le risque au stop de ce compte seul, le total dessous.
+function swPosCarteHTML(p,now,k){
   var I=swInst(p),c=swCours(p),pl1=c?swPL1(p,c.p):null,n=swNbC(p),pl=pl1!=null?pl1*n:null,R=c?swRmult(p,c.p):null,r1=swRisque1(p);
   var d=getUserData()||{},A=d.accounts||{},cs=(p.comptes||[]).filter(function(k){return A[k]});
+  var un=!!(k&&n>1&&cs.indexOf(k)>=0), Ek=un?swDD(A[k]):null;
   var ouv=swOuvMs(p),tenue=ouv?now-ouv:null;
   // Le compte le plus exposé : le risque au stop face à son drawdown restant.
   var pire=null;cs.forEach(function(k){var E=swDD(A[k]);if(E&&E.room>0&&r1!=null){var q=r1/E.room;if(!pire||q>pire.q)pire={k:k,q:q}}});
   var mk=I.c&&SW_MK[I.c]?I.c:null,J=mk?swDaily(swD('j',mk),SW_MK[mk].trim):null,atr=J&&J.atr&&c&&swNum(+p.stop)?Math.abs(c.p-p.stop)/J.atr:null;
   var al=swAlertes(p,c,now);
-  return '<article class="sw-p" id="sw-p-'+swE(p.id)+'" aria-label="'+swE((p.sens==='short'?'Short':'Long')+' '+I.court)+'">'
+  return '<article class="sw-p" id="'+(k?'swd-p-':'sw-p-')+swE(p.id)+'" aria-label="'+swE((p.sens==='short'?'Short':'Long')+' '+I.court)+'">'
     +'<div class="sw-p-h"><span class="sw-p-ic" aria-hidden="true">'+swE((I.fut?I.court:I.y).slice(0,5))+'</span>'
       +'<div class="sw-p-t"><b>'+swE(I.nom)+'</b><span><em class="sw-sens" data-lx="non">'+(p.sens==='short'?'Short':'Long')+'</em>'+swPlur(+p.qty||1,I.fut?'contrat':'unité')+(n>1?' × '+n+' comptes':'')+(tenue!=null?' · tenue '+swDuree(tenue):'')+'</span></div>'
       +'<button type="button" class="sw-rond" data-sw="pos-menu" data-id="'+swE(p.id)+'" data-f="pm-'+swE(p.id)+'" aria-label="Plus d’actions sur cette position" aria-haspopup="menu">'+swSF('ellipsis')+'</button></div>'
@@ -946,9 +951,14 @@ function swPosCarteHTML(p,now){
       :'<div class="sw-p-cpt"><span class="sw-cpt hors">'+swSF('briefcase')+'<b>Hors compte Minotor</b></span></div>')
     +swEchelleHTML(p,c)
     +'<div class="sw-p-ks">'
-      +'<div class="sw-k"><span>Latent</span><b class="'+(pl==null?'t-vide':swTon(pl))+'">'+(pl==null?'—':swUsd(pl,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+'</em></div>'
+      +(un
+        // Dans la fiche d'un compte : sa part (le même nombre de contrats sur chaque compte), et le total de la position dessous.
+        ?'<div class="sw-k"><span>Latent<span class="sw-kc"> · ce compte</span></span><b class="'+(pl1==null?'t-vide':swTon(pl1))+'">'+(pl1==null?'—':swUsd(pl1,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+(pl!=null?' · <span class="sw-nw">'+swUsd(pl,true)+'</span> en tout':'')+'</em></div>'
+        :'<div class="sw-k"><span>Latent</span><b class="'+(pl==null?'t-vide':swTon(pl))+'">'+(pl==null?'—':swUsd(pl,true))+'</b><em>'+(R!=null?(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'R inconnu')+'</em></div>')
       +'<div class="sw-k"><span>Cours</span><b>'+(c?swPx(c.p,p.sym):'—')+'</b><em>'+(c?(c.est?'estimé en direct':I.fut?'différé ~10 min':'différé'):swErr('cotes')?'source indisponible':'arrive…')+'</em></div>'
-      +'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé au stop':'Risque au stop')+'</span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)*n))+'</b><em>'+(r1==null?'perte non bornée':pire&&r1>0?Math.round(pire.q*100)+' % du DD · '+swE(swNom(pire.k)):atr!=null?'stop à '+atr.toFixed(1).replace('.',',')+' ATR':n>1?swUsd(Math.abs(r1))+' par compte':'')+'</em></div>'
+      +(un
+        ?'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé':'Risque')+'<span class="sw-kc"> · ce compte</span></span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)))+'</b><em>'+(r1==null?'perte non bornée':r1>0&&Ek&&Ek.room>0?Math.round(r1/Ek.room*100)+' % de son DD · <span class="sw-nw">'+swUsd(r1*n)+'</span> en tout':'<span class="sw-nw">'+swUsd(Math.abs(r1)*n)+'</span> sur '+n+' comptes')+'</em></div>'
+        :'<div class="sw-k"><span>'+(r1!=null&&r1<0?'Verrouillé au stop':'Risque au stop')+'</span><b class="'+(r1==null?'t-neg':r1<0?'t-pos':'')+'">'+(r1==null?'Sans stop':swUsd(Math.abs(r1)*n))+'</b><em>'+(r1==null?'perte non bornée':pire&&r1>0?Math.round(pire.q*100)+' % du DD · '+swE(swNom(pire.k)):atr!=null?'stop à '+atr.toFixed(1).replace('.',',')+' ATR':n>1?swUsd(Math.abs(r1))+' par compte':'')+'</em></div>')
     +'</div>'
     +(al.length?'<div class="sw-p-al">'+al.map(function(x){return '<span class="sw-al t-'+x.t+'" data-tip="'+swE(x.d)+'">'+swSF(x.sf)+'<b>'+swE(x.l)+'</b>'+(x.cd?'<em data-cd="'+x.cd+'">'+swDuree(x.cd-now)+'</em>':'')+'</span>'}).join('')+'</div>':'')
     +(p.these?'<p class="sw-p-th"><span>Ta thèse</span>'+swE(p.these)+(p.invalid?'<em> · invalidée si '+swE(p.invalid)+'</em>':'')+'</p>':'')
@@ -960,7 +970,7 @@ function swPosHTML(){
   var d=getUserData()||{},now=Date.now(),P=swOuvertes(d);
   var tete=swTete('sw-pos','layers','Tes positions',P.length?swPlur(P.length,'position ouverte','positions ouvertes'):'Ton carnet de positions swing',
     '<button type="button" class="sw-btn" data-sw="pos-ouvrir" data-f="pos-ouvrir">'+swSF('plus')+'Ouvrir une position</button>',
-    'Le carnet de tes positions swing : chacune sur son échelle de prix, avec son risque, ce qui l’attend et les règles de tes comptes. Elles ne touchent pas à tes séances ni à ta comptabilité.');
+    'Le carnet de tes positions swing : chacune sur son échelle de prix, avec son risque, ce qui l’attend et les règles de tes comptes. Une position clôturée entre dans le solde de ses comptes ; ta comptabilité ne bouge pas.');
   if(!P.length)return tete+'<div class="sw-vide-g"><span class="sw-vide-i" aria-hidden="true">'+swSF('layers')+'</span><div><b>Aucune position ouverte</b>'
     +'<p>Note ici tes positions : entrée, stop, cibles. Minotor suit leur risque face à ton drawdown, les annonces et le week-end qui les attendent, et les règles de tes comptes.</p>'
     +'<button type="button" class="sw-btn" data-sw="pos-ouvrir" data-f="pos-ouvrir2">'+swSF('plus')+'Ouvrir ma première position</button></div></div>';
@@ -1026,7 +1036,7 @@ function swCalHTML(){
   var E=swEvenements(lun,finS,{indices:true,cl:swTrade('CL'),gc:swTrade('GC')}),d=getUserData()||{},P=swOuvertes(d);
   var tete=swTete('sw-cal','calendar_today','Les 30 prochains jours','Ce que tes positions traverseront',
     '<span class="sw-cal-lg" aria-hidden="true">'+[['fed','Fed'],['infl','Inflation'],['emploi','Emploi'],['res','Résultats'],['roll','Rollover'],['opex','Échéances']].map(function(x){return '<span>'+swSF(SW_EV_SF[x[0]])+x[1]+'</span>'}).join('')+'</span>',
-    'Les annonces américaines fortes (Forex Factory pour les semaines qu’il publie, sinon le calendrier de Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
+    'Les annonces américaines fortes (le calendrier Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
   var sem=[];for(var w=lun;w<=finS;w=swPlus(w,7))sem.push(w);
   var corps='<div class="sw-cal-g" role="grid" aria-label="Les 30 prochains jours"><div class="sw-cal-r tete" role="row">'+['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(function(x){return '<span role="columnheader">'+x+'</span>'}).join('')+'</div>'
     +sem.map(function(w){
@@ -1042,7 +1052,7 @@ function swCalHTML(){
           +'</div>';
       }).join('')+'</div>';
     }).join('')+'</div>';
-  var A=swD('agenda'),src='<p class="sw-pied">'+(A?'Forex Factory pour la semaine en cours'+(A.sem&&A.sem.length>1?' et la suivante':'')+', puis le calendrier de Minotor':swErr('agenda')?'Forex Factory indisponible : le calendrier de Minotor (CPI, PPI, NFP, Fed)':'Le calendrier arrive…')+' · heure de Paris'+(P.length?' · '+swPlur(P.length,'position ouverte','positions ouvertes')+' les traverseront':'')+'</p>';
+  var A=swD('agenda'),src='<p class="sw-pied">'+(A?'Calendrier Minotor':swErr('agenda')?'Calendrier complet indisponible : les grandes dates du calendrier Minotor (CPI, PPI, NFP, Fed)':'Le calendrier arrive…')+' · heure de Paris'+(P.length?' · '+swPlur(P.length,'position ouverte','positions ouvertes')+' les traverseront':'')+'</p>';
   return tete+corps+src;
 }
 

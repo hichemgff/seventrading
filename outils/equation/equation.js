@@ -37,7 +37,7 @@
    question par écran, ta forme d'abord, et finit sur ton feu.
    Sources : api/equation (NQ en séances et en 5 min, VXN, VIX, pétrole, semis, taux,
    dollar, nuit asiatique, MSCI AC Far East, poids lourds, Fed, fed funds), api/agenda
-   (Forex Factory, sinon MACRO_CAL), api/fil (titres, chiffres tombés : mtResultat), et
+   (l'agenda, sinon MACRO_CAL), api/fil (titres, chiffres tombés : mtResultat), et
    ce que le trader a déjà dans l'app (séances, carnets, Discipline, comptes). Repli :
    api/marche (cotes, niveaux), comme autrefois.
    Données : data.eqProfil = {v:1, marche, ampMin (la base, en unités de prix du marché),
@@ -1329,17 +1329,17 @@ function eqInfoCompte(nom,k,TT){
   return {nom:nom,acc:acc,type:type,ph:ph,fen:fen,fenSrc:fenSrc,exc:exc,E:E,ddPct:ddPct,tot:tot,obj:obj,objPct:objPct,palier:palier,cyc:cyc,
     base:base,baseSrc:baseSrc,news:news,dll:Number(acc.dailyLoss)>0?Number(acc.dailyLoss):0,mes:mes,firme:acc.propFirm||''};
 }
-// Les annonces américaines du jour k (heure de Paris) : l'agenda (Forex Factory), sinon le calendrier de Minotor.
+// Les annonces américaines du jour k (heure de Paris) : l'agenda (api/agenda), sinon le calendrier de Minotor.
 var EQ_MACRO_NOMS={CPI:'CPI',PPI:'PPI',NFP:'Emplois non agricoles (NFP)',FOMC:'Décision de la Fed (FOMC)'};
 function eqNyMs(iso,min){return typeof mtNyMs==='function'?mtNyMs(iso,min):eqUtcDe(iso,min,'America/New_York')}
-// Pour le pétrole, les stocks de brut (EIA, impact moyen chez Forex Factory) comptent comme une annonce forte.
+// Pour le pétrole, les stocks de brut (EIA, impact moyen dans l'agenda) comptent comme une annonce forte.
 function eqAnnoncesDe(k,mk){
   var S=EQ.src.agenda,L=null,src='',fer=false,couvert=false,fortRe=mk&&mk.forts;
   if(S.e==='ok'&&S.evts&&S.evts.length){
     var us=S.evts.filter(function(e){return e.pays==='USD'||e.pays==='All'});
     var d0=eqParts(S.evts[0].ts,'America/New_York').iso,lun=eqDecale(d0,-eqDow(d0)),dim=eqDecale(lun,6);
     if(k>=lun&&k<=dim){
-      couvert=true;src='Forex Factory';
+      couvert=true;src='Calendrier Minotor';
       fer=us.some(function(e){return e.impact==='Holiday'&&e.pays==='USD'&&eqParts(e.ts,'America/New_York').iso===k});
       L=us.filter(function(e){return e.impact!=='Holiday'&&e.pays==='USD'&&eqParts(e.ts,'Europe/Paris').iso===k})
         .map(function(e){return {id:e.id,ts:e.ts,titre:e.titre,fort:e.impact==='High'||!!(fortRe&&fortRe.test(e.titre)),haut:e.impact==='High',prevu:e.prevu||'',prec:e.prec||''}});
@@ -1674,7 +1674,7 @@ function eqAutoMacro(C){
   if(car&&car.lourds)det+='<div class="eq-g-tit">Les poids lourds (poids approximatifs)</div><div class="eq-lo">'+car.lourds.map(function(l){
       return '<span class="'+(l.pct>0?'pos':l.pct<0?'neg':'')+'" style="flex-grow:'+l.w+'"><b>'+eqE(l.nom)+'</b><em>'+eqPctS(l.pct)+'</em></span>'}).join('')+'</div>';
   var fl=R.C.find(function(c){return c.id==='fil'});
-  if(fl&&fl.titres&&fl.titres.length)det+='<div class="eq-g-tit">Le fil (FinancialJuice)</div><ul class="eq-fil">'+fl.titres.map(function(t){return '<li><time>'+eqHM(t.d)+'</time><span>'+eqE(t.t)+'</span></li>'}).join('')+'</ul>';
+  if(fl&&fl.titres&&fl.titres.length)det+='<div class="eq-g-tit">Le fil Minotor</div><ul class="eq-fil">'+fl.titres.map(function(t){return '<li><time>'+eqHM(t.d)+'</time><span>'+eqE(t.t)+'</span></li>'}).join('')+'</ul>';
   var srcs=[];if(an.src)srcs.push(an.src);if(Object.keys(mac).length)srcs.push('marchés');
   return {niv:R.niv,val:R.niv===2?(an.fer?'Jour férié aux États-Unis':'Aucune annonce majeure'):court||R.resume.replace(/^[^:]*: /,''),src:srcs.join(' · ')||'Agenda',R:R,court:court,
     cle:{v:court||['Rien de majeur','Contexte agité','Dégagé'][R.niv===0?0:R.niv===1?1:2],s:R.resume.replace(/^[^:]*: /,'')},
@@ -1930,10 +1930,11 @@ function eqEcrire(){
 function eqJourDuCompte(acc,k){
   var ph=acc.phase||'challenge',pd=acc[ph]; if(!pd)return null;
   if(!Array.isArray(pd.days))pd.days=[];
-  var i=pd.days.findIndex(function(x){return String(x.date||'').slice(0,10)===k});
+  // (jamais une séance swing : elle ne porte que le résultat des positions clôturées ce jour-là)
+  var i=pd.days.findIndex(function(x){return !x.sw&&String(x.date||'').slice(0,10)===k});
   if(i>=0)return pd.days[i];
   if(typeof jourWeekend==='function'&&jourWeekend(k))return null;
-  i=pd.days.findIndex(function(x){return !String(x.date||'').trim()});
+  i=pd.days.findIndex(function(x){return !x.sw&&!String(x.date||'').trim()});
   if(i>=0){pd.days[i].date=k;return pd.days[i]}
   pd.days.push(Object.assign(typeof emptyDay==='function'?emptyDay():{pl:0,notes:'',date:''},{date:k}));
   return pd.days[pd.days.length-1];
@@ -2643,8 +2644,8 @@ function eqSrcHTML(fid){
       :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed. Cours différés de quelques minutes.'))}
   if(fid==='moment'){
     // La source en clair dans la bulle ; sur la pastille, l'heure de la lecture seulement.
-    L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?eqHM(S.agenda.t):'',S.agenda.e==='err'?'Forex Factory ne répond pas : repli sur le calendrier macro de Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (Forex Factory)'+(S.agenda.t?', lues à '+eqHM(S.agenda.t):'')+'.'));
-    L.push(pil(!auj?'off':S.fil.e==='ok'?'ok':S.fil.e==='err'?'err':'att','Le fil',S.fil.t?eqHM(S.fil.t):'','Les titres du jour et les chiffres qui tombent (FinancialJuice)'+(S.fil.t?', lus à '+eqHM(S.fil.t):'')+'.'));
+    L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?eqHM(S.agenda.t):'',S.agenda.e==='err'?'Le calendrier complet ne répond pas : repli sur les grandes dates du calendrier Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (calendrier Minotor)'+(S.agenda.t?', lues à '+eqHM(S.agenda.t):'')+'.'));
+    L.push(pil(!auj?'off':S.fil.e==='ok'?'ok':S.fil.e==='err'?'err':'att','Le fil',S.fil.t?eqHM(S.fil.t):'','Les titres du jour et les chiffres qui tombent (le fil Minotor)'+(S.fil.t?', lus à '+eqHM(S.fil.t):'')+'.'));
   }
   if(fid==='comptes'){
     L.push(pil(T?'ok':'vide','Tes carnets',eqPlur(T,'trade'),'Tes trades importés (CSV Tradovate), '+eqPlur(T,'trade lu','trades lus')+' : tes heures, ton clip habituel.'));
@@ -3925,7 +3926,7 @@ function eqDereporter(f,k,d){
   (f.accs||[]).forEach(function(nom){
     var acc=d.accounts&&d.accounts[nom],ph=acc&&(acc.phase||'challenge'),pd=acc&&acc[ph];
     if(!pd||!Array.isArray(pd.days))return;
-    var i=pd.days.findIndex(function(x){return String(x&&x.date||'').slice(0,10)===k}),j=pd.days[i];if(!j||!j.risk)return;
+    var i=pd.days.findIndex(function(x){return x&&!x.sw&&String(x.date||'').slice(0,10)===k}),j=pd.days[i];if(!j||!j.risk)return;
     ids.forEach(function(id){
       var t=v2&&f===EQ.f&&EQ_CPT.indexOf(id)>=0?eqTexteCompte(id,nom):f.eq[id];
       if(String(t||'').trim()&&j.risk[id]===t)delete j.risk[id];

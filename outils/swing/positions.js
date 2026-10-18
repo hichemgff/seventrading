@@ -7,7 +7,9 @@
    Une position : {id, sym (un contrat du CME, sinon le symbole Yahoo d'un autre actif : y, nom, pv = la valeur d'un point en
    $), sens 'long' | 'short', qty (par compte), comptes [clés des comptes], entree, date, heure (Paris), stop, stop0 (le stop
    de départ : il fait le R), cibles [jusqu'à trois], these, invalid, cree, maj, stops [{t, v}] (l'historique du stop),
-   ferme {prix, date, heure, motif} une fois clôturée}. Le carnet ne touche ni aux séances ni à la comptabilité. */
+   ferme {prix, date, heure, motif} une fois clôturée}. Une position clôturée entre dans le solde de ses comptes : son résultat
+   net (frais de la firme déduits) devient une séance swing datée du jour de sa clôture (outils/swing/sw-comptes.js, swcSync) ;
+   la comptabilité, elle, n'est pas touchée. La feuille sert aussi à « Tes comptes en swing » (o.type = 'comptes'). */
 
 var SWF={o:null,sale:false,avant:null};
 function swfId(){return 'p'+Date.now().toString(36)+Math.floor(Math.random()*1e5).toString(36)}
@@ -48,7 +50,7 @@ function swfOuvrirAvec(html,o){
 function swfFermer(force){
   var ov=document.getElementById('sw-f');if(!ov||!ov.classList.contains('on'))return;
   if(!force&&SWF.sale&&typeof jdConfirmer==='function'){
-    jdConfirmer({titre:'Abandonner les changements ?',texte:'Ce que tu as saisi pour cette position sera perdu.',ok:'Abandonner',annuler:'Continuer',danger:true}).then(function(r){if(r)swfFermer(true)});
+    jdConfirmer({titre:'Abandonner les changements ?',texte:(SWF.o&&SWF.o.perdu)||'Ce que tu as saisi pour cette position sera perdu.',ok:'Abandonner',annuler:'Continuer',danger:true}).then(function(r){if(r)swfFermer(true)});
     return;
   }
   ov.classList.remove('on');document.documentElement.classList.remove('sw-f-ouv');
@@ -76,6 +78,9 @@ function swfClic(e){
   var a=b.getAttribute('data-swf'),o=SWF.o;if(!o)return;
   if(a==='x')return swfFermer();
   if(a==='ok')return swfEnregistrer();
+  if(a==='cmode'){o.m[b.getAttribute('data-k')]=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
+  if(a==='cfin'){o.fin=!o.fin;swfRedessiner();var f=document.querySelector('#sw-f [data-swf="cfin"]');if(f)f.focus({preventScroll:true});return}
+  if(a==='voirsc'){o.voirSc=!o.voirSc;swfRedessiner();var v=document.querySelector('#sw-f [data-swf="voirsc"]');if(v)v.focus({preventScroll:true});return}
   if(a==='inst'){o.sym=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
   if(a==='sens'){o.sens=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
   if(a==='motif'){o.motif=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
@@ -93,7 +98,7 @@ function swfRedessiner(){
   ['entree','stop','c1','c2','c3','these','invalid','qty','date','heure','y','nom','pv','prix'].forEach(function(k){var e=document.getElementById('swf-'+k);if(e)o['_'+k]=e.value});
   var a=document.activeElement,f=a&&a.getAttribute&&a.getAttribute('data-ff');
   var box=document.querySelector('#sw-f .sw-f-box');if(!box)return;
-  box.innerHTML=o.type==='fermer'?swfFermerHTML(o):o.type==='stop'?swfStopHTML(o):swfPosHTML(o);
+  box.innerHTML=o.type==='fermer'?swfFermerHTML(o):o.type==='stop'?swfStopHTML(o):o.type==='comptes'?swcChoixHTML(o):swfPosHTML(o);
   if(f){var n=box.querySelector('[data-ff="'+f+'"]');if(n)n.focus({preventScroll:true})}
   swfMaj();
 }
@@ -102,7 +107,7 @@ function swfCours(o){return swCours({sym:o.sym==='_autre'?(swfVal('swf-y')||o._y
 function swfV(o,k,def){var e=document.getElementById('swf-'+k);return e?e.value:o['_'+k]!=null?o['_'+k]:def}
 
 /* ─── Ouvrir ou modifier une position ─── */
-function swPosOuvrir(id){
+function swPosOuvrir(id,pre){
   var d=getUserData()||{},p=id?swfPosition(id):null,n=swfNow(),S=swS(d);
   var mk=swMarche(),pref=S.pref.sym||(d.eqProfil&&d.eqProfil.contrat==='micro'?'M'+mk.replace(/^RTY$/,'2K'):mk);
   if(pref==='M2K'||pref==='MRTY')pref='M2K';
@@ -110,7 +115,7 @@ function swPosOuvrir(id){
   var o=p?{type:'pos',id:p.id,sym:SW_CT[p.sym]?p.sym:'_autre',sens:p.sens||'long',comptes:(p.comptes||[]).slice(),
       _qty:p.qty,_entree:p.entree,_stop:p.stop!=null?p.stop:'',_c1:(p.cibles||[])[0]||'',_c2:(p.cibles||[])[1]||'',_c3:(p.cibles||[])[2]||'',_these:p.these||'',_invalid:p.invalid||'',
       _date:p.date||n.iso,_heure:p.heure||n.h,_y:SW_CT[p.sym]?'':(p.y||p.sym||''),_nom:p.nom||'',_pv:p.pv||''}
-    :{type:'pos',id:null,sym:pref,sens:'long',comptes:[],_qty:1,_date:n.iso,_heure:n.h};
+    :{type:'pos',id:null,sym:pref,sens:'long',comptes:(pre&&pre.comptes||[]).filter(function(k){return d.accounts&&d.accounts[k]}),_qty:1,_date:n.iso,_heure:n.h};
   swfOuvrirAvec(swfPosHTML(o),o);
 }
 function swfTuile(x,on,attr){return '<button type="button" class="swf-ti'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" '+attr+'>'+x+'</button>'}
@@ -126,12 +131,21 @@ function swfPosHTML(o){
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-swf="sens" data-v="'+x[0]+'" data-ff="s-'+x[0]+'">'+x[1]+'<em>'+x[2]+'</em></button>'}).join('')+'</div>';
   var groupes=[];try{groupes=typeof lkListe==='function'?lkListe(d):[]}catch(_){groupes=[]}
   groupes=groupes.filter(function(g){return g.comptes.filter(function(k){return C.some(function(c){return c.k===k})}).length>=2});
+  // Les comptes du swing (et des deux modes) d'abord ; ceux du scalping seul se montrent à la demande — en cocher un le
+  // fait passer dans les deux modes (sw-comptes.js).
+  var po=typeof swcPortes==='function'?swcPortes(d):{}, md=function(k){return typeof jdCompteMode==='function'?jdCompteMode(k,d,po):'deux'};
+  var Csw=C.filter(function(c){return md(c.k)!=='scalping'}), Csc=C.filter(function(c){return md(c.k)==='scalping'});
+  var scVu=o.voirSc||!Csw.length||Csc.some(function(c){return o.comptes.indexOf(c.k)>=0});
+  var bouton=function(c){var on=o.comptes.indexOf(c.k)>=0;
+      return '<button type="button" class="swf-c'+(on?' on':'')+'" aria-pressed="'+on+'" data-swf="cpt" data-v="'+swE(c.k)+'" data-ff="c-'+swE(c.k)+'">'+swLogo(c.a.propFirm,'sw-lg')+'<b>'+swE(swNom(c.k))+'</b><em>'+swPhase(c.a)+'</em></button>'};
   var cpt='<div class="swf-cpt" role="group" aria-label="Les comptes">'
     +groupes.map(function(g){var L=g.comptes.filter(function(k){return A[k]}),tous=L.every(function(k){return o.comptes.indexOf(k)>=0});
       return '<button type="button" class="swf-c grp'+(tous?' on':'')+'" aria-pressed="'+tous+'" data-swf="grp" data-v="'+swE(L.join('|'))+'" data-ff="g-'+swE(g.id)+'">'+swSF('link')+'<b>'+swE(g.nom||'Groupe linké')+'</b><em>'+L.length+'</em></button>'}).join('')
-    +C.map(function(c){var on=o.comptes.indexOf(c.k)>=0;
-      return '<button type="button" class="swf-c'+(on?' on':'')+'" aria-pressed="'+on+'" data-swf="cpt" data-v="'+swE(c.k)+'" data-ff="c-'+swE(c.k)+'">'+swLogo(c.a.propFirm,'sw-lg')+'<b>'+swE(swNom(c.k))+'</b><em>'+swPhase(c.a)+'</em></button>'}).join('')
-    +(C.length?'':'<p class="swf-note">Aucun compte de prop firm actif : la position reste hors compte Minotor.</p>')+'</div>';
+    +Csw.map(bouton).join('')
+    +(Csc.length&&Csw.length?'<button type="button" class="swf-c swf-sc" data-swf="voirsc" aria-expanded="'+(scVu?'true':'false')+'" data-ff="voirsc">'+swSF(scVu?'chevron_up':'chevron_down')+'<b>'+(scVu?'Masquer':'Tes')+' comptes en scalping</b><em>'+Csc.length+'</em></button>':'')
+    +(scVu?Csc.map(bouton).join(''):'')
+    +(C.length?'':'<p class="swf-note">Aucun compte de prop firm actif : la position reste hors compte Minotor.</p>')+'</div>'
+    +(Csc.some(function(c){return o.comptes.indexOf(c.k)>=0})?'<p class="swf-note">Un compte du scalping coché passe dans les deux modes : son solde comptera aussi cette position.</p>':'');
   var num=function(id,lab,ph,extra){return '<label class="swf-ch">'+lab+'<span class="swf-in"><input id="swf-'+id+'" data-ff="'+id+'" inputmode="decimal" autocomplete="off" placeholder="'+(ph||'')+'" value="'+swE(swfV(o,id,''))+'"/>'+(extra||'')+'</span></label>'};
   var auCours=function(id){return '<button type="button" class="swf-mini" data-swf="cours" data-v="swf-'+id+'" data-tip="Le cours actuel">Au cours</button>'};
   var h='<header class="swf-h"><h2 id="sw-f-t">'+(o.id?'Modifier la position':'Ouvrir une position')+'</h2><button type="button" class="sw-rond" data-swf="x" aria-label="Fermer">'+swSF('xmark')+'</button></header>'
@@ -163,6 +177,7 @@ function swfMaj(){
   var m=document.getElementById('swf-msg');if(m&&!SWF.erreur)m.textContent='';
   if(o.type==='fermer')return swfFermerMaj(o);
   if(o.type==='stop')return swfStopMaj(o);
+  if(o.type==='comptes')return;
   var p=swfLire(o),aS=document.getElementById('swf-aide-stop'),aR=document.getElementById('swf-aide-r'),aT=document.getElementById('swf-taille');
   if(!aS)return;
   var I=swInst(p),d=getUserData()||{},A=d.accounts||{};
@@ -205,6 +220,7 @@ function swfEnregistrer(){
   var o=SWF.o;if(!o)return;
   if(o.type==='fermer')return swfFermerOk(o);
   if(o.type==='stop')return swfStopOk(o);
+  if(o.type==='comptes')return swcChoixOk(o);
   var p=swfLire(o);
   if(o.sym==='_autre'&&!/^[\^A-Z0-9][A-Z0-9.\-=^]{0,19}$/.test(p.sym))return swfErreur('Donne le symbole de l’actif, tel que l’écrit Yahoo Finance (NVDA, BTC-USD, EURUSD=X).','swf-y');
   if(!swNum(p.entree)||p.entree<=0)return swfErreur('Le prix d’entrée manque.','swf-entree');
@@ -224,7 +240,7 @@ function swfEnregistrer(){
     else{delete x.stop;if(!o.id)delete x.stop0}
     x.cibles=cib;x.these=p.these;x.invalid=p.invalid;x.maj=now;
     S.pref.sym=o.sym==='_autre'?S.pref.sym:o.sym;
-  });
+  },function(d){(p.comptes||[]).forEach(function(k){var a=d.accounts&&d.accounts[k];if(a&&a.mode==='scalping')a.mode='deux'})});
   SWF.sale=false;swfFermer(true);
   swChargerTout();swMaj(['pos']);
 }
@@ -285,15 +301,23 @@ function swfFermerHTML(o){
         +'<label class="swf-ch">Heure (Paris)<input id="swf-heure" data-ff="heure" type="time" value="'+swE(swfV(o,'heure',''))+'"/></label></div>'
       +'<div class="swf-ch">Pourquoi'+mot+'</div>'
       +'<div class="swf-res" id="swf-res" aria-live="polite"></div>'
-    +'</section><p class="swf-note">Ton journal swing la garde. Le carnet ne touche ni à tes séances ni à ta comptabilité.</p></div>'
+    +'</section><p class="swf-note">'+swfFermerNote(p)+'</p></div>'
     +'<footer class="swf-p"><p class="swf-msg" id="swf-msg" role="alert"></p><button type="button" class="sw-btn" data-swf="x">Annuler</button><button type="button" class="sw-btn dore" data-swf="ok">Clôturer la position</button></footer>';
+}
+// Ce que devient la position une fois clôturée : son résultat net entre dans le solde de ses comptes.
+function swfFermerNote(p){
+  var d=getUserData()||{},A=d.accounts||{},L=(p.comptes||[]).filter(function(k){return A[k]}).map(swNom);
+  return L.length?'Son résultat net (frais de la firme déduits) entre dans le solde de '+(L.length>1?'ses '+L.length+' comptes : ':'')+swE(L.slice(0,4).join(', ')+(L.length>4?' et '+(L.length-4)+' autres':''))+'. Ton journal swing la garde.'
+    :'Ton journal swing la garde. Hors compte Minotor : aucun solde ne bouge.';
 }
 function swfFermerMaj(o){
   var p=swfPosition(o.id),r=document.getElementById('swf-res');if(!p||!r)return;
   var px=swfNum(swfVal('swf-prix'));
   if(!swNum(px)){r.innerHTML='';return}
-  var pl1=swPL1(p,px),n=swNbC(p),R=swRmult(p,px);
-  r.innerHTML='<div class="sw-k"><span>Résultat</span><b class="'+swTon(pl1)+'">'+swUsd(pl1*n,true)+'</b><em>'+(n>1?swUsd(pl1,true)+' par compte':'')+(R!=null?(n>1?' · ':'')+(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'')+'</em></div>';
+  var pl1=swPL1(p,px),n=swNbC(p),R=swRmult(p,px),d=getUserData()||{},A=d.accounts||{};
+  var ks=(p.comptes||[]).filter(function(k){return A[k]}),fr=ks.length&&typeof swcFrais==='function'?swcFrais(p,A[ks[0]]):0,net=pl1-fr;
+  r.innerHTML='<div class="sw-k"><span>Résultat</span><b class="'+swTon(pl1)+'">'+swUsd(pl1*n,true)+'</b><em>'+(n>1?swUsd(pl1,true)+' par compte':'')+(R!=null?(n>1?' · ':'')+(R>0?'+':R<0?'−':'')+Math.abs(R).toFixed(1).replace('.',',')+' R':'')+'</em></div>'
+    +(fr>0?'<div class="sw-k"><span>Net dans '+(ks.length>1?'chaque compte':'le compte')+'</span><b class="'+swTon(net)+'">'+swUsd(net,true)+'</b><em>frais '+swUsd(fr)+' au barème de '+swE((A[ks[0]].propFirm&&A[ks[0]].propFirm!=='—'?A[ks[0]].propFirm:'la firme'))+'</em></div>':'');
 }
 function swfFermerOk(o){
   var px=swfNum(swfVal('swf-prix')),date=swfVal('swf-date'),h=swfVal('swf-heure'),p=swfPosition(o.id);
@@ -339,7 +363,7 @@ function swPosSupprimer(id){
   var p=swfPosition(id);if(!p)return;
   var I=swInst(p),go=function(){swEcrire(function(S){S.positions=S.positions.filter(function(q){return q.id!==id})});swMaj(['pos'])};
   if(typeof jdConfirmer!=='function')return go();
-  jdConfirmer({titre:'Supprimer cette position ?',texte:I.court+' '+(p.sens==='short'?'short':'long')+(p.ferme?', clôturée':'')+' : elle quitte ton carnet et ton journal.',ok:'Supprimer',annuler:'Garder',danger:true}).then(function(r){if(r)go()});
+  jdConfirmer({titre:'Supprimer cette position ?',texte:I.court+' '+(p.sens==='short'?'short':'long')+(p.ferme?', clôturée':'')+' : elle quitte ton carnet et ton journal'+(p.ferme&&(p.comptes||[]).length?', et son résultat sort du solde de ses comptes':'')+'.',ok:'Supprimer',annuler:'Garder',danger:true}).then(function(r){if(r)go()});
 }
 function swPosRouvrir(id){
   swEcrire(function(S){var x=S.positions.filter(function(q){return q.id===id})[0];if(x){delete x.ferme;x.maj=Date.now()}});

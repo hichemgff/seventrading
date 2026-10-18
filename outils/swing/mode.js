@@ -133,15 +133,25 @@ function jdModeChoisir(m,o){
   if(!Array.isArray(d.modes)||d.modes.indexOf(m)<0)d.modes=(Array.isArray(d.modes)?d.modes:['scalping']).concat([m]).filter(function(x,i,a){return a.indexOf(x)===i});
   try{if(typeof saveUserData==='function')saveUserData(d)}catch(e){console.error('mode:',e)}
   var accueil=typeof currentView==='undefined'||currentView==='home';
-  // Depuis une autre page, la bascule de la barre du haut (o.aller) mène au tableau de bord du nouveau mode.
+  // Les pages qui ont leur version swing (Mes comptes, la fiche d'un compte : outils/swing/sw-comptes.js, sw-fiche.js)
+  // passent au nouveau mode sur place ; depuis une autre page, la bascule de la barre du haut (o.aller) mène au tableau de
+  // bord du nouveau mode.
+  var ici=!accueil&&jdModePageSur(currentView);
   var poser=function(){
     jdModeAppliquer(d);
     if(accueil){window.a2oEntree=1;window.swEntree=1;try{renderHome()}catch(e){console.error('mode:',e)}}
+    else if(ici){try{jdModePageRendre(currentView)}catch(e){console.error('mode:',e)}}
     else if(o.aller&&typeof switchView==='function'){try{switchView('home');window.scrollTo(0,0)}catch(e){console.error('mode:',e)}}
     if(o.focus)jdModeFocus();
   };
-  if(!accueil&&!o.aller||!o.focus&&o.sans||jdModeCalme()||!jdModeV2()){poser();return}
+  if(!accueil&&!ici&&!o.aller||!o.focus&&o.sans||jdModeCalme()||!jdModeV2()){poser();return}
   jdModeZoom(de,m,poser);
+}
+// Les pages qui ont leur version swing, redessinées sur place quand le mode change.
+function jdModePageSur(v){return v==='dashboard'||v==='account'&&typeof currentAccount!=='undefined'&&!!currentAccount}
+function jdModePageRendre(v){
+  if(v==='dashboard'){window.cptEntree=true;if(typeof renderAccounts==='function')renderAccounts();window.scrollTo(0,0)}
+  else if(v==='account'&&typeof openAccountPage==='function'){var d=getUserData();if(d&&d.accounts&&d.accounts[currentAccount]){openAccountPage(currentAccount);window.scrollTo(0,0)}else if(typeof switchView==='function')switchView('home')}
 }
 // Le focus revient à la bascule : le mode coché, ou le bouton rond au téléphone.
 function jdModeFocus(){

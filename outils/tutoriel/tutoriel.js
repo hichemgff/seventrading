@@ -95,7 +95,7 @@ function tuEtapes(){
     {id:'pupitre',ch:'Communauté',illu:'pupitre',vue:'commu',pos:'bas',
       cible:function(){return document.getElementById('cm-seuil')||document.getElementById('cm')},nav:'#sidebar .nav-item[data-view="commu"]',
       titre:'Le pupitre en direct',
-      texte:'Qui a tradé aujourd’hui, le moral du jour, les posts et les payouts de la semaine — des nombres, jamais un montant. Dessous, quatre rubriques : Le Fil, Mon profil, Classement et Comparer les séances.'},
+      texte:'Qui a tradé aujourd’hui, le moral du jour, les posts et les payouts de la semaine — des nombres, jamais un montant. Dessous, cinq rubriques : Le Fil, Explorer, Classement, Comparer les séances et Mon profil.'},
     {id:'recherche',ch:'La barre du haut',illu:'recherche',cible:'.hud-bar .hud-act',pos:'bas',
       titre:'Tout chercher',
       texte:'Une page, un compte, un mois, un geste : quelques lettres et Entrée.'+(M?'':' <kbd>'+mod+'</kbd> <kbd>K</kbd> l’ouvre de partout.')},

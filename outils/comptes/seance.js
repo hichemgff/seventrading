@@ -45,7 +45,8 @@ function sjDateLongue(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');if(!m)
 
 /* ── Le compte et ses séances ── */
 function sjPd(){var d=getUserData(), a=d&&d.accounts&&d.accounts[SJ.nom];return a&&a[SJ.ph]?a[SJ.ph]:null}
-function sjJourDe(pd,iso){var l=(pd&&pd.days)||[];for(var i=0;i<l.length;i++)if(String(l[i].date||'').slice(0,10)===iso)return i;return -1}
+// (jamais une séance swing : le résultat des positions clôturées ce jour-là, outils/swing/sw-comptes.js)
+function sjJourDe(pd,iso){var l=(pd&&pd.days)||[];for(var i=0;i<l.length;i++)if(!l[i].sw&&String(l[i].date||'').slice(0,10)===iso)return i;return -1}
 function sjTrades(pd,iso){var t=pd&&pd.tv&&Array.isArray(pd.tv.trades)?pd.tv.trades:[];return t.filter(function(x){return x&&x.date===iso})}
 function sjStatut(d){return d?(d.status||(d.validated?'validated':'')):''}
 /* La séance qui garde le P&L de ses trades : son relevé fait foi. */
