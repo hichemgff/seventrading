@@ -47,8 +47,8 @@ js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comp
 # la fiche, et la feuille « Saisir ma séance » (seance.*). Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
 # que la couche v2, plus bas dans la page, enveloppe ensuite).
 CO = ICI.parent / 'comptes'
-css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css', 'detail.css', 'seance.css', 'video.css', 'debrief.css', 'veille.css')) + _resp, 1)
-js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js', 'detail.js', 'seance.js', 'video.js', 'debrief.js', 'veille.js'))
+css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css', 'detail.css', 'seance.css', 'video.css', 'debrief.css', 'veille.css', 'story.css')) + _resp, 1)
+js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js', 'detail.js', 'seance.js', 'video.js', 'debrief.js', 'veille.js', 'story.js'))
 # Le Dictionnaire (outils/apprendre/) : le lexique du trader, les cartes mémoire et le quiz. Styles avant
 # responsive.css (donc avant or-verre / or-rare), code à la fin (lexique.js d'abord : les données).
 AP = ICI.parent / 'apprendre'

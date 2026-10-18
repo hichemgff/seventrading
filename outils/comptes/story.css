@@ -1,0 +1,60 @@
+/* ═══ TA SÉANCE EN STORY (outils/comptes/story.css) ═══
+   La feuille d'Apple (le verre épais, 32 px de rayon) : l'aperçu vertical à gauche (au téléphone, en haut), les réglages en
+   liste des Réglages d'iOS avec leurs interrupteurs, « Fabriquer la vidéo » en capsule teintée d'or (l'action principale),
+   les autres en capsules de verre. Ni liseré ni lueur. */
+.sty-ov{position:fixed;inset:0;z-index:2350;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sty-ov.on{display:flex}
+html.sty-actif{overflow:hidden}
+.sty-f{box-sizing:border-box;width:min(860px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:32px;padding:20px 22px 22px;color:#fff;
+  background:rgba(30,30,32,.96);-webkit-backdrop-filter:blur(36px) saturate(170%);backdrop-filter:blur(36px) saturate(170%);border:1px solid rgba(255,255,255,.1);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Geist',sans-serif;animation:styIn .32s cubic-bezier(.2,.9,.25,1.05) both}
+@keyframes styIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.sty-charge,.sty-vide{margin:24px 8px;font-size:15px;color:rgba(235,235,245,.7)}
+.sty-tete{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.sty-tete>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sty-tete b{font-size:20px;font-weight:700;letter-spacing:-.015em}
+.sty-tete em{font-style:normal;font-size:13px;color:rgba(235,235,245,.6)}
+.sty-tu{flex:0 0 36px;width:36px;height:36px;border-radius:11px;background:#3A3A3C;display:grid;place-items:center;color:#fff}
+.sty-tu svg{width:19px;height:19px}
+.sty-x{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 auto;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.075);color:#fff}
+.sty-x:hover{background:rgba(255,255,255,.14)}
+.sty-x svg{width:15px;height:15px}
+.sty-corps{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:22px;align-items:start}
+.sty-ap{position:relative;border-radius:22px;overflow:hidden;background:#000;border:1px solid rgba(255,255,255,.08);aspect-ratio:9/16}
+.sty-cv{display:block;width:100%;height:100%}
+.sty-enr{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 12px 0 10px;border-radius:999px;background:rgba(28,28,30,.86);font-size:13px;font-weight:600}
+.sty-enr i{width:9px;height:9px;border-radius:50%;background:#FF453A}
+.sty-reg{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sty-gr{border-radius:14px;background:rgba(118,118,128,.14);overflow:hidden}
+.sty-li{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:14px;min-height:60px;padding:10px 14px 10px 16px}
+.sty-li+.sty-li{border-top:1px solid rgba(84,84,88,.34)}
+.sty-li[disabled]{cursor:default;opacity:.55}
+.sty-li-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sty-li-t b{font-size:15px;font-weight:600}
+.sty-li-t em{font-style:normal;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.6)}
+.sty-sw{flex:0 0 auto;position:relative;width:52px;height:30px;border-radius:999px;background:#39393D;transition:background .2s}
+.sty-sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:999px;background:#fff;transition:transform .22s cubic-bezier(.3,.9,.3,1.15)}
+.sty-li[aria-checked="true"] .sty-sw{background:#30D158}
+.sty-li[aria-checked="true"] .sty-sw i{transform:translateX(22px)}
+.sty-li:focus-visible,.sty-b:focus-visible,.sty-x:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.sty-note{margin:0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.62)}
+.sty-act{display:flex;flex-wrap:wrap;gap:8px}
+.sty-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.075)}
+.sty-b:hover{background:rgba(255,255,255,.12)}
+.sty-b svg{width:17px;height:17px;flex:0 0 auto}
+.sty-b.or{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}
+.sty-b.or:hover{background:rgba(201,162,39,.28)}
+.sty-b[disabled]{cursor:default;opacity:.6}
+.dbf .sty-ouv svg{width:15px;height:15px}
+@media (max-width:700px){
+  .sty-ov{padding:0;align-items:flex-end}
+  .sty-f{width:100%;max-height:94vh;border-radius:28px 28px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom))}
+  .sty-corps{grid-template-columns:1fr}
+  .sty-ap{width:min(62vw,280px);margin:0 auto}
+  .sty-b{flex:1 1 auto;justify-content:center;height:44px}
+  .sty-x{width:40px;height:40px}
+}
+html.v2-calme .sty-f{animation:none}
+html.v2-calme .sty-sw,html.v2-calme .sty-sw i{transition:none}
+@media (prefers-reduced-motion:reduce){.sty-f{animation:none}.sty-sw,.sty-sw i{transition:none}}

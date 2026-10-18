@@ -163,7 +163,7 @@ function ntfContenu(x){
     C.b=ntfAnnoncesTxt(x.ev).replace(/ à \d\d:\d\d/g,'')+(e0.g&&(x.ev||[]).length===1?' — '+esc(e0.g):'')+'. '+(m>0?'Dans '+m+' min.':'C’est tombé.');C.a=['trading']}
   // La séance finie (outils/comptes/debrief.js) : son débrief est prêt dans la fiche du compte.
   else if(x.t==='debrief'){C.t='Ta séance est prête';
-    C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.n||0)+' trade'+(x.n>1?'s':'')+', '+(x.net>0?'+':x.net<0?'−':'')+'$'+Math.abs(x.net||0).toLocaleString('en-US')+' net. Le débrief t’attend, il ne manque que ta note et ton vocal.';C.a=['debrief',x.k,x.iso]}
+    C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.n||0)+' trade'+(x.n>1?'s':'')+', '+(x.net>0?'+':x.net<0?'−':'')+'$'+Math.abs(x.net||0).toLocaleString('en-US')+' net. Le débrief et ta story de 15 secondes t’attendent ; il ne manque que ta note et ton vocal.';C.a=['debrief',x.k,x.iso]}
   // Un payout vu dans le solde d'un compte (outils/tradovate/payout.js) : l'enregistrer en un clic.
   else if(x.t==='tvx-payout'){var jp=x.td?new Date(x.td+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
     C.t='Payout détecté';C.b='<b>$'+Number(x.montant||0).toLocaleString('en-US')+'</b> sont sortis de <b>'+esc(x.nom||'')+'</b>'+(jp?' le '+esc(jp):'')+', sans trade. Un payout ? Enregistre-le en un clic : la comptabilité, le cycle et le certificat suivent.';C.a=['tvx-payout',x.k,x.pid]}
