@@ -3953,6 +3953,36 @@ Comparer bien plus crédibles ». Injecté avec `sync.js` (styles avant `respons
   par Tradovate » (sinon « trades importés » comme avant).
 - Test : `seancev.mjs` (1440 900, 390 844).
 
+### Le nouveau compte détecté tout seul (`outils/tradovate/nouveau.js` + `nouveau.css`, préfixe `tvn`, état `TVN`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « un challenge acheté apparaît dans Tradovate, et
+Minotor le propose aussitôt : le compte, et sa dépense au prix du comparateur ; il devine la firme quand il le peut, sinon tu
+la choisis ». Injecté après `verifiee.js`.
+- **La proposition** : quand l'extension voit un compte Tradovate relié à aucun compte Minotor et pas ignoré
+  (`proposerLiaison` de `sync.js` → `tvnProposer(cle, c)`), une notification dans la cloche, **une fois par compte**
+  (`notifs.nv['tvn:'+cle]`, `t:'tvx-compte'` : « Nouveau compte Tradovate — APEX-778899-03 est apparu dans Tradovate : Apex
+  Trader Funding $50K ? »), et sa bulle ; un clic ouvre la feuille (`notifAller('tvx-compte', cle)` → `tvnOuvrir`). Aussi
+  « Créer dans Minotor » à côté de chaque compte à relier de Mon profil → Synchro Tradovate.
+- **La devinette** (`tvnDevine(c)` → `{f, type, t, par}`) : la prop firm d'après le nom du compte (`TVN_PREFIXES` : « APEX »,
+  « PA-APEX » — un financé d'Apex —, « TPT », « MFF(U) », « FFN », et les noms entiers des firmes), sinon son surnom
+  Tradovate (`cpfPfTrouver`), **rien d'inventé** sinon (la feuille demande la firme) ; la phase (« PA- », « FUNDED », « XFA » :
+  financé ; « LIVE » : live ; sinon challenge) ; la taille de Tradovate (`evaluationSize`), sinon « 50K » dans le nom ou le
+  surnom.
+- **La feuille** (`#tvn`, une feuille d'Apple, dialogue modal, focus gardé, Échap rend le focus, au téléphone elle monte du bas ;
+  `data-lx="non"` ; les bulles de la synchro attendent tant qu'elle est ouverte) : « Créer le compte » · « Il existe déjà » ;
+  la prop firm devinée (son logo, « Devinée d'après son nom « … » », Changer) ou les logos du comparateur ; la phase, la
+  formule et la taille du comparateur en sélecteur segmenté et pastilles (flèches : le choix voisin) ; le compte (objectif,
+  drawdown et son type, perte max, contrats, `wcfReglages`) ; **l'achat** dans la comptabilité au prix du comparateur (code
+  compris), un interrupteur d'iOS — oui pour un challenge, non pour un financé ou un live. **« Créer et relier »** (capsule
+  d'or, `tvnCreer`) passe par l'assistant (`addAccount` → `wcfChoisir` → `createAccountFromWizard` : le même compte qu'« +
+  Ajouter compte », son nom = le surnom Tradovate s'il y en a un), le relie (`tvxLierCle` : l'extension envoie ses trades),
+  efface la notification, montre Mes comptes dans sa phase et le dit en bulle. « Il existe déjà » : les comptes en cours non
+  reliés, par phase, « Relier ». « Ignorer ce compte » (`tvxIgnorer` : plus jamais proposé), « Pas maintenant » (il reste dans
+  la cloche).
+- **À vérifier sur un vrai compte** : les noms que chaque prop firm donne à ses comptes dans Tradovate (seuls ceux d'Apex sont
+  sûrs) et le champ `evaluationSize`.
+- Test : `tvnouveau.mjs` (1440 900, 390 844).
+
 ### À faire avant un lancement public (dans l'étude)
 
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
@@ -4104,6 +4134,7 @@ node seances.mjs         # pas de jours : séances seules (la plus récente en h
 node planreel.mjs 1440 900 # ton plan face au réel : la taille (une position renforcée, un NQ = dix micros, ta saisie), les horaires (la fenêtre de la Discipline, sinon les heures de ta stratégie), les annonces (je coupe, je réduis, je les trade), une journée au stop, en mini ; seulement les comptes visés ; rien d'écrit ; « Tes comptes aujourd'hui » de l'équation et son décompte, le débrief (sa ligne, son texte), le Mode Trading, les bulles (et 390 844)
 node debrief.mjs 1440 900 # le débrief qui s'écrit tout seul : en tête de la séance dépliée, ses chiffres (positions, net, gagnants, durées, taille), ses règles de la Discipline, ce qui change de tes habitudes (plus de trades, taille, début plus tôt, perdants tenus plus longtemps), le texte prêt, « Ajouter à mes notes », « Ta note sur 10 », « Ton vocal » ; la fin de séance en notification « Ta séance est prête » (une seule), qui ouvre la fiche et la séance ; pas de débrief sans relevé ; avant cinq séances ; ni title ni natif, rien ne déborde (et 390 844 : cibles de 40 px)
 node seancev.mjs 1440 900 # les séances vérifiées : le moteur (la synchro, l'historique capté, un relevé déposé, en partie, le P&L retouché, des frais négatifs, une séance swing), la synchro qui confirme un trade du relevé redit à l'identique (pas un trade qui diffère, rien de doublé), un relevé capté déjà là ; le profil public (sv par jour) et le 12e champ des trades partagés ; la fiche (le sceau du journal, le débrief et sa pastille, une séance en partie) ; la Communauté (v:1 publié et sa pastille, une séance en partie sans, l'enveloppe, une publication d'autrefois, le pouls, le mur), Comparer (à côté du pseudo, le résumé, Par compte, rien ne déborde, le sceau seul au téléphone), le Classement (une ligne, ta place classé ou pas, la légende), le profil (le sien, un autre, sans séance vérifiée) (et 390 844)
+node tvnouveau.mjs 1440 900 # le nouveau compte Tradovate détecté tout seul : la devinette (préfixes, financé « PA- », surnom, taille, rien d'inventé), la cloche et sa bulle une fois par compte, la feuille (firme devinée et d'où, phase, formule, taille, le compte du comparateur, l'achat ; clavier, Tab gardé), « Créer et relier » (le compte de l'assistant, ses règles, relié, l'extension prévenue, son achat au prix du comparateur, Mes comptes, la bulle, ses trades qui arrivent), une firme à choisir et un financé sans achat, « Il existe déjà », « Ignorer », Échap, Mon profil (« Créer dans Minotor ») ; rien de natif, aucun title, rien ne déborde (et 390 844 : la feuille du bas, cibles de 40 px)
 node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif atteint (le jour, l'heure du trade qui l'a franchi) et le drawdown touché en cours de séance (sous le seuil EOD alors que la clôture est remontée), rien pour un trailing ni sans drawdown ; une notification par proposition, qui ouvre la fiche ; la plaque en tête de la fiche, « Valider le challenge » au jour atteint (passedAt), « Marquer cramé » avec le jour et la raison écrite, « Pas cramé » qui la fait taire ; un relevé qui arrive relit les comptes ; la carte (« Drawdown touché ? », 320 × 599) (et 390 844)
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)

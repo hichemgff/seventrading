@@ -305,6 +305,8 @@
       if (l[cle] || proposeFait[cle] || (ignores()[cle])) return;
       proposeFait[cle] = 1;
       var c = TVX.vus[cle];
+      // La cloche le propose (outils/tradovate/nouveau.js) : le créer dans Minotor, sa prop firm devinée, ou le relier.
+      if (typeof window.tvnProposer === 'function') { try { if (window.tvnProposer(cle, c)) return; } catch (e) {} }
       toast('Nouveau compte Tradovate : ' + esc(c.nom || c.id), 'Relie-le à un compte Minotor dans Mon profil → Synchro Tradovate.');
     });
   }
@@ -407,7 +409,8 @@
         vus.forEach(function (cle) {
           var c = TVX.vus[cle];
           h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + (c.env === 'live' ? 'Live' : 'Démo') + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
-            + '<div class="tvx-vu-a"><select class="jd-sel" data-cle="' + esc(cle) + '" onchange="tvxLier(this)">' + optionsComptes(cle) + '</select>'
+            + '<div class="tvx-vu-a">' + (typeof tvnOuvrir === 'function' ? '<button type="button" class="settings-btn tvx-cree" onclick="tvnOuvrir(\'' + esc(cle) + '\')">Créer dans Minotor</button>' : '')
+            + '<select class="jd-sel" data-cle="' + esc(cle) + '" onchange="tvxLier(this)">' + optionsComptes(cle) + '</select>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxIgnorer(\'' + esc(cle) + '\')" data-tip="Ne plus proposer ce compte">Ignorer</button></div></div>';
         });
         h += '</div>';

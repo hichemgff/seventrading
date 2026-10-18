@@ -164,6 +164,9 @@ function ntfContenu(x){
   // La séance finie (outils/comptes/debrief.js) : son débrief est prêt dans la fiche du compte.
   else if(x.t==='debrief'){C.t='Ta séance est prête';
     C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.n||0)+' trade'+(x.n>1?'s':'')+', '+(x.net>0?'+':x.net<0?'−':'')+'$'+Math.abs(x.net||0).toLocaleString('en-US')+' net. Le débrief t’attend, il ne manque que ta note et ton vocal.';C.a=['debrief',x.k,x.iso]}
+  // Un compte apparu dans Tradovate (outils/tradovate/nouveau.js) : le créer dans Minotor, ou le relier.
+  else if(x.t==='tvx-compte'){C.t='Nouveau compte Tradovate';
+    C.b='<b>'+esc(x.nom||'')+'</b> est apparu dans Tradovate'+(x.firme?' : '+esc(x.firme)+(x.taille?' '+esc('$'+Math.round(x.taille/1000)+'K'):'')+' ?':'.')+' Crée-le dans Minotor en un clic, avec son achat au prix du comparateur.';C.a=['tvx-compte',x.cle]}
   // Un compte à mettre à jour (outils/comptes/veille.js) : l'objectif atteint, le drawdown touché.
   else if(x.t==='compte'){var j=x.date?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
     C.t=x.quoi==='objectif'?'Objectif atteint':'Drawdown touché ?';
@@ -226,6 +229,7 @@ function notifAller(type,id,x){
   if(type==='admin'){switchView('admin');if(typeof cpfAdmOnglet==='function')cpfAdmOnglet('com');return}
   if(type==='debrief'){if(typeof dbfOuvrir==='function')dbfOuvrir(id,x);return}
   if(type==='compte'){if(typeof cvlOuvrir==='function')cvlOuvrir(id);return}
+  if(type==='tvx-compte'){if(typeof tvnOuvrir==='function')tvnOuvrir(id);return}
   // Une annonce : le Mode Trading (son chrono et son calendrier des annonces), sinon le calendrier.
   if(type==='trading'){if(typeof mtOuvrir==='function')mtOuvrir();else switchView('calendar');return}
   switchView('commu');
