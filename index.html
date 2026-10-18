@@ -91941,6 +91941,8 @@ function cptRendre(){
     if(data.accounts[n].payoutSorti)cpt.payout++;
   });
   var fil=accFiltre();
+  // Pas de filtre « Payout » en Démo (un compte démo ne paie rien) : celui choisi ailleurs y vaut « Tous ».
+  if(P.k==='demo'&&fil==='payout')fil='tous';
   var E={};tous.forEach(function(n){E[n]=cptEtat(n,data,currentPhase);if(sw)E[n].X=swcEtat(n,data)});
   if(sw&&typeof swcCharger==='function')swcCharger();
   var q=cptNorm(CPT.q);
