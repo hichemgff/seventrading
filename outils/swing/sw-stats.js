@@ -1,1 +1,1628 @@
-/* MINOTOR — mode Swing : stats (outils/swing/sw-stats.js). À écrire. */
+/* ═══ MINOTOR — LES STATISTIQUES EN MODE SWING (outils/swing/sw-stats.js) ═══
+   Demande de l'utilisateur (18 octobre 2026) : « finaliser toutes les sections pour le swing » — « chaque détail du
+   dashboard swing doit être adapté au swing ». En mode Swing, la page Statistiques devient celle de tes positions : un hôte
+   à part, #sws (data-casse="non"), dessiné à la place de #st2, qui est caché et jamais détruit : repasser en Scalping
+   redessine #st2 tel quel (renderStats est enveloppé : en Scalping, rien ne change).
+   Le modèle d'ergonomie est celui des Statistiques du scalping (outils/stats/stats.js), et sa matière aussi : les mêmes
+   classes (st2-…), leurs règles reprises pour #sws (swsStyles : chaque règle de la page qui vise #st2 est recopiée pour
+   #sws, juste avant sa feuille — elle ne change rien ailleurs et suit d'elle-même ce que stats.css deviendra).
+     0. La barre collante : « Statistiques » et la pastille « Swing », la période (30 jours · Ce mois · 3 mois · Cette année
+        · Depuis le début ; sur la date de clôture), le filtre des comptes (une liste maison : tous tes comptes, un compte,
+        les positions hors compte), les cinq rubriques en onglets.
+     1. L'essentiel (le pupitre, le mot géant de la période) : le net réalisé qui compte et son écart à la période jumelle,
+        la courbe du cumul position après position (la jumelle en tirets gris), une barre pleine par position ; quatre
+        chiffres clés : l'espérance en R, le profit factor, la réussite face à l'équilibre (l'anneau d'Activité), le plus
+        gros recul et les positions qu'il a fallu pour le rattraper.
+     2. Le mot du coach : « À faire à ta prochaine position » (la fuite la plus chère des constats, son chiffre, « Ajouter à
+        ma Discipline » — la règle du swing qui va avec, mode:'swing') et « À garder » (la force n° 1).
+     3. Cinq rubriques, une ouverte à la fois : Résultat (la courbe, la distribution des R, la régularité semaine par
+        semaine), Edge (l'équation en R, long ou short, par actif, par jour d'entrée, par sortie), Tenue (selon la tenue,
+        les week-ends, les perdantes qui durent), Exécution (le stop au départ, les stops déplacés, à la main ou au plan, la
+        thèse écrite, laisser courir), Comptes (par compte et par prop firm : positions, net, R moyen, réussite, frais).
+   L'argent est la somme des comptes d'une position (une position copiée sur deux comptes compte deux fois en dollars, une
+   fois en R et en réussite) ; une position hors compte compte avec son brut. Les chiffres viennent du socle commun
+   (swgFermees, swgBilan : outils/swing/sw-commun.js), les mêmes que la fiche d'un compte. Seuil d'échantillon : sous 10
+   positions, « à confirmer » ; une ligne de moins de 3 positions reste grise. Jamais une prédiction, jamais un conseil
+   d'achat ou de vente : des lectures de ton historique. Rien ne bouge en mouvement réduit. */
+
+/* ══════════ 1. L'état, les seuils, les rubriques ══════════ */
+var SWS={per:'',k:'tous',rub:'gain',pas:'pos',det:{}};
+var SWS_TIPS=[], SWS_MODE=0, SWS_VU={}, SWS_CSS=0;
+var SWS_SEUIL=10, SWS_LIGNE=3, SWS_COURT=3;
+var SWS_RUBS=[
+  {id:'gain',tab:'Résultat',q:'Est-ce que je gagne ?',ico:'courbe'},
+  {id:'edge',tab:'Edge',q:'Où est mon edge ?',ico:'cible'},
+  {id:'tenue',tab:'Tenue',q:'Combien de temps je garde ?',ico:'horloge'},
+  {id:'exec',tab:'Exécution',q:'Est-ce que je tiens mon plan ?',ico:'bouclier'},
+  {id:'comptes',tab:'Comptes',q:'Mes comptes et prop firms',ico:'compte'}];
+// Les règles du swing que le coach propose (les mêmes libellés que la bibliothèque de la Discipline, DSC_BIBLIO_SWING).
+var SWS_REGLES={stop:'Stop posé à l’entrée',courir:'Laisser courir jusqu’au plan',micro:'Pas de micro-gestion',we:'Exposition du week-end choisie',plan:'Plan écrit avant d’entrer'};
+var SWS_PERS=[['30j','30 jours'],['mois','Ce mois'],['3m','3 mois'],['an','Cette année'],['tout','Depuis le début']];
+var SWS_MOTIF={cible:'À la cible',stop:'Au stop',invalid:'Thèse invalidée',main:'À la main'};
+var SWS_TENUES=[[0,0,'Le jour même'],[1,2,'1 à 2 nuits'],[3,5,'3 à 5 nuits'],[6,10,'6 à 10 nuits'],[11,1e9,'Plus de 10 nuits']];
+var SWS_BINS=[
+  {lib:'≤ −1 R',t:'p',ok:function(r){return r<=-1+1e-9},tip:'jusqu’à −1 R ou pire : le stop de départ touché, ou pire (un gap)'},
+  {lib:'−1 à 0',t:'p',ok:function(r){return r>-1+1e-9&&r<=1e-9},tip:'entre −1 R et 0 : coupées avant le stop, ou au point mort'},
+  {lib:'0 à 1',t:'g',ok:function(r){return r>1e-9&&r<1-1e-9},tip:'entre 0 et +1 R : un gain plus petit que le risque pris'},
+  {lib:'1 à 2',t:'g',ok:function(r){return r>=1-1e-9&&r<2-1e-9},tip:'de +1 à +2 R'},
+  {lib:'2 à 3',t:'g',ok:function(r){return r>=2-1e-9&&r<3-1e-9},tip:'de +2 à +3 R'},
+  {lib:'≥ 3 R',t:'g',ok:function(r){return r>=3-1e-9},tip:'+3 R et plus : les positions qui ont couru'}];
+// Les symboles façon SF Symbols propres à la page (les autres viennent de st2Ico).
+var SWS_SF={lune:'moon',sablier:'hourglass',dist:'chart_bar',jour:'calendar',sortie:'flag',bouge:'slider_horizontal_3',these:'doc_text',
+  courir:'arrow_up_right',firme:'building_columns',main:'hand_thumbsup',actif:'chart_bar_alt_fill',swing:'moon',regu:'waveform',ls:'arrow_up_arrow_down',hors:'person_crop_circle'};
+(function(){
+  try{
+    var s=localStorage.getItem('jd-sws');
+    if(s){var o=JSON.parse(s);if(o&&typeof o==='object')Object.keys(SWS).forEach(function(k){if(o[k]!=null)SWS[k]=o[k]})}
+  }catch(e){}
+  if(!swsRubDe(SWS.rub))SWS.rub='gain';
+  if(!SWS.det||typeof SWS.det!=='object')SWS.det={};
+  if(['pos','sem','mois'].indexOf(SWS.pas)<0)SWS.pas='pos';
+})();
+function swsGarder(){try{localStorage.setItem('jd-sws',JSON.stringify({per:SWS.per,k:SWS.k,rub:SWS.rub,pas:SWS.pas,det:SWS.det}))}catch(e){}}
+function swsRubDe(id){for(var i=0;i<SWS_RUBS.length;i++)if(SWS_RUBS[i].id===id)return SWS_RUBS[i];return null}
+
+/* ══════════ 2. Les petits outils ══════════ */
+// Les bulles : la page a les siennes (data-st, SWS_TIPS) ; le temps d'un rendu, les aides de stats.js (st2Cel, st2DvHTML,
+// st2DivHTML, st2JaugeHTML…) écrivent dans SWS_TIPS.
+function swsTip(html){SWS_TIPS.push(html);return ' data-st="'+(SWS_TIPS.length-1)+'"'}
+function swsAvecTips(fn){var o=window.st2Tip;window.st2Tip=swsTip;try{return fn()}finally{window.st2Tip=o}}
+function swsActif(){return typeof jdMode==='function'&&jdMode()==='swing'}
+function swsCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
+function swsMobile(){return !!(window.matchMedia&&matchMedia('(max-width:640px)').matches)}
+function swsSomme(l,f){var s=0;for(var i=0;i<l.length;i++)s+=f?f(l[i]):l[i];return s}
+function swsMoy(l){return l.length?swsSomme(l)/l.length:null}
+function swsIco(n){if(SWS_SF[n]&&typeof jdSF==='function'){var s=jdSF(SWS_SF[n]);if(s)return s}return st2Ico(n)}
+// Un multiple de R : « +1,6 R », « −1 R », deux décimales sous 0,1 R.
+function swsR(v){
+  if(v==null||!isFinite(v))return '—';
+  var a=Math.abs(v), d=a>0&&a<0.095?2:1, r=+a.toFixed(d);
+  if(!r)return '0 R';
+  return (v<0?'−':'+')+r.toLocaleString('fr-FR',{minimumFractionDigits:r%1?d:0,maximumFractionDigits:d})+' R';
+}
+function swsRa(v){return v==null||!isFinite(v)?'—':swsR(Math.abs(v)).replace(/^[+−]/,'')}
+function swsRCls(v){return v==null||!isFinite(v)?'':v>0.005?'st2-up':v<-0.005?'st2-dn':''}
+// Les nuits : une tenue (« 9 nuits », « le jour même »), une tenue moyenne (« 5,3 nuits »).
+function swsNuits(n){if(n==null||!isFinite(n))return '—';if(n<1)return 'le jour même';var r=Math.round(n*10)/10;return st2Nb(r,r%1?1:0)+' nuit'+(r>1?'s':'')}
+function swsPf(L){var g=0,p=0;L.forEach(function(x){if(x.net>0)g+=x.net;else p-=x.net});return p>0?g/p:(g>0?Infinity:null)}
+// Un lot de positions : nombre, net, gagnantes, R moyen, frais.
+function swsLot(L){
+  var n=L.length,net=0,g=0,p=0,fr=0,R=[];
+  L.forEach(function(x){net+=x.net;fr+=x.frais||0;if(x.net>0)g++;else if(x.net<0)p++;if(swNum(x.R))R.push(x.R)});
+  return {n:n,net:Math.round(net*100)/100,g:g,p:p,taux:n?g/n*100:null,Rm:R.length?swsSomme(R)/R.length:null,nR:R.length,frais:Math.round(fr*100)/100,esper:n?net/n:null,pf:swsPf(L)};
+}
+function swsLotTip(titre,o){
+  return '<div class="a2-tt-h"><b>'+titre+'</b></div><div>'+a2Plur(o.n,'position')+' · '+st2Pct(o.taux)+' gagnantes</div>'
+    +'<div>Net <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b> · '+(o.Rm!=null?swsR(o.Rm)+' par position':'sans R')+'</div>';
+}
+function swsPhase(a){return typeof dscPhaseDe==='function'?dscPhaseDe(a):((a.phase||'challenge')==='funded'?(a.live?'live':'funded'):'challenge')}
+var SWS_PH={challenge:'Challenge',funded:'Financé',live:'Live'};
+function swsNom(d,k){var A=(d&&d.accounts)||{};return A[k]&&typeof nomCompte==='function'?nomCompte(A[k]):String(k||'')}
+// Le libellé d'une position : « MNQ · Long ×2 ».
+function swsPosLib(x){return x.nom+' · '+(x.sens==='short'?'Short':'Long')+(x.qty>1?' ×'+x.qty:'')}
+function swsPosTip(x,plus){
+  var p=x.p, f=p.ferme||{};
+  return '<div class="a2-tt-h"><b>'+a2E(swsPosLib(x))+'</b></div>'
+    +'<div>'+(x.de?st2JourA(x.de)+' → ':'')+st2JourA(x.iso)+' · '+swsNuits(x.nuits)+(f.motif?' · '+(SW_MOTIFS[f.motif]||f.motif):'')+'</div>'
+    +'<div>Net <b class="'+st2Sgn(x.net)+'">'+st2M(x.net,true)+'</b>'+(swNum(x.R)?' · '+swsR(x.R):'')+(x.frais?' · frais '+st2M(x.frais):'')+'</div>'
+    +(plus||'')+'<em>'+(x.hors?'Hors compte Minotor':a2E(x.comptes.map(function(k){return swsNom(window._swsD&&window._swsD.d,k)}).join(', ')))+'</em>';
+}
+
+/* ══════════ 3. Les données ══════════ */
+// Les positions clôturées d'un filtre ('tous', 'hors' ou la clé d'un compte), de la plus ancienne à la plus récente.
+function swsListe(d,k,de,a){
+  var o={de:de||null,a:a||null};
+  if(k&&k!=='tous'&&k!=='hors')o.k=k;
+  var L=swgFermees(d,o);
+  if(k==='hors')L=L.filter(function(x){return x.hors});
+  return L.slice().sort(function(x,y){return (x.iso+' '+x.h).localeCompare(y.iso+' '+y.h)||String(x.id).localeCompare(String(y.id))});
+}
+function swsDans(L,de,a){return L.filter(function(x){return (!de||x.iso>=de)&&(!a||x.iso<=a)})}
+// La période en vigueur : 30 jours, ou toute l'histoire si rien n'est clôturé ces 30 derniers jours.
+function swsPerEff(L){
+  if(SWS.per)return SWS.per;
+  var auj=todayISO(), de=st2Dec(auj,-29);
+  if(L.length&&!L.some(function(x){return x.iso>=de&&x.iso<=auj}))return 'tout';
+  return '30j';
+}
+// Les choix du filtre : tous tes comptes ; tes comptes en swing (et ceux qui portent une position), rangés par phase ;
+// les positions hors compte. Chacun dit ses positions de la période.
+function swsOptions(d,Lp,Ltous){
+  var A=d.accounts||{}, po={}, cnt={}, net={}, hn=0, hc=0;
+  try{po=typeof swcPortes==='function'?swcPortes(d):{}}catch(e){po={}}
+  Lp.forEach(function(x){x.parC.forEach(function(c){cnt[c.k]=(cnt[c.k]||0)+1;net[c.k]=(net[c.k]||0)+c.net});if(x.hors){hc++;hn+=x.net}});
+  var ks=Object.keys(A).filter(function(k){var a=A[k];if(!a||typeof a!=='object')return false;
+    if(po[k]||cnt[k])return true;try{return typeof jdCompteDuMode==='function'&&jdCompteDuMode(k,'swing',d,po)}catch(e){return false}});
+  var ord={challenge:0,funded:1,live:2};
+  ks.sort(function(x,y){return (ord[swsPhase(A[x])]-ord[swsPhase(A[y])])||String(swsNom(d,x)).localeCompare(String(swsNom(d,y)),'fr')});
+  var L=[{k:'tous',lib:'Tous tes comptes',n:Lp.length,net:swsSomme(Lp,function(x){return x.net})}];
+  ks.forEach(function(k){var a=A[k];L.push({k:k,lib:swsNom(d,k),firme:a.propFirm||'',ph:swsPhase(a),n:cnt[k]||0,net:net[k]||0,etat:a.state||'active'})});
+  if(Ltous.some(function(x){return x.hors}))L.push({k:'hors',lib:'Hors compte Minotor',n:hc,net:hn});
+  return L;
+}
+// Le plus gros recul du cumul des nets, position après position : du sommet au creux, puis les positions pour le rattraper.
+function swsRecul(L){
+  var pic=0,picI=-1,cum=0,cour=null,pire=null;
+  L.forEach(function(x,i){
+    cum+=x.net;
+    if(cum>=pic-0.005){if(cour){cour.finI=i;cour.fin=x;if(!pire||cour.mt>pire.mt)pire=cour;cour=null}if(cum>pic)pic=cum;picI=i}
+    else{var b=pic-cum;if(!cour)cour={mt:b,deI:picI,de:picI>=0?L[picI]:null,basI:i,bas:x,finI:-1,fin:null,pic:pic};else if(b>cour.mt){cour.mt=b;cour.basI=i;cour.bas=x}}
+  });
+  var ouvert=cour;if(cour&&(!pire||cour.mt>pire.mt))pire=cour;
+  if(pire){pire.descente=pire.basI-pire.deI;pire.remontee=pire.finI>=0?pire.finI-pire.basI:null;pire.manque=pire.finI>=0?0:Math.max(0,pire.pic-cum)}
+  return {pire:pire,ouvert:ouvert,sommet:pic,fin:cum};
+}
+// Les chiffres d'une liste : ceux du socle commun (swgBilan), le recul, et les parts en R (l'équation de l'edge).
+function swsStat(L){
+  if(!L)return null;
+  var b=swgBilan(L), r=swsRecul(L), Rs=L.map(function(x){return x.R}).filter(swNum);
+  b.L=L;b.rec=r;b.dd=r.pire?r.pire.mt:0;
+  if(b.pf==null&&b.gains>0)b.pf=Infinity;
+  b.taux=b.reussite!=null?b.reussite*100:null;
+  b.nRG=Rs.filter(function(v){return v>0}).length;b.nRP=Rs.filter(function(v){return v<0}).length;
+  b.pG=Rs.length?b.nRG/Rs.length*100:null;b.pP=Rs.length?b.nRP/Rs.length*100:null;
+  b.eq=b.equilibre!=null?b.equilibre*100:null;
+  b.esper=b.n?b.net/b.n:null;
+  return b;
+}
+function swsDonnees(d){
+  d=d||(typeof getUserData==='function'?getUserData():null)||{};
+  var auj=todayISO(), D={d:d,auj:auj}, A=d.accounts||{};
+  var tous=swsListe(d,'tous');
+  D.vierge=!tous.length;
+  if(SWS.k!=='tous'&&SWS.k!=='hors'&&!A[SWS.k])SWS.k='tous';
+  if(SWS.k==='hors'&&!tous.some(function(x){return x.hors}))SWS.k='tous';
+  var Lk=SWS.k==='tous'?tous:swsListe(d,SWS.k);
+  var B=st2Bornes(swsPerEff(Lk));
+  D.B=B;D.k=SWS.k;D.Lk=Lk;
+  D.L=swsDans(Lk,B.de,B.a);
+  D.L0=B.prec?swsDans(Lk,B.prec.de,B.prec.a):null;
+  D.opts=swsOptions(d,swsDans(tous,B.de,B.a),tous);
+  D.S=swsStat(D.L);D.S0=D.L0&&D.L0.length?swsStat(D.L0):null;
+  // La base d'une comparaison : la période contre sa jumelle ; « Depuis le début », tes 30 derniers jours contre les 30 d'avant.
+  if(B.code==='tout'){
+    var t30=swsDans(Lk,st2Dec(auj,-29),auj), t60=swsDans(Lk,st2Dec(auj,-59),st2Dec(auj,-30));
+    D.c=t30.length?swsStat(t30):null;D.c0=t60.length?swsStat(t60):null;
+  }else{D.c=D.L.length?D.S:null;D.c0=D.S0}
+  D.court=!!(D.c&&D.c0&&D.c0.n<SWS_COURT);
+  D.periodeVide=!D.vierge&&!D.L.length;
+  var cs={};D.L.forEach(function(x){x.parC.forEach(function(c){cs[c.k]=1})});
+  D.nC=Object.keys(cs).length;D.nH=D.L.filter(function(x){return x.hors}).length;
+  D.copies=D.L.filter(function(x){return x.comptes.length>1}).length;
+  D.cts=swsCoach(D);
+  return D;
+}
+// Le nom du filtre en vigueur, dans une phrase.
+function swsFiltreTxt(D){
+  if(D.k==='tous')return 'tous tes comptes';
+  if(D.k==='hors')return 'hors compte Minotor';
+  return swsNom(D.d,D.k);
+}
+// Les gagnantes sorties à la main avant leur première cible : ce qu'il restait jusqu'à la cible, en R et en dollars (sur
+// les comptes du filtre).
+function swsCourir(D){
+  var out=[], R=0, usd=0;
+  D.L.forEach(function(x){
+    var p=x.p, f=p.ferme||{}, m=String(f.motif||'');
+    if(!(x.net>0)||(m&&m!=='main'))return;
+    var dir=p.sens==='short'?-1:1, e=+p.entree, px=+f.prix;
+    var c=(p.cibles||[]).map(Number).filter(function(v){return swNum(v)&&(v-e)*dir>0});
+    if(!c.length||!swNum(px))return;
+    var c1=dir>0?Math.min.apply(null,c):Math.max.apply(null,c), reste=(c1-px)*dir;
+    if(!(reste>0))return;
+    var r0=swR0(p), I=swInst(p), nC=x.hors?1:Math.max(1,x.comptes.length), u=reste*I.pv*(+p.qty||1)*nC;
+    var rr=r0?reste/r0:null;
+    out.push({x:x,usd:Math.round(u*100)/100,R:rr,c1:c1,Rc:r0?(c1-e)*dir/r0:null});
+    usd+=u;if(rr!=null)R+=rr;
+  });
+  return {L:out,usd:Math.round(usd*100)/100,R:R};
+}
+// Le jour d'entrée (le dimanche soir, la réouverture des futures, se range avec le lundi).
+function swsJourE(x){if(!x.de)return null;var w=swWd(x.de);return w===0?1:w===6?5:w}
+var SWS_JOURS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
+
+/* ══════════ 4. Le moteur des constats (le coach) ══════════
+   Chaque détecteur renvoie un constat chiffré ou rien : une fuite (elle coûte des dollars), une force, une piste (un
+   écart en R, sans montant). Un constat sait où se lit son détail (rub, bloc) ; il est « solide » à 10 positions. */
+function swsCoach(D){
+  var out={fuites:[],forces:[],pistes:[],tous:[]};
+  if(D.vierge||D.periodeVide)return out;
+  var L=D.L, lib=D.B.sur, C=[], lot=swsLot;
+  var mk=function(o){if(o.fiable==null)o.fiable=o.n>=SWS_SEUIL;C.push(o)};
+  var pl=function(n,m,p){return a2Plur(n,m,p)};
+  var ge=function(n){return n>1?'s':''};
+  try{
+    // Le stop au départ
+    var S=L.filter(function(x){return x.sansStop}), oS=lot(S), oA=lot(L.filter(function(x){return !x.sansStop}));
+    if(S.length>=2&&oS.net<0)
+      mk({id:'sansstop',type:'fuite',titre:'Sans stop au départ, tu perds '+st2M(-oS.net),impact:-oS.net,
+        preuve:pl(S.length,'position')+' ouverte'+ge(S.length)+' sans stop · '+st2Pct(oS.taux)+' gagnantes · '+lib,
+        action:'Pose ton stop dans la plateforme dès l’entrée.',regle:SWS_REGLES.stop,rub:'exec',bloc:'sws-b-stop',n:S.length,
+        fig:{v:st2M(oS.net),u:'sans stop au départ'},sous:'Avec un stop : '+st2M(oA.net,true),ech:pl(S.length,'position')});
+    else if(S.length)
+      mk({id:'sansstop',type:'piste',titre:pl(S.length,'position')+' sans stop au départ',impact:null,
+        preuve:'Sans stop, une position n’a ni risque connu ni R · '+lib,action:'Pose ton stop dans la plateforme dès l’entrée.',regle:SWS_REGLES.stop,
+        rub:'exec',bloc:'sws-b-stop',n:S.length,fig:{v:String(S.length),u:'sans stop au départ'},ech:pl(S.length,'position')});
+    else if(L.length>=SWS_SEUIL)
+      mk({id:'stop+',type:'force',titre:'Un stop à chacune de tes '+L.length+' positions',impact:0,preuve:'Toutes ouvertes avec leur stop · '+lib,
+        action:'',regle:null,rub:'exec',bloc:'sws-b-stop',n:L.length,fig:{v:'100 %',u:'avec un stop au départ'},ech:pl(L.length,'position')});
+    // Laisser courir
+    var W=swsCourir(D);
+    if(W.L.length>=2)
+      mk({id:'courir',type:'fuite',titre:'Tu coupes tes gagnantes avant la cible : '+st2M(W.usd)+' laissés',impact:W.usd,
+        preuve:pl(W.L.length,'gagnante')+' sortie'+ge(W.L.length)+' à la main avant la première cible · il restait '+swsRa(W.R)+' · '+lib,
+        action:'Laisse courir jusqu’à ta cible, ou écris pourquoi tu sors.',regle:SWS_REGLES.courir,rub:'exec',bloc:'sws-b-courir',n:W.L.length,
+        fig:{v:st2M(W.usd),u:'laissés avant la cible'},sous:'Soit '+swsRa(W.R)+' jusqu’à la cible',ech:pl(W.L.length,'gagnante')});
+    // Les stops déplacés
+    var M=L.filter(function(x){return x.bouge>0}), oM=lot(M), oO=lot(L.filter(function(x){return !x.bouge}));
+    if(M.length>=2&&oM.net<0&&(oM.Rm==null||oO.Rm==null||oM.Rm<oO.Rm))
+      mk({id:'bouge',type:'fuite',titre:'Tes stops déplacés te coûtent '+st2M(-oM.net),impact:-oM.net,
+        preuve:pl(M.length,'position')+' au stop déplacé · '+swsR(oM.Rm)+' par position, contre '+swsR(oO.Rm)+' quand il ne bouge pas · '+lib,
+        action:'Ne déplace ton stop que selon ton plan.',regle:SWS_REGLES.micro,rub:'exec',bloc:'sws-b-bouge',n:M.length,
+        fig:{v:st2M(oM.net),u:'au stop déplacé'},sous:'Stop jamais déplacé : '+swsR(oO.Rm)+' par position',ech:pl(M.length,'position')});
+    else if(M.length>=2&&oM.Rm!=null&&oO.Rm!=null&&oM.Rm<oO.Rm-0.3)
+      mk({id:'bouge',type:'piste',titre:'Stop déplacé : '+swsR(oM.Rm)+' par position, contre '+swsR(oO.Rm),impact:null,
+        preuve:pl(M.length,'position')+' au stop déplacé · '+lib,action:'Ne déplace ton stop que selon ton plan.',regle:SWS_REGLES.micro,
+        rub:'exec',bloc:'sws-b-bouge',n:M.length,fig:{v:swsR(oM.Rm),u:'par position au stop déplacé'},sous:'Stop jamais déplacé : '+swsR(oO.Rm),ech:pl(M.length,'position')});
+    // Les week-ends
+    var Wk=L.filter(function(x){return x.we>0}), Nw=L.filter(function(x){return !(x.we>0)}), oW=lot(Wk), oN=lot(Nw);
+    if(Wk.length>=3&&Nw.length>=3){
+      if(oW.net<0&&(oW.Rm==null||oN.Rm==null||oW.Rm<oN.Rm))
+        mk({id:'we',type:'fuite',titre:'Les week-ends te coûtent '+st2M(-oW.net),impact:-oW.net,
+          preuve:pl(Wk.length,'position')+' gardée'+ge(Wk.length)+' un week-end · '+swsR(oW.Rm)+' par position, contre '+swsR(oN.Rm)+' sans week-end · '+lib,
+          action:'Ne garde le week-end que ce que tu as décidé de garder.',regle:SWS_REGLES.we,rub:'tenue',bloc:'sws-b-we',n:Wk.length,
+          fig:{v:st2M(oW.net),u:'gardées un week-end'},sous:'Sans week-end : '+st2M(oN.net,true),ech:pl(Wk.length,'position')});
+      else if(oW.net>0&&oW.Rm!=null&&(oN.Rm==null||oW.Rm>oN.Rm+0.2))
+        mk({id:'we+',type:'force',titre:'Tes positions gardées le week-end rapportent '+st2M(oW.net),impact:oW.net,
+          preuve:pl(Wk.length,'position')+' · '+st2Pct(oW.taux)+' gagnantes · '+swsR(oW.Rm)+' par position, contre '+swsR(oN.Rm)+' sans week-end · '+lib,
+          action:'',regle:null,rub:'tenue',bloc:'sws-b-we',n:Wk.length,fig:{v:st2M(oW.net,true),u:'gardées un week-end'},sous:swsR(oW.Rm)+' par position, contre '+swsR(oN.Rm)+' sans week-end',ech:pl(Wk.length,'position')});
+    }
+    // Le plan écrit : la thèse et l'invalidation
+    var Bo=L.filter(function(x){return x.these&&x.invalid}), No=L.filter(function(x){return !(x.these&&x.invalid)}), oB=lot(Bo), oNo=lot(No);
+    if(Bo.length>=3&&No.length>=3){
+      if(oNo.net<0&&(oNo.Rm==null||oB.Rm==null||oNo.Rm<oB.Rm))
+        mk({id:'plan',type:'fuite',titre:'Sans plan écrit, tu perds '+st2M(-oNo.net),impact:-oNo.net,
+          preuve:pl(No.length,'position')+' sans thèse ni invalidation écrites · '+swsR(oNo.Rm)+' par position, contre '+swsR(oB.Rm)+' avec · '+lib,
+          action:'Écris ta thèse et ton invalidation avant d’entrer.',regle:SWS_REGLES.plan,rub:'exec',bloc:'sws-b-these',n:No.length,
+          fig:{v:st2M(oNo.net),u:'sans plan écrit'},sous:'Avec ton plan écrit : '+st2M(oB.net,true),ech:pl(No.length,'position')});
+      else if(oNo.Rm!=null&&oB.Rm!=null&&oNo.Rm<oB.Rm-0.3)
+        mk({id:'plan',type:'piste',titre:'Sans plan écrit, ton espérance tombe à '+swsR(oNo.Rm),impact:null,
+          preuve:pl(No.length,'position')+' sans thèse et invalidation écrites · '+swsR(oNo.Rm)+' par position, contre '+swsR(oB.Rm)+' avec · '+lib,
+          action:'Écris ta thèse et ton invalidation avant d’entrer.',regle:SWS_REGLES.plan,rub:'exec',bloc:'sws-b-these',n:No.length,
+          fig:{v:swsR(oNo.Rm),u:'par position sans plan écrit'},sous:'Avec ton plan écrit : '+swsR(oB.Rm)+' par position',ech:pl(No.length,'position')});
+      if(oB.net>0&&oB.Rm!=null&&(oNo.Rm==null||oB.Rm>oNo.Rm+0.3))
+        mk({id:'plan+',type:'force',titre:'Ton plan écrit rapporte '+swsR(oB.Rm)+' par position',impact:oB.net,
+          preuve:pl(Bo.length,'position')+' avec leur thèse et leur invalidation · net '+st2M(oB.net,true)+' · '+lib,
+          action:'',regle:null,rub:'exec',bloc:'sws-b-these',n:Bo.length,fig:{v:swsR(oB.Rm),u:'par position, le plan écrit'},sous:'Sans : '+swsR(oNo.Rm)+' par position',ech:pl(Bo.length,'position')});
+    }
+    // Long ou short
+    var Lo=L.filter(function(x){return x.sens!=='short'}), Sh=L.filter(function(x){return x.sens==='short'}), oLo=lot(Lo), oSh=lot(Sh);
+    [['long',Lo,oLo,oSh,'longs','shorts'],['short',Sh,oSh,oLo,'shorts','longs']].forEach(function(t){
+      var l=t[1], o=t[2], ot=t[3];
+      if(l.length>=3&&o.net<0&&ot.net>0)
+        mk({id:'sens',type:'fuite',titre:'Tes '+t[4]+' te coûtent '+st2M(-o.net),impact:-o.net,
+          preuve:pl(l.length,'position')+' · '+st2Pct(o.taux)+' gagnantes · contre '+st2M(ot.net,true)+' en '+t[5]+' · '+lib,
+          action:t[0]==='short'?'Revois ton plan à la vente.':'Revois ton plan à l’achat.',regle:null,rub:'edge',bloc:'sws-b-ls',n:l.length,
+          fig:{v:st2M(o.net),u:'en '+t[4]},ech:pl(l.length,'position')});
+      if(l.length>=3&&o.net>0&&(o.pf===Infinity||o.pf>=1.5))
+        mk({id:'sens+',type:'force',titre:'Tes '+t[4]+' te rapportent '+st2M(o.net),impact:o.net,
+          preuve:pl(l.length,'position')+' · '+st2Pct(o.taux)+' gagnantes · profit factor '+st2Pf(o.pf)+' · '+lib,
+          action:'',regle:null,rub:'edge',bloc:'sws-b-ls',n:l.length,fig:{v:st2M(o.net,true),u:'en '+t[4]},sous:swsR(o.Rm)+' par position',ech:pl(l.length,'position')});
+    });
+    // L'actif
+    var par={};L.forEach(function(x){(par[x.nom]=par[x.nom]||[]).push(x)});
+    var ks=Object.keys(par), art=function(k){return par[k][0].fut?'Le '+k:k};
+    if(ks.length>=2){
+      var pire=null, mieux=null;
+      ks.forEach(function(k){var o=lot(par[k]);if(par[k].length>=3&&o.net<0&&(!pire||o.net<pire.o.net))pire={k:k,o:o};if(o.net>0&&(!mieux||o.net>mieux.o.net))mieux={k:k,o:o}});
+      if(pire&&mieux)
+        mk({id:'actif',type:'fuite',titre:art(pire.k)+' te coûte '+st2M(-pire.o.net),impact:-pire.o.net,
+          preuve:pl(pire.o.n,'position')+' · '+st2Pct(pire.o.taux)+' gagnantes · '+lib,action:'Concentre-toi sur '+(par[mieux.k][0].fut?'le '+mieux.k:mieux.k)+'.',regle:null,
+          rub:'edge',bloc:'sws-b-actif',n:pire.o.n,fig:{v:st2M(pire.o.net),u:'sur '+pire.k},sous:art(mieux.k)+', lui : '+st2M(mieux.o.net,true),ech:pl(pire.o.n,'position')});
+      var best=null;ks.forEach(function(k){var o=lot(par[k]);if(par[k].length>=3&&o.net>0&&(o.pf===Infinity||o.pf>=1.5)&&(!best||o.net>best.o.net))best={k:k,o:o}});
+      if(best)mk({id:'actif+',type:'force',titre:art(best.k)+' te rapporte '+st2M(best.o.net),impact:best.o.net,
+        preuve:pl(best.o.n,'position')+' · '+st2Pct(best.o.taux)+' gagnantes · '+swsR(best.o.Rm)+' par position · '+lib,action:'',regle:null,
+        rub:'edge',bloc:'sws-b-actif',n:best.o.n,fig:{v:st2M(best.o.net,true),u:'sur '+best.k},sous:swsR(best.o.Rm)+' par position',ech:pl(best.o.n,'position')});
+    }
+    // Le jour d'entrée
+    var J={};L.forEach(function(x){var w=swsJourE(x);if(w!=null)(J[w]=J[w]||[]).push(x)});
+    var jP=null, jM=null, posJ=false;
+    Object.keys(J).forEach(function(w){var o=lot(J[w]);if(o.net>0)posJ=true;if(J[w].length>=3&&o.net<0&&(!jP||o.net<jP.o.net))jP={w:+w,o:o};
+      if(J[w].length>=3&&o.net>0&&(o.pf===Infinity||o.pf>=1.5)&&(!jM||o.net>jM.o.net))jM={w:+w,o:o}});
+    if(jP&&posJ)mk({id:'jour',type:'fuite',titre:'Tes entrées du '+SWS_JOURS[jP.w]+' te coûtent '+st2M(-jP.o.net),impact:-jP.o.net,
+      preuve:pl(jP.o.n,'position')+' ouverte'+ge(jP.o.n)+' un '+SWS_JOURS[jP.w]+' · '+st2Pct(jP.o.taux)+' gagnantes · '+lib,action:'Le '+SWS_JOURS[jP.w]+', entre en demi-taille.',regle:null,
+      rub:'edge',bloc:'sws-b-jour',n:jP.o.n,fig:{v:st2M(jP.o.net),u:'entrées du '+SWS_JOURS[jP.w]},ech:pl(jP.o.n,'position')});
+    if(jM)mk({id:'jour+',type:'force',titre:'Tes entrées du '+SWS_JOURS[jM.w]+' te rapportent '+st2M(jM.o.net),impact:jM.o.net,
+      preuve:pl(jM.o.n,'position')+' · '+st2Pct(jM.o.taux)+' gagnantes · '+lib,action:'',regle:null,rub:'edge',bloc:'sws-b-jour',n:jM.o.n,
+      fig:{v:st2M(jM.o.net,true),u:'entrées du '+SWS_JOURS[jM.w]},ech:pl(jM.o.n,'position')});
+    // Les sorties à la cible
+    var Cb=L.filter(function(x){return x.motif==='cible'}), oC=lot(Cb);
+    if(Cb.length>=3&&oC.Rm!=null&&oC.Rm>0)
+      mk({id:'cible+',type:'force',titre:'Tes sorties à la cible : '+swsR(oC.Rm)+' par position',impact:oC.net,
+        preuve:pl(Cb.length,'position')+' sortie'+ge(Cb.length)+' à la cible · net '+st2M(oC.net,true)+' · '+lib,action:'',regle:null,
+        rub:'edge',bloc:'sws-b-sortie',n:Cb.length,fig:{v:st2M(oC.net,true),u:'à la cible'},sous:swsR(oC.Rm)+' par position',ech:pl(Cb.length,'position')});
+    // Les perdantes qu'on garde
+    var Gn=L.filter(function(x){return x.net>0&&swNum(x.nuits)}).map(function(x){return x.nuits}), Pn=L.filter(function(x){return x.net<0&&swNum(x.nuits)}).map(function(x){return x.nuits});
+    if(Gn.length>=3&&Pn.length>=3){
+      var mg=st2Med(Gn), mp=st2Med(Pn);
+      if(mp-mg>=1&&mp>=1.5*Math.max(mg,1))
+        mk({id:'duree',type:'piste',titre:mg>=1?'Tu gardes tes perdantes '+st2Nb(mp/mg,1)+'× plus longtemps':'Tu gardes tes perdantes plus longtemps que tes gagnantes',impact:null,
+          preuve:'Médiane : '+swsNuits(mp)+' pour une perdante, '+swsNuits(mg)+' pour une gagnante · '+lib,action:'Respecte ton stop : une perdante ne se garde pas en espérant.',
+          regle:SWS_REGLES.stop,rub:'tenue',bloc:'sws-b-duree',n:Math.min(Gn.length,Pn.length),fig:{v:swsNuits(mp),u:'pour une perdante'},sous:swsNuits(mg)+' pour une gagnante',ech:pl(Pn.length,'perdante')});
+      else if(mg-mp>=1&&mp<=mg*0.67)
+        mk({id:'duree+',type:'force',titre:'Tu coupes vite ce qui perd',impact:0,
+          preuve:'Médiane : '+swsNuits(mp)+' pour une perdante, '+swsNuits(mg)+' pour une gagnante · '+lib,action:'',regle:null,
+          rub:'tenue',bloc:'sws-b-duree',n:Math.min(Gn.length,Pn.length),fig:{v:swsNuits(mp),u:'pour une perdante'},sous:swsNuits(mg)+' pour une gagnante',ech:pl(Pn.length,'perdante')});
+    }
+  }catch(e){console.error('swsCoach:',e)}
+  var poids=function(o){return (o.impact||0)*Math.min(1,o.n/SWS_SEUIL)};
+  out.fuites=C.filter(function(o){return o.type==='fuite'}).sort(function(a,b){return poids(b)-poids(a)});
+  var vus={};
+  out.forces=C.filter(function(o){return o.type==='force'}).sort(function(a,b){return poids(b)-poids(a)}).filter(function(o){if(vus[o.id])return false;vus[o.id]=1;return true});
+  out.pistes=C.filter(function(o){return o.type==='piste'});
+  out.tous=out.fuites.concat(out.forces,out.pistes);
+  return out;
+}
+// Ce que propose « À faire » : la fuite la plus chère, sinon la première piste qui a sa règle.
+function swsAFaire(D){var K=D.cts;return K.fuites[0]||K.pistes.filter(function(c){return c.regle})[0]||null}
+
+/* ══════════ 5. L'hôte, les styles, le rendu ══════════ */
+function swsHote(){
+  var st=document.getElementById('st2');if(!st||!st.parentNode)return null;
+  var h=document.getElementById('sws');
+  if(!h){h=document.createElement('div');h.id='sws';h.className='sws';h.setAttribute('data-casse','non');st.parentNode.insertBefore(h,st.nextSibling)}
+  return h;
+}
+// #st2 et #sws : un seul des deux se montre ; #st2 garde son contenu.
+function swsMontrer(sw){
+  var st=document.getElementById('st2'), h=document.getElementById('sws');
+  if(st)st.hidden=!!sw;
+  if(h)h.hidden=!sw;
+}
+/* La matière de la page : chaque règle qui vise #st2 (stats.css, et ce que vert.css, apple.css ou les boutons d'or lui
+   imposent) est recopiée pour #sws, dans une feuille posée juste avant la sienne. Placée avant l'originale, la copie ne
+   change rien pour le reste de la page (l'originale passe après elle) ; pour #sws, elle tient le même rang. Une fois.
+   La copie se fait sur le texte des feuilles, pas sur le CSSOM : une propriété raccourcie écrite avec var() puis
+   reprise par une de ses longues (« background:var(--vb-f)!important;background-image:none!important ») ne se relit
+   pas dans le CSSOM (elle y disparaît : la barre des longs devenait transparente). */
+function swsStyles(){
+  if(SWS_CSS)return;SWS_CSS=1;
+  try{
+    [].slice.call(document.querySelectorAll('style:not([data-sws])')).forEach(function(own){
+      var src=own.textContent||'';if(src.indexOf('#st2')<0||!own.parentNode)return;
+      var t=swsCloner(src);if(!t)return;
+      var st=document.createElement('style');st.setAttribute('data-sws','');st.textContent=t;
+      own.parentNode.insertBefore(st,own);
+    });
+  }catch(e){console.error('stats swing, styles :',e)}
+}
+// Un petit lecteur de CSS : les règles (et celles des @media, @container, @supports) dont le sélecteur nomme #st2,
+// leur sélecteur réécrit pour #sws, leur déclaration recopiée telle quelle. Les commentaires et les chaînes sont sautés.
+function swsCloner(t){
+  var i=0, n=t.length, re=/#st2(?![\w-])/;
+  var saute=function(){ // un commentaire ou une chaîne à la position i : on passe après
+    var c=t.charCodeAt(i);
+    if(c===47&&t.charCodeAt(i+1)===42){var e=t.indexOf('*/',i+2);i=e<0?n:e+2;return true}
+    if(c===34||c===39){i++;while(i<n&&t.charCodeAt(i)!==c){if(t.charCodeAt(i)===92)i++;i++}i++;return true}
+    return false;
+  };
+  var avant=function(){ // jusqu'à « { », « ; » ou « } » hors des parenthèses
+    var s=i, par=0;
+    while(i<n){
+      if(saute())continue;
+      var c=t.charCodeAt(i);
+      if(c===40)par++;else if(c===41)par--;
+      else if(par<=0&&(c===123||c===59||c===125))break;
+      i++;
+    }
+    return t.slice(s,i);
+  };
+  var corps=function(){ // à « { » : le texte du bloc (blocs intérieurs compris), puis on passe après « } »
+    var s=++i, prof=1;
+    while(i<n){
+      if(saute())continue;
+      var c=t.charCodeAt(i);
+      if(c===123)prof++;else if(c===125){prof--;if(!prof)break}
+      i++;
+    }
+    var b=t.slice(s,i);i++;return b;
+  };
+  var liste=function(){
+    var out='';
+    for(;;){
+      for(;;){if(i<n&&/\s/.test(t[i])){i++;continue}if(i<n&&saute())continue;break}
+      if(i>=n||t[i]==='}')return out;
+      var sel=avant().trim();
+      if(i>=n)return out;
+      if(t[i]===';'){i++;continue}
+      if(t[i]==='}')return out;
+      if(/^@(media|supports|container|layer)\b/i.test(sel)){
+        i++;var a=liste();if(t[i]==='}')i++;
+        if(a)out+=sel+'{\n'+a+'}\n';
+      }else if(sel.charAt(0)==='@')corps();
+      else{var b=corps();if(re.test(sel))out+=sel.replace(/#st2(?![\w-])/g,'#sws')+'{'+b+'}\n'}
+    }
+  };
+  return liste();
+}
+/* SWS_MODE : 1 = l'arrivée (tout se joue), 2 = la période ou le filtre change (les tracés rejouent), 0 = un redessin (rien
+   ne bouge). SWS_VU garde les plaques déjà parues pendant la visite. */
+function swsRendre(d){
+  var h=swsHote();if(!h)return;
+  swsMontrer(true);
+  swsStyles();
+  var fc=swsFocusCle(h);
+  window._swsLarg=h.clientWidth||0;
+  SWS_TIPS=[];window._swsSc=null;window._swsVis=null;
+  SWS_MODE=+window.stEntree||0;window.stEntree=0;
+  if(SWS_MODE===1)SWS_VU={};
+  swsPopFermer(true);
+  var D=swsDonnees(d||getUserData()||{});
+  window._swsD=D;
+  var ton=D.vierge||D.periodeVide?'nul':st2Ton(D.S.net);
+  h.classList.remove('t-pos','t-neg','t-nul');h.classList.add('t-'+ton);
+  h.innerHTML=swsAvecTips(function(){
+    if(D.vierge)return swsViergeHTML(D);
+    var mob=swsMobile();
+    return swsBarreHTML(D,mob)+swsVerdictHTML(D)+swsFaireHTML(D)
+      +'<div class="st2-rub" id="sws-rub" role="tabpanel" aria-labelledby="sws-tab-'+SWS.rub+'">'+swsRubHTML(D,SWS.rub)+'</div>';
+  });
+  swsBrancher(h);
+  swsLier(h);
+  swsReveler(h);
+  requestAnimationFrame(function(){swsColle();swsNavMarquer(SWS.rub);swsRailCentrer(h);swsOmbresTout(h)});
+  swsFocusRendre(h,fc);
+  swsArrivee(h);
+  SWS_MODE=0;
+}
+// Le focus clavier survit au rendu : sa période, son onglet, son action, sa place dans son bloc.
+function swsFocusCle(h){
+  var a=document.activeElement;if(!a||!h.contains(a)||a===h)return null;
+  var att=['data-per','data-pas','data-det','data-sws-act'];
+  for(var i=0;i<att.length;i++)if(a.hasAttribute(att[i]))return {sel:'['+att[i]+'="'+a.getAttribute(att[i])+'"]'};
+  if(a.id)return {sel:'#'+a.id};
+  if(a.getAttribute('role')==='tab'&&a.hasAttribute('data-rub'))return {sel:'.st2-nav [data-rub="'+a.getAttribute('data-rub')+'"]'};
+  var sec=a.closest('[id^="sws-"]');
+  if(sec){var l=[].slice.call(sec.querySelectorAll('[tabindex="0"],button')), j=l.indexOf(a);if(j>=0)return {sec:sec.id,i:j}}
+  return null;
+}
+function swsFocusRendre(h,c){
+  if(!c)return;var el=null;
+  try{if(c.sel)el=h.querySelector(c.sel);else{var s=document.getElementById(c.sec);if(s){var l=s.querySelectorAll('[tabindex="0"],button');el=l[Math.min(c.i,l.length-1)]}}}catch(e){}
+  if(el&&el.focus)el.focus({preventScroll:true});
+}
+// Au téléphone, les rails qui défilent montrent leur choix (au milieu).
+function swsRailCentrer(h){
+  if(!swsMobile())return;
+  h.querySelectorAll('[data-st2-rail]').forEach(function(r){
+    if(r.scrollWidth<=r.clientWidth+1)return;
+    var on=r.querySelector('[aria-checked="true"],.on');if(!on)return;
+    var rr=r.getBoundingClientRect(), ro=on.getBoundingClientRect();
+    r.scrollLeft=Math.max(0,r.scrollLeft+(ro.left-rr.left)-(r.clientWidth-ro.width)/2);
+  });
+}
+function swsPer(code){if(SWS.per===code&&SWS.per)return;SWS.per=code;swsGarder();window.stEntree=2;renderStats()}
+function swsFiltre(k){if(SWS.k===k)return;SWS.k=k;swsGarder();window.stEntree=2;renderStats()}
+function swsPas(v){
+  if(SWS.pas===v)return;SWS.pas=v;swsGarder();
+  var D=window._swsD, s=document.getElementById('sws-b-courbe');if(!D||!s)return;
+  var h=document.getElementById('sws'), fc=h?swsFocusCle(h):null;
+  window._swsVis=null;
+  s.outerHTML=swsAvecTips(function(){return swsCourbeBloc(D)});
+  if(h){swsLier(h);swsFocusRendre(h,fc)}
+}
+// Ouvrir une rubrique : seul le panneau se redessine ; la page vient à la rubrique (o : {defile, bloc, focus}).
+function swsOnglet(id,o){
+  o=o||{};
+  if(!swsRubDe(id))return;
+  var h=document.getElementById('sws'), D=window._swsD, p=document.getElementById('sws-rub');
+  if(!h||!D||!p)return;
+  var change=id!==SWS.rub||!document.getElementById('sws-'+id);
+  SWS.rub=id;swsGarder();
+  if(change){
+    SWS_MODE=0;window._swsVis=null;
+    p.innerHTML=swsAvecTips(function(){return swsRubHTML(D,id)});p.setAttribute('aria-labelledby','sws-tab-'+id);
+    h.querySelectorAll('.st2-nav [role=tab]').forEach(function(b){var k=b.getAttribute('data-rub')===id;
+      b.classList.toggle('on',k);b.setAttribute('aria-selected',String(k));b.setAttribute('tabindex',k?'0':'-1')});
+    swsLier(h);swsReveler(h);
+    requestAnimationFrame(function(){swsOmbresTout(h)});
+  }
+  swsNavMarquer(id);
+  if(o.focus){var t=document.getElementById('sws-tab-'+id);if(t)t.focus({preventScroll:true})}
+  if(o.bloc){swsFlash(o.bloc);return}
+  if(o.defile){
+    var s=document.getElementById('sws-'+id);if(!s)return;
+    if(s.classList.contains('st2-rv')&&!s.classList.contains('vu')){s.classList.add('deja');swsVoir(s)}
+    var y=swsDocY(s), top=y-window.scrollY, bas=swsDockBas();
+    if(top<bas+4||top>innerHeight*.55)window.scrollTo({top:Math.max(0,y-bas-14),behavior:swsCalme()?'auto':'smooth'});
+  }
+}
+function swsDocY(el){var y=0;while(el){y+=el.offsetTop||0;el=el.offsetParent}return y}
+function swsDockBas(){var d=document.querySelector('#sws .st2-dock');if(!d)return 150;return (parseFloat(getComputedStyle(d).top)||0)+d.offsetHeight}
+function swsAller(id){
+  var s=document.getElementById(id);if(!s)return;
+  var pl=s.closest('.st2-pl');if(pl&&pl.classList.contains('st2-rv')&&!pl.classList.contains('vu')){pl.classList.add('deja');swsVoir(pl)}
+  window.scrollTo({top:Math.max(0,swsDocY(s)-swsDockBas()-14),behavior:swsCalme()?'auto':'smooth'});
+}
+function swsFlash(id){
+  var s=document.getElementById(id);if(!s)return;
+  swsAller(id);s.classList.remove('st2-flash');void s.offsetWidth;s.classList.add('st2-flash');
+  setTimeout(function(){s.classList.remove('st2-flash')},1300);
+}
+function swsDetBascule(b){
+  var id=b.getAttribute('data-det'), z=document.getElementById('sws-d-'+id);if(!z)return;
+  var o=z.hidden;z.hidden=!o;b.setAttribute('aria-expanded',String(o));
+  var t=b.querySelector('span');if(t)t.textContent=o?'Masquer le détail':(b.getAttribute('data-lab')||'Voir le détail');
+  if(o)SWS.det[id]=1;else delete SWS.det[id];swsGarder();
+}
+// La pastille glisse sous l'onglet choisi.
+function swsNavMarquer(id){
+  document.querySelectorAll('#sws .st2-nav').forEach(function(nav){
+    var on=nav.querySelector('[data-rub="'+id+'"]'), pil=nav.querySelector('.st2-nav-pil'), r=nav.querySelector('.st2-nav-in');
+    if(!pil||!on)return;
+    pil.style.width=on.offsetWidth+'px';pil.style.transform='translateX('+on.offsetLeft+'px)';pil.style.opacity='1';
+    if(!pil.classList.contains('pret'))requestAnimationFrame(function(){pil.classList.add('pret')});
+    if(r&&r.scrollWidth>r.clientWidth+1){var c=on.offsetLeft-(r.clientWidth-on.offsetWidth)/2;
+      if(Math.abs(r.scrollLeft-c)>2)r.scrollTo({left:Math.max(0,c),behavior:swsCalme()||!pil.classList.contains('pret')?'auto':'smooth'})}
+  });
+}
+function swsOmbres(r){var x=r.scrollLeft;r.classList.toggle('st2-fg',x>2);r.classList.toggle('st2-fd',x+r.clientWidth<r.scrollWidth-2)}
+function swsOmbresTout(h){h.querySelectorAll('[data-st2-rail],.st2-nav-in').forEach(swsOmbres)}
+// La barre collée : son voile n'apparaît que lorsqu'elle tient sous la bande défilante.
+function swsColle(){
+  var h=document.getElementById('sws');if(!h||!h.offsetParent)return;
+  var d=h.querySelector('.st2-dock');if(!d){h.classList.remove('st2-colle');return}
+  var t=parseFloat(getComputedStyle(d).top)||0;
+  h.classList.toggle('st2-colle',window.scrollY>0&&d.getBoundingClientRect().top<=t+1);
+  var s=h.querySelector('.st2-salle');if(s)h.classList.toggle('st2-loin',s.getBoundingClientRect().bottom<0);
+}
+function swsArrivee(h){
+  var e=SWS_MODE;
+  if(swsCalme()){clearTimeout(h._swse);h.classList.remove('st2-entree','st2-trace');return}
+  var s=h.querySelector('.st2-salle');
+  if(e===1){h.classList.remove('st2-trace');void h.offsetWidth;h.classList.add('st2-entree');clearTimeout(h._swse);h._swse=setTimeout(function(){h.classList.remove('st2-entree')},2800);if(s)swsCompter(s)}
+  else if(e===2){h.classList.remove('st2-entree');void h.offsetWidth;h.classList.add('st2-trace');clearTimeout(h._swse);h._swse=setTimeout(function(){h.classList.remove('st2-trace')},1800);if(s)swsCompter(s)}
+  else h.classList.remove('st2-entree','st2-trace');
+}
+// Les chiffres qui montent : montants, pourcentages, rapports, multiples de R.
+function swsFmt(v,f){return f==='r'?swsR(v):st2Fmt(v,f)}
+function swsCompter(el){
+  if(swsCalme())return;
+  el.querySelectorAll('.st2-compte[data-v]').forEach(function(x){
+    var v=Number(x.getAttribute('data-v')), f=x.getAttribute('data-f')||'usd';if(!isFinite(v)||!v)return;
+    var t0=performance.now(), du=1400;
+    var pas=function(t){var k=Math.max(0,Math.min(1,(t-t0)/du)), e=1-Math.pow(1-k,4);
+      x.textContent=swsFmt(k<1?(f==='x'||f==='r'?v*e:Math.round(v*e)):v,f);if(k<1&&x.isConnected)requestAnimationFrame(pas)};
+    x.textContent=swsFmt(0,f);requestAnimationFrame(pas);
+  });
+}
+// Les plaques paraissent quand on les voit, puis ce qu'elles contiennent s'anime une fois.
+function swsPlCls(id){
+  if(swsCalme())return ' vu fini';
+  if(SWS_VU['sws-'+id])return SWS_MODE===2?' vu':' vu fini';
+  return ' st2-rv';
+}
+function swsReveler(h){
+  if(window._swsrv){try{window._swsrv.disconnect()}catch(e){}window._swsrv=null}
+  h.querySelectorAll('.st2-pl.vu:not(.fini)').forEach(function(p){clearTimeout(p._swsf);p._swsf=setTimeout(function(){p.classList.add('fini')},1800)});
+  var l=[].slice.call(h.querySelectorAll('.st2-pl.st2-rv:not(.vu)'));if(!l.length)return;
+  if(swsCalme()||!('IntersectionObserver' in window)){l.forEach(function(p){SWS_VU[p.id]=1;p.classList.add('vu','fini')});return}
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(!x.isIntersecting)return;io.unobserve(x.target);swsVoir(x.target)})},{rootMargin:'0px 0px -6% 0px',threshold:.03});
+  l.forEach(function(p){io.observe(p)});
+  window._swsrv=io;
+}
+function swsVoir(p){
+  if(!p||p.classList.contains('vu'))return;
+  SWS_VU[p.id]=1;p.classList.add('vu');
+  if(!swsCalme())swsCompter(p);
+  clearTimeout(p._swsf);p._swsf=setTimeout(function(){p.classList.add('fini')},3200);
+}
+function swsLier(h){swsSalleViseur(h);swsViseurs(h)}
+
+/* ─── Les bulles, les clics, le clavier (posés une fois sur l'hôte) ─── */
+function swsBrancher(h){
+  if(h._swsb)return;h._swsb=1;
+  var tip=document.getElementById('sws-tt');
+  if(!tip){tip=document.createElement('div');tip.id='sws-tt';tip.className='a2-tt';tip.setAttribute('role','tooltip');tip.setAttribute('data-casse','non');document.body.appendChild(tip)}
+  var cur=null;
+  var place=function(e){var r=tip.getBoundingClientRect(), x=e.clientX+14, y=e.clientY-r.height-12;
+    if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y<8)y=e.clientY+18;tip.style.transform='translate('+Math.max(8,x)+'px,'+y+'px)'};
+  var montre=function(el){cur=el;tip.innerHTML=SWS_TIPS[+el.getAttribute('data-st')]||'';tip.classList.add('on')};
+  var cache=function(){cur=null;tip.classList.remove('on')};
+  h._swsCache=cache;
+  h.addEventListener('mousemove',function(e){
+    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc'))return;
+    var el=e.target.closest&&e.target.closest('[data-st]');
+    if(!el||!h.contains(el)){if(cur)cache();return}
+    if(el!==cur)montre(el);place(e);
+  });
+  h.addEventListener('mouseleave',function(){cache()});
+  var minuteur=0;
+  // Au doigt : la bulle s'ouvre au-dessus de l'élément (pas sous la main), le temps de la lire.
+  h.addEventListener('pointerdown',function(e){
+    h._swsDoigt=0;if(e.pointerType==='mouse')return;h._swsDoigt=Date.now();
+    if(e.target.closest&&e.target.closest('.st2-co-gr:not(.st2-co-bars),.st2-sc'))return;
+    var el=e.target.closest&&e.target.closest('[data-st]');
+    if(!el||!h.contains(el)||(el.closest('button')&&!el.closest('button').disabled)){cache();return}
+    montre(el);
+    var r=el.getBoundingClientRect(), tr=tip.getBoundingClientRect();
+    var x=Math.min(innerWidth-tr.width-8,Math.max(8,r.left+r.width/2-tr.width/2)), y=r.top-tr.height-10;
+    if(y<8)y=Math.min(innerHeight-tr.height-8,r.bottom+10);
+    tip.style.transform='translate('+x+'px,'+y+'px)';
+    clearTimeout(minuteur);minuteur=setTimeout(function(){if(cur===el)cache()},3200);
+  });
+  // Au clavier : la bulle sous l'élément (au-dessus s'il n'y a pas la place).
+  var placeSous=function(el){var r=el.getBoundingClientRect(), tr=tip.getBoundingClientRect();
+    var x=Math.min(innerWidth-tr.width-8,Math.max(8,r.left+r.width/2-tr.width/2)), y=r.bottom+8;
+    if(y+tr.height>innerHeight-8)y=Math.max(8,r.top-tr.height-8);tip.style.transform='translate('+x+'px,'+y+'px)'};
+  h.addEventListener('focusin',function(e){
+    if(h._swsDoigt&&Date.now()-h._swsDoigt<800)return;
+    var el=e.target.closest&&e.target.closest('[data-st]');if(!el)return;montre(el);placeSous(el);
+  });
+  h.addEventListener('focusout',function(e){if(cur&&e.target.closest&&e.target.closest('[data-st]')===cur)cache()});
+  document.addEventListener('scroll',function(e){var t=e.target;if(!cur||!(t===document||t===document.documentElement||!t.contains||t.contains(cur)))return;
+    if(h._swsClav&&cur===document.activeElement&&cur.isConnected){var r=cur.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){placeSous(cur);return}}
+    cache()},true);
+  document.addEventListener('keydown',function(){h._swsClav=1},true);
+  document.addEventListener('pointerdown',function(){h._swsClav=0},true);
+  h.addEventListener('scroll',function(e){var t=e.target;if(t&&t.nodeType===1&&t.matches('[data-st2-rail],.st2-nav-in'))swsOmbres(t)},true);
+  window.addEventListener('resize',function(){var x=document.getElementById('sws');if(x&&x.offsetParent){swsOmbresTout(x);swsNavMarquer(SWS.rub);swsPopFermer(true)}},{passive:true});
+  var rq=0;
+  window.addEventListener('scroll',function(){if(rq)return;rq=requestAnimationFrame(function(){rq=0;swsColle()})},{passive:true});
+  // Le clavier : les onglets (le focus se déplace ; Entrée ou Espace ouvre), les groupes radio (la flèche choisit).
+  h.addEventListener('keydown',function(e){
+    var t=e.target.closest&&e.target.closest('.st2-nav [role=tab]');
+    if(t){
+      var l=[].slice.call(t.parentNode.querySelectorAll('[role=tab]')), i=l.indexOf(t);
+      var j=e.key==='ArrowRight'?i+1:e.key==='ArrowLeft'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
+      if(j==null)return;e.preventDefault();var c=l[(j+l.length)%l.length];
+      l.forEach(function(x){x.setAttribute('tabindex',x===c?'0':'-1')});c.focus();return;
+    }
+    var r=e.target.closest&&e.target.closest('[role=radiogroup] [role=radio]');
+    if(r&&h.contains(r)){
+      var L=[].slice.call(r.parentNode.querySelectorAll('[role=radio]')), k=L.indexOf(r);
+      var q=e.key==='ArrowRight'||e.key==='ArrowDown'?k+1:e.key==='ArrowLeft'||e.key==='ArrowUp'?k-1:e.key==='Home'?0:e.key==='End'?L.length-1:null;
+      // le focus suit le choix (le rendu qui suit le rend au bouton choisi)
+      if(q==null)return;e.preventDefault();q=Math.max(0,Math.min(L.length-1,q));if(q!==k){L[q].focus({preventScroll:true});L[q].click()}
+    }
+  });
+  // Les clics : la période, le filtre, les rubriques, les liens vers un bloc, les détails, les actions.
+  h.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('[data-per],[data-pas],[data-rub],[data-aller],[data-det],[data-sws-act]');if(!b||!h.contains(b))return;
+    if(b.disabled)return;
+    if(b.hasAttribute('data-per')){swsPer(b.getAttribute('data-per'));return}
+    if(b.hasAttribute('data-pas')){swsPas(b.getAttribute('data-pas'));return}
+    if(b.hasAttribute('data-det')){swsDetBascule(b);return}
+    if(b.hasAttribute('data-rub')){cache();swsOnglet(b.getAttribute('data-rub'),{defile:true,bloc:b.getAttribute('data-aller')||'',focus:b.getAttribute('role')==='tab'});return}
+    if(b.hasAttribute('data-aller')){swsFlash(b.getAttribute('data-aller'));return}
+    var a=b.getAttribute('data-sws-act');
+    if(a==='filtre'){swsPopOuvrir(b);return}
+    if(a==='regle'){swsRegle(+b.getAttribute('data-i'),b);return}
+    if(a==='ouvrir'){swsOuvrirPosition();return}
+    if(a==='cockpit'){if(typeof switchView==='function')switchView('home');return}
+    if(a==='tous'){swsFiltre('tous');return}
+  });
+}
+// « Ouvrir une position » : le carnet du cockpit, puis la feuille.
+function swsOuvrirPosition(){
+  if(typeof swAller==='function')swAller('pos');
+  setTimeout(function(){if(typeof swPosOuvrir==='function')swPosOuvrir()},260);
+}
+
+/* ══════════ 6. La barre de pilotage ══════════ */
+function swsBarreHTML(D,mob){
+  var n=D.L.length;
+  var cov0=(n?a2Plur(n,'position')+' clôturée'+(n>1?'s':''):'Aucune position clôturée')+' · '+a2E(swsFiltreTxt(D))+' · sur la date de clôture';
+  var tete='<div class="st2-b-g"><div class="st2-b-t"><h1 class="st2-t">Statistiques</h1><span class="st2-ajour ap-badge sws-mode"'
+    +swsTip('<div class="a2-tt-h"><b>Mode Swing</b></div><div>Les statistiques de tes positions, sur leur date de clôture. Tes séances de scalping se lisent en mode Scalping.</div><em>'+cov0+'</em>')
+    +' tabindex="0">'+swsIco('swing')+'<span>Swing</span></span></div><p class="st2-cov0 st2-sr">'+cov0+'</p></div>';
+  var rail='<div class="a2-rail st2-per sws-per" role="radiogroup" aria-label="Période">'+SWS_PERS.map(function(p){var on=D.B.code===p[0];
+    return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')+' data-per="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>';
+  var nav='<nav class="st2-nav" aria-label="Rubriques" data-carre><div class="st2-nav-in" role="tablist" aria-label="Rubriques des statistiques swing" data-carre>'+swsNavHTML(D)+'</div></nav>';
+  var filtre=swsFiltreBtnHTML(D);
+  // Au téléphone, le filtre reste dans l'en-tête (la barre collée garde la période et les rubriques).
+  if(mob)return '<header class="st2-tete sws-tete">'+tete+filtre+'</header><div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+nav+'</div></div>';
+  return '<div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b1">'+tete+'<div class="sws-b2"><div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+filtre+'</div></div>'+nav+'</div></div>';
+}
+function swsNavHTML(D){
+  var h='<i class="st2-nav-pil" aria-hidden="true"></i>';
+  SWS_RUBS.forEach(function(r){
+    var on=r.id===SWS.rub, V=swsRubVerdict(D,r.id);
+    h+='<button type="button" role="tab" id="sws-tab-'+r.id+'" data-rub="'+r.id+'" aria-controls="sws-rub" aria-selected="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')
+      +' aria-label="'+a2E(r.tab+' : '+V.court)+'">'+st2Ico(r.ico)+'<span>'+r.tab+'</span></button>';
+  });
+  return h;
+}
+// Le filtre des comptes : un bouton, puis une liste maison (listbox).
+function swsFiltreLogo(o,cls){
+  if(o.k==='tous')return '<span class="sws-po-i'+(cls?' '+cls:'')+'" aria-hidden="true">'+swsIco('swing')+'</span>';
+  if(o.k==='hors')return '<span class="sws-po-i'+(cls?' '+cls:'')+'" aria-hidden="true">'+swsIco('hors')+'</span>';
+  return (o.firme&&typeof fLogo==='function'?fLogo(o.firme,'sws-po-lg'+(cls?' '+cls:'')):'')||'<span class="sws-po-i'+(cls?' '+cls:'')+'" aria-hidden="true">'+st2Ico('compte')+'</span>';
+}
+function swsFiltreBtnHTML(D){
+  var o=D.opts.filter(function(x){return x.k===D.k})[0]||D.opts[0];
+  return '<button type="button" class="sws-cf" id="sws-cf" data-sws-act="filtre" aria-haspopup="listbox" aria-expanded="false" aria-label="'+a2E('Comptes : '+o.lib+'. Choisir les comptes')+'">'
+    +swsFiltreLogo(o)+'<span class="sws-cf-l">'+a2E(o.lib)+'</span><i class="sws-cf-ch" aria-hidden="true"></i></button>';
+}
+function swsPopOuvrir(btn){
+  if(document.getElementById('sws-pop')){swsPopFermer();return}
+  var D=window._swsD;if(!D)return;
+  var grp={challenge:'Challenges',funded:'Financés',live:'Live'}, der='', html='';
+  D.opts.forEach(function(o){
+    var g=o.k==='tous'||o.k==='hors'?'':o.ph;
+    if(g&&g!==der){html+='<div class="sws-po-g" role="presentation">'+grp[g]+'</div>';der=g}
+    if(o.k==='hors'&&der!=='hors'){html+='<div class="sws-po-g" role="presentation">Ailleurs</div>';der='hors'}
+    var on=o.k===D.k, sub=o.n?a2Plur(o.n,'position')+' · <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b>':'aucune position '+a2E(D.B.sur);
+    if(o.etat==='blown')sub+=' · cramé';else if(o.etat==='passed')sub+=' · validé';
+    html+='<button type="button" role="option" class="sws-po" aria-selected="'+on+'" data-k="'+a2E(o.k)+'" tabindex="-1">'+swsFiltreLogo(o)
+      +'<span class="sws-po-t"><b>'+a2E(o.lib)+'</b><em>'+sub+'</em></span><i class="sws-po-ok" aria-hidden="true">'+(on&&typeof jdSF==='function'?jdSF('checkmark'):'')+'</i></button>';
+  });
+  var pop=document.createElement('div');
+  pop.id='sws-pop';pop.className='sws-pop jd-cf-pop';pop.setAttribute('role','listbox');pop.setAttribute('aria-label','Les comptes de tes statistiques');pop.setAttribute('data-casse','non');
+  pop.innerHTML=html;
+  document.body.appendChild(pop);
+  pop._btn=btn;btn.setAttribute('aria-expanded','true');
+  if(!swsMobile()){
+    var r=btn.getBoundingClientRect(), w=pop.offsetWidth;
+    pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';pop.style.top=(r.bottom+8)+'px';
+    pop.style.maxHeight=Math.max(220,innerHeight-r.bottom-24)+'px';
+  }
+  pop.addEventListener('click',function(e){var b=e.target.closest('.sws-po');if(!b)return;swsPopChoisir(b.getAttribute('data-k'))});
+  pop.addEventListener('keydown',function(e){
+    var l=[].slice.call(pop.querySelectorAll('.sws-po')), i=l.indexOf(document.activeElement);
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();swsPopFermer();return}
+    if(e.key==='Tab'){swsPopFermer(true);return}
+    var j=e.key==='ArrowDown'?i+1:e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?l.length-1:null;
+    if(j!=null&&l.length){e.preventDefault();l[Math.max(0,Math.min(l.length-1,j))].focus()}
+  });
+  var dehors=function(e){if(!pop.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))swsPopFermer(true)};
+  setTimeout(function(){document.addEventListener('pointerdown',dehors,true)},0);
+  pop._dehors=dehors;
+  var f=pop.querySelector('.sws-po[aria-selected="true"]')||pop.querySelector('.sws-po');if(f)f.focus({preventScroll:true});
+}
+function swsPopFermer(sansFocus){
+  var pop=document.getElementById('sws-pop');if(!pop)return;
+  if(pop._dehors)document.removeEventListener('pointerdown',pop._dehors,true);
+  var b=pop._btn;pop.remove();
+  if(b&&b.isConnected){b.setAttribute('aria-expanded','false');if(!sansFocus)b.focus()}
+}
+function swsPopChoisir(k){
+  swsPopFermer(true);
+  swsFiltre(k);
+  var b=document.getElementById('sws-cf');if(b)b.focus({preventScroll:true});
+}
+
+/* ══════════ 7. L'essentiel : le pupitre ══════════ */
+function swsVerdictHTML(D){
+  var B=D.B, L=D.L, S=D.S, tout=B.code==='tout', ton=D.periodeVide?'nul':st2Ton(S.net), c=D.c, c0=D.c0, court=D.court, n=L.length;
+  var fond='<span class="st2-s-mot" aria-hidden="true">'+a2E(st2MotPer(B))+'</span>';
+  var past='';
+  if(n&&n<SWS_SEUIL)past=st2Pastille('Échantillon court',a2Plur(n,'position')+' seulement '+B.sur+' : il en faut '+SWS_SEUIL+' pour s’y fier.');
+  else if(court)past=st2Pastille('Période d’avant courte',st2Cap(tout?'tes 30 jours d’avant':B.prec.lib)+' ne compte'+(tout||B.pl?'nt':'')+' que '+a2Plur(c0.n,'position')+' : pas de quoi trancher.','Aucun écart n’est calculé.');
+  var lab='<div class="st2-s-lab"><span>'+(tout?'Net réalisé · depuis le début':'Net réalisé · '+a2E(B.coeur))+'</span>'+past+'</div>';
+  var cov='<p class="st2-cov"><span>'+st2Ico('pile')+a2Plur(n,'position')+' clôturée'+(n>1?'s':'')+'</span>'
+    +'<span>'+st2Ico('compte')+(D.k==='tous'?a2Plur(D.nC,'compte')+(D.nH?' · '+D.nH+' hors compte':''):a2E(swsFiltreTxt(D)))+'</span>'
+    +(D.copies?'<span class="st2-cop"'+swsTip('<div class="a2-tt-h"><b>Positions copiées</b></div><div>'+a2Plur(D.copies,'position')+' sur plusieurs comptes : l’argent additionne chaque compte ; le R et la réussite comptent chaque position une fois.</div>')+' tabindex="0">'+st2Ico('lien')+'copiées sur plusieurs comptes</span>':'')+'</p>';
+  if(D.periodeVide){
+    var sansK=D.k!=='tous'&&!D.Lk.length;
+    return '<section class="st2-salle t-nul vide" id="sws-verdict" aria-labelledby="sws-verdict-t" data-carre>'+fond
+      +'<div class="st2-s-c"><div class="st2-s-g">'+lab+'<div class="st2-net nul">$0</div>'
+      +'<h2 id="sws-verdict-t" class="st2-ve-v premiere">'+(sansK?'Aucune position clôturée · '+a2E(swsFiltreTxt(D)):'Rien '+B.sur)+'</h2>'
+      +'<div class="a2-vide st2-vide-p"><span>'+(sansK?'Ce filtre n’a encore aucune position clôturée.':'Aucune position clôturée sur cette période.')+'</span>'
+      +'<div class="st2-vide-b">'+(sansK?'<button type="button" class="a2-btn" data-sws-act="tous">Tous tes comptes</button>':'<button type="button" class="a2-btn" data-per="tout">Depuis le début</button>'+(B.code!=='30j'?'<button type="button" class="a2-btn" data-per="30j">Les 30 derniers jours</button>':''))+'</div></div>'
+      +'</div><div class="st2-s-d"><div class="st2-sc vide"><span>'+st2Ico('courbe')+'Aucune position clôturée '+B.sur+'</span></div><div class="st2-cb vide" aria-hidden="true"></div></div></div></section>';
+  }
+  // Le verdict : cinq indicateurs face à la jumelle (le recul se compare sur sa valeur négative : plus haut = mieux).
+  var usd=function(x){return st2M(x,true)}, dd=function(x){return x?-x.dd:null};
+  var dR=function(a,b,pl,rd){return st2DeltaR(a,b,1,pl,rd,court)};
+  var rd1=function(v){return Math.round(v*10)/10};
+  var ind=[
+    {sujet:'ton net',v:c&&c.net,v0:c0&&c0.net,d:dR(c?c.net:null,c0?c0.net:null,50,ST2_RD.usd),f:usd},
+    {sujet:'ton espérance',suff:' par position',v:c&&c.esp,v0:c0&&c0.esp,d:dR(c?c.esp:null,c0?c0.esp:null,0.1,rd1),f:swsR},
+    {sujet:'ton profit factor',v:c&&c.pf,v0:c0&&c0.pf,d:dR(c?c.pf:null,c0?c0.pf:null,0.1,ST2_RD.x),f:st2Pf},
+    {sujet:'tes positions gagnantes',pl:1,v:c&&c.taux,v0:c0&&c0.taux,d:dR(c?c.taux:null,c0?c0.taux:null,2,ST2_RD.pct),f:st2Pct},
+    {sujet:'ton plus gros recul',v:dd(c),v0:dd(c0),d:dR(dd(c),dd(c0),50,ST2_RD.usd),f:function(x){return x?st2M(x):'$0'}}];
+  var nM=ind.filter(function(x){return x.d.etat==='mieux'}).length, nm=ind.filter(function(x){return x.d.etat==='moins'}).length;
+  var cls, txt, phr='';
+  var bilan=n?st2Cap(B.sur)+' : '+st2M(S.net,true)+' en '+a2Plur(n,'position')+'.':'';
+  if(tout&&!c){cls='tient';txt='Depuis le début : '+st2M(S.net,true)+' sur '+a2Plur(n,'position')+'.';phr='Aucune position clôturée ces 30 derniers jours ; ta dernière date du '+st2Jour(L[n-1].iso)+'.'}
+  else if(!c0){cls='premiere';txt='Première période mesurée.';phr=tout?'':bilan}
+  else if(court){cls='premiere';txt='Période d’avant trop courte pour comparer ('+a2Plur(c0.n,'position')+').';phr=tout?'Sur tes 30 derniers jours : '+st2M(c.net,true)+' en '+a2Plur(c.n,'position')+'.':bilan}
+  else if(nM>=3&&nM>nm){cls='progresse';txt='Tu progresses.'}
+  else if(nm>=3&&nm>nM){cls='recule';txt='Tu recules.'}
+  else{cls='tient';txt='Tu tiens ton niveau.'}
+  if(c&&c0&&!court){
+    var bouge=ind.filter(function(x){return (x.d.etat==='mieux'||x.d.etat==='moins')&&x.v!=null&&x.v0!=null&&isFinite(x.v)&&isFinite(x.v0)})
+      .map(function(x){x.rel=Math.abs(x.v-x.v0)/Math.max(Math.abs(x.v0),1e-6);return x}).sort(function(a,b){return b.rel-a.rel}).slice(0,2);
+    if(bouge.length){
+      var a0=bouge[0], s0=(a0.pl?'passent':'passe')+' de '+a0.f(a0.v0)+' à '+a0.f(a0.v)+(a0.suff||'');
+      phr=tout?'Sur tes 30 derniers jours, '+a0.sujet+' '+s0:st2Cap(a0.sujet)+' '+s0;
+      if(bouge[1]){var a1=bouge[1];phr+=' et '+a1.sujet+' de '+a1.f(a1.v0)+' à '+a1.f(a1.v)+(a1.suff||'')}
+      phr+='.';
+    }else phr='Rien ne bouge de plus de 5 % par rapport '+(tout?'à tes 30 jours d’avant':B.prec.aux)+'.';
+  }
+  var net='<div class="st2-net st2-compte '+st2Sens(S.net)+'" data-v="'+S.net.toFixed(2)+'" data-f="usds">'+st2M(S.net,true)+'</div>';
+  var chip;
+  if(tout)chip=c?'<span class="st2-s-cmp neutre">30 derniers jours : <b class="'+st2Sgn(c.net)+'">'+st2M(c.net,true)+'</b></span>':'';
+  else if(!c0)chip='<span class="st2-s-cmp neutre">Rien sur '+B.prec.lib+'</span>';
+  else if(court)chip='<span class="st2-s-cmp neutre">'+st2Cap(B.prec.lib)+' : '+a2Plur(c0.n,'position')+' seulement</span>';
+  else{var dN=st2DeltaR(S.net,c0.net,1,50,ST2_RD.usd);
+    chip='<span class="st2-s-cmp '+(dN.etat==='mieux'||dN.etat==='moins'?dN.etat:'egal')+'"'+swsTip('<div class="a2-tt-h"><b>Face '+B.prec.aux+'</b></div><div>'+st2Cap(B.prec.lib)+' : '+st2M(c0.net,true)+' en '+a2Plur(c0.n,'position')+'.</div>')+' tabindex="0">'
+      +st2DeltaHTML(dN,ST2_F.usd)+' <small>face '+B.prec.aux+'</small></span>'}
+  var G=!tout&&D.L0&&D.L0.length?D.L0:null;
+  var anD=String(L[0].iso).slice(0,4)!==String(L[n-1].iso).slice(0,4), jd=anD?st2Jour:st2JourCourt;
+  var axe='<div class="st2-s-ax" aria-hidden="true"><span>'+jd(L[0].iso)+'</span><em>1 barre = 1 position</em><span>'+jd(L[n-1].iso)+'</span></div>';
+  var leg='<div class="st2-sc-leg" aria-hidden="true"><span class="l t-'+ton+'"><i></i>Cumul position après position</span>'
+    +(G?'<span class="g"><i></i>'+st2Cap(B.prec.lib)+' · '+st2M(swsSomme(G,function(x){return x.net}),true)+'</span>':'')+'</div>';
+  phr=phr.trim();
+  var vTip=phr?swsTip('<div class="a2-tt-h"><b>'+a2E(txt)+'</b></div><div>'+phr+'</div>'):'';
+  return '<section class="st2-salle t-'+ton+'" id="sws-verdict" aria-labelledby="sws-verdict-t" data-carre>'+fond
+    +'<div class="st2-s-c"><div class="st2-s-g">'+lab+net+chip
+      +'<h2 id="sws-verdict-t" class="st2-ve-v '+cls+'">'+(vTip?'<span class="st2-tt-t"'+vTip+' tabindex="0">'+txt+'</span>':txt)+'</h2>'
+      +(phr?'<p class="st2-ve-p st2-sr">'+st2Nw(phr)+'</p>':'')+cov+'</div>'
+    +'<div class="st2-s-d">'+leg+swsSalleCourbeHTML(D,G)+swsCodeHTML(D)+axe+'</div></div>'
+    +swsKsHTML(D)+'</section>';
+}
+// La courbe du pupitre : le cumul des nets, position après position ; la jumelle en fantôme, à la même place relative.
+function swsSalleCourbeHTML(D,G){
+  var L=D.L, K=L.length, W=600, H=160;
+  var X=function(i){return (i+.5)/K*W};
+  var cum=0, pts=L.map(function(x,i){cum+=x.net;return {i:i,x:x,cum:cum}});
+  var gv=[];if(G){var K0=G.length, c0=0;G.forEach(function(x,j){c0+=x.net;gv.push({r:(j+.5)/K0,v:c0})})}
+  var vals=[0].concat(pts.map(function(q){return q.cum}),gv.map(function(g){return g.v}));
+  var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals), sp=(hi-lo)||1;lo-=sp*.1;hi+=sp*.14;sp=hi-lo;
+  var Y=function(v){return (hi-v)/sp*H}, y0=Y(0);
+  var d='M0 '+y0.toFixed(1)+pts.map(function(q){return ' L'+X(q.i).toFixed(1)+' '+Y(q.cum).toFixed(1)}).join('');
+  var dec=jdDecoupeSigne([[0,0]].concat(pts.map(function(q){return [X(q.i),q.cum]})),y0,-40,H+40,5);
+  var U='swss'+(window.SWS_UID=(window.SWS_UID||0)+1);
+  var gh=gv.length?'<path class="gh" d="M0 '+y0.toFixed(1)+gv.map(function(g){return ' L'+(g.r*W).toFixed(1)+' '+Y(g.v).toFixed(1)}).join('')+'" vector-effect="non-scaling-stroke"/>':'';
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" data-carre>'
+    +'<defs><clipPath id="'+U+'h">'+dec.g+'</clipPath><clipPath id="'+U+'b">'+dec.p+'</clipPath></defs>'
+    +'<line class="z" x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" vector-effect="non-scaling-stroke"/>'+gh
+    +(dec.g?'<path class="ligne g" d="'+d+'" clip-path="url(#'+U+'h)" pathLength="1" vector-effect="non-scaling-stroke"/>':'')
+    +(dec.p?'<path class="ligne p" d="'+d+'" clip-path="url(#'+U+'b)" pathLength="1" vector-effect="non-scaling-stroke"/>':'')+'</svg>';
+  var vis=pts.map(function(q){
+    var r=(q.i+.5)/K, g=null;for(var j=0;j<gv.length;j++){if(gv[j].r<=r+1e-9)g=gv[j].v;else break}
+    if(gv.length&&g==null)g=0;
+    return {x:r,y:Y(q.cum)/H,k:q.x.id,p:q.x,cum:q.cum,n:q.i+1,g:g};
+  });
+  window._swsSc={pts:vis,prec:G?D.B.prec.lib:''};
+  var tous=pts.length<=46, dots='';
+  pts.forEach(function(q,k){if(!tous&&k!==pts.length-1)return;
+    dots+='<i class="st2-sc-pt '+st2Sens(q.cum)+' cache" data-iso="'+a2E(q.x.id)+'" style="left:'+((q.i+.5)/K*100).toFixed(2)+'%;top:'+(Y(q.cum)/H*100).toFixed(2)+'%;--q:'+k+'"></i>'});
+  var aria='Cumul de '+a2Plur(K,'position')+', net '+st2M(D.S.net,true)+' : flèches pour passer d’une position à l’autre';
+  return '<div class="st2-sc" tabindex="0" role="img" aria-label="'+a2E(aria)+'" data-carre>'+svg+'<i class="st2-sc-x" aria-hidden="true"></i>'+dots+'<i class="st2-sc-v" aria-hidden="true"></i></div>';
+}
+// Une barre pleine par position : au-dessus de zéro si elle gagne, en dessous si elle perd, un trait orange à zéro.
+function swsCodeHTML(D){
+  var L=D.L, mx=Math.max.apply(null,L.map(function(x){return Math.abs(x.net)}).concat([1e-9]));
+  var html=L.map(function(x,i){
+    var cl=x.net>0.005?'g':x.net<-0.005?'p':'z', h=cl==='z'?0:Math.max(8,Math.abs(x.net)/mx*100);
+    return '<i class="'+cl+'" data-iso="'+a2E(x.id)+'" style="--h:'+h.toFixed(1)+'%;--q:'+i+'" tabindex="0"'+swsTip(swsPosTip(x))+' aria-label="'+a2E(swsPosLib(x)+', clôturée le '+st2Jour(x.iso)+', '+st2M(x.net,true))+'"></i>';
+  }).join('');
+  return '<div class="st2-cb'+(L.length>70?' dense':'')+'" role="group" aria-label="'+a2E('Une barre par position : au-dessus de zéro quand elle gagne, en dessous quand elle perd')+'" data-carre>'+html+'</div>';
+}
+// Les quatre chiffres clés : l'espérance en R, le profit factor, la réussite face à l'équilibre, le plus gros recul.
+function swsKsHTML(D){
+  var S=D.S, c=D.c, c0=D.c0, B=D.B, tout=B.code==='tout', court=D.court, peu=S.n<SWS_SEUIL, cache=!peu;
+  var ligne=function(cle,sens,pl,rd,fmt,f){
+    var cur=c?c[cle]:null, prev=c0?c0[cle]:null;
+    if(cle==='dd'){cur=c?-c.dd:null;prev=c0?-c0.dd:null}
+    var d=st2DeltaR(cur,prev,sens,pl,rd,court);
+    if(!tout)return st2DeltaHTML(d,fmt)+'<span class="st2-av"> · avant '+(c0?f(c0):'—')+'</span>';
+    return '<span class="st2-dl-p">30 derniers jours :</span> '+(c?'<b>'+f(c)+'</b> '+st2DeltaHTML(d,fmt):'aucune position');
+  };
+  var avant=tout?'<em>Depuis le début. La ligne du dessous : tes 30 derniers jours, comparés aux 30 d’avant.</em>'
+    :'<em>'+(c0?st2Cap(B.prec.lib)+' : '+a2Plur(c0.n,'position')+'.':'Rien sur '+(B.prec?B.prec.lib:'la période d’avant')+'.')+'</em>';
+  var aConf=peu?', sur '+a2Plur(S.n,'position')+' : à confirmer.':'.';
+  var fR=function(d){return (d>0?'+':'−')+swsRa(d)};
+  var rd1=function(v){return Math.round(v*10)/10};
+  // 1. L'espérance en R
+  var es=S.esp;
+  var lec1=es==null?'Aucune position avec un stop au départ : pas de R à moyenner.'
+    :es>0.005?'Une position te rapporte <b class="st2-up">'+swsR(es)+'</b> en moyenne, en multiples de son risque de départ'+aConf
+    :es<-0.005?'Une position te coûte <b class="st2-dn">'+swsRa(es)+'</b> en moyenne, en multiples de son risque de départ'+aConf:'Tes positions s’équilibrent en R'+aConf;
+  var k1=st2Cel('esp','esper','Espérance en R',es==null?'<b>—</b>':'<b class="st2-compte '+swsRCls(es)+'" data-v="'+es.toFixed(3)+'" data-f="r">'+swsR(es)+'</b>',
+    ligne('esp',1,0.1,rd1,fR,function(x){return swsR(x.esp)}),'','',
+    '<div class="a2-tt-h"><b>Espérance en R</b></div><div>La moyenne des R de tes positions : le résultat de chacune divisé par ce qu’elle risquait au départ (de l’entrée au stop de départ). '+(S.nR<S.n?(S.n-S.nR)+' position'+(S.n-S.nR>1?'s':'')+' sans stop n’'+(S.n-S.nR>1?'ont':'a')+' pas de R.':'')+'</div>'+avant,lec1,cache&&es!=null);
+  // 2. Le profit factor
+  var pf=S.pf, pfC=pf==null?'':pf===Infinity||pf>1.0001?'st2-up':pf<0.9999?'st2-dn':'st2-eq';
+  var lec2=pf==null?'Rien à mesurer sur la période.':pf===Infinity?'Aucune position perdante : rien à mettre en face des gains'+aConf
+    :pf===0?'Aucune position gagnante'+aConf:'Pour 1 $ perdu, tu '+(pf<1?'ne gagnes que':'gagnes')+' <b class="'+(peu?'':pfC)+'">$'+st2Nb(pf,2).replace(',','.')+'</b>'+aConf;
+  var k2=st2Cel('pf','balance','Profit factor',pf!=null&&isFinite(pf)?'<b class="st2-compte '+pfC+'" data-v="'+pf.toFixed(3)+'" data-f="x">'+st2Pf(pf)+'</b>':'<b class="'+pfC+'">'+st2Pf(pf)+'</b>',
+    ligne('pf',1,0.1,ST2_RD.x,ST2_F.nb,function(x){return st2Pf(x.pf)}),'','',
+    '<div class="a2-tt-h"><b>Profit factor</b></div><div>Les gains des positions gagnantes divisés par les pertes des perdantes : '+st2M(S.gains)+' / '+st2M(Math.abs(S.pertes))+'. Au-dessus de 1, tu gagnes plus que tu ne perds ; au-delà de 1,5, c’est solide.</div>'+avant,lec2,cache);
+  // 3. La réussite, face à l'équilibre que demande ton ratio gain / perte en R
+  var tx=S.taux||0, eq=S.eq, mg=eq!=null?Math.round(tx)-Math.round(eq):null, ok=mg!=null?mg>=0:tx>=50;
+  var lec3=!S.nG?'Aucune position gagnante sur la période'+aConf
+    :eq==null?(S.pR==null?'Aucune position perdante en R : tout taux de réussite est au-dessus de l’équilibre'+aConf:'Pas d’équilibre à lire sans gain en R.')
+    :peu?'Avec ton gain moyen de '+swsRa(S.gR)+' pour une perte moyenne de '+swsRa(S.pR)+', l’équilibre est à '+st2Pct(eq)+aConf
+    :mg>=0?(mg?'<b class="st2-up">'+mg+' point'+(mg>1?'s':'')+' au-dessus</b> de l’équilibre : avec un gain moyen de '+swsRa(S.gR)+' pour une perte moyenne de '+swsRa(S.pR)+', '+st2Pct(eq)+' suffisent.':'Pile à l’équilibre ('+st2Pct(eq)+').')
+    :'Il te manque <b class="st2-dn">'+(-mg)+' point'+(-mg>1?'s':'')+'</b> : avec un gain moyen de '+swsRa(S.gR)+' pour une perte moyenne de '+swsRa(S.pR)+', l’équilibre est à '+st2Pct(eq)+'.';
+  var z3=Math.max(0,S.n-S.nG-S.nP);
+  var an3=S.n?st2Anneau([{v:S.nG,t:'pos'},{v:S.nP,t:'neg'},{v:z3,t:'ora'}],{ep:15,cls:'st2-k-an',anim:!swsCalme()&&SWS_MODE!==0}):'';
+  var v3='<b class="st2-compte '+(ok?'st2-up':'st2-dn')+'" data-v="'+tx.toFixed(2)+'" data-f="pct">'+st2Pct(S.taux)+'</b>'+(eq!=null?'<small>équilibre '+st2Pct(eq)+'</small>':'');
+  var k3=st2Cel('reu','cible','Positions gagnantes',an3?'<span class="st2-k-r">'+an3+'<span class="st2-k-rv">'+v3+'</span></span>':v3,
+    ligne('taux',1,2,ST2_RD.pct,ST2_F.pct,function(x){return st2Pct(x.taux)}),'','',
+    '<div class="a2-tt-h"><b>Positions gagnantes · '+st2Pct(S.taux)+'</b></div><div>'+a2Plur(S.nG,'gagnante')+', '+a2Plur(S.nP,'perdante')+(z3?', '+z3+' à zéro':'')+' sur '+a2Plur(S.n,'position')+' (une gagnante : un net positif, frais compris).'
+      +(eq!=null?' Avec un gain moyen de '+swsRa(S.gR)+' pour une perte moyenne de '+swsRa(S.pR)+', l’équilibre est à '+st2Pct(eq)+' : 1 ÷ (1 + gain moyen ÷ perte moyenne).':'')+'</div>'+avant,lec3,cache);
+  // 4. Le plus gros recul, et les positions qu'il a fallu pour le rattraper
+  var P=S.rec.pire;
+  var lec4=!P?'Aucun recul '+B.sur+' : chaque position a fini au plus haut du cumul.'
+    :(P.deI<0?'Du début de la période':'Après ta position du '+st2JourA(P.de.iso))+' jusqu’au '+st2JourA(P.bas.iso)+(P.finI>=0?', rattrapé en '+a2Plur(P.remontee,'position')+'.':', pas encore rattrapé : il reste '+st2M(P.manque)+' à reprendre.');
+  var k4=st2Cel('rec','recul','Plus gros recul',S.dd?'<b class="st2-compte st2-dn" data-v="'+(-S.dd).toFixed(2)+'" data-f="usd">'+st2M(-S.dd)+'</b>':'<b>$0</b>',
+    ligne('dd',1,50,ST2_RD.usd,ST2_F.usd,function(x){return x.dd?st2M(-x.dd):'$0'}),P?(P.finI>=0?'rattrapé en '+a2Plur(P.remontee,'position'):'pas encore rattrapé'):'','',
+    '<div class="a2-tt-h"><b>Plus gros recul</b></div><div>Le plus grand recul du cumul de tes nets depuis un sommet, position après position, tous les comptes du filtre additionnés. Le drawdown qui compte pour une prop firm se lit compte par compte.</div>'+avant,lec4,true);
+  return '<dl class="st2-ks st2-ks4">'+k1+k2+k3+k4+'</dl>';
+}
+// Le viseur du pupitre : la position la plus proche, son cumul, la jumelle au même moment ; la barre survolée allume le
+// même point. Flèches, Début, Fin au clavier.
+function swsSalleViseur(h){
+  var s=h.querySelector('#sws-verdict'), c=s&&s.querySelector('.st2-sc:not(.vide):not(.fant)'), V=window._swsSc;if(!c||!V||!V.pts.length)return;
+  var P=V.pts, x=c.querySelector('.st2-sc-x'), pt=c.querySelector('.st2-sc-v'), cur=-1, lie='';
+  var tip=function(){return document.getElementById('sws-tt')};
+  var allume=function(k){if(lie===k)return;if(lie)s.querySelectorAll('[data-iso="'+lie+'"]').forEach(function(e){e.classList.remove('lie')});lie=k||'';
+    if(k)s.querySelectorAll('[data-iso="'+k+'"]').forEach(function(e){e.classList.add('lie')});s.classList.toggle('lie-on',!!k)};
+  var pose=function(i){var q=P[i];cur=i;c.classList.add('vise');x.style.left=(q.x*100)+'%';pt.style.left=(q.x*100)+'%';pt.style.top=(q.y*100)+'%';
+    pt.className='st2-sc-v '+st2Sens(q.cum);allume(q.k)};
+  var bulle=function(i,cx,cy){
+    var q=P[i], t=tip();if(!t)return;var r=c.getBoundingClientRect(), p=q.p;
+    t.innerHTML='<div class="a2-tt-h"><b>'+a2E(swsPosLib(p))+'</b></div><div>Position '+q.n+' · clôturée le '+st2JourA(p.iso)+'</div>'
+      +'<div>Cumul <b class="'+st2Sgn(q.cum)+'">'+st2M(q.cum,true)+'</b></div><div>Cette position '+st2M(p.net,true)+(swNum(p.R)?' · '+swsR(p.R):'')+'</div>'
+      +(q.g!=null&&V.prec?'<em>'+st2Cap(V.prec)+' au même moment : '+st2M(q.g,true)+'</em>':'');
+    t.classList.add('on');
+    var tr=t.getBoundingClientRect(), px=(cx!=null?cx:r.left+q.x*r.width), py=(cy!=null?cy:r.top+q.y*r.height), X=px+14, Y=py-tr.height-12;
+    if(X+tr.width>innerWidth-8)X=px-tr.width-14;if(Y<8)Y=py+18;
+    t.style.transform='translate('+Math.max(8,X)+'px,'+Y+'px)';
+  };
+  var montre=function(i,cx,cy){if(i<0||i>=P.length)return;pose(i);bulle(i,cx,cy)};
+  var proche=function(cx){var r=c.getBoundingClientRect(), f=(cx-r.left)/r.width, b=0, bd=9;P.forEach(function(q,i){var d=Math.abs(q.x-f);if(d<bd){bd=d;b=i}});return b};
+  var cache=function(){c.classList.remove('vise');allume('');var t=tip();if(t)t.classList.remove('on');cur=-1};
+  c.onpointermove=function(e){montre(proche(e.clientX),e.clientX,e.clientY)};
+  c.onpointerdown=function(e){montre(proche(e.clientX),e.clientX,e.clientY)};
+  c.onpointerleave=function(e){if(e.pointerType==='mouse')cache()};
+  c.onblur=cache;
+  c.onfocus=function(){montre(cur<0?P.length-1:cur)};
+  c.onkeydown=function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'&&e.key!=='Home'&&e.key!=='End')return;e.preventDefault();
+    var i=e.key==='Home'?0:e.key==='End'?P.length-1:(cur<0?P.length-1:cur+(e.key==='ArrowRight'?1:-1));montre(Math.max(0,Math.min(P.length-1,i)))};
+  var idx={};P.forEach(function(q,i){idx[q.k]=i});
+  s.querySelectorAll('.st2-cb i[data-iso]').forEach(function(b){
+    var i=idx[b.getAttribute('data-iso')];if(i==null)return;
+    b.onpointerenter=function(){pose(i)};b.onpointerleave=function(){c.classList.remove('vise');allume('')};
+    b.onfocus=function(){pose(i)};b.onblur=function(){c.classList.remove('vise');allume('')};
+  });
+}
+
+/* ══════════ 8. Le mot du coach : à faire, à garder ══════════ */
+function swsCtFiable(c){
+  var ok=c.n>=SWS_SEUIL;
+  return '<span class="st2-fi ap-badge'+(ok?' ok':'')+'"'+swsTip('<div class="a2-tt-h"><b>'+(ok?'Solide':'À confirmer')+'</b></div><div>'+(ok?'Lu sur '+a2Plur(c.n,'position')+' : assez pour s’y fier.':'Lu sur '+a2Plur(c.n,'position')+' : il en faut '+SWS_SEUIL+' pour s’y fier.')+'</div>')+' tabindex="0">'+(ok?'Solide':'À confirmer ('+c.n+')')+'</span>';
+}
+function swsCtBouton(c,i){
+  if(!c.regle)return '';
+  if(st2RegleDeja(c.regle))return '<button type="button" class="a2-btn st2-deja" disabled>✓ Dans tes règles</button>';
+  return '<button type="button" class="a2-btn st2-or" data-sws-act="regle" data-i="'+i+'">Ajouter à ma Discipline</button>';
+}
+function swsCtLien(c,lab){return c&&c.rub?'<button type="button" class="a2-lien st2-ct-lien" data-rub="'+c.rub+'" data-aller="'+(c.bloc||'')+'">'+(lab||'Voir le détail')+a2Ico('fleche')+'</button>':''}
+function swsFaireHTML(D){
+  if(D.vierge||D.periodeVide)return '';
+  var K=D.cts, f=swsAFaire(D), fo=K.forces[0], idx=function(c){return K.tous.indexOf(c)};
+  var faire='<article class="st2-ct faire"><div class="st2-ct-t"><span class="st2-ct-i" aria-hidden="true">'+st2Ico('faire')+'</span><em>À faire à ta prochaine position</em>'+(f?swsCtFiable(f):'')+'</div>';
+  if(f){
+    var src=(f.type==='fuite'?'Elle vise ta fuite n°1 : ':'Elle vise ce que tes positions montrent : ')+a2E(st2Min(f.titre))+' ('+a2E(f.ech||a2Plur(f.n,'position'))+').';
+    faire+='<div class="st2-ct-f"><b>'+st2Nw(a2E(f.action||f.titre))+'</b>'+st2CtFig(f,[src])+(f.regle?'<span class="st2-ct-r">'+st2Ico('bouclier')+'<span>Règle : '+a2E(f.regle)+'</span></span>':'')+'</div>'
+      +'<p class="st2-ct-src st2-sr">'+src+'</p>'
+      +'<div class="st2-ct-b">'+swsCtBouton(f,idx(f))+swsCtLien(f)+'</div>';
+  }else{
+    faire+='<div class="st2-ct-f"><b>Rien ne fuit '+D.B.sur+'.</b><span>Garde les mêmes réflexes à ta prochaine position : ton stop, ton plan écrit, ta cible.</span></div>'
+      +'<div class="st2-ct-b">'+swsCtLien({rub:'exec',bloc:''},'Ton exécution')+'</div>';
+  }
+  faire+='</article>';
+  var garder=fo?'<article class="st2-ct force"><div class="st2-ct-t"><span class="st2-ct-i" aria-hidden="true">'+st2Ico('force')+'</span><em>À garder</em>'+swsCtFiable(fo)+'</div>'
+      +'<h3>'+st2Nw(a2E(fo.titre))+'</h3>'+st2CtFig(fo,[a2E(fo.preuve)])+'<p class="st2-ct-p st2-sr">'+st2Nw(a2E(fo.preuve))+'</p>'
+      +'<div class="st2-ct-b">'+swsCtLien(fo)+'</div></article>'
+    :'<article class="st2-ct force vide"><div class="st2-ct-t"><span class="st2-ct-i" aria-hidden="true">'+st2Ico('force')+'</span><em>À garder</em></div>'
+      +'<h3><span class="st2-tt-t"'+swsTip('<div class="a2-tt-h"><b>Pas encore de force nette</b></div><div>Il faut un peu plus de positions pour en dégager une : une force se chiffre, comme une fuite.</div>')+' tabindex="0">Pas encore de force nette</span></h3>'
+      +'<p class="st2-ct-p st2-sr">Il faut un peu plus de positions pour en dégager une : une force se chiffre, comme une fuite.</p></article>';
+  return '<section class="st2-faire" id="sws-faire" aria-labelledby="sws-faire-t"><h2 class="st2-sr" id="sws-faire-t">Le mot du coach</h2><div class="st2-faire-g">'+faire+garder+'</div></section>';
+}
+// La règle de la bibliothèque du swing (son texte), sinon une phrase.
+function swsRegleDesc(label){
+  var out='';
+  try{(typeof DSC_BIBLIO_SWING!=='undefined'?DSC_BIBLIO_SWING:[]).forEach(function(g){(g[2]||[]).forEach(function(p){if(p[0]===label)out=p[1]})})}catch(e){}
+  return out||'Proposée par tes statistiques swing.';
+}
+// « Ajouter à ma Discipline » : une fenêtre maison, puis la règle du swing rejoint le bilan du soir (mode:'swing'), une fois.
+async function swsRegle(i,btn){
+  var D=window._swsD;if(!D)return;
+  var c=D.cts.tous[i];if(!c||!c.regle)return;
+  if(window._swsRegleEnCours||(btn&&btn.disabled))return;
+  if(st2RegleDeja(c.regle))return;
+  window._swsRegleEnCours=1;if(btn)btn.disabled=true;
+  var oui=false;
+  try{oui=await jdConfirmer({titre:'Ajouter cette règle à ta Discipline ?',texte:'« '+c.regle+' » apparaîtra chaque soir dans ton bilan, en mode Swing.',ok:'Ajouter'})}
+  finally{window._swsRegleEnCours=0}
+  if(!oui||st2RegleDeja(c.regle)){if(btn&&btn.isConnected)btn.disabled=false;return}
+  var d=getUserData(), R=ensureRiskShape(d).risk, L=dscRegles();
+  if(!Array.isArray(R.regles))R.regles=L;
+  R.regles.push({id:dscId(),label:c.regle,desc:swsRegleDesc(c.regle),accounts:[],jours:[],mode:'swing'});
+  // saveUserData redessine la page ouverte (st2Planifier → renderStats → swsRendre) : « ✓ Dans tes règles ». Un seul
+  // rendu par cadre : l'appel de plus ne fait rien quand saveUserData l'a déjà demandé.
+  await saveUserData(d);
+  if(typeof st2Planifier==='function')st2Planifier();
+  jdAlerte({titre:'Règle ajoutée',texte:'Tu la retrouveras dans Discipline, dans ton bilan du soir du mode Swing.',type:'ok'});
+}
+
+/* ══════════ 9. Les rubriques ══════════ */
+function swsRubVerdict(D,id){
+  D._rv=D._rv||{};if(D._rv[id])return D._rv[id];
+  var B=D.B, S=D.S, n=D.L.length, r={ton:'vide',rep:'Rien '+B.sur+'.',court:'rien sur la période'};
+  if(D.periodeVide)return D._rv[id]=r;
+  var conf=n<SWS_SEUIL?' (à confirmer)':'';
+  if(id==='gain'){
+    var cmp='';
+    if(D.c&&D.c0&&!D.court){var dN=st2DeltaR(D.c.net,D.c0.net,1,50,ST2_RD.usd),tout=B.code==='tout';
+      if(dN.etat==='mieux'||dN.etat==='moins')cmp=' '+(tout?'Tes 30 derniers jours font ':'C’est ')+'<b class="'+(dN.etat==='mieux'?'st2-up':'st2-dn')+'">'+st2M(Math.abs(dN.d))+'</b> de '+(dN.d>0?'mieux':'moins')+' '+(tout?'que les 30 d’avant':'qu’'+B.prec.aux)+'.';
+      else cmp=' '+(tout?'Tes 30 derniers jours valent les 30 d’avant.':'Autant qu’'+B.prec.aux+'.')}
+    if(S.net>0.005)r={ton:'pos',rep:'<b>Oui</b> : <b class="st2-up">'+st2M(S.net,true)+'</b> sur '+a2Plur(n,'position')+', dont '+a2Plur(S.nG,'gagnante')+'.'+cmp,court:'oui, '+st2M(S.net,true)};
+    else if(S.net<-0.005)r={ton:'neg',rep:'<b>Non, pas '+(B.code==='tout'?'depuis le début':'sur cette période')+'</b> : <b class="st2-dn">'+st2M(S.net,true)+'</b> sur '+a2Plur(n,'position')+'.'+cmp,court:'non, '+st2M(S.net,true)};
+    else r={ton:'nul',rep:'<b>À l’équilibre</b> : <b class="st2-eq">$0</b> sur '+a2Plur(n,'position')+'.'+cmp,court:'à l’équilibre'};
+  }
+  else if(id==='edge'){
+    if(S.esp==null)r={ton:'vide',rep:'Aucune position avec un stop au départ : ton edge en R ne se lit pas encore.',court:'pas de R à lire'};
+    else if(n<3)r={ton:'vide',rep:'Trop peu de positions pour juger ton edge ('+n+') : il en faut 3 au moins, 10 pour s’y fier.',court:'trop tôt pour juger'};
+    else if(S.esp>0.005)r={ton:'pos',rep:'<b>Ton edge est positif</b> : <b class="st2-up">'+swsR(S.esp)+'</b> par position sur '+a2Plur(n,'position')+', profit factor '+st2Pf(S.pf)+'.'+conf,court:'positif, '+swsR(S.esp)+' par position'+conf};
+    else if(S.esp<-0.005)r={ton:'neg',rep:'<b>Ton edge est négatif</b> : <b class="st2-dn">'+swsR(S.esp)+'</b> par position sur '+a2Plur(n,'position')+', profit factor '+st2Pf(S.pf)+'.'+conf,court:'négatif, '+swsR(S.esp)+' par position'+conf};
+    else r={ton:'nul',rep:'<b>Ton edge est nul</b> : tes positions s’équilibrent en R ('+a2Plur(n,'position')+').',court:'nul'};
+  }
+  else if(id==='tenue'){
+    var T=swsTenues(D), best=null;T.forEach(function(o){if(o.n>=SWS_LIGNE&&o.Rm!=null&&(!best||o.Rm>best.Rm))best=o});
+    var moy=S.nuits;
+    r={ton:best&&best.Rm>0?'pos':best&&best.Rm<0?'neg':'vide',
+      rep:'Tenue moyenne : <b>'+swsNuits(moy)+'</b>.'+(best?' Tes meilleures positions : <b>'+best.lib.toLowerCase()+'</b> (<b class="'+swsRCls(best.Rm)+'">'+swsR(best.Rm)+'</b> par position).':' Trop peu de positions par tenue pour comparer.'),
+      court:'tenue moyenne '+swsNuits(moy)};
+  }
+  else if(id==='exec'){
+    var plan=D.L.filter(function(x){return x.motif==='cible'||x.motif==='stop'||x.motif==='invalid'}).length;
+    var f=D.cts.fuites.filter(function(c){return c.rub==='exec'})[0]||D.cts.pistes.filter(function(c){return c.rub==='exec'})[0];
+    r={ton:f?'neg':'pos',rep:'<b>'+plan+' sur '+n+'</b> position'+(n>1?'s':'')+' sortie'+(n>1?'s':'')+' selon ton plan (cible, stop ou thèse invalidée).'+(f?' À travailler : <b>'+a2E(st2Min(f.titre))+'</b>.':' Rien ne s’écarte de ton plan au point de coûter.'),
+      court:plan+' sur '+n+' au plan'};
+  }
+  else if(id==='comptes'){
+    var C=swsParCompte(D), best2=null;C.forEach(function(o){if(!o.hors&&(!best2||o.net>best2.net))best2=o});
+    var nF={};C.forEach(function(o){if(o.firme)nF[firmGroupOf(o.firme)]=1});
+    r={ton:best2&&best2.net>0?'pos':best2&&best2.net<0?'neg':'vide',
+      rep:(best2?'Ton meilleur compte en swing : <b>'+a2E(best2.lib)+'</b> (<b class="'+st2Sgn(best2.net)+'">'+st2M(best2.net,true)+'</b>).':'Aucune position sur un compte Minotor '+B.sur+'.')
+        +' '+a2Plur(C.filter(function(o){return !o.hors}).length,'compte')+', '+a2Plur(Object.keys(nF).length,'prop firm')+(D.nH?', '+a2Plur(D.nH,'position')+' hors compte':'')+'.',
+      court:best2?'meilleur : '+best2.lib:'aucun compte'};
+  }
+  return D._rv[id]=r;
+}
+function swsRubHTML(D,id){
+  if(id==='edge')return swsRubEdge(D);
+  if(id==='tenue')return swsRubTenue(D);
+  if(id==='exec')return swsRubExec(D);
+  if(id==='comptes')return swsRubComptes(D);
+  return swsRubGain(D);
+}
+function swsSecHTML(id,titre,p,droite,corps,cls,o){
+  o=o||{};
+  return '<section class="st2-pl st2-s st2-'+id+(cls?' '+cls:'')+' t-'+(o.ton||'nul')+swsPlCls(id)+'" id="sws-'+id+'" aria-labelledby="sws-'+id+'-t">'
+    +'<header class="st2-pl-h"><span class="st2-pl-i" aria-hidden="true">'+st2Ico(o.ico||'courbe')+'</span><div class="st2-pl-t">'+(o.sur?'<em class="st2-pl-sur st2-sr">'+o.sur+'</em>':'')+'<h2 id="sws-'+id+'-t">'+titre+'</h2>'
+    +(p?'<p class="st2-rep">'+st2Nw(p)+'</p>':'')+'</div>'+(droite?'<div class="st2-pl-d">'+droite+'</div>':'')+'</header>'+corps+'</section>';
+}
+function swsRub(D,id,droite,corps){
+  var R=swsRubDe(id), V=swsRubVerdict(D,id), i=SWS_RUBS.indexOf(R);
+  return swsSecHTML(id,R.q,V.rep,droite,corps+swsRubPied(id),'st2-rubq',{ico:R.ico,ton:V.ton,sur:'Rubrique '+(i+1)+' sur '+SWS_RUBS.length+' · '+R.tab});
+}
+function swsRubPied(id){
+  var i=-1;SWS_RUBS.forEach(function(r,k){if(r.id===id)i=k});
+  var pr=SWS_RUBS[i-1], nx=SWS_RUBS[i+1];
+  return '<nav class="st2-rub-pied" aria-label="Les autres rubriques">'
+    +(pr?'<button type="button" class="a2-btn st2-rp p" data-rub="'+pr.id+'"><span aria-hidden="true">‹</span><span>'+pr.q+'</span></button>':'<span></span>')
+    +(nx?'<button type="button" class="a2-btn st2-rp n" data-rub="'+nx.id+'"><span>'+nx.q+'</span><span aria-hidden="true">›</span></button>':'')+'</nav>';
+}
+// Un bloc : sa question, son échantillon, sa conclusion en peu de mots (ce qui l'explique : dans la bulle du titre, et lu
+// par un lecteur d'écran), le graphique, le détail qui se déplie.
+function swsBlocHTML(o){
+  var X=[].concat(o.lecX||[]).filter(Boolean), Sr=[].concat(o.lecSr||[]).filter(Boolean), sr=Sr.concat(X).join(' ');
+  var tt=X.length?' class="st2-tt-t"'+swsTip('<div class="a2-tt-h"><b>'+st2TitreTxt(o.titre)+'</b></div>'+X.map(function(x){return '<div>'+x+'</div>'}).join(''))+' tabindex="0"':'';
+  var lec=o.lec?st2Nw(o.lec)+(sr?'<span class="st2-sr"> '+st2Nw(sr)+'</span>':''):sr?st2Nw(sr):'';
+  return '<article class="st2-enc st2-bloc'+(o.cls?' '+o.cls:'')+'" id="'+o.id+'" aria-labelledby="'+o.id+'-t">'
+    +'<div class="st2-bl-h"><h3 id="'+o.id+'-t">'+(o.ico?swsIco(o.ico):'')+'<span'+tt+'>'+o.titre+'</span></h3>'+(o.ech||'')+(o.droite?'<div class="st2-bl-d">'+o.droite+'</div>':'')+'</div>'
+    +(lec?'<p class="st2-lec'+(o.lec?'':' st2-sr')+'">'+lec+'</p>':'')
+    +(o.corps||'')
+    +(o.det?swsDetHTML(o.id.replace(/^sws-b-/,''),o.detLab,o.det):'')
+    +'</article>';
+}
+function swsDetHTML(id,lab,html){
+  var o=!!SWS.det[id];lab=lab||'Voir le détail';
+  return '<div class="st2-det-w"><button type="button" class="a2-lien st2-det-b" data-det="'+id+'" data-lab="'+a2E(lab)+'" aria-expanded="'+o+'" aria-controls="sws-d-'+id+'"><span>'+(o?'Masquer le détail':lab)+'</span><i class="st2-det-ch" aria-hidden="true"></i></button>'
+    +'<div class="st2-det" id="sws-d-'+id+'"'+(o?'':' hidden')+'>'+html+'</div></div>';
+}
+function swsEch(n){return st2EchHTML(n,'position',SWS_SEUIL)}
+function swsVideRub(D,txt,sous){
+  return '<div class="a2-vide st2-vide-r">'+st2Ico('cal')+'<b>'+txt+'</b>'+(sous?'<span>'+sous+'</span>':'')
+    +'<div class="st2-vide-b"><button type="button" class="a2-btn" data-per="tout">Depuis le début</button>'+(D.k!=='tous'?'<button type="button" class="a2-btn" data-sws-act="tous">Tous tes comptes</button>':'')+'</div></div>';
+}
+// Deux colonnes côte à côte (long ou short, au plan ou à la main…) : la barre de leur répartition, puis chacune.
+function swsDuoHTML(a,b,aria,fmt){
+  var n=a.o.n+b.o.n, pc=n?a.o.n/n*100:0;
+  var col=function(x,cls){var o=x.o, big=fmt==='r'?'<b class="'+(o.n?swsRCls(o.Rm):'')+'">'+(o.n?swsR(o.Rm):'—')+'</b>':'<b class="'+st2Sgn(o.net)+'">'+(o.n?st2M(o.net,true):'—')+'</b>';
+    var sub=o.n?(fmt==='r'?'net '+st2M(o.net,true)+' · '+st2Pct(o.taux)+' gagnantes':st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position'):'aucune position';
+    return '<div class="st2-ls-c '+cls+'"'+swsTip(swsLotTip(x.lib,o))+' tabindex="0"><em><i></i>'+x.lib+' · '+o.n+'</em>'+big+'<span>'+sub+'</span></div>'};
+  return '<div class="st2-ls-b" role="img" aria-label="'+a2E(aria.replace('{p}',Math.round(pc)+' %'))+'"><i class="l" style="width:'+pc.toFixed(1)+'%"></i><i class="s" style="width:'+(100-pc).toFixed(1)+'%"></i></div>'
+    +'<div class="st2-ls">'+col(a,'l')+col(b,'s')+'</div>';
+}
+
+/* ─── 9.1 Résultat — « Est-ce que je gagne ? » ─── */
+function swsRubGain(D){
+  if(D.periodeVide)return swsRub(D,'gain','',swsVideRub(D,'Aucune position clôturée '+D.B.sur));
+  var S=D.S, L=D.L, best=S.meilleure, pire=S.pire;
+  var nets=L.map(function(x){return x.net}), med=st2Med(nets);
+  var ks=st2RubKs([
+    st2Cel('','cible','Positions gagnantes','<b>'+S.nG+'</b><small>sur '+S.n+'</small>','',st2Pct(S.taux)+(S.nP?' · '+a2Plur(S.nP,'perdante'):''),'',
+      '<div class="a2-tt-h"><b>Positions gagnantes</b></div><div>Une gagnante : un net positif, frais de la firme compris.</div>'),
+    st2Cel('','moy','Position moyenne','<b class="'+st2Sgn(S.esper)+'">'+st2M(S.esper,true)+'</b>','','médiane '+st2M(med,true),'',
+      '<div class="a2-tt-h"><b>Position moyenne</b></div><div>Le net divisé par le nombre de positions. La médiane ne se laisse pas tirer par une grosse position : la moitié font mieux, l’autre moitié moins bien.</div>'),
+    st2Cel('','force','Meilleure position','<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>','',a2E(best.nom)+' · '+st2JourA(best.iso),'',swsPosTip(best)),
+    st2Cel('','fuite','Pire position','<b class="'+st2Sgn(pire.net)+'">'+st2M(pire.net,true)+'</b>','',a2E(pire.nom)+' · '+st2JourA(pire.iso),'',swsPosTip(pire))]);
+  return swsRub(D,'gain','',ks+'<div class="st2-blocs">'+swsCourbeBloc(D)+'<div class="st2-duo">'+swsDistBloc(D)+swsReguBloc(D)+'</div></div>');
+}
+// La courbe : le cumul position après position, ou les barres par semaine, par mois.
+function swsCourbeBloc(D){
+  var L=D.L;
+  var rail='<div class="a2-rail st2-pas" role="radiogroup" aria-label="Pas de la courbe" data-carre data-st2-rail>'+[['pos','Par position'],['sem','Par semaine'],['mois','Par mois']].map(function(x){
+    var on=SWS.pas===x[0];return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')+' data-pas="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>';
+  if(L.length<2)return swsBlocHTML({id:'sws-b-courbe',ico:'courbe',titre:'Ta courbe',droite:rail,cls:'st2-b-courbe',
+    corps:'<div class="a2-vide st2-vide-c">'+st2Ico('courbe')+'<b>Il faut deux positions clôturées pour tracer une courbe</b><span>Chaque clôture ajoute un point au cumul.</span></div>'});
+  var R=D.S.rec, fin=R.fin, p, px='';
+  if(R.sommet>0&&fin<R.sommet-0.005)p='Ton sommet : <b class="st2-up">'+st2M(R.sommet,true)+'</b> ; tu finis '+(D.B.code==='tout'?'aujourd’hui':'la période')+' à '+st2M(fin,true)+', soit '+st2M(R.sommet-fin)+' dessous.';
+  else if(R.sommet>0)p='<b>Tu es à ton sommet</b> : <b class="st2-up">'+st2M(fin,true)+'</b>.';
+  else p='Le cumul n’a pas encore dépassé zéro '+D.B.sur+'.';
+  if(SWS.pas!=='pos'){px=SWS.pas==='sem'?'Chaque barre est une semaine (du lundi au dimanche), selon la date de clôture.':'Chaque barre est un mois, selon la date de clôture.';p=''}
+  var corps=SWS.pas==='pos'?swsCumulHTML(D):swsBarresHTML(D,SWS.pas);
+  return swsBlocHTML({id:'sws-b-courbe',ico:'courbe',titre:'Ta courbe',droite:rail,lec:p,lecX:px,corps:corps,cls:'st2-b-courbe'});
+}
+function swsCumulHTML(D){
+  var L=D.L, n=L.length, W=1000, H=300, mob=swsMobile();
+  var P=[{i:0,v:0}], c=0;L.forEach(function(x,i){c+=x.net;P.push({i:i+1,v:c,x:x})});
+  var vals=P.map(function(q){return q.v}), mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), pad=(mx-mn||1)*.1;mn-=pad;mx+=pad;
+  var X=function(i){return i/n*W}, Y=function(v){return H-(v-mn)/(mx-mn)*H}, y0=Y(0);
+  var line=P.map(function(q,k){return (k?'L':'M')+X(q.i).toFixed(1)+' '+Y(q.v).toFixed(1)}).join(' ');
+  var dec=jdDecoupeSigne(P.map(function(q){return [X(q.i),q.v]}),y0,-20,H+20,5);
+  var U='swsk'+(window.SWS_UID=(window.SWS_UID||0)+1);
+  var R=D.S.rec, pr=R.pire, creux='', lab='';
+  if(pr){var xa=X(pr.deI+1), xb=X(pr.basI+1), ya=Y(pr.pic), yb=Y(pr.pic-pr.mt);
+    if(xb-xa>1&&yb-ya>1)creux='<path class="st2-co-rec-h" d="M'+xa.toFixed(1)+' '+ya.toFixed(1)+' H'+xb.toFixed(1)+'" vector-effect="non-scaling-stroke"/><path class="st2-co-rec" d="M'+xb.toFixed(1)+' '+ya.toFixed(1)+' V'+yb.toFixed(1)+'" vector-effect="non-scaling-stroke"/>';
+    var xl=X(pr.basI+1);lab+='<span class="st2-co-acc'+(xl>W*.88?' fin':xl<W*.08?' deb':'')+'" style="left:'+(xl/W*100).toFixed(2)+'%;top:'+(((ya+yb)/2)/H*100).toFixed(2)+'%">'+st2M(-pr.mt)+'</span>'}
+  var iS=-1,vS=0;P.forEach(function(q){if(q.v>vS+0.005){vS=q.v;iS=q.i}});
+  if(iS>0){var xs=X(iS);lab+='<span class="st2-co-som'+(xs>W*.85?' fin':xs<W*.15?' deb':'')+'" style="left:'+(xs/W*100).toFixed(2)+'%;top:'+(Y(vS)/H*100).toFixed(2)+'%">Sommet '+st2M(vS)+'</span>'}
+  var gr=st2GrilleHTML(st2Grad(mn,mx,mob?3:4),Y,H,W);
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true" data-carre>'
+    +'<defs><clipPath id="'+U+'h">'+dec.g+'</clipPath><clipPath id="'+U+'b">'+dec.p+'</clipPath></defs>'
+    +gr.gl+'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="st2-co-0" vector-effect="non-scaling-stroke"/>'+creux
+    +(dec.g?'<path d="'+line+'" class="st2-co-l hausse" clip-path="url(#'+U+'h)" vector-effect="non-scaling-stroke" pathLength="1"/>':'')
+    +(dec.p?'<path d="'+line+'" class="st2-co-l baisse" clip-path="url(#'+U+'b)" vector-effect="non-scaling-stroke" pathLength="1"/>':'')+'</svg>';
+  window._swsVis={pts:P.slice(1).map(function(q){return {x:q.i/n,y:Y(q.v)/H,p:q.x,cum:q.v,n:q.i}})};
+  var N=Math.min(mob?3:5,n), ax='';
+  for(var i=0;i<N;i++){var k=Math.round((n-1)*i/Math.max(1,N-1));ax+='<span>'+st2JourCourt(L[k].iso)+'</span>'}
+  var leg='<div class="st2-co-leg" aria-hidden="true"><span class="l '+st2Sens(D.S.net)+'"><i></i>Cumul de tes nets, position après position</span>'+(pr?'<span class="r"><i></i>Plus gros recul</span>':'')+'</div>';
+  var aria='Cumul de '+a2Plur(n,'position')+', net '+st2M(D.S.net,true)+(vS>0?', sommet '+st2M(vS,true):'');
+  return '<div class="st2-co-gr" data-carre tabindex="0" role="img" aria-label="'+a2E(aria)+'">'+gr.gy
+    +'<div class="st2-co-z">'+svg+'<div class="st2-co-lab">'+lab+'</div><div class="st2-vis" aria-hidden="true"><i class="l"></i><i class="p"></i></div></div></div>'
+    +'<div class="st2-ax">'+ax+'</div>'+leg;
+}
+function swsBarresHTML(D,pas){
+  var L=D.L, pan={}, ordre=[];
+  L.forEach(function(x){var k=pas==='sem'?swLundi(x.iso):x.iso.slice(0,7);if(!pan[k]){pan[k]={k:k,v:0,n:0,L:[]};ordre.push(k)}pan[k].v+=x.net;pan[k].n++;pan[k].L.push(x)});
+  var B=ordre.sort().map(function(k){return pan[k]}), W=1000, H=300, mob=swsMobile();
+  var hi=Math.max.apply(null,B.map(function(x){return Math.max(0,x.v)}).concat([0])), lo=Math.min.apply(null,B.map(function(x){return Math.min(0,x.v)}).concat([0]));
+  if(hi-lo===0)hi=1;
+  var pad=(hi-lo)*.08, mx=hi+(hi>0?pad:0), mn=lo-(lo<0?pad:0);
+  var Y=function(v){return H-(v-mn)/(mx-mn)*H}, y0=Y(0), n=B.length, bw=W/n, w=Math.max(1.5,Math.min(bw*.62,56));
+  var lib=function(x){return pas==='sem'?'Semaine du '+st2JourCourt(x.k):st2Cap(A2_MOIS_L[+x.k.slice(5,7)-1])+' '+x.k.slice(0,4)};
+  var bars=B.map(function(x,i){
+    var hh=Math.max(2,Math.abs(Y(x.v)-y0)), y=x.v>=0?y0-hh:y0, cx=i*bw+(bw-w)/2, o=swsLot(x.L);
+    var tip=swsTip('<div class="a2-tt-h"><b class="'+st2Sgn(x.v)+'">'+st2M(x.v,true)+'</b></div><div>'+lib(x)+'</div><em>'+a2Plur(x.n,'position')+' · '+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</em>');
+    return '<rect class="'+(x.v>0.005?'p':x.v<-0.005?'n':'z')+'" x="'+cx.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+w.toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="2.5" style="--d:'+Math.min(600,i*12)+'ms"'+tip+' tabindex="0" aria-label="'+a2E(lib(x)+', '+st2M(x.v,true))+'" vector-effect="non-scaling-stroke"/>';
+  }).join('');
+  var ax='', N=Math.min(mob?3:6,n);
+  for(var i=0;i<N;i++){var x=B[Math.round((n-1)*i/Math.max(1,N-1))];ax+='<span>'+(pas==='mois'?A2_MOIS[+x.k.slice(5,7)-1]+' '+x.k.slice(2,4):st2JourCourt(x.k))+'</span>'}
+  var gr=st2GrilleHTML(st2Grad(mn,mx,mob?3:4),Y,H,W);
+  return '<div class="st2-co-gr st2-co-bars" data-carre role="img" aria-label="'+a2E('Net par '+(pas==='sem'?'semaine':'mois'))+'">'+gr.gy+'<div class="st2-co-z"><svg class="st2-bars" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" data-carre>'
+    +gr.gl+'<line x1="0" x2="'+W+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" class="st2-co-0" vector-effect="non-scaling-stroke"/>'+bars+'</svg></div></div>'
+    +'<div class="st2-ax">'+ax+'</div>';
+}
+// Le viseur de la courbe : la position la plus proche, son cumul.
+function swsViseurs(h){
+  var g=h.querySelector('#sws-b-courbe .st2-co-gr:not(.st2-co-bars)');if(!g||!window._swsVis||g._swsv)return;
+  var V=window._swsVis, P=V.pts;if(!P.length)return;
+  g._swsv=1;
+  var vis=g.querySelector('.st2-vis'), l=vis.querySelector('.l'), pt=vis.querySelector('.p'), cur=-1;
+  var tip=function(){return document.getElementById('sws-tt')};
+  var zone=g.querySelector('.st2-co-z')||g;
+  var montre=function(i,cx,cy){
+    if(i<0||i>=P.length)return;cur=i;var q=P[i], r=zone.getBoundingClientRect();
+    vis.classList.add('on');l.style.left=(q.x*100)+'%';pt.style.left=(q.x*100)+'%';pt.style.top=(q.y*100)+'%';pt.className='p '+st2Sens(q.cum);
+    var t=tip();if(!t)return;
+    t.innerHTML='<div class="a2-tt-h"><b>'+a2E(swsPosLib(q.p))+'</b></div><div>Position '+q.n+' · '+st2Jour(q.p.iso)+'</div><div>Cumul <b class="'+st2Sgn(q.cum)+'">'+st2M(q.cum,true)+'</b></div>'
+      +'<div>Cette position '+st2M(q.p.net,true)+(swNum(q.p.R)?' · '+swsR(q.p.R):'')+'</div>';
+    t.classList.add('on');
+    var tr=t.getBoundingClientRect(), x=(cx!=null?cx:r.left+q.x*r.width)+14, y=(cy!=null?cy:r.top+q.y*r.height)-tr.height-12;
+    if(x+tr.width>innerWidth-8)x=x-tr.width-28;if(y<8)y=(cy!=null?cy:r.top+q.y*r.height)+18;
+    t.style.transform='translate('+Math.max(8,x)+'px,'+y+'px)';
+  };
+  var proche=function(cx){var r=zone.getBoundingClientRect(), f=(cx-r.left)/r.width, b=0, bd=9;P.forEach(function(q,i){var d=Math.abs(q.x-f);if(d<bd){bd=d;b=i}});return b};
+  var cache=function(){vis.classList.remove('on');var t=tip();if(t)t.classList.remove('on');cur=-1};
+  g.addEventListener('pointermove',function(e){montre(proche(e.clientX),e.clientX,e.clientY)});
+  g.addEventListener('pointerdown',function(e){montre(proche(e.clientX),e.clientX,e.clientY)});
+  g.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')cache()});
+  g.addEventListener('blur',cache);
+  g.addEventListener('keydown',function(e){if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;e.preventDefault();var i=cur<0?P.length-1:cur+(e.key==='ArrowRight'?1:-1);montre(Math.max(0,Math.min(P.length-1,i)))});
+  g.addEventListener('focus',function(){montre(cur<0?P.length-1:cur)});
+}
+// La distribution des R : combien de positions dans chaque tranche, de « −1 R ou pire » à « 3 R et plus ».
+function swsDist(L){
+  var R=L.filter(function(x){return swNum(x.R)});
+  return SWS_BINS.map(function(b){var l=R.filter(function(x){return b.ok(x.R)}), o=swsLot(l);o.lib=b.lib;o.t=b.t;o.tip=b.tip;o.L=l;return o});
+}
+function swsDistBloc(D){
+  var L=D.L, R=L.filter(function(x){return swNum(x.R)}), n=R.length, sans=L.length-n;
+  if(!n)return swsBlocHTML({id:'sws-b-dist',ico:'dist',titre:'La distribution des R',lec:'Aucune position avec un stop au départ : pas de R à ranger.'});
+  var Bn=swsDist(L), mx=Math.max.apply(null,Bn.map(function(o){return o.n}).concat([1]));
+  var med=st2Med(R.map(function(x){return x.R})), grands=R.filter(function(x){return x.R>=2-1e-9}).length, stop=Bn[0].n;
+  var lec='La moitié de tes positions font plus de <b class="'+swsRCls(med)+'">'+swsR(med)+'</b>'+(grands?' ; <b>'+grands+'</b> '+(grands>1?'font':'fait')+' 2 R ou plus':'')
+    +(stop?' ; '+stop+' '+(stop>1?'ont':'a')+' touché −1 R ou pire':'')+'.';
+  var cols=Bn.map(function(o,i){
+    var h=o.n?Math.max(6,o.n/mx*82):0;
+    var tip=swsTip('<div class="a2-tt-h"><b>'+o.lib+' · '+a2Plur(o.n,'position')+'</b></div><div>'+st2Cap(o.tip)+'.</div>'+(o.n?'<div>Net <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b> · '+a2E(o.L.slice(0,6).map(function(x){return x.nom}).join(', '))+(o.n>6?'…':'')+'</div>':''));
+    return '<div class="sws-hi-c t-'+o.t+(o.n?'':' vide')+'"'+tip+' tabindex="0" aria-label="'+a2E(o.lib+' : '+a2Plur(o.n,'position'))+'" style="--d:'+(i*60)+'ms">'
+      +'<span class="sws-hi-z"><b>'+o.n+'</b>'+(o.n?'<i style="height:'+h.toFixed(1)+'%"></i>':'')+'</span><span class="sws-hi-l">'+o.lib+'</span></div>';
+  }).join('');
+  var corps='<div class="sws-hist" role="group" aria-label="'+a2E('La distribution des R de '+a2Plur(n,'position'))+'" data-carre>'+cols+'</div>'
+    +(sans?'<p class="st2-mini-p sws-note">'+a2Plur(sans,'position')+' sans stop au départ n’'+(sans>1?'ont':'a')+' pas de R : hors de la distribution.</p>':'');
+  return swsBlocHTML({id:'sws-b-dist',ico:'dist',titre:'La distribution des R',ech:swsEch(n),lec:lec,
+    lecX:'Le R d’une position : son résultat divisé par ce qu’elle risquait au départ (de l’entrée au stop de départ). −1 R, c’est le stop de départ touché.',corps:corps});
+}
+// La régularité, semaine par semaine (mois par mois au-delà de 30 semaines) : le net de chaque semaine de clôture.
+function swsReguBloc(D){
+  var L=D.L, B=D.B, auj=D.auj;
+  if(L.length<2)return swsBlocHTML({id:'sws-b-regu',ico:'regu',titre:'Ta régularité, semaine par semaine',lec:'Il faut au moins deux positions clôturées pour lire ta régularité.'});
+  var de=swLundi(B.de&&B.de>L[0].iso?B.de:L[0].iso), fin=swLundi(B.a&&B.a<auj?B.a:(L[L.length-1].iso>auj?L[L.length-1].iso:auj));
+  var nw=Math.round(swEcart(de,fin)/7)+1, mois=nw>30, par={}, cles=[];
+  if(mois){var k=de.slice(0,7);while(k<=fin.slice(0,7)&&cles.length<60){cles.push(k);var y=+k.slice(0,4),m=+k.slice(5,7);k=m===12?(y+1)+'-01':y+'-'+String(m+1).padStart(2,'0')}}
+  else{var w=de;while(w<=fin&&cles.length<40){cles.push(w);w=swPlus(w,7)}}
+  L.forEach(function(x){var k=mois?x.iso.slice(0,7):swLundi(x.iso);(par[k]=par[k]||[]).push(x)});
+  var lot=cles.map(function(k){var o=swsLot(par[k]||[]);o.k=k;return o});
+  var act=lot.filter(function(o){return o.n}), vertes=act.filter(function(o){return o.net>0}).length, best=null, pire=null;
+  act.forEach(function(o){if(!best||o.net>best.net)best=o;if(!pire||o.net<pire.net)pire=o});
+  if(pire&&pire.net>=0)pire=null;if(best&&!(best.net>0))best=null;
+  var libC=function(o){return mois?st2Cap(A2_MOIS_L[+o.k.slice(5,7)-1])+' '+o.k.slice(0,4):'Semaine du '+st2JourCourt(o.k)};
+  var court=function(o){return mois?A2_MOIS[+o.k.slice(5,7)-1].replace('.',''):'S'+swSemaine(o.k).n};
+  var cols=lot.map(function(o){
+    if(!o.n)return {n:0,tip:'<div class="a2-tt-h"><b>'+libC(o)+'</b></div><div>Aucune clôture.</div>',aria:libC(o)+', aucune clôture'};
+    return {v:o.net,n:o.n,cls:o===best?'top':o===pire?'pire':'',aria:libC(o)+', '+st2M(o.net,true),
+      tip:'<div class="a2-tt-h"><b>'+libC(o)+'</b> <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b></div><div>'+a2Plur(o.n,'position')+' · '+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</div>'};
+  });
+  // Beaucoup de colonnes : une étiquette sur deux (ou trois…) ; au-delà de 7 (5 au téléphone), les montants passent dans
+  // les bulles des colonnes (ils se chevaucheraient).
+  var mob=swsMobile(), nC=lot.length, plafond=mob?6:13, pasL=Math.max(1,Math.ceil(nC/plafond)), avecV=nC<=(mob?5:7), serre=nC>7;
+  var labs=lot.map(function(o,i){var vu=i%pasL===0;
+    return '<div class="st2-jw'+(vu&&o===best?' best':'')+(vu&&o===pire?' pire':'')+(o.n?'':' rien')+'"><span class="st2-jw-l"'+(vu?'':' aria-hidden="true"')+'>'+(vu?court(o):'&nbsp;')+'</span>'
+      +(avecV?'<b class="'+(o.n?st2Sgn(o.net):'')+'">'+(o.n?st2Ks(o.net):'—')+'</b>':'')+'</div>'}).join('');
+  var u=mois?'mois':'semaine', us=mois?'mois':'semaines';
+  var lec='<b>'+vertes+' '+(vertes>1?(mois?'mois verts':'semaines vertes'):(mois?'mois vert':'semaine verte'))+'</b> sur '+act.length+(best?' ; '+(mois?'ton meilleur : ':'ta meilleure : ')+libC(best).replace(/^Semaine/,'la semaine')+' (<b class="st2-up">'+st2M(best.net,true)+'</b>)':'')+'.';
+  return swsBlocHTML({id:'sws-b-regu',ico:'regu',titre:'Ta régularité, '+(mois?'mois par mois':'semaine par semaine'),ech:swsEch(L.length),lec:lec,
+    lecX:'Chaque colonne est '+(mois?'un mois':'une semaine, du lundi au dimanche')+', selon la date de clôture de tes positions'+(act.length<cols.length?' ; '+(cols.length-act.length)+' '+(cols.length-act.length>1?us:u)+' sans clôture':'')+'.',
+    corps:st2DivHTML(cols,{aria:'Net par '+u,cls:'sws-wk-gr',pas:40})+'<div class="st2-dg-x st2-jws'+(serre?' sws-serre':'')+'">'+labs+'</div>'});
+}
+
+/* ─── 9.2 Edge — « Où est mon edge ? » ─── */
+function swsRubEdge(D){
+  if(D.periodeVide)return swsRub(D,'edge','',swsVideRub(D,'Aucune position clôturée '+D.B.sur));
+  return swsRub(D,'edge','','<div class="st2-blocs">'+swsEquationBloc(D)+'<div class="st2-duo">'+swsLsBloc(D)+swsActifBloc(D)+'</div><div class="st2-duo">'+swsJourBloc(D)+swsSortieBloc(D)+'</div></div>');
+}
+// L'équation de ton edge, en R : gagnantes × gain moyen − perdantes × perte moyenne = espérance.
+function swsEquationBloc(D){
+  var S=D.S, c=D.c, c0=D.c0, tout=D.B.code==='tout', n=S.n;
+  if(!S.nR)return swsBlocHTML({id:'sws-b-equation',ico:'esper',titre:'L’équation de ton edge',lec:'Aucune position avec un stop au départ : ton edge en R ne se lit pas encore.'});
+  var dJ=function(cle,sens,pl,rd,fmt){if(tout&&!c)return '';var d=st2DeltaR(c?c[cle]:null,c0?c0[cle]:null,sens,pl,rd,D.court);return st2DeltaHTML(d,fmt)};
+  var fR=function(d){return (d>0?'+':'−')+swsRa(d)}, rd1=function(v){return Math.round(v*10)/10};
+  var terme=function(lab,val,cls,dl,tip){return '<div class="st2-eq-t"'+swsTip(tip)+' tabindex="0"><em>'+lab+'</em><b class="'+(cls||'')+'">'+val+'</b><span class="st2-dl">'+(dl?st2Nw(dl):'&nbsp;')+'</span></div>'};
+  var z=S.nR-S.nRG-S.nRP;
+  var eq='<div class="st2-eqn" role="group" aria-label="'+a2E('Espérance : '+st2Pct(S.pG)+' × '+swsRa(S.gR)+' − '+st2Pct(S.pP)+' × '+swsRa(S.pR)+' = '+swsR(S.esp)+' par position')+'">'
+    +terme('Au-dessus de 0 R',st2Pct(S.pG),'',dJ('pG',1,2,ST2_RD.pct,ST2_F.pct),'<div class="a2-tt-h"><b>Au-dessus de 0 R</b></div><div>'+S.nRG+' position'+(S.nRG>1?'s':'')+' sur '+S.nR+' finissent au-dessus de leur prix d’entrée.</div>')
+    +'<i class="st2-eq-o" aria-hidden="true">×</i>'
+    +terme('Gain moyen',S.gR!=null?swsRa(S.gR):'—','st2-up',dJ('gR',1,0.1,rd1,fR),'<div class="a2-tt-h"><b>Gain moyen</b></div><div>Ce que rapporte en moyenne une position gagnante, en multiples de son risque de départ.</div>')
+    +'<i class="st2-eq-o" aria-hidden="true">−</i>'
+    +terme('Sous 0 R',st2Pct(S.pP),'',dJ('pP',-1,2,ST2_RD.pct,ST2_F.pct),'<div class="a2-tt-h"><b>Sous 0 R</b></div><div>'+S.nRP+' position'+(S.nRP>1?'s':'')+' sur '+S.nR+(z?' ('+z+' à 0 R, d’aucun côté)':'')+'.</div>')
+    +'<i class="st2-eq-o" aria-hidden="true">×</i>'
+    +terme('Perte moyenne',S.pR!=null?swsRa(S.pR):'—','st2-dn',dJ('pR',-1,0.1,rd1,fR),'<div class="a2-tt-h"><b>Perte moyenne</b></div><div>Ce que coûte en moyenne une position perdante, en multiples de son risque de départ. Plus bas, c’est mieux : −1 R, c’est le stop de départ.</div>')
+    +'<i class="st2-eq-o eg" aria-hidden="true">=</i>'
+    +'<div class="st2-eq-t st2-eq-r"'+swsTip('<div class="a2-tt-h"><b>Espérance</b></div><div>La moyenne des R de tes positions : ce que vaut une position, en multiples de ce qu’elle risquait.</div>')+' tabindex="0"><em>Espérance</em><b class="'+swsRCls(S.esp)+'">'+swsR(S.esp)+'</b><span class="st2-dl">'+(dJ('esp',1,0.1,rd1,fR)||'&nbsp;')+'</span></div>'
+    +'</div>';
+  var lec, lecX=[];
+  if(S.eq==null)lec=S.pR==null?'Aucune position sous 0 R '+D.B.sur+' : tout ce qui est gagné reste.':'Aucune position au-dessus de 0 R '+D.B.sur+'.';
+  else{var mg=Math.round(S.taux)-Math.round(S.eq);
+    lec=mg>0?'<b class="st2-up">'+mg+' point'+(mg>1?'s':'')+' de marge</b> au-dessus de l’équilibre ('+st2Pct(S.eq)+').'
+      :mg===0?'<b class="st2-eq">Pile à l’équilibre</b> ('+st2Pct(S.eq)+').'
+      :'<b class="st2-dn">Il te manque '+(-mg)+' point'+(-mg>1?'s':'')+'</b> pour être à l’équilibre ('+st2Pct(S.eq)+').';
+    lecX.push('Avec un gain moyen de '+swsRa(S.gR)+' pour une perte moyenne de '+swsRa(S.pR)+', il te faut '+st2Pct(S.eq)+' de positions gagnantes pour être à l’équilibre ; tu es à '+st2Pct(S.taux)+'.')}
+  if(S.nR<n)lecX.push(a2Plur(n-S.nR,'position')+' sans stop au départ n’'+(n-S.nR>1?'ont':'a')+' pas de R : hors de l’équation.');
+  var ra=S.gR!=null&&S.pR?S.gR/S.pR:(S.gR!=null?Infinity:null), r=S.reussite, raEq=r>0&&r<1?(1-r)/r:null;
+  var g=[];
+  g.push(st2JaugeHTML({lib:'Positions gagnantes',ico:'cible',ton:S.eq!=null&&S.taux<S.eq?'dn':'up',f:(S.taux||0)/100,cran:S.eq!=null?S.eq/100:null,
+    bornes:['0 %','100 %'],lab:S.eq!=null?st2Pct(S.eq):'',val:st2Pct(S.taux),sub:S.eq!=null?'équilibre à '+st2Pct(S.eq):'pas d’équilibre à tenir',
+    tip:'<div class="a2-tt-h"><b>Positions gagnantes · '+st2Pct(S.taux)+'</b></div><div>'+(S.eq!=null?'L’équilibre (le cran orange) : 1 ÷ (1 + '+swsRa(S.gR)+' ÷ '+swsRa(S.pR)+') = '+st2Pct(S.eq)+'.':'Sans perte en R, pas d’équilibre à tenir.')+'</div>'}));
+  g.push(st2JaugeHTML({lib:'Gain / perte moyens en R',ico:'ratio',ton:ra!=null&&(ra===Infinity||(raEq!=null&&ra>=raEq))?'up':'dn',f:ra===Infinity?1:ra==null?0:Math.min(1,ra/3),cran:raEq!=null?Math.min(1,raEq/3):null,
+    bornes:['0','3 et plus'],lab:raEq!=null?st2Nb(raEq,2):'',val:st2Pf(ra),sub:raEq!=null?'il faut '+st2Nb(raEq,2)+' avec ta réussite':'gain moyen ÷ perte moyenne',
+    tip:'<div class="a2-tt-h"><b>Ratio · '+st2Pf(ra)+'</b></div><div>Une gagnante rapporte en moyenne '+swsRa(S.gR)+', une perdante coûte '+swsRa(S.pR)+'.'+(raEq!=null?' Avec ta réussite de '+st2Pct(S.taux)+', il faut un ratio de '+st2Nb(raEq,2)+' pour être à l’équilibre (le cran orange).':'')+'</div>'}));
+  var pf=S.pf;
+  g.push(st2JaugeHTML({lib:'Profit factor',ico:'balance',ton:pf==null?'dn':pf===Infinity||pf>=1.5?'up':pf>=1?'eq':'dn',f:pf===Infinity?1:pf==null?0:Math.min(1,pf/3),cran:1/3,
+    bornes:['0','3 et plus'],lab:'1',val:st2Pf(pf),sub:st2M(S.gains)+' gagnés · '+st2M(Math.abs(S.pertes))+' perdus',
+    tip:'<div class="a2-tt-h"><b>Profit factor · '+st2Pf(pf)+'</b></div><div>Les gains divisés par les pertes, en dollars. Sous 1, tu perds ; au-delà de 1,5, c’est solide.</div>'}));
+  g=g.map(function(x,i){return x.replace('style="--i:0"','style="--i:'+i+'"')});
+  return swsBlocHTML({id:'sws-b-equation',ico:'esper',titre:'L’équation de ton edge <small>en R</small>',ech:swsEch(n),lec:lec,lecX:lecX,corps:eq+'<div class="st2-jas">'+g.join('')+'</div>'});
+}
+function swsLsBloc(D){
+  var L=D.L, Lo=L.filter(function(x){return x.sens!=='short'}), Sh=L.filter(function(x){return x.sens==='short'}), oL=swsLot(Lo), oS=swsLot(Sh);
+  var mLS=function(v){return '<b class="'+st2Sgn(v)+'">'+st2M(v,true)+'</b>'}, lecSr='', lec;
+  if((oL.n<SWS_LIGNE||oS.n<SWS_LIGNE)&&oL.n&&oS.n)lec='Trop peu de '+(oL.n<oS.n?'longs':'shorts')+' pour comparer ('+Math.min(oL.n,oS.n)+') : tu swingues surtout '+(oL.n>=oS.n?'à l’achat':'à la vente')+'.';
+  else if(!oS.n)lec='Que des positions à l’achat '+D.B.sur+'.';
+  else if(!oL.n)lec='Que des positions à la vente '+D.B.sur+'.';
+  else if(oL.net>0&&oS.net<=0){lec='Tu gagnes <b>à l’achat</b>.';lecSr=mLS(oL.net)+' à l’achat, contre '+mLS(oS.net)+' à la vente.'}
+  else if(oS.net>0&&oL.net<=0){lec='Tu gagnes <b>à la vente</b>.';lecSr=mLS(oS.net)+' à la vente, contre '+mLS(oL.net)+' à l’achat.'}
+  else{lec=oL.net>0?'<b>Tu gagnes des deux côtés</b>.':'<b>Tu perds des deux côtés</b>.';lecSr=mLS(oL.net)+' à l’achat, '+mLS(oS.net)+' à la vente.'}
+  return swsBlocHTML({id:'sws-b-ls',ico:'ls',titre:'Long ou short',ech:swsEch(L.length),lec:lec,lecSr:lecSr,
+    corps:swsDuoHTML({lib:'Longs',o:oL},{lib:'Shorts',o:oS},'{p} de positions à l’achat')});
+}
+function swsActifBloc(D){
+  var par={};D.L.forEach(function(x){(par[x.nom]=par[x.nom]||[]).push(x)});
+  var ks=Object.keys(par).sort(function(a,b){return par[b].length-par[a].length||String(a).localeCompare(b)});
+  var Lr=ks.map(function(k){var o=swsLot(par[k]);o.k=k;o.fut=par[k][0].fut;return o}), best=null;
+  Lr.forEach(function(o){if(o.n>=SWS_LIGNE&&(!best||o.net>best.net))best=o});
+  var lec=ks.length<2?'Un seul actif '+D.B.sur+' : <span class="st2-rac" data-casse="non">'+a2E(ks[0]||'—')+'</span>.'
+    :best&&best.net>0?'Ton meilleur terrain : <b>'+(best.fut?'le ':'')+a2E(best.k)+'</b> (<b class="st2-up">'+st2M(best.net,true)+'</b>).':'Aucun actif n’est dans le vert '+D.B.sur+' (sur 3 positions au moins).';
+  return swsBlocHTML({id:'sws-b-actif',ico:'actif',titre:'Par actif <small>net total</small>',lec:lec,
+    corps:st2DvHTML(Lr.map(function(o){return {lib:'<span class="st2-rac" data-casse="non">'+a2E(o.k)+'</span>',em:a2Plur(o.n,'position')+' · '+swsR(o.Rm),v:o.net,peu:o.n<SWS_LIGNE,tip:swsLotTip(a2E(o.k),o)}}))});
+}
+function swsJourBloc(D){
+  var J={};D.L.forEach(function(x){var w=swsJourE(x);if(w!=null)(J[w]=J[w]||[]).push(x)});
+  var col=[1,2,3,4,5].map(function(w){var o=swsLot(J[w]||[]);o.w=w;return o}), best=null, pire=null, mob=swsMobile();
+  col.forEach(function(o){if(o.n&&o.net>0&&(!best||o.net>best.net))best=o;if(o.n&&o.net<0&&(!pire||o.net<pire.net))pire=o});
+  var cols=col.map(function(o){
+    var jl=SWS_JOURS[o.w];
+    return {v:o.net,n:o.n,cls:o===best?'top':o===pire?'pire':'',aria:st2Cap(jl)+', '+(o.n?st2M(o.net,true):'aucune entrée'),
+      tip:'<div class="a2-tt-h"><b>Entrées du '+jl+'</b>'+(o.n?' <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b>':'')+'</div>'+(o.n?'<div>'+a2Plur(o.n,'position')+' · '+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</div>':'<div>Aucune position ouverte ce jour-là.</div>')+(o.w===1?'<em>Les entrées du dimanche soir se rangent avec le lundi.</em>':'')};
+  });
+  var labs=col.map(function(o){return '<div class="st2-jw'+(o===best?' best':'')+(o===pire?' pire':'')+(o.n?'':' rien')+'"><span class="st2-jw-l">'+st2Cap(SWS_JOURS[o.w].slice(0,3))+'</span><b class="'+(o.n?st2Sgn(o.net):'')+'">'+(o.n?(mob?st2Ks(o.net):st2M(o.net,true)):'—')+'</b>'
+    +'<em class="st2-sr">'+(o.n?a2Plur(o.n,'position')+', '+swsR(o.Rm):'aucune entrée')+'</em></div>'}).join('');
+  var lec=best?'Ton meilleur jour d’entrée : <b>le '+SWS_JOURS[best.w]+'</b> (<b class="st2-up">'+st2M(best.net,true)+'</b>).':'Aucun jour d’entrée n’est dans le vert.';
+  if(pire)lec+=' Le '+SWS_JOURS[pire.w]+' te coûte <b class="st2-dn">'+st2M(-pire.net)+'</b>.';
+  return swsBlocHTML({id:'sws-b-jour',ico:'jour',titre:'Par jour d’entrée',ech:swsEch(D.L.length),lec:lec,lecX:'Le jour où la position a été ouverte (heure de Paris), son net à la clôture.',
+    corps:st2DivHTML(cols,{aria:'Net par jour d’entrée',cls:'st2-jw-gr',pas:60})+'<div class="st2-dg-x st2-jws">'+labs+'</div>'});
+}
+function swsSortieBloc(D){
+  var par={};D.L.forEach(function(x){var m=SWS_MOTIF[x.motif]?x.motif:'';(par[m]=par[m]||[]).push(x)});
+  var ord=['cible','stop','invalid','main',''].filter(function(m){return par[m]});
+  var Lr=ord.map(function(m){var o=swsLot(par[m]);o.m=m;o.lib=m?SWS_MOTIF[m]:'Sans motif';return o}), best=null;
+  Lr.forEach(function(o){if(o.n>=SWS_LIGNE&&o.Rm!=null&&(!best||o.Rm>best.Rm))best=o});
+  var c=Lr.filter(function(o){return o.m==='cible'})[0], s=Lr.filter(function(o){return o.m==='stop'})[0];
+  var lec=c&&s?'À la cible, <b class="'+swsRCls(c.Rm)+'">'+swsR(c.Rm)+'</b> par position ; au stop, <b class="'+swsRCls(s.Rm)+'">'+swsR(s.Rm)+'</b>.'
+    :best?'Ta meilleure sortie : <b>'+best.lib.toLowerCase()+'</b> (<b class="'+swsRCls(best.Rm)+'">'+swsR(best.Rm)+'</b> par position).':'Tes sorties, de la cible au stop.';
+  return swsBlocHTML({id:'sws-b-sortie',ico:'sortie',titre:'Par sortie <small>R moyen par position</small>',lec:lec,
+    lecX:'Le motif choisi à la clôture : la cible atteinte, le stop touché, la thèse invalidée, ou une sortie à la main.',
+    corps:st2DvHTML(Lr.map(function(o){return {lib:o.lib,em:a2Plur(o.n,'position')+' · '+st2M(o.net,true),v:o.Rm||0,val:swsR(o.Rm),peu:o.n<SWS_LIGNE||o.Rm==null,tip:swsLotTip(o.lib,o)}}))});
+}
+
+/* ─── 9.3 Tenue — « Combien de temps je garde ? » ─── */
+function swsTenues(D){
+  return SWS_TENUES.map(function(t){var l=D.L.filter(function(x){return swNum(x.nuits)&&x.nuits>=t[0]&&x.nuits<=t[1]}), o=swsLot(l);o.lib=t[2];o.de=t[0];return o}).filter(function(o){return o.n});
+}
+function swsRubTenue(D){
+  if(D.periodeVide)return swsRub(D,'tenue','',swsVideRub(D,'Aucune position clôturée '+D.B.sur));
+  return swsRub(D,'tenue','','<div class="st2-blocs">'+swsTenueBloc(D)+'<div class="st2-duo">'+swsWeBloc(D)+swsDureeBloc(D)+'</div></div>');
+}
+function swsTenueBloc(D){
+  var T=swsTenues(D), ok=T.filter(function(o){return o.n>=SWS_LIGNE&&o.Rm!=null}), best=null, pire=null, lec;
+  ok.forEach(function(o){if(!best||o.Rm>best.Rm)best=o;if(!pire||o.Rm<pire.Rm)pire=o});
+  if(ok.length<2)lec='Trop peu de positions par tenue pour comparer (il en faut '+SWS_LIGNE+' par tenue).';
+  else lec='Tes meilleures positions : <b>'+best.lib.toLowerCase()+'</b> (<b class="'+swsRCls(best.Rm)+'">'+swsR(best.Rm)+'</b> par position)'+(pire&&pire!==best?' ; '+pire.lib.toLowerCase()+' : <b class="'+swsRCls(pire.Rm)+'">'+swsR(pire.Rm)+'</b>':'')+'.';
+  return swsBlocHTML({id:'sws-b-tenue',ico:'sablier',titre:'Le résultat selon la tenue <small>R moyen par position</small>',ech:swsEch(D.L.length),lec:lec,
+    lecX:'La tenue : les nuits entre l’entrée et la sortie (une position ouverte et fermée le même jour : le jour même).',
+    corps:st2DvHTML(T.map(function(o){return {lib:o.lib,em:a2Plur(o.n,'position')+' · '+st2M(o.net,true),v:o.Rm||0,val:swsR(o.Rm),peu:o.n<SWS_LIGNE||o.Rm==null,tip:swsLotTip(o.lib,o)}})),cls:'large'});
+}
+function swsWeBloc(D){
+  var Wk=D.L.filter(function(x){return x.we>0}), Nw=D.L.filter(function(x){return !(x.we>0)}), oW=swsLot(Wk), oN=swsLot(Nw), lec, lecSr='';
+  if(!Wk.length)lec='Aucune position gardée un week-end '+D.B.sur+'.';
+  else if(!Nw.length)lec='Toutes tes positions ont passé au moins un week-end.';
+  else if(oW.n<SWS_LIGNE||oN.n<SWS_LIGNE)lec='Trop peu de positions pour comparer ('+Math.min(oW.n,oN.n)+').';
+  else{lec=oW.Rm!=null&&oN.Rm!=null&&oW.Rm>oN.Rm+0.1?'Tes positions gardées un week-end <b>font mieux</b>.':oW.Rm!=null&&oN.Rm!=null&&oW.Rm<oN.Rm-0.1?'Tes positions gardées un week-end <b>font moins bien</b>.':'Le week-end ne change pas grand-chose à tes positions.';
+    lecSr=swsR(oW.Rm)+' par position gardée un week-end, contre '+swsR(oN.Rm)+' sans week-end.'}
+  var nwe=swsSomme(Wk,function(x){return x.we});
+  return swsBlocHTML({id:'sws-b-we',ico:'lune',titre:'Les week-ends',ech:swsEch(D.L.length),lec:lec,lecSr:lecSr,
+    lecX:Wk.length?a2Plur(nwe,'week-end')+' traversé'+(nwe>1?'s':'')+' par '+a2Plur(Wk.length,'position')+' : le marché ferme le vendredi soir et rouvre le dimanche soir (le gap).':'',
+    corps:swsDuoHTML({lib:'Gardées un week-end',o:oW},{lib:'Sans week-end',o:oN},'{p} de positions gardées un week-end','r')});
+}
+function swsDureeBloc(D){
+  var G=D.L.filter(function(x){return x.net>0&&swNum(x.nuits)}).map(function(x){return x.nuits}), P=D.L.filter(function(x){return x.net<0&&swNum(x.nuits)}).map(function(x){return x.nuits});
+  var mg=st2Med(G), mp=st2Med(P), lec, lecSr='';
+  if(G.length<SWS_LIGNE||P.length<SWS_LIGNE)lec='Trop peu de '+(G.length<P.length?'gagnantes':'perdantes')+' pour comparer ('+Math.min(G.length,P.length)+') : il en faut '+SWS_LIGNE+'.';
+  else{lecSr=swsNuits(mg)+' pour une gagnante, '+swsNuits(mp)+' pour une perdante (médianes).';
+    lec=mp-mg>=1&&mp>=1.5*Math.max(mg,1)?'Tu gardes tes perdantes <b class="st2-dn">plus longtemps</b> que tes gagnantes : tu laisses courir ce qui perd.'
+      :mg-mp>=1?'<b>Tu coupes vite ce qui perd</b>, et tu laisses courir ce qui gagne.':'Gagnantes et perdantes durent à peu près autant.'}
+  var mx=Math.max(mg||0,mp||0,1);
+  var hb='<div class="st2-hb" role="img" aria-label="'+a2E('Tenue médiane : '+swsNuits(mg)+' pour une gagnante, '+swsNuits(mp)+' pour une perdante')+'">'
+    +'<div class="st2-hb-l"><span>Gagnante</span><span class="st2-hb-p"><i class="g" style="width:'+((mg||0)/mx*100).toFixed(1)+'%"></i></span><b>'+(mg!=null?swsNuits(mg):'—')+'</b></div>'
+    +'<div class="st2-hb-l"><span>Perdante</span><span class="st2-hb-p"><i class="p" style="width:'+((mp||0)/mx*100).toFixed(1)+'%"></i></span><b>'+(mp!=null?swsNuits(mp):'—')+'</b></div></div>';
+  return swsBlocHTML({id:'sws-b-duree',ico:'horloge',titre:'Tes perdantes durent-elles plus longtemps ?',ech:swsEch(Math.min(G.length,P.length)),lec:lec,lecSr:lecSr,
+    lecX:'La tenue médiane : la moitié des positions durent moins, l’autre moitié plus.',corps:hb});
+}
+
+/* ─── 9.4 Exécution — « Est-ce que je tiens mon plan ? » ─── */
+function swsRubExec(D){
+  if(D.periodeVide)return swsRub(D,'exec','',swsVideRub(D,'Aucune position clôturée '+D.B.sur));
+  return swsRub(D,'exec','','<div class="st2-blocs"><div class="st2-duo">'+swsStopBloc(D)+swsBougeBloc(D)+'</div><div class="st2-duo">'+swsMainBloc(D)+swsTheseBloc(D)+'</div>'+swsCourirBloc(D)+'</div>');
+}
+function swsStopBloc(D){
+  var S=D.L.filter(function(x){return x.sansStop}), A=D.L.filter(function(x){return !x.sansStop}), oS=swsLot(S), oA=swsLot(A), lec, lecSr='';
+  if(!S.length)lec='<b>Toutes tes positions avaient un stop au départ</b> ('+A.length+' sur '+D.L.length+').';
+  else{lec='<b class="st2-dn">'+a2Plur(S.length,'position')+' sans stop</b> au départ.';lecSr='Leur net : '+st2M(oS.net,true)+', contre '+st2M(oA.net,true)+' avec un stop.'}
+  return swsBlocHTML({id:'sws-b-stop',ico:'bouclier',titre:'Ton stop au départ',lec:lec,lecSr:lecSr,
+    lecX:'Le stop de départ, celui posé à l’ouverture : il fixe le risque de la position, et son R.',
+    corps:swsDuoHTML({lib:'Avec un stop',o:oA},{lib:'Sans stop',o:oS},'{p} de positions ouvertes avec un stop')});
+}
+// Les stops déplacés : combien, dont au point mort, et leur résultat face aux stops jamais déplacés.
+function swsAuPointMort(x){var p=x.p, e=+p.entree;return (Array.isArray(p.stops)?p.stops:[]).some(function(s){return Math.abs(+s.v-e)<1e-9})||(x.bouge>0&&Math.abs(+p.stop-e)<1e-9)}
+function swsBougeBloc(D){
+  var M=D.L.filter(function(x){return x.bouge>0}), O=D.L.filter(function(x){return !x.bouge}), oM=swsLot(M), oO=swsLot(O), pm=M.filter(swsAuPointMort).length, lec, lecSr='';
+  if(!M.length)lec='<b>Tu n’as déplacé aucun stop</b> '+D.B.sur+'.';
+  else{lec=a2Plur(M.length,'position')+' au stop déplacé'+(pm?', dont <b>'+pm+' au point mort</b>':'')+'.';
+    lecSr='Stop déplacé : '+swsR(oM.Rm)+' par position ; stop jamais déplacé : '+swsR(oO.Rm)+'.'}
+  var det=M.length?'<div class="sws-lst">'+M.map(function(x){var p=x.p, s0=swNum(+p.stop0)?+p.stop0:null;
+    return '<div class="sws-li"'+swsTip(swsPosTip(x))+' tabindex="0"><span class="sws-li-t"><b>'+a2E(swsPosLib(x))+'</b><em>'+st2JourA(x.iso)+' · stop '+(s0!=null?swPx(s0,p.sym):'—')+' → '+swPx(+p.stop,p.sym)+(swsAuPointMort(x)?' (point mort)':'')+'</em></span>'
+      +'<b class="'+swsRCls(x.R)+'">'+swsR(x.R)+'</b><b class="'+st2Sgn(x.net)+'">'+st2M(x.net,true)+'</b></div>'}).join('')+'</div>':'';
+  return swsBlocHTML({id:'sws-b-bouge',ico:'bouge',titre:'Tes stops déplacés',lec:lec,lecSr:lecSr,
+    lecX:'Un stop déplacé : remonté au point mort, rapproché ou éloigné après l’entrée (l’historique de la position). Le R se lit toujours sur le stop de départ.',
+    corps:swsDuoHTML({lib:'Stop déplacé',o:oM},{lib:'Jamais déplacé',o:oO},'{p} de positions au stop déplacé','r'),det:det,detLab:'Les positions au stop déplacé'});
+}
+function swsMainBloc(D){
+  var P=D.L.filter(function(x){return x.motif==='cible'||x.motif==='stop'||x.motif==='invalid'}), M=D.L.filter(function(x){return x.motif==='main'}), oP=swsLot(P), oM=swsLot(M), lec, lecSr='';
+  if(!M.length)lec='<b>Aucune sortie à la main</b> '+D.B.sur+' : tes positions sortent à la cible, au stop ou sur leur invalidation.';
+  else if(!P.length)lec='Toutes tes sorties sont à la main '+D.B.sur+'.';
+  else{lec=oM.Rm!=null&&oP.Rm!=null&&oM.Rm<oP.Rm-0.1?'Tes sorties à la main <b>font moins bien</b> que ton plan.':oM.Rm!=null&&oP.Rm!=null&&oM.Rm>oP.Rm+0.1?'Tes sorties à la main <b>font mieux</b> que ton plan.':'À la main ou au plan : à peu près pareil.';
+    lecSr='À la main : '+swsR(oM.Rm)+' par position ; au plan : '+swsR(oP.Rm)+'.'}
+  return swsBlocHTML({id:'sws-b-main',ico:'main',titre:'À la main ou au plan',ech:swsEch(D.L.length),lec:lec,lecSr:lecSr,
+    lecX:'Au plan : une sortie à la cible, au stop ou sur l’invalidation de la thèse. À la main : tout le reste.',
+    corps:swsDuoHTML({lib:'Au plan',o:oP},{lib:'À la main',o:oM},'{p} de sorties au plan','r')});
+}
+function swsTheseBloc(D){
+  var G=[['les deux','Thèse et invalidation',function(x){return x.these&&x.invalid}],['these','La thèse seule',function(x){return x.these&&!x.invalid}],
+    ['inv','L’invalidation seule',function(x){return !x.these&&x.invalid}],['rien','Rien d’écrit',function(x){return !x.these&&!x.invalid}]];
+  var Lr=G.map(function(g){var o=swsLot(D.L.filter(g[2]));o.lib=g[1];o.k=g[0];return o}).filter(function(o){return o.n});
+  var b=Lr.filter(function(o){return o.k==='les deux'})[0], r=Lr.filter(function(o){return o.k!=='les deux'}), oR=swsLot(D.L.filter(function(x){return !(x.these&&x.invalid)}));
+  var lec=!b?'<b>Aucune position avec sa thèse et son invalidation écrites</b> '+D.B.sur+'.'
+    :!r.length?'<b>Toutes tes positions ont leur thèse et leur invalidation écrites</b>.'
+    :b.Rm!=null&&oR.Rm!=null&&b.Rm>oR.Rm+0.1?'Ton plan écrit <b>paie</b> : <b class="'+swsRCls(b.Rm)+'">'+swsR(b.Rm)+'</b> par position, contre '+swsR(oR.Rm)+' sans.'
+    :b.Rm!=null&&oR.Rm!=null&&b.Rm<oR.Rm-0.1?'Ton plan écrit ne fait pas mieux '+D.B.sur+' : '+swsR(b.Rm)+' par position, contre '+swsR(oR.Rm)+' sans.':'Écrit ou non, à peu près pareil.';
+  return swsBlocHTML({id:'sws-b-these',ico:'these',titre:'Ta thèse et ton invalidation <small>R moyen par position</small>',lec:lec,
+    lecX:'La thèse : pourquoi tu entres. L’invalidation : ce qui te ferait sortir. Toutes deux s’écrivent dans la feuille de la position.',
+    corps:st2DvHTML(Lr.map(function(o){return {lib:o.lib,em:a2Plur(o.n,'position')+' · '+st2M(o.net,true),v:o.Rm||0,val:swsR(o.Rm),peu:o.n<SWS_LIGNE||o.Rm==null,tip:swsLotTip(o.lib,o)}}))});
+}
+// Laisser courir : les gagnantes sorties à la main avant leur première cible, et ce qu'il restait jusqu'à elle.
+function swsCourirBloc(D){
+  var W=swsCourir(D), gag=D.L.filter(function(x){return x.net>0}).length, lec, lecSr='';
+  if(!W.L.length)lec=gag?'<b>Aucune gagnante coupée à la main avant sa cible</b> '+D.B.sur+'.':'Aucune position gagnante '+D.B.sur+'.';
+  else{lec='<b>'+a2Plur(W.L.length,'gagnante')+' sortie'+(W.L.length>1?'s':'')+' à la main</b> avant la première cible : il restait <b>'+swsRa(W.R)+'</b> jusqu’à elle (environ '+st2M(W.usd)+').'}
+  var corps=W.L.length?'<div class="sws-lst sws-lc">'+W.L.map(function(o){var x=o.x, p=x.p, f=Math.max(0,Math.min(1,o.Rc?x.R/o.Rc:0));
+    return '<div class="sws-li"'+swsTip(swsPosTip(x,'<div>Première cible '+swPx(o.c1,p.sym)+(o.Rc!=null?' ('+swsR(o.Rc)+')':'')+' · il restait '+swsRa(o.R)+', environ '+st2M(o.usd)+'</div>'))+' tabindex="0">'
+      +'<span class="sws-li-t"><b>'+a2E(swsPosLib(x))+'</b><em>'+st2JourA(x.iso)+' · sortie '+swsR(x.R)+(o.Rc!=null?' sur '+swsRa(o.Rc)+' visés':'')+'</em></span>'
+      +'<span class="sws-li-p" aria-hidden="true">'+(typeof apProg==='function'?apProg(f,{t:'pos',h:8}):'')+'</span>'
+      +'<b class="sws-li-v">'+swsRa(o.R)+'</b><em class="sws-li-e">'+st2M(o.usd)+' laissés</em></div>'}).join('')+'</div>':'';
+  return swsBlocHTML({id:'sws-b-courir',ico:'courir',titre:'Laisser courir',lec:lec,lecSr:lecSr,
+    lecX:'Une gagnante sortie à la main avant sa première cible : ce qu’il restait jusqu’à la cible, en R et en dollars, sur les comptes du filtre. Une sortie sur invalidation suit le plan : elle n’y est pas.',
+    corps:corps,cls:'large'});
+}
+
+/* ─── 9.5 Comptes — « Mes comptes et prop firms » ─── */
+function swsParCompte(D){
+  var A=D.d.accounts||{}, par={}, hors=null;
+  D.L.forEach(function(x){
+    if(x.hors){hors=hors||{hors:true,k:'hors',lib:'Hors compte Minotor',firme:'',L:[],net:0,frais:0,g:0,R:[]};hors.L.push(x);hors.net+=x.net;if(x.net>0)hors.g++;if(swNum(x.R))hors.R.push(x.R);return}
+    x.parC.forEach(function(c){var o=par[c.k]||(par[c.k]={k:c.k,lib:swsNom(D.d,c.k),firme:(A[c.k]&&A[c.k].propFirm)||'',ph:A[c.k]?swsPhase(A[c.k]):'challenge',L:[],net:0,frais:0,g:0,p:0,R:[]});
+      o.L.push(x);o.net+=c.net;o.frais+=c.frais;if(c.net>0)o.g++;else if(c.net<0)o.p++;if(swNum(x.R))o.R.push(x.R)});
+  });
+  var L=Object.keys(par).map(function(k){var o=par[k];o.n=o.L.length;o.Rm=o.R.length?swsMoy(o.R):null;o.taux=o.n?o.g/o.n*100:null;return o}).sort(function(a,b){return b.net-a.net});
+  if(hors){hors.n=hors.L.length;hors.p=hors.L.filter(function(x){return x.net<0}).length;hors.Rm=hors.R.length?swsMoy(hors.R):null;hors.taux=hors.n?hors.g/hors.n*100:null;L.push(hors)}
+  return L;
+}
+function swsRubComptes(D){
+  if(D.periodeVide)return swsRub(D,'comptes','',swsVideRub(D,'Aucune position clôturée '+D.B.sur));
+  var C=swsParCompte(D);
+  var blocs=swsComptesBloc(D,C)+(C.some(function(o){return !o.hors})?swsFirmesBloc(D,C):'');
+  return swsRub(D,'comptes','','<div class="st2-blocs">'+blocs+'</div>');
+}
+function swsLigneCompte(o,mx,firme){
+  var mob=swsMobile(), z=o.n-o.g-o.p, seg=[['pa',o.g],['c',o.p],['z',z]];
+  var bar='<span class="st2-pf-bar" aria-hidden="true">'+seg.filter(function(s){return s[1]>0}).map(function(s){return '<i class="'+s[0]+'" style="width:'+(s[1]/o.n*100).toFixed(1)+'%"></i>'}).join('')+'</span>';
+  var logo=o.hors?'<span class="sws-po-i st2-lg" aria-hidden="true">'+swsIco('hors')+'</span>':((o.firme&&typeof fLogo==='function'?fLogo(o.firme,'st2-lg'):'')||'<span class="jd-flogo st2-lg vide"></span>');
+  var sous=firme?a2Plur(o.nC||0,'compte')+' · '+a2Plur(o.n,'position'):(o.hors?a2Plur(o.n,'position')+' · sans frais de firme':(SWS_PH[o.ph]||'')+' · '+a2Plur(o.n,'position'));
+  var tip='<div class="a2-tt-h">'+(o.firme?a2Logo(o.firme):'')+'<b>'+a2E(o.lib)+'</b></div><div>'+a2Plur(o.n,'position')+' · '+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</div>'
+    +'<div>Net <b class="'+st2Sgn(o.net)+'">'+st2M(o.net,true)+'</b>'+(o.hors?'':' · frais payés '+st2M(o.frais))+'</div>'+(o.hors?'<em>Une position hors compte compte avec son brut.</em>':'<em>Le net de chaque position sur ce compte, frais de la firme compris.</em>');
+  return '<div class="st2-pf-r sws-cr"'+swsTip(tip)+' tabindex="0">'+logo
+    +'<span class="st2-pf-n"><b>'+a2E(o.lib)+'</b><em>'+sous+'</em></span>'
+    +'<span class="st2-pf-b">'+bar+'<em>'+st2Pct(o.taux)+' gagnantes · '+swsR(o.Rm)+' par position</em></span>'
+    +'<span class="st2-pf-t"><b class="'+st2Sgn(o.net)+'">'+(mob?st2Ks(o.net):st2M(o.net,true))+'</b><em>net</em></span>'
+    +'<span class="st2-pf-a"><b>'+(o.hors?'—':st2M(o.frais))+'</b><em>frais payés</em></span></div>';
+}
+function swsComptesBloc(D,C){
+  var A=C.filter(function(o){return !o.hors}), best=null;A.forEach(function(o){if(!best||o.net>best.net)best=o});
+  var fr=swsSomme(A,function(o){return o.frais});
+  var lec=best?'Ton meilleur compte : <b>'+a2E(best.lib)+'</b> (<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>).':'Aucune position sur un compte Minotor '+D.B.sur+' : seulement hors compte.';
+  return swsBlocHTML({id:'sws-b-comptes',ico:'compte',titre:'Par compte',lec:lec,lecSr:A.length?'Frais payés en tout : '+st2M(fr)+'.':'',
+    lecX:'Une position copiée sur plusieurs comptes compte sur chacun : son net dans le compte, frais de la firme compris (le barème du comparateur).',cls:'large',
+    corps:'<div class="st2-pfs"><div class="st2-pf-leg" aria-hidden="true"><span class="pa">gagnantes</span><span class="c">perdantes</span><span class="z">à zéro</span></div>'
+      +'<div class="st2-pf-l">'+C.map(function(o){return swsLigneCompte(o)}).join('')+'</div></div>'});
+}
+function swsFirmesBloc(D,C){
+  var F={};
+  C.forEach(function(o){if(o.hors)return;var g=o.firme?firmGroupOf(o.firme):'—';
+    var f=F[g]||(F[g]={k:g,lib:o.firme?a2FirmeTxt(o.firme):'Sans prop firm',firme:o.firme,nC:0,ids:{},net:0,frais:0,R:{},g:0,p:0});
+    f.nC++;f.net+=o.net;f.frais+=o.frais;o.L.forEach(function(x){if(!f.ids[x.id]){f.ids[x.id]=x}})});
+  var L=Object.keys(F).map(function(k){var f=F[k], ps=Object.keys(f.ids).map(function(i){return f.ids[i]});
+    f.n=ps.length;f.g=ps.filter(function(x){return x.net>0}).length;f.p=ps.filter(function(x){return x.net<0}).length;
+    var R=ps.map(function(x){return x.R}).filter(swNum);f.Rm=R.length?swsMoy(R):null;f.taux=f.n?f.g/f.n*100:null;return f}).sort(function(a,b){return b.net-a.net});
+  var best=L[0];
+  var lec=L.length<2?'Une seule prop firm '+D.B.sur+' : <b>'+a2E(best.lib)+'</b>.':'Ta meilleure firme : <b>'+a2E(best.lib)+'</b> (<b class="'+st2Sgn(best.net)+'">'+st2M(best.net,true)+'</b>).';
+  return swsBlocHTML({id:'sws-b-firmes',ico:'firme',titre:'Par prop firm',lec:lec,cls:'large',
+    lecX:'Une position se compte une fois par firme pour la réussite et le R ; son net additionne les comptes de la firme.',
+    corps:'<div class="st2-pfs"><div class="st2-pf-l">'+L.map(function(f){return swsLigneCompte(f,0,true)}).join('')+'</div></div>'});
+}
+
+/* ══════════ 10. La page vierge : aucune position clôturée ══════════ */
+function swsViergeHTML(D){
+  var et=[['plus','Ouvre une position','Son actif, son sens, son stop de départ et ses cibles, sur tes comptes.'],['bouclier','Clôture-la','À la cible, au stop, sur son invalidation ou à la main : son net entre dans le solde du compte.'],['courbe','Lis-toi ici','Ton résultat, ton edge en R, ta tenue, ton exécution et tes comptes, rubrique par rubrique.']];
+  var H=[18,-10,26,8,-16,30,12,-6,22,36,-12,16,28,-8,40,20], cum=0, pts=H.map(function(v,i){cum+=v;return [(i+.5)/H.length*600,cum]});
+  var mx=Math.max.apply(null,pts.map(function(p){return p[1]}).concat([0])), mn=Math.min.apply(null,pts.map(function(p){return p[1]}).concat([0]));
+  var Y=function(v){return 150-(v-mn)/((mx-mn)||1)*130};
+  var d='M0 '+Y(0).toFixed(1)+pts.map(function(p){return ' L'+p[0].toFixed(1)+' '+Y(p[1]).toFixed(1)}).join('');
+  var fant='<div class="st2-sc fant" aria-hidden="true"><svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><line class="z" x1="0" x2="600" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" vector-effect="non-scaling-stroke"/>'
+    +'<path class="gh" d="'+d+'" vector-effect="non-scaling-stroke"/></svg></div>'
+    +'<div class="st2-cb fant" aria-hidden="true">'+H.map(function(v,i){return '<i class="'+(v>0?'g':'p')+'" style="--h:'+(Math.abs(v)/40*100).toFixed(0)+'%;--q:'+i+'"></i>'}).join('')+'</div>';
+  return '<section class="st2-salle st2-vierge t-nul" id="sws-vierge" aria-labelledby="sws-vierge-t" data-carre>'
+    +'<span class="st2-s-mot" aria-hidden="true">Swing</span>'
+    +'<div class="st2-s-c"><div class="st2-s-g st2-vi-d">'
+      +'<div class="st2-s-lab"><h1 class="st2-t">Statistiques · Swing</h1></div>'
+      +'<h2 id="sws-vierge-t">Tes statistiques naîtront de tes positions</h2>'
+      +'<p>Ouvre une position avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue, ton exécution et tes comptes se liront ici.</p>'
+      +'<ol class="st2-vi-e">'+et.map(function(e,i){return '<li style="--q:'+i+'"><span class="st2-tv-i">'+(e[0]==='plus'?a2Ico('plus'):st2Ico(e[0]))+'</span><div><b>'+(i+1)+'. '+e[1]+'</b><span>'+e[2]+'</span></div></li>'}).join('')+'</ol>'
+      +'<div class="st2-vi-b"><button type="button" class="a2-btn st2-or" data-sws-act="ouvrir">'+a2Ico('plus')+'Ouvrir une position</button>'
+      +'<button type="button" class="a2-btn" data-sws-act="cockpit">'+swsIco('swing')+'Le cockpit swing</button></div></div>'
+    +'<div class="st2-s-d st2-vi-f">'+fant+'<p class="st2-vi-l">Ici, ta courbe et une barre par position clôturée.</p></div></div></section>';
+}
+
+/* ══════════ 11. Les branchements ══════════
+   renderStats (index.html) : en mode Swing, la page des positions ; sinon, #sws se cache et #st2 se redessine tel quel.
+   switchView : la liste des comptes se ferme quand on quitte la page.
+   La bascule Scalping · Swing posée sur la page (jdModeChoisir sans « aller ») écrit le mode : saveUserData redessine la
+   page ouverte (st2Planifier → renderStats), dans le nouveau mode. Rester sur la page quand on bascule depuis la barre
+   du haut demande mode.js (jdModePageSur / jdModePageRendre : renderStats()). */
+(function(){
+  if(typeof renderStats==='function'){
+    var rs=renderStats;
+    renderStats=function(){
+      if(swsActif()){try{swsRendre(typeof getUserData==='function'?getUserData():null)}catch(e){console.error('stats swing:',e)}return}
+      swsMontrer(false);swsPopFermer(true);
+      var t=document.getElementById('sws-tt');if(t)t.classList.remove('on');
+      return rs.apply(this,arguments);
+    };
+  }
+  if(typeof switchView==='function'){
+    var sv=switchView;
+    switchView=function(v){
+      if(v!=='stats'){swsPopFermer(true);var t=document.getElementById('sws-tt');if(t)t.classList.remove('on')}
+      return sv.apply(this,arguments);
+    };
+  }
+})();

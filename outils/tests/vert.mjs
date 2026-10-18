@@ -63,6 +63,11 @@ if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')
   ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
   ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
   ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
+// les statistiques en mode Swing (outils/swing/sw-stats.js) : la page, ses cinq rubriques, la liste des comptes
+const SWS_V=";document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(function(x){swsVoir(x)})";
+if(SWING)etats.push(['swing stats',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('stats');swsPer('tout')"+SWS_V],
+  ['swing stats edge',"swsOnglet('edge',{})"+SWS_V],['swing stats tenue',"swsOnglet('tenue',{})"+SWS_V],['swing stats exécution',"swsOnglet('exec',{})"+SWS_V],
+  ['swing stats comptes',"swsOnglet('comptes',{})"+SWS_V],['swing stats filtre',"swsPopOuvrir(document.getElementById('sws-cf'))"]);
 const tout={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
