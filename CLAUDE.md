@@ -417,7 +417,7 @@ scalping, tu ne changes absolument rien. Les sections communes (Empire, Discipli
 tu adaptes ce qui doit l'être pour le swing. » Puis, le 17 octobre 2026 : « chaque détail du dashboard swing doit être
 adapté au swing — la discipline, les comptes, les challenges… même les détails des comptes ; tout doit être changé de A à Z ».
 **Section par section, chacune montrée sur l'aperçu de la branche avant tout déploiement** (choix de l'utilisateur : « tu
-déploies pas à chaque fois, je veux voir l'aperçu »). Faits : les comptes (voir « Les comptes en mode Swing » plus bas) ;
+déploies pas à chaque fois, je veux voir l'aperçu »). Faits : les comptes (voir « Les comptes en mode Swing » plus bas ; en production le 18 octobre 2026) ;
 la comptabilité sera **une seule, filtrée par mode** (Tout · Scalping · Swing, choix de l'utilisateur, à faire) : une position
 clôturée écrit dans le solde de ses comptes, jamais dans la comptabilité.
 Fichiers : `mode.js` / `mode.css` (le mode, la bascule, la transition, le menu, la palette, Mon profil), `swing.js` /
@@ -563,7 +563,7 @@ fonction Vercel.
   vendredi 16 octobre à 15:20 de Paris, trader de démonstration de `swdemo.mjs`) ; le style : `apple.mjs` et `vert.mjs` avec
   `seul=swing`.
 
-### Les comptes en mode Swing (`outils/swing/sw-comptes.*`, `sw-fiche.*`, 17 octobre 2026)
+### Les comptes en mode Swing (`outils/swing/sw-comptes.*`, `sw-fiche.*`, 17 octobre 2026, en production le 18 octobre 2026)
 
 Choix de l'utilisateur : **« au choix, compte par compte »** — un compte se trade en Scalping, en Swing ou dans les deux ; un
 compte des deux modes apparaît des deux côtés, et son solde compte ses séances et ses positions. Le mode Scalping ne change
@@ -824,7 +824,8 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   public se republie et la liste se relit, `socChargerPublic`).
 - **Le module de la Communauté** (`outils/communaute/` : `socle.css`, `fil.css`, `fil.js`, puis `publier.js` / `publier.css`
   — ce qu'on publie — et `explorer.js` / `explorer.css` — Explorer —, refonte demandée par l'utilisateur : « un truc
-  exceptionnel », au langage de Minotor ; puis, le 18 octobre 2026, « inspire-toi d'Instagram, principalement ») — injecté par
+  exceptionnel », au langage de Minotor ; puis, le 18 octobre 2026, « inspire-toi d'Instagram, principalement », montré sur l'aperçu de la
+  branche puis en production le même jour) — injecté par
   `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer ; code après
   l'équation : fil, comparer, publier, explorer). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
