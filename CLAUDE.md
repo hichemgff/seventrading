@@ -1929,7 +1929,8 @@ celui de cinq jours dans les dix premières minutes de la séance, quand l'écar
 non documentée — noms courts `nomCourt` — ; `q=resultats100` 6 h : les publications des 100 sur dix séances), `api/serie.js`
 et `api/macro.js` (la bibliothèque, ci-dessous), `api/explique.js` (l'explication d'un titre par Claude, optionnelle : voir
 « Les news expliquées »). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`, puis `horloge.*` — l'horloge de ta
+position, voir « La synchro Tradovate »). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
 `api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
 York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
 2026 et 2027 de la page du FOMC).
@@ -3809,8 +3810,17 @@ qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est san
 ### L'extension (`extension/tradovate-minotor/`, hors Vercel)
 
 **Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git. Manifest V3, pour Chrome, Edge, Brave et
-Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.4.1**
-(18 octobre 2026) : **l'étape guidée pour l'historique**, après l'échec de la « voie 2 ». La voie 2 (l'extension demandait
+Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.5.0**
+(18 octobre 2026) : **le solde et les positions**, pour deux idées choisies par l'utilisateur — le payout détecté tout seul et
+l'horloge de ta position (voir plus bas). Le crochet publie en plus, pour chaque compte, **le solde du compte et son heure**
+(`cashBalance.amount` et `timestamp` → `amt`, `ts` de `soldes`) et **ses positions ouvertes** (`positions(store, env)` de
+`parse.js` : la position de Tradovate — `netPos`, `netPrice` — et l'heure où elle s'est ouverte, lue sur les exécutions du jour
+depuis `prevPos` : le dernier passage de zéro à une position, ou d'un sens à l'autre ; une position d'un jour d'avant sans
+exécution qui l'ouvre aujourd'hui : `t0 = null`) ; le worker les garde (`rp` avec `amt`/`ts`, `pos`) et ne les livre que pour
+les comptes reliés (`soldesLies`, `positionsLiees`, dans `pull` et `ready`) ; un solde qui bouge ou une position qui change sur
+un compte relié réveille Minotor (`maj`), et une position ouverte se redit à chaque publication complète (une par minute : Minotor
+la sait fraîche) ; le relais passe `soldes` et `positions` à la page, seulement quand ils changent (une position ouverte, à chaque
+tirage). Toujours en lecture seule : rien d'envoyé, jamais le jeton. La 0.4.1 (même jour) : **l'étape guidée pour l'historique**, après l'échec de la « voie 2 ». La voie 2 (l'extension demandait
 elle-même `reports/requestreport` sur la socket de trading déjà authentifiée, sans lire le jeton) a été **essayée sur le vrai
 compte de l'utilisateur et refusée (404)** : la socket de trading ne sert pas les relevés, qui vivent sur le serveur `rpt-*`
 (jeton requis). La voie 3 (prendre le jeton) est **écartée** — c'est la promesse « jamais ton jeton », et le garde-fou de
@@ -3845,7 +3855,8 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
   ni à `sessionStorage['api_authenticator_state']`, ni aux en-têtes ; ne rejoue aucune requête (c'est ce que fait Loryn,
   l'extension concurrente — on ne le fait pas, pour pouvoir dire « jamais ton jeton »). Préfiltre de chaîne + `setTimeout(0)`
   pour ne pas ralentir l'appli. **Le magasin des entités vit ici, le temps de la page** (l'onglet ne dort jamais ; le
-  worker, si) : il publie des trades déjà calculés (`rows`), les comptes et les soldes du jour — jamais les trames —, les
+  worker, si) : il publie des trades déjà calculés (`rows`), les comptes, les soldes du jour (P&L réalisé, solde du compte et
+  son heure) et les positions ouvertes (0.5) — jamais les trames —, les
   neufs 250 ms après une rafale, **et tout, une fois par minute** (déclenché par les battements « h » de la socket) : le
   worker reprend ce qu'il aurait manqué et sait que l'onglet écoute. **L'historique** : il enveloppe aussi `XMLHttpRequest`
   (superagent) et `fetch` pour lire, **en lecture seule, la *réponse*** d'un `.../v1/reports/requestreport` **quand le trader
@@ -3857,7 +3868,8 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
   d'appeler l'extérieur ; `connect-src` ne liste pas Minotor).
 - **`sw.js`** — **sans état en mémoire** : tout ce qu'il sait est relu sur le disque à chaque réveil (`charger`).
   `chrome.storage.local` : `file` (`{env|compte: {id: trade}}`, tous les comptes vus, élagués au-delà de 10 jours),
-  `envoye` (les accusés), `comptes`, `envoyer` (les comptes que Minotor veut), `uid`, `rp` (le P&L réalisé du jour),
+  `envoye` (les accusés), `comptes`, `envoyer` (les comptes que Minotor veut), `uid`, `rp` (les soldes du jour : le P&L
+  réalisé, le solde du compte `amt` et son heure `ts`), `pos` (`{env|compte: {at, liste}}`, ses positions ouvertes ; 0.5),
   `origine` (l'adresse https du dernier onglet Minotor qui a dit `ready` : le bouton « Ouvrir Minotor » du popup y mène),
   **`maj`** (change quand un trade d'un compte relié attend : c'est ce que l'onglet Minotor écoute), **`histo`**
   (`{env|nom du compte: {csv, at, emp}}`, le dernier relevé Performance capté, élagué à 10 jours) et **`histoAck`**
@@ -3873,11 +3885,13 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
   anonyme dans Firestore, pour le téléphone) est décrite dans l'étude.
 - **`popup.*`** (l'état « En écoute » si l'onglet Tradovate a publié dans les 2 min 30, les comptes vus et reliés,
   « N trades attendent ton onglet Minotor »), **`welcome.html`**, **`icons/`** (taureau d'or), **`README.md`**, **`LICENSE`**.
-- Protocole crochet → pont → worker : `{__tvx:1, dir:'hook', v:2, env, rows, comptes, soldes, complet}` → `{k:'tv', …}`, et
+- Protocole crochet → pont → worker : `{__tvx:1, dir:'hook', v:2, env, rows, comptes, soldes, positions, complet}` →
+  `{k:'tv', …}` (une position : `{cid, cnom, env, sym, q, px, vpp, t0}` ; un solde : `{cid, td, pnl, amt, ts}`), et
   pour l'historique `{__tvx:1, dir:'hook', v:2, histo:{env, compte, csv}}` → `{k:'histo', env, compte, csv}`.
   Protocole page ↔ extension : page → `{source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'}` (`ack` : `lotId`,
-  `ids` ; `histoAck` : `cle`, `emp`) ; extension → `{source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'}`
-  (`histo` : `env, compte, csv, emp, cle`). Un lot : `{id, env, cid, cnom, at, rows:[{id, sym, q, pa, pv,
+  `ids` ; `histoAck` : `cle`, `emp`) ; extension → `{source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'soldes'|
+  'positions'}` (`histo` : `env, compte, csv, emp, cle` ; `soldes` : `{cle: [soldes]}` ; `positions` : `{cle: {at, liste}}`,
+  des comptes reliés seulement). Un lot : `{id, env, cid, cnom, at, rows:[{id, sym, q, pa, pv,
   vpp, tb, ts, td}], rp:[{td, pnl}]}` (des objets, jamais un tableau dans un tableau : Firestore).
 
 ### Le côté Minotor (`outils/tradovate/sync.js` + `sync.css`, préfixe `tvx`, état `TVX`)
@@ -3913,6 +3927,10 @@ jamais pendant une saisie) ; les lots se rangent un à la fois (`TVX.file`) ; un
   (interrupteur « synchro sur cet appareil », `localStorage` `jd-tvx-on`). Un compte Tradovate inconnu vu dans le flux est
   proposé à la liaison (bulle + panneau Mon profil) ; le panneau rappelle d'**ouvrir une fois son relevé Performance** pour
   récupérer tout l'historique, et marque « historique importé » une fois fait.
+- **Les soldes et les positions** (0.5) : `recevoirSoldes` passe les soldes de chaque compte relié à `tvpSoldes` (le payout
+  détecté) ; `recevoirPositions` garde les positions (`TVX.positions`, avec l'heure de leur arrivée) et émet `jd-tvx-positions` ;
+  `tvxPositions()` les rend — `{cle, nom (le compte Minotor), at, cid, cnom, env, sym, q, px, vpp, t0}` — tant que l'onglet
+  Tradovate a parlé depuis moins de 2 min 30, et rien quand la synchro est en pause sur cet appareil.
 - **Sécurité** : jamais d'écriture extérieure dans `users/{uid}` (la fusion à trois voies `jdFusion` s'arrête à la
   profondeur 3 et effacerait ces trades) ; c'est l'onglet qui écrit, par `saveUserData`. L'extension ne reçoit aucun
   secret (pas le jeton de rafraîchissement Firebase, contrairement à Loryn avec sa session Supabase).
@@ -3983,6 +4001,64 @@ la choisis ». Injecté après `verifiee.js`.
   sûrs) et le champ `evaluationSize`.
 - Test : `tvnouveau.mjs` (1440 900, 390 844).
 
+### Le payout détecté tout seul (`outils/tradovate/payout.js`, préfixe `tvp` ; extension 0.5)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand l'argent sort d'un compte (le solde baisse
+sans trade), Minotor le voit et propose : « Payout détecté : $1,500 sur Lucid 25K. L'enregistrer ? » En un clic, la
+comptabilité, le cycle du compte et le certificat sont prêts. » Injecté après `nouveau.js`.
+- **La lecture** (`tvpSoldes(nom, L)`, appelé par `recevoirSoldes`) : la dernière lecture du solde de chaque compte relié est
+  gardée (`acc.tvx.cb = {td, amt, pnl, ts}`, écriture muette) ; d'une lecture à la suivante, ce que le solde a bougé moins ce que
+  les trades ont réalisé (`tvpRealise` : le même jour, l'écart du P&L réalisé ; d'un jour à l'autre, la fin du jour d'avant, les
+  jours d'entre-deux — ceux que Tradovate ne redit plus lus dans le carnet, frais du barème déduits —, et le jour de la lecture),
+  c'est l'argent sorti ou entré sans trade. **Une sortie d'au moins 100 $** (`TVP_MIN`, plus une marge de 25 $ et 5 $ par
+  trade d'entre-temps pour les commissions) **d'un compte financé ou live** est proposée — jamais un challenge (un reset y fait
+  aussi baisser le solde), ni un compte cramé, ni un payout déjà enregistré sur le compte (même montant à 1 % près, à sept jours
+  près, `tvpDeja`), ni deux fois la même : `acc.tvx.retraits = [{id ('p' + jour + '-' + montant), td, montant, avant, attendu (le
+  solde que les trades donnaient), apres, ts, etat ('' | 'fait' | 'non')}]` (20 au plus).
+- **La proposition** : une notification « Payout détecté » (`t:'tvx-payout'`, une fois, `notifs.nv['tvp:…']` : « $1,500 sont
+  sortis de Apex 25K le dimanche 18 octobre, sans trade. Un payout ? … ») et sa bulle ; **le bandeau en tête de la fiche**
+  (`tvpBandeauHTML`, posé par `fiche.js` comme celui de `veille.js`, mêmes classes `.cvl` : « Payout détecté : $1,000 le lundi
+  19 octobre », « Ton solde Tradovate est à $50,036 ; tes trades le portaient à $51,036. Un payout ? ») — la plus récente en
+  attente ; il suit les réponses (`tvpBandeauMaj`). **« L’enregistrer »** (capsule teintée d'or, `tvpEnregistrer`) ouvre la
+  fenêtre « Signaler un payout » **déjà remplie** (`signalerPayout(nom, pre)` d'`index.html` : `pre` = `{montant, date, tvp,
+  titre, ok, texte}` ; elle rend le retrait, ou `null` si on annule) : le payout rejoint le compte (son cycle), la comptabilité
+  (le profit split, `cptaPayoutSync`) et la vitrine des certificats ; le retrait garde `tvp` (l'id de la proposition). Une
+  fenêtre annulée laisse la proposition. **« Ce n’est pas un payout »** (`tvpNon`) : elle s'efface et ne revient pas. Un clic sur
+  la notification (`notifAller('tvx-payout', compte, id)` → `tvpOuvrir`) ouvre la fiche et la fenêtre.
+- **À vérifier sur un vrai compte** : que `cashBalance.amount` baisse bien du montant d'un payout le jour où la firme le sort
+  (et pas d'un frais), et ce que `realizedPnL` compte des commissions.
+- Test : `tvpayout.mjs` (1440 900, 390 844) ; de bout en bout avec la vraie extension dans `tvxe2e.mjs`.
+
+### L'horloge de ta position (`outils/trading/horloge.js` + `horloge.css`, préfixe `mth`, état `MTH` ; extension 0.5)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Dès que tu entres, un anneau se remplit avec le
+temps passé en position, posé sur tes propres durées : « En position depuis 6 min · tes gagnants durent 2 min, tes perdants
+9 min » ». Injecté avec le Mode Trading, après `news.*`.
+- **Où** : dans le Mode Trading seulement (`mtOuvrir` / `mtFermer` enveloppés ; une seconde, `mthTic` ; `jd-tvx-positions`
+  redessine), **un îlot en bas à gauche de la salle** (`#mt-hor`, z-index 28 : sous les bulles, les titres en grand, la pause,
+  le compte à rebours et l'explication d'une news ; au téléphone, sur toute la largeur en bas, les bulles de l'assistant
+  au-dessus de lui ; entre 861 et 999 px aussi), le verre épais d'Apple ; **il ne prend pas la souris** (les blocs dessous
+  restent cliquables), sauf « +N » et « ×N comptes » qui ont leur bulle ; la salle garde de la place en bas (`html.mth-on`).
+  Une salle redessinée (un autre format) le retrouve à la seconde suivante.
+- **Ce qu'il dit** : l'anneau d'Activité (piste `#3A3A3C`, arc plein au gris d'Apple, départ à midi) et le temps au centre
+  (« 2:17 ») ; « En position depuis 2 min » ; la position (« Long 2 MNQ à 21,034.25 », le contrat par sa racine `sgRacine`) et
+  le compte (`nomDe`) ; **tes durées** (`mthDurees` : la médiane de tes trades gagnants et celle de tes perdants, nets du barème,
+  sur les 100 derniers trades du compte, cinq de chaque au moins ; sinon sur tous tes comptes, « (tous tes comptes) » ; sinon
+  « Pas encore assez de trades pour tes durées » et un tour de 10 min). **L'anneau** fait le tour en la plus longue des deux
+  durées ; un cran marque la plus courte. Quand tes perdants durent plus que tes gagnants : au-delà de tes gagnants, « Au-delà de
+  tes gagnants » et l'anneau à **l'ambre des alertes de la salle** (`#F5A524` : un avertissement, jamais le rouge d'une perte —
+  c'est du temps, pas de l'argent), puis « Au-delà de tes perdants » (l'anneau plein) ; des gagnants plus longs : « Au-delà de ta
+  durée habituelle », sans ambre. Une position d'un autre jour : « En position depuis un autre jour », l'anneau vide.
+- **Plusieurs positions** : une même position copiée sur les comptes d'un groupe (même contrat, même sens, ouverte à dix
+  secondes près, `mthPositions`) n'en fait qu'une, « ×3 comptes » (bulle : les comptes) ; la plus ancienne en tête, « +N » pour
+  les autres (bulle : chacune).
+- **Un lecteur d'écran** l'entend par la région polie de la salle (`mtVif`) : la position quand elle change, l'état quand il
+  change (« Au-delà de tes gagnants : 2 min en position »), « Plus de position ouverte » — jamais le temps à chaque seconde.
+- Rien sans position, ni quand l'onglet Tradovate se tait (2 min 30), ni la synchro en pause. Mouvement réduit : ni arrivée
+  animée, ni transition de l'anneau.
+- Test : `mthorloge.mjs` (1440 900, 390 844 ; l'horloge de Playwright fait passer le temps) ; de bout en bout avec la vraie
+  extension dans `tvxe2e.mjs`.
+
 ### À faire avant un lancement public (dans l'étude)
 
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
@@ -3998,12 +4074,15 @@ la choisis ». Injecté après `verifiee.js`.
 ### Tests
 
 - `node outils/tests/tvxparse.mjs` — le cœur de lecture sur des trames synthétiques (long, short, retournement,
-  idempotence, archivage, paire sans contrat qui attend, comptes, soldes).
+  idempotence, archivage, paire sans contrat qui attend, comptes, soldes ; 0.5 : le solde du compte et son heure, les positions
+  ouvertes et leur heure d'ouverture — long, short, à plat, une position d'un autre jour).
 - `node outils/tests/tvxsw.mjs` — le service worker dans un bac à sable Node (`chrome.*` simulé) : file, comptes vus,
   `ready`/`envoyer`, origine, l'accusé trade par trade (la course), `maj`, la republication de chaque minute qui n'écrit
   rien, l'élagage à 10 jours, **le redémarrage** (un worker neuf sur le même disque retrouve tout), et **l'historique** (le
   relevé Performance capté : gardé, livré au seul compte relié, accusé par empreinte, pas de remous si on le rouvre, un plus
-  complet repart, un compte non relié gardé mais pas livré, survit au redémarrage et s'élague).
+  complet repart, un compte non relié gardé mais pas livré, survit au redémarrage et s'élague) ; 0.5 : les soldes et les
+  positions des seuls comptes reliés, une position qui réveille Minotor puis se redit chaque minute, un solde qui baisse sans
+  trade qui le réveille.
 - `node outils/tests/tvxe2e.mjs 1440 900` — **la vraie extension chargée dans Chromium** (`--load-extension`, sans
   réseau vers Tradovate : la page `trader.tradovate.com` est simulée avec une CSP comme la vraie, ses sockets vont vers
   127.0.0.1:9, les trames sont posées sur la vraie socket enveloppée ; `minotortrading.com` est routé vers l'index du
@@ -4012,8 +4091,9 @@ la choisis ». Injecté après `verifiee.js`.
   marqueur prouve qu'il repart à neuf) puis le trade suivant, la synchro en pause puis reprise, l'onglet Minotor fermé puis
   rouvert, le popup, et **l'historique** (le trader ouvre son relevé Performance — un XHR cross-origin avec un jeton en en-tête
   que le crochet ne lit jamais, servi par Playwright avec CORS — : le worker le capte, les trades passés arrivent sur la carte,
-  le trade du jour n'est pas doublé, les séances passées créées, rouvrir ne double rien). Sur l'extension 0.1, il échoue dès le
-  trade en direct.
+  le trade du jour n'est pas doublé, les séances passées créées, rouvrir ne double rien) ; 0.5 : **une position ouverte** dans
+  la page Tradovate jusqu'à l'horloge du Mode Trading de Minotor (puis à plat, elle s'en va) et **le solde d'un financé qui
+  baisse de $1,500 sans trade** jusqu'à « Payout détecté ». Sur l'extension 0.1, il échoue dès le trade en direct.
 - `node outils/tests/tvsync.mjs 1440 900` (et 390 844) — le côté Minotor de bout en bout, en simulant les messages de
   l'extension : détection, `ready`, un lot avant liaison n'écrit rien, la liaison (sans plancher `depuis`), l'arrivée (mêmes id
   que le CSV, sens et brut, fuseau, bulle, séance créée), dédoublonnage par id et par signature, garde `depuis` (posée à la
@@ -4211,7 +4291,9 @@ node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, b
 node tvxparse.mjs         # synchro Tradovate : le cœur de lecture des trames (extension/tradovate-minotor/parse.js)
 node tvxsw.mjs            # synchro Tradovate : le service worker sans état (file, accusés trade par trade, redémarrage, historique capté)
 node tvsync.mjs 1440 900  # synchro Tradovate : le côté Minotor (liaison, arrivée, doublons, garde « depuis », historique du relevé Performance, panneau de Mon profil) (et 390 844)
-node tvxe2e.mjs 1440 900  # synchro Tradovate : la VRAIE extension dans Chromium, de la page Tradovate simulée au carnet (worker arrêté, historique Performance compris)
+node tvxe2e.mjs 1440 900  # synchro Tradovate : la VRAIE extension dans Chromium, de la page Tradovate simulée au carnet (worker arrêté, historique Performance compris ; 0.5 : la position jusqu'à l'horloge, le solde jusqu'au payout détecté)
+node tvpayout.mjs 1440 900 # le payout détecté tout seul : la première lecture, un solde qui suit les trades, les commissions, une petite sortie, une sortie de $1,500 sans trade (la cloche, sa bulle, une fois), d'un jour à l'autre, jamais un challenge ni un compte cramé ni un payout déjà enregistré, le bandeau de la fiche (le solde lu et celui des trades), « L’enregistrer » (la fenêtre remplie, le payout dans le compte, la comptabilité, le certificat), la proposition suivante, « Ce n’est pas un payout », depuis la notification, une fenêtre annulée, la synchro en pause (et 390 844)
+node mthorloge.mjs 1440 900 # l'horloge de ta position (Mode Trading) : rien sans position ni hors du Mode Trading, l'îlot (en bas à gauche, ne prend pas la souris), sa phrase, la position et le compte, tes durées, l'anneau qui se remplit, le cran, l'ambre au-delà de tes gagnants puis de tes perdants, un lecteur d'écran, ×3 comptes et +1, une position d'un autre jour, à plat, l'onglet Tradovate muet, un autre format, fermer et rouvrir, des gagnants plus longs, pas assez de trades, la synchro en pause, mouvement réduit (et 390 844)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare

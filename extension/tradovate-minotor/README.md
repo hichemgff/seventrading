@@ -44,6 +44,13 @@ trader.tradovate.com                              minotortrading.com
   écrit les trades par son chemin habituel (le même que l'import CSV), puis
   accuse chaque trade rangé.
 
+**Depuis la 0.5** : les **soldes du jour** de chaque compte (le P&L réalisé, le solde
+du compte et son heure : Minotor y reconnaît un payout, le solde qui baisse sans
+trade) et ses **positions ouvertes** (la position de Tradovate, `netPos` /
+`netPrice`, et l'heure où elle s'est ouverte, lue sur les exécutions du jour :
+l'horloge de la position du Mode Trading) — toujours lus dans le flux que l'onglet
+reçoit déjà, seulement pour les comptes reliés à Minotor.
+
 **Transport v1 : par l'onglet Minotor ouvert, sans aucun secret.** Les trades
 attendent dans l'extension tant qu'aucun onglet Minotor n'est ouvert dans le
 même navigateur. Une v2 (dépôt dans le nuage, pour le téléphone) est décrite

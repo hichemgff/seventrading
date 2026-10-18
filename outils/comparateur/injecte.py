@@ -22,10 +22,10 @@ donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace(
 # Le Mode Trading (outils/trading/), ajouté à part : ses fichiers viennent après tous les autres,
 # puis son assistant (compte à rebours plein écran, titres en grand, bulles, pause, plan du jour), puis sa
 # bibliothèque (graphiques, macro, micro, outils : des blocs qu'on ajoute à sa salle), puis les news expliquées
-# (niveaux du fil, verdict pour le Nasdaq, la plaque d'explication).
+# (niveaux du fil, verdict pour le Nasdaq, la plaque d'explication), puis l'horloge de ta position (la synchro Tradovate).
 TR = ICI.parent / 'trading'
-css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8') + (TR / 'biblio.css').read_text(encoding='utf-8') + (TR / 'news.css').read_text(encoding='utf-8')
-js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8') + (TR / 'news.js').read_text(encoding='utf-8')
+css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8') + (TR / 'biblio.css').read_text(encoding='utf-8') + (TR / 'news.css').read_text(encoding='utf-8') + (TR / 'horloge.css').read_text(encoding='utf-8')
+js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8') + (TR / 'news.js').read_text(encoding='utf-8') + (TR / 'horloge.js').read_text(encoding='utf-8')
 # L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT) ; ses stratégies
 # (strategies.js : la bibliothèque, les tiennes, ce qu'elles changent dans l'équation) juste après.
 js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'strategies.js').read_text(encoding='utf-8')
@@ -89,7 +89,7 @@ TV2 = ICI.parent / 'tradovate'
 css = css.replace(_resp, ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.css', 'verifiee.css', 'nouveau.css')) + _resp, 1)
 # verifiee.js : les séances « vérifiées » (leurs trades viennent de Tradovate par la synchro) — la fiche, la Communauté ;
 # nouveau.js : un compte Tradovate qui apparaît se propose à la création (sa prop firm devinée, son achat).
-js = js + ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.js', 'verifiee.js', 'nouveau.js'))
+js = js + ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.js', 'verifiee.js', 'nouveau.js', 'payout.js'))
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

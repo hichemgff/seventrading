@@ -11,7 +11,9 @@
  * et perdrait tout ce qu'il a en mémoire — le trade suivant, privé de son contrat
  * ou de son ordre, ne sortirait plus. On ne publie donc que des trades déjà
  * calculés (parse.js : la paire d'exécutions, son contrat, la valeur du point),
- * la liste des comptes et le P&L réalisé du jour ; jamais les trames elles-mêmes.
+ * la liste des comptes, les soldes du jour (P&L réalisé, solde du compte) et les
+ * positions ouvertes (l'horloge de la position du Mode Trading) ; jamais les trames
+ * elles-mêmes.
  * Une fois par minute, tout est republié : le service worker reprend ce qu'il
  * aurait manqué, et sait que l'onglet écoute.
  *
@@ -39,23 +41,23 @@
     if (s.charAt(0) !== 'a') return false;
     return s.indexOf('"fillPair') >= 0 || s.indexOf('"fills"') >= 0 ||
            s.indexOf('"e":"props"') >= 0 || s.indexOf('"users"') >= 0 ||
-           s.indexOf('"entityType"') >= 0;
+           s.indexOf('"entityType"') >= 0 || s.indexOf('"positions"') >= 0;
   }
 
   function publier(env) {
     plans[env] = 0;
     var st = stores[env]; if (!st) return;
-    var rows, cpt, sld;
-    try { rows = TVXParse.rows(st, env); cpt = TVXParse.comptes(st, env); sld = TVXParse.soldes(st); } catch (e) { return; }
+    var rows, cpt, sld, pos;
+    try { rows = TVXParse.rows(st, env); cpt = TVXParse.comptes(st, env); sld = TVXParse.soldes(st); pos = TVXParse.positions ? TVXParse.positions(st, env) : []; } catch (e) { return; }
     var maintenant = Date.now(), complet = maintenant - (complets[env] || 0) >= TOUT_MS;
-    var sig = JSON.stringify([cpt, sld]);
+    var sig = JSON.stringify([cpt, sld, pos]);
     var neuf = complet ? rows : rows.filter(function (r) { return !publies[env + '|' + r.id]; });
     if (!complet && !neuf.length && sig === sigs[env]) return;   // rien de neuf
     neuf.forEach(function (r) { publies[env + '|' + r.id] = 1; });
     sigs[env] = sig;
     if (complet) complets[env] = maintenant;
     try {
-      window.postMessage({ __tvx: 1, dir: 'hook', v: 2, env: env, rows: neuf, comptes: cpt, soldes: sld, complet: complet }, window.location.origin);
+      window.postMessage({ __tvx: 1, dir: 'hook', v: 2, env: env, rows: neuf, comptes: cpt, soldes: sld, positions: pos, complet: complet }, window.location.origin);
     } catch (e) {}
   }
   function bientot(env, ms) {

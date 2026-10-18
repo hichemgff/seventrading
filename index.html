@@ -30954,6 +30954,57 @@ html.v2 #mt .mt-nx-p:focus-visible,html.v2 #mt .mt-nx-p:focus{outline:none!impor
   .mt-nx-ch{padding:10px 12px}
   .mt-nx-ch .r b{font-size:21px}
 }
+/* ═══ L'HORLOGE DE TA POSITION (outils/trading/horloge.css) ═══
+   L'îlot en bas à gauche de la salle (dans #mt, z-index 28 : sous les bulles 30, les titres en grand 40, la pause 42,
+   le compte à rebours 45 et l'explication d'une news 29) : le verre épais d'Apple, l'anneau d'Activité (piste opaque,
+   arc plein au gris d'Apple, l'ambre des alertes de la salle quand le temps passé est un avertissement), le temps en
+   chiffres blancs. Il ne prend pas la souris (les blocs dessous restent cliquables), sauf « +N » et « ×N comptes »
+   qui ont leur bulle. Au téléphone, sur toute la largeur en bas, les bulles de l'assistant au-dessus de lui. */
+#mt-hor{position:fixed;left:20px;bottom:20px;z-index:28;display:flex;align-items:center;gap:12px;box-sizing:border-box;
+  max-width:min(600px,calc(100vw - 40px));min-height:68px;padding:8px 18px 8px 8px;border-radius:999px;pointer-events:none;
+  background:rgba(30,30,32,.95);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+  border:1px solid rgba(255,255,255,.1);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Geist',sans-serif}
+#mt-hor.entre{animation:mthIn .5s cubic-bezier(.2,.9,.25,1.12) both}
+@keyframes mthIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.mth-an{position:relative;flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center}
+.mth-svg{position:absolute;inset:0;width:52px;height:52px;overflow:visible}
+.mth-piste{fill:none;stroke:#3A3A3C;stroke-width:4.8}
+.mth-arc{fill:none;stroke:#AEAEB2;stroke-width:4.8;stroke-linecap:round;transition:stroke-dasharray 1s linear}
+.mth-arc.vide{stroke-linecap:butt}
+#mt-hor.ora .mth-arc{stroke:#F5A524}
+.mth-cran{stroke:rgba(235,235,245,.72);stroke-width:1.6;stroke-linecap:round}
+.mth-c{position:relative;font-size:12.5px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
+.mth-c.long{font-size:10px}
+.mth-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mth-l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.mth-d{font-size:15px;font-weight:600;letter-spacing:-.012em;color:#fff;line-height:1.25}
+.mth-etat{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.72);
+  font-size:11.5px;font-weight:600;white-space:nowrap}
+#mt-hor.ora .mth-etat{color:#FFC266}
+.mth-etat[hidden]{display:none}
+.mth-l2{display:flex;flex-wrap:wrap;column-gap:0;row-gap:1px;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.62);min-width:0}
+.mth-l2>span{white-space:nowrap}
+.mth-l2>span+span::before{content:'·';margin:0 6px;color:rgba(235,235,245,.38)}
+.mth-dur{font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.62)}
+.mth-pos{color:rgba(235,235,245,.86);font-weight:500}
+.mth-qui[data-tip],.mth-plus{pointer-events:auto;cursor:default}
+.mth-qui[data-tip]{text-decoration:underline dotted rgba(235,235,245,.34);text-underline-offset:3px}
+.mth-plus{flex:0 0 auto;align-self:center;display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 9px;border-radius:999px;
+  background:#2C2C2E;color:rgba(235,235,245,.8);font-size:12px;font-weight:600}
+/* Les derniers blocs restent atteignables au-dessus de l'îlot. */
+html.mth-on #mt.mur .mt-grille,html.mth-on #mt.colonne .mt-grille{padding-bottom:112px}
+/* Entre 861 et 999 px, les bulles de l'assistant (en bas à droite) le chevaucheraient : elles montent. */
+@media (max-width:999px){html.mth-on #mt-bulles{bottom:104px}}
+@media (max-width:860px){
+  #mt-hor{left:12px;right:12px;bottom:12px;max-width:none;min-height:64px;padding:8px 14px 8px 8px;border-radius:26px}
+  .mth-d{font-size:14.5px}
+  .mth-l2,.mth-dur{font-size:12px}
+  html.mth-on #mt.mur .mt-grille,html.mth-on #mt.colonne .mt-grille{padding-bottom:104px}
+  html.mth-on #mt-bulles{bottom:96px}
+}
+html.v2-calme #mt-hor.entre{animation:none}
+html.v2-calme .mth-arc{transition:none}
+@media (prefers-reduced-motion:reduce){#mt-hor.entre{animation:none}.mth-arc{transition:none}}
 /* ══════ Le monde Minotor (outils/monde/) — l'interface du jeu, au style du site : verre gris, icônes au trait,
    couleurs pleines, pas d'or plein. ══════ */
 html.md-actif,html.md-actif body{overflow:hidden!important}
@@ -33404,9 +33455,12 @@ function isoSaisie(v){
   return m?m[3]+'-'+String(m[2]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'):'';
 }
 /* Signaler un payout sur le compte, sans passer par une séance. */
-async function signalerPayout(nom){
+/* pre (facultatif) : un payout que la synchro Tradovate a vu sortir du solde (outils/tradovate/payout.js) — le montant,
+   la date, le titre et la phrase de la fenêtre déjà posés ; rend le retrait enregistré (ou null). */
+async function signalerPayout(nom,pre){
   const data=getUserData(), a=data.accounts[nom];
-  if(!a)return;
+  if(!a)return null;
+  pre=pre&&typeof pre==='object'?pre:{};
   const pd0=a[a.phase||'funded'];
   const rang=payoutsListe(pd0).length, sp=splitDefaut(a,rang), st=splitSource(a);
   const lire=function(v){return parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))};
@@ -33414,12 +33468,13 @@ async function signalerPayout(nom){
     return m>0&&p>0&&p<=100?'Tu touches '+argentDD(payoutNet(m,p))+' ('+p+' %) : ce montant rejoint la comptabilité comme payout.'
       :'Le montant retiré sort du solde du compte ; ta part, après le profit split, rejoint la comptabilité.';
   };
-  const r=await cpfDialogue({titre:'Signaler un payout',sous:nomCompte(a),
-    texte:part(0,sp),
-    champs:[{k:'montant',l:'Montant retiré du compte ($)',ph:'ex. 1500'},
+  const pm=Number(pre.montant)>0?Math.round(Number(pre.montant)*100)/100:0, pd8=/^\d{4}-\d{2}-\d{2}$/.test(String(pre.date||''))?String(pre.date):todayISO();
+  const r=await cpfDialogue({titre:pre.titre||'Signaler un payout',sous:nomCompte(a),
+    texte:(pre.texte?pre.texte+' ':'')+part(pm,sp),
+    champs:[{k:'montant',l:'Montant retiré du compte ($)',ph:'ex. 1500',v:pm?String(pm):undefined},
       {k:'split',l:'Profit split (ta part, %)',v:String(sp),ph:'ex. 90',aide:st?'Chez '+(a.propFirm||'la firme')+' : '+st:'Aucun profit split connu pour cette firme : ajuste-le.'},
-      {k:'date',l:'Date',v:new Date(todayISO()+'T00:00:00').toLocaleDateString('fr-FR'),ph:'jj/mm/aaaa'}],
-    ok:'Signaler',
+      {k:'date',l:'Date',v:new Date(pd8+'T00:00:00').toLocaleDateString('fr-FR'),ph:'jj/mm/aaaa'}],
+    ok:pre.ok||'Signaler',
     surSaisie:function(el,ov){
       const t=ov.querySelector('.cpf-dlg-t'),m=lire(ov.querySelector('[data-k="montant"]').value),p=lire(ov.querySelector('[data-k="split"]').value);
       if(t)t.textContent=part(m,p);
@@ -33431,11 +33486,12 @@ async function signalerPayout(nom){
       if(!isoSaisie(v.date))return 'Date attendue : jj/mm/aaaa.';
       return '';
     }});
-  if(!r)return;
+  if(!r)return null;
   const pd=a[a.phase||'funded'];
   if(!Array.isArray(pd.retraits))pd.retraits=[];
   const iso=isoSaisie(r.date), n=Math.round(lire(r.montant)*100)/100, p=Math.round(lire(r.split)*100)/100;
   const ret={date:iso,montant:n,split:p};
+  if(pre.tvp)ret.tvp=pre.tvp;
   pd.retraits.push(ret);
   // Un split différent de celui de la firme : il vaut pour les payouts suivants.
   if(p!==splitDefaut(Object.assign({},a,{split:0}),rang))a.split=p;
@@ -33445,6 +33501,7 @@ async function signalerPayout(nom){
   await saveUserData(data);
   renderAccounts();
   if(currentAccount===nom){try{updateModalSummary()}catch(_){}}
+  return ret;
 }
 async function retirerPayout(i){
   const data=getUserData(), a=currentAccount&&data.accounts[currentAccount];
@@ -58601,6 +58658,9 @@ function ntfContenu(x){
   // La séance finie (outils/comptes/debrief.js) : son débrief est prêt dans la fiche du compte.
   else if(x.t==='debrief'){C.t='Ta séance est prête';
     C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.n||0)+' trade'+(x.n>1?'s':'')+', '+(x.net>0?'+':x.net<0?'−':'')+'$'+Math.abs(x.net||0).toLocaleString('en-US')+' net. Le débrief t’attend, il ne manque que ta note et ton vocal.';C.a=['debrief',x.k,x.iso]}
+  // Un payout vu dans le solde d'un compte (outils/tradovate/payout.js) : l'enregistrer en un clic.
+  else if(x.t==='tvx-payout'){var jp=x.td?new Date(x.td+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
+    C.t='Payout détecté';C.b='<b>$'+Number(x.montant||0).toLocaleString('en-US')+'</b> sont sortis de <b>'+esc(x.nom||'')+'</b>'+(jp?' le '+esc(jp):'')+', sans trade. Un payout ? Enregistre-le en un clic : la comptabilité, le cycle et le certificat suivent.';C.a=['tvx-payout',x.k,x.pid]}
   // Un compte apparu dans Tradovate (outils/tradovate/nouveau.js) : le créer dans Minotor, ou le relier.
   else if(x.t==='tvx-compte'){C.t='Nouveau compte Tradovate';
     C.b='<b>'+esc(x.nom||'')+'</b> est apparu dans Tradovate'+(x.firme?' : '+esc(x.firme)+(x.taille?' '+esc('$'+Math.round(x.taille/1000)+'K'):'')+' ?':'.')+' Crée-le dans Minotor en un clic, avec son achat au prix du comparateur.';C.a=['tvx-compte',x.cle]}
@@ -58667,6 +58727,7 @@ function notifAller(type,id,x){
   if(type==='debrief'){if(typeof dbfOuvrir==='function')dbfOuvrir(id,x);return}
   if(type==='compte'){if(typeof cvlOuvrir==='function')cvlOuvrir(id);return}
   if(type==='tvx-compte'){if(typeof tvnOuvrir==='function')tvnOuvrir(id);return}
+  if(type==='tvx-payout'){if(typeof tvpOuvrir==='function')tvpOuvrir(id,x);return}
   // Une annonce : le Mode Trading (son chrono et son calendrier des annonces), sinon le calendrier.
   if(type==='trading'){if(typeof mtOuvrir==='function')mtOuvrir();else switchView('calendar');return}
   switchView('commu');
@@ -75224,6 +75285,159 @@ function mtNxIA(A){
     if(MT.ouvert){mtNxMaj();mtRendreBloc('fil')}
   });
 }
+/* ═══ L'HORLOGE DE TA POSITION (outils/trading/horloge.js, préfixe mth, état MTH) ═══
+   Une des idées de la synchro Tradovate choisies par l'utilisateur (18 octobre 2026) : « Dès que tu entres, un anneau se
+   remplit avec le temps passé en position, posé sur tes propres durées : « En position depuis 6 min · tes gagnants
+   durent 2 min, tes perdants 9 min ». »
+   Les positions ouvertes des comptes reliés arrivent par l'extension (0.5 : la position de Tradovate et l'heure où elle
+   s'est ouverte, lue sur les exécutions du jour ; sync.js → tvxPositions(), l'événement jd-tvx-positions). Dans le Mode
+   Trading, un îlot en bas à gauche de la salle, comme une activité en direct d'iOS : l'anneau fait le tour en la plus
+   longue de tes deux durées (la médiane de tes trades gagnants, celle de tes perdants), un cran marque l'autre ; quand tu
+   tiens plus longtemps que tes gagnants alors que tes perdants durent plus, l'anneau passe à l'ambre des alertes de la
+   salle (un avertissement, jamais le rouge d'une perte : c'est du temps, pas de l'argent) ; au centre, le temps qui
+   passe. Tes durées : les 100 derniers trades du compte (cinq gagnants et cinq perdants au moins), sinon ceux de tous
+   tes comptes. Rien quand aucune position n'est ouverte, quand l'onglet Tradovate ne dit plus rien (2 min 30), ni hors
+   du Mode Trading. Une même position copiée sur les comptes d'un groupe n'en fait qu'une (« ×3 comptes »). */
+var MTH={t:null,sig:'',cle:'',etat:null,dur:{}};
+function mthDuree(s){
+  s=Math.max(0,Math.round(s));
+  if(s<60)return s+' s';
+  var m=Math.round(s/60);
+  if(m<60)return m+' min';
+  var h=Math.floor(m/60);return h+' h '+String(m%60).padStart(2,'0');
+}
+function mthChrono(s){s=Math.max(0,Math.floor(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):String(m))+':'+String(x).padStart(2,'0')}
+function mthMediane(l){if(!l.length)return null;l=l.slice().sort(function(a,b){return a-b});var i=l.length>>1;return l.length%2?l[i]:(l[i-1]+l[i])/2}
+/* Les trades d'un ou de plusieurs comptes, du plus ancien au plus récent, avec leur net (frais du barème déduits). */
+function mthTrades(d,ks){
+  var L=[];
+  ks.forEach(function(nom){var a=d.accounts[nom];if(!a)return;['challenge','funded'].forEach(function(ph){
+    var pd=a[ph];if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+    var f=null;try{f=typeof tvTauxFn==='function'?tvTauxFn(pd,a):null}catch(_){f=null}
+    pd.tv.trades.forEach(function(t){
+      var n=Number(t.brut)||0;if(f&&typeof tvNet==='function')try{n=tvNet(t,f)}catch(_){}
+      L.push({s:Number(t.sec)||0,n:n,o:String(t.date||'')+' '+String(t.t1||t.t0||'')});
+    });
+  })});
+  return L.sort(function(a,b){return a.o<b.o?-1:a.o>b.o?1:0});
+}
+/* Tes durées : la médiane de tes gagnants et celle de tes perdants, sur les 100 derniers trades. */
+function mthLire(L){
+  var g=[],p=[];
+  L.slice(-100).forEach(function(x){if(x.s<=0)return;if(x.n>0)g.push(x.s);else if(x.n<0)p.push(x.s)});
+  return g.length>=5&&p.length>=5?{g:mthMediane(g),p:mthMediane(p),ng:g.length,np:p.length}:null;
+}
+function mthDurees(k){
+  var d=typeof getUserData==='function'?getUserData():null;if(!d||!d.accounts)return null;
+  var cle=k||'*', m=MTH.dur[cle];
+  if(m&&Date.now()-m.at<60000)return m.v;
+  var v=k?mthLire(mthTrades(d,[k])):null;
+  if(!v){v=mthLire(mthTrades(d,Object.keys(d.accounts)));if(v&&k)v.tous=true}
+  MTH.dur[cle]={at:Date.now(),v:v};
+  return v;
+}
+/* Les positions à montrer : la plus ancienne d'abord ; une même position copiée sur plusieurs comptes (même contrat,
+   même sens, ouverte à dix secondes près) n'en fait qu'une. */
+function mthPositions(){
+  var L=typeof tvxPositions==='function'?tvxPositions():[];
+  var G=[];
+  L.forEach(function(p){
+    if(!p||!p.q)return;
+    var g=G.find(function(x){return x.sym===p.sym&&Math.sign(x.q)===Math.sign(p.q)&&((x.t0==null&&p.t0==null)||(x.t0!=null&&p.t0!=null&&Math.abs(x.t0-p.t0)<=10000))});
+    if(g){if(g.comptes.indexOf(p.nom)<0)g.comptes.push(p.nom);g.qs.push(Math.abs(p.q));if(p.t0!=null&&p.t0<g.t0)g.t0=p.t0}
+    else G.push({sym:p.sym,q:p.q,px:p.px,t0:p.t0==null?null:Number(p.t0),nom:p.nom,comptes:[p.nom],qs:[Math.abs(p.q)]});
+  });
+  return G.sort(function(a,b){return (a.t0==null?-Infinity:a.t0)-(b.t0==null?-Infinity:b.t0)});
+}
+function mthRacine(sym){return typeof sgRacine==='function'?sgRacine(sym):String(sym||'').replace(/[FGHJKMNQUVXZ]\d{1,2}$/,'')}
+function mthNom(k){return typeof nomDe==='function'?nomDe(k):k}
+function mthQte(qs){var a=Math.min.apply(null,qs),b=Math.max.apply(null,qs);return a===b?String(a):a+'–'+b}
+function mthPx(v){return v==null||!isFinite(v)?'':Number(v).toLocaleString('en-US',{maximumFractionDigits:2})}
+function mthPosTxt(P){return (P.q>0?'Long ':'Short ')+mthQte(P.qs)+' '+mthRacine(P.sym)}
+function mthQui(P){return P.comptes.length>1?'×'+P.comptes.length+' comptes':mthNom(P.nom)}
+/* L'anneau d'Activité (piste opaque, arc plein, bouts ronds, départ à midi) et le cran de la plus courte des deux durées. */
+var MTH_R=19, MTH_C=2*Math.PI*MTH_R;
+function mthCran(f){
+  if(!(f>0&&f<1))return '';
+  var a=-Math.PI/2+f*2*Math.PI,c=Math.cos(a),s=Math.sin(a);
+  return '<line class="mth-cran" x1="'+(22+c*15.6).toFixed(2)+'" y1="'+(22+s*15.6).toFixed(2)+'" x2="'+(22+c*22.4).toFixed(2)+'" y2="'+(22+s*22.4).toFixed(2)+'"/>';
+}
+/* Le tour de l'anneau, le cran, et ce que dit le temps passé (ton = 'ora' quand c'est un avertissement). */
+function mthMesure(s,D){
+  if(!D){var tour=600;return {tour:tour,cran:null,etat:'',ton:''}}
+  var tour=Math.max(D.g,D.p),court=Math.min(D.g,D.p);
+  var r={tour:tour,cran:court/tour,etat:'',ton:''};
+  if(s==null)return r;
+  if(D.p>D.g){
+    if(s>=D.p){r.etat='Au-delà de tes perdants';r.ton='ora'}
+    else if(s>=D.g){r.etat='Au-delà de tes gagnants';r.ton='ora'}
+  }else if(s>=D.g)r.etat='Au-delà de ta durée habituelle';
+  return r;
+}
+function mthMaj(t){return t.charAt(0).toUpperCase()+t.slice(1)}
+function mthDurTxt(D){
+  if(!D)return 'pas encore assez de trades pour tes durées';
+  return 'tes gagnants durent '+mthDuree(D.g)+', tes perdants '+mthDuree(D.p)+(D.tous?' (tous tes comptes)':'');
+}
+/* L'îlot : posé quand les positions changent ; le temps, l'anneau et l'état mis à jour chaque seconde, à leur place. */
+function mthRendre(){
+  var mt=document.getElementById('mt');
+  if(!mt||typeof MT==='undefined'||!MT.ouvert){mthRetirer();return}
+  var G=mthPositions(), el=document.getElementById('mt-hor');
+  if(!G.length){if(el)mthRetirer(true);return}
+  var P=G[0], sig=JSON.stringify(G.map(function(g){return [g.sym,g.q,g.t0,g.comptes,g.qs]}));
+  var neuf=!el;
+  if(!el){el=document.createElement('div');el.id='mt-hor';el.className='mth';el.setAttribute('data-casse','non');el.setAttribute('data-lx','non');mt.appendChild(el)}
+  if(neuf||sig!==MTH.sig){
+    var D=mthDurees(P.nom), autres=G.slice(1);
+    el.innerHTML='<span class="mth-an" aria-hidden="true"><svg class="mth-svg" viewBox="0 0 44 44"><circle class="mth-piste" cx="22" cy="22" r="'+MTH_R+'"/>'
+        +'<circle class="mth-arc" cx="22" cy="22" r="'+MTH_R+'" transform="rotate(-90 22 22)" stroke-dasharray="0 '+MTH_C.toFixed(2)+'"/><g class="mth-crans"></g></svg>'
+        +'<b class="mth-c">0:00</b></span>'
+      +'<span class="mth-t"><span class="mth-l1"><b class="mth-d"></b><span class="mth-etat" hidden></span></span>'
+        +'<span class="mth-l2"><span class="mth-pos">'+esc(mthPosTxt(P))+(P.px!=null?' à '+esc(mthPx(P.px)):'')+'</span>'
+        +'<span class="mth-qui"'+(P.comptes.length>1?' data-tip="'+esc(P.comptes.map(mthNom).join(' · '))+'"':'')+'>'+esc(mthQui(P))+'</span>'
+        +'</span><span class="mth-dur">'+esc(mthMaj(mthDurTxt(D)))+'</span></span>'
+      +(autres.length?'<span class="mth-plus" data-tip="'+esc(autres.map(function(g){return mthPosTxt(g)+' · '+mthQui(g)}).join(' — '))+'">+'+autres.length+'</span>':'');
+    if(neuf){el.classList.add('entre');setTimeout(function(){el.classList.remove('entre')},700)}
+    // Un lecteur d'écran entend la position quand elle change (une autre position en tête, pas un compte de plus).
+    var cle=JSON.stringify([P.sym,Math.sign(P.q),P.t0]);
+    if(cle!==MTH.cle){MTH.cle=cle;if(typeof mtVif==='function')mtVif('Position ouverte : '+mthPosTxt(P)+(P.px!=null?' à '+mthPx(P.px):'')+', '+mthQui(P)+'. '+mthMaj(mthDurTxt(D))+'.')}
+    MTH.sig=sig;MTH.etat=null;
+  }
+  document.documentElement.classList.add('mth-on');
+  mthTic();
+}
+function mthTic(){
+  var el=document.getElementById('mt-hor');
+  if(!el){if(typeof MT!=='undefined'&&MT.ouvert&&mthPositions().length)mthRendre();return}
+  var G=mthPositions();if(!G.length){mthRetirer(true);return}
+  var P=G[0];
+  if(JSON.stringify(G.map(function(g){return [g.sym,g.q,g.t0,g.comptes,g.qs]}))!==MTH.sig){mthRendre();return}
+  var D=mthDurees(P.nom), s=P.t0!=null?Math.max(0,(Date.now()-P.t0)/1000):null, M=mthMesure(s,D);
+  var arc=el.querySelector('.mth-arc'), cr=el.querySelector('.mth-crans');
+  if(arc){var f=s==null?0:Math.min(1,s/M.tour);arc.style.strokeDasharray=(f*MTH_C).toFixed(2)+' '+MTH_C.toFixed(2);arc.classList.toggle('vide',!f)}
+  if(cr){var h=mthCran(M.cran);if(cr.innerHTML!==h)cr.innerHTML=h}
+  var c=el.querySelector('.mth-c');if(c){c.textContent=s==null?'—':mthChrono(s);c.classList.toggle('long',c.textContent.length>5)}
+  var d=el.querySelector('.mth-d');if(d)d.textContent=s==null?'En position depuis un autre jour':'En position depuis '+mthDuree(s);
+  var e=el.querySelector('.mth-etat');if(e){e.textContent=M.etat;e.hidden=!M.etat}
+  // Tes durées suivent ton carnet (un trade de plus, relu au plus une fois par minute).
+  var du=el.querySelector('.mth-dur'),dt=mthMaj(mthDurTxt(D));if(du&&du.textContent!==dt)du.textContent=dt;
+  el.classList.toggle('ora',M.ton==='ora');
+  // Un lecteur d'écran entend l'état quand il change (pas le temps à chaque seconde).
+  if(MTH.etat!==null&&M.etat&&M.etat!==MTH.etat&&typeof mtVif==='function')mtVif(M.etat+' : '+mthDuree(s)+' en position.');
+  MTH.etat=M.etat;
+}
+function mthRetirer(dire){
+  var el=document.getElementById('mt-hor');
+  if(el){el.remove();if(dire&&typeof mtVif==='function')mtVif('Plus de position ouverte.')}
+  document.documentElement.classList.remove('mth-on');MTH.sig='';MTH.cle='';MTH.etat=null;
+}
+(function(){
+  var oO=window.mtOuvrir, oF=window.mtFermer;
+  if(typeof oO==='function')window.mtOuvrir=function(){var r=oO.apply(this,arguments);clearInterval(MTH.t);MTH.t=setInterval(function(){try{mthTic()}catch(e){console.error('horloge de la position :',e)}},1000);try{mthRendre()}catch(e){console.error('horloge de la position :',e)}return r};
+  if(typeof oF==='function')window.mtFermer=function(){clearInterval(MTH.t);MTH.t=null;mthRetirer();return oF.apply(this,arguments)};
+  window.addEventListener('jd-tvx-positions',function(){try{mthRendre()}catch(e){console.error('horloge de la position :',e)}});
+})();
 /* ══════════════════════════════════════════════════════════════════
    L'ÉQUATION DU RISQUE — le tableau de bord d'avant séance (#eq), v2 « le fond »
    Les douze paramètres (RISK_PARAMS : noms et trois niveaux, du pire au meilleur) se
@@ -92181,6 +92395,8 @@ function cptFicheRendre(pd,cible){
   h.innerHTML=sw?swdHeroHTML(E):cptFicheHeroHTML(E);
   // Ce que les séances montrent (veille.js) : l'objectif atteint, le drawdown touché — en tête du pupitre, en un clic.
   if(!sw&&typeof cvlBandeauHTML==='function'){var cvl=cvlBandeauHTML(nom);if(cvl)h.insertAdjacentHTML('afterbegin',cvl)}
+  // Un payout que la synchro Tradovate a vu sortir du solde (outils/tradovate/payout.js) : « L'enregistrer », en un clic.
+  if(!sw&&typeof tvpBandeauHTML==='function'){var tvp=tvpBandeauHTML(nom);if(tvp)h.insertAdjacentHTML('afterbegin',tvp)}
   if(sw)h.dataset.swdSig=h.innerHTML;
   k.className='kpi-grid fc-kpi cpt-fk';
   k.setAttribute('data-carre','');
@@ -104605,6 +104821,10 @@ function swdSeanceSwing(c,d){
         .catch(function (e) { console.error('Synchro Tradovate :', e); });
       return;
     }
+    // 0.5 : les soldes des comptes reliés (un payout se lit dans le solde qui baisse sans trade, payout.js) et leurs
+    // positions ouvertes (l'horloge de la position du Mode Trading, outils/trading/horloge.js).
+    if (d.type === 'soldes') { recevoirSoldes(d.soldes || {}); return; }
+    if (d.type === 'positions') { recevoirPositions(d.positions || {}); return; }
     if (d.type === 'histo') {
       // Le relevé « Performance » capté : tout l'historique du compte, dans la même file.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerHisto(d); })
@@ -104612,6 +104832,36 @@ function swdSeanceSwing(c,d){
       return;
     }
   }
+
+  function recevoirSoldes(S) {
+    if (!on()) return;
+    Object.keys(S).forEach(function (cle) {
+      var nom = compteDe(cle); if (!nom || !Array.isArray(S[cle])) return;
+      if (typeof window.tvpSoldes === 'function') { try { window.tvpSoldes(nom, S[cle]); } catch (e) { console.error('Synchro Tradovate (solde) :', e); } }
+    });
+  }
+  function recevoirPositions(P) {
+    TVX.positions = TVX.positions || {};
+    var recu = Date.now();
+    Object.keys(P).forEach(function (cle) {
+      var x = P[cle] || {}, nom = compteDe(cle);
+      if (!nom) { delete TVX.positions[cle]; return; }
+      TVX.positions[cle] = { nom: nom, at: Number(x.at) || recu, recu: recu, liste: Array.isArray(x.liste) ? x.liste : [] };
+    });
+    try { window.dispatchEvent(new CustomEvent('jd-tvx-positions')); } catch (e) {}
+  }
+  /* Les positions ouvertes des comptes reliés, encore fraîches (l'onglet Tradovate les redit chaque minute ; au-delà de
+     2 min 30 sans nouvelles, il est fermé et on ne sait plus rien). */
+  window.tvxPositions = function () {
+    var out = [], m = Date.now();
+    if (!on()) return out;
+    Object.keys(TVX.positions || {}).forEach(function (cle) {
+      var x = TVX.positions[cle];
+      if (!x || m - x.recu > 150000) return;
+      (x.liste || []).forEach(function (p) { out.push(Object.assign({ cle: cle, nom: x.nom, at: x.at }, p)); });
+    });
+    return out;
+  };
 
   // Le compte Minotor relié à une clé Tradovate (env|id).
   function compteDe(cle) {
@@ -105315,6 +105565,152 @@ function tvnBulle(t,s){
   el.innerHTML='<span class="tvx-toast-logo"></span><div><b>'+esc(t)+'</b>'+(s?'<span>'+esc(s)+'</span>':'')+'</div>';
   banc.appendChild(el);requestAnimationFrame(function(){el.classList.add('vu')});
   setTimeout(function(){el.classList.remove('vu');setTimeout(function(){el.remove()},400)},7000);
+}
+/* ═══ LE PAYOUT DÉTECTÉ TOUT SEUL (outils/tradovate/payout.js, préfixe tvp) ═══
+   Une des idées de la synchro Tradovate choisies par l'utilisateur (18 octobre 2026) : « Quand l'argent sort d'un compte
+   (le solde baisse sans trade), Minotor le voit et propose : « Payout détecté : $1,500 sur Lucid 25K. L'enregistrer ? » En
+   un clic, la comptabilité, le cycle du compte et le certificat sont prêts. »
+   L'extension (0.5) remet les soldes du jour des comptes reliés : le P&L réalisé (realizedPnL) et le solde du compte
+   (amount), à leur heure. Minotor garde la dernière lecture de chaque compte (acc.tvx.cb) ; d'une lecture à la suivante,
+   ce que le solde a bougé moins ce que les trades ont réalisé, c'est l'argent entré ou sorti sans trade. Une sortie d'au
+   moins 100 $ (plus une marge pour les commissions des trades d'entre-temps) d'un compte financé ou live est proposée
+   comme un payout — jamais un challenge (un reset y fait aussi baisser le solde), ni un compte cramé, ni un payout déjà
+   enregistré.
+   La proposition : la cloche (« Payout détecté »), un bandeau en tête de la fiche du compte ; « L'enregistrer » ouvre la
+   fenêtre « Signaler un payout » déjà remplie (signalerPayout) : le payout rejoint le compte (son cycle), la
+   comptabilité (le profit split), et son certificat se dessine dans le coffre-fort. */
+var TVP_MIN=100;
+function tvpUsd(v){var n=Math.abs(Number(v)||0),d=Math.round(n*100)%100?2:0;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function tvpJour(iso){var d=new Date(String(iso||'').slice(0,10)+'T12:00:00');return isNaN(d)?String(iso||''):d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+// Les symboles du bandeau : ceux de veille.js (la classe cvl-ic leur donne leur taille).
+function tvpSF(n){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[n]?jdSF(n,'cvl-ic'):''}
+// La dernière lecture d'une liste de soldes (le jour le plus récent, puis l'heure).
+function tvpDerniere(L){
+  var l=(L||[]).filter(function(x){return x&&x.amt!=null&&isFinite(Number(x.amt))});
+  l.sort(function(a,b){return a.td<b.td?-1:a.td>b.td?1:(Number(a.ts)||0)-(Number(b.ts)||0)});
+  return l.length?l[l.length-1]:null;
+}
+/* Ce que les trades ont réalisé entre deux lectures : le même jour, l'écart du P&L réalisé ; d'un jour à l'autre, la fin du
+   jour d'avant (si la liste la donne), les jours d'entre-deux qu'elle donne, ceux qu'elle ne donne pas lus dans le carnet,
+   et le jour de la nouvelle lecture. Rend aussi le nombre de trades d'entre-deux (la marge des commissions). */
+function tvpRealise(prev,der,L,pd,acc){
+  if(prev.td===der.td)return {v:(Number(der.pnl)||0)-(Number(prev.pnl)||0),n:tvpNTrades(pd,prev.td,der.td,prev.ts,der.ts)};
+  var par={};(L||[]).forEach(function(x){if(x&&x.td)par[x.td]=x});
+  var v=0;
+  v+=par[prev.td]?(Number(par[prev.td].pnl)||0)-(Number(prev.pnl)||0):0;
+  var T=(pd&&pd.tv&&pd.tv.trades)||[], f=null;
+  try{if(typeof tvTauxFn==='function')f=tvTauxFn(pd,acc)}catch(_){f=null}
+  var jours={};T.forEach(function(t){if(t&&t.date>prev.td&&t.date<der.td)(jours[t.date]=jours[t.date]||[]).push(t)});
+  Object.keys(par).forEach(function(td){if(td>prev.td&&td<der.td)delete jours[td]});
+  Object.keys(par).forEach(function(td){if(td>prev.td&&td<der.td)v+=Number(par[td].pnl)||0});
+  Object.keys(jours).forEach(function(td){jours[td].forEach(function(t){v+=f&&typeof tvNet==='function'?tvNet(t,f):(Number(t.brut)||0)})});
+  v+=Number(der.pnl)||0;
+  return {v:v,n:tvpNTrades(pd,prev.td,der.td,prev.ts,der.ts)};
+}
+function tvpNTrades(pd,de,a){var n=0;((pd&&pd.tv&&pd.tv.trades)||[]).forEach(function(t){if(t&&t.date>=de&&t.date<=a)n++});return n}
+// Un payout déjà enregistré sur le compte (le même montant à 1 % près, à sept jours près) : on ne le propose pas.
+function tvpDeja(pd,m,td){
+  var t0=new Date(td+'T12:00:00').getTime();
+  return (typeof payoutsListe==='function'?payoutsListe(pd):[]).some(function(p){
+    var j=Math.abs(new Date(String(p.date||'').slice(0,10)+'T12:00:00').getTime()-t0)/864e5;
+    return j<=7&&Math.abs(Number(p.montant)-m)<=Math.max(5,m*.01);
+  });
+}
+/* Les soldes d'un compte relié (sync.js) : la dernière lecture gardée, un payout proposé s'il y a lieu. */
+function tvpSoldes(nom,L){
+  var d=typeof getUserData==='function'?getUserData():null, acc=d&&d.accounts&&d.accounts[nom];
+  if(!acc||!acc.tvx)return null;
+  var der=tvpDerniere(L);if(!der)return null;
+  var prev=acc.tvx.cb, x=acc.tvx, P=null;
+  var cb={td:der.td,amt:Number(der.amt),pnl:Number(der.pnl)||0,ts:Number(der.ts)||Date.now()};
+  if(prev&&JSON.stringify(prev)===JSON.stringify(cb))return null;
+  if(prev&&prev.amt!=null&&cb.ts>=Number(prev.ts||0)&&cb.td>=prev.td&&(acc.phase||'challenge')==='funded'&&acc.state!=='blown'){
+    var pd=acc.funded, R=tvpRealise(prev,der,L,pd,acc);
+    var hors=Math.round(((cb.amt-Number(prev.amt))-R.v)*100)/100, marge=25+5*R.n;
+    if(hors<=-(TVP_MIN+marge)){
+      var m=Math.round(-hors);
+      x.retraits=Array.isArray(x.retraits)?x.retraits:[];
+      if(!tvpDeja(pd,m,cb.td)&&!x.retraits.some(function(r){return r.td===cb.td&&Math.abs(r.montant-m)<=1})){
+        P={id:'p'+cb.td.replace(/-/g,'')+'-'+m,td:cb.td,montant:m,avant:Number(prev.amt),attendu:Math.round((Number(prev.amt)+R.v)*100)/100,apres:cb.amt,ts:cb.ts,etat:''};
+        x.retraits.push(P);
+        if(x.retraits.length>20)x.retraits=x.retraits.slice(-20);
+      }
+    }
+  }
+  acc.tvx=Object.assign({},x,{cb:cb});
+  try{window.jdSauverMuet=1;saveUserData(d)}catch(_){}finally{window.jdSauverMuet=0}
+  if(P)tvpNotifier(nom,P);
+  return P;
+}
+function tvpNotifier(nom,P){
+  var data=getUserData();if(!data||typeof notifEtat!=='function')return;
+  var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
+  var cle='tvp:'+nom+'|'+P.id;if(N.nv[cle])return;
+  N.nv[cle]=Date.now();
+  var x={id:'tvp-'+nom+'-'+P.id,t:'tvx-payout',k:nom,pid:P.id,nom:typeof nomDe==='function'?nomDe(nom):nom,montant:P.montant,td:P.td,ts:Date.now()};
+  N.liste=[x].concat(N.liste||[]).slice(0,40);
+  if(typeof notifSauver==='function')notifSauver(data);
+  if(typeof notifBadge==='function')notifBadge();
+  try{if(typeof notif!=='undefined'&&notif.ouvert&&typeof notifRendre==='function')notifRendre()}catch(_){}
+  if(typeof notifBulles==='function')notifBulles([x]);
+  // La fiche du compte ouverte : son bandeau paraît tout de suite.
+  tvpBandeauMaj(nom);
+}
+// Le bandeau de la fiche ouverte suit les propositions : la plus récente en attente, sinon rien.
+function tvpBandeauMaj(k){
+  try{
+    var h=document.getElementById('modal-hero');if(!h)return;
+    if(typeof currentView==='undefined'||currentView!=='account'||currentAccount!==k||!h.classList.contains('cpt-fh'))return;
+    h.querySelectorAll('.tvp').forEach(function(b){b.remove()});
+    var x=tvpBandeauHTML(k);if(x)h.insertAdjacentHTML('afterbegin',x);
+  }catch(_){}
+}
+// Les propositions en attente d'un compte.
+function tvpEnAttente(k){
+  var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];
+  return acc&&acc.tvx&&Array.isArray(acc.tvx.retraits)?acc.tvx.retraits.filter(function(r){return r&&!r.etat}):[];
+}
+/* Le bandeau en tête de la fiche (fiche.js, comme celui de veille.js : les mêmes classes .cvl) */
+function tvpBandeauHTML(k){
+  var L=tvpEnAttente(k);if(!L.length)return '';
+  var P=L[L.length-1], q=String(k).replace(/'/g,'');
+  return '<div class="cvl tvp" role="status" data-tvp="'+esc(P.id)+'" data-casse="non"><span class="cvl-tu ok" aria-hidden="true">'+(tvpSF('money_dollar_circle')||'$')+'</span>'
+    +'<div class="cvl-t"><b>Payout détecté : '+tvpUsd(P.montant)+' le '+esc(tvpJour(P.td))+'</b><em>Ton solde Tradovate est à '+tvpUsd(P.apres)+' ; tes trades le portaient à '+tvpUsd(P.attendu!=null?P.attendu:P.avant)+'. Un payout ?</em></div>'
+    +'<div class="cvl-a"><button type="button" class="cvl-b or" onclick="event.stopPropagation();tvpEnregistrer(\''+q+'\',\''+esc(P.id)+'\')">'+(tvpSF('checkmark')||'')+'L’enregistrer</button>'
+    +'<button type="button" class="cvl-b" onclick="event.stopPropagation();tvpNon(\''+q+'\',\''+esc(P.id)+'\')">Ce n’est pas un payout</button></div></div>';
+}
+// « L'enregistrer » : la fenêtre « Signaler un payout », déjà remplie. Enregistré, la proposition est faite.
+async function tvpEnregistrer(k,id){
+  var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc||!acc.tvx)return;
+  var P=(acc.tvx.retraits||[]).find(function(r){return r.id===id});if(!P||typeof signalerPayout!=='function')return;
+  var ret=await signalerPayout(k,{montant:P.montant,date:P.td,tvp:P.id,titre:'Payout détecté',ok:'L’enregistrer',
+    texte:'Le solde du compte Tradovate a baissé de '+tvpUsd(P.montant)+' le '+tvpJour(P.td)+', sans trade.'});
+  if(!ret)return;
+  var d2=getUserData(),a2=d2.accounts[k],P2=a2&&a2.tvx&&(a2.tvx.retraits||[]).find(function(r){return r.id===id});
+  if(P2){P2.etat='fait';P2.ret=ret.date;try{await saveUserData(d2)}catch(_){}}
+  tvpRetirerNotif(k,id);
+  tvpBandeauMaj(k);
+}
+// « Ce n'est pas un payout » : la proposition s'efface, elle ne revient plus.
+function tvpNon(k,id){
+  var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc||!acc.tvx)return;
+  var P=(acc.tvx.retraits||[]).find(function(r){return r.id===id});if(!P)return;
+  P.etat='non';saveUserData(d);
+  tvpRetirerNotif(k,id);
+  tvpBandeauMaj(k);
+}
+function tvpRetirerNotif(k,id){
+  var d=getUserData();if(!d||typeof notifEtat!=='function')return;
+  var N=notifEtat(d),n=(N.liste||[]).length;N.liste=(N.liste||[]).filter(function(x){return x.id!=='tvp-'+k+'-'+id});
+  if(N.liste.length!==n){if(typeof notifSauver==='function')notifSauver(d);if(typeof notifBadge==='function')notifBadge()}
+}
+// La notification : la fiche du compte, et la fenêtre déjà remplie.
+function tvpOuvrir(k,id){
+  var d=getUserData(),acc=d&&d.accounts&&d.accounts[k];if(!acc)return;
+  try{if(typeof openPhase==='function')openPhase(typeof estLive==='function'&&estLive(acc)?'live':'funded')}catch(_){}
+  try{openAccountPage(k)}catch(_){}
+  var P=(acc.tvx&&acc.tvx.retraits||[]).find(function(r){return r.id===id});
+  if(P&&!P.etat)setTimeout(function(){tvpEnregistrer(k,id)},250);
 }
 </script>
 <!--/CPF-JS-->

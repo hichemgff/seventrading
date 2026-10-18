@@ -101,6 +101,10 @@
         .catch(function (e) { console.error('Synchro Tradovate :', e); });
       return;
     }
+    // 0.5 : les soldes des comptes reliés (un payout se lit dans le solde qui baisse sans trade, payout.js) et leurs
+    // positions ouvertes (l'horloge de la position du Mode Trading, outils/trading/horloge.js).
+    if (d.type === 'soldes') { recevoirSoldes(d.soldes || {}); return; }
+    if (d.type === 'positions') { recevoirPositions(d.positions || {}); return; }
     if (d.type === 'histo') {
       // Le relevé « Performance » capté : tout l'historique du compte, dans la même file.
       TVX.file = (TVX.file || Promise.resolve()).then(function () { return appliquerHisto(d); })
@@ -108,6 +112,36 @@
       return;
     }
   }
+
+  function recevoirSoldes(S) {
+    if (!on()) return;
+    Object.keys(S).forEach(function (cle) {
+      var nom = compteDe(cle); if (!nom || !Array.isArray(S[cle])) return;
+      if (typeof window.tvpSoldes === 'function') { try { window.tvpSoldes(nom, S[cle]); } catch (e) { console.error('Synchro Tradovate (solde) :', e); } }
+    });
+  }
+  function recevoirPositions(P) {
+    TVX.positions = TVX.positions || {};
+    var recu = Date.now();
+    Object.keys(P).forEach(function (cle) {
+      var x = P[cle] || {}, nom = compteDe(cle);
+      if (!nom) { delete TVX.positions[cle]; return; }
+      TVX.positions[cle] = { nom: nom, at: Number(x.at) || recu, recu: recu, liste: Array.isArray(x.liste) ? x.liste : [] };
+    });
+    try { window.dispatchEvent(new CustomEvent('jd-tvx-positions')); } catch (e) {}
+  }
+  /* Les positions ouvertes des comptes reliés, encore fraîches (l'onglet Tradovate les redit chaque minute ; au-delà de
+     2 min 30 sans nouvelles, il est fermé et on ne sait plus rien). */
+  window.tvxPositions = function () {
+    var out = [], m = Date.now();
+    if (!on()) return out;
+    Object.keys(TVX.positions || {}).forEach(function (cle) {
+      var x = TVX.positions[cle];
+      if (!x || m - x.recu > 150000) return;
+      (x.liste || []).forEach(function (p) { out.push(Object.assign({ cle: cle, nom: x.nom, at: x.at }, p)); });
+    });
+    return out;
+  };
 
   // Le compte Minotor relié à une clé Tradovate (env|id).
   function compteDe(cle) {

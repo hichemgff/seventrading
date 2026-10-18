@@ -6,10 +6,11 @@
  *
  * Messages page → extension : {source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'}
  *   (ack porte lotId et les ids des trades rangés ; histoAck porte cle et emp)
- * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'} */
+ * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'soldes'|'positions'}
+ *   (soldes : les soldes du jour des comptes reliés ; positions : leurs positions ouvertes, {at, liste}) */
 (function () {
   'use strict';
-  var VER = '0.4.1';
+  var VER = '0.5.0';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}
@@ -32,7 +33,16 @@
     }
     if (r.lots) r.lots.forEach(function (lot) { versPage('lot', { lot: lot }); });
     if (r.histo) r.histo.forEach(function (h) { versPage('histo', { env: h.env, compte: h.compte, csv: h.csv, emp: h.emp, cle: h.cle }); });
+    // Les soldes (un payout se lit dans le solde qui baisse sans trade) et les positions (l'horloge de la position) :
+    // seulement quand ils changent ; une position ouverte se redit à chaque tirage (son heure de fraîcheur, at).
+    if (r.soldes) { var s1 = JSON.stringify(r.soldes); if (s1 !== soldesVus) { soldesVus = s1; versPage('soldes', { soldes: r.soldes }); } }
+    if (r.positions) {
+      var ouvertes = Object.keys(r.positions).some(function (k) { return (r.positions[k].liste || []).length; });
+      var s2 = JSON.stringify(Object.keys(r.positions).map(function (k) { return [k, r.positions[k].liste]; }));
+      if (s2 !== positionsVues || ouvertes) { positionsVues = s2; versPage('positions', { positions: r.positions }); }
+    }
   }
+  var soldesVus = '', positionsVues = '';
 
   function tirer() { auWorker({ k: 'pull' }).then(pousser); }
 

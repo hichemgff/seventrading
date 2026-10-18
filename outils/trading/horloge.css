@@ -1,0 +1,51 @@
+/* ═══ L'HORLOGE DE TA POSITION (outils/trading/horloge.css) ═══
+   L'îlot en bas à gauche de la salle (dans #mt, z-index 28 : sous les bulles 30, les titres en grand 40, la pause 42,
+   le compte à rebours 45 et l'explication d'une news 29) : le verre épais d'Apple, l'anneau d'Activité (piste opaque,
+   arc plein au gris d'Apple, l'ambre des alertes de la salle quand le temps passé est un avertissement), le temps en
+   chiffres blancs. Il ne prend pas la souris (les blocs dessous restent cliquables), sauf « +N » et « ×N comptes »
+   qui ont leur bulle. Au téléphone, sur toute la largeur en bas, les bulles de l'assistant au-dessus de lui. */
+#mt-hor{position:fixed;left:20px;bottom:20px;z-index:28;display:flex;align-items:center;gap:12px;box-sizing:border-box;
+  max-width:min(600px,calc(100vw - 40px));min-height:68px;padding:8px 18px 8px 8px;border-radius:999px;pointer-events:none;
+  background:rgba(30,30,32,.95);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);
+  border:1px solid rgba(255,255,255,.1);color:#fff;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Geist',sans-serif}
+#mt-hor.entre{animation:mthIn .5s cubic-bezier(.2,.9,.25,1.12) both}
+@keyframes mthIn{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.mth-an{position:relative;flex:0 0 52px;width:52px;height:52px;display:grid;place-items:center}
+.mth-svg{position:absolute;inset:0;width:52px;height:52px;overflow:visible}
+.mth-piste{fill:none;stroke:#3A3A3C;stroke-width:4.8}
+.mth-arc{fill:none;stroke:#AEAEB2;stroke-width:4.8;stroke-linecap:round;transition:stroke-dasharray 1s linear}
+.mth-arc.vide{stroke-linecap:butt}
+#mt-hor.ora .mth-arc{stroke:#F5A524}
+.mth-cran{stroke:rgba(235,235,245,.72);stroke-width:1.6;stroke-linecap:round}
+.mth-c{position:relative;font-size:12.5px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums;color:#fff;line-height:1}
+.mth-c.long{font-size:10px}
+.mth-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+.mth-l1{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.mth-d{font-size:15px;font-weight:600;letter-spacing:-.012em;color:#fff;line-height:1.25}
+.mth-etat{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.72);
+  font-size:11.5px;font-weight:600;white-space:nowrap}
+#mt-hor.ora .mth-etat{color:#FFC266}
+.mth-etat[hidden]{display:none}
+.mth-l2{display:flex;flex-wrap:wrap;column-gap:0;row-gap:1px;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.62);min-width:0}
+.mth-l2>span{white-space:nowrap}
+.mth-l2>span+span::before{content:'·';margin:0 6px;color:rgba(235,235,245,.38)}
+.mth-dur{font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.62)}
+.mth-pos{color:rgba(235,235,245,.86);font-weight:500}
+.mth-qui[data-tip],.mth-plus{pointer-events:auto;cursor:default}
+.mth-qui[data-tip]{text-decoration:underline dotted rgba(235,235,245,.34);text-underline-offset:3px}
+.mth-plus{flex:0 0 auto;align-self:center;display:inline-grid;place-items:center;min-width:30px;height:26px;padding:0 9px;border-radius:999px;
+  background:#2C2C2E;color:rgba(235,235,245,.8);font-size:12px;font-weight:600}
+/* Les derniers blocs restent atteignables au-dessus de l'îlot. */
+html.mth-on #mt.mur .mt-grille,html.mth-on #mt.colonne .mt-grille{padding-bottom:112px}
+/* Entre 861 et 999 px, les bulles de l'assistant (en bas à droite) le chevaucheraient : elles montent. */
+@media (max-width:999px){html.mth-on #mt-bulles{bottom:104px}}
+@media (max-width:860px){
+  #mt-hor{left:12px;right:12px;bottom:12px;max-width:none;min-height:64px;padding:8px 14px 8px 8px;border-radius:26px}
+  .mth-d{font-size:14.5px}
+  .mth-l2,.mth-dur{font-size:12px}
+  html.mth-on #mt.mur .mt-grille,html.mth-on #mt.colonne .mt-grille{padding-bottom:104px}
+  html.mth-on #mt-bulles{bottom:96px}
+}
+html.v2-calme #mt-hor.entre{animation:none}
+html.v2-calme .mth-arc{transition:none}
+@media (prefers-reduced-motion:reduce){#mt-hor.entre{animation:none}.mth-arc{transition:none}}
