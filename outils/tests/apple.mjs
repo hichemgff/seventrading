@@ -73,6 +73,13 @@ if(SWING){const SWP="if(!getUserData().accounts['TRD-1-F'])"+(await import('./sw
 if(SWING)etats.push(['swing commu',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});__db['posts/zsp']={uid:'u3',pseudo:'SniperNQ',texte:'Mon short sur le S&P.',img:false,cree:Date.now()-50*6e4,votes:{},nCom:0,cat:'position',sp:{sym:'MES',nom:'Micro S&P 500',sens:'short',qty:2,de:'2026-09-02',hDe:'16:20',iso:'2026-09-08',h:'17:30',e:7700,s:7580,st:7760,c:[7580],R:2,net:1192,n:6,we:1,m:'cible',th:'Divergence baissière sur le daily.'}};__db['posts/zsr']={uid:'u2',pseudo:'Eyniss',texte:'Belle gestion.',img:false,cree:Date.now()-60*6e4,votes:{},nCom:0,cat:'position',rp:{pid:'zsp',uid:'u3',pseudo:'SniperNQ',cat:'position'}};soc.posts=null;switchView('commu');soc.onglet='fil';sf.sec='positions';renderCommu()"],
   ['swing commu compo',"var b=document.querySelector('.cm-rac [onclick^=\"swmRacPosition\"]');b&&b.click()"],['swing commu grand',"swmOuvrir('zsp')"]);
 const tout={}, total={};
+// le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
+if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
+  ['swing comparateur liste',"cpf.vueL='liste';renderComparateur()"],
+  ['swing comparateur fiche',"cpf.vueL='cartes';renderComparateur();var e=document.querySelector('#cpf-host .cpx-c-in');e&&e.click()"],
+  ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('apex','intraday'),id('alpha','standard'),id('topstep','topstep')];cpfModal(true)"],
+  ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','apex')"],
+  ['swing cycles',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('sim')"]);
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
   if(!nom.startsWith('séance'))await p.evaluate(F);
