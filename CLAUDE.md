@@ -4866,6 +4866,11 @@ moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.
 un samedi ou un dimanche, ces échecs ne disent rien du code. Plusieurs tests lancés en même temps chargent la machine : un
 échec d'horloge ou de geste qui ne se reproduit pas seul se relance au calme avant d'être pris pour un défaut — et s'il se
 reproduit sous charge, il se cherche (le menu ⋯ des positions qui se refermait était un vrai défaut, voir `SWF.menuXY`).
+Relevé le 18 octobre 2026 (quatre voies en même temps, après la fusion du Swing et de la synchro Tradovate) : `mtrade.mjs`
+(son horloge, installée sans pause, avance avec le temps réel : il attend moins de 10 s entre l'installation et ses premières
+lectures — 5 échecs d'heure, de bulle et de compte à rebours, et « Échap pendant un geste ») et `tvxe2e.mjs` (la capture
+finale attend une police) échouent sous charge et passent seuls ; `veille.mjs` mesure maintenant la boîte de la carte
+(`offsetWidth`, comme `geoo.mjs` : l'arrivée des cartes, encore en cours, la réduisait à l'œil).
 
 ## Idées évoquées, pas encore demandées
 

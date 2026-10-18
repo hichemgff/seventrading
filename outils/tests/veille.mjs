@@ -98,10 +98,11 @@ const re=await p.evaluate(async()=>{const d=getUserData(),a=d.accounts.D2;a.veil
   return notifEtat(getUserData()).liste.filter(x=>x.t==='compte').map(x=>x.id)});
 ok(re.length===1&&/^cv-D2-drawdown/.test(re[0]),'après un relevé, la notification du compte : '+re.join(','));
 
-// Mes comptes : la carte le dit dans son bandeau (toujours 320 × 599)
+// Mes comptes : la carte le dit dans son bandeau (toujours 320 × 599 : sa boîte, comme geoo.mjs — l'arrivée des cartes,
+// en cours sur une machine chargée, la réduit à l'œil sans changer sa taille)
 await p.evaluate(()=>{switchView('dashboard');openPhase('challenge')});await p.waitForTimeout(900);
 const carte=await p.evaluate(()=>{const c=[...document.querySelectorAll('.account-card.cpt-c')].find(x=>/Topstep 50K #2/.test(x.innerText));if(!c)return null;
-  const r=c.getBoundingClientRect(),bd=c.querySelector('.cpt-bd');return {bd:bd?bd.innerText.replace(/\s+/g,' '):'',w:Math.round(r.width),h:Math.round(r.height),
+  const bd=c.querySelector('.cpt-bd');return {bd:bd?bd.innerText.replace(/\s+/g,' '):'',w:c.offsetWidth,h:c.offsetHeight,
     orange:bd?getComputedStyle(bd.querySelector('.ap-badge')).color:''}});
 ok(carte&&/^Drawdown touché \? le \d+ \S+ à 15:51$/.test(carte.bd)&&carte.w===320&&carte.h===599,'la carte : « '+(carte&&carte.bd)+' » ('+(carte&&carte.w)+' × '+(carte&&carte.h)+')');
 ok(carte&&carte.orange==='rgb(255, 159, 67)','« Drawdown touché ? » en orange (un avertissement) : '+(carte&&carte.orange));
