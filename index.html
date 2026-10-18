@@ -54759,6 +54759,8 @@ function statsCalc(per){
 
   // ── L'argent reel. Une ligne du registre qui nomme un compte herite de
   //    la firme de ce compte ; sinon c'est la firme ecrite sur la ligne.
+  //    Le registre est l'argent reel : la vue « Demo » n'en lit rien (ni payout, ni depense, ni jalon de payout).
+  const regP=monde==='demo'?[]:(d.accounting.payouts||[]), regE=monde==='demo'?[]:(d.accounting.expenses||[]);
   const roi={};
   // La liste deroulante du registre propose le nom affiche d'un compte, qui
   // n'est pas toujours sa cle : sans cette table les deux se manqueraient et
@@ -54775,7 +54777,7 @@ function statsCalc(per){
   };
   // Chaque ligne de payout datee rejoint les jalons du jour — sauf celle qui
   // ne fait que redire un payout deja marque sur le compte a la meme date.
-  (d.accounting.payouts||[]).forEach(function(r){
+  regP.forEach(function(r){
     const iso=String(r.date||'').slice(0,10); if(!iso||!moisOK(iso))return;
     const cle=String(r.account||'').trim();
     if(cle&&payoutsVus[iso+'|'+cle])return;
@@ -54811,11 +54813,11 @@ function statsCalc(per){
     if(!roi[k])roi[k]={nom:f||'Sans prop firm',dep:0,pay:0,nDep:0,nPay:0};
     return roi[k];
   };
-  (d.accounting.expenses||[]).forEach(function(r){
+  regE.forEach(function(r){
     if(!moisOK(r.date))return;
     const R2=touchR(firmeLigne(r)); R2.dep+=Number(r.price)||0; R2.nDep++;
   });
-  (d.accounting.payouts||[]).forEach(function(r){
+  regP.forEach(function(r){
     if(!moisOK(r.date))return;
     const R2=touchR(firmeLigne(r)); R2.pay+=Number(r.amount)||0; R2.nPay++;
   });
@@ -54865,13 +54867,14 @@ function statsCalc(per){
   Object.keys(accs).forEach(function(n){
     if(accs[n].payoutSorti&&moisOK(accs[n].payoutAt))aPayout[n]=1;
   });
-  (d.accounting.payouts||[]).forEach(function(r){
+  regP.forEach(function(r){
     if(r&&r.account&&moisOK(r.date))aPayout[r.account]=1;
   });
 
   var gP=0,gC=0, cTot=0,cVal=0, fTot=0,fPay=0;
   Object.keys(accs).forEach(function(n){
     const a=accs[n], e=a.state||'active', ph=a.phase||'challenge';
+    if(!jdMondeOk(a,monde))return;
     const passe=(e==='passed'&&moisOK(a.passedAt));
     const crame=(e==='blown'&&moisOK(a.blownAt));
     const paye=!!aPayout[n];
