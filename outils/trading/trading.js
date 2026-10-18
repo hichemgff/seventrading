@@ -1291,11 +1291,16 @@ function mtCalTout(){var P=mtPref();P.cal={dev:null,imp:MT_IMPACTS.map(function(
 /* ══════════ Tes comptes en séance ══════════ */
 function mtCompte(n){var A=(getUserData()||{}).accounts||{};return A[n]||null}
 function mtPhase(a){return (a.phase||'challenge')==='funded'?(typeof estLive==='function'&&estLive(a)?'live':'funded'):'challenge'}
-var MT_PH={challenge:'Challenge',funded:'Financé',live:'Live'};
+var MT_PH={challenge:'Challenge',funded:'Financé',live:'Live',demo:'Démo'};
+/* Un compte démo (outils/demo/) : en séance comme les autres — les règles de la firme qu'il suit (flat, news) valent pour lui —,
+   mais rangé à part, après les comptes réels, dans son groupe « Démo » ; jamais dans le groupe d'une vraie prop firm. */
+function mtDemo(a){return typeof estDemo==='function'&&estDemo(a)}
+function mtSect(a){return mtDemo(a)?'demo':mtPhase(a)}
+function mtDemoPil(){return typeof jdDemoPil==='function'?jdDemoPil():''}
 function mtActifs(){
-  var A=(getUserData()||{}).accounts||{},rang={challenge:0,funded:1,live:2};
+  var A=(getUserData()||{}).accounts||{},rang={challenge:0,funded:1,live:2,demo:3};
   return Object.keys(A).filter(function(n){return (A[n].state||'active')==='active'}).sort(function(x,y){
-    return (rang[mtPhase(A[x])]-rang[mtPhase(A[y])])||String(nomDe(x)).localeCompare(String(nomDe(y)),'fr',{numeric:true});
+    return (rang[mtSect(A[x])]-rang[mtSect(A[y])])||String(nomDe(x)).localeCompare(String(nomDe(y)),'fr',{numeric:true});
   });
 }
 // Les comptes tradés aujourd'hui : tous les comptes actifs, sauf ceux que le trader a retirés.
@@ -1362,24 +1367,30 @@ function mtInfo(n,now){
   var R=mtRegles(a),ph=mtPhase(a),F=R.F,fl=F?mtFlat(F,now):null,E=null;
   try{E=typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
   var dll=Number(a.dailyLoss)>0?Number(a.dailyLoss):mtMontant(R.T&&R.T.dll),taille=R.T&&R.T.sizing&&!/^non$/i.test(R.T.sizing)&&!/^oui\s*\(scaling/i.test(R.T.sizing)?R.T.sizing:(Number(a.clipSize)>0?a.clipSize+' contrat'+(a.clipSize>1?'s':''):'');
-  var pf=String(a.propFirm||'').trim();
+  var pf=String(a.propFirm||'').trim(),fk=F&&F.id?'f:'+F.id:'n:'+pf.toLowerCase(),dm=mtDemo(a);
+  // fk : la firme (ses logos) ; gk : le groupe — un compte démo n'entre jamais dans celui d'une vraie prop firm.
   return {n:n,a:a,R:R,ph:ph,F:F,fl:fl,E:E,dll:dll,tl:mtTaille(taille),nw:mtNewsDe(a),scal:F&&F.scalping&&!/^tout type/i.test(F.scalping)?F.scalping:'',
-    ddPct:E&&E.base>0?Math.max(0,Math.min(100,E.room/E.base*100)):null,fk:F&&F.id?'f:'+F.id:'n:'+pf.toLowerCase(),fnom:F&&F.nom?F.nom:(pf||'Autre prop firm')};
+    ddPct:E&&E.base>0?Math.max(0,Math.min(100,E.room/E.base*100)):null,fk:fk,gk:dm?'demo':fk,demo:dm,fnom:F&&F.nom?F.nom:dm&&(!pf||pf==='—')?'Compte libre':(pf||'Autre prop firm')};
 }
 /* Les groupes de comptes (Tes comptes, Ta discipline) : les groupes linkés d'abord (data.liens), puis les autres
    comptes réunis par prop firm ; un compte seul de sa firme reste à part (seuls). L'ordre suit celui des comptes en séance. */
 function mtGroupes(S,now){
   var d=getUserData()||{},L=[],I={},pris={},G=[],rang={};
-  try{L=typeof lkListe==='function'?lkListe(d):[]}catch(_){L=[]}
   S.forEach(function(n,i){rang[n]=i;var x=mtInfo(n,now);if(x)I[n]=x});
+  // Les groupes linkés, chacun dans son monde : un groupe qui mêlerait comptes réels et comptes démo se scinde (outils/demo/).
+  if(typeof dmopLiens==='function')L=dmopLiens(function(n){return !!I[n]},d).map(function(g){return {id:g.id,nom:g.l.nom,comptes:g.m,demo:g.demo}});
+  else try{L=typeof lkListe==='function'?lkListe(d):[]}catch(_){L=[]}
   L.forEach(function(l){
     var c=(l.comptes||[]).filter(function(n){return !!I[n]}).sort(function(a,b){return rang[a]-rang[b]});if(!c.length)return;
-    c.forEach(function(n){pris[n]=1});G.push({cle:'lk:'+l.id,type:'lien',nom:String(l.nom||'Groupe linké'),I:c.map(function(n){return I[n]})});
+    c.forEach(function(n){pris[n]=1});G.push({cle:'lk:'+l.id,type:'lien',nom:String(l.nom||'Groupe linké'),demo:!!l.demo,I:c.map(function(n){return I[n]})});
   });
+  // Puis par firme ; les comptes démo ensemble, dans le groupe « Comptes démo » (gk), jamais dans celui de leur firme.
   var F={},ordre=[],seuls=[];
-  S.forEach(function(n){var x=I[n];if(!x||pris[n])return;if(!F[x.fk]){F[x.fk]={cle:x.fk,type:'firme',nom:x.fnom,I:[]};ordre.push(x.fk)}F[x.fk].I.push(x)});
-  ordre.forEach(function(k){if(F[k].I.length>1)G.push(F[k]);else seuls.push(F[k].I[0])});
-  G.sort(function(a,b){return (a.type===b.type?0:a.type==='lien'?-1:1)||rang[a.I[0].n]-rang[b.I[0].n]});
+  S.forEach(function(n){var x=I[n];if(!x||pris[n])return;var k=x.gk||x.fk;
+    if(!F[k]){F[k]=k==='demo'?{cle:k,type:'demo',nom:'Comptes démo',demo:true,I:[]}:{cle:k,type:'firme',nom:x.fnom,I:[]};ordre.push(k)}F[k].I.push(x)});
+  // (le groupe « Comptes démo » reste un groupe, même d'un seul compte : les comptes démo ne vont jamais « à part » avec les réels)
+  ordre.forEach(function(k){if(F[k].I.length>1||k==='demo')G.push(F[k]);else seuls.push(F[k].I[0])});
+  G.sort(function(a,b){return ((a.demo?1:0)-(b.demo?1:0))||(a.type===b.type?0:a.type==='lien'?-1:1)||rang[a.I[0].n]-rang[b.I[0].n]});
   return {G:G,seuls:seuls,I:I};
 }
 /* Les menus déroulants (accordéons maison : un bouton aria-expanded qui commande sa région, Entrée / Espace au clavier).
@@ -1414,13 +1425,16 @@ function mtLogos(I){
   var vus={},L=[];I.forEach(function(x){var p=String(x.a.propFirm||'');if(vus[x.fk])return;vus[x.fk]=1;L.push(fLogo(p,'mt-lg')||'<i>'+esc(p.slice(0,2)||'?')+'</i>')});
   return '<span class="mt-gr-lg" aria-hidden="true">'+L.slice(0,3).map(function(l){return '<span>'+l+'</span>'}).join('')+'</span>';
 }
-function mtPhases(I){var P={};I.forEach(function(x){P[x.ph]=1});return Object.keys(P).map(function(p){return MT_PH[p]}).join(', ')}
+function mtPhases(I){var P={};I.forEach(function(x){P[x.demo?'demo':x.ph]=1});return Object.keys(P).map(function(p){return MT_PH[p]}).join(', ')}
+// La petite ligne d'un groupe : « 2 comptes · Challenge » ; celle d'un groupe de comptes démo ne redit pas « Démo » : sa pastille
+// le dit, devant (outils/demo/).
+function mtGrSous(g){return g.I.length+' compte'+(g.I.length>1?'s':'')+(g.demo?'':' · '+esc(mtPhases(g.I)))}
 // Un menu déroulant : l'en-tête (logos, nom, ce qui le résume, chevron), puis sa région.
 function mtGroupeHTML(b,g,ouvert,id,resume,sous,corps){
   return '<section class="mt-gr'+(ouvert?' ouvert':'')+' '+g.type+'">'
     +'<button type="button" class="mt-gr-h" id="'+id+'-h" aria-expanded="'+ouvert+'" aria-controls="'+id+'" data-g="'+esc(g.cle)+'" data-mf="g-'+b+'-'+esc(g.cle)+'" onclick="mtGroupe(\''+b+'\',this.dataset.g)">'
       +mtLogos(g.I)
-      +'<span class="mt-gr-n"><b>'+(g.type==='lien'?'<span class="mt-gr-ln" aria-label="Comptes linkés">'+mtIco('chaine')+'</span>':'')+'<span>'+esc(g.nom)+'</span></b><small>'+sous+'</small></span>'
+      +'<span class="mt-gr-n"><b>'+(g.type==='lien'?'<span class="mt-gr-ln" aria-label="Comptes linkés">'+mtIco('chaine')+'</span>':'')+'<span>'+esc(g.nom)+'</span></b>'+(g.demo?'<small class="mt-gr-dm">'+mtDemoPil()+'<span>'+sous+'</span></small>':'<small>'+sous+'</small>')+'</span>'
       +resume
       +'<span class="mt-gr-ch" aria-hidden="true">'+mtIco('bas')+'</span>'
     +'</button>'
@@ -1450,9 +1464,10 @@ function mtResumeG(I,now){
 // Une ligne de compte, compacte : nom, phase et firme, heure de flat ; puis drawdown, perte max du jour, taille et news.
 function mtCompteHTML(x,now,PL,logo,sansFirme){
   var n=x.n,a=x.a,ph=x.ph,F=x.F,fl=x.fl,E=x.E,nw=x.nw,tl=x.tl,dll=x.dll,ddPct=x.ddPct;
-  return '<article class="mt-cpt '+ph+'">'
+  return '<article class="mt-cpt '+ph+(x.demo?' demo':'')+'">'
     +'<header>'+(logo?'<span class="mt-cpt-lg">'+(fLogo(a.propFirm||'','mt-lg')||'<i>'+esc(String(nomDe(n)).slice(0,2))+'</i>')+'</span>':'')
-      +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F&&!sansFirme?' · '+esc(F.nom):'')+'</span></small></div>'
+      +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small>'+(x.demo?mtDemoPil()+(F&&!sansFirme?'<span>'+esc(F.nom)+'</span>':'')
+        :'<i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F&&!sansFirme?' · '+esc(F.nom):'')+'</span>')+'</small></div>'
       +(fl!=null?'<span class="mt-flat '+mtFlatCls(fl,now)+'" data-tip="Heure à laquelle la firme veut que tu sois flat">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>':'')
     +'</header>'
     +'<div class="mt-cpt-g">'
@@ -1474,7 +1489,7 @@ function mtB_comptes(el,x){
   if(MT.choix){
     h+='<div class="mt-choix"><div class="mt-choix-t"><span>Les comptes que tu trades aujourd’hui</span><span><button type="button" class="mt-lien" onclick="mtTous(true)">Tous</button><button type="button" class="mt-lien" onclick="mtTous(false)">Aucun</button></span></div>'
       +'<div class="mt-choix-l">'+A.map(function(n){var a=mtCompte(n),on=S.indexOf(n)>=0;
-        return '<button type="button" class="mt-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-n="'+esc(n)+'" onclick="mtBascule(this.dataset.n)"><i class="mt-ph '+mtPhase(a)+'"></i>'+(fLogo(a.propFirm||'','mt-lg')||'')+esc(nomDe(n))+'</button>'}).join('')+'</div></div>';
+        return '<button type="button" class="mt-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-n="'+esc(n)+'" onclick="mtBascule(this.dataset.n)"><i class="mt-ph '+mtSect(a)+'"></i>'+(fLogo(a.propFirm||'','mt-lg')||'')+esc(nomDe(n))+(mtDemo(a)?mtDemoPil():'')+'</button>'}).join('')+'</div></div>';
   }
   if(!S.length){el.innerHTML=h+mtVide('Aucun compte choisi','Choisis les comptes que tu trades aujourd’hui.');return}
   var PL=typeof mtPlan==='function'?mtPlan():null;   // le plan du jour (l'équation posée), lu une fois
@@ -1493,12 +1508,16 @@ function mtB_comptes(el,x){
   h+='<div class="mt-cpt-l">';
   if(nG)h+='<div class="mt-gr-a"><span>'+nG+' groupe'+(nG>1?'s':'')+(GR.seuls.length?' · '+GR.seuls.length+' compte'+(GR.seuls.length>1?'s':'')+' à part':'')+'</span>'
     +mtGroupesToutHTML('c',ouv.some(Boolean))+'</div>';
-  h+='<div class="mt-grs">'+GR.G.map(function(g,i){
+  var grH=function(g,i){
     var melange=g.I.some(function(z){return z.fk!==g.I[0].fk});
-    return mtGroupeHTML('c',g,ouv[i],'mt-gc-'+i,mtResumeG(g.I,now),g.I.length+' compte'+(g.I.length>1?'s':'')+' · '+esc(mtPhases(g.I))+(g.type==='lien'&&!melange?' · '+esc(g.I[0].fnom):''),
+    return mtGroupeHTML('c',g,ouv[i],'mt-gc-'+i,mtResumeG(g.I,now),mtGrSous(g)+(g.type==='lien'&&!melange?' · '+esc(g.I[0].fnom):''),
       '<div class="mt-cpts">'+g.I.map(function(r){return mtCompteHTML(r,now,PL,melange,!melange)}).join('')+'</div>');
-  }).join('')+'</div>';
+  };
+  h+='<div class="mt-grs">'+GR.G.map(function(g,i){return g.demo?'':grH(g,i)}).join('')+'</div>';
   if(GR.seuls.length)h+=(nG?'<div class="mt-st">À part<em>'+GR.seuls.length+' compte'+(GR.seuls.length>1?'s':'')+'</em></div>':'')+'<div class="mt-cpts seuls">'+GR.seuls.map(function(r){return mtCompteHTML(r,now,PL,true)}).join('')+'</div>';
+  // Les comptes démo, après tout le réel : leurs groupes (outils/demo/).
+  var nD=GR.G.filter(function(g){return g.demo}).reduce(function(x,g){return x+g.I.length},0);
+  if(nD)h+='<div class="mt-st mt-st-dm">Démo<em>'+nD+' compte'+(nD>1?'s':'')+' démo</em></div><div class="mt-grs mt-grs-dm">'+GR.G.map(function(g,i){return g.demo?grH(g,i):''}).join('')+'</div>';
   h+='</div>';
   el.innerHTML=h;
 }
@@ -1593,7 +1612,7 @@ function mtB_discipline(el,x){
   S.forEach(function(n){if(par[n])avec.push(n)});
   var GR=mtGroupes(avec,Date.now()),nG=GR.G.length,ouv=GR.G.map(function(g){return mtOuvert('d',g.cle,nG)});
   if(nG)h+='<div class="mt-gr-a"><span>Par groupe de comptes</span>'+mtGroupesToutHTML('d',ouv.some(Boolean))+'</div>';
-  h+=GR.G.map(function(g,gi){
+  var dg=function(g,gi){
     var M=[],ix={};
     g.I.forEach(function(x){(par[x.n]||[]).forEach(function(i){
       var c=i.group+'\u0001'+i.label+'\u0001'+(i.desc||'');
@@ -1602,10 +1621,13 @@ function mtB_discipline(el,x){
     })});
     var ok=M.filter(function(m){return m.keys.every(function(k){return ch[k]})}).length,pc=M.length?Math.round(ok/M.length*100):0;
     var res='<span class="mt-gr-s dsc"><span class="mt-dsc-sc2'+(ok===M.length?' plein':'')+'"><span><b>'+ok+'</b>/'+M.length+'</span><i style="--w:'+pc+'%"></i></span></span>';
-    return mtGroupeHTML('d',g,ouv[gi],'mt-gd-'+gi,res,g.I.length+' compte'+(g.I.length>1?'s':'')+' · '+esc(mtPhases(g.I)),
+    return mtGroupeHTML('d',g,ouv[gi],'mt-gd-'+gi,res,mtGrSous(g),
       '<div class="mt-dsc-gl">'+M.map(function(m){return item(m.i,m)}).join('')+'</div>');
-  }).join('');
-  GR.seuls.forEach(function(x){h+=grp(esc(nomDe(x.n)),par[x.n],fLogo(x.a.propFirm||'','mt-lg'))});
+  };
+  h+=GR.G.map(function(g,gi){return g.demo?'':dg(g,gi)}).join('');
+  GR.seuls.forEach(function(x){h+=grp(esc(nomDe(x.n))+(x.demo?mtDemoPil():''),par[x.n],fLogo(x.a.propFirm||'','mt-lg'))});
+  // Les groupes des comptes démo, après tout le réel (outils/demo/).
+  h+=GR.G.map(function(g,gi){return g.demo?dg(g,gi):''}).join('');
   el.innerHTML='<div class="mt-dsc-cols">'+h+'</div></div>'
     +(autres?'<p class="mt-src">'+autres+' règle'+(autres>1?'s':'')+' de comptes que tu ne trades pas aujourd’hui, dans la Discipline.</p>':'');
 }

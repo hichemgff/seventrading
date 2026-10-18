@@ -504,9 +504,10 @@ function swd2Cartes(W){
   var A=(getUserData()||{}).accounts||{}, cartes=[], gen=W.rows.filter(function(r){return !r.compte}), parC={};
   if(gen.length)cartes.push({cle:'*',rows:gen});
   W.rows.forEach(function(r){if(r.compte)(parC[r.compte]=parC[r.compte]||[]).push(r)});
-  var rang={challenge:0,funded:1,live:2};
+  // Les comptes démo après les comptes réels (outils/demo/ : dscSectDe).
+  var rang={challenge:0,funded:1,live:2,demo:3},sect=typeof dscSectDe==='function'?dscSectDe:dscPhaseDe;
   Object.keys(parC).sort(function(x,y){var a=A[x]||{},b=A[y]||{};
-    return (rang[dscPhaseDe(a)]-rang[dscPhaseDe(b)])||swNom(x).localeCompare(swNom(y),'fr',{numeric:true})})
+    return (rang[sect(a)]-rang[sect(b)])||swNom(x).localeCompare(swNom(y),'fr',{numeric:true})})
     .forEach(function(k){cartes.push({cle:k,rows:parC[k]})});
   return cartes;
 }
@@ -522,10 +523,10 @@ function swd2CarteHTML(c,W,i){
   var A=(getUserData()||{}).accounts||{}, gen=c.cle==='*', a=gen?null:(A[c.cle]||{}), cases=[];
   c.rows.forEach(function(r){cases=cases.concat(r.cases)});
   var dues=cases.filter(function(x){return x.due}), ok=dues.filter(function(x){return x.on}).length, plein=dues.length>0&&ok===dues.length;
-  var ph=gen?'':dscPhaseDe(a);
+  var ph=gen?'':dscPhaseDe(a),dm=!gen&&typeof estDemo==='function'&&estDemo(a);
   var tete=gen
     ?'<span class="dsc-c-logo gen">'+swd2Ico('pile')+'</span><div class="dsc-c-t"><b>Pour tous les comptes</b><small class="dsc-sr">Tes règles de swing</small></div>'
-    :'<span class="dsc-c-logo">'+dscLogo(a.propFirm)+'</span><div class="dsc-c-t"><b>'+swd2E(swNom(c.cle))+'</b><small><span class="dsc-ph '+ph+'">'+DSC_PH[ph]+'</span>'
+    :'<span class="dsc-c-logo">'+dscLogo(a.propFirm)+'</span><div class="dsc-c-t"><b>'+swd2E(swNom(c.cle))+'</b><small>'+(dm&&typeof jdDemoPil==='function'?jdDemoPil():'<span class="dsc-ph '+ph+'">'+DSC_PH[ph]+'</span>')
       +swd2E(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
   var mini='<span class="dsc-md'+(plein&&!W.futur?' plein':'')+'" data-tip="'+ok+' sur '+dues.length+' tenues"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">'
     +swd2CasesHTML(cases,W,13,7,false)+'</svg><em>'+ok+'/'+dues.length+'</em></span>';

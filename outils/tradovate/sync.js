@@ -312,18 +312,36 @@
   };
 
   /* ── Mon profil → Préférences → Synchro Tradovate ── */
+  /* Un compte démo de Minotor (outils/demo/) se relie aussi : la liste le range à part, « Comptes démo », et son nom le dit.
+     L'environnement « demo » de Tradovate ne dit rien de lui (les comptes des prop firms y sont aussi) : rien n'est supposé. */
+  function estDemoMinotor(a) { return typeof estDemo === 'function' && estDemo(a); }
+  function nomOption(n, a) {
+    var nm = String(typeof nomDe === 'function' ? nomDe(n) : n);
+    return estDemoMinotor(a) && !/d[ée]mo\b/i.test(nm) ? nm + ' · démo' : nm;
+  }
   function optionsComptes(selCle) {
     var d = getUserData(); if (!d || !d.accounts) return '';
     var dejaLie = {}; Object.keys(d.accounts).forEach(function (n) { var x = d.accounts[n].tvx; if (x) dejaLie[x.env + '|' + x.id] = n; });
     var html = '<option value="">Choisir un compte…</option>';
-    ['challenge', 'funded'].forEach(function (ph) {
-      var noms = Object.keys(d.accounts).filter(function (n) { return (d.accounts[n].phase || 'challenge') === ph && !d.accounts[n].tvx; });
+    ['challenge', 'funded', 'demo'].forEach(function (ph) {
+      var noms = Object.keys(d.accounts).filter(function (n) {
+        var a = d.accounts[n]; if (a.tvx) return false;
+        return ph === 'demo' ? estDemoMinotor(a) : !estDemoMinotor(a) && (a.phase || 'challenge') === ph;
+      });
       if (!noms.length) return;
-      html += '<optgroup label="' + (ph === 'challenge' ? 'Challenges' : 'Financés / Live') + '">';
-      noms.forEach(function (n) { html += '<option value="' + esc(n) + '">' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + '</option>'; });
+      html += '<optgroup label="' + (ph === 'challenge' ? 'Challenges' : ph === 'demo' ? 'Comptes démo' : 'Financés / Live') + '">';
+      noms.forEach(function (n) { html += '<option value="' + esc(n) + '">' + esc(nomOption(n, d.accounts[n])) + '</option>'; });
       html += '</optgroup>';
     });
     return html;
+  }
+  // Le serveur Tradovate d'un compte : « Démo » / « Live » ; pour qui a des comptes démo dans Minotor, « Tradovate démo » (sa bulle
+  // dit que ce n'est pas un compte démo de Minotor).
+  function envHTML(env) {
+    var d = getUserData(), dm = d && d.accounts && Object.keys(d.accounts).some(function (n) { return estDemoMinotor(d.accounts[n]); });
+    if (!dm) return env === 'live' ? 'Live' : 'Démo';
+    return '<span class="tvx-env" data-tip="' + esc(env === 'live' ? 'Le serveur réel de Tradovate.' : 'Le serveur démo de Tradovate, celui des comptes des prop firms aussi : ce n’est pas un compte démo de Minotor.') + '">'
+      + (env === 'live' ? 'Tradovate live' : 'Tradovate démo') + '</span>';
   }
   function tvSyncProfilHTML() {
     var d = (typeof getUserData === 'function') ? getUserData() : null;
@@ -353,8 +371,8 @@
         h += '<div class="tvx-relies">';
         relies.forEach(function (n) {
           var x = d.accounts[n].tvx;
-          h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + '</b>'
-            + '<span>' + esc(x.nom) + ' · ' + (x.env === 'live' ? 'Live' : 'Démo') + (x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>' : '') + '</span></div>'
+          h += '<div class="tvx-lie"><div><b>' + esc(typeof nomDe === 'function' ? nomDe(n) : n) + (estDemoMinotor(d.accounts[n]) && typeof jdDemoPil === 'function' ? jdDemoPil() : '') + '</b>'
+            + '<span>' + esc(x.nom) + ' · ' + envHTML(x.env) + (x.histo ? ' · <em class="tvx-ok">✓ historique importé</em>' : '') + '</span></div>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
           // L'étape guidée : tant que l'historique n'est pas importé, les trois clics à faire dans Tradovate.
           if (!x.histo) {
@@ -373,7 +391,7 @@
         h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';
         vus.forEach(function (cle) {
           var c = TVX.vus[cle];
-          h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + (c.env === 'live' ? 'Live' : 'Démo') + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
+          h += '<div class="tvx-vu"><div><b>' + esc(c.nom || c.id) + '</b><span>' + envHTML(c.env) + (c.taille ? ' · $' + Math.round(c.taille / 1000) + 'K' : '') + '</span></div>'
             + '<div class="tvx-vu-a"><select class="jd-sel" data-cle="' + esc(cle) + '" onchange="tvxLier(this)">' + optionsComptes(cle) + '</select>'
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxIgnorer(\'' + esc(cle) + '\')" data-tip="Ne plus proposer ce compte">Ignorer</button></div></div>';
         });

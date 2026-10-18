@@ -182,7 +182,9 @@ function swtFeuSem(now){
 /* ══════════ 5. Le bloc « Tes positions » ══════════ */
 function swtPositionHTML(x,now){
   var p=x.p,I=x.I,c=x.c,A=(getUserData()||{}).accounts||{},sens=p.sens==='short'?'Short':'Long',o=swOuvMs(p),id=swE(p.id);
-  var cps=x.cs.length?x.cs.map(function(k){var f=String(A[k].propFirm||'');return '<span class="swt-cp">'+(typeof fLogo==='function'&&fLogo(f,'mt-lg')||'<i>'+swE(f.slice(0,2)||'?')+'</i>')+'<b>'+swE(swNom(k))+'</b></span>'}).join('')
+  // Un compte démo (outils/demo/) porte la pastille « Démo », après les comptes réels de la position.
+  var cs=typeof dmopReelsDabord==='function'?dmopReelsDabord(x.cs):x.cs;
+  var cps=cs.length?cs.map(function(k){var f=String(A[k].propFirm||'');return '<span class="swt-cp'+(typeof estDemo==='function'&&estDemo(A[k])?' demo':'')+'">'+(typeof fLogo==='function'&&fLogo(f,'mt-lg')||'<i>'+swE(f.slice(0,2)||'?')+'</i>')+'<b>'+swE(swNom(k))+'</b>'+(typeof dmopPil==='function'?dmopPil(A[k]):'')+'</span>'}).join('')
     :'<span class="swt-cp hc">Hors compte Minotor</span>';
   var px=c?(c.est?'≈ ':'')+swPx(c.p,p.sym):'—';
   var src=c?(c.est?'direct estimé':I.fut?'différé ~10 min':'différé'):(swErr('cotes')?'source indisponible':'le cours arrive…');
@@ -216,7 +218,7 @@ function swtPositionHTML(x,now){
 // Un compte du swing en résumé : le drawdown restant avec le latent de ses positions, le risque au stop, la nuit. rm : ce que
 // le plan de la semaine permet par position (quand le compte n'en porte aucune).
 function swtCompteHTML(E,now,rm){
-  var a=E.a,ph=typeof mtPhase==='function'?mtPhase(a):'challenge',DD=E.DD,F=E.F;
+  var a=E.a,ph=typeof mtPhase==='function'?mtPhase(a):'challenge',DD=E.DD,F=E.F,dm=typeof estDemo==='function'&&estDemo(a);
   var ddv=E.ddLat!=null?E.ddLat:(DD&&isFinite(DD.room)?DD.room:null),pc=DD&&DD.base>0&&ddv!=null?Math.max(0,Math.min(100,ddv/DD.base*100)):null;
   var fl=F&&E.flat&&typeof mtFlat==='function'?mtFlat(F,now):null;
   var nuit=E.nuitOk?{v:'Autorisée',s:'ce compte l’autorise',c:''}
@@ -228,10 +230,11 @@ function swtCompteHTML(E,now,rm){
     :E.ouv.length?{v:swUsd(E.ris),c:q!=null&&q>=.5?'swt-k-r':q!=null&&q>=.25?'swt-k-o':'',s:q!=null?Math.round(q*100)+' % du drawdown restant':E.verr?'gain verrouillé '+swUsd(E.verr):'—'}
     :rm!=null&&DD&&DD.room>0?{v:rm?swUsd(DD.room*rm/100):'Aucune',c:'',s:rm?'ce que ton plan permet par position':'ton feu est au stop'}
     :{v:'—',c:'',s:'aucune position'};
-  return '<article class="mt-cpt swt-c '+ph+'">'
+  return '<article class="mt-cpt swt-c '+ph+(dm?' demo':'')+'">'
     +'<header><span class="mt-cpt-lg">'+(typeof fLogo==='function'&&fLogo(a.propFirm||'','mt-lg')||'<i>'+swE(String(swNom(E.k)).slice(0,2))+'</i>')+'</span>'
-      +'<div class="mt-cpt-n"><b>'+swE(swNom(E.k))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+(typeof MT_PH!=='undefined'?MT_PH[ph]:'')+(F&&F.nom?' · '+swE(F.nom):'')
-        +(E.ouv.length?' · '+swPlur(E.ouv.length,'position'):'')+'</span></small></div></header>'
+      +'<div class="mt-cpt-n"><b>'+swE(swNom(E.k))+'</b><small>'+(dm&&typeof jdDemoPil==='function'?jdDemoPil()+'<span>'+(F&&F.nom?swE(F.nom):'')+(E.ouv.length?(F&&F.nom?' · ':'')+swPlur(E.ouv.length,'position'):'')+'</span>'
+        :'<i class="mt-ph '+ph+'"></i><span>'+(typeof MT_PH!=='undefined'?MT_PH[ph]:'')+(F&&F.nom?' · '+swE(F.nom):'')
+        +(E.ouv.length?' · '+swPlur(E.ouv.length,'position'):'')+'</span>')+'</small></div></header>'
     +'<div class="mt-cpt-g swt-g3">'
       +(DD&&pc!=null?'<div class="mt-kv dd '+(pc<25?'rouge':pc<50?'ambre':'')+'" data-tip="'+swE('Drawdown restant '+swUsd(DD.room)+' sur '+swUsd(DD.base)+(E.latN?' ; avec le latent de ses positions ('+swUsd(E.lat,true)+') : '+swUsd(ddv):''))+'">'
           +'<em>Drawdown'+(E.latN?' avec le latent':'')+'</em><b>'+swUsd(ddv)+'</b><i style="--w:'+pc.toFixed(1)+'%"></i></div>'
@@ -388,9 +391,10 @@ function swtDiscipline(el,x){
   var gen=it.filter(function(i){return !i.compte}),par={};
   it.forEach(function(i){if(i.compte)(par[i.compte]=par[i.compte]||[]).push(i)});
   if(gen.length)h+=grp('Pour tous les comptes',gen);
-  var avec=Object.keys(par),GR=typeof mtGroupes==='function'?mtGroupes(avec,now):{G:[],seuls:[]},nG=GR.G.length,ouv=GR.G.map(function(g){return mtOuvert('d',g.cle,nG)});
+  var avec=Object.keys(par);if(avec.length>1&&typeof dmopReelsDabord==='function')avec=dmopReelsDabord(avec);
+  var GR=typeof mtGroupes==='function'?mtGroupes(avec,now):{G:[],seuls:[]},nG=GR.G.length,ouv=GR.G.map(function(g){return mtOuvert('d',g.cle,nG)});
   if(nG)h+='<div class="mt-gr-a"><span>Par groupe de comptes</span>'+mtGroupesToutHTML('d',ouv.some(Boolean))+'</div>';
-  h+=GR.G.map(function(g,gi){
+  var dg=function(g,gi){
     var M=[],ix={};
     g.I.forEach(function(z){(par[z.n]||[]).forEach(function(i){
       var c=i.group+'\u0001'+i.label+'\u0001'+(i.desc||'');
@@ -399,10 +403,13 @@ function swtDiscipline(el,x){
     })});
     var ok=M.filter(function(m){return m.keys.every(function(k){return ch[k]})}).length,pc2=M.length?Math.round(ok/M.length*100):0;
     var res='<span class="mt-gr-s dsc"><span class="mt-dsc-sc2'+(ok===M.length?' plein':'')+'"><span><b>'+ok+'</b>/'+M.length+'</span><i style="--w:'+pc2+'%"></i></span></span>';
-    return mtGroupeHTML('d',g,ouv[gi],'mt-gd-'+gi,res,g.I.length+' compte'+(g.I.length>1?'s':'')+' · '+swE(mtPhases(g.I)),
+    return mtGroupeHTML('d',g,ouv[gi],'mt-gd-'+gi,res,typeof mtGrSous==='function'?mtGrSous(g):g.I.length+' compte'+(g.I.length>1?'s':'')+' · '+swE(mtPhases(g.I)),
       '<div class="mt-dsc-gl">'+M.map(function(m){return item(m.i,m)}).join('')+'</div>');
-  }).join('');
-  GR.seuls.forEach(function(z){h+=grp(swE(swNom(z.n)),par[z.n],typeof fLogo==='function'?fLogo(z.a.propFirm||'','mt-lg'):'')});
+  };
+  h+=GR.G.map(function(g,gi){return g.demo?'':dg(g,gi)}).join('');
+  GR.seuls.forEach(function(z){h+=grp(swE(swNom(z.n))+(z.demo&&typeof jdDemoPil==='function'?jdDemoPil():''),par[z.n],typeof fLogo==='function'?fLogo(z.a.propFirm||'','mt-lg'):'')});
+  // Les groupes des comptes démo, après tout le réel (outils/demo/).
+  h+=GR.G.map(function(g,gi){return g.demo?dg(g,gi):''}).join('');
   el.innerHTML='<div class="mt-dsc-cols">'+h+'</div></div>';
 }
 
