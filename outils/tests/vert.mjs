@@ -63,6 +63,12 @@ if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')
   ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
   ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
   ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
+// l'argent en mode Swing (outils/swing/sw-argent.js) : la comptabilité filtrée, la feuille et son mode, le bilan, le coffre — sur
+// le trader plus riche de swdemo2.mjs (sa comptabilité : des lignes des deux modes et une sans mode)
+if(SWING){const SWP="if(!getUserData().accounts['TRD-1-F'])"+(await import('./swdemo2.mjs')).SW_PLUS+";try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});";
+  etats.push(['swing compta',SWP+"switchView('compta-global')"],['swing compta mois',SWP+"switchView('compta-mensuel')"],['swing compta journal',SWP+"switchView('compta-global');cpVue('j')"],
+    ['swing compta feuille',SWP+"switchView('compta-global');cpVue('j');cpjOuvrir('exp','x9')"],['swing compta sans mode',SWP+"switchView('compta-global');swaSansVoir()"],
+    ['swing bilan',SWP+"switchView('compta-global');cpbOuvrir()"],['swing coffre',SWP+"switchView('payout')"])}
 const tout={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
