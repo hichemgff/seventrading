@@ -874,7 +874,7 @@ await voir('macro');
 t=await lireT('macro');
 const mxc=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-mxc')].map(c=>c.className.replace('eq-mxc','').trim()+':'+c.querySelector('b').textContent+' '+c.querySelector('em').textContent));
 await fermerV();
-ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Forex Factory/.test(t.badge)&&/90 min/.test(t.tip),'macro : '+t.niv+' · '+t.cle+' (une annonce pèse 90 min : je coupe autour)');
+ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Calendrier Minotor/.test(t.badge)&&/90 min/.test(t.tip),'macro : '+t.niv+' · '+t.cle+' (une annonce pèse 90 min : je coupe autour)');
 ok(mxc.length===6&&mxc.some(x=>/Pétrole \+0,5 %/.test(x))&&mxc.some(x=>/^pos:Poids lourds/.test(x))&&mxc.some(x=>/Fed et taux 3,75 – 4,00 %/.test(x))&&mxc.some(x=>/Le fil 3 titres/.test(x)),'macro en composantes, avec leur couleur : '+mxc.join(' | '));
 const pre=await p.evaluate(()=>EQ.preFeu);
 ok(pre==='prudence','la journée sans le clip (et ta forme, en forme) : '+pre+' (8 sur 14, deux rouges)');

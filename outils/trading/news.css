@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════
    LES NEWS EXPLIQUÉES (news.js) — les deux niveaux du fil, le verdict pour le Nasdaq, la plaque d'explication
    Au style d'Apple (le Mode Trading garde ses couleurs de blocs ; apple.css ne passe pas dans #mt) :
-   · Urgent = le rouge de FinancialJuice (inchangé, une marque) ; important = le filet à l'orange du fil (sa couleur
+   · Urgent = le rouge de la source (inchangé, une marque) ; important = le filet à l'orange du fil (sa couleur
      d'identité, comme le trait blanc d'une donnée US) et la pastille « Important ». Ni vert, ni rouge, ni or, ni turquoise
      pour l'importance.
    · Le verdict : la pastille d'Apple (capsule #2C2C2E, sans bordure), le symbole à la couleur du verdict — vert d'Apple

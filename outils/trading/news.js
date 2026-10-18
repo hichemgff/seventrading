@@ -3,7 +3,7 @@
    Demande de l'utilisateur : « expliquer les news importantes quand elles sortent, qu'on puisse cliquer dessus et
    avoir une explication et également savoir si c'est positif ou négatif pour le Nasdaq, et les news importantes
    également mais pas urgentes ».
-   · Deux niveaux d'importance dans le fil : « Urgent » (le rouge de FinancialJuice, inchangé) et « Important » —
+   · Deux niveaux d'importance dans le fil : « Urgent » (le rouge de la source, inchangé) et « Important » —
      les titres qui comptent pour le Nasdaq sans être en rouge. Un lexique maison les lit (MT_NX_THEMES : thèmes,
      mots anglais ET français — le fil peut être traduit —, poids, signaux de ton ; MT_NX_EXCL : ce qui n'est jamais
      important ; MT_NX_AMORTIS : les avis de banques et les sources étrangères comptent moins) ; un chiffre américain
@@ -418,12 +418,12 @@ function mtNxTon(T,en,fr){
   });
   return {p:p,n:n};
 }
-// Le début d'un titre, là où FinancialJuice nomme qui parle : avant les deux-points, sinon les deux premiers mots.
+// Le début d'un titre, là où la source nomme qui parle : avant les deux-points, sinon les deux premiers mots.
 function mtNxSource(t){t=String(t||'');var i=t.indexOf(':');return i>0&&i<90?t.slice(0,i):t.split(' ').slice(0,2).join(' ')}
 var MT_NX_AVIS=mtNxRe("sees|expects?|forecasts?|predicts?|projects?|says|said|estimates?|on fed|fms|survey|anticipe@?|pr[ée]voit|s\'attend@?|estime@?|selon");
 function mtNxGrosMv(txt){var m=MT_NX_MV.exec(txt||'');return m?parseFloat(m[1].replace(',','.')):0}
 /* ══════════ Lire un titre ══════════
-   en / fr = le titre et sa traduction (le fil peut être lu en français). o.rouge = rouge chez FinancialJuice (urgent).
+   en / fr = le titre et sa traduction (le fil peut être lu en français). o.rouge = rouge à la source (urgent).
    → {niv: 'urgent' | 'important' | 'donnee' | '', theme, score, verdict, ampleur, themes, chiffre, ind, surprise,
       qui, poids, lieux, excl} */
 function mtNxLire(en,fr,o){
@@ -480,7 +480,7 @@ function mtNxLire(en,fr,o){
   A.mv=mv;
   return A;
 }
-// Une annonce du calendrier (Forex Factory) : l'indicateur, sa glose, et, une fois tombé, le chiffre lu dans le fil.
+// Une annonce du calendrier (api/agenda) : l'indicateur, sa glose, et, une fois tombé, le chiffre lu dans le fil.
 function mtNxLireEvt(e,r){
   var A={kind:'cal',e:e,niv:'annonce',theme:'autre',verdict:'neutre',ampleur:'faible',ind:null,surprise:null,res:r||null,pays:e&&e.pays||''};
   if(!e)return A;
@@ -911,7 +911,7 @@ function mtNxHTML(A){
     +'</header>'
     +'<div class="mt-nx-c">'
       +'<h2 id="mt-nx-titre" lang="'+O.lang+'">'+esc(O.titre)+'</h2>'
-      +(O.vo?'<p class="mt-nx-vo" lang="'+O.voLang+'"><em>'+(cal?'Forex Factory':'VO')+'</em>'+esc(O.vo)+'</p>':'')
+      +(O.vo?'<p class="mt-nx-vo" lang="'+O.voLang+'"><em>VO</em>'+esc(O.vo)+'</p>':'')
       // Le verdict, en grand.
       +(avant?'<div class="mt-nx-vd sel" id="mt-nx-vd"><span class="mt-nx-vg" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1.4l3.2 3.9H2.8zM6 10.6L2.8 6.7h6.4z"/></svg></span>'
           +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>Selon le chiffre</b><span>Au-dessus des attentes : '+esc((MT_NX_V[A.ind.haut]||MT_NX_V.neutre).n.toLowerCase())+' · en dessous : '+esc((MT_NX_V[A.ind.bas]||MT_NX_V.neutre).n.toLowerCase())+'</span></div>'
@@ -934,8 +934,6 @@ function mtNxHTML(A){
     +'<footer class="mt-nx-f">'
       +'<span class="mt-nx-o'+(A.src==='ia'?' ia':'')+'"'+(A.src==='ia'?' data-tip="Explication rédigée par Claude (Anthropic) à partir du titre : une lecture, qui peut se tromper."':' data-tip="Le moteur de Minotor lit le titre avec un lexique (thèmes, mots anglais et français) et la table des indicateurs : une lecture rapide, qui peut se tromper sur un titre ambigu."')+'>'
         +mtIco(A.src==='ia'?'ia':'boussole')+'<span>'+(A.src==='ia'?'Lecture enrichie par l’IA (Claude)':MTNX.ia[A.id]==='att'?'Lecture Minotor · l’IA affine…':'Lecture Minotor (règles)')+'</span></span>'
-      +(cal?'<a class="mt-nx-a" data-nx="src" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">'+mtIco('externe')+'Forex Factory</a>'
-        :A.l?'<a class="mt-nx-a" data-nx="src" href="'+esc(A.l)+'" target="_blank" rel="noopener noreferrer">'+mtIco('externe')+'Lire sur FinancialJuice</a>':'')
       +'<p class="mt-nx-av">Une lecture des réactions habituelles du marché, pas une prévision ni un conseil d’achat ou de vente.</p>'
     +'</footer>';
   return h;

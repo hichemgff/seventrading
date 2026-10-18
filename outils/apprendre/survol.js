@@ -271,7 +271,6 @@ var LX_FORMES={
   'tradovate':['tradovate'],
   'rithmic':['rithmic'],
   'ninjatrader':['ninjatrader'],
-  'tradingview':['tradingview'],
   'dom':['=DOM'],
   'carnet':['carnet d\'ordres','order book'],
   'time-sales':['time & sales','time and sales'],

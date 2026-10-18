@@ -511,7 +511,7 @@ function mtPeriode(p,f){
   if(f==='M'){var m=/^(\d{4})-(\d{2})/.exec(s);return m?MT_MOIS_C[+m[2]-1].replace('.','')+' '+m[1]:s}
   return mtTempsTxt(s.slice(0,10),'jour','D');
 }
-// La prochaine publication, lue dans le calendrier Forex Factory (toutes les annonces américaines de la semaine).
+// La prochaine publication, lue dans le calendrier (api/agenda) (toutes les annonces américaines de la semaine).
 function mtMacProchaine(E){
   if(!E.ff)return null;var now=Date.now();
   var L=(MT.agenda.evts||[]).concat(MT.agenda.faibles||[]).filter(function(e){return e.pays==='USD'&&e.ts>now-60e3&&E.ff.test(e.titre)}).sort(function(a,b){return a.ts-b.ts});
@@ -661,7 +661,7 @@ function mtBibMacroBloc(el,x,I,E,b){
       +'<div class="mt-kv"><em>Précédente</em><b>'+(av?fmt(av[1]):'—')+'</b></div>'
       +'<div class="mt-kv"><em>Sur un an</em><b>'+(a1==null?'—':M.u==='pct'?(a1>0?'+':a1<0?'−':'')+mtFr(Math.abs(a1),1)+' pt':mtPct(a1,1))+'</b></div>'
       +'<div class="mt-kv"><em>Prochaine</em><b>'+(nx?esc(mtJourTxt(nx.ts,{weekday:'short',day:'numeric',month:'short'}))+' '+mtHM(nx.ts):'—')+'</b>'
-        +'<small>'+(nx?esc(nx.impact==='High'?'fort impact':nx.impact==='Medium'?'impact moyen':'impact faible'):E.ff?'pas dans le calendrier de la semaine':'non suivie par Forex Factory')+'</small></div></div>'
+        +'<small>'+(nx?esc(nx.impact==='High'?'fort impact':nx.impact==='Medium'?'impact moyen':'impact faible'):E.ff?'pas dans le calendrier de la semaine':'pas dans le calendrier Minotor')+'</small></div></div>'
     +'<div class="mt-g"><div class="mt-g-c"></div><div class="mt-g-leg"></div></div>'
     +'<p class="mt-mc-ph"><b>Pour le NQ</b> '+esc(E.ph)+'</p>'
     +mtBibSrc(esc(mtMacSrc(d.src))+' · données de '+esc(mtPeriode(P[np-1][0],d.f))+' · relu à '+mtHM(S.t));

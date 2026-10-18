@@ -52,7 +52,8 @@ var CM_SECS=[['tout','Tout','fil'],['seances','Séances','courbe'],['payouts','P
 var CM_DANS=[['seance','Séance','courbe'],['payout','Payout','payout'],['macro','Analyse macro','globe'],['micro','Analyse micro','cible']];
 var CM_IMG_MAX=6;
 var CM_ENV=new WeakMap();
-// L'état du compositeur : sf.att = ce qui est joint (seance, graph, payout, challenge, macro), sf.dans = la section choisie.
+// L'état du compositeur : sf.att = ce qui est joint (seance, payout, challenge, macro), sf.dans = la section choisie ;
+// une séance = sf.iso (le jour) et sf.gK (le compte dont on montre le graphique).
 if(!('att' in sf)){sf.att=null;sf.dans='';sf.sec='tout';sf.ana='tout'}
 
 /* ═══ CE QU'UNE PUBLICATION PORTE ═══ */
@@ -80,12 +81,19 @@ function sfPayload(p){return cmEnv(p).s||null}
 /* L'enveloppe : le texte, SF_MARQUE, puis ce que la publication porte de plus (x) et sa séance (s). L'ancienne
    version (la production d'avant, un onglet resté ouvert) prend ce qui suit SF_MARQUE pour une séance : avec une
    séance, ses champs restent au premier niveau et le reste va dans « _v2 » ; sans séance, « ~ » devant le JSON,
-   que JSON.parse refuse — elle ne montre alors que le texte et l'image, jamais une fausse séance. */
+   que JSON.parse refuse — elle ne montre alors que le texte et l'image, jamais une fausse séance.
+   Le tout tient en 1 900 caractères, le texte en garde au moins 400 : trop long, l'enveloppe laisse d'abord ce
+   qu'aucune publication ne montre (les derniers trades de la séance, ses repères), puis des trades du graphique
+   (son net et son nombre de trades restent ceux de toute la séance), puis des points de la courbe. */
 function cmEnvTexte(texte,x,s){
   x=Object.assign({},x); delete x.type; delete x.s;
+  s=s&&typeof s==='object'?Object.assign({},s):null; texte=String(texte||'');
+  var lim=1800-Math.min(texte.length,400);
   var js=function(){return s?JSON.stringify(Object.assign({},s,{_v2:x})):'~'+JSON.stringify(Object.assign({v:2},x))}, j=js();
-  while(j.length>1800&&x.g&&x.g.t&&x.g.t.length>4){x.g=Object.assign({},x.g,{t:x.g.t.slice(0,Math.floor(x.g.t.length*.7))});j=js()}
-  return String(texte||'').slice(0,Math.max(0,1900-j.length))+SF_MARQUE+j;
+  if(j.length>lim&&s){delete s.tr;delete s.mk;j=js()}
+  while(j.length>lim&&x.g&&x.g.t&&x.g.t.length>4){x.g=Object.assign({},x.g,{t:x.g.t.slice(0,Math.floor(x.g.t.length*.7))});j=js()}
+  if(j.length>lim&&s&&Array.isArray(s.pts)&&s.pts.length>21){var P=s.pts,k=(P.length-1)/20,q=[];for(var i=0;i<=20;i++)q.push(P[Math.round(i*k)]);s.pts=q;j=js()}
+  return texte.slice(0,Math.max(0,1900-j.length))+SF_MARQUE+j;
 }
 function cmCat(p){
   var E=cmEnv(p);
@@ -537,20 +545,35 @@ function cmGJours(){
   });
   return Object.keys(J).sort().reverse().map(function(iso){return {iso:iso,cpts:Object.keys(J[iso]).map(function(k){return J[iso][k]}).sort(function(a,b){return b.n-a.n})}});
 }
-function cmGPayload(iso,k){
+/* Les trades d'un compte, un jour (la phase qui les a : un compte n'a qu'une phase par date) et leur barème. */
+function cmGListe(iso,k){
   var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a)return null;
-  var tzc={'Europe/Paris':'P','America/New_York':'NY','America/Chicago':'C','UTC':'U'}[d.tvFuseau||'Europe/Paris']||'P';
-  var l=[], taux=null, ph=null;
+  var r=null;
   ['challenge','funded'].forEach(function(x){
-    var pd=a[x]; if(l.length||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+    var pd=a[x]; if(r||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
     var m=pd.tv.trades.filter(function(t){return t.date===iso});
-    if(m.length){l=m;ph=x;taux=tvTauxFn(pd,a)}
+    if(m.length)r={a:a,ph:x,l:typeof tvTrier==='function'?tvTrier(m):m,taux:tvTauxFn(pd,a)};
   });
-  if(!l.length)return null;
-  l=(typeof tvTrier==='function'?tvTrier(l):l).slice(0,80);
-  var net=0, T=l.map(function(t){var n=Math.round((Number(tvNet(t,taux))||0)*100)/100;net+=n;
-    return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,n,Math.max(0,Number(t.sec)||0)].join('|')});
+  return r;
+}
+/* Le graphique d'une séance : ses trades (80 au plus) ; le net et le nombre de trades comptent toute la séance. */
+function cmGPayload(iso,k){
+  var d=getUserData()||{}, G=cmGListe(iso,k); if(!G)return null;
+  var a=G.a, l=G.l, taux=G.taux;
+  var tzc={'Europe/Paris':'P','America/New_York':'NY','America/Chicago':'C','UTC':'U'}[d.tvFuseau||'Europe/Paris']||'P';
+  var nt=function(t){return Math.round((Number(tvNet(t,taux))||0)*100)/100}, net=0;
+  l.forEach(function(t){net+=nt(t)});
+  var T=l.slice(0,80).map(function(t){
+    return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,nt(t),Math.max(0,Number(t.sec)||0)].join('|')});
   return {iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+}
+/* La séance d'un compte, un jour (ce que montre la carte de séance, ses records compris), sur les mêmes trades que son graphique. */
+function cmSeanceCompte(iso,k){
+  var G=cmGListe(iso,k); if(!G)return null;
+  var cpt=typeof nomCompte==='function'?nomCompte(G.a):k;
+  var s=sfSeance(G.l.map(function(t){return {t0:t.t0,t1:t.t1,ent:t.ent,sor:t.sor,sens:t.sens,qty:t.qty,net:tvNet(t,G.taux),cpt:cpt}}),iso,0);
+  s.prs=sfRecords(s);
+  return s;
 }
 function cmGTrades(g){
   return ((g&&g.t)||[]).map(function(x){var a=String(x).split('|');
@@ -561,21 +584,29 @@ function cmGStats(g){
   var tri=L.slice().sort(function(a,b){return coachSec(a.t1||a.t0)-coachSec(b.t1||b.t0)});
   tri.forEach(function(t){net+=t.net;if(t.net>0)gg++;cum+=t.net;pts.push(Math.round(cum*100)/100)});
   var d0=L.length?Math.min.apply(null,L.map(function(t){return coachSec(t.t0)})):0, d1=L.length?Math.max.apply(null,L.map(function(t){return coachSec(t.t1||t.t0)})):0;
-  return {L:L,n:L.length,net:Math.round(net*100)/100,win:L.length?Math.round(gg/L.length*100):null,pts:pts,d0:d0,d1:d1,
-    best:L.length?Math.max.apply(null,L.map(function(t){return t.net})):null,pire:L.length?Math.min.apply(null,L.map(function(t){return t.net})):null};
+  // Le net et le nombre de trades de toute la séance (le graphique n'en porte que 80 au plus).
+  var tot=Number(g&&g.n)>L.length;
+  return {L:L,n:tot?Number(g.n):L.length,net:g&&isFinite(g.net)&&g.net!==null&&tot?Number(g.net):Math.round(net*100)/100,win:L.length?Math.round(gg/L.length*100):null,pts:pts,d0:d0,d1:d1,
+    best:L.length?Math.max.apply(null,L.map(function(t){return t.net})):null,pire:L.length?Math.min.apply(null,L.map(function(t){return t.net})):null,partiel:tot};
 }
+/* La séance publiée : son graphique relié au compte (les vraies bougies et ses trades), son titre (« Séance du jeudi
+   matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. */
 function cmGrapheHTML(p,o){
   o=o||{};
-  var g=cmEnv(p).g; if(!g)return '';
-  var S=cmGStats(g), up=S.net>=0, pid=esc(p.id);
-  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>Graphique de la séance</b><span>'+esc(cmDateC(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
+  var E=cmEnv(p), g=E.g; if(!g)return '';
+  var S=cmGStats(g), up=S.net>=0, pid=esc(p.id), s=E.s&&typeof E.s==='object'?E.s:null;
+  var titre=s&&s.titre?s.titre:'Séance du '+cmDateC(g.iso);
+  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
     +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
     +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
   if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
   return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
     +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
-    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.n?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+      +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
       +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
+    +prs
   +'</div>';
 }
 /* Les graphiques se montent quand on les voit (un relevé de bougies chacun). */
@@ -626,25 +657,25 @@ function cmGRepli(el,g,msg){
   sgEtat(el,(msg?msg+' : ':'')+'la courbe de la séance','info');
 }
 function cmGOuvrir(pid){
-  var p=socPost(pid), g=p&&cmEnv(p).g; if(!g)return;
-  var nom=p.pseudo||sf.noms[p.uid]||'Trader', S=cmGStats(g), up=S.net>=0, cle='gv:'+pid;
+  var p=socPost(pid), E=p&&cmEnv(p), g=E&&E.g; if(!g)return;
+  var nom=p.pseudo||sf.noms[p.uid]||'Trader', S=cmGStats(g), up=S.net>=0, cle='gv:'+pid, titre=E.s&&E.s.titre?E.s.titre:'Séance du '+cmDateC(g.iso);
   CM.gvRetour=document.activeElement;
   var tf=CM.gTf[cle]||sgTfDefaut(g.iso);
   var el=sfCalque('cm-gv'); el.className='cm-gv on'; el.setAttribute('data-casse','non');
   el.innerHTML='<div class="cm-gv-fond" onclick="cmGFermer()"></div>'
     +'<div class="cm-gv-c" role="dialog" aria-modal="true" aria-labelledby="cm-gv-t" tabindex="-1" data-montant="seance">'
       +'<header class="cm-gv-h">'+cmAv(p.uid,nom,'s',false)
-        +'<div class="cm-gv-ti"><b id="cm-gv-t">Graphique de la séance · '+esc(nom)+'</b><span>'+esc(tvJourTxt(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
+        +'<div class="cm-gv-ti"><b id="cm-gv-t">'+esc(titre)+' · '+esc(nom)+'</b><span>'+esc(tvJourTxt(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
         +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
         +'<button type="button" class="cm-rond" onclick="cmGFermer()" aria-label="Fermer">'+cmI('croix')+'</button></header>'
       +'<div class="cm-gv-bar"><div class="cm-seg cm-gv-tfs" role="radiogroup" aria-label="Unité de temps">'+SG_TF.map(function(x){var on=x[0]===tf;
           return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="cmGUnite(\''+esc(pid)+'\',\''+x[0]+'\')">'+x[2]+'</button>'}).join('')+'</div>'
-        +'<div class="cm-gv-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')
+        +'<div class="cm-gv-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
           +(S.best!=null?'<span>Meilleur <b class="'+tvCls(S.best)+'">'+tvSigne(S.best)+'</b></span><span>Pire <b class="'+tvCls(S.pire)+'">'+tvSigne(S.pire)+'</b></span>':'')+'</div></div>'
       +'<div class="sg sg-com cm-gv-sg" data-cmg="'+esc(pid)+'" data-cmgk="'+esc(cle)+'" data-casse="non"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
       +'<div class="cm-gv-l" role="table" aria-label="Les trades de la séance"><div class="cm-gv-lh" role="row"><span role="columnheader">Heure</span><span role="columnheader">Sens</span><span role="columnheader">Entrée → sortie</span><span role="columnheader">Net</span></div>'
         +S.L.map(function(t){return '<div class="cm-gv-li" role="row"><span role="cell">'+esc(String(t.t0).slice(0,5))+'</span><span role="cell"><em class="cm-sens">'+(t.sens==='S'?'Short':'Long')+' '+t.qty+'</em></span><span role="cell">'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span><span role="cell"><b class="'+tvCls(t.net)+'">'+tvSigne(t.net)+'</b></span></div>'}).join('')+'</div>'
-      +'<p class="cm-gv-p">Heure de Paris · contrat continu '+esc(g.sym||'—')+' · graphique <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ de TradingView</a></p>'
+      +'<p class="cm-gv-p">Heure de Paris · contrat continu '+esc(g.sym||'—')+(S.partiel?' · les '+S.L.length+' premiers trades sur '+S.n:'')+' · graphique Minotor</p>'
     +'</div>';
   document.documentElement.classList.add('sf-bloque');
   document.removeEventListener('keydown',cmGTouche,true); document.addEventListener('keydown',cmGTouche,true);
@@ -713,14 +744,15 @@ function cmEvHTML(ev,o){
     +(o.mini?'':'<p class="cm-ev-n">La lecture Minotor des réactions habituelles du marché : jamais une prévision ni un conseil.</p>')
   +'</div>';
 }
-/* Ce que montre une publication, dans l'ordre : le certificat et sa bande, la séance, le graphique, l'annonce,
-   les images. En mode « mini » (dans un repartage, une tuile) : une seule image, une courbe immobile. */
+/* Ce que montre une publication, dans l'ordre : le certificat et sa bande, la séance (son graphique relié au compte ;
+   la carte de séance pour une séance saisie sans relevé, ou d'autrefois), l'annonce, les images. En mode « mini »
+   (dans un repartage, une tuile) : une seule image, une courbe immobile. */
 function cmMediaHTML(p,o){
   o=o||{};
   var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id);
   if(E.pay||E.chal){h+=cmCarrouselHTML(p,nom,o)+cmPayBandeHTML(E);return h}
-  if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
   if(E.g)h+='<div class="cm-media cm-media-g">'+cmGrapheHTML(p,o)+'</div>';
+  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
   if(E.ev)h+='<div class="cm-media">'+cmEvHTML(E.ev,o)+'</div>';
   h+=cmCarrouselHTML(p,nom,o);
   return h;
@@ -728,7 +760,7 @@ function cmMediaHTML(p,o){
 
 /* ═══ LE COMPOSITEUR ═══ */
 function sfComposer(joindre){
-  if(joindre){sf.att='seance';if(!sf.iso)sf.iso=sfJoursMoi()[0]||todayISO();if(!sf.dansMain)sf.dans='seance'}
+  if(joindre){cmDetacher(true);sf.att='seance';cmSeancePoser(sf.iso);if(!sf.dansMain)sf.dans='seance'}
   if(soc.onglet!=='fil')soc.onglet='fil';
   sfStoryFermer();
   renderCommu();
@@ -738,13 +770,13 @@ function cmCompoVoir(){
   var t=document.getElementById('sf-ta');
   if(t){try{t.focus({preventScroll:true})}catch(_){t.focus()}t.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'})}
 }
-/* Joindre : un choix à la fois (séance, graphique, payout, challenge, annonce) ; les photos s'y ajoutent. */
+/* Joindre : un choix à la fois (séance, payout, challenge, annonce) ; les photos s'y ajoutent. */
 function cmJoindre(k){
+  if(k==='graph')k='seance';
   if(sf.att===k){cmDetacher();return}
   cmDetacher(true);
   sf.att=k;
-  if(k==='seance'){sf.iso=sf.iso||sfJoursMoi()[0]||todayISO();sf.dans='seance'}
-  else if(k==='graph'){var J=cmGJours();if(J.length&&!sf.gIso){sf.gIso=J[0].iso;sf.gK=J[0].cpts[0].k}sf.dans='seance'}
+  if(k==='seance'){cmSeancePoser(sf.iso);sf.dans='seance'}
   else if(k==='payout'||k==='challenge')sf.dans='payout';
   else if(k==='macro'){if(sf.dans!=='micro')sf.dans='macro';cmMacCharger()}
   sf.dansMain=false;
@@ -765,7 +797,7 @@ function cmCatCompo(){
   if(a==='challenge')return 'challenge';
   if(a==='payout')return 'payout';
   if(d==='payout')return 'payout';
-  if(d==='seance'||a==='seance'||a==='graph')return 'seance';
+  if(d==='seance'||a==='seance')return 'seance';
   if(d==='micro')return 'micro';
   if(d==='macro'||a==='macro')return 'macro';
   return 'analyse';
@@ -785,7 +817,7 @@ function sfComposerHTML(){
     +cmCompoImgsHTML(I)
     // Ce qu'on joint (une ligne), puis la section où ça part et « Publier ».
     +'<div class="cm-chips" role="group" aria-label="Joindre à ta publication">'
-      +chip('seance','Séance','courbe')+chip('graph','Graphique','bougies')
+      +chip('seance','Séance','courbe')
       +'<input type="file" id="soc-file" accept="image/*" multiple hidden onchange="cmImgsAjouter(this.files);this.value=\'\'"/>'
       +'<button type="button" class="cm-chip'+(I.length?' on':'')+'" aria-pressed="'+!!I.length+'" onclick="document.getElementById(\'soc-file\').click()">'+cmI('image')+'<span>Photos'+(I.length?' · '+I.length:'')+'</span></button>'
       +chip('payout','Payout','payout')+chip('challenge','Challenge','check')+chip('macro','Actu macro','globe')
@@ -814,36 +846,53 @@ function cmCompoImgsHTML(I){
 }
 function cmCompoPanneauHTML(){
   var a=sf.att;
-  if(a==='seance'){
-    var jours=sfJoursMoi().slice(0,7); if(!sf.iso)sf.iso=jours[0]||todayISO();
-    var s=jours.length?sfSeanceMoi(sf.iso):null;
-    return '<div class="cm-compo-j"><span class="cm-compo-jt">'+cmI('calendrier')+'La séance</span><div class="cm-jours">'+(jours.length?jours.map(function(i){
-        return '<button type="button" class="'+(i===sf.iso?'on':'')+'" aria-pressed="'+(i===sf.iso)+'" onclick="sf.iso=\''+i+'\';renderCommu()">'+esc(sfJourCourt(i))+'</button>';
-      }).join(''):'<span class="cm-mu">Aucune séance sur les 45 derniers jours : saisis-la depuis la fiche d’un compte.</span>')+'</div></div>'
-      +(s?'<div class="cm-compo-apercu">'+sfActiviteHTML(s,{h:120,vu:true})+'</div>':'');
-  }
-  if(a==='graph')return cmGPickHTML();
+  if(a==='seance')return cmSeancePickHTML();
   if(a==='payout')return cmPayPickHTML();
   if(a==='challenge')return cmChalPickHTML();
   if(a==='macro')return cmMacPickHTML();
   return '';
 }
-function cmGCompo(){return sf.att==='graph'&&sf.gIso&&sf.gK?cmGPayload(sf.gIso,sf.gK):null}
-function cmGPickHTML(){
-  var J=cmGJours();
-  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Ton graphique se fait avec les trades de ton relevé : importe le CSV Tradovate d’une séance dans la fiche d’un compte, il apparaîtra ici.</p></div>';
-  var j=J.find(function(x){return x.iso===sf.gIso})||J[0]; sf.gIso=j.iso;
-  if(!j.cpts.some(function(c){return c.k===sf.gK}))sf.gK=j.cpts[0].k;
-  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ton graphique <em>relié à ton compte : les vraies bougies et tes trades</em></div>'
+/* ── Ta séance : son graphique relié au compte ──
+   Les séances des 45 derniers jours : celles d'un relevé (les trades d'un compte, son graphique en vraies bougies), puis
+   celles saisies à la main (pas de trades : la carte de séance, son résultat seul). */
+function cmSeanceJours(){
+  var J=cmGJours(), vu={};
+  J.forEach(function(x){vu[x.iso]=1});
+  (typeof sfJoursMoi==='function'?sfJoursMoi():[]).forEach(function(iso){if(!vu[iso]){vu[iso]=1;J.push({iso:iso,cpts:[]})}});
+  return J.sort(function(a,b){return a.iso<b.iso?1:a.iso>b.iso?-1:0});
+}
+/* Choisit la séance d'un jour (sinon la dernière) et le compte qu'elle montre (celui qui a le plus de trades). */
+function cmSeancePoser(iso){
+  var J=cmSeanceJours(), j=J.find(function(x){return x.iso===iso})||J[0];
+  sf.iso=j?j.iso:(iso||todayISO());
+  if(j&&j.cpts.length){if(!j.cpts.some(function(c){return c.k===sf.gK}))sf.gK=j.cpts[0].k}
+  else sf.gK=null;
+  return j||null;
+}
+function cmGCompo(){return sf.att==='seance'&&sf.iso&&sf.gK?cmGPayload(sf.iso,sf.gK):null}
+/* Ce que la publication emporte : le graphique du compte et sa séance, ou la séance saisie à la main. */
+function cmSeanceCompo(){
+  if(sf.att!=='seance')return {g:null,s:null};
+  var g=cmGCompo();
+  if(g)return {g:g,s:cmSeanceCompte(sf.iso,sf.gK)};
+  return {g:null,s:sfJoursMoi().indexOf(sf.iso)>=0?sfSeanceMoi(sf.iso):null};
+}
+function cmSeancePickHTML(){
+  var J=cmSeanceJours();
+  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.</p></div>';
+  var j=cmSeancePoser(sf.iso), C=cmSeanceCompo();
+  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ta séance <em>'+(j.cpts.length?'son graphique relié à ton compte : les vraies bougies et tes trades':'saisie sans relevé : son résultat, sans graphique')+'</em></div>'
     +'<div class="cm-jours" role="group" aria-label="La séance">'+J.slice(0,8).map(function(x){var on=x.iso===j.iso;
-      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gIso=\''+x.iso+'\';renderCommu()">'+esc(sfJourCourt(x.iso))+'</button>'}).join('')+'</div>'
+      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.iso=\''+x.iso+'\';renderCommu()">'+esc(sfJourCourt(x.iso))+'</button>'}).join('')+'</div>'
     +(j.cpts.length>1?'<div class="cm-pk-cpts" role="group" aria-label="Le compte">'+j.cpts.map(function(c){var on=c.k===sf.gK;
       return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gK=\''+esc(c.k)+'\';renderCommu()">'+(fLogo(c.f)||'')+'<span>'+esc(c.nom)+'</span><em>'+c.n+'</em></button>'}).join('')+'</div>':'')
-    +'<div class="cm-compo-apercu">'+cmGrapheCompoHTML()+'</div></div>';
+    +(C.g?'<div class="cm-compo-apercu">'+cmGrapheCompoHTML(C)+'</div>'
+      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
+  +'</div>';
 }
-function cmGrapheCompoHTML(){
-  var g=cmGCompo(); if(!g)return '';
-  return cmGrapheHTML({id:'compo',g:g,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
+function cmGrapheCompoHTML(C){
+  C=C||cmSeanceCompo(); var g=C.g; if(!g)return '';
+  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
 }
 function cmPayPickHTML(){
   var L=cmPayListe(), sel=sf.payId;
@@ -911,7 +960,7 @@ function cmChalPayload(id){
   return {id:x.id,f:x.f,c:x.c,d:x.d,t:x.t||0,se:x.se||0,v:x.v||0};
 }
 
-/* ── Les annonces et les news (actu macro) : l'agenda de Forex Factory et le fil, ceux du Mode Trading. ── */
+/* ── Les annonces et les news (actu macro) : l'agenda (api/agenda) et le fil, ceux du Mode Trading. ── */
 async function cmMacCharger(force){
   if(CM.macCh)return; if(CM.mac&&!force&&Date.now()-CM.mac.t<10*60e3)return;
   CM.macCh=true;
@@ -981,8 +1030,8 @@ async function sfPublier(){
   var P=socProfil(); if(!P.pseudo){openSettings();return}
   var ta=document.getElementById('sf-ta'), texte=String(ta&&ta.value||'').trim().slice(0,1500);
   var I=cmImgs().slice(0,CM_IMG_MAX), a=sf.att;
-  var s=a==='seance'&&sfJoursMoi().length?sfSeanceMoi(sf.iso):null;
-  var g=a==='graph'?cmGCompo():null, pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
+  var SC=cmSeanceCompo(), s=SC.s, g=SC.g;
+  var pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
   var ev=a==='macro'?sf.ev:null;
   if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
   if(soc.envoi||sf.certEnCours)return;
@@ -1048,11 +1097,12 @@ function cmRacHTML(){
   var ligne=function(ic,titre,sous,boutons){return '<div class="cm-rac-l"><span class="cm-rac-i">'+cmI(ic)+'</span><div class="cm-rac-t"><b>'+titre+'</b><span>'+sous+'</span></div><div class="cm-rac-b">'+boutons+'</div></div>'};
   var h='';
   if(sec==='seances'){
-    var j=sfJoursMoi()[0];
-    if(j){var s=sfSeanceMoi(j), J=cmGJours();
-      h+=ligne('courbe','Ta dernière séance · '+esc(sfJourCourt(j)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):''),
-        b('cmRacSeance(\''+j+'\')','courbe','Partager')+(J.some(function(x){return x.iso===j})?b('cmRacGraphe(\''+j+'\')','bougies','Mon graphique'):''));}
-    else h+=ligne('courbe','Ta séance se partage ici','Saisis-la ou importe ton relevé depuis la fiche d’un compte : elle sera prête en un clic.','');
+    // Ta dernière séance, telle qu'elle partira : le graphique du compte qui a le plus de trades ce jour-là.
+    var j=cmSeanceJours()[0];
+    if(j){var c=j.cpts[0], s=c?cmSeanceCompte(j.iso,c.k):sfSeanceMoi(j.iso);
+      h+=ligne(c?'bougies':'courbe','Ta dernière séance · '+esc(sfJourCourt(j.iso)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):'')+(c?' · '+esc(c.nom):''),
+        b('cmRacSeance(\''+j.iso+'\')','courbe','Partager'));}
+    else h+=ligne('courbe','Ta séance se partage ici','Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
   }else if(sec==='payouts'){
     var P=cmPayListe(), p=P.find(function(x){return !x.deja})||P[0], C=cmChalListe(), c=C.find(function(x){return !x.deja});
     if(p)h+=ligne('payout','Ton payout du '+esc(cmDateC(p.d))+(p.deja?' · déjà partagé':''),'<span data-montant="payout"><b class="pos">'+cmUsd(p.v)+'</b></span> · '+esc(p.f||'')+(p.cert?' · <em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':' · <em class="cm-cert">Sans certificat</em>'),
@@ -1067,8 +1117,7 @@ function cmRacHTML(){
   }
   return h?'<section class="cm-rac" aria-label="Partager en un clic">'+h+'</section>':'';
 }
-function cmRacSeance(j){cmDetacher(true);sf.att='seance';sf.iso=j;sf.dans='seance';sf.dansMain=false;renderCommu();cmCompoVoir()}
-function cmRacGraphe(j){cmDetacher(true);var J=cmGJours().find(function(x){return x.iso===j});sf.att='graph';sf.gIso=j;sf.gK=J?J.cpts[0].k:null;sf.dans='seance';renderCommu();cmCompoVoir()}
+function cmRacSeance(j){cmDetacher(true);sf.att='seance';sf.gK=null;cmSeancePoser(j);sf.dans='seance';sf.dansMain=false;renderCommu();cmCompoVoir()}
 function cmRacPayout(id){cmDetacher(true);cmPayChoisir(id);setTimeout(cmCompoVoir,30)}
 function cmRacChal(id){cmDetacher(true);cmChalChoisir(id);setTimeout(cmCompoVoir,30)}
 function cmRacAnnonce(id){cmDetacher(true);cmMacChoisirA(id);cmCompoVoir()}

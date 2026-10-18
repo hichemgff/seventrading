@@ -382,7 +382,7 @@ var SW_EV_SF={fed:'building_columns',infl:'percent',emploi:'person_2',macro:'cha
   ech:'hourglass',ferie:'lock',demi:'clock',mois:'calendar_today'};
 function swFomc(){var F=swD('fed');var L=F&&F.reunions?F.reunions.map(function(r){return r.date}):[];return SW_FOMC.concat(L).filter(function(x,i,a){return a.indexOf(x)===i}).sort()}
 function swFedDe(iso){var F=swD('fed');return F&&F.reunions?F.reunions.filter(function(r){return r.date===iso})[0]||null:null}
-// Le titre court d'une annonce de Forex Factory, en français quand on sait le dire.
+// Le titre court d'une annonce de l'agenda, en français quand on sait le dire.
 function swTitre(t){
   var s=String(t||'');
   var R=[[/^Core CPI/i,'CPI sous-jacent'],[/^CPI/i,'CPI'],[/^Core PPI/i,'PPI sous-jacent'],[/^PPI/i,'PPI'],[/Non-Farm|NFP/i,'NFP'],[/^Unemployment Rate/i,'Chômage'],
@@ -402,13 +402,13 @@ function swTypeTitre(t){
   return 'macro';
 }
 /* Les événements de [de, a] (dates de Paris) : {iso, h (HH:MM de Paris ou ''), t, lib, det, fort, ms}.
-   Les annonces américaines fortes de Forex Factory pour les semaines qu'il couvre (réunies par minute), sinon MACRO_CAL
+   Les annonces américaines fortes de l'agenda pour les semaines qu'il couvre (réunies par minute), sinon MACRO_CAL
    (CPI, PPI, NFP à 8 h 30 et la Fed à 14 h de New York) ; les résultats des huit poids lourds ; les décisions de la Fed ;
    OPEX et échéances trimestrielles, rollover ; CL et GC si on les trade ; fériés et demi-séances ; fins de mois. */
 function swEvenements(de,a,o){
   o=o||{};var out=[],A=swD('agenda'),sem=A&&A.sem||[];
   var couvert=function(iso){var ny=iso;return sem.some(function(s){return ny>=s.de&&ny<=s.a})};
-  // Forex Factory : les annonces américaines fortes, réunies par minute.
+  // L'agenda : les annonces américaines fortes, réunies par minute.
   if(A){
     var G={};
     (A.evts||[]).forEach(function(e){
@@ -423,7 +423,7 @@ function swEvenements(de,a,o){
       out.push({iso:g.iso,h:g.h,ms:g.ms,t:t,lib:noms[0]+(noms.length>1?' +'+(noms.length-1):''),det:noms.join(', ')+' · '+g.h+' (heure de Paris)',fort:true,src:'ff'});
     });
   }
-  // MACRO_CAL pour les jours que Forex Factory ne couvre pas.
+  // MACRO_CAL pour les jours que l'agenda ne couvre pas.
   var fomc=swFomc();
   for(var d=de;d<=a;d=swPlus(d,1)){
     if(!A||!couvert(d)){
@@ -1036,7 +1036,7 @@ function swCalHTML(){
   var E=swEvenements(lun,finS,{indices:true,cl:swTrade('CL'),gc:swTrade('GC')}),d=getUserData()||{},P=swOuvertes(d);
   var tete=swTete('sw-cal','calendar_today','Les 30 prochains jours','Ce que tes positions traverseront',
     '<span class="sw-cal-lg" aria-hidden="true">'+[['fed','Fed'],['infl','Inflation'],['emploi','Emploi'],['res','Résultats'],['roll','Rollover'],['opex','Échéances']].map(function(x){return '<span>'+swSF(SW_EV_SF[x[0]])+x[1]+'</span>'}).join('')+'</span>',
-    'Les annonces américaines fortes (Forex Factory pour les semaines qu’il publie, sinon le calendrier de Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
+    'Les annonces américaines fortes (le calendrier Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
   var sem=[];for(var w=lun;w<=finS;w=swPlus(w,7))sem.push(w);
   var corps='<div class="sw-cal-g" role="grid" aria-label="Les 30 prochains jours"><div class="sw-cal-r tete" role="row">'+['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(function(x){return '<span role="columnheader">'+x+'</span>'}).join('')+'</div>'
     +sem.map(function(w){
@@ -1052,7 +1052,7 @@ function swCalHTML(){
           +'</div>';
       }).join('')+'</div>';
     }).join('')+'</div>';
-  var A=swD('agenda'),src='<p class="sw-pied">'+(A?'Forex Factory pour la semaine en cours'+(A.sem&&A.sem.length>1?' et la suivante':'')+', puis le calendrier de Minotor':swErr('agenda')?'Forex Factory indisponible : le calendrier de Minotor (CPI, PPI, NFP, Fed)':'Le calendrier arrive…')+' · heure de Paris'+(P.length?' · '+swPlur(P.length,'position ouverte','positions ouvertes')+' les traverseront':'')+'</p>';
+  var A=swD('agenda'),src='<p class="sw-pied">'+(A?'Calendrier Minotor':swErr('agenda')?'Calendrier complet indisponible : les grandes dates du calendrier Minotor (CPI, PPI, NFP, Fed)':'Le calendrier arrive…')+' · heure de Paris'+(P.length?' · '+swPlur(P.length,'position ouverte','positions ouvertes')+' les traverseront':'')+'</p>';
   return tete+corps+src;
 }
 

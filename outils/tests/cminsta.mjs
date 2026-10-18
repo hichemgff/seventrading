@@ -1,6 +1,6 @@
 // La Communauté façon Instagram (18 octobre 2026) : le Fil en sections (Tout · Séances · Payouts · Analyses, et Macro ·
-// Micro), partager en un ou deux clics (sa séance, son graphique relié au compte, un payout ou un challenge validé et leur
-// certificat, une annonce, une news), plusieurs images (le carrousel, la visionneuse), le graphique qu'on agrandit,
+// Micro), partager en un ou deux clics (sa séance — son graphique relié au compte —, un payout ou un challenge validé et
+// leur certificat, une annonce, une news), plusieurs images (le carrousel, la visionneuse), le graphique qu'on agrandit,
 // noter une séance (une à cinq étoiles), la repartager, Explorer (trouver ses traders : pseudo, numéro, autour de moi,
 // contacts ; les plus suivis, les plus performants, la mosaïque), une publication en grand.
 //   node cminsta.mjs [largeur hauteur]   (1440 900 ; aussi 390 844)
@@ -100,6 +100,20 @@ ok(EV.vA===null&&EV.txA==='Mon payout'&&EV.vB&&EV.vB.n===3&&EV.vB.pts.length===3
   'l’ancienne version lit l’enveloppe sans se tromper : un payout, le texte seul ; une séance, la séance');
 ok(EV.eA.cat==='payout'&&EV.eA.pay==='q1'&&EV.eA.ni===2&&!EV.eA.s&&EV.eB.cat==='seance'&&EV.eB.s===3&&!EV.eB.v2&&!EV.eB.x&&EV.eB.tr===1&&EV.eC==='micro'&&EV.txt==='Mon payout|Ma séance',
   'la nouvelle relit tout : '+JSON.stringify(EV.eA)+' · '+JSON.stringify(EV.eB)+' · {v:2} → '+EV.eC);
+// Une séance et son graphique (60 trades), avec un long texte : tout tient en 1 900 caractères, le texte garde ses 400
+// premiers caractères, le graphique garde le net et le nombre de trades de toute la séance ; l'ancienne version lit la séance.
+const EG=await p.evaluate(()=>{
+  const T=[];for(let i=0;i<60;i++)T.push(['09:'+String(i%60).padStart(2,'0')+':00','09:'+String(i%60).padStart(2,'0')+':30',21400+i,21402+i,i%2?'S':'L',1,i%3?40:-25,30].join('|'));
+  const g={iso:'2026-10-16',k:'APX',cpt:'Apex 100K',f:'Apex',sym:'MNQ',tz:'P',n:60,net:1100,t:T};
+  const pts=[0];for(let i=1;i<=60;i++)pts.push(pts[i-1]+(i%3?40:-25));
+  const s={iso:'2026-10-16',titre:'Séance du vendredi matin',net:1100,n:60,win:67,best:40,d0:32400,d1:36000,pts:pts,mk:pts.slice(1).map(()=>1),cpt:['Apex 100K'],
+    tr:Array.from({length:12},(_,k)=>({h:'09:'+String(k).padStart(2,'0'),s:'L',n:40})),prs:['Sans faute']};
+  const texte='Une longue journée de trading, '.repeat(40), t=cmEnvTexte(texte,{cat:'seance',g:g},s);
+  const E=cmEnv({texte:t}), S=cmGStats(E.g), i=t.indexOf(SF_MARQUE), v=JSON.parse(t.slice(i+SF_MARQUE.length));
+  return {len:t.length,txt:sfTexte({texte:t}).length,gn:S.n,gnet:S.net,gt:E.g.t.length,sn:E.s&&E.s.n,stitre:E.s&&E.s.titre,vieux:v.n,vieuxNet:v.net};
+});
+ok(EG.len<=1910&&EG.txt>=395&&EG.gn===60&&EG.gnet===1100&&EG.gt>=4&&EG.gt<60&&EG.sn===60&&EG.vieux===60&&EG.vieuxNet===1100,
+  'une séance et son graphique dans l’enveloppe : '+EG.len+' caractères, '+EG.txt+' de texte gardés, '+EG.gt+' trades dessinés sur '+EG.gn+', net '+EG.gnet+' ; l’ancienne version lit la séance');
 // La catégorie de chaque publication, à côté de son heure.
 const cats=await p.evaluate(()=>Object.fromEntries([...document.querySelectorAll('.cm-liste .cm-post')].map(a=>[a.dataset.pid,(a.querySelector('.cm-cat')||{}).innerText||''])));
 ok(cats.p0==='Séance'&&cats.p6==='Payout'&&cats.p7==='Analyse macro'&&cats.p8==='Analyse micro'&&cats.p11==='Repartage','la catégorie en pastille : '+['p0','p6','p7','p8','p11'].map(k=>cats[k]).join(' · '));
@@ -215,17 +229,45 @@ await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1800);
 const pc=await dernier();
 ok(pc&&pc.cat==='challenge'&&pc.chal&&pc.chal.id&&pc.img===true,'un challenge validé, en un clic : catégorie challenge, le compte, son certificat');
 
-// ═══ 8. Partager son graphique (relié au compte) ═══
+// ═══ 8. Partager sa séance : son graphique relié au compte ═══
 await p.evaluate(()=>cmSecChoisir('seances'));await p.waitForTimeout(600);
-ok(await p.evaluate(()=>/Ta dernière séance/.test(document.querySelector('.cm-rac').innerText)&&!!document.querySelector('.cm-rac [onclick^="cmRacGraphe"]')),'le raccourci des séances : ta dernière séance, « Partager » et « Mon graphique »');
-await p.evaluate(()=>document.querySelector('.cm-rac [onclick^="cmRacGraphe"]').click());
+const rac=await p.evaluate(()=>{const r=document.querySelector('.cm-rac');return {t:r.innerText,n:r.querySelectorAll('.cm-rac-b .cm-btn').length,seance:!!r.querySelector('[onclick^="cmRacSeance"]')}});
+ok(/Ta dernière séance/.test(rac.t)&&rac.n===1&&rac.seance,'le raccourci des séances : ta dernière séance (« '+rac.t.split('\n').slice(0,2).join(' · ')+' ») et un seul bouton, « Partager »');
+await p.evaluate(()=>document.querySelector('.cm-rac [onclick^="cmRacSeance"]').click());
 await p.waitForFunction(()=>!!document.querySelector('.cm-compo .sg[data-cmg="compo"] .sg-c canvas'),null,{timeout:12000}).catch(()=>{});
-ok(await p.evaluate(()=>sf.att==='graph'&&!!document.querySelector('.cm-compo .sg[data-cmg="compo"] .sg-c canvas')&&document.querySelectorAll('.cm-pk .cm-jours button').length>=1),'« Mon graphique » : le choix de la séance et l’aperçu en vraies bougies');
-await shot('graphique_compo');await controle('le compositeur, un graphique');
+const sc=await p.evaluate(()=>({att:sf.att,cv:!!document.querySelector('.cm-compo .sg[data-cmg="compo"] .sg-c canvas'),jours:document.querySelectorAll('.cm-pk .cm-jours button').length,
+  chips:[...document.querySelectorAll('.cm-compo .cm-chip')].map(b=>b.innerText.trim()),act:!!document.querySelector('.cm-compo .cm-act'),titre:(document.querySelector('.cm-compo .cm-g-h b')||{}).innerText||''}));
+ok(sc.att==='seance'&&sc.cv&&sc.jours>=1&&!sc.act&&/^Séance du /.test(sc.titre),'« Partager » : ta séance jointe, son graphique en vraies bougies dans l’aperçu (« '+sc.titre+' »)');
+ok(sc.chips.includes('Séance')&&!sc.chips.some(c=>/Graphique/.test(c)),'les puces : « Séance », plus de « Graphique » ('+sc.chips.join(' · ')+')');
+await shot('graphique_compo');await controle('le compositeur, une séance');
 await p.fill('#sf-ta','Mes entrées du matin sur le #NQ.');
 await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1600);
 const pg=await dernier();
-ok(pg&&pg.cat==='seance'&&pg.g&&pg.g.t.length===6&&pg.g.sym==='MNQ'&&!pg.g.t.some(x=>Array.isArray(x)),'publié : la séance du compte (6 trades, MNQ), aucun tableau dans un tableau');
+ok(pg&&pg.cat==='seance'&&pg.g&&pg.g.t.length===6&&pg.g.sym==='MNQ'&&!pg.g.t.some(x=>Array.isArray(x))&&pg.s&&pg.s.n===6&&Math.abs(pg.s.net-pg.g.net)<=.05
+  &&Array.isArray(pg.s.tr)&&!pg.s.tr.some(x=>Array.isArray(x)),'publié : la séance du compte et son graphique (6 trades, MNQ, le même net), aucun tableau dans un tableau');
+const pf=await p.evaluate(id=>{const a=document.getElementById('sf-p-'+id);return a?{g:!!a.querySelector('.cm-g .sg[data-cmg]'),act:!!a.querySelector('.cm-act'),t:(a.querySelector('.cm-g-h b')||{}).innerText||'',
+  k:(a.querySelector('.cm-g-k')||{}).innerText||''}:null},pg&&pg.id);
+ok(pf&&pf.g&&!pf.act&&/^Séance du /.test(pf.t)&&/6 trades/.test(pf.k)&&/Durée/.test(pf.k),'dans le fil : son graphique (« '+(pf&&pf.t)+' », '+(pf&&pf.k.replace(/\s+/g,' '))+'), sans la carte de séance');
+await p.evaluate(id=>{const g=document.querySelector('#sf-p-'+id+' .cm-g');if(g)g.scrollIntoView({block:'center'})},pg&&pg.id);await p.waitForTimeout(1200);
+await shot('seance_publiee');
+// Une séance saisie à la main (sans relevé) : la carte de séance et son résultat ; l'aperçu le dit.
+const XM=await p.evaluate(()=>{
+  const tr=cmGJours().map(x=>x.iso), d=getUserData(), auj=todayISO();
+  let x=null;
+  for(let i=2;i<30&&!x;i++){const t=new Date(auj+'T12:00:00');t.setDate(t.getDate()-i);const iso=t.toISOString().slice(0,10),w=t.getDay();if(w&&w<6&&!tr.includes(iso))x=iso}
+  const k=Object.keys(d.accounts).find(k=>d.accounts[k].challenge&&Array.isArray(d.accounts[k].challenge.days));
+  d.accounts[k].challenge.days.push({date:x,pl:250,status:'positive'});
+  cmDetacher(true);sf.att='seance';sf.gK=null;cmSeancePoser(x);sf.dans='seance';renderCommu();
+  return x;
+});
+await p.waitForTimeout(500);
+const sm=await p.evaluate(()=>({iso:sf.iso,act:!!document.querySelector('.cm-compo .cm-act'),g:!!document.querySelector('.cm-compo .cm-g'),note:(document.querySelector('.cm-compo .cm-pk-sans')||{}).innerText||'',
+  em:(document.querySelector('.cm-compo .cm-pk-t em')||{}).innerText||''}));
+ok(sm.iso===XM&&sm.act&&!sm.g&&/relevé/.test(sm.note)&&/sans graphique/.test(sm.em),'une séance saisie à la main ('+XM+') : sa carte de séance, « '+sm.em+' », et l’invitation à importer son relevé');
+await p.fill('#sf-ta','Séance saisie à la main.');
+await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1500);
+const pm=await dernier();
+ok(pm&&pm.cat==='seance'&&pm.s&&pm.s.iso===XM&&pm.s.net===250&&!pm.g,'publiée : la séance (+$250) sans graphique');
 
 // ═══ 9. Plusieurs images ═══
 // De vraies images, dessinées dans la page (une capture d'écran de graphique, en petit).
@@ -326,7 +368,7 @@ ok(await p.evaluate(()=>!document.querySelector('#cm-pv.on')&&!!document.activeE
 await p.evaluate(()=>{window.scrollTo(0,0);sfProfil(sfMoi())});await p.waitForTimeout(1500);
 const mp=await p.evaluate(()=>({t:document.querySelectorAll('#cm-ig-c .cm-tuile').length,pay:document.querySelectorAll('#cm-ig-c .cm-tuile.pay').length,
   n:document.querySelector('.cm-ig-n>button').innerText.replace(/\s+/g,' ')}));
-ok(mp.t===6&&mp.pay>=2&&/^6 publications/.test(mp.n),'mon mur : mes 6 publications ('+mp.pay+' tuiles de payout), « '+mp.n+' »');
+ok(mp.t===7&&mp.pay>=2&&/^7 publications/.test(mp.n),'mon mur : mes 7 publications ('+mp.pay+' tuiles de payout), « '+mp.n+' »');
 await shot('profil');await controle('mon profil');
 ok(await p.evaluate(()=>!document.querySelector('#view-commu [title],#cm-pv [title],#cm-gv [title],#sf-prof [title]')),'aucune bulle title');
 ok(natives===0,'aucune boîte native');

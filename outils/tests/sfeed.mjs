@@ -46,7 +46,7 @@ await p.screenshot({path:S+'shots/sf_'+W+'_compo.png'});
 await p.fill('#sf-ta','Belle matinée sur le #NQ, plan respecté.');
 await p.click('.cm-compo .cm-publier');await p.waitForTimeout(1500);
 log('publié :',await p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x\d+$/.test(k));const d=__db[k[0]];return d?JSON.stringify({type:d.type||null,s:!!(d.s),dansTexte:String(d.texte).includes('⁣JDS:'),av:!!d.av}):'rien'}),
-  '| premier du fil :',await p.evaluate(()=>{const a=document.querySelector('.cm-post');return a.querySelector('.cm-qui .cm-nom').innerText+' / séance='+!!a.querySelector('.cm-act')+' / net='+(a.querySelector('.cm-net')||{}).innerText}));
+  '| premier du fil :',await p.evaluate(()=>{const a=document.querySelector('.cm-post');return a.querySelector('.cm-qui .cm-nom').innerText+' / séance='+!!a.querySelector('.cm-act,.cm-g')+' / net='+(a.querySelector('.cm-net')||{}).innerText}));
 // La séance jointe part dans le post (pas dans le texte) et Firestore l'accepte : aucun tableau dans un tableau.
 // (Règles strictes : la séance part dans le texte, et le post la montre quand même.)
 const pubLire=()=>p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x\d+$/.test(k)).sort((a,b)=>+a.slice(7)-+b.slice(7));const d=k.length?__db[k[k.length-1]]:null;
@@ -54,7 +54,7 @@ const pubLire=()=>p.evaluate(()=>{const k=Object.keys(__db).filter(k=>/^posts\/x
   const i=d?String(d.texte||'').indexOf('⁣JDS:'):-1,js=i>=0?JSON.parse(String(d.texte).slice(i+5)):null;
   // ce que lit l'ancienne version (la production d'avant) : la séance au premier niveau, le reste dans _v2
   const se=js;
-  return {d:!!d,type:d&&d.type,tr:d&&d.s&&d.s.tr,texte:!!(se&&se.n>0),seance:!!(a&&a.querySelector('.cm-act')),refus:window.__refus||[],alerte:/Publication impossible/.test(al)}});
+  return {d:!!d,type:d&&d.type,tr:d&&d.s&&d.s.tr,texte:!!(se&&se.n>0),seance:!!(a&&a.querySelector('.cm-act,.cm-g')),refus:window.__refus||[],alerte:/Publication impossible/.test(al)}});
 {const r=await pubLire();
  const okTr=Array.isArray(r.tr)&&r.tr.length>0&&r.tr.every(t=>t&&!Array.isArray(t)&&typeof t.h==='string'&&(t.s==='L'||t.s==='S')&&typeof t.n==='number');
  const ok=r.d&&r.seance&&!r.alerte&&(strict?r.texte:(r.type==='seance'&&okTr&&!r.refus.length));

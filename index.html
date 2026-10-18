@@ -12424,6 +12424,9 @@ html.v2 .pf-pref b{font-size:13.5px;font-weight:600;color:var(--v-ink)}
 html.v2 .pf-pref span{font-size:12.5px;color:var(--v-mute);line-height:1.45}
 html.v2 .pf-pref .settings-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto}
 html.v2 .pf-pref .settings-btn svg{width:15px;height:15px}
+/* Les crédits (la licence de la bibliothèque des graphiques) : une ligne discrète, son lien dans le gris du texte. */
+html.v2 .pf-credits span a{color:inherit;text-decoration:underline;text-decoration-color:rgba(235,235,245,.3);text-underline-offset:2px}
+html.v2 .pf-credits span a:hover{color:var(--v-ink)}
 html.v2 .pf-sortir[class]:hover{color:#FF453A!important;border-color:rgba(255,69,58,.45)!important}
 html.v2 .pf-seg{display:inline-flex;flex:0 0 auto;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
 html.v2 .pf-seg button{all:unset;cursor:pointer;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent;white-space:nowrap}
@@ -28670,7 +28673,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
   .mt-ch-det:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px;align-items:start}
   .mt-ch-det>.mt-zones{padding-top:0;border-top:0}
 }
-/* ── Le calendrier Forex Factory, jour par jour (dans le bloc du chrono) ──
+/* ── Le calendrier (api/agenda), jour par jour (dans le bloc du chrono) ──
    Les jours en pastilles (lettre, date, un point rouge par annonce forte), le bouton des filtres et son panneau,
    puis la liste du jour : heure, impact, devise, annonce et sa glose, réel / prévu / précédent. La prochaine annonce
    est mise en avant (avec son compte à rebours), les passées s'éteignent, une ligne marque « maintenant ». */
@@ -28929,7 +28932,7 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-fil li.neuf{animation:mtNeuf 3s ease-out}
 .mt-fil li.recent time::after{content:'';display:inline-block;width:6px;height:6px;margin-left:5px;border-radius:50%;background:var(--mt-c);vertical-align:1px;box-shadow:0 0 6px var(--mt-c)}
 @keyframes mtNeuf{0%{background:color-mix(in srgb,var(--mt-c) 22%,transparent)}100%{background:transparent}}
-/* Une info rouge chez FinancialJuice : fond rouge plein, comme sur leur site (choix de l'utilisateur) — et seulement elle. */
+/* Une info rouge à la source : fond rouge plein, comme sur leur site (choix de l'utilisateur) — et seulement elle. */
 .mt-fil li.fj-rouge{background:#B4232A;border-radius:10px;border-top-color:transparent;margin:3px 0}
 .mt-fil li.fj-rouge+li{border-top-color:transparent}
 .mt-fil li.fj-rouge::before{display:none}
@@ -29056,11 +29059,35 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 .mt-ld-b.neg>i{background:var(--mt-rouge);left:auto;right:0}
 .mt-lds li>em{font-style:normal;font-size:12.5px;font-weight:600;text-align:right}
 
-/* ── La carte thermique ── */
-.mt-carte{height:460px;border-radius:14px;overflow:hidden;background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+/* ── La carte thermique du Nasdaq 100 (dessinée par Minotor) ──
+   Une case par valeur, posée en pourcentages ; un filet sombre les sépare. Les couleurs sont pleines : le vert d'un gain
+   et le rouge d'une perte d'Apple en trois crans (à ±1 % et ±2,5 %), le gris à l'équilibre ; le texte est blanc. */
+.mt-carte{position:relative;height:460px;border-radius:14px;overflow:hidden;background:#0E0E10}
 #mt.colonne .mt-carte{height:380px}
-.mt-carte .tradingview-widget-container,.mt-carte .tradingview-widget-container__widget{width:100%;height:100%}
-.mt-carte iframe{display:block}
+.mt-carte.mt-carte-att{display:flex;align-items:center;justify-content:center}
+.mt-hm{position:absolute;inset:0}
+.mt-hm-s{position:absolute;box-sizing:border-box;padding:0 6px;display:flex;align-items:center;overflow:hidden;pointer-events:none}
+.mt-hm-s>span{font-size:10.5px;font-weight:600;color:var(--mt-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.01em}
+.mt-hm-t{position:absolute;box-sizing:border-box;border:1px solid #0E0E10;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  overflow:hidden;color:#fff;text-align:center;line-height:1.08;font-variant-numeric:tabular-nums;cursor:default}
+.mt-hm-t b{font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.mt-hm-t em{font-style:normal;font-weight:600;color:rgba(255,255,255,.86);white-space:nowrap}
+.mt-hm-t.v3,.mt-hm-lg i.v3{background:#30D158}
+.mt-hm-t.v2,.mt-hm-lg i.v2{background:#248A3D}
+.mt-hm-t.v1,.mt-hm-lg i.v1{background:#18692C}
+.mt-hm-t.n,.mt-hm-lg i.n{background:#3A3A3C}
+.mt-hm-t.r1,.mt-hm-lg i.r1{background:#7C221C}
+.mt-hm-t.r2,.mt-hm-lg i.r2{background:#CC372E}
+.mt-hm-t.r3,.mt-hm-lg i.r3{background:#FF453A}
+.mt-hm-t:hover{border-color:#8E8E93}
+.mt-hm-pied{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:12px;color:var(--mt-mu)}
+.mt-hm-lg{display:inline-flex;align-items:center;gap:3px}
+.mt-hm-lg i{display:inline-block;width:18px;height:8px;border-radius:2px}
+.mt-hm-lg em{font-style:normal;font-size:11px;color:var(--mt-mu2);margin:0 4px 0 2px}
+.mt-hm-n b{font-weight:650}
+.mt-hm-n b.pos{color:var(--mt-vert-t)}
+.mt-hm-n b.neg{color:var(--mt-rouge-t)}
+.mt-hm-src{margin-top:6px}
 
 /* ── Un bloc étroit (sa propre largeur, pas celle de l'écran : un bloc se rétrécit librement) ──
    Par défaut, l'en-tête d'un groupe de comptes met son résumé sous le nom (trois instruments par rangée) ; un bloc
@@ -29411,7 +29438,8 @@ button.mt-bf-l:focus-visible{outline:2px solid var(--mt-ct);outline-offset:2px}
 @container mtb (min-width:780px) and (max-height:300px){#mt .mt-b-fed.fixe .mt-fed-3l{display:none}}
 
 /* ── La carte et le fil : déjà à la taille du bloc ; réduits, la source et la légende partent ── */
-@container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd{display:none}}
+@container mtb (max-height:420px){#mt .mt-b-fil.fixe .mt-fil-lgd,#mt .mt-b-carte.fixe .mt-hm-src{display:none}}
+@container mtb (max-height:280px){#mt .mt-b-carte.fixe .mt-hm-pied{display:none}}
 
 /* ── Mouvement réduit : rien ne bouge (l'éclat d'un bloc reste fixe le temps de le repérer) ── */
 html.v2-calme #mt *,html.v2-calme #mt *::before,html.v2-calme #mt *::after,html.v2-calme #mt,html.v2-calme #mt::after,html.v2-calme #mt-lance .mt-l-i::after{animation:none!important;transition:none!important}
@@ -30320,7 +30348,7 @@ html.v2-calme .mt-bc:hover{transform:none}
 /* ══════════════════════════════════════════════════════════════════
    LES NEWS EXPLIQUÉES (news.js) — les deux niveaux du fil, le verdict pour le Nasdaq, la plaque d'explication
    Au style d'Apple (le Mode Trading garde ses couleurs de blocs ; apple.css ne passe pas dans #mt) :
-   · Urgent = le rouge de FinancialJuice (inchangé, une marque) ; important = le filet à l'orange du fil (sa couleur
+   · Urgent = le rouge de la source (inchangé, une marque) ; important = le filet à l'orange du fil (sa couleur
      d'identité, comme le trait blanc d'une donnée US) et la pastille « Important ». Ni vert, ni rouge, ni or, ni turquoise
      pour l'importance.
    · Le verdict : la pastille d'Apple (capsule #2C2C2E, sans bordure), le symbole à la couleur du verdict — vert d'Apple
@@ -32221,10 +32249,6 @@ html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-sh
 <!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
 <!-- ═══ VIEW · FICHE COMPTE ═══ -->
 <!-- ═══ VIEW · SIMULATEUR D'ACHAT ═══ -->
-<!-- ═══ VIEW · MACROÉCONOMIE ═══ -->
-<div class="view" id="view-macro">
-  <div class="container" id="macro-host" data-casse="non"></div>
-</div>
 
 <div class="view" id="view-sim">
   <div class="container">
@@ -37012,6 +37036,8 @@ function profilRendre(){
         +'<button type="button" class="settings-btn" onclick="profilExporter()">'+pfIco('dl')+'Télécharger</button></div>'
       +'<div class="pf-pref"><div><b>Se déconnecter</b><span>Tes données restent enregistrées sur ton compte.</span></div>'
         +'<button type="button" class="settings-btn pf-sortir" onclick="closeSettings();logout()">'+pfIco('sortir')+'Déconnexion</button></div>'
+      // La licence de la bibliothèque des graphiques (Apache 2.0) demande son avis et un lien sur une page du site : ici, et nulle part ailleurs.
+      +'<div class="pf-pref pf-credits"><div><b>Crédits</b><span>Les graphiques sont dessinés avec Lightweight Charts™ (Copyright © TradingView, Inc., <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">tradingview.com</a>, licence Apache 2.0).</span></div></div>'
     +'</section>'
       +'</div>'
     +'</div>';
@@ -42887,7 +42913,7 @@ function m3Placer(){
 
 function switchView(view){
   // Before 30 vit désormais sur son propre site : un ancien lien vers sa vue ramène à l'accueil.
-  if(view==='before30')view='home';
+  if(view==='before30'||view==='macro')view='home';
   currentView=view;
   // Les pages ouvertes : un compteur anonyme pour l'admin (une fois par visite et par page, jamais pour un admin).
   if(typeof admCompterPage==='function')admCompterPage(view);
@@ -42918,7 +42944,6 @@ function switchView(view){
   else if(view==='payout')renderVault();
   else if(view==='sim'){renderSim();if(typeof cpfCharger==='function')cpfCharger()}
   else if(view==='comparateur')renderComparateur();
-  else if(view==='macro')renderMacro();
   else if(view==='admin'){
     if(!adminAutorise()){switchView('home');return}
     if(typeof cpfAdmOnglet==='function')cpfAdmOnglet(cpfAdm.onglet);else renderAdmin();
@@ -47924,125 +47949,6 @@ function simRecapHTML(data){
     +'</table></div></div>';
 }
 
-/* ═══ MACROÉCONOMIE ═══
-   Le contexte avant d'ouvrir la séance : l'analyse du matin, le calendrier
-   des annonces, la Fed, les taux US, les indices et les options. Les sources
-   sont externes : on les relie, et on intègre ce que leurs éditeurs
-   proposent officiellement en module (TradingView). Forex Factory n'en
-   propose pas : son calendrier s'ouvre à côté, sur les semaines utiles. */
-const MACRO_TV='https://s3.tradingview.com/external-embedding/';
-function macroFF(){
-  // Du lundi de cette semaine au dimanche deux semaines plus tard.
-  const d=parisNow(); d.setHours(12,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7));
-  const f=new Date(d); f.setDate(f.getDate()+20);
-  const m=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
-  const k=function(x){return m[x.getMonth()]+x.getDate()+'.'+x.getFullYear()};
-  return 'https://www.forexfactory.com/calendar?range='+k(d)+'-'+k(f);
-}
-function macroLien(o){
-  return '<a class="mc-lien" href="'+o.url+'" target="_blank" rel="noopener noreferrer">'
-    +'<span class="mc-ic" style="--mc:'+(o.c||'#D4AF37')+'">'+o.ic+'</span>'
-    +'<span class="mc-tx"><b>'+o.t+'</b><em>'+o.d+'</em><u>'+o.src+'</u></span>'
-    +'<span class="mc-go">↗</span></a>';
-}
-function macroWidget(id,script,cfg,h){
-  return '<div class="mc-w" id="'+id+'" data-s="'+script+'" data-c="'+esc(JSON.stringify(cfg))+'" style="height:'+h+'px">'
-    +'<div class="mc-w-att">Chargement du module TradingView…</div></div>';
-}
-function macroCharger(){
-  document.querySelectorAll('#macro-host .mc-w:not([data-ok])').forEach(function(w){
-    w.dataset.ok='1';
-    const box=document.createElement('div');box.className='tradingview-widget-container';box.style.height='100%';
-    const inner=document.createElement('div');inner.className='tradingview-widget-container__widget';inner.style.height='100%';
-    const sc=document.createElement('script');sc.async=true;sc.src=MACRO_TV+w.dataset.s;sc.textContent=w.dataset.c;
-    box.appendChild(inner);box.appendChild(sc);
-    w.appendChild(box);
-    // Si le module ne vient pas (bloqueur, réseau), le lien reste juste à côté.
-    setTimeout(function(){const a=w.querySelector('.mc-w-att');if(a&&!w.querySelector('iframe'))a.textContent='Module indisponible — utilise le lien.';else if(a)a.remove()},9000);
-  });
-}
-function macroHorloge(){
-  const el=document.getElementById('mc-hor');if(!el)return;
-  const P=parisNow();
-  const ny=new Date(new Date().toLocaleString('en-US',{timeZone:'America/New_York'}));
-  const hm=function(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
-  // L'ouverture américaine se lit à New York : 9 h 30, du lundi au vendredi.
-  const ouv=new Date(ny);ouv.setHours(9,30,0,0);
-  const clo=new Date(ny);clo.setHours(16,0,0,0);
-  const sem=ny.getDay()>=1&&ny.getDay()<=5;
-  var etat;
-  if(sem&&ny>=ouv&&ny<clo){const r=Math.round((clo-ny)/60000);etat='<b class="ok">Marché US ouvert</b><span>clôture dans '+Math.floor(r/60)+' h '+String(r%60).padStart(2,'0')+'</span>'}
-  else{
-    const n=new Date(ouv);if(!sem||ny>=ouv)n.setDate(n.getDate()+1);
-    while(n.getDay()===0||n.getDay()===6)n.setDate(n.getDate()+1);
-    const r=Math.round((n-ny)/60000);
-    etat='<b>Marché US fermé</b><span>ouverture dans '+(r>=1440?Math.floor(r/1440)+' j ':'')+Math.floor((r%1440)/60)+' h '+String(r%60).padStart(2,'0')+'</span>';
-  }
-  el.innerHTML='<div><em>Paris</em><b>'+hm(P)+'</b></div><div><em>New York</em><b>'+hm(ny)+'</b></div><div class="mc-etat">'+etat+'</div>';
-}
-setInterval(function(){if(currentView==='macro')macroHorloge()},20000);
-function renderMacro(){
-  const host=document.getElementById('macro-host');if(!host)return;
-  if(host.dataset.ok){macroHorloge();return}
-  host.dataset.ok='1';
-  const date=parisNow().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-  host.innerHTML=
-    '<section class="mc-hero">'
-      +'<div class="mc-hero-l"><span class="mc-k">'+esc(date)+'</span>'
-        +'<h2>Le contexte avant la séance</h2>'
-        +'<p>L\'analyse macro du matin, les annonces qui font bouger le marché, la Fed, les taux et les indices — au même endroit.</p>'
-        +'<a class="mc-cta" href="https://www.weslance.com/c/macroeconomie-marches" target="_blank" rel="noopener noreferrer">Lire l\'analyse du matin — Weslance ↗</a></div>'
-      +'<div class="mc-hor" id="mc-hor"></div>'
-    +'</section>'
-
-    +'<div class="section-title">Calendrier économique</div>'
-    +'<div class="mc-card mc-cal">'
-      +'<div class="mc-card-h"><div><b>Les annonces de la semaine</b><em>Impact moyen et fort · heure de Paris</em></div>'
-        +'<a class="mc-btn" href="'+macroFF()+'" target="_blank" rel="noopener noreferrer">Forex Factory ↗</a></div>'
-      +macroWidget('mc-cal','embed-widget-events.js',{colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'fr',
-         importanceFilter:'0,1',countryFilter:'us,eu,gb,jp,cn,de,fr,ca,au,kr'},560)
-      +'<p class="mc-note">Forex Factory ne propose pas de module à intégrer : son calendrier s\'ouvre dans un nouvel onglet, sur cette semaine et les deux suivantes.</p>'
-    +'</div>'
-
-    +'<div class="section-title">La Fed et les taux américains</div>'
-    +'<div class="mc-grid3">'
-      +'<div class="mc-card mc-fed">'
-        +'<div class="mc-card-h"><div><b>FedWatch</b><em>Probabilités des prochaines décisions de taux</em></div></div>'
-        +'<p>Ce que le marché anticipe pour chaque réunion du FOMC, d\'après les futures sur les Fed Funds.</p>'
-        +macroLien({url:'https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html',ic:'FED',c:'#3B82F6',t:'CME FedWatch Tool',d:'Estimation des taux de la Fed',src:'cmegroup.com'})
-      +'</div>'
-      +'<div class="mc-card">'
-        +'<div class="mc-card-h"><div><b>US 2 ans</b><em>Rendement du Treasury à 2 ans</em></div>'
-          +'<a class="mc-btn" href="https://fr.tradingview.com/chart/ScdddyUI/?symbol=TVC%3AUS02Y" target="_blank" rel="noopener noreferrer">Graphique ↗</a></div>'
-        +macroWidget('mc-us02','embed-widget-mini-symbol-overview.js',{symbol:'TVC:US02Y',width:'100%',height:'100%',locale:'fr',dateRange:'3M',colorTheme:'dark',isTransparent:true,autosize:true,largeChartUrl:''},220)
-      +'</div>'
-      +'<div class="mc-card">'
-        +'<div class="mc-card-h"><div><b>US 10 ans</b><em>Rendement du Treasury à 10 ans</em></div>'
-          +'<a class="mc-btn" href="https://fr.tradingview.com/chart/ScdddyUI/?symbol=TVC%3AUS10Y" target="_blank" rel="noopener noreferrer">Graphique ↗</a></div>'
-        +macroWidget('mc-us10','embed-widget-mini-symbol-overview.js',{symbol:'TVC:US10Y',width:'100%',height:'100%',locale:'fr',dateRange:'3M',colorTheme:'dark',isTransparent:true,autosize:true,largeChartUrl:''},220)
-      +'</div>'
-    +'</div>'
-
-    +'<div class="section-title">Les indices</div>'
-    +'<div class="mc-card mc-heat">'
-      +'<div class="mc-card-h"><div><b>Nasdaq 100</b><em>Carte de chaleur par secteur · taille selon la capitalisation</em></div>'
-        +'<a class="mc-btn" href="https://fr.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22NASDAQ100%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D" target="_blank" rel="noopener noreferrer">Plein écran ↗</a></div>'
-      +macroWidget('mc-ndx','embed-widget-stock-heatmap.js',{exchanges:[],dataSource:'NASDAQ100',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',
-         locale:'fr',symbolUrl:'',colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%'},480)
-    +'</div>'
-    +'<div class="mc-grid2">'
-      +macroLien({url:'https://fr.tradingview.com/heatmap/stock/#%7B%22dataSource%22%3A%22KOSPI%22%2C%22blockColor%22%3A%22change%22%2C%22blockSize%22%3A%22market_cap_basic%22%2C%22grouping%22%3A%22sector%22%7D',ic:'KR',c:'#EF4444',t:'KOSPI',d:'Carte de chaleur de la Bourse de Séoul',src:'tradingview.com'})
-      +macroLien({url:'https://fr.investing.com/indices/msci-ac-asia-pacific',ic:'AP',c:'#F97316',t:'MSCI AC Asia Pacific',d:'L\'indice de l\'Asie-Pacifique',src:'investing.com'})
-    +'</div>'
-
-    +'<div class="section-title">Les options du Nasdaq</div>'
-    +'<div class="mc-grid2">'
-      +macroLien({url:'https://www.tradingview.com/symbols/NASDAQ-NDX/options-chain/',ic:'NDX',c:'#8B5CF6',t:'Options NDX',d:'Chaîne d\'options du Nasdaq 100',src:'tradingview.com'})
-      +macroLien({url:'https://www.tradingview.com/symbols/NASDAQ-QQQ/options-chain/',ic:'QQQ',c:'#06B6D4',t:'Options QQQ',d:'Chaîne d\'options de l\'ETF Nasdaq 100',src:'tradingview.com'})
-    +'</div>';
-  macroHorloge();
-  macroCharger();
-}
 
 /* ═══ PROPFIRMS — la carte de chaque enseigne (nouveau design) ═══
    Le même geste qu'avant — gamme, taille, quantité — mais toutes les tailles
@@ -49612,8 +49518,8 @@ function tvCourbe(trades,taux,titre,val){
 }
 /* Le prix contre le temps : à quelle heure et à quel niveau chaque trade
    est entré et sorti, relié par une ligne verte ou rouge selon son résultat.
-   Sans bougies — Tradovate ne les exporte pas, TradingView les réserve à
-   ses abonnés — mais l'axe des prix et celui du temps, eux, viennent bien
+   Sans bougies — Tradovate ne les exporte pas, et les plateformes de graphiques
+   les réservent à leurs abonnés — mais l'axe des prix et celui du temps, eux, viennent bien
    du relevé réel : c'est le graphique qu'on peut construire sans rien payer. */
 function tvNiveaux(l,taux,o){
   if(!l.length)return '';
@@ -50066,7 +49972,7 @@ function sgBlocHTML(i,iso,l){
     +'<div class="sg-pied"><span>Heure du relevé Tradovate</span><span class="sg-tfs sg-fus" role="group" aria-label="Fuseau du relevé">'+sgFuseauxHTML()+'</span>'
       +'<span class="sg-legs"><span class="sg-leg"><i class="a"></i>Achat</span><span class="sg-leg"><i class="v"></i>Vente</span>'
         +'<span class="sg-leg"><i class="g"></i>Gagnant</span><span class="sg-leg"><i class="p"></i>Perdant</span></span>'
-      +'<em>Heure de Paris · contrat continu '+esc(syms.join(', ')||'—')+' · graphique <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ de TradingView</a></em></div>'
+      +'<em>Heure de Paris · contrat continu '+esc(syms.join(', ')||'—')+' · graphique Minotor</em></div>'
   +'</div>';
 }
 function sgUnite(cle,tf){
@@ -50122,7 +50028,7 @@ function sgCreer(hote,tip,D,T,de,a,bulle){
   // L'axe se lit en heure de Paris : on décale les instants du fuseau.
   const off=sgDecalage(de*1000), pas=(SG_TF.find(function(x){return x[0]===D.tf})||[0,{'2m':120,'30m':1800}[D.tf]||300])[1];
   // Aux couleurs de la maison : fond de verre (transparent), Geist, grille à peine
-  // tracée, axes sans filet, réticule gris discret. L'attribution TradingView est dans le pied.
+  // tracée, axes sans filet, réticule gris discret. Les crédits de la bibliothèque sont dans Mon profil (Mes données).
   const chart=LC.createChart(hote,{autoSize:true,
     layout:{background:{type:'solid',color:'transparent'},textColor:'#7f7f88',fontFamily:"'Geist',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif",fontSize:11.5,attributionLogo:false},
     grid:{vertLines:{visible:false},horzLines:{color:'rgba(255,255,255,.04)'}},
@@ -50217,7 +50123,7 @@ function scBlocHTML(id,l,iso){
     +'<div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div>'
     +'<div class="sg-pied"><span class="sg-legs"><span class="sg-leg"><i class="a"></i>Achat</span><span class="sg-leg"><i class="v"></i>Vente</span>'
         +'<span class="sg-leg"><i class="g"></i>Gagnant</span><span class="sg-leg"><i class="p"></i>Perdant</span></span>'
-      +'<em>Heure de Paris · contrat continu '+esc(sym||'—')+' · graphique <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ de TradingView</a></em></div>'
+      +'<em>Heure de Paris · contrat continu '+esc(sym||'—')+' · graphique Minotor</em></div>'
   +'</div>';
 }
 function scUnite(id,tf){
@@ -58447,7 +58353,7 @@ function ntfBulleFermer(el,glisse){
 }
 
 /* ─── Les annonces économiques (demande de l'utilisateur : « ajouter les annonces, prévenir quand c'est le jour des
-   news ») : les annonces américaines à fort impact du calendrier de Forex Factory (/api/agenda, celui du Mode Trading ;
+   news ») : les annonces américaines à fort impact du calendrier (api/agenda) (/api/agenda, celui du Mode Trading ;
    sinon les grandes dates de MACRO_CAL : CPI, PPI, NFP, Fed). Trois rendez-vous, à l'heure de Paris :
    - le jour même, dès la première visite, s'il reste une annonce : « Jour d'annonces » ;
    - la veille au soir, dès 18 h : « Demain, jour d'annonces » (le vendredi : lundi) ;
@@ -69147,7 +69053,7 @@ async function objCfgEnregistrer(){
    de chaque firme), tes comptes en séance (flat, drawdown, perte max du jour,
    taille, réunis par groupe linké puis par firme, en menus déroulants), ta
    discipline (tes règles du jour à cocher, par groupe de comptes), le fil
-   FinancialJuice, le calendrier Forex Factory complet jour par jour (dans le
+   (api/fil), le calendrier complet jour par jour (dans le
    bloc du chrono), la Fed (d'après les contrats fed funds, méthode FedWatch),
    les obligations US (3 mois, 2, 5, 10 et 30 ans, historique, courbe des taux,
    pentes), les niveaux du jour (NQ), le mouvement attendu, les poids lourds du
@@ -69163,7 +69069,7 @@ async function objCfgEnregistrer(){
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},ndx:{d:null,err:false,t:0,enCours:false},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -69178,10 +69084,10 @@ var MT_CLE='jd-mt';
    leur catégorie, reprise du bloc fixe le plus proche de sens ; leur icône les distingue. */
 var MT_BLOCS={
   briefing:{t:'Le briefing',s:'Ce qui compte maintenant',n:'Le briefing',i:'soleil',c:'#DCDFE5',cp:30},
-  chrono:{t:'Le chrono des news',s:'Et le calendrier Forex Factory, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
+  chrono:{t:'Le chrono des news',s:'Et le calendrier Minotor, heure de Paris',n:'Le chrono',i:'chrono',c:'#A852F1',cp:68},
   comptes:{t:'Tes comptes en séance',s:'Les règles de chaque firme',n:'Tes comptes',i:'comptes',c:'#FD6CD4',cp:47},
   discipline:{t:'Ta discipline',s:'Tes règles du jour, à cocher',n:'Ta discipline',i:'bouclier',c:'#C2B5FD',cp:37},
-  fil:{t:'Le fil FinancialJuice',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#F87103',cp:52},
+  fil:{t:'Le fil Minotor',s:'En direct, heure de Paris',n:'Le fil',i:'fil',c:'#F87103',cp:52},
   niveaux:{t:'Les niveaux du jour',s:'NQ : veille, nuit, ouverture',n:'Les niveaux',i:'niveaux',c:'#74B2F8',cp:42},
   mouvement:{t:'Le mouvement attendu',s:'D’après la volatilité implicite',n:'Le mouvement',i:'vague',c:'#FDBDD7',cp:33},
   fed:{t:'La Fed',s:'La prochaine réunion, d’après les contrats fed funds',n:'La Fed',i:'banque',c:'#A96A82',cp:68},
@@ -69255,7 +69161,7 @@ function mtPref(){
   if(['tout','important','mots'].indexOf(p.filtre)<0)p.filtre='tout';
   // Le fil en français (demande de l'utilisateur) : traduit par api/fil?fr=1, l'original reste en bulle.
   p.filFr=p.filFr===true;
-  // Le filtre « Important » : urgents et importants (news.js) ; « Urgent seulement » ne garde que le rouge de FinancialJuice.
+  // Le filtre « Important » : urgents et importants (news.js) ; « Urgent seulement » ne garde que le rouge de la source.
   p.filUrg=p.filUrg===true;
   if(p.comptes!=null&&!Array.isArray(p.comptes))p.comptes=null;
   p.as=typeof mtAsPropre==='function'?mtAsPropre(p.as):(p.as||{});
@@ -69366,7 +69272,7 @@ function mtFil(){
     if(!MT.fil.vus){MT.fil.vus={};L.forEach(function(x){MT.fil.vus[x.id]=1})}
     else L.forEach(function(x){if(!MT.fil.vus[x.id]){MT.fil.vus[x.id]=1;MT.fil.neufs[x.id]=now;neufs.push(x)}});
     if(!MT.fil.amorce){MT.fil.amorce=true;neufs=[]}
-    // Le rouge de FinancialJuice (lu sur ses 20 derniers titres) : gardé pour chaque titre, même quand il sort des 20.
+    // Le rouge de la source (lu sur ses 20 derniers titres) : gardé pour chaque titre, même quand il sort des 20.
     MT.fil.rouges=MT.fil.rouges||{};L.forEach(function(x){if(x.r)MT.fil.rouges[x.id]=1});
     MT.fil.titres=L;MT.fil.err=false;MT.fil.t=now;
     if(neufs.length&&MT.ouvert&&typeof mtFlashNeufs==='function')mtFlashNeufs(neufs);
@@ -69426,6 +69332,15 @@ function mtDirectMaj(){
   mtBandeauMaj();mtRendreBloc('niveaux');mtRendreBloc('mouvement');
   try{if(typeof mtNivCroise==='function')mtNivCroise()}catch(e){console.error('mode trading, niveaux :',e)}
 }
+/* Le Nasdaq 100 du jour (api/marche q=ndx : chaque valeur, sa capitalisation, son cours et sa variation) : la carte
+   thermique de Minotor. Relu chaque minute, seulement quand la carte est dans la salle. */
+function mtNdx(){
+  if(!MT.ouvert||MT.ndx.enCours||document.visibilityState==='hidden')return Promise.resolve();
+  if(mtDispo().caches.indexOf('carte')>=0)return Promise.resolve();
+  MT.ndx.enCours=true;
+  return mtGet('/api/marche?q=ndx').then(function(j){if(!j||!Array.isArray(j.rows)||!j.rows.length)throw new Error('vide');MT.ndx.d=j;MT.ndx.err=false;MT.ndx.t=Date.now()})
+    .catch(function(){MT.ndx.err=true;MT.ndx.t=Date.now()}).then(function(){MT.ndx.enCours=false;mtRendreBloc('carte')});
+}
 function mtResultats(){
   if(MT.resultats.r&&Date.now()-MT.resultats.t<3*3600e3)return Promise.resolve();
   return mtGet('/api/marche?q=resultats').then(function(j){MT.resultats.r=(j&&j.resultats)||[];MT.resultats.t=Date.now()})
@@ -69447,9 +69362,9 @@ function mtOuvrir(){
   setTimeout(function(){el.classList.remove('entree')},1400);
   if(typeof mtVeiller==='function')try{mtVeiller(Date.now())}catch(e){console.error('mode trading, assistant :',e)}
   MT.direct.d=null;MT.direct.sig='';
-  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();mtHisto('1A');mtDirect();
+  mtFil();mtAgenda();mtCotes();mtNiveaux();mtResultats();mtFed();mtOblig();mtHisto('1A');mtDirect();mtNdx();
   MT.timers=[setInterval(mtSeconde,1000),setInterval(mtFil,30000),setInterval(mtCotes,60000),setInterval(mtNiveaux,180000),setInterval(mtAgenda,1800000),setInterval(mtDirect,5000),
-    setInterval(mtFed,600000),setInterval(mtOblig,120000)];
+    setInterval(mtFed,600000),setInterval(mtOblig,120000),setInterval(mtNdx,60000)];
   if(typeof mtBibSalle==='function')mtBibSalle(true);
   mtVeille(true);
   document.addEventListener('keydown',mtClavier,true);
@@ -70052,7 +69967,7 @@ var MT_GLOSE=[
 ];
 function mtGlose(t){for(var i=0;i<MT_GLOSE.length;i++)if(MT_GLOSE[i][0].test(t))return MT_GLOSE[i][1];return ''}
 function mtNomCourt(e){return e?String(e.titre).replace(/\s+m\/m$/i,'').slice(0,24):''}
-/* Jusqu'où va le calendrier de Forex Factory : minuit à New York, le dimanche qui suit la dernière semaine couverte
+/* Jusqu'où va le calendrier (api/agenda) : minuit à New York, le dimanche qui suit la dernière semaine couverte
    (sem, donné par api/agenda ; sinon la semaine de la première annonce, comme avant). */
 function mtCouvertFin(){
   var S=MT.agenda.sem,L=MT.agenda.evts||[];
@@ -70060,7 +69975,7 @@ function mtCouvertFin(){
   if(L.length){var d0=mtParts(L[0].ts,'America/New_York').iso;return mtNyMs(mtIsoPlus(d0,7-mtWd(d0)),0)}
   return -Infinity;
 }
-// Les annonces américaines fortes et moyennes, et les fériés (Forex Factory), puis le calendrier macro de Minotor au-delà.
+// Les annonces américaines fortes et moyennes, et les fériés (api/agenda), puis le calendrier macro de Minotor au-delà.
 function mtEvts(){
   var L=((MT.agenda.evts)||[]).filter(function(e){return (e.pays==='USD'||(e.pays==='All'&&e.impact!=='Holiday'))&&['High','Medium','Holiday'].indexOf(e.impact)>=0});
   var fin=mtCouvertFin();
@@ -70084,12 +69999,12 @@ function mtProchaine(now){
   var ts=L[0].ts,G=L.filter(function(e){return e.ts===ts}),d=ts-now;
   return {ts:ts,evts:G,cle:ts+'',phase:d<=0?'tombe':d<=60000?'imminent':d<=300000?'proche':'calme'};
 }
-/* Le chiffre qui tombe : le titre « … Actual … (Forecast …, Previous …) » de FinancialJuice
+/* Le chiffre qui tombe : le titre « … Actual … (Forecast …, Previous …) » du fil
    qui correspond à l'annonce, publié dans les minutes qui suivent. */
 var MT_ALIAS=[[/unemployment claims/i,/jobless claims/i],[/^non-farm employment change/i,/non-?farm payrolls/i],[/adp non-farm/i,/adp/i],
   [/federal funds rate/i,/interest rate decision|fed funds/i],[/uom consumer sentiment/i,/michigan (consumer )?sentiment/i],[/uom inflation/i,/michigan.*inflation/i],
   [/core retail sales/i,/retail sales ex/i],[/ism services/i,/ism (services|non-manufacturing)/i],[/jolts/i,/jolts/i],[/core pce/i,/core pce/i]];
-// Le titre d'un chiffre publié commence par son pays chez FinancialJuice (« US CPI MoM Actual… », « UK GDP… »).
+// Le titre d'un chiffre publié commence par son pays à la source (« US CPI MoM Actual… », « UK GDP… »).
 var MT_PAYS={USD:/^US\b/,GBP:/^(UK|British)\b/i,EUR:/^(EZ|EU|Euro ?zone|Euro Area|German|France|French|Italy|Italian|Spain|Spanish)\b/i,CAD:/^Canad/i,
   AUD:/^Australi/i,NZD:/^(New Zealand|NZ)\b/i,JPY:/^Japan/i,CHF:/^(Swiss|Switzerland)\b/i,CNY:/^(China|Chinese)\b/i};
 function mtNorme(t){return String(t||'').toLowerCase().replace(/m\/m/g,'mom').replace(/y\/y/g,'yoy').replace(/q\/q/g,'qoq').replace(/\b(prelim|flash|final|advance|us)\b/g,' ').replace(/[^a-z0-9% ]/g,' ').split(/\s+/).filter(function(w){return w.length>1})}
@@ -70230,7 +70145,7 @@ function mtB_chrono(el,x){
   }else{
     h+=mtVide('Aucune annonce à fort impact à venir','Le calendrier de la semaine est vide pour les États-Unis.');
   }
-  // Puis le calendrier complet de Forex Factory, jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
+  // Puis le calendrier complet (api/agenda), jour par jour (il remplace « Aujourd'hui » et « Ensuite »).
   h+=mtCalHTML(now,N);
   el.innerHTML=h;
   // La liste se place à l'image suivante, avant d'être peinte (sans forcer la mise en page de toute la salle à chaque
@@ -70262,13 +70177,13 @@ function mtCalDefile(ul){
   ul._mtT=null;MT.cal.pos=ul.scrollTop;MT.cal.posJ=MT.cal.sel;
 }
 
-/* ══════════ Le calendrier économique, jour par jour (Forex Factory) ══════════
+/* ══════════ Le calendrier économique, jour par jour (api/agenda) ══════════
    Dans le bloc du chrono, sous la pièce maîtresse : toutes les annonces de la semaine (et de la suivante quand
-   Forex Factory la publie), toutes devises, tous impacts. Les jours en pastilles (L M M J V avec la date ;
+   l'agenda la publie), toutes devises, tous impacts. Les jours en pastilles (L M M J V avec la date ;
    aujourd'hui par défaut ; ‹ › et les flèches du clavier), des filtres d'impact et de devises (USD par défaut,
    gardés dans pref.cal), heure de Paris, la ligne « maintenant », les annonces passées éteintes, la prochaine mise
-   en avant avec son compte à rebours ; prévu, précédent et réel (lu dans le fil de FinancialJuice, mtResultat).
-   Au-delà de ce que Forex Factory a publié, la semaine suivante montre les grandes annonces américaines du
+   en avant avec son compte à rebours ; prévu, précédent et réel (lu dans le fil (api/fil), mtResultat).
+   Au-delà de ce que l'agenda a publié, la semaine suivante montre les grandes annonces américaines du
    calendrier de Minotor (MACRO_CAL). */
 var MT_DEVISES=['USD','EUR','GBP','JPY','CAD','AUD','NZD','CHF','CNY'];
 var MT_IMPACTS=[['High','Fort','fort'],['Medium','Moyen','moyen'],['Low','Faible','faible'],['Holiday','Férié','ferie']];
@@ -70283,7 +70198,7 @@ function mtCalPropre(c){
 }
 function mtImpK(e){return e.impact==='High'||e.impact==='Medium'||e.impact==='Holiday'?e.impact:'Low'}
 function mtCalGarde(e,F){return F.imp.indexOf(mtImpK(e))>=0&&(e.pays==='All'||!F.dev||F.dev.indexOf(e.pays)>=0)}
-// Toutes les annonces : Forex Factory (evts + faibles), puis les grandes annonces américaines de Minotor au-delà.
+// Toutes les annonces : l'agenda (evts + faibles), puis les grandes annonces américaines de Minotor au-delà.
 function mtCalEvts(){
   var A=MT.agenda,L=(A.evts||[]).concat(A.faibles||[]),fin=mtCouvertFin();
   if(!L.length)return mtEvts();
@@ -70291,7 +70206,7 @@ function mtCalEvts(){
 }
 function mtLundi(iso){return mtIsoPlus(iso,-((mtWd(iso)+6)%7))}
 /* Les jours à montrer (heure de Paris) : du lundi de la semaine en cours au vendredi de la dernière semaine publiée par
-   Forex Factory ; un samedi ou un dimanche seulement s'il a des annonces avec tes filtres ; au-delà, les quinze jours
+   l'agenda ; un samedi ou un dimanche seulement s'il a des annonces avec tes filtres ; au-delà, les quinze jours
    suivants qui ont une grande annonce du calendrier de Minotor. */
 function mtCalJours(L,now,F){
   var auj=mtParts(now,'Europe/Paris').iso,lun=mtLundi(auj),S=MT.agenda.sem,couv=mtIsoPlus(lun,4),avec={};
@@ -70378,9 +70293,9 @@ function mtCalHTML(now,N){
       +(suite?'<button type="button" class="mt-lien" data-mf="cal-va" onclick="mtCalJour(\''+suite+'\')">Voir '+esc(jtxt(suite,{weekday:'long',day:'numeric'}))+'</button>':'')+'</span></div>';
   }
   var macroSeule=G.some(function(e){return e.macro})||(!A.evts&&!A.faibles);
-  h+='<p class="mt-src">'+(A.err&&!A.evts?'<span class="ambre">Forex Factory ne répond pas</span> : seules les grandes annonces américaines (CPI, PPI, NFP, Fed) sont connues, à leur heure habituelle.'
-    :macroSeule&&G.length?'Forex Factory publie la semaine suivante en fin de semaine : en attendant, les grandes annonces américaines du calendrier de Minotor.'
-    :'Source : Forex Factory'+(A.t?' · mis à jour à '+mtHM(A.t):'')+' · heures de Paris · le réel vient du fil de FinancialJuice')+'</p>';
+  h+='<p class="mt-src">'+(A.err&&!A.evts?'<span class="ambre">Le calendrier complet ne répond pas</span> : seules les grandes annonces américaines (CPI, PPI, NFP, Fed) sont connues, à leur heure habituelle.'
+    :macroSeule&&G.length?'La semaine suivante arrive en fin de semaine : en attendant, les grandes annonces américaines du calendrier Minotor.'
+    :'Calendrier Minotor'+(A.t?' · mis à jour à '+mtHM(A.t):'')+' · heures de Paris · le réel vient du fil Minotor')+'</p>';
   return h;
 }
 function mtCalMaintenant(now){return '<li class="mt-cal-now"><span><i aria-hidden="true"></i>Maintenant · '+mtHM(now)+'</span></li>'}
@@ -70739,8 +70654,8 @@ function mtB_discipline(el,x){
 }
 function mtVersDiscipline(){mtFermer();try{switchView('risk')}catch(_){}}
 
-/* ══════════ Le fil FinancialJuice ══════════ */
-// Le rouge de FinancialJuice (choix de l'utilisateur : jamais deviné par mots-clés) — il vient d'api/fil (r:1), gardé par titre
+/* ══════════ Le fil ══════════ */
+// Le rouge de la source (choix de l'utilisateur : jamais deviné par mots-clés) — il vient d'api/fil (r:1), gardé par titre
 // dans MT.fil.rouges : c'est le niveau « urgent ». Le niveau « important » (ce qui compte pour le Nasdaq sans être en rouge)
 // et le verdict viennent de news.js (mtNxNiveau). Un chiffre américain tombé reste « Donnée US ».
 function mtImportant(x){
@@ -70769,7 +70684,7 @@ function mtB_fil(el,x){
   if(x)x.innerHTML='<div class="mt-rail petit" role="tablist" aria-label="Filtre du fil">'+[['tout','Tout'],['important','Important'],['mots','Mes mots']].map(function(f){
     var on=P.filtre===f[0];return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" onclick="mtFiltre(\''+f[0]+'\')">'+f[1]+'</button>'}).join('')+'</div>';
   // La langue du fil : un interrupteur en tête de la liste (l'en-tête du bloc garde sa seule ligne) ; avec « Important »,
-  // un second : « Urgent seulement » (le rouge de FinancialJuice, sans les titres importants lus par Minotor).
+  // un second : « Urgent seulement » (le rouge de la source, sans les titres importants lus par Minotor).
   var nx=typeof mtNxNiveau==='function';
   var h='<div class="mt-fil-lang"><button type="button" class="mt-sw mt-fil-fr'+(P.filFr?' on':'')+'" role="switch" aria-checked="'+P.filFr+'" onclick="mtFilFr()"><i></i>'
     +mtIco('trad')+'Traduire en français</button>'
@@ -70779,8 +70694,8 @@ function mtB_fil(el,x){
     h+='<div class="mt-mots">'+P.mots.map(function(m,i){return '<span class="mt-chip on">'+esc(m)+'<button type="button" onclick="mtMotRetirer('+i+')" aria-label="Retirer '+esc(m)+'">'+mtIco('x')+'</button></span>'}).join('')
       +'<form onsubmit="mtMotAjouter(event)"><input id="mt-mot" type="text" maxlength="40" placeholder="Ajouter un mot (Nvidia, tariff…)" autocomplete="off"><button type="submit" class="mt-bt rond" aria-label="Ajouter">'+mtIco('plus')+'</button></form></div>';
   }
-  if(!L){el.innerHTML=h+mtAttente(MT.fil.err,'Le fil de FinancialJuice ne répond pas. Nouvel essai dans 30 secondes.');return}
-  // Deux niveaux : urgent (le rouge de FinancialJuice) et important (le lexique de Minotor, news.js : ce qui compte pour le Nasdaq).
+  if(!L){el.innerHTML=h+mtAttente(MT.fil.err,'Le fil Minotor ne répond pas. Nouvel essai dans 30 secondes.');return}
+  // Deux niveaux : urgent (le rouge de la source) et important (le lexique de Minotor, news.js : ce qui compte pour le Nasdaq).
   var niv=function(t){return nx?mtNxNiveau(t):mtImportant(t)==='rouge'?'urgent':''};
   var F=L.filter(function(t){
     if(P.filtre==='important'){var n=niv(t);return P.filUrg&&nx?n==='urgent':n==='urgent'||n==='important'||mtFilMot(t,mots)}
@@ -70793,17 +70708,17 @@ function mtB_fil(el,x){
     // Un titre montré en grand rejoint le fil : sa ligne s'allume (l'animation reprend où elle en était si le fil se redessine).
     var fl=MT.fil.flashes[t.id],flashe=fl&&now-fl<4200;
     var cls=(imp==='rouge'?'imp fj-rouge':n==='important'?'nx-imp':imp?'imp '+imp:'')+(neuf?' neuf':'')+(recent?' recent':'')+(flashe?' flashe':''),attr=flashe?' style="animation-delay:-'+((now-fl)/1000).toFixed(2)+'s"':'';
-    // Le titre ouvre son explication (news.js) ; sans le module, le lien vers FinancialJuice d'autrefois.
+    // Le titre ouvre son explication (news.js) ; sans le module, le titre seul.
     if(nx)return mtNxLigneFil(t,P,mots,now,cls,attr);
     return '<li data-id="'+esc(t.id)+'" class="'+cls+'"'+attr+'><time datetime="'+new Date(t.d).toISOString()+'">'+mtHM(t.d)+'</time>'
-      +'<a href="'+esc(t.l)+'" target="_blank" rel="noopener noreferrer"'+(P.filFr&&MT.fil.fr[t.id]?' lang="fr" data-tip="'+esc('VO : '+t.t)+'"':' lang="en"')+'>'+mtSurligne(mtFilTexte(t),mots)+'</a>'
+      +'<span'+(P.filFr&&MT.fil.fr[t.id]?' lang="fr" data-tip="'+esc('VO : '+t.t)+'"':' lang="en"')+'>'+mtSurligne(mtFilTexte(t),mots)+'</span>'
       +(imp==='donnee'?'<em class="mt-tag-d">Donnée US</em>':'')+'</li>';
   }).join('')+'</ul>'
     :mtVide(P.filtre==='mots'?(mots.length?'Aucun titre avec tes mots':'Ajoute les mots que tu surveilles'):P.filUrg&&nx?'Rien d’urgent pour l’instant':'Rien d’important pour l’instant',P.filtre==='mots'&&!mots.length?'Un titre qui les contient ressort surligné dans le fil.':'');
   var trad=P.filFr?(MT.fil.trKo?' · <span class="ambre">traduction indisponible, titres en anglais</span>'
     :L.some(function(t){return !MT.fil.fr[t.id]})?' · traduction en cours…':' · traduit automatiquement (Google Traduction), l’original en survolant un titre'):'';
-  h+=(nx?'<p class="mt-fil-lgd"><span class="u"><i aria-hidden="true"></i>Urgent : le rouge de FinancialJuice</span><span class="i"><i aria-hidden="true"></i>Important pour le Nasdaq, lu par Minotor</span><span>Un clic sur un titre l’explique</span></p>':'')
-    +'<p class="mt-src">Source : <a href="https://www.financialjuice.com" target="_blank" rel="noopener noreferrer">FinancialJuice</a>'+(MT.fil.t?' · mis à jour '+mtHM(MT.fil.t):'')+trad+(MT.fil.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
+  h+=(nx?'<p class="mt-fil-lgd"><span class="u"><i aria-hidden="true"></i>Urgent : une news critique</span><span class="i"><i aria-hidden="true"></i>Important pour le Nasdaq, lu par Minotor</span><span>Un clic sur un titre l’explique</span></p>':'')
+    +'<p class="mt-src">Le fil Minotor'+(MT.fil.t?' · mis à jour '+mtHM(MT.fil.t):'')+trad+(MT.fil.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
   // Le défilement de la liste reste où il était.
   var ul=el.querySelector('.mt-fil'),top=ul?ul.scrollTop:0,ae=document.activeElement&&document.activeElement.id==='mt-mot';
   el.innerHTML=h;
@@ -71160,19 +71075,103 @@ function mtB_lourds(el,x){
   +(R.length?'':'<p class="mt-src">Aucun de ces huit ne publie ses résultats dans les deux semaines.</p>');
 }
 
-/* ══════════ La carte thermique (TradingView) ══════════ */
+/* ══════════ La carte thermique du Nasdaq 100 ══════════
+   Dessinée par Minotor : une case par valeur, sa surface = sa capitalisation, sa couleur = sa variation du jour (le vert
+   d'un gain, le rouge d'une perte, en trois crans pleins ; le gris à l'équilibre), rangées par secteur. Les rectangles
+   s'emboîtent au plus près du carré (l'algorithme « squarified » de Bruls, Huizing et van Wijk) : d'abord les secteurs,
+   puis les valeurs dans chacun. Le survol d'une case dit la valeur, son cours, sa variation et sa capitalisation ; la
+   carte se redessine quand le bloc change de taille. */
+var MT_SECTEURS=[
+  ['tech','Technologie',['AAPL','MSFT','PLTR','CSCO','PANW','CRWD','SHOP','FTNT','DDOG','SNPS','CDNS','ADBE','APP','INTU','ADSK','WDAY','ROP','MSTR','NBIS','CRWV','STX','WDC','LITE','TEAM','ZS','CTSH','CDW','ANSS','MDB','TTD','DELL']],
+  ['semi','Semi-conducteurs',['NVDA','AVGO','MU','AMD','ASML','INTC','AMAT','LRCX','TXN','KLAC','MRVL','ARM','ADI','QCOM','MPWR','TER','NXPI','ALAB','MCHP','ON','GFS','SMCI','SNDK']],
+  ['comm','Communication',['GOOGL','GOOG','META','NFLX','TMUS','CMCSA','CHTR','EA','TTWO','WBD','SIRI']],
+  ['conso','Consommation',['AMZN','TSLA','BKNG','PDD','SBUX','ABNB','MAR','MELI','DASH','ROST','ORLY','LULU','JD']],
+  ['base','Biens de base',['WMT','COST','PEP','MNST','MDLZ','CCEP','KDP','KHC']],
+  ['sante','Santé',['AMGN','GILD','ISRG','VRTX','MRNA','REGN','IDXX','DXCM','GEHC','ALNY','AZN','BIIB','ILMN']],
+  ['indus','Industrie',['SPCX','ADP','CSX','CTAS','HON','HONA','FAST','PCAR','PAYX','ODFL','AXON','CPRT','FER','RKLB','VRSK','TRI']],
+  ['util','Services publics',['CEG','AEP','XEL','EXC']],
+  ['energie','Énergie',['BKR','FANG']],
+  ['fin','Finance',['PYPL']],
+  ['mat','Matériaux',['LIN']],
+  ['immo','Immobilier',['CSGP']]
+];
+var MT_SECT_DE=null;
+function mtSecteur(sym){
+  if(!MT_SECT_DE){MT_SECT_DE={};MT_SECTEURS.forEach(function(x){x[2].forEach(function(s){MT_SECT_DE[s]=x[0]})})}
+  return MT_SECT_DE[sym]||'autres';
+}
+// Le pavage : L = [{v (la surface voulue), …}] ; rend [{o, x, y, w, h}] dans le rectangle (x, y, w, h).
+function mtPaver(L,x,y,w,h){
+  var out=[],tot=0;L.forEach(function(o){tot+=o.v});
+  if(!(tot>0)||w<=0||h<=0)return out;
+  var k=w*h/tot,reste=L.filter(function(o){return o.v>0}).sort(function(a,b){return b.v-a.v}).map(function(o){return {o:o,a:o.v*k}}),rang=[];
+  var pire=function(R,c){var s=0,mx=0,mn=Infinity;R.forEach(function(r){s+=r.a;if(r.a>mx)mx=r.a;if(r.a<mn)mn=r.a});return Math.max(c*c*mx/(s*s),s*s/(c*c*mn))};
+  var poser=function(){
+    var s=0;rang.forEach(function(r){s+=r.a});
+    if(w>=h){var l=s/h,yy=y;rang.forEach(function(r){var hh=r.a/l;out.push({o:r.o,x:x,y:yy,w:l,h:hh});yy+=hh});x+=l;w-=l}
+    else{var t=s/w,xx=x;rang.forEach(function(r){var ww=r.a/t;out.push({o:r.o,x:xx,y:y,w:ww,h:t});xx+=ww});y+=t;h-=t}
+    rang=[];
+  };
+  while(reste.length){
+    var c=Math.min(w,h);
+    if(!rang.length||pire(rang.concat([reste[0]]),c)<=pire(rang,c))rang.push(reste.shift());
+    else poser();
+  }
+  if(rang.length)poser();
+  return out;
+}
+// Les crans de couleur : ±1 % et ±2,5 %.
+function mtCarteTon(p){return p==null||!isFinite(p)||p===0?'n':p>=2.5?'v3':p>=1?'v2':p>0?'v1':p<=-2.5?'r3':p<=-1?'r2':'r1'}
+function mtPctFr(p){return (p>0?'+':p<0?'−':'')+Math.abs(p).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %'}
+// La capitalisation en milliards de dollars : « 5 454 Md$ », « 24,5 Md$ ».
+function mtMds(cap){var v=cap/1e9;return v.toLocaleString('fr-FR',{maximumFractionDigits:v<100?1:0})+' Md$'}
 function mtB_carte(el){
-  var cle=mtPref().format;
-  if(MT.cartePosee===cle&&el.querySelector('.tradingview-widget-container'))return;
-  MT.cartePosee=cle;
-  el.innerHTML='<div class="mt-carte"><div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div></div>'
-    +'<p class="mt-src">Carte de <a href="https://fr.tradingview.com/heatmap/stock/" target="_blank" rel="noopener nofollow">TradingView</a> · couleur = variation du jour.</p>';
-  var s=document.createElement('script');
-  s.src='https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js';s.async=true;
-  s.text=JSON.stringify({exchanges:[],dataSource:'NASDAQ100',grouping:'sector',blockSize:'market_cap_basic',blockColor:'change',locale:'fr',symbolUrl:'',
-    colorTheme:'dark',hasTopBar:false,isDataSetEnabled:false,isZoomEnabled:true,hasSymbolTooltip:true,isMonoSize:false,width:'100%',height:'100%',isTransparent:true});
-  s.onerror=function(){var c=el.querySelector('.mt-carte');if(c)c.innerHTML=mtVide('Carte indisponible','TradingView ne répond pas.')};
-  el.querySelector('.tradingview-widget-container').appendChild(s);
+  var N=MT.ndx,D=N.d;
+  if(!D){
+    if(!N.enCours&&(!N.t||Date.now()-N.t>20000))mtNdx();
+    el.innerHTML=N.err?mtVide('Carte indisponible','Les cours du Nasdaq 100 ne répondent pas. Nouvel essai dans une minute.'):'<div class="mt-carte mt-carte-att" role="status">'+mtVide('La carte arrive…','Les cent valeurs du Nasdaq 100, leur poids et leur variation du jour.')+'</div>';
+    MT.carteZ=null;return;
+  }
+  var R=D.rows.filter(function(x){return x&&x.s&&x.cap>0&&x.pct!=null});
+  var up=R.filter(function(x){return x.pct>0}).length,dn=R.filter(function(x){return x.pct<0}).length;
+  var tri=R.slice().sort(function(a,b){return b.pct-a.pct}),h1=tri[0],b1=tri[tri.length-1];
+  var resume=R.length+' valeurs : '+up+' en hausse, '+dn+' en baisse'+(h1?' ; plus forte hausse : '+(h1.n||h1.s)+' ('+mtPctFr(h1.pct)+')':'')+(b1&&b1!==h1?' ; plus forte baisse : '+(b1.n||b1.s)+' ('+mtPctFr(b1.pct)+')':'');
+  var z=el.querySelector('.mt-hm');
+  if(!z){
+    // data-carre : le filet des coins de v12.js laisse les cases nettes (il en ferait des pastilles).
+    el.innerHTML='<div class="mt-carte" data-carre><div class="mt-hm" role="img"></div></div>'
+      +'<div class="mt-hm-pied"><span class="mt-hm-lg" aria-hidden="true">'+[['r3','−2,5 %'],['r2','−1 %'],['r1',''],['n','0'],['v1',''],['v2','+1 %'],['v3','+2,5 %']].map(function(x){return '<i class="'+x[0]+'"></i>'+(x[1]?'<em>'+x[1]+'</em>':'')}).join('')+'</span>'
+        +'<span class="mt-hm-n"></span></div>'
+      +'<p class="mt-src mt-hm-src"></p>';
+    z=el.querySelector('.mt-hm');
+  }
+  z.setAttribute('aria-label','La carte du Nasdaq 100. '+resume+'.');
+  el.querySelector('.mt-hm-n').innerHTML='<b class="pos">'+up+'</b> en hausse · <b class="neg">'+dn+'</b> en baisse';
+  el.querySelector('.mt-hm-src').textContent='La carte Minotor · surface = capitalisation · couleur = variation du jour'+(N.t?' · mis à jour à '+mtHM(N.t):'')+(N.err?' · dernier essai sans réponse':'');
+  MT.carteZ=z;
+  mtCarteDessiner(z);
+  if(!z._ro&&window.ResizeObserver){z._ro=new ResizeObserver(function(){mtCarteDessiner(z)});z._ro.observe(z)}
+}
+function mtCarteDessiner(z){
+  var D=MT.ndx.d;if(!D||!z||!z.isConnected)return;
+  var W=z.clientWidth,H=z.clientHeight;if(W<40||H<40)return;
+  var sig=MT.ndx.t+'|'+W+'x'+H;if(z._sig===sig)return;z._sig=sig;
+  var S={};
+  D.rows.forEach(function(x){if(!x||!x.s||!(x.cap>0)||x.pct==null)return;var k=mtSecteur(x.s);(S[k]=S[k]||{k:k,v:0,L:[]}).L.push({v:x.cap,x:x});S[k].v+=x.cap});
+  var noms={autres:'Autres valeurs'};MT_SECTEURS.forEach(function(x){noms[x[0]]=x[1]});
+  var px=function(v,t){return (v/t*100).toFixed(3)+'%'},h='';
+  mtPaver(Object.keys(S).map(function(k){return S[k]}),0,0,W,H).forEach(function(r){
+    var G=r.o,ban=r.h>=64&&r.w>=70?15:0,g=1;
+    if(ban)h+='<div class="mt-hm-s" style="left:'+px(r.x,W)+';top:'+px(r.y,H)+';width:'+px(r.w,W)+';height:'+ban+'px"><span>'+esc(noms[G.k]||G.k)+'</span></div>';
+    mtPaver(G.L,r.x+g,r.y+g+ban,r.w-2*g,r.h-2*g-ban).forEach(function(c){
+      var x=c.o.x,fs=Math.max(8,Math.min(24,c.w/3.6,c.h/2.7)),sym=c.w>=26&&c.h>=15,pc=sym&&c.h>=fs*2.3+6&&c.w>=40;
+      var tip=(x.n||x.s)+' ('+x.s+') · '+mtPctFr(x.pct)+(x.p?' · $'+mtPx(x.p):'')+' · '+mtMds(x.cap);
+      h+='<div class="mt-hm-t '+mtCarteTon(x.pct)+'" style="left:'+px(c.x,W)+';top:'+px(c.y,H)+';width:'+px(c.w,W)+';height:'+px(c.h,H)+'" data-tip="'+esc(tip)+'">'
+        +(sym?'<b style="font-size:'+fs.toFixed(1)+'px">'+esc(x.s)+'</b>':'')
+        +(pc?'<em style="font-size:'+Math.max(8,fs*.72).toFixed(1)+'px">'+mtPctFr(x.pct)+'</em>':'')+'</div>';
+    });
+  });
+  z.innerHTML=h;
 }
 
 /* ══════════ Le briefing ══════════
@@ -71762,7 +71761,7 @@ function mtCineFermer(raison){
   setTimeout(function(){var n=Date.now();mtFlashVeille(n,mtPref().as);mtBullesVeille(n)},mtCalme()?0:900);
 }
 
-/* ══════════ Les titres urgents en grand (le rouge de FinancialJuice, ou tes mots) ══════════ */
+/* ══════════ Les titres urgents en grand (le rouge de la source, ou tes mots) ══════════ */
 // Les nouveaux titres d'un relevé du fil (jamais ceux déjà là à l'ouverture de la salle : voir mtFil).
 function mtFlashNeufs(L){
   var P=mtPref().as;if(!P.flash||!L||!L.length)return;
@@ -71802,7 +71801,7 @@ function mtFlashMontrer(it,now,P){
   el.innerHTML='<div class="mtf-voile" aria-hidden="true" onclick="mtFlashFermer()"></div>'
     +'<div class="mtf-p" role="alert" aria-label="'+lbl+' : '+esc(it.t)+'" onclick="mtFlashFermer()">'
       +'<i class="mtf-balai" aria-hidden="true"></i>'
-      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b>'+(An?mtNxPilHTML(An,{sansTip:true}):'')+'<time>'+mtHM(it.d)+'</time><span class="mtf-src">FinancialJuice</span>'
+      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b>'+(An?mtNxPilHTML(An,{sansTip:true}):'')+'<time>'+mtHM(it.d)+'</time><span class="mtf-src">Le fil Minotor</span>'
         +'<span class="mtf-a"></span></div>'
       +'<p class="mtf-t">'+mtSurligne(it.t,mtMots())+'</p>'
       +'<div class="mtf-pied"><span>'+(it.essai?'Un titre rouge du fil, ou qui contient tes mots, s’affiche ainsi':'Un clic pour fermer · il rejoint le fil')+'</span>'
@@ -72036,7 +72035,7 @@ function mtAsEditHTML(){
   var s=function(v){return v>=60?(v/60)+' min':v+' s'};
   return '<div class="mt-edit-as"><div class="mt-edit-ast"><b>'+mtIco('eclair')+'Ton assistant</b><span>Ce que la salle fait pour toi pendant la séance. Tout est visuel, rien ne sonne.</span></div>'
     +'<div class="mt-as">'+sw('cine','Compte à rebours plein écran')+'<small>Avant une annonce à fort impact, la salle s’assombrit et le chrono prend le centre.</small>'+rail('delai','Délai avant l’annonce',s)+'</div>'
-    +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil (le rouge de FinancialJuice), ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
+    +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil Minotor, ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
     +'<div class="mt-as">'+sw('flat','Avant ton heure de flat')+'<small>15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.</small></div>'
     +'<div class="mt-as">'+sw('jalons','Jalons de séance')+'<small>Ouverture, range d’ouverture, dernière heure, clôtures, et les annonces moyennes 2 min avant.</small></div>'
     +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour. Cours différés d’environ 10 minutes.</small></div>'
@@ -72590,7 +72589,7 @@ function mtPeriode(p,f){
   if(f==='M'){var m=/^(\d{4})-(\d{2})/.exec(s);return m?MT_MOIS_C[+m[2]-1].replace('.','')+' '+m[1]:s}
   return mtTempsTxt(s.slice(0,10),'jour','D');
 }
-// La prochaine publication, lue dans le calendrier Forex Factory (toutes les annonces américaines de la semaine).
+// La prochaine publication, lue dans le calendrier (api/agenda) (toutes les annonces américaines de la semaine).
 function mtMacProchaine(E){
   if(!E.ff)return null;var now=Date.now();
   var L=(MT.agenda.evts||[]).concat(MT.agenda.faibles||[]).filter(function(e){return e.pays==='USD'&&e.ts>now-60e3&&E.ff.test(e.titre)}).sort(function(a,b){return a.ts-b.ts});
@@ -72740,7 +72739,7 @@ function mtBibMacroBloc(el,x,I,E,b){
       +'<div class="mt-kv"><em>Précédente</em><b>'+(av?fmt(av[1]):'—')+'</b></div>'
       +'<div class="mt-kv"><em>Sur un an</em><b>'+(a1==null?'—':M.u==='pct'?(a1>0?'+':a1<0?'−':'')+mtFr(Math.abs(a1),1)+' pt':mtPct(a1,1))+'</b></div>'
       +'<div class="mt-kv"><em>Prochaine</em><b>'+(nx?esc(mtJourTxt(nx.ts,{weekday:'short',day:'numeric',month:'short'}))+' '+mtHM(nx.ts):'—')+'</b>'
-        +'<small>'+(nx?esc(nx.impact==='High'?'fort impact':nx.impact==='Medium'?'impact moyen':'impact faible'):E.ff?'pas dans le calendrier de la semaine':'non suivie par Forex Factory')+'</small></div></div>'
+        +'<small>'+(nx?esc(nx.impact==='High'?'fort impact':nx.impact==='Medium'?'impact moyen':'impact faible'):E.ff?'pas dans le calendrier de la semaine':'pas dans le calendrier Minotor')+'</small></div></div>'
     +'<div class="mt-g"><div class="mt-g-c"></div><div class="mt-g-leg"></div></div>'
     +'<p class="mt-mc-ph"><b>Pour le NQ</b> '+esc(E.ph)+'</p>'
     +mtBibSrc(esc(mtMacSrc(d.src))+' · données de '+esc(mtPeriode(P[np-1][0],d.f))+' · relu à '+mtHM(S.t));
@@ -73217,7 +73216,7 @@ function mtBibMinute(){
    Demande de l'utilisateur : « expliquer les news importantes quand elles sortent, qu'on puisse cliquer dessus et
    avoir une explication et également savoir si c'est positif ou négatif pour le Nasdaq, et les news importantes
    également mais pas urgentes ».
-   · Deux niveaux d'importance dans le fil : « Urgent » (le rouge de FinancialJuice, inchangé) et « Important » —
+   · Deux niveaux d'importance dans le fil : « Urgent » (le rouge de la source, inchangé) et « Important » —
      les titres qui comptent pour le Nasdaq sans être en rouge. Un lexique maison les lit (MT_NX_THEMES : thèmes,
      mots anglais ET français — le fil peut être traduit —, poids, signaux de ton ; MT_NX_EXCL : ce qui n'est jamais
      important ; MT_NX_AMORTIS : les avis de banques et les sources étrangères comptent moins) ; un chiffre américain
@@ -73632,12 +73631,12 @@ function mtNxTon(T,en,fr){
   });
   return {p:p,n:n};
 }
-// Le début d'un titre, là où FinancialJuice nomme qui parle : avant les deux-points, sinon les deux premiers mots.
+// Le début d'un titre, là où la source nomme qui parle : avant les deux-points, sinon les deux premiers mots.
 function mtNxSource(t){t=String(t||'');var i=t.indexOf(':');return i>0&&i<90?t.slice(0,i):t.split(' ').slice(0,2).join(' ')}
 var MT_NX_AVIS=mtNxRe("sees|expects?|forecasts?|predicts?|projects?|says|said|estimates?|on fed|fms|survey|anticipe@?|pr[ée]voit|s\'attend@?|estime@?|selon");
 function mtNxGrosMv(txt){var m=MT_NX_MV.exec(txt||'');return m?parseFloat(m[1].replace(',','.')):0}
 /* ══════════ Lire un titre ══════════
-   en / fr = le titre et sa traduction (le fil peut être lu en français). o.rouge = rouge chez FinancialJuice (urgent).
+   en / fr = le titre et sa traduction (le fil peut être lu en français). o.rouge = rouge à la source (urgent).
    → {niv: 'urgent' | 'important' | 'donnee' | '', theme, score, verdict, ampleur, themes, chiffre, ind, surprise,
       qui, poids, lieux, excl} */
 function mtNxLire(en,fr,o){
@@ -73694,7 +73693,7 @@ function mtNxLire(en,fr,o){
   A.mv=mv;
   return A;
 }
-// Une annonce du calendrier (Forex Factory) : l'indicateur, sa glose, et, une fois tombé, le chiffre lu dans le fil.
+// Une annonce du calendrier (api/agenda) : l'indicateur, sa glose, et, une fois tombé, le chiffre lu dans le fil.
 function mtNxLireEvt(e,r){
   var A={kind:'cal',e:e,niv:'annonce',theme:'autre',verdict:'neutre',ampleur:'faible',ind:null,surprise:null,res:r||null,pays:e&&e.pays||''};
   if(!e)return A;
@@ -74125,7 +74124,7 @@ function mtNxHTML(A){
     +'</header>'
     +'<div class="mt-nx-c">'
       +'<h2 id="mt-nx-titre" lang="'+O.lang+'">'+esc(O.titre)+'</h2>'
-      +(O.vo?'<p class="mt-nx-vo" lang="'+O.voLang+'"><em>'+(cal?'Forex Factory':'VO')+'</em>'+esc(O.vo)+'</p>':'')
+      +(O.vo?'<p class="mt-nx-vo" lang="'+O.voLang+'"><em>VO</em>'+esc(O.vo)+'</p>':'')
       // Le verdict, en grand.
       +(avant?'<div class="mt-nx-vd sel" id="mt-nx-vd"><span class="mt-nx-vg" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1.4l3.2 3.9H2.8zM6 10.6L2.8 6.7h6.4z"/></svg></span>'
           +'<div class="mt-nx-vt"><em>Pour le Nasdaq</em><b>Selon le chiffre</b><span>Au-dessus des attentes : '+esc((MT_NX_V[A.ind.haut]||MT_NX_V.neutre).n.toLowerCase())+' · en dessous : '+esc((MT_NX_V[A.ind.bas]||MT_NX_V.neutre).n.toLowerCase())+'</span></div>'
@@ -74148,8 +74147,6 @@ function mtNxHTML(A){
     +'<footer class="mt-nx-f">'
       +'<span class="mt-nx-o'+(A.src==='ia'?' ia':'')+'"'+(A.src==='ia'?' data-tip="Explication rédigée par Claude (Anthropic) à partir du titre : une lecture, qui peut se tromper."':' data-tip="Le moteur de Minotor lit le titre avec un lexique (thèmes, mots anglais et français) et la table des indicateurs : une lecture rapide, qui peut se tromper sur un titre ambigu."')+'>'
         +mtIco(A.src==='ia'?'ia':'boussole')+'<span>'+(A.src==='ia'?'Lecture enrichie par l’IA (Claude)':MTNX.ia[A.id]==='att'?'Lecture Minotor · l’IA affine…':'Lecture Minotor (règles)')+'</span></span>'
-      +(cal?'<a class="mt-nx-a" data-nx="src" href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener noreferrer">'+mtIco('externe')+'Forex Factory</a>'
-        :A.l?'<a class="mt-nx-a" data-nx="src" href="'+esc(A.l)+'" target="_blank" rel="noopener noreferrer">'+mtIco('externe')+'Lire sur FinancialJuice</a>':'')
       +'<p class="mt-nx-av">Une lecture des réactions habituelles du marché, pas une prévision ni un conseil d’achat ou de vente.</p>'
     +'</footer>';
   return h;
@@ -74251,7 +74248,7 @@ function mtNxIA(A){
    question par écran, ta forme d'abord, et finit sur ton feu.
    Sources : api/equation (NQ en séances et en 5 min, VXN, VIX, pétrole, semis, taux,
    dollar, nuit asiatique, MSCI AC Far East, poids lourds, Fed, fed funds), api/agenda
-   (Forex Factory, sinon MACRO_CAL), api/fil (titres, chiffres tombés : mtResultat), et
+   (l'agenda, sinon MACRO_CAL), api/fil (titres, chiffres tombés : mtResultat), et
    ce que le trader a déjà dans l'app (séances, carnets, Discipline, comptes). Repli :
    api/marche (cotes, niveaux), comme autrefois.
    Données : data.eqProfil = {v:1, marche, ampMin (la base, en unités de prix du marché),
@@ -75543,17 +75540,17 @@ function eqInfoCompte(nom,k,TT){
   return {nom:nom,acc:acc,type:type,ph:ph,fen:fen,fenSrc:fenSrc,exc:exc,E:E,ddPct:ddPct,tot:tot,obj:obj,objPct:objPct,palier:palier,cyc:cyc,
     base:base,baseSrc:baseSrc,news:news,dll:Number(acc.dailyLoss)>0?Number(acc.dailyLoss):0,mes:mes,firme:acc.propFirm||''};
 }
-// Les annonces américaines du jour k (heure de Paris) : l'agenda (Forex Factory), sinon le calendrier de Minotor.
+// Les annonces américaines du jour k (heure de Paris) : l'agenda (api/agenda), sinon le calendrier de Minotor.
 var EQ_MACRO_NOMS={CPI:'CPI',PPI:'PPI',NFP:'Emplois non agricoles (NFP)',FOMC:'Décision de la Fed (FOMC)'};
 function eqNyMs(iso,min){return typeof mtNyMs==='function'?mtNyMs(iso,min):eqUtcDe(iso,min,'America/New_York')}
-// Pour le pétrole, les stocks de brut (EIA, impact moyen chez Forex Factory) comptent comme une annonce forte.
+// Pour le pétrole, les stocks de brut (EIA, impact moyen dans l'agenda) comptent comme une annonce forte.
 function eqAnnoncesDe(k,mk){
   var S=EQ.src.agenda,L=null,src='',fer=false,couvert=false,fortRe=mk&&mk.forts;
   if(S.e==='ok'&&S.evts&&S.evts.length){
     var us=S.evts.filter(function(e){return e.pays==='USD'||e.pays==='All'});
     var d0=eqParts(S.evts[0].ts,'America/New_York').iso,lun=eqDecale(d0,-eqDow(d0)),dim=eqDecale(lun,6);
     if(k>=lun&&k<=dim){
-      couvert=true;src='Forex Factory';
+      couvert=true;src='Calendrier Minotor';
       fer=us.some(function(e){return e.impact==='Holiday'&&e.pays==='USD'&&eqParts(e.ts,'America/New_York').iso===k});
       L=us.filter(function(e){return e.impact!=='Holiday'&&e.pays==='USD'&&eqParts(e.ts,'Europe/Paris').iso===k})
         .map(function(e){return {id:e.id,ts:e.ts,titre:e.titre,fort:e.impact==='High'||!!(fortRe&&fortRe.test(e.titre)),haut:e.impact==='High',prevu:e.prevu||'',prec:e.prec||''}});
@@ -75888,7 +75885,7 @@ function eqAutoMacro(C){
   if(car&&car.lourds)det+='<div class="eq-g-tit">Les poids lourds (poids approximatifs)</div><div class="eq-lo">'+car.lourds.map(function(l){
       return '<span class="'+(l.pct>0?'pos':l.pct<0?'neg':'')+'" style="flex-grow:'+l.w+'"><b>'+eqE(l.nom)+'</b><em>'+eqPctS(l.pct)+'</em></span>'}).join('')+'</div>';
   var fl=R.C.find(function(c){return c.id==='fil'});
-  if(fl&&fl.titres&&fl.titres.length)det+='<div class="eq-g-tit">Le fil (FinancialJuice)</div><ul class="eq-fil">'+fl.titres.map(function(t){return '<li><time>'+eqHM(t.d)+'</time><span>'+eqE(t.t)+'</span></li>'}).join('')+'</ul>';
+  if(fl&&fl.titres&&fl.titres.length)det+='<div class="eq-g-tit">Le fil Minotor</div><ul class="eq-fil">'+fl.titres.map(function(t){return '<li><time>'+eqHM(t.d)+'</time><span>'+eqE(t.t)+'</span></li>'}).join('')+'</ul>';
   var srcs=[];if(an.src)srcs.push(an.src);if(Object.keys(mac).length)srcs.push('marchés');
   return {niv:R.niv,val:R.niv===2?(an.fer?'Jour férié aux États-Unis':'Aucune annonce majeure'):court||R.resume.replace(/^[^:]*: /,''),src:srcs.join(' · ')||'Agenda',R:R,court:court,
     cle:{v:court||['Rien de majeur','Contexte agité','Dégagé'][R.niv===0?0:R.niv===1?1:2],s:R.resume.replace(/^[^:]*: /,'')},
@@ -76858,8 +76855,8 @@ function eqSrcHTML(fid){
       :eqMaj1(MX.nom)+' ('+MX.id+(mk.id!==MX.id?', lu sur le '+mk.id:'')+') en séances et en 5 minutes, '+MX.vol.join(', ')+', pétrole, semis, taux, Asie, poids lourds, Fed. Cours différés de quelques minutes.'))}
   if(fid==='moment'){
     // La source en clair dans la bulle ; sur la pastille, l'heure de la lecture seulement.
-    L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?eqHM(S.agenda.t):'',S.agenda.e==='err'?'Forex Factory ne répond pas : repli sur le calendrier macro de Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (Forex Factory)'+(S.agenda.t?', lues à '+eqHM(S.agenda.t):'')+'.'));
-    L.push(pil(!auj?'off':S.fil.e==='ok'?'ok':S.fil.e==='err'?'err':'att','Le fil',S.fil.t?eqHM(S.fil.t):'','Les titres du jour et les chiffres qui tombent (FinancialJuice)'+(S.fil.t?', lus à '+eqHM(S.fil.t):'')+'.'));
+    L.push(pil(S.agenda.e==='ok'?'ok':S.agenda.e==='err'?'err':'att','Agenda macro',S.agenda.t?eqHM(S.agenda.t):'',S.agenda.e==='err'?'Le calendrier complet ne répond pas : repli sur les grandes dates du calendrier Minotor (CPI, PPI, NFP, FOMC).':'Les annonces américaines de la semaine (calendrier Minotor)'+(S.agenda.t?', lues à '+eqHM(S.agenda.t):'')+'.'));
+    L.push(pil(!auj?'off':S.fil.e==='ok'?'ok':S.fil.e==='err'?'err':'att','Le fil',S.fil.t?eqHM(S.fil.t):'','Les titres du jour et les chiffres qui tombent (le fil Minotor)'+(S.fil.t?', lus à '+eqHM(S.fil.t):'')+'.'));
   }
   if(fid==='comptes'){
     L.push(pil(T?'ok':'vide','Tes carnets',eqPlur(T,'trade'),'Tes trades importés (CSV Tradovate), '+eqPlur(T,'trade lu','trades lus')+' : tes heures, ton clip habituel.'));
@@ -86055,7 +86052,7 @@ function cmPouls(){
   (posts||[]).forEach(function(p){
     if(!p||sfPrive(p.uid))return;
     const s=sfPayload(p);
-    if(cmIso(p.cree)===auj){D.nPosts++;if(s)D.nSeances++}
+    if(cmIso(p.cree)===auj){D.nPosts++;if(s||cmEnv(p).g)D.nSeances++}
     if(p.uid!==moi&&now-Number(p.cree||0)<48*36e5)
       D.ev.push({k:'p'+p.id,uid:p.uid,nom:p.pseudo||sf.noms[p.uid]||'Trader',txt:cmPoulsTxt(p,s),quand:sfTemps(p.cree),t:Number(p.cree)||0,go:"sfAller('"+esc(p.id)+"')",ic:cmPoulsIc(p,s)});
   });
@@ -86073,8 +86070,7 @@ function cmPoulsTxt(p,s){
   if(E.rp)return 'a repartagé une publication';
   if(E.pay)return 'a partagé un payout';
   if(E.chal)return 'a validé un challenge';
-  if(E.g)return 'a publié son graphique';
-  if(s)return 'a publié sa séance';
+  if(s||E.g)return 'a publié sa séance';
   if(E.ev)return 'a commenté une actu macro';
   return p.img?'a publié '+(cmNi(p)>1?'des images':'une image'):'a publié une analyse';
 }
@@ -86998,7 +86994,9 @@ async function cmFavsCharger(){
 }
 /* ── Les records, en bulles rondes sous le profil (les « à la une » d'Instagram) ── */
 function cmHlHTML(P,st,uid){
-  var ss=P.posts.map(function(p){return {p:p,s:sfPayload(p)}}).filter(function(x){return x.s});
+  // Les séances publiées (celles d'autrefois qui n'avaient que leur graphique comprises).
+  var ss=P.posts.map(function(p){var E=cmEnv(p),G=!E.s&&E.g?cmGStats(E.g):null;
+    return {p:p,s:E.s||(G?{iso:E.g.iso,net:G.net,n:G.n,win:G.win}:null)}}).filter(function(x){return x.s});
   var meil=ss.length?ss.reduce(function(a,b){return b.s.net>a.s.net?b:a}):null;
   var prec=ss.filter(function(x){return x.s.n>=3&&x.s.win!=null}).sort(function(a,b){return b.s.win-a.s.win})[0];
   var parSem={}, parMois={}, nPay=0;
@@ -87110,7 +87108,7 @@ function spPageHTML(){
     corps=cmMurHTML(fv,'favs',{t:'Rien d’enregistré',s:'Le signet d’une publication la garde ici, visible de toi seul.'});
   }
   else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur">'+[0,1,2].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
-    :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance, ton graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
+    :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
   const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
     +(verifie?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· trades importés</em></span>':'')
     +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
@@ -88190,7 +88188,8 @@ var CM_SECS=[['tout','Tout','fil'],['seances','Séances','courbe'],['payouts','P
 var CM_DANS=[['seance','Séance','courbe'],['payout','Payout','payout'],['macro','Analyse macro','globe'],['micro','Analyse micro','cible']];
 var CM_IMG_MAX=6;
 var CM_ENV=new WeakMap();
-// L'état du compositeur : sf.att = ce qui est joint (seance, graph, payout, challenge, macro), sf.dans = la section choisie.
+// L'état du compositeur : sf.att = ce qui est joint (seance, payout, challenge, macro), sf.dans = la section choisie ;
+// une séance = sf.iso (le jour) et sf.gK (le compte dont on montre le graphique).
 if(!('att' in sf)){sf.att=null;sf.dans='';sf.sec='tout';sf.ana='tout'}
 
 /* ═══ CE QU'UNE PUBLICATION PORTE ═══ */
@@ -88218,12 +88217,19 @@ function sfPayload(p){return cmEnv(p).s||null}
 /* L'enveloppe : le texte, SF_MARQUE, puis ce que la publication porte de plus (x) et sa séance (s). L'ancienne
    version (la production d'avant, un onglet resté ouvert) prend ce qui suit SF_MARQUE pour une séance : avec une
    séance, ses champs restent au premier niveau et le reste va dans « _v2 » ; sans séance, « ~ » devant le JSON,
-   que JSON.parse refuse — elle ne montre alors que le texte et l'image, jamais une fausse séance. */
+   que JSON.parse refuse — elle ne montre alors que le texte et l'image, jamais une fausse séance.
+   Le tout tient en 1 900 caractères, le texte en garde au moins 400 : trop long, l'enveloppe laisse d'abord ce
+   qu'aucune publication ne montre (les derniers trades de la séance, ses repères), puis des trades du graphique
+   (son net et son nombre de trades restent ceux de toute la séance), puis des points de la courbe. */
 function cmEnvTexte(texte,x,s){
   x=Object.assign({},x); delete x.type; delete x.s;
+  s=s&&typeof s==='object'?Object.assign({},s):null; texte=String(texte||'');
+  var lim=1800-Math.min(texte.length,400);
   var js=function(){return s?JSON.stringify(Object.assign({},s,{_v2:x})):'~'+JSON.stringify(Object.assign({v:2},x))}, j=js();
-  while(j.length>1800&&x.g&&x.g.t&&x.g.t.length>4){x.g=Object.assign({},x.g,{t:x.g.t.slice(0,Math.floor(x.g.t.length*.7))});j=js()}
-  return String(texte||'').slice(0,Math.max(0,1900-j.length))+SF_MARQUE+j;
+  if(j.length>lim&&s){delete s.tr;delete s.mk;j=js()}
+  while(j.length>lim&&x.g&&x.g.t&&x.g.t.length>4){x.g=Object.assign({},x.g,{t:x.g.t.slice(0,Math.floor(x.g.t.length*.7))});j=js()}
+  if(j.length>lim&&s&&Array.isArray(s.pts)&&s.pts.length>21){var P=s.pts,k=(P.length-1)/20,q=[];for(var i=0;i<=20;i++)q.push(P[Math.round(i*k)]);s.pts=q;j=js()}
+  return texte.slice(0,Math.max(0,1900-j.length))+SF_MARQUE+j;
 }
 function cmCat(p){
   var E=cmEnv(p);
@@ -88675,20 +88681,35 @@ function cmGJours(){
   });
   return Object.keys(J).sort().reverse().map(function(iso){return {iso:iso,cpts:Object.keys(J[iso]).map(function(k){return J[iso][k]}).sort(function(a,b){return b.n-a.n})}});
 }
-function cmGPayload(iso,k){
+/* Les trades d'un compte, un jour (la phase qui les a : un compte n'a qu'une phase par date) et leur barème. */
+function cmGListe(iso,k){
   var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a)return null;
-  var tzc={'Europe/Paris':'P','America/New_York':'NY','America/Chicago':'C','UTC':'U'}[d.tvFuseau||'Europe/Paris']||'P';
-  var l=[], taux=null, ph=null;
+  var r=null;
   ['challenge','funded'].forEach(function(x){
-    var pd=a[x]; if(l.length||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+    var pd=a[x]; if(r||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
     var m=pd.tv.trades.filter(function(t){return t.date===iso});
-    if(m.length){l=m;ph=x;taux=tvTauxFn(pd,a)}
+    if(m.length)r={a:a,ph:x,l:typeof tvTrier==='function'?tvTrier(m):m,taux:tvTauxFn(pd,a)};
   });
-  if(!l.length)return null;
-  l=(typeof tvTrier==='function'?tvTrier(l):l).slice(0,80);
-  var net=0, T=l.map(function(t){var n=Math.round((Number(tvNet(t,taux))||0)*100)/100;net+=n;
-    return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,n,Math.max(0,Number(t.sec)||0)].join('|')});
+  return r;
+}
+/* Le graphique d'une séance : ses trades (80 au plus) ; le net et le nombre de trades comptent toute la séance. */
+function cmGPayload(iso,k){
+  var d=getUserData()||{}, G=cmGListe(iso,k); if(!G)return null;
+  var a=G.a, l=G.l, taux=G.taux;
+  var tzc={'Europe/Paris':'P','America/New_York':'NY','America/Chicago':'C','UTC':'U'}[d.tvFuseau||'Europe/Paris']||'P';
+  var nt=function(t){return Math.round((Number(tvNet(t,taux))||0)*100)/100}, net=0;
+  l.forEach(function(t){net+=nt(t)});
+  var T=l.slice(0,80).map(function(t){
+    return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,nt(t),Math.max(0,Number(t.sec)||0)].join('|')});
   return {iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+}
+/* La séance d'un compte, un jour (ce que montre la carte de séance, ses records compris), sur les mêmes trades que son graphique. */
+function cmSeanceCompte(iso,k){
+  var G=cmGListe(iso,k); if(!G)return null;
+  var cpt=typeof nomCompte==='function'?nomCompte(G.a):k;
+  var s=sfSeance(G.l.map(function(t){return {t0:t.t0,t1:t.t1,ent:t.ent,sor:t.sor,sens:t.sens,qty:t.qty,net:tvNet(t,G.taux),cpt:cpt}}),iso,0);
+  s.prs=sfRecords(s);
+  return s;
 }
 function cmGTrades(g){
   return ((g&&g.t)||[]).map(function(x){var a=String(x).split('|');
@@ -88699,21 +88720,29 @@ function cmGStats(g){
   var tri=L.slice().sort(function(a,b){return coachSec(a.t1||a.t0)-coachSec(b.t1||b.t0)});
   tri.forEach(function(t){net+=t.net;if(t.net>0)gg++;cum+=t.net;pts.push(Math.round(cum*100)/100)});
   var d0=L.length?Math.min.apply(null,L.map(function(t){return coachSec(t.t0)})):0, d1=L.length?Math.max.apply(null,L.map(function(t){return coachSec(t.t1||t.t0)})):0;
-  return {L:L,n:L.length,net:Math.round(net*100)/100,win:L.length?Math.round(gg/L.length*100):null,pts:pts,d0:d0,d1:d1,
-    best:L.length?Math.max.apply(null,L.map(function(t){return t.net})):null,pire:L.length?Math.min.apply(null,L.map(function(t){return t.net})):null};
+  // Le net et le nombre de trades de toute la séance (le graphique n'en porte que 80 au plus).
+  var tot=Number(g&&g.n)>L.length;
+  return {L:L,n:tot?Number(g.n):L.length,net:g&&isFinite(g.net)&&g.net!==null&&tot?Number(g.net):Math.round(net*100)/100,win:L.length?Math.round(gg/L.length*100):null,pts:pts,d0:d0,d1:d1,
+    best:L.length?Math.max.apply(null,L.map(function(t){return t.net})):null,pire:L.length?Math.min.apply(null,L.map(function(t){return t.net})):null,partiel:tot};
 }
+/* La séance publiée : son graphique relié au compte (les vraies bougies et ses trades), son titre (« Séance du jeudi
+   matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. */
 function cmGrapheHTML(p,o){
   o=o||{};
-  var g=cmEnv(p).g; if(!g)return '';
-  var S=cmGStats(g), up=S.net>=0, pid=esc(p.id);
-  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>Graphique de la séance</b><span>'+esc(cmDateC(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
+  var E=cmEnv(p), g=E.g; if(!g)return '';
+  var S=cmGStats(g), up=S.net>=0, pid=esc(p.id), s=E.s&&typeof E.s==='object'?E.s:null;
+  var titre=s&&s.titre?s.titre:'Séance du '+cmDateC(g.iso);
+  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
     +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
     +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
   if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
   return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
     +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
-    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.n?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+      +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
       +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
+    +prs
   +'</div>';
 }
 /* Les graphiques se montent quand on les voit (un relevé de bougies chacun). */
@@ -88764,25 +88793,25 @@ function cmGRepli(el,g,msg){
   sgEtat(el,(msg?msg+' : ':'')+'la courbe de la séance','info');
 }
 function cmGOuvrir(pid){
-  var p=socPost(pid), g=p&&cmEnv(p).g; if(!g)return;
-  var nom=p.pseudo||sf.noms[p.uid]||'Trader', S=cmGStats(g), up=S.net>=0, cle='gv:'+pid;
+  var p=socPost(pid), E=p&&cmEnv(p), g=E&&E.g; if(!g)return;
+  var nom=p.pseudo||sf.noms[p.uid]||'Trader', S=cmGStats(g), up=S.net>=0, cle='gv:'+pid, titre=E.s&&E.s.titre?E.s.titre:'Séance du '+cmDateC(g.iso);
   CM.gvRetour=document.activeElement;
   var tf=CM.gTf[cle]||sgTfDefaut(g.iso);
   var el=sfCalque('cm-gv'); el.className='cm-gv on'; el.setAttribute('data-casse','non');
   el.innerHTML='<div class="cm-gv-fond" onclick="cmGFermer()"></div>'
     +'<div class="cm-gv-c" role="dialog" aria-modal="true" aria-labelledby="cm-gv-t" tabindex="-1" data-montant="seance">'
       +'<header class="cm-gv-h">'+cmAv(p.uid,nom,'s',false)
-        +'<div class="cm-gv-ti"><b id="cm-gv-t">Graphique de la séance · '+esc(nom)+'</b><span>'+esc(tvJourTxt(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
+        +'<div class="cm-gv-ti"><b id="cm-gv-t">'+esc(titre)+' · '+esc(nom)+'</b><span>'+esc(tvJourTxt(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
         +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
         +'<button type="button" class="cm-rond" onclick="cmGFermer()" aria-label="Fermer">'+cmI('croix')+'</button></header>'
       +'<div class="cm-gv-bar"><div class="cm-seg cm-gv-tfs" role="radiogroup" aria-label="Unité de temps">'+SG_TF.map(function(x){var on=x[0]===tf;
           return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="cmGUnite(\''+esc(pid)+'\',\''+x[0]+'\')">'+x[2]+'</button>'}).join('')+'</div>'
-        +'<div class="cm-gv-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')
+        +'<div class="cm-gv-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
           +(S.best!=null?'<span>Meilleur <b class="'+tvCls(S.best)+'">'+tvSigne(S.best)+'</b></span><span>Pire <b class="'+tvCls(S.pire)+'">'+tvSigne(S.pire)+'</b></span>':'')+'</div></div>'
       +'<div class="sg sg-com cm-gv-sg" data-cmg="'+esc(pid)+'" data-cmgk="'+esc(cle)+'" data-casse="non"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
       +'<div class="cm-gv-l" role="table" aria-label="Les trades de la séance"><div class="cm-gv-lh" role="row"><span role="columnheader">Heure</span><span role="columnheader">Sens</span><span role="columnheader">Entrée → sortie</span><span role="columnheader">Net</span></div>'
         +S.L.map(function(t){return '<div class="cm-gv-li" role="row"><span role="cell">'+esc(String(t.t0).slice(0,5))+'</span><span role="cell"><em class="cm-sens">'+(t.sens==='S'?'Short':'Long')+' '+t.qty+'</em></span><span role="cell">'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span><span role="cell"><b class="'+tvCls(t.net)+'">'+tvSigne(t.net)+'</b></span></div>'}).join('')+'</div>'
-      +'<p class="cm-gv-p">Heure de Paris · contrat continu '+esc(g.sym||'—')+' · graphique <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener noreferrer">Lightweight Charts™ de TradingView</a></p>'
+      +'<p class="cm-gv-p">Heure de Paris · contrat continu '+esc(g.sym||'—')+(S.partiel?' · les '+S.L.length+' premiers trades sur '+S.n:'')+' · graphique Minotor</p>'
     +'</div>';
   document.documentElement.classList.add('sf-bloque');
   document.removeEventListener('keydown',cmGTouche,true); document.addEventListener('keydown',cmGTouche,true);
@@ -88851,14 +88880,15 @@ function cmEvHTML(ev,o){
     +(o.mini?'':'<p class="cm-ev-n">La lecture Minotor des réactions habituelles du marché : jamais une prévision ni un conseil.</p>')
   +'</div>';
 }
-/* Ce que montre une publication, dans l'ordre : le certificat et sa bande, la séance, le graphique, l'annonce,
-   les images. En mode « mini » (dans un repartage, une tuile) : une seule image, une courbe immobile. */
+/* Ce que montre une publication, dans l'ordre : le certificat et sa bande, la séance (son graphique relié au compte ;
+   la carte de séance pour une séance saisie sans relevé, ou d'autrefois), l'annonce, les images. En mode « mini »
+   (dans un repartage, une tuile) : une seule image, une courbe immobile. */
 function cmMediaHTML(p,o){
   o=o||{};
   var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id);
   if(E.pay||E.chal){h+=cmCarrouselHTML(p,nom,o)+cmPayBandeHTML(E);return h}
-  if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
   if(E.g)h+='<div class="cm-media cm-media-g">'+cmGrapheHTML(p,o)+'</div>';
+  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
   if(E.ev)h+='<div class="cm-media">'+cmEvHTML(E.ev,o)+'</div>';
   h+=cmCarrouselHTML(p,nom,o);
   return h;
@@ -88866,7 +88896,7 @@ function cmMediaHTML(p,o){
 
 /* ═══ LE COMPOSITEUR ═══ */
 function sfComposer(joindre){
-  if(joindre){sf.att='seance';if(!sf.iso)sf.iso=sfJoursMoi()[0]||todayISO();if(!sf.dansMain)sf.dans='seance'}
+  if(joindre){cmDetacher(true);sf.att='seance';cmSeancePoser(sf.iso);if(!sf.dansMain)sf.dans='seance'}
   if(soc.onglet!=='fil')soc.onglet='fil';
   sfStoryFermer();
   renderCommu();
@@ -88876,13 +88906,13 @@ function cmCompoVoir(){
   var t=document.getElementById('sf-ta');
   if(t){try{t.focus({preventScroll:true})}catch(_){t.focus()}t.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'})}
 }
-/* Joindre : un choix à la fois (séance, graphique, payout, challenge, annonce) ; les photos s'y ajoutent. */
+/* Joindre : un choix à la fois (séance, payout, challenge, annonce) ; les photos s'y ajoutent. */
 function cmJoindre(k){
+  if(k==='graph')k='seance';
   if(sf.att===k){cmDetacher();return}
   cmDetacher(true);
   sf.att=k;
-  if(k==='seance'){sf.iso=sf.iso||sfJoursMoi()[0]||todayISO();sf.dans='seance'}
-  else if(k==='graph'){var J=cmGJours();if(J.length&&!sf.gIso){sf.gIso=J[0].iso;sf.gK=J[0].cpts[0].k}sf.dans='seance'}
+  if(k==='seance'){cmSeancePoser(sf.iso);sf.dans='seance'}
   else if(k==='payout'||k==='challenge')sf.dans='payout';
   else if(k==='macro'){if(sf.dans!=='micro')sf.dans='macro';cmMacCharger()}
   sf.dansMain=false;
@@ -88903,7 +88933,7 @@ function cmCatCompo(){
   if(a==='challenge')return 'challenge';
   if(a==='payout')return 'payout';
   if(d==='payout')return 'payout';
-  if(d==='seance'||a==='seance'||a==='graph')return 'seance';
+  if(d==='seance'||a==='seance')return 'seance';
   if(d==='micro')return 'micro';
   if(d==='macro'||a==='macro')return 'macro';
   return 'analyse';
@@ -88923,7 +88953,7 @@ function sfComposerHTML(){
     +cmCompoImgsHTML(I)
     // Ce qu'on joint (une ligne), puis la section où ça part et « Publier ».
     +'<div class="cm-chips" role="group" aria-label="Joindre à ta publication">'
-      +chip('seance','Séance','courbe')+chip('graph','Graphique','bougies')
+      +chip('seance','Séance','courbe')
       +'<input type="file" id="soc-file" accept="image/*" multiple hidden onchange="cmImgsAjouter(this.files);this.value=\'\'"/>'
       +'<button type="button" class="cm-chip'+(I.length?' on':'')+'" aria-pressed="'+!!I.length+'" onclick="document.getElementById(\'soc-file\').click()">'+cmI('image')+'<span>Photos'+(I.length?' · '+I.length:'')+'</span></button>'
       +chip('payout','Payout','payout')+chip('challenge','Challenge','check')+chip('macro','Actu macro','globe')
@@ -88952,36 +88982,53 @@ function cmCompoImgsHTML(I){
 }
 function cmCompoPanneauHTML(){
   var a=sf.att;
-  if(a==='seance'){
-    var jours=sfJoursMoi().slice(0,7); if(!sf.iso)sf.iso=jours[0]||todayISO();
-    var s=jours.length?sfSeanceMoi(sf.iso):null;
-    return '<div class="cm-compo-j"><span class="cm-compo-jt">'+cmI('calendrier')+'La séance</span><div class="cm-jours">'+(jours.length?jours.map(function(i){
-        return '<button type="button" class="'+(i===sf.iso?'on':'')+'" aria-pressed="'+(i===sf.iso)+'" onclick="sf.iso=\''+i+'\';renderCommu()">'+esc(sfJourCourt(i))+'</button>';
-      }).join(''):'<span class="cm-mu">Aucune séance sur les 45 derniers jours : saisis-la depuis la fiche d’un compte.</span>')+'</div></div>'
-      +(s?'<div class="cm-compo-apercu">'+sfActiviteHTML(s,{h:120,vu:true})+'</div>':'');
-  }
-  if(a==='graph')return cmGPickHTML();
+  if(a==='seance')return cmSeancePickHTML();
   if(a==='payout')return cmPayPickHTML();
   if(a==='challenge')return cmChalPickHTML();
   if(a==='macro')return cmMacPickHTML();
   return '';
 }
-function cmGCompo(){return sf.att==='graph'&&sf.gIso&&sf.gK?cmGPayload(sf.gIso,sf.gK):null}
-function cmGPickHTML(){
-  var J=cmGJours();
-  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Ton graphique se fait avec les trades de ton relevé : importe le CSV Tradovate d’une séance dans la fiche d’un compte, il apparaîtra ici.</p></div>';
-  var j=J.find(function(x){return x.iso===sf.gIso})||J[0]; sf.gIso=j.iso;
-  if(!j.cpts.some(function(c){return c.k===sf.gK}))sf.gK=j.cpts[0].k;
-  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ton graphique <em>relié à ton compte : les vraies bougies et tes trades</em></div>'
+/* ── Ta séance : son graphique relié au compte ──
+   Les séances des 45 derniers jours : celles d'un relevé (les trades d'un compte, son graphique en vraies bougies), puis
+   celles saisies à la main (pas de trades : la carte de séance, son résultat seul). */
+function cmSeanceJours(){
+  var J=cmGJours(), vu={};
+  J.forEach(function(x){vu[x.iso]=1});
+  (typeof sfJoursMoi==='function'?sfJoursMoi():[]).forEach(function(iso){if(!vu[iso]){vu[iso]=1;J.push({iso:iso,cpts:[]})}});
+  return J.sort(function(a,b){return a.iso<b.iso?1:a.iso>b.iso?-1:0});
+}
+/* Choisit la séance d'un jour (sinon la dernière) et le compte qu'elle montre (celui qui a le plus de trades). */
+function cmSeancePoser(iso){
+  var J=cmSeanceJours(), j=J.find(function(x){return x.iso===iso})||J[0];
+  sf.iso=j?j.iso:(iso||todayISO());
+  if(j&&j.cpts.length){if(!j.cpts.some(function(c){return c.k===sf.gK}))sf.gK=j.cpts[0].k}
+  else sf.gK=null;
+  return j||null;
+}
+function cmGCompo(){return sf.att==='seance'&&sf.iso&&sf.gK?cmGPayload(sf.iso,sf.gK):null}
+/* Ce que la publication emporte : le graphique du compte et sa séance, ou la séance saisie à la main. */
+function cmSeanceCompo(){
+  if(sf.att!=='seance')return {g:null,s:null};
+  var g=cmGCompo();
+  if(g)return {g:g,s:cmSeanceCompte(sf.iso,sf.gK)};
+  return {g:null,s:sfJoursMoi().indexOf(sf.iso)>=0?sfSeanceMoi(sf.iso):null};
+}
+function cmSeancePickHTML(){
+  var J=cmSeanceJours();
+  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.</p></div>';
+  var j=cmSeancePoser(sf.iso), C=cmSeanceCompo();
+  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ta séance <em>'+(j.cpts.length?'son graphique relié à ton compte : les vraies bougies et tes trades':'saisie sans relevé : son résultat, sans graphique')+'</em></div>'
     +'<div class="cm-jours" role="group" aria-label="La séance">'+J.slice(0,8).map(function(x){var on=x.iso===j.iso;
-      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gIso=\''+x.iso+'\';renderCommu()">'+esc(sfJourCourt(x.iso))+'</button>'}).join('')+'</div>'
+      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.iso=\''+x.iso+'\';renderCommu()">'+esc(sfJourCourt(x.iso))+'</button>'}).join('')+'</div>'
     +(j.cpts.length>1?'<div class="cm-pk-cpts" role="group" aria-label="Le compte">'+j.cpts.map(function(c){var on=c.k===sf.gK;
       return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gK=\''+esc(c.k)+'\';renderCommu()">'+(fLogo(c.f)||'')+'<span>'+esc(c.nom)+'</span><em>'+c.n+'</em></button>'}).join('')+'</div>':'')
-    +'<div class="cm-compo-apercu">'+cmGrapheCompoHTML()+'</div></div>';
+    +(C.g?'<div class="cm-compo-apercu">'+cmGrapheCompoHTML(C)+'</div>'
+      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
+  +'</div>';
 }
-function cmGrapheCompoHTML(){
-  var g=cmGCompo(); if(!g)return '';
-  return cmGrapheHTML({id:'compo',g:g,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
+function cmGrapheCompoHTML(C){
+  C=C||cmSeanceCompo(); var g=C.g; if(!g)return '';
+  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
 }
 function cmPayPickHTML(){
   var L=cmPayListe(), sel=sf.payId;
@@ -89049,7 +89096,7 @@ function cmChalPayload(id){
   return {id:x.id,f:x.f,c:x.c,d:x.d,t:x.t||0,se:x.se||0,v:x.v||0};
 }
 
-/* ── Les annonces et les news (actu macro) : l'agenda de Forex Factory et le fil, ceux du Mode Trading. ── */
+/* ── Les annonces et les news (actu macro) : l'agenda (api/agenda) et le fil, ceux du Mode Trading. ── */
 async function cmMacCharger(force){
   if(CM.macCh)return; if(CM.mac&&!force&&Date.now()-CM.mac.t<10*60e3)return;
   CM.macCh=true;
@@ -89119,8 +89166,8 @@ async function sfPublier(){
   var P=socProfil(); if(!P.pseudo){openSettings();return}
   var ta=document.getElementById('sf-ta'), texte=String(ta&&ta.value||'').trim().slice(0,1500);
   var I=cmImgs().slice(0,CM_IMG_MAX), a=sf.att;
-  var s=a==='seance'&&sfJoursMoi().length?sfSeanceMoi(sf.iso):null;
-  var g=a==='graph'?cmGCompo():null, pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
+  var SC=cmSeanceCompo(), s=SC.s, g=SC.g;
+  var pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
   var ev=a==='macro'?sf.ev:null;
   if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
   if(soc.envoi||sf.certEnCours)return;
@@ -89186,11 +89233,12 @@ function cmRacHTML(){
   var ligne=function(ic,titre,sous,boutons){return '<div class="cm-rac-l"><span class="cm-rac-i">'+cmI(ic)+'</span><div class="cm-rac-t"><b>'+titre+'</b><span>'+sous+'</span></div><div class="cm-rac-b">'+boutons+'</div></div>'};
   var h='';
   if(sec==='seances'){
-    var j=sfJoursMoi()[0];
-    if(j){var s=sfSeanceMoi(j), J=cmGJours();
-      h+=ligne('courbe','Ta dernière séance · '+esc(sfJourCourt(j)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):''),
-        b('cmRacSeance(\''+j+'\')','courbe','Partager')+(J.some(function(x){return x.iso===j})?b('cmRacGraphe(\''+j+'\')','bougies','Mon graphique'):''));}
-    else h+=ligne('courbe','Ta séance se partage ici','Saisis-la ou importe ton relevé depuis la fiche d’un compte : elle sera prête en un clic.','');
+    // Ta dernière séance, telle qu'elle partira : le graphique du compte qui a le plus de trades ce jour-là.
+    var j=cmSeanceJours()[0];
+    if(j){var c=j.cpts[0], s=c?cmSeanceCompte(j.iso,c.k):sfSeanceMoi(j.iso);
+      h+=ligne(c?'bougies':'courbe','Ta dernière séance · '+esc(sfJourCourt(j.iso)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):'')+(c?' · '+esc(c.nom):''),
+        b('cmRacSeance(\''+j.iso+'\')','courbe','Partager'));}
+    else h+=ligne('courbe','Ta séance se partage ici','Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
   }else if(sec==='payouts'){
     var P=cmPayListe(), p=P.find(function(x){return !x.deja})||P[0], C=cmChalListe(), c=C.find(function(x){return !x.deja});
     if(p)h+=ligne('payout','Ton payout du '+esc(cmDateC(p.d))+(p.deja?' · déjà partagé':''),'<span data-montant="payout"><b class="pos">'+cmUsd(p.v)+'</b></span> · '+esc(p.f||'')+(p.cert?' · <em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':' · <em class="cm-cert">Sans certificat</em>'),
@@ -89205,8 +89253,7 @@ function cmRacHTML(){
   }
   return h?'<section class="cm-rac" aria-label="Partager en un clic">'+h+'</section>':'';
 }
-function cmRacSeance(j){cmDetacher(true);sf.att='seance';sf.iso=j;sf.dans='seance';sf.dansMain=false;renderCommu();cmCompoVoir()}
-function cmRacGraphe(j){cmDetacher(true);var J=cmGJours().find(function(x){return x.iso===j});sf.att='graph';sf.gIso=j;sf.gK=J?J.cpts[0].k:null;sf.dans='seance';renderCommu();cmCompoVoir()}
+function cmRacSeance(j){cmDetacher(true);sf.att='seance';sf.gK=null;cmSeancePoser(j);sf.dans='seance';sf.dansMain=false;renderCommu();cmCompoVoir()}
 function cmRacPayout(id){cmDetacher(true);cmPayChoisir(id);setTimeout(cmCompoVoir,30)}
 function cmRacChal(id){cmDetacher(true);cmChalChoisir(id);setTimeout(cmCompoVoir,30)}
 function cmRacAnnonce(id){cmDetacher(true);cmMacChoisirA(id);cmCompoVoir()}
@@ -93637,7 +93684,7 @@ var DICO_TERMES=[
 {i:'gc',t:'GC',en:'Gold futures',c:'futures',d:'Le contrat sur 100 onces d’or, au COMEX.',x:'Tick de 0,10 $ = 10 $ ; le micro MGC (10 onces) : 1 $ le tick.',l:['micro','risk-on'],a:'or gold MGC'},
 {i:'micro',t:'Contrat micro',en:'Micro contract',c:'futures',d:'Version au dixième d’un contrat standard (MNQ, MES, MYM, M2K, MCL, MGC) : même marché, même graphique, risque dix fois plus petit.',l:['emini','mnq','mes','contrats-max'],a:'micros'},
 {i:'emini',t:'E-mini',en:'',c:'futures',d:'Le nom des contrats « mini » du CME sur indices (ES, NQ, YM, RTY), créés pour être plus accessibles que les anciens contrats standards.',l:['micro','es','nq'],a:'mini'},
-{i:'contrat-continu',t:'Contrat continu',en:'Continuous contract',c:'futures',d:'Une série de prix qui enchaîne les échéances successives pour donner un historique sans trou (NQ1!, ES1! sur TradingView). L’écart au changement d’échéance peut être ajusté ou non.',l:['roll','echeance','tradingview'],a:'NQ1! ES1!'},
+{i:'contrat-continu',t:'Contrat continu',en:'Continuous contract',c:'futures',d:'Une série de prix qui enchaîne les échéances successives pour donner un historique sans trou (NQ1!, ES1! sur les plateformes de graphiques ; c’est lui que montrent les graphiques de Minotor). L’écart au changement d’échéance peut être ajusté ou non.',l:['roll','echeance','unite-temps'],a:'NQ1! ES1!'},
 {i:'echeance',t:'Échéance',en:'Expiration',c:'futures',d:'La date à laquelle un contrat cesse d’exister. Les futures sur indices américains expirent chaque trimestre, le troisième vendredi de mars, juin, septembre et décembre.',l:['roll','code-mois','triple-witching'],a:'expiration'},
 {i:'roll',t:'Roll',en:'Rollover',c:'futures',d:'Le passage du contrat qui arrive à échéance au suivant. Sur les indices, le volume bascule environ une semaine avant l’échéance : c’est le moment de changer de contrat dans ta plateforme.',l:['echeance','contrat-continu','open-interest'],a:'rollover changement d’échéance'},
 {i:'code-mois',t:'Code du mois',en:'Month code',c:'futures',d:'La lettre qui désigne l’échéance d’un contrat : H mars, M juin, U septembre, Z décembre (et F janvier, G février, J avril, K mai, N juillet, Q août, V octobre, X novembre).',x:'NQZ6 : le NQ de décembre 2026.',l:['echeance','roll']},
@@ -93804,7 +93851,6 @@ var DICO_TERMES=[
 {i:'tradovate',t:'Tradovate',en:'',c:'outils',d:'Plateforme et courtier de futures en ligne (navigateur, ordinateur, mobile), très utilisée par les prop firms. Elle exporte les relevés de trades en CSV ; elle appartient à NinjaTrader depuis 2022.',l:['csv','ninjatrader','rithmic'],m:'chal'},
 {i:'rithmic',t:'Rithmic',en:'',c:'outils',d:'Un fournisseur de données et d’exécution pour les futures, sur lequel s’appuient de nombreuses plateformes (R Trader, NinjaTrader, Quantower…) et prop firms.',l:['ninjatrader','quantower','cqg']},
 {i:'ninjatrader',t:'NinjaTrader',en:'',c:'outils',d:'Une plateforme de trading de futures (graphiques, DOM, stratégies automatisées), utilisable avec plusieurs fournisseurs de données, dont Rithmic.',l:['atm','dom','rithmic','tradovate']},
-{i:'tradingview',t:'TradingView',en:'',c:'outils',d:'La plateforme de graphiques en ligne la plus répandue. Certains courtiers et prop firms permettent d’y passer des ordres directement.',l:['contrat-continu','unite-temps']},
 {i:'dom',t:'DOM',en:'Depth of market',c:'outils',d:'L’échelle de prix verticale qui montre les ordres en attente à chaque niveau, côté acheteur et côté vendeur ; on y clique pour poser ou déplacer ses ordres.',l:['carnet','file-attente','order-flow'],a:'ladder échelle profondeur'},
 {i:'carnet',t:'Carnet d’ordres',en:'Order book, level 2',c:'outils',d:'L’ensemble des ordres limites en attente, prix par prix. Il montre la liquidité visible, qui peut être retirée à tout moment.',l:['dom','bid-ask','iceberg'],a:'order book level 2'},
 {i:'time-sales',t:'Time & sales',en:'',c:'outils',d:'La liste en direct de chaque transaction : heure, prix, quantité et côté. Lire la tape, c’est suivre ce flux.',l:['order-flow','delta'],a:'tape tape reading'},
@@ -93814,7 +93860,7 @@ var DICO_TERMES=[
 {i:'atm',t:'Stratégie ATM',en:'ATM strategy',c:'outils',d:'Dans NinjaTrader, un modèle de stop et d’objectifs posés automatiquement à chaque entrée : une forme d’ordre bracket.',l:['bracket','ninjatrader','oco']},
 {i:'replay',t:'Replay de marché',en:'Market replay',c:'outils',d:'Rejouer une séance passée, tick par tick, pour s’entraîner comme en direct.',l:['simulation','routine']},
 {i:'simulation',t:'Compte de simulation',en:'Sim, paper trading',c:'outils',d:'Un compte fictif pour s’entraîner sans argent réel. Les exécutions y sont plus faciles qu’en réel : pas de vraie file d’attente, peu de glissement.',l:['replay','compte-finance','slippage'],a:'démo sim paper'},
-{i:'donnees-differees',t:'Données en différé',en:'Delayed data',c:'outils',d:'Des cours affichés avec un retard, souvent de 10 à 15 minutes, faute d’abonnement aux données en temps réel de la bourse. Inutilisables pour trader.',l:['tradingview','latence'],m:'mt',a:'différé delayed'},
+{i:'donnees-differees',t:'Données en différé',en:'Delayed data',c:'outils',d:'Des cours affichés avec un retard, souvent de 10 à 15 minutes, faute d’abonnement aux données en temps réel de la bourse. Inutilisables pour trader.',l:['latence','contrat-continu'],m:'mt',a:'différé delayed'},
 {i:'vps',t:'VPS',en:'Virtual private server',c:'outils',d:'Un ordinateur distant allumé en permanence, parfois près des serveurs de la bourse. Certaines prop firms interdisent de trader depuis un VPS : à vérifier.',l:['latence','copy-trading']},
 {i:'heatmap',t:'Heatmap de liquidité',en:'Liquidity heatmap',c:'outils',d:'Le carnet d’ordres dessiné en couleurs dans le temps (comme sur Bookmap) : on voit où les gros ordres attendent, et quand ils disparaissent.',l:['carnet','iceberg','absorption'],a:'bookmap'},
 {i:'csv',t:'Relevé CSV',en:'CSV export',c:'outils',d:'Le fichier texte de tes trades exporté par la plateforme : heure, prix, quantité, P&L. Minotor le lit pour remplir le carnet de chaque séance.',l:['tradovate','journal'],m:'chal',a:'export fichier'},
@@ -94728,7 +94774,6 @@ var LX_FORMES={
   'tradovate':['tradovate'],
   'rithmic':['rithmic'],
   'ninjatrader':['ninjatrader'],
-  'tradingview':['tradingview'],
   'dom':['=DOM'],
   'carnet':['carnet d\'ordres','order book'],
   'time-sales':['time & sales','time and sales'],
@@ -100376,7 +100421,7 @@ var SW_EV_SF={fed:'building_columns',infl:'percent',emploi:'person_2',macro:'cha
   ech:'hourglass',ferie:'lock',demi:'clock',mois:'calendar_today'};
 function swFomc(){var F=swD('fed');var L=F&&F.reunions?F.reunions.map(function(r){return r.date}):[];return SW_FOMC.concat(L).filter(function(x,i,a){return a.indexOf(x)===i}).sort()}
 function swFedDe(iso){var F=swD('fed');return F&&F.reunions?F.reunions.filter(function(r){return r.date===iso})[0]||null:null}
-// Le titre court d'une annonce de Forex Factory, en français quand on sait le dire.
+// Le titre court d'une annonce de l'agenda, en français quand on sait le dire.
 function swTitre(t){
   var s=String(t||'');
   var R=[[/^Core CPI/i,'CPI sous-jacent'],[/^CPI/i,'CPI'],[/^Core PPI/i,'PPI sous-jacent'],[/^PPI/i,'PPI'],[/Non-Farm|NFP/i,'NFP'],[/^Unemployment Rate/i,'Chômage'],
@@ -100396,13 +100441,13 @@ function swTypeTitre(t){
   return 'macro';
 }
 /* Les événements de [de, a] (dates de Paris) : {iso, h (HH:MM de Paris ou ''), t, lib, det, fort, ms}.
-   Les annonces américaines fortes de Forex Factory pour les semaines qu'il couvre (réunies par minute), sinon MACRO_CAL
+   Les annonces américaines fortes de l'agenda pour les semaines qu'il couvre (réunies par minute), sinon MACRO_CAL
    (CPI, PPI, NFP à 8 h 30 et la Fed à 14 h de New York) ; les résultats des huit poids lourds ; les décisions de la Fed ;
    OPEX et échéances trimestrielles, rollover ; CL et GC si on les trade ; fériés et demi-séances ; fins de mois. */
 function swEvenements(de,a,o){
   o=o||{};var out=[],A=swD('agenda'),sem=A&&A.sem||[];
   var couvert=function(iso){var ny=iso;return sem.some(function(s){return ny>=s.de&&ny<=s.a})};
-  // Forex Factory : les annonces américaines fortes, réunies par minute.
+  // L'agenda : les annonces américaines fortes, réunies par minute.
   if(A){
     var G={};
     (A.evts||[]).forEach(function(e){
@@ -100417,7 +100462,7 @@ function swEvenements(de,a,o){
       out.push({iso:g.iso,h:g.h,ms:g.ms,t:t,lib:noms[0]+(noms.length>1?' +'+(noms.length-1):''),det:noms.join(', ')+' · '+g.h+' (heure de Paris)',fort:true,src:'ff'});
     });
   }
-  // MACRO_CAL pour les jours que Forex Factory ne couvre pas.
+  // MACRO_CAL pour les jours que l'agenda ne couvre pas.
   var fomc=swFomc();
   for(var d=de;d<=a;d=swPlus(d,1)){
     if(!A||!couvert(d)){
@@ -101030,7 +101075,7 @@ function swCalHTML(){
   var E=swEvenements(lun,finS,{indices:true,cl:swTrade('CL'),gc:swTrade('GC')}),d=getUserData()||{},P=swOuvertes(d);
   var tete=swTete('sw-cal','calendar_today','Les 30 prochains jours','Ce que tes positions traverseront',
     '<span class="sw-cal-lg" aria-hidden="true">'+[['fed','Fed'],['infl','Inflation'],['emploi','Emploi'],['res','Résultats'],['roll','Rollover'],['opex','Échéances']].map(function(x){return '<span>'+swSF(SW_EV_SF[x[0]])+x[1]+'</span>'}).join('')+'</span>',
-    'Les annonces américaines fortes (Forex Factory pour les semaines qu’il publie, sinon le calendrier de Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
+    'Les annonces américaines fortes (le calendrier Minotor), les décisions de la Fed, les résultats des huit poids lourds du Nasdaq, les échéances des options (OPEX) et des contrats, le rollover des indices, les jours fériés américains et les fins de mois. Heure de Paris.');
   var sem=[];for(var w=lun;w<=finS;w=swPlus(w,7))sem.push(w);
   var corps='<div class="sw-cal-g" role="grid" aria-label="Les 30 prochains jours"><div class="sw-cal-r tete" role="row">'+['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].map(function(x){return '<span role="columnheader">'+x+'</span>'}).join('')+'</div>'
     +sem.map(function(w){
@@ -101046,7 +101091,7 @@ function swCalHTML(){
           +'</div>';
       }).join('')+'</div>';
     }).join('')+'</div>';
-  var A=swD('agenda'),src='<p class="sw-pied">'+(A?'Forex Factory pour la semaine en cours'+(A.sem&&A.sem.length>1?' et la suivante':'')+', puis le calendrier de Minotor':swErr('agenda')?'Forex Factory indisponible : le calendrier de Minotor (CPI, PPI, NFP, Fed)':'Le calendrier arrive…')+' · heure de Paris'+(P.length?' · '+swPlur(P.length,'position ouverte','positions ouvertes')+' les traverseront':'')+'</p>';
+  var A=swD('agenda'),src='<p class="sw-pied">'+(A?'Calendrier Minotor':swErr('agenda')?'Calendrier complet indisponible : les grandes dates du calendrier Minotor (CPI, PPI, NFP, Fed)':'Le calendrier arrive…')+' · heure de Paris'+(P.length?' · '+swPlur(P.length,'position ouverte','positions ouvertes')+' les traverseront':'')+'</p>';
   return tete+corps+src;
 }
 

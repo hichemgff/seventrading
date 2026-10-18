@@ -62,7 +62,7 @@ ok(await p.evaluate(()=>document.activeElement.dataset.t)==='profil','Fin : « M
 // Le compositeur, le menu d'un post, la recherche, une story.
 await p.evaluate(()=>{window.scrollTo(0,0);sfComposer(true)});await p.waitForTimeout(900);
 const co=await p.evaluate(()=>{const c=document.querySelector('.cm-compo'),s=getComputedStyle(c),t=getComputedStyle(document.getElementById('sf-ta'));
-  return {lis:getComputedStyle(c,'::before').content,b:s.borderTopColor,ta:t.backgroundColor,act:!!c.querySelector('.cm-act'),
+  return {lis:getComputedStyle(c,'::before').content,b:s.borderTopColor,ta:t.backgroundColor,act:!!c.querySelector('.cm-act,.cm-g'),
     puces:[...c.querySelectorAll('.cm-chip svg')].map(x=>getComputedStyle(x).color)}});
 ok(sansLis(co.lis)&&neutre(co.b)&&co.ta==='rgba(0, 0, 0, 0)'&&co.puces.every(neutre)&&co.act,'le compositeur : la carte de verre est le champ (sans liseré, champ transparent, symboles blancs), la séance jointe');
 await controle('le compositeur');

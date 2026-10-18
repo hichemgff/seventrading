@@ -220,7 +220,7 @@ function cmPouls(){
   (posts||[]).forEach(function(p){
     if(!p||sfPrive(p.uid))return;
     const s=sfPayload(p);
-    if(cmIso(p.cree)===auj){D.nPosts++;if(s)D.nSeances++}
+    if(cmIso(p.cree)===auj){D.nPosts++;if(s||cmEnv(p).g)D.nSeances++}
     if(p.uid!==moi&&now-Number(p.cree||0)<48*36e5)
       D.ev.push({k:'p'+p.id,uid:p.uid,nom:p.pseudo||sf.noms[p.uid]||'Trader',txt:cmPoulsTxt(p,s),quand:sfTemps(p.cree),t:Number(p.cree)||0,go:"sfAller('"+esc(p.id)+"')",ic:cmPoulsIc(p,s)});
   });
@@ -238,8 +238,7 @@ function cmPoulsTxt(p,s){
   if(E.rp)return 'a repartagé une publication';
   if(E.pay)return 'a partagé un payout';
   if(E.chal)return 'a validé un challenge';
-  if(E.g)return 'a publié son graphique';
-  if(s)return 'a publié sa séance';
+  if(s||E.g)return 'a publié sa séance';
   if(E.ev)return 'a commenté une actu macro';
   return p.img?'a publié '+(cmNi(p)>1?'des images':'une image'):'a publié une analyse';
 }
@@ -1163,7 +1162,9 @@ async function cmFavsCharger(){
 }
 /* ── Les records, en bulles rondes sous le profil (les « à la une » d'Instagram) ── */
 function cmHlHTML(P,st,uid){
-  var ss=P.posts.map(function(p){return {p:p,s:sfPayload(p)}}).filter(function(x){return x.s});
+  // Les séances publiées (celles d'autrefois qui n'avaient que leur graphique comprises).
+  var ss=P.posts.map(function(p){var E=cmEnv(p),G=!E.s&&E.g?cmGStats(E.g):null;
+    return {p:p,s:E.s||(G?{iso:E.g.iso,net:G.net,n:G.n,win:G.win}:null)}}).filter(function(x){return x.s});
   var meil=ss.length?ss.reduce(function(a,b){return b.s.net>a.s.net?b:a}):null;
   var prec=ss.filter(function(x){return x.s.n>=3&&x.s.win!=null}).sort(function(a,b){return b.s.win-a.s.win})[0];
   var parSem={}, parMois={}, nPay=0;
@@ -1275,7 +1276,7 @@ function spPageHTML(){
     corps=cmMurHTML(fv,'favs',{t:'Rien d’enregistré',s:'Le signet d’une publication la garde ici, visible de toi seul.'});
   }
   else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur">'+[0,1,2].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
-    :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance, ton graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
+    :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
   const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
     +(verifie?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· trades importés</em></span>':'')
     +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')

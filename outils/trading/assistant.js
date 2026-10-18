@@ -502,7 +502,7 @@ function mtCineFermer(raison){
   setTimeout(function(){var n=Date.now();mtFlashVeille(n,mtPref().as);mtBullesVeille(n)},mtCalme()?0:900);
 }
 
-/* ══════════ Les titres urgents en grand (le rouge de FinancialJuice, ou tes mots) ══════════ */
+/* ══════════ Les titres urgents en grand (le rouge de la source, ou tes mots) ══════════ */
 // Les nouveaux titres d'un relevé du fil (jamais ceux déjà là à l'ouverture de la salle : voir mtFil).
 function mtFlashNeufs(L){
   var P=mtPref().as;if(!P.flash||!L||!L.length)return;
@@ -542,7 +542,7 @@ function mtFlashMontrer(it,now,P){
   el.innerHTML='<div class="mtf-voile" aria-hidden="true" onclick="mtFlashFermer()"></div>'
     +'<div class="mtf-p" role="alert" aria-label="'+lbl+' : '+esc(it.t)+'" onclick="mtFlashFermer()">'
       +'<i class="mtf-balai" aria-hidden="true"></i>'
-      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b>'+(An?mtNxPilHTML(An,{sansTip:true}):'')+'<time>'+mtHM(it.d)+'</time><span class="mtf-src">FinancialJuice</span>'
+      +'<div class="mtf-tete"><span class="mtf-pt" aria-hidden="true"></span><b>'+lbl+'</b>'+(An?mtNxPilHTML(An,{sansTip:true}):'')+'<time>'+mtHM(it.d)+'</time><span class="mtf-src">Le fil Minotor</span>'
         +'<span class="mtf-a"></span></div>'
       +'<p class="mtf-t">'+mtSurligne(it.t,mtMots())+'</p>'
       +'<div class="mtf-pied"><span>'+(it.essai?'Un titre rouge du fil, ou qui contient tes mots, s’affiche ainsi':'Un clic pour fermer · il rejoint le fil')+'</span>'
@@ -776,7 +776,7 @@ function mtAsEditHTML(){
   var s=function(v){return v>=60?(v/60)+' min':v+' s'};
   return '<div class="mt-edit-as"><div class="mt-edit-ast"><b>'+mtIco('eclair')+'Ton assistant</b><span>Ce que la salle fait pour toi pendant la séance. Tout est visuel, rien ne sonne.</span></div>'
     +'<div class="mt-as">'+sw('cine','Compte à rebours plein écran')+'<small>Avant une annonce à fort impact, la salle s’assombrit et le chrono prend le centre.</small>'+rail('delai','Délai avant l’annonce',s)+'</div>'
-    +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil (le rouge de FinancialJuice), ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
+    +'<div class="mt-as">'+sw('flash','Titres urgents en grand')+'<small>Un titre urgent du fil Minotor, ou avec tes mots, s’affiche en grand puis rejoint le fil.</small>'+rail('duree','Durée d’affichage',function(v){return v+' s'})+'</div>'
     +'<div class="mt-as">'+sw('flat','Avant ton heure de flat')+'<small>15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.</small></div>'
     +'<div class="mt-as">'+sw('jalons','Jalons de séance')+'<small>Ouverture, range d’ouverture, dernière heure, clôtures, et les annonces moyennes 2 min avant.</small></div>'
     +'<div class="mt-as">'+sw('niv','Cassures de niveaux')+'<small>NQ et ES qui passent un niveau du jour. Cours différés d’environ 10 minutes.</small></div>'

@@ -223,6 +223,9 @@ html.v2 .pf-pref b{font-size:13.5px;font-weight:600;color:var(--v-ink)}
 html.v2 .pf-pref span{font-size:12.5px;color:var(--v-mute);line-height:1.45}
 html.v2 .pf-pref .settings-btn{display:inline-flex;align-items:center;gap:7px;flex:0 0 auto}
 html.v2 .pf-pref .settings-btn svg{width:15px;height:15px}
+/* Les crédits (la licence de la bibliothèque des graphiques) : une ligne discrète, son lien dans le gris du texte. */
+html.v2 .pf-credits span a{color:inherit;text-decoration:underline;text-decoration-color:rgba(235,235,245,.3);text-underline-offset:2px}
+html.v2 .pf-credits span a:hover{color:var(--v-ink)}
 html.v2 .pf-sortir[class]:hover{color:#FF453A!important;border-color:rgba(255,69,58,.45)!important}
 html.v2 .pf-seg{display:inline-flex;flex:0 0 auto;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.07)}
 html.v2 .pf-seg button{all:unset;cursor:pointer;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.65);border:1px solid transparent;white-space:nowrap}

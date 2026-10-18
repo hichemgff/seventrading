@@ -42,7 +42,7 @@ par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chance
 passer, durée probable, stop du jour conseillé), compte à rebours de jours,
 sections « Ce que ton historique en dit » et « Le catalogue » de la page
 Propfirms (les prix viennent du comparateur), le multivers, la constellation, le mur
-des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil, le bouton « Équation du risque » à côté de la bascule de phase de Mes comptes (`.phase-rit`, 15 octobre 2026), le préchargeur d'autrefois (braises d'or, taureau de verre en 3D, ondes, rayons, messages et ligne de chargement ; remplacé par « Verre liquide », 15 octobre 2026), la section « Équation du risque » du détail d'une séance et son losange ◆ dans la ligne de la séance (15 octobre 2026 : « elle n'a plus lieu d'être » ; le report de l'équation reste écrit dans `jour.risk`, le Mode Trading y lit l'heure du plan), les onglets « Abonnements » et « Records » du profil de la Communauté (18 octobre 2026 : les abonnés et abonnements deviennent des nombres façon Instagram, les records passent « à la une » de l'Aperçu), le critère « Jours verts » du Classement (« laisser seulement les payouts ») et le compte d'un payout sans son certificat dans la Communauté.
+des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil, le bouton « Équation du risque » à côté de la bascule de phase de Mes comptes (`.phase-rit`, 15 octobre 2026), le préchargeur d'autrefois (braises d'or, taureau de verre en 3D, ondes, rayons, messages et ligne de chargement ; remplacé par « Verre liquide », 15 octobre 2026), la section « Équation du risque » du détail d'une séance et son losange ◆ dans la ligne de la séance (15 octobre 2026 : « elle n'a plus lieu d'être » ; le report de l'équation reste écrit dans `jour.risk`, le Mode Trading y lit l'heure du plan), les onglets « Abonnements » et « Records » du profil de la Communauté (18 octobre 2026 : les abonnés et abonnements deviennent des nombres façon Instagram, les records passent « à la une » de l'Aperçu), le critère « Jours verts » du Classement (« laisser seulement les payouts ») et le compte d'un payout sans son certificat dans la Communauté, la puce « Graphique » du compositeur de la Communauté (18 octobre 2026 : partager sa séance, c'est partager son graphique), toute mention de FinancialJuice, de Forex Factory et de TradingView à l'écran (même jour : « tu mets Minotor à chaque fois » ; leurs liens, le widget de la carte thermique, la fiche « TradingView » du dictionnaire) et la page Macroéconomie (vue `macro`).
 
 ### Préférences de contenu
 
@@ -59,6 +59,15 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   Tracking » (la page des comptes s'appelle « Mes comptes »), « EQUITY DETAILS », « Win Rate », « FUNDED PAYOUT » ; une
   phase s'écrit Challenge / Financé / Live (`estLive`). La palette (⌘K) et l'aide (?) nomment les vues **comme le menu**
   (« Comptabilité », « Comptabilité, mois par mois »).
+- **Jamais FinancialJuice, Forex Factory ni TradingView à l'écran** (choix de l'utilisateur, 18 octobre 2026 : « tu mets
+  Minotor à chaque fois, que ce soit dans le Mode Trading ou ailleurs ») : le fil s'appelle **« Le fil Minotor »**, le
+  calendrier **« le calendrier Minotor »** (« Calendrier complet indisponible » quand l'agenda se tait), la carte thermique du
+  Nasdaq 100 est dessinée par Minotor, un graphique dit « graphique Minotor » ; aucun lien vers leurs sites (l'explication d'une
+  news n'a plus « Lire sur… »), aucun widget, aucune fiche « TradingView » au dictionnaire ; l'IA des news ne nomme pas la
+  source (`api/explique`, consigne et `valider`). **Une seule exception** : la ligne « Crédits » de Mon profil → Mes données
+  (`.pf-credits`), que demande la licence Apache 2.0 de Lightweight Charts (son avis et un lien vers tradingview.com sur une
+  page du site) ; ne pas la retirer sans changer de bibliothèque. `index.html` étant public, ses commentaires ne les nomment
+  pas non plus ; les fonctions Vercel (`api/`), CLAUDE.md et les tests gardent les vrais noms des sources. Test : `sources.mjs`.
 - Taux de change par défaut : 1 € = 1,13345 $US (`B30_TAUX_DEFAUT`).
 - Heure de référence : **Paris** (`parisNow()`, `todayISO()`). Une date seule (`AAAA-MM-JJ`) ne passe jamais telle
   quelle à `new Date()` (lue en UTC, elle recule d'un jour à l'ouest de Greenwich) ; les dates écrites
@@ -110,8 +119,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   Before 30 : un ancien lien `switchView('before30')` ramène à l'accueil). Icônes du
   nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
   `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
-  **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` reste dans le code mais n'est plus proposée nulle part ;
-  `MACRO_CAL` / `macroDe` servent toujours au calendrier, à l'équation et au Mode Trading.
+  **« Macroéconomie »** (choix de l'utilisateur) : la vue `macro` (ses widgets TradingView et ses liens) est **supprimée**
+  (18 octobre 2026) ; un ancien lien `switchView('macro')` ramène à l'accueil, comme Before 30 ; `MACRO_CAL` / `macroDe` servent
+  toujours au calendrier, à l'équation et au Mode Trading.
   **En mode Swing** (voir « Les deux modes : Scalping et Swing »), `jdModeMenu` change trois choses et les rend telles quelles
   au retour du Scalping : le titre « Ma journée » devient **« Ma semaine »**, « Équation du risque » devient **« Plan de la
   semaine »** (`swAller('plan')` ; l'équation reste dans la palette et le Mode Trading) et **« Mes positions »**
@@ -366,7 +376,10 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     au bout du texte (`cmEnvTexte`, après `SF_MARQUE`, lue par `cmEnv`) que **l'ancienne version lit sans se tromper** (elle
     prend ce qui suit la marque pour une séance) : avec une séance, la séance au premier niveau et le reste dans `_v2` ; sans
     séance, `~` puis `{v:2, …}`, qu'elle ne sait pas lire (le texte et l'image seulement, jamais une fausse séance) ; le
-    `{v:2, …}` seul des premiers essais se relit. Les images en plus : `postImg/{pid}_2`, `_3`… (six
+    `{v:2, …}` seul des premiers essais se relit. L'enveloppe tient en 1 900 caractères et le texte en garde au moins 400 : trop
+    longue, elle laisse d'abord les derniers trades et les repères de la séance (`tr`, `mk`, qu'aucune publication ne montre),
+    puis des trades du graphique (`g.n` et `g.net` restent ceux de toute la séance), puis des points de la courbe. Une séance
+    publiée porte `s` **et** `g` (depuis le 18 octobre 2026). Les images en plus : `postImg/{pid}_2`, `_3`… (six
     au plus). Le vote d'un membre : `votes.<uid>` = `{l (respect), n (sa note d'une séance, 1 à 5), r (repartagée)}`.
   - `annuaire/{empreinte}` — `{uid, maj}` : l'empreinte SHA-256 de « minotor: » + le numéro au format international, seulement
     si le membre l'a lié dans Explorer (jamais le numéro) ; lue une à une, jamais listée.
@@ -860,29 +873,35 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
     ce qu'elle porte — payout, challenge, séance ou graphique, annonce —, sinon ses mots, sinon « Analyse » ; `CM_CATS` : Séance,
     Payout, Challenge validé → Payouts ; Analyse macro, Analyse micro, Analyse → Analyses), dite **en pastille à côté de son
     heure** (`.cm-cat`, le symbole gris). **Le raccourci de la section** (`cmRacHTML`, `.cm-rac`, choix de l'utilisateur :
-    « automatiser au maximum, un ou deux clics ») : Séances — « Ta dernière séance · jour, net, trades » et « Partager » /
-    « Mon graphique » ; Payouts — ton payout pas encore partagé (Certifié ou non, « Certifier ») et ton dernier challenge validé,
+    « automatiser au maximum, un ou deux clics ») : Séances — « Ta dernière séance · jour, net, trades, compte », telle qu'elle
+    partira (le graphique du compte qui a le plus de trades ce jour-là), et « Partager » ; Payouts — ton payout pas encore partagé (Certifié ou non, « Certifier ») et ton dernier challenge validé,
     « Partager » ; Analyses — la prochaine annonce forte américaine de l'agenda (« Commenter ») et « Une news ». Un clic joint ce
-    qu'il faut et donne la main au champ (`cmRacSeance`, `cmRacGraphe`, `cmRacPayout`, `cmRacChal`, `cmRacAnnonce`, `cmRacNews`).
+    qu'il faut et donne la main au champ (`cmRacSeance`, `cmRacPayout`, `cmRacChal`, `cmRacAnnonce`, `cmRacNews`).
   - **Le compositeur** (`.cm-compo`, **la barre de saisie d'iMessage** : la carte de verre est le champ, `#sf-ta` transparent ;
     compteur, ⌘ / Ctrl + Entrée ; sans pseudo, une invitation) : le champ ; ce qui est joint (son choix et son aperçu,
     `cmCompoPanneauHTML`) ; les images ; **une ligne des pièces jointes** (`.cm-chips`, un choix à la fois — `cmJoindre`, `sf.att` :
-    Séance, Graphique, Photos · N, Payout, Challenge, Actu macro) ; puis **« Dans »** (la section où part la publication : Séance,
+    Séance, Photos · N, Payout, Challenge, Actu macro — plus de « Graphique » : la séance le partage) ; puis **« Dans »** (la section où part la publication : Séance,
     Payout, Analyse macro, Analyse micro, `sf.dans`, posée d'elle-même par ce qui est joint, `cmCatCompo`) et « Publier » (capsule
     d'or). **Un payout** (`cmPayPickHTML`) : la liste de tes payouts (Certifié / Sans certificat, Déjà partagé), un clic le choisit
     et **son certificat Minotor se dessine tout seul** (`cmCertImage` → `vcRendre` de `certificat.js`, sans ouvrir sa fenêtre) en
     première image, le texte prérempli (`C.partage`) ; choisi, la liste se replie sur lui (« Changer », `CM.pkOuvert`). Un payout
     sans certificat se publie, mais ne compte pas (« Ajouter le certificat »). **Un challenge validé** de même (`vcChallenges`).
-    **Le graphique** (`cmGPickHTML`) : les séances des 45 derniers jours qui ont des trades, le compte, l'aperçu en vraies bougies.
-    **Une actu macro** (`cmMacPickHTML`) : « Annonces de la semaine » (l'agenda de Forex Factory, `api/agenda` : les fortes et les
-    moyennes américaines, de la veille à huit jours) ou « News » (le fil FinancialJuice traduit, `api/fil?fr=1`, l'urgent d'abord),
+    **Ta séance** (`cmSeancePickHTML`, choix de l'utilisateur, 18 octobre 2026 : « la section pour partager ta séance doit partager
+    un graphique maintenant ») : les séances des 45 derniers jours (`cmSeanceJours` : celles d'un relevé, puis celles saisies à la
+    main), le jour (`sf.iso`) et le compte (`sf.gK`, celui qui a le plus de trades, `cmSeancePoser`), l'aperçu en vraies bougies ;
+    la publication emporte **le graphique du compte et sa séance** (`cmSeanceCompo` → `g` = `cmGPayload`, `s` = `cmSeanceCompte` :
+    les mêmes trades, le même net, ses records) ; une séance saisie sans relevé n'a pas de graphique : sa carte de séance et
+    « Importe le relevé de cette séance… » (`.cm-pk-sans`), elle part avec `s` seul. Ancien `sf.att` = `graph` → `seance`.
+    **Une actu macro** (`cmMacPickHTML`) : « Annonces de la semaine » (l'agenda, `api/agenda` : les fortes et les
+    moyennes américaines, de la veille à huit jours) ou « News » (le fil traduit, `api/fil?fr=1`, l'urgent d'abord),
     chacune avec **son verdict pour le Nasdaq** lu par le moteur des news du Mode Trading (`mtNxLireEvt`, `mtNxLire`). Un partage
     de payout ou de challenge est retenu dans `social.partages` (« Déjà partagé »). Depuis le coffre-fort, « Publier dans la
     communauté » d'un certificat (`vcCommunaute`) ouvre le compositeur dans Payouts, le payout et son certificat joints.
   - **Une publication** (`sfPostHTML`, `article.cm-post#sf-p-<pid>`, `data-cat`) : la série en pastille grise à la flamme, Suivre en
     verre, le menu maison `cmMenu` (copier le résumé, repartager, signaler, supprimer) ; « Lire la suite » ; puis ce qu'elle montre
-    (`cmMediaHTML`) : **la séance** (`.cm-act` : net publié vert / rouge, trades, réussite, durée, courbe façon Bourse, records en
-    pastilles grises), **le graphique** (`.cm-g`, voir plus bas), **l'annonce ou la news** (`.cm-ev` : impact, titre en français,
+    (`cmMediaHTML`) : **la séance** — son graphique (`.cm-g`, voir plus bas) ; sans graphique (saisie à la main, ou d'autrefois),
+    la carte de séance (`.cm-act` : net publié vert / rouge, trades, réussite, durée, courbe façon Bourse, records en pastilles
+    grises) —, **l'annonce ou la news** (`.cm-ev` : impact, titre en français,
     jour et heure de Paris, Prévu / Précédent, le verdict pour le Nasdaq `.cm-ev-p` — le symbole à sa couleur sur la pastille grise —
     et le thème ; « jamais une prévision ni un conseil »), **le certificat et la bande d'un payout** (`.cm-pb` : logo de la firme,
     compte, date, le montant en vert, « Certifié » — la pastille grise au sceau blanc — ou « Sans certificat »), **les images** ;
@@ -906,13 +925,18 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
     aille, `data-tard` ; une image qui n'arrive pas quitte le carrousel). Un clic agrandit l'image (**la visionneuse** `#soc-lb` :
     flèches, « 2 / 3 », ← →, Échap), un double-clic la respecte (le clic attend 240 ms).
   - **Le graphique relié au compte** (choix de l'utilisateur : « publier son graphique, directement connecté à son compte », « l'agrandir
-    car il sera plus petit sur le fil ») : la séance d'un compte (ses trades : heures, sens, prix, net — `cmGPayload`, le contrat
-    lu sur ses trades, sinon deviné au niveau des prix, `scRacine`) et, à l'affichage, **les vraies bougies du contrat continu**
+    car il sera plus petit sur le fil » ; depuis le 18 octobre 2026, c'est ce que publie une séance) : la séance d'un compte (ses
+    trades : heures, sens, prix, net — `cmGPayload` sur `cmGListe`, 80 trades au plus, le net `g.net` et le nombre `g.n` de toute la
+    séance, que `cmGStats` préfère quand les trades sont coupés ; le contrat lu sur ses trades, sinon deviné au niveau des prix,
+    `scRacine`) ; en tête, le titre de la séance (« Séance du jeudi matin », `s.titre`, sinon « Séance du 16 oct. »), la date, le
+    contrat, le compte et le net ; dessous trades, réussite, heures, durée et ses records (`s.prs`) ; à l'affichage, **les vraies bougies du contrat continu**
     (`api/bougies`, `sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance) avec ses trades posés dessus ;
     **petit et immobile dans le fil** (260 px, 220 au téléphone ; la molette fait défiler la page ; monté quand on le voit,
     `cmGMonterTout`) ; sans bougies, la courbe de la séance et la raison (`cmGRepli`). **« Agrandir »** (`cmGOuvrir`, `#cm-gv`,
     le verre épais, plein écran au téléphone) : le graphique en grand, zoom et défilement, les unités de temps en sélecteur segmenté
-    (`cmGUnite`), trades, réussite, meilleur et pire, **la liste des trades**, Échap rend le focus au bouton.
+    (`cmGUnite`), trades, réussite, durée, meilleur et pire, **la liste des trades**, « graphique Minotor » en pied, Échap rend le
+    focus au bouton. Le pouls dit « a publié sa séance », les records du profil (« Meilleure séance », « Précision ») comptent
+    aussi les publications d'autrefois qui n'avaient que leur graphique.
   - **Une publication en grand** (`cmPostOuvrir(pid, liste)`, `#cm-pv` : depuis un mur, Explorer, un repartage ; une publication
     déjà dans le fil affiché s'éclaire à sa place au lieu de s'ouvrir) : le verre épais, la publication entière et ses gestes,
     « 1 / 10 », ‹ › et ← → d'une publication à la suivante de la liste (`CM.listes`), Échap ; la fermeture redessine le mur (ses
@@ -1782,7 +1806,9 @@ ouvert / fermé gardé dans `pref.ouv` (`c|lk:id`, `c|f:apex` ; sans réglage, o
 couleur du bloc, avec « maintenant ») : « Pour tous les comptes » comme avant, puis **un menu déroulant par groupe de
 comptes** (mêmes groupes, `pref.ouv` `d|…`) où la même règle des comptes du groupe ne fait qu'une ligne « ×N » (bulle :
 les comptes) : un clic la coche sur tous (`mtCocher([clés])`), à moitié cochée = `aria-checked="mixed"` ; les comptes seuls
-gardent leur liste titrée ; **le fil FinancialJuice** (Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
+gardent leur liste titrée ; **le fil Minotor** (`fil` ; à l'écran ni le nom de sa source, FinancialJuice, ni de lien vers elle :
+« Le fil Minotor · mis à jour … », la légende « Urgent : une news critique », un titre en grand signé « Le fil Minotor » ;
+Tout / Important / Mes mots, `pref.mots` surlignés dans l'orange du fil ;
 **deux niveaux** (demande de l'utilisateur, 13 octobre 2026 : « les news importantes également mais pas urgentes ») —
 **urgent = le rouge de FinancialJuice, et seulement lui** : `api/fil` lit leur niveau (`r:1`), la ligne prend un **fond rouge
 plein** `li.fj-rouge` (#B4232A, texte blanc ; pas la classe globale `.rouge`), gardé par titre dans `MT.fil.rouges` ;
@@ -1798,8 +1824,17 @@ dans l'original et la traduction (`mtFilMot`) ; le chiffre qui tombe (`mtResulta
 (`tr:0`) : le fil reste en anglais et le pied le dit) ; **les niveaux du jour** du **NQ seul** (choix de l'utilisateur : plus l'ES ; veille, nuit, ouverture, 30
 premières minutes, en échelle autour du prix, retard affiché ; les cassures de niveaux de l'assistant aussi) ; **le
 mouvement attendu** (VXN pour NQ, VIX pour ES : un écart-type sur la journée, part déjà faite) ; **les poids lourds du
-Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100** (widget TradingView, dataSource
-`NASDAQ100`) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
+Nasdaq** (8 valeurs, résultats à venir) ; **la carte thermique du Nasdaq 100, dessinée par Minotor** (`mtB_carte`, à la place du
+widget TradingView, 18 octobre 2026 : `api/marche q=ndx` relu chaque minute par `mtNdx`, rien quand la carte est masquée ; une
+case par valeur, sa surface = sa capitalisation, rangées par secteur — `MT_SECTEURS` : Technologie, Semi-conducteurs,
+Communication, Consommation, Biens de base, Santé, Industrie, Services publics, Énergie, Finance, Matériaux, Immobilier, sinon
+« Autres valeurs » ; le pavage « squarified » `mtPaver`, d'abord les secteurs puis leurs valeurs, en pourcentages ; le nom du
+secteur dans une bande de 15 px quand il tient —, sa couleur = sa variation du jour en trois crans pleins de chaque côté,
+`mtCarteTon` : ±1 % et ±2,5 %, le vert #18692C / #248A3D / #30D158, le rouge #7C221C / #CC372E / #FF453A, le gris #3A3A3C à
+l'équilibre ; texte blanc, symbole et variation à la taille de la case ; la bulle d'une case : nom, symbole, variation, cours,
+capitalisation ; le pied : la légende des crans, « 47 en hausse · 54 en baisse », « La carte Minotor · surface = capitalisation
+· couleur = variation du jour · mis à jour à … » ; `role=img` et un résumé pour un lecteur d'écran ; redessinée quand le bloc
+change de taille, `ResizeObserver` ; réduit, la source puis le pied partent) ; **la Fed** et **les obligations US**, deux blocs à part (demande de l'utilisateur : « pour les obligations
 US fais-moi une section à part ») —
 **la Fed** (`mtB_fed`, framboise ; `mtFedProbaHTML` et `mtFedTrajHTML`, repris par la bibliothèque) : fourchette actuelle et taux effectif, la prochaine réunion (décision à 14 h à New York, « avec projections »),
 l'issue la plus probable en grand et hier, baisse / statu quo / hausse en barre neutre (gris bleuté, blanc, couleur du bloc :
@@ -1974,8 +2009,8 @@ plaque le dit en pied ; jamais « achète » ni « vends ») :
   deux scénarios, les forces en jeu d'un chiffre à double tranchant, ce que les contrats fed funds attendent `mtNxRegime`), **À
   surveiller ensuite** (`mtNxSurv` : la prochaine annonce du thème dans l'agenda, la réunion de la Fed et sa probabilité, les
   rendements, la cote de l'entreprise et ses résultats, le pétrole, le dollar, le VIX, le NQ — chacune mène à son bloc,
-  `mtNxAller`) ; en pied, d'où vient la lecture (« Lecture Minotor (règles) » ou « enrichie par l'IA (Claude) »), la source
-  (« Lire sur FinancialJuice », Forex Factory) et l'avertissement. Le contenu se redessine quand le fil, la traduction, l'IA ou
+  `mtNxAller`) ; en pied, d'où vient la lecture (« Lecture Minotor (règles) » ou « enrichie par l'IA (Claude) ») et
+  l'avertissement — plus de lien vers la source (18 octobre 2026) ; l'original anglais d'une annonce est marqué « VO ». Le contenu se redessine quand le fil, la traduction, l'IA ou
   les cours changent, sans toucher au focus ni au défilement (le voile et la plaque ne rejouent pas leur entrée).
 - **L'IA, optionnelle** (`api/explique.js`, `mtNxIA`) : seulement si **`ANTHROPIC_API_KEY`** est posée dans les variables
   d'environnement du projet Vercel (Settings → Environment Variables, puis un redéploiement) ; modèle `claude-opus-5-5`
@@ -2854,7 +2889,7 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
 - **Les données** (`lexique.js`) : `DICO_CATS` (9 catégories, chacune à sa couleur d'identité — les teintes vérifiées du
   Mode Trading : Prop firms azur `#74B2F8`, Risque magenta `#FD6CD4`, Ordres argent `#DCDFE5`, Futures bleu `#4F76E2`,
   Analyse violet `#A852F1`, Macro orange `#F87103`, Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier
-  `#8990A3` ; ni vert, ni rouge, ni or, ni turquoise), `DICO_TERMES` (**269 termes** `{i, t, en, c, d, x, l, m, a}` : nom,
+  `#8990A3` ; ni vert, ni rouge, ni or, ni turquoise), `DICO_TERMES` (**268 termes** — la fiche « TradingView » est retirée, 18 octobre 2026 — `{i, t, en, c, d, x, l, m, a}` : nom,
   nom anglais, catégorie, définition en 1 à 3 phrases, exemple chiffré, termes liés, endroit de Minotor, mots de recherche)
   et `DICO_MINOTOR` (clé → [libellé, ouverture] : équation, Discipline, challenges, financés, live, comparateur, stats,
   calendrier, Mode Trading, comptabilité, coffre, objectifs, cycles). Des définitions, **jamais un conseil** ; aucune règle
@@ -2909,7 +2944,7 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
   HTML d'une vue au caractère près) et la position du texte sous le pointeur (`caretPositionFromPoint`, sinon `caretRangeFromPoint`) ;
   un navigateur sans surlignages garde la bulle, sans pointillés. Le texte est relu quand il change (`MutationObserver` sur `body`,
   par tranches de 5 à 14 ms quand le navigateur est libre, `requestIdleCallback`) ; un texte retiré part des surlignages
-  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 249 termes, ~480 formes) : jamais un mot courant seul
+  (`lxElaguer`). **Les formes** (`LX_FORMES`, par identifiant du lexique ; 248 termes, ~480 formes) : jamais un mot courant seul
   (point, position, volume, solde, tendance, support, marge, discipline, routine, journal, plan, patience…), les sigles en majuscules
   seulement (`=ES`, `=MES`, `=NQ`, `=CPI`… : « tu es », « mes comptes »), des expressions pour les faux amis (« Take Profit » sans
   « Trader », « le range » / « du range » mais pas « Range ici », « à plat » mais pas « mis à plat », « longs » devant « / shorts »),
@@ -3513,7 +3548,7 @@ Anneaux façon iOS (`tvDonut(segs, [valeur, légende])` : arcs arrondis séparé
 chiffre au centre), barres du P&L en dégradé (identifiants uniques `tvCourbeN`).
 Le graphique de la séance (`.sg`) est une carte de verre ; unités et fuseaux en
 rail à lentille ; légende en pastilles ; Lightweight Charts sans logo
-(`attributionLogo:false`, attribution TradingView en lien dans le pied), police
+(`attributionLogo:false` ; le pied dit « graphique Minotor », les crédits de la bibliothèque sont dans Mon profil), police
 Geist, grille horizontale seule, axes sans filet, réticule d'or, pas de ligne
 du dernier prix. Bulles (`.tv-tip`, `.sg-tip`) en verre flouté. Sélecteurs
 `:is(#tv-sec,.tvj-b)` : les `.tv-g` des Statistiques et les tableaux de l'admin
@@ -3750,7 +3785,7 @@ les environnements Claude Code web : `/opt/pw-browsers/chromium`).
 cd outils/tests && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
 node geoo.mjs            # cartes 320×599
 node sfeed.mjs 1440 900  # le Fil : stories, compositeur, posts, respects, commentaires, une séance publiée (et l'enveloppe quand Firestore refuse), le profil façon Instagram, le classement des payouts (et 390 844, « strict » pour des règles strictes)
-node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fil (Tout · Séances · Payouts · Analyses, Macro · Micro, « Pour toi » en menu), la catégorie en pastille, le repartage, la bande d'un payout certifié, l'annonce et son verdict, le carrousel (« 2/3 », la troisième image qui attend, la visionneuse ← →), le graphique relié au compte (monté quand on le voit, petit et immobile, « Agrandir » : unités, trades, Échap), noter une séance (souris, clavier, la moyenne), repartager puis retirer, partager en un clic un payout (son certificat dessiné tout seul), un challenge validé, son graphique, trois images, une annonce, une news ; Explorer (pseudo, numéro et son empreinte, lier / retirer, la règle « annuaire » absente, autour de moi et dans ta ville, apparaître, contacts, profils mis en avant sans montant, la mosaïque et la publication en grand ← → Échap), mon mur ; rien qui déborde, rien de natif, aucun title (et 390 844 : cibles de 40 px)
+node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fil (Tout · Séances · Payouts · Analyses, Macro · Micro, « Pour toi » en menu), partager sa séance = son graphique relié au compte (un seul « Partager » dans le raccourci, plus de puce « Graphique », publiée avec sa séance — le même net — et montrée en graphique ; une séance saisie à la main part sans graphique), l'enveloppe d'une séance et de son graphique (1 900 caractères, le texte en garde 400), la catégorie en pastille, le repartage, la bande d'un payout certifié, l'annonce et son verdict, le carrousel (« 2/3 », la troisième image qui attend, la visionneuse ← →), le graphique relié au compte (monté quand on le voit, petit et immobile, « Agrandir » : unités, trades, Échap), noter une séance (souris, clavier, la moyenne), repartager puis retirer, partager en un clic un payout (son certificat dessiné tout seul), un challenge validé, son graphique, trois images, une annonce, une news ; Explorer (pseudo, numéro et son empreinte, lier / retirer, la règle « annuaire » absente, autour de moi et dans ta ville, apparaître, contacts, profils mis en avant sans montant, la mosaïque et la publication en grand ← → Échap), mon mur ; rien qui déborde, rien de natif, aucun title (et 390 844 : cibles de 40 px)
 node svtest.mjs 1440 900 # la page profil façon Instagram : la photo ronde, publications · abonnés · abonnements (la liste en feuille), bio, prop firms, 4 semaines, les records à la une, l'année et côte à côte en feuilles, Aperçu (le mur) et Trophées, une tuile en grand (← →, Échap rend le focus), Suivre, mon profil (Enregistrés), depuis le fil (et 390 844)
 node svabo.mjs           # profils privés, demandes d'abonnement
 node svprive.mjs         # passage en privé
@@ -3816,7 +3851,8 @@ node csvdepot.mjs         # CSV déposé n'importe où sur la fiche, messages en
 node tvformes.mjs         # relevé Tradovate sous toutes ses formes (P&L, PM, Excel FR, tabulations, ISO)
 node bareme.mjs 1440 900  # le barème des commissions lu dans le comparateur : standard / micro des 12 firmes, contrat par contrat, noms reconnus, fiche sans commissions, firme absente, commission corrigée ; séances écrites aux anciens taux remises d'accord (pas celles retouchées ni aux frais corrigés, rien d'écrit sans changement, aller et retour d'une commission) ; liste des firmes de la fiche, taux de la séance, changer de firme, import FFN, liste des firmes à saisir, calendrier (et 390 844)
 node popups.mjs           # confirmations et questions en fenêtre maison, aucune boîte native ; « Garder » garde la date de validation, restaurer efface la raison du cramage ; aucun title (bulles maison) (et 390 844)
-node mtrade.mjs 1440 900  # Mode Trading : les news expliquées (moteur sur 211 vrais titres du fil — mt-news.json : 8 urgents, ~40 importants, le bruit jamais important, 30 étiquetés à la main, anglais / français d'accord — et 50 titres fabriqués, chiffres et surprises ; api/explique sans clé, avec une clé et des réponses de Claude simulées : refus, format, conseil, délai, la clé jamais écrite ; à l'écran : deux niveaux et pastilles, filtre Important / Urgent seulement, plaque depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours, focus, Échap, ← →, IA, style d'Apple, feuille au téléphone, rien ne se chevauche), fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde ; le soir, la carte du chrono en petit pour l'annonce de demain, la grande carte le jour même (et 390 844)
+node sources.mjs 1440 900 # jamais FinancialJuice, Forex Factory ni TradingView à l'écran : le menu entier, une fiche et sa séance, le Mode Trading (blocs, une news et une annonce expliquées, la bibliothèque), l'équation et deux fiches, le cockpit Swing, la Communauté (compositeur, actu macro), le dictionnaire, Mon profil (la seule ligne de crédits) ; texte affiché et attributs lus (bulles, libellés, liens, sources des scripts) ; la page Macroéconomie retirée (et 390 844)
+node mtrade.mjs 1440 900  # Mode Trading : la carte thermique du Nasdaq 100 dessinée par Minotor (101 valeurs dans la carte, par secteur, surface et couleur, bulle, pied, aucun widget), « Le fil Minotor », le calendrier Minotor, les explications sans lien vers un autre site ; les news expliquées (moteur sur 211 vrais titres du fil — mt-news.json : 8 urgents, ~40 importants, le bruit jamais important, 30 étiquetés à la main, anglais / français d'accord — et 50 titres fabriqués, chiffres et surprises ; api/explique sans clé, avec une clé et des réponses de Claude simulées : refus, format, conseil, délai, la clé jamais écrite ; à l'écran : deux niveaux et pastilles, filtre Important / Urgent seulement, plaque depuis le fil, le calendrier, le chrono, le titre en grand et le compte à rebours, focus, Échap, ← →, IA, style d'Apple, feuille au téléphone, rien ne se chevauche), fonctions Vercel sur relevés réels (Forex Factory, méthode FedWatch, rendements, secours), le direct estimé (calcul de l'écart, tick, hors séance, indice en retard, écart de la veille ; à l'écran : bandeau mis à jour à sa place, niveaux, mouvement, cassure dite « estimé », retour au différé), calendrier jour par jour (jours, clavier, filtres gardés, maintenant, prochaine, réel, semaine suivante de Minotor, Forex Factory muet), comptes et discipline en menus déroulants par groupe (résumé, aria-expanded, clavier, état gardé, règle ×N cochée d'un coup, mixed), la Fed et les obligations US en deux blocs (Fed, trajectoire ; 3 mois → 30 ans, graphique, courbe des taux, pentes, inversion, sources muettes ; ancienne disposition « taux » reprise), aucun title ; une couleur par bloc (10 teintes distinctes, contours teintés ≥ 3:1, ombre de dépôt et masqués à la couleur du bloc), en-têtes identiques, briefing en lignes qui mènent au bloc, chrono des news, chiffre qui tombe, règles des firmes, discipline, fil, niveaux, grille libre, cibles de 40 px au doigt, mouvement réduit ; l'assistant, à l'heure simulée (p.clock) : compte à rebours plein écran à 30 s (assombrissement, règles des firmes, stratégie, « C'est tombé », chiffre en grand, la salle revient), titres rouges en grand et leur file (jamais par-dessus le compte à rebours ni la pause, aucun titre déjà là à l'ouverture), bulles (annonce, zone news, flat 15 / 5 / 1 min, jalons, cassures de niveaux), journal, pause, lumière du moment, plan du jour, équation par-dessus la salle, Essayer, réglages, fermeture à la main, rien qui déborde ; le soir, la carte du chrono en petit pour l'annonce de demain, la grande carte le jour même (et 390 844)
 node mtaille.mjs 1440 1000 # Mode Trading : le contenu suit la taille du bloc — un vrai geste sur le coin (l'échelle des niveaux proportionnelle aux écarts de prix, puis resserrée ; double-clic = la hauteur du contenu), un graphique agrandi puis réduit qui suit toujours son cadre, chaque bloc à quatre tailles (grand, haut, petit, large et bas : rien ne déborde, pas de grand vide, l'essentiel en vue, les mises en page larges), la bibliothèque (ES, CPI), les quatre bords (par la gauche, le bord droit reste et le voisin rétrécit ; par le haut, le bas reste et le bloc du dessus cède la place — la Fed sous les obligations, le chrono sous le briefing — ou la reprend ; Échap ; le coin haut-gauche ; Alt + Maj + flèches ; double-clic sur un bord ; huit curseurs), la vue partagée (pendant le geste le voisin suit au pixel près et sans transition ; une colonne, deux en cascade, bloqué à trois, par-dessus tout le voisin il passe dessous ; et inversement, le voisin collé regrandit ; Échap ; au clavier, la cascade puis le voisin qui passe dessous), la carte réduite d'une annonce lointaine (72 px au lieu de 504, son jour en court et en entier dans sa bulle, « Détails » à la souris et au clavier, le calendrier en vue dès 336 px de haut, son titre et ses filtres quand ils laissent trois lignes, rien ne déborde à quinze tailles, une ligne dans un bloc large, deux pour la deuxième dans un bloc étroit, la première seule dans un bloc minuscule ; la liste ouverte sur « Maintenant », gardée où le trader l'a mise après un redessin, un autre jour et le retour, en fondu là où elle dépasse ; minuit qui change « demain » en « aujourd'hui », la grande carte de retour à 8 h ; la grande carte mesurée avant le CPI, l'horloge de la page avançant aussi en temps réel) ; et 390 844 : la pile, rien ne change, la carte réduite au téléphone (deux lignes, cibles de 40 px, pas de pastille en double)
 node mtbiblio.mjs 1440 900 # Mode Trading → la bibliothèque : api/serie, api/macro, api/taux q=histo, api/marche q=ndx sur relevés réels (mt-biblio.json) ; la Fed et les obligations (5 échéances, choix de l'échéance à la souris et au clavier, périodes gardées, graphique, courbe des taux au survol, pentes, inversion, briefing) ; la bibliothèque (ouverture, focus, recherche, catégories et couleurs, aperçus, ajouter deux fois, Échap → le nouveau bloc), 36 types posés dans la salle, réglages, sources muettes, retirer, masquer, rouvrir ; rien de natif, aucun title, 40 px au doigt, mouvement réduit (et 390 844)
 node monde-sens.mjs 1440 900 # le sens du monde : logos des firmes (propylées, stèles, médaillons, bannières, mosaïques, étiquettes), guide d'arrivée au fil du mythe, les Travaux (lus dans les données, jamais le risque, Travail du monde aux propylées, traversée du Labyrinthe), « Ton empire » (onglets, Y aller), embellir (poser un banc, son prix, jamais sur la chaussée, ranger), les Jeux (portes, record publié, course de chars, régate, nage, statue du champion du mois), Échap (et 390 844)
