@@ -90,6 +90,8 @@ const SWS_V=";document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(function(
 if(SWING)etats.push(['swing stats',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('stats');swsPer('tout')"+SWS_V],
   ['swing stats edge',"swsOnglet('edge',{})"+SWS_V],['swing stats tenue',"swsOnglet('tenue',{})"+SWS_V],['swing stats exécution',"swsOnglet('exec',{})"+SWS_V],
   ['swing stats comptes',"swsOnglet('comptes',{})"+SWS_V],['swing stats filtre',"swsPopOuvrir(document.getElementById('sws-cf'))"]);
+// le Mode Trading en mode Swing (outils/swing/sw-trading.js) : la salle, ses positions, son briefing
+if(SWING)etats.push(['swing trading',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');mtOuvrir()"]);
 const tout={};
 // le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
 if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],

@@ -1,1 +1,113 @@
-/* MINOTOR — mode Swing : trading (outils/swing/sw-trading.css). À écrire. */
+/* ═══ MINOTOR — LE MODE TRADING EN MODE SWING (outils/swing/sw-trading.css, préfixe swt-) ═══
+   Au dessin de la salle (trading.css : ses blocs, ses couleurs, ses composants mt-*) ; ces styles arrivent avant ceux de la
+   salle, d'où le préfixe #mt. Le vert ne dit qu'un gain, le rouge une perte (ou une position sans stop) ; l'ambre de la
+   salle avertit (« Hors règle », un stop qui approche, la fermeture du week-end) ; l'or pour « Ouvrir une position » et
+   « Poser mon plan ». Rien ne bouge en mouvement réduit (aucune animation ici). */
+
+/* ── La barre : « Swing » à côté du titre ── */
+#mt .swt-mq{display:inline-flex;align-items:center;height:19px;padding:0 8px;margin-left:6px;border-radius:999px;vertical-align:2px;
+  background:rgba(255,255,255,.09);color:var(--mt-tx);font-style:normal;font-size:11px;font-weight:600;letter-spacing:.01em}
+
+/* ── Les chiffres : un gain en vert, une perte en rouge ── */
+#mt .swt-h{color:var(--mt-vert-t)}
+#mt .swt-b{color:var(--mt-rouge-t)}
+#mt .mt-kv.swt-k-r b{color:var(--mt-rouge-t)}
+#mt .mt-kv.swt-k-o b{color:var(--mt-ambre-t)}
+
+/* ── Tes positions : le résumé du haut (latent, risque au stop, positions) et « Ouvrir une position » ── */
+#mt .swt-x{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 0;margin:-2px 0 10px}
+#mt .swt-x-k{min-width:0;padding:0 16px;border-left:1px solid var(--mt-ln)}
+#mt .swt-x-k:first-child{padding-left:0;border-left:0}
+#mt .swt-x-k em{display:block;font-style:normal;font-size:11px;color:var(--mt-mu2);white-space:nowrap}
+#mt .swt-x-k b{display:block;margin-top:2px;font-size:19px;font-weight:600;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#mt .swt-x-k b.swt-h{color:var(--mt-vert-t)}#mt .swt-x-k b.swt-b{color:var(--mt-rouge-t)}
+#mt .swt-x-k small{display:block;margin-top:2px;font-size:11.5px;color:var(--mt-mu2);white-space:nowrap}
+#mt .swt-x .swt-ouvrir{margin-left:auto;align-self:center}
+
+/* Les lignes du haut : la fermeture du week-end, la nuit, l'annonce qui vient (ambre quand elles pressent). */
+#mt .mt-ln.swt-ln-o svg{stroke:var(--mt-ambre-t)}
+#mt .mt-ln.swt-ln-o b{color:#FFD08A}
+#mt .mt-ln>em{font-variant-numeric:tabular-nums}
+
+/* ── Une position ── */
+#mt .swt-ps{display:flex;flex-direction:column}
+#mt .swt-p{padding:14px 0;border-top:1px solid var(--mt-ln)}
+#mt .swt-p:first-child{border-top:0;padding-top:4px}
+#mt .swt-p>header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+#mt .swt-ic{box-sizing:border-box;flex:0 0 auto;min-width:34px;height:30px;padding:0 6px;border-radius:9px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--mt-c) 18%,rgba(255,255,255,.04));border:0;
+  font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--mt-ct);font-variant-numeric:tabular-nums}
+#mt .swt-p-n{min-width:0;flex:1}
+#mt .swt-p-n b{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;font-weight:600;color:#fff}
+#mt .swt-p-n b>span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mt .swt-sens{flex:0 0 auto;font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--mt-tx)}
+#mt .swt-p-n small{display:block;margin-top:2px;font-size:11.5px;color:var(--mt-mu2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mt .swt-p-cs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+#mt .swt-cp{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:24px;padding:0 10px 0 3px;border-radius:999px;background:rgba(255,255,255,.05);
+  font-size:11.5px;color:var(--mt-tx)}
+#mt .swt-cp b{font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mt .swt-cp .jd-flogo,#mt .swt-cp .mt-lg{width:18px!important;height:18px!important;border-radius:50%}
+#mt .swt-cp>i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.08);font-style:normal;font-size:9px;font-weight:600;color:var(--mt-mu)}
+#mt .swt-cp.hc{padding:0 10px;color:var(--mt-mu)}
+#mt .swt-g .mt-kv b{font-variant-numeric:tabular-nums}
+
+/* Ce qui attend la position : la règle de nuit, l'annonce, le rollover, les résultats (ambre : un avertissement ; rouge : sans stop). */
+#mt .swt-al{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+#mt .swt-al>span{display:inline-flex;align-items:center;gap:6px;max-width:100%;min-height:26px;padding:3px 10px;border-radius:999px;box-sizing:border-box;
+  background:rgba(255,255,255,.05);font-size:11.5px;line-height:1.3;color:var(--mt-tx)}
+#mt .swt-al svg{flex:0 0 auto;width:13px;height:13px;fill:none;stroke:var(--mt-mu);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#mt .swt-al b{font-weight:500;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mt .swt-al em{flex:0 0 auto;font-style:normal;color:var(--mt-mu);font-variant-numeric:tabular-nums}
+#mt .swt-al .swt-o{background:rgba(245,165,36,.1)}
+#mt .swt-al .swt-o svg{stroke:var(--mt-ambre-t)}#mt .swt-al .swt-o b{color:#FFD08A}
+#mt .swt-al .swt-r{background:rgba(255,69,58,.1)}
+#mt .swt-al .swt-r svg{stroke:var(--mt-rouge-t)}#mt .swt-al .swt-r b{color:var(--mt-rouge-t)}
+#mt .swt-p-th{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--mt-mu);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#mt .swt-p-th em{font-style:normal;font-weight:600;color:var(--mt-tx)}
+#mt .swt-p-a{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#mt .swt-p-a .mt-bt{height:34px}
+
+/* ── Tes comptes en swing ── */
+#mt .mt-cpt-g.swt-g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#mt .swt-c .mt-kv small{-webkit-line-clamp:1}
+#mt .swt-sans{margin-top:10px}
+
+/* ── Sans position : ce qu'il faut pour en ouvrir une ── */
+#mt .swt-vide .mt-vide{padding:14px 12px 10px}
+#mt .swt-vide-l{list-style:none;margin:0 auto 14px;padding:0;max-width:520px;display:flex;flex-direction:column;gap:8px}
+#mt .swt-vide-l li{display:flex;align-items:flex-start;gap:10px;font-size:12.5px;line-height:1.45;color:var(--mt-mu)}
+#mt .swt-vide-l li b{color:#fff;font-weight:600}
+#mt .swt-vide-l svg{flex:0 0 auto;width:15px;height:15px;margin-top:2px;fill:none;stroke:var(--mt-ct);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── Ta discipline : la frise de la semaine (heure de Paris) ── */
+#mt .swt-sem .mt-ses-l>i.swt-j{background:rgba(255,255,255,.1)}
+#mt .swt-sem .mt-ses-l>i.swt-j.passe{background:rgba(255,255,255,.055)}
+#mt .swt-sem .mt-ses-l>i.swt-j.auj{top:-3px;bottom:-3px;border-radius:8px;background:color-mix(in srgb,var(--mt-c) 22%,transparent);border:1.5px solid var(--mt-c);box-sizing:border-box}
+#mt .swt-sem .mt-ses-l>i.swt-we{background:rgba(255,255,255,.025)}
+#mt .swt-sem-e span{transform:translateX(-50%)}
+#mt .mt-ses-s .swt-sem-we{color:var(--mt-mu);margin-left:10px}
+
+/* ── Le briefing : le plan de la semaine (ta forme, le feu, « Poser mon plan ») ── */
+#mt .swt-pj .mt-pj-a{flex-wrap:wrap;justify-content:flex-end}
+#mt .swt-fo button.on{color:#fff}
+
+/* ── Le chrono et le compte à rebours : ce que l'annonce trouve ouvert ── */
+#mt .mt-zone.swt-zone-p svg{stroke:var(--mt-ci,#F2F2F4)}
+#mt .swt-cine .mtc-rg.st svg{stroke:#F2F2F4}
+
+/* ── Au doigt et dans un bloc étroit ── */
+@container mtb (max-width:560px){
+  #mt .swt-x .swt-ouvrir{margin-left:0;flex:1 1 100%}
+  #mt .swt-x-k{padding:0 12px}
+  #mt .swt-x-k b{font-size:17px}
+}
+@container mtb (max-width:360px){
+  #mt .mt-cpt-g.swt-g3{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px}
+  #mt .mt-cpt-g.swt-g3>.mt-kv:nth-child(3){border-left:0;padding-left:0}
+  #mt .swt-x-k{padding:0 10px}
+}
+@media (max-width:560px){#mt .swt-mq{display:none}}   /* au téléphone, la barre n'a pas la place : « Tes positions » le dit */
+@media (max-width:860px){
+  #mt .swt-p-a .mt-bt{height:40px}
+  #mt .swt-al>span{min-height:32px}
+}
