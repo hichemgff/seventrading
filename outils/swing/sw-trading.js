@@ -99,7 +99,7 @@ function swtFormat(P){return P.format==='colonne'?'colonne':'mur'}
 function swtMiroir(){
   if(!swtOk()||typeof swSrc!=='function')return;
   try{
-    var put=function(k,d,t){if(!d||!t)return;var S=swSrc(k);if(!S.d||!S.t||t>S.t){S.d=d;S.t=t;S.err=false}};
+    var put=function(k,d,t){if(!d||!t)return;var S=swSrc(k);if(!S.d||!S.ok||t>S.ok){S.d=d;S.ok=t;if(!S.t||t>S.t)S.t=t;S.err=false}};
     if(MT.cotes&&MT.cotes.c&&!MT.cotes.err&&Object.keys(MT.cotes.c).length)put('cotes',MT.cotes.c,MT.cotes.t);
     if(MT.direct&&MT.direct.d)put('direct',MT.direct.d,MT.direct.t);
     if(MT.agenda&&MT.agenda.evts&&!MT.agenda.err)put('agenda',{evts:MT.agenda.evts,faibles:MT.agenda.faibles||[],sem:MT.agenda.sem||[]},MT.agenda.t);
