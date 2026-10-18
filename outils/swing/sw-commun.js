@@ -85,15 +85,19 @@ function swgWe(de,iso){
   while(x<iso&&g<800){if(swWd(x)===6)n++;x=swPlus(x,1);g++}
   return n;
 }
-/* o : {de, a} (la date de clôture, bornes comprises), k (un compte : sa part seulement). */
+/* o : {de, a} (la date de clôture, bornes comprises), k (un compte : sa part seulement), monde (les comptes lus : le réel
+   par défaut — 'demo' en vue « Démo », 'tout' pour tous ; une position hors compte Minotor est du réel). */
 function swgFermees(d,o){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};o=o||{};
-  var A=d.accounts||{}, out=[];
+  var A=d.accounts||{}, out=[], monde=o.monde||'reel', ok=function(a){return typeof jdMondeOk!=='function'||jdMondeOk(a,monde)};
   swS(d).positions.forEach(function(p){
     if(!p||!p.ferme)return;
     var iso=String(p.ferme.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return;
     if(o.de&&iso<o.de||o.a&&iso>o.a)return;
-    var tous=Array.isArray(p.comptes)?p.comptes:[], comptes=tous.filter(function(k){return !!A[k]});
+    var tous=Array.isArray(p.comptes)?p.comptes:[], existants=tous.filter(function(k){return !!A[k]}), comptes=existants.filter(function(k){return ok(A[k])});
+    // une position de l'autre monde (tous ses comptes démo, ou tous réels) ; hors compte Minotor : du réel
+    if(existants.length&&!comptes.length)return;
+    if(!existants.length&&monde==='demo')return;
     if(o.k&&comptes.indexOf(o.k)<0)return;
     var px=+p.ferme.prix, parC=[], net=0, brut=0, frais=0;
     comptes.forEach(function(k){

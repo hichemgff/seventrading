@@ -100,11 +100,11 @@ function sjFermer(vite){
 /* ── Le contenu ── */
 function sjLogo(){
   var a=(getUserData().accounts||{})[SJ.nom]||{};
-  return typeof cptLogo==='function'?cptLogo(a.propFirm||'','sj-lg'):'';
+  return typeof cptLogo==='function'?cptLogo(a.propFirm&&a.propFirm!=='—'?a.propFirm:'','sj-lg',typeof estDemo==='function'&&estDemo(a)):'';
 }
 function sjSousTitre(){
   var a=(getUserData().accounts||{})[SJ.nom]||{};
-  var ph=SJ.ph==='funded'?(typeof estLive==='function'&&estLive(a)?'Live':'Financé'):'Challenge';
+  var ph=typeof estDemo==='function'&&estDemo(a)?'Démo':SJ.ph==='funded'?(typeof estLive==='function'&&estLive(a)?'Live':'Financé'):'Challenge';
   return (typeof nomCompte==='function'?nomCompte(a):SJ.nom)+' · '+ph;
 }
 function sjRendre(){

@@ -64,7 +64,9 @@ var CPT_IC={
   feu:'<path d="M8 2.2c.4 2.1 3.6 3.4 3.6 6.6a3.6 3.6 0 0 1-7.2 0c0-1.4.6-2.4 1.5-3.2.1 1.1.6 1.8 1.4 2.1C7 5.9 7.4 3.9 8 2.2z"/>',
   cible:'<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.8"/><circle cx="8" cy="8" r=".6"/>',
   sablier:'<path d="M4.4 2.4h7.2M4.4 13.6h7.2M5.2 2.4c0 3 5.6 3.4 5.6 5.6s-5.6 2.6-5.6 5.6M10.8 2.4c0 3-5.6 3.4-5.6 5.6s5.6 2.6 5.6 5.6"/>',
-  eclair:'<path d="M8.9 2.2L4 9h3.6l-.6 4.8L12 7H8.3z"/>'
+  eclair:'<path d="M8.9 2.2L4 9h3.6l-.6 4.8L12 7H8.3z"/>',
+  demo:'<circle cx="8" cy="8" r="5.6"/><path d="M6.9 5.7l3.6 2.3-3.6 2.3z"/>',
+  reel:'<circle cx="8" cy="8" r="5.6"/><path d="M6 10l4-4M6.5 6H10v3.5"/>'
 };
 function cptIco(k,cls){return '<svg class="cpt-ic'+(cls?' '+cls:'')+'" viewBox="0 0 16 16" aria-hidden="true">'+(CPT_IC[k]||'')+'</svg>'}
 var CPT_POINTS='<svg class="cpt-ic plein" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.4" cy="8" r="1.35"/><circle cx="8" cy="8" r="1.35"/><circle cx="12.6" cy="8" r="1.35"/></svg>';
@@ -72,8 +74,10 @@ var CPT_GRIP='<svg class="cpt-ic plein" viewBox="0 0 16 16" aria-hidden="true"><
 
 /* Le logo d'une firme (celui du comparateur), sinon son sigle sur une tuile grise (une couleur d'identité ne
    va plus sur un cadre, et celle d'une firme peut être verte ou rouge). */
-function cptLogo(f,cls){
+function cptLogo(f,cls,demo){
   f=String(f||'').trim();
+  // Un compte démo libre (son simulateur, sans prop firm) : le symbole de la démo sur la tuile grise.
+  if(!f&&demo)return '<span class="cpt-lg sigle dmo-lg'+(cls?' '+cls:'')+'">'+cptIco('demo')+'</span>';
   var L=f&&typeof jdFirmeLogo==='function'?jdFirmeLogo(f):'';
   if(L)return '<span class="cpt-lg'+(cls?' '+cls:'')+'"><img src="'+cptE(L)+'" alt="" loading="lazy"></span>';
   var s=typeof jdFirmeSigle==='function'&&f?jdFirmeSigle(f):'?';
@@ -132,7 +136,8 @@ function cptEtat(name,data,ph){
   }
   // Le drawdown restant : sur les cartes, seulement à l'essai (comme avant).
   E.dd=null;
-  if(ESSAI_DD&&ph==='challenge'){try{var D=ddEtat(a,'challenge');if(D&&isFinite(D.room)&&D.base>0)E.dd=D}catch(_){}}
+  E.demo=typeof estDemo==='function'&&estDemo(a);
+  if((ESSAI_DD||E.demo)&&ph==='challenge'){try{var D=ddEtat(a,'challenge');if(D&&isFinite(D.room)&&D.base>0)E.dd=D}catch(_){}}
   // La dernière séance, le carnet.
   var der=null;jours.forEach(function(d){var k=String(d.date||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(!der||k>=String(der.date).slice(0,10)))der=d});
   E.der=der||(jours.length?jours[jours.length-1]:null);
@@ -260,11 +265,16 @@ function cptBossHTML(E){
 // L'état, sinon : une pastille (En cours, Prêt, Validé, Cramé, Objectif atteint, Payout disponible), sa précision en
 // gris, et à droite « Payé ×N » ou le montant à retirer. Ni point qui pulse ni icône : la pastille suffit.
 function cptBandeHTML(E){
-  if(E.boss)return cptBossHTML(E);
   var a=E.a, cls='', b='', d='', fin='', tip='';
+  // Un compte démo au drawdown dépassé : en réel, il serait tombé (le trader décide s'il le marque cramé).
+  if(E.demo&&E.st==='active'&&E.dd&&E.dd.room<=0){
+    return '<div class="cpt-bd e-ko" data-tip="'+cptE('Drawdown restant : '+cptM(E.dd.room)+' sur '+cptM(E.dd.base)+'. Marque-le cramé depuis le menu ⋯, ou continue de t’entraîner.')+'">'
+      +cptBadge('Drawdown dépassé','neg')+'<span class="cpt-bd-d">en réel, le compte serait tombé</span></div>';
+  }
+  if(E.boss)return cptBossHTML(E);
   if(E.st==='passed'){
     cls='e-ok';b=cptBadge('Validé','pos');
-    d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'');
+    d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'')+(E.demo?(a.passedAt?' · ':'')+'en démo':'');
   }else if(E.st==='blown'){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
@@ -539,11 +549,13 @@ function cptCourbeHTML(E,W,H,o){
 function cptActionHTML(E,fiche){
   var n=cptJs(E.n), C=E.cyc;
   if(E.st==='active'){
+    if(E.demo&&!(E.cible>0)&&!fiche&&typeof sjDepuisCarte==='function')return '<button type="button" class="cpt-act" aria-label="Saisir ma séance" onclick="event.stopPropagation();sjDepuisCarte(\''+n+'\')">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
     if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : son montant sort du solde">'
       +cptIco('usd')+'<span>Payout sorti</span></button>';
     return '<button type="button" class="cpt-act pass-btn'+(E.fait?' vif':'')+'" aria-label="Challenge passé" onclick="event.stopPropagation();markChallengePassed(\''+n+'\')">'+cptIco('ok')+'<span>Challenge passé</span></button>';
   }
   if(E.st==='passed'){
+    if(E.demo)return '<button type="button" class="cpt-act reel vif" aria-label="Passer en réel" onclick="event.stopPropagation();dmoPasserReel(\''+n+'\')" data-tip="Ouvre le vrai challenge, aux mêmes règles">'+cptIco('reel')+'<span>Passer en réel</span></button>';
     if(E.enfant)return '<button type="button" class="cpt-act voir" aria-label="Voir le financé" onclick="event.stopPropagation();cptVoirFinance(\''+n+'\')">'+cptIco('fleche')+'<span>Voir le financé</span></button>';
     if(fiche)return '';
     return '<button type="button" class="cpt-act voir" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptIco('fiche')+'<span>Ouvrir la fiche</span></button>';
@@ -570,8 +582,8 @@ function cptCarteHTML(name,data){
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false"'
       +(ro?'':' onclick="openAccountPage(\''+n+'\')"')+'>'
     +'<div class="cpt-haut">'+cptBandeHTML(E)+'</div>'
-    +'<div class="cpt-h">'+cptLogo(E.firme)
-      +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
+    +'<div class="cpt-h">'+cptLogo(E.firme,'',E.demo)
+      +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-hr">'+cptMedailleHTML(E,name)
       +'<span class="cpt-tx"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+(Math.abs(pv)>=99999.5?' long':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b>'
@@ -624,18 +636,21 @@ function cptMenuItems(E,fiche){
     if(cptSwing()){mk('plus','Ouvrir une position','swcPosition');sep()}
     else if(!fiche&&typeof sjDepuisCarte==='function'){mk('plus','Saisir ma séance','sjDepuisCarte');sep()}
     if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
+    else if(E.demo){if(E.cible>0)mk('ok','Challenge passé','markChallengePassed')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');
-    sep();mk('copie','Dupliquer','dupliquerCompte');mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
+    sep();mk('copie','Dupliquer','dupliquerCompte');if(E.demo)mk('reel','Passer en réel','dmoPasserReel');mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('poub','Supprimer','removeAccount','danger');
   }else if(E.st==='passed'){
+    if(E.demo)mk('reel','Passer en réel','dmoPasserReel');
     if(E.enfant)mk('fleche','Voir le financé','cptVoirFinance');
-    mk('usd',marque,'basculerPayout');
+    if(!E.demo)mk('usd',marque,'basculerPayout');
     mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('retour','Annuler la validation','undoChallengePassed');mk('poub','Supprimer définitivement','deletePassedChallenge','danger');
   }else{
-    mk('retour','Restaurer','restoreAccount');mk('copie','Racheter le même compte','dupliquerCompte');
-    if(E.cyc)mk('usd','Payout sorti','signalerPayout');else mk('usd',marque,'basculerPayout');
+    mk('retour','Restaurer','restoreAccount');mk('copie',E.demo?'Recommencer en démo':'Racheter le même compte','dupliquerCompte');
+    if(E.demo)mk('reel','Passer en réel','dmoPasserReel');
+    else if(E.cyc)mk('usd','Payout sorti','signalerPayout');else mk('usd',marque,'basculerPayout');
     mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('poub','Supprimer définitivement','deleteAccountPermanently','danger');
   }
@@ -652,7 +667,7 @@ function cptMenu(btn,name,fiche){
   var E=cptEtat(name,data,(data.accounts[name].phase)||currentPhase), it=cptMenuItems(E,fiche==='fiche');
   var m=document.createElement('div');
   m.className='cpt-menu';m.setAttribute('role','menu');m.setAttribute('aria-label','Actions de '+E.nom);m.dataset.casse='non';
-  m.innerHTML='<div class="cpt-menu-h">'+cptLogo(E.firme,'sm')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></span></div>'
+  m.innerHTML='<div class="cpt-menu-h">'+cptLogo(E.firme,'sm',E.demo)+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+'</em></span></div>'
     +it.map(function(x,i){return x==='-'?'<i class="cpt-menu-s" role="separator"></i>'
       :'<button type="button" role="menuitem" tabindex="-1" class="cpt-mi '+x.cls+'" data-i="'+i+'">'+cptIco(x.ic)+'<span>'+cptE(x.t)+'</span></button>'}).join('');
   document.body.appendChild(m);
@@ -719,9 +734,12 @@ function cptTrier(col){
 /* Les mots de la page, selon la vue. */
 function cptPage(){
   var k=phaseVue();
-  return k==='challenge'?{k:k,mot:'Challenges',un:'challenge',des:'challenges',titre:'Tes challenges'}
+  var P=k==='challenge'?{k:k,mot:'Challenges',un:'challenge',des:'challenges',titre:'Tes challenges'}
+    :k==='demo'?{k:k,mot:'Démo',un:'compte démo',des:'comptes démo',titre:'Tes comptes démo'}
     :k==='live'?{k:k,mot:'Live',un:'compte live',des:'comptes live',titre:'Tes comptes live'}
     :{k:k,mot:'Financés',un:'compte financé',des:'comptes financés',titre:'Tes comptes financés'};
+  P.ch=k==='challenge'||k==='demo';
+  return P;
 }
 
 /* Le rendu de la page : la même logique que l'original (filtre, groupes linkés, sections par
@@ -852,16 +870,18 @@ function cptVideHTML(nTous,fil,P){
   if(CPT.q&&nTous){t='Aucun compte ne correspond à « '+cptE(CPT.q)+' »';x='Cherche un nom, une prop firm ou une taille (« 50K »).';
     b='<button type="button" class="cpt-b2" onclick="cptEffacer()">Effacer la recherche</button>'}
   else if(nTous){
-    if(fil==='payout'){t='Aucun compte n’a encore sorti de payout';x=P.k==='challenge'?'Marque-le depuis le menu ⋯ de sa carte.':'Signale-le depuis sa carte, avec « Payout sorti ».'}
+    if(fil==='payout'){t='Aucun compte n’a encore sorti de payout';x=P.ch?'Marque-le depuis le menu ⋯ de sa carte.':'Signale-le depuis sa carte, avec « Payout sorti ».'}
     else{t='Aucun compte dans ce filtre';x='Choisis « Tous » pour revoir l’ensemble de tes '+P.des+'.'}
     b='<button type="button" class="cpt-b2" onclick="accVue(\'filtre\',\'tous\')">Tout afficher</button>';
-  }else if(P.k==='challenge'){t='Aucun challenge pour l’instant';x='Ajoute ton premier challenge depuis le comparateur : prix, règles et objectif se remplissent tout seuls.';
+  }else if(P.k==='demo'){t='Aucun compte démo pour l’instant';x='Entraîne-toi sans argent réel : aux règles d’une prop firm (le comparateur les remplit) ou sur ton simulateur, avec ton solde de départ.';
+    b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte démo</span></button>'}
+  else if(P.k==='challenge'){t='Aucun challenge pour l’instant';x='Ajoute ton premier challenge depuis le comparateur : prix, règles et objectif se remplissent tout seuls.';
     b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un challenge</span></button>'}
   else if(P.k==='live'){t='Aucun compte live';x='Valide un challenge en choisissant « Live », ou crée-le directement.';
     b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte live</span></button>'}
   else{t='Aucun compte financé';x='Ils naissent tout seuls quand tu valides un challenge — ou ajoute-le directement.';
     b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte financé</span></button>'}
-  return '<div class="acc-cards"><div class="acc-vide cpt-vide" data-casse="non"><span class="cpt-vide-i">'+cptIco(P.k==='challenge'?'cible':P.k==='live'?'eclair':'coffre')+'</span>'
+  return '<div class="acc-cards"><div class="acc-vide cpt-vide" data-casse="non"><span class="cpt-vide-i">'+cptIco(P.k==='demo'?'demo':P.k==='challenge'?'cible':P.k==='live'?'eclair':'coffre')+'</span>'
     +'<b>'+t+'</b><span>'+x+'</span>'+b+'</div></div>';
 }
 
@@ -887,8 +907,8 @@ function cptBarre(bar,n,cpt,fil,P){
     return '<button type="button" class="acc-seg-b'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="accVue(\''+champ+'\',\''+v+'\')">'+txt+(nb==null?'':'<i>'+nb+'</i>')+'</button>';
   };
   // Un financé ne se « valide » pas : le filtre Validés n'existe que pour les challenges.
-  var f=b('filtre','tous','Tous',n)+b('filtre','active','En cours',cpt.active)+(P.k==='challenge'||cpt.passed?b('filtre','passed','Validés',cpt.passed):'')
-    +b('filtre','blown','Cramés',cpt.blown)+b('filtre','payout','Payout',cpt.payout);
+  var f=b('filtre','tous','Tous',n)+b('filtre','active','En cours',cpt.active)+(P.ch||cpt.passed?b('filtre','passed','Validés',cpt.passed):'')
+    +b('filtre','blown','Cramés',cpt.blown)+(P.k==='demo'?'':b('filtre','payout','Payout',cpt.payout));
   var g='<span class="cpt-lab">Grouper</span>'+b('groupe','mois','Mois')+b('groupe','semaine','Semaine')+b('groupe','aucun','Aucun');
   var v='<button type="button" class="acc-seg-b'+(CPT.vue==='cartes'?' on':'')+'" aria-pressed="'+(CPT.vue==='cartes')+'" data-tip="Cartes" aria-label="Cartes" onclick="cptVue(\'cartes\')">'+cptIco('cartes')+'</button>'
     +'<button type="button" class="acc-seg-b'+(CPT.vue==='liste'?' on':'')+'" aria-pressed="'+(CPT.vue==='liste')+'" data-tip="Liste" aria-label="Liste" onclick="cptVue(\'liste\')">'+cptIco('liste')+'</button>';
@@ -908,12 +928,12 @@ function cptSalle(data,tous,E,P){
   var duMois=function(l,k){return l.filter(function(n){return String(data.accounts[n][k]||'').slice(0,7)===mois}).length};
   var fini=pas.length+cr.length, taux=fini?pas.length/fini*100:null;
   var big, bigLab, ton, ks=[];
-  if(P.k==='challenge'){
+  if(P.ch){
     var pl=0, reste=0, boss=0;act.forEach(function(n){pl+=E[n].total;reste+=E[n].reste;if(E[n].boss)boss++});
     var prets=act.filter(function(n){return E[n].fait}).length;
     // À zéro : l'équilibre si l'un d'eux a tradé, sinon rien n'a encore commencé.
     big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':act.some(function(n){return E[n].nSe})?'t-nul':'t-vide';
-    bigLab=act.length?'P&L de '+(act.length>1?'tes '+act.length+' challenges en cours':'ton challenge en cours'):'Aucun challenge en cours';
+    bigLab=act.length?'P&L de '+(act.length>1?'tes '+act.length+' '+P.des+' en cours':'ton '+P.un+' en cours'):'Aucun '+P.un+' en cours';
     // la réussite : l'anneau d'Activité partagé, validés en vert, cramés en rouge (sa piste seule s'il n'y a rien de terminé)
     ks.push(cptInstrHTML('Réussite',taux==null?'—':Math.round(taux)+' %',fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé',
       apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'})));
@@ -942,7 +962,8 @@ function cptSalle(data,tous,E,P){
     // Aucun compte dans la vue : le pupitre dit quoi faire, sans compteurs à zéro.
     var V={challenge:['Aucun challenge pour l’instant','Ajoute ton premier challenge : choisis la firme, la formule et la taille dans le comparateur, l’objectif et les règles se remplissent tout seuls.'],
       funded:['Aucun compte financé','Il naît tout seul quand tu valides un challenge — ou ajoute-le directement.'],
-      live:['Aucun compte live','Valide un challenge en choisissant « Live », ou crée-le directement.']}[P.k];
+      live:['Aucun compte live','Valide un challenge en choisissant « Live », ou crée-le directement.'],
+      demo:['Aucun compte démo pour l’instant','Entraîne-toi sans argent réel : aux règles d’une prop firm (le comparateur les remplit) ou sur ton simulateur, avec ton solde de départ.']}[P.k];
     var hv='<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
       +'<span class="cpt-s-lab">'+cptE(P.titre)+'</span><b class="cpt-s-titre">'+V[0]+'</b><span class="cpt-s-sous">'+V[1]+'</span>'+boutons+'</div></div>';
     if(h.dataset.sig!==hv){h.innerHTML=hv;h.dataset.sig=hv}
@@ -954,7 +975,7 @@ function cptSalle(data,tous,E,P){
       +'<i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i>'
       +'<div class="cpt-s-g">'
         +'<span class="cpt-s-lab">'+cptE(P.titre)+'</span>'
-        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.k==='challenge'?'1':'')+'">'+(P.k==='challenge'?cptS(big):cptM(big))+'</b>'
+        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.ch?'1':'')+'">'+(P.ch?cptS(big):cptM(big))+'</b>'
         +'<span class="cpt-s-sous">'+cptE(bigLab)+'</span>'
         +boutons
       +'</div>'
@@ -976,7 +997,7 @@ function cptCourseHTML(act,E,P,larg){
   var l=act.map(function(n){return E[n]}).sort(function(a,b){return a.pct-b.pct});
   // L'écart minimal entre deux pions d'un même couloir, en % de la piste mesurée.
   var etroit=window.innerWidth<=640, seuil=Math.max(3,(28/Math.max(160,larg||600))*100), maxL=etroit?5:4;
-  var titre=P.k==='challenge'?'La course vers l’objectif':'La course vers le prochain payout';
+  var titre=P.ch?'La course vers l’objectif':'La course vers le prochain payout';
   if(!l.length)return '<div class="cpt-s-d"><span class="cpt-s-lab">'+titre+'</span><div class="cpt-co vide"><span>Aucun compte en cours</span></div></div>';
   // Des couloirs : deux comptes trop proches ne se chevauchent pas.
   var lanes=[], pos=[];
@@ -988,14 +1009,14 @@ function cptCourseHTML(act,E,P,larg){
   var pions=l.map(function(e,i){
     var n=cptJs(e.n), tip=e.nom+' · '+Math.round(e.pct)+' %'+(e.cyc?(e.fait?' · payout prêt':''):(e.fait?' · objectif atteint':''));
     return '<button type="button" class="cpt-pion'+(e.boss?' boss':'')+(e.fait?' fait':'')+'" style="--p:'+e.pct.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE(tip)+'" onclick="openAccountPage(\''+n+'\')">'
-      +cptLogo(e.firme,'pion')+'</button>';
+      +cptLogo(e.firme,'pion',e.demo)+'</button>';
   }).join('');
   var nb=l.filter(function(e){return e.boss}).length, ok=l.filter(function(e){return e.fait}).length;
   return '<div class="cpt-s-d"><span class="cpt-s-lab">'+titre+'<em>'+(ok?ok+' arrivé'+(ok>1?'s':'')+' · ':'')+(nb?nb+' en mode boss':l.length+' en course')+'</em></span>'
     +'<div class="cpt-co" style="--nl:'+nl+'">'
       +'<i class="cpt-co-boss" aria-hidden="true"><em>Mode boss</em></i>'
       +'<i class="cpt-co-piste" aria-hidden="true"></i>'
-      +[0,25,50,75,100].map(function(t){return '<i class="cpt-co-g" style="--p:'+t+'" aria-hidden="true"><em>'+(t===100?(P.k==='challenge'?'Objectif':'Payout'):t+' %')+'</em></i>'}).join('')
+      +[0,25,50,75,100].map(function(t){return '<i class="cpt-co-g" style="--p:'+t+'" aria-hidden="true"><em>'+(t===100?(P.ch?'Objectif':'Payout'):t+' %')+'</em></i>'}).join('')
       +pions
     +'</div></div>';
 }
@@ -1034,7 +1055,7 @@ function cptLigneTabHTML(E,lk){
   // l'avancement : la piste d'Apple, la part faite en vert (un compte cramé : en gris)
   var p=E.st==='passed'?100:E.pct;
   return '<div class="cpt-tr cpt-l '+E.ton+' cpt-'+E.st+(lk?' lk':'')+'" role="row" tabindex="0" data-name="'+cptE(E.n)+'" onclick="openAccountPage(\''+n+'\')" onkeydown="if(event.key===\'Enter\'&&event.target===this)openAccountPage(\''+n+'\')">'
-    +'<span class="c-nom" role="cell">'+cptLogo(E.firme)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'—')+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
+    +'<span class="c-nom" role="cell">'+cptLogo(E.firme,'',E.demo)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Libre':'—'))+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
     +'<span class="c-etat" role="cell">'+cptBadge(etat[0],etat[1],'cpt-pill')+'</span>'
     +'<span class="c-solde r" role="cell">'+cptM(E.solde)+'</span>'
     +'<span class="c-pl r '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" role="cell">'+cptS(E.total)+'</span>'

@@ -71,8 +71,10 @@ function acc2Rendre(data){
 /* Un symbole façon SF Symbols (celui du coffre, vtSym), sinon le tracé d'autrefois. */
 function a2Sym(sf,n){return typeof vtSym==='function'?vtSym(sf,n):a2Ico(A2_ICO[n]?n:'cible')}
 /* ─── Les chiffres ─── */
-function a2Donnees(data){
-  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
+/* o.monde : les comptes lus — le réel par défaut (le coffre, le certificat), les comptes démo en vue « Démo ». L'argent
+   (payouts, dépenses) est toujours le réel : un compte démo n'en a pas. */
+function a2Donnees(data,o){
+  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj(), monde=(o&&o.monde)||'reel';
   var pays=(acc.payouts||[]).filter(function(p){return Number(p.amount)>0}).map(function(p){
     return {id:p.id,date:String(p.date||'').slice(0,10),v:Number(p.amount)||0,f:p.propfirm||'',c:p.account||''}
   }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
@@ -85,7 +87,7 @@ function a2Donnees(data){
   pays.forEach(function(p){var k=String(p.c||'').toLowerCase();if(k)nbPay[k]=(nbPay[k]||0)+1});
   var deps=(acc.expenses||[]).reduce(function(s,e){return s+(Number(e.price)||0)},0);
   var I=typeof cpIndexComptes==='function'?cpIndexComptes(data):{};
-  var comptes=Object.keys(A).map(function(n){
+  var comptes=Object.keys(A).filter(function(n){return typeof jdMondeOk!=='function'||jdMondeOk(A[n],monde)}).map(function(n){
     var a=A[n]||{}, ph=a.phase||'challenge', pd=a[ph]||{}, days=Array.isArray(pd.days)?pd.days:[];
     var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
     var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0;
@@ -105,7 +107,7 @@ function a2Donnees(data){
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
-    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
+    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,demo:typeof estDemo==='function'&&estDemo(a),
       etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
@@ -124,7 +126,7 @@ function a2Donnees(data){
     });
   });
   var seances=Object.keys(parJour).sort().map(function(k){return parJour[k]});
-  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,
+  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,monde:monde,
     HM:data.homeMilestones||{}};
 }
 

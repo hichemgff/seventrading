@@ -28899,6 +28899,42 @@ html.v2 .tvx-guide-f { margin-top: 8px; font-size: 11.5px; line-height: 1.45; co
 @media (max-width: 860px) {
   #tvx-banc { left: 16px; right: 16px; bottom: 16px; max-width: none; }
 }
+
+/* ═══ Les comptes démo (outils/demo/) ═══
+   Le sélecteur « Réel · Démo » d'une page : le sélecteur segmenté d'Apple (piste grise, pouce #5C5C61), comme celui des
+   modes de la comptabilité ; la pastille « Démo » : une capsule grise d'Apple. */
+.jd-monde{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24);flex:0 0 auto;max-width:100%;vertical-align:middle}
+.jd-monde>button{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;min-width:64px;padding:0 15px;border-radius:999px;border:0;
+  background:transparent;color:rgba(255,255,255,.88);font:500 14px/1 inherit;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .25s,color .2s}
+.jd-monde>button:hover:not(.on){background:rgba(255,255,255,.06)}
+.jd-monde>button.on{color:#fff;font-weight:600;background:#5C5C61}
+html.v2 .jd-monde>button.on{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+.jd-monde>button:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+@media (pointer:coarse){.jd-monde>button{height:40px}}
+@media (prefers-reduced-motion:reduce){.jd-monde>button{transition:none}}
+html.v2-calme .jd-monde>button{transition:none}
+
+.dmo-pil{flex:0 0 auto}
+html.v2 .ap-badge.dmo-pil{color:rgba(235,235,245,.86)}
+
+/* La carte d'un compte démo validé : « Passer en réel » est l'action utile. */
+.cpt-act.reel .cpt-ic{color:inherit}
+
+/* ═══ Les comptes démo — dm-reel ═══ */
+
+/* ═══ Les comptes démo — dm-social ═══ */
+
+/* ═══ Les comptes démo — dm-stats ═══ */
+
+/* ═══ Les comptes démo — dm-kal ═══ */
+
+/* ═══ Les comptes démo — dm-obj ═══ */
+
+/* ═══ Les comptes démo — dm-accueil ═══ */
+
+/* ═══ Les comptes démo — dm-ops ═══ */
+
+/* ═══ Les comptes démo — dm-ob ═══ */
 /* ═══ Le responsive, partout (outils/responsive/responsive.css) ═══
    Les retouches qui ne tiennent à aucun module en particulier, vérifiées par
    outils/tests/responsive.mjs à 360, 390, 768, 1024 et 1280 px. Injecté par
@@ -33188,6 +33224,9 @@ html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-sh
   <div class="nav-item" data-view="dashboard" data-phase="live" onclick="openPhase('live')">
     <span class="nav-item-icon">◆</span> Live
   </div>
+  <div class="nav-item" data-view="dashboard" data-phase="demo" onclick="openPhase('demo')">
+    <span class="nav-item-icon">◆</span> Démo
+  </div>
   <div class="nav-sep"></div>
   <div class="nav-group">▾ Ma journée</div>
   <div class="nav-item" data-view="equation" onclick="closeSidebar();ouvrirRituel()">
@@ -33310,6 +33349,7 @@ html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-sh
       <button class="phase-btn" id="btn-c">Challenges</button>
       <button class="phase-btn active" id="btn-f">Financés</button>
       <button class="phase-btn" id="btn-l">Live</button>
+      <button class="phase-btn" id="btn-d">Démo</button>
     </div>
   </div>
 
@@ -33688,6 +33728,7 @@ html.v2 :is(.cpx-fr-n>em,.cpx-cmp>i,#ap#ap#ap#ap){color:#F2F2F4!important;box-sh
           <button type="button" class="acc-seg-b" data-t="challenge" onclick="wizType('challenge')">Challenge</button>
           <button type="button" class="acc-seg-b" data-t="funded" onclick="wizType('funded')">Funded</button>
           <button type="button" class="acc-seg-b" data-t="live" onclick="wizType('live')">Live</button>
+          <button type="button" class="acc-seg-b" data-t="demo" onclick="wizType('demo')">Démo</button>
         </div>
         <div class="wiz-hint" id="wiz-type-hint"></div>
         <div class="wiz-cf" id="wiz-cf"></div>
@@ -33925,11 +33966,25 @@ var ESSAI_DD=(function(){
   return /\.vercel\.app$/.test(h)&&prod.indexOf(h)<0;
 })();
 function estLive(a){return !!(a&&a.live)}
-function phaseVue(){return currentPhase==='funded'&&vueLive?'live':currentPhase}
+/* Démo : un compte d'entraînement (le simulateur de sa plateforme, ou les règles d'une prop firm « pour de faux »),
+   marqué demo et montré dans sa propre section. Ses données restent celles de la phase challenge. Il ne compte jamais
+   dans le réel (comptabilité, coffre, Communauté, Empire…) ; les analyses ne le lisent qu'en vue « Démo » (outils/demo/). */
+var vueDemo=false;
+function estDemo(a){return !!(a&&a.demo)}
+/* La section d'un compte : 'demo', 'live', 'funded' ou 'challenge'. */
+function jdSectionDe(a){return estDemo(a)?'demo':(a&&a.phase==='funded')?(estLive(a)?'live':'funded'):'challenge'}
+function phaseVue(){return vueDemo?'demo':currentPhase==='funded'&&vueLive?'live':currentPhase}
 function dansVue(a){
-  if(!a||(a.phase||'challenge')!==currentPhase)return false;
+  if(!a)return false;
+  if(vueDemo)return estDemo(a);
+  if(estDemo(a)||(a.phase||'challenge')!==currentPhase)return false;
   return currentPhase!=='funded'||estLive(a)===vueLive;
 }
+/* Le drawdown d'un challenge se montre à l'essai, et toujours sur un compte démo : s'entraîner, c'est aussi le tenir. */
+function ddVisible(a){return ESSAI_DD||estDemo(a)}
+/* Le monde d'un compte : m = 'demo' → les comptes démo seuls ; 'tout' → tous ; sinon (rien, 'reel') → les comptes réels.
+   Tout ce qui additionne des comptes ne lit que le réel par défaut ; une analyse passe 'demo' en vue « Démo ». */
+function jdMondeOk(a,m){return m==='tout'?true:m==='demo'?estDemo(a):!estDemo(a)}
 function argentDD(v){return (v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')}
 /* Les payouts retirés, séance par séance : ils sortent de la balance. */
 function payoutsTotal(pd){
@@ -34345,7 +34400,7 @@ function ddNiveau(E){
 /* Une ligne pour la carte : elle remplace la ligne des pourcentages, la
    carte garde sa taille. */
 function ddLigneCarte(acc){
-  if(!ESSAI_DD)return '';
+  if(!ddVisible(acc))return '';
   const E=ddEtat(acc,'challenge');
   if(!E)return '';
   return '<div class="acc-target-meta acc-dd '+ddNiveau(E)+'">'
@@ -34924,7 +34979,7 @@ function seanceChampsHTML(i,d){
   const acc=currentAccount&&getUserData().accounts[currentAccount];
   if(!acc)return '';
   var h='';
-  if(ESSAI_DD&&currentPhase==='challenge'&&ddType(acc)==='trailing'&&ddBase(acc)>0){
+  if(ddVisible(acc)&&currentPhase==='challenge'&&ddType(acc)==='trailing'&&ddBase(acc)>0){
     h+='<div class="day-field"><div class="day-field-label">Drawdown restant après la séance ($)</div>'
       +'<input type="number" step="0.01" value="'+(typeof d.ddReste==='number'?d.ddReste:'')+'" placeholder="Affiché par ta plateforme" '
       +'onchange="updateDay('+i+',\'ddReste\',this.value)"/></div>';
@@ -34959,6 +35014,7 @@ function lireMontant(v){return Math.max(0,parseFloat(String(v||'').replace(/\s/g
 function markChallengePassed(nom){
   const a=getUserData().accounts[nom];
   if(!a||a.state==='passed')return;
+  if(estDemo(a)){validerDemo(nom);return}
   const act=activationDe(a);
   if(!ESSAI_DD){
     cpfDialogue({titre:'Marquer '+nomDe(nom)+' comme passé ?',texte:'Le compte financé correspondant sera créé automatiquement.',
@@ -34977,6 +35033,19 @@ function markChallengePassed(nom){
   }catch(_){}
   valRendre();
   document.getElementById('val-overlay').classList.add('active');
+}
+/* Un compte démo validé : il passe en « validé », sans compte financé ni frais d'activation (rien de réel). « Passer en
+   réel » (outils/demo/) ouvre ensuite le vrai challenge aux mêmes règles. */
+async function validerDemo(nom){
+  if(!await jdConfirmer({titre:'Valider '+nomDe(nom)+' ?',
+    texte:'Le compte démo passe en « validé ». Aucun compte financé n’est créé : quand tu seras prêt, « Passer en réel » ouvre le vrai challenge aux mêmes règles.',
+    ok:'Valider en démo'}))return;
+  const d=getUserData(), a=d&&d.accounts[nom];
+  if(!a||a.state==='passed')return;
+  a.state='passed';
+  a.passedAt=stampTradingDay();
+  saveUserData(d);
+  applyPhase(phaseVue());
 }
 function valRendre(){
   if(!valEtat)return;
@@ -35032,10 +35101,10 @@ function valConfirmer(){
 
 /* Le nom d'un compte. L'identifiant interne (ACC-88-F) ne s'affiche jamais :
    un compte sans nom prend celui de sa prop firm et de sa taille. */
-function nomBase(a){
+function nomBase(a,sansDemo){
   const f=a&&a.propFirm&&a.propFirm!=='—'?String(a.propFirm).trim():'';
   const t=a&&Number(a.size)?Math.round(Number(a.size)/1000)+'K':'';
-  return [f||'Compte',t].filter(Boolean).join(' ');
+  return [f||'Compte',t].filter(Boolean).join(' ')+(!sansDemo&&estDemo(a)?' · démo':'');
 }
 function nomCompte(a){return String((a&&a.displayName)||'').trim()||nomBase(a)}
 function nomDe(id){const d=getUserData();return nomCompte(d&&d.accounts&&d.accounts[id])}
@@ -35046,14 +35115,15 @@ function assurerNoms(data){
   Object.keys(accs).forEach(function(id){
     const a=accs[id];
     if(!a||String(a.displayName||'').trim())return;
-    const ph=a.phase||'challenge', base=nomBase(a);
+    // Un compte démo garde « · démo » au bout du nom, numéro compris (« Apex 50K #2 · démo »).
+    const ph=a.phase||'challenge', base=nomBase(a,true), dm=estDemo(a)?' · démo':'';
     const pris={};
     Object.keys(accs).forEach(function(o){
       const b=accs[o];
       if(o!==id&&b&&(b.phase||'challenge')===ph)pris[String(b.displayName||'').trim()]=1;
     });
-    var nom=base, k=2;
-    while(pris[nom])nom=base+' #'+(k++);
+    var nom=base+dm, k=2;
+    while(pris[nom])nom=base+' #'+(k++)+dm;
     a.displayName=nom;
   });
 }
@@ -35522,7 +35592,7 @@ function jdSyncVue(){
       const acc=getUserData().accounts[currentAccount];
       if(!acc||(acc.phase||'challenge')!==currentPhase)closeAccountPage();
       else openAccountPage(currentAccount);
-    }else if(currentView==='dashboard')applyPhase(currentPhase);
+    }else if(currentView==='dashboard')applyPhase(phaseVue());
     else switchView(currentView);
   }catch(e){console.warn('synchronisation, rendu :',e)}
   try{profilMajHud()}catch(_){}
@@ -35715,10 +35785,14 @@ function applyPhase(phase){
   // « Live » n'est pas une phase de données : ce sont des comptes funded
   // marqués live, montrés dans leur propre section.
   vueLive=phase==='live';
+  // « Démo » non plus : des challenges marqués demo, dans leur propre section.
+  vueDemo=phase==='demo';
   if(phase==='live')phase='funded';
+  if(phase==='demo')phase='challenge';
   currentPhase=phase;
   document.querySelectorAll('.phase-btn').forEach(x=>x.classList.remove('active'));
-  document.getElementById(phase==='challenge'?'btn-c':(vueLive?'btn-l':'btn-f')).classList.add('active');
+  const pb=document.getElementById(vueDemo?'btn-d':phase==='challenge'?'btn-c':(vueLive?'btn-l':'btn-f'));
+  if(pb)pb.classList.add('active');
   document.querySelectorAll('.nav-item[data-phase]').forEach(function(n){
     if(typeof currentView!=='undefined'&&currentView==='dashboard')n.classList.toggle('active',n.dataset.phase===phaseVue());
   });
@@ -35783,6 +35857,14 @@ function applyPhase(phase){
     b.removeAttribute('title');
     if(il)b.removeAttribute('data-tip');else b.setAttribute('data-tip',x[2]);
   });
+  const bd=document.getElementById('btn-d');
+  if(bd){
+    const il=Object.values(data.accounts||{}).some(estDemo);
+    bd.style.opacity=il?'':'0.35';
+    bd.style.cursor=il?'':'not-allowed';
+    bd.removeAttribute('title');
+    if(il)bd.removeAttribute('data-tip');else bd.setAttribute('data-tip','Pas encore de compte démo : crée-le avec « + Ajouter compte » pour t’entraîner sans argent réel');
+  }
   renderRules();
 }
 
@@ -36513,7 +36595,7 @@ let pickedSize=0;
 function addAccount(){
   wizStep=0;
   if(typeof cpfCharger==='function')cpfCharger().then(function(){if(wizStep===0)renderWiz()}).catch(function(){});
-  wizState={type:currentPhase==='funded'?(vueLive?'live':'funded'):'challenge',ddType:'eod',cf:{},cpfRef:null,buffer:0,prix:null,achat:false,regles:[],size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
+  wizState={type:vueDemo?'demo':currentPhase==='funded'?(vueLive?'live':'funded'):'challenge',ddType:'eod',cf:{},cpfRef:null,buffer:0,prix:null,achat:false,regles:[],size:0,firm:'',name:'',noms:[],n:1,src:'',lien:'',lienNom:'',cTarget:CIBLE_CHALLENGE_DEFAUT,fTarget:0,dTarget:0,days:5,clip:3,dd:0,dll:0};
   document.getElementById('size-picker-choices').innerHTML=ONB_TAILLES.map(function(t){
     return '<div class="onb-choice" data-val="'+t+'"><div class="onb-choice-val">'
       +tailleLabel(t)+'</div></div>';
@@ -36540,7 +36622,7 @@ function wizNombre(delta){
    groupe y entre d'office — on peut toujours choisir de ne pas lier. */
 function wizLienHTML(){
   const data=getUserData(), n=wizState.n||1, ph=wizFunded()?'funded':'challenge';
-  const groupes=lkListe(data).filter(function(l){return lkPhase(l,data)===ph&&(ph!=='funded'||estLive(data.accounts[l.comptes[0]])===(wizState.type==='live'))});
+  const groupes=lkListe(data).filter(function(l){return lkPhase(l,data)===ph&&estDemo(data.accounts[l.comptes[0]])===(wizState.type==='demo')&&(ph!=='funded'||estLive(data.accounts[l.comptes[0]])===(wizState.type==='live'))});
   if(wizState.lien==='nouveau'&&n<2)wizState.lien='';
   if(wizState.lien&&wizState.lien!=='nouveau'&&!groupes.some(function(l){return l.id===wizState.lien}))wizState.lien='';
   if(n<2&&!groupes.length)return '';
@@ -36567,7 +36649,7 @@ function wizLienHTML(){
    prix d'achat se remplissent tout seuls. « Autre prop firm » garde la
    saisie à la main. */
 function wcfDispo(){return typeof cpfFirmes==='function'&&typeof cpfFirme==='function'}
-function wcfType(){return wizState.type==='challenge'?'eval':'fin'}
+function wcfType(){return wizState.type==='challenge'||wizState.type==='demo'?'eval':'fin'}
 function wcfFirme(){return wcfDispo()&&wizState.cf&&wizState.cf.f&&wizState.cf.f!=='_autre'?cpfFirme(wizState.cf.f):null}
 function wcfFormules(f){return f?((wcfType()==='eval'?f.evals:f.finances)||[]).filter(function(p){return (p.tailles||[]).length}):[]}
 function wcfFormule(){const f=wcfFirme();return f?(wcfFormules(f).find(function(p){return p.id===wizState.cf.p})||null):null}
@@ -36680,7 +36762,8 @@ function wcfChoisir(k,v){
     wizState.bufRegle=wcfType()==='fin'?(R.buffer||0):0;
     wizState.buffer=wizState.type==='live'?0:wizState.bufRegle;
     wizState.prix=R.prix;
-    wizState.achat=R.prix!=null&&R.prix>0;
+    // Un compte démo ne s'achète pas : rien ne part dans la comptabilité.
+    wizState.achat=wizState.type!=='demo'&&R.prix!=null&&R.prix>0;
     wizState.regles=R.regles;
     wizState.cpfRef={f:f.id,p:p.id,t:R.size,type:wcfType(),formule:p.nom};
     document.querySelectorAll('#size-picker-choices .onb-choice').forEach(function(c){c.classList.toggle('selected',Number(c.dataset.val)===R.size)});
@@ -36710,7 +36793,7 @@ function dupliquerCompte(name){
   const d=getUserData(), a=d&&d.accounts[name]; if(!a)return;
   addAccount();
   const ph=a.phase||'challenge', size=Number(a.size)||TAILLE_DEFAUT;
-  wizState.type=ph==='funded'?'funded':'challenge';
+  wizState.type=estDemo(a)?'demo':ph==='funded'?'funded':'challenge';
   wizApplySize(size);
   wizState.src=name;
   wizState.firm=a.propFirm&&a.propFirm!=='—'?a.propFirm:'';
@@ -36745,16 +36828,17 @@ function wizDdType(t){
 function wizType(t){
   wizReadStep();
   const avant=wcfType();
-  wizState.type=t==='funded'||t==='live'?t:'challenge';
+  wizState.type=t==='funded'||t==='live'||t==='demo'?t:'challenge';
+  if(wizState.type==='demo')wizState.achat=false;
   if(wcfType()!==avant&&wizState.cf){wizState.cf.p='';wizState.cf.t=0;wizState.cpfRef=null}
   renderWiz();
 }
 
 function renderWiz(){
   document.querySelectorAll('.wiz-step').forEach(s=>s.classList.toggle('active',parseInt(s.dataset.step,10)===wizStep));
-  const titre=wizStep===2?(wizFunded()?'Objectif de payout':'Objectif total challenge'):WIZ_TITLES[wizStep];
+  const titre=wizStep===2?(wizFunded()?'Objectif de payout':wizState.type==='demo'?'Objectif':'Objectif total challenge'):WIZ_TITLES[wizStep];
   const nb=wizState.n||1;
-  document.getElementById('wiz-titre').textContent=wizState.src?'Dupliquer '+wizState.src:'Nouveau compte';
+  document.getElementById('wiz-titre').textContent=wizState.reel?'Passer en réel':wizState.src?'Dupliquer '+nomDe(wizState.src):wizState.type==='demo'?'Nouveau compte démo':'Nouveau compte';
   document.getElementById('wiz-n-val').textContent=nb;
   document.getElementById('wiz-n-u').textContent=nb>1?'comptes':'compte';
   document.getElementById('wiz-name-l').textContent=nb>1?'Noms des comptes':'Nom du compte';
@@ -36777,21 +36861,24 @@ function renderWiz(){
   const rh=document.getElementById('wiz-regles-h');
   if(rh)rh.textContent=wizState.cpfRef?'Valeurs reprises du comparateur ('+wizState.cpfRef.formule+') — ajuste-les si besoin.':'Valeurs suggérées d\'après la taille du compte — ajuste-les selon ta prop firm.';
   const ha=document.getElementById('wiz-achat');
-  if(ha)ha.innerHTML=(wizState.cpfRef&&wizState.prix>0&&typeof cpfInter==='function')
+  if(ha)ha.innerHTML=(wizState.cpfRef&&wizState.prix>0&&wizState.type!=='demo'&&typeof cpfInter==='function')
     ?'<div class="cpf-zone wcf-achat">'+cpfInter(!!wizState.achat,'wcfAchat()','Ajouter l\'achat ('+(typeof cpfUSD==='function'?cpfUSD(wizState.prix):'$'+wizState.prix)
       +(nb>1?' × '+nb:'')+') à la comptabilité')+'</div>':'';
   const hl=document.getElementById('wiz-lk');
   if(hl&&!(document.activeElement&&document.activeElement.id==='wiz-lien-nom'&&hl.contains(document.activeElement)))hl.innerHTML=wizLienHTML();
   document.getElementById('wiz-sub').textContent=(wizStep+1)+' / '+WIZ_TITLES.length+' — '+titre;
   document.querySelectorAll('#wiz-type .acc-seg-b').forEach(b=>b.classList.toggle('on',b.dataset.t===wizState.type));
-  document.getElementById('wiz-type-hint').textContent=wizState.type==='live'
+  document.getElementById('wiz-type-hint').textContent=wizState.type==='demo'
+    ?'Un compte pour t’entraîner : aux règles d’une prop firm (choisis-la ci-dessous), ou libre (« Autre prop firm » : ton simulateur, ton solde de départ). Il se range dans « Démo », hors de ta comptabilité et de la Communauté.'
+    :wizState.type==='live'
     ?'Un compte live : il démarre en phase financée et se range dans « Live ».'
     :wizFunded()
     ?'Un compte déjà financé : il démarre directement en phase funded.'
     :'Une évaluation à passer ; validée, elle crée son compte funded.';
-  document.getElementById('wiz-ctarget-l').textContent=wizFunded()?'Objectif de payout':'Objectif total challenge';
+  document.getElementById('wiz-ctarget-l').textContent=wizFunded()?'Objectif de payout':wizState.type==='demo'?'Objectif (facultatif)':'Objectif total challenge';
   document.getElementById('wiz-ctarget-h').textContent=wizFunded()
     ?'Profit à atteindre sur l\'ensemble du compte avant de demander le payout.'
+    :wizState.type==='demo'?'Le montant à atteindre si tu t’entraînes à passer un challenge ; 0 pour un compte libre, sans objectif.'
     :'Montant à atteindre pour valider l\'évaluation.';
   document.getElementById('wiz-fill').style.width=Math.round((wizStep+1)/WIZ_TITLES.length*100)+'%';
   document.getElementById('wiz-back').style.visibility=wizStep===0?'hidden':'visible';
@@ -36803,8 +36890,9 @@ function renderWiz(){
   set('wiz-clip',wizState.clip);
   set('wiz-dd',wizState.dd);
   const ddt=document.getElementById('wiz-ddt');
-  if(ddt)ddt.style.display=ESSAI_DD?'':'none';
-  if(ddt&&ESSAI_DD){
+  const ddv=ESSAI_DD||wizState.type==='demo';
+  if(ddt)ddt.style.display=ddv?'':'none';
+  if(ddt&&ddv){
     const o=function(v,t,s){const on=(wizState.ddType||'eod')===v;
       return '<button type="button" role="radio" aria-checked="'+on+'" class="lk-wiz-o'+(on?' on':'')+'" onclick="wizDdType(\''+v+'\')">'
         +'<i aria-hidden="true"></i><span>'+t+'<em>'+s+'</em></span></button>'};
@@ -36861,7 +36949,7 @@ function wizNext(){
   wizReadStep();
   const dire=function(t){if(typeof cpfDialogue==='function')cpfDialogue({titre:t,ok:'Compris',seul:true});return};
   if(wizStep===0&&!wizState.size){return dire(wcfFirme()?'Choisis la formule et la taille du compte':'Sélectionne une taille de compte')}
-  if(wizStep===2&&!wizFunded()&&wizState.cTarget<=0){return dire("Renseigne l'objectif total du challenge")}
+  if(wizStep===2&&!wizFunded()&&wizState.type!=='demo'&&wizState.cTarget<=0){return dire("Renseigne l'objectif total du challenge")}
   if(wizStep===2&&wizFunded()&&wizState.fTarget<=0){return dire("Renseigne l'objectif de payout")}
   if(wizStep<WIZ_TITLES.length-1){wizStep++;renderWiz();return}
   createAccountFromWizard();
@@ -36928,6 +37016,7 @@ function createAccountFromWizard(){
     }
     // Firestore refuse un champ undefined : « live » n'existe que s'il est vrai.
     if(wizState.type==='live')acc.live=true;
+    if(wizState.type==='demo')acc.demo=true;
     // Créé depuis le comparateur : la formule, son buffer et ses règles.
     if(wizState.cpfRef){
       acc.cpf=Object.assign({},wizState.cpfRef);
@@ -36947,12 +37036,12 @@ function createAccountFromWizard(){
       nom:(wizState.lienNom||'').slice(0,40)||lkNomAuto(crees,data),comptes:crees});
   }else if(wizState.lien&&wizState.lien!=='nouveau'){
     const lg=lkParId(wizState.lien,data);
-    if(lg&&lkPhase(lg,data)===phase)lg.comptes=lg.comptes.concat(crees);
+    if(lg&&lkPhase(lg,data)===phase&&estDemo(data.accounts[lg.comptes[0]])===(wizState.type==='demo'))lg.comptes=lg.comptes.concat(crees);
   }
   wizState.lien='';wizState.lienNom='';
   assurerNoms(data);
   // L'achat du compte rejoint la comptabilité, au prix du comparateur.
-  if(wizState.cpfRef&&wizState.achat&&wizState.prix>0){
+  if(wizState.cpfRef&&wizState.achat&&wizState.prix>0&&wizState.type!=='demo'){
     if(!data.accounting)data.accounting={expenses:[],payouts:[],months:[]};
     if(!Array.isArray(data.accounting.expenses))data.accounting.expenses=[];
     crees.forEach(function(id){
@@ -36964,8 +37053,8 @@ function createAccountFromWizard(){
   saveUserData(data);
   closeSizePicker();
   wizState.src='';
-  // Le compte cree s'affiche dans sa phase (et dans « Live » s'il l'est).
-  applyPhase(wizState.type==='live'?'live':phase);
+  // Le compte cree s'affiche dans sa phase (et dans « Live » ou « Démo » s'il l'est).
+  applyPhase(wizState.type==='live'||wizState.type==='demo'?wizState.type:phase);
   if(currentView==='account')switchView('dashboard');
 }
 async function removeAccount(name){
@@ -36973,7 +37062,7 @@ async function removeAccount(name){
   const data=getUserData();
   delete data.accounts[name];
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
 }
 
 /* La validation, une fois les choix faits dans sa fenêtre (valConfirmer) :
@@ -37061,7 +37150,7 @@ function validerChallenge(o){
   // Mark user as having funded accounts now (in case they didn't during onboarding)
   data.hasFunded=true;
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
   // Small celebration notification
   setTimeout(function(){
     wowDebloquer('passe-'+challengeName,'Challenge passé',nomDe(challengeName)+' — le compte '+(o.live?'live':'financé')+' t’attend');
@@ -37096,7 +37185,7 @@ async function undoChallengePassed(challengeName){
   // Revert the challenge to active
   acc.state='active';
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
 }
 
 async function deletePassedChallenge(challengeName){
@@ -37122,7 +37211,7 @@ async function deletePassedChallenge(challengeName){
   }
   delete data.accounts[challengeName];
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
 }
 
 async function markAccountBlown(name){
@@ -37139,7 +37228,7 @@ async function markAccountBlown(name){
   acc.blownAt=stampTradingDay();
   if(pourquoi)acc.blownReason=String(pourquoi).slice(0,500);
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
 }
 
 async function restoreAccount(name){
@@ -37152,7 +37241,7 @@ async function restoreAccount(name){
   // reprendrait celle-ci.
   delete data.accounts[name].blownReason;
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
 }
 
 async function deleteAccountPermanently(name){
@@ -37161,7 +37250,7 @@ async function deleteAccountPermanently(name){
   const data=getUserData();
   delete data.accounts[name];
   saveUserData(data);
-  applyPhase(currentPhase);
+  applyPhase(phaseVue());
 }
 
 function renderRules(){
@@ -37219,7 +37308,7 @@ function openModal(accName){
   currentAccount=accName;
   const acc=getUserData().accounts[accName];
   const data=acc[currentPhase];
-  document.getElementById('modal-title').textContent=nomCompte(acc)+' — '+(currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
+  document.getElementById('modal-title').textContent=nomCompte(acc)+' — '+(estDemo(acc)?'Démo':currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
   // Pre-fill prop firm field for this account
   tvFirmeMenu('modal-propfirm',acc.propFirm);
   const displayNameInput=document.getElementById('modal-displayname');
@@ -37750,7 +37839,7 @@ function updateModalSummary(){
   document.getElementById('modal-total').textContent=usd(total);
   document.getElementById('modal-progress-text').textContent=usd(total)+' / $'+totalTarget.toLocaleString('en-US')+' ('+pct.toFixed(1)+'%)';
   updateModalRemaining(data, total, totalTarget);
-  try{setHTML('acc-dd',currentPhase==='challenge'?(ESSAI_DD?ddPanneauHTML(currentAccount):''):retraitsPanneauHTML(currentAccount))}catch(e){console.error('drawdown:',e)}
+  try{setHTML('acc-dd',currentPhase==='challenge'?(ddVisible(getUserData().accounts[currentAccount])?ddPanneauHTML(currentAccount):''):retraitsPanneauHTML(currentAccount))}catch(e){console.error('drawdown:',e)}
   ficheHero(data, total, totalTarget, pct);
   try{setHTML('acc-jauge',jaugeHTML(currentAccount,currentPhase,totalTarget,total));jaugeAnimer()}catch(e){console.error('jauge:',e)}
 }
@@ -38377,6 +38466,7 @@ document.getElementById('settings-overlay').addEventListener('click',e=>{
 document.getElementById('btn-c').addEventListener('click',()=>applyPhase('challenge'));
 document.getElementById('btn-f').addEventListener('click',()=>applyPhase('funded'));
 document.getElementById('btn-l').addEventListener('click',()=>applyPhase('live'));
+document.getElementById('btn-d').addEventListener('click',()=>applyPhase('demo'));
 </script>
 <script>
 
@@ -51860,8 +51950,9 @@ function openAccountPage(name){
   const acc=getUserData().accounts[name]||{};
   // Le retour ramène à la bonne section : Financés ou Live.
   if(currentPhase==='funded')vueLive=estLive(acc);
+  vueDemo=estDemo(acc);
   document.getElementById('acc-page-title').textContent=
-    nomCompte(acc)+' — '+(currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
+    nomCompte(acc)+' — '+(estDemo(acc)?'Démo':currentPhase==='challenge'?'Challenge':(estLive(acc)?'Live':'Financé'));
   // Le sous-titre etait fige sur un exemple ; il suit maintenant le compte ouvert.
   const sub=document.getElementById('modal-sub');
   if(sub)sub.textContent='Tracking séance par séance · '+(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'Prop firm à renseigner')
@@ -52190,8 +52281,9 @@ function lkEditer(id){
   const l=id?lkParId(id,data):null;
   lkEdit={id:l?l.id:null,phase:l?lkPhase(l,data):currentPhase};
   lkEdit.live=lkEdit.phase==='funded'&&(l?estLive(data.accounts[l.comptes[0]]):vueLive);
+  lkEdit.demo=l?estDemo(data.accounts[l.comptes[0]]):vueDemo;
   setTxt('lk-ed-titre',l?'Modifier le groupe':'Lier des comptes');
-  setTxt('lk-ed-sous',(lkEdit.phase==='challenge'?'Challenges':(lkEdit.live?'Comptes live':'Comptes financés'))
+  setTxt('lk-ed-sous',(lkEdit.demo?'Comptes démo':lkEdit.phase==='challenge'?'Challenges':(lkEdit.live?'Comptes live':'Comptes financés'))
     +' tradés ensemble : un seul CSV, une seule note, un seul graphique');
   const nom=document.getElementById('lk-ed-nom');
   if(nom)nom.value=l?(l.nom||''):'';
@@ -52199,7 +52291,7 @@ function lkEditer(id){
   if(del)del.style.display=l?'':'none';
   const ordre={active:0,passed:1,blown:2};
   const noms=Object.keys(data.accounts||{}).filter(function(n){
-      return lkPhaseDe(n,data)===lkEdit.phase&&(lkEdit.phase!=='funded'||estLive(data.accounts[n])===lkEdit.live)})
+      return lkPhaseDe(n,data)===lkEdit.phase&&estDemo(data.accounts[n])===!!lkEdit.demo&&(lkEdit.phase!=='funded'||estLive(data.accounts[n])===lkEdit.live)})
     .sort(function(x,y){
       const a=data.accounts[x], b=data.accounts[y];
       const d=(ordre[a.state||'active']||0)-(ordre[b.state||'active']||0);
@@ -54223,6 +54315,8 @@ function macroDe(iso){
 
 function statsCalc(per){
   const filtre=!!(per&&per.de);
+  // Le monde lu : le réel par défaut (l'Empire, le monde) ; une vue « Démo » passe per.monde = 'demo'.
+  const monde=(per&&per.monde)||'reel';
   // Les séances swing (les positions clôturées d'un compte, posées par outils/swing/sw-comptes.js) ne sont pas des séances
   // de scalping : en mode Scalping, les statistiques, l'Empire et le monde n'en tiennent pas compte (le solde, si).
   const sansSwing=!(typeof jdMode==='function'&&jdMode()==='swing');
@@ -54299,6 +54393,7 @@ function statsCalc(per){
 
   Object.keys(accs).forEach(function(nom){
     const a=accs[nom];
+    if(!jdMondeOk(a,monde))return;
     const firme=(a.propFirm&&a.propFirm!=='—')?firmGroupOf(a.propFirm):'';
     const cleF=firme||'—', cleT=Number(a.size)||0;
     if(!firmes[cleF])firmes[cleF]={nom:a.propFirm||'À renseigner',passes:0,crames:0,actifs:0};
@@ -55347,7 +55442,7 @@ function jumpWeek(iso){
      journees, les objectifs, et les gestes courants. */
   /* Les icônes au trait de la palette (24 × 24, couleur du texte). */
   const ICO={
-    eclair:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',lune:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+    eclair:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',demo:'<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/>',lune:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     accueil:'<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
     cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2"/>',
     carte:'<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M3 10h18M15.5 15h2.5"/>',
@@ -55377,7 +55472,7 @@ function jumpWeek(iso){
   const ICO_SF={accueil:'square_grid_2x2',cible:'scope',carte:'creditcard',live:'dot_radiowaves_left_right',bouclier:'checkmark_shield',calendrier:'calendar',
     mois:'calendar_today',drapeau:'flag',compta:'money_dollar_circle',coffre:'lock_shield',stats:'chart_bar',firme:'cart',comparer:'arrow_right_arrow_left',
     commu:'person_2',globe:'globe',ecran:'desktopcomputer',couronne:'building_columns',soleil:'function',plus:'plus_circle',profil:'person_crop_circle',
-    admin:'gear_alt',loupe:'search',livre:'book',visite:'map',eclair:'bolt',lune:'moon'};
+    admin:'gear_alt',loupe:'search',livre:'book',visite:'map',eclair:'bolt',lune:'moon',demo:'play_circle'};
   const ico=function(k){if(typeof jdSF==='function'&&ICO_SF[k]&&JD_SF[ICO_SF[k]])return jdSF(ICO_SF[k]);return '<svg viewBox="0 0 24 24" aria-hidden="true">'+(ICO[k]||ICO.accueil)+'</svg>'};
   const pal=D('div','jdk');
   pal.setAttribute('data-casse','non');
@@ -55400,7 +55495,7 @@ function jumpWeek(iso){
   function inventaire(){
     const out=[];
     const add=function(grp,ic,lab,det,go){out.push({grp:grp,ic:ic,lab:lab,det:det||'',go:go})};
-    [['Tableau de bord','accueil','home'],['Challenges','cible','_c'],['Comptes financés','carte','_f'],['Live','live','_l'],
+    [['Tableau de bord','accueil','home'],['Challenges','cible','_c'],['Comptes financés','carte','_f'],['Live','live','_l'],['Comptes démo','demo','_d'],
      ['Discipline','bouclier','risk'],['Calendrier','calendrier','calendar'],['Objectifs','drapeau','goals'],
      ['Statistiques','stats','stats'],['Empire','couronne','empire'],['Cycles','firme','sim'],['Comparateur','comparer','comparateur'],
      ['Communauté','commu','commu'],['Dictionnaire du trader','livre','dico'],['Mode Trading','ecran','_mt'],
@@ -55411,6 +55506,7 @@ function jumpWeek(iso){
         if(v[2]==='_c'){applyPhase('challenge');switchView('dashboard')}
         else if(v[2]==='_f'){applyPhase('funded');switchView('dashboard')}
         else if(v[2]==='_l'){applyPhase('live');switchView('dashboard')}
+        else if(v[2]==='_d'){applyPhase('demo');switchView('dashboard')}
         else if(v[2]==='_mt'){if(typeof mtOuvrir==='function')mtOuvrir()}
         else switchView(v[2]);
       });
@@ -63421,8 +63517,10 @@ function acc2Rendre(data){
 /* Un symbole façon SF Symbols (celui du coffre, vtSym), sinon le tracé d'autrefois. */
 function a2Sym(sf,n){return typeof vtSym==='function'?vtSym(sf,n):a2Ico(A2_ICO[n]?n:'cible')}
 /* ─── Les chiffres ─── */
-function a2Donnees(data){
-  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
+/* o.monde : les comptes lus — le réel par défaut (le coffre, le certificat), les comptes démo en vue « Démo ». L'argent
+   (payouts, dépenses) est toujours le réel : un compte démo n'en a pas. */
+function a2Donnees(data,o){
+  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj(), monde=(o&&o.monde)||'reel';
   var pays=(acc.payouts||[]).filter(function(p){return Number(p.amount)>0}).map(function(p){
     return {id:p.id,date:String(p.date||'').slice(0,10),v:Number(p.amount)||0,f:p.propfirm||'',c:p.account||''}
   }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
@@ -63435,7 +63533,7 @@ function a2Donnees(data){
   pays.forEach(function(p){var k=String(p.c||'').toLowerCase();if(k)nbPay[k]=(nbPay[k]||0)+1});
   var deps=(acc.expenses||[]).reduce(function(s,e){return s+(Number(e.price)||0)},0);
   var I=typeof cpIndexComptes==='function'?cpIndexComptes(data):{};
-  var comptes=Object.keys(A).map(function(n){
+  var comptes=Object.keys(A).filter(function(n){return typeof jdMondeOk!=='function'||jdMondeOk(A[n],monde)}).map(function(n){
     var a=A[n]||{}, ph=a.phase||'challenge', pd=a[ph]||{}, days=Array.isArray(pd.days)?pd.days:[];
     var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
     var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0;
@@ -63455,7 +63553,7 @@ function a2Donnees(data){
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
-    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
+    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,demo:typeof estDemo==='function'&&estDemo(a),
       etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
@@ -63474,7 +63572,7 @@ function a2Donnees(data){
     });
   });
   var seances=Object.keys(parJour).sort().map(function(k){return parJour[k]});
-  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,
+  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,monde:monde,
     HM:data.homeMilestones||{}};
 }
 
@@ -91145,7 +91243,9 @@ var CPT_IC={
   feu:'<path d="M8 2.2c.4 2.1 3.6 3.4 3.6 6.6a3.6 3.6 0 0 1-7.2 0c0-1.4.6-2.4 1.5-3.2.1 1.1.6 1.8 1.4 2.1C7 5.9 7.4 3.9 8 2.2z"/>',
   cible:'<circle cx="8" cy="8" r="5.6"/><circle cx="8" cy="8" r="2.8"/><circle cx="8" cy="8" r=".6"/>',
   sablier:'<path d="M4.4 2.4h7.2M4.4 13.6h7.2M5.2 2.4c0 3 5.6 3.4 5.6 5.6s-5.6 2.6-5.6 5.6M10.8 2.4c0 3-5.6 3.4-5.6 5.6s5.6 2.6 5.6 5.6"/>',
-  eclair:'<path d="M8.9 2.2L4 9h3.6l-.6 4.8L12 7H8.3z"/>'
+  eclair:'<path d="M8.9 2.2L4 9h3.6l-.6 4.8L12 7H8.3z"/>',
+  demo:'<circle cx="8" cy="8" r="5.6"/><path d="M6.9 5.7l3.6 2.3-3.6 2.3z"/>',
+  reel:'<circle cx="8" cy="8" r="5.6"/><path d="M6 10l4-4M6.5 6H10v3.5"/>'
 };
 function cptIco(k,cls){return '<svg class="cpt-ic'+(cls?' '+cls:'')+'" viewBox="0 0 16 16" aria-hidden="true">'+(CPT_IC[k]||'')+'</svg>'}
 var CPT_POINTS='<svg class="cpt-ic plein" viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.4" cy="8" r="1.35"/><circle cx="8" cy="8" r="1.35"/><circle cx="12.6" cy="8" r="1.35"/></svg>';
@@ -91153,8 +91253,10 @@ var CPT_GRIP='<svg class="cpt-ic plein" viewBox="0 0 16 16" aria-hidden="true"><
 
 /* Le logo d'une firme (celui du comparateur), sinon son sigle sur une tuile grise (une couleur d'identité ne
    va plus sur un cadre, et celle d'une firme peut être verte ou rouge). */
-function cptLogo(f,cls){
+function cptLogo(f,cls,demo){
   f=String(f||'').trim();
+  // Un compte démo libre (son simulateur, sans prop firm) : le symbole de la démo sur la tuile grise.
+  if(!f&&demo)return '<span class="cpt-lg sigle dmo-lg'+(cls?' '+cls:'')+'">'+cptIco('demo')+'</span>';
   var L=f&&typeof jdFirmeLogo==='function'?jdFirmeLogo(f):'';
   if(L)return '<span class="cpt-lg'+(cls?' '+cls:'')+'"><img src="'+cptE(L)+'" alt="" loading="lazy"></span>';
   var s=typeof jdFirmeSigle==='function'&&f?jdFirmeSigle(f):'?';
@@ -91213,7 +91315,8 @@ function cptEtat(name,data,ph){
   }
   // Le drawdown restant : sur les cartes, seulement à l'essai (comme avant).
   E.dd=null;
-  if(ESSAI_DD&&ph==='challenge'){try{var D=ddEtat(a,'challenge');if(D&&isFinite(D.room)&&D.base>0)E.dd=D}catch(_){}}
+  E.demo=typeof estDemo==='function'&&estDemo(a);
+  if((ESSAI_DD||E.demo)&&ph==='challenge'){try{var D=ddEtat(a,'challenge');if(D&&isFinite(D.room)&&D.base>0)E.dd=D}catch(_){}}
   // La dernière séance, le carnet.
   var der=null;jours.forEach(function(d){var k=String(d.date||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(!der||k>=String(der.date).slice(0,10)))der=d});
   E.der=der||(jours.length?jours[jours.length-1]:null);
@@ -91341,11 +91444,16 @@ function cptBossHTML(E){
 // L'état, sinon : une pastille (En cours, Prêt, Validé, Cramé, Objectif atteint, Payout disponible), sa précision en
 // gris, et à droite « Payé ×N » ou le montant à retirer. Ni point qui pulse ni icône : la pastille suffit.
 function cptBandeHTML(E){
-  if(E.boss)return cptBossHTML(E);
   var a=E.a, cls='', b='', d='', fin='', tip='';
+  // Un compte démo au drawdown dépassé : en réel, il serait tombé (le trader décide s'il le marque cramé).
+  if(E.demo&&E.st==='active'&&E.dd&&E.dd.room<=0){
+    return '<div class="cpt-bd e-ko" data-tip="'+cptE('Drawdown restant : '+cptM(E.dd.room)+' sur '+cptM(E.dd.base)+'. Marque-le cramé depuis le menu ⋯, ou continue de t’entraîner.')+'">'
+      +cptBadge('Drawdown dépassé','neg')+'<span class="cpt-bd-d">en réel, le compte serait tombé</span></div>';
+  }
+  if(E.boss)return cptBossHTML(E);
   if(E.st==='passed'){
     cls='e-ok';b=cptBadge('Validé','pos');
-    d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'');
+    d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'')+(E.demo?(a.passedAt?' · ':'')+'en démo':'');
   }else if(E.st==='blown'){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
@@ -91620,11 +91728,13 @@ function cptCourbeHTML(E,W,H,o){
 function cptActionHTML(E,fiche){
   var n=cptJs(E.n), C=E.cyc;
   if(E.st==='active'){
+    if(E.demo&&!(E.cible>0)&&!fiche&&typeof sjDepuisCarte==='function')return '<button type="button" class="cpt-act" aria-label="Saisir ma séance" onclick="event.stopPropagation();sjDepuisCarte(\''+n+'\')">'+cptIco('plus')+'<span>Saisir ma séance</span></button>';
     if(C)return '<button type="button" class="cpt-act payout-btn'+(E.fait?' vif':'')+'" aria-label="Payout sorti" onclick="event.stopPropagation();signalerPayout(\''+n+'\')" data-tip="Signaler un payout : son montant sort du solde">'
       +cptIco('usd')+'<span>Payout sorti</span></button>';
     return '<button type="button" class="cpt-act pass-btn'+(E.fait?' vif':'')+'" aria-label="Challenge passé" onclick="event.stopPropagation();markChallengePassed(\''+n+'\')">'+cptIco('ok')+'<span>Challenge passé</span></button>';
   }
   if(E.st==='passed'){
+    if(E.demo)return '<button type="button" class="cpt-act reel vif" aria-label="Passer en réel" onclick="event.stopPropagation();dmoPasserReel(\''+n+'\')" data-tip="Ouvre le vrai challenge, aux mêmes règles">'+cptIco('reel')+'<span>Passer en réel</span></button>';
     if(E.enfant)return '<button type="button" class="cpt-act voir" aria-label="Voir le financé" onclick="event.stopPropagation();cptVoirFinance(\''+n+'\')">'+cptIco('fleche')+'<span>Voir le financé</span></button>';
     if(fiche)return '';
     return '<button type="button" class="cpt-act voir" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptIco('fiche')+'<span>Ouvrir la fiche</span></button>';
@@ -91651,8 +91761,8 @@ function cptCarteHTML(name,data){
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false"'
       +(ro?'':' onclick="openAccountPage(\''+n+'\')"')+'>'
     +'<div class="cpt-haut">'+cptBandeHTML(E)+'</div>'
-    +'<div class="cpt-h">'+cptLogo(E.firme)
-      +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
+    +'<div class="cpt-h">'+cptLogo(E.firme,'',E.demo)
+      +'<div class="cpt-id">'+(ro?'<b class="cpt-nom">'+cptE(E.nom)+'</b>':'<button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button>')+'<em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-hr">'+cptMedailleHTML(E,name)
       +'<span class="cpt-tx"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+(Math.abs(pv)>=99999.5?' long':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b>'
@@ -91705,18 +91815,21 @@ function cptMenuItems(E,fiche){
     if(cptSwing()){mk('plus','Ouvrir une position','swcPosition');sep()}
     else if(!fiche&&typeof sjDepuisCarte==='function'){mk('plus','Saisir ma séance','sjDepuisCarte');sep()}
     if(E.cyc){mk('usd','Payout sorti','signalerPayout');mk('coffre','Payé avec le solde','payerAvecSolde')}
+    else if(E.demo){if(E.cible>0)mk('ok','Challenge passé','markChallengePassed')}
     else{mk('ok','Challenge passé','markChallengePassed');mk('usd',marque,'basculerPayout')}
     mk('x','Compte cramé','markAccountBlown','rouge');
-    sep();mk('copie','Dupliquer','dupliquerCompte');mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
+    sep();mk('copie','Dupliquer','dupliquerCompte');if(E.demo)mk('reel','Passer en réel','dmoPasserReel');mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('poub','Supprimer','removeAccount','danger');
   }else if(E.st==='passed'){
+    if(E.demo)mk('reel','Passer en réel','dmoPasserReel');
     if(E.enfant)mk('fleche','Voir le financé','cptVoirFinance');
-    mk('usd',marque,'basculerPayout');
+    if(!E.demo)mk('usd',marque,'basculerPayout');
     mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('retour','Annuler la validation','undoChallengePassed');mk('poub','Supprimer définitivement','deletePassedChallenge','danger');
   }else{
-    mk('retour','Restaurer','restoreAccount');mk('copie','Racheter le même compte','dupliquerCompte');
-    if(E.cyc)mk('usd','Payout sorti','signalerPayout');else mk('usd',marque,'basculerPayout');
+    mk('retour','Restaurer','restoreAccount');mk('copie',E.demo?'Recommencer en démo':'Racheter le même compte','dupliquerCompte');
+    if(E.demo)mk('reel','Passer en réel','dmoPasserReel');
+    else if(E.cyc)mk('usd','Payout sorti','signalerPayout');else mk('usd',marque,'basculerPayout');
     mk('courbe','Agrandir la courbe','openChartModal');mk('fiche','Ouvrir la fiche','openAccountPage');
     sep();mk('poub','Supprimer définitivement','deleteAccountPermanently','danger');
   }
@@ -91733,7 +91846,7 @@ function cptMenu(btn,name,fiche){
   var E=cptEtat(name,data,(data.accounts[name].phase)||currentPhase), it=cptMenuItems(E,fiche==='fiche');
   var m=document.createElement('div');
   m.className='cpt-menu';m.setAttribute('role','menu');m.setAttribute('aria-label','Actions de '+E.nom);m.dataset.casse='non';
-  m.innerHTML='<div class="cpt-menu-h">'+cptLogo(E.firme,'sm')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></span></div>'
+  m.innerHTML='<div class="cpt-menu-h">'+cptLogo(E.firme,'sm',E.demo)+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+'</em></span></div>'
     +it.map(function(x,i){return x==='-'?'<i class="cpt-menu-s" role="separator"></i>'
       :'<button type="button" role="menuitem" tabindex="-1" class="cpt-mi '+x.cls+'" data-i="'+i+'">'+cptIco(x.ic)+'<span>'+cptE(x.t)+'</span></button>'}).join('');
   document.body.appendChild(m);
@@ -91800,9 +91913,12 @@ function cptTrier(col){
 /* Les mots de la page, selon la vue. */
 function cptPage(){
   var k=phaseVue();
-  return k==='challenge'?{k:k,mot:'Challenges',un:'challenge',des:'challenges',titre:'Tes challenges'}
+  var P=k==='challenge'?{k:k,mot:'Challenges',un:'challenge',des:'challenges',titre:'Tes challenges'}
+    :k==='demo'?{k:k,mot:'Démo',un:'compte démo',des:'comptes démo',titre:'Tes comptes démo'}
     :k==='live'?{k:k,mot:'Live',un:'compte live',des:'comptes live',titre:'Tes comptes live'}
     :{k:k,mot:'Financés',un:'compte financé',des:'comptes financés',titre:'Tes comptes financés'};
+  P.ch=k==='challenge'||k==='demo';
+  return P;
 }
 
 /* Le rendu de la page : la même logique que l'original (filtre, groupes linkés, sections par
@@ -91933,16 +92049,18 @@ function cptVideHTML(nTous,fil,P){
   if(CPT.q&&nTous){t='Aucun compte ne correspond à « '+cptE(CPT.q)+' »';x='Cherche un nom, une prop firm ou une taille (« 50K »).';
     b='<button type="button" class="cpt-b2" onclick="cptEffacer()">Effacer la recherche</button>'}
   else if(nTous){
-    if(fil==='payout'){t='Aucun compte n’a encore sorti de payout';x=P.k==='challenge'?'Marque-le depuis le menu ⋯ de sa carte.':'Signale-le depuis sa carte, avec « Payout sorti ».'}
+    if(fil==='payout'){t='Aucun compte n’a encore sorti de payout';x=P.ch?'Marque-le depuis le menu ⋯ de sa carte.':'Signale-le depuis sa carte, avec « Payout sorti ».'}
     else{t='Aucun compte dans ce filtre';x='Choisis « Tous » pour revoir l’ensemble de tes '+P.des+'.'}
     b='<button type="button" class="cpt-b2" onclick="accVue(\'filtre\',\'tous\')">Tout afficher</button>';
-  }else if(P.k==='challenge'){t='Aucun challenge pour l’instant';x='Ajoute ton premier challenge depuis le comparateur : prix, règles et objectif se remplissent tout seuls.';
+  }else if(P.k==='demo'){t='Aucun compte démo pour l’instant';x='Entraîne-toi sans argent réel : aux règles d’une prop firm (le comparateur les remplit) ou sur ton simulateur, avec ton solde de départ.';
+    b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte démo</span></button>'}
+  else if(P.k==='challenge'){t='Aucun challenge pour l’instant';x='Ajoute ton premier challenge depuis le comparateur : prix, règles et objectif se remplissent tout seuls.';
     b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un challenge</span></button>'}
   else if(P.k==='live'){t='Aucun compte live';x='Valide un challenge en choisissant « Live », ou crée-le directement.';
     b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte live</span></button>'}
   else{t='Aucun compte financé';x='Ils naissent tout seuls quand tu valides un challenge — ou ajoute-le directement.';
     b='<button type="button" class="cpt-b1" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte financé</span></button>'}
-  return '<div class="acc-cards"><div class="acc-vide cpt-vide" data-casse="non"><span class="cpt-vide-i">'+cptIco(P.k==='challenge'?'cible':P.k==='live'?'eclair':'coffre')+'</span>'
+  return '<div class="acc-cards"><div class="acc-vide cpt-vide" data-casse="non"><span class="cpt-vide-i">'+cptIco(P.k==='demo'?'demo':P.k==='challenge'?'cible':P.k==='live'?'eclair':'coffre')+'</span>'
     +'<b>'+t+'</b><span>'+x+'</span>'+b+'</div></div>';
 }
 
@@ -91968,8 +92086,8 @@ function cptBarre(bar,n,cpt,fil,P){
     return '<button type="button" class="acc-seg-b'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="accVue(\''+champ+'\',\''+v+'\')">'+txt+(nb==null?'':'<i>'+nb+'</i>')+'</button>';
   };
   // Un financé ne se « valide » pas : le filtre Validés n'existe que pour les challenges.
-  var f=b('filtre','tous','Tous',n)+b('filtre','active','En cours',cpt.active)+(P.k==='challenge'||cpt.passed?b('filtre','passed','Validés',cpt.passed):'')
-    +b('filtre','blown','Cramés',cpt.blown)+b('filtre','payout','Payout',cpt.payout);
+  var f=b('filtre','tous','Tous',n)+b('filtre','active','En cours',cpt.active)+(P.ch||cpt.passed?b('filtre','passed','Validés',cpt.passed):'')
+    +b('filtre','blown','Cramés',cpt.blown)+(P.k==='demo'?'':b('filtre','payout','Payout',cpt.payout));
   var g='<span class="cpt-lab">Grouper</span>'+b('groupe','mois','Mois')+b('groupe','semaine','Semaine')+b('groupe','aucun','Aucun');
   var v='<button type="button" class="acc-seg-b'+(CPT.vue==='cartes'?' on':'')+'" aria-pressed="'+(CPT.vue==='cartes')+'" data-tip="Cartes" aria-label="Cartes" onclick="cptVue(\'cartes\')">'+cptIco('cartes')+'</button>'
     +'<button type="button" class="acc-seg-b'+(CPT.vue==='liste'?' on':'')+'" aria-pressed="'+(CPT.vue==='liste')+'" data-tip="Liste" aria-label="Liste" onclick="cptVue(\'liste\')">'+cptIco('liste')+'</button>';
@@ -91989,12 +92107,12 @@ function cptSalle(data,tous,E,P){
   var duMois=function(l,k){return l.filter(function(n){return String(data.accounts[n][k]||'').slice(0,7)===mois}).length};
   var fini=pas.length+cr.length, taux=fini?pas.length/fini*100:null;
   var big, bigLab, ton, ks=[];
-  if(P.k==='challenge'){
+  if(P.ch){
     var pl=0, reste=0, boss=0;act.forEach(function(n){pl+=E[n].total;reste+=E[n].reste;if(E[n].boss)boss++});
     var prets=act.filter(function(n){return E[n].fait}).length;
     // À zéro : l'équilibre si l'un d'eux a tradé, sinon rien n'a encore commencé.
     big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':act.some(function(n){return E[n].nSe})?'t-nul':'t-vide';
-    bigLab=act.length?'P&L de '+(act.length>1?'tes '+act.length+' challenges en cours':'ton challenge en cours'):'Aucun challenge en cours';
+    bigLab=act.length?'P&L de '+(act.length>1?'tes '+act.length+' '+P.des+' en cours':'ton '+P.un+' en cours'):'Aucun '+P.un+' en cours';
     // la réussite : l'anneau d'Activité partagé, validés en vert, cramés en rouge (sa piste seule s'il n'y a rien de terminé)
     ks.push(cptInstrHTML('Réussite',taux==null?'—':Math.round(taux)+' %',fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé',
       apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'})));
@@ -92023,7 +92141,8 @@ function cptSalle(data,tous,E,P){
     // Aucun compte dans la vue : le pupitre dit quoi faire, sans compteurs à zéro.
     var V={challenge:['Aucun challenge pour l’instant','Ajoute ton premier challenge : choisis la firme, la formule et la taille dans le comparateur, l’objectif et les règles se remplissent tout seuls.'],
       funded:['Aucun compte financé','Il naît tout seul quand tu valides un challenge — ou ajoute-le directement.'],
-      live:['Aucun compte live','Valide un challenge en choisissant « Live », ou crée-le directement.']}[P.k];
+      live:['Aucun compte live','Valide un challenge en choisissant « Live », ou crée-le directement.'],
+      demo:['Aucun compte démo pour l’instant','Entraîne-toi sans argent réel : aux règles d’une prop firm (le comparateur les remplit) ou sur ton simulateur, avec ton solde de départ.']}[P.k];
     var hv='<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
       +'<span class="cpt-s-lab">'+cptE(P.titre)+'</span><b class="cpt-s-titre">'+V[0]+'</b><span class="cpt-s-sous">'+V[1]+'</span>'+boutons+'</div></div>';
     if(h.dataset.sig!==hv){h.innerHTML=hv;h.dataset.sig=hv}
@@ -92035,7 +92154,7 @@ function cptSalle(data,tous,E,P){
       +'<i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i>'
       +'<div class="cpt-s-g">'
         +'<span class="cpt-s-lab">'+cptE(P.titre)+'</span>'
-        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.k==='challenge'?'1':'')+'">'+(P.k==='challenge'?cptS(big):cptM(big))+'</b>'
+        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.ch?'1':'')+'">'+(P.ch?cptS(big):cptM(big))+'</b>'
         +'<span class="cpt-s-sous">'+cptE(bigLab)+'</span>'
         +boutons
       +'</div>'
@@ -92057,7 +92176,7 @@ function cptCourseHTML(act,E,P,larg){
   var l=act.map(function(n){return E[n]}).sort(function(a,b){return a.pct-b.pct});
   // L'écart minimal entre deux pions d'un même couloir, en % de la piste mesurée.
   var etroit=window.innerWidth<=640, seuil=Math.max(3,(28/Math.max(160,larg||600))*100), maxL=etroit?5:4;
-  var titre=P.k==='challenge'?'La course vers l’objectif':'La course vers le prochain payout';
+  var titre=P.ch?'La course vers l’objectif':'La course vers le prochain payout';
   if(!l.length)return '<div class="cpt-s-d"><span class="cpt-s-lab">'+titre+'</span><div class="cpt-co vide"><span>Aucun compte en cours</span></div></div>';
   // Des couloirs : deux comptes trop proches ne se chevauchent pas.
   var lanes=[], pos=[];
@@ -92069,14 +92188,14 @@ function cptCourseHTML(act,E,P,larg){
   var pions=l.map(function(e,i){
     var n=cptJs(e.n), tip=e.nom+' · '+Math.round(e.pct)+' %'+(e.cyc?(e.fait?' · payout prêt':''):(e.fait?' · objectif atteint':''));
     return '<button type="button" class="cpt-pion'+(e.boss?' boss':'')+(e.fait?' fait':'')+'" style="--p:'+e.pct.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" data-tip="'+cptE(tip)+'" aria-label="'+cptE(tip)+'" onclick="openAccountPage(\''+n+'\')">'
-      +cptLogo(e.firme,'pion')+'</button>';
+      +cptLogo(e.firme,'pion',e.demo)+'</button>';
   }).join('');
   var nb=l.filter(function(e){return e.boss}).length, ok=l.filter(function(e){return e.fait}).length;
   return '<div class="cpt-s-d"><span class="cpt-s-lab">'+titre+'<em>'+(ok?ok+' arrivé'+(ok>1?'s':'')+' · ':'')+(nb?nb+' en mode boss':l.length+' en course')+'</em></span>'
     +'<div class="cpt-co" style="--nl:'+nl+'">'
       +'<i class="cpt-co-boss" aria-hidden="true"><em>Mode boss</em></i>'
       +'<i class="cpt-co-piste" aria-hidden="true"></i>'
-      +[0,25,50,75,100].map(function(t){return '<i class="cpt-co-g" style="--p:'+t+'" aria-hidden="true"><em>'+(t===100?(P.k==='challenge'?'Objectif':'Payout'):t+' %')+'</em></i>'}).join('')
+      +[0,25,50,75,100].map(function(t){return '<i class="cpt-co-g" style="--p:'+t+'" aria-hidden="true"><em>'+(t===100?(P.ch?'Objectif':'Payout'):t+' %')+'</em></i>'}).join('')
       +pions
     +'</div></div>';
 }
@@ -92115,7 +92234,7 @@ function cptLigneTabHTML(E,lk){
   // l'avancement : la piste d'Apple, la part faite en vert (un compte cramé : en gris)
   var p=E.st==='passed'?100:E.pct;
   return '<div class="cpt-tr cpt-l '+E.ton+' cpt-'+E.st+(lk?' lk':'')+'" role="row" tabindex="0" data-name="'+cptE(E.n)+'" onclick="openAccountPage(\''+n+'\')" onkeydown="if(event.key===\'Enter\'&&event.target===this)openAccountPage(\''+n+'\')">'
-    +'<span class="c-nom" role="cell">'+cptLogo(E.firme)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'—')+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
+    +'<span class="c-nom" role="cell">'+cptLogo(E.firme,'',E.demo)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Libre':'—'))+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
     +'<span class="c-etat" role="cell">'+cptBadge(etat[0],etat[1],'cpt-pill')+'</span>'
     +'<span class="c-solde r" role="cell">'+cptM(E.solde)+'</span>'
     +'<span class="c-pl r '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" role="cell">'+cptS(E.total)+'</span>'
@@ -92307,7 +92426,7 @@ function cptSaisirHTML(E,cls){
 }
 function cptFicheHeroHTML(E){
   var n=cptJs(E.n), a=E.a, C=E.cyc;
-  var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
+  var phase=E.demo?'Démo':E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
   var plS=cptPctSolde(E), pv=cptPlCadran(E);
   var sv=cptSerieVerte(E), der=E.der, dv=der?parseFloat(der.pl)||0:0;
   // Les trois faits : le chiffre en vert ou en rouge seulement quand c'est un gain ou une perte (la dernière séance,
@@ -92323,7 +92442,7 @@ function cptFicheHeroHTML(E){
   // halo ni de faisceau, plus de liseré.
   return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i></span>'
     +'<div class="cpt-fh-tete">'
-      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
+      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl',E.demo)+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
       +'<div class="cpt-fh-bd">'+cptBandeHTML(E)+'</div>'
       +'<div class="cpt-fh-act">'+cptSaisirHTML(E,'')+cptActionHTML(E,true)
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
@@ -92621,12 +92740,12 @@ function cptCalRendre(E){
     var host=document.getElementById('acc-life'), bar=host&&host.closest('.acc-page-bar');
     if(!host||!bar)return orig.apply(this,arguments);
     bar.classList.add('cpt-bar2');
-    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
+    var ph=typeof estDemo==='function'&&estDemo(acc)?['Démo','dmo']:currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
     // l'identité : logo, nom (le titre commence toujours par le nom), phase, firme · taille
     var t=document.getElementById('acc-page-title');
     if(t){
-      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner', sep=function(s){return '<span class="cpt-bar-sr">'+s+'</span>'};
-      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'+sep(' — ')
+      var dm=typeof estDemo==='function'&&estDemo(acc), firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):(dm?'Compte libre':'Prop firm à renseigner'), sep=function(s){return '<span class="cpt-bar-sr">'+s+'</span>'};
+      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'','',dm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'+sep(' — ')
         +'<small>'+cptBadge(ph[0],'','cpt-bar-ph '+ph[1])
         +(acc.state==='blown'?sep(' · ')+cptBadge('Cramé','neg','cpt-bar-st'):acc.state==='passed'?sep(' · ')+cptBadge('Validé','pos','cpt-bar-st'):'')
         +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':sep(' · ')+'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';
@@ -94087,7 +94206,7 @@ function cpdReglesRendre(b){
     var n=chartModalState.account, data=getUserData();if(!n||!data.accounts[n])return;
     var E=cptEtat(n,data,currentPhase), S=computeAccountStats(E.pd), P=cpdPoints(E), mode=chartModalState.mode||'equity';
     bx.classList.add('cpg');bx.setAttribute('data-casse','non');
-    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(E.a||data.accounts[n])?['Live','li']:['Financé','fi']);
+    var ph=E.demo?['Démo','dmo']:currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(E.a||data.accounts[n])?['Live','li']:['Financé','fi']);
     var fm=function(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')};
     var cl=function(v){return v>0?'hausse':v<0?'baisse':'nul'};
     var pf=S.profitFactor===Infinity?'∞':S.profitFactor?S.profitFactor.toFixed(2):'—';
@@ -94104,7 +94223,7 @@ function cpdReglesRendre(b){
     var rail='<div class="cpg-rail" role="tablist" aria-label="Vue">'+VUES.map(function(v){
       return '<button type="button" role="tab" class="chart-tab'+(mode===v[0]?' active':'')+'" data-mode="'+v[0]+'" aria-selected="'+(mode===v[0])+'" onclick="setChartMode(\''+v[0]+'\')">'+cpdIco(v[2])+'<span>'+v[1]+'</span></button>'}).join('')+'</div>';
     var sous=[cptE(E.firme||'—'),E.size?'$'+Math.round(E.size/1000)+'K':'',P.length+' séance'+(P.length>1?'s':'')].filter(Boolean).join(' · ');
-    var tete='<header class="cpg-h"><span class="cpg-lg">'+cptLogo(E.firme)+'</span><span class="cpg-t"><b>'+cptE(E.nom)+'</b><small><i class="ap-badge cpg-ph '+ph[1]+'">'+ph[0]+'</i>'+sous+'</small></span>'
+    var tete='<header class="cpg-h"><span class="cpg-lg">'+cptLogo(E.firme,'',E.demo)+'</span><span class="cpg-t"><b>'+cptE(E.nom)+'</b><small><i class="ap-badge cpg-ph '+ph[1]+'">'+ph[0]+'</i>'+sous+'</small></span>'
       +rail+'<button type="button" class="chart-modal-close cpg-x" onclick="closeChartModal()" aria-label="Fermer">'+cpdIco('x')+'</button></header>';
     // la vue
     var vue='';
@@ -94263,11 +94382,11 @@ function sjFermer(vite){
 /* ── Le contenu ── */
 function sjLogo(){
   var a=(getUserData().accounts||{})[SJ.nom]||{};
-  return typeof cptLogo==='function'?cptLogo(a.propFirm||'','sj-lg'):'';
+  return typeof cptLogo==='function'?cptLogo(a.propFirm&&a.propFirm!=='—'?a.propFirm:'','sj-lg',typeof estDemo==='function'&&estDemo(a)):'';
 }
 function sjSousTitre(){
   var a=(getUserData().accounts||{})[SJ.nom]||{};
-  var ph=SJ.ph==='funded'?(typeof estLive==='function'&&estLive(a)?'Live':'Financé'):'Challenge';
+  var ph=typeof estDemo==='function'&&estDemo(a)?'Démo':SJ.ph==='funded'?(typeof estLive==='function'&&estLive(a)?'Live':'Financé'):'Challenge';
   return (typeof nomCompte==='function'?nomCompte(a):SJ.nom)+' · '+ph;
 }
 function sjRendre(){
@@ -103760,8 +103879,8 @@ function swcCarteHTML(name,data){
   var pv=cptPlCadran(E), plS=cptPctSolde(E), lat=X.ouv.length&&X.latN?X.lat:null;
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false" onclick="openAccountPage(\''+n+'\')">'
     +'<div class="cpt-haut">'+swcBandeHTML(E,X)+'</div>'
-    +'<div class="cpt-h">'+cptLogo(E.firme)
-      +'<div class="cpt-id"><button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
+    +'<div class="cpt-h">'+cptLogo(E.firme,'',E.demo)
+      +'<div class="cpt-id"><button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-hr">'+cptMedailleHTML(E,name)
       +'<span class="cpt-tx"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+(Math.abs(pv)>=99999.5?' long':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b>'
@@ -103787,7 +103906,7 @@ function swcLigneTabHTML(E,lk){
   var p=E.st==='passed'?100:E.pct;
   var q=X.DD&&X.DD.room>0&&X.ris>0?Math.round(X.ris/X.DD.room*100):null;
   return '<div class="cpt-tr cpt-l swc-l '+E.ton+' cpt-'+E.st+(lk?' lk':'')+'" role="row" tabindex="0" data-name="'+cptE(E.n)+'" onclick="openAccountPage(\''+n+'\')" onkeydown="if(event.key===\'Enter\'&&event.target===this)openAccountPage(\''+n+'\')">'
-    +'<span class="c-nom" role="cell">'+cptLogo(E.firme)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'—')+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
+    +'<span class="c-nom" role="cell">'+cptLogo(E.firme,'',E.demo)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Libre':'—'))+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
     +'<span class="c-etat" role="cell">'+cptBadge(etat[0],etat[1],'cpt-pill')+'</span>'
     +'<span class="c-solde r" role="cell">'+cptM(E.solde)+'</span>'
     +'<span class="c-pl r '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" role="cell">'+cptS(E.total)+'</span>'
@@ -103816,7 +103935,7 @@ function swcSalle(data,tous,E,P){
       +'<button type="button" class="cpt-b2" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte</span></button>'
       +'<button type="button" class="cpt-b2 swc-choix-b" onclick="swcChoixOuvrir()" aria-label="Tes comptes en swing" data-tip="Choisir les comptes que tu trades en swing (et ceux des deux modes)">'+swcSF('slider_horizontal_3','cpt-ic')+'<span class="swc-lg">Tes comptes en swing</span><span class="swc-ct" aria-hidden="true">Comptes swing</span></button>'
     +'</span>';
-  var titre=P.k==='challenge'?'Tes challenges en swing':P.k==='live'?'Tes comptes live en swing':'Tes financés en swing';
+  var titre=P.k==='challenge'?'Tes challenges en swing':P.k==='demo'?'Tes comptes démo en swing':P.k==='live'?'Tes comptes live en swing':'Tes financés en swing';
   if(!tous.length){
     var nAutres=Object.keys(data.accounts||{}).filter(function(k){var a=data.accounts[k];return a&&dansVue(a)&&a.state!=='passed'&&a.state!=='blown'}).length;
     var hv='<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
@@ -103831,10 +103950,10 @@ function swcSalle(data,tous,E,P){
     return;
   }
   var big, bigLab, ton, ks=[];
-  if(P.k==='challenge'){
+  if(P.ch){
     var pl=0;act.forEach(function(n){pl+=E[n].total});
     big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':act.some(function(n){return E[n].nSe})?'t-nul':'t-vide';
-    bigLab=act.length?'P&L réalisé de '+(act.length>1?'tes '+act.length+' challenges en cours':'ton challenge en cours'):'Aucun challenge en cours';
+    bigLab=act.length?'P&L réalisé de '+(act.length>1?'tes '+act.length+' '+P.des+' en cours':'ton '+P.un+' en cours'):'Aucun '+P.un+' en cours';
   }else{
     var po=0, nPo=0;tous.forEach(function(n){po+=E[n].poP;nPo+=E[n].nPay});
     big=po;ton=po>0?'t-pos':'t-vide';
@@ -103847,14 +103966,14 @@ function swcSalle(data,tous,E,P){
     :cptInstrHTML('Risque au stop',nO?cptM(ris):'—',pireQ?'<span data-tip="'+swcE('Le compte le plus exposé : '+E[pireQ.n].nom+' (le risque de ses stops face à son drawdown restant)')+'">'+Math.round(pireQ.q)+' % du drawdown restant</span>':nO?'si tous tes stops sautaient':'rien d’exposé','',pireQ&&pireQ.q>=50?'r':''));
   ks.push(cptInstrHTML('Le week-end',we.dedans?'Fermé':nO?(nO>1?nO+' exposées':'1 exposée'):'À plat',we.dedans?'rouvre dimanche à '+swHM(we.rouvre):'ferme vendredi à '+swHM(we.ferme)));
   ks.push(hors?'<div class="cpt-i swc-i-h"><span class="cpt-i-t"><em>La nuit</em><b class="t-ora">Hors règle</b><small>'+(hors>1?hors+' positions':'1 position')+' gardée'+(hors>1?'s':'')+' la nuit</small></span></div>'
-    :cptInstrHTML(P.k==='challenge'?'Réussite':'Payés',P.k==='challenge'?(fini?Math.round(pas.length/fini*100)+' %':'—'):(tous.length?Math.round(tous.filter(function(n){return E[n].nPay}).length/tous.length*100)+' %':'—'),
-      P.k==='challenge'?(fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé'):'comptes payés',
-      P.k==='challenge'?apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'}):apAnneau(tous.length?tous.filter(function(n){return E[n].nPay}).length/tous.length:0,{t:'pos',ep:15,cls:'cpt-i-an'})));
+    :cptInstrHTML(P.ch?'Réussite':'Payés',P.ch?(fini?Math.round(pas.length/fini*100)+' %':'—'):(tous.length?Math.round(tous.filter(function(n){return E[n].nPay}).length/tous.length*100)+' %':'—'),
+      P.ch?(fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé'):'comptes payés',
+      P.ch?apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'}):apAnneau(tous.length?tous.filter(function(n){return E[n].nPay}).length/tous.length:0,{t:'pos',ep:15,cls:'cpt-i-an'})));
   var html='<div class="cpt-s-haut">'
       +'<i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i>'
       +'<div class="cpt-s-g">'
         +'<span class="cpt-s-lab">'+cptE(titre)+'</span>'
-        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.k==='challenge'?'1':'')+'">'+(P.k==='challenge'?cptS(big):cptM(big))+'</b>'
+        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.ch?'1':'')+'">'+(P.ch?cptS(big):cptM(big))+'</b>'
         +'<span class="cpt-s-sous">'+cptE(bigLab)+(nO&&latN?' · <span class="'+(lat>0?'hausse':lat<0?'baisse':'')+'">'+cptE(cptS(lat))+'</span> latent':'')+'</span>'
         +boutons
       +'</div>'
@@ -103961,7 +104080,7 @@ function swcChoixHTML(o){
   var ligne=function(k){
     var a=A[k], m=o.m[k]||'scalping';
     return '<div class="swc-ch-l" role="group" aria-label="'+swcE(nomCompte(a))+'">'+swLogo(a.propFirm,'sw-lg')
-      +'<span class="swc-ch-t"><b>'+swcE(nomCompte(a))+'</b><em>'+swcE((a.propFirm&&a.propFirm!=='—'?a.propFirm:'Prop firm à renseigner')+(a.size?' · '+cptK(a.size):''))+(actif(a)?'':' · '+(a.state==='passed'?'validé':'cramé'))+'</em></span>'
+      +'<span class="swc-ch-t"><b>'+swcE(nomCompte(a))+'</b><em>'+swcE((a.propFirm&&a.propFirm!=='—'?a.propFirm:(typeof estDemo==='function'&&estDemo(a)?'Compte libre':'Prop firm à renseigner'))+(a.size?' · '+cptK(a.size):''))+(actif(a)?'':' · '+(a.state==='passed'?'validé':'cramé'))+'</em></span>'
       +'<span class="sw-seg swc-ch-seg" role="radiogroup" aria-label="Mode de '+swcE(nomCompte(a))+'">'+SWC_MODES.map(function(x){var on=x.id===m;
         return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-swf="cmode" data-k="'+swcE(k)+'" data-v="'+x.id+'" data-ff="m-'+swcE(k)+'-'+x.id+'" data-tip="'+swcE(x.dit)+'">'+x.l+'</button>'}).join('')+'</span></div>';
   };
@@ -104055,7 +104174,7 @@ function swdHeroHTML(E){
   var ks=swcKs(E,X).replace(/^<div class="cpt-ks" data-carre>/,'').replace(/<\/div>$/,'');
   return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i></span>'
     +'<div class="cpt-fh-tete">'
-      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+' · Swing</em></span></div>'
+      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl',E.demo)+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+' · '+phase+' · Swing</em></span></div>'
       +'<div class="cpt-fh-bd">'+swcBandeHTML(E,X)+'</div>'
       +'<div class="cpt-fh-act">'+ouvrir('')+(E.st!=='active'||E.fait?cptActionHTML(E,true):'')
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
@@ -104435,15 +104554,19 @@ function swgWe(de,iso){
   while(x<iso&&g<800){if(swWd(x)===6)n++;x=swPlus(x,1);g++}
   return n;
 }
-/* o : {de, a} (la date de clôture, bornes comprises), k (un compte : sa part seulement). */
+/* o : {de, a} (la date de clôture, bornes comprises), k (un compte : sa part seulement), monde (les comptes lus : le réel
+   par défaut — 'demo' en vue « Démo », 'tout' pour tous ; une position hors compte Minotor est du réel). */
 function swgFermees(d,o){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};o=o||{};
-  var A=d.accounts||{}, out=[];
+  var A=d.accounts||{}, out=[], monde=o.monde||'reel', ok=function(a){return typeof jdMondeOk!=='function'||jdMondeOk(a,monde)};
   swS(d).positions.forEach(function(p){
     if(!p||!p.ferme)return;
     var iso=String(p.ferme.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return;
     if(o.de&&iso<o.de||o.a&&iso>o.a)return;
-    var tous=Array.isArray(p.comptes)?p.comptes:[], comptes=tous.filter(function(k){return !!A[k]});
+    var tous=Array.isArray(p.comptes)?p.comptes:[], existants=tous.filter(function(k){return !!A[k]}), comptes=existants.filter(function(k){return ok(A[k])});
+    // une position de l'autre monde (tous ses comptes démo, ou tous réels) ; hors compte Minotor : du réel
+    if(existants.length&&!comptes.length)return;
+    if(!existants.length&&monde==='demo')return;
     if(o.k&&comptes.indexOf(o.k)<0)return;
     var px=+p.ferme.prix, parC=[], net=0, brut=0, frais=0;
     comptes.forEach(function(k){
@@ -112006,6 +112129,125 @@ function swuProfilMaj(){
   // Au cas où la page est déjà prête et connectée.
   if (document.readyState !== 'loading') setTimeout(function () { if (uid()) tvxDemarrer(); }, 300);
 })();
+
+/* ═══ Les comptes démo (outils/demo/) ═══
+   Demande de l'utilisateur, 18 octobre 2026 : « intégrer les comptes démo pour les personnes qui veulent tracker des
+   comptes démo pour s'entraîner ». Un compte démo est un challenge marqué demo (acc.demo, estDemo dans index.html),
+   rangé dans sa propre section « Démo » de Mes comptes (vueDemo, phaseVue() = 'demo'). Aux règles d'une prop firm (la
+   formule et la taille du comparateur) ou libre (son simulateur, un solde de départ, objectif et drawdown facultatifs).
+   Il marche comme un vrai compte pour progresser — séances, relevés, synchro Tradovate, carnet, graphique, vocaux,
+   équation du risque, Discipline, Mode Trading, Swing —, mais rien ne se mélange au réel : la comptabilité, le coffre, le
+   bilan, Cycles, l'Empire et la Communauté ne le voient jamais (aucun moyen de partager une séance démo, choix de
+   l'utilisateur), et les analyses (Statistiques, Calendrier, Objectifs, Accueil) ne le lisent qu'en vue « Démo », par le
+   sélecteur « Réel · Démo ».
+   Ce fichier : qui est démo, le sélecteur d'une page, « Passer en réel ». Préfixe dmo, état DMO ; le sélecteur garde son
+   choix par page dans localStorage jd-demo. */
+var DMO={ch:null};
+function dmoE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+/* ── Qui est démo ── */
+function jdDemoK(k,d){d=d||(typeof getUserData==='function'?getUserData():null);return !!(d&&d.accounts&&estDemo(d.accounts[k]))}
+function jdADemo(d){d=d||(typeof getUserData==='function'?getUserData():null);var A=(d&&d.accounts)||{};for(var k in A)if(estDemo(A[k]))return true;return false}
+function jdAReel(d){d=d||(typeof getUserData==='function'?getUserData():null);var A=(d&&d.accounts)||{};for(var k in A)if(A[k]&&!estDemo(A[k]))return true;return false}
+function jdMondeK(k,m,d){d=d||(typeof getUserData==='function'?getUserData():null);return jdMondeOk(d&&d.accounts&&d.accounts[k],m)}
+/* Les clés des comptes d'un monde ('reel', 'demo', 'tout'). */
+function jdComptesDuMonde(d,m){d=d||getUserData();var A=(d&&d.accounts)||{};return Object.keys(A).filter(function(k){return jdMondeOk(A[k],m)})}
+
+/* ── Le sélecteur « Réel · Démo » d'une page ──
+   Statistiques (stats), Calendrier (kal), Objectifs (obj), Tableau de bord (accueil). Il ne se montre qu'à un membre qui a
+   un compte démo : sans compte démo, la page reste exactement celle d'avant. Réel par défaut ; Démo par défaut pour qui
+   n'a que des comptes démo. Chaque page garde son choix. Une page enregistre son rendu dans JD_MONDE_RENDU[page]. */
+var JD_MONDE_RENDU={};
+var DMO_PAGES={stats:'Statistiques',kal:'Calendrier',obj:'Objectifs',accueil:'Tableau de bord'};
+function dmoChoix(){
+  if(!DMO.ch){try{DMO.ch=JSON.parse(localStorage.getItem('jd-demo')||'{}')||{}}catch(_){DMO.ch={}}}
+  return DMO.ch;
+}
+function jdMondeDefaut(d){return jdADemo(d)&&!jdAReel(d)?'demo':'reel'}
+function jdMondeVue(page,d){
+  d=d||(typeof getUserData==='function'?getUserData():null);
+  if(!jdADemo(d))return 'reel';
+  var c=dmoChoix()[page];
+  return c==='demo'||c==='reel'?c:jdMondeDefaut(d);
+}
+function jdMondeChoisir(page,m,o){
+  if(m!=='demo'&&m!=='reel')return;
+  var c=dmoChoix();c[page]=m;
+  try{localStorage.setItem('jd-demo',JSON.stringify(c))}catch(_){}
+  var f=JD_MONDE_RENDU[page];
+  if(typeof f==='function'){try{f()}catch(e){console.warn('monde',page,e)}}
+  if(!(o&&o.sansFocus)){
+    var b=document.querySelector('.jd-monde[data-page="'+page+'"] [aria-checked="true"]');
+    if(b)try{b.focus({preventScroll:true})}catch(_){}
+  }
+}
+var DMO_MONDES=[['reel','Réel','Tes comptes réels : challenges, financés et live'],['demo','Démo','Tes comptes démo : ton entraînement, sans argent réel']];
+function jdMondeSegHTML(page,o){
+  o=o||{};
+  var d=typeof getUserData==='function'?getUserData():null;
+  if(!jdADemo(d))return '';
+  var v=jdMondeVue(page,d);
+  return '<div class="jd-monde'+(o.cls?' '+o.cls:'')+'" role="radiogroup" aria-label="Comptes réels ou démo" data-page="'+dmoE(page)+'" data-casse="non" data-carre onkeydown="jdMondeTouche(event)">'
+    +DMO_MONDES.map(function(x){var on=x[0]===v;
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-monde="'+x[0]+'"'
+        +' onclick="jdMondeChoisir(\''+dmoE(page)+'\',\''+x[0]+'\')" data-tip="'+dmoE(x[2])+'">'+x[1]+'</button>'}).join('')
+    +'</div>';
+}
+// Les flèches : le choix suit, le focus aussi (← → ↑ ↓ Début Fin).
+function jdMondeTouche(e){
+  var g=e.currentTarget, B=[].slice.call(g.querySelectorAll('[role=radio]')), i=-1, n;
+  B.forEach(function(b,k){if(b.getAttribute('aria-checked')==='true')i=k});
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')n=Math.min(B.length-1,i+1);
+  else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=Math.max(0,i-1);
+  else if(e.key==='Home')n=0;else if(e.key==='End')n=B.length-1;else return;
+  e.preventDefault();
+  if(n!==i&&B[n])B[n].click();
+}
+/* La pastille « Démo » (une capsule grise, comme les autres pastilles d'Apple). */
+function jdDemoPil(cls){return '<span class="ap-badge dmo-pil'+(cls?' '+cls:'')+'">Démo</span>'}
+
+/* ── Passer en réel ──
+   Depuis un compte démo : l'assistant s'ouvre sur ses réglages (la firme, la formule, la taille du comparateur, ses règles),
+   en challenge réel, l'achat proposé pour la comptabilité ; le compte démo reste tel quel (son entraînement). */
+function dmoPasserReel(name){
+  var d=getUserData(), a=d&&d.accounts&&d.accounts[name];
+  if(!a||typeof dupliquerCompte!=='function')return;
+  dupliquerCompte(name);
+  wizState.type='challenge';
+  wizState.reel=true;
+  wizState.lien='';
+  // La formule du comparateur se relit en évaluation réelle : son prix revient, et l'achat avec lui.
+  if(a.cpf&&a.cpf.f&&typeof wcfChoisir==='function'){wizState.cf={f:a.cpf.f,p:a.cpf.p,t:a.cpf.t};wcfChoisir('t',a.cpf.t)}
+  // Le nom : celui du compte démo sans « · démo » ; un nom donné tout seul revient à l'automatique.
+  var nm=String(a.displayName||'').replace(/\s*·\s*démo(\s*#\d+)?$/i,'').trim();
+  wizState.name=!nm||nm===nomBase(a,true)?'':nm;
+  wizState.noms=[];
+  if(typeof renderWiz==='function')renderWiz();
+}
+
+/* ═══ Les comptes démo — dm-reel ═══
+   Ce qui reste réel : la comptabilité, le coffre et ses certificats, le bilan, Cycles et Réinvestir, la bande défilante, Mon profil, l'admin. */
+
+/* ═══ Les comptes démo — dm-social ═══
+   Ce qui reste réel, côté Communauté et Empire : la Communauté (aucun moyen de partager une séance démo, ni rien d'autre), l'Empire et le monde. */
+
+/* ═══ Les comptes démo — dm-stats ═══
+   Les Statistiques : le sélecteur « Réel · Démo » (mode Scalping et mode Swing). */
+
+/* ═══ Les comptes démo — dm-kal ═══
+   Le Calendrier : le sélecteur « Réel · Démo » (mode Scalping et mode Swing). */
+
+/* ═══ Les comptes démo — dm-obj ═══
+   Les Objectifs : le sélecteur « Réel · Démo », un objectif démo ne mesure que les comptes démo (mode Scalping et mode Swing). */
+
+/* ═══ Les comptes démo — dm-accueil ═══
+   Le Tableau de bord : le sélecteur « Réel · Démo » (l'accueil du Scalping, le cockpit Swing). */
+
+/* ═══ Les comptes démo — dm-ops ═══
+   Ce qui sert à s'entraîner : l'équation du risque, la Discipline, le Mode Trading, les positions swing, la synchro Tradovate, la palette. */
+
+/* ═══ Les comptes démo — dm-ob ═══
+   L'onboarding : « Je débute » propose un compte démo. */
 </script>
 <!--/CPF-JS-->
 <!--JD-V2-JS-->
@@ -112201,6 +112443,7 @@ var JD_V2_ICONES={
   challenge:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   funded:'<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><path d="M16 15h2.5"/>',
   live:'<circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+  demo:'<circle cx="12" cy="12" r="9"/><path d="M10 8.4l5.6 3.6-5.6 3.6z"/>',
   risk:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   goals:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -112221,7 +112464,7 @@ var JD_V2_ICONES={
 };
 /* Le style Apple (choix de l'utilisateur, 13 octobre 2026) : les icônes du menu sont celles du jeu façon
    SF Symbols (outils/apple/symboles.js), à la place des tracés au trait ci-dessus. */
-var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',risk:'checkmark_shield',
+var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',demo:'play_circle',risk:'checkmark_shield',
   calendar:'calendar',goals:'flag',parcours:'map',empire:'building_columns',stats:'chart_bar',sim:'cart',comparateur:'arrow_right_arrow_left',
   equation:'function',trading:'desktopcomputer',macro:'globe','compta-global':'money_dollar_circle','compta-mensuel':'calendar_today',
   payout:'lock_shield',dico:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
@@ -112231,7 +112474,7 @@ function jdV2Maj(){
   document.querySelectorAll('.sidebar .nav-item').forEach(function(n){
     var ic=n.querySelector('.nav-item-icon');if(!ic)return;
     if(ic.dataset.v1==null)ic.dataset.v1=ic.innerHTML;
-    var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.phase==='live'?'live':n.dataset.view;
+    var cle=['challenge','funded','live','demo'].indexOf(n.dataset.phase)>=0?n.dataset.phase:n.dataset.view;
     ic.innerHTML=v2&&JD_V2_SF[cle]&&typeof jdSF==='function'&&JD_SF[JD_V2_SF[cle]]?jdSF(JD_V2_SF[cle]):v2&&JD_V2_ICONES[cle]?jdV2Svg(JD_V2_ICONES[cle]):ic.dataset.v1;
   });
   document.querySelectorAll('.sidebar .nav-group').forEach(function(g){
@@ -114020,7 +114263,7 @@ function jdMenuReplier(off){
 (function(){
   if(typeof JD_SF!=='object')return;
   // les noms qui reviennent d'un module à l'autre
-  var C={ok:'checkmark',check:'checkmark',coche:'checkmark',x:'xmark',croix:'xmark',plus:'plus',moins:'minus',crayon:'pencil',poubelle:'trash',poub:'trash',
+  var C={demo:'play_circle',reel:'arrow_up_right_circle',ok:'checkmark',check:'checkmark',coche:'checkmark',x:'xmark',croix:'xmark',plus:'plus',moins:'minus',crayon:'pencil',poubelle:'trash',poub:'trash',
     calendrier:'calendar',cal:'calendar',agenda:'calendar',horloge:'clock',sablier:'hourglass',chrono:'timer',flamme:'flame',feu:'flame',cible:'scope',
     bouclier:'checkmark_shield',etoile:'star',lune:'moon',soleil:'sun_max',fleche:'arrow_right',gauche:'chevron_left',droite:'chevron_right',haut:'chevron_up',
     bas:'chevron_down',chev:'chevron_down',chevron:'chevron_down',g:'chevron_left',d:'chevron_right',retour:'arrow_left',retourG:'arrow_left',

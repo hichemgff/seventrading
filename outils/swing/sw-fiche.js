@@ -31,7 +31,7 @@ function swdHeroHTML(E){
   var ks=swcKs(E,X).replace(/^<div class="cpt-ks" data-carre>/,'').replace(/<\/div>$/,'');
   return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i></span>'
     +'<div class="cpt-fh-tete">'
-      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+' · Swing</em></span></div>'
+      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl',E.demo)+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+' · '+phase+' · Swing</em></span></div>'
       +'<div class="cpt-fh-bd">'+swcBandeHTML(E,X)+'</div>'
       +'<div class="cpt-fh-act">'+ouvrir('')+(E.st!=='active'||E.fait?cptActionHTML(E,true):'')
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
