@@ -317,6 +317,7 @@ await calmer();
 await aller(PA('22:58:10'));J=await jr();
 const fl1=J.j.find(x=>/Mets-toi à plat · flat à 22:59/.test(x.t))||{};
 ok(fl1.ton==='rouge'&&J.vis.some(v=>/Mets-toi à plat/.test(v.t)&&/rouge/.test(v.c)),'à une minute : « Mets-toi à plat », en rouge, en bulle');
+ok(!J.j.some(x=>/Les futures ferment pour le week-end/.test(x.t||''))&&!J.vus.some(k=>/^jal:[^:]+:pau5$/.test(k)),'la bulle du Scalping « Les futures ferment pour le week-end » se tait en Swing (les tiennes le disent)');
 await p.screenshot({path:S+'shots/swt_bulles_'+W+'.png'});
 ok(!J.vus.some(k=>/^flat:/.test(k)),'jamais la veille du scalping en swing (aucune clé « flat: »)');
 await calmer();await p.clock.resume();await pause(300);

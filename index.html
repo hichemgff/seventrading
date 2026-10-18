@@ -108220,8 +108220,11 @@ function swtApres(k){
     return h.replace('15, 5 et 1 minute avant l’heure de flat de chaque firme, et la zone news de tes comptes.',
       '15, 5 et 1 minute avant l’heure de flat des comptes qui portent une position, une heure puis un quart d’heure avant la fermeture du week-end, et la zone news de ces comptes.');
   }});
-  // La bulle des 5 minutes avant une annonce forte rappelle ce qu'elle trouvera ouvert.
+  // La bulle des 5 minutes avant une annonce forte rappelle ce qu'elle trouvera ouvert. Le vendredi soir, celle du Scalping
+  // (« Les futures ferment pour le week-end à 23:00 ») se tait : les bulles du week-end de tes positions (une heure, puis un
+  // quart d'heure avant, swtWeVeille) le disent déjà.
   W('mtAlerter',function(o){return function(a){
+    if(a&&swtSw()&&/^jal:[^:]+:pau5$/.test(a.cle||'')&&/week-end/.test(a.titre||''))return;
     if(a&&swtSw()&&/^ann5:/.test(a.cle||'')&&!(typeof MTA!=='undefined'&&MTA.vus[a.cle])){var t=swtExpoTxt(swtLire(Date.now()));if(t)a=Object.assign({},a,{texte:String(a.texte||'')+' '+t.charAt(0).toUpperCase()+t.slice(1)+'.'})}
     return o.call(this,a);
   }});
