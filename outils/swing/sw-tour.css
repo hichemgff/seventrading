@@ -1,1 +1,98 @@
-/* MINOTOR — mode Swing : tour (outils/swing/sw-tour.css). À écrire. */
+/* ═══ MINOTOR — LA VISITE GUIDÉE EN MODE SWING (outils/swing/sw-tour.css) ═══
+   Les petites scènes du Swing (swuIllu de sw-tour.js), dans la bulle de la visite (outils/tutoriel/tutoriel.css) : au style
+   d'Apple — des gris opaques, le vert pour un gain, le rouge pour une perte, l'orange pour ce qui avertit, rien de
+   translucide sur une couleur, jamais le blanc en accent (les pouces, les repères et l'anneau de la fin en gris) ;
+   l'anneau des statistiques est celui du site (apAnneau). Elles ne bougent qu'à l'arrivée d'une étape, et pas du tout en
+   mouvement réduit (la règle de la visite : html.v2-calme #tu *). */
+
+/* La bienvenue et la fin : le taureau, des pastilles grises (le vert ne dit qu'un gain) */
+#tu .tu-i-logo.swu b::before{background:#AEAEB2}
+#tu .tu-i-logo.fin.swu .tu-i-ann .p{stroke:#AEAEB2}
+
+/* Les pièces communes */
+#tu .tu-sv .swu-rail{fill:#2C2C2E}
+#tu .tu-sv .swu-pouce{fill:#5C5C61;transform:translateX(99px)}
+#tu .tu-sv .swu-pouce.f{transform:none}
+#tu .tu-sv .swu-seg{font-size:12px;font-weight:600;fill:rgba(235,235,245,.6)}
+#tu .tu-sv .swu-seg.on{fill:#fff}
+#tu .tu-sv .swu-ic{fill:#5C5C61}
+#tu .tu-sv .swu-sel{fill:#3A3A3C}
+#tu .tu-sv .swu-mot{font-size:34px;font-weight:800;letter-spacing:-1.2px;fill:#fff}
+#tu .tu-sv .swu-mc{fill:none;stroke-width:1.6;stroke-linecap:round}
+#tu .tu-sv .swu-mc.v{stroke:#30D158}#tu .tu-sv .swu-mc.r{stroke:#FF453A}
+#tu .tu-sv .swu-co.v{fill:#30D158}#tu .tu-sv .swu-co.r{fill:#FF453A}
+#tu .tu-sv .swu-auj{fill:none;stroke:#8E8E93;stroke-width:1.2}
+#tu .tu-sv .swu-feu{fill:#1C1C1E;stroke:#3A3A3C;stroke-width:1.2}
+#tu .tu-sv .swu-l{fill:#3A3A3C}#tu .tu-sv .swu-l.v{fill:#30D158}
+#tu .tu-sv .swu-vo.v{fill:#30D158}#tu .tu-sv .swu-vo.o{fill:#FF9F43}#tu .tu-sv .swu-vo.g{fill:#8E8E93}
+#tu .tu-sv .swu-ech{fill:none;stroke:#3A3A3C;stroke-width:4;stroke-linecap:round}
+#tu .tu-sv .swu-gain{fill:none;stroke:#30D158;stroke-width:4;stroke-linecap:round}
+#tu .tu-sv .swu-perte.g{fill:none;stroke:#FF453A;stroke-width:4;stroke-linecap:round}
+#tu .tu-sv .swu-perte.d{fill:#FF453A}
+#tu .tu-sv .swu-tk{fill:#AEAEB2}#tu .tu-sv .swu-tk.r{fill:#FF453A}#tu .tu-sv .swu-tk.g{fill:#8E8E93}
+#tu .tu-sv .swu-lien{stroke:#30D158;stroke-width:1.6}
+#tu .tu-sv .swu-px rect{fill:#30D158}
+#tu .tu-sv .swu-px text{font-size:11.5px;font-weight:700;fill:#fff}
+#tu .tu-sv .swu-pouce-c{fill:#AEAEB2}
+#tu .tu-sv .swu-zero{stroke:#8E8E93;stroke-width:1.6;stroke-linecap:round}
+#tu .tu-sv .swu-piste{fill:#2C2C2E}
+#tu .tu-sv .swu-dd{fill:#8E8E93}
+#tu .tu-sv .swu-cs{fill:#2C2C2E}
+#tu .tu-sv .swu-ev.b{fill:#AEAEB2}#tu .tu-sv .swu-ev.o{fill:#FF9F43}
+#tu .tu-sv .swu-logo{fill:#3A3A3C}
+#tu .tu-sv .swu-sw{fill:#39393D}#tu .tu-sv .swu-sw.on{fill:#30D158}
+#tu .tu-sv .swu-sw-p{fill:#AEAEB2}
+#tu .tu-sv .swu-flat{font-size:10.5px;font-weight:600;fill:#FF9F43}
+#tu .tu-sv .swu-md-f{fill:none;stroke:#2C2C2E;stroke-width:2.2}
+#tu .tu-sv .swu-md{fill:none;stroke:#30D158;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:62 100;transform:rotate(-90deg);transform-origin:124px 38px}
+#tu .tu-sv .swu-cb{fill:none;stroke:#30D158;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#tu .tu-sv .swu-lat{fill:none;stroke:#8E8E93;stroke-width:2;stroke-linecap:round;stroke-dasharray:1.5 4}
+#tu .tu-sv .swu-ck circle{fill:none;stroke:#636366;stroke-width:1.6}
+#tu .tu-sv .swu-ck.on circle{fill:#30D158;stroke:#30D158}
+#tu .tu-sv .swu-ck path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20}
+/* Les statistiques : l'anneau d'Activité du site (apAnneau) et des barres, côte à côte */
+#tu .swu-st{display:flex;align-items:center;justify-content:center;gap:26px;width:100%;height:100%}
+#tu .swu-st .ap-an{--ap-an-w:64px}
+#tu .swu-st .ap-an-c b{font-size:13px;font-weight:650;letter-spacing:-.01em}
+#tu .swu-st .tu-sv.swu-st-b{flex:0 0 auto;width:110px;height:66px}
+#tu .tu-bulle.feuille .swu-st .ap-an{--ap-an-w:56px}
+#tu .tu-bulle.feuille .swu-st .tu-sv.swu-st-b{width:96px;height:57px}
+@media(max-height:700px){#tu .tu-bulle.feuille .swu-st .ap-an{--ap-an-w:46px}#tu .tu-bulle.feuille .swu-st .ap-an-c b{font-size:11.5px}#tu .tu-bulle.feuille .swu-st .tu-sv.swu-st-b{width:80px;height:48px}}
+#tu .tu-sv .swu-r.v{fill:#30D158}#tu .tu-sv .swu-r.r{fill:#FF453A}
+#tu .tu-sv .swu-kc.v{fill:#30D158}#tu .tu-sv .swu-kc.r{fill:#FF453A}#tu .tu-sv .swu-kc.vide{fill:#2C2C2E}
+#tu .tu-sv .swu-av{stroke:#1C1C1E;stroke-width:2}
+#tu .tu-sv .swu-av.a{fill:hsl(212 26% 46%)}#tu .tu-sv .swu-av.b{fill:hsl(262 20% 50%)}#tu .tu-sv .swu-av.c{fill:hsl(32 24% 46%)}
+
+/* À l'arrivée d'une étape, et seulement là */
+#tu .tu-sv :is(.swu-bg,.swu-cs,.swu-kc,.swu-vo,.swu-r,.swu-gain,.swu-perte,.swu-px,.swu-pouce-c){transform-box:fill-box}
+#tu .tu-bulle.entre .tu-sv-sw-bascule .swu-pouce{animation:swuPouce .9s var(--tu-ease) .3s both}
+@keyframes swuPouce{from{transform:translateX(0)}}
+#tu .tu-bulle.entre .tu-sv-sw-semaine .swu-bg{animation:swuMonte .6s var(--tu-ease) both;animation-delay:calc(var(--i,0) * 70ms + .15s)}
+@keyframes swuMonte{from{opacity:0;transform:translateY(6px)}}
+#tu .tu-bulle.entre .tu-sv-sw-plan .swu-l.v{animation:swuAllume .6s ease .35s both}
+@keyframes swuAllume{from{fill:#3A3A3C}}
+#tu .tu-sv .swu-vo{transform-origin:center}
+#tu .tu-bulle.entre .tu-sv-sw-plan .swu-vo{animation:swuPop .4s var(--tu-ressort) both;animation-delay:calc(var(--i,0) * 60ms + .45s)}
+@keyframes swuPop{from{opacity:0;transform:scale(.5)}}
+#tu .tu-sv .swu-gain{transform-origin:0 50%}
+#tu .tu-bulle.entre .tu-sv-sw-pos .swu-gain{animation:swuX .9s var(--tu-ease) .2s both}
+#tu .tu-bulle.entre .tu-sv-sw-pos .swu-px{animation:swuMonte .6s var(--tu-ease) .6s both}
+@keyframes swuX{from{transform:scaleX(0)}}
+#tu .tu-sv .swu-perte{transform-origin:100% 50%}
+#tu .tu-bulle.entre .tu-sv-sw-stress .swu-perte{animation:swuX .9s var(--tu-ease) .3s both}
+#tu .tu-bulle.entre .tu-sv-sw-stress .swu-pouce-c{animation:swuGlisse .9s var(--tu-ease) .3s both}
+@keyframes swuGlisse{from{transform:translateX(42px)}}
+#tu .tu-sv :is(.swu-cs,.swu-kc){transform-origin:center}
+#tu .tu-bulle.entre :is(.tu-sv-sw-cal .swu-cs,.tu-sv-sw-kal .swu-kc,.tu-sv-sw-commu .swu-kc){animation:swuPop .45s var(--tu-ease) both;animation-delay:calc(var(--i,0) * 25ms + .1s)}
+#tu .tu-bulle.entre .tu-sv-sw-comptes .swu-md{animation:swuArc 1.2s var(--tu-ease) .2s both}
+@keyframes swuArc{from{stroke-dasharray:0 100}}
+#tu .tu-sv .swu-cb{stroke-dasharray:120}
+#tu .tu-bulle.entre .tu-sv-sw-comptes .swu-cb{animation:swuTrace 1.2s var(--tu-ease) .3s both}
+@keyframes swuTrace{from{stroke-dashoffset:120}}
+#tu .tu-bulle.entre .tu-sv-sw-disc .swu-ck path{animation:swuCoche .5s var(--tu-ease) both;animation-delay:calc(var(--i,0) * .25s + .3s)}
+@keyframes swuCoche{from{stroke-dashoffset:20}}
+#tu .tu-sv .swu-r.v{transform-origin:50% 100%}#tu .tu-sv .swu-r.r{transform-origin:50% 0}
+#tu .tu-bulle.entre :is(.tu-sv-sw-stats,.tu-sv-sw-compta) .swu-r{animation:swuBar .7s var(--tu-ease) both;animation-delay:calc(var(--i,0) * 60ms + .2s)}
+@keyframes swuBar{from{transform:scaleY(0)}}
+#tu .tu-bulle.entre .tu-sv-sw-commu .swu-av{animation:swuMonte .6s var(--tu-ease) both}
+#tu .tu-bulle.entre .tu-sv-sw-commu .swu-av.b{animation-delay:.08s}#tu .tu-bulle.entre .tu-sv-sw-commu .swu-av.c{animation-delay:.16s}

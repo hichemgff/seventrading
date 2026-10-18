@@ -81,6 +81,10 @@ if(SWING)etats.push(['swing calendrier',"try{swfFermer(true)}catch(e){};jdModeCh
   ['swing année',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});calMonth=null;switchView('calendar');kalVue('annee')"],
   ['swing objectifs',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';"+SWO_G+"OBJ.per='week';selWeek=null;switchView('goals')"],
   ['swing objectifs cfg',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});"+SWO_G+"OBJ.per='week';switchView('goals');objCfgOuvrir({ong:'biblio'})"]);
+// la visite guidée en mode Swing (outils/swing/sw-tour.js) et ses scènes : en dernier, la visite reste ouverte d'un état à l'autre
+if(SWING)etats.push(['swing visite',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');tuOuvrir({reprendre:false});tuAller(1,1)"],
+  ['swing visite plan',"tuAller(4,1)"],['swing visite positions',"tuAller(5,1)"],['swing visite stress',"tuAller(6,1)"],['swing visite comptes',"tuAller(9,1)"],
+  ['swing visite stats',"tuAller(11,1)"],['swing visite fin',"tuAller(16,1)"]);
 const tout={};
 // le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
 if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
