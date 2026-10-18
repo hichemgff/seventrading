@@ -22,6 +22,9 @@ html.v2 #account-page-host #modal-days .cpd-sb>.dbf-w{grid-column:1/-1;min-width
 .dbf-p .dbf-ic{flex:0 0 14px;width:14px;height:14px}
 .dbf-p.ok .dbf-ic{color:#30D158}
 .dbf-p.ko .dbf-ic{color:#FF453A}
+/* ce que l'équation de ce jour-là t'avait dit, face à tes trades (eqPlanReelLigne, equation.css) */
+.dbf-pr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
+.dbf-pr-t{font-size:12px;font-weight:500;color:rgba(235,235,245,.6)}
 .dbf-e{margin:0;padding:0;list-style:none;display:grid;gap:6px}
 .dbf-e li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.86)}
 .dbf-e li::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:#8E8E93}

@@ -1476,6 +1476,8 @@ function mtB_comptes(el,x){
   }
   if(!S.length){el.innerHTML=h+mtVide('Aucun compte choisi','Choisis les comptes que tu trades aujourd’hui.');return}
   var PL=typeof mtPlan==='function'?mtPlan():null;   // le plan du jour (l'équation posée), lu une fois
+  // et ce que tes trades du jour en disent, pour l'instant (eqPlanReel de l'équation), lu une fois aussi
+  if(PL&&PL.etat==='posee'&&typeof eqPlanReel==='function'){try{PL.reel=eqPlanReel(PL.k)}catch(_){PL.reel=null}}
   var GR=mtGroupes(S,now),I=Object.keys(GR.I).map(function(n){return GR.I[n]});
   // En tête, deux lignes : le flat le plus proche et les comptes à mettre à plat pour la prochaine annonce.
   var proch=I.filter(function(r){return r.fl!=null&&r.fl>now}).sort(function(a,b){return a.fl-b.fl})[0];

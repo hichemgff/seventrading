@@ -2864,6 +2864,25 @@ les réglages experts (groupes rangés par famille).
   la branche à attendre, son seuil d'amplitude ; « selon le compte » quand un groupe diffère) et le point de son feu ; 6 puis
   « N autres » (`eqCjBascule`, `EQ.cjOuv`) ; **« Reporter sur N comptes »** (`[data-f=cj-rep]`, `aria-expanded`) déplie le
   choix des comptes (`eqReportHTML` : par phase, les groupes linkés d'un clic, au-delà de huit comptes les visés seulement).
+- **Ton plan face au réel** (`eqPlanReel(k)`, `eqPlanReelLigne` ; une des idées de la synchro Tradovate choisies par
+  l'utilisateur, 18 octobre 2026 : « l'Équation du risque compare aussi ton plan au réel : Plan tenu : taille ✓, horaires ✓, 1
+  trade hors fenêtre ») : ce que l'équation de ce jour-là a dit, face aux trades du jour (les carnets, relevé ou synchro ;
+  heure de Paris ; une position compte pour un trade, `dsvPositions` de `verif.js`), pour chaque compte visé qui a tradé
+  (sinon ceux qui ont tradé) — **la taille** (la valeur posée dans la fiche, `f.cpt[nom].clipsize.val` : ta saisie, sinon le
+  conseil ; dans le contrat de ta stratégie, un mini vaut dix micros ; une journée au stop — le feu, ou une taille à 0 —
+  « journée au stop · N trades », et rien d'autre ne se lit), **les horaires** (la fenêtre du compte dans la Discipline,
+  sinon les heures de ta stratégie ; l'heure d'entrée de chaque position), **les annonces fortes** (de l'agenda,
+  `dsvAnnonces` ; tu coupes : à plat de 5 min avant à 15 min après, élargi à la règle news de la firme ; tu réduis : la
+  moitié de ta taille au plus de 15 min avant à 15 min après ; tu les trades : rien). « Plan tenu » (le vert d'une règle
+  tenue), « Plan tenu en partie » (orange), « Plan pas tenu » (rouge), puis chaque point en pastille grise — la coche verte
+  s'il est tenu (« taille », « horaires », « à plat pendant CPI »), la croix rouge sinon (« 3 micros à 15:51 », « 1 trade hors
+  fenêtre », « position ouverte pendant CPI ») —, le détail dans sa bulle (au clavier aussi), « pour l'instant » aujourd'hui.
+  **Où** : sous chaque compte de « Tes comptes aujourd'hui » (un groupe linké : le moins tenu de ses comptes, « selon le
+  compte » s'ils diffèrent) et son décompte (« 3 comptes · plan tenu sur 1 / 3 pour l'instant ») ; **le débrief** de la
+  séance (« Ton équation », et son texte prêt : « Ton équation : plan tenu en partie — tenu : … ; pas tenu : … ») ; **le Mode
+  Trading** (sous « Ton plan » de chaque compte, `PL.reel` lu une fois par `mtB_comptes`). Rien n'est écrit. Styles `.eq-pr`
+  d'`equation.css`, hors de `#eq` (le débrief et la salle les reprennent). À valider avec l'utilisateur : « je réduis » lu
+  comme la moitié de la taille du jour au plus. Test : `planreel.mjs` (1440 900, 390 844).
 - **La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 15 octobre 2026 : « simplifie sans rien enlever… dans le
   fond c'est super bien, mais dans la forme c'est encore un peu trop confus, il y a un peu trop d'explications ») : la page
   montre les voyants (le mot et l'état) ; chaque explication reste à un clic (la fiche, « Comment c'est noté », « Détail »)
@@ -3489,7 +3508,8 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   `dsvPositions` de `verif.js`, une position compte pour un trade —, heures de Paris) : cinq chiffres à filets (trades, et les
   lignes du carnet quand elles diffèrent ; net ; gagnants ; durée moyenne, gagnants et perdants ; taille au plus), **ses règles
   de la Discipline** ce jour-là (`dbfDiscipline` → `dsvLire` : les règles pour tous et celles du compte, tenues ou pas, en
-  pastilles), **ce qui la distingue de tes habitudes** sur ce compte (`dbfHabitudes` : les médianes des 20 séances d'avant avec
+  pastilles), **ton équation** (« Plan tenu », « en partie », « pas tenu », chaque point en pastille : `eqPlanReel`, voir
+  « Ton plan face au réel » dans l'équation), **ce qui la distingue de tes habitudes** sur ce compte (`dbfHabitudes` : les médianes des 20 séances d'avant avec
   un relevé, cinq au moins ; `dbfEcarts` : plus ou moins de trades, une taille plus grosse, un début plus tôt ou plus tard, plus
   ou moins de gagnants, ta meilleure ou ta pire séance depuis N séances, les perdants tenus N fois plus longtemps que les
   gagnants — seulement ce qui se remarque ; avant cinq séances, « Encore N séances avec un relevé… »), **le texte prêt**
@@ -4043,6 +4063,7 @@ node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fic
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules (la plus récente en haut), fiche « Reste à faire », pas de séance le week-end
+node planreel.mjs 1440 900 # ton plan face au réel : la taille (une position renforcée, un NQ = dix micros, ta saisie), les horaires (la fenêtre de la Discipline, sinon les heures de ta stratégie), les annonces (je coupe, je réduis, je les trade), une journée au stop, en mini ; seulement les comptes visés ; rien d'écrit ; « Tes comptes aujourd'hui » de l'équation et son décompte, le débrief (sa ligne, son texte), le Mode Trading, les bulles (et 390 844)
 node debrief.mjs 1440 900 # le débrief qui s'écrit tout seul : en tête de la séance dépliée, ses chiffres (positions, net, gagnants, durées, taille), ses règles de la Discipline, ce qui change de tes habitudes (plus de trades, taille, début plus tôt, perdants tenus plus longtemps), le texte prêt, « Ajouter à mes notes », « Ta note sur 10 », « Ton vocal » ; la fin de séance en notification « Ta séance est prête » (une seule), qui ouvre la fiche et la séance ; pas de débrief sans relevé ; avant cinq séances ; ni title ni natif, rien ne déborde (et 390 844 : cibles de 40 px)
 node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif atteint (le jour, l'heure du trade qui l'a franchi) et le drawdown touché en cours de séance (sous le seuil EOD alors que la clôture est remontée), rien pour un trailing ni sans drawdown ; une notification par proposition, qui ouvre la fiche ; la plaque en tête de la fiche, « Valider le challenge » au jour atteint (passedAt), « Marquer cramé » avec le jour et la raison écrite, « Pas cramé » qui la fait taire ; un relevé qui arrive relit les comptes ; la carte (« Drawdown touché ? », 320 × 599) (et 390 844)
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)

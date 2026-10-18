@@ -84,10 +84,13 @@ function dbfDe(k,ph,i){
   var iso=String(d.date||'').slice(0,10);if(!iso)return null;
   var s=dbfSeance(acc,pd,iso);if(!s)return null;
   var H=dbfHabitudes(acc,pd,iso),E=dbfEcarts(s,H),DS=dbfDiscipline(k,s.jour);
-  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,txt:dbfTexte(s,E,DS)};
+  // Ce que l'équation de ce jour-là t'avait dit, face à tes trades (eqPlanReel, equation.js).
+  var PRj=null;try{PRj=typeof eqPlanReel==='function'?eqPlanReel(s.jour):null}catch(_){PRj=null}
+  var PR=PRj&&PRj.cpt[k]||null;
+  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,PR:PR,PRauj:!!(PRj&&PRj.auj),txt:dbfTexte(s,E,DS,PR)};
 }
 // Le texte, prêt à rejoindre les notes de la séance.
-function dbfTexte(s,E,DS){
+function dbfTexte(s,E,DS,PR){
   var t='De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' : '+dbfPl(s.n,'trade')+', '+dbfUsd(s.net,true)+' net, '+dbfPl(s.g,'gagnant')+' sur '+s.n+'.';
   if(s.n>1&&s.best&&s.pire&&s.best.net>0)t+=' Meilleur trade '+dbfUsd(s.best.net,true)+' à '+dbfHM(s.best.s)+(s.pire.net<0?', pire '+dbfUsd(s.pire.net,true)+' à '+dbfHM(s.pire.s):'')+'.';
   if(DS){
@@ -96,6 +99,10 @@ function dbfTexte(s,E,DS){
     t+=' Discipline : '+(!ko?(DS.n>1?'tes '+DS.n+' règles mesurables sont tenues':'ta règle mesurable est tenue')+'.'
       :(okn?okn+' règle'+(okn>1?'s':'')+' sur '+DS.n+' tenue'+(okn>1?'s':''):DS.n>1?'aucune de tes '+DS.n+' règles mesurables n’est tenue':'ta règle mesurable n’est pas tenue')
         +'. Pas tenue'+(ko>1?'s':'')+' : '+DS.ko.map(function(o){return o.x.label+' — '+String(o.v.txt).split(nom).join('')}).join(' ; ')+'.');
+  }
+  if(PR){
+    var mot={tenu:'plan tenu',partiel:'plan tenu en partie',pas:'plan pas tenu'}[PR.etat],okL=PR.it.filter(function(x){return x.ok}),koL=PR.it.filter(function(x){return !x.ok});
+    t+=' Ton équation : '+mot+(PR.etat==='tenu'?' ('+okL.map(function(x){return x.txt}).join(', ')+')':(okL.length?' — tenu : '+okL.map(function(x){return x.txt}).join(', ')+' ; pas tenu : ':' — ')+koL.map(function(x){return x.txt}).join(', '))+'.';
   }
   if(E.length)t+=' Par rapport à tes habitudes : '+E.map(function(e){return e.t}).join(' ; ')+'.';
   return t;
@@ -121,6 +128,7 @@ function dbfHTML(B){
     +'<div class="dbf-k">'+tuiles.map(function(x){return '<div class="dbf-t"><span>'+x[0]+'</span><b'+(x[3]?' class="'+x[3]+'"':'')+'>'+esc(x[1])+'</b>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'}).join('')+'</div>'
     +(B.DS?'<div class="dbf-dsc">'+B.DS.ok.map(function(o){return '<span class="dbf-p ok" data-tip="'+esc(o.v.tip||'')+'">'+dbfIco('checkmark_seal')+esc(o.x.label)+'</span>'}).join('')
       +B.DS.ko.map(function(o){return '<span class="dbf-p ko" data-tip="'+esc(o.v.txt)+'">'+dbfIco('xmark_circle')+esc(o.x.label)+'</span>'}).join('')+'</div>':'')
+    +(B.PR&&typeof eqPlanReelLigne==='function'?'<div class="dbf-pr"><span class="dbf-pr-t">Ton équation</span>'+eqPlanReelLigne(B.PR,B.PRauj)+'</div>':'')
     +(B.E.length?'<ul class="dbf-e">'+B.E.map(function(e){return '<li class="e-'+e.ton+'">'+esc(e.t.charAt(0).toUpperCase()+e.t.slice(1))+'</li>'}).join('')+'</ul>':'')
     +(B.H.n<5?'<p class="dbf-hab">'+(B.H.n?'Encore '+dbfPl(5-B.H.n,'séance')+' avec un relevé, et le débrief te compare à tes habitudes.':'Après cinq séances avec un relevé, le débrief te comparera à tes habitudes.')+'</p>':'')
     +'<blockquote class="dbf-txt">'+esc(B.txt)+'</blockquote>'

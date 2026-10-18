@@ -1980,6 +1980,93 @@ function eqCocherDiscipline(k,accs){
   return it.length;
 }
 
+/* ══════════ Ton plan face au réel ══════════
+   Une idée de la synchro Tradovate, choisie par l'utilisateur (18 octobre 2026 : « l'Équation du risque compare aussi ton
+   plan au réel : Plan tenu : taille ✓, horaires ✓, 1 trade hors fenêtre ») — ce que l'équation de ce jour-là t'a dit, face
+   à tes trades (les carnets : relevé ou synchro Tradovate, heure de Paris ; une position compte pour un trade,
+   dsvPositions de verif.js), compte par compte :
+   - la taille : ta taille du jour (ta saisie, sinon le conseil), dans le contrat de ta stratégie (un mini vaut dix micros) ;
+     une journée au stop (le feu, ou ta taille à « aucune entrée ») : aucune entrée ;
+   - les horaires : ta fenêtre (celle de ta Discipline, sinon les heures de ta stratégie) et l'heure d'entrée de chaque trade ;
+   - les annonces fortes : tu coupes autour — à plat de 5 min avant à 15 min après (élargi à la règle news de ta firme) ;
+     tu réduis — la moitié de ta taille au plus, de 15 min avant à 15 min après ; tu les trades — rien à lire.
+   Les comptes visés par l'équation (sinon ceux qui ont tradé). Rien n'est écrit : la lecture se refait à chaque dessin.
+   null : pas d'équation ce jour-là, ou pas de trade au carnet. */
+var EQ_PR_MOT={tenu:'Plan tenu',partiel:'Plan tenu en partie',pas:'Plan pas tenu'};
+var EQ_PR_RANG={pas:0,partiel:1,tenu:2};
+function eqPlanReel(k){
+  if(typeof dsvTrades!=='function'||typeof dsvPositions!=='function'||typeof dsvHM!=='function')return null;
+  var d=getUserData()||{},f=(d.rituals||{})[k];
+  if(!f||typeof f!=='object'||!(f.feu||f.cpt||Number(f.posee)>0))return null;
+  var T=dsvTrades(k),K=Object.keys(T).filter(function(n){return T[n]&&T[n].length});if(!K.length)return null;
+  var accs=Array.isArray(f.accs)&&f.accs.length?f.accs:null,vises=accs?K.filter(function(n){return accs.indexOf(n)>=0}):K;
+  if(!vises.length)return null;
+  var S=eqStrat(),MX=eqMarche(S.marche),ct=eqContrat(eqProfilEff(d)),H=eqHeuresFen(S.heures,MX,k),A=EQ_ANN[S.annonces]?S.annonces:'reduis';
+  var vit=EQ.ouvert&&EQ.k===k&&EQ.auto&&EQ.auto.clipsize&&EQ.auto.clipsize.cpt||null;
+  var ann=null;if(A!=='trade'&&typeof dsvAnnonces==='function'){try{ann=dsvAnnonces(k)}catch(_){ann=null}}
+  // Une taille dans le contrat de ta stratégie : « 3 micros », « 2 minis » (des micros pris pour un plan en minis : leur nombre).
+  var fq=function(q){if(ct==='mini'&&Math.abs(q-Math.round(q))>1e-6)return eqPlur(Math.round(q*10),'micro');return eqClipU(Math.round(q*100)/100,ct)};
+  var nomAn=function(e){return String(e.titre||'').replace(/\s+m\/m$/i,'')};
+  var cpt={},L=[];
+  vises.forEach(function(n){
+    var X=T[n].map(function(x){var rac=typeof sgRacine==='function'?sgRacine(x.t&&x.t.sym):'',mi=rac&&eqEstMicro(rac),q=x.q;
+      if(ct==='micro'&&rac&&!mi)q*=10;else if(ct==='mini'&&mi)q=q/10;
+      return {t:x.t,s:x.s,e:x.e,q:q}});
+    var P=dsvPositions(X);if(!P.length)return;
+    // (le plan qui compte est celui qui a été posé, écrit dans la fiche ; la lecture du moment seulement s'il n'y est pas)
+    var it=[],c=f.cpt&&f.cpt[n]&&f.cpt[n].clipsize,cv=c&&c.val!=null&&c.val!==''&&isFinite(+c.val)?+c.val:vit&&vit[n]?vit[n].clip:null;
+    var stop=f.feu==='stop'||cv===0,mx=Math.max.apply(null,P.map(function(p){return p.max}));
+    if(stop){
+      it.push({id:'taille',ok:false,txt:'journée au stop · '+eqPlur(P.length,'trade'),
+        tip:'Ton équation disait : aucune entrée'+(f.feu==='stop'?' (feu au stop)':'')+'. '+eqPlur(P.length,'trade')+' quand même, de '+dsvHM(P[0].s)+' à '+dsvHM(P[P.length-1].s)+' (heure de Paris).'});
+    }else if(cv>0){
+      var br=P.filter(function(p){return p.max>cv+1e-6});
+      it.push(br.length?{id:'taille',ok:false,txt:fq(br[0].max)+' à '+dsvHM(br[0].tmax)+(br.length>1?' · et '+eqPlur(br.length-1,'autre fois','autres fois'):''),
+          tip:'Ta taille du jour : '+eqClipU(cv,ct)+' au plus'+(c&&c.man?' (ta saisie)':'')+'. Au-delà : '+br.map(function(p){return fq(p.max)+' à '+dsvHM(p.tmax)}).join(', ')+' (heure de Paris).'}
+        :{id:'taille',ok:true,txt:'taille',tip:'Ta plus grosse position : '+fq(mx)+' — ta taille du jour : '+eqClipU(cv,ct)+' au plus'+(c&&c.man?' (ta saisie)':'')+'.'});
+    }
+    var I=null;try{I=eqInfoCompte(n,k,{Tc:[],T:[]})}catch(_){I=null}
+    var Wd=I&&I.fen&&I.fen.length?I.fen:null,W=Wd||H.L||[],src=Wd?'ta Discipline':'les heures de ta stratégie';
+    if(!stop&&W.length){
+      var wt=W.map(function(w){return w.t}).join(' · '),dehors=function(p){return p.ent.filter(function(z){return !eqDans(Math.floor(z.s/60)%1440,W)})};
+      var hors=P.filter(function(p){return dehors(p).length});
+      it.push(hors.length?{id:'heure',ok:false,txt:hors.length===1?'1 trade hors fenêtre':hors.length+' trades hors fenêtre',
+          tip:'Ta fenêtre ('+src+') : '+wt+', heure de Paris. Hors fenêtre : '+hors.map(function(p){return dsvHM(dehors(p)[0].s)}).join(', ')+'.'}
+        :{id:'heure',ok:true,txt:'horaires',tip:'Toutes tes entrées dans ta fenêtre ('+src+') : '+wt+', heure de Paris.'});
+    }
+    if(!stop&&A!=='trade'&&ann&&ann.length&&(A==='coupe'||cv>0)){
+      var E=EQ_ANN[A],nw=I&&I.news&&I.news.min||0,av=A==='coupe'?Math.min(E.av,-nw):E.av,ap=A==='coupe'?Math.max(E.ap,nw):E.ap;
+      var moit=cv>0?Math.max(1,Math.floor(cv/2)):null,pb=[];
+      ann.forEach(function(e){var de=e.s+av*60,a=e.s+ap*60;
+        P.forEach(function(p){if(p.s<=a&&p.e>=de&&(A==='coupe'||p.max>moit+1e-6))pb.push({e:e,p:p,de:de,a:a})})});
+      var quoi=ann.length===1?nomAn(ann[0])+' ('+dsvHM(ann[0].s)+')':'tes '+ann.length+' annonces fortes';
+      var plage=ann.map(function(e){return nomAn(e)+' : '+dsvHM(e.s+av*60)+' → '+dsvHM(e.s+ap*60)}).join(' · ');
+      if(A==='coupe')it.push(pb.length?{id:'annonces',ok:false,txt:'position ouverte pendant '+nomAn(pb[0].e),
+          tip:'Tu coupes autour des annonces fortes, à plat '+plage+' (heure de Paris). Position ouverte : '+pb.map(function(z){return dsvHM(z.p.s)+' → '+dsvHM(z.p.e)+' ('+nomAn(z.e)+')'}).join(', ')+'.'}
+        :{id:'annonces',ok:true,txt:'à plat pendant '+(ann.length===1?nomAn(ann[0]):'les annonces'),tip:'Tu coupes autour des annonces fortes : à plat '+plage+' (heure de Paris), c’est tenu pour '+quoi+'.'});
+      else it.push(pb.length?{id:'annonces',ok:false,txt:fq(pb[0].p.max)+' pendant '+nomAn(pb[0].e),
+          tip:'Tu réduis ta taille autour des annonces fortes : '+eqClipU(moit,ct)+' au plus, '+plage+' (heure de Paris). Pris : '+pb.map(function(z){return fq(z.p.max)+' à '+dsvHM(z.p.tmax)+' ('+nomAn(z.e)+')'}).join(', ')+'.'}
+        :{id:'annonces',ok:true,txt:'taille réduite pendant '+(ann.length===1?nomAn(ann[0]):'les annonces'),tip:'Tu réduis ta taille autour des annonces fortes : '+eqClipU(moit,ct)+' au plus, '+plage+' (heure de Paris) — c’est tenu.'});
+    }
+    if(!it.length)return;
+    var okn=it.filter(function(x){return x.ok}).length,r={k:n,n:P.length,it:it,etat:okn===it.length?'tenu':okn?'partiel':'pas'};
+    cpt[n]=r;L.push(r);
+  });
+  if(!L.length)return null;
+  return {k:k,auj:k===eqAuj(),cpt:cpt,L:L,tenus:L.filter(function(r){return r.etat==='tenu'}).length};
+}
+// Le moins tenu de plusieurs comptes (un groupe linké : ses comptes tradent les mêmes trades).
+function eqPlanPire(L){return (L||[]).filter(Boolean).reduce(function(m,r){return !m||EQ_PR_RANG[r.etat]<EQ_PR_RANG[m.etat]?r:m},null)}
+/* La ligne : « Plan tenu » (le vert d'une règle tenue), « Plan tenu en partie » (orange), « Plan pas tenu » (rouge), puis
+   chaque point, tenu (une coche verte) ou pas (une croix rouge), le détail dans sa bulle. */
+function eqPlanReelLigne(r,auj,o){
+  if(!r)return '';o=o||{};
+  var prov=auj?' Pour l’instant : la séance n’est peut-être pas finie.':'';
+  return '<p class="eq-pr '+r.etat+(o.cls?' '+o.cls:'')+'"><b>'+EQ_PR_MOT[r.etat]+(o.selon?' · selon le compte':'')+'</b>'
+    +r.it.map(function(x){return '<span class="eq-pr-i '+(x.ok?'ok':'ko')+'" tabindex="0" data-tip="'+eqE(x.tip+prov)+'">'+eqIco(x.ok?'ok':'x')+'<span>'+eqE(x.txt)+'</span>'
+      +'<span class="eq-sr">'+(x.ok?' : tenu':' : pas tenu')+'</span></span>'}).join('')+'</p>';
+}
+
 /* ══════════ Les sources (fonctions Vercel) ══════════
    En local et dans les tests, elles n'existent pas : chaque source tombe proprement
    (« indisponible ») et l'équation se règle à la main. Les données du Mode Trading (MT)
@@ -2711,6 +2798,7 @@ function eqCjVals(nom){
 }
 function eqComptesJourHTML(){
   var C=EQ.ctx||{},I=C.infos||[],acc=(getUserData()||{}).accounts||{},f=EQ.f;if(!eqActifs().length)return '';
+  var PR=null;try{PR=eqPlanReel(EQ.k)}catch(_){PR=null}
   var G=eqGroupesLk(I),dans={},U=[];G.forEach(function(g){g.m.forEach(function(n){dans[n]=1});U.push({g:g})});
   I.forEach(function(i){if(!dans[i.nom])U.push({i:i})});
   var max=6,ouv=!!EQ.cjOuv,L=ouv||U.length<=max?U:U.slice(0,max);
@@ -2720,14 +2808,18 @@ function eqComptesJourHTML(){
     var noms=u.g?u.g.m:[u.i.nom],t=u.g?u.g.nom:eqNomCompte(u.i.nom),V=noms.map(eqCjVals),V0=V[0]||[];
     var vals=V0.map(function(x,j){var tous=V.every(function(v){return v[j]&&v[j][1]===x[1]});return [x[0],tous?x[1]:'selon le compte',x[2]]});
     var Fe=noms.map(eqFeuCompte).reduce(function(a,b){return eqPire(a,b)},null),ft=Fe?'Son feu : '+EQ_FEUX[Fe].nom:'Son feu : à venir';
+    // Ce qu'il a fait de son plan (ses trades du jour) ; un groupe linké : le moins tenu de ses comptes.
+    var prs=PR?noms.map(function(n){return PR.cpt[n]}).filter(Boolean):[],pp=eqPlanPire(prs);
+    var selon=pp&&prs.some(function(r){return r.etat!==pp.etat||r.it.map(function(x){return x.txt}).join('|')!==pp.it.map(function(x){return x.txt}).join('|')});
     return '<div class="eq-cj-r">'+lg(noms)
       +'<span class="eq-cj-n"><b>'+eqE(t)+'</b><small>'+(u.g?eqIco('lien')+noms.length+' comptes linkés':eqE(EQ_PH[u.i.type]||''))+'</small></span>'
       +'<span class="eq-cj-v">'+vals.map(function(x){return '<span class="eq-hpp" data-tip="'+eqE(x[2])+'">'+eqIco(x[0])+'<span>'+eqE(x[1])+'</span></span>'}).join('')
-        +'<i class="eq-cj-f '+(Fe||'')+'" role="img" aria-label="'+eqE(ft)+'" data-tip="'+eqE(ft)+'"></i></span></div>'};
+        +'<i class="eq-cj-f '+(Fe||'')+'" role="img" aria-label="'+eqE(ft)+'" data-tip="'+eqE(ft)+'"></i></span>'
+      +(pp?eqPlanReelLigne(pp,PR.auj,{selon:selon}):'')+'</div>'};
   var reste=U.length-L.length,rv=!!EQ.repVoir,n=(f.accs||[]).length;
   return '<section class="eq-cj" id="eq-cj-s" data-nav="eq-f-comptes" aria-labelledby="eq-fh-cj">'
     +'<header class="eq-fv-h"><span class="eq-fv-i" aria-hidden="true" style="--eq-c:'+eqFam('clipsize').c+'">'+eqIco('portefeuille')+'</span><h2 id="eq-fh-cj" data-f="h-cj" tabindex="-1">Tes comptes aujourd’hui</h2>'
-      +'<em>'+eqPlur(I.length,'compte')+'</em>'
+      +'<em>'+eqPlur(I.length,'compte')+(PR?'<span class="eq-cj-pr"> · plan tenu sur '+PR.tenus+' / '+PR.L.length+(PR.auj?' pour l’instant':'')+'</span>':'')+'</em>'
       +'<button type="button" class="eq-cj-rep'+(rv?' on':'')+'" data-f="cj-rep" aria-expanded="'+rv+'" aria-controls="eq-cj-rep" onclick="eqRepVoir(!EQ.repVoir)">'+eqIco('lien')
         +'<span>'+(n?'Reporter sur '+eqPlur(n,'compte'):'Choisir mes comptes')+'</span>'+eqIco('chevron')+'</button></header>'
     +'<div class="eq-cj-rp" id="eq-cj-rep"'+(rv?'':' hidden')+'>'+(rv?eqReportHTML():'')+'</div>'
