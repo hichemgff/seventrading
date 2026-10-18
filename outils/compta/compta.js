@@ -37,6 +37,15 @@ function cpM(v,signe){
 function cpNb(v,d){return (Number(v)||0).toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 /* Une dépense d'activation de financé n'est pas un compte acheté. */
 function cpAchat(e){return !/^activation/i.test(String(e.comment||'').trim())}
+/* L'argent est réel : un compte démo (estDemo) n'a ni achat, ni payout, ni issue lue par une ligne. Les comptes d'un monde
+   (m : le réel par défaut, 'demo', 'tout'), dans un objet de la forme de data.accounts. */
+function cpDemo(a){return typeof estDemo==='function'&&estDemo(a)}
+function cpComptesDuMonde(data,m){
+  var A=(data&&data.accounts)||{};m=m||'reel';
+  if(m==='tout')return A;
+  var o={};Object.keys(A).forEach(function(k){if(A[k]&&(m==='demo')===cpDemo(A[k]))o[k]=A[k]});
+  return o;
+}
 function cpCle(nom){var k=typeof firmKey==='function'?firmKey(nom):String(nom||'').toUpperCase();return k||'_'}
 function cpPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function cpMoisCourt(k){
@@ -70,9 +79,11 @@ function cpLignes(kind){
 
 /* Ce qu'est devenu le compte d'une ligne d'achat : on le lit sur le compte
    lui-même quand la ligne le nomme (validé, cramé, en cours, payé), sinon sur
-   les cases « Validé » et « Payout » de la ligne. */
-function cpIndexComptes(data){
-  var A=data.accounts||{}, I={}, enfant={}, payes={};
+   les cases « Validé » et « Payout » de la ligne.
+   o.monde : les comptes indexés — le réel par défaut (un compte démo n'a ni achat ni payout : une ligne de la
+   comptabilité ne lit jamais son issue), 'demo' ou 'tout' sur demande (jdMondeOk). */
+function cpIndexComptes(data,o){
+  var A=cpComptesDuMonde(data,o&&o.monde), I={}, enfant={}, payes={};
   // Un financé nommé par une ligne du registre des payouts a payé.
   ((data.accounting&&data.accounting.payouts)||[]).forEach(function(r){if(Number(r.amount)>0&&r.account)payes[String(r.account).trim().toLowerCase()]=1});
   var aPaye=function(n,f){
@@ -190,7 +201,7 @@ function cpRelierHTML(r){
   var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
   (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1});
   var L=Object.keys(A).filter(function(n){
-    var a=A[n];if(!a)return false;
+    var a=A[n];if(!a||cpDemo(a))return false;   // un compte démo n'a pas d'achat à relier
     if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;
     var nm=typeof nomCompte==='function'?nomCompte(a):n;
     if(pris[String(nm).toLowerCase()]||pris[n.toLowerCase()])return false;
@@ -207,7 +218,7 @@ function cpRelierHTML(r){
 function cpRelier(id,cle){
   var r=acctData().expenses.find(function(e){return e.id===id}), a=((getUserData()||{}).accounts||{})[cle];
   cpStatutFin();
-  if(!r||!a)return;
+  if(!r||!a||cpDemo(a))return;
   r.account=typeof nomCompte==='function'?nomCompte(a):cle;
   delete r.statut;
   persist(); afterRowChange(); cpStatutFocus();
@@ -761,7 +772,10 @@ function cpjDateLongue(iso){var d=new Date(String(iso||'')+'T00:00:00');return i
 function cpjCompte(v){
   v=String(v==null?'':v).trim();if(!v)return '';
   var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), o=I[v.toLowerCase()];
-  return o&&o.nom?String(o.nom):v;
+  if(o&&o.nom)return String(o.nom);
+  // l'identifiant d'un compte démo (hors de l'index : il n'a pas d'issue à lire) se lit aussi par son nom
+  var A=(getUserData()||{}).accounts||{}, a=A[v];
+  return a&&cpDemo(a)&&typeof nomCompte==='function'?String(nomCompte(a)):v;
 }
 /* Ce qu'est devenu le compte d'une ligne d'achat (lu sur le compte, choisi à la main, ou à préciser). */
 function cpjEtat(r){

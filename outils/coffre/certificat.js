@@ -40,7 +40,8 @@ function vcDonnees(type,id){
       partage:(rec?'Record de payout chez ':'Nouveau payout chez ')+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
   }
   var A=data.accounts||{}, a=A[id];
-  if(!a)return null;
+  // un compte démo validé n'a pas de certificat : c'est un entraînement, rien ne le montre ni ne le partage
+  if(!a||(typeof estDemo==='function'&&estDemo(a)))return null;
   var pd=a.challenge||{}, days=Array.isArray(pd.days)?pd.days:[];
   var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
@@ -52,10 +53,11 @@ function vcDonnees(type,id){
     serie:'MT-'+(date||'0000').slice(0,4)+'-C'+vcSerie(id),
     partage:'Challenge '+nom+' validé'+(nSe?' en '+nSe+' séance'+(nSe>1?'s':''):'')+' ! #challenge'};
 }
-/* Les challenges validés, du plus récent. */
+/* Les challenges validés, du plus récent — les comptes réels seulement : un compte démo validé (estDemo) n'a ni certificat,
+   ni place dans la vitrine du coffre, ni partage dans la Communauté (qui lit cette liste). */
 function vcChallenges(data){
   var A=(data||getUserData()||{}).accounts||{};
-  return Object.keys(A).filter(function(k){return A[k]&&A[k].state==='passed'}).map(function(k){
+  return Object.keys(A).filter(function(k){return A[k]&&A[k].state==='passed'&&!(typeof estDemo==='function'&&estDemo(A[k]))}).map(function(k){
     var a=A[k], pd=a.challenge||{}, days=Array.isArray(pd.days)?pd.days:[];
     return {id:k,a:a,nom:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',date:String(a.passedAt||'').slice(0,10),
       pl:days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0),taille:Number(a.size)||0,

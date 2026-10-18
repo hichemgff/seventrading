@@ -11,10 +11,13 @@
   function signe(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function aujourd(){try{return todayISO()}catch(e){return new Date().toISOString().slice(0,10)}}
-  // Le P&L des seances d'un jour, tous comptes confondus.
-  function plDuJour(d,iso){
+  // Un compte démo (outils/demo/) s'entraîne à part : la bande, l'aurore et le bilan d'une journée lisent le réel, sauf la
+  // journée d'un compte démo, qui se lit avec les autres comptes démo (demo = true).
+  function estDemoV5(a){return typeof estDemo==='function'&&estDemo(a)}
+  // Le P&L des seances d'un jour, tous comptes (réels, ou démo) confondus.
+  function plDuJour(d,iso,demo){
     var t=0,n=0;
-    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k];['challenge','funded'].forEach(function(ph){
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k];if(estDemoV5(a)!==!!demo)return;['challenge','funded'].forEach(function(ph){
       var pd=a&&a[ph];if(!pd||!Array.isArray(pd.days))return;
       pd.days.forEach(function(j){if(String(j.date||'').slice(0,10)===iso){t+=parseFloat(j.pl)||0;n++}});
     })});
@@ -64,7 +67,8 @@
   }
   function acc(n){return (D().accounts||{})[n]||{}}
   guette('basculerPayout',function(n){return !!acc(n).payoutSorti},function(n){ileDire('$','','Payout sorti',nomDe(n),3000)});
-  guette('markChallengePassed',function(n){return acc(n).state==='passed'},function(n){ileDire('✓','ok','Challenge validé',nomDe(n)+' · compte financé créé',3200)});
+  // (un compte démo se valide en démo : aucun compte financé n'est créé)
+  guette('markChallengePassed',function(n){return acc(n).state==='passed'},function(n){var dm=estDemoV5(acc(n));ileDire('✓','ok',dm?'Validé en démo':'Challenge validé',nomDe(n)+(dm?'':' · compte financé créé'),3200)});
   guette('markAccountBlown',function(n){return acc(n).state==='blown'},function(n){ileDire('✗','ko','Compte cramé',nomDe(n),2800)});
   (function(){var f=window.openRiskDay;if(typeof f!=='function')return;
     window.openRiskDay=function(k){var r=f.apply(this,arguments);
@@ -76,7 +80,7 @@
   document.body.insertBefore(aur,document.body.firstChild);
   function humeur(){
     var d=D(),iso=aujourd(),j=plDuJour(d,iso),crame=false;
-    Object.keys(d.accounts||{}).forEach(function(k){if(String((d.accounts[k]||{}).blownAt||'').slice(0,10)===iso)crame=true});
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k]||{};if(!estDemoV5(a)&&String(a.blownAt||'').slice(0,10)===iso)crame=true});
     var c=crame||j.pl<0?'rouge':(j.pl>0?'vert':'');
     if(aur.dataset.h!==c){aur.dataset.h=c;aur.className='v2-aurore'+(c?' '+c:'')}
   }
@@ -94,7 +98,7 @@
     mv.sort(function(x,y){return x[0]<y[0]?-1:x[0]>y[0]?1:0});
     var ncum=[0];mv.forEach(function(m){ncum.push(ncum[ncum.length-1]+m[1])});
     Object.keys(d.accounts||{}).forEach(function(k){
-      var a=d.accounts[k];if(!a||a.state!=='active')return;
+      var a=d.accounts[k];if(!a||a.state!=='active'||estDemoV5(a))return;   // jamais un compte démo : la bande dit le réel
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
       // Les séances dans l'ordre, pour la petite courbe de la pastille.
       var js=(pd.days||[]).filter(function(j){return j&&(String(j.date||'').trim()||parseFloat(j.pl))}).slice()
@@ -371,9 +375,9 @@
   function verite(nom,idx,pl){
     if(!actif())return;
     var d=D(),a=(d.accounts||{})[nom]||{},ph=(typeof currentPhase!=='undefined'?currentPhase:a.phase)||'challenge',j=((a[ph]||{}).days||[])[idx]||{};
-    var jour=String(j.date||'').slice(0,10)||aujourd();
+    var jour=String(j.date||'').slice(0,10)||aujourd(), dm=estDemoV5(a);
     var l=lundi(jour),semaine=[],tot=0;
-    for(var i=0;i<5;i++){var dd=new Date(l);dd.setDate(l.getDate()+i);var k=iso(dd),v=plDuJour(d,k);semaine.push({k:k,pl:v.pl,n:v.n});tot+=v.pl}
+    for(var i=0;i<5;i++){var dd=new Date(l);dd.setDate(l.getDate()+i);var k=iso(dd),v=plDuJour(d,k,dm);semaine.push({k:k,pl:v.pl,n:v.n});tot+=v.pl}
     var mxx=Math.max.apply(null,semaine.map(function(s){return Math.abs(s.pl)}).concat([1]));
     var rec=d.risk&&d.risk.days&&d.risk.days[jour],vd=rec&&rec.verdict;
     var verdict=vd==='ok'?['ok','✓ Journée respectée']:vd==='ko'?['ko','✗ Règle cassée']:vd==='partial'?['mi','◐ Partiellement respectée']
@@ -385,7 +389,7 @@
       +'<div class="v2-verite-s">'+semaine.map(function(s,k){
           var hh=s.n?Math.max(6,Math.abs(s.pl)/mxx*100):4;
           return '<div class="'+(s.k===jour?'ici':'')+'"><i class="'+(s.n?(s.pl>=0?'up':'down'):'vide')+'" style="height:'+hh.toFixed(0)+'%;--k:'+k+'"></i><em>'+JL[k]+'</em></div>'}).join('')+'</div>'
-      +'<div class="v2-verite-t">Semaine : <b>'+signe(tot)+'</b> tous comptes confondus</div>'
+      +'<div class="v2-verite-t">Semaine : <b>'+signe(tot)+'</b> '+(dm?'tous comptes démo confondus':'tous comptes confondus')+'</div>'
       +'<div class="v2-verite-d '+verdict[0]+'">'+verdict[1]+'</div>'
       +'<div class="v2-verite-f">Touche pour continuer</div></div>';
     ver.classList.remove('on');void ver.offsetWidth;ver.classList.add('on');

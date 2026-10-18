@@ -28919,8 +28919,10 @@ html.v2 .ap-badge.dmo-pil{color:rgba(235,235,245,.86)}
 
 /* La carte d'un compte démo validé : « Passer en réel » est l'action utile. */
 .cpt-act.reel .cpt-ic{color:inherit}
-
-/* ═══ Les comptes démo — dm-reel ═══ */
+/* ═══ Les comptes démo — dm-reel ═══
+   La liste des membres de l'admin : à côté du nombre de ses comptes réels, ses comptes démo en petit (« +2 »), en gris. */
+#view-admin #admin-host .adm2-c .dmr-c{margin-left:4px;font-family:var(--v-sans)!important;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.55);white-space:nowrap}
+.dmr-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ═══ Les comptes démo — dm-social ═══ */
 
@@ -34135,7 +34137,7 @@ function cptaCompteDe(data,nomSaisi){
   const k=String(nomSaisi||'').trim().toLowerCase();if(!k)return null;
   const A=data.accounts||{};let tr=null;
   Object.keys(A).forEach(function(n){
-    if(tr)return;const a=A[n];if((a.phase||'challenge')!=='funded')return;
+    if(tr)return;const a=A[n];if(!a||(a.phase||'challenge')!=='funded'||estDemo(a))return;   // un compte démo n'a jamais de payout
     const src=a.sourceChallengeName&&A[a.sourceChallengeName];
     if(String(nomCompte(a)).toLowerCase()===k||n.toLowerCase()===k||(src&&String(nomCompte(src)).toLowerCase()===k))tr={nom:n,a:a};
   });
@@ -38162,11 +38164,12 @@ function profilAvatarHTML(P,photo){
     ?'<img class="pf-av" src="'+esc(photo)+'" alt="Photo de profil"/>'
     :'<div class="pf-av pf-av-vide jd-av" aria-hidden="true"'+jdAvStyle(currentUser&&currentUser.uid)+'>'+esc(profilInitiales(P))+'</div>';
 }
-/* Les chiffres du bandeau : ce que le membre a construit dans Minotor. */
+/* Les chiffres du bandeau : ce que le membre a construit dans Minotor — avec ses comptes réels (un compte démo s'entraîne
+   à part : il n'y compte pas). */
 function profilChiffres(){
   const d=getUserData()||{}, A=d.accounts||{};
   let actifs=0,total=0,seances=0,valides=0;
-  Object.keys(A).forEach(function(k){const a=A[k];if(!a)return;total++;
+  Object.keys(A).forEach(function(k){const a=A[k];if(!a||estDemo(a))return;total++;
     if(a.state==='active')actifs++;if(a.state==='passed')valides++;
     ['challenge','funded'].forEach(function(ph){((a[ph]||{}).days||[]).forEach(function(j){if(j&&(String(j.date||'').trim()||parseFloat(j.pl)))seances++})});
   });
@@ -44324,12 +44327,12 @@ function acctData(){return ensureAccountingShape(getUserData()||{}).accounting}
 /* La liste proposee a la saisie : tous les comptes ouverts, crames compris —
    une depense ou un payout peut concerner un compte qui n'existe plus. Le
    libelle affiche est celui que porte la carte, pour qu'on reconnaisse le
-   compte sans avoir a retenir sa cle. */
+   compte sans avoir a retenir sa cle. Jamais un compte démo : l'argent est réel. */
 function majListeComptes(){
   const dl=document.getElementById('account-list');
   if(!dl)return;
   const a=(getUserData()||{}).accounts||{};
-  dl.innerHTML=Object.keys(a).map(function(n){
+  dl.innerHTML=Object.keys(a).filter(function(n){return a[n]&&!estDemo(a[n])}).map(function(n){
     const c=a[n], ph=(c.phase||'challenge')==='funded'?(estLive(c)?'Live':'Financé'):'Challenge';
     const et=c.state==='blown'?' · cramé':c.state==='passed'?' · validé':'';
     return {v:c.displayName||n, l:ph+' · '+(c.propFirm||'—')+' · $'+((c.size||0)/1000)+'K'+et};
@@ -45206,7 +45209,8 @@ function adminFermer(){adminOuvert=null;adminDepTout=false;renderAdmin()}
    jamais tentee depuis cet ecran — il n'appelle que des fonctions de
    lecture, meme celles qui existent par ailleurs pour modifier. */
 function adminResumeCompte(d){
-  const accs=Object.values(d.accounts||{});
+  // Les comptes réels : un compte démo s'entraîne à part (demo = leur nombre, montré à côté et dans sa plaque « Démo »).
+  const tous=Object.values(d.accounts||{}).filter(Boolean), accs=tous.filter(function(a){return !estDemo(a)});
   const actifs=accs.filter(function(a){return (a.state||'active')==='active'}).length;
   const passes=accs.filter(function(a){return a.state==='passed'}).length;
   const crames=accs.filter(function(a){return a.state==='blown'}).length;
@@ -45214,7 +45218,7 @@ function adminResumeCompte(d){
   const dep=(d.accounting&&d.accounting.expenses)||[];
   const totPay=pay.reduce(function(s,r){return s+(Number(r.amount)||0)},0);
   const totDep=dep.reduce(function(s,r){return s+(Number(r.price)||0)},0);
-  return {n:accs.length,actifs:actifs,passes:passes,crames:crames,
+  return {n:accs.length,actifs:actifs,passes:passes,crames:crames,demo:tous.length-accs.length,
           payouts:pay.length,totPay:totPay,depenses:dep.length,totDep:totDep,
           net:totPay-totDep,before30:!!(d.before30&&Array.isArray(d.before30.moves)&&d.before30.moves.length),
           cycles:(d.cycles&&Array.isArray(d.cycles.liste))?d.cycles.liste.length:0};
@@ -45335,8 +45339,11 @@ async function adminSupprimerCompte(uid,name){
    seulement les comptes encore en vie. */
 function adminCartesHTML(d,uid){
   const accs=d.accounts||{};
+  // Une section : ses comptes (ph : 'challenge', 'funded' — les comptes réels — ou 'demo', les comptes d'entraînement,
+  // des challenges marqués demo, à part dans leur plaque « Démo »).
+  const dans=function(n,ph){const a=accs[n];if(!a)return false;return ph==='demo'?estDemo(a):!estDemo(a)&&(a.phase||'challenge')===ph};
   const groupe=function(phase,titre){
-    const noms=Object.keys(accs).filter(function(n){return (accs[n].phase||'challenge')===phase});
+    const noms=Object.keys(accs).filter(function(n){return dans(n,phase)});
     if(!noms.length)return '<div class="tv-mu" style="padding:6px 0">Aucun compte '+titre.toLowerCase()+'</div>';
     noms.sort(function(x,y){
       const ax=accs[x], ay=accs[y];
@@ -45344,19 +45351,21 @@ function adminCartesHTML(d,uid){
       const ey=ay.state==='blown'?2:(ay.state==='passed'?1:0);
       return ex!==ey?ex-ey:x.localeCompare(y);
     });
-    return '<div class="acc-cards">'+noms.map(function(n){return adminCarteHTML(uid,n,d,phase)}).join('')+'</div>';
+    return '<div class="acc-cards">'+noms.map(function(n){return adminCarteHTML(uid,n,d,phase==='demo'?'challenge':phase)}).join('')+'</div>';
   };
   // Repliés par défaut : un résumé, et les cartes au clic.
   const bloc=function(ph,titre){
-    const noms=Object.keys(accs).filter(function(n){return (accs[n].phase||'challenge')===ph});
+    const noms=Object.keys(accs).filter(function(n){return dans(n,ph)});
     const k=uid+'|'+ph, ouv=!!adminPlis[k];
     const c=function(st){return noms.filter(function(n){return (accs[n].state||'active')===st}).length};
     return '<button type="button" class="adm2-st adm2-pli'+(ouv?' ouv':'')+'" aria-expanded="'+ouv+'" onclick="adminPlier(\''+esc(k)+'\')">'+titre+' <span>'+noms.length+'</span>'
       +'<em class="adm2-res"><i class="a'+(c('active')?'':' z')+'">'+c('active')+' actif'+(c('active')>1?'s':'')+'</i><i class="p'+(c('passed')?'':' z')+'">'+c('passed')+' passé'+(c('passed')>1?'s':'')+'</i><i class="x'+(c('blown')?'':' z')+'">'+c('blown')+' cramé'+(c('blown')>1?'s':'')+'</i></em>'
       +'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>'
-      +(ouv?groupe(ph,titre.slice(0,-1)):'');
+      +(ouv?groupe(ph,ph==='demo'?'démo':titre.slice(0,-1)):'');
   };
-  return bloc('challenge','Challenges')+bloc('funded','Financés');
+  // Ses comptes démo, à part (seulement s'il en a) : ils ne se mêlent pas à ses challenges.
+  return bloc('challenge','Challenges')+bloc('funded','Financés')
+    +(Object.keys(accs).some(function(n){return dans(n,'demo')})?bloc('demo','Démo'):'');
 }
 /* L'historique complet des depenses de l'utilisateur, trie du plus recent
    au plus ancien — pas un total, la liste ligne par ligne telle qu'elle
@@ -48961,12 +48970,15 @@ function simSetTva(k,v){simPersist(function(d){
    enseigne, et dans quel etat. Cette lecture vient du carnet de comptes,
    pas du panier : elle dit ce qu'on a, quand le panier dit ce qu'on
    envisage. Les deux cote a cote evitent d'acheter un huitieme compte
-   chez une enseigne ou l'on en a deja sept qui dorment. */
+   chez une enseigne ou l'on en a deja sept qui dorment. Les comptes réels
+   seulement : un compte démo ne s'achète pas et ne pèse pas sur les plafonds
+   d'une firme (comptesMax). */
 function simParc(){
   const data=ensureAccountingShape(getUserData()||{});
   const idx=firmIndex(), parc={};
   Object.keys(data.accounts||{}).forEach(function(n){
     const a=data.accounts[n];
+    if(!a||estDemo(a))return;
     const k=firmRoot(firmKey(a.propFirm||''),idx.keys);
     if(!k)return;
     if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
@@ -58159,13 +58171,19 @@ function admLogoFirme(fm,cls){return fm&&fm.f?cpfLogo(fm.f,cls||'sm'):'<span cla
    jours : les jours de séance (une séance saisie ou importée : un résultat ou un P&L ; des comptes linkés le même jour = un jour),
    trades : le carnet (un trade copié dans les comptes d'un groupe compte une fois), fx : chaque fonction (ADM_FX), taille. */
 var ADM_MEMO=typeof WeakMap==='function'?new WeakMap():null;
+/* Les comptes démo (outils/demo/) : ce qui mesure l'usage de Minotor les compte (une séance, un trade, un vocal, le premier
+   compte : le membre se sert de l'app) ; ce qui parle de ses comptes de prop firm, non (« Comptes suivis », un challenge
+   validé, les comptes ouverts, les statistiques des firmes). */
+function admDemo(a){return typeof estDemo==='function'&&estDemo(a)}
 function admLecture(u){
   var d=(u&&u.data)||{};
   if(ADM_MEMO){var m=ADM_MEMO.get(d);if(m)return m}
-  var jours={}, ids={}, L={jours:[],derSeance:'',premSeance:'',trades:0,derTrade:'',vocaux:0,premCompte:'',derCompte:'',tailleTv:0};
+  var jours={}, ids={}, L={jours:[],derSeance:'',premSeance:'',trades:0,derTrade:'',vocaux:0,premCompte:'',derCompte:'',tailleTv:0,nReel:0,derReel:'',nDemo:0,derDemo:''};
   Object.keys(d.accounts||{}).forEach(function(k){
-    var a=d.accounts[k]||{}, c=admJ(a.createdAt);
-    if(/^\d{4}-\d\d-\d\d$/.test(c)){if(!L.premCompte||c<L.premCompte)L.premCompte=c;if(c>L.derCompte)L.derCompte=c}
+    var a=d.accounts[k]||{}, c=admJ(a.createdAt), dm=admDemo(a);
+    if(dm)L.nDemo++;else L.nReel++;
+    if(/^\d{4}-\d\d-\d\d$/.test(c)){if(!L.premCompte||c<L.premCompte)L.premCompte=c;if(c>L.derCompte)L.derCompte=c;
+      if(dm){if(c>L.derDemo)L.derDemo=c}else if(c>L.derReel)L.derReel=c}
     ['challenge','funded'].forEach(function(ph){
       var pd=a[ph]; if(!pd||typeof pd!=='object')return;
       (Array.isArray(pd.days)?pd.days:[]).forEach(function(j){
@@ -58194,7 +58212,9 @@ function admLecture(u){
    pages qui leur correspond, et ce qui dit qu'elles servent (n = combien de fois, der = la dernière fois, quand on le sait). */
 var ADM_FX=[
   {id:'comptes',nom:'Comptes suivis',sf:'creditcard',u:['compte','comptes'],
-    lit:function(d,L){return {n:Object.keys(d.accounts||{}).length,der:L.derCompte}}},
+    lit:function(d,L){return {n:L.nReel,der:L.derReel}}},
+  {id:'demo',nom:'Comptes démo',sf:'play_circle',u:['compte démo','comptes démo'],
+    lit:function(d,L){return {n:L.nDemo,der:L.derDemo}}},
   {id:'seances',nom:'Séances saisies',sf:'calendar_today',u:['séance','séances'],
     lit:function(d,L){return {n:L.jours.length,der:L.derSeance}}},
   {id:'carnet',nom:'Carnet de trades (relevés CSV)',sf:'arrow_down_doc',u:['trade','trades'],
@@ -58237,7 +58257,7 @@ var ADM_ETAPES=[
   {t:'Onboarding terminé',s:'son espace est en place',ok:function(u){return !!(u.data||{}).onboarded}},
   {t:'Un compte suivi',s:'au moins un compte de trading',ok:function(u){return Object.keys((u.data||{}).accounts||{}).length>0}},
   {t:'Une séance saisie',s:'au moins une séance enregistrée',ok:function(u,L){return L.jours.length>0}},
-  {t:'Un challenge validé',s:'ou un compte financé suivi',ok:function(u){return Object.values((u.data||{}).accounts||{}).some(function(a){return a&&(a.state==='passed'||(a.phase||'challenge')==='funded')})}},
+  {t:'Un challenge validé',s:'ou un compte financé suivi',ok:function(u){return Object.values((u.data||{}).accounts||{}).some(function(a){return a&&!admDemo(a)&&(a.state==='passed'||(a.phase||'challenge')==='funded')})}},
   {t:'Un payout déclaré',s:'dans sa comptabilité',ok:function(u){return (((u.data||{}).accounting||{}).payouts||[]).length>0}}
 ];
 function admEtape(u){var L=admLecture(u),k=0;for(var i=1;i<ADM_ETAPES.length;i++){if(ADM_ETAPES[i].ok(u,L))k=i;else break}return k}
@@ -58269,6 +58289,7 @@ function admStatsFirmes(){
   admMembres().forEach(function(u){
     var d=u.data||{}, A=d.accounts||{}, nomsF={};
     Object.keys(A).forEach(function(nom){
+      if(admDemo(A[nom]))return;   // un compte démo ne dit rien d'une firme (ni réussite, ni comptes suivis, ni _stats publiées)
       var a=A[nom]||{}, fm=admFirme(a.propFirm), s=g(fm);
       nomsF[nom]=fm.id; s.membres[u.uid]=1; s.comptes++;
       if(a.size)s.tailles[a.size]=(s.tailles[a.size]||0)+1;
@@ -58506,9 +58527,11 @@ function admATraiter(){
     F.forEach(function(f){var vu=false;(f.evals||[]).forEach(function(p){(p.tailles||[]).forEach(function(l){if(!vu&&cpfPromoActive(l)&&l.fin){var n=Math.round((Date.parse(cpfFinDate(l.fin))-Date.parse(auj))/864e5);if(n<=7){promos++;vu=true}}})})});
   }catch(_){}
   if(promos)L.push({k:'promo',grav:'o',n:promos,t:promos>1?'promos finissent sous 7 jours':'promo finit sous 7 jours',s:'Code et prix à mettre à jour dans le comparateur',go:"cpfAdmOnglet('firmes')",b:'Voir'});
-  var neufs=M.filter(function(u){var p=P[u.uid];return p&&p.creeLe>j14&&!adminResumeCompte(u.data).n}).length;
+  // (un membre qui s'entraîne sur un compte démo a commencé : il n'est pas « sans compte », et il peut « ne plus revenir »)
+  var aDes=function(u){var R=adminResumeCompte(u.data);return R.n||R.demo};
+  var neufs=M.filter(function(u){var p=P[u.uid];return p&&p.creeLe>j14&&!aDes(u)}).length;
   if(neufs)L.push({k:'neuf',grav:'o',n:neufs,t:neufs>1?'nouveaux inscrits sans compte':'nouvel inscrit sans compte',s:'Inscrits depuis moins de 14 jours, aucun compte suivi',go:"admVoirFiltre('sans')",b:'Relancer'});
-  var dodo=M.filter(function(u){return adminResumeCompte(u.data).n&&P[u.uid]&&!admActif(u.uid,14)}).length;
+  var dodo=M.filter(function(u){return aDes(u)&&P[u.uid]&&!admActif(u.uid,14)}).length;
   if(dodo)L.push({k:'dodo',grav:'b',n:dodo,t:dodo>1?'membres ne reviennent plus':'membre ne revient plus',s:'Des comptes suivis, mais pas de visite depuis 14 jours',go:"admVoirFiltre('inactifs')",b:'Voir'});
   // Un document qui approche la limite de Firestore (1 Mo) : au-delà, plus rien ne s'enregistre pour ce membre.
   var gros=M.map(function(u){return admLecture(u).taille}).filter(function(t){return t>=ADM_LIM*.7});
@@ -58556,7 +58579,8 @@ function admPilotage(){
   M.forEach(function(u,i){var p=P[u.uid],d=u.data||{};
     if(p&&p.creeLe)insc.push({d:admJ(p.creeLe),u:u});
     if(d.onboarded&&d.onboardedAt)obs.push({d:admDateDe(d.onboardedAt),u:u});
-    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k]||{};if(a.createdAt)cpts.push({d:admJ(a.createdAt),u:u,a:a,nom:k})});
+    // les comptes ouverts : les comptes réels (un compte démo n'est pas un compte de prop firm ouvert)
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k]||{};if(a.createdAt&&!admDemo(a))cpts.push({d:admJ(a.createdAt),u:u,a:a,nom:k})});
     ((d.accounting||{}).payouts||[]).forEach(function(x){if(x&&x.date)pays.push({d:admJ(x.date),v:Number(x.amount)||0,f:x.propfirm||'',u:u})});
     LS[i].jours.forEach(function(j){sea.push({d:j,u:u})});
   });
@@ -58681,7 +58705,7 @@ function admPilotage(){
   insc.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'neuf',t:'s’est inscrit'})});
   obs.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'ok',t:'a terminé l’onboarding'})});
   cpts.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'compte',t:'a ouvert '+(typeof nomCompte==='function'?nomCompte(x.a):x.nom)})});
-  M.forEach(function(u){Object.keys(u.data.accounts||{}).forEach(function(k){var a=u.data.accounts[k]||{};
+  M.forEach(function(u){Object.keys(u.data.accounts||{}).forEach(function(k){var a=u.data.accounts[k]||{};if(admDemo(a))return;
     if(a.passedAt)ev.push({d:admJ(a.passedAt),u:u,ic:'coupe',t:'a validé '+(typeof nomCompte==='function'?nomCompte(a):k),c:'ok'});
     if(a.blownAt)ev.push({d:admJ(a.blownAt),u:u,ic:'feu',t:'a cramé '+(typeof nomCompte==='function'?nomCompte(a):k),c:'ko'})})});
   pays.forEach(function(x){ev.push({d:x.d,u:x.u,ic:'dollar',t:'a déclaré un payout de '+admArgent(x.v)+(x.f?' ('+x.f+')':''),c:'pay'})});
@@ -58827,7 +58851,7 @@ function admDossier(u,R,I){
   var pays=(acc.payouts||[]).map(function(x){return {d:admJ(x&&x.date),v:Number(x&&x.amount)||0}});
   var deps=(acc.expenses||[]).map(function(x){return {d:admJ(x&&x.date),v:Number(x&&x.price)||0}});
   var cpts=[];
-  Object.keys(A).forEach(function(k){if(A[k]&&A[k].createdAt)cpts.push({d:admJ(A[k].createdAt)})});
+  Object.keys(A).forEach(function(k){if(A[k]&&A[k].createdAt&&!admDemo(A[k]))cpts.push({d:admJ(A[k].createdAt)})});
   var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
   var j30=0;if(P.jours)j30=admNbJours(u.uid,30);
   var mail=d.__email||'';
@@ -58836,7 +58860,8 @@ function admDossier(u,R,I){
     +'<button type="button" class="adm-b" onclick="adminFermer()">'+admIco('fermer')+'Fermer le dossier</button></div>';
   return admHero({cle:'dos-'+u.uid,mot:'Dossier',sur:'Dossier membre',titre:esc(I.nom),sous:esc(I.sous),droite:droite,
     chiffres:[
-      {l:'Comptes',ic:'compte',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés',spark:admParMois(cpts)},
+      {l:'Comptes',ic:'compte',v:R.n,ec:'<span class="adm-ec">'+R.actifs+' actifs</span>',sub:R.passes+' passés · '+R.crames+' cramés'+(R.demo?' · '+R.demo+' démo à part':''),spark:admParMois(cpts),
+        tip:R.demo?'Ses comptes réels : '+(R.demo>1?'ses '+R.demo+' comptes démo':'son compte démo')+' (son entraînement) '+(R.demo>1?'sont':'est')+' dans la plaque « Démo », sous ses comptes.':''},
       {l:'Payouts encaissés',ic:'dollar',v:Math.round(R.totPay),f:'$',t:R.totPay>0?'pos':'',ec:'<span class="adm-ec">'+admPl(R.payouts,'versement')+'</span>',sub:'12 derniers mois',spark:pm,st:'pos'},
       {l:'Dépenses',ic:'compte',v:Math.round(R.totDep),f:'$',t:R.totDep>0?'neg':'',ec:'<span class="adm-ec">'+admPl(R.depenses,'achat')+'</span>',sub:'comptes, resets, activations',spark:dm,st:'neg'},
       {l:'Net réel',ic:'net',v:Math.round(R.net),f:'$',t:R.net>0?'pos':R.net<0?'neg':'',ec:'<span class="adm-ec">'+(P.vuLe?'vu '+admRelatif(P.vuLe):'pas de visite')+'</span>',sub:j30+' jour'+(j30>1?'s':'')+' de visite sur 30',spark:admCumul(pm.map(function(v,i){return v-dm[i]})),st:R.net>=0?'pos':'neg'}
@@ -58945,7 +58970,7 @@ function admHeroMembres(L,T){
   var a7=act(admIlYa(7),auj), a7b=act(admIlYa(14),admIlYa(7));
   var sem=admListeSemaines(12), sI=sem.map(function(s){return insc.filter(function(x){return admSemaine(x.d)===s}).length});
   var sA=admListeJours(30).map(function(j){return L.filter(function(u){var p=P[u.uid];return p&&p.jours&&p.jours[j]}).length});
-  var cpts=[],pays=[],deps=[];L.forEach(function(u){var d=u.data||{};Object.values(d.accounts||{}).forEach(function(a){if(a&&a.createdAt)cpts.push({d:admJ(a.createdAt)})});
+  var cpts=[],pays=[],deps=[];L.forEach(function(u){var d=u.data||{};Object.values(d.accounts||{}).forEach(function(a){if(a&&a.createdAt&&!admDemo(a))cpts.push({d:admJ(a.createdAt)})});
     ((d.accounting||{}).payouts||[]).forEach(function(x){if(x)pays.push({d:admJ(x.date),v:Number(x.amount)||0})});((d.accounting||{}).expenses||[]).forEach(function(x){if(x)deps.push({d:admJ(x.date),v:Number(x.price)||0})})});
   var sC=admParMois(cpts), pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v});
   var sNet=admCumul(pm.map(function(v,i){return v-dm[i]}));
@@ -58954,7 +58979,8 @@ function admHeroMembres(L,T){
     chiffres:[
       {l:'Inscrits',ic:'membres',v:L.length,ec:admEcart(n30,n60),sub:'+'+n30+' sur 30 j',spark:sI,tip:'Tous les documents de membres. L’écart compare les inscriptions des 30 derniers jours aux 30 d’avant.'},
       {l:'Actifs 7 jours',ic:'actifs',v:a7,ec:admEcart(a7,a7b),sub:(L.length?admPct(a7,L.length):0)+' % des membres',spark:sA,tip:'Les membres venus au moins une fois ces 7 derniers jours, comparés aux 7 jours d’avant.'},
-      {l:'Comptes de trading',ic:'compte',v:somme('n'),ec:'<span class="adm-ec">'+somme('actifs')+' actifs</span>',sub:somme('passes')+' passés · '+somme('crames')+' cramés',spark:sC},
+      {l:'Comptes de trading',ic:'compte',v:somme('n'),ec:'<span class="adm-ec">'+somme('actifs')+' actifs</span>',sub:somme('passes')+' passés · '+somme('crames')+' cramés'+(somme('demo')?' · '+somme('demo')+' démo à part':''),spark:sC,
+        tip:somme('demo')?'Les comptes réels des membres. Leurs comptes démo (l’entraînement) sont comptés à part : '+somme('demo')+' chez '+admPl(T.filter(function(r){return r.demo}).length,'membre')+'.':''},
       {l:'Net cumulé',ic:'net',v:Math.round(net),f:'$',t:net>0?'pos':net<0?'neg':'',ec:'<span class="adm-ec '+(somme('totPay')>0?'up':'')+'">'+admArgent(somme('totPay'))+' encaissés</span>',sub:'payouts − dépenses',spark:sNet,st:net>=0?'pos':'neg',
         tip:'Tous les payouts reçus moins toutes les dépenses que les membres ont inscrits dans leur comptabilité.'}
     ]});
@@ -58963,7 +58989,7 @@ function admHeroMembres(L,T){
 function admHeroFirmes(S){
   var tot=S.reduce(function(t,s){t.c+=s.comptes;t.p+=s.chPasse;t.x+=s.chCrame;t.pay+=s.totPay;t.dep+=s.totDep;return t},{c:0,p:0,x:0,pay:0,dep:0});
   var cpts=[],pas=[],deps=[],pays=[];
-  admMembres().forEach(function(u){var d=u.data||{};Object.values(d.accounts||{}).forEach(function(a){if(!a)return;if(a.createdAt)cpts.push({d:admJ(a.createdAt)});if(a.passedAt)pas.push({d:admJ(a.passedAt)})});
+  admMembres().forEach(function(u){var d=u.data||{};Object.values(d.accounts||{}).forEach(function(a){if(!a||admDemo(a))return;if(a.createdAt)cpts.push({d:admJ(a.createdAt)});if(a.passedAt)pas.push({d:admJ(a.passedAt)})});
     ((d.accounting||{}).payouts||[]).forEach(function(x){if(x)pays.push({d:admJ(x.date),v:Number(x.amount)||0})});((d.accounting||{}).expenses||[]).forEach(function(x){if(x)deps.push({d:admJ(x.date),v:Number(x.price)||0})})});
   var pm=admParMois(pays,function(x){return x.v}), dm=admParMois(deps,function(x){return x.v}), net=tot.pay-tot.dep, r=admPct(tot.p,tot.p+tot.x);
   var cout=tot.p?tot.dep/tot.p:null, cm=admCumul(dm), pc=admCumul(admParMois(pas)), sCout=cm.map(function(v,i){return pc[i]?v/pc[i]:0});
@@ -59020,7 +59046,7 @@ function admHeroComparateur(){
    Les pages ouvertes et les appareils (compteurs anonymes, depuis le 15 octobre 2026), les fonctions adoptées (lues dans les
    documents), qui sont les membres (leurs réponses à l'onboarding), leur arrivée (onboarding, visite guidée) et le poids des
    documents. */
-var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges','scope'],funded:['Financés','creditcard'],live:['Live','dot_radiowaves_left_right'],
+var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges','scope'],funded:['Financés','creditcard'],live:['Live','dot_radiowaves_left_right'],demo:['Démo','play_circle'],
   fiche:['Fiche d’un compte','doc_text'],lien:['Groupe de comptes linkés','link'],equation:['Équation du risque','function'],trading:['Mode Trading','desktopcomputer'],
   risk:['Discipline','checkmark_shield'],riskday:['Discipline (un jour)','checkmark_shield'],stats:['Statistiques','chart_bar'],calendar:['Calendrier','calendar'],
   goals:['Objectifs','flag'],empire:['Empire','building_columns'],monde:['L’empire en 3D','globe'],'compta-global':['Comptabilité','money_dollar_circle'],
@@ -59313,10 +59339,10 @@ function admCsv(nom,lignes){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 }
 function admCsvMembres(){
-  admCsv('membres',[['E-mail','Pseudo','Identifiant','Inscrit le','Vu le','Jours actifs (30 j)','Comptes','Actifs','Passés','Cramés','Payouts','Total payouts','Dépenses','Total dépenses','Net','Onboarding','Séances','Dernière séance','Trades du carnet','Fonctions utilisées','Étape du parcours','Taille du document (Ko)']].concat(admMembres().map(function(u){
+  admCsv('membres',[['E-mail','Pseudo','Identifiant','Inscrit le','Vu le','Jours actifs (30 j)','Comptes','Actifs','Passés','Cramés','Payouts','Total payouts','Dépenses','Total dépenses','Net','Onboarding','Séances','Dernière séance','Trades du carnet','Fonctions utilisées','Étape du parcours','Taille du document (Ko)','Comptes démo']].concat(admMembres().map(function(u){
     var R=adminResumeCompte(u.data),p=admPres(u.uid)||{},L=admLecture(u);
     return [u.data.__email||'',(u.data.social&&u.data.social.pseudo)||'',u.uid,p.creeLe||'',p.vuLe||'',admNbJours(u.uid,30),R.n,R.actifs,R.passes,R.crames,R.payouts,R.totPay.toFixed(2),R.depenses,R.totDep.toFixed(2),R.net.toFixed(2),u.data.onboarded?'oui':'non',
-      L.jours.length,L.derSeance,L.trades,L.nFx,ADM_ETAPES[admEtape(u)].t,Math.round(L.taille/1024)];
+      L.jours.length,L.derSeance,L.trades,L.nFx,ADM_ETAPES[admEtape(u)].t,Math.round(L.taille/1024),R.demo||0];
   })));
 }
 function admCsvFirmes(){
@@ -59915,6 +59941,15 @@ function cpM(v,signe){
 function cpNb(v,d){return (Number(v)||0).toLocaleString('fr-FR',{minimumFractionDigits:d||0,maximumFractionDigits:d||0})}
 /* Une dépense d'activation de financé n'est pas un compte acheté. */
 function cpAchat(e){return !/^activation/i.test(String(e.comment||'').trim())}
+/* L'argent est réel : un compte démo (estDemo) n'a ni achat, ni payout, ni issue lue par une ligne. Les comptes d'un monde
+   (m : le réel par défaut, 'demo', 'tout'), dans un objet de la forme de data.accounts. */
+function cpDemo(a){return typeof estDemo==='function'&&estDemo(a)}
+function cpComptesDuMonde(data,m){
+  var A=(data&&data.accounts)||{};m=m||'reel';
+  if(m==='tout')return A;
+  var o={};Object.keys(A).forEach(function(k){if(A[k]&&(m==='demo')===cpDemo(A[k]))o[k]=A[k]});
+  return o;
+}
 function cpCle(nom){var k=typeof firmKey==='function'?firmKey(nom):String(nom||'').toUpperCase();return k||'_'}
 function cpPlur(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function cpMoisCourt(k){
@@ -59948,9 +59983,11 @@ function cpLignes(kind){
 
 /* Ce qu'est devenu le compte d'une ligne d'achat : on le lit sur le compte
    lui-même quand la ligne le nomme (validé, cramé, en cours, payé), sinon sur
-   les cases « Validé » et « Payout » de la ligne. */
-function cpIndexComptes(data){
-  var A=data.accounts||{}, I={}, enfant={}, payes={};
+   les cases « Validé » et « Payout » de la ligne.
+   o.monde : les comptes indexés — le réel par défaut (un compte démo n'a ni achat ni payout : une ligne de la
+   comptabilité ne lit jamais son issue), 'demo' ou 'tout' sur demande (jdMondeOk). */
+function cpIndexComptes(data,o){
+  var A=cpComptesDuMonde(data,o&&o.monde), I={}, enfant={}, payes={};
   // Un financé nommé par une ligne du registre des payouts a payé.
   ((data.accounting&&data.accounting.payouts)||[]).forEach(function(r){if(Number(r.amount)>0&&r.account)payes[String(r.account).trim().toLowerCase()]=1});
   var aPaye=function(n,f){
@@ -60068,7 +60105,7 @@ function cpRelierHTML(r){
   var data=getUserData()||{}, A=data.accounts||{}, k=cpCle(r.propfirm), pris={};
   (data.accounting.expenses||[]).forEach(function(e){if(e.account)pris[String(e.account).trim().toLowerCase()]=1});
   var L=Object.keys(A).filter(function(n){
-    var a=A[n];if(!a)return false;
+    var a=A[n];if(!a||cpDemo(a))return false;   // un compte démo n'a pas d'achat à relier
     if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return false;
     var nm=typeof nomCompte==='function'?nomCompte(a):n;
     if(pris[String(nm).toLowerCase()]||pris[n.toLowerCase()])return false;
@@ -60085,7 +60122,7 @@ function cpRelierHTML(r){
 function cpRelier(id,cle){
   var r=acctData().expenses.find(function(e){return e.id===id}), a=((getUserData()||{}).accounts||{})[cle];
   cpStatutFin();
-  if(!r||!a)return;
+  if(!r||!a||cpDemo(a))return;
   r.account=typeof nomCompte==='function'?nomCompte(a):cle;
   delete r.statut;
   persist(); afterRowChange(); cpStatutFocus();
@@ -60639,7 +60676,10 @@ function cpjDateLongue(iso){var d=new Date(String(iso||'')+'T00:00:00');return i
 function cpjCompte(v){
   v=String(v==null?'':v).trim();if(!v)return '';
   var I=window.CP_IDX||(window.CP_IDX=cpIndexComptes(getUserData()||{})), o=I[v.toLowerCase()];
-  return o&&o.nom?String(o.nom):v;
+  if(o&&o.nom)return String(o.nom);
+  // l'identifiant d'un compte démo (hors de l'index : il n'a pas d'issue à lire) se lit aussi par son nom
+  var A=(getUserData()||{}).accounts||{}, a=A[v];
+  return a&&cpDemo(a)&&typeof nomCompte==='function'?String(nomCompte(a)):v;
 }
 /* Ce qu'est devenu le compte d'une ligne d'achat (lu sur le compte, choisi à la main, ou à préciser). */
 function cpjEtat(r){
@@ -61245,10 +61285,12 @@ function cpaGauche(){
   else h.innerHTML=CPA.mode==='pay'?cpaPayHTML():cpaRapideHTML();
 }
 
+/* Un compte démo (estDemo) n'entre jamais dans la comptabilité : ni achat proposé, ni payout. */
+function cpaDemo(a){return typeof estDemo==='function'&&estDemo(a)}
 /* ─── Saisie rapide d'un payout : firme, compte financé, demandé et reçu ─── */
 function cpaComptesFinances(firme){
   var A=(getUserData()||{}).accounts||{}, k=firme?cpCle(firme):'';
-  return Object.keys(A).filter(function(n){var a=A[n];return a&&a.phase==='funded'})
+  return Object.keys(A).filter(function(n){var a=A[n];return a&&a.phase==='funded'&&!cpaDemo(a)})
     .map(function(n){var a=A[n], F=cpaFirmeDe(a.propFirm);return {cle:n,nom:typeof nomCompte==='function'?nomCompte(a):n,firme:F?F.nom:(a.propFirm||''),live:!!a.live,crame:a.state==='blown'}})
     .filter(function(c){return !k||cpCle(c.firme)===k})
     .sort(function(x,y){return (x.crame-y.crame)||(y.live-x.live)||x.nom.localeCompare(y.nom)});
@@ -61396,7 +61438,7 @@ function cpaPFirme(id){
 }
 /* Un clic coche ou décoche un compte : plusieurs comptes peuvent avoir payé ensemble. */
 function cpaPCompte(cle){
-  var A=(getUserData()||{}).accounts||{}, a=A[cle];if(!a)return;
+  var A=(getUserData()||{}).accounts||{}, a=A[cle];if(!a||cpaDemo(a))return;
   var F=cpaFirmeDe(a.propFirm), nom=typeof nomCompte==='function'?nomCompte(a):cle;
   var L=cpaPComptes(), i=L.findIndex(function(x){return x.toLowerCase()===nom.toLowerCase()});
   if(i>=0)L.splice(i,1);else L.push(nom);
@@ -62207,7 +62249,7 @@ function cpaComptesSansAchat(){
   var noms={};E.forEach(function(e){if(e.account)noms[String(e.account).trim().toLowerCase()]=1});
   var out=[];
   Object.keys(A).forEach(function(n){
-    var a=A[n];if(!a)return;
+    var a=A[n];if(!a||cpaDemo(a))return;   // un compte démo ne s'achète pas
     if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return;
     var nom=typeof nomCompte==='function'?nomCompte(a):n;
     if(noms[String(nom).toLowerCase()]||noms[n.toLowerCase()])return;
@@ -65905,7 +65947,8 @@ function vcDonnees(type,id){
       partage:(rec?'Record de payout chez ':'Nouveau payout chez ')+vcTxt(p.f)+' : '+vcMontant(p.v)+' encaissés. #payout'};
   }
   var A=data.accounts||{}, a=A[id];
-  if(!a)return null;
+  // un compte démo validé n'a pas de certificat : c'est un entraînement, rien ne le montre ni ne le partage
+  if(!a||(typeof estDemo==='function'&&estDemo(a)))return null;
   var pd=a.challenge||{}, days=Array.isArray(pd.days)?pd.days:[];
   var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
   var nSe=days.filter(function(d){return String(d.date||'').trim()||(parseFloat(d.pl)||0)}).length;
@@ -65917,10 +65960,11 @@ function vcDonnees(type,id){
     serie:'MT-'+(date||'0000').slice(0,4)+'-C'+vcSerie(id),
     partage:'Challenge '+nom+' validé'+(nSe?' en '+nSe+' séance'+(nSe>1?'s':''):'')+' ! #challenge'};
 }
-/* Les challenges validés, du plus récent. */
+/* Les challenges validés, du plus récent — les comptes réels seulement : un compte démo validé (estDemo) n'a ni certificat,
+   ni place dans la vitrine du coffre, ni partage dans la Communauté (qui lit cette liste). */
 function vcChallenges(data){
   var A=(data||getUserData()||{}).accounts||{};
-  return Object.keys(A).filter(function(k){return A[k]&&A[k].state==='passed'}).map(function(k){
+  return Object.keys(A).filter(function(k){return A[k]&&A[k].state==='passed'&&!(typeof estDemo==='function'&&estDemo(A[k]))}).map(function(k){
     var a=A[k], pd=a.challenge||{}, days=Array.isArray(pd.days)?pd.days:[];
     return {id:k,a:a,nom:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',date:String(a.passedAt||'').slice(0,10),
       pl:days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0),taille:Number(a.size)||0,
@@ -97899,7 +97943,9 @@ function rvSerie(L){
    et le rapport reçu / dépensé, chacun ramené vers la moyenne du trader tant que l'échantillon est court. */
 function rvH0(fid,nom){return {fid:fid,nom:nom||'',ch:0,val:0,cram:0,cours:0,fin:0,finPayes:0,nPay:0,recu:0,dep:0,delais:[],tailles:{},formules:{},termines:0,taux:0,roi:0,score:0,verdict:'aucun'}}
 function rvHisto(d,F){
-  var A=(d&&d.accounts)||{}, H={}, G=rvH0('*','Toutes'), enfant={}, parNom={};
+  // Les comptes réels : un compte démo (estDemo) n'a rien coûté ni rapporté, il ne dit rien d'une firme.
+  var A0=(d&&d.accounts)||{}, A={}, H={}, G=rvH0('*','Toutes'), enfant={}, parNom={};
+  Object.keys(A0).forEach(function(n){if(A0[n]&&!(typeof estDemo==='function'&&estDemo(A0[n])))A[n]=A0[n]});
   Object.keys(A).forEach(function(n){var a=A[n];if(!a)return;if(a.sourceChallengeName)enfant[a.sourceChallengeName]=n;
     parNom[n.toLowerCase()]=a;try{var nm=String(nomCompte(a)||'').toLowerCase();if(nm&&!parNom[nm])parNom[nm]=a}catch(e){}});
   var hDe=function(fid,nom){if(!fid)return null;return H[fid]||(H[fid]=rvH0(fid,F.nomDe(fid,nom)))};
@@ -104497,13 +104543,16 @@ function jdASwing(d){
 
 /* ══════════ 2. Le mode d'une ligne de la comptabilité ══════════ */
 // Les noms d'un compte (sa clé, son nom affiché) → sa clé, en minuscules ; construit une fois par lecture.
+// L'argent est réel : un compte démo (estDemo) n'est ni nommé par une ligne, ni compté dans le côté des comptes du membre ;
+// sw = le membre a le swing côté réel (son mode, ses modes, un compte réel du swing, une position qui n'est pas toute en démo) :
+// sans compte démo, c'est jdASwing.
 function jdIndexComptes(d){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};
-  var A=d.accounts||{}, I={}, po=null;
+  var A=d.accounts||{}, I={}, po=null, demo=function(a){return typeof estDemo==='function'&&estDemo(a)};
   try{po=typeof swcPortes==='function'?swcPortes(d):null}catch(_){po=null}
   var cotes={sc:0,sw:0};
   Object.keys(A).forEach(function(k){
-    var a=A[k];if(!a||typeof a!=='object')return;
+    var a=A[k];if(!a||typeof a!=='object'||demo(a))return;
     I[k.toLowerCase()]=k;
     var nm='';try{nm=typeof nomCompte==='function'?String(nomCompte(a)):String(a.displayName||'')}catch(_){nm=String(a.displayName||'')}
     nm=nm.trim().toLowerCase();if(nm&&!I[nm])I[nm]=k;
@@ -104511,7 +104560,12 @@ function jdIndexComptes(d){
     if(m!=='swing')cotes.sc++;
     if(m!=='scalping')cotes.sw++;
   });
-  return {I:I,d:d,po:po,cotes:cotes};
+  var sw=d.mode==='swing'||(Array.isArray(d.modes)&&d.modes.indexOf('swing')>=0)||cotes.sw>0;
+  if(!sw)try{sw=typeof swS==='function'&&swS(d).positions.some(function(p){
+    var ex=((p&&p.comptes)||[]).filter(function(k){return !!A[k]});
+    return !ex.length||ex.some(function(k){return !demo(A[k])});
+  })}catch(_){}
+  return {I:I,d:d,po:po,cotes:cotes,sw:!!sw};
 }
 function jdLigneComptes(row,X){
   X=X||jdIndexComptes();
@@ -104529,8 +104583,9 @@ function jdLigneMode(row,X){
     return sc&&sw?'deux':sw?'swing':'scalping';
   }
   if(row&&(row.mode==='scalping'||row.mode==='swing'))return row.mode;
-  // Sans compte ni mode : le côté de tous ses comptes, s'ils sont tous du même ; un membre sans swing, le scalping.
-  if(!jdASwing(X.d))return 'scalping';
+  // Sans compte ni mode : le côté de tous ses comptes réels, s'ils sont tous du même ; un membre sans swing (côté réel), le
+  // scalping.
+  if(!(X.sw!=null?X.sw:jdASwing(X.d)))return 'scalping';
   if(X.cotes.sw&&!X.cotes.sc)return 'swing';
   if(X.cotes.sc&&!X.cotes.sw&&!(X.d.mode==='swing'))return 'scalping';
   return null;
@@ -104671,10 +104726,15 @@ function swaSauver(){try{localStorage.setItem('jd-swa',JSON.stringify({cpta:SWA.
 function swaE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function swaSF(n,c){return typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF[n]?jdSF(n,c):''}
 function swaV2(){return document.documentElement.classList.contains('v2')}
-// Le filtre n'existe que pour un membre qui a le swing, dans le nouveau design (l'ancien thème n'a qu'un mode).
+// Le filtre n'existe que pour un membre qui a le swing, dans le nouveau design (l'ancien thème n'a qu'un mode). L'argent est
+// réel : un membre qui n'a le swing que sur ses comptes démo n'a pas de comptabilité du swing (jdIndexComptes(d).sw).
 function swaActif(d){
   if(!swaV2())return false;
-  try{return typeof jdASwing==='function'&&jdASwing(d)}catch(_){return false}
+  try{
+    if(typeof jdASwing!=='function'||!jdASwing(d))return false;
+    if(typeof jdADemo==='function'&&jdADemo(d))return !!jdIndexComptes(d).sw;
+    return true;
+  }catch(_){return false}
 }
 function swaModeUI(){return typeof jdMode==='function'&&jdMode()==='swing'?'swing':'scalping'}
 function swaMot(m){return m==='swing'?'Swing':m==='scalping'?'Scalping':'Tout'}
@@ -109731,6 +109791,21 @@ function swnCours(P){
     if(autres.length)swCharger('spark',autres.join(','));
   }catch(_){}
 }
+/* Les positions ouvertes de la bande : le réel seulement (outils/demo/). Une position dont tous les comptes sont démo n'y est
+   pas ; une position sur des comptes réels et démo n'y compte que ses comptes réels (une copie sans ses comptes démo : son
+   latent et sa taille sont ceux du réel) ; une position hors compte Minotor est du réel. Sans compte démo : les mêmes. */
+function swnReelles(d){
+  var A=(d&&d.accounts)||{}, demo=function(k){return !!A[k]&&typeof estDemo==='function'&&estDemo(A[k])};
+  return swOuvertes(d).map(function(p){
+    var C=Array.isArray(p.comptes)?p.comptes:[];
+    if(!C.some(demo))return p;
+    var ex=C.filter(function(k){return !!A[k]});
+    if(ex.length&&ex.every(demo))return null;
+    var q={};for(var x in p)q[x]=p[x];
+    q.comptes=C.filter(function(k){return !demo(k)});
+    return q;
+  }).filter(Boolean);
+}
 /* Le crochet de la bande (v5.js) : en mode Swing, les comptes du swing seulement, tes positions après le net réel, et la
    signature de leur forme (pas des cours : le latent change à sa place, sans redessiner la bande). Null en Scalping. */
 window.jdTickSwing=function(items,d){
@@ -109739,7 +109814,7 @@ window.jdTickSwing=function(items,d){
     d=d||(typeof getUserData==='function'?getUserData():null)||{};
     var po=typeof swcPortes==='function'?swcPortes(d):undefined;
     var L=(items||[]).filter(function(x){return jdCompteDuMode(x.k,'swing',d,po)});
-    var P=swOuvertes(d);if(P.length)swnCours(P);
+    var P=swnReelles(d);if(P.length)swnCours(P);
     var V=P.map(swnTkVal),M={};V.forEach(function(v){M[v.id]=v});
     SWN.vals=M;
     if(!SWN.raf)SWN.raf=requestAnimationFrame(function(){SWN.raf=0;swnTkPoser()});
@@ -110838,12 +110913,13 @@ function swf2HeroHTML(on,base){
 }
 
 /* ══════════ 3. Cycles ══════════ */
-// « Ce que tu détiens chez elle », compté sur les comptes du swing (Swing et les deux modes) : la forme de simParc.
+// « Ce que tu détiens chez elle », compté sur les comptes réels du swing (Swing et les deux modes) : la forme de simParc (un
+// compte démo ne s'achète pas et ne pèse pas sur les plafonds d'une firme).
 function swf2Parc(){
   var data=ensureAccountingShape(getUserData()||{}), idx=firmIndex(), parc={}, po=null;
   try{po=typeof swcPortes==='function'?swcPortes(data):null}catch(_){po=null}
   Object.keys(data.accounts||{}).forEach(function(n){
-    var a=data.accounts[n];if(!a)return;
+    var a=data.accounts[n];if(!a||(typeof estDemo==='function'&&estDemo(a)))return;
     if(typeof jdCompteDuMode==='function'&&!jdCompteDuMode(n,'swing',data,po||undefined))return;
     var k=firmRoot(firmKey(a.propFirm||''),idx.keys);if(!k)return;
     if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
@@ -111034,7 +111110,8 @@ function swf2RvMarque(h,fin,tip){
     if(!swf2Sw()||!d)return o.apply(this,arguments);
     try{
       var f=jdFiltreLignes('swing',d), A={}, acc=d.accounting||{};
-      Object.keys(d.accounts||{}).forEach(function(k){if(jdCompteDuMode(k,'swing',d,f.X&&f.X.po||undefined))A[k]=d.accounts[k]});
+      // les comptes réels du swing (un compte démo ne dit rien d'une firme : rvHisto l'écarte aussi)
+      Object.keys(d.accounts||{}).forEach(function(k){if(!(typeof estDemo==='function'&&estDemo(d.accounts[k]))&&jdCompteDuMode(k,'swing',d,f.X&&f.X.po||undefined))A[k]=d.accounts[k]});
       var d2=Object.assign({},d,{accounts:A,accounting:Object.assign({},acc,{expenses:(acc.expenses||[]).filter(f),payouts:(acc.payouts||[]).filter(f)})});
       var r=o.call(this,d2,F);
       SWF2.rv={comptes:Object.keys(A).length,sans:f.sans};
@@ -112226,9 +112303,40 @@ function dmoPasserReel(name){
   wizState.noms=[];
   if(typeof renderWiz==='function')renderWiz();
 }
-
 /* ═══ Les comptes démo — dm-reel ═══
-   Ce qui reste réel : la comptabilité, le coffre et ses certificats, le bilan, Cycles et Réinvestir, la bande défilante, Mon profil, l'admin. */
+   Ce qui reste réel : la comptabilité, le coffre et ses certificats, le bilan, Cycles et Réinvestir, la bande défilante, Mon profil, l'admin.
+   Le plus gros se fait là où les comptes se lisent (les modules eux-mêmes : cpIndexComptes, cpaComptesSansAchat,
+   vcChallenges, rvHisto, simParc, jdIndexComptes, bandeau, adminResumeCompte…) ; ici, deux enveloppes de l'admin, pour la
+   liste des membres :
+   - une ligne de membre (adminLigneCompte) : la colonne « Comptes » compte ses comptes réels (adminResumeCompte.n) ; ses
+     comptes démo s'y ajoutent en petit, « +2 », la bulle le dit ; un membre qui n'a que des comptes démo s'entraîne : sa
+     ligne n'est pas éteinte comme celle d'un membre sans compte ;
+   - le filtre « Sans compte » (adminFiltrer) : les membres qui n'ont aucun compte, ni réel ni démo (ceux à relancer, comme
+     « nouveaux inscrits sans compte » de « À traiter » ; un membre qui s'entraîne en démo a commencé).
+   Sans compte démo, la ligne et le filtre sont exactement ceux d'avant. */
+(function(){
+  var esc2=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  if(typeof adminLigneCompte==='function'){
+    var oL=adminLigneCompte;
+    adminLigneCompte=function(u){
+      var h=oL.apply(this,arguments), R;
+      try{R=adminResumeCompte(u.data)}catch(_){return h}
+      if(!R||!R.demo)return h;
+      if(!R.n)h=h.replace(/^(<button type="button" class="adm2-row[^"]*?) vide"/,'$1"');
+      var tip=R.demo>1?'Et '+R.demo+' comptes démo (son entraînement), comptés à part':'Et un compte démo (son entraînement), compté à part';
+      return h.replace('data-l="Comptes"><b>'+R.n+'</b></span>',
+        'data-l="Comptes"><b>'+R.n+'</b><small class="dmr-c" data-tip="'+esc2(tip)+'">+'+R.demo+'<span class="dmr-sr"> démo</span></small></span>');
+    };
+  }
+  if(typeof adminFiltrer==='function'){
+    var oF=adminFiltrer;
+    adminFiltrer=function(L){
+      var r=oF.apply(this,arguments);
+      if(typeof adminFiltre==='undefined'||adminFiltre!=='sans')return r;
+      return r.filter(function(u){try{return !adminResumeCompte(u.data).demo}catch(_){return true}});
+    };
+  }
+})();
 
 /* ═══ Les comptes démo — dm-social ═══
    Ce qui reste réel, côté Communauté et Empire : la Communauté (aucun moyen de partager une séance démo, ni rien d'autre), l'Empire et le monde. */
@@ -113093,10 +113201,13 @@ function jdMenuReplier(off){
   function signe(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',')}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function aujourd(){try{return todayISO()}catch(e){return new Date().toISOString().slice(0,10)}}
-  // Le P&L des seances d'un jour, tous comptes confondus.
-  function plDuJour(d,iso){
+  // Un compte démo (outils/demo/) s'entraîne à part : la bande, l'aurore et le bilan d'une journée lisent le réel, sauf la
+  // journée d'un compte démo, qui se lit avec les autres comptes démo (demo = true).
+  function estDemoV5(a){return typeof estDemo==='function'&&estDemo(a)}
+  // Le P&L des seances d'un jour, tous comptes (réels, ou démo) confondus.
+  function plDuJour(d,iso,demo){
     var t=0,n=0;
-    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k];['challenge','funded'].forEach(function(ph){
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k];if(estDemoV5(a)!==!!demo)return;['challenge','funded'].forEach(function(ph){
       var pd=a&&a[ph];if(!pd||!Array.isArray(pd.days))return;
       pd.days.forEach(function(j){if(String(j.date||'').slice(0,10)===iso){t+=parseFloat(j.pl)||0;n++}});
     })});
@@ -113146,7 +113257,8 @@ function jdMenuReplier(off){
   }
   function acc(n){return (D().accounts||{})[n]||{}}
   guette('basculerPayout',function(n){return !!acc(n).payoutSorti},function(n){ileDire('$','','Payout sorti',nomDe(n),3000)});
-  guette('markChallengePassed',function(n){return acc(n).state==='passed'},function(n){ileDire('✓','ok','Challenge validé',nomDe(n)+' · compte financé créé',3200)});
+  // (un compte démo se valide en démo : aucun compte financé n'est créé)
+  guette('markChallengePassed',function(n){return acc(n).state==='passed'},function(n){var dm=estDemoV5(acc(n));ileDire('✓','ok',dm?'Validé en démo':'Challenge validé',nomDe(n)+(dm?'':' · compte financé créé'),3200)});
   guette('markAccountBlown',function(n){return acc(n).state==='blown'},function(n){ileDire('✗','ko','Compte cramé',nomDe(n),2800)});
   (function(){var f=window.openRiskDay;if(typeof f!=='function')return;
     window.openRiskDay=function(k){var r=f.apply(this,arguments);
@@ -113158,7 +113270,7 @@ function jdMenuReplier(off){
   document.body.insertBefore(aur,document.body.firstChild);
   function humeur(){
     var d=D(),iso=aujourd(),j=plDuJour(d,iso),crame=false;
-    Object.keys(d.accounts||{}).forEach(function(k){if(String((d.accounts[k]||{}).blownAt||'').slice(0,10)===iso)crame=true});
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k]||{};if(!estDemoV5(a)&&String(a.blownAt||'').slice(0,10)===iso)crame=true});
     var c=crame||j.pl<0?'rouge':(j.pl>0?'vert':'');
     if(aur.dataset.h!==c){aur.dataset.h=c;aur.className='v2-aurore'+(c?' '+c:'')}
   }
@@ -113176,7 +113288,7 @@ function jdMenuReplier(off){
     mv.sort(function(x,y){return x[0]<y[0]?-1:x[0]>y[0]?1:0});
     var ncum=[0];mv.forEach(function(m){ncum.push(ncum[ncum.length-1]+m[1])});
     Object.keys(d.accounts||{}).forEach(function(k){
-      var a=d.accounts[k];if(!a||a.state!=='active')return;
+      var a=d.accounts[k];if(!a||a.state!=='active'||estDemoV5(a))return;   // jamais un compte démo : la bande dit le réel
       var ph=a.phase||'challenge',pd=a[ph]||{},t=0;
       // Les séances dans l'ordre, pour la petite courbe de la pastille.
       var js=(pd.days||[]).filter(function(j){return j&&(String(j.date||'').trim()||parseFloat(j.pl))}).slice()
@@ -113453,9 +113565,9 @@ function jdMenuReplier(off){
   function verite(nom,idx,pl){
     if(!actif())return;
     var d=D(),a=(d.accounts||{})[nom]||{},ph=(typeof currentPhase!=='undefined'?currentPhase:a.phase)||'challenge',j=((a[ph]||{}).days||[])[idx]||{};
-    var jour=String(j.date||'').slice(0,10)||aujourd();
+    var jour=String(j.date||'').slice(0,10)||aujourd(), dm=estDemoV5(a);
     var l=lundi(jour),semaine=[],tot=0;
-    for(var i=0;i<5;i++){var dd=new Date(l);dd.setDate(l.getDate()+i);var k=iso(dd),v=plDuJour(d,k);semaine.push({k:k,pl:v.pl,n:v.n});tot+=v.pl}
+    for(var i=0;i<5;i++){var dd=new Date(l);dd.setDate(l.getDate()+i);var k=iso(dd),v=plDuJour(d,k,dm);semaine.push({k:k,pl:v.pl,n:v.n});tot+=v.pl}
     var mxx=Math.max.apply(null,semaine.map(function(s){return Math.abs(s.pl)}).concat([1]));
     var rec=d.risk&&d.risk.days&&d.risk.days[jour],vd=rec&&rec.verdict;
     var verdict=vd==='ok'?['ok','✓ Journée respectée']:vd==='ko'?['ko','✗ Règle cassée']:vd==='partial'?['mi','◐ Partiellement respectée']
@@ -113467,7 +113579,7 @@ function jdMenuReplier(off){
       +'<div class="v2-verite-s">'+semaine.map(function(s,k){
           var hh=s.n?Math.max(6,Math.abs(s.pl)/mxx*100):4;
           return '<div class="'+(s.k===jour?'ici':'')+'"><i class="'+(s.n?(s.pl>=0?'up':'down'):'vide')+'" style="height:'+hh.toFixed(0)+'%;--k:'+k+'"></i><em>'+JL[k]+'</em></div>'}).join('')+'</div>'
-      +'<div class="v2-verite-t">Semaine : <b>'+signe(tot)+'</b> tous comptes confondus</div>'
+      +'<div class="v2-verite-t">Semaine : <b>'+signe(tot)+'</b> '+(dm?'tous comptes démo confondus':'tous comptes confondus')+'</div>'
       +'<div class="v2-verite-d '+verdict[0]+'">'+verdict[1]+'</div>'
       +'<div class="v2-verite-f">Touche pour continuer</div></div>';
     ver.classList.remove('on');void ver.offsetWidth;ver.classList.add('on');
