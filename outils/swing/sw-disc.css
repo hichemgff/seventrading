@@ -1,1 +1,156 @@
-/* MINOTOR — mode Swing : disc (outils/swing/sw-disc.css). À écrire. */
+/* ═══ MINOTOR — LA DISCIPLINE EN MODE SWING (outils/swing/sw-disc.css) ═══
+   La semaine de la Discipline (#dsc.swd2, sw-disc.js) : la page du Scalping prête son verre, son pupitre, ses cartes, ses
+   coches (discipline.css) ; ici, ce qui est propre à la semaine — la grille des cases (une ligne par règle, une colonne par
+   jour), la marque « Vérifié », les règles du scalping repliées, les 12 dernières semaines. Au style d'Apple : la coche
+   ronde des Rappels pleine de vert quand c'est tenu, cerclée de rouge quand ça ne l'a pas été (une semaine passée qui a son
+   bilan), le gris pour le reste ; l'orange pour ce que Minotor voit autrement que la case. Rien ne bouge en mouvement réduit
+   (discipline.css coupe toutes les animations de #dsc). */
+
+/* ── La grille : la carte « Pour tous les comptes » sur toute la largeur, puis les comptes deux par deux ── */
+#dsc.swd2 .swd2-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+#dsc.swd2 .swd2-carte[data-c="*"]{grid-column:1/-1}
+#dsc.swd2 .swd2-carte{gap:8px;padding:18px 16px 12px;container:swd2c/inline-size}
+/* la matrice : le nom de la règle, puis une case par jour (52 px), alignées sous l'en-tête des jours */
+#dsc.swd2 .swd2-m{--cw:52px;display:flex;flex-direction:column;min-width:0}
+#dsc.swd2 .swd2-m-h,#dsc.swd2 .swd2-r{display:grid;grid-template-columns:minmax(0,1fr) calc(var(--n,5) * var(--cw) + (var(--n,5) - 1) * 4px);gap:0 14px;align-items:center}
+#dsc.swd2 .swd2-m-h{padding:0 2px 6px}
+#dsc.swd2 .swd2-m-h>span{min-width:0}
+#dsc.swd2 .swd2-m-h{grid-template-columns:minmax(0,1fr) repeat(var(--n,5),var(--cw));column-gap:4px}
+#dsc.swd2 .swd2-m-h>span{margin-right:10px}
+#dsc.swd2 .swd2-m-h em{display:flex;flex-direction:column;align-items:center;gap:3px;font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.38);text-align:center}
+#dsc.swd2 .swd2-m-h em b{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 5px;border-radius:999px;font-size:13px;font-weight:600;color:#FFFFFF}
+/* aujourd'hui : son numéro sur le pouce gris d'Apple ; un jour férié américain, son numéro en gris */
+#dsc.swd2 .swd2-m-h em.auj b{background:var(--ap-pouce,#5C5C61)}
+#dsc.swd2 .swd2-m-h em.ferie{cursor:help}
+#dsc.swd2 .swd2-m-h em.ferie b{color:rgba(235,235,245,.5)}
+#dsc.swd2 .swd2-r{position:relative;min-height:56px;padding:6px 2px}
+#dsc.swd2 .swd2-r+.swd2-r::before{content:'';position:absolute;top:0;left:2px;right:2px;height:1px;background:var(--d-filet);transform:scaleY(.5);transform-origin:top;pointer-events:none}
+#dsc.swd2 .swd2-r-t{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+#dsc.swd2 .swd2-r-t[data-tip]{cursor:help}
+#dsc.swd2 .swd2-r-t>b{flex:1 1 100%;min-width:0;font-size:15px;font-weight:500;line-height:1.3;color:#FFFFFF;overflow-wrap:break-word}
+#dsc.swd2 .swd2-r-t .dsc-tag{margin-top:0}
+#dsc.swd2 .swd2-r-t .dsc-tag svg.jd-sf{width:12px;height:12px}
+/* « Vérifié par Minotor » : la pastille grise d'Apple, le sceau blanc */
+html.v2 #dsc.swd2 .swd2-vb{height:22px!important;padding:0 9px!important;font-style:normal;font-size:12px!important;font-weight:600;gap:5px;cursor:help}
+#dsc.swd2 .swd2-vb svg.jd-sf{width:13px;height:13px;color:#FFFFFF}
+#dsc.swd2 .swd2-r-c{display:grid;grid-template-columns:repeat(var(--n,5),var(--cw));gap:4px;justify-content:end}
+#dsc.swd2 .swd2-r-c.heb{grid-template-columns:minmax(0,1fr)}
+
+/* ── Une case : un bouton (role=checkbox) et la coche ronde des Rappels ── */
+#dsc.swd2 .swd2-c{position:relative;display:grid;place-items:center;width:var(--cw);height:44px;padding:0;border-radius:12px;cursor:pointer;
+  background:var(--d-fill,rgba(118,118,128,.12));border:0;transition:background .2s,transform .15s}
+#dsc.swd2 .swd2-c:hover,#dsc.swd2 .swd2-c.lie{background:var(--d-fill2,rgba(118,118,128,.2))}
+#dsc.swd2 .swd2-c:active{transform:scale(.96)}
+#dsc.swd2 .swd2-c:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#dsc.swd2 .swd2-c .dsc-co{border-color:var(--d-g5,#636366)}
+html.v2 #dsc.swd2 .swd2-c.on .dsc-co{color:#FFFFFF;background:#30D158;border-color:transparent;box-shadow:none}
+/* pas tenue (une semaine passée qui a son bilan) : le rond cerclé de rouge */
+html.v2 #dsc.swd2 .swd2-c.ko .dsc-co{border-color:#FF453A}
+/* à venir : éteinte */
+#dsc.swd2 .swd2-c[disabled]{cursor:default;background:transparent}
+#dsc.swd2 .swd2-c[disabled]:active{transform:none}
+#dsc.swd2 .swd2-c.futur .dsc-co{border-color:var(--d-g3,#3A3A3C)}
+/* la règle ne vaut pas ce jour-là : un petit trait gris */
+#dsc.swd2 .swd2-c.rien{cursor:default;background:transparent}
+#dsc.swd2 .swd2-c.rien i{display:block;width:12px;height:2px;border-radius:1px;background:var(--d-g3,#3A3A3C)}
+/* la case unique d'une règle de la semaine : sur toute la largeur des jours */
+#dsc.swd2 .swd2-c.heb{width:100%;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 14px}
+#dsc.swd2 .swd2-c-l{font-size:13px;font-weight:600;color:rgba(235,235,245,.72)}
+#dsc.swd2 .swd2-c.on .swd2-c-l{color:#FFFFFF}
+/* le sceau « Vérifié » : gris quand Minotor voit la règle tenue, orange quand il la voit autrement */
+#dsc.swd2 .swd2-v{position:absolute;top:2px;right:2px;display:grid;place-items:center;width:12px;height:12px;font-style:normal;color:#8E8E93;pointer-events:none}
+#dsc.swd2 .swd2-v.ko{color:#FF9F43}
+#dsc.swd2 .swd2-v svg.jd-sf{width:11px;height:11px}
+#dsc.swd2 .swd2-c.heb .swd2-v{position:static;margin-left:auto;width:auto;height:auto}
+
+/* ── Les règles du scalping, repliées ── */
+#dsc.swd2 .swd2-sc{padding:6px 8px}
+#dsc.swd2 .swd2-sc-b{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 10px;border-radius:16px;cursor:pointer;text-align:left;
+  font-family:inherit;color:#FFFFFF;background:transparent;border:0;transition:background .2s}
+#dsc.swd2 .swd2-sc-b:hover{background:rgba(255,255,255,.045)}
+#dsc.swd2 .swd2-sc-b:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#dsc.swd2 .swd2-sc-b .dsc-pl-i svg.jd-sf{width:17px;height:17px}
+#dsc.swd2 .swd2-sc-t{flex:1 1 auto;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;min-width:0}
+#dsc.swd2 .swd2-sc-t b{font-size:15px;font-weight:600}
+#dsc.swd2 .swd2-sc-t em{font-style:normal;font-size:13px;color:var(--d-mute)}
+#dsc.swd2 .swd2-sc-t em::before{content:'· ';color:var(--d-mute2)}
+#dsc.swd2 .swd2-sc-ch{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:rgba(235,235,245,.6);background:rgba(255,255,255,.075);transition:transform .35s var(--d-ressort)}
+#dsc.swd2 .swd2-sc-ch svg.jd-sf{width:13px;height:13px}
+#dsc.swd2 .swd2-sc-b[aria-expanded="true"] .swd2-sc-ch{transform:rotate(180deg)}
+#dsc.swd2 .swd2-sc-l{padding:4px 10px 10px 54px}
+#dsc.swd2 .swd2-sc-l[hidden]{display:none}
+#dsc.swd2 .swd2-sc-l ul{list-style:none;margin:0 0 10px;padding:0}
+#dsc.swd2 .swd2-sc-l li{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--d-filet)}
+#dsc.swd2 .swd2-sc-l li:last-child{border-bottom:0}
+#dsc.swd2 .swd2-sc-o{flex:0 0 16px;width:16px;height:16px;margin-top:2px;border-radius:50%;border:1.5px solid var(--d-g4,#48484A)}
+#dsc.swd2 .swd2-sc-l li>span:last-child{display:grid;gap:2px;min-width:0}
+#dsc.swd2 .swd2-sc-l b{font-size:14px;font-weight:500;color:rgba(235,235,245,.78)}
+#dsc.swd2 .swd2-sc-l small{font-size:12.5px;color:var(--d-mute)}
+#dsc.swd2 .swd2-sc-l .dsc-lien svg.jd-sf{width:14px;height:14px}
+
+/* ── Le mot de la semaine ── */
+#dsc.swd2 #swd2-note{display:block;width:100%;min-height:106px;resize:vertical;padding:14px 16px;border-radius:16px;font:400 15px/1.55 var(--v-sans,system-ui,sans-serif);color:#FFFFFF;
+  background:rgba(118,118,128,.16);border:1px solid transparent;outline:0}
+
+/* ── Les 12 dernières semaines : une tuile par semaine (son numéro, ses jours, sa part tenue) ── */
+#dsc.swd2 .swd2-12 .dsc-pl-h .dsc-legende{margin-left:auto}
+#dsc.swd2 .swd2-ws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#dsc.swd2 .swd2-w{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"n b" "d d" "p p";align-items:center;gap:4px 8px;min-width:0;min-height:84px;padding:10px 12px;
+  border-radius:14px;cursor:pointer;text-align:left;font-family:inherit;color:#FFFFFF;background:var(--d-fill,rgba(118,118,128,.12));border:0;transition:background .2s}
+#dsc.swd2 .swd2-w:hover,#dsc.swd2 .swd2-w.lie{background:var(--d-fill2,rgba(118,118,128,.2))}
+#dsc.swd2 .swd2-w:focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#dsc.swd2 .swd2-w.sel{background:rgba(118,118,128,.3)}
+#dsc.swd2 .swd2-w-n{grid-area:n;display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 7px;border-radius:999px;font-size:12px;font-weight:700;color:#FFFFFF;background:var(--d-g2,#2C2C2E)}
+#dsc.swd2 .swd2-w.auj .swd2-w-n{background:var(--ap-pouce,#5C5C61)}
+#dsc.swd2 .swd2-w>em{grid-area:d;font-style:normal;font-size:12px;color:var(--d-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dsc.swd2 .swd2-w>b{grid-area:b;justify-self:end;font-size:17px;font-weight:700;line-height:1;color:#FFFFFF;white-space:nowrap}
+#dsc.swd2 .swd2-w.ok>b{color:#30D158}#dsc.swd2 .swd2-w.mi>b{color:#FF9F43}#dsc.swd2 .swd2-w.ko>b{color:#FF453A}
+#dsc.swd2 .swd2-w.vide>b{color:var(--d-mute2)}
+#dsc.swd2 .swd2-w-p{grid-area:p;display:block;width:100%}
+#dsc.swd2 span.swd2-w-p:not(.ap-pg){height:4px;border-radius:2px;background:var(--d-g2,#2C2C2E)}
+/* survoler une semaine (courbe, barres, tuiles) : les autres pistes passent à leur teinte sombre */
+#dsc.swd2 .swd2-ws.vise .swd2-w:not(.lie) .ap-pg>i{filter:brightness(.5)}
+/* les barres des 12 semaines : plus larges que celles des jours */
+#dsc.swd2 .swd2-code{gap:6px}
+#dsc.swd2 .swd2-code b{max-width:28px}
+
+/* ── Ce qui bouge : les cases des cartes paraissent avec elles ; une case cochée se remplit d'un ressort doux ── */
+#dsc.swd2 .swd2-carte.vu:not(.fini):not(.deja) .swd2-c{animation:dsc-fondu .45s ease both;animation-delay:calc(min(var(--i,0),8)*60ms + .12s)}
+#dsc.swd2 .swd2-carte.vu:not(.fini):not(.deja) .dsc-md .sg{animation:dsc-seg .6s var(--d-doux) both;animation-delay:calc(min(var(--i,0),8)*60ms + .25s + min(var(--k,0),20)*30ms)}
+#dsc.swd2 .swd2-12.vu:not(.fini):not(.deja) .swd2-w{animation:dsc-fondu .45s ease both;animation-delay:calc(var(--n,0)*35ms + .15s)}
+#dsc.swd2 .swd2-c.on.vient .dsc-co{animation:dsc-coche .45s var(--d-ressort) calc(var(--v,0)*40ms) both}
+#dsc.swd2 .swd2-c.vient:not(.on) .dsc-co{animation:dsc-decoche .3s ease-out calc(var(--v,0)*40ms) both}
+
+/* ══ Les tailles ══ */
+@container dsc (max-width:980px){
+  #dsc.swd2 .swd2-grille{grid-template-columns:minmax(0,1fr)}
+}
+@container dsc (max-width:760px){
+  #dsc.swd2 .swd2-ws{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* une carte étroite : le nom de la règle sur sa ligne, ses cases dessous, sur toute la largeur */
+@container swd2c (max-width:540px){
+  #dsc.swd2 .swd2-m{--cw:minmax(0,1fr)}
+  #dsc.swd2 .swd2-m-h{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));column-gap:4px}
+  #dsc.swd2 .swd2-m-h>span{display:none}
+  #dsc.swd2 .swd2-r{grid-template-columns:minmax(0,1fr);gap:8px;padding:10px 2px}
+  #dsc.swd2 .swd2-r-c{grid-template-columns:repeat(var(--n,5),minmax(0,1fr));justify-content:stretch}
+  #dsc.swd2 .swd2-r-c.heb{grid-template-columns:minmax(0,1fr)}
+  #dsc.swd2 .swd2-c{width:100%}
+}
+/* au téléphone, la pastille du verdict tient sous l'anneau (« Bilan à faire ») ; le nom d'une carte passe à la ligne
+   plutôt que d'être coupé */
+@container dscs (max-width:580px){
+  #dsc.swd2 .swd2-pl{display:none}
+}
+#dsc.swd2 .swd2-carte .dsc-c-t b{white-space:normal;overflow-wrap:break-word;line-height:1.25}
+@media (max-width:640px){
+  #dsc.swd2 .swd2-ws{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dsc.swd2 .swd2-12 .dsc-pl-h .dsc-legende{margin-left:0;flex:0 0 100%}
+  #dsc.swd2 .swd2-sc-l{padding-left:10px}
+  #dsc.swd2 .swd2-carte{padding:16px 12px 10px}
+}
+@media (max-width:860px){
+  #dsc.swd2 .swd2-c{height:46px}
+  #dsc.swd2 .swd2-w{min-height:88px}
+}

@@ -88,6 +88,9 @@ if(SWING)etats.push(['swing stats',"try{swfFermer(true)}catch(e){};jdModeChoisir
   ['swing stats comptes',"swsOnglet('comptes',{})"+SWS_V],['swing stats filtre',"swsPopOuvrir(document.getElementById('sws-cf'))"]);
 // le Mode Trading en mode Swing (outils/swing/sw-trading.js) : la salle, ses positions, son briefing
 if(SWING)etats.push(['swing trading',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');mtOuvrir()"]);
+// la Discipline (la semaine, ses règles du swing, ce que Minotor vérifie) et l'Empire en mode Swing (outils/swing/sw-disc.js, sw-empire.js)
+if(SWING)etats.push(['swing discipline',"try{swfFermer(true)}catch(e){};var R=getUserData().risk;if(!R.regles.some(r=>r.id==='t-0'))['Stop posé à l’entrée','Plan écrit avant d’entrer','Risque par position limité','Revue du week-end faite'].forEach((l,i)=>R.regles.push({id:'t-'+i,label:l,desc:'',accounts:[],jours:[],mode:'swing'}));jdModeChoisir('swing',{sans:1});switchView('risk')"],
+  ['swing empire',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('empire')"]);
 const tout={};
 // le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
 if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
