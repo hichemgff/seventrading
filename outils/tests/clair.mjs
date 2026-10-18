@@ -46,7 +46,7 @@ E=await p.evaluate(()=>({cl:document.documentElement.classList.contains('clair')
 ok(E.cl&&E.cs==='light','un clic sur Clair : la page passe en clair (color-scheme '+E.cs+')');
 ok(E.ls==='clair'&&E.d==='clair','le choix est gardé sur l\'appareil et sur le compte ('+E.ls+' / '+E.d+')');
 ok(E.meta==='#F2F2F7','barre du navigateur claire ('+E.meta+')');
-ok(/242, 242, 247/.test(E.bg),'fond de page : le gris groupé d\'Apple ('+E.bg+')');
+ok(/235, 235, 240/.test(E.bg),'fond de page : le gris de la page claire, sous les plaques blanches ('+E.bg+')');
 ok(E.on==='Clair','le réglage redessiné montre Clair choisi');
 ok(!E.garde,'le passage se fait sans les transitions, puis elles reviennent');
 await p.screenshot({path:S+'shots/clair_profil_'+W+'.png'});

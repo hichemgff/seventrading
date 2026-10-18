@@ -859,6 +859,28 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   `.jd-flogo`, `.cpf-logo`, `.cpf-plat`, `.cpt-lg`, `.v7-firme`, `.cy2-f-lg`, `.vt-cp-lg` qui portent une image, et
   `.obj-c-logo` ; une nouvelle tuile de logo s'ajoute à cette liste (`logoclair.mjs` la trouvera sinon).
   **Une retouche du clair va dans `clair.css`** (sous `html.v2.clair`), jamais en `light-dark()` dans un module.
+- **La matière claire** (choix de l'utilisateur, 18 octobre 2026 : « c'est trop clair partout… on dirait que t'as juste fait une
+  conversion du sombre », « la clair doit être au même niveau que la sombre ») : les jumelles donnent les couleurs, pas la matière.
+  La fin de `clair.css` redéfinit en clair les jetons de la matière (`--lg-*`, `--ap-verre*`, `--ap-arete`, `--ap-plaque*`,
+  `--ap-piste`, `--ov-*`, `--v-mesh`), chacun en `light-dark(clair, sombre)` (ce qui reste sombre les lit tels qu'en sombre) :
+  - les plaques **blanches, un filet, une ombre douce en deux couches** (`--jd-ombre`, glissée dans `--lg-arete` : elle va d'elle-même
+    à chaque plaque qui porte l'arête ; celles qui n'en avaient pas ont leur liste) ; la page `#EBEBF0` (un gris un peu plus soutenu que le fond groupé d'iOS : les
+    plaques blanches s'en détachent), sous le Mode Trading aussi ;
+  - la barre du haut et le menu en **verre blanc** (le menu flotte avec son ombre ; la loupe et le bouton du menu, masques posés par
+    `apple.js`, prennent l'encre du clair) ; les boutons de verre blancs ; menus, fenêtres, alertes et palette en verre épais clair à
+    vraie ombre ;
+  - **les pouces blancs à l'ombre d'iOS** : sélecteurs segmentés, pastilles et onglets choisis, interrupteurs ;
+  - **l'or de l'action principale plus dense** : la capsule teintée, un filet d'or, le texte d'or bruni `#5E4300` (jamais l'or plein) ;
+  - les mots géants plus discrets ; **la médaille des comptes** au métal clair (le dégradé du ton vers le blanc, la piste d'une teinte
+    pâle du ton, comme les anneaux d'Activité en clair) ;
+  - **la porte du coffre** : un cadran noir entier posé comme un objet (sa bague des mois comprise, un peu de marge, un filet d'or, une
+    ombre douce), plus la grande ombre noire autour ;
+  - le taureau d'or un peu plus profond sur le blanc (barre, équation, Mode Trading), celui du net réel sur sa tuile sombre ;
+  - l'écran d'accès (champs et onglets d'Apple en clair, nappes d'or à peine), l'onboarding et le bandeau de Mon profil sans lavis ;
+  - les couleurs d'identité posées par script (les points et symboles des catégories du dictionnaire) : leur clarté plafonne,
+    `oklch(from var(--c) min(l, .66) c h)` sous `@supports`.
+  Les ombres passent par des `!important` à cinq identifiants (`#jdc`), plus forts que la règle qui les retire toutes (`v2.css`) et que
+  les `#ap` d'`apple.css`. Le sombre ne change pas d'un pixel.
 - **Ce qui se dessine en script** : `jdClairCouleur(c, rôle)` (`clair.js`, même lecture que `clair.py` : 'texte', 'trait',
   'bord', 'fond', 'plaque') ; **les graphiques Lightweight Charts** passent par lui d'eux-mêmes (`window.LightweightCharts`
   habillé à son chargement, `jdLcHabiller` : options, séries, données colorées, lignes de prix) et **se repeignent quand

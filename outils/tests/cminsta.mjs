@@ -135,7 +135,7 @@ const R=await p.evaluate(()=>{
     note:!!q('#sf-p-p0 .cm-note-r'),noteMicro:!!q('#sf-p-p8 .cm-note'),noteRp:!!q('#sf-p-p11 .cm-note')};
 });
 ok(/Marco\.ES a repartagé la publication de SniperNQ/.test(R.rp)&&R.emb&&R.embNom==='SniperNQ','le repartage : « '+R.rp+' », l’original dedans');
-ok(/Topstep/.test(R.pb)&&/\$2,150/.test(R.pb)&&R.cert&&R.pbVert==='rgb(48, 209, 88)','le payout : la bande sous le certificat (« '+R.pb.replace(/\s+/g,' ')+' »), Certifié, le montant en vert');
+ok(/Topstep/.test(R.pb)&&/\$2,150/.test(R.pb)&&R.cert&&/rgb\((48, 209, 88|36, 138, 61)\)/.test(R.pbVert),'le payout : la bande sous le certificat (« '+R.pb.replace(/\s+/g,' ')+' »), Certifié, le montant en vert');
 ok(/CPI m\/m/.test(R.ev)&&/Prévu/.test(R.ev)&&/0\.3%/.test(R.ev)&&R.evP,'l’annonce : « CPI m/m », prévu / précédent, son verdict pour le Nasdaq');
 ok(R.car===3,'le carrousel : 3 images');
 ok(R.g&&/3 trades/.test(R.gk),'le graphique relié au compte : '+R.gk.replace(/\s+/g,' '));
