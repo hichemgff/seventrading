@@ -100115,9 +100115,13 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
     if (!TVX.ext && !relies.length && !(typeof adminAutorise === 'function' && adminAutorise())) return '';
     var vus = Object.keys(TVX.vus).filter(function (cle) { return !relies.some(function (n) { return (d.accounts[n].tvx.env + '|' + d.accounts[n].tvx.id) === cle; }) && !ignores()[cle]; });
     var actif = on();
-    var etat = !TVX.ext
-      ? '<span class="tvx-pt"></span> Extension non détectée'
-      : (actif ? '<span class="tvx-pt on"></span> Reliée · synchro active' : '<span class="tvx-pt att"></span> Extension présente · synchro en pause');
+    // L'état dit la vérité : « active » (vert) ne veut pas dire qu'un compte est relié.
+    var etat;
+    if (!TVX.ext) etat = '<span class="tvx-pt"></span> Extension non détectée';
+    else if (!actif) etat = '<span class="tvx-pt att"></span> Extension présente · synchro en pause';
+    else if (relies.length) etat = '<span class="tvx-pt on"></span> ' + relies.length + ' compte' + (relies.length > 1 ? 's' : '') + ' relié' + (relies.length > 1 ? 's' : '') + ' · synchro active';
+    else if (vus.length) etat = '<span class="tvx-pt on"></span> Extension active · choisis un compte à relier';
+    else etat = '<span class="tvx-pt att"></span> Extension active · en attente de ton onglet Tradovate';
 
     var h = '<div class="pf-pref tvx-pref" id="tvx-pref"><div style="flex:1">'
       + '<b>Synchro Tradovate</b>'
@@ -100149,7 +100153,7 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
         h += '</div>';
       }
       if (!relies.length && !vus.length) {
-        h += '<div class="tvx-aide">Ouvre <b>trader.tradovate.com</b> et connecte-toi : tes comptes apparaîtront ici, à relier à tes comptes Minotor.</div>';
+        h += '<div class="tvx-aide">Ouvre <b>trader.tradovate.com</b>, connecte-toi et va jusqu’à tes comptes : ils apparaîtront ici, à relier. Si tu viens de mettre l’extension à jour, <b>recharge l’onglet Tradovate</b> — un onglet ouvert avant la mise à jour garde l’ancien code et ne parle plus à l’extension.</div>';
       }
     }
     h += '</div>'

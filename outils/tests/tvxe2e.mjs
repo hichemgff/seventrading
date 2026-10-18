@@ -85,8 +85,17 @@ const TRADOVATE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><t
     });
   };
 </script></body></html>`;
+// La vraie liste connect-src de trader.tradovate.com (relevée dans la console le 18 octobre 2026) : le relevé
+// Performance (rpt-*.tradovateapi.com) et les sockets de trading tombent sous *.tradovateapi.com / *.tradovate.com ;
+// tout le reste (Google Analytics, Bugsnag, Plaid…) est la télémétrie de Tradovate, que le crochet ne lit jamais.
+const TV_CONNECT = "'self' wss://*.tradovate.com https://*.tradovate.com wss://*.tradovateapi.com https://*.tradovateapi.com "
+  + "https://*.ninjatrader.com wss://*.ninjatrader.com https://apiproxy.ninjatrader.com https://api.stripe.com "
+  + "https://maps.googleapis.com https://accounts.google.com https://www.google.com https://www.googletagmanager.com "
+  + "https://firebaseinstallations.googleapis.com https://firebaseremoteconfig.googleapis.com "
+  + "https://www.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net "
+  + "https://sessions.bugsnag.com https://notify.bugsnag.com https://*.plaid.com https://*.launchdarkly.com https://*.braze.com";
 await ctx.route('https://trader.tradovate.com/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8',
-  headers: { 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src 'self' wss://*.tradovateapi.com https://*.tradovateapi.com" },
+  headers: { 'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; connect-src " + TV_CONNECT },
   body: TRADOVATE }));
 // Le relevé « Performance » : Playwright le sert (jamais de vrai réseau). Une ligne redit le trade du jour
 // (même id 101-103 → pas de doublon), deux ramènent des semaines passées.
