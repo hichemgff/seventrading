@@ -50,3 +50,4 @@ html.v2 .tvx-x { font-size: 12.5px; padding: 6px 12px; }
 @media (max-width: 860px) {
   #tvx-banc { left: 16px; right: 16px; bottom: 16px; max-width: none; }
 }
+html.v2 .tvx-lie span em.tvx-ko { font-style: normal; color: #FF9F43; }

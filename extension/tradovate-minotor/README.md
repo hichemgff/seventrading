@@ -32,8 +32,13 @@ trader.tradovate.com                              minotortrading.com
   calculés (les neufs aussitôt, tout une fois par minute). Il observe **aussi**,
   en lecture seule, la *réponse* du relevé **« Performance »** que le trader ouvre
   dans Tradovate (tout l'historique du compte) et le nom du compte dans les
-  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton), jamais
-  une requête de notre fait : le trader reste le seul à demander son relevé.
+  *paramètres* de ce relevé — jamais l'en-tête `Authorization` (le jeton).
+  **Depuis la 0.4.0, une seule demande part de lui** (choix du trader) : à la
+  liaison d'un compte dans Minotor, il demande **une fois** son relevé
+  « Performance » (`reports/requestreport`, lecture seule) sur la connexion que
+  l'appli a déjà ouverte et authentifiée — sans lire ni envoyer le jeton. Refusé
+  par Tradovate, il n'est redemandé qu'après 6 h, et le trader le voit (popup et
+  Minotor).
 - **`bridge.js`** (monde isolé) — relaie du monde principal au service worker
   (la CSP de Tradovate interdit au monde principal d'appeler l'extérieur).
 - **`sw.js`** — **sans état en mémoire** (Chrome l'endort après 30 s sans
@@ -68,8 +73,10 @@ Les trades du jour arrivent à la liaison, puis chaque nouveau trade en
 quelques secondes, tant que les deux onglets restent ouverts.
 
 **Tout l'historique d'un compte** (ses jours et semaines passés) : le flux en
-direct ne porte que la journée en cours, mais il suffit d'**ouvrir une fois ton
-relevé « Performance » dans Tradovate** — l'extension en lit la réponse et Minotor
+direct ne porte que la journée en cours. **À la liaison, l'extension demande
+elle-même le relevé à Tradovate** par l'onglet ouvert (0.4.0) ; le popup dit
+« Historique reçu : N trades » ou « Tradovate a refusé ». Si c'est refusé, il
+suffit d'**ouvrir une fois ton relevé « Performance » dans Tradovate** — l'extension en lit la réponse et Minotor
 range tous tes trades passés sur la carte, par le même chemin que l'import CSV
 (mêmes identifiants de paire d'exécutions → jamais de doublon avec le direct ni
 avec un CSV déposé). Concrètement : **Rapports → Performance**, le compte, la période depuis son
