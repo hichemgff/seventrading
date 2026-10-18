@@ -78,10 +78,14 @@ js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
 # Les deux modes, Scalping et Swing (outils/swing/) : la bascule dans la barre du haut, le cockpit swing et les
 # feuilles de ses positions, puis ce qui change dans les sections communes en mode Swing (adapte.js : la Discipline,
 # l'onboarding ; sw-comptes.js : le mode de chaque compte, les positions dans le solde, Mes comptes ; sw-fiche.js : la
-# fiche d'un compte). Styles avant responsive.css ; code en dernier (mode.js enveloppe renderHome et switchView).
+# fiche d'un compte), puis le socle commun (sw-commun.js : le mode d'une ligne de la comptabilité, les positions clôturées)
+# et chaque section en mode Swing (sw-argent : la comptabilité et le coffre ; sw-stats ; sw-kal : le calendrier ; sw-obj :
+# les objectifs ; sw-disc : la Discipline ; sw-empire ; sw-trading : le Mode Trading ; sw-barre : les notifications et la
+# bande défilante ; sw-commu : la Communauté ; sw-firmes : le comparateur et Cycles ; sw-ob : l'onboarding ; sw-tour : la
+# visite guidée). Styles avant responsive.css ; code en dernier (mode.js enveloppe renderHome et switchView).
 SWG = ICI.parent / 'swing'
-css = css.replace(_resp, ''.join((SWG / f).read_text(encoding='utf-8') for f in ('mode.css', 'swing.css', 'sw-comptes.css', 'sw-fiche.css')) + _resp, 1)
-js = js + ''.join((SWG / f).read_text(encoding='utf-8') for f in ('swing.js', 'positions.js', 'mode.js', 'adapte.js', 'sw-comptes.js', 'sw-fiche.js'))
+css = css.replace(_resp, ''.join((SWG / f).read_text(encoding='utf-8') for f in ('mode.css', 'swing.css', 'sw-comptes.css', 'sw-fiche.css', 'sw-argent.css', 'sw-stats.css', 'sw-kal.css', 'sw-obj.css', 'sw-disc.css', 'sw-empire.css', 'sw-trading.css', 'sw-barre.css', 'sw-commu.css', 'sw-firmes.css', 'sw-ob.css', 'sw-tour.css')) + _resp, 1)
+js = js + ''.join((SWG / f).read_text(encoding='utf-8') for f in ('swing.js', 'positions.js', 'mode.js', 'adapte.js', 'sw-comptes.js', 'sw-fiche.js', 'sw-commun.js', 'sw-argent.js', 'sw-stats.js', 'sw-kal.js', 'sw-obj.js', 'sw-disc.js', 'sw-empire.js', 'sw-trading.js', 'sw-barre.js', 'sw-commu.js', 'sw-firmes.js', 'sw-ob.js', 'sw-tour.js'))
 
 # La synchro Tradovate (outils/tradovate/) : l'extension de navigateur remet les trades à la page, qui les range par le
 # chemin de l'import CSV. Styles avant responsive.css ; code en dernier (il lit tvCtxDe, tvAppliquer, sgFuseau).
