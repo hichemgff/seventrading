@@ -28919,6 +28919,13 @@ html.v2 .ap-badge.dmo-pil{color:rgba(235,235,245,.86)}
 
 /* La carte d'un compte démo validé : « Passer en réel » est l'action utile. */
 .cpt-act.reel .cpt-ic{color:inherit}
+
+/* Au téléphone, la bascule de phase de Mes comptes (quatre sections depuis la Démo) prend toute la largeur, en parts
+   égales : avec ses 24 px de marge par bouton, elle débordait de 20 px à 390 px. */
+@media (max-width:560px){
+  html.v2 .phase-row>.phase-toggle{width:100%;max-width:100%;box-sizing:border-box}
+  html.v2 .phase-toggle>.phase-btn{flex:1 1 0;min-width:0;padding-left:4px!important;padding-right:4px!important;white-space:nowrap;text-align:center}
+}
 /* ═══ Les comptes démo — dm-reel ═══
    La liste des membres de l'admin : à côté du nombre de ses comptes réels, ses comptes démo en petit (« +2 »), en gris. */
 #view-admin #admin-host .adm2-c .dmr-c{margin-left:4px;font-family:var(--v-sans)!important;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.55);white-space:nowrap}
