@@ -178,7 +178,9 @@ function rvSerie(L){
    et le rapport reçu / dépensé, chacun ramené vers la moyenne du trader tant que l'échantillon est court. */
 function rvH0(fid,nom){return {fid:fid,nom:nom||'',ch:0,val:0,cram:0,cours:0,fin:0,finPayes:0,nPay:0,recu:0,dep:0,delais:[],tailles:{},formules:{},termines:0,taux:0,roi:0,score:0,verdict:'aucun'}}
 function rvHisto(d,F){
-  var A=(d&&d.accounts)||{}, H={}, G=rvH0('*','Toutes'), enfant={}, parNom={};
+  // Les comptes réels : un compte démo (estDemo) n'a rien coûté ni rapporté, il ne dit rien d'une firme.
+  var A0=(d&&d.accounts)||{}, A={}, H={}, G=rvH0('*','Toutes'), enfant={}, parNom={};
+  Object.keys(A0).forEach(function(n){if(A0[n]&&!(typeof estDemo==='function'&&estDemo(A0[n])))A[n]=A0[n]});
   Object.keys(A).forEach(function(n){var a=A[n];if(!a)return;if(a.sourceChallengeName)enfant[a.sourceChallengeName]=n;
     parNom[n.toLowerCase()]=a;try{var nm=String(nomCompte(a)||'').toLowerCase();if(nm&&!parNom[nm])parNom[nm]=a}catch(e){}});
   var hDe=function(fid,nom){if(!fid)return null;return H[fid]||(H[fid]=rvH0(fid,F.nomDe(fid,nom)))};

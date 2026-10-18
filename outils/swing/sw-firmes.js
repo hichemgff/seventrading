@@ -266,12 +266,13 @@ function swf2HeroHTML(on,base){
 }
 
 /* ══════════ 3. Cycles ══════════ */
-// « Ce que tu détiens chez elle », compté sur les comptes du swing (Swing et les deux modes) : la forme de simParc.
+// « Ce que tu détiens chez elle », compté sur les comptes réels du swing (Swing et les deux modes) : la forme de simParc (un
+// compte démo ne s'achète pas et ne pèse pas sur les plafonds d'une firme).
 function swf2Parc(){
   var data=ensureAccountingShape(getUserData()||{}), idx=firmIndex(), parc={}, po=null;
   try{po=typeof swcPortes==='function'?swcPortes(data):null}catch(_){po=null}
   Object.keys(data.accounts||{}).forEach(function(n){
-    var a=data.accounts[n];if(!a)return;
+    var a=data.accounts[n];if(!a||(typeof estDemo==='function'&&estDemo(a)))return;
     if(typeof jdCompteDuMode==='function'&&!jdCompteDuMode(n,'swing',data,po||undefined))return;
     var k=firmRoot(firmKey(a.propFirm||''),idx.keys);if(!k)return;
     if(!parc[k])parc[k]={total:0,actifs:0,passes:0,crames:0,archives:0,phases:{challenge:0,funded:0}};
@@ -462,7 +463,8 @@ function swf2RvMarque(h,fin,tip){
     if(!swf2Sw()||!d)return o.apply(this,arguments);
     try{
       var f=jdFiltreLignes('swing',d), A={}, acc=d.accounting||{};
-      Object.keys(d.accounts||{}).forEach(function(k){if(jdCompteDuMode(k,'swing',d,f.X&&f.X.po||undefined))A[k]=d.accounts[k]});
+      // les comptes réels du swing (un compte démo ne dit rien d'une firme : rvHisto l'écarte aussi)
+      Object.keys(d.accounts||{}).forEach(function(k){if(!(typeof estDemo==='function'&&estDemo(d.accounts[k]))&&jdCompteDuMode(k,'swing',d,f.X&&f.X.po||undefined))A[k]=d.accounts[k]});
       var d2=Object.assign({},d,{accounts:A,accounting:Object.assign({},acc,{expenses:(acc.expenses||[]).filter(f),payouts:(acc.payouts||[]).filter(f)})});
       var r=o.call(this,d2,F);
       SWF2.rv={comptes:Object.keys(A).length,sans:f.sans};

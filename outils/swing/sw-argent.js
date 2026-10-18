@@ -49,10 +49,15 @@ function swaSauver(){try{localStorage.setItem('jd-swa',JSON.stringify({cpta:SWA.
 function swaE(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function swaSF(n,c){return typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF[n]?jdSF(n,c):''}
 function swaV2(){return document.documentElement.classList.contains('v2')}
-// Le filtre n'existe que pour un membre qui a le swing, dans le nouveau design (l'ancien thème n'a qu'un mode).
+// Le filtre n'existe que pour un membre qui a le swing, dans le nouveau design (l'ancien thème n'a qu'un mode). L'argent est
+// réel : un membre qui n'a le swing que sur ses comptes démo n'a pas de comptabilité du swing (jdIndexComptes(d).sw).
 function swaActif(d){
   if(!swaV2())return false;
-  try{return typeof jdASwing==='function'&&jdASwing(d)}catch(_){return false}
+  try{
+    if(typeof jdASwing!=='function'||!jdASwing(d))return false;
+    if(typeof jdADemo==='function'&&jdADemo(d))return !!jdIndexComptes(d).sw;
+    return true;
+  }catch(_){return false}
 }
 function swaModeUI(){return typeof jdMode==='function'&&jdMode()==='swing'?'swing':'scalping'}
 function swaMot(m){return m==='swing'?'Swing':m==='scalping'?'Scalping':'Tout'}
