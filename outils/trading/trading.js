@@ -1335,24 +1335,28 @@ function mtNewsPrecision(nw){
 }
 function mtMontant(v){if(typeof v==='number')return v>0?v:null;var m=/\$\s*([\d,]+)/.exec(String(v||''));return m?+m[1].replace(/,/g,''):(/^\d+$/.test(String(v||''))?+v:null)}
 // L'heure de flat de la firme (relevée en heure de Paris), ramenée à New York pour suivre les changements d'heure.
-function mtFlat(F,now){
+function mtFlat(F,now,P){
+  // Une formule qui garde la nuit (le swing du comparateur) : pas d'heure de flat ; la nuit sans le week-end, le vendredi seulement.
+  var sw=P&&P.swing&&P.swing.nuit?P.swing:null;
+  if(sw&&sw.weekend)return null;
   var m=/^(\d{1,2})\s*h\s*(\d{2})?/.exec(String(F&&F.flat||''));if(!m)return null;
   var paris=(+m[1])*60+(+m[2]||0),ny=(paris-360+1440)%1440;
   var p=mtParts(now,'America/New_York'),iso=p.iso,cur=p.h*60+p.mi;
   // Après la reprise de 18 h, la séance en cours est celle du lendemain.
   if(cur>=1080&&ny<1080)iso=mtIsoPlus(iso,1);
   var w=mtWd(iso);if(w===6)iso=mtIsoPlus(iso,2);else if(w===0)iso=mtIsoPlus(iso,1);
+  if(sw&&mtWd(iso)!==5)return null;
   return mtNyMs(iso,ny);
 }
 /* Un compte en séance : ce qui sert quand on trade (heure de flat, drawdown restant, perte max du jour, taille, news,
    règle de scalping) et la firme qui le regroupe (fk : la fiche du comparateur, sinon le nom saisi). */
 function mtInfo(n,now){
   var a=mtCompte(n);if(!a)return null;
-  var R=mtRegles(a),ph=mtPhase(a),F=R.F,fl=F?mtFlat(F,now):null,E=null;
+  var R=mtRegles(a),ph=mtPhase(a),F=R.F,fl=F?mtFlat(F,now,R.P):null,E=null,sw=R.P&&R.P.swing&&R.P.swing.nuit?R.P.swing:null;
   try{E=typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
   var dll=Number(a.dailyLoss)>0?Number(a.dailyLoss):mtMontant(R.T&&R.T.dll),taille=R.T&&R.T.sizing&&!/^non$/i.test(R.T.sizing)&&!/^oui\s*\(scaling/i.test(R.T.sizing)?R.T.sizing:(Number(a.clipSize)>0?a.clipSize+' contrat'+(a.clipSize>1?'s':''):'');
   var pf=String(a.propFirm||'').trim();
-  return {n:n,a:a,R:R,ph:ph,F:F,fl:fl,E:E,dll:dll,tl:mtTaille(taille),nw:mtNewsDe(a),scal:F&&F.scalping&&!/^tout type/i.test(F.scalping)?F.scalping:'',
+  return {n:n,a:a,R:R,ph:ph,F:F,fl:fl,sw:sw,E:E,dll:dll,tl:mtTaille(taille),nw:mtNewsDe(a),scal:F&&F.scalping&&!/^tout type/i.test(F.scalping)?F.scalping:'',
     ddPct:E&&E.base>0?Math.max(0,Math.min(100,E.room/E.base*100)):null,fk:F&&F.id?'f:'+F.id:'n:'+pf.toLowerCase(),fnom:F&&F.nom?F.nom:(pf||'Autre prop firm')};
 }
 /* Les groupes de comptes (Tes comptes, Ta discipline) : les groupes linkés d'abord (data.liens), puis les autres
@@ -1442,7 +1446,8 @@ function mtCompteHTML(x,now,PL,logo,sansFirme){
   return '<article class="mt-cpt '+ph+'">'
     +'<header>'+(logo?'<span class="mt-cpt-lg">'+(fLogo(a.propFirm||'','mt-lg')||'<i>'+esc(String(nomDe(n)).slice(0,2))+'</i>')+'</span>':'')
       +'<div class="mt-cpt-n"><b>'+esc(nomDe(n))+'</b><small><i class="mt-ph '+ph+'"></i><span>'+MT_PH[ph]+(F&&!sansFirme?' · '+esc(F.nom):'')+'</span></small></div>'
-      +(fl!=null?'<span class="mt-flat '+mtFlatCls(fl,now)+'" data-tip="Heure à laquelle la firme veut que tu sois flat">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>':'')
+      +(fl!=null?'<span class="mt-flat '+mtFlatCls(fl,now)+'" data-tip="'+(x.sw?'Le vendredi : sa formule garde la nuit, jamais le week-end':'Heure à laquelle la firme veut que tu sois flat')+'">'+mtIco('horloge')+'<span>Flat '+mtHM(fl)+'</span>'+(fl>now?'<em data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</em>':'<em>passée</em>')+'</span>'
+        :x.sw?'<span class="mt-flat sw" data-tip="'+esc('Sa formule garde la nuit'+(x.sw.weekend?' et le week-end':'')+(x.sw.limite?' · '+x.sw.limite:''))+'">'+mtIco('lune')+'<span>'+(x.sw.weekend?'Nuit et week-end':'Garde la nuit')+'</span></span>':'')
     +'</header>'
     +'<div class="mt-cpt-g">'
       +(E?'<div class="mt-kv dd '+(ddPct<25?'rouge':ddPct<50?'ambre':'')+'" data-tip="'+esc('Restant sur '+mtUsd(E.base)+' · '+({eod:'EOD',trailing:'trailing : la dernière valeur saisie après une séance',statique:'statique'}[E.type]||''))+'"><em>Drawdown</em><b>'+mtUsd(E.room)+'</b><i style="--w:'+(ddPct||0).toFixed(1)+'%"></i></div>'
@@ -2068,7 +2073,7 @@ function mtB_briefing(el,x){
   // Tes comptes : à mettre à plat pour l'annonce, le drawdown le plus court, le premier flat.
   if(S.length){
     var cp=[],pc=70,zn=N&&N.phase!=='tombe'&&N.ts-now<12*3600e3?S.filter(function(n){var r=mtNewsDe(mtCompte(n));return r&&r.interdit}).length:0,bas=null;
-    var fls=S.map(function(n){var a=mtCompte(n),R=a&&mtRegles(a);return R&&R.F?{n:n,t:mtFlat(R.F,now)}:null}).filter(function(z){return z&&z.t>now}).sort(function(a,b){return a.t-b.t});
+    var fls=S.map(function(n){var a=mtCompte(n),R=a&&mtRegles(a);return R&&R.F?{n:n,t:mtFlat(R.F,now,R.P)}:null}).filter(function(z){return z&&z.t>now}).sort(function(a,b){return a.t-b.t});
     S.forEach(function(n){var a=mtCompte(n),E=null;try{E=a&&typeof ddEtat==='function'?ddEtat(a,a.phase==='funded'?'funded':'challenge'):null}catch(_){E=null}
       if(E&&E.base>0){var q=E.room/E.base*100;if(!bas||q<bas.q)bas={n:n,q:q,room:E.room}}});
     if(zn){cp.push('<b>'+zn+' compte'+(zn>1?'s':'')+'</b> à plat pour '+esc(mtNomCourt(N.evts[0])));pc=N.ts-now<30*60000?97:88}

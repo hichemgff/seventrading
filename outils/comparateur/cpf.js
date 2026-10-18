@@ -11,7 +11,8 @@
    Lecture : tout compte connecté. Écriture : l'admin seul (règles Firestore). */
 var cpf={d:null,src:'depart',err:'',charge:false,vue:'liste',onglet:'eval',f:{},prixMax:'',preset:'',
   tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},sel:[],modal:false,diff:false,
-  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'nom'};
+  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'nom',
+  swing:null,swingWe:false,swingAuto:false,swingAutres:false};
 
 function cpfDonnees(){return cpf.d||CPF_DEPART}
 function cpfFirmes(tout){
@@ -135,6 +136,48 @@ function cpfSplitCat(t){t=String(t||'').trim();return /^90\/10/.test(t)?'90':/^8
 function cpfSplitNum(t){var m=String(t||'').match(/(\d+)\s*\/\s*\d+/);if(m)return +m[1];m=String(t||'').match(/(\d+)\s*%/);return m?+m[1]:0}
 function cpfDllCat(t){return /^aucune/i.test(String(t||'').trim())||!String(t||'').trim()?'sans':'avec'}
 function cpfNewsCat(t){return /^autoris/i.test(String(t||'').trim())?'ok':'restreint'}
+/* ─── Le swing : garder une position la nuit, et le week-end ───
+   Demande de l'utilisateur (18 octobre 2026) : « sur le mode swing, que le comparateur s'adapte aux prop firms qui
+   permettent le swing » (relevé sur propfirmmatch.com et les règles officielles des firmes). Une formule qui le permet
+   porte swing = {nuit, weekend, limite (la taille permise la nuit), note, src (la règle officielle)} ; sans swing, tout se
+   ferme chaque soir à l'heure de clôture de la firme (f.flat, heure de Paris). La firme dit en plus ses exceptions
+   (f.swingNote, f.swingSrc : le live d'Alpha, l'ancien Live de Tradeify…). Le mode swing (cpf.swing) ne montre que les
+   formules qui gardent la nuit (cpf.swingWe : et le week-end) ; il s'allume seul quand le style du trader est « Swing »
+   (onboarding, setup.styles), tant que le trader n'a pas choisi lui-même (localStorage jd-cpf-swing). */
+function cpfSwing(p){var s=p&&p.swing;return s&&(s.nuit||s.weekend)?s:null}
+function cpfSwingFirme(f){return ((f&&f.evals)||[]).concat((f&&f.finances)||[]).some(function(p){return !!cpfSwing(p)})}
+function cpfSwingPasse(o){var s=cpfSwing(o.p);return !!s&&!!s.nuit&&(!cpf.swingWe||!!s.weekend)}
+function cpfSwingInit(){
+  if(cpf.swing!==null)return;
+  var v='';try{v=localStorage.getItem('jd-cpf-swing')||''}catch(_){}
+  if(v==='on'||v==='off'){cpf.swing=v==='on';cpf.swingAuto=false;return}
+  var d=null;try{d=typeof getUserData==='function'?getUserData():null}catch(_){d=null}
+  var st=(d&&d.setup&&Array.isArray(d.setup.styles))?d.setup.styles:[];
+  cpf.swing=st.indexOf('Swing')>=0;cpf.swingAuto=cpf.swing;
+}
+function cpfSwingMode(v){
+  cpf.swing=v==null?!cpf.swing:!!v;cpf.swingAuto=false;cpf.fiche='';cpf.aff=false;
+  try{localStorage.setItem('jd-cpf-swing',cpf.swing?'on':'off')}catch(_){}
+  cpxRe();
+}
+function cpfSwingWe(v){cpf.swingWe=!!v;cpxRe()}
+/* L'heure de clôture d'une firme (f.flat, écrite à l'heure de Paris pour un écart de 6 h avec New York) : celle de New
+   York, et celle de Paris aujourd'hui (l'écart n'est que de 5 h deux semaines par an, au changement d'heure). */
+function cpfDecalNY(){
+  try{
+    var d=new Date(),mn=function(z){var p=new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d);
+      var h=+(p.find(function(x){return x.type==='hour'})||{}).value,m=+(p.find(function(x){return x.type==='minute'})||{}).value;return h*60+m};
+    var x=(mn('Europe/Paris')-mn('America/New_York')+1440)%1440;return x>720?x-1440:x;
+  }catch(_){return 360}
+}
+function cpfFlat(f){
+  var m=/(\d{1,2})\s*[h:]\s*(\d{2})?/.exec(String(f&&f.flat||''));if(!m)return null;
+  var ny=((+m[1])*60+(+m[2]||0)-360+1440)%1440, pa=(ny+cpfDecalNY()+1440)%1440, hm=function(x){return ('0'+Math.floor(x/60)).slice(-2)+':'+('0'+x%60).slice(-2)};
+  return {paris:hm(pa),ny:hm(ny)};
+}
+// Une pastille « Swing » à côté du nom d'une formule qui garde la nuit ; sa bulle dit ce qui est permis.
+function cpfSwingDit(s){return !s?'':(s.nuit&&s.weekend?'Garde ta position la nuit et le week-end':s.nuit?'Garde ta position la nuit (pas le week-end)':'Garde ta position le week-end')+(s.limite?' · '+s.limite:'')}
+function cpfSwingPill(p){var s=cpfSwing(p);return s?' <em class="cpf-swing" data-tip="'+esc(cpfSwingDit(s))+'">'+cpxIc('lune')+'Swing</em>':''}
 var CPF_MODELES={fixed_cap:'Plafond fixe',buffer_then_free:'Buffer puis libre',progressive:'Progressif',min_request:'Retrait minimum',percent_cap:'Plafond en %'};
 var CPF_DD={EOD:'Fin de journée',TRAIL:'Trailing intraday',STATIC:'Statique',INTRADAY:'Intraday'};
 
@@ -205,6 +248,7 @@ function cpfFiltrer(L,onglet,sauf){
     if(onglet==='eval'&&pm>0&&sauf!=='prixMax'&&!(o.total!=null&&o.total<=pm))return false;
     if(pre&&sauf!=='preset'&&!pre.t(o))return false;
     if(q&&(o.f.nom+' '+o.p.nom).toLowerCase().indexOf(q)<0)return false;
+    if(cpf.swing&&sauf!=='swing'&&!cpfSwingPasse(o))return false;
     return true;
   });
 }
@@ -337,7 +381,9 @@ var CPX_IC={
   filtre:'<path d="M4 6h16M7 12h10M10 18h4"/>', tri:'<path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/>',
   grille:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
   liste:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>',
-  fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'
+  fleche:'<path d="M5 12h14M13 6l6 6-6 6"/>', plus:'<path d="M12 5v14M5 12h14"/>', ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  lune:'<path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z"/>', cal:'<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',
+  x:'<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>'
 };
 function cpxIc(k,cls){return '<svg class="cpx-ic '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(CPX_IC[k]||'')+'</svg>'}
 function cpxRe(){cpf.nb=24;renderComparateur()}
@@ -356,18 +402,21 @@ function cpxLectureHTML(o,grand){
 }
 
 function cpfListeHTML(){
-  var on=cpf.onglet, base=cpfOffres(on), L=cpfTrier(cpfFiltrer(base,on),on);
+  cpfSwingInit();
+  var on=cpf.onglet, tout=cpfOffres(on), base=cpf.swing?tout.filter(cpfSwingPasse):tout, L=cpfTrier(cpfFiltrer(tout,on),on);
   var nb=Math.min(L.length,cpf.nb||24), liste=cpf.vueL==='liste';
-  return '<div class="cpx" data-casse="non">'
+  return '<div class="cpx'+(cpf.swing?' cpx-mode-sw':'')+'" data-casse="non">'
     +cpxHeroHTML(on,base)
-    +(on==='eval'?cpxIntentsHTML(base):'')
-    +cpxBarHTML(on,base,L)
+    +(on==='eval'?cpxIntentsHTML(tout):'')
+    +cpxBarHTML(on,tout,L)
+    +(cpf.swing?cpxSwingHTML(on,tout):'')
     +cpxActifsHTML(on,L)
     +(L.length
       ?(liste?'<div class="cpx-liste cpx-'+on+'" role="list">'+cpxLigneTete(on)+L.slice(0,nb).map(function(o,i){return cpxLigne(o,on,i+1)}).join('')+'</div>'
         :'<div class="cpx-grille" role="list">'+L.slice(0,nb).map(function(o,i){return cpxCarte(o,on,i+1)}).join('')+'</div>')
        +(nb<L.length?'<div class="cpx-plus"><button type="button" onclick="cpf.nb=(cpf.nb||24)+24;renderComparateur()">Afficher '+Math.min(24,L.length-nb)+' comptes de plus<i>'+nb+' / '+L.length+'</i></button></div>':'')
-      :'<div class="cpx-vide"><b>Aucun compte ne correspond.</b><span>Retire un filtre ou deux pour élargir la recherche.</span><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>')
+      :(cpf.swing?'<div class="cpx-vide"><b>Aucun compte ne garde la nuit avec ces filtres.</b><span>Retire un filtre, ou quitte le mode swing pour voir toutes les prop firms.</span><span class="cpx-vide-a"><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Retirer les filtres</button><button type="button" class="cpf-btn ghost" onclick="cpfSwingMode(false)">Quitter le mode swing</button></span></div>'
+        :'<div class="cpx-vide"><b>Aucun compte ne correspond.</b><span>Retire un filtre ou deux pour élargir la recherche.</span><button type="button" class="cpf-btn ghost" onclick="cpfReset()">Tout afficher</button></div>'))
     +(L.length?'<p class="cpf-pied">Prix publics des firmes, codes officiels uniquement · à vérifier sur le site de la firme avant d’acheter</p>':'')
     +(cpf.sel.length?cpfSelBarHTML():'')
   +'</div>';
@@ -397,6 +446,13 @@ function cpxHeroHTML(on,base){
       +tuile(n(function(o){return cpfNewsCat(o.l.news)==='ok'}),'où les news sont autorisées')
     +'</div>';
   }
+  if(cpf.swing){
+    var nFs=cpfUniq(base.map(function(o){return o.f.id})).length, nWe=base.filter(function(o){var s=cpfSwing(o.p);return s&&s.weekend}).length;
+    return '<div class="cpx-hero sw"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor · mode swing</span>'
+      +'<h1>'+(on==='fin'?'Financé, et ta position <em>passe la nuit</em>.':'Garde ta position <em>la nuit</em>.')+'</h1>'
+      +'<p>'+base.length+' compte'+(base.length>1?'s':'')+' '+(on==='fin'?'financé'+(base.length>1?'s':''):'d’évaluation')+' chez '+nFs+' prop firm'+(nFs>1?'s':'')+(base.length>1?' gardent':' garde')+' ta position d’un jour à l’autre'
+        +(cpf.swingWe?', week-end compris.':nWe&&nWe<base.length?' ; '+nWe+' aussi le week-end.':nWe?', week-end compris.':'.')+'</p></div>'+(base.length?cote:'')+'</div>';
+  }
   return '<div class="cpx-hero"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor</span>'
     +'<h1>'+(on==='fin'?'Ce qui t’attend une fois <em>financé</em>.':'Trouve le compte qui te <em>ressemble</em>.')+'</h1>'
     +'<p>'+base.length+' comptes '+(on==='fin'?'financés':'d’évaluation')+' chez '+nF+' prop firms, lus et mis à plat par Minotor.</p></div>'+cote+'</div>';
@@ -411,6 +467,44 @@ function cpxIntentsHTML(base){
     return '<button type="button" class="cpx-int-c'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cpfPreset(\''+p.k+'\')">'+cpxIc(p.k)
       +'<span><b>'+esc(t[0])+'</b><small>'+esc(t[1])+'</small></span><i>'+n+'</i></button>';
   }).join('')+'</div>';
+}
+/* Le bandeau du mode swing : la nuit seule, ou la nuit et le week-end (sélecteur segmenté), les prop firms qui gardent la
+   nuit et leurs formules, puis celles qui ferment tout chaque soir, à leur heure (repliées). */
+function cpxSwingHTML(on,tout){
+  var sw=tout.filter(cpfSwingPasse), parF={}, ordre=[];
+  sw.forEach(function(o){if(!parF[o.f.id]){parF[o.f.id]={f:o.f,p:[]};ordre.push(o.f.id)}if(parF[o.f.id].p.indexOf(o.p)<0)parF[o.f.id].p.push(o.p)});
+  var seg=function(v,lib){var o=cpf.swingWe===v;return '<button type="button" role="radio" aria-checked="'+o+'" tabindex="'+(o?0:-1)+'" class="'+(o?'on':'')+'" onclick="cpfSwingWe('+v+')">'+lib+'</button>'};
+  var firmes=ordre.map(function(id){var x=parF[id];
+    return '<button type="button" class="cpx-sw-fi" onclick="cpfAller(\'guide\',\''+cpfJs(id)+'\')" data-tip="'+esc('Le guide '+x.f.nom+(x.f.swingNote?' · '+x.f.swingNote:''))+'">'+cpfLogo(x.f,'xs')
+      +'<span><b>'+esc(x.f.nom)+'</b><small>'+esc(x.p.map(function(p){return p.nom}).join(' · '))+'</small></span></button>'}).join('');
+  var autres=cpfFirmes().filter(function(f){return !parF[f.id]&&!(cpf.swingWe&&cpfSwingFirme(f)&&((on==='fin'?f.finances:f.evals)||[]).some(function(p){var s=cpfSwing(p);return s&&s.nuit}))});
+  var nuitSeule=cpf.swingWe?cpfFirmes().filter(function(f){return !parF[f.id]&&((on==='fin'?f.finances:f.evals)||[]).some(function(p){var s=cpfSwing(p);return s&&s.nuit&&!s.weekend})}):[];
+  var ligne=function(f,txt,ven){var h=cpfFlat(f);
+    return '<li'+(f.swingNote?' data-tip="'+esc(f.swingNote)+'"':'')+'>'+cpfLogo(f,'xs')+'<span class="cpx-sw-an"><b>'+esc(f.nom)+'</b>'+(txt?'<small>'+esc(txt)+'</small>':'')+'</span>'
+      +(h?'<span class="cpx-sw-ah" data-tip="'+esc('À plat à '+h.ny+' à New York'+(ven?', le vendredi':''))+'"><b>'+h.paris+'</b><small>'+(ven?'le vendredi':'à plat')+'</small></span>':'<span class="cpx-sw-ah"><small>à la clôture</small></span>')+'</li>'};
+  var nA=autres.length+nuitSeule.length;
+  return '<section class="cpx-sw" aria-label="Mode swing">'
+    +'<div class="cpx-sw-h"><i class="cpx-sw-i" aria-hidden="true">'+cpxIc('lune')+'</i>'
+      +'<div class="cpx-sw-t"><b>Mode swing'+(cpf.swingAuto?'<em class="cpx-sw-auto">d’après ton style</em>':'')+'</b>'
+        +'<span>'+(cpf.swingWe?'Seulement les comptes qui gardent ta position la nuit et le week-end.':'Seulement les comptes qui gardent ta position la nuit.')+'</span></div>'
+      +'<div class="cpx-sw-seg" role="radiogroup" aria-label="Ce que tu gardes" onkeydown="cpxSwSegTouche(event)">'+seg(false,'La nuit')+seg(true,'Nuit et week-end')+'</div>'
+      +'<button type="button" class="cpx-sw-x" onclick="cpfSwingMode(false)" aria-label="Quitter le mode swing" data-tip="Quitter le mode swing">'+cpxIc('x')+'</button></div>'
+    +(firmes?'<div class="cpx-sw-f" role="list" aria-label="Les prop firms qui gardent la nuit">'+firmes+'</div>':'<p class="cpx-sw-0">Aucune prop firm ne garde la nuit '+(cpf.swingWe?'et le week-end ':'')+'avec ces réglages.</p>')
+    +(nA?'<button type="button" class="cpx-sw-ab" aria-expanded="'+!!cpf.swingAutres+'" aria-controls="cpx-sw-al" onclick="cpf.swingAutres=!cpf.swingAutres;renderComparateur()">'
+        +'<span>Les '+nA+' autres prop firms '+(nuitSeule.length&&!autres.length?'gardent la nuit, pas le week-end':nuitSeule.length?'ferment le week-end, ou chaque soir':'ferment tout chaque soir')+'</span>'+cpxIc('fleche')+'</button>'
+      +'<ul class="cpx-sw-al" id="cpx-sw-al"'+(cpf.swingAutres?'':' hidden')+'>'
+        +nuitSeule.map(function(f){var p=((on==='fin'?f.finances:f.evals)||[]).find(function(x){var s=cpfSwing(x);return s&&s.nuit});return ligne(f,(p?p.nom+' : ':'')+'la nuit, jamais le week-end'+(p&&p.swing.limite?' ('+p.swing.limite+')':''),true)}).join('')
+        +autres.map(function(f){return ligne(f,cpfSwingExc(f))}).join('')
+      +'</ul><p class="cpx-sw-n"'+(cpf.swingAutres?'':' hidden')+'>Heure de Paris, aujourd’hui. Une position encore ouverte à cette heure-là fait perdre le compte (ou est fermée d’office), selon la firme.</p>':'')
+  +'</section>';
+}
+// L'exception d'une firme qui ferme tout chaque soir : son live, qui garde la nuit (Alpha Prime, l'ancien Live de Tradeify).
+function cpfSwingExc(f){var P=String(f&&f.swingNote||'').split(/\.\s+|\s;\s/);for(var i=0;i<P.length;i++)if(/permis|permet/i.test(P[i]))return P[i].replace(/\.$/,'').trim();return ''}
+function cpxSwSegTouche(e){
+  if(['ArrowLeft','ArrowRight','Home','End'].indexOf(e.key)<0)return;
+  e.preventDefault();var we=e.key==='ArrowRight'||e.key==='End';
+  cpfSwingWe(we);
+  setTimeout(function(){var b=document.querySelector('#cpf-host .cpx-sw-seg button.on');if(b)b.focus()},0);
 }
 var CPX_TRIS={eval:[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
   fin:[['firme','Prop firm'],['taille','Taille'],['split','Profit split'],['coh','Cohérence'],['dd','Drawdown'],['news','News']]};
@@ -451,8 +545,11 @@ function cpxActifsHTML(on,L){
   if(on==='eval'&&parseFloat(cpf.prixMax)>0)P.push('<button type="button" class="cpx-act" onclick="cpfPrixMax(\'\')"><span>Prix max</span>'+cpfUSD(+cpf.prixMax)+'<i aria-hidden="true">×</i></button>');
   if(cpf.q.trim())P.push('<button type="button" class="cpx-act" onclick="cpf.q=\'\';cpxRe()"><span>Recherche</span>« '+esc(cpf.q.trim())+' »<i aria-hidden="true">×</i></button>');
   var t=cpf.tri[on], tl=(CPX_TRIS[on].find(function(x){return x[0]===t.k})||['',''])[1];
+  var nSw=cpfOffres(on).filter(cpfSwingPasse).length;
   return '<div class="cpx-actifs"><span class="cpx-n"><b>'+L.length+'</b> compte'+(L.length>1?'s':'')+'<small> · classés par '+esc(tl.toLowerCase())+'</small></span>'
-    +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')+'</div>';
+    +P.join('')+(P.length>1?'<button type="button" class="cpx-eff" onclick="cpfReset()">Tout effacer</button>':'')
+    +'<button type="button" role="switch" aria-checked="'+!!cpf.swing+'" class="cpf-sw cpx-swt'+(cpf.swing?' on':'')+'" onclick="cpfSwingMode()" data-tip="'+esc(cpf.swing?'Revenir à toutes les prop firms':nSw+' compte'+(nSw>1?'s gardent':' garde')+' ta position la nuit')+'">'
+      +'<i aria-hidden="true"></i>'+cpxIc('lune')+'<span>Mode swing</span></button></div>';
 }
 
 /* ─── Une offre en carte ─── */
@@ -466,7 +563,7 @@ function cpxRangHTML(r,on){
 function cpxCarte(o,on,rang){
   var l=o.l, f=o.f, idx=cpf.sel.indexOf(o.id), id=cpfJs(o.id);
   var h='<div class="cpx-c'+(idx>=0?' sel':'')+(rang&&rang<=3?' podium':'')+'" role="listitem">'+cpxRangHTML(rang,on)+'<div class="cpx-c-in" tabindex="0" role="button" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();cpxFiche(\''+id+'\')}">'
-    +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small></span>'
+    +'<div class="cpx-c-h">'+cpfLogo(f,'md')+'<span class="cpx-c-n"><b><span class="cpx-nm">'+esc(o.p.nom)+'</span>'+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+cpfSwingPill(o.p)+'</b><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small></span>'
       +(on==='eval'?cpfAnneau(cpfNote(o)):'')+'</div>';
   if(on==='fin'){
     var coh=cpfCohCat(l.coherence), nw=cpfNewsCat(l.news);
@@ -475,6 +572,7 @@ function cpxCarte(o,on,rang){
         +'<div><span>Cohérence</span><b class="'+(coh==='aucune'?'v':coh==='stricte'?'r':'')+'">'+esc(cpfCohCourt(l.coherence))+'</b></div>'
         +'<div><span>News</span><b class="'+(nw==='ok'?'v':'r')+'">'+(nw==='ok'?'Autorisées':'Restreintes')+'</b></div></div>'
       +'<p class="cpx-c-f">'+cpxIc('fleche','mini')+esc(l.frequence||'Fréquence non renseignée')+'</p>'
+      +(cpf.swing?cpxSwLigneHTML(o):'')
     +'</div><div class="cpx-c-a">'+(l.cap?'<span class="cpx-cap">'+esc(l.cap)+'</span>':'<span></span>')
       +'<button type="button" class="cpx-lien" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">Le guide '+cpxIc('fleche')+'</button></div></div>';
     return h;
@@ -486,9 +584,25 @@ function cpxCarte(o,on,rang){
       +'<div><span>Drawdown</span><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></div>'
       +'<div><span>Activation</span><b class="'+(act?'':'v')+'">'+(act?cpfUSD(l.activation):'Gratuite')+'</b></div></div>'
     +cpxLectureHTML(o)
+    +(cpf.swing?cpxSwLigneHTML(o):'')
   +'</div><div class="cpx-c-a">'+cpfCode(cpfPromoActive(l)?l.code:'',l.remise,l)
     +'<button type="button" class="cpx-cmp'+(idx>=0?' on':'')+'" aria-pressed="'+(idx>=0)+'" onclick="cpxSel(\''+id+'\')">'+(idx>=0?'<i>'+'ABCD'[idx]+'</i>Comparé':cpxIc('plus')+'Comparer')+'</button></div></div>';
   return h;
+}
+/* La nuit et le week-end d'une offre : sur sa carte (en mode swing), dans sa fiche (toujours). */
+function cpxSwLigneHTML(o){
+  var s=cpfSwing(o.p);if(!s)return '';
+  var e=function(ok,ic,lib){return '<span class="'+(ok?'ok':'non')+'">'+cpxIc(ic)+'<span>'+lib+'</span>'+cpxIc(ok?'ok':'x','etat')+'</span>'};
+  return '<div class="cpx-c-sw">'+e(s.nuit,'lune','La nuit')+e(s.weekend,'cal','Le week-end')+(s.limite?'<small>'+esc(s.limite)+'</small>':'')+'</div>';
+}
+function cpxSwFicheHTML(o){
+  var s=cpfSwing(o.p), f=o.f, h=cpfFlat(f), src=cpfUrl((s&&s.src)||f.swingSrc);
+  var lien=src?'<a class="cpx-dr-src" href="'+esc(src)+'" target="_blank" rel="noopener">La règle officielle ↗</a>':'';
+  if(s)return '<div class="cpx-kvs">'+cpfKV('La nuit',s.nuit?'Permise':'Non : à plat chaque soir')+cpfKV('Le week-end',s.weekend?'Permis':'Non : tout se ferme le vendredi')
+      +(s.limite?cpfKV('Taille la nuit',s.limite):'')+(!s.weekend&&h?cpfKV('Le vendredi, à plat à',h.paris+' (Paris)'):'')+'</div>'
+    +(s.note?'<p class="cpx-dr-n">'+esc(s.note)+'</p>':'')+lien;
+  return '<div class="cpx-kvs">'+cpfKV('La nuit','Non : tout se ferme chaque soir')+cpfKV('À plat à',h?h.paris+' à Paris · '+h.ny+' à New York':'la clôture du marché')+'</div>'
+    +(f.swingNote?'<p class="cpx-dr-n">'+esc(f.swingNote)+'</p>':'')+lien;
 }
 /* ─── Une offre en ligne (vue liste) : une bande de verre, comme une carte couchée ─── */
 function cpxLigneTete(on){
@@ -501,7 +615,7 @@ function cpxLigne(o,on,rang){
   var cls='cpx-l'+(idx>=0?' sel':'')+(rang&&rang<=3?' podium p'+rang:'');
   var ouvre=' tabindex="0" role="listitem" aria-label="'+esc(o.p.nom+' '+cpfK(l.t)+' chez '+f.nom)+'" onclick="cpxFiche(\''+id+'\')" onkeydown="if(event.key===\'Enter\'){cpxFiche(\''+id+'\')}"';
   var nom='<span class="cpx-l-r">'+cpxRangHTML(rang,on)+'</span>'
-    +'<span class="cpx-l-f">'+cpfLogo(f,'md')+'<span><b>'+esc(o.p.nom)+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+'</b>'
+    +'<span class="cpx-l-f">'+cpfLogo(f,'md')+'<span><b><span class="cpx-nm">'+esc(o.p.nom)+'</span>'+(o.p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+cpfSwingPill(o.p)+'</b>'
       +'<small>'+esc(f.nom)+cpfDrapeau(f.pays)+'<i class="cpx-l-mt">'+cpfK(l.t)+'</i></small></span></span>'
     +'<span class="cpx-l-t"><i class="cpx-t">'+cpfK(l.t)+'</i></span>';
   var dd='<span class="cpx-l-k"><b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b><i class="cpf-ddt dd-'+esc(String(l.ddType||'').toLowerCase())+'">'+esc(l.ddType||'')+'</i></span>';
@@ -533,7 +647,8 @@ function cpfFicheHTML(){
     corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div>'
       +'<div class="cpx-kvs">'+cpfKV('Profit split',l.split||'—')+cpfKV('Drawdown financé',(l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
       +cpfKV('Cohérence',l.coherence||'—')+cpfKV('Buffer',l.buffer||'—')+cpfKV('DLL financé',l.dll||'—')+cpfKV('Sizing',l.sizing||'—')
-      +cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('Fréquence',l.frequence||'—')+cpfKV('News',l.news||'—')+'</div>';
+      +cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('Fréquence',l.frequence||'—')+cpfKV('News',l.news||'—')+'</div>'
+      +'<h4>La nuit et le week-end</h4>'+cpxSwFicheHTML(o);
   }else{
     var px=cpfPrix(l), rem=cpxRemise(l), c=l.constance==null||l.constance>=100?'Aucune':l.constance+' %';
     corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+(px!=null?cpfUSD(px,2):'—')+'</b>'
@@ -545,6 +660,7 @@ function cpfFicheHTML(){
         +cpfKV('Objectif',l.objectif!=null?cpfUSD(l.objectif):'—')+cpfKV('Drawdown',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
         +cpfKV('Daily Loss Limit',l.dll?cpfUSD(l.dll):'Aucune')+cpfKV('Constance',c)+cpfKV('Jours minimum',l.jours!=null?String(l.jours):'—')
         +cpfKV('Sizing',l.sizing||'—')+cpfKV('Scalping',f.scalping||'—')+cpfKV('Bonds',l.bonds?'Autorisés':'Non')+'</div>'
+      +'<h4>La nuit et le week-end</h4>'+cpxSwFicheHTML(o)
       +'<h4>Le compte</h4><div class="cpx-kvs">'
         +cpfKV('Activation',Number(l.activation)>0?cpfUSD(l.activation):'Gratuite')+cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
         +cpfKV('Plateformes',(l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—')+cpfKV('Licence fournie',l.licence||'—')
@@ -676,6 +792,8 @@ function cpfModalHTML(){
       ['Daily Loss Limit',function(o){return o.l.dll?cpfUSD(o.l.dll):'Aucune'}],
       ['Constance',function(o){return o.l.constance==null||o.l.constance>=100?'Aucune':o.l.constance+' %'}],
       ['Jours minimum',function(o){return o.l.jours!=null?String(o.l.jours):'—'},function(o){return o.l.jours},'min','le moins de jours minimum'],
+      ['La nuit',function(o){var s=cpfSwing(o.p);return s&&s.nuit?'Permise'+(s.limite?' · '+s.limite:''):'À plat chaque soir'}],
+      ['Le week-end',function(o){var s=cpfSwing(o.p);return s&&s.weekend?'Permis':'Tout se ferme le vendredi'}],
       ['Sizing',function(o){return o.l.sizing||'—'}]]],
     ['lecture','La lecture Minotor',[
       ['Objectif / drawdown',function(o){var r=cpxRatio(o.l);return r?cpxNb(r)+'×':'—'},function(o){return cpxRatio(o.l)},'min','l’objectif le plus facile'],

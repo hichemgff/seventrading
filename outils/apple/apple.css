@@ -181,21 +181,21 @@ html.v2 :is(.row-del,#ap#ap#ap#ap):hover{background:rgba(255,69,58,.22)!importan
 
 /* ════════ LES SÉLECTEURS SEGMENTÉS : la piste grise et le pouce d'Apple ════════ */
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
-  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
   .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap){
   background:var(--ap-piste)!important;border-color:transparent!important;box-shadow:none!important;border-radius:9999px!important;
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
-  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
   .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]){
   background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:rgba(255,255,255,.9)!important;
   border-radius:9999px!important;font-weight:500!important;text-shadow:none!important;transition:background .25s var(--ap-doux),color .2s!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
-  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
   .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(button,a,[role=tab],[role=radio]):hover:not(.on):not(.active):not([aria-selected=true]):not([aria-checked=true]){
   background:rgba(255,255,255,.05)!important;color:#FFFFFF!important}
 html.v2 :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
-  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
   .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#ap#ap#ap#ap)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
   background:var(--ap-pouce)!important;color:#FFFFFF!important;font-weight:600!important;box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
 /* leurs petits compteurs */

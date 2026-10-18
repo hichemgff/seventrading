@@ -533,6 +533,62 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
     style — `accent` (vert / rouge hors d'un gain / d'une perte), `certificat` (lueur), `liseré`, `crans`, `translucide`,
     `filigrane`, `icone` (icône au trait qui n'est pas un symbole) ; détail dans `shots/apple.json`.
 
+## Le mode clair (`outils/apple/clair.*`, choix de l'utilisateur, 18 octobre 2026)
+
+« Le site en mode clair pour les gens qui ne sont pas fans du côté sombre, utilise la bibliothèque d'Apple » : tout le
+nouveau design existe aussi **en clair, aux couleurs sémantiques du mode clair d'Apple** ; **le sombre reste l'apparence par
+défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème reste sombre.
+- **Le réglage** : **Mon profil → Préférences → « Apparence »** (`jdApparenceHTML`, `#pf-apparence` : Sombre · Clair ·
+  Automatique en sélecteur segmenté, `role=radiogroup`, ← → Début Fin ; Automatique suit l'appareil et le dit — « Comme ton
+  appareil : en ce moment, clair » —, et suit son changement le soir venu, `JD_APP_MQ`), **la palette ⌘K** (« Passer en mode
+  clair / sombre », groupe Aide) et **le menu du compte** (photo de la barre du haut : « Mode clair » / « Mode sombre », juste
+  avant la déconnexion, `moiRemplir` enveloppé). `jdApparence('sombre' | 'clair' | 'auto')` : gardée sur l'appareil
+  (`localStorage` `jd-apparence`) et sur le compte (`data.apparence`, écriture muette : un autre appareil la reprend à la
+  connexion, `jdApparenceCompte`) ; posée **avant le premier dessin** par `clair-tete.js` (bloc `JD-CLAIR-TETE`, juste après la
+  balise viewport : pas d'éclair sombre), sur `html.clair` ; `jdClair()` = la page est en clair maintenant (nouveau design
+  seulement). Le passage se fait d'un coup (`html.jd-app-bascule` coupe les transitions des modules le temps d'une image),
+  la barre du navigateur suit (`theme-color` `#F2F2F7` / `#070605`), l'événement `jd-apparence` le dit aux scripts.
+- **Les couleurs : `clair.py` donne à chaque couleur des feuilles sa jumelle claire** (`light-dark(claire, sombre)` posée
+  après la déclaration d'origine ; une valeur en `var()` et une propriété personnalisée l'ont dans un bloc `@supports
+  (color:light-dark(#000,#fff))` juste après la règle) — ~9 300 déclarations, ~1 500 blocs. `light-dark()` choisit selon
+  `color-scheme` : `dark` partout par défaut (`:root`), `light` sous `html.v2.clair` (`clair.css`). Le choix dépend du rôle de
+  la propriété (`ROLE` : texte, fond, bord, trait, ombre ; une variable prend le rôle de ceux qui la lisent, sinon celui de
+  son nom, `role_du_nom`) : un texte blanc → le libellé d'Apple `#1D1D1F`, un gris de texte → le libellé secondaire
+  `rgba(60,60,67,…)` ; le noir de la page → `#F2F2F7` (fond groupé), une carte `#1C1C1E` / `#141416` → blanc, `#2C2C2E` →
+  gris 5 `#E5E5EA`, `#3A3A3C` → gris 4 `#D1D1D6`, le pouce `#5C5C61` → blanc (`GRIS`) ; un voile blanc qui éclaircit le noir →
+  un voile noir qui assombrit le blanc ; un creux noir (champ, piste) → le remplissage discret d'Apple ; **les couleurs
+  système** (`SYS`) prennent leur version claire — marques `#34C759` / `#FF3B30` / `#FF9500`, **texte en variante
+  accessible `#248A3D` / `#D70015` / `#C93400`** ; une couleur d'identité pâle (faite pour le noir) est assombrie en OKLCH
+  jusqu'à 4,5:1 sur le blanc pour un texte, 3:1 pour un trait ; un texte posé sur un aplat de couleur ne bouge pas. **Les
+  variables en triplets** lues par `rgb(var(--t))` reçoivent une jumelle `--t-clair`. `clair.py` est **idempotent** (il retire
+  d'abord les jumelles du passage d'avant : **les sources n'écrivent jamais `light-dark(`**) et tourne **à la fin des deux
+  injecteurs** (`outils/design/injecte.py`, `outils/comparateur/injecte.py`) ; seul : `python3 -I outils/apple/clair.py`
+  (`--rapport` : les transformations les plus fréquentes).
+- **`clair.css`** (écrit à la main, `<style id="jd-clair">` en tout dernier, que `clair.py` ne touche pas) : l'interrupteur
+  (`color-scheme`), et ce qui **reste sombre** en clair (`--jd-cs:dark;color-scheme:dark` sur son conteneur) — le monde 3D
+  (`#md`), les certificats (`#vc-ov`, des images à partager), la porte du coffre (`.vt-cf2`), les moments plein écran qu'on
+  regarde dans le noir (`#sf-story`, `#wow-cine`, `#mt-cine`) ; **le papier du bilan** (`.cpb-doc`, `#cpb-print`) garde ses
+  couleurs de page blanche dans les deux apparences (`SANS` : ses règles n'ont pas de jumelle) ; les teintes de blocs du
+  Mode Trading mêlées au noir plutôt qu'au blanc (`--mt-ct`, `--mt-ci`) ; les pastilles des jours du calendrier sur le gris 5 ;
+  **les logos des prop firms et des plateformes gardent leur tuile sombre** (`#1C1C1E`, comme une icône d'app garde son fond :
+  ils sont dessinés pour le noir, souvent en blanc, et disparaissaient sur la tuile devenue blanche — 116 emplacements) —
+  `.jd-flogo`, `.cpf-logo`, `.cpf-plat`, `.cpt-lg`, `.v7-firme`, `.cy2-f-lg`, `.vt-cp-lg` qui portent une image, et
+  `.obj-c-logo` ; une nouvelle tuile de logo s'ajoute à cette liste (`logoclair.mjs` la trouvera sinon).
+  **Une retouche du clair va dans `clair.css`** (sous `html.v2.clair`), jamais en `light-dark()` dans un module.
+- **Ce qui se dessine en script** : `jdClairCouleur(c, rôle)` (`clair.js`, même lecture que `clair.py` : 'texte', 'trait',
+  'bord', 'fond', 'plaque') ; **les graphiques Lightweight Charts** passent par lui d'eux-mêmes (`window.LightweightCharts`
+  habillé à son chargement, `jdLcHabiller` : options, séries, données colorées, lignes de prix) et **se repeignent quand
+  l'apparence change** (`jdLcRepeindre`) ; leur fond reste transparent. **Une couleur écrite dans un attribut `style` (le HTML
+  d'un module) ou dans un canvas n'a pas de jumelle** : passer par une classe ou une variable de feuille, ou par
+  `jdClairCouleur`.
+- Tests : `clair.mjs` (le sombre identique par défaut, le réglage à la souris et au clavier, Automatique qui suit l'appareil,
+  le choix d'avant le premier dessin, le compte qui le garde ; **en clair, chaque vue lisible** — chaque texte visible face au
+  fond qu'on voit derrière lui, aucun bloc resté noir —, ce qui reste sombre, le papier du bilan identique, les graphiques, la
+  palette, le menu du compte, l'ancien thème, le téléphone) et `logoclair.mjs` (chaque logo de prop firm ou de plateforme, dans
+  21 vues et les deux apparences, se voit au moins aux trois quarts de ce qu'il montre sur sa tuile sombre). **`JD_CLAIR=1`**
+  fait tourner n'importe quel test en clair
+  (`base.mjs` pose `jd-apparence` avant le chargement) : `JD_CLAIR=1 node comptes.mjs`.
+
 ## La Communauté (dans `index.html`, hors couche v2)
 
 - `soc*` : socle (publication `socPublier`, classement, Comparer les séances, replay `rp*`).
@@ -615,6 +671,55 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   correctif, `apex-min-500` (14 octobre 2026, demande de l'utilisateur : « ajoute le ») : **le minimum de 500 $ par demande de
   payout d'Apex**, quelle que soit la taille, ajouté au texte du plafond de ses huit tailles financées (« … - max 6 payouts - min
   $500 ») — sans lui, entre 2 100 et 2 600 $ de gain sur un 50K, le site annonçait un retirable qu'Apex refuse. Test : `buffers.mjs`.
+- **Le mode swing** (demande de l'utilisateur, 18 octobre 2026 : « sur le mode swing, que le comparateur s'adapte aux prop
+  firms qui permettent le swing, regarde propfirmmatch.com pour les infos » ; relevé sur propfirmmatch.com et les règles
+  officielles des firmes). **Les données** : une formule (évaluation ou financée) qui garde une position d'un jour à l'autre
+  porte `swing = {nuit, weekend, limite (la taille permise la nuit), note, src (la règle officielle)}` ; sans `swing`, tout se
+  ferme chaque soir à l'heure de clôture de la firme (`f.flat`, heure de Paris pour un écart de 6 h avec New York ; `cpfFlat`
+  donne celle de New York et celle de Paris **aujourd'hui** — 5 h d'écart deux semaines par an, `cpfDecalNY`). La firme dit
+  en plus ses exceptions (`f.swingNote`, `f.swingSrc` : le live d'Alpha Prime, l'ancien Live de Tradeify d'avant le 3 décembre
+  2025, LucidLive sans swing…), chacune des 15. **Qui garde la nuit** : Phidias **Premium et Premium OTP** (nuit et week-end, en
+  évaluation comme en CASH, à la taille max du compte) — aucune autre des 12 firmes d'origine (Apex, Bulenox, FFN, Funded Next,
+  Lucid, MFF, TPT, Topstep, TradeDay, Tradeify, Alpha : tout se ferme chaque soir) ; et **trois firmes ajoutées** (logos 72 ×
+  72 tirés de leurs emblèmes officiels) : **DayTraders.com** (`daytraders` : EOD, Trail, Static, S2F direct, S2L — nuit et
+  week-end, positions réévaluées chaque soir, rien fermé d'office ; comptes Pro : 8 jours gagnants à 100 / 200 / 300 / 300 /
+  400 $ selon la taille, demande de 500 $ au moins, plafond de 1 000 $ (25K) à 5 000 $ (300K), 6 payouts, cohérence 30 %, solde min après retrait ; le live d'un
+  S2L : la nuit non publiée), **The5ers Futures** (`the5ers-futures`, programme Swing seulement, 25K 69 $ et 50K 120 $ : la nuit
+  à 1 mini / 10 micros, réduire 10 min avant la clôture de 16:50 à New York, jamais le week-end ; financé 80/20, 1er payout à +4 %,
+  puis tous les 14 jours, plafond 3 % du solde ; BlackArrow seulement) et **Elite Trader Funding**
+  (`elite-trader-funding`, plus listée sur propfirmmatch depuis la fin de leur partenariat : Diamond Hands 100K, au mois, et Direct to
+  Funded 10K / 50K / 100K, nuit et week-end ; les autres formules d'ETF, qui se ferment chaque soir, ne sont pas relevées).
+  Les clôtures corrigées d'après les règles officielles : **Take Profit Trader 22h55** (16:55, fermeture d'office ; mapropfirm
+  disait 23h00), **Tradeify 22h45** (16:45 ; mapropfirm : 22h59) — aussi dans `convertir.py` (`FLAT`), qui garde désormais le
+  swing, les notes, les firmes ajoutées et leurs drapeaux d'un relevé à l'autre. **L'écran** : sur la ligne des résultats
+  (`cpxActifsHTML`), l'interrupteur d'iOS **« Mode swing »** (`.cpf-sw.cpx-swt`, `role=switch`, bulle : combien de comptes
+  gardent la nuit ; la barre collante reste sur une ligne à 1 440 px) ; allumé (`cpf.swing`, `cpfSwingMode`), le comparateur ne
+  montre que les formules qui gardent la nuit (`cpfSwingPasse` dans `cpfFiltrer`), le bandeau dit « Garde ta position la nuit. »
+  et à la une se calcule sur elles, et **le bandeau du mode** (`cpxSwingHTML`, `.cpx-sw`) : « La nuit · Nuit et week-end » en
+  sélecteur segmenté d'Apple (`cpf.swingWe`, ← →), les firmes qui gardent la nuit et leurs formules (un clic = le guide), puis
+  « Les N autres prop firms ferment tout chaque soir » (ou « ferment le week-end, ou chaque soir ») replié (`aria-expanded`,
+  `cpf.swingAutres`) : une ligne par firme, son heure de Paris du jour (« à plat », « le vendredi » pour The5ers), son exception
+  en live (`cpfSwingExc`), sa règle en bulle ; × quitte le mode. Une formule qui garde la nuit a sa pastille **« Swing »** (lune,
+  `cpfSwingPill`) à côté de son nom (cartes et liste, le nom se coupe avant elle : `.cpx-nm`), en mode swing sa ligne « La nuit ✓ ·
+  Le week-end ✓ » et sa taille de nuit (`cpxSwLigneHTML`, neutre : garder la nuit n'est ni un gain ni une perte) ; la fiche a
+  toujours **« La nuit et le week-end »** (`cpxSwFicheHTML` : permis ou non, la taille, le vendredi, la note, « La règle
+  officielle ↗ » ; sans swing, l'heure où tout se ferme, à Paris et à New York) ; la comparaison, ses lignes « La nuit » et « Le
+  week-end ». **Le style du trader** : `setup.styles` contient « Swing » (onboarding) → le mode s'allume seul, « d'après ton
+  style », tant qu'il n'a pas choisi lui-même (`cpfSwingInit` ; son choix est gardé dans `localStorage` `jd-cpf-swing`, on / off).
+  **Les guides** : le filtre « Swing » de la bibliothèque (`CPF_GFILTRES`), dans Les règles **« La nuit et le week-end »**
+  (`cpxSwingGuideHTML` : une carte par formule qui garde la nuit, ou la seule carte « pas de swing chez … » et son heure), la
+  tuile « Clôture des positions » qui suit (`cpxClotureTitre`, `cpxClotureTexte` : « Pas d'heure » chez DayTraders, « sauf
+  Premium et Premium OTP » chez Phidias), et le style « Swing (garder la nuit) » calculé en tête des styles de trading. **L'admin** :
+  chaque formule a ses réglages (`cpfAdmSwing` : Garde la nuit, Garde le week-end, taille permise la nuit, règle officielle,
+  précision ; un swing vide n'est pas enregistré, `cpfAdmPropre`), la firme « La nuit et le week-end » (note et lien).
+  **Firestore** : le correctif **`swing-2026-10`** (`CPF_CORRECTIFS`, `ajoute` + `poser`) ajoute les trois firmes qui y manquent,
+  pose le swing des formules et les notes là où elles manquent, et les clôtures de TPT et de Tradeify (seulement si elles disent
+  encore 23h00 / 22h59) — une fois, par le premier admin, la fiche d'avant dans `firmesHisto`. **Le Mode Trading** : un compte dont
+  la formule garde la nuit et le week-end n'a pas d'heure de flat (`mtFlat(F, now, P)`), la nuit seule : le vendredi seulement ;
+  sa ligne dit « Nuit et week-end » ou « Garde la nuit » (lune) à la place du flat. Les noms (« The5ers », « ETF », « DayTraders »)
+  retrouvent leur firme (`CPF_PF_ALIAS`), Diamond Hands est mensuel dans Cycles (`cpfPfMensuel`). Test : `cpfswing.mjs` (et 390 844).
+- **La jauge « objectif / drawdown »** de la lecture Minotor : verte quand l'objectif est facile (≤ 1,25 × le drawdown), ambre
+  moyenne, **rouge quand il est dur** (> 1,6 ×) — `vert.css` la passait toute en vert (18 octobre 2026), même à 3,3 × ; corrigé.
 - **Sources** : `outils/comparateur/` (`cpf.css`, `cpf.js`, `cpf-guide.js`,
   `cpf-admin.js`, `firmes.json`). Après modification :
   `python3 outils/comparateur/injecte.py` (réécrit `<!--CPF-->…` et `<!--CPF-JS-->…`
@@ -3310,6 +3415,7 @@ node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par tra
 node sccl.mjs 1440 900   # Communauté → Classement : podium, ta place, périodes et critères, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
+node cpfswing.mjs 1440 900 # le mode swing du comparateur : les données (15 firmes, swing des formules, notes, clôtures), l'interrupteur « Mode swing » (la barre sur une ligne), le mode (seulement les formules qui gardent la nuit, à la une, bandeau, nuit / nuit et week-end au clavier, les autres firmes et leur heure de Paris, les exceptions), cartes, liste, fiche, comparaison, le style Swing de l'onboarding qui l'allume seul (et le choix gardé), les guides (filtre, « La nuit et le week-end », la clôture), le Mode Trading (pas de flat pour un compte qui garde la nuit), le correctif swing-2026-10 (un membre n'écrit rien ; le premier admin ajoute les trois firmes, le swing et les clôtures, une fois), l'admin (réglages d'une formule, un swing vide pas enregistré), rien qui déborde, aucun title, rien de natif (et 390 844)
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
@@ -3375,6 +3481,8 @@ node apple.mjs 1440 900   # le style Apple, vue par vue : vert / rouge en accent
 node vert.mjs              # le vert du certificat : aucun aplat ni voile en vert hors des chiffres et des graphiques (ceux-ci en couleurs pleines, PLEINS : le vert #30D158 et le rouge #FF453A d'Apple, et leurs teintes de survol) (pseudo-éléments, SVG et color-mix compris) ; « rouge » pour les pertes ; « traits » : aucun anneau, arc ou cran vert ; seul=vue,… ; detail (et 390 844)
 node champs.mjs 1440 900   # les champs au style d'Apple, vue par vue : aucun champ grisé dans une capsule de recherche, aucun logo sur le texte d'une liste de choix, aucune flèche de liste de choix sous une autre icône (le bouton « N formules » de Cycles), aucune page de calendrier collée au bord de sa liste (le journal des séances à 20 px, 16 au téléphone), la précision d'une règle éditée qui épouse son texte (et 390 844)
 node responsive.mjs 390 844  # rien ne sort de l'écran : vues, fiches, fenêtres, comparateur, guides (aussi 360 740, 768 1024, 1024 768, 1280 800)
+node logoclair.mjs 1440 900 # les logos des prop firms et des plateformes se voient dans les deux apparences : 21 vues, chaque logo face à ce qu'il montre sur sa tuile sombre (et 390 844)
+node clair.mjs 1440 900   # le mode clair : sombre identique par défaut, réglage (souris, clavier, Automatique), avant le premier dessin, gardé sur le compte ; en clair, chaque vue lisible (contrastes, aucun bloc resté noir), ce qui reste sombre, bilan identique, graphiques repeints, palette, menu du compte, ancien thème (et 390 844) ; JD_CLAIR=1 devant n'importe quel test le fait tourner en clair
 python3 -I testeurs_outil_test.py  # le panel de testeurs : profils distribués (quotas, tâches équilibrées, tout le menu couvert), consignes, réponses rangées ou refusées, dépouillement des journaux de la salle
 ```
 

@@ -14,12 +14,14 @@ var CPF_PF_LIENS={TAKEPROFITTRADER:['tpt','profit-trader'],LUCID:['lucid','flex-
   TRADEDAYQUICK:['tradeday','quickpay-intraday'],TRADEDAYFAST:['tradeday','fastpass-eod'],
   APEXSTANDARD:['apex','intraday'],APEXSANSACTIV:['apex','intraday-sans-activation']};
 // Les enseignes qui vendent leurs évaluations au mois (Phidias : sauf les formules « OTP »,
-// paiement unique). Le membre corrige d'un geste (« Prix mensuel ») dans le catalogue.
+// paiement unique ; Elite Trader Funding : Diamond Hands seulement, Direct to Funded se paie une fois).
+// Le membre corrige d'un geste (« Prix mensuel ») dans le catalogue.
 var CPF_PF_MENSUEL={tpt:1,tradeday:1,topstep:1,mff:1,ffn:1,alpha:1,phidias:1};
-function cpfPfMensuel(f,p){return f==='phidias'?!/-otp$/.test(String(p||'')):!!CPF_PF_MENSUEL[f]}
+function cpfPfMensuel(f,p){return f==='phidias'?!/-otp$/.test(String(p||'')):f==='elite-trader-funding'?String(p||'')==='diamond-hands':!!CPF_PF_MENSUEL[f]}
 
 function cpfPfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
-var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify'};
+var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify',
+  daytraders:'daytraders',the5ers:'the5ers-futures',fivepercent:'the5ers-futures',elitetrader:'elite-trader-funding',etf:'elite-trader-funding'};
 /* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
 function cpfPfTrouver(nom){
   var n=cpfPfNorm(nom); if(!n)return null;

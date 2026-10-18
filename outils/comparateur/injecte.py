@@ -93,3 +93,6 @@ else:
   h = h[:j] + B + h[j:]
 P.write_text(h, encoding='utf-8')
 print('ok', len(h), 'octets')
+# Le mode clair (outils/apple/clair.py) : chaque couleur des feuilles reçoit sa jumelle claire, en dernier.
+import runpy
+runpy.run_path(str(ICI.parent / 'apple' / 'clair.py'), run_name='__main__')

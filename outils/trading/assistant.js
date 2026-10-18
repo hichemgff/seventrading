@@ -219,7 +219,7 @@ function mtAnnoncesVeille(now,P){
 function mtFlatVeille(now,P){
   if(!P.flat)return;
   var G={};
-  mtSel().forEach(function(n){var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
+  mtSel().forEach(function(n){var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now,R.P):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
   Object.keys(G).forEach(function(k){
     var t=+k,d=t-now,et=d<=60000?1:d<=300000?5:d<=900000?15:0;if(!et)return;
     var noms=mtNoms(G[k],2),un=G[k].length===1;

@@ -182,7 +182,24 @@ var CPF_CORRECTIFS=[
      pro:{frequence:/tous les 3 jours/i,cap:/^(?![\s\S]*\bmin\b)/i},
      'daily-dll':{frequence:/^\s*quotidien \(après buffer\)\s*$/i},'daily-no-dll':{frequence:/^\s*quotidien \(après buffer\)\s*$/i}}},
   {id:'tradeify-select-2026-10',firme:'tradeify',type:'finances',note:'Tradeify Select : le minimum d’un jour gagnant (Flex), cycle en gain',
-   depart:{'select-flex':{frequence:/^\s*5 jours gagnants\/cycle\s*$/i},'select-daily':{frequence:/^\s*quotidien \(après buffer\)\s*$/i}}}
+   depart:{'select-flex':{frequence:/^\s*5 jours gagnants\/cycle\s*$/i},'select-daily':{frequence:/^\s*quotidien \(après buffer\)\s*$/i}}},
+  /* Le swing (18 octobre 2026, demande de l'utilisateur : « sur le mode swing, que le comparateur s'adapte aux prop firms
+     qui permettent le swing », relevé sur propfirmmatch.com et les règles officielles) : ce que chaque formule dit de la
+     nuit et du week-end (swing), ce que la firme en dit (swingNote, swingSrc), la clôture de Take Profit Trader (16:55 à
+     New York, fermeture d'office : 22h55, plus 23h00) et de Tradeify (16:45 à New York : 22h45, plus 22h59), et les trois
+     firmes de swing qui manquent à Firestore, posées telles que dans les données de départ. Un champ déjà rempli dans Firestore (par l'admin) reste tel quel. */
+  {id:'swing-2026-10',note:'Swing : la nuit et le week-end des formules, trois firmes de swing, la clôture de Take Profit Trader et de Tradeify',
+   ajoute:['daytraders','the5ers-futures','elite-trader-funding'],flat:{tpt:/^\s*23h00\s*$/,tradeify:/^\s*22h59\s*$/},
+   poser:function(c,f,dep){
+     var n=0;
+     ['evals','finances'].forEach(function(t){(f[t]||[]).forEach(function(pl){
+       var d=(dep[t]||[]).find(function(x){return x.id===pl.id});
+       if(d&&d.swing&&!pl.swing){pl.swing=JSON.parse(JSON.stringify(d.swing));n++}
+     })});
+     ['swingNote','swingSrc'].forEach(function(k){if(dep[k]&&!f[k]){f[k]=dep[k];n++}});
+     if(c.flat[f.id]&&c.flat[f.id].test(String(f.flat||''))&&dep.flat&&dep.flat!==f.flat){f.flat=dep.flat;n++}
+     return n;
+   }}
 ];
 // Un champ des données de départ (firmes.json) : la firme, la formule, la taille.
 function cpfDepartVal(firme,type,plan,taille,champ){
@@ -214,7 +231,26 @@ async function cpfCorrectifs(){
   cpf.corrEnCours=true;
   try{
     for(var i=0;i<A.length;i++){
-      var c=A[i], f=(cpf.d.firmes||[]).find(function(x){return x.id===c.firme});
+      var c=A[i];
+      // Un correctif qui ajoute des firmes et pose des champs sur plusieurs fiches (le swing).
+      if(c.poser){
+        var D=(CPF_DEPART&&CPF_DEPART.firmes)||[];
+        for(var a=0;a<(c.ajoute||[]).length;a++){
+          var id=c.ajoute[a], dep=D.find(function(x){return x.id===id});
+          if(dep&&!(cpf.d.firmes||[]).some(function(x){return x.id===id})){var nf=cpfAdmPropre(dep);nf.majLe=cpfAujourdhui();await cpfAdmEcrire(id,nf);ecrits++}
+        }
+        var FS=(cpf.d.firmes||[]).slice();
+        for(var k=0;k<FS.length;k++){
+          var ff=FS[k], dp=D.find(function(x){return x.id===ff.id});if(!dp)continue;
+          var cp=cpfAdmCopie(ff), nn=c.poser(c,cp,dp);
+          if(nn){
+            try{await F.addDoc(F.collection(window.fbDb,'firmesHisto'),{id:ff.id,date:Date.now(),par:(currentUser&&currentUser.email)||'',fiche:JSON.stringify(cpfAdmPropre(ff)),note:'avant le correctif : '+c.note})}catch(e){}
+            var fc=cpfAdmPropre(cp);fc.majLe=cpfAujourdhui();await cpfAdmEcrire(ff.id,fc);ecrits++;
+          }
+        }
+        poses.push(c.id);continue;
+      }
+      var f=(cpf.d.firmes||[]).find(function(x){return x.id===c.firme});
       if(!f)continue;   // la firme n'est pas (encore) dans Firestore : rien à corriger, on regardera la prochaine fois
       var copie=cpfAdmCopie(f), n=cpfCorriger(c,copie);
       if(n){
@@ -282,6 +318,7 @@ function cpfAdmNorm(f){
   f.guide=Object.assign({accroche:'',intro:'',pour:[],contre:[],pourQui:'',majs:[],faq:[]},f.guide||{});
   ['evals','finances','styles','commissions','paysInterdits','support'].forEach(function(k){if(!Array.isArray(f[k]))f[k]=[]});
   f.trust=Object.assign({note:null,avis:null,url:''},f.trust||{});
+  f.evals.concat(f.finances).forEach(function(p){p.swing=Object.assign({nuit:false,weekend:false,limite:'',note:'',src:''},p.swing||{})});
 }
 async function cpfAdmNouvelle(){
   var r=await cpfDialogue({titre:'Nouvelle prop firm',sous:'Elle reste masquée du comparateur tant que tu ne la publies pas.',ok:'Créer la fiche',
@@ -378,7 +415,11 @@ function cpfAdmInfos(){
       +cpfAdmChamp('Inactivité','inactivite','t',{large:true,ph:'30 jours sans activité : compte fermé'})
       +cpfAdmChamp('Scalping (précision)','scalping','t',{large:true,ph:'Max 50 % des profits sur des trades de moins de 5 s'})
       +cpfAdmChamp('Source des données','source','t',{large:true})
-    +'</div>');
+    +'</div>')
+  +cpfSection('La nuit et le week-end','<div class="pf-grille">'
+      +cpfAdmChamp('Ce que la firme dit du swing','swingNote','area',{large:true,rows:3,ph:'En live (sur invitation), garder la nuit est permis…',aide:'Affiché dans le guide et la fiche, et dans la liste des firmes qui ferment chaque soir du mode swing.'})
+      +cpfAdmChamp('Règle officielle (lien)','swingSrc','t',{large:true,ph:'https://…'})
+    +'</div>','Chaque formule dit dans ses réglages si elle garde la nuit et le week-end (onglets Évaluations et Financé).');
 }
 function cpfAdmLogo(file){
   if(!file)return;
@@ -497,14 +538,22 @@ function cpfAdmPlans(cle,idx,cols,extra){
   +'<span class="cpf-adm-n">⇣ en tête de colonne : recopie la valeur de la première ligne dans toutes les tailles.</span></div>';
   return cpfSection(titre,reglages)+cpfSection('Tailles de « '+esc(p.nom||'')+' »',grille);
 }
+function cpfAdmSwing(b){
+  return cpfAdmChamp('Garde la nuit (swing)',b+'.swing.nuit','b',{txt:'Positions gardées d’un jour à l’autre'})
+    +cpfAdmChamp('Garde le week-end',b+'.swing.weekend','b',{txt:'Positions gardées du vendredi au lundi'})
+    +cpfAdmChamp('Taille permise la nuit',b+'.swing.limite','t',{ph:'1 mini ou 10 micros la nuit'})
+    +cpfAdmChamp('Règle officielle (lien)',b+'.swing.src','t',{ph:'https://…'})
+    +cpfAdmChamp('Précision du swing (guide, fiche)',b+'.swing.note','area',{large:true,rows:2,ph:'Réduis ta position 10 minutes avant la clôture…'});
+}
 function cpfAdmEvals(){
   return cpfAdmPlans('evals',cpfAdm.pE,CPF_COLS_E,function(b){
     return cpfAdmChamp('Type',b+'.type','t',{sel:[['eval','Évaluation'],['direct','Direct (sans évaluation)']]})
       +cpfAdmChamp('Note Minotor /10',b+'.note','n',{aide:'Vide = pas encore notée.'})
-      +cpfAdmChamp('Avis (affiché dans le guide)',b+'.avis','area',{large:true,rows:3});
+      +cpfAdmChamp('Avis (affiché dans le guide)',b+'.avis','area',{large:true,rows:3})
+      +cpfAdmSwing(b);
   });
 }
-function cpfAdmFin(){return cpfAdmPlans('finances',cpfAdm.pF,CPF_COLS_F,function(){return ''})}
+function cpfAdmFin(){return cpfAdmPlans('finances',cpfAdm.pF,CPF_COLS_F,function(b){return cpfAdmSwing(b)})}
 function cpfAdmSlug(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'formule'}
 function cpfAdmPlanAjout(cle){
   var P=cpfAdm.edit[cle], n='Nouvelle formule';
@@ -534,7 +583,8 @@ function cpfAdmApercu(){
 function cpfAdmPropre(f){
   var c=cpfAdmCopie(f); delete c.id;
   c.ordre=Number(c.ordre)||0;
-  (c.evals||[]).concat(c.finances||[]).forEach(function(p){p.id=cpfAdmSlug(p.id||p.nom);p.tailles=(p.tailles||[]).filter(function(l){return l.t})});
+  (c.evals||[]).concat(c.finances||[]).forEach(function(p){p.id=cpfAdmSlug(p.id||p.nom);p.tailles=(p.tailles||[]).filter(function(l){return l.t});
+    var w=p.swing;if(w&&!w.nuit&&!w.weekend&&!String(w.limite||'').trim()&&!String(w.note||'').trim()&&!String(w.src||'').trim())delete p.swing});
   return c;
 }
 async function cpfAdmEcrire(id,fiche){

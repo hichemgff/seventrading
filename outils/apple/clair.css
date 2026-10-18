@@ -1,0 +1,33 @@
+/* ══ Le mode clair (choix de l'utilisateur, 18 octobre 2026) ══════════════════════════════════════════════════════
+   clair.py donne à chaque couleur des feuilles sa jumelle claire, prise dans les couleurs du mode clair d'Apple :
+   `light-dark(claire, sombre)`. Elle choisit selon `color-scheme` : sombre partout par défaut, clair sous html.clair.
+   Ce fichier, injecté en tout dernier, pose l'interrupteur et ce qui ne se déduit pas d'une couleur. */
+:root{color-scheme:dark}
+html.v2.clair{color-scheme:light;--jd-cs:light}
+/* Ce qui reste sombre en mode clair : le monde 3D (une scène, son interface par-dessus), les certificats (des images
+   à partager, dessinées en noir). */
+html.v2.clair :is(#md,#vc-ov){--jd-cs:dark;color-scheme:dark}
+/* Le passage d'une apparence à l'autre se fait d'un coup (sans les transitions des modules). */
+html.jd-app-bascule,html.jd-app-bascule *,html.jd-app-bascule *::before,html.jd-app-bascule *::after{transition:none!important}
+/* La porte du coffre (le trésor de l'accueil et du coffre-fort) : un objet d'or sur une porte noire, qui garde son
+   dessin. */
+html.v2.clair .vt-cf2{--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* Le papier du bilan (l'aperçu et l'impression) : ses couleurs sont celles d'une page blanche, dans les deux
+   apparences — ses jumelles se lisent comme en sombre, c'est-à-dire telles qu'elles ont été écrites. */
+html :is(.cpb-doc,#cpb-print){--jd-cs:dark;color-scheme:dark!important}
+/* Le Mode Trading : le texte et les icônes teintés de la couleur d'un bloc, plus foncés sur le clair (ils mêlaient la
+   couleur au blanc ; en clair, au noir). */
+html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b,.mt-bf-l,.mt-ombre,.mt-chip-b){
+  --mt-ct:color-mix(in oklab,var(--mt-c,#1D1D1F) 56%,#000);--mt-ci:color-mix(in oklab,var(--mt-c,#1D1D1F) 64%,#000)}
+/* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
+   écran de Comparer, le compte à rebours du Mode Trading. */
+html.v2.clair :is(#sf-story,#wow-cine,#mt-cine){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
+   rouge se lise sur le clair. */
+html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}
+/* Les logos des prop firms (et des plateformes) : dessinés pour une tuile sombre (souvent un symbole blanc), ils la gardent en clair, comme
+   une icône d'app garde son fond — sur une tuile devenue blanche, ils disparaissaient. Seulement une tuile qui porte un
+   logo : un sigle (pas de logo) suit l'apparence. La parenthèse vide :is(…,#jdc#jdc#jdc) donne la force de trois
+   identifiants (comme le #ap d'apple.css) : elle passe devant les fonds que les modules posent sur leurs tuiles. */
+html.v2.clair :is(.jd-flogo,.cpf-logo,.cpf-plat,.cpt-lg,.v7-firme,.cy2-f-lg,.vt-cp-lg,#jdc#jdc#jdc):has(>img),
+html.v2.clair :is(.obj-c-logo,#jdc#jdc#jdc):has(img){--jd-cs:dark;color-scheme:dark;background-color:#1C1C1E!important}

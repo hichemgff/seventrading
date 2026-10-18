@@ -15,6 +15,8 @@ export async function ouvrir(port,W,H,gl,extra){
     r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:(gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]).concat(extra||[])});
   const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});
+  // JD_CLAIR=1 : le test tourne en mode clair (l'apparence est posée avant le chargement, comme un membre qui l'a choisie).
+  if(process.env.JD_CLAIR==='1')await p.addInitScript(()=>{try{localStorage.setItem('jd-apparence','clair')}catch(e){}});
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
   p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});
   await p.route(/(cdnjs|jsdelivr|unpkg)/,r=>{const u=r.request().url();const m=u.match(/examples\/js\/(.+\.js)$/);
