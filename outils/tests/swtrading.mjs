@@ -93,6 +93,8 @@ const debord=()=>p.evaluate(()=>{const m=document.getElementById('mt'),out=[];
 
 // ══════════ 1. La salle du Scalping, d'abord : rien ne change ══════════
 await p.evaluate(()=>mtOuvrir());await pause(900);
+// La salle mesure encore ses blocs à hauteur libre (mtSuivre) : la disposition « d'avant » se lit une fois stable.
+{let av='',n=0;for(let i=0;i<24&&n<2;i++){const x=await p.evaluate(()=>JSON.stringify([mtPref().mur,mtPref().colonne]));n=x===av?n+1:0;av=x;await pause(250)}}
 const sc0=await p.evaluate(()=>{const m=document.getElementById('mt');return {swt:m.classList.contains('swt'),titre:(document.querySelector('#mt-b-comptes h3')||{}).textContent,
   blocs:[...m.querySelectorAll('.mt-b')].map(b=>b.dataset.b),dispo:__struct(mtDispo()),mur:JSON.stringify(mtPref().mur),col:JSON.stringify(mtPref().colonne),
   mq:!!document.querySelector('#mt .swt-mq'),swp:!!document.querySelector('#mt .swt-p'),sel:mtSel().slice(),strat:typeof mtStrategie==='function'}});
@@ -110,7 +112,8 @@ const sw0=await p.evaluate(()=>{const m=document.getElementById('mt'),P=mtPref()
 ok(sw0.ouvert&&sw0.swt&&sw0.mq==='Swing','la salle reste ouverte et passe au swing sur place (« Swing » à côté du titre)');
 ok(sw0.blocs.join()==='briefing,comptes,chrono,fed,oblig,fil,niveaux,carte'&&sw0.caches.join()==='discipline,mouvement,lourds',
   'sa disposition à elle : le briefing, tes positions en grand, le chrono et son calendrier, la Fed, les obligations, le fil, les niveaux, la carte ; masqués : '+sw0.caches.join(', '));
-ok(sw0.mur===sc0.mur&&sw0.col===sc0.col&&sw0.sw,'la disposition du Scalping n’a pas bougé (pref.mur et pref.colonne au caractère près), celle du swing vit dans pref.sw');
+const ecart=(x,y)=>{if(x===y)return '';let i=0;while(i<x.length&&x[i]===y[i])i++;return ' — avant « '+x.slice(Math.max(0,i-60),i+60)+' » / après « '+y.slice(Math.max(0,i-60),i+60)+' »'};
+ok(sw0.mur===sc0.mur&&sw0.col===sc0.col&&sw0.sw,'la disposition du Scalping n’a pas bougé (pref.mur et pref.colonne au caractère près), celle du swing vit dans pref.sw'+ecart(sc0.mur,sw0.mur)+ecart(sc0.col,sw0.col));
 ok(sw0.sel.join()==='APX-1-C,APX-2-C,TPT-1-F,TOP-1-C'||sw0.sel.slice().sort().join()==='APX-1-C,APX-2-C,TOP-1-C,TPT-1-F','les comptes « en séance » du swing : ceux qui portent une position ('+sw0.sel.join(', ')+')');
 ok(sw0.strat===''&&sw0.plan==='aucune','la stratégie et le plan du jour de l’équation (la journée du scalping) se taisent');
 
