@@ -137,6 +137,8 @@ function swParts(ms,tz){
 }
 function swNyIso(ms){return swParts(ms,'America/New_York').iso}
 function swHM(ms){var p=swParts(ms,'Europe/Paris');return swPad(p.h)+':'+swPad(p.mi)}
+// Le jour de la semaine d'un instant, à Paris (la réouverture du dimanche 18 h à New York tombe le lundi à 00:00 à Paris).
+function swJourParis(ms){return SW_JOURS_L[swWd(swParts(ms,'Europe/Paris').iso)]}
 function swDecal(ms,tz){var p=swParts(ms,tz);return Math.round((Date.UTC(+p.iso.slice(0,4),+p.iso.slice(5,7)-1,+p.iso.slice(8,10),p.h,p.mi,p.s)-Math.floor(ms/1000)*1000)/60000)}
 // L'instant d'une heure d'un fuseau (minutes depuis minuit) un jour donné.
 function swTzMs(iso,min,tz){
@@ -846,7 +848,7 @@ function swSemaineHTML(mk,now){
   var ferme=swNyMs(ven,17*60),rouvre=swNyMs(swPlus(lun,6),18*60),W=swHebdo(swD('w',mk),SW_MK[mk].trim),X=swExposition(d);
   var ouvert=now<ferme,txt=ouvert?'Fermeture dans':now<rouvre?'Réouverture dans':'Rouvert';
   var cible=ouvert?ferme:rouvre;
-  var porte='<div class="sw-j sw-porte'+(!ouvert&&now<rouvre?' on':'')+'" role="listitem" data-tip="'+swE('Le marché ferme vendredi à '+swHM(ferme)+' et rouvre dimanche à '+swHM(rouvre)+' (heure de Paris).'+(W?' Depuis '+swDateC(W.de)+', un week-end sur dix, le '+mk+' a rouvert à plus de '+swPct(W.p90,2,false)+' de sa clôture ; le pire : '+swPct(W.pire.v,2)+' ('+swDateC(W.pire.k)+').':''))+'">'
+  var porte='<div class="sw-j sw-porte'+(!ouvert&&now<rouvre?' on':'')+'" role="listitem" data-tip="'+swE('Le marché ferme '+swJourParis(ferme)+' à '+swHM(ferme)+' et rouvre '+swJourParis(rouvre)+' à '+swHM(rouvre)+' (heure de Paris).'+(W?' Depuis '+swDateC(W.de)+', un week-end sur dix, le '+mk+' a rouvert à plus de '+swPct(W.p90,2,false)+' de sa clôture ; le pire : '+swPct(W.pire.v,2)+' ('+swDateC(W.pire.k)+').':''))+'">'
     +'<div class="sw-j-h"><b>Week-end</b></div>'
     +'<span class="sw-porte-i" aria-hidden="true">'+swSF('moon')+'</span>'
     +'<div class="sw-porte-t"><span>'+txt+'</span>'+(now<rouvre?'<b data-cd="'+cible+'">'+swDuree(cible-now)+'</b>':'<b>—</b>')+'</div>'
