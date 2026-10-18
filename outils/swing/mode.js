@@ -147,11 +147,15 @@ function jdModeChoisir(m,o){
   if(!accueil&&!ici&&!o.aller||!o.focus&&o.sans||jdModeCalme()||!jdModeV2()){poser();return}
   jdModeZoom(de,m,poser);
 }
-// Les pages qui ont leur version swing, redessinées sur place quand le mode change.
-function jdModePageSur(v){return v==='dashboard'||v==='account'&&typeof currentAccount!=='undefined'&&!!currentAccount}
+// Les pages qui ont leur version swing, redessinées sur place quand le mode change : Mes comptes et la fiche d'un compte
+// (sw-comptes.js, sw-fiche.js), puis chaque section adaptée (18 octobre 2026 : la Discipline, les Statistiques, le
+// Calendrier, les Objectifs, la comptabilité, le coffre, l'Empire, la Communauté, le comparateur, Cycles).
+var JDM_PAGES=['risk','stats','calendar','goals','compta-global','compta-mensuel','payout','empire','commu','comparateur','sim'];
+function jdModePageSur(v){return v==='dashboard'||v==='account'&&typeof currentAccount!=='undefined'&&!!currentAccount||JDM_PAGES.indexOf(v)>=0}
 function jdModePageRendre(v){
   if(v==='dashboard'){window.cptEntree=true;if(typeof renderAccounts==='function')renderAccounts();window.scrollTo(0,0)}
   else if(v==='account'&&typeof openAccountPage==='function'){var d=getUserData();if(d&&d.accounts&&d.accounts[currentAccount]){openAccountPage(currentAccount);window.scrollTo(0,0)}else if(typeof switchView==='function')switchView('home')}
+  else if(JDM_PAGES.indexOf(v)>=0&&typeof switchView==='function')switchView(v);
 }
 // Le focus revient à la bascule : le mode coché, ou le bouton rond au téléphone.
 function jdModeFocus(){
