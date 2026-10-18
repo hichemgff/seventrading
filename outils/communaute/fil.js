@@ -554,16 +554,21 @@ function sfRendre(host){
 /* ── Les stories ── */
 function sfStoriesHTML(){
   const moi=sfMoi(), aMoi=sf.stories.length&&sf.stories[0].moi;
+  // En direct (direct.js) : toi d'abord, puis tes abonnements ; leur direct prend la place de leur story le temps qu'il dure.
+  const live=typeof cmlListe==='function'?cmlListe():[], moiLive=live.indexOf(moi)>=0;
   var h='<div class="cm-stories" role="list" aria-label="Stories : les dernières séances">';
-  if(!aMoi)h+='<button type="button" class="cm-story cm-story-new" onclick="sfComposer(true)" role="listitem">'
+  if(moiLive)h+=cmlStoryHTML(moi);
+  else if(!aMoi)h+='<button type="button" class="cm-story cm-story-new" onclick="sfComposer(true)" role="listitem">'
     +'<span class="cm-ring vu">'+cmAv(moi,sf.noms[moi]||'Moi','l',false)+'<i class="cm-ring-plus">'+cmI('plus')+'</i></span><b>Ta séance</b><em>Partager</em></button>';
+  live.forEach(function(u){if(u!==moi)h+=cmlStoryHTML(u)});
   sf.stories.forEach(function(st,i){
+    if(live.indexOf(st.uid)>=0)return;
     const vu=!st.moi&&sf.vus[st.uid]===st.iso, net=st.slides[0].net, nom=st.moi?'Ta séance':st.pseudo;
     h+='<button type="button" class="cm-story" onclick="sfStoryOuvrir('+i+')" role="listitem" aria-label="'+esc((st.moi?'Ta séance':'Séance de '+st.pseudo)+', '+sfJourCourt(st.iso)+(vu?', vue':''))+'">'
       +'<span class="cm-ring'+(vu?' vu':'')+'">'+cmAv(st.uid,st.pseudo,'l',false)+'</span>'
       +'<b>'+esc(nom)+'</b>'+(st.masque?'<em class="mu">'+esc(sfJourCourt(st.iso))+'</em>':'<em class="'+tvCls(net)+'">'+cmCourt(net)+'</em>')+'</button>';
   });
-  if(!sf.stories.length)h+='<p class="cm-stories-vide">Les séances partagées de la communauté apparaîtront ici dès qu’un trader importe ses trades.</p>';
+  if(!sf.stories.length&&!live.length)h+='<p class="cm-stories-vide">Les séances partagées de la communauté apparaîtront ici dès qu’un trader importe ses trades.</p>';
   return h+'</div>';
 }
 /* ── Le compositeur ── */
@@ -1264,6 +1269,7 @@ function spPageHTML(){
   const P=spDonnees(uid), st=spStats(P.jours);
   const abonnes=spAbonnes(uid), e=sfEtatSuivi(uid);
   const story=sf.stories.find(function(x){return x.uid===uid}), iSt=story?sf.stories.indexOf(story):-1;
+  const live=typeof cmlEnDirect==='function'&&cmlEnDirect(uid);
   const C=CM_COUV[(P.couv|0)%CM_COUV.length], troph=spTrophees(st,P), nbOk=troph.filter(function(t){return t.ok}).length;
   const de=svIsoDec(todayISO(),-27);
   const quatre=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}).length;
@@ -1297,7 +1303,8 @@ function spPageHTML(){
     +(uid!==moi?'<button type="button" class="cm-retour" onclick="sfProfilRetour()">'+cmI('gauche')+'Retour</button>':'')
     +'<section class="cm-pf-hero cm-ig-h cm-plaque" aria-label="Profil de '+esc(P.nom)+'">'
       +'<div class="cm-ig-top">'
-        +'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl')
+        +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
+          :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
           +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
         +'<div class="cm-ig-id">'
           +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
@@ -1388,7 +1395,8 @@ function cmSheetEtat(){
   const g=function(id){const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):''};
   return JSON.stringify([g('sp-ville'),g('sp-bio'),g('sp-prive'),g('sp-cmp'),
     [].map.call(document.querySelectorAll('.cm-e-tags button.on'),function(b){return b.textContent}),
-    (document.querySelector('.cm-e-couv button.on')||{dataset:{}}).dataset.i,(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v]);
+    (document.querySelector('.cm-e-couv button.on')||{dataset:{}}).dataset.i,(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v,
+    g('sp-direct'),g('sp-direct-del'),g('sp-direct-net')]);
 }
 function cmSheetSale(){const b=document.getElementById('cm-bio-n'),t=document.getElementById('sp-bio');if(b&&t)b.textContent=t.value.length+' / 160'}
 function cmTagBasculer(b){
@@ -1421,6 +1429,7 @@ function spEditer(){
         +cmSwitch('sp-prive',v('prive',!!S.prive),'Profil privé','Seuls les abonnés que tu acceptes voient tes séances, tes stats, tes posts et tes stories. Tu sors du classement et de « Comparer les séances ».')
         +cmSwitch('sp-cmp',v('cmp',R.cmp),'Apparaître dans « Comparer les séances »','Tes trades (heures, prix, résultats) à côté de ceux des autres. Même tes abonnés ne t’y voient pas si tu désactives.')
         +'<div class="cm-champ cm-e-story"><span>Ma story <em>Ta dernière séance dans les stories de la communauté</em></span>'+cmSegHTML(null,v('story',R.story),[['res','Avec mes résultats'],['masque','Sans les montants'],['non','Pas de story']],'cm-e-seg')+'</div>'
+        +(typeof cmlReglagesHTML==='function'?cmlReglagesHTML(v):'')
         +'<p class="cm-e-note">Pseudo, nom et coordonnées se changent dans <a role="link" tabindex="0" onclick="spFermer(true);openSettings()" onkeydown="cmEntree(event)">Mon profil</a>. Ton e-mail et ton téléphone ne sont jamais montrés.</p>'
       +'</div>'
       +'<footer class="cm-sheet-pied"><button type="button" class="cm-btn" onclick="cmSheetQuitter()">Annuler</button><button type="button" class="cm-btn cm-dore" onclick="spEnregistrer()">'+cmI('check')+'Enregistrer</button></footer>'
@@ -1434,7 +1443,8 @@ function spPhoto(f){
   CM.brouillon={ville:g('sp-ville'),bio:g('sp-bio'),prive:g('sp-prive'),cmp:g('sp-cmp'),
     tags:[].map.call(document.querySelectorAll('.cm-e-tags button.on'),function(b){return b.textContent}),
     couv:+((document.querySelector('.cm-e-couv button.on')||{dataset:{i:0}}).dataset.i)||0,
-    story:(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v||null};
+    story:(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v||null,
+    direct:g('sp-direct'),directDel:g('sp-direct-del'),directNet:g('sp-direct-net')};
   sf.photoEnCours=true;
   profilPhotoChoisie(f);
 }
@@ -1448,11 +1458,15 @@ async function spEnregistrer(){
   d.social=Object.assign({pseudo:'',visible:false},d.social,{bio:bio,ville:ville,tags:tags,couv:c?+c.dataset.i:0,prive:!!(pr&&pr.checked),
     cmp:cm?cm.checked:socReglagesPartage(d.social).cmp,story:st?st.dataset.v:socReglagesPartage(d.social).story});
   delete d.social.partage;
+  // En direct (direct.js) : lu avant de fermer la feuille, appliqué une fois enregistré.
+  const avant=typeof cmlReg==='function'?cmlReg(d):null, live=typeof cmlReglagesLire==='function'?cmlReglagesLire():null;
+  if(live)d.social.direct=live;
   await saveUserData(d);
   spFermer(true);
   socPublier().catch(function(){});
   renderCommu();
   sfToast('Profil mis à jour');
+  if(live&&typeof cmlApresReglages==='function')cmlApresReglages(avant,live);
 }
 
 /* spDonnees (index.html) prend les publications du fil ; une fois le mur du membre lu, toutes les siennes. */

@@ -124,10 +124,10 @@ function exProfilsHTML(k,L){
       +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
     +'<div class="cm-xp-r" role="list">'+L.map(function(x,i){
       var e=sfEtatSuivi(x.u.uid), nom=x.u.pseudo, sub=k==='pop'?cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''):exSousPerf(x);
-      var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid});
+      var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid}), live=typeof cmlEnDirect==='function'&&cmlEnDirect(x.u.uid);
       return '<div class="cm-xp-pc" role="listitem">'
-        +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+' : '+sub)+'">'
-          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+'</span><b>'+esc(nom)+'</b><em>'+esc(sub)+'</em></button>'
+        +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+sub)+'">'
+          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(live?' cml-live':story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+(live?'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>':'')+'</span><b>'+esc(nom)+'</b><em>'+esc(sub)+'</em></button>'
         +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(x.u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
       +'</div>';
     }).join('')+'</div></section>';

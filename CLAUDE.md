@@ -385,6 +385,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     au plus). Le vote d'un membre : `votes.<uid>` = `{l (respect), n (sa note d'une séance, 1 à 5), r (repartagée)}`.
   - `annuaire/{empreinte}` — `{uid, maj}` : l'empreinte SHA-256 de « minotor: » + le numéro au format international, seulement
     si le membre l'a lié dans Explorer (jamais le numéro) ; lue une à une, jamais listée.
+  - `direct/{uid}` — le direct d'un trader qui l'a allumé (voir « En direct dans la Communauté ») : `{uid, p, deb, maj, del, sym,
+    tr, pos, n, net?, fin}`, ses trades de la synchro déjà sortis depuis plus que le différé ; lu un à un, seulement par ses
+    abonnés (acceptés, pour un profil privé).
   - Si les règles Firestore refusent un champ nouveau, le code **republie
     sans ce champ** (voir `socPublier` — position, puis les champs facultatifs —, `sfPublier`) : ne pas casser ce repli.
 
@@ -420,6 +423,24 @@ Si la règle de `public/{uid}` limite ses champs, y ajouter `geo` (sinon le prof
 match /vocaux/{id} {
   allow read, delete: if connecte() && resource.data.uid == request.auth.uid;
   allow create, update: if connecte() && request.resource.data.uid == request.auth.uid;
+}
+```
+
+### Règle Firestore du direct (« En direct dans la Communauté », à publier)
+
+Sans elle, allumer le direct le dit tout de suite (une fenêtre, et la feuille « Modifier le profil ») et rien ne part ; le
+reste de la Communauté marche. Un abonné lit le direct d'un trader qu'il suit (`suivis` de son propre `public/{uid}`, qu'un
+profil privé publie aussi) ; un profil privé, seulement ses abonnés acceptés (`autorises`).
+
+```
+match /direct/{uid} {
+  allow create, update: if connecte() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['uid','p','deb','maj','del','sym','tr','pos','n','net','fin']);
+  allow delete: if connecte() && request.auth.uid == uid;
+  allow read: if connecte() && (request.auth.uid == uid
+    || (uid in get(/databases/$(database)/documents/public/$(request.auth.uid)).data.get('suivis', [])
+        && (get(/databases/$(database)/documents/public/$(uid)).data.get('prive', false) == false
+            || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.get('autorises', []))));
 }
 ```
 
@@ -841,8 +862,8 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   — ce qu'on publie — et `explorer.js` / `explorer.css` — Explorer —, refonte demandée par l'utilisateur : « un truc
   exceptionnel », au langage de Minotor ; puis, le 18 octobre 2026, « inspire-toi d'Instagram, principalement », montré sur l'aperçu de la
   branche puis en production le même jour) — injecté par
-  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer ; code après
-  l'équation : fil, comparer, publier, explorer). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
+  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer, direct ; code
+  après l'équation : fil, comparer, publier, explorer, direct — `direct.*`, voir « En direct dans la Communauté »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
   `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie.
@@ -860,7 +881,8 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
   de plus de 1 Mo). Signalements des admins : `#soc-signal` (`socSignauxHTML`). Test : `socprive.mjs` (et 390 844).
 - **Le Fil** (`sf*`, `sfRendre` → `.cm-fil` ; rail à droite dès 870 px de conteneur) : stories (anneau gris plein tant qu'elle
   n'est pas vue — #8E8E93, puis #3A3A3C —, immobile ; visionneuse `#sf-story.cm-sv` sur #1C1C1E : barres grises, clavier, net
-  seulement si le trader l'a choisi), le compositeur, **les sections** puis les publications. Apparition au défilement (`sfAnimer` : le
+  seulement si le trader l'a choisi ; un trader en direct passe en tête, l'anneau rouge « En direct » à la place de sa story :
+  voir « En direct dans la Communauté »), le compositeur, **les sections** puis les publications. Apparition au défilement (`sfAnimer` : le
   post dès que son haut entre, la courbe quand on la voit ; une fois par post, `CM.vus`). Rail : demandes d'abonnement
   (`sfDemandesHTML`, `sfRepondre`), Ta semaine (barres pleines, sans montant), **Payouts certifiés du mois** (rangs en pastilles
   grises : le nombre, jamais le montant), Traders à suivre (« Explorer »). Le repli de `sfPublier` (republier sans le champ refusé)
@@ -4113,6 +4135,51 @@ cinq secondes au moment d'un trade : au replay, ta voix est posée à l'instant 
   (« Reprendre »). Une autre unité de temps refait le graphique et ses repères.
 - Test : `mtvoix.mjs` (1440 900, 390 844 ; micro et retranscription simulés, bougies simulées).
 
+### En direct dans la Communauté (`outils/communaute/direct.js` + `direct.css`, préfixe `cml`, état `CML`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand tu trades, un anneau « En direct » entoure ta
+photo, comme sur Instagram. Tes abonnés voient tes trades apparaître sur les bougies avec quelques minutes de différé, pour que
+personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et tout reste au choix du trader. » Injecté après
+`explorer.*` (styles avant `responsive.css`).
+- **Au choix du trader** (Communauté → Mon profil → Modifier le profil → Confidentialité, sous « Ma story » : `cmlReglagesHTML`,
+  lu par `cmlReglagesLire`, appliqué par `spEnregistrer` → `cmlApresReglages`) : « En direct pendant que tu trades » (éteint par
+  défaut), le différé (5 · 10 · 15 min, sélecteur segmenté) et « Montrer mon net » (éteint par défaut) n'apparaissent qu'une fois
+  le direct allumé ; `data.social.direct = {on, del, net}` ; le brouillon de la feuille et « Abandonner les changements ? » les
+  connaissent. Sans compte relié à Tradovate, la feuille dit que le direct suit la synchro.
+- **L'écriture** (l'onglet du trader : `cmlPublier`, à chaque position reçue — `jd-tvx-positions` —, après chaque relevé écrit —
+  `tvAppliquer` enveloppé — et chaque minute — `cmlDemarrer`, appelé par `enterApp`) : `direct/{uid}` = `{uid, p (pseudo), deb,
+  maj, del, sym, tr, pos, n, net?, fin}` — `tr` : les trades d'aujourd'hui **de la synchro** (`o:'x'`) des comptes reliés, **déjà
+  sortis il y a plus que le différé** (`'e|x|ent|sor|sens|qty'`, secondes UTC ; une position copiée sur un groupe n'en fait
+  qu'une ; 120 au plus) ; `pos` : la position ouverte **depuis plus que le différé** (`'e|prix|sens|qty'`) ; `net` (frais du
+  barème déduits) **seulement si le trader le montre**. **Le différé est tenu à la source** : rien de plus récent ne quitte
+  l'onglet (pas même la position). En direct = une position ouverte, ou un trade sorti depuis moins de 30 min (`CML_ACTIF`) ;
+  sinon le document se dit fini (`fin`, trades retirés). Une écriture au plus toutes les 30 s quand quelque chose change, une par
+  minute pour dire « toujours là » ; changer le différé ou cacher son net republie à l'instant ; éteindre ferme le direct à
+  l'instant (`cmlPublier(true)`). **Allumer vérifie la règle tout de suite** (`cmlSonder` : ton direct s'il a lieu, sinon un
+  document « fini ») : refusée, une fenêtre `jdAlerte` le dit (« Le direct n'est pas encore ouvert »), la feuille aussi
+  (`cmlReglagesMaj`, `CML.ko` : plus rien ne part de la séance).
+- **La lecture** (`cmlLire`, `cmlSuivre` : `renderCommu` enveloppé, puis chaque minute tant que la Communauté est ouverte) :
+  `direct/{uid}` de chaque trader **suivi** (`socProfil().suivis`, 80 au plus ; `getDoc`, copié) ; en direct = pas fini, écrit il
+  y a moins de 3 min (`cmlEnDirect`, `CML_FRAIS`). Le tien n'est pas relu : ce que tu viens d'écrire (`cmlMoi`). `cmlListe` = toi
+  d'abord, puis tes abonnements en direct.
+- **L'anneau** (comme sur Instagram) : celui des stories passé **au rouge des badges d'Apple** (`#FF453A`, l'exception de la
+  pastille de la cloche ; exempté dans `apple.mjs`) et **la pastille « EN DIRECT »** posée sur son bord du bas (`.cml-pastille`) —
+  **dans le rail du Fil** (`sfStoriesHTML` : `cmlStoryHTML`, « Ta séance » ou le pseudo, « depuis 15:31 » ; **le direct prend la
+  place de la story** le temps qu'il dure), **sur la photo du profil** (`.cm-ig-av.cml-live`, un bouton : « Eyniss est en direct :
+  voir sa séance », le tien « Tu es en direct : ce que voient tes abonnés ») et **sur les cartes d'Explorer** (`.cm-xp-av.cml-live`).
+  Quand quelqu'un s'allume ou s'arrête (`jd-cml-direct`, `cmlMajVue`), **seul ce qui change est redessiné** : le rail à sa place
+  (le compositeur garde ce qui est tapé, le focus suit son anneau) ; le profil ou Explorer seulement si l'état montré change et
+  qu'aucun champ n'a la main.
+- **La visionneuse** (`cmlVoir`, `#cm-live`, le verre épais d'Apple, dialogue modal, focus gardé, Échap rend le focus à l'anneau ;
+  au téléphone, une feuille qui monte du bas) : la photo, le pseudo (« Ta séance en direct » pour toi, « Ce que voient tes
+  abonnés »), « EN DIRECT » ou « Terminé », « Différé de 5 min · depuis 14:50 » ; **ses trades sur les vraies bougies du contrat**
+  (`sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance ; **les bougies aussi s'arrêtent au différé**),
+  sa position ouverte (l'entrée seule) ; Trades et gagnants, le net (s'il le montre) sinon **les points** (« le net reste privé »),
+  la position (« Short 1 · depuis 15:31 », ou « à plat, avec le différé ») ; relue toutes les 30 s.
+- **À vérifier sur un vrai compte** : que les positions et les trades de la synchro arrivent assez vite pour qu'un direct de 5 min
+  « vive » (le différé s'ajoute au retard de l'onglet Tradovate).
+- Test : `cmdirect.mjs` (1440 900, 390 844 ; Firestore simulé de `sfmock.mjs`, heure fixée, bougies simulées).
+
 ### À faire avant un lancement public (dans l'étude)
 
 1. **Un essai sur un vrai compte de prop firm** (Apex ou Lucid) : les `buyFillId/sellFillId` du relevé « Performance »
@@ -4270,6 +4337,7 @@ node debrief.mjs 1440 900 # le débrief qui s'écrit tout seul : en tête de la 
 node seancev.mjs 1440 900 # les séances vérifiées : le moteur (la synchro, l'historique capté, un relevé déposé, en partie, le P&L retouché, des frais négatifs, une séance swing), la synchro qui confirme un trade du relevé redit à l'identique (pas un trade qui diffère, rien de doublé), un relevé capté déjà là ; le profil public (sv par jour) et le 12e champ des trades partagés ; la fiche (le sceau du journal, le débrief et sa pastille, une séance en partie) ; la Communauté (v:1 publié et sa pastille, une séance en partie sans, l'enveloppe, une publication d'autrefois, le pouls, le mur), Comparer (à côté du pseudo, le résumé, Par compte, rien ne déborde, le sceau seul au téléphone), le Classement (une ligne, ta place classé ou pas, la légende), le profil (le sien, un autre, sans séance vérifiée) (et 390 844)
 node tvnouveau.mjs 1440 900 # le nouveau compte Tradovate détecté tout seul : la devinette (préfixes, financé « PA- », surnom, taille, rien d'inventé), la cloche et sa bulle une fois par compte, la feuille (firme devinée et d'où, phase, formule, taille, le compte du comparateur, l'achat ; clavier, Tab gardé), « Créer et relier » (le compte de l'assistant, ses règles, relié, l'extension prévenue, son achat au prix du comparateur, Mes comptes, la bulle, ses trades qui arrivent), une firme à choisir et un financé sans achat, « Il existe déjà », « Ignorer », Échap, Mon profil (« Créer dans Minotor ») ; rien de natif, aucun title, rien ne déborde (et 390 844 : la feuille du bas, cibles de 40 px)
 node story.mjs 1440 900   # ta séance en story : « Ta story » au pied du débrief, la feuille (l'aperçu qui se joue, trois interrupteurs, le focus), le dessin instant par instant (la marque, les bougies qui défilent, les trades en points sans le net, le résultat, la fin signée minotortrading.com ; avec le net, le net en grand), une vraie vidéo verticale 1080 × 1920 de 15 s, « Télécharger », Échap, une séance sans trades (et 390 844)
+node cmdirect.mjs 1440 900 # en direct dans la Communauté : l'écriture (éteint par défaut ; seulement les trades de la synchro des comptes reliés, d'aujourd'hui, sortis depuis plus que le différé — 5, 10, 15 min — ; une copie d'un groupe n'en fait qu'une ; la position passé le différé ; le net seulement si on le montre ; fini au bout de 30 min ; une écriture au plus toutes les 30 s ; règle refusée : rien ne repart), la lecture (seulement les traders suivis, frais, pas finis), l'anneau (le rail du Fil — toi d'abord, à la place de la story —, la photo du profil, Explorer ; il s'allume et s'éteint à sa place, le compositeur garde ce qui est tapé), la visionneuse (les bougies coupées au différé, le net privé en points ou montré, la position, « Ce que voient tes abonnés », Échap), les réglages de Modifier le profil (allumer, le différé, le net, la règle vérifiée tout de suite, éteindre, sans synchro) ; aucun title, rien de natif, rien ne déborde (et 390 844 : la feuille du bas, cibles de 40 px)
 node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif atteint (le jour, l'heure du trade qui l'a franchi) et le drawdown touché en cours de séance (sous le seuil EOD alors que la clôture est remontée), rien pour un trailing ni sans drawdown ; une notification par proposition, qui ouvre la fiche ; la plaque en tête de la fiche, « Valider le challenge » au jour atteint (passedAt), « Marquer cramé » avec le jour et la raison écrite, « Pas cramé » qui la fait taire ; un relevé qui arrive relit les comptes ; la carte (« Drawdown touché ? », 320 × 599) (et 390 844)
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
