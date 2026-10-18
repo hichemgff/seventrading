@@ -161,6 +161,14 @@ function ntfContenu(x){
   else if(x.t==='news-avant'){var m=Math.ceil(((x.ets||0)-Date.now())/60000),e0=(x.ev||[])[0]||{};
     C.t='Annonce à '+ntfParis(x.ets).hm;
     C.b=ntfAnnoncesTxt(x.ev).replace(/ à \d\d:\d\d/g,'')+(e0.g&&(x.ev||[]).length===1?' — '+esc(e0.g):'')+'. '+(m>0?'Dans '+m+' min.':'C’est tombé.');C.a=['trading']}
+  // La séance finie (outils/comptes/debrief.js) : son débrief est prêt dans la fiche du compte.
+  else if(x.t==='debrief'){C.t='Ta séance est prête';
+    C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.n||0)+' trade'+(x.n>1?'s':'')+', '+(x.net>0?'+':x.net<0?'−':'')+'$'+Math.abs(x.net||0).toLocaleString('en-US')+' net. Le débrief t’attend, il ne manque que ta note et ton vocal.';C.a=['debrief',x.k,x.iso]}
+  // Un compte à mettre à jour (outils/comptes/veille.js) : l'objectif atteint, le drawdown touché.
+  else if(x.t==='compte'){var j=x.date?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
+    C.t=x.quoi==='objectif'?'Objectif atteint':'Drawdown touché ?';
+    C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.quoi==='objectif'?'objectif atteint le '+esc(j)+(x.hm?' à '+esc(x.hm):'')+'. Valide ton challenge en un clic.'
+      :'d’après tes trades, le seuil de liquidation a été touché le '+esc(j)+(x.hm?' à '+esc(x.hm):'')+'.');C.a=['compte',x.k]}
   return C;
 }
 function ntfAllerJS(a){return "notifAller("+a.map(function(v){return "'"+esc(String(v))+"'"}).join(',')+")"}
@@ -213,9 +221,11 @@ async function notifRepondre(uid,oui){
   notif.dem=(notif.dem||[]).filter(function(x){return x!==uid});
   notifRendre(); notifBadge();
 }
-function notifAller(type,id){
+function notifAller(type,id,x){
   notifFermer();
   if(type==='admin'){switchView('admin');if(typeof cpfAdmOnglet==='function')cpfAdmOnglet('com');return}
+  if(type==='debrief'){if(typeof dbfOuvrir==='function')dbfOuvrir(id,x);return}
+  if(type==='compte'){if(typeof cvlOuvrir==='function')cvlOuvrir(id);return}
   // Une annonce : le Mode Trading (son chrono et son calendrier des annonces), sinon le calendrier.
   if(type==='trading'){if(typeof mtOuvrir==='function')mtOuvrir();else switchView('calendar');return}
   switchView('commu');

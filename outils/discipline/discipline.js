@@ -68,8 +68,27 @@ function dscScoreDe(iso){
   var done=it.filter(function(x){return ch[x.key]}).length;
   return {done:done,total:it.length,pct:it.length?Math.round(done/it.length*100):0,d:d,it:it};
 }
-// Un bilan compte dès qu'une case est cochée, un verdict posé ou un mot écrit.
-function dscTenu(s){return !!s&&s.total>0&&(s.done>0||!!s.d.verdict||!!String(s.d.conclusion||'').trim())}
+/* Un bilan compte dès que le trader y a mis la main — une case cochée ou décochée (d.man), une case cochée sans lecture de
+   ses trades (une règle qui ne se mesure pas, un jour d'avant la lecture), le mot du soir, un ancien verdict posé à la main —,
+   ou quand la lecture de ses trades a décidé de toutes ses règles (verif.js). Une journée seulement pré-remplie par ses
+   trades (quelques cases cochées toutes seules, le reste à faire) n'est pas encore un bilan : elle ne casse pas la série. */
+function dscMain(d){
+  if(!d)return false;
+  if(String(d.conclusion||'').trim()||(d.man&&Object.keys(d.man).length)||(d.verdict&&!d.vAuto))return true;
+  var ch=d.checks||{},au=d.auto||{};
+  return Object.keys(ch).some(function(k){return ch[k]&&!au[k]});
+}
+function dscComplet(s){
+  var au=s.d.auto||{},ch=s.d.checks||{},it=s.it||[];
+  return it.length>0&&Object.keys(au).length>0&&it.every(function(x){return ch[x.key]||au[x.key]==='ko'});
+}
+function dscTenu(s){return !!s&&s.total>0&&(dscMain(s.d)||dscComplet(s))}
+// Ce qu'on peut encore cocher d'un geste (« Tout est respecté », « Tout cocher ») : pas une règle que tes trades disent pas
+// tenue, ni le journal qui attend ses notes ce soir — sauf une case que tu as déjà prise en main.
+function dscActionnables(items,d){
+  var man=(d&&d.man)||{};
+  return items.filter(function(x){var e=typeof dsvLu==='function'?dsvLu(x.key):null;return man[x.key]||(e!=='ko'&&e!=='att')});
+}
 function dscVerdictAuto(pct){return pct>=100?'ok':pct>=60?'partial':'ko'}
 // Un jour parfait : toutes les cases cochées, ou jugé « Respecté » par le trader lui-même.
 function dscParfait(s){return dscTenu(s)&&(s.done===s.total||s.d.verdict==='ok')}
@@ -172,7 +191,10 @@ function dscOuvrirJour(k){
 function dscDecaler(n){DSC.date=dscDecale(dscIso(),n);dscRendre()}
 function dscRendre(){
   var h=document.getElementById('dsc'); if(!h)return;
-  var k=dscIso(), auj=todayISO(), R=riskData(), it=riskItems(k);
+  var k=dscIso(), auj=todayISO();
+  // Ce que disent les trades du jour (verif.js) : les règles qui se mesurent se cochent seules, avec leur preuve.
+  if(typeof dsvAppliquer==='function'){try{dsvAppliquer(k)}catch(e){}}
+  var R=riskData(), it=riskItems(k);
   var d=R.days[k]||{checks:{},conclusion:'',verdict:''}, ch=d.checks||{};
   var done=it.filter(function(x){return ch[x.key]}).length, tot=it.length, pct=tot?Math.round(done/tot*100):0;
   var futur=k>auj, parfait=tot>0&&done===tot;
@@ -189,11 +211,14 @@ function dscRendre(){
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
   // Le cadran suit l'ordre des cartes : une case par règle, de midi dans le sens des aiguilles.
   var ordre=[];cartes.forEach(function(c){ordre=ordre.concat(c.items)});
-  // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord.
-  var v=done?dscVerdictAuto(pct):(d.verdict||'');
-  if(R.days[k]&&done&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
-  var bilan=done>0||!!v||!!String(d.conclusion||'').trim();
+  // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord. Une journée seulement pré-remplie par
+  // tes trades n'a pas encore de verdict (dscTenu) ; toutes ses règles lues, elle a le sien (« pas tenue » si aucune ne l'est).
+  var s0={done:done,total:tot,pct:pct,d:d,it:it}, tenu=dscTenu(s0), complet=dscComplet(s0);
+  var v=!tenu?'':done?dscVerdictAuto(pct):complet?'ko':(d.verdict||'');
+  if(R.days[k]&&tenu&&(done||complet)&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
+  var bilan=tenu;
   var O={k:k,auj:auj,it:ordre,ch:ch,d:d,done:done,tot:tot,pct:pct,v:v,futur:futur,parfait:parfait,cartes:cartes,
+    pre:!tenu&&done>0,lu:typeof dsvResume==='function'&&!futur?dsvResume():null,act:dscActionnables(ordre,d),
     nGen:gen.length,nC:Object.keys(parC).length,st:dscStats(),serie:dscSerie(),
     // cours : ce soir · passe : le bilan d'un autre jour · sans : un jour passé sans bilan · futur : à cocher le soir venu
     mode:futur?'futur':k===auj?'cours':bilan?'passe':'sans',
@@ -256,7 +281,11 @@ function dscSalleHTML(O){
   if(O.aucune)act='<button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
     +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button>';
   else if(rien)act='<button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('plus')+'Ajouter une règle</button>';
-  else if(!O.futur&&!O.parfait)act='<button type="button" class="dsc-btn" id="dsc-tout" onclick="dscTout()">'+dscIco('faire')+'Tout est respecté</button>';
+  else if(!O.futur&&!O.parfait){
+    // Une règle que tes trades disent pas tenue ne se coche pas d'un geste : le bouton coche le reste.
+    var reste=O.act.filter(function(x){return !O.ch[x.key]}).length, bloque=O.act.length<O.tot;
+    if(reste)act='<button type="button" class="dsc-btn" id="dsc-tout" onclick="dscTout()">'+dscIco('faire')+(bloque?'Le reste est respecté':'Tout est respecté')+'</button>';
+  }
   else if(!O.futur)act='<span class="dsc-bravo ap-badge ap-t-pos">Toutes tes règles sont tenues</span>';
   // Le verdict suit les cases : sa pastille d'Apple, sous l'anneau (le mot en vert, orange ou rouge, la capsule grise).
   var pill=!O.tot?'':O.futur?'<em class="dsc-v ap-badge nul">À venir</em>'
@@ -385,8 +414,12 @@ function dscKsHTML(O){
 function dscListeHTML(O){
   var sous=O.futur?'À cocher le soir venu · '+dscPlur(O.cartes.length,'carte')
     :O.mode==='cours'?O.done+' sur '+O.tot+' cochés · un clic sur une règle la coche'
-    :O.mode==='passe'?'Le bilan de ce jour-là · tu peux encore le corriger':'Aucune case cochée ce jour-là · tu peux encore faire son bilan';
-  return '<section class="dsc-liste"><header class="dsc-st"><span class="dsc-pl-i" data-tip="'+esc(sous)+'">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Ta checklist du soir</h2><em class="dsc-sr">'+esc(sous)+'</em></div></header>'
+    :O.mode==='passe'?'Le bilan de ce jour-là · tu peux encore le corriger'
+    :O.pre?'Tes trades ont coché '+dscPlur(O.done,'règle')+' · le reste attend ton bilan':'Aucune case cochée ce jour-là · tu peux encore faire son bilan';
+  // Les règles lues sur tes trades ce jour-là (verif.js) : leur nombre en pastille, ce qu'elles disent dans la bulle.
+  var L=O.lu, lu=L?'<span class="dsv-res ap-badge" data-tip="'+esc((L.ok?dscPlur(L.ok,'tenue'):'')+(L.ok&&L.ko?', ':'')+(L.ko?dscPlur(L.ko,'pas tenue','pas tenues'):'')
+      +' · elles se cochent seules d’après tes trades'+(O.k===O.auj?', jusqu’à la fin de ta séance':'')+'.')+'">'+(typeof dsvIco==='function'?dsvIco('ok'):'')+dscPlur(L.n,'vérifiée par tes trades','vérifiées par tes trades')+'</span>':'';
+  return '<section class="dsc-liste"><header class="dsc-st"><span class="dsc-pl-i" data-tip="'+esc(sous)+'">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Ta checklist du soir</h2><em class="dsc-sr">'+esc(sous)+'</em></div>'+lu+'</header>'
     +'<div class="dsc-grille" data-n="'+Math.min(9,O.cartes.filter(function(c){return c.cle!=='*'}).length)+'">'+O.cartes.map(function(c,i){return dscCarteHTML(c,O,i)}).join('')+'</div></section>';
 }
 function dscCarteHTML(c,O,i){
@@ -406,7 +439,11 @@ function dscCarteHTML(c,O,i){
     +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">'+dscIco('croix')+'</button>'
     +'<header class="dsc-c-h">'+tete+dscMiniHTML(c.items,ch,mode)+'</header>'
     +'<div class="dsc-its'+(large?' c'+(n<=2?n:n===4?2:3):'')+'">'+c.items.map(function(x,j){return dscLigneHTML(x,ch,mode,j)}).join('')+'</div>'
-    +'<footer class="dsc-c-p">'+(n>1&&mode!=='futur'?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+dscIco(plein?'moins':'faire')+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
+    +'<footer class="dsc-c-p">'+(function(){
+      // Tout cocher / décocher ce qui se coche d'un geste (pas une règle que tes trades disent pas tenue).
+      var act=dscActionnables(c.items,O.d), pa=act.length>0&&act.every(function(x){return ch[x.key]});
+      return n>1&&mode!=='futur'&&act.length?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+dscIco(pa?'moins':'faire')+(pa?'Tout décocher':'Tout cocher')+'</button>':'<span></span>';
+    })()
       +'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscCfgOuvrir(this.dataset.c===\'*\'?\'tous\':\'compte\',this.dataset.c===\'*\'?null:[this.dataset.c])">'+dscIco('reglage')+'Régler</button></footer>'
   +'</article>';
 }
@@ -415,11 +452,13 @@ function dscCarteHTML(c,O,i){
 // « Tenue » (en gris : la coche le montre déjà) ou « Pas tenue » (en rouge).
 function dscLigneHTML(x,ch,mode,j){
   var on=!!ch[x.key], hor=x.group==='Horaires', clip=x.group==='Clip size', desc=hor?'':x.desc;
-  var etat=mode==='passe'?'<span class="dsc-it-e '+(on?'ok':'ko')+'">'+(on?'Tenue':'Pas tenue')+'</span>':'';
-  return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)" style="--r:'+j+'"'+(mode==='futur'?' disabled':'')+(clip&&desc?' data-tip="'+esc(desc)+'"':'')+'>'
+  // La preuve de ce que disent tes trades (verif.js) : elle dit aussi « tenue » ou « pas tenue », la ligne n'a plus à le répéter.
+  var pv=typeof dsvPreuveHTML==='function'?dsvPreuveHTML(x.key,on,mode):'';
+  var etat=mode==='passe'&&!pv?'<span class="dsc-it-e '+(on?'ok':'ko')+'">'+(on?'Tenue':'Pas tenue')+'</span>':'';
+  return '<button type="button" class="dsc-it'+(on?' on':'')+(pv?' dsv-lu':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)" style="--r:'+j+'"'+(mode==='futur'?' disabled':'')+(clip&&desc&&!pv?' data-tip="'+esc(desc)+'"':'')+'>'
     +'<span class="dsc-co dsc-ck" aria-hidden="true">'+dscIco('ok')+'</span>'
     +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small'+(clip?' class="dsc-sr"':'')+'>'+esc(desc)+'</small>':'')
-      +(hor?'<em class="dsc-tag">'+dscIco('horloge')+esc(x.desc)+'</em>':clip?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')+'</span>'
+      +(hor?'<em class="dsc-tag">'+dscIco('horloge')+esc(x.desc)+'</em>':clip?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')+pv+'</span>'
     +etat+'</button>';
 }
 // Sans aucune règle : comment la page vit, en trois gestes.
@@ -669,6 +708,8 @@ function dscCocher(key){
   var k=dscIso(); if(k>todayISO())return;
   var d=riskDay(k); d.checks=d.checks||{};
   if(d.checks[key])delete d.checks[key]; else d.checks[key]=true;
+  // Une case que tu touches est la tienne : la lecture de tes trades ne la change plus (verif.js).
+  d.man=d.man||{};d.man[key]=true;
   dscMajVerdict(d);
   DSC.vient=key;
   dscRendre(); riskSave();
@@ -676,7 +717,15 @@ function dscCocher(key){
 function dscPoser(items,val){
   var k=dscIso(); if(k>todayISO())return;
   var d=riskDay(k), bouge=[]; d.checks=d.checks||{};
-  items.forEach(function(x){var avant=!!d.checks[x.key];if(val)d.checks[x.key]=true;else delete d.checks[x.key];if(avant!==!!val)bouge.push(x.key)});
+  // « Tout est respecté », « Tout cocher » : pas les règles que tes trades disent pas tenues (dscActionnables), et ce que la
+  // lecture a déjà coché lui reste ; ce que le geste coche ou décoche devient ta case.
+  (val?dscActionnables(items,d):items).forEach(function(x){
+    var avant=!!d.checks[x.key];
+    if(val&&avant&&d.auto&&d.auto[x.key]&&!(d.man&&d.man[x.key]))return;
+    if(val)d.checks[x.key]=true;else delete d.checks[x.key];
+    d.man=d.man||{};d.man[x.key]=true;
+    if(avant!==!!val)bouge.push(x.key);
+  });
   dscMajVerdict(d);
   DSC.vient=bouge;
   dscRendre(); riskSave();
@@ -685,7 +734,7 @@ function dscTout(){dscPoser(riskItems(dscIso()),true)}
 function dscToutCarte(cle){
   var k=dscIso(), d=riskData().days[k], ch=(d&&d.checks)||{};
   var l=riskItems(k).filter(function(x){return cle==='*'?!x.compte:x.compte===cle});
-  dscPoser(l,!l.every(function(x){return ch[x.key]}));
+  dscPoser(l,!dscActionnables(l,d).every(function(x){return ch[x.key]}));
 }
 function dscNote(v){
   var d=riskDay(dscIso()); d.conclusion=v;
@@ -704,6 +753,8 @@ var DSC_BIBLIO=[
     ['Journal de trading rempli','Captures, notes et note sur 10, après la séance.']]],
   ['Horaires','horloge',null,'h'],
   ['Clip size','pile',null,'c'],
+  // Le nombre de trades par séance (choix de l'utilisateur, 18 octobre 2026 : une des règles que tes trades cochent seuls).
+  ['Trades par séance','liste',null,'t'],
   ['Mental','flamme',[
     ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
     ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]]
@@ -952,11 +1003,19 @@ function dscCfgBiblioHTML(){
       if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],dscDeja(p[0]),'dscCfgBiblio('+ci+','+pi+')')}).join('');
       else{
         if(cat[3]==='c')corps=dscClipHTML();
-        else corps=C.tr.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('')+dscHorairesPersoHTML();
+        else if(cat[3]==='t')corps=dscNbtHTML();
+        // les sessions, les annonces fortes (à plat autour, vérifié sur tes trades), puis tes propres horaires
+        else corps=C.tr.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('')
+          +(typeof DSV_NEWS_LAB!=='undefined'?carte('Les annonces fortes','À plat de 2 min avant à 2 min après chaque annonce américaine à fort impact (CPI, NFP, Fed…).',dscDeja(DSV_NEWS_LAB),'dscCfgAnnonces()','±2 min'):'')
+          +dscHorairesPersoHTML();
       }
-      var src=cat[3]==='h'?'heure de Paris':cat[3]==='c'?C.tr.src:'';
+      var src=cat[3]==='h'?'heure de Paris':cat[3]==='c'?C.tr.src:cat[3]==='t'?C.nbt.src:'';
+      // Ce que tes trades cochent seuls (verif.js) : la routine, les horaires, la taille, le nombre de trades — pas le mental.
+      var seul=typeof dsvSwing==='function'&&!dsvSwing()&&(cat[0]==='Routine'||cat[3]==='h'||cat[3]==='c'||cat[3]==='t');
       return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
-        +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')+'</div>'+(cat[3]==='c'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
+        +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')
+        +(seul?'<i class="cpa-lab-i dsv-auto" data-tip="Minotor les coche tout seul le soir, d’après tes trades du jour (ton relevé ou la synchro Tradovate), preuve à l’appui.">'+dsvIco('ok')+'Se cochent seules</i>':'')
+        +'</div>'+(cat[3]==='c'||cat[3]==='t'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
     }).join('');
 }
 function dscCfgBiblio(ci,pi){
@@ -1083,6 +1142,67 @@ function dscCfgClipAppliquer(){
   if(r){r.label=lab;dscCfgSale()}
   else if(!dscCfgNouvelle(lab,'Taille maximale par trade, sur tous mes comptes.'))return;
   dscCfgRendre();dscToast(r?'Règle mise à jour : '+lab:'Règle ajoutée : '+lab);
+}
+/* ── Le nombre de trades par séance : un réglage − / + comme la taille, et dessous tes séances rangées par nombre de trades
+   (tes carnets : une position compte pour un trade, même sortie en plusieurs fois). Une règle « N trades au maximum par
+   séance », pour tous les comptes ou pour les comptes choisis ; celle des mêmes comptes et des mêmes jours est mise à jour. ── */
+var DSC_NBT_TR=[[1,1],[2,2],[3,3],[4,4],[5,5],[6,7],[8,10],[11,15],[16,999]];
+function dscNbtMemes(x,acc){var a=x.accounts||[];return a.length===acc.length&&a.every(function(n){return acc.indexOf(n)>=0})}
+function dscNbtEst(x,acc){return dscNbtMemes(x,acc)&&typeof dsvNombre==='function'&&dsvNombre(dsvNorm(String(x.label||'')),DSV_NBT)>0}
+function dscNbtActuel(){
+  var C=DSC.cfg, acc=C.mode==='compte'?C.sel:[], J=dscJoursRegle();
+  var r=C.B.regles.find(function(x){return dscNbtEst(x,acc)&&dscMemesJours(x.jours,J)});
+  return r?dsvNombre(dsvNorm(r.label),DSV_NBT):0;
+}
+function dscNbtHTML(){
+  var C=DSC.cfg, cle=C.mode+'|'+C.sel.join(',');
+  if(!C.nbt||C.nbt.cle!==cle){
+    var S=typeof dsvNbtStats==='function'?dsvNbtStats(C.mode==='compte'?C.sel.slice():null):{par:{},n:0,mx:0,med:0,cl:[]};
+    S.cle=cle;S.src=S.n?dscPlur(S.n,'séance')+' lues'+(C.mode==='compte'?' sur '+(C.sel.length>1?'ces comptes':'ce compte'):' dans tes carnets'):'pas encore de séance lue';
+    C.nbt=S;
+  }
+  var S=C.nbt, act=dscNbtActuel(), k2=cle+'|'+dscJours().join('');
+  if(C.nbtK!==k2||!(C.nbtV>0)){C.nbtK=k2;C.nbtV=act||S.med||5}
+  var v=C.nbtV, pl=function(q){return q+' trade'+(q>1?'s':'')};
+  var btn=act&&act===v?'<button type="button" class="cp-btn sm dsc-clip-ok" disabled>'+dscIco('ok')+'Réglé</button>'
+    :'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgNbtAppliquer()">'+dscIco(act?'ok':'plus')+(act?'Mettre à jour':'Ajouter')+'</button>';
+  var rep=S.n?'<div class="dsc-clip-rep">'+DSC_NBT_TR.map(function(t){
+      var c=0;Object.keys(S.par).forEach(function(q){q=+q;if(q>=t[0]&&q<=t[1])c+=S.par[q]});
+      if(!c)return '';
+      var p=Math.round(c/S.n*100), lab=t[0]===t[1]?pl(t[0]):t[1]>=999?t[0]+' trades et plus':t[0]+' à '+t[1]+' trades', val=t[1]>=999?t[0]:t[1];
+      return '<button type="button" class="dsc-cr'+(v>=t[0]&&v<=t[1]?' on':'')+'" onclick="dscCfgNbtVal('+val+')" data-tip="Régler sur '+pl(val)+' au maximum"><span>'+lab+'</span><i><b style="width:'+Math.max(2,p)+'%"></b></i><em>'+p+' %</em></button>';
+    }).join('')+'</div>':'';
+  var dit=S.n?'Ta séance type : <b>'+pl(S.med)+'</b> · ta plus chargée : <b>'+pl(S.mx)+'</b>.':'Pas encore de séance lue dans tes carnets : choisis ton nombre de trades.';
+  return '<div class="dsc-clip" id="dsc-nbt">'
+    +'<div class="dsc-clip-r"><div class="cpa-qte"><button type="button" onclick="dscCfgNbtPas(-1)" aria-label="Moins de trades par séance">'+dscIco('moins')+'</button>'
+      +'<input type="number" min="1" max="99" inputmode="numeric" value="'+v+'" onchange="dscCfgNbtVal(this.value)" aria-label="Trades par séance"/>'
+      +'<button type="button" onclick="dscCfgNbtPas(1)" aria-label="Plus de trades par séance">'+dscIco('plus')+'</button></div>'
+      +'<div class="dsc-clip-t"><b>'+pl(v)+' au maximum par séance</b><span>'+(C.mode==='compte'?'sur '+(C.sel.length>1?'chacun de ces '+C.sel.length+' comptes':'ce compte'):'sur chacun de tes comptes')+', '+esc(dscJoursTxt(dscJours()))+'</span></div>'+btn+'</div>'
+    +rep+'<p class="dsc-clip-s">'+dit+'<span class="dsc-sr"> Une position compte pour un trade, même sortie en plusieurs fois.</span></p></div>';
+}
+function dscNbtMaj(){var e=document.getElementById('dsc-nbt');if(e)e.outerHTML=dscNbtHTML()}
+function dscCfgNbtPas(p){var C=DSC.cfg;C.nbtV=Math.max(1,Math.min(99,(C.nbtV||1)+p));dscNbtMaj()}
+function dscCfgNbtVal(v){var C=DSC.cfg,n=parseInt(v,10);if(n>0)C.nbtV=Math.min(99,n);dscNbtMaj()}
+function dscCfgNbtAppliquer(){
+  var C=DSC.cfg, v=C.nbtV; if(!(v>0))return;
+  if(C.mode==='compte'&&!C.sel.length){dscToast('Choisis d’abord un compte');return}
+  var lab=v+' trade'+(v>1?'s':'')+' au maximum par séance', acc=C.mode==='compte'?C.sel.slice():[], J=dscJoursRegle(), sel=dscJours();
+  var r=C.B.regles.find(function(x){return dscNbtEst(x,acc)&&dscMemesJours(x.jours,J)});
+  // Une seule règle de nombre de trades par jour, pour ces comptes : les autres perdent les jours choisis.
+  C.B.regles=C.B.regles.filter(function(x){
+    if(x===r||!dscNbtEst(x,acc))return true;
+    var a=(x.jours&&x.jours.length?x.jours:DSC_SEMAINE).filter(function(d){return sel.indexOf(d)<0});
+    if(!a.length)return false;
+    x.jours=a.length>=7?[]:a;return true;
+  });
+  if(r){r.label=lab;dscCfgSale()}
+  else if(!dscCfgNouvelle(lab,'Une position compte pour un trade, même sortie en plusieurs fois.'))return;
+  dscCfgRendre();dscToast(r?'Règle mise à jour : '+lab:'Règle ajoutée : '+lab);
+}
+// À plat autour des annonces fortes : une règle que tes trades vérifient (verif.js : l'agenda, sinon le calendrier de Minotor).
+function dscCfgAnnonces(){
+  if(typeof DSV_NEWS_LAB==='undefined')return;
+  if(dscCfgNouvelle(DSV_NEWS_LAB,'Aucune position ouverte de 2 min avant à 2 min après une annonce américaine à fort impact.')){dscCfgRendre();dscToast('Règle ajoutée')}
 }
 /* ── Tes propres horaires : une fenêtre saisie à la main ──
    Par compte, elle va dans les horaires des comptes choisis ; pour tous les

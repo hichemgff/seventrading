@@ -15682,6 +15682,35 @@ html.v2 :is(#dsc-cfg .cpa-mode button.on,#dsc-c#dsc-c#dsc-c#dsc-c#dsc-c){color:#
   background:rgba(30,30,33,.86);border:1px solid rgba(255,255,255,.09);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
   transition:opacity .25s,transform .35s cubic-bezier(.34,1.36,.64,1)}
 #dsc-toast.on{opacity:1;transform:translate(-50%,0)}
+/* La Discipline qui se coche toute seule (verif.js) : la preuve d'une règle lue sur tes trades, sous son libellé ;
+   la pastille « N vérifiées par tes trades » de la checklist ; « Se cochent seules » dans « Configurer ».
+   Au style d'Apple : le libellé en gris, le symbole vert pour une règle tenue, rouge pour une règle pas tenue, orange
+   pour ce qui attend ce soir, gris pour le reste ; ni liseré, ni fond coloré. */
+#dsc .dsv-p{justify-self:start;display:flex;align-items:flex-start;gap:5px;margin-top:3px;max-width:100%;font-size:12.5px;line-height:1.38;color:var(--d-mute,rgba(235,235,245,.6))}
+#dsc .dsv-p .dsv-i{flex:0 0 14px;width:14px;height:14px;margin-top:1px;color:#8E8E93}
+#dsc .dsv-p svg.dsv-i:not(.jd-sf){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsv-p b{flex:0 0 auto;font-size:12.5px;line-height:1.38;font-weight:600;color:rgba(235,235,245,.86)}
+#dsc .dsv-p>span{min-width:0;overflow-wrap:break-word}
+#dsc .dsv-p.ok .dsv-i{color:#30D158}
+#dsc .dsv-p.ko .dsv-i,#dsc .dsv-p.ko b{color:#FF453A}
+#dsc .dsv-p.att .dsv-i{color:#FF9F43}
+#dsc .dsv-p.man .dsv-i{color:#AEAEB2}
+#dsc .dsv-p.lu{color:var(--d-mute2,rgba(235,235,245,.38))}
+#dsc .dsv-p.lu b{font-weight:500;color:var(--d-mute,rgba(235,235,245,.6))}
+#dsc .dsv-p.lu .dsv-i{color:#636366}
+#dsc .dsv-p[data-tip]{cursor:help}
+/* la pastille de la checklist : combien de règles tes trades ont lues ce jour-là */
+#dsc .dsv-res{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);white-space:nowrap;cursor:help}
+#dsc .dsv-res .dsv-i{width:14px;height:14px;color:#AEAEB2}
+#dsc .dsv-res svg.dsv-i:not(.jd-sf){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* « Configurer » : les familles de règles que tes trades cochent seuls */
+.dsc-ov .cpa-lab-i.dsv-auto{display:inline-flex;align-items:center;gap:4px;margin-left:auto;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;
+  color:rgba(235,235,245,.72);background:rgba(118,118,128,.2);cursor:help;white-space:nowrap}
+.dsc-ov .cpa-lab-i.dsv-auto .dsv-i{width:12px;height:12px;color:#AEAEB2}
+.dsc-ov .cpa-lab-i.dsv-auto svg.dsv-i:not(.jd-sf){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:560px){
+  #dsc .dsv-res{margin-left:0}
+}
 /* Le coffre-fort (coffre.js) : le trésor, la vitrine, les compartiments par prop firm, les justificatifs.
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le verre sombre du site, des tuiles d'icône grises au symbole
    blanc, des barres et des pistes pleines (le vert ne dit qu'un gain), aucun liseré, aucune lueur, aucun décor qui tourne ou
@@ -25130,6 +25159,85 @@ html.v2 .sj-ov .sj-vd input::placeholder{color:rgba(235,235,245,.36)}
 html.v2 .sj-ov .sj-vd input:focus{box-shadow:0 0 0 3px rgba(255,255,255,.18)!important}
 .sj-vd .vdo-z{margin-top:4px}
 .sj-vd .vdo-aide{margin-top:0}
+/* Le débrief qui s'écrit tout seul (debrief.js) : en tête de la séance dépliée, une plaque au gris d'Apple comme les autres
+   blocs de la séance — son titre à la tuile grise, cinq chiffres à filets, les règles de la Discipline en pastilles (le
+   symbole vert pour tenue, rouge pour pas tenue), ce qui change de tes habitudes en liste, le texte prêt, « Ajouter à mes
+   notes » (la capsule teintée d'or : la seule action principale) et ce qu'il te reste (ta note, ton vocal). Le vert et le
+   rouge ne disent qu'un gain et une perte (le net), une règle tenue ou pas. */
+html.v2 #account-page-host #modal-days .cpd-sb>.dbf-w{grid-column:1/-1;min-width:0}
+.dbf{display:grid;gap:14px;padding:16px 18px 16px;border-radius:16px;background:rgba(118,118,128,.12);color:#FFFFFF}
+.dbf-h{display:flex;align-items:center;gap:12px;min-width:0}
+.dbf-tu{flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.dbf-tu .dbf-ic{width:18px;height:18px}
+.dbf-h h3{margin:0;font-size:17px;font-weight:600;line-height:1.25;color:#FFFFFF}
+.dbf-h em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+.dbf-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.dbf-t{display:grid;gap:2px;padding:2px 12px;min-width:0;border-left:1px solid rgba(84,84,88,.55)}
+.dbf-t:first-child{border-left:0;padding-left:0}
+.dbf-t span{font-size:12px;color:rgba(235,235,245,.6)}
+.dbf-t b{font-size:19px;font-weight:600;line-height:1.2;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbf-t b.hausse{color:#30D158}.dbf-t b.baisse{color:#FF453A}.dbf-t b.egal{color:#FF9F43}
+.dbf-t small{font-size:11.5px;line-height:1.35;color:rgba(235,235,245,.5)}
+.dbf-dsc{display:flex;flex-wrap:wrap;gap:6px}
+.dbf-p{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.86);cursor:help;max-width:100%}
+.dbf-p .dbf-ic{flex:0 0 14px;width:14px;height:14px}
+.dbf-p.ok .dbf-ic{color:#30D158}
+.dbf-p.ko .dbf-ic{color:#FF453A}
+.dbf-e{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.dbf-e li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.86)}
+.dbf-e li::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:#8E8E93}
+/* un point gris ; orange pour ce qui demande ton attention (un avertissement, comme « Hors règle » du swing) */
+.dbf-e li.e-ora::before{background:#FF9F43}
+.dbf-hab{margin:0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.55)}
+.dbf-txt{margin:0;padding:12px 14px;border-radius:12px;background:#1C1C1E;font-size:13.5px;line-height:1.55;color:rgba(235,235,245,.86);border:0}
+.dbf-f{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dbf-b1,.dbf-r{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;transition:background .2s,transform .2s}
+.dbf-b1{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}
+.dbf-b1:hover{background:rgba(201,162,39,.28)}
+.dbf-r{color:#FFFFFF;background:rgba(255,255,255,.075)}
+.dbf-r:hover{background:rgba(255,255,255,.12)}
+.dbf-b1:active,.dbf-r:active{transform:scale(.97)}
+.dbf-b1 .dbf-ic,.dbf-r .dbf-ic,.dbf-ok .dbf-ic,.dbf-fini .dbf-ic{width:15px;height:15px}
+.dbf-reste{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dbf-reste em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.55)}
+.dbf-ok,.dbf-fini{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78)}
+.dbf-fini .dbf-ic{color:#30D158}
+@media (max-width:760px){
+  .dbf{padding:14px}
+  .dbf-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
+  .dbf-t:nth-child(odd){border-left:0;padding-left:0}
+  .dbf-t:nth-child(5){grid-column:1/-1}
+  .dbf-b1,.dbf-r{height:40px}
+  .dbf-f{align-items:stretch}
+  .dbf-b1{flex:1 1 100%;justify-content:center}
+}
+/* Le compte qui se met à jour tout seul (veille.js) : en tête du pupitre de la fiche, une plaque au gris d'Apple — la tuile
+   de son symbole (le drapeau d'un objectif atteint, l'alerte d'un drawdown touché, le symbole blanc sur une tuile grise), ce
+   que les séances montrent, et l'action en un clic : « Valider le challenge » (la capsule teintée d'or : l'action
+   principale), « Marquer cramé » (la capsule teintée de rouge d'Apple, qui détruit) ; « Plus tard » / « Pas cramé » en
+   capsule de verre. Ni liseré ni lueur. */
+html.v2 #modal-hero.cpt-fh>.cvl{order:-1}
+.cvl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.16);color:#FFFFFF}
+.cvl-tu{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.cvl-tu .cvl-ic{width:19px;height:19px}
+.cvl-t{display:grid;gap:3px;min-width:0}
+.cvl-t b{font-size:15px;font-weight:600;line-height:1.3;color:#FFFFFF}
+.cvl-t em{font-style:normal;font-size:13px;line-height:1.45;color:rgba(235,235,245,.62)}
+.cvl-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.cvl-b{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;
+  color:#FFFFFF;background:rgba(255,255,255,.075);transition:background .2s,transform .2s}
+.cvl-b:hover{background:rgba(255,255,255,.12)}
+.cvl-b:active{transform:scale(.97)}
+.cvl-b.or{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}
+.cvl-b.or:hover{background:rgba(201,162,39,.28)}
+.cvl-b.ko{color:#FF6961;background:rgba(255,69,58,.16)}
+.cvl-b.ko:hover{background:rgba(255,69,58,.24)}
+.cvl-b .cvl-ic{width:15px;height:15px}
+@media (max-width:760px){
+  .cvl{grid-template-columns:auto minmax(0,1fr);padding:14px}
+  .cvl-a{grid-column:1/-1;justify-content:stretch}
+  .cvl-b{flex:1 1 auto;justify-content:center;height:40px}
+}
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
    Au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13 octobre
@@ -33848,7 +33956,8 @@ function activationAide(a,v){
     :'Si ta prop firm t\'a fait payer l\'activation du financé, indique le montant : il part dans tes dépenses. Sinon, laisse vide.';
 }
 function lireMontant(v){return Math.max(0,parseFloat(String(v||'').replace(/\s/g,'').replace(',','.'))||0)}
-function markChallengePassed(nom){
+// date (facultative) : le jour où l'objectif a été atteint, lu sur les trades (outils/comptes/veille.js).
+function markChallengePassed(nom,date){
   const a=getUserData().accounts[nom];
   if(!a||a.state==='passed')return;
   const act=activationDe(a);
@@ -33856,10 +33965,10 @@ function markChallengePassed(nom){
     cpfDialogue({titre:'Marquer '+nomDe(nom)+' comme passé ?',texte:'Le compte financé correspondant sera créé automatiquement.',
       champs:[{k:'activation',l:'Frais d\'activation du financé ($)',v:act>0?String(act):'',ph:'0 si rien à payer',aide:activationAide(a,act)}],
       ok:'Valider le challenge'})
-      .then(function(r){if(r)validerChallenge({nom:nom,live:false,buffer:0,activation:lireMontant(r&&r.activation)})});
+      .then(function(r){if(r)validerChallenge({nom:nom,live:false,buffer:0,activation:lireMontant(r&&r.activation),date:date})});
     return;
   }
-  valEtat={nom:nom,type:'funded',buffer:false,montant:'',regle:0,activation:act>0?String(act):'',actAide:activationAide(a,act)};
+  valEtat={nom:nom,type:'funded',buffer:false,montant:'',regle:0,activation:act>0?String(act):'',actAide:activationAide(a,act),date:date};
   try{
     // Le buffer du financé qui suit (la règle de la firme) ; un live ne l'a pas (valChoisir le retire).
     const f=a.cpf&&a.cpf.f?cpfFirme(a.cpf.f):null, fin=f?wcfFinPour(f,a.cpf.p,Number(a.size)||0,Number(a.drawdown)||0):null;
@@ -33917,7 +34026,7 @@ function valConfirmer(){
   const montant=c?Math.max(0,parseFloat(String(c.value).replace(',','.'))||0):0;
   if(valEtat.buffer&&!(montant>0)){if(c)c.focus();return}
   const ca=document.getElementById('val-activ');
-  const o={nom:valEtat.nom,live:valEtat.type==='live',buffer:valEtat.buffer?montant:0,activation:lireMontant(ca?ca.value:valEtat.activation)};
+  const o={nom:valEtat.nom,live:valEtat.type==='live',buffer:valEtat.buffer?montant:0,activation:lireMontant(ca?ca.value:valEtat.activation),date:valEtat.date};
   valFermer();
   validerChallenge(o);
 }
@@ -35877,7 +35986,8 @@ function validerChallenge(o){
   if(!challengeAcc||challengeAcc.state==='passed')return;
   // Mark the challenge as passed (kept visible with green status)
   challengeAcc.state='passed';
-  challengeAcc.passedAt=stampTradingDay();
+  // Le jour où l'objectif a été atteint, quand on le connaît (veille.js : lu sur les trades), sinon le jour de bourse.
+  challengeAcc.passedAt=o.date&&milestoneOK(o.date)&&String(o.date).slice(0,10)<=todayISO()?String(o.date).slice(0,10):stampTradingDay();
   // Derive the funded account name by swapping -C suffix for -F
   let fundedName;
   if(challengeName.endsWith('-C')){
@@ -36017,18 +36127,20 @@ async function deletePassedChallenge(challengeName){
   applyPhase(currentPhase);
 }
 
-async function markAccountBlown(name){
+// o (facultatif) : {date, raison} — le jour et ce que les trades montrent (outils/comptes/veille.js).
+async function markAccountBlown(name,o){
+  o=o||{};
   // Une seule fenêtre : la confirmation et la raison (gardée sur le compte).
   const pourquoi=await jdDemander({titre:'Marquer '+nomDe(name)+' comme cramé ?',
     texte:'Le compte passe dans les archives, avec toutes ses données. Tu pourras le restaurer ou le supprimer plus tard.',
-    etiquette:'Pourquoi est-il tombé ? (facultatif, gardé sur le compte)',long:true,max:500,
+    etiquette:'Pourquoi est-il tombé ? (facultatif, gardé sur le compte)',long:true,max:500,valeur:o.raison||'',
     ph:'Ex. : revenge trading après la news de 14 h 30',ok:'Marquer cramé',danger:true});
   if(pourquoi===null)return;
   const data=getUserData();
   const acc=data.accounts[name];
   if(!acc)return;
   acc.state='blown';
-  acc.blownAt=stampTradingDay();
+  acc.blownAt=o.date&&milestoneOK(o.date)&&String(o.date).slice(0,10)<=todayISO()?String(o.date).slice(0,10):stampTradingDay();
   if(pourquoi)acc.blownReason=String(pourquoi).slice(0,500);
   saveUserData(data);
   applyPhase(currentPhase);
@@ -58284,6 +58396,14 @@ function ntfContenu(x){
   else if(x.t==='news-avant'){var m=Math.ceil(((x.ets||0)-Date.now())/60000),e0=(x.ev||[])[0]||{};
     C.t='Annonce à '+ntfParis(x.ets).hm;
     C.b=ntfAnnoncesTxt(x.ev).replace(/ à \d\d:\d\d/g,'')+(e0.g&&(x.ev||[]).length===1?' — '+esc(e0.g):'')+'. '+(m>0?'Dans '+m+' min.':'C’est tombé.');C.a=['trading']}
+  // La séance finie (outils/comptes/debrief.js) : son débrief est prêt dans la fiche du compte.
+  else if(x.t==='debrief'){C.t='Ta séance est prête';
+    C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.n||0)+' trade'+(x.n>1?'s':'')+', '+(x.net>0?'+':x.net<0?'−':'')+'$'+Math.abs(x.net||0).toLocaleString('en-US')+' net. Le débrief t’attend, il ne manque que ta note et ton vocal.';C.a=['debrief',x.k,x.iso]}
+  // Un compte à mettre à jour (outils/comptes/veille.js) : l'objectif atteint, le drawdown touché.
+  else if(x.t==='compte'){var j=x.date?new Date(x.date+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}):'';
+    C.t=x.quoi==='objectif'?'Objectif atteint':'Drawdown touché ?';
+    C.b='<b>'+esc(x.nom||'')+'</b> : '+(x.quoi==='objectif'?'objectif atteint le '+esc(j)+(x.hm?' à '+esc(x.hm):'')+'. Valide ton challenge en un clic.'
+      :'d’après tes trades, le seuil de liquidation a été touché le '+esc(j)+(x.hm?' à '+esc(x.hm):'')+'.');C.a=['compte',x.k]}
   return C;
 }
 function ntfAllerJS(a){return "notifAller("+a.map(function(v){return "'"+esc(String(v))+"'"}).join(',')+")"}
@@ -58336,9 +58456,11 @@ async function notifRepondre(uid,oui){
   notif.dem=(notif.dem||[]).filter(function(x){return x!==uid});
   notifRendre(); notifBadge();
 }
-function notifAller(type,id){
+function notifAller(type,id,x){
   notifFermer();
   if(type==='admin'){switchView('admin');if(typeof cpfAdmOnglet==='function')cpfAdmOnglet('com');return}
+  if(type==='debrief'){if(typeof dbfOuvrir==='function')dbfOuvrir(id,x);return}
+  if(type==='compte'){if(typeof cvlOuvrir==='function')cvlOuvrir(id);return}
   // Une annonce : le Mode Trading (son chrono et son calendrier des annonces), sinon le calendrier.
   if(type==='trading'){if(typeof mtOuvrir==='function')mtOuvrir();else switchView('calendar');return}
   switchView('commu');
@@ -62947,8 +63069,27 @@ function dscScoreDe(iso){
   var done=it.filter(function(x){return ch[x.key]}).length;
   return {done:done,total:it.length,pct:it.length?Math.round(done/it.length*100):0,d:d,it:it};
 }
-// Un bilan compte dès qu'une case est cochée, un verdict posé ou un mot écrit.
-function dscTenu(s){return !!s&&s.total>0&&(s.done>0||!!s.d.verdict||!!String(s.d.conclusion||'').trim())}
+/* Un bilan compte dès que le trader y a mis la main — une case cochée ou décochée (d.man), une case cochée sans lecture de
+   ses trades (une règle qui ne se mesure pas, un jour d'avant la lecture), le mot du soir, un ancien verdict posé à la main —,
+   ou quand la lecture de ses trades a décidé de toutes ses règles (verif.js). Une journée seulement pré-remplie par ses
+   trades (quelques cases cochées toutes seules, le reste à faire) n'est pas encore un bilan : elle ne casse pas la série. */
+function dscMain(d){
+  if(!d)return false;
+  if(String(d.conclusion||'').trim()||(d.man&&Object.keys(d.man).length)||(d.verdict&&!d.vAuto))return true;
+  var ch=d.checks||{},au=d.auto||{};
+  return Object.keys(ch).some(function(k){return ch[k]&&!au[k]});
+}
+function dscComplet(s){
+  var au=s.d.auto||{},ch=s.d.checks||{},it=s.it||[];
+  return it.length>0&&Object.keys(au).length>0&&it.every(function(x){return ch[x.key]||au[x.key]==='ko'});
+}
+function dscTenu(s){return !!s&&s.total>0&&(dscMain(s.d)||dscComplet(s))}
+// Ce qu'on peut encore cocher d'un geste (« Tout est respecté », « Tout cocher ») : pas une règle que tes trades disent pas
+// tenue, ni le journal qui attend ses notes ce soir — sauf une case que tu as déjà prise en main.
+function dscActionnables(items,d){
+  var man=(d&&d.man)||{};
+  return items.filter(function(x){var e=typeof dsvLu==='function'?dsvLu(x.key):null;return man[x.key]||(e!=='ko'&&e!=='att')});
+}
 function dscVerdictAuto(pct){return pct>=100?'ok':pct>=60?'partial':'ko'}
 // Un jour parfait : toutes les cases cochées, ou jugé « Respecté » par le trader lui-même.
 function dscParfait(s){return dscTenu(s)&&(s.done===s.total||s.d.verdict==='ok')}
@@ -63051,7 +63192,10 @@ function dscOuvrirJour(k){
 function dscDecaler(n){DSC.date=dscDecale(dscIso(),n);dscRendre()}
 function dscRendre(){
   var h=document.getElementById('dsc'); if(!h)return;
-  var k=dscIso(), auj=todayISO(), R=riskData(), it=riskItems(k);
+  var k=dscIso(), auj=todayISO();
+  // Ce que disent les trades du jour (verif.js) : les règles qui se mesurent se cochent seules, avec leur preuve.
+  if(typeof dsvAppliquer==='function'){try{dsvAppliquer(k)}catch(e){}}
+  var R=riskData(), it=riskItems(k);
   var d=R.days[k]||{checks:{},conclusion:'',verdict:''}, ch=d.checks||{};
   var done=it.filter(function(x){return ch[x.key]}).length, tot=it.length, pct=tot?Math.round(done/tot*100):0;
   var futur=k>auj, parfait=tot>0&&done===tot;
@@ -63068,11 +63212,14 @@ function dscRendre(){
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
   // Le cadran suit l'ordre des cartes : une case par règle, de midi dans le sens des aiguilles.
   var ordre=[];cartes.forEach(function(c){ordre=ordre.concat(c.items)});
-  // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord.
-  var v=done?dscVerdictAuto(pct):(d.verdict||'');
-  if(R.days[k]&&done&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
-  var bilan=done>0||!!v||!!String(d.conclusion||'').trim();
+  // Le verdict suit les cases : un ancien verdict posé à la main est remis d'accord. Une journée seulement pré-remplie par
+  // tes trades n'a pas encore de verdict (dscTenu) ; toutes ses règles lues, elle a le sien (« pas tenue » si aucune ne l'est).
+  var s0={done:done,total:tot,pct:pct,d:d,it:it}, tenu=dscTenu(s0), complet=dscComplet(s0);
+  var v=!tenu?'':done?dscVerdictAuto(pct):complet?'ko':(d.verdict||'');
+  if(R.days[k]&&tenu&&(done||complet)&&(d.verdict!==v||!d.vAuto)){d.verdict=v;d.vAuto=true}
+  var bilan=tenu;
   var O={k:k,auj:auj,it:ordre,ch:ch,d:d,done:done,tot:tot,pct:pct,v:v,futur:futur,parfait:parfait,cartes:cartes,
+    pre:!tenu&&done>0,lu:typeof dsvResume==='function'&&!futur?dsvResume():null,act:dscActionnables(ordre,d),
     nGen:gen.length,nC:Object.keys(parC).length,st:dscStats(),serie:dscSerie(),
     // cours : ce soir · passe : le bilan d'un autre jour · sans : un jour passé sans bilan · futur : à cocher le soir venu
     mode:futur?'futur':k===auj?'cours':bilan?'passe':'sans',
@@ -63135,7 +63282,11 @@ function dscSalleHTML(O){
   if(O.aucune)act='<button type="button" class="dsc-btn dore" onclick="dscCfgOuvrir()">'+dscIco('reglage')+'Configurer mes règles</button>'
     +'<button type="button" class="dsc-btn" onclick="dscCfgOuvrir(\'tous\',null,\'biblio\')">'+dscIco('livre')+'Partir des règles toutes prêtes</button>';
   else if(rien)act='<button type="button" class="dsc-btn" onclick="dscCfgOuvrir()">'+dscIco('plus')+'Ajouter une règle</button>';
-  else if(!O.futur&&!O.parfait)act='<button type="button" class="dsc-btn" id="dsc-tout" onclick="dscTout()">'+dscIco('faire')+'Tout est respecté</button>';
+  else if(!O.futur&&!O.parfait){
+    // Une règle que tes trades disent pas tenue ne se coche pas d'un geste : le bouton coche le reste.
+    var reste=O.act.filter(function(x){return !O.ch[x.key]}).length, bloque=O.act.length<O.tot;
+    if(reste)act='<button type="button" class="dsc-btn" id="dsc-tout" onclick="dscTout()">'+dscIco('faire')+(bloque?'Le reste est respecté':'Tout est respecté')+'</button>';
+  }
   else if(!O.futur)act='<span class="dsc-bravo ap-badge ap-t-pos">Toutes tes règles sont tenues</span>';
   // Le verdict suit les cases : sa pastille d'Apple, sous l'anneau (le mot en vert, orange ou rouge, la capsule grise).
   var pill=!O.tot?'':O.futur?'<em class="dsc-v ap-badge nul">À venir</em>'
@@ -63264,8 +63415,12 @@ function dscKsHTML(O){
 function dscListeHTML(O){
   var sous=O.futur?'À cocher le soir venu · '+dscPlur(O.cartes.length,'carte')
     :O.mode==='cours'?O.done+' sur '+O.tot+' cochés · un clic sur une règle la coche'
-    :O.mode==='passe'?'Le bilan de ce jour-là · tu peux encore le corriger':'Aucune case cochée ce jour-là · tu peux encore faire son bilan';
-  return '<section class="dsc-liste"><header class="dsc-st"><span class="dsc-pl-i" data-tip="'+esc(sous)+'">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Ta checklist du soir</h2><em class="dsc-sr">'+esc(sous)+'</em></div></header>'
+    :O.mode==='passe'?'Le bilan de ce jour-là · tu peux encore le corriger'
+    :O.pre?'Tes trades ont coché '+dscPlur(O.done,'règle')+' · le reste attend ton bilan':'Aucune case cochée ce jour-là · tu peux encore faire son bilan';
+  // Les règles lues sur tes trades ce jour-là (verif.js) : leur nombre en pastille, ce qu'elles disent dans la bulle.
+  var L=O.lu, lu=L?'<span class="dsv-res ap-badge" data-tip="'+esc((L.ok?dscPlur(L.ok,'tenue'):'')+(L.ok&&L.ko?', ':'')+(L.ko?dscPlur(L.ko,'pas tenue','pas tenues'):'')
+      +' · elles se cochent seules d’après tes trades'+(O.k===O.auj?', jusqu’à la fin de ta séance':'')+'.')+'">'+(typeof dsvIco==='function'?dsvIco('ok'):'')+dscPlur(L.n,'vérifiée par tes trades','vérifiées par tes trades')+'</span>':'';
+  return '<section class="dsc-liste"><header class="dsc-st"><span class="dsc-pl-i" data-tip="'+esc(sous)+'">'+dscIco('bouclier')+'</span><div class="dsc-pl-t"><h2>Ta checklist du soir</h2><em class="dsc-sr">'+esc(sous)+'</em></div>'+lu+'</header>'
     +'<div class="dsc-grille" data-n="'+Math.min(9,O.cartes.filter(function(c){return c.cle!=='*'}).length)+'">'+O.cartes.map(function(c,i){return dscCarteHTML(c,O,i)}).join('')+'</div></section>';
 }
 function dscCarteHTML(c,O,i){
@@ -63285,7 +63440,11 @@ function dscCarteHTML(c,O,i){
     +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">'+dscIco('croix')+'</button>'
     +'<header class="dsc-c-h">'+tete+dscMiniHTML(c.items,ch,mode)+'</header>'
     +'<div class="dsc-its'+(large?' c'+(n<=2?n:n===4?2:3):'')+'">'+c.items.map(function(x,j){return dscLigneHTML(x,ch,mode,j)}).join('')+'</div>'
-    +'<footer class="dsc-c-p">'+(n>1&&mode!=='futur'?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+dscIco(plein?'moins':'faire')+(plein?'Tout décocher':'Tout cocher')+'</button>':'<span></span>')
+    +'<footer class="dsc-c-p">'+(function(){
+      // Tout cocher / décocher ce qui se coche d'un geste (pas une règle que tes trades disent pas tenue).
+      var act=dscActionnables(c.items,O.d), pa=act.length>0&&act.every(function(x){return ch[x.key]});
+      return n>1&&mode!=='futur'&&act.length?'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscToutCarte(this.dataset.c)">'+dscIco(pa?'moins':'faire')+(pa?'Tout décocher':'Tout cocher')+'</button>':'<span></span>';
+    })()
       +'<button type="button" class="dsc-lien" data-c="'+esc(c.cle)+'" onclick="dscCfgOuvrir(this.dataset.c===\'*\'?\'tous\':\'compte\',this.dataset.c===\'*\'?null:[this.dataset.c])">'+dscIco('reglage')+'Régler</button></footer>'
   +'</article>';
 }
@@ -63294,11 +63453,13 @@ function dscCarteHTML(c,O,i){
 // « Tenue » (en gris : la coche le montre déjà) ou « Pas tenue » (en rouge).
 function dscLigneHTML(x,ch,mode,j){
   var on=!!ch[x.key], hor=x.group==='Horaires', clip=x.group==='Clip size', desc=hor?'':x.desc;
-  var etat=mode==='passe'?'<span class="dsc-it-e '+(on?'ok':'ko')+'">'+(on?'Tenue':'Pas tenue')+'</span>':'';
-  return '<button type="button" class="dsc-it'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)" style="--r:'+j+'"'+(mode==='futur'?' disabled':'')+(clip&&desc?' data-tip="'+esc(desc)+'"':'')+'>'
+  // La preuve de ce que disent tes trades (verif.js) : elle dit aussi « tenue » ou « pas tenue », la ligne n'a plus à le répéter.
+  var pv=typeof dsvPreuveHTML==='function'?dsvPreuveHTML(x.key,on,mode):'';
+  var etat=mode==='passe'&&!pv?'<span class="dsc-it-e '+(on?'ok':'ko')+'">'+(on?'Tenue':'Pas tenue')+'</span>':'';
+  return '<button type="button" class="dsc-it'+(on?' on':'')+(pv?' dsv-lu':'')+'" role="checkbox" aria-checked="'+on+'" data-k="'+esc(x.key)+'" onclick="dscCocher(this.dataset.k)" style="--r:'+j+'"'+(mode==='futur'?' disabled':'')+(clip&&desc&&!pv?' data-tip="'+esc(desc)+'"':'')+'>'
     +'<span class="dsc-co dsc-ck" aria-hidden="true">'+dscIco('ok')+'</span>'
     +'<span class="dsc-it-t"><b>'+esc(x.label)+'</b>'+(desc?'<small'+(clip?' class="dsc-sr"':'')+'>'+esc(desc)+'</small>':'')
-      +(hor?'<em class="dsc-tag">'+dscIco('horloge')+esc(x.desc)+'</em>':clip?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')+'</span>'
+      +(hor?'<em class="dsc-tag">'+dscIco('horloge')+esc(x.desc)+'</em>':clip?'<em class="dsc-tag">'+dscIco('pile')+'Taille</em>':'')+pv+'</span>'
     +etat+'</button>';
 }
 // Sans aucune règle : comment la page vit, en trois gestes.
@@ -63548,6 +63709,8 @@ function dscCocher(key){
   var k=dscIso(); if(k>todayISO())return;
   var d=riskDay(k); d.checks=d.checks||{};
   if(d.checks[key])delete d.checks[key]; else d.checks[key]=true;
+  // Une case que tu touches est la tienne : la lecture de tes trades ne la change plus (verif.js).
+  d.man=d.man||{};d.man[key]=true;
   dscMajVerdict(d);
   DSC.vient=key;
   dscRendre(); riskSave();
@@ -63555,7 +63718,15 @@ function dscCocher(key){
 function dscPoser(items,val){
   var k=dscIso(); if(k>todayISO())return;
   var d=riskDay(k), bouge=[]; d.checks=d.checks||{};
-  items.forEach(function(x){var avant=!!d.checks[x.key];if(val)d.checks[x.key]=true;else delete d.checks[x.key];if(avant!==!!val)bouge.push(x.key)});
+  // « Tout est respecté », « Tout cocher » : pas les règles que tes trades disent pas tenues (dscActionnables), et ce que la
+  // lecture a déjà coché lui reste ; ce que le geste coche ou décoche devient ta case.
+  (val?dscActionnables(items,d):items).forEach(function(x){
+    var avant=!!d.checks[x.key];
+    if(val&&avant&&d.auto&&d.auto[x.key]&&!(d.man&&d.man[x.key]))return;
+    if(val)d.checks[x.key]=true;else delete d.checks[x.key];
+    d.man=d.man||{};d.man[x.key]=true;
+    if(avant!==!!val)bouge.push(x.key);
+  });
   dscMajVerdict(d);
   DSC.vient=bouge;
   dscRendre(); riskSave();
@@ -63564,7 +63735,7 @@ function dscTout(){dscPoser(riskItems(dscIso()),true)}
 function dscToutCarte(cle){
   var k=dscIso(), d=riskData().days[k], ch=(d&&d.checks)||{};
   var l=riskItems(k).filter(function(x){return cle==='*'?!x.compte:x.compte===cle});
-  dscPoser(l,!l.every(function(x){return ch[x.key]}));
+  dscPoser(l,!dscActionnables(l,d).every(function(x){return ch[x.key]}));
 }
 function dscNote(v){
   var d=riskDay(dscIso()); d.conclusion=v;
@@ -63583,6 +63754,8 @@ var DSC_BIBLIO=[
     ['Journal de trading rempli','Captures, notes et note sur 10, après la séance.']]],
   ['Horaires','horloge',null,'h'],
   ['Clip size','pile',null,'c'],
+  // Le nombre de trades par séance (choix de l'utilisateur, 18 octobre 2026 : une des règles que tes trades cochent seuls).
+  ['Trades par séance','liste',null,'t'],
   ['Mental','flamme',[
     ['Pas de revenge trading','Ne pas vouloir récupérer une perte : après un trade perdant, je ne rouvre pas pour me refaire.'],
     ['Pas d’overtrading','Être patient : pas d’opportunité claire, pas de trade. Je ne surtrade pas pour m’occuper.']]]
@@ -63831,11 +64004,19 @@ function dscCfgBiblioHTML(){
       if(cat[2])corps=cat[2].map(function(p,pi){return carte(p[0],p[1],dscDeja(p[0]),'dscCfgBiblio('+ci+','+pi+')')}).join('');
       else{
         if(cat[3]==='c')corps=dscClipHTML();
-        else corps=C.tr.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('')+dscHorairesPersoHTML();
+        else if(cat[3]==='t')corps=dscNbtHTML();
+        // les sessions, les annonces fortes (à plat autour, vérifié sur tes trades), puis tes propres horaires
+        else corps=C.tr.l.map(function(x,i){return carte(x.titre,x.desc,x.deja,'dscCfgTrading('+i+')',x.tag)}).join('')
+          +(typeof DSV_NEWS_LAB!=='undefined'?carte('Les annonces fortes','À plat de 2 min avant à 2 min après chaque annonce américaine à fort impact (CPI, NFP, Fed…).',dscDeja(DSV_NEWS_LAB),'dscCfgAnnonces()','±2 min'):'')
+          +dscHorairesPersoHTML();
       }
-      var src=cat[3]==='h'?'heure de Paris':cat[3]==='c'?C.tr.src:'';
+      var src=cat[3]==='h'?'heure de Paris':cat[3]==='c'?C.tr.src:cat[3]==='t'?C.nbt.src:'';
+      // Ce que tes trades cochent seuls (verif.js) : la routine, les horaires, la taille, le nombre de trades — pas le mental.
+      var seul=typeof dsvSwing==='function'&&!dsvSwing()&&(cat[0]==='Routine'||cat[3]==='h'||cat[3]==='c'||cat[3]==='t');
       return '<div class="dsc-bc"><div class="cpa-lab">'+dscIco(cat[1])+cat[0]
-        +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')+'</div>'+(cat[3]==='c'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
+        +(src?'<i class="cpa-lab-i">'+esc(src)+'</i>':'')
+        +(seul?'<i class="cpa-lab-i dsv-auto" data-tip="Minotor les coche tout seul le soir, d’après tes trades du jour (ton relevé ou la synchro Tradovate), preuve à l’appui.">'+dsvIco('ok')+'Se cochent seules</i>':'')
+        +'</div>'+(cat[3]==='c'||cat[3]==='t'?corps:'<div class="dsc-bg">'+corps+'</div>')+'</div>';
     }).join('');
 }
 function dscCfgBiblio(ci,pi){
@@ -63962,6 +64143,67 @@ function dscCfgClipAppliquer(){
   if(r){r.label=lab;dscCfgSale()}
   else if(!dscCfgNouvelle(lab,'Taille maximale par trade, sur tous mes comptes.'))return;
   dscCfgRendre();dscToast(r?'Règle mise à jour : '+lab:'Règle ajoutée : '+lab);
+}
+/* ── Le nombre de trades par séance : un réglage − / + comme la taille, et dessous tes séances rangées par nombre de trades
+   (tes carnets : une position compte pour un trade, même sortie en plusieurs fois). Une règle « N trades au maximum par
+   séance », pour tous les comptes ou pour les comptes choisis ; celle des mêmes comptes et des mêmes jours est mise à jour. ── */
+var DSC_NBT_TR=[[1,1],[2,2],[3,3],[4,4],[5,5],[6,7],[8,10],[11,15],[16,999]];
+function dscNbtMemes(x,acc){var a=x.accounts||[];return a.length===acc.length&&a.every(function(n){return acc.indexOf(n)>=0})}
+function dscNbtEst(x,acc){return dscNbtMemes(x,acc)&&typeof dsvNombre==='function'&&dsvNombre(dsvNorm(String(x.label||'')),DSV_NBT)>0}
+function dscNbtActuel(){
+  var C=DSC.cfg, acc=C.mode==='compte'?C.sel:[], J=dscJoursRegle();
+  var r=C.B.regles.find(function(x){return dscNbtEst(x,acc)&&dscMemesJours(x.jours,J)});
+  return r?dsvNombre(dsvNorm(r.label),DSV_NBT):0;
+}
+function dscNbtHTML(){
+  var C=DSC.cfg, cle=C.mode+'|'+C.sel.join(',');
+  if(!C.nbt||C.nbt.cle!==cle){
+    var S=typeof dsvNbtStats==='function'?dsvNbtStats(C.mode==='compte'?C.sel.slice():null):{par:{},n:0,mx:0,med:0,cl:[]};
+    S.cle=cle;S.src=S.n?dscPlur(S.n,'séance')+' lues'+(C.mode==='compte'?' sur '+(C.sel.length>1?'ces comptes':'ce compte'):' dans tes carnets'):'pas encore de séance lue';
+    C.nbt=S;
+  }
+  var S=C.nbt, act=dscNbtActuel(), k2=cle+'|'+dscJours().join('');
+  if(C.nbtK!==k2||!(C.nbtV>0)){C.nbtK=k2;C.nbtV=act||S.med||5}
+  var v=C.nbtV, pl=function(q){return q+' trade'+(q>1?'s':'')};
+  var btn=act&&act===v?'<button type="button" class="cp-btn sm dsc-clip-ok" disabled>'+dscIco('ok')+'Réglé</button>'
+    :'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgNbtAppliquer()">'+dscIco(act?'ok':'plus')+(act?'Mettre à jour':'Ajouter')+'</button>';
+  var rep=S.n?'<div class="dsc-clip-rep">'+DSC_NBT_TR.map(function(t){
+      var c=0;Object.keys(S.par).forEach(function(q){q=+q;if(q>=t[0]&&q<=t[1])c+=S.par[q]});
+      if(!c)return '';
+      var p=Math.round(c/S.n*100), lab=t[0]===t[1]?pl(t[0]):t[1]>=999?t[0]+' trades et plus':t[0]+' à '+t[1]+' trades', val=t[1]>=999?t[0]:t[1];
+      return '<button type="button" class="dsc-cr'+(v>=t[0]&&v<=t[1]?' on':'')+'" onclick="dscCfgNbtVal('+val+')" data-tip="Régler sur '+pl(val)+' au maximum"><span>'+lab+'</span><i><b style="width:'+Math.max(2,p)+'%"></b></i><em>'+p+' %</em></button>';
+    }).join('')+'</div>':'';
+  var dit=S.n?'Ta séance type : <b>'+pl(S.med)+'</b> · ta plus chargée : <b>'+pl(S.mx)+'</b>.':'Pas encore de séance lue dans tes carnets : choisis ton nombre de trades.';
+  return '<div class="dsc-clip" id="dsc-nbt">'
+    +'<div class="dsc-clip-r"><div class="cpa-qte"><button type="button" onclick="dscCfgNbtPas(-1)" aria-label="Moins de trades par séance">'+dscIco('moins')+'</button>'
+      +'<input type="number" min="1" max="99" inputmode="numeric" value="'+v+'" onchange="dscCfgNbtVal(this.value)" aria-label="Trades par séance"/>'
+      +'<button type="button" onclick="dscCfgNbtPas(1)" aria-label="Plus de trades par séance">'+dscIco('plus')+'</button></div>'
+      +'<div class="dsc-clip-t"><b>'+pl(v)+' au maximum par séance</b><span>'+(C.mode==='compte'?'sur '+(C.sel.length>1?'chacun de ces '+C.sel.length+' comptes':'ce compte'):'sur chacun de tes comptes')+', '+esc(dscJoursTxt(dscJours()))+'</span></div>'+btn+'</div>'
+    +rep+'<p class="dsc-clip-s">'+dit+'<span class="dsc-sr"> Une position compte pour un trade, même sortie en plusieurs fois.</span></p></div>';
+}
+function dscNbtMaj(){var e=document.getElementById('dsc-nbt');if(e)e.outerHTML=dscNbtHTML()}
+function dscCfgNbtPas(p){var C=DSC.cfg;C.nbtV=Math.max(1,Math.min(99,(C.nbtV||1)+p));dscNbtMaj()}
+function dscCfgNbtVal(v){var C=DSC.cfg,n=parseInt(v,10);if(n>0)C.nbtV=Math.min(99,n);dscNbtMaj()}
+function dscCfgNbtAppliquer(){
+  var C=DSC.cfg, v=C.nbtV; if(!(v>0))return;
+  if(C.mode==='compte'&&!C.sel.length){dscToast('Choisis d’abord un compte');return}
+  var lab=v+' trade'+(v>1?'s':'')+' au maximum par séance', acc=C.mode==='compte'?C.sel.slice():[], J=dscJoursRegle(), sel=dscJours();
+  var r=C.B.regles.find(function(x){return dscNbtEst(x,acc)&&dscMemesJours(x.jours,J)});
+  // Une seule règle de nombre de trades par jour, pour ces comptes : les autres perdent les jours choisis.
+  C.B.regles=C.B.regles.filter(function(x){
+    if(x===r||!dscNbtEst(x,acc))return true;
+    var a=(x.jours&&x.jours.length?x.jours:DSC_SEMAINE).filter(function(d){return sel.indexOf(d)<0});
+    if(!a.length)return false;
+    x.jours=a.length>=7?[]:a;return true;
+  });
+  if(r){r.label=lab;dscCfgSale()}
+  else if(!dscCfgNouvelle(lab,'Une position compte pour un trade, même sortie en plusieurs fois.'))return;
+  dscCfgRendre();dscToast(r?'Règle mise à jour : '+lab:'Règle ajoutée : '+lab);
+}
+// À plat autour des annonces fortes : une règle que tes trades vérifient (verif.js : l'agenda, sinon le calendrier de Minotor).
+function dscCfgAnnonces(){
+  if(typeof DSV_NEWS_LAB==='undefined')return;
+  if(dscCfgNouvelle(DSV_NEWS_LAB,'Aucune position ouverte de 2 min avant à 2 min après une annonce américaine à fort impact.')){dscCfgRendre();dscToast('Règle ajoutée')}
 }
 /* ── Tes propres horaires : une fenêtre saisie à la main ──
    Par compte, elle va dans les horaires des comptes choisis ; pour tous les
@@ -64105,6 +64347,504 @@ function dscToast(t){
   e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
   clearTimeout(DSC.tToast);DSC.tToast=setTimeout(function(){e.classList.remove('on')},1800);
 }
+/* ══════════════════════════════════════════════════════════════════
+   LA DISCIPLINE QUI SE COCHE TOUTE SEULE (outils/discipline/verif.js)
+   Une idée de la synchro Tradovate, choisie par l'utilisateur (18 octobre 2026) :
+   les règles qui se mesurent sont lues sur les vraies exécutions du jour (les
+   carnets : relevé CSV ou synchro Tradovate) et se cochent seules, avec leur
+   preuve (« Vérifiée · 7 trades, 2 contrats au plus ») :
+   - la taille : la fiche d'un compte (clip:…) et « N contrats au maximum » — la
+     taille d'une position, entrées ajoutées comprises (une entrée sortie en
+     plusieurs fois ne fait qu'une position, un trade) ;
+   - les horaires : les fenêtres d'un compte (hor:…), « Trader uniquement de … à … »
+     et les sessions — l'heure d'entrée de chaque trade, en heure de Paris ;
+   - le nombre de trades : « N trades au maximum par séance » ;
+   - la perte max du jour : le pire point réalisé de la séance (trades clôturés,
+     frais déduits) face à la perte max du compte ;
+   - les annonces : « À plat 2 min avant et après les annonces fortes » (l'agenda,
+     sinon le calendrier de Minotor) ;
+   - la routine : « Équation du risque remplie » (posée avant le premier trade) et
+     « Journal de trading rempli » (note sur 10 et notes, ou un vocal, sur chaque
+     séance du jour).
+   Le mental reste à la main. Une case que le trader a touchée est à lui (d.man) :
+   la lecture ne la change plus, elle s'affiche à côté (« Ta saisie · Minotor lit… »).
+   Une journée pré-remplie n'est un bilan que si le trader y a touché, ou si toutes
+   ses règles ont été lues (dscTenu, discipline.js). Rien n'est écrit avant le
+   premier jour vérifié (R.verifDepuis, la veille de la première lecture) : un jour
+   plus ancien montre la lecture sans rien changer. Rien en mode Swing (les
+   positions n'ont pas de carnet), rien un jour sans séance.
+   Données : data.risk.days[iso].auto = {clé: 'ok'|'ko'} (ce que la lecture a
+   posé), .man = {clé: true} (les cases du trader).
+   ══════════════════════════════════════════════════════════════════ */
+var DSV={cur:null,lec:{},ag:0,tAg:null};
+var DSV_CLIP=[/^\s*(\d+)\s*contrats?\s*(?:au\s*)?max(?:imum)?\b/i,/\bmax(?:imum)?\s*(?:de\s*)?(\d+)\s*contrats?\b/i,/\bpas plus de (\d+)\s*contrats?\b/i];
+var DSV_NBT=[/^\s*(\d+)\s*trades?\s*(?:au\s*)?max(?:imum)?\b/i,/\bmax(?:imum)?\s*(?:de\s*)?(\d+)\s*trades?\b/i,/\bpas plus de (\d+)\s*trades?\b/i];
+var DSV_HM=[/^Trader uniquement de (\d{2}:\d{2}) à (\d{2}:\d{2})$/,/^Trader uniquement en .*\((\d{2}:\d{2}) → (\d{2}:\d{2})\)$/];
+var DSV_NEWS_MIN=2;
+var DSV_NEWS_LAB='À plat 2 min avant et après les annonces fortes';
+
+function dsvSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
+function dsvNorm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’`]/g,"'").replace(/\s+/g,' ').trim()}
+function dsvDec(iso,n){var p=String(iso).slice(0,10).split('-');return new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+n)).toISOString().slice(0,10)}
+function dsvHM(s){s=((Math.round(s)%86400)+86400)%86400;var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h<10?'0':'')+h+':'+(m<10?'0':'')+m}
+function dsvMn(hm){var p=String(hm).split(':');return (+p[0])*3600+(+p[1]||0)*60}
+function dsvPl(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+function dsvUsd(v){var n=Math.round(Number(v)||0);return (n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US')}
+function dsvNom(k){try{return typeof nomDe==='function'?nomDe(k):(typeof compteNom==='function'?compteNom(k):k)}catch(_){return k}}
+// L'heure de Paris d'un horodatage du relevé (le fuseau du relevé, data.tvFuseau) : {d: le jour de Paris, s: les secondes}.
+function dsvParis(date,hms){
+  if(typeof st2Paris==='function')return st2Paris(date,hms);
+  return {d:date,s:typeof coachSec==='function'?coachSec(hms):0};
+}
+// Un instant (ms) en heure de Paris.
+function dsvParisMs(ms){
+  var off=0;try{off=typeof sgDecalage==='function'?sgDecalage(ms,'Europe/Paris'):0}catch(_){off=0}
+  var l=new Date(ms+off*1000);return {d:l.toISOString().slice(0,10),s:l.getUTCHours()*3600+l.getUTCMinutes()*60+l.getUTCSeconds()};
+}
+function dsvDans(s,w){return w.de<=w.a?(s>=w.de&&s<w.a):(s>=w.de||s<w.a)}
+
+/* ── Ce qu'il s'est passé ce jour-là ── */
+// Les trades d'un jour de Paris, compte par compte (les carnets des deux phases, un trade une fois).
+function dsvTrades(iso){
+  var A=(getUserData()||{}).accounts||{},av=dsvDec(iso,-1),ap=dsvDec(iso,1),out={};
+  Object.keys(A).forEach(function(k){
+    var a=A[k];if(!a)return;var vus={};
+    ['challenge','funded'].forEach(function(ph){
+      var L=a[ph]&&a[ph].tv&&a[ph].tv.trades;if(!Array.isArray(L))return;
+      for(var i=0;i<L.length;i++){
+        var t=L[i];if(!t)continue;var dt=String(t.date||'');if(dt<av||dt>ap)continue;
+        var P=dsvParis(dt,t.t0);if(!P||P.d!==iso)continue;
+        if(t.id){if(vus[t.id])continue;vus[t.id]=1}
+        var s=P.s;
+        (out[k]=out[k]||[]).push({t:t,s:s,e:s+Math.max(0,Math.round(Number(t.sec)||0)),q:Math.abs(Number(t.qty)||0),ph:ph});
+      }
+    });
+  });
+  Object.keys(out).forEach(function(k){out[k].sort(function(x,y){return x.s-y.s})});
+  return out;
+}
+// Les séances d'un jour (hors séances swing), compte par compte.
+function dsvSeances(iso){
+  var A=(getUserData()||{}).accounts||{},out={};
+  Object.keys(A).forEach(function(k){
+    var a=A[k];if(!a)return;
+    ['challenge','funded'].forEach(function(ph){
+      var D=a[ph]&&a[ph].days;if(!Array.isArray(D))return;
+      D.forEach(function(d){
+        if(!d||d.sw||String(d.date||'').slice(0,10)!==iso)return;
+        if(!(parseFloat(d.pl)||0)&&!d.status&&!d.notes&&!(Number(d.score)>0))return;
+        (out[k]=out[k]||[]).push({d:d,ph:ph});
+      });
+    });
+  });
+  return out;
+}
+/* Les positions d'un compte : une position va du premier contrat ouvert au retour à plat. Les sorties d'une seconde passent
+   avant les entrées de la même seconde (un retournement, une nouvelle entrée : deux positions) ; une entrée sortie en
+   plusieurs fois, des contrats ajoutés en route, restent une seule position — un seul trade. */
+function dsvPositions(L){
+  var ev=[];
+  L.forEach(function(x,i){var e=x.e>x.s?x.e:x.s+.5;ev.push({t:x.s,d:x.q,i:i});ev.push({t:e,d:-x.q,i:i})});
+  ev.sort(function(a,b){return a.t-b.t||a.d-b.d});
+  var P=[],cur=null,taille=0;
+  ev.forEach(function(v){
+    taille=Math.round((taille+v.d)*1000)/1000;
+    if(v.d>0){
+      if(!cur){cur={s:v.t,e:v.t,max:0,tmax:v.t,ent:[]};P.push(cur)}
+      cur.ent.push(L[v.i]);
+      if(taille>cur.max){cur.max=taille;cur.tmax=v.t}
+    }else if(cur){cur.e=Math.max(cur.e,Math.floor(v.t));if(taille<=0){taille=0;cur=null}}
+  });
+  return P;
+}
+// Les annonces américaines à fort impact d'un jour de Paris (celles de la cloche, outils/barre/barre.js) ; null tant que
+// l'agenda n'a pas répondu (il est alors demandé, et la page se redessine quand il arrive).
+function dsvAnnonces(iso){
+  if(typeof ntfFortes!=='function')return [];
+  var L=null;try{L=ntfFortes(iso)}catch(_){L=null}
+  if(L==null){dsvAgenda();return null}
+  return L.map(function(e){var P=dsvParisMs(e.ts);return {titre:String(e.titre||''),s:P.s,d:P.d}}).filter(function(e){return e.d===iso});
+}
+function dsvAgenda(){
+  if(DSV.ag>3)return;DSV.ag++;
+  try{if(typeof ntfAgenda==='function')ntfAgenda()}catch(_){}
+  clearTimeout(DSV.tAg);DSV.tAg=setTimeout(function(){
+    try{if(typeof currentView!=='undefined'&&currentView==='risk'&&typeof dscRendre==='function')dscRendre()}catch(_){}
+  },2500);
+}
+function dsvCtx(iso){
+  var d=getUserData()||{},T=dsvTrades(iso),S=dsvSeances(iso),P={},C;
+  C={iso:iso,auj:iso===todayISO(),dow:typeof dowDe==='function'?dowDe(iso):new Date(iso+'T12:00:00').getDay(),
+    A:d.accounts||{},R:riskData(),d:d,T:T,S:S,ag:undefined,
+    jour:Object.keys(T).length>0||Object.keys(S).length>0,
+    pos:function(k){return P[k]||(P[k]=dsvPositions(T[k]||[]))},
+    annonces:function(){if(C.ag===undefined)C.ag=dsvAnnonces(iso);return C.ag},
+    // ce qu'un compte a fait ce jour-là : des trades au carnet, une séance saisie sans relevé, ou rien
+    etat:function(k){return T[k]&&T[k].length?'trades':S[k]?'seance':'rien'},
+    fiche:function(k){var F=(C.R.comptes||{})[k];return F&&typeof ficheJourEff==='function'?ficheJourEff(F,C.dow):null}};
+  return C;
+}
+// Les comptes qui ont tradé ou ont une séance ce jour-là.
+function dsvActifs(C){var o={};Object.keys(C.T).forEach(function(k){o[k]=1});Object.keys(C.S).forEach(function(k){o[k]=1});return Object.keys(o)}
+
+/* ── Les règles qui se mesurent ── */
+function dsvRegle(id){var L=typeof dscRegles==='function'?dscRegles():[];for(var i=0;i<L.length;i++)if(L[i]&&L[i].id===id)return L[i];return null}
+function dsvNombre(lab,RE){for(var i=0;i<RE.length;i++){var m=RE[i].exec(lab);if(m)return Number(m[1])}return 0}
+// Ce que dit une règle de la checklist : {t: le type, …} ; null si elle ne se mesure pas.
+function dsvType(x){
+  var k=String(x.key||'');
+  if(k.indexOf('clip:')===0)return {t:'clip',fiche:true};
+  if(k.indexOf('hor:')===0)return {t:'hor',fiche:true};
+  if(!x.regle)return null;
+  var r=dsvRegle(x.regle);if(!r)return null;
+  var lab=String(r.label||'').trim(),n=dsvNorm(lab);
+  for(var i=0;i<DSV_HM.length;i++){var m=DSV_HM[i].exec(lab);if(m)return {t:'hor'}}
+  var c=dsvNombre(n,DSV_CLIP);if(c>0)return {t:'clip',L:c};
+  var b=dsvNombre(n,DSV_NBT);if(b>0)return {t:'nbt',N:b};
+  if(/annonce|news/.test(n)&&/(a plat|flat|pas de trade|aucun trade|aucune position|pas de position)/.test(n)){
+    var mm=/(\d+)\s*min/.exec(n);return {t:'news',M:mm?Math.min(60,Number(mm[1])):DSV_NEWS_MIN};
+  }
+  if(/daily\s*loss|perte max(imum)? (du |de la |par )?(jour|journee)|perte journaliere|limite (de perte )?journaliere/.test(n))return {t:'dll'};
+  if(n.indexOf('equation du risque')>=0)return {t:'eq'};
+  if(/\bjournal\b/.test(n))return {t:'jr'};
+  return null;
+}
+// Les fenêtres horaires que tes règles « Trader uniquement … » donnent à un compte ce jour-là (toutes ensemble).
+function dsvFenRegles(C,k){
+  var W=[],vus={};
+  (typeof dscRegles==='function'?dscRegles():[]).forEach(function(r){
+    if(!r||r.mode==='swing')return;
+    if(Array.isArray(r.jours)&&r.jours.length&&r.jours.indexOf(C.dow)<0)return;
+    var cp=Array.isArray(r.accounts)?r.accounts:[];if(cp.length&&cp.indexOf(k)<0)return;
+    var lab=String(r.label||'').trim();
+    for(var i=0;i<DSV_HM.length;i++){var m=DSV_HM[i].exec(lab);if(m&&!vus[m[1]+m[2]]){vus[m[1]+m[2]]=1;W.push({de:dsvMn(m[1]),a:dsvMn(m[2]),t:m[1]+' → '+m[2]});break}}
+  });
+  return W;
+}
+function dsvFenFiche(C,k){
+  var F=C.fiche(k),h=F&&typeof ficheHoraires==='function'?ficheHoraires(F):[];
+  return h.map(function(w){return {de:dsvMn(w.de),a:dsvMn(w.a),t:w.de+' → '+w.a}});
+}
+function dsvClipFiche(C,k){var F=C.fiche(k);return F?Number(F.clip)||0:0}
+
+/* Une règle lue sur un compte : {e:'ok'|'ko'|'na', …}. 'na' = rien à lire (une séance saisie sans relevé, une perte max
+   que le compte n'a pas…) ; un compte qui n'a rien fait ce jour-là ne le lit pas (vide). */
+function dsvCompte(C,k,T,regle){
+  var st=C.etat(k);
+  if(st==='rien')return {e:'vide',k:k};
+  if(T.t==='dll'){
+    var dll=Number((C.A[k]||{}).dailyLoss)||0;
+    if(!(dll>0))return {e:'sans',k:k,pq:'pas de perte max du jour réglée sur ce compte'};
+    if(st==='seance'){
+      var pl=C.S[k].reduce(function(s,x){return s+(parseFloat(x.d.pl)||0)},0);
+      return pl<=-dll?{e:'ko',k:k,bas:pl,dll:dll,man:true}:{e:'na',k:k,pq:'séance saisie sans relevé'};
+    }
+    var L=C.T[k].slice().sort(function(x,y){return x.e-y.e}),a=C.A[k],cum=0,bas=0,tb=null,taux={};
+    L.forEach(function(x){
+      var tx=taux[x.ph];if(!tx)tx=taux[x.ph]=typeof tvTauxFn==='function'?tvTauxFn(a[x.ph],a):function(){return 0};
+      cum+=typeof tvNet==='function'?tvNet(x.t,tx):(Number(x.t.brut)||0);
+      if(cum<bas){bas=cum;tb=x.e}
+    });
+    return {e:bas<=-dll?'ko':'ok',k:k,bas:bas,tb:tb,dll:dll,n:C.pos(k).length};
+  }
+  if(st==='seance')return {e:'na',k:k,pq:'séance saisie sans relevé'};
+  var P=C.pos(k);
+  if(T.t==='clip'){
+    var Lc=T.L,mx=0,br=[];
+    P.forEach(function(p){if(p.max>mx)mx=p.max;if(p.max>Lc)br.push(p)});
+    return {e:br.length?'ko':'ok',k:k,n:P.length,mx:mx,br:br,L:Lc};
+  }
+  if(T.t==='hor'){
+    var W=T.W,hors=[];
+    P.forEach(function(p){
+      var x=p.ent.filter(function(z){return !W.some(function(w){return dsvDans(z.s,w)})});
+      if(x.length)hors.push({p:p,s:x[0].s});
+    });
+    return {e:hors.length?'ko':'ok',k:k,n:P.length,hors:hors,W:W,de:P.length?P[0].s:null,a:P.length?P[P.length-1].ent[P[P.length-1].ent.length-1].s:null};
+  }
+  if(T.t==='nbt')return {e:P.length>T.N?'ko':'ok',k:k,n:P.length,N:T.N};
+  if(T.t==='news'){
+    var ag=C.annonces();
+    if(ag==null)return {e:'na',k:k,pq:'l’agenda des annonces se charge'};
+    var M=T.M*60,pend=[];
+    ag.forEach(function(nw){
+      P.forEach(function(p){if(p.s<=nw.s+M&&p.e>=nw.s-M)pend.push({nw:nw,p:p})});
+    });
+    return {e:pend.length?'ko':'ok',k:k,n:P.length,ag:ag,pend:pend,M:T.M};
+  }
+  return null;
+}
+
+/* Une ligne de la checklist, lue : {e:'ok'|'ko'|'att'|'na', txt (la preuve, courte), tip (le détail)} ; null : rien à dire. */
+function dsvEvaluer(x,C){
+  if(!C.jour)return null;
+  var T=dsvType(x);if(!T)return null;
+  var prov=C.auj?' Pour l’instant : la séance n’est peut-être pas finie.':'';
+  if(T.t==='eq')return dsvEquation(x,C,prov);
+  if(T.t==='jr')return dsvJournal(x,C);
+  // Les comptes que la règle regarde : le sien (fiche, règle d'un compte), sinon tous ceux qui ont tradé — sauf, pour une
+  // règle générale de taille ou d'horaires, ceux dont la fiche règle déjà la leur ce jour-là (leur ligne le dit).
+  var K=x.compte?[x.compte]:dsvActifs(C);
+  if(!x.compte&&T.t==='clip')K=K.filter(function(k){return !(dsvClipFiche(C,k)>0)});
+  if(!x.compte&&T.t==='hor')K=K.filter(function(k){return !dsvFenFiche(C,k).length});
+  var res=K.map(function(k){
+    var Tk=T;
+    if(T.t==='clip'&&T.fiche)Tk={t:'clip',L:dsvClipFiche(C,k)};
+    if(T.t==='hor')Tk={t:'hor',W:T.fiche?dsvFenFiche(C,k):dsvFenRegles(C,k)};
+    if(Tk.t==='clip'&&!(Tk.L>0))return null;
+    if(Tk.t==='hor'&&!Tk.W.length)return null;
+    return dsvCompte(C,k,Tk);
+  }).filter(Boolean);
+  // La perte max du jour : un compte qui n'en a pas ne compte pas pour une règle générale (elle ne se lit que s'il n'y en a aucun).
+  var sans=res.filter(function(r){return r.e==='sans'});
+  if(sans.length){
+    if(x.compte||sans.length===res.filter(function(r){return r.e!=='vide'}).length)return {e:'na',txt:sans[0].pq,tip:'Rien à lire : '+(x.compte?'ce compte n’a':'tes comptes n’ont')+' pas de perte max du jour. Règle-la sur la fiche du compte, ou coche cette règle toi-même.'};
+    res=res.filter(function(r){return r.e!=='sans'});
+  }
+  var lus=res.filter(function(r){return r.e==='ok'||r.e==='ko'}),ko=res.filter(function(r){return r.e==='ko'}),na=res.filter(function(r){return r.e==='na'});
+  var un=!!x.compte,nom=function(r){return un?'':' sur '+dsvNom(r.k)};
+  if(!res.length||res.every(function(r){return r.e==='vide'})){
+    // Rien de ce compte ce jour-là : la règle tient (il n'a pas tradé) ; une règle générale sans compte concerné aussi.
+    return {e:'ok',txt:un?'pas de trade sur ce compte':'aucun trade concerné',tip:un?'Ce compte n’a pas tradé ce jour-là : rien n’a pu enfreindre la règle.'+prov:'Les comptes qui ont tradé ce jour-là ont leur propre réglage.',vide:true};
+  }
+  if(ko.length)return dsvTexteKo(T,ko,lus,nom,prov,C);
+  if(na.length)return {e:'na',txt:na[0].pq+(un?'':' · '+dsvNom(na[0].k)),tip:'Rien à lire'+(un?'':' sur '+dsvNom(na[0].k))+' : '+na[0].pq+'. Coche cette règle toi-même.'};
+  return dsvTexteOk(T,lus,un,prov,C);
+}
+function dsvTot(lus){return lus.reduce(function(s,r){return s+(r.n||0)},0)}
+function dsvSur(lus,un){return un||lus.length<2?'':' sur '+lus.length+' comptes'}
+function dsvTexteOk(T,lus,un,prov,C){
+  var n=dsvTot(lus),sur=dsvSur(lus,un),tr=dsvPl(n,'trade');
+  var detail=lus.length>1?' — '+lus.map(function(r){return dsvNom(r.k)+' : '+dsvPl(r.n||0,'trade')}).join(', ')+'.':'.';
+  if(T.t==='clip'){var mx=Math.max.apply(null,lus.map(function(r){return r.mx||0}));
+    return {e:'ok',txt:tr+sur+', '+dsvPl(mx,'contrat')+' au plus',n:n,tip:'Ta plus grosse position : '+dsvPl(mx,'contrat')+' (entrées ajoutées comprises)'+detail+prov}}
+  if(T.t==='hor'){var de=Math.min.apply(null,lus.map(function(r){return r.de==null?1e9:r.de})),a=Math.max.apply(null,lus.map(function(r){return r.a==null?-1:r.a}));
+    var W=lus[0].W.map(function(w){return w.t}).join(' · ');
+    return {e:'ok',txt:tr+sur+', de '+dsvHM(de)+' à '+dsvHM(a),n:n,tip:'Toutes tes entrées sont dans '+(lus[0].W.length>1?'tes fenêtres':'ta fenêtre')+' ('+W+', heure de Paris)'+detail+prov}}
+  if(T.t==='nbt'){var mxn=Math.max.apply(null,lus.map(function(r){return r.n||0}));
+    return {e:'ok',txt:(lus.length>1?'jusqu’à '+dsvPl(mxn,'trade')+' par compte':tr)+', '+T.N+' au plus',n:n,tip:'Une position compte pour un trade, même sortie en plusieurs fois'+detail+prov}}
+  if(T.t==='dll'){var b=lus.reduce(function(m,r){return r.bas<m.bas?r:m},lus[0]);
+    return {e:'ok',txt:(b.bas<0?'au plus bas '+dsvUsd(b.bas)+(lus.length>1?' ('+dsvNom(b.k)+')':''):'jamais sous zéro')+', perte max '+dsvUsd(b.dll),n:n,
+      tip:'Le pire point de ta séance, trades clôturés et frais déduits (le latent d’une position n’est pas connu)'+(lus.length>1?' — '+lus.map(function(r){return dsvNom(r.k)+' : '+dsvUsd(r.bas)+' sur '+dsvUsd(r.dll)}).join(', ')+'.':'.')+prov}}
+  if(T.t==='news'){var ag=lus[0].ag||[];
+    if(!ag.length)return {e:'ok',txt:'aucune annonce forte ce jour-là',n:n,tip:'Aucune annonce américaine à fort impact ce jour-là.'+prov};
+    var nm=ag.length===1?ag[0].titre+' ('+dsvHM(ag[0].s)+')':dsvPl(ag.length,'annonce forte','annonces fortes');
+    return {e:'ok',txt:'à plat pendant '+nm,n:n,tip:'Aucune position ouverte de '+T.M+' min avant à '+T.M+' min après : '+ag.map(function(e){return e.titre+' à '+dsvHM(e.s)}).join(', ')+' (heure de Paris).'+prov}}
+  return null;
+}
+function dsvTexteKo(T,ko,lus,nom,prov,C){
+  var r=ko[0];
+  if(T.t==='clip'){
+    var autres=ko.reduce(function(s,q){return s+q.br.length},0)-1,p=r.br[0];
+    return {e:'ko',txt:dsvPl(p.max,'contrat')+' à '+dsvHM(p.tmax)+nom(r)+(autres>0?' · et '+dsvPl(autres,'autre fois','autres fois'):''),
+      tip:'Au-delà de '+dsvPl(r.L,'contrat')+' : '+ko.map(function(q){return q.br.map(function(b){return dsvPl(b.max,'contrat')+' à '+dsvHM(b.tmax)}).join(', ')+nom(q)}).join(' ; ')+' (heure de Paris).'}}
+  if(T.t==='hor'){
+    var n=ko.reduce(function(s,q){return s+q.hors.length},0),h=r.hors[0],W=r.W.map(function(w){return w.t}).join(' · ');
+    return {e:'ko',txt:(n>1?n+' trades hors de ta fenêtre, le premier à '+dsvHM(h.s):'un trade à '+dsvHM(h.s)+', hors de '+W)+nom(r),
+      tip:'Hors de '+W+' (heure de Paris) : '+ko.map(function(q){return q.hors.map(function(z){return dsvHM(z.s)}).join(', ')+nom(q)}).join(' ; ')+'.'}}
+  if(T.t==='nbt')return {e:'ko',txt:dsvPl(r.n,'trade')+' ('+T.N+' au plus)'+nom(r),tip:'Une position compte pour un trade, même sortie en plusieurs fois : '+ko.map(function(q){return dsvPl(q.n,'trade')+nom(q)}).join(', ')+'.'};
+  if(T.t==='dll'){
+    if(r.man)return {e:'ko',txt:'séance à '+dsvUsd(r.bas)+' (perte max '+dsvUsd(r.dll)+')'+nom(r),tip:'Le résultat de la séance saisie dépasse la perte max du jour du compte.'};
+    return {e:'ko',txt:dsvUsd(r.bas)+' au plus bas, à '+dsvHM(r.tb)+' (perte max '+dsvUsd(r.dll)+')'+nom(r),tip:'Le pire point de ta séance, trades clôturés et frais déduits, a atteint la perte max du jour du compte.'};
+  }
+  if(T.t==='news'){
+    var z=r.pend[0];
+    return {e:'ko',txt:'position ouverte pendant '+z.nw.titre+' ('+dsvHM(z.nw.s)+') : '+dsvHM(z.p.s)+' → '+dsvHM(z.p.e)+nom(r),
+      tip:'De '+T.M+' min avant à '+T.M+' min après l’annonce, aucune position ne devait être ouverte : '+ko.map(function(q){return q.pend.map(function(y){return y.nw.titre+' ('+dsvHM(y.nw.s)+') : '+dsvHM(y.p.s)+' → '+dsvHM(y.p.e)}).join(', ')+nom(q)}).join(' ; ')+'.'}}
+  return null;
+}
+// L'équation du risque : posée avant le premier trade.
+function dsvEquation(x,C,prov){
+  var f=(C.d.rituals||{})[C.iso]||null,accs=f&&Array.isArray(f.accs)?f.accs:[];
+  var K=x.compte?[x.compte]:Object.keys(C.T),prem=null;
+  K.forEach(function(k){var L=C.T[k];if(L&&L.length&&(prem==null||L[0].s<prem))prem=L[0].s});
+  if(x.compte&&prem==null)return C.etat(x.compte)==='rien'?{e:'ok',txt:'pas de trade sur ce compte',tip:'Ce compte n’a pas tradé ce jour-là.'+prov,vide:true}:null;
+  var pose=f&&Number(f.posee)>0&&(!x.compte||!accs.length||accs.indexOf(x.compte)>=0);
+  if(pose){
+    var P=dsvParisMs(Number(f.posee));
+    if(P.d<C.iso)return {e:'ok',txt:'posée la veille',tip:'Ton équation de ce jour a été posée la veille.'};
+    if(P.d>C.iso)return {e:'ko',txt:'posée le lendemain',tip:'Elle a été posée après la séance.'};
+    if(prem==null)return {e:'ok',txt:'posée à '+dsvHM(P.s),tip:'Posée à '+dsvHM(P.s)+' (heure de Paris).'+prov};
+    if(P.s<=prem)return {e:'ok',txt:'posée à '+dsvHM(P.s)+', avant ton premier trade ('+dsvHM(prem)+')',tip:'Posée à '+dsvHM(P.s)+', ton premier trade à '+dsvHM(prem)+' (heure de Paris).'};
+    return {e:'ko',txt:'posée à '+dsvHM(P.s)+', après ton premier trade ('+dsvHM(prem)+')',tip:'Elle se pose avant d’entrer en séance : ton premier trade est parti à '+dsvHM(prem)+' (heure de Paris).'};
+  }
+  if(prem!=null)return {e:'ko',txt:'pas posée · premier trade à '+dsvHM(prem),tip:'Tu as tradé sans poser ton équation du jour.'};
+  // une séance saisie sans relevé : elle a été tradée, sans équation
+  if(x.compte?!!C.S[x.compte]:Object.keys(C.S).length>0)return {e:'ko',txt:'pas posée',tip:'Tu as tradé ce jour-là sans poser ton équation.'};
+  return null;
+}
+// Le journal : une note sur 10, et des notes (ou un vocal), sur chaque séance du jour.
+function dsvJournal(x,C){
+  var K=x.compte?[x.compte]:Object.keys(C.S),L=[];
+  K.forEach(function(k){(C.S[k]||[]).forEach(function(s){L.push({k:k,d:s.d})})});
+  if(!L.length)return x.compte&&C.etat(x.compte)==='rien'?{e:'ok',txt:'pas de séance sur ce compte',tip:'Ce compte n’a pas tradé ce jour-là.',vide:true}:null;
+  var manque=L.filter(function(s){var d=s.d,notes=String(d.notes||'').trim()||(Array.isArray(d.vocaux)&&d.vocaux.length);return !(Number(d.score)>0&&notes)});
+  if(!manque.length)return {e:'ok',txt:dsvPl(L.length,'séance notée','séances notées'),tip:'Une note sur 10 et des notes sur '+(L.length>1?'chacune de tes '+L.length+' séances':'ta séance')+'.'};
+  var quoi=function(s){var d=s.d,sn=!(Number(d.score)>0),sx=!(String(d.notes||'').trim()||(Array.isArray(d.vocaux)&&d.vocaux.length));return sn&&sx?'ni note ni notes':sn?'pas de note sur 10':'pas de notes'};
+  var txt=manque.length===1?(x.compte?'':dsvNom(manque[0].k)+' : ')+quoi(manque[0]):dsvPl(manque.length,'séance')+' à compléter';
+  var tip=manque.map(function(s){return dsvNom(s.k)+' : '+quoi(s)}).join(' ; ')+'.';
+  return C.auj?{e:'att',txt:txt,tip:tip+' À faire ce soir.'}:{e:'ko',txt:txt,tip:tip};
+}
+
+/* ── Lire et cocher ── */
+function dsvDepuis(R){
+  if(!R.verifDepuis){R.verifDepuis=dsvDec(todayISO(),-1);DSV.neufDepuis=true}
+  return R.verifDepuis;
+}
+function dsvLire(iso,it){
+  var V={};if(dsvSwing()||!iso||iso>todayISO())return V;
+  var C=dsvCtx(iso);
+  (it||riskItems(iso)).forEach(function(x){var r=null;try{r=dsvEvaluer(x,C)}catch(e){r=null}if(r)V[x.key]=r});
+  return V;
+}
+// Ce que la lecture a dit d'une case ce jour-là ('ok', 'ko', 'att', 'na'), d'après la dernière lecture.
+function dsvLu(key,iso){var c=DSV.cur;if(!c||c.iso!==(iso||c.iso))return null;var v=c.V[key];return v?v.e:null}
+/* Lit le jour et coche ce qui se mesure (pas une case du trader). Un jour d'avant le premier jour vérifié se lit sans
+   rien écrire. Rend la lecture ; ecrit = des cases ont changé. */
+function dsvAppliquer(iso,o){
+  o=o||{};
+  var R=riskData(),it=riskItems(iso),V=dsvLire(iso,it);
+  DSV.cur={iso:iso,V:V,lu:iso<dsvDepuis(R),t:Date.now()};DSV.lec[iso]={V:V,t:DSV.cur.t};
+  if(dsvSwing()||iso>todayISO()||DSV.cur.lu)return {V:V,ecrit:false};
+  var d=R.days[iso],change=false;
+  it.forEach(function(x){
+    var v=V[x.key],man=d&&d.man&&d.man[x.key];
+    if(man)return;
+    if(!v||(v.e!=='ok'&&v.e!=='ko')){
+      // La lecture d'hier ne tient plus (un relevé effacé) : la case qu'elle avait cochée se décoche.
+      if(d&&d.auto&&d.auto[x.key]){if(d.auto[x.key]==='ok'&&d.checks)delete d.checks[x.key];delete d.auto[x.key];change=true}
+      return;
+    }
+    var on=v.e==='ok';
+    // La journée naît de sa première lecture, même « pas tenue » : une journée dont toutes les règles sont lues est un bilan.
+    if(!d)d=riskDay(iso);
+    d.checks=d.checks||{};d.auto=d.auto||{};
+    if(!!d.checks[x.key]!==on){if(on)d.checks[x.key]=true;else delete d.checks[x.key];change=true}
+    if(d.auto[x.key]!==v.e){d.auto[x.key]=v.e;change=true}
+  });
+  if(d&&change)dsvVerdict(iso,d,it);
+  if((change||DSV.neufDepuis)&&!o.sansEcrire){DSV.neufDepuis=false;dsvSauver()}
+  return {V:V,ecrit:change};
+}
+// Le verdict suit les cases, seulement d'un vrai bilan (dscTenu) : une journée seulement pré-remplie n'en a pas.
+function dsvVerdict(iso,d,it){
+  var done=it.filter(function(x){return d.checks&&d.checks[x.key]}).length,s={done:done,total:it.length,pct:it.length?Math.round(done/it.length*100):0,d:d,it:it};
+  var tenu=typeof dscTenu==='function'?dscTenu(s):done>0;
+  if(tenu&&it.length){d.verdict=done?dscVerdictAuto(s.pct):'ko';d.vAuto=true}
+  else if(d.vAuto){d.verdict='';delete d.vAuto}
+}
+function dsvSauver(){var d=getUserData();if(!d||typeof saveUserData!=='function')return;window.jdSauverMuet=1;try{saveUserData(d)}catch(_){}finally{window.jdSauverMuet=0}}
+// Une case touchée par le trader devient la sienne (dscCocher, dscPoser, le Mode Trading).
+function dsvMain(d,keys){if(!d)return;d.man=d.man||{};keys.forEach(function(k){d.man[k]=true})}
+// Après des trades (un relevé, la synchro Tradovate) : aujourd'hui et hier se relisent ; la page et le Mode Trading suivent.
+function dsvApres(){
+  if(dsvSwing()||typeof riskItems!=='function'||!getUserData())return;
+  var auj=todayISO(),ecrit=false;
+  [dsvDec(auj,-1),auj].forEach(function(iso){try{if(dsvAppliquer(iso,{sansEcrire:true}).ecrit)ecrit=true}catch(_){}});
+  if(ecrit)dsvSauver();
+  try{if(typeof currentView!=='undefined'&&currentView==='risk'&&typeof dscRendre==='function')dscRendre();else if(typeof dscMajNav==='function')dscMajNav()}catch(_){}
+  try{if(document.documentElement.classList.contains('mt-actif')&&typeof mtRendreBloc==='function'){mtRendreBloc('discipline');mtRendreBloc('briefing')}}catch(_){}
+}
+
+/* ── À l'écran ── */
+var DSV_IC={ok:'checkmark_seal',ko:'xmark_circle',att:'clock',na:'info_circle',man:'pencil'};
+var DSV_IC2={ok:'<path d="M12 3l2.2 1.6 2.7-.1.9 2.6 2.2 1.6-.8 2.6.8 2.6-2.2 1.6-.9 2.6-2.7-.1L12 21l-2.2-1.6-2.7.1-.9-2.6-2.2-1.6.8-2.6-.8-2.6 2.2-1.6.9-2.6 2.7.1z"/><path d="M8.6 12.2l2.3 2.3 4.6-4.8"/>',
+  ko:'<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',att:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  na:'<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/>',man:'<path d="M4 20l1-4.5L15.5 5a2.1 2.1 0 013 3L8 18.5z"/><path d="M13.5 7l3 3"/>'};
+function dsvIco(e){
+  var n=DSV_IC[e];
+  if(typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF[n])return jdSF(n,'dsv-i');
+  return '<svg class="dsv-i" viewBox="0 0 24 24" aria-hidden="true">'+(DSV_IC2[e]||'')+'</svg>';
+}
+var DSV_MOT={ok:'Vérifiée',ko:'Pas tenue',att:'À faire ce soir',na:'À cocher toi-même'};
+/* La preuve d'une case, sous son libellé : « Vérifiée · 7 trades, 2 contrats au plus », « Pas tenue · 3 contrats à 15:42 ».
+   Une case du trader qui dit autre chose que ses trades : « Ta saisie · Minotor lit : … ». Un jour d'avant le premier jour
+   vérifié : la lecture seule (« D'après tes trades »). */
+function dsvPreuveHTML(key,on,mode){
+  var c=DSV.cur;if(!c||mode==='futur')return '';
+  var v=c.V[key];if(!v)return '';
+  var R=riskData(),d=R.days[c.iso],man=!!(d&&d.man&&d.man[key]);
+  var e=v.e,mot=DSV_MOT[e],cls=e;
+  if(c.lu){if(e!=='ok'&&e!=='ko')return '';cls='lu '+e;mot='D’après tes trades : '+(e==='ok'?'tenue':'pas tenue')}
+  else if(man&&(e==='ok'||e==='ko')&&on!==(e==='ok')){cls='man';mot='Ta saisie';v={txt:'Minotor lit : '+(e==='ok'?'tenue · ':'pas tenue · ')+v.txt,tip:v.tip}}
+  else if(man&&(e==='ok'||e==='ko'))cls=e+' main';
+  return '<span class="dsv-p '+cls+'" data-tip="'+esc(v.tip||'')+'">'+dsvIco(cls.indexOf('man')===0?'man':e)+'<b>'+esc(mot)+'</b><span>'+esc(v.txt?' · '+v.txt:'')+'</span></span>';
+}
+// Combien de cases la lecture a cochées ce jour-là (la pastille de « Ta checklist du soir »).
+function dsvResume(){
+  var c=DSV.cur;if(!c||c.lu)return null;
+  var R=riskData(),d=R.days[c.iso]||{},ok=0,ko=0,n=0;
+  Object.keys(c.V).forEach(function(k){var e=c.V[k].e;if(d.man&&d.man[k])return;if(e==='ok'){ok++;n++}else if(e==='ko'){ko++;n++}});
+  return n?{ok:ok,ko:ko,n:n}:null;
+}
+// Dans le Mode Trading (bloc « Ta discipline ») : la preuve courte d'une case lue, en direct pendant la séance.
+function dsvMtTag(keys){
+  try{
+    if(dsvSwing())return '';
+    var auj=todayISO(),c=DSV.lec[auj];
+    if(!c||Date.now()-c.t>4000){c=DSV.lec[auj]={V:dsvLire(auj),t:Date.now()}}
+    if(auj<dsvDepuis(riskData()))return '';
+    var V=keys.map(function(k){return c.V[k]}).filter(Boolean);if(!V.length)return '';
+    var ko=V.filter(function(v){return v.e==='ko'})[0],ok=V.filter(function(v){return v.e==='ok'});
+    if(ko)return '<em class="mt-dsc-tag ambre dsv-mt" data-tip="'+esc(ko.tip||'')+'">Pas tenue · '+esc(ko.txt)+'</em>';
+    if(ok.length===V.length)return '<em class="mt-dsc-tag vert dsv-mt" data-tip="'+esc(ok[0].tip||'')+'">Vérifiée · '+esc(ok[0].txt)+'</em>';
+  }catch(_){}
+  return '';
+}
+
+/* ── Les réglages de « Configurer » : le nombre de trades par séance, d'après tes carnets ── */
+// La répartition de tes séances par nombre de trades (une position = un trade), sur les comptes visés.
+function dsvNbtStats(cible){
+  var A=(getUserData()||{}).accounts||{},par={},n=0,tot=0,mx=0,somme=0;
+  (cible||Object.keys(A)).forEach(function(k){
+    var a=A[k];if(!a)return;var jours={};
+    ['challenge','funded'].forEach(function(ph){
+      var L=a[ph]&&a[ph].tv&&a[ph].tv.trades;if(!Array.isArray(L))return;
+      L.forEach(function(t){
+        if(!t||!t.date)return;var P=dsvParis(String(t.date),t.t0);if(!P||!P.d)return;
+        var s=P.s;(jours[P.d]=jours[P.d]||[]).push({t:t,s:s,e:s+Math.max(0,Math.round(Number(t.sec)||0)),q:Math.abs(Number(t.qty)||0)});
+      });
+    });
+    Object.keys(jours).forEach(function(j){
+      var c=dsvPositions(jours[j].sort(function(x,y){return x.s-y.s})).length;if(!c)return;
+      par[c]=(par[c]||0)+1;n++;somme+=c;if(c>mx)mx=c;
+    });
+  });
+  var cl=Object.keys(par).map(Number).sort(function(a,b){return par[b]-par[a]||a-b});
+  var tri=[];Object.keys(par).map(Number).sort(function(a,b){return a-b}).forEach(function(c){for(var i=0;i<par[c];i++)tri.push(c)});
+  return {par:par,n:n,mx:mx,moy:n?somme/n:0,med:tri.length?tri[Math.floor((tri.length-1)/2)]:0,cl:cl};
+}
+
+/* ── Les branchements ── */
+(function(){
+  // Après chaque écriture d'un relevé (import CSV, synchro Tradovate) : la Discipline se relit.
+  var oA=window.tvAppliquer;
+  if(typeof oA==='function')window.tvAppliquer=async function(){
+    var r=await oA.apply(this,arguments);
+    clearTimeout(DSV.tApres);DSV.tApres=setTimeout(function(){try{dsvApres()}catch(_){}},60);
+    return r;
+  };
+  // Une case cochée depuis le Mode Trading est celle du trader.
+  var oM=window.mtCocher;
+  if(typeof oM==='function')window.mtCocher=function(key){
+    try{dsvMain(riskDay(todayISO()),Array.isArray(key)?key:[key])}catch(_){}
+    return oM.apply(this,arguments);
+  };
+  // La case « Équation du risque », cochée en posant l'équation, se relit avec les trades (posée avant le premier ?).
+  var oE=window.eqCocherDiscipline;
+  if(typeof oE==='function')window.eqCocherDiscipline=function(){
+    var r=oE.apply(this,arguments);
+    clearTimeout(DSV.tApres);DSV.tApres=setTimeout(function(){try{dsvApres()}catch(_){}},60);
+    return r;
+  };
+  // À l'arrivée : aujourd'hui et hier se lisent.
+  var oX=window.enterApp;
+  if(typeof oX==='function')window.enterApp=async function(){
+    var r=await oX.apply(this,arguments);
+    setTimeout(function(){try{dsvApres()}catch(_){}},1800);
+    return r;
+  };
+})();
 /* ─── Le coffre-fort (vue « payout », nouveau design) ───
    Un seul hôte, #vt-host, dessiné par vtRendre (appelé par renderVault) :
      1. Le trésor : le cadran du coffre (les 12 derniers mois en aiguilles d'or,
@@ -70682,7 +71422,9 @@ function mtB_discipline(el,x){
     var keys=m?m.keys:[i.key],nb=keys.filter(function(k){return ch[k]}).length,on=nb===keys.length,mix=nb>0&&!on;
     return '<button type="button" class="mt-it'+(on?' on':mix?' mix':'')+'" role="checkbox" aria-checked="'+(on?'true':mix?'mixed':'false')+'" data-k="'+esc(keys.length>1?JSON.stringify(keys):keys[0])+'" data-mf="dsc-'+esc(keys.join('|'))+'"'
       +' onclick="mtCocher('+(keys.length>1?'JSON.parse(this.dataset.k)':'this.dataset.k')+')">'
-      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)+'</span>'
+      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)
+        // ce que disent tes trades du jour (outils/discipline/verif.js) : la règle se coche seule, en direct
+        +(typeof dsvMtTag==='function'?dsvMtTag(keys):'')+'</span>'
       +(keys.length>1?'<em class="mt-it-x" data-tip="'+esc(mtNoms(m.noms,6)+(mix?' · '+nb+' sur '+keys.length+' cochés':''))+'">×'+keys.length+'</em>':'')+'</button>';
   };
   var grp=function(t,L,lg){var ok=L.filter(function(i){return ch[i.key]}).length;
@@ -90040,13 +90782,16 @@ function cptBossHTML(E){
 // gris, et à droite « Payé ×N » ou le montant à retirer. Ni point qui pulse ni icône : la pastille suffit.
 function cptBandeHTML(E){
   if(E.boss)return cptBossHTML(E);
-  var a=E.a, cls='', b='', d='', fin='', tip='';
+  var a=E.a, cls='', b='', d='', fin='', tip='', P=null;
   if(E.st==='passed'){
     cls='e-ok';b=cptBadge('Validé','pos');
     d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'');
   }else if(E.st==='blown'){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
+  }else if(E.st==='active'&&(P=typeof cvlLire==='function'?cvlLire(E.n):null)&&P.t==='drawdown'){
+    // Les séances montrent le seuil de liquidation touché (veille.js) : à confirmer sur la fiche.
+    cls='e-actif';b=cptBadge('Drawdown touché ?','ora');d='le '+cptDate(P.date)+(P.s!=null&&typeof cvlHM==='function'?' à '+cvlHM(P.s):'');
   }else if(E.cyc&&E.fait){
     cls='e-pret';b=cptBadge('Payout n°'+E.cyc.n+' disponible');
     fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';
@@ -91079,6 +91824,8 @@ function cptFicheRendre(pd,cible){
   h.className='fc-hero cpt-fh '+E.ton+(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'')+' cpt-'+E.st+(sw?' swd-fh':'');
   h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
   h.innerHTML=sw?swdHeroHTML(E):cptFicheHeroHTML(E);
+  // Ce que les séances montrent (veille.js) : l'objectif atteint, le drawdown touché — en tête du pupitre, en un clic.
+  if(!sw&&typeof cvlBandeauHTML==='function'){var cvl=cvlBandeauHTML(nom);if(cvl)h.insertAdjacentHTML('afterbegin',cvl)}
   if(sw)h.dataset.swdSig=h.innerHTML;
   k.className='kpi-grid fc-kpi cpt-fk';
   k.setAttribute('data-carre','');
@@ -92314,6 +93061,8 @@ function cpdSeancesHabiller(){
     [res,dt,nt].forEach(function(x){if(x)haut.appendChild(x)});
     sb.appendChild(haut);
     [champ.po,champ.dd,champ.autre,champ.hor,champ.vid,champ.txt,champ.tvj,champ.cap].forEach(function(x){if(x)sb.appendChild(x)});
+    // le débrief qui s'écrit tout seul (debrief.js), en tête de la séance
+    if(typeof dbfPoser==='function')dbfPoser(sb,i);
     grid.replaceWith(sb);
     if(!hd.querySelector('input,button,select'))hd.remove();
     // un relevé lâché sur la séance va dans son carnet (la zone de capture n'est plus montrée)
@@ -93599,6 +94348,362 @@ function vdoChamp(champ,i,url){
   if(typeof o==='function')window.renderDays=function(){
     var root=document.getElementById('modal-days'), g=vdoAvant(root);
     try{return o.apply(this,arguments)}finally{try{vdoApres(document.getElementById('modal-days'),g)}catch(e){console.warn('vidéo',e)}}
+  };
+})();
+/* ══════════════════════════════════════════════════════════════════
+   LE DÉBRIEF QUI S'ÉCRIT TOUT SEUL (outils/comptes/debrief.js)
+   Une idée de la synchro Tradovate, choisie par l'utilisateur (18 octobre 2026) :
+   la séance finie, Minotor l'a déjà lue — en tête de la séance dépliée (fiche →
+   journal), « Le débrief » : ce qu'elle a été (de quelle heure à quelle heure, les
+   trades — une position compte pour un trade —, le net, les gagnants), ce que
+   disent tes règles de la Discipline ce jour-là (verif.js), et ce qui la distingue
+   de tes habitudes sur ce compte (plus de trades, une taille plus grosse, des
+   perdants tenus plus longtemps que les gagnants, un début plus tôt, ta meilleure
+   ou ta pire séance depuis…). Le texte est prêt : « Ajouter à mes notes » le pose
+   dans les notes de la séance ; il ne reste que ta note sur 10 et ton vocal.
+   La fin de séance (la synchro Tradovate : plus de nouveau trade depuis 20 min,
+   DBF_FIN) arrive en notification (« Ta séance est prête »), qui ouvre la séance.
+   Rien n'est écrit sans ton geste : le débrief se recalcule à chaque dessin.
+   ══════════════════════════════════════════════════════════════════ */
+var DBF={t:{},vus:{}};
+var DBF_FIN=20*60*1000;   // la séance est finie quand plus aucun trade n'arrive depuis 20 min
+
+function dbfMed(L){if(!L.length)return null;var s=L.slice().sort(function(a,b){return a-b}),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2}
+function dbfMoy(L){return L.length?L.reduce(function(a,b){return a+b},0)/L.length:null}
+function dbfPl(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+function dbfUsd(v,signe){var n=Math.round(Number(v)||0);return (n<0?'−':signe&&n>0?'+':'')+'$'+Math.abs(n).toLocaleString('en-US')}
+function dbfHM(s){return typeof dsvHM==='function'?dsvHM(s):''}
+function dbfDuree(sec){sec=Math.max(0,Math.round(sec||0));if(sec<60)return sec+' s';var m=Math.floor(sec/60),r=sec%60;if(m<60)return m+' min'+(r&&m<10?' '+r+' s':'');return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')}
+function dbfFois(x){var r=Math.round(x*10)/10;return r>=2.95&&r<3.05?'trois fois':r>=1.95&&r<2.05?'deux fois':String(r).replace('.',',')+' fois'}
+
+/* Une séance lue sur son carnet : ses trades (le relevé, à sa date), regroupés en positions, son net, ses gagnants, ses
+   durées, sa taille, ses heures (de Paris). null : la séance n'a pas de relevé. */
+function dbfSeance(acc,pd,iso){
+  var tv=pd&&pd.tv,L=(tv&&tv.trades||[]).filter(function(t){return t&&String(t.date||'')===iso});
+  if(!L.length||typeof dsvPositions!=='function')return null;
+  var taux=typeof tvTauxFn==='function'?tvTauxFn(pd,acc):function(){return 0};
+  var X=L.map(function(t){var P=dsvParis(t.date,t.t0),s=P.s;return {t:t,s:s,e:s+Math.max(0,Math.round(Number(t.sec)||0)),q:Math.abs(Number(t.qty)||0),d:P.d}})
+    .sort(function(a,b){return a.s-b.s});
+  var P=dsvPositions(X);if(!P.length)return null;
+  P.forEach(function(p){p.net=p.ent.reduce(function(a,z){return a+(typeof tvNet==='function'?tvNet(z.t,taux):(Number(z.t.brut)||0))},0);p.dur=Math.max(0,p.e-p.s)});
+  var g=P.filter(function(p){return p.net>0}),pe=P.filter(function(p){return p.net<0});
+  var net=P.reduce(function(a,p){return a+p.net},0);
+  return {iso:iso,jour:X[0].d,n:P.length,lignes:L.length,net:net,g:g.length,p:pe.length,taux:g.length/P.length*100,
+    taille:P.reduce(function(a,p){return a+p.max},0)/P.length,max:Math.max.apply(null,P.map(function(p){return p.max})),
+    dur:dbfMoy(P.map(function(p){return p.dur})),durG:dbfMoy(g.map(function(p){return p.dur})),durP:dbfMoy(pe.map(function(p){return p.dur})),
+    de:P[0].s,a:Math.max.apply(null,P.map(function(p){return p.e})),
+    best:P.reduce(function(m,p){return !m||p.net>m.net?p:m},null),pire:P.reduce(function(m,p){return !m||p.net<m.net?p:m},null)};
+}
+// Tes habitudes sur ce compte : les 20 séances d'avant qui ont un relevé (médianes ; 5 séances au moins).
+function dbfHabitudes(acc,pd,iso){
+  var tv=pd&&pd.tv,J={};
+  (tv&&tv.trades||[]).forEach(function(t){var d=String(t&&t.date||'');if(d&&d<iso)J[d]=1});
+  var jours=Object.keys(J).sort().slice(-20),S=jours.map(function(d){return dbfSeance(acc,pd,d)}).filter(Boolean);
+  if(S.length<5)return {n:S.length};
+  return {n:S.length,trades:dbfMed(S.map(function(s){return s.n})),taille:dbfMed(S.map(function(s){return s.taille})),
+    de:dbfMed(S.map(function(s){return s.de})),taux:dbfMed(S.map(function(s){return s.taux})),
+    nets:S.map(function(s){return s.net})};
+}
+// Ce qui distingue la séance de tes habitudes : seulement ce qui se remarque (sinon rien).
+function dbfEcarts(s,H){
+  var out=[];
+  if(H.n>=5){
+    if(s.n>=H.trades*1.5&&s.n-H.trades>=2)out.push({k:'n',t:'plus de trades que d’habitude ('+s.n+', d’habitude '+Math.round(H.trades)+')',ton:'ora'});
+    else if(s.n<=H.trades*.5&&H.trades-s.n>=2)out.push({k:'n',t:'moins de trades que d’habitude ('+s.n+', d’habitude '+Math.round(H.trades)+')',ton:'neu'});
+    if(s.taille>=H.taille*1.3&&s.taille-H.taille>=.5)out.push({k:'q',t:'une taille plus grosse que d’habitude ('+String(Math.round(s.taille*10)/10).replace('.',',')+' contrats en moyenne, d’habitude '+String(Math.round(H.taille*10)/10).replace('.',',')+')',ton:'ora'});
+    if(Math.abs(s.de-H.de)>=3600)out.push({k:'h',t:(s.de<H.de?'un début plus tôt':'un début plus tard')+' que d’habitude ('+dbfHM(s.de)+', d’habitude '+dbfHM(H.de)+')',ton:'neu'});
+    if(s.n>=3&&s.taux>=H.taux+20)out.push({k:'r',t:'plus de gagnants que d’habitude ('+Math.round(s.taux)+' %, d’habitude '+Math.round(H.taux)+' %)',ton:'pos'});
+    else if(s.n>=3&&s.taux<=H.taux-20)out.push({k:'r',t:'moins de gagnants que d’habitude ('+Math.round(s.taux)+' %, d’habitude '+Math.round(H.taux)+' %)',ton:'neg'});
+    var N=H.nets;
+    if(N.every(function(v){return s.net>v})&&s.net>0)out.push({k:'m',t:'ta meilleure séance depuis '+dbfPl(N.length,'séance')+' sur ce compte',ton:'pos'});
+    else if(N.every(function(v){return s.net<v})&&s.net<0)out.push({k:'m',t:'ta pire séance depuis '+dbfPl(N.length,'séance')+' sur ce compte',ton:'neg'});
+  }
+  // Les perdants tenus plus longtemps que les gagnants (sans habitude : la séance suffit).
+  if(s.g>=2&&s.p>=2&&s.durG>0&&s.durP>=s.durG*2&&s.durP-s.durG>=30)out.push({k:'d',t:'tes perdants ont duré '+dbfFois(s.durP/s.durG)+' plus longtemps que tes gagnants ('+dbfDuree(s.durP)+' contre '+dbfDuree(s.durG)+')',ton:'ora'});
+  return out;
+}
+// Ce que disent tes règles de la Discipline ce jour-là, pour ce compte (les règles pour tous et les siennes).
+function dbfDiscipline(k,jour){
+  if(typeof dsvLire!=='function'||typeof riskItems!=='function'||typeof dsvSwing==='function'&&dsvSwing())return null;
+  var it=riskItems(jour).filter(function(x){return !x.compte||x.compte===k}),V=dsvLire(jour,it),ok=[],ko=[];
+  it.forEach(function(x){var v=V[x.key];if(!v||v.vide)return;if(v.e==='ok')ok.push({x:x,v:v});else if(v.e==='ko')ko.push({x:x,v:v})});
+  return ok.length||ko.length?{k:k,ok:ok,ko:ko,n:ok.length+ko.length}:null;
+}
+// Tout le débrief d'une séance.
+function dbfDe(k,ph,i){
+  var data=getUserData(),acc=data&&data.accounts&&data.accounts[k],pd=acc&&acc[ph],d=pd&&pd.days&&pd.days[i];
+  if(!d||d.sw)return null;
+  var iso=String(d.date||'').slice(0,10);if(!iso)return null;
+  var s=dbfSeance(acc,pd,iso);if(!s)return null;
+  var H=dbfHabitudes(acc,pd,iso),E=dbfEcarts(s,H),DS=dbfDiscipline(k,s.jour);
+  return {k:k,ph:ph,i:i,d:d,s:s,H:H,E:E,DS:DS,txt:dbfTexte(s,E,DS)};
+}
+// Le texte, prêt à rejoindre les notes de la séance.
+function dbfTexte(s,E,DS){
+  var t='De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' : '+dbfPl(s.n,'trade')+', '+dbfUsd(s.net,true)+' net, '+dbfPl(s.g,'gagnant')+' sur '+s.n+'.';
+  if(s.n>1&&s.best&&s.pire&&s.best.net>0)t+=' Meilleur trade '+dbfUsd(s.best.net,true)+' à '+dbfHM(s.best.s)+(s.pire.net<0?', pire '+dbfUsd(s.pire.net,true)+' à '+dbfHM(s.pire.s):'')+'.';
+  if(DS){
+    // (la preuve d'une règle générale nomme le compte : ici, il va de soi)
+    var nom=' sur '+(typeof nomDe==='function'&&DS.k?nomDe(DS.k):''),ko=DS.ko.length,okn=DS.n-ko;
+    t+=' Discipline : '+(!ko?(DS.n>1?'tes '+DS.n+' règles mesurables sont tenues':'ta règle mesurable est tenue')+'.'
+      :(okn?okn+' règle'+(okn>1?'s':'')+' sur '+DS.n+' tenue'+(okn>1?'s':''):DS.n>1?'aucune de tes '+DS.n+' règles mesurables n’est tenue':'ta règle mesurable n’est pas tenue')
+        +'. Pas tenue'+(ko>1?'s':'')+' : '+DS.ko.map(function(o){return o.x.label+' — '+String(o.v.txt).split(nom).join('')}).join(' ; ')+'.');
+  }
+  if(E.length)t+=' Par rapport à tes habitudes : '+E.map(function(e){return e.t}).join(' ; ')+'.';
+  return t;
+}
+
+/* ── À l'écran : la plaque « Le débrief », en tête de la séance dépliée ── */
+function dbfIco(n){return typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF[n]?jdSF(n,'dbf-ic'):''}
+function dbfHTML(B){
+  // (jamais les classes .pos / .neg : des règles globales en !important les colorent)
+  var s=B.s,d=B.d,i=B.i,ton=s.net>0?'hausse':s.net<0?'baisse':'egal';
+  var dans=String(d.notes||'').indexOf(B.txt)>=0;
+  var reste=[];
+  if(!(Number(d.score)>0))reste.push('<button type="button" class="dbf-r" data-i="'+i+'" onclick="dbfNote(+this.dataset.i)">'+dbfIco('star')+'Ta note sur 10</button>');
+  if(!(Array.isArray(d.vocaux)&&d.vocaux.length)&&typeof vxDemarrer==='function'&&typeof vxPeut==='function'&&vxPeut())reste.push('<button type="button" class="dbf-r" data-i="'+i+'" onclick="dbfVocal(+this.dataset.i)">'+dbfIco('mic')+'Ton vocal</button>');
+  var tuiles=[
+    ['Trades',String(s.n),s.lignes!==s.n?dbfPl(s.lignes,'ligne')+' au carnet':''],
+    ['Net',dbfUsd(s.net,true),'',ton],
+    ['Gagnants',s.g+' / '+s.n,Math.round(s.taux)+' %'],
+    ['Durée moyenne',dbfDuree(s.dur),s.g&&s.p?'gagnants '+dbfDuree(s.durG)+' · perdants '+dbfDuree(s.durP):''],
+    ['Taille',String(s.max)+' contrat'+(s.max>1?'s':''),'au plus']];
+  return '<section class="dbf" data-casse="non" aria-label="Le débrief de la séance">'
+    +'<header class="dbf-h"><span class="dbf-tu" aria-hidden="true">'+dbfIco('doc_text')+'</span><div><h3>Le débrief</h3><em>De '+dbfHM(s.de)+' à '+dbfHM(s.a)+' · écrit par Minotor d’après ton relevé</em></div></header>'
+    +'<div class="dbf-k">'+tuiles.map(function(x){return '<div class="dbf-t"><span>'+x[0]+'</span><b'+(x[3]?' class="'+x[3]+'"':'')+'>'+esc(x[1])+'</b>'+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'}).join('')+'</div>'
+    +(B.DS?'<div class="dbf-dsc">'+B.DS.ok.map(function(o){return '<span class="dbf-p ok" data-tip="'+esc(o.v.tip||'')+'">'+dbfIco('checkmark_seal')+esc(o.x.label)+'</span>'}).join('')
+      +B.DS.ko.map(function(o){return '<span class="dbf-p ko" data-tip="'+esc(o.v.txt)+'">'+dbfIco('xmark_circle')+esc(o.x.label)+'</span>'}).join('')+'</div>':'')
+    +(B.E.length?'<ul class="dbf-e">'+B.E.map(function(e){return '<li class="e-'+e.ton+'">'+esc(e.t.charAt(0).toUpperCase()+e.t.slice(1))+'</li>'}).join('')+'</ul>':'')
+    +(B.H.n<5?'<p class="dbf-hab">'+(B.H.n?'Encore '+dbfPl(5-B.H.n,'séance')+' avec un relevé, et le débrief te compare à tes habitudes.':'Après cinq séances avec un relevé, le débrief te comparera à tes habitudes.')+'</p>':'')
+    +'<blockquote class="dbf-txt">'+esc(B.txt)+'</blockquote>'
+    +'<footer class="dbf-f">'
+      +(dans?'<span class="dbf-ok">'+dbfIco('checkmark')+'Dans tes notes</span>':'<button type="button" class="dbf-b1" data-i="'+i+'" onclick="dbfAjouter(+this.dataset.i)">'+dbfIco('square_pencil')+'Ajouter à mes notes</button>')
+      +(reste.length?'<span class="dbf-reste"><em>Il te reste</em>'+reste.join('')+'</span>':'<span class="dbf-fini">'+dbfIco('checkmark_seal')+'Séance complète</span>')
+    +'</footer></section>';
+}
+// Pose la plaque en tête d'une séance dépliée (cpdSeancesHabiller, detail.js).
+function dbfPoser(sb,i){
+  try{
+    if(!sb||typeof currentAccount==='undefined'||!currentAccount)return;
+    var B=dbfDe(currentAccount,currentPhase,i);if(!B)return;
+    var w=document.createElement('div');w.className='dbf-w';w.innerHTML=dbfHTML(B);
+    sb.insertBefore(w,sb.firstChild);
+  }catch(e){}
+}
+function dbfAjouter(i){
+  var B=dbfDe(currentAccount,currentPhase,i);if(!B)return;
+  var n=String(B.d.notes||'').trim(), t=n?n+'\n\n'+B.txt:B.txt;
+  updateDay(i,'notes',t);
+  try{renderDays()}catch(_){}
+  setTimeout(function(){var c=document.getElementById('dc-'+i),b=c&&c.querySelector('.dbf-ok');if(b)b.focus&&b.focus()},60);
+}
+function dbfNote(i){
+  var c=document.getElementById('dc-'+i),b=c&&c.querySelector('.k-note');
+  if(b){b.scrollIntoView({block:'center',behavior:'smooth'});var x=b.querySelector('.score-cell');if(x)x.focus({preventScroll:true})}
+}
+function dbfVocal(i){if(typeof vxDemarrer==='function')vxDemarrer('f',i)}
+
+/* ── La fin de séance (synchro Tradovate) : une notification « Ta séance est prête » ── */
+// Appelée par la synchro à chaque lot rangé : 20 minutes sans nouveau trade sur ce compte, la séance est finie.
+function dbfVeiller(k,iso){
+  if(!k||!iso||typeof dsvDec==='function'&&iso<dsvDec(todayISO(),-1))return;   // un relevé ancien n'est pas une séance qui finit
+  clearTimeout(DBF.t[k]);
+  DBF.t[k]=setTimeout(function(){dbfFin(k,iso)},DBF_FIN);
+}
+function dbfFin(k,iso){
+  var data=getUserData();if(!data||!data.accounts||!data.accounts[k])return;
+  var cle=k+'|'+iso;if(DBF.vus[cle])return;
+  var acc=data.accounts[k],ph=(acc.phase||'challenge')==='funded'?'funded':'challenge',pd=acc[ph],i=-1;
+  (pd&&pd.days||[]).forEach(function(d,j){if(!d.sw&&String(d.date||'').slice(0,10)===iso)i=j});
+  if(i<0)return;
+  var B=dbfDe(k,ph,i);if(!B)return;
+  DBF.vus[cle]=1;
+  if(typeof notifEtat!=='function')return;
+  var N=notifEtat(data),id='db-'+k+'-'+iso;
+  if(N.liste.some(function(x){return x.id===id}))return;
+  var x={id:id,t:'debrief',k:k,ph:ph,iso:iso,nom:typeof nomDe==='function'?nomDe(k):k,n:B.s.n,net:Math.round(B.s.net),ts:Date.now()};
+  N.liste=[x].concat(N.liste).slice(0,40);
+  if(typeof notifSauver==='function')notifSauver(data);
+  if(typeof notifBadge==='function')notifBadge();
+  try{if(typeof notif!=='undefined'&&notif.ouvert&&typeof notifRendre==='function')notifRendre()}catch(_){}
+  if(typeof notifBulles==='function')notifBulles([x]);
+}
+// Ouvrir la séance d'une notification : la fiche du compte, la séance dépliée, le débrief en vue.
+function dbfOuvrir(k,iso){
+  var data=getUserData(),acc=data&&data.accounts&&data.accounts[k];if(!acc)return;
+  var ph=(acc.phase||'challenge')==='funded'?'funded':'challenge';
+  try{if(typeof openPhase==='function')openPhase(ph==='funded'?(typeof estLive==='function'&&estLive(acc)?'live':'funded'):'challenge')}catch(_){}
+  try{openAccountPage(k)}catch(_){return}
+  setTimeout(function(){
+    var pd=acc[ph],i=-1;(pd&&pd.days||[]).forEach(function(d,j){if(!d.sw&&String(d.date||'').slice(0,10)===iso)i=j});
+    if(i<0)return;
+    if(typeof cptAllerSeance==='function')cptAllerSeance(i);
+    setTimeout(function(){var c=document.getElementById('dc-'+i),w=c&&c.querySelector('.dbf');if(w)w.scrollIntoView({block:'start',behavior:'smooth'})},450);
+  },350);
+}
+/* ══════════════════════════════════════════════════════════════════
+   LE COMPTE QUI SE MET À JOUR TOUT SEUL (outils/comptes/veille.js)
+   Une idée de la synchro Tradovate, choisie par l'utilisateur (18 octobre 2026) :
+   Minotor lit les séances (et les trades du relevé, à la seconde) et voit, avec
+   le jour et l'heure exacts :
+   - l'objectif d'un challenge atteint, toutes ses conditions tenues (challengeCycle :
+     l'objectif, la constance, les jours de la firme) — « Valider le challenge » en
+     un clic, à la date du jour où il l'a été (markChallengePassed(k, date)) ;
+   - le drawdown touché (EOD ou statique, ddEtat) : le solde au plus bas d'une séance —
+     trades clôturés, frais déduits, dans l'ordre de leurs sorties — sous le seuil
+     de liquidation de ce jour-là. Seulement ce qui est sûr : le latent n'est pas
+     connu, un drawdown « trailing » se lit à la main. « Marquer cramé » en un
+     clic, au jour et avec la raison (markAccountBlown(k, {date, raison})), ou
+     « Pas cramé » (la proposition se tait pour ce jour-là).
+   La proposition paraît en tête de la fiche du compte (cvlBandeauHTML) et, quand
+   des trades arrivent (tvAppliquer), en notification dans la cloche, une fois.
+   Données : acc.veille = {non: {clé: true}} (les propositions écartées).
+   ══════════════════════════════════════════════════════════════════ */
+var CVL={};
+function cvlPh(acc){return (acc&&acc.phase||'challenge')==='funded'?'funded':'challenge'}
+function cvlJours(pd){
+  var o={};(pd&&pd.days||[]).forEach(function(d){var iso=String(d&&d.date||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(iso))o[iso]=1});
+  return Object.keys(o).sort();
+}
+function cvlPl(pd,iso){return (pd.days||[]).reduce(function(s,d){return s+(String(d.date||'').slice(0,10)===iso?(parseFloat(d.pl)||0):0)},0)}
+// Les trades du relevé rangés par jour (une fois par lecture).
+function cvlParJour(pd){var o={};(pd&&pd.tv&&pd.tv.trades||[]).forEach(function(t){if(t&&t.date)(o[t.date]=o[t.date]||[]).push(t)});return o}
+// Le net réalisé d'une séance, trade après trade, dans l'ordre des sorties (heure de Paris) : [{s, cum}] ; null sans relevé.
+function cvlIntraday(acc,pd,iso,PJ){
+  var L=PJ?(PJ[iso]||[]):(pd&&pd.tv&&pd.tv.trades||[]).filter(function(t){return t&&String(t.date||'')===iso});
+  if(!L.length)return null;
+  var taux=typeof tvTauxFn==='function'?tvTauxFn(pd,acc):function(){return 0};
+  var X=L.map(function(t){var P=typeof dsvParis==='function'?dsvParis(t.date,t.t0):{s:0};
+    return {e:P.s+Math.max(0,Math.round(Number(t.sec)||0)),net:typeof tvNet==='function'?tvNet(t,taux):(Number(t.brut)||0)}}).sort(function(a,b){return a.e-b.e});
+  var cum=0;return X.map(function(x){cum+=x.net;return {s:x.e,cum:cum}});
+}
+function cvlHM(s){return typeof dsvHM==='function'?dsvHM(s):''}
+function cvlUsd(v){var n=Math.round(Number(v)||0);return (n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US')}
+function cvlJour(iso){var d=new Date(iso+'T12:00:00');return isNaN(d)?iso:d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+
+/* L'objectif d'un challenge : le premier jour où toutes ses conditions sont tenues, et l'heure du trade qui a franchi l'objectif
+   ce jour-là (si c'est ce jour-là qu'il l'a été). null : pas encore, ou ce n'est pas un challenge en cours. */
+function cvlObjectif(k,acc){
+  if(!acc||(acc.state||'active')!=='active'||cvlPh(acc)!=='challenge'||typeof challengeCycle!=='function')return null;
+  var pd=acc.challenge;if(!pd||!Array.isArray(pd.days)||!pd.days.length)return null;
+  var C=challengeCycle(acc,pd);if(!C.ok)return null;
+  var jours=cvlJours(pd),date=null;
+  for(var i=0;i<jours.length;i++){
+    var sub=Object.assign({},pd,{days:pd.days.filter(function(d){var x=String(d.date||'').slice(0,10);return x&&x<=jours[i]})});
+    if(challengeCycle(acc,sub).ok){date=jours[i];break}
+  }
+  if(!date)return null;
+  var avant=pd.days.reduce(function(s,d){var x=String(d.date||'').slice(0,10);return s+(x&&x<date?(parseFloat(d.pl)||0):0)},0);
+  var cible=C.eff||C.T,s=null,I=cvlIntraday(acc,pd,date);
+  if(I&&avant<cible)for(var j=0;j<I.length;j++)if(avant+I[j].cum>=cible){s=I[j].s;break}
+  return {t:'objectif',k:k,date:date,s:s,cible:cible,total:C.total,cle:'objectif|'+date};
+}
+/* Le drawdown touché : séance après séance, le solde au plus bas (le relevé, dans l'ordre des sorties ; sans relevé, le
+   résultat de la séance) face au seuil de liquidation du jour (EOD : le plus haut solde de clôture moins la base, plafonné au
+   départ ; statique : le départ moins la base). Le premier jour où il passe dessous. */
+function cvlDrawdown(k,acc){
+  if(!acc||(acc.state||'active')!=='active'||typeof ddBase!=='function'||typeof ddType!=='function')return null;
+  var base=ddBase(acc);if(!(base>0))return null;
+  var type=ddType(acc);if(type==='trailing')return null;
+  var ph=cvlPh(acc),pd=acc[ph];if(!pd||!Array.isArray(pd.days)||!pd.days.length)return null;
+  var size=Number(acc.size)||0;if(!(size>0))return null;
+  var parDate={},avant=0;
+  pd.days.forEach(function(d){
+    var iso=String(d.date||'').slice(0,10),v=(parseFloat(d.pl)||0)-(Number(d.payout)>0?Number(d.payout):0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    parDate[iso]=(parDate[iso]||0)+v;
+  });
+  var retraits={};
+  (typeof payoutsCompte==='function'?payoutsCompte(pd):[]).forEach(function(r){
+    var iso=String(r.date||'').slice(0,10),v=-(Number(r.montant)||0);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    retraits[iso]=(retraits[iso]||0)+v;
+  });
+  var bal=size+avant,seuil=type==='statique'?size-base:Math.max(size-base,Math.min(size,size-base+Math.max(0,avant))),PJ=cvlParJour(pd);
+  var dates=Object.keys(parDate).concat(Object.keys(retraits)).filter(function(x,i,a){return a.indexOf(x)===i}).sort();
+  for(var i=0;i<dates.length;i++){
+    var iso=dates[i],I=cvlIntraday(acc,pd,iso,PJ),pl=parDate[iso]||0;
+    // un retrait sort du solde avant la séance du jour (il ne compte jamais comme une perte de trading)
+    bal+=retraits[iso]||0;
+    var bas,s=null;
+    if(I){var m=0;I.forEach(function(x){if(x.cum<m){m=x.cum;s=x.s}});bas=bal+m}
+    else bas=bal+Math.min(0,pl);
+    if(pl!==0&&bas<=seuil+.005)return {t:'drawdown',k:k,ph:ph,date:iso,s:I?s:null,bas:bas,seuil:seuil,type:type,base:base,cle:'drawdown|'+iso};
+    bal+=pl;
+    if(type!=='statique')seuil=Math.max(seuil,Math.min(size,bal-base));
+  }
+  return null;
+}
+// Ce que Minotor propose pour un compte (le plus pressant d'abord : le drawdown), sauf ce que le trader a écarté. Gardé avec
+// le compte tant que ses séances, son relevé et son état ne changent pas (Mes comptes le lit pour chaque carte).
+var CVL_MEMO=typeof WeakMap==='function'?new WeakMap():null;
+function cvlLire(k){
+  var data=getUserData(),acc=data&&data.accounts&&data.accounts[k];if(!acc)return null;
+  var non=(acc.veille&&acc.veille.non)||{},pd=acc[cvlPh(acc)]||{};
+  var sig=[acc.state,acc.phase,acc.size,acc.drawdown,acc.ddType,(pd.days||[]).length,(pd.days||[]).reduce(function(s,d){return s+(parseFloat(d&&d.pl)||0)},0),
+    (pd.tv&&pd.tv.trades||[]).length,Object.keys(non).join(','),todayISO()].join('|');
+  var m=CVL_MEMO&&CVL_MEMO.get(acc);if(m&&m.sig===sig)return m.P;
+  var L=[cvlDrawdown(k,acc),cvlObjectif(k,acc)].filter(function(x){return x&&!non[x.cle]});
+  var P=L[0]||null;if(CVL_MEMO)CVL_MEMO.set(acc,{sig:sig,P:P});
+  return P;
+}
+
+/* ── En tête de la fiche ── */
+function cvlIco(n){return typeof jdSF==='function'&&typeof JD_SF!=='undefined'&&JD_SF[n]?jdSF(n,'cvl-ic'):''}
+function cvlBandeauHTML(k){
+  var P=null;try{P=cvlLire(k)}catch(e){P=null}
+  if(!P)return '';
+  var q=String(k).replace(/'/g,''),heure=P.s!=null?' à '+cvlHM(P.s):'';
+  if(P.t==='objectif')return '<div class="cvl" role="status" data-cvl="objectif" data-casse="non"><span class="cvl-tu ok" aria-hidden="true">'+cvlIco('flag')+'</span>'
+    +'<div class="cvl-t"><b>Objectif atteint le '+esc(cvlJour(P.date))+esc(heure)+'</b><em>D’après tes séances'+(P.s!=null?' et ton relevé':'')+' : '+cvlUsd(P.total)+' pour un objectif de '+cvlUsd(P.cible)+', toutes les conditions de la firme tenues.</em></div>'
+    +'<div class="cvl-a"><button type="button" class="cvl-b or" onclick="event.stopPropagation();markChallengePassed(\''+q+'\',\''+P.date+'\')">'+cvlIco('checkmark')+'Valider le challenge</button>'
+    +'<button type="button" class="cvl-b" onclick="event.stopPropagation();cvlNon(\''+q+'\',\''+esc(P.cle)+'\')">Plus tard</button></div></div>';
+  var raison='Drawdown touché le '+cvlJour(P.date)+heure+' (solde au plus bas '+cvlUsd(P.bas)+' pour un seuil de '+cvlUsd(P.seuil)+', d’après mes trades).';
+  return '<div class="cvl" role="status" data-cvl="drawdown" data-casse="non"><span class="cvl-tu ko" aria-hidden="true">'+cvlIco('exclamationmark_triangle')+'</span>'
+    +'<div class="cvl-t"><b>Drawdown touché le '+esc(cvlJour(P.date))+esc(heure)+' ?</b><em>Au plus bas '+cvlUsd(P.bas)+(P.s!=null?' (trades clôturés, frais déduits)':'')+', pour un seuil de liquidation de '+cvlUsd(P.seuil)+' ('+(P.type==='statique'?'statique':'EOD')+', '+cvlUsd(P.base)+'). Ta firme l’a peut-être déjà fermé.</em></div>'
+    +'<div class="cvl-a"><button type="button" class="cvl-b ko" data-r="'+esc(raison)+'" onclick="event.stopPropagation();markAccountBlown(\''+q+'\',{date:\''+P.date+'\',raison:this.dataset.r})">'+cvlIco('flame')+'Marquer cramé</button>'
+    +'<button type="button" class="cvl-b" onclick="event.stopPropagation();cvlNon(\''+q+'\',\''+esc(P.cle)+'\')">Pas cramé</button></div></div>';
+}
+// Écarter une proposition (pour ce jour-là) : elle ne revient plus.
+function cvlNon(k,cle){
+  var data=getUserData(),acc=data&&data.accounts&&data.accounts[k];if(!acc)return;
+  acc.veille=acc.veille||{};acc.veille.non=Object.assign({},acc.veille.non);acc.veille.non[cle]=true;
+  saveUserData(data);
+  var b=document.querySelector('#modal-hero .cvl');if(b)b.remove();
+}
+
+/* ── Quand des trades arrivent : une notification par proposition nouvelle ── */
+function cvlVeiller(){
+  var data=getUserData();if(!data||!data.accounts||typeof notifEtat!=='function')return;
+  var N=notifEtat(data);N.nv=N.nv&&typeof N.nv==='object'?N.nv:{};
+  var neuf=[];
+  Object.keys(data.accounts).forEach(function(k){
+    var P=null;try{P=cvlLire(k)}catch(_){P=null}
+    if(!P)return;
+    var cle='cv:'+k+'|'+P.cle;if(N.nv[cle])return;
+    N.nv[cle]=Date.now();
+    neuf.push({id:'cv-'+k+'-'+P.cle,t:'compte',k:k,quoi:P.t,date:P.date,hm:P.s!=null?cvlHM(P.s):'',nom:typeof nomDe==='function'?nomDe(k):k,ts:Date.now()});
+  });
+  if(!neuf.length)return;
+  N.liste=neuf.concat(N.liste||[]).slice(0,40);
+  if(typeof notifSauver==='function')notifSauver(data);
+  if(typeof notifBadge==='function')notifBadge();
+  try{if(typeof notif!=='undefined'&&notif.ouvert&&typeof notifRendre==='function')notifRendre()}catch(_){}
+  if(typeof notifBulles==='function')notifBulles(neuf);
+}
+// Ouvrir le compte d'une notification : sa fiche, la proposition en tête.
+function cvlOuvrir(k){
+  var data=getUserData(),acc=data&&data.accounts&&data.accounts[k];if(!acc)return;
+  try{if(typeof openPhase==='function')openPhase(cvlPh(acc)==='funded'?(typeof estLive==='function'&&estLive(acc)?'live':'funded'):'challenge')}catch(_){}
+  try{openAccountPage(k)}catch(_){}
+}
+(function(){
+  // Après chaque relevé écrit (import CSV, synchro Tradovate) : les comptes se relisent.
+  var oA=window.tvAppliquer;
+  if(typeof oA==='function')window.tvAppliquer=async function(){
+    var r=await oA.apply(this,arguments);
+    clearTimeout(CVL.t);CVL.t=setTimeout(function(){try{cvlVeiller()}catch(_){}},120);
+    return r;
   };
 })();
 /* ══════════════════════════════════════════════════════════════════
@@ -103180,6 +104285,9 @@ function swdSeanceSwing(c,d){
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
       annoncer(lot, nom, neuf);
       redessiner(nom);
+      // La séance du jour continue : son débrief arrivera quand plus aucun trade ne viendra (outils/comptes/debrief.js).
+      var der = neuf.reduce(function (m, t) { return t.date > m ? t.date : m; }, '');
+      if (typeof dbfVeiller === 'function' && der) dbfVeiller(nom, der);
     }
     // On garde le dernier solde du jour, pour le contrôle de complétude.
     if (lot.rp && lot.rp.length) { acc.tvx = Object.assign({}, acc.tvx, { rp: dernierRp(lot.rp) }); try { await saveUserData(d); } catch (e) {} }

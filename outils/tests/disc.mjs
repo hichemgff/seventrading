@@ -188,17 +188,17 @@ const r1=await p.evaluate(()=>DSC.cfg.B.regles.find(r=>/3 trades/.test(r.label))
 ok(r1&&!r1.accounts.length,'règle ajoutée pour tous les comptes');
 const ap1=await p.evaluate(()=>document.querySelector('#dsc-cfg .cpa-lot-h span').innerText);
 ok(parseInt(ap1)===parseInt(ap0)+1,'aperçu : '+ap0+' → '+ap1);
-// Bibliothèque : Mental (2 règles), Horaires (3 sessions), Clip size (lu dans les trades), Routine
+// Bibliothèque : Mental (2 règles), Horaires (3 sessions et les annonces fortes), Clip size et trades par séance (lus dans les trades), Routine
 await p.click('#dsc-cfg .cpa-tabs button:nth-child(1)');await p.waitForTimeout(200);
 const bib=await p.evaluate(()=>({cats:[...document.querySelectorAll('#dsc-cfg .dsc-bc>.cpa-lab')].map(e=>e.childNodes[1].textContent.trim()),
-  mental:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(4) .dsc-b b')].map(b=>b.innerText),
+  mental:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(5) .dsc-b b')].map(b=>b.innerText),
   hor:[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(2) .dsc-b:not(.dsc-hman)')].map(b=>b.querySelector('b').innerText+' '+b.querySelector('.dsc-b-tag').innerText+' '+b.querySelector('span').innerText),
   clip:document.querySelector('#dsc-clip').innerText.replace(/\s+/g,' '),
   rep:[...document.querySelectorAll('#dsc-clip .dsc-cr')].map(b=>b.innerText.replace(/\s+/g,' ')),
   v:document.querySelector('#dsc-clip input').value}));
-ok(bib.cats.join(',')==='Routine,Horaires,Clip size,Mental','catégories : '+bib.cats.join(', '));
+ok(bib.cats.join(',')==='Routine,Horaires,Clip size,Trades par séance,Mental','catégories : '+bib.cats.join(', '));
 ok(bib.mental.join(',')==='Pas de revenge trading,Pas d’overtrading','Mental : '+bib.mental.join(', '));
-ok(bib.hor.length===3&&/^Session Européenne 09:00 → 15:30/.test(bib.hor[0])&&/^Session US 15:30 → 22:00.*100 % de tes trades/.test(bib.hor[1])&&/^Session Asian 00:00 → 09:00/.test(bib.hor[2]),'Horaires : '+bib.hor.map(x=>x.slice(0,60)).join(' | '));
+ok(bib.hor.length===4&&/^Session Européenne 09:00 → 15:30/.test(bib.hor[0])&&/^Session US 15:30 → 22:00.*100 % de tes trades/.test(bib.hor[1])&&/^Session Asian 00:00 → 09:00/.test(bib.hor[2])&&/^Les annonces fortes ±2 min À plat de 2 min avant/.test(bib.hor[3]),'Horaires : '+bib.hor.map(x=>x.slice(0,60)).join(' | '));
 ok(await p.evaluate(()=>[...document.querySelectorAll('#dsc-cfg .dsc-bc:nth-of-type(1) .dsc-b b')].map(b=>b.innerText).join(','))==='Équation du risque remplie,Journal de trading rempli','Routine : équation du risque et journal de trading');
 ok(bib.v==='2'&&/habituel : 2 contrats, 80 %/.test(bib.clip)&&/plus gros que tu as pris : 3 contrats/.test(bib.clip)&&bib.rep.join('|')==='2 contrats 80 %|3 contrats 20 %','Clip size : réglé sur le clip habituel, répartition gardée ('+bib.rep.join(' | ')+')');
 // Tes propres horaires, saisis à la main (pour tous les comptes : une règle)

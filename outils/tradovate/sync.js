@@ -155,6 +155,9 @@
       try { await tvAppliquer(true, C); } catch (e) { try { await saveUserData(d); } catch (_) {} }
       annoncer(lot, nom, neuf);
       redessiner(nom);
+      // La séance du jour continue : son débrief arrivera quand plus aucun trade ne viendra (outils/comptes/debrief.js).
+      var der = neuf.reduce(function (m, t) { return t.date > m ? t.date : m; }, '');
+      if (typeof dbfVeiller === 'function' && der) dbfVeiller(nom, der);
     }
     // On garde le dernier solde du jour, pour le contrôle de complétude.
     if (lot.rp && lot.rp.length) { acc.tvx = Object.assign({}, acc.tvx, { rp: dernierRp(lot.rp) }); try { await saveUserData(d); } catch (e) {} }

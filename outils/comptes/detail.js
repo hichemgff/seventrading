@@ -960,6 +960,8 @@ function cpdSeancesHabiller(){
     [res,dt,nt].forEach(function(x){if(x)haut.appendChild(x)});
     sb.appendChild(haut);
     [champ.po,champ.dd,champ.autre,champ.hor,champ.vid,champ.txt,champ.tvj,champ.cap].forEach(function(x){if(x)sb.appendChild(x)});
+    // le débrief qui s'écrit tout seul (debrief.js), en tête de la séance
+    if(typeof dbfPoser==='function')dbfPoser(sb,i);
     grid.replaceWith(sb);
     if(!hd.querySelector('input,button,select'))hd.remove();
     // un relevé lâché sur la séance va dans son carnet (la zone de capture n'est plus montrée)

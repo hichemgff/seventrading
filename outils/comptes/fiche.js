@@ -163,6 +163,8 @@ function cptFicheRendre(pd,cible){
   h.className='fc-hero cpt-fh '+E.ton+(E.boss?' boss boss-'+E.boss:'')+(E.fait&&E.st==='active'?' fait':'')+' cpt-'+E.st+(sw?' swd-fh':'');
   h.setAttribute('data-casse','non');h.setAttribute('data-carre','');
   h.innerHTML=sw?swdHeroHTML(E):cptFicheHeroHTML(E);
+  // Ce que les séances montrent (veille.js) : l'objectif atteint, le drawdown touché — en tête du pupitre, en un clic.
+  if(!sw&&typeof cvlBandeauHTML==='function'){var cvl=cvlBandeauHTML(nom);if(cvl)h.insertAdjacentHTML('afterbegin',cvl)}
   if(sw)h.dataset.swdSig=h.innerHTML;
   k.className='kpi-grid fc-kpi cpt-fk';
   k.setAttribute('data-carre','');

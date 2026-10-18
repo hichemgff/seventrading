@@ -261,13 +261,16 @@ function cptBossHTML(E){
 // gris, et à droite « Payé ×N » ou le montant à retirer. Ni point qui pulse ni icône : la pastille suffit.
 function cptBandeHTML(E){
   if(E.boss)return cptBossHTML(E);
-  var a=E.a, cls='', b='', d='', fin='', tip='';
+  var a=E.a, cls='', b='', d='', fin='', tip='', P=null;
   if(E.st==='passed'){
     cls='e-ok';b=cptBadge('Validé','pos');
     d=(a.passedAt?'le '+cptDate(a.passedAt,true):'')+(E.enfant?(a.passedAt?' · ':'')+'financé créé':'');
   }else if(E.st==='blown'){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
+  }else if(E.st==='active'&&(P=typeof cvlLire==='function'?cvlLire(E.n):null)&&P.t==='drawdown'){
+    // Les séances montrent le seuil de liquidation touché (veille.js) : à confirmer sur la fiche.
+    cls='e-actif';b=cptBadge('Drawdown touché ?','ora');d='le '+cptDate(P.date)+(P.s!=null&&typeof cvlHM==='function'?' à '+cvlHM(P.s):'');
   }else if(E.cyc&&E.fait){
     cls='e-pret';b=cptBadge('Payout n°'+E.cyc.n+' disponible');
     fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';

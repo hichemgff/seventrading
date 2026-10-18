@@ -1575,7 +1575,9 @@ function mtB_discipline(el,x){
     var keys=m?m.keys:[i.key],nb=keys.filter(function(k){return ch[k]}).length,on=nb===keys.length,mix=nb>0&&!on;
     return '<button type="button" class="mt-it'+(on?' on':mix?' mix':'')+'" role="checkbox" aria-checked="'+(on?'true':mix?'mixed':'false')+'" data-k="'+esc(keys.length>1?JSON.stringify(keys):keys[0])+'" data-mf="dsc-'+esc(keys.join('|'))+'"'
       +' onclick="mtCocher('+(keys.length>1?'JSON.parse(this.dataset.k)':'this.dataset.k')+')">'
-      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)+'</span>'
+      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)
+        // ce que disent tes trades du jour (outils/discipline/verif.js) : la règle se coche seule, en direct
+        +(typeof dsvMtTag==='function'?dsvMtTag(keys):'')+'</span>'
       +(keys.length>1?'<em class="mt-it-x" data-tip="'+esc(mtNoms(m.noms,6)+(mix?' · '+nb+' sur '+keys.length+' cochés':''))+'">×'+keys.length+'</em>':'')+'</button>';
   };
   var grp=function(t,L,lg){var ok=L.filter(function(i){return ch[i.key]}).length;

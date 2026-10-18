@@ -1687,6 +1687,49 @@ jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle`
 jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
+**La Discipline qui se coche toute seule** (`outils/discipline/verif.js` et `verif.css`, préfixe `dsv`, état `DSV` ; une des
+idées de la synchro Tradovate choisies par l'utilisateur, 18 octobre 2026) : les règles qui se mesurent sont lues sur les
+trades du jour (les carnets, relevé CSV ou synchro Tradovate, en heure de Paris : `st2Paris`) et se cochent seules, avec
+leur preuve sous le libellé (`dsvPreuveHTML` : « Vérifiée · 7 trades, 2 contrats au plus », « Pas tenue · 3 contrats à
+15:51 » ; le détail dans la bulle) :
+- **la taille** (la fiche d'un compte `clip:…`, « N contrats au maximum », « pas plus de N contrats ») : la taille d'une
+  **position** (`dsvPositions` : du premier contrat au retour à plat ; une entrée sortie en plusieurs fois et des contrats
+  ajoutés en route ne font qu'une position, un trade ; les sorties d'une seconde passent avant ses entrées) ;
+- **les horaires** (la fiche `hor:…`, « Trader uniquement de … à … », les sessions) : l'heure d'entrée de chaque trade ; une
+  règle générale ne regarde pas un compte qui a sa propre fenêtre (ou sa taille) ce jour-là ;
+- **le nombre de trades** (« N trades au maximum par séance ») : les positions d'un compte ce jour-là ;
+- **la perte max du jour** (« Daily loss limit… », « perte max du jour ») : le pire point réalisé (trades clôturés, frais du
+  barème déduits, `tvNet`) face à `acc.dailyLoss` ; un compte sans perte max ne compte pas pour une règle générale ;
+- **les annonces** (« À plat 2 min avant et après les annonces fortes », `DSV_NEWS_LAB` ; « N min » se lit dans le libellé) :
+  aucune position ouverte autour des annonces américaines fortes de la cloche (`ntfFortes` : l'agenda, sinon `MACRO_CAL` ;
+  l'agenda est demandé s'il manque, la page se relit à son arrivée) ;
+- **la routine** : « Équation du risque remplie » = posée (`rituals[jour].posee`) avant le premier trade ; « Journal de
+  trading rempli » = une note sur 10 (`score`) et des notes (ou un vocal) sur chaque séance du jour — aujourd'hui, ce qui
+  manque attend ce soir (`att` : « À faire ce soir · 2 séances à compléter », ni cochée ni « pas tenue »).
+Le mental et tes règles libres restent à la main. Un compte qui n'a pas tradé ce jour-là (quand d'autres l'ont fait) tient ses
+règles (« pas de trade sur ce compte ») ; une séance saisie sans relevé ne se lit pas (« À cocher toi-même · séance saisie sans
+relevé »). Aujourd'hui, la lecture vaut « pour l'instant » (la bulle le dit). **Les cases** : `days[iso].auto` = ce que la
+lecture a posé (`ok` | `ko`), `days[iso].man` = les cases du trader (`dscCocher`, `dscPoser`, `mtCocher`) : une case
+touchée n'est plus jamais changée par la lecture, qui s'affiche à côté quand elle dit autre chose (« Ta saisie · Minotor lit :
+pas tenue · … ») ; une lecture qui ne tient plus (relevé effacé) retire sa case. **Le bilan** (`dscTenu`, `dscMain`,
+`dscComplet` de `discipline.js`) : une journée seulement pré-remplie par ses trades n'est pas un bilan (« Pas de bilan »,
+« Tes trades ont coché N règles · le reste attend ton bilan ») et ne casse pas la série ; elle le devient dès que le trader
+y met la main, ou quand toutes ses règles ont été lues (un jour parfait, ou non tenu, sans un geste). « Tout est
+respecté » / « Tout cocher » ne cochent pas ce que tes trades disent pas tenu ni le journal qui attend (`dscActionnables` ;
+« Le reste est respecté »). La checklist porte « N vérifiées par tes trades » (`dsvResume`). **Quand** : à chaque dessin de
+la page (`dsvAppliquer`, pour le jour montré), après chaque relevé écrit (`tvAppliquer` enveloppé → `dsvApres` : hier et
+aujourd'hui, la page et le Mode Trading suivent), après « Poser » de l'équation (`eqCocherDiscipline` enveloppé) et à
+l'arrivée (`enterApp` enveloppé). **Rien d'écrit avant `risk.verifDepuis`** (la veille de la première lecture) : un jour plus
+ancien montre « D'après tes trades : tenue / pas tenue » sans rien changer. Rien en mode Swing (les positions n'ont pas de
+carnet), rien un jour sans séance, rien un jour à venir. **Le Mode Trading** : sous chaque règle de « Ta discipline », la
+preuve en direct (`dsvMtTag`, « Vérifiée · … » en vert, « Pas tenue · … » en ambre). **« Configurer »** : la famille
+**« Trades par séance »** (après Clip size ; `dscNbtHTML` : − / +, tes séances rangées par nombre de trades, « Ta séance
+type », une règle par jours et par comptes mise à jour sans doublon, `dscCfgNbtAppliquer`), la carte **« Les annonces
+fortes »** dans Horaires (`dscCfgAnnonces`), et « Se cochent seules » sur Routine, Horaires, Clip size et Trades par séance
+(pas en mode Swing). Au style d'Apple : le libellé de la preuve en gris, son symbole vert (tenue), rouge (pas tenue, et le mot),
+orange (ce soir), gris sinon (`.dsv-p`, exempté dans `apple.mjs` comme les coches de la Discipline). Test : `dscauto.mjs`
+(1440 900, 390 844).
+
 ### Le Mode Trading (`outils/trading/trading.js` et `trading.css`, son assistant `assistant.js` et `assistant.css`)
 
 L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
@@ -3440,6 +3483,46 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   l'était) ; une séance repliée ou une fiche quittée la met en pause (`vdoVeiller`, `vdoPause` ; Twitch : l'affiche revient). Le
   lien « Voir sur YouTube » qui sortait du site est caché pour une vidéo qui se lit ici ; un autre lien le dit (« ne se lit pas
   ici ») et reste « Ouvrir le lien ». Test : `video.mjs` (1440, 390).
+- **Le débrief qui s'écrit tout seul** (`debrief.js` / `debrief.css`, préfixe `dbf`, état `DBF` ; une des idées de la synchro
+  Tradovate choisies par l'utilisateur, 18 octobre 2026) : en tête de la séance dépliée (`dbfPoser`, appelé par
+  `cpdSeancesHabiller`), « Le débrief » d'une séance qui a un relevé (`dbfSeance` : ses trades regroupés en positions —
+  `dsvPositions` de `verif.js`, une position compte pour un trade —, heures de Paris) : cinq chiffres à filets (trades, et les
+  lignes du carnet quand elles diffèrent ; net ; gagnants ; durée moyenne, gagnants et perdants ; taille au plus), **ses règles
+  de la Discipline** ce jour-là (`dbfDiscipline` → `dsvLire` : les règles pour tous et celles du compte, tenues ou pas, en
+  pastilles), **ce qui la distingue de tes habitudes** sur ce compte (`dbfHabitudes` : les médianes des 20 séances d'avant avec
+  un relevé, cinq au moins ; `dbfEcarts` : plus ou moins de trades, une taille plus grosse, un début plus tôt ou plus tard, plus
+  ou moins de gagnants, ta meilleure ou ta pire séance depuis N séances, les perdants tenus N fois plus longtemps que les
+  gagnants — seulement ce qui se remarque ; avant cinq séances, « Encore N séances avec un relevé… »), **le texte prêt**
+  (`dbfTexte`) et « Ajouter à mes notes » (capsule teintée d'or, `dbfAjouter` → `updateDay(i,'notes')` ; puis « Dans tes
+  notes »), et **ce qu'il te reste** (« Ta note sur 10 » mène aux dix notes, « Ton vocal » lance `vxDemarrer('f', i)` ; tout
+  fait : « Séance complète »). Rien n'est écrit sans ton geste : le débrief se recalcule à chaque dessin. **La fin de séance**
+  (la synchro Tradovate, `sync.js` → `dbfVeiller` à chaque lot rangé : 20 minutes sans nouveau trade sur ce compte, `DBF_FIN` ;
+  pas pour un relevé de plus de deux jours) : une notification « Ta séance est prête » dans la cloche (`t:'debrief'`,
+  `ntfContenu` et `notifAller('debrief', compte, jour)` de `barre.js`, une seule par séance, `DBF.vus`), dont un clic ouvre la
+  fiche, la séance dépliée et son débrief (`dbfOuvrir`). Jamais les classes `.pos` / `.neg` (globales en `!important`) :
+  `hausse` / `baisse` / `egal`, `e-ora`. Test : `debrief.mjs` (1440 900, 390 844).
+- **Le compte qui se met à jour tout seul** (`veille.js` / `veille.css`, préfixe `cvl`, état `CVL` ; une des idées de la synchro
+  Tradovate choisies par l'utilisateur, 18 octobre 2026) : Minotor lit les séances (et le relevé, à la seconde) et voit, avec le
+  jour et l'heure :
+  - **l'objectif d'un challenge atteint** (`cvlObjectif` : le premier jour où `challengeCycle` dit toutes les conditions tenues
+    — l'objectif, la constance, les jours de la firme — et l'heure du trade qui a franchi l'objectif ce jour-là) ;
+  - **le drawdown touché** (`cvlDrawdown`, EOD ou statique, la base de `ddBase`) : séance après séance, le solde au plus bas
+    (trades clôturés, frais déduits, dans l'ordre des sorties ; sans relevé, le résultat de la séance) face au seuil de
+    liquidation de ce jour-là (comme `ddEtat`) — même si la clôture est remontée au-dessus ; un retrait sort du solde avant la
+    séance et ne compte jamais comme une perte. Seulement ce qui est sûr : le latent n'est pas connu, un drawdown « trailing »
+    se lit à la main, un compte sans drawdown aussi.
+  `cvlLire(k)` rend la proposition (le drawdown d'abord), gardée avec le compte tant que ses séances, son relevé et son état ne
+  changent pas (`CVL_MEMO`, une WeakMap : Mes comptes la lit pour chaque carte). **À l'écran** : une plaque en tête du pupitre de
+  la fiche (`cvlBandeauHTML`, posée par `cptFicheRendre` ; pas en mode Swing) — « Objectif atteint le vendredi 16 octobre à
+  15:53 » et « Valider le challenge » (capsule teintée d'or → `markChallengePassed(k, date)` : la validation garde **le jour
+  où l'objectif a été atteint**, `passedAt`, par `validerChallenge(o.date)`) ou « Plus tard » ; « Drawdown touché le jeudi 15
+  octobre à 15:51 ? » (au plus bas, le seuil, son type) et « Marquer cramé » (capsule teintée de rouge →
+  `markAccountBlown(k, {date, raison})` : la fenêtre a déjà la raison écrite, `blownAt` = ce jour-là) ou « Pas cramé » ;
+  `cvlNon` écarte la proposition pour ce jour-là (`acc.veille.non`, elle ne revient plus). **La carte** de Mes comptes le dit
+  dans son bandeau (« Drawdown touché ? le 15 oct. à 15:51 », la pastille au texte orange : un avertissement ; toujours 320 ×
+  599). **Quand des trades arrivent** (`tvAppliquer` enveloppé → `cvlVeiller`) : une notification par proposition nouvelle
+  (`t:'compte'`, « Objectif atteint » / « Drawdown touché ? », une seule par compte et par jour : `notifs.nv`), qui ouvre la
+  fiche (`notifAller('compte', k)` → `cvlOuvrir`). Test : `veille.mjs` (1440 900, 390 844).
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
   plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou
   boss, action utile et ⋯ — sans « Ouvrir la fiche » — ; **la médaille de la carte en grand** (`cptMedailleHTML(E, E.n,
@@ -3960,6 +4043,8 @@ node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fic
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules (la plus récente en haut), fiche « Reste à faire », pas de séance le week-end
+node debrief.mjs 1440 900 # le débrief qui s'écrit tout seul : en tête de la séance dépliée, ses chiffres (positions, net, gagnants, durées, taille), ses règles de la Discipline, ce qui change de tes habitudes (plus de trades, taille, début plus tôt, perdants tenus plus longtemps), le texte prêt, « Ajouter à mes notes », « Ta note sur 10 », « Ton vocal » ; la fin de séance en notification « Ta séance est prête » (une seule), qui ouvre la fiche et la séance ; pas de débrief sans relevé ; avant cinq séances ; ni title ni natif, rien ne déborde (et 390 844 : cibles de 40 px)
+node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif atteint (le jour, l'heure du trade qui l'a franchi) et le drawdown touché en cours de séance (sous le seuil EOD alors que la clôture est remontée), rien pour un trailing ni sans drawdown ; une notification par proposition, qui ouvre la fiche ; la plaque en tête de la fiche, « Valider le challenge » au jour atteint (passedAt), « Marquer cramé » avec le jour et la raison écrite, « Pas cramé » qui la fait taire ; un relevé qui arrive relit les comptes ; la carte (« Drawdown touché ? », 320 × 599) (et 390 844)
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
@@ -3995,6 +4080,7 @@ node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne 
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats, dans la feuille du journal : lu sur le compte (payé ×N, un clic ouvre sa fiche), à la main (le menu de l'issue : souris, clavier, Échap qui ne ferme que lui, un second clic le referme), relier à un compte suivi (et 390 844)
 node bilan.mjs            # bilan pour le comptable au style d'Apple : la fenêtre (focus, Échap), les pages A4 (rien ne déborde, « page N sur M », aucun titre seul en bas d'une page, un tableau coupé reprend ses en-têtes), « Page N sur M » ‹ ›, la période (souris, clavier, Choisir), le nom et le taux qui suivent, une section retirée, le PDF (autant de feuilles A4 que de pages, rien d'autre d'imprimé), le CSV (et 1024 768, 390 844, 360 740)
+node dscauto.mjs 1440 900 # la Discipline qui se coche toute seule : chaque règle mesurable lue sur les trades du jour (taille d'une position, horaires de la fiche et des règles, nombre de trades, perte max du jour, à plat pendant les annonces, équation posée avant le premier trade, journal), la preuve et sa bulle, le mental à la main, une journée pré-remplie qui n'est pas un bilan, « Le reste est respecté », « Ta saisie », un relevé qui arrive (tvAppliquer) et relit la journée, le Mode Trading, un jour d'avant la première lecture en lecture seule, rien en mode Swing, « Configurer » (Trades par séance, les annonces fortes, « Se cochent seules »), une journée entièrement lue qui devient un bilan (et 390 844)
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluriel, sigles, faux amis), le HTML intact, ce qui n'est jamais souligné, une fois par texte, un texte ajouté / modifié / retiré, la bulle (définition, catégorie, dans l'écran, ne prend pas la souris, curseur), le clic sur le mot (sa fiche ; pas dans ce qui se clique, pas en sélectionnant, pas sur le texte neuf qu'un bouton redessine sous la souris), le défilement et le bouton qui la rangent, Mon profil → Préférences, le dictionnaire, l'ancien thème, la lecture en tranches, rien au doigt
