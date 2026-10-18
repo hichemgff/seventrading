@@ -45656,7 +45656,7 @@ function sfTradesMoi(iso){
   return out;
 }
 function sfJoursMoi(){
-  const d=getUserData()||{}, j=socJours(d), set={};
+  const d=getUserData()||{}, j=socJours(d,{sansSwing:true}), set={};
   Object.keys(j).forEach(function(iso){if(j[iso].pnl)set[iso]=1});
   Object.values(d.accounts||{}).forEach(function(acc){
     ['challenge','funded'].forEach(function(ph){
@@ -53951,6 +53951,9 @@ function macroDe(iso){
 
 function statsCalc(per){
   const filtre=!!(per&&per.de);
+  // Les séances swing (les positions clôturées d'un compte, posées par outils/swing/sw-comptes.js) ne sont pas des séances
+  // de scalping : en mode Scalping, les statistiques, l'Empire et le monde n'en tiennent pas compte (le solde, si).
+  const sansSwing=!(typeof jdMode==='function'&&jdMode()==='swing');
   const d=ensureRiskShape(ensureAccountingShape(getUserData()||{}));
   const accs=d.accounts||{};
   const vide=function(){return {n:0,gains:0,pertes:0,net:0,pos:0,neg:0,nul:0,notes:0,noteN:0}};
@@ -54043,6 +54046,7 @@ function statsCalc(per){
     ['challenge','funded'].forEach(function(ph){
       const pd=a[ph]; if(!pd||!Array.isArray(pd.days))return;
       pd.days.forEach(function(j){
+        if(sansSwing&&j&&j.sw&&typeof j.sw==='object')return;
         const iso=String(j.date||'').slice(0,10);
         const pl=parseFloat(j.pl)||0, sc=Number(j.score)||0;
         const tenue=!!iso||pl!==0||(j.status||'')!=='';
@@ -62445,6 +62449,7 @@ function kalJours(de,a,arg){
       // Les frais de chaque trade : ceux du barème de sa prop firm (le comparateur), comme dans le carnet.
       var tx=tr.length&&typeof tvTauxFn==='function'?tvTauxFn(pd,ac):(pd.tv&&pd.tv.frais);
       pd.days.forEach(function(j,i){
+        if(j&&j.sw&&typeof j.sw==='object')return;   // une séance swing : le calendrier du swing la montre en positions
         var iso=String(j.date||'').slice(0,10);if(!dans(iso))return;
         var pl=parseFloat(j.pl)||0, t=tr.filter(function(x){return x.date===iso});
         var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,tx):(Number(x.net)||0);return v>0}).length;
@@ -63187,6 +63192,7 @@ function a2Donnees(data){
     var pd=c.a[c.ph]||{}, tr={};
     ((pd.tv&&pd.tv.trades)||[]).forEach(function(t){tr[t.date]=(tr[t.date]||0)+1});
     (pd.days||[]).forEach(function(d){
+      if(d&&d.sw&&typeof d.sw==='object')return;   // une séance swing (des positions clôturées) : pas une séance de scalping
       var iso=String(d.date||'').slice(0,10);
       if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso>auj)return;
       var v=parseFloat(d.pl)||0;
@@ -66393,6 +66399,7 @@ function st2Dll(D){
   Object.keys(A).forEach(function(k){
     var a=A[k];if(!a)return;var dll=Math.abs(Number(a.dailyLoss)||0);if(!(dll>0))return;nC++;
     ['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(x){
+      if(x&&x.sw&&typeof x.sw==='object')return;   // une séance swing (des positions clôturées) n'est pas une séance de scalping
       var iso=String(x&&x.date||'').slice(0,10);if(!iso||iso>auj||(B.de&&(iso<B.de||iso>B.a)))return;
       var pl=parseFloat(x.pl)||0, l=parCD[k+'|'+iso], bas=Math.min(0,pl), intra=false;
       if(l&&l.length){var c=0;l.slice().sort(function(p,q){return p.s0-q.s0}).forEach(function(t){c+=t.net;if(c<bas-0.005){bas=c;intra=true}})}
@@ -68025,7 +68032,7 @@ function st2SemCalc(data,dec,Tall){
   for(var i=0;i<7;i++){var d=new Date(L);d.setDate(L.getDate()+i);var j={iso:rapIso(d),w:i,v:0,s:0,n:0,t:0,g:0,cpt:{}};jours.push(j);par[j.iso]=j}
   var de=jours[0].iso, a=jours[6].iso, A=data.accounts||{};
   Object.keys(A).forEach(function(k){var acc=A[k];if(!acc)return;['challenge','funded'].forEach(function(ph){
-    ((acc[ph]&&acc[ph].days)||[]).forEach(function(x){var j=par[String(x.date||'').slice(0,10)];if(!j)return;j.v+=parseFloat(x.pl)||0;j.s++;j.cpt[k]=1});
+    ((acc[ph]&&acc[ph].days)||[]).forEach(function(x){if(x&&x.sw&&typeof x.sw==='object')return;var j=par[String(x.date||'').slice(0,10)];if(!j)return;j.v+=parseFloat(x.pl)||0;j.s++;j.cpt[k]=1});
   })});
   var T=(Tall||[]).filter(function(t){return t.date>=de&&t.date<=a});
   T.forEach(function(t){var j=par[t.date];if(j){j.t++;if(t.net>0)j.g++}});
@@ -76565,6 +76572,7 @@ function eqJournees(cles){
   (cles||Object.keys(A)).forEach(function(n){var a=A[n];if(!a)return;['challenge','funded'].forEach(function(ph){
     ((a[ph]&&a[ph].days)||[]).forEach(function(d){
       if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||'')))return;
+      if(d.sw&&typeof d.sw==='object')return;   // une séance swing (des positions clôturées) : pas une journée de scalping
       var v=parseFloat(d.pl); if(!isFinite(v)||v===0)return;
       J[d.date]=(J[d.date]||0)+v;
     });
@@ -76854,7 +76862,7 @@ function eqAutoJour(C){
   var J=eqJournees(),A=(getUserData()||{}).accounts||{},cram=[],comp={};
   Object.keys(A).forEach(function(n){var a=A[n];if(a&&a.blownAt&&/^\d{4}-\d{2}-\d{2}/.test(String(a.blownAt)))cram.push(String(a.blownAt).slice(0,10))});
   // Les séances compliquées : une perte d'au moins 60 % de la perte max du jour (sinon deux fois le P&L moyen), ou un bilan « non respecté ».
-  var tous=[];Object.keys(A).forEach(function(n){var a=A[n];if(!a)return;['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(d){var v=parseFloat(d&&d.pl);if(d&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||''))&&isFinite(v)&&v!==0)tous.push({a:a,d:d.date,v:v})})})});
+  var tous=[];Object.keys(A).forEach(function(n){var a=A[n];if(!a)return;['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(d){var v=parseFloat(d&&d.pl);if(d&&!(d.sw&&typeof d.sw==='object')&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||''))&&isFinite(v)&&v!==0)tous.push({a:a,d:d.date,v:v})})})});
   var moyAbs=tous.length?Math.abs(tous.reduce(function(s,x){return s+x.v},0)/tous.length):0;
   tous.forEach(function(x){var dll=Number(x.a.dailyLoss)>0?Number(x.a.dailyLoss):0;if(dll?x.v<=-dll*C.S.compDll/100:(moyAbs>0&&x.v<=-C.S.compMoy*moyAbs))comp[x.d]=1});
   try{var RD=riskData().days||{};Object.keys(RD).forEach(function(iso){if(RD[iso]&&RD[iso].verdict==='ko'&&J[iso]!=null)comp[iso]=1})}catch(_){}
@@ -87640,7 +87648,7 @@ function cmBarresHTML(W,h){
   }).join('')+'</div>';
 }
 function sfRailHTML(){
-  const j=socJours(getUserData()||{}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
+  const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
   const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
@@ -89377,8 +89385,10 @@ function cmCertifies(d){
   return ok;
 }
 /* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre) et P&L par date, sur 400 jours. */
-function socJours(d){
-  d=d||{};
+/* o.sansSwing : sans les séances swing (les positions clôturées d'un compte) — « Ta semaine » et le compositeur du scalping ;
+   le profil public, lui, garde toutes les journées. */
+function socJours(d,o){
+  d=d||{};var sansSw=!!(o&&o.sansSwing);
   var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
   var add=function(iso,k,v){
     iso=String(iso||'').slice(0,10); v=Number(v)||0;
@@ -89387,7 +89397,7 @@ function socJours(d){
   };
   ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){if(r&&C[r.id]&&Number(r.amount)>0){add(r.date,'pay',r.amount);add(r.date,'pn',1)}});
   Object.values(d.accounts||{}).forEach(function(a){
-    ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)})});
+    ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){if(sansSw&&x&&x.sw&&typeof x.sw==='object')return;add(x.date,'pnl',x.pl)})});
   });
   return j;
 }

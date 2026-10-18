@@ -1272,6 +1272,7 @@ function eqJournees(cles){
   (cles||Object.keys(A)).forEach(function(n){var a=A[n];if(!a)return;['challenge','funded'].forEach(function(ph){
     ((a[ph]&&a[ph].days)||[]).forEach(function(d){
       if(!d||!/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||'')))return;
+      if(d.sw&&typeof d.sw==='object')return;   // une séance swing (des positions clôturées) : pas une journée de scalping
       var v=parseFloat(d.pl); if(!isFinite(v)||v===0)return;
       J[d.date]=(J[d.date]||0)+v;
     });
@@ -1561,7 +1562,7 @@ function eqAutoJour(C){
   var J=eqJournees(),A=(getUserData()||{}).accounts||{},cram=[],comp={};
   Object.keys(A).forEach(function(n){var a=A[n];if(a&&a.blownAt&&/^\d{4}-\d{2}-\d{2}/.test(String(a.blownAt)))cram.push(String(a.blownAt).slice(0,10))});
   // Les séances compliquées : une perte d'au moins 60 % de la perte max du jour (sinon deux fois le P&L moyen), ou un bilan « non respecté ».
-  var tous=[];Object.keys(A).forEach(function(n){var a=A[n];if(!a)return;['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(d){var v=parseFloat(d&&d.pl);if(d&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||''))&&isFinite(v)&&v!==0)tous.push({a:a,d:d.date,v:v})})})});
+  var tous=[];Object.keys(A).forEach(function(n){var a=A[n];if(!a)return;['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(d){var v=parseFloat(d&&d.pl);if(d&&!(d.sw&&typeof d.sw==='object')&&/^\d{4}-\d{2}-\d{2}$/.test(String(d.date||''))&&isFinite(v)&&v!==0)tous.push({a:a,d:d.date,v:v})})})});
   var moyAbs=tous.length?Math.abs(tous.reduce(function(s,x){return s+x.v},0)/tous.length):0;
   tous.forEach(function(x){var dll=Number(x.a.dailyLoss)>0?Number(x.a.dailyLoss):0;if(dll?x.v<=-dll*C.S.compDll/100:(moyAbs>0&&x.v<=-C.S.compMoy*moyAbs))comp[x.d]=1});
   try{var RD=riskData().days||{};Object.keys(RD).forEach(function(iso){if(RD[iso]&&RD[iso].verdict==='ko'&&J[iso]!=null)comp[iso]=1})}catch(_){}

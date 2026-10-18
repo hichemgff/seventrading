@@ -726,7 +726,7 @@ function cmBarresHTML(W,h){
   }).join('')+'</div>';
 }
 function sfRailHTML(){
-  const j=socJours(getUserData()||{}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
+  const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
   const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'

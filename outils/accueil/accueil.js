@@ -114,6 +114,7 @@ function a2Donnees(data){
     var pd=c.a[c.ph]||{}, tr={};
     ((pd.tv&&pd.tv.trades)||[]).forEach(function(t){tr[t.date]=(tr[t.date]||0)+1});
     (pd.days||[]).forEach(function(d){
+      if(d&&d.sw&&typeof d.sw==='object')return;   // une séance swing (des positions clôturées) : pas une séance de scalping
       var iso=String(d.date||'').slice(0,10);
       if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||iso>auj)return;
       var v=parseFloat(d.pl)||0;
