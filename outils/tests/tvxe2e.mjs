@@ -199,7 +199,7 @@ ok(!!(await attendre(() => m.evaluate(() => !!TVX.vus['demo|88']), 4000)), 'Mino
 await m.evaluate(() => openSettings()); await pause(600);
 await m.evaluate(() => { const e = document.getElementById('tvx-pref'); if (e) e.scrollIntoView({ block: 'center' }); }); await pause(300);
 const pan = await m.evaluate(() => { const e = document.getElementById('tvx-pref'); return e ? e.textContent : ''; });
-ok(/Extension présente|synchro active/.test(pan) && /APEX-123456-07/.test(pan), 'le panneau « Synchro Tradovate » propose le compte à relier');
+ok(/Extension active|Extension présente|synchro active/.test(pan) && /APEX-123456-07/.test(pan), 'le panneau « Synchro Tradovate » propose le compte à relier');
 await m.screenshot({ path: S + 'shots/tvxe2e_relier_' + W + '.png' });
 const sel = m.locator('#tvx-pref select.jd-sel').first();
 let parListe = false;

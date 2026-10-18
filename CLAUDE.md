@@ -3428,8 +3428,8 @@ qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est san
 ### L'extension (`extension/tradovate-minotor/`, hors Vercel)
 
 **Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git. Manifest V3, pour Chrome, Edge, Brave et
-Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.3.0**
-(17 octobre 2026) : **la reprise de tout l'historique d'un compte à sa liaison** (demande de l'utilisateur : « quand je lie un
+Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.3.1**
+(18 octobre 2026 ; la 0.3.0 du 17) : **la reprise de tout l'historique d'un compte à sa liaison** — par **« Download CSV »** du relevé Performance (la vue « Go » arrive en HTML et n'est pas lue), le compte du relevé reconnu par son nom, son identifiant ou son surnom (`memeCompte`) (demande de l'utilisateur : « quand je lie un
 compte qui a déjà une semaine, deux semaines d'historique, récupère tous les trades et intègre-les sur la carte »). Le flux en
 direct ne porte que la journée en cours (Tradovate archive le reste en fin de séance) ; tout l'historique vit derrière le relevé
 **« Performance »** que l'appli va chercher par HTTP. **Capture passive** (choix de l'utilisateur parmi trois — capture passive,

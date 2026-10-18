@@ -9,7 +9,7 @@
  * Messages extension → page : {source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'} */
 (function () {
   'use strict';
-  var VER = '0.3.0';
+  var VER = '0.3.1';
 
   function versPage(type, extra) {
     try { window.postMessage(Object.assign({ source: 'minotor-tvx-ext', type: type, ver: VER }, extra || {}), window.location.origin); } catch (e) {}

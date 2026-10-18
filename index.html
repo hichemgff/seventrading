@@ -99953,7 +99953,8 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
     var noms = Object.keys(d.accounts);
     for (var i = 0; i < noms.length; i++) {
       var x = d.accounts[noms[i]].tvx;
-      if (x && x.env === env && String(x.nom) === String(nom)) return noms[i];
+      var n = String(nom == null ? '' : nom).trim();
+      if (x && x.env === env && n && (String(x.nom) === n || String(x.id) === n)) return noms[i];
     }
     return null;
   }
@@ -100140,7 +100141,7 @@ function swModeSwing(){return typeof jdMode==='function'&&jdMode()==='swing'}
             + '<button type="button" class="settings-btn tvx-x" onclick="tvxDelier(\'' + esc(n).replace(/'/g, "\\'") + '\')">Délier</button></div>';
         });
         h += '</div>';
-        h += '<div class="tvx-aide tvx-aide-hist">Pour récupérer <b>tout l’historique</b> d’un compte relié (les jours et semaines déjà passés), ouvre une fois ton relevé <b>Performance</b> dans Tradovate : Minotor le range tout seul sur la carte. Le direct, lui, ne porte que la journée en cours.</div>';
+        h += '<div class="tvx-aide tvx-aide-hist">Pour récupérer <b>tout l’historique</b> d’un compte relié (les jours et semaines déjà passés), dans Tradovate : <b>Rapports → Performance</b>, choisis ce compte et la période depuis son ouverture, puis <b>télécharge le CSV</b> — Minotor le range tout seul sur la carte, sans doublon. Le direct, lui, ne porte que la journée en cours.</div>';
       }
       if (vus.length) {
         h += '<div class="tvx-vus"><div class="tvx-vus-t">Comptes Tradovate vus, à relier :</div>';

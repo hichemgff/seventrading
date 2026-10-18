@@ -72,7 +72,9 @@ direct ne porte que la journée en cours, mais il suffit d'**ouvrir une fois ton
 relevé « Performance » dans Tradovate** — l'extension en lit la réponse et Minotor
 range tous tes trades passés sur la carte, par le même chemin que l'import CSV
 (mêmes identifiants de paire d'exécutions → jamais de doublon avec le direct ni
-avec un CSV déposé). Le relevé CSV déposé à la main reste là en secours.
+avec un CSV déposé). Concrètement : **Rapports → Performance**, le compte, la période depuis son
+ouverture, puis **« Download CSV »** (la vue à l'écran, en HTML, n'est pas lue).
+Le relevé CSV déposé à la main reste là en secours.
 
 ## La mettre à jour
 

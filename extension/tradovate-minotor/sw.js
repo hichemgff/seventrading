@@ -117,10 +117,15 @@ function accuser(cle, ids) {
 
 // ── L'historique capté (le relevé « Performance ») ──
 // Un compte Tradovate (par son nom) est-il relié à un compte Minotor ?
+// Le relevé nomme le compte par son nom ; par prudence, l'identifiant ou le surnom valent aussi.
+function memeCompte(c, nom) {
+  var n = String(nom == null ? '' : nom).trim();
+  return !!n && (String(c.nom) === n || String(c.id) === n || (!!c.nickname && String(c.nickname) === n));
+}
 function compteLie(env, nom) {
   for (var i = 0; i < S.envoyer.length; i++) {
     var c = S.comptes[S.envoyer[i]];
-    if (c && c.env === env && c.nom === nom) return true;
+    if (c && c.env === env && memeCompte(c, nom)) return true;
   }
   return false;
 }
