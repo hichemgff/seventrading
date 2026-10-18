@@ -338,6 +338,12 @@ await shot('explorer_tel');await controle('Explorer, par numéro');
 await p.evaluate(()=>[...document.querySelectorAll('#ex-res .cm-btn')].find(b=>/Retirer/.test(b.innerText)).click());await p.waitForTimeout(500);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('.jda-ov button,.jda button')].find(b=>/^Retirer$/.test(b.textContent.trim())&&b.offsetParent);b&&b.click()});await p.waitForTimeout(800);
 ok(await p.evaluate(()=>!Object.keys(__db).some(k=>k.startsWith('annuaire/')&&__db[k].uid==='moi')&&!getUserData().social.telH),'« Retirer » (confirmé dans la fenêtre maison) : l’empreinte part');
+// La règle « annuaire » ne laisse personne prendre l'empreinte d'un autre : le numéro de LeaScalp (u4) reste à elle.
+await p.evaluate(()=>{window.__sd=fbFns.setDoc;fbFns.setDoc=async(d,v,o)=>{const k=String(d.path);if(k.startsWith('annuaire/')&&__db[k]&&__db[k].uid!=='moi'){const e=new Error('denied');e.code='permission-denied';throw e}return window.__sd(d,v,o)}});
+await p.fill('#ex-tel-moi','06 11 22 33 44');await p.evaluate(()=>[...document.querySelectorAll('#ex-res .cm-btn')].find(b=>/Lier mon numéro/.test(b.innerText)).click());await p.waitForTimeout(800);
+const prise=await p.evaluate(async()=>{const h=await exTelHash(exTelNorme('06 11 22 33 44'));return {u:__db['annuaire/'+h]&&__db['annuaire/'+h].uid,telH:getUserData().social.telH,txt:document.getElementById('ex-res').innerText}});
+ok(prise.u==='u4'&&!prise.telH&&/déjà lié à un autre compte/.test(prise.txt)&&!/doit être publiée/.test(prise.txt),'un numéro déjà lié à un autre compte : refusé, le message le dit (pas « la règle doit être publiée »)');
+await p.evaluate(()=>{fbFns.setDoc=window.__sd});
 // L'annuaire fermé par les règles : le message le dit.
 await p.evaluate(()=>{window.__gd=fbFns.getDoc;fbFns.getDoc=async d=>{if(String(d.path).startsWith('annuaire/')){const e=new Error('denied');e.code='permission-denied';throw e}return window.__gd(d)}});
 await p.fill('#ex-tel','06 11 22 33 44');await p.press('#ex-tel','Enter');await p.waitForTimeout(500);

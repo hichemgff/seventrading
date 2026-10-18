@@ -404,13 +404,18 @@ match /prive/{uid} {
 ### Règle Firestore de l'annuaire (« Trouver vos traders » par numéro, à publier)
 
 Sans elle, la recherche par numéro et « Lier mon numéro » le disent (« la règle Firestore « annuaire » doit être publiée ») ;
-le reste d'Explorer marche.
+le reste d'Explorer marche. Personne ne prend l'empreinte d'un autre (`update` seulement sur la sienne, 18 octobre 2026) : lier
+un numéro déjà lié à un autre compte est refusé, et « Lier mon numéro » le dit (« Ce numéro est déjà lié à un autre compte
+Minotor », `exTelLier` relit l'empreinte après le refus).
 
 ```
 match /annuaire/{h} {
   allow get: if connecte();
   allow list: if false;
-  allow create, update: if connecte() && request.resource.data.uid == request.auth.uid
+  allow create: if connecte() && request.resource.data.uid == request.auth.uid
+    && request.resource.data.keys().hasOnly(['uid','maj']);
+  allow update: if connecte() && resource.data.uid == request.auth.uid
+    && request.resource.data.uid == request.auth.uid
     && request.resource.data.keys().hasOnly(['uid','maj']);
   allow delete: if connecte() && resource.data.uid == request.auth.uid;
 }

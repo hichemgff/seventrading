@@ -258,7 +258,13 @@ async function exTelLier(){
   try{
     if(d.social.telH&&d.social.telH!==h)await F.deleteDoc(F.doc(window.fbDb,'annuaire',d.social.telH)).catch(function(){});
     await F.setDoc(F.doc(window.fbDb,'annuaire',h),{uid:currentUser.uid,maj:Date.now()});
-  }catch(err){EX.telMoiErr=err.code==='permission-denied'?'La recherche par numéro n’est pas encore ouverte : la règle Firestore « annuaire » doit être publiée.':(err.message||'Erreur');exResMaj();return}
+  }catch(err){
+    // Refusé : un numéro déjà lié à un autre compte (la règle ne laisse personne prendre l'empreinte d'un autre), sinon la règle manque.
+    var pris=false;
+    if(err.code==='permission-denied')try{var x=await F.getDoc(F.doc(window.fbDb,'annuaire',h));pris=!!(x.exists()&&x.data()&&x.data().uid&&x.data().uid!==currentUser.uid)}catch(_){}
+    EX.telMoiErr=pris?'Ce numéro est déjà lié à un autre compte Minotor : retire-le de cet autre compte d’abord.'
+      :err.code==='permission-denied'?'La recherche par numéro n’est pas encore ouverte : la règle Firestore « annuaire » doit être publiée.':(err.message||'Erreur');
+    exResMaj();return}
   d.social.telH=h; d.social.telFin=e.slice(-2);
   await saveUserData(d);
   EX.telMoiErr=''; sfToast('Ton numéro est lié'); exResMaj();
