@@ -1,0 +1,77 @@
+/* ══════════════════════════════════════════════════════════════════
+   LES DEUX MODES — la bascule Scalping · Swing dans la barre du haut, avant
+   la recherche (#jdm ; choix de l'utilisateur : « sur la barre du haut, pour ne
+   pas dérégler le design du dashboard »), la transition « le temps change
+   d'échelle » (#jdm-zoom), l'hôte du cockpit swing (#sw) et ce qui se cache en
+   mode Swing (outils/swing/mode.js). Le mode Scalping n'a que la bascule, dans
+   la barre : sans html.jd-swing, l'accueil est exactement celui d'avant. Le
+   sélecteur segmenté d'Apple : la piste grise rgba(118,118,128,.24), le pouce
+   #5C5C61 qui glisse ; au téléphone, un bouton rond de verre comme la recherche
+   et la cloche. Seuls transform et opacity bougent ; rien en mouvement réduit.
+   ══════════════════════════════════════════════════════════════════ */
+.jdm,#sw{display:none}
+html.v2 .jdm{display:flex;align-items:center;flex:0 0 auto;min-width:0}
+html.v2.jd-swing #sw{display:block}
+html.v2.jd-swing #view-home>.container>.home-hero,html.v2.jd-swing #view-home #acc2{display:none!important}
+
+html.v2 .jdm-seg{position:relative;isolation:isolate;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:206px;height:36px;padding:2px;
+  border-radius:999px;background:rgba(118,118,128,.24)}
+html.v2 .jdm-pouce{position:absolute;z-index:0;top:2px;bottom:2px;left:2px;width:calc((100% - 4px) / 2);border-radius:999px;background:#5C5C61;
+  transform:translateX(calc(var(--i,0) * 100%));transition:transform .5s cubic-bezier(.32,.72,0,1)}
+html.v2 .jdm-b{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:0 10px;border:0;border-radius:999px;
+  background:transparent!important;cursor:pointer;font:inherit;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif);
+  font-size:13.5px;font-weight:600;color:rgba(235,235,245,.62);transition:color .3s,transform .25s cubic-bezier(.34,1.36,.64,1)}
+html.v2 .jdm-b:hover{color:#fff}
+html.v2 .jdm-b.on{color:#fff}
+html.v2 .jdm-b:active{transform:scale(.97)}
+html.v2 :is(.jdm-b,.jdm-rond):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+html.v2 .jdm-i{display:inline-grid;place-items:center;width:16px;height:16px}
+html.v2 .jdm-i svg{width:15px;height:15px}
+html.v2 .jdm-l{white-space:nowrap}
+/* Au téléphone : un bouton rond de verre (comme la recherche et la cloche), au symbole du mode en cours. */
+html.v2 .jdm-rond{display:none;position:relative;flex:0 0 auto;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:999px;cursor:pointer;
+  color:#fff;transition:background .15s,transform .2s}
+/* Le verre des boutons ronds de la barre (apple.css : .hud-act, .hud-notif), arête de lumière comprise. */
+html.v2 .hud-bar #jdm .jdm-rond{border-radius:999px!important;background:rgba(255,255,255,.075)!important;border:1px solid transparent!important;
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 -1px 0 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+html.v2 .hud-bar #jdm .jdm-rond:hover{background:rgba(255,255,255,.115)!important}
+html.v2 .jdm-rond:active{transform:scale(.94)}
+html.v2 .jdm-rond .jdm-i svg{width:16px;height:16px}
+@media (max-width:860px){html.v2 .jdm-seg{width:192px;height:34px}html.v2 .jdm-b{font-size:13px}}
+@media (max-width:560px){html.v2 .jdm-seg{display:none}html.v2 .jdm-rond{display:inline-flex}}
+/* Les plus petits téléphones : la flèche du menu du compte laisse sa place (la photo l'ouvre toujours). */
+@media (max-width:380px){html.v2 .hud-bar .hud-moi-ch{display:none!important}}
+
+/* « Le temps change d'échelle » : une règle du temps glisse sous une fenêtre de verre. */
+.jdm-z{position:fixed;left:0;right:0;top:var(--haut,0px);bottom:0;z-index:1950;display:none;place-items:center;pointer-events:none;
+  --pas:104px;font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,sans-serif)}
+.jdm-z.on{display:grid}
+.jdm-z::before{content:'';position:absolute;inset:0;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(26px) saturate(1.15);backdrop-filter:blur(26px) saturate(1.15);opacity:0;transition:opacity .3s}
+.jdm-z.va::before{opacity:1}
+.jdm-z.sort::before{opacity:0;transition:opacity .42s}
+.jdm-z-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;transform:scale(.97);transition:opacity .28s,transform .5s cubic-bezier(.32,.72,0,1)}
+.jdm-z.va .jdm-z-c{opacity:1;transform:none}
+.jdm-z.sort .jdm-z-c{opacity:0;transform:scale(1.02);transition:opacity .36s,transform .42s}
+.jdm-z-m,.jdm-z-s{position:relative;display:grid;place-items:center}
+.jdm-z-m>*,.jdm-z-s>*{grid-area:1/1;transition:opacity .36s .26s,transform .5s cubic-bezier(.32,.72,0,1) .22s}
+.jdm-z-m b{font-size:clamp(40px,6vw,64px);line-height:1.05;font-weight:800;letter-spacing:-.035em;color:#fff}
+.jdm-z-s span{font-size:15px;font-weight:600;color:rgba(235,235,245,.6)}
+.jdm-z .vers{opacity:0;transform:translateY(12px)}
+.jdm-z.va .de{opacity:0;transform:translateY(-12px)}
+.jdm-z.va .vers{opacity:1;transform:none}
+.jdm-z-r{position:relative;width:min(780px,92vw);height:84px;margin-top:22px;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(90deg,transparent,#000 24%,#000 76%,transparent)}
+.jdm-z-p{position:absolute;left:50%;top:22px;height:60px;transform:translateX(calc(var(--de,3) * var(--pas) * -1));transition:transform .66s cubic-bezier(.32,.72,0,1) .14s}
+.jdm-z.va .jdm-z-p{transform:translateX(calc(var(--vers,8) * var(--pas) * -1))}
+.jdm-z-t{position:absolute;left:calc(var(--k) * var(--pas));top:0;display:flex;flex-direction:column;align-items:center;gap:9px;transform:translateX(-50%)}
+.jdm-z-t i{display:block;width:2px;height:22px;border-radius:1px;background:#8E8E93}
+.jdm-z-t em{font-style:normal;font-size:13px;font-weight:600;color:rgba(235,235,245,.62);white-space:nowrap}
+.jdm-z-mi{position:absolute;left:calc(var(--k) * var(--pas));top:6px;width:1px;height:10px;background:#48484A;transform:translateX(-50%)}
+.jdm-z-f{position:absolute;left:50%;top:10px;width:calc(var(--pas) * 2 + 24px);height:64px;border-radius:18px;transform:translateX(-50%);
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+@media (max-width:640px){.jdm-z{--pas:78px}.jdm-z-t em{font-size:12px}}
+html.v2-calme .jdm-z{display:none!important}
+@media (prefers-reduced-motion:reduce){.jdm-z{display:none!important}html.v2 .jdm-pouce{transition:none}}
+
+/* Le menu en mode Swing : « Plan de la semaine » et « Mes positions » ont la forme des autres entrées. */
+html.v2 .sidebar .nav-item.jdm-nav .nav-item-icon svg{width:18px;height:18px}

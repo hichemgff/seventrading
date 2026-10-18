@@ -12,7 +12,7 @@
 var cpf={d:null,src:'depart',err:'',charge:false,vue:'liste',onglet:'eval',f:{},prixMax:'',preset:'',
   tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},sel:[],modal:false,diff:false,
   guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'nom',
-  swing:null,swingWe:false,swingAuto:false,swingAutres:false};
+  swing:null,swingDe:'',swingWe:false,swingAuto:false,swingAutres:false};
 
 function cpfDonnees(){return cpf.d||CPF_DEPART}
 function cpfFirmes(tout){
@@ -142,23 +142,33 @@ function cpfNewsCat(t){return /^autoris/i.test(String(t||'').trim())?'ok':'restr
    porte swing = {nuit, weekend, limite (la taille permise la nuit), note, src (la règle officielle)} ; sans swing, tout se
    ferme chaque soir à l'heure de clôture de la firme (f.flat, heure de Paris). La firme dit en plus ses exceptions
    (f.swingNote, f.swingSrc : le live d'Alpha, l'ancien Live de Tradeify…). Le mode swing (cpf.swing) ne montre que les
-   formules qui gardent la nuit (cpf.swingWe : et le week-end) ; il s'allume seul quand le style du trader est « Swing »
-   (onboarding, setup.styles), tant que le trader n'a pas choisi lui-même (localStorage jd-cpf-swing). */
+   formules qui gardent la nuit (cpf.swingWe : et le week-end) ; il suit le mode du tableau de bord (outils/swing/mode.js :
+   jdMode, la bascule Scalping · Swing de la barre du haut) — allumé en mode Swing, éteint en Scalping ; l'interrupteur du
+   comparateur le change pour la visite, jusqu'au prochain changement de mode (cpf.swingDe). */
 function cpfSwing(p){var s=p&&p.swing;return s&&(s.nuit||s.weekend)?s:null}
 function cpfSwingFirme(f){return ((f&&f.evals)||[]).concat((f&&f.finances)||[]).some(function(p){return !!cpfSwing(p)})}
 function cpfSwingPasse(o){var s=cpfSwing(o.p);return !!s&&!!s.nuit&&(!cpf.swingWe||!!s.weekend)}
+function cpfModeTableau(){try{return typeof jdMode==='function'?jdMode():'scalping'}catch(_){return 'scalping'}}
 function cpfSwingInit(){
-  if(cpf.swing!==null)return;
-  var v='';try{v=localStorage.getItem('jd-cpf-swing')||''}catch(_){}
-  if(v==='on'||v==='off'){cpf.swing=v==='on';cpf.swingAuto=false;return}
-  var d=null;try{d=typeof getUserData==='function'?getUserData():null}catch(_){d=null}
-  var st=(d&&d.setup&&Array.isArray(d.setup.styles))?d.setup.styles:[];
-  cpf.swing=st.indexOf('Swing')>=0;cpf.swingAuto=cpf.swing;
+  var m=cpfModeTableau();
+  if(cpf.swing!==null&&cpf.swingDe===m)return;
+  cpf.swingDe=m;cpf.swing=m==='swing';cpf.swingAuto=cpf.swing;
 }
 function cpfSwingMode(v){
+  cpf.swingDe=cpfModeTableau();
   cpf.swing=v==null?!cpf.swing:!!v;cpf.swingAuto=false;cpf.fiche='';cpf.aff=false;
-  try{localStorage.setItem('jd-cpf-swing',cpf.swing?'on':'off')}catch(_){}
   cpxRe();
+}
+/* La nuit d'un compte : celle de sa formule (P), sinon ce que disent toutes les formules de sa firme pour sa phase (un
+   compte DayTraders.com sans formule : elles gardent toutes la nuit et le week-end). null : tout se ferme chaque soir, ou on
+   ne sait pas (un live : le comparateur décrit le financé). Lu par le Mode Trading (mtFlat) et le mode Swing (swNuitDe). */
+function cpfSwingCompte(F,P,a){
+  if(P)return cpfSwing(P);
+  if(!F||a&&a.live)return null;
+  var L=((a&&(a.phase||'challenge')==='funded')?F.finances:F.evals)||[], S=L.map(cpfSwing);
+  if(!S.length||S.some(function(x){return !x||!x.nuit}))return null;
+  var lim=S.every(function(x){return (x.limite||'')===(S[0].limite||'')})?S[0].limite||'':'';
+  return {nuit:true,weekend:S.every(function(x){return !!x.weekend}),limite:lim,note:'',src:S[0].src||''};
 }
 function cpfSwingWe(v){cpf.swingWe=!!v;cpxRe()}
 /* L'heure de clôture d'une firme (f.flat, écrite à l'heure de Paris pour un écart de 6 h avec New York) : celle de New
@@ -485,7 +495,7 @@ function cpxSwingHTML(on,tout){
   var nA=autres.length+nuitSeule.length;
   return '<section class="cpx-sw" aria-label="Mode swing">'
     +'<div class="cpx-sw-h"><i class="cpx-sw-i" aria-hidden="true">'+cpxIc('lune')+'</i>'
-      +'<div class="cpx-sw-t"><b>Mode swing'+(cpf.swingAuto?'<em class="cpx-sw-auto">d’après ton style</em>':'')+'</b>'
+      +'<div class="cpx-sw-t"><b>Mode swing'+(cpf.swingAuto?'<em class="cpx-sw-auto">ton tableau de bord est en Swing</em>':'')+'</b>'
         +'<span>'+(cpf.swingWe?'Seulement les comptes qui gardent ta position la nuit et le week-end.':'Seulement les comptes qui gardent ta position la nuit.')+'</span></div>'
       +'<div class="cpx-sw-seg" role="radiogroup" aria-label="Ce que tu gardes" onkeydown="cpxSwSegTouche(event)">'+seg(false,'La nuit')+seg(true,'Nuit et week-end')+'</div>'
       +'<button type="button" class="cpx-sw-x" onclick="cpfSwingMode(false)" aria-label="Quitter le mode swing" data-tip="Quitter le mode swing">'+cpxIc('x')+'</button></div>'

@@ -1,0 +1,1217 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA COMMUNAUTÉ — CE QU'ON PUBLIE (outils/communaute/publier.js)
+   Demande de l'utilisateur, 18 octobre 2026 (« inspire-toi d'Instagram, principalement ») :
+     · le Fil compartimenté : Séances, Payouts (et challenges validés), Analyses (macro, micro) ;
+     · partager en un ou deux clics : sa séance, son graphique — relié à son compte : les vraies bougies et
+       ses trades, pas une capture —, un payout ou un challenge validé (le certificat se dessine tout seul),
+       une annonce économique ou une news ;
+     · plusieurs images par publication (un carrousel), le graphique qu'on agrandit ;
+     · noter la séance d'un autre (une à cinq étoiles), la liker, la commenter, la repartager ;
+     · les payouts certifiés : seuls ceux dont le certificat de la prop firm est rangé dans le coffre-fort
+       comptent dans la Communauté (classement, pouls, profils, trophées).
+   Ce qu'une publication porte de plus part dans ses champs (cat, g, pay, chal, ev, rp, ni) ; si les règles
+   Firestore les refusent, dans une enveloppe glissée à la fin du texte (après SF_MARQUE, cmEnvTexte), que
+   l'ancienne version lit sans se tromper : avec une séance, la séance au premier niveau (ce qu'elle a toujours
+   lu) et le reste dans « _v2 » ; sans séance, « ~ » devant le JSON, qu'elle ne sait pas lire (elle ne montre
+   que le texte et l'image). La note et le repartage vivent dans le vote du membre (votes.<uid> = {l, n, r}) : la
+   règle qui laisse chacun respecter une publication les laisse passer aussi. Les images en plus :
+   postImg/{pid}_2, _3… (la première reste postImg/{pid}).
+   Styles : publier.css. Test : cminsta.mjs (et sfeed, commu).
+   ══════════════════════════════════════════════════════════════════════ */
+Object.assign(CM_IC,{
+  repartage:'<path d="M16.5 3l3.5 3.5L16.5 10"/><path d="M4 11.5V10a3.5 3.5 0 0 1 3.5-3.5H20"/><path d="M7.5 21L4 17.5 7.5 14"/><path d="M20 12.5V14a3.5 3.5 0 0 1-3.5 3.5H4"/>',
+  etoile:'<path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/>',
+  etoilep:'<path class="p" d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/>',
+  etoiled:'<path d="M12 3.6l2.6 5.3 5.8.85-4.2 4.1 1 5.8L12 16.9l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/><path class="p" d="M12 3.6v13.3l-5.2 2.75 1-5.8-4.2-4.1 5.8-.85z"/>',
+  globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.9 5.2 3.9 8.5s-1.3 6.1-3.9 8.5c-2.6-2.4-3.9-5.2-3.9-8.5s1.3-6.1 3.9-8.5z"/>',
+  cible:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.4"/><circle class="p" cx="12" cy="12" r="1.3"/>',
+  explorer:'<circle cx="12" cy="12" r="8.5"/><path d="M15.7 8.3l-2.2 5.2-5.2 2.2 2.2-5.2z"/>',
+  bougies:'<path d="M7 3.5v3.5M7 17v3.5M17 3v4M17 15v3.5"/><rect x="5" y="7" width="4" height="10" rx="1"/><rect x="15" y="7" width="4" height="8" rx="1"/>',
+  agrandir:'<path d="M14.5 4H20v5.5M20 4l-6.5 6.5M9.5 20H4v-5.5M4 20l6.5-6.5"/>',
+  images:'<rect x="7.5" y="3.5" width="13" height="13" rx="2.5"/><path d="M16.5 20.5H6A2.5 2.5 0 0 1 3.5 18V7.5"/>',
+  mur:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  tel:'<path d="M6.6 3.5h2.6l1.5 4-2 1.3a11 11 0 0 0 6.5 6.5l1.3-2 4 1.5v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>',
+  position:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  contacts:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="8.5" r="2.5"/><path d="M16.5 13.8c2.4.3 4 1.9 4.5 4.7"/>',
+  certif:'<path class="p" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="c" d="M8.6 12.2l2.3 2.3 4.6-4.8"/>',
+  coeurp:'<path class="p" d="M12 20.3l-1.2-1.1C6 14.9 3 12.2 3 8.8 3 6.1 5.1 4 7.8 4c1.5 0 3 .7 4.2 1.9C13.2 4.7 14.7 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.4-3 6.1-7.8 10.4L12 20.3z"/>',
+  signetp:'<path class="p" d="M18.5 21l-6.5-4.6L5.5 21V4.8c0-.9.7-1.6 1.6-1.6h9.8c.9 0 1.6.7 1.6 1.6V21z"/>',
+  bas:'<path d="M6 9l6 6 6-6"/>'
+});
+Object.assign(CM,{murs:{},murCh:{},orig:{},favs:{},g:{},gTf:{},gObs:null,pv:null,clicT:0,mac:null,macCh:false,lb:null,pkTout:false,pkOuvert:false});
+/* Les catégories : le libellé, le symbole, la section du Fil où elles vont. */
+var CM_CATS={
+  seance:{l:'Séance',ic:'courbe',sec:'seances'},
+  payout:{l:'Payout',ic:'payout',sec:'payouts'},
+  challenge:{l:'Challenge validé',ic:'check',sec:'payouts'},
+  macro:{l:'Analyse macro',ic:'globe',sec:'analyses'},
+  micro:{l:'Analyse micro',ic:'cible',sec:'analyses'},
+  analyse:{l:'Analyse',ic:'bulle',sec:'analyses'}
+};
+var CM_SECS=[['tout','Tout','fil'],['seances','Séances','courbe'],['payouts','Payouts','payout'],['analyses','Analyses','globe']];
+var CM_DANS=[['seance','Séance','courbe'],['payout','Payout','payout'],['macro','Analyse macro','globe'],['micro','Analyse micro','cible']];
+var CM_IMG_MAX=6;
+var CM_ENV=new WeakMap();
+// L'état du compositeur : sf.att = ce qui est joint (seance, payout, challenge, macro), sf.dans = la section choisie ;
+// une séance = sf.iso (le jour) et sf.gK (le compte dont on montre le graphique).
+if(!('att' in sf)){sf.att=null;sf.dans='';sf.sec='tout';sf.ana='tout'}
+
+/* ═══ CE QU'UNE PUBLICATION PORTE ═══ */
+function cmEnv(p){
+  if(!p||typeof p!=='object')return {};
+  var c=CM_ENV.get(p); if(c)return c;
+  var E={}, t=String(p.texte||''), i=t.indexOf(SF_MARQUE);
+  if(i>=0){
+    var r=t.slice(i+SF_MARQUE.length);
+    try{
+      if(r.charAt(0)==='~'){var a=JSON.parse(r.slice(1));if(a&&typeof a==='object')E=Object.assign({},a)}
+      else{
+        var j=JSON.parse(r);
+        if(j&&j.v===2)E=Object.assign({},j);   // l'enveloppe des premiers essais
+        else if(j&&typeof j==='object'){var sj=Object.assign({},j);delete sj._v2;E=Object.assign({},j._v2&&typeof j._v2==='object'?j._v2:{},{s:sj})}
+      }
+    }catch(_){}
+  }
+  ['cat','g','pay','chal','ev','rp','ni'].forEach(function(k){if(p[k]!=null)E[k]=p[k]});
+  if(p.s&&typeof p.s==='object')E.s=p.s;
+  CM_ENV.set(p,E);
+  return E;
+}
+function sfPayload(p){return cmEnv(p).s||null}
+/* L'enveloppe : le texte, SF_MARQUE, puis ce que la publication porte de plus (x) et sa séance (s). L'ancienne
+   version (la production d'avant, un onglet resté ouvert) prend ce qui suit SF_MARQUE pour une séance : avec une
+   séance, ses champs restent au premier niveau et le reste va dans « _v2 » ; sans séance, « ~ » devant le JSON,
+   que JSON.parse refuse — elle ne montre alors que le texte et l'image, jamais une fausse séance.
+   Le tout tient en 1 900 caractères, le texte en garde au moins 400 : trop long, l'enveloppe laisse d'abord ce
+   qu'aucune publication ne montre (les derniers trades de la séance, ses repères), puis des trades du graphique
+   (son net et son nombre de trades restent ceux de toute la séance), puis des points de la courbe. */
+function cmEnvTexte(texte,x,s){
+  x=Object.assign({},x); delete x.type; delete x.s;
+  s=s&&typeof s==='object'?Object.assign({},s):null; texte=String(texte||'');
+  var lim=1800-Math.min(texte.length,400);
+  var js=function(){return s?JSON.stringify(Object.assign({},s,{_v2:x})):'~'+JSON.stringify(Object.assign({v:2},x))}, j=js();
+  if(j.length>lim&&s){delete s.tr;delete s.mk;j=js()}
+  while(j.length>lim&&x.g&&x.g.t&&x.g.t.length>4){x.g=Object.assign({},x.g,{t:x.g.t.slice(0,Math.floor(x.g.t.length*.7))});j=js()}
+  if(j.length>lim&&s&&Array.isArray(s.pts)&&s.pts.length>21){var P=s.pts,k=(P.length-1)/20,q=[];for(var i=0;i<=20;i++)q.push(P[Math.round(i*k)]);s.pts=q;j=js()}
+  return texte.slice(0,Math.max(0,1900-j.length))+SF_MARQUE+j;
+}
+function cmCat(p){
+  var E=cmEnv(p);
+  if(E.rp&&E.rp.cat&&CM_CATS[E.rp.cat])return E.rp.cat;
+  if(E.cat&&CM_CATS[E.cat])return E.cat;
+  if(E.pay)return 'payout';
+  if(E.chal)return 'challenge';
+  if(E.s||E.g||p.type==='seance')return 'seance';
+  if(E.ev)return 'macro';
+  var t=sfTexte(p);
+  if(/#payout\b|\bpayouts?\b/i.test(t))return 'payout';
+  if(/#challenge\b|challenge[^.\n]{0,30}\b(valid|pass|r[ée]ussi)/i.test(t))return 'challenge';
+  return 'analyse';
+}
+function cmSecDe(cat){return (CM_CATS[cat]||CM_CATS.analyse).sec}
+function cmNi(p){return p&&p.img?Math.max(1,Math.min(CM_IMG_MAX,Number(cmEnv(p).ni)||1)):0}
+/* Une publication, où qu'elle soit chargée : le fil, un profil, un original repartagé, un enregistré. */
+function socPost(pid){
+  if(!pid)return null;
+  var l=soc.posts||[], i;
+  for(i=0;i<l.length;i++)if(l[i]&&l[i].id===pid)return l[i];
+  var M=CM.murs||{};
+  for(var u in M){var m=M[u]||[];for(i=0;i<m.length;i++)if(m[i]&&m[i].id===pid)return m[i]}
+  if(CM.orig&&CM.orig[pid])return CM.orig[pid];
+  if(CM.favs&&CM.favs[pid])return CM.favs[pid];
+  return null;
+}
+function cmUsd(v){var n=Number(v)||0, c=Math.round(n*100)%100!==0;return '$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:c?2:0,maximumFractionDigits:2})}
+function cmDateC(iso){var d=new Date(String(iso||'').slice(0,10)+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:d.getFullYear()!==new Date().getFullYear()?'numeric':undefined}).replace('.','')}
+function cmCompteNom(d,k){
+  k=String(k||'').trim(); if(!k)return '';
+  var A=(d||{}).accounts||{};
+  if(A[k])return typeof nomCompte==='function'?nomCompte(A[k]):k;
+  var kl=k.toLowerCase(), t=Object.keys(A).find(function(n){return n.toLowerCase()===kl});
+  return t&&typeof nomCompte==='function'?nomCompte(A[t]):k;
+}
+
+/* ═══ LES PAYOUTS CERTIFIÉS ═══
+   Le certificat de la prop firm (la preuve du payout), rangé dans le coffre-fort : relié au payout (d.payout),
+   sinon un justificatif de la même firme au même montant (2 % près), le plus proche en date — la règle du sceau
+   de la vitrine (vtDonnees). Seuls ces payouts comptent dans la Communauté. Le fichier reste sur l'appareil : la
+   Communauté ne voit que « certifié ». */
+function cmFirmeCle(f){return String(typeof a2FirmeTxt==='function'?a2FirmeTxt(f):f||'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+function cmCertifies(d){
+  d=d||getUserData()||{};
+  var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0})
+    .slice().sort(function(a,b){return String(a.date||'')<String(b.date||'')?-1:String(a.date||'')>String(b.date||'')?1:0});
+  var docs=(d.vault||[]).filter(function(x){return x&&x.doc!=='facture'});
+  var ok={}, pris={};
+  pays.forEach(function(p){var x=docs.find(function(z){return z.payout===p.id});if(x){ok[p.id]=x;pris[x.id]=1}});
+  pays.forEach(function(p){
+    if(ok[p.id])return;
+    var best=null, ecart=1e18, k=cmFirmeCle(p.propfirm), v0=Number(p.amount)||0, b0=Number(p.brut)||0;
+    docs.forEach(function(z){
+      if(pris[z.id]||z.payout||!z.propfirm||cmFirmeCle(z.propfirm)!==k)return;
+      var v=Number(z.amount)||0;
+      if(!(Math.abs(v-v0)<=Math.max(1,v0*.02)||(b0&&Math.abs(v-b0)<=Math.max(1,b0*.02))))return;
+      var e=Math.abs(new Date((z.date||p.date)+'T12:00:00')-new Date(String(p.date||'').slice(0,10)+'T12:00:00'));
+      if(e<ecart){ecart=e;best=z}
+    });
+    if(best){ok[p.id]=best;pris[best.id]=1}
+  });
+  return ok;
+}
+/* Payouts (certifiés seulement : pay = leur montant, pn = leur nombre) et P&L par date, sur 400 jours. */
+function socJours(d){
+  d=d||{};
+  var j={}, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10), C=cmCertifies(d);
+  var add=function(iso,k,v){
+    iso=String(iso||'').slice(0,10); v=Number(v)||0;
+    if(!iso||iso<lim||!v)return;
+    j[iso]=j[iso]||{pay:0,pnl:0}; j[iso][k]=Math.round(((j[iso][k]||0)+v)*100)/100;
+  };
+  ((d.accounting&&d.accounting.payouts)||[]).forEach(function(r){if(r&&C[r.id]&&Number(r.amount)>0){add(r.date,'pay',r.amount);add(r.date,'pn',1)}});
+  Object.values(d.accounts||{}).forEach(function(a){
+    ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){add(x.date,'pnl',x.pl)})});
+  });
+  return j;
+}
+function socStats(d){
+  d=d||{};
+  var accs=Object.values(d.accounts||{}), C=cmCertifies(d);
+  var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0&&C[r.id]});
+  var chal=accs.filter(function(a){return (a.phase||'challenge')==='challenge'});
+  var val=chal.filter(function(a){return a.state==='passed'}).length, cra=chal.filter(function(a){return a.state==='blown'}).length;
+  return {
+    pay:pays.reduce(function(s,r){return s+(Number(r.amount)||0)},0), nPay:pays.length,
+    fin:accs.filter(function(a){return a.phase==='funded'}).length, val:val,
+    taux:(val+cra)?Math.round(val/(val+cra)*100):null, jours:socJours(d)
+  };
+}
+/* Mes payouts, du plus récent : certifié, déjà partagé. */
+function cmPayListe(){
+  var d=getUserData()||{}, C=cmCertifies(d), pt=socProfil().partages||[];
+  return ((d.accounting||{}).payouts||[]).filter(function(r){return r&&Number(r.amount)>0}).map(function(r){
+    return {id:r.id,f:r.propfirm||'',c:cmCompteNom(d,r.account),v:Number(r.amount)||0,d:String(r.date||'').slice(0,10),cert:!!C[r.id],deja:pt.indexOf('pay:'+r.id)>=0};
+  }).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0});
+}
+function cmChalListe(){
+  var d=getUserData()||{}, pt=socProfil().partages||[];
+  return (typeof vcChallenges==='function'?vcChallenges(d):[]).map(function(c){
+    return {id:c.id,f:c.f,c:c.nom,d:c.date,t:c.taille,se:c.nSe,v:Math.round((Number(c.pl)||0)*100)/100,deja:pt.indexOf('chal:'+c.id)>=0};
+  });
+}
+/* La feuille des certificats : chaque payout, certifié ou non, « Ajouter le certificat » d'un clic. */
+function cmCertFeuille(){
+  var L=cmPayListe(), n=L.filter(function(x){return !x.cert}).length;
+  CM.ed=null;
+  cmCalqueOuvrir('<div class="cm-ov-fond" onclick="spFermer()"></div>'
+    +'<div class="cm-sheet cm-sheet-cert" role="dialog" aria-modal="true" aria-labelledby="cm-sh-t" tabindex="-1">'
+      +'<header class="cm-sheet-h"><h3 id="cm-sh-t">Tes payouts certifiés</h3><button type="button" class="cm-rond" onclick="spFermer()" aria-label="Fermer" data-focus>'+cmI('croix')+'</button></header>'
+      +'<div class="cm-sheet-b">'
+        +'<p class="cm-cert-p">'+cmI('certif')+'<span>Seuls les payouts qui ont <b>le certificat de la prop firm</b> (PDF ou capture) comptent dans la Communauté : le classement, le pouls, ton profil. Le fichier reste dans ton coffre-fort, sur ton appareil : les autres ne voient que « certifié ».</span></p>'
+        +(L.length?'<div class="cm-cert-l">'+L.map(function(x){
+          return '<div class="cm-cert-i'+(x.cert?' ok':'')+'"><span class="cm-pk-lg">'+(fLogo(x.f)||cmI('firme'))+'</span>'
+            +'<span class="cm-pk-tx"><b>'+esc(x.f||'Payout')+'</b><em>'+esc((x.c?x.c+' · ':'')+cmDateC(x.d))+'</em></span>'
+            +'<b class="cm-cert-v" data-montant="payout">'+cmUsd(x.v)+'</b>'
+            +(x.cert?'<em class="cm-cert ok">'+cmI('certif')+'Certifié</em>'
+              :'<button type="button" class="cm-btn mini" onclick="cmCertAjouter(\''+esc(x.id)+'\')">'+cmI('plus')+'Ajouter le certificat</button>')
+          +'</div>'}).join('')+'</div>'
+          :'<p class="cm-vide-l">Aucun payout enregistré pour l’instant.</p>')
+      +'</div>'
+      +'<footer class="cm-sheet-pied"><span class="cm-cert-n">'+(L.length?(n?cmPl(n,'payout')+' sans certificat':'Tous tes payouts sont certifiés'):'')+'</span><button type="button" class="cm-btn" onclick="spFermer()">Fermer</button></footer>'
+    +'</div>');
+}
+/* Le certificat d'un payout : le fichier va au coffre-fort, relié au payout ; le profil public se republie. */
+function cmCertAjouter(pid){
+  var d0=ensureAccountingShape(getUserData()), p=((d0.accounting||{}).payouts||[]).find(function(x){return x.id===pid});
+  if(!p)return;
+  var inp=document.createElement('input');inp.type='file';inp.accept='image/*,application/pdf';
+  inp.onchange=async function(){
+    var f=inp.files&&inp.files[0]; if(!f)return;
+    if(f.size>10*1024*1024){jdAlerte({titre:'Fichier trop lourd',texte:'« '+f.name+' » dépasse 10 Mo.',type:'err'});return}
+    var id=uid();
+    try{await vaultPut(id,f)}catch(e){jdAlerte({titre:'Stockage impossible',texte:e.message,type:'err'});return}
+    var d=ensureAccountingShape(getUserData());
+    d.vault=d.vault||[];
+    d.vault.push({id:id,name:f.name,type:f.type,size:f.size,added:todayISO(),date:p.date||todayISO(),propfirm:p.propfirm||'',account:p.account||'',amount:Number(p.amount)||0,payout:pid,doc:'preuve'});
+    await saveUserData(d);
+    sfToast('Payout certifié');
+    var f2=document.querySelector('#sf-prof .cm-sheet-cert');
+    if(f2)cmCertFeuille();
+    // Le profil public republié (le payout compte désormais), la liste relue, la page redessinée.
+    if(currentView==='commu')await socChargerPublic().catch(function(){});
+    else socPublier().catch(function(){});
+  };
+  inp.click();
+}
+
+/* ═══ LES VOTES : RESPECT, NOTE, REPARTAGE ═══ */
+function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()];return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r)}}
+function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;return o}
+async function cmVoter(pid,fn,muet){
+  var p=socPost(pid); if(!p||!currentUser)return null;
+  var moi=sfMoi(), v=cmVote(p,moi); fn(v); v=cmVoteObj(v);
+  p.votes=Object.assign({},p.votes); p.votes[moi]=v;
+  try{var F=window.fbFns, m={}; m['votes.'+moi]=v; await F.updateDoc(F.doc(window.fbDb,'posts',pid),m); return v}
+  catch(e){if(!muet)jdAlerte({titre:'Non enregistré',texte:e.message,type:'err'});return null}
+}
+function cmNotes(p){var L=[];Object.keys((p&&p.votes)||{}).forEach(function(u){var n=Number((p.votes[u]||{}).n)||0;if(n>=1&&n<=5&&u!==p.uid)L.push(n)});return L}
+function cmNoteFr(x){return (Math.round(x*10)/10).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})}
+function cmRepartages(p){return Object.keys((p&&p.votes)||{}).filter(function(u){return p.votes[u]&&p.votes[u].r}).length}
+function cmEtoilesHTML(moy){
+  var h='';for(var i=1;i<=5;i++)h+=cmI(moy>=i-.25?'etoilep':moy>=i-.75?'etoiled':'etoile',moy>=i-.75?'on':'');
+  return '<span class="cm-etoiles" aria-hidden="true">'+h+'</span>';
+}
+/* La note d'une séance : cinq étoiles pour les autres ; la moyenne de la communauté pour l'auteur. */
+function cmNoteHTML(p){
+  var L=cmNotes(p), moy=L.length?L.reduce(function(a,b){return a+b},0)/L.length:0, pid=esc(p.id);
+  var moyTxt=L.length?'<b>'+cmNoteFr(moy)+'</b> · '+cmPl(L.length,'note'):'Pas encore notée';
+  if(p.uid===sfMoi())return '<div class="cm-note mien" id="sf-nt-'+pid+'" role="img" aria-label="'+esc(L.length?'Note de la communauté : '+cmNoteFr(moy)+' sur 5, '+cmPl(L.length,'note'):'Séance pas encore notée')+'">'
+    +cmEtoilesHTML(moy)+'<span class="cm-note-t">'+moyTxt+'</span></div>';
+  var v=cmVote(p).n;
+  return '<div class="cm-note" id="sf-nt-'+pid+'"><span class="cm-note-l">Note cette séance</span>'
+    +'<div class="cm-note-r" role="radiogroup" aria-label="Note cette séance, de 1 à 5 étoiles" onkeydown="cmNoteTouche(event)">'
+    +[1,2,3,4,5].map(function(i){
+      return '<button type="button" role="radio" aria-checked="'+(v===i)+'" tabindex="'+((v||1)===i?0:-1)+'" aria-label="'+i+' étoile'+(i>1?'s':'')+'" class="'+(i<=v?'on':'')+'" onclick="sfNoter(\''+pid+'\','+i+')">'+cmI(i<=v?'etoilep':'etoile')+'</button>';
+    }).join('')+'</div><span class="cm-note-t">'+moyTxt+'</span></div>';
+}
+async function sfNoter(pid,n){
+  var p=socPost(pid); if(!p||p.uid===sfMoi())return;
+  if(!socProfil().pseudo){openSettings();return}
+  var v=await cmVoter(pid,function(v){v.n=v.n===n?0:n});
+  cmNoteMaj(pid,true);
+  if(v)sfToast(v.n?'Ta note : '+v.n+' sur 5':'Note retirée');
+}
+function cmNoteMaj(pid,foc){
+  var p=socPost(pid); if(!p)return;
+  document.querySelectorAll('[id="sf-nt-'+pid+'"]').forEach(function(el){
+    var a=document.activeElement&&el.contains(document.activeElement);
+    el.outerHTML=cmNoteHTML(p);
+    if(a||foc){var n=document.getElementById('sf-nt-'+pid),b=n&&(n.querySelector('[aria-checked=true]')||n.querySelector('button'));if(b&&a)b.focus()}
+  });
+}
+function cmNoteTouche(e){
+  var g=e.currentTarget, l=[].slice.call(g.querySelectorAll('button')), i=l.indexOf(document.activeElement);
+  if(i<0||!/^(ArrowLeft|ArrowRight|ArrowUp|ArrowDown|Home|End)$/.test(e.key))return;
+  e.preventDefault();
+  var j=e.key==='Home'?0:e.key==='End'?l.length-1:Math.max(0,Math.min(l.length-1,i+(/Right|Up/.test(e.key)?1:-1)));
+  l.forEach(function(b,k){b.tabIndex=k===j?0:-1});l[j].focus();
+}
+
+/* ── Le repartage : une publication à soi qui porte l'original (rp) ; le vote de l'original le compte (r). ── */
+function cmMesRepartages(oid){
+  var moi=sfMoi(), out=[], vus={};
+  (soc.posts||[]).concat(CM.murs[moi]||[]).forEach(function(p){if(p&&p.uid===moi&&!vus[p.id]){vus[p.id]=1;var E=cmEnv(p);if(E.rp&&E.rp.pid===oid)out.push(p)}});
+  return out;
+}
+function sfRepartager(pid){
+  cmMenusFermer();
+  var p=socPost(pid); if(!p)return;
+  if(!socProfil().pseudo){openSettings();return}
+  var E=cmEnv(p), oid=E.rp?E.rp.pid:pid, o=socPost(oid);
+  if(!o){sfToast('Cette publication n’est plus disponible');return}
+  if(o.uid===sfMoi()){sfToast('C’est ta publication : l’avion la partage ailleurs');return}
+  var deja=cmMesRepartages(oid).length||cmVote(o).r;
+  CM.ed=null;
+  cmCalqueOuvrir('<div class="cm-ov-fond" onclick="spFermer()"></div>'
+    +'<div class="cm-sheet cm-sheet-rp" role="dialog" aria-modal="true" aria-labelledby="cm-sh-t" tabindex="-1">'
+      +'<header class="cm-sheet-h"><h3 id="cm-sh-t">Repartager</h3><button type="button" class="cm-rond" onclick="spFermer()" aria-label="Fermer">'+cmI('croix')+'</button></header>'
+      +'<div class="cm-sheet-b">'
+        +(deja?'<p class="cm-rp-deja">'+cmI('repartage')+'Tu l’as déjà repartagée : tes abonnés la voient dans ton fil.</p>':'')
+        +'<label class="cm-champ"><span>Ton mot <em>facultatif</em></span><textarea id="cm-rp-t" maxlength="500" rows="2" placeholder="Pourquoi tu la partages…" data-focus></textarea></label>'
+        +cmEmbedHTML(oid,{statique:true})
+      +'</div>'
+      +'<footer class="cm-sheet-pied">'+(deja?'<button type="button" class="cm-btn cm-danger" onclick="cmRepartageRetirer(\''+esc(oid)+'\')">'+cmI('poubelle')+'Retirer mon repartage</button>':'<button type="button" class="cm-btn" onclick="spFermer()">Annuler</button>')
+        +'<button type="button" class="cm-btn cm-dore" onclick="cmRepartagerOk(\''+esc(oid)+'\')">'+cmI('repartage')+'Repartager</button></footer>'
+    +'</div>');
+  socImages();
+  setTimeout(function(){var t=document.getElementById('cm-rp-t');if(t)t.focus()},40);
+}
+async function cmRepartagerOk(oid){
+  var o=socPost(oid), P=socProfil(); if(!o||!P.pseudo||soc.envoi)return;
+  var t=String((document.getElementById('cm-rp-t')||{}).value||'').trim().slice(0,500);
+  var rp={pid:oid,uid:o.uid,pseudo:o.pseudo||sf.noms[o.uid]||'Trader',cat:cmCat(o)};
+  var F=window.fbFns, base={uid:currentUser.uid,pseudo:P.pseudo,texte:t,img:false,cree:Date.now(),votes:{},nCom:0}, mini=sfMini(), ref;
+  soc.envoi=true;
+  try{
+    try{ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{cat:rp.cat,rp:rp},mini?{av:mini}:{}))}
+    catch(e){
+      if(e.code!=='permission-denied'&&e.code!=='invalid-argument')throw e;
+      ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:cmEnvTexte(t,{cat:rp.cat,rp:rp},null)}));
+    }
+    await cmVoter(oid,function(v){v.r=true},true);
+    spFermer(true); sfToast('Repartagée'); sf.pubie=ref.id;
+  }catch(e){jdAlerte({titre:'Repartage impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':e.message,type:'err'})}
+  soc.envoi=false;
+  cmApresPublier();
+}
+async function cmRepartageRetirer(oid){
+  var L=cmMesRepartages(oid), F=window.fbFns;
+  try{for(var i=0;i<L.length;i++)await F.deleteDoc(F.doc(window.fbDb,'posts',L[i].id))}catch(e){jdAlerte({titre:'Action impossible',texte:e.message,type:'err'});return}
+  await cmVoter(oid,function(v){v.r=false},true);
+  spFermer(true); sfToast('Repartage retiré');
+  cmApresPublier();
+}
+function cmApresPublier(){soc.posts=null;CM.murs[sfMoi()]=null;CM.favs={};if(currentView==='commu')renderCommu()}
+/* L'original d'un repartage, s'il n'est pas déjà chargé : lu une fois. */
+async function cmOrigsCharger(){
+  var ids={}, F=window.fbFns;
+  var tous=(soc.posts||[]).slice();Object.keys(CM.murs).forEach(function(u){(CM.murs[u]||[]).forEach(function(p){tous.push(p)})});
+  tous.forEach(function(p){var E=cmEnv(p);if(E.rp&&E.rp.pid&&!socPost(E.rp.pid)&&CM.orig[E.rp.pid]===undefined)ids[E.rp.pid]=1});
+  var L=Object.keys(ids).slice(0,20); if(!L.length||!F)return;
+  await Promise.all(L.map(function(id){
+    CM.orig[id]=null;
+    return F.getDoc(F.doc(window.fbDb,'posts',id)).then(function(x){CM.orig[id]=x.exists()?Object.assign({id:id},x.data()):false}).catch(function(){CM.orig[id]=false});
+  }));
+  document.querySelectorAll('[data-emb]').forEach(function(el){
+    var id=el.dataset.emb; if(socPost(id)||CM.orig[id]===false)el.outerHTML=cmEmbedHTML(id,{statique:el.classList.contains('st')});
+  });
+  socImages();
+}
+/* Une publication dans une autre : l'original d'un repartage. */
+function cmEmbedHTML(oid,o){
+  o=o||{};
+  var p=socPost(oid), st=o.statique?' st':'';
+  if(!p)return '<div class="cm-emb vide'+st+'" data-emb="'+esc(oid)+'">'+(CM.orig[oid]===false?cmI('cadenas')+'<span>Cette publication n’est plus disponible.</span>':'<i class="sq" style="height:14px;width:60%"></i>')+'</div>';
+  if(sfPrive(p.uid))return '<div class="cm-emb vide'+st+'" data-emb="'+esc(oid)+'">'+cmI('cadenas')+'<span>Elle vient d’un profil privé.</span></div>';
+  var nom=p.pseudo||sf.noms[p.uid]||'Trader', txt=sfTexte(p), C=CM_CATS[cmCat(p)]||CM_CATS.analyse;
+  return '<div class="cm-emb'+st+'" data-emb="'+esc(oid)+'"'+(o.statique?'':' role="link" tabindex="0" onclick="cmPostOuvrir(\''+esc(oid)+'\')" onkeydown="cmEntree(event)" aria-label="Voir la publication de '+esc(nom)+'"')+'>'
+    +'<div class="cm-emb-h">'+cmAv(p.uid,nom,'xs',false)+'<b>'+esc(nom)+'</b><span>'+sfTemps(p.cree)+' · '+esc(C.l)+'</span></div>'
+    +(txt?'<p class="cm-emb-t">'+esc(txt.slice(0,260))+(txt.length>260?'…':'')+'</p>':'')
+    +cmMediaHTML(p,{mini:true})
+  +'</div>';
+}
+
+/* ═══ LES IMAGES : PLUSIEURS PAR PUBLICATION ═══ */
+function cmImgs(){
+  if(!Array.isArray(soc.imgs))soc.imgs=[];
+  if(soc.img){soc.imgs.unshift(soc.img);soc.img=null}
+  if(soc.imgs.length>CM_IMG_MAX)soc.imgs.length=CM_IMG_MAX;
+  return soc.imgs;
+}
+/* Comme socCompresser, avec une limite par image (plus basse quand il y en a plusieurs). */
+function cmCompresser(f,lim){
+  lim=lim||900000;
+  return new Promise(function(ok,ko){
+    var url=URL.createObjectURL(f), im=new Image();
+    im.onload=function(){
+      URL.revokeObjectURL(url);
+      var w=im.naturalWidth, h=im.naturalHeight, q=.85;
+      if(w>1600){h=Math.round(h*1600/w);w=1600}
+      var c=document.createElement('canvas');
+      for(var k=0;k<12;k++){
+        c.width=w;c.height=h;
+        var x=c.getContext('2d'); x.fillStyle='#000';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);
+        var out=c.toDataURL('image/jpeg',q);
+        if(out.length<lim)return ok(out);
+        if(q>.56)q-=.1; else {w=Math.round(w*.8);h=Math.round(h*.8)}
+      }
+      ko(new Error('image trop lourde, même compressée'));
+    };
+    im.onerror=function(){URL.revokeObjectURL(url);ko(new Error('image illisible'))};
+    im.src=url;
+  });
+}
+async function cmImgsAjouter(fichiers){
+  var L=[].slice.call(fichiers||[]).filter(Boolean), I=cmImgs();
+  var ok=L.filter(function(f){return /^image\//.test(f.type||'')});
+  if(!ok.length){if(L.length)jdAlerte({titre:'Seules les images passent',texte:'Une capture ou une photo : PNG, JPEG ou WebP.',type:'err'});return}
+  var place=CM_IMG_MAX-I.length;
+  if(place<=0){sfToast(CM_IMG_MAX+' images au plus par publication');return}
+  if(ok.length>place){sfToast(CM_IMG_MAX+' images au plus : les premières sont gardées');ok=ok.slice(0,place)}
+  var lim=I.length+ok.length>1?560000:900000;
+  for(var i=0;i<ok.length;i++){try{I.push(await cmCompresser(ok[i],lim))}catch(e){jdAlerte({titre:'Image refusée',texte:(ok[i].name?'« '+ok[i].name+' » : ':'')+e.message,type:'err'})}}
+  renderCommu();
+}
+async function socChoisirImage(f){if(f)await cmImgsAjouter([f])}
+function cmImgRetirer(k){
+  var I=cmImgs(), x=I[k]; I.splice(k,1);
+  if(x&&x===sf.certImg)sf.certImg=null;
+  renderCommu();
+}
+/* Les images d'une publication : la première (postImg/{pid}), les suivantes (postImg/{pid}_2…) ; une image
+   qui n'arrive pas quitte le carrousel. Les diapositives au-delà de la deuxième attendent qu'on y aille. */
+async function socImages(){
+  var els=document.querySelectorAll('#soc-host img[data-pid],#cm-pv img[data-pid],#sf-prof img[data-pid]');
+  var F=window.fbFns;
+  for(var k=0;k<els.length;k++){
+    var el=els[k]; if(el.dataset.ok||el.hasAttribute('data-tard'))continue;
+    el.dataset.ok='1';
+    var pid=el.getAttribute('data-pid'), n=+el.getAttribute('data-k')||0, cle=n?pid+'_'+(n+1):pid;
+    try{
+      if(socImgCache[cle]===undefined||socImgCache[cle]===''&&!n){
+        var s=await F.getDoc(F.doc(window.fbDb,'postImg',cle)), d=s.exists()?String(s.data().data||''):'';
+        socImgCache[cle]=d.indexOf('data:image/')===0?d:'';
+      }
+      if(socImgCache[cle])el.src=socImgCache[cle]; else cmImgManque(el);
+    }catch(_){cmImgManque(el)}
+  }
+}
+function cmImgManque(el){
+  var s=el.closest('.cm-car-s');
+  if(s&&s.parentNode&&s.parentNode.children.length>1){var car=s.closest('.cm-car');s.remove();cmCarMaj(car);return}
+  el.alt='Image indisponible';el.classList.add('ko');
+}
+function cmCarrouselHTML(p,nom,o){
+  o=o||{};
+  var n=cmNi(p), pid=esc(p.id);
+  if(!n)return '';
+  if(n===1||o.mini)return '<div class="cm-media cm-media-img'+(n>1?' multi':'')+'"'+(o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"')+'>'
+    +'<img data-pid="'+pid+'" alt="Image partagée par '+esc(nom)+'"'+(o.mini?'':' onclick="cmImgClic(\''+pid+'\',0)"')+'/>'
+    +(n>1?'<span class="cm-car-ic" aria-label="'+n+' images">'+cmI('images')+'</span>':'')+'</div>';
+  var s='', pts='';
+  for(var k=0;k<n;k++){
+    s+='<div class="cm-car-s" role="group" aria-roledescription="diapositive" aria-label="'+(k+1)+' sur '+n+'"><img data-pid="'+pid+'" data-k="'+k+'"'+(k>1?' data-tard':'')+' alt="Image '+(k+1)+' sur '+n+', partagée par '+esc(nom)+'" onclick="cmImgClic(\''+pid+'\','+k+')"/></div>';
+    pts+='<i'+(k?'':' class="on"')+'></i>';
+  }
+  return '<div class="cm-media cm-car" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
+    +'<div class="cm-car-r" onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
+    +'<span class="cm-car-n" aria-hidden="true">1/'+n+'</span>'
+    +'<button type="button" class="cm-car-b g" aria-label="Image précédente" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,-1)" disabled>'+cmI('gauche')+'</button>'
+    +'<button type="button" class="cm-car-b d" aria-label="Image suivante" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,1)">'+cmI('droite')+'</button>'
+    +'<span class="cm-car-pts" aria-hidden="true">'+pts+'</span></div>';
+}
+function cmCarMaj(car){
+  if(!car)return;
+  var r=car.querySelector('.cm-car-r'), n=r.children.length, i=Math.max(0,Math.min(n-1,Math.round(r.scrollLeft/Math.max(1,r.clientWidth))));
+  var c=car.querySelector('.cm-car-n'); if(c)c.textContent=(i+1)+'/'+n;
+  var pts=car.querySelector('.cm-car-pts'); if(pts){while(pts.children.length>n)pts.lastChild.remove();[].forEach.call(pts.children,function(x,k){x.classList.toggle('on',k===i)})}
+  var g=car.querySelector('.cm-car-b.g'), d=car.querySelector('.cm-car-b.d');
+  if(g)g.disabled=i<=0; if(d)d.disabled=i>=n-1;
+  if(n<2){car.classList.add('seule')}
+}
+function cmCarDefile(r){
+  var car=r.closest('.cm-car');
+  var t=r.querySelectorAll('img[data-tard]'); if(t.length){t.forEach(function(x){x.removeAttribute('data-tard')});socImages()}
+  cmCarMaj(car);
+}
+function cmCarAller(b,s){var r=b.closest('.cm-car').querySelector('.cm-car-r');r.scrollBy({left:s*r.clientWidth,behavior:cmCalme()?'auto':'smooth'})}
+function cmCarTouche(e){
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();e.stopPropagation();
+  var r=e.currentTarget;r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth,behavior:cmCalme()?'auto':'smooth'});
+}
+/* Un clic sur une image l'agrandit ; un double-clic la respecte (le clic attend un instant). */
+function cmImgClic(pid,k){clearTimeout(CM.clicT);CM.clicT=setTimeout(function(){cmLbOuvrir(pid,k)},240)}
+function sfAgrandir(pid){cmLbOuvrir(pid,0)}
+function socAgrandir(pid){cmLbOuvrir(pid,0)}
+function cmLbOuvrir(pid,k){
+  var p=socPost(pid), n=p?cmNi(p):1, lb=document.getElementById('soc-lb'); if(!lb)return;
+  CM.lb={pid:pid,k:Math.max(0,Math.min(n-1,k|0)),n:n};
+  lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Image agrandie');lb.setAttribute('data-casse','non');
+  if(!lb.querySelector('.cm-lb-x'))lb.insertAdjacentHTML('beforeend','<button type="button" class="cm-lb-x" aria-label="Fermer l’image">'+cmI('croix')+'</button>');
+  if(!lb.querySelector('.cm-lb-b'))lb.insertAdjacentHTML('beforeend','<button type="button" class="cm-lb-b g" aria-label="Image précédente" onclick="event.stopPropagation();cmLbAller(-1)">'+cmI('gauche')+'</button>'
+    +'<button type="button" class="cm-lb-b d" aria-label="Image suivante" onclick="event.stopPropagation();cmLbAller(1)">'+cmI('droite')+'</button><span class="cm-lb-n" aria-live="polite"></span>');
+  lb.classList.add('on','cm-lb');
+  document.removeEventListener('keydown',cmLbTouche,true); document.addEventListener('keydown',cmLbTouche,true);
+  cmLbMontrer();
+}
+/* ← → d'une image à l'autre tant que la visionneuse est ouverte (Échap la ferme, comme avant). */
+function cmLbTouche(e){
+  var lb=document.getElementById('soc-lb');
+  if(!lb||!lb.classList.contains('on')){document.removeEventListener('keydown',cmLbTouche,true);return}
+  if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+  e.preventDefault();e.stopPropagation();
+  cmLbAller(e.key==='ArrowRight'?1:-1);
+}
+async function cmLbMontrer(){
+  var L=CM.lb, lb=document.getElementById('soc-lb'); if(!L||!lb)return;
+  var cle=L.k?L.pid+'_'+(L.k+1):L.pid, img=lb.querySelector('img');
+  lb.classList.toggle('multi',L.n>1);
+  var c=lb.querySelector('.cm-lb-n'); if(c)c.textContent=L.n>1?(L.k+1)+' / '+L.n:'';
+  var g=lb.querySelector('.cm-lb-b.g'), d=lb.querySelector('.cm-lb-b.d'); if(g)g.disabled=L.k<=0; if(d)d.disabled=L.k>=L.n-1;
+  if(socImgCache[cle]===undefined){
+    try{var F=window.fbFns, s=await F.getDoc(F.doc(window.fbDb,'postImg',cle)), x=s.exists()?String(s.data().data||''):'';socImgCache[cle]=x.indexOf('data:image/')===0?x:''}catch(_){socImgCache[cle]=''}
+  }
+  if(CM.lb!==L)return;
+  if(img){img.src=socImgCache[cle]||'';img.alt=socImgCache[cle]?'Image '+(L.k+1)+(L.n>1?' sur '+L.n:''):'Image indisponible'}
+}
+function cmLbAller(s){var L=CM.lb;if(!L)return;var k=Math.max(0,Math.min(L.n-1,L.k+s));if(k===L.k)return;L.k=k;cmLbMontrer()}
+
+/* ═══ LE GRAPHIQUE RELIÉ AU COMPTE ═══
+   Une séance d'un compte : ses trades (heure, sens, prix, net) et son contrat ; à l'affichage, les vraies bougies
+   du contrat continu (api/bougies, comme le graphique de la séance) et les trades posés dessus. Petit dans le fil,
+   immobile (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand, où l'on zoome et change d'unité. */
+function cmGJours(){
+  var d=getUserData()||{}, J={}, lim=new Date(Date.now()-45*864e5).toISOString().slice(0,10);
+  Object.keys(d.accounts||{}).forEach(function(k){
+    var a=d.accounts[k];
+    ['challenge','funded'].forEach(function(ph){
+      var pd=a&&a[ph]; if(!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+      pd.tv.trades.forEach(function(t){
+        if(!t.date||t.date<lim||t.date>todayISO())return;
+        var j=J[t.date]||(J[t.date]={}), x=j[k]||(j[k]={k:k,ph:ph,nom:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',n:0});
+        x.n++;
+      });
+    });
+  });
+  return Object.keys(J).sort().reverse().map(function(iso){return {iso:iso,cpts:Object.keys(J[iso]).map(function(k){return J[iso][k]}).sort(function(a,b){return b.n-a.n})}});
+}
+/* Les trades d'un compte, un jour (la phase qui les a : un compte n'a qu'une phase par date) et leur barème. */
+function cmGListe(iso,k){
+  var d=getUserData()||{}, a=(d.accounts||{})[k]; if(!a)return null;
+  var r=null;
+  ['challenge','funded'].forEach(function(x){
+    var pd=a[x]; if(r||!pd||!pd.tv||!Array.isArray(pd.tv.trades))return;
+    var m=pd.tv.trades.filter(function(t){return t.date===iso});
+    if(m.length)r={a:a,ph:x,l:typeof tvTrier==='function'?tvTrier(m):m,taux:tvTauxFn(pd,a)};
+  });
+  return r;
+}
+/* Le graphique d'une séance : ses trades (80 au plus) ; le net et le nombre de trades comptent toute la séance. */
+function cmGPayload(iso,k){
+  var d=getUserData()||{}, G=cmGListe(iso,k); if(!G)return null;
+  var a=G.a, l=G.l, taux=G.taux;
+  var tzc={'Europe/Paris':'P','America/New_York':'NY','America/Chicago':'C','UTC':'U'}[d.tvFuseau||'Europe/Paris']||'P';
+  var nt=function(t){return Math.round((Number(tvNet(t,taux))||0)*100)/100}, net=0;
+  l.forEach(function(t){net+=nt(t)});
+  var T=l.slice(0,80).map(function(t){
+    return [String(t.t0||''),String(t.t1||''),t.ent,t.sor,t.sens==='S'?'S':'L',t.qty||1,nt(t),Math.max(0,Number(t.sec)||0)].join('|')});
+  return {iso:iso,k:k,cpt:typeof nomCompte==='function'?nomCompte(a):k,f:a.propFirm||'',sym:(typeof sgRacine==='function'?sgRacine((l.find(function(t){return t.sym})||{}).sym):'')||(typeof scRacine==='function'?scRacine(l):''),tz:tzc,n:l.length,net:Math.round(net*100)/100,t:T};
+}
+/* La séance d'un compte, un jour (ce que montre la carte de séance, ses records compris), sur les mêmes trades que son graphique. */
+function cmSeanceCompte(iso,k){
+  var G=cmGListe(iso,k); if(!G)return null;
+  var cpt=typeof nomCompte==='function'?nomCompte(G.a):k;
+  var s=sfSeance(G.l.map(function(t){return {t0:t.t0,t1:t.t1,ent:t.ent,sor:t.sor,sens:t.sens,qty:t.qty,net:tvNet(t,G.taux),cpt:cpt}}),iso,0);
+  s.prs=sfRecords(s);
+  return s;
+}
+function cmGTrades(g){
+  return ((g&&g.t)||[]).map(function(x){var a=String(x).split('|');
+    return {t0:a[0],t1:a[1],ent:+a[2],sor:+a[3],sens:a[4]==='S'?'S':'L',qty:+a[5]||1,net:+a[6]||0,sec:+a[7]||0,sym:g.sym||''}});
+}
+function cmGStats(g){
+  var L=cmGTrades(g), net=0, gg=0, cum=0, pts=[0];
+  var tri=L.slice().sort(function(a,b){return coachSec(a.t1||a.t0)-coachSec(b.t1||b.t0)});
+  tri.forEach(function(t){net+=t.net;if(t.net>0)gg++;cum+=t.net;pts.push(Math.round(cum*100)/100)});
+  var d0=L.length?Math.min.apply(null,L.map(function(t){return coachSec(t.t0)})):0, d1=L.length?Math.max.apply(null,L.map(function(t){return coachSec(t.t1||t.t0)})):0;
+  // Le net et le nombre de trades de toute la séance (le graphique n'en porte que 80 au plus).
+  var tot=Number(g&&g.n)>L.length;
+  return {L:L,n:tot?Number(g.n):L.length,net:g&&isFinite(g.net)&&g.net!==null&&tot?Number(g.net):Math.round(net*100)/100,win:L.length?Math.round(gg/L.length*100):null,pts:pts,d0:d0,d1:d1,
+    best:L.length?Math.max.apply(null,L.map(function(t){return t.net})):null,pire:L.length?Math.min.apply(null,L.map(function(t){return t.net})):null,partiel:tot};
+}
+/* La séance publiée : son graphique relié au compte (les vraies bougies et ses trades), son titre (« Séance du jeudi
+   matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. */
+function cmGrapheHTML(p,o){
+  o=o||{};
+  var E=cmEnv(p), g=E.g; if(!g)return '';
+  var S=cmGStats(g), up=S.net>=0, pid=esc(p.id), s=E.s&&typeof E.s==='object'?E.s:null;
+  var titre=s&&s.titre?s.titre:'Séance du '+cmDateC(g.iso);
+  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
+    +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
+    +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
+  if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
+  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
+    +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
+    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
+      +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
+      +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
+    +prs
+  +'</div>';
+}
+/* Les graphiques se montent quand on les voit (un relevé de bougies chacun). */
+function cmGMonterTout(root){
+  Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){try{G.chart.remove()}catch(_){}delete CM.g[k]}});
+  var els=(root||document).querySelectorAll('.sg[data-cmg]');
+  if(!els.length)return;
+  var monter=function(el){
+    if(el._cmg)return; el._cmg=1;
+    var pid=el.dataset.cmg, g=pid==='compo'?cmGCompo():cmEnv(socPost(pid)||{}).g;
+    if(g)cmGMonter(el,g,el.dataset.cmgk||pid,{statique:!el.closest('#cm-gv')});
+  };
+  if(!('IntersectionObserver' in window)){els.forEach(monter);return}
+  if(!CM.gObs)CM.gObs=new IntersectionObserver(function(es,ob){es.forEach(function(en){if(en.isIntersecting){ob.unobserve(en.target);monter(en.target)}})},{rootMargin:'200px 0px'});
+  els.forEach(function(el){if(!el._cmg)CM.gObs.observe(el)});
+}
+async function cmGMonter(el,g,cle,o){
+  o=o||{};
+  var L=cmGTrades(g);
+  if(!L.length||typeof sgCharger!=='function'){cmGRepli(el,g,'');return}
+  var tz=(typeof SC_TZ==='object'&&SC_TZ[g.tz])||'Europe/Paris', racine=g.sym||(typeof scRacine==='function'?scRacine(L):'');
+  if(!racine){cmGRepli(el,g,'Contrat inconnu');return}
+  var tf=CM.gTf[cle]||sgTfDefaut(g.iso);
+  var T=L.map(function(t){var e=sgUtc(g.iso,t.t0,tz);return {t:t,e:e,x:e+Math.max(0,t.sec||0),net:t.net}});
+  var de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+  sgEtat(el,'Chargement…');
+  var D=await sgCharger(racine,tf,de,a);
+  if(!el.isConnected)return;
+  var err=sgErreur(D); if(err){cmGRepli(el,g,err);return}
+  sgEtat(el,D.tf!==tf?'Affiché en '+D.tf+' : le '+tf+' n’existe plus pour cette date':'',D.tf!==tf?'info':'');
+  var av=CM.g[cle]; if(av){try{av.chart.remove()}catch(_){}}
+  var G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
+    var t=x.t;
+    return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(racine)+'</b> <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
+      +'<em>Entrée '+String(t.t0).slice(0,8)+' à '+tvPrix(t.ent)+'</em><em>Sortie '+String(t.t1||'').slice(0,8)+' à '+tvPrix(t.sor)+'</em></div>';
+  });
+  try{
+    var rv={color:'#5A5A61',width:1,style:0,labelBackgroundColor:'#3A3A3C'};
+    G.chart.applyOptions({crosshair:{vertLine:rv,horzLine:rv}});
+    if(o.statique)G.chart.applyOptions({handleScroll:false,handleScale:false});
+  }catch(_){}
+  CM.g[cle]=G;
+}
+/* Sans bougies (contrat inconnu, source muette) : la courbe de la séance, et la raison. */
+function cmGRepli(el,g,msg){
+  var S=cmGStats(g), z=el.querySelector('.sg-zone');
+  if(z)z.innerHTML='<div class="cm-g-rp">'+sfCourbe(S.pts,null,{h:Math.max(120,z.clientHeight||200)})+'</div>';
+  sgEtat(el,(msg?msg+' : ':'')+'la courbe de la séance','info');
+}
+function cmGOuvrir(pid){
+  var p=socPost(pid), E=p&&cmEnv(p), g=E&&E.g; if(!g)return;
+  var nom=p.pseudo||sf.noms[p.uid]||'Trader', S=cmGStats(g), up=S.net>=0, cle='gv:'+pid, titre=E.s&&E.s.titre?E.s.titre:'Séance du '+cmDateC(g.iso);
+  CM.gvRetour=document.activeElement;
+  var tf=CM.gTf[cle]||sgTfDefaut(g.iso);
+  var el=sfCalque('cm-gv'); el.className='cm-gv on'; el.setAttribute('data-casse','non');
+  el.innerHTML='<div class="cm-gv-fond" onclick="cmGFermer()"></div>'
+    +'<div class="cm-gv-c" role="dialog" aria-modal="true" aria-labelledby="cm-gv-t" tabindex="-1" data-montant="seance">'
+      +'<header class="cm-gv-h">'+cmAv(p.uid,nom,'s',false)
+        +'<div class="cm-gv-ti"><b id="cm-gv-t">'+esc(titre)+' · '+esc(nom)+'</b><span>'+esc(tvJourTxt(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
+        +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
+        +'<button type="button" class="cm-rond" onclick="cmGFermer()" aria-label="Fermer">'+cmI('croix')+'</button></header>'
+      +'<div class="cm-gv-bar"><div class="cm-seg cm-gv-tfs" role="radiogroup" aria-label="Unité de temps">'+SG_TF.map(function(x){var on=x[0]===tf;
+          return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="cmGUnite(\''+esc(pid)+'\',\''+x[0]+'\')">'+x[2]+'</button>'}).join('')+'</div>'
+        +'<div class="cm-gv-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
+          +(S.best!=null?'<span>Meilleur <b class="'+tvCls(S.best)+'">'+tvSigne(S.best)+'</b></span><span>Pire <b class="'+tvCls(S.pire)+'">'+tvSigne(S.pire)+'</b></span>':'')+'</div></div>'
+      +'<div class="sg sg-com cm-gv-sg" data-cmg="'+esc(pid)+'" data-cmgk="'+esc(cle)+'" data-casse="non"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
+      +'<div class="cm-gv-l" role="table" aria-label="Les trades de la séance"><div class="cm-gv-lh" role="row"><span role="columnheader">Heure</span><span role="columnheader">Sens</span><span role="columnheader">Entrée → sortie</span><span role="columnheader">Net</span></div>'
+        +S.L.map(function(t){return '<div class="cm-gv-li" role="row"><span role="cell">'+esc(String(t.t0).slice(0,5))+'</span><span role="cell"><em class="cm-sens">'+(t.sens==='S'?'Short':'Long')+' '+t.qty+'</em></span><span role="cell">'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span><span role="cell"><b class="'+tvCls(t.net)+'">'+tvSigne(t.net)+'</b></span></div>'}).join('')+'</div>'
+      +'<p class="cm-gv-p">Heure de Paris · contrat continu '+esc(g.sym||'—')+(S.partiel?' · les '+S.L.length+' premiers trades sur '+S.n:'')+' · graphique Minotor</p>'
+    +'</div>';
+  document.documentElement.classList.add('sf-bloque');
+  document.removeEventListener('keydown',cmGTouche,true); document.addEventListener('keydown',cmGTouche,true);
+  requestAnimationFrame(function(){var c=el.querySelector('.cm-gv-c');if(c)c.focus({preventScroll:true})});
+  cmGMonter(el.querySelector('.sg[data-cmg]'),g,cle,{});
+}
+function cmGUnite(pid,tf){
+  var cle='gv:'+pid; CM.gTf[cle]=tf;
+  var el=document.getElementById('cm-gv'); if(!el)return;
+  el.querySelectorAll('.cm-gv-tfs button').forEach(function(b){var on=b.textContent===tf;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+  var p=socPost(pid), g=p&&cmEnv(p).g; if(g)cmGMonter(el.querySelector('.sg[data-cmg]'),g,cle,{});
+}
+function cmGTouche(e){
+  var el=document.getElementById('cm-gv'); if(!el||!el.classList.contains('on'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();cmGFermer();return}
+  if(e.key==='Tab'){
+    var f=[].slice.call(el.querySelectorAll('button,a[href]')).filter(function(x){return x.offsetParent});
+    if(!f.length)return;
+    var i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
+  }
+}
+function cmGFermer(){
+  var el=document.getElementById('cm-gv'); if(!el)return;
+  el.classList.remove('on');
+  Object.keys(CM.g).forEach(function(k){if(k.indexOf('gv:')===0){try{CM.g[k].chart.remove()}catch(_){}delete CM.g[k]}});
+  el.innerHTML='';
+  if(!document.querySelector('#cm-pv.on,#sf-prof.on,#sf-story.on'))document.documentElement.classList.remove('sf-bloque');
+  document.removeEventListener('keydown',cmGTouche,true);
+  var r=CM.gvRetour; CM.gvRetour=null; if(r&&r.isConnected&&r.focus)try{r.focus({preventScroll:true})}catch(_){}
+}
+
+/* ═══ LES PAYOUTS, LES CHALLENGES, LES ANNONCES : CE QUE LA PUBLICATION MONTRE ═══ */
+function cmPayBandeHTML(E){
+  var x=E.pay||E.chal; if(!x)return '';
+  var pay=!!E.pay;
+  return '<div class="cm-pb" data-montant="payout">'
+    +'<span class="cm-pb-lg">'+(fLogo(x.f)||cmI(pay?'payout':'check'))+'</span>'
+    +'<div class="cm-pb-t"><b>'+(pay?'Payout':'Challenge validé')+(x.f?' · '+esc(x.f):'')+'</b><span>'+esc([x.c,cmDateC(x.d),!pay&&x.se?cmPl(x.se,'séance'):''].filter(Boolean).join(' · '))+'</span></div>'
+    +(x.v?'<b class="cm-pb-v pos">'+(pay?cmUsd(x.v):tvSigne(x.v))+'</b>':'')
+    +(pay?(x.cert?'<em class="cm-cert ok" data-tip="Le certificat de la prop firm est rangé dans son coffre-fort">'+cmI('certif')+'Certifié</em>':'<em class="cm-cert" data-tip="Ce payout n’a pas son certificat : il ne compte pas dans le classement">Sans certificat</em>'):'')
+  +'</div>';
+}
+function cmImpact(i){return {High:'impact fort',Medium:'impact moyen',Low:'impact faible',Holiday:'férié'}[i]||''}
+function cmJourHeure(j,h){
+  var d=new Date(String(j||'')+'T12:00:00'), auj=todayISO();
+  var jl=j===auj?'Aujourd’hui':isNaN(d)?'':d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}).replace('.','');
+  return (jl?jl.charAt(0).toUpperCase()+jl.slice(1):'')+(h?' à '+h:'');
+}
+function cmVerdictHTML(v,court){
+  var V=(typeof MT_NX_V==='object'&&MT_NX_V&&MT_NX_V[v])||{n:'Neutre',c:'Neutre',cls:'neu',g:'<circle cx="6" cy="6" r="3.4"/>'};
+  return '<span class="cm-ev-p '+V.cls+(court?' court':'')+'"'+(court?' data-tip="Pour le Nasdaq : '+esc(V.n.toLowerCase())+'"':'')+'><svg viewBox="0 0 12 12" aria-hidden="true">'+V.g+'</svg>'
+    +(court?'<span class="cm-sr">Pour le Nasdaq : </span><span>'+esc(V.c||V.n)+'</span>':'<span>Pour le Nasdaq : '+esc(V.n.toLowerCase())+'</span>')+'</span>';
+}
+function cmEvHTML(ev,o){
+  o=o||{};
+  if(!ev)return '';
+  var titre=ev.fr||ev.t||'';
+  var sur=ev.k==='news'?(ev.urg?'News · urgent':'News'):'Annonce'+(ev.pays?' · '+esc(ev.pays):'')+(ev.imp?' · '+cmImpact(ev.imp):'');
+  return '<div class="cm-ev'+(o.mini?' mini':'')+'">'
+    +'<div class="cm-ev-h"><span class="cm-act-ic">'+cmI(ev.k==='news'?'bulle':'calendrier')+'</span>'
+      +'<div><em>'+sur+'</em><b lang="'+(ev.fr?'fr':'en')+'">'+esc(titre)+'</b><span>'+esc(cmJourHeure(ev.j,ev.h))+(ev.gl?' · '+esc(ev.gl):'')+'</span></div></div>'
+    +(ev.k!=='news'&&(ev.pr||ev.pc)?'<div class="cm-ev-k"><div><span>Prévu</span><b>'+esc(ev.pr||'—')+'</b></div><div><span>Précédent</span><b>'+esc(ev.pc||'—')+'</b></div></div>':'')
+    +'<div class="cm-ev-v">'+cmVerdictHTML(ev.v)+(ev.th?'<em>'+esc(ev.th)+'</em>':'')+'</div>'
+    +(o.mini?'':'<p class="cm-ev-n">La lecture Minotor des réactions habituelles du marché : jamais une prévision ni un conseil.</p>')
+  +'</div>';
+}
+/* Ce que montre une publication, dans l'ordre : le certificat et sa bande, la séance (son graphique relié au compte ;
+   la carte de séance pour une séance saisie sans relevé, ou d'autrefois), l'annonce, les images. En mode « mini »
+   (dans un repartage, une tuile) : une seule image, une courbe immobile. */
+function cmMediaHTML(p,o){
+  o=o||{};
+  var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id);
+  if(E.pay||E.chal){h+=cmCarrouselHTML(p,nom,o)+cmPayBandeHTML(E);return h}
+  if(E.g)h+='<div class="cm-media cm-media-g">'+cmGrapheHTML(p,o)+'</div>';
+  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
+  if(E.ev)h+='<div class="cm-media">'+cmEvHTML(E.ev,o)+'</div>';
+  h+=cmCarrouselHTML(p,nom,o);
+  return h;
+}
+
+/* ═══ LE COMPOSITEUR ═══ */
+function sfComposer(joindre){
+  if(joindre){cmDetacher(true);sf.att='seance';cmSeancePoser(sf.iso);if(!sf.dansMain)sf.dans='seance'}
+  if(soc.onglet!=='fil')soc.onglet='fil';
+  sfStoryFermer();
+  renderCommu();
+  cmCompoVoir();
+}
+function cmCompoVoir(){
+  var t=document.getElementById('sf-ta');
+  if(t){try{t.focus({preventScroll:true})}catch(_){t.focus()}t.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'})}
+}
+/* Joindre : un choix à la fois (séance, payout, challenge, annonce) ; les photos s'y ajoutent. */
+function cmJoindre(k){
+  if(k==='graph')k='seance';
+  if(sf.att===k){cmDetacher();return}
+  cmDetacher(true);
+  sf.att=k;
+  if(k==='seance'){cmSeancePoser(sf.iso);sf.dans='seance'}
+  else if(k==='payout'||k==='challenge')sf.dans='payout';
+  else if(k==='macro'){if(sf.dans!=='micro')sf.dans='macro';cmMacCharger()}
+  sf.dansMain=false;
+  renderCommu();
+}
+function cmDetacher(silence){
+  if(sf.certImg){var I=cmImgs(),i=I.indexOf(sf.certImg);if(i>=0)I.splice(i,1);sf.certImg=null}
+  sf.att=null;sf.joindre=false;sf.payId=null;sf.chalId=null;sf.ev=null;sf.certEnCours=false;
+  if(!silence)renderCommu();
+}
+function cmDansChoisir(v){sf.dans=sf.dans===v?'':v;sf.dansMain=true;
+  var g=document.querySelector('.cm-compo-dans');
+  if(g)g.querySelectorAll('button[data-v]').forEach(function(b){var on=b.dataset.v===sf.dans;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+}
+/* La catégorie de la publication : la section choisie, sinon ce qui est joint. */
+function cmCatCompo(){
+  var a=sf.att, d=sf.dans;
+  if(a==='challenge')return 'challenge';
+  if(a==='payout')return 'payout';
+  if(d==='payout')return 'payout';
+  if(d==='seance'||a==='seance')return 'seance';
+  if(d==='micro')return 'micro';
+  if(d==='macro'||a==='macro')return 'macro';
+  return 'analyse';
+}
+function sfComposerHTML(){
+  var moi=sfMoi(), P=profilDonnees(), S=socProfil();
+  if(!S.pseudo)return '<section class="cm-compo cm-compo-vide" aria-label="Publier">'+cmAv(moi,P.prenom||'?','m',false)
+    +'<div><b>Choisis ton pseudo pour publier</b><span>Il s’affiche sur tes publications, tes stories et dans le classement.</span></div>'
+    +'<button type="button" class="cm-btn cm-dore" onclick="openSettings()">Ouvrir Mon profil</button></section>';
+  var I=cmImgs(), a=sf.att;
+  sf.joindre=a==='seance';
+  var chip=function(k,l,ic){var on=a===k;return '<button type="button" class="cm-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cmJoindre(\''+k+'\')">'+cmI(ic)+'<span>'+l+'</span></button>'};
+  return '<section class="cm-compo'+(a||I.length?' ouvert':'')+'" onpaste="socColler(event)" aria-label="Publier dans le fil">'
+    +'<div class="cm-compo-l">'+cmAv(moi,sf.noms[moi]||P.prenom,'m',false)
+      +'<textarea id="sf-ta" class="cm-ta" maxlength="1500" rows="1" placeholder="Raconte ta séance, ton payout, ton analyse… #NQ" aria-label="Ta publication" oninput="sfGrandir(this);cmCompteur(this)" onkeydown="cmTaTouche(event)"></textarea></div>'
+    +cmCompoPanneauHTML()
+    +cmCompoImgsHTML(I)
+    // Ce qu'on joint (une ligne), puis la section où ça part et « Publier ».
+    +'<div class="cm-chips" role="group" aria-label="Joindre à ta publication">'
+      +chip('seance','Séance','courbe')
+      +'<input type="file" id="soc-file" accept="image/*" multiple hidden onchange="cmImgsAjouter(this.files);this.value=\'\'"/>'
+      +'<button type="button" class="cm-chip'+(I.length?' on':'')+'" aria-pressed="'+!!I.length+'" onclick="document.getElementById(\'soc-file\').click()">'+cmI('image')+'<span>Photos'+(I.length?' · '+I.length:'')+'</span></button>'
+      +chip('payout','Payout','payout')+chip('challenge','Challenge','check')+chip('macro','Actu macro','globe')
+    +'</div>'
+    +'<div class="cm-compo-pied">'
+      +'<div class="cm-compo-dans" role="radiogroup" aria-label="Publier dans"><span class="cm-dans-l">Dans</span>'+CM_DANS.map(function(x){var on=sf.dans===x[0];
+        return '<button type="button" role="radio" aria-checked="'+on+'" data-v="'+x[0]+'" class="'+(on?'on':'')+'" onclick="cmDansChoisir(\''+x[0]+'\')">'+cmI(x[2])+'<span>'+x[1]+'</span></button>'}).join('')+'</div>'
+      +'<span class="cm-sp"></span><span class="cm-compteur" id="cm-compteur" aria-live="polite"></span>'
+      +'<button type="button" class="cm-btn cm-dore cm-publier" onclick="sfPublier()"'+(soc.envoi||sf.certEnCours?' disabled':'')+'>'+(soc.envoi?'Publication…':'Publier')+'</button>'
+    +'</div>'
+    +(S.prive?'<div class="cm-compo-prive">'+cmI('cadenas')+'Profil privé : ce que tu publies n’est visible que par tes abonnés acceptés.</div>':'')
+  +'</section>';
+}
+function cmCompteur(t){
+  var c=document.getElementById('cm-compteur'); if(!c||!t)return;
+  var r=1500-t.value.length; c.textContent=r<=300?r+' caractère'+(r>1?'s':'')+' restant'+(r>1?'s':''):''; c.classList.toggle('bas',r<=60);
+}
+function cmTaTouche(e){if((e.metaKey||e.ctrlKey)&&e.key==='Enter'){e.preventDefault();sfPublier()}}
+function cmCompoImgsHTML(I){
+  if(!I.length)return '';
+  return '<div class="cm-compo-imgs" role="list" aria-label="Tes images">'+I.map(function(u,k){
+    return '<div class="cm-ci" role="listitem"><img src="'+u+'" alt="Image '+(k+1)+'"/>'+(u===sf.certImg?'<em class="cm-ci-cert">Certificat</em>':'')
+      +'<button type="button" class="cm-rond mini" onclick="cmImgRetirer('+k+')" aria-label="Retirer l’image '+(k+1)+'">'+cmI('croix')+'</button></div>';
+  }).join('')
+  +(I.length<CM_IMG_MAX?'<button type="button" class="cm-ci plus" onclick="document.getElementById(\'soc-file\').click()" aria-label="Ajouter des images">'+cmI('plus')+'<span>'+I.length+' / '+CM_IMG_MAX+'</span></button>':'')+'</div>';
+}
+function cmCompoPanneauHTML(){
+  var a=sf.att;
+  if(a==='seance')return cmSeancePickHTML();
+  if(a==='payout')return cmPayPickHTML();
+  if(a==='challenge')return cmChalPickHTML();
+  if(a==='macro')return cmMacPickHTML();
+  return '';
+}
+/* ── Ta séance : son graphique relié au compte ──
+   Les séances des 45 derniers jours : celles d'un relevé (les trades d'un compte, son graphique en vraies bougies), puis
+   celles saisies à la main (pas de trades : la carte de séance, son résultat seul). */
+function cmSeanceJours(){
+  var J=cmGJours(), vu={};
+  J.forEach(function(x){vu[x.iso]=1});
+  (typeof sfJoursMoi==='function'?sfJoursMoi():[]).forEach(function(iso){if(!vu[iso]){vu[iso]=1;J.push({iso:iso,cpts:[]})}});
+  return J.sort(function(a,b){return a.iso<b.iso?1:a.iso>b.iso?-1:0});
+}
+/* Choisit la séance d'un jour (sinon la dernière) et le compte qu'elle montre (celui qui a le plus de trades). */
+function cmSeancePoser(iso){
+  var J=cmSeanceJours(), j=J.find(function(x){return x.iso===iso})||J[0];
+  sf.iso=j?j.iso:(iso||todayISO());
+  if(j&&j.cpts.length){if(!j.cpts.some(function(c){return c.k===sf.gK}))sf.gK=j.cpts[0].k}
+  else sf.gK=null;
+  return j||null;
+}
+function cmGCompo(){return sf.att==='seance'&&sf.iso&&sf.gK?cmGPayload(sf.iso,sf.gK):null}
+/* Ce que la publication emporte : le graphique du compte et sa séance, ou la séance saisie à la main. */
+function cmSeanceCompo(){
+  if(sf.att!=='seance')return {g:null,s:null};
+  var g=cmGCompo();
+  if(g)return {g:g,s:cmSeanceCompte(sf.iso,sf.gK)};
+  return {g:null,s:sfJoursMoi().indexOf(sf.iso)>=0?sfSeanceMoi(sf.iso):null};
+}
+function cmSeancePickHTML(){
+  var J=cmSeanceJours();
+  if(!J.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('bougies')+'Aucune séance sur les 45 derniers jours : importe le relevé de ta séance (CSV Tradovate) dans la fiche d’un compte, son graphique apparaîtra ici.</p></div>';
+  var j=cmSeancePoser(sf.iso), C=cmSeanceCompo();
+  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('bougies')+'Ta séance <em>'+(j.cpts.length?'son graphique relié à ton compte : les vraies bougies et tes trades':'saisie sans relevé : son résultat, sans graphique')+'</em></div>'
+    +'<div class="cm-jours" role="group" aria-label="La séance">'+J.slice(0,8).map(function(x){var on=x.iso===j.iso;
+      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.iso=\''+x.iso+'\';renderCommu()">'+esc(sfJourCourt(x.iso))+'</button>'}).join('')+'</div>'
+    +(j.cpts.length>1?'<div class="cm-pk-cpts" role="group" aria-label="Le compte">'+j.cpts.map(function(c){var on=c.k===sf.gK;
+      return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gK=\''+esc(c.k)+'\';renderCommu()">'+(fLogo(c.f)||'')+'<span>'+esc(c.nom)+'</span><em>'+c.n+'</em></button>'}).join('')+'</div>':'')
+    +(C.g?'<div class="cm-compo-apercu">'+cmGrapheCompoHTML(C)+'</div>'
+      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
+  +'</div>';
+}
+function cmGrapheCompoHTML(C){
+  C=C||cmSeanceCompo(); var g=C.g; if(!g)return '';
+  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
+}
+function cmPayPickHTML(){
+  var L=cmPayListe(), sel=sf.payId;
+  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('payout')+'Aucun payout enregistré : signale-le sur la carte de ton compte financé ou dans la comptabilité, il apparaîtra ici.</p></div>';
+  var x=L.find(function(y){return y.id===sel});
+  // Un payout choisi : la liste se replie sur lui (« Changer » la rouvre).
+  var vus=x&&!CM.pkOuvert?[x]:CM.pkTout?L:L.slice(0,6);
+  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('payout')+(x?'Ton payout':'Choisis ton payout')+' <em>son certificat se dessine tout seul</em>'
+    +(x&&!CM.pkOuvert&&L.length>1?'<button type="button" class="cm-lien cm-pk-ch" onclick="CM.pkOuvert=true;renderCommu()">Changer</button>':'')+'</div>'
+    +'<div class="cm-pk-l" role="radiogroup" aria-label="Tes payouts">'+vus.map(function(y){var on=y.id===sel;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="cm-pk-i'+(on?' on':'')+'" onclick="cmPayChoisir(\''+esc(y.id)+'\')">'
+        +'<span class="cm-pk-lg">'+(fLogo(y.f)||cmI('firme'))+'</span>'
+        +'<span class="cm-pk-tx"><b>'+esc(y.f||'Payout')+'</b><em>'+esc((y.c?y.c+' · ':'')+cmDateC(y.d))+'</em></span>'
+        +'<span class="cm-pk-v"><b class="pos" data-montant="payout">'+cmUsd(y.v)+'</b>'+(y.cert?'<em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':'<em class="cm-cert">Sans certificat</em>')+(y.deja?'<em class="cm-pk-deja">Déjà partagé</em>':'')+'</span>'
+      +'</button>'}).join('')+'</div>'
+    +((!x||CM.pkOuvert)&&L.length>6&&!CM.pkTout?'<button type="button" class="cm-lien" onclick="CM.pkTout=true;renderCommu()">Voir les '+(L.length-6)+' autres</button>':'')
+    +(x&&!x.cert?'<div class="cm-pk-note">'+cmI('certif')+'<span>Sans son certificat, ce payout ne compte pas dans le classement.</span><button type="button" class="cm-btn mini" onclick="cmCertAjouter(\''+esc(x.id)+'\')">Ajouter le certificat</button></div>':'')
+    +(sf.certEnCours?'<div class="cm-pk-att" role="status">Le certificat se dessine…</div>':'')
+  +'</div>';
+}
+function cmChalPickHTML(){
+  var L=cmChalListe(), sel=sf.chalId;
+  if(!L.length)return '<div class="cm-pk"><p class="cm-pk-vide">'+cmI('check')+'Aucun challenge validé pour l’instant : le premier apparaîtra ici, prêt à partager.</p></div>';
+  var x=L.find(function(y){return y.id===sel});
+  var vus=x&&!CM.pkOuvert?[x]:CM.pkTout?L:L.slice(0,6);
+  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('check')+(x?'Ton challenge validé':'Choisis ton challenge validé')+' <em>son certificat se dessine tout seul</em>'
+    +(x&&!CM.pkOuvert&&L.length>1?'<button type="button" class="cm-lien cm-pk-ch" onclick="CM.pkOuvert=true;renderCommu()">Changer</button>':'')+'</div>'
+    +'<div class="cm-pk-l" role="radiogroup" aria-label="Tes challenges validés">'+vus.map(function(y){var on=y.id===sel;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="cm-pk-i'+(on?' on':'')+'" onclick="cmChalChoisir(\''+esc(y.id)+'\')">'
+        +'<span class="cm-pk-lg">'+(fLogo(y.f)||cmI('firme'))+'</span>'
+        +'<span class="cm-pk-tx"><b>'+esc(y.c||'Challenge')+'</b><em>'+esc([y.f,y.d?'validé le '+cmDateC(y.d):'',y.se?cmPl(y.se,'séance'):''].filter(Boolean).join(' · '))+'</em></span>'
+        +'<span class="cm-pk-v">'+(y.v?'<b class="'+tvCls(y.v)+'" data-montant="payout">'+tvSigne(y.v)+'</b>':'')+(y.deja?'<em class="cm-pk-deja">Déjà partagé</em>':'')+'</span>'
+      +'</button>'}).join('')+'</div>'
+    +((!x||CM.pkOuvert)&&L.length>6&&!CM.pkTout?'<button type="button" class="cm-lien" onclick="CM.pkTout=true;renderCommu()">Voir les '+(L.length-6)+' autres</button>':'')
+    +(sf.certEnCours?'<div class="cm-pk-att" role="status">Le certificat se dessine…</div>':'')
+  +'</div>';
+}
+/* Le certificat de Minotor (outils/coffre/certificat.js), dessiné sans ouvrir sa fenêtre. */
+async function cmCertImage(type,id){
+  if(typeof vcRendre!=='function'||typeof vcFichier!=='function'||typeof VC!=='object')return null;
+  VC.type=type;VC.id=id;VC.format='post';
+  try{var C=await vcRendre();if(!C||!VC.blob)return null;return {url:await socCompresser(vcFichier()),C:C}}
+  catch(_){return null}
+}
+async function cmCertJoindre(type,id){
+  sf.certEnCours=true; renderCommu();
+  var r=await cmCertImage(type==='payout'?'pay':'chal',id);
+  sf.certEnCours=false;
+  if((type==='payout'?sf.payId:sf.chalId)!==id){renderCommu();return}
+  var I=cmImgs();
+  if(sf.certImg){var i=I.indexOf(sf.certImg);if(i>=0)I.splice(i,1);sf.certImg=null}
+  if(r){I.unshift(r.url);if(I.length>CM_IMG_MAX)I.length=CM_IMG_MAX;sf.certImg=r.url;
+    var t=document.getElementById('sf-ta');if(t&&!t.value.trim()){t.value=r.C.partage||'';sfGrandir(t)}}
+  renderCommu();
+}
+function cmPayChoisir(id){sf.att='payout';sf.payId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('payout',id)}
+function cmChalChoisir(id){sf.att='challenge';sf.chalId=id;sf.dans='payout';CM.pkOuvert=false;cmCertJoindre('challenge',id)}
+function cmPayPayload(id){
+  var x=cmPayListe().find(function(y){return y.id===id}); if(!x)return null;
+  var memes=cmPayListe().filter(function(y){return cmFirmeCle(y.f)===cmFirmeCle(x.f)}).reverse();
+  return {id:x.id,f:x.f,c:x.c,v:Math.round(x.v*100)/100,d:x.d,n:memes.indexOf(x)+1||1,cert:x.cert};
+}
+function cmChalPayload(id){
+  var x=cmChalListe().find(function(y){return y.id===id}); if(!x)return null;
+  return {id:x.id,f:x.f,c:x.c,d:x.d,t:x.t||0,se:x.se||0,v:x.v||0};
+}
+
+/* ── Les annonces et les news (actu macro) : l'agenda (api/agenda) et le fil, ceux du Mode Trading. ── */
+async function cmMacCharger(force){
+  if(CM.macCh)return; if(CM.mac&&!force&&Date.now()-CM.mac.t<10*60e3)return;
+  CM.macCh=true;
+  var get=function(u){return fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
+  var r=await Promise.all([get('/api/agenda'),get('/api/fil?fr=1')]);
+  CM.mac={t:Date.now(),ag:(r[0]&&Array.isArray(r[0].evts))?r[0].evts:[],fil:(r[1]&&Array.isArray(r[1].titres))?r[1].titres:[],agKo:!r[0],filKo:!r[1]};
+  CM.macCh=false;
+  if(currentView==='commu')renderCommu();
+}
+function cmParisJH(ts){
+  var d=new Date(Number(ts)||0);
+  try{return {j:d.toLocaleDateString('sv-SE',{timeZone:'Europe/Paris'}),h:d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})}}
+  catch(_){return {j:spIso(d),h:''}}
+}
+function cmMacAnnonces(){
+  var now=Date.now();
+  return ((CM.mac&&CM.mac.ag)||[]).filter(function(e){return e&&e.ts&&(e.impact==='High'||(e.impact==='Medium'&&e.pays==='USD'))&&e.ts>now-36*36e5&&e.ts<now+8*864e5})
+    .sort(function(a,b){return a.ts-b.ts}).slice(0,24);
+}
+function cmMacNews(){
+  return ((CM.mac&&CM.mac.fil)||[]).slice(0,40).map(function(x){
+    var A=typeof mtNxLire==='function'?mtNxLire(x.t,x.f||'',{rouge:!!x.r}):null;
+    return {x:x,A:A,poids:x.r?3:A&&A.niv==='important'?2:A&&A.niv==='donnee'?1:0};
+  }).sort(function(a,b){return b.poids-a.poids||(b.x.d||0)-(a.x.d||0)}).slice(0,20);
+}
+function cmEvAnnonce(e){
+  var A=typeof mtNxLireEvt==='function'?mtNxLireEvt(e,null):null, T=A&&typeof MT_NX_TH==='object'?MT_NX_TH[A.theme]:null, jh=cmParisJH(e.ts);
+  var gl=typeof mtGlose==='function'?mtGlose(e.titre):'';
+  return {k:'annonce',id:String(e.id||''),t:e.titre||'',j:jh.j,h:jh.h,pays:e.pays||'',imp:e.impact||'',pr:e.prevu||'',pc:e.prec||'',v:(A&&A.verdict)||'neutre',th:T&&A.theme!=='autre'?T.n:'',gl:typeof gl==='string'?gl.slice(0,90):''};
+}
+function cmEvNews(x,A){
+  var T=A&&typeof MT_NX_TH==='object'?MT_NX_TH[A.theme]:null, jh=cmParisJH(x.d);
+  return {k:'news',id:String(x.id||''),t:x.t||'',fr:x.f||'',j:jh.j,h:jh.h,urg:!!x.r,v:(A&&A.verdict)||'neutre',th:T&&A.theme!=='autre'?T.n:''};
+}
+function cmMacPickHTML(){
+  if(!CM.mac){cmMacCharger();return '<div class="cm-pk"><div class="cm-pk-att" role="status">Les annonces et les news arrivent…</div></div>'}
+  var ong=sf.macOng==='news'?'news':'annonces';
+  var seg='<div class="cm-seg cm-pk-seg" role="radiogroup" aria-label="Annonces ou news">'+[['annonces','Annonces de la semaine'],['news','News']].map(function(x){var on=ong===x[0];
+    return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="sf.macOng=\''+x[0]+'\';renderCommu()">'+x[1]+'</button>'}).join('')+'</div>';
+  var liste='', sel=sf.ev&&sf.ev.id;
+  if(ong==='annonces'){
+    var L=cmMacAnnonces();
+    liste=L.length?L.map(function(e){var jh=cmParisJH(e.ts), on=sel===String(e.id||''), A=typeof mtNxLireEvt==='function'?mtNxLireEvt(e,null):null;
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="cm-pk-i cm-pk-ev'+(on?' on':'')+'" onclick="cmMacChoisirA(\''+esc(String(e.id||''))+'\')">'
+        +'<span class="cm-pk-h"><b>'+esc(jh.h)+'</b><em>'+esc(jh.j===todayISO()?'Auj.':cmDateC(jh.j))+'</em></span>'
+        +'<span class="cm-pk-tx"><b lang="en">'+esc(e.titre)+'</b><em>'+esc((e.pays||'')+' · '+cmImpact(e.impact))+'</em></span>'
+        +'<span class="cm-pk-v"><i class="cm-imp '+(e.impact==='High'?'f':'m')+'" aria-hidden="true"></i>'+(A?cmVerdictHTML(A.verdict,true):'')+'</span></button>'}).join('')
+      :'<p class="cm-pk-vide">'+(CM.mac.agKo?'L’agenda ne répond pas pour l’instant : réessaie dans un moment.':'Pas d’annonce forte cette semaine.')+'</p>';
+  }else{
+    var N=cmMacNews();
+    liste=N.length?N.map(function(z){var x=z.x, on=sel===String(x.id||''), jh=cmParisJH(x.d);
+      return '<button type="button" role="radio" aria-checked="'+on+'" class="cm-pk-i cm-pk-ev'+(on?' on':'')+'" onclick="cmMacChoisirN(\''+esc(String(x.id||''))+'\')">'
+        +'<span class="cm-pk-h"><b>'+esc(jh.h)+'</b><em>'+(x.r?'Urgent':z.A&&z.A.niv==='important'?'Important':'')+'</em></span>'
+        +'<span class="cm-pk-tx"><b'+(x.f?' lang="fr"':' lang="en"')+'>'+esc(x.f||x.t)+'</b></span>'
+        +'<span class="cm-pk-v">'+(z.A?cmVerdictHTML(z.A.verdict,true):'')+'</span></button>'}).join('')
+      :'<p class="cm-pk-vide">'+(CM.mac.filKo?'Le fil des news ne répond pas pour l’instant.':'Pas de news pour l’instant.')+'</p>';
+  }
+  return '<div class="cm-pk"><div class="cm-pk-t">'+cmI('globe')+'Une actu macro <em>son effet habituel sur le Nasdaq, lu par Minotor</em></div>'+seg
+    +'<div class="cm-pk-l cm-pk-l-ev" role="radiogroup" aria-label="'+(ong==='news'?'Les news':'Les annonces')+'">'+liste+'</div>'
+    +(sf.ev?'<div class="cm-compo-apercu">'+cmEvHTML(sf.ev)+'</div>':'')+'</div>';
+}
+function cmMacChoisirA(id){var e=cmMacAnnonces().find(function(x){return String(x.id||'')===id});if(!e)return;sf.att='macro';sf.ev=cmEvAnnonce(e);if(sf.dans!=='micro')sf.dans='macro';renderCommu()}
+function cmMacChoisirN(id){var z=cmMacNews().find(function(y){return String(y.x.id||'')===id});if(!z)return;sf.att='macro';sf.ev=cmEvNews(z.x,z.A);if(sf.dans!=='micro')sf.dans='macro';renderCommu()}
+
+/* ── Publier ── */
+async function sfPublier(){
+  var P=socProfil(); if(!P.pseudo){openSettings();return}
+  var ta=document.getElementById('sf-ta'), texte=String(ta&&ta.value||'').trim().slice(0,1500);
+  var I=cmImgs().slice(0,CM_IMG_MAX), a=sf.att;
+  var SC=cmSeanceCompo(), s=SC.s, g=SC.g;
+  var pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
+  var ev=a==='macro'?sf.ev:null;
+  if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
+  if(soc.envoi||sf.certEnCours)return;
+  soc.envoi=true; renderCommu();
+  var F=window.fbFns, cat=cmCatCompo();
+  var base={uid:currentUser.uid,pseudo:P.pseudo,texte:texte,img:!!I.length,cree:Date.now(),votes:{},nCom:0};
+  var plus={cat:cat};
+  if(I.length>1)plus.ni=I.length;
+  if(s){plus.type='seance';plus.s=sfPourFirestore(s)}
+  if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev;
+  var mini=sfMini();
+  try{
+    var ref;
+    try{ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,plus,mini?{av:mini}:{}))}
+    catch(e){
+      if(e.code!=='permission-denied'&&e.code!=='invalid-argument')throw e;
+      // Les règles n'acceptent que l'ancienne forme (ou Firestore refuse une donnée) : tout part dans l'enveloppe.
+      ref=await F.addDoc(F.collection(window.fbDb,'posts'),Object.assign({},base,{texte:cmEnvTexte(texte,plus,s)}));
+    }
+    if(I.length){
+      await F.setDoc(F.doc(window.fbDb,'postImg',ref.id),{uid:currentUser.uid,data:I[0]}); socImgCache[ref.id]=I[0];
+      for(var k=1;k<I.length;k++){
+        try{await F.setDoc(F.doc(window.fbDb,'postImg',ref.id+'_'+(k+1)),{uid:currentUser.uid,data:I[k]});socImgCache[ref.id+'_'+(k+1)]=I[k]}
+        catch(_){break}
+      }
+    }
+    if(pay||chal){
+      var d=getUserData(); d.social=Object.assign({pseudo:'',visible:false},d.social);
+      var pt=(d.social.partages||[]).filter(function(x){return x!==(pay?'pay:'+pay.id:'chal:'+chal.id)});
+      pt.unshift(pay?'pay:'+pay.id:'chal:'+chal.id); d.social.partages=pt.slice(0,200);
+      saveUserData(d);
+    }
+    soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.dans=''; sf.dansMain=false;
+    var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
+    sf.pubie=ref.id;
+    if(sf.sec&&sf.sec!=='tout'&&sf.sec!==cmSecDe(cat))sf.sec=cmSecDe(cat);
+    if(sf.filtre==='favoris')sf.filtre='tous';
+  }catch(e){jdAlerte({titre:'Publication impossible',texte:e.code==='permission-denied'?'Les règles Firestore de la Communauté ne sont pas encore publiées.':'Ta publication n’a pas pu être enregistrée. Réessaie dans un instant.'+(e.message?' (Détail : '+e.message+')':''),type:'err'})}
+  soc.envoi=false;
+  cmApresPublier();
+}
+
+/* ═══ LES SECTIONS DU FIL ═══ */
+function cmSecChoisir(v){
+  sf.sec=v; if(v!=='analyses')sf.ana='tout';
+  if(!sf.att&&!sf.dansMain){sf.dans=v==='seances'?'seance':v==='payouts'?'payout':''}
+  renderCommu();
+  var f=document.querySelector('.cm-filtres'); if(f&&f.getBoundingClientRect().top<80)f.scrollIntoView({block:'start',behavior:cmCalme()?'auto':'smooth'});
+}
+function cmFiltrerSec(l){
+  var sec=sf.sec||'tout', ana=sf.ana||'tout';
+  if(sec==='tout')return l;
+  return l.filter(function(p){
+    var c=cmCat(p); if(cmSecDe(c)!==sec)return false;
+    if(sec==='analyses'&&ana!=='tout'&&c!==ana)return false;
+    return true;
+  });
+}
+/* Le raccourci d'une section : ce qu'il y a à partager, prêt en un clic. */
+function cmRacHTML(){
+  var sec=sf.sec||'tout'; if(sec==='tout'||!socProfil().pseudo)return '';
+  var b=function(clic,ic,l){return '<button type="button" class="cm-btn" onclick="'+clic+'">'+cmI(ic)+l+'</button>'};
+  var ligne=function(ic,titre,sous,boutons){return '<div class="cm-rac-l"><span class="cm-rac-i">'+cmI(ic)+'</span><div class="cm-rac-t"><b>'+titre+'</b><span>'+sous+'</span></div><div class="cm-rac-b">'+boutons+'</div></div>'};
+  var h='';
+  if(sec==='seances'){
+    // Ta dernière séance, telle qu'elle partira : le graphique du compte qui a le plus de trades ce jour-là.
+    var j=cmSeanceJours()[0];
+    if(j){var c=j.cpts[0], s=c?cmSeanceCompte(j.iso,c.k):sfSeanceMoi(j.iso);
+      h+=ligne(c?'bougies':'courbe','Ta dernière séance · '+esc(sfJourCourt(j.iso)),'<span data-montant="seance"><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b></span>'+(s.n?' · '+cmPl(s.n,'trade'):'')+(c?' · '+esc(c.nom):''),
+        b('cmRacSeance(\''+j.iso+'\')','courbe','Partager'));}
+    else h+=ligne('courbe','Ta séance se partage ici','Importe ton relevé depuis la fiche d’un compte : son graphique sera prêt en un clic.','');
+  }else if(sec==='payouts'){
+    var P=cmPayListe(), p=P.find(function(x){return !x.deja})||P[0], C=cmChalListe(), c=C.find(function(x){return !x.deja});
+    if(p)h+=ligne('payout','Ton payout du '+esc(cmDateC(p.d))+(p.deja?' · déjà partagé':''),'<span data-montant="payout"><b class="pos">'+cmUsd(p.v)+'</b></span> · '+esc(p.f||'')+(p.cert?' · <em class="cm-cert ok">'+cmI('certif')+'Certifié</em>':' · <em class="cm-cert">Sans certificat</em>'),
+      b('cmRacPayout(\''+esc(p.id)+'\')','payout','Partager')+(p.cert?'':b('cmCertAjouter(\''+esc(p.id)+'\')','certif','Certifier')));
+    if(c)h+=ligne('check','Challenge validé · '+esc(c.c),esc([c.f,c.d?'le '+cmDateC(c.d):''].filter(Boolean).join(' · ')),b('cmRacChal(\''+esc(c.id)+'\')','check','Partager'));
+    if(!p&&!c)h+=ligne('payout','Ton prochain payout se partage ici','Avec son certificat, dessiné tout seul : il comptera dans le classement.','');
+  }else{
+    if(!CM.mac)cmMacCharger();
+    var A=cmMacAnnonces().filter(function(e){return e.pays==='USD'&&e.impact==='High'&&e.ts>Date.now()-6*36e5})[0];
+    if(A){var jh=cmParisJH(A.ts);h+=ligne('calendrier',esc(A.titre)+' · '+esc(cmJourHeure(jh.j,jh.h)),'Prévu '+esc(A.prevu||'—')+' · précédent '+esc(A.prec||'—'),b('cmRacAnnonce(\''+esc(String(A.id||''))+'\')','globe','Commenter'))}
+    h+=ligne('bulle','Une news, une idée de trade, ton analyse','Macro (Fed, inflation, emploi) ou micro (une entreprise, un secteur) : choisis la section en publiant.',b('cmRacNews()','globe','Une news'));
+  }
+  return h?'<section class="cm-rac" aria-label="Partager en un clic">'+h+'</section>':'';
+}
+function cmRacSeance(j){cmDetacher(true);sf.att='seance';sf.gK=null;cmSeancePoser(j);sf.dans='seance';sf.dansMain=false;renderCommu();cmCompoVoir()}
+function cmRacPayout(id){cmDetacher(true);cmPayChoisir(id);setTimeout(cmCompoVoir,30)}
+function cmRacChal(id){cmDetacher(true);cmChalChoisir(id);setTimeout(cmCompoVoir,30)}
+function cmRacAnnonce(id){cmDetacher(true);cmMacChoisirA(id);cmCompoVoir()}
+function cmRacNews(){cmDetacher(true);sf.att='macro';sf.macOng='news';if(sf.dans!=='micro')sf.dans='macro';cmMacCharger();renderCommu();cmCompoVoir()}
+
+/* ═══ UNE PUBLICATION EN GRAND (depuis un profil, Explorer, un repartage) ═══ */
+function cmPostOuvrir(pid,liste){
+  var p=socPost(pid);
+  if(!p){cmPostCharger(pid,liste);return}
+  // Déjà dans le fil affiché : on y va.
+  var dans=document.querySelector('#soc-host #sf-p-'+CSS.escape(pid));
+  if(dans&&!document.querySelector('#cm-pv.on')){dans.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'});dans.classList.remove('cm-eclaire');void dans.offsetWidth;dans.classList.add('cm-eclaire');return}
+  if(!document.querySelector('#cm-pv.on'))CM.pvRetour=document.activeElement;
+  if(typeof liste==='string')liste=(CM.listes||{})[liste];
+  CM.pv={pid:pid,l:(Array.isArray(liste)&&liste.indexOf(pid)>=0?liste:[pid])};
+  var nom=p.pseudo||sf.noms[p.uid]||'Trader', i=CM.pv.l.indexOf(pid), n=CM.pv.l.length;
+  var el=sfCalque('cm-pv'); el.className='cm-pv on'; el.setAttribute('data-casse','non');
+  el.innerHTML='<div class="cm-pv-fond" onclick="cmPostFermer()"></div>'
+    +'<div class="cm-pv-c" role="dialog" aria-modal="true" aria-label="Publication de '+esc(nom)+'" tabindex="-1">'
+      +'<div class="cm-pv-bar">'+(n>1?'<button type="button" class="cm-rond" onclick="cmPostAller(-1)" aria-label="Publication précédente"'+(i<=0?' disabled':'')+'>'+cmI('gauche')+'</button><span class="cm-pv-n">'+(i+1)+' / '+n+'</span><button type="button" class="cm-rond" onclick="cmPostAller(1)" aria-label="Publication suivante"'+(i>=n-1?' disabled':'')+'>'+cmI('droite')+'</button>':'')
+        +'<span class="cm-sp"></span><button type="button" class="cm-rond cm-pv-x" onclick="cmPostFermer()" aria-label="Fermer">'+cmI('croix')+'</button></div>'
+      +'<div class="cm-pv-b">'+sfPostHTML(p,0)+'</div>'
+    +'</div>';
+  var art=el.querySelector('.cm-post'); if(art)art.classList.add('cm-in','cm-deja');
+  el.querySelectorAll('.cm-anim').forEach(function(x){x.classList.add('cm-vu')});
+  document.documentElement.classList.add('sf-bloque');
+  document.removeEventListener('keydown',cmPostTouche,true); document.addEventListener('keydown',cmPostTouche,true);
+  socImages(); cmGMonterTout(el); cmOrigsCharger();
+  if(p.nCom)sfComs(pid);
+  requestAnimationFrame(function(){var c=el.querySelector('.cm-pv-c');if(c)c.focus({preventScroll:true})});
+}
+async function cmPostCharger(pid,liste){
+  try{var F=window.fbFns, x=await F.getDoc(F.doc(window.fbDb,'posts',pid));if(x.exists()){CM.orig[pid]=Object.assign({id:pid},x.data());cmPostOuvrir(pid,liste);return}}catch(_){}
+  sfToast('Cette publication n’est plus disponible');
+}
+function cmPostAller(s){var V=CM.pv;if(!V)return;var i=V.l.indexOf(V.pid)+s;if(i<0||i>=V.l.length)return;cmPostOuvrir(V.l[i],V.l)}
+function cmPostTouche(e){
+  var el=document.getElementById('cm-pv'); if(!el||!el.classList.contains('on'))return;
+  if(document.querySelector('#cm-gv.on,#sf-prof.on')||(document.getElementById('soc-lb')||{classList:{contains:function(){return false}}}).classList.contains('on'))return;
+  var t=e.target, champ=t&&t.closest&&t.closest('input,textarea,[contenteditable]');
+  if(e.key==='Escape'){if(document.querySelector('#cm-pv .cm-menu.on')){cmMenusFermer();return}e.preventDefault();e.stopPropagation();cmPostFermer();return}
+  if(!champ&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(t&&t.closest&&t.closest('.cm-car-r,.cm-note-r'))){e.preventDefault();cmPostAller(e.key==='ArrowRight'?1:-1);return}
+  if(e.key==='Tab'){
+    var f=[].slice.call(el.querySelectorAll('button:not([disabled]),input:not([type=hidden]),textarea,[tabindex="0"],a[href]')).filter(function(x){return x.offsetParent});
+    if(!f.length)return; var i=f.indexOf(document.activeElement);
+    if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}
+    else if(!e.shiftKey&&(i<0||i===f.length-1)){e.preventDefault();f[0].focus()}
+  }
+}
+function cmPostFermer(){
+  var el=document.getElementById('cm-pv'); if(!el)return;
+  el.classList.remove('on'); el.innerHTML='';
+  Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){try{G.chart.remove()}catch(_){}delete CM.g[k]}});
+  var der=CM.pv&&CM.pv.pid; CM.pv=null;
+  if(!document.querySelector('#cm-gv.on,#sf-prof.on,#sf-story.on'))document.documentElement.classList.remove('sf-bloque');
+  document.removeEventListener('keydown',cmPostTouche,true);
+  var r=CM.pvRetour; CM.pvRetour=null;
+  // Les compteurs d'un mur ou d'Explorer suivent ce qui a changé ; le focus revient à la tuile de la dernière
+  // publication vue (sinon à ce qui a ouvert la vue).
+  if(currentView==='commu'&&(soc.onglet==='profil'||soc.onglet==='explorer')){
+    var t=r&&r.closest&&r.closest('.cm-tuile');
+    renderCommu();
+    var t2=der&&document.querySelector('.cm-tuile[data-pid="'+CSS.escape(der)+'"]')||t&&t.dataset.pid&&document.querySelector('.cm-tuile[data-pid="'+CSS.escape(t.dataset.pid)+'"]');
+    if(t2){r=t2;if(der&&t&&t.dataset.pid!==der)t2.scrollIntoView({block:'nearest'})}
+  }
+  if(r&&r.isConnected&&r.focus)try{r.focus({preventScroll:true})}catch(_){}
+}
+
+/* Le fil : les 120 dernières publications (les sections en demandent plus qu'autrefois), les profils publics, les
+   partages ; sfCharger d'index.html, avec un mur déjà lu qui garde les mêmes objets que le fil. */
+async function sfCharger(){
+  if(sf.charge)return;
+  sf.charge=true; soc.erreur='';
+  var F=window.fbFns;
+  var lire=async function(q){var snap=await F.getDocs(q);var l=[];snap.forEach(function(x){l.push(Object.assign({id:x.id,uid:x.id},x.data()))});return l};
+  try{
+    await socPublier().catch(function(){});
+    var r=await Promise.all([
+      lire(F.query(F.collection(window.fbDb,'posts'),F.orderBy('cree','desc'),F.limit(120))),
+      lire(F.collection(window.fbDb,'public')).catch(function(){return []}),
+      lire(F.collection(window.fbDb,'partage')).catch(function(){return null})
+    ]);
+    soc.posts=r[0].map(function(p){return Object.assign({},p,{uid:p.uid})});
+    soc.public=r[1];
+    if(r[2])soc.partage=r[2];
+    soc.privs={};
+    await Promise.all(soc.public.filter(function(u){return u.prive&&u.uid!==sfMoi()&&(u.autorises||[]).indexOf(sfMoi())>=0}).map(function(u){
+      return F.getDoc(F.doc(window.fbDb,'prive',u.uid)).then(function(x){if(x.exists())soc.privs[u.uid]=x.data()}).catch(function(){});
+    }));
+  }catch(e){soc.erreur=e.code==='permission-denied'?'permission-denied':(e.message||'Erreur')}
+  sf.charge=false; sf.nouveaux=false;
+  Object.keys(CM.murs).forEach(function(u){if(CM.murs[u])CM.murs[u]=CM.murs[u].map(function(p){return (soc.posts||[]).find(function(x){return x.id===p.id})||p})});
+  sfSurveiller();
+  renderCommu();
+  var q=document.getElementById('sf-q');
+  if(q&&document.activeElement===q)sfChercher(q.value);
+}

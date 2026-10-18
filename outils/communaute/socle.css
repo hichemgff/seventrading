@@ -2,7 +2,7 @@
    LA COMMUNAUTÉ — LE SOCLE (outils/communaute/socle.css, avec fil.js)
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le pupitre
    « En direct » (verre gris du site, le jour en grand — le seul mot géant
-   de la page), les quatre rubriques en sélecteur segmenté d'Apple (piste
+   de la page), les cinq rubriques en sélecteur segmenté d'Apple (piste
    grise, pouce gris #5C5C61), la recherche, ta présence, les signalements,
    et les composants communs (cm-btn, cm-plaque, cm-sw, cm-seg, cm-rail…).
    Plus aucune couleur d'identité sur une bordure, un liseré, un anneau ou
@@ -11,7 +11,7 @@
    couleur pleine ; l'or = l'action principale (cm-btn.cm-dore, la capsule
    teintée d'or d'Apple). Rien ne tourne, ne respire ni ne balaie.
    ══════════════════════════════════════════════════════════════════════ */
-.cm,.cm-ov,.cm-sv,#sf-toast,#soc-lb{
+.cm,.cm-ov,.cm-sv,.cm-pv,.cm-gv,#sf-toast,#soc-lb{
   --cm-v:#30D158;--cm-v-l:#30D158;--cm-r:#FF453A;--cm-r-l:#FF453A;--cm-o:#FF9F43;
   --cm-tx:#FFFFFF;--cm-mu:rgba(235,235,245,.6);--cm-mu2:rgba(235,235,245,.42);
   --cm-ln:rgba(84,84,88,.45);--cm-ln2:rgba(84,84,88,.65);
@@ -23,14 +23,14 @@
   --cm-doux:cubic-bezier(.32,.72,0,1);--cm-ressort:cubic-bezier(.34,1.36,.64,1);
   font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif);
   font-variant-numeric:tabular-nums;color:var(--cm-tx);letter-spacing:normal;text-transform:none;-webkit-font-smoothing:antialiased}
-.cm *,.cm-ov *,.cm-sv *{box-sizing:border-box}
-.cm svg,.cm-ov svg,.cm-sv svg,#soc-lb svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cm svg .p,.cm-ov svg .p,.cm-sv svg .p{fill:currentColor;stroke:none}
-.cm button,.cm-ov button,.cm-sv button{font-family:inherit;letter-spacing:0;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cm button:disabled,.cm-ov button:disabled,.cm-sv button:disabled{cursor:default}
-#view-commu :focus-visible,#sf-prof :focus-visible,#sf-story :focus-visible,#soc-lb :focus-visible{outline:2px solid rgba(255,255,255,.85)!important;outline-offset:2px!important}
-.cm .pos,.cm-ov .pos,.cm-sv .pos{color:var(--cm-v-l)}
-.cm .neg,.cm-ov .neg,.cm-sv .neg{color:var(--cm-r-l)}
+.cm *,.cm-ov *,.cm-sv *,.cm-pv *,.cm-gv *{box-sizing:border-box}
+.cm svg,.cm-ov svg,.cm-sv svg,.cm-pv svg,.cm-gv svg,#soc-lb svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cm svg .p,.cm-ov svg .p,.cm-sv svg .p,.cm-pv svg .p,.cm-gv svg .p{fill:currentColor;stroke:none}
+.cm button,.cm-ov button,.cm-sv button,.cm-pv button,.cm-gv button{font-family:inherit;letter-spacing:0;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm button:disabled,.cm-ov button:disabled,.cm-sv button:disabled,.cm-pv button:disabled,.cm-gv button:disabled{cursor:default}
+#view-commu :focus-visible,#sf-prof :focus-visible,#sf-story :focus-visible,#soc-lb :focus-visible,#cm-pv :focus-visible,#cm-gv :focus-visible{outline:2px solid rgba(255,255,255,.85)!important;outline-offset:2px!important}
+.cm .pos,.cm-ov .pos,.cm-sv .pos,.cm-pv .pos,.cm-gv .pos{color:var(--cm-v-l)}
+.cm .neg,.cm-ov .neg,.cm-sv .neg,.cm-pv .neg,.cm-gv .neg{color:var(--cm-r-l)}
 .cm .tv-mu,.cm-sv .tv-mu{color:var(--cm-mu)}
 .cm-sp{flex:1 1 auto}
 .cm-mu{color:var(--cm-mu)}
@@ -234,6 +234,7 @@
 /* le nombre de demandes d'abonnement : la pastille grise */
 .cm-tabs>button .cm-tab-n{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#48484A}
 .cm-tabs>button .cm-tab-n[hidden]{display:none}
+.cm-tabs>button .cm-tab-c{display:none}
 .cm-pouls{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:10px}
 .cm-pouls-e{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%;height:40px;padding:0 14px 0 6px;border-radius:999px;border:0;background:transparent;color:var(--cm-tx);font-size:13px;text-align:left;transition:background .2s}
 .cm-pouls-e:hover{background:rgba(255,255,255,.06)}
@@ -358,8 +359,11 @@
   .cm-in-moral .cm-moral{grid-column:1/-1}
   .cm-pouls-pts{display:none}
   .cm-s-bas{margin:14px -16px 0;padding:10px 10px 10px;gap:8px}
-  /* les rubriques en quatre segments égaux, le symbole au-dessus du nom : la piste devient un rectangle arrondi */
-  .cm-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:2px;border-radius:18px}
+  /* les rubriques en cinq segments égaux, le symbole au-dessus d'un nom court (« Podium », « Profil ») : la piste devient un
+     rectangle arrondi ; le nom entier reste lu par un lecteur d'écran */
+  .cm-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;gap:2px;border-radius:18px}
+  .cm-tabs>button .cm-tab-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cm-tabs>button .cm-tab-c{display:block}
   .cm-tabs>button{flex-direction:column;gap:3px;height:54px;padding:0 4px;font-size:12px;border-radius:16px}
   .cm-tabs>button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cm-tabs .cm-pil{border-radius:16px}
@@ -387,7 +391,7 @@
   #view-commu .cm-pres .soc-prive-b{flex-wrap:wrap}
   #view-commu .cm-pres .soc-prive-go{width:100%}
 }
-@media (max-width:380px){
+@media (max-width:420px){
   .cm-tabs>button span{font-size:11.5px;letter-spacing:-.01em}
   .cm-tabs>button{padding:0 2px}
 }

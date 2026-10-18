@@ -300,69 +300,96 @@ html.sf-bloque{overflow:hidden}
   color:#fff;border:0;background:var(--cm-verre);transition:background .2s}
 .cm-retour:hover{background:var(--cm-verre-h)}
 .cm-retour svg{width:16px;height:16px;stroke-width:2}
-/* Le bandeau : une plaque de verre, sans liseré ni couleur de rubrique */
-.cm-pf-hero{padding:10px;border-radius:28px}
-/* La couverture : une nappe douce à la teinte que le trader a choisie (plus de quadrillage ni de reflet qui passe),
-   les tuiles posées dessus ; les cases vides la laissent voir. */
-.cm-pf-mos{position:relative;display:grid;grid-template-columns:1.3fr 1fr 1fr 1.5fr;grid-template-rows:repeat(2,92px);gap:6px;border-radius:20px;overflow:hidden;
-  background:linear-gradient(180deg,hsl(var(--hc) var(--sc) 42% / .5),hsl(var(--hc) var(--sc) 24% / .32))}
-.cm-pf-m{position:relative;min-width:0;border:0;padding:0;margin:0;border-radius:8px;overflow:hidden;background:rgba(0,0,0,.32);color:inherit;text-align:left}
-.cm-pf-m:nth-child(1){grid-column:4;grid-row:1/3}
-.cm-pf-m:nth-child(2){grid-column:2;grid-row:1}
-.cm-pf-m:nth-child(3){grid-column:3;grid-row:1}
-.cm-pf-m:nth-child(4){grid-column:1;grid-row:1/3}
-.cm-pf-m:nth-child(5){grid-column:2;grid-row:2}
-.cm-pf-m:nth-child(6){grid-column:3;grid-row:2}
-.cm-pf-m.vide{background:transparent}
-.cm-pf-m.vide i{display:none}
-.cm-pf-m.img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--cm-doux)}
-.cm-pf-m.img:hover img{transform:scale(1.04)}
-.cm-pf-m.s{display:flex;flex-direction:column;justify-content:flex-start;gap:2px;padding:10px 12px 0;background:rgba(0,0,0,.4)}
-.cm-pf-m.s .cm-pf-m-t{font-size:11.5px;font-weight:550;color:var(--cm-mu)}
-.cm-pf-m.s b{font-size:17px;font-weight:650;letter-spacing:-.02em}
-.cm-pf-m.s .cm-cv{position:absolute;left:0;right:0;bottom:0}
-.cm-pf-m.s .cm-cv svg{clip-path:none}
-.cm-pf-mos.verrou{filter:saturate(.45)}
-.cm-pf-id{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 20px;align-items:start;padding:0 12px 6px;margin-top:-44px}
-.cm-pf-bl{position:relative;display:inline-block}
-.cm-pf-bl.story{cursor:pointer}
-.cm-pf-ok{position:absolute;right:-4px;top:-2px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1C1C1E}
-.cm-pf-ok svg{width:26px;height:26px}
-.cm-pf-ok svg .p{fill:#fff}.cm-pf-ok svg .c{stroke:#1C1C1E;stroke-width:2.2;fill:none}
-.cm-pf-qui{min-width:0;padding-top:54px;display:flex;flex-direction:column;gap:8px}
-.cm-pf-qui h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;font-size:27px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
+/* ═══ LE PROFIL, FAÇON INSTAGRAM (18 octobre 2026) ═══
+   La photo ronde, à côté : le pseudo et ses boutons, puis les publications, abonnés et abonnements en chiffres ;
+   dessous la bio, ses prop firms et ses 4 dernières semaines ; ses records en bulles (les « à la une ») ; les
+   onglets ; le mur. La couverture choisie ne teinte plus qu'une nappe douce derrière la photo. */
+.cm-ig{max-width:960px;width:100%;margin:0 auto}
+.cm-ig-h{padding:24px 26px 18px;border-radius:28px;overflow:hidden;
+  background-image:radial-gradient(120% 90% at 0% 0%,hsl(var(--hc,228) var(--sc,8%) 40% / .28),transparent 62%),var(--cm-voile)}
+.cm-ig-top{display:flex;align-items:center;gap:34px}
+.cm-ig-av{position:relative;flex:0 0 auto;display:grid;place-items:center;border-radius:50%}
+.cm-ig-av.story{cursor:pointer;padding:4px;background:var(--cm-gris)}
+.cm-ig-av.story::after{content:'';position:absolute;inset:2.5px;border-radius:50%;border:2px solid #000;pointer-events:none}
+.cm-ig-id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
+.cm-ig-l1{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
+.cm-ig-l1 h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
+.cm-pf-act{display:flex;align-items:center;gap:8px}
+.cm-pf-suivre{min-width:120px}
+/* les trois chiffres d'Instagram : le nombre au-dessus, le mot dessous */
+.cm-ig-n{display:flex;gap:6px}
+.cm-ig-n>*{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:92px;padding:6px 12px 6px 0;border:0;border-radius:12px;background:none;color:inherit;text-align:left}
+.cm-ig-n>button{padding-left:10px;margin-left:-10px}
+.cm-ig-n>button:hover{background:rgba(255,255,255,.06)}
+.cm-ig-n b{font-size:22px;line-height:1.15;font-weight:700;color:#fff;letter-spacing:-.02em}
+.cm-ig-n span{font-size:13px;color:var(--cm-mu)}
+.cm-ig-bio{display:flex;flex-direction:column;gap:9px;margin:18px 0 0}
+.cm-ig-f{display:flex;flex-wrap:wrap;gap:6px}
+.cm-ig-f>span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#1C1C1E}
+.cm-ig-f>span i{font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.cm-ig-f>span .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
+.cm-ig-f>span .jd-flogo img{padding:16%}
+.cm-ig-dem{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:10px 14px;border-radius:14px;border:0;background:var(--cm-remp);color:#fff;font-size:13.5px;text-align:left}
+.cm-ig-dem>svg{width:18px;height:18px;color:var(--cm-mu)}
+.cm-ig-dem>svg:last-child{margin-left:auto;width:15px;height:15px}
+.cm-ig-dem span{color:var(--cm-mu)}.cm-ig-dem b{color:#fff;font-weight:650}
+.cm-ig-dem:hover{background:rgba(118,118,128,.24)}
+.cm-pf-ok{position:absolute;right:2px;bottom:4px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#000}
+.cm-pf-ok svg{width:27px;height:27px}
+.cm-pf-ok svg .p{fill:#fff}.cm-pf-ok svg .c{stroke:#000;stroke-width:2.2;fill:none}
 .cm-pf-lis{display:flex;flex-wrap:wrap;gap:4px 16px}
 .cm-pf-li{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--cm-tx)}
 .cm-pf-li svg{width:15px;height:15px;color:var(--cm-mu)}
 .cm-pf-li svg.ok .p{fill:#fff}.cm-pf-li svg.ok .c{stroke:#1C1C1E;stroke-width:2.2;fill:none}
 .cm-pf-li em{font-style:normal;color:var(--cm-mu)}
 .cm-pf-li.prive{color:#fff}
-.cm-pf-bio{margin:2px 0 0;max-width:62ch;font-size:14px;line-height:1.55;color:rgba(235,235,245,.86);overflow-wrap:anywhere}
+.cm-pf-bio{margin:0;max-width:62ch;font-size:14px;line-height:1.55;color:rgba(235,235,245,.86);overflow-wrap:anywhere}
 .cm-pf-bio.vide{color:var(--cm-mu2);font-style:italic}
 .cm-pf-tags{display:flex;flex-wrap:wrap;gap:6px}
 .cm-pf-tags span{height:26px;padding:0 10px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:550;color:rgba(235,235,245,.85);background:var(--cm-piste);border:0}
-.cm-pf-act{display:flex;align-items:center;gap:8px;padding-top:58px}
-.cm-pf-suivre{min-width:120px}
-/* Le blason : l'avatar dans un écu (clip-path #sv-bouclier), cerclé de gris ; d'un gris plus clair quand une story attend. */
-.cm-bl{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:34px;height:39px;clip-path:url(#sv-bouclier);background:#48484A}
-.cm-bl-in{position:absolute;inset:2px;clip-path:url(#sv-bouclier);display:grid;place-items:center;background:#111113}
-.cm-bl-in .cm-av{width:100%;height:100%;border-radius:0;cursor:inherit}
-.cm-bl.xs{width:26px;height:30px}.cm-bl.xs .cm-av{font-size:9px}
-.cm-bl.sm{width:34px;height:39px}.cm-bl.sm .cm-av{font-size:11.5px}
-.cm-bl.lg{width:72px;height:83px}.cm-bl.lg .cm-bl-in{inset:3px}.cm-bl.lg .cm-av{font-size:24px}
-.cm-bl.xl{width:108px;height:124px}.cm-bl.xl .cm-bl-in{inset:4px}.cm-bl.xl .cm-av{font-size:36px}
-.cm-pf-bl.story .cm-bl{background:#AEAEB2}
-/* Le bas du bandeau : les chiffres sociaux et les 4 dernières semaines */
-.cm-pf-bas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 28px;align-items:center;margin:10px 2px 0;padding:14px 12px 6px;border-top:1px solid var(--cm-ln)}
-.cm-pf-soc{display:flex;flex-wrap:wrap;gap:4px}
-.cm-pf-soc>*{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:84px;padding:8px 12px;border-radius:14px;border:0;background:none;color:inherit;text-align:left}
-.cm-pf-soc>button:hover{background:rgba(255,255,255,.06)}
-.cm-pf-soc b{font-size:22px;line-height:1.1;font-weight:650;color:#fff;letter-spacing:-.02em}
-.cm-pf-soc span{font-size:12px;color:var(--cm-mu)}
-.cm-pf-4s{display:flex;align-items:center;gap:20px}
-.cm-pf-4s-n{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+/* La photo ronde (choix de l'utilisateur : « arrondie, donc ronde ») */
+.cm-ro{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#1C1C1E}
+.cm-ro .cm-av{width:100%;height:100%;border-radius:50%;cursor:inherit}
+.cm-ro.xs{width:26px;height:26px}.cm-ro.xs .cm-av{font-size:10px}
+.cm-ro.sm{width:36px;height:36px}.cm-ro.sm .cm-av{font-size:12.5px}
+.cm-ro.lg{width:76px;height:76px}.cm-ro.lg .cm-av{font-size:25px}
+.cm-ro.xl{width:150px;height:150px}.cm-ro.xl .cm-av{font-size:46px}
+.cm-ig-av.story .cm-ro.xl{width:144px;height:144px}
+/* Les records en bulles (les « à la une » d'Instagram) : un anneau gris, le symbole et le chiffre dedans, le nom dessous */
+.cm-hl{display:flex;gap:14px;overflow-x:auto;padding:2px 4px 4px;scrollbar-width:none;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.cm-hl::-webkit-scrollbar{display:none}
+.cm-hl-li{flex:0 0 auto;scroll-snap-align:start}
+.cm-hl-i{display:flex;flex-direction:column;align-items:center;gap:7px;width:88px;padding:2px 0;border:0;border-radius:14px;background:none;color:inherit;text-align:center;cursor:help}
+button.cm-hl-i{cursor:pointer}
+.cm-hl-r{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#3A3A3C;transition:transform .3s var(--cm-ressort),background .2s}
+.cm-hl-in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:70px;height:70px;border-radius:50%;background:#1C1C1E;border:2px solid #000}
+.cm-hl-in svg{width:19px;height:19px;color:var(--cm-mu)}
+.cm-hl-in b{max-width:62px;font-size:13.5px;font-weight:700;line-height:1.1;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-hl-in b.pos{color:#30D158}.cm-hl-in b.neg{color:#FF453A}
+.cm-hl-in svg:only-child{width:26px;height:26px;color:#fff}
+.cm-hl-i em{max-width:88px;font-style:normal;font-size:12px;font-weight:550;line-height:1.25;color:rgba(235,235,245,.85)}
+.cm-hl-i:hover .cm-hl-r{background:#48484A;transform:scale(1.03)}
+/* Les onglets : Aperçu (le mur), Trophées, Enregistrés */
+.cm-ig-tabs{align-self:center}
+.cm-ig-tabs>button{height:38px;gap:7px}
+.cm-ig-tabs>button svg{width:16px;height:16px}
+.cm-ig-tabs>button em{font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
+.cm-ig-sec{padding:4px 2px}
+/* Le mur : des tuiles carrées, serrées, comme Instagram ; au survol, le respect et les commentaires */
+.cm-mur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:14px;overflow:hidden}
+.cm-mur .cm-tuile{border-radius:0}
+.cm-mur-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:44px 20px;border-radius:22px;background:rgba(118,118,128,.1)}
+.cm-mur-vide>svg{width:44px;height:44px;color:var(--cm-mu);stroke-width:1.4}
+.cm-mur-vide b{font-size:17px;font-weight:650;color:#fff}
+.cm-mur-vide span{max-width:380px;font-size:13.5px;line-height:1.5;color:var(--cm-mu)}
+.cm-mur-vide .cm-btn{margin-top:6px}
+.cm-tuile-sq{display:block;aspect-ratio:1;border-radius:0}
+/* Les 4 dernières semaines, sous la bio */
+.cm-ig-h .cm-pf-4s{display:flex;align-items:center;gap:22px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--cm-ln)}
+.cm-pf-4s-n{display:flex;flex-direction:column;align-items:flex-start}
 .cm-pf-4s-n span{font-size:12px;color:var(--cm-mu);white-space:nowrap}
-.cm-pf-4s-n b{font-size:40px;line-height:1;font-weight:650;letter-spacing:-.04em;color:#fff;margin:4px 0 2px}
+.cm-pf-4s-n b{font-size:34px;line-height:1;font-weight:650;letter-spacing:-.04em;color:#fff;margin:4px 0 2px}
 .cm-pf-4s-n em{font-style:normal;font-size:12.5px;color:var(--cm-mu)}
 /* les 4 semaines : une pastille pleine par jour tradé (verte, rouge), un point blanc au cœur les jours de payout,
    un petit point gris sans séance ; aujourd'hui sur une case grise */
@@ -377,20 +404,10 @@ html.sf-bloque{overflow:hidden}
 .cm-c4-l i.o{width:4px;height:4px;background:var(--cm-tuile);animation:none}
 @keyframes cm-pastille{from{transform:scale(0)}}
 /* Les onglets du profil */
-.cm-pf-tabs{align-self:flex-start}
+.cm-pf-tabs{align-self:center}
 .cm-pf-tabs>button{height:36px}
-/* Les colonnes */
-.cm-pf-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-.cm-pf-main{min-width:0;display:flex;flex-direction:column;gap:16px}
-.cm-pf-aside{min-width:0;display:flex;flex-direction:column;gap:16px}
-@media (min-height:880px){@container cmpf (min-width:940px){.cm-pf-aside{position:sticky;top:110px}}}
-@container cmpf (min-width:940px){.cm-pf-cols:not(.seul){grid-template-columns:minmax(0,1fr) 316px}}
 .cm-sec{padding:18px 20px}
 .cm-sec>.cm-h3:last-child{margin-bottom:0}
-.cm-flux-t{margin:6px 2px -4px}
-.cm-flux{display:flex;flex-direction:column;gap:16px}
-.cm-pf-duo{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@container cmpf (min-width:700px){.cm-pf-duo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
 /* Les trophées : le remplissage gris d'Apple ; gagné, le disque s'éclaircit et le symbole devient blanc */
 .cm-tro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
 .cm-tro.tout{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
@@ -408,33 +425,6 @@ html.sf-bloque{overflow:hidden}
 .cm-tr-n{font-style:normal;font-size:11.5px;font-weight:600;color:var(--cm-mu)}
 .cm-tr-ok{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.75)}
 .cm-tr-ok svg{width:13px;height:13px;stroke-width:2.4;color:rgba(235,235,245,.75)}
-/* Les exploits, la semaine, les graphiques */
-.cm-ex{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.cm-ex li{display:flex;align-items:center;gap:12px;padding:9px 0;animation:cm-monte .5s var(--cm-doux) both;animation-delay:calc(var(--k)*60ms)}
-.cm-ex li+li{border-top:1px solid var(--cm-ln)}
-.cm-ex-i{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-ex-i svg{width:21px;height:21px}
-.cm-ex-t{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.4;color:var(--cm-mu)}
-.cm-ex-t b{color:#fff;font-weight:600}
-.cm-ex-t a{color:var(--cm-tx);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
-.cm-ex-t em{font-style:normal;font-size:12px;color:var(--cm-mu2);margin-left:4px;white-space:nowrap}
-.cm-semaine{display:flex;flex-direction:column}
-.cm-semaine .cm-barres{margin-top:auto;padding-top:18px;height:110px}
-.cm-sem-k{display:grid;grid-template-columns:repeat(3,1fr)}
-.cm-sem-k>div{display:flex;flex-direction:column;gap:2px;padding:4px 14px}
-.cm-sem-k>div:first-child{padding-left:0}
-.cm-sem-k>div+div{border-left:1px solid var(--cm-ln)}
-.cm-sem-k b{font-size:28px;line-height:1.1;font-weight:650;letter-spacing:-.03em;color:#fff}
-.cm-sem-k b.pos{color:var(--cm-v-l)}
-.cm-sem-k span{font-size:12px;color:var(--cm-mu)}
-.cm-photos-b{margin-top:16px;padding-top:13px;border-top:1px solid var(--cm-ln)}
-.cm-photos-t{display:flex;align-items:center;gap:7px;margin-bottom:10px;font-size:12.5px;font-weight:550;color:var(--cm-mu)}
-.cm-photos-t svg{width:14px;height:14px;color:var(--cm-mu)}
-.cm-photos-t em{font-style:normal;color:var(--cm-mu2)}
-.cm-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.cm-photos button{aspect-ratio:1;padding:0;border:0;border-radius:12px;overflow:hidden;background:#0A0A0B}
-.cm-photos img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--cm-doux)}
-.cm-photos button:hover img{transform:scale(1.05)}
 /* L'histogramme de l'année : des barres pleines (séances en gris, jours verts et payouts en vert), la grille en filets */
 .cm-histo-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 16px}
 .cm-histo-tot{margin-left:auto;font-size:12.5px;color:var(--cm-mu)}
@@ -454,74 +444,37 @@ html.sf-bloque{overflow:hidden}
 .cm-histo-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
 /* étroit : un mois sur deux, les noms ne se chevauchent plus */
 @container cmpf (max-width:600px){.cm-histo-x span:nth-child(even){display:none}}
-/* Une activité */
-.cm-pa{padding:18px 20px 12px}
-.cm-pa-h{display:flex;align-items:center;gap:10px;margin:0 0 12px}
-.cm-pa-h>div{display:flex;flex-direction:column;gap:1px;min-width:0}
-.cm-pa-h b{font-size:14px;font-weight:600;color:#fff}
-.cm-pa-h span{font-size:12px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-pa-t{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:18px;font-weight:650;line-height:1.3;letter-spacing:-.015em;color:#fff;cursor:pointer;border-radius:6px}
-.cm-pa-t:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.35);text-underline-offset:4px}
-.cm-pa-ic{flex:0 0 auto;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pa-ic svg{width:18px;height:18px}
-.cm-pa-p{margin:0 0 14px;font-size:14px;line-height:1.55;color:rgba(235,235,245,.86);white-space:pre-wrap;overflow-wrap:anywhere}
-.cm-pa-k{grid-template-columns:1.4fr 1fr 1fr 1fr .9fr;margin:0 0 10px}
-.cm-pa-k.sans-r{grid-template-columns:1.4fr 1fr 1fr 1fr}
-.cm-pa-r b{display:inline-flex;align-items:center;gap:5px}
-.cm-pa-r b svg{width:16px;height:16px;color:var(--cm-mu)}
-.cm-pa-seg{font-size:12.5px;color:var(--cm-mu);margin:0 0 12px}
-.cm-pa-seg b{font-weight:600}
-.cm-pa-pr{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:14px;font-size:13.5px;font-weight:600;color:#fff;background:var(--cm-remp);border:0}
-.cm-pa-pr svg{width:20px;height:20px;color:var(--cm-mu)}
-.cm-pa-m{display:grid;gap:8px;margin:0 0 10px}
-.cm-pa-m.n2{grid-template-columns:1.4fr 1fr}
-.cm-pa-cv{position:relative;padding:12px 8px 8px;border-radius:14px;background:rgba(118,118,128,.12);border:0}
-.cm-pa-img{border-radius:14px;overflow:hidden;background:#0A0A0B;border:1px solid var(--cm-ln)}
-.cm-pa-img img{display:block;width:100%;height:100%;max-height:260px;object-fit:cover;cursor:zoom-in}
-.cm-pa-f{display:flex;align-items:center;gap:4px;padding-top:8px;border-top:1px solid var(--cm-ln)}
-.cm-pa-f>span{flex:1 1 auto;font-size:12.5px;color:var(--cm-mu)}
-/* Les posts en tuiles */
-.cm-tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.cm-tuile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;border-radius:16px;overflow:hidden;
-  border:0;background:rgba(118,118,128,.12);color:inherit;text-align:left;transition:transform .3s var(--cm-ressort),background .2s}
-.cm-tuile:hover{transform:translateY(-2px);background:rgba(118,118,128,.2)}
-.cm-tuile-d{font-size:11.5px;color:var(--cm-mu)}
-.cm-tuile b{font-size:17px;font-weight:650;letter-spacing:-.02em}
-.cm-tuile .cm-cv{position:absolute;left:0;right:0;bottom:30px}
+/* Une tuile du mur : carrée ; une séance (son jour, son net publié, sa courbe), une image (le certificat d'un
+   payout aussi), une annonce, un texte. Au survol, le voile et les chiffres d'Instagram ; le symbole d'en haut à
+   droite dit un carrousel, un graphique, un certificat, un repartage. */
+.cm-tuile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;overflow:hidden;
+  border:0;background:#161618;color:inherit;text-align:left;cursor:pointer}
+.cm-tuile.big{grid-column:span 2;grid-row:span 2}
+.cm-tuile-d{font-size:11.5px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cm-tuile>b{font-size:17px;font-weight:650;letter-spacing:-.02em}
+.cm-tuile.big>b{font-size:26px}
+.cm-tuile .cm-cv{position:absolute;left:0;right:0;bottom:16px}
 .cm-tuile .cm-cv svg{clip-path:none}
 .cm-tuile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cm-tuile p{margin:0;font-size:12.5px;line-height:1.45;color:var(--cm-tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
-.cm-tuile-n{position:absolute;left:10px;bottom:8px;display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:12px;font-weight:600;color:#fff;
-  padding:3px 9px 3px 7px;border-radius:999px;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.cm-tuile-n svg{width:13px;height:13px}
-.cm-tuile-n span{display:inline-flex;align-items:center;gap:5px;margin-left:6px}
-/* Les records : la liste des Réglages d'iOS, une tuile grise par ligne */
-.cm-rec{display:flex;flex-direction:column}
-.cm-rec-l{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:11px 0}
-.cm-rec-l+.cm-rec-l{border-top:1px solid var(--cm-ln)}
-.cm-rec-i{grid-row:1/3;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-rec-i svg{width:20px;height:20px}
-.cm-rec-n{font-size:13.5px;color:var(--cm-tx)}
-.cm-rec-l>b{grid-row:1/3;grid-column:3;font-size:16px;font-weight:650;color:#fff;text-align:right}
-.cm-rec-l>em{grid-column:2;font-style:normal;font-size:12px;color:var(--cm-mu)}
-.cm-rec-l>em:empty{display:none}
-/* Abonnements et abonnés */
-.cm-abos{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-@container cmpf (min-width:640px){.cm-abos{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.cm-u{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 0}
-.cm-u+.cm-u{border-top:1px solid var(--cm-ln)}
-.cm-u>.cm-nom{flex:1 1 auto;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-dem-l .cm-u .cm-btn{flex:0 0 auto}
-/* La colonne de droite : ses prop firms (le logo tel quel, ou le sigle sur la teinte pleine de la firme), la comparaison */
-.cm-clubs{display:flex;flex-wrap:wrap;gap:8px}
-.cm-clubs>span{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:var(--fc);box-shadow:none}
-.cm-clubs>span.logo{background:#1C1C1E}
-.cm-clubs>span i{font-style:normal;font-size:13px;font-weight:700;color:#fff}
-.cm-clubs>span.logo .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
-.cm-clubs>span.logo .jd-flogo img{padding:18%}
+.cm-tuile.big p{font-size:15px;-webkit-line-clamp:9}
+.cm-t-pb,.cm-t-ev{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;justify-content:center}
+.cm-t-pb .jd-flogo{width:38px;height:38px;border-radius:10px}
+.cm-t-pb b{font-size:20px;font-weight:700}
+.cm-t-pb em,.cm-t-ev em{font-style:normal;font-size:12px;color:var(--cm-mu)}
+.cm-t-ev svg{width:22px;height:22px;color:var(--cm-mu)}
+.cm-t-ev b{font-size:13.5px;font-weight:600;line-height:1.3;color:#fff;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cm-tuile-b{position:absolute;top:9px;right:9px;z-index:1;display:grid;place-items:center;width:24px;height:24px;color:#fff;pointer-events:none}
+.cm-tuile-b svg{width:20px;height:20px}
+.cm-tuile-n{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:15px;font-weight:700;color:#fff;
+  background:rgba(0,0,0,.45);opacity:0;transition:opacity .18s}
+.cm-tuile-n svg{width:19px;height:19px}
+.cm-tuile-n span{display:inline-flex;align-items:center;gap:6px;margin-left:16px}
+.cm-tuile:hover .cm-tuile-n,.cm-tuile:focus-visible .cm-tuile-n{opacity:1}
+/* Côte à côte (une feuille) */
 .cm-cmp{width:100%;border-collapse:collapse;font-size:13px}
 #view-commu .cm-cmp th{padding:2px 0 10px;font-weight:600;color:#fff!important;text-align:center;vertical-align:bottom;background:transparent!important;border:0!important;position:static}
-.cm-cmp th .cm-bl{display:grid;margin:0 auto 5px}
+.cm-cmp th .cm-ro{display:grid;margin:0 auto 5px}
 .cm-cmp th span{display:block;max-width:90px;margin:0 auto;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-cmp td{padding:8px 4px;border-top:1px solid var(--cm-ln);color:var(--cm-mu);text-align:center;font-variant-numeric:tabular-nums}
 #view-commu .cm-cmp tbody tr:hover td{background:transparent!important}
@@ -538,18 +491,12 @@ html.sf-bloque{overflow:hidden}
 .cm-pf-cad svg{width:32px;height:32px}
 .cm-pf-prive>b{font-size:18px;font-weight:650;color:#fff}
 .cm-pf-prive>p{margin:0;max-width:420px;font-size:14px;line-height:1.55;color:var(--cm-mu)}
-.cm-pf-prive-k{display:flex;gap:30px;margin:6px 0 8px}
-.cm-pf-prive-k>div{display:flex;flex-direction:column;align-items:center}
-.cm-pf-prive-k b{font-size:22px;font-weight:650;color:#fff}
-.cm-pf-prive-k span{font-size:12px;color:var(--cm-mu)}
-.cm-pf-verrou .cm-pf-qui{padding-top:54px}
 /* L'arrivée sur un profil */
-.cm-pf.cm-entre .cm-pf-m{animation:cm-tuile .6s var(--cm-doux) both;animation-delay:calc(var(--k)*60ms)}
-@keyframes cm-tuile{from{opacity:0;transform:scale(.95)}}
-.cm-pf.cm-entre .cm-pf-bl{animation:cm-blason .7s var(--cm-ressort) .15s both}
-@keyframes cm-blason{from{opacity:0;transform:translateY(14px) scale(.92)}}
-.cm-pf.cm-entre .cm-pf-qui,.cm-pf.cm-entre .cm-pf-act,.cm-pf.cm-entre .cm-pf-bas{animation:cm-monte .6s var(--cm-doux) .2s both}
-.cm-pf.cm-entre .cm-pf-cols{animation:cm-monte .6s var(--cm-doux) .3s both}
+.cm-pf.cm-entre .cm-ig-av{animation:cm-blason .7s var(--cm-ressort) .1s both}
+@keyframes cm-blason{from{opacity:0;transform:scale(.9)}}
+.cm-pf.cm-entre .cm-ig-id,.cm-pf.cm-entre .cm-ig-bio,.cm-pf.cm-entre .cm-pf-4s{animation:cm-monte .6s var(--cm-doux) .15s both}
+.cm-pf.cm-entre .cm-hl-li{animation:cm-monte .5s var(--cm-doux) both;animation-delay:calc(.2s + var(--k,0)*40ms)}
+.cm-pf.cm-entre .cm-ig-c{animation:cm-monte .6s var(--cm-doux) .28s both}
 
 /* ═══ LES FEUILLES : modifier le profil, abonnés (le verre épais d'apple.css, sans liseré) ═══ */
 .cm-ov{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:24px}
@@ -569,7 +516,6 @@ html.sf-bloque{overflow:hidden}
 .cm-e-photo>div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .cm-e-photo b{font-size:14.5px;font-weight:600;color:#fff}
 .cm-e-photo span{font-size:12.5px;color:var(--cm-mu);margin-bottom:6px}
-.cm-e-photo .cm-bl{filter:none}
 /* ton style : les pastilles grises ; choisies, le pouce gris */
 .cm-e-tags{display:flex;flex-wrap:wrap;gap:6px}
 .cm-e-tags button{height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);border:0;background:rgba(118,118,128,.18);transition:background .2s,color .2s}
@@ -608,35 +554,41 @@ html.sf-bloque{overflow:hidden}
   .cm-story{flex-basis:74px}
 }
 @container cmpf (max-width:760px){
-  .cm-pf-mos{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,74px)}
-  .cm-pf-m:nth-child(n){grid-column:auto;grid-row:auto}
-  .cm-pf-id{grid-template-columns:auto minmax(0,1fr);margin-top:-36px;padding:0 6px 4px}
-  .cm-pf-bl .cm-bl.xl{width:88px;height:101px}
-  .cm-pf-bl .cm-bl.xl .cm-av{font-size:30px}
-  .cm-pf-qui{grid-column:1/-1;padding-top:6px}
-  .cm-pf-qui h2{font-size:24px}
-  .cm-pf-act{grid-column:2;grid-row:1;padding-top:44px;justify-content:flex-end}
-  .cm-pf-bas{grid-template-columns:minmax(0,1fr);padding:12px 4px 4px}
-  .cm-pf-soc{display:grid;grid-template-columns:repeat(4,auto)}
-  .cm-pf-soc>*{min-width:0;padding:8px 6px}
-  .cm-pf-soc b{font-size:19px}
-  .cm-pf-4s{justify-content:space-between;gap:12px}
-  .cm-pf-4s-n{align-items:flex-start;text-align:left}
-  .cm-pf-4s-n b{font-size:34px}
+  .cm-ig-h{padding:16px 16px 14px}
+  .cm-ig-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px 18px}
+  .cm-ro.xl{width:86px;height:86px}.cm-ro.xl .cm-av{font-size:28px}
+  .cm-ig-av.story .cm-ro.xl{width:80px;height:80px}
+  .cm-pf-ok{width:26px;height:26px;right:-2px;bottom:0}.cm-pf-ok svg{width:22px;height:22px}
+  .cm-ig-id{display:contents}
+  .cm-ig-l1{grid-column:1/-1;grid-row:2;flex-direction:column;align-items:stretch;gap:10px}
+  .cm-ig-l1 h2{font-size:22px}
+  .cm-pf-act{width:100%}
+  .cm-pf-act>.cm-btn{flex:1 1 auto}
+  .cm-ig-n{grid-column:2;grid-row:1;justify-content:space-around;gap:0}
+  .cm-ig-n>*{align-items:center;min-width:0;padding:6px 4px;margin:0;text-align:center}
+  .cm-ig-n>button{margin:0;padding-left:4px}
+  .cm-ig-n b{font-size:19px}
+  .cm-ig-n span{font-size:12.5px}
+  .cm-ig-id>.cm-pf-lis{grid-column:1/-1}
+  .cm-ig-bio{margin-top:14px}
+  .cm-ig-h .cm-pf-4s{justify-content:space-between;gap:12px}
+  .cm-pf-4s-n b{font-size:30px}
   .cm-c4-j,.cm-c4-l{grid-template-columns:repeat(7,22px)}
   .cm-c4-l>span{height:22px}
   .cm-tro{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
   .cm-sec{padding:16px 14px}
-  .cm-pa{padding:16px 14px 10px}
-  .cm-pa-k{grid-template-columns:1fr 1fr 1fr;row-gap:12px}
-  .cm-pa-k>div:nth-child(4){padding-left:0;border-left:0}
-  .cm-pa-k.sans-r{grid-template-columns:1fr 1fr}
-  .cm-pa-k.sans-r>div:nth-child(3){padding-left:0;border-left:0}
-  .cm-pa-k.sans-r>div:nth-child(4){padding-left:12px;border-left:1px solid var(--cm-ln)}
-  .cm-pa-m.n2{grid-template-columns:1fr}
-  .cm-tuiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .cm-photos{grid-template-columns:repeat(4,1fr)}
+  .cm-hl{gap:8px}
+  .cm-hl-i{width:76px}
+  .cm-hl-r{width:66px;height:66px}.cm-hl-in{width:60px;height:60px}
+  .cm-hl-in b{font-size:12px;max-width:54px}
+  .cm-hl-i em{font-size:11.5px}
   .cm-pf-tabs{align-self:stretch}
+  .cm-mur{gap:2px;border-radius:10px}
+  .cm-tuile{padding:8px}
+  .cm-tuile>b{font-size:14px}
+  .cm-tuile-d{font-size:10.5px}
+  .cm-tuile p{font-size:11px;-webkit-line-clamp:4}
+  .cm-tuile.big>b{font-size:20px}
 }
 @container cmpf (max-width:760px){
   .cm-tro:not(.tout){display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
@@ -645,12 +597,18 @@ html.sf-bloque{overflow:hidden}
   .cm-tro.tout{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container cmpf (max-width:420px){
-  .cm-pf-act .cm-pf-edit{padding:0 12px}
   .cm-pf-act .cm-pf-edit svg{display:none}
-  .cm-pf-4s-n b{font-size:30px}
+  /* les trois nombres tiennent à côté de la photo (« publications », « abonnements ») */
+  .cm-ig-top{column-gap:12px}
+  .cm-ro.xl{width:76px;height:76px}.cm-ro.xl .cm-av{font-size:25px}
+  .cm-ig-av.story .cm-ro.xl{width:70px;height:70px}
+  .cm-ig-n>*,.cm-ig-n>button{padding:6px 2px}
+  .cm-ig-n b{font-size:18px}
+  .cm-ig-n span{font-size:11.5px;letter-spacing:-.01em}
+  .cm-pf-4s-n b{font-size:28px}
   .cm-c4-j,.cm-c4-l{grid-template-columns:repeat(7,20px);gap:2px}
   .cm-c4-l>span{height:20px}
-  .cm-sem-k b{font-size:24px}
+  .cm-tuile .cm-cv{bottom:8px}
 }
 @media (max-width:760px){
   .cm-sv-nav{display:none}
@@ -672,8 +630,7 @@ html.sf-bloque{overflow:hidden}
   .cm-pouls-e{min-height:40px}
   .cm-story{min-height:40px}
   .cm-histo-ctl .cm-rail>button{min-height:40px}
-  .cm-u>.cm-nom{display:inline-flex;align-items:center;min-height:40px}
-  .cm-pa-t{min-height:40px}
+  .cm-ig-n>button{min-height:40px}
   .cm-voir,.cm-lire{display:flex;align-items:center}
   .cm-texte:not(.long) .cm-lire{display:none}
 }

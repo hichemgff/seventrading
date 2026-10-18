@@ -486,7 +486,15 @@ function obE_trading(e){
   }).join('');
   return obTete(e,'Comment tu trades ?','Pour régler ton espace sur ta façon de faire. Rien n’est définitif.')
     +obBloc('Depuis quand tu trades','',obRadios(xp,'Depuis quand tu trades','g4'),'ob-st" style="--i:1')
-    +obBloc('Ton style','Plusieurs choix possibles','<div class="ob-grille g3">'+st+'</div>','ob-st" style="--i:2');
+    +obBloc('Ton style','Plusieurs choix possibles','<div class="ob-grille g3">'+st+'</div>'+obModeNote(S.styles),'ob-st" style="--i:2');
+}
+// Le tableau de bord que donne ton style (outils/swing/mode.js) : Scalping, Swing, ou les deux — on passe de l'un à l'autre en haut.
+function obModeNote(st){
+  if(typeof jdModesDeStyles!=='function'||!st||!st.length)return '';
+  var M=jdModesDeStyles(st),t=M.modes.length>1?'Tu auras les deux tableaux de bord, Scalping et Swing : tu passes de l’un à l’autre en haut de l’accueil.'
+    :M.mode==='swing'?'Tu auras le tableau de bord Swing : ta semaine, tes positions, tes week-ends. Le Scalping reste à un clic.'
+    :'Tu auras le tableau de bord Scalping : ta séance, minute par minute. Le Swing reste à un clic.';
+  return '<p class="ob-discret ob-mode" role="status">'+obIco(M.modes.length>1||M.mode==='swing'?'vague':'eclair','xs')+'<span>'+t+'</span></p>';
 }
 
 /* ── 3. Tes marchés ── */
@@ -1140,6 +1148,9 @@ async function obEcrire(){
   // Ton trading et tes marchés.
   var setup=Object.assign({},d.setup||{});
   if(!P.trading){setup.experience=S.xp||'';setup.styles=S.styles.slice()}
+  // Le mode du tableau de bord suit ton style (outils/swing/mode.js) : Swing seul → Swing ; Swing et un style de la journée
+  // → les deux, le Scalping d'abord ; sinon le Scalping.
+  if(!P.trading&&typeof jdModesDeStyles==='function'){var MD=jdModesDeStyles(S.styles);d.mode=MD.mode;d.modes=MD.modes;res.mode=MD.mode;res.modes=MD.modes}
   if(!P.marches){setup.instruments=S.instruments.slice();setup.plateformes=S.plateformes.slice();d.tvFuseau=S.fuseau||'Europe/Paris'}
   setup.instrument=(setup.instruments&&setup.instruments.length)?setup.instruments.join(', '):(setup.instrument||'—');
   setup.firmes=S.firmes.filter(function(x){return x!=='_autre'});
@@ -1165,6 +1176,10 @@ async function obEcrire(){
 
   // Les comptes, leurs achats, leurs groupes.
   var crees=[];
+  // Le mode de chaque compte suit ton style (outils/swing/sw-comptes.js) : Swing seul → ses comptes en Swing ; Swing et
+  // un style de la journée → dans les deux modes ; sinon rien (un compte sans mode est un compte de scalping).
+  var MC=!P.trading&&typeof jdModesDeStyles==='function'?jdModesDeStyles(S.styles):null;
+  var modeC=MC?(MC.modes.length>1?'deux':MC.mode==='swing'?'swing':''):'';
   if(S.chemin&&S.chemin!=='debut'&&!P.comptes){
     var suiv={'-C':0,'-F':0};
     Object.keys(d.accounts).forEach(function(n){var m=/^ACC-(\d+)(-C|-F)/.exec(n);if(m)suiv[m[2]]=Math.max(suiv[m[2]],+m[1])});
@@ -1192,6 +1207,7 @@ async function obEcrire(){
           funded:{target:typeof getFundedDailyTarget==='function'?getFundedDailyTarget(size):250,phaseTotal:phase==='funded'&&cible>0?cible:(typeof objectifFundedDefaut==='function'?objectifFundedDefaut(size):Math.round(size*.025)),days:[]}
         };
         if(c.ph==='live')acc.live=true;
+        if(modeC)acc.mode=modeC;
         if(c.cpf){acc.cpf=Object.assign({},c.cpf);(c.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})})}
         // Le buffer de la firme n'est pas recopié : fundedCycle le lit en direct dans le comparateur (acc.cpf) ; un live
         // n'a pas la règle du financé.
@@ -1282,7 +1298,8 @@ function obArrivee(res){
     +'<div class="ob-hero-logo"><div class="au-logo-w grand" aria-hidden="true"><span class="au-ombre"></span><span class="au-logo"></span><span class="au-arete"></span><span class="au-logo-reflet"></span></div><i class="ob-hero-anneau" aria-hidden="true"></i></div>'
     +'<p class="ob-sur ob-st" style="--i:1"><i class="ob-pt v" aria-hidden="true"></i>Ton espace est prêt</p>'
     +'<h1 class="ob-h ob-arr-h ob-st" id="ob-arr-t" tabindex="-1" style="--i:2">Bienvenue à bord'+nom+'.</h1>'
-    +'<p class="ob-p ob-st" style="--i:3">Tout est en place. Deux minutes de visite guidée, et tu sauras où trouver chaque chose.</p>'
+    +'<p class="ob-p ob-st" style="--i:3">Tout est en place. Deux minutes de visite guidée, et tu sauras où trouver chaque chose.'
+      +(res.modes&&res.modes.length>1?' Tes deux tableaux de bord t’attendent : Scalping et Swing, la bascule est en haut de l’accueil.':res.mode==='swing'?' Ton tableau de bord Swing t’attend : ta semaine, tes positions, tes week-ends.':'')+'</p>'
     +'<div class="ob-arr-k">'+chiffres.map(function(c,i){
       return '<div class="ob-arr-c ob-st" style="--i:'+(4+i)+'"><span>'+obIco(c[2])+'</span><b>'+obEsc(String(c[0]))+'</b><em>'+obEsc(c[1])+'</em></div>'}).join('')+'</div>'
     +'<div class="ob-hero-act ob-st" style="--i:8">'

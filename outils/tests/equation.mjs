@@ -528,7 +528,23 @@ const deborde=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');if(!
   return [...new Set(out)].slice(0,6)});
 await ouvrirEq();await p.waitForTimeout(300);await p.clock.runFor(600);await p.waitForTimeout(300);
 let c0=await cfg();
-ok(c0&&c0.et===0&&/Quel marché trades-tu/.test(c0.h)&&/lit partout/.test(c0.dit)&&/Question 1 sur 5/.test(c0.sur),'première ouverture : la stratégie s’ouvre d’abord, une question par écran ('+(c0&&c0.h)+')');
+// La première question (16 octobre 2026) : ta stratégie de trading — la bibliothèque, la tienne à créer, la fiche de celle choisie.
+ok(c0&&c0.et===0&&/Quelle est ta stratégie/.test(c0.h)&&/Question 1 sur 6/.test(c0.sur)&&c0.cartes.length===10&&c0.cartes[0].v==='minotor'&&c0.cartes[0].on&&c0.cartes.filter(x=>x.on).length===1
+  &&await p.evaluate(()=>!!document.querySelector('#eq-cfg [data-f="st-cree"]')&&/Contrarien Minotor/.test(document.querySelector('#eq-cfg .eq-std').textContent)),
+  'première ouverture : ta stratégie d’abord, une question par écran (« '+(c0&&c0.h)+' » : dix stratégies, la stratégie d’origine choisie, « Créer ma stratégie », sa fiche)');
+ok(c0&&c0.passer&&c0.inerte&&!c0.titles&&!c0.selects&&!c0.cases&&c0.focus==='eq-cfg-h','la stratégie : « Passer » ; l’équation derrière est inerte ; ni title, ni menu natif, ni case native ; le focus sur la question');
+{const d0=await deborde();ok(!d0.length,'la stratégie : rien ne déborde'+(d0.length?' : '+d0.join(', '):''));}
+await shot('cfg_strategie');
+ok(await p.evaluate(()=>!getUserData().eqProfil&&!getUserData().rituals['2026-10-14']),'rien n’est écrit tant qu’on n’enregistre pas');
+// Échap au premier écran de la première fois : l'équation se ferme, rien d'enregistré.
+await p.keyboard.press('Escape');await p.waitForTimeout(200);
+ok(await p.evaluate(()=>!document.getElementById('eq').classList.contains('on')&&!getUserData().eqProfil&&!EQ.cfg),'Échap au premier écran : l’équation se ferme sans rien enregistrer');
+await ouvrirEq();await p.waitForTimeout(300);await p.clock.runFor(400);await p.waitForTimeout(200);
+c0=await cfg();ok(c0&&c0.et===0,'rouverte : la stratégie revient (rien n’avait été enregistré)');
+// Entrée continue : le marché.
+await p.keyboard.press('Enter');await p.waitForTimeout(250);
+c0=await cfg();
+ok(c0&&c0.et===1&&/Quel marché trades-tu/.test(c0.h)&&/lit partout/.test(c0.dit)&&/Question 2 sur 6/.test(c0.sur),'Entrée : la question du marché ('+(c0&&c0.h)+')');
 ok(c0&&c0.cartes.length===8&&c0.cartes.slice(0,6).map(x=>x.v).join(',')==='NQ,ES,YM,RTY,CL,GC'&&c0.cartes[0].on&&c0.cartes[0].reco&&c0.cartes.filter(x=>x.reco).length===1&&/MNQ/.test(c0.cartes[0].t)&&/M2K/.test(c0.cartes[3].t)&&/MGC/.test(c0.cartes[5].t),
   'les six marchés de l’onboarding avec leur micro ; le conseillé (le premier choisi à l’onboarding) est déjà posé et marqué');
 // Le contrat (choix de l'utilisateur : « il faut demander si c'est du micro Nasdaq ou du mini ») : sous le marché, aucun choisi d'office.
@@ -537,14 +553,8 @@ ok(c0&&c0.cartes.length===8&&c0.cartes.slice(0,6).map(x=>x.v).join(',')==='NQ,ES
  ok(ct.v==='mini:0,micro:-1'&&/mini ou en micro/.test(ct.t)&&/20 \$ le point/.test(ct.d)&&/2 \$ le point/.test(ct.d),'question 1 : « mini ou micro ? » sous le marché (aucun choisi d’office, atteignable au clavier ; « '+ct.d+' »)');}
 ok(c0&&c0.passer&&c0.inerte&&!c0.titles&&!c0.selects&&!c0.cases&&c0.focus==='eq-cfg-h','« Passer » ; l’équation derrière est inerte ; ni title, ni menu natif, ni case native ; le focus sur la question'
   +(c0?' ('+JSON.stringify({passer:c0.passer,inerte:c0.inerte,titles:c0.titles,selects:c0.selects,cases:c0.cases,focus:c0.focus})+')':''));
-ok(await p.evaluate(()=>!getUserData().eqProfil&&!getUserData().rituals['2026-10-14']),'rien n’est écrit tant qu’on n’enregistre pas');
-let deb=await deborde();ok(!deb.length,'écran 1 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+let deb=await deborde();ok(!deb.length,'écran 2 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
 await shot('cfg_marche');
-// Échap au premier écran de la première fois : l'équation se ferme, rien d'enregistré.
-await p.keyboard.press('Escape');await p.waitForTimeout(200);
-ok(await p.evaluate(()=>!document.getElementById('eq').classList.contains('on')&&!getUserData().eqProfil&&!EQ.cfg),'Échap au premier écran : l’équation se ferme sans rien enregistrer');
-await ouvrirEq();await p.waitForTimeout(300);await p.clock.runFor(400);await p.waitForTimeout(200);
-c0=await cfg();ok(c0&&c0.et===0,'rouverte : la stratégie revient (rien n’avait été enregistré)');
 // Le clavier : flèche → l'ES ; Entrée continue.
 await p.focus('#eq-cfg .eq-cc.on');await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
 let k1=await p.evaluate(()=>({m:EQ.cfg.P.marche,a:EQ.cfg.P.ampMin,f:document.activeElement&&document.activeElement.dataset.v}));
@@ -554,12 +564,12 @@ let c1=await cfg();const amp=()=>p.evaluate(()=>({v:document.querySelector('#eq-
   reco:document.querySelector('#eq-cfg .eq-amp-reco').textContent,ts:[...document.querySelectorAll('#eq-cfg .eq-amp-t')].map(t=>t.textContent),n:(document.querySelector('#eq-cfg .eq-amp-ap .eq-cfg-n')||{}).textContent||'',
   st:(document.querySelector('#eq-cfg .eq-amp-ap .eq-cfg-st')||{}).textContent||'',aria:(document.querySelector('#eq-cfg .eq-amp-v')||{getAttribute:()=>''}).getAttribute('aria-label')}));
 let a1=await amp();
-ok(c1.et===1&&/^Quelle amplitude attends-tu \?$/.test(nb(c1.h))&&/^Ton amplitude de base\. Chaque matin, chaque compte l’ajuste selon son type et son avancement — plus il doit être protégé, plus il attend un grand mouvement — et selon la volatilité de la semaine passée\.$/.test(c1.dit)
+ok(c1.et===2&&/^Quelle amplitude attends-tu \?$/.test(nb(c1.h))&&/^Ton amplitude de base\. Chaque matin, chaque compte l’ajuste selon son type et son avancement — plus il doit être protégé, plus il attend un grand mouvement — et selon la volatilité de la semaine passée\.$/.test(c1.dit)
   &&a1.v==='10'&&a1.u==='pts'&&!a1.usd&&a1.aria==='Ton amplitude de base','Entrée continue : « '+nb(c1.h)+' » — ton amplitude de base sur l’ES, 10 pts (sans équivalent en dollars)');
 await p.click('#eq-cfg [data-f="amp-plus"]');await p.waitForTimeout(120);
 a1=await amp();ok(a1.v==='11'&&/Conseillé : 10 pts/.test(nb(a1.reco)),'+ : 11 pts (pas d’un point sur l’ES), « Conseillé : 10 pts »');
 await p.keyboard.press('Escape');await p.waitForTimeout(150);
-c1=await cfg();ok(c1.et===0&&c1.cartes.find(x=>x.on).v==='ES','Échap revient d’un écran (l’ES reste choisi)');
+c1=await cfg();ok(c1.et===1&&c1.cartes.find(x=>x.on).v==='ES','Échap revient d’un écran (l’ES reste choisi)');
 await p.click('#eq-cfg .eq-cc[data-v="NQ"]');await p.waitForTimeout(150);
 k1=await p.evaluate(()=>({m:EQ.cfg.P.marche,a:EQ.cfg.P.ampMin}));
 ok(k1.m==='NQ'&&k1.a===65,'retour au Nasdaq : une base à toi (11 pts ES) est ramenée à la même échelle, au pas du Nasdaq ('+k1.a+' pts)');
@@ -576,7 +586,7 @@ await p.click('#eq-cfg [data-f="amp-plus"]');await p.click('#eq-cfg [data-f="amp
 a1=await amp();
 ok(a1.v==='80'&&/^Challenge85 pts/.test(nb(a1.ts[0]))&&/^Financé90 pts/.test(nb(a1.ts[1]))&&/^Live100 pts/.test(nb(a1.ts[2])),'base 80 pts : 85, 90, 100 pts aujourd’hui ('+tsTxt()+')');
 await p.click('#eq-cfg [data-f="amp-reco"]');await p.waitForTimeout(150);
-deb=await deborde();ok(!deb.length,'écran 2 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+deb=await deborde();ok(!deb.length,'écran 3 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
 await shot('cfg_amplitude');
 await p.keyboard.press('Enter');await p.waitForTimeout(250);
 // ── Les heures : des cases (plusieurs sessions à la fois) et tes tranches ──
@@ -590,7 +600,7 @@ const hcfg=()=>p.evaluate(()=>{const c=document.getElementById('eq-cfg');return 
   x:c.querySelectorAll('.eq-hp-x').length,plus:!!c.querySelector('[data-f="h-plus"]'),toast:(document.getElementById('eq-toast')||{}).textContent||'',
   et:EQ.cfg.etape,focus:document.activeElement&&document.activeElement.dataset.f}});
 const hset=async(f,v)=>{await p.evaluate(({f,v})=>{const a=document.querySelector('#eq-cfg [data-f="'+f+'"]');a.value=v;a.dispatchEvent(new Event('change',{bubbles:true}))},{f,v});await p.waitForTimeout(80)};
-ok(c2.et===2&&/Quand trades-tu/.test(c2.h)&&c2.cartes.length===5&&c2.cartes.map(x=>x.v).join(',')==='ouverture,seance,europe,asie,perso'&&c2.cartes[0].on&&c2.cartes[0].reco&&c2.cartes.filter(x=>x.on).length===1
+ok(c2.et===3&&/Quand trades-tu/.test(c2.h)&&c2.cartes.length===5&&c2.cartes.map(x=>x.v).join(',')==='ouverture,seance,europe,asie,perso'&&c2.cartes[0].on&&c2.cartes[0].reco&&c2.cartes.filter(x=>x.on).length===1
   &&/15:30 → 17:30/.test(c2.cartes[0].t)&&/15:30 → 22:00/.test(c2.cartes[1].t)&&/09:00 → 15:30/.test(c2.cartes[2].t)&&/^Session Asian00:00 → 09:00/.test(c2.cartes[3].t)&&/Coche une ou plusieurs sessions/.test(c2.dit),
   'les heures : ouverture US 15:30 → 17:30 (conseillé), toute la séance 15:30 → 22:00, session européenne 09:00 → 15:30, Session Asian 00:00 → 09:00 (comme dans la Discipline), tes horaires');
 let hc=await hcfg();
@@ -639,7 +649,7 @@ ok(refus1==='{"sessions":[],"perso":[{"de":"14:00","a":"16:15"}]}'&&/Garde au mo
   'au moins une session ou une tranche : retirer la dernière tranche, ou décocher « Tes horaires » sans session, est refusé (« '+toast1+' »)');
 // Une tranche sans durée bloque « Continuer » ; corrigée, elle passe.
 await hset('h-a-0','14:00');await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(150);
-hc=await hcfg();ok(hc.et===2&&/Indique une heure de début et une heure de fin pour chaque tranche/.test(hc.toast),'une tranche de 14:00 à 14:00 : « Continuer » refuse (« '+hc.toast+' »)');
+hc=await hcfg();ok(hc.et===3&&/Indique une heure de début et une heure de fin pour chaque tranche/.test(hc.toast),'une tranche de 14:00 à 14:00 : « Continuer » refuse (« '+hc.toast+' »)');
 await hset('h-a-0','16:15');
 // Décocher « Tes horaires » (avec une session cochée) les met de côté ; les recocher les retrouve.
 await p.click('#eq-cfg .eq-cc[data-v="ouverture"]');await p.click('#eq-cfg .eq-cc[data-v="asie"]');await p.waitForTimeout(100);
@@ -652,7 +662,7 @@ ok(sans==='{"sessions":["ouverture","asie"],"perso":[]}'&&timeSans===0&&hc.h==='
 deb=await deborde();ok(!deb.length,'écran 3 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
 // Entrée sur une case : continue, sans la cocher.
 await p.focus('#eq-cfg .eq-cc[data-v="europe"]');await p.keyboard.press('Enter');await p.waitForTimeout(250);
-ok(await p.evaluate(()=>EQ.cfg.etape===3&&JSON.stringify(EQ.cfg.P.heures.sessions)==='["ouverture","asie"]'),'Entrée sur une case : la question suivante, sans rien cocher');
+ok(await p.evaluate(()=>EQ.cfg.etape===4&&JSON.stringify(EQ.cfg.P.heures.sessions)==='["ouverture","asie"]'),'Entrée sur une case : la question suivante, sans rien cocher');
 const arb=()=>p.evaluate(()=>({h:document.querySelector('#eq-cfg h2').textContent,svg:!!document.querySelector('#eq-cfg .eq-arbre svg path.eq-ar-p'),m:document.querySelectorAll('#eq-cfg .eq-ar-e').length,
   chips:[...document.querySelectorAll('#eq-cfg .eq-ar-c')].map(c=>c.textContent+'@'+Math.round(parseFloat(c.style.left))).join(','),
   on:[...document.querySelectorAll('#eq-cfg .eq-arb-p')].map(g=>g.querySelector('button.on').textContent).join(','),leg:(document.querySelector('#eq-cfg .eq-ar-leg')||{}).textContent||'',
@@ -666,10 +676,10 @@ ok(ar2.on==='T1,T2,T4'&&/Live@73/.test(ar2.chips)&&/Challenge@22/.test(ar2.chips
 await p.keyboard.press('ArrowLeft');await p.waitForTimeout(150);
 ok((await arb()).on==='T1,T2,T3','← dans une rangée : T3 de nouveau');
 await shot('cfg_arbre');
-deb=await deborde();ok(!deb.length,'écran 4 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
+deb=await deborde();ok(!deb.length,'écran 5 : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
 await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(250);
 let c4=await cfg();
-ok(c4.et===4&&c4.cartes.map(x=>x.v).join(',')==='coupe,reduis,trade'&&c4.cartes[1].on&&c4.cartes[1].reco&&/Voir le récapitulatif/.test(c4.go),'les annonces : je coupe autour, je réduis ma taille (conseillé), je les trade');
+ok(c4.et===5&&c4.cartes.map(x=>x.v).join(',')==='coupe,reduis,trade'&&c4.cartes[1].on&&c4.cartes[1].reco&&/Voir le récapitulatif/.test(c4.go),'les annonces : je coupe autour, je réduis ma taille (conseillé), je les trade');
 await shot('cfg_annonces');
 await p.keyboard.press('Enter');await p.waitForTimeout(250);
 const rec=()=>p.evaluate(()=>({h:document.querySelector('#eq-cfg h2').textContent,L:[...document.querySelectorAll('#eq-cfg .eq-rec li')].map(l=>l.querySelector('b').textContent),
@@ -677,11 +687,11 @@ const rec=()=>p.evaluate(()=>({h:document.querySelector('#eq-cfg h2').textConten
 let r5=await rec();
 const recSmall=()=>p.evaluate(()=>[...document.querySelectorAll('#eq-cfg .eq-rec li small')].map(s=>s.textContent));
 let rs=await recSmall();
-ok(/Ta stratégie/.test(r5.h)&&nb(r5.L.join(' | '))==='Nasdaq 100 · NQ / MNQ | 60 pts | Ouverture US + Session Asian · 2 tranches à toi | Challenge T1 · Financé T2 · Live T3 | Je réduis ma taille'&&r5.mod===5&&/Enregistrer ma stratégie/.test(r5.go),
+ok(/Ta stratégie/.test(r5.h)&&nb(r5.L.join(' | '))==='Contrarien Minotor | Nasdaq 100 · NQ / MNQ | 60 pts | Ouverture US + Session Asian · 2 tranches à toi | Challenge T1 · Financé T2 · Live T3 | Je réduis ma taille'&&r5.mod===6&&/Enregistrer ma stratégie/.test(r5.go),
   'le récapitulatif : une ligne par réponse, « Modifier » : '+r5.L.join(' | '));
-ok(/^Ta base : chaque compte l’ajuste chaque matin à la semaine passée, à son type et à son avancement \(jamais sous 80 %\)\.$/.test(nb(rs[1]))
-  &&nb(rs[2])==='Ta fenêtre : 14:00 → 17:30 · 22:30 → 09:00. Pour les comptes sans horaires dans ta Discipline ; prime time par défaut 14:00 → 16:00, 22:30 → 00:30.',
-  'ce que règlent la base et les heures : « '+nb(rs[1])+' » ; « '+nb(rs[2])+' »');
+ok(/^Ta base : chaque compte l’ajuste chaque matin à la semaine passée, à son type et à son avancement \(jamais sous 80 %\)\.$/.test(nb(rs[2]))
+  &&nb(rs[3])==='Ta fenêtre : 14:00 → 17:30 · 22:30 → 09:00. Pour les comptes sans horaires dans ta Discipline ; prime time par défaut 14:00 → 16:00, 22:30 → 00:30.',
+  'ce que règlent la base et les heures : « '+nb(rs[2])+' » ; « '+nb(rs[3])+' »');
 ok(!r5.exp,'un membre ne voit pas « Réglages experts »');
 deb=await deborde();ok(!deb.length,'récapitulatif : rien ne déborde'+(deb.length?' : '+deb.join(', '):''));
 await shot('cfg_recap');
@@ -690,15 +700,15 @@ await p.click('#eq-cfg [data-f="rec-heures"]');await p.waitForTimeout(200);
 await p.click('#eq-cfg .eq-cc[data-v="asie"]');await p.click('#eq-cfg .eq-cc[data-v="perso"]');await p.waitForTimeout(120);
 await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(200);
 r5=await rec();rs=await recSmall();
-ok(nb(r5.L[2])==='Ouverture US · 15:30 → 17:30'&&nb(rs[2])==='Pour les comptes sans horaires dans ta Discipline ; prime time par défaut 15:30 → 17:30.','« Modifier » les heures : l’ouverture US seule → « '+nb(r5.L[2])+' »');
+ok(nb(r5.L[3])==='Ouverture US · 15:30 → 17:30'&&nb(rs[3])==='Pour les comptes sans horaires dans ta Discipline ; prime time par défaut 15:30 → 17:30.','« Modifier » les heures : l’ouverture US seule → « '+nb(r5.L[3])+' »');
 // Modifier une ligne : l'écran seul, « Valider » revient au récapitulatif ; « Annuler » (ou Échap) n'y change rien.
 await p.click('#eq-cfg [data-f="rec-annonces"]');await p.waitForTimeout(200);
-let cm=await cfg();ok(cm.et===4&&/Valider/.test(cm.go)&&/Annuler/.test(cm.retour),'« Modifier » : la question seule, « Valider » et « Annuler »');
+let cm=await cfg();ok(cm.et===5&&/Valider/.test(cm.go)&&/Annuler/.test(cm.retour),'« Modifier » : la question seule, « Valider » et « Annuler »');
 await p.click('#eq-cfg .eq-cc[data-v="coupe"]');await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(200);
-r5=await rec();ok(r5.L[4]==='Je coupe autour','« Valider » : le récapitulatif montre « Je coupe autour »');
+r5=await rec();ok(r5.L[5]==='Je coupe autour','« Valider » : le récapitulatif montre « Je coupe autour »');
 await p.click('#eq-cfg [data-f="rec-arbre"]');await p.waitForTimeout(200);
 await p.click('#eq-cfg [data-f="arb-challenge-3"]');await p.waitForTimeout(100);await p.keyboard.press('Escape');await p.waitForTimeout(200);
-r5=await rec();ok(r5.L[3]==='Challenge T1 · Financé T2 · Live T3','Échap sur une question modifiée : elle reste comme avant');
+r5=await rec();ok(r5.L[4]==='Challenge T1 · Financé T2 · Live T3','Échap sur une question modifiée : elle reste comme avant');
 await p.keyboard.press('Enter');await p.waitForTimeout(400);
 const sv=await p.evaluate(()=>({P:getUserData().eqProfil,cfg:!!document.getElementById('eq-cfg'),inerte:document.querySelector('#eq .eq-main').hasAttribute('inert'),toast:document.getElementById('eq-toast').textContent,
   ecrit:!!getUserData().rituals['2026-10-14'],S:eqStrat(),defaut:!!document.querySelector('#eq .eq-defaut')}));
@@ -709,7 +719,7 @@ ok(!sv.cfg&&!sv.inerte&&/stratégie est enregistrée/.test(sv.toast)&&!sv.ecrit&
 ok(sv.S.mxNews===90&&sv.S.annonces==='coupe'&&sv.S.marche==='NQ'&&sv.S.ampMin===60,'en coulisse : une annonce forte pèse 90 min (je coupe autour)');
 // Ensuite, « Ta stratégie » ouvre le récapitulatif ; Échap revient à l'équation.
 await p.click('#eq .eq-strat-b');await p.waitForTimeout(200);
-let cs=await cfg();ok(cs&&cs.et===5&&!cs.passer&&await p.evaluate(()=>!!document.querySelector('#eq-cfg [data-f="cfg-fermer"]')),'« Ta stratégie » ouvre le récapitulatif (« Fermer », plus de « Passer »)');
+let cs=await cfg();ok(cs&&cs.et===6&&!cs.passer&&await p.evaluate(()=>!!document.querySelector('#eq-cfg [data-f="cfg-fermer"]')),'« Ta stratégie » ouvre le récapitulatif (« Fermer », plus de « Passer »)');
 await p.keyboard.press('Escape');await p.waitForTimeout(200);
 ok(await p.evaluate(()=>!document.getElementById('eq-cfg')&&document.getElementById('eq').classList.contains('on')),'Échap au récapitulatif : retour à l’équation');
 await p.waitForFunction(()=>document.querySelectorAll('#eq .eq-src.ok').length===5,null,{timeout:6000}).catch(()=>{});
@@ -864,7 +874,7 @@ await voir('macro');
 t=await lireT('macro');
 const mxc=await p.evaluate(()=>[...document.querySelectorAll('#eq-t-macro .eq-mxc')].map(c=>c.className.replace('eq-mxc','').trim()+':'+c.querySelector('b').textContent+' '+c.querySelector('em').textContent));
 await fermerV();
-ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Forex Factory/.test(t.badge)&&/90 min/.test(t.tip),'macro : '+t.niv+' · '+t.cle+' (une annonce pèse 90 min : je coupe autour)');
+ok(t.niv==='News majeure'&&t.cle==='14:30 CPI, Core CPI'&&/Calendrier Minotor/.test(t.badge)&&/90 min/.test(t.tip),'macro : '+t.niv+' · '+t.cle+' (une annonce pèse 90 min : je coupe autour)');
 ok(mxc.length===6&&mxc.some(x=>/Pétrole \+0,5 %/.test(x))&&mxc.some(x=>/^pos:Poids lourds/.test(x))&&mxc.some(x=>/Fed et taux 3,75 – 4,00 %/.test(x))&&mxc.some(x=>/Le fil 3 titres/.test(x)),'macro en composantes, avec leur couleur : '+mxc.join(' | '));
 const pre=await p.evaluate(()=>EQ.preFeu);
 ok(pre==='prudence','la journée sans le clip (et ta forme, en forme) : '+pre+' (8 sur 14, deux rouges)');
@@ -1159,7 +1169,7 @@ await shot('stop');
   ok(m1.ct==='micro'&&!m1.q&&m1.niv===1&&/^0 → 1 micro$/.test(m1.cle)&&/micro/.test(m1.u),'« micro » : gardé dans ta stratégie, la question part ; 1 micro un jour de stop = standard, plus « trop gros » (« '+m1.cle+' »)');
   await fermerV();
   await p.evaluate(()=>eqStratOuvrir());await p.waitForTimeout(250);
-  const rc=await p.evaluate(()=>(document.querySelector('#eq-cfg .eq-rec li b')||{}).textContent||'');
+  const rc=await p.evaluate(()=>((document.querySelector('#eq-cfg [data-f="rec-marche"]')||{closest:()=>null}).closest('li')||{querySelector:()=>({})}).querySelector('b').textContent||'');
   await p.evaluate(()=>eqCfgFermer());await p.waitForTimeout(200);
   ok(/en micro \(MNQ\)/.test(rc),'le récapitulatif de Ta stratégie le dit : « '+rc+' »');
   await voir('clipsize');
@@ -1680,7 +1690,7 @@ await p.keyboard.press('Escape');await p.waitForTimeout(100);
 
 // ── 17. Mouvement réduit : rien ne bouge (la stratégie non plus) ──
 mode='syn';
-await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');ouvrirRituel();eqCfgOuvrir(3,true)});await p.waitForTimeout(150);
+await p.evaluate(()=>{document.documentElement.classList.add('v2-calme');ouvrirRituel();eqCfgOuvrir(4,true)});await p.waitForTimeout(150);
 const calme=await p.evaluate(()=>{const t=document.querySelector('#eq .eq-vo'),a=document.querySelector('#eq-cfg .eq-ar-p'),c=document.querySelector('#eq-cfg .eq-cfg-sc');
   return [getComputedStyle(t).animationName,getComputedStyle(document.getElementById('eq')).animationName,getComputedStyle(a).animationName,getComputedStyle(c).animationName,getComputedStyle(a).strokeDashoffset].join('|')});
 await p.evaluate(()=>{EQ.cfg=null;eqRendre();eqVoir('amplitude')});await p.waitForTimeout(120);
@@ -1694,6 +1704,7 @@ await p.evaluate(()=>ouvrirRituel());await p.clock.runFor(500);await p.waitForTi
 // Pas encore de stratégie : les questions d'abord ; « Passer » garde la stratégie conseillée.
 const eg0=await cfg();
 ok(eg0&&eg0.et===0&&eg0.passer,'un autre membre, sans stratégie : les questions d’abord');
+await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(150);
 await p.click('#eq-cfg .eq-cc[data-v="ES"]');await p.waitForTimeout(100);
 await p.click('#eq-cfg .eq-cfg-passer');await p.waitForTimeout(300);await p.clock.runFor(300);await p.waitForTimeout(200);
 const pas=await p.evaluate(()=>({P:getUserData().eqProfil,cfg:!!document.getElementById('eq-cfg'),pil:(document.querySelector('#eq .eq-defaut')||{}).textContent||''}));
@@ -1710,7 +1721,9 @@ if(!mobile){
 }
 await p.click('#eq .eq-defaut');await p.waitForTimeout(200);
 const rg=await cfg();
-ok(rg&&rg.et===0&&rg.passer&&rg.cartes.find(x=>x.on).v==='ES','« Régler » : les cinq questions, depuis la première, avec les réponses gardées');
+ok(rg&&rg.et===0&&rg.passer&&rg.cartes.find(x=>x.on).v==='minotor','« Régler » : les questions, depuis la première (ta stratégie)');
+await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(150);
+const rg1=await cfg();ok(rg1&&rg1.et===1&&rg1.cartes.find(x=>x.on).v==='ES','puis le marché, avec la réponse gardée (ES)');
 await p.click('#eq-cfg .eq-cc[data-v="NQ"]');await p.waitForTimeout(100);
 for(let i=0;i<6;i++){await p.click('#eq-cfg .eq-cfg-go');await p.waitForTimeout(150)}
 await p.clock.runFor(400);await p.waitForTimeout(300);
@@ -1813,11 +1826,11 @@ await fermerV();
 await p.evaluate(()=>{getUserData().liens=[];eqCalculerAutos();eqRendre()});
 // Au doigt : la stratégie aussi a des cibles de 40 px.
 if(mobile){
-  for(const e of [0,1,2,3,4,5]){
+  for(const e of [0,1,2,3,4,5,6]){
     // (l'écran arrive en glissant de 22 px pendant une demi-seconde : on mesure une fois posé)
     await p.evaluate(e=>eqCfgOuvrir(e,true),e);await p.waitForTimeout(800);
     // Les heures avec deux sessions et deux tranches : leurs champs et leurs × aussi au doigt.
-    if(e===2){await p.evaluate(()=>{EQ.cfg.P.heures={sessions:['ouverture','asie'],perso:[{de:'14:00',a:'16:15'},{de:'22:30',a:'01:00'}]};eqCfgMaj()});await p.waitForTimeout(200);await shot('cfg_heures_doigt')}
+    if(e===3){await p.evaluate(()=>{EQ.cfg.P.heures={sessions:['ouverture','asie'],perso:[{de:'14:00',a:'16:15'},{de:'22:30',a:'01:00'}]};eqCfgMaj()});await p.waitForTimeout(200);await shot('cfg_heures_doigt')}
     const cb2=await cibles();const d2=await deborde();
     ok(!cb2.length&&!d2.length,'téléphone, stratégie écran '+(e+1)+' : cibles de 40 px, rien ne déborde'+(cb2.length?' : '+cb2.slice(0,4).map(x=>x.c+' '+x.h).join(' | '):'')+(d2.length?' — '+d2.join(', '):''));
   }

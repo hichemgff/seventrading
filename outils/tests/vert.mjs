@@ -20,6 +20,9 @@ const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boo
 const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
 await empireGros(p);await communaute(p);
+// Le cockpit Swing (outils/swing/) : seulement avec seul=swing — ses relevés réels et son trader de démonstration (swdemo.mjs).
+const SWING=SEUL.some(s=>s.startsWith('swing'));
+if(SWING){const D=await import('./swdemo.mjs');await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
 await p.evaluate(()=>{window.fbFns=window.fbFns||null;currentUser=Object.assign(currentUser||{},{uid:'moi',email:'eyniss.bouzned@gmail.com'})});
 const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','cpjFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
   +"document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov,#vc-ov').forEach(e=>e.remove());document.querySelectorAll('.modal-overlay.active,.settings-overlay.active').forEach(m=>m.classList.remove('active'));";
@@ -45,7 +48,7 @@ const etats=[
  ['calendrier',"switchView('calendar')"],['calendrier jour',"switchView('calendar');var c=document.querySelector('#kal [data-iso].a, #kal [data-iso]');c&&kalPanneau(c.dataset.iso)"],
  ['empire',"switchView('empire')"],
  ['commu fil',"switchView('commu');socOnglet('fil')"],['commu profil',"switchView('commu');sfProfil(sfMoi())"],
- ['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
+ ['commu explorer',"switchView('commu');socOnglet('explorer')"],['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['comparaison',"switchView('comparateur');cpfAller('liste');var O=cpfOffres('eval');cpf.sel=[O[0].id,O[3].id];cpfModal(true)"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
@@ -54,6 +57,12 @@ const etats=[
  ['équation page',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();"],['équation fiche',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('amplitude')"],['équation forme',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqVoir('forme')"],['équation chemin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(1)"],['équation fin',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqMode('pas');eqPasAller(eqCheminEtapes().length)"],['équation avis',"var d=getUserData();d.eqProfil=d.eqProfil||eqProfilDefaut(d);ouvrirRituel();eqNivChoisir('forme',2);eqNotes(EQ.f).forEach(function(id,i){eqNiv(id,i%3)});var s=document.getElementById('eq-avis-s');s&&s.scrollIntoView({block:'start'})"],['profil',"openSettings()"],
  ['admin',"switchView('admin');try{cpfAdmOnglet('pilotage')}catch(e){}"],['admin membres',"switchView('admin');cpfAdmOnglet('comptes')"],
  ['admin firmes',"switchView('admin');cpfAdmOnglet('firmes')"],['admin commu',"switchView('admin');cpfAdmOnglet('com')"]];
+if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')"],['swing feuille',"swPosOuvrir('p1')"],['swing stress',"try{swfFermer(true)}catch(e){};SW.ui.sc=-9.86;swBloc('sw-stress')"],
+  // les comptes en mode Swing (outils/swing/sw-comptes.js, sw-fiche.js) : Mes comptes, la fiche d'un challenge et d'un financé, le choix des comptes
+  ['swing comptes',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge')"],
+  ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
+  ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
+  ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
 const tout={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
@@ -242,7 +251,7 @@ for(const [nom,js] of etats){
         const s=m[1]!=null, r=s?+m[1]:+m[5]*255, g=s?+m[2]:+m[6]*255, b=s?+m[3]:+m[7]*255, a=s?(m[4]==null?1:+m[4]):(m[8]==null?1:+m[8]);
         return {w:Math.min(r,g,b)>=196&&Math.max(r,g,b)-Math.min(r,g,b)<=34,a}});
       const exB=exclu+',.jd-flogo,img,.cpt-lg,.a2-lg,.cm-av,.sf-av,.hud-stat,#hud-moi-b,.v2-tk,.jd-cal,#view-admin,.jdk,.v2-aide,.cpb-doc,#vc-ov,.vc,.mt-tv,.tradingview-widget-container,input,textarea,select,.cpd-yt'
-        +',.st2-pr-v svg,.hud-brand,.seal,.cpt-md-t,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.mt-sw,.cm-sw-t,.ob-sw,.cpf-tgl,.rv-sw,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.eq-lock-i,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
+        +',.st2-pr-v svg,.hud-brand,.seal,.cpt-md-t,.hud-status,.cpa-int,.pf-sw,.cpf-sw,.cc-sw,.mt-sw,.cm-sw-t,.ob-sw,.cpf-tgl,.rv-sw,.sw-sw,.sw-sl-p,.cc-med,.cpx-rang,.dc2-pt,.eq-nv-p,.eq-fa,.eq-lock-i,.mt-ph,.cc-j-p,.cc-bd,.cc-cl-leg';   // marque, interrupteurs, médailles, identités en argent, points de payout du classement (voulus)
       const opac=e=>{let op=1,x=e;while(x&&x!==document.body){const v=+getComputedStyle(x).opacity;op*=isNaN(v)?1:v;x=x.parentElement}return op};
       const note=(e,k,info)=>{o[k]=(o[k]||0)+1;if(!ech[k])ech[k]=info};
       document.querySelectorAll('body *').forEach(e=>{
@@ -292,7 +301,7 @@ for(const [nom,js] of etats){
       const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
       if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
       if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
-      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
+      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg,.sw-ld-p')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
       if(e.closest('.vt-cp-bar'))return;                // les barres d'un compartiment du coffre, à la couleur de sa firme (une identité)
       const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.5&&!grad.length;   // un point plein : pâle (vu par « pale ») ou profond (.55, jamais plus vif que le liseré)
       if(net&&(Math.min(q.width,q.height)<=8||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)

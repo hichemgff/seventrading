@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Minotor pour Tradovate</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="tx-top">
+    <img src="icons/48.png" alt="" class="tx-logo" />
+    <div>
+      <div class="tx-brand"><b>MINOTOR</b> <i>pour Tradovate</i></div>
+      <div class="tx-sub">Synchro de tes trades, en lecture seule.</div>
+    </div>
+  </header>
+
+  <div class="tx-etat" id="tx-etat">
+    <span class="tx-pt" id="tx-pt"></span>
+    <span id="tx-etat-t">Lecture…</span>
+  </div>
+
+  <ul class="tx-liste" id="tx-comptes"></ul>
+
+  <p class="tx-att" id="tx-att" hidden></p>
+
+  <p class="tx-vide" id="tx-vide" hidden>
+    Ouvre <b>trader.tradovate.com</b> et connecte-toi. Tes trades s'enverront à
+    Minotor dès qu'ils passent, tant que l'onglet reste ouvert.
+  </p>
+
+  <div class="tx-liens">
+    <a href="https://minotortrading.com/" target="_blank" rel="noopener" class="tx-btn tx-or" id="tx-ouvrir">Ouvrir Minotor</a>
+    <a href="welcome.html" target="_blank" rel="noopener" class="tx-btn">Comment ça marche</a>
+  </div>
+
+  <p class="tx-pied">
+    Jamais ton mot de passe ni ton jeton Tradovate. Aucune publicité, aucune
+    revente. Tu peux tout mettre en pause depuis Minotor.
+  </p>
+  <script src="popup.js"></script>
+</body>
+</html>

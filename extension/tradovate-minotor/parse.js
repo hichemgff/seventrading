@@ -1,0 +1,248 @@
+/* Minotor pour Tradovate — le cœur de lecture du flux.
+ *
+ * Ce fichier ne lit QUE ce que l'onglet Tradovate du trader reçoit déjà. Il ne
+ * parle à aucun serveur, n'ouvre aucune socket, ne touche jamais au mot de passe
+ * ni au jeton. Il transforme les trames du WebSocket de trader.tradovate.com en
+ * trades aller-retour, au format que Minotor sait déjà importer (le relevé CSV
+ * « Performance »). Rien de plus.
+ *
+ * Il tourne à deux endroits : dans l'onglet Tradovate (monde principal, via
+ * hook.js) et dans le service worker de l'extension (importScripts). Il est aussi
+ * lu tel quel par le test Node (outils/tests/tvxparse.mjs), d'où le double export
+ * en pied (CommonJS + global), sans aucune syntaxe de module.
+ *
+ * Protocole Tradovate (documenté : partner.tradovate.com, docs.ninjatrader.com) :
+ *   - trames entrantes : 'o' (ouverture), 'h' (battement), 'a'+<tableau JSON>,
+ *     'c' (fermeture) ;
+ *   - un élément du tableau est soit un événement {e:"props", d:{entityType,
+ *     eventType, entity}}, soit la réponse d'une requête {s:<statut>, i:<id>,
+ *     d:<corps>} ;
+ *   - la première réponse de user/syncrequest (reconnue à d.users) porte tout
+ *     l'état : accounts, fills, fillPairs, orders, contracts, products…
+ * Les noms de champs (buyFillId, valuePerPoint…) viennent du schéma officiel.
+ */
+(function (root) {
+  'use strict';
+
+  // Les hôtes dont on lit la socket de trading : seulement demo et live, jamais
+  // le marché (md*), le rejeu (replay) ni le mode d'essai (tryit).
+  function envDeUrl(url) {
+    var m = /^wss?:\/\/(demo|live)\.tradovateapi\.com\/v1\/websocket/i.exec(String(url || ''));
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  // Les types d'entités qu'on garde. Tout le reste est jeté à la source.
+  var TYPES = {
+    account: 1, order: 1, fill: 1, fillPair: 1, fillFee: 1,
+    contract: 1, contractMaturity: 1, product: 1, cashBalance: 1
+  };
+  // Les clés des tableaux de l'instantané (au pluriel) → le type (au singulier).
+  var PLURIELS = {
+    accounts: 'account', orders: 'order', fills: 'fill', fillPairs: 'fillPair',
+    fillFees: 'fillFee', contracts: 'contract', contractMaturities: 'contractMaturity',
+    products: 'product', cashBalances: 'cashBalance'
+  };
+
+  /* Une trame entrante brute → la liste des événements {entityType, eventType,
+   * entity} qu'elle porte. Robuste : une trame mal formée rend []. */
+  function frames(raw) {
+    var s = typeof raw === 'string' ? raw : '';
+    if (!s || s.charAt(0) !== 'a') return []; // seules les trames 'a' portent des données
+    var arr;
+    try { arr = JSON.parse(s.slice(1)); } catch (e) { return []; }
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var m = arr[i];
+      if (!m || typeof m !== 'object') continue;
+      if (m.e === 'props' && m.d && m.d.entityType) {
+        pousser(out, m.d.entityType, m.d.eventType, m.d.entity);
+      } else if (typeof m.s === 'number' && m.d) {
+        // La réponse d'une requête : soit l'instantané de synchro (d.users),
+        // soit une liste/lecture (contract/items…). On ne prend que du 200.
+        if (m.s === 200) snapshot(out, m.d);
+      }
+    }
+    return out;
+  }
+
+  function pousser(out, type, eventType, entity) {
+    if (!TYPES[type] || entity == null) return;
+    var ev = eventType || 'Updated';
+    if (Array.isArray(entity)) {
+      for (var i = 0; i < entity.length; i++) out.push({ t: type, ev: ev, e: entity[i] });
+    } else {
+      out.push({ t: type, ev: ev, e: entity });
+    }
+  }
+
+  /* Un corps de réponse. L'instantané de synchro est un objet de tableaux
+   * nommés (d.users existe). Une lecture à la demande (contract/items) est un
+   * tableau d'entités du type demandé — mais on ne connaît pas le type depuis
+   * le corps seul ; on devine par les champs (un contrat a name + contractMaturityId). */
+  function snapshot(out, d) {
+    if (d && typeof d === 'object' && !Array.isArray(d)) {
+      Object.keys(PLURIELS).forEach(function (k) {
+        var l = d[k];
+        if (Array.isArray(l)) for (var i = 0; i < l.length; i++) pousser(out, PLURIELS[k], 'Created', l[i]);
+      });
+      return;
+    }
+    if (Array.isArray(d)) {
+      for (var i = 0; i < d.length; i++) {
+        var type = devinerType(d[i]);
+        if (type) pousser(out, type, 'Updated', d[i]);
+      }
+    }
+  }
+
+  // Une entité d'une liste à la demande, sans son type : on le reconnaît aux champs.
+  function devinerType(e) {
+    if (!e || typeof e !== 'object') return null;
+    if (e.contractMaturityId != null && e.name != null) return 'contract';
+    if (e.valuePerPoint != null) return 'product';
+    if (e.productId != null && e.expirationMonth !== undefined) return 'contractMaturity';
+    if (e.buyFillId != null && e.sellFillId != null) return 'fillPair';
+    if (e.clearingFee !== undefined || e.commission !== undefined) return 'fillFee';
+    return null;
+  }
+
+  /* Le magasin d'entités, par type et par id. Idempotent : la même entité reçue
+   * deux fois (reconnexion, écho) n'ajoute rien. On n'efface jamais sur Deleted
+   * ni Invalidate : l'archivage de fin de séance ne doit pas retirer un trade
+   * déjà envoyé à Minotor. */
+  function Store() {
+    this.account = {}; this.order = {}; this.fill = {}; this.fillPair = {};
+    this.fillFee = {}; this.contract = {}; this.contractMaturity = {}; this.product = {};
+    this.cashBalance = {};
+  }
+  Store.prototype.ingest = function (events) {
+    for (var i = 0; i < events.length; i++) {
+      var ev = events[i], e = ev.e;
+      if (!e || e.id == null) {
+        // cashBalance est repéré par (accountId, tradeDate) plutôt que par id.
+        if (ev.t === 'cashBalance' && e && e.accountId != null) {
+          this.cashBalance[e.accountId + '|' + tdIso(e.tradeDate)] = e;
+        }
+        continue;
+      }
+      if (ev.ev === 'Deleted' || ev.ev === 'Invalidate') continue;
+      var tbl = this[ev.t];
+      if (tbl) tbl[e.id] = Object.assign({}, tbl[e.id], e);
+    }
+  };
+
+  // tradeDate peut être {year,month,day} (objet du flux) ou déjà 'YYYY-MM-DD'.
+  function tdIso(td) {
+    if (!td) return '';
+    if (typeof td === 'string') return td.slice(0, 10);
+    if (td.year) return td.year + '-' + p2(td.month) + '-' + p2(td.day);
+    return '';
+  }
+  function p2(n) { n = String(n == null ? '' : n); return n.length < 2 ? '0' + n : n; }
+
+  // L'horodatage d'un fill en millisecondes UTC (timestamp ISO « 2026-10-16T13:31:02Z »).
+  function ms(iso) { var t = Date.parse(String(iso || '')); return isFinite(t) ? t : null; }
+
+  // La racine d'un contrat : « MNQZ6 » → « MNQ » (secours quand le produit manque).
+  function racine(sym) {
+    var s = String(sym || '').toUpperCase().trim();
+    var m = /^([A-Z0-9]{1,4}?)([FGHJKMNQUVXZ])(\d{1,2})$/.exec(s);
+    return m ? m[1] : s.replace(/\d+$/, '');
+  }
+  // Valeur du point de secours, par racine (vérifiée au CME). Ne sert que si le
+  // produit n'est pas encore arrivé dans le flux.
+  var VPP = { NQ: 20, MNQ: 2, ES: 50, MES: 5, YM: 5, MYM: 0.5, RTY: 5, M2K: 5, CL: 1000, MCL: 100, GC: 100, MGC: 10, '6E': 125000, '6A': 100000, '6B': 62500, '6C': 100000, '6J': 12500000, ZB: 1000, ZN: 1000, ZF: 1000, ZT: 2000, NG: 10000, SI: 5000, HG: 25000, ZC: 50, ZS: 50, ZW: 50 };
+
+  /* Retrouver le compte d'un fill (un fill n'a pas d'accountId) : par son ordre. */
+  function compteDuFill(store, fill) {
+    if (!fill) return null;
+    if (fill.accountId != null) return fill.accountId;
+    var o = fill.orderId != null ? store.order[fill.orderId] : null;
+    return o && o.accountId != null ? o.accountId : null;
+  }
+
+  // La valeur du point d'un contrat : contract → contractMaturity → product.
+  function vppDuContrat(store, contractId, sym) {
+    var c = contractId != null ? store.contract[contractId] : null;
+    if (c && c.contractMaturityId != null) {
+      var cm = store.contractMaturity[c.contractMaturityId];
+      if (cm && cm.productId != null) {
+        var pr = store.product[cm.productId];
+        if (pr && pr.valuePerPoint != null) return Number(pr.valuePerPoint);
+      }
+    }
+    var r = racine(sym);
+    return VPP[r] != null ? VPP[r] : null;
+  }
+
+  function symDuContrat(store, contractId) {
+    var c = contractId != null ? store.contract[contractId] : null;
+    return c && c.name ? String(c.name) : '';
+  }
+
+  /* Les trades (paires d'exécutions) prêts pour Minotor. Chaque fillPair donne
+   * une ligne, reliée à ses deux fills, au contrat et au produit. On n'émet une
+   * ligne que lorsqu'on a tout ce qu'il faut : les deux fills (donc les heures),
+   * le symbole et la valeur du point. Les paires incomplètes attendent le reste
+   * du flux. Jamais de P&L deviné. */
+  function rows(store, env) {
+    var out = [];
+    var keys = Object.keys(store.fillPair);
+    for (var i = 0; i < keys.length; i++) {
+      var fp = store.fillPair[keys[i]];
+      if (!fp || fp.buyFillId == null || fp.sellFillId == null) continue;
+      var bf = store.fill[fp.buyFillId], sf = store.fill[fp.sellFillId];
+      if (!bf || !sf) continue;
+      var tb = ms(bf.timestamp), ts = ms(sf.timestamp);
+      if (tb == null || ts == null) continue;
+      var contractId = bf.contractId != null ? bf.contractId : sf.contractId;
+      var sym = symDuContrat(store, contractId);
+      if (!sym) continue;
+      var vpp = vppDuContrat(store, contractId, sym);
+      if (vpp == null) continue;
+      var cid = compteDuFill(store, bf);
+      if (cid == null) cid = compteDuFill(store, sf);
+      if (cid == null) continue;
+      var acc = store.account[cid];
+      out.push({
+        id: fp.buyFillId + '-' + fp.sellFillId,
+        sym: sym,
+        q: Math.abs(Number(fp.qty) || 0),
+        pa: Number(fp.buyPrice),
+        pv: Number(fp.sellPrice),
+        vpp: vpp,
+        tb: tb, ts: ts,
+        td: tdIso(bf.tradeDate || sf.tradeDate),
+        cid: cid,
+        cnom: acc && acc.name ? String(acc.name) : String(cid),
+        env: env || null
+      });
+    }
+    return out;
+  }
+
+  // La liste des comptes vus dans le flux, pour proposer la liaison à Minotor.
+  function comptes(store, env) {
+    return Object.keys(store.account).map(function (id) {
+      var a = store.account[id];
+      return { env: env || null, id: Number(id) || id, nom: a && a.name ? String(a.name) : String(id),
+               nickname: a && a.nickname ? String(a.nickname) : '', taille: a && a.evaluationSize != null ? Number(a.evaluationSize) : null };
+    });
+  }
+
+  // Les soldes du jour par compte (realizedPnL), pour le contrôle de complétude.
+  function soldes(store) {
+    return Object.keys(store.cashBalance).map(function (k) {
+      var cb = store.cashBalance[k];
+      return { cid: cb.accountId, td: tdIso(cb.tradeDate), pnl: Number(cb.realizedPnL) || 0 };
+    });
+  }
+
+  var API = {
+    envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
+    comptes: comptes, soldes: soldes, racine: racine, tdIso: tdIso, VPP: VPP
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = API;
+  if (root) root.TVXParse = API;
+})(typeof self !== 'undefined' ? self : this);

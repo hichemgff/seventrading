@@ -1,6 +1,8 @@
-// Communauté → Classement : podium (médailles or / argent / bronze), rangs, ta place mise en avant,
-// périodes et critères en pastilles ; aucun montant (ni $ ni €), profils privés exclus ; rien de natif,
-// rien ne déborde.
+// Communauté → Classement des payouts (18 octobre 2026 : « pour les classements laisser seulement les payouts », « seuls
+// les payouts avec un certificat sont comptabilisés ») : podium (médailles or / argent / bronze), rangs, ta place mise en
+// avant, périodes en pastilles, plus de critère « Jours verts » ; un payout sans le certificat de la prop firm (rangé dans
+// le coffre-fort) ne compte pas, « Certifier » l'ajoute ; aucun montant (ni $ ni €), profils privés exclus ; rien de
+// natif, rien ne déborde.
 //   node sccl.mjs [largeur hauteur]   (1440 900 par défaut ; aussi 1280 800, 390 844, 360 740)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -16,6 +18,10 @@ await p.evaluate(()=>{
   // Deux profils qui ne doivent jamais paraître : un privé (même « visible »), un qui ne veut pas être classé.
   __db['public/u10']={pseudo:'Fantome',visible:true,prive:true,autorises:[],stats:{pay:99999,nPay:40,jours},maj:Date.now()};
   __db['public/u11']={pseudo:'Discret',visible:false,stats:{pay:88888,nPay:30,jours},maj:Date.now()};
+  // Mes payouts : tous certifiés (le certificat rangé dans le coffre-fort, relié au payout) sauf les deux derniers.
+  const d=getUserData(), P=d.accounting.payouts.slice().sort((a,b)=>a.date<b.date?-1:1);
+  d.vault=(d.vault||[]).concat(P.slice(0,-2).map((x,i)=>({id:'cert'+i,name:'certificat-'+i+'.pdf',type:'application/pdf',size:1000,added:x.date,date:x.date,propfirm:x.propfirm,account:x.account,amount:x.amount,payout:x.id,doc:'preuve'})));
+  window.__nCert=P.length-2;
   switchView('commu');soc.onglet='classement';soc.public=null;renderCommu();
 });
 await p.waitForTimeout(1800);
@@ -44,35 +50,49 @@ ok(!a.noms.includes('Fantome')&&!a.noms.includes('Discret')&&a.noms.length===7,'
 ok(a.pod.join(',')==='2,1,3'&&a.med.join(',')==='2,1,3','podium : 2e, 1er, 3e, médailles d’argent, d’or et de bronze');
 ok(desc(a.podVals.concat(a.listVals))&&desc(a.rangs.map(r=>-r)),'rangs dans l’ordre, du plus de payouts au moins ('+a.podVals.concat(a.listVals).join(' ')+')');
 ok(/1er/.test(a.moi)&&/sur 7/.test(a.moi)&&a.moiSurligne,'ta place mise en avant : « '+a.moi.replace(/\s+/g,' ')+' », ta ligne surlignée');
+{const c=await p.evaluate(()=>({n:window.__nCert,pub:__db['public/moi'].stats.nPay,pod:+(document.querySelector('#soc-host .cc-pod-c.moi .cc-pod-v b,#soc-host .cc-cl-l.moi .cc-cl-v b')||{}).textContent,
+   crit:document.querySelectorAll('#soc-host [data-focus^="crit-"]').length,cert:(document.querySelector('#soc-host .cc-cert')||{}).innerText||''}));
+ ok(c.pub===c.n&&c.pod===c.n,'seuls les payouts certifiés comptent : '+c.n+' sur '+(c.n+2)+' (profil publié : '+c.pub+', classement : '+c.pod+')');
+ ok(!c.crit&&/2 payouts sans certificat/.test(c.cert)&&/Certifier/.test(c.cert),'plus de critère « Jours verts » ; « '+c.cert.replace(/\s+/g,' ')+' »');}
 await p.screenshot({path:S+'shots/sccl_'+W+'.png'});
 // « Ta place » amène à ta ligne et la fait briller
 await p.click('#soc-host .cc-moi');await p.waitForTimeout(250);
 ok(await p.evaluate(()=>!!document.querySelector('#soc-host .moi.flash')),'« Ta place » : ta ligne s’allume');
-// 2. Toutes les périodes et les deux critères : jamais de montant, toujours dans l’ordre
-const per=['jour','semaine','mois','tout'], crit=['pay','verts'];
+// 2. Toutes les périodes : jamais de montant, toujours dans l’ordre
+const per=['jour','semaine','mois','tout'];
 let tous=true, ordres=true, seg=true;
-for(const c of crit)for(const x of per){
-  await p.evaluate(([x,c])=>{soc.periode=x;CC.critere=c;renderCommu()},[x,c]);await p.waitForTimeout(150);
+for(const x of per){
+  await p.evaluate(x=>{soc.periode=x;renderCommu()},x);await p.waitForTimeout(150);
   const r=await lire();
-  if(/[$€]/.test(r.txt)){tous=false;console.log('  montant :',x,c)}
-  if(!desc(r.podVals.filter(v=>v!=null).concat(r.listVals))){ordres=false;console.log('  ordre :',x,c,r.podVals,r.listVals)}
-  if(r.per!=='per-'+x||r.crit!=='crit-'+c)seg=false;
+  if(/[$€]/.test(r.txt)){tous=false;console.log('  montant :',x)}
+  if(!desc(r.podVals.filter(v=>v!=null).concat(r.listVals))){ordres=false;console.log('  ordre :',x,r.podVals,r.listVals)}
+  if(r.per!=='per-'+x)seg=false;
 }
-ok(tous,'aucun montant sur les 4 périodes × 2 critères');
-ok(ordres,'classement dans l’ordre sur chaque période et chaque critère');
-ok(seg,'la période et le critère choisis sont allumés (aria-checked)');
+ok(tous,'aucun montant sur les 4 périodes');
+ok(ordres,'classement dans l’ordre sur chaque période');
+ok(seg,'la période choisie est allumée (aria-checked)');
 // 3. Au clavier : flèches dans les pastilles de période, le focus suit
-await p.evaluate(()=>{soc.periode='tout';CC.critere='pay';renderCommu();document.querySelector('#soc-host [data-focus="per-tout"]').focus()});
+await p.evaluate(()=>{soc.periode='tout';renderCommu();document.querySelector('#soc-host [data-focus="per-tout"]').focus()});
 await p.keyboard.press('ArrowLeft');await p.waitForTimeout(150);
 const k=await p.evaluate(()=>({per:soc.periode,f:document.activeElement&&document.activeElement.dataset.focus}));
 ok(k.per==='mois'&&k.f==='per-mois','flèche gauche : « Ce mois », le focus reste sur la pastille');
-await p.evaluate(()=>{document.querySelector('#soc-host [data-focus="crit-pay"]').focus()});
-await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
-const k2=await p.evaluate(()=>({c:CC.critere,h:document.querySelector('.cc-cl-tete h2').textContent}));
-ok(k2.c==='verts'&&/jours verts/.test(k2.h),'critère « Jours verts » au clavier : '+k2.h);
-await p.screenshot({path:S+'shots/sccl_verts_'+W+'.png'});
+// 3 bis. « Certifier » : la feuille des certificats ; « Ajouter le certificat » range le fichier dans le coffre-fort,
+// le payout compte.
+await p.evaluate(()=>{soc.periode='tout';renderCommu()});await p.waitForTimeout(150);
+await p.evaluate(()=>document.querySelector('#soc-host .cc-cert').click());await p.waitForTimeout(500);
+const f=await p.evaluate(()=>({on:document.getElementById('sf-prof').classList.contains('on'),l:document.querySelectorAll('#sf-prof .cm-cert-i').length,
+  sans:document.querySelectorAll('#sf-prof .cm-cert-i:not(.ok)').length,pied:(document.querySelector('#sf-prof .cm-cert-n')||{}).innerText}));
+ok(f.on&&f.l>=3&&f.sans===2,'la feuille des certificats : '+f.l+' payouts, '+f.sans+' sans certificat (« '+f.pied+' »)');
+await p.screenshot({path:S+'shots/sccl_cert_'+W+'.png'});
+const [fc]=await Promise.all([p.waitForEvent('filechooser'),p.evaluate(()=>document.querySelector('#sf-prof .cm-cert-i:not(.ok) .cm-btn').click())]);
+await fc.setFiles({name:'certificat-apex.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4 certificat')});
+await p.waitForTimeout(1600);
+const g=await p.evaluate(()=>({sans:document.querySelectorAll('#sf-prof .cm-cert-i:not(.ok)').length,v:(getUserData().vault||[]).filter(x=>x.doc==='preuve'&&x.payout).length,
+  pub:(__db['public/moi'].stats||{}).nPay,n:window.__nCert}));
+ok(g.sans===1&&g.pub===g.n+1,'un certificat ajouté : il reste '+g.sans+' payout sans certificat, '+g.pub+' payouts comptés');
+await p.evaluate(()=>spFermer(true));await p.waitForTimeout(300);
 // 4. Hors du classement : la raison est dite
-await p.evaluate(async()=>{const d=getUserData();d.social.visible=false;await socPublier();soc.public=null;soc.periode='tout';CC.critere='pay';renderCommu()});
+await p.evaluate(async()=>{const d=getUserData();d.social.visible=false;await socPublier();soc.public=null;soc.periode='tout';renderCommu()});
 await p.waitForTimeout(1500);
 const b=await lire();
 ok(b.moiOff&&/Apparaître dans le classement/.test(b.moi)&&!b.noms.includes('TomJedusor'),'hors du classement : « '+b.moi.replace(/\s+/g,' ')+' »');

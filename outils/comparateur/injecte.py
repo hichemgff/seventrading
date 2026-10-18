@@ -15,7 +15,7 @@ ICI = Path(__file__).resolve().parent
 P = ICI.parent.parent / 'index.html'
 h = P.read_text(encoding='utf-8')
 ADM = ICI.parent / 'admin'
-css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ICI / 'cpf-pf.css').read_text(encoding='utf-8') + (ICI / 'cpx.css').read_text(encoding='utf-8') + (ICI / 'cpx-guide.css').read_text(encoding='utf-8') + (ADM / 'pilotage.css').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.css').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.css').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.css').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.css').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.css').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.css').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.css').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.css').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.css').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'equation.css').read_text(encoding='utf-8') + (ICI.parent / 'onboarding' / 'onboarding.css').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.css').read_text(encoding='utf-8') + (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-verre.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-rare.css').read_text(encoding='utf-8')
+css = (ICI / 'cpf.css').read_text(encoding='utf-8') + (ICI / 'cpf-pf.css').read_text(encoding='utf-8') + (ICI / 'cpx.css').read_text(encoding='utf-8') + (ICI / 'cpx-guide.css').read_text(encoding='utf-8') + (ADM / 'pilotage.css').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.css').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.css').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.css').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.css').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.css').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.css').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.css').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.css').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.css').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.css').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'equation.css').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'strategies.css').read_text(encoding='utf-8') + (ICI.parent / 'onboarding' / 'onboarding.css').read_text(encoding='utf-8') + (ICI.parent / 'tutoriel' / 'tutoriel.css').read_text(encoding='utf-8') + (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-verre.css').read_text(encoding='utf-8') + (ICI.parent / 'boutons' / 'or-rare.css').read_text(encoding='utf-8')
 js = ''.join((ICI / f).read_text(encoding='utf-8') for f in ('cpf.js', 'cpf-guide.js', 'cpf-admin.js', 'cpf-pf.js')) + (ADM / 'pilotage.js').read_text(encoding='utf-8') + (ICI.parent / 'barre' / 'barre.js').read_text(encoding='utf-8') + (ICI.parent / 'auth' / 'auth.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'compta.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'ajout.js').read_text(encoding='utf-8') + (ICI.parent / 'compta' / 'bilan.js').read_text(encoding='utf-8') + (ICI.parent / 'calendrier' / 'calendrier.js').read_text(encoding='utf-8') + (ICI.parent / 'dialogue' / 'alerte.js').read_text(encoding='utf-8') + (ICI.parent / 'accueil' / 'accueil.js').read_text(encoding='utf-8') + (ICI.parent / 'discipline' / 'discipline.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'coffre.js').read_text(encoding='utf-8') + (ICI.parent / 'coffre' / 'certificat.js').read_text(encoding='utf-8') + (ICI.parent / 'stats' / 'stats.js').read_text(encoding='utf-8') + (ICI.parent / 'objectifs' / 'objectifs.js').read_text(encoding='utf-8')
 depart = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
@@ -26,21 +26,23 @@ donnees = json.dumps(depart, ensure_ascii=False, separators=(',', ':')).replace(
 TR = ICI.parent / 'trading'
 css = css + (TR / 'trading.css').read_text(encoding='utf-8') + (TR / 'assistant.css').read_text(encoding='utf-8') + (TR / 'biblio.css').read_text(encoding='utf-8') + (TR / 'news.css').read_text(encoding='utf-8')
 js = js + (TR / 'trading.js').read_text(encoding='utf-8') + (TR / 'assistant.js').read_text(encoding='utf-8') + (TR / 'biblio.js').read_text(encoding='utf-8') + (TR / 'news.js').read_text(encoding='utf-8')
-# L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT).
-js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8')
+# L'équation du risque (outils/equation/) : après le Mode Trading, dont elle partage les données (MT) ; ses stratégies
+# (strategies.js : la bibliothèque, les tiennes, ce qu'elles changent dans l'équation) juste après.
+js = js + (ICI.parent / 'equation' / 'equation.js').read_text(encoding='utf-8') + (ICI.parent / 'equation' / 'strategies.js').read_text(encoding='utf-8')
 # Le monde Minotor (outils/monde/), le jeu de l'Empire : après le Mode Trading.
 MO = ICI.parent / 'monde'
 css = css + (MO / 'monde.css').read_text(encoding='utf-8')
 js = js + ''.join((MO / f).read_text(encoding='utf-8') for f in ('monde-terre.js', 'monde-bati.js', 'monde-ville.js', 'monde-rue.js', 'monde-montures.js', 'monde-sol.js', 'monde-nature.js', 'monde-eau.js', 'monde-mer.js', 'monde-ciel.js', 'monde-perso.js', 'monde-jeu.js', 'monde-reseau.js', 'monde-enseignes.js', 'monde-missions.js', 'monde-empire.js', 'monde-deco.js', 'monde-defis.js', 'monde-statues.js', 'monde-ariane.js'))
 # La Communauté (outils/communaute/) : le socle, le Fil et les profils (socle.css, fil.css, fil.js), puis
-# Comparer les séances et le Classement (comparer.*). Les styles passent juste avant responsive.css (donc
-# avant or-verre / or-rare), le code après le Mode Trading et l'équation, comparer.js en dernier.
+# Comparer les séances et le Classement (comparer.*), ce qu'on publie (publier.* : sections, partage en un clic,
+# carrousel, graphique relié au compte, certificats, notes, repartages) et Explorer (explorer.*). Les styles passent
+# juste avant responsive.css (donc avant or-verre / or-rare), le code après le Mode Trading et l'équation.
 CM = ICI.parent / 'communaute'
-_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css'))
+_cm_css = ''.join((CM / f).read_text(encoding='utf-8') for f in ('socle.css', 'fil.css', 'comparer.css', 'publier.css', 'explorer.css'))
 _resp = (ICI.parent / 'responsive' / 'responsive.css').read_text(encoding='utf-8')
 assert _resp in css, 'responsive.css introuvable dans la feuille assemblée'
 css = css.replace(_resp, _cm_css + _resp, 1)
-js = js + (CM / 'fil.js').read_text(encoding='utf-8') + (CM / 'comparer.js').read_text(encoding='utf-8')
+js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comparer.js', 'publier.js', 'explorer.js'))
 # Les comptes (outils/comptes/) : Challenges, Financés, Live — le pupitre, la barre, les cartes, la liste,
 # la fiche, et la feuille « Saisir ma séance » (seance.*). Styles avant responsive.css ; code en dernier (il remplace renderAccounts et carteCompte,
 # que la couche v2, plus bas dans la page, enveloppe ensuite).
@@ -73,6 +75,19 @@ js = js + (ICI.parent / 'onboarding' / 'onboarding.js').read_text(encoding='utf-
 VX = ICI.parent / 'vocal'
 css = css.replace(_resp, (VX / 'vocal.css').read_text(encoding='utf-8') + _resp, 1)
 js = js + (VX / 'vocal.js').read_text(encoding='utf-8')
+# Les deux modes, Scalping et Swing (outils/swing/) : la bascule dans la barre du haut, le cockpit swing et les
+# feuilles de ses positions, puis ce qui change dans les sections communes en mode Swing (adapte.js : la Discipline,
+# l'onboarding ; sw-comptes.js : le mode de chaque compte, les positions dans le solde, Mes comptes ; sw-fiche.js : la
+# fiche d'un compte). Styles avant responsive.css ; code en dernier (mode.js enveloppe renderHome et switchView).
+SWG = ICI.parent / 'swing'
+css = css.replace(_resp, ''.join((SWG / f).read_text(encoding='utf-8') for f in ('mode.css', 'swing.css', 'sw-comptes.css', 'sw-fiche.css')) + _resp, 1)
+js = js + ''.join((SWG / f).read_text(encoding='utf-8') for f in ('swing.js', 'positions.js', 'mode.js', 'adapte.js', 'sw-comptes.js', 'sw-fiche.js'))
+
+# La synchro Tradovate (outils/tradovate/) : l'extension de navigateur remet les trades à la page, qui les range par le
+# chemin de l'import CSV. Styles avant responsive.css ; code en dernier (il lit tvCtxDe, tvAppliquer, sgFuseau).
+TV2 = ICI.parent / 'tradovate'
+css = css.replace(_resp, (TV2 / 'sync.css').read_text(encoding='utf-8') + _resp, 1)
+js = js + (TV2 / 'sync.js').read_text(encoding='utf-8')
 
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.

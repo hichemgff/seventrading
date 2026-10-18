@@ -35,7 +35,9 @@ await p.screenshot({path:S+'shots/abo_rail.png'});
 await p.evaluate(()=>sfRepondre('u2',true));await p.waitForTimeout(600);
 await p.evaluate(()=>sfRepondre('u5',false));await p.waitForTimeout(600);
 L('   après :',await p.evaluate(()=>JSON.stringify({autorises:__db['public/moi'].autorises,prive:Object.keys(__db['prive/moi']||{}),demandes:sfDemandes(),abonnes:spAbonnes('moi')})));
-await p.evaluate(()=>{sfProfil(sfMoi());sf.svTab='abonnements';renderCommu()});await p.waitForTimeout(700);
+// Mes abonnés : comme sur Instagram, un clic sur le nombre d'abonnés ouvre la liste.
+await p.evaluate(()=>{sfProfil(sfMoi())});await p.waitForTimeout(900);
+await p.evaluate(()=>document.querySelectorAll('.cm-ig-n>button')[1].click());await p.waitForTimeout(600);
 await p.screenshot({path:S+'shots/abo_moi.png'});
-L('   mes abonnés :',await p.evaluate(()=>document.querySelector('.cm-pf-main').innerText.replace(/\s+/g,' ').slice(0,160)));
+L('   mes abonnés :',await p.evaluate(()=>(document.querySelector('#sf-prof .cm-sheet-b')||{innerText:'(pas de liste)'}).innerText.replace(/\s+/g,' ').slice(0,160)));
 console.log(errs.join('\n')||'NO ERRORS');await fin();

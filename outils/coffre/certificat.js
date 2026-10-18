@@ -319,14 +319,22 @@ async function vcPartager(){
 }
 async function vcCommunaute(){
   if(!VC.blob)return;
-  var C=VC.C||{};
-  try{soc.img=await socCompresser(vcFichier())}catch(e){jdAlerte({titre:'Image refusée',texte:e.message,type:'err'});return}
+  var C=VC.C||{}, url;
+  try{url=await socCompresser(vcFichier())}catch(e){jdAlerte({titre:'Image refusée',texte:e.message,type:'err'});return}
   vcFermer();
   var vu=document.querySelector('.vt-vue');if(vu)vu.remove();
   soc.onglet='fil';
+  // La publication part dans la section Payouts, le certificat et son payout (ou son challenge) déjà joints (publier.js).
+  if(typeof cmDetacher==='function'&&typeof cmImgs==='function'){
+    cmDetacher(true);
+    sf.att=C.type==='chal'?'challenge':'payout';
+    if(C.type==='chal')sf.chalId=C.id;else sf.payId=C.id;
+    sf.dans='payout';sf.sec='payouts';
+    var I=cmImgs();I.unshift(url);sf.certImg=url;
+  }else soc.img=url;
   switchView('commu');
   setTimeout(function(){
-    if(typeof sfComposer==='function')sfComposer(false);
+    if(typeof cmCompoVoir==='function')cmCompoVoir();else if(typeof sfComposer==='function')sfComposer(false);
     var t=document.getElementById('sf-ta');if(t&&!t.value){t.value=C.partage||'';if(typeof sfGrandir==='function')sfGrandir(t)}
   },60);
 }

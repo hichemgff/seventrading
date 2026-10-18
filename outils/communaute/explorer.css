@@ -1,0 +1,108 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA COMMUNAUTÉ — EXPLORER (outils/communaute/explorer.css, avec explorer.js)
+   Comme l'onglet Explorer d'Instagram et « Trouver vos amis » de Strava, au style d'Apple : des plaques de
+   verre, des tuiles d'icône grises au symbole blanc, des listes groupées d'iOS ; les profils mis en avant en
+   cartes qui défilent ; la mosaïque des publications (le mur des profils, une grande tuile de temps en temps).
+   Jamais un montant hors d'une séance publiée.
+   ══════════════════════════════════════════════════════════════════════ */
+.cm-xp{container-type:inline-size;container-name:cmxp;display:flex;flex-direction:column;gap:18px}
+.cm-xp-tr,.cm-xp-s{position:relative;padding:18px 20px 20px;border-radius:22px;background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet)}
+.cm-xp-h{display:flex;align-items:center;gap:12px;margin:0 0 14px;min-width:0}
+.cm-xp-h>div:not(.cm-xp-nav){flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-xp-h h3{margin:0;font-size:17px;font-weight:650;letter-spacing:-.01em;color:#fff}
+.cm-xp-h>div>span{font-size:12.5px;color:var(--cm-mu)}
+.cm-xp-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile)}
+.cm-xp-ic svg{width:19px;height:19px}
+.cm-xp-nav{display:flex;gap:6px;flex:0 0 auto}
+.cm-xp-nav[hidden]{display:none}
+.cm-xp-nav .cm-rond{width:32px;height:32px}
+.cm-xp-nav .cm-rond svg{width:15px;height:15px;stroke-width:2.2}
+.cm-xp-nav .cm-rond:disabled{opacity:.35}
+
+/* ═══ TROUVER VOS TRADERS ═══ */
+.cm-q.cm-xp-q{flex:none;width:100%;max-width:none;margin:0 0 12px}
+#view-commu .cm-xp-q input#ex-q[type=search]{width:100%!important;height:42px!important;min-height:42px!important;padding:0 16px 0 40px!important;border-radius:999px!important;
+  font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;background:var(--cm-seg)!important;
+  border:0!important;box-shadow:none!important;outline:none!important;transition:background .2s!important}
+#view-commu .cm-xp-q input#ex-q[type=search]:focus{background:rgba(118,118,128,.32)!important}
+#view-commu .cm-xp-q input#ex-q::placeholder{color:rgba(235,235,245,.5)!important}
+/* les trois autres façons : des cartes ; choisie, le pouce gris */
+.cm-xp-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cm-xp-mb{display:flex;align-items:center;gap:11px;min-height:60px;padding:10px 14px 10px 12px;border-radius:16px;border:0;background:rgba(118,118,128,.14);color:#fff;text-align:left;
+  transition:background .2s,transform .25s var(--cm-ressort)}
+.cm-xp-mb:hover{background:rgba(118,118,128,.22)}
+.cm-xp-mb:active{transform:scale(.98)}
+.cm-xp-mb>svg{width:22px;height:22px;color:var(--cm-mu)}
+.cm-xp-mb>span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-xp-mb b{font-size:14px;font-weight:600}
+.cm-xp-mb em{font-style:normal;font-size:12px;line-height:1.35;color:var(--cm-mu)}
+.cm-xp-mb.on{background:var(--cm-pouce)}
+.cm-xp-mb.on>svg,.cm-xp-mb.on em{color:rgba(255,255,255,.82)}
+.cm-xp-res:empty{display:none}
+.cm-xp-res{margin-top:12px}
+.cm-xp-p{display:flex;flex-direction:column;gap:12px}
+.cm-xp-tel{display:flex;align-items:center;gap:8px;min-width:0}
+.cm-xp-tel input{flex:1 1 auto}
+#view-commu .cm-xp-tel input{width:auto!important;flex:1 1 180px!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:12px!important;
+  font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;background:var(--cm-remp)!important;
+  border:1px solid transparent!important;box-shadow:none!important;outline:none!important}
+#view-commu .cm-xp-tel input:focus{border-color:rgba(255,255,255,.22)!important;background:rgba(118,118,128,.22)!important}
+#view-commu .cm-xp-tel input::placeholder{color:rgba(235,235,245,.42)!important}
+.cm-xp-tel .cm-btn{flex:0 0 auto}
+/* ce qui me concerne (lier mon numéro, ma position) : un remplissage gris */
+.cm-xp-moi{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px 14px;border-radius:16px;background:rgba(118,118,128,.12)}
+.cm-xp-moi>.cm-xp-tel{flex:1 1 280px}
+.cm-xp-moi-t{flex:1 1 260px;min-width:0;display:flex;align-items:flex-start;gap:11px;font-size:12.5px;line-height:1.45;color:var(--cm-mu)}
+.cm-xp-moi-t>svg{width:20px;height:20px;margin-top:1px;color:#fff}
+.cm-xp-moi-t b{display:block;font-size:13.5px;font-weight:600;color:#fff}
+.cm-xp-moi-t>span{min-width:0}
+.cm-xp-n{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12px;line-height:1.45;color:var(--cm-mu2)}
+.cm-xp-n svg{width:14px;height:14px;margin-top:1px;color:var(--cm-mu2)}
+.cm-xp-err{margin:0;font-size:13px;line-height:1.45;color:#FF9F43}
+.cm-xp-vide{display:flex;align-items:flex-start;gap:9px;margin:0;padding:6px 2px;font-size:13px;line-height:1.5;color:var(--cm-mu)}
+.cm-xp-vide svg{width:17px;height:17px;margin-top:1px}
+.cm-xp-st{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-size:13px;font-weight:650;color:#fff}
+.cm-xp-st svg{width:15px;height:15px;color:var(--cm-mu)}
+.cm-xp-ls{display:flex;flex-direction:column;padding:2px 14px;border-radius:16px;background:rgba(118,118,128,.12)}
+.cm-xp-l{min-height:58px}
+.cm-xp-l-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-xp-l-t .cm-nom{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:flex-start}
+.cm-xp-l-t em{font-style:normal;font-size:12px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-toi{flex:0 0 auto;font-style:normal;font-size:12px;color:var(--cm-mu2)}
+.cm-xp-vis .cm-sw{padding:13px 14px;border-radius:16px;background:rgba(118,118,128,.12)}
+
+/* ═══ LES PLUS SUIVIS, LES PLUS PERFORMANTS : des cartes qui défilent ═══ */
+.cm-xp-r{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;margin:0 -20px;padding:2px 20px 4px;scroll-padding:0 20px}
+.cm-xp-r::-webkit-scrollbar{display:none}
+.cm-xp-pc{flex:0 0 172px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 12px 14px;border-radius:20px;background:rgba(118,118,128,.12)}
+.cm-xp-pc-a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;padding:4px 2px 0;border:0;border-radius:14px;background:transparent;color:inherit;text-align:center}
+.cm-xp-pc-a:hover b{text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:3px}
+.cm-xp-rg{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:var(--cm-piste)}
+.cm-xp-av{position:relative;display:grid;place-items:center;margin:0 0 6px;border-radius:50%}
+/* une story à voir : l'anneau gris d'Apple (comme le profil) */
+.cm-xp-av.story{padding:3px;background:var(--cm-gris)}
+.cm-xp-av.story::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid #1C1C1E;pointer-events:none}
+.cm-xp-av.story .cm-ro.lg{width:72px;height:72px}
+.cm-xp-pc-a>b{max-width:100%;font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-pc-a>em{max-width:100%;font-style:normal;font-size:12px;line-height:1.35;color:var(--cm-mu);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px}
+.cm-xp-pc .cm-suivre{width:100%;justify-content:center}
+
+/* ═══ À EXPLORER : la mosaïque ═══ */
+.cm-xp-mo{border-radius:14px}
+
+@container cmxp (max-width:640px){
+  .cm-xp-modes{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:760px){
+  .cm-xp-tr,.cm-xp-s{padding:16px 14px 16px;border-radius:20px}
+  .cm-xp-r{margin:0 -14px;padding:2px 14px 4px;scroll-padding:0 14px}
+  .cm-xp-pc{flex-basis:150px}
+  .cm-xp-av .cm-ro.lg{width:64px;height:64px}.cm-xp-av.story .cm-ro.lg{width:60px;height:60px}
+  .cm-xp-modes{grid-template-columns:minmax(0,1fr)}
+  .cm-xp-mb{min-height:56px}
+  .cm-xp-nav{display:none}
+  .cm-xp-ls{padding:2px 12px}
+}
+@media (max-width:760px),(pointer:coarse){
+  .cm-xp-tel .cm-btn,.cm-xp-moi .cm-btn,.cm-xp-pc .cm-suivre,.cm-xp-l .cm-suivre{min-height:40px}
+}

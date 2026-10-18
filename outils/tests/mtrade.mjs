@@ -288,11 +288,13 @@ const niveaux={t:T0,niveaux:{
   ES:{jour:'2026-10-14',prix:7828.5,maj:Math.floor(T0/1000)-600,veille:{date:'2026-10-13',h:7850,b:7783,o:7827.25,c:7817.25},nuit:{h:7830.5,b:7817},ouverture:null,seance:null,ib:null}}};
 let direct=null;   // le direct estimé (api/marche q=direct) : rien tant que la section qui l'essaie ne le pose pas
 const resultats={t:T0,resultats:[{sym:'NVDA',date:'2026-10-15',quand:'apres'},{sym:'TSLA',date:'2026-10-21',quand:'apres'}]};
+// Le Nasdaq 100 du jour (la carte thermique de Minotor) : le relevé réel du 12 octobre 2026 (mt-biblio.json), lu par api/marche.
+const ndx=Object.assign({t:T0},require('../../api/marche.js').ndxLire(JSON.parse(require('fs').readFileSync(new URL('./mt-biblio.json',import.meta.url),'utf8')).ndx));
 await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{
   const u=new URL(r.request().url()),q=u.searchParams.get('q');
   if((/\/api\/taux/.test(u.pathname)&&tauxKO)||(/\/api\/agenda/.test(u.pathname)&&agendaKO))return r.fulfill({status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'});
   const body=/\/api\/fil/.test(u.pathname)?fil(u.searchParams.get('fr')==='1'):/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?(q==='fed'?fed.corps:q==='histo'?(u.searchParams.get('p')==='5A'?histo5.corps:histo1.corps):ob.corps)
-    :q==='niveaux'?niveaux:q==='resultats'?resultats:q==='direct'?(direct?{t:maintenant,direct}:{t:maintenant}):cotes;
+    :q==='niveaux'?niveaux:q==='resultats'?resultats:q==='ndx'?ndx:q==='direct'?(direct?{t:maintenant,direct}:{t:maintenant}):cotes;
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
 });
 await p.route(/tradingview/,r=>r.abort());
@@ -715,7 +717,7 @@ const fRouge=await p.evaluate(()=>{const nv=document.querySelector('.mt-fil li[d
   lgd:(document.querySelector('.mt-b-fil .mt-fil-lgd')||{}).textContent||''}});
 ok(fRouge.trait===0&&/nx-imp/.test(fRouge.nvidia)&&!/fj-rouge/.test(fRouge.nvidia)&&fRouge.filet==='rgb(248, 113, 3)'&&!fRouge.sw&&fRouge.rouges.every(t=>/Waller|Trump|Nasdaq futures|White House/.test(t)),
   '« Tout » : seuls les titres rouges de FinancialJuice sont en rouge ; Nvidia, important pour le Nasdaq, a le filet orange du fil (jamais un trait rouge deviné)');
-ok(/Urgent : le rouge de FinancialJuice/.test(fRouge.lgd)&&/Important pour le Nasdaq/.test(fRouge.lgd)&&/Un clic sur un titre l’explique/.test(fRouge.lgd),'une légende sous le fil : « '+fRouge.lgd+' »');
+ok(/Urgent : une news critique/.test(fRouge.lgd)&&/Important pour le Nasdaq/.test(fRouge.lgd)&&/Un clic sur un titre l’explique/.test(fRouge.lgd),'une légende sous le fil : « '+fRouge.lgd+' »');
 await p.click('.mt-b-fil .mt-rail button:has-text("Important")');await p.waitForTimeout(100);
 await p.click('.mt-b-fil .mt-rail button:has-text("Mes mots")');await p.waitForTimeout(100);
 await p.fill('#mt-mot','yuan');await p.press('#mt-mot','Enter');await p.waitForTimeout(100);
@@ -784,8 +786,8 @@ ok(nxApple.r==='32px'&&/blur\(36px\)/.test(nxApple.bf)&&!nxApple.bord.length&&!n
   +(nxApple.bord.length?' · bordures : '+nxApple.bord.join(', '):'')+(nxApple.lueur.length?' · lueurs : '+nxApple.lueur.join(', '):'')+' · '+nxApple.pils.join(' / '));
 ok(nx.h3.join(' | ')==='Ce que ça veut dire | Pourquoi ça compte | Pour le Nasdaq | À surveiller ensuite'&&/droits de douane/.test(nx.p[0])&&/^D’habitude/.test(nx.p[2])&&/avril 2025/.test(nx.p[2]),
   'ce que ça veut dire, pourquoi ça compte, la lecture habituelle (« '+(nx.p[2]||'').slice(0,70)+'… »)');
-ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&/financialjuice\.com\/News\/4$/.test(nx.lien)&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
-  'à surveiller ensuite ('+nx.sv.length+' : '+nx.sv.map(s=>s.slice(0,22)).join(' · ')+'), la source, l’avertissement');
+ok(nx.sv.length>=1&&nx.sv.some(s=>/VIX/.test(s))&&!nx.lien&&/pas une prévision ni un conseil d’achat ou de vente/.test(nx.av),
+  'à surveiller ensuite ('+nx.sv.length+' : '+nx.sv.map(s=>s.slice(0,22)).join(' · ')+'), aucun lien vers un autre site, l’avertissement');
 ok(/Lecture Minotor \(règles\)/.test(nx.src)&&iaN===1&&await p.evaluate(()=>MTNX.iaKo===true),'sans clé sur le serveur : l’IA est demandée une fois, puis plus jamais ; la plaque dit « Lecture Minotor (règles) »');
 if(mobile){const mob=await p.evaluate(()=>{const pl=document.querySelector('#mt-nx .mt-nx-p'),r=pl.getBoundingClientRect();
     const c=[...pl.querySelectorAll('button,a')].filter(e=>e.getClientRects().length).map(e=>{const q=e.getBoundingClientRect();return {c:(e.className||e.tagName)+'',w:Math.round(q.width),h:Math.round(q.height)}}).filter(x=>x.w<40||x.h<40);
@@ -831,7 +833,7 @@ await voirCal();
 const cpiId=await p.evaluate(()=>{const b=[...document.querySelectorAll('#mt-b-chrono .mt-cal-t')].find(b=>/^CPI m\/m/.test(b.textContent));return b?b.dataset.id:''});
 await p.click('#mt-b-chrono .mt-cal-t[data-id="'+cpiId+'"]');await p.waitForTimeout(400);
 nx=await nxLire();
-ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&nx.titre==='Inflation (CPI)'&&/CPI m\/m · USD/.test(nx.vo)&&nx.ch[0]==='Réel0.4%'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&/forexfactory/.test(nx.lien),
+ok(nx.vu&&/Annonce · impact fort/.test(nx.niv)&&nx.titre==='Inflation (CPI)'&&/CPI m\/m · USD/.test(nx.vo)&&nx.ch[0]==='Réel0.4%'&&nx.v==='Plutôt défavorable'&&/^\d+ \/ \d+$/.test(nx.pos)&&!nx.lien,
   'un clic sur une annonce du calendrier, une fois tombée : ce que c’est, le réel lu dans le fil, '+nx.v+' ('+nx.pos+')');
 await nxFermer();
 const fc0=await p.evaluate(()=>(document.activeElement&&document.activeElement.getAttribute('data-mf'))||'');
@@ -873,6 +875,25 @@ ok(nv.mv[0]==='±429 pts'&&/\+24 pts/.test(nv.mvp)&&/6 %/.test(nv.mvp),'mouvemen
 ok(nv.ld===8&&nv.proche===1&&nv.res.some(r=>/demain soir/.test(r)),'poids lourds : 8, Nvidia publie demain : '+nv.res.join(' · '));
 ok(/3 annonces à fort impact/.test(nv.bf)&&/±429 pts/.test(nv.bf)&&/^rgb\(255, 255, 255\)$/.test(nv.bfc),'le briefing, une phrase-titre neutre (blanche) : '+nv.bf);
 
+// ── La carte thermique du Nasdaq 100, dessinée par Minotor (plus de widget d'un autre site) ──
+await p.evaluate(()=>document.querySelector('.mt-b-carte').scrollIntoView({block:'center'}));
+await p.waitForFunction(()=>document.querySelectorAll('.mt-b-carte .mt-hm-t').length>90,null,{timeout:6000}).catch(()=>{});
+const hm=await p.evaluate(()=>{
+  const z=document.querySelector('.mt-b-carte .mt-hm'),Z=z.getBoundingClientRect(),T=[...z.querySelectorAll('.mt-hm-t')];
+  const dedans=T.every(t=>{const r=t.getBoundingClientRect();return r.left>=Z.left-1&&r.right<=Z.right+1&&r.top>=Z.top-1&&r.bottom<=Z.bottom+1});
+  const aire=T.reduce((s,t)=>{const r=t.getBoundingClientRect();return s+r.width*r.height},0)/(Z.width*Z.height);
+  const t=n=>T.find(x=>(x.querySelector('b')||{}).textContent===n);
+  const nv=t('NVDA'),intc=t('INTC'),mu=t('MU');
+  return {n:T.length,dedans,aire:+aire.toFixed(3),secteurs:[...z.querySelectorAll('.mt-hm-s span')].map(x=>x.textContent),
+    nvda:nv?{cls:nv.className,tip:nv.dataset.tip,bg:getComputedStyle(nv).backgroundColor,w:nv.getBoundingClientRect().width}:null,
+    intc:intc?{cls:intc.className,bg:getComputedStyle(intc).backgroundColor}:null,mu:mu?mu.getBoundingClientRect().width:0,
+    label:z.getAttribute('aria-label'),n2:(document.querySelector('.mt-b-carte .mt-hm-n')||{}).textContent||'',src:(document.querySelector('.mt-b-carte .mt-hm-src')||{}).textContent||'',
+    iframe:document.querySelectorAll('.mt-b-carte iframe,.mt-b-carte script').length,ext:document.querySelector('.mt-b-carte').innerHTML.match(/tradingview|financialjuice|forex ?factory/ig)}});
+ok(hm.n===101&&hm.dedans&&hm.aire>.85&&!hm.iframe&&!hm.ext,'la carte du Nasdaq 100 dessinée par Minotor : '+hm.n+' valeurs, toutes dans la carte, '+Math.round(hm.aire*100)+' % de sa surface, aucun widget d’un autre site');
+ok(hm.secteurs.includes('Semi-conducteurs')&&hm.secteurs.includes('Technologie')&&hm.nvda&&hm.nvda.w>hm.mu,'rangée par secteur ('+hm.secteurs.slice(0,5).join(', ')+'…), la surface suit la capitalisation (NVDA '+Math.round(hm.nvda&&hm.nvda.w)+' px, MU '+Math.round(hm.mu)+' px)');
+ok(hm.intc&&/\br3\b/.test(hm.intc.cls)&&hm.intc.bg==='rgb(255, 69, 58)'&&/NVIDIA \(NVDA\) · /.test(hm.nvda.tip)&&/\d Md\$$/.test(hm.nvda.tip),'la couleur dit la variation (Intel −3,20 % : le rouge plein) ; la bulle : « '+(hm.nvda&&hm.nvda.tip)+' »');
+ok(/47 en hausse/.test(hm.n2)&&/54 en baisse/.test(hm.n2)&&/plus forte hausse/.test(hm.label)&&/^La carte Minotor/.test(hm.src),'le pied : « '+hm.n2+' » ; « '+hm.src.slice(0,60)+'… » ; la carte se lit au lecteur d’écran');
+
 // ── La Fed (méthode FedWatch) et les obligations US : deux blocs ──
 const txLire=()=>p.evaluate(()=>{const b=document.getElementById('mt-b-fed'),o=document.getElementById('mt-b-oblig'),q=s=>(b.querySelector(s)||{}).textContent||'';return {pil:(document.querySelector('#mt-x-fed .mt-pil')||{}).textContent||'',
   act:q('.mt-fed-act b'),pro:q('.mt-fed-pro'),leg:[...b.querySelectorAll('.mt-fed-3l span')].map(s=>s.textContent),dist:[...b.querySelectorAll('.mt-fed-d li')].map(l=>l.textContent),
@@ -907,9 +928,9 @@ ok(tx.vides.filter(v=>/Source indisponible/.test(v)).length===2&&!tx.pil&&!tx.ob
 tauxKO=false;await p.evaluate(async()=>{await Promise.all([mtFed(),mtOblig()])});tx=await txLire();
 ok(tx.obl.length===5&&tx.act==='3,75 – 4,00 %','les sources reviennent : les blocs aussi');
 agendaKO=true;await p.evaluate(async()=>{MT.agenda.evts=null;MT.agenda.faibles=null;MT.agenda.sem=null;MT.cal.jour=null;await mtAgenda()});let kS=await cal();
-ok(/Forex Factory ne répond pas/.test(kS.src)&&kS.lignes.some(l=>/^14:30 USD CPI m\/m/.test(l))&&kS.sel==='2026-10-14','Forex Factory muet : le calendrier de Minotor prend le relais ('+kS.lignes.join(' | ')+')');
+ok(/Le calendrier complet ne répond pas/.test(kS.src)&&kS.lignes.some(l=>/^14:30 USD CPI m\/m/.test(l))&&kS.sel==='2026-10-14','calendrier complet muet : les grandes dates du calendrier Minotor prennent le relais ('+kS.lignes.join(' | ')+')');
 agendaKO=false;await p.evaluate(async()=>{await mtAgenda()});kS=await cal();
-ok(kS.lignes.length>=8&&!/ne répond pas/.test(kS.src),'Forex Factory revient : le calendrier complet aussi');
+ok(kS.lignes.length>=8&&!/ne répond pas/.test(kS.src)&&/^Calendrier Minotor/.test(kS.src),'le calendrier complet revient (« '+kS.src.slice(0,40)+'… »)');
 await p.evaluate(()=>{document.getElementById('mt').scrollTop=0});
 
 // ── Attraper, poser, redimensionner ──

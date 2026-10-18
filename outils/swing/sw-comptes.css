@@ -1,0 +1,80 @@
+/* ═══ MINOTOR — LES COMPTES EN MODE SWING (outils/swing/sw-comptes.css) ═══
+   La carte Swing (320 × 599, comme les autres : elle reprend les blocs de la carte et leurs hauteurs), le pupitre et la
+   liste en mode Swing, « Tes comptes en swing ». Au style d'Apple : le vert pour un gain, le rouge pour une perte, l'orange
+   pour ce qui attend (une règle de nuit), le gris pour le reste — un sens (long, short) n'est ni un gain ni une perte. */
+
+/* ── La carte ── */
+/* le bandeau : « Hors règle » en orange (un avertissement) */
+html.v2 .account-card.cpt-c .swc-bd.e-hors .cpt-bd-d{color:#FFB66B}
+/* le latent dans la ligne du solde */
+html.v2 .account-card.cpt-c.swc-c .cpt-solde i{white-space:nowrap}
+/* la courbe : le latent en pointillé gris jusqu'au bord (un trait en pointillés n'est jamais vert ni rouge : style d'Apple),
+   et sa valeur en pastille grise */
+.cpt-cv5 .cpt-sk .lat{stroke-dasharray:3 3;stroke-width:1.6;stroke:#8E8E93}
+.cpt-tg.lat{background:#3A3A3C;color:#F2F2F4}
+/* les instruments : le latent en vert ou en rouge (un gain, une perte) */
+html.v2 .account-card.cpt-c .cpt-k.swc-lat.v b{color:#30D158}
+html.v2 .account-card.cpt-c .cpt-k.swc-lat.alerte b{color:#FF453A}
+/* le bas : les positions ouvertes en pastilles (le contrat, le sens en gris, le latent) */
+.swc-bas{gap:6px}
+.swc-bas .cpt-tvc{flex:0 1 auto;min-width:0;padding:0 10px 0 8px}
+.swc-bas .cpt-tvc em{overflow:hidden;text-overflow:ellipsis}
+.swc-bas .cpt-tvc em.hausse{color:#30D158;font-weight:650}
+.swc-bas .cpt-tvc em.baisse{color:#FF453A;font-weight:650}
+.swc-s{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#48484A;color:#F2F2F4;font-style:normal;font-size:8px;line-height:1;flex:0 0 16px}
+.swc-bas .swc-plus em,.swc-bas .swc-plus{font-size:12px;color:rgba(235,235,245,.6)}
+/* l'action : la capsule de verre des autres cartes, avec son symbole */
+html.v2 .account-card.cpt-c .cpt-act.swc-ouvrir svg{width:15px;height:15px;color:#FFFFFF}
+html.v2 .account-card.cpt-c .cpt-act.swc-ouvrir svg.jd-sfi{width:15px!important;height:15px!important}
+
+/* ── Le pupitre ── */
+html.v2 #cpt-salle.swc-salle .cpt-s-sous .hausse{color:#30D158}
+html.v2 #cpt-salle.swc-salle .cpt-s-sous .baisse{color:#FF453A}
+html.v2 #cpt-salle.swc-salle .cpt-i b.hausse{color:#30D158}
+html.v2 #cpt-salle.swc-salle .cpt-i b.baisse{color:#FF453A}
+html.v2 #cpt-salle.swc-salle .cpt-i b.t-ora{color:#FF9F43}
+html.v2 #cpt-salle.swc-salle .cpt-b2 svg{width:15px;height:15px}
+html.v2 #cpt-salle.swc-salle .cpt-b2 svg.jd-sfi{width:15px!important;height:15px!important}
+
+html.v2 #cpt-salle.swc-salle .swc-ct{display:none}
+@media (max-width:640px){
+  html.v2 #cpt-salle.swc-salle .cpt-s-act{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.v2 #cpt-salle.swc-salle .cpt-s-act .cpt-b1{grid-column:1/-1}
+  html.v2 #view-dashboard #cpt-salle.swc-salle .cpt-s-act :is(.cpt-b1,.cpt-b2){min-width:0}
+  html.v2 #cpt-salle.swc-salle .cpt-s-act .cpt-b2>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  html.v2 #cpt-salle.swc-salle .swc-lg{display:none}
+  html.v2 #cpt-salle.swc-salle .swc-ct{display:inline}
+}
+
+/* ── La liste ── */
+html.v2 .cpt-l.swc-l .c-reste.hausse{color:#30D158}
+html.v2 .cpt-l.swc-l .c-reste.baisse{color:#FF453A}
+html.v2 .cpt-l.swc-l .c-der.baisse{color:#FF453A}
+html.v2 .cpt-l.swc-l .c-seances small,html.v2 .cpt-l.swc-l .c-der small{color:rgba(235,235,245,.5)}
+
+/* ── La feuille d'une position : les comptes du scalping, à la demande ── */
+.swf-c.swf-sc{padding-left:12px;background:transparent;border:1px dashed rgba(255,255,255,.18)}
+.swf-c.swf-sc:hover{background:#2C2C2E}
+
+/* ── Tes comptes en swing (la feuille #sw-f en mode « comptes ») ── */
+.swc-ch-p{margin:2px 0 14px;font-size:13.5px;line-height:1.5;color:rgba(235,235,245,.7)}
+.swc-ch-p b{color:#F2F2F4;font-weight:600}
+.swf-gt em{font-style:normal;color:rgba(235,235,245,.45);font-weight:500;margin-left:4px}
+.swc-ch-b{display:flex;flex-direction:column;border-radius:14px;background:rgba(118,118,128,.12);overflow:hidden}
+.swc-ch-l{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 10px 8px 14px;box-sizing:border-box}
+.swc-ch-l+.swc-ch-l{border-top:1px solid rgba(84,84,88,.34)}
+.swc-ch-l .sw-lg{width:30px!important;height:30px!important;flex:0 0 30px!important;border-radius:9px}
+.swc-ch-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.swc-ch-t b{font-size:14px;font-weight:600;color:#F2F2F4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swc-ch-t em{font-style:normal;font-size:12px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swc-ch-seg{flex:0 0 auto}
+.swc-ch-seg button{min-width:76px}
+.swc-ch-fin{margin-top:4px}
+.swc-ch-n{margin-right:auto;font-size:12.5px;color:rgba(235,235,245,.6);white-space:nowrap}
+@media (max-width:620px){
+  .swc-ch-l{flex-wrap:wrap;padding:10px 12px}
+  .swc-ch-t{flex-basis:calc(100% - 46px)}
+  .swc-ch-seg{flex:1 1 100%;display:flex}
+  .swc-ch-seg button{flex:1 1 0;min-width:0}
+  .swc-ch-n{display:none}
+}

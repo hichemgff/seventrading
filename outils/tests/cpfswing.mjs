@@ -12,9 +12,8 @@ const shot=async(n,full)=>p.screenshot({path:S+'shots/cpfswing-'+M+'-'+n+'.png',
 const natives=[];p.on('dialog',d=>{natives.push(d.type());d.dismiss()});
 const pause=ms=>p.waitForTimeout(ms);
 
-// Un membre, sans style « Swing » au départ, sans choix gardé
+// Un membre en mode Scalping (le mode du tableau de bord, outils/swing/mode.js)
 await p.evaluate(()=>{
-  try{localStorage.removeItem('jd-cpf-swing')}catch(_){}
   window.saveUserData=async d=>{userDataCache=d};
   userDataCache=ensureRiskShape(ensureAccountingShape({onboarded:true,setup:{styles:['Day trading']},rules:{challenge:[],funded:[]},accounting:{months:[],expenses:[],payouts:[]},accounts:{}}));
   currentUser={uid:'m1',email:'membre@exemple.fr'};
@@ -59,11 +58,11 @@ const sw=await p.evaluate(()=>{
   return {on:document.querySelector('#cpf-host .cpx-swt').getAttribute('aria-checked'),hero:(document.querySelector('#cpf-host .cpx-hero h1')||{}).textContent,
     n:+(document.querySelector('#cpf-host .cpx-n b')||{}).textContent,cartes:C.length,toutes:C.every(c=>c.querySelector('.cpf-swing')&&c.querySelector('.cpx-c-sw')),
     firmes:[...document.querySelectorAll('#cpf-host .cpx-sw-fi b')].map(b=>b.textContent),seg:[...document.querySelectorAll('#cpf-host .cpx-sw-seg [role=radio]')].map(b=>b.textContent+':'+b.getAttribute('aria-checked')),
-    stock:localStorage.getItem('jd-cpf-swing'),ligne:(document.querySelector('#cpf-host .cpx-c .cpx-c-sw')||{}).textContent};
+    ligne:(document.querySelector('#cpf-host .cpx-c .cpx-c-sw')||{}).textContent};
 });
 ok(sw.on==='true'&&/la nuit/i.test(sw.hero)&&sw.n===D.n&&sw.toutes,'mode swing : '+sw.n+' comptes, tous avec leur pastille et leur ligne « La nuit · Le week-end » ('+sw.hero+')');
 ok(sw.firmes.length===4&&sw.firmes.indexOf('Phidias Propfirm')<0?sw.firmes.length===4:sw.firmes.length===4,'le bandeau nomme les 4 firmes qui gardent la nuit ('+sw.firmes.join(', ')+')');
-ok(sw.seg.join()==='La nuit:true,Nuit et week-end:false'&&sw.stock==='on','sélecteur « La nuit · Nuit et week-end », le choix gardé sur l’appareil ('+sw.stock+')');
+ok(sw.seg.join()==='La nuit:true,Nuit et week-end:false','sélecteur « La nuit · Nuit et week-end »');
 await shot('1-swing');
 // Nuit et week-end, au clavier
 await p.focus('#cpf-host .cpx-sw-seg [aria-checked=true]');await p.keyboard.press('ArrowRight');await pause(350);
@@ -118,14 +117,20 @@ const fi2=await p.evaluate(()=>{const d=document.querySelector('#cpf-portail .cp
 ok(fi2.some(x=>x==='La nuit=Non : tout se ferme chaque soir')&&fi2.some(x=>/^À plat à=\d\d:\d\d à Paris · 16:55 à New York$/.test(x)),'la fiche d’un compte Take Profit Trader : tout se ferme à 16:55 à New York ('+fi2.join(' · ')+')');
 await p.keyboard.press('Escape');await pause(200);
 
-// 4. Le style « Swing » du trader allume le mode de lui-même ; quitter le mode est retenu
-await p.evaluate(()=>{try{localStorage.removeItem('jd-cpf-swing')}catch(_){};userDataCache.setup={styles:['Swing']};cpf.swing=null;renderComparateur()});await pause(300);
-const st=await p.evaluate(()=>({on:cpf.swing,auto:(document.querySelector('#cpf-host .cpx-sw-auto')||{}).textContent,stock:localStorage.getItem('jd-cpf-swing')}));
-ok(st.on===true&&/ton style/.test(st.auto||'')&&st.stock===null,'style « Swing » : le mode s’allume seul, « d’après ton style », sans rien écrire');
-await shot('7-style');
+// 4. Le mode du tableau de bord : en Swing (la bascule de la barre du haut), le comparateur passe en mode swing sur place
+await p.evaluate(()=>{cpf.swing=false;cpf.swingDe='scalping';cpf.vue='liste';renderComparateur()});await pause(200);
+await p.evaluate(()=>jdModeChoisir('swing',{sans:1}));await pause(500);
+const st=await p.evaluate(()=>({vue:currentView,on:cpf.swing,html:document.documentElement.classList.contains('jd-swing'),auto:(document.querySelector('#cpf-host .cpx-sw-auto')||{}).textContent,
+  sw:!!document.querySelector('#cpf-host .cpx-sw'),stock:(()=>{try{return localStorage.getItem('jd-cpf-swing')}catch(e){return 'x'}})()}));
+ok(st.vue==='comparateur'&&st.on===true&&st.html&&st.sw&&/en Swing/.test(st.auto||''),'en mode Swing, le comparateur reste sur place et ne montre que les formules qui gardent la nuit (« '+st.auto+' »)');
+ok(st.stock===null,'rien n’est gardé sur l’appareil : le mode du tableau de bord décide');
+await shot('7-mode');
+// L'interrupteur le change pour la visite ; revenir au Scalping l'éteint, repasser en Swing le rallume
 await p.click('#cpf-host .cpx-sw-x');await pause(300);
-const st2=await p.evaluate(()=>{const a={on:cpf.swing,stock:localStorage.getItem('jd-cpf-swing')};cpf.swing=null;renderComparateur();return Object.assign(a,{apres:cpf.swing})});
-ok(st2.on===false&&st2.stock==='off'&&st2.apres===false,'quitter le mode est retenu : il ne revient pas de lui-même ('+JSON.stringify(st2)+')');
+const st2=await p.evaluate(()=>{const a={off:cpf.swing};renderComparateur();a.reste=cpf.swing;jdModeChoisir('scalping',{sans:1});a.sc=cpf.swing;jdModeChoisir('swing',{sans:1});a.sw=cpf.swing;return a});
+ok(st2.off===false&&st2.reste===false&&st2.sc===false&&st2.sw===true,'quitter le mode swing tient pour la visite ; le Scalping l’éteint, le Swing le rallume ('+JSON.stringify(st2)+')');
+await p.evaluate(()=>jdModeChoisir('scalping',{sans:1}));await pause(300);
+ok(await p.evaluate(()=>cpf.swing===false&&!document.querySelector('#cpf-host .cpx-sw')),'en mode Scalping, le comparateur montre toutes les prop firms');
 
 // 5. Les guides : le filtre « Swing », le bloc de la nuit, la tuile de clôture, le style
 await p.evaluate(()=>{cpf.gf='swing';cpfAller('guides')});await pause(400);
@@ -149,9 +154,45 @@ const mt=await p.evaluate(()=>{
   const F=id=>CPF_DEPART.firmes.find(f=>f.id===id);
   const P=F('phidias').evals.find(p=>p.id==='premium'), T5=F('the5ers-futures').evals[0], X=F('apex').evals[0];
   const lundi=Date.parse('2026-10-19T15:00:00Z'), vendredi=Date.parse('2026-10-23T15:00:00Z');
-  return {phi:mtFlat(F('phidias'),lundi,P),t5l:mtFlat(F('the5ers-futures'),lundi,T5),t5v:mtFlat(F('the5ers-futures'),vendredi,T5),apex:mtFlat(F('apex'),lundi,X)};
+  // Un compte sans formule : ce que disent toutes les formules de sa firme (DayTraders.com : toutes gardent la nuit)
+  const dt=mtRegles({propFirm:'DayTraders.com',size:50000,phase:'challenge'}), ph=mtRegles({propFirm:'Phidias',size:50000,phase:'challenge'});
+  return {phi:mtFlat(F('phidias'),lundi,P.swing),t5l:mtFlat(F('the5ers-futures'),lundi,T5.swing),t5v:mtFlat(F('the5ers-futures'),vendredi,T5.swing),apex:mtFlat(F('apex'),lundi,X.swing),
+    dt:dt.sw&&dt.sw.nuit&&dt.sw.weekend&&mtFlat(dt.F,lundi,dt.sw)===null,phiSans:!ph.sw&&mtFlat(ph.F,lundi,ph.sw)>0};
 });
 ok(mt.phi===null&&mt.t5l===null&&mt.t5v>0&&mt.apex>0,'Mode Trading : Phidias Premium sans heure de flat, The5ers seulement le vendredi, Apex chaque jour');
+ok(mt.dt&&mt.phiSans,'un compte sans formule : DayTraders.com garde la nuit (toutes ses formules), Phidias non (Express et Fundamental ferment)');
+
+// 6 bis. Le mode Swing : « Où swinguer » et la règle d'une position lisent la nuit de chaque formule
+const sw2=await p.evaluate(()=>{
+  const d=getUserData();
+  d.accounts={'PHI-01-C':{displayName:'Phidias 50K',propFirm:'Phidias',size:50000,phase:'challenge',state:'active',cpf:{f:'phidias',p:'premium',t:50000,type:'eval'},challenge:{days:[]}},
+    'APX-01-C':{displayName:'Apex 50K',propFirm:'Apex Trader Funding',size:50000,phase:'challenge',state:'active',cpf:{f:'apex',p:CPF_DEPART.firmes.find(f=>f.id==='apex').evals[0].id,t:50000,type:'eval'},challenge:{days:[]}},
+    'T5-01-C':{displayName:'The5ers 50K',propFirm:'The5ers Futures',size:50000,phase:'challenge',state:'active',cpf:{f:'the5ers-futures',p:'swing',t:50000,type:'eval'},challenge:{days:[]}},
+    'DT-01-C':{displayName:'DayTraders 50K',propFirm:'DayTraders.com',size:50000,phase:'challenge',state:'active',challenge:{days:[]}}};
+  // Une position ouverte le mercredi 14 octobre, gardée jusqu'au dimanche 18 (la nuit, et le week-end)
+  d.swing={v:1,positions:[{id:'p1',sym:'MNQ',sens:'long',qty:{'PHI-01-C':1,'APX-01-C':1,'T5-01-C':1,'DT-01-C':1},comptes:['PHI-01-C','APX-01-C','T5-01-C','DT-01-C'],entree:24800,date:'2026-10-14',heure:'16:00',stop:24600,stop0:24600,cibles:[25200]}],plans:{},pref:{},overnight:{}};
+  const now=Date.parse('2026-10-18T12:00:00Z'), R=swRegle(d.swing.positions[0],now), et={};R.forEach(r=>et[r.k]=r.etat);
+  const N=k=>swNuitDe(d.accounts[k]);
+  const h=swReglesHTML(), t=document.createElement('div');t.innerHTML=h;
+  return {et,phi:N('PHI-01-C'),t5:N('T5-01-C'),dt:N('DT-01-C'),apx:N('APX-01-C'),
+    lignes:[...t.querySelectorAll('.sw-rg')].map(g=>g.querySelector('.sw-rg-t b').textContent+' = '+g.querySelector('.sw-rg-t em').textContent),
+    switchs:[...t.querySelectorAll('.sw-rg-c')].map(li=>li.querySelector('.sw-rg-cn b').textContent+':'+(li.querySelector('[role=switch]')?'interrupteur':(li.querySelector('.sw-rg-sl')||{}).textContent)),
+    pied:!!t.querySelector('.sw-pied'),cpf:!!t.querySelector('.sw-rg-cpf'),
+    carte:swcEtat('T5-01-C',d,now).flat};
+});
+ok(sw2.et['PHI-01-C']==='ok'&&sw2.et['DT-01-C']==='ok'&&sw2.et['APX-01-C']==='hors'&&sw2.et['T5-01-C']==='hors','une position gardée du mercredi au dimanche : en règle chez Phidias Premium et DayTraders.com, hors règle chez Apex (chaque soir) et The5ers (le week-end) ('+JSON.stringify(sw2.et)+')');
+ok(!sw2.phi.flat&&sw2.phi.sw&&sw2.t5.ven&&/^22:50 le vendredi$/.test(sw2.t5.flat)&&sw2.apx.flat==='22:59'&&!sw2.dt.flat,'la nuit de chaque compte : Phidias Premium et DayTraders sans flat, The5ers à 22:50 le vendredi, Apex à 22:59 ('+[sw2.phi.flat,sw2.t5.flat,sw2.apx.flat,sw2.dt.flat].join(' | ')+')');
+ok(sw2.lignes.some(x=>/^Phidias.* = Garde la nuit et le week-end$/.test(x))&&sw2.lignes.some(x=>/^The5ers.* = Garde la nuit · à plat le vendredi à 22:50$/.test(x))&&sw2.lignes.some(x=>/^Apex.* = À plat chaque soir à 22:59$/.test(x)),'« Où swinguer » : ce que chaque firme dit de la nuit ('+sw2.lignes.join(' ; ')+')');
+ok(sw2.switchs.some(x=>/^Phidias 50K:Premium : nuit et week-end$/.test(x))&&sw2.switchs.some(x=>/^Apex 50K:interrupteur$/.test(x)),'le compte dont la formule garde la nuit n’a pas d’interrupteur, les autres gardent « Ce compte l’autorise » ('+sw2.switchs.join(' ; ')+')');
+ok(!sw2.pied&&!sw2.cpf,'plus de « les firmes demandent toutes d’être à plat » quand une formule garde la nuit');
+ok(sw2.carte==='22:50 le vendredi','la carte du compte The5ers : à plat le vendredi ('+sw2.carte+')');
+// Que des firmes qui ferment chaque soir : la phrase, et le lien vers le comparateur en mode swing
+const sw3=await p.evaluate(()=>{const d=getUserData();['PHI-01-C','T5-01-C','DT-01-C'].forEach(k=>delete d.accounts[k]);
+  const t=document.createElement('div');t.innerHTML=swReglesHTML();const b=t.querySelector('.sw-rg-cpf');return {pied:!!t.querySelector('.sw-pied'),b:b&&b.textContent}});
+ok(sw3.pied&&/Les prop firms qui gardent la nuit/.test(sw3.b||'')&&/DayTraders/.test(sw3.b||''),'que des firmes qui ferment chaque soir : la phrase et « Les prop firms qui gardent la nuit » ('+sw3.b+')');
+await p.evaluate(()=>{const d=getUserData();d.accounts={};d.swing={v:1,positions:[],plans:{},pref:{},overnight:{}};swVoirCpf()});await pause(500);
+ok(await p.evaluate(()=>currentView==='comparateur'&&cpf.swing===true&&!!document.querySelector('#cpf-host .cpx-sw')),'un clic : le comparateur en mode swing');
+await p.evaluate(()=>{cpfSwingMode(false)});await pause(200);
 
 // 7. Le correctif : les trois firmes et la nuit des formules posées une fois dans Firestore par un admin (jamais par un membre)
 const cor=await p.evaluate(async()=>{
@@ -206,6 +247,5 @@ ok(!fin2.cib.length,'les boutons du bandeau sont assez grands ('+fin2.cib.join('
 await shot('10-fin');
 ok(!natives.length,'aucune fenêtre native ('+natives.join()+')');
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.join(' | '):''));
-await p.evaluate(()=>{try{localStorage.removeItem('jd-cpf-swing')}catch(_){}});
 console.log(ko?ko+' échec(s)':'TOUT EST OK');
 await fin();
