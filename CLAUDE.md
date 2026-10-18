@@ -840,8 +840,15 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   un voile noir qui assombrit le blanc ; un creux noir (champ, piste) → le remplissage discret d'Apple ; **les couleurs
   système** (`SYS`) prennent leur version claire — marques `#34C759` / `#FF3B30` / `#FF9500`, **texte en variante
   accessible `#248A3D` / `#D70015` / `#C93400`** ; une couleur d'identité pâle (faite pour le noir) est assombrie en OKLCH
-  jusqu'à 4,5:1 sur le blanc pour un texte, 3:1 pour un trait ; un texte posé sur un aplat de couleur ne bouge pas. **Les
-  variables en triplets** lues par `rgb(var(--t))` reçoivent une jumelle `--t-clair`. `clair.py` est **idempotent** (il retire
+  jusqu'à 4,5:1 sur le blanc pour un texte, 3:1 pour un trait ; un texte posé sur un aplat de couleur ne bouge pas. **Une
+  variable d'une couleur système que lisent surtout des textes** porte la variante accessible (plus sombre) : un fond, un trait,
+  un bord ou une ombre qui la lit prend la marque (`__marque__`, `var_marques` : `background:light-dark(#34C759,var(--green))` —
+  les barres « Pour toi » de Cycles sortaient en vert foncé à côté du rouge vif). **La cascade de la règle est gardée** : une
+  jumelle posée dans le `@supports` est suivie de ce que la règle déclarait après elle sur les mêmes propriétés (`suite_supports`,
+  `famille` : un raccourci et ses détails, `-webkit-` compris) — un `background` reposé après la règle effaçait sinon son
+  `background-size`, son `background-clip:text` ou son `background-image`, **en sombre aussi** (le reflet `.jd-sheen`, le voile du
+  verre de l'état vide des comptes, de la barre de la fiche et de l'Empire). **Les variables en triplets** lues par
+  `rgb(var(--t))` reçoivent une jumelle `--t-clair`. `clair.py` est **idempotent** (il retire
   d'abord les jumelles du passage d'avant : **les sources n'écrivent jamais `light-dark(`**) et tourne **à la fin des deux
   injecteurs** (`outils/design/injecte.py`, `outils/comparateur/injecte.py`) ; seul : `python3 -I outils/apple/clair.py`
   (`--rapport` : les transformations les plus fréquentes).
@@ -881,6 +888,27 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     `oklch(from var(--c) min(l, .66) c h)` sous `@supports`.
   Les ombres passent par des `!important` à cinq identifiants (`#jdc`), plus forts que la règle qui les retire toutes (`v2.css`) et que
   les `#ap` d'`apple.css`. Le sombre ne change pas d'un pixel.
+- **La deuxième passe** (même jour, après « c'est mieux » ; relevée vue par vue à 1 440 et 390 px, puis par un contrôle des cartes
+  plus sombres que la page, des tuiles blanches sur blanc et des sélections invisibles) — **deux idiomes de sélection en clair** :
+  - **sur une piste** (sélecteur segmenté), le pouce blanc **et l'ombre d'iOS** — y compris les pistes des modules (la feuille
+    « Saisir ma séance », la fiche, Mes comptes, Comparer, les stratégies, les niveaux de l'équation, la compta, le bilan, le Swing,
+    le sommaire des Statistiques, la bascule Scalping · Swing) ;
+  - **hors d'une piste** (une tuile, une pastille, une date : `#5C5C61` devenait blanc sur du blanc), **le libellé d'Apple en plein
+    et le texte en blanc**, comme la date choisie du Calendrier d'iOS — le jour d'une séance (`.sj-j`), l'actif et les comptes d'une
+    position (`.swf-ti`, `.swf-c`), ta forme et les repères du stress test du Swing (`.sw-fo`, `.sw-pr`), le départ d'une stratégie
+    (`.eq-cr-d`), la branche de l'avis (`.eq-avv-br i`), le jour de Comparer (`.cc-j.on`), aujourd'hui dans le calendrier
+    (`.kal-j.auj .kal-j-n`) et dans les cinq semaines de la Discipline (`.dsc-mj.auj b`) ;
+  - **une carte posée sur la page est blanche** et porte l'ombre des plaques (le voile clair du sombre devenait un voile gris plus
+    sombre que la page) : le conseil des Statistiques (`#st2-faire .st2-ct`), le mur vide d'un profil, les intentions du
+    comparateur, et dans les pages pleines de l'équation ce que Minotor voit (`.eq-lu`), les cartes à choisir (`.eq-fq.ch .eq-fq-b`,
+    `.eq-chp .eq-s3` — la choisie cerclée du libellé) et les comptes de la fiche d'un voyant (`.eq-cp`) ; **une tuile dans une plaque
+    blanche** prend le gris du fond groupé `#F2F2F7` (la mosaïque d'Explorer) ;
+  - le sommaire de la fiche : **la lentille grise** d'iOS (`.cpd-nav-pil`) ; les capsules de verre de l'équation et du Mode Trading
+    (« Ta stratégie », « Choisir · 36/36 ») : le bouton blanc et sa petite ombre ; **les curseurs** (la part réinvestie, le stress
+    test) : le bouton blanc d'iOS ; **les champs** sans le dégradé du creux (il faisait une bande grise en haut) ; **le score de
+    l'équation** (`.eq-sa`, dessiné avec les couleurs du sombre dans ses attributs) : une piste pâle du ton du feu et l'arc des couleurs
+    claires ; le mot d'or du titre du comparateur plus profond ; la période affichée des Objectifs et le jour des Statistiques en gris
+    visible.
 - **Ce qui se dessine en script** : `jdClairCouleur(c, rôle)` (`clair.js`, même lecture que `clair.py` : 'texte', 'trait',
   'bord', 'fond', 'plaque') ; **les graphiques Lightweight Charts** passent par lui d'eux-mêmes (`window.LightweightCharts`
   habillé à son chargement, `jdLcHabiller` : options, séries, données colorées, lignes de prix) et **se repeignent quand

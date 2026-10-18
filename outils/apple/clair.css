@@ -148,3 +148,66 @@ html.v2.clair :is(.v2-tk-seau,.v2-tk.net.up .v2-tk-seau,.v2-tk.net.down .v2-tk-s
   html.v2.clair :is(.dc2-pt,#jdc){background:oklch(from var(--c,#8E8E93) min(l,.66) c h)}
   html.v2.clair :is(.dc2-ct,#jdc){color:oklch(from var(--c,#8E8E93) min(l,.58) c h)}
 }
+/* ═══ La deuxième passe (18 octobre 2026, après « c'est mieux ») : ce qui sentait encore la conversion ═══ */
+/* Les pouces des sélecteurs segmentés des modules, posés sur leur piste : blancs, avec l'ombre d'iOS (sans elle, le pouce
+   blanc ne se détachait pas de la piste claire) */
+html.v2.clair :is(.sj-mode>button[aria-checked=true],.sj-res>button[aria-checked=true],.sj-ov .sj-sc>button[aria-checked=true],.obj-ov .obj-seg button.on,
+  #account-page-host .cpd-bt.on,#account-page-host #modal-days .k-res .day-st-btn.active,#account-page-host #modal-days .k-note .score-cell.cpd-sel,
+  #account-page-host .cpd .dd-seg.on,.cpg-rail .chart-tab.active,#account-page-host .cpd-ana-seg>button.on,#cpt-bar .acc-seg-b.on,
+  :is(#soc-host,#wow-cine) .cc-vit button.on,#eq .eq-cr-seg button.on,#eq .eq-seg3>.eq-s3.on,.cpa-seg button.on,.cp-vue button.on,.cpb-seg>button.on,
+  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,.jdm-pouce,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+/* Les cartes posées sur la page, qui devenaient plus sombres qu'elle (le voile clair du sombre changé en voile gris) :
+   blanches, l'ombre des plaques — le conseil des Statistiques, le mur vide d'un profil, les intentions du comparateur, et
+   dans les pages pleines de l'équation (le chemin, la fiche d'un voyant) ce que Minotor voit, les cartes à choisir et les
+   comptes. Une carte choisie garde son filet. */
+html.v2.clair :is(#st2-faire .st2-ct,.cm-mur-vide,.cpf-zone .cpx-int-c,#eq .eq-chp .eq-lu,#eq .eq-vfp .eq-lu,#eq .eq-fq.ch .eq-fq-b,#eq .eq-chp .eq-s3,
+  #eq .eq-vfp .eq-cp:not(.eq-gr-m>.eq-cp),#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;background-image:none!important;box-shadow:var(--jd-ombre)!important}
+html.v2.clair :is(#eq .eq-fq.ch .eq-fq-b:not(.on),#eq .eq-chp .eq-s3:not(.on),.cpf-zone .cpx-int-c,#jdc#jdc#jdc#jdc#jdc){border-color:rgba(0,0,0,.05)!important}
+html.v2.clair :is(#eq .eq-fq.ch .eq-fq-b:not(.on):hover,#eq .eq-chp .eq-s3:not(.on):hover,.cpf-zone .cpx-int-c:hover,#jdc#jdc#jdc#jdc#jdc){background:#FAFAFC!important;border-color:rgba(0,0,0,.1)!important}
+html.v2.clair :is(#eq .eq-fq.ch .eq-fq-b.on,#eq .eq-chp .eq-s3.on,#jdc#jdc#jdc#jdc#jdc){border-color:#1D1D1F!important}
+/* Les tuiles de la mosaïque d'Explorer, dans leur plaque blanche : le gris du fond groupé (blanches sur blanc, on ne voyait
+   plus où elles commençaient) */
+html.v2.clair :is(.cm-xp-mo>.cm-tuile,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important}
+/* Les sélections faites du gris du pouce hors d'une piste — une tuile, une pastille, une date — devenaient blanches sur du
+   blanc : en clair, le libellé d'Apple en plein et le texte en blanc, comme la date choisie du Calendrier d'iOS et les
+   pastilles choisies d'Apple Musique. Le jour d'une séance, l'actif et les comptes d'une position, ta forme, un repère du
+   stress test, le départ d'une stratégie, la branche de l'avis, le jour de Comparer, aujourd'hui dans le calendrier et dans
+   les cinq semaines de la Discipline. */
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,
+  #soc-host .cc-j.on,:is(#kal,#kal-home) .kal-j.auj .kal-j-n,#dsc .dsc-mj.auj b,#jdc#jdc#jdc#jdc#jdc){
+  background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,#soc-host .cc-j.on,#jdc#jdc#jdc#jdc#jdc) :is(b,strong,span:not([class*=lg]):not([class*=logo]),small,em,i:not(.jd-flogo)){
+  color:#FFFFFF!important}
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,:is(#sw,.swd) .sw-pr.on,#soc-host .cc-j.on,#jdc#jdc#jdc#jdc#jdc) :is(em,small,.cc-j-s,.cc-j-m){color:rgba(255,255,255,.72)!important}
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true] .sj-j-pt,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
+html.v2.clair :is(#eq .eq-cr-d.on span,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.18)!important;color:#FFFFFF!important}
+html.v2.clair :is(#soc-host .cc-j.on .cc-j-p em,#jdc#jdc#jdc#jdc#jdc){color:#FFFFFF!important}
+/* Le pouce du sommaire de la fiche, dans sa barre de verre blanc : la lentille grise d'iOS (blanc sur blanc, il disparaissait) */
+html.v2.clair :is(.cpd-nav-pil,#jdc#jdc#jdc#jdc#jdc){background:rgba(118,118,128,.14)!important;box-shadow:none!important}
+/* La période affichée des Objectifs et le jour d'aujourd'hui des Statistiques : un gris qui se voit sur le blanc */
+html.v2.clair :is(.obj-cb-b.sel,#jdc#jdc#jdc#jdc#jdc){background:rgba(118,118,128,.14)!important}
+html.v2.clair :is(#st2 .st2-dg-c.auj,#jdc#jdc#jdc#jdc#jdc){background:rgba(118,118,128,.12)!important}
+/* Les capsules de verre de l'équation et du Mode Trading (« Ta stratégie », « Écrire mon avis », « Choisir · 36/36 ») : le
+   bouton blanc du clair et sa petite ombre (un voile gris sur du blanc ne se voyait pas) */
+html.v2.clair :is(#eq .eq-pil:not(.or),#mt .mt-pil.bt:not(.on),#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 6px -2px rgba(0,0,0,.08)!important}
+html.v2.clair :is(#eq .eq-pil:not(.or):hover,#mt .mt-pil.bt:not(.on):hover,#jdc#jdc#jdc#jdc#jdc){background:#F6F6F8!important}
+/* Le score de l'équation, dans son anneau : en clair, une piste pâle du ton du feu et l'arc des couleurs claires d'Apple (la
+   piste sombre du sombre, écrite dans le dessin, faisait un anneau presque noir) */
+html.v2.clair .eq-sa circle:not(.eq-sa-a){stroke:#E5E5EA}
+html.v2.clair .eq-sa.e-v circle:not(.eq-sa-a){stroke:#D6F4DE}
+html.v2.clair .eq-sa.e-a circle:not(.eq-sa-a){stroke:#FDEDD3}
+html.v2.clair .eq-sa.e-r circle:not(.eq-sa-a){stroke:#FFD8D6}
+html.v2.clair .eq-sa.e-v .eq-sa-a{stroke:#34C759}
+html.v2.clair .eq-sa.e-r .eq-sa-a{stroke:#FF3B30}
+html.v2.clair .eq-sa.e-x .eq-sa-a{stroke:#AEAEB2}
+/* Les curseurs (la part réinvestie de Cycles, le stress test du Swing) : le bouton blanc d'iOS et son ombre (gris ou blanc
+   sur blanc, il se perdait) */
+html.v2.clair :is(#view-sim .rv-sl-o,:is(#sw,.swd) .sw-sl-p,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;border-color:transparent!important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 3px 8px rgba(0,0,0,.16),0 3px 1px rgba(0,0,0,.06)!important}
+/* Les champs : sans le creux du sombre (son dégradé devenait une bande grise en haut du champ) — le remplissage discret
+   d'Apple ; les champs de date et les listes de choix gardent leur icône */
+html.v2.clair :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay,#jdc#jdc#jdc#jdc#jdc) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=date]):not([type=month]):not([type=time]):not([type=week]):not([type=datetime-local]):not(.jd-dt),textarea){
+  background-image:none!important}
+/* Le titre du comparateur : son mot d'or, plus profond sur le blanc (l'or pâle fait pour le noir s'y effaçait) */
+html.v2.clair :is(.cpf-zone .cpx-hero h1 em,#jdc#jdc#jdc#jdc#jdc){background:linear-gradient(180deg,#C99A2E,#A87A12 55%,#8A6300)!important;-webkit-background-clip:text!important;background-clip:text!important}

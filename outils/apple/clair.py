@@ -491,7 +491,58 @@ RE_OMBRE_V = re.compile(r'\binset\b|-?[\d.]+(px|em|rem)?\s+-?[\d.]+(px|em|rem)?\
 RE_REFLET = re.compile(r'voile|reflet|eclat|brill|lumi|shine|gloss', re.I)
 
 
+RE_VAR = re.compile(r'var\(\s*(--[\w-]+)')
+
+
+def var_marques(v, mq, inv):
+    """Dans une valeur qui n'est pas un texte : chaque var(--x) d'une couleur système lue surtout par des textes (sa
+    définition porte en clair la variante accessible, plus sombre) → light-dark(marque, var(--x))."""
+    out, i, n, ch = [], 0, len(v), False
+    while True:
+        m = RE_VAR.search(v, i)
+        if not m:
+            out.append(v[i:])
+            break
+        j, prof = m.end(), 1                      # la parenthèse qui ferme ce var( (un repli peut en ouvrir d'autres)
+        while j < n:
+            prof += 1 if v[j] == '(' else -1 if v[j] == ')' else 0
+            if prof == 0:
+                break
+            j += 1
+        if m.group(1) not in mq or j >= n:
+            out.append(v[i:m.end()])
+            i = m.end()
+            continue
+        expr = v[m.start():j + 1]
+        out.append(v[i:m.start()])
+        out.append('light-dark(%s,%s)' % (mq[m.group(1)], expr))
+        inv.append(('marque', expr, mq[m.group(1)]))
+        ch = True
+        i = j + 1
+    return ''.join(out), ch
+
+
 def valeur_claire(prop, v, ctx, roles_var, inv):
+    nv = valeur_claire_(prop, v, ctx, roles_var, inv)
+    mq = roles_var.get('__marque__')
+    if not mq or 'var(' not in v:
+        return nv
+    # Le rôle final de la propriété : seules les marques (fond, bord, trait, ombre) prennent la marque.
+    role = ROLE.get(prop)
+    if prop.startswith('--'):
+        role = roles_var.get(prop) or role_du_nom(prop)
+    elif role == 'fond' and ctx.get('clipTexte'):
+        role = 'texte'
+    if role not in ('fond', 'bord', 'trait', 'ombre'):
+        return nv
+    base = nv if nv is not None else v
+    if 'light-dark(' in base and nv is None:
+        return None
+    r, ch = var_marques(base, mq, inv)
+    return r if ch else nv
+
+
+def valeur_claire_(prop, v, ctx, roles_var, inv):
     role = ROLE.get(prop)
     if role == 'texte' and not prop.startswith('--'):
         # Un texte à la couleur d'une variable : la variante accessible d'une couleur système, sinon la couleur de la
@@ -589,18 +640,21 @@ def corps_clair(sel, corps, roles_var, inv, stats):
            # découpé par un masque est la couleur d'une icône.
            'clipTexte': bool(re.search(r'background-clip\s*:\s*text', tout)),
            'masque': bool(re.search(r'(^|;|\s)(-webkit-)?mask(-image)?\s*:', tout))}
-    out, apres = [], []
+    out, apres, L = [], [], []      # L : chaque déclaration (propriété, elle, sa jumelle dans la règle, dans @supports)
     for d in garde:
         # Un « color-scheme:dark » d'un module (un champ de date, la page) suit l'interrupteur : sombre tant que
         # --jd-cs n'est pas posé (clair.css le pose sous html.clair, et le remet à dark là où tout reste sombre).
         d = RE_CS.sub(lambda m: m.group(1) + 'var(--jd-cs,dark)', d)
         out.append(d)
+        e = [None, d, None, None]
+        L.append(e)
         # Les commentaires (souvent devant une déclaration, parfois avec un « : ») ne comptent pas.
         dd = RE_COM.sub('', d)
         k = dd.find(':')
         if k < 0:
             continue
         p = dd[:k].strip().lower()
+        e[0] = p
         v = dd[k + 1:]
         imp = ''
         mi = re.search(r'!\s*important\s*$', v, re.I)
@@ -622,10 +676,43 @@ def corps_clair(sel, corps, roles_var, inv, stats):
             stats['decl'] += 1
             tw = p + ':' + nv.strip() + imp
             if p.startswith('--') or 'var(' in nv:
-                apres.append(tw)
+                e[3] = tw
             else:
                 out.append(tw)
-    return ';'.join(out), apres
+                e[2] = tw
+    return ';'.join(out), apres + suite_supports(L)
+
+
+def famille(p):
+    """Les propriétés qu'une déclaration recouvre (un raccourci et ses détails)."""
+    if not p:
+        return None
+    if p.startswith('-webkit-') and not p.startswith('-webkit-text-'):
+        p = p[8:]                                   # -webkit-background-clip, -webkit-mask… : leurs propriétés
+    for f in ('background', 'outline', 'text-decoration', 'column-rule', '-webkit-text-stroke', 'mask'):
+        if p == f or p.startswith(f + '-'):
+            return f
+    if p.startswith('border') and not re.search(r'radius|collapse|spacing', p):
+        return 'border'
+    return p
+
+
+def suite_supports(L):
+    """Les jumelles posées dans le @supports qui suit la règle : chacune, puis ce que la règle déclarait après elle
+    sur les mêmes propriétés (un détail après un raccourci, une seconde valeur), pour que la cascade reste celle de
+    la règle — un « background » posé après la règle effacerait sinon le background-size ou le background-image
+    qu'elle déclarait ensuite, en sombre comme en clair."""
+    res, fams = [], set()
+    for p, d, en, sup in L:
+        f = famille(p)
+        if sup:
+            res.append(sup)
+            fams.add(f)
+        elif f in fams:
+            res.append(d.strip())
+            if en:
+                res.append(en)
+    return res
 
 
 def serialiser(noeuds, roles_var, inv, stats):
@@ -687,9 +774,9 @@ def roles_variables(feuilles):
     for css in feuilles:
         for m in re.finditer(r'(--[\w-]+)\s*:([^;{}]*)', RE_COM.sub('', css)):
             defs.setdefault(m.group(1), []).append(re.sub(r'!\s*important', '', m.group(2)).strip())
-    tv, sat = {}, {}
+    tv, sat, mq = {}, {}, {}
     for nom, vals in defs.items():
-        fam, cs, ok = set(), [], True
+        fam, mar, cs, ok = set(), set(), [], True
         for v in vals:
             if 'light-dark(' in v:
                 continue
@@ -703,12 +790,19 @@ def roles_variables(feuilles):
                 cs.append((c, bool(t)))
             s = proche(c[:3], SYS, 4) if c and c[3] > 0.9 and not t else None
             fam.add(ecrire(s[1] + (1.0,)) if s else None)
+            mar.add(ecrire(s[0] + (1.0,)) if s else None)
         if len(fam) == 1 and None not in fam:
             tv[nom] = fam.pop()
+            if len(mar) == 1:
+                mq[nom] = mar.pop()
         elif ok and cs and any(oklch(*c[:3])[1] >= 0.06 for c, _ in cs):
             sat[nom] = 'triplet' if all(t for _, t in cs) else 'couleur'
     roles['__texte__'] = tv
     roles['__sat__'] = sat
+    # Une couleur système que lisent surtout des textes porte, en clair, sa variante accessible (#248A3D, plus sombre) :
+    # un fond, un trait ou un bord qui la lit aussi (une barre, un point, un anneau) prend la marque du mode clair
+    # (#34C759), comme celles qui ne servent qu'aux marques.
+    roles['__marque__'] = {n: c for n, c in mq.items() if roles.get(n) == 'texte'}
     # Les variables en triplets (« 48,209,88 ») qu'un texte lit par rgb(var(--x)) : leur définition reçoit une jumelle
     # « --x-clair » (la couleur de texte du mode clair), que le texte lit en clair.
     trip = set()

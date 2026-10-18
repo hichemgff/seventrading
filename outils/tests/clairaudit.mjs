@@ -34,6 +34,9 @@ export const AUDIT=()=>{
     if(e.closest('#md,.vt-cf2,#vc-ov,#sf-story,#wow-cine,#mt-cine,.mt-carte:not(.mt-carte-att),canvas,img,video,svg,.cpb-doc,iframe'))continue;
     // La tuile d'un logo de prop firm reste sombre en clair, comme une icône d'app (clair.css ; logoclair.mjs).
     if(e.matches(':is(.jd-flogo,.cpf-logo,.cpf-plat,.cpt-lg,.v7-firme,.cy2-f-lg,.vt-cp-lg):has(>img),.obj-c-logo:has(img)'))continue;
+    // Une sélection hors d'une piste (une tuile, une pastille, une date) prend en clair le libellé d'Apple en plein, le texte
+    // en blanc, comme la date choisie du Calendrier d'iOS (clair.css, « La deuxième passe »).
+    if(e.matches('.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,#soc-host .cc-j.on,:is(#kal,#kal-home) .kal-j.auj .kal-j-n,#dsc .dsc-mj.auj b'))continue;
     const r=e.getBoundingClientRect();if(r.width*r.height<1800||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)continue;
     const c=getComputedStyle(e);if(c.visibility==='hidden'||c.display==='none')continue;const b=rgba(c.backgroundColor);
     if(b[3]>.5&&L(b)<.05)out.sombre.push(chemin(e)+' '+c.backgroundColor);
