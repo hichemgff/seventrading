@@ -64,6 +64,13 @@ if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')
   ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
   ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
 const tout={};
+// le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
+if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
+  ['swing comparateur liste',"cpf.vueL='liste';renderComparateur()"],
+  ['swing comparateur fiche',"cpf.vueL='cartes';renderComparateur();var e=document.querySelector('#cpf-host .cpx-c-in');e&&e.click()"],
+  ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('apex','intraday'),id('alpha','standard'),id('topstep','topstep')];cpfModal(true)"],
+  ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','apex')"],
+  ['swing cycles',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('sim')"]);
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
   if(!nom.startsWith('séance'))await p.evaluate(F);
