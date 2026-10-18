@@ -26,7 +26,11 @@
    d'achat ou de vente : des lectures de ton historique. Rien ne bouge en mouvement réduit. */
 
 /* ══════════ 1. L'état, les seuils, les rubriques ══════════ */
-var SWS={per:'',k:'tous',rub:'gain',pas:'pos',det:{}};
+/* Les comptes démo (18 octobre 2026) : la page lit un monde, celui du sélecteur « Réel · Démo » des Statistiques
+   (jdMondeVue('stats'), outils/demo/demo.js, le même qu'en mode Scalping) — les positions de tes comptes démo (swgFermees(d,
+   {monde:'demo'}) : la part de leurs comptes démo), le filtre des comptes ne propose que les comptes de ce monde (son choix
+   gardé à part : SWS.kD) ; une position hors compte Minotor est du réel. Sans compte démo : la page d'avant. */
+var SWS={per:'',k:'tous',kD:'tous',rub:'gain',pas:'pos',det:{}};
 var SWS_TIPS=[], SWS_MODE=0, SWS_VU={}, SWS_CSS=0;
 var SWS_SEUIL=10, SWS_LIGNE=3, SWS_COURT=3;
 var SWS_RUBS=[
@@ -59,7 +63,8 @@ var SWS_SF={lune:'moon',sablier:'hourglass',dist:'chart_bar',jour:'calendar',sor
   if(!SWS.det||typeof SWS.det!=='object')SWS.det={};
   if(['pos','sem','mois'].indexOf(SWS.pas)<0)SWS.pas='pos';
 })();
-function swsGarder(){try{localStorage.setItem('jd-sws',JSON.stringify({per:SWS.per,k:SWS.k,rub:SWS.rub,pas:SWS.pas,det:SWS.det}))}catch(e){}}
+function swsGarder(){try{localStorage.setItem('jd-sws',JSON.stringify({per:SWS.per,k:SWS.k,kD:SWS.kD,rub:SWS.rub,pas:SWS.pas,det:SWS.det}))}catch(e){}}
+function swsMonde(){return typeof jdMondeVue==='function'?jdMondeVue('stats'):'reel'}
 function swsRubDe(id){for(var i=0;i<SWS_RUBS.length;i++)if(SWS_RUBS[i].id===id)return SWS_RUBS[i];return null}
 
 /* ══════════ 2. Les petits outils ══════════ */
@@ -110,8 +115,8 @@ function swsPosTip(x,plus){
 
 /* ══════════ 3. Les données ══════════ */
 // Les positions clôturées d'un filtre ('tous', 'hors' ou la clé d'un compte), de la plus ancienne à la plus récente.
-function swsListe(d,k,de,a){
-  var o={de:de||null,a:a||null};
+function swsListe(d,k,de,a,monde){
+  var o={de:de||null,a:a||null,monde:monde||'reel'};
   if(k&&k!=='tous'&&k!=='hors')o.k=k;
   var L=swgFermees(d,o);
   if(k==='hors')L=L.filter(function(x){return x.hors});
@@ -127,15 +132,17 @@ function swsPerEff(L){
 }
 // Les choix du filtre : tous tes comptes ; tes comptes en swing (et ceux qui portent une position), rangés par phase ;
 // les positions hors compte. Chacun dit ses positions de la période.
-function swsOptions(d,Lp,Ltous){
+function swsOptions(d,Lp,Ltous,monde){
   var A=d.accounts||{}, po={}, cnt={}, net={}, hn=0, hc=0;
   try{po=typeof swcPortes==='function'?swcPortes(d):{}}catch(e){po={}}
   Lp.forEach(function(x){x.parC.forEach(function(c){cnt[c.k]=(cnt[c.k]||0)+1;net[c.k]=(net[c.k]||0)+c.net});if(x.hors){hc++;hn+=x.net}});
+  // (les seuls comptes du monde lu)
   var ks=Object.keys(A).filter(function(k){var a=A[k];if(!a||typeof a!=='object')return false;
+    if(typeof jdMondeOk==='function'&&!jdMondeOk(a,monde||'reel'))return false;
     if(po[k]||cnt[k])return true;try{return typeof jdCompteDuMode==='function'&&jdCompteDuMode(k,'swing',d,po)}catch(e){return false}});
   var ord={challenge:0,funded:1,live:2};
   ks.sort(function(x,y){return (ord[swsPhase(A[x])]-ord[swsPhase(A[y])])||String(swsNom(d,x)).localeCompare(String(swsNom(d,y)),'fr')});
-  var L=[{k:'tous',lib:'Tous tes comptes',n:Lp.length,net:swsSomme(Lp,function(x){return x.net})}];
+  var L=[{k:'tous',lib:monde==='demo'?'Tous tes comptes démo':'Tous tes comptes',n:Lp.length,net:swsSomme(Lp,function(x){return x.net})}];
   ks.forEach(function(k){var a=A[k];L.push({k:k,lib:swsNom(d,k),firme:a.propFirm||'',ph:swsPhase(a),n:cnt[k]||0,net:net[k]||0,etat:a.state||'active'})});
   if(Ltous.some(function(x){return x.hors}))L.push({k:'hors',lib:'Hors compte Minotor',n:hc,net:hn});
   return L;
@@ -167,17 +174,19 @@ function swsStat(L){
 }
 function swsDonnees(d){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};
-  var auj=todayISO(), D={d:d,auj:auj}, A=d.accounts||{};
-  var tous=swsListe(d,'tous');
+  var auj=todayISO(), monde=swsMonde(), D={d:d,auj:auj,monde:monde}, A=d.accounts||{};
+  var tous=swsListe(d,'tous',null,null,monde);
   D.vierge=!tous.length;
-  if(SWS.k!=='tous'&&SWS.k!=='hors'&&!A[SWS.k])SWS.k='tous';
-  if(SWS.k==='hors'&&!tous.some(function(x){return x.hors}))SWS.k='tous';
-  var Lk=SWS.k==='tous'?tous:swsListe(d,SWS.k);
+  // Le filtre des comptes du monde lu (la démo garde le sien : SWS.kD) ; un compte de l'autre monde revient à « tous ».
+  var fk=monde==='demo'?'kD':'k', k=SWS[fk];
+  if(k!=='tous'&&k!=='hors'&&(!A[k]||(typeof jdMondeOk==='function'&&!jdMondeOk(A[k],monde)))){if(A[k])k='tous';else SWS[fk]=k='tous'}
+  if(k==='hors'&&!tous.some(function(x){return x.hors}))SWS[fk]=k='tous';
+  var Lk=k==='tous'?tous:swsListe(d,k,null,null,monde);
   var B=st2Bornes(swsPerEff(Lk));
-  D.B=B;D.k=SWS.k;D.Lk=Lk;
+  D.B=B;D.k=k;D.Lk=Lk;
   D.L=swsDans(Lk,B.de,B.a);
   D.L0=B.prec?swsDans(Lk,B.prec.de,B.prec.a):null;
-  D.opts=swsOptions(d,swsDans(tous,B.de,B.a),tous);
+  D.opts=swsOptions(d,swsDans(tous,B.de,B.a),tous,monde);
   D.S=swsStat(D.L);D.S0=D.L0&&D.L0.length?swsStat(D.L0):null;
   // La base d'une comparaison : la période contre sa jumelle ; « Depuis le début », tes 30 derniers jours contre les 30 d'avant.
   if(B.code==='tout'){
@@ -194,7 +203,7 @@ function swsDonnees(d){
 }
 // Le nom du filtre en vigueur, dans une phrase.
 function swsFiltreTxt(D){
-  if(D.k==='tous')return 'tous tes comptes';
+  if(D.k==='tous')return D.monde==='demo'?'tous tes comptes démo':'tous tes comptes';
   if(D.k==='hors')return 'hors compte Minotor';
   return swsNom(D.d,D.k);
 }
@@ -508,7 +517,7 @@ function swsRailCentrer(h){
   });
 }
 function swsPer(code){if(SWS.per===code&&SWS.per)return;SWS.per=code;swsGarder();window.stEntree=2;renderStats()}
-function swsFiltre(k){if(SWS.k===k)return;SWS.k=k;swsGarder();window.stEntree=2;renderStats()}
+function swsFiltre(k){var fk=swsMonde()==='demo'?'kD':'k';if(SWS[fk]===k)return;SWS[fk]=k;swsGarder();window.stEntree=2;renderStats()}
 function swsPas(v){
   if(SWS.pas===v)return;SWS.pas=v;swsGarder();
   var D=window._swsD, s=document.getElementById('sws-b-courbe');if(!D||!s)return;
@@ -726,10 +735,13 @@ function swsBarreHTML(D,mob){
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'"'+(on?' class="on"':'')+' data-per="'+p[0]+'">'+p[1]+'</button>'}).join('')+'</div>';
   var nav='<nav class="st2-nav" aria-label="Rubriques" data-carre><div class="st2-nav-in" role="tablist" aria-label="Rubriques des statistiques swing" data-carre>'+swsNavHTML(D)+'</div></nav>';
   var filtre=swsFiltreBtnHTML(D);
+  // Le sélecteur « Réel · Démo » (seulement pour qui a un compte démo) : devant la période ; au téléphone, dans l'en-tête.
+  var seg=swsMondeSeg();
   // Au téléphone, le filtre reste dans l'en-tête (la barre collée garde la période et les rubriques).
-  if(mob)return '<header class="st2-tete sws-tete">'+tete+filtre+'</header><div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+nav+'</div></div>';
-  return '<div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b1">'+tete+'<div class="sws-b2"><div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+filtre+'</div></div>'+nav+'</div></div>';
+  if(mob)return '<header class="st2-tete sws-tete">'+tete+seg+filtre+'</header><div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+nav+'</div></div>';
+  return '<div class="st2-dock"><div class="st2-barre" data-carre><div class="st2-b1">'+tete+'<div class="sws-b2">'+seg+'<div class="st2-b-r" data-carre data-st2-rail>'+rail+'</div>'+filtre+'</div></div>'+nav+'</div></div>';
 }
+function swsMondeSeg(){return typeof jdMondeSegHTML==='function'?jdMondeSegHTML('stats',{cls:'sws-monde'}):''}
 function swsNavHTML(D){
   var h='<i class="st2-nav-pil" aria-hidden="true"></i>';
   SWS_RUBS.forEach(function(r){
@@ -805,7 +817,8 @@ function swsVerdictHTML(D){
   var past='';
   if(n&&n<SWS_SEUIL)past=st2Pastille('Échantillon court',a2Plur(n,'position')+' seulement '+B.sur+' : il en faut '+SWS_SEUIL+' pour s’y fier.');
   else if(court)past=st2Pastille('Période d’avant courte',st2Cap(tout?'tes 30 jours d’avant':B.prec.lib)+' ne compte'+(tout||B.pl?'nt':'')+' que '+a2Plur(c0.n,'position')+' : pas de quoi trancher.','Aucun écart n’est calculé.');
-  var lab='<div class="st2-s-lab"><span>'+(tout?'Net réalisé · depuis le début':'Net réalisé · '+a2E(B.coeur))+'</span>'+past+'</div>';
+  var lab='<div class="st2-s-lab"><span>'+(tout?'Net réalisé · depuis le début':'Net réalisé · '+a2E(B.coeur))+'</span>'
+    +(D.monde==='demo'?'<span class="st2-court ap-badge dmo-pil"'+swsTip('<div class="a2-tt-h"><b>Démo</b></div><div>Les positions de tes comptes démo seulement : ton entraînement, sans argent réel. Tes comptes réels se lisent en « Réel ».</div>')+' tabindex="0">Démo</span>':'')+past+'</div>';
   var cov='<p class="st2-cov"><span>'+st2Ico('pile')+a2Plur(n,'position')+' clôturée'+(n>1?'s':'')+'</span>'
     +'<span>'+st2Ico('compte')+(D.k==='tous'?a2Plur(D.nC,'compte')+(D.nH?' · '+D.nH+' hors compte':''):a2E(swsFiltreTxt(D)))+'</span>'
     +(D.copies?'<span class="st2-cop"'+swsTip('<div class="a2-tt-h"><b>Positions copiées</b></div><div>'+a2Plur(D.copies,'position')+' sur plusieurs comptes : l’argent additionne chaque compte ; le R et la réussite comptent chaque position une fois.</div>')+' tabindex="0">'+st2Ico('lien')+'copiées sur plusieurs comptes</span>':'')+'</p>';
@@ -1596,12 +1609,15 @@ function swsViergeHTML(D){
   var fant='<div class="st2-sc fant" aria-hidden="true"><svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true"><line class="z" x1="0" x2="600" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" vector-effect="non-scaling-stroke"/>'
     +'<path class="gh" d="'+d+'" vector-effect="non-scaling-stroke"/></svg></div>'
     +'<div class="st2-cb fant" aria-hidden="true">'+H.map(function(v,i){return '<i class="'+(v>0?'g':'p')+'" style="--h:'+(Math.abs(v)/40*100).toFixed(0)+'%;--q:'+i+'"></i>'}).join('')+'</div>';
+  // (le sélecteur « Réel · Démo » reste là : un monde sans position, l'autre en a peut-être)
+  var dm=D.monde==='demo', seg=swsMondeSeg();
   return '<section class="st2-salle st2-vierge t-nul" id="sws-vierge" aria-labelledby="sws-vierge-t" data-carre>'
-    +'<span class="st2-s-mot" aria-hidden="true">Swing</span>'
+    +'<span class="st2-s-mot" aria-hidden="true">'+(dm?'Démo':'Swing')+'</span>'
     +'<div class="st2-s-c"><div class="st2-s-g st2-vi-d">'
-      +'<div class="st2-s-lab"><h1 class="st2-t">Statistiques · Swing</h1></div>'
-      +'<h2 id="sws-vierge-t">Tes statistiques naîtront de tes positions</h2>'
-      +'<p>Ouvre une position avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue, ton exécution et tes comptes se liront ici.</p>'
+      +'<div class="st2-s-lab'+(seg?' st2-vi-m':'')+'"><h1 class="st2-t">Statistiques · Swing</h1>'+seg+'</div>'
+      +'<h2 id="sws-vierge-t">'+(dm?'Tes statistiques démo naîtront de tes positions démo':'Tes statistiques naîtront de tes positions')+'</h2>'
+      +'<p>'+(dm?'Ouvre une position sur un compte démo, avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue et ton exécution à l’entraînement se liront ici, sans jamais se mêler à tes comptes réels.'
+        :'Ouvre une position avec son stop et ses cibles, puis clôture-la : ton résultat, ton edge en R, ta tenue, ton exécution et tes comptes se liront ici.')+'</p>'
       +'<ol class="st2-vi-e">'+et.map(function(e,i){return '<li style="--q:'+i+'"><span class="st2-tv-i">'+(e[0]==='plus'?a2Ico('plus'):st2Ico(e[0]))+'</span><div><b>'+(i+1)+'. '+e[1]+'</b><span>'+e[2]+'</span></div></li>'}).join('')+'</ol>'
       +'<div class="st2-vi-b"><button type="button" class="a2-btn st2-or" data-sws-act="ouvrir">'+a2Ico('plus')+'Ouvrir une position</button>'
       +'<button type="button" class="a2-btn" data-sws-act="cockpit">'+swsIco('swing')+'Le cockpit swing</button></div></div>'
