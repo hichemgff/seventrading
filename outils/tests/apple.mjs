@@ -81,10 +81,6 @@ if(SWING)etats.push(['swing calendrier',"try{swfFermer(true)}catch(e){};jdModeCh
   ['swing année',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});calMonth=null;switchView('calendar');kalVue('annee')"],
   ['swing objectifs',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';"+SWO_G+"OBJ.per='week';selWeek=null;switchView('goals')"],
   ['swing objectifs cfg',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});"+SWO_G+"OBJ.per='week';switchView('goals');objCfgOuvrir({ong:'biblio'})"]);
-// la visite guidée en mode Swing (outils/swing/sw-tour.js) et ses scènes : en dernier, la visite reste ouverte d'un état à l'autre
-if(SWING)etats.push(['swing visite',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');tuOuvrir({reprendre:false});tuAller(1,1)"],
-  ['swing visite plan',"tuAller(4,1)"],['swing visite positions',"tuAller(5,1)"],['swing visite stress',"tuAller(6,1)"],['swing visite comptes',"tuAller(9,1)"],
-  ['swing visite stats',"tuAller(11,1)"],['swing visite fin',"tuAller(16,1)"]);
 // les statistiques en mode Swing (outils/swing/sw-stats.js) : la page, ses cinq rubriques, la liste des comptes
 const SWS_V=";document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(function(x){swsVoir(x)})";
 if(SWING)etats.push(['swing stats',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('stats');swsPer('tout')"+SWS_V],
@@ -100,6 +96,10 @@ if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpx
   ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('apex','intraday'),id('alpha','standard'),id('topstep','topstep')];cpfModal(true)"],
   ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','apex')"],
   ['swing cycles',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('sim')"]);
+// la visite guidée en mode Swing (outils/swing/sw-tour.js) et ses scènes : en dernier, la visite reste ouverte d'un état à l'autre
+if(SWING)etats.push(['swing visite',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');tuOuvrir({reprendre:false});tuAller(1,1)"],
+  ['swing visite plan',"tuAller(4,1)"],['swing visite positions',"tuAller(5,1)"],['swing visite stress',"tuAller(6,1)"],['swing visite comptes',"tuAller(9,1)"],
+  ['swing visite stats',"tuAller(11,1)"],['swing visite fin',"tuAller(16,1)"]);
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
   if(!nom.startsWith('séance'))await p.evaluate(F);
