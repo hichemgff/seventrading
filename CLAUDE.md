@@ -4467,6 +4467,11 @@ des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait par
 clôturées, dépenses et payouts des deux modes — pour les tests des sections du Swing (`swsections.mjs`, `swargent.mjs`…). Les captures vont
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.
+**Deux tests supposent un jour de semaine** (relevé le dimanche 18 octobre 2026, à l'identique sur la version en production) :
+`seance.mjs` (4 échecs : « aujourd'hui » n'est pas un jour de bourse, la feuille propose le vendredi) et `obj.mjs` (2 échecs) ;
+un samedi ou un dimanche, ces échecs ne disent rien du code. Plusieurs tests lancés en même temps chargent la machine : un
+échec d'horloge ou de geste qui ne se reproduit pas seul se relance au calme avant d'être pris pour un défaut — et s'il se
+reproduit sous charge, il se cherche (le menu ⋯ des positions qui se refermait était un vrai défaut, voir `SWF.menuXY`).
 
 ## Idées évoquées, pas encore demandées
 
