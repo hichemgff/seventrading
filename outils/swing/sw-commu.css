@@ -1,1 +1,158 @@
-/* MINOTOR — mode Swing : commu (outils/swing/sw-commu.css). À écrire. */
+/* ═══ MINOTOR — LA COMMUNAUTÉ EN MODE SWING (outils/swing/sw-commu.css, avec sw-commu.js) ═══
+   Une position publiée : la carte .swm-c (au dessin du graphique relié au compte, .cm-g : le remplissage gris d'Apple),
+   l'actif sur sa tuile grise, son sens en pastilles grises, le R en grand, l'entrée → la sortie, le graphique daily, les
+   niveaux, la thèse ; son échelle quand les bougies manquent ; la tuile du mur ; la grande vue (#cm-gv) ; le choix du
+   compositeur ; ta semaine en positions. Le vert dit un gain, le rouge une perte, l'orange l'équilibre ; tout le reste aux
+   gris d'Apple. Rien ne bouge en mouvement réduit. */
+
+/* L'équilibre (un R ou un net nul) : l'orange d'Apple. */
+:is(.cm,.cm-ov,.cm-pv,.cm-gv) .swm-nul{color:#FF9F43}
+
+/* ═══ LA CARTE D'UNE POSITION ═══ */
+.swm-c{position:relative;border-radius:18px;padding:14px 14px 12px;background:rgba(118,118,128,.12);border:0;min-width:0}
+.cm-emb .swm-c{background:rgba(0,0,0,.22)}
+.swm-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-width:0}
+.swm-tk{flex:0 0 auto;display:grid;place-items:center;min-width:48px;height:42px;padding:0 8px;border-radius:12px;background:var(--cm-tuile,#3A3A3C);
+  font-size:13.5px;font-weight:800;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.swm-ti{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
+.swm-ti>b{font-size:15.5px;font-weight:600;line-height:1.25;color:#fff;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swm-ti>span{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
+.swm-pl{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:650;color:#fff;background:var(--cm-piste,#2C2C2E)}
+.swm-q{font-size:12.5px;color:var(--cm-mu);white-space:nowrap}
+.swm-rr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
+.swm-rr>b{font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.025em;white-space:nowrap;color:#fff}
+.swm-rr>em{font-style:normal;font-size:13px;font-weight:650;white-space:nowrap}
+.swm-ag{flex:0 0 auto}
+/* L'entrée → la sortie, et la tenue sous la flèche. */
+.swm-io{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 12px;margin:0 0 12px}
+.swm-io>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.swm-io-s{align-items:flex-end;text-align:right}
+.swm-io span{font-size:12px;font-weight:550;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.swm-io b{font-size:17px;font-weight:650;color:#fff;letter-spacing:-.01em;white-space:nowrap}
+.swm-io em{font-style:normal;font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.swm-io .swm-io-f{align-items:center;gap:4px;min-width:72px}
+.swm-io-f svg{width:46px;height:12px;color:#8E8E93;stroke-width:1.6}
+.swm-io-f em{font-size:11.5px;font-weight:600;line-height:1.25;color:rgba(235,235,245,.78);text-align:center;white-space:nowrap}
+.swm-io-f em+em{margin-top:-2px}
+/* Le graphique daily : petit et immobile dans le fil (la molette fait défiler la page). */
+.swm-g{position:relative;border-radius:14px;background:#0E0E10;overflow:hidden}
+.swm-g-c{position:relative;height:230px}
+.swm-g-c.repli{display:flex;align-items:center;height:auto;min-height:0;padding:20px 14px 6px}
+.swm-g-rp{flex:1 1 auto;min-width:0}
+.swm-g-e{display:block;margin:0;padding:6px 12px 8px;font-size:11.5px;color:var(--cm-mu)}
+.swm-g-e:empty{display:none}
+/* Les niveaux (stop, cibles) en pastilles grises, « Agrandir » au bout. */
+.swm-k{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.swm-kv{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:var(--cm-piste,#2C2C2E);white-space:nowrap}
+.swm-kv b{font-weight:600;color:var(--cm-mu)}
+.swm-kv em{font-style:normal;font-weight:550;color:var(--cm-mu)}
+.swm-ag2{margin-left:auto}
+.swm-ag2 svg{width:14px;height:14px}
+.swm-th{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(118,118,128,.12);font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
+.swm-th>span{display:block;margin:0 0 2px;font-size:11.5px;font-weight:650;color:var(--cm-mu)}
+.swm-c.mini{padding:12px 12px 8px}
+.swm-c.mini .swm-h{margin-bottom:10px}
+.swm-c.mini .swm-rr>b{font-size:19px}
+
+/* L'échelle d'une position : stop, entrée, cibles, sortie ; la part de l'entrée à la sortie pleine (vert ou rouge). */
+.swm-ld{position:relative;height:72px;margin:2px 8px 0}
+.swm-ld-t{position:absolute;left:0;right:0;top:28px;height:8px;border-radius:999px;background:#2C2C2E}
+.swm-ld-f{position:absolute;top:28px;height:8px;border-radius:999px;background:#8E8E93}
+.swm-ld-f.pos{background:#30D158}.swm-ld-f.neg{background:#FF453A}.swm-ld-f.swm-nul{background:#FF9F43}
+.swm-ld-m{position:absolute;top:22px;width:2px;height:20px;margin-left:-1px;border-radius:1px;background:#8E8E93}
+.swm-ld-m.stop,.swm-ld-m.sb{background:#FF453A}
+.swm-ld-m.ent{background:#AEAEB2}
+.swm-ld-l{position:absolute;top:46px;display:flex;flex-direction:column;align-items:center;transform:translateX(-50%);white-space:nowrap;line-height:1.15}
+.swm-ld-l b{font-size:11px;font-weight:700;color:var(--cm-mu)}
+.swm-ld-l.stop b{color:#FF453A}
+.swm-ld-l em{font-style:normal;font-size:11px;color:var(--cm-mu2)}
+/* la sortie : son prix en étiquette pleine, chiffre blanc sur le vert d'un gain (le rouge d'une perte) */
+.swm-ld-s{position:absolute;top:0;transform:translateX(-50%)}
+.swm-ld-s b{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;color:#fff;background:#3A3A3C;white-space:nowrap}
+.swm-ld-s.pos b{background:#30D158}.swm-ld-s.neg b{background:#FF453A}.swm-ld-s.swm-nul b{background:#FF9F43}
+/* aux bords (g, d), l'étiquette ne sort pas de la piste */
+.swm-ld-l.g{align-items:flex-start;transform:translateX(-4px)}
+.swm-ld-l.d{align-items:flex-end;transform:translateX(calc(-100% + 4px))}
+.swm-ld-s.g{transform:translateX(-6px)}
+.swm-ld-s.d{transform:translateX(calc(-100% + 6px))}
+/* l'échelle courte d'une tuile : la piste, la part, les repères, la sortie en petit trait */
+.swm-ld.court{position:absolute;left:12px;right:12px;bottom:16px;height:16px;margin:0}
+.swm-ld.court .swm-ld-t,.swm-ld.court .swm-ld-f{top:5px;height:6px}
+.swm-ld.court .swm-ld-m{top:1px;height:14px}
+.swm-ld-x{position:absolute;top:0;width:3px;height:16px;margin-left:-1.5px;border-radius:2px;background:#AEAEB2}
+.swm-ld-x.pos{background:#30D158}.swm-ld-x.neg{background:#FF453A}.swm-ld-x.swm-nul{background:#FF9F43}
+
+/* ═══ LA TUILE DU MUR ET DE LA MOSAÏQUE : l'actif, le R, le sens ═══ */
+.cm-tuile.swm-t{gap:3px}
+.swm-t-a{font-size:18px;font-weight:800;letter-spacing:.01em;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-tuile>b.swm-t-r{font-size:18px;font-weight:700;letter-spacing:-.02em}
+.cm-tuile.big>b.swm-t-a{font-size:30px}
+.cm-tuile.big>b.swm-t-r{font-size:26px}
+.swm-t-s{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-style:normal;font-size:11px;font-weight:650;color:#fff;background:var(--cm-piste,#2C2C2E)}
+
+/* ═══ LE COMPOSITEUR : tes positions clôturées (la liste groupée d'iOS) ═══ */
+.swm-pk-l{max-height:300px;overflow:auto;overscroll-behavior:contain}
+.swm-pk-tk{flex:0 0 auto;display:grid;place-items:center;min-width:40px;height:34px;padding:0 6px;border-radius:9px;background:var(--cm-tuile,#3A3A3C);font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap}
+.swm-pk-n{font-style:normal;font-size:12px;font-weight:600;white-space:nowrap}
+.swm-pk-vide{flex-wrap:wrap;align-items:center}
+.swm-pk-vide>span{flex:1 1 220px}
+
+/* ═══ TA SEMAINE, EN POSITIONS (le rail) ═══ */
+.swm-sem .cm-barres i.o{background:#FF9F43}
+
+/* ═══ LA GRANDE VUE : « Agrandir » ═══ */
+.swm-gv-g{position:relative;flex:0 0 auto}
+.swm-gv-leg{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;min-height:20px;margin:0 0 6px;padding:0 2px;font-size:12px;color:var(--cm-mu)}
+.swm-gv-leg time{color:#fff;font-weight:600}
+.swm-gv-leg b{color:#fff;font-weight:600}
+.swm-g-gv{border-radius:18px}
+.swm-g-gv .swm-g-c{height:clamp(300px,calc(100dvh - 480px),620px)}
+.swm-gv-c .cm-net{font-size:24px}
+.swm-gv-l{display:flex;flex-direction:column;flex:0 0 auto;border-radius:16px;background:rgba(118,118,128,.1);overflow:hidden}
+.swm-gv-lh,.swm-gv-li{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 84px minmax(0,1.3fr);align-items:center;gap:8px;padding:0 14px;min-height:38px;font-size:13px}
+.swm-gv-lh{min-height:32px;font-size:11.5px;font-weight:600;color:var(--cm-mu2);background:#252527}
+.swm-gv-li+.swm-gv-li{border-top:1px solid var(--cm-ln)}
+.swm-gv-li>span{color:rgba(235,235,245,.88);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swm-gv-li>span:first-child{font-weight:600;color:#fff}
+.swm-gv-li.stop>span:first-child,.swm-gv-li.sb>span:first-child{color:#FF453A}
+.swm-gv-li b{font-weight:600;color:rgba(235,235,245,.88)}
+.swm-gv-li b.pos{color:#30D158}.swm-gv-li b.neg{color:#FF453A}
+.swm-gv-lh>span:nth-child(3),.swm-gv-li>span:nth-child(3){text-align:right;padding-right:16px}
+.swm-gv-c .swm-th{flex:0 0 auto;margin:0}
+
+/* ═══ PLUS ÉTROIT, AU DOIGT ═══ */
+@container cmfil (max-width:560px){
+  .swm-rr>b{font-size:21px}
+}
+@media (max-width:760px){
+  .swm-c{padding:12px 12px 10px}
+  .swm-g-c{height:200px}
+  .swm-rr>b{font-size:21px}
+  .swm-io b{font-size:15.5px}
+  .swm-g-gv .swm-g-c{height:clamp(240px,calc(100dvh - 430px),480px)}
+  .swm-gv-c .cm-net{font-size:20px}
+  .swm-gv-lh,.swm-gv-li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px;padding:0 10px;font-size:12.5px}
+  .swm-gv-lh>span:nth-child(4),.swm-gv-li>span:nth-child(4){display:none}
+}
+@media (max-width:420px){
+  .swm-h{gap:10px}
+  .swm-tk{min-width:42px;height:38px;font-size:12.5px}
+  .swm-ti>b{font-size:14.5px}
+  .swm-rr>b{font-size:19px}
+  .swm-io{gap:4px 8px}
+  .swm-io b{font-size:14.5px}
+  .swm-io .swm-io-f{min-width:56px}
+  .swm-io-f svg{width:36px}
+  .swm-ld-l em{display:none}
+  .swm-jw{display:none}
+  .swm-io span{white-space:normal}
+}
+@media (max-width:760px),(pointer:coarse){
+  .swm-ag{width:40px;height:40px}
+  .swm-ag2{min-height:40px}
+  .swm-gv-per button{min-height:40px}
+}
+html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *,html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *::before,html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(.swm-c,.swm-t,.swm-sem) *,:is(.swm-c,.swm-t,.swm-sem) *::before,:is(.swm-c,.swm-t,.swm-sem) *::after{animation:none!important;transition:none!important}
+}

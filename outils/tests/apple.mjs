@@ -69,6 +69,9 @@ if(SWING){const SWP="if(!getUserData().accounts['TRD-1-F'])"+(await import('./sw
   etats.push(['swing compta',SWP+"switchView('compta-global')"],['swing compta mois',SWP+"switchView('compta-mensuel')"],['swing compta journal',SWP+"switchView('compta-global');cpVue('j')"],
     ['swing compta feuille',SWP+"switchView('compta-global');cpVue('j');cpjOuvrir('exp','x9')"],['swing compta sans mode',SWP+"switchView('compta-global');swaSansVoir()"],
     ['swing bilan',SWP+"switchView('compta-global');cpbOuvrir()"],['swing coffre',SWP+"switchView('payout')"])}
+// la Communauté en mode Swing (outils/swing/sw-commu.js) : la section Positions (une position, un repartage), le compositeur, la grande vue
+if(SWING)etats.push(['swing commu',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});__db['posts/zsp']={uid:'u3',pseudo:'SniperNQ',texte:'Mon short sur le S&P.',img:false,cree:Date.now()-50*6e4,votes:{},nCom:0,cat:'position',sp:{sym:'MES',nom:'Micro S&P 500',sens:'short',qty:2,de:'2026-09-02',hDe:'16:20',iso:'2026-09-08',h:'17:30',e:7700,s:7580,st:7760,c:[7580],R:2,net:1192,n:6,we:1,m:'cible',th:'Divergence baissière sur le daily.'}};__db['posts/zsr']={uid:'u2',pseudo:'Eyniss',texte:'Belle gestion.',img:false,cree:Date.now()-60*6e4,votes:{},nCom:0,cat:'position',rp:{pid:'zsp',uid:'u3',pseudo:'SniperNQ',cat:'position'}};soc.posts=null;switchView('commu');soc.onglet='fil';sf.sec='positions';renderCommu()"],
+  ['swing commu compo',"var b=document.querySelector('.cm-rac [onclick^=\"swmRacPosition\"]');b&&b.click()"],['swing commu grand',"swmOuvrir('zsp')"]);
 const tout={}, total={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
