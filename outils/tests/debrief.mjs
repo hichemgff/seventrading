@@ -77,7 +77,7 @@ const nt=await p.evaluate(async D=>{
   window.DBF_FIN=200;dbfVeiller('A',D.auj);await new Promise(r=>setTimeout(r,500));
   const N=notifEtat(getUserData()),x=N.liste.find(e=>e.t==='debrief');
   return x?{id:x.id,C:ntfContenu(x).t+' — '+ntfContenu(x).b.replace(/<[^>]+>/g,''),a:ntfContenu(x).a.join(',')}:null},D);
-ok(nt&&nt.id==='db-A-'+D.auj&&/^Ta séance est prête — Apex 50K : 7 trades, −\$\d+ net\. Le débrief t’attend/.test(nt.C),'la notification : '+(nt&&nt.C));
+ok(nt&&nt.id==='db-A-'+D.auj&&/^Ta séance est prête — Apex 50K : 7 trades, −\$\d+ net\. Le débrief et ta story de 15 secondes t’attendent/.test(nt.C),'la notification : '+(nt&&nt.C));
 const deux=await p.evaluate(async D=>{dbfVeiller('A',D.auj);await new Promise(r=>setTimeout(r,500));return notifEtat(getUserData()).liste.filter(e=>e.t==='debrief').length},D);
 ok(deux===1,'une seule notification par séance ('+deux+')');
 await p.evaluate(D=>{switchView('home')},D);await p.waitForTimeout(400);
