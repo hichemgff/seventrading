@@ -1,1 +1,99 @@
-/* MINOTOR — mode Swing : kal (outils/swing/sw-kal.css). À écrire. */
+/* ═══ MINOTOR — LE CALENDRIER EN MODE SWING (outils/swing/sw-kal.css) ═══
+   Ce que le mode Swing ajoute au calendrier (#kal.swk, le panneau du jour #kal-p.swk-p) : les positions en traits sous
+   chaque semaine, le repère d'une position ouverte, le plan de la semaine, les lignes du panneau. Tout le reste garde les
+   styles du calendrier (outils/calendrier/calendrier.css). Au style d'Apple : des capsules pleines (vert un gain, rouge
+   une perte, orange l'équilibre, gris une position encore ouverte), des pastilles grises, rien ne bouge en mouvement
+   réduit. */
+
+/* ══════ Les positions en traits ══════ */
+/* Une semaine qui a des traits : les cases, puis les traits ; la colonne Semaine tient les deux rangées. */
+#kal.swk .kal-ligne.swk-a-tr{row-gap:5px}
+#kal.swk .kal-ligne.swk-a-tr>.kal-sem{grid-column:8;grid-row:1 / span 2}
+#kal.swk .swk-tr{grid-column:1 / 8;grid-row:2;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:6px;grid-auto-rows:6px;row-gap:3px;min-width:0;padding:0 0 1px}
+#kal.swk .swk-tr i{position:relative;display:block;height:6px;min-width:0;border-radius:0;background:#8E8E93;cursor:pointer;transition:background .2s}
+/* la cible du pointeur un peu plus haute que la capsule */
+#kal.swk .swk-tr i::before{content:'';position:absolute;left:0;right:0;top:-2px;bottom:-2px}
+/* l'entrée et la sortie : un bout rond, un peu en retrait du bord de la case (deux positions du même couloir ne se touchent
+   pas) ; coupée au bord de la semaine, la capsule y reste droite */
+#kal.swk .swk-tr i.deb{margin-left:3px;border-top-left-radius:3px;border-bottom-left-radius:3px}
+#kal.swk .swk-tr i.fin{margin-right:3px;border-top-right-radius:3px;border-bottom-right-radius:3px}
+#kal.swk .swk-tr i.pos{background:#30D158}
+#kal.swk .swk-tr i.neg{background:#FF453A}
+#kal.swk .swk-tr i.nul{background:#FF9F43}
+#kal.swk .swk-tr i.ouv{background:#8E8E93}
+/* une position survolée s'allume (toutes ses semaines) ; les autres passent à leur teinte pleine plus sombre */
+#kal.swk.swk-vise .swk-tr i.pos:not(.lie){background:#18692C}
+#kal.swk.swk-vise .swk-tr i.neg:not(.lie){background:#7C221C}
+#kal.swk.swk-vise .swk-tr i.nul:not(.lie){background:#7A4E22}
+#kal.swk.swk-vise .swk-tr i.ouv:not(.lie){background:#48484A}
+#kal.swk .swk-tr-n{grid-column:7;justify-self:end;align-self:start;display:inline-flex;align-items:center;height:13px;padding:0 6px;border-radius:999px;
+  font-size:10px;font-weight:600;line-height:1;color:rgba(235,235,245,.72);background:#2C2C2E;cursor:default}
+/* au doigt, les traits se lisent dans le panneau du jour (une case fait 40 px ; une capsule de 6 px, non) */
+@media (pointer:coarse){#kal.swk .swk-tr{pointer-events:none}}
+
+/* ══════ Une case ══════ */
+/* le repère gris d'une position ouverte ce jour-là : le sens (▲ long, ▼ short) et l'actif — une direction n'est ni un gain
+   ni une perte */
+#kal.swk .swk-ent{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px;min-width:0}
+#kal.swk .kal-j:not(.pos):not(.neg):not(.eq) .swk-ent{margin-top:auto}
+#kal.swk .kal-j:not(.pos):not(.neg):not(.eq) .swk-ent+.kal-j-ic{margin-top:3px}
+#kal.swk .swk-ent i{font-style:normal;font-size:10.5px;font-weight:600;line-height:16px;height:16px;padding:0 5px;border-radius:5px;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.72);background:#2C2C2E}
+/* ce qui attendait le marché : les pastilles grises des annonces, sur une ligne */
+#kal.swk .kal-mac em{white-space:nowrap;flex:0 0 auto}
+/* la colonne Semaine : le plan posé, une coche grise à côté du numéro */
+#kal.swk .kal-sem>span{display:inline-flex;align-items:center;gap:5px}
+#kal.swk .swk-plan{display:inline-grid;place-items:center;width:14px;height:14px;font-style:normal;color:#AEAEB2}
+#kal.swk .swk-plan svg{width:13px;height:13px}
+/* les instruments du pupitre propres au swing */
+#kal.swk .kal-salle :is(.swk-i-r,.swk-i-t,.swk-i-we)>b{font-size:26px}
+#kal.swk .kal-kpis.swk-an .swk-i-r>b{font-size:24px}
+/* la légende : les traits */
+#kal.swk .swk-leg-t{display:inline-flex;align-items:center;gap:3px}
+#kal.swk .swk-leg-t u{display:block;width:15px;height:5px;border-radius:3px;text-decoration:none}
+#kal.swk .swk-leg-t u.pos{background:#30D158}#kal.swk .swk-leg-t u.neg{background:#FF453A}#kal.swk .swk-leg-t u.ouv{background:#8E8E93}
+
+/* ══════ Le panneau du jour ══════ */
+#kal-p.swk-p .swk-p-pos{align-items:center}
+#kal-p.swk-p .swk-p-pos .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kal-p.swk-p .swk-p-s{font-size:12px;line-height:1;color:#FFFFFF}
+#kal-p.swk-p .swk-p-d{flex:0 0 auto;display:grid;justify-items:end;gap:2px;text-align:right}
+#kal-p.swk-p .swk-p-d em{font-style:normal;font-size:14.5px;font-weight:650;white-space:nowrap;color:#FFFFFF}
+#kal-p.swk-p .swk-p-d em.v{color:#30D158}#kal-p.swk-p .swk-p-d em.r{color:#FF453A}#kal-p.swk-p .swk-p-d em.o{color:#FF9F43}
+#kal-p.swk-p .swk-p-d em.n{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.6)}
+#kal-p.swk-p .swk-p-r{font-size:11.5px;color:rgba(235,235,245,.6);white-space:nowrap}
+/* venue d'un trait : la ligne de la position, un filet gris clair */
+html.v2 #kal-p.swk-p .swk-p-pos.vise{box-shadow:inset 0 0 0 1.5px #AEAEB2!important;background:rgba(255,255,255,.045)}
+#kal-p.swk-p .kal-p-l>.kal-p-tu{flex:0 0 28px;width:28px;overflow:visible;color:#FFFFFF}
+#kal-p.swk-p :is(.swk-p-ev,.swk-p-plan)>span:not(.kal-p-tu):not(.swk-feu){display:grid;gap:2px;white-space:normal;line-height:1.3}
+#kal-p.swk-p :is(.swk-p-ev,.swk-p-plan) small{font-size:12px;color:rgba(235,235,245,.6)}
+#kal-p.swk-p .swk-p-ev b{flex:0 0 auto;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.72)}
+#kal-p.swk-p .swk-p-plan b{flex:0 0 auto;font-size:13px;font-weight:650;color:#FFFFFF}
+#kal-p.swk-p .swk-p-plan .kal-mini{margin-left:auto;flex:0 0 auto}
+/* le feu de la semaine : trois lampes, la sienne allumée (son état, comme dans le cockpit) */
+#kal-p.swk-p .swk-feu{flex:0 0 auto;display:inline-flex;gap:4px;padding:4px 5px;border-radius:999px;background:#1C1C1E}
+#kal-p.swk-p .swk-feu i{width:8px;height:8px;border-radius:50%;background:#3A3A3C}
+#kal-p.swk-p .swk-feu i.on.l-vert{background:#30D158}#kal-p.swk-p .swk-feu i.on.l-ambre{background:#FF9F43}#kal-p.swk-p .swk-feu i.on.l-rouge{background:#FF453A}
+
+/* ══════ L'arrivée : les traits se tirent de leur entrée à leur sortie ══════ */
+.kal-anim#kal.swk .swk-tr i{animation:swk-tire .7s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--l,0)*60ms + 480ms);transform-origin:0 50%}
+@keyframes swk-tire{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
+
+@media (max-width:760px){
+  #kal.swk .kal-ligne.swk-a-tr{row-gap:3px}
+  #kal.swk .kal-ligne.swk-a-tr>.swk-tr{grid-column:1 / -1;grid-row:2;column-gap:3px;grid-auto-rows:5px;row-gap:2px}
+  #kal.swk .kal-ligne.swk-a-tr>.kal-sem{grid-column:1 / -1;grid-row:3}
+  #kal.swk .swk-tr i{height:5px}
+  #kal.swk .swk-ent{display:none}
+  #kal.swk .kal-salle :is(.swk-i-r,.swk-i-t,.swk-i-we)>b{font-size:21px}
+}
+/* Au téléphone et au doigt : des cibles de 40 px (la barre, la colonne Semaine, le panneau du jour, la liste des comptes). */
+@media (max-width:760px),(pointer:coarse){
+  #kal.swk :is(.kal-seg,.kal-portee,.kal-couches)>button,#kal.swk .kal-cpt-b,#kal.swk .kal-auj,#kal.swk .kal-sem{min-height:40px}
+  #kal.swk .kal-bp button{min-height:40px;align-content:center}
+  #kal.swk .kal-rond,#kal-p.swk-p .kal-p-nav .kal-rond{width:40px;height:40px}
+  #kal-p.swk-p .kal-mini,#kal-p.swk-p .kal-p-tags button{height:40px}
+  #kal-cpt.swk-cpt .kal-cpt-l button,#kal-cpt.swk-cpt .kal-cpt-tous{min-height:40px}
+}
+html.v2-calme #kal.swk .swk-tr i{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){#kal.swk .swk-tr i{animation:none!important}}

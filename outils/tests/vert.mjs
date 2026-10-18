@@ -63,6 +63,15 @@ if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')
   ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
   ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
   ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
+// le calendrier et les objectifs en mode Swing (outils/swing/sw-kal.js, sw-obj.js) : le mois, le panneau du jour, l'année ; une
+// semaine d'objectifs du swing et « Configurer »
+const SWO_G="var d=getUserData(),l=mondayOf(parisNow()),m=todayISO().slice(0,7),G=function(i,pe,s,di,t){return {id:i,period:pe,periodKey:pe==='week'?l:m,label:'',source:s,firm:'',size:0,dir:di,target:t,current:0,log:{},mode:'swing'}};"
+  +"d.goals=(d.goals||[]).filter(function(g){return g.mode!=='swing'}).concat([G('a1','week','sw-gain','up',800),G('a2','week','sw-stop','up',100),G('a3','week','sw-simul','down',2),G('a7','week','sw-we','down',1),G('a4','month','sw-r','up',3),G('a5','month','sw-reussite','up',60),G('a6','month','sw-risque','down',20)]);";
+if(SWING)etats.push(['swing calendrier',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';calMonth=null;switchView('calendar')"],
+  ['swing jour',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';calMonth=null;switchView('calendar');kalPanneau(todayISO())"],
+  ['swing année',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});calMonth=null;switchView('calendar');kalVue('annee')"],
+  ['swing objectifs',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';"+SWO_G+"OBJ.per='week';selWeek=null;switchView('goals')"],
+  ['swing objectifs cfg',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});"+SWO_G+"OBJ.per='week';switchView('goals');objCfgOuvrir({ong:'biblio'})"]);
 const tout={};
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;

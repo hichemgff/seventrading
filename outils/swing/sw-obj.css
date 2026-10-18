@@ -1,1 +1,6 @@
-/* MINOTOR — mode Swing : obj (outils/swing/sw-obj.css). À écrire. */
+/* ═══ MINOTOR — LES OBJECTIFS EN MODE SWING (outils/swing/sw-obj.css) ═══
+   La page Objectifs garde ses styles (outils/objectifs/objectifs.css) : le mode Swing n'y ajoute que la pastille grise
+   « Swing » du pupitre (le mode affiché) et l'orange d'une case qui attend (« À poser » : le plan de la semaine). */
+#obj .swo-badge{height:24px;display:inline-flex;align-items:center}
+:is(#obj,#obj-cfg) .obj-ck.o b{color:#FF9F43}
+@media (max-width:760px){#obj .swo-badge{height:32px}}
