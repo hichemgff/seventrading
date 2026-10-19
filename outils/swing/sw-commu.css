@@ -1,5 +1,6 @@
 /* ═══ MINOTOR — LA COMMUNAUTÉ EN MODE SWING (outils/swing/sw-commu.css, avec sw-commu.js) ═══
-   Une position publiée : la carte .swm-c (au dessin du graphique relié au compte, .cm-g : le remplissage gris d'Apple),
+   Une position publiée : la carte .swm-c (au niveau du graphique relié au compte, .cm-g : sur toute la largeur de la
+   publication, sans remplissage),
    l'actif sur sa tuile grise, son sens en pastilles grises, le R en grand, l'entrée → la sortie, le graphique daily, les
    niveaux, la thèse ; son échelle quand les bougies manquent ; la tuile du mur ; la grande vue (#cm-gv) ; le choix du
    compositeur ; ta semaine en positions. Le vert dit un gain, le rouge une perte, l'orange l'équilibre ; tout le reste aux
@@ -8,51 +9,63 @@
 /* L'équilibre (un R ou un net nul) : l'orange d'Apple. */
 :is(.cm,.cm-ov,.cm-pv,.cm-gv) .swm-nul{color:#FF9F43}
 
-/* ═══ LA CARTE D'UNE POSITION ═══ */
-.swm-c{position:relative;border-radius:18px;padding:14px 14px 12px;background:rgba(118,118,128,.12);border:0;min-width:0}
-.cm-emb .swm-c{background:rgba(0,0,0,.22)}
-.swm-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-width:0}
-.swm-tk{flex:0 0 auto;display:grid;place-items:center;min-width:48px;height:42px;padding:0 8px;border-radius:12px;background:var(--cm-tuile,#3A3A3C);
-  font-size:13.5px;font-weight:800;letter-spacing:.02em;color:#fff;white-space:nowrap}
-.swm-ti{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
-.swm-ti>b{font-size:15.5px;font-weight:600;line-height:1.25;color:#fff;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ═══ LA CARTE D'UNE POSITION ═══
+   Au niveau de la séance publiée (publier.css, .cm-g) : sur toute la largeur de la publication, sans remplissage. En tête,
+   l'actif sur sa tuile grise, son nom, son sens en pastilles grises et la taille (« Agrandir » au bout) ; dessous, le R en
+   grand (SF Pro Display ; le vert d'un gain, le rouge d'une perte, pleins) et le net ; le graphique daily bord à bord ;
+   l'entrée → la sortie et la tenue sous un filet ; les niveaux ; la thèse. Dans un repartage : la carte en petit. */
+.swm-c{position:relative;display:flex;flex-direction:column;padding:6px 16px 2px;border-radius:0;background:none;border:0;min-width:0}
+.swm-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tk ti ag" "rr rr rr";align-items:center;column-gap:12px;margin:0;min-width:0}
+.swm-tk{grid-area:tk;display:grid;place-items:center;min-width:46px;height:40px;padding:0 8px;border-radius:11px;background:var(--cm-tuile,#3A3A3C);
+  font-size:13px;font-weight:800;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.swm-ti{grid-area:ti;min-width:0;display:flex;flex-direction:column;gap:5px}
+.swm-ti>b{font-size:15px;font-weight:600;line-height:1.25;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swm-ti>span{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
 .swm-pl{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:650;color:#fff;background:var(--cm-piste,#2C2C2E)}
 .swm-q{font-size:12.5px;color:var(--cm-mu);white-space:nowrap}
-.swm-rr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
-.swm-rr>b{font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.025em;white-space:nowrap;color:#fff}
-.swm-rr>em{font-style:normal;font-size:13px;font-weight:650;white-space:nowrap}
-.swm-ag{flex:0 0 auto}
-/* L'entrée → la sortie, et la tenue sous la flèche. */
-.swm-io{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 12px;margin:0 0 12px}
+.swm-rr{grid-area:rr;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:12px 0 0;min-width:0}
+.swm-rr>b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:34px;line-height:1;font-weight:700;
+  white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
+.swm-rr>em{font-style:normal;font-size:17px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.swm-ag{grid-area:ag;align-self:start;margin:-4px -6px 0 0;background:transparent}
+.swm-ag:hover{background:rgba(255,255,255,.08)}
+/* L'entrée → la sortie, et la tenue sous la flèche (sous le graphique, après un filet). */
+.swm-io{order:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 12px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--cm-ln)}
 .swm-io>div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .swm-io-s{align-items:flex-end;text-align:right}
 .swm-io span{font-size:12px;font-weight:550;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.swm-io b{font-size:17px;font-weight:650;color:#fff;letter-spacing:-.01em;white-space:nowrap}
+.swm-io b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:19px;font-weight:650;line-height:1.15;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .swm-io em{font-style:normal;font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .swm-io .swm-io-f{align-items:center;gap:4px;min-width:72px}
 .swm-io-f svg{width:46px;height:12px;color:#8E8E93;stroke-width:1.6}
 .swm-io-f em{font-size:11.5px;font-weight:600;line-height:1.25;color:rgba(235,235,245,.78);text-align:center;white-space:nowrap}
 .swm-io-f em+em{margin-top:-2px}
-/* Le graphique daily : petit et immobile dans le fil (la molette fait défiler la page). */
+/* Le graphique daily : petit et immobile dans le fil (la molette fait défiler la page) ; bord à bord dans la carte. */
 .swm-g{position:relative;border-radius:14px;background:#0E0E10;overflow:hidden}
+.swm-c>.swm-g{order:2;margin:14px -16px 0;border-radius:0;background:transparent}
+.swm-c>.swm-ld{order:2}
 .swm-g-c{position:relative;height:230px}
 .swm-g-c.repli{display:flex;align-items:center;height:auto;min-height:0;padding:20px 14px 6px}
 .swm-g-rp{flex:1 1 auto;min-width:0}
-.swm-g-e{display:block;margin:0;padding:6px 12px 8px;font-size:11.5px;color:var(--cm-mu)}
+.swm-g-e{display:block;margin:0;padding:6px 16px 0;font-size:11.5px;color:var(--cm-mu)}
 .swm-g-e:empty{display:none}
-/* Les niveaux (stop, cibles) en pastilles grises, « Agrandir » au bout. */
-.swm-k{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+/* Les niveaux (stop, cibles) en pastilles grises. */
+.swm-k{order:4;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .swm-kv{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:var(--cm-piste,#2C2C2E);white-space:nowrap}
 .swm-kv b{font-weight:600;color:var(--cm-mu)}
 .swm-kv em{font-style:normal;font-weight:550;color:var(--cm-mu)}
-.swm-ag2{margin-left:auto}
-.swm-ag2 svg{width:14px;height:14px}
-.swm-th{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(118,118,128,.12);font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
+.swm-th{order:5;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(118,118,128,.12);font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
 .swm-th>span{display:block;margin:0 0 2px;font-size:11.5px;font-weight:650;color:var(--cm-mu)}
-.swm-c.mini{padding:12px 12px 8px}
-.swm-c.mini .swm-h{margin-bottom:10px}
+/* en petit (l'original d'un repartage) : une carte compacte au fond sombre, le R à droite, l'échelle */
+.swm-c.mini,.cm-emb .swm-c{padding:12px 12px 8px;border-radius:14px;background:rgba(0,0,0,.22)}
+.swm-c.mini .swm-h{grid-template-areas:"tk ti rr";grid-template-columns:auto minmax(0,1fr) auto}
+.swm-c.mini .swm-rr{flex-direction:column;align-items:flex-end;gap:3px;margin:0}
 .swm-c.mini .swm-rr>b{font-size:19px}
+.swm-c.mini .swm-rr>em{font-size:13px}
+.swm-c.mini .swm-io{margin-top:6px;padding-top:0;border-top:0}
+.swm-c.mini .swm-io b{font-size:15px}
+/* l'aperçu du compositeur : la carte grise de publier.css (.cm-compo-apercu) */
+.cm-compo-apercu>.swm-c{padding-top:12px;padding-bottom:12px}
 
 /* L'échelle d'une position : stop, entrée, cibles, sortie ; la part de l'entrée à la sortie pleine (vert ou rouge). */
 .swm-ld{position:relative;height:72px;margin:2px 8px 0}
@@ -122,13 +135,13 @@
 
 /* ═══ PLUS ÉTROIT, AU DOIGT ═══ */
 @container cmfil (max-width:560px){
-  .swm-rr>b{font-size:21px}
+  .swm-rr>b{font-size:30px}
+  .swm-io b{font-size:17px}
 }
 @media (max-width:760px){
-  .swm-c{padding:12px 12px 10px}
   .swm-g-c{height:200px}
-  .swm-rr>b{font-size:21px}
-  .swm-io b{font-size:15.5px}
+  .swm-rr>b{font-size:30px}
+  .swm-io b{font-size:17px}
   .swm-g-gv .swm-g-c{height:clamp(240px,calc(100dvh - 430px),480px)}
   .swm-gv-c .cm-net{font-size:20px}
   .swm-gv-lh,.swm-gv-li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px;padding:0 10px;font-size:12.5px}
@@ -138,9 +151,9 @@
   .swm-h{gap:10px}
   .swm-tk{min-width:42px;height:38px;font-size:12.5px}
   .swm-ti>b{font-size:14.5px}
-  .swm-rr>b{font-size:19px}
+  .swm-rr>b{font-size:28px}
   .swm-io{gap:4px 8px}
-  .swm-io b{font-size:14.5px}
+  .swm-io b{font-size:15.5px}
   .swm-io .swm-io-f{min-width:56px}
   .swm-io-f svg{width:36px}
   .swm-ld-l em{display:none}
@@ -149,7 +162,6 @@
 }
 @media (max-width:760px),(pointer:coarse){
   .swm-ag{width:40px;height:40px}
-  .swm-ag2{min-height:40px}
   .swm-gv-per button{min-height:40px}
 }
 html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *,html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *::before,html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *::after{animation:none!important;transition:none!important}

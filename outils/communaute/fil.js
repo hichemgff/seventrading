@@ -25,7 +25,7 @@
    Styles : socle.css et fil.css. Tests : sfeed, svtest, svabo, svprive,
    sfreg, socprive, commu et cminsta.mjs.
    ══════════════════════════════════════════════════════════════════════ */
-var CM={pil:{},vus:{},compte:true,sig:'',lu:0,posts:null,charge:false,pl:[],pi:0,pt:null,pp:false,obs:null,obsA:null,ed:null,brouillon:null};
+var CM={pil:{},vus:{},compte:true,sig:'',lu:0,posts:null,charge:false,pl:[],pi:0,pt:null,pp:false,obs:null,obsA:null,ed:null,brouillon:null,ap:{},obsAp:null,secR:null,compoOuvert:false};
 /* Les couvertures d'un profil : huit teintes sobres (ni or, ni vert, ni rouge,
    ni turquoise), aux mêmes numéros que l'ancien choix (social.couv). */
 var CM_COUV=[[228,8,'Graphite'],[214,88,'Azur'],[234,62,'Indigo'],[266,62,'Violet'],[318,70,'Magenta'],[250,46,'Lavande'],[206,30,'Ardoise'],[288,34,'Prune']];
@@ -256,26 +256,33 @@ function cmSeuilPhrase(D){
   if(D.verts||D.rouges)t+=(D.verts+D.rouges<D.nA?' : parmi eux, ':' : ')+(D.verts?D.verts+' dans le vert':'')+(D.verts&&D.rouges?', ':'')+(D.rouges?D.rouges+' dans le rouge':'');
   return t+'.';
 }
+/* Les instruments du jour : quatre grands chiffres posés sur une ligne (le chiffre, puis ce qu'il compte, puis sa
+   précision), jamais un montant ; le vert et le rouge pleins seulement pour le moral. */
 function cmSeuilInstrHTML(D){
-  const n=function(v){return D.pret?'<b class="cm-nb" data-v="'+v+'">'+v+'</b>':'<b class="cm-nb vide">—</b>'};
+  const n=function(v,c){return D.pret?'<b class="cm-nb'+(c?' '+c:'')+'" data-v="'+v+'">'+v+'</b>':'<b class="cm-nb vide">—</b>'};
   const tot=D.verts+D.rouges, pv=tot?Math.round(D.verts/tot*100):0;
   const pile=D.av.length?'<span class="cm-pile">'+D.av.map(function(a){
-      return '<span class="cm-pile-a '+(a.s>0?'v':a.s<0?'r':'')+'" data-tip="'+esc(a.nom)+(a.s>0?' · dans le vert':a.s<0?' · dans le rouge':'')+'">'+cmAv(a.uid,a.nom,'xs',false)+'</span>'}).join('')
+      return '<span class="cm-pile-a" data-tip="'+esc(a.nom)+(a.s>0?' · dans le vert':a.s<0?' · dans le rouge':'')+'">'+cmAv(a.uid,a.nom,'xs',false)+'</span>'}).join('')
     +(D.nA>D.av.length?'<em class="cm-pile-n">+'+(D.nA-D.av.length)+'</em>':'')+'</span>':'';
-  return '<div class="cm-in"><span class="cm-in-l">'+cmI('traders')+'Ont tradé aujourd’hui</span><div class="cm-in-v">'+n(D.nA)+pile+'</div></div>'
-    +'<div class="cm-in cm-in-moral"><span class="cm-in-l">'+cmI('pouls')+'Le moral du jour</span><div class="cm-in-v cm-moral-v">'
-      +(D.pret&&tot?'<span class="cm-mv"><b class="cm-nb'+(D.verts?' pos':'')+'" data-v="'+D.verts+'">'+D.verts+'</b><em>dans le vert</em></span><span class="cm-mv"><b class="cm-nb'+(D.rouges?' neg':'')+'" data-v="'+D.rouges+'">'+D.rouges+'</b><em>dans le rouge</em></span>'
-        :'<em>'+(D.pret?'Pas encore de séance close':'—')+'</em>')+'</div>'
-      +'<div class="cm-moral" role="img" aria-label="'+D.verts+' dans le vert, '+D.rouges+' dans le rouge">'+(tot?'<i class="v" style="width:'+pv+'%"></i><i class="r" style="width:'+(100-pv)+'%"></i>':'')+'</div></div>'
-    +'<div class="cm-in"><span class="cm-in-l">'+cmI('bulle')+'Posts aujourd’hui</span><div class="cm-in-v">'+n(D.nPosts)+'<em>'+(D.pret?(D.nSeances?'dont '+cmPl(D.nSeances,'séance'):'aucune séance publiée'):'')+'</em></div></div>'
-    +'<div class="cm-in"><span class="cm-in-l">'+cmI('payout')+'Payouts certifiés cette semaine</span><div class="cm-in-v">'+n(D.nPay)+'<em>'+(D.pret?(D.nPay?cmPl(Object.keys(D.payeurs).length,'trader'):'le premier attend'):'')+'</em></div></div>';
+  const sous=function(t){return '<em class="cm-in-s">'+(t||'')+'</em>'};
+  return '<div class="cm-in"><div class="cm-in-v">'+n(D.nA)+'</div><span class="cm-in-l">Ont tradé aujourd’hui</span>'
+      +(pile||sous(D.pret?'la séance se prépare':''))+'</div>'
+    +'<div class="cm-in cm-in-moral"><div class="cm-in-v cm-moral-v">'
+      +(D.pret&&tot?'<span class="cm-mv">'+n(D.verts,D.verts?'pos':'')+'<em>dans le vert</em></span><span class="cm-mv">'+n(D.rouges,D.rouges?'neg':'')+'<em>dans le rouge</em></span>'
+        :'<b class="cm-nb vide">—</b>')+'</div>'
+      +'<span class="cm-in-l">Le moral du jour</span>'
+      +(D.pret&&tot?'<div class="cm-moral" role="img" aria-label="'+D.verts+' dans le vert, '+D.rouges+' dans le rouge"><i class="v" style="width:'+pv+'%"></i><i class="r" style="width:'+(100-pv)+'%"></i></div>'
+        :sous(D.pret?'Pas encore de séance close':''))+'</div>'
+    +'<div class="cm-in"><div class="cm-in-v">'+n(D.nPosts)+'</div><span class="cm-in-l">Posts aujourd’hui</span>'+sous(D.pret?(D.nSeances?'dont '+cmPl(D.nSeances,'séance'):'aucune séance publiée'):'')+'</div>'
+    +'<div class="cm-in"><div class="cm-in-v">'+n(D.nPay)+'</div><span class="cm-in-l">Payouts certifiés cette semaine</span>'+sous(D.pret?(D.nPay?cmPl(Object.keys(D.payeurs).length,'trader'):'le premier attend'):'')+'</div>';
 }
 function cmSeuilMaj(){
   const D=cmPouls();
   const sig=JSON.stringify([D.pret,D.nA,D.verts,D.rouges,D.nPosts,D.nSeances,D.nPay,D.av.map(function(a){return a.uid+a.s}),D.ev.map(function(e){return e.k+e.quand}),todayISO()]);
   if(D.pret&&!CM.lu)CM.lu=Date.now();
+  // La ligne du jour : « lundi 19 octobre · lu à 14:32 » (en petites capitales, après « En direct »).
   const h=document.getElementById('cm-s-heure');
-  if(h){const d=new Date(CM.lu||Date.now());h.textContent=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Paris'}).replace('.','')
+  if(h){const d=new Date(CM.lu||Date.now());h.textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})
     +(CM.lu?' · lu à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'')}
   if(sig===CM.sig)return;
   CM.sig=sig;
@@ -320,9 +327,9 @@ function cmPoulsLancer(ev){
   },5200);
 }
 function cmPoulsMontrer(anim){
+  // Une seule ligne : la photo, la phrase, l'heure ; elle laisse la place à la suivante en fondu.
   const box=document.getElementById('cm-pouls'), e=CM.pl[CM.pi]; if(!box||!e)return;
-  box.innerHTML='<button type="button" class="cm-pouls-e'+(anim?' entre':'')+'" onclick="'+e.go+'">'
-      +'<span class="cm-pouls-k">'+cmI(e.ic||'pouls')+'</span>'+cmAv(e.uid,e.nom,'xs',false)
+  box.innerHTML='<button type="button" class="cm-pouls-e'+(anim?' entre':'')+'" onclick="'+e.go+'">'+cmAv(e.uid,e.nom,'xs',false)
       +'<span class="cm-pouls-t"><b>'+esc(e.nom)+'</b> '+esc(e.txt)+'</span><em>'+esc(e.quand)+'</em></button>'
     +(CM.pl.length>1?'<span class="cm-pouls-pts" aria-hidden="true">'+CM.pl.map(function(_,i){return '<i class="'+(i===CM.pi?'on':'')+'"></i>'}).join('')+'</span>':'');
 }
@@ -522,17 +529,21 @@ function sfRendre(host){
   sfIndexer();
   sfConstruireStories();
   const ta=document.getElementById('sf-ta'), garde=ta?ta.value:'', foc=!!(ta&&document.activeElement===ta), pos=ta?ta.selectionStart:0;
+  const st0=host.querySelector('.cm-stories'), stX=st0?st0.scrollLeft:0;
   var corps;
   if(soc.posts===null)corps=sfSqueletteHTML();
   else{
     const l=cmFiltrerSec(sfFiltrer(soc.posts)), sec=sf.sec||'tout', S=CM_SECS.find(function(x){return x[0]===sec})||CM_SECS[0];
-    corps=l.length?l.map(sfPostHTML).join('')
+    corps=l.length?l.map(function(p,i){return sfPostHTML(p,i)}).join('')
       :'<div class="cm-vide"><span class="cm-vide-i">'+cmI(sf.filtre==='favoris'?'signet':sf.filtre==='suivis'?'traders':S[2])+'</span><b>'+(sf.filtre==='tous'&&!sf.tag&&sec==='tout'?'Le fil t’attend':'Rien ici pour l’instant')+'</b>'
         +'<span>'+(sf.tag?'Aucune publication ne porte #'+esc(sf.tag)+' pour l’instant.':sf.filtre==='suivis'?'Abonne-toi à des traders pour voir leurs publications ici.':sf.filtre==='favoris'?'Enregistre une publication avec le signet pour la retrouver ici.':sf.filtre==='moi'?'Tes publications apparaîtront ici.'
           :sec==='seances'?'Les séances partagées de la communauté arrivent ici : la tienne en un clic.':sec==='payouts'?'Les payouts et les challenges validés de la communauté arrivent ici, avec leur certificat.':sec==='analyses'?(sf.ana==='micro'?'Les analyses d’une entreprise ou d’un secteur arrivent ici.':'Les analyses du marché, les annonces et les news commentées arrivent ici.')
           :'Partage ta première séance : ta courbe, tes trades, ton ressenti.')+'</span>'
         +(sf.tag?'<button type="button" class="cm-btn" onclick="sf.tag=\'\';renderCommu()">Tout le fil</button>':'')+'</div>';
   }
+  // Changer de section (ou de filtre) : la liste paraît en fondu, une fois.
+  const cle=[sf.sec||'tout',sf.ana||'tout',sf.filtre,sf.tag||''].join('|'), change=soc.posts!==null&&CM.secR!=null&&CM.secR!==cle;
+  if(soc.posts!==null)CM.secR=cle;
   host.innerHTML='<div class="cm-fil" data-casse="non"><div class="cm-fil-g">'
     +'<div class="cm-fil-main">'
       +sfStoriesHTML()
@@ -541,18 +552,21 @@ function sfRendre(host){
       +sfFiltresHTML()
       +cmRacHTML()
       +'<button type="button" id="sf-neuf" class="cm-neuf'+(sf.nouveaux?' on':'')+'" onclick="sfRafraichir()">'+cmI('haut')+'Nouvelles publications</button>'
-      +'<div class="cm-liste">'+corps+'</div>'
+      +'<div class="cm-liste'+(change&&!cmCalme()?' cm-change':'')+'">'+corps+'</div>'
     +'</div>'
     +'<aside class="cm-fil-rail" aria-label="Ta semaine et la communauté">'+sfRailHTML()+'</aside>'
   +'</div></div>';
   const t=document.getElementById('sf-ta');
   if(t&&garde){t.value=garde;sfGrandir(t);cmCompteur(t)}
   if(t&&foc){t.focus();try{t.setSelectionRange(pos,pos)}catch(_){}}
+  const st=host.querySelector('.cm-stories'); if(st){if(stX)st.scrollLeft=stX;cmStBords(st)}
   socImages();
   sfAnimer(host);
   cmPils(host);
   cmGMonterTout(host);
   cmOrigsCharger();
+  cmApercus(host);
+  cmRailCaler();
   if(sf.pubie){
     const el=document.getElementById('sf-p-'+sf.pubie); sf.pubie=null;
     if(el){el.classList.add('cm-in','cm-eclaire');el.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'})}
@@ -560,8 +574,10 @@ function sfRendre(host){
 }
 /* ── Les stories ── */
 function sfStoriesHTML(){
+  // Les stories, façon Instagram : la photo dans son anneau gris (plein tant qu'elle n'est pas vue), le nom dessous, le
+  // net seulement si le trader a choisi de le montrer ; le rail défile, ses bords s'effacent, ‹ › à la souris.
   const moi=sfMoi(), aMoi=sf.stories.length&&sf.stories[0].moi;
-  var h='<div class="cm-stories" role="list" aria-label="Stories : les dernières séances">';
+  var h='<div class="cm-st"><div class="cm-stories" role="list" aria-label="Stories : les dernières séances" onscroll="cmStBords(this)">';
   if(!aMoi)h+='<button type="button" class="cm-story cm-story-new" onclick="sfComposer(true)" role="listitem">'
     +'<span class="cm-ring vu">'+cmAv(moi,sf.noms[moi]||'Moi','l',false)+'<i class="cm-ring-plus">'+cmI('plus')+'</i></span><b>Ta séance</b><em>Partager</em></button>';
   sf.stories.forEach(function(st,i){
@@ -571,7 +587,20 @@ function sfStoriesHTML(){
       +'<b>'+esc(nom)+'</b>'+(st.masque?'<em class="mu">'+esc(sfJourCourt(st.iso))+'</em>':'<em class="'+tvCls(net)+'">'+cmCourt(net)+'</em>')+'</button>';
   });
   if(!sf.stories.length)h+='<p class="cm-stories-vide">Les séances partagées de la communauté apparaîtront ici dès qu’un trader importe ses trades.</p>';
-  return h+'</div>';
+  return h+'</div>'
+    +'<button type="button" class="cm-st-b g" onclick="cmStDefiler(this,-1)" aria-label="Stories précédentes" tabindex="-1">'+cmI('gauche')+'</button>'
+    +'<button type="button" class="cm-st-b d" onclick="cmStDefiler(this,1)" aria-label="Stories suivantes" tabindex="-1">'+cmI('droite')+'</button></div>';
+}
+/* Le rail des stories : ses bords s'effacent et ses flèches paraissent quand il reste à voir de ce côté. */
+function cmStBords(r){
+  const w=r&&r.closest('.cm-st'); if(!w)return;
+  const d=r.scrollWidth-r.clientWidth;
+  w.classList.toggle('a-g',d>4&&r.scrollLeft>4);
+  w.classList.toggle('a-d',d>4&&r.scrollLeft<d-4);
+}
+function cmStDefiler(b,s){
+  const r=b.parentNode.querySelector('.cm-stories'); if(!r)return;
+  r.scrollBy({left:s*Math.max(180,Math.round(r.clientWidth*.7)),behavior:cmCalme()?'auto':'smooth'});
 }
 /* ── Le compositeur ── */
 /* Firestore refuse un tableau dans un tableau (« Nested arrays are not supported ») : les derniers trades d'une séance
@@ -596,27 +625,47 @@ function cmQuiHTML(p){
   const moi=sfMoi(), likes=sfLikes(p), aime=likes.indexOf(moi)>=0;
   if(!likes.length)return '';
   const autre=likes.filter(function(u){return u!==moi})[0];
-  return '<span class="cm-pile">'+likes.slice(0,3).map(function(u){return cmAv(u,sf.noms[u],'xs',false)}).join('')+'</span>'
+  return '<span class="cm-pile">'+likes.slice(0,3).map(function(u){return '<span class="cm-pile-a">'+cmAv(u,sf.noms[u],'xs',false)+'</span>'}).join('')+'</span>'
     +'<span>Respecté par <b>'+(aime?'toi':esc(sf.noms[autre]||'un trader'))+'</b>'+(likes.length>1?' et <b>'+cmPl(likes.length-1,'autre')+'</b>':'')+'</span>';
 }
-/* Une publication, façon Instagram : l'auteur, sa catégorie, ce qu'elle montre (le certificat d'un payout, la
-   séance, le graphique, l'annonce, les images en carrousel), puis respecter, commenter, repartager, partager,
-   enregistrer ; la note d'une séance ; un repartage montre l'original. */
-function sfPostHTML(p,i){
+/* L'heure d'une publication dans son en-tête, courte comme sur Instagram (« 25 min », « 2 h », « 3 j ») ; la phrase
+   entière pour un lecteur d'écran. */
+function cmQuandHTML(t){
+  const l=sfTemps(t), c=l.replace(/^il y a /,'');
+  return c===l?esc(l):'<span aria-hidden="true">'+esc(c)+'</span><span class="cm-sr">'+esc(l)+'</span>';
+}
+/* La deuxième ligne de l'en-tête d'une publication : le compte de la séance et le logo de sa firme, puis la catégorie
+   (le symbole gris et son nom). Un payout, un challenge validé, une position disent leur compte dans ce qu'ils montrent. */
+function cmPostSousHTML(E,C,rep){
+  var c=null,f=null;
+  if(!rep){
+    if(E.g&&(E.g.cpt||E.g.f)){c=E.g.cpt||E.g.f;f=E.g.f||E.g.cpt}
+    else if(E.s&&Array.isArray(E.s.cpt)&&E.s.cpt.length){c=E.s.cpt[0]+(E.s.cpt.length>1?' +'+(E.s.cpt.length-1):'');f=E.s.cpt[0]}
+  }
+  var lg=c?fLogo(f,'sm'):'';
+  return (c?'<span class="cm-cpt">'+lg+'<span>'+esc(c)+'</span></span>':'')
+    +'<span class="cm-cat">'+cmI(rep?'repartage':C.ic)+(rep?'Repartage':C.l)+'</span>';
+}
+function sfPostHTML(p,i,o){
+  // Une publication, façon Instagram : l'en-tête (la photo, le pseudo et sa série, l'heure ; le compte et la catégorie
+  // dessous ; « Suivre » et ⋯), le texte, ce qu'elle montre en grand (le graphique de la séance, le certificat d'un
+  // payout, l'affiche d'une annonce, les images), les gestes, la note, « Respecté par », deux commentaires et le champ.
+  // En grand (o.grand, #cm-pv) : le média à gauche, le reste à droite (les commentaires défilent, les gestes restent).
+  o=o||{};
   const moi=sfMoi(), likes=sfLikes(p), aime=likes.indexOf(moi)>=0;
   const S=socProfil(), favs=S.favoris||[], E=cmEnv(p), cat=cmCat(p), C=CM_CATS[cat]||CM_CATS.analyse;
   const txt=sfTexte(p), nom=p.pseudo||sf.noms[p.uid]||'Trader';
   const serie=sfSerieDe(p.uid), sauve=favs.indexOf(p.id)>=0, e=sfEtatSuivi(p.uid);
-  const pid=esc(p.id), uid=esc(p.uid), vu=!!CM.vus[p.id], long=txt.length>260||txt.split('\n').length>5;
-  const s=E.s, cpt=s&&s.cpt&&s.cpt.length?' · '+esc(s.cpt[0])+(s.cpt.length>1?' +'+(s.cpt.length-1):''):'';
+  const pid=esc(p.id), uid=esc(p.uid), vu=!!CM.vus[p.id], long=!o.grand&&(txt.length>260||txt.split('\n').length>5);
   const rep=E.rp, nRep=cmRepartages(rep?socPost(rep.pid)||{}:p), monRep=cmVote(rep?socPost(rep.pid)||{}:p).r||(rep&&p.uid===moi);
-  return '<article class="cm-post'+(vu?' cm-in cm-deja':'')+(rep?' cm-post-rp':'')+'" id="sf-p-'+pid+'" data-pid="'+pid+'" data-cat="'+cat+'" style="--i:'+(i||0)+'">'
-    +(rep?'<div class="cm-rp-h">'+cmI('repartage')+'<span>'+(p.uid===moi?'Tu as repartagé':esc(nom)+' a repartagé')+' la publication de '+cmNomLien(rep.uid,rep.pseudo||sf.noms[rep.uid]||'Trader')+'</span></div>':'')
-    +'<header class="cm-post-h">'+cmAv(p.uid,nom,'m')
-      +'<div class="cm-qui">'+cmNomLien(p.uid,nom)
+  const media=rep?'<div class="cm-media cm-media-rp">'+cmEmbedHTML(rep.pid)+'</div>':cmMediaHTML(p);
+  const rpH=rep?'<div class="cm-rp-h">'+cmI('repartage')+'<span>'+(p.uid===moi?'Tu as repartagé':esc(nom)+' a repartagé')+' la publication de '+cmNomLien(rep.uid,rep.pseudo||sf.noms[rep.uid]||'Trader')+'</span></div>':'';
+  const tete='<header class="cm-post-h">'+cmAv(p.uid,nom,'m')
+      +'<div class="cm-qui"><div class="cm-qui-1">'+cmNomLien(p.uid,nom)
         +(serie>=2?'<span class="cm-serie" data-tip="'+serie+' séances vertes d’affilée">'+cmI('flamme')+serie+'</span>':'')
-        +'<span class="cm-quand">'+sfTemps(p.cree)+cpt+'<span class="cm-cat">'+cmI(rep?'repartage':C.ic)+(rep?'Repartage':C.l)+'</span></span></div>'
-      +(p.uid!==moi?'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+uid+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>':'')
+        +'<span class="cm-quand">'+cmQuandHTML(p.cree)+'</span></div>'
+        +'<div class="cm-qui-2">'+cmPostSousHTML(E,C,rep)+'</div></div>'
+      +(p.uid!==moi?'<button type="button" class="cm-suivre-t'+(e.on?' on':'')+'" onclick="sfSuivre(\''+uid+'\')">'+e.l+'</button>':'')
       +'<div class="cm-menu"><button type="button" class="cm-rond cm-menu-b" aria-label="Plus d’options" aria-haspopup="menu" aria-expanded="false" onclick="cmMenu(this)">'+cmI('points')+'</button>'
         +'<div class="cm-menu-l" role="menu">'
           +'<button type="button" role="menuitem" onclick="sfPartager(\''+pid+'\')">'+cmI('copier')+'Copier le résumé</button>'
@@ -624,10 +673,9 @@ function sfPostHTML(p,i){
           +(p.uid!==moi?'<button type="button" role="menuitem" onclick="socSignaler(\''+pid+'\')">'+cmI('drapeau')+'Signaler</button>':'')
           +((p.uid===moi||adminAutorise())?'<button type="button" role="menuitem" class="ko" onclick="socSupprimer(\''+pid+'\')">'+cmI('poubelle')+'Supprimer</button>':'')
         +'</div></div>'
-    +'</header>'
-    +(txt?'<div class="cm-texte'+(long?' long':'')+'"><p>'+sfTexteHTML(txt)+'</p>'+(long?'<button type="button" class="cm-lire" onclick="this.parentNode.classList.remove(\'long\')">Lire la suite</button>':'')+'</div>':'')
-    +(rep?'<div class="cm-media cm-media-rp">'+cmEmbedHTML(rep.pid)+'</div>':cmMediaHTML(p))
-    +'<div class="cm-actions">'
+    +'</header>';
+  const texte=txt?'<div class="cm-texte'+(long?' long':'')+'"><p>'+sfTexteHTML(txt)+'</p>'+(long?'<button type="button" class="cm-lire" onclick="this.parentNode.classList.remove(\'long\')">plus</button>':'')+'</div>':'';
+  const gestes='<div class="cm-actions">'
       +'<button type="button" class="cm-act-b cm-respect'+(aime?' on':'')+'" onclick="sfAimer(\''+pid+'\')" aria-pressed="'+aime+'" aria-label="Respect">'+cmI(aime?'coeurp':'coeur')+'<span>'+(likes.length||'')+'</span></button>'
       +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
       +((rep?rep.uid:p.uid)!==moi?'<button type="button" class="cm-act-b cm-rep'+(monRep?' on':'')+'" onclick="sfRepartager(\''+pid+'\')" aria-pressed="'+!!monRep+'" aria-label="Repartager">'+cmI('repartage')+'<span>'+(nRep||'')+'</span></button>'
@@ -635,32 +683,37 @@ function sfPostHTML(p,i){
       +'<button type="button" class="cm-act-b" onclick="sfPartager(\''+pid+'\')" aria-label="Partager ailleurs">'+cmI('avion')+'</button>'
       +'<span class="cm-sp"></span>'
       +'<button type="button" class="cm-act-b cm-save'+(sauve?' on':'')+'" onclick="sfSauver(\''+pid+'\')" aria-pressed="'+sauve+'" aria-label="Enregistrer">'+cmI(sauve?'signetp':'signet')+'</button>'
-    +'</div>'
-    +(cat==='seance'&&!rep?cmNoteHTML(p):'')
-    +'<div class="cm-qui-r" id="sf-qr-'+pid+'">'+cmQuiHTML(p)+'</div>'
-    +(p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\')">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'')
-    +'<div class="cm-coms" id="sf-com-'+pid+'"></div>'
-    +'<div class="cm-ajout">'+cmAv(moi,sf.noms[moi],'xs',false)
+    +'</div>';
+  const note=cat==='seance'&&!rep?cmNoteHTML(p):'';
+  const quiR='<div class="cm-qui-r" id="sf-qr-'+pid+'">'+cmQuiHTML(p)+'</div>';
+  const voir=p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\')">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'';
+  const ap=p.nCom?'<div class="cm-coms-ap" id="sf-ap-'+pid+'">'+cmApercuHTML(p)+'</div>':'';
+  const coms='<div class="cm-coms" id="sf-com-'+pid+'"></div>';
+  const ajout='<div class="cm-ajout">'+cmAv(moi,sf.noms[moi],'xs',false)
       +'<input id="sf-ci-'+pid+'" maxlength="500" placeholder="Ajoute un commentaire…" aria-label="Ton commentaire" autocomplete="off" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="if(event.key===\'Enter\')sfCommenter(\''+pid+'\')"/>'
-      +'<button type="button" onclick="sfCommenter(\''+pid+'\')">Publier</button></div>'
+      +'<button type="button" onclick="sfCommenter(\''+pid+'\')">Publier</button></div>';
+  const cls='cm-post'+(vu||o.grand?' cm-in cm-deja':'')+(rep?' cm-post-rp':'')+(media?' a-media':'')+(o.grand?' cm-grand':'');
+  const debut='<article class="'+cls+'" id="sf-p-'+pid+'" data-pid="'+pid+'" data-cat="'+cat+'" style="--i:'+(i||0)+'">';
+  if(o.grand)return debut
+    +(media?'<div class="cm-pg-m" data-carre>'+media+'</div>':'')
+    +'<div class="cm-pg-c">'+rpH+tete+'<div class="cm-pg-s">'+texte+note+voir+ap+coms+'</div><div class="cm-pg-p">'+gestes+quiR+ajout+'</div></div>'
   +'</article>';
+  return debut+rpH+tete+texte+media+gestes+note+quiR+voir+ap+coms+ajout+'</article>';
 }
-/* La carte de séance : ce que le trader a publié, son net compris. */
 function sfActiviteHTML(s,o){
+  // La carte d'une séance sans relevé (ou d'autrefois), au dessin de la Bourse : le titre et sa date, le net publié en
+  // grand (le vert d'un gain, le rouge d'une perte), la courbe sur toute la largeur, trois chiffres, les records.
   o=o||{};
   if(!s)return '';
   const up=s.net>=0, h=s.n?[sfHM(s.d0),sfHM(s.d1)]:null;
-  const k=function(l,v,c){return '<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
+  const fig=function(v,l){return '<span class="cm-g-f"><b>'+v+'</b> '+l+'</span>'};
+  const sous=[tvJourTxt(s.iso),h?h[0]+' → '+h[1]:'',o.cpt&&s.cpt&&s.cpt.length?s.cpt.join(', '):''].filter(Boolean).join(' · ');
   return '<div class="cm-act cm-anim '+(up?'hausse':'baisse')+(o.vu?' cm-vu cm-deja':'')+'" data-montant="seance">'
-    +'<div class="cm-act-h"><span class="cm-act-ic">'+cmI('courbe')+'</span><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(tvJourTxt(s.iso))+(s.cpt&&s.cpt.length?' · '+esc(s.cpt.join(', ')):'')+'</span></div></div>'
-    +'<div class="cm-kpis">'
-      +'<div class="cm-k-net"><span>Net</span><b class="cm-net '+(up?'pos':'neg')+'" data-n="'+s.net+'">'+tvSigne(s.net)+'</b></div>'
-      +k('Trades',s.n||'—')
-      +k('Réussite',s.win==null?'—':s.win+' %')
-      +k('Durée',sfDuree(s.d1-s.d0))
-    +'</div>'
+    +'<div class="cm-act-h"><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(sous)+'</span></div></div>'
+    +'<b class="cm-net cm-act-net '+(up?'pos':'neg')+'" data-n="'+s.net+'">'+tvSigne(s.net)+'</b>'
     +sfCourbe(s.pts,s.mk,{h:o.h||150})
     +(h?'<div class="cm-axe"><span>'+h[0]+'</span>'+(s.best!=null?'<span>Meilleur trade <b class="'+tvCls(s.best)+'">'+tvSigne(s.best)+'</b></span>':'')+'<span>'+h[1]+'</span></div>':'')
+    +'<div class="cm-kpis">'+fig(s.n||'—',s.n>1?'trades':'trade')+fig(s.win==null?'—':s.win+' %','réussite')+fig(sfDuree(s.d1-s.d0),'durée')+'</div>'
     +((s.prs&&s.prs.length)?'<div class="cm-prs">'+s.prs.map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'')
   +'</div>';
 }
@@ -681,8 +734,9 @@ function sfCourbe(pts,mk,o){
       +'<path class="l" d="'+d+'"/></svg></div>';
 }
 function sfSqueletteHTML(){
+  // Le chargement : des publications grises, immobiles (le gris d'Apple qui palpite doucement).
   var h=''; for(var i=0;i<2;i++)h+='<div class="cm-post cm-sq cm-in" aria-hidden="true"><div class="cm-post-h"><span class="cm-av m sq"></span><div class="cm-qui"><i class="sq" style="width:130px"></i><i class="sq" style="width:80px"></i></div></div>'
-    +'<i class="sq" style="height:14px;width:86%;margin:4px 0 8px"></i><i class="sq" style="height:220px;border-radius:16px"></i><div class="cm-actions"><i class="sq" style="width:150px;height:16px"></i></div></div>';
+    +'<i class="sq" style="height:14px;width:86%;margin:4px 0 12px"></i><i class="sq cm-sq-m"></i><div class="cm-actions"><i class="sq" style="width:150px;height:16px"></i></div></div>';
   return h;
 }
 /* Les sections du Fil (Tout · Séances · Payouts · Analyses, et Macro · Micro dans les Analyses) ; à droite, à
@@ -704,13 +758,16 @@ function sfFiltresHTML(){
 /* ── Le rail de droite ── */
 function sfDemandesHTML(){
   const dem=sfDemandes(); if(!dem.length)return '';
-  return '<section class="cm-plaque cm-dem" aria-label="Demandes d’abonnement">'
-    +'<header class="cm-pl-h"><b>Demandes d’abonnement</b><em class="cm-pastille">'+dem.length+'</em></header>'
-    +dem.slice(0,5).map(function(u){const n=sf.noms[u]||'Trader';
+  return cmRsHTML('cm-dem','Demandes d’abonnement','Demandes d’abonnement','<em class="cm-pastille">'+dem.length+'</em>',
+    dem.slice(0,5).map(function(u){const n=sf.noms[u]||'Trader';
       return '<div class="cm-ligne">'+cmAv(u,n,'s')+cmNomLien(u,n)
         +'<button type="button" class="cm-btn mini c" onclick="sfRepondre(\''+esc(u)+'\',true)">Accepter</button>'
         +'<button type="button" class="cm-rond mini" onclick="sfRepondre(\''+esc(u)+'\',false)" aria-label="Refuser '+esc(n)+'">'+cmI('croix')+'</button></div>'}).join('')
-    +(dem.length>5?'<button type="button" class="cm-lien" onclick="spListe(sfMoi(),\'abonnes\')">Tout voir</button>':'')+'</section>';
+    +(dem.length>5?'<button type="button" class="cm-lien" onclick="spListe(sfMoi(),\'abonnes\')">Tout voir</button>':''));
+}
+/* Une section du rail : la liste groupée d'Apple — le titre au-dessus (et son lien), un seul bloc de verre dessous. */
+function cmRsHTML(cls,label,titre,droite,corps){
+  return '<section class="cm-rs '+cls+'" aria-label="'+label+'"><header class="cm-pl-h"><b>'+titre+'</b>'+(droite||'')+'</header><div class="cm-rs-b">'+corps+'</div></section>';
 }
 /* La semaine en barres : une par jour, verte ou rouge, plus haute quand la
    journée a pesé — jamais de montant. */
@@ -737,10 +794,10 @@ function sfRailHTML(){
   const serie=sfSerie(j), moi=sfMoi();
   const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
-    +'<section class="cm-plaque cm-sem" aria-label="Ta semaine"><header class="cm-pl-h"><b>Ta semaine</b><span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span></header>'
-    +cmBarresHTML(W)
-    +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
-    +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button></section>';
+    +cmRsHTML('cm-sem','Ta semaine','Ta semaine','<span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span>',
+      cmBarresHTML(W)
+      +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
+      +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>');
   const pub=(soc.public||[]).filter(function(u){return u.visible&&u.stats&&!sfPrive(u.uid)});
   if(pub.length){
     const m=todayISO().slice(0,7);
@@ -749,21 +806,29 @@ function sfRailHTML(){
       var pay=0,n=0; Object.keys(u.stats.jours||{}).forEach(function(i){if(i.slice(0,7)!==m)return;var v=Number(u.stats.jours[i].pay)||0;if(v>0){pay+=v;n+=Number(u.stats.jours[i].pn)||1}});
       return {u:u,pay:pay,n:n};
     }).filter(function(x){return x.n>0}).sort(function(a,b){return b.n-a.n||b.pay-a.pay}).slice(0,3);
-    if(top.length)h+='<section class="cm-plaque cm-top" aria-label="Payouts du mois"><header class="cm-pl-h"><b>Payouts certifiés du mois</b><button type="button" class="cm-lien" onclick="socOnglet(\'classement\')">Classement</button></header>'
-      +top.map(function(x,i){return '<div class="cm-ligne"><em class="cm-rang r'+(i+1)+'">'+(i+1)+'</em>'+cmAv(x.u.uid,x.u.pseudo,'s')
-        +cmNomLien(x.u.uid,x.u.pseudo)+'<span class="cm-nb-pay">'+cmPl(x.n,'payout')+'</span></div>'}).join('')+'</section>';
+    if(top.length)h+=cmRsHTML('cm-top','Payouts du mois','Payouts certifiés du mois','<button type="button" class="cm-lien" onclick="socOnglet(\'classement\')">Classement</button>',
+      top.map(function(x,i){return '<div class="cm-ligne"><em class="cm-rang r'+(i+1)+'">'+(i+1)+'</em>'+cmAv(x.u.uid,x.u.pseudo,'s')
+        +cmNomLien(x.u.uid,x.u.pseudo)+'<span class="cm-nb-pay">'+cmPl(x.n,'payout')+'</span></div>'}).join(''));
   }
   const su=socProfil().suivis||[];
   const sugg=pub.concat((soc.partage||[]).filter(function(u){return !pub.some(function(x){return x.uid===u.uid})}))
     .filter(function(u){return u.uid!==moi&&su.indexOf(u.uid)<0&&u.pseudo&&!sfPrive(u.uid)&&u.pseudo!=='Privé'}).slice(0,4);
-  if(sugg.length)h+='<section class="cm-plaque cm-sugg" aria-label="Traders à suivre"><header class="cm-pl-h"><b>Traders à suivre</b><button type="button" class="cm-lien" onclick="socOnglet(\'explorer\')">Explorer</button></header>'
-    +sugg.map(function(u){return '<div class="cm-ligne">'+cmAv(u.uid,u.pseudo,'s')+cmNomLien(u.uid,u.pseudo)
-      +'<button type="button" class="cm-suivre" onclick="sfSuivre(\''+esc(u.uid)+'\')">Suivre</button></div>'}).join('')+'</section>';
+  if(sugg.length)h+=cmRsHTML('cm-sugg','Traders à suivre','Traders à suivre','<button type="button" class="cm-lien" onclick="socOnglet(\'explorer\')">Explorer</button>',
+    sugg.map(function(u){return '<div class="cm-ligne">'+cmAv(u.uid,u.pseudo,'s')+cmNomLien(u.uid,u.pseudo)
+      +'<button type="button" class="cm-suivre" onclick="sfSuivre(\''+esc(u.uid)+'\')">Suivre</button></div>'}).join(''));
   return h;
 }
-/* L'arrivée des posts et des courbes, une fois par post : un post déjà vu
-   revient tel quel quand le fil se redessine (suivre, filtrer, enregistrer). */
+/* Le rail reste en vue en défilant : collé sous la barre du haut ; plus haut que l'écran, il se colle par le bas (il
+   défile avec la page jusqu'à montrer sa fin, puis reste). */
+function cmRailCaler(){
+  const r=document.querySelector('#soc-host .cm-fil-rail'); if(!r)return;
+  if(getComputedStyle(r).position!=='sticky'){r.style.top='';return}
+  const haut=112, h=r.offsetHeight, vh=window.innerHeight;
+  r.style.top=(h+haut+20>vh?Math.round(vh-h-20):haut)+'px';
+}
 function sfAnimer(root){
+  // L'arrivée des posts et des courbes, une fois par post : un post déjà vu revient tel quel quand le fil se redessine
+  // (suivre, filtrer, enregistrer).
   const els=root.querySelectorAll('.cm-anim:not(.cm-vu),.cm-post:not(.cm-in)');
   const voir=function(e){
     if(e.classList.contains('cm-post')){e.classList.add('cm-in');if(e.dataset.pid)CM.vus[e.dataset.pid]=1;return}
@@ -777,6 +842,35 @@ function sfAnimer(root){
   if(!CM.obs)CM.obs=new IntersectionObserver(vu,{threshold:0,rootMargin:'0px 0px -40px 0px'});
   if(!CM.obsA)CM.obsA=new IntersectionObserver(vu,{threshold:.3,rootMargin:'0px 0px -6% 0px'});
   els.forEach(function(e){(e.classList.contains('cm-post')?CM.obs:CM.obsA).observe(e)});
+}
+/* Les deux derniers commentaires d'une publication, sous « Voir les N commentaires » (comme sur Instagram) : lus quand
+   la publication paraît, gardés tant que leur nombre ne change pas. Ils s'effacent quand tous les commentaires sont
+   ouverts. */
+function cmApercuHTML(p){
+  var A=CM.ap&&CM.ap[p.id]; if(!p.nCom||!A||A.n!==p.nCom||!A.l.length)return '';
+  return A.l.map(function(c){return '<div class="cm-c cm-c-ap"><p>'+cmNomLien(c.uid,c.pseudo||'Trader')+' '+sfTexteHTML(c.texte||'')+'</p></div>'}).join('');
+}
+function cmApercus(root){
+  if(!window.fbFns||!window.fbFns.getDocs||!('IntersectionObserver' in window))return;
+  CM.ap=CM.ap||{};
+  var els=[].slice.call((root||document).querySelectorAll('.cm-coms-ap')).filter(function(el){return !el.firstChild});
+  if(!els.length)return;
+  if(!CM.obsAp)CM.obsAp=new IntersectionObserver(function(es,ob){es.forEach(function(en){if(!en.isIntersecting)return;ob.unobserve(en.target);cmApercuLire(en.target.id.slice(6))})},{rootMargin:'320px 0px'});
+  els.forEach(function(el){CM.obsAp.observe(el)});
+}
+async function cmApercuLire(pid){
+  var p=socPost(pid); if(!p||!p.nCom)return;
+  CM.ap=CM.ap||{};
+  var A=CM.ap[pid];
+  if(!A||A.n!==p.nCom){
+    CM.ap[pid]={n:p.nCom,l:[]};
+    try{
+      var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree','desc'),F.limit(2)));
+      var l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+      CM.ap[pid]={n:p.nCom,l:l.reverse()};
+    }catch(_){}
+  }
+  document.querySelectorAll('[id="sf-ap-'+pid+'"]').forEach(function(el){el.innerHTML=cmApercuHTML(p)});
 }
 /* ── Les gestes ── */
 async function sfAimer(pid,force){
@@ -878,6 +972,7 @@ async function sfCommenter(pid){
     const p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
     const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom;
     const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    if(CM.ap)delete CM.ap[pid];
     sfComs(pid);
   }catch(e){jdAlerte({titre:'Commentaire non envoyé',texte:e.message,type:'err'});if(i)i.value=t}
 }
@@ -890,6 +985,7 @@ async function sfSupprimerCom(pid,cid){
     const p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
     const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom||'';
     const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    if(CM.ap)delete CM.ap[pid];
     sfComs(pid);
   }catch(e){jdAlerte({titre:'Suppression impossible',texte:e.message,type:'err'})}
 }
@@ -982,7 +1078,7 @@ function sfStoryFermer(){
     document.documentElement.classList.remove('sf-bloque');
     document.removeEventListener('keydown',sfStoryTouche);
     // Les anneaux vus passent au gris.
-    if(currentView==='commu'&&soc.onglet==='fil'){const h=document.querySelector('.cm-stories');if(h){sfConstruireStories();h.outerHTML=sfStoriesHTML()}}
+    if(currentView==='commu'&&soc.onglet==='fil'){const h=document.querySelector('#soc-host .cm-st');if(h){const x=(h.querySelector('.cm-stories')||{}).scrollLeft||0;sfConstruireStories();h.outerHTML=sfStoriesHTML();const r=document.querySelector('#soc-host .cm-stories');if(r){r.scrollLeft=x;cmStBords(r)}}}
     const r=CM.storyRetour; CM.storyRetour=null; if(r&&r.isConnected&&r.focus)r.focus({preventScroll:true});
   }
 }
@@ -1588,5 +1684,5 @@ async function spEnregistrer(){
   });
   document.addEventListener('mousedown',function(e){if(!e.target.closest||!e.target.closest('.cm-menu'))cmMenusFermer()});
   var rt=0;
-  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(currentView==='commu'){cmPil(document.getElementById('cm-tabs'),'tabs');cmPils(document.getElementById('soc-host'))}},120)});
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(currentView==='commu'){cmPil(document.getElementById('cm-tabs'),'tabs');cmPils(document.getElementById('soc-host'));cmRailCaler();const r=document.querySelector('#soc-host .cm-stories');if(r)cmStBords(r)}},120)});
 })();

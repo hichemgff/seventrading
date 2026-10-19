@@ -20883,26 +20883,34 @@ html.v2-calme #tu *,html.v2-calme #tu *::before,html.v2-calme #tu *::after,html.
 .cm-alerte-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
 .cm-alerte-i svg{width:21px;height:21px}
 
-/* ═══ LE PUPITRE « EN DIRECT » ═══ */
-.cm-seuil{container-type:inline-size;container-name:cmseuil;position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:26px;padding:24px 26px 0;
+/* ═══ LE PUPITRE « EN DIRECT » ═══
+   Refait le 19 octobre 2026, plus léger, à la manière d'un titre d'Apple News : la ligne du jour en petites capitales
+   (« En direct · lundi 19 octobre · lu à 14:32 »), « Communauté » en grand (SF Pro Display), la phrase du jour, la
+   recherche en capsule dessous (la grande barre de titre d'iOS) ; puis quatre grands chiffres sur une ligne (jamais un
+   montant ; le vert et le rouge pleins seulement pour le moral) ; en bas, le pouls — une seule ligne : la photo, la
+   phrase, l'heure, qui change en fondu — puis les rubriques (le sélecteur segmenté d'Apple). Le jour en grand, en haut à
+   droite, reste le seul mot géant de la page. */
+.cm-seuil{container-type:inline-size;container-name:cmseuil;position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:28px;padding:22px 30px 0;
   background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet);box-shadow:none;z-index:3}
 .cm-s-fond{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.cm-s-fond>i{display:none}
 /* Le jour en grand : le mot géant de la page (le seul), en lettres pleines très discrètes (apple.css). */
-.cm-s-mot{position:absolute;right:2.5%;top:46%;transform:translateY(-50%);white-space:nowrap;text-transform:capitalize;
-  font-size:clamp(84px,11.5vw,176px);line-height:1;font-weight:800;letter-spacing:-.035em;color:rgba(235,235,245,.05)}
-/* le haut : le titre, la phrase du jour, la recherche */
-.cm-s-haut{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 28px;position:relative;z-index:4}
+.cm-s-mot{position:absolute;right:2.5%;top:22px;transform:none;white-space:nowrap;text-transform:capitalize;
+  font-size:clamp(84px,11vw,168px);line-height:1;font-weight:800;color:rgba(235,235,245,.05)}
+/* le haut : la ligne du jour, le titre, la phrase du jour, puis la recherche dessous (la grande barre de titre d'iOS) */
+.cm-s-haut{display:flex;flex-direction:column;align-items:stretch;gap:16px;position:relative;z-index:4}
 .cm-s-titre{min-width:0;flex:1 1 auto}
-.cm-s-sur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px;color:var(--cm-mu)}
-.cm-s-sur>span+span::before{content:'·';margin-right:10px;color:var(--cm-mu2)}
+.cm-s-sur{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:11.5px;line-height:1.3;font-weight:600;color:var(--cm-mu)}
+.cm-s-sur>span+span::before{content:'·';margin-right:8px;color:var(--cm-mu2)}
 /* « En direct » : un point gris, fixe (le vert dit un gain, pas un état). */
-.cm-s-live{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:#fff}
-.cm-s-live i{width:7px;height:7px;border-radius:50%;background:var(--cm-gris)}
-.cm-seuil h1{margin:0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff}
-.cm-s-phrase{margin:8px 0 0;max-width:62ch;font-size:14px;line-height:1.5;color:rgba(235,235,245,.75)}
+.cm-s-live{display:inline-flex;align-items:center;gap:7px;color:rgba(235,235,245,.86)}
+.cm-s-live i{width:6px;height:6px;border-radius:50%;background:var(--cm-gris)}
+.cm-seuil h1{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:34px;line-height:1.06;font-weight:700;color:#fff}
+.cm-s-phrase{margin:10px 0 0;max-width:62ch;font-size:15px;line-height:1.45;color:var(--cm-mu)}
 .cm-s-phrase:empty{display:none}
 /* la recherche : la capsule de recherche d'Apple */
-.cm-q{position:relative;flex:0 0 320px;max-width:100%;z-index:5}
+.cm-q{position:relative;flex:0 0 auto;align-self:flex-start;width:min(380px,100%);min-width:0;margin:0;z-index:5}
 .cm-q>svg{position:absolute;left:14px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--cm-mu);pointer-events:none;z-index:2}
 #view-commu .cm-q input#sf-q[type=search]{width:100%!important;height:40px!important;min-height:40px!important;padding:0 16px 0 40px!important;border-radius:999px!important;
   font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;background:var(--cm-seg)!important;
@@ -20911,7 +20919,7 @@ html.v2-calme #tu *,html.v2-calme #tu *::before,html.v2-calme #tu *::after,html.
 #view-commu .cm-q input#sf-q::placeholder{color:rgba(235,235,245,.5)!important}
 .cm-q input::-webkit-search-cancel-button{filter:invert(.7)}
 /* la liste des traders trouvés : le menu de verre épais d'Apple */
-.cm-res{position:absolute;right:0;top:calc(100% + 8px);width:min(420px,calc(100vw - 32px));max-height:min(440px,70vh);overflow:auto;padding:6px;border-radius:18px;display:none;z-index:40;
+.cm-res{position:absolute;left:0;right:auto;top:calc(100% + 8px);width:min(420px,calc(100vw - 32px));max-height:min(440px,70vh);overflow:auto;padding:6px;border-radius:18px;display:none;z-index:40;
   background:rgba(30,30,32,.9);border:0;box-shadow:none;-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
 .cm-res.on{display:block;animation:cm-pop .22s var(--cm-doux)}
 @keyframes cm-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
@@ -20923,33 +20931,34 @@ html.v2-calme #tu *,html.v2-calme #tu *::before,html.v2-calme #tu *::after,html.
 .cm-res-tx em{font-style:normal;font-size:12px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-res-cad svg{width:13px;height:13px;color:var(--cm-mu)}
 .cm-res-vide{padding:16px 12px;font-size:13.5px;color:var(--cm-mu)}
-/* les instruments du jour : aucun montant, le vert et le rouge seulement pour le moral */
-.cm-s-instr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);margin:20px -26px 0;border-top:1px solid var(--cm-ln);position:relative;z-index:1}
+/* Les instruments du jour : quatre grands chiffres sur une ligne — le chiffre, ce qu'il compte, sa précision —, sans cadre
+   (aucun montant ; le vert et le rouge seulement pour le moral). */
+.cm-s-instr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.1fr);gap:18px 30px;margin:20px 0 0;padding:18px 0 18px;
+  border-top:1px solid var(--cm-ln);position:relative;z-index:1}
 .cm-s-instr:empty{display:none}
-.cm-in{display:flex;flex-direction:column;gap:9px;padding:15px 22px 16px 26px;min-width:0}
-.cm-in+.cm-in{border-left:1px solid var(--cm-ln)}
-.cm-in-l{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:550;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-in-l svg{width:15px;height:15px;color:var(--cm-mu)}
-.cm-in-v{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap;row-gap:4px}
-.cm-in-v em{font-style:normal;font-size:12.5px;color:var(--cm-mu);white-space:nowrap}
-.cm-nb{font-size:28px;line-height:1;font-weight:650;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.cm-s-instr>.cm-in{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.cm-in-v{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;min-width:0;margin:0 0 4px}
+.cm-nb{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:34px;line-height:1;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .cm-nb.vide{color:var(--cm-mu2)}
 .cm-nb.pos{color:var(--cm-v-l)}.cm-nb.neg{color:var(--cm-r-l)}
-.cm-moral-v{gap:6px 14px}
-.cm-mv{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.cm-in-l{max-width:100%;font-size:13px;line-height:1.3;font-weight:600;color:rgba(235,235,245,.86);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-in-s{max-width:100%;font-style:normal;font-size:12.5px;line-height:1.3;color:var(--cm-mu2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-in-s:empty{display:none}
+.cm-mv{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.cm-mv>em{font-style:normal;font-size:12.5px;font-weight:550;color:var(--cm-mu)}
 /* le moral du jour : la piste opaque d'Apple, le vert et le rouge pleins, séparés */
-.cm-moral{display:flex;gap:2px;height:6px;border-radius:999px;background:var(--cm-piste);overflow:hidden}
+.cm-moral{display:flex;gap:2px;width:100%;max-width:220px;height:5px;margin-top:5px;border-radius:999px;background:var(--cm-piste);overflow:hidden}
 .cm-moral i{display:block;height:100%;transition:width .9s var(--cm-doux)}
 .cm-moral i.v{background:#30D158}.cm-moral i.r{background:#FF453A}
 /* les traders du jour : la pile d'avatars d'Apple, séparés par un filet sombre (plus d'anneau vert ou rouge) */
-.cm-pile{display:inline-flex;align-items:center}
+.cm-pile{display:inline-flex;align-items:center;margin-top:3px}
 .cm-pile-a{position:relative;display:inline-grid;border-radius:50%}
 .cm-pile-a+.cm-pile-a{margin-left:-7px}
 .cm-pile-a::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid #1C1C1E;pointer-events:none}
-.cm-pile .cm-av.xs{width:26px;height:26px;font-size:9.5px}
-.cm-pile-n{margin-left:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
-/* le bas : les rubriques et le pouls */
-.cm-s-bas{display:flex;align-items:center;gap:16px;margin:0 -26px;padding:12px 18px 14px 18px;border-top:1px solid var(--cm-ln);position:relative;z-index:2}
+.cm-pile .cm-av.xs{width:24px;height:24px;font-size:9px}
+.cm-pile-n{margin-left:7px;font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
+/* le bas : le pouls sur une ligne (la photo, la phrase, l'heure ; les points au bout), puis les rubriques */
+.cm-s-bas{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:0 -30px;padding:4px 22px 12px;border-top:1px solid var(--cm-ln);position:relative;z-index:2}
 .cm-tabs{flex:0 0 auto;padding:2px}
 .cm-tabs>button{height:40px;padding:0 17px 0 14px;font-size:14px}
 .cm-tabs>button svg{width:18px;height:18px;color:currentColor}
@@ -20958,30 +20967,31 @@ html.v2-calme #tu *,html.v2-calme #tu *::before,html.v2-calme #tu *::after,html.
 .cm-tabs>button .cm-tab-n{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#48484A}
 .cm-tabs>button .cm-tab-n[hidden]{display:none}
 .cm-tabs>button .cm-tab-c{display:none}
-.cm-pouls{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:10px}
-.cm-pouls-e{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%;height:40px;padding:0 14px 0 6px;border-radius:999px;border:0;background:transparent;color:var(--cm-tx);font-size:13px;text-align:left;transition:background .2s}
+.cm-pouls{order:-1;flex:1 1 100%;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cm-pouls-e{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;height:40px;padding:0 14px 0 6px;border-radius:999px;border:0;background:transparent;
+  color:var(--cm-tx);font-size:13.5px;text-align:left;transition:background .2s}
 .cm-pouls-e:hover{background:rgba(255,255,255,.06)}
-.cm-pouls-e.entre{animation:cm-pouls-in .5s var(--cm-doux)}
-@keyframes cm-pouls-in{from{opacity:0;transform:translateY(8px)}}
-.cm-pouls-k{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pouls-k svg{width:17px;height:17px}
-.cm-pouls-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.8)}
+.cm-pouls-e .cm-av.xs{width:26px;height:26px;font-size:9.5px}
+.cm-pouls-e.entre{animation:cm-pouls-in .36s var(--cm-doux)}
+@keyframes cm-pouls-in{from{opacity:0;transform:translateY(3px)}}
+.cm-pouls-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.78)}
 .cm-pouls-t b{font-weight:600;color:#fff}
-.cm-pouls-e>em{flex:0 0 auto;font-style:normal;font-size:12px;color:var(--cm-mu2)}
+.cm-pouls-e>em{flex:0 0 auto;font-style:normal;font-size:12.5px;color:var(--cm-mu2)}
+.cm-pouls-e>em::before{content:'·';margin-right:8px}
 /* les points du pouls : la commande de page d'iOS, en gris (le blanc n'est pas un accent) */
 .cm-pouls-pts{flex:0 0 auto;display:inline-flex;gap:5px}
-.cm-pouls-pts i{width:6px;height:6px;border-radius:50%;background:#48484A;transition:background .3s}
+.cm-pouls-pts i{width:5px;height:5px;border-radius:50%;background:#48484A;transition:background .3s}
 .cm-pouls-pts i.on{background:#AEAEB2}
 .cm-pouls-vide{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cm-mu)}
 .cm-pouls-vide svg{width:15px;height:15px}
-/* L'arrivée : le jour paraît, les instruments montent, le moral se remplit (le mouvement d'Apple, sans flou). */
+/* L'arrivée : le jour paraît, les chiffres montent et comptent, le moral se remplit (le mouvement d'Apple, sans flou). */
 .cm-seuil.cm-arrive .cm-s-mot{animation:cm-mot 1s var(--cm-doux) both}
 @keyframes cm-mot{from{opacity:0}to{opacity:1}}
-.cm-seuil.cm-arrive .cm-in{animation:cm-monte .6s var(--cm-doux) both}
-.cm-seuil.cm-arrive .cm-in:nth-child(2){animation-delay:.06s}.cm-seuil.cm-arrive .cm-in:nth-child(3){animation-delay:.12s}.cm-seuil.cm-arrive .cm-in:nth-child(4){animation-delay:.18s}
-.cm-seuil.cm-arrive .cm-moral i{animation:cm-pousse .9s var(--cm-doux) .25s both}
+.cm-seuil.cm-arrive .cm-in{animation:cm-monte .5s var(--cm-doux) both}
+.cm-seuil.cm-arrive .cm-in:nth-child(2){animation-delay:.04s}.cm-seuil.cm-arrive .cm-in:nth-child(3){animation-delay:.08s}.cm-seuil.cm-arrive .cm-in:nth-child(4){animation-delay:.12s}
+.cm-seuil.cm-arrive .cm-moral i{animation:cm-pousse .9s var(--cm-doux) .2s both}
 @keyframes cm-pousse{from{transform:scaleX(0);transform-origin:left}}
-@keyframes cm-monte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cm-monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ═══ TA PRÉSENCE (Classement, Comparer) : une plaque de verre, sans couleur de rubrique ═══ */
 .cm-pres{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h ok" "l l" "n n";gap:12px 16px;padding:16px 20px 14px;border-radius:22px;
@@ -21043,43 +21053,45 @@ html.v2-calme #tu *,html.v2-calme #tu *::before,html.v2-calme #tu *::after,html.
 
 /* ═══ PLUS ÉTROIT ═══ */
 @media (max-width:1180px){
-  .cm-s-mot{font-size:clamp(70px,13vw,140px)}
+  .cm-s-mot{font-size:clamp(70px,12vw,140px)}
 }
 @container cmseuil (max-width:1000px){
-  .cm-s-bas{flex-wrap:wrap}
-  .cm-pouls{flex-basis:100%;justify-content:flex-start;order:-1;margin:-4px 0 0}
+  /* toujours une ligne : les libellés passent à la ligne plutôt que les chiffres */
+  .cm-s-instr{gap:18px 20px}
+  .cm-s-instr :is(.cm-in-l,.cm-in-s){white-space:normal}
+  .cm-s-instr .cm-nb{font-size:30px}
+}
+@container cmseuil (max-width:820px){
+  .cm-s-instr{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}
 }
 @media (max-width:760px){
   .cm{gap:14px}
-  .cm-seuil{border-radius:22px;padding:18px 16px 0}
-  .cm-seuil h1{font-size:26px}
-  .cm-s-phrase{font-size:13.5px}
+  .cm-seuil{border-radius:24px;padding:18px 16px 0}
+  .cm-s-sur{font-size:11px;margin-bottom:8px}
+  .cm-seuil h1{font-size:28px}
+  .cm-s-phrase{font-size:14px;margin-top:8px}
   .cm-s-mot{font-size:64px;top:14px;right:-8px;transform:none}
   .cm-s-haut{flex-direction:column;align-items:stretch;gap:14px}
-  .cm-q{flex:0 0 auto;width:100%}
+  .cm-q{flex:0 0 auto;width:100%;margin-top:0}
   .cm-res{left:0;right:auto;width:100%}
   /* Au téléphone : les rubriques juste sous le titre (elles ne bougent plus d'une rubrique à l'autre),
-     les instruments et le pouls dessous, sur le Fil seulement — les autres rubriques remontent. */
+     les chiffres et le pouls dessous, sur le Fil seulement — les autres rubriques remontent. */
   .cm-s-bas{order:2}
   .cm-s-instr{order:3}
   #cm:not([data-onglet=fil]) :is(.cm-s-instr,.cm-pouls){display:none}
-  .cm-s-instr{margin:0 -16px;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cm-in{padding:12px 10px 12px 14px;gap:6px;justify-content:space-between}
-  .cm-in:nth-child(n){border-left:1px solid var(--cm-ln)}
-  .cm-in:first-child{border-left:0}
-  .cm-in-l{font-size:11.5px;white-space:normal;line-height:1.3;align-items:flex-start}
-  .cm-in-l svg{display:none}
-  .cm-in-v{gap:4px 8px}
-  .cm-in-v em{font-size:11.5px;white-space:normal;line-height:1.3}
-  .cm-nb{font-size:22px}
-  .cm-pile{display:none}
-  /* le moral : le titre, puis « 7 dans le vert » à gauche et « 0 dans le rouge » à droite, au-dessus de leur part de la barre */
-  .cm-in-moral{order:9;grid-column:1/-1;border-left:0!important;border-top:1px solid var(--cm-ln);padding:11px 16px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
-  .cm-in-moral .cm-in-l{grid-column:1/-1}
-  .cm-in-moral .cm-in-l svg{display:block}
-  .cm-in-moral .cm-moral-v{display:contents}
-  .cm-in-moral .cm-moral-v>em{grid-column:1/-1}
-  .cm-in-moral .cm-moral{grid-column:1/-1}
+  /* trois chiffres côte à côte, le moral sur toute la largeur dessous */
+  .cm-s-instr{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin:0;padding:16px 0 16px;border-top:1px solid var(--cm-ln)}
+  .cm-s-instr>.cm-in{gap:3px}
+  .cm-in-v{margin:0 0 2px}
+  .cm-s-instr .cm-nb{font-size:26px}
+  .cm-in-l{font-size:12px;white-space:normal;line-height:1.25}
+  .cm-in-s{font-size:11.5px;white-space:normal;line-height:1.25}
+  .cm-pile .cm-av.xs{width:22px;height:22px;font-size:8.5px}
+  .cm-pile-a+.cm-pile-a{margin-left:-8px}
+  .cm-pile-n{margin-left:5px}
+  .cm-in-moral{order:9;grid-column:1/-1;padding-top:14px;border-top:1px solid var(--cm-ln)}
+  .cm-in-moral .cm-moral-v{width:100%;justify-content:space-between}
+  .cm-in-moral .cm-moral{max-width:none;margin-top:6px}
   .cm-pouls-pts{display:none}
   .cm-s-bas{margin:14px -16px 0;padding:10px 10px 10px;gap:8px}
   /* les rubriques en cinq segments égaux, le symbole au-dessus d'un nom court (« Podium », « Profil ») : la piste devient un
@@ -21094,12 +21106,13 @@ html.v2-calme #tu *,html.v2-calme #tu *::before,html.v2-calme #tu *::after,html.
   .cm-tabs>button span{font-size:12px}
   .cm-tabs>button .cm-tab-n{position:absolute;top:4px;right:calc(50% - 22px)}
   .cm-pouls{margin:0;order:2}
-  /* au téléphone, l'heure passe sous la phrase : la phrase garde toute la largeur */
-  .cm-pouls-e{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:1px;align-items:center;
+  /* au téléphone, le pouls tient sur la largeur : la photo, la phrase, l'heure dessous */
+  .cm-pouls-e{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:1px;align-items:center;
     width:100%;height:auto;min-height:44px;padding:4px 10px 4px 6px;border-radius:16px}
-  .cm-pouls-e>:is(.cm-pouls-k,.cm-av){grid-row:1/3}
-  .cm-pouls-t{grid-column:3;grid-row:1;line-height:1.25}
-  .cm-pouls-e>em{grid-column:3;grid-row:2;font-size:11.5px;line-height:1.2}
+  .cm-pouls-e>.cm-av{grid-row:1/3}
+  .cm-pouls-t{grid-column:2;grid-row:1;line-height:1.25}
+  .cm-pouls-e>em{grid-column:2;grid-row:2;font-size:11.5px;line-height:1.2}
+  .cm-pouls-e>em::before{content:none}
   .cm-pres{padding:14px 14px 12px}
   .cm-pres-l{flex-direction:column;align-items:stretch;gap:14px}
   .cm-pres-ps{flex-basis:auto;width:100%}
@@ -21157,6 +21170,32 @@ html.v2-calme :is(.cm,.cm-ov,.cm-sv) *,html.v2-calme :is(.cm,.cm-ov,.cm-sv) *::b
   .cm-pres:not(.ouvert){grid-template-areas:"h" "ok"}
   .cm-pres.prive:not(.ouvert){grid-template-areas:"b" "h" "ok"}
 }
+
+/* ═══ LE MENU « ⋯ » (19 octobre 2026) ═══
+   La règle des menus d'apple.css vise aussi l'enveloppe .cm-menu (le bouton et sa liste) : elle l'habillait d'une
+   plaque de verre carrée et arrondissait le bouton à 10 px. L'enveloppe redevient transparente, le bouton reste rond
+   (un symbole, comme sur Instagram), et la liste prend le verre épais d'Apple — sans l'enveloppe floutée, son propre
+   flou passe enfin (cinq identifiants : celle d'apple.css en a quatre). */
+html.v2 :is(#view-commu .cm-menu,#cm-pv .cm-menu,#cmf#cmf#cmf#cmf#cmf){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important;border-radius:0!important}
+html.v2 :is(#view-commu .cm-menu>.cm-menu-b,#cm-pv .cm-menu>.cm-menu-b,#cmf#cmf#cmf#cmf#cmf#cmf){border-radius:50%!important;background:transparent!important}
+html.v2 :is(#view-commu .cm-menu>.cm-menu-b,#cm-pv .cm-menu>.cm-menu-b,#cmf#cmf#cmf#cmf#cmf#cmf):is(:hover,:focus-visible){background:rgba(255,255,255,.08)!important}
+html.v2 :is(#view-commu .cm-menu>.cm-aud-b,#cmf#cmf#cmf#cmf#cmf#cmf){border-radius:999px!important}
+html.v2 :is(#view-commu .cm-menu>.cm-menu-l,#cm-pv .cm-menu>.cm-menu-l,#cmf#cmf#cmf#cmf#cmf){background:rgba(36,36,38,.88)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(180%)!important;backdrop-filter:blur(36px) saturate(180%)!important;border-radius:16px!important;box-shadow:none!important}
+
+/* ═══ LA TYPOGRAPHIE DU FIL (19 octobre 2026) ═══
+   L'approche serrée des titres et des grands chiffres (SF Pro Display) et les petites capitales passent par la couche
+   « v2fort » : sans elle, la remise à zéro « v2zero » de la couche de design annule tout letter-spacing et tout
+   text-transform. Seules la ligne du jour du pupitre et la ligne de tête d'une annonce passent en capitales : jamais un
+   texte qu'on relit ailleurs (une catégorie, une rubrique, un chiffre). */
+@layer v2fort{
+  html.v2 #view-commu .cm-s-sur{letter-spacing:.06em!important;text-transform:uppercase!important}
+  html.v2 :is(#view-commu .cm-seuil h1,#cmf#cmf#cmf#cmf#cmf){letter-spacing:-.03em!important}
+  html.v2 :is(#view-commu,#cm-pv,#cm-gv,#sf-story) :is(.cm-nb,.cm-net,.cm-pb-v,.cm-ev-t,.cm-ev-k b,.cm-sv-net,.swm-rr>b,.cm-g-f>b,.cm-trio b){letter-spacing:-.028em!important}
+  html.v2 :is(#view-commu,#cm-pv,#cm-gv) :is(.cm-g-h>div>b,.cm-act-h b,.cm-pl-h>b,.cm-qui-1 .cm-nom,.swm-ti>b){letter-spacing:-.012em!important}
+  html.v2 :is(#view-commu,#cm-pv) .cm-ev-sur{letter-spacing:.05em!important;text-transform:uppercase!important}
+}
 /* ══════════════════════════════════════════════════════════════════════
    LA COMMUNAUTÉ — LE FIL ET LES PROFILS (outils/communaute/fil.css)
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le verre
@@ -21171,245 +21210,6 @@ html.v2-calme :is(.cm,.cm-ov,.cm-sv) *,html.v2-calme :is(.cm,.cm-ov,.cm-sv) *::b
    ni aire ni point au bout. Requêtes de conteneur : la mise en page suit la
    place réelle (menu ouvert ou non).
    ══════════════════════════════════════════════════════════════════════ */
-
-/* ═══ LE FIL : la grille ═══ */
-.cm-fil{container-type:inline-size;container-name:cmfil}
-.cm-fil-g{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
-.cm-fil-main{min-width:0;width:100%;max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-.cm-fil-rail{display:none;min-width:0}
-.cm-fil-dem:empty{display:none}
-@container cmfil (min-width:870px){
-  .cm-fil-g{grid-template-columns:minmax(0,1fr) 280px;gap:22px}
-  .cm-fil-main{margin:0;max-width:none}
-  .cm-fil-rail{display:flex;flex-direction:column;gap:14px}
-  .cm-fil-dem{display:none}
-}
-@container cmfil (min-width:1040px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 300px;gap:24px}}
-@media (min-height:880px){.cm-fil-rail{position:sticky;top:110px}}
-.cm-rail-dem:empty{display:none}
-.cm-fil-rail .cm-plaque{padding:16px 16px 14px}
-
-/* ─── Les stories : un anneau gris plein (plus de dégradé qui tourne) ; vue, il s'éteint ─── */
-.cm-stories{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px;margin:0 -2px;scrollbar-width:none;scroll-snap-type:x proximity;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
-.cm-stories::-webkit-scrollbar{display:none}
-.cm-story{flex:0 0 80px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:4px 0 2px;border:0;border-radius:16px;background:none;color:inherit;scroll-snap-align:start;text-align:center}
-.cm-ring{position:relative;display:grid;place-items:center;width:68px;height:68px;border-radius:50%;isolation:isolate;transition:transform .35s var(--cm-ressort)}
-.cm-ring::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:-1;background:var(--cm-gris,#8E8E93)}
-.cm-ring::after{content:'';position:absolute;inset:2.5px;border-radius:50%;background:#000;z-index:-1}
-.cm-ring.vu::before{background:var(--cm-tuile,#3A3A3C)}
-.cm-ring .cm-av{width:58px;height:58px;font-size:18px}
-.cm-story:hover .cm-ring{transform:scale(1.04)}
-.cm-ring-plus{position:absolute;right:-1px;bottom:-1px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#48484A;border:2.5px solid #000}
-.cm-ring-plus svg{width:12px;height:12px;stroke-width:2.6}
-.cm-story b{max-width:78px;font-size:12px;font-weight:550;color:var(--cm-tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-story em{margin-top:-3px;font-style:normal;font-size:11.5px;font-weight:600}
-.cm-story em.mu{font-weight:500;color:var(--cm-mu2)}
-.cm-story-new em{font-weight:500;color:var(--cm-mu)}
-.cm-stories-vide{align-self:center;margin:0;padding:0 8px;font-size:13px;color:var(--cm-mu)}
-
-/* ─── Le compositeur : la barre de saisie d'iMessage — la carte de verre est le champ, sans liseré ni couleur ─── */
-.cm-compo{position:relative;padding:14px 16px 12px;border-radius:22px;background-color:var(--cm-teinte);background-image:var(--cm-voile);
-  border:1px solid var(--cm-filet);box-shadow:none;transition:border-color .25s,background-color .25s}
-.cm-compo:focus-within{border-color:rgba(235,235,245,.28)}
-.cm-compo-l{display:flex;gap:12px;align-items:flex-start}
-/* le champ : transparent dans la carte (cinq identifiants : la règle des champs d'apple.css en a quatre) */
-html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta{flex:1 1 auto;min-width:0;min-height:42px!important;max-height:240px;resize:none!important;border:0!important;background:transparent!important;box-shadow:none!important;
-  padding:10px 0!important;font:400 16px/1.45 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important;border-radius:0!important}
-html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235,245,.42)!important}
-.cm-ta.cm-secoue{animation:cm-secoue .4s}
-@keyframes cm-secoue{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
-.cm-compo-j{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0 0 54px}
-.cm-compo-jt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:550;color:var(--cm-mu)}
-.cm-compo-jt svg{width:14px;height:14px;color:var(--cm-mu)}
-.cm-jours{display:flex;gap:6px;flex-wrap:wrap}
-.cm-jours button{height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);border:0;background:rgba(118,118,128,.18);transition:background .2s,color .2s}
-.cm-jours button:hover{color:#fff}
-.cm-jours button.on{color:#fff;font-weight:600;background:var(--cm-pouce)}
-.cm-compo-apercu{margin:12px 0 0 54px}
-.cm-compo-img{position:relative;display:inline-block;margin:12px 0 0 54px;max-width:calc(100% - 54px)}
-.cm-compo-img img{display:block;max-height:220px;max-width:100%;border-radius:14px;border:1px solid var(--cm-ln)}
-.cm-compo-img .cm-rond{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6)}
-.cm-compo-pied{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0 54px}
-/* « Ma séance », « Graphique » : des capsules de verre, symbole blanc ; jointes, le pouce gris */
-.cm-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;
-  border:0;background:var(--cm-verre);transition:color .2s,background .2s,transform .25s var(--cm-ressort)}
-.cm-chip svg{width:16px;height:16px;color:currentColor}
-.cm-chip:hover{background:var(--cm-verre-h)}
-.cm-chip:active{transform:scale(.96)}
-.cm-chip.on{color:#fff;background:var(--cm-pouce)}
-.cm-compteur{font-size:12px;color:var(--cm-mu2)}
-.cm-compteur.bas{color:var(--cm-o,#FF9F43)}
-.cm-publier{min-width:96px}
-.cm-compo-prive{display:flex;align-items:center;gap:8px;margin:12px 0 0 54px;padding:9px 12px;border-radius:12px;font-size:12.5px;color:var(--cm-mu);background:var(--cm-remp);border:0}
-.cm-compo-prive svg{width:15px;height:15px;color:var(--cm-mu)}
-.cm-compo-vide{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.cm-compo-vide>div{flex:1 1 220px;display:flex;flex-direction:column;gap:3px}
-.cm-compo-vide b{font-size:15px;font-weight:600;color:#fff}
-.cm-compo-vide span{font-size:13px;color:var(--cm-mu)}
-
-/* ─── Les filtres et les nouveaux posts ─── */
-.cm-filtres{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.cm-tagon{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 14px;border-radius:999px;font-size:13px;font-weight:600;
-  color:#fff;border:0;background:var(--cm-piste)}
-.cm-tagon svg{width:13px;height:13px;stroke-width:2.4;color:var(--cm-mu)}
-/* « Nouveaux posts » : la pastille de verre d'Apple, qui descend */
-.cm-neuf{position:sticky;top:112px;z-index:7;display:none;align-self:center;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:999px;
-  font-size:13px;font-weight:600;color:#fff;border:0;background:rgba(40,40,44,.86);box-shadow:none;
-  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
-.cm-neuf svg{width:15px;height:15px;stroke-width:2.2}
-.cm-neuf.on{display:inline-flex;animation:cm-tombe .45s var(--cm-ressort)}
-@keyframes cm-tombe{from{transform:translateY(-14px);opacity:0}}
-
-/* ─── Un post ─── */
-.cm-liste{display:flex;flex-direction:column;gap:16px}
-.cm-post{position:relative;padding:16px 18px 12px;border-radius:22px;background-color:var(--cm-teinte);background-image:var(--cm-voile);
-  border:1px solid var(--cm-filet);box-shadow:none}
-.cm-post:not(.cm-in){opacity:0;transform:translateY(16px)}
-.cm-post.cm-in{opacity:1;transform:none;transition:opacity .55s var(--cm-doux),transform .6s var(--cm-doux)}
-.cm-post.cm-deja{transition:none}
-/* le post qu'on vient d'ouvrir : un éclat gris qui s'efface */
-.cm-post.cm-eclaire{animation:cm-eclaire 2s var(--cm-doux)}
-@keyframes cm-eclaire{0%,30%{background-color:rgba(255,255,255,.1)}100%{background-color:var(--cm-teinte)}}
-.cm-post.ntf-vise{outline:2px solid rgba(235,235,245,.5)!important;outline-offset:2px}
-.cm-post-h{display:flex;align-items:center;gap:11px;margin:0 0 10px}
-.cm-qui{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;column-gap:7px;row-gap:1px}
-.cm-qui .cm-nom{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-quand{flex-basis:100%;font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* la série de séances vertes : la pastille grise d'Apple, la flamme grise, le nombre blanc */
-.cm-serie{display:inline-flex;align-items:center;gap:3px;height:21px;padding:0 7px 0 5px;border-radius:999px;font-size:11.5px;font-weight:650;color:#fff;
-  background:var(--cm-piste);border:0;vertical-align:middle}
-.cm-serie svg{width:13px;height:13px;color:var(--cm-mu)}
-.cm-menu{position:relative;flex:0 0 auto}
-.cm-menu-b{border-color:transparent;background:transparent;box-shadow:none}
-.cm-menu-b svg{width:19px;height:19px}
-/* le menu : le verre épais d'Apple */
-/* (plein : posé dans le bouton « ⋯ », que la règle des menus d'apple.css habille déjà de verre, le flou du dessous ne passerait pas) */
-.cm-menu-l{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:210px;padding:6px;border-radius:16px;display:none;flex-direction:column;
-  background:#262628;border:0;box-shadow:none}
-.cm-menu.on .cm-menu-l{display:flex;animation:cm-pop .2s var(--cm-doux);transform-origin:top right}
-.cm-menu-l button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;border:0;background:none;font-size:14px;color:#fff;text-align:left}
-.cm-menu-l button:hover,.cm-menu-l button:focus-visible{background:rgba(255,255,255,.1)}
-/* la ligne qui a le focus se surligne en gris, comme dans les menus d'Apple (pas d'anneau) */
-#view-commu .cm-menu-l button:focus-visible{outline:none!important}
-.cm-menu-l button svg{width:16px;height:16px;color:var(--cm-mu)}
-/* détruire : le rouge d'Apple des actions destructrices */
-.cm-menu-l button.ko{color:#FF453A}.cm-menu-l button.ko svg{color:#FF453A}
-.cm-texte{margin:0 0 12px}
-.cm-texte p{margin:0;font-size:15px;line-height:1.5;color:rgba(235,235,245,.92);white-space:pre-wrap;overflow-wrap:anywhere}
-.cm-texte.long p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.cm-lire{display:none;margin-top:2px;padding:4px 0;border:0;background:none;font-size:13px;font-weight:600;color:var(--cm-mu)}
-.cm-texte.long .cm-lire{display:inline-flex}
-.cm-lire:hover{color:#fff}
-/* un #tag : blanc et gras, souligné au survol (plus d'azur) */
-.cm-tag{color:#fff;cursor:pointer;text-decoration:none;border-radius:4px;font-weight:600}
-.cm-tag:hover{text-decoration:underline;text-underline-offset:3px}
-.cm-media{position:relative;margin:0 0 10px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-.cm-media-img{border-radius:16px;overflow:hidden;background:#0A0A0B;border:1px solid var(--cm-ln)}
-.cm-media-img img{display:block;width:100%;max-height:560px;object-fit:contain;cursor:zoom-in;min-height:120px}
-.cm-media+.cm-media{margin-top:-2px}
-
-/* ─── La carte de séance (le net publié par le trader) : le remplissage gris d'Apple, la tuile grise ─── */
-.cm-act{position:relative;border-radius:18px;padding:16px 16px 12px;background:rgba(118,118,128,.12);border:0;box-shadow:none}
-.cm-act-h{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px}
-.cm-act-ic{flex:0 0 auto;width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-act-ic svg{width:20px;height:20px}
-.cm-act-h>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cm-act-h b{font-size:16px;font-weight:600;line-height:1.3;color:#fff;letter-spacing:-.01em}
-.cm-act-h span{font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-kpis{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;margin:0 0 6px}
-.cm-kpis>div{display:flex;flex-direction:column;gap:4px;min-width:0;padding:0 12px}
-.cm-kpis>div:first-child{padding-left:0}
-.cm-kpis>div+div{border-left:1px solid var(--cm-ln)}
-.cm-kpis span{font-size:12px;font-weight:550;color:var(--cm-mu)}
-.cm-kpis b{font-size:18px;line-height:1.15;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-kpis .cm-k-net b{font-size:26px;letter-spacing:-.025em}
-.cm-axe{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:11.5px;color:var(--cm-mu)}
-.cm-axe b{font-weight:600}
-.cm-prs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.cm-prs span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;
-  background:var(--cm-piste);border:0}
-.cm-prs svg{width:14px;height:14px;color:var(--cm-mu)}
-.cm-anim .cm-prs span{opacity:0;transform:translateY(6px)}
-.cm-anim.cm-vu .cm-prs span{opacity:1;transform:none;transition:opacity .5s 1.2s,transform .6s 1.2s var(--cm-ressort)}
-.cm-deja .cm-prs span{transition:none!important}
-/* La courbe façon Bourse : un trait plein (vert d'un gain, rouge d'une perte), la ligne de départ en filet plein ;
-   ni aire, ni point au bout. Elle se trace à l'arrivée. */
-.cm-cv{position:relative;color:#30D158}
-.cm-cv.baisse{color:#FF453A}
-.cm-cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:none;clip-path:inset(-20px 100% -20px 0);transition:clip-path 1.4s var(--cm-doux)}
-.cm-vu .cm-cv svg,.cm-deja .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}
-.cm-deja .cm-cv svg{transition:none}
-.cm-cv .l{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.cm-cv .z{fill:none;stroke:#3A3A3C;stroke-width:1;vector-effect:non-scaling-stroke}
-
-/* ─── Les gestes : respect, commenter, partager, enregistrer ─── */
-.cm-actions{display:flex;align-items:center;gap:2px;margin:2px -8px 0}
-.cm-act-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 9px;border-radius:12px;border:0;background:transparent;
-  color:#fff;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s,color .2s}
-.cm-act-b:hover{background:rgba(255,255,255,.06)}
-.cm-act-b svg{width:23px;height:23px;stroke-width:1.7;transition:transform .2s,fill .2s,stroke .2s}
-.cm-act-b:active svg{transform:scale(.86)}
-.cm-act-b span:empty{display:none}
-/* donné, le respect et l'enregistrement se remplissent de blanc (le symbole plein) */
-.cm-respect.on{color:#fff}
-.cm-respect.on svg{fill:currentColor;stroke:currentColor}
-.cm-save.on svg{fill:currentColor}
-.cm-act-b.pop svg{animation:cm-boum .5s var(--cm-ressort)}
-@keyframes cm-boum{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(.92)}100%{transform:scale(1)}}
-.cm-qui-r{display:flex;align-items:center;gap:8px;margin:2px 0 6px;font-size:13px;color:var(--cm-mu)}
-.cm-qui-r:empty{display:none}
-.cm-qui-r b{color:#fff;font-weight:600}
-.cm-qui-r .cm-pile .cm-av{border:1.5px solid #1C1C1E}
-.cm-qui-r .cm-pile .cm-av+.cm-av{margin-left:-7px}
-.cm-voir{display:block;margin:2px 0 4px;padding:4px 0;border:0;background:none;font-size:13px;color:var(--cm-mu);text-align:left}
-.cm-voir:hover{color:#fff}
-.cm-coms{display:none;flex-direction:column;gap:12px;margin:8px 0 4px}
-.cm-coms.on{display:flex}
-.cm-c{position:relative;display:flex;gap:9px;align-items:flex-start}
-.cm-c p{margin:0;flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
-.cm-c p .cm-nom{margin-right:3px}
-.cm-c p>span{display:block;margin-top:2px;font-size:11.5px;color:var(--cm-mu2)}
-.cm-c-x{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--cm-mu);opacity:0;transition:opacity .15s,background .15s}
-.cm-c:hover .cm-c-x,.cm-c-x:focus-visible{opacity:1}
-.cm-c-x:hover{background:rgba(255,69,58,.16);color:#FF453A}
-.cm-c-x svg{width:13px;height:13px;stroke-width:2.2}
-.cm-c-err{font-size:13px;color:#FF453A}
-/* ajouter un commentaire : le champ en capsule d'iMessage, « Publier » en blanc */
-.cm-ajout{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:10px;border-top:1px solid var(--cm-ln)}
-#view-commu .cm-ajout input{flex:1 1 auto;min-width:0;height:36px!important;min-height:0!important;border:0!important;background:var(--cm-remp)!important;box-shadow:none!important;padding:0 14px!important;
-  font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important;border-radius:999px!important}
-#view-commu .cm-ajout input::placeholder{color:rgba(235,235,245,.42)!important}
-.cm-ajout button{height:36px;padding:0 6px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:650;color:#fff;opacity:.4;transition:opacity .15s}
-.cm-ajout.plein button,.cm-ajout:focus-within button{opacity:1}
-/* Le double-tap : un cœur blanc paraît là où l'on tape, puis s'envole (plus d'éclat ni d'étincelles). */
-.cm-eclat{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
-.cm-eclat svg{position:absolute;width:96px;height:96px;left:-48px;top:-48px;fill:#fff;stroke:none;animation:cm-coeur .9s var(--cm-ressort) forwards}
-.cm-eclat i{display:none}
-@keyframes cm-coeur{0%{transform:scale(0);opacity:0}25%{transform:scale(1.1);opacity:.95}45%{transform:scale(.96)}65%{transform:scale(1);opacity:.95}100%{transform:scale(1.02) translateY(-22px);opacity:0}}
-.cm-sq .cm-qui{flex-direction:column;align-items:flex-start;gap:6px}
-.cm-av.sq{background:var(--cm-remp)}
-
-/* ─── Le rail : ta semaine, les payouts du mois, qui suivre, les demandes ─── */
-/* la semaine : des barres pleines (vert un jour vert, rouge un jour rouge), un petit trait gris sans séance */
-.cm-barres{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:92px}
-.cm-barres>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
-.cm-barres i{width:100%;max-width:22px;border-radius:4px 4px 2px 2px;background:var(--cm-tuile);transform-origin:bottom;animation:cm-barre .8s var(--cm-doux) both}
-.cm-barres i.g{background:#30D158}.cm-barres i.r{background:#FF453A}
-.cm-barres>div:nth-child(2) i{animation-delay:.05s}.cm-barres>div:nth-child(3) i{animation-delay:.1s}.cm-barres>div:nth-child(4) i{animation-delay:.15s}
-.cm-barres>div:nth-child(5) i{animation-delay:.2s}.cm-barres>div:nth-child(6) i{animation-delay:.25s}.cm-barres>div:nth-child(7) i{animation-delay:.3s}
-.cm-barres span{font-size:11px;font-weight:550;color:var(--cm-mu2)}
-.cm-barres .auj span{color:#fff;font-weight:700}
-.cm-barres .fut i{background:var(--cm-piste)}
-@keyframes cm-barre{from{transform:scaleY(0)}}
-.cm-trio{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:12px;border-top:1px solid var(--cm-ln)}
-.cm-trio>div{display:flex;flex-direction:column;align-items:center;gap:2px}
-.cm-trio>div+div{border-left:1px solid var(--cm-ln)}
-.cm-trio b{font-size:19px;font-weight:650;color:#fff}
-.cm-trio span{font-size:11.5px;color:var(--cm-mu)}
-/* le rang : un disque gris, le numéro blanc (les médailles restent au Classement) */
-.cm-rang{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff;
-  background:var(--cm-piste);border:0}
 
 /* ═══ LA VISIONNEUSE DE STORIES : une plaque sombre, sans liseré ═══ */
 html.sf-bloque{overflow:hidden}
@@ -21452,6 +21252,392 @@ html.sf-bloque{overflow:hidden}
 .cm-sv-nav svg{width:20px;height:20px;stroke-width:2}
 .cm-sv-nav:hover:not(:disabled){background:rgba(255,255,255,.18);transform:scale(1.05)}
 .cm-sv-nav:disabled{opacity:.3}
+
+/* ═══ LE FIL, REFAIT (19 octobre 2026) ═══
+   Une appli sociale que des traders ont envie d'ouvrir : Instagram et Threads pour le geste, Apple pour la matière.
+   · la colonne du fil (640 px au plus) au centre, le rail (300 px) collé à sa droite, qui reste en vue en défilant ;
+   · au téléphone, les publications bord à bord, sans plaque, séparées par un filet ; leur média touche les bords ;
+   · les stories : la photo dans un anneau gris à 3 px (plein tant qu'elle n'est pas vue), le nom dessous, le rail qui
+     défile et s'efface aux bords (‹ › à la souris) ;
+   · le compositeur au repos sur une ligne (la photo, la capsule « Raconte ta séance… », quatre ronds pour joindre) ;
+   · une publication : l'en-tête (la photo de 40 px, le pseudo, la série, l'heure ; le compte, le logo de sa firme et la
+     catégorie dessous ; « Suivre » en texte, ⋯), le texte (quatre lignes, puis « plus »), le média en grand — la séance
+     au dessin d'une appli de Bourse, le certificat d'un payout et sa bande, l'affiche d'une annonce, les images —, les
+     gestes (symboles de 24 px et leurs nombres, l'enregistrement à droite), la note, « Respecté par », deux commentaires
+     et le champ sans cadre ;
+   · le rail : des listes groupées d'Apple (le titre au-dessus, un seul bloc de verre) ;
+   · le mouvement : une publication paraît une fois (fondu et léger glissé), la liste change de section en fondu, une
+     image paraît une fois chargée ; rien en mouvement réduit.
+   Le vert ne dit qu'un gain, le rouge une perte ; l'or reste à l'action principale (Publier). */
+
+/* ─── La grille : le fil au centre, le rail collé à droite ─── */
+.cm-fil{container-type:inline-size;container-name:cmfil}
+.cm-fil-g{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
+.cm-fil-main{min-width:0;width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.cm-fil-rail{display:none;min-width:0}
+.cm-fil-dem:empty{display:none}
+@container cmfil (min-width:870px){
+  .cm-fil-g{grid-template-columns:minmax(0,640px) 280px;justify-content:center;gap:28px}
+  .cm-fil-main{margin:0;max-width:none}
+  .cm-fil-rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:112px}
+  .cm-fil-dem{display:none}
+}
+@container cmfil (min-width:1040px){.cm-fil-g{grid-template-columns:minmax(0,640px) 300px;gap:44px}}
+.cm-rail-dem:empty{display:none}
+
+/* ─── Les stories ─── */
+.cm-st{position:relative;margin:2px 0 0}
+.cm-stories{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 2px;margin:0 -2px;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.cm-stories::-webkit-scrollbar{display:none}
+.cm-st.a-d .cm-stories{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
+.cm-st.a-g .cm-stories{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px);mask-image:linear-gradient(90deg,transparent,#000 48px)}
+.cm-st.a-g.a-d .cm-stories{-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent)}
+.cm-story{flex:0 0 78px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:2px 0;border:0;border-radius:16px;background:none;color:inherit;scroll-snap-align:start;text-align:center}
+/* l'anneau : 2 px de gris, 3 px de vide, la photo de 64 px */
+.cm-ring{position:relative;display:grid;place-items:center;width:74px;height:74px;border-radius:50%;isolation:isolate;transition:transform .3s var(--cm-ressort)}
+.cm-ring::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:-1;background:var(--cm-gris,#8E8E93)}
+.cm-ring::after{content:'';position:absolute;inset:2px;border-radius:50%;background:#000;z-index:-1}
+.cm-ring.vu::before{background:var(--cm-tuile,#3A3A3C)}
+.cm-ring .cm-av{width:64px;height:64px;font-size:20px}
+.cm-story:hover .cm-ring{transform:scale(1.04)}
+.cm-story:active .cm-ring{transform:scale(.96)}
+.cm-ring-plus{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#48484A;border:3px solid #000}
+.cm-ring-plus svg{width:12px;height:12px;stroke-width:2.6}
+.cm-story b{max-width:78px;font-size:12px;font-weight:500;line-height:1.2;color:rgba(235,235,245,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-story em{margin-top:-4px;font-style:normal;font-size:11.5px;font-weight:600;line-height:1.2}
+.cm-story em.mu{font-weight:500;color:var(--cm-mu2)}
+.cm-story-new em{font-weight:500;color:var(--cm-mu)}
+.cm-stories-vide{align-self:center;margin:0;padding:0 8px;font-size:13px;color:var(--cm-mu)}
+/* les flèches du rail : des boutons ronds de verre, à la souris seulement, quand il reste à voir de ce côté */
+.cm-st-b{position:absolute;top:26px;z-index:2;display:none;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:50%;color:#fff;
+  background:rgba(44,44,46,.82);-webkit-backdrop-filter:blur(12px) saturate(180%);backdrop-filter:blur(12px) saturate(180%);opacity:0;pointer-events:none;
+  transition:opacity .2s,background .2s,transform .25s var(--cm-ressort)}
+.cm-st-b svg{width:14px;height:14px;stroke-width:2.4}
+.cm-st-b.g{left:-4px}.cm-st-b.d{right:-4px}
+.cm-st-b:hover{background:rgba(58,58,60,.9)}
+.cm-st-b:active{transform:scale(.92)}
+@media (hover:hover) and (pointer:fine){
+  .cm-st-b{display:grid}
+  .cm-st.a-g .cm-st-b.g,.cm-st.a-d .cm-st-b.d{opacity:1;pointer-events:auto}
+}
+
+/* ─── Le compositeur ─── */
+/* La carte de verre est le champ (la barre de saisie d'iMessage) ; au repos, une seule ligne. */
+.cm-compo{position:relative;padding:12px 14px;border-radius:24px;background-color:var(--cm-teinte);background-image:var(--cm-voile);
+  border:1px solid var(--cm-filet);box-shadow:none;transition:border-color .25s,background-color .25s,padding .25s var(--cm-doux)}
+.cm-compo.deplie{padding:14px 16px 12px}
+.cm-compo.deplie:focus-within{border-color:rgba(235,235,245,.24)}
+.cm-compo-l{display:flex;gap:12px;align-items:center}
+.cm-compo.deplie .cm-compo-l{align-items:flex-start}
+.cm-compo-l>.cm-av.m{width:38px;height:38px;font-size:13.5px}
+.cm-compo-cap{flex:1 1 auto;min-width:0;display:flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--cm-seg);transition:background .2s,padding .25s var(--cm-doux)}
+.cm-compo:not(.deplie) .cm-compo-cap{cursor:text}
+.cm-compo:not(.deplie) .cm-compo-cap:hover{background:rgba(118,118,128,.3)}
+.cm-compo.deplie .cm-compo-cap{padding:0;border-radius:0;background:none}
+/* le champ : transparent dans la capsule ou la carte (cinq identifiants : la règle des champs d'apple.css en a quatre) */
+html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta{flex:1 1 auto;width:100%;min-width:0;min-height:40px!important;max-height:240px;resize:none!important;border:0!important;background:transparent!important;box-shadow:none!important;
+  padding:9px 0!important;font:400 15.5px/1.45 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important;border-radius:0!important}
+html.v2 #view-commu #cm .cm-compo:not(.deplie) #sf-ta#sf-ta#sf-ta.cm-ta{height:40px!important;min-height:40px!important;padding:10px 0!important;overflow:hidden!important;white-space:nowrap;cursor:text}
+html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235,245,.5)!important}
+.cm-ta.cm-secoue{animation:cm-secoue .4s}
+@keyframes cm-secoue{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* les quatre ronds du repos : ta séance, des photos, un payout, une actu */
+.cm-compo-r{flex:0 0 auto;display:flex;align-items:center;gap:2px}
+.cm-cr{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:50%;color:rgba(235,235,245,.86);background:transparent;transition:background .2s,color .2s,transform .25s var(--cm-ressort)}
+.cm-cr svg{width:21px;height:21px}
+.cm-cr:hover{background:rgba(255,255,255,.08);color:#fff}
+.cm-cr:active{transform:scale(.92)}
+.cm-compo.deplie .cm-compo-r{display:none}
+.cm-compo:not(.deplie) :is(.cm-chips,.cm-compo-pied,.cm-compo-prive){display:none}
+.cm-compo.deplie>:not(.cm-compo-l){animation:cm-deplie .32s var(--cm-doux) both}
+@keyframes cm-deplie{from{opacity:0;transform:translateY(-4px)}}
+.cm-compo-j{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:10px 0 0 50px}
+.cm-compo-jt{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:550;color:var(--cm-mu)}
+.cm-compo-jt svg{width:14px;height:14px;color:var(--cm-mu)}
+.cm-jours{display:flex;gap:6px;flex-wrap:wrap}
+.cm-jours button{height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.85);border:0;background:rgba(118,118,128,.18);transition:background .2s,color .2s}
+.cm-jours button:hover{color:#fff}
+.cm-jours button.on{color:#fff;font-weight:600;background:var(--cm-pouce)}
+.cm-compo-apercu{margin:12px 0 0 50px}
+.cm-compo-img{position:relative;display:inline-block;margin:12px 0 0 50px;max-width:calc(100% - 50px)}
+.cm-compo-img img{display:block;max-height:220px;max-width:100%;border-radius:14px;border:1px solid var(--cm-ln)}
+.cm-compo-img .cm-rond{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6)}
+.cm-compo-pied{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 0 50px}
+/* « Séance », « Photos »… : des capsules de verre, symbole blanc ; jointes, le pouce gris */
+.cm-chip{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;color:#fff;
+  border:0;background:var(--cm-verre);transition:color .2s,background .2s,transform .25s var(--cm-ressort)}
+.cm-chip svg{width:16px;height:16px;color:currentColor}
+.cm-chip:hover{background:var(--cm-verre-h)}
+.cm-chip:active{transform:scale(.96)}
+.cm-chip.on{color:#fff;background:var(--cm-pouce)}
+.cm-compteur{font-size:12px;color:var(--cm-mu2)}
+.cm-compteur.bas{color:var(--cm-o,#FF9F43)}
+.cm-publier{min-width:96px;margin-left:auto}
+.cm-compo-prive{display:flex;align-items:center;gap:8px;margin:12px 0 0 50px;padding:9px 12px;border-radius:12px;font-size:12.5px;color:var(--cm-mu);background:var(--cm-remp);border:0}
+.cm-compo-prive svg{width:15px;height:15px;color:var(--cm-mu)}
+.cm-compo-vide{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 16px}
+.cm-compo-vide>div{flex:1 1 220px;display:flex;flex-direction:column;gap:3px}
+.cm-compo-vide b{font-size:15px;font-weight:600;color:#fff}
+.cm-compo-vide span{font-size:13px;color:var(--cm-mu)}
+
+/* ─── Les sections, les nouveaux posts ─── */
+.cm-filtres{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cm-tagon{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 14px;border-radius:999px;font-size:13px;font-weight:600;
+  color:#fff;border:0;background:var(--cm-piste)}
+.cm-tagon svg{width:13px;height:13px;stroke-width:2.4;color:var(--cm-mu)}
+/* « Nouvelles publications » : la pastille de verre d'Apple, qui descend */
+.cm-neuf{position:sticky;top:112px;z-index:7;display:none;align-self:center;align-items:center;gap:7px;height:38px;padding:0 16px;border-radius:999px;
+  font-size:13px;font-weight:600;color:#fff;border:0;background:rgba(40,40,44,.86);box-shadow:none;
+  -webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+.cm-neuf svg{width:15px;height:15px;stroke-width:2.2}
+.cm-neuf.on{display:inline-flex;animation:cm-tombe .45s var(--cm-ressort)}
+@keyframes cm-tombe{from{transform:translateY(-14px);opacity:0}}
+
+/* ─── Une publication ─── */
+.cm-liste{display:flex;flex-direction:column;gap:20px}
+.cm-liste.cm-change{animation:cm-liste-in .32s var(--cm-doux)}
+@keyframes cm-liste-in{from{opacity:0}}
+.cm-post{position:relative;padding:14px 16px 10px;border-radius:24px;background-color:var(--cm-teinte);background-image:var(--cm-voile);
+  border:1px solid var(--cm-filet);box-shadow:none}
+.cm-post:not(.cm-in){opacity:0;transform:translateY(10px)}
+.cm-post.cm-in{opacity:1;transform:none;transition:opacity .36s var(--cm-doux),transform .36s var(--cm-doux)}
+.cm-post.cm-deja{transition:none}
+/* la publication qu'on vient d'ouvrir : un éclat gris qui s'efface */
+.cm-post.cm-eclaire{animation:cm-eclaire 2s var(--cm-doux)}
+@keyframes cm-eclaire{0%,30%{background-color:rgba(255,255,255,.1)}100%{background-color:var(--cm-teinte)}}
+.cm-post.ntf-vise{outline:2px solid rgba(235,235,245,.5)!important;outline-offset:2px}
+/* l'en-tête : la photo, le pseudo, la série, l'heure ; le compte et la catégorie dessous ; « Suivre », ⋯ */
+.cm-post-h{display:flex;align-items:center;gap:10px;min-height:40px;margin:0 0 10px}
+.cm-post-h>.cm-av.m{width:40px;height:40px;font-size:14px}
+.cm-qui{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.cm-qui-1{display:flex;align-items:center;gap:6px;min-width:0;line-height:1.25}
+.cm-qui-1 .cm-nom{flex:0 1 auto;min-width:0;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-quand{flex:0 0 auto;font-size:13px;color:var(--cm-mu2);white-space:nowrap}
+.cm-quand::before{content:'·';margin-right:6px}
+.cm-qui-2{display:flex;align-items:center;gap:6px;min-width:0;font-size:12.5px;line-height:1.3;color:var(--cm-mu);overflow:hidden;white-space:nowrap}
+.cm-cpt{display:inline-flex;align-items:center;gap:5px;min-width:0;color:rgba(235,235,245,.78)}
+.cm-cpt>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-cpt .jd-flogo.sm{width:15px;height:15px;border-radius:4px;vertical-align:0}
+/* la catégorie : le symbole gris et son nom (plus de pastille) */
+.cm-qui-2 .cm-cat{display:inline-flex;align-items:center;gap:4px;height:auto;margin:0;padding:0;border-radius:0;background:none;font-size:12.5px;font-weight:500;color:var(--cm-mu);flex:0 0 auto}
+.cm-qui-2 .cm-cat svg{width:13px;height:13px;color:var(--cm-mu);stroke-width:2}
+.cm-qui-2 .cm-cpt+.cm-cat::before{content:'·';margin:0 2px 0 0;color:var(--cm-mu2)}
+/* la série de séances vertes : la pastille grise d'Apple, la flamme grise, le nombre blanc */
+.cm-serie{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 7px 0 5px;border-radius:999px;font-size:11.5px;font-weight:650;color:#fff;
+  background:var(--cm-piste);border:0;vertical-align:middle}
+.cm-serie svg{width:12px;height:12px;color:var(--cm-mu)}
+/* « Suivre » : du texte en gras, comme sur Instagram ; suivi, il s'éteint */
+.cm-suivre-t{flex:0 0 auto;display:inline-flex;align-items:center;height:32px;padding:0 6px;border:0;border-radius:10px;background:none;font-size:14px;font-weight:650;color:#fff;white-space:nowrap;
+  transition:color .2s,background .2s}
+.cm-suivre-t:hover{background:rgba(255,255,255,.06)}
+.cm-suivre-t.on{font-weight:550;color:var(--cm-mu)}
+.cm-menu{position:relative;flex:0 0 auto}
+.cm-menu-b{width:36px;height:36px;border:0;background:transparent;box-shadow:none}
+.cm-menu-b svg{width:20px;height:20px}
+.cm-post-h .cm-menu{margin-right:-8px}
+/* le menu : le verre épais d'Apple (socle.css) */
+.cm-menu-l{position:absolute;right:0;top:calc(100% + 6px);z-index:20;min-width:220px;padding:6px;border-radius:16px;display:none;flex-direction:column;border:0;box-shadow:none}
+.cm-menu.on .cm-menu-l{display:flex;animation:cm-pop .2s var(--cm-doux);transform-origin:top right}
+.cm-menu-l button{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;border:0;background:none;font-size:14px;color:#fff;text-align:left}
+.cm-menu-l button:hover,.cm-menu-l button:focus-visible{background:rgba(255,255,255,.1)}
+/* la ligne qui a le focus se surligne en gris, comme dans les menus d'Apple (pas d'anneau) */
+#view-commu .cm-menu-l button:focus-visible{outline:none!important}
+.cm-menu-l button svg{width:16px;height:16px;color:var(--cm-mu)}
+/* détruire : le rouge d'Apple des actions destructrices */
+.cm-menu-l button.ko{color:#FF453A}.cm-menu-l button.ko svg{color:#FF453A}
+/* le texte : quatre lignes, puis « plus » */
+.cm-texte{margin:0 0 12px}
+.cm-texte p{margin:0;font-size:15px;line-height:1.47;color:rgba(235,235,245,.92);white-space:pre-wrap;overflow-wrap:anywhere}
+.cm-texte.long p{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cm-lire{display:none;margin-top:2px;padding:2px 0;border:0;background:none;font-size:15px;font-weight:500;color:var(--cm-mu)}
+.cm-texte.long .cm-lire{display:inline-flex}
+.cm-lire:hover{color:#fff}
+/* un #tag : blanc et gras, souligné au survol */
+.cm-tag{color:#fff;cursor:pointer;text-decoration:none;border-radius:4px;font-weight:600}
+.cm-tag:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* ─── Le média, en grand : il touche les bords de la publication ─── */
+.cm-media{position:relative;margin:0 -16px 4px;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cm-media+.cm-media{margin-top:0}
+.cm-post>.cm-media-rp{margin:0 0 6px}
+.cm-media-img{background:#0A0A0B;border:0;border-radius:0;overflow:hidden}
+.cm-media-img img{display:block;width:100%;max-height:620px;object-fit:contain;cursor:zoom-in;min-height:120px}
+/* une image paraît en fondu, une fois chargée */
+.cm-post .cm-media img[data-pid]{opacity:0;transition:opacity .36s var(--cm-doux)}
+.cm-post .cm-media img[data-pid]:is(.cm-ok,.ko){opacity:1}
+
+/* La séance, au dessin d'une appli de Bourse : le titre et sa ligne, le net en grand, la courbe sur toute la largeur. */
+.cm-act{position:relative;padding:6px 16px 4px;border-radius:0;background:none;border:0;box-shadow:none}
+.cm-act-h{display:flex;align-items:flex-start;gap:12px;margin:0}
+.cm-act-h>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-act-h b{font-size:15px;font-weight:600;line-height:1.3;color:#fff}
+.cm-act-h span{font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-act-net{display:block;margin:8px 0 10px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:34px;line-height:1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cm-act>.cm-cv{margin:0 -16px}
+.cm-axe{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:11.5px;color:var(--cm-mu)}
+.cm-axe b{font-weight:600}
+/* trois chiffres sous la courbe : le nombre en grand, ce qu'il compte dessous */
+:is(.cm-kpis,.cm-g-k){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px;margin:12px 0 2px;padding:12px 0 0;border-top:1px solid var(--cm-ln)}
+.cm-g-f{min-width:0;font-size:12.5px;line-height:1.35;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis}
+.cm-g-f>b{display:inline-block;min-width:100%;margin:0 0 1px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:19px;line-height:1.15;font-weight:650;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cm-prs{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.cm-prs span{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;
+  background:var(--cm-piste);border:0}
+.cm-prs svg{width:14px;height:14px;color:var(--cm-mu)}
+.cm-anim .cm-prs span{opacity:0;transform:translateY(6px)}
+.cm-anim.cm-vu .cm-prs span{opacity:1;transform:none;transition:opacity .4s 1s,transform .5s 1s var(--cm-ressort)}
+.cm-deja .cm-prs span{transition:none!important}
+/* La courbe façon Bourse : un trait plein et épais (vert d'un gain, rouge d'une perte), la ligne de départ en filet ;
+   ni aire, ni point au bout. Elle se trace à l'arrivée. */
+.cm-cv{position:relative;color:#30D158}
+.cm-cv.baisse{color:#FF453A}
+.cm-cv svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;stroke:none;clip-path:inset(-20px 100% -20px 0);transition:clip-path 1.2s var(--cm-doux)}
+.cm-vu .cm-cv svg,.cm-deja .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}
+.cm-deja .cm-cv svg{transition:none}
+.cm-cv .l{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.cm-cv .z{fill:none;stroke:#3A3A3C;stroke-width:1;vector-effect:non-scaling-stroke}
+
+/* ─── Les gestes : respect, commenter, repartager, partager ; enregistrer à droite ─── */
+.cm-actions{display:flex;align-items:center;gap:2px;margin:6px -8px 0}
+.cm-act-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 8px;border-radius:12px;border:0;background:transparent;
+  color:#fff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s,color .2s}
+.cm-act-b:hover{background:rgba(255,255,255,.06)}
+.cm-act-b svg{width:24px;height:24px;stroke-width:1.6;transition:transform .2s,fill .2s,stroke .2s}
+.cm-act-b:active svg{transform:scale(.86)}
+.cm-act-b span:empty{display:none}
+/* donné, le respect et l'enregistrement se remplissent de blanc (le symbole plein) */
+.cm-respect.on{color:#fff}
+.cm-respect.on svg{fill:currentColor;stroke:currentColor}
+.cm-save.on svg{fill:currentColor}
+.cm-act-b.pop svg{animation:cm-boum .5s var(--cm-ressort)}
+@keyframes cm-boum{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(.92)}100%{transform:scale(1)}}
+/* « Respecté par » : la pile de photos, le nom en gras */
+.cm-qui-r{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13.5px;line-height:1.35;color:var(--cm-mu)}
+.cm-qui-r:empty{display:none}
+.cm-qui-r b{color:#fff;font-weight:600}
+.cm-qui-r .cm-pile{margin:0}
+.cm-qui-r .cm-pile .cm-av.xs{width:20px;height:20px;font-size:7.5px}
+.cm-qui-r .cm-pile-a+.cm-pile-a{margin-left:-6px}
+/* les commentaires : « Voir les N commentaires », les deux derniers, puis tous à la demande */
+.cm-voir{display:block;margin:2px 0 2px;padding:3px 0;border:0;background:none;font-size:14px;color:var(--cm-mu);text-align:left}
+.cm-voir:hover{color:#fff}
+.cm-coms-ap{display:flex;flex-direction:column;gap:2px;margin:2px 0 4px}
+/* vide, il reste dans la page (0 px) : l'observateur doit le voir paraître pour lire ses deux commentaires */
+.cm-coms-ap:empty{margin:0}
+.cm-post:has(.cm-coms.on) .cm-coms-ap{display:none}
+.cm-c.cm-c-ap p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.42}
+.cm-coms{display:none;flex-direction:column;gap:12px;margin:8px 0 4px}
+.cm-coms.on{display:flex}
+.cm-c{position:relative;display:flex;gap:9px;align-items:flex-start}
+.cm-c p{margin:0;flex:1 1 auto;min-width:0;font-size:14px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
+.cm-c p .cm-nom{margin-right:3px}
+.cm-c p>span{display:block;margin-top:2px;font-size:11.5px;color:var(--cm-mu2)}
+.cm-c-x{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--cm-mu);opacity:0;transition:opacity .15s,background .15s}
+.cm-c:hover .cm-c-x,.cm-c-x:focus-visible{opacity:1}
+.cm-c-x:hover{background:rgba(255,69,58,.16);color:#FF453A}
+.cm-c-x svg{width:13px;height:13px;stroke-width:2.2}
+.cm-c-err{font-size:13px;color:#FF453A}
+/* ajouter un commentaire : un champ sans cadre ; « Publier » paraît quand on écrit */
+.cm-ajout{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--cm-ln)}
+html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf){flex:1 1 auto;min-width:0;height:38px!important;min-height:0!important;border:0!important;
+  background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;
+  font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important}
+html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf):focus{background:transparent!important;box-shadow:none!important;border:0!important}
+html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf)::placeholder{color:rgba(235,235,245,.42)!important}
+.cm-ajout button{display:none;height:36px;padding:0 4px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:650;color:#fff}
+.cm-ajout.plein button{display:inline-flex;align-items:center;animation:cm-liste-in .2s}
+/* Le double-tap : un cœur blanc paraît là où l'on tape, puis s'envole. */
+.cm-eclat{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
+.cm-eclat svg{position:absolute;width:96px;height:96px;left:-48px;top:-48px;fill:#fff;stroke:none;animation:cm-coeur .9s var(--cm-ressort) forwards}
+.cm-eclat i{display:none}
+@keyframes cm-coeur{0%{transform:scale(0);opacity:0}25%{transform:scale(1.1);opacity:.95}45%{transform:scale(.96)}65%{transform:scale(1);opacity:.95}100%{transform:scale(1.02) translateY(-22px);opacity:0}}
+/* le chargement : des publications grises, immobiles */
+.cm-sq .cm-qui{flex-direction:column;align-items:flex-start;gap:6px}
+.cm-av.sq{background:var(--cm-remp)}
+.cm .sq.cm-sq-m{height:280px;margin:0 -16px;border-radius:0}
+
+/* ─── Le rail : des listes groupées d'Apple (le titre au-dessus, un seul bloc de verre) ─── */
+.cm-rs{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cm-rs>.cm-pl-h{margin:0;padding:0 4px}
+.cm-rs>.cm-pl-h>b{font-size:15px;font-weight:650;color:#fff}
+.cm-rs>.cm-pl-h>span{font-size:12.5px;color:var(--cm-mu)}
+.cm-rs>.cm-pl-h>.cm-lien{height:24px;padding:0 2px}
+.cm-rs-b{padding:14px 16px;border-radius:20px;background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet);box-shadow:none}
+.cm-rs-b>.cm-ligne{padding:2px 0}
+.cm-rs-b>.cm-btn.plein{margin-top:14px}
+/* la semaine : des barres pleines (vert un jour vert, rouge un jour rouge), un petit trait gris sans séance */
+.cm-barres{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;height:92px}
+.cm-barres>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%}
+.cm-barres i{width:100%;max-width:22px;border-radius:4px 4px 2px 2px;background:var(--cm-tuile);transform-origin:bottom;animation:cm-barre .8s var(--cm-doux) both}
+.cm-barres i.g{background:#30D158}.cm-barres i.r{background:#FF453A}
+.cm-barres>div:nth-child(2) i{animation-delay:.04s}.cm-barres>div:nth-child(3) i{animation-delay:.08s}.cm-barres>div:nth-child(4) i{animation-delay:.12s}
+.cm-barres>div:nth-child(5) i{animation-delay:.16s}.cm-barres>div:nth-child(6) i{animation-delay:.2s}.cm-barres>div:nth-child(7) i{animation-delay:.24s}
+.cm-barres span{font-size:11px;font-weight:550;color:var(--cm-mu2)}
+.cm-barres .auj span{color:#fff;font-weight:700}
+.cm-barres .fut i{background:var(--cm-piste)}
+@keyframes cm-barre{from{transform:scaleY(0)}}
+/* trois chiffres sous les barres, sans cadre */
+.cm-trio{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;padding-top:12px;border-top:1px solid var(--cm-ln)}
+.cm-trio>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
+.cm-trio b{font-size:19px;font-weight:650;color:#fff}
+.cm-trio span{font-size:11.5px;color:var(--cm-mu)}
+/* le rang : un disque gris, le numéro blanc (les médailles restent au Classement) */
+.cm-rang{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;color:#fff;
+  background:var(--cm-piste);border:0}
+
+/* ─── Au téléphone : bord à bord ─── */
+@container cmfil (max-width:560px){
+  .cm-compo-j,.cm-compo-apercu,.cm-compo-img,.cm-compo-pied,.cm-compo-prive{margin-left:0}
+  .cm-compo-img{max-width:100%}
+  .cm-publier{margin-left:auto}
+  .cm-filtres .cm-rail{display:grid;grid-template-columns:repeat(4,auto);width:100%}
+  .cm-filtres .cm-rail>button{padding:0 4px;font-size:12.5px}
+  .cm-story{flex-basis:74px}
+  .cm-ring{width:68px;height:68px}
+  .cm-ring .cm-av{width:58px;height:58px;font-size:18px}
+  .cm-act-net{font-size:30px}
+  .cm-g-f>b{font-size:17px}
+  /* le compositeur au repos : la capsule et les ronds (la photo laisse sa place) ; ouvert, deux lignes pour écrire */
+  .cm-compo:not(.deplie) .cm-compo-l{gap:8px}
+  .cm-compo:not(.deplie) .cm-compo-l>.cm-av{display:none}
+  .cm-compo:not(.deplie) .cm-compo-cap{padding:0 12px}
+  .cm-compo-r{gap:0}
+  html.v2 #view-commu #cm .cm-compo.deplie #sf-ta#sf-ta#sf-ta.cm-ta{min-height:66px!important}
+  /* la note : la moyenne passe sous les étoiles */
+  .cm-note>.cm-note-t{flex-basis:100%;margin-left:0}
+}
+@media (max-width:640px){
+  /* les stories et la liste prennent toute la largeur ; une publication n'a plus de plaque, un filet la sépare de la suivante */
+  #soc-host .cm-st{margin:0 -16px}
+  #soc-host .cm-stories{margin:0;padding:2px 16px;scroll-padding:0 16px;gap:12px}
+  #soc-host .cm-liste{gap:0;margin:0 -16px;border-top:1px solid var(--cm-ln)}
+  #soc-host .cm-liste>.cm-post{border-radius:0;border:0;border-bottom:1px solid var(--cm-ln);background:none;padding:12px 16px 8px}
+  #soc-host .cm-liste>.cm-post.cm-eclaire{animation:cm-eclaire-t 2s var(--cm-doux)}
+  #soc-host .cm-liste>.cm-vide{margin:16px}
+  .cm-compo{border-radius:22px}
+}
+@keyframes cm-eclaire-t{0%,30%{background-color:rgba(255,255,255,.08)}100%{background-color:transparent}}
+@media (max-width:380px){
+  /* très étroit : au repos, trois ronds (l'actu reste dans le compositeur ouvert) ; dans l'en-tête d'une publication, le
+     pseudo passe avant la série (elle reste sur son profil) */
+  .cm-compo:not(.deplie) .cm-cr[data-cr=macro]{display:none}
+  .cm-post-h .cm-serie{display:none}
+}
+@media (max-width:760px),(pointer:coarse){
+  .cm-cr{width:40px;height:40px}
+  .cm-suivre-t{min-height:40px;min-width:40px;justify-content:center}
+  .cm-menu-b{width:40px;height:40px}
+  .cm-texte.long .cm-lire{min-height:40px;min-width:40px;align-items:center}
+  html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf){height:40px!important}
+  /* au doigt, le rail des stories défile sous le pouce : pas de flèches */
+  .cm-st-b{display:none!important}
+}
+html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in){opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .cm-post .cm-media img[data-pid],.cm-post:not(.cm-in){opacity:1;transform:none}
+}
 
 /* ═══ LES PROFILS ═══════════════════════════════════════════════════ */
 .cm-pf{container-type:inline-size;container-name:cmpf;display:flex;flex-direction:column;gap:16px}
@@ -21500,21 +21686,6 @@ html.sf-bloque{overflow:hidden}
 .cm-e-note a{color:#fff;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.35)}
 
 /* ═══ PLUS ÉTROIT ═══ */
-@container cmfil (max-width:560px){
-  .cm-post{padding:14px 14px 10px;border-radius:20px}
-  .cm-compo{padding:12px 12px 10px}
-  .cm-compo-j,.cm-compo-apercu,.cm-compo-img,.cm-compo-pied,.cm-compo-prive{margin-left:0}
-  .cm-compo-img{max-width:100%}
-  .cm-publier{margin-left:auto}
-  .cm-filtres .cm-rail{display:grid;grid-template-columns:repeat(4,auto);width:100%}
-  .cm-filtres .cm-rail>button{padding:0 4px;font-size:12.5px}
-  .cm-kpis{grid-template-columns:1fr 1fr;row-gap:12px}
-  .cm-kpis>div:nth-child(3){padding-left:0;border-left:0}
-  .cm-kpis .cm-k-net b{font-size:23px}
-  .cm-act{padding:14px 12px 10px}
-  .cm-actions{margin:2px -6px 0}
-  .cm-story{flex-basis:74px}
-}
 @container cmpf (max-width:760px){
   .cm-ig-h{padding:16px 16px 14px}
 }
@@ -22753,18 +22924,17 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
 .cm-aud .cm-menu-l{min-width:190px}
 .cm-menu-l .cm-menu-v{display:inline-block;width:16px;height:16px;flex:0 0 16px}
 
-/* La catégorie d'une publication, à côté de son heure : la pastille grise d'Apple, le symbole gris. */
-.cm-cat{display:inline-flex;align-items:center;gap:4px;height:20px;margin-left:8px;padding:0 8px 0 6px;border-radius:999px;vertical-align:1px;
-  font-size:11.5px;font-weight:600;color:rgba(235,235,245,.82);background:var(--cm-piste)}
-.cm-cat svg{width:12px;height:12px;color:var(--cm-mu);stroke-width:2}
+/* La catégorie d'une publication, sous son auteur (fil.css, .cm-qui-2) : le symbole gris et son nom. */
+.cm-cat{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;color:var(--cm-mu)}
+.cm-cat svg{width:13px;height:13px;color:var(--cm-mu);stroke-width:2}
 
 /* ═══ LE REPARTAGE ═══ */
 .cm-rp-h{display:flex;align-items:center;gap:7px;margin:-2px 0 10px;font-size:12.5px;color:var(--cm-mu);min-width:0}
 .cm-rp-h svg{width:15px;height:15px;stroke-width:2;color:var(--cm-mu)}
 .cm-rp-h>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-rp-h .cm-nom{font-size:12.5px}
-/* l'original, dans la publication : le remplissage gris d'Apple ; un clic l'ouvre en grand */
-.cm-emb{display:flex;flex-direction:column;gap:8px;padding:12px 14px 12px;border-radius:18px;background:rgba(118,118,128,.12);border:0;transition:background .2s}
+/* l'original, dans la publication : une carte compacte au remplissage gris d'Apple ; un clic l'ouvre en grand */
+.cm-emb{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-radius:18px;background:rgba(118,118,128,.12);border:0;transition:background .2s}
 .cm-emb[role=link]{cursor:pointer}
 .cm-emb[role=link]:hover{background:rgba(118,118,128,.18)}
 .cm-emb-h{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
@@ -22772,9 +22942,15 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
 .cm-emb-h span{min-width:0;font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cm-emb-t{margin:0;font-size:14px;line-height:1.45;color:rgba(235,235,245,.88);white-space:pre-wrap;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .cm-emb .cm-media{margin:0}
-.cm-emb .cm-act,.cm-emb .cm-g,.cm-emb .cm-ev{background:rgba(0,0,0,.22)}
+.cm-emb :is(.cm-act,.cm-g,.cm-ev){padding:10px 12px 8px;border-radius:14px;background:rgba(0,0,0,.22)}
+.cm-emb .cm-act>.cm-cv{margin:0}
+.cm-emb .cm-act-net{font-size:22px;margin:6px 0}
+.cm-emb .cm-g-h{padding:0}
+.cm-emb :is(.cm-kpis,.cm-g-k){margin-top:8px;padding-top:8px}
+.cm-emb .cm-pb{margin:0;border-radius:12px}
 .cm-emb.vide{flex-direction:row;align-items:center;gap:10px;min-height:52px;font-size:13px;color:var(--cm-mu)}
 .cm-emb.vide svg{width:17px;height:17px;color:var(--cm-mu)}
+.cm-emb .cm-media-img{border-radius:12px}
 .cm-emb .cm-media-img img{max-height:300px}
 /* le geste « repartager » : la capsule du symbole, plus claire une fois repartagée (le vert dit un gain, pas un état) */
 .cm-rep.on{background:rgba(255,255,255,.09)}
@@ -22785,28 +22961,29 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
 .cm-rp-deja{display:flex;align-items:center;gap:9px;margin:0;padding:11px 13px;border-radius:14px;font-size:13px;color:var(--cm-mu);background:rgba(118,118,128,.12)}
 .cm-rp-deja svg{width:16px;height:16px;color:var(--cm-mu)}
 
-/* ═══ LA NOTE D'UNE SÉANCE : cinq étoiles ═══
-   Pleines en blanc, vides en gris (l'or reste à l'action principale) ; au survol, la note qu'on donnerait. */
-.cm-note{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin:0 0 6px;padding:6px 8px 6px 14px;border-radius:14px;background:rgba(118,118,128,.1)}
-.cm-note-l{font-size:13px;font-weight:600;color:#fff}
+/* ═══ LA NOTE D'UNE SÉANCE : cinq étoiles, discrètes ═══
+   Une ligne sans cadre ; pleines en blanc, vides en gris (l'or reste à l'action principale) ; au survol, la note qu'on
+   donnerait ; la moyenne de la communauté à droite. */
+.cm-note{display:flex;align-items:center;flex-wrap:wrap;gap:2px 10px;margin:0 0 2px;padding:0;border-radius:0;background:none}
+.cm-note-l{font-size:13px;font-weight:500;color:var(--cm-mu)}
 .cm-note-r{display:inline-flex;align-items:center}
-.cm-note-r button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(235,235,245,.45);
+.cm-note-r button{display:grid;place-items:center;width:30px;height:32px;padding:0;border:0;border-radius:10px;background:transparent;color:rgba(235,235,245,.42);
   transition:color .15s,transform .2s var(--cm-ressort)}
-.cm-note-r button svg{width:22px;height:22px;stroke-width:1.7}
+.cm-note-r button svg{width:19px;height:19px;stroke-width:1.7}
 .cm-note-r button.on{color:#fff}
 .cm-note-r button:active{transform:scale(.88)}
 @media (hover:hover){
-  .cm-note-r:hover button{color:rgba(235,235,245,.45)}
+  .cm-note-r:hover button{color:rgba(235,235,245,.42)}
   .cm-note-r button:hover,.cm-note-r button:has(~button:hover){color:#fff}
   .cm-note-r button:hover svg,.cm-note-r button:has(~button:hover) svg{fill:currentColor}
   .cm-note-r button:hover~button svg .p{fill:transparent;stroke:currentColor;stroke-width:1.7}
 }
-.cm-note-t{margin-left:auto;font-size:12.5px;color:var(--cm-mu);white-space:nowrap}
+.cm-note-t{margin-left:auto;font-size:12.5px;color:var(--cm-mu2);white-space:nowrap}
 .cm-note-t b{color:#fff;font-weight:650}
-.cm-note.mien{gap:10px;padding:9px 14px}
+.cm-note.mien{gap:8px;padding:2px 0}
 .cm-note.mien .cm-note-t{margin-left:0}
 .cm-etoiles{display:inline-flex;gap:2px}
-.cm-etoiles svg{width:16px;height:16px;color:rgba(235,235,245,.32);stroke-width:1.8}
+.cm-etoiles svg{width:15px;height:15px;color:rgba(235,235,245,.32);stroke-width:1.8}
 .cm-etoiles svg.on{color:#fff}
 
 /* ═══ PLUSIEURS IMAGES : LE CARROUSEL ═══
@@ -22814,10 +22991,10 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
    (le gris d'Apple, le point du moment en gris clair : le blanc n'est pas un accent). */
 .cm-car{position:relative}
 .cm-car-r{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
-  border-radius:16px;background:#0A0A0B;border:1px solid var(--cm-ln)}
+  border-radius:0;background:#0A0A0B;border:0}
 .cm-car-r::-webkit-scrollbar{display:none}
 .cm-car-r:focus-visible{outline-offset:-2px!important}
-.cm-car-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;aspect-ratio:1;max-height:560px;overflow:hidden}
+.cm-car-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;aspect-ratio:1;max-height:620px;overflow:hidden}
 .cm-car-s img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
 .cm-car-s img.ko,.cm-media-img img.ko{min-height:120px;cursor:default}
 .cm-car-n{position:absolute;top:10px;right:10px;z-index:2;height:24px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;
@@ -22849,27 +23026,29 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
 #soc-lb .cm-lb-n:empty{display:none}
 
 /* ═══ LE GRAPHIQUE RELIÉ AU COMPTE ═══
-   Petit et immobile dans le fil (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand. */
-.cm-g{position:relative;border-radius:18px;padding:14px 14px 10px;background:rgba(118,118,128,.12);border:0}
-.cm-g-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-width:0}
+   Au dessin d'une appli de Bourse, sur toute la largeur de la publication : le titre et sa ligne, le net publié en grand
+   (SF Pro Display, le vert d'un gain, le rouge d'une perte, pleins), les vraies bougies sans cadre, trois chiffres, les
+   records. Petit et immobile dans le fil (la molette fait défiler la page) ; « Agrandir » l'ouvre en grand. */
+.cm-g{position:relative;padding:6px 0 2px;border-radius:0;background:none;border:0}
+.cm-g-h{display:flex;align-items:flex-start;gap:12px;margin:0;padding:0 16px;min-width:0}
 .cm-g-h>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
-.cm-g-h>div>b{font-size:15.5px;font-weight:600;line-height:1.3;color:#fff;letter-spacing:-.01em}
+.cm-g-h>div>b{font-size:15px;font-weight:600;line-height:1.3;color:#fff}
 .cm-g-h>div>span{font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-g-h .cm-net{flex:0 0 auto;font-size:22px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
-.cm-g-ag{flex:0 0 auto}
-html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg{margin:0!important;border-radius:14px!important;border:0!important;background:#0E0E10!important;background-image:none!important}
+.cm-g-h .cm-net{flex:0 0 auto;font-size:17px;font-weight:650;white-space:nowrap}
+.cm-g-ag{flex:0 0 auto;margin:-4px -6px 0 0;background:transparent}
+.cm-g-ag:hover{background:rgba(255,255,255,.08)}
+.cm-g-net{display:block;margin:8px 16px 10px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:34px;line-height:1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg{margin:0!important;border-radius:0!important;border:0!important;background:transparent!important;background-image:none!important}
 html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:260px;background:none}
-.cm-g-sg .sg-etat{display:block;margin:0;padding:6px 12px 8px;font-size:11.5px;color:var(--cm-mu)}
+.cm-g-sg .sg-etat{display:block;margin:0;padding:6px 16px 0;font-size:11.5px;color:var(--cm-mu)}
 .cm-g-sg .sg-etat:empty{display:none}
-.cm-g-rp{position:absolute;inset:0;padding:16px 10px 10px;display:flex;align-items:flex-end}
+.cm-g-rp{position:absolute;inset:0;padding:16px 0 10px;display:flex;align-items:flex-end}
 .cm-g-rp .cm-cv{width:100%}
-.cm-g-k{display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:12.5px;color:var(--cm-mu)}
-.cm-g-k b{color:#fff;font-weight:600}
-.cm-g-ag2{margin-left:auto}
-.cm-g-ag2 svg{width:14px;height:14px}
+.cm-g>.cm-g-k{margin:10px 16px 2px}
+.cm-g>.cm-prs{margin:12px 16px 0}
 .cm-g.mini{padding:12px 12px 10px}
-.cm-g.mini .cm-g-h{margin-bottom:8px}
-.cm-g.mini .cm-g-h .cm-net{font-size:17px}
+.cm-g.mini .cm-g-h{margin-bottom:8px;padding:0}
 .cm-g.mini .cm-cv{height:90px}
 
 /* La vue en grand : le verre épais d'Apple ; on zoome, on change d'unité, on lit les trades. */
@@ -22905,16 +23084,16 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-gv-p a{color:var(--cm-mu);text-decoration:none;border-bottom:1px solid rgba(235,235,245,.25)}
 .cm-gv-p a:hover{color:#fff}
 
-/* ═══ UN PAYOUT, UN CHALLENGE VALIDÉ : la bande sous le certificat ═══ */
-.cm-pb{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(118,118,128,.12);border:0;min-width:0}
-.cm-car+.cm-pb,.cm-media-img+.cm-pb{margin-top:8px}
+/* ═══ UN PAYOUT, UN CHALLENGE VALIDÉ : le certificat en grand, sa bande collée dessous ═══ */
+.cm-pb{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:0;background:rgba(118,118,128,.1);border:0;min-width:0}
+.cm-post>.cm-pb,.cm-pg-m>.cm-pb{margin:-4px -16px 4px}
 .cm-pb-lg{flex:0 0 auto;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;overflow:hidden;color:#fff;background:var(--cm-tuile)}
 .cm-pb-lg .jd-flogo,.cm-pb-lg img{width:40px!important;height:40px!important;border-radius:11px}
 .cm-pb-lg>svg{width:20px;height:20px}
 .cm-pb-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cm-pb-t b{font-size:14.5px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-pb-t span{font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-pb-v{flex:0 0 auto;font-size:20px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+.cm-pb-v{flex:0 0 auto;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:22px;font-weight:700;white-space:nowrap}
 /* « Certifié » : la pastille grise, le sceau blanc (la preuve est là) ; sans certificat, le texte gris */
 .cm-cert{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:600;
   color:var(--cm-mu);background:var(--cm-piste);white-space:nowrap}
@@ -22923,24 +23102,27 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-cert svg .p{fill:#fff}
 .cm-cert svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.2}
 
-/* ═══ UNE ANNONCE, UNE NEWS ═══ */
-.cm-ev{position:relative;border-radius:18px;padding:14px 16px 12px;background:rgba(118,118,128,.12);border:0}
-.cm-ev-h{display:flex;align-items:flex-start;gap:12px}
-.cm-ev-h>div{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
-.cm-ev-h em{font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
-.cm-ev-h b{font-size:16px;font-weight:600;line-height:1.35;color:#fff;letter-spacing:-.01em;overflow-wrap:anywhere}
-.cm-ev-h span{font-size:12.5px;color:var(--cm-mu)}
-.cm-ev-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0 0}
-.cm-ev-k>div{display:flex;flex-direction:column;gap:3px;padding:0 12px}
-.cm-ev-k>div:first-child{padding-left:0}
-.cm-ev-k>div+div{border-left:1px solid var(--cm-ln)}
+/* ═══ UNE ANNONCE, UNE NEWS : une affiche ═══
+   La ligne de tête en petites capitales (un point orange quand l'impact est fort), le titre en grand, le jour et
+   l'heure, prévu et précédent en chiffres, le verdict pour le Nasdaq (jamais une prévision ni un conseil). */
+.cm-ev{position:relative;padding:22px 20px 18px;border-radius:0;background:rgba(118,118,128,.1);border:0}
+.cm-ev-sur{display:flex;align-items:center;gap:7px;font-style:normal;font-size:11.5px;font-weight:650;line-height:1.3;color:var(--cm-mu)}
+.cm-ev-f{flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:#FF9F43}
+.cm-ev-t{display:block;margin:10px 0 6px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:30px;line-height:1.1;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.cm-ev.news .cm-ev-t{font-size:22px;line-height:1.25}
+.cm-ev-q{display:block;font-size:14px;line-height:1.4;color:rgba(235,235,245,.78)}
+.cm-ev-k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--cm-ln)}
+.cm-ev-k>div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .cm-ev-k span{font-size:12px;font-weight:550;color:var(--cm-mu)}
-.cm-ev-k b{font-size:18px;font-weight:600;color:#fff}
-.cm-ev-v{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:14px 0 0}
-.cm-ev-v>em{font-style:normal;font-size:12px;color:var(--cm-mu)}
-.cm-ev-n{margin:10px 0 0;font-size:11.5px;line-height:1.4;color:var(--cm-mu2)}
+.cm-ev-k b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:24px;line-height:1.1;font-weight:650;color:#fff}
+.cm-ev-v{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:16px 0 0}
+.cm-ev-v>em{font-style:normal;font-size:12.5px;color:var(--cm-mu)}
+.cm-ev-n{margin:12px 0 0;font-size:11.5px;line-height:1.4;color:var(--cm-mu2)}
 .cm-ev.mini{padding:12px 14px 10px}
-.cm-ev.mini .cm-ev-h b{font-size:14.5px}
+.cm-ev.mini .cm-ev-t{margin:6px 0 4px;font-size:17px;line-height:1.25}
+.cm-ev.mini .cm-ev-k{margin-top:10px;padding-top:10px}
+.cm-ev.mini .cm-ev-k b{font-size:17px}
 /* Le verdict pour le Nasdaq : la pastille d'Apple, le symbole à la couleur du verdict (comme le Mode Trading) */
 .cm-ev-p{--v:#8E8E93;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px 0 9px;border-radius:999px;font-size:12.5px;font-weight:600;color:#fff;background:var(--cm-piste);white-space:nowrap}
 .cm-ev-p svg{width:11px;height:11px;fill:var(--v);stroke:none}
@@ -22957,10 +23139,10 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-compo-dans button:hover{color:#fff}
 .cm-compo-dans button.on{color:#fff;font-weight:600;background:var(--cm-pouce)}
 .cm-compo-dans button.on svg{color:#fff}
-.cm-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;margin:12px 0 0 54px}
+.cm-chips{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;margin:12px 0 0 50px}
 .cm-chips+.cm-compo-pied{margin-top:10px;padding-top:10px;border-top:1px solid var(--cm-ln)}
 /* les images jointes : des vignettes carrées ; la dernière case en ajoute (« 2 / 6 ») */
-.cm-compo-imgs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0 54px}
+.cm-compo-imgs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0 50px}
 .cm-ci{position:relative;flex:0 0 auto;width:88px;height:88px;border-radius:14px;overflow:hidden;background:#0A0A0B;border:1px solid var(--cm-ln)}
 .cm-ci img{display:block;width:100%;height:100%;object-fit:cover}
 .cm-ci .cm-rond.mini{position:absolute;top:5px;right:5px;width:26px;height:26px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -22972,7 +23154,7 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-ci.plus span{font-size:11.5px;font-weight:600;color:var(--cm-mu)}
 
 /* Les choix du compositeur (le graphique, un payout, un challenge, une actu) : la liste groupée d'iOS */
-.cm-pk{display:flex;flex-direction:column;gap:10px;margin:12px 0 0 54px}
+.cm-pk{display:flex;flex-direction:column;gap:10px;margin:12px 0 0 50px}
 .cm-pk-t{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;font-size:13px;font-weight:600;color:#fff}
 .cm-pk-t svg{width:16px;height:16px;color:var(--cm-mu)}
 .cm-pk-t em{font-style:normal;font-size:12px;font-weight:400;color:var(--cm-mu)}
@@ -23014,6 +23196,11 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-pk-att{padding:8px 2px;font-size:12.5px;color:var(--cm-mu);animation:cm-palpite 1.1s ease-in-out infinite alternate}
 .cm-pk .cm-lien{align-self:flex-start}
 .cm-pk .cm-compo-apercu{margin:2px 0 0}
+/* l'aperçu de ce qui est joint : la publication telle qu'elle partira, dans une carte grise d'Apple (la courbe, le graphique
+   touchent ses bords) */
+.cm-compo-apercu{border-radius:18px;overflow:hidden;background:rgba(118,118,128,.1)}
+.cm-compo-apercu>:is(.cm-act,.cm-g){padding-top:12px;padding-bottom:12px}
+.cm-compo-apercu>.cm-ev{background:none}
 
 /* ═══ LE RACCOURCI D'UNE SECTION : ce qu'il y a à partager, en un clic ═══ */
 .cm-rac{display:flex;flex-direction:column;padding:6px 16px;border-radius:22px;background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet)}
@@ -23029,23 +23216,49 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-rac-b{display:flex;flex-wrap:wrap;gap:8px}
 .cm-rac-b:empty{display:none}
 
-/* ═══ UNE PUBLICATION EN GRAND (un profil, Explorer, un repartage) ═══ */
+/* ═══ UNE PUBLICATION EN GRAND (un profil, Explorer, un repartage) ═══
+   Sur ordinateur, comme sur Instagram : le média à gauche ; à droite l'en-tête, puis le texte et les commentaires qui
+   défilent, les gestes et le champ collés en bas. Sans média, ou au téléphone (une feuille), une seule colonne. */
 .cm-pv{position:fixed;inset:0;z-index:2990;display:none;align-items:center;justify-content:center;padding:24px}
 .cm-pv.on{display:flex}
-.cm-pv-fond{position:absolute;inset:0;background:rgba(0,0,0,.6);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:cm-fondu .25s}
+.cm-pv-fond{position:absolute;inset:0;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);animation:cm-fondu .25s}
 .cm-pv-c{position:relative;width:min(680px,100%);max-height:calc(100dvh - 48px);display:flex;flex-direction:column;border-radius:30px;overflow:hidden;
-  background:rgba(30,30,32,.95);border:0;box-shadow:none;-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
-  animation:cm-monte-box .45s var(--cm-ressort)}
+  background:rgba(30,30,32,.96);border:0;box-shadow:none;-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
+  animation:cm-monte-box .4s var(--cm-doux)}
 #cm-pv .cm-pv-c:focus,#cm-pv .cm-pv-c:focus-visible{outline:none!important}
-.cm-pv-bar{display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
+.cm-pv-bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:12px 14px 8px}
 .cm-pv-n{min-width:52px;text-align:center;font-size:13px;font-weight:600;color:var(--cm-mu)}
-.cm-pv-b{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 6px 8px;container-type:inline-size;container-name:cmfil}
+.cm-pv-b{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 0 8px;container-type:inline-size;container-name:cmfil}
 .cm-pv-b>.cm-post{background:transparent;border:0;padding-top:4px}
-/* dans la publication en grand, les champs se surchargent par l'identifiant (comme dans #view-commu) */
-#cm-pv .cm-ajout input{flex:1 1 auto;min-width:0;height:36px!important;min-height:0!important;border:0!important;background:var(--cm-remp)!important;box-shadow:none!important;padding:0 14px!important;
-  font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important;border-radius:999px!important}
-#cm-pv .cm-ajout input::placeholder{color:rgba(235,235,245,.42)!important}
+/* une colonne : les enveloppes s'effacent, l'ordre du fil revient (l'en-tête, le texte, le média, les gestes…) */
+.cm-post.cm-grand{display:flex;flex-direction:column}
+.cm-post.cm-grand :is(.cm-pg-c,.cm-pg-s,.cm-pg-p){display:contents}
+.cm-post.cm-grand .cm-rp-h{order:1}.cm-post.cm-grand .cm-post-h{order:2}.cm-post.cm-grand .cm-texte{order:3}.cm-post.cm-grand .cm-pg-m{order:4}
+.cm-post.cm-grand .cm-actions{order:5}.cm-post.cm-grand .cm-note{order:6}.cm-post.cm-grand .cm-qui-r{order:7}.cm-post.cm-grand .cm-voir{order:8}
+.cm-post.cm-grand .cm-coms-ap{order:9}.cm-post.cm-grand .cm-coms{order:10}.cm-post.cm-grand .cm-ajout{order:11}
+.cm-post.cm-grand .cm-pg-m{display:flex;flex-direction:column}
+/* dans la publication en grand, les champs se surchargent par l'identifiant (fil.css, .cm-ajout) */
 #cm-pv .cm-menu-l button:focus-visible{outline:none!important}
+@media (min-width:960px){
+  .cm-pv-c.a-media{width:min(1180px,100%);height:min(820px,calc(100dvh - 48px));max-height:none}
+  .cm-pv-c.a-media .cm-pv-bar{border-bottom:1px solid var(--cm-ln);padding:10px 14px}
+  .cm-pv-c.a-media .cm-pv-b{display:flex;overflow:hidden;padding:0}
+  .cm-pv-c.a-media .cm-post.cm-grand{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);min-height:0;padding:0;border-radius:0;overflow:hidden}
+  /* deux colonnes : l'ordre d'une colonne (plus haut) ne vaut plus, chaque partie reste à sa place */
+  .cm-pv-c.a-media .cm-post.cm-grand>*,.cm-pv-c.a-media .cm-post.cm-grand :is(.cm-pg-c,.cm-pg-s,.cm-pg-p)>*{order:0}
+  .cm-pv-c.a-media .cm-pg-m{grid-column:1;grid-row:1;min-height:0;overflow:auto;overscroll-behavior:contain;justify-content:center;padding:18px 0;background:#000}
+  .cm-pv-c.a-media .cm-pg-m>.cm-media,.cm-pv-c.a-media .cm-pg-m>.cm-pb{margin:0}
+  .cm-pv-c.a-media .cm-pg-m>.cm-media-rp{margin:0 18px}
+  .cm-pv-c.a-media .cm-pg-m .cm-media-img img{max-height:calc(min(820px,100dvh - 48px) - 120px)}
+  html.v2 #cm-pv .cm-pv-c.a-media .cm-pg-m .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:clamp(300px,calc(min(820px,100dvh - 48px) - 330px),480px)}
+  .cm-pv-c.a-media .cm-pg-c{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--cm-ln)}
+  .cm-pv-c.a-media .cm-pg-c>.cm-rp-h{margin:0;padding:12px 16px 0}
+  .cm-pv-c.a-media .cm-pg-c>.cm-post-h{margin:0;padding:12px 16px;border-bottom:1px solid var(--cm-ln)}
+  .cm-pv-c.a-media .cm-pg-s{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:auto;overscroll-behavior:contain;padding:14px 16px}
+  .cm-pv-c.a-media .cm-pg-s>.cm-coms{margin-top:6px}
+  .cm-pv-c.a-media .cm-pg-p{flex:0 0 auto;display:flex;flex-direction:column;padding:2px 16px 8px;border-top:1px solid var(--cm-ln)}
+  .cm-pv-c.a-media .cm-pg-p>.cm-actions{margin-top:4px}
+}
 
 /* ═══ LA FEUILLE DES CERTIFICATS ═══ */
 .cm-cert-p{display:flex;align-items:flex-start;gap:11px;margin:0;padding:13px 14px;border-radius:16px;font-size:13px;line-height:1.5;color:var(--cm-mu);background:rgba(118,118,128,.12)}
@@ -23077,8 +23290,7 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-ci{width:76px;height:76px}
   .cm-pv{padding:0;align-items:flex-end}
   .cm-pv-c{width:100%;max-height:96dvh;border-radius:26px 26px 0 0}
-  .cm-pv-b{padding:0 2px calc(10px + env(safe-area-inset-bottom))}
-  .cm-pv-b>.cm-post{padding-left:12px;padding-right:12px}
+  .cm-pv-b{padding:0 0 calc(10px + env(safe-area-inset-bottom))}
   .cm-gv{padding:0;align-items:stretch}
   .cm-gv-c{width:100%;max-height:none;height:100dvh;border-radius:0;padding:14px 12px calc(12px + env(safe-area-inset-bottom))}
   html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(260px,calc(100dvh - 380px),520px)}
@@ -23086,8 +23298,11 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-gv-k{margin-left:0}
   .cm-gv-lh,.cm-gv-li{grid-template-columns:56px 76px minmax(0,1fr) 80px;padding:0 10px;font-size:12.5px}
   html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:220px}
-  .cm-g-h .cm-net{font-size:19px}
-  .cm-pb-v{font-size:17px}
+  .cm-g-net{font-size:30px}
+  .cm-pb-v{font-size:19px}
+  .cm-ev{padding:20px 16px 16px}
+  .cm-ev-t{font-size:26px}
+  .cm-ev.news .cm-ev-t{font-size:20px}
   .cm-rac{padding:4px 14px}
   .cm-rac-b{flex:1 1 100%}
   .cm-rac-b .cm-btn{flex:1 1 0}
@@ -23097,9 +23312,8 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 @media (max-width:420px){
   .cm-pk-i{gap:10px;padding-left:10px;padding-right:10px}
   .cm-pk-v>b{font-size:14px}
-  .cm-pb{gap:10px;padding:11px 12px}
+  .cm-pb{gap:10px;padding:11px 16px}
   .cm-pb-lg{width:34px;height:34px}.cm-pb-lg .jd-flogo,.cm-pb-lg img{width:34px!important;height:34px!important}
-  .cm-cat{margin-left:6px}
   .cm-gv-lh>span:nth-child(3),.cm-gv-li>span:nth-child(3){display:none}
   .cm-gv-lh,.cm-gv-li{grid-template-columns:56px minmax(0,1fr) 84px}
 }
@@ -23111,9 +23325,9 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-ci .cm-rond.mini{top:0;right:0;width:40px;height:40px;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   .cm-ci .cm-rond.mini::before{content:'';position:absolute;inset:7px;border-radius:50%;background:rgba(0,0,0,.66)}
   .cm-ci .cm-rond.mini svg{position:relative;z-index:1}
-  #cm-pv .cm-ajout input{height:40px!important}
   .cm-gv-h>.cm-rond{width:40px;height:40px}
-  .cm-g-ag2,.cm-pk .cm-lien{min-height:40px}
+  .cm-pk .cm-lien{min-height:40px}
+  .cm-g-ag{width:40px;height:40px}
   .cm-pv-bar .cm-rond{width:40px;height:40px}
 }
 html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,html.v2-calme :is(.cm-pv,.cm-gv) *::after{animation:none!important;transition:none!important}
@@ -28866,7 +29080,8 @@ html.v2 #sw .sw-p.swn-vise{outline:2px solid rgba(255,255,255,0);outline-offset:
 html.v2.v2-calme #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,255,.45)}
 @media (prefers-reduced-motion:reduce){html.v2 #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,255,.45)}}
 /* ═══ MINOTOR — LA COMMUNAUTÉ EN MODE SWING (outils/swing/sw-commu.css, avec sw-commu.js) ═══
-   Une position publiée : la carte .swm-c (au dessin du graphique relié au compte, .cm-g : le remplissage gris d'Apple),
+   Une position publiée : la carte .swm-c (au niveau du graphique relié au compte, .cm-g : sur toute la largeur de la
+   publication, sans remplissage),
    l'actif sur sa tuile grise, son sens en pastilles grises, le R en grand, l'entrée → la sortie, le graphique daily, les
    niveaux, la thèse ; son échelle quand les bougies manquent ; la tuile du mur ; la grande vue (#cm-gv) ; le choix du
    compositeur ; ta semaine en positions. Le vert dit un gain, le rouge une perte, l'orange l'équilibre ; tout le reste aux
@@ -28875,51 +29090,63 @@ html.v2.v2-calme #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,25
 /* L'équilibre (un R ou un net nul) : l'orange d'Apple. */
 :is(.cm,.cm-ov,.cm-pv,.cm-gv) .swm-nul{color:#FF9F43}
 
-/* ═══ LA CARTE D'UNE POSITION ═══ */
-.swm-c{position:relative;border-radius:18px;padding:14px 14px 12px;background:rgba(118,118,128,.12);border:0;min-width:0}
-.cm-emb .swm-c{background:rgba(0,0,0,.22)}
-.swm-h{display:flex;align-items:center;gap:12px;margin:0 0 12px;min-width:0}
-.swm-tk{flex:0 0 auto;display:grid;place-items:center;min-width:48px;height:42px;padding:0 8px;border-radius:12px;background:var(--cm-tuile,#3A3A3C);
-  font-size:13.5px;font-weight:800;letter-spacing:.02em;color:#fff;white-space:nowrap}
-.swm-ti{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:5px}
-.swm-ti>b{font-size:15.5px;font-weight:600;line-height:1.25;color:#fff;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ═══ LA CARTE D'UNE POSITION ═══
+   Au niveau de la séance publiée (publier.css, .cm-g) : sur toute la largeur de la publication, sans remplissage. En tête,
+   l'actif sur sa tuile grise, son nom, son sens en pastilles grises et la taille (« Agrandir » au bout) ; dessous, le R en
+   grand (SF Pro Display ; le vert d'un gain, le rouge d'une perte, pleins) et le net ; le graphique daily bord à bord ;
+   l'entrée → la sortie et la tenue sous un filet ; les niveaux ; la thèse. Dans un repartage : la carte en petit. */
+.swm-c{position:relative;display:flex;flex-direction:column;padding:6px 16px 2px;border-radius:0;background:none;border:0;min-width:0}
+.swm-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tk ti ag" "rr rr rr";align-items:center;column-gap:12px;margin:0;min-width:0}
+.swm-tk{grid-area:tk;display:grid;place-items:center;min-width:46px;height:40px;padding:0 8px;border-radius:11px;background:var(--cm-tuile,#3A3A3C);
+  font-size:13px;font-weight:800;letter-spacing:.02em;color:#fff;white-space:nowrap}
+.swm-ti{grid-area:ti;min-width:0;display:flex;flex-direction:column;gap:5px}
+.swm-ti>b{font-size:15px;font-weight:600;line-height:1.25;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swm-ti>span{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;min-width:0}
 .swm-pl{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;font-style:normal;font-size:11.5px;font-weight:650;color:#fff;background:var(--cm-piste,#2C2C2E)}
 .swm-q{font-size:12.5px;color:var(--cm-mu);white-space:nowrap}
-.swm-rr{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:3px;text-align:right}
-.swm-rr>b{font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.025em;white-space:nowrap;color:#fff}
-.swm-rr>em{font-style:normal;font-size:13px;font-weight:650;white-space:nowrap}
-.swm-ag{flex:0 0 auto}
-/* L'entrée → la sortie, et la tenue sous la flèche. */
-.swm-io{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 12px;margin:0 0 12px}
+.swm-rr{grid-area:rr;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:12px 0 0;min-width:0}
+.swm-rr>b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:34px;line-height:1;font-weight:700;
+  white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
+.swm-rr>em{font-style:normal;font-size:17px;font-weight:650;white-space:nowrap;font-variant-numeric:tabular-nums}
+.swm-ag{grid-area:ag;align-self:start;margin:-4px -6px 0 0;background:transparent}
+.swm-ag:hover{background:rgba(255,255,255,.08)}
+/* L'entrée → la sortie, et la tenue sous la flèche (sous le graphique, après un filet). */
+.swm-io{order:3;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 12px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid var(--cm-ln)}
 .swm-io>div{display:flex;flex-direction:column;gap:3px;min-width:0}
 .swm-io-s{align-items:flex-end;text-align:right}
 .swm-io span{font-size:12px;font-weight:550;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.swm-io b{font-size:17px;font-weight:650;color:#fff;letter-spacing:-.01em;white-space:nowrap}
+.swm-io b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:19px;font-weight:650;line-height:1.15;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}
 .swm-io em{font-style:normal;font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .swm-io .swm-io-f{align-items:center;gap:4px;min-width:72px}
 .swm-io-f svg{width:46px;height:12px;color:#8E8E93;stroke-width:1.6}
 .swm-io-f em{font-size:11.5px;font-weight:600;line-height:1.25;color:rgba(235,235,245,.78);text-align:center;white-space:nowrap}
 .swm-io-f em+em{margin-top:-2px}
-/* Le graphique daily : petit et immobile dans le fil (la molette fait défiler la page). */
+/* Le graphique daily : petit et immobile dans le fil (la molette fait défiler la page) ; bord à bord dans la carte. */
 .swm-g{position:relative;border-radius:14px;background:#0E0E10;overflow:hidden}
+.swm-c>.swm-g{order:2;margin:14px -16px 0;border-radius:0;background:transparent}
+.swm-c>.swm-ld{order:2}
 .swm-g-c{position:relative;height:230px}
 .swm-g-c.repli{display:flex;align-items:center;height:auto;min-height:0;padding:20px 14px 6px}
 .swm-g-rp{flex:1 1 auto;min-width:0}
-.swm-g-e{display:block;margin:0;padding:6px 12px 8px;font-size:11.5px;color:var(--cm-mu)}
+.swm-g-e{display:block;margin:0;padding:6px 16px 0;font-size:11.5px;color:var(--cm-mu)}
 .swm-g-e:empty{display:none}
-/* Les niveaux (stop, cibles) en pastilles grises, « Agrandir » au bout. */
-.swm-k{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+/* Les niveaux (stop, cibles) en pastilles grises. */
+.swm-k{order:4;display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .swm-kv{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;color:#fff;background:var(--cm-piste,#2C2C2E);white-space:nowrap}
 .swm-kv b{font-weight:600;color:var(--cm-mu)}
 .swm-kv em{font-style:normal;font-weight:550;color:var(--cm-mu)}
-.swm-ag2{margin-left:auto}
-.swm-ag2 svg{width:14px;height:14px}
-.swm-th{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(118,118,128,.12);font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
+.swm-th{order:5;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(118,118,128,.12);font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
 .swm-th>span{display:block;margin:0 0 2px;font-size:11.5px;font-weight:650;color:var(--cm-mu)}
-.swm-c.mini{padding:12px 12px 8px}
-.swm-c.mini .swm-h{margin-bottom:10px}
+/* en petit (l'original d'un repartage) : une carte compacte au fond sombre, le R à droite, l'échelle */
+.swm-c.mini,.cm-emb .swm-c{padding:12px 12px 8px;border-radius:14px;background:rgba(0,0,0,.22)}
+.swm-c.mini .swm-h{grid-template-areas:"tk ti rr";grid-template-columns:auto minmax(0,1fr) auto}
+.swm-c.mini .swm-rr{flex-direction:column;align-items:flex-end;gap:3px;margin:0}
 .swm-c.mini .swm-rr>b{font-size:19px}
+.swm-c.mini .swm-rr>em{font-size:13px}
+.swm-c.mini .swm-io{margin-top:6px;padding-top:0;border-top:0}
+.swm-c.mini .swm-io b{font-size:15px}
+/* l'aperçu du compositeur : la carte grise de publier.css (.cm-compo-apercu) */
+.cm-compo-apercu>.swm-c{padding-top:12px;padding-bottom:12px}
 
 /* L'échelle d'une position : stop, entrée, cibles, sortie ; la part de l'entrée à la sortie pleine (vert ou rouge). */
 .swm-ld{position:relative;height:72px;margin:2px 8px 0}
@@ -28989,13 +29216,13 @@ html.v2.v2-calme #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,25
 
 /* ═══ PLUS ÉTROIT, AU DOIGT ═══ */
 @container cmfil (max-width:560px){
-  .swm-rr>b{font-size:21px}
+  .swm-rr>b{font-size:30px}
+  .swm-io b{font-size:17px}
 }
 @media (max-width:760px){
-  .swm-c{padding:12px 12px 10px}
   .swm-g-c{height:200px}
-  .swm-rr>b{font-size:21px}
-  .swm-io b{font-size:15.5px}
+  .swm-rr>b{font-size:30px}
+  .swm-io b{font-size:17px}
   .swm-g-gv .swm-g-c{height:clamp(240px,calc(100dvh - 430px),480px)}
   .swm-gv-c .cm-net{font-size:20px}
   .swm-gv-lh,.swm-gv-li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 72px;padding:0 10px;font-size:12.5px}
@@ -29005,9 +29232,9 @@ html.v2.v2-calme #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,25
   .swm-h{gap:10px}
   .swm-tk{min-width:42px;height:38px;font-size:12.5px}
   .swm-ti>b{font-size:14.5px}
-  .swm-rr>b{font-size:19px}
+  .swm-rr>b{font-size:28px}
   .swm-io{gap:4px 8px}
-  .swm-io b{font-size:14.5px}
+  .swm-io b{font-size:15.5px}
   .swm-io .swm-io-f{min-width:56px}
   .swm-io-f svg{width:36px}
   .swm-ld-l em{display:none}
@@ -29016,7 +29243,6 @@ html.v2.v2-calme #sw .sw-p.swn-vise{animation:none;outline-color:rgba(255,255,25
 }
 @media (max-width:760px),(pointer:coarse){
   .swm-ag{width:40px;height:40px}
-  .swm-ag2{min-height:40px}
   .swm-gv-per button{min-height:40px}
 }
 html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *,html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *::before,html.v2-calme :is(.swm-c,.swm-t,.swm-sem) *::after{animation:none!important;transition:none!important}
@@ -88281,7 +88507,7 @@ MD_CROCHETS.image.push(function(S,dt){mdArianeFrame(S,dt)});
    Styles : socle.css et fil.css. Tests : sfeed, svtest, svabo, svprive,
    sfreg, socprive, commu et cminsta.mjs.
    ══════════════════════════════════════════════════════════════════════ */
-var CM={pil:{},vus:{},compte:true,sig:'',lu:0,posts:null,charge:false,pl:[],pi:0,pt:null,pp:false,obs:null,obsA:null,ed:null,brouillon:null};
+var CM={pil:{},vus:{},compte:true,sig:'',lu:0,posts:null,charge:false,pl:[],pi:0,pt:null,pp:false,obs:null,obsA:null,ed:null,brouillon:null,ap:{},obsAp:null,secR:null,compoOuvert:false};
 /* Les couvertures d'un profil : huit teintes sobres (ni or, ni vert, ni rouge,
    ni turquoise), aux mêmes numéros que l'ancien choix (social.couv). */
 var CM_COUV=[[228,8,'Graphite'],[214,88,'Azur'],[234,62,'Indigo'],[266,62,'Violet'],[318,70,'Magenta'],[250,46,'Lavande'],[206,30,'Ardoise'],[288,34,'Prune']];
@@ -88512,26 +88738,33 @@ function cmSeuilPhrase(D){
   if(D.verts||D.rouges)t+=(D.verts+D.rouges<D.nA?' : parmi eux, ':' : ')+(D.verts?D.verts+' dans le vert':'')+(D.verts&&D.rouges?', ':'')+(D.rouges?D.rouges+' dans le rouge':'');
   return t+'.';
 }
+/* Les instruments du jour : quatre grands chiffres posés sur une ligne (le chiffre, puis ce qu'il compte, puis sa
+   précision), jamais un montant ; le vert et le rouge pleins seulement pour le moral. */
 function cmSeuilInstrHTML(D){
-  const n=function(v){return D.pret?'<b class="cm-nb" data-v="'+v+'">'+v+'</b>':'<b class="cm-nb vide">—</b>'};
+  const n=function(v,c){return D.pret?'<b class="cm-nb'+(c?' '+c:'')+'" data-v="'+v+'">'+v+'</b>':'<b class="cm-nb vide">—</b>'};
   const tot=D.verts+D.rouges, pv=tot?Math.round(D.verts/tot*100):0;
   const pile=D.av.length?'<span class="cm-pile">'+D.av.map(function(a){
-      return '<span class="cm-pile-a '+(a.s>0?'v':a.s<0?'r':'')+'" data-tip="'+esc(a.nom)+(a.s>0?' · dans le vert':a.s<0?' · dans le rouge':'')+'">'+cmAv(a.uid,a.nom,'xs',false)+'</span>'}).join('')
+      return '<span class="cm-pile-a" data-tip="'+esc(a.nom)+(a.s>0?' · dans le vert':a.s<0?' · dans le rouge':'')+'">'+cmAv(a.uid,a.nom,'xs',false)+'</span>'}).join('')
     +(D.nA>D.av.length?'<em class="cm-pile-n">+'+(D.nA-D.av.length)+'</em>':'')+'</span>':'';
-  return '<div class="cm-in"><span class="cm-in-l">'+cmI('traders')+'Ont tradé aujourd’hui</span><div class="cm-in-v">'+n(D.nA)+pile+'</div></div>'
-    +'<div class="cm-in cm-in-moral"><span class="cm-in-l">'+cmI('pouls')+'Le moral du jour</span><div class="cm-in-v cm-moral-v">'
-      +(D.pret&&tot?'<span class="cm-mv"><b class="cm-nb'+(D.verts?' pos':'')+'" data-v="'+D.verts+'">'+D.verts+'</b><em>dans le vert</em></span><span class="cm-mv"><b class="cm-nb'+(D.rouges?' neg':'')+'" data-v="'+D.rouges+'">'+D.rouges+'</b><em>dans le rouge</em></span>'
-        :'<em>'+(D.pret?'Pas encore de séance close':'—')+'</em>')+'</div>'
-      +'<div class="cm-moral" role="img" aria-label="'+D.verts+' dans le vert, '+D.rouges+' dans le rouge">'+(tot?'<i class="v" style="width:'+pv+'%"></i><i class="r" style="width:'+(100-pv)+'%"></i>':'')+'</div></div>'
-    +'<div class="cm-in"><span class="cm-in-l">'+cmI('bulle')+'Posts aujourd’hui</span><div class="cm-in-v">'+n(D.nPosts)+'<em>'+(D.pret?(D.nSeances?'dont '+cmPl(D.nSeances,'séance'):'aucune séance publiée'):'')+'</em></div></div>'
-    +'<div class="cm-in"><span class="cm-in-l">'+cmI('payout')+'Payouts certifiés cette semaine</span><div class="cm-in-v">'+n(D.nPay)+'<em>'+(D.pret?(D.nPay?cmPl(Object.keys(D.payeurs).length,'trader'):'le premier attend'):'')+'</em></div></div>';
+  const sous=function(t){return '<em class="cm-in-s">'+(t||'')+'</em>'};
+  return '<div class="cm-in"><div class="cm-in-v">'+n(D.nA)+'</div><span class="cm-in-l">Ont tradé aujourd’hui</span>'
+      +(pile||sous(D.pret?'la séance se prépare':''))+'</div>'
+    +'<div class="cm-in cm-in-moral"><div class="cm-in-v cm-moral-v">'
+      +(D.pret&&tot?'<span class="cm-mv">'+n(D.verts,D.verts?'pos':'')+'<em>dans le vert</em></span><span class="cm-mv">'+n(D.rouges,D.rouges?'neg':'')+'<em>dans le rouge</em></span>'
+        :'<b class="cm-nb vide">—</b>')+'</div>'
+      +'<span class="cm-in-l">Le moral du jour</span>'
+      +(D.pret&&tot?'<div class="cm-moral" role="img" aria-label="'+D.verts+' dans le vert, '+D.rouges+' dans le rouge"><i class="v" style="width:'+pv+'%"></i><i class="r" style="width:'+(100-pv)+'%"></i></div>'
+        :sous(D.pret?'Pas encore de séance close':''))+'</div>'
+    +'<div class="cm-in"><div class="cm-in-v">'+n(D.nPosts)+'</div><span class="cm-in-l">Posts aujourd’hui</span>'+sous(D.pret?(D.nSeances?'dont '+cmPl(D.nSeances,'séance'):'aucune séance publiée'):'')+'</div>'
+    +'<div class="cm-in"><div class="cm-in-v">'+n(D.nPay)+'</div><span class="cm-in-l">Payouts certifiés cette semaine</span>'+sous(D.pret?(D.nPay?cmPl(Object.keys(D.payeurs).length,'trader'):'le premier attend'):'')+'</div>';
 }
 function cmSeuilMaj(){
   const D=cmPouls();
   const sig=JSON.stringify([D.pret,D.nA,D.verts,D.rouges,D.nPosts,D.nSeances,D.nPay,D.av.map(function(a){return a.uid+a.s}),D.ev.map(function(e){return e.k+e.quand}),todayISO()]);
   if(D.pret&&!CM.lu)CM.lu=Date.now();
+  // La ligne du jour : « lundi 19 octobre · lu à 14:32 » (en petites capitales, après « En direct »).
   const h=document.getElementById('cm-s-heure');
-  if(h){const d=new Date(CM.lu||Date.now());h.textContent=d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',timeZone:'Europe/Paris'}).replace('.','')
+  if(h){const d=new Date(CM.lu||Date.now());h.textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})
     +(CM.lu?' · lu à '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}):'')}
   if(sig===CM.sig)return;
   CM.sig=sig;
@@ -88576,9 +88809,9 @@ function cmPoulsLancer(ev){
   },5200);
 }
 function cmPoulsMontrer(anim){
+  // Une seule ligne : la photo, la phrase, l'heure ; elle laisse la place à la suivante en fondu.
   const box=document.getElementById('cm-pouls'), e=CM.pl[CM.pi]; if(!box||!e)return;
-  box.innerHTML='<button type="button" class="cm-pouls-e'+(anim?' entre':'')+'" onclick="'+e.go+'">'
-      +'<span class="cm-pouls-k">'+cmI(e.ic||'pouls')+'</span>'+cmAv(e.uid,e.nom,'xs',false)
+  box.innerHTML='<button type="button" class="cm-pouls-e'+(anim?' entre':'')+'" onclick="'+e.go+'">'+cmAv(e.uid,e.nom,'xs',false)
       +'<span class="cm-pouls-t"><b>'+esc(e.nom)+'</b> '+esc(e.txt)+'</span><em>'+esc(e.quand)+'</em></button>'
     +(CM.pl.length>1?'<span class="cm-pouls-pts" aria-hidden="true">'+CM.pl.map(function(_,i){return '<i class="'+(i===CM.pi?'on':'')+'"></i>'}).join('')+'</span>':'');
 }
@@ -88778,17 +89011,21 @@ function sfRendre(host){
   sfIndexer();
   sfConstruireStories();
   const ta=document.getElementById('sf-ta'), garde=ta?ta.value:'', foc=!!(ta&&document.activeElement===ta), pos=ta?ta.selectionStart:0;
+  const st0=host.querySelector('.cm-stories'), stX=st0?st0.scrollLeft:0;
   var corps;
   if(soc.posts===null)corps=sfSqueletteHTML();
   else{
     const l=cmFiltrerSec(sfFiltrer(soc.posts)), sec=sf.sec||'tout', S=CM_SECS.find(function(x){return x[0]===sec})||CM_SECS[0];
-    corps=l.length?l.map(sfPostHTML).join('')
+    corps=l.length?l.map(function(p,i){return sfPostHTML(p,i)}).join('')
       :'<div class="cm-vide"><span class="cm-vide-i">'+cmI(sf.filtre==='favoris'?'signet':sf.filtre==='suivis'?'traders':S[2])+'</span><b>'+(sf.filtre==='tous'&&!sf.tag&&sec==='tout'?'Le fil t’attend':'Rien ici pour l’instant')+'</b>'
         +'<span>'+(sf.tag?'Aucune publication ne porte #'+esc(sf.tag)+' pour l’instant.':sf.filtre==='suivis'?'Abonne-toi à des traders pour voir leurs publications ici.':sf.filtre==='favoris'?'Enregistre une publication avec le signet pour la retrouver ici.':sf.filtre==='moi'?'Tes publications apparaîtront ici.'
           :sec==='seances'?'Les séances partagées de la communauté arrivent ici : la tienne en un clic.':sec==='payouts'?'Les payouts et les challenges validés de la communauté arrivent ici, avec leur certificat.':sec==='analyses'?(sf.ana==='micro'?'Les analyses d’une entreprise ou d’un secteur arrivent ici.':'Les analyses du marché, les annonces et les news commentées arrivent ici.')
           :'Partage ta première séance : ta courbe, tes trades, ton ressenti.')+'</span>'
         +(sf.tag?'<button type="button" class="cm-btn" onclick="sf.tag=\'\';renderCommu()">Tout le fil</button>':'')+'</div>';
   }
+  // Changer de section (ou de filtre) : la liste paraît en fondu, une fois.
+  const cle=[sf.sec||'tout',sf.ana||'tout',sf.filtre,sf.tag||''].join('|'), change=soc.posts!==null&&CM.secR!=null&&CM.secR!==cle;
+  if(soc.posts!==null)CM.secR=cle;
   host.innerHTML='<div class="cm-fil" data-casse="non"><div class="cm-fil-g">'
     +'<div class="cm-fil-main">'
       +sfStoriesHTML()
@@ -88797,18 +89034,21 @@ function sfRendre(host){
       +sfFiltresHTML()
       +cmRacHTML()
       +'<button type="button" id="sf-neuf" class="cm-neuf'+(sf.nouveaux?' on':'')+'" onclick="sfRafraichir()">'+cmI('haut')+'Nouvelles publications</button>'
-      +'<div class="cm-liste">'+corps+'</div>'
+      +'<div class="cm-liste'+(change&&!cmCalme()?' cm-change':'')+'">'+corps+'</div>'
     +'</div>'
     +'<aside class="cm-fil-rail" aria-label="Ta semaine et la communauté">'+sfRailHTML()+'</aside>'
   +'</div></div>';
   const t=document.getElementById('sf-ta');
   if(t&&garde){t.value=garde;sfGrandir(t);cmCompteur(t)}
   if(t&&foc){t.focus();try{t.setSelectionRange(pos,pos)}catch(_){}}
+  const st=host.querySelector('.cm-stories'); if(st){if(stX)st.scrollLeft=stX;cmStBords(st)}
   socImages();
   sfAnimer(host);
   cmPils(host);
   cmGMonterTout(host);
   cmOrigsCharger();
+  cmApercus(host);
+  cmRailCaler();
   if(sf.pubie){
     const el=document.getElementById('sf-p-'+sf.pubie); sf.pubie=null;
     if(el){el.classList.add('cm-in','cm-eclaire');el.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'})}
@@ -88816,8 +89056,10 @@ function sfRendre(host){
 }
 /* ── Les stories ── */
 function sfStoriesHTML(){
+  // Les stories, façon Instagram : la photo dans son anneau gris (plein tant qu'elle n'est pas vue), le nom dessous, le
+  // net seulement si le trader a choisi de le montrer ; le rail défile, ses bords s'effacent, ‹ › à la souris.
   const moi=sfMoi(), aMoi=sf.stories.length&&sf.stories[0].moi;
-  var h='<div class="cm-stories" role="list" aria-label="Stories : les dernières séances">';
+  var h='<div class="cm-st"><div class="cm-stories" role="list" aria-label="Stories : les dernières séances" onscroll="cmStBords(this)">';
   if(!aMoi)h+='<button type="button" class="cm-story cm-story-new" onclick="sfComposer(true)" role="listitem">'
     +'<span class="cm-ring vu">'+cmAv(moi,sf.noms[moi]||'Moi','l',false)+'<i class="cm-ring-plus">'+cmI('plus')+'</i></span><b>Ta séance</b><em>Partager</em></button>';
   sf.stories.forEach(function(st,i){
@@ -88827,7 +89069,20 @@ function sfStoriesHTML(){
       +'<b>'+esc(nom)+'</b>'+(st.masque?'<em class="mu">'+esc(sfJourCourt(st.iso))+'</em>':'<em class="'+tvCls(net)+'">'+cmCourt(net)+'</em>')+'</button>';
   });
   if(!sf.stories.length)h+='<p class="cm-stories-vide">Les séances partagées de la communauté apparaîtront ici dès qu’un trader importe ses trades.</p>';
-  return h+'</div>';
+  return h+'</div>'
+    +'<button type="button" class="cm-st-b g" onclick="cmStDefiler(this,-1)" aria-label="Stories précédentes" tabindex="-1">'+cmI('gauche')+'</button>'
+    +'<button type="button" class="cm-st-b d" onclick="cmStDefiler(this,1)" aria-label="Stories suivantes" tabindex="-1">'+cmI('droite')+'</button></div>';
+}
+/* Le rail des stories : ses bords s'effacent et ses flèches paraissent quand il reste à voir de ce côté. */
+function cmStBords(r){
+  const w=r&&r.closest('.cm-st'); if(!w)return;
+  const d=r.scrollWidth-r.clientWidth;
+  w.classList.toggle('a-g',d>4&&r.scrollLeft>4);
+  w.classList.toggle('a-d',d>4&&r.scrollLeft<d-4);
+}
+function cmStDefiler(b,s){
+  const r=b.parentNode.querySelector('.cm-stories'); if(!r)return;
+  r.scrollBy({left:s*Math.max(180,Math.round(r.clientWidth*.7)),behavior:cmCalme()?'auto':'smooth'});
 }
 /* ── Le compositeur ── */
 /* Firestore refuse un tableau dans un tableau (« Nested arrays are not supported ») : les derniers trades d'une séance
@@ -88852,27 +89107,47 @@ function cmQuiHTML(p){
   const moi=sfMoi(), likes=sfLikes(p), aime=likes.indexOf(moi)>=0;
   if(!likes.length)return '';
   const autre=likes.filter(function(u){return u!==moi})[0];
-  return '<span class="cm-pile">'+likes.slice(0,3).map(function(u){return cmAv(u,sf.noms[u],'xs',false)}).join('')+'</span>'
+  return '<span class="cm-pile">'+likes.slice(0,3).map(function(u){return '<span class="cm-pile-a">'+cmAv(u,sf.noms[u],'xs',false)+'</span>'}).join('')+'</span>'
     +'<span>Respecté par <b>'+(aime?'toi':esc(sf.noms[autre]||'un trader'))+'</b>'+(likes.length>1?' et <b>'+cmPl(likes.length-1,'autre')+'</b>':'')+'</span>';
 }
-/* Une publication, façon Instagram : l'auteur, sa catégorie, ce qu'elle montre (le certificat d'un payout, la
-   séance, le graphique, l'annonce, les images en carrousel), puis respecter, commenter, repartager, partager,
-   enregistrer ; la note d'une séance ; un repartage montre l'original. */
-function sfPostHTML(p,i){
+/* L'heure d'une publication dans son en-tête, courte comme sur Instagram (« 25 min », « 2 h », « 3 j ») ; la phrase
+   entière pour un lecteur d'écran. */
+function cmQuandHTML(t){
+  const l=sfTemps(t), c=l.replace(/^il y a /,'');
+  return c===l?esc(l):'<span aria-hidden="true">'+esc(c)+'</span><span class="cm-sr">'+esc(l)+'</span>';
+}
+/* La deuxième ligne de l'en-tête d'une publication : le compte de la séance et le logo de sa firme, puis la catégorie
+   (le symbole gris et son nom). Un payout, un challenge validé, une position disent leur compte dans ce qu'ils montrent. */
+function cmPostSousHTML(E,C,rep){
+  var c=null,f=null;
+  if(!rep){
+    if(E.g&&(E.g.cpt||E.g.f)){c=E.g.cpt||E.g.f;f=E.g.f||E.g.cpt}
+    else if(E.s&&Array.isArray(E.s.cpt)&&E.s.cpt.length){c=E.s.cpt[0]+(E.s.cpt.length>1?' +'+(E.s.cpt.length-1):'');f=E.s.cpt[0]}
+  }
+  var lg=c?fLogo(f,'sm'):'';
+  return (c?'<span class="cm-cpt">'+lg+'<span>'+esc(c)+'</span></span>':'')
+    +'<span class="cm-cat">'+cmI(rep?'repartage':C.ic)+(rep?'Repartage':C.l)+'</span>';
+}
+function sfPostHTML(p,i,o){
+  // Une publication, façon Instagram : l'en-tête (la photo, le pseudo et sa série, l'heure ; le compte et la catégorie
+  // dessous ; « Suivre » et ⋯), le texte, ce qu'elle montre en grand (le graphique de la séance, le certificat d'un
+  // payout, l'affiche d'une annonce, les images), les gestes, la note, « Respecté par », deux commentaires et le champ.
+  // En grand (o.grand, #cm-pv) : le média à gauche, le reste à droite (les commentaires défilent, les gestes restent).
+  o=o||{};
   const moi=sfMoi(), likes=sfLikes(p), aime=likes.indexOf(moi)>=0;
   const S=socProfil(), favs=S.favoris||[], E=cmEnv(p), cat=cmCat(p), C=CM_CATS[cat]||CM_CATS.analyse;
   const txt=sfTexte(p), nom=p.pseudo||sf.noms[p.uid]||'Trader';
   const serie=sfSerieDe(p.uid), sauve=favs.indexOf(p.id)>=0, e=sfEtatSuivi(p.uid);
-  const pid=esc(p.id), uid=esc(p.uid), vu=!!CM.vus[p.id], long=txt.length>260||txt.split('\n').length>5;
-  const s=E.s, cpt=s&&s.cpt&&s.cpt.length?' · '+esc(s.cpt[0])+(s.cpt.length>1?' +'+(s.cpt.length-1):''):'';
+  const pid=esc(p.id), uid=esc(p.uid), vu=!!CM.vus[p.id], long=!o.grand&&(txt.length>260||txt.split('\n').length>5);
   const rep=E.rp, nRep=cmRepartages(rep?socPost(rep.pid)||{}:p), monRep=cmVote(rep?socPost(rep.pid)||{}:p).r||(rep&&p.uid===moi);
-  return '<article class="cm-post'+(vu?' cm-in cm-deja':'')+(rep?' cm-post-rp':'')+'" id="sf-p-'+pid+'" data-pid="'+pid+'" data-cat="'+cat+'" style="--i:'+(i||0)+'">'
-    +(rep?'<div class="cm-rp-h">'+cmI('repartage')+'<span>'+(p.uid===moi?'Tu as repartagé':esc(nom)+' a repartagé')+' la publication de '+cmNomLien(rep.uid,rep.pseudo||sf.noms[rep.uid]||'Trader')+'</span></div>':'')
-    +'<header class="cm-post-h">'+cmAv(p.uid,nom,'m')
-      +'<div class="cm-qui">'+cmNomLien(p.uid,nom)
+  const media=rep?'<div class="cm-media cm-media-rp">'+cmEmbedHTML(rep.pid)+'</div>':cmMediaHTML(p);
+  const rpH=rep?'<div class="cm-rp-h">'+cmI('repartage')+'<span>'+(p.uid===moi?'Tu as repartagé':esc(nom)+' a repartagé')+' la publication de '+cmNomLien(rep.uid,rep.pseudo||sf.noms[rep.uid]||'Trader')+'</span></div>':'';
+  const tete='<header class="cm-post-h">'+cmAv(p.uid,nom,'m')
+      +'<div class="cm-qui"><div class="cm-qui-1">'+cmNomLien(p.uid,nom)
         +(serie>=2?'<span class="cm-serie" data-tip="'+serie+' séances vertes d’affilée">'+cmI('flamme')+serie+'</span>':'')
-        +'<span class="cm-quand">'+sfTemps(p.cree)+cpt+'<span class="cm-cat">'+cmI(rep?'repartage':C.ic)+(rep?'Repartage':C.l)+'</span></span></div>'
-      +(p.uid!==moi?'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+uid+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>':'')
+        +'<span class="cm-quand">'+cmQuandHTML(p.cree)+'</span></div>'
+        +'<div class="cm-qui-2">'+cmPostSousHTML(E,C,rep)+'</div></div>'
+      +(p.uid!==moi?'<button type="button" class="cm-suivre-t'+(e.on?' on':'')+'" onclick="sfSuivre(\''+uid+'\')">'+e.l+'</button>':'')
       +'<div class="cm-menu"><button type="button" class="cm-rond cm-menu-b" aria-label="Plus d’options" aria-haspopup="menu" aria-expanded="false" onclick="cmMenu(this)">'+cmI('points')+'</button>'
         +'<div class="cm-menu-l" role="menu">'
           +'<button type="button" role="menuitem" onclick="sfPartager(\''+pid+'\')">'+cmI('copier')+'Copier le résumé</button>'
@@ -88880,10 +89155,9 @@ function sfPostHTML(p,i){
           +(p.uid!==moi?'<button type="button" role="menuitem" onclick="socSignaler(\''+pid+'\')">'+cmI('drapeau')+'Signaler</button>':'')
           +((p.uid===moi||adminAutorise())?'<button type="button" role="menuitem" class="ko" onclick="socSupprimer(\''+pid+'\')">'+cmI('poubelle')+'Supprimer</button>':'')
         +'</div></div>'
-    +'</header>'
-    +(txt?'<div class="cm-texte'+(long?' long':'')+'"><p>'+sfTexteHTML(txt)+'</p>'+(long?'<button type="button" class="cm-lire" onclick="this.parentNode.classList.remove(\'long\')">Lire la suite</button>':'')+'</div>':'')
-    +(rep?'<div class="cm-media cm-media-rp">'+cmEmbedHTML(rep.pid)+'</div>':cmMediaHTML(p))
-    +'<div class="cm-actions">'
+    +'</header>';
+  const texte=txt?'<div class="cm-texte'+(long?' long':'')+'"><p>'+sfTexteHTML(txt)+'</p>'+(long?'<button type="button" class="cm-lire" onclick="this.parentNode.classList.remove(\'long\')">plus</button>':'')+'</div>':'';
+  const gestes='<div class="cm-actions">'
       +'<button type="button" class="cm-act-b cm-respect'+(aime?' on':'')+'" onclick="sfAimer(\''+pid+'\')" aria-pressed="'+aime+'" aria-label="Respect">'+cmI(aime?'coeurp':'coeur')+'<span>'+(likes.length||'')+'</span></button>'
       +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
       +((rep?rep.uid:p.uid)!==moi?'<button type="button" class="cm-act-b cm-rep'+(monRep?' on':'')+'" onclick="sfRepartager(\''+pid+'\')" aria-pressed="'+!!monRep+'" aria-label="Repartager">'+cmI('repartage')+'<span>'+(nRep||'')+'</span></button>'
@@ -88891,32 +89165,37 @@ function sfPostHTML(p,i){
       +'<button type="button" class="cm-act-b" onclick="sfPartager(\''+pid+'\')" aria-label="Partager ailleurs">'+cmI('avion')+'</button>'
       +'<span class="cm-sp"></span>'
       +'<button type="button" class="cm-act-b cm-save'+(sauve?' on':'')+'" onclick="sfSauver(\''+pid+'\')" aria-pressed="'+sauve+'" aria-label="Enregistrer">'+cmI(sauve?'signetp':'signet')+'</button>'
-    +'</div>'
-    +(cat==='seance'&&!rep?cmNoteHTML(p):'')
-    +'<div class="cm-qui-r" id="sf-qr-'+pid+'">'+cmQuiHTML(p)+'</div>'
-    +(p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\')">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'')
-    +'<div class="cm-coms" id="sf-com-'+pid+'"></div>'
-    +'<div class="cm-ajout">'+cmAv(moi,sf.noms[moi],'xs',false)
+    +'</div>';
+  const note=cat==='seance'&&!rep?cmNoteHTML(p):'';
+  const quiR='<div class="cm-qui-r" id="sf-qr-'+pid+'">'+cmQuiHTML(p)+'</div>';
+  const voir=p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\')">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'';
+  const ap=p.nCom?'<div class="cm-coms-ap" id="sf-ap-'+pid+'">'+cmApercuHTML(p)+'</div>':'';
+  const coms='<div class="cm-coms" id="sf-com-'+pid+'"></div>';
+  const ajout='<div class="cm-ajout">'+cmAv(moi,sf.noms[moi],'xs',false)
       +'<input id="sf-ci-'+pid+'" maxlength="500" placeholder="Ajoute un commentaire…" aria-label="Ton commentaire" autocomplete="off" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="if(event.key===\'Enter\')sfCommenter(\''+pid+'\')"/>'
-      +'<button type="button" onclick="sfCommenter(\''+pid+'\')">Publier</button></div>'
+      +'<button type="button" onclick="sfCommenter(\''+pid+'\')">Publier</button></div>';
+  const cls='cm-post'+(vu||o.grand?' cm-in cm-deja':'')+(rep?' cm-post-rp':'')+(media?' a-media':'')+(o.grand?' cm-grand':'');
+  const debut='<article class="'+cls+'" id="sf-p-'+pid+'" data-pid="'+pid+'" data-cat="'+cat+'" style="--i:'+(i||0)+'">';
+  if(o.grand)return debut
+    +(media?'<div class="cm-pg-m" data-carre>'+media+'</div>':'')
+    +'<div class="cm-pg-c">'+rpH+tete+'<div class="cm-pg-s">'+texte+note+voir+ap+coms+'</div><div class="cm-pg-p">'+gestes+quiR+ajout+'</div></div>'
   +'</article>';
+  return debut+rpH+tete+texte+media+gestes+note+quiR+voir+ap+coms+ajout+'</article>';
 }
-/* La carte de séance : ce que le trader a publié, son net compris. */
 function sfActiviteHTML(s,o){
+  // La carte d'une séance sans relevé (ou d'autrefois), au dessin de la Bourse : le titre et sa date, le net publié en
+  // grand (le vert d'un gain, le rouge d'une perte), la courbe sur toute la largeur, trois chiffres, les records.
   o=o||{};
   if(!s)return '';
   const up=s.net>=0, h=s.n?[sfHM(s.d0),sfHM(s.d1)]:null;
-  const k=function(l,v,c){return '<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
+  const fig=function(v,l){return '<span class="cm-g-f"><b>'+v+'</b> '+l+'</span>'};
+  const sous=[tvJourTxt(s.iso),h?h[0]+' → '+h[1]:'',o.cpt&&s.cpt&&s.cpt.length?s.cpt.join(', '):''].filter(Boolean).join(' · ');
   return '<div class="cm-act cm-anim '+(up?'hausse':'baisse')+(o.vu?' cm-vu cm-deja':'')+'" data-montant="seance">'
-    +'<div class="cm-act-h"><span class="cm-act-ic">'+cmI('courbe')+'</span><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(tvJourTxt(s.iso))+(s.cpt&&s.cpt.length?' · '+esc(s.cpt.join(', ')):'')+'</span></div></div>'
-    +'<div class="cm-kpis">'
-      +'<div class="cm-k-net"><span>Net</span><b class="cm-net '+(up?'pos':'neg')+'" data-n="'+s.net+'">'+tvSigne(s.net)+'</b></div>'
-      +k('Trades',s.n||'—')
-      +k('Réussite',s.win==null?'—':s.win+' %')
-      +k('Durée',sfDuree(s.d1-s.d0))
-    +'</div>'
+    +'<div class="cm-act-h"><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(sous)+'</span></div></div>'
+    +'<b class="cm-net cm-act-net '+(up?'pos':'neg')+'" data-n="'+s.net+'">'+tvSigne(s.net)+'</b>'
     +sfCourbe(s.pts,s.mk,{h:o.h||150})
     +(h?'<div class="cm-axe"><span>'+h[0]+'</span>'+(s.best!=null?'<span>Meilleur trade <b class="'+tvCls(s.best)+'">'+tvSigne(s.best)+'</b></span>':'')+'<span>'+h[1]+'</span></div>':'')
+    +'<div class="cm-kpis">'+fig(s.n||'—',s.n>1?'trades':'trade')+fig(s.win==null?'—':s.win+' %','réussite')+fig(sfDuree(s.d1-s.d0),'durée')+'</div>'
     +((s.prs&&s.prs.length)?'<div class="cm-prs">'+s.prs.map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'')
   +'</div>';
 }
@@ -88937,8 +89216,9 @@ function sfCourbe(pts,mk,o){
       +'<path class="l" d="'+d+'"/></svg></div>';
 }
 function sfSqueletteHTML(){
+  // Le chargement : des publications grises, immobiles (le gris d'Apple qui palpite doucement).
   var h=''; for(var i=0;i<2;i++)h+='<div class="cm-post cm-sq cm-in" aria-hidden="true"><div class="cm-post-h"><span class="cm-av m sq"></span><div class="cm-qui"><i class="sq" style="width:130px"></i><i class="sq" style="width:80px"></i></div></div>'
-    +'<i class="sq" style="height:14px;width:86%;margin:4px 0 8px"></i><i class="sq" style="height:220px;border-radius:16px"></i><div class="cm-actions"><i class="sq" style="width:150px;height:16px"></i></div></div>';
+    +'<i class="sq" style="height:14px;width:86%;margin:4px 0 12px"></i><i class="sq cm-sq-m"></i><div class="cm-actions"><i class="sq" style="width:150px;height:16px"></i></div></div>';
   return h;
 }
 /* Les sections du Fil (Tout · Séances · Payouts · Analyses, et Macro · Micro dans les Analyses) ; à droite, à
@@ -88960,13 +89240,16 @@ function sfFiltresHTML(){
 /* ── Le rail de droite ── */
 function sfDemandesHTML(){
   const dem=sfDemandes(); if(!dem.length)return '';
-  return '<section class="cm-plaque cm-dem" aria-label="Demandes d’abonnement">'
-    +'<header class="cm-pl-h"><b>Demandes d’abonnement</b><em class="cm-pastille">'+dem.length+'</em></header>'
-    +dem.slice(0,5).map(function(u){const n=sf.noms[u]||'Trader';
+  return cmRsHTML('cm-dem','Demandes d’abonnement','Demandes d’abonnement','<em class="cm-pastille">'+dem.length+'</em>',
+    dem.slice(0,5).map(function(u){const n=sf.noms[u]||'Trader';
       return '<div class="cm-ligne">'+cmAv(u,n,'s')+cmNomLien(u,n)
         +'<button type="button" class="cm-btn mini c" onclick="sfRepondre(\''+esc(u)+'\',true)">Accepter</button>'
         +'<button type="button" class="cm-rond mini" onclick="sfRepondre(\''+esc(u)+'\',false)" aria-label="Refuser '+esc(n)+'">'+cmI('croix')+'</button></div>'}).join('')
-    +(dem.length>5?'<button type="button" class="cm-lien" onclick="spListe(sfMoi(),\'abonnes\')">Tout voir</button>':'')+'</section>';
+    +(dem.length>5?'<button type="button" class="cm-lien" onclick="spListe(sfMoi(),\'abonnes\')">Tout voir</button>':''));
+}
+/* Une section du rail : la liste groupée d'Apple — le titre au-dessus (et son lien), un seul bloc de verre dessous. */
+function cmRsHTML(cls,label,titre,droite,corps){
+  return '<section class="cm-rs '+cls+'" aria-label="'+label+'"><header class="cm-pl-h"><b>'+titre+'</b>'+(droite||'')+'</header><div class="cm-rs-b">'+corps+'</div></section>';
 }
 /* La semaine en barres : une par jour, verte ou rouge, plus haute quand la
    journée a pesé — jamais de montant. */
@@ -88993,10 +89276,10 @@ function sfRailHTML(){
   const serie=sfSerie(j), moi=sfMoi();
   const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
-    +'<section class="cm-plaque cm-sem" aria-label="Ta semaine"><header class="cm-pl-h"><b>Ta semaine</b><span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span></header>'
-    +cmBarresHTML(W)
-    +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
-    +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button></section>';
+    +cmRsHTML('cm-sem','Ta semaine','Ta semaine','<span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span>',
+      cmBarresHTML(W)
+      +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
+      +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>');
   const pub=(soc.public||[]).filter(function(u){return u.visible&&u.stats&&!sfPrive(u.uid)});
   if(pub.length){
     const m=todayISO().slice(0,7);
@@ -89005,21 +89288,29 @@ function sfRailHTML(){
       var pay=0,n=0; Object.keys(u.stats.jours||{}).forEach(function(i){if(i.slice(0,7)!==m)return;var v=Number(u.stats.jours[i].pay)||0;if(v>0){pay+=v;n+=Number(u.stats.jours[i].pn)||1}});
       return {u:u,pay:pay,n:n};
     }).filter(function(x){return x.n>0}).sort(function(a,b){return b.n-a.n||b.pay-a.pay}).slice(0,3);
-    if(top.length)h+='<section class="cm-plaque cm-top" aria-label="Payouts du mois"><header class="cm-pl-h"><b>Payouts certifiés du mois</b><button type="button" class="cm-lien" onclick="socOnglet(\'classement\')">Classement</button></header>'
-      +top.map(function(x,i){return '<div class="cm-ligne"><em class="cm-rang r'+(i+1)+'">'+(i+1)+'</em>'+cmAv(x.u.uid,x.u.pseudo,'s')
-        +cmNomLien(x.u.uid,x.u.pseudo)+'<span class="cm-nb-pay">'+cmPl(x.n,'payout')+'</span></div>'}).join('')+'</section>';
+    if(top.length)h+=cmRsHTML('cm-top','Payouts du mois','Payouts certifiés du mois','<button type="button" class="cm-lien" onclick="socOnglet(\'classement\')">Classement</button>',
+      top.map(function(x,i){return '<div class="cm-ligne"><em class="cm-rang r'+(i+1)+'">'+(i+1)+'</em>'+cmAv(x.u.uid,x.u.pseudo,'s')
+        +cmNomLien(x.u.uid,x.u.pseudo)+'<span class="cm-nb-pay">'+cmPl(x.n,'payout')+'</span></div>'}).join(''));
   }
   const su=socProfil().suivis||[];
   const sugg=pub.concat((soc.partage||[]).filter(function(u){return !pub.some(function(x){return x.uid===u.uid})}))
     .filter(function(u){return u.uid!==moi&&su.indexOf(u.uid)<0&&u.pseudo&&!sfPrive(u.uid)&&u.pseudo!=='Privé'}).slice(0,4);
-  if(sugg.length)h+='<section class="cm-plaque cm-sugg" aria-label="Traders à suivre"><header class="cm-pl-h"><b>Traders à suivre</b><button type="button" class="cm-lien" onclick="socOnglet(\'explorer\')">Explorer</button></header>'
-    +sugg.map(function(u){return '<div class="cm-ligne">'+cmAv(u.uid,u.pseudo,'s')+cmNomLien(u.uid,u.pseudo)
-      +'<button type="button" class="cm-suivre" onclick="sfSuivre(\''+esc(u.uid)+'\')">Suivre</button></div>'}).join('')+'</section>';
+  if(sugg.length)h+=cmRsHTML('cm-sugg','Traders à suivre','Traders à suivre','<button type="button" class="cm-lien" onclick="socOnglet(\'explorer\')">Explorer</button>',
+    sugg.map(function(u){return '<div class="cm-ligne">'+cmAv(u.uid,u.pseudo,'s')+cmNomLien(u.uid,u.pseudo)
+      +'<button type="button" class="cm-suivre" onclick="sfSuivre(\''+esc(u.uid)+'\')">Suivre</button></div>'}).join(''));
   return h;
 }
-/* L'arrivée des posts et des courbes, une fois par post : un post déjà vu
-   revient tel quel quand le fil se redessine (suivre, filtrer, enregistrer). */
+/* Le rail reste en vue en défilant : collé sous la barre du haut ; plus haut que l'écran, il se colle par le bas (il
+   défile avec la page jusqu'à montrer sa fin, puis reste). */
+function cmRailCaler(){
+  const r=document.querySelector('#soc-host .cm-fil-rail'); if(!r)return;
+  if(getComputedStyle(r).position!=='sticky'){r.style.top='';return}
+  const haut=112, h=r.offsetHeight, vh=window.innerHeight;
+  r.style.top=(h+haut+20>vh?Math.round(vh-h-20):haut)+'px';
+}
 function sfAnimer(root){
+  // L'arrivée des posts et des courbes, une fois par post : un post déjà vu revient tel quel quand le fil se redessine
+  // (suivre, filtrer, enregistrer).
   const els=root.querySelectorAll('.cm-anim:not(.cm-vu),.cm-post:not(.cm-in)');
   const voir=function(e){
     if(e.classList.contains('cm-post')){e.classList.add('cm-in');if(e.dataset.pid)CM.vus[e.dataset.pid]=1;return}
@@ -89033,6 +89324,35 @@ function sfAnimer(root){
   if(!CM.obs)CM.obs=new IntersectionObserver(vu,{threshold:0,rootMargin:'0px 0px -40px 0px'});
   if(!CM.obsA)CM.obsA=new IntersectionObserver(vu,{threshold:.3,rootMargin:'0px 0px -6% 0px'});
   els.forEach(function(e){(e.classList.contains('cm-post')?CM.obs:CM.obsA).observe(e)});
+}
+/* Les deux derniers commentaires d'une publication, sous « Voir les N commentaires » (comme sur Instagram) : lus quand
+   la publication paraît, gardés tant que leur nombre ne change pas. Ils s'effacent quand tous les commentaires sont
+   ouverts. */
+function cmApercuHTML(p){
+  var A=CM.ap&&CM.ap[p.id]; if(!p.nCom||!A||A.n!==p.nCom||!A.l.length)return '';
+  return A.l.map(function(c){return '<div class="cm-c cm-c-ap"><p>'+cmNomLien(c.uid,c.pseudo||'Trader')+' '+sfTexteHTML(c.texte||'')+'</p></div>'}).join('');
+}
+function cmApercus(root){
+  if(!window.fbFns||!window.fbFns.getDocs||!('IntersectionObserver' in window))return;
+  CM.ap=CM.ap||{};
+  var els=[].slice.call((root||document).querySelectorAll('.cm-coms-ap')).filter(function(el){return !el.firstChild});
+  if(!els.length)return;
+  if(!CM.obsAp)CM.obsAp=new IntersectionObserver(function(es,ob){es.forEach(function(en){if(!en.isIntersecting)return;ob.unobserve(en.target);cmApercuLire(en.target.id.slice(6))})},{rootMargin:'320px 0px'});
+  els.forEach(function(el){CM.obsAp.observe(el)});
+}
+async function cmApercuLire(pid){
+  var p=socPost(pid); if(!p||!p.nCom)return;
+  CM.ap=CM.ap||{};
+  var A=CM.ap[pid];
+  if(!A||A.n!==p.nCom){
+    CM.ap[pid]={n:p.nCom,l:[]};
+    try{
+      var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree','desc'),F.limit(2)));
+      var l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+      CM.ap[pid]={n:p.nCom,l:l.reverse()};
+    }catch(_){}
+  }
+  document.querySelectorAll('[id="sf-ap-'+pid+'"]').forEach(function(el){el.innerHTML=cmApercuHTML(p)});
 }
 /* ── Les gestes ── */
 async function sfAimer(pid,force){
@@ -89134,6 +89454,7 @@ async function sfCommenter(pid){
     const p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
     const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom;
     const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    if(CM.ap)delete CM.ap[pid];
     sfComs(pid);
   }catch(e){jdAlerte({titre:'Commentaire non envoyé',texte:e.message,type:'err'});if(i)i.value=t}
 }
@@ -89146,6 +89467,7 @@ async function sfSupprimerCom(pid,cid){
     const p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
     const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom||'';
     const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    if(CM.ap)delete CM.ap[pid];
     sfComs(pid);
   }catch(e){jdAlerte({titre:'Suppression impossible',texte:e.message,type:'err'})}
 }
@@ -89238,7 +89560,7 @@ function sfStoryFermer(){
     document.documentElement.classList.remove('sf-bloque');
     document.removeEventListener('keydown',sfStoryTouche);
     // Les anneaux vus passent au gris.
-    if(currentView==='commu'&&soc.onglet==='fil'){const h=document.querySelector('.cm-stories');if(h){sfConstruireStories();h.outerHTML=sfStoriesHTML()}}
+    if(currentView==='commu'&&soc.onglet==='fil'){const h=document.querySelector('#soc-host .cm-st');if(h){const x=(h.querySelector('.cm-stories')||{}).scrollLeft||0;sfConstruireStories();h.outerHTML=sfStoriesHTML();const r=document.querySelector('#soc-host .cm-stories');if(r){r.scrollLeft=x;cmStBords(r)}}}
     const r=CM.storyRetour; CM.storyRetour=null; if(r&&r.isConnected&&r.focus)r.focus({preventScroll:true});
   }
 }
@@ -89844,7 +90166,7 @@ async function spEnregistrer(){
   });
   document.addEventListener('mousedown',function(e){if(!e.target.closest||!e.target.closest('.cm-menu'))cmMenusFermer()});
   var rt=0;
-  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(currentView==='commu'){cmPil(document.getElementById('cm-tabs'),'tabs');cmPils(document.getElementById('soc-host'))}},120)});
+  window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(currentView==='commu'){cmPil(document.getElementById('cm-tabs'),'tabs');cmPils(document.getElementById('soc-host'));cmRailCaler();const r=document.querySelector('#soc-host .cm-stories');if(r)cmStBords(r)}},120)});
 })();
 /* ═══ COMMUNAUTÉ · COMPARER LES SÉANCES ET LE CLASSEMENT ═══════════════════════
    outils/communaute/comparer.js (styles : comparer.css), injecté par
@@ -91184,7 +91506,9 @@ async function socImages(){
         var s=await F.getDoc(F.doc(window.fbDb,'postImg',cle)), d=s.exists()?String(s.data().data||''):'';
         socImgCache[cle]=d.indexOf('data:image/')===0?d:'';
       }
-      if(socImgCache[cle])el.src=socImgCache[cle]; else cmImgManque(el);
+      // L'image paraît en fondu une fois chargée (publier.css : cm-ok).
+      if(socImgCache[cle]){el.addEventListener('load',function(){this.classList.add('cm-ok')},{once:true});el.src=socImgCache[cle];if(el.complete&&el.naturalWidth)el.classList.add('cm-ok')}
+      else cmImgManque(el);
     }catch(_){cmImgManque(el)}
   }
 }
@@ -91197,7 +91521,7 @@ function cmCarrouselHTML(p,nom,o){
   o=o||{};
   var n=cmNi(p), pid=esc(p.id);
   if(!n)return '';
-  if(n===1||o.mini)return '<div class="cm-media cm-media-img'+(n>1?' multi':'')+'"'+(o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"')+'>'
+  if(n===1||o.mini)return '<div class="cm-media cm-media-img'+(n>1?' multi':'')+'" data-carre'+(o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"')+'>'
     +'<img data-pid="'+pid+'" alt="Image partagée par '+esc(nom)+'"'+(o.mini?'':' onclick="cmImgClic(\''+pid+'\',0)"')+'/>'
     +(n>1?'<span class="cm-car-ic" aria-label="'+n+' images">'+cmI('images')+'</span>':'')+'</div>';
   var s='', pts='';
@@ -91206,7 +91530,7 @@ function cmCarrouselHTML(p,nom,o){
     pts+='<i'+(k?'':' class="on"')+'></i>';
   }
   return '<div class="cm-media cm-car" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
-    +'<div class="cm-car-r" onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
+    +'<div class="cm-car-r" data-carre onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
     +'<span class="cm-car-n" aria-hidden="true">1/'+n+'</span>'
     +'<button type="button" class="cm-car-b g" aria-label="Image précédente" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,-1)" disabled>'+cmI('gauche')+'</button>'
     +'<button type="button" class="cm-car-b d" aria-label="Image suivante" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,1)">'+cmI('droite')+'</button>'
@@ -91337,20 +91661,22 @@ function cmGStats(g){
 /* La séance publiée : son graphique relié au compte (les vraies bougies et ses trades), son titre (« Séance du jeudi
    matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. */
 function cmGrapheHTML(p,o){
+  // Au dessin d'une appli de Bourse : le titre de la séance et sa ligne (la date, les heures, le contrat), le net publié en
+  // grand, les vraies bougies sur toute la largeur, trois chiffres (trades, réussite, durée) et les records.
   o=o||{};
   var E=cmEnv(p), g=E.g; if(!g)return '';
   var S=cmGStats(g), up=S.net>=0, pid=esc(p.id), s=E.s&&typeof E.s==='object'?E.s:null;
   var titre=s&&s.titre?s.titre:'Séance du '+cmDateC(g.iso);
-  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
-    +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
-    +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
+  var sous=[s&&s.titre?cmDateC(g.iso):'',S.L.length?sfHM(S.d0)+' → '+sfHM(S.d1):'',g.sym||'',o.cpt||o.mini?g.cpt||'':''].filter(Boolean).join(' · ');
+  var net='<b class="cm-net cm-g-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>';
+  var tete='<div class="cm-g-h"><div><b>'+esc(titre)+'</b><span>'+esc(sous)+'</span></div>'
+    +(o.mini?net:'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
   if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var fig=function(v,l){return '<span class="cm-g-f"><b>'+v+'</b> '+l+'</span>'};
   var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
-  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
+  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+net
     +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
-    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
-      +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
-      +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
+    +'<div class="cm-g-k">'+fig(S.n,S.n>1?'trades':'trade')+(S.win!=null?fig(S.win+' %','réussite'):'')+(S.L.length?fig(sfDuree(S.d1-S.d0),'durée'):'')+'</div>'
     +prs
   +'</div>';
 }
@@ -91458,7 +91784,7 @@ function cmGFermer(){
 function cmPayBandeHTML(E){
   var x=E.pay||E.chal; if(!x)return '';
   var pay=!!E.pay;
-  return '<div class="cm-pb" data-montant="payout">'
+  return '<div class="cm-pb" data-montant="payout" data-carre>'
     +'<span class="cm-pb-lg">'+(fLogo(x.f)||cmI(pay?'payout':'check'))+'</span>'
     +'<div class="cm-pb-t"><b>'+(pay?'Payout':'Challenge validé')+(x.f?' · '+esc(x.f):'')+'</b><span>'+esc([x.c,cmDateC(x.d),!pay&&x.se?cmPl(x.se,'séance'):''].filter(Boolean).join(' · '))+'</span></div>'
     +(x.v?'<b class="cm-pb-v pos">'+(pay?cmUsd(x.v):tvSigne(x.v))+'</b>':'')
@@ -91477,14 +91803,17 @@ function cmVerdictHTML(v,court){
     +(court?'<span class="cm-sr">Pour le Nasdaq : </span><span>'+esc(V.c||V.n)+'</span>':'<span>Pour le Nasdaq : '+esc(V.n.toLowerCase())+'</span>')+'</span>';
 }
 function cmEvHTML(ev,o){
+  // Une annonce (ou une news), en affiche : la ligne de tête en petites capitales (un point orange quand l'impact est
+  // fort), le titre en grand, le jour et l'heure, prévu et précédent, le verdict pour le Nasdaq.
   o=o||{};
   if(!ev)return '';
-  var titre=ev.fr||ev.t||'';
-  var sur=ev.k==='news'?(ev.urg?'News · urgent':'News'):'Annonce'+(ev.pays?' · '+esc(ev.pays):'')+(ev.imp?' · '+cmImpact(ev.imp):'');
-  return '<div class="cm-ev'+(o.mini?' mini':'')+'">'
-    +'<div class="cm-ev-h"><span class="cm-act-ic">'+cmI(ev.k==='news'?'bulle':'calendrier')+'</span>'
-      +'<div><em>'+sur+'</em><b lang="'+(ev.fr?'fr':'en')+'">'+esc(titre)+'</b><span>'+esc(cmJourHeure(ev.j,ev.h))+(ev.gl?' · '+esc(ev.gl):'')+'</span></div></div>'
-    +(ev.k!=='news'&&(ev.pr||ev.pc)?'<div class="cm-ev-k"><div><span>Prévu</span><b>'+esc(ev.pr||'—')+'</b></div><div><span>Précédent</span><b>'+esc(ev.pc||'—')+'</b></div></div>':'')
+  var titre=ev.fr||ev.t||'', news=ev.k==='news', fort=news?!!ev.urg:ev.imp==='High';
+  var sur=news?(ev.urg?'News · urgent':'News'):'Annonce'+(ev.pays?' · '+esc(ev.pays):'')+(ev.imp?' · '+cmImpact(ev.imp):'');
+  return '<div class="cm-ev'+(o.mini?' mini':'')+(news?' news':'')+'" data-carre>'
+    +'<em class="cm-ev-sur">'+(fort?'<i class="cm-ev-f" aria-hidden="true"></i>':'')+sur+'</em>'
+    +'<b class="cm-ev-t" lang="'+(ev.fr?'fr':'en')+'">'+esc(titre)+'</b>'
+    +'<span class="cm-ev-q">'+esc(cmJourHeure(ev.j,ev.h))+(ev.gl?' · '+esc(ev.gl):'')+'</span>'
+    +(!news&&(ev.pr||ev.pc)?'<div class="cm-ev-k"><div><span>Prévu</span><b>'+esc(ev.pr||'—')+'</b></div><div><span>Précédent</span><b>'+esc(ev.pc||'—')+'</b></div></div>':'')
     +'<div class="cm-ev-v">'+cmVerdictHTML(ev.v)+(ev.th?'<em>'+esc(ev.th)+'</em>':'')+'</div>'
     +(o.mini?'':'<p class="cm-ev-n">La lecture Minotor des réactions habituelles du marché : jamais une prévision ni un conseil.</p>')
   +'</div>';
@@ -91494,11 +91823,11 @@ function cmEvHTML(ev,o){
    (dans un repartage, une tuile) : une seule image, une courbe immobile. */
 function cmMediaHTML(p,o){
   o=o||{};
-  var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id);
+  var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id), dbl=o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"';
   if(E.pay||E.chal){h+=cmCarrouselHTML(p,nom,o)+cmPayBandeHTML(E);return h}
-  if(E.g)h+='<div class="cm-media cm-media-g">'+cmGrapheHTML(p,o)+'</div>';
-  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
-  if(E.ev)h+='<div class="cm-media">'+cmEvHTML(E.ev,o)+'</div>';
+  if(E.g)h+='<div class="cm-media cm-media-g"'+dbl+'>'+cmGrapheHTML(p,o)+'</div>';
+  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true,cpt:true})+'</div>':'<div class="cm-media"'+dbl+'>'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
+  if(E.ev)h+='<div class="cm-media cm-media-ev"'+dbl+'>'+cmEvHTML(E.ev,o)+'</div>';
   h+=cmCarrouselHTML(p,nom,o);
   return h;
 }
@@ -91548,16 +91877,28 @@ function cmCatCompo(){
   return 'analyse';
 }
 function sfComposerHTML(){
+  // Au repos, une seule ligne : la photo, la capsule « Raconte ta séance… » et quatre ronds pour joindre (ta séance, des
+  // photos, un payout, une actu) ; il se déplie dès qu'on y entre, qu'on écrit ou qu'on joint quelque chose (le même
+  // compositeur qu'avant : ce qui est joint, les images, les puces, « Dans » et « Publier »), et se replie vide.
   var moi=sfMoi(), P=profilDonnees(), S=socProfil();
   if(!S.pseudo)return '<section class="cm-compo cm-compo-vide" aria-label="Publier">'+cmAv(moi,P.prenom||'?','m',false)
     +'<div><b>Choisis ton pseudo pour publier</b><span>Il s’affiche sur tes publications, tes stories et dans le classement.</span></div>'
     +'<button type="button" class="cm-btn cm-dore" onclick="openSettings()">Ouvrir Mon profil</button></section>';
-  var I=cmImgs(), a=sf.att;
+  var I=cmImgs(), a=sf.att, ouvert=!!(a||I.length), deplie=ouvert||!!CM.compoOuvert;
   sf.joindre=a==='seance';
+  var ph='Raconte ta séance…';
   var chip=function(k,l,ic){var on=a===k;return '<button type="button" class="cm-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cmJoindre(\''+k+'\')">'+cmI(ic)+'<span>'+l+'</span></button>'};
-  return '<section class="cm-compo'+(a||I.length?' ouvert':'')+'" onpaste="socColler(event)" aria-label="Publier dans le fil">'
+  var rond=function(k,clic,ic,l){return '<button type="button" class="cm-cr" data-cr="'+k+'" onclick="'+clic+'" aria-label="'+l+'" data-tip="'+l+'">'+cmI(ic)+'</button>'};
+  return '<section class="cm-compo'+(ouvert?' ouvert':'')+(deplie?' deplie':'')+'" onpaste="socColler(event)" onfocusin="cmCompoFocus(this,event)" onfocusout="cmCompoQuitter(this)"'
+      +' aria-label="Publier dans le fil">'
     +'<div class="cm-compo-l">'+cmAv(moi,sf.noms[moi]||P.prenom,'m',false)
-      +'<textarea id="sf-ta" class="cm-ta" maxlength="1500" rows="1" placeholder="Raconte ta séance, ton payout, ton analyse… #NQ" aria-label="Ta publication" oninput="sfGrandir(this);cmCompteur(this)" onkeydown="cmTaTouche(event)"></textarea></div>'
+      +'<div class="cm-compo-cap"><textarea id="sf-ta" class="cm-ta" maxlength="1500" rows="1" placeholder="'+ph+'" aria-label="Ta publication" oninput="sfGrandir(this);cmCompteur(this)" onkeydown="cmTaTouche(event)"></textarea></div>'
+      +'<div class="cm-compo-r" role="group" aria-label="Joindre">'
+        +rond('seance',"cmJoindre('seance')",'courbe','Joindre ta séance')
+        +rond('photos',"document.getElementById('soc-file').click()",'image','Ajouter des photos')
+        +rond('payout',"cmJoindre('payout')",'payout','Joindre un payout')
+        +rond('macro',"cmJoindre('macro')",'globe','Joindre une actu macro')
+      +'</div></div>'
     +cmCompoPanneauHTML()
     +cmCompoImgsHTML(I)
     // Ce qu'on joint (une ligne), puis la section où ça part et « Publier ».
@@ -91575,6 +91916,21 @@ function sfComposerHTML(){
     +'</div>'
     +(S.prive?'<div class="cm-compo-prive">'+cmI('cadenas')+'Profil privé : ce que tu publies n’est visible que par tes abonnés acceptés.</div>':'')
   +'</section>';
+}
+/* Le compositeur se déplie quand on y entre (pas par l'un des quatre ronds : ils joignent, et ce qui est joint le
+   déplie) ; il se replie quand on le quitte vide, sans rien de joint. */
+function cmCompoFocus(c,e){
+  if(!c||c.classList.contains('cm-compo-vide')||e&&e.target&&e.target.closest&&e.target.closest('.cm-cr'))return;
+  CM.compoOuvert=true;
+  c.classList.add('deplie');
+}
+function cmCompoQuitter(c){
+  setTimeout(function(){
+    if(!c||!c.isConnected||c.contains(document.activeElement))return;
+    var t=c.querySelector('#sf-ta');
+    if(t&&t.value.trim()||c.classList.contains('ouvert')||document.querySelector('#sf-prof.on,.jda-ov.on'))return;
+    CM.compoOuvert=false;c.classList.remove('deplie');
+  },140);
 }
 function cmCompteur(t){
   var c=document.getElementById('cm-compteur'); if(!c||!t)return;
@@ -91633,12 +91989,12 @@ function cmSeancePickHTML(){
     +(j.cpts.length>1?'<div class="cm-pk-cpts" role="group" aria-label="Le compte">'+j.cpts.map(function(c){var on=c.k===sf.gK;
       return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gK=\''+esc(c.k)+'\';renderCommu()">'+(fLogo(c.f)||'')+'<span>'+esc(c.nom)+'</span><em>'+c.n+'</em></button>'}).join('')+'</div>':'')
     +(C.g?'<div class="cm-compo-apercu">'+cmGrapheCompoHTML(C)+'</div>'
-      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
+      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true,cpt:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
   +'</div>';
 }
 function cmGrapheCompoHTML(C){
   C=C||cmSeanceCompo(); var g=C.g; if(!g)return '';
-  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
+  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{cpt:true}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'');
 }
 function cmPayPickHTML(){
   var L=cmPayListe(), sel=sf.payId;
@@ -91883,12 +92239,15 @@ function cmPostOuvrir(pid,liste){
   if(typeof liste==='string')liste=(CM.listes||{})[liste];
   CM.pv={pid:pid,l:(Array.isArray(liste)&&liste.indexOf(pid)>=0?liste:[pid])};
   var nom=p.pseudo||sf.noms[p.uid]||'Trader', i=CM.pv.l.indexOf(pid), n=CM.pv.l.length;
+  // En grand, comme sur Instagram : le média à gauche, l'auteur, le texte et les commentaires à droite (les gestes et le
+  // champ restent en bas) ; une publication sans média, ou un écran étroit, sur une colonne.
+  var corps=sfPostHTML(p,0,{grand:true}), aM=/^<article class="[^"]*\ba-media\b/.test(corps);
   var el=sfCalque('cm-pv'); el.className='cm-pv on'; el.setAttribute('data-casse','non');
   el.innerHTML='<div class="cm-pv-fond" onclick="cmPostFermer()"></div>'
-    +'<div class="cm-pv-c" role="dialog" aria-modal="true" aria-label="Publication de '+esc(nom)+'" tabindex="-1">'
+    +'<div class="cm-pv-c'+(aM?' a-media':'')+'" role="dialog" aria-modal="true" aria-label="Publication de '+esc(nom)+'" tabindex="-1">'
       +'<div class="cm-pv-bar">'+(n>1?'<button type="button" class="cm-rond" onclick="cmPostAller(-1)" aria-label="Publication précédente"'+(i<=0?' disabled':'')+'>'+cmI('gauche')+'</button><span class="cm-pv-n">'+(i+1)+' / '+n+'</span><button type="button" class="cm-rond" onclick="cmPostAller(1)" aria-label="Publication suivante"'+(i>=n-1?' disabled':'')+'>'+cmI('droite')+'</button>':'')
         +'<span class="cm-sp"></span><button type="button" class="cm-rond cm-pv-x" onclick="cmPostFermer()" aria-label="Fermer">'+cmI('croix')+'</button></div>'
-      +'<div class="cm-pv-b">'+sfPostHTML(p,0)+'</div>'
+      +'<div class="cm-pv-b">'+corps+'</div>'
     +'</div>';
   var art=el.querySelector('.cm-post'); if(art)art.classList.add('cm-in','cm-deja');
   el.querySelectorAll('.cm-anim').forEach(function(x){x.classList.add('cm-vu')});
@@ -111689,8 +112048,8 @@ function swmCarteHTML(o,opt){
   if(opt.mini)corps=swmEchelleHTML(o);
   else corps='<div class="swm-g" data-swm="'+esc(pid)+'" role="img" aria-label="'+esc(swmLabelGraphe(o,I))+'" ondblclick="event.stopPropagation()"><div class="swm-g-c"></div><span class="swm-g-e"></span></div>';
   var niv=swmNiveaux(o).filter(function(x){return x.k!=='ent'&&x.k!=='sor'});
-  var faits=opt.mini?'':'<div class="swm-k">'+niv.map(function(x){return '<span class="swm-kv'+(x.k==='stop'?' stop':'')+'"><b>'+esc(x.l)+'</b>'+swPx(x.v,o.sym)+(x.r!=null?'<em>'+swmR(x.r)+'</em>':'')+'</span>'}).join('')
-    +(gros?'<button type="button" class="cm-lien swm-ag2" onclick="event.stopPropagation();swmOuvrir(\''+esc(pid)+'\')">'+cmI('agrandir')+'Agrandir</button>':'')+'</div>';
+  // Les niveaux en pastilles (« Agrandir » est le rond de l'en-tête, comme pour le graphique d'une séance).
+  var faits=opt.mini?'':'<div class="swm-k">'+niv.map(function(x){return '<span class="swm-kv'+(x.k==='stop'?' stop':'')+'"><b>'+esc(x.l)+'</b>'+swPx(x.v,o.sym)+(x.r!=null?'<em>'+swmR(x.r)+'</em>':'')+'</span>'}).join('')+'</div>';
   var these=!opt.mini&&o.th?'<p class="swm-th"><span>La thèse</span>'+esc(o.th)+'</p>':'';
   return '<div class="swm-c'+(opt.mini?' mini':'')+'" data-montant="position">'+tete+io+corps+faits+these+'</div>';
 }
@@ -112002,10 +112361,10 @@ function swmSemaineHTML(){
     var hh=x.n?Math.max(10,Math.round(Math.abs(x.v)/mx*68)):4;
     return '<div class="'+(x.auj?'auj':'')+(x.fut?' fut':'')+'" data-tip="'+esc(swJourL(x.iso)+(x.n?' · '+swPlur(x.n,'position clôturée','positions clôturées')+(x.v>0?' · gagnante'+(x.n>1?'s':''):x.v<0?' · perdante'+(x.n>1?'s':''):''):' · aucune position clôturée'))+'"><i class="'+(x.n?(x.v>0?'g':x.v<0?'r':'o'):'')+'" style="height:'+hh+'px"></i><span>'+x.l+'</span></div>';
   }).join('')+'</div>';
-  return '<section class="cm-plaque cm-sem swm-sem" aria-label="Ta semaine"><header class="cm-pl-h"><b>Ta semaine</b><span>'+swPlur(B.n,'position')+(B.n?' · '+swPlur(B.nG,'gagnante'):'')+'</span></header>'
-    +bar
+  return cmRsHTML('cm-sem swm-sem','Ta semaine','Ta semaine','<span>'+swPlur(B.n,'position')+(B.n?' · '+swPlur(B.nG,'gagnante'):'')+'</span>',
+    bar
     +'<div class="cm-trio"><div><b>'+B.n+'</b><span>position'+(B.n>1?'s':'')+'</span></div><div><b class="'+(B.nR?swmTon(B.Rtot):'')+'">'+(B.nR?swmR(B.Rtot):'—')+'</b><span>R total</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
-    +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('calques')+'Partager ma position</button></section>';
+    +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('calques')+'Partager ma position</button>');
 }
 function swmVides(host){
   var v=host&&host.querySelector('.cm-liste>.cm-vide'); if(!v)return;
@@ -112086,7 +112445,10 @@ function swmVides(host){
     var on=sf.att==='position', chip='<button type="button" class="cm-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cmJoindre(\'position\')">'+cmI('calques')+'<span>Position</span></button>';
     var h2=h.replace(/<button type="button" class="cm-chip(?: on)?" aria-pressed="(?:true|false)" onclick="cmJoindre\('seance'\)">[\s\S]*?<\/button>/,function(){return chip});
     if(h2===h)h2=h.replace('aria-label="Joindre à ta publication">',function(m){return m+chip});
-    return h2.replace('placeholder="Raconte ta séance,','placeholder="Raconte ta position,');
+    // le rond du compositeur au repos : ta position à la place de ta séance
+    h2=h2.replace(/<button type="button" class="cm-cr" data-cr="seance"[\s\S]*?<\/button>/,function(){
+      return '<button type="button" class="cm-cr" data-cr="position" onclick="cmJoindre(\'position\')" aria-label="Joindre ta position" data-tip="Joindre ta position">'+cmI('calques')+'</button>'});
+    return h2.replace(/Raconte ta séance/g,'Raconte ta position');
   };
   av.cmCompoPanneauHTML=cmCompoPanneauHTML;
   cmCompoPanneauHTML=function(){return sf.att==='position'?swmPickHTML():av.cmCompoPanneauHTML.apply(this,arguments)};
@@ -112125,7 +112487,7 @@ function swmVides(host){
   sfRailHTML=function(){
     var h=av.sfRailHTML.apply(this,arguments);
     if(!swmSwing())return h;
-    try{var s=swmSemaineHTML();return h.replace(/<section class="cm-plaque cm-sem"[\s\S]*?<\/section>/,function(){return s})}catch(e){console.error('swing, communauté :',e);return h}
+    try{var s=swmSemaineHTML();return h.replace(/<section class="cm-rs cm-sem"[\s\S]*?<\/section>/,function(){return s})}catch(e){console.error('swing, communauté :',e);return h}
   };
   av.spPageHTML=spPageHTML;
   spPageHTML=function(){

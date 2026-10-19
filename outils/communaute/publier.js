@@ -449,7 +449,9 @@ async function socImages(){
         var s=await F.getDoc(F.doc(window.fbDb,'postImg',cle)), d=s.exists()?String(s.data().data||''):'';
         socImgCache[cle]=d.indexOf('data:image/')===0?d:'';
       }
-      if(socImgCache[cle])el.src=socImgCache[cle]; else cmImgManque(el);
+      // L'image paraît en fondu une fois chargée (publier.css : cm-ok).
+      if(socImgCache[cle]){el.addEventListener('load',function(){this.classList.add('cm-ok')},{once:true});el.src=socImgCache[cle];if(el.complete&&el.naturalWidth)el.classList.add('cm-ok')}
+      else cmImgManque(el);
     }catch(_){cmImgManque(el)}
   }
 }
@@ -462,7 +464,7 @@ function cmCarrouselHTML(p,nom,o){
   o=o||{};
   var n=cmNi(p), pid=esc(p.id);
   if(!n)return '';
-  if(n===1||o.mini)return '<div class="cm-media cm-media-img'+(n>1?' multi':'')+'"'+(o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"')+'>'
+  if(n===1||o.mini)return '<div class="cm-media cm-media-img'+(n>1?' multi':'')+'" data-carre'+(o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"')+'>'
     +'<img data-pid="'+pid+'" alt="Image partagée par '+esc(nom)+'"'+(o.mini?'':' onclick="cmImgClic(\''+pid+'\',0)"')+'/>'
     +(n>1?'<span class="cm-car-ic" aria-label="'+n+' images">'+cmI('images')+'</span>':'')+'</div>';
   var s='', pts='';
@@ -471,7 +473,7 @@ function cmCarrouselHTML(p,nom,o){
     pts+='<i'+(k?'':' class="on"')+'></i>';
   }
   return '<div class="cm-media cm-car" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
-    +'<div class="cm-car-r" onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
+    +'<div class="cm-car-r" data-carre onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
     +'<span class="cm-car-n" aria-hidden="true">1/'+n+'</span>'
     +'<button type="button" class="cm-car-b g" aria-label="Image précédente" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,-1)" disabled>'+cmI('gauche')+'</button>'
     +'<button type="button" class="cm-car-b d" aria-label="Image suivante" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,1)">'+cmI('droite')+'</button>'
@@ -602,20 +604,22 @@ function cmGStats(g){
 /* La séance publiée : son graphique relié au compte (les vraies bougies et ses trades), son titre (« Séance du jeudi
    matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. */
 function cmGrapheHTML(p,o){
+  // Au dessin d'une appli de Bourse : le titre de la séance et sa ligne (la date, les heures, le contrat), le net publié en
+  // grand, les vraies bougies sur toute la largeur, trois chiffres (trades, réussite, durée) et les records.
   o=o||{};
   var E=cmEnv(p), g=E.g; if(!g)return '';
   var S=cmGStats(g), up=S.net>=0, pid=esc(p.id), s=E.s&&typeof E.s==='object'?E.s:null;
   var titre=s&&s.titre?s.titre:'Séance du '+cmDateC(g.iso);
-  var tete='<div class="cm-g-h"><span class="cm-act-ic">'+cmI('bougies')+'</span><div><b>'+esc(titre)+'</b><span>'+esc([s&&s.titre?cmDateC(g.iso):'',g.sym||'',g.cpt||''].filter(Boolean).join(' · '))+'</span></div>'
-    +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
-    +(o.mini?'':'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
+  var sous=[s&&s.titre?cmDateC(g.iso):'',S.L.length?sfHM(S.d0)+' → '+sfHM(S.d1):'',g.sym||'',o.cpt||o.mini?g.cpt||'':''].filter(Boolean).join(' · ');
+  var net='<b class="cm-net cm-g-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>';
+  var tete='<div class="cm-g-h"><div><b>'+esc(titre)+'</b><span>'+esc(sous)+'</span></div>'
+    +(o.mini?net:'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
   if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+'</div>';
+  var fig=function(v,l){return '<span class="cm-g-f"><b>'+v+'</b> '+l+'</span>'};
   var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
-  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
+  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+net
     +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
-    +'<div class="cm-g-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>'+sfHM(S.d0)+' → '+sfHM(S.d1)+'</span>':'')
-      +(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
-      +'<button type="button" class="cm-lien cm-g-ag2" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')">'+cmI('agrandir')+'Agrandir</button></div>'
+    +'<div class="cm-g-k">'+fig(S.n,S.n>1?'trades':'trade')+(S.win!=null?fig(S.win+' %','réussite'):'')+(S.L.length?fig(sfDuree(S.d1-S.d0),'durée'):'')+'</div>'
     +prs
   +'</div>';
 }
@@ -723,7 +727,7 @@ function cmGFermer(){
 function cmPayBandeHTML(E){
   var x=E.pay||E.chal; if(!x)return '';
   var pay=!!E.pay;
-  return '<div class="cm-pb" data-montant="payout">'
+  return '<div class="cm-pb" data-montant="payout" data-carre>'
     +'<span class="cm-pb-lg">'+(fLogo(x.f)||cmI(pay?'payout':'check'))+'</span>'
     +'<div class="cm-pb-t"><b>'+(pay?'Payout':'Challenge validé')+(x.f?' · '+esc(x.f):'')+'</b><span>'+esc([x.c,cmDateC(x.d),!pay&&x.se?cmPl(x.se,'séance'):''].filter(Boolean).join(' · '))+'</span></div>'
     +(x.v?'<b class="cm-pb-v pos">'+(pay?cmUsd(x.v):tvSigne(x.v))+'</b>':'')
@@ -742,14 +746,17 @@ function cmVerdictHTML(v,court){
     +(court?'<span class="cm-sr">Pour le Nasdaq : </span><span>'+esc(V.c||V.n)+'</span>':'<span>Pour le Nasdaq : '+esc(V.n.toLowerCase())+'</span>')+'</span>';
 }
 function cmEvHTML(ev,o){
+  // Une annonce (ou une news), en affiche : la ligne de tête en petites capitales (un point orange quand l'impact est
+  // fort), le titre en grand, le jour et l'heure, prévu et précédent, le verdict pour le Nasdaq.
   o=o||{};
   if(!ev)return '';
-  var titre=ev.fr||ev.t||'';
-  var sur=ev.k==='news'?(ev.urg?'News · urgent':'News'):'Annonce'+(ev.pays?' · '+esc(ev.pays):'')+(ev.imp?' · '+cmImpact(ev.imp):'');
-  return '<div class="cm-ev'+(o.mini?' mini':'')+'">'
-    +'<div class="cm-ev-h"><span class="cm-act-ic">'+cmI(ev.k==='news'?'bulle':'calendrier')+'</span>'
-      +'<div><em>'+sur+'</em><b lang="'+(ev.fr?'fr':'en')+'">'+esc(titre)+'</b><span>'+esc(cmJourHeure(ev.j,ev.h))+(ev.gl?' · '+esc(ev.gl):'')+'</span></div></div>'
-    +(ev.k!=='news'&&(ev.pr||ev.pc)?'<div class="cm-ev-k"><div><span>Prévu</span><b>'+esc(ev.pr||'—')+'</b></div><div><span>Précédent</span><b>'+esc(ev.pc||'—')+'</b></div></div>':'')
+  var titre=ev.fr||ev.t||'', news=ev.k==='news', fort=news?!!ev.urg:ev.imp==='High';
+  var sur=news?(ev.urg?'News · urgent':'News'):'Annonce'+(ev.pays?' · '+esc(ev.pays):'')+(ev.imp?' · '+cmImpact(ev.imp):'');
+  return '<div class="cm-ev'+(o.mini?' mini':'')+(news?' news':'')+'" data-carre>'
+    +'<em class="cm-ev-sur">'+(fort?'<i class="cm-ev-f" aria-hidden="true"></i>':'')+sur+'</em>'
+    +'<b class="cm-ev-t" lang="'+(ev.fr?'fr':'en')+'">'+esc(titre)+'</b>'
+    +'<span class="cm-ev-q">'+esc(cmJourHeure(ev.j,ev.h))+(ev.gl?' · '+esc(ev.gl):'')+'</span>'
+    +(!news&&(ev.pr||ev.pc)?'<div class="cm-ev-k"><div><span>Prévu</span><b>'+esc(ev.pr||'—')+'</b></div><div><span>Précédent</span><b>'+esc(ev.pc||'—')+'</b></div></div>':'')
     +'<div class="cm-ev-v">'+cmVerdictHTML(ev.v)+(ev.th?'<em>'+esc(ev.th)+'</em>':'')+'</div>'
     +(o.mini?'':'<p class="cm-ev-n">La lecture Minotor des réactions habituelles du marché : jamais une prévision ni un conseil.</p>')
   +'</div>';
@@ -759,11 +766,11 @@ function cmEvHTML(ev,o){
    (dans un repartage, une tuile) : une seule image, une courbe immobile. */
 function cmMediaHTML(p,o){
   o=o||{};
-  var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id);
+  var E=cmEnv(p), nom=p.pseudo||sf.noms[p.uid]||'Trader', h='', pid=esc(p.id), dbl=o.mini?'':' ondblclick="sfDouble(event,\''+pid+'\')"';
   if(E.pay||E.chal){h+=cmCarrouselHTML(p,nom,o)+cmPayBandeHTML(E);return h}
-  if(E.g)h+='<div class="cm-media cm-media-g">'+cmGrapheHTML(p,o)+'</div>';
-  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true})+'</div>':'<div class="cm-media" ondblclick="sfDouble(event,\''+pid+'\')">'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
-  if(E.ev)h+='<div class="cm-media">'+cmEvHTML(E.ev,o)+'</div>';
+  if(E.g)h+='<div class="cm-media cm-media-g"'+dbl+'>'+cmGrapheHTML(p,o)+'</div>';
+  else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true,cpt:true})+'</div>':'<div class="cm-media"'+dbl+'>'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
+  if(E.ev)h+='<div class="cm-media cm-media-ev"'+dbl+'>'+cmEvHTML(E.ev,o)+'</div>';
   h+=cmCarrouselHTML(p,nom,o);
   return h;
 }
@@ -813,16 +820,28 @@ function cmCatCompo(){
   return 'analyse';
 }
 function sfComposerHTML(){
+  // Au repos, une seule ligne : la photo, la capsule « Raconte ta séance… » et quatre ronds pour joindre (ta séance, des
+  // photos, un payout, une actu) ; il se déplie dès qu'on y entre, qu'on écrit ou qu'on joint quelque chose (le même
+  // compositeur qu'avant : ce qui est joint, les images, les puces, « Dans » et « Publier »), et se replie vide.
   var moi=sfMoi(), P=profilDonnees(), S=socProfil();
   if(!S.pseudo)return '<section class="cm-compo cm-compo-vide" aria-label="Publier">'+cmAv(moi,P.prenom||'?','m',false)
     +'<div><b>Choisis ton pseudo pour publier</b><span>Il s’affiche sur tes publications, tes stories et dans le classement.</span></div>'
     +'<button type="button" class="cm-btn cm-dore" onclick="openSettings()">Ouvrir Mon profil</button></section>';
-  var I=cmImgs(), a=sf.att;
+  var I=cmImgs(), a=sf.att, ouvert=!!(a||I.length), deplie=ouvert||!!CM.compoOuvert;
   sf.joindre=a==='seance';
+  var ph='Raconte ta séance…';
   var chip=function(k,l,ic){var on=a===k;return '<button type="button" class="cm-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cmJoindre(\''+k+'\')">'+cmI(ic)+'<span>'+l+'</span></button>'};
-  return '<section class="cm-compo'+(a||I.length?' ouvert':'')+'" onpaste="socColler(event)" aria-label="Publier dans le fil">'
+  var rond=function(k,clic,ic,l){return '<button type="button" class="cm-cr" data-cr="'+k+'" onclick="'+clic+'" aria-label="'+l+'" data-tip="'+l+'">'+cmI(ic)+'</button>'};
+  return '<section class="cm-compo'+(ouvert?' ouvert':'')+(deplie?' deplie':'')+'" onpaste="socColler(event)" onfocusin="cmCompoFocus(this,event)" onfocusout="cmCompoQuitter(this)"'
+      +' aria-label="Publier dans le fil">'
     +'<div class="cm-compo-l">'+cmAv(moi,sf.noms[moi]||P.prenom,'m',false)
-      +'<textarea id="sf-ta" class="cm-ta" maxlength="1500" rows="1" placeholder="Raconte ta séance, ton payout, ton analyse… #NQ" aria-label="Ta publication" oninput="sfGrandir(this);cmCompteur(this)" onkeydown="cmTaTouche(event)"></textarea></div>'
+      +'<div class="cm-compo-cap"><textarea id="sf-ta" class="cm-ta" maxlength="1500" rows="1" placeholder="'+ph+'" aria-label="Ta publication" oninput="sfGrandir(this);cmCompteur(this)" onkeydown="cmTaTouche(event)"></textarea></div>'
+      +'<div class="cm-compo-r" role="group" aria-label="Joindre">'
+        +rond('seance',"cmJoindre('seance')",'courbe','Joindre ta séance')
+        +rond('photos',"document.getElementById('soc-file').click()",'image','Ajouter des photos')
+        +rond('payout',"cmJoindre('payout')",'payout','Joindre un payout')
+        +rond('macro',"cmJoindre('macro')",'globe','Joindre une actu macro')
+      +'</div></div>'
     +cmCompoPanneauHTML()
     +cmCompoImgsHTML(I)
     // Ce qu'on joint (une ligne), puis la section où ça part et « Publier ».
@@ -840,6 +859,21 @@ function sfComposerHTML(){
     +'</div>'
     +(S.prive?'<div class="cm-compo-prive">'+cmI('cadenas')+'Profil privé : ce que tu publies n’est visible que par tes abonnés acceptés.</div>':'')
   +'</section>';
+}
+/* Le compositeur se déplie quand on y entre (pas par l'un des quatre ronds : ils joignent, et ce qui est joint le
+   déplie) ; il se replie quand on le quitte vide, sans rien de joint. */
+function cmCompoFocus(c,e){
+  if(!c||c.classList.contains('cm-compo-vide')||e&&e.target&&e.target.closest&&e.target.closest('.cm-cr'))return;
+  CM.compoOuvert=true;
+  c.classList.add('deplie');
+}
+function cmCompoQuitter(c){
+  setTimeout(function(){
+    if(!c||!c.isConnected||c.contains(document.activeElement))return;
+    var t=c.querySelector('#sf-ta');
+    if(t&&t.value.trim()||c.classList.contains('ouvert')||document.querySelector('#sf-prof.on,.jda-ov.on'))return;
+    CM.compoOuvert=false;c.classList.remove('deplie');
+  },140);
 }
 function cmCompteur(t){
   var c=document.getElementById('cm-compteur'); if(!c||!t)return;
@@ -898,12 +932,12 @@ function cmSeancePickHTML(){
     +(j.cpts.length>1?'<div class="cm-pk-cpts" role="group" aria-label="Le compte">'+j.cpts.map(function(c){var on=c.k===sf.gK;
       return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.gK=\''+esc(c.k)+'\';renderCommu()">'+(fLogo(c.f)||'')+'<span>'+esc(c.nom)+'</span><em>'+c.n+'</em></button>'}).join('')+'</div>':'')
     +(C.g?'<div class="cm-compo-apercu">'+cmGrapheCompoHTML(C)+'</div>'
-      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
+      :C.s?'<div class="cm-compo-apercu">'+sfActiviteHTML(C.s,{h:120,vu:true,cpt:true})+'</div><p class="cm-pk-note cm-pk-sans">'+cmI('bougies')+'<span>Importe le relevé de cette séance dans la fiche de ton compte : son graphique se partagera à la place.</span></p>':'')
   +'</div>';
 }
 function cmGrapheCompoHTML(C){
   C=C||cmSeanceCompo(); var g=C.g; if(!g)return '';
-  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'').replace(/<button type="button" class="cm-lien cm-g-ag2"[\s\S]*?<\/button>/,'');
+  return cmGrapheHTML({id:'compo',g:g,s:C.s,texte:''},{cpt:true}).replace('data-cmg="compo"','data-cmg="compo" data-cmgk="compo:'+esc(g.iso+g.k)+'"').replace(/<button type="button" class="cm-rond cm-g-ag"[\s\S]*?<\/button>/,'');
 }
 function cmPayPickHTML(){
   var L=cmPayListe(), sel=sf.payId;
@@ -1148,12 +1182,15 @@ function cmPostOuvrir(pid,liste){
   if(typeof liste==='string')liste=(CM.listes||{})[liste];
   CM.pv={pid:pid,l:(Array.isArray(liste)&&liste.indexOf(pid)>=0?liste:[pid])};
   var nom=p.pseudo||sf.noms[p.uid]||'Trader', i=CM.pv.l.indexOf(pid), n=CM.pv.l.length;
+  // En grand, comme sur Instagram : le média à gauche, l'auteur, le texte et les commentaires à droite (les gestes et le
+  // champ restent en bas) ; une publication sans média, ou un écran étroit, sur une colonne.
+  var corps=sfPostHTML(p,0,{grand:true}), aM=/^<article class="[^"]*\ba-media\b/.test(corps);
   var el=sfCalque('cm-pv'); el.className='cm-pv on'; el.setAttribute('data-casse','non');
   el.innerHTML='<div class="cm-pv-fond" onclick="cmPostFermer()"></div>'
-    +'<div class="cm-pv-c" role="dialog" aria-modal="true" aria-label="Publication de '+esc(nom)+'" tabindex="-1">'
+    +'<div class="cm-pv-c'+(aM?' a-media':'')+'" role="dialog" aria-modal="true" aria-label="Publication de '+esc(nom)+'" tabindex="-1">'
       +'<div class="cm-pv-bar">'+(n>1?'<button type="button" class="cm-rond" onclick="cmPostAller(-1)" aria-label="Publication précédente"'+(i<=0?' disabled':'')+'>'+cmI('gauche')+'</button><span class="cm-pv-n">'+(i+1)+' / '+n+'</span><button type="button" class="cm-rond" onclick="cmPostAller(1)" aria-label="Publication suivante"'+(i>=n-1?' disabled':'')+'>'+cmI('droite')+'</button>':'')
         +'<span class="cm-sp"></span><button type="button" class="cm-rond cm-pv-x" onclick="cmPostFermer()" aria-label="Fermer">'+cmI('croix')+'</button></div>'
-      +'<div class="cm-pv-b">'+sfPostHTML(p,0)+'</div>'
+      +'<div class="cm-pv-b">'+corps+'</div>'
     +'</div>';
   var art=el.querySelector('.cm-post'); if(art)art.classList.add('cm-in','cm-deja');
   el.querySelectorAll('.cm-anim').forEach(function(x){x.classList.add('cm-vu')});
