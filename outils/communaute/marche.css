@@ -1,0 +1,152 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA COMMUNAUTÉ DE TRADING (outils/communaute/marche.css, avec marche.js)
+   Le marché, les annonces et les tendances dans le rail du Fil ; au téléphone, une bande qui défile ; les $cashtags et
+   leur carte ; les nouvelles publications en direct. Au style d'Apple : la liste de la Bourse (le symbole, la séance en
+   petite courbe pleine, le cours et la variation dans sa pastille verte ou rouge au chiffre blanc — grise pour la
+   volatilité et le taux, qui ne sont ni un gain ni une perte), les longs et les shorts en gris.
+   ══════════════════════════════════════════════════════════════════════ */
+.cmk-rail{display:contents}
+
+/* ─── La variation : la pastille de la Bourse ─── */
+.cmk-pct{display:inline-flex;align-items:center;justify-content:flex-end;min-width:68px;height:24px;padding:0 8px;border-radius:7px;
+  font-style:normal;font-size:12.5px;font-weight:650;color:#fff;background:#3A3A3C;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmk-pct.hausse{background:#30D158}
+.cmk-pct.baisse{background:#FF453A}
+/* la volatilité et le taux : gris (ni un gain ni une perte) */
+.cmk-pct.neutre,.cmk-pct.egal{background:#3A3A3C}
+
+/* ─── La petite courbe de la séance ─── */
+.cmk-sp{display:block;overflow:visible}
+.cmk-sp path{fill:none;stroke:#8E8E93;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.cmk-sp.hausse path{stroke:#30D158}
+.cmk-sp.baisse path{stroke:#FF453A}
+.cmk-sp-0{stroke:#48484A;stroke-width:1;vector-effect:non-scaling-stroke}
+/* la volatilité et le taux : un trait gris clair */
+.cmk-sp.neutre path{stroke:#AEAEB2}
+
+/* ─── Le marché (le rail) ─── */
+.cmk-mk .cm-rs-b{padding:4px 6px}
+.cmk-l{display:grid;grid-template-columns:minmax(0,1fr) 56px auto;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 10px;margin:0;
+  border:0;border-radius:12px;background:none;color:inherit;text-align:left;position:relative}
+.cmk-l+.cmk-l::before{content:'';position:absolute;left:10px;right:10px;top:0;height:1px;background:var(--cm-ln)}
+.cmk-l:not(:disabled):hover{background:rgba(255,255,255,.05)}
+.cmk-l:disabled{cursor:default;opacity:1}
+.cmk-l-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cmk-l-t b{font-size:14.5px;font-weight:650;color:#fff;letter-spacing:-.01em}
+.cmk-l-t em{font-style:normal;font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmk-l .cmk-sp{width:56px;height:24px}
+.cmk-l-v{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cmk-l-v>b{font-size:14px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmk-l-v .cmk-pct{min-width:64px;height:21px;font-size:12px;border-radius:6px}
+/* l'attente : quatre lignes grises, immobiles */
+.cmk-sq{display:flex;flex-direction:column;gap:12px;padding:10px 8px}
+.cmk-sq i{display:block;height:28px;border-radius:8px;background:var(--cm-remp)}
+
+/* ─── Aujourd'hui : les annonces fortes ─── */
+.cmk-ag .cm-rs-b{padding:6px 8px}
+.cmk-a{display:grid;grid-template-columns:62px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 8px;position:relative}
+.cmk-a+.cmk-a::before{content:'';position:absolute;left:8px;right:8px;top:0;height:1px;background:var(--cm-ln)}
+.cmk-a-h{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmk-a-h b{font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:17px;font-weight:700;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cmk-a-h em{font-style:normal;font-size:11.5px;font-weight:600;color:#FF9F43;white-space:nowrap}
+.cmk-a.passe .cmk-a-h b,.cmk-a.passe .cmk-a-t b{color:var(--cm-mu)}
+.cmk-a.passe .cmk-a-h em{color:var(--cm-mu2)}
+.cmk-a-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmk-a-t b{font-size:13.5px;font-weight:600;color:#fff;line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.cmk-a-t em{font-style:normal;font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmk-a-b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:0;padding:0;color:#fff;background:var(--cm-verre)}
+.cmk-a-b:hover{background:var(--cm-verre-h)}
+.cmk-a-b svg{width:16px;height:16px}
+
+/* ─── Les tendances ─── */
+.cmk-tend .cm-rs-b{padding:4px 6px}
+.cmk-tr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 10px;margin:0;
+  border:0;border-radius:12px;background:none;color:inherit;text-align:left;position:relative}
+.cmk-tr+.cmk-tr::before{content:'';position:absolute;left:44px;right:10px;top:0;height:1px;background:var(--cm-ln)}
+.cmk-tr:hover{background:rgba(255,255,255,.05)}
+.cmk-tr-r{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--cm-piste);font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.cmk-tr-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cmk-tr-t b{font-size:14.5px;font-weight:650;color:#fff;letter-spacing:-.01em}
+.cmk-tr-t span{font-size:12px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmk-tr .cmk-pct{min-width:60px;height:21px;font-size:12px;border-radius:6px}
+
+/* ─── Un $cashtag dans un texte ─── */
+.cm-tag.cmk-cash{color:#fff;font-weight:650}
+
+/* ─── Au téléphone : la bande qui défile en tête du Fil (le rail n'est pas là) ─── */
+.cmk-bande{position:relative;margin:0 -2px}
+.cmk-bande-r{display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.cmk-bande-r::-webkit-scrollbar{display:none}
+.cmk-b{flex:0 0 auto;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 14px;border-radius:999px;border:0;scroll-snap-align:start;
+  color:#fff;background:var(--cm-verre);font-size:13px;white-space:nowrap}
+.cmk-b:disabled{cursor:default;opacity:1}
+.cmk-b>b{font-weight:700;letter-spacing:-.01em}
+.cmk-b>span{font-weight:550;color:rgba(235,235,245,.86);font-variant-numeric:tabular-nums}
+.cmk-b .cmk-pct{min-width:0;height:22px;padding:0 7px;font-size:11.5px;border-radius:6px}
+.cmk-b.ann{padding:0 14px 0 12px;max-width:min(78vw,340px)}
+.cmk-b.ann svg{width:16px;height:16px;color:#FF9F43;stroke-width:2}
+.cmk-b.ann>b{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cmk-b.ann>em{font-style:normal;font-weight:650;color:#FF9F43}
+@container cmfil (min-width:870px){.cmk-bande{display:none}}
+
+/* ─── La carte d'un $cashtag : le cours, sa séance, ce que la communauté en dit ─── */
+.cmk-tete{position:relative;display:flex;flex-direction:column;gap:14px;margin:0 0 18px;padding:18px 20px 18px;border-radius:24px;
+  background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet);box-shadow:none;animation:cmk-entre .36s var(--cm-doux) both}
+@keyframes cmk-entre{from{opacity:0;transform:translateY(8px)}}
+.cmk-t-h{display:flex;align-items:center;gap:14px}
+.cmk-t-i{flex:0 0 auto;display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--cm-tuile);
+  font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:24px;font-weight:700;color:#fff}
+.cmk-t-n{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cmk-t-n h3{margin:0;font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:28px;font-weight:750;letter-spacing:-.025em;color:#fff;line-height:1.1}
+.cmk-t-n span{font-size:13px;color:var(--cm-mu)}
+.cmk-t-px{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.cmk-t-px>b{font-family:var(--ap-font-d,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:34px;font-weight:700;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.cmk-t-px .cmk-pct{height:28px;font-size:14px;border-radius:8px;min-width:78px}
+.cmk-t-px>span{font-size:12.5px;color:var(--cm-mu)}
+.cmk-t-g{margin:0 -4px}
+.cmk-t-g .cmk-sp{width:100%;height:96px}
+.cmk-t-g .cmk-sp path{stroke-width:2.4}
+.cmk-t-ls{display:flex;flex-direction:column;gap:9px;padding-top:14px;border-top:1px solid var(--cm-ln)}
+.cmk-t-ls-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cmk-t-ls-h b{font-size:14px;font-weight:650;color:#fff}
+.cmk-t-ls-h .cm-pile{margin:0}
+/* longs et shorts : deux gris pleins (une direction n'est ni un gain ni une perte) */
+.cmk-t-bar{height:8px;border-radius:999px;background:#636366;overflow:hidden}
+.cmk-t-bar i{display:block;height:100%;border-radius:999px 0 0 999px;background:#D1D1D6}
+.cmk-t-bl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--cm-mu)}
+.cmk-t-bl b{color:#fff;font-weight:650}
+.cmk-t-bl span:first-child::before,.cmk-t-bl span:last-child::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.cmk-t-bl span:first-child::before{background:#D1D1D6}
+.cmk-t-bl span:last-child::before{background:#636366}
+.cmk-t-rien{margin:0;padding-top:14px;border-top:1px solid var(--cm-ln);font-size:13px;color:var(--cm-mu)}
+.cmk-t-pied{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cmk-t-pied>span{font-size:13px;color:var(--cm-mu)}
+
+/* ─── « N nouvelles publications » : leurs auteurs en photos ─── */
+.cm-neuf.cmk-n{gap:8px;padding:0 14px 0 12px}
+.cm-neuf.cmk-n .cm-pile{margin:0}
+.cm-neuf.cmk-n .cm-pile .cm-av.xs{width:22px;height:22px;font-size:8.5px}
+.cm-neuf.cmk-n .cm-pile-a::after{border-color:rgba(40,40,44,1)}
+
+@container cmfil (max-width:560px){
+  .cmk-tete{margin:0 0 14px;padding:16px;border-radius:20px}
+  .cmk-t-n h3{font-size:24px}
+  .cmk-t-px>b{font-size:30px}
+  .cmk-t-g .cmk-sp{height:80px}
+  .cmk-t-pied .cm-btn{width:100%;justify-content:center}
+}
+@media (pointer:coarse){
+  .cmk-a-b{width:40px;height:40px}
+}
+html.v2-calme .cmk-tete{animation:none}
+@media (prefers-reduced-motion:reduce){.cmk-tete{animation:none}}
+/* « Voir les 4 autres » : la dernière ligne de la liste */
+.cmk-plus{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:40px;margin:2px 0 0;border:0;border-top:1px solid var(--cm-ln);border-radius:0 0 14px 14px;
+  background:none;color:var(--cm-mu);font-size:13px;font-weight:600}
+.cmk-plus:hover{color:#fff}
+.cmk-plus svg{width:13px;height:13px;stroke-width:2.2}
+/* venir à la carte d'un $cashtag : elle s'arrête sous la barre du haut (ou sous celle de la Communauté) */
+.cmk-tete{scroll-margin-top:128px}
+html.cmx .cmk-tete{scroll-margin-top:84px}
+@media (max-width:900px){html.cmx .cmk-tete{scroll-margin-top:72px}}

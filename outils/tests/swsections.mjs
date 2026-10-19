@@ -107,7 +107,11 @@ const basculer=async(m,par)=>{
     const de=m==='swing'?'scalping':'swing';
     await p.focus('#jdm .jdm-b[data-jdm="'+de+'"]');await p.keyboard.press(m==='swing'?'ArrowRight':'ArrowLeft');
   }else if(mobile){await p.click('#jdm .jdm-rond')}
-  else await p.click('#jdm .jdm-b[data-jdm="'+m+'"]');
+  else{
+    // la Communauté en plein écran : la bascule est le bouton rond de sa barre (le sélecteur n'y tient pas)
+    const seg=await p.evaluate(m=>{const b=document.querySelector('#jdm .jdm-b[data-jdm="'+m+'"]'),r=b&&b.getBoundingClientRect();return !!(r&&r.width&&r.height)},m);
+    if(seg)await p.click('#jdm .jdm-b[data-jdm="'+m+'"]');else await p.click('#jdm .jdm-rond');
+  }
   await pause(900);
 };
 for(const [v,nom] of PAGES){

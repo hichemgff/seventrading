@@ -27,7 +27,8 @@ await p.keyboard.press('Escape');
 await p.evaluate(()=>socOnglet('comparer'));await p.waitForTimeout(1500);
 L('   comparer :',await p.evaluate(()=>[...document.querySelectorAll('.soc-vue-h b')].map(b=>b.innerText).filter((v,i,a)=>a.indexOf(v)===i).join(', ')),
   '| bandeau :',await p.evaluate(()=>!!document.getElementById('soc-cmp')+'/'+(document.getElementById('soc-story')||{}).value));
-// 4. Recherche
+// 4. Recherche (en plein écran, elle vit dans le panneau de la loupe de la barre de la Communauté)
+await p.evaluate(()=>{if(typeof CMX!=='undefined'&&CMX.on&&CMX.ouvert!=='rech')cmxPanneau('rech')});await p.waitForTimeout(300);
 await p.click('#sf-q');await p.waitForTimeout(400);
 L('4. suggestions :',await p.evaluate(()=>[...document.querySelectorAll('.cm-res-l b')].map(b=>b.innerText).join(', ')));
 await p.fill('#sf-q','sni');await p.waitForTimeout(200);

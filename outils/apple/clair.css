@@ -237,3 +237,23 @@ html.v2.clair #acc2 .a2-vit-r{padding-bottom:28px;margin-bottom:-18px}
 @media (max-width:640px){html.v2.clair #vt-host .vt-vit-r{padding-bottom:28px;margin-bottom:-14px}}
 /* L'anneau de focus, tracé sur la plaque blanche autour du certificat : celui du clair (le blanc du sombre ne s'y voyait pas) */
 html.v2.clair :is(.a2-ce:not(.plus):focus-visible,#jdc#jdc#jdc#jdc#jdc){outline-color:rgba(0,0,0,.54)!important}
+/* Les messages privés (outils/communaute/messages.css) : en clair, les bulles d'iMessage — celles de l'autre sur le gris
+   du fond groupé, les tiennes au libellé d'Apple en plein et le texte blanc (l'idiome de la sélection hors d'une piste) ;
+   le cœur d'un message liké sur une pastille blanche à l'ombre douce. */
+html.v2.clair :is(.cmm,#jdc#jdc#jdc#jdc#jdc){--cmm-moi:#1D1D1F;--cmm-moi-t:#FFFFFF;--cmm-lui:#E9E9EB;--cmm-lui-t:#1D1D1F}
+html.v2.clair :is(.cmm-m-coeur,#jdc#jdc#jdc#jdc#jdc){color:#1D1D1F!important;background:#FFFFFF!important;border-color:#FFFFFF!important;box-shadow:0 1px 4px rgba(0,0,0,.14)!important}
+html.v2.clair :is(.cmm-m-b.on,#jdc#jdc#jdc#jdc#jdc){color:#1D1D1F!important}
+html.v2.clair :is(.cmm-pop,#jdc#jdc#jdc#jdc#jdc){color:#FFFFFF!important;filter:drop-shadow(0 2px 6px rgba(0,0,0,.28))}
+html.v2.clair :is(.cmm-jour:not(.h)>span,#jdc#jdc#jdc#jdc#jdc){color:rgba(60,60,67,.72)!important;background:rgba(242,242,247,.86)!important}
+html.v2.clair :is(.cmm.fil-ouvert .cmm-fil,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF}
+html.v2.clair :is(.cmm-pk-r.on .cmm-coche,#jdc#jdc#jdc#jdc#jdc){color:#FFFFFF!important}
+/* Le réseau de trading (outils/communaute/marche.css) : en clair, la pastille de la variation garde son chiffre blanc
+   (jamais de noir sur du vert ou du rouge), sur le vert et le rouge lisibles du blanc d'Apple ; grise, la volatilité et
+   le taux prennent le gris 5 et le libellé ; les longs et les shorts, deux gris du clair. */
+html.v2.clair :is(.cmk-pct.hausse,#jdc#jdc#jdc#jdc#jdc){background:#248A3D!important;color:#FFFFFF!important}
+html.v2.clair :is(.cmk-pct.baisse,#jdc#jdc#jdc#jdc#jdc){background:#D70015!important;color:#FFFFFF!important}
+html.v2.clair :is(.cmk-pct.neutre,.cmk-pct.egal,#jdc#jdc#jdc#jdc#jdc){background:#E5E5EA!important;color:#1D1D1F!important}
+html.v2.clair :is(.cmk-t-bar,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
+html.v2.clair :is(.cmk-t-bar i,.cmk-t-bl span:first-child::before,#jdc#jdc#jdc#jdc#jdc){background:#3A3A3C!important}
+html.v2.clair :is(.cmk-t-bl span:last-child::before,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
+html.v2.clair :is(.cm-neuf.cmk-n .cm-pile-a::after,#jdc#jdc#jdc#jdc#jdc){border-color:#FFFFFF!important}

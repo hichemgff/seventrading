@@ -11,7 +11,7 @@
    couleur pleine ; l'or = l'action principale (cm-btn.cm-dore, la capsule
    teintée d'or d'Apple). Rien ne tourne, ne respire ni ne balaie.
    ══════════════════════════════════════════════════════════════════════ */
-.cm,.cm-ov,.cm-sv,.cm-pv,.cm-gv,#sf-toast,#soc-lb{
+.cm,.cm-ov,.cm-sv,.cm-pv,.cm-gv,.cmx,#sf-toast,#soc-lb{
   --cm-v:#30D158;--cm-v-l:#30D158;--cm-r:#FF453A;--cm-r-l:#FF453A;--cm-o:#FF9F43;
   --cm-tx:#FFFFFF;--cm-mu:rgba(235,235,245,.6);--cm-mu2:rgba(235,235,245,.42);
   --cm-ln:rgba(84,84,88,.45);--cm-ln2:rgba(84,84,88,.65);
@@ -23,12 +23,12 @@
   --cm-doux:cubic-bezier(.32,.72,0,1);--cm-ressort:cubic-bezier(.34,1.36,.64,1);
   font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif);
   font-variant-numeric:tabular-nums;color:var(--cm-tx);letter-spacing:normal;text-transform:none;-webkit-font-smoothing:antialiased}
-.cm *,.cm-ov *,.cm-sv *,.cm-pv *,.cm-gv *{box-sizing:border-box}
-.cm svg,.cm-ov svg,.cm-sv svg,.cm-pv svg,.cm-gv svg,#soc-lb svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.cm svg .p,.cm-ov svg .p,.cm-sv svg .p,.cm-pv svg .p,.cm-gv svg .p{fill:currentColor;stroke:none}
-.cm button,.cm-ov button,.cm-sv button,.cm-pv button,.cm-gv button{font-family:inherit;letter-spacing:0;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.cm button:disabled,.cm-ov button:disabled,.cm-sv button:disabled,.cm-pv button:disabled,.cm-gv button:disabled{cursor:default}
-#view-commu :focus-visible,#sf-prof :focus-visible,#sf-story :focus-visible,#soc-lb :focus-visible,#cm-pv :focus-visible,#cm-gv :focus-visible{outline:2px solid rgba(255,255,255,.85)!important;outline-offset:2px!important}
+.cm *,.cm-ov *,.cm-sv *,.cm-pv *,.cm-gv *,.cmx *{box-sizing:border-box}
+.cm svg,.cm-ov svg,.cm-sv svg,.cm-pv svg,.cm-gv svg,.cmx svg,#soc-lb svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cm svg .p,.cm-ov svg .p,.cm-sv svg .p,.cm-pv svg .p,.cm-gv svg .p,.cmx svg .p{fill:currentColor;stroke:none}
+.cm button,.cm-ov button,.cm-sv button,.cm-pv button,.cm-gv button,.cmx button{font-family:inherit;letter-spacing:0;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cm button:disabled,.cm-ov button:disabled,.cm-sv button:disabled,.cm-pv button:disabled,.cm-gv button:disabled,.cmx button:disabled{cursor:default}
+#view-commu :focus-visible,.cmx :focus-visible,#sf-prof :focus-visible,#sf-story :focus-visible,#soc-lb :focus-visible,#cm-pv :focus-visible,#cm-gv :focus-visible{outline:2px solid rgba(255,255,255,.85)!important;outline-offset:2px!important}
 .cm .pos,.cm-ov .pos,.cm-sv .pos,.cm-pv .pos,.cm-gv .pos{color:var(--cm-v-l)}
 .cm .neg,.cm-ov .neg,.cm-sv .neg,.cm-pv .neg,.cm-gv .neg{color:var(--cm-r-l)}
 .cm .tv-mu,.cm-sv .tv-mu{color:var(--cm-mu)}
@@ -417,9 +417,9 @@
   .cm-ligne>.cm-nom{display:inline-flex;align-items:center;min-height:40px}
 }
 /* Moins de mouvement : rien ne bouge. */
-html.v2-calme :is(.cm,.cm-ov,.cm-sv) *,html.v2-calme :is(.cm,.cm-ov,.cm-sv) *::before,html.v2-calme :is(.cm,.cm-ov,.cm-sv) *::after{animation:none!important;transition:none!important}
+html.v2-calme :is(.cm,.cm-ov,.cm-sv,.cmx) *,html.v2-calme :is(.cm,.cm-ov,.cm-sv,.cmx) *::before,html.v2-calme :is(.cm,.cm-ov,.cm-sv,.cmx) *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){
-  :is(.cm,.cm-ov,.cm-sv) *,:is(.cm,.cm-ov,.cm-sv) *::before,:is(.cm,.cm-ov,.cm-sv) *::after{animation:none!important;transition:none!important}
+  :is(.cm,.cm-ov,.cm-sv,.cmx) *,:is(.cm,.cm-ov,.cm-sv,.cmx) *::before,:is(.cm,.cm-ov,.cm-sv,.cmx) *::after{animation:none!important;transition:none!important}
 }
 
 /* Ta présence repliée : une ligne de résumé (pseudo, classement, comparer, story) et « Régler » ; dépliée,

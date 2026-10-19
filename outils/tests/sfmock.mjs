@@ -8,31 +8,55 @@ export async function communaute(p,opts={}){
     // Comme Firestore : un tableau dans un tableau est refusé (« Nested arrays are not supported »).
     const imbrique=v=>Array.isArray(v)?v.some(x=>Array.isArray(x)||imbrique(x)):(v&&typeof v==='object'?Object.values(v).some(imbrique):false);
     const refuse=(f,chemin,v)=>{if(imbrique(v)){const e=new Error('Function '+f+'() called with invalid data. Nested arrays are not supported (found in document '+chemin+')');e.code='invalid-argument';window.__refus=(window.__refus||[]).concat(chemin);throw e}};
+    const ecoutes=[];
+    const dmKo=p=>!!opts.dmKo&&/^conversations(\/|$)/.test(p||'');
+    const relancer=()=>setTimeout(()=>ecoutes.forEach(L=>L.on&&L.tirer&&L.tirer()),5);
+    window.__relancer=relancer;
     const F=window.fbFns=Object.assign({},window.fbFns||{},{
       collection:(_,...a)=>({path:cle(a)}),
       doc:(_,...a)=>({path:cle(a),id:parts(a).slice(-1)[0]}),
       query:(c,...o)=>({path:c.path,o}),
       orderBy:(f,d)=>({t:'o',f,d}),limit:n=>({t:'l',n}),where:(f,op,v)=>({t:'w',f,op,v}),
-      increment:n=>({__inc:n}),
+      increment:n=>({__inc:n}),deleteField:()=>({__del:true}),
+      // L'écoute en direct : chaque écriture relance les écoutes (comme le cache local de Firestore, sans délai notable).
+      onSnapshot(ref,next,err){
+        const L={ref,next,err,on:true};ecoutes.push(L);
+        const tirer=()=>{if(!L.on)return;
+          if(dmKo(ref.path)){L.on=false;const e=new Error('denied');e.code='permission-denied';if(err)err(e);return}
+          if(ref.id&&ref.path.split('/').length%2===0){const v=db[ref.path];next({exists:()=>!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined,id:ref.id});return}
+          F.getDocs(ref.o?ref:{path:ref.path,o:[]}).then(next)};
+        L.tirer=tirer;setTimeout(tirer,0);
+        return ()=>{L.on=false};
+      },
       async getDocs(q){
+        if(dmKo(q.path)){const e=new Error('denied');e.code='permission-denied';throw e}
         const pre=q.path+'/', l=[];
         Object.keys(db).forEach(k=>{if(k.startsWith(pre)&&!k.slice(pre.length).includes('/'))l.push({id:k.slice(pre.length),d:db[k]})});
-        (q.o||[]).forEach(o=>{if(o.t==='w'&&o.op==='=='){for(let i=l.length-1;i>=0;i--)if(l[i].d[o.f]!==o.v)l.splice(i,1)}});
+        (q.o||[]).forEach(o=>{if(o.t==='w'&&o.op==='=='){for(let i=l.length-1;i>=0;i--)if(l[i].d[o.f]!==o.v)l.splice(i,1)}
+          if(o.t==='w'&&o.op==='array-contains'){for(let i=l.length-1;i>=0;i--)if(!Array.isArray(l[i].d[o.f])||l[i].d[o.f].indexOf(o.v)<0)l.splice(i,1)}});
         (q.o||[]).forEach(o=>{if(o.t==='o')l.sort((a,b)=>(o.d==='desc'?-1:1)*((a.d[o.f]||0)-(b.d[o.f]||0)))});
         const lim=(q.o||[]).find(o=>o.t==='l'); const r=lim?l.slice(0,lim.n):l;
         return {forEach:f=>r.forEach(x=>f({id:x.id,data:()=>JSON.parse(JSON.stringify(x.d))}))};
       },
-      async getDoc(d){const v=db[d.path];return {exists:()=>!!v,data:()=>v}},
+      async getDoc(d){if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}const v=db[d.path];return {exists:()=>!!v,data:()=>v}},
       async addDoc(c,v){
+        if(dmKo(c.path)){const e=new Error('denied');e.code='permission-denied';throw e}
+        relancer();
         if(opts.strict&&c.path==='posts'&&Object.keys(v).some(k=>!['uid','pseudo','texte','img','cree','votes','nCom'].includes(k))){const e=new Error('denied');e.code='permission-denied';throw e}
         const id='x'+(nid++);refuse('addDoc',c.path+'/'+id,v);db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));return {id}},
       async setDoc(d,v){
         if(opts.strict&&d.path.startsWith('public/')&&'av' in v){const e=new Error('denied');e.code='permission-denied';throw e}
+        if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}
+        // une conversation déjà là : la règle refuse de la recréer (setDoc d'un document existant = mise à jour)
+        if(/^conversations\/[^/]+$/.test(d.path)&&db[d.path]){const e=new Error('denied');e.code='permission-denied';throw e}
+        relancer();
         refuse('setDoc',d.path,v);db[d.path]=JSON.parse(JSON.stringify(v))},
-      async deleteDoc(d){delete db[d.path]},
-      async updateDoc(d,m){const o=db[d.path];if(!o)throw new Error('absent');refuse('updateDoc',d.path,m);
+      async deleteDoc(d){if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}delete db[d.path];relancer()},
+      async updateDoc(d,m){if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}
+        const o=db[d.path];if(!o)throw new Error('absent');refuse('updateDoc',d.path,m);
         Object.keys(m).forEach(k=>{const v=m[k];const ch=k.split('.');let t=o;for(let i=0;i<ch.length-1;i++){t[ch[i]]=t[ch[i]]||{};t=t[ch[i]]}
-          const f=ch[ch.length-1];t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))})}
+          const f=ch[ch.length-1];if(v&&v.__del){delete t[f];return}t[f]=v&&v.__inc!=null?(t[f]||0)+v.__inc:JSON.parse(JSON.stringify(v))});
+        window.__ecrits=(window.__ecrits||[]).concat({path:d.path,m:JSON.parse(JSON.stringify(m))});relancer()}
     });
     window.__db=db;
     currentUser={uid:'moi',email:'tom@jedusor.fr'};
@@ -85,5 +109,41 @@ export async function communaute(p,opts={}){
       g.beginPath();g.moveTo(x+6,Math.min(o,cl)-15);g.lineTo(x+6,Math.max(o,cl)+15);g.stroke();g.fillRect(x,Math.min(o,cl),12,Math.max(3,Math.abs(cl-o)));y=cl}
     g.strokeStyle='#f6c343';g.setLineDash([8,6]);g.beginPath();g.moveTo(0,380);g.lineTo(1200,380);g.stroke();
     db['postImg/p2']={uid:'u2',data:c.toDataURL('image/jpeg',.8)};
+    // Des conversations (opts.dm) : avec Eyniss (que je suis, un message pas lu), SniperNQ (je lui ai écrit, il a lu),
+    // et une demande de LeaScalp (que je ne suis pas).
+    if(opts.dm){
+      const m=(a,b,t,cree,x)=>Object.assign({uid:a,texte:t,cree},x||{});
+      const conv=(o,ms,x)=>{const id=['moi',o].sort().join('_'),der=ms[ms.length-1];
+        db['conversations/'+id]=Object.assign({membres:['moi',o].sort(),cree:ms[0].cree,maj:der.cree,dernier:{t:der.texte,uid:der.uid,cree:der.cree},lu:{},ok:{},noms:{moi:'TomJedusor'}},x);
+        ms.forEach((y,i)=>{db['conversations/'+id+'/messages/m'+i]=JSON.parse(JSON.stringify(y))});return id};
+      conv('u2',[m('u2','','Salut Tom ! Ta séance d’hier sur le NQ était propre, tu entres sur quel timeframe ?',now-26*3600e3),
+        m('moi','','Merci ! Je prends mes entrées sur le 1 min, confirmation au retest du VWAP.',now-25.5*3600e3),
+        m('moi','','Et toi, tu trades l’ouverture ?',now-25.4*3600e3),
+        m('u2','','Oui, les 30 premières minutes seulement 🔥',now-50*60e3),
+        m('u2','','Tu passes le CPI demain ou tu restes à plat ?',now-4*60e3)],
+        {lu:{moi:now-25*3600e3,u2:now-50*60e3},ok:{moi:true,u2:true},noms:{moi:'TomJedusor',u2:'Eyniss'}});
+      conv('u3',[m('u3','','Bien joué pour le payout 👏',now-3*86400e3),
+        m('moi','','Merci ! 3 mois de discipline, ça paie enfin.',now-3*86400e3+12*60e3,{aime:{u3:true}})],
+        {lu:{moi:now-3*86400e3+12*60e3,u3:now-2*86400e3},ok:{moi:true,u3:true},noms:{moi:'TomJedusor',u3:'SniperNQ'}});
+      conv('u4',[m('u4','','Salut ! Je vois que tu es chez Apex aussi, tu as des conseils pour le PA ?',now-2*3600e3)],
+        {lu:{u4:now-2*3600e3},ok:{u4:true},noms:{u4:'LeaScalp',moi:'TomJedusor'}});
+    }
   },opts);
+}
+
+// Les cours du rail « Le marché » de la Communauté (outils/communaute/marche.js) : la séance en 40 points, et deux annonces
+// fortes américaines dans deux heures (l'agenda). Pour les contrôles de style qui passent la Communauté.
+export async function marcheSimule(p,o={}){
+  const sp=(b,d,n=40)=>Array.from({length:n},(_,i)=>+(b+d*(i/(n-1))+Math.sin(i/3)*Math.abs(d)*.18).toFixed(2));
+  const C={NQ:{p:25210.5,pc:25012.25,pct:.79,s:sp(25012,198)},ES:{p:6702.25,pc:6688.5,pct:.21,s:sp(6688,14)},YM:{p:46010,pc:46180,pct:-.37,s:sp(46180,-170)},
+    RTY:{p:2461.3,pc:2470.1,pct:-.36,s:sp(2470,-9)},VIX:{p:17.42,pc:16.8,pct:3.69,s:sp(16.8,.62)},DXY:{p:98.41,pc:98.52,pct:-.11,s:sp(98.52,-.11)},
+    US10Y:{p:4.031,pc:4.012,pct:.47,s:sp(4.012,.019)},GC:{p:4210.4,pc:4188.2,pct:.53,s:sp(4188,22)},CL:{p:61.12,pc:62.05,pct:-1.5,s:sp(62.05,-.93)},BTC:{p:108520,pc:107200,pct:1.23,s:sp(107200,1320)}};
+  await p.route(/\/api\/marche\?q=cotes/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({t:Date.now(),cotes:C})}));
+  if(o.agenda){
+    const now=o.maintenant||Date.now(),h=3600e3;
+    const evts=[{id:'ffk1',titre:'Core CPI m/m',pays:'USD',ts:now+2*h,impact:'High',prevu:'0.3%',prec:'0.3%'},
+      {id:'ffk2',titre:'CPI y/y',pays:'USD',ts:now+2*h,impact:'High',prevu:'2.9%',prec:'2.9%'}];
+    await p.route(/\/api\/agenda/,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({t:Date.now(),evts,faibles:[],sem:[{de:'2000-01-01',a:'2100-12-31'}]})}));
+  }
+  return C;
 }

@@ -1,0 +1,70 @@
+// Les règles des messages privés dans l’émulateur Firestore de Google (le jar cloud-firestore-emulator et
+// @firebase/rules-unit-testing installés hors du dépôt, comme pour le direct et l’annuaire) :
+//   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8085   puis   node conversations.mjs 8085
+import {initializeTestEnvironment,assertSucceeds,assertFails} from '@firebase/rules-unit-testing';
+import {doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,getDocs,query,where,orderBy,limit,deleteField} from 'firebase/firestore';
+import fs from 'node:fs';
+const PORT=+process.argv[2]||8085;
+let env;
+for(let i=0;i<120;i++){try{env=await initializeTestEnvironment({projectId:'demo-minotor',firestore:{rules:fs.readFileSync(new URL('./conversations.rules',import.meta.url),'utf8'),host:'127.0.0.1',port:PORT}});break}catch(e){if(i===119)throw e;await new Promise(r=>setTimeout(r,500))}}
+const db=u=>env.authenticatedContext(u).firestore(), anon=env.unauthenticatedContext().firestore();
+const A=db('alice'),B=db('bob'),C=db('carol');
+const now=Date.now();
+const conv=(x)=>Object.assign({membres:['alice','bob'],cree:now,maj:now,dernier:{t:'Salut',uid:'alice',cree:now},lu:{alice:now},ok:{alice:true},noms:{alice:'Alice',bob:'Bob'}},x||{});
+let ok=0,ko=0;const t=async(nom,p)=>{try{await p;ok++;console.log('✓',nom)}catch(e){ko++;console.log('✗',nom,'—',e.message.split('\n')[0])}};
+await t('créer sa conversation',assertSucceeds(setDoc(doc(A,'conversations','alice_bob'),conv())));
+await t('un identifiant qui ne suit pas les membres',assertFails(setDoc(doc(A,'conversations','bob_alice'),conv({membres:['bob','alice']}))));
+await t('une conversation dont on n’est pas',assertFails(setDoc(doc(C,'conversations','alice_bob2'),conv({membres:['alice','bob2']}))));
+await t('créer en écrivant la clé de l’autre',assertFails(setDoc(doc(A,'conversations','alice_dave'),conv({membres:['alice','dave'],ok:{alice:true,dave:true}}))));
+await t('créer au nom de l’autre (dernier)',assertFails(setDoc(doc(A,'conversations','alice_dave'),conv({membres:['alice','dave'],dernier:{t:'x',uid:'dave',cree:now}}))));
+await t('un champ en trop',assertFails(setDoc(doc(A,'conversations','alice_erin'),conv({membres:['alice','erin'],pirate:1}))));
+await t('la recréer par-dessus',assertFails(setDoc(doc(B,'conversations','alice_bob'),conv({dernier:{t:'x',uid:'bob',cree:now},lu:{bob:now},ok:{bob:true}}))));
+await t('un membre la lit',assertSucceeds(getDoc(doc(B,'conversations','alice_bob'))));
+await t('un autre ne la lit pas',assertFails(getDoc(doc(C,'conversations','alice_bob'))));
+await t('un visiteur ne la lit pas',assertFails(getDoc(doc(anon,'conversations','alice_bob'))));
+await t('vérifier qu’une conversation n’existe pas encore (la sienne)',assertSucceeds(getDoc(doc(A,'conversations','alice_zed'))));
+await t('… pas celle de deux autres',assertFails(getDoc(doc(C,'conversations','alice_zed'))));
+await t('lister ses conversations',assertSucceeds(getDocs(query(collection(B,'conversations'),where('membres','array-contains','bob')))));
+await t('lister celles des autres',assertFails(getDocs(query(collection(C,'conversations'),where('membres','array-contains','bob')))));
+await t('lister sans filtre',assertFails(getDocs(collection(C,'conversations'))));
+await t('message : l’écrire',assertSucceeds(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'alice',texte:'Salut Bob',cree:now})));
+await t('message : avec une publication',assertSucceeds(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'alice',texte:'',cree:now,p:{pid:'p1',uid:'carol',ps:'Carol',ex:'Ma séance',cat:'seance',img:1}})));
+await t('message : au nom de l’autre',assertFails(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'bob',texte:'x',cree:now})));
+await t('message : un étranger',assertFails(addDoc(collection(C,'conversations','alice_bob','messages'),{uid:'carol',texte:'x',cree:now})));
+await t('message : un champ en trop',assertFails(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'alice',texte:'x',cree:now,aime:{alice:true}})));
+await t('message : trop long',assertFails(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'alice',texte:'x'.repeat(1001),cree:now})));
+await t('messages : un membre les lit',assertSucceeds(getDocs(query(collection(B,'conversations','alice_bob','messages'),orderBy('cree','desc'),limit(60)))));
+await t('messages : un autre ne les lit pas',assertFails(getDocs(collection(C,'conversations','alice_bob','messages'))));
+await t('lire : sa clé',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{'lu.bob':now+5})));
+await t('lire : la clé de l’autre',assertFails(updateDoc(doc(B,'conversations','alice_bob'),{'lu.alice':0})));
+await t('accepter : sa clé',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{'ok.bob':true})));
+await t('écrit… : sa clé',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{'ecrit.bob':now})));
+await t('écrit… : la clé de l’autre',assertFails(updateDoc(doc(B,'conversations','alice_bob'),{'ecrit.alice':now})));
+await t('son nom',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{'noms.bob':'Bobby'})));
+await t('le nom de l’autre',assertFails(updateDoc(doc(B,'conversations','alice_bob'),{'noms.alice':'Pirate'})));
+await t('répondre (dernier à son nom)',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{maj:now+9,dernier:{t:'Hello',uid:'bob',cree:now+9},'lu.bob':now+9})));
+await t('dernier au nom de l’autre',assertFails(updateDoc(doc(B,'conversations','alice_bob'),{dernier:{t:'faux',uid:'alice',cree:now+10}})));
+await t('changer les membres',assertFails(updateDoc(doc(A,'conversations','alice_bob'),{membres:['alice','carol']})));
+await t('un étranger écrit dedans',assertFails(updateDoc(doc(C,'conversations','alice_bob'),{'lu.carol':now})));
+await t('masquer pour soi',assertSucceeds(updateDoc(doc(A,'conversations','alice_bob'),{'masque.alice':now})));
+await t('supprimer la conversation',assertFails(deleteDoc(doc(A,'conversations','alice_bob'))));
+// le blocage
+await t('bloquer',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{'bloque.bob':true})));
+await t('bloqué : écrire un message',assertFails(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'alice',texte:'encore',cree:now})));
+await t('bloqué : changer le dernier message',assertFails(updateDoc(doc(A,'conversations','alice_bob'),{dernier:{t:'encore',uid:'alice',cree:now+20},maj:now+20})));
+await t('bloqué : lire reste permis',assertSucceeds(updateDoc(doc(A,'conversations','alice_bob'),{'lu.alice':now+30})));
+await t('débloquer l’autre à sa place',assertFails(updateDoc(doc(A,'conversations','alice_bob'),{'bloque.bob':deleteField()})));
+await t('débloquer',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob'),{'bloque.bob':deleteField()})));
+let mid;
+await t('débloqué : écrire de nouveau',assertSucceeds(addDoc(collection(A,'conversations','alice_bob','messages'),{uid:'alice',texte:'merci',cree:now+40}).then(r=>{mid=r.id})));
+// les likes d'un message
+await t('liker le message de l’autre',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob','messages',mid),{'aime.bob':true})));
+await t('liker à la place de l’autre',assertFails(updateDoc(doc(B,'conversations','alice_bob','messages',mid),{'aime.alice':true})));
+await t('retirer son like',assertSucceeds(updateDoc(doc(B,'conversations','alice_bob','messages',mid),{'aime.bob':deleteField()})));
+await t('changer le texte de l’autre',assertFails(updateDoc(doc(B,'conversations','alice_bob','messages',mid),{texte:'faux'})));
+await t('un étranger like',assertFails(updateDoc(doc(C,'conversations','alice_bob','messages',mid),{'aime.carol':true})));
+await t('retirer le message de l’autre',assertFails(deleteDoc(doc(B,'conversations','alice_bob','messages',mid))));
+await t('retirer son message',assertSucceeds(deleteDoc(doc(A,'conversations','alice_bob','messages',mid))));
+console.log(ok+' scénarios passent, '+ko+' échouent');
+await env.cleanup();
+process.exit(ko?1:0);

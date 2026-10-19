@@ -1,0 +1,339 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LES MESSAGES PRIVÉS (outils/communaute/messages.css, avec messages.js)
+   Les messages d'Apple et d'Instagram à la matière de Minotor : la boîte et la conversation en deux plaques de verre à
+   la hauteur de l'écran (au téléphone, la conversation par-dessus la page, sous la barre) ; les bulles grises d'iOS
+   (les tiennes à droite, en gris clair ; celles de l'autre à gauche, plus sombres), les groupes aux coins resserrés,
+   la photo de l'autre au bas de son groupe ; « Vu », « écrit… » (trois points), le cœur d'un message liké. Le rouge des
+   badges d'Apple pour ce qui n'est pas lu ; l'or pour la seule action principale (envoyer, accepter). Les arrivées : une
+   bulle qui monte d'un ressort, la conversation qui glisse ; rien en mouvement réduit.
+   ══════════════════════════════════════════════════════════════════════ */
+.cmm{--cmm-moi:#48484A;--cmm-moi-t:#FFFFFF;--cmm-lui:#2C2C2E;--cmm-lui-t:#FFFFFF;--cmm-plaque:var(--cm-teinte);
+  display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:14px;height:min(80vh,780px);min-height:480px}
+html.cmx .cmm{height:calc(100dvh - 110px)}
+.cmm-boite,.cmm-fil{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;border-radius:24px;overflow:hidden;
+  background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet)}
+.cmm-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.cmm-sp{flex:1 1 auto}
+.cmm svg,.cmm-pick svg{flex:0 0 auto}
+
+/* Les boutons de la rubrique : le rond de verre, la capsule de verre, la capsule teintée d'or (l'action principale). */
+.cmm-rond{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;padding:0;border-radius:50%;border:0;color:#fff;background:var(--cm-verre);
+  transition:background .2s,transform .25s var(--cm-ressort)}
+.cmm-rond svg{width:19px;height:19px}
+.cmm-rond:hover{background:var(--cm-verre-h)}
+.cmm-rond:active{transform:scale(.94)}
+.cmm-cap{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 16px;border-radius:999px;border:0;white-space:nowrap;
+  font-size:13.5px;font-weight:600;color:#fff;background:var(--cm-verre);transition:background .2s,color .2s,transform .25s var(--cm-ressort)}
+.cmm-cap svg{width:16px;height:16px;stroke-width:2}
+.cmm-cap:hover{background:var(--cm-verre-h)}
+.cmm-cap:active{transform:scale(.97)}
+.cmm-cap.or,.cmm-go{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(212,175,55,.2))}
+.cmm-cap.or:hover,.cmm-go:hover:not(:disabled){color:var(--ov-txt-h,#FBEBB8);background:var(--ov-fond-h,rgba(212,175,55,.28))}
+.cmm-cap.danger{color:#FF6961;background:rgba(255,69,58,.14)}
+.cmm-cap.danger:hover{background:rgba(255,69,58,.22)}
+.cmm-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 20px;border-radius:999px;border:0;white-space:nowrap;
+  font-size:14.5px;font-weight:600;transition:background .2s,color .2s,transform .25s var(--cm-ressort),opacity .2s}
+.cmm-go svg{width:18px;height:18px;stroke-width:2}
+.cmm-go:active:not(:disabled){transform:scale(.97)}
+.cmm-go:disabled{opacity:.42;color:#fff;background:var(--cm-verre)}
+
+/* ═══ LA BOÎTE ═══ */
+.cmm-b-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 18px 10px 20px}
+.cmm-b-t{margin:0;font:700 26px/1.12 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff}
+.cmm-q{position:relative;display:block;margin:0 16px 10px}
+.cmm-q>svg{position:absolute;left:13px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:rgba(235,235,245,.6);pointer-events:none}
+.cm .cmm-q input[type=search]{width:100%;height:38px;padding:0 14px 0 36px;border-radius:999px;border:0;outline:none;box-shadow:none;
+  font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);color:#fff;background:rgba(118,118,128,.24)}
+.cm .cmm-q input[type=search]:focus{background:rgba(118,118,128,.32)}
+.cm .cmm-q input::placeholder{color:rgba(235,235,245,.5)}
+.cmm-seg{display:flex;margin:0 16px 8px;width:auto}
+.cmm-seg>button{flex:1 1 0;height:32px;font-size:13px;padding:0 10px;gap:6px}
+.cmm-seg .cmm-seg-n{min-width:20px;text-align:center}
+.cmm-seg .cmm-seg-n.nl{color:#fff;background:#FF453A}
+.cmm-seg .cmm-seg-n[hidden]{display:none}
+.cmm-l{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 12px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent}
+.cmm-c-w{display:block}
+.cmm-c{position:relative;width:100%;display:flex;align-items:center;gap:12px;min-height:70px;padding:8px 12px 8px 10px;border:0;border-radius:16px;background:transparent;color:inherit;
+  text-align:left;font:inherit;transition:background .18s}
+.cmm-c:hover{background:rgba(255,255,255,.045)}
+.cmm-c.on{background:rgba(255,255,255,.09)}
+.cmm-c-av{position:relative;flex:0 0 auto;display:grid;place-items:center;width:54px;height:54px}
+.cmm-c-av .cm-av{width:54px;height:54px;font-size:18px}
+/* un trader en direct : l'anneau rouge des badges (celui des stories en direct) */
+:is(.cmm-c-av,.cmm-f-av,.cmm-deb-av,.cmm-pk-av).live::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid #FF453A;pointer-events:none}
+.cmm-c-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.cmm-c-t>b{font-size:15px;font-weight:500;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmm-c-ex{display:flex;min-width:0;font-size:13.5px;color:rgba(235,235,245,.6)}
+.cmm-c-x{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmm-c-q{flex:0 0 auto;white-space:nowrap}
+.cmm-c.nl .cmm-c-t>b{font-weight:700}
+.cmm-c.nl .cmm-c-ex{color:#fff;font-weight:600}
+.cmm-c.ec .cmm-c-x{color:rgba(235,235,245,.85);font-style:italic}
+.cmm-pt{flex:0 0 auto;width:10px;height:10px;border-radius:50%;background:#FF453A}
+.cmm-l-in .cmm-c-w{animation:cmm-in .42s var(--cm-doux) both}
+.cmm-l-in .cmm-c-w:nth-child(2){animation-delay:.03s}.cmm-l-in .cmm-c-w:nth-child(3){animation-delay:.06s}.cmm-l-in .cmm-c-w:nth-child(4){animation-delay:.09s}
+.cmm-l-in .cmm-c-w:nth-child(5){animation-delay:.12s}.cmm-l-in .cmm-c-w:nth-child(n+6){animation-delay:.15s}
+@keyframes cmm-in{from{opacity:0;transform:translateY(8px)}}
+.cmm-sq{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.cmm-sq>i{width:54px;height:54px;border-radius:50%;background:#1C1C1E}
+.cmm-sq>span{flex:1;display:flex;flex-direction:column;gap:8px}
+.cmm-sq b,.cmm-sq em{display:block;height:11px;border-radius:6px;background:#1C1C1E}
+.cmm-sq em{height:9px;background:#18181A}
+.cmm-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:36px 18px 20px}
+.cmm-vide-i{width:62px;height:62px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(235,235,245,.5);color:#fff}
+.cmm-vide-i svg{width:26px;height:26px}
+.cmm-vide>b{font-size:16px;font-weight:600;color:#fff}
+.cmm-vide>span{max-width:300px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.6)}
+.cmm-vide>button{margin-top:8px}
+
+/* ═══ LA CONVERSATION ═══ */
+.cmm-f-h{flex:0 0 auto;display:flex;align-items:center;gap:8px;min-height:68px;padding:10px 14px 10px 16px;border-bottom:1px solid rgba(84,84,88,.42);
+  position:relative;z-index:4}   /* son menu ⋯ s'ouvre par-dessus le fil (sinon le fil prend les clics) */
+.cmm-ret{display:none}
+.cmm-f-qui{min-width:0;display:flex;align-items:center;gap:11px;height:48px;padding:0 10px 0 2px;border:0;border-radius:14px;background:none;color:inherit;text-align:left;font:inherit;transition:background .18s}
+.cmm-f-qui:hover{background:rgba(255,255,255,.05)}
+.cmm-f-av{position:relative;display:grid;place-items:center;flex:0 0 auto}
+.cmm-f-av .cm-av{width:42px;height:42px;font-size:15px}
+.cmm-f-n{min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.2}
+.cmm-f-n b{font-size:16px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmm-f-n em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.6);white-space:nowrap}
+.cmm-ec-t{color:rgba(235,235,245,.85)}
+.cmm-menu{position:relative}
+.cmm-menu .cm-menu-l{right:0;left:auto;top:calc(100% + 6px);min-width:250px}
+.cmm-f-in .cmm-flux,.cmm-f-in .cmm-f-h,.cmm-f-in .cmm-bas{animation:cmm-f-in .34s var(--cm-doux) both}
+@keyframes cmm-f-in{from{opacity:0;transform:translateX(10px)}}
+.cmm-flux{position:relative;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 18px 10px;display:flex;flex-direction:column;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.16) transparent;outline:none}
+.cmm-flux>:first-child{margin-top:auto}
+/* le début de la conversation : la photo, le nom, ce qui vous lie */
+.cmm-deb{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:18px 12px 26px}
+.cmm-deb-av{position:relative;display:grid;place-items:center;margin-bottom:8px}
+.cmm-deb-av .cm-av{width:92px;height:92px;font-size:30px}
+.cmm-deb>b{font:700 21px/1.2 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff}
+.cmm-deb>em{font-style:normal;font-size:13px;color:rgba(235,235,245,.6)}
+.cmm-deb>span{font-size:13px;color:rgba(235,235,245,.6)}
+.cmm-deb>button{margin-top:12px}
+.cmm-plus{align-self:center;margin:4px 0 12px;height:32px;padding:0 14px;border-radius:999px;border:0;font-size:12.5px;font-weight:600;color:#fff;background:var(--cm-verre)}
+.cmm-plus:hover{background:var(--cm-verre-h)}
+/* le jour reste en haut pendant qu'on remonte (une pastille de verre, comme les messages d'iOS) ; l'heure d'un nouveau
+   moment du même jour reste à sa place */
+.cmm-jour{position:sticky;top:2px;z-index:2;display:flex;justify-content:center;margin:14px 0 8px;pointer-events:none}
+.cmm-jour>span{padding:4px 11px;border-radius:999px;font-size:12px;font-weight:600;color:rgba(235,235,245,.7);background:rgba(28,28,30,.78);
+  -webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.cmm-jour.h{position:static;margin:12px 0 6px}
+.cmm-jour.h>span{padding:0;font-weight:500;color:rgba(235,235,245,.5);background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* un message : la photo de l'autre au bas de son groupe, la bulle, ses gestes au survol */
+.cmm-m{position:relative;display:flex;align-items:flex-end;gap:8px;margin-top:2px;max-width:100%}
+.cmm-m.deb{margin-top:8px}
+.cmm-m.moi{flex-direction:row-reverse}
+.cmm-m-av{flex:0 0 auto;width:30px;height:30px;display:grid;place-items:center}
+.cmm-m-av .cm-av{width:30px;height:30px;font-size:11px}
+.cmm-m-c{position:relative;min-width:0;max-width:min(560px,72%);display:flex;flex-direction:column;gap:4px}
+.cmm-m.moi .cmm-m-c{align-items:flex-end}
+.cmm-bulle{max-width:100%;padding:9px 14px;border-radius:20px;font-size:15px;line-height:1.38;overflow-wrap:anywhere;white-space:normal;cursor:default;-webkit-user-select:text;user-select:text}
+.cmm-m.lui .cmm-bulle{color:var(--cmm-lui-t);background:var(--cmm-lui)}
+.cmm-m.moi .cmm-bulle{color:var(--cmm-moi-t);background:var(--cmm-moi)}
+.cmm-bulle a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* les coins d'un groupe : resserrés du côté où la conversation continue (comme iMessage) */
+.cmm-m.lui:not(.deb) .cmm-bulle{border-top-left-radius:6px}
+.cmm-m.lui:not(.fin) .cmm-bulle{border-bottom-left-radius:6px}
+.cmm-m.moi:not(.deb) .cmm-bulle{border-top-right-radius:6px}
+.cmm-m.moi:not(.fin) .cmm-bulle{border-bottom-right-radius:6px}
+.cmm-m.emoji .cmm-bulle{padding:0 2px;font-size:44px;line-height:1.12;background:none!important}
+.cmm-m.envoi .cmm-bulle{opacity:.72}
+.cmm-m.echec .cmm-bulle{opacity:.55}
+.cmm-reessai{align-self:flex-end;height:26px;padding:0 10px;border-radius:999px;border:0;font-size:12px;font-weight:600;color:#FF6961;background:rgba(255,69,58,.12)}
+.cmm-reessai:hover{background:rgba(255,69,58,.2)}
+/* le cœur d'un message liké (comme Instagram), posé sous le coin de la bulle */
+.cmm-m.aime{margin-bottom:14px}
+.cmm-m-coeur{position:absolute;bottom:-15px;display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 6px;border-radius:999px;color:#fff;background:#2C2C2E;
+  border:2px solid #0E0E10;font-size:11px;font-weight:700}
+.cmm-m-coeur svg{width:13px;height:13px;fill:currentColor;stroke:none}
+.cmm-m-coeur em{font-style:normal;color:#fff}
+.cmm-m.lui .cmm-m-coeur{left:10px}
+.cmm-m.moi .cmm-m-coeur{right:10px}
+.cmm-pop{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;color:#fff;pointer-events:none;animation:cmm-pop .85s var(--cm-ressort) both}
+.cmm-pop svg{width:54px;height:54px;fill:currentColor;stroke:none}
+@keyframes cmm-pop{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1.15)}65%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1) translateY(-14px)}}
+.cmm-m-act{align-self:center;display:flex;gap:4px;opacity:0;transition:opacity .15s}
+.cmm-m:hover .cmm-m-act,.cmm-m:focus-within .cmm-m-act,.cmm-m.act .cmm-m-act{opacity:1}
+.cmm-m-b{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:0;color:rgba(235,235,245,.7);background:transparent;transition:background .15s,color .15s}
+.cmm-m-b svg{width:16px;height:16px}
+.cmm-m-b:hover{color:#fff;background:rgba(255,255,255,.08)}
+.cmm-m-b.on{color:#fff}
+.cmm-m-b.on svg{fill:currentColor;stroke:none}
+.cmm-m-h{align-self:center;padding:0 4px;font-size:11.5px;color:rgba(235,235,245,.5);white-space:nowrap}
+/* une bulle qui arrive : elle monte d'un ressort, depuis son côté */
+.cmm-m.neuf .cmm-m-c{animation:cmm-bulle .42s var(--cm-ressort) both}
+.cmm-m.moi.neuf .cmm-m-c{transform-origin:100% 100%}
+.cmm-m.lui.neuf .cmm-m-c{transform-origin:0 100%}
+@keyframes cmm-bulle{from{opacity:0;transform:translateY(14px) scale(.86)}}
+.cmm-st{align-self:flex-end;margin:4px 6px 0 0;font-size:11.5px;font-weight:500;color:rgba(235,235,245,.5)}
+.cmm-st.vu{color:rgba(235,235,245,.72)}
+/* « écrit… » : trois points dans une bulle */
+.cmm-dots{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 15px}
+.cmm-dots i{width:8px;height:8px;border-radius:50%;background:rgba(235,235,245,.6);animation:cmm-dot 1.2s ease-in-out infinite}
+.cmm-dots i:nth-child(2){animation-delay:.16s}.cmm-dots i:nth-child(3){animation-delay:.32s}
+@keyframes cmm-dot{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.cmm-m.ecrit .cmm-m-c{animation:cmm-bulle .38s var(--cm-ressort) both}
+/* une publication envoyée */
+.cmm-pc{display:flex;flex-direction:column;gap:0;width:270px;max-width:100%;padding:0;overflow:hidden;border-radius:18px;border:1px solid rgba(255,255,255,.08);
+  background:#1C1C1E;color:#fff;text-align:left;font:inherit;transition:background .18s,transform .25s var(--cm-ressort)}
+.cmm-pc:hover{background:#232325}
+.cmm-pc:active{transform:scale(.985)}
+.cmm-pc-h{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.cmm-pc-h .cm-av{width:24px;height:24px;font-size:9px}
+.cmm-pc-h b{min-width:0;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmm-pc-h em{margin-left:auto;display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;color:rgba(235,235,245,.6);white-space:nowrap}
+.cmm-pc-h em svg{width:13px;height:13px}
+.cmm-pc-v{display:block;height:150px;background:#0E0E10;overflow:hidden}
+.cmm-pc-v img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .3s}
+.cmm-pc-v img.ok{opacity:1}
+.cmm-pc-v.courbe{height:96px;padding:6px 0}
+.cmm-pc-v.courbe svg{width:100%;height:100%}
+.cmm .cmm-pc-v.courbe path{fill:none;stroke-width:2.4;vector-effect:non-scaling-stroke}
+.cmm .cmm-pc-v.courbe path.pos{stroke:#30D158}.cmm .cmm-pc-v.courbe path.neg{stroke:#FF453A}
+.cmm-pc-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:10px 12px 12px;font-size:13.5px;line-height:1.4;color:rgba(235,235,245,.86)}
+.cmm-neuf{position:absolute;left:50%;bottom:86px;z-index:3;transform:translateX(-50%);display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;
+  border-radius:999px;border:0;font-size:13px;font-weight:600;color:#fff;background:rgba(58,58,60,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  animation:cmm-in .3s var(--cm-doux) both}
+.cmm-neuf svg{width:15px;height:15px}
+.cmm-neuf[hidden]{display:none}
+
+/* ═══ EN BAS : le champ (la capsule d'iMessage), une demande, un blocage ═══ */
+.cmm-bas{flex:0 0 auto;padding:10px 14px 14px}
+.cmm-compo{position:relative}
+.cmm-champ{display:flex;align-items:flex-end;gap:8px;min-height:46px;padding:4px 4px 4px 16px;border-radius:24px;background:rgba(118,118,128,.18);
+  border:1px solid rgba(255,255,255,.06);transition:background .2s,border-color .2s}
+.cmm-champ:focus-within{background:rgba(118,118,128,.24);border-color:rgba(255,255,255,.12)}
+.cm .cmm-champ textarea{flex:1 1 auto;min-width:0;height:38px;max-height:152px;margin:0;padding:9px 0;border:0;outline:none;box-shadow:none;resize:none;overflow-y:hidden;
+  font:400 15px/1.35 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);color:#fff;background:transparent}
+.cm .cmm-champ textarea.long{overflow-y:auto}
+.cm .cmm-champ textarea::placeholder{color:rgba(235,235,245,.5)}
+.cmm-env{flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;border:0;color:rgba(235,235,245,.45);background:rgba(118,118,128,.24);
+  transition:background .2s,color .2s,transform .28s var(--cm-ressort)}
+.cmm-env svg{width:19px;height:19px;stroke-width:2.4}
+.cmm-env.pret{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(212,175,55,.26))}
+.cmm-env.pret:hover{color:var(--ov-txt-h,#FBEBB8);background:var(--ov-fond-h,rgba(212,175,55,.34))}
+.cmm-env.pret:active{transform:scale(.9)}
+.cmm-cpt{position:absolute;right:58px;bottom:-12px;font-size:11px;color:rgba(235,235,245,.5)}
+.cmm-cpt[hidden]{display:none}
+.cmm-note{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0;padding:12px 14px;border-radius:18px;font-size:13.5px;line-height:1.4;color:rgba(235,235,245,.72);background:rgba(118,118,128,.14)}
+.cmm-note>svg{width:18px;height:18px;color:rgba(235,235,245,.6)}
+.cmm-note>span{flex:1 1 200px;min-width:0}
+.cmm-note b{color:#fff;font-weight:600}
+.cmm-dem{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:14px 12px 4px;border-top:1px solid rgba(84,84,88,.42)}
+.cmm-dem p{margin:0;font-size:15px;color:#fff}
+.cmm-dem>span{max-width:360px;font-size:13px;line-height:1.4;color:rgba(235,235,245,.6)}
+.cmm-dem-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+
+/* ═══ L'ACCUEIL (aucune conversation choisie) ═══ */
+.cmm-acc{margin:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;max-width:400px;padding:30px 24px}
+.cmm-acc-i{width:96px;height:96px;margin-bottom:8px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(235,235,245,.85);color:#fff}
+.cmm-acc-i svg{width:42px;height:42px;stroke-width:1.6}
+.cmm-acc h3{margin:0;font:700 22px/1.2 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff}
+.cmm-acc p{margin:0 0 8px;font-size:14px;line-height:1.5;color:rgba(235,235,245,.6)}
+/* l'arrivée de la rubrique : les deux plaques en cascade */
+.cmm-entree .cmm-boite{animation:cmm-plaque .5s var(--cm-doux) both}
+.cmm-entree .cmm-fil{animation:cmm-plaque .5s var(--cm-doux) .06s both}
+@keyframes cmm-plaque{from{opacity:0;transform:translateY(12px) scale(.99)}}
+.cmm-entree .cmm-acc-i{animation:cmm-acc-i .7s var(--cm-ressort) .18s both}
+@keyframes cmm-acc-i{from{opacity:0;transform:scale(.6) rotate(-14deg)}}
+
+/* ═══ LES FEUILLES : nouveau message, envoyer une publication ═══ */
+.cmm-pick{display:flex;flex-direction:column;max-height:min(680px,calc(100vh - 80px))}
+.cmm-pick .cm-sheet-b{flex:1 1 auto;min-height:120px;overflow-y:auto}
+.cmm-pk-q{display:flex;align-items:center;gap:10px;margin:0 18px 6px;padding:0 0 10px;border-bottom:1px solid rgba(84,84,88,.42)}
+.cmm-pk-q>span{font-size:15px;font-weight:600;color:#fff}
+.cm-ov .cmm-pk-q input[type=search]{flex:1 1 auto;min-width:0;height:38px;padding:0 12px;border-radius:12px;border:0;outline:none;box-shadow:none;
+  font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);color:#fff;background:rgba(118,118,128,.18)}
+.cm-ov .cmm-pk-q input[type=search]:focus{background:rgba(118,118,128,.26)}
+.cmm-pk-l{padding:4px 10px 10px}
+.cmm-pk-st{margin:12px 8px 4px;font-size:12px;font-weight:600;color:rgba(235,235,245,.5)}
+.cmm-pk-r{width:100%;display:flex;align-items:center;gap:12px;min-height:60px;padding:6px 10px;border:0;border-radius:14px;background:transparent;color:inherit;text-align:left;font:inherit;transition:background .15s}
+.cmm-pk-r:hover,.cmm-pk-r:focus-visible{background:rgba(255,255,255,.05)}
+.cmm-pk-av{position:relative;display:grid;place-items:center;flex:0 0 auto}
+.cmm-pk-av .cm-av{width:44px;height:44px;font-size:15px}
+.cmm-pk-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cmm-pk-t b{font-size:15px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmm-pk-t em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmm-coche{flex:0 0 auto;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(235,235,245,.42);color:transparent;transition:background .2s,border-color .2s}
+.cmm-coche svg{width:14px;height:14px;stroke-width:2.8}
+/* cochée : le vert d'Apple et la coche blanche (les cases à cocher de la maison) */
+.cmm-pk-r.on .cmm-coche{border-color:#30D158;background:#30D158;color:#fff}
+.cmm-pk-r.on .cmm-coche svg{animation:cmm-coche .3s var(--cm-ressort) both}
+@keyframes cmm-coche{from{transform:scale(.3)}}
+.cmm-pk-vide{padding:26px 12px;text-align:center;font-size:13.5px;color:rgba(235,235,245,.6)}
+.cmm-env-b{flex:0 0 auto;display:flex;align-items:flex-end;gap:10px;padding:12px 18px 6px;border-top:1px solid rgba(84,84,88,.42)}
+.cm-ov .cmm-env-b textarea{flex:1 1 auto;min-width:0;height:42px;max-height:110px;padding:11px 14px;border-radius:21px;border:0;outline:none;box-shadow:none;resize:none;
+  font:400 15px/1.3 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);color:#fff;background:rgba(118,118,128,.18)}
+.cmm-ailleurs{flex:0 0 auto;display:flex;align-items:center;gap:12px;margin:6px 10px 10px;padding:10px 12px;border:0;border-radius:14px;background:transparent;color:#fff;text-align:left;font:inherit;transition:background .15s}
+.cmm-ailleurs:hover{background:rgba(255,255,255,.05)}
+.cmm-ailleurs>svg{width:22px;height:22px;padding:9px;box-sizing:content-box;border-radius:50%;background:#3A3A3C}
+.cmm-ailleurs span{display:flex;flex-direction:column;gap:2px;font-size:14.5px;font-weight:600}
+.cmm-ailleurs em{font-style:normal;font-size:12.5px;font-weight:400;color:rgba(235,235,245,.6)}
+.cmm-pick .cmm-note{margin:4px 18px 8px}
+
+/* Les champs de la rubrique gardent leur forme (cinq identifiants, plus forts que la règle des champs d'apple.css) :
+   la capsule de recherche, le champ d'iMessage sans cadre dans sa capsule, les champs des feuilles. */
+html.v2 :is(#cmm .cmm-champ textarea,.cmm-pick .cmm-env-b textarea,#cmmx#cmmx#cmmx#cmmx#cmmx){min-height:38px!important;margin:0!important;border:0!important;outline:none!important;
+  box-shadow:none!important;resize:none!important;color:#fff!important;font:400 15px/1.35 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important}
+html.v2 :is(#cmm .cmm-champ textarea,#cmmx#cmmx#cmmx#cmmx#cmmx){padding:9px 0!important;border-radius:0!important;background:transparent!important}
+html.v2 :is(.cmm-pick .cmm-env-b textarea,#cmmx#cmmx#cmmx#cmmx#cmmx){min-height:42px!important;padding:11px 14px!important;border-radius:21px!important;background:rgba(118,118,128,.18)!important}
+html.v2 :is(#cmm .cmm-q input,.cmm-pick .cmm-pk-q input,#cmmx#cmmx#cmmx#cmmx#cmmx){height:38px!important;min-height:38px!important;margin:0!important;border:0!important;outline:none!important;
+  box-shadow:none!important;color:#fff!important;font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important}
+html.v2 :is(#cmm .cmm-q input,#cmmx#cmmx#cmmx#cmmx#cmmx){padding:0 14px 0 36px!important;border-radius:999px!important;background:rgba(118,118,128,.24)!important}
+html.v2 :is(.cmm-pick .cmm-pk-q input,#cmmx#cmmx#cmmx#cmmx#cmmx){padding:0 12px!important;border-radius:12px!important;background:rgba(118,118,128,.18)!important}
+html.v2 :is(#cmm .cmm-q input:focus,.cmm-pick .cmm-pk-q input:focus,.cmm-pick .cmm-env-b textarea:focus,#cmmx#cmmx#cmmx#cmmx#cmmx){background:rgba(118,118,128,.3)!important}
+html.v2 :is(#cmm .cmm-q input,#cmm .cmm-champ textarea,.cmm-pick input,.cmm-pick textarea,#cmmx#cmmx#cmmx#cmmx#cmmx)::placeholder{color:rgba(235,235,245,.5)!important}
+
+/* Le profil d'un autre : « Message » à côté de Suivre. */
+.cm-pf-msg svg{width:16px;height:16px}
+/* Le menu de l'app : les conversations non lues (le rouge des badges d'Apple, comme la cloche). */
+html.v2 .nav-item .cmm-nav-n{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;
+  font:700 11.5px/1 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);font-style:normal;color:#fff;background:#FF453A}
+html.v2 .nav-item .cmm-nav-n[hidden]{display:none}
+
+/* ═══ AU TÉLÉPHONE ═══
+   La boîte prend la page ; une conversation passe par-dessus (sous la barre de la Communauté, jusqu'en bas de l'écran,
+   le clavier compris), sans la barre d'onglets. */
+@media (max-width:900px){
+  .cmm,html.cmx .cmm{display:block;height:auto;min-height:0}
+  .cmm-boite{min-height:calc(100dvh - 190px)}
+  .cmm-l{overflow:visible}
+  .cmm-fil{display:none}
+  .cmm.fil-ouvert .cmm-fil{display:flex;position:fixed;left:0;right:0;top:calc(var(--cmm-top,0px) + var(--cmm-dy,0px));height:var(--cmm-vh,100dvh);z-index:90;
+    border-radius:0;border:0;background:#000;background-image:none}
+  .cmm.fil-ouvert .cmm-fil.cmm-f-in{animation:cmm-pousse .38s var(--cm-doux) both}
+  .cmm-f-in .cmm-flux,.cmm-f-in .cmm-f-h,.cmm-f-in .cmm-bas{animation:none}
+  @keyframes cmm-pousse{from{transform:translateX(42px);opacity:.4}}
+  .cmm-ret{display:grid}
+  .cmm-f-h{min-height:58px;padding:6px 10px}
+  .cmm-flux{padding:12px 12px 8px}
+  .cmm-m-c{max-width:78%}
+  .cmm-bas{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+  html.cmm-conv #cmx-onglets{display:none!important}
+  html.cmm-conv #view-commu>.container{padding-bottom:0!important}
+  .cmm-b-h{padding:14px 12px 8px 14px}
+  .cmm-q,.cmm-seg{margin-left:12px;margin-right:12px}
+  .cmm-neuf{bottom:78px}
+}
+@media (pointer:coarse){
+  .cmm-rond,.cmm-cap{min-height:40px}
+  .cmm-rond{width:40px;height:40px}
+  .cmm-seg>button{height:36px}
+  .cmm-m-b{width:36px;height:36px}
+  .cmm-env{width:40px;height:40px}
+  .cmm-m-act{display:none}
+  .cmm-m.act .cmm-m-act{display:flex}
+}
+
+/* La typographie : l'approche serrée des titres (couche v2fort, sinon v2zero l'efface). */
+@layer v2fort{
+  html.v2 :is(.cmm-b-t,.cmm-deb>b,.cmm-acc h3,#cmf#cmf#cmf#cmf#cmf){letter-spacing:-.016em!important}
+}
+/* Moins de mouvement : rien ne bouge (les points d'« écrit… » restent posés). */
+html.v2-calme :is(.cmm-boite,.cmm-fil,.cmm-c-w,.cmm-m-c,.cmm-flux,.cmm-f-h,.cmm-bas,.cmm-acc-i,.cmm-dots i,.cmm-pop,.cmm-neuf,.cmm-coche svg){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(.cmm-boite,.cmm-fil,.cmm-c-w,.cmm-m-c,.cmm-flux,.cmm-f-h,.cmm-bas,.cmm-acc-i,.cmm-dots i,.cmm-pop,.cmm-neuf,.cmm-coche svg){animation:none!important;transition:none!important}
+}

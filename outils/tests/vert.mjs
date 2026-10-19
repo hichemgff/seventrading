@@ -13,13 +13,13 @@
 // Sans rien à signaler : « OK   aucun vert délavé ». Les sélecteurs trouvés vont aussi dans shots/vert.json.
 import fs from 'fs';
 import {ouvrir,empireGros,S} from './base.mjs';
-import {communaute} from './sfmock.mjs';
+import {communaute,marcheSimule} from './sfmock.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
 const ROUGE=A.includes('rouge'), TRAITS=A.includes('traits'), BLANC=A.includes('blanc'), PALE=A.includes('pale'), VIF=A.includes('vif'), SURFOND=A.includes('surfond'), NOIR=A.includes('noir');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(8650+W%37,W,H,false);
 await p.route(/flag-icons/,r=>r.continue());
-await empireGros(p);await communaute(p);
+await marcheSimule(p);await empireGros(p);await communaute(p,{dm:true});
 // Le cockpit Swing (outils/swing/) : seulement avec seul=swing — ses relevés réels et son trader de démonstration (swdemo.mjs).
 const SWING=SEUL.some(s=>s.startsWith('swing'));
 if(SWING){const D=await import('./swdemo.mjs');await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
@@ -49,6 +49,11 @@ const etats=[
  ['empire',"switchView('empire')"],
  ['commu fil',"switchView('commu');socOnglet('fil')"],['commu profil',"switchView('commu');sfProfil(sfMoi())"],
  ['commu explorer',"switchView('commu');socOnglet('explorer')"],['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
+ // la Communauté en plein écran (outils/communaute/plein.*, messages.*, marche.*) : les messages, une conversation, l'activité,
+ // la recherche, la carte d'un $cashtag (le rail du marché est dans « commu fil »)
+ ['commu messages',"switchView('commu');cmmOuvrir()"],['commu conversation',"switchView('commu');cmmOuvrir();cmmChoisir('moi_u2')"],
+ ['commu activité',"switchView('commu');socOnglet('fil');cmxPanneau('act')"],['commu recherche',"switchView('commu');socOnglet('fil');cmxPanneau('rech')"],
+ ['commu cashtag',"switchView('commu');cmxPanneau('');cmkCash('NQ')"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['comparaison',"switchView('comparateur');cpfAller('liste');var O=cpfOffres('eval');cpf.sel=[O[0].id,O[3].id];cpfModal(true)"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
@@ -358,7 +363,7 @@ for(const [nom,js] of etats){
       const eteint=im.some(z=>z.a<=.02)||/transparent/.test(s.backgroundImage);
       if(!fond.length&&maxA<=.2&&eteint)return;      // une lueur qui s'éteint (coin, halo)
       if(!fond.length&&maxA<=.3&&eteint&&/^radial-gradient/.test(s.backgroundImage))return;   // la lueur de coin du certificat (radiale, qui s'éteint)
-      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg,.sw-ld-p')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
+      if(!grad.length&&fond.length&&fond.every(z=>z.pl)&&(pe||e.closest('.cpd-et,.cpt-tg,.sw-ld-p,.cmk-pct')||![...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim())))return;   // un graphique en couleur pleine
       if(e.closest('.vt-cp-bar'))return;                // les barres d'un compartiment du coffre, à la couleur de sa firme (une identité)
       const pc=stops(s.backgroundColor)[0], net=pc&&pc.c===VISE&&pc.a>=.5&&!grad.length;   // un point plein : pâle (vu par « pale ») ou profond (.55, jamais plus vif que le liseré)
       if(net&&(Math.min(q.width,q.height)<=8||(q.width<=10&&q.height<=10)||(q.width<=7&&q.height<=16)||(q.width<=14&&q.height<=14&&/50%|99/.test(s.borderTopLeftRadius))))return;   // un trait, un point nets (comme un chiffre)

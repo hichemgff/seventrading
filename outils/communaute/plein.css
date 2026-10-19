@@ -1,0 +1,252 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LA COMMUNAUTÉ EN PLEIN ÉCRAN (outils/communaute/plein.css, avec plein.js)
+   html.cmx : la barre du haut de l'app, sa bande défilante et le menu s'effacent ; la Communauté a sa barre (le
+   verre de la barre d'outils de macOS 26 : le taureau et « Communauté », les rubriques au milieu, les boutons de verre
+   ronds à droite, « Publier » en capsule teintée d'or — la seule action principale —, Quitter) et, au téléphone, la
+   barre d'onglets flottante d'iOS 26 (une capsule de verre, qui se fait petite quand on descend). Les pastilles des
+   nouveautés ont le rouge des badges d'Apple (comme la cloche). Rien ne tourne, ne respire ni ne balaie ; mouvement
+   réduit : rien ne bouge.
+   ══════════════════════════════════════════════════════════════════════ */
+#cmx-barre,#cmx-onglets,#cmx-pan{display:none}
+/* La charpente de l'app s'efface : la Communauté prend tout l'écran. */
+html.v2.cmx :is(body>.hud-bar,.v2-tick,.sidebar,.sidebar-scrim){display:none!important}
+html.v2.cmx .view{padding-left:0!important}
+html.v2.cmx #view-commu>.container{padding-top:22px!important}
+html.v2.cmx{scroll-padding-top:84px}
+html.v2.cmx .v2-ile{top:76px}
+
+/* ═══ LA BARRE ═══ */
+html.v2.cmx #cmx-barre{display:flex}
+.cmx-barre{position:sticky;top:0;z-index:100;height:64px;padding:0 18px 0 16px;align-items:center;gap:14px;
+  background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  border-bottom:1px solid transparent;transition:border-color .25s,background .25s}
+html.cmx-defile .cmx-barre{border-bottom-color:rgba(84,84,88,.42);background:rgba(0,0,0,.74)}
+.cmx-g{flex:1 1 0;min-width:0;display:flex;align-items:center}
+.cmx-m{flex:0 1 auto;min-width:0;display:flex;align-items:center;justify-content:center}
+.cmx-d{flex:1 0 0;min-width:max-content;display:flex;align-items:center;justify-content:flex-end;gap:8px}
+/* le taureau et « Communauté » ; dessous, ce qui se passe en direct (un point gris, fixe) */
+.cmx-marque{display:flex;align-items:center;gap:11px;min-width:0;max-width:100%;height:46px;padding:0 12px 0 4px;border:0;border-radius:14px;background:none;color:#fff;
+  text-align:left;transition:background .2s}
+.cmx-marque:hover{background:rgba(255,255,255,.05)}
+.cmx .cmx-sceau{flex:0 0 auto;width:34px;height:34px;fill:initial;stroke:none;filter:drop-shadow(0 0 0 transparent)}
+.cmx-mt{display:flex;flex-direction:column;gap:2px;min-width:0;line-height:1.15}
+.cmx-titre{font:700 17px/1.15 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff;white-space:nowrap}
+.cmx-sous{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:500;color:rgba(235,235,245,.6);white-space:nowrap}
+.cmx-sous>i{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:#8E8E93}
+.cmx-sous>span{overflow:hidden;text-overflow:ellipsis}
+/* les rubriques : le sélecteur segmenté d'Apple, au milieu de la barre */
+.cmx-m .cm-tabs{padding:2px}
+.cmx-m .cm-tabs>button{height:36px;padding:0 14px 0 12px;font-size:13.5px;gap:7px}
+.cmx-m .cm-tabs>button svg{width:17px;height:17px}
+.cmx-m .cm-long{display:none}
+/* les boutons de verre ronds (recherche, activité, messages, plein écran, quitter) */
+.cmx-b{position:relative;flex:0 0 auto;display:grid;place-items:center;width:38px;height:38px;padding:0;border-radius:50%;border:0;color:#fff;
+  background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.09)!important;transition:background .2s,transform .25s var(--cm-ressort)}
+.cmx-b svg{width:19px;height:19px}
+.cmx-b:hover{background:rgba(255,255,255,.12)}
+.cmx-b:active{transform:scale(.94)}
+.cmx-b.on{background:rgba(255,255,255,.2)}
+.cmx-b[hidden]{display:none}
+/* les nouveautés : le rouge des badges d'Apple, le chiffre blanc */
+.cmx-n{position:absolute;top:-4px;right:-5px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;display:grid;place-items:center;
+  font:700 11px/1 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);font-style:normal;color:#fff;background:#FF453A;border:2px solid #000;pointer-events:none}
+.cmx-n[hidden]{display:none}
+/* « Publier » : la capsule teintée d'or (la seule action principale de la barre) */
+.cmx-pub{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 16px 0 13px;border-radius:999px;border:0;
+  font:600 13.5px/1 var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif);color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(212,175,55,.2));
+  transition:background .2s,color .2s,transform .25s var(--cm-ressort)}
+.cmx-pub svg{width:17px;height:17px;stroke-width:2.2}
+.cmx-pub:hover{color:var(--ov-txt-h,#FBEBB8);background:var(--ov-fond-h,rgba(212,175,55,.28))}
+.cmx-pub:active{transform:scale(.97)}
+/* la bascule Scalping · Swing, venue de la barre de l'app : son bouton rond prend le verre de la barre */
+.cmx-jdm{display:flex;align-items:center}
+.cmx-jdm:empty{display:none}
+#cmx-barre #jdm .jdm-rond{width:38px;height:38px;border-radius:999px!important;background:rgba(255,255,255,.075)!important;border:0!important;color:#fff}
+#cmx-barre #jdm .jdm-rond:hover{background:rgba(255,255,255,.12)!important}
+#cmx-barre #jdm .jdm-seg{width:188px}
+@media (max-width:1480px){html.v2 #cmx-barre .jdm-seg{display:none}html.v2 #cmx-barre .jdm-rond{display:inline-flex}}
+/* Moins de place : les libellés des rubriques laissent leur place, puis la ligne du direct, puis « Publier » se réduit. */
+@media (max-width:1300px){
+  .cmx-m .cm-tabs>button{padding:0 11px}
+  .cmx-m .cm-tabs>button .cm-tab-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cmx-m .cm-tabs>button{width:48px;justify-content:center}
+}
+@media (max-width:1080px){
+  .cmx-sous{display:none}
+  .cmx-pub span{display:none}
+  .cmx-pub{width:38px;padding:0;justify-content:center}
+}
+@media (min-width:1301px) and (max-width:1420px){.cmx-sous{display:none}}
+
+/* ═══ LES PANNEAUX : la recherche, l'activité (le verre épais des menus d'Apple) ═══ */
+html.v2.cmx #cmx-pan:not([hidden]){display:block}
+.cmx-pan{position:fixed;top:var(--cmx-pan-y,72px);right:var(--cmx-pan-d,16px);z-index:1100;width:min(440px,calc(100vw - 24px));
+  max-height:calc(100vh - var(--cmx-pan-y,72px) - 16px);overflow:auto;overscroll-behavior:contain;padding:14px;border-radius:24px;
+  background:rgba(30,30,32,.94);-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
+  border:1px solid rgba(255,255,255,.08);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.18) transparent}
+.cmx-pan.on{animation:cmx-pan-in .26s var(--cm-doux) both}
+@keyframes cmx-pan-in{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+.cmx-pan [hidden]{display:none!important}
+.cmx-pan-t{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 12px 4px}
+.cmx-pan-t b{font:700 20px/1.2 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff}
+.cmx-pan-x{display:grid;place-items:center;width:30px;height:30px;padding:0;border-radius:50%;border:0;color:#fff;background:rgba(255,255,255,.08)}
+.cmx-pan-x svg{width:14px;height:14px;stroke-width:2.2}
+.cmx-pan-x:hover{background:rgba(255,255,255,.14)}
+/* la recherche des traders (le champ du pupitre, posé ici le temps du plein écran) : la liste dans le panneau */
+.cmx-q-hote .cm-q{width:100%;align-self:stretch}
+.cmx-q-hote .cm-q>svg{top:21px}
+#cmx-pan .cm-q input#sf-q[type=search]{width:100%!important;height:42px!important;min-height:42px!important;padding:0 16px 0 40px!important;border-radius:999px!important;
+  font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;background:rgba(118,118,128,.24)!important;
+  border:0!important;box-shadow:none!important;outline:none!important}
+#cmx-pan .cm-q input#sf-q[type=search]:focus{background:rgba(118,118,128,.32)!important}
+#cmx-pan .cm-q input#sf-q::placeholder{color:rgba(235,235,245,.5)!important}
+.cmx-q-hote .cm-res{position:static;width:auto;max-height:none;margin:10px 0 0;padding:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:none}
+.cmx-q-hote .cm-res.on{display:block;animation:none}
+.cmx-rech-plus:empty{display:none}
+.cmx-rp{margin-top:14px;padding-top:12px;border-top:1px solid rgba(84,84,88,.45)}
+.cmx-rp-t{display:block;margin:0 4px 8px;font-size:12px;font-weight:600;color:rgba(235,235,245,.42)}
+.cmx-rp-l{display:flex;flex-wrap:wrap;gap:6px}
+.cmx-rp-c{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;border:0;font-size:13px;font-weight:600;color:#fff;background:#2C2C2E}
+.cmx-rp-c em{font-style:normal;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.6)}
+.cmx-rp-c:hover{background:#3A3A3C}
+
+/* ═══ L'ACTIVITÉ ═══
+   Une liste à la manière d'Instagram : la photo (deux photos pour plusieurs likes), la phrase et son heure, la vignette
+   de la publication à droite ; les nouveautés sur un léger remplissage gris. */
+.cmx-ag{margin:2px 0 0}
+.cmx-ag+.cmx-ag{margin-top:10px;padding-top:10px;border-top:1px solid rgba(84,84,88,.45)}
+.cmx-ag-t{display:flex;align-items:center;gap:8px;margin:0 4px 4px;font:700 15px/1.3 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff}
+.cmx-ag-t em{font-style:normal;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;font-size:11.5px;font-weight:700;color:#fff;background:#48484A}
+.cmx-ai{display:flex;align-items:center;gap:10px;min-height:58px;padding:6px 8px 6px 6px;border-radius:14px;transition:background .15s}
+.cmx-ai:hover{background:rgba(255,255,255,.05)}
+.cmx-ai.neuf{background:rgba(255,255,255,.045)}
+.cmx-ai-b{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:11px;min-height:44px;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;border-radius:10px}
+.cmx-ai-tx{flex:1 1 auto;min-width:0;font-size:13.5px;line-height:1.38;color:rgba(235,235,245,.86);overflow-wrap:anywhere}
+.cmx-ai-tx b{color:#fff;font-weight:600}
+.cmx-ai-tx time{color:rgba(235,235,245,.42);white-space:nowrap}
+.cmx-ai .cm-av.m{width:44px;height:44px;font-size:15px}
+.cmx-ai-pile{position:relative;flex:0 0 auto;width:44px;height:44px}
+.cmx-ai-pile .cm-av{position:absolute;width:44px;height:44px;left:0;top:0}
+.cmx-ai-pile.deux .cm-av{width:32px;height:32px;font-size:11px}
+.cmx-ai-pile.deux .cm-av:last-child{left:auto;top:auto;right:0;bottom:0;outline:2px solid #1E1E20}
+.cmx-ai-ic{flex:0 0 auto;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#3A3A3C}
+.cmx-ai-ic svg{width:21px;height:21px}
+.cmx-av-vg{flex:0 0 auto;width:44px;height:44px;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:#2C2C2E}
+.cmx-av-vg img{width:100%;height:100%;object-fit:cover;display:block}
+.cmx-av-vg.vide svg{width:20px;height:20px;color:rgba(235,235,245,.6)}
+.cmx-av-vg.courbe svg{width:40px;height:40px}
+.cmx .cmx-av-vg.courbe path{fill:none;stroke-width:2.2}
+.cmx .cmx-av-vg.courbe path.pos{stroke:#30D158}.cmx .cmx-av-vg.courbe path.neg{stroke:#FF453A}
+.cmx-ai-suivre,.cmx-ai-non{flex:0 0 auto;height:32px;padding:0 14px;border-radius:999px;border:0;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.1);white-space:nowrap}
+.cmx-ai-suivre:hover,.cmx-ai-non:hover{background:rgba(255,255,255,.16)}
+.cmx-ai-suivre.on{color:rgba(235,235,245,.6);background:rgba(118,118,128,.16)}
+.cmx-ai-act{flex:0 0 auto;display:flex;gap:6px}
+.cmx-ai-ok{height:32px;padding:0 14px;border-radius:999px;border:0;font-size:12.5px;font-weight:600;color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(212,175,55,.2))}
+.cmx-ai-ok:hover{color:var(--ov-txt-h,#FBEBB8);background:var(--ov-fond-h,rgba(212,175,55,.28))}
+.cmx-act-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:22px 12px 16px}
+.cmx-act-vi{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:2px solid rgba(235,235,245,.55);color:#fff;margin-bottom:4px}
+.cmx-act-vi svg{width:26px;height:26px}
+.cmx-act-vide b{font-size:16px;font-weight:600;color:#fff}
+.cmx-act-vide>span:last-child{font-size:13px;line-height:1.45;color:rgba(235,235,245,.6);max-width:280px}
+@media (pointer:coarse){.cmx-ai-suivre,.cmx-ai-non,.cmx-ai-ok{height:40px}}
+
+/* ═══ LE PUPITRE, AU FIL SEULEMENT ═══
+   Dans le plein écran, la barre nomme l'endroit et porte les rubriques et la recherche : le pupitre ne garde que le
+   direct (la ligne du jour, la phrase en titre, les quatre chiffres, le pouls) et ne reste qu'au Fil. */
+html.cmx #cm:not([data-onglet=fil]) #cm-seuil{display:none}
+html.cmx #cm-seuil h1{display:none}
+html.cmx #cm-seuil{padding-top:20px}
+html.cmx #cm-seuil .cm-s-phrase{margin:2px 0 0;max-width:min(56ch,calc(100% - 340px));text-wrap:balance;font:700 26px/1.18 -apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;color:#fff}
+html.cmx #cm-seuil .cm-s-haut{gap:0}
+html.cmx #cm-seuil .cm-s-instr{margin-top:18px}
+html.cmx #cm-seuil .cm-s-bas{padding-top:4px;padding-bottom:6px}
+html.cmx .cm-fil-rail{top:80px}
+html.cmx .cm-neuf{top:76px}
+
+/* ═══ L'ARRIVÉE ═══
+   La barre descend, la page arrive (un léger zoom, un fondu), les stories entrent une à une la première fois que le fil
+   arrive ; sous la View Transition, la même cascade joue dans l'app qui s'ouvre. */
+html.cmx-entree .cmx-barre{animation:cmx-barre-in .5s var(--cm-doux) both}
+@keyframes cmx-barre-in{from{opacity:0;transform:translateY(-10px)}}
+html.cmx-entree #view-commu>.container{animation:cmx-page-in .6s var(--cm-doux) both}
+@keyframes cmx-page-in{from{opacity:0;transform:scale(.985) translateY(10px)}}
+html.cmx-entree #cmx-onglets{animation:cmx-ong-in .55s var(--cm-ressort) .08s both}
+@keyframes cmx-ong-in{from{opacity:0;transform:translateY(28px) scale(.96)}}
+.cm-st.cmx-pop .cm-story{animation:cmx-story-in .55s var(--cm-ressort) both}
+.cm-st.cmx-pop .cm-story:nth-child(2){animation-delay:.04s}.cm-st.cmx-pop .cm-story:nth-child(3){animation-delay:.08s}
+.cm-st.cmx-pop .cm-story:nth-child(4){animation-delay:.12s}.cm-st.cmx-pop .cm-story:nth-child(5){animation-delay:.16s}
+.cm-st.cmx-pop .cm-story:nth-child(6){animation-delay:.2s}.cm-st.cmx-pop .cm-story:nth-child(7){animation-delay:.24s}
+.cm-st.cmx-pop .cm-story:nth-child(n+8){animation-delay:.28s}
+@keyframes cmx-story-in{from{opacity:0;transform:scale(.72) translateY(6px)}}
+
+/* ═══ L'APP QUI S'OUVRE, L'APP QUI SE REFERME (View Transition) ═══
+   S'ouvrir : la Communauté grandit depuis l'entrée du menu (les keyframes cmx-vt-ouvre sont écrites par plein.js avec
+   la place de l'entrée), l'app derrière recule et s'assombrit, le taureau passe d'une barre à l'autre. Se refermer :
+   l'inverse, vers l'entrée du menu. */
+html.cmx-vt-ouvre::view-transition-new(root){animation:cmx-vt-ouvre .56s cubic-bezier(.2,.86,.24,1) both}
+html.cmx-vt-ouvre::view-transition-old(root){animation:cmx-vt-recule .56s cubic-bezier(.2,.86,.24,1) both}
+@keyframes cmx-vt-recule{to{transform:scale(.94);opacity:.35;filter:brightness(.5)}}
+html.cmx-vt-ferme::view-transition-old(root){z-index:2;animation:cmx-vt-ferme .5s cubic-bezier(.32,.72,0,1) both}
+html.cmx-vt-ferme::view-transition-new(root){animation:cmx-vt-revient .5s cubic-bezier(.32,.72,0,1) both}
+@keyframes cmx-vt-revient{from{transform:scale(.94);opacity:.35;filter:brightness(.5)}}
+html.cmx-vt :is(body>.hud-bar .hud-seal,.cmx-barre .cmx-sceau){view-transition-name:cmx-sceau}
+html.cmx-vt::view-transition-group(cmx-sceau){animation-duration:.56s;animation-timing-function:cubic-bezier(.2,.86,.24,1)}
+
+/* ═══ AU TÉLÉPHONE ═══
+   La barre : le taureau et « Communauté », la recherche, l'activité, les messages, la bascule des modes, Quitter. Les
+   rubriques dans la barre d'onglets flottante du bas ; elle se fait petite quand on descend (les libellés s'effacent). */
+@media (max-width:900px){
+  .cmx-barre{height:56px;padding:0 10px 0 8px;gap:6px;padding-top:env(safe-area-inset-top);height:calc(56px + env(safe-area-inset-top))}
+  .cmx-m,.cmx-sous,.cmx-pub,.cmx-b-plein{display:none!important}
+  .cmx-d{gap:6px}
+  .cmx-marque{gap:8px;padding:0 6px 0 2px;height:44px}
+  .cmx .cmx-sceau{width:30px;height:30px}
+  .cmx-titre{font-size:17px}
+  html.v2.cmx #cmx-onglets{display:block}
+  .cmx-onglets{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:1000;max-width:460px;margin:0 auto;padding:5px;border-radius:32px;
+    background:rgba(30,30,32,.74);-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);
+    border:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 0 rgba(255,255,255,.1)!important;
+    transition:max-width .45s var(--cm-doux),padding .3s var(--cm-doux),bottom .3s var(--cm-doux)}
+  .cmx-onglets .cm-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%;max-width:none;gap:0;padding:0;border-radius:27px;background:transparent;overflow:visible}
+  .cmx-onglets .cm-tabs>button{flex-direction:column;gap:3px;height:54px;padding:0 2px;border-radius:27px;font-size:11px;font-weight:600;transition:height .3s var(--cm-doux),color .25s}
+  .cmx-onglets .cm-tabs>button svg{width:22px;height:22px}
+  .cmx-onglets .cm-tabs>button .cm-tab-l{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .cmx-onglets .cm-tabs>button .cm-tab-c{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:1.1;transition:opacity .2s,max-height .3s}
+  .cmx-onglets .cm-tabs .cm-pil{border-radius:27px}
+  .cmx-onglets .cm-tabs>button .cm-tab-n{position:absolute;top:3px;right:calc(50% - 22px)}
+  /* petite : les libellés s'effacent, la capsule se resserre */
+  html.cmx-mini .cmx-onglets{max-width:300px;padding:3px}
+  html.cmx-mini .cmx-onglets .cm-tabs>button{height:42px}
+  html.cmx-mini .cmx-onglets .cm-tabs>button .cm-tab-c{opacity:0;max-height:0}
+  html.cmx-mini .cmx-onglets .cm-tabs>button svg{width:21px;height:21px}
+  html.v2.cmx #view-commu>.container{padding-top:14px!important;padding-bottom:120px!important}
+  html.v2.cmx{scroll-padding-top:70px}
+  html.cmx .cm-neuf{top:66px}
+  .cmx-pan{left:8px;right:8px!important;width:auto;max-height:calc(100vh - var(--cmx-pan-y,64px) - 96px);border-radius:22px}
+  /* le pupitre du Fil, plus court : la phrase en titre, les chiffres, le pouls */
+  html.cmx #cm-seuil{padding-top:16px}
+  html.cmx #cm-seuil .cm-s-phrase{font-size:21px;max-width:none}
+  html.cmx #cm-seuil .cm-s-instr{margin-top:14px}
+  html.cmx #cm-seuil .cm-s-bas{margin-top:0;padding:6px 10px 8px}
+}
+@media (max-width:380px){
+  .cmx-titre{display:none}
+  .cmx-b,#cmx-barre #jdm .jdm-rond{width:36px;height:36px}
+}
+/* Au doigt : des cibles d'au moins 40 px. */
+@media (pointer:coarse){
+  .cmx-b,#cmx-barre #jdm .jdm-rond{width:40px;height:40px}
+  .cmx-pub{height:40px}
+}
+@media (pointer:coarse) and (max-width:380px){.cmx-b,#cmx-barre #jdm .jdm-rond{width:40px;height:40px}.cmx-d{gap:3px}}
+
+/* La typographie : l'approche serrée des titres (couche v2fort, sinon v2zero l'efface). */
+@layer v2fort{
+  html.v2 :is(.cmx-titre,.cmx-pan-t b,#cmf#cmf#cmf#cmf#cmf){letter-spacing:-.012em!important}
+  html.v2.cmx #view-commu #cm-seuil .cm-s-phrase{letter-spacing:-.022em!important}
+}
+/* Moins de mouvement : rien ne bouge (la View Transition n'est pas lancée). */
+html.v2-calme :is(.cmx-barre,.cmx-onglets,.cmx-pan,#view-commu>.container,.cm-st .cm-story){animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(.cmx-barre,.cmx-onglets,.cmx-pan,#view-commu>.container,.cm-st .cm-story){animation:none!important;transition:none!important}
+}

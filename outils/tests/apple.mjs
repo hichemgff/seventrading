@@ -15,13 +15,13 @@
 // Sans rien à signaler : « OK ». Le détail va dans shots/apple.json.
 import fs from 'fs';
 import {ouvrir,empireGros} from './base.mjs';
-import {communaute} from './sfmock.mjs';
+import {communaute,marcheSimule} from './sfmock.mjs';
 const A=process.argv.slice(2), W=+(A.find(x=>/^\d+$/.test(x))||1440), H=+(A.filter(x=>/^\d+$/.test(x))[1]||900);
 const DETAIL=A.includes('detail');
 const SEUL=(A.find(x=>x.startsWith('seul='))||'').slice(5).split(',').filter(Boolean);
 const CATS=(A.find(x=>x.startsWith('cat='))||'').slice(4).split(',').filter(Boolean);
 const {p,errs,fin}=await ouvrir(+(process.env.JD_PORT||0)+8710+W%41,W,H,false);
-await empireGros(p);await communaute(p);
+await marcheSimule(p);await empireGros(p);await communaute(p,{dm:true});
 // Le cockpit Swing (outils/swing/) : seulement avec seul=swing — ses relevés réels et son trader de démonstration (swdemo.mjs).
 const SWING=SEUL.some(s=>s.startsWith('swing'));
 if(SWING){const D=await import('./swdemo.mjs');await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
@@ -48,6 +48,11 @@ const etats=[
  ['empire',"switchView('empire')"],
  ['commu fil',"switchView('commu');socOnglet('fil')"],['commu profil',"switchView('commu');sfProfil(sfMoi())"],
  ['commu explorer',"switchView('commu');socOnglet('explorer')"],['commu classement',"switchView('commu');socOnglet('classement')"],['commu comparer',"switchView('commu');socOnglet('comparer')"],
+ // la Communauté en plein écran (outils/communaute/plein.*, messages.*, marche.*) : les messages, une conversation, l'activité,
+ // la recherche, la carte d'un $cashtag (le rail du marché est dans « commu fil »)
+ ['commu messages',"switchView('commu');cmmOuvrir()"],['commu conversation',"switchView('commu');cmmOuvrir();cmmChoisir('moi_u2')"],
+ ['commu activité',"switchView('commu');socOnglet('fil');cmxPanneau('act')"],['commu recherche',"switchView('commu');socOnglet('fil');cmxPanneau('rech')"],
+ ['commu cashtag',"switchView('commu');cmxPanneau('');cmkCash('NQ')"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],
  ['assistant',"addAccount()"],['mode trading',"mtOuvrir()"],['équation',"ouvrirRituel()"],
@@ -148,7 +153,9 @@ for(const [nom,js] of etats){
     // vert disent un état, choix de l'utilisateur (CLAUDE.md, « L'équation du risque »)
     // et la preuve d'une règle de la Discipline lue sur tes trades (.dsv-p, .dbf-p du débrief : son symbole vert « tenue », rouge « pas tenue »)
     // et l'anneau « En direct » de la Communauté (sa pastille, son badge : le rouge des badges d'Apple, comme la cloche)
+    // et les badges de la Communauté en plein écran (l'activité, les messages non lus, le point d'une conversation non lue)
     const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,.cml-live,.cml-pastille,.cml-badge,'
+      +'.cmx-n,.cmm-pt,.cmm-nav-n,.cmm-seg-n,'
       +'.sw-vo-e,.sw-feu3,.sw-sw,.eq-vo-e,.eq-fr-n>i,.eq-feu3,.eq-sa,.eq-cj-f,.eq-s3>i,.eq-etat>i,.eq-lv,.eq-ch-prog,.eq-ch-g,.eq-nv-f,.eq-cp-d,.eq-chn-s,.eq-fe-l,.eq-avv-bar,.eq-avv-nb,.eq-avv-e,.eq-avv-sq,.eq-avv-cr,.eq-avv-f,.eq-avv-gr>h4,.eq-avv-stop,.eq-avv-ch.fo,'
       +'.dsv-p,.dbf-p,.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
     const HOTES=['sw','sw-f','acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];

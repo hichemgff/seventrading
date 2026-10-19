@@ -81,6 +81,8 @@ function cmIso(ms){
   catch(_){return spIso(new Date(Number(ms)||0))}
 }
 function cmPl(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
+/* Le filtre du Fil tel qu'on le lit : « #nasdaq », ou un $cashtag en capitales (« $NQ », marche.js). */
+function cmTagLib(t){t=String(t||'');return t.charAt(0)==='$'?'$'+t.slice(1).toUpperCase():'#'+t}
 /* Un montant court pour les petites places (story, tuile) : +$473, +$12.4k. */
 function cmCourt(v){
   const n=Number(v)||0, a=Math.abs(n), sg=n>0?'+':n<0?'-':'';
@@ -405,6 +407,11 @@ function renderCommu(){
     setHTML('soc-signal','');
     if(soc.posts===null&&!soc.erreur)sfCharger();
     spRendre(h2);
+  }else if(o==='messages'){
+    // Les messages privés (messages.js) : la boîte et la conversation ; les noms et les photos viennent des profils publics.
+    setHTML('soc-signal','');
+    if(soc.public===null&&!soc.erreur)socChargerPublic();
+    if(typeof cmmRendre==='function')cmmRendre(h2);
   }else if(o==='comparer'){
     setHTML('soc-signal','');
     if(soc.partage===null&&!soc.erreur)socChargerPartage();
@@ -536,7 +543,7 @@ function sfRendre(host){
     const l=cmFiltrerSec(sfFiltrer(soc.posts)), sec=sf.sec||'tout', S=CM_SECS.find(function(x){return x[0]===sec})||CM_SECS[0];
     corps=l.length?l.map(function(p,i){return sfPostHTML(p,i)}).join('')
       :'<div class="cm-vide"><span class="cm-vide-i">'+cmI(sf.filtre==='favoris'?'signet':sf.filtre==='suivis'?'traders':S[2])+'</span><b>'+(sf.filtre==='tous'&&!sf.tag&&sec==='tout'?'Le fil t’attend':'Rien ici pour l’instant')+'</b>'
-        +'<span>'+(sf.tag?'Aucune publication ne porte #'+esc(sf.tag)+' pour l’instant.':sf.filtre==='suivis'?'Abonne-toi à des traders pour voir leurs publications ici.':sf.filtre==='favoris'?'Enregistre une publication avec le signet pour la retrouver ici.':sf.filtre==='moi'?'Tes publications apparaîtront ici.'
+        +'<span>'+(sf.tag?'Aucune publication ne porte '+esc(cmTagLib(sf.tag))+' pour l’instant.':sf.filtre==='suivis'?'Abonne-toi à des traders pour voir leurs publications ici.':sf.filtre==='favoris'?'Enregistre une publication avec le signet pour la retrouver ici.':sf.filtre==='moi'?'Tes publications apparaîtront ici.'
           :sec==='seances'?'Les séances partagées de la communauté arrivent ici : la tienne en un clic.':sec==='payouts'?'Les payouts et les challenges validés de la communauté arrivent ici, avec leur certificat.':sec==='analyses'?(sf.ana==='micro'?'Les analyses d’une entreprise ou d’un secteur arrivent ici.':'Les analyses du marché, les annonces et les news commentées arrivent ici.')
           :'Partage ta première séance : ta courbe, tes trades, ton ressenti.')+'</span>'
         +(sf.tag?'<button type="button" class="cm-btn" onclick="sf.tag=\'\';renderCommu()">Tout le fil</button>':'')+'</div>';
@@ -685,7 +692,7 @@ function sfPostHTML(p,i,o){
       +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true,this)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
       +((rep?rep.uid:p.uid)!==moi?'<button type="button" class="cm-act-b cm-rep'+(monRep?' on':'')+'" onclick="sfRepartager(\''+pid+'\')" aria-pressed="'+!!monRep+'" aria-label="Repartager">'+cmI('repartage')+'<span>'+(nRep||'')+'</span></button>'
         :(nRep?'<span class="cm-act-b cm-rep lu" data-tip="'+cmPl(nRep,'repartage')+'">'+cmI('repartage')+'<span>'+nRep+'</span></span>':''))
-      +'<button type="button" class="cm-act-b" onclick="sfPartager(\''+pid+'\')" aria-label="Partager ailleurs">'+cmI('avion')+'</button>'
+      +'<button type="button" class="cm-act-b" onclick="(typeof cmmPartager===\'function\'?cmmPartager:sfPartager)(\''+pid+'\')" aria-label="Envoyer" data-tip="Envoyer">'+cmI('avion')+'</button>'
       +'<span class="cm-sp"></span>'
       +'<button type="button" class="cm-act-b cm-save'+(sauve?' on':'')+'" onclick="sfSauver(\''+pid+'\')" aria-pressed="'+sauve+'" aria-label="Enregistrer">'+cmI(sauve?'signetp':'signet')+'</button>'
     +'</div>';
@@ -762,7 +769,7 @@ function sfFiltresHTML(){
         return '<button type="button" role="menuitemradio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="cmMenusFermer();sf.filtre=\''+x[0]+'\';renderCommu()">'+(on?cmI('check'):'<i class="cm-menu-v"></i>')+x[1]+'</button>'}).join('')+'</div></div>'
     +(sec==='analyses'?'<div class="cm-ana" role="group" aria-label="Macro ou micro">'+[['tout','Toutes'],['macro','Macro'],['micro','Micro']].map(function(x){const on=(sf.ana||'tout')===x[0];
         return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" onclick="sf.ana=\''+x[0]+'\';renderCommu()">'+x[1]+'</button>'}).join('')+'</div>':'')
-    +(sf.tag?'<button type="button" class="cm-tagon" onclick="sf.tag=\'\';renderCommu()" aria-label="Retirer le filtre #'+esc(sf.tag)+'">#'+esc(sf.tag)+cmI('croix')+'</button>':'')
+    +(sf.tag?'<button type="button" class="cm-tagon" onclick="sf.tag=\'\';renderCommu()" aria-label="Retirer le filtre '+esc(cmTagLib(sf.tag))+'">'+esc(cmTagLib(sf.tag))+cmI('croix')+'</button>':'')
   +'</div>';
 }
 /* ── Le rail de droite ── */
@@ -1736,7 +1743,8 @@ function spPageHTML(){
         +'<div class="cm-ig-id">'
           +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
             +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
-                :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>')
+                :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>'
+                  +(typeof cmmAvec==='function'?'<button type="button" class="cm-btn cm-pf-msg" onclick="cmmAvec(\''+esc(uid)+'\')">'+cmI('avion')+'Message</button>':''))
               +'<button type="button" class="cm-rond" onclick="spPartager(\''+esc(uid)+'\')" aria-label="Partager le profil" data-tip="Partager le profil">'+cmI('partage')+'</button></div></div>'
           +'<div class="cm-ig-n">'
             +'<button type="button" onclick="cmMurVoir()"><b>'+nPub+'</b><span>'+s(nPub,'publication')+'</span></button>'
