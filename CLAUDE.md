@@ -3232,8 +3232,11 @@ York. **La variation** : de 5 min à 4 h, la séance face à la clôture d'avant
 (« sur les 100 séances affichées », « du 1 avr. 2026 au 17 août 2026 »), qui suivent le glisser. Réglages `r.u` et
 `pref.obl.u`, les anciennes périodes reprises (`MT_PER_UNI`). Restent en périodes (des clôtures ou des tableaux) : les pentes,
 les séries macro, la corrélation, les secteurs, le monde, la liste de cotes, la structure du VIX, le put / call, la peur et
-l'avidité, la Fed, la courbe des taux, le Nasdaq 100 ; les petites courbes gardent la leur. À valider avec l'utilisateur :
-5 min par défaut (1 h pour un rendement et la performance relative), les ancres du 4 h.
+l'avidité, la Fed, la courbe des taux, le Nasdaq 100 ; les petites courbes gardent la leur. **Choix validés par l'utilisateur**
+(19 octobre 2026 : « Je valide tes choix, c'est parfait ») : 5 min par défaut (1 h pour un rendement et la performance
+relative), la performance relative en % depuis la première bougie affichée (plus la base 100), l'ouverture sur les 100 à 200
+dernières bougies, le fondu des heures de l'axe, les rendements de 5 min à 4 h seulement pendant leur séance de Chicago (rien
+la nuit sur le 3 mois, le 5, le 10 et le 30 ans) et le 2 ans sur cinq séances au plus, le 4 h calé sur la journée du CME.
 **Données** : `api/serie.js` (Yahoo `v8/chart` — `?s=SYM&i=5m|15m|1h|4h|1d|1wk`, bougies à l'unité ; l'ancienne forme
 `?p=1J…10A` gardée pour le cockpit Swing et la Communauté — et `spark` — `?l=` jusqu'à 20 symboles, clôtures, `&i=` ou `&p=`
 —, CDN de 60 s à 6 h selon l'unité ; non documenté), `api/macro.js` (`?id=` / `?l=` jusqu'à 12 ; `M` = 33 séries : BLS —
