@@ -485,7 +485,11 @@ Communauté marche. Seuls les deux membres lisent une conversation et ses messag
 `masque`, `bloque`, `ecrit`, `noms`) ; on n'écrit plus à qui nous a bloqué ; on ne retire que ses propres messages ; un like ne
 touche que `aime.<soi>`. Passée dans l'émulateur Firestore de Google le 19 octobre 2026 (50 scénarios :
 `outils/tests/regles/conversations.rules` et `conversations.mjs`, le jar et `@firebase/rules-unit-testing` installés hors du
-dépôt). Les trois fonctions vont à côté de `connecte()`, le `match` avec les autres :
+dépôt). Les trois fonctions vont à côté de `connecte()`, le `match` avec les autres. **Le fichier complet de la console**
+(les règles publiées jusque-là, recopiées par l'utilisateur le 19 octobre 2026, plus celles-ci) : `outils/tests/regles/firestore.rules`,
+à copier tel quel ; passé dans l'émulateur par `outils/tests/regles/complet.mjs` (78 scénarios : les 50 des conversations et 28
+sur les règles d'avant, inchangées — la comparaison avec le fichier de la console ne montre que les deux ajouts). Une règle à
+venir s'ajoute à ce fichier, et ce test avec elle :
 
 ```
 function convChamps(d) {
@@ -5831,6 +5835,7 @@ node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fi
 node cmplein.mjs 1440 900 # la Communauté en plein écran : l'entrée par le menu (la barre et le menu de l'app s'effacent), les rubriques, la recherche (« / »), l'Activité, « Le marché » (six puis « Voir les 4 autres », les tons — la volatilité et le taux en gris —, l'heure de Paris), « Aujourd'hui » (« Commenter »), les tendances, un $cashtag (le lien, le filtre, sa carte, ceux qui l'ont tradé, « Publier sur $NQ »), les nouvelles publications en direct (la pastille, posées en tête sans recharger), Échap qui quitte ; le mode clair ; rien de natif ni qui déborde (et 390 844 : la barre d'onglets du bas, la bande des marchés)
 node cmmsg.mjs 1440 900   # les messages privés : la boîte (Principal, Demandes, non-lus, pastille), une conversation (jours et heures de Paris, « Vu »), envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande (accepter, supprimer, bloquer, débloquer), envoyer une publication à plusieurs, nouveau message, « Message » d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle absente ; rien de natif ni qui déborde (et 390 844)
 node regles/conversations.mjs 8085 # la règle Firestore des conversations dans l'émulateur de Google (le jar et @firebase/rules-unit-testing installés hors du dépôt ; 50 scénarios)
+node regles/complet.mjs 8095   # le fichier de règles complet de la console (regles/firestore.rules) dans l'émulateur : les 50 scénarios des conversations et 28 sur les règles d'avant ; une erreur de syntaxe est dite tout de suite
 node cmcoms.mjs 1440 900  # les commentaires : liker un commentaire (votes.<uid>.c, un second clic le retire, un like refusé qui revient), répondre (la mention, le bandeau, rangée sous le commentaire du haut, re = son identifiant — « strict » : la règle refuse re, l'enveloppe le garde —, replier, répondre à sa réponse, Échap, supprimer), en grand (le like, répondre, Échap qui cesse de répondre sans fermer), le certificat d'un payout entier dans la publication en grand (une image, puis un carrousel) ; rien de natif, aucun title (et 390 844)
 node svtest.mjs 1440 900 # la page profil façon Instagram : la photo ronde, publications · abonnés · abonnements (la liste en feuille), bio, prop firms, 4 semaines, les records à la une, l'année et côte à côte en feuilles, Aperçu (le mur) et Trophées, une tuile en grand (← →, Échap rend le focus), Suivre, mon profil (Enregistrés), depuis le fil (et 390 844)
 node svabo.mjs           # profils privés, demandes d'abonnement
