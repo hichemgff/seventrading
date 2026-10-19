@@ -212,7 +212,8 @@ function cpfSwingPill(p){var s=cpfSwing(p);return s?' <em class="cpf-swing" data
 // du Scalping, la nuit ne compte pas.
 function cpfEtapes(p){var n=+(p&&p.etapes)||0;return p&&p.type!=='direct'&&n>=2?n:0}
 function cpfPastillesFormule(p){
-  var n=cpfEtapes(p);
+  // les étapes, seulement quand le nom de la formule ne les dit pas déjà (« 2-Step · Standard » de FTMO)
+  var n=/\d\s*-\s*step|[ée]tapes?/i.test(String(p&&p.nom||''))?0:cpfEtapes(p);
   return (p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+(n?' <em class="cpf-direct cpf-etapes" data-tip="'+esc('Une évaluation en '+n+' étapes : un objectif à atteindre à chacune')+'">'+n+' étapes</em>':'');
 }
 // Dans le comparateur Swing, sur « Tout », chaque offre dit son marché (futures, ou forex et CFD).
@@ -762,7 +763,7 @@ function cpfFicheHTML(){
         +cpfKV('Max comptes',f.comptesMax||(l.comptesMax?String(l.comptesMax):'—'))+'</div>';
   }
   return '<div class="cpx-ov" onclick="if(event.target===this)cpxFermer()"><aside class="cpx-dr" role="dialog" aria-modal="true" aria-label="'+esc(o.p.nom+' '+cpfK(l.t))+'">'
-    +'<div class="cpx-dr-h">'+cpfLogo(f,'md')+'<span><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small><b>'+esc(o.p.nom)+'</b></span>'
+    +'<div class="cpx-dr-h">'+cpfLogo(f,'md')+'<span><small>'+esc(f.nom)+cpfDrapeau(f.pays)+'</small><b>'+esc(o.p.nom)+cpfPastillesFormule(o.p)+'</b></span>'
       +(cpf.onglet==='eval'?cpfAnneau(cpfNote(o)):'')+'<button type="button" class="cpf-x" onclick="cpxFermer()" aria-label="Fermer">×</button></div>'
     +'<div class="cpx-dr-b" data-garde="fiche">'+corps+'</div>'
     +'<div class="cpx-dr-f">'

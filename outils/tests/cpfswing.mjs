@@ -179,7 +179,7 @@ const ffx=await p.evaluate(async()=>{
   return {nom:o.f.nom+' '+o.p.nom,etapes:cpfEtapes(o.p),lev:kv.some(x=>/^Levier=/.test(x)),tr:kv.some(x=>/^Ce qu.on y trade=/.test(x)),obj:kv.filter(x=>/^Objectif/.test(x)).join(' · '),
     bonds:kv.some(x=>/^Bonds|^Contrats/.test(x)),nuit:[...d.querySelectorAll('h4')].some(h=>h.textContent==='La nuit et le week-end'),pill:(document.querySelector('#cpf-portail .cpx-dr .cpf-etapes')||{}).textContent};
 });
-ok(ffx&&ffx.lev&&ffx.tr&&ffx.nuit&&!ffx.bonds&&(ffx.etapes<2||(/puis/.test(ffx.obj)&&/étapes/.test(ffx.pill||''))),'la fiche d’un compte de forex ('+(ffx&&ffx.nom)+') : son levier, ce qu’on y trade, la nuit et le week-end'+(ffx&&ffx.etapes>=2?', ses '+ffx.etapes+' étapes et leurs objectifs ('+ffx.obj+')':''));
+ok(ffx&&ffx.lev&&ffx.tr&&ffx.nuit&&!ffx.bonds&&(ffx.etapes<2||(/puis/.test(ffx.obj)&&(/étapes/.test(ffx.pill||'')||/\d-Step/.test(ffx.nom)))),'la fiche d’un compte de forex ('+(ffx&&ffx.nom)+') : son levier, ce qu’on y trade, la nuit et le week-end'+(ffx&&ffx.etapes>=2?', ses '+ffx.etapes+' étapes et leurs objectifs ('+ffx.obj+')':''));
 await p.keyboard.press('Escape');await pause(200);
 // Le financé, en mode Swing
 await p.click('#cpf-host .cpx-seg button:has-text("Financé")');await pause(400);

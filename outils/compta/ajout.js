@@ -29,7 +29,7 @@ var CPA_ALIAS={APEX:'Apex Trader Funding',APEXTRADERFUNDING:'Apex Trader Funding
   LUCID:'Lucid Trading',LUCIDTRADING:'Lucid Trading',FUNDEDNEXT:'Funded Next',FNF:'Funded Futures Network',FUNDEDFUTURESNETWORK:'Funded Futures Network',
   TRADEDAY:'TradeDay',ALPHA:'Alpha Futures',ALPHAFUTURES:'Alpha Futures',TRADEIFY:'Tradeify',BULENOX:'Bulenox',PHIDIAS:'Phidias',
   TAKEPROFIT:'Take Profit Trader',MYFUNDED:'My Funded Futures',ELITETRADER:'Elite Trader Funding',ELITETRADERFUNDING:'Elite Trader Funding',
-  DAYTRADERS:'DayTraders.com',THE5ERS:'The5ers Futures'};
+  DAYTRADERS:'DayTraders.com',THE5ERS:'The5ers',THE5ERSFUTURES:'The5ers Futures',FIVEPERCENT:'The5ers',FTMO:'FTMO'};
 function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
 // Les logos à choisir : ceux des comptes du mode (en Scalping, ni le forex ni les programmes du swing seul). Lire un texte
 // (une capture, une facture) reconnaît toutes les firmes : cpaFirmes.
