@@ -182,8 +182,9 @@ await p.evaluate(()=>{
   closeAccountPage();openPhase('funded');switchView('dashboard');
 });
 await p.waitForTimeout(1200);
-const carte=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="BUF-APX-F"]');if(!c)return null;const r=c.getBoundingClientRect();
-  return {k:[...c.querySelectorAll('.cpt-k')].map(e=>e.textContent.replace(/\s+/g,' ').trim()),ln:(c.querySelector('.cpt-ln')||{}).textContent||'',w:Math.round(r.width),h:Math.round(r.height),bd:(c.querySelector('.cpt-bd')||{}).textContent||''}});
+// la boîte de la carte (offsetWidth, comme geoo.mjs) : sous la charge, son arrivée animée la réduit encore à l'œil
+const carte=await p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="BUF-APX-F"]');if(!c)return null;
+  return {k:[...c.querySelectorAll('.cpt-k')].map(e=>e.textContent.replace(/\s+/g,' ').trim()),ln:(c.querySelector('.cpt-ln')||{}).textContent||'',w:c.offsetWidth,h:c.offsetHeight,bd:(c.querySelector('.cpt-bd')||{}).textContent||''}});
 ok(carte&&carte.k.some(x=>/Retirable\s*\$1,500\s*plafond \$1,500/.test(x))&&/Payout n°1 disponible/.test(carte.bd),'carte Apex 50K à +$5,000 : « '+(carte&&carte.k.join(' | '))+' » · '+(carte&&carte.bd));
 ok(carte&&carte.w===320&&carte.h===599,'la carte garde 320 × 599 ('+(carte&&carte.w)+'×'+(carte&&carte.h)+')');
 await p.evaluate(()=>document.querySelector('.account-card[data-name="BUF-APX-F"]').scrollIntoView({block:'center'}));await p.waitForTimeout(900);
