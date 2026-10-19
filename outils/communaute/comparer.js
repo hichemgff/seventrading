@@ -24,6 +24,16 @@
    Au style d'Apple (13 octobre 2026) : plus de violet ni de lavande, plus de mot
    géant, de sol ni de halo dans la tête (le mot géant reste au pupitre du haut) ;
    la couleur d'un trader ne sert plus qu'à sa pastille de légende et au graphique.
+
+   Refait le 19 octobre 2026 (« fais-moi quelque chose de plus exceptionnel », sans
+   rien ajouter) : le podium — trois marches de verre qui portent leur rang en grand,
+   les avatars posés dessus, la médaille, le nombre de payouts certifiés en grand
+   chiffre —, « Ta place » en carte, la suite en liste d'Apple, les sans-payout à
+   part ; Comparer en liste groupée (l'axe du jour en tête, une ligne par trader),
+   le panneau aéré (le graphique en écran sombre, le rejeu à plat, les trades en
+   lignes à filets), la même bougie et le consensus sans plaque autour. Une arrivée
+   se joue une fois (cc-arrive : le podium se pose, les lignes en cascade) ; un
+   nouveau rendu sur place, d'autres données, se fond (cc-maj) ; le même, rien.
    ═══ */
 var CC={ouv:{},mode:{},communs:false,jour:null,centrer:true,clTout:false};
 /* Une couleur par trader, du bleu au magenta, et l'argent : ni vert, ni rouge,
@@ -45,8 +55,21 @@ var CC_IC={
   seances:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M6.5 15.5l4-4.5 3 3 4.5-6"/></svg>',
   trophee:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5.5a4 4 0 0 1-8 0z"/><path d="M8 6H5.5a2.5 2.5 0 0 0 2.6 3.6M16 6h2.5a2.5 2.5 0 0 1-2.6 3.6M12 13.5V17M8.5 20h7"/></svg>',
   cadenas:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>',
-  vide:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-2"/></svg>'
+  vide:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19h16"/><path d="M7 15v-4M12 15V7M17 15v-2"/></svg>',
+  profil:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c.9-3.7 3.7-5.7 7.2-5.7s6.3 2 7.2 5.7"/></svg>',
+  verifie:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.3 1.7 2.9-.2.9 2.8 2.4 1.6-1 2.7 1 2.7-2.4 1.6-.9 2.8-2.9-.2L12 21.2l-2.3-1.7-2.9.2-.9-2.8-2.4-1.6 1-2.7-1-2.7 2.4-1.6.9-2.8 2.9.2z"/><path d="M8.7 12.1l2.2 2.2 4.4-4.6"/></svg>'
 };
+/* Ce qui ne se lit qu'avec un lecteur d'écran (cc-sr) ; l'action d'un état vide : régler ta présence. */
+function ccPresOuvrir(){
+  if(typeof cmPresBascule==='function')cmPresBascule(true);
+  var s=document.querySelector('#soc-profil .cm-pres');if(s)s.scrollIntoView({block:'center',behavior:ccCalme()?'auto':'smooth'});
+}
+/* L'arrivée se joue une fois : cc-arrive quand la page n'est pas déjà là ; cc-maj quand elle est déjà là mais que ses
+   données ont changé (une autre période, un autre jour) ; rien quand c'est le même rendu. */
+function ccArrivee(cle,sig){
+  var prev=document.querySelector('#soc-host .cc[data-cc="'+cle+'"]');
+  return !prev?' cc-arrive':(prev.dataset.sig!==sig?' cc-maj':'');
+}
 
 /* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
 document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
@@ -145,11 +168,12 @@ function ccModeDe(T){return T.comptes.length<2?'groupe':(CC.mode[T.uid]||'groupe
 
 /* ═══ La page ═══ */
 function socComparerHTML(){
-  if(soc.partage===null)return '<div class="cc cc-cmp" data-casse="non">'+ccChargeHTML('Chargement des séances…')+'</div>';
+  if(soc.partage===null)return '<div class="cc cc-cmp" data-casse="non">'+ccChargeHTML('Chargement des séances…','cmp')+'</div>';
   try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
   var D=ccDonnees();
   if(!D.dates.length){CC.jour=null;return '<div class="cc cc-cmp" data-casse="non">'+ccVideHTML(CC_IC.seances,'Aucune séance partagée pour l’instant',
-    'Les trades importés depuis un CSV Tradovate apparaîtront ici, jour par jour, pour comparer tes séances à celles des autres traders.')+'</div>'}
+    'Les trades importés depuis un CSV Tradovate apparaîtront ici, jour par jour, pour comparer tes séances à celles des autres traders.',
+    '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>')+'</div>'}
   var communes=D.dates.filter(function(iso){return D.parJour[iso].length>=2});
   if(!soc.jourCmp||!D.parJour[soc.jourCmp])soc.jourCmp=communes[communes.length-1]||D.dates[D.dates.length-1];
   var iso=soc.jourCmp, cols=ccCouleurs(D.parJour[iso],D.ordre);
@@ -157,17 +181,25 @@ function socComparerHTML(){
   Ts.sort(function(a,b){return (b.moi-a.moi)||a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
   CC.jour={iso:iso,Ts:Ts,B:ccBornes(Ts),D:D};
   if(typeof tvBrancherTip==='function')tvBrancherTip();
-  return '<div class="cc cc-cmp" data-casse="non">'
+  var sig=ccH(iso+'|'+CC.communs+'|'+Ts.map(function(T){return T.uid+':'+T.l.length}).join(','));
+  return '<div class="cc cc-cmp'+ccArrivee('cmp',sig)+'" data-cc="cmp" data-sig="'+sig+'" data-casse="non">'
     +ccTeteHTML(D,iso,Ts,communes)
     +ccListeHTML(Ts,iso)
     +ccEnsembleHTML(Ts,iso)
   +'</div>';
 }
-function ccChargeHTML(txt){
-  return '<div class="cc-charge" role="status"><span class="cc-charge-l"><i></i><i></i><i></i></span><span>'+esc(txt)+'</span></div>';
+/* Le chargement : un squelette immobile aux mesures de la page qui arrive (rien ne saute quand elle arrive). */
+function ccChargeHTML(txt,sorte){
+  var li=function(n){var h='';for(var i=0;i<n;i++)h+='<span class="cc-sq-li"><i class="r"></i><i class="l"></i><i class="v"></i></span>';return h};
+  var corps=sorte==='cl'
+    ?'<span class="cc-sq-t"><i></i><i></i><i></i></span><span class="cc-sq-pod">'+[2,1,3].map(function(r){return '<span class="cc-sq-c p'+r+'"><i class="a"></i><i class="m"></i><i class="n"></i></span>'}).join('')+'</span>'
+      +'<span class="cc-sq-g">'+li(4)+'</span>'
+    :'<span class="cc-sq-tete"><i></i><i></i><i></i></span><span class="cc-sq-g">'+li(4)+'</span>';
+  return '<div class="cc-charge '+(sorte||'')+'" role="status"><span class="cc-sr">'+esc(txt)+'</span>'+corps+'</div>';
 }
-function ccVideHTML(ic,titre,txt){
-  return '<div class="cc-vide"><span class="cc-vide-i">'+ic+'</span><b>'+esc(titre)+'</b><p>'+esc(txt)+'</p></div>';
+/* Un état vide : la tuile grise au symbole blanc, une phrase, une action. */
+function ccVideHTML(ic,titre,txt,act){
+  return '<div class="cc-vide"><span class="cc-vide-i">'+ic+'</span><b>'+esc(titre)+'</b><p>'+esc(txt)+'</p>'+(act||'')+'</div>';
 }
 
 /* ── La tête : le jour choisi, ses chiffres, le rail des dates ── */
@@ -182,8 +214,8 @@ function ccTeteHTML(D,iso,Ts,communes){
       +'<div class="cc-tete-t">'
         +'<span class="cc-sur">'+(auj?'Aujourd’hui · ':'')+'Comparer les séances</span>'
         +'<h2>'+esc(titre)+' <span>'+dt.getFullYear()+'</span></h2>'
-        +'<p>'+(Ts.length>=2?'<b class="cc-commun">Jour commun</b>'+ccPileHTML(Ts)+esc(ccS(Ts.length,'trader'))+' ont partagé leurs trades'+(moi?', toi compris':'')+'.'
-          :(moi?'Tu es seul à avoir partagé tes trades ce jour-là.':'Un seul trader a partagé ses trades ce jour-là.'))+'</p>'
+        +'<p>'+(Ts.length>=2?'<b class="cc-commun">Jour commun</b>'+ccPileHTML(Ts)+'<span>'+esc(ccS(Ts.length,'trader'))+' ont partagé leurs trades'+(moi?', toi compris':'')+'.</span>'
+          :'<span>'+(moi?'Tu es seul à avoir partagé tes trades ce jour-là.':'Un seul trader a partagé ses trades ce jour-là.')+'</span>')+'</p>'
       +'</div>'
       +'<div class="cc-kpi">'+k(Ts.length,Ts.length>1?'traders':'trader')+k(nTr,nTr>1?'trades':'trade')+k(nC,nC>1?'comptes':'compte')
         +k(ccHM(B.d0)+'<i>–</i>'+ccHM(B.f0),'heure de Paris')+'</div>'
@@ -269,8 +301,11 @@ function ccListeHTML(Ts,iso){
     +'<div class="cc-liste-h"><h3>'+esc(ccS(Ts.length,'trader'))+' ce jour-là</h3>'
       +'<p>Clique sur un trader pour voir toutes ses séances de la journée.</p>'
       +(Ts.length>1?'<button type="button" class="cc-btn" onclick="ccTout('+(!tous)+')">'+(tous?'Tout replier':'Tout déplier')+'</button>':'')+'</div>'
-    +ccAxeHTML(B)
-    +Ts.map(function(T,i){return ccTraderHTML(T,B,iso,i)}).join('')
+    // Une liste groupée d'Apple : l'axe commun du jour en tête, une ligne par trader, séparées d'un filet.
+    +'<div class="cc-liste-g">'
+      +ccAxeHTML(B)
+      +Ts.map(function(T,i){return ccTraderHTML(T,B,iso,i)}).join('')
+    +'</div>'
   +'</section>';
 }
 function ccAxeHTML(B){
@@ -281,7 +316,7 @@ function ccAxeHTML(B){
     var p=(t-B.d)/s*100;
     h+='<span class="'+(p<4?'deb':p>96?'fin':'')+(k%2&&l.length>5?' imp':'')+(k%4&&l.length>5?' imp2':'')+'" style="left:'+p.toFixed(2)+'%">'+ccHM(t)+'</span>';
   });
-  return '<div class="cc-axe" aria-hidden="true"><span class="cc-axe-v"></span><span class="cc-axe-f">'+h+'</span></div>';
+  return '<div class="cc-axe" aria-hidden="true"><span class="cc-axe-v">Heure de Paris</span><span class="cc-axe-f">'+h+'</span><span class="cc-axe-n">Net du jour</span></div>';
 }
 function ccFriseHTML(T,B){
   var s=(B.f-B.d)||1;
@@ -290,17 +325,18 @@ function ccFriseHTML(T,B){
     return '<i class="'+(t.brut>0?'g':t.brut<0?'r':'n')+(t.n>1?' x':'')+'" style="left:'+g.toFixed(2)+'%;width:'+w.toFixed(2)+'%"></i>';
   }).join('')+'</span></span>';
 }
+/* Une ligne : l'avatar, la pastille de sa couleur et son pseudo (le contrat en pastille grise), « 5 comptes · 5 trades »
+   et ses heures, la frise de ses trades sur l'axe du jour, son net publié, le chevron. */
 function ccTraderHTML(T,B,iso,i){
   var ouv=!!CC.ouv[T.uid], h=ccH(T.uid), nT=T.g.length, nC=T.comptes.length;
-  var meta=ccHM(T.d0)+' → '+ccHM(T.d1)+(T.syms.length?' · '+T.syms.join(', '):'');
-  return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+i+'">'
+  return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+Math.min(i,12)+'">'
     +'<h3 class="cc-tr-h"><button type="button" class="cc-tr-b" id="cc-b-'+h+'" aria-expanded="'+ouv+'" aria-controls="cc-p-'+h+'" onclick="ccBasculer(this)">'
       +'<span class="cc-qui"><span class="cc-av-w">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'
-        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+'</b>'
-        +'<small>'+esc(meta)+'</small><small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'</small></span></span>'
+        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')
+          +(T.syms.length?'<em class="cc-ct">'+esc(T.syms.join(' · '))+'</em>':'')+'</b>'
+        +'<small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'<span class="cc-qui-h"> · '+ccHM(T.d0)+' → '+ccHM(T.d1)+'</span></small></span></span>'
       +ccFriseHTML(T,B)
-      +'<span class="cc-chif"><span><b>'+nC+'</b>'+(nC>1?'comptes':'compte')+'</span><span><b>'+nT+'</b>'+(nT>1?'trades':'trade')+'</span></span>'
-      +'<span class="cc-net '+tvCls(T.net)+'"><small>Net du jour</small>'+tvSigne(T.net)+'</span>'
+      +'<span class="cc-net '+tvCls(T.net)+'"><span class="cc-sr">Net du jour </span>'+tvSigne(T.net)+'</span>'
       +'<span class="cc-chev" aria-hidden="true">'+CC_IC.chev+'</span>'
     +'</button></h3>'
     +'<div class="cc-tr-p" id="cc-p-'+h+'" role="region" aria-labelledby="cc-b-'+h+'"'+(ouv?'':' hidden')+'>'+(ouv?ccPanneauHTML(T,iso):'')+'</div>'
@@ -718,19 +754,26 @@ function ccClListe(P){
   return l;
 }
 function socClassementHTML(){
-  if(soc.public===null)return '<div class="cc cc-cl" data-casse="non">'+ccChargeHTML('Chargement du classement…')+'</div>';
+  if(soc.public===null)return '<div class="cc cc-cl" data-casse="non">'+ccChargeHTML('Chargement du classement…','cl')+'</div>';
   soc.periode=soc.periode||'tout';
   try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
   var P=socPeriode(), L=ccClListe(P);
   var classes=L.filter(function(x){return x.rang>0}), autres=L.filter(function(x){return !x.rang});
-  return '<div class="cc cc-cl" data-casse="non">'
-    +ccClTeteHTML(P,L,classes)
-    +(L.length
-      ?(classes.length?ccPodiumHTML(classes.slice(0,3)):ccVideHTML(CC_IC.trophee,'Pas encore de payout certifié '+ccClPerLib(P),'Le podium se remplit au premier payout encaissé avec son certificat.'))
-        +ccClRangsHTML(classes.slice(3),autres,P)
-      :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.'))
-    +'<p class="cc-cl-leg"><span><i class="o p"></i>jour de payout certifié</span><span><i class="o"></i>jour sans payout</span>'
-      +'<em>Seuls les payouts qui ont le certificat de la prop firm comptent. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
+  var sans=typeof cmPayListe==='function'?cmPayListe().filter(function(x){return !x.cert}).length:0;
+  var sig=ccH(soc.periode+'|'+L.map(function(x){return x.uid+':'+x.val+':'+x.rang}).join(','));
+  var vide='';
+  if(!L.length)vide=ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.',
+    '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>');
+  else if(!classes.length)vide=ccVideHTML(CC_IC.trophee,'Pas encore de payout certifié '+ccClPerLib(P),'Le podium se remplit au premier payout encaissé avec son certificat.',
+    soc.periode!=='tout'?'<button type="button" class="cc-btn" onclick="soc.periode=\'tout\';renderCommu()">Voir depuis le début</button>'
+      :(sans?'<button type="button" class="cc-btn" onclick="cmCertFeuille()">'+CC_IC.verifie+'<span>Certifier mes payouts</span></button>':''));
+  return '<div class="cc cc-cl'+ccArrivee('cl',sig)+'" data-cc="cl" data-sig="'+sig+'" data-casse="non">'
+    +ccClTeteHTML(P,L,classes,sans)
+    +(vide||ccPodiumHTML(classes.slice(0,3)))
+    +(L.length?ccClRangsHTML(classes.slice(3),autres,P):'')
+    +'<p class="cc-cl-leg">'+(classes.length?'<span><i class="o p"></i>jour de payout certifié</span><span><i class="o"></i>jour sans payout</span>':'')
+      +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; à égalité, le montant départage, sans jamais être affiché. '
+      +'Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
   +'</div>';
 }
 function ccClUnite(x){return x.nPay>1?'payouts':'payout'}
@@ -743,23 +786,27 @@ function ccClSousC(x){
   if(!x.der)return x.nPay?'certifiés':'—';
   return 'dernier '+new Date(x.der+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
 }
-function ccClTeteHTML(P,L,classes){
+/* La tête : un titre d'éditeur (pas de plaque), « Ta place » en carte à côté ; dessous la période en sélecteur segmenté et,
+   discret, « N payouts sans certificat ne comptent pas · Certifier ». */
+function ccClTeteHTML(P,L,classes,sans){
   var moi=L.find(function(x){return x.moi});
   var seg=function(cle,v,lib,on,clic){return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-focus="'+cle+'-'+v+'" onclick="'+clic+'">'+lib+'</button>'};
-  var sans=typeof cmPayListe==='function'?cmPayListe().filter(function(x){return !x.cert}).length:0;
   return '<section class="cc-tete cc-cl-tete">'
     +'<div class="cc-tete-h">'
       +'<div class="cc-tete-t"><span class="cc-sur">Classement des payouts</span>'
         +'<h2>Qui encaisse le plus de payouts</h2>'
-        +'<p>'+esc(ccS(L.length,'trader'))+' · classés au nombre de payouts certifiés (le certificat de la prop firm, rangé dans le coffre-fort), à égalité au montant, jamais affiché · '+esc(ccClPerLib(P))+'.</p></div>'
+        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+' au nombre de payouts certifiés · '+ccClPerLib(P))+'</p></div>'
       +ccClMoiHTML(moi,classes,P)
     +'</div>'
     +'<div class="cc-cl-ctl">'
       +'<div class="cc-seg" role="radiogroup" aria-label="Période" onkeydown="ccSegTouche(event)">'+CC_PER.map(function(x){return seg('per',x[0],'<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>',soc.periode===x[0],'soc.periode=\''+x[0]+'\';renderCommu()')}).join('')+'</div>'
-      +(sans?'<button type="button" class="cc-btn cc-cert" onclick="cmCertFeuille()">'+(typeof cmI==='function'?cmI('certif'):'')+'<span><b>'+ccS(sans,'payout')+' sans certificat</b> ne '+(sans>1?'comptent':'compte')+' pas · Certifier</span></button>':'')
+      +(sans?'<button type="button" class="cc-cert" onclick="cmCertFeuille()">'+(typeof cmI==='function'?cmI('certif'):CC_IC.verifie)
+        +'<span><b>'+ccS(sans,'payout')+' sans certificat</b> ne '+(sans>1?'comptent':'compte')+' pas</span><em>Certifier</em>'+CC_IC.droite+'</button>':'')
     +'</div>'
   +'</section>';
 }
+/* « Ta place » : une carte — ton avatar (et ta médaille sur le podium), ton rang en grand, ce qui te classe ; un clic
+   t'amène à ta ligne, qui s'allume. Hors du classement, la raison. */
 function ccClMoiHTML(moi,classes,P){
   if(!moi){
     var S=typeof socProfil==='function'?socProfil():{};
@@ -767,11 +814,12 @@ function ccClMoiHTML(moi,classes,P){
       :'Active « Apparaître dans le classement » dans tes réglages de la Communauté pour y entrer.');
     return '<div class="cc-moi off"><span class="cc-moi-i">'+(S.prive?CC_IC.cadenas:CC_IC.trophee)+'</span><span class="cc-moi-t"><b>Ta place</b><em>'+esc(pq)+'</em></span></div>';
   }
-  var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+'</span>';
-  if(!moi.rang)return '<div class="cc-moi">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P))+'.</em></span></div>';
+  var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+(moi.rang&&moi.rang<=3?ccMedHTML(moi.rang,'mini'):'')+'</span>';
+  if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P))+'.</em></span></div>';
   return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+'. Voir ta ligne">'+av
     +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
-    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi))+'</em></span></button>';
+    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi))+'</em></span>'
+    +'<span class="cc-moi-ch" aria-hidden="true">'+CC_IC.droite+'</span></button>';
 }
 function ccClVoirMoi(){
   var el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)');
@@ -780,34 +828,46 @@ function ccClVoirMoi(){
   el.scrollIntoView({block:'center',behavior:ccCalme()?'auto':'smooth'});
   el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
 }
+/* La médaille du classement : frappée d'or, d'argent ou de bronze (l'un des rares ors permis), sans lueur. */
 function ccMedHTML(r,cls){return '<span class="cc-med m'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}
+/* La bande des jours de la période : une barre verte un jour de payout certifié (un gain), un petit trait gris sinon. */
 function ccBandeHTML(b,cls){
   return '<span class="cc-bd '+(cls||'')+'" aria-hidden="true">'+b.map(function(x){return '<i class="o'+(x.p?' p':'')+'"></i>'}).join('')+'</span>';
 }
+/* Le podium : 2e, 1er, 3e. Chaque place est un bouton (le profil) : l'avatar posé sur sa marche de verre, la marche qui
+   porte le rang en grand, puis, alignés sous les trois marches, le pseudo, le nombre de payouts certifiés en grand chiffre
+   et « certifiés · dernier … ». La ligne du sol passe sous les marches. */
 function ccPodiumHTML(top){
-  var places=[top[1],top[0],top[2]];
+  var places=[top[1],top[0],top[2]], d={1:80,2:40,3:0};
   return '<section class="cc-pod" aria-label="Le podium">'+places.map(function(x){
     if(!x)return '<div class="cc-pod-c vide" aria-hidden="true"></div>';
-    var pos=top.indexOf(x)+1;
-    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés')+'">'
-      +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(x.rang>3?pos:x.rang)+'</span>'
-      +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
-      +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
-      +'<span class="cc-pod-s">'+esc(ccClSous(x))+'</span>'
-      +ccBandeHTML(x.bande,'pod')
-      +'<span class="cc-pod-m" aria-hidden="true"></span>'
+    var pos=top.indexOf(x)+1, r=x.rang>3?pos:x.rang;
+    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" style="--d:'+d[pos]+'ms" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés')+'">'
+      +'<span class="cc-pod-sc">'
+        +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(r)+'</span>'
+        +'<span class="cc-pod-mw"><span class="cc-pod-m"><b class="cc-pod-rg">'+r+'</b></span></span>'
+      +'</span>'
+      +'<span class="cc-pod-cap">'
+        +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+        +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
+        +'<span class="cc-pod-s"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
+        +ccBandeHTML(x.bande,'pod')
+      +'</span>'
     +'</button>';
-  }).join('')+'</section>';
+  }).join('')+'<span class="cc-pod-sol" aria-hidden="true"></span></section>';
 }
-function ccClLigneHTML(x){
-  return '<li><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+(x.rang?'':' nc')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')">'
+/* Une ligne de la suite : le rang, l'avatar, le pseudo et « certifiés · dernier … » dessous, la bande des jours, le nombre
+   de payouts certifiés, le chevron. Sans payout sur la période, une pastille : l'avatar et le pseudo. */
+function ccClLigneHTML(x,i){
+  return '<li style="--i:'+Math.min(i||0,12)+'"><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+(x.rang?'':' nc')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')"'
+      +(x.rang?'':' aria-label="'+esc(x.pseudo+' : aucun payout certifié '+ccClPerLib(socPeriode()))+'"')+'>'
     +'<span class="cc-cl-rg">'+(x.rang||'–')+'</span>'
     +sfAvatar(x.uid,x.pseudo,'cc-av',false)
     +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
-    +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
     +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
     +ccBandeHTML(x.bande,'l')
-    +'<span class="cc-cl-se"></span>'
+    +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
+    +'<span class="cc-cl-ch" aria-hidden="true">'+CC_IC.droite+'</span>'
   +'</button></li>';
 }
 function ccClRangsHTML(reste,autres,P){
@@ -815,12 +875,12 @@ function ccClRangsHTML(reste,autres,P){
   if(reste.length){
     var vus=reste.slice(0,lim);
     h+='<section class="cc-cl-b" aria-label="La suite du classement"><h3>La suite du classement</h3><ol class="cc-cl-ol">'+vus.map(ccClLigneHTML).join('')
-      +(moiI>=lim?'<li class="cc-cl-sep" aria-hidden="true">…</li>'+ccClLigneHTML(reste[moiI]):'')+'</ol>'
+      +(moiI>=lim?'<li class="cc-cl-sep" aria-hidden="true">…</li>'+ccClLigneHTML(reste[moiI],lim):'')+'</ol>'
       +(reste.length>lim?'<button type="button" class="cc-btn cc-cl-plus" onclick="CC.clTout=true;renderCommu()">Afficher les '+(reste.length-lim)+' suivants</button>':'')
     +'</section>';
   }
   if(autres.length){
-    h+='<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc('Sans payout certifié '+ccClPerLib(P))+'</h3><ol class="cc-cl-ol">'
+    h+='<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc('Sans payout certifié '+ccClPerLib(P))+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
       +autres.map(ccClLigneHTML).join('')+'</ol></section>';
   }
   return h;
