@@ -185,7 +185,13 @@ await p.evaluate(()=>{sf.profil=null;soc.onglet='profil';renderCommu()});await p
 Pf=await prof();
 ok(Pf&&Pf.live&&/Tu es en direct/.test(Pf.lab),'ton profil : ta photo aussi, « Tu es en direct : ce que voient tes abonnés »');
 // ── Explorer ──
-await p.evaluate(()=>{soc.onglet='explorer';renderCommu()});await p.waitForTimeout(900);
+await p.evaluate(()=>{EX.tr='pop';soc.onglet='explorer';renderCommu()});await p.waitForTimeout(900);
+// À la une : un trader suivi en direct passe en premier (la photo dans l'anneau rouge, « Voir sa séance »)
+const une=await p.evaluate(()=>{const c=document.querySelector('.cm-une');return c&&{k:c.className,t:c.innerText.replace(/\s+/g,' '),lr:!!c.querySelector('.cm-une-lr.cml-live'),past:!!c.querySelector('.cml-pastille')}});
+ok(une&&/k-live/.test(une.k)&&/Eyniss trade en ce moment/.test(une.t)&&/différé de 5 min/.test(une.t)&&une.lr&&une.past,'Explorer, à la une : « '+(une&&une.t.slice(0,90))+' »');
+await p.evaluate(()=>document.querySelector('.cm-une.k-live .cm-une-a .cm-btn').click());await p.waitForTimeout(900);
+ok(await p.evaluate(()=>!!document.querySelector('#cm-live.on')||!!document.querySelector('#cm-live[open],#cm-live:not([hidden])')),'« Voir sa séance » : sa séance en direct');
+await p.keyboard.press('Escape');await p.waitForTimeout(300);
 const xp=await p.evaluate(()=>{const L=[...document.querySelectorAll('#soc-host .cm-xp-pc-a')];const e=L.find(b=>/Eyniss/.test(b.getAttribute('aria-label')||''));
   return e?{live:!!e.querySelector('.cm-xp-av.cml-live .cml-pastille'),lab:e.getAttribute('aria-label')}:null});
 ok(xp?xp.live&&/\(en direct\)/.test(xp.lab):true,xp?'Explorer : sa carte porte l’anneau, et le dit':'Explorer : Eyniss n’y est pas mis en avant (rien à montrer)');

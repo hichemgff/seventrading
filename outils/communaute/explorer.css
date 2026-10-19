@@ -1,18 +1,37 @@
 /* ══════════════════════════════════════════════════════════════════════
    LA COMMUNAUTÉ — EXPLORER (outils/communaute/explorer.css, avec explorer.js)
-   Refait le 19 octobre 2026 (« Explorer comme sur Instagram, en mieux ») : à plat sur la page, plus de plaque
-   autour de chaque section — des titres d'éditeur (22 px, gras, serrés), de l'air. En tête, « Trouver vos
-   traders » : une grande capsule de recherche et les trois autres façons (par numéro, autour de moi, mes
-   contacts) en choix sobres ; puis les plus suivis et les plus performants en rails de cartes de profil qui
-   défilent, aimantées ; enfin « À explorer », la mosaïque (trois colonnes serrées, une grande tuile de temps en
-   temps, à gauche puis à droite : les tuiles sont celles du mur, fil.css ; quatre colonnes dès 1 180 px). Toute la
-   largeur du pupitre, comme les autres rubriques (choix de l'utilisateur, 19 octobre 2026). Au téléphone : une
-   colonne, la mosaïque de bord à bord, des cibles de 40 px. Jamais un montant hors d'une séance publiée.
+   Refait une deuxième fois le 19 octobre 2026 (« fais quelque chose d'exceptionnel, c'est assez basique ») : à plat
+   sur la page, des titres d'éditeur, de l'air, la matière d'Apple (#1C1C1E sur le noir, rien qui brille).
+     · En tête : « Explorer » en grand titre, puis Trouver vos traders (la grande capsule de recherche et les trois
+       autres façons en choix sobres).
+     · À la une : de grandes cartes (28 px de rayon) qui défilent, aimantées — le texte à gauche (ce que c'est en
+       petit, le titre en SF Pro Display, une phrase, l'auteur, les actions), l'image à droite sur un écran sombre (la
+       courbe d'une séance, le certificat d'un payout, la photo d'un trader sur sa couverture, une citation) ; dessous,
+       les points de page d'iOS, celui du moment se remplit pendant le défilement seul.
+     · Des traders à découvrir : un sélecteur segmenté (Pour toi · Les plus suivis · Les plus performants), des cartes
+       à couverture (la nappe de la couverture choisie par le trader), la photo qui chevauche, ses 4 dernières semaines
+       en vingt barres pleines, pourquoi lui, Suivre.
+     · Par prop firm : une grille de cartes (le logo sur sa tuile sombre, combien de traders, les photos).
+     · À explorer : des filtres en pastilles d'Apple (le pouce gris), puis la mosaïque (les tuiles du mur, fil.css ;
+       une grande tuile de temps en temps, à gauche puis à droite ; quatre colonnes dès 1 180 px).
+   Toute la largeur du pupitre. Au téléphone : une colonne, les rails et la mosaïque de bord à bord, des cibles de
+   40 px. Jamais un montant hors d'une séance publiée (data-montant).
    ══════════════════════════════════════════════════════════════════════ */
 .cm-xp{container:cmxp / inline-size;display:flex;flex-direction:column;gap:44px;width:100%;margin:8px 0 0;min-width:0}
 /* lu par un lecteur d'écran seulement (les explications des trois façons, dans leur bulle) */
 .cm-xp .cm-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .cm-xp-tr,.cm-xp-s{position:relative;min-width:0}
+/* l'arrivée, une fois : les sections montent en cascade (rien en mouvement réduit) */
+.cm-xp-arr>*{animation:cm-xp-arrive .5s var(--cm-doux) both}
+.cm-xp-arr>:nth-child(2){animation-delay:.06s}.cm-xp-arr>:nth-child(3){animation-delay:.12s}
+.cm-xp-arr>:nth-child(4){animation-delay:.18s}.cm-xp-arr>:nth-child(5){animation-delay:.24s}
+@keyframes cm-xp-arrive{from{opacity:0;transform:translateY(10px)}}
+/* ═══ EN TÊTE : le grand titre, puis Trouver vos traders ═══ */
+.cm-xp-top{display:flex;flex-direction:column;gap:20px;min-width:0}
+.cm-xp-titre{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cm-xp-titre h2{margin:0;font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:34px;line-height:1.06;font-weight:700;color:#fff}
+.cm-xp-titre p{margin:0;font-size:15px;line-height:1.45;color:var(--cm-mu)}
+.cm-xp-tr-t{margin:0 0 10px;font-size:13px;line-height:1.3;font-weight:650;color:var(--cm-mu)}
 /* un titre d'éditeur : le nom en grand, une phrase grise ; ‹ › à droite pour un rail */
 .cm-xp-h{display:flex;align-items:flex-end;gap:12px;margin:0 0 16px;min-width:0}
 .cm-xp-h>div:not(.cm-xp-nav){flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -82,36 +101,170 @@
 .cm-xp-toi{flex:0 0 auto;font-style:normal;font-size:12.5px;color:rgba(235,235,245,.42)}
 .cm-xp-vis .cm-sw{padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.12)}
 
-/* ═══ LES PLUS SUIVIS, LES PLUS PERFORMANTS : des cartes de profil qui défilent, aimantées ═══ */
+/* ═══ À LA UNE : les histoires du jour, en grandes cartes qui défilent ═══ */
+.cm-xp-sur{display:block;font-size:13px;line-height:1.3;font-weight:650;color:var(--cm-mu)}
+.cm-xp-une .cm-xp-h h3{font-size:28px;font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif)}
+.cm-xp-une-nav .cm-xp-une-p svg{width:13px;height:13px}
+.cm-xp-r.cm-xp-une-r{position:relative;gap:16px;margin:0;padding:0 0 2px;scroll-padding:0}
+.cm-une{position:relative;flex:0 0 calc(100% - 64px);max-width:1060px;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);
+  min-height:356px;border-radius:28px;overflow:hidden;background:#1C1C1E}
+.cm-une:only-child{flex-basis:100%}
+.cm-une-t{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:30px 32px 28px;min-width:0}
+.cm-une-l{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:1.3;font-weight:650;color:var(--cm-mu)}
+.cm-une-l svg{flex:0 0 auto;width:16px;height:16px}
+.cm-une.k-live .cm-une-l{color:#fff}
+.cm-une.k-live .cm-une-l svg{color:#FF453A}
+.cm-une-h{margin:2px 0 0;max-width:100%;font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:30px;line-height:1.12;font-weight:700;color:#fff;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cm-une-s{margin:0;max-width:46ch;font-size:15px;line-height:1.45;color:var(--cm-mu);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cm-une-q{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;min-width:0;max-width:100%}
+.cm-une-qt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cm-une-q .cm-nom{font-size:14.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-une-q em{font-style:normal;font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-une-q.seul em{display:inline-flex;align-items:center;gap:6px;font-size:13.5px}
+.cm-une-q.seul em svg{width:15px;height:15px;flex:0 0 auto}
+.cm-une-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cm-une-t:not(:has(.cm-une-q)) .cm-une-a{margin-top:auto;padding-top:14px}
+.cm-une-a .cm-btn{height:40px;padding:0 18px;font-size:14px}
+.cm-une-a .cm-btn svg{width:17px;height:17px}
+.cm-une-a .cm-suivre{height:40px;padding:0 16px;font-size:14px}
+/* l'image : un écran sombre, plein, à droite ; un clic ouvre ce que la carte montre (le bouton fait la même chose) */
+.cm-une-v{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;background:#0E0E10;cursor:pointer}
+.cm-une-v>span{width:100%;height:100%;min-height:0}
+/* une séance : son net en grand, la courbe qui prend la place (elle se trace une fois, quand on la voit) */
+.cm-une-g{display:flex;flex-direction:column;gap:6px;padding:26px 0 22px}
+.cm-une-gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;padding:0 26px}
+.cm-une-net{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:44px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#30D158}
+.cm-une-net.baisse{color:#FF453A}
+.cm-une-gh>em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--cm-mu)}
+.cm-une-g .cm-cv{flex:1 1 auto;height:auto!important;min-height:120px;margin:4px 0 0}
+.cm-xp-une:not(.vu) .cm-une-g .cm-cv svg{clip-path:inset(-20px 100% -20px 0)}
+.cm-xp-une.vu .cm-une-g .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}
+/* un payout, un challenge, une analyse en image : l'image entière (le certificat se lit d'un bout à l'autre) */
+.cm-une-img{display:grid;place-items:center;padding:20px}
+.cm-une-img img{display:block;max-width:100%;max-height:100%;height:316px;width:auto;object-fit:contain;border-radius:12px;opacity:0;transition:opacity .3s}
+.cm-une-img img[src]{opacity:1}
+/* le trader de la semaine : sa photo sur la nappe de sa couverture, ses 4 semaines dessous */
+.cm-une-tr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
+  background:radial-gradient(90% 75% at 50% 0%,hsl(var(--hc,228) var(--sc,8%) 44% / .55),transparent 72%)}
+.cm-une-tr .cm-ro.xl{width:132px;height:132px}
+.cm-une-tr .cm-ro.xl .cm-av{font-size:44px}
+.cm-une-4 .cm-c4{margin:0 auto}
+/* une analyse sans image : la citation */
+.cm-une-cit{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:26px 34px}
+.cm-une-cit>b{font-family:Georgia,'Times New Roman',serif;font-size:76px;line-height:.6;font-weight:400;color:#48484A;height:36px}
+.cm-une-cit>span{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:20px;line-height:1.42;font-weight:500;color:#fff;
+  display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+/* en direct : la photo dans l'anneau rouge des badges d'Apple et sa pastille (direct.css) */
+.cm-une-live{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cm-une-lr{position:relative;display:grid;padding:5px;border-radius:50%;background:#FF453A}
+.cm-une-lr::after{content:'';position:absolute;inset:4px;border-radius:50%;border:3px solid #0E0E10;pointer-events:none}
+.cm-une-live>.cml-pastille{position:relative;left:auto;bottom:auto;transform:none;margin-top:-13px;height:22px;padding:0 9px;font-size:11.5px;border:3px solid #0E0E10}
+/* les points de page d'iOS : celui du moment s'allonge et se remplit pendant le défilement seul */
+.cm-xp-une-pts{display:flex;justify-content:center;align-items:center;margin-top:8px}
+.cm-xp-une-pt{position:relative;display:grid;place-items:center;width:22px;height:28px;padding:0;border:0;background:none;border-radius:999px;transition:width .35s var(--cm-doux)}
+.cm-xp-une-pt::before{content:'';width:8px;height:8px;border-radius:999px;background:#48484A;transition:width .35s var(--cm-doux),background .2s}
+.cm-xp-une-pt:hover::before{background:#636366}
+.cm-xp-une-pt.on{width:46px}
+.cm-xp-une-pt.on::before{width:32px;background:#3A3A3C}
+.cm-xp-une-pt>i{position:absolute;left:7px;top:50%;width:0;height:8px;margin-top:-4px;border-radius:999px;background:#AEAEB2;pointer-events:none}
+.cm-xp-une-pt.on>i{width:32px}
+.cm-xp-une.auto .cm-xp-une-pt.on>i{animation:cm-une-av var(--d,8s) linear both}
+.cm-xp-une.auto:is(:hover,:focus-within,.pause,.hors) .cm-xp-une-pt.on>i{animation-play-state:paused}
+@keyframes cm-une-av{from{width:0}to{width:32px}}
+/* le chargement : deux cartes grises, immobiles */
+.cm-xp-une-sq{display:flex;gap:16px;overflow:hidden}
+.cm-xp-une-sq>i{flex:0 0 calc(100% - 64px);height:356px;border-radius:28px}
+
+/* ═══ DES TRADERS À DÉCOUVRIR : le sélecteur, puis des cartes à couverture qui défilent, aimantées ═══ */
+.cm-xp-seg{display:inline-flex;gap:2px;max-width:100%;padding:2px;margin:0 0 14px;border-radius:10px;background:var(--cm-seg)}
+.cm-xp-seg>button{flex:0 0 auto;height:32px;padding:0 15px;border:0;border-radius:8px;background:none;color:#fff;font-size:13.5px;font-weight:550;white-space:nowrap;transition:background .2s}
+.cm-xp-seg>button:hover:not(.on){background:rgba(118,118,128,.18)}
+.cm-xp-seg>button.on{background:var(--cm-pouce,#5C5C61);font-weight:650}
 .cm-xp-r{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
   margin:0 -4px;padding:4px 4px 6px;scroll-padding:0 4px;scroll-behavior:smooth}
 .cm-xp-r::-webkit-scrollbar{display:none}
-.cm-xp-pc{position:relative;flex:0 0 180px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 14px 14px;border-radius:22px;
-  background:rgba(118,118,128,.12);transition:background .2s}
-.cm-xp-pc:hover{background:rgba(118,118,128,.17)}
-.cm-xp-pc-a{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:0;border:0;border-radius:16px;background:transparent;color:inherit;text-align:center;
+.cm-xp-pc{position:relative;flex:0 0 204px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px 14px;border-radius:22px;
+  overflow:hidden;background:#1C1C1E;transition:background .2s}
+.cm-xp-pc:hover{background:#232325}
+/* la couverture : la nappe que le trader a choisie pour son profil */
+.cm-xp-pc-cv{display:block;align-self:stretch;height:62px;margin:0 -14px;background:linear-gradient(160deg,hsl(var(--hc,228) var(--sc,8%) 52%),hsl(var(--hc,228) var(--sc,8%) 24%))}
+.cm-xp-pc-a{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:-44px;padding:0;border:0;border-radius:16px;background:transparent;color:inherit;text-align:center;
   transition:transform .2s var(--cm-doux)}
 .cm-xp-pc-a:active{transform:scale(.97)}
 .cm-xp-pc-a:hover b{text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:3px}
-/* le rang : un petit disque gris, en haut à gauche de la carte */
-.cm-xp-rg{position:absolute;left:12px;top:12px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;
-  font-variant-numeric:tabular-nums;color:#fff;background:#2C2C2E}
-.cm-xp-av{position:relative;display:grid;place-items:center;margin:2px 0 9px;border-radius:50%}
-.cm-xp-av .cm-ro.lg{width:78px;height:78px}.cm-xp-av .cm-ro.lg .cm-av{font-size:26px}
-/* une story à voir : l'anneau gris d'Apple (comme le profil), séparé de la photo par un filet noir */
-.cm-xp-av.story{padding:3px;background:#8E8E93}
-.cm-xp-av.story::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid #000;pointer-events:none}
-.cm-xp-av.story .cm-ro.lg{width:74px;height:74px}
-.cm-xp-pc-a>b{max-width:100%;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-xp-pc-a>em{max-width:100%;font-style:normal;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.6);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
-.cm-xp-pc-a>em>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-xp-pc .cm-suivre{width:100%;height:34px;justify-content:center}
+/* le rang : un petit disque sombre, en haut à gauche, sur la couverture */
+.cm-xp-rg{position:absolute;left:10px;top:10px;z-index:2;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;color:#fff;background:rgba(0,0,0,.55)}
+/* la photo chevauche la couverture, détourée par le fond de la carte */
+.cm-xp-av{position:relative;display:grid;place-items:center;margin:0 0 8px;padding:4px;border-radius:50%;background:#1C1C1E}
+.cm-xp-pc:hover .cm-xp-av{background:#232325}
+.cm-xp-av .cm-ro.lg{width:76px;height:76px}.cm-xp-av .cm-ro.lg .cm-av{font-size:26px}
+/* une story à voir : l'anneau gris d'Apple (comme le profil) */
+.cm-xp-av.story{padding:2px;border:2px solid #8E8E93}
+.cm-xp-pc-a>b{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:15.5px;font-weight:650;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-ok{display:inline-grid;flex:0 0 auto}
+.cm-xp-ok svg{width:15px;height:15px;color:#fff}
+.cm-xp-pc-a>em{max-width:100%;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ses 4 dernières semaines : vingt barres pleines (vert, rouge, gris sans séance ; un point blanc les jours de payout) */
+.cm-xp-pc-4{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:18px}
+.cm-xp-pc-4>i{position:relative;flex:1 1 0;max-width:6px;min-width:3px;height:16px;border-radius:3px;background:#3A3A3C}
+.cm-xp-pc-4>i.g{background:#30D158}.cm-xp-pc-4>i.r{background:#FF453A}.cm-xp-pc-4>i.f{background:#2C2C2E}
+.cm-xp-pc-4>i.pay::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#fff}
+.cm-xp-pc-4>i:nth-child(5n):not(:last-child){margin-right:4px}
+/* pourquoi lui : les photos de ceux qui le suivent, ou le logo de la prop firm commune */
+.cm-xp-pc-r{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:26px;font-size:12px;line-height:1.3;color:var(--cm-mu);text-align:center}
+.cm-xp-pc-r>span:last-child{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm-xp-pc-r .cm-pile{margin:0;flex:0 0 auto}
+.cm-xp-pc-r .cm-pile .cm-av.xs{width:20px;height:20px;font-size:7.5px}
+.cm-xp-pc-r .cm-pile-a+.cm-pile-a{margin-left:-6px}
+.cm-xp-pc-fl{flex:0 0 auto;display:inline-grid}
+.cm-xp-pc-fl .jd-flogo{width:20px;height:20px;border-radius:6px}
+.cm-xp-pc .cm-suivre{width:100%;height:34px;justify-content:center;margin-top:auto}
 /* le chargement : des cartes grises, immobiles (rien ne palpite) */
 .cm .cm-xp .sq{animation:none}
 .cm-xp-sq{display:flex;gap:12px;overflow:hidden}
-.cm-xp-sq>i{flex:0 0 180px;height:224px;border-radius:22px}
+.cm-xp-sq>i{flex:0 0 204px;height:252px;border-radius:22px}
 
-/* ═══ À EXPLORER : la mosaïque (les tuiles du mur) ═══
+/* ═══ PAR PROP FIRM : une grille de cartes (le logo sur sa tuile sombre, combien de traders, les photos) ═══ */
+.cm-xp-fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.cm-xp-fc{display:flex;align-items:center;gap:12px;min-width:0;min-height:68px;padding:12px 14px;border:0;border-radius:18px;background:#1C1C1E;color:#fff;text-align:left;
+  transition:background .2s,transform .2s var(--cm-doux)}
+.cm-xp-fc:hover{background:#232325}
+.cm-xp-fc:active{transform:scale(.98)}
+.cm-xp-fc-lg{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#2C2C2E}
+.cm-xp-fc-lg .jd-flogo{width:44px!important;height:44px!important;border-radius:12px}
+.cm-xp-fc-lg>i{font-style:normal;font-size:15px;font-weight:700;color:#fff}
+.cm-xp-fc-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-xp-fc-t b{font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-fc-t em{font-style:normal;font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-fc .cm-pile{margin:0;flex:0 0 auto}
+.cm-xp-fc>svg.ch{flex:0 0 auto;width:15px;height:15px;color:#636366}
+.cm-xp-plus{margin-top:12px}
+/* la feuille d'une firme : trois chiffres, son guide, ses traders, ce qu'ils ont partagé */
+.cm-xp-fs .cm-sheet-h .cm-xp-fc-lg{width:36px;height:36px;border-radius:10px}
+.cm-xp-fs .cm-sheet-h .cm-xp-fc-lg .jd-flogo{width:36px!important;height:36px!important;border-radius:10px}
+.cm-xp-fs-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:2px 0 14px;padding:14px 0;border-radius:16px;background:rgba(118,118,128,.12)}
+.cm-xp-fs-k>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
+.cm-xp-fs-k>div+div{border-left:1px solid var(--cm-ln)}
+.cm-xp-fs-k b{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:24px;line-height:1.1;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.cm-xp-fs-k span{font-size:12px;color:var(--cm-mu)}
+.cm-xp-fs-g{width:100%;justify-content:flex-start;height:44px;margin:0 0 6px}
+.cm-xp-fs-g>svg.ch{margin-left:auto;width:15px;height:15px;color:var(--cm-mu)}
+.cm-xp-fs-mur{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ═══ À EXPLORER : les filtres (pastilles d'Apple au pouce gris), puis la mosaïque (les tuiles du mur) ═══ */
+.cm-xp-ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 14px;padding:2px 4px}
+.cm-xp-ch::-webkit-scrollbar{display:none}
+.cm-xp-ch>button{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 12px;border:0;border-radius:999px;background:rgba(118,118,128,.16);color:#fff;
+  font-size:13.5px;font-weight:550;white-space:nowrap;transition:background .2s}
+.cm-xp-ch>button:hover:not(.on){background:rgba(118,118,128,.26)}
+.cm-xp-ch>button.on{background:var(--cm-pouce,#5C5C61)}
+.cm-xp-ch>button svg{width:16px;height:16px;color:rgba(235,235,245,.6)}
+.cm-xp-ch>button.on svg{color:#fff}
+.cm-xp-ch>button em{font-style:normal;font-size:12px;font-weight:600;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums}
+.cm-xp-ch>button.on em{color:rgba(255,255,255,.8)}
+/* ── la mosaïque ──
    Douze tuiles par motif : une grande à gauche et deux petites, une rangée de trois, une grande à droite et deux
    petites, une rangée de trois (le placement dense remplit les cases laissées). */
 .cm-mur.cm-xp-mo{grid-auto-flow:row dense}
@@ -125,9 +278,27 @@
   .cm-xp-mo>.big:nth-child(12n+7){grid-column:3 / span 2}
 }
 
+/* une carte « À la une » étroite : l'image au-dessus du texte */
+@container cmxp (max-width:860px){
+  .cm-une{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0}
+  .cm-une-v{order:-1;height:250px}
+  .cm-une-t{padding:22px 22px 22px}
+  .cm-une-h{font-size:26px}
+  .cm-une-img img{height:214px}
+  .cm-une-tr{flex-direction:row;gap:22px}
+  .cm-une-tr .cm-ro.xl{width:104px;height:104px}.cm-une-tr .cm-ro.xl .cm-av{font-size:34px}
+  .cm-une-g{padding:20px 0 16px}
+  .cm-une-net{font-size:38px}
+  .cm-xp-une-sq>i{height:520px}
+}
 @container cmxp (max-width:640px){
   .cm-xp-h h3{font-size:20px}
-  .cm-xp-pc{flex-basis:164px}
+  .cm-xp-une .cm-xp-h h3{font-size:24px}
+  .cm-xp-pc{flex-basis:168px}
+  .cm-xp-titre h2{font-size:30px}
+  .cm-xp-fg{grid-template-columns:minmax(0,1fr)}
+  .cm-xp-fc .cm-pile{display:none}
+  .cm-xp-fs-mur{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:760px){
   .cm-xp{gap:36px;margin-top:4px}
@@ -138,18 +309,39 @@
   .cm-xp-mb>svg{width:21px;height:21px}
   #view-commu .cm-xp-q input#ex-q[type=search]{height:48px!important;min-height:48px!important;font-size:16px!important}
   /* les rails : de bord à bord, la première carte alignée sur la page */
-  .cm-xp-r{margin:0 -16px;padding:4px 16px 6px;scroll-padding:0 16px}
-  .cm-xp-pc{flex-basis:156px;padding:16px 12px 12px}
-  .cm-xp-av .cm-ro.lg{width:72px;height:72px}.cm-xp-av.story .cm-ro.lg{width:68px;height:68px}
-  .cm-xp-nav{display:none}
+  .cm-xp-r,.cm-xp-r.cm-xp-une-r{margin:0 -16px;padding:4px 16px 6px;scroll-padding:0 16px}
+  .cm-une{flex-basis:calc(100% - 28px);border-radius:24px}
+  .cm-une-v{height:228px}
+  .cm-une-t{padding:18px 18px 20px;gap:8px}
+  .cm-une-h{font-size:23px}
+  .cm-une-s{font-size:14.5px}
+  .cm-une-img img{height:196px}
+  .cm-une-tr .cm-ro.xl{width:96px;height:96px}
+  .cm-une-cit{padding:20px 22px}.cm-une-cit>span{font-size:17.5px;-webkit-line-clamp:6}
+  .cm-xp-une-sq{margin:0 -16px;padding:0 16px}
+  .cm-xp-une-sq>i{flex-basis:calc(100% - 28px);height:470px;border-radius:24px}
+  /* au doigt, on fait glisser : pas de ‹ ›, la pause reste */
+  .cm-xp-nav:not(.cm-xp-une-nav){display:none}
+  .cm-xp-une-nav>.cm-rond:not(.cm-xp-une-p){display:none}
+  .cm-xp-pc{flex-basis:160px;padding:0 12px 12px}
+  .cm-xp-pc-cv{margin:0 -12px;height:56px}
+  .cm-xp-av .cm-ro.lg{width:68px;height:68px}
+  .cm-xp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .cm-xp-seg>button{height:40px;padding:0 6px;font-size:13px;white-space:normal;line-height:1.15}
+  .cm-xp-ch{margin:0 -16px 12px;padding:2px 16px}
   .cm-xp-ls{padding:0 14px}
   .cm-xp-moi{padding:14px}
   .cm-xp-sq{margin:0 -16px;padding:0 16px}
-  .cm-xp-sq>i{flex-basis:156px;height:212px}
+  .cm-xp-sq>i{flex-basis:160px;height:240px}
 }
 @media (max-width:760px),(pointer:coarse){
-  .cm-xp-tel .cm-btn,.cm-xp-moi .cm-btn,.cm-xp-pc .cm-suivre,.cm-xp-l .cm-suivre,.cm-xp-mb{min-height:40px}
-  .cm-xp-pc .cm-suivre{height:40px}
+  .cm-xp-tel .cm-btn,.cm-xp-moi .cm-btn,.cm-xp-pc .cm-suivre,.cm-xp-l .cm-suivre,.cm-xp-mb,.cm-une-a .cm-btn,.cm-une-a .cm-suivre,.cm-xp-ch>button{min-height:40px}
+  .cm-xp-pc .cm-suivre,.cm-xp-ch>button{height:40px}
+  .cm-xp-une-nav .cm-rond{width:40px;height:40px}
+  .cm-xp-une-pt{width:40px;height:40px}
+  .cm-xp-une-pt.on{width:52px}
+  .cm-xp-une-pt>i{left:10px}
 }
 html.v2-calme .cm-xp-res.entre>*{animation:none}
-@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}}
+html.v2-calme .cm-xp-une .cm-une-g .cm-cv svg{clip-path:none!important;transition:none}
+@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}.cm-xp-une .cm-une-g .cm-cv svg{clip-path:none!important;transition:none}}

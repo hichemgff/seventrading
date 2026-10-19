@@ -98,8 +98,12 @@
   border-radius:0;background:#0A0A0B;border:0}
 .cm-car-r::-webkit-scrollbar{display:none}
 .cm-car-r:focus-visible{outline-offset:-2px!important}
-.cm-car-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;aspect-ratio:1;max-height:620px;overflow:hidden}
-.cm-car-s img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.cm-car-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;aspect-ratio:1;max-height:620px;overflow:hidden}
+/* posée dans la diapositive (jamais elle ne l'agrandit) : une image plus haute que large — le certificat d'un payout,
+   4:5 — reste entière, au lieu d'être coupée en bas */
+.cm-car-s img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+/* le certificat d'un payout ou d'un challenge, en tête : des diapositives en 4:5, comme lui (il remplit la largeur au téléphone) */
+.cm-car.cm-car-cert .cm-car-s{aspect-ratio:4/5}
 .cm-car-s img.ko,.cm-media-img img.ko{min-height:120px;cursor:default}
 .cm-car-n{position:absolute;top:10px;right:10px;z-index:2;height:24px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;
   font-size:12px;font-weight:600;color:#fff;background:rgba(20,20,22,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
@@ -362,10 +366,27 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-pv-c.a-media .cm-post.cm-grand{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);min-height:0;padding:0;border-radius:0;overflow:hidden}
   /* deux colonnes : l'ordre d'une colonne (plus haut) ne vaut plus, chaque partie reste à sa place */
   .cm-pv-c.a-media .cm-post.cm-grand>*,.cm-pv-c.a-media .cm-post.cm-grand :is(.cm-pg-c,.cm-pg-s,.cm-pg-p)>*{order:0}
-  .cm-pv-c.a-media .cm-pg-m{grid-column:1;grid-row:1;min-height:0;overflow:auto;overscroll-behavior:contain;justify-content:center;padding:18px 0;background:#000}
+  .cm-pv-c.a-media .cm-pg-m{grid-column:1;grid-row:1;min-height:0;overflow:auto;overscroll-behavior:contain;justify-content:flex-start;padding:18px 0;background:#000}
   .cm-pv-c.a-media .cm-pg-m>.cm-media,.cm-pv-c.a-media .cm-pg-m>.cm-pb{margin:0}
   .cm-pv-c.a-media .cm-pg-m>.cm-media-rp{margin:0 18px}
+  /* Centré tant qu'il tient (les marges automatiques), sinon il commence en haut et défile : jamais rien d'inaccessible
+     au-dessus ; et rien ne rétrécit (une image se coupait sous la bande du payout, bug du 19 octobre 2026). */
+  .cm-pv-c.a-media .cm-pg-m>*{flex-shrink:0}
+  .cm-pv-c.a-media .cm-pg-m>:first-child{margin-top:auto}
+  .cm-pv-c.a-media .cm-pg-m>:last-child{margin-bottom:auto}
   .cm-pv-c.a-media .cm-pg-m .cm-media-img img{max-height:calc(min(820px,100dvh - 48px) - 120px)}
+  /* Seulement des images (le certificat d'un payout, des photos) : l'image prend la hauteur qui reste, entière
+     (object-fit:contain), la bande du payout collée dessous. */
+  .cm-pv-c.a-media .cm-pg-m.cm-pg-img{padding:0;overflow:hidden}
+  .cm-pv-c.a-media .cm-pg-img>:is(.cm-media-img,.cm-car){flex:1 1 0;min-height:0;margin:0}
+  .cm-pv-c.a-media .cm-pg-img>.cm-media-img{position:relative;background:transparent}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car>.cm-car-r{background:transparent}
+  .cm-pv-c.a-media .cm-pg-img>.cm-media-img img{position:absolute;left:0;top:18px;width:100%;height:calc(100% - 36px);max-height:none;min-height:0;object-fit:contain}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car{display:flex;flex-direction:column;padding:18px 0 12px}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car>.cm-car-r{flex:1 1 0;min-height:0}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car .cm-car-s{aspect-ratio:auto;max-height:none;height:100%}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car>.cm-car-pts{flex:0 0 auto}
+  .cm-pv-c.a-media .cm-pg-img>.cm-pb{flex:0 0 auto}
   html.v2 #cm-pv .cm-pv-c.a-media .cm-pg-m .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:clamp(300px,calc(min(820px,100dvh - 48px) - 330px),480px)}
   .cm-pv-c.a-media .cm-pg-c{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--cm-ln)}
   .cm-pv-c.a-media .cm-pg-c>.cm-rp-h{margin:0;padding:12px 16px 0}

@@ -631,7 +631,7 @@ function cmQuiHTML(p){
   if(!likes.length)return '';
   const autre=likes.filter(function(u){return u!==moi})[0];
   return '<span class="cm-pile">'+likes.slice(0,3).map(function(u){return '<span class="cm-pile-a">'+cmAv(u,sf.noms[u],'xs',false)+'</span>'}).join('')+'</span>'
-    +'<span>Respecté par <b>'+(aime?'toi':esc(sf.noms[autre]||'un trader'))+'</b>'+(likes.length>1?' et <b>'+cmPl(likes.length-1,'autre')+'</b>':'')+'</span>';
+    +'<span>Liké par <b>'+(aime?'toi':esc(sf.noms[autre]||'un trader'))+'</b>'+(likes.length>1?' et <b>'+cmPl(likes.length-1,'autre')+'</b>':'')+'</span>';
 }
 /* L'heure d'une publication dans son en-tête, courte comme sur Instagram (« 25 min », « 2 h », « 3 j ») ; la phrase
    entière pour un lecteur d'écran. */
@@ -654,7 +654,7 @@ function cmPostSousHTML(E,C,rep){
 function sfPostHTML(p,i,o){
   // Une publication, façon Instagram : l'en-tête (la photo, le pseudo et sa série, l'heure ; le compte et la catégorie
   // dessous ; « Suivre » et ⋯), le texte, ce qu'elle montre en grand (le graphique de la séance, le certificat d'un
-  // payout, l'affiche d'une annonce, les images), les gestes, la note, « Respecté par », deux commentaires et le champ.
+  // payout, l'affiche d'une annonce, les images), les gestes, la note, « Liké par », deux commentaires et le champ.
   // En grand (o.grand, #cm-pv) : le média à gauche, le reste à droite (les commentaires défilent, les gestes restent).
   o=o||{};
   const moi=sfMoi(), likes=sfLikes(p), aime=likes.indexOf(moi)>=0;
@@ -681,8 +681,8 @@ function sfPostHTML(p,i,o){
     +'</header>';
   const texte=txt?'<div class="cm-texte'+(long?' long':'')+'"><p>'+sfTexteHTML(txt)+'</p>'+(long?'<button type="button" class="cm-lire" onclick="this.parentNode.classList.remove(\'long\')">plus</button>':'')+'</div>':'';
   const gestes='<div class="cm-actions">'
-      +'<button type="button" class="cm-act-b cm-respect'+(aime?' on':'')+'" onclick="sfAimer(\''+pid+'\')" aria-pressed="'+aime+'" aria-label="Respect">'+cmI(aime?'coeurp':'coeur')+'<span>'+(likes.length||'')+'</span></button>'
-      +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
+      +'<button type="button" class="cm-act-b cm-respect'+(aime?' on':'')+'" onclick="sfAimer(\''+pid+'\')" aria-pressed="'+aime+'" aria-label="Liker">'+cmI(aime?'coeurp':'coeur')+'<span>'+(likes.length||'')+'</span></button>'
+      +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true,this)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
       +((rep?rep.uid:p.uid)!==moi?'<button type="button" class="cm-act-b cm-rep'+(monRep?' on':'')+'" onclick="sfRepartager(\''+pid+'\')" aria-pressed="'+!!monRep+'" aria-label="Repartager">'+cmI('repartage')+'<span>'+(nRep||'')+'</span></button>'
         :(nRep?'<span class="cm-act-b cm-rep lu" data-tip="'+cmPl(nRep,'repartage')+'">'+cmI('repartage')+'<span>'+nRep+'</span></span>':''))
       +'<button type="button" class="cm-act-b" onclick="sfPartager(\''+pid+'\')" aria-label="Partager ailleurs">'+cmI('avion')+'</button>'
@@ -691,16 +691,21 @@ function sfPostHTML(p,i,o){
     +'</div>';
   const note=cat==='seance'&&!rep?cmNoteHTML(p):'';
   const quiR='<div class="cm-qui-r" id="sf-qr-'+pid+'">'+cmQuiHTML(p)+'</div>';
-  const voir=p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\')">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'';
+  const voir=p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\',false,this)">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'';
   const ap=p.nCom?'<div class="cm-coms-ap" id="sf-ap-'+pid+'">'+cmApercuHTML(p)+'</div>':'';
   const coms='<div class="cm-coms" id="sf-com-'+pid+'"></div>';
-  const ajout='<div class="cm-ajout">'+cmAv(moi,sf.noms[moi],'xs',false)
-      +'<input id="sf-ci-'+pid+'" maxlength="500" placeholder="Ajoute un commentaire…" aria-label="Ton commentaire" autocomplete="off" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="if(event.key===\'Enter\')sfCommenter(\''+pid+'\')"/>'
-      +'<button type="button" onclick="sfCommenter(\''+pid+'\')">Publier</button></div>';
+  const Rp=(CM.re||{})[p.id];
+  const ajout='<div class="cm-ajout"><div class="cm-ajout-re" id="sf-re-'+pid+'"'+(Rp?'':' hidden')+'>'+cmReBandeauHTML(p.id)+'</div>'+cmAv(moi,sf.noms[moi],'xs',false)
+      +'<input id="sf-ci-'+pid+'" maxlength="500" placeholder="'+(Rp?esc('Ta réponse à '+Rp.pseudo+'…'):'Ajoute un commentaire…')+'" aria-label="'+(Rp?esc('Ta réponse à '+Rp.pseudo):'Ton commentaire')+'" autocomplete="off" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="cmComTouche(event,\''+pid+'\',this)"/>'
+      +'<button type="button" class="cm-ajout-ok" onclick="sfCommenter(\''+pid+'\',this)">Publier</button></div>';
   const cls='cm-post'+(vu||o.grand?' cm-in cm-deja':'')+(rep?' cm-post-rp':'')+(media?' a-media':'')+(o.grand?' cm-grand':'');
   const debut='<article class="'+cls+'" id="sf-p-'+pid+'" data-pid="'+pid+'" data-cat="'+cat+'" style="--i:'+(i||0)+'">';
+  // En grand, un média fait seulement d'images (le certificat d'un payout, des photos) prend toute la hauteur qui reste,
+  // l'image entière, la bande du payout dessous (cm-pg-img) ; les autres gardent leur hauteur et défilent s'il le faut.
+  const mc=media?media.match(/class="cm-media[^"]*"/g)||[]:[];
+  const imgs=!!mc.length&&mc.every(function(c){return /^class="cm-media (cm-media-img|cm-car)\b/.test(c)});
   if(o.grand)return debut
-    +(media?'<div class="cm-pg-m" data-carre>'+media+'</div>':'')
+    +(media?'<div class="cm-pg-m'+(imgs?' cm-pg-img':'')+'" data-carre>'+media+'</div>':'')
     +'<div class="cm-pg-c">'+rpH+tete+'<div class="cm-pg-s">'+texte+note+voir+ap+coms+'</div><div class="cm-pg-p">'+gestes+quiR+ajout+'</div></div>'
   +'</article>';
   return debut+rpH+tete+texte+media+gestes+note+quiR+voir+ap+coms+ajout+'</article>';
@@ -797,11 +802,11 @@ function cmBarresHTML(W,h){
 function sfRailHTML(){
   const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
-  const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
+  const likes=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
     +cmRsHTML('cm-sem','Ta semaine','Ta semaine','<span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span>',
       cmBarresHTML(W)
-      +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
+      +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+likes+'</b><span>like'+(likes>1?'s':'')+'</span></div></div>'
       +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>');
   const pub=(soc.public||[]).filter(function(u){return u.visible&&u.stats&&!sfPrive(u.uid)});
   if(pub.length){
@@ -853,7 +858,7 @@ function sfAnimer(root){
    ouverts. */
 function cmApercuHTML(p){
   var A=CM.ap&&CM.ap[p.id]; if(!p.nCom||!A||A.n!==p.nCom||!A.l.length)return '';
-  return A.l.map(function(c){return '<div class="cm-c cm-c-ap"><p>'+cmNomLien(c.uid,c.pseudo||'Trader')+' '+sfTexteHTML(c.texte||'')+'</p></div>'}).join('');
+  return A.l.map(function(c){return cmComHTML(p.id,c,{ap:true})}).join('');
 }
 function cmApercus(root){
   if(!window.fbFns||!window.fbFns.getDocs||!('IntersectionObserver' in window))return;
@@ -871,7 +876,7 @@ async function cmApercuLire(pid){
     CM.ap[pid]={n:p.nCom,l:[]};
     try{
       var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree','desc'),F.limit(2)));
-      var l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+      var l=[]; snap.forEach(function(x){l.push(cmComLire(Object.assign({id:x.id},x.data())))});
       CM.ap[pid]={n:p.nCom,l:l.reverse()};
     }catch(_){}
   }
@@ -940,59 +945,274 @@ function cmMenu(b){
 function cmMenusFermer(){
   document.querySelectorAll('.cm-menu.on').forEach(function(m){m.classList.remove('on');const b=m.querySelector('[aria-expanded]');if(b)b.setAttribute('aria-expanded','false')});
 }
-/* ── Les commentaires ── */
-async function sfComs(pid,focus){
-  const box=document.getElementById('sf-com-'+pid); if(!box)return;
-  if(focus){const i=document.getElementById('sf-ci-'+pid);if(i)i.focus()}
-  if(box.dataset.ok&&!focus){box.classList.toggle('on');return}
-  box.classList.add('on');
-  if(box.dataset.ok)return;
-  box.innerHTML='<div class="cm-c"><i class="sq" style="height:16px;width:60%"></i></div>';
-  try{
-    const F=window.fbFns;
-    const snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree')));
-    const l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
-    const moi=sfMoi(), adm=adminAutorise();
-    box.dataset.ok='1';
-    box.innerHTML=l.map(function(c){
-      return '<div class="cm-c">'+cmAv(c.uid,c.pseudo,'xs')
-        +'<p>'+cmNomLien(c.uid,c.pseudo||'Trader')+' '+sfTexteHTML(c.texte)+'<span>'+sfTemps(c.cree)+'</span></p>'
-        +((c.uid===moi||adm)?'<button type="button" class="cm-c-x" onclick="sfSupprimerCom(\''+esc(pid)+'\',\''+esc(c.id)+'\')" aria-label="Supprimer ce commentaire">'+cmI('croix')+'</button>':'')
-        +'</div>';
-    }).join('');
-    const a=box.closest('.cm-post'), v=a&&a.querySelector('.cm-voir'); if(v)v.remove();
-  }catch(e){box.innerHTML='<div class="cm-c-err">Commentaires illisibles : '+esc(e.message)+'</div>'}
+/* ── Les commentaires ──
+   Comme sur Instagram (demande de l'utilisateur, 19 octobre 2026 : « pouvoir répondre aux commentaires et liker les
+   commentaires ») : chaque commentaire a son cœur (un like, comme une publication) et « Répondre » ; les réponses se
+   rangent sous lui, repliées (« Voir les 2 réponses »), et répondre à une réponse la range sous le même commentaire, le
+   champ prérempli de « @pseudo ». Une réponse porte `re` (le commentaire qu'elle suit) ; si les règles Firestore le
+   refusent, `re` part dans l'enveloppe du texte (SF_MARQUE, retirée à la lecture). Le like d'un commentaire vit dans
+   le vote de celui qui le donne, sur la publication (`votes.<uid>.c` : les commentaires qu'il like) — la règle qui
+   laisse liker une publication le laisse passer ; l'auteur de la publication qui like un commentaire se voit
+   (« par l'auteur »). « Like » partout, plus « respect » (choix de l'utilisateur, 19 octobre 2026). Une publication peut être affichée deux fois (le Fil et la publication en grand) : tout se fait
+   sur chacune, le geste sur celle où il a eu lieu. */
+function cmComLire(x){
+  var c=Object.assign({},x), t=String(c.texte||''), i=t.indexOf(SF_MARQUE);
+  if(i>=0){
+    try{var e=JSON.parse(t.slice(i+SF_MARQUE.length));if(e&&typeof e.re==='string'&&!c.re)c.re=e.re}catch(_){}
+    c.texte=t.slice(0,i).trim();
+  }
+  if(c.re!=null)c.re=String(c.re);
+  return c;
 }
-async function sfCommenter(pid){
-  const P=socProfil();
-  if(!P.pseudo){openSettings();return}
-  const i=document.getElementById('sf-ci-'+pid);
-  const t=String(i&&i.value||'').trim().slice(0,500);
-  if(!t)return;
-  i.value=''; i.parentNode.classList.remove('plein');
+function cmComFans(p,cid){var V=(p&&p.votes)||{};return Object.keys(V).filter(function(u){var c=V[u]&&V[u].c;return Array.isArray(c)&&c.indexOf(cid)>=0})}
+function cmComDe(pid,cid){
+  var c=((CM.coms||{})[pid]||[]).find(function(x){return x.id===cid});
+  if(!c&&CM.ap&&CM.ap[pid])c=(CM.ap[pid].l||[]).find(function(x){return x.id===cid});
+  return c||null;
+}
+// Le commentaire du premier niveau d'une réponse (une réponse à une réponse se range sous le même).
+function cmComRacine(pid,c){
+  var by={}; ((CM.coms||{})[pid]||[]).forEach(function(x){by[x.id]=x});
+  var r=c, k=0; while(r.re&&by[r.re]&&r.re!==r.id&&k<8){r=by[r.re];k++}
+  return r;
+}
+// « @pseudo » : le nom d'un trader connu mène à son profil.
+function cmUidDePseudo(ps){
+  var n=sfNorm(ps); if(!n)return null;
+  return Object.keys(sf.noms||{}).find(function(u){return sf.noms[u]&&sfNorm(sf.noms[u])===n})||null;
+}
+function cmComTexteHTML(t){
+  return sfTexteHTML(t).replace(/(^|[\s(])@([\wÀ-ÿ.\-]{1,30})/g,function(m,a,ps){
+    var fin=(ps.match(/[.\-]+$/)||[''])[0]; ps=ps.slice(0,ps.length-fin.length);
+    if(ps.length<2)return m;
+    var u=cmUidDePseudo(ps);
+    return a+(u?'<b class="cm-men" role="link" tabindex="0" onclick="event.stopPropagation();sfProfil(\''+esc(u)+'\')" onkeydown="cmEntree(event)">@'+ps+'</b>':'<b class="cm-men">@'+ps+'</b>')+fin;
+  });
+}
+function cmComCoeurHTML(pid,cid,nom,aime,n){
+  return '<button type="button" class="cm-c-l'+(aime?' on':'')+'" onclick="cmComAimer(\''+esc(pid)+'\',\''+esc(cid)+'\',false,this)" aria-pressed="'+aime+'" aria-label="Liker le commentaire de '+esc(nom)+(n?' · '+cmPl(n,'like'):'')+'">'+cmI(aime?'coeurp':'coeur')+'</button>';
+}
+// Une ligne : la photo, le pseudo et le texte ; dessous l'heure, les likes, « par l'auteur », Répondre, Supprimer ;
+// le cœur à droite. En aperçu (sous la publication, o.ap) : le pseudo, le texte et le cœur.
+function cmComHTML(pid,c,o){
+  o=o||{};
+  var p=socPost(pid)||{}, moi=sfMoi(), fans=cmComFans(p,c.id), aime=fans.indexOf(moi)>=0, n=fans.length;
+  var nom=c.pseudo||sf.noms[c.uid]||'Trader', P=esc(pid), C=esc(c.id);
+  if(o.ap)return '<div class="cm-c cm-c-ap" data-cid="'+C+'"><p>'+cmNomLien(c.uid,nom)+' '+cmComTexteHTML(c.texte||'')+'</p>'+cmComCoeurHTML(pid,c.id,nom,aime,n)+'</div>';
+  var aut=!!p.uid&&p.uid!==c.uid&&fans.indexOf(p.uid)>=0, autNom=p.pseudo||sf.noms[p.uid]||'l’auteur';
+  var sup=c.uid===moi||adminAutorise();
+  return '<div class="cm-c'+(o.rep?' rep':'')+(o.neuf?' neuf':'')+'" data-cid="'+C+'">'
+    +cmAv(c.uid,nom,o.rep?'xs':'s')
+    +'<div class="cm-c-b" ondblclick="cmComDouble(event,\''+P+'\',\''+C+'\')">'
+      +'<p>'+cmNomLien(c.uid,nom)+' '+cmComTexteHTML(c.texte||'')+'</p>'
+      +'<div class="cm-c-m"><span class="cm-c-q">'+cmQuandHTML(c.cree)+'</span>'
+        +(n?'<span class="cm-c-n">'+cmPl(n,'like')+'</span>':'')
+        +(aut?'<span class="cm-c-aut" data-tip="Liké par '+esc(autNom)+', l’auteur de la publication">'+cmAv(p.uid,autNom,'xs',false)+cmI('coeurp')+'<span class="cm-sr">Liké par '+esc(autNom)+', l’auteur</span></span>':'')
+        +'<button type="button" class="cm-c-rep" onclick="cmRepondre(\''+P+'\',\''+C+'\',this)" aria-label="Répondre à '+esc(nom)+'">Répondre</button>'
+        +(sup?'<button type="button" class="cm-c-sup" onclick="sfSupprimerCom(\''+P+'\',\''+C+'\')" aria-label="Supprimer ce commentaire">Supprimer</button>':'')
+      +'</div></div>'
+    +cmComCoeurHTML(pid,c.id,nom,aime,n)
+  +'</div>';
+}
+// Les commentaires dans l'ordre, chacun suivi de ses réponses (repliées tant qu'on ne les a pas ouvertes).
+function cmComsHTML(pid){
+  var L=(CM.coms||{})[pid]||[], rep={}, top=[];
+  L.forEach(function(c){var r=cmComRacine(pid,c);if(r===c)top.push(c);else (rep[r.id]=rep[r.id]||[]).push(c)});
+  return top.map(function(c){
+    var R=rep[c.id]||[], ouv=!!(CM.reOuv&&CM.reOuv[pid+':'+c.id]), P=esc(pid), C=esc(c.id), nom=c.pseudo||sf.noms[c.uid]||'Trader';
+    return '<div class="cm-cf" data-cid="'+C+'">'+cmComHTML(pid,c,{neuf:CM.comNeuf===c.id})
+      +(R.length?'<div class="cm-c-rs">'
+        +'<button type="button" class="cm-c-voir" aria-expanded="'+ouv+'" onclick="cmRepVoir(\''+P+'\',\''+C+'\')"><i aria-hidden="true"></i><span>'+(ouv?'Masquer les réponses':'Voir '+(R.length>1?'les '+R.length+' réponses':'la réponse'))+'</span></button>'
+        +(ouv?'<div class="cm-c-rl" role="group" aria-label="Réponses à '+esc(nom)+'">'+R.map(function(r){return cmComHTML(pid,r,{rep:true,neuf:CM.comNeuf===r.id})}).join('')+'</div>':'')
+      +'</div>':'')
+    +'</div>';
+  }).join('');
+}
+function cmComBoxes(pid){return [].slice.call(document.querySelectorAll('[id="sf-com-'+pid+'"]'))}
+// Le champ d'une publication : celui de l'élément du geste, sinon celui de la publication en grand, sinon le premier visible.
+function cmChamp(pid,el){
+  var art=el&&el.closest&&el.closest('.cm-post');
+  if(art){var x=art.querySelector('.cm-ajout input');if(x)return x}
+  var L=[].slice.call(document.querySelectorAll('[id="sf-ci-'+pid+'"]'));
+  return L.find(function(i){return i.closest('#cm-pv.on')})||L.find(function(i){return i.offsetParent})||L[0]||null;
+}
+// Redessine les commentaires de chaque endroit où la publication est affichée ; le focus reste sur le même geste.
+function cmComsRendre(pid){
+  var h=cmComsHTML(pid);
+  cmComBoxes(pid).forEach(function(box){
+    var a=document.activeElement, f=null;
+    if(a&&box.contains(a)){var r=a.closest('[data-cid]');if(r)f={cid:r.dataset.cid,k:String(a.className||'').split(' ')[0]}}
+    box.innerHTML=h;
+    if(f&&f.k){var s='[data-cid="'+CSS.escape(f.cid)+'"] .'+CSS.escape(f.k), x=box.querySelector(s)||box.querySelector('[data-cid="'+CSS.escape(f.cid)+'"] .cm-c-l');if(x)x.focus({preventScroll:true})}
+  });
+}
+function cmComNombre(pid){
+  var p=socPost(pid); if(!p)return;
+  document.querySelectorAll('[id="sf-nc-'+pid+'"]').forEach(function(n){n.textContent=p.nCom||''});
+}
+function cmVoirRetirer(box){var a=box&&box.closest('.cm-post'), v=a&&a.querySelector('.cm-voir');if(v)v.remove()}
+async function sfComs(pid,focus,el){
+  var art=el&&el.closest&&el.closest('.cm-post');
+  var boxes=art?[].slice.call(art.querySelectorAll('[id="sf-com-'+pid+'"]')):cmComBoxes(pid);
+  if(!boxes.length)return;
+  if(focus){var i=cmChamp(pid,el);if(i)i.focus()}
+  if(boxes[0].dataset.ok&&!focus&&art){boxes[0].classList.toggle('on');return}
+  boxes.forEach(function(b){b.classList.add('on')});
+  if(boxes.every(function(b){return b.dataset.ok}))return;
+  var deja=CM.coms&&CM.coms[pid];
+  boxes.forEach(function(b){b.innerHTML=deja?cmComsHTML(pid):'<div class="cm-c"><i class="sq" style="height:16px;width:60%"></i></div>'});
   try{
-    const F=window.fbFns;
-    await F.addDoc(F.collection(window.fbDb,'posts',pid,'comments'),{uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:Date.now()});
+    var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree')));
+    var l=[]; snap.forEach(function(x){l.push(cmComLire(Object.assign({id:x.id},x.data())))});
+    CM.coms=CM.coms||{}; CM.coms[pid]=l;
+    boxes.forEach(function(b){b.dataset.ok='1';cmVoirRetirer(b)});
+    cmComsRendre(pid);
+  }catch(e){boxes.forEach(function(b){if(!deja)b.innerHTML='<div class="cm-c-err">Commentaires illisibles : '+esc(e.message)+'</div>'})}
+}
+// Entrée publie ; Échap cesse de répondre (et ne ferme pas la publication en grand).
+function cmComTouche(e,pid,el){
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sfCommenter(pid,el);return}
+  if(e.key==='Escape'&&cmReAnnuler(pid)){e.preventDefault();e.stopPropagation()}
+}
+async function sfCommenter(pid,el){
+  var P=socProfil();
+  if(!P.pseudo){openSettings();return}
+  var i=cmChamp(pid,el); if(!i)return;
+  var t=String(i.value||'').trim().slice(0,500), R=(CM.re||{})[pid];
+  if(!t||(R&&/^@[\wÀ-ÿ.\-]+$/.test(t)))return;
+  i.value=''; i.parentNode.classList.remove('plein');
+  var F=window.fbFns, col=F.collection(window.fbDb,'posts',pid,'comments'), cree=Date.now();
+  var doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:cree}, ref;
+  try{
+    if(R)doc.re=R.cid;
+    try{ref=await F.addDoc(col,doc)}
+    catch(e){
+      if(!R||!e||e.code!=='permission-denied')throw e;
+      // La règle refuse « re » : la réponse garde son fil dans l'enveloppe du texte.
+      var env=SF_MARQUE+JSON.stringify({re:R.cid});
+      doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t.slice(0,500-env.length)+env,cree:cree};
+      ref=await F.addDoc(col,doc);
+    }
     await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(1)}).catch(function(){});
-    const p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
-    const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom;
-    const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    var p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
+    cmComNombre(pid);
     if(CM.ap)delete CM.ap[pid];
-    sfComs(pid);
-  }catch(e){jdAlerte({titre:'Commentaire non envoyé',texte:e.message,type:'err'});if(i)i.value=t}
+    cmReAnnuler(pid,true);
+    var c=cmComLire(Object.assign({id:(ref&&ref.id)||('l'+cree)},doc));
+    CM.comNeuf=c.id;
+    if(R){CM.reOuv=CM.reOuv||{};CM.reOuv[pid+':'+R.cid]=true}
+    if(CM.coms&&CM.coms[pid]){
+      CM.coms[pid].push(c);
+      cmComBoxes(pid).forEach(function(b){if(b.dataset.ok)b.classList.add('on')});
+      var art=i.closest('.cm-post'), box=art&&art.querySelector('[id="sf-com-'+pid+'"]');
+      if(box&&!box.dataset.ok){box.dataset.ok='1';box.classList.add('on');cmVoirRetirer(box)}
+      cmComsRendre(pid);
+    }else{
+      cmComBoxes(pid).forEach(function(b){delete b.dataset.ok});
+      await sfComs(pid,false,i);
+    }
+    var vu=document.querySelector('#cm-pv.on [data-cid="'+CSS.escape(c.id)+'"]')||[].slice.call(document.querySelectorAll('.cm-coms [data-cid="'+CSS.escape(c.id)+'"]')).find(function(x){return x.offsetParent});
+    if(vu)vu.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});
+    setTimeout(function(){if(CM.comNeuf===c.id)CM.comNeuf=null},1600);
+  }catch(e){jdAlerte({titre:'Commentaire non envoyé',texte:e.message,type:'err'});if(i){i.value=t;i.parentNode.classList.add('plein')}}
 }
 async function sfSupprimerCom(pid,cid){
-  if(!await jdConfirmer({titre:'Supprimer ce commentaire ?',ok:'Supprimer',danger:true}))return;
+  var nR=((CM.coms||{})[pid]||[]).filter(function(x){return x.re===cid}).length;
+  if(!await jdConfirmer({titre:'Supprimer ce commentaire ?',texte:nR?(nR>1?'Ses '+nR+' réponses restent visibles.':'Sa réponse reste visible.'):undefined,ok:'Supprimer',danger:true}))return;
   try{
-    const F=window.fbFns;
+    var F=window.fbFns;
     await F.deleteDoc(F.doc(window.fbDb,'posts',pid,'comments',cid));
     await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(-1)}).catch(function(){});
-    const p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
-    const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom||'';
-    const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    var p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
+    cmComNombre(pid);
     if(CM.ap)delete CM.ap[pid];
-    sfComs(pid);
+    if(CM.coms&&CM.coms[pid])CM.coms[pid]=CM.coms[pid].filter(function(x){return x.id!==cid});
+    if((CM.re||{})[pid]&&CM.re[pid].cid===cid)cmReAnnuler(pid);
+    cmComsRendre(pid);
   }catch(e){jdAlerte({titre:'Suppression impossible',texte:e.message,type:'err'})}
+}
+// Ouvrir ou replier les réponses d'un commentaire.
+function cmRepVoir(pid,cid){
+  CM.reOuv=CM.reOuv||{}; var k=pid+':'+cid; CM.reOuv[k]=!CM.reOuv[k];
+  cmComsRendre(pid);
+}
+// Liker un commentaire (un second clic retire le like ; le double-clic ne fait que liker).
+async function cmComAimer(pid,cid,force,el){
+  var p=socPost(pid); if(!p||!currentUser)return;
+  var moi=sfMoi(), deja=cmComFans(p,cid).indexOf(moi)>=0;
+  if(force&&deja)return;
+  var avant=p.votes&&p.votes[moi]?JSON.parse(JSON.stringify(p.votes[moi])):null;
+  var pr=cmVoter(pid,function(v){var l=(v.c||[]).filter(function(x){return x!==cid});if(!deja)l.push(cid);v.c=l},true);
+  cmComMaj(pid,cid,!deja);
+  var v=await pr;
+  if(!v){
+    // Refusé : l'état d'avant revient.
+    var q=socPost(pid); if(q){q.votes=Object.assign({},q.votes);if(avant)q.votes[moi]=avant;else delete q.votes[moi]}
+    cmComMaj(pid,cid,false);
+    sfToast('Ce like n’a pas pu être enregistré');
+  }
+}
+function cmComDouble(e,pid,cid){
+  if(e.target&&e.target.closest&&e.target.closest('button,a,[role=link]'))return;
+  e.preventDefault();
+  try{var s=window.getSelection();if(s)s.removeAllRanges()}catch(_){}
+  cmComAimer(pid,cid,true);
+}
+// Redessine un commentaire partout où il est (la liste, l'aperçu) ; le cœur fait son petit bond quand il s'allume.
+function cmComMaj(pid,cid,pop){
+  var c=cmComDe(pid,cid); if(!c)return;
+  var s='[data-cid="'+CSS.escape(cid)+'"].cm-c';
+  document.querySelectorAll('[id="sf-com-'+pid+'"] '+s+',[id="sf-ap-'+pid+'"] '+s).forEach(function(row){
+    var ap=row.classList.contains('cm-c-ap'), rep=row.classList.contains('rep'), a=document.activeElement;
+    var f=a&&row.contains(a)?String(a.className||'').split(' ')[0]:null;
+    var tmp=document.createElement('div'); tmp.innerHTML=cmComHTML(pid,c,{ap:ap,rep:rep});
+    var n=tmp.firstElementChild; row.replaceWith(n);
+    if(f){var x=n.querySelector('.'+CSS.escape(f));if(x)x.focus({preventScroll:true})}
+    if(pop&&!cmCalme()){var b=n.querySelector('.cm-c-l');if(b)b.classList.add('pop')}
+  });
+}
+// Répondre : le bandeau « Réponse à @pseudo » au-dessus du champ, le champ prérempli et le focus dedans ; les réponses
+// du commentaire s'ouvrent.
+function cmRepondre(pid,cid,el){
+  var c=cmComDe(pid,cid); if(!c)return;
+  if(!socProfil().pseudo){openSettings();return}
+  var r=cmComRacine(pid,c), nom=c.pseudo||sf.noms[c.uid]||'Trader';
+  CM.re=CM.re||{}; CM.re[pid]={cid:r.id,uid:c.uid,pseudo:nom};
+  CM.reOuv=CM.reOuv||{};
+  if(r!==c&&!CM.reOuv[pid+':'+r.id]){CM.reOuv[pid+':'+r.id]=true;cmComsRendre(pid)}
+  cmReBandeaux(pid);
+  var i=cmChamp(pid,el);
+  if(i){
+    var pre=c.uid===sfMoi()?'':'@'+nom.replace(/\s+/g,'')+' ', reste=i.value.replace(/^@[\wÀ-ÿ.\-]+\s*/,'');
+    i.value=pre+reste; i.parentNode.classList.toggle('plein',!!i.value.trim());
+    try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(_){}
+    i.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});
+  }
+}
+function cmReBandeauHTML(pid){
+  var R=(CM.re||{})[pid]; if(!R)return '';
+  return '<span>Réponse à <b>@'+esc(R.pseudo)+'</b></span><button type="button" class="cm-re-x" onclick="cmReAnnuler(\''+esc(pid)+'\')" aria-label="Ne plus répondre à '+esc(R.pseudo)+'">'+cmI('croix')+'</button>';
+}
+function cmReBandeaux(pid){
+  var R=(CM.re||{})[pid];
+  document.querySelectorAll('[id="sf-re-'+pid+'"]').forEach(function(b){b.hidden=!R;b.innerHTML=cmReBandeauHTML(pid)});
+  document.querySelectorAll('[id="sf-ci-'+pid+'"]').forEach(function(i){
+    i.placeholder=R?'Ta réponse à '+R.pseudo+'…':'Ajoute un commentaire…';
+    i.setAttribute('aria-label',R?'Ta réponse à '+R.pseudo:'Ton commentaire');
+  });
+}
+// Ne plus répondre (la croix du bandeau, Échap) : la mention préremplie s'en va, sauf après l'envoi (garder).
+function cmReAnnuler(pid,garder){
+  var R=(CM.re||{})[pid]; if(!R)return false;
+  delete CM.re[pid];
+  if(!garder)document.querySelectorAll('[id="sf-ci-'+pid+'"]').forEach(function(i){
+    var pre='@'+String(R.pseudo).replace(/\s+/g,'')+' ';
+    if(i.value.indexOf(pre)===0)i.value=i.value.slice(pre.length);
+    i.parentNode.classList.toggle('plein',!!i.value.trim());
+  });
+  cmReBandeaux(pid);
+  if(!garder){var i=cmChamp(pid);if(i&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.cm-ajout-re'))i.focus()}
+  return true;
 }
 function sfAller(pid){
   spFermer(true); if(CM.pv)cmPostFermer();
@@ -1240,7 +1460,7 @@ function spTropheesHTML(L){return '<div class="cm-tro tout">'+L.map(function(t,i
      · une annonce : une affiche typographique (l'heure en grand, le titre, le jour) ; une news : son titre ;
      · un texte : une citation.
    Une grande tuile (2 × 2, Explorer) est la même vignette en affiche (ses tailles suivent la tuile : requêtes de
-   conteneur). Au survol, le voile et les respects / commentaires ; le symbole d'en haut à droite dit un carrousel, un
+   conteneur). Au survol, le voile et les likes / commentaires ; le symbole d'en haut à droite dit un carrousel, un
    graphique, un certificat, un repartage. Une tuile paraît en fondu la première fois qu'on la voit (CM.tVus). */
 function cmTNet(v){return cmCourt(v).replace(/^-/,'−')}
 function cmTCourbe(pts){
@@ -1308,7 +1528,7 @@ function cmTuileHTML(p,o){
       +'<em class="cm-t-cat">'+cmI(C.ic)+esc(C.l)+'</em>';
   }
   if(rp)badge='repartage';
-  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+(quoi?' · '+quoi:'')+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
+  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+(quoi?' · '+quoi:'')+' · '+cmPl(n,'like')+', '+cmPl(c,'commentaire');
   var at=!CM.tVus[p.id]&&!cmCalme();
   return '<button type="button" class="cm-tuile '+cls+(o.big?' big':'')+(at?' cm-t-at':'')+'" data-pid="'+esc(p.id)+'" onclick="cmPostOuvrir(\''+esc(p.id)+'\''+(o.liste?',\''+esc(o.liste)+'\'':'')+')"'+(mt?' data-montant="'+mt+'"':'')+' aria-label="'+esc(lib)+'">'
     +corps+(badge?'<span class="cm-tuile-b" aria-hidden="true">'+cmI(badge)+'</span>':'')

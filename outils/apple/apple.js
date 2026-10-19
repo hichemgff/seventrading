@@ -14,7 +14,7 @@
     +'-webkit-mask:'+masque('sidebar_left')+' center/17px no-repeat!important;mask:'+masque('sidebar_left')+' center/17px no-repeat!important}';
   (document.head||document.documentElement).appendChild(st);
   if(typeof BARRE_IC==='object'){
-    var M={cloche:'bell',moi:'person_crop_circle',sortie:'square_arrow_right',chev:'chevron_down',respect:'hand_thumbsup',bulle:'chat_bubble',plus:'person_crop_circle_badge_plus',drapeau:'flag'};
+    var M={cloche:'bell',moi:'person_crop_circle',sortie:'square_arrow_right',chev:'chevron_down',respect:'heart_fill',bulle:'chat_bubble',plus:'person_crop_circle_badge_plus',drapeau:'flag'};
     for(var k in M)if(JD_SF[M[k]])BARRE_IC[k]=jdSF(M[k]);
   }
   function cloche(){var b=document.getElementById('hud-notif'),s=b&&b.querySelector('svg:not(.jd-sf)');if(s)s.outerHTML=jdSF('bell')}

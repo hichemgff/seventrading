@@ -25,7 +25,7 @@ await p.mouse.dblclick(bb.x+bb.width*.6,bb.y+bb.height*.45);await p.waitForTimeo
 await (await p.$('#sf-p-p1')).scrollIntoViewIfNeeded();
 await p.screenshot({path:S+'shots/sf_'+W+'_coeur.png'});
 await p.waitForTimeout(800);
-log('respect enregistré :',await p.evaluate(()=>JSON.stringify(__db['posts/p1'].votes.moi)),'| compteur :',await p.evaluate(()=>document.querySelector('#sf-p-p1 .cm-respect span').innerText));
+log('like enregistré :',await p.evaluate(()=>JSON.stringify(__db['posts/p1'].votes.moi)),'| compteur :',await p.evaluate(()=>document.querySelector('#sf-p-p1 .cm-respect span').innerText));
 // commentaires
 await p.click('#sf-p-p0 .cm-voir');await p.waitForTimeout(300);
 await p.fill('#sf-ci-p0','Bien joué 👏 #NQ');await p.press('#sf-ci-p0','Enter');await p.waitForTimeout(400);

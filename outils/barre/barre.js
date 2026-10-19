@@ -3,7 +3,7 @@
    La photo et le pseudo ouvrent un menu (survol ou clic) : « Mon profil » et
    « Déconnexion ». La cloche ouvre les notifications, calculées sur les données
    de la Communauté déjà publiques — demandes d'abonnement, nouveaux abonnés,
-   respects et commentaires sur mes posts, et pour les admins les signalements.
+   likes et commentaires sur mes posts, et pour les admins les signalements.
    L'état (ce qui a déjà été vu) vit dans users/{uid}.notifs :
    {init, vu, abonnes:[uid], posts:{pid:{v:[uid],c:n}}, rep:n, liste:[{id,t,ts,…}], annonces (false = coupées),
    nv:{clé d'une annonce déjà notifiée: instant}}. */
@@ -13,7 +13,7 @@ var BARRE_IC={
   moi:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.5-6 8-6s6.4 2 8 6"/></svg>',
   sortie:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
   chev:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
-  respect:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg>',
+  respect:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.5 3.3 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>',
   bulle:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L3 21l1.9-6.3A8 8 0 1 1 21 12z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.4-3.6 4-5.4 7-5.4M19 8v6M16 11h6"/></svg>',
   drapeau:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>'
@@ -85,13 +85,13 @@ async function notifRafraichir(){
   var mesPosts=(notif.posts||[]).filter(function(p){return p.uid===moi});
   if(!N.init){
     // Premier passage : on prend la photo de l'existant, sans rien annoncer.
-    N.abonnes=abonnes; N.posts={}; mesPosts.forEach(function(p){N.posts[p.id]={v:Object.keys(p.votes||{}),c:p.nCom||0}});
+    N.abonnes=abonnes; N.posts={}; mesPosts.forEach(function(p){N.posts[p.id]={v:notifRespects(p,moi),c:p.nCom||0}});
     N.rep=notif.rep?notif.rep.length:0; N.init=true; N.vu=now;
   }else{
     abonnes.forEach(function(uid){if(N.abonnes.indexOf(uid)<0&&notif.dem.indexOf(uid)<0)neuf.push({id:'a-'+uid+'-'+now,t:'abonne',uid:uid,ts:now})});
     N.abonnes=abonnes;
     mesPosts.forEach(function(p){
-      var a=N.posts[p.id]||{v:[],c:0}, v=Object.keys(p.votes||{}).filter(function(u){return u!==moi});
+      var a=N.posts[p.id]||{v:[],c:0}, v=notifRespects(p,moi);
       var nv=v.filter(function(u){return a.v.indexOf(u)<0});
       if(nv.length)neuf.push({id:'r-'+p.id+'-'+now,t:'respect',pid:p.id,uids:nv.slice(0,5),n:nv.length,ex:notifExtrait(p),ts:now});
       var c=(p.nCom||0)-(a.c||0);
@@ -107,6 +107,8 @@ async function notifRafraichir(){
   if(notif.ouvert)notifRendre();
   notifBulles(demNeuves.concat(neuf));
 }
+// Ceux qui likent une publication (leur vote a « l ») : une note, un repartage ou le like d'un commentaire n'en est pas un.
+function notifRespects(p,moi){var V=p.votes||{};return Object.keys(V).filter(function(u){var v=V[u];return u!==moi&&(v===true||v===1||!!(v&&v.l))})}
 function notifNonLues(){var d=getUserData&&getUserData();if(!d)return 0;var N=notifEtat(d);return N.liste.filter(function(x){return x.ts>N.vu}).length+(notif.dem||[]).length}
 function notifBadge(){
   var b=document.getElementById('hud-notif-n'), n=notifNonLues();
@@ -152,8 +154,8 @@ function ntfContenu(x){
   var C={t:'',b:'',a:[]};
   if(x.t==='abonne'){C.t='Nouvel abonné';C.b='<b>'+esc(notifNom(x.uid))+'</b> s’est abonné à toi.';C.a=['profil',x.uid]}
   else if(x.t==='dem'){C.t='Demande d’abonnement';C.b='<b>'+esc(notifNom(x.uid))+'</b> demande à te suivre.';C.a=['profil',x.uid]}
-  else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Respect';
-    C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' donné un respect à « '+esc(x.ex)+' ».';C.a=['post',x.pid]}
+  else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Like';
+    C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' liké « '+esc(x.ex)+' ».';C.a=['post',x.pid]}
   else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(x.ex)+' ».';C.a=['post',x.pid]}
   else if(x.t==='signal'){C.t='Signalement';C.b=(x.n>1?x.n+' nouveaux signalements':'Un nouveau signalement')+' à examiner.';C.a=['admin']}
   else if(x.t==='news-jour'){C.t='Jour d’annonces';C.b='Aujourd’hui : '+ntfAnnoncesTxt(x.ev)+'. Pense à la règle news de tes firmes.';C.a=['trading']}
@@ -195,7 +197,7 @@ function notifRendre(){
   var dem=(notif.dem||[]).map(function(uid){return notifItemHTML({id:'dem-'+uid,t:'dem',uid:uid,ts:0},vu)}).join('');
   var L=N.liste.map(function(x){return notifItemHTML(x,vu)}).join('');
   pop.innerHTML='<div class="ntf-tete"><b>Notifications</b>'+(N.liste.length?'<button type="button" class="ntf-tout" onclick="notifEffacer()">Tout effacer</button>':'')+'</div>'
-    +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les respects, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
+    +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les likes, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
 }
 // Retenir ce qui a été vu est une écriture de suivi : sans la pastille « Enregistré ».
 // Une écriture de suivi : seulement les notifications (jdSauverChamps) — un onglet resté ouvert ailleurs ne réécrit plus

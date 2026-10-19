@@ -67,7 +67,7 @@ html.sf-bloque{overflow:hidden}
    · une publication : l'en-tête (la photo de 40 px, le pseudo, la série, l'heure ; le compte, le logo de sa firme et la
      catégorie dessous ; « Suivre » en texte, ⋯), le texte (quatre lignes, puis « plus »), le média en grand — la séance
      au dessin d'une appli de Bourse, le certificat d'un payout et sa bande, l'affiche d'une annonce, les images —, les
-     gestes (symboles de 24 px et leurs nombres, l'enregistrement à droite), la note, « Respecté par », deux commentaires
+     gestes (symboles de 24 px et leurs nombres, l'enregistrement à droite), la note, « Liké par », deux commentaires
      et le champ sans cadre ;
    · le rail : des listes groupées d'Apple (le titre au-dessus, un seul bloc de verre) ;
    · le mouvement : une publication paraît une fois (fondu et léger glissé), la liste change de section en fondu, une
@@ -303,7 +303,7 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 .cm-cv .l{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .cm-cv .z{fill:none;stroke:#3A3A3C;stroke-width:1;vector-effect:non-scaling-stroke}
 
-/* ─── Les gestes : respect, commenter, repartager, partager ; enregistrer à droite ─── */
+/* ─── Les gestes : like, commenter, repartager, partager ; enregistrer à droite ─── */
 .cm-actions{display:flex;align-items:center;gap:2px;margin:6px -8px 0}
 .cm-act-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 8px;border-radius:12px;border:0;background:transparent;
   color:#fff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s,color .2s}
@@ -311,13 +311,13 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 .cm-act-b svg{width:24px;height:24px;stroke-width:1.6;transition:transform .2s,fill .2s,stroke .2s}
 .cm-act-b:active svg{transform:scale(.86)}
 .cm-act-b span:empty{display:none}
-/* donné, le respect et l'enregistrement se remplissent de blanc (le symbole plein) */
+/* donné, le like et l'enregistrement se remplissent de blanc (le symbole plein) */
 .cm-respect.on{color:#fff}
 .cm-respect.on svg{fill:currentColor;stroke:currentColor}
 .cm-save.on svg{fill:currentColor}
 .cm-act-b.pop svg{animation:cm-boum .5s var(--cm-ressort)}
 @keyframes cm-boum{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(.92)}100%{transform:scale(1)}}
-/* « Respecté par » : la pile de photos, le nom en gras */
+/* « Liké par » : la pile de photos, le nom en gras */
 .cm-qui-r{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13.5px;line-height:1.35;color:var(--cm-mu)}
 .cm-qui-r:empty{display:none}
 .cm-qui-r b{color:#fff;font-weight:600}
@@ -331,27 +331,71 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 /* vide, il reste dans la page (0 px) : l'observateur doit le voir paraître pour lire ses deux commentaires */
 .cm-coms-ap:empty{margin:0}
 .cm-post:has(.cm-coms.on) .cm-coms-ap{display:none}
-.cm-c.cm-c-ap p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.42}
-.cm-coms{display:none;flex-direction:column;gap:12px;margin:8px 0 4px}
+.cm-coms{display:none;flex-direction:column;gap:14px;margin:10px 0 6px}
 .cm-coms.on{display:flex}
-.cm-c{position:relative;display:flex;gap:9px;align-items:flex-start}
+/* Un commentaire, comme sur Instagram : la photo, le pseudo et le texte ; dessous l'heure, ses likes, « par
+   l'auteur », Répondre et Supprimer ; le cœur à droite (blanc et plein quand on le like). Ses réponses dessous,
+   en retrait, repliées derrière « — Voir les 2 réponses ». */
+.cm-cf{display:flex;flex-direction:column;gap:10px}
+.cm-c{position:relative;display:flex;gap:10px;align-items:flex-start;border-radius:12px}
+.cm-c>.cm-av{margin-top:1px}
+.cm-c-b{flex:1 1 auto;min-width:0}
 .cm-c p{margin:0;flex:1 1 auto;min-width:0;font-size:14px;line-height:1.45;color:rgba(235,235,245,.88);overflow-wrap:anywhere}
 .cm-c p .cm-nom{margin-right:3px}
-.cm-c p>span{display:block;margin-top:2px;font-size:11.5px;color:var(--cm-mu2)}
-.cm-c-x{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--cm-mu);opacity:0;transition:opacity .15s,background .15s}
-.cm-c:hover .cm-c-x,.cm-c-x:focus-visible{opacity:1}
-.cm-c-x:hover{background:rgba(255,69,58,.16);color:#FF453A}
-.cm-c-x svg{width:13px;height:13px;stroke-width:2.2}
+.cm-c .cm-men{font-weight:600;color:#fff}
+.cm-c .cm-men[role=link]{cursor:pointer}
+@media (hover:hover){.cm-c .cm-men[role=link]:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:2px}}
+.cm-c-m{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;margin-top:4px;font-size:12.5px;line-height:1.3;color:var(--cm-mu2)}
+.cm-c-m>button{display:inline-flex;align-items:center;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--cm-mu);transition:color .15s}
+.cm-c-m>button:hover{color:#fff}
+.cm-c-m>.cm-c-sup:hover{color:#FF453A}
+.cm-c-n{font-weight:600;color:var(--cm-mu)}
+/* liké par l'auteur de la publication : sa photo et un petit cœur blanc */
+.cm-c-aut{position:relative;display:inline-flex;align-items:center;cursor:default}
+.cm-c-aut>.cm-av.xs{width:18px;height:18px;font-size:7px}
+.cm-c-aut>svg{position:absolute;right:-5px;bottom:-3px;width:11px;height:11px;fill:#fff;stroke:#1C1C1E;stroke-width:2}
+.cm-c-l{flex:0 0 auto;width:30px;height:30px;margin:0 -6px 0 0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cm-mu);transition:color .15s}
+.cm-c-l svg{width:14px;height:14px;stroke-width:2}
+.cm-c-l:hover{color:#fff}
+.cm-c-l.on{color:#fff}
+.cm-c-l.on svg{fill:currentColor;stroke:currentColor}
+.cm-c-l.pop svg{animation:cm-boum .5s var(--cm-ressort)}
+/* les réponses : en retrait sous la photo, plus petites */
+.cm-c-rs{display:flex;flex-direction:column;gap:10px;margin-left:42px}
+.cm-c.rep{gap:9px}
+.cm-c.rep>.cm-av.xs{width:24px;height:24px;font-size:9px}
+.cm-c-voir{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:2px 0;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--cm-mu);transition:color .15s}
+.cm-c-voir>i{width:24px;height:1px;background:var(--cm-mu2)}
+.cm-c-voir:hover{color:#fff}
+.cm-c-rl{display:flex;flex-direction:column;gap:12px}
+/* le commentaire qu'on vient d'envoyer s'éclaire un instant */
+.cm-c.neuf{animation:cm-c-neuf 1.6s ease-out}
+@keyframes cm-c-neuf{0%,30%{background:rgba(118,118,128,.24);outline:6px solid rgba(118,118,128,.24)}100%{background:transparent;outline:6px solid transparent}}
+/* l'aperçu sous la publication : deux lignes, le petit cœur à droite */
+.cm-c.cm-c-ap{align-items:center;gap:8px}
+.cm-c.cm-c-ap p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.42}
+.cm-c.cm-c-ap .cm-c-l{width:26px;height:26px}
+.cm-c.cm-c-ap .cm-c-l svg{width:12px;height:12px}
 .cm-c-err{font-size:13px;color:#FF453A}
-/* ajouter un commentaire : un champ sans cadre ; « Publier » paraît quand on écrit */
-.cm-ajout{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--cm-ln)}
+/* ajouter un commentaire : un champ sans cadre ; « Publier » paraît quand on écrit ; en réponse, le bandeau au-dessus */
+.cm-ajout{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--cm-ln)}
+.cm-ajout-re{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;margin:2px 0 4px;padding:6px 6px 6px 12px;border-radius:12px;
+  font-size:13px;color:var(--cm-mu);background:rgba(118,118,128,.16);animation:cm-liste-in .2s}
+.cm-ajout-re[hidden]{display:none}
+.cm-ajout-re>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-ajout-re b{font-weight:600;color:#fff}
 html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf){flex:1 1 auto;min-width:0;height:38px!important;min-height:0!important;border:0!important;
   background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;
   font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;outline:none!important}
 html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf):focus{background:transparent!important;box-shadow:none!important;border:0!important}
 html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf)::placeholder{color:rgba(235,235,245,.42)!important}
-.cm-ajout button{display:none;height:36px;padding:0 4px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:650;color:#fff}
-.cm-ajout.plein button{display:inline-flex;align-items:center;animation:cm-liste-in .2s}
+.cm-ajout>button{display:none;height:36px;padding:0 4px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:650;color:#fff}
+.cm-ajout.plein>button{display:inline-flex;align-items:center;animation:cm-liste-in .2s}
+.cm-ajout .cm-re-x{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(118,118,128,.24);color:#fff;transition:background .15s}
+.cm-ajout .cm-re-x:hover{background:rgba(118,118,128,.36)}
+.cm-ajout .cm-re-x svg{width:11px;height:11px;stroke-width:2.4}
+html.v2-calme .cm-c.neuf,html.v2-calme .cm-c-l.pop svg{animation:none}
+@media (prefers-reduced-motion:reduce){.cm-c.neuf,.cm-c-l.pop svg{animation:none}}
 /* Le double-tap : un cœur blanc paraît là où l'on tape, puis s'envole. */
 .cm-eclat{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
 .cm-eclat svg{position:absolute;width:96px;height:96px;left:-48px;top:-48px;fill:#fff;stroke:none;animation:cm-coeur .9s var(--cm-ressort) forwards}
@@ -510,9 +554,17 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 /* Au doigt (et sur un petit écran) : des cibles d'au moins 40 px. */
 @media (max-width:760px),(pointer:coarse){
   .cm-chip,.cm-jours button,.cm-e-tags button,.cm-ans button,.cm-tagon,.cm-neuf,.cm-retour,.cm-voir,.cm-lire{min-height:40px}
-  .cm-ajout button{min-height:40px}
+  .cm-ajout>button{min-height:40px}
   #view-commu .cm-ajout input{height:40px!important}
-  .cm-c-x{width:40px;height:40px;opacity:1}
+  /* les gestes d'un commentaire : 40 px sous le doigt, sans écarter les lignes (des marges négatives) */
+  .cm-c-m>button,.cm-c-voir{min-height:40px;margin:-10px 0}
+  .cm-c-m>button{min-width:40px;justify-content:center}
+  .cm-c-rs>.cm-c-voir{margin:-6px 0}
+  .cm-c-l,.cm-c.cm-c-ap .cm-c-l{width:40px;height:40px;margin:-5px -10px -5px 0}
+  .cm-ajout .cm-re-x{width:40px;height:40px;margin:-8px -4px -8px 0;background:transparent}
+  .cm-ajout .cm-re-x::before{content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(118,118,128,.24)}
+  .cm-ajout .cm-re-x{position:relative}
+  .cm-ajout .cm-re-x svg{position:relative}
   .cm-pouls-e{min-height:40px}
   .cm-story{min-height:40px}
   .cm-histo-ctl .cm-rail>button{min-height:40px}
@@ -567,7 +619,7 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 .cm-tuile-b{position:absolute;top:5%;right:5%;z-index:2;display:grid;place-items:center;width:clamp(20px,9.5cqi,34px);height:clamp(20px,9.5cqi,34px);border-radius:50%;color:#fff;pointer-events:none}
 .cm-tuile-b svg{width:74%;height:74%}
 .cm-tuile.img .cm-tuile-b{background:rgba(0,0,0,.42)}
-/* au survol (et au focus) : le voile, les respects et les commentaires au centre */
+/* au survol (et au focus) : le voile, les likes et les commentaires au centre */
 .cm-tuile-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:clamp(13px,5.4cqi,19px);font-weight:700;
   color:#fff;background:rgba(0,0,0,.5);opacity:0;transition:opacity .2s var(--cm-doux);pointer-events:none;font-variant-numeric:tabular-nums}
 .cm-tuile-n svg{width:1.2em;height:1.2em}

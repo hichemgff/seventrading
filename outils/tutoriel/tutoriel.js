@@ -106,7 +106,7 @@ function tuEtapes(){
       texte:'Une page, un compte, un mois, un geste : quelques lettres et Entrée.'+(M?'':' <kbd>'+mod+'</kbd> <kbd>K</kbd> l’ouvre de partout.')},
     {id:'notifs',ch:'La barre du haut',illu:'notifs',cible:'#hud-notif',pos:'bas',
       titre:'Tes notifications',
-      texte:'Nouveaux abonnés, demandes, respects et commentaires sur tes posts. La pastille te dit ce qui est nouveau.'},
+      texte:'Nouveaux abonnés, demandes, likes et commentaires sur tes posts. La pastille te dit ce qui est nouveau.'},
     {id:'moi',ch:'La barre du haut',illu:'moi',cible:'#hud-moi-b',pos:'bas',
       titre:'Ton compte',
       texte:'Mon profil — photo, pseudo, sécurité, préférences, et cette visite à revoir — puis la déconnexion.'},

@@ -253,7 +253,7 @@ ok(await p.evaluate(()=>(getUserData().social.partages||[]).slice(0,2).join())==
 await p.evaluate(()=>{window.scrollTo(0,0);sfProfil(sfMoi())});await pause(1500);
 const MU=await p.evaluate(()=>[...document.querySelectorAll('#cm-ig-c .cm-tuile.swm-t')].map(t=>({a:(t.querySelector('.swm-t-a')||{}).textContent,r:(t.querySelector('.swm-t-r')||{}).textContent,
   rc:(t.querySelector('.swm-t-r')||{}).className,s:(t.querySelector('.swm-t-s')||{}).textContent,lb:t.getAttribute('aria-label'),ld:!!t.querySelector('.swm-ld.court')})));
-ok(MU.length===2&&MU.every(t=>t.a==='MNQ'&&/\bpos\b/.test(t.rc)&&t.ld&&/^Position MNQ (long|short) de TomJedusor : \+1,[14] R · 0 respect, 0 commentaire$/.test(t.lb))
+ok(MU.length===2&&MU.every(t=>t.a==='MNQ'&&/\bpos\b/.test(t.rc)&&t.ld&&/^Position MNQ (long|short) de TomJedusor : \+1,[14] R · 0 like, 0 commentaire$/.test(t.lb))
   &&MU.map(t=>t.s+' '+t.r).sort().join()==='Long +1,1 R,Short +1,4 R','mon mur : mes deux positions en tuiles (l’actif, le R, le sens, son échelle) — '+MU.map(t=>t.a+' '+t.s+' '+t.r).join(' · '));
 await p.evaluate(()=>document.querySelector('#cm-ig-c .swm-t').scrollIntoView({block:'center'}));await pause(300);
 await shot('mur');await controle('mon mur');
