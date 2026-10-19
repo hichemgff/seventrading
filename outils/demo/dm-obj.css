@@ -1,0 +1,7 @@
+
+/* ═══ Les comptes démo — dm-obj ═══
+   Le sélecteur « Réel · Démo » du pupitre des Objectifs : le sélecteur segmenté d'Apple (demo.css), à la hauteur de
+   « Semaine · Mois », juste après elle ; au téléphone, sur sa propre ligne, sous elle, en cibles de 40 px. */
+html.v2 #obj .jd-monde.obj-monde>button{height:30px}
+@media (max-width:860px){html.v2 #obj .jd-monde.obj-monde>button{height:40px}}
+@media (max-width:640px){html.v2 #obj .jd-monde.obj-monde>button{padding:0 13px;min-width:0}}

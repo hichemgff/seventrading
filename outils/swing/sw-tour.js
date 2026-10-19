@@ -57,12 +57,14 @@ function swuNbComptes(){
   var d=getUserData()||{},A=d.accounts||{};
   return Object.keys(A).filter(function(k){var a=A[k];return a&&(a.state||'active')==='active'&&(typeof jdCompteDuMode!=='function'||jdCompteDuMode(k,'swing',d))});
 }
-// La phase où montrer Mes comptes : celle qui a des comptes en swing.
+// La phase où montrer Mes comptes : celle qui a des comptes en swing (les réels d'abord ; « Démo » pour qui n'a en swing que
+// des comptes démo, que « Challenges » ne montre pas).
 function swuPhase(){
-  var d=getUserData()||{},A=d.accounts||{},L=swuNbComptes().map(function(k){return A[k]});
+  var d=getUserData()||{},A=d.accounts||{},T=swuNbComptes().map(function(k){return A[k]}),L=T.filter(function(a){return !a.demo});
   if(L.some(function(a){return (a.phase||'challenge')==='challenge'}))return 'challenge';
   if(L.some(function(a){return a.phase==='funded'&&!a.live}))return 'funded';
   if(L.some(function(a){return a.live}))return 'live';
+  if(T.some(function(a){return a.demo}))return 'demo';
   return 'challenge';
 }
 // Le premier bloc d'une vue : sa page change avec le mode, sa place non.
@@ -110,7 +112,7 @@ function swuEtapes(){
       repli:'#view-dashboard .section-title button[onclick="addAccount()"]',
       nav:function(){return document.querySelector('#sidebar .nav-item[data-phase="'+swuPhase()+'"]')},
       titre:n?'Tes comptes en swing':'Tes comptes, en swing',
-      texte:'Chaque compte se trade en Scalping, en Swing ou dans les deux : tu le règles compte par compte. Une position clôturée compte dans son solde ; sa carte montre le latent et le risque au stop.'},
+      texte:'Chaque compte se trade en Scalping, en Swing ou dans les deux : tu le règles compte par compte. Une position clôturée compte dans son solde ; sa carte montre le latent et le risque au stop. Tes comptes pour t’entraîner ont leur section, « Démo », à part de ton argent réel.'},
     {id:'discipline',ch:'Ma semaine',illu:'sw-disc',vue:'risk',cible:swuHote('risk'),nav:'#sidebar .nav-item[data-view="risk"]',pos:'bas',
       titre:'Ta Discipline, version swing',
       texte:'Ta checklist du soir en mode Swing : le plan de la semaine, le stop posé à l’entrée, les nuits et les week-ends, ton mental. «\u00a0Configurer\u00a0» ouvre la bibliothèque du swing.'},

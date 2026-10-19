@@ -1,0 +1,4 @@
+/* ═══ Les comptes démo — dm-reel ═══
+   La liste des membres de l'admin : à côté du nombre de ses comptes réels, ses comptes démo en petit (« +2 »), en gris. */
+#view-admin #admin-host .adm2-c .dmr-c{margin-left:4px;font-family:var(--v-sans)!important;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.55);white-space:nowrap}
+.dmr-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

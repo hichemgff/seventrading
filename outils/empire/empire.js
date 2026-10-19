@@ -64,7 +64,8 @@ function empDonnees(){
   // Les terres, la chronique et les payouts du registre rattachés à leur compte (un payout noté sous le nom du
   // challenge revient au financé qui en est né) : mapxDonnees, la lecture de la carte d'autrefois.
   var M=null;try{M=typeof mapxDonnees==='function'?mapxDonnees():null}catch(_){M=null}
-  var C=Object.keys(A).map(function(n){
+  // Jamais un compte démo (outils/demo/) : l'Empire ne bâtit que le réel (mapxDonnees et mdFaits les écartent aussi).
+  var C=Object.keys(A).filter(function(n){return !estDemo(A[n])}).map(function(n){
     var a=A[n]||{}, ph=a.phase==='funded'?'funded':'challenge', E=null;
     try{if(typeof cptEtat==='function')E=cptEtat(n,data,ph)}catch(_){E=null}
     if(!E){

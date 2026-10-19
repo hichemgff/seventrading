@@ -89,7 +89,7 @@ function cptSaisirHTML(E,cls){
 }
 function cptFicheHeroHTML(E){
   var n=cptJs(E.n), a=E.a, C=E.cyc;
-  var phase=E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
+  var phase=E.demo?'Démo':E.ph==='funded'?(E.live?'Live':'Financé'):'Challenge';
   var plS=cptPctSolde(E), pv=cptPlCadran(E);
   var sv=cptSerieVerte(E), der=E.der, dv=der?parseFloat(der.pl)||0:0;
   // Les trois faits : le chiffre en vert ou en rouge seulement quand c'est un gain ou une perte (la dernière séance,
@@ -105,7 +105,7 @@ function cptFicheHeroHTML(E){
   // halo ni de faisceau, plus de liseré.
   return '<span class="cpt-fh-dec" aria-hidden="true"><i class="mot">'+cptE(E.size?cptK(E.size).replace('$',''):phase)+'</i></span>'
     +'<div class="cpt-fh-tete">'
-      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl')+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
+      +'<div class="cpt-fh-id">'+cptLogo(E.firme,'xl',E.demo)+'<span><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+' · '+phase+'</em></span></div>'
       +'<div class="cpt-fh-bd">'+cptBandeHTML(E)+'</div>'
       +'<div class="cpt-fh-act">'+cptSaisirHTML(E,'')+cptActionHTML(E,true)
         +'<button type="button" class="cpt-mb" aria-label="Actions du compte" aria-haspopup="menu" aria-expanded="false" onclick="event.stopPropagation();cptMenu(this,\''+n+'\',\'fiche\')">'+CPT_POINTS+'</button></div>'
@@ -407,12 +407,12 @@ function cptCalRendre(E){
     var host=document.getElementById('acc-life'), bar=host&&host.closest('.acc-page-bar');
     if(!host||!bar)return orig.apply(this,arguments);
     bar.classList.add('cpt-bar2');
-    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
+    var ph=typeof estDemo==='function'&&estDemo(acc)?['Démo','dmo']:currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(acc)?['Live','li']:['Financé','fi']);
     // l'identité : logo, nom (le titre commence toujours par le nom), phase, firme · taille
     var t=document.getElementById('acc-page-title');
     if(t){
-      var firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):'Prop firm à renseigner', sep=function(s){return '<span class="cpt-bar-sr">'+s+'</span>'};
-      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'+sep(' — ')
+      var dm=typeof estDemo==='function'&&estDemo(acc), firme=acc.propFirm&&acc.propFirm!=='—'?String(acc.propFirm):(dm?'Compte libre':'Prop firm à renseigner'), sep=function(s){return '<span class="cpt-bar-sr">'+s+'</span>'};
+      t.innerHTML='<span class="cpt-bar-lg">'+cptLogo(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'','',dm)+'</span><span class="cpt-bar-id"><b>'+cptE(nomCompte(acc))+'</b>'+sep(' — ')
         +'<small>'+cptBadge(ph[0],'','cpt-bar-ph '+ph[1])
         +(acc.state==='blown'?sep(' · ')+cptBadge('Cramé','neg','cpt-bar-st'):acc.state==='passed'?sep(' · ')+cptBadge('Validé','pos','cpt-bar-st'):'')
         +(String(nomCompte(acc)).toLowerCase().indexOf(String(firme).toLowerCase())===0?'':sep(' · ')+'<span class="cpt-bar-f">'+cptE(firme)+(acc.size?' · $'+Math.round(acc.size/1000)+'K':'')+'</span>')+'</small></span>';

@@ -64,6 +64,21 @@ function swnCours(P){
     if(autres.length)swCharger('spark',autres.join(','));
   }catch(_){}
 }
+/* Les positions ouvertes de la bande : le réel seulement (outils/demo/). Une position dont tous les comptes sont démo n'y est
+   pas ; une position sur des comptes réels et démo n'y compte que ses comptes réels (une copie sans ses comptes démo : son
+   latent et sa taille sont ceux du réel) ; une position hors compte Minotor est du réel. Sans compte démo : les mêmes. */
+function swnReelles(d){
+  var A=(d&&d.accounts)||{}, demo=function(k){return !!A[k]&&typeof estDemo==='function'&&estDemo(A[k])};
+  return swOuvertes(d).map(function(p){
+    var C=Array.isArray(p.comptes)?p.comptes:[];
+    if(!C.some(demo))return p;
+    var ex=C.filter(function(k){return !!A[k]});
+    if(ex.length&&ex.every(demo))return null;
+    var q={};for(var x in p)q[x]=p[x];
+    q.comptes=C.filter(function(k){return !demo(k)});
+    return q;
+  }).filter(Boolean);
+}
 /* Le crochet de la bande (v5.js) : en mode Swing, les comptes du swing seulement, tes positions après le net réel, et la
    signature de leur forme (pas des cours : le latent change à sa place, sans redessiner la bande). Null en Scalping. */
 window.jdTickSwing=function(items,d){
@@ -72,7 +87,7 @@ window.jdTickSwing=function(items,d){
     d=d||(typeof getUserData==='function'?getUserData():null)||{};
     var po=typeof swcPortes==='function'?swcPortes(d):undefined;
     var L=(items||[]).filter(function(x){return jdCompteDuMode(x.k,'swing',d,po)});
-    var P=swOuvertes(d);if(P.length)swnCours(P);
+    var P=swnReelles(d);if(P.length)swnCours(P);
     var V=P.map(swnTkVal),M={};V.forEach(function(v){M[v.id]=v});
     SWN.vals=M;
     if(!SWN.raf)SWN.raf=requestAnimationFrame(function(){SWN.raf=0;swnTkPoser()});

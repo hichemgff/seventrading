@@ -1439,7 +1439,7 @@ function cpdReglesRendre(b){
     var n=chartModalState.account, data=getUserData();if(!n||!data.accounts[n])return;
     var E=cptEtat(n,data,currentPhase), S=computeAccountStats(E.pd), P=cpdPoints(E), mode=chartModalState.mode||'equity';
     bx.classList.add('cpg');bx.setAttribute('data-casse','non');
-    var ph=currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(E.a||data.accounts[n])?['Live','li']:['Financé','fi']);
+    var ph=E.demo?['Démo','dmo']:currentPhase==='challenge'?['Challenge','ch']:(typeof estLive==='function'&&estLive(E.a||data.accounts[n])?['Live','li']:['Financé','fi']);
     var fm=function(v){return (v>0?'+':v<0?'−':'')+'$'+Math.abs(Math.round(v)).toLocaleString('en-US')};
     var cl=function(v){return v>0?'hausse':v<0?'baisse':'nul'};
     var pf=S.profitFactor===Infinity?'∞':S.profitFactor?S.profitFactor.toFixed(2):'—';
@@ -1456,7 +1456,7 @@ function cpdReglesRendre(b){
     var rail='<div class="cpg-rail" role="tablist" aria-label="Vue">'+VUES.map(function(v){
       return '<button type="button" role="tab" class="chart-tab'+(mode===v[0]?' active':'')+'" data-mode="'+v[0]+'" aria-selected="'+(mode===v[0])+'" onclick="setChartMode(\''+v[0]+'\')">'+cpdIco(v[2])+'<span>'+v[1]+'</span></button>'}).join('')+'</div>';
     var sous=[cptE(E.firme||'—'),E.size?'$'+Math.round(E.size/1000)+'K':'',P.length+' séance'+(P.length>1?'s':'')].filter(Boolean).join(' · ');
-    var tete='<header class="cpg-h"><span class="cpg-lg">'+cptLogo(E.firme)+'</span><span class="cpg-t"><b>'+cptE(E.nom)+'</b><small><i class="ap-badge cpg-ph '+ph[1]+'">'+ph[0]+'</i>'+sous+'</small></span>'
+    var tete='<header class="cpg-h"><span class="cpg-lg">'+cptLogo(E.firme,'',E.demo)+'</span><span class="cpg-t"><b>'+cptE(E.nom)+'</b><small><i class="ap-badge cpg-ph '+ph[1]+'">'+ph[0]+'</i>'+sous+'</small></span>'
       +rail+'<button type="button" class="chart-modal-close cpg-x" onclick="closeChartModal()" aria-label="Fermer">'+cpdIco('x')+'</button></header>';
     // la vue
     var vue='';

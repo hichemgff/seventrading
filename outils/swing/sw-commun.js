@@ -26,13 +26,16 @@ function jdASwing(d){
 
 /* ══════════ 2. Le mode d'une ligne de la comptabilité ══════════ */
 // Les noms d'un compte (sa clé, son nom affiché) → sa clé, en minuscules ; construit une fois par lecture.
+// L'argent est réel : un compte démo (estDemo) n'est ni nommé par une ligne, ni compté dans le côté des comptes du membre ;
+// sw = le membre a le swing côté réel (son mode, ses modes, un compte réel du swing, une position qui n'est pas toute en démo) :
+// sans compte démo, c'est jdASwing.
 function jdIndexComptes(d){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};
-  var A=d.accounts||{}, I={}, po=null;
+  var A=d.accounts||{}, I={}, po=null, demo=function(a){return typeof estDemo==='function'&&estDemo(a)};
   try{po=typeof swcPortes==='function'?swcPortes(d):null}catch(_){po=null}
   var cotes={sc:0,sw:0};
   Object.keys(A).forEach(function(k){
-    var a=A[k];if(!a||typeof a!=='object')return;
+    var a=A[k];if(!a||typeof a!=='object'||demo(a))return;
     I[k.toLowerCase()]=k;
     var nm='';try{nm=typeof nomCompte==='function'?String(nomCompte(a)):String(a.displayName||'')}catch(_){nm=String(a.displayName||'')}
     nm=nm.trim().toLowerCase();if(nm&&!I[nm])I[nm]=k;
@@ -40,7 +43,12 @@ function jdIndexComptes(d){
     if(m!=='swing')cotes.sc++;
     if(m!=='scalping')cotes.sw++;
   });
-  return {I:I,d:d,po:po,cotes:cotes};
+  var sw=d.mode==='swing'||(Array.isArray(d.modes)&&d.modes.indexOf('swing')>=0)||cotes.sw>0;
+  if(!sw)try{sw=typeof swS==='function'&&swS(d).positions.some(function(p){
+    var ex=((p&&p.comptes)||[]).filter(function(k){return !!A[k]});
+    return !ex.length||ex.some(function(k){return !demo(A[k])});
+  })}catch(_){}
+  return {I:I,d:d,po:po,cotes:cotes,sw:!!sw};
 }
 function jdLigneComptes(row,X){
   X=X||jdIndexComptes();
@@ -58,8 +66,9 @@ function jdLigneMode(row,X){
     return sc&&sw?'deux':sw?'swing':'scalping';
   }
   if(row&&(row.mode==='scalping'||row.mode==='swing'))return row.mode;
-  // Sans compte ni mode : le côté de tous ses comptes, s'ils sont tous du même ; un membre sans swing, le scalping.
-  if(!jdASwing(X.d))return 'scalping';
+  // Sans compte ni mode : le côté de tous ses comptes réels, s'ils sont tous du même ; un membre sans swing (côté réel), le
+  // scalping.
+  if(!(X.sw!=null?X.sw:jdASwing(X.d)))return 'scalping';
   if(X.cotes.sw&&!X.cotes.sc)return 'swing';
   if(X.cotes.sc&&!X.cotes.sw&&!(X.d.mode==='swing'))return 'scalping';
   return null;
@@ -85,15 +94,19 @@ function swgWe(de,iso){
   while(x<iso&&g<800){if(swWd(x)===6)n++;x=swPlus(x,1);g++}
   return n;
 }
-/* o : {de, a} (la date de clôture, bornes comprises), k (un compte : sa part seulement). */
+/* o : {de, a} (la date de clôture, bornes comprises), k (un compte : sa part seulement), monde (les comptes lus : le réel
+   par défaut — 'demo' en vue « Démo », 'tout' pour tous ; une position hors compte Minotor est du réel). */
 function swgFermees(d,o){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};o=o||{};
-  var A=d.accounts||{}, out=[];
+  var A=d.accounts||{}, out=[], monde=o.monde||'reel', ok=function(a){return typeof jdMondeOk!=='function'||jdMondeOk(a,monde)};
   swS(d).positions.forEach(function(p){
     if(!p||!p.ferme)return;
     var iso=String(p.ferme.date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return;
     if(o.de&&iso<o.de||o.a&&iso>o.a)return;
-    var tous=Array.isArray(p.comptes)?p.comptes:[], comptes=tous.filter(function(k){return !!A[k]});
+    var tous=Array.isArray(p.comptes)?p.comptes:[], existants=tous.filter(function(k){return !!A[k]}), comptes=existants.filter(function(k){return ok(A[k])});
+    // une position de l'autre monde (tous ses comptes démo, ou tous réels) ; hors compte Minotor : du réel
+    if(existants.length&&!comptes.length)return;
+    if(!existants.length&&monde==='demo')return;
     if(o.k&&comptes.indexOf(o.k)<0)return;
     var px=+p.ferme.prix, parC=[], net=0, brut=0, frais=0;
     comptes.forEach(function(k){

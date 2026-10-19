@@ -247,7 +247,7 @@ ok(pg&&pg.cat==='seance'&&pg.g&&pg.g.t.length===6&&pg.g.sym==='MNQ'&&!pg.g.t.som
   &&Array.isArray(pg.s.tr)&&!pg.s.tr.some(x=>Array.isArray(x)),'publié : la séance du compte et son graphique (6 trades, MNQ, le même net), aucun tableau dans un tableau');
 const pf=await p.evaluate(id=>{const a=document.getElementById('sf-p-'+id);return a?{g:!!a.querySelector('.cm-g .sg[data-cmg]'),act:!!a.querySelector('.cm-act'),t:(a.querySelector('.cm-g-h b')||{}).innerText||'',
   k:(a.querySelector('.cm-g-k')||{}).innerText||''}:null},pg&&pg.id);
-ok(pf&&pf.g&&!pf.act&&/^Séance du /.test(pf.t)&&/6 trades/.test(pf.k)&&/Durée/.test(pf.k),'dans le fil : son graphique (« '+(pf&&pf.t)+' », '+(pf&&pf.k.replace(/\s+/g,' '))+'), sans la carte de séance');
+ok(pf&&pf.g&&!pf.act&&/^Séance du /.test(pf.t)&&/6 trades/.test(pf.k)&&/durée/i.test(pf.k),'dans le fil : son graphique (« '+(pf&&pf.t)+' », '+(pf&&pf.k.replace(/\s+/g,' '))+'), sans la carte de séance');
 await p.evaluate(id=>{const g=document.querySelector('#sf-p-'+id+' .cm-g');if(g)g.scrollIntoView({block:'center'})},pg&&pg.id);await p.waitForTimeout(1200);
 await shot('seance_publiee');
 // Une séance saisie à la main (sans relevé) : la carte de séance et son résultat ; l'aperçu le dit.

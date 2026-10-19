@@ -165,11 +165,17 @@ function dscMajNav(){
 
 /* ── Les comptes ── */
 function dscPhaseDe(a){return (a.phase||'challenge')==='funded'?(typeof estLive==='function'&&estLive(a)?'live':'funded'):'challenge'}
-var DSC_PH={challenge:'Challenge',funded:'Financé',live:'Live'};
+/* La section d'un compte dans la Discipline : un compte démo forme la sienne, « Démo », après les comptes réels (ses cartes,
+   « Configurer » par compte) ; dscPhaseDe reste la phase (les Statistiques la lisent). */
+function dscSectDe(a){return typeof estDemo==='function'&&estDemo(a)?'demo':dscPhaseDe(a)}
+var DSC_RANG={challenge:0,funded:1,live:2,demo:3};
+var DSC_PH={challenge:'Challenge',funded:'Financé',live:'Live',demo:'Démo'};
+// La phase d'un compte en pastille (l'en-tête d'une carte) ; un compte démo : la pastille grise « Démo ».
+function dscPhHTML(a){var ph=dscSectDe(a);return ph==='demo'&&typeof jdDemoPil==='function'?jdDemoPil():'<span class="dsc-ph '+ph+'">'+DSC_PH[ph]+'</span>'}
 function dscComptesActifs(){
-  var A=(getUserData()||{}).accounts||{}, rang={challenge:0,funded:1,live:2};
+  var A=(getUserData()||{}).accounts||{}, rang=DSC_RANG;
   return Object.keys(A).filter(function(n){return (A[n].state||'active')==='active'}).sort(function(x,y){
-    return (rang[dscPhaseDe(A[x])]-rang[dscPhaseDe(A[y])])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
+    return (rang[dscSectDe(A[x])]-rang[dscSectDe(A[y])])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
   });
 }
 // Le logo de la firme d'un compte (celui du comparateur), sinon son sigle à la couleur de la firme.
@@ -204,10 +210,10 @@ function dscRendre(){
   var gen=it.filter(function(x){return !x.compte});
   if(gen.length)cartes.push({cle:'*',items:gen});
   it.forEach(function(x){if(x.compte){(parC[x.compte]=parC[x.compte]||[]).push(x)}});
-  var rang={challenge:0,funded:1,live:2};
+  var rang=DSC_RANG;
   Object.keys(parC).sort(function(x,y){
     var a=A[x]||{},b=A[y]||{};
-    return (rang[dscPhaseDe(a)]-rang[dscPhaseDe(b)])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
+    return (rang[dscSectDe(a)]-rang[dscSectDe(b)])||dscNom(x).localeCompare(dscNom(y),'fr',{numeric:true});
   }).forEach(function(n){cartes.push({cle:n,items:parC[n]})});
   // Le cadran suit l'ordre des cartes : une case par règle, de midi dans le sens des aiguilles.
   var ordre=[];cartes.forEach(function(c){ordre=ordre.concat(c.items)});
@@ -428,14 +434,13 @@ function dscCarteHTML(c,O,i){
   // Le ton de la carte (t-ok, t-mi, t-ko, t-nul) : il ne colore plus rien de la carte elle-même (ni liseré, ni bordure) ;
   // c'est son petit anneau qui dit ce qui est tenu.
   var ton=plein?'ok':mode==='passe'?(p>=60?'mi':'ko'):'nul';
-  var ph=gen?'':dscPhaseDe(a);
   // « Pour tous les comptes » prend toute la largeur (ses règles sur deux colonnes) dès qu'elle en a trois, ou qu'elle est seule.
   var large=gen&&(n>=3||O.cartes.length===1);
   var tete=gen
     ?'<span class="dsc-c-logo gen">'+dscIco('pile')+'</span><div class="dsc-c-t"><b>Pour tous les comptes</b><small class="dsc-sr">Tes règles de trader</small></div>'
     :'<span class="dsc-c-logo">'+dscLogo(a.propFirm)+'</span>'
-      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small><span class="dsc-ph '+ph+'">'+DSC_PH[ph]+'</span>'+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
-  return '<article class="dsc-carte dsc-rv t-'+ton+(plein?' plein':'')+(large?' large':'')+'" data-c="'+esc(c.cle)+'" data-rv="c:'+esc(c.cle)+'" style="--i:'+i+'">'
+      +'<div class="dsc-c-t"><b>'+esc(dscNom(c.cle))+'</b><small>'+dscPhHTML(a)+esc(a.propFirm&&a.propFirm!=='—'?a.propFirm:'')+'</small></div>';
+  return '<article class="dsc-carte dsc-rv t-'+ton+(plein?' plein':'')+(large?' large':'')+(!gen&&dscSectDe(a)==='demo'?' demo':'')+'" data-c="'+esc(c.cle)+'" data-rv="c:'+esc(c.cle)+'" style="--i:'+i+'">'
     +'<button type="button" class="dsc-c-x" data-c="'+esc(c.cle)+'" onclick="dscEffacerCarte(this.dataset.c)" data-tip="Effacer '+(gen?'les règles pour tous les comptes':'les règles de ce compte')+'" aria-label="Effacer les règles de cette carte">'+dscIco('croix')+'</button>'
     +'<header class="dsc-c-h">'+tete+dscMiniHTML(c.items,ch,mode)+'</header>'
     +'<div class="dsc-its'+(large?' c'+(n<=2?n:n===4?2:3):'')+'">'+c.items.map(function(x,j){return dscLigneHTML(x,ch,mode,j)}).join('')+'</div>'
@@ -879,7 +884,7 @@ function dscCfgGauche(){
         +'<button type="button" class="cp-btn cp-or sm" onclick="dscCfgOnglet(\'choix\')">Choix du compte</button></div>';
       return;
     }
-    haut='<div class="dsc-pour"><span>Pour</span>'+C.sel.map(function(n){return '<b>'+esc(dscNom(n))+'</b>'}).join('')
+    haut='<div class="dsc-pour"><span>Pour</span>'+C.sel.map(function(n){return '<b>'+esc(dscNom(n))+'</b>'+(typeof dmopPilK==='function'?dmopPilK(n):'')}).join('')
       +'<button type="button" class="dsc-pour-x" onclick="dscCfgOnglet(\'choix\')">Changer</button></div>';
   }
   corps=C.ong==='biblio'?dscCfgBiblioHTML():dscCfgReglesHTML();
@@ -890,16 +895,18 @@ function dscCfgComptesHTML(){
   var pris=function(n){return C.sel.indexOf(n)>=0};
   var nb=function(n){return C.B.regles.filter(function(r){return (r.accounts||[]).indexOf(n)>=0}).length
     +(ficheHoraires(C.B.comptes[n]||{}).length?1:0)+((Number((C.B.comptes[n]||{}).clip)||0)>0?1:0)};
-  var G=(Array.isArray(d.liens)?d.liens:[]).map(function(l){
-    return {id:l.id,nom:l.nom||'Groupe',m:(l.comptes||[]).filter(function(n){return actifs.indexOf(n)>=0})}}).filter(function(g){return g.m.length>=2});
-  var groupes=G.length?'<div class="cpa-chips dsc-grps">'+G.map(function(g){
+  // Les comptes démo se rangent sous « Démo », après les autres, avec leurs groupes linkés (jamais mêlés à un groupe réel).
+  var G=dscCfgGroupes(actifs),Gd=G.filter(function(g){return g.demo});
+  var gchip=function(g){
     var tous=g.m.every(pris);
     return '<button type="button" class="cpa-chip cpa-grp'+(tous?' on':'')+'" aria-pressed="'+tous+'" data-g="'+esc(g.id)+'" onclick="dscCfgGroupe(this.dataset.g)">'
-      +'<i class="cpa-grp-i" aria-hidden="true">'+dscIco('lien')+'</i>'+esc(g.nom)+'<small>'+g.m.length+' comptes</small></button>'}).join('')+'</div>':'';
+      +'<i class="cpa-grp-i" aria-hidden="true">'+dscIco('lien')+'</i>'+esc(g.nom)+'<small>'+g.m.length+' comptes</small></button>'};
+  var groupes=G.filter(function(g){return !g.demo}).length?'<div class="cpa-chips dsc-grps">'+G.filter(function(g){return !g.demo}).map(gchip).join('')+'</div>':'';
   var parPh={};
-  actifs.forEach(function(n){(parPh[dscPhaseDe(A[n])]=parPh[dscPhaseDe(A[n])]||[]).push(n)});
-  var listes=['challenge','funded','live'].filter(function(p){return parPh[p]}).map(function(p){
-    return '<div class="dsc-cph"><span>'+({challenge:'Challenges',funded:'Financés',live:'Live'}[p])+'</span><div class="cpa-chips">'+parPh[p].map(function(n){
+  actifs.forEach(function(n){(parPh[dscSectDe(A[n])]=parPh[dscSectDe(A[n])]||[]).push(n)});
+  var listes=['challenge','funded','live','demo'].filter(function(p){return parPh[p]}).map(function(p){
+    return '<div class="dsc-cph'+(p==='demo'?' demo':'')+'">'+(p==='demo'&&typeof jdDemoPil==='function'?'<span>'+jdDemoPil()+'</span>':'<span>'+({challenge:'Challenges',funded:'Financés',live:'Live',demo:'Démo'}[p])+'</span>')
+      +(p==='demo'&&Gd.length?'<div class="cpa-chips dsc-grps">'+Gd.map(gchip).join('')+'</div>':'')+'<div class="cpa-chips">'+parPh[p].map(function(n){
       var on=pris(n), c=nb(n);
       return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" data-n="'+esc(n)+'" onclick="dscCfgCompte(this.dataset.n)">'
         +(on?'<i class="cpa-coche" aria-hidden="true">✓</i>':'')+fLogo(A[n].propFirm||'','sm')+esc(dscNom(n))+(c?'<small class="dsc-nb-r">'+c+'</small>':'')+'</button>'}).join('')+'</div></div>';
@@ -912,10 +919,18 @@ function dscCfgCompte(n){
   if(i>=0)C.sel.splice(i,1);else C.sel.push(n);
   dscCfgRendre();
 }
+/* Les groupes linkés parmi les comptes actifs (deux au moins) : {id, nom, m, demo} ; un groupe qui mêlerait comptes réels et
+   comptes démo (une donnée d'autrefois) se scinde (outils/demo/, dmopLiens). */
+function dscCfgGroupes(actifs){
+  var d=getUserData()||{},dans=function(n){return actifs.indexOf(n)>=0};
+  if(typeof dmopLiens==='function')return dmopLiens(dans,d).map(function(g){return {id:g.id,nom:(g.l&&g.l.nom)||'Groupe',m:g.m,demo:g.demo}}).filter(function(g){return g.m.length>=2});
+  return (Array.isArray(d.liens)?d.liens:[]).map(function(l){
+    return {id:l.id,nom:l.nom||'Groupe',m:(l.comptes||[]).filter(dans)}}).filter(function(g){return g.m.length>=2});
+}
 function dscCfgGroupe(id){
-  var C=DSC.cfg, d=getUserData()||{}, actifs=dscComptesActifs();
-  var l=(d.liens||[]).find(function(x){return x.id===id}); if(!l)return;
-  var m=(l.comptes||[]).filter(function(n){return actifs.indexOf(n)>=0});
+  var C=DSC.cfg, actifs=dscComptesActifs();
+  var g=dscCfgGroupes(actifs).find(function(x){return String(x.id)===String(id)}); if(!g)return;
+  var m=g.m;
   if(m.every(function(n){return C.sel.indexOf(n)>=0}))C.sel=C.sel.filter(function(n){return m.indexOf(n)<0});
   else m.forEach(function(n){if(C.sel.indexOf(n)<0)C.sel.push(n)});
   dscCfgRendre();
@@ -1318,7 +1333,7 @@ function dscCfgApercu(){
       +'<span class="dsc-apj-t dsc-sr">Ce que tu ajoutes vaut pour ces jours.</span></div>'
     +(it.length?'<ul class="cpa-li dsc-ap-l">'
       +(gen.length?groupe('Pour tous les comptes','<span class="dsc-ap-lg gen">'+dscIco('pile')+'</span>',gen):'')
-      +ordre.map(function(n){return groupe(esc(dscNom(n)),'<span class="dsc-ap-lg">'+(fLogo((A[n]||{}).propFirm||'','sm')||'')+'</span>',parC[n])}).join('')+'</ul>'
+      +ordre.map(function(n){return groupe(esc(dscNom(n))+(typeof dmopPil==='function'?dmopPil(A[n]):''),'<span class="dsc-ap-lg">'+(fLogo((A[n]||{}).propFirm||'','sm')||'')+'</span>',parC[n])}).join('')+'</ul>'
       :'<div class="cpa-lot-vide">'+dscIco('lune')+'<b>Rien à cocher '+(un?'ce jour-là':'ces jours-là')+'</b><span>Ajoute une règle à gauche : elle apparaît ici, dans la checklist du soir.</span></div>')
     +'<footer class="cpa-lot-p"><button type="button" class="cp-btn cp-or cpa-go" onclick="dscCfgEnregistrer()">'+dscIco('ok')+'Enregistrer mes règles</button></footer>';
 }

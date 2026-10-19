@@ -10,6 +10,10 @@
      4. Le mois en grand : le calendrier lui-même (kalAccueil).
      5. Tes objectifs de la semaine et du mois, seulement s'il y en a : un pupitre (une plaque
         par période) et une carte-instrument par objectif (a2ObjectifsHTML, plus bas).
+   Les comptes démo (outils/demo/) : pour un membre qui en a, le sélecteur « Réel · Démo » en tête (a2MondeHTML). En vue
+   « Démo » : pas de trésor (l'argent réel) ; tes comptes démo (a2Donnees(data,{monde:'demo'}), sans le filtre de phase,
+   chacun s'ouvre dans la section Démo ; un compte libre, sans prop firm, a le symbole de la démo et « Compte libre », et
+   son pion dit « sans objectif ») ; leurs séances ; les objectifs démo. En vue « Réel » : l'accueil d'avant, sans eux.
    Au style d'Apple (choix de l'utilisateur, 13 octobre 2026) : le vert ne dit qu'un gain, plus de point « en direct », de
    mot géant ailleurs que dans le trésor (le pupitre du haut), de liseré, de pion cerclé de couleur ni de décor qui suit la
    souris ; les anneaux, pistes et barres du socle (outils/apple/apple-ui.js : apAnneau, apProg, apBarres, apSpark).
@@ -28,6 +32,11 @@ function a2K(v){v=Math.abs(Number(v)||0);return v>=10000?'$'+Math.round(v/1000)+
 function a2Plur(n,m,p){return n+' '+(n>1?(p||m+'s'):m)}
 function a2Jour(iso){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?'':d.getDate()+' '+A2_MOIS[d.getMonth()]+' '+d.getFullYear()}
 function a2Logo(f){return typeof fLogo==='function'&&f?fLogo(f,'a2-lg'):''}
+// Le logo d'un compte : celui de sa firme ; un compte démo libre (son simulateur, sans prop firm, outils/demo/) a le
+// symbole de la démo sur la tuile grise, comme dans Mes comptes (cptLogo), et « Compte libre » à la place de la firme.
+function a2Libre(c){return !!(c&&c.demo&&(!c.f||String(c.f).trim()==='—'))}
+function a2LogoC(c){return a2Libre(c)&&typeof cptLogo==='function'?cptLogo('','a2-lg',true):a2Logo(c&&c.f)}
+function a2FirmeC(c){return a2Libre(c)?'Compte libre':a2Firme(c&&c.f)}
 function a2Firme(f){return a2E(a2FirmeTxt(f))}
 function a2FirmeTxt(f){
   if(!f)return '—';
@@ -53,13 +62,22 @@ function a2Ico(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none
 var A2_TIPS=[];
 function a2Tip(html){A2_TIPS.push(html);return ' data-a2="'+(A2_TIPS.length-1)+'"'}
 
+/* Les comptes démo (outils/demo/) : pour un membre qui en a, le sélecteur « Réel · Démo » en tête (a2MondeHTML). En vue
+   « Démo », le trésor (l'argent réel) ne se montre pas ; tes comptes, tes séances et tes objectifs sont ceux des comptes
+   démo ; le mois suit la même vue (kalAccueil). Sans compte démo, l'accueil d'avant. */
+function a2Monde(data){return typeof jdMondeVue==='function'?jdMondeVue('accueil',data):'reel'}
+function a2MondeHTML(){
+  var s=typeof jdMondeSegHTML==='function'?jdMondeSegHTML('accueil',{cls:'a2-monde-seg'}):'';
+  return s?'<div class="a2-monde" data-casse="non">'+s+'</div>':'';
+}
 function acc2Rendre(data){
   var h=document.getElementById('acc2');
   if(!h)return;
   data=data||getUserData()||{};
   A2_TIPS=[];
-  var D=a2Donnees(data);
-  h.innerHTML=a2TresorHTML(D)+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
+  var dm=a2Monde(data)==='demo';
+  var D=dm?a2Donnees(data,{monde:'demo'}):a2Donnees(data);
+  h.innerHTML=a2MondeHTML()+(dm?'':a2TresorHTML(D))+a2ComptesHTML(D)+a2SeancesHTML(D)+a2MoisHTML()+a2ObjectifsHTML(data);
   if(typeof vtLier==='function')vtLier(h);
   if(typeof objCourbeLier==='function')h.querySelectorAll('#obj-acc .obj-courbe[data-pts]').forEach(function(c){try{objCourbeLier(c)}catch(e){}});
   // Le calendrier du mois, celui du calendrier lui-même en petit.
@@ -71,8 +89,10 @@ function acc2Rendre(data){
 /* Un symbole façon SF Symbols (celui du coffre, vtSym), sinon le tracé d'autrefois. */
 function a2Sym(sf,n){return typeof vtSym==='function'?vtSym(sf,n):a2Ico(A2_ICO[n]?n:'cible')}
 /* ─── Les chiffres ─── */
-function a2Donnees(data){
-  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj();
+/* o.monde : les comptes lus — le réel par défaut (le coffre, le certificat), les comptes démo en vue « Démo ». L'argent
+   (payouts, dépenses) est toujours le réel : un compte démo n'en a pas. */
+function a2Donnees(data,o){
+  var A=data.accounts||{}, acc=data.accounting||{}, auj=a2Auj(), monde=(o&&o.monde)||'reel';
   var pays=(acc.payouts||[]).filter(function(p){return Number(p.amount)>0}).map(function(p){
     return {id:p.id,date:String(p.date||'').slice(0,10),v:Number(p.amount)||0,f:p.propfirm||'',c:p.account||''}
   }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
@@ -85,7 +105,7 @@ function a2Donnees(data){
   pays.forEach(function(p){var k=String(p.c||'').toLowerCase();if(k)nbPay[k]=(nbPay[k]||0)+1});
   var deps=(acc.expenses||[]).reduce(function(s,e){return s+(Number(e.price)||0)},0);
   var I=typeof cpIndexComptes==='function'?cpIndexComptes(data):{};
-  var comptes=Object.keys(A).map(function(n){
+  var comptes=Object.keys(A).filter(function(n){return typeof jdMondeOk!=='function'||jdMondeOk(A[n],monde)}).map(function(n){
     var a=A[n]||{}, ph=a.phase||'challenge', pd=a[ph]||{}, days=Array.isArray(pd.days)?pd.days:[];
     var pl=days.reduce(function(s,d){return s+(parseFloat(d.pl)||0)},0);
     var cible=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0;
@@ -105,7 +125,7 @@ function a2Donnees(data){
     var cyc=ph==='funded'&&typeof fundedCycle==='function'?fundedCycle(a,pd,pl):null;
     if(cyc){cible=cyc.cible-(Number(a.size)||0)}
     // L'avancement, lu comme la carte du tableau de bord (cptEtat) : Apex sur tout son palier (pctTout), sinon l'étape.
-    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,
+    return {cle:n,a:a,nom:nm,ph:ph,live:ph==='funded'&&!!a.live,demo:typeof estDemo==='function'&&estDemo(a),
       etat:a.state||'active',pl:pl,cible:cible,pct:cyc?cyc.pct:(cible>0?pl/cible*100:0),cyc:cyc,dd:dd,nPay:nPay,mPay:mPay,nSe:nSe,serie:serie,nG:days.filter(function(d){return (parseFloat(d.pl)||0)>0}).length,ix:o,f:a.propFirm||'',taille:Number(a.size)||0};
   });
   // Les séances, tous comptes confondus, par date.
@@ -124,7 +144,7 @@ function a2Donnees(data){
     });
   });
   var seances=Object.keys(parJour).sort().map(function(k){return parJour[k]});
-  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,
+  return {data:data,pays:pays,deps:deps,comptes:comptes,seances:seances,auj:auj,monde:monde,
     HM:data.homeMilestones||{}};
 }
 
@@ -265,12 +285,14 @@ async function a2Objectif(){
    challenge, turquoise pour un financé, violet pour un live), P&L, puis le
    drawdown restant ou les payouts. Un filtre par phase au lieu de colonnes ;
    une carte « Ajouter un compte » complète la grille quand elle est courte. */
-var A2_PH={challenge:['Challenge','ch'],funded:['Financé','fi'],live:['Live','li']};
+var A2_PH={challenge:['Challenge','ch'],funded:['Financé','fi'],live:['Live','li'],demo:['Démo','dm']};
 var A2F='tous';
 try{A2F=localStorage.getItem('jd-acc2-f')||'tous'}catch(_){}
 function a2Filtre(f){A2F=f;try{localStorage.setItem('jd-acc2-f',f)}catch(_){}acc2Rendre()}
+// La section d'un compte : sa phase, « live », ou « demo » (un compte démo s'ouvre dans la section Démo de Mes comptes).
+function a2Sec(c){return c.demo?'demo':c.live?'live':c.ph}
 function a2CarteHTML(c,i){
-  var k=c.live?'live':c.ph, P=A2_PH[k], fait=c.cyc?c.cyc.etape==='dispo':c.cible>0&&c.pl>=c.cible;
+  var k=a2Sec(c), P=A2_PH[k], fait=c.cyc?c.cyc.etape==='dispo':c.cible>0&&c.pl>=c.cible;
   var dd=c.dd&&isFinite(c.dd.room)?c.dd.room:null, ddp=dd!=null&&c.dd.base>0?Math.max(0,Math.min(100,dd/c.dd.base*100)):null;
   var cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
   // Plus de cadran (choix de l'utilisateur : « le rond dans les cartes fait chronomètre ») : le compte est lu comme
@@ -310,9 +332,9 @@ function a2CarteHTML(c,i){
   var zero=!c.pl&&!fait?(c.nSe?' nul':' vide'):'';
   // Plus de taille géante en filigrane ni de projecteur (choix de l'utilisateur) ; la phase en pastille grise.
   return '<button type="button" class="a2-ca '+P[1]+(fait?' fait':'')+(c.pl<0?' neg':'')+zero+(E&&E.boss?' boss':'')+'" style="--d:'+(i*60)+'ms" onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')"'
-    +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
+    +a2Tip('<div class="a2-tt-h">'+a2LogoC(c)+'<b>'+a2E(c.nom)+'</b></div><div>P&amp;L '+a2M(c.pl,true)+(c.cible>0?' sur '+a2M(c.cible)+' visés':'')+'</div>'
       +(dd!=null?'<div>Drawdown restant '+a2M(dd)+' sur '+a2M(c.dd.base)+'</div>':'')+'<em>Ouvrir la fiche</em>')+'>'
-    +'<span class="a2-ca-h">'+a2Logo(c.f)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2Firme(c.f)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph ap-badge">'+P[0]+'</i></span>'
+    +'<span class="a2-ca-h">'+a2LogoC(c)+'<span class="a2-ca-n"><b>'+a2E(c.nom)+'</b><em>'+a2FirmeC(c)+(c.taille?' · '+a2K(c.taille).replace('k','K'):'')+'</em></span><i class="a2-ca-ph ap-badge">'+P[0]+'</i></span>'
     +hero+piste+sk
     +'<span class="a2-ca-b">'+bas.join('')+'</span></button>';
 }
@@ -326,15 +348,19 @@ var A2_JOURS=['Dim','Lun','Mar','Mer','Jeu','Ven','Sam'];
 function a2ComptesHTML(D){
   var act=D.comptes.filter(function(c){return c.etat==='active'});
   var nb={challenge:0,funded:0,live:0};act.forEach(function(c){nb[c.live?'live':c.ph]++});
-  if(A2F!=='tous'&&!nb[A2F])A2F='tous';
-  var l=act.filter(function(c){return A2F==='tous'||(c.live?'live':c.ph)===A2F})
-    .sort(function(a,b){var o={challenge:0,funded:1,live:2};return (A2F==='tous'?o[a.live?'live':a.ph]-o[b.live?'live':b.ph]:0)||b.pct-a.pct||b.pl-a.pl});
+  // En vue « Démo » (outils/demo/), ni filtre de phase ni choix du réel touché : tous les comptes démo.
+  var dm=D.monde==='demo';
+  if(!dm&&A2F!=='tous'&&!nb[A2F])A2F='tous';
+  var F=dm?'tous':A2F;
+  var l=act.filter(function(c){return F==='tous'||(c.live?'live':c.ph)===F})
+    .sort(function(a,b){var o={challenge:0,funded:1,live:2};return (F==='tous'?o[a.live?'live':a.ph]-o[b.live?'live':b.ph]:0)||b.pct-a.pct||b.pl-a.pl});
   var MAX=7, cartes=l.slice(0,MAX).map(a2CarteHTML).join('');
-  if(l.length>MAX)cartes+='<button type="button" class="a2-ca plus" onclick="openPhase(\''+(A2F==='tous'?'challenge':A2F)+'\')"><b>+ '+(l.length-MAX)+'</b><span>Voir tous les comptes'+a2Ico('fleche')+'</span></button>';
-  else if(l.length<4)cartes+='<button type="button" class="a2-ca ajout" onclick="openPhase(\''+(A2F==='tous'?'challenge':A2F)+'\');setTimeout(function(){addAccount()},60)"><span class="a2-ca-plus">'+a2Ico('plus')+'</span><b>Ajouter un compte</b><span>Challenge, financé ou live, depuis le comparateur</span></button>';
+  var sec=dm?'demo':F==='tous'?'challenge':F;
+  if(l.length>MAX)cartes+='<button type="button" class="a2-ca plus" onclick="openPhase(\''+sec+'\')"><b>+ '+(l.length-MAX)+'</b><span>Voir tous les comptes'+a2Ico('fleche')+'</span></button>';
+  else if(l.length<4)cartes+='<button type="button" class="a2-ca ajout" onclick="openPhase(\''+sec+'\');setTimeout(function(){addAccount()},60)"><span class="a2-ca-plus">'+a2Ico('plus')+'</span><b>'+(dm?'Ajouter un compte démo':'Ajouter un compte')+'</b><span>'+(dm?'Aux règles d’une prop firm, ou libre':'Challenge, financé ou live, depuis le comparateur')+'</span></button>';
   var rail='<div class="a2-rail" role="tablist" aria-label="Phase">'
     +[['tous','Tous',act.length],['challenge','Challenges',nb.challenge],['funded','Financés',nb.funded],['live','Live',nb.live]].filter(function(x){return x[0]==='tous'||x[2]}).map(function(x){
-      return '<button type="button" role="tab" aria-selected="'+(A2F===x[0])+'" class="'+(A2F===x[0]?'on':'')+'" onclick="a2Filtre(\''+x[0]+'\')">'+x[1]+'<i>'+x[2]+'</i></button>'}).join('')+'</div>';
+      return '<button type="button" role="tab" aria-selected="'+(F===x[0])+'" class="'+(F===x[0]?'on':'')+'" onclick="a2Filtre(\''+x[0]+'\')">'+x[1]+'<i>'+x[2]+'</i></button>'}).join('')+'</div>';
   // Deux taux qui disent comment tes comptes finissent (sur les comptes suivis).
   var ch=D.comptes.filter(function(c){return c.ph==='challenge'}), fi=D.comptes.filter(function(c){return c.ph==='funded'});
   var val=ch.filter(function(c){return c.ix.val||c.etat==='passed'}).length, cram=ch.filter(function(c){return c.ix.cram||(c.etat==='blown'&&!c.ix.val)}).length;
@@ -342,11 +368,11 @@ function a2ComptesHTML(D){
   var taux=(val+cram?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Taux de validation</b></div><div>'+val+' validés sur '+(val+cram)+' challenges terminés</div><em>'+a2Plur(cram,'cramé')+'</em>')+'><b>'+Math.round(val/(val+cram)*100)+' %</b>validés</span>':'')
     +(fi.length?'<span class="a2-taux"'+a2Tip('<div class="a2-tt-h"><b>Financés payés</b></div><div>'+paye+' financés sur '+fi.length+' ont versé au moins un payout</div>')+'><b>'+Math.round(paye/fi.length*100)+' %</b>financés payés</span>':'');
   // L'en-tête : le titre et son nombre, une phrase grise (plus de point « en direct »), les deux taux en capsules.
-  var tete='<header class="a2-pu-h"><div><h2 id="a2-cp-t">Tes comptes en cours <span class="a2-n">'+act.length+'</span></h2>'
-    +'<p class="a2-pu-sous">Chacun sur son chemin vers l’objectif ou le prochain payout.</p></div><div class="a2-h-d">'+taux+'</div></header>';
+  var tete='<header class="a2-pu-h"><div><h2 id="a2-cp-t">'+(dm?'Tes comptes démo en cours':'Tes comptes en cours')+' <span class="a2-n">'+act.length+'</span></h2>'
+    +'<p class="a2-pu-sous">'+(dm?'Ton entraînement, chacun sur son chemin vers son objectif.':'Chacun sur son chemin vers l’objectif ou le prochain payout.')+'</p></div><div class="a2-h-d">'+taux+'</div></header>';
   var filtre=act.length>1&&(nb.challenge?1:0)+(nb.funded?1:0)+(nb.live?1:0)>1?'<div class="a2-cp-f">'+rail+'</div>':'';
   if(!act.length)return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+tete
-    +'<div class="a2-pu-c seul"><div class="a2-pu-g"><span class="a2-pu-k">Aucun compte en cours</span><p class="a2-pu-p">Ajoute un challenge, un financé ou un live : il apparaîtra ici avec son chemin vers l’objectif.</p></div></div></section>'
+    +'<div class="a2-pu-c seul"><div class="a2-pu-g"><span class="a2-pu-k">'+(dm?'Aucun compte démo en cours':'Aucun compte en cours')+'</span><p class="a2-pu-p">'+(dm?'Ajoute un compte démo, aux règles d’une prop firm ou libre : il apparaîtra ici avec son chemin vers l’objectif.':'Ajoute un challenge, un financé ou un live : il apparaîtra ici avec son chemin vers l’objectif.')+'</p></div></div></section>'
     +'<div class="a2-cas-w"><div class="a2-cas" data-carre>'+cartes+'</div></div>';
   // le P&L en cours et ce qui se passe
   var plT=l.reduce(function(t,c){return t+c.pl},0);
@@ -361,13 +387,15 @@ function a2ComptesHTML(D){
   tri.forEach(function(c){var p=Math.max(0,Math.min(100,c.pct)), k=0;while(k<maxL-1&&lanes[k]!=null&&p-lanes[k]<seuil)k++;lanes[k]=p;pos.push(k)});
   var nl=Math.min(maxL,Math.max(1,Math.max.apply(null,pos.concat([0]))+1));
   var pions=tri.map(function(c,i){
-    var k=c.live?'live':c.ph, p=Math.max(0,Math.min(100,c.pct)), cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    var k=a2Sec(c), p=Math.max(0,Math.min(100,c.pct)), cle=String(c.cle).replace(/\\/g,'\\\\').replace(/'/g,"\\'");
     var ton=c.live?'li':c.pl>0?'pos':c.pl<0?'neg':'nul';
-    return '<button type="button" class="a2-pion '+ton+(fait(c)?' fait':'')+'" style="--p:'+p.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" aria-label="'+a2E(c.nom+' · '+Math.round(p)+' %')+'"'
-      +a2Tip('<div class="a2-tt-h">'+a2Logo(c.f)+'<b>'+a2E(c.nom)+'</b></div><div>'+Math.round(p)+' % '+(c.cyc?'du prochain payout':'de l’objectif')+' · '+a2M(c.pl,true)+'</div><em>Ouvrir la fiche</em>')
-      +' onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')">'+(a2Logo(c.f)||'<i class="a2-pion-pt"></i>')+'</button>';
+    // Un compte démo sans objectif (un compte libre, outils/demo/) reste au départ : il le dit, sans « 0 % de l’objectif ».
+    var sansObj=c.demo&&!c.cyc&&!(c.cible>0);
+    return '<button type="button" class="a2-pion '+ton+(fait(c)?' fait':'')+'" style="--p:'+p.toFixed(1)+';--l:'+pos[i]+';--k:'+i+'" aria-label="'+a2E(c.nom+' · '+(sansObj?'sans objectif':Math.round(p)+' %'))+'"'
+      +a2Tip('<div class="a2-tt-h">'+a2LogoC(c)+'<b>'+a2E(c.nom)+'</b></div><div>'+(sansObj?'Sans objectif':Math.round(p)+' % '+(c.cyc?'du prochain payout':'de l’objectif'))+' · '+a2M(c.pl,true)+'</div><em>Ouvrir la fiche</em>')
+      +' onclick="openPhase(\''+k+'\');openAccountPage(\''+cle+'\')">'+(a2LogoC(c)||'<i class="a2-pion-pt"></i>')+'</button>';
   }).join('');
-  var course='<div class="a2-pu-d"><span class="a2-pu-k">La course'+'<em>'+(A2F==='tous'?'vers l’objectif ou le prochain payout':'vers '+(A2F==='challenge'?'l’objectif':'le prochain payout'))+'</em></span>'
+  var course='<div class="a2-pu-d"><span class="a2-pu-k">La course'+'<em>'+(dm?'vers l’objectif':F==='tous'?'vers l’objectif ou le prochain payout':'vers '+(F==='challenge'?'l’objectif':'le prochain payout'))+'</em></span>'
     +'<div class="a2-co" style="--nl:'+nl+'" data-carre><i class="a2-co-boss" aria-hidden="true"><em>Mode boss</em></i><i class="a2-co-piste" aria-hidden="true"></i>'
     +[0,25,50,75,100].map(function(t){return '<i class="a2-co-g" style="--p:'+t+'" aria-hidden="true"><em>'+(t===0?'Départ':t===100?'But':t+' %')+'</em></i>'}).join('')
     +pions+'</div></div>';
@@ -377,14 +405,14 @@ function a2ComptesHTML(D){
   var parPh=[nb.challenge?a2Plur(nb.challenge,'challenge'):'',nb.funded?a2Plur(nb.funded,'financé'):'',nb.live?nb.live+' live':''].filter(Boolean).join(' · ');
   var k=function(ic,lib,val,sous,cls){return '<div class="a2-pu-i'+(cls?' '+cls:'')+'"><dt>'+a2Ico(ic)+lib+'</dt><dd>'+val+'</dd><span>'+sous+'</span></div>'};
   var ks='<dl class="a2-pu-ks">'
-    +k('cible','En cours','<b class="a2-nb" data-v="'+l.length+'">'+l.length+'</b>',A2F==='tous'?parPh:a2Plur(l.length,'compte'))
+    +k('cible','En cours','<b class="a2-nb" data-v="'+l.length+'">'+l.length+'</b>',dm?a2Plur(l.length,'compte démo','comptes démo'):F==='tous'?parPh:a2Plur(l.length,'compte'))
     +k('flamme','Mode boss','<b>'+boss+'</b>','de 50 % au but',boss?'boss':'')
-    +k('eclair','Prêts','<b>'+prets+'</b>',prets?'objectif ou payout atteint':'aucun pour l’instant',prets?'ok':'')
+    +k('eclair','Prêts','<b>'+prets+'</b>',prets?(dm?'objectif atteint':'objectif ou payout atteint'):'aucun pour l’instant',prets?'ok':'')
     +k('roi','Le plus proche',proche?'<b>'+Math.round(proche.pct)+' %</b>':'—',proche?a2E(proche.nom):'tous sont arrivés')
-    +k('cal','Reste à faire',nCh?'<b class="a2-nb" data-v="'+Math.round(reste)+'">'+a2M(reste)+'</b>':'—',nCh?'sur '+a2Plur(nCh,'challenge'):'aucun challenge')
+    +k('cal','Reste à faire',nCh?'<b class="a2-nb" data-v="'+Math.round(reste)+'">'+a2M(reste)+'</b>':'—',nCh?'sur '+a2Plur(nCh,dm?'compte':'challenge'):dm?'aucun objectif':'aucun challenge')
     +'</dl>';
   return '<section class="a2-s a2-comptes vt-salle a2-pu" aria-labelledby="a2-cp-t">'+tete
-    +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">P&amp;L en cours'+(A2F==='tous'?'':' · '+{challenge:'challenges',funded:'financés',live:'live'}[A2F])+'</span>'
+    +'<div class="a2-pu-c"><div class="a2-pu-g"><span class="a2-pu-k">P&amp;L en cours'+(F==='tous'?'':' · '+{challenge:'challenges',funded:'financés',live:'live'}[F])+'</span>'
       +'<b class="a2-pu-net a2-nb '+a2Ton(plT)+'" data-v="'+Math.round(plT)+'">'+a2M(plT,true)+'</b><p class="a2-pu-p">'+phr.join(' · ')+'</p>'+filtre+'</div>'
       +course+'</div>'+ks+'</section>'
     +'<div class="a2-cas-w"><div class="a2-cas" data-carre>'+cartes+'</div></div>';
@@ -397,7 +425,7 @@ function a2ComptesHTML(D){
 function a2SeancesHTML(D){
   var S=D.seances.slice(-30);
   var g=S.filter(function(s){return s.v>0}).length, n=S.length, nl=S.filter(function(s){return s.v<0}).length;
-  var tete='<header class="a2-pu-h"><div><h2 id="a2-se-t">Tes séances</h2><p class="a2-pu-sous">Les 30 dernières, tous comptes confondus.</p></div></header>';
+  var tete='<header class="a2-pu-h"><div><h2 id="a2-se-t">'+(D.monde==='demo'?'Tes séances démo':'Tes séances')+'</h2><p class="a2-pu-sous">'+(D.monde==='demo'?'Les 30 dernières, tous tes comptes démo confondus.':'Les 30 dernières, tous comptes confondus.')+'</p></div></header>';
   if(!n)return '<section class="a2-s a2-seances vt-salle a2-pu" aria-labelledby="a2-se-t">'+tete
     +'<div class="a2-vide"><span class="a2-vi">'+a2Sym('chart_bar','cible')+'</span><b>Pas encore de séance</b><span>Importe un CSV Tradovate sur la fiche d’un compte, ou ajoute une séance à la main.</span></div></section>';
   var serie=0,signe=0;
@@ -460,8 +488,10 @@ function a2MoisHTML(){
 /* ─── 6. Tes objectifs, s'il y en a : une plaque, une carte à cadran par objectif (semaine et mois en cours) ─── */
 function a2ObjectifsHTML(data){
   if(typeof periodKey!=='function'||typeof goalValue!=='function')return '';
+  // Les objectifs de la vue (outils/demo/) : en « Démo », les objectifs démo (demo:true) ; sinon, les autres.
+  var dm=a2Monde(data)==='demo', voir=typeof jdADemo==='function'&&jdADemo(data)?'a2ObjVoir()':'switchView(\'goals\')';
   var L=[];
-  ['week','month'].forEach(function(p){var k=periodKey(p);(data.goals||[]).forEach(function(g){if(g.period===p&&(g.periodKey||k)===k)L.push(g)})});
+  ['week','month'].forEach(function(p){var k=periodKey(p);(data.goals||[]).forEach(function(g){if(g.period===p&&(g.periodKey||k)===k&&dm===!!g.demo)L.push(g)})});
   if(!L.length)return '';
   var nw=L.filter(function(g){return g.period==='week'}).length, nm=L.length-nw;
   var etat=function(g){return typeof goalOver==='function'&&goalOver(g)?'ko':typeof goalDone==='function'&&goalDone(g)?'ok':'cours'};
@@ -475,7 +505,7 @@ function a2ObjectifsHTML(data){
     var logo=g.firm?a2Logo(g.firm):'';
     // l'anneau d'Activité : vert une fois atteint, rouge dépassé, gris en cours (ni gain ni perte)
     var an=typeof apAnneau==='function'?apAnneau(pct/100,{t:e==='ok'?'pos':e==='ko'?'neg':'neu',w:72,ep:12,cls:'a2-gk-an',c:'<b>'+Math.round(pct)+'<small>%</small></b>'}):'<span class="a2-gk-an"><b>'+Math.round(pct)+' %</b></span>';
-    return '<button type="button" class="a2-gk-k '+e+'" style="--k:'+i+'" onclick="switchView(\'goals\')">'
+    return '<button type="button" class="a2-gk-k '+e+'" style="--k:'+i+'" onclick="'+voir+'">'
       +'<span class="a2-gk-h"><i class="a2-gk-per ap-badge">'+(g.period==='week'?'Semaine':'Mois')+'</i>'+logo+'</span>'
       +an
       +'<span class="a2-gk-t">'+a2E(g.label||src.name)+'</span>'
@@ -489,12 +519,18 @@ function a2ObjectifsHTML(data){
   }
   var P=typeof goalPace==='function'?goalPace({period:'week',periodKey:periodKey('week')}):null;
   return '<section class="a2-s a2-obj vt-salle a2-pu" aria-labelledby="a2-ob-t">'
-    +'<header class="a2-pu-h"><div><h2 id="a2-ob-t">Tes objectifs <span class="a2-n">'+faits+' / '+L.length+'</span></h2>'
+    +'<header class="a2-pu-h"><div><h2 id="a2-ob-t">'+(dm?'Tes objectifs démo':'Tes objectifs')+' <span class="a2-n">'+faits+' / '+L.length+'</span></h2>'
       +'<p class="a2-pu-sous">'+(nw?a2Plur(nw,'objectif')+' cette semaine':'')+(nw&&nm?' · ':'')+(nm?a2Plur(nm,'objectif')+' ce mois-ci':'')+'</p></div>'
-      +'<button type="button" class="a2-btn" onclick="switchView(\'goals\')">Tout voir'+a2Ico('fleche')+'</button></header>'
+      +'<button type="button" class="a2-btn" onclick="'+voir+'">Tout voir'+a2Ico('fleche')+'</button></header>'
     +(cartes.indexOf('obj-acc')>0?cartes:'<div class="a2-gk-g">'+cartes+'</div>')
     +(P?'<p class="a2-gk-pace">'+a2Plur(P.left,'séance')+' restante'+(P.left>1?'s':'')+' cette semaine</p>':'')
     +'</section>';
+}
+
+// « Tout voir » (outils/demo/) : la page Objectifs s'ouvre dans la vue de l'accueil (Réel ou Démo).
+function a2ObjVoir(){
+  try{var m=a2Monde();if(typeof jdMondeChoisir==='function'&&jdMondeVue('obj')!==m)jdMondeChoisir('obj',m,{sansFocus:true})}catch(e){console.warn('accueil',e)}
+  switchView('goals');
 }
 
 /* ─── Les bulles ─── */

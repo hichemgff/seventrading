@@ -95,6 +95,16 @@ css = css.replace(_resp, ''.join((TV2 / f).read_text(encoding='utf-8') for f in 
 # nouveau.js : un compte Tradovate qui apparaît se propose à la création (sa prop firm devinée, son achat).
 js = js + ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.js', 'verifiee.js', 'nouveau.js', 'payout.js'))
 
+# Les comptes démo (outils/demo/) : le socle (demo.js : qui est démo, le sélecteur « Réel · Démo » d'une page, « Passer en
+# réel »), puis ce qui reste réel (dm-reel : comptabilité, coffre, Cycles, bande défilante, admin ; dm-social : Communauté, Empire), les
+# sélecteurs des analyses (dm-stats, dm-kal, dm-obj, dm-accueil), ce qui sert à s'entraîner (dm-ops : équation, Discipline,
+# Mode Trading, Swing, synchro) et l'onboarding (dm-ob). Styles avant responsive.css ; code en tout dernier (il enveloppe
+# les fonctions de tous les modules).
+DM = ICI.parent / 'demo'
+DM_F = ('demo', 'dm-reel', 'dm-social', 'dm-stats', 'dm-kal', 'dm-obj', 'dm-accueil', 'dm-ops', 'dm-ob')
+css = css.replace(_resp, ''.join((DM / (f + '.css')).read_text(encoding='utf-8') for f in DM_F) + _resp, 1)
+js = js + ''.join((DM / (f + '.js')).read_text(encoding='utf-8') for f in DM_F)
+
 # Le vert de la carte certificat (outils/couleurs/vert.css) : le vert plein seulement sur les chiffres, le reste à la
 # matière du certificat — en tout dernier, après or-rare et le monde.
 css = css + (ICI.parent / 'couleurs' / 'vert.css').read_text(encoding='utf-8')

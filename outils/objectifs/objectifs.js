@@ -25,6 +25,8 @@
    cpa-*) — bibliothèque, réglages, mes objectifs, et à droite l'aperçu avec la valeur de la période.
    Les données restent celles d'autrefois : data.goals = [{id, period, periodKey, label, source, firm,
    size, dir, target, current, log}] ; les mesures viennent de goalValue / goalSeries / goalPace.
+   Les comptes démo (outils/demo/, dm-obj.js) : le sélecteur « Réel · Démo » du pupitre (objMonde) ; un objectif de la vue
+   « Démo » porte demo:true et ne mesure que les comptes démo ; chaque vue ne montre que ses objectifs.
    ══════════════════════════════════════════════════════════════════ */
 var OBJ={per:null,vu:null,cfg:null,uid:0,vus:{}};
 var OBJ_ICO={
@@ -122,7 +124,15 @@ function objEtiq(per,c){return per==='week'?'S'+isoWeekNo(c):OBJ_MOIS[+c.slice(5
 function objMot(per,k){return per==='week'?'Semaine '+isoWeekNo(k):monthLabel(k).split(' ')[0]}
 function objFirmeNom(key){var f=(typeof goalFirms==='function'?goalFirms():[]).find(function(x){return x.key===key});return (f&&f.name)||key||''}
 function objDonnees(){return ensureRiskShape(ensureAccountingShape(getUserData()||{}))}
-function objDe(per,k,L){return (L||objDonnees().goals||[]).filter(function(g){return g.period===per&&g.periodKey===k})}
+/* Le monde affiché (outils/demo/) : le réel, ou les comptes démo — le sélecteur « Réel · Démo » du pupitre, qui ne se montre
+   qu'à un membre qui a un compte démo (sinon, toujours le réel : la page est celle d'avant). Un objectif créé en vue « Démo »
+   porte demo:true et ne mesure que les comptes démo (goalSeries, goalValue) ; chaque vue ne montre que ses objectifs. */
+function objMonde(){return typeof jdMondeVue==='function'?jdMondeVue('obj'):'reel'}
+function objDuMonde(g){return (objMonde()==='demo')===!!(g&&g.demo)}
+function objCompteDuMonde(a){return typeof jdMondeOk!=='function'||jdMondeOk(a,objMonde())}
+// Une mesure sans objectif (une moyenne, la valeur d'une mesure de la bibliothèque) : dans le monde affiché.
+function objSonde(per,k,source,dir){var g={period:per,periodKey:k,source:source,firm:'',size:0,dir:dir||'up',target:0,log:{}};if(objMonde()==='demo')g.demo=true;return g}
+function objDe(per,k,L){return (L||objDonnees().goals||[]).filter(function(g){return g.period===per&&g.periodKey===k&&objDuMonde(g)})}
 function objToast(t){if(typeof dscToast==='function')dscToast(t)}
 function objCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
 /* L'anneau d'Activité d'Apple (apAnneau, outils/apple/apple-ui.js) : un trait épais aux bouts ronds, départ à midi, piste
@@ -234,7 +244,7 @@ function objTipPer(per,c,b){
 function objMoyenne(source,per){
   var k=objCleAuj(per), s=0, act=0;
   for(var i=1;i<=6;i++){
-    var v=goalValue({period:per,periodKey:objDecale(per,k,-i),source:source,firm:'',size:0,dir:'up',target:0,log:{}});
+    var v=goalValue(objSonde(per,objDecale(per,k,-i),source,'up'));
     s+=v;if(v)act++;
   }
   return {moy:s/6,act:act};
@@ -248,7 +258,7 @@ function objArrondi(v,dollars){
 function objPas(src,t){return src.unit!=='$'?1:t<500?25:t<2000?50:t<10000?100:500}
 // La cible proposée d'après l'historique, et la phrase qui la justifie.
 function objPropose(source,per,dir){
-  var src=goalSrc(source), sem=per==='week', d=objDonnees(), A=Object.values(d.accounts||{});
+  var src=goalSrc(source), sem=per==='week', d=objDonnees(), A=Object.values(d.accounts||{}).filter(objCompteDuMonde);
   var actifs=A.filter(function(a){return (a.state||'active')==='active'});
   var M=src.kind==='flow'?objMoyenne(source,per):{moy:0,act:0}, m=M.moy, p=sem?'par semaine':'par mois';
   var t, pq;
@@ -286,8 +296,10 @@ function objBiblioDe(source,dir){
   return r;
 }
 function objNouveau(per,k,source,dir,label,target){
-  return {id:uid(),period:per,periodKey:k,label:label||goalSrc(source).name,source:source,firm:'',size:0,dir:dir||goalSrc(source).dir,
+  var g={id:uid(),period:per,periodKey:k,label:label||goalSrc(source).name,source:source,firm:'',size:0,dir:dir||goalSrc(source).dir,
     target:Number(target)||0,current:0,log:{}};
+  if(objMonde()==='demo')g.demo=true;   // un objectif de la vue « Démo » : il ne mesure que les comptes démo
+  return g;
 }
 // Les objectifs de la période d'avant qui ne sont pas encore dans celle-ci (même mesure, portée, sens).
 function objSig(g){return [g.source,g.firm||'',Number(g.size)||0,g.dir||'up',g.source==='manual'?String(g.label||'').trim().toLowerCase():''].join('|')}
@@ -399,6 +411,8 @@ function objSalleHTML(per,k,b,E,serie,H,reprise){
     +'<div class="obj-rail" role="radiogroup" aria-label="Période" onkeydown="objRailTouche(event)">'
       +'<button type="button" role="radio" aria-checked="'+sem+'" tabindex="'+(sem?0:-1)+'" class="'+(sem?'on':'')+'" data-per="week" data-focus="per-week" onclick="objMode(\'week\')">Semaine</button>'
       +'<button type="button" role="radio" aria-checked="'+(!sem)+'" tabindex="'+(sem?-1:0)+'" class="'+(!sem?'on':'')+'" data-per="month" data-focus="per-month" onclick="objMode(\'month\')">Mois</button></div>'
+    // Réel · Démo (outils/demo/) : seulement pour un membre qui a un compte démo.
+    +(typeof jdMondeSegHTML==='function'?jdMondeSegHTML('obj',{cls:'obj-monde'}):'')
     +'<div class="obj-nav"><button type="button" class="obj-nb" data-focus="prec" onclick="objDecaler(-1)" aria-label="'+(sem?'Semaine précédente':'Mois précédent')+'" data-tip="'+(sem?'Semaine précédente':'Mois précédent')+'">'+objIco('gauche')+'</button>'
       +'<time id="gl-'+per+'-lbl">'+(an?objLibPre(lib.slice(0,-5))+'<span class="an">'+esc(an)+'</span>':esc(lib))+'</time>'
       +'<button type="button" class="obj-nb" data-focus="suiv" onclick="objDecaler(1)" aria-label="'+(sem?'Semaine suivante':'Mois suivant')+'" data-tip="'+(sem?'Semaine suivante':'Mois suivant')+'">'+objIco('droite')+'</button>'
@@ -694,7 +708,7 @@ function objBasHTML(per,k,L,H){
   // Mesure par mesure : sur les périodes closes, de la plus difficile à la mieux tenue ; les dernières fois en pastilles.
   var M={}, aujJ=todayISO();
   (L||[]).forEach(function(g){
-    var R=periodRange(g.period,g.periodKey); if(aujJ<=R.to||!(Number(g.target)>0))return;
+    var R=periodRange(g.period,g.periodKey); if(aujJ<=R.to||!(Number(g.target)>0)||!objDuMonde(g))return;
     var e=objEtat(g), libre=g.source==='manual', c=g.source+'|'+(g.dir||'up')+(libre?'|'+String(g.label||'').trim().toLowerCase():'');
     var o=M[c]=M[c]||{lab:libre&&String(g.label||'').trim()?String(g.label).trim():(objBiblioDe(g.source,g.dir)||[0,0,goalSrc(g.source).name])[2],src:g.source,n:0,ok:0,fois:[]};
     o.n++;if(e.ok)o.ok++;o.fois.push({k:g.periodKey,ok:e.ok});
@@ -875,7 +889,7 @@ function objCfgBiblioHTML(){
       return '<div class="obj-bc"><div class="cpa-lab">'+objIco(cat[1])+cat[0]+'</div><div class="obj-bg">'+cat[2].map(function(x,xi){
         var src=goalSrc(x[0]), P=objPropose(x[0],C.per,x[1]);
         var deja=x[0]!=='manual'&&L.find(function(g){return g.source===x[0]&&(g.dir||'up')===x[1]&&!g.firm&&!Number(g.size)});
-        var cur=goalValue({period:C.per,periodKey:C.k,source:x[0],firm:'',size:0,dir:x[1],target:0,log:{}});
+        var cur=goalValue(objSonde(C.per,C.k,x[0],x[1]));
         return '<button type="button" class="obj-b'+(deja?' deja':'')+'" onclick="objCfgBiblio('+ci+','+xi+')">'
           +'<span class="obj-b-i">'+objIco(OBJ_SRC_ICO[x[0]])+'</span>'
           +'<b>'+esc(x[2])+'</b><span>'+esc(x[3])+'</span>'
@@ -930,9 +944,12 @@ function objCfgReprendre(){
 function objCfgFirmes(){
   var d=objDonnees(), vus={}, out=[];
   var all=typeof goalFirms==='function'?goalFirms():[];
-  var raw=[];Object.values(d.accounts||{}).forEach(function(a){if(a.propFirm)raw.push(a.propFirm)});
-  (d.accounting.payouts||[]).forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
-  (d.accounting.expenses||[]).forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
+  // Celles du monde affiché : en vue « Démo », les firmes des comptes démo (la comptabilité est réelle).
+  var raw=[];Object.values(d.accounts||{}).forEach(function(a){if(a.propFirm&&objCompteDuMonde(a))raw.push(a.propFirm)});
+  if(objMonde()!=='demo'){
+    (d.accounting.payouts||[]).forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
+    (d.accounting.expenses||[]).forEach(function(r){if(r.propfirm)raw.push(r.propfirm)});
+  }
   raw.forEach(function(v){var k=firmGroupOf(v);if(k&&!vus[k]){vus[k]=1;var f=all.find(function(x){return x.key===k});out.push({key:k,name:(f&&f.name)||String(v).trim(),mien:true})}});
   all.forEach(function(f){if(!vus[f.key]&&f.name){vus[f.key]=1;out.push({key:f.key,name:f.name,mien:false})}});
   return out;
@@ -955,7 +972,7 @@ function objCfgReglerHTML(){
         +autres.map(function(f){return '<option value="'+esc(f.key)+'"'+(g.firm===f.key?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select></div>':'')+'</div>':'';
   var tailles=src.size?'<div class="cpa-bloc"><div class="cpa-lab">Taille du compte</div><div class="cpa-chips">'
       +'<button type="button" class="cpa-chip'+(!Number(g.size)?' on':'')+'" aria-pressed="'+(!Number(g.size))+'" onclick="objCfgChamp(\'size\',0)">Toutes</button>'
-      +goalSizes().map(function(n){var on=Number(g.size)===n;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="objCfgChamp(\'size\','+n+')">$'+(n/1000)+'K</button>'}).join('')+'</div></div>':'';
+      +goalSizes(g.demo?'demo':'reel').map(function(n){var on=Number(g.size)===n;return '<button type="button" class="cpa-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="objCfgChamp(\'size\','+n+')">$'+(n/1000)+'K</button>'}).join('')+'</div></div>':'';
   var P=objPropose(g.source,g.period,g.dir), t=Number(g.target)||0;
   return '<div class="cpa-bloc"><label class="cpa-champ"><span>Nom de l’objectif</span><input id="obj-f-nom" maxlength="80" value="'+esc(g.label||'')+'" placeholder="'+esc(src.name)+'" oninput="objCfgNom(this.value)" aria-label="Nom de l’objectif"/></label></div>'
     +'<div class="cpa-bloc"><div class="cpa-lab">Ce qu’on mesure</div>'+mesures+'</div>'

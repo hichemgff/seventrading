@@ -23,10 +23,17 @@ function sweR(v){return swNum(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1).r
 function swePosNom(x){return x.nom+' '+(x.sens==='short'?'short':'long')}
 
 /* ══════════ 1. Les Travaux du swing ══════════ */
-// Les positions vivantes un jour donné (ouvertes ce jour-là ou avant, pas encore clôturées la veille).
+// Une position du réel : hors compte Minotor, ou sur au moins un compte réel. Une position des seuls comptes démo n'entre
+// jamais dans l'Empire ni dans ses Travaux (outils/demo/) ; comme swgFermees, un compte qui n'existe plus ne compte pas.
+function swePosReelle(p,A){
+  A=A||((typeof getUserData==='function'?getUserData():null)||{}).accounts||{};
+  var ex=(Array.isArray(p&&p.comptes)?p.comptes:[]).filter(function(k){return !!A[k]});
+  return !ex.length||ex.some(function(k){return !estDemo(A[k])});
+}
+// Les positions vivantes un jour donné (ouvertes ce jour-là ou avant, pas encore clôturées la veille), du réel.
 function sweVivantes(j){
   return swS().positions.filter(function(p){
-    if(!p)return false;var de=String(p.date||'').slice(0,10);if(!de||de>j)return false;
+    if(!p||!swePosReelle(p))return false;var de=String(p.date||'').slice(0,10);if(!de||de>j)return false;
     return !p.ferme||String(p.ferme.date||'').slice(0,10)>=j;
   });
 }
@@ -34,7 +41,7 @@ var SWE_MIS=[
   {id:'sw-stop',p:'jour',si:true,ico:'bouclier',nom:'Un stop sur chaque position',quoi:'Chaque position ouverte aujourd’hui a son stop dans la plateforme.',xp:40,or:15,aller:'sw-pos',
     lire:function(C){var L=sweVivantes(C.j);if(!L.length)return {sans:true};var n=L.filter(function(p){return swNum(+p.stop)}).length;return {ok:n===L.length,prog:[n,L.length]}}},
   {id:'sw-these',p:'jour',si:true,ico:'note',nom:'Une thèse pour chaque entrée',quoi:'La thèse et l’invalidation écrites pour chaque position ouverte aujourd’hui.',xp:30,or:10,aller:'sw-pos',
-    lire:function(C){var L=swS().positions.filter(function(p){return p&&String(p.date||'').slice(0,10)===C.j});if(!L.length)return {sans:true};
+    lire:function(C){var L=swS().positions.filter(function(p){return p&&String(p.date||'').slice(0,10)===C.j&&swePosReelle(p)});if(!L.length)return {sans:true};
       var n=L.filter(function(p){return String(p.these||'').trim()&&String(p.invalid||'').trim()}).length;return {ok:n===L.length,prog:[n,L.length]}}},
   {id:'sw-plan',p:'semaine',ico:'cible',nom:'Pose ton plan de la semaine',quoi:'Ta forme, le feu et la taille de la semaine, posés avant ta première position.',xp:80,or:30,aller:'sw-plan',
     lire:function(C){var P=swS().plans[swCleSem(C.j)];return {ok:!!(P&&P.posee)}}},
@@ -94,10 +101,12 @@ function sweDonnees(D){
   E.payes=E.C.filter(function(c){return c.paye});
   E.fin=E.C.filter(function(c){return c.ph==='funded'});
   E.M=sweMapx(d,sw,f);
-  E.pos=typeof swgFermees==='function'?swgFermees(d):[];
+  // Le réel seulement (outils/demo/) : une position copiée sur un compte démo n'apporte que sa part réelle.
+  E.pos=typeof swgFermees==='function'?swgFermees(d,{monde:'reel'}):[];
   E.bilan=typeof swgBilan==='function'?swgBilan(E.pos):null;
   E.age=sweAge(E.pos);
-  E.vide=!E.C.length&&!pays.length&&!deps.length&&!E.pos.length&&!swOuvertes(d).length;
+  var A=d.accounts||{};
+  E.vide=!E.C.length&&!pays.length&&!deps.length&&!E.pos.length&&!swOuvertes(d).filter(function(p){return swePosReelle(p,A)}).length;
   return E;
 }
 

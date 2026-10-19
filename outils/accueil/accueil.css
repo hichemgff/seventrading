@@ -28,6 +28,9 @@ html.v2 #acc2 .a2-n{color:rgba(235,235,245,.72)!important;background:#2C2C2E!imp
 .a2-rail button{all:unset;cursor:pointer;height:28px;padding:0 13px;border-radius:999px;font-size:12.5px;color:var(--a2-mu);display:inline-flex;align-items:center;transition:color .15s,background .15s}
 .a2-rail button.on{color:#17130a;background:linear-gradient(180deg,#F3DC8A,#D4AF37);font-weight:600}
 .a2-lg.jd-flogo,.a2-lg{width:22px!important;height:22px!important;border-radius:6px}
+/* Un compte démo libre (outils/demo/) : la tuile grise de Mes comptes (cptLogo) et le symbole de la démo, à la taille du logo. */
+.a2-lg.cpt-lg{flex:0 0 auto;min-width:0}
+.a2-lg.cpt-lg .cpt-ic{width:58%;height:58%}
 .a2-vide{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:200px;padding:20px;color:var(--a2-mu);font-size:13px}
 .a2-vide svg{width:30px;height:30px;color:var(--a2-or);margin-bottom:4px}
 .a2-vide b{color:var(--a2-tx);font-size:14.5px;font-weight:600}

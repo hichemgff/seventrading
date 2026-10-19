@@ -19,10 +19,26 @@
    comment évolue ma rentabilité au fil des jours… une autre vue, n'efface rien ») : « pl » = le P&L de trading (la vue
    d'avant, inchangée) ; « argent » = l'argent réel, payouts reçus − dépenses, jour par jour, et ta rentabilité depuis le
    début (la courbe passe zéro quand tes payouts ont remboursé tes dépenses). L'accueil garde le P&L. */
-var KAL={vue:'mois',mesure:'pl',portee:'tout',sel:null,relief:false,couches:{argent:true,jalons:true,risk:true,macro:true,notes:true}};
-(function(){try{var s=JSON.parse(localStorage.getItem('jd-kal')||'{}');if(s.vue==='annee')KAL.vue='annee';if(s.mesure==='argent')KAL.mesure='argent';if(s.portee)KAL.portee=String(s.portee);KAL.relief=!!s.relief;if(s.couches)Object.keys(KAL.couches).forEach(function(k){if(k in s.couches)KAL.couches[k]=!!s.couches[k]})}catch(_){}})();
-function kalSauver(){try{localStorage.setItem('jd-kal',JSON.stringify({vue:KAL.vue,mesure:KAL.mesure,portee:KAL.portee,couches:KAL.couches,relief:KAL.relief}))}catch(_){}}
-function kalArg(){return KAL.mesure==='argent'}
+/* Les comptes démo (18 octobre 2026) : le calendrier lit un monde, celui du sélecteur « Réel · Démo » de la page
+   (outils/demo/demo.js : jdMondeVue('kal')) — le mois de l'accueil suit celui du tableau de bord (jdMondeVue('accueil')).
+   Sans compte démo, le sélecteur ne se montre pas et le calendrier est celui d'avant. En démo : le P&L des comptes démo, leurs
+   jalons (validés, cramés), la Discipline, les annonces et les notes ; ni argent réel (la mesure « Argent réel » et la
+   couche Argent se cachent), ni phase dans la portée (tous tes comptes démo, ou l'un d'eux : KAL.porteeD, à part). */
+var KAL={vue:'mois',mesure:'pl',portee:'tout',porteeD:'tout',sel:null,relief:false,couches:{argent:true,jalons:true,risk:true,macro:true,notes:true}};
+(function(){try{var s=JSON.parse(localStorage.getItem('jd-kal')||'{}');if(s.vue==='annee')KAL.vue='annee';if(s.mesure==='argent')KAL.mesure='argent';if(s.portee)KAL.portee=String(s.portee);if(s.porteeD)KAL.porteeD=String(s.porteeD);KAL.relief=!!s.relief;if(s.couches)Object.keys(KAL.couches).forEach(function(k){if(k in s.couches)KAL.couches[k]=!!s.couches[k]})}catch(_){}})();
+function kalSauver(){try{localStorage.setItem('jd-kal',JSON.stringify({vue:KAL.vue,mesure:KAL.mesure,portee:KAL.portee,porteeD:KAL.porteeD,couches:KAL.couches,relief:KAL.relief}))}catch(_){}}
+// Le monde lu : celui du calendrier (acc : celui du tableau de bord, pour le mois de l'accueil).
+function kalMonde(acc){return typeof jdMondeVue==='function'?jdMondeVue(acc?'accueil':'kal'):'reel'}
+function kalDemo(acc){return kalMonde(acc)==='demo'}
+// La portée d'un monde : en démo, tous tes comptes démo ou l'un d'eux (pas de phase) ; un compte de l'autre monde revient à
+// « tous ».
+function kalPorteeDe(monde,A){
+  var p=String((monde==='demo'?KAL.porteeD:KAL.portee)||'tout');
+  if(p.indexOf('c:')===0){var a=A&&A[p.slice(2)];return a&&typeof jdMondeOk==='function'&&!jdMondeOk(a,monde)?'tout':p}
+  return monde==='demo'?'tout':p;
+}
+// L'argent réel : jamais en démo (un compte démo n'en a pas).
+function kalArg(){return KAL.mesure==='argent'&&!kalDemo()}
 var KAL_TAGS=[['repos','Repos'],['news','Jour de news'],['revue','Revue'],['off','Absent']];
 var KAL_ICO={
   g:'<path d="M15 6l-6 6 6 6"/>',d:'<path d="M9 6l6 6-6 6"/>',
@@ -53,9 +69,9 @@ function kalM(v,court){
   return s+'$'+a.toLocaleString('en-US',{maximumFractionDigits:a>=100?0:2});
 }
 
-/* La portée : quelles séances comptent. */
-function kalDansPortee(cle,a,ph){
-  var p=KAL.portee;
+/* La portée : quelles séances comptent (p : la portée du monde lu, kalPorteeDe ; sans elle, celle du réel). */
+function kalDansPortee(cle,a,ph,p){
+  p=p||KAL.portee;
   if(p==='tout')return true;
   if(p==='challenge')return ph==='challenge';
   if(p==='funded')return ph==='funded'&&!a.live;
@@ -66,8 +82,8 @@ function kalDansPortee(cle,a,ph){
 /* L'argent du registre qui compte selon la portée : tout ; un compte (la ligne le nomme, par son nom ou sa clé) ; en vue
    « Argent réel », aussi les challenges, les financés ou le Live (les lignes qui nomment un compte de cette phase). La vue
    P&L ne range pas l'argent par phase (comme avant) : null = aucune ligne. */
-function kalArgentFiltre(data,arg){
-  var A=data.accounts||{},p=KAL.portee;
+function kalArgentFiltre(data,arg,p){
+  var A=data.accounts||{};p=p||KAL.portee;
   if(p==='tout')return function(){return true};
   var nomDe=function(c){return A[c]?String(typeof nomCompte==='function'?nomCompte(A[c]):c).trim().toLowerCase():''};
   var cpt=function(r){return String(r.account||'').trim().toLowerCase()};
@@ -78,22 +94,25 @@ function kalArgentFiltre(data,arg){
 }
 /* L'argent réel d'avant une date (même portée) : ce qui a été reçu, dépensé, et le net — le point de départ de la courbe. */
 function kalArgentAvant(de){
-  var data=ensureAccountingShape(getUserData()||{}),f=kalArgentFiltre(data,true),o={pay:0,dep:0,net:0};if(!f)return o;
+  var data=ensureAccountingShape(getUserData()||{}),f=kalArgentFiltre(data,true,kalPorteeDe('reel',data.accounts||{})),o={pay:0,dep:0,net:0};if(!f)return o;
   (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(iso&&iso<de&&f(r))o.pay+=Number(r.amount)||0});
   (data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(iso&&iso<de&&f(r))o.dep+=Number(r.price)||0});
   o.net=o.pay-o.dep;return o;
 }
-/* Tout ce que porte chaque jour d'une période (arg : la vue « Argent réel », l'argent se range aussi par phase). */
-function kalJours(de,a,arg){
+/* Tout ce que porte chaque jour d'une période (arg : la vue « Argent réel », l'argent se range aussi par phase ; monde : le
+   monde lu, le réel par défaut — en démo, ni argent ni compte réel). */
+function kalJours(de,a,arg,monde){
+  monde=monde==='demo'?'demo':'reel';
   var data=ensureRiskShape(ensureAccountingShape(getUserData()||{})), A=data.accounts||{}, J={};
   var jr=function(iso){return J[iso]||(J[iso]={iso:iso,pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[],po:[]})};
   var dans=function(iso){return iso&&iso>=de&&iso<=a};
   var nomDe=function(cle){return A[cle]?(typeof nomCompte==='function'?nomCompte(A[cle]):cle):cle};
-  var compteSeul=KAL.portee.indexOf('c:')===0?KAL.portee.slice(2):'';
+  var P=kalPorteeDe(monde,A), compteSeul=P.indexOf('c:')===0?P.slice(2):'';
   Object.keys(A).forEach(function(cle){
     var ac=A[cle];if(!ac)return;
+    if(typeof jdMondeOk==='function'&&!jdMondeOk(ac,monde))return;
     ['challenge','funded'].forEach(function(ph){
-      var pd=ac[ph];if(!pd||!Array.isArray(pd.days)||!kalDansPortee(cle,ac,ph))return;
+      var pd=ac[ph];if(!pd||!Array.isArray(pd.days)||!kalDansPortee(cle,ac,ph,P))return;
       var tr=(pd.tv&&Array.isArray(pd.tv.trades))?pd.tv.trades:[];
       // Les frais de chaque trade : ceux du barème de sa prop firm (le comparateur), comme dans le carnet.
       var tx=tr.length&&typeof tvTauxFn==='function'?tvTauxFn(pd,ac):(pd.tv&&pd.tv.frais);
@@ -111,13 +130,13 @@ function kalJours(de,a,arg){
     if(compteSeul&&compteSeul!==cle)return;
     var p=String(ac.passedAt||'').slice(0,10), c=String(ac.blownAt||'').slice(0,10), o2=String(ac.payoutAt||'').slice(0,10);
     var ok=typeof milestoneOK==='function'?milestoneOK:function(){return true};
-    if(dans(p)&&ok(ac.passedAt)&&(KAL.portee==='tout'||KAL.portee==='challenge'||compteSeul))jr(p).val.push({cle:cle,nom:nomDe(cle)});
+    if(dans(p)&&ok(ac.passedAt)&&(P==='tout'||P==='challenge'||compteSeul))jr(p).val.push({cle:cle,nom:nomDe(cle)});
     if(dans(c)&&ok(ac.blownAt))jr(c).cra.push({cle:cle,nom:nomDe(cle)});
   });
-  // L'argent du registre (tous comptes, ou celui choisi ; en vue « Argent réel », aussi par phase)
+  // L'argent du registre (tous comptes, ou celui choisi ; en vue « Argent réel », aussi par phase) ; en démo, aucun.
   // Jamais d'identifiant interne : une ligne qui nomme un compte par sa clé prend son nom lisible.
   var qui=function(r){var c=String(r.account||'').trim();return c?(A[c]?nomDe(c):c):(r.propfirm||'—')};
-  var garde=kalArgentFiltre(data,!!arg);
+  var garde=monde==='demo'?null:kalArgentFiltre(data,!!arg,P);
   if(garde){
     (data.accounting.payouts||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.amount)||0;o.pay+=v;o.payL.push({q:qui(r),f:r.propfirm||'',v:v})});
     (data.accounting.expenses||[]).forEach(function(r){var iso=String(r.date||'').slice(0,10);if(!dans(iso)||!garde(r))return;var o=jr(iso),v=Number(r.price)||0;o.dep+=v;o.depL.push({q:qui(r),f:r.propfirm||'',v:v,c:r.comment||''})});
@@ -140,9 +159,10 @@ function kalRendre(){
     v.innerHTML='<div class="container"><div class="kal" id="kal" data-casse="non"></div></div>';
     host=document.getElementById('kal');
   }
-  var k=calKey(), data=getUserData()||{};
+  var k=calKey(), data=getUserData()||{}, monde=kalMonde(), dmo=monde==='demo';
   var tete='<header class="kal-tete"><div><div class="kal-sur">Trading</div><h1>Calendrier</h1>'
     +'<p>'+(kalArg()?(KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' en argent réel, jour par jour':'Ton argent réel jour par jour : les payouts reçus, les dépenses, et ta rentabilité au fil des jours')
+      :dmo?(KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' de tes comptes démo, jour par jour':'Ton P&L de trading en démo jour par jour, et tout ce que la journée a laissé')
       :KAL.vue==='annee'?'L\'année '+k.slice(0,4)+' jour par jour':'Ton P&L de trading jour par jour, et tout ce que la journée a laissé')+'</p></div>'
     +'<div class="kal-nav">'
       +'<button type="button" class="kal-rond" onclick="kalDecaler(-1)" aria-label="Précédent" data-tip="'+(KAL.vue==='annee'?'Année précédente':'Mois précédent')+'">'+kalIco('g')+'</button>'
@@ -156,18 +176,21 @@ function kalRendre(){
   var A=data.accounts||{};
   var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})})
     .sort(function(x,y){return String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
-  var portees=[['tout','Tous les comptes'],['challenge','Challenges'],['funded','Financés'],['live','Live']];
-  var seul=KAL.portee.indexOf('c:')===0?A[KAL.portee.slice(2)]:null;
+  // En démo : tous tes comptes démo ou l'un d'eux (pas de phase), ni la mesure « Argent réel » ni la couche Argent.
+  var portees=dmo?[['tout','Tous les comptes démo']]:[['tout','Tous les comptes'],['challenge','Challenges'],['funded','Financés'],['live','Live']];
+  var Po=kalPorteeDe(monde,A), seul=Po.indexOf('c:')===0?A[Po.slice(2)]:null;
   var choixCompte='<button type="button" class="kal-cpt-b'+(seul?' on':'')+'" onclick="kalCompteMenu(event)" aria-haspopup="listbox">'
     +(seul?(fLogo(seul.propFirm,'sm')||'')+'<span>'+esc(nomCompte(seul))+'</span>':'<span>Un compte</span>')
     +'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
-  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Discipline','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']];
+  var couches=[['argent','Argent','usd'],['jalons','Jalons','trophee'],['risk','Discipline','bouclier'],['macro','Annonces','flamme'],['notes','Notes','note']].filter(function(c){return !(dmo&&c[0]==='argent')});
   // Ce que mesure le calendrier : le P&L de trading (la vue d'avant) ou l'argent réel (payouts − dépenses).
   var mes=[['pl','P&L de trading'],['argent','Argent réel']];
-  var barre='<div class="kal-barre"><div class="kal-bg"><div class="kal-seg kal-mes" role="radiogroup" aria-label="Ce que montre le calendrier" onkeydown="kalMesureClavier(event)">'+mes.map(function(m){var on=KAL.mesure===m[0];
-      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="kalMesure(\''+m[0]+'\')" data-tip="'+(m[0]==='pl'?'Le P&L de tes séances, jour par jour':'Les payouts reçus moins les dépenses, jour par jour, et ta rentabilité depuis le début')+'">'+m[1]+'</button>'}).join('')+'</div>'
+  // Le sélecteur « Réel · Démo » (seulement pour qui a un compte démo), devant la mesure.
+  var seg=typeof jdMondeSegHTML==='function'?jdMondeSegHTML('kal',{cls:'kal-monde'}):'';
+  var barre='<div class="kal-barre"><div class="kal-bg">'+seg+(dmo?'':'<div class="kal-seg kal-mes" role="radiogroup" aria-label="Ce que montre le calendrier" onkeydown="kalMesureClavier(event)">'+mes.map(function(m){var on=KAL.mesure===m[0];
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="kalMesure(\''+m[0]+'\')" data-tip="'+(m[0]==='pl'?'Le P&L de tes séances, jour par jour':'Les payouts reçus moins les dépenses, jour par jour, et ta rentabilité depuis le début')+'">'+m[1]+'</button>'}).join('')+'</div>')
     +'<div class="kal-portee">'+portees.map(function(p){
-      return '<button type="button" class="'+(KAL.portee===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div></div>'
+      return '<button type="button" class="'+(Po===p[0]?'on':'')+'" onclick="kalPortee(\''+p[0]+'\')">'+p[1]+'</button>'}).join('')+choixCompte+'</div></div>'
     +'<div class="kal-couches" role="group" aria-label="Ce que montrent les cases">'+couches.map(function(c){
       return '<button type="button" class="'+(KAL.couches[c[0]]?'on':'')+'" aria-pressed="'+!!KAL.couches[c[0]]+'" onclick="kalCouche(\''+c[0]+'\')">'+kalIco(c[2])+c[1]+'</button>'}).join('')+'</div></div>';
   var cle=KAL.vue+k, anime=!!window.kalEntree||KAL._cle!==cle, dir=window.kalDir||0;
@@ -290,13 +313,16 @@ function kalArgentHeroHTML(k,J,ouvre){
 }
 function kalMoisHTML(k,opt){
   opt=opt||{};var mini=!!opt.mini, acc=!!opt.accueil, relief=KAL.relief&&!mini&&!acc, ouvre=mini||acc?'kalDepuisAccueil':'kalPanneau';
+  // Le monde lu : celui du calendrier, ou celui du tableau de bord pour le mois de l'accueil ; en démo, pas d'argent (ni
+  // la mesure « Argent réel », ni la couche Argent).
+  var monde=kalMonde(mini||acc), dmo=monde==='demo', cArg=KAL.couches.argent&&!dmo;
   // La mesure : l'argent réel seulement sur la page Calendrier (l'accueil garde le P&L de trading).
-  var arg=kalArg()&&!mini&&!acc, M=arg?KAL_AR:KAL_PL, vJ=M.v, tJ=M.t;
+  var arg=kalArg()&&!mini&&!acc&&!dmo, M=arg?KAL_AR:KAL_PL, vJ=M.v, tJ=M.t;
   var y=+k.slice(0,4), m=+k.slice(5,7);
   var first=new Date(y,m-1,1), last=new Date(y,m,0);
   var start=new Date(first);start.setDate(start.getDate()-((first.getDay()+6)%7));
   var fin=new Date(last);fin.setDate(fin.getDate()+(6-((last.getDay()+6)%7)));
-  var R=kalJours(isoDay(start),isoDay(fin),arg), J=R.J, data=R.data;
+  var R=kalJours(isoDay(start),isoDay(fin),arg,monde), J=R.J, data=R.data;
   var dansMois=function(iso){return iso.slice(0,7)===k};
   // Statistiques du mois
   var jm=Object.keys(J).filter(dansMois).map(function(i){return J[i]});
@@ -322,12 +348,12 @@ function kalMoisHTML(k,opt){
   // À zéro : l'équilibre (orange) si le mois a été tradé, sinon un mois qui n'a pas commencé (neutre).
   var tonM=pl>0?'pos':pl<0?'neg':trad.length?'eq':'vide';
   var cB=best&&best.pl<0?'r':best&&best.pl>0?'v':'z', cP=pire&&pire.pl<0?'r':'z', T={v:'pos',r:'neg',z:'neu'};
-  var kn=3+(KAL.couches.argent?1:0)+(KAL.couches.jalons?1:0);
+  var kn=3+(cArg?1:0)+(KAL.couches.jalons?1:0);
   var kpis=mini?kpisM:'<section class="kal-kpis kal-hero kal-salle '+tonM+'" style="--kn:'+kn+'">'
     +'<div data-carre class="kal-k vedette '+tonM+'">'
       // le mot géant : le seul de la page, dans le pupitre du haut ; pas sur l'accueil (son pupitre du haut est le bandeau « Bonjour »)
       +(acc?'':'<span class="kal-s-mot" aria-hidden="true">'+esc(monthLabel(k).split(' ')[0])+'</span>')
-      +'<div class="kal-v-t"><span>P&L de trading · '+esc(monthLabel(k))+'</span><b class="kal-nb" data-v="'+pl+'">'+kalM(pl)+'</b>'
+      +'<div class="kal-v-t"><span>P&L de trading · '+esc(monthLabel(k))+(dmo?kalDemoPil():'')+'</span><b class="kal-nb" data-v="'+pl+'">'+kalM(pl)+'</b>'
         +'<em>'+(trad.length?cpPlur(trad.length,'jour tradé','jours tradés')+' · moy. '+kalM(pl/trad.length)+' par jour':'Aucune séance ce mois-ci')+'</em></div>'
       // un mois sans séance : la phrase sur la ligne du zéro, sans code-barres vide
       +'<div class="kal-v-z">'+kalCourbeHTML(k,J)+(trad.length?kalCodeHTML(k,J):'')+'</div>'
@@ -338,7 +364,7 @@ function kalMoisHTML(k,opt){
       +'<button type="button" class="'+cP+'" '+(pire?'onclick="'+ouvre+'(\''+pire.iso+'\')"':'disabled')+'><b>'+(pire?kalM(pire.pl):'—')+'</b><small>'+(pire?'le '+new Date(pire.iso+'T00:00:00').getDate():'')+'</small>'+kalPg(pire?Math.abs(pire.pl)/mxj:0,T[cP],'kal-bp-pg')+'</button></div></div>'
     +'<div data-carre class="kal-k serie"><span>Série verte</span><b>'+kalIco('flamme')+serie+'<small>'+(serie>1?'jours':'jour')+'</small></b><span class="kal-pips" aria-hidden="true">'+pips+'</span><em>record du mois : '+bestSerie+' jour'+(bestSerie>1?'s':'')+'</em></div>'
     // l'argent réel : une piste pleine, reçu en vert et dépensé en rouge à proportion
-    +(KAL.couches.argent?'<div data-carre class="kal-k kal-i-ar"><span>Argent réel</span><b class="kal-nb '+(pay-dep>0?'v':pay-dep<0?'r':pay||dep?'eq':'')+'" data-v="'+(pay-dep)+'">'+kalM(pay-dep)+'</b>'
+    +(cArg?'<div data-carre class="kal-k kal-i-ar"><span>Argent réel</span><b class="kal-nb '+(pay-dep>0?'v':pay-dep<0?'r':pay||dep?'eq':'')+'" data-v="'+(pay-dep)+'">'+kalM(pay-dep)+'</b>'
       +'<span class="kal-ar" aria-hidden="true">'+(pay?'<i class="p" style="flex-grow:'+pay+'"></i>':'')+(dep?'<i class="d" style="flex-grow:'+dep+'"></i>':'')+'</span><em>'+kalM(pay).replace('+','')+' reçus · '+kalM(dep).replace('+','')+' dépensés</em></div>':'')
     +(KAL.couches.jalons?'<div data-carre class="kal-k kal-i-jl"><span>Jalons</span><b class="jal"><i class="'+(nVal?'v':'')+'">'+kalSF('checkmark','ok')+nVal+'</i><i class="'+(nCra?'r':'')+'">'+kalSF('xmark','x')+nCra+'</i></b><em>validés · cramés</em></div>':'')
     +'</section>';
@@ -360,8 +386,8 @@ function kalMoisHTML(k,opt){
       var risk=KAL.couches.risk?kalRisk(data,iso):'', note=KAL.couches.notes?kalNote(data,iso):null, mac=KAL.couches.macro?kalMacro(iso):[];
       var ic='';
       // l'argent en pastilles grises, le montant à sa couleur ; les jalons et la note, un symbole gris et un mot
-      if(o&&KAL.couches.argent&&o.pay)ic+='<i class="kal-pay" data-tip="Payout '+esc(kalM(o.pay))+'">'+kalSF('money_dollar_circle','usd')+'<b>'+kalM(o.pay,true).replace('+','')+'</b></i>';
-      if(o&&KAL.couches.argent&&o.dep)ic+='<i class="kal-dep" data-tip="Dépenses '+esc(kalM(-o.dep))+'"><b>−'+kalM(o.dep,true).replace('+','')+'</b></i>';
+      if(o&&cArg&&o.pay)ic+='<i class="kal-pay" data-tip="Payout '+esc(kalM(o.pay))+'">'+kalSF('money_dollar_circle','usd')+'<b>'+kalM(o.pay,true).replace('+','')+'</b></i>';
+      if(o&&cArg&&o.dep)ic+='<i class="kal-dep" data-tip="Dépenses '+esc(kalM(-o.dep))+'"><b>−'+kalM(o.dep,true).replace('+','')+'</b></i>';
       if(o&&KAL.couches.jalons&&o.val.length)ic+='<i class="kal-val" data-tip="'+esc(o.val.map(function(x){return x.nom}).join(', '))+' validé'+(o.val.length>1?'s':'')+'">'+kalSF('checkmark','ok')+'<b>'+(o.val.length>1?o.val.length+' validés':'Validé')+'</b></i>';
       if(o&&KAL.couches.jalons&&o.cra.length)ic+='<i class="kal-cra" data-tip="'+esc(o.cra.map(function(x){return x.nom}).join(', '))+' cramé'+(o.cra.length>1?'s':'')+'">'+kalSF('xmark','x')+'<b>'+(o.cra.length>1?o.cra.length+' cramés':'Cramé')+'</b></i>';
       if(note&&(note.txt||note.tag)){var tg=note.tag?(KAL_TAGS.find(function(t){return t[0]===note.tag})||['',''])[1]:'';
@@ -389,8 +415,8 @@ function kalMoisHTML(k,opt){
 
 function kalAnneeHTML(an){
   // En argent réel : chaque jour à son net (payouts − dépenses), chaque mois à son net, la rentabilité depuis le début.
-  var arg=kalArg(), M=arg?KAL_AR:KAL_PL;
-  var R=kalJours(an+'-01-01',an+'-12-31',arg), J=R.J;
+  var monde=kalMonde(), dmo=monde==='demo', arg=kalArg(), M=arg?KAL_AR:KAL_PL;
+  var R=kalJours(an+'-01-01',an+'-12-31',arg,monde), J=R.J;
   var tot=0,nj=0,nv=0,parMois=[],payY=0,depY=0;
   var mois=[];for(var m=1;m<=12;m++){
     var k=an+'-'+String(m).padStart(2,'0'), y=+an;
@@ -414,7 +440,7 @@ function kalAnneeHTML(an){
   var nomM=function(o){return o?monthLabel(o.k).split(' ')[0]:''};
   // En argent réel, la quatrième tuile : ta rentabilité depuis le début, jusqu'à la fin de l'année (ou aujourd'hui).
   var rt=arg?kalArgentAvant((+an+1)+'-01-01'):null, rtT=rt?(rt.net>0?'v':rt.net<0?'r':''):'';
-  return '<section class="kal-kpis an'+(arg?' kal-arg':'')+'"><div class="kal-k vedette '+(tot>0?'pos':tot<0?'neg':nj?'eq':'vide')+'"><span>'+(arg?'Argent réel ':'P&L de trading ')+an+'</span><b class="kal-nb" data-v="'+tot+'">'+kalM(tot)+'</b>'
+  return '<section class="kal-kpis an'+(arg?' kal-arg':'')+'"><div class="kal-k vedette '+(tot>0?'pos':tot<0?'neg':nj?'eq':'vide')+'"><span>'+(arg?'Argent réel ':'P&L de trading ')+an+(dmo?kalDemoPil():'')+'</span><b class="kal-nb" data-v="'+tot+'">'+kalM(tot)+'</b>'
       +'<em>'+(arg?(nj?kalM(payY).replace('+','')+' reçus · '+kalM(depY).replace('+','')+' dépensés':'Ni payout ni dépense cette année'):cpPlur(nj,'jour tradé','jours tradés')+(nj?' · '+Math.round(nv/nj*100)+' % de jours verts':''))+'</em></div>'
     +'<div class="kal-k"><span>Meilleur mois</span><b class="'+(bm&&bm.pl>0?'v':bm&&bm.pl<0?'r':'')+'">'+(bm?kalM(bm.pl):'—')+'</b><em>'+esc(nomM(bm))+'</em></div>'
     +'<div class="kal-k"><span>Pire mois</span><b class="'+(pm&&pm.pl<0?'r':'')+'">'+(pm?kalM(pm.pl):'—')+'</b><em>'+esc(nomM(pm))+'</em></div>'
@@ -427,10 +453,11 @@ function kalAnneeHTML(an){
 function kalCompteMenu(ev){
   ev.stopPropagation();
   var vieux=document.getElementById('kal-cpt');if(vieux){vieux.remove();return}
-  var A=(getUserData()||{}).accounts||{};
-  var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})});
-  var grp=[['challenge','Challenges'],['funded','Financés'],['live','Live']];
-  var phase=function(a){return (a.phase||'challenge')==='funded'?(a.live?'live':'funded'):'challenge'};
+  var A=(getUserData()||{}).accounts||{}, monde=kalMonde(), dmo=monde==='demo', Po=kalPorteeDe(monde,A);
+  // Les comptes du monde lu : en démo, tes comptes démo (un seul groupe) ; sinon les réels, rangés par phase.
+  var cles=Object.keys(A).filter(function(c){var a=A[c];return a&&(typeof jdMondeOk!=='function'||jdMondeOk(a,monde))&&['challenge','funded'].some(function(ph){return a[ph]&&Array.isArray(a[ph].days)&&a[ph].days.some(function(j){return j.date})})});
+  var grp=dmo?[['demo','Comptes démo']]:[['challenge','Challenges'],['funded','Financés'],['live','Live']];
+  var phase=function(a){return dmo?'demo':(a.phase||'challenge')==='funded'?(a.live?'live':'funded'):'challenge'};
   var m=document.createElement('div');m.id='kal-cpt';m.className='kal-cpt';m.setAttribute('role','listbox');m.setAttribute('data-casse','non');
   var liste=function(q){
     q=String(q||'').trim().toLowerCase();
@@ -439,13 +466,13 @@ function kalCompteMenu(ev){
         .sort(function(x,y){return (A[x].state==='blown')-(A[y].state==='blown')||String(nomCompte(A[x])).localeCompare(String(nomCompte(A[y])))});
       if(!L.length)return '';
       return '<div class="kal-cpt-g">'+g[1]+'</div>'+L.map(function(c){var a=A[c];
-        return '<button type="button" role="option" class="'+(KAL.portee==='c:'+c?'on':'')+(a.state==='blown'?' crame':'')+'" onclick="kalPortee(\'c:'+esc(c)+'\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">'
+        return '<button type="button" role="option" class="'+(Po==='c:'+c?'on':'')+(a.state==='blown'?' crame':'')+'" onclick="kalPortee(\'c:'+esc(c)+'\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">'
           +(fLogo(a.propFirm)||'<span class="jd-flogo vide"></span>')+'<span>'+esc(nomCompte(a))+'</span>'
           +'<small>'+(a.state==='blown'?'cramé':a.state==='passed'?'validé':'en cours')+'</small></button>'}).join('');
     }).join('')||'<p class="kal-cpt-v">Aucun compte</p>';
   };
   m.innerHTML='<label class="kal-cpt-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Chercher un compte…" aria-label="Chercher un compte"/></label>'
-    +(KAL.portee.indexOf('c:')===0?'<button type="button" class="kal-cpt-tous" onclick="kalPortee(\'tout\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">Revenir à tous les comptes</button>':'')
+    +(Po.indexOf('c:')===0?'<button type="button" class="kal-cpt-tous" onclick="kalPortee(\'tout\');var x=document.getElementById(\'kal-cpt\');if(x)x.remove()">'+(dmo?'Revenir à tous les comptes démo':'Revenir à tous les comptes')+'</button>':'')
     +'<div class="kal-cpt-l">'+liste('')+'</div>';
   document.body.appendChild(m);
   var b=ev.currentTarget.getBoundingClientRect(), w=m.offsetWidth;
@@ -457,6 +484,8 @@ function kalCompteMenu(ev){
   var fermer=function(e){if(e.type==='keydown'&&e.key!=='Escape')return;if(e.type==='mousedown'&&m.contains(e.target))return;m.remove();document.removeEventListener('mousedown',fermer,true);document.removeEventListener('keydown',fermer,true)};
   setTimeout(function(){document.addEventListener('mousedown',fermer,true);document.addEventListener('keydown',fermer,true)},0);
 }
+/* La pastille « Démo » du pupitre (une capsule grise d'Apple, outils/demo/demo.js). */
+function kalDemoPil(){return typeof jdDemoPil==='function'?jdDemoPil('kal-dm-pil'):''}
 
 /* ─── Le calendrier de l'accueil : le même, en plus petit ─── */
 function kalAccueil(){
@@ -469,10 +498,16 @@ function kalAccueil(){
       +'<button type="button" class="kal-auj'+(k===todayISO().slice(0,7)?' on':'')+'" onclick="resetCal()">Ce mois</button></div>'
     +'<button type="button" class="kal-mini" onclick="switchView(\'calendar\')">Tout voir'+kalIco('d')+'</button></header>'
     +kalMoisHTML(k,{accueil:true});
-  var cle='acc'+k, anime=KAL._cleA!==cle||!!window.kalDir;KAL._cleA=cle;
+  var cle='acc'+k+kalMonde(true), anime=KAL._cleA!==cle||!!window.kalDir;KAL._cleA=cle;
   kalAnimer(host,anime,window.kalDir||0);
 }
-function kalDepuisAccueil(iso){switchView('calendar');setTimeout(function(){kalPanneau(iso)},60)}
+/* Un jour ouvert depuis l'accueil ou les statistiques : le calendrier s'ouvre dans le monde d'où l'on vient (m ; depuis
+   l'accueil, celui du tableau de bord) — le jour démo d'une case démo. */
+function kalDepuisAccueil(iso,m){
+  if(!m&&typeof currentView!=='undefined'&&currentView==='home')m=kalMonde(true);
+  if((m==='demo'||m==='reel')&&typeof jdMondeChoisir==='function'&&typeof jdADemo==='function'&&jdADemo()&&kalMonde()!==m)jdMondeChoisir('kal',m,{sansFocus:true});
+  switchView('calendar');setTimeout(function(){kalPanneau(iso)},60);
+}
 
 function kalRelief(){KAL.relief=!KAL.relief;kalSauver();kalRendre()}
 
@@ -483,7 +518,8 @@ function kalDecaler(d){
 }
 function kalVue(v){KAL.vue=v;kalSauver();kalRendre()}
 function kalAllerMois(k){calMonth=k;KAL.vue='mois';kalSauver();kalRendre();if(typeof renderHomeCal==='function')renderHomeCal()}
-function kalPortee(p){KAL.portee=p;kalSauver();kalRendre()}
+// La portée du monde lu (la démo garde la sienne : KAL.porteeD).
+function kalPortee(p){if(kalDemo())KAL.porteeD=p;else KAL.portee=p;kalSauver();kalRendre()}
 function kalMesure(m){if(m!=='argent')m='pl';if(KAL.mesure===m)return;KAL.mesure=m;kalSauver();window.kalEntree=1;kalRendre()}
 // Au clavier, dans le choix de la mesure : ← → passent de l'une à l'autre (le focus suit).
 function kalMesureClavier(e){
@@ -499,19 +535,21 @@ function kalPanneau(iso,garder){
   KAL.sel=iso;
   var p=document.getElementById('kal-p');
   if(!p){p=document.createElement('aside');p.id='kal-p';p.className='kal-p';p.setAttribute('data-casse','non');p.setAttribute('role','dialog');p.setAttribute('aria-label','La journée');document.body.appendChild(p)}
-  var arg=kalArg(), R=kalJours(iso,iso,arg), o=R.J[iso]||{pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[]}, data=R.data;
+  // Le monde du calendrier : en démo, les séances et les jalons des comptes démo, sans argent (ni « + Dépense » ni « + Payout »).
+  var monde=kalMonde(), dmo=monde==='demo';
+  var arg=kalArg(), R=kalJours(iso,iso,arg,monde), o=R.J[iso]||{pl:0,n:0,trades:0,gagnants:0,comptes:[],pay:0,payL:[],dep:0,depL:[],val:[],cra:[]}, data=R.data;
   var dt=new Date(iso+'T00:00:00'), note=kalNote(data,iso)||{}, risk=kalRisk(data,iso), mac=kalMacro(iso);
   // Les sections : la liste groupée d'Apple (le titre au-dessus, les lignes dans un bloc arrondi, séparées par un filet).
   var sec=function(t,c){return c?'<section class="kal-p-s"><h4>'+t+'</h4><div class="kal-p-g">'+c+'</div></section>':''};
   var se=o.comptes.sort(function(a,b){return b.pl-a.pl}).map(function(s){
     return '<button type="button" class="kal-p-c" onclick="kalOuvrirCompte(\''+esc(s.cle)+'\')" data-tip="Ouvrir la fiche du compte">'+(fLogo(s.firme)||'<span class="jd-flogo vide"></span>')
-      +'<span class="t"><b>'+esc(s.nom)+'</b><small>'+(s.ph==='challenge'?'Challenge':s.live?'Live':'Financé')+' · séance '+s.seance+(s.trades?' · '+cpPlur(s.trades,'trade')+' · '+Math.round(s.gagnants/s.trades*100)+' %':'')+(s.note10?' · note '+s.note10+'/10':'')+'</small>'
+      +'<span class="t"><b>'+esc(s.nom)+'</b><small>'+(dmo?'Démo':s.ph==='challenge'?'Challenge':s.live?'Live':'Financé')+' · séance '+s.seance+(s.trades?' · '+cpPlur(s.trades,'trade')+' · '+Math.round(s.gagnants/s.trades*100)+' %':'')+(s.note10?' · note '+s.note10+'/10':'')+'</small>'
       +(s.note?'<i>'+esc(String(s.note).slice(0,140))+'</i>':'')+'</span><em class="'+(s.pl>=0?'v':'r')+'">'+kalM(s.pl)+'</em></button>';
   }).join('');
   var argL=o.payL.map(function(x){return '<div class="kal-p-l v">'+(fLogo(x.f,'sm')||'')+'<span>Payout · '+esc(x.q)+'</span><b>'+kalM(x.v)+'</b></div>'}).join('')
     +o.depL.map(function(x){return '<div class="kal-p-l r">'+(fLogo(x.f,'sm')||'')+'<span>'+esc(x.c||'Dépense')+' · '+esc(x.q)+'</span><b>'+kalM(-x.v)+'</b></div>'}).join('');
   // un jalon : la tuile grise au symbole blanc, le nom, et le mot (« validé » en vert, « cramé » en rouge)
-  var jal=o.val.map(function(x){return '<button type="button" class="kal-p-jal v" onclick="kalOuvrirCompte(\''+esc(x.cle)+'\')"><span class="kal-p-tu">'+kalSF('checkmark','ok')+'</span><span class="t">'+esc(x.nom)+'</span><small>Challenge validé</small></button>'}).join('')
+  var jal=o.val.map(function(x){return '<button type="button" class="kal-p-jal v" onclick="kalOuvrirCompte(\''+esc(x.cle)+'\')"><span class="kal-p-tu">'+kalSF('checkmark','ok')+'</span><span class="t">'+esc(x.nom)+'</span><small>'+(dmo?'Validé en démo':'Challenge validé')+'</small></button>'}).join('')
     +o.cra.map(function(x){return '<button type="button" class="kal-p-jal r" onclick="kalOuvrirCompte(\''+esc(x.cle)+'\')"><span class="kal-p-tu">'+kalSF('xmark','x')+'</span><span class="t">'+esc(x.nom)+'</span><small>Compte cramé</small></button>'}).join('');
   var rk='<div class="kal-p-risk"><span class="kal-p-tu">'+(risk?kalRiskHTML(risk):kalSF('checkmark_shield','bouclier'))+'</span>'+(risk?'<b>'+(risk==='ok'?'Journée respectée':risk==='ko'?'Non respectée':risk==='mid'?'Partielle':'Journée ouverte')+'</b>':'<span>Aucune journée de Discipline</span>')
     +'<button type="button" class="kal-mini" onclick="kalVersRisk(\''+iso+'\')">'+(risk?'Ouvrir':'Créer la journée')+'</button></div>';
@@ -525,14 +563,14 @@ function kalPanneau(iso,garder){
     // En argent réel, la journée s'ouvre sur son net (payouts − dépenses) et l'argent passe avant les séances.
     +(arg?'<div class="kal-p-net '+(o.pay||o.dep?(o.pay-o.dep>0?'pos':o.pay-o.dep<0?'neg':'eq'):'')+'"><span>Argent réel</span><b>'+(o.pay||o.dep?kalM(o.pay-o.dep):'—')+'</b><em>'+(o.pay||o.dep?kalM(o.pay).replace('+','')+' reçus · '+kalM(o.dep).replace('+','')+' dépensés':'Ni payout ni dépense ce jour-là')+'</em></div>'
       +sec('Argent',argL)+sec('Séances <i>'+o.comptes.length+'</i>',se)
-    :'<div class="kal-p-net '+(o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+'"><span>P&L de trading</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
+    :'<div class="kal-p-net '+(o.n?(o.pl>0?'pos':o.pl<0?'neg':'eq'):'')+'"><span>'+(dmo?'P&L de trading en démo':'P&L de trading')+'</span><b>'+(o.n?kalM(o.pl):'—')+'</b><em>'+(o.n?cpPlur(o.comptes.length,'compte')+(o.trades?' · '+cpPlur(o.trades,'trade')+' · '+Math.round(o.gagnants/o.trades*100)+' % gagnants':''):'Pas de séance ce jour-là')+'</em></div>'
       +sec('Séances <i>'+o.comptes.length+'</i>',se)+sec('Argent',argL))
     +sec('Jalons',jal)
     +'<section class="kal-p-s"><h4>Discipline</h4><div class="kal-p-g">'+rk+'</div></section>'
     +'<section class="kal-p-s"><h4>Note du jour</h4>'+tags+'<textarea class="kal-p-note" rows="4" placeholder="Ce que tu retiens de la journée, ton état d\'esprit, les news…" oninput="kalNoteSaisie(\''+iso+'\',this.value)">'+esc(note.txt||'')+'</textarea></section>'
-    +'<section class="kal-p-s"><h4>Ajouter à ce jour</h4><div class="kal-p-aj">'
+    +(dmo?'':'<section class="kal-p-s"><h4>Ajouter à ce jour</h4><div class="kal-p-aj">'
       +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'dep\')">'+kalIco('plus')+'Dépense</button>'
-      +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'pay\')">'+kalIco('plus')+'Payout</button></div></section>'
+      +'<button type="button" class="kal-mini" onclick="kalAjout(\''+iso+'\',\'pay\')">'+kalIco('plus')+'Payout</button></div></section>')
     +'</div>';
   p.classList.add('on');
   document.querySelectorAll('#kal .kal-j.sel').forEach(function(b){b.classList.remove('sel')});
@@ -585,6 +623,8 @@ document.addEventListener('keydown',function(e){
   var t=e.target, saisie=t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable);
   if(e.key==='Escape'&&KAL.sel&&!document.querySelector('.cpa-ov.on,.jd-cal,.jd-cf-pop.on')){e.preventDefault();kalFermer();return}
   if(saisie||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('.cpa-ov.on,.modal-overlay.active'))return;
+  // Le sélecteur « Réel · Démo » : ses flèches changent le monde, pas le mois.
+  if(t&&t.closest&&t.closest('.jd-monde'))return;
   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
     e.preventDefault();var d=e.key==='ArrowLeft'?-1:1;
     if(KAL.sel)kalPanneauDecaler(d);else kalDecaler(d);

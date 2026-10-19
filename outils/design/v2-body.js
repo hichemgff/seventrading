@@ -7,6 +7,7 @@ var JD_V2_ICONES={
   challenge:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   funded:'<rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><path d="M16 15h2.5"/>',
   live:'<circle cx="12" cy="12" r="2.2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4"/><path d="M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>',
+  demo:'<circle cx="12" cy="12" r="9"/><path d="M10 8.4l5.6 3.6-5.6 3.6z"/>',
   risk:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
   calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   goals:'<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>',
@@ -27,7 +28,7 @@ var JD_V2_ICONES={
 };
 /* Le style Apple (choix de l'utilisateur, 13 octobre 2026) : les icônes du menu sont celles du jeu façon
    SF Symbols (outils/apple/symboles.js), à la place des tracés au trait ci-dessus. */
-var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',risk:'checkmark_shield',
+var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',demo:'play_circle',risk:'checkmark_shield',
   calendar:'calendar',goals:'flag',parcours:'map',empire:'building_columns',stats:'chart_bar',sim:'cart',comparateur:'arrow_right_arrow_left',
   equation:'function',trading:'desktopcomputer',macro:'globe','compta-global':'money_dollar_circle','compta-mensuel':'calendar_today',
   payout:'lock_shield',dico:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
@@ -37,7 +38,7 @@ function jdV2Maj(){
   document.querySelectorAll('.sidebar .nav-item').forEach(function(n){
     var ic=n.querySelector('.nav-item-icon');if(!ic)return;
     if(ic.dataset.v1==null)ic.dataset.v1=ic.innerHTML;
-    var cle=n.dataset.phase==='challenge'?'challenge':n.dataset.phase==='funded'?'funded':n.dataset.phase==='live'?'live':n.dataset.view;
+    var cle=['challenge','funded','live','demo'].indexOf(n.dataset.phase)>=0?n.dataset.phase:n.dataset.view;
     ic.innerHTML=v2&&JD_V2_SF[cle]&&typeof jdSF==='function'&&JD_SF[JD_V2_SF[cle]]?jdSF(JD_V2_SF[cle]):v2&&JD_V2_ICONES[cle]?jdV2Svg(JD_V2_ICONES[cle]):ic.dataset.v1;
   });
   document.querySelectorAll('.sidebar .nav-group').forEach(function(g){

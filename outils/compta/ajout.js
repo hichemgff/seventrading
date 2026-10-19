@@ -142,10 +142,12 @@ function cpaGauche(){
   else h.innerHTML=CPA.mode==='pay'?cpaPayHTML():cpaRapideHTML();
 }
 
+/* Un compte démo (estDemo) n'entre jamais dans la comptabilité : ni achat proposé, ni payout. */
+function cpaDemo(a){return typeof estDemo==='function'&&estDemo(a)}
 /* ─── Saisie rapide d'un payout : firme, compte financé, demandé et reçu ─── */
 function cpaComptesFinances(firme){
   var A=(getUserData()||{}).accounts||{}, k=firme?cpCle(firme):'';
-  return Object.keys(A).filter(function(n){var a=A[n];return a&&a.phase==='funded'})
+  return Object.keys(A).filter(function(n){var a=A[n];return a&&a.phase==='funded'&&!cpaDemo(a)})
     .map(function(n){var a=A[n], F=cpaFirmeDe(a.propFirm);return {cle:n,nom:typeof nomCompte==='function'?nomCompte(a):n,firme:F?F.nom:(a.propFirm||''),live:!!a.live,crame:a.state==='blown'}})
     .filter(function(c){return !k||cpCle(c.firme)===k})
     .sort(function(x,y){return (x.crame-y.crame)||(y.live-x.live)||x.nom.localeCompare(y.nom)});
@@ -293,7 +295,7 @@ function cpaPFirme(id){
 }
 /* Un clic coche ou décoche un compte : plusieurs comptes peuvent avoir payé ensemble. */
 function cpaPCompte(cle){
-  var A=(getUserData()||{}).accounts||{}, a=A[cle];if(!a)return;
+  var A=(getUserData()||{}).accounts||{}, a=A[cle];if(!a||cpaDemo(a))return;
   var F=cpaFirmeDe(a.propFirm), nom=typeof nomCompte==='function'?nomCompte(a):cle;
   var L=cpaPComptes(), i=L.findIndex(function(x){return x.toLowerCase()===nom.toLowerCase()});
   if(i>=0)L.splice(i,1);else L.push(nom);
@@ -1400,7 +1402,7 @@ function cpaComptesSansAchat(){
   var noms={};E.forEach(function(e){if(e.account)noms[String(e.account).trim().toLowerCase()]=1});
   var out=[];
   Object.keys(A).forEach(function(n){
-    var a=A[n];if(!a)return;
+    var a=A[n];if(!a||cpaDemo(a))return;   // un compte démo ne s'achète pas
     if(a.phase==='funded'&&a.sourceChallengeName&&A[a.sourceChallengeName])return;
     var nom=typeof nomCompte==='function'?nomCompte(a):n;
     if(noms[String(nom).toLowerCase()]||noms[n.toLowerCase()])return;

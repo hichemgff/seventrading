@@ -18,6 +18,8 @@
 #ob .swb-cpt-mode b{color:var(--ob-ink);font-weight:600}
 #ob .swb-seg button .ob-ic{width:14px;height:14px}
 #ob .swb-mode-dit{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--ob-mute)}
+/* Le compte démo de « Je débute » : son mode, sur son écran (une note, ou le sélecteur des deux modes) */
+#ob .swb-dmo .swb-cpt-mode{margin-top:24px}
 
 /* Tes règles : « Côté Swing » */
 #ob .swb-sec{display:flex;align-items:center;gap:13px;margin-top:34px;padding-top:22px;border-top:1px solid var(--ob-filet)}

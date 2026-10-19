@@ -279,8 +279,8 @@ function swcCarteHTML(name,data){
   var pv=cptPlCadran(E), plS=cptPctSolde(E), lat=X.ouv.length&&X.latN?X.lat:null;
   return '<div class="'+cls+'" data-name="'+cptE(name)+'" data-pct="'+Math.round(E.pct)+'" draggable="false" onclick="openAccountPage(\''+n+'\')">'
     +'<div class="cpt-haut">'+swcBandeHTML(E,X)+'</div>'
-    +'<div class="cpt-h">'+cptLogo(E.firme)
-      +'<div class="cpt-id"><button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button><em>'+cptE(E.firme||'Prop firm à renseigner')+(E.size?' · '+cptK(E.size):'')+'</em></div>'
+    +'<div class="cpt-h">'+cptLogo(E.firme,'',E.demo)
+      +'<div class="cpt-id"><button type="button" class="cpt-nom" aria-label="'+cptE(E.nom)+' : ouvrir la fiche" onclick="event.stopPropagation();openAccountPage(\''+n+'\')">'+cptE(E.nom)+'</button><em>'+cptE(E.firme||(E.demo?'Compte libre':'Prop firm à renseigner'))+(E.size?' · '+cptK(E.size):'')+'</em></div>'
       +grip+menu+'</div>'
     +'<div class="cpt-hr">'+cptMedailleHTML(E,name)
       +'<span class="cpt-tx"><span class="cpt-ce-l">'+(E.cyc?'Gain dans le compte':'P&amp;L du challenge')+'</span><b class="cpt-pl '+(pv>0?'hausse':pv<0?'baisse':'')+(Math.abs(pv)>=99999.5?' long':'')+'" data-v="'+Math.round(pv)+'">'+cptS(pv)+'</b>'
@@ -306,7 +306,7 @@ function swcLigneTabHTML(E,lk){
   var p=E.st==='passed'?100:E.pct;
   var q=X.DD&&X.DD.room>0&&X.ris>0?Math.round(X.ris/X.DD.room*100):null;
   return '<div class="cpt-tr cpt-l swc-l '+E.ton+' cpt-'+E.st+(lk?' lk':'')+'" role="row" tabindex="0" data-name="'+cptE(E.n)+'" onclick="openAccountPage(\''+n+'\')" onkeydown="if(event.key===\'Enter\'&&event.target===this)openAccountPage(\''+n+'\')">'
-    +'<span class="c-nom" role="cell">'+cptLogo(E.firme)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||'—')+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
+    +'<span class="c-nom" role="cell">'+cptLogo(E.firme,'',E.demo)+'<span class="cpt-l-id"><b>'+cptE(E.nom)+'</b><em>'+cptE(E.firme||(E.demo?'Libre':'—'))+(E.size?' · '+cptK(E.size):'')+'</em></span></span>'
     +'<span class="c-etat" role="cell">'+cptBadge(etat[0],etat[1],'cpt-pill')+'</span>'
     +'<span class="c-solde r" role="cell">'+cptM(E.solde)+'</span>'
     +'<span class="c-pl r '+(E.total>0?'hausse':E.total<0?'baisse':'')+'" role="cell">'+cptS(E.total)+'</span>'
@@ -335,7 +335,7 @@ function swcSalle(data,tous,E,P){
       +'<button type="button" class="cpt-b2" onclick="addAccount()">'+cptIco('plus')+'<span>Ajouter un compte</span></button>'
       +'<button type="button" class="cpt-b2 swc-choix-b" onclick="swcChoixOuvrir()" aria-label="Tes comptes en swing" data-tip="Choisir les comptes que tu trades en swing (et ceux des deux modes)">'+swcSF('slider_horizontal_3','cpt-ic')+'<span class="swc-lg">Tes comptes en swing</span><span class="swc-ct" aria-hidden="true">Comptes swing</span></button>'
     +'</span>';
-  var titre=P.k==='challenge'?'Tes challenges en swing':P.k==='live'?'Tes comptes live en swing':'Tes financés en swing';
+  var titre=P.k==='challenge'?'Tes challenges en swing':P.k==='demo'?'Tes comptes démo en swing':P.k==='live'?'Tes comptes live en swing':'Tes financés en swing';
   if(!tous.length){
     var nAutres=Object.keys(data.accounts||{}).filter(function(k){var a=data.accounts[k];return a&&dansVue(a)&&a.state!=='passed'&&a.state!=='blown'}).length;
     var hv='<div class="cpt-s-haut vide"><i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i><div class="cpt-s-g">'
@@ -350,10 +350,10 @@ function swcSalle(data,tous,E,P){
     return;
   }
   var big, bigLab, ton, ks=[];
-  if(P.k==='challenge'){
+  if(P.ch){
     var pl=0;act.forEach(function(n){pl+=E[n].total});
     big=pl;ton=pl>0?'t-pos':pl<0?'t-neg':act.some(function(n){return E[n].nSe})?'t-nul':'t-vide';
-    bigLab=act.length?'P&L réalisé de '+(act.length>1?'tes '+act.length+' challenges en cours':'ton challenge en cours'):'Aucun challenge en cours';
+    bigLab=act.length?'P&L réalisé de '+(act.length>1?'tes '+act.length+' '+P.des+' en cours':'ton '+P.un+' en cours'):'Aucun '+P.un+' en cours';
   }else{
     var po=0, nPo=0;tous.forEach(function(n){po+=E[n].poP;nPo+=E[n].nPay});
     big=po;ton=po>0?'t-pos':'t-vide';
@@ -366,14 +366,14 @@ function swcSalle(data,tous,E,P){
     :cptInstrHTML('Risque au stop',nO?cptM(ris):'—',pireQ?'<span data-tip="'+swcE('Le compte le plus exposé : '+E[pireQ.n].nom+' (le risque de ses stops face à son drawdown restant)')+'">'+Math.round(pireQ.q)+' % du drawdown restant</span>':nO?'si tous tes stops sautaient':'rien d’exposé','',pireQ&&pireQ.q>=50?'r':''));
   ks.push(cptInstrHTML('Le week-end',we.dedans?'Fermé':nO?(nO>1?nO+' exposées':'1 exposée'):'À plat',we.dedans?'rouvre dimanche à '+swHM(we.rouvre):'ferme vendredi à '+swHM(we.ferme)));
   ks.push(hors?'<div class="cpt-i swc-i-h"><span class="cpt-i-t"><em>La nuit</em><b class="t-ora">Hors règle</b><small>'+(hors>1?hors+' positions':'1 position')+' gardée'+(hors>1?'s':'')+' la nuit</small></span></div>'
-    :cptInstrHTML(P.k==='challenge'?'Réussite':'Payés',P.k==='challenge'?(fini?Math.round(pas.length/fini*100)+' %':'—'):(tous.length?Math.round(tous.filter(function(n){return E[n].nPay}).length/tous.length*100)+' %':'—'),
-      P.k==='challenge'?(fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé'):'comptes payés',
-      P.k==='challenge'?apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'}):apAnneau(tous.length?tous.filter(function(n){return E[n].nPay}).length/tous.length:0,{t:'pos',ep:15,cls:'cpt-i-an'})));
+    :cptInstrHTML(P.ch?'Réussite':'Payés',P.ch?(fini?Math.round(pas.length/fini*100)+' %':'—'):(tous.length?Math.round(tous.filter(function(n){return E[n].nPay}).length/tous.length*100)+' %':'—'),
+      P.ch?(fini?pas.length+' sur '+fini+' terminé'+(fini>1?'s':''):'aucun terminé'):'comptes payés',
+      P.ch?apAnneau([{v:pas.length,t:'pos'},{v:cr.length,t:'neg'}],{ep:15,cls:'cpt-i-an'}):apAnneau(tous.length?tous.filter(function(n){return E[n].nPay}).length/tous.length:0,{t:'pos',ep:15,cls:'cpt-i-an'})));
   var html='<div class="cpt-s-haut">'
       +'<i class="cpt-s-mot" aria-hidden="true">'+cptE(P.mot)+'</i>'
       +'<div class="cpt-s-g">'
         +'<span class="cpt-s-lab">'+cptE(titre)+'</span>'
-        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.k==='challenge'?'1':'')+'">'+(P.k==='challenge'?cptS(big):cptM(big))+'</b>'
+        +'<b class="cpt-s-net '+ton+'" data-v="'+Math.round(big)+'" data-s="'+(P.ch?'1':'')+'">'+(P.ch?cptS(big):cptM(big))+'</b>'
         +'<span class="cpt-s-sous">'+cptE(bigLab)+(nO&&latN?' · <span class="'+(lat>0?'hausse':lat<0?'baisse':'')+'">'+cptE(cptS(lat))+'</span> latent':'')+'</span>'
         +boutons
       +'</div>'
@@ -480,7 +480,7 @@ function swcChoixHTML(o){
   var ligne=function(k){
     var a=A[k], m=o.m[k]||'scalping';
     return '<div class="swc-ch-l" role="group" aria-label="'+swcE(nomCompte(a))+'">'+swLogo(a.propFirm,'sw-lg')
-      +'<span class="swc-ch-t"><b>'+swcE(nomCompte(a))+'</b><em>'+swcE((a.propFirm&&a.propFirm!=='—'?a.propFirm:'Prop firm à renseigner')+(a.size?' · '+cptK(a.size):''))+(actif(a)?'':' · '+(a.state==='passed'?'validé':'cramé'))+'</em></span>'
+      +'<span class="swc-ch-t"><b>'+swcE(nomCompte(a))+'</b><em>'+swcE((a.propFirm&&a.propFirm!=='—'?a.propFirm:(typeof estDemo==='function'&&estDemo(a)?'Compte libre':'Prop firm à renseigner'))+(a.size?' · '+cptK(a.size):''))+(actif(a)?'':' · '+(a.state==='passed'?'validé':'cramé'))+'</em></span>'
       +'<span class="sw-seg swc-ch-seg" role="radiogroup" aria-label="Mode de '+swcE(nomCompte(a))+'">'+SWC_MODES.map(function(x){var on=x.id===m;
         return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-swf="cmode" data-k="'+swcE(k)+'" data-v="'+x.id+'" data-ff="m-'+swcE(k)+'-'+x.id+'" data-tip="'+swcE(x.dit)+'">'+x.l+'</button>'}).join('')+'</span></div>';
   };

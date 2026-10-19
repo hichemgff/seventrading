@@ -8,7 +8,7 @@
 (function(){
   if(typeof JD_SF!=='object')return;
   // les noms qui reviennent d'un module à l'autre
-  var C={ok:'checkmark',check:'checkmark',coche:'checkmark',x:'xmark',croix:'xmark',plus:'plus',moins:'minus',crayon:'pencil',poubelle:'trash',poub:'trash',
+  var C={demo:'play_circle',reel:'arrow_up_right_circle',ok:'checkmark',check:'checkmark',coche:'checkmark',x:'xmark',croix:'xmark',plus:'plus',moins:'minus',crayon:'pencil',poubelle:'trash',poub:'trash',
     calendrier:'calendar',cal:'calendar',agenda:'calendar',horloge:'clock',sablier:'hourglass',chrono:'timer',flamme:'flame',feu:'flame',cible:'scope',
     bouclier:'checkmark_shield',etoile:'star',lune:'moon',soleil:'sun_max',fleche:'arrow_right',gauche:'chevron_left',droite:'chevron_right',haut:'chevron_up',
     bas:'chevron_down',chev:'chevron_down',chevron:'chevron_down',g:'chevron_left',d:'chevron_right',retour:'arrow_left',retourG:'arrow_left',

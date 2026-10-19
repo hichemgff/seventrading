@@ -45,10 +45,12 @@ function mdmSemaine(iso){
   return {cle:jeu.getFullYear()+'-S'+(n<10?'0':'')+n,jours:jours};
 }
 
-/* ── Ce qu'on lit dans les données du trader ── */
+/* ── Ce qu'on lit dans les données du trader ── (ses comptes réels : la séance d'un compte démo, ou un compte démo cramé,
+   ne compte jamais dans les Travaux — outils/demo/) */
 function mdmContexte(data){
   data=data||getUserData()||{};
-  var j=mdmAuj(), sem=mdmSemaine(j), A=data.accounts||{}, risk=(data.risk&&data.risk.days)||{};
+  var j=mdmAuj(), sem=mdmSemaine(j), A0=data.accounts||{}, A={}, risk=(data.risk&&data.risk.days)||{};
+  Object.keys(A0).forEach(function(n){if(!estDemo(A0[n]))A[n]=A0[n]});
   var tenu=function(iso){try{return typeof dscScoreDe==='function'&&typeof dscTenu==='function'?dscTenu(dscScoreDe(iso)):!!risk[iso]}catch(_){return false}};
   var parfait=function(iso){try{return typeof dscParfait==='function'&&dscParfait(dscScoreDe(iso))}catch(_){return false}};
   // Les séances du jour, compte par compte (avec sa perte max du jour quand elle est saisie).

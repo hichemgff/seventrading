@@ -1,0 +1,14 @@
+
+/* ═══ Les comptes démo — dm-accueil ═══
+   Le sélecteur « Réel · Démo » du tableau de bord (le sélecteur segmenté d'Apple de demo.css) : en tête de l'accueil, sous
+   le bandeau « Bonjour » ; dans le pupitre du cockpit Swing, sous le titre « Ta semaine en swing ». Au téléphone, des cibles
+   de 40 px. */
+#acc2>.a2-monde{display:flex;align-items:center;min-width:0;margin-bottom:-6px}
+#sw .sw-s-monde{display:flex;min-width:0;margin-top:-2px}
+@media (max-width:860px){html.v2 :is(#acc2,#sw) .jd-monde>button{height:40px}}
+@media (max-width:640px){#acc2>.a2-monde{margin-bottom:-2px}}
+
+/* Une carte de position du cockpit (et de la fiche) : un compte démo porte sa pastille, d'un gris plus clair que sa capsule
+   (classe dmo, jamais dm : elle est prise par les marques du journal des séances). */
+:is(#sw,.swd) .sw-cpt.dmo>svg{width:16px;height:16px;margin-left:4px;color:#AEAEB2;flex:0 0 auto}
+:is(#sw,.swd) .sw-cpt-dm{font-style:normal;font-size:11px;font-weight:600;line-height:1;color:rgba(235,235,245,.86);background:#3A3A3C;border-radius:999px;padding:3px 7px;flex:0 0 auto}

@@ -1,0 +1,26 @@
+
+/* ═══ Les comptes démo — dm-stats ═══
+   Le sélecteur « Réel · Démo » des Statistiques : dans la barre collée, devant la période (le sélecteur segmenté d'Apple de
+   demo.css) ; au téléphone, dans l'en-tête, sur toute la largeur (deux moitiés égales) ; dans la page vierge, à droite du
+   titre. La ligne d'une prop firm, en démo : sans la colonne de l'argent réel. Les règles en « #st2 » valent aussi pour
+   #sws (sw-stats.js les recopie). */
+#st2 .st2-b2{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;flex:0 1 auto}
+#st2 .st2-b2>.st2-b-r{flex:0 1 auto;min-width:0}
+#st2 .st2-b2>.jd-monde,#sws .sws-b2>.jd-monde{flex:0 0 auto}
+/* la page vierge : le titre à gauche, le sélecteur à droite (sans la casse ni l'espacement de l'étiquette) */
+#st2 .st2-s-lab.st2-vi-m{justify-content:space-between;gap:10px 14px}
+#st2 .st2-s-lab .jd-monde{text-transform:none;letter-spacing:0}
+/* la pastille « Démo » du pupitre (une capsule grise d'Apple, comme « Échantillon court ») */
+#st2 .st2-s-lab .dmo-pil{margin-left:4px}
+/* par prop firm, en démo : logo, firme, ce que deviennent ses comptes, le trading (pas de colonne « réel ») */
+#st2 .st2-pf-dm .st2-pf-r{grid-template-columns:32px 170px minmax(0,1fr) 110px;grid-template-areas:"lg nm br tr"}
+@media (max-width:640px){
+  /* l'en-tête du téléphone : le titre, puis le sélecteur sur toute la largeur */
+  #st2 .st2-tete.st2-tete-m{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  #st2 .st2-tete-m>.jd-monde,#sws .sws-tete>.jd-monde{display:flex;width:100%}
+  #st2 .st2-tete-m>.jd-monde>button,#sws .sws-tete>.jd-monde>button{flex:1 1 0;min-width:0}
+  #st2 .st2-pf-dm .st2-pf-r{grid-template-columns:32px minmax(0,1fr) auto;grid-template-areas:"lg nm tr" "br br br"}
+}
+@media (max-width:860px){
+  #st2 .jd-monde>button{min-height:40px;height:40px}
+}

@@ -99,6 +99,24 @@ if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpx
   ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('apex','intraday'),id('alpha','standard'),id('topstep','topstep')];cpfModal(true)"],
   ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','apex')"],
   ['swing cycles',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('sim')"]);
+// Les comptes démo (outils/demo/) : seulement avec seul=demo — le trader de démonstration du Swing (swdemo.mjs, swdemo2.mjs) et ses
+// cinq comptes démo (demodemo.mjs) ; la section Démo, sa fiche, l'assistant, puis chaque page en vue « Démo » (le sélecteur).
+const DEMO=SEUL.some(s=>s.startsWith('demo'));
+if(DEMO){const D=await import('./swdemo.mjs');if(!SWING){await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
+  await p.evaluate((await import('./swdemo2.mjs')).SW_PLUS);await p.evaluate((await import('./demodemo.mjs')).DM_PLUS)}
+const DMS="try{swfFermer(true)}catch(e){};try{jdModeChoisir('scalping',{sans:1})}catch(e){};";
+const DMW=(pg,v)=>"try{jdMondeChoisir('"+pg+"','"+v+"',{sansFocus:1})}catch(e){};";
+if(DEMO)etats.push(['demo comptes',DMS+"switchView('dashboard');accVue('vue','cartes');openPhase('demo')"],['demo comptes liste',DMS+"switchView('dashboard');openPhase('demo');accVue('vue','liste')"],
+  ['demo fiche',DMS+"accVue('vue','cartes');openPhase('demo');openAccountPage('APX-9-C')"],['demo fiche validée',DMS+"openPhase('demo');openAccountPage('TOP-9-C')"],
+  ['demo fiche libre',DMS+"openPhase('demo');openAccountPage('SIM-1-C')"],['demo assistant',DMS+"switchView('dashboard');openPhase('demo');addAccount();wcfChoisir('f','apex');wcfChoisir('p','eod');wcfChoisir('t',50000)"],
+  ['demo statistiques',DMS+"closeSizePicker();"+DMW('stats','demo')+"switchView('stats')"],['demo calendrier',DMS+DMW('kal','demo')+"KAL.vue='mois';calMonth=null;switchView('calendar')"],
+  ['demo objectifs',DMS+DMW('obj','demo')+"switchView('goals')"],['demo accueil',DMS+DMW('accueil','demo')+"switchView('home')"],
+  ['demo swing comptes',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('dashboard');openPhase('demo')"],
+  ['demo swing accueil',"jdModeChoisir('swing',{sans:1});"+DMW('accueil','demo')+"switchView('home')"],
+  ['demo swing statistiques',"jdModeChoisir('swing',{sans:1});"+DMW('stats','demo')+"switchView('stats')"],
+  ['demo swing calendrier',"jdModeChoisir('swing',{sans:1});"+DMW('kal','demo')+"KAL.vue='mois';calMonth=null;switchView('calendar')"],
+  ['demo swing objectifs',"jdModeChoisir('swing',{sans:1});"+DMW('obj','demo')+"switchView('goals')"],
+  ['demo fin',"jdModeChoisir('scalping',{sans:1});"+DMW('stats','reel')+DMW('kal','reel')+DMW('obj','reel')+DMW('accueil','reel')+"switchView('home')"]);
 // la visite guidée en mode Swing (outils/swing/sw-tour.js) et ses scènes : en dernier, la visite reste ouverte d'un état à l'autre
 if(SWING)etats.push(['swing visite',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');tuOuvrir({reprendre:false});tuAller(1,1)"],
   ['swing visite plan',"tuAller(4,1)"],['swing visite positions',"tuAller(5,1)"],['swing visite stress',"tuAller(6,1)"],['swing visite comptes',"tuAller(9,1)"],

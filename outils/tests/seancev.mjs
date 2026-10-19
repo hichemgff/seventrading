@@ -180,9 +180,9 @@ const publier=async(iso,txt)=>{
  ok(true,'(aperçu du compositeur : '+(ap||'aucune pastille')+')');}
 const P1=await publier(K.D1,'Ma séance de la synchro.');
 ok(P1&&P1.g&&P1.g.v===1&&P1.s&&P1.s.v===1&&P1.g.k===K.k,'publiée : le graphique et la séance portent v:1 (vérifiée)');
-{const f=await p.evaluate(id=>{const a=document.getElementById('sf-p-'+id),v=a&&a.querySelector('.cm-g .cm-g-k .cm-vrf');
+{const f=await p.evaluate(id=>{const a=document.getElementById('sf-p-'+id),v=a&&a.querySelector('.cm-g .cm-g-h .cm-vrf');
    return v?{t:v.innerText.trim(),tip:v.getAttribute('data-tip')||'',role:v.getAttribute('role'),lbl:v.getAttribute('aria-label')||''}:null},P1&&P1.id);
- ok(f&&f.t==='Vérifiée'&&/Tradovate/.test(f.tip)&&f.role==='img'&&f.lbl===f.tip,'dans le fil : la pastille « Vérifiée » sous son graphique (bulle, lecteur d’écran)');
+ ok(f&&f.t==='Vérifiée'&&/Tradovate/.test(f.tip)&&f.role==='img'&&f.lbl===f.tip,'dans le fil : la pastille « Vérifiée » dans l’en-tête de son graphique (bulle, lecteur d’écran)');
  const po=await p.evaluate(id=>{const x=socPost(id);return {pouls:cmPoulsTxt(x,cmEnv(x).s),tuile:cmTuileHTML(x,{})}},P1&&P1.id);
  ok(po.pouls==='a publié une séance vérifiée','le pouls : « '+po.pouls+' »');
  ok(/cm-tuile-v/.test(po.tuile)&&/Séance vérifiée de /.test(po.tuile),'le mur : le sceau à côté du jour, « Séance vérifiée de … » pour un lecteur d’écran');

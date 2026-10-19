@@ -57,9 +57,11 @@ function swmDeja(id){return (socProfil().partages||[]).indexOf('pos:'+id)>=0}
 
 /* ══════════ 2. Les positions : ma liste, ce que la publication emporte, ce qu'on en relit ══════════ */
 // Mes positions clôturées des 90 derniers jours, de la plus récente (swgFermees : le net de ses comptes, son R, sa tenue).
+// Seulement le réel (outils/demo/) : une position des seuls comptes démo ne se propose jamais ; une position copiée sur un
+// compte réel et un compte démo n'emporte que sa part réelle (ses comptes réels, leur net).
 function swmListe(d){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};
-  try{return swgFermees(d,{de:swPlus(swAuj(),-90)})}catch(e){console.error('swing, communauté :',e);return []}
+  try{return swgFermees(d,{de:swPlus(swAuj(),-90),monde:'reel'})}catch(e){console.error('swing, communauté :',e);return []}
 }
 // La position jointe : celle demandée, sinon la plus récente pas encore partagée, sinon la plus récente.
 function swmPoser(id){
@@ -133,8 +135,8 @@ function swmCarteHTML(o,opt){
   if(opt.mini)corps=swmEchelleHTML(o);
   else corps='<div class="swm-g" data-swm="'+esc(pid)+'" role="img" aria-label="'+esc(swmLabelGraphe(o,I))+'" ondblclick="event.stopPropagation()"><div class="swm-g-c"></div><span class="swm-g-e"></span></div>';
   var niv=swmNiveaux(o).filter(function(x){return x.k!=='ent'&&x.k!=='sor'});
-  var faits=opt.mini?'':'<div class="swm-k">'+niv.map(function(x){return '<span class="swm-kv'+(x.k==='stop'?' stop':'')+'"><b>'+esc(x.l)+'</b>'+swPx(x.v,o.sym)+(x.r!=null?'<em>'+swmR(x.r)+'</em>':'')+'</span>'}).join('')
-    +(gros?'<button type="button" class="cm-lien swm-ag2" onclick="event.stopPropagation();swmOuvrir(\''+esc(pid)+'\')">'+cmI('agrandir')+'Agrandir</button>':'')+'</div>';
+  // Les niveaux en pastilles (« Agrandir » est le rond de l'en-tête, comme pour le graphique d'une séance).
+  var faits=opt.mini?'':'<div class="swm-k">'+niv.map(function(x){return '<span class="swm-kv'+(x.k==='stop'?' stop':'')+'"><b>'+esc(x.l)+'</b>'+swPx(x.v,o.sym)+(x.r!=null?'<em>'+swmR(x.r)+'</em>':'')+'</span>'}).join('')+'</div>';
   var these=!opt.mini&&o.th?'<p class="swm-th"><span>La thèse</span>'+esc(o.th)+'</p>':'';
   return '<div class="swm-c'+(opt.mini?' mini':'')+'" data-montant="position">'+tete+io+corps+faits+these+'</div>';
 }
@@ -345,7 +347,8 @@ function swmPerTouche(e,pid){
 /* ══════════ 6. Le compositeur, en Swing : « Position » ══════════ */
 function swmPickHTML(){
   var L=swmListe();
-  if(!L.length)return '<div class="cm-pk"><div class="cm-pk-vide swm-pk-vide">'+cmI('calques')+'<span>Aucune position clôturée sur les 90 derniers jours : clôture une position dans ton cockpit, elle se partage ici avec son graphique daily.</span>'
+  if(!L.length)return '<div class="cm-pk"><div class="cm-pk-vide swm-pk-vide">'+cmI('calques')+'<span>'+(cmADemo()?'Aucune position clôturée de tes comptes réels sur les 90 derniers jours : seules elles se partagent, tes comptes démo restent ton entraînement.'
+    :'Aucune position clôturée sur les 90 derniers jours : clôture une position dans ton cockpit, elle se partage ici avec son graphique daily.')+'</span>'
     +'<button type="button" class="cm-btn mini" onclick="swAller(\'pos\')">'+cmI('calques')+'Mes positions</button></div></div>';
   var x=swmPoser(sf.spId), vus=SWM.pkTout?L:L.slice(0,4);
   if(x){x=L.filter(function(y){return y.id===x.id})[0]||x;if(!vus.some(function(y){return y.id===x.id}))vus=vus.concat([x])}
@@ -423,7 +426,8 @@ function swmRacHTML(){
   var ligne=function(ic,titre,sous,boutons){return '<div class="cm-rac-l"><span class="cm-rac-i">'+cmI(ic)+'</span><div class="cm-rac-t"><b>'+titre+'</b><span>'+sous+'</span></div><div class="cm-rac-b">'+boutons+'</div></div>'};
   var L=swmListe(), x=L.filter(function(y){return !swmDeja(y.id)})[0]||L[0];
   var h;
-  if(!x)h=ligne('calques','Ta position se partage ici','Clôture une position dans ton cockpit : son graphique daily sera prêt en un clic.',b("swAller('pos')",'calques','Mes positions'));
+  if(!x)h=ligne('calques','Ta position se partage ici',cmADemo()?'Seules tes positions des comptes réels se partagent : tes comptes démo restent ton entraînement.'
+    :'Clôture une position dans ton cockpit : son graphique daily sera prêt en un clic.',b("swAller('pos')",'calques','Mes positions'));
   else{
     var der=x===L[0], ten=swmTenue({n:x.nuits,we:x.we});
     h=ligne('calques',(der?'Ta dernière position clôturée':'Ta position du '+esc(swDateC(x.iso)))+' · '+esc(x.nom)+' '+(x.sens==='short'?'short':'long')+(swmDeja(x.id)?' · déjà partagée':''),
@@ -436,7 +440,7 @@ function swmRacPosition(id){cmDetacher(true);sf.att='position';swmPoser(id);sf.d
 /* Ta semaine, en Swing : les positions clôturées de lundi à dimanche, une barre par jour (verte ou rouge, plus haute quand
    la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes respects ; « Partager ma position ». */
 function swmSemaineHTML(){
-  var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6)}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
+  var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6),monde:'reel'}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
   var jours=[];for(var k=0;k<7;k++){var iso=swPlus(lun,k),j=J[iso];jours.push({l:'LMMJVSD'[k],iso:iso,v:j?j.net:0,n:j?j.n:0,auj:iso===auj,fut:iso>auj})}
   var mx=Math.max.apply(null,jours.map(function(x){return Math.abs(x.v)}).concat([1]));
   var respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
@@ -444,10 +448,10 @@ function swmSemaineHTML(){
     var hh=x.n?Math.max(10,Math.round(Math.abs(x.v)/mx*68)):4;
     return '<div class="'+(x.auj?'auj':'')+(x.fut?' fut':'')+'" data-tip="'+esc(swJourL(x.iso)+(x.n?' · '+swPlur(x.n,'position clôturée','positions clôturées')+(x.v>0?' · gagnante'+(x.n>1?'s':''):x.v<0?' · perdante'+(x.n>1?'s':''):''):' · aucune position clôturée'))+'"><i class="'+(x.n?(x.v>0?'g':x.v<0?'r':'o'):'')+'" style="height:'+hh+'px"></i><span>'+x.l+'</span></div>';
   }).join('')+'</div>';
-  return '<section class="cm-plaque cm-sem swm-sem" aria-label="Ta semaine"><header class="cm-pl-h"><b>Ta semaine</b><span>'+swPlur(B.n,'position')+(B.n?' · '+swPlur(B.nG,'gagnante'):'')+'</span></header>'
-    +bar
+  return cmRsHTML('cm-sem swm-sem','Ta semaine','Ta semaine','<span>'+swPlur(B.n,'position')+(B.n?' · '+swPlur(B.nG,'gagnante'):'')+'</span>',
+    bar
     +'<div class="cm-trio"><div><b>'+B.n+'</b><span>position'+(B.n>1?'s':'')+'</span></div><div><b class="'+(B.nR?swmTon(B.Rtot):'')+'">'+(B.nR?swmR(B.Rtot):'—')+'</b><span>R total</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
-    +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('calques')+'Partager ma position</button></section>';
+    +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('calques')+'Partager ma position</button>');
 }
 function swmVides(host){
   var v=host&&host.querySelector('.cm-liste>.cm-vide'); if(!v)return;
@@ -528,7 +532,10 @@ function swmVides(host){
     var on=sf.att==='position', chip='<button type="button" class="cm-chip'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="cmJoindre(\'position\')">'+cmI('calques')+'<span>Position</span></button>';
     var h2=h.replace(/<button type="button" class="cm-chip(?: on)?" aria-pressed="(?:true|false)" onclick="cmJoindre\('seance'\)">[\s\S]*?<\/button>/,function(){return chip});
     if(h2===h)h2=h.replace('aria-label="Joindre à ta publication">',function(m){return m+chip});
-    return h2.replace('placeholder="Raconte ta séance,','placeholder="Raconte ta position,');
+    // le rond du compositeur au repos : ta position à la place de ta séance
+    h2=h2.replace(/<button type="button" class="cm-cr" data-cr="seance"[\s\S]*?<\/button>/,function(){
+      return '<button type="button" class="cm-cr" data-cr="position" onclick="cmJoindre(\'position\')" aria-label="Joindre ta position" data-tip="Joindre ta position">'+cmI('calques')+'</button>'});
+    return h2.replace(/Raconte ta séance/g,'Raconte ta position');
   };
   av.cmCompoPanneauHTML=cmCompoPanneauHTML;
   cmCompoPanneauHTML=function(){return sf.att==='position'?swmPickHTML():av.cmCompoPanneauHTML.apply(this,arguments)};
@@ -567,7 +574,7 @@ function swmVides(host){
   sfRailHTML=function(){
     var h=av.sfRailHTML.apply(this,arguments);
     if(!swmSwing())return h;
-    try{var s=swmSemaineHTML();return h.replace(/<section class="cm-plaque cm-sem"[\s\S]*?<\/section>/,function(){return s})}catch(e){console.error('swing, communauté :',e);return h}
+    try{var s=swmSemaineHTML();return h.replace(/<section class="cm-rs cm-sem"[\s\S]*?<\/section>/,function(){return s})}catch(e){console.error('swing, communauté :',e);return h}
   };
   av.spPageHTML=spPageHTML;
   spPageHTML=function(){

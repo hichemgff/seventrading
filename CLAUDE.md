@@ -113,7 +113,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel` : le menu, la palette ; le
   bouton `.phase-rit` d'à côté de la bascule de phase est retiré, choix de l'utilisateur, 15 octobre 2026) s'appelle **« Équation du risque »** (choix de l'utilisateur) : refait en tableau de bord, voir « L'équation du risque » plus bas.
   **Le menu est rangé par titres** (choix de l'utilisateur, sans titres repliables ni pastilles en plus) : Tableau de bord ;
-  **Mes comptes** (Challenges, Financés, Live) ; **Ma journée** (Équation du risque — `data-view="equation"`,
+  **Mes comptes** (Challenges, Financés, Live, Démo — voir « Les comptes démo ») ; **Ma journée** (Équation du risque — `data-view="equation"`,
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
   Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » ; « Mois par mois »,
   `compta-mensuel`, n'a plus d'entrée de menu : c'est une vue de la page, choix de l'utilisateur, 16 octobre 2026 —,
@@ -134,6 +134,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   Migration ponctuelle `migrTptLive` (dans `enterApp`) : les comptes financés
   Take Profit Trader de hichemgff@gmail.com passent en Live une fois
   (`data.migrations.tptLive`).
+- **Démo** : un challenge avec `demo:true` (`estDemo`), montré dans la 4ᵉ section « Démo » (onglet `#btn-d`, menu
+  `data-phase="demo"`) ; `currentPhase` reste `'challenge'` ; `vueDemo`, `phaseVue()` (= 'demo'), `dansVue(a)` séparent Démo et
+  Challenges. Tout ce qui additionne des comptes lit le réel par défaut ; voir « Les comptes démo ».
 - **Drawdown** (`ddEtat`) : `acc.drawdown` (base) et `acc.ddType` (`eod` par
   défaut ou `trailing`). EOD : seuil = plus haut solde de clôture − base,
   recalculé à minuit (Paris), plafonné au solde de départ ; le P&L du jour
@@ -968,7 +971,8 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
   position y est dans « Tout ». Les fonctions de la Communauté sont enveloppées (les originales dans `SWM.av`) ; `renderCommu`
   appelle d'abord `swmPreparer` : en Swing, `CM_SECS` / `CM_DANS` deviennent `SWM_SECS_SW` / `SWM_DANS_SW` (ce qui était choisi
   passe d'un mode à l'autre : Séances ↔ Positions, une séance jointe ↔ ta position).
-  - **Le compositeur en Swing** : la puce « Position » remplace « Séance » ; « Dans » propose Position · Payout · Analyse macro ·
+  - **Le compositeur en Swing** : la puce « Position » remplace « Séance » (au repos, le rond « Joindre ta position » remplace
+    celui de la séance, « Raconte ta position… ») ; « Dans » propose Position · Payout · Analyse macro ·
     Analyse micro. `swmPickHTML` liste tes positions clôturées des 90 derniers jours (`swmListe` = `swgFermees` : l'actif, le
     sens, la taille, l'entrée → la sortie, la tenue, le R, le net), quatre puis « Voir les N autres » (`SWM.pkTout`), un groupe
     radio (flèches, Début, Fin, `swmPkTouche`), « Déjà partagée » ; la plus récente pas encore partagée est jointe d'office
@@ -981,7 +985,9 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     puis `{v:2, cat, sp}`) : l'ancienne version n'y lit que le texte. Retenue dans `social.partages` (« pos:<id> »). Ce qu'on
     relit d'un autre est contrôlé (`swmLire` : null n'est pas 0, date et heure vérifiées, sortie connue `SWM_SORTIE`, texte
     échappé).
-  - **La carte** `.swm-c` (`swmCarteHTML` ; `.cm-sp` est la classe d'espacement de `socle.css`), dans les deux modes : la tuile
+  - **La carte** `.swm-c` (`swmCarteHTML` ; `.cm-sp` est la classe d'espacement de `socle.css`), dans les deux modes — au niveau
+    de la séance depuis le 19 octobre 2026 : bord à bord, sans remplissage, le R en SF Pro Display 34 px et le net à côté, le
+    graphique daily bord à bord, l'entrée → la sortie sous un filet, « Agrandir » = le rond de l'en-tête (plus de lien `.swm-ag2`) : la tuile
     de l'actif (symbole `calques`), l'actif et son sens en pastilles grises, la taille ; le R en grand et le net
     (`data-montant="position"` : le net d'une position publiée par son auteur, le seul montant) ; Entrée → la tenue (« 6 nuits ·
     1 week-end ») → Sortie · motif ; **le graphique daily** (`.swm-g`, 230 px, 200 au téléphone), petit et immobile, monté quand
@@ -1092,6 +1098,315 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
   défaut, la discipline masquée ; ambre à 50 % et rouge à 80 % du chemin vers le stop, le week-end en ambre à 3 h, les bulles à
   1 h et 15 min ; poser le plan depuis la salle) ; le comparateur (les poids du score swing, les critères de l'intention « Pour
   le swing ») ; l'onboarding (les six règles du swing cochées d'office).
+
+## Les comptes démo (`outils/demo/`, demande de l'utilisateur, 18 octobre 2026)
+
+« Y a-t-il un moyen d'intégrer les comptes démo pour les personnes qui veulent tracker des comptes démo pour s'entraîner ? »,
+puis, sur la proposition : « on met une section démo, tout le reste énoncé plus haut, je suis d'accord ; juste, même dans la
+Communauté il ne faut pas donner le moyen de partager ses séances ni rien, et pour Statistiques, Calendrier, Objectifs et
+Accueil très bien de mettre un sélecteur démo ; ne déploie pas avant que je te le dise » (montré sur l'aperçu de la branche).
+- **Un compte démo** = un challenge (`acc.phase` 'challenge') marqué `acc.demo:true` (`estDemo(a)`), rangé dans sa propre
+  section **« Démo »** de Mes comptes (4ᵉ onglet `#btn-d`, menu `data-phase="demo"` au symbole `play_circle`, palette « Comptes
+  démo » `_d`). Comme Live : `vueDemo`, `phaseVue()` = 'demo', `dansVue(a)` (la vue Démo ne montre que les comptes démo ;
+  Challenges, Financés et Live, jamais), `applyPhase('demo')`, `jdSectionDe(a)` → 'demo' | 'live' | 'funded' | 'challenge'. La
+  fiche d'un compte démo garde la vue Démo (`openAccountPage` pose `vueDemo`). Après une action sur un compte, la page reste sur
+  sa section (`applyPhase(phaseVue())` — un compte live revenait autrefois dans « Financés »).
+- **Deux sortes**, dans l'assistant (type « Démo » : `wizType('demo')`, `wcfType()` = 'eval') : **aux règles d'une prop firm**
+  (la firme, la formule d'évaluation et la taille du comparateur : objectif, drawdown et son type, perte max, constance, jours —
+  `acc.cpf`) ou **libre** (« Autre prop firm » : son simulateur, un solde de départ ; l'objectif est facultatif, 0 = « Sans
+  objectif » ; le drawdown aussi). Jamais d'achat en comptabilité (`wizState.achat` faux, `#wiz-achat` vide). Le type de drawdown
+  se choisit même en production (`ESSAI_DD` ou le type démo).
+- **Le nom automatique** finit par « · démo » (`nomBase(a)` ; `nomBase(a,true)` sans ; `assurerNoms` numérote avant le suffixe :
+  « Apex 50K #2 · démo »). Un compte démo sans prop firm : « Compte libre », le symbole de la démo sur la tuile grise
+  (`cptLogo(f, cls, demo)`).
+- **La carte et la fiche** (320 × 599, comme les autres) : le drawdown se montre même en production (`ddVisible(a)` =
+  `ESSAI_DD || estDemo(a)` : ligne et instrument de la carte, panneau de la fiche, saisie trailing) ; un compte démo en cours au
+  drawdown dépassé a le bandeau « Drawdown dépassé · en réel, le compte serait tombé » (le trader décide s'il le marque cramé) ;
+  un compte libre sans objectif a pour action « Saisir ma séance » ; **valider** (`markChallengePassed` → `validerDemo`,
+  `jdConfirmer`) le passe en « Validé … · en démo » sans financé ni frais d'activation ; validé, son action est **« Passer en
+  réel »** (`dmoPasserReel(name)` : l'assistant en challenge réel, la formule du comparateur relue — son prix revient et l'achat
+  est proposé —, le nom sans « · démo », jamais dans un groupe démo ; le compte démo reste tel quel) ; le menu ⋯ n'a aucun payout
+  (« Passer en réel » ; « Recommencer en démo » pour un compte cramé) ; pas de filtre « Payout » dans la barre (un filtre
+  « Payout » choisi ailleurs y vaut « Tous »). La phase se dit « Démo » partout (fiche, barre de la fiche — classe `dmo`, jamais
+  `dm`, prise par les marques du journal —, fenêtre « agrandir », feuille « Saisir ma séance »). Les groupes linkés : entre comptes
+  démo seulement (`lkEditer`, `wizLienHTML`, `createAccountFromWizard`). Le titre de l'assistant dit « Nouveau compte démo »,
+  « Passer en réel », et « Dupliquer » + le nom (plus l'identifiant interne).
+- **Le monde d'un compte** (`jdMondeOk(a, m)` : 'demo' → les comptes démo ; 'tout' → tous ; sinon le réel) : **tout ce qui
+  additionne des comptes lit le réel par défaut** — `statsCalc({de, a, monde})`, `a2Donnees(data, {monde})` (l'argent reste le
+  réel), `swgFermees(d, {…, monde})` (une position sur un compte réel et un compte démo compte la part de chacun de son côté ;
+  hors compte Minotor = réel).
+- **Le sélecteur « Réel · Démo »** (`outils/demo/demo.js`) : `jdMondeSegHTML(page)` (le sélecteur segmenté d'Apple `.jd-monde`,
+  `role=radiogroup`, ← → Début Fin ; '' quand le membre n'a aucun compte démo : sa page reste celle d'avant), `jdMondeVue(page)`
+  (Réel par défaut ; Démo par défaut pour qui n'a que des comptes démo ; gardé par page dans localStorage `jd-demo`),
+  `jdMondeChoisir(page, m)` → `JD_MONDE_RENDU[page]()` ; pages : `stats`, `kal`, `obj`, `accueil`. Aussi `jdDemoK`, `jdADemo`,
+  `jdAReel`, `jdMondeK`, `jdComptesDuMonde`, `jdDemoPil()` (la pastille grise « Démo »). Les fichiers de chaque zone :
+  `dm-reel`, `dm-social`, `dm-stats`, `dm-kal`, `dm-obj`, `dm-accueil`, `dm-ops`, `dm-ob` (`.js` / `.css`, injectés en tout
+  dernier par `python3 outils/comparateur/injecte.py`, après la synchro Tradovate).
+- **Au téléphone** (560 px et moins), la bascule de phase de Mes comptes (Challenges · Financés · Live · Démo) prend toute la
+  largeur en parts égales (`demo.css` ; avec ses 24 px de marge par bouton, elle débordait de 20 px à 390 px). **L'île** de
+  `v5.js` dit « Validé en démo » (`markChallengePassed` rend la promesse de `validerDemo`).
+- Données de test : `outils/tests/demodemo.mjs` (`DM_PLUS`, après `SW_DONNEES` + `SW_PLUS` : cinq comptes démo — APX-9-C et
+  APX-7-C liés « Copy démo » avec carnet, TOP-9-C validé, APX-8-C cramé, SIM-1-C libre — et trois positions : d1 et d2 démo, d3
+  sur un compte réel et un compte démo ; `DM_SEUL` : un membre qui n'a que des comptes démo). Test du socle : `demo.mjs`
+  (1440 900, 390 844) ; le style : `apple.mjs` / `vert.mjs` avec `seul=demo` (avant le bloc des états « swing visite »).
+
+### Rien ne se mélange au réel : l'argent, la bande défilante, Mon profil, l'admin (`outils/demo/dm-reel.*` et les modules de l'argent)
+
+Un compte démo (`estDemo`) n'entre jamais dans ce qui parle d'argent ni de vrais comptes. **Un membre sans compte démo voit
+exactement les pages d'avant** (les tests d'avant passent tels quels ; seule l'admin gagne la fonction « Comptes démo », la page
+« Démo » de l'Usage et une colonne du CSV).
+- **La comptabilité** : `cpIndexComptes(data, {monde})` n'indexe que les comptes réels par défaut (`'demo'` ou `'tout'` sur
+  demande, `cpComptesDuMonde`) — le statut d'une ligne (`cpIssue`), la réussite du pupitre, le journal ; l'accueil et les
+  Statistiques lisent l'issue d'un compte démo sur le compte lui-même (leurs replis `etat==='passed'`). « Ajoute tes dépenses
+  passées » et « Depuis mes comptes » (`cpaComptesSansAchat`), les comptes d'un payout (`cpaComptesFinances`, `cpaPCompte`),
+  « relier » (`cpRelierHTML`, `cpRelier`), la liste des comptes à saisir (`majListeComptes` → `#account-list`) et `cptaCompteDe`
+  (une ligne du registre ne sort jamais d'un compte démo) : réels seulement ; `cpjCompte` dit le nom d'un compte démo qu'une ligne
+  nommerait, jamais sa clé.
+- **Le coffre et ses certificats** : la vitrine « Challenges validés » et la Communauté (`vcChallenges`) ; `vcDonnees` rend null
+  pour un compte démo (`vcOuvrir` ne dessine rien : un challenge validé en démo n'a pas de certificat). Le trésor, les
+  compartiments et **le bilan** ne lisent que la comptabilité.
+- **Cycles et Réinvestir** : `simParc` (« ce que tu détiens chez elle », les plafonds `comptesMax`), `rvHisto` (verdicts, plan) ; en
+  Swing, `swf2Parc` et l'enveloppe swing de `rvHisto` (`SWF2.rv.comptes`).
+- **Le mode Swing** : `jdIndexComptes` ne range que les comptes réels (`I`, `cotes`) et dit `X.sw` (le membre a le swing côté réel :
+  son mode, ses modes, un compte réel du swing, une position qui touche un compte réel ou hors compte ; sans compte démo, c'est
+  `jdASwing`) ; `jdLigneMode` replie sur lui ; `swaActif` (le filtre Tout · Scalping · Swing) ne s'allume pour un membre qui a des
+  comptes démo que si son réel a le swing.
+- **La bande défilante** (`bandeau` de `v5.js`) : aucun compte démo (un membre qui n'a que des comptes démo n'a pas de bande) ; en
+  Swing (`jdTickSwing` → `swnReelles`), une position toute en démo n'y est pas, une position mixte n'y compte que ses comptes réels
+  (latent, R). L'île lit le monde du compte qu'elle annonce (`plDuJour(d, iso, demo)` : la semaine d'une séance démo, « tous
+  comptes démo confondus » ; l'aurore ignore un compte démo cramé). **Les alertes de tes positions** (`swnVeiller`) restent pour une
+  position démo (c'est de l'entraînement ; le compte y est nommé « · démo »).
+- **Mon profil** : les quatre chiffres (`profilChiffres`) sur les comptes réels.
+- **L'admin** : ce qui parle des comptes de prop firm est réel — `admStatsFirmes` (et `firmes/_stats`), « Comptes suivis »
+  (`ADM_FX` `comptes`), l'étape « Un challenge validé » d'`ADM_ETAPES`, les comptes ouverts et le fil, `adminResumeCompte` (`n` ;
+  `demo` = son nombre de comptes démo), les pupitres des Membres, des Prop firms et du dossier (« · N démo à part ») ; ce qui mesure
+  l'usage compte la démo (séances, trades, vocaux, premier compte, « Un compte suivi », « Une séance saisie »). En plus : la fonction
+  « Comptes démo » (`ADM_FX` `demo`, 19 fonctions), la page « Démo » (`ADM_PAGES`), la dernière colonne « Comptes démo » du CSV des
+  membres ; la ligne d'un membre dit « +N » en gris à côté de ses comptes réels (`dm-reel.js` enveloppe `adminLigneCompte` ; un
+  membre qui n'a que des comptes démo n'est pas éteint ; au téléphone la colonne reste cachée) ; « Sans compte » et « nouveaux
+  inscrits sans compte » = ni réel ni démo (`adminFiltrer` enveloppé) ; le dossier range ses comptes démo dans une plaque « Démo »
+  à part, après Challenges et Financés (`adminCartesHTML`).
+- Test : `demoargent.mjs` (1440 900, 390 844) : chaque page de l'argent (comptabilité et journal, coffre et vitrine, bilan, Cycles,
+  Mon profil, la bande en Scalping et en Swing, la comptabilité et Cycles en Swing) relevée avec les seules données réelles du
+  trader de démonstration, puis avec ses cinq comptes démo (`DM_PLUS`) — le réel au caractère près ; un membre qui n'a que des
+  comptes démo (`DM_SEUL`) ; l'admin sur un Firestore simulé (Thomas avec et sans démo, Léa, Sami, Nora).
+
+### La Communauté, l'Empire et le monde : rien ne se partage (`outils/demo/dm-social.js`)
+
+Choix de l'utilisateur : « il ne faut pas donner le moyen de partager ses séances ni rien ». Rien d'un compte démo (`estDemo`) ne
+part dans la Communauté ni ne s'y propose ; l'Empire et le monde ne le voient jamais. Les filtres sont à la source, dans chaque
+fonction qui lit les comptes :
+- `index.html` : `socJours`, `socStats` (le profil publié), `socTradesPartages` (`partage/{uid}` : Comparer et la story ; aussi les
+  partages que l'admin republie pour les autres), `sfTradesMoi`, `sfJoursMoi` (« Ta séance », « Ta semaine », le compositeur, le
+  pouls), `spFirmesMoi`, `spDepuisMoi` (les prop firms et « Trade depuis » du profil), `svTrades` (« Trader vérifié », Côte à
+  côte), `mapxDonnees` (édifices, ruines, terres, chronique : la page de l'Empire, `sweMapx`, l'ancien monde 3D `m3*`, le monde
+  `mdConstruire` / `mdPeupler`), `wowSerieVerte` et `wowVerifierSuccesGlobaux` (les succès : séries vertes, « Premier challenge
+  passé ») ; `mapxAge` et `m3MeteoAuto` lisent `statsCalc()`, déjà le réel ;
+- `publier.js` : `socJours`, `socStats`, `cmGJours`, `cmGListe` (la séance et son graphique), `cmChalListe` (par-dessus
+  `vcChallenges`) et `cmChalChoisir` (un id hors de la liste ne se choisit pas) ;
+- `sw-commu.js` : `swmListe` et `swmSemaineHTML` passent `monde:'reel'` à `swgFermees` — une position des seuls comptes démo ne se
+  propose jamais ; une position copiée sur un compte réel et un compte démo n'emporte que sa part réelle (ses comptes réels, leur
+  net, pas de `nc`) ;
+- `empire.js` : `empDonnees` ; `sw-empire.js` : `sweDonnees` (`swgFermees` du réel, `E.vide`) et les Travaux du swing
+  (`swePosReelle` : « Un stop sur chaque position », « Une thèse pour chaque entrée ») ; `monde-perso.js` : `mdFaits` (personnages,
+  montures, niveau) ; `monde-missions.js` : `mdmContexte` (les séances du jour et le compte cramé des Travaux).
+`dm-social.js` (préfixe `dms`) ferme les portes venues d'ailleurs : `rapPartager` (« Partager » du rapport de la semaine des
+Statistiques) — en vue « Démo » (`jdMondeVue('stats')`), une fenêtre maison « Ta semaine démo reste à toi » et rien ne part ; en vue
+« Réel », il se calcule le temps de sa partie synchrone sur la vue sans démo (`dmsAvecReel` : `getUserData` rend `dmsReel(d)`, comme
+`sweMapx`) — et `vcCommunaute` (« Publier dans la communauté » du certificat d'un challenge démo : « Un challenge démo ne se partage
+pas »). Pour un membre qui a des comptes démo (`cmADemo` = `jdADemo`), les états vides le disent : le compositeur (« Aucune séance de
+tes comptes réels sur les 45 derniers jours : seules elles se partagent, tes comptes démo restent ton entraînement », « Aucun
+challenge réel validé pour l'instant : un challenge validé en démo ne se partage pas », en Swing « Aucune position clôturée de tes
+comptes réels… ») et les raccourcis des séances et des positions ; sans compte démo, les mots d'avant. Les Travaux bâtis sur la
+Discipline (le fil d'Ariane, « Ne lâche jamais le fil », « Quatre soirs au fil », le bilan de la semaine du swing) lisent la
+Discipline telle qu'elle est (elle sert aux deux mondes). `pcEvenements`, `pcPnlJours`, `pcEtatAu`, `pcRythme` et `cineGenerique`
+servent au Parcours retiré (`switchView('parcours')` ramène à l'accueil) : jamais appelées, pas touchées. Test : `demosocial.mjs`
+(1440 900, 390 844) — tout ce que lisent la Communauté, l'Empire et le monde, calculé sur les données entières (A) et sans rien de
+démo (B) : A = B, et sans la marque « démo » A ≠ B (la démo est bien dans les fenêtres lues) ; à l'écran A = B au mot près (le Fil,
+Comparer, le Classement, le profil, le Fil en Swing, l'Empire en Scalping et en Swing) ; `public/moi` et `partage/moi` publiés ;
+publier une séance, une position (d3 : sa part réelle) ; les portes ; un membre qui n'a que des comptes démo (rien ne part, l'Empire
+neuf, aucun succès, les états vides qui le disent).
+
+### Les Statistiques et le Calendrier, en Réel ou en Démo (`outils/demo/dm-stats.*`, `dm-kal.*`)
+
+- **Le sélecteur « Réel · Démo »** (`jdMondeSegHTML('stats')`, `jdMondeSegHTML('kal')`) : dans les Statistiques, dans la barre
+  collée devant la période (`.st2-b2` : le sélecteur puis le rail ; en Swing, `.sws-b2`) ; au téléphone, dans l'en-tête sous le
+  titre, sur toute la largeur (`.st2-tete-m`, `.sws-tete`, 40 px) ; dans la page vierge, à droite du titre. Dans le Calendrier, en
+  tête de la barre devant la mesure (`.kal-bg>.jd-monde`, toute la largeur et 40 px sous 760 px). `JD_MONDE_RENDU.stats` redessine
+  comme un changement de période (`stEntree=2`, « Un mois » et la liste des comptes refermés) ; `JD_MONDE_RENDU.kal` redessine le
+  calendrier, le panneau ouvert compris.
+- **Statistiques** : `st2Monde`, `st2Vue(data, monde)` (les seuls comptes du monde, ses groupes linkés recopiés — `lkListe` modifie
+  `l.comptes` —, en démo aucune ligne de la comptabilité), `st2Sc` (`statsCalc({…, monde})` ; `statsCalc` compte les issues du
+  seul monde lu et la vue Démo n'y lit rien du registre), `st2Trades(data, monde)` (le réel par défaut — l'équation le lit —, une
+  mémoire par monde : `window._st2T = {reel, demo}`).
+  - En démo : la pastille « Démo » du pupitre (`st2DemoPil`), « Un mois » sur les mois démo (`statsMoisDispos('demo')`), les jalons
+    sans payout, ni « Partager » ni « Comptabilité » ; Comptes : « Ce que deviennent tes comptes démo » (un anneau « Validés en
+    démo »), « Démo » / « compte démo » dans la constance, la durée de vie et les tailles, `st2FirmesDemoBloc` (validés · cramés · en
+    cours, le trading, sans argent) ; une barre démo ouvre le calendrier en démo (`kalDepuisAccueil(iso, st2Monde())`) ; la page
+    vierge démo.
+  - Swing : `swsMonde`, `swsListe(…, monde)` → `swgFermees(d, {monde})`, le filtre des comptes du monde (`swsOptions`, gardé à
+    part : `SWS.kD`).
+- **Calendrier** : `kalMonde`, `kalPorteeDe(monde, A)`, `kalJours(de, a, arg, monde)`. En démo : le P&L et les jalons des comptes
+  démo, la Discipline, les annonces, les notes ; ni « Argent réel » (`kalArg` faux ; la mesure choisie revient en réel) ni couche
+  Argent ; la portée « Tous les comptes démo » ou un compte démo (`KAL.porteeD`, à part de `KAL.portee`) ; le panneau : « P&L de
+  trading en démo », « Démo · séance N », « Validé en démo », sans « Ajouter à ce jour ».
+  - Le mois de l'accueil suit `jdMondeVue('accueil')` ; un jour démo ouvert depuis l'accueil ou les Statistiques passe le Calendrier
+    en démo. Les ← → du sélecteur changent le monde, jamais le mois.
+  - Swing : `swkMonde`, `swkPortee`, `SWK.porteeD` ; les positions qui portent un compte démo (leur part démo), une position hors
+    compte est du réel ; « Positions en démo », sans argent.
+- **index.html** : `statsMoisDispos(monde)`, `coachTrades(d, monde)`, `rapCalc(d, dec, monde)` lisent le réel par défaut
+  (`rapPartager` ne partage que le réel) ; `calRendre(pre)` et `jourDetail(iso, monde)` (l'ancien thème) suivent
+  `jdMondeVue('kal')` (`'accueil'` pour `hcal`), sans argent en démo. « Ta signature » (`sigChecklist`, enveloppée dans
+  `dm-stats.js`) se lit sur les trades démo pour un compte démo.
+- Tests : `demostats.mjs`, `demokal.mjs` (1440 900, 390 844) : la vue « Réel » comparée au caractère près — rubrique par rubrique,
+  mois, année, argent réel, portée, panneau, accueil — à la page du même membre sans ses comptes démo ; la démo recalculée à part ;
+  souris, clavier, le choix gardé (et après un rechargement), `DM_SEUL`, `calRendre` / `jourDetail` ; rien de natif, aucun title,
+  rien qui déborde.
+
+### Les Objectifs et le Tableau de bord, en Réel ou en Démo (`outils/demo/dm-obj.*`, `dm-accueil.*`)
+
+- **Les Objectifs** : le sélecteur « Réel · Démo » du pupitre (`jdMondeSegHTML('obj',{cls:'obj-monde'})`, posé par `objSalleHTML`
+  juste après « Semaine · Mois » ; au téléphone sur sa ligne, 40 px ; `JD_MONDE_RENDU.obj` → `renderGoals`) ; `objMonde()` lit la
+  vue, `objDuMonde(g)` (un objectif `demo:true` dans la vue Démo, les autres dans le Réel), `objCompteDuMonde(a)`,
+  `objSonde(per,k,source,dir)` (une mesure sans objectif, dans le monde affiché : `objMoyenne`, les valeurs de la bibliothèque).
+  - Un objectif créé en vue Démo porte `demo:true` (`objNouveau`) et ne mesure que les comptes démo : `goalSeries` (validés,
+    cramés ; l'argent — payout, net, expense, bought — seulement pour un objectif réel), `goalValue` (les mesures à l'instant),
+    `goalSizes(m)`, `goalHint` (« sur tes comptes démo ») ; un objectif réel, que les comptes réels.
+  - Chaque vue ne montre que ses objectifs (`objDe`, l'historique, la mesure par mesure `objBasHTML`, Configurer, « Reprendre ») ;
+    suggestions et cibles proposées tirées de l'historique du monde (`objPropose`, `dmoObjSuggestions`).
+  - La bibliothèque de la vue Démo (`dmoObjBiblio`, enveloppe de `swoBiblio`) : ni l'argent (`DMO_OBJ_HORS`) ni les financés, avec
+    « P&L de tes séances » (`pl`, `DMO_PL` dans `GOAL_SOURCES`, `dmoPlSerie` : le P&L des séances des comptes du monde de
+    l'objectif, sans les séances swing) ; en Swing, « Argent » devient « Résultat ».
+  - La pastille `#nav-goals` reste réelle (`renderGoals`, `swoBadge`). `objCfgOuvrir({id})` passe la page dans le monde de
+    l'objectif.
+  - En Swing (`sw-obj.js`) : `swoBase(d,m)` = `swgFermees(d,{monde:m})` mémorisé par monde, `swoPosDuMonde(p,A,m)` (une position
+    sans compte Minotor compte dans le réel), `swoMesure0` et `swoSuggestions` sur les positions du monde, le risque sur ses seuls
+    comptes.
+  - Les mesures qui ne dépendent d'aucun compte (Discipline, séances notées, saisie à la main, plan de la semaine `sw-plan`)
+    donnent la même valeur dans les deux vues.
+- **Le Tableau de bord** : le même sélecteur, la page « accueil », un seul choix pour les deux modes (`JD_MONDE_RENDU.accueil` →
+  `dmoAccueilRendre`), en tête de `#acc2` (`a2MondeHTML`, `.a2-monde`, sous le bandeau « Bonjour », qui ne bouge pas) et sous le
+  titre du pupitre « Ta semaine » du cockpit (`.sw-s-monde`).
+  - Scalping, vue Démo (`a2Donnees(data,{monde:'demo'})`) : pas de trésor ; « Tes comptes démo en cours » sans le filtre de phase
+    (`A2F` reste celui du réel ; cartes et pions s'ouvrent dans la section Démo, `a2Sec` ; « Ajouter un compte démo » ; un compte
+    libre a le symbole de la démo et « Compte libre », `a2LogoC` / `a2FirmeC`, et son pion dit « sans objectif ») ; « Tes séances
+    démo » ; « Tes objectifs démo » (« Tout voir » → `a2ObjVoir`, les Objectifs dans la même vue) ; le mois de l'accueil suit la
+    même vue (voir le calendrier).
+  - Swing (`swMonde()` : null sans compte démo ; `swPosM`, `swNbM`, `swCptM`) : en Démo, les positions qui ont au moins un compte
+    démo ; en Réel, au moins un compte réel ou aucun compte Minotor ; latent, risque et réalisé sur les seuls comptes du monde
+    (`swPosCarteHTML(p,now,k,mo)`, `swRealise`, `swExposition`, `swScenario`, `swComptesSous`, `swDelta`) ; les voyants
+    (`swLectures(now,mo)`), le stress test, les week-ends, les 30 jours, « Où swinguer » (un compte libre sous « Compte libre »,
+    sans règle de firme) et le journal suivent ; « Poser mon plan » garde le feu de la vue affichée (le plan de la semaine est
+    unique).
+  - En Swing, le sélecteur de `#acc2` (caché) s'efface (`renderHome` enveloppé) ; `jdMondeChoisir` rend le focus au sélecteur
+    visible de la page. Le gestionnaire clavier des radiogroupes du cockpit (`swLier`) laisse `.jd-monde` à son propre clavier.
+- Tests : `demoobj.mjs`, `demoaccueil.mjs` (1440 900, 390 844 ; le réel au mot près avant et après les comptes démo, chaque bloc du
+  cockpit compris).
+
+### Là où l'on s'entraîne : l'équation, la Discipline, le Mode Trading, les positions, Tradovate (`outils/demo/dm-ops.*`)
+
+Dans l'équation du risque, la Discipline, le Mode Trading, la feuille d'une position et la synchro Tradovate, un compte démo est
+un compte comme un autre — on le vise et il reçoit le report, on coche ses règles, on le suit en séance (les règles de la firme
+qu'il suit, flat et news, valent pour lui), on y pose une position, on le relie à Tradovate —, mais il se reconnaît partout (la
+pastille grise « Démo », `jdDemoPil`, à la place de sa phase) et **ne se mêle jamais à un groupe réel** : dans chaque liste rangée
+par phase, ses comptes forment la section « Démo », après les comptes réels, avec leurs groupes linkés. Les aides (préfixe `dmop`,
+appelées derrière un `typeof`, le chemin d'avant gardé) : `dmopPil(a)` / `dmopPilK(k)`, `dmopReelsDabord(L)` (les réels d'abord),
+`dmopLiens(dans, d)` (les groupes linkés, chacun dans son monde : un groupe d'autrefois qui mêlerait les deux se scinde, sa part
+démo prend l'identifiant `<id>-demo`), `dmopMonde(clés, d)` (`demo` si ce ne sont que des comptes démo, sinon le réel ; sans
+compte, `jdMondeDefaut`). **Un membre sans compte démo garde exactement les mêmes listes** (le test compare le HTML avec et sans
+les aides).
+- **L'équation** : `eqSect(a)` (la section qu'on affiche ; `eqPhase` reste le calcul — un compte démo se calcule comme un
+  challenge), `EQ_PH.demo` « Démo » ; « Reporter sur » (`eqReportHTML` : la section « Démo », ses groupes linkés `eqLkGroupes`,
+  `eqPhaseTout('demo')`), les lignes par compte et tes comptes aujourd'hui (`eqUnites` : les réels, puis la rangée `eqSepDemoHTML`
+  « Démo · N comptes démo · ton entraînement », puis les comptes démo), les groupes de l'avis (`eqGroupesAvis` : la section entre
+  dans le conseil, « N comptes démo »), le chemin. **L'historique lu** (`eqMonde`) : le réel ; la démo quand l'équation ne vise que
+  des comptes démo (le Jour « Tes séances démo », l'Heure « Tes carnets démo ») et pour qui n'a que des comptes démo
+  (`eqJournees(clés, monde)`, `eqTradesTous(monde)` : les décisions `T` du monde, les copies `Tc` de tous les comptes — chaque
+  compte lit ses propres trades —, par `st2Trades(data, 'tout')`) ; l'historique des équations (`eqHisto`) ne compte que
+  le réel d'une fiche qui visait les deux, jamais les deux additionnés.
+- **La Discipline** : `dscSectDe(a)` (`dscPhaseDe` reste la phase, que lisent les Statistiques), `DSC_RANG`, `dscPhHTML(a)` ; une
+  carte par compte démo actif, après les réels (`.dsc-carte.demo`, la pastille à la place de la phase) ; « Configurer » par compte
+  les range sous « Démo » (`.dsc-cph.demo`, ses groupes linkés `dscCfgGroupes`), « Pour » et l'aperçu avec la pastille ; à la
+  semaine (`swd2Cartes`, `swd2CarteHTML`) de même. Le score du jour compte les règles des comptes démo.
+- **Le Mode Trading** : `mtSect`, `mtInfo` (`gk` = le groupe, `demo` pour un compte démo ; `fk` reste la firme, ses logos et ses
+  règles ; un compte démo sans prop firm : « Compte libre ») ; `mtGroupes` : les groupes linkés scindés par monde, les comptes démo
+  hors d'un groupe linké dans « Comptes démo » (toujours un groupe, même d'un compte : jamais « à part » avec les réels), les
+  groupes démo en dernier ; « Tes comptes en séance » : les groupes réels, « À part », puis le sous-titre « Démo » (`.mt-st-dm`) et
+  ses groupes (`.mt-grs-dm`) ; un groupe démo ouvre sa petite ligne par la pastille (« Démo · 2 comptes », `mtGrSous`,
+  `small.mt-gr-dm`) ; « Ta discipline » de même (une règle « ×N » ne réunit jamais un compte réel et un compte démo). En Swing
+  (`sw-trading.js`), la position et le compte démo portent la pastille.
+- **La feuille d'une position** (`swfPosHTML`) : les comptes démo derrière « Tes comptes démo » (`data-swf="voirdm"`,
+  `o.voirDm`), avec leurs groupes linkés ; jamais cochés d'office, sauf ouverte depuis un compte démo (`swcPosition(k)` : coché, la
+  section ouverte).
+- **La synchro Tradovate** (`sync.js`) : la liste des comptes à relier a son groupe « Comptes démo », en dernier (un nom qui ne dit
+  pas « démo » prend « · démo », `nomOption`) ; un compte relié démo porte la pastille ; l'environnement « demo » de Tradovate ne
+  relie jamais rien tout seul et se dit « Tradovate démo » (`envHTML`, sa bulle : ce n'est pas un compte démo de Minotor) pour qui
+  a des comptes démo (les autres gardent « Démo » / « Live »). Au téléphone (760 px et moins, `sync.css`), un compte vu passe sur
+  deux lignes : la liste de choix et « Ignorer » sortaient du panneau.
+- Test : `demoops.mjs` (1440 900, 390 844).
+
+### L'onboarding et la visite guidée (`outils/onboarding/`, `outils/swing/sw-ob.*`, `outils/tutoriel/`, `outils/swing/sw-tour.js`)
+
+- **« Je débute »** propose « Commencer par un compte démo » (`obDmoPropHTML`, action `dmo-on` ; décochée par défaut :
+  l'onboarding d'avant). Cochée, deux étapes facultatives (« Plus tard ») :
+  - **« Ton entraînement »** (`obE_entrainement`, `OB_DMO` : aux règles d'une prop firm, ou libre sur ton simulateur ; action
+    `dmo-type`) ;
+  - **« Ton compte démo »** (`obE_demo` : la firme, la formule et la taille du comparateur — `wcfReglages` remplit objectif,
+    drawdown et son type, perte max, sans prix —, ou un solde de départ sans objectif ni drawdown, réglables dans « Ajuster » ; nom
+    facultatif, « Firme 50K · démo » par défaut, `obDmoNomAuto`).
+- Le brouillon `OB.s.demo = {on, type ('firme' | 'libre'), c}` (`obDmo`, `obDmoOn`, `obDmoCarte`, `obDmoPret`, `obCartesFaites`).
+- **« Tes comptes »** : chaque carte a la phase **Démo** (`OB_PH.demo` ; `.ob-phases` en quatre colonnes de 40 px au téléphone) :
+  ni prix ni achat (`obAchete`, `obReglPanneauHTML`, `obOptionsHTML`), « Autre » facultatif (un compte libre, `obLogoCarte`,
+  `obObjTxt`), ×N liés entre démos seulement.
+- **`obEcrire`** : `acc.demo = true` (un challenge), nom « … · démo », règles « Aucun » / « Aucune » pour un compte libre, rien en
+  comptabilité, jamais dans un groupe avec un compte réel, `hasChallenge` sans les démos, Mes comptes ouvert sur « Démo » pour qui
+  n'a que des démos ; rien d'écrit si l'étape est passée. À chaque connexion ensuite (`enterApp`), un membre qui n'a que des
+  comptes démo actifs arrive sur « Démo » (les comptes réels d'abord : un challenge réel actif → Challenges, sinon un financé réel
+  → Financés).
+- L'aperçu, le récapitulatif (ligne « Ton compte démo », « dont N démo ») et l'arrivée le disent (« 1 compte démo créé », la tuile
+  « Ton compte démo est prêt » → `openPhase('demo')`, action `dmo-voir`). En Swing, le même chemin et le mode du compte démo
+  (`swbDmoModeHTML`, `swbCartes`, `swbFaites`).
+- **La visite guidée** : l'étape « Mes comptes » cite « Démo » (Scalping : une ligne de la liste ; Swing : une phrase), la carte est
+  montrée dans « Démo » pour qui n'a que des démos (`tuPhaseComptes`, `swuPhase`), et `TU.dep.demo` y ramène
+  (`applyPhase(D.demo?'demo':D.live?'live':D.phase)`). **`tuReveler`** (défaut d'avant corrigé le 18 octobre 2026) : la visite
+  révèle sa cible encore cachée par l'apparition au défilement (`.jd-rv` sans `.in`) avant de la mesurer — sinon, quand
+  l'observateur tardait (machine chargée, téléphone lent), la carte était mesurée décalée de 22 px et finissait sous la bande
+  défilante. Au téléphone, la colonne de texte des cartes de « Où en es-tu » ne s'écrase plus à 0 px.
+- Test : `demoob.mjs` (1440 900, 390 844, 360 740 ; un observateur retardé de 700 ms pour `tuReveler`).
+
+### À valider avec l'utilisateur (valeurs de départ des comptes démo)
+
+- L'argent : les alertes des positions démo gardées ; le partage de l'admin (l'usage compte la démo, les comptes de prop firm le
+  réel) ; « Sans compte » = ni réel ni démo ; la fonction, la page et la colonne « Démo » de l'admin même quand aucun membre n'a de
+  compte démo ; un membre qui n'a le swing que sur ses comptes démo n'a pas le filtre de mode de la comptabilité.
+- Les Objectifs et l'accueil : la mesure « P&L de tes séances » en vue Démo, et sa bibliothèque sans argent ni financés ; les
+  mesures qui ne dépendent d'aucun compte identiques dans les deux vues ; le plan de la semaine unique (le feu de la vue affichée) ;
+  une position copiée sur un compte réel et un compte démo dans les deux vues (chacune sa part), une position hors compte en Réel
+  seulement ; le compte libre sans objectif au départ de la course ; l'emplacement des trois sélecteurs.
+- Les Statistiques et le Calendrier : le sélecteur dans la barre collée sur ordinateur, dans l'en-tête (qui ne reste pas collé) au
+  téléphone ; la rubrique Comptes en démo (un anneau « Validés en démo », les prop firms sans argent, ni « Partager » ni
+  « Comptabilité ») ; le panneau du jour en démo sans « Ajouter à ce jour » ; un jour démo ouvert depuis l'accueil ou les
+  Statistiques passe aussi le Calendrier en Démo ; « Argent réel » choisi en réel revient au retour en réel.
+- L'équation, la Discipline et le Mode Trading : un compte démo se calcule comme un challenge (type 1, arbre T1) ; l'historique lu
+  est le réel, la démo seulement quand l'équation ne vise que des comptes démo (ou pour qui n'a que des comptes démo) ; le score de
+  la Discipline (le jour, la série, la pastille du menu) compte les règles des comptes démo ; les règles de la firme suivie (flat,
+  news, bulles de l'assistant) valent pour un compte démo ; le groupe « Comptes démo » du Mode Trading reste un groupe même d'un
+  seul compte ; un groupe linké d'autrefois qui mêlerait réel et démo n'est scindé qu'à l'affichage.
+- L'onboarding : le texte de « Commencer par un compte démo » et son état décoché par défaut ; les noms « Ton entraînement » et
+  « Ton compte démo » ; le compte libre sans objectif ni drawdown par défaut ; toutes les firmes du comparateur, sans prix ; à
+  l'arrivée, la tuile Démo secondaire (« Lancer la visite guidée » garde l'or) ; les cartes démo ×N liables entre elles ; « Autre »
+  facultatif pour un démo ; au téléphone, la phase en quatre colonnes sans pastilles.
+- La Communauté et le monde : le profil publié (« Trade depuis », prop firms, « Trader vérifié »), le niveau, les personnages, les
+  montures et les succès ne comptent que le réel (un membre tout en démo reste « Citoyen ») ; le rapport de la semaine refusé en
+  vue Démo par une fenêtre ; les Travaux bâtis sur la Discipline la lisent entière (règles des comptes démo comprises) ; le texte
+  des états vides.
+
+### Les tests des comptes démo
+
+`demo.mjs` (le socle : la section, les cartes à 320 × 599, la fiche, la validation, « Passer en réel », l'assistant, les groupes
+linkés, la palette — « Démo · actif », ouvert dans sa section) ; `demoargent.mjs`, `demosocial.mjs`, `demostats.mjs`, `demokal.mjs`,
+`demoobj.mjs`, `demoaccueil.mjs`, `demoops.mjs`, `demoob.mjs` (1440 900 et 390 844, `demoob` aussi 360 740) ; les données :
+`demodemo.mjs` (`DM_PLUS` après `SW_DONNEES` et `SW_PLUS`, `DM_SEUL`) ; le style : `apple.mjs` / `vert.mjs` avec `seul=demo`.
 
 ## Before 30, le site à part (`before30/`, projet Vercel « before30 »)
 
@@ -1381,22 +1696,37 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   `responsive.css`, JS après l'Équation). Il **redéfinit** `socComparerHTML`, `socClassementHTML`, `rpBarre`,
   `rpMaj`, `wowCineOuvrir` / `wowCineFermer`, `scMonter`, `scMaj`, `scMonterTout`, `socMemeBougieHTML` et
   `socConsensusHTML` (une déclaration plus tardive remplace celle d'`index.html` : modifier le module, pas ces
-  fonctions-là dans `index.html`). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : plus de violet d'identité (ni bordure, ni liseré, ni anneau, ni lueur), sélecteurs segmentés au pouce gris, pastilles grises, vert / rouge pleins pour les seuls résultats. En tête, **une plaque de verre** (`.cc-tete` : le jour, ses chiffres — traders, trades, comptes, de … à … — ; plus de numéro géant, de sol, de halo ni de point « en direct » ; « Jour commun » en pastille grise) et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une case grise par jour (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à deux traders un peu plus clairs, le jour choisi au pouce gris, aujourd'hui marqué d'un petit point gris, interrupteur d'iOS « Seulement les jours communs » (`CC.communs`), flèches ‹ › et défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **un menu déroulant par trader** du jour (`.cc-tr`, carte de verre sans liseré, toi d'abord puis par pseudo) : avatar (`sfAvatar`, sans anneau), **sa couleur** en pastille de légende (`.cc-pt`) devant le pseudo, comptes, trades, **net du jour publié** (la vraie somme des comptes, vert / rouge plein), **frise** de ses trades en barres pleines sur l'axe commun du jour (heure de Paris, `ccBornes`, `ccAxeHTML` éclairci par requête de conteneur), chevron ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule **Regroupé / Par compte** en sélecteur segmenté (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, pastille grise, bulle : les comptes) dans la **liste des trades** sous le graphique (heure de Paris ; Long / Short en pastilles grises ; survoler une ligne allume le trade, `ccSurligne`) — **jamais d'étiquette « ×N » sur les graphiques** (retirée, choix de l'utilisateur) ; un seul graphique (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme). Le graphique (`.sg.sg-com`) : sans liseré, réticule gris, son état (« tracé simplifié », « affiché en 5m ») en gris. Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est habillé (`rpBarre` : la barre de lecture d'Apple — bouton de verre, piste opaque #3A3A3C, part lue #AEAEB2, pouce blanc —, heure de Paris `E.dec`, net à l'instant, **vitesse** ×1 ×2 ×5 en sélecteur segmenté `ccVitesse`, Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` sur fond noir (avatar, net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ; ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par jour, stable d'un jour à l'autre — **seulement en pastille de légende et sur le graphique**. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et le consensus (verdict, barre longs / shorts en gris, 8 niveaux puis la suite) partent des trades regroupés. Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive` ; la légende Achat / Vente garde le bleu et le rouge de ses marques) ; le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`, en traits pleins).
+  fonctions-là dans `index.html`). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : plus de violet d'identité (ni bordure, ni liseré, ni anneau, ni lueur), sélecteurs segmentés au pouce gris, pastilles grises, vert / rouge pleins pour les seuls résultats. **Refait le 19 octobre 2026** (« quelque chose d'exceptionnel », sans rien ajouter). En tête, **une plaque éditoriale** (`.cc-tete` : « Aujourd'hui · Comparer les séances », le jour en titre et l'année en gris, « Jour commun », la pile d'avatars, quatre chiffres à filets — traders, trades, comptes, de … à … ; plus de numéro géant, de sol, de halo ni de point « en direct ») et le **rail de dates maison** (`.cc-j`, plus de `<select>`) : une case par jour, sans boîte (jour, date, pastilles des couleurs de ses traders, bulle `data-tip` des noms), les **jours communs** à deux traders sur une case grise, le jour choisi au pouce gris, aujourd'hui marqué d'un petit point gris, les bords en fondu, interrupteur d'iOS « Seulement les jours communs » (`CC.communs`), flèches ‹ › et défilement horizontal (au doigt sur mobile), flèches du clavier. Puis **une liste groupée d'Apple** (`.cc-liste-g`, conteneur `ccl`) : l'axe commun du jour en tête (`.cc-axe` : « Heure de Paris », les heures, « Net du jour ») et **un menu déroulant par trader** du jour (`.cc-tr`, toi d'abord puis par pseudo) : avatar (`sfAvatar`, sans anneau), **sa couleur** en pastille de légende (`.cc-pt`) devant le pseudo, le contrat en pastille grise (`.cc-ct`, part sous 430 px), dessous « N comptes · N trades · 09:32 → 11:49 » (`.cc-qui-m` ; les heures partent sous 720 px de liste, elles restent dans la bulle de la frise), **frise** de ses trades en barres pleines sur l'axe commun du jour (`.cc-fr`, heure de Paris, `ccBornes`, `ccAxeHTML`), **net du jour publié** (la vraie somme des comptes, vert / rouge plein), chevron (plus de bloc de chiffres `.cc-chif`) ; **replié par défaut**, `aria-expanded`, Entrée / Espace, « Tout déplier ». Déplié (`ccPanneauHTML`, dessiné seulement à l'ouverture) : bascule **Regroupé / Par compte** en sélecteur segmenté (`role=radiogroup`, flèches), **Regroupé par défaut** — `ccRegrouper` réunit les trades copiés d'un compte à l'autre (même entrée, sortie, heures, sens, quantité et contrat ; la k-ième copie d'un compte avec la k-ième des autres), net = somme des copies, marqués « ×N comptes » (`.cc-x`, pastille grise, bulle : les comptes) dans la **liste des trades** sous le graphique (heure de Paris ; Long / Short en pastilles grises ; survoler une ligne allume le trade, `ccSurligne`) — **jamais d'étiquette « ×N » sur les graphiques** (retirée, choix de l'utilisateur) ; un seul graphique (un par contrat si MNQ et MES le même jour). Par compte : un graphique par compte (logo de la firme). Le graphique (`.sg.sg-com`) : sans liseré, réticule gris, son état (« tracé simplifié », « affiché en 5m ») en gris. Le panneau ouvert est aéré, sans boîte dans la boîte : le graphique en écran sombre (`#0E0E10`), le rejeu à plat, les trades en lignes à filets. Les choix (déplié, mode) se gardent par trader pendant la visite (`CC.ouv`, `CC.mode`). Le rejeu est habillé (`rpBarre` : la barre de lecture d'Apple — bouton de verre, piste opaque #3A3A3C, part lue #AEAEB2, pouce blanc —, heure de Paris `E.dec`, net à l'instant, **vitesse** ×1 ×2 ×5 en sélecteur segmenté `ccVitesse` (40 px au doigt : la barre tient sur une ligne à 360 px), Voir tout, Plein écran) ; plein écran `#wow-cine.cc-cine` sur fond noir (avatar, net à l'instant, Fermer, Échap). **Couleurs des traders** `CC_COULEURS` (bleu → magenta et argent ; ni vert, ni rouge, ni or, ni turquoise ; `SOC_COULEURS` reprend la même liste), une par trader et par jour, stable d'un jour à l'autre — **seulement en pastille de légende et sur le graphique**. La même bougie (cartes à deux lignes, 6 puis « Voir les autres ») et le consensus (verdict, barre longs / shorts en gris, 8 niveaux puis la suite), sans plaque autour, partent des trades regroupés. Chargement : un squelette immobile (`ccChargeHTML(txt, 'cmp' | 'cl')`) ; un état vide a son action (`ccVideHTML(ic, titre, texte, action)`, « Régler ma présence » → `ccPresOuvrir`). Mouvement : une arrivée se joue une fois (`ccArrivee(clé, sig)` → `.cc-arrive`), un autre rendu sur place se fond (`.cc-maj`), le même ne bouge pas ; rien en mouvement réduit. Les **vraies bougies** (`sc*` : `scBlocHTML`, `scMonter`, `scMaj`) utilisent les mêmes fonctions que le graphique de la fiche (`sgCharger`, `sgCreer`, `sgTradesPrimitive` ; la légende Achat / Vente garde le bleu et le rouge de ses marques) ; le rejeu (`rpEtat`) n'affiche que les bougies et les trades déjà entrés à l'instant choisi (un trade ouvert n'a que son entrée ; cadrage figé). Ancien partage sans contrat : contrat deviné au niveau des prix (`scRacine` : Nasdaq → MNQ, S&P → MES) ; sinon, ou sans bougies, l'ancien tracé entrées/sorties revient (`.sc-repli`, en traits pleins).
   **Comparer tient toujours dans la page** (bug signalé le 14 octobre 2026 : chaque trader coupé avant son net, la vitesse du rejeu coupée) : les grilles du module ont une colonne `minmax(0,1fr)` et le rail des jours ne compte pas dans la largeur (`contain:inline-size`) — sans cela, un rail d'une vingtaine de jours partagés ou plus élargissait toute la page, que le `body` (`overflow-x:clip`) coupait à droite sans barre de défilement. Garde-fou : `.cc` et `#cm>#soc-host` en `min-width:0;max-width:100%`. Signe d'une page d'avant le correctif (onglet resté ouvert) : le rail commence au premier jour, flèche ‹ éteinte, le jour choisi pas centré.
   Test : `sccmp.mjs` (1440 900, 1280 800, 390 844, 360 740 ; 45 jours partagés : la colonne fait la largeur de la page, chaque trader montre son net et son chevron, la barre du rejeu et le graphique tiennent, aussi après un jour commun et « Seulement les jours communs »).
 - **Le Classement des payouts** (même module, `socClassementHTML` ; au style d'Apple, plus de lavande d'identité ; choix de
   l'utilisateur, 18 octobre 2026 : « pour les classements laisser seulement les payouts », « seuls les payouts avec un certificat
-  sont comptabilisés dans la Communauté ») : une plaque de verre (« Qui encaisse le plus de payouts », **« Ta place »**
-  `ccClMoiHTML` en tuile grise — rang, « sur N », « 27 payouts certifiés · dernier le … », un clic amène à ta ligne qui s'allume
-  en gris `ccClVoirMoi` ; sinon la raison : profil privé, pas de pseudo, case décochée), la période (Aujourd'hui · Cette semaine ·
-  Ce mois · Depuis le début, `soc.periode`) en sélecteur segmenté, **plus de critère « Jours verts »** (`CC.critere` retiré), et
-  « N payouts sans certificat ne comptent pas · Certifier » (`.cc-cert` → `cmCertFeuille`). Le rang : **le nombre de payouts
-  certifiés** (`ccClListe` : `stats.jours[…].pn`, un ancien profil sans `pn` compte un payout par jour ; à égalité, le montant —
-  jamais affiché). **Podium** 2-1-3 (médailles d'or, d'argent, de bronze `.cc-med` — l'un des rares ors permis —, sans lueur ;
-  avatars sans anneau ; marches de verre unies `.cc-pod-m`, 96 / 72 / 54 px, 78 / 58 / 44 au téléphone), puis la suite
-  (`.cc-cl-l`, bandes de verre : rang en gris, avatar, le nombre, « certifiés · dernier … », **la bande des jours** : une barre
-  verte les jours de payout certifié, un petit trait gris les autres) et les sans-payout de la période. **Aucun montant** :
-  couleurs et nombres seulement ; profils privés et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil.
+  sont comptabilisés dans la Communauté » ; refait le 19 octobre 2026). Le rang : **le nombre de payouts certifiés** (`ccClListe` :
+  `stats.jours[…].pn`, un ancien profil sans `pn` compte un payout par jour ; à égalité, le montant — jamais affiché, la note du bas
+  le dit) ; **plus de critère « Jours verts »** (`CC.critere` retiré). **Aucun montant** : couleurs et nombres seulement ; profils
+  privés et membres qui ne veulent pas apparaître exclus. Un clic ouvre la page profil.
+  - **La tête, sans plaque** (`ccClTeteHTML`) : « Classement des payouts », « Qui encaisse le plus de payouts », « N traders classés
+    au nombre de payouts certifiés · période » (les seuls classés, d'accord avec « sur N »).
+  - **« Ta place »** (`ccClMoiHTML`) : une carte de verre — ton avatar (sa mini-médaille sur le podium), ton rang en grand (« 1er »,
+    « sur N »), « payouts certifiés · dernier … », un chevron ; un clic amène à ta ligne ou à ta marche, qui s'allume
+    (`ccClVoirMoi`) ; sinon la raison (profil privé, pas de pseudo, case décochée) ou « Pas encore classé ». En tablette (conteneur
+    `cccl` sous 900 px), sous le titre, pleine largeur.
+  - **La période** (Aujourd'hui · Cette semaine · Ce mois · Depuis le début, `soc.periode` ; au téléphone Jour · Semaine · Mois ·
+    Tout) en sélecteur segmenté ; « N payouts sans certificat ne comptent pas · Certifier › » en ligne discrète (`.cc-cert` →
+    `cmCertFeuille`).
+  - **Le podium** 2-1-3 (`ccPodiumHTML`) : trois marches de verre uni (`.cc-pod-m`, 150 / 112 / 86 px ; 112 / 84 / 64 sous 640 px de
+    conteneur ; 78 / 58 / 44 sous 520) qui portent **leur rang en grand en SF Pro Display blanc** (`b.cc-pod-rg` : un `<b>`, car
+    `apple.css` met un `span` de `.cc-pod-m` en filigrane), les avatars posés dessus avec la médaille d'or, d'argent ou de bronze
+    (`.cc-med` — l'un des rares ors permis —, sans lueur), la ligne du sol (`.cc-pod-sol`) ; dessous, alignés sur les trois colonnes
+    (`subgrid`, chaque place par `nth-child`), le pseudo, le nombre de payouts certifiés en grand, « certifiés · dernier … » et la
+    bande des jours (cachée sous 640 px).
+  - **La suite** (`.cc-cl-ol`, conteneur `cclb`) : une liste groupée d'Apple — rang, avatar, pseudo et « certifiés · dernier … »,
+    **la bande des jours** (`.cc-bd` : une barre verte les jours de payout certifié, un petit trait gris les autres ; cachée sous
+    760 px), le nombre, le chevron ; ta ligne surlignée en gris. **Les sans-payout de la période** à part, en pastilles (avatar et
+    pseudo), leur nombre au titre. La légende des jours seulement s'il y a des bandes.
+  - **États vides** : une tuile et une action (« Régler ma présence », « Voir depuis le début », « Certifier mes payouts ») ; **le
+    chargement** : un squelette immobile. **Arrivée, une fois** : les marches montent du sol (3e, 2e puis 1re, 40 ms d'écart,
+    360 ms), les avatars s'y posent (180 ms après), les lignes arrivent en cascade ; rien en mouvement réduit.
   Test : `sccl.mjs`.
 - **Les payouts certifiés** (`cmCertifies` de `publier.js`) : un payout de la comptabilité dont **le certificat de la prop firm**
   (sa preuve, PDF ou capture) est dans le coffre-fort — relié au payout (`d.payout`), sinon un justificatif de la même firme au même
@@ -1414,26 +1744,52 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   après l'équation : fil, comparer, publier, explorer, direct — `direct.*`, voir « En direct dans la Communauté »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
-  `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie.
-- **Le pupitre** (`#cm-seuil`, un seul par page — Classement et Comparer n'en ajoutent pas) : une plaque de verre (plus de liseré, de sol, de halo ni de rayon) — « En direct » (point gris fixe), date et heure de lecture, la phrase du jour (`cmSeuilPhrase`), le jour de la semaine en grand (`#cm-s-mot`, le seul mot géant de la page, immobile), la recherche de traders en capsule grise (`#sf-q`, `sfChercher`, liste `.cm-res` : flèches, Entrée, Échap), **quatre instruments sans aucun montant** (`cmPouls` → `cmSeuilInstrHTML` : ont tradé aujourd'hui, pile d'avatars sans anneau ; le moral du jour, barre pleine vert / rouge ; posts du jour dont séances ; payouts de la semaine, en nombre — un profil privé n'y est jamais compté ni montré), puis **les cinq rubriques** en sélecteur segmenté d'Apple — **Le Fil · Explorer · Classement · Comparer · Mon profil**
-(`#cm-tabs`, posées par `cmTabsBoutons` : `index.html` ne pose que la piste ; `cmTabsMaj`, `cmPil` : piste grise, pouce #5C5C61 ;
-flèches, Début, Fin ; pastille des demandes d'abonnement sur Mon profil ; au téléphone, cinq colonnes au symbole au-dessus d'un
-nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par un lecteur d'écran), et **le pouls** (`#cm-pouls` : un événement des 7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post —, pause au survol, clic = le profil, la story ou le post ; points de page gris #48484A, celui du moment #AEAEB2). Au téléphone : rubriques sous le titre, instruments et pouls sur le Fil seulement, heure de l'événement sous sa phrase.
-- **Ta présence** (`#soc-profil`, `socProfilHTML`, sur Classement et Comparer, en verre neutre (tuile grise, sans liseré)) : **repliée en une
-  ligne de résumé** dès que le pseudo est choisi (pseudo, Classement, Comparer, story en pastilles grises — une coche ou une croix, plus de point de couleur ; « Régler » la déplie, «
-  Replier » / « Enregistrer » la replie, `cmPresBascule`, `CM.presOuv`) ; dépliée : pseudo,
-  interrupteurs maison `#soc-visible` / `#soc-cmp`, « Ma story » en sélecteur segmenté de trois choix (`#soc-story`, champ caché), Enregistrer ;
+  `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie. **Refaite une troisième fois le 19 octobre 2026** (demande de l'utilisateur : « améliore globalement l'espace communauté pour faire quelque chose d'exceptionnel, que ce soit la partie mur… ou encore l'explorer, le fil… ; ne rajoute pas de fonctionnalité » ; montrée sur l'aperçu de la branche) : la présentation seule — le contenu d'abord (le média en héros), moins de boîtes dans les boîtes, une typographie d'éditeur (SF Pro Display serrée ; 34 / 28 / 22 / 17 / 15 / 13 / 11 px), **toutes les rubriques à la largeur du pupitre** (le même jour : « que ça prenne la même taille que le haut, pas réduit, et ça pour toutes les sections de communauté » ; le Fil, Explorer et les profils ne sont plus des colonnes centrées de 640 ou 960 px), le mouvement d'Apple (opacité et déplacement, 200 à 360 ms, chaque arrivée une seule fois) ; voir les puces ci-dessous.
+- **Le pupitre** (`#cm-seuil`, un seul par page — Classement et Comparer n'en ajoutent pas ; `cmSeuilMaj`, section « LE PUPITRE » de
+  `socle.css` ; refait le 19 octobre 2026) : une plaque de verre (plus de liseré, de sol, de halo ni de rayon) **à la manière d'un
+  grand titre d'iOS** — la ligne du jour en petites capitales (« En direct · lundi 19 octobre · lu à 14:32 », point gris fixe),
+  « Communauté » (SF Pro Display, 34 px), la phrase du jour (`cmSeuilPhrase`), puis **la recherche de traders dessous** (`#sf-q`,
+  380 px, `sfChercher`, liste `.cm-res` sous elle : flèches, Entrée, Échap) ; **le jour de la semaine en grand en haut à droite**
+  (`#cm-s-mot`, le seul mot géant de la page, immobile, jamais sous la recherche) ; **quatre grands chiffres sur une ligne, sans
+  aucun montant** (`cmPouls` → `cmSeuilInstrHTML`, `.cm-s-instr>.cm-in` : le nombre, ce qu'il compte, sa précision — ont tradé
+  aujourd'hui et la pile d'avatars sans anneau ; le moral du jour, barre pleine vert / rouge ; posts du jour dont séances ; payouts
+  certifiés de la semaine, en nombre ; un profil privé n'y est jamais compté ni montré ; quatre colonnes jusqu'à 820 px de pupitre,
+  les libellés passent à la ligne) ; puis **le pouls sur sa propre ligne** (`#cm-pouls`, `cmPoulsMontrer` : un événement des
+  7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post — la photo, la phrase, l'heure, qui change en fondu ;
+  pause au survol, clic = le profil, la story ou le post ; les points de page au bout, gris #48484A, celui du moment #AEAEB2) ;
+  enfin **les cinq rubriques** en sélecteur segmenté d'Apple — **Le Fil · Explorer · Classement · Comparer · Mon profil**
+  (`#cm-tabs`, posées par `cmTabsBoutons` : `index.html` ne pose que la piste ; `cmTabsMaj`, `cmPil` : piste grise, pouce #5C5C61 ;
+  flèches, Début, Fin ; pastille des demandes d'abonnement sur Mon profil ; au téléphone, cinq colonnes au symbole au-dessus d'un
+  nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par un lecteur d'écran). Au téléphone : les rubriques
+  sous le titre, puis (sur le Fil seulement) le pouls sur deux lignes, trois chiffres et le moral. Piège : la classe `.cm-in` sert
+  aussi à l'apparition d'une publication — une règle des instruments se pose sur `.cm-s-instr>.cm-in`, jamais sur `.cm-in` seul.
+- **Ta présence** (`#soc-profil`, `socProfilHTML` de `fil.js`, sur Classement et Comparer ; refaite le 19 octobre 2026 — ses styles
+  sont dans `comparer.css` sous `#soc-profil`, ceux de `socle.css` restant dessous) : **repliée en une ligne** dès que le pseudo est
+  choisi — ton avatar (`sfAvatar` dans `.cm-pres-i`), « Ta présence », les pastilles grises (le pseudo `.nom`, ✓ / × Classement,
+  ✓ / × Comparer, Story ; plus de point de couleur) et « Régler » (`cmPresBascule`, `CM.presOuv`) ; **dépliée** : une liste des
+  Réglages d'iOS (`.cm-pres-li` : tuile grise `.cm-pres-tu`, libellé `.cm-pres-lb`, contrôle à droite) — Ton pseudo (`#soc-pseudo`),
+  Dans le classement (`#soc-visible`), Dans « Comparer les séances » (`#soc-cmp`), Ma story (`#soc-story`, sélecteur segmenté de
+  trois choix, champ caché) —, « Replier » et **« Enregistrer » en capsule teintée d'or** (`cm-dore`) en tête, la note dessous ;
   redessinée seulement si ses réglages changent (`dataset.sig`). Profil privé : bandeau `.soc-prive-b` et « Passer en
   public » (`socPasserPublic`, `jdConfirmer`) ; il sort du classement et de « Comparer ». Les séances partagées
   (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus anciens partent (Firestore refuse un document
   de plus de 1 Mo). Signalements des admins : `#soc-signal` (`socSignauxHTML`). Test : `socprive.mjs` (et 390 844).
-- **Le Fil** (`sf*`, `sfRendre` → `.cm-fil` ; rail à droite dès 870 px de conteneur) : stories (anneau gris plein tant qu'elle
-  n'est pas vue — #8E8E93, puis #3A3A3C —, immobile ; visionneuse `#sf-story.cm-sv` sur #1C1C1E : barres grises, clavier, net
-  seulement si le trader l'a choisi ; un trader en direct passe en tête, l'anneau rouge « En direct » à la place de sa story :
-  voir « En direct dans la Communauté »), le compositeur, **les sections** puis les publications. Apparition au défilement (`sfAnimer` : le
-  post dès que son haut entre, la courbe quand on la voit ; une fois par post, `CM.vus`). Rail : demandes d'abonnement
-  (`sfDemandesHTML`, `sfRepondre`), Ta semaine (barres pleines, sans montant), **Payouts certifiés du mois** (rangs en pastilles
-  grises : le nombre, jamais le montant), Traders à suivre (« Explorer »). Le repli de `sfPublier` (republier sans le champ refusé)
+- **Le Fil** (`sf*`, `sfRendre` → `.cm-fil` ; refait le 19 octobre 2026 : Instagram et Threads pour le geste, Apple pour la matière ;
+  section « LE FIL, REFAIT » de `fil.css`, `publier.css`, `sw-commu.css`) : **la largeur du pupitre** (ses bords tombent sur ceux
+  de `#cm-seuil`, plus de marge de chaque côté) — **la colonne du fil** s'étire (`minmax(0,1fr)`) et **le rail** est collé à sa droite
+  dès 870 px de conteneur (300 px ; 330 dès 1 040 ; 360 dès 1 240 ; `cmRailCaler` : plus haut que l'écran, il se colle par le
+  bas) ; au téléphone (640 px et moins), les stories et la liste prennent toute la largeur, une publication n'a plus de plaque, un
+  filet la sépare de la suivante, son média touche les bords. **Les stories** (`.cm-st` > `.cm-stories`) : la photo de 64 px (58 au
+  téléphone) dans un anneau gris de 2 px à 3 px d'elle (#8E8E93 pas vue, #3A3A3C vue), immobile, le nom en 12 px, le net seulement
+  si le trader l'a choisi ; le rail s'efface aux bords (`cmStBords` : `a-g` / `a-d`) et a ses flèches de verre à la souris
+  (`cmStDefiler`, cachées à 760 px et moins et au doigt) ; visionneuse `#sf-story.cm-sv` sur #1C1C1E : barres grises, clavier ;
+  un trader en direct passe en tête, l'anneau rouge « En direct » à la place de sa story (voir « En direct dans la Communauté »).
+  Puis le compositeur, **les sections**, les publications. **Le mouvement** : une publication paraît une fois (fondu et léger
+  glissé, `sfAnimer`, `CM.vus`), la liste change de section en fondu (`.cm-change`), une image paraît une fois chargée
+  (`img.cm-ok`), le double-tap fait son cœur ; rien en mouvement réduit. **Le rail** : des listes groupées d'Apple (`cmRsHTML` : le
+  titre au-dessus et son lien, un seul bloc de verre `.cm-rs-b`) — demandes d'abonnement (`sfDemandesHTML`, `sfRepondre`), Ta
+  semaine (barres pleines, sans montant), **Payouts certifiés du mois** (rangs en pastilles grises : le nombre, jamais le montant),
+  Traders à suivre (« Explorer »). Le repli de `sfPublier` (republier sans le champ refusé)
   reste. **Firestore refuse un tableau dans un tableau** (« Nested arrays are not supported », bug du 14 octobre 2026) : les derniers
   trades d'une séance (`tr`) partent en objets `{h, s, n}` (`sfPourFirestore`, lus par `sfTrL` sous les deux formes), les trades d'un
   graphique en chaînes ; un refus `invalid-argument` fait partir le tout dans l'enveloppe du texte. Le simulateur des tests
@@ -1443,14 +1799,17 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
     `sf.ana`) ; à droite, à qui l'on s'intéresse — **Pour toi · Abonnements · Enregistrés · Mes posts** — dans un menu maison
     (`.cm-aud`, `sf.filtre`) ; `#tag` (blanc, gras). Une publication va dans sa section par sa catégorie (`cmCat` : `cat`, sinon
     ce qu'elle porte — payout, challenge, séance ou graphique, annonce —, sinon ses mots, sinon « Analyse » ; `CM_CATS` : Séance,
-    Payout, Challenge validé → Payouts ; Analyse macro, Analyse micro, Analyse → Analyses), dite **en pastille à côté de son
-    heure** (`.cm-cat`, le symbole gris). **Le raccourci de la section** (`cmRacHTML`, `.cm-rac`, choix de l'utilisateur :
+    Payout, Challenge validé → Payouts ; Analyse macro, Analyse micro, Analyse → Analyses), dite **sous le pseudo, en texte gris**
+    (`.cm-cat` dans `.cm-qui-2` : le symbole gris et son nom, plus de pastille). **Le raccourci de la section** (`cmRacHTML`, `.cm-rac`, choix de l'utilisateur :
     « automatiser au maximum, un ou deux clics ») : Séances — « Ta dernière séance · jour, net, trades, compte », telle qu'elle
     partira (le graphique du compte qui a le plus de trades ce jour-là), et « Partager » ; Payouts — ton payout pas encore partagé (Certifié ou non, « Certifier ») et ton dernier challenge validé,
     « Partager » ; Analyses — la prochaine annonce forte américaine de l'agenda (« Commenter ») et « Une news ». Un clic joint ce
     qu'il faut et donne la main au champ (`cmRacSeance`, `cmRacPayout`, `cmRacChal`, `cmRacAnnonce`, `cmRacNews`).
-  - **Le compositeur** (`.cm-compo`, **la barre de saisie d'iMessage** : la carte de verre est le champ, `#sf-ta` transparent ;
-    compteur, ⌘ / Ctrl + Entrée ; sans pseudo, une invitation) : le champ ; ce qui est joint (son choix et son aperçu,
+  - **Le compositeur** (`.cm-compo`, `sfComposerHTML`) : **au repos, une ligne** — ta photo, la capsule « Raconte ta séance… » (la
+    seule invite) et quatre ronds pour joindre (`.cm-cr` : ta séance, des photos, un payout, une actu ; trois sous 380 px, la photo
+    laisse sa place au téléphone) ; il se déplie quand on y entre, qu'on écrit ou qu'on joint (`cmCompoFocus`, `.deplie`) et se
+    replie vide quand on le quitte (`cmCompoQuitter`, `CM.compoOuvert`). Déplié, **la barre de saisie d'iMessage** (la carte de
+    verre est le champ, `#sf-ta` transparent ; compteur, ⌘ / Ctrl + Entrée ; sans pseudo, une invitation) : le champ ; ce qui est joint (son choix et son aperçu,
     `cmCompoPanneauHTML`) ; les images ; **une ligne des pièces jointes** (`.cm-chips`, un choix à la fois — `cmJoindre`, `sf.att` :
     Séance, Photos · N, Payout, Challenge, Actu macro — plus de « Graphique » : la séance le partage) ; puis **« Dans »** (la section où part la publication : Séance,
     Payout, Analyse macro, Analyse micro, `sf.dans`, posée d'elle-même par ce qui est joint, `cmCatCompo`) et « Publier » (capsule
@@ -1469,16 +1828,27 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
     chacune avec **son verdict pour le Nasdaq** lu par le moteur des news du Mode Trading (`mtNxLireEvt`, `mtNxLire`). Un partage
     de payout ou de challenge est retenu dans `social.partages` (« Déjà partagé »). Depuis le coffre-fort, « Publier dans la
     communauté » d'un certificat (`vcCommunaute`) ouvre le compositeur dans Payouts, le payout et son certificat joints.
-  - **Une publication** (`sfPostHTML`, `article.cm-post#sf-p-<pid>`, `data-cat`) : la série en pastille grise à la flamme, Suivre en
-    verre, le menu maison `cmMenu` (copier le résumé, repartager, signaler, supprimer) ; « Lire la suite » ; puis ce qu'elle montre
-    (`cmMediaHTML`) : **la séance** — son graphique (`.cm-g`, voir plus bas) ; sans graphique (saisie à la main, ou d'autrefois),
-    la carte de séance (`.cm-act` : net publié vert / rouge, trades, réussite, durée, courbe façon Bourse, records en pastilles
-    grises) —, **l'annonce ou la news** (`.cm-ev` : impact, titre en français,
-    jour et heure de Paris, Prévu / Précédent, le verdict pour le Nasdaq `.cm-ev-p` — le symbole à sa couleur sur la pastille grise —
-    et le thème ; « jamais une prévision ni un conseil »), **le certificat et la bande d'un payout** (`.cm-pb` : logo de la firme,
-    compte, date, le montant en vert, « Certifié » — la pastille grise au sceau blanc — ou « Sans certificat »), **les images** ;
-    les gestes : respect (double-tap au cœur blanc), commenter, **repartager**, partager ailleurs, enregistrer ; **la note** (une
-    séance d'un autre) ; « Respecté par … », les commentaires (champ en capsule).
+  - **Une publication** (`sfPostHTML`, `article.cm-post#sf-p-<pid>`, `data-cat`) : **l'en-tête** (`.cm-post-h` : la photo de 40 px ;
+    le pseudo en 15 px, la série en pastille grise à la flamme — cachée sous 380 px —, l'heure courte `cmQuandHTML` — « 25 min »,
+    « 2 h », la phrase entière pour un lecteur d'écran — ; dessous, `.cm-qui-2` / `cmPostSousHTML`, le compte et le logo de sa
+    firme, puis la catégorie ; « Suivre » en texte gras `.cm-suivre-t`, le menu maison ⋯ `cmMenu` : copier le résumé, repartager,
+    signaler, supprimer) ; le texte en 15 px, quatre lignes puis « plus » ; puis **le média en grand, bord à bord** (`cmMediaHTML`,
+    `.cm-media`, `margin:0 -16px` ; les blocs pleine largeur portent `data-carre`, sinon le filet des coins de `v12.js` les
+    arrondit) : **la séance au dessin d'une appli de Bourse** — son graphique (`.cm-g`, voir plus bas : le titre et sa ligne, le net
+    publié en SF Pro Display 34 px vert ou rouge plein, les bougies ou la courbe sans cadre, trois chiffres sous un filet `.cm-g-k` /
+    `.cm-kpis` — le nombre en grand, « trades », « réussite », « durée » dessous —, les records en pastilles) ; sans graphique
+    (saisie à la main, ou d'autrefois), la carte de séance au même dessin (`.cm-act`, `sfActiviteHTML`) —, **l'affiche d'une
+    annonce ou d'une news** (`.cm-ev` : la ligne de tête en petites capitales et son point orange quand l'impact est fort, le titre
+    en français en 30 px, le jour et l'heure de Paris, Prévu / Précédent en chiffres, le verdict pour le Nasdaq `.cm-ev-p` — le
+    symbole à sa couleur sur la pastille grise — et le thème ; « jamais une prévision ni un conseil »), **le certificat d'un payout
+    et sa bande collée dessous** (`.cm-pb` : logo de la firme, compte, date, le montant en vert, « Certifié » — la pastille grise au
+    sceau blanc — ou « Sans certificat »), **le carrousel** sans cadre ; un repartage, l'original en carte compacte grise. Puis
+    **les gestes** (symboles de 24 px et leurs nombres : respect — double-tap au cœur blanc —, commenter, **repartager**, partager
+    ailleurs ; l'enregistrement à droite) ; **la note** d'une séance d'un autre, en une ligne discrète ; « Respecté par » et la pile
+    des photos ; « Voir les N commentaires » et **les deux derniers commentaires** (`cmApercus` / `cmApercuLire` : lus quand la
+    publication paraît — `orderBy('cree','desc')`, `limit(2)`, une lecture par publication commentée —, gardés dans `CM.ap` tant que
+    leur nombre ne change pas, cachés quand tous sont ouverts) ; enfin le champ sans cadre (`.cm-ajout`, « Publier » paraît quand on
+    écrit, `.plein`).
   - **Noter une séance** (`cmNoteHTML`, `#sf-nt-<pid>`, choix de l'utilisateur : « noter les sessions des autres ») : « Note cette
     séance » et cinq étoiles (`role=radiogroup`, ← → Début Fin, un clic sur la même retire la note ; au survol, la note qu'on
     donnerait), pleines en blanc, vides en gris (l'or reste à l'action principale) ; la moyenne de la communauté à droite
@@ -1504,20 +1874,41 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
     contrat, le compte et le net ; dessous trades, réussite, heures, durée et ses records (`s.prs`) ; à l'affichage, **les vraies bougies du contrat continu**
     (`api/bougies`, `sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance) avec ses trades posés dessus ;
     **petit et immobile dans le fil** (260 px, 220 au téléphone ; la molette fait défiler la page ; monté quand on le voit,
-    `cmGMonterTout`) ; sans bougies, la courbe de la séance et la raison (`cmGRepli`). **« Agrandir »** (`cmGOuvrir`, `#cm-gv`,
+    `cmGMonterTout`) ; sans bougies, la courbe de la séance et la raison (`cmGRepli`). **« Agrandir »** (le rond de l'en-tête du
+    graphique, plus de lien `.cm-g-ag2` ; `cmGOuvrir`, `#cm-gv`,
     le verre épais, plein écran au téléphone) : le graphique en grand, zoom et défilement, les unités de temps en sélecteur segmenté
     (`cmGUnite`), trades, réussite, durée, meilleur et pire, **la liste des trades**, « graphique Minotor » en pied, Échap rend le
     focus au bouton. Le pouls dit « a publié sa séance », les records du profil (« Meilleure séance », « Précision ») comptent
     aussi les publications d'autrefois qui n'avaient que leur graphique.
   - **Une publication en grand** (`cmPostOuvrir(pid, liste)`, `#cm-pv` : depuis un mur, Explorer, un repartage ; une publication
-    déjà dans le fil affiché s'éclaire à sa place au lieu de s'ouvrir) : le verre épais, la publication entière et ses gestes,
+    déjà dans le fil affiché s'éclaire à sa place au lieu de s'ouvrir) : le verre épais, la publication entière et ses gestes —
+    sur ordinateur (960 px et plus) et avec un média, **deux colonnes comme sur Instagram** (`sfPostHTML(p, i, {grand:true})`,
+    `.cm-pv-c.a-media` : le média à gauche sur fond noir `.cm-pg-m` ; à droite l'en-tête, le texte, la note et les commentaires
+    qui défilent `.cm-pg-s`, les gestes et le champ collés en bas `.cm-pg-p`), sinon une colonne dans l'ordre du fil —,
     « 1 / 10 », ‹ › et ← → d'une publication à la suivante de la liste (`CM.listes`), Échap ; la fermeture redessine le mur (ses
     compteurs) et rend le focus à la tuile de la dernière publication vue ; au téléphone, une feuille qui monte du bas.
   Tests : `sfeed.mjs`, `cminsta.mjs`.
+- **Le mur et ses tuiles** (`cmTuileHTML`, `cmMurHTML`, `cmTuilesVoir`, `cmTCourbe` de `fil.js` ; styles à la fin de `fil.css`,
+  « LE MUR, EXPLORER ET LES PROFILS, REFAITS », 19 octobre 2026 ; le mur d'un profil, ses Enregistrés et la mosaïque d'Explorer) :
+  une tuile = une vignette composée selon ce qu'elle porte, ses tailles suivent la tuile (requête de conteneur `cmt`). Une séance
+  (et un graphique relié) : le jour et le contrat, la courbe sur toute la largeur, au milieu (trait plein, ligne de zéro), le net en
+  grand (`data-montant="seance"`, arrondi par `cmCourt`), trades et réussite ; une grande tuile y ajoute le titre. Un payout : son
+  certificat, sinon une affiche (logo de la firme, montant en vert, « Certifié » / « Sans certificat »). Un challenge validé :
+  « Validé » en vert, jamais son montant. Une image en couverture (en fondu une fois chargée). Une annonce : l'heure en grand ; une
+  news : son titre. Un texte : une citation (plus grande à 72 caractères ou moins). Le symbole du type en haut à droite, le voile au
+  survol et au focus avec les respects et les commentaires ; chaque tuile paraît en fondu une seule fois (`CM.tVus`) et reste un
+  bouton (`aria-label`) qui ouvre la publication en grand (`cmPostOuvrir`). Trois colonnes à 3 px (quatre dès 1 180 px de conteneur,
+  `@container cmpf` / `cmxp` : sur toute la largeur d'un grand écran, les tuiles restent à taille humaine), les coins du conteneur arrondis
+  (`data-carre` sur le mur : le filet des coins de `v12.js` ne l'arrondit pas) ; au téléphone, de bord à bord. Squelettes immobiles
+  (le `.sq` de `socle.css` palpite ; arrêté dans le mur et Explorer), mur vide illustré.
 - **Explorer** (`explorer.js`, `exRendre`, `.cm-xp` ; choix de l'utilisateur : « une section en mode explorer comme sur Instagram,
   où seront mis en avant les profils les plus populaires ou performants » et « trouver les personnes selon leur numéro de
-  téléphone ou leur emplacement, comme Strava : Trouver vos traders ») :
-  - **Trouver vos traders** (`.cm-xp-tr`) : par pseudo, ville ou style (`#ex-q`, le champ garde la main, `exChercher`) ; **Par
+  téléphone ou leur emplacement, comme Strava : Trouver vos traders ») : à plat, des titres d'éditeur de 22 px, toute la largeur du
+  pupitre (refait le 19 octobre 2026 ; ses panneaux et ses listes aussi).
+  - **Trouver vos traders** (`.cm-xp-tr`), en en-tête : la grande capsule de recherche `#ex-q` (52 px) et trois choix sobres
+    (`.cm-xp-mb` : par numéro, autour de moi, mes contacts ; leur explication en bulle et pour un lecteur d'écran, `.cm-sr` ; trois
+    colonnes au téléphone ; le panneau choisi paraît en fondu, `.entre`) — par pseudo, ville ou style (`#ex-q`, le champ garde la
+    main, `exChercher`) ; **Par
     numéro** (`exTelHTML` : le numéro d'un trader → son empreinte SHA-256, `exTelNorme` / `exTelHash`, lue dans `annuaire/` ; « Lier mon
     numéro » — seule l'empreinte est écrite, « finissant par 32 » —, « Retirer », `jdConfirmer`) ; **Autour de moi** (`exGeoHTML` :
     « Utiliser ma position » — la position du navigateur arrondie à 0,1°, une dizaine de kilomètres —, les traders qui ont choisi d'y
@@ -1527,27 +1918,33 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
     empreintes sont cherchées ; ailleurs, il le dit et propose le numéro). Sans la règle « annuaire », la recherche et « Lier » le
     disent.
   - **Les plus suivis** (abonnés, respects, repartages, notes des 120 dernières publications) et **les plus performants** (payouts
-    certifiés du mois, série de jours verts, jours verts : jamais un montant) : des cartes qui défilent (`.cm-xp-pc` : rang, la
-    photo ronde — l'anneau gris s'il a une story —, le nom, sa raison, « Suivre »), flèches de verre (`exDefiler`).
+    certifiés du mois, série de jours verts, jours verts : jamais un montant) : des rails aimantés de cartes (`.cm-xp-pc` : rang,
+    la photo ronde de 78 px — l'anneau gris s'il a une story —, le nom, sa raison sans montant, une ligne par raison
+    `exSousPerf(x, true)`, « Suivre »), flèches de verre (`exDefiler`) ; le défilement d'un rail est gardé quand la page se
+    redessine ; squelettes immobiles (`exProfilsSqHTML`).
   - **À explorer** : la mosaïque des publications qui font réagir sur 30 jours (respects, commentaires, repartages, notes ; une
-    grande tuile de temps en temps, `.cm-tuile.big`) ; un clic l'ouvre en grand, ‹ › parcourent la mosaïque.
-- **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf.cm-ig`), **façon Instagram** (choix de l'utilisateur, 18 octobre 2026) :
-  l'en-tête (`.cm-ig-h`, le verre du site, une nappe douce de la couverture choisie, `CM_COUV`) — **la photo ronde** (`.cm-ro.xl`,
-  150 px, 86 au téléphone ; l'anneau gris s'il a une story, un clic la montre), le pseudo et sa série, **Suivre** (capsule d'or) /
-  **Modifier le profil**, partager ; **les trois nombres d'Instagram** — publications, abonnés, abonnements —, des boutons (les
-  abonnés et les abonnements ouvrent leur liste en feuille, `spListe` ; les publications mènent au mur) ; « Trader vérifié », privé,
-  ville, « Trade depuis », la bio, les tags, ses prop firms (logos), « N demandes d'abonnement à accepter » sur le sien, et **ses
-  4 dernières semaines** (pastilles pleines vert / rouge, point blanc les jours de payout certifié). **Plus d'onglet Abonnements
-  ni Records** : **les records à la une** (`cmHlHTML`, les bulles rondes des « à la une » d'Instagram : meilleure séance publiée —
-  son net —, précision, série verte, semaine record, payouts certifiés, mois record, « L'année » — l'histogramme en feuille,
-  `cmAnneeOuvrir` — et « Côte à côte » — toi et lui, sans un montant, `cmCoteOuvrir`). Puis les onglets (sélecteur segmenté) :
-  **Aperçu** = **le mur** de toutes ses publications (`cmMurHTML`, `cmTuileHTML` : des tuiles carrées serrées, 3 par ligne — une
-  séance : son jour, son net publié, sa courbe ; un graphique ; une image ou le certificat d'un payout ; un payout sans image ; une
-  annonce ; un texte ; le symbole en haut à droite dit un carrousel, un graphique, un certificat, un repartage ; au survol, le voile
-  et les respects / commentaires ; un clic l'ouvre en grand ; lu par `cmMurCharger` : `where('uid','==',uid)`, 300 au plus, sinon
-  celles du fil), **Trophées** (la vitrine de dix) et, sur le sien, **Enregistrés** (`cmFavsCharger`). Profil privé non suivi :
-  `.cm-pf-verrou` (la photo, les nombres, « Demander à suivre »). **Aucun montant** hors séance publiée (`data-montant="seance"`) et
-  payout partagé : les payouts se comptent, jamais en dollars.
+    grande tuile `.cm-tuile.big` tous les six, à gauche puis à droite — `i%12===0|6`, `grid-auto-flow:row dense` ; en quatre colonnes,
+    colonnes 1-2 puis 3-4 —, aucune sous
+    5 publications ; vide : une tuile grise et « Aller au Fil ») ; un clic l'ouvre en grand, ‹ › parcourent la mosaïque.
+- **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf.cm-ig`), **façon Instagram** (choix de l'utilisateur, 18 octobre 2026 ;
+  refaits le 19 octobre 2026 ; toute la largeur du pupitre) : l'en-tête (`.cm-ig-h`, le verre du site, une nappe douce de la couverture choisie, `CM_COUV`) **en
+  trois colonnes** — **la photo ronde** (`.cm-ro.xl`, 150 px ; l'anneau gris s'il a une story, un clic la montre) ; le pseudo et sa
+  série, **Suivre** (capsule d'or) / **Modifier le profil**, partager, **les trois nombres d'Instagram** — publications, abonnés,
+  abonnements —, des boutons (les abonnés et les abonnements ouvrent leur liste en feuille, `spListe`, en liste d'iOS ; les
+  publications mènent au mur), « Trader vérifié », privé, ville, « Trade depuis », la bio, les tags, ses prop firms (logos),
+  « N demandes d'abonnement à accepter » sur le sien ; puis, derrière un filet, **ses 4 dernières semaines** (`svCal4HTML` :
+  pastilles pleines vert / rouge toutes de même taille, point blanc les jours de payout certifié, aujourd'hui cerclé de gris). De
+  600 à 820 px, les 4 semaines passent dessous ; sous 600 px, l'en-tête d'Instagram (la photo de 86 px à gauche, les nombres à
+  droite). **Plus d'onglet Abonnements ni Records** : **les records à la une** (`cmHlHTML`, les bulles rondes des « à la une »
+  d'Instagram : meilleure séance publiée — son net —, précision, série verte, semaine record, payouts certifiés, mois record,
+  « L'année » — douze barres ; l'histogramme en feuille, `cmAnneeOuvrir` : le total en grand, un mois sur deux quand c'est étroit,
+  conteneur `cmhi` — et « Côte à côte » — les deux photos ; toi et lui en barres, la meilleure en blanc, sans un montant,
+  `cmCoteOuvrir`). Puis les onglets (sélecteur segmenté) : **Aperçu** = **le mur** de toutes ses publications (voir « Le mur et
+  ses tuiles » ; lu par `cmMurCharger` : `where('uid','==',uid)`, 300 au plus, sinon celles du fil), **Trophées** (la vitrine de
+  dix, à la manière d'Apple Forme : la médaille dans un anneau qui se remplit en gris, `cmTropheeHTML`) et, sur le sien,
+  **Enregistrés** (`cmFavsCharger`). Profil privé non suivi (`svPriveHTML`, `.cm-pf-verrou`) : l'en-tête, puis le cadenas, « Ce
+  compte est privé », « Demander à suivre ». **Aucun montant** hors séance publiée (`data-montant="seance"`) et payout partagé : les
+  payouts se comptent, jamais en dollars.
 - **Modifier le profil** (`spEditer`, feuille de verre `#sf-prof .cm-sheet` sans liseré, en bas d'écran au téléphone) : photo (le brouillon
   survit au recadrage, `CM.brouillon`), ville, bio (160), style (8 tags au pouce gris), couverture, Confidentialité (`#sp-prive`,
   `#sp-cmp`, story) ; Échap ou × avec des changements → `jdConfirmer` (« Abandonner » / « Continuer »).
@@ -1556,6 +1953,27 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
   `#sf-prof` ; le corps d'une feuille (`.cm-sheet-b`) garde ses blocs à leur hauteur (un interrupteur à hauteur minimale
   s'y laisserait écraser) ; dans le profil, `data-carre` sur l'histogramme ; une règle `… svg{width}` du module ne règle
   que la case d'une icône d'`apple-icones.js` (le symbole intérieur `svg.jd-sfi` porte sa taille en style).
+- **À valider avec l'utilisateur** (la refonte du 19 octobre 2026) :
+  - **le pupitre** : la recherche sous le titre, le jour seul en haut à droite, le pouls sur sa ligne au-dessus des rubriques ;
+  - **le compositeur** : replié sur une ligne et ses quatre ronds (trois sous 380 px) ; une seule invite, « Raconte ta séance… » ;
+  - **les deux derniers commentaires sous chaque publication** : une lecture Firestore (`limit(2)`) par publication commentée
+    quand elle paraît, un coût ;
+  - **une publication** : l'heure courte, la série cachée sous 380 px, la catégorie en texte gris, les libellés des trois chiffres
+    en minuscules sous le nombre ; « Agrandir » réduit au rond de l'en-tête ; la publication en grand sur deux colonnes dès 960 px ;
+  - **le mur** : le challenge validé dit « Validé » sans son P&L ; le net arrondi des tuiles ; la citation plus grande à
+    72 caractères ou moins ;
+  - **la largeur** : le rail du Fil de 300 à 360 px selon la place, quatre colonnes au mur et à la mosaïque dès 1 180 px de
+    conteneur, le podium du Classement resté centré (700 px) dans sa rubrique pleine largeur ;
+  - **Explorer** : la grande tuile tous les six (aucune sous 5 publications), les explications des trois façons
+    de trouver un trader en bulles, plus de libellé « Payouts certifiés » sur les cartes des plus performants ;
+  - **le profil** : les 4 semaines en colonne à droite de l'en-tête ;
+  - **le Classement** : les rangs des marches en 68 / 52 / 44 px (hors de l'échelle de 34 px), des marches plus hautes
+    (150 / 112 / 86 px), pas de bande des jours au téléphone, la phrase « à égalité, le montant départage » dans la note du bas ;
+  - **Comparer** : le bloc de chiffres de droite (`.cc-chif`) retiré, les heures d'un trader parties sous 720 px de liste, le
+    contrat sous 430 px ;
+  - **Ta présence** : « Enregistrer » en capsule teintée d'or, ton avatar à la place de l'icône ;
+  - **les minutages** : les marches en 360 ms, les avatars 180 ms après, 40 ms d'une place à l'autre, une cascade de 30 à
+    40 ms.
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
 
@@ -4066,6 +4484,9 @@ insécable. Le cœur des anneaux d'issue reste dans le disque libre sous l'arc (
 
 ### Les comptes : Challenges · Financés · Live (`outils/comptes/`)
 
+La quatrième section, **Démo**, a les mêmes cartes (320 × 599) et la même fiche, avec ce qui lui est propre (voir « Les comptes
+démo »).
+
 Refaits à la demande de l'utilisateur (« refaire le design des comptes en détail », puis « même la page challenge,
 financé, live » et « le détail, beaucoup visuel, avec des animations ») ; cartes gardées à 320 × 599 ; **une seule action
 visible, le reste dans un menu ⋯**. **Au style d'Apple** depuis le 13 octobre 2026 (chantier du style Apple) : le verre sombre
@@ -4676,14 +5097,14 @@ Comparer bien plus crédibles ». Injecté avec `sync.js` (styles avant `respons
   séance en partie de Tradovate le dit en une ligne grise (`.dbf-vno`).
 - **La Communauté** : une séance publiée porte `g.v = 1` et `s.v = 1` quand **ses trades** viennent tous de Tradovate
   (`cmGPayload`, `cmSeanceCompte` ; la publication montre les trades et leur net, pas le P&L de la séance) — l'enveloppe du
-  texte les garde ; la pastille « Vérifiée » (`cmVerifieeHTML`, celle de « Certifié ») sous son graphique (`.cm-g-k`) ou dans
-  l'en-tête de sa carte de séance ; le pouls dit « a publié une séance vérifiée » ; une tuile du mur, le sceau à côté de son
+  texte les garde ; la pastille « Vérifiée » (`cmVerifieeHTML`, celle de « Certifié ») dans l'en-tête de son graphique (avant
+  « Agrandir » ; sous la courbe d'un repartage, `.cm-g-v`) ou de sa carte de séance (depuis la Communauté refaite) ; le pouls dit « a publié une séance vérifiée » ; une tuile du mur, le sceau à côté de son
   jour (« Séance vérifiée de … » pour un lecteur d'écran). **Comparer** (`ccLire` lit le 12e champ) : « Vérifiée » à côté du
   pseudo quand tous ses trades du jour viennent de Tradovate (le sceau seul au téléphone ; un lecteur d'écran l'entend dans le
   nom du bouton), le résumé du panneau le dit (ou « N trades sur M viennent de Tradovate »), et « Par compte » met le sceau sur
   chaque compte vérifié. **Le Classement** (`stats.jours[jour].sv`, un jour compte une fois) : « N séances vérifiées » de la
-  période dans la colonne `.cc-cl-se` de chaque ligne (le nombre au téléphone), sur le podium, dans « Ta place » (même pas
-  encore classé), et une légende du sceau (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
+  période à côté du pseudo de chaque ligne (`.cc-cl-se` dans `.cc-cl-nom`, le nombre seul quand la liste est étroite), sur le
+  podium, dans « Ta place » (même pas encore classé), et une légende du sceau quand un classé en a (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
   par Tradovate » (sinon « trades importés » comme avant).
 - Test : `seancev.mjs` (1440 900, 390 844).
 
@@ -5087,6 +5508,15 @@ node swcommu.mjs 1440 900 # la Communauté en Swing : partager une position clô
 node swfirmes.mjs 1440 900 # le comparateur et Cycles en Swing : la lecture swing des offres, le score, l'intention « Pour le swing », le tri, la fiche, la comparaison, le guide, Cycles et Réinvestir ; retour au Scalping au caractère près (et 390 844, 360 740)
 node swob.mjs 1440 900    # l'onboarding d'un trader du swing : ses règles, le mode de ses comptes, l'aperçu, le récapitulatif, l'arrivée (et 390 844, 360 740)
 node swtour.mjs 1440 900  # la visite guidée du Swing : ses 17 étapes posées sur des éléments visibles, son état à part, Mon profil, la palette, l'aide, le rappel (et 390 844, 360 740)
+node demo.mjs 1440 900    # les comptes démo, le socle : la section Démo (onglet, menu, palette « Démo · actif » qui l'ouvre dans sa section), les cartes à 320 × 599, le drawdown montré en production, la fiche, valider en démo (sans financé), « Passer en réel », l'assistant (aux règles d'une firme ou libre, sans achat), les groupes linkés entre démos, les filtres du socle (statsCalc, a2Donnees, swgFermees), rien de natif, aucun title, rien qui déborde (et 390 844)
+node demoargent.mjs 1440 900 # les comptes démo hors de l'argent : comptabilité et journal, coffre et vitrine, bilan, Cycles, Mon profil, la bande défilante en Scalping et en Swing, l'admin — le réel au caractère près avec et sans les comptes démo ; un membre tout en démo (et 390 844)
+node demosocial.mjs 1440 900 # les comptes démo hors de la Communauté, de l'Empire et du monde : tout ce qui est lu, calculé avec et sans la démo (identique), les documents publiés, la publication d'une séance et d'une position, le rapport de la semaine et le certificat refusés en démo (et 390 844)
+node demostats.mjs 1440 900 # les Statistiques en Réel ou en Démo (Scalping et Swing) : la vue Réel au caractère près, la démo recalculée à part, le sélecteur (souris, clavier, gardé) (et 390 844)
+node demokal.mjs 1440 900   # le Calendrier en Réel ou en Démo : mois, année, argent réel, portée, panneau, le mois de l'accueil (et 390 844)
+node demoobj.mjs 1440 900   # les Objectifs en Réel ou en Démo : chaque vue ses objectifs, la bibliothèque Démo (« P&L de tes séances »), le Swing (et 390 844)
+node demoaccueil.mjs 1440 900 # le Tableau de bord en Réel ou en Démo : l'accueil du Scalping, le cockpit Swing bloc par bloc (le réel au mot près) (et 390 844)
+node demoops.mjs 1440 900   # les comptes démo où l'on s'entraîne : l'équation (report, lignes, avis), la Discipline (cartes, Configurer, la semaine), le Mode Trading (groupes, discipline, Swing), la feuille d'une position, la synchro Tradovate (et 390 844)
+node demoob.mjs 1440 900    # l'onboarding « Commencer par un compte démo » (firme ou libre, cartes Démo, écriture), la visite guidée (Mes comptes, la carte, tuReveler avec un observateur retardé) (et 390 844, 360 740)
 node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque (dix, chacune ses règles, ses étapes, ses réglages conseillés ; jamais d'achat ni de vente), ce qu'elles font de l'équation (notées, indications, ignorées, ordres ; l'origine = l'équation d'avant), Firestore (aucun tableau dans un tableau), l'amplitude conseillée, les fenêtres de New York ramenées à Paris jour par jour, la fiche qui suit la stratégie (« Net » tapé garde sa lecture), la première question (souris, clavier, fiche à droite), Silver Bullet de bout en bout (pas de branche, ses trois règles, les niveaux remis dans son ordre, sa fenêtre, la fiche d'une règle et la Discipline, le chemin, l'avis, poser, le report, le Mode Trading), les jours passés avec leur stratégie, revenir à l'origine, créer sa stratégie (trois écrans, clavier, ordre, règles, arbre), la modifier, la supprimer, rien de natif ni qui déborde (et 390 844 : cibles de 40 px)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
