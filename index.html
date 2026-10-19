@@ -56176,11 +56176,30 @@ function firmNoms(){
 // Une meme enseigne s'ecrit de plusieurs facons — APEX et « Apex Trader
 // Funding », LUCID et LUCID PRO. La cle la plus courte qui prefixe
 // les autres fait foi : elles se rangent alors sous une seule entree.
+// Sauf deux firmes distinctes du comparateur : « Tradeify 247 » (crypto)
+// n'est pas « Tradeify », ni « The5ers Futures » « The5ers » (firmCpfId).
 function firmRoot(k,keys){
   if(!k)return '';
-  var best=k;
-  keys.forEach(function(o){if(o&&k.indexOf(o)===0&&o.length<best.length)best=o});
+  var best=k, fk=null;
+  keys.forEach(function(o){
+    if(!o||k.indexOf(o)!==0||o.length>=best.length)return;
+    if(fk===null)fk=firmCpfId(k);
+    var fo=fk?firmCpfId(o):'';
+    if(fk&&fo&&fk!==fo)return;
+    best=o;
+  });
   return best;
+}
+// La firme du comparateur d'une cle (« TRADEIFY247 » : tradeify-247), mémorisée tant que ses données ne changent pas.
+var _firmCpf={src:null,n:0,m:{}};
+function firmCpfId(k){
+  if(typeof cpfPfTrouver!=='function'||typeof cpfDonnees!=='function')return '';
+  var src=null;try{src=cpfDonnees()}catch(_){return ''}
+  var n=src&&src.firmes?src.firmes.length:0;
+  if(_firmCpf.src!==src||_firmCpf.n!==n)_firmCpf={src:src,n:n,m:{}};
+  if(Object.prototype.hasOwnProperty.call(_firmCpf.m,k))return _firmCpf.m[k];
+  var f=null;try{f=cpfPfTrouver(k)}catch(_){f=null}
+  return (_firmCpf.m[k]=f&&f.id?f.id:'');
 }
 var _firmCache=null;
 function firmIndex(){

@@ -94,7 +94,7 @@ const m2=await p.evaluate(()=>{
     if(!(+l.dll>0))s+=20;const c=l.constance;s+=c==null||c===''||+c>=100?15:15*c/100;s+=+l.objectif>0&&+l.dd>0?15*Math.min(1,l.dd/l.objectif):7.5;return Math.round((s+news(o))*100)/100};
   const nr=o=>{const w=cpfSwing(o.p);return w&&w.nuit?(w.weekend?2:1):0};
   const tri=(a,b)=>(!nr(a)!==!nr(b)?(nr(a)?-1:1):0)||sc(b)-sc(a)||nr(b)-nr(a)||(a.total==null?1e9:a.total)-(b.total==null?1e9:b.total)||a.l.t-b.l.t||a.f.nom.localeCompare(b.f.nom);
-  const vu={}, T=cpfOffres('eval','swing').concat(cpfOffres('eval','scalping')).filter(o=>vu[o.id]?0:(vu[o.id]=1)), pour=T.filter(o=>['EOD','STATIC'].includes(String(o.l.ddType).toUpperCase())&&!(+o.l.dll>0));
+  const vu={}, T=cpfOffres('eval','swing').concat(cpfOffres('eval','scalping')).filter(o=>vu[o.id]?0:(vu[o.id]=1)), pour=T.filter(o=>['EOD','STATIC','BALANCE'].includes(String(o.l.ddType).toUpperCase())&&!(+o.l.dll>0));
   const nuit=o=>nr(o)>0, Tn=T.filter(nuit), pourN=pour.filter(nuit);
   const ecarts=T.filter(o=>Math.abs(sc(o)-swf2Score(o,'eval'))>.01).map(o=>o.id+':'+sc(o)+'≠'+swf2Score(o,'eval'));
   window.__swSc=sc;window.__swNr=nr;window.__swTri=tri;
@@ -102,7 +102,8 @@ const m2=await p.evaluate(()=>{
     nN:Tn.length,nPourN:pourN.length,ordrePourN:pourN.slice().sort(tri).map(o=>o.id),ordreToutN:Tn.slice().sort(tri).map(o=>o.id),
     cherN:pourN.filter(o=>o.total!=null).sort((a,b)=>a.total-b.total||sc(b)-sc(a))[0].id,   // à prix égal, le plus adapté au swing
     firmesN:[...new Set(Tn.map(o=>o.f.id))].length,weN:Tn.filter(o=>nr(o)===2).length,
-    fuN:[...new Set(Tn.filter(o=>!cpfForex(o.f)).map(o=>o.f.id))].length,fxN:[...new Set(Tn.filter(o=>cpfForex(o.f)).map(o=>o.f.id))].length,
+    fuN:[...new Set(Tn.filter(o=>cpfFutures(o.f)).map(o=>o.f.id))].length,fxN:[...new Set(Tn.filter(o=>cpfForex(o.f)).map(o=>o.f.id))].length,
+    cxN:[...new Set(Tn.filter(o=>cpfCrypto(o.f)).map(o=>o.f.id))].length,
     meilN:Tn.filter(o=>o.total!=null).sort(tri)[0].id,
     premierNuit:T.slice().sort(tri).slice(0,Tn.length).every(nuit),
     meil:T.filter(o=>o.total!=null).sort(tri)[0].id,cher:pour.filter(o=>o.total!=null).sort((a,b)=>a.total-b.total)[0].id,
@@ -132,7 +133,8 @@ ok(c1.int[0]==='Pour le swing:'+m2.nPourN+':false'&&c1.int.length===5,'l’inten
 ok(+c1.n===m2.nN&&!c1.actif,'les '+c1.n+' comptes qui gardent la nuit (recalculés : '+m2.nN+'), sans intention choisie');
 ok(JSON.stringify(c1.ordre)===JSON.stringify(m2.ordreToutN.slice(0,c1.ordre.length)),'les cartes dans l’ordre du rang swing recalculé à part (1er : '+c1.ordre[0]+')');
 ok(c1.une.join('|')==='Le plus adapté au swing|Le moins cher pour le swing|Le mieux noté pour le swing'&&c1.uneId[0]===m2.meilN&&c1.uneId[1]===m2.cherN,'« À la une » dit le plus adapté au swing, puis le moins cher et le mieux noté pour le swing ('+c1.une.join('|')+' · '+c1.uneId.join(', ')+' ; recalculés : '+m2.meilN+', '+m2.cherN+')');
-const chez=m2.fuN&&m2.fxN?m2.firmesN+' prop firms \\('+m2.fuN+' de futures, '+m2.fxN+' de forex et de CFD\\)':m2.firmesN+' prop firms de futures';
+const parts=[[m2.fuN,'de futures'],[m2.fxN,'de forex et de CFD'],[m2.cxN,'de crypto']].filter(x=>x[0]);
+const chez=parts.length>1?m2.firmesN+' prop firms \\('+parts.map(x=>x[0]+' '+x[1]).join(', ')+'\\)':m2.firmesN+' prop firms '+(parts[0]?parts[0][1]:'de futures');
 ok(/swing/.test(c1.h1)&&!c1.nuit&&new RegExp('^'+m2.nN+' comptes d’évaluation chez '+chez+' gardent ta position d’un jour à l’autre \\('+m2.weN+' aussi le week-end\\), lus pour le swing').test(c1.hp.replace(/\s+/g,' ').trim()),
   'le bandeau dit ce que garde le comparateur : « '+c1.hp.replace(/\s+/g,' ').trim().slice(0,120)+'… »');
 ok(!c1.lec&&c1.pastilles.every(x=>x===5)&&/pour le swing : garde la nuit/.test(c1.aria)&&!c1.swl,'chaque carte : cinq pastilles à la place de la lecture Minotor (une seule ligne de la nuit) ; son nom accessible les dit');
@@ -151,7 +153,7 @@ await p.evaluate(()=>{const b=[...document.querySelectorAll('#cpf-host .cpx-int-
 await p.click('#cpf-host .cpx-int-c:has-text("Pour le swing")');await pause(300);
 const t3=await p.evaluate(()=>({preset:cpf.preset,n:document.querySelector('#cpf-host .cpx-n b').textContent,actif:(document.querySelector('#cpf-host .cpx-act.or')||{}).textContent||'',
   premier:(/cpxFiche\('([^']+)'/.exec(document.querySelector('#cpf-host .cpx-c-in').getAttribute('onclick'))||[])[1]}));
-ok(t3.preset==='swing'&&+t3.n===m2.nPourN&&/Pour le swing/.test(t3.actif)&&t3.premier===m2.ordrePourN[0],'l’intention « Pour le swing » : '+t3.n+' comptes en drawdown EOD ou statique sans perte max du jour (recalculés : '+m2.nPourN+'), sa pastille retirable, rangés par le swing');
+ok(t3.preset==='swing'&&+t3.n===m2.nPourN&&/Pour le swing/.test(t3.actif)&&t3.premier===m2.ordrePourN[0],'l’intention « Pour le swing » : '+t3.n+' comptes en drawdown EOD, sur le solde ou statique sans perte max du jour (recalculés : '+m2.nPourN+'), sa pastille retirable, rangés par le swing');
 // Y revenir (switchView) la garde : c'est le choix de la visite ; le tri revient au swing.
 await p.evaluate(()=>{switchView('home')});await pause(300);await p.evaluate(()=>{cpfTri('prix');switchView('comparateur')});await pause(500);
 ok(await p.evaluate(()=>cpf.preset==='swing'&&cpf.tri.eval.k==='swing'),'revenir dans le comparateur en mode Swing garde l’intention choisie, et range de nouveau par le swing');
