@@ -166,7 +166,8 @@ function swcEtat(k,d,now){
     O.push({p:p,c:c,lat:l,r:r});
   });
   // Les règles de nuit de la firme pour ce compte (swRegle) : une position gardée au-delà du flat = hors règle.
-  var F=swFirme(a), flat=swFlatTxt(F), nuitOk=!!S.overnight[k], hors=0, prochain=null;
+  // La nuit de sa formule (le comparateur : swNuitDe) : gardée avec le week-end (rien à signaler), ou sans (à plat le vendredi).
+  var N=swNuitDe(a), F=N.F, flat=N.flat, nuitM=!!S.overnight[k], nuitF=!!(N.sw&&N.sw.weekend), nuitOk=nuitM||nuitF, hors=0, prochain=null;
   ouv.forEach(function(p){swRegle(p,now).forEach(function(x){if(x.k!==k)return;if(x.etat==='hors')hors++;else if(x.etat==='avant'&&x.ms&&(!prochain||x.ms<prochain))prochain=x.ms})});
   var DD=swDD(a), ddLat=DD&&isFinite(DD.room)?DD.room+lat:null;
   // Les positions clôturées : leur net pour ce compte, leur R, leur tenue.
@@ -182,7 +183,7 @@ function swcEtat(k,d,now){
   // Les séances de scalping du compte (un compte des deux modes) : elles comptent aussi dans le solde.
   var ph=(a.phase||'challenge')==='funded'?'funded':'challenge', pd=a[ph]||{}, sc=0, scPl=0;
   (Array.isArray(pd.days)?pd.days:[]).forEach(function(x){if(!swcJourSw(x)&&typeof cptFaite==='function'&&cptFaite(x)){sc++;scPl+=parseFloat(x.pl)||0}});
-  return {k:k,a:a,ouv:ouv,O:O,fer:fer,R:R,lat:lat,latN:latN,est:est,ris:ris,sans:sans,verr:verr,F:F,flat:flat,nuitOk:nuitOk,hors:hors,prochain:prochain,
+  return {k:k,a:a,ouv:ouv,O:O,fer:fer,R:R,lat:lat,latN:latN,est:est,ris:ris,sans:sans,verr:verr,F:F,flat:flat,nuitOk:nuitOk,nuitM:nuitM,nuitF:nuitF,ven:N.ven,sw:N.sw,formule:N.formule,hors:hors,prochain:prochain,
     DD:DD,ddLat:ddLat,nG:g.length,nP:pe.length,tot:tot,frais:fr,pf:sp?Math.abs(sg/sp):null,
     Rm:Rs.length?Rs.reduce(function(s,v){return s+v},0)/Rs.length:null,jm:js.length?js.reduce(function(s,v){return s+v},0)/js.length:null,
     sc:sc,scPl:scPl,mode:jdCompteMode(k,d)};
@@ -203,7 +204,7 @@ function swcBandeHTML(E,X){
   if(E.st!=='active'&&typeof cptBandeHTML==='function')return cptBandeHTML(E);
   var b='', dd='', fin='', cls='e-actif', tip='';
   var n=X.ouv.length;
-  if(X.hors){cls='e-hors';b=cptBadge('Hors règle','ora');dd=(X.F&&X.F.nom?X.F.nom+' : ':'')+'à plat à '+X.flat;tip='Une position gardée au-delà de '+X.flat+' (heure de Paris) : '+(X.F&&X.F.nom||'la firme')+' demande d’être à plat chaque soir, d’après le comparateur.'}
+  if(X.hors){cls='e-hors';b=cptBadge('Hors règle','ora');dd=(X.F&&X.F.nom?X.F.nom+' : ':'')+'à plat à '+X.flat;tip='Une position gardée au-delà de '+X.flat+' (heure de Paris) : '+(X.F&&X.F.nom||'la firme')+' demande d’être à plat '+(X.ven?'chaque vendredi':'chaque soir')+', d’après le comparateur.'}
   else if(n){b=cptBadge(n>1?n+' positions':'1 position');dd=X.ouv.slice(0,2).map(function(p){return swInst(p).court+' '+(p.sens==='short'?'short':'long')}).join(' · ')+(n>2?' · +'+(n-2):'')}
   else if(E.cyc&&E.fait){cls='e-pret';b=cptBadge('Payout n°'+E.cyc.n+' disponible');fin='<b class="cpt-bd-m hausse">'+swcE(cptM(E.cyc.libre))+'</b>'}
   else if(!E.cyc&&E.fait){cls='e-pret';b=cptBadge('Objectif atteint','pos');dd='valide le challenge'}
@@ -240,7 +241,8 @@ function swcLigneHTML(E,X){
   if(jc||E.cyc||E.attente)return cptLigneHTML(E);
   // La nuit : la règle de la firme (le comparateur), « Ce compte l'autorise », ou rien à dire.
   var g, d;
-  if(X.nuitOk){g='Nuit et week-end';d='<b>autorisés</b>'}
+  if(X.nuitOk){g='Nuit et week-end';d='<b>autorisés</b>'+(X.nuitF&&X.formule?' · '+swcE(X.formule):'')}
+  else if(X.ven){g='La nuit · '+(X.F&&X.F.nom||'la firme');d='gardée · à plat <b>'+swcE(X.flat)+'</b>'}
   else if(X.flat){g='La nuit · '+(X.F&&X.F.nom||'la firme');d='à plat à <b>'+X.flat+'</b>'}
   else{g='La nuit';d='<b>aucune règle connue</b>'}
   return '<div class="cpt-ln'+(X.hors?' l-mi':'')+'" data-carre><span>'+swcE(g)+'</span><span>'+d+'</span></div>';

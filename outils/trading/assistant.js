@@ -219,7 +219,7 @@ function mtAnnoncesVeille(now,P){
 function mtFlatVeille(now,P){
   if(!P.flat)return;
   var G={};
-  mtSel().forEach(function(n){var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
+  mtSel().forEach(function(n){var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now,R.sw):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
   Object.keys(G).forEach(function(k){
     var t=+k,d=t-now,et=d<=60000?1:d<=300000?5:d<=900000?15:0;if(!et)return;
     var noms=mtNoms(G[k],2),un=G[k].length===1;
@@ -764,7 +764,10 @@ function mtPlanCompteHTML(n,P){
   var r=mtPlanCompte(P,n);if(!r)return '';
   var L=mtPlanMots(P,r);if(r.heure&&P.feu!=='stop')L.push(r.heure);
   if(!L.length)return '';
-  return '<p class="mt-cpt-plan'+(P.feu==='stop'||r.c===0?' stop':'')+'">'+mtIco('cible')+'<em>Ton plan</em><span>'+L.map(esc).join(' · ')+'</span></p>';
+  // Ce que tes trades du jour disent de ce plan, pour l'instant (eqPlanReel, lu par mtB_comptes) : « Plan tenu · taille · horaires ».
+  var R=P.reel&&P.reel.cpt&&P.reel.cpt[n];
+  return '<p class="mt-cpt-plan'+(P.feu==='stop'||r.c===0?' stop':'')+'">'+mtIco('cible')+'<em>Ton plan</em><span>'+L.map(esc).join(' · ')+'</span></p>'
+    +(R&&typeof eqPlanReelLigne==='function'?eqPlanReelLigne(R,true,{cls:'mt-pr'}):'');
 }
 
 /* ══════════ Personnaliser : l'assistant ══════════ */

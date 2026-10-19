@@ -67,6 +67,9 @@ INACTIVITE = {
   'TradeDay': '30 jours sans activité : compte fermé',
   'Tradeify': 'Financé : au moins un trade par semaine',
 }
+# L'heure de clôture relue dans les règles officielles (18 octobre 2026), là où mapropfirm se trompe :
+# Take Profit Trader ferme tout d'office à 16:55 à New York, Tradeify à 16:45.
+FLAT = {'Take Profit Trader': '22h55', 'Tradeify': '22h45'}
 SCALP = {
   'Lucid Trading': 'Max 50 % des profits sur des trades de moins de 5 s',
   'Funded Futures Network': 'Max 30 % des trades de moins de 5 s',
@@ -232,7 +235,7 @@ for ordre, (nomF, (fid, g, site, lg, codes)) in enumerate(FIRMES.items()):
     'scalping': SCALP.get(nomF, ''), 'styles': styles,
     'comptesMax': (multi.group(1).strip() if multi else '') or next((v for l, v, _ in G.get('cards', []) if l == 'Comptes max'), ''),
     'inactivite': INACTIVITE.get(nomF, ''),
-    'flat': hor.group(1) if hor else '',
+    'flat': FLAT.get(nomF) or (hor.group(1) if hor else ''),
     'commissions': comm, 'paysInterdits': G.get('pays', []),
     'guide': {'intro': '', 'pour': [], 'contre': [], 'pourQui': '', 'majs': [], 'faq': []},
     'codesReleve': sorted({l['code'] for p in evals.values() for l in p['tailles'] if l['code']} | set(ANCIENS_CODES.get(fid, []))),
@@ -245,6 +248,27 @@ plat = {pid: {'nom': nom, 'flux': flux, 'logo': logo(lg, 48) if lg else ''} for 
 drapeaux = {}
 for G in guides.values(): drapeaux.update(G.get('paysCodes', {}))
 out = {'version': 1, 'releve': RELEVE, 'releveV': 7, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
+# Ce que mapropfirm ne donne pas, ajouté à la main dans firmes.json, survit à un nouveau relevé : le swing des formules
+# (swing : la nuit, le week-end), ce que chaque firme en dit (swingNote, swingSrc), les firmes absentes de mapropfirm
+# (DayTraders.com, The5ers Futures, Elite Trader Funding, relevées sur propfirmmatch.com et leurs sites) et leurs drapeaux.
+try:
+  avant = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
+except (OSError, ValueError):
+  avant = {}
+ids = {f['id'] for f in firmes}
+for fa in avant.get('firmes', []):
+  if fa['id'] not in ids:
+    firmes.append(fa); continue
+  fn = next(f for f in firmes if f['id'] == fa['id'])
+  for k in ('swingNote', 'swingSrc'):
+    if fa.get(k): fn[k] = fa[k]
+  for t in ('evals', 'finances'):
+    for pa in fa.get(t, []):
+      pn = next((p for p in fn[t] if p['id'] == pa['id']), None)
+      if pn is not None and pa.get('swing'): pn['swing'] = pa['swing']
+for k, v in (avant.get('drapeaux') or {}).items():
+  out['drapeaux'].setdefault(k, v)
+out['drapeaux'] = dict(sorted(out['drapeaux'].items()))
 (ICI / 'firmes.json').write_text(json.dumps(out, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
 n_e = sum(len(p['tailles']) for f in firmes for p in f['evals'])
 n_f = sum(len(p['tailles']) for f in firmes for p in f['finances'])

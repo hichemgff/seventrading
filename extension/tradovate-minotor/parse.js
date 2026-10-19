@@ -34,13 +34,13 @@
   // Les types d'entités qu'on garde. Tout le reste est jeté à la source.
   var TYPES = {
     account: 1, order: 1, fill: 1, fillPair: 1, fillFee: 1,
-    contract: 1, contractMaturity: 1, product: 1, cashBalance: 1
+    contract: 1, contractMaturity: 1, product: 1, cashBalance: 1, position: 1
   };
   // Les clés des tableaux de l'instantané (au pluriel) → le type (au singulier).
   var PLURIELS = {
     accounts: 'account', orders: 'order', fills: 'fill', fillPairs: 'fillPair',
     fillFees: 'fillFee', contracts: 'contract', contractMaturities: 'contractMaturity',
-    products: 'product', cashBalances: 'cashBalance'
+    products: 'product', cashBalances: 'cashBalance', positions: 'position'
   };
 
   /* Une trame entrante brute → la liste des événements {entityType, eventType,
@@ -114,7 +114,7 @@
   function Store() {
     this.account = {}; this.order = {}; this.fill = {}; this.fillPair = {};
     this.fillFee = {}; this.contract = {}; this.contractMaturity = {}; this.product = {};
-    this.cashBalance = {};
+    this.cashBalance = {}; this.position = {};
   }
   Store.prototype.ingest = function (events) {
     for (var i = 0; i < events.length; i++) {
@@ -231,17 +231,51 @@
     });
   }
 
-  // Les soldes du jour par compte (realizedPnL), pour le contrôle de complétude.
+  // Les soldes du jour par compte : le P&L réalisé (realizedPnL, le contrôle de complétude), le solde du compte
+  // (amount) et son heure — Minotor y voit un retrait (un payout) quand le solde baisse sans trade.
   function soldes(store) {
     return Object.keys(store.cashBalance).map(function (k) {
       var cb = store.cashBalance[k];
-      return { cid: cb.accountId, td: tdIso(cb.tradeDate), pnl: Number(cb.realizedPnL) || 0 };
+      var o = { cid: cb.accountId, td: tdIso(cb.tradeDate), pnl: Number(cb.realizedPnL) || 0 };
+      if (cb.amount != null && isFinite(Number(cb.amount))) o.amt = Math.round(Number(cb.amount) * 100) / 100;
+      var t = ms(cb.timestamp); if (t != null) o.ts = t;
+      return o;
     });
+  }
+
+  /* Les positions ouvertes, compte par compte (l'horloge de la position du Mode Trading) : la position de Tradovate
+   * (netPos, netPrice) et l'heure où elle s'est ouverte, lue sur les exécutions du jour — depuis la position du matin
+   * (prevPos), le dernier passage de zéro à une position, ou d'un sens à l'autre. Une position venue d'un jour
+   * d'avant, sans exécution qui l'ouvre aujourd'hui : t0 = null (« depuis un autre jour »). */
+  function positions(store, env) {
+    var out = [];
+    Object.keys(store.position).forEach(function (k) {
+      var p = store.position[k];
+      if (!p || p.accountId == null || p.contractId == null) return;
+      var net = Number(p.netPos) || 0;
+      if (!net) return;
+      var sym = symDuContrat(store, p.contractId);
+      if (!sym) return;
+      var fills = Object.keys(store.fill).map(function (id) { return store.fill[id]; }).filter(function (f) {
+        return f && f.contractId === p.contractId && compteDuFill(store, f) === p.accountId && ms(f.timestamp) != null && (f.action === 'Buy' || f.action === 'Sell');
+      }).sort(function (a, b) { return ms(a.timestamp) - ms(b.timestamp); });
+      var run = Number(p.prevPos) || 0, t0 = null;
+      fills.forEach(function (f) {
+        var avant = run, d = (f.action === 'Buy' ? 1 : -1) * Math.abs(Number(f.qty) || 0);
+        run += d;
+        if ((avant === 0 && run !== 0) || (avant * run < 0)) t0 = ms(f.timestamp);
+      });
+      var acc = store.account[p.accountId];
+      out.push({ cid: p.accountId, cnom: acc && acc.name ? String(acc.name) : String(p.accountId), env: env || null,
+        sym: sym, q: net, px: p.netPrice != null && isFinite(Number(p.netPrice)) ? Number(p.netPrice) : null,
+        vpp: vppDuContrat(store, p.contractId, sym), t0: t0 });
+    });
+    return out.sort(function (a, b) { return String(a.cid).localeCompare(String(b.cid)) || a.sym.localeCompare(b.sym); });
   }
 
   var API = {
     envDeUrl: envDeUrl, frames: frames, Store: Store, rows: rows,
-    comptes: comptes, soldes: soldes, racine: racine, tdIso: tdIso, VPP: VPP
+    comptes: comptes, soldes: soldes, positions: positions, racine: racine, tdIso: tdIso, VPP: VPP
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = API;
   if (root) root.TVXParse = API;

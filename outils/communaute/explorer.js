@@ -136,10 +136,10 @@ function exProfilsHTML(k,L){
     +'<div class="cm-xp-r" role="list">'+L.map(function(x,i){
       var e=sfEtatSuivi(x.u.uid), nom=x.u.pseudo, sub=k==='pop'?cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''):exSousPerf(x);
       var vu=k==='pop'?esc(sub):exSousPerf(x,true).map(function(s){return '<span>'+esc(s)+'</span>'}).join('');
-      var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid});
+      var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid}), live=typeof cmlEnDirect==='function'&&cmlEnDirect(x.u.uid);
       return '<div class="cm-xp-pc" role="listitem">'
-        +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+' : '+sub)+'">'
-          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+'</span><b>'+esc(nom)+'</b><em>'+vu+'</em></button>'
+        +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+sub)+'">'
+          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(live?' cml-live':story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+(live?'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>':'')+'</span><b>'+esc(nom)+'</b><em>'+vu+'</em></button>'
         +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(x.u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
       +'</div>';
     }).join('')+'</div></section>';
@@ -279,7 +279,13 @@ async function exTelLier(){
   try{
     if(d.social.telH&&d.social.telH!==h)await F.deleteDoc(F.doc(window.fbDb,'annuaire',d.social.telH)).catch(function(){});
     await F.setDoc(F.doc(window.fbDb,'annuaire',h),{uid:currentUser.uid,maj:Date.now()});
-  }catch(err){EX.telMoiErr=err.code==='permission-denied'?'La recherche par numéro n’est pas encore ouverte : la règle Firestore « annuaire » doit être publiée.':(err.message||'Erreur');exResMaj();return}
+  }catch(err){
+    // Refusé : un numéro déjà lié à un autre compte (la règle ne laisse personne prendre l'empreinte d'un autre), sinon la règle manque.
+    var pris=false;
+    if(err.code==='permission-denied')try{var x=await F.getDoc(F.doc(window.fbDb,'annuaire',h));pris=!!(x.exists()&&x.data()&&x.data().uid&&x.data().uid!==currentUser.uid)}catch(_){}
+    EX.telMoiErr=pris?'Ce numéro est déjà lié à un autre compte Minotor : retire-le de cet autre compte d’abord.'
+      :err.code==='permission-denied'?'La recherche par numéro n’est pas encore ouverte : la règle Firestore « annuaire » doit être publiée.':(err.message||'Erreur');
+    exResMaj();return}
   d.social.telH=h; d.social.telFin=e.slice(-2);
   await saveUserData(d);
   EX.telMoiErr=''; sfToast('Ton numéro est lié'); exResMaj();

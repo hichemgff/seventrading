@@ -416,3 +416,23 @@ html.v2-calme .cpf-zone .cpx-gp *,html.v2-calme .cpf-zone .cpx-gp *::before,html
   .cpf-zone .cpx-gp .cpf-pays{columns:2 120px;column-gap:12px;font-size:12.5px}
   .cpf-zone .cpx-sty{grid-template-columns:1fr}
 }
+
+/* La nuit et le week-end (cpf-guide.js : cpxSwingGuideHTML) : une carte par formule qui garde la nuit, ou une seule carte
+   qui dit l'heure où tout se ferme. Neutre : garder la nuit n'est ni un gain ni une perte. */
+.cpf-zone .cpx-swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:10px}
+.cpf-zone .cpx-swg-c{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:20px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.cpf-zone .cpx-swg-c h4{margin:0 0 2px;font-size:15px;font-weight:650;color:#fff}
+.cpf-zone .cpx-swg-c>span{display:flex;align-items:center;gap:10px;font-size:13.5px;color:#fff}
+.cpf-zone .cpx-swg-c>span .cpx-gi{width:18px;height:18px;stroke:#fff}
+.cpf-zone .cpx-swg-c>span>b{flex:1;font-weight:600}
+.cpf-zone .cpx-swg-c>span>i{font-style:normal;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.9)}
+.cpf-zone .cpx-swg-c>span.non{color:rgba(235,235,245,.5)}
+.cpf-zone .cpx-swg-c>span.non .cpx-gi{stroke:rgba(235,235,245,.45)}
+.cpf-zone .cpx-swg-c>span.non>i{color:rgba(235,235,245,.55)}
+.cpf-zone .cpx-swg-c p{margin:2px 0 0;font-size:12.5px;line-height:1.5;color:var(--c-body)}
+.cpf-zone .cpx-swg-c p b{color:#fff;font-weight:600;margin-right:4px}
+.cpf-zone .cpx-swg-c p.mu{color:var(--c-mute)}
+.cpf-zone .cpx-swg.non{grid-template-columns:minmax(0,1fr)}
+.cpf-zone .cpx-sw-src{align-self:flex-start;margin-top:2px;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);text-decoration:none}
+.cpf-zone .cpx-sw-src:hover{color:#fff;text-decoration:underline}
+.cpf-zone .cpx-swg-n{margin:0 0 8px;font-size:12.5px;line-height:1.5;color:var(--c-mute)}

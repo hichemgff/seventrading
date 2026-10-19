@@ -1,0 +1,125 @@
+/* ═══ Le nouveau compte Tradovate (outils/tradovate/nouveau.js) : la feuille d'Apple ═══
+   Le verre épais des feuilles d'iOS 26 (32 px de rayon), des listes groupées des Réglages, des sélecteurs segmentés et
+   des pastilles au pouce gris, l'interrupteur d'iOS (vert quand c'est activé), la seule action principale en capsule
+   teintée d'or. Au téléphone, une feuille qui monte du bas. */
+.tvn-ov{position:fixed;inset:0;z-index:2400;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;opacity:0;transition:opacity .22s ease;
+  font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif);color:#FFFFFF;-webkit-font-smoothing:antialiased}
+.tvn-ov.ouvert{opacity:1}
+.tvn-ov.sort{opacity:0;transition-duration:.18s}
+.tvn-fond{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+.tvn-ov .tvn{position:relative;display:flex;flex-direction:column;width:min(600px,100%);max-height:calc(100vh - 48px);max-height:calc(100dvh - 48px);
+  border-radius:32px;background:rgba(24,24,27,.92);-webkit-backdrop-filter:blur(36px) saturate(190%);backdrop-filter:blur(36px) saturate(190%);
+  overflow:hidden;transform:translateY(14px) scale(.985);transition:transform .34s var(--ap-ressort,cubic-bezier(.34,1.36,.64,1))}
+html.v2 .tvn-ov .tvn{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.09)!important}
+.tvn-ov.ouvert .tvn{transform:none}
+.tvn-ov.sort .tvn{transform:translateY(10px) scale(.985);transition:transform .18s ease}
+.tvn-ov .tvn-sf{width:17px;height:17px;flex:0 0 auto;display:block}
+
+.tvn-tete{display:flex;align-items:center;gap:12px;padding:20px 20px 14px}
+.tvn-tu{flex:0 0 40px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.tvn-tu .tvn-sf{width:21px;height:21px}
+.tvn-tete-t{flex:1 1 auto;min-width:0}
+.tvn-tete h2{margin:0;font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.02em;color:#FFFFFF}
+.tvn-tete p{margin:2px 0 0;font-size:13px;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvn-tete p b{font-weight:600;color:rgba(235,235,245,.86)}
+.tvn-ov .tvn-x{all:unset;box-sizing:border-box;flex:0 0 32px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:rgba(235,235,245,.78);background:rgba(255,255,255,.075)}
+html.v2 .tvn-ov .tvn-x{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.tvn-ov .tvn-x:hover{background:rgba(255,255,255,.12);color:#FFFFFF}
+.tvn-ov .tvn-x .tvn-sf{width:14px;height:14px}
+
+/* les sélecteurs segmentés : la piste grise d'Apple, le pouce #5C5C61 */
+.tvn-mode,.tvn-seg{display:flex;gap:2px;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
+.tvn-mode{margin:0 20px 16px}
+.tvn-mode>button,.tvn-seg>button{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 10px;
+  border-radius:999px;cursor:pointer;font-size:14px;font-weight:500;color:rgba(255,255,255,.88);white-space:nowrap;transition:background .25s,color .2s}
+.tvn-mode>button span,.tvn-seg>button span{overflow:hidden;text-overflow:ellipsis}
+.tvn-mode>button:hover:not([aria-checked=true]),.tvn-seg>button:hover:not([aria-checked=true]){background:rgba(255,255,255,.05);color:#FFFFFF}
+.tvn-mode>button[aria-checked=true],.tvn-seg>button[aria-checked=true]{background:#5C5C61;color:#FFFFFF;font-weight:600}
+html.v2 .tvn-ov :is(.tvn-mode,.tvn-seg)>button[aria-checked=true]{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)!important}
+
+/* le corps : des listes groupées */
+.tvn-corps{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 20px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin}
+.tvn-gr{display:flex;flex-direction:column;gap:8px;min-width:0}
+.tvn-gr-t{margin:0;padding:0 4px;font-size:13px;font-weight:600;color:rgba(235,235,245,.6)}
+.tvn-gr-t em{font-style:normal;font-weight:500;color:rgba(235,235,245,.42)}
+.tvn-gr-b{position:relative;border-radius:18px;background:rgba(118,118,128,.14);overflow:hidden}
+.tvn-gr-p{margin:0;padding:0 4px;font-size:13px;line-height:1.45;color:rgba(235,235,245,.6)}
+.tvn-ov .tvn-li{position:relative;display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;box-sizing:border-box;width:100%}
+.tvn-li+.tvn-li::before{content:'';position:absolute;top:0;left:14px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top;pointer-events:none}
+.tvn-li-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left}
+.tvn-li-t>b{font-size:15.5px;font-weight:500;letter-spacing:-.01em;color:#FFFFFF;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvn-li-t>em{font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6);overflow:hidden;text-overflow:ellipsis}
+.tvn-li-v{flex:0 0 auto;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:#FFFFFF}
+.tvn-lg{flex:0 0 30px;width:30px;height:30px;display:grid;place-items:center}
+.tvn-lg .jd-flogo{width:30px!important;height:30px!important;border-radius:8px}
+
+/* les prop firms du comparateur : des tuiles à logo, la choisie au pouce gris */
+.tvn-firmes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.tvn-ov .tvn-fm{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;padding:10px 12px;border-radius:16px;cursor:pointer;
+  background:rgba(118,118,128,.16);font-size:14px;font-weight:500;color:#FFFFFF;transition:background .2s}
+.tvn-ov .tvn-fm span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvn-ov .tvn-fm:hover:not([aria-checked=true]){background:rgba(118,118,128,.26)}
+.tvn-ov .tvn-fm[aria-checked=true]{background:#5C5C61}
+/* la formule, la taille : des pastilles grises, la choisie au pouce gris */
+.tvn-ch{display:flex;flex-wrap:wrap;gap:8px}
+.tvn-ov .tvn-c{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;cursor:pointer;
+  background:rgba(118,118,128,.2);font-size:14px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap;transition:background .2s}
+.tvn-ov .tvn-c:hover:not([aria-checked=true]){background:rgba(118,118,128,.32)}
+.tvn-ov .tvn-c[aria-checked=true]{background:#5C5C61;color:#FFFFFF;font-weight:600}
+html.v2 .tvn-ov :is(.tvn-c,.tvn-fm)[aria-checked=true]{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.16)!important}
+/* l'interrupteur d'iOS 26 : piste #39393D, pouce blanc en capsule, vert d'Apple quand c'est activé */
+.tvn-ov .tvn-sw-l{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;cursor:pointer}
+.tvn-sw{flex:0 0 52px;position:relative;width:52px;height:26px;border-radius:999px;background:#39393D;transition:background .2s}
+.tvn-sw i{position:absolute;top:2px;left:2px;width:30px;height:22px;border-radius:999px;background:#FFFFFF;transition:left .25s var(--ap-ressort,ease)}
+.tvn-sw.on{background:#30D158}
+.tvn-sw.on i{left:20px}
+/* « Il existe déjà » : une liste de comptes, la coche blanche sur le choisi */
+.tvn-ov .tvn-lr{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;cursor:pointer}
+.tvn-ov .tvn-lr:hover{background:rgba(255,255,255,.04)}
+.tvn-lr+.tvn-lr::before{content:'';position:absolute;top:0;left:56px;right:0;height:1px;background:#38383A;transform:scaleY(.5);transform-origin:top}
+.tvn-coche{flex:0 0 20px;width:20px;height:20px;display:grid;place-items:center;color:#FFFFFF}
+.tvn-coche .tvn-sf{width:15px;height:15px}
+.tvn-msg{margin:0;padding:0 4px;font-size:13px;line-height:1.4;color:#FF9F43}
+
+/* les boutons : l'action principale en capsule teintée d'or, les autres en verre */
+.tvn-ov .tvn-or{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:15px;font-weight:600;line-height:1;background:var(--ov-fond,rgba(212,175,55,.2));color:var(--ov-txt,#F1DB94);transition:background .2s,color .2s,transform .15s}
+html.v2 .tvn-ov .tvn-or{box-shadow:var(--ov-arete,inset 0 1px 0 rgba(255,240,200,.16),inset 0 0 0 1px rgba(233,199,95,.14))!important}
+.tvn-ov .tvn-or:hover{background:var(--ov-fond-h,rgba(212,175,55,.28));color:var(--ov-txt-h,#FBEBB8)}
+.tvn-ov .tvn-or:disabled{opacity:.42;cursor:default}
+.tvn-ov .tvn-or .tvn-sf{width:16px;height:16px}
+.tvn-ov .tvn-verre{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:999px;cursor:pointer;white-space:nowrap;
+  font-size:15px;font-weight:600;line-height:1;color:#FFFFFF;background:rgba(255,255,255,.075);transition:background .2s,transform .15s}
+html.v2 .tvn-ov .tvn-verre{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset 0 -1px 0 0 rgba(255,255,255,.05),inset 0 0 0 1px rgba(255,255,255,.07)!important}
+.tvn-ov .tvn-verre:hover{background:rgba(255,255,255,.115)}
+.tvn-ov .tvn-verre.tvn-pt{flex:0 0 auto;height:32px;padding:0 14px;font-size:13px}
+.tvn-ov .tvn-ign{color:rgba(235,235,245,.72);font-weight:500}
+.tvn-ov :is(.tvn-or,.tvn-verre,.tvn-x,[role=radio],[role=switch]):focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+.tvn-pied{display:flex;align-items:center;gap:10px;padding:14px 20px 20px;border-top:1px solid rgba(84,84,88,.34)}
+.tvn-pied-d{margin-left:auto;display:flex;gap:10px}
+
+/* au téléphone : la feuille monte du bas, sur toute la largeur ; des cibles de 40 px au moins */
+@media (max-width:640px){
+  .tvn-ov{align-items:flex-end;padding:0}
+  .tvn-ov .tvn{width:100%;max-height:calc(100dvh - 24px);border-radius:28px 28px 0 0;transform:translateY(40px)}
+  .tvn-pied{flex-wrap:wrap;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+  .tvn-pied-d{margin-left:0;width:100%;order:-1}
+  .tvn-pied-d>button{flex:1 1 0;min-width:0}
+  .tvn-pied .tvn-ign{width:100%}
+  .tvn-tete{padding:16px 16px 12px}
+  .tvn-mode{margin:0 16px 14px}
+  .tvn-corps{padding:0 16px 16px}
+  .tvn-firmes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tvn-mode>button,.tvn-seg>button,.tvn-ov .tvn-c{height:40px}
+  .tvn-ov .tvn-verre.tvn-pt{height:44px}
+  .tvn-ov .tvn-x{width:40px;height:40px;flex-basis:40px}
+}
+@media (pointer:coarse){
+  .tvn-mode>button,.tvn-seg>button,.tvn-ov .tvn-c{height:40px}
+  .tvn-ov .tvn-x{width:40px;height:40px;flex-basis:40px}
+  .tvn-ov .tvn-verre.tvn-pt{height:44px}
+}
+/* la feuille ouverte, les bulles de la synchro attendent (au téléphone, elles couvriraient ses boutons) */
+html:has(.tvn-ov) #tvx-banc{visibility:hidden}
+html.v2-calme .tvn-ov,html.v2-calme .tvn-ov *{transition:none!important;animation:none!important}
+@media (prefers-reduced-motion:reduce){.tvn-ov,.tvn-ov *{transition:none!important;animation:none!important}}

@@ -1,0 +1,239 @@
+/* ══ Le mode clair (choix de l'utilisateur, 18 octobre 2026) ══════════════════════════════════════════════════════
+   clair.py donne à chaque couleur des feuilles sa jumelle claire, prise dans les couleurs du mode clair d'Apple :
+   `light-dark(claire, sombre)`. Elle choisit selon `color-scheme` : sombre partout par défaut, clair sous html.clair.
+   Ce fichier, injecté en tout dernier, pose l'interrupteur et ce qui ne se déduit pas d'une couleur. */
+:root{color-scheme:dark}
+html.v2.clair{color-scheme:light;--jd-cs:light}
+/* Ce qui reste sombre en mode clair : le monde 3D (une scène, son interface par-dessus), les certificats (des images
+   à partager, dessinées en noir). */
+html.v2.clair :is(#md,#vc-ov){--jd-cs:dark;color-scheme:dark}
+/* La vitrine des certificats (le trésor de l'accueil, le coffre-fort) : chaque carte est un certificat, l'image qu'ouvre un
+   clic (#vc-ov) ; elle garde sa matière en clair — le noir, la lueur et le liseré verts, le record en or, le montant en
+   blanc —, posée sur la plaque blanche comme un objet (son ombre : à la fin du fichier). Ses jumelles claires en faisaient
+   une carte blanche, et du record un dégradé d'or à moitié effacé au montant noir (capture de l'utilisateur, 19 octobre
+   2026). La carte « + N dans la comptabilité » n'est pas un certificat : elle suit l'apparence. */
+html.v2.clair .a2-ce:not(.plus){--jd-cs:dark;color-scheme:dark}
+/* Le passage d'une apparence à l'autre se fait d'un coup (sans les transitions des modules). */
+html.jd-app-bascule,html.jd-app-bascule *,html.jd-app-bascule *::before,html.jd-app-bascule *::after{transition:none!important}
+/* La porte du coffre (le trésor de l'accueil et du coffre-fort) : un objet d'or sur une porte noire, qui garde son
+   dessin. */
+html.v2.clair .vt-cf2{--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* Le papier du bilan (l'aperçu et l'impression) : ses couleurs sont celles d'une page blanche, dans les deux
+   apparences — ses jumelles se lisent comme en sombre, c'est-à-dire telles qu'elles ont été écrites. */
+html :is(.cpb-doc,#cpb-print){--jd-cs:dark;color-scheme:dark!important}
+/* Le Mode Trading : le texte et les icônes teintés de la couleur d'un bloc, plus foncés sur le clair (ils mêlaient la
+   couleur au blanc ; en clair, au noir). */
+html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b,.mt-bf-l,.mt-ombre,.mt-chip-b){
+  --mt-ct:color-mix(in oklab,var(--mt-c,#1D1D1F) 56%,#000);--mt-ci:color-mix(in oklab,var(--mt-c,#1D1D1F) 64%,#000)}
+/* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
+   écran de Comparer, le compte à rebours du Mode Trading. */
+html.v2.clair :is(#sf-story,#wow-cine,#mt-cine){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* La carte du Nasdaq 100 du Mode Trading : le dessin de TradingView, gardé tel quel par l'utilisateur (le cadre noir, les
+   sept crans pleins, le symbole et la variation en blanc) ; en clair, elle le garde, comme un écran posé dans la salle — ses
+   jumelles claires mettaient le texte en noir sur des cases rouge et vert foncé. La carte qui arrive, elle, suit la salle. */
+html.v2.clair .mt-carte:not(.mt-carte-att){--jd-cs:dark;color-scheme:dark}
+/* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
+   rouge se lise sur le clair. */
+html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}
+/* Les logos des prop firms (et des plateformes) : dessinés pour une tuile sombre (souvent un symbole blanc), ils la gardent en clair, comme
+   une icône d'app garde son fond — sur une tuile devenue blanche, ils disparaissaient. Seulement une tuile qui porte un
+   logo : un sigle (pas de logo) suit l'apparence. La parenthèse vide :is(…,#jdc#jdc#jdc) donne la force de trois
+   identifiants (comme le #ap d'apple.css) : elle passe devant les fonds que les modules posent sur leurs tuiles. */
+html.v2.clair :is(.jd-flogo,.cpf-logo,.cpf-plat,.cpt-lg,.v7-firme,.cy2-f-lg,.vt-cp-lg,#jdc#jdc#jdc):has(>img),
+html.v2.clair :is(.obj-c-logo,#jdc#jdc#jdc):has(img){--jd-cs:dark;color-scheme:dark;background-color:#1C1C1E!important}
+
+/* ══ LA MATIÈRE CLAIRE (choix de l'utilisateur, 18 octobre 2026 : « la clair doit être au même niveau que la sombre ») ══════
+   Les jumelles de clair.py donnent les bonnes couleurs, pas la matière : sur le sombre, une plaque se détache par sa teinte et
+   son arête de lumière ; sur le clair, par le blanc, un filet et une ombre douce (iOS 26 et macOS 26 en mode clair). Chaque
+   jeton redéfini ici garde sa valeur sombre dans light-dark(clair, sombre) : ce qui reste sombre dans la page claire (la
+   porte du coffre, les certificats, le monde…) le lit tel qu'en sombre. Les ombres passent par des !important plus forts que
+   la règle qui les retire toutes (v2.css). */
+html.v2.clair{
+  /* les plaques : le blanc, un filet, l'ombre en deux couches (le contact, puis la portée) — glissée dans l'arête, elle va
+     d'elle-même à chaque plaque qui la porte */
+  --lg-teinte:light-dark(#FFFFFF,rgba(20,20,22,.6));
+  --lg-teinte-forte:light-dark(rgba(255,255,255,.97),rgba(18,18,20,.58));
+  --lg-voile:linear-gradient(180deg,light-dark(rgba(255,255,255,0),rgba(255,255,255,.06)),light-dark(rgba(255,255,255,0),rgba(255,255,255,.016)) 42%,light-dark(rgba(255,255,255,0),rgba(255,255,255,.022)));
+  --lg-filet:light-dark(rgba(0,0,0,.065),rgba(255,255,255,.085));
+  --lg-arete:inset 0 1px 0 0 light-dark(rgba(255,255,255,0),rgba(255,255,255,.13)),inset 0 -1px 0 0 light-dark(rgba(255,255,255,0),rgba(255,255,255,.03)),
+    0 0 0 .5px light-dark(rgba(0,0,0,.035),transparent),0 1px 2px light-dark(rgba(0,0,0,.05),transparent),0 14px 34px -18px light-dark(rgba(0,0,0,.2),transparent);
+  --jd-ombre:0 0 0 .5px rgba(0,0,0,.035),0 1px 2px rgba(0,0,0,.05),0 14px 34px -18px rgba(0,0,0,.2);
+  /* les commandes de verre (boutons, boutons ronds) : blanches, un filet, une petite ombre */
+  --ap-verre:light-dark(#FFFFFF,rgba(255,255,255,.075));--ap-verre-h:light-dark(#F6F6F8,rgba(255,255,255,.115));--ap-verre-a:light-dark(#EDEDF0,rgba(255,255,255,.16));
+  --ap-arete:inset 0 1px 0 0 light-dark(rgba(255,255,255,0),rgba(255,255,255,.2)),inset 0 -1px 0 0 light-dark(rgba(255,255,255,0),rgba(255,255,255,.05)),
+    inset 0 0 0 1px light-dark(rgba(0,0,0,.07),rgba(255,255,255,.07)),0 1px 2px light-dark(rgba(0,0,0,.06),transparent),0 3px 8px -3px light-dark(rgba(0,0,0,.08),transparent);
+  /* les plaques flottantes (menus, popovers, fenêtres, alertes, palette) : le verre épais clair, une vraie ombre portée */
+  --ap-plaque:light-dark(rgba(255,255,255,.86),rgba(30,30,33,.74));
+  --ap-plaque-arete:inset 0 1px 0 0 light-dark(rgba(255,255,255,.8),rgba(255,255,255,.16)),inset 0 0 0 1px light-dark(rgba(0,0,0,.06),rgba(255,255,255,.09)),
+    0 2px 6px light-dark(rgba(0,0,0,.06),transparent),0 18px 50px -12px light-dark(rgba(0,0,0,.24),transparent);
+  /* la piste des sélecteurs segmentés et des recherches : celle d'Apple en clair */
+  --ap-piste:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+  /* l'action principale : la capsule teintée d'or, plus dense sur le blanc, un filet d'or et le texte d'or bruni (jamais l'or
+     plein) */
+  --ov-fond:linear-gradient(180deg,light-dark(rgba(230,196,92,.36),rgba(222,186,82,.24)),light-dark(rgba(208,168,50,.28),rgba(212,175,55,.17)));
+  --ov-fond-h:linear-gradient(180deg,light-dark(rgba(230,196,92,.46),rgba(222,186,82,.32)),light-dark(rgba(208,168,50,.36),rgba(212,175,55,.23)));
+  --ov-txt:light-dark(#5E4300,#F1DB94);--ov-txt-h:light-dark(#4A3400,#FBEBB8);
+  --ov-arete:inset 0 1px 0 light-dark(rgba(255,255,255,.55),rgba(255,240,200,.16)),inset 0 0 0 1px light-dark(rgba(168,124,16,.3),rgba(233,199,95,.14)),0 1px 2px light-dark(rgba(110,78,0,.12),transparent);
+  /* le bandeau « Bonjour » : plus de lavis doré, une lueur d'or à peine dans le coin */
+  --v-mesh:radial-gradient(42% 70% at 86% 0%,rgba(212,175,55,.085),transparent 70%),radial-gradient(30% 60% at 100% 60%,rgba(212,175,55,.05),transparent 72%);
+}
+/* La page : un gris un peu plus soutenu que le fond groupé d'iOS (entre lui et la fenêtre de macOS), pour que les plaques
+   blanches s'en détachent — tout n'est plus blanc */
+html.v2.clair :is(body,#jdc#jdc#jdc#jdc#jdc){background:#EBEBF0!important}
+/* La barre du haut et sa bande : le verre blanc de la barre d'outils, une ombre douce sous la bande (jamais de filet entre
+   elles) ; la loupe et le bouton du menu, dessinés en masque par apple.js, prennent l'encre du clair. */
+html.v2.clair :is(.hud-bar,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.8)!important}
+html.v2.clair.v2-a-tick :is(.v2-tick,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.8)!important;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 22px -14px rgba(0,0,0,.16)!important}
+html.v2.clair .hud-status .hud-act::before,html.v2.clair .nav-burger::before{background:#1D1D1F!important}
+/* Le menu de gauche : le panneau de verre blanc qui flotte, l'entrée choisie en gris */
+html.v2.clair :is(.sidebar,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.76)!important;border-color:rgba(0,0,0,.06)!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px -20px rgba(0,0,0,.2)!important}
+html.v2.clair :is(.v2-nav-ind,#jdc#jdc#jdc#jdc#jdc){background:rgba(0,0,0,.065)!important;box-shadow:none!important}
+/* Les plaques qui n'avaient pas d'ombre en sombre (leur teinte suffisait) : la même que les autres */
+html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.cpx-une-c,.cpx-int-c,.emp-hero,
+  .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
+/* Les plaques dont le voile de lumière devenait un voile gris : blanches */
+html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+/* Le pouce des sélecteurs segmentés : blanc, l'ombre d'iOS (il glisse au-dessus de la piste) */
+html.v2.clair :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
+  .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
+  .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#jdc#jdc#jdc#jdc#jdc)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
+  background:#FFFFFF!important;color:#1D1D1F!important;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+/* Les mots géants : plus discrets encore (le gris sur le blanc se voit plus que le blanc sur le noir) */
+html.v2.clair :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
+  :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
+  .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
+  .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#jdc#jdc#jdc#jdc#jdc){
+  background:linear-gradient(180deg,rgba(60,60,67,.055),rgba(60,60,67,.008) 88%)!important;-webkit-background-clip:text!important;background-clip:text!important}
+/* La médaille des comptes : sur le clair, le disque prend le dégradé du ton vers le blanc (le métal clair), la piste une
+   teinte pâle du ton, comme les anneaux d'Activité d'Apple en mode clair */
+html.v2.clair .cpt-md{--e0:#34C759;--e1:#A9E5BA;--e2:#F1FAF3;--ec:rgba(52,199,89,.34);--ed:#FFFFFF}
+html.v2.clair :is(.cpt-c.t-neg,#modal-hero.t-neg,.a2-ca.neg) .cpt-md{--e0:#FF3B30;--e1:#FFB2AD;--e2:#FFF2F1;--ec:rgba(255,59,48,.3);--ed:#FFFFFF}
+html.v2.clair :is(.cpt-c.t-nul,#modal-hero.t-nul,.a2-ca.nul) .cpt-md{--e0:#FF9500;--e1:#FFD090;--e2:#FFF6EA;--ec:rgba(255,149,0,.34);--ed:#FFFFFF}
+html.v2.clair :is(.cpt-c.t-vide,#modal-hero.t-vide,.a2-ca.vide) .cpt-md{--e0:#AEAEB2;--e1:#D9D9DD;--e2:#F4F4F6;--ec:rgba(60,60,67,.14);--ed:#FFFFFF}
+html.v2.clair :is(.cpt-c.t-off,#modal-hero.t-off) .cpt-md{--e0:#C7C7CC;--e1:#E3E3E7;--e2:#F5F5F7;--ec:rgba(60,60,67,.12);--ed:#FFFFFF}
+html.v2.clair .cpt-md-tr{background:color-mix(in srgb,var(--cs,#34C759) 16%,#FFFFFF)!important}
+html.v2.clair .cpt-md-in{background:radial-gradient(circle at 50% 30%,#FFFFFF 0,#FCFCFD 62%,#F5F5F7 100%)!important}
+/* La porte du coffre : sur le clair, un cadran noir entier (la bague des mois comprise), posé comme un objet, une ombre douce
+   et un filet d’or, un peu de marge pour la bague des mois ; plus de grande ombre noire autour */
+html.v2.clair .vt-cf2 .vt-cf-svg{box-sizing:border-box;padding:3.5%;border-radius:50%;background:radial-gradient(circle at 50% 36%,#24221F 0,#131211 58%,#0A0909 100%);
+  box-shadow:0 0 0 1px rgba(196,155,44,.42),0 26px 50px -22px rgba(0,0,0,.42),0 6px 14px -6px rgba(0,0,0,.18)!important}
+html.v2.clair :is(#vt-host,#acc2) .vt-salle .vt-cf{filter:none!important}
+/* Les salles plein écran (le Mode Trading, l'équation) : le même gris sous leurs plaques blanches */
+html.v2.clair #mt{background:#EBEBF0}
+html.v2.clair #eq{background:#EBEBF0!important}
+html.v2.clair .mt-fond{display:none}
+/* Le pouce des interrupteurs : la petite ombre du pouce d'iOS (blanc sur la piste claire, il se perdait) */
+html.v2.clair :is(.pf-sw,.cpa-int,#ob .ob-sw,#view-sim .rv-sw,#jdc#jdc#jdc#jdc#jdc)>i,html.v2.clair :is(#sw .sw-sw,.swd .sw-sw,#jdc#jdc#jdc#jdc#jdc) i,
+html.v2.clair :is(.cm-sw-t,#soc-host .cc-sw,.cpf-sw,#jdc#jdc#jdc#jdc#jdc)>i::after,html.v2.clair :is(.cpf-tgl,#jdc#jdc#jdc#jdc#jdc)>span::after,
+html.v2.clair :is(#mt .mt-sw,#jdc#jdc#jdc#jdc#jdc) i::after{
+  box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06)!important}
+/* Les pastilles de filtre et les onglets choisis : le même pouce blanc et son ombre */
+html.v2.clair :is(.kal-couches,.dsc-r-j,.dc2-cats,.dc2-dks,.cpa-chips,.kal-p-tags,.sf-new-jours,.sp-e-tags,.cpa-tabs,.cpf-zone .cpf-ptabs,.pf-nav,#jdc#jdc#jdc#jdc#jdc)>:is(.on,.active,[aria-pressed=true],[aria-checked=true],[aria-selected=true]){
+  background:#FFFFFF!important;color:#1D1D1F!important;box-shadow:0 0 0 .5px rgba(0,0,0,.05),0 2px 6px rgba(0,0,0,.1),0 1px 1px rgba(0,0,0,.04)!important}
+/* L'écran d'accès : les champs et les onglets d'Apple en clair (un remplissage discret, sans creux) ; les nappes d'or à peine */
+html.v2.clair #login-overlay .au-in input{background:rgba(118,118,128,.08)!important;border-color:rgba(0,0,0,.08)!important;box-shadow:none!important}
+html.v2.clair #login-overlay .au-in input:hover{border-color:rgba(0,0,0,.14)!important}
+html.v2.clair #login-overlay .au-in input:focus{background:#FFFFFF!important;border-color:rgba(176,132,24,.55)!important;box-shadow:0 0 0 4px rgba(212,175,55,.16)!important}
+html.v2.clair #login-overlay .au-in input::placeholder{color:rgba(60,60,67,.42)!important}
+html.v2.clair #login-overlay .au-seg{background:rgba(118,118,128,.12)!important;border-color:transparent!important;box-shadow:none!important}
+html.v2.clair .au-seg-i{background:#FFFFFF;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+html.v2.clair .au-blob{opacity:.3}
+/* L'onboarding : sa nappe d'or plus discrète */
+html.v2.clair #ob .ob-aur.a{opacity:.45}
+/* Mon profil : le bandeau, une lueur d'or légère au lieu du lavis */
+html.v2.clair .pf-hero{background:radial-gradient(80% 140% at 0% 0%,rgba(212,175,55,.1),transparent 60%),#FFFFFF!important;border-color:rgba(176,132,24,.18)!important;
+  box-shadow:var(--jd-ombre)!important}
+/* Le taureau d'or sur le blanc (la barre du haut, l'équation, le Mode Trading) : le même dessin, un or un peu plus profond */
+html.v2.clair :is(.hud-seal>svg,.eq-sceau,.mt-sceau){filter:brightness(.84) saturate(1.25) contrast(1.08)}
+/* Le taureau du net réel, dans la bande : sa tuile sombre, comme les logos des prop firms à côté de lui */
+html.v2.clair :is(.v2-tk-seau,.v2-tk.net.up .v2-tk-seau,.v2-tk.net.down .v2-tk-seau,#jdc#jdc#jdc#jdc#jdc){--jd-cs:dark;color-scheme:dark;background:#1C1C1E!important}
+/* Les couleurs d'identité posées par les scripts (les catégories du dictionnaire) : faites pour le noir, les plus pâles
+   (l'argent des ordres, le rose de la psychologie) se perdaient sur le blanc ; leur clarté plafonne, leur teinte reste */
+@supports (color:oklch(from red l c h)){
+  html.v2.clair :is(.dc2-pt,#jdc){background:oklch(from var(--c,#8E8E93) min(l,.66) c h)}
+  html.v2.clair :is(.dc2-ct,#jdc){color:oklch(from var(--c,#8E8E93) min(l,.58) c h)}
+}
+/* ═══ La deuxième passe (18 octobre 2026, après « c'est mieux ») : ce qui sentait encore la conversion ═══ */
+/* Les pouces des sélecteurs segmentés des modules, posés sur leur piste : blancs, avec l'ombre d'iOS (sans elle, le pouce
+   blanc ne se détachait pas de la piste claire) */
+html.v2.clair :is(.sj-mode>button[aria-checked=true],.sj-res>button[aria-checked=true],.sj-ov .sj-sc>button[aria-checked=true],.obj-ov .obj-seg button.on,
+  #account-page-host .cpd-bt.on,#account-page-host #modal-days .k-res .day-st-btn.active,#account-page-host #modal-days .k-note .score-cell.cpd-sel,
+  #account-page-host .cpd .dd-seg.on,.cpg-rail .chart-tab.active,#account-page-host .cpd-ana-seg>button.on,#cpt-bar .acc-seg-b.on,
+  :is(#soc-host,#wow-cine) .cc-vit button.on,#eq .eq-cr-seg button.on,#eq .eq-seg3>.eq-s3.on,.cpa-seg button.on,.cp-vue button.on,.cpb-seg>button.on,
+  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,.jdm-pouce,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+/* Les cartes posées sur la page, qui devenaient plus sombres qu'elle (le voile clair du sombre changé en voile gris) :
+   blanches, l'ombre des plaques — le conseil des Statistiques, le mur vide d'un profil, les intentions du comparateur, et
+   dans les pages pleines de l'équation (le chemin, la fiche d'un voyant) ce que Minotor voit, les cartes à choisir et les
+   comptes. Une carte choisie garde son filet. */
+html.v2.clair :is(#st2-faire .st2-ct,.cm-mur-vide,.cpf-zone .cpx-int-c,#eq .eq-chp .eq-lu,#eq .eq-vfp .eq-lu,#eq .eq-fq.ch .eq-fq-b,#eq .eq-chp .eq-s3,
+  #eq .eq-vfp .eq-cp:not(.eq-gr-m>.eq-cp),#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;background-image:none!important;box-shadow:var(--jd-ombre)!important}
+html.v2.clair :is(#eq .eq-fq.ch .eq-fq-b:not(.on),#eq .eq-chp .eq-s3:not(.on),.cpf-zone .cpx-int-c,#jdc#jdc#jdc#jdc#jdc){border-color:rgba(0,0,0,.05)!important}
+html.v2.clair :is(#eq .eq-fq.ch .eq-fq-b:not(.on):hover,#eq .eq-chp .eq-s3:not(.on):hover,.cpf-zone .cpx-int-c:hover,#jdc#jdc#jdc#jdc#jdc){background:#FAFAFC!important;border-color:rgba(0,0,0,.1)!important}
+html.v2.clair :is(#eq .eq-fq.ch .eq-fq-b.on,#eq .eq-chp .eq-s3.on,#jdc#jdc#jdc#jdc#jdc){border-color:#1D1D1F!important}
+/* Les tuiles de la mosaïque d'Explorer, dans leur plaque blanche : le gris du fond groupé (blanches sur blanc, on ne voyait
+   plus où elles commençaient) */
+html.v2.clair :is(.cm-xp-mo>.cm-tuile,#jdc#jdc#jdc#jdc#jdc){background:#F2F2F7!important}
+/* Les sélections faites du gris du pouce hors d'une piste — une tuile, une pastille, une date — devenaient blanches sur du
+   blanc : en clair, le libellé d'Apple en plein et le texte en blanc, comme la date choisie du Calendrier d'iOS et les
+   pastilles choisies d'Apple Musique. Le jour d'une séance, l'actif et les comptes d'une position, ta forme, un repère du
+   stress test, le départ d'une stratégie, la branche de l'avis, le jour de Comparer, aujourd'hui dans le calendrier et dans
+   les cinq semaines de la Discipline. */
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,.eq-avv-br i.on,
+  #soc-host .cc-j.on,:is(#kal,#kal-home) .kal-j.auj .kal-j-n,#dsc .dsc-mj.auj b,#jdc#jdc#jdc#jdc#jdc){
+  background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,.swf-c.on,:is(#sw,.swd) .sw-fo.on,:is(#sw,.swd) .sw-pr.on,#eq .eq-cr-d.on,#soc-host .cc-j.on,#jdc#jdc#jdc#jdc#jdc) :is(b,strong,span:not([class*=lg]):not([class*=logo]),small,em,i:not(.jd-flogo)){
+  color:#FFFFFF!important}
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true],.swf-ti.on,:is(#sw,.swd) .sw-pr.on,#soc-host .cc-j.on,#jdc#jdc#jdc#jdc#jdc) :is(em,small,.cc-j-s,.cc-j-m){color:rgba(255,255,255,.72)!important}
+html.v2.clair :is(.sj-ov .sj-j[aria-checked=true] .sj-j-pt,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
+html.v2.clair :is(#eq .eq-cr-d.on span,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.18)!important;color:#FFFFFF!important}
+html.v2.clair :is(#soc-host .cc-j.on .cc-j-p em,#jdc#jdc#jdc#jdc#jdc){color:#FFFFFF!important}
+/* Le pouce du sommaire de la fiche, dans sa barre de verre blanc : la lentille grise d'iOS (blanc sur blanc, il disparaissait) */
+html.v2.clair :is(.cpd-nav-pil,#jdc#jdc#jdc#jdc#jdc){background:rgba(118,118,128,.14)!important;box-shadow:none!important}
+/* La période affichée des Objectifs et le jour d'aujourd'hui des Statistiques : un gris qui se voit sur le blanc */
+html.v2.clair :is(.obj-cb-b.sel,#jdc#jdc#jdc#jdc#jdc){background:rgba(118,118,128,.14)!important}
+html.v2.clair :is(#st2 .st2-dg-c.auj,#jdc#jdc#jdc#jdc#jdc){background:rgba(118,118,128,.12)!important}
+/* Les capsules de verre de l'équation et du Mode Trading (« Ta stratégie », « Écrire mon avis », « Choisir · 36/36 ») : le
+   bouton blanc du clair et sa petite ombre (un voile gris sur du blanc ne se voyait pas) */
+html.v2.clair :is(#eq .eq-pil:not(.or),#mt .mt-pil.bt:not(.on),#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:0 1px 2px rgba(0,0,0,.06),0 2px 6px -2px rgba(0,0,0,.08)!important}
+html.v2.clair :is(#eq .eq-pil:not(.or):hover,#mt .mt-pil.bt:not(.on):hover,#jdc#jdc#jdc#jdc#jdc){background:#F6F6F8!important}
+/* Le score de l'équation, dans son anneau : en clair, une piste pâle du ton du feu et l'arc des couleurs claires d'Apple (la
+   piste sombre du sombre, écrite dans le dessin, faisait un anneau presque noir) */
+html.v2.clair .eq-sa circle:not(.eq-sa-a){stroke:#E5E5EA}
+html.v2.clair .eq-sa.e-v circle:not(.eq-sa-a){stroke:#D6F4DE}
+html.v2.clair .eq-sa.e-a circle:not(.eq-sa-a){stroke:#FDEDD3}
+html.v2.clair .eq-sa.e-r circle:not(.eq-sa-a){stroke:#FFD8D6}
+html.v2.clair .eq-sa.e-v .eq-sa-a{stroke:#34C759}
+html.v2.clair .eq-sa.e-r .eq-sa-a{stroke:#FF3B30}
+html.v2.clair .eq-sa.e-x .eq-sa-a{stroke:#AEAEB2}
+/* Les curseurs (la part réinvestie de Cycles, le stress test du Swing) : le bouton blanc d'iOS et son ombre (gris ou blanc
+   sur blanc, il se perdait) */
+html.v2.clair :is(#view-sim .rv-sl-o,:is(#sw,.swd) .sw-sl-p,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;border-color:transparent!important;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 3px 8px rgba(0,0,0,.16),0 3px 1px rgba(0,0,0,.06)!important}
+/* Les champs : sans le creux du sombre (son dégradé devenait une bande grise en haut du champ) — le remplissage discret
+   d'Apple ; les champs de date et les listes de choix gardent leur icône */
+html.v2.clair :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-overlay,#jdc#jdc#jdc#jdc#jdc) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=date]):not([type=month]):not([type=time]):not([type=week]):not([type=datetime-local]):not(.jd-dt),textarea){
+  background-image:none!important}
+/* Le titre du comparateur : son mot d'or, plus profond sur le blanc (l'or pâle fait pour le noir s'y effaçait) */
+html.v2.clair :is(.cpf-zone .cpx-hero h1 em,#jdc#jdc#jdc#jdc#jdc){background:linear-gradient(180deg,#C99A2E,#A87A12 55%,#8A6300)!important;-webkit-background-clip:text!important;background-clip:text!important}
+/* ═══ La vitrine des certificats (19 octobre 2026, capture de l'utilisateur : la carte Record cassée en clair) ═══ */
+/* Les certificats, restés noirs (en tête du fichier), posés sur le blanc comme des objets : le contact, puis une ombre
+   douce (l'ombre noire du sombre y faisait une tache) ; le record, l'ombre chaude d'un objet doré au lieu de sa lueur ;
+   au survol, ils se soulèvent un peu plus. */
+html.v2.clair :is(.a2-ce:not(.plus),#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(224,248,230,.1),0 0 0 .5px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.08),0 12px 24px -14px rgba(0,0,0,.4)!important}
+html.v2.clair :is(.a2-ce.rec,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(255,246,210,.45),inset 0 0 0 1px rgba(255,226,140,.15),0 0 0 .5px rgba(120,86,10,.25),0 1px 2px rgba(0,0,0,.08),
+    0 12px 24px -14px rgba(120,86,10,.55)!important}
+html.v2.clair :is(.a2-ce:not(.plus):not(.rec):hover,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(224,248,230,.12),0 0 0 .5px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.08),0 18px 30px -16px rgba(0,0,0,.46)!important}
+html.v2.clair :is(.a2-ce.rec:hover,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(255,246,210,.5),inset 0 0 0 1px rgba(255,226,140,.18),0 0 0 .5px rgba(120,86,10,.28),0 2px 4px rgba(0,0,0,.08),
+    0 18px 30px -16px rgba(120,86,10,.6)!important}
+/* Leur ombre a sa place dans le rail qui défile (il la coupait net à 10 px sous les cartes, un trait sur le blanc) : le rail
+   gagne en bas ce qu'il rend par sa marge, la page ne bouge pas d'un pixel */
+html.v2.clair #acc2 .a2-vit-r{padding-bottom:28px;margin-bottom:-18px}
+@media (max-width:640px){html.v2.clair #vt-host .vt-vit-r{padding-bottom:28px;margin-bottom:-14px}}
+/* L'anneau de focus, tracé sur la plaque blanche autour du certificat : celui du clair (le blanc du sombre ne s'y voyait pas) */
+html.v2.clair :is(.a2-ce:not(.plus):focus-visible,#jdc#jdc#jdc#jdc#jdc){outline-color:rgba(0,0,0,.54)!important}

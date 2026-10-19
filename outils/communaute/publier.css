@@ -150,6 +150,10 @@ html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:
 .cm-g-rp{position:absolute;inset:0;padding:16px 0 10px;display:flex;align-items:flex-end}
 .cm-g-rp .cm-cv{width:100%}
 .cm-g>.cm-g-k{margin:10px 16px 2px}
+/* « Vérifiée » (une séance arrivée de Tradovate par la synchro) : dans l'en-tête, avant « Agrandir » ; sous la courbe d'un
+   repartage */
+.cm-g-h>.cm-vrf{margin-top:4px}
+.cm-g-v{display:flex;margin:8px 0 0}
 .cm-g>.cm-prs{margin:12px 16px 0}
 .cm-g.mini{padding:12px 12px 10px}
 .cm-g.mini .cm-g-h{margin-bottom:8px;padding:0}
@@ -205,6 +209,14 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
 .cm-cert svg{width:15px;height:15px}
 .cm-cert svg .p{fill:#fff}
 .cm-cert svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.2}
+/* « Vérifiée » : une séance publiée dont les trades viennent de Tradovate (la synchro de Minotor) — la pastille de
+   « Certifié » ; sur une tuile du mur, le sceau seul à côté du jour. */
+.cm-vrf{cursor:default}
+.cm-act-h>.cm-vrf{margin-top:1px}
+.cm-tuile-v{display:inline-flex;vertical-align:-2px;margin-left:5px}
+.cm-tuile-v svg{width:12px;height:12px}
+.cm-tuile-v svg .p{fill:#fff;stroke:none}
+.cm-tuile-v svg .c{fill:none;stroke:#1C1C1E;stroke-width:2.4}
 
 /* ═══ UNE ANNONCE, UNE NEWS : une affiche ═══
    La ligne de tête en petites capitales (un point orange quand l'impact est fort), le titre en grand, le jour et

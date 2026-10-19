@@ -133,8 +133,8 @@ function jdModeChoisir(m,o){
   if(!Array.isArray(d.modes)||d.modes.indexOf(m)<0)d.modes=(Array.isArray(d.modes)?d.modes:['scalping']).concat([m]).filter(function(x,i,a){return a.indexOf(x)===i});
   try{if(typeof saveUserData==='function')saveUserData(d)}catch(e){console.error('mode:',e)}
   var accueil=typeof currentView==='undefined'||currentView==='home';
-  // Les pages qui ont leur version swing (Mes comptes, la fiche d'un compte : outils/swing/sw-comptes.js, sw-fiche.js)
-  // passent au nouveau mode sur place ; depuis une autre page, la bascule de la barre du haut (o.aller) mène au tableau de
+  // Les pages qui ont leur version swing (Mes comptes, la fiche d'un compte : outils/swing/sw-comptes.js, sw-fiche.js ; le
+  // comparateur) passent au nouveau mode sur place ; depuis une autre page, la bascule de la barre du haut (o.aller) mène au tableau de
   // bord du nouveau mode.
   var ici=!accueil&&jdModePageSur(currentView);
   var poser=function(){
@@ -154,6 +154,7 @@ var JDM_PAGES=['risk','stats','calendar','goals','compta-global','compta-mensuel
 function jdModePageSur(v){return v==='dashboard'||v==='account'&&typeof currentAccount!=='undefined'&&!!currentAccount||JDM_PAGES.indexOf(v)>=0}
 function jdModePageRendre(v){
   if(v==='dashboard'){window.cptEntree=true;if(typeof renderAccounts==='function')renderAccounts();window.scrollTo(0,0)}
+  else if(v==='comparateur'){if(typeof cpf!=='undefined')cpf.fiche='';if(typeof renderComparateur==='function')renderComparateur();window.scrollTo(0,0)}
   else if(v==='account'&&typeof openAccountPage==='function'){var d=getUserData();if(d&&d.accounts&&d.accounts[currentAccount]){openAccountPage(currentAccount);window.scrollTo(0,0)}else if(typeof switchView==='function')switchView('home')}
   else if(jdModeRenduSection(v)){}
   else if(JDM_PAGES.indexOf(v)>=0&&typeof switchView==='function')switchView(v);

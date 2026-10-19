@@ -8,7 +8,9 @@
  *   file    : {env|compte : {id du trade : trade}}, les 10 derniers jours ;
  *   envoye  : {env|compte : {id du trade : 1}}, ce que Minotor a accusé ;
  *   comptes : les comptes Tradovate vus ; envoyer : ceux que Minotor veut ;
- *   rp      : le P&L réalisé du jour de chaque compte (contrôle de complétude) ;
+ *   rp      : les soldes du jour de chaque compte : le P&L réalisé (contrôle de complétude),
+ *             le solde du compte et son heure (Minotor y voit un payout : le solde qui baisse sans trade) ;
+ *   pos     : {env|compte : {at, liste}}, ses positions ouvertes (l'horloge de la position) ;
  *   maj     : change quand un trade attend Minotor (l'onglet Minotor l'écoute) ;
  *   origine : l'adresse du dernier onglet Minotor qui s'est présenté.
  * Dans chrome.storage.session (survit au sommeil du worker) : la santé du flux.
@@ -16,11 +18,11 @@
  * l'onglet Tradovate vers l'onglet Minotor du même navigateur. */
 'use strict';
 
-var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck'];
+var CLES = ['file', 'envoye', 'comptes', 'envoyer', 'uid', 'rp', 'origine', 'maj', 'histo', 'histoAck', 'pos'];
 var JOURS = 10;                             // au-delà, le relevé CSV prend le relais
 // histo    : {env|compte : {csv, at, emp}}, le relevé « Performance » capté (tout l'historique) ;
 // histoAck : {env|compte : emp}, le relevé déjà importé par Minotor.
-var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {} };
+var S = { file: {}, envoye: {}, comptes: {}, envoyer: [], uid: '', rp: {}, origine: '', maj: 0, histo: {}, histoAck: {}, pos: {} };
 var sante = {};                             // env → {derniere}
 var pret = charger();
 
@@ -33,7 +35,7 @@ function charger() {
         S.file = o.file || {}; S.envoye = o.envoye || {}; S.comptes = o.comptes || {};
         S.envoyer = Array.isArray(o.envoyer) ? o.envoyer : []; S.uid = o.uid || '';
         S.rp = o.rp || {}; S.origine = o.origine || ''; S.maj = o.maj || 0;
-        S.histo = o.histo || {}; S.histoAck = o.histoAck || {};
+        S.histo = o.histo || {}; S.histoAck = o.histoAck || {}; S.pos = o.pos || {};
         un();
       });
     } catch (e) { un(); }
@@ -78,15 +80,34 @@ function recevoir(m) {
   var parCle = {};
   (m.soldes || []).forEach(function (s) {
     if (!s || s.cid == null) return;
-    var cle = env + '|' + s.cid;
-    (parCle[cle] = parCle[cle] || []).push({ cid: s.cid, td: s.td, pnl: s.pnl });
+    var cle = env + '|' + s.cid, o = { cid: s.cid, td: s.td, pnl: s.pnl };
+    if (s.amt != null) o.amt = s.amt;
+    if (s.ts != null) o.ts = s.ts;
+    (parCle[cle] = parCle[cle] || []).push(o);
   });
   Object.keys(parCle).forEach(function (cle) {
     var l = parCle[cle].sort(function (a, b) { return a.td < b.td ? -1 : a.td > b.td ? 1 : 0; });
-    if (JSON.stringify(S.rp[cle]) !== JSON.stringify(l)) { S.rp[cle] = l; change = true; }
+    if (JSON.stringify(S.rp[cle]) !== JSON.stringify(l)) {
+      S.rp[cle] = l; change = true;
+      if (S.envoyer.indexOf(cle) >= 0) attend = true;   // un solde qui bouge (un payout ?) : Minotor le lit
+    }
   });
+  // Les positions ouvertes : chaque compte de la publication en a une liste (vide = à plat). Une position d'un compte
+  // relié réveille Minotor quand elle change, et à chaque publication complète (une par minute) tant qu'elle est ouverte.
+  if (Array.isArray(m.positions)) {
+    var parPos = {}, at = Date.now();
+    (m.comptes || []).forEach(function (c) { if (c && c.id != null) parPos[env + '|' + c.id] = []; });
+    m.positions.forEach(function (p) { if (p && p.cid != null) (parPos[env + '|' + p.cid] = parPos[env + '|' + p.cid] || []).push(p); });
+    Object.keys(parPos).forEach(function (cle) {
+      var avant = S.pos[cle] ? JSON.stringify(S.pos[cle].liste) : '[]', l = parPos[cle], lie = S.envoyer.indexOf(cle) >= 0;
+      if (avant !== JSON.stringify(l)) { if (lie) attend = true; change = true; }
+      else if (lie && l.length && m.complet) attend = true;
+      if (l.length || S.pos[cle]) S.pos[cle] = { at: at, liste: l };
+      if (!l.length && avant === '[]') delete S.pos[cle];
+    });
+  }
   if (attend) S.maj = Date.now();           // l'onglet Minotor écoute ce changement
-  if (change) { elaguer(); sauver(); }
+  if (change || attend) { elaguer(); sauver(); }
   sante[env] = { derniere: Date.now() };
   try { chrome.storage.session.set({ sante: sante }); } catch (e) {}
 }
@@ -106,6 +127,10 @@ function lotsEnAttente() {
   });
   return out;
 }
+
+// Les soldes et les positions des comptes reliés (seulement eux).
+function soldesLies() { var o = {}; S.envoyer.forEach(function (cle) { if (S.rp[cle]) o[cle] = S.rp[cle]; }); return o; }
+function positionsLiees() { var o = {}; S.envoyer.forEach(function (cle) { if (S.pos[cle]) o[cle] = S.pos[cle]; }); return o; }
 
 // Minotor accuse les trades qu'il a rangés, un par un : un trade arrivé entre-temps reste dans la file.
 function accuser(cle, ids) {
@@ -175,7 +200,7 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
     if (!msg || !msg.k) { repondre({}); return; }
     if (msg.k === 'tv') { recevoir(msg); repondre({ ok: 1 }); return; }
     if (msg.k === 'histo') { recevoirHisto(msg); repondre({ ok: 1 }); return; }
-    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente() }); return; }
+    if (msg.k === 'pull') { repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), soldes: soldesLies(), positions: positionsLiees() }); return; }
     if (msg.k === 'ready') {
       S.uid = String(msg.uid || '');
       S.envoyer = Array.isArray(msg.envoyer) ? msg.envoyer.slice() : [];
@@ -183,14 +208,15 @@ chrome.runtime.onMessage.addListener(function (msg, sender, repondre) {
       try { o = (sender && (sender.origin || (sender.url && new URL(sender.url).origin))) || ''; } catch (e) {}
       if (/^https:\/\//.test(o)) S.origine = o;
       sauver(['uid', 'envoyer', 'origine']);
-      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente() });
+      repondre({ comptes: S.comptes, lots: lotsEnAttente(), histo: histoEnAttente(), soldes: soldesLies(), positions: positionsLiees() });
       return;
     }
     if (msg.k === 'ack') { accuser(msg.lotId, msg.ids); repondre({ ok: 1 }); return; }
     if (msg.k === 'histoAck') { accuserHisto(msg.cle, msg.emp); repondre({ ok: 1 }); return; }
     if (msg.k === 'etat') {
       var n = 0; lotsEnAttente().forEach(function (l) { n += l.rows.length; });
-      repondre({ uid: S.uid, envoyer: S.envoyer, comptes: S.comptes, enAttente: n, histo: histoEnAttente().length, sante: sante, origine: S.origine });
+      var np = 0; Object.keys(positionsLiees()).forEach(function (k) { np += (S.pos[k].liste || []).length; });
+      repondre({ uid: S.uid, envoyer: S.envoyer, comptes: S.comptes, enAttente: n, histo: histoEnAttente().length, positions: np, sante: sante, origine: S.origine });
       return;
     }
     repondre({});

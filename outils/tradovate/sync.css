@@ -20,6 +20,14 @@ html.v2 .tvx-lie b, html.v2 .tvx-vu b { font-weight: 600; font-size: 14px; displ
 html.v2 .tvx-lie span, html.v2 .tvx-vu span { font-size: 12px; color: var(--ap-txt2, rgba(235,235,245,.62)); }
 html.v2 .tvx-vu-a { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 html.v2 .tvx-vu-a select.jd-sel { min-width: 170px; }
+/* « Créer dans Minotor » (outils/tradovate/nouveau.js) : la feuille du nouveau compte, sa prop firm devinée. */
+html.v2 .tvx-vu { flex-wrap: wrap; }
+html.v2 .tvx-vu-a { flex-wrap: wrap; justify-content: flex-end; }
+html.v2 .tvx-cree { font-size: 12.5px; padding: 6px 12px; }
+@media (max-width: 640px) {
+  html.v2 .tvx-vu-a { width: 100%; justify-content: flex-start; }
+  html.v2 .tvx-vu-a select.jd-sel { flex: 1 1 170px; }
+}
 html.v2 .tvx-x { font-size: 12.5px; padding: 6px 12px; }
 html.v2 .tvx-lie span em.tvx-ok { font-style: normal; color: #30D158; }
 /* L'étape guidée : les trois clics pour récupérer l'historique d'un compte relié. */

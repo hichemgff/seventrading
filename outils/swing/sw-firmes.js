@@ -1,19 +1,24 @@
 /* ═══ MINOTOR — LE COMPARATEUR ET CYCLES EN MODE SWING (outils/swing/sw-firmes.js et sw-firmes.css) ═══
    Demande de l'utilisateur (18 octobre 2026) : « finaliser toutes les sections pour le swing ». Ce qui compte pour un swing
-   trader chez une prop firm de futures : la nuit et le week-end (toutes les firmes du comparateur demandent d'être à plat
-   chaque soir sur leurs comptes d'évaluation et financés — leur heure de flat, celle de Paris ; garder une position la nuit
-   n'y est possible que là où la firme l'autorise, « Ce compte l'autorise » d'Où swinguer), le type de drawdown (EOD : le seuil
+   trader chez une prop firm de futures : la nuit et le week-end (la règle de chaque formule, lue dans le comparateur — cpfSwing
+   d'outils/comparateur/cpf.js : Phidias Premium, DayTraders.com et Elite Trader Funding gardent la nuit et le week-end, le
+   programme Swing de The5ers la nuit seule ; ailleurs tout se ferme chaque soir à l'heure de flat de la firme, celle de Paris,
+   et garder une position la nuit n'y est possible que là où la firme l'autorise pour ton compte, « Ce compte l'autorise »
+   d'Où swinguer), le type de drawdown (EOD : le seuil
    ne bouge qu'à la clôture, un stop large ne le tire pas pendant la séance ; trailing intrajour : chaque gain latent le
    remonte ; statique), la perte max du jour (un gap contre toi peut la toucher), la constance ou la cohérence (une grosse
    journée de swing pèse lourd dans le profit) et les règles des annonces.
    1. La lecture Swing d'une offre (swf2Lecture) : ces cinq points en pastilles d'Apple (.ap-badge), chacun sa bulle (data-tip)
       qui dit pourquoi — l'orange pour ce qui gêne le swing, une coche grise pour ce qui l'aide, le gris pour le neutre (le
-      vert ne dit qu'un gain : pas ici) ; « À plat chaque soir à 22:59 » partout où c'est le cas. Sur les cartes (à la place de
+      vert ne dit qu'un gain : pas ici) ; « Garde la nuit et le week-end », « Garde la nuit · à plat le vendredi » ou « À plat
+      chaque soir à 22:59 » selon la formule (swf2NuitPt ; une firme sans formule, le guide : swf2NuitFirmePt ; « Non précisée »
+      pour la perte max du jour d'un financé reste neutre). Sur les cartes (à la place de
       la lecture Minotor), les lignes de la liste (la colonne « Pour le swing », des symboles), la fiche d'une offre (avant la
       lecture Minotor, une liste d'Apple), la fenêtre de comparaison (la plaque « Pour le swing » en tête) et le guide d'une
       firme (l'encart « Pour le swing » en tête : son heure de flat, chaque formule et la plus adaptée).
-   2. Le score swing (swf2Score, sur 100, interne : jamais affiché), le drawdown d'abord (EOD > statique > trailing) : le
-      drawdown (EOD 45, statique 25, inconnu 15, trailing ou intrajour 0), la perte max du jour (aucune : 20), la constance ou la
+   2. Le rang swing (swf2Cmp) : une formule qui garde la nuit passe devant celles qui se ferment chaque soir (swf2NuitRang),
+      puis le score swing (swf2Score, sur 100, interne : jamais affiché), le drawdown d'abord (EOD > statique > trailing) : le
+      drawdown (EOD 45, statique 25, inconnu 15, trailing ou intrajour 0), la perte max du jour (aucune : 20, non précisée : 10), la constance ou la
       cohérence (aucune : 15, sinon au prorata de son pourcentage), le drawdown face à l'objectif (15 × drawdown ÷ objectif, 15 au
       plus ; un financé : face à 6 % de sa taille ; un compte direct, sans objectif : 7,5), les annonces (autorisées : 5,
       inconnues : 2,5, restreintes : 0). Un EOD passe ainsi devant un trailing même chargé d'une perte max du jour et d'une
@@ -48,6 +53,51 @@ function swf2Flat(F){
   if(typeof swFlatTxt==='function')return swFlatTxt(F);
   var m=/^(\d{1,2})\s*h\s*(\d{2})?/.exec(String(F&&F.flat||''));return m?(+m[1]<10?'0':'')+(+m[1])+':'+(m[2]||'00'):'';
 }
+/* La nuit d'une offre : la règle de sa formule dans le comparateur (cpfSwing : {nuit, weekend, limite, note, src}) ; sans elle,
+   tout se ferme chaque soir à l'heure de flat de la firme. Une offre sans formule (le guide d'une firme, une gamme de Cycles qui
+   n'est reliée à aucune) : ce que disent ses formules. */
+function swf2Sw1(p){try{return typeof cpfSwing==='function'?cpfSwing(p):null}catch(_){return null}}
+// Le rang de la nuit : 2 la nuit et le week-end, 1 la nuit seule, 0 tout se ferme chaque soir.
+function swf2NuitRang(o){var s=swf2Sw1(o&&o.p);return s&&s.nuit?(s.weekend?2:1):0}
+function swf2NomF(p){return String(p&&p.nom||'').replace(/\s*·.*$/,'')}
+var SWF2_LU=' D’après ses règles officielles relevées dans le comparateur : vérifie-les chez elle avant de garder une position.';
+function swf2NuitPt(o,on){
+  var F=o.f||{}, p=o.p||{};
+  if(!p.id)return swf2NuitFirmePt(F,on);
+  var nom=F.nom||'Cette firme', flat=swf2Flat(F), s=swf2Sw1(p), qui=(p.nom?swf2NomF(p)+' chez ':'')+nom;
+  var lim=s&&s.limite?' (la taille permise la nuit : '+s.limite+')':'', note=s&&s.note?' '+String(s.note).trim().replace(/([^.!?])$/,'$1.'):'';
+  if(s&&s.nuit&&s.weekend)return {k:'nuit',sf:'moon',lib:'La nuit et le week-end',e:'aide',txt:'Garde la nuit et le week-end',mot:'garde la nuit et le week-end',
+    tip:qui+' laisse garder une position d’un jour à l’autre, le week-end compris'+lim+'.'+note+SWF2_LU};
+  if(s&&s.nuit)return {k:'nuit',sf:'moon',lib:'La nuit et le week-end',e:'aide',txt:'Garde la nuit'+(flat?' · à plat le vendredi':''),mot:'garde la nuit, pas le week-end',
+    tip:qui+' laisse garder une position la nuit, pas le week-end'+(flat?' : à plat le vendredi à '+flat+' (heure de Paris)':'')+lim+'.'+note+SWF2_LU};
+  return swf2FlatPt(F,on,'sur '+(p.nom?'sa formule '+swf2NomF(p):'cette formule'),p);
+}
+// Tout se ferme chaque soir : l'heure de flat de la firme ; ses autres formules qui gardent la nuit, sinon son exception (son live).
+function swf2FlatPt(F,on,sur,p){
+  var nom=F.nom||'Cette firme', flat=swf2Flat(F);
+  var G=((on==='fin'?F.finances:F.evals)||[]).filter(function(x){var s=swf2Sw1(x);return x!==p&&s&&s.nuit});
+  var exc=!G.length&&typeof cpfSwingExc==='function'?cpfSwingExc(F):'';
+  var aussi=G.length?' Chez elle, '+swf2Liste(G.map(swf2NomF))+(G.length>1?' gardent':' garde')+' la nuit.':exc?' '+exc.charAt(0).toUpperCase()+exc.slice(1)+'.':'';
+  if(!flat)return {k:'nuit',sf:'moon',lib:'La nuit et le week-end',e:'neutre',txt:'Nuit : règle inconnue',mot:'règle de nuit inconnue',
+    tip:'Le comparateur ne dit pas l’heure à laquelle '+nom+' demande d’être à plat : vérifie sa règle avant de garder une position la nuit.'+aussi};
+  return {k:'nuit',sf:'moon',lib:'La nuit et le week-end',e:'gene',txt:'À plat chaque soir à '+flat,mot:'à plat chaque soir à '+flat,
+    tip:nom+' demande d’être à plat chaque soir à '+flat+' (heure de Paris), le week-end compris, '+sur+' : une position gardée la nuit enfreint sa règle, sauf si elle l’autorise pour ton compte. Vérifie-le chez elle, puis dis-le dans « Où swinguer ».'+aussi};
+}
+// La nuit d'une firme (le guide, une gamme de Cycles sans formule) : ce que disent ses formules de l'onglet.
+function swf2NuitFirmePt(F,on){
+  var nom=F.nom||'Cette firme', flat=swf2Flat(F), L=((on==='fin'?F.finances:F.evals)||[]);
+  var G=L.filter(function(p){var s=swf2Sw1(p);return s&&s.nuit}), we=G.filter(function(p){return !!swf2Sw1(p).weekend});
+  if(!G.length)return swf2FlatPt(F,on,'sur ses comptes d’évaluation et financés',null);
+  var lib='La nuit et le week-end', toutes=L.length>1?'toutes ses formules':'sa formule';
+  if(G.length===L.length&&we.length===G.length)return {k:'nuit',sf:'moon',lib:lib,e:'aide',txt:'Garde la nuit et le week-end',mot:'garde la nuit et le week-end',
+    tip:nom+' laisse garder une position d’un jour à l’autre, le week-end compris, sur '+toutes+'.'+SWF2_LU};
+  if(G.length===L.length)return {k:'nuit',sf:'moon',lib:lib,e:'aide',txt:'Garde la nuit'+(!we.length&&flat?' · à plat le vendredi':''),mot:'garde la nuit'+(we.length?'':', pas le week-end'),
+    tip:nom+' laisse garder une position la nuit sur '+toutes+(we.length?' ; le week-end, seulement sur '+swf2Liste(we.map(swf2NomF)):', pas le week-end'+(flat?' : à plat le vendredi à '+flat+' (heure de Paris)':''))+'.'+SWF2_LU};
+  var noms=swf2Liste(G.map(swf2NomF));
+  return {k:'nuit',sf:'moon',lib:lib,e:'aide',txt:(we.length===G.length?'Nuit et week-end':'La nuit')+' : '+G.length+' formule'+(G.length>1?'s':''),mot:'la nuit sur '+noms,
+    tip:noms+(G.length>1?' gardent':' garde')+' la nuit'+(we.length===G.length?' et le week-end':we.length?' (le week-end : '+swf2Liste(we.map(swf2NomF))+')':', pas le week-end')
+      +' chez '+nom+' ; ses autres formules se ferment chaque soir'+(flat?' à '+flat+' (heure de Paris)':'')+'.'+SWF2_LU};
+}
 // Le type de drawdown face au swing : EOD aide, statique neutre, trailing et intrajour gênent ; r = son rang (pour le plan).
 var SWF2_DD={
   EOD:{e:'aide',r:2,pts:45,txt:'Drawdown EOD',mot:'drawdown EOD',
@@ -64,6 +114,7 @@ function swf2DD(l){return SWF2_DD[String(l&&l.ddType||'').toUpperCase()]||null}
 function swf2Dll(l,fin){
   if(!fin){var v=+(l&&l.dll);return v>0?{avec:true,v:v}:{avec:false}}
   var s=String(l&&l.dll||'').trim();
+  if(/^non\s+pr[ée]cis/i.test(s))return {avec:false,inconnu:true,txt:s};
   if(!s||/^(aucune|non|sans)\b/i.test(s))return {avec:false,txt:s};
   var m=/\$\s?(\d[\d,]*)/.exec(s);
   return {avec:true,v:m?+m[1].replace(/,/g,''):null,txt:s,doux:/soft|souple/i.test(s)};
@@ -95,19 +146,17 @@ function swf2Lecture(o,on){
 }
 function swf2LectureCalc(o,on){
   var F=o.f||{}, l=o.l||{}, fin=on==='fin', P=[], nom=F.nom||'Cette firme', taille=+l.t>0?' sur un '+swf2K(+l.t):'';
-  // 1. La nuit et le week-end
-  var flat=swf2Flat(F);
-  P.push(flat?{k:'nuit',sf:'moon',lib:'La nuit et le week-end',e:'gene',txt:'À plat chaque soir à '+flat,mot:'à plat chaque soir à '+flat,
-      tip:nom+' demande d’être à plat chaque soir à '+flat+' (heure de Paris), le week-end compris, sur ses comptes d’évaluation et financés : une position gardée la nuit enfreint sa règle, sauf si elle l’autorise pour ton compte. Vérifie-le chez elle, puis dis-le dans « Où swinguer ».'}
-    :{k:'nuit',sf:'moon',lib:'La nuit et le week-end',e:'neutre',txt:'Nuit : règle inconnue',mot:'règle de nuit inconnue',
-      tip:'Le comparateur ne dit pas l’heure à laquelle '+nom+' demande d’être à plat : vérifie sa règle avant de garder une position la nuit.'});
+  // 1. La nuit et le week-end : la règle de la formule (le comparateur), sinon l'heure de flat de la firme
+  P.push(swf2NuitPt(o,on));
   // 2. Le drawdown
   var D=swf2DD(l), dd=+l.dd>0?+l.dd:0;
   P.push(D?{k:'dd',sf:'arrow_down_right',lib:'Le drawdown',e:D.e,txt:D.txt,mot:D.mot,tip:D.tip+(dd?' Drawdown de '+swf2Usd(dd)+taille+'.':'')}
     :{k:'dd',sf:'arrow_down_right',lib:'Le drawdown',e:'neutre',txt:'Drawdown : type inconnu',mot:'type de drawdown inconnu',tip:'Le comparateur ne dit pas comment se calcule le drawdown de cette offre : vérifie-le chez la firme.'});
   // 3. La perte max du jour
   var L=swf2Dll(l,fin);
-  P.push(L.avec?{k:'dll',sf:'calendar_today',lib:'La perte max du jour',e:'gene',txt:'Perte max du jour'+(L.v?' '+swf2Usd(L.v):''),mot:'perte max du jour'+(L.v?' de '+swf2Usd(L.v):''),
+  P.push(L.inconnu?{k:'dll',sf:'calendar_today',lib:'La perte max du jour',e:'neutre',txt:'Perte max du jour : non précisée',mot:'perte max du jour non précisée',
+      tip:'Le comparateur ne dit pas si cette offre a une perte max par jour (règle de la firme : « '+L.txt+' ») : vérifie-la chez elle avant de garder une position.'}
+    :L.avec?{k:'dll',sf:'calendar_today',lib:'La perte max du jour',e:'gene',txt:'Perte max du jour'+(L.v?' '+swf2Usd(L.v):''),mot:'perte max du jour'+(L.v?' de '+swf2Usd(L.v):''),
       tip:'Une perte max par jour'+(L.v?' de '+swf2Usd(L.v):'')+' : un gap contre toi à l’ouverture peut la toucher d’un coup, avant même ton stop'+(L.doux?' — ici une limite souple : la journée s’arrête, le compte reste':'')+'.'+(fin&&L.txt?' Règle de la firme : « '+L.txt+' ».':'')}
     :{k:'dll',sf:'calendar_today',lib:'La perte max du jour',e:'aide',txt:'Sans perte max du jour',mot:'sans perte max du jour',
       tip:'Aucune perte max par jour : un gap contre toi n’arrête pas la journée, seuls ton stop et le drawdown comptent.'});
@@ -141,7 +190,7 @@ function swf2LectureCalc(o,on){
 // Le score swing (interne) : voir l'en-tête.
 function swf2ScoreCalc(o,on,D,L,nc){
   var l=o.l||{}, fin=on==='fin', s=D?D.pts:15, dd=+l.dd||0;
-  if(!L.avec)s+=20;
+  if(!L.avec)s+=L.inconnu?10:20;
   if(fin){
     var ct=String(l.coherence||'').trim();
     if(typeof cpfCohCat==='function'?cpfCohCat(ct)==='aucune':!ct)s+=15;
@@ -157,10 +206,13 @@ function swf2ScoreCalc(o,on,D,L,nc){
 function swf2Score(o,on){return swf2Lecture(o,on).score}
 // L'intention « Pour le swing » : un drawdown qui ne suit pas la séance (EOD ou statique) et aucune perte max du jour.
 function swf2Pour(o){var t=String(o.l.ddType||'').toUpperCase();return (t==='EOD'||t==='STATIC')&&!(+o.l.dll>0)}
-// Le plus adapté au swing d'abord ; à égalité, le moins cher, puis la plus petite taille.
+// Le plus adapté au swing d'abord : une formule qui garde la nuit, puis le score ; à égalité, le week-end, le moins cher, puis
+// la plus petite taille.
 function swf2Cmp(on){return function(a,b){
+  var na=swf2NuitRang(a), nb=swf2NuitRang(b);
+  if(!na!==!nb)return na?-1:1;
   var x=swf2Score(a,on), y=swf2Score(b,on);
-  return y-x||(a.total==null?1e9:a.total)-(b.total==null?1e9:b.total)||a.l.t-b.l.t||String(a.f.nom).localeCompare(String(b.f.nom));
+  return y-x||nb-na||(a.total==null?1e9:a.total)-(b.total==null?1e9:b.total)||a.l.t-b.l.t||String(a.f.nom).localeCompare(String(b.f.nom));
 }}
 
 /* ── Le dessin : les pastilles, les symboles d'une ligne, la fiche ── */
@@ -226,17 +278,25 @@ function swf2Avant(){
 }
 
 /* Le bandeau du mode Swing : le titre, la règle de la nuit dite honnêtement, puis « À la une » (évaluation) ou les repères
-   du swing (financé). */
+   du swing (financé). Le mode swing du comparateur allumé (cpf.swing : seulement les formules qui gardent la nuit), son
+   bandeau (cpxSwingHTML) dit la nuit firme par firme : la phrase de la nuit se tait. */
 function swf2NuitHTML(){
-  var F=typeof cpfFirmes==='function'?cpfFirmes():[], H=F.map(swf2Flat).filter(Boolean).sort();
+  if(typeof cpf!=='undefined'&&cpf.swing)return '';
+  var F=typeof cpfFirmes==='function'?cpfFirmes():[], ferme=F.filter(function(f){return !(typeof cpfSwingFirme==='function'&&cpfSwingFirme(f))});
+  var H=ferme.map(swf2Flat).filter(Boolean).sort(), nG=F.length-ferme.length;
   if(!H.length)return '';
-  var tous=H.length===F.length, de=H[0], a=H[H.length-1];
-  var t=(tous?(F.length>1?'Les '+F.length+' firmes demandent':'La firme demande'):H.length+' firmes sur '+F.length+' demandent')+' d’être à plat chaque soir'+(de===a?' à '+de:', de '+de+' à '+a)+' (heure de Paris).';
-  var tip='Sur leurs comptes d’évaluation et financés, le week-end compris : un swing ne s’y tient que là où la firme l’autorise pour ton compte. Vérifie-le chez elle, puis dis-le dans « Où swinguer » de ton tableau de bord.';
-  return '<p class="swf2-nuit"><span class="swf2-nuit-i" aria-hidden="true">'+swf2SF('moon')+'</span><span class="swf2-tt" data-tip="'+swf2E(tip)+'">'+swf2E(t)+'<span class="swf2-sr"> '+swf2E(tip)+'</span></span></p>';
+  var de=H[0], a=H[H.length-1];
+  var t=(ferme.length===F.length?(F.length>1?'Les '+F.length+' firmes demandent':'La firme demande'):ferme.length+' firmes sur '+F.length+(ferme.length>1?' demandent':' demande'))
+    +' d’être à plat chaque soir'+(de===a?' à '+de:', de '+de+' à '+a)+' (heure de Paris)'+(nG?' ; chez '+(nG>1?'les '+nG+' autres':'l’autre')+', des formules gardent la nuit.':'.');
+  var tip='Sur leurs comptes d’évaluation et financés, le week-end compris : un swing ne s’y tient que là où la firme l’autorise pour ton compte. Vérifie-le chez elle, puis dis-le dans « Où swinguer » de ton tableau de bord.'
+    +(nG?' Le mode swing du comparateur ne montre que les formules qui gardent la nuit.':'');
+  return '<p class="swf2-nuit"><span class="swf2-nuit-i" aria-hidden="true">'+swf2SF('moon')+'</span><span class="swf2-tt" data-tip="'+swf2E(tip)+'">'+swf2E(t)+'<span class="swf2-sr"> '+swf2E(tip)+'</span></span>'
+    +(nG&&typeof cpfSwingMode==='function'?'<button type="button" class="cpf-btn ghost swf2-nuit-b" onclick="cpfSwingMode(true)" aria-label="Voir les formules qui gardent la nuit">Les voir</button>':'')+'</p>';
 }
 function swf2HeroHTML(on,base){
-  var nF=typeof cpfFirmes==='function'?cpfFirmes().length:0, cote='';
+  var sw=typeof cpf!=='undefined'&&!!cpf.swing, cote='', vu={};
+  base.forEach(function(o){vu[o.f.id]=1});
+  var nF=Object.keys(vu).length, parmi=sw?'parmi les comptes qui gardent la nuit, en drawdown EOD ou statique sans perte max du jour.':'parmi les comptes en drawdown EOD ou statique sans perte max du jour.';
   if(on==='eval'){
     var px=base.filter(function(o){return o.total!=null}), pour=px.filter(swf2Pour);
     var meil=px.slice().sort(swf2Cmp('eval'))[0];
@@ -247,22 +307,32 @@ function swf2HeroHTML(on,base){
         +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+swf2E(o.p.nom)+' · '+swf2K(o.l.t)+'</b><small>'+swf2E(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
     cote='<div class="cpx-une">'
       +une(meil,'Le plus adapté au swing',meil?swf2Usd(meil.total,2):'',meil?'Le premier du tri « Adapté au swing » : '+swf2Lecture(meil,'eval').resume+'.':'')
-      +une(cher,'Le moins cher pour le swing',cher?swf2Usd(cher.total,2):'','Tout compris, parmi les comptes en drawdown EOD ou statique sans perte max du jour.')
-      +une(note,'Le mieux noté pour le swing',note?(String(cpfNote(note)).replace('.',',')+'<small>/10</small>'):'','La note Minotor, parmi les comptes en drawdown EOD ou statique sans perte max du jour.')
+      +une(cher,'Le moins cher pour le swing',cher?swf2Usd(cher.total,2):'','Tout compris, '+parmi)
+      +une(note,'Le mieux noté pour le swing',note?(String(cpfNote(note)).replace('.',',')+'<small>/10</small>'):'','La note Minotor, '+parmi)
     +'</div>';
   }else{
     var n=function(t){return base.filter(t).length};
     var tuile=function(v,l){return '<div class="cpx-une-c stat"><strong>'+v+'</strong><span class="cpx-une-l">'+l+'</span></div>'};
     cote='<div class="cpx-une">'
       +tuile(n(function(o){return String(o.l.ddType||'').toUpperCase()==='EOD'}),'comptes financés en drawdown EOD')
-      +tuile(n(function(o){return !swf2Dll(o.l,true).avec}),'sans perte max du jour')
+      +tuile(n(function(o){var L=swf2Dll(o.l,true);return !L.avec&&!L.inconnu}),'sans perte max du jour')
       +tuile(n(function(o){return typeof cpfCohCat==='function'&&cpfCohCat(o.l.coherence)==='aucune'}),'sans règle de cohérence')
     +'</div>';
   }
   return '<div class="cpx-hero swf2-hero"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor · swing</span>'
     +'<h1>'+(on==='fin'?'Ton swing, une fois <em>financé</em>.':'Trouve le compte qui va avec ton <em>swing</em>.')+'</h1>'
-    +'<p>'+base.length+' comptes '+(on==='fin'?'financés':'d’évaluation')+' chez '+nF+' prop firms, lus pour le swing : la nuit, le drawdown, la perte max du jour, la '+(on==='fin'?'cohérence':'constance')+' et les annonces.</p>'
+    +'<p>'+swf2HeroTxt(on,base,nF,sw)+'</p>'
     +swf2NuitHTML()+'</div>'+cote+'</div>';
+}
+
+// La phrase du bandeau : combien de comptes, chez combien de firmes, et ce qu'ils gardent quand le mode swing ne montre que la nuit.
+function swf2HeroTxt(on,base,nF,sw){
+  var nB=base.length, pl=function(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}, crit=on==='fin'?'cohérence':'constance';
+  var quoi=on==='fin'?pl(nB,'compte financé','comptes financés'):pl(nB,'compte d’évaluation','comptes d’évaluation'), lus=nB>1?' lus':' lu';
+  if(!sw)return quoi+' chez '+pl(nF,'prop firm')+','+lus+' pour le swing : la nuit, le drawdown, la perte max du jour, la '+crit+' et les annonces.';
+  var nWe=base.filter(function(o){return swf2NuitRang(o)===2}).length;
+  return quoi+' chez '+pl(nF,'prop firm')+(nB>1?' gardent':' garde')+' ta position d’un jour à l’autre'
+    +(nWe===nB?', week-end compris':nWe?' ('+nWe+' aussi le week-end)':'')+','+lus+' pour le swing : le drawdown, la perte max du jour, la '+crit+' et les annonces.';
 }
 
 /* ══════════ 3. Cycles ══════════ */
@@ -312,11 +382,14 @@ function swf2RangOption(x){
     var p=(F.evals||[]).find(function(e){return e.id===x.p});if(!p)return null;
     var T=(p.tailles||[]).filter(function(t){return +t.t===+x.taille});
     var l=T.length>1?(T.find(function(t){return +t.dd===+x.dd})||T[0]):T[0];
-    var D=l?swf2DD(l):null;return D?{r:D.r,txt:D.mot}:null;
+    var D=l?swf2DD(l):null, s=swf2Sw1(p), nuit=!!(s&&s.nuit);
+    if(!D&&!nuit)return null;
+    return {r:(nuit?10:0)+(D?D.r:0),txt:nuit?(s.weekend?'garde la nuit et le week-end':'garde la nuit')+(D?', '+D.mot:''):D.mot};
   }catch(_){return null}
 }
-// Chez chaque firme et à chaque taille, seulement la formule au drawdown le plus favorable au swing (EOD, puis statique, puis
-// trailing) ; une formule hors du comparateur reste. Ce qui est écarté est retenu (SWF2.ecart) pour que le plan le dise.
+// Chez chaque firme et à chaque taille, seulement la formule la plus favorable au swing : celle qui garde la nuit, puis le
+// drawdown (EOD, puis statique, puis trailing) ; une formule hors du comparateur reste. Ce qui est écarté est retenu
+// (SWF2.ecart) pour que le plan le dise.
 function swf2Options(O){
   SWF2.ecart={};
   Object.keys(O||{}).forEach(function(fid){
@@ -390,6 +463,8 @@ function swf2RvMarque(h,fin,tip){
   env('cpxRangHTML',function(o){return function(r,on){
     var h=o.apply(this,arguments), t=typeof cpf!=='undefined'&&cpf.tri[on];
     return t&&t.k==='swing'?h.replace(' au classement par adapté au swing',t.s>0?' en partant du moins adapté au swing':' pour le swing'):h}});
+  // La ligne « La nuit · Le week-end » d'une carte du mode swing du comparateur : les pastilles du swing la disent déjà.
+  env('cpxSwLigneHTML',function(o){return function(){return swf2Sw()?'':o.apply(this,arguments)}});
   // La lecture Minotor des cartes laisse sa place à la lecture Swing (la fiche garde les deux).
   env('cpxLectureHTML',function(o){return function(x,grand){return swf2Sw()&&!grand?'':o.apply(this,arguments)}});
   env('cpxCarte',function(o){return function(x,on){
@@ -484,9 +559,9 @@ function swf2RvMarque(h,fin,tip){
 
 /* ── La plaque « Pour le swing » de la fenêtre de comparaison ── */
 function swf2CwHTML(S){
-  var Xs=S.map(function(o){return swf2Lecture(o,'eval')}), sc=Xs.map(function(X){return X.score});
-  var ordre=S.map(function(o,i){return i}).sort(function(a,b){return sc[b]-sc[a]||(S[a].total==null?1e9:S[a].total)-(S[b].total==null?1e9:S[b].total)});
-  var b=ordre[0], egal=Math.abs(sc[b]-sc[ordre[1]])<.01, lettre=function(i){return '<b class="cpx-cw-lt">'+'ABCD'[i]+'</b>'};
+  var Xs=S.map(function(o){return swf2Lecture(o,'eval')}), sc=Xs.map(function(X){return X.score}), nr=S.map(function(o){return swf2NuitRang(o)?1:0});
+  var ordre=S.map(function(o,i){return i}).sort(function(a,b){return nr[b]-nr[a]||sc[b]-sc[a]||(S[a].total==null?1e9:S[a].total)-(S[b].total==null?1e9:S[b].total)});
+  var b=ordre[0], egal=nr[b]===nr[ordre[1]]&&Math.abs(sc[b]-sc[ordre[1]])<.01, lettre=function(i){return '<b class="cpx-cw-lt">'+'ABCD'[i]+'</b>'};
   var K=['nuit','dd','dll','cons','news'];
   // Ce qui le fait passer devant : les points qui l'aident et ne sont pas les mêmes chez tous.
   var atouts=Xs[b].pts.filter(function(x){return x.e==='aide'&&Xs.some(function(Y){var y=Y.pts.find(function(z){return z.k===x.k});return y&&y.e!=='aide'})}).map(function(x){return x.mot});
@@ -516,15 +591,15 @@ function swf2GuideHTML(f){
   if(!rows.length&&!flat)return '';
   var best=rows.slice().sort(function(a,b){return swf2Cmp('eval')(a.o,b.o)})[0];
   var atouts=best?best.X.pts.filter(function(x){return x.e==='aide'}).map(function(x){return x.mot}):[];
-  var nuit=best?best.X.pts[0]:swf2LectureCalc({f:f,p:{id:'',nom:''},l:{}},'eval').pts[0];
+  var nuit=swf2NuitFirmePt(f,'eval'), memes=rows.every(function(r){return r.X.pts[0].txt===rows[0].X.pts[0].txt});
   return '<section class="swf2-gd cpx-rv" aria-labelledby="swf2-gd-t" data-casse="non">'
     +'<header class="swf2-gd-h"><span class="swf2-tu" aria-hidden="true">'+swf2SF('moon')+'</span><div><h2 id="swf2-gd-t">Pour le swing</h2>'
-      +'<p>'+(rows.length?'Ses formules lues pour le swing : le drawdown, la perte max du jour, la constance et les annonces':'Sa règle de nuit, d’après le comparateur')+'</p></div>'
+      +'<p>'+(rows.length?'Ses formules lues pour le swing : '+(memes?'':'la nuit, ')+'le drawdown, la perte max du jour, la constance et les annonces':'Sa règle de nuit, d’après le comparateur')+'</p></div>'
       +swf2PastilleHTML(nuit,true)+'</header>'
     +(best&&rows.length>1?'<p class="swf2-gd-b">La formule la plus adaptée au swing chez '+swf2E(f.nom)+' : <b>'+swf2E(best.o.p.nom)+'</b>'+(atouts.length?' — '+swf2E(atouts.join(', '))+'.':'.')+'</p>':'')
     +(rows.length?'<div class="swf2-gd-l" role="list">'+rows.map(function(r){
       return '<div class="swf2-gd-r'+(r===best&&rows.length>1?' on':'')+'" role="listitem"><span class="swf2-gd-n"><b>'+swf2E(r.o.p.nom)+'</b><small>'+swf2K(r.o.l.t)+(r.o.p.type==='direct'?' · direct':'')+'</small></span>'
-        +swf2PastillesHTML(r.X,'swf2-gd-ps',['nuit'],true)+'</div>'}).join('')+'</div>':'')
+        +swf2PastillesHTML(r.X,'swf2-gd-ps',memes?['nuit']:null,true)+'</div>'}).join('')+'</div>':'')
     +'<p class="swf2-gd-p">D’après les règles publiées dans le comparateur, sur le '+(rows.some(function(r){return +r.o.l.t===50000})?'50K de chaque formule':'premier compte de chaque formule')+' : vérifie-les chez '+swf2E(f.nom)+' avant de garder une position la nuit.</p>'
   +'</section>';
 }

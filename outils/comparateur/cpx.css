@@ -50,10 +50,10 @@
 .cpf-zone .cpx-seg button{all:unset;cursor:pointer;height:30px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--c-body)}
 .cpf-zone .cpx-tailles{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.07);overflow-x:auto;scrollbar-width:none;max-width:100%}
 .cpf-zone .cpx-tailles::-webkit-scrollbar{display:none}
-.cpf-zone .cpx-tailles button{all:unset;cursor:pointer;flex:0 0 auto;height:30px;padding:0 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--c-body);font-variant-numeric:tabular-nums;transition:color .15s,background .15s}
+.cpf-zone .cpx-tailles button{all:unset;cursor:pointer;flex:0 0 auto;height:30px;padding:0 10px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--c-body);font-variant-numeric:tabular-nums;transition:color .15s,background .15s}
 .cpf-zone .cpx-tailles button:hover{color:#fff}
 .cpf-zone .cpx-tailles button.on{color:#F3DC8A;background:linear-gradient(180deg,rgba(212,175,55,.22),rgba(212,175,55,.08));box-shadow:inset 0 0 0 1px rgba(212,175,55,.4)}
-.cpf-zone .cpx-q{flex:1 1 180px;min-width:160px;height:38px}
+.cpf-zone .cpx-q{flex:1 1 160px;min-width:140px;height:38px}
 /* le champ prend toute la capsule (il gardait les 150 px de l'ancienne barre) */
 html .cpf-zone .cpx-q input{flex:1 1 0;min-width:0;width:auto}
 .cpf-zone .cpx-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:500;color:var(--c-ink);
@@ -542,4 +542,78 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
   .cpx-cwov .cpx-cw-r{column-gap:8px;padding:10px 12px 11px}
   .cpx-cwov :is(.cpx-cw-k,.cpx-cw-eg){left:12px;max-width:calc(100vw - 48px)}
   .cpx-cwov .cpx-cw-vt{font-size:13px}
+}
+
+/* ─── Le mode swing (cpf.js : cpxSwingHTML, cpfSwingPill, cpxSwLigneHTML, cpxSwFicheHTML) ───
+   Au style d'Apple : le verre du site, des tuiles et des pastilles grises, le sélecteur segmenté d'Apple ; la lune et le
+   calendrier en symboles blancs. Ni vert ni rouge : garder la nuit n'est ni un gain ni une perte. */
+.cpf-zone .cpx-c-n b,.cpf-zone .cpx-l-f b{display:flex;align-items:center;gap:6px;min-width:0}
+.cpf-zone .cpx-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpf-zone :is(.cpx-c-n,.cpx-l-f) b>em{flex:0 0 auto}
+.cpf-zone .cpf-swing{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:10px;font-weight:700;line-height:1;color:rgba(235,235,245,.9);
+  background:#2C2C2E;border-radius:999px;padding:3px 7px 3px 5px;vertical-align:1px;white-space:nowrap}
+.cpf-zone .cpf-swing .cpx-ic{width:10px;height:10px;flex:0 0 10px}
+.cpf-zone .cpx-actifs .cpx-swt{margin-left:auto;min-height:36px;gap:8px;font-weight:600;color:rgba(235,235,245,.86)}
+.cpf-zone .cpx-actifs .cpx-swt.on{color:#fff}
+.cpf-zone .cpx-swt>.cpx-ic{width:15px;height:15px;flex-basis:15px}
+.cpf-zone .cpx-swt:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:3px;border-radius:999px}
+.cpf-zone .cpx-sw{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;
+  background:var(--lg-teinte,rgba(20,20,22,.6));box-shadow:inset 0 0 0 1px rgba(255,255,255,.085)}
+.cpf-zone .cpx-sw-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cpf-zone .cpx-sw-i{flex:0 0 36px;width:36px;height:36px;border-radius:10px;background:#3A3A3C;color:#fff;display:inline-flex;align-items:center;justify-content:center}
+.cpf-zone .cpx-sw-i .cpx-ic{width:19px;height:19px;flex-basis:19px}
+.cpf-zone .cpx-sw-t{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.cpf-zone .cpx-sw-t>b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:#fff}
+.cpf-zone .cpx-sw-t>span{font-size:12.5px;color:var(--c-mute)}
+.cpf-zone .cpx-sw-auto{font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.78);background:#2C2C2E;border-radius:999px;padding:3px 9px}
+.cpf-zone .cpx-sw-seg{flex:0 0 auto;display:inline-flex;padding:2px;border-radius:999px}
+.cpf-zone .cpx-sw-seg button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap}
+.cpf-zone .cpx-sw-seg button:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:1px}
+.cpf-zone .cpx-sw-x{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;
+  background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.cpf-zone .cpx-sw-x:hover{background:rgba(255,255,255,.12)}
+.cpf-zone .cpx-sw-x:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:2px}
+.cpf-zone .cpx-sw-f{display:flex;flex-wrap:wrap;gap:8px}
+.cpf-zone .cpx-sw-fi{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 8px;border-radius:14px;
+  background:rgba(118,118,128,.16);max-width:100%}
+.cpf-zone .cpx-sw-fi:hover{background:rgba(118,118,128,.26)}
+.cpf-zone .cpx-sw-fi:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:2px}
+.cpf-zone .cpx-sw-fi>span{display:flex;flex-direction:column;min-width:0}
+.cpf-zone .cpx-sw-fi b{font-size:13px;font-weight:600;color:#fff;white-space:nowrap}
+.cpf-zone .cpx-sw-fi small{font-size:11.5px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+.cpf-zone .cpx-sw-0{margin:0;font-size:13px;color:var(--c-mute)}
+.cpf-zone .cpx-sw-ab{all:unset;box-sizing:border-box;cursor:pointer;align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.72)}
+.cpf-zone .cpx-sw-ab:hover{color:#fff}
+.cpf-zone .cpx-sw-ab .cpx-ic{width:13px;height:13px;flex-basis:13px;transition:transform .25s}
+.cpf-zone .cpx-sw-ab[aria-expanded=true] .cpx-ic{transform:rotate(90deg)}
+.cpf-zone .cpx-sw-ab:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:2px;border-radius:8px}
+.cpf-zone .cpx-sw-al{list-style:none;margin:0;padding:0;border-radius:16px;background:rgba(118,118,128,.12);overflow:hidden}
+.cpf-zone .cpx-sw-al[hidden],.cpf-zone .cpx-sw-n[hidden]{display:none}
+.cpf-zone .cpx-sw-al li{display:flex;align-items:center;gap:11px;padding:9px 14px;min-height:46px;box-sizing:border-box}
+.cpf-zone .cpx-sw-al li+li{border-top:.5px solid rgba(84,84,88,.45)}
+.cpf-zone .cpx-sw-an{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
+.cpf-zone .cpx-sw-an b{font-size:13px;font-weight:600;color:#fff}
+.cpf-zone .cpx-sw-an small{font-size:11.5px;color:var(--c-mute);line-height:1.35}
+.cpf-zone .cpx-sw-ah{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:0}
+.cpf-zone .cpx-sw-ah b{font-size:14px;font-weight:650;color:#fff;font-variant-numeric:tabular-nums}
+.cpf-zone .cpx-sw-ah small{font-size:11px;color:var(--c-mute)}
+.cpf-zone .cpx-sw-n{margin:0;font-size:11.5px;color:var(--c-mute)}
+/* La ligne du swing d'une carte, en mode swing */
+.cpf-zone .cpx-c-sw{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12.5px;color:rgba(235,235,245,.86)}
+.cpf-zone .cpx-c-sw>span{display:inline-flex;align-items:center;gap:5px}
+.cpf-zone .cpx-c-sw>span>.cpx-ic{width:14px;height:14px;flex-basis:14px}
+.cpf-zone .cpx-c-sw>span>.cpx-ic.etat{width:11px;height:11px;flex-basis:11px}
+.cpf-zone .cpx-c-sw>span.non{color:rgba(235,235,245,.4)}
+.cpf-zone .cpx-c-sw>small{flex:1 1 100%;font-size:11.5px;color:var(--c-mute)}
+/* La fiche : le lien vers la règle officielle ; le vide du mode swing */
+.cpx-dr .cpx-dr-src,.cpf-zone .cpx-dr-src{display:inline-flex;margin-top:6px;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);text-decoration:none}
+.cpx-dr .cpx-dr-src:hover,.cpf-zone .cpx-dr-src:hover{color:#fff;text-decoration:underline}
+.cpf-zone .cpx-vide-a{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+@media (max-width:640px){
+  .cpf-zone .cpx-sw{padding:12px;border-radius:18px}
+  .cpf-zone .cpx-sw-seg{flex:1 1 100%;order:3}
+  .cpf-zone .cpx-sw-seg button{flex:1;text-align:center;min-height:40px}
+  .cpf-zone .cpx-sw-fi{flex:1 1 100%}
+  .cpf-zone .cpx-sw-fi small{max-width:none}
+  .cpf-zone .cpx-actifs .cpx-swt{min-height:40px}
 }

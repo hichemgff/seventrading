@@ -135,7 +135,7 @@ const R=await p.evaluate(()=>{
     note:!!q('#sf-p-p0 .cm-note-r'),noteMicro:!!q('#sf-p-p8 .cm-note'),noteRp:!!q('#sf-p-p11 .cm-note')};
 });
 ok(/Marco\.ES a repartagé la publication de SniperNQ/.test(R.rp)&&R.emb&&R.embNom==='SniperNQ','le repartage : « '+R.rp+' », l’original dedans');
-ok(/Topstep/.test(R.pb)&&/\$2,150/.test(R.pb)&&R.cert&&R.pbVert==='rgb(48, 209, 88)','le payout : la bande sous le certificat (« '+R.pb.replace(/\s+/g,' ')+' »), Certifié, le montant en vert');
+ok(/Topstep/.test(R.pb)&&/\$2,150/.test(R.pb)&&R.cert&&/rgb\((48, 209, 88|36, 138, 61)\)/.test(R.pbVert),'le payout : la bande sous le certificat (« '+R.pb.replace(/\s+/g,' ')+' »), Certifié, le montant en vert');
 ok(/CPI m\/m/.test(R.ev)&&/Prévu/.test(R.ev)&&/0\.3%/.test(R.ev)&&R.evP,'l’annonce : « CPI m/m », prévu / précédent, son verdict pour le Nasdaq');
 ok(R.car===3,'le carrousel : 3 images');
 ok(R.g&&/3 trades/.test(R.gk),'le graphique relié au compte : '+R.gk.replace(/\s+/g,' '));
@@ -338,6 +338,12 @@ await shot('explorer_tel');await controle('Explorer, par numéro');
 await p.evaluate(()=>[...document.querySelectorAll('#ex-res .cm-btn')].find(b=>/Retirer/.test(b.innerText)).click());await p.waitForTimeout(500);
 await p.evaluate(()=>{const b=[...document.querySelectorAll('.jda-ov button,.jda button')].find(b=>/^Retirer$/.test(b.textContent.trim())&&b.offsetParent);b&&b.click()});await p.waitForTimeout(800);
 ok(await p.evaluate(()=>!Object.keys(__db).some(k=>k.startsWith('annuaire/')&&__db[k].uid==='moi')&&!getUserData().social.telH),'« Retirer » (confirmé dans la fenêtre maison) : l’empreinte part');
+// La règle « annuaire » ne laisse personne prendre l'empreinte d'un autre : le numéro de LeaScalp (u4) reste à elle.
+await p.evaluate(()=>{window.__sd=fbFns.setDoc;fbFns.setDoc=async(d,v,o)=>{const k=String(d.path);if(k.startsWith('annuaire/')&&__db[k]&&__db[k].uid!=='moi'){const e=new Error('denied');e.code='permission-denied';throw e}return window.__sd(d,v,o)}});
+await p.fill('#ex-tel-moi','06 11 22 33 44');await p.evaluate(()=>[...document.querySelectorAll('#ex-res .cm-btn')].find(b=>/Lier mon numéro/.test(b.innerText)).click());await p.waitForTimeout(800);
+const prise=await p.evaluate(async()=>{const h=await exTelHash(exTelNorme('06 11 22 33 44'));return {u:__db['annuaire/'+h]&&__db['annuaire/'+h].uid,telH:getUserData().social.telH,txt:document.getElementById('ex-res').innerText}});
+ok(prise.u==='u4'&&!prise.telH&&/déjà lié à un autre compte/.test(prise.txt)&&!/doit être publiée/.test(prise.txt),'un numéro déjà lié à un autre compte : refusé, le message le dit (pas « la règle doit être publiée »)');
+await p.evaluate(()=>{fbFns.setDoc=window.__sd});
 // L'annuaire fermé par les règles : le message le dit.
 await p.evaluate(()=>{window.__gd=fbFns.getDoc;fbFns.getDoc=async d=>{if(String(d.path).startsWith('annuaire/')){const e=new Error('denied');e.code='permission-denied';throw e}return window.__gd(d)}});
 await p.fill('#ex-tel','06 11 22 33 44');await p.press('#ex-tel','Enter');await p.waitForTimeout(500);

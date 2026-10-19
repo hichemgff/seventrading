@@ -146,9 +146,11 @@ for(const [nom,js] of etats){
     // et la capsule teintée de rouge d'Apple pour détruire (supprimer, cramer)
     // et le feu tricolore de l'équation du risque, ses niveaux (pour toi, à surveiller, contre toi) : leur rouge, leur ambre et leur
     // vert disent un état, choix de l'utilisateur (CLAUDE.md, « L'équation du risque »)
-    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,'
+    // et la preuve d'une règle de la Discipline lue sur tes trades (.dsv-p, .dbf-p du débrief : son symbole vert « tenue », rouge « pas tenue »)
+    // et l'anneau « En direct » de la Communauté (sa pastille, son badge : le rouge des badges d'Apple, comme la cloche)
+    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,.cml-live,.cml-pastille,.cml-badge,'
       +'.sw-vo-e,.sw-feu3,.sw-sw,.eq-vo-e,.eq-fr-n>i,.eq-feu3,.eq-sa,.eq-cj-f,.eq-s3>i,.eq-etat>i,.eq-lv,.eq-ch-prog,.eq-ch-g,.eq-nv-f,.eq-cp-d,.eq-chn-s,.eq-fe-l,.eq-avv-bar,.eq-avv-nb,.eq-avv-e,.eq-avv-sq,.eq-avv-cr,.eq-avv-f,.eq-avv-gr>h4,.eq-avv-stop,.eq-avv-ch.fo,'
-      +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
+      +'.dsv-p,.dbf-p,.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
     const HOTES=['sw','sw-f','acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
     const nomDe=e=>{const cl=x=>[...(x.classList||[])].filter(c=>!/^jd-|^vu$|^fini$|^deja$|^ap-t-/.test(c));

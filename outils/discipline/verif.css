@@ -1,0 +1,29 @@
+/* La Discipline qui se coche toute seule (verif.js) : la preuve d'une règle lue sur tes trades, sous son libellé ;
+   la pastille « N vérifiées par tes trades » de la checklist ; « Se cochent seules » dans « Configurer ».
+   Au style d'Apple : le libellé en gris, le symbole vert pour une règle tenue, rouge pour une règle pas tenue, orange
+   pour ce qui attend ce soir, gris pour le reste ; ni liseré, ni fond coloré. */
+#dsc .dsv-p{justify-self:start;display:flex;align-items:flex-start;gap:5px;margin-top:3px;max-width:100%;font-size:12.5px;line-height:1.38;color:var(--d-mute,rgba(235,235,245,.6))}
+#dsc .dsv-p .dsv-i{flex:0 0 14px;width:14px;height:14px;margin-top:1px;color:#8E8E93}
+#dsc .dsv-p svg.dsv-i:not(.jd-sf){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#dsc .dsv-p b{flex:0 0 auto;font-size:12.5px;line-height:1.38;font-weight:600;color:rgba(235,235,245,.86)}
+#dsc .dsv-p>span{min-width:0;overflow-wrap:break-word}
+#dsc .dsv-p.ok .dsv-i{color:#30D158}
+#dsc .dsv-p.ko .dsv-i,#dsc .dsv-p.ko b{color:#FF453A}
+#dsc .dsv-p.att .dsv-i{color:#FF9F43}
+#dsc .dsv-p.man .dsv-i{color:#AEAEB2}
+#dsc .dsv-p.lu{color:var(--d-mute2,rgba(235,235,245,.38))}
+#dsc .dsv-p.lu b{font-weight:500;color:var(--d-mute,rgba(235,235,245,.6))}
+#dsc .dsv-p.lu .dsv-i{color:#636366}
+#dsc .dsv-p[data-tip]{cursor:help}
+/* la pastille de la checklist : combien de règles tes trades ont lues ce jour-là */
+#dsc .dsv-res{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 11px;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78);white-space:nowrap;cursor:help}
+#dsc .dsv-res .dsv-i{width:14px;height:14px;color:#AEAEB2}
+#dsc .dsv-res svg.dsv-i:not(.jd-sf){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* « Configurer » : les familles de règles que tes trades cochent seuls */
+.dsc-ov .cpa-lab-i.dsv-auto{display:inline-flex;align-items:center;gap:4px;margin-left:auto;height:22px;padding:0 9px;border-radius:999px;font-size:11.5px;font-weight:600;
+  color:rgba(235,235,245,.72);background:rgba(118,118,128,.2);cursor:help;white-space:nowrap}
+.dsc-ov .cpa-lab-i.dsv-auto .dsv-i{width:12px;height:12px;color:#AEAEB2}
+.dsc-ov .cpa-lab-i.dsv-auto svg.dsv-i:not(.jd-sf){fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:560px){
+  #dsc .dsv-res{margin-left:0}
+}

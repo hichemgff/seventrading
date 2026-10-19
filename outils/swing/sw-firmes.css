@@ -20,6 +20,12 @@ html.v2 .swf2-tu svg{width:17px!important;height:17px!important}
 html.v2 .cpf-zone .swf2-nuit{display:flex;align-items:flex-start;gap:8px;margin:12px 0 0;max-width:76ch;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.72)}
 html.v2 .cpf-zone .swf2-nuit-i{flex:0 0 16px;display:inline-grid;place-items:center;height:20px;color:#FF9F43}
 html.v2 .cpf-zone .swf2-nuit-i svg{width:15px!important;height:15px!important}
+/* La barre tient sur une ligne en mode Swing (le tri « Swing » est plus large que « Prix », et la rangée des tailles va jusqu'au
+   300K) : la recherche part de 140 px au lieu de 160. */
+html.v2.jd-swing .cpf-zone .cpx-q{flex-basis:140px}
+/* « Les voir » : le mode swing du comparateur, seulement les formules qui gardent la nuit */
+html.v2 .cpf-zone .swf2-nuit .swf2-nuit-b{flex:0 0 auto;align-self:center;height:28px;padding:0 12px;margin-left:2px;font-size:12.5px;white-space:nowrap}
+@media (pointer:coarse){html.v2 .cpf-zone .swf2-nuit .swf2-nuit-b{height:40px;padding:0 14px}}
 
 /* ─── Les intentions : « Pour le swing » en tête ; cinq colonnes quand elles tiennent, sinon « Pour le swing » sur toute la
    largeur au-dessus des quatre autres (l'enveloppe .swf2-intw est le conteneur : la grille suit sa largeur, menu ouvert ou non) ─── */

@@ -61,7 +61,9 @@ function swdNuitPucesHTML(E,X){
   if(E.st!=='active')return '';
   var chip=function(cls,txt,tip){return '<span class="ap-badge cpt-rg-c'+(cls?' '+cls:'')+'"'+(tip?' data-tip="'+swdE(tip)+'"':'')+'>'+swdE(txt)+'</span>'};
   var L=[], we=swcWe(Date.now());
-  if(X.nuitOk)L.push(chip('ok','✓ Nuit et week-end autorisés','Tu l’as dit pour ce compte (Le compte → La nuit et le week-end).'));
+  if(X.nuitF)L.push(chip('ok','✓ Nuit et week-end autorisés',(X.formule||'Sa formule')+' garde la nuit et le week-end, d’après le comparateur.'));
+  else if(X.nuitOk)L.push(chip('ok','✓ Nuit et week-end autorisés','Tu l’as dit pour ce compte (Le compte → La nuit et le week-end).'));
+  else if(X.ven)L.push(chip(X.hors?'swd-ora':'','Nuit gardée · à plat '+X.flat+(X.hors?' · hors règle':''),(X.formule||'Sa formule')+' garde la nuit, pas le week-end : à plat '+X.flat+' (heure de Paris), d’après le comparateur.'+(X.hors?' Une position a passé le week-end.':'')));
   else if(X.flat)L.push(chip(X.hors?'swd-ora':'','À plat à '+X.flat+(X.hors?' · hors règle':''),(X.F&&X.F.nom||'La firme')+' demande d’être à plat à '+X.flat+' (heure de Paris), d’après le comparateur.'+(X.hors?' Une position est gardée au-delà.':'')));
   else L.push(chip('','Nuit : aucune règle connue','Le comparateur ne donne pas d’heure de flat pour '+(X.F&&X.F.nom||'cette firme')+'.'));
   if(X.ouv.length)L.push(chip(we.dedans?'swd-ora':'',we.dedans?'Week-end : '+(X.ouv.length>1?X.ouv.length+' positions exposées':'1 position exposée'):'Ferme vendredi à '+swHM(we.ferme),
@@ -151,9 +153,14 @@ function swdStHTML(E){
 /* ══════════ 5. La nuit, le week-end et le mode (dans « Le compte ») ══════════ */
 function swdNuitHTML(E){
   var X=E.X||swcEtat(E.n,getUserData()), k=E.n, m=jdCompteMode(k);
-  var regle=X.flat?(X.F&&X.F.nom||'La firme')+' demande d’être à plat à '+X.flat+' (heure de Paris), d’après le comparateur : une position gardée la nuit y est signalée.'
+  var regle=X.nuitF?(X.formule||'Sa formule')+' garde la nuit et le week-end, d’après le comparateur : rien à régler.'
+    :X.ven?(X.formule||'Sa formule')+' garde la nuit, pas le week-end : à plat '+X.flat+' (heure de Paris), d’après le comparateur.'
+    :X.flat?(X.F&&X.F.nom||'La firme')+' demande d’être à plat à '+X.flat+' (heure de Paris), d’après le comparateur : une position gardée la nuit y est signalée.'
     :'Le comparateur ne donne pas d’heure de flat pour '+(X.F&&X.F.nom||'cette firme')+'.';
-  var sw='<button type="button" class="sw-sw'+(X.nuitOk?' on':'')+'" role="switch" aria-checked="'+(X.nuitOk?'true':'false')+'" data-sw="nuit" data-k="'+swdE(k)+'" data-f="nuit-'+swdE(k)+'" aria-label="Ce compte autorise la nuit et le week-end"><i></i></button>';
+  // Sa formule les garde (le comparateur) : pas d'interrupteur, la pastille le dit ; sinon « Ce compte l'autorise ».
+  var nm=X.nuitM!=null?X.nuitM:X.nuitOk;
+  var sw=X.nuitF?'<span class="ap-badge">D’après sa formule</span>'
+    :'<button type="button" class="sw-sw'+(nm?' on':'')+'" role="switch" aria-checked="'+(nm?'true':'false')+'" data-sw="nuit" data-k="'+swdE(k)+'" data-f="nuit-'+swdE(k)+'" aria-label="Ce compte autorise la nuit et le week-end"><i></i></button>';
   var seg='<span class="sw-seg swd-mode" role="radiogroup" aria-label="Mode du compte">'+SWC_MODES.map(function(x){var on=x.id===m;
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-swd-mode="'+x.id+'" data-tip="'+swdE(x.dit)+'">'+x.l+'</button>'}).join('')+'</span>';
   return cpdTete('lune','La nuit, le week-end et le mode','Ce que ta firme demande, et dans quel mode ce compte se trade')

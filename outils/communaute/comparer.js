@@ -70,6 +70,8 @@ function ccArrivee(cle,sig){
   var prev=document.querySelector('#soc-host .cc[data-cc="'+cle+'"]');
   return !prev?' cc-arrive':(prev.dataset.sig!==sig?' cc-maj':'');
 }
+/* Le sceau d'une séance vérifiée (ses trades viennent de Tradovate) : celui de « Certifié » (outils/tradovate/verifiee.js). */
+function ccSceau(){return typeof tvvSceau==='function'?tvvSceau('cc-sceau'):''}
 
 /* Les bulles data-tip de la maison s'ouvrent au survol : ici aussi au clavier. */
 document.addEventListener('focusin',function(e){var t=e.target;try{if(t&&t.matches&&t.matches('#soc-host .cc [data-tip]:focus-visible'))t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}))}catch(_){}});
@@ -95,11 +97,12 @@ function ccDec(iso,tz){
 }
 
 /* ── Les séances du jour ── */
-/* Un trade partagé : « t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau ». */
+/* Un trade partagé : « t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v » — v = 1 quand il vient de Tradovate
+   par la synchro (outils/tradovate/verifiee.js ; absent d'un relevé déposé et des partages d'autrefois). */
 function ccLire(x,u,iso){
   var a=String(x).split('|'), n=function(k){var v=Number(a[k]);return isFinite(v)?v:0};
   var tz=(typeof SC_TZ!=='undefined'&&SC_TZ[a[10]])||'Europe/Paris';
-  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,qui:u.pseudo,uid:u.uid};
+  var t={t0:a[0]||'',t1:a[1]||'',ent:n(2),sor:n(3),sens:a[4],qty:n(5),brut:n(6),sec:n(7),cpt:a[8]||'',sym:a[9]||'',tz:tz,v:a[11]==='1',qui:u.pseudo,uid:u.uid};
   var d=ccDec(iso,tz);
   t.p0=coachSec(t.t0)+d;t.p1=coachSec(t.t1)+d;if(t.p1<t.p0)t.p1+=86400;
   return t;
@@ -135,7 +138,10 @@ function ccTrader(u,iso,coul){
   var comptes=Object.keys(parCompte).sort(function(a,b){return a.localeCompare(b,'fr',{numeric:true})});
   var g=ccRegrouper(l), syms=[];
   g.forEach(function(t){var r=scRacine([t]);if(r&&syms.indexOf(r)<0)syms.push(r)});
-  return {uid:u.uid,pseudo:pseudo,moi:moi,c:coul,l:l,parCompte:parCompte,comptes:comptes,g:g,syms:syms,
+  // La séance vérifiée : tous ses trades du jour viennent de Tradovate ; compte par compte, de même.
+  var nV=l.filter(function(t){return t.v}).length, verC={};
+  comptes.forEach(function(c){verC[c]=parCompte[c].every(function(t){return t.v})});
+  return {uid:u.uid,pseudo:pseudo,moi:moi,c:coul,l:l,parCompte:parCompte,comptes:comptes,g:g,syms:syms,nV:nV,ver:l.length>0&&nV===l.length,verC:verC,
     net:Math.round(l.reduce(function(s,t){return s+t.brut},0)*100)/100,tz:(l[0]&&l[0].tz)||'Europe/Paris',
     d0:l.length?Math.min.apply(null,l.map(function(t){return t.p0})):0,d1:l.length?Math.max.apply(null,l.map(function(t){return t.p1})):0};
 }
@@ -332,7 +338,7 @@ function ccTraderHTML(T,B,iso,i){
   return '<div class="cc-tr'+(ouv?' on':'')+(T.moi?' moi':'')+'" data-uid="'+esc(T.uid)+'" style="--cc-t:'+T.c+';--i:'+Math.min(i,12)+'">'
     +'<h3 class="cc-tr-h"><button type="button" class="cc-tr-b" id="cc-b-'+h+'" aria-expanded="'+ouv+'" aria-controls="cc-p-'+h+'" onclick="ccBasculer(this)">'
       +'<span class="cc-qui"><span class="cc-av-w">'+sfAvatar(T.uid,T.pseudo,'cc-av',false)+'</span>'
-        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')
+        +'<span class="cc-qui-t"><b><i class="cc-pt" aria-hidden="true"></i><span class="cc-nom">'+esc(T.pseudo)+'</span>'+(T.moi?'<em class="cc-toi">Toi</em>':'')+ccVerHTML(T)
           +(T.syms.length?'<em class="cc-ct">'+esc(T.syms.join(' · '))+'</em>':'')+'</b>'
         +'<small class="cc-qui-m">'+esc(ccS(nC,'compte')+' · '+ccS(nT,'trade'))+'<span class="cc-qui-h"> · '+ccHM(T.d0)+' → '+ccHM(T.d1)+'</span></small></span></span>'
       +ccFriseHTML(T,B)
@@ -341,6 +347,16 @@ function ccTraderHTML(T,B,iso,i){
     +'</button></h3>'
     +'<div class="cc-tr-p" id="cc-p-'+h+'" role="region" aria-labelledby="cc-b-'+h+'"'+(ouv?'':' hidden')+'>'+(ouv?ccPanneauHTML(T,iso):'')+'</div>'
   +'</div>';
+}
+/* « Vérifiée » à côté du pseudo : sa séance du jour vient de Tradovate, trade par trade (la synchro de Minotor), pas
+   d'une saisie. Le sceau dit tout au survol ; un lecteur d'écran l'entend dans le nom du bouton. */
+function ccVerTxt(T){
+  return T.ver?'Séance vérifiée : '+(T.l.length>1?'ses '+T.l.length+' trades viennent':'son trade vient')+' de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.'
+    :T.nV?ccS(T.nV,'trade')+' sur '+T.l.length+' '+(T.nV>1?'viennent':'vient')+' de Tradovate : la séance n’est pas entièrement vérifiée.':'';
+}
+function ccVerHTML(T){
+  if(!T.ver)return '';
+  return '<span class="cc-ver" data-tip="'+esc(ccVerTxt(T))+'">'+ccSceau()+'<span class="cc-ver-l" aria-hidden="true">Vérifiée</span><span class="cc-sr">, séance vérifiée par Tradovate</span></span>';
 }
 /* Déplier / replier : seul le panneau change, les autres graphiques restent. */
 function ccBasculer(btn){
@@ -404,6 +420,10 @@ function ccPanneauHTML(T,iso){
   return '<div class="cc-p-in">'+bar+'<div class="cc-vues">'+vues+'</div></div>';
 }
 function ccResume(T,mode){
+  var v=T.nV?' '+esc(ccVerTxt(T)):'';
+  return ccResume0(T,mode)+v;
+}
+function ccResume0(T,mode){
   var nB=T.l.length, nG=T.g.length, nC=T.comptes.length;
   if(nC<2)return T.comptes[0]?'Un seul compte ce jour-là : <b>'+esc(T.comptes[0])+'</b>.':'Toutes ses séances du jour, sur un seul graphique.';
   if(mode==='compte')return 'Un graphique par compte : <b>'+esc(ccS(nC,'compte'))+'</b>, '+esc(ccS(nB,'trade'))+' en tout.';
@@ -424,8 +444,9 @@ function ccVueHTML(T,iso,cle,l,sym,compte){
   var col={};col[T.uid]=T.c;
   var titre='Séance du '+tvJourTxt(iso)+' · '+T.pseudo+(nom?' · '+nom:(T.comptes.length>1?' · '+T.comptes.length+' comptes regroupés':''))+(sym?' · '+sym:'');
   var nb='<span class="cc-vue-nb">'+esc(ccS(l.length,'trade'))+'</span><em class="'+tvCls(net)+'">'+tvSigne(net)+'</em>';
+  var vc=compte!=null&&T.verC&&T.verC[compte]?'<span class="cc-ver mini" data-tip="'+esc('Vérifié : les trades de ce compte viennent de Tradovate, par la synchro de Minotor.')+'">'+ccSceau()+'<span class="cc-sr">, vérifié par Tradovate</span></span>':'';
   var tete=compte!=null
-    ?'<div class="cc-vue-h">'+(fLogo(compte,'sm')||'<i class="cc-pt" style="--c:'+T.c+'" aria-hidden="true"></i>')+'<b>'+esc(compte||'Tous ses comptes')+'</b>'+nb+'</div>'
+    ?'<div class="cc-vue-h">'+(fLogo(compte,'sm')||'<i class="cc-pt" style="--c:'+T.c+'" aria-hidden="true"></i>')+'<b>'+esc(compte||'Tous ses comptes')+'</b>'+vc+nb+'</div>'
     :(sym?'<div class="cc-vue-h"><span class="cc-sym">'+esc(sym)+'</span>'+nb+'</div>':'');
   return '<div class="cc-vue">'+tete
     +rpBloc(id,rpBarre(id,l)+scBlocHTML(id,l,iso)+'<div class="tv-chart sc-repli" hidden>'+socCmpChart(l,iso,col,id,nom)+'</div>',titre)
@@ -734,17 +755,19 @@ function ccClJours(P){
 function ccClListe(P){
   var moi=currentUser&&currentUser.uid, J0=ccClJours(P);
   var l=(soc.public||[]).filter(function(u){return u&&u.visible&&u.stats&&!u.prive}).map(function(u){
-    var J=u.stats.jours||{}, pay=0, nPay=0, der='';
+    var J=u.stats.jours||{}, pay=0, nPay=0, der='', sv=0;
     Object.keys(J).forEach(function(iso){
       if(iso>P.a||(!P.tout&&iso<P.de))return;
       var j=J[iso]||{}, py=Number(j.pay)||0;
       if(py>0){pay+=py;nPay+=Number(j.pn)||1;if(iso>der)der=iso}
+      // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro) : un jour compte une fois.
+      if(Number(j.sv)>0)sv++;
     });
     if(P.tout){
       if(u.stats.pay!=null&&isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
       if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))nPay=Number(u.stats.nPay);
     }
-    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,der:der,val:nPay,
+    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,der:der,val:nPay,sv:sv,
       bande:J0.map(function(i){var j=J[i]||{};return {iso:i,p:(Number(j.pay)||0)>0}})};
   });
   var cle=function(x){return [x.nPay,x.pay]};
@@ -772,11 +795,18 @@ function socClassementHTML(){
     +(vide||ccPodiumHTML(classes.slice(0,3)))
     +(L.length?ccClRangsHTML(classes.slice(3),autres,P):'')
     +'<p class="cc-cl-leg">'+(classes.length?'<span><i class="o p"></i>jour de payout certifié</span><span><i class="o"></i>jour sans payout</span>':'')
+      +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
       +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; à égalité, le montant départage, sans jamais être affiché. '
       +'Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
   +'</div>';
 }
 function ccClUnite(x){return x.nPay>1?'payouts':'payout'}
+/* Ses séances vérifiées sur la période (leurs trades viennent de Tradovate, par la synchro de Minotor). */
+function ccClSvTxt(x){return x.sv?x.sv+' séance'+(x.sv>1?'s':'')+' vérifiée'+(x.sv>1?'s':''):''}
+function ccClSvHTML(x){
+  if(!x.sv)return '';
+  return ccSceau()+'<span class="l" aria-hidden="true">'+esc(ccClSvTxt(x))+'</span><span class="c" aria-hidden="true">'+x.sv+'</span><span class="cc-sr">'+esc(ccClSvTxt(x))+' par Tradovate</span>';
+}
 function ccClSous(x){
   if(!x.der)return x.nPay?'certifiés':'aucun payout certifié';
   var j=Math.round((new Date(todayISO()+'T12:00:00')-new Date(x.der+'T12:00:00'))/864e5);
@@ -815,10 +845,10 @@ function ccClMoiHTML(moi,classes,P){
     return '<div class="cc-moi off"><span class="cc-moi-i">'+(S.prive?CC_IC.cadenas:CC_IC.trophee)+'</span><span class="cc-moi-t"><b>Ta place</b><em>'+esc(pq)+'</em></span></div>';
   }
   var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+(moi.rang&&moi.rang<=3?ccMedHTML(moi.rang,'mini'):'')+'</span>';
-  if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P))+'.</em></span></div>';
+  if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P)+(moi.sv?' · '+ccClSvTxt(moi):''))+'.</em></span></div>';
   return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+'. Voir ta ligne">'+av
     +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
-    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi))+'</em></span>'
+    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi)+(moi.sv?' · '+ccClSvTxt(moi):''))+'</em></span>'
     +'<span class="cc-moi-ch" aria-hidden="true">'+CC_IC.droite+'</span></button>';
 }
 function ccClVoirMoi(){
@@ -842,7 +872,7 @@ function ccPodiumHTML(top){
   return '<section class="cc-pod" aria-label="Le podium">'+places.map(function(x){
     if(!x)return '<div class="cc-pod-c vide" aria-hidden="true"></div>';
     var pos=top.indexOf(x)+1, r=x.rang>3?pos:x.rang;
-    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" style="--d:'+d[pos]+'ms" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés')+'">'
+    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" style="--d:'+d[pos]+'ms" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés'+(x.sv?', '+ccClSvTxt(x)+' par Tradovate':''))+'">'
       +'<span class="cc-pod-sc">'
         +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(r)+'</span>'
         +'<span class="cc-pod-mw"><span class="cc-pod-m"><b class="cc-pod-rg">'+r+'</b></span></span>'
@@ -851,6 +881,7 @@ function ccPodiumHTML(top){
         +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
         +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
         +'<span class="cc-pod-s"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
+        +(x.sv?'<span class="cc-pod-sv">'+ccSceau()+esc(ccClSvTxt(x))+'</span>':'')
         +ccBandeHTML(x.bande,'pod')
       +'</span>'
     +'</button>';
@@ -863,7 +894,8 @@ function ccClLigneHTML(x,i){
       +(x.rang?'':' aria-label="'+esc(x.pseudo+' : aucun payout certifié '+ccClPerLib(socPeriode()))+'"')+'>'
     +'<span class="cc-cl-rg">'+(x.rang||'–')+'</span>'
     +sfAvatar(x.uid,x.pseudo,'cc-av',false)
-    +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+    +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')
+      +(x.sv?'<span class="cc-cl-se" data-tip="'+esc(ccClSvTxt(x)+' : leurs trades viennent de Tradovate, par la synchro de Minotor')+'">'+ccClSvHTML(x)+'</span>':'')+'</span>'
     +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
     +ccBandeHTML(x.bande,'l')
     +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'

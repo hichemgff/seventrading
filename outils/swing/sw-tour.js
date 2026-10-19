@@ -106,7 +106,7 @@ function swuEtapes(){
       texte:'Les annonces fortes, la Fed, les résultats des poids lourds, les échéances d’options, le rollover des indices et les jours fériés : ce qui peut toucher une position gardée plusieurs jours.'},
     {id:'regles',ch:'Ton cockpit',illu:'sw-regles',vue:'home',cible:'#sw-regles',pos:'bas',
       titre:'Où swinguer',
-      texte:'Chaque compte et l’heure à laquelle sa firme demande d’être à plat. Ta firme laisse passer la nuit ? «\u00a0Ce compte l’autorise\u00a0», et sa règle ne signale plus rien.'},
+      texte:'Chaque compte et ce que sa formule dit de la nuit, d’après le comparateur : gardée, ou à plat à quelle heure. Ta firme laisse passer la nuit sur ton compte ? «\u00a0Ce compte l’autorise\u00a0», et sa règle ne signale plus rien.'},
     {id:'comptes',ch:'Mes comptes',illu:'sw-comptes',vue:'dashboard',phase:swuPhase(),pos:'bas',
       cible:function(){var s=document.getElementById('cpt-salle');if(tuVisible(s))return s;return [].slice.call(document.querySelectorAll('#view-dashboard .account-card')).filter(tuVisible)[0]||null},
       repli:'#view-dashboard .section-title button[onclick="addAccount()"]',

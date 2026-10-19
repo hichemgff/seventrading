@@ -1,0 +1,60 @@
+/* Le débrief qui s'écrit tout seul (debrief.js) : en tête de la séance dépliée, une plaque au gris d'Apple comme les autres
+   blocs de la séance — son titre à la tuile grise, cinq chiffres à filets, les règles de la Discipline en pastilles (le
+   symbole vert pour tenue, rouge pour pas tenue), ce qui change de tes habitudes en liste, le texte prêt, « Ajouter à mes
+   notes » (la capsule teintée d'or : la seule action principale) et ce qu'il te reste (ta note, ton vocal). Le vert et le
+   rouge ne disent qu'un gain et une perte (le net), une règle tenue ou pas. */
+html.v2 #account-page-host #modal-days .cpd-sb>.dbf-w{grid-column:1/-1;min-width:0}
+.dbf{display:grid;gap:14px;padding:16px 18px 16px;border-radius:16px;background:rgba(118,118,128,.12);color:#FFFFFF}
+.dbf-h{display:flex;align-items:center;gap:12px;min-width:0}
+.dbf-tu{flex:0 0 32px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.dbf-tu .dbf-ic{width:18px;height:18px}
+.dbf-h h3{margin:0;font-size:17px;font-weight:600;line-height:1.25;color:#FFFFFF}
+.dbf-h em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+.dbf-h>div{flex:1 1 auto;min-width:0}
+/* Une séance vérifiée (ses trades viennent de Tradovate) : la pastille « Vérifiée » au bout du titre ; une séance qui ne
+   l'est qu'en partie le dit en une ligne grise. */
+.dbf-h>.tvv{margin-left:auto}
+.dbf-vno{margin:-6px 0 0;font-size:12.5px;line-height:1.45;color:rgba(235,235,245,.6)}
+.dbf-k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.dbf-t{display:grid;gap:2px;padding:2px 12px;min-width:0;border-left:1px solid rgba(84,84,88,.55)}
+.dbf-t:first-child{border-left:0;padding-left:0}
+.dbf-t span{font-size:12px;color:rgba(235,235,245,.6)}
+.dbf-t b{font-size:19px;font-weight:600;line-height:1.2;color:#FFFFFF;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dbf-t b.hausse{color:#30D158}.dbf-t b.baisse{color:#FF453A}.dbf-t b.egal{color:#FF9F43}
+.dbf-t small{font-size:11.5px;line-height:1.35;color:rgba(235,235,245,.5)}
+.dbf-dsc{display:flex;flex-wrap:wrap;gap:6px}
+.dbf-p{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.86);cursor:help;max-width:100%}
+.dbf-p .dbf-ic{flex:0 0 14px;width:14px;height:14px}
+.dbf-p.ok .dbf-ic{color:#30D158}
+.dbf-p.ko .dbf-ic{color:#FF453A}
+/* ce que l'équation de ce jour-là t'avait dit, face à tes trades (eqPlanReelLigne, equation.css) */
+.dbf-pr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0}
+.dbf-pr-t{font-size:12px;font-weight:500;color:rgba(235,235,245,.6)}
+.dbf-e{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.dbf-e li{position:relative;padding-left:16px;font-size:13.5px;line-height:1.45;color:rgba(235,235,245,.86)}
+.dbf-e li::before{content:'';position:absolute;left:2px;top:.62em;width:6px;height:6px;border-radius:50%;background:#8E8E93}
+/* un point gris ; orange pour ce qui demande ton attention (un avertissement, comme « Hors règle » du swing) */
+.dbf-e li.e-ora::before{background:#FF9F43}
+.dbf-hab{margin:0;font-size:13px;line-height:1.45;color:rgba(235,235,245,.55)}
+.dbf-txt{margin:0;padding:12px 14px;border-radius:12px;background:#1C1C1E;font-size:13.5px;line-height:1.55;color:rgba(235,235,245,.86);border:0}
+.dbf-f{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dbf-b1,.dbf-r{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;transition:background .2s,transform .2s}
+.dbf-b1{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}
+.dbf-b1:hover{background:rgba(201,162,39,.28)}
+.dbf-r{color:#FFFFFF;background:rgba(255,255,255,.075)}
+.dbf-r:hover{background:rgba(255,255,255,.12)}
+.dbf-b1:active,.dbf-r:active{transform:scale(.97)}
+.dbf-b1 .dbf-ic,.dbf-r .dbf-ic,.dbf-ok .dbf-ic,.dbf-fini .dbf-ic{width:15px;height:15px}
+.dbf-reste{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dbf-reste em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.55)}
+.dbf-ok,.dbf-fini{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.78)}
+.dbf-fini .dbf-ic{color:#30D158}
+@media (max-width:760px){
+  .dbf{padding:14px}
+  .dbf-k{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 0}
+  .dbf-t:nth-child(odd){border-left:0;padding-left:0}
+  .dbf-t:nth-child(5){grid-column:1/-1}
+  .dbf-b1,.dbf-r{height:40px}
+  .dbf-f{align-items:stretch}
+  .dbf-b1{flex:1 1 100%;justify-content:center}
+}

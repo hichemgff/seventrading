@@ -1,0 +1,72 @@
+/* ═══ TA VOIX AU MOMENT DU TRADE (outils/trading/voix.css) ═══
+   Le bouton « Dire » de la barre du Mode Trading ; la plaque sous la barre (le verre épais d'Apple : l'anneau qui se
+   remplit en 5 s autour du point d'enregistrement, le niveau de la voix en barres pleines grises, ce que tu dis écrit en
+   direct ; « Terminer » en capsule teintée d'or, l'action principale) ; sur le graphique de la séance, un repère au
+   micro à l'instant exact de chaque voix, et « Rejouer avec ta voix » au pied du graphique. Ni liseré ni lueur. */
+#mt .mt-voix-b.on{background:rgba(255,255,255,.16);color:#fff}
+#mt-voix{position:fixed;left:50%;top:76px;z-index:31;transform:translateX(-50%);box-sizing:border-box;display:flex;align-items:center;gap:12px;
+  width:min(560px,calc(100vw - 24px));padding:10px 12px 10px 10px;border-radius:24px;color:#fff;
+  background:rgba(30,30,32,.95);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);border:1px solid rgba(255,255,255,.1);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Geist',sans-serif;animation:mtvIn .32s cubic-bezier(.2,.9,.25,1.1) both}
+@keyframes mtvIn{from{opacity:0;transform:translate(-50%,-10px) scale(.97)}to{opacity:1;transform:translateX(-50%)}}
+.mtv-an{position:relative;flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center}
+.mtv-an svg{position:absolute;inset:0;width:44px;height:44px}
+.mtv-piste{fill:none;stroke:#3A3A3C;stroke-width:4}
+.mtv-arc{fill:none;stroke:#AEAEB2;stroke-width:4;stroke-linecap:round;transition:stroke-dasharray .1s linear}
+.mtv-pt{position:relative;width:12px;height:12px;border-radius:50%;background:#FF453A}
+.mtv-pt::after{content:'';position:absolute;inset:-5px;border-radius:50%;border:2px solid #FF453A;opacity:0;animation:mtvPouls 1.2s ease-out infinite}
+@keyframes mtvPouls{0%{opacity:.7;transform:scale(.6)}100%{opacity:0;transform:scale(1.3)}}
+.mtv-ic{flex:0 0 36px;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:#3A3A3C;color:#fff}
+.mtv-ic svg,.mtv-b svg{width:17px;height:17px;flex:0 0 auto}
+.mtv-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mtv-t>b{font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1.25;color:#fff;display:flex;align-items:baseline;gap:8px}
+.mtv-s{font-size:13px;font-weight:600;color:rgba(235,235,245,.62);font-variant-numeric:tabular-nums}
+.mtv-t>em{font-style:normal;font-size:13px;line-height:1.35;color:rgba(235,235,245,.86);overflow-wrap:anywhere}
+.mtv-t>em.vide{color:rgba(235,235,245,.5)}
+.mtv-t>small{font-size:11.5px;color:rgba(235,235,245,.5);font-variant-numeric:tabular-nums}
+.mtv-lv{flex:0 0 auto;display:flex;align-items:center;gap:2px;height:28px}
+.mtv-lv i{display:block;width:3px;height:10%;border-radius:2px;background:#AEAEB2}
+.mtv-a{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.mtv-b{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;
+  font-size:13.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.075);white-space:nowrap}
+.mtv-b:hover{background:rgba(255,255,255,.12)}
+.mtv-b.or{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}
+.mtv-b.or:hover{background:rgba(201,162,39,.28)}
+.mtv-b:focus-visible,.mtv-c:focus-visible,.mtv-mb:focus-visible,.mtv-rb:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:2px}
+.mtv-ch{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 100%;order:3}
+#mt-voix.e-choix{flex-wrap:wrap}
+#mt-voix.e-choix .mtv-t{flex:1 1 200px}
+.mtv-c{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;min-height:36px;padding:4px 14px;border-radius:14px;background:#2C2C2E;color:#fff}
+.mtv-c:hover{background:#3A3A3C}
+.mtv-c b{font-size:13.5px;font-weight:600}
+.mtv-c small{font-size:11.5px;color:rgba(235,235,245,.55)}
+/* Sur le graphique de la séance */
+.mtv-sg{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.mtv-m{position:absolute;top:8px;width:0;display:flex;flex-direction:column;align-items:center}
+.mtv-m[hidden]{display:none}
+.mtv-mb{all:unset;box-sizing:border-box;pointer-events:auto;cursor:pointer;flex:0 0 auto;width:30px;height:30px;margin-left:-15px;border-radius:50%;display:grid;place-items:center;
+  background:#3A3A3C;color:#fff;border:1px solid rgba(255,255,255,.16)}
+.mtv-mb svg{width:15px;height:15px}
+.mtv-mb:hover{background:#48484A}
+.mtv-m.joue .mtv-mb,.mtv-m.dit .mtv-mb{background:#5C5C61;border-color:rgba(255,255,255,.4)}
+.mtv-l{position:absolute;top:30px;left:0;width:1px;background:#5A5A61;pointer-events:none}
+.mtv-rj{display:inline-flex;align-items:center;gap:10px;margin-right:auto}
+.mtv-rb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 14px 0 11px;border-radius:999px;
+  font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.075)}
+.mtv-rb svg{width:14px;height:14px}
+.mtv-rb:hover{background:rgba(255,255,255,.12)}
+.mtv-rb.on{background:rgba(255,255,255,.16)}
+.mtv-rh{font-size:13px;font-weight:600;color:rgba(235,235,245,.7);font-variant-numeric:tabular-nums}
+@media (max-width:860px){
+  #mt-voix{flex-wrap:wrap;border-radius:22px}
+  #mt-voix .mtv-t{flex:1 1 160px}
+  #mt-voix .mtv-lv{display:none}
+  #mt-voix .mtv-a{flex:1 1 100%;justify-content:flex-end}
+  .mtv-b{height:40px}
+  .mtv-c{min-height:44px}
+}
+@media (pointer:coarse){.mtv-mb{width:40px;height:40px;margin-left:-20px}.mtv-l{top:40px}.mtv-rb{height:40px}}
+html.v2-calme #mt-voix{animation:none}
+html.v2-calme .mtv-pt::after{animation:none}
+html.v2-calme .mtv-arc{transition:none}
+@media (prefers-reduced-motion:reduce){#mt-voix{animation:none}.mtv-pt::after{animation:none}.mtv-arc{transition:none}}

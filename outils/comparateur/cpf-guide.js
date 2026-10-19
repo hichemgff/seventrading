@@ -65,11 +65,12 @@ function cpfStats(f){
 /* La note Minotor d'une firme : la moyenne des notes de ses formules d'évaluation. */
 function cpfNoteFirme(f){var n=cpfE(f).map(function(p){return p.note}).filter(function(x){return x!=null&&x!==''}).map(Number);return n.length?Math.round(n.reduce(function(a,b){return a+b},0)/n.length*10)/10:null}
 function cpfCouleur(f){return window.jdFirmeCouleur?jdFirmeCouleur(f.nom):'#D4AF37'}
-var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs']];
+var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs'],['swing','Swing']];
 /* La bibliothèque des guides : une carte par firme, à sa couleur, avec ce qu'elle fait de mieux. */
 function cpfGuidesHTML(){
   var tests={tout:function(){return true},promo:function(f){return !!cpfPromoFirme(f)},eod:function(f){return cpfStats(f).dd.indexOf('EOD')>=0},
-    sansact:function(f){var L=cpfLignesE(f);return L.length&&L.every(function(x){return !(Number(x.l.activation)>0)})},direct:function(f){return cpfE(f).some(function(p){return p.type==='direct'})}};
+    sansact:function(f){var L=cpfLignesE(f);return L.length&&L.every(function(x){return !(Number(x.l.activation)>0)})},direct:function(f){return cpfE(f).some(function(p){return p.type==='direct'})},
+    swing:function(f){return cpfSwingFirme(f)}};
   var T=cpfFirmes(), F=T.filter(tests[cpf.gf]||tests.tout);
   var cle={nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfNoteFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
   F=F.slice().sort(function(a,b){var x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
@@ -192,7 +193,8 @@ var CPX_GI={
   promo:'<path d="M4 12V5a1 1 0 0 1 1-1h7l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.3"/>',
   aide:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.5M12 16.5h.01"/>',
   monde:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/>',
-  sommeil:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>'
+  sommeil:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>',
+  lune:'<path d="M19 14.5A7.5 7.5 0 1 1 9.5 5a6 6 0 0 0 9.5 9.5z"/>', cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'
 };
 function cpxGI(k,cls){return '<svg class="cpx-gi '+(cls||'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(CPX_GI[k]||'')+'</svg>'}
 /* Un chiffre qui monte de 0 à sa valeur quand il paraît (data-cpt). */
@@ -389,17 +391,51 @@ function cpfSecRegles(f){
   var infos='<div class="cpx-inf cpx-st">'
     +'<div class="cpx-inf-c '+(ne?ne[1]:fnews.length?(cpfNewsCat(fnews[0])==='ok'?'ok':'warn'):'')+'"><i class="cpx-inf-i">'+cpxGI('news')+'</i><span>Les news</span><b>'+esc(news?(news.t||ne[0]):fnews.length?fnews[0]:'Non renseigné')+'</b>'
       +'<p>'+esc(news&&news.d?news.d:(news&&fnews.length?'En financé : '+fnews.join(' · ')+'.':fnews.length?'La règle en compte financé'+(fnews.length>1?' (selon la formule : '+fnews.slice(1).join(' · ')+').':'.'):'Vérifie la règle sur le site de la firme.'))+'</p></div>'
-    +'<div class="cpx-inf-c"><i class="cpx-inf-h">'+horloge+'</i><span>Clôture des positions</span><b>'+(f.flat?esc(f.flat):'À la fermeture')+'</b><p>'+(f.flat?'Heure de Paris, du lundi au vendredi. Rien ne passe le week-end.':'Positions à clôturer avant la fermeture du marché.')+'</p></div>'
+    +'<div class="cpx-inf-c"><i class="cpx-inf-h">'+horloge+'</i><span>Clôture des positions</span><b>'+cpxClotureTitre(f)+'</b><p>'+esc(cpxClotureTexte(f))+'</p></div>'
     +'<div class="cpx-inf-c"><i class="cpx-inf-i">'+cpxGI('comptes')+'</i><span>Comptes en même temps</span><b>'+esc(f.comptesMax||'—')+'</b><p>Le nombre de comptes que tu peux mener de front chez '+esc(f.nom)+'.</p></div>'
   +'</div>';
   return cpfSec('regles',3,'',
     '<h3>Le drawdown</h3><p>'+esc(f.nom)+' utilise '+(s.dd.length>1?s.dd.length+' types de drawdown en évaluation, selon la formule. Voici comment chacun suit ton solde :':'un drawdown '+esc((CPF_DD[s.dd[0]]||'').toLowerCase())+' en évaluation. Voici comment il suit ton solde :')+'</p>'+types
     +'<h3>Objectif et drawdown, taille par taille</h3>'+cartes
     +'<h3>La constance</h3><p>La constance limite la part d’une seule journée dans le profit total : au-delà, il faut continuer à trader pour diluer cette journée.</p>'+anneaux
+    +'<h3>La nuit et le week-end</h3>'+cpxSwingGuideHTML(f)
     +'<h3>News, horaires et comptes</h3>'+infos);
 }
+/* La clôture des positions : l'heure de la firme (celle de Paris aujourd'hui), sauf pour les formules qui gardent la nuit. */
+function cpxSwingPlans(f){var L=[];cpfE(f).concat(cpfFi(f)).forEach(function(p){var s=cpfSwing(p);if(s&&L.indexOf(p.nom.replace(/\s*·.*$/,''))<0&&s.nuit)L.push(p.nom.replace(/\s*·.*$/,''))});return L}
+function cpxClotureTitre(f){
+  var h=cpfFlat(f), tout=cpfE(f).length&&cpfE(f).every(function(p){return !!cpfSwing(p)}), we=cpfE(f).every(function(p){var s=cpfSwing(p);return s&&s.weekend});
+  if(tout&&we)return 'Pas d’heure';
+  return h?h.paris.replace(':','h'):'À la fermeture';
+}
+function cpxClotureTexte(f){
+  var h=cpfFlat(f), sw=cpxSwingPlans(f), E=cpfE(f), tout=E.length&&E.every(function(p){return !!cpfSwing(p)}), we=E.every(function(p){var s=cpfSwing(p);return s&&s.weekend});
+  if(tout&&we)return 'Toutes ses formules gardent ta position la nuit et le week-end.';
+  if(tout)return 'Heure de Paris, le vendredi : ses formules gardent la nuit en semaine, jamais le week-end.';
+  if(sw.length)return 'Heure de Paris, du lundi au vendredi, sauf '+cpfListe(sw)+' : la nuit'+(E.some(function(p){var s=cpfSwing(p);return s&&s.weekend})?' et le week-end':'')+' y sont permis.';
+  return h?'Heure de Paris ('+h.ny+' à New York), du lundi au vendredi. Rien ne passe la nuit ni le week-end.':'Positions à clôturer avant la fermeture du marché.';
+}
+/* Le bloc du guide : chaque formule qui garde la nuit (la nuit, le week-end, la taille permise, la règle officielle), ou
+   l'heure à laquelle tout se ferme ; et ce que la firme dit en plus (son live). */
+function cpxSwingGuideHTML(f){
+  var P=cpfE(f).filter(function(p){return !!cpfSwing(p)}), src=cpfUrl(f.swingSrc), h=cpfFlat(f);
+  var lien=function(u){u=cpfUrl(u);return u?'<a class="cpx-sw-src" href="'+esc(u)+'" target="_blank" rel="noopener">La règle officielle ↗</a>':''};
+  var e=function(ok,ic,lib){return '<span class="'+(ok?'ok':'non')+'">'+cpxGI(ic)+'<b>'+lib+'</b><i>'+(ok?'Permis':'Non')+'</i></span>'};
+  if(!P.length)return '<div class="cpx-swg non cpx-st"><div class="cpx-swg-c">'+e(false,'lune','La nuit')+e(false,'cal','Le week-end')
+      +'<p>'+esc('Tout se ferme chaque soir'+(h?' à '+h.paris+' (heure de Paris, '+h.ny+' à New York)':'')+' : pas de swing chez '+f.nom+'.')+'</p>'
+      +(f.swingNote?'<p class="mu">'+esc(f.swingNote)+'</p>':'')+lien(src)+'</div></div>';
+  var hors=cpfE(f).filter(function(p){return !cpfSwing(p)}).map(function(p){return p.nom});
+  return '<div class="cpx-swg cpx-st">'+P.map(function(p){var s=cpfSwing(p);
+      return '<div class="cpx-swg-c"><h4>'+esc(p.nom)+'</h4>'+e(s.nuit,'lune','La nuit')+e(s.weekend,'cal','Le week-end')
+        +(s.limite?'<p><b>Taille la nuit</b> '+esc(s.limite)+'</p>':'')+(s.note?'<p class="mu">'+esc(s.note)+'</p>':'')+lien(s.src||src)+'</div>'}).join('')
+    +'</div>'
+    +(hors.length?'<p class="cpx-swg-n">'+esc(cpfListe(hors)+(hors.length>1?' se ferment':' se ferme')+' chaque soir'+(h?' à '+h.paris+' (heure de Paris)':'')+'.')+'</p>':'')
+    +(f.swingNote?'<p class="cpx-swg-n">'+esc(f.swingNote)+'</p>':'');
+}
 function cpfSecStyles(f){
-  var S=f.styles||[]; if(!S.length)return cpfSec('styles',4,'','<p class="cpf-mu">Non renseigné.</p>');
+  var sw=cpfE(f).filter(function(p){return !!cpfSwing(p)}), toutes=sw.length&&sw.length===cpfE(f).length;
+  var S=[{l:'Swing (garder la nuit)',s:toutes?'ok':sw.length?'condition':'interdit',t:toutes?'OK':sw.length?cpfListe(sw.map(function(p){return p.nom}))+' seulement':'Interdit',
+    d:sw.length?cpfSwingDit(cpfSwing(sw[0])):(cpfFlat(f)?'Tout se ferme chaque soir à '+cpfFlat(f).paris+' (heure de Paris).':'Tout se ferme chaque soir.')}].concat(f.styles||[]);
   var n={ok:0,warn:0,bad:0};S.forEach(function(x){n[(CPF_ETATS[x.s]||['','warn'])[1]]++});
   return cpfSec('styles',4,'',
     '<div class="cpx-sty-r"><span class="ok"><b>'+n.ok+'</b> autorisé'+(n.ok>1?'s':'')+'</span><span class="warn"><b>'+n.warn+'</b> sous condition</span><span class="bad"><b>'+n.bad+'</b> interdit'+(n.bad>1?'s':'')+'</span>'

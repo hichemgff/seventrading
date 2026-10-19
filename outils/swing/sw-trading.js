@@ -220,11 +220,18 @@ function swtPositionHTML(x,now){
 function swtCompteHTML(E,now,rm){
   var a=E.a,ph=typeof mtPhase==='function'?mtPhase(a):'challenge',DD=E.DD,F=E.F,dm=typeof estDemo==='function'&&estDemo(a);
   var ddv=E.ddLat!=null?E.ddLat:(DD&&isFinite(DD.room)?DD.room:null),pc=DD&&DD.base>0&&ddv!=null?Math.max(0,Math.min(100,ddv/DD.base*100)):null;
-  var fl=F&&E.flat&&typeof mtFlat==='function'?mtFlat(F,now):null;
-  var nuit=E.nuitOk?{v:'Autorisée',s:'ce compte l’autorise',c:''}
+  // La nuit : la règle de sa formule (le comparateur : la nuit et le week-end, ou la nuit seule et le flat du vendredi), sinon
+  // l'heure de flat de la firme ; « Ce compte l'autorise » la fait taire.
+  var fl=F&&E.flat&&typeof mtFlat==='function'?mtFlat(F,now,E.sw):null;
+  var nuit=E.nuitF?{v:'Autorisée',s:(E.formule?swE(E.formule)+' : ':'')+'nuit et week-end',c:''}
+    :E.nuitM?{v:'Autorisée',s:'ce compte l’autorise',c:''}
     :!E.flat?{v:'—',s:'pas d’heure de flat',c:''}
     :E.hors?{v:'Hors règle',s:'à plat à '+swE(E.flat)+' chez '+swE(F.nom||'la firme'),c:'swt-k-o'}
+    :E.ven&&!(fl&&fl>now)?{v:'Gardée',s:'à plat '+swE(E.flat),c:''}
     :{v:'À plat '+(fl?mtHM(fl):swE(E.flat)),s:fl&&fl>now?'dans <span data-mt-dans="'+fl+'">'+mtDuree(fl-now)+'</span>':swE(F.nom||''),c:fl&&fl>now&&fl-now<15*60000&&E.ouv.length?'swt-k-o':''};
+  var tipN=E.nuitF?(E.formule||'Sa formule')+' garde la nuit et le week-end, d’après le comparateur : rien à régler.'
+    :F&&E.flat?(E.ven?(E.formule||'Sa formule')+' garde la nuit, pas le week-end : à plat '+E.flat+' (heure de Paris), d’après le comparateur.'
+      :(F.nom||'La firme')+' demande d’être à plat à '+E.flat+' (heure de Paris), d’après le comparateur.')+(E.nuitM?' Ce compte l’autorise : sa règle ne signale plus rien.':''):'';
   var q=DD&&DD.room>0&&E.ris>0?E.ris/DD.room:null;
   var risq=E.sans?{v:'Sans stop',c:'swt-k-r',s:'perte non bornée'}
     :E.ouv.length?{v:swUsd(E.ris),c:q!=null&&q>=.5?'swt-k-r':q!=null&&q>=.25?'swt-k-o':'',s:q!=null?Math.round(q*100)+' % du drawdown restant':E.verr?'gain verrouillé '+swUsd(E.verr):'—'}
@@ -240,7 +247,7 @@ function swtCompteHTML(E,now,rm){
           +'<em>Drawdown'+(E.latN?' avec le latent':'')+'</em><b>'+swUsd(ddv)+'</b><i style="--w:'+pc.toFixed(1)+'%"></i></div>'
         :'<div class="mt-kv" data-tip="Drawdown non renseigné"><em>Drawdown</em><b class="gris">—</b></div>')
       +'<div class="mt-kv '+risq.c+'"><em>Risque au stop</em><b>'+risq.v+'</b><small>'+risq.s+'</small></div>'
-      +'<div class="mt-kv '+nuit.c+'"'+(F&&E.flat?' data-tip="'+swE((F.nom||'La firme')+' demande d’être à plat à '+E.flat+' (heure de Paris), d’après le comparateur.'+(E.nuitOk?' Ce compte l’autorise : sa règle ne signale plus rien.':''))+'"':'')+'><em>La nuit</em><b>'+nuit.v+'</b><small>'+nuit.s+'</small></div>'
+      +'<div class="mt-kv '+nuit.c+'"'+(tipN?' data-tip="'+swE(tipN)+'"':'')+'><em>La nuit</em><b>'+nuit.v+'</b><small>'+nuit.s+'</small></div>'
     +'</div></article>';
 }
 function swtComptesHTML(now,rm){
@@ -266,7 +273,7 @@ function swtPositions(el,x){
     h+='<div class="swt-vide">'+mtVide('Aucune position ouverte','Note ta position dans ton carnet : son entrée, son stop, ses cibles. La salle suit alors son risque, la nuit, le week-end et les annonces qui l’attendent.')
       +'<ul class="swt-vide-l">'
         +'<li>'+mtIco('agenda')+'<span>'+(FS.pose?'Ton plan de la semaine : <b>'+SW_FEUX[FS.feu].l+'</b> · '+(FS.rm?FS.rm+' % du drawdown restant par position au plus':'aucune nouvelle position'):FS.feu?'Ton feu de la semaine : <b>'+SW_FEUX[FS.feu].l+'</b>, pas encore posé (le briefing).':'Ton plan de la semaine n’est pas posé : ta forme d’abord, dans le briefing.')+'</span></li>'
-        +'<li>'+mtIco('bouclier')+'<span>Une firme qui demande d’être à plat chaque soir ne laisse pas une position passer la nuit : choisis un compte qui l’autorise (« Ce compte l’autorise », dans le tableau de bord).</span></li>'
+        +'<li>'+mtIco('bouclier')+'<span>Une firme qui demande d’être à plat chaque soir ne laisse pas une position passer la nuit : choisis un compte dont la formule la garde (le comparateur, en mode swing) ou que ta firme autorise (« Ce compte l’autorise », dans le tableau de bord).</span></li>'
       +'</ul>'
       +'<div class="mt-dsc-a"><button type="button" class="mt-bt or" data-mf="swp-ouvrir" onclick="swtOuvrir()" aria-haspopup="dialog">'+mtIco('plus')+'<span>Ouvrir une position</span></button></div></div>'
       +swtComptesHTML(now,rm);
@@ -284,7 +291,7 @@ function swtPositions(el,x){
     else if(W&&W.proche)lg.push('<p class="mt-ln'+(W.ferme-now<3*3600e3?' swt-ln-o':'')+'">'+mtIco('lune')+'<span>Fermeture du week-end <b>'+swtQuand(W.ferme,now)+'</b> · <b>'+swPlur(X.L.length,'position exposée','positions exposées')+'</b></span><em data-mt-dans="'+W.ferme+'">'+mtDuree(W.ferme-now)+'</em></p>');
     var H={},fl=null;
     X.L.forEach(function(z){z.regle.forEach(function(r){if(r.etat!=='hors')return;var f=r.F&&r.F.nom||'La firme';(H[f]=H[f]||[]);if(H[f].indexOf(r.k)<0)H[f].push(r.k)})});
-    swtSel().forEach(function(kk){if(S.overnight[kk])return;var F=swFirme(A[kk]),t=F&&swFlatTxt(F)&&typeof mtFlat==='function'?mtFlat(F,now):null;if(t&&t>now&&(!fl||t<fl.t))fl={t:t,k:kk}});
+    swtSel().forEach(function(kk){if(S.overnight[kk]||!A[kk])return;var N=swNuitDe(A[kk]),t=N.F&&N.flat?swFlatMs(N.F,now,N.sw):null;if(t&&t>now&&(!fl||t<fl.t))fl={t:t,k:kk}});
     var nh=Object.keys(H);
     if(nh.length)lg.push('<p class="mt-ln swt-ln-o">'+mtIco('bouclier')+'<span><b>Hors règle</b> · gardée'+(X.hors>1?'s':'')+' la nuit chez '+swE(nh.map(function(f){return f+(H[f].length>1?' ('+H[f].length+' comptes)':'')}).join(', '))+'</span></p>');
     if(fl)lg.push('<p class="mt-ln'+(fl.t-now<15*60000?' swt-ln-o':'')+'">'+mtIco('horloge')+'<span>À plat à <b>'+mtHM(fl.t)+'</b> · '+swE(swNom(fl.k))+'</span><em data-mt-dans="'+fl.t+'">'+mtDuree(fl.t-now)+'</em></p>');
@@ -496,7 +503,7 @@ function swtBriefing(el,x){
     // La nuit : les positions gardées hors règle, le prochain flat d'un compte qui porte une position et n'autorise pas la nuit.
     var H={},fl=null;
     X.L.forEach(function(z){z.regle.forEach(function(r){if(r.etat!=='hors')return;var f=r.F&&r.F.nom||'La firme';(H[f]=H[f]||[]);if(H[f].indexOf(r.k)<0)H[f].push(r.k)})});
-    swtSel().forEach(function(kk){if(S.overnight[kk])return;var F=swFirme(A[kk]),t=F&&swFlatTxt(F)&&typeof mtFlat==='function'?mtFlat(F,now):null;if(t&&t>now&&(!fl||t<fl.t))fl={t:t,k:kk}});
+    swtSel().forEach(function(kk){if(S.overnight[kk]||!A[kk])return;var N=swNuitDe(A[kk]),t=N.F&&N.flat?swFlatMs(N.F,now,N.sw):null;if(t&&t>now&&(!fl||t<fl.t))fl={t:t,k:kk}});
     var nh=Object.keys(H);
     if(nh.length||fl){
       var np=[],df=fl?fl.t-now:Infinity;
@@ -571,7 +578,7 @@ function swtFlatVeille(now,P){
   var d=getUserData()||{},S=swS(d),G={},nP={};
   // Les positions de chaque compte (une position copiée sur deux comptes reste une position).
   swOuvertes(d).forEach(function(p){(p.comptes||[]).forEach(function(k){(nP[k]=nP[k]||{})[p.id]=1})});
-  swtSel().forEach(function(n){if(S.overnight[n])return;var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
+  swtSel().forEach(function(n){if(S.overnight[n])return;var a=mtCompte(n),R=a&&mtRegles(a),t=R&&R.F?mtFlat(R.F,now,R.sw):null;if(t&&t>now)(G[t]=G[t]||[]).push(n)});
   Object.keys(G).forEach(function(k){
     var t=+k,dd=t-now,et=dd<=60000?1:dd<=300000?5:dd<=900000?15:0;if(!et)return;
     var ids={};G[k].forEach(function(n){Object.keys(nP[n]||{}).forEach(function(i){ids[i]=1})});

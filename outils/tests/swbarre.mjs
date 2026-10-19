@@ -154,21 +154,22 @@ const f1=A.find(x=>x.t==='sw-flat');
 ok(f1&&f1.titre==='À plat à 22:10'&&f1.txt==='MES short sur Topstep 100K : Topstep demande d’être à plat à 22:10. Dans 14 min.'&&f1.a[1]==='p2',
   'un quart d’heure avant le flat : « '+(f1&&f1.titre)+' » — « '+(f1&&f1.txt)+' » → '+(f1&&f1.a));
 ok(B.length===1&&B[0].t==='À plat à 22:10','… une bulle, et rien d’autre');
-// 22:44:30 : l'Apex (22:59) ; le TPT (23:00) pas encore.
+// 22:41 : le TPT (22:55, la clôture de Take Profit Trader : 16:55 à New York) ; l'Apex (22:59) pas encore.
+await rangerBulles();await heure(paris(15,22,41,0));await veille();
+A=await sw();
+const f3=A.filter(x=>x.t==='sw-flat')[0];
+ok(f3&&f3.titre==='À plat à 22:55'&&f3.txt==='MGC long (gardée la nuit) sur TPT 50K : Take Profit Trader demande d’être à plat à 22:55. Dans 14 min.','le TPT d’abord : la position gardée la nuit le dit ('+(f3&&f3.txt)+')');
+// 22:44:30 : l'Apex (22:59), à son tour.
 await rangerBulles();await heure(paris(15,22,44,30));await veille();
 A=await sw();
 const f2=A.filter(x=>x.t==='sw-flat')[0];
 ok(f2&&f2.titre==='À plat à 22:59'&&f2.txt==='MNQ long sur Apex 50K #1 et Apex 50K #2 : Apex Trader Funding demande d’être à plat à 22:59. Dans 15 min.','les deux Apex du même groupe : une notification ('+(f2&&f2.txt)+')');
-await rangerBulles();await heure(paris(15,22,46,0));await veille();
-A=await sw();
-const f3=A.filter(x=>x.t==='sw-flat')[0];
-ok(f3&&f3.titre==='À plat à 23:00'&&f3.txt==='MGC long (gardée la nuit) sur TPT 50K : Take Profit Trader demande d’être à plat à 23:00. Dans 14 min.','le TPT, à son tour : la position gardée la nuit le dit ('+(f3&&f3.txt)+')');
 ok(A.filter(x=>x.t==='sw-flat').length===3,'chaque flat une seule fois (3 notifications)');
 // Deux flats dans le même quart d'heure, vus d'un coup : une seule notification.
 const fus=await p.evaluate(()=>{const N=notifEtat(getUserData());Object.keys(N.nv).filter(k=>/^sw:f:/.test(k)).forEach(k=>delete N.nv[k]);N.liste=N.liste.filter(x=>x.t!=='sw-flat');window.__veille=1;notifAnnonces();window.__veille=0;
   const x=N.liste.filter(y=>y.t==='sw-flat');return x.map(y=>{const C=ntfContenu(y);return {t:C.t,b:C.b.replace(/<[^>]+>/g,'')}})});
 await bulles();
-ok(fus.length===1&&fus[0].t==='À plat à 22:59 et 23:00'&&fus[0].b==='MNQ long sur Apex 50K #1 et Apex 50K #2 (Apex Trader Funding, 22:59) · MGC long (gardée la nuit) sur TPT 50K (Take Profit Trader, 23:00). Dans 13 min.',
+ok(fus.length===1&&fus[0].t==='À plat à 22:55 et 22:59'&&fus[0].b==='MGC long (gardée la nuit) sur TPT 50K (Take Profit Trader, 22:55) · MNQ long sur Apex 50K #1 et Apex 50K #2 (Apex Trader Funding, 22:59). Dans 11 min.',
   'deux flats du même quart d’heure : une seule notification ('+JSON.stringify(fus)+')');
 await shot('flat');
 // « Ce compte l'autorise » : le TPT ne se signale plus.
@@ -263,8 +264,9 @@ ok(await titres()===0,'aucun title dans la cloche ni les bulles');
 // La feuille d'une position ouverte : pas de bulle (la notification attend dans la cloche).
 await rangerBulles();
 await p.evaluate(()=>swPosOuvrir('p1'));await pause(500);
+// (on ne compte que l'alerte « sans stop » : à 22:41 le vendredi, le flat du TPT — 22:55 — tombe aussi dans son quart d'heure)
 const fe=await p.evaluate(()=>{const N=notifEtat(getUserData());delete N.nv['sw:s:p11'];N.liste=N.liste.filter(x=>!(x.t==='sw-stop'&&x.P.length===1&&x.P[0].id==='p11'));
-  const n0=N.liste.length;window.__veille=1;notifAnnonces();window.__veille=0;return {possible:notifBullesPossibles(),nouv:N.liste.length-n0}});
+  const st=()=>N.liste.filter(x=>x.t==='sw-stop').length,n0=st();window.__veille=1;notifAnnonces();window.__veille=0;return {possible:notifBullesPossibles(),nouv:st()-n0}});
 await pause(300);
 ok(!fe.possible&&fe.nouv===1&&!(await bulles()).length,'pendant la feuille d’une position, aucune bulle : l’alerte attend dans la cloche');
 await p.evaluate(()=>swfFermer(true));await pause(300);

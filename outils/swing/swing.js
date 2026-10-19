@@ -2,7 +2,8 @@
    Le tableau de bord du mode Swing (outils/swing/mode.js) : #sw, dessiné par swRendre à la place du bandeau « Bonjour » et
    de #acc2. Le scalping vit à la minute ; le swing vit à la semaine : des positions gardées plusieurs jours, la nuit et le
    week-end, avec ce que cela change — le gap qui saute un stop, les annonces qui tombent pendant qu'on dort, l'échéance du
-   contrat, et les règles des prop firms (celles du comparateur demandent toutes d'être à plat chaque soir).
+   contrat, et les règles des prop firms (le comparateur dit, formule par formule, celles qui gardent la nuit et le week-end ;
+   les autres demandent d'être à plat chaque soir).
    Au style d'Apple, comme le reste du site : le verre sombre, les tuiles grises au symbole blanc, le vert pour un gain, le
    rouge pour une perte, l'orange pour ce qui demande l'attention, l'or pour la seule action principale (« Ouvrir une
    position »). Aucun décor qui tourne, respire ou balaie ; rien ne bouge en mouvement réduit.
@@ -26,8 +27,9 @@
    7. Les week-ends (#sw-we) et la saison (#sw-sais) : les gaps du week-end sur cinq ans (les lundis qui suivent une échéance
       trimestrielle écartés : la série continue y change de contrat) face à tes stops ; le mois par mois de l'indice sur dix
       ans — une lecture du passé, jamais une prévision.
-   8. Où swinguer (#sw-regles) : tes comptes et l'heure à laquelle leur firme demande d'être à plat (le comparateur) ; une
-      position gardée la nuit sur un tel compte est signalée ; « Ce compte l'autorise » le dit pour un compte.
+   8. Où swinguer (#sw-regles) : tes comptes, ce que leur formule dit de la nuit (le comparateur : elle la garde, avec ou
+      sans le week-end) ou l'heure à laquelle leur firme demande d'être à plat ; une position gardée la nuit sur un tel compte
+      est signalée ; « Ce compte l'autorise » le dit pour un compte.
    9. Ton journal swing (#sw-jr) : les positions clôturées sur une frise du temps (entrée → sortie) et leurs chiffres.
    Les comptes démo (outils/demo/) : pour un membre qui en a, le sélecteur « Réel · Démo » du pupitre, sous le titre (la page
    « accueil », comme le tableau de bord du Scalping) ; le cockpit lit alors les positions du monde affiché (swMonde,
@@ -516,31 +518,62 @@ function swFirme(a){
   return F||null;
 }
 function swFlatTxt(F){var m=/^(\d{1,2})\s*h\s*(\d{2})?/.exec(String(F&&F.flat||''));return m?swPad(+m[1])+':'+(m[2]||'00'):''}
-// Le prochain flat d'une firme (un instant) : son heure de Paris ramenée à New York (comme le Mode Trading), un jour de bourse.
-function swFlatMs(F,now){
-  if(typeof mtFlat==='function'){try{return mtFlat(F,now)}catch(_){}}
+/* La nuit d'un compte d'après le comparateur (cpfSwingCompte : sa formule, sinon ce que disent toutes celles de sa firme) :
+   F la firme ; sw la règle de sa formule ({nuit, weekend, limite…}, null : tout se ferme chaque soir) ; flat l'heure à
+   laquelle être à plat (« 22:50 le vendredi » pour une formule qui garde la nuit mais pas le week-end ; vide pour celle qui
+   garde les deux) ; ven : à plat le vendredi seulement ; formule : son nom. */
+function swNuitDe(a){
+  var F=swFirme(a),R=null,sw=null;
+  try{R=typeof mtRegles==='function'?mtRegles(a):null}catch(_){R=null}
+  try{sw=R&&R.sw!==undefined?R.sw:(typeof cpfSwingCompte==='function'?cpfSwingCompte(F,null,a):null)}catch(_){sw=null}
+  sw=sw&&sw.nuit?sw:null;
+  var h=swFlatTxt(F),ven=!!(sw&&!sw.weekend&&h);
+  return {F:F,sw:sw,ven:ven,flat:sw&&sw.weekend?'':(ven?h+' le vendredi':h),formule:R&&R.P&&R.P.nom?String(R.P.nom).replace(/\s*·.*$/,''):''};
+}
+// Le prochain flat d'une firme (un instant) : son heure de Paris ramenée à New York (comme le Mode Trading), un jour de bourse ;
+// sw : la règle de nuit de la formule (aucun flat si elle garde la nuit et le week-end ; le vendredi seulement sinon).
+function swFlatMs(F,now,sw){
+  sw=sw&&sw.nuit?sw:null;
+  if(sw&&sw.weekend)return null;
+  if(typeof mtFlat==='function'){try{return mtFlat(F,now,sw)}catch(_){}}
   var m=/^(\d{1,2})\s*h\s*(\d{2})?/.exec(String(F&&F.flat||''));if(!m)return null;
   var ny=((+m[1])*60+(+m[2]||0)-360+1440)%1440,p=swParts(now,'America/New_York'),iso=p.iso;
   if(p.h*60+p.mi>=1080&&ny<1080)iso=swPlus(iso,1);
   var w=swWd(iso);if(w===6)iso=swPlus(iso,2);else if(w===0)iso=swPlus(iso,1);
+  if(sw&&swWd(iso)!==5)return null;
   return swNyMs(iso,ny);
 }
+// Les flats du vendredi d'une formule qui garde la nuit mais pas le week-end : le dernier passé et le prochain.
+function swFlatsVen(F,now,sw){
+  var der=null,pro=null;
+  for(var i=-8;i<=8;i++){var f=swFlatMs(F,now+i*864e5,sw);if(f==null)continue;if(f<=now){if(der==null||f>der)der=f}else if(pro==null||f<pro)pro=f}
+  return {dernier:der,prochain:pro};
+}
 /* La règle d'une position face à ses comptes : une firme qui demande d'être à plat chaque soir et une position gardée au-delà
-   (ouverte avant le dernier flat passé) = hors règle ; ouverte aujourd'hui, avant le flat = à plat avant l'heure. */
+   (ouverte avant le dernier flat passé) = hors règle ; ouverte aujourd'hui, avant le flat = à plat avant l'heure. Une formule
+   qui garde la nuit et le week-end (le comparateur) : rien à signaler ; la nuit sans le week-end : le flat du vendredi. */
 function swRegle(p,now){
   var d=getUserData()||{},A=d.accounts||{},S=swS(d),out=[];
   (p.comptes||[]).forEach(function(k){
     var a=A[k];if(!a)return;
-    var F=swFirme(a),flat=swFlatTxt(F);
-    if(!F||!flat)return;
-    if(S.overnight[k])return out.push({k:k,F:F,etat:'ok',flat:flat});
-    var prochain=swFlatMs(F,now),ouv=swOuvMs(p),dernier=null;
-    // Le dernier flat passé : le flat du jour s'il est déjà passé (avant la reprise de 18 h), sinon la veille ouvrée du prochain.
-    if(prochain&&prochain<=now)dernier=prochain;
-    else if(prochain){var it=0,x=prochain-864e5;while(it<4&&(swWd(swNyIso(x))===0||swWd(swNyIso(x))===6)){x-=864e5;it++}dernier=x}
+    var N=swNuitDe(a),F=N.F,flat=N.flat;
+    if(!F)return;
+    if(N.sw&&N.sw.weekend)return out.push({k:k,F:F,etat:'ok',flat:'',formule:N.formule||'sa formule'});
+    if(!flat)return;
+    if(S.overnight[k])return out.push({k:k,F:F,etat:'ok',flat:flat,ven:N.ven});
+    var prochain=null,ouv=swOuvMs(p),dernier=null;
+    if(N.ven){var V=swFlatsVen(F,now,N.sw);prochain=V.prochain;dernier=V.dernier}
+    else{
+      prochain=swFlatMs(F,now);
+      // Le dernier flat passé : le flat du jour s'il est déjà passé (avant la reprise de 18 h), sinon la veille ouvrée du prochain.
+      if(prochain&&prochain<=now)dernier=prochain;
+      else if(prochain){var it=0,x=prochain-864e5;while(it<4&&(swWd(swNyIso(x))===0||swWd(swNyIso(x))===6)){x-=864e5;it++}dernier=x}
+    }
     var hors=ouv!=null&&dernier!=null&&ouv<dernier&&now>dernier;
     if(prochain&&prochain<=now)prochain=null;
-    out.push({k:k,F:F,flat:flat,etat:hors?'hors':'avant',ms:prochain});
+    // La nuit sans le week-end : une position du jour n'est « à fermer avant ce soir » que le vendredi.
+    var etat=hors?'hors':(N.ven&&!(prochain&&prochain-now<864e5)?'ok':'avant');
+    out.push({k:k,F:F,flat:flat,etat:etat,ms:prochain,ven:N.ven});
   });
   return out;
 }
@@ -661,7 +694,7 @@ function swLectures(now,mo){
   // 5. Les règles des firmes : une position gardée la nuit sur un compte qui demande d'être à plat chaque soir.
   var hors=[],avant=[];P.forEach(function(p){swRegle(p,now).forEach(function(x){if(!swCptM(x.k,mo,Ad))return;if(x.etat==='hors')hors.push({p:p,x:x});else if(x.etat==='avant')avant.push({p:p,x:x})})});
   var lies=P.some(function(p){return (p.comptes||[]).some(function(k){return Ad[k]&&swCptM(k,mo,Ad)})});
-  if(!lies)L.push({id:'regles',nom:'Règles des firmes',sf:'checkmark_shield',niv:null,mot:P.length?'Hors compte':'Rien d’ouvert',det:P.length?'Positions sans compte de firme':'',tip:'Les firmes du comparateur demandent d’être à plat chaque soir : une position swing se tient sur un compte qui l’autorise.'});
+  if(!lies)L.push({id:'regles',nom:'Règles des firmes',sf:'checkmark_shield',niv:null,mot:P.length?'Hors compte':'Rien d’ouvert',det:P.length?'Positions sans compte de firme':'',tip:'La plupart des prop firms demandent d’être à plat chaque soir : une position swing se tient sur un compte qui l’autorise (le comparateur, en mode Swing, montre les formules qui gardent la nuit).'});
   else{var nr=hors.length?0:avant.length?1:2;
     L.push({id:'regles',nom:'Règles des firmes',sf:'checkmark_shield',niv:nr,mot:hors.length?'Hors règle':avant.length?'À plat ce soir':'Respectées',
       det:hors.length?(hors[0].x.F.nom||'')+' · à plat à '+hors[0].x.flat:avant.length?(avant[0].x.F.nom||'')+' · à plat à '+avant[0].x.flat:'',
@@ -1216,29 +1249,46 @@ function swSaisHTML(){
 
 /* ─── 8. Où swinguer ─── */
 function swReglesHTML(){
+  // Les comptes du monde affiché (Réel ou Démo, outils/demo/) ; la nuit de chaque compte d'après sa formule dans le
+  // comparateur (swNuitDe : la nuit et le week-end, la nuit seule, sinon le flat de la firme).
   var d=getUserData()||{},now=Date.now(),mo=swMonde(),S=swS(d),P=swPosM(swOuvertes(d),mo);
   var C=swComptes(d).filter(function(x){return swCptM(x.k,mo,d.accounts||{})});
-  var tete=swTete('sw-regles','checkmark_shield','Où swinguer','Tes comptes et l’heure à laquelle leur firme demande d’être à plat','',
-    'D’après le comparateur de Minotor : l’heure à laquelle chaque firme demande d’être à plat (heure de Paris). Une position gardée la nuit sur un tel compte enfreint sa règle. Si ta firme ou ton offre l’autorise, dis-le pour ce compte. Vérifie toujours la règle chez la firme.');
+  var tete=swTete('sw-regles','checkmark_shield','Où swinguer','Ce que ta firme dit de la nuit, compte par compte','',
+    'D’après le comparateur de Minotor : les formules qui gardent la nuit (et le week-end), et pour les autres l’heure à laquelle la firme demande d’être à plat (heure de Paris). Une position gardée la nuit sur un tel compte enfreint sa règle. Si ta firme ou ton offre l’autorise, dis-le pour ce compte. Vérifie toujours la règle chez la firme.');
   if(!C.length)return tete+'<p class="sw-vide">'+(mo==='demo'?'Aucun compte démo actif : un compte démo s’ajoute dans Mes comptes, section Démo, aux règles d’une prop firm ou libre.'
-    :'Aucun compte de prop firm actif. Une position swing se tient sur un compte qui l’autorise : un compte personnel chez un courtier, ou une offre de firme qui garde les positions la nuit.')+'</p>';
+    :'Aucun compte de prop firm actif. Une position swing se tient sur un compte qui l’autorise : un compte personnel chez un courtier, ou une offre de firme qui garde les positions la nuit.')+'</p>'+(mo==='demo'?'':swReglesCpfHTML());
   var G={};
   // Un compte démo libre (son simulateur, sans prop firm, outils/demo/) : « Compte libre », sans règle de firme.
   var libre=function(a){return typeof estDemo==='function'&&estDemo(a)&&(!a.propFirm||String(a.propFirm).trim()==='—')};
-  C.forEach(function(x){var L=libre(x.a),F=L?null:swFirme(x.a),k=L?'demo-libre':F&&F.id?F.id:'n:'+String(x.a.propFirm||'').toLowerCase();var g=G[k]||(G[k]={F:F,libre:L,nom:L?'Compte libre':F&&F.nom?F.nom:(x.a.propFirm||'Autre prop firm'),L:[]});g.L.push(x)});
+  C.forEach(function(x){var Li=libre(x.a),N=Li?{F:null}:swNuitDe(x.a),F=N.F,k=Li?'demo-libre':F&&F.id?F.id:'n:'+String(x.a.propFirm||'').toLowerCase();
+    var g=G[k]||(G[k]={F:F,libre:Li,nom:Li?'Compte libre':F&&F.nom?F.nom:(x.a.propFirm||'Autre prop firm'),L:[]});x.N=N;g.L.push(x)});
   var lignes=Object.keys(G).map(function(k){
     var g=G[k],flat=swFlatTxt(g.F),pf=g.L[0].a.propFirm;
-    return '<div class="sw-rg"><div class="sw-rg-h">'+(g.libre?'<span class="sw-tu p">'+swSF('play_circle')+'</span>':swLogo(pf,'sw-lg')||'<span class="sw-tu p">'+swSF('building_2')+'</span>')+'<span class="sw-rg-t"><b>'+swE(g.nom)+'</b><em>'+(flat?'À plat chaque soir à '+flat:g.libre?'Ton simulateur : pas de règle de firme':'Règle de nuit inconnue')+'</em></span>'
+    // La firme : ce que disent les formules de ses comptes (toutes gardent la nuit, ou la nuit sans le week-end), sinon son flat.
+    var tousN=g.L.every(function(x){return x.N.sw}),tousWe=tousN&&g.L.every(function(x){return x.N.sw.weekend});
+    var dit=g.libre?'Ton simulateur : pas de règle de firme':tousWe?'Garde la nuit et le week-end':tousN?'Garde la nuit · à plat le vendredi à '+flat:flat?'À plat chaque soir à '+flat:'Règle de nuit inconnue';
+    return '<div class="sw-rg"><div class="sw-rg-h">'+(g.libre?'<span class="sw-tu p">'+swSF('play_circle')+'</span>':swLogo(pf,'sw-lg')||'<span class="sw-tu p">'+swSF('building_2')+'</span>')+'<span class="sw-rg-t"><b>'+swE(g.nom)+'</b><em>'+swE(dit)+'</em></span>'
         +'<span class="sw-rg-n">'+swPlur(g.L.length,'compte')+'</span></div>'
       +'<ul class="sw-rg-l">'+g.L.map(function(x){
-        var ok=!!S.overnight[x.k],pos=P.filter(function(p){return (p.comptes||[]).indexOf(x.k)>=0}),hors=pos.some(function(p){return swRegle(p,now).some(function(r){return r.k===x.k&&r.etat==='hors'})});
-        return '<li class="sw-rg-c'+(hors?' hors':'')+'"><span class="sw-rg-cn"><b>'+swE(swNom(x.k))+'</b><em>'+swPhase(x.a)+(pos.length?' · '+swPlur(pos.length,'position'):'')+(hors?' · <span class="t-ora">gardée la nuit</span>':'')+'</em></span>'
-          +(flat?'<span class="sw-rg-sw"><span class="sw-rg-sl">'+(ok?'L’autorise':'Interdit la nuit')+'</span><button type="button" class="sw-sw'+(ok?' on':'')+'" role="switch" aria-checked="'+ok+'" data-sw="nuit" data-k="'+swE(x.k)+'" data-f="nuit-'+swE(x.k)+'" aria-label="'+swE('Ce compte autorise les positions gardées la nuit : '+swNom(x.k))+'"><i></i></button></span>':'')
-          +'</li>'}).join('')+'</ul></div>';
+        var N=x.N,ok=!!S.overnight[x.k],pos=P.filter(function(p){return (p.comptes||[]).indexOf(x.k)>=0}),hors=pos.some(function(p){return swRegle(p,now).some(function(r){return r.k===x.k&&r.etat==='hors'})});
+        var form=N.formule?N.formule+' : ':'';
+        // Sa formule garde la nuit (le comparateur) : rien à régler ; sinon « Ce compte l'autorise ».
+        var droite=N.sw&&N.sw.weekend?'<span class="sw-rg-sw"><span class="sw-rg-sl">'+swE(form+'nuit et week-end')+'</span></span>'
+          :N.sw?'<span class="sw-rg-sw"><span class="sw-rg-sl">'+swE(form+'la nuit')+'</span></span>'
+          :(flat?'<span class="sw-rg-sw"><span class="sw-rg-sl">'+(ok?'L’autorise':'Interdit la nuit')+'</span><button type="button" class="sw-sw'+(ok?' on':'')+'" role="switch" aria-checked="'+ok+'" data-sw="nuit" data-k="'+swE(x.k)+'" data-f="nuit-'+swE(x.k)+'" aria-label="'+swE('Ce compte autorise les positions gardées la nuit : '+swNom(x.k))+'"><i></i></button></span>':'');
+        return '<li class="sw-rg-c'+(hors?' hors':'')+'"><span class="sw-rg-cn"><b>'+swE(swNom(x.k))+'</b><em>'+swPhase(x.a)+(pos.length?' · '+swPlur(pos.length,'position'):'')+(hors?' · <span class="t-ora">'+(N.ven?'gardée le week-end':'gardée la nuit')+'</span>':'')+'</em></span>'
+          +droite+'</li>'}).join('')+'</ul></div>';
   }).join('');
-  var tous=Object.keys(G).every(function(k){return swFlatTxt(G[k].F)});
-  return tete+'<div class="sw-rgs">'+lignes+'</div>'+(tous?'<p class="sw-pied">Les firmes du comparateur demandent toutes d’être à plat chaque soir : le swing se tient sur un compte qui l’autorise (un compte personnel chez un courtier, ou une offre qui garde les positions la nuit).</p>':'');
+  var aucune=C.every(function(x){return !x.N.sw})&&Object.keys(G).every(function(k){return swFlatTxt(G[k].F)});
+  return tete+'<div class="sw-rgs">'+lignes+'</div>'+(aucune?'<p class="sw-pied">Ces firmes demandent d’être à plat chaque soir : le swing se tient sur un compte qui l’autorise (un compte personnel chez un courtier, ou une formule qui garde les positions la nuit).</p>'+swReglesCpfHTML():'');
 }
+// Le comparateur en mode Swing : les prop firms dont une formule garde la nuit (cpfSwingFirme), un clic pour les voir.
+function swReglesCpfHTML(){
+  var L=[];try{L=typeof cpfFirmes==='function'&&typeof cpfSwingFirme==='function'?cpfFirmes().filter(cpfSwingFirme):[]}catch(_){L=[]}
+  if(!L.length)return '';
+  return '<button type="button" class="sw-rg-cpf" onclick="swVoirCpf()">'+swSF('moon')+'<span><b>Les prop firms qui gardent la nuit</b><em>'+swE(L.map(function(f){return f.nom}).join(' · '))+'</em></span>'+swSF('chevron_right')+'</button>';
+}
+function swVoirCpf(){if(typeof switchView==='function')switchView('comparateur');if(typeof cpfSwingMode==='function'){cpf.vue='liste';cpfSwingMode(true)}window.scrollTo(0,0)}
 
 /* ─── 9. Ton journal swing ─── */
 function swJrHTML(){

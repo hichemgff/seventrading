@@ -214,7 +214,8 @@ const cor=await p.evaluate(async()=>{
   const db={},cle=a=>a.filter(x=>typeof x==='string').join('/'),ecr=[];
   const apex=JSON.parse(JSON.stringify(CPF_DEPART.firmes.find(f=>f.id==='apex')));delete apex.id;
   apex.finances.forEach(pl=>pl.tailles.forEach(t=>{t.cap=t.cap.replace(/ - min \$500$/,'')}));   // la fiche d'avant, sans le minimum
-  db['firmes/apex']=apex;db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:{}};
+  // le correctif du swing (trois firmes, la nuit des formules) a son propre test (cpfswing.mjs) : il est déjà posé ici
+  db['firmes/apex']=apex;db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:{},correctifs:['swing-2026-10']};
   const sv={fbFns:window.fbFns,fbDb:window.fbDb,u:currentUser};
   window.fbDb={};window.fbFns={collection:(_,...a)=>({path:cle(a)}),doc:(_,...a)=>({path:cle(a)}),
     async getDocs(q){const pre=q.path+'/',l=[];Object.keys(db).forEach(k=>{if(k.startsWith(pre)&&!k.slice(pre.length).includes('/'))l.push([k.slice(pre.length),db[k]])});return {forEach:f=>l.forEach(([id,v])=>f({id,data:()=>JSON.parse(JSON.stringify(v))}))}},
@@ -227,7 +228,7 @@ const cor=await p.evaluate(async()=>{
   const caps=db['firmes/apex'].finances.flatMap(pl=>pl.tailles.map(t=>t.cap)),histo=Object.keys(db).filter(k=>k.startsWith('firmesHisto/')).length;
   const lu=fundedCycle({propFirm:'Apex',size:50000,phase:'funded',cpf:{f:'apex',p:'eod',t:50000,type:'fin'},funded:{days:[{date:'2026-10-01',pl:2300}]}},{days:[{date:'2026-10-01',pl:2300}]}).R.min;
   const n1=ecr.length;await cpfCharger(true);await attendre();
-  const r={membre,toutes:caps.every(c=>/ - min \$500$/.test(c)),une:caps.every(c=>(c.match(/min/g)||[]).length===1),histo,meta:(db['firmes/_meta'].correctifs||[]).join(),
+  const r={membre,toutes:caps.every(c=>/ - min \$500$/.test(c)),une:caps.every(c=>(c.match(/min/g)||[]).length===1),histo,meta:(db['firmes/_meta'].correctifs||[]).filter(x=>x!=='swing-2026-10').join(),
     plateformes:!!db['firmes/_meta'].plateformes,deux:ecr.length===n1,src:cpf.src,lu};
   window.fbFns=sv.fbFns;window.fbDb=sv.fbDb;currentUser=sv.u;cpf.d=null;cpf.src='depart';cpf.meta=null;
   return r});

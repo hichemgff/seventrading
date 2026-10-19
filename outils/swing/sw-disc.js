@@ -149,7 +149,8 @@ function swd2FinMs(p){
   var m=/^(\d{1,2}):(\d{2})/.exec(String(f.heure||''));return swTzMs(iso,m?(+m[1])*60+(+m[2]):17*60,'Europe/Paris');
 }
 // À plat selon les règles de la firme : les positions sur un compte qui demande d'être à plat chaque soir (et qui ne l'autorise
-// pas), vivantes ce jour-là ; tenue si aucune n'a passé l'heure de flat du jour. Le soir pas encore venu : rien à dire.
+// pas), vivantes ce jour-là ; tenue si aucune n'a passé l'heure de flat du jour. Le soir pas encore venu : rien à dire. La
+// nuit d'un compte est celle de sa formule (swNuitDe) : la nuit et le week-end, rien à vérifier ; la nuit seule, le vendredi.
 function swd2VFlat(iso,k){
   var w=swWd(iso);if(w===0||w===6)return null;
   var d=getUserData()||{}, A=d.accounts||{}, S=swS(d), now=Date.now(), debut=swTzMs(iso,0,'Europe/Paris'), vus=[], hors=[];
@@ -157,8 +158,8 @@ function swd2VFlat(iso,k){
     var ouv=swOuvMs(p);if(ouv==null)return;
     (p.comptes||[]).forEach(function(c){
       if(k&&c!==k)return;var a=A[c];if(!a||S.overnight[c])return;
-      var F=swFirme(a),fl=swFlatTxt(F);if(!F||!fl)return;
-      var flat=swFlatMs(F,swNyMs(iso,12*60));if(!flat)return;
+      var N=swNuitDe(a),F=N.F,fl=N.flat;if(!F||!fl)return;
+      var flat=swFlatMs(F,swNyMs(iso,12*60),N.sw);if(!flat)return;
       var fin=swd2FinMs(p);
       if(ouv>=flat||fin!=null&&fin<=debut)return;
       vus.push({p:p,c:c,F:F,fl:fl,flat:flat});

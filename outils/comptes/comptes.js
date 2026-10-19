@@ -265,7 +265,7 @@ function cptBossHTML(E){
 // L'état, sinon : une pastille (En cours, Prêt, Validé, Cramé, Objectif atteint, Payout disponible), sa précision en
 // gris, et à droite « Payé ×N » ou le montant à retirer. Ni point qui pulse ni icône : la pastille suffit.
 function cptBandeHTML(E){
-  var a=E.a, cls='', b='', d='', fin='', tip='';
+  var a=E.a, cls='', b='', d='', fin='', tip='', P=null;
   // Un compte démo au drawdown dépassé : en réel, il serait tombé (le trader décide s'il le marque cramé).
   if(E.demo&&E.st==='active'&&E.dd&&E.dd.room<=0){
     return '<div class="cpt-bd e-ko" data-tip="'+cptE('Drawdown restant : '+cptM(E.dd.room)+' sur '+cptM(E.dd.base)+'. Marque-le cramé depuis le menu ⋯, ou continue de t’entraîner.')+'">'
@@ -278,6 +278,9 @@ function cptBandeHTML(E){
   }else if(E.st==='blown'){
     cls='e-ko';b=cptBadge('Cramé','neg');d=a.blownAt?'le '+cptDate(a.blownAt,true):'';
     if(a.blownReason){fin='<span class="cpt-bd-q">Pourquoi ?</span>';tip=String(a.blownReason)}
+  }else if(E.st==='active'&&(P=typeof cvlLire==='function'?cvlLire(E.n):null)&&P.t==='drawdown'){
+    // Les séances montrent le seuil de liquidation touché (veille.js) : à confirmer sur la fiche.
+    cls='e-actif';b=cptBadge('Drawdown touché ?','ora');d='le '+cptDate(P.date)+(P.s!=null&&typeof cvlHM==='function'?' à '+cvlHM(P.s):'');
   }else if(E.cyc&&E.fait){
     cls='e-pret';b=cptBadge('Payout n°'+E.cyc.n+' disponible');
     fin='<b class="cpt-bd-m hausse">'+cptE(cptM(E.cyc.libre))+'</b>';

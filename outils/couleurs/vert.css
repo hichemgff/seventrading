@@ -109,9 +109,9 @@ html.v2 :is(.cpf-zone .cpf-sw.on i,.cpf-dlg .cpf-sw.on i
 ,#vc#vc#vc#vc){background:var(--vc-f)!important;border-color:var(--vc-b)!important}
 
 /* ── 3. Le trait net : points, repères, traits fins ── */
-html.v2 :is(.cpt-cb-b i.g,#acc2 .a2-se-pips i.p,#acc2 .a2-ca-dd i,#view-home .hn-eq-fil em.in,.hn-eq-fil em.in,.cpf-zone .cpx-lec-j u,#cp-g .ch-legend i.ln,#cp-m .ch-legend i.ln
+html.v2 :is(.cpt-cb-b i.g,#acc2 .a2-se-pips i.p,#acc2 .a2-ca-dd i,#view-home .hn-eq-fil em.in,.hn-eq-fil em.in,.cpf-zone .cpx-lec-j.facile u,#cp-g .ch-legend i.ln,#cp-m .ch-legend i.ln
 ,#vc#vc#vc#vc){background:var(--ch-v)!important;background-image:none!important;box-shadow:none!important}
-html.v2 :is(.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd i,#view-home .hn-eq-fil em.out,.hn-eq-fil em.out
+html.v2 :is(.cpt-cb-b i.p,#acc2 .a2-se-pips i.n,#acc2 .a2-ca-k.alerte .a2-ca-dd i,#view-home .hn-eq-fil em.out,.hn-eq-fil em.out,.cpf-zone .cpx-lec-j.dur u
 ,#vc#vc#vc#vc){background:var(--ch-r)!important;background-image:none!important;box-shadow:none!important}
 html.v2 :is(
   .cpt-bd-i i.cpt-pt,.cpt-bd .cpt-pt,

@@ -619,7 +619,7 @@ const cp=await p.evaluate(()=>[...document.querySelectorAll('.mt-cpt')].map(a=>(
   kv:[...a.querySelectorAll('.mt-kv')].map(k=>k.querySelector('em').textContent+'='+k.querySelector('b').textContent),r:(a.querySelector('.mt-cpt-r')||{}).textContent||''})));
 ok(cp.length===3,'trois comptes choisis : '+cp.map(x=>x.n).join(', '));
 const al=cp.find(x=>/Alpha/.test(x.n)),ap=cp.find(x=>/Apex/.test(x.n)),tp=cp.find(x=>/TPT/.test(x.n));
-ok(al&&al.flat==='Flat 22:20'&&ap.flat==='Flat 22:59'&&tp.flat==='Flat 23:00','heures de flat des firmes : '+cp.map(x=>x.flat).join(' · '));
+ok(al&&al.flat==='Flat 22:20'&&ap.flat==='Flat 22:59'&&tp.flat==='Flat 22:55','heures de flat des firmes (Take Profit Trader ferme tout à 16:55 à New York) : '+cp.map(x=>x.flat).join(' · '));
 ok(al&&al.kv.includes('Perte max=$1,000')&&al.kv.some(k=>/^News=±2 min$/.test(k))&&/10 ticks/.test(al.r),'Alpha : perte max, news ±2 min, règle de scalping');
 ok(ap&&ap.kv.some(k=>/^Drawdown=\$/.test(k))&&ap.kv.includes('Taille max=6 minis'),'Apex : drawdown restant et taille max : '+ap.kv.join(' · '));
 // Choisir les comptes

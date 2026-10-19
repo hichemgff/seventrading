@@ -393,6 +393,16 @@
 :is(#sw,.swd) .sw-rg-cn em{font-style:normal;font-size:12px;color:var(--s-mute)}
 :is(#sw,.swd) .sw-rg-sw{flex:0 0 auto;display:flex;align-items:center;gap:8px}
 :is(#sw,.swd) .sw-rg-sl{font-size:12px;color:var(--s-mute)}
+/* Les prop firms qui gardent la nuit (le comparateur en mode Swing) : une ligne de la liste d'Apple, un chevron */
+:is(#sw,.swd) .sw-rg-cpf{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;margin-top:12px;padding:10px 14px;
+  border-radius:18px;background:var(--s-fill)}
+:is(#sw,.swd) .sw-rg-cpf:hover{background:rgba(118,118,128,.2)}
+:is(#sw,.swd) .sw-rg-cpf:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:2px}
+:is(#sw,.swd) .sw-rg-cpf>svg{flex:0 0 18px;width:18px;height:18px;color:#fff}
+:is(#sw,.swd) .sw-rg-cpf>svg:last-child{flex-basis:12px;width:12px;height:12px;color:var(--s-mute)}
+:is(#sw,.swd) .sw-rg-cpf>span{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}
+:is(#sw,.swd) .sw-rg-cpf b{font-size:14px;font-weight:600}
+:is(#sw,.swd) .sw-rg-cpf em{font-style:normal;font-size:12px;color:var(--s-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* L'interrupteur d'iOS 26. */
 /* L'interrupteur d'iOS : la piste dessinée par ::before, le bouton plus haut qu'elle au doigt (44 px, la cible d'Apple). */
 :is(#sw,.swd) .sw-sw{position:relative;flex:0 0 auto;width:52px;height:30px;padding:0;border:0;border-radius:999px;cursor:pointer;background:transparent!important}

@@ -492,6 +492,20 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
 .eq-cj-f{width:10px;height:10px;border-radius:50%;flex:0 0 auto;margin-left:4px;background:#48484A;cursor:help}
 .eq-cj-f.vert{background:#30D158}.eq-cj-f.prudence{background:#F5A524}.eq-cj-f.stop{background:#FF453A}
 #eq .eq-cj>.eq-cp-plusl{justify-self:start}
+/* Ton plan face au réel (eqPlanReelLigne) : « Plan tenu » au vert d'une règle tenue, « en partie » en orange, « pas tenu » en
+   rouge ; chaque point en pastille grise, la coche verte s'il est tenu, la croix rouge sinon (le texte reste blanc). Aussi
+   dans le débrief d'une séance : ces règles ne sont pas scopées sous #eq. */
+.eq-pr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0;min-width:0}
+.eq-pr>b{font-size:13px;font-weight:600;line-height:1.3;margin-right:2px}
+.eq-pr.tenu>b{color:#30D158}.eq-pr.partiel>b{color:#FF9F43}.eq-pr.pas>b{color:#FF453A}
+.eq-pr-i{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px 0 8px;border-radius:999px;background:#2C2C2E;font-size:12.5px;font-weight:500;color:rgba(235,235,245,.86);cursor:help;max-width:100%;min-width:0}
+.eq-pr-i>span:not(.eq-sr){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.eq-pr-i>svg{flex:0 0 13px;width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.eq-pr-i.ok>svg{color:#30D158}.eq-pr-i.ko>svg{color:#FF453A}
+.eq-pr-i:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
+.eq-pr .eq-sr{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.eq-cj-r>.eq-pr{grid-column:2/-1;margin-top:-4px}
+.eq-cj-pr{font-style:normal}
 
 /* ── La fiche d'un voyant : son contenu (l'ancienne tuile), posé dans la feuille de verre ; sans contour ni liseré : la
    feuille est la carte. ── */
@@ -1438,6 +1452,8 @@ html.eq-actif,html.eq-actif body{overflow:hidden!important}
   #eq .eq-retour{padding:0 11px}
   .eq-cj-r{grid-template-columns:auto minmax(0,1fr);row-gap:8px}
   .eq-cj-v{grid-column:1/-1;justify-content:flex-start}
+  .eq-cj-r>.eq-pr{grid-column:1/-1;margin-top:0}
+  .eq-pr-i{height:32px}
   /* La stratégie : la marque et la croix sur une ligne, la progression dessous ; les cartes sur deux colonnes. */
   .eq-cfg-top{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'m a' 'p p';height:auto;row-gap:10px;padding:10px 16px 12px}
   .eq-cfg-top>.eq-marque{grid-area:m}.eq-cfg-act{grid-area:a}.eq-cfg-prog{grid-area:p}
