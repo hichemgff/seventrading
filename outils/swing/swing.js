@@ -977,7 +977,10 @@ function swPosCarteHTML(p,now,k,mo){
     +'<div class="sw-p-h"><span class="sw-p-ic" aria-hidden="true">'+swE((I.fut?I.court:I.y).slice(0,5))+'</span>'
       +'<div class="sw-p-t"><b>'+swE(I.nom)+'</b><span><em class="sw-sens" data-lx="non">'+(p.sens==='short'?'Short':'Long')+'</em>'+swPlur(+p.qty||1,I.fut?'contrat':'unité')+(n>1?' × '+n+' comptes':'')+(tenue!=null?' · tenue '+swDuree(tenue):'')+'</span></div>'
       +'<button type="button" class="sw-rond" data-sw="pos-menu" data-id="'+swE(p.id)+'" data-f="pm-'+swE(p.id)+'" aria-label="Plus d’actions sur cette position" aria-haspopup="menu">'+swSF('ellipsis')+'</button></div>'
-    +(cs.length?'<div class="sw-p-cpt">'+cs.map(function(k){return '<span class="sw-cpt">'+swLogo(A[k].propFirm,'sw-lg')+'<b>'+swE(swNom(k))+'</b></span>'}).join('')+'</div>'
+    +(cs.length?'<div class="sw-p-cpt">'+cs.map(function(k){
+        // un compte démo porte sa pastille « Démo » (sans prop firm : le symbole de la démo à la place du logo)
+        var dm=typeof estDemo==='function'&&estDemo(A[k]), f=A[k].propFirm, sansF=!f||f==='—';
+        return '<span class="sw-cpt'+(dm?' dmo':'')+'">'+(dm&&sansF?swSF('play_circle'):swLogo(f,'sw-lg'))+'<b>'+swE(swNom(k))+'</b>'+(dm?'<i class="sw-cpt-dm">Démo</i>':'')+'</span>'}).join('')+'</div>'
       :'<div class="sw-p-cpt"><span class="sw-cpt hors">'+swSF('briefcase')+'<b>Hors compte Minotor</b></span></div>')
     +swEchelleHTML(p,c)
     +'<div class="sw-p-ks">'

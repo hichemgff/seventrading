@@ -284,6 +284,8 @@ function st2Sc(per,monde){
    Des comptes non linkés ne sont jamais réunis. (L'équation du risque lit aussi st2Trades.)
    Le monde (monde : 'reel' par défaut, 'demo', 'tout') : les seuls comptes de ce monde ; chaque monde garde sa mémoire. */
 function st2Trades(data,monde){
+  // Le monde lu : 'reel' (par défaut), 'demo' ou 'tout' — en chaîne ou en {monde} (l'équation, outils/equation/equation.js).
+  if(monde&&typeof monde==='object')monde=monde.monde;
   monde=monde==='demo'||monde==='tout'?monde:'reel';
   var A0=data.accounts||{}, A={}, liens=typeof lkListe==='function'?lkListe(data):[];
   Object.keys(A0).forEach(function(k){if(typeof jdMondeOk!=='function'||jdMondeOk(A0[k],monde))A[k]=A0[k]});

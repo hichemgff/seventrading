@@ -1296,7 +1296,7 @@ function eqJournees(cles,m){
    les décisions (une par trade) du monde m (T ; T0 : de tous les comptes). */
 function eqTradesTous(m){
   var r={Tc:[],T:[],T0:[]};
-  try{if(typeof st2Trades==='function'){var x=st2Trades(getUserData(),{monde:'tout'});r.Tc=x.Tc||[];r.T0=x.T||[]}}catch(_){}
+  try{if(typeof st2Trades==='function'){var x=st2Trades(getUserData(),'tout');r.Tc=x.Tc||[];r.T0=x.T||[]}}catch(_){}
   var A=(getUserData()||{}).accounts||{};
   r.T=m?r.T0.filter(function(t){return eqMondeOk(A[t.cle],m)}):r.T0;
   return r;

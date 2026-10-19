@@ -29002,6 +29002,11 @@ html.v2 #obj .jd-monde.obj-monde>button{height:30px}
 @media (max-width:860px){html.v2 :is(#acc2,#sw) .jd-monde>button{height:40px}}
 @media (max-width:640px){#acc2>.a2-monde{margin-bottom:-2px}}
 
+/* Une carte de position du cockpit (et de la fiche) : un compte démo porte sa pastille, d'un gris plus clair que sa capsule
+   (classe dmo, jamais dm : elle est prise par les marques du journal des séances). */
+:is(#sw,.swd) .sw-cpt.dmo>svg{width:16px;height:16px;margin-left:4px;color:#AEAEB2;flex:0 0 auto}
+:is(#sw,.swd) .sw-cpt-dm{font-style:normal;font-size:11px;font-weight:600;line-height:1;color:rgba(235,235,245,.86);background:#3A3A3C;border-radius:999px;padding:3px 7px;flex:0 0 auto}
+
 /* ═══ Les comptes démo — dm-ops ═══
    La pastille « Démo » (jdDemoPil : la capsule grise d'Apple) là où l'on s'entraîne : l'équation, la Discipline, le Mode
    Trading, la feuille d'une position, la synchro Tradovate ; et la rangée « Démo » qui ouvre les comptes démo d'une liste. */
@@ -55683,9 +55688,11 @@ function jumpWeek(iso){
     Object.entries(data.accounts||{}).forEach(function(e){
       const n=e[0],a=e[1],ph=a.phase||'challenge';
       const etat=a.state==='passed'?'validé':a.state==='blown'?'cramé':a.state==='archived'?'archivé':'actif';
-      add('Comptes',ph==='funded'?(a.live?'live':'carte'):'cible',typeof nomCompte==='function'?nomCompte(a):(a.displayName||n),
-        (ph==='funded'?(a.live?'Live':'Financé'):'Challenge')+' · '+etat,
-        function(){applyPhase(ph==='funded'&&a.live?'live':ph);openAccountPage(n)});
+      // un compte démo se dit « Démo » et s'ouvre dans sa section (openAccountPage pose vueDemo)
+      const dm=estDemo(a), sec=dm?'demo':ph==='funded'&&a.live?'live':ph;
+      add('Comptes',dm?'demo':ph==='funded'?(a.live?'live':'carte'):'cible',typeof nomCompte==='function'?nomCompte(a):(a.displayName||n),
+        (dm?'Démo':ph==='funded'?(a.live?'Live':'Financé'):'Challenge')+' · '+etat,
+        function(){applyPhase(sec);openAccountPage(n)});
       out[out.length-1].firme=a.propFirm||'';
     });
     // Le 1er du mois d'abord : reculer d'un mois depuis un 31 donnait le « 31 septembre »,
@@ -66766,6 +66773,8 @@ function st2Sc(per,monde){
    Des comptes non linkés ne sont jamais réunis. (L'équation du risque lit aussi st2Trades.)
    Le monde (monde : 'reel' par défaut, 'demo', 'tout') : les seuls comptes de ce monde ; chaque monde garde sa mémoire. */
 function st2Trades(data,monde){
+  // Le monde lu : 'reel' (par défaut), 'demo' ou 'tout' — en chaîne ou en {monde} (l'équation, outils/equation/equation.js).
+  if(monde&&typeof monde==='object')monde=monde.monde;
   monde=monde==='demo'||monde==='tout'?monde:'reel';
   var A0=data.accounts||{}, A={}, liens=typeof lkListe==='function'?lkListe(data):[];
   Object.keys(A0).forEach(function(k){if(typeof jdMondeOk!=='function'||jdMondeOk(A0[k],monde))A[k]=A0[k]});
@@ -77370,7 +77379,7 @@ function eqJournees(cles,m){
    les décisions (une par trade) du monde m (T ; T0 : de tous les comptes). */
 function eqTradesTous(m){
   var r={Tc:[],T:[],T0:[]};
-  try{if(typeof st2Trades==='function'){var x=st2Trades(getUserData(),{monde:'tout'});r.Tc=x.Tc||[];r.T0=x.T||[]}}catch(_){}
+  try{if(typeof st2Trades==='function'){var x=st2Trades(getUserData(),'tout');r.Tc=x.Tc||[];r.T0=x.T||[]}}catch(_){}
   var A=(getUserData()||{}).accounts||{};
   r.T=m?r.T0.filter(function(t){return eqMondeOk(A[t.cle],m)}):r.T0;
   return r;
@@ -102959,7 +102968,10 @@ function swPosCarteHTML(p,now,k,mo){
     +'<div class="sw-p-h"><span class="sw-p-ic" aria-hidden="true">'+swE((I.fut?I.court:I.y).slice(0,5))+'</span>'
       +'<div class="sw-p-t"><b>'+swE(I.nom)+'</b><span><em class="sw-sens" data-lx="non">'+(p.sens==='short'?'Short':'Long')+'</em>'+swPlur(+p.qty||1,I.fut?'contrat':'unité')+(n>1?' × '+n+' comptes':'')+(tenue!=null?' · tenue '+swDuree(tenue):'')+'</span></div>'
       +'<button type="button" class="sw-rond" data-sw="pos-menu" data-id="'+swE(p.id)+'" data-f="pm-'+swE(p.id)+'" aria-label="Plus d’actions sur cette position" aria-haspopup="menu">'+swSF('ellipsis')+'</button></div>'
-    +(cs.length?'<div class="sw-p-cpt">'+cs.map(function(k){return '<span class="sw-cpt">'+swLogo(A[k].propFirm,'sw-lg')+'<b>'+swE(swNom(k))+'</b></span>'}).join('')+'</div>'
+    +(cs.length?'<div class="sw-p-cpt">'+cs.map(function(k){
+        // un compte démo porte sa pastille « Démo » (sans prop firm : le symbole de la démo à la place du logo)
+        var dm=typeof estDemo==='function'&&estDemo(A[k]), f=A[k].propFirm, sansF=!f||f==='—';
+        return '<span class="sw-cpt'+(dm?' dmo':'')+'">'+(dm&&sansF?swSF('play_circle'):swLogo(f,'sw-lg'))+'<b>'+swE(swNom(k))+'</b>'+(dm?'<i class="sw-cpt-dm">Démo</i>':'')+'</span>'}).join('')+'</div>'
       :'<div class="sw-p-cpt"><span class="sw-cpt hors">'+swSF('briefcase')+'<b>Hors compte Minotor</b></span></div>')
     +swEchelleHTML(p,c)
     +'<div class="sw-p-ks">'

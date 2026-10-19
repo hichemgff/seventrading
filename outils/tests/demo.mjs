@@ -170,6 +170,16 @@ await p.keyboard.type('démo');await pause(250);
 const pal=await p.evaluate(()=>[...document.querySelectorAll('.jdk [role=option], .jdk .jdk-it, .jdk li')].map(e=>e.textContent.trim()).slice(0,8));
 ok(pal.some(t=>/Comptes démo/.test(t)),'la palette ⌘K : « Comptes démo »');
 await p.keyboard.press('Escape');await pause(200);
+// Un compte démo dans la palette : « Démo · actif », et il s'ouvre dans sa section (pas dans Challenges).
+await p.evaluate(()=>openPhase('challenge'));await pause(300);
+await p.keyboard.press(process.platform==='darwin'?'Meta+k':'Control+k');await pause(300);
+await p.keyboard.type('Simulateur');await pause(250);
+const palC=await p.evaluate(()=>{const L=[...document.querySelectorAll('.jdk [role=option], .jdk .jdk-it, .jdk li')];
+  const e=L.find(x=>/Simulateur Tradovate/.test(x.textContent));return e?e.textContent.replace(/\s+/g,' ').trim():''});
+ok(/Démo · actif/.test(palC)&&!/Challenge/.test(palC),'la palette dit « Démo · actif » pour un compte démo ('+palC.slice(0,70)+')');
+await p.keyboard.press('Enter');await pause(700);
+ok(await p.evaluate(()=>vueDemo===true&&phaseVue()==='demo'),'ouvert depuis la palette, le compte démo garde la section Démo');
+await p.evaluate(()=>{switchView('dashboard');openPhase('demo')});await pause(300);
 
 /* ══════════ 9. Rien de natif, aucun title, rien qui déborde ══════════ */
 await p.evaluate(()=>openPhase('demo'));await pause(400);
