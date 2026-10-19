@@ -1099,7 +1099,8 @@ function cpdJaugeHTML(nom,ph,cible,total){
 CPT_IC.info='<circle cx="8" cy="8" r="6"/><path d="M8 7.3v3.4M8 5.2v.1"/>';
 function cpdDdNiv(room,base){var r=base>0?room/base:0;return r<.25?'ko':r<.5?'mi':r>1?'up':'ok'}
 // Le matelas séance après séance : ce qu'il restait à la clôture de chaque séance (EOD : le seuil d'avant minuit,
-// recalculé ensuite comme ddEtat ; statique : le seuil fixe ; trailing : la saisie de la plateforme).
+// recalculé ensuite comme ddEtat ; sur le solde : le seuil qui a suivi les trades de la séance ; statique : le seuil fixe ;
+// trailing : la saisie de la plateforme).
 function cpdDdHisto(acc){
   var t=ddType(acc), base=ddBase(acc), pd=acc.challenge||{days:[]}, size=Number(acc.size)||0, auj=todayISO(), L=[];
   if(!(base>0))return L;
@@ -1107,7 +1108,7 @@ function cpdDdHisto(acc){
     (pd.days||[]).forEach(function(d,i){var iso=String(d.date||'').slice(0,10);if(typeof d.ddReste==='number'&&isFinite(d.ddReste))L.push({iso:iso,room:d.ddReste,i:i})});
     return L.sort(function(a,b){return a.iso<b.iso?-1:a.iso>b.iso?1:0});
   }
-  var parDate={}, ids={}, avant=0;
+  var parDate={}, ids={}, avant=0, PJ=t==='solde'&&typeof cvlParJour==='function'?cvlParJour(pd):null;
   (pd.days||[]).forEach(function(d,i){
     var iso=String(d.date||'').slice(0,10), v=(parseFloat(d.pl)||0)-(Number(d.payout)>0?Number(d.payout):0);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
@@ -1115,7 +1116,10 @@ function cpdDdHisto(acc){
   });
   var bal=size+avant, seuil=t==='statique'?size-base:Math.max(size-base,Math.min(size,size-base+Math.max(0,avant)));
   Object.keys(parDate).sort().forEach(function(iso){
+    // sur le solde : le seuil monte pendant la séance, au plus haut de ses trades clôturés (ddPicJour d'index.html)
+    if(t==='solde'){var pic=typeof ddPicJour==='function'?ddPicJour(acc,pd,iso,PJ):null;if(pic!=null)seuil=Math.max(seuil,Math.min(size,bal+pic-base))}
     bal+=parDate[iso];
+    if(t==='solde')seuil=Math.max(seuil,Math.min(size,bal-base));
     L.push({iso:iso,room:bal-seuil,seuil:seuil,solde:bal,i:ids[iso]});
     if(t==='eod'&&iso<auj)seuil=Math.max(seuil,Math.min(size,bal-base));
   });
@@ -1127,14 +1131,15 @@ function cpdDdEtat(niv,room){
 function cpdDdHTML(nom){
   var acc=getUserData().accounts[nom];if(!acc)return '';
   var E=ddEtat(acc,'challenge'), t=ddType(acc), base=ddBase(acc), size=Number(acc.size)||0;
-  var TY={eod:'EOD',trailing:'Trailing',statique:'Statique'};
+  var TY={eod:'EOD',trailing:'Trailing',solde:'Sur le solde',statique:'Statique'};
   var seg=function(v){return '<button type="button" class="dd-seg'+(t===v?' on':'')+'" aria-pressed="'+(t===v)+'" onclick="ddChoisirType(\''+v+'\')">'+TY[v]+'</button>'};
   var sous=!E?'Indique la base pour suivre ce qu’il te reste avant la liquidation'
     :t==='eod'?'Fin de journée · base '+argentDD(E.base)+' · le seuil remonte à minuit (heure de Paris)'
     :t==='statique'?'Statique · base '+argentDD(E.base)+' · le seuil ne bouge jamais'
+    :t==='solde'?'Sur le solde · base '+argentDD(E.base)+' · le seuil suit ton plus haut solde clôturé'
     :'Trailing · base '+argentDD(E.base)+' · à reporter après chaque séance';
   var niv=E?cpdDdNiv(E.room,E.base):'';
-  var tete=cpdTete('dd','Drawdown',cptE(sous),'<span class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod')+seg('trailing')+seg('statique')+'</span>'
+  var tete=cpdTete('dd','Drawdown',cptE(sous),'<span class="dd-segs" role="group" aria-label="Type de drawdown">'+seg('eod')+seg('trailing')+seg('solde')+seg('statique')+'</span>'
       +'<label class="dd-base"><span>Base</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(base||'')+'" placeholder="2000" aria-label="Drawdown de base" onchange="ddChoisirBase(this.value)"/></span></label>');
   if(!E)return '<section class="cpd cpd-dd" data-casse="non" data-carre>'+tete
     +'<div class="cpd-vide">Indique le drawdown de base de ce compte (en haut à droite) : la plaque suivra ce qu’il te reste avant la liquidation, séance après séance.</div></section>';
@@ -1148,21 +1153,22 @@ function cpdDdHTML(nom){
   var etat=cpdDdEtat(niv,E.room);
   var tete2='<div class="cpd-dd-c">'
     +'<div class="dd-c fort '+niv+'"><span class="dd-l">Drawdown restant</span><b class="dd-v">'+argentDD(E.room)+'</b>'
-      +'<span class="dd-s">'+Math.round(pctT)+' % du drawdown de base'+(E.type==='eod'&&E.jourPL?' · aujourd’hui '+(E.jourPL>0?'+':'')+argentDD(E.jourPL):'')+'</span>'
+      +'<span class="dd-s">'+Math.round(pctT)+' % du drawdown de base'+((E.type==='eod'||E.type==='solde')&&E.jourPL?' · aujourd’hui '+(E.jourPL>0?'+':'')+argentDD(E.jourPL):'')+'</span>'
       +'<span class="ap-badge cpd-dd-et '+niv+(niv==='ko'?' ap-t-neg':niv==='mi'?' ap-t-ora':'')+'">'+cpdIco(niv==='ko'||niv==='mi'?'feu':'bouclier')+cptE(etat)+'</span></div>'
     +bat+'</div>';
   // les instruments : le seuil, le solde (les deux .dd-c que lit le test), puis ce que dit l'histoire
   var H=cpdDdHisto(acc), auj=todayISO();
-  var haut=size;H.forEach(function(x){if(x.iso<auj&&x.solde>haut)haut=x.solde});
+  var haut=size;H.forEach(function(x){if((x.iso<auj||E.type==='solde')&&x.solde>haut)haut=x.solde});
+  if(E.type==='solde')haut=Math.max(haut,Math.min(size,E.seuil)+E.base);
   var bas=null;H.forEach(function(x){if(!bas||x.room<bas.room)bas=x});
-  var k3=E.type==='eod'?'<div class="cpd-k"><em>Plus haut solde de clôture</em><b>'+argentDD(haut)+'</b><small>'+(E.verrou?'seuil verrouillé au départ':'le seuil le suit, moins la base')+'</small></div>'
+  var k3=E.type==='eod'||E.type==='solde'?'<div class="cpd-k"><em>'+(E.type==='solde'?'Plus haut solde clôturé':'Plus haut solde de clôture')+'</em><b>'+argentDD(haut)+'</b><small>'+(E.verrou?'seuil verrouillé au départ':'le seuil le suit, moins la base')+'</small></div>'
     :E.type==='trailing'?'<div class="cpd-k'+(E.aSaisir?' a':'')+'"><em>Dernière saisie</em><b>'+(E.saisie?cptE(cptDate(E.saisie)):'—')+'</b><small>'+(E.aSaisir?'la dernière séance est à saisir':E.saisie?'à jour':'aucune séance saisie')+'</small></div>'
     :'<div class="cpd-k"><em>Base</em><b>'+argentDD(E.base)+'</b><small>perte totale tolérée</small></div>';
   var k4=bas&&H.length>1?'<div class="cpd-k '+(cpdDdNiv(bas.room,E.base)==='ko'?'r':cpdDdNiv(bas.room,E.base)==='mi'?'a':'')+'"><em>Plus bas atteint</em><b>'+argentDD(bas.room)+'</b><small>'+(bas.iso?cptE(cptDate(bas.iso))+' · ':'')+Math.round(bas.room/E.base*100)+' % de la base</small></div>'
     :E.type==='trailing'?'<div class="cpd-k"><em>Saisies</em><b>'+H.length+'</b><small>'+(H.length?'une de plus et le matelas se trace':'reporte-le après chaque séance')+'</small></div>'
     :'<div class="cpd-k"><em>Séances suivies</em><b>'+H.length+'</b><small>'+(H.length?'une séance de plus et le matelas se trace':'aucune séance datée')+'</small></div>';
   var ks='<div class="cpd-ks cpd-dd-ks">'
-    +'<div class="dd-c"><span class="dd-l">Seuil de liquidation</span><b class="dd-v">'+argentDD(E.seuil)+'</b><span class="dd-s">'+(E.type==='eod'?(E.verrou?'Verrouillé au solde de départ':'Solde sous lequel le compte tombe'):E.type==='statique'?'Fixe : le départ moins la base':'Solde actuel moins le restant')+'</span></div>'
+    +'<div class="dd-c"><span class="dd-l">Seuil de liquidation</span><b class="dd-v">'+argentDD(E.seuil)+'</b><span class="dd-s">'+(E.type==='eod'||E.type==='solde'?(E.verrou?'Verrouillé au solde de départ':'Solde sous lequel le compte tombe'):E.type==='statique'?'Fixe : le départ moins la base':'Solde actuel moins le restant')+'</span></div>'
     +'<div class="dd-c"><span class="dd-l">Solde</span><b class="dd-v">'+argentDD(E.solde)+'</b><span class="dd-s">départ '+argentDD(size)+'</span></div>'
     +k3+k4+'</div>';
   // le matelas séance après séance : des barres pleines (SVG) ; par-dessus, un bouton par séance (bulle, clic = la séance)
@@ -1192,6 +1198,7 @@ function cpdDdHTML(nom){
   }
   var ex=E.type==='statique'?'Drawdown statique : le seuil reste au solde de départ moins '+argentDD(E.base)+', quoi qu’il arrive.'
     :E.type==='eod'?'Drawdown de fin de journée : le profit de la séance s’ajoute à ce qu’il te reste, la perte s’en retire. À minuit (heure de Paris), le seuil remonte au plus haut solde de clôture moins '+argentDD(E.base)+' : après une journée record, tu repars avec '+argentDD(E.base)+'.'
+    :E.type==='solde'?'Drawdown sur le solde (le trailing de la plupart des prop firms de forex) : le seuil suit ton plus haut solde clôturé moins '+argentDD(E.base)+', trade après trade ; tes gains latents ne le font pas monter. Il ne redescend jamais'+(E.verrou?', et il est figé au solde de départ':' et, chez la plupart des firmes, il se fige au solde de départ')+'. Minotor le lit sur ton relevé, sinon sur la clôture de chaque séance.'
     :'Drawdown trailing : il suit ton plus haut en cours de séance, que seule la plateforme connaît. Reporte-le après chaque fin de séance'+(E.saisie?' — dernière saisie le '+fmtDay(E.saisie):'')+'.';
   return '<section class="cpd cpd-dd n-'+niv+'" data-casse="non" data-carre>'+tete+tete2+ks+hist+sai
     +'<p class="dd-hint cpd-dd-ex">'+cpdIco('info')+'<span>'+cptE(ex)+'</span></p></section>';

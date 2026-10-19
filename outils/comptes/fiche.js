@@ -99,7 +99,7 @@ function cptFicheHeroHTML(E){
   if(E.st==='active')f.push(cptFaitHTML('Série verte',sv.cours?sv.cours+' en cours':String(sv.max),sv.cours?'record '+sv.max:(sv.max?'record':'aucune encore')));
   else f.push(cptFaitHTML('Meilleure série',String(sv.max),sv.max>1?'vertes d’affilée':sv.max?'une séance verte':'aucune'));   // court : la colonne est étroite
   if(C)f.push(cptFaitHTML(E.nPay?'Payouts':'Retirable',E.nPay?'×'+E.nPay:cptM(C.libre),E.nPay?cptM(E.poP)+' retirés':cptRetSous(E),!E.nPay&&C.libre>0?'v':''));
-  else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[E.dd.type]),E.dd.room/E.dd.base<.25?'r':''));
+  else if(E.dd)f.push(cptFaitHTML('Drawdown restant',cptM(E.dd.room),'sur '+cptM(E.dd.base)+' · '+(typeof ddTypeNom==='function'?ddTypeNom(E.dd.type):E.dd.type),E.dd.room/E.dd.base<.25?'r':''));
   else f.push(cptFaitHTML('Gagnantes',E.nSe?Math.round(E.nG/E.nSe*100)+' %':'—',E.nSe?E.nG+' sur '+E.nSe:'aucune encore'));
   // Le mot de la taille en géant : le seul de la page (permis dans le pupitre du haut), immobile ; plus de sol, de
   // halo ni de faisceau, plus de liseré.

@@ -138,9 +138,16 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `data-phase="demo"`) ; `currentPhase` reste `'challenge'` ; `vueDemo`, `phaseVue()` (= 'demo'), `dansVue(a)` séparent Démo et
   Challenges. Tout ce qui additionne des comptes lit le réel par défaut ; voir « Les comptes démo ».
 - **Drawdown** (`ddEtat`) : `acc.drawdown` (base) et `acc.ddType` (`eod` par
-  défaut ou `trailing`). EOD : seuil = plus haut solde de clôture − base,
+  défaut, `trailing`, `solde` ou `statique` ; `ddTypeOk`, `ddTypeNom` : « EOD », « trailing », « sur le solde »,
+  « statique »). EOD : seuil = plus haut solde de clôture − base,
   recalculé à minuit (Paris), plafonné au solde de départ ; le P&L du jour
   s'ajoute au restant. Trailing : `d.ddReste` saisi après chaque séance.
+  **Sur le solde** (le 4e type, demande de l'utilisateur, 19 octobre 2026 : « rajoute le terme en plus pour le drawdown » ; en
+  anglais « balance-based trailing », chez E8 « dynamic ») : le seuil suit le plus haut solde **clôturé** moins la base, trade
+  après trade, sans les gains latents — avec un relevé, le plus haut de chaque séance trade clôturé après trade clôturé
+  (`ddPicJour` → `cvlIntraday` de `veille.js`), sans relevé la clôture de chaque séance ; un retrait sort du solde avant la
+  séance du jour ; plafonné au solde de départ, il ne redescend jamais (`{type:'solde', verrou}`). L'assistant, la fiche
+  (« Sur le solde » dans le sélecteur du drawdown), la carte et le compte du comparateur (`wcfDdType` : BALANCE → `solde`).
   Affiché sur les cartes challenge (ligne du bas du bloc d'objectif) et dans
   la fiche (`ddPanneauHTML`).
 - **Payouts** : par séance (`d.payout`) ou sur le compte (`pd.retraits`,
@@ -582,7 +589,8 @@ sections). Rien de natif, aucun `title`, aucune nouvelle fonction Vercel.
      `swNuit`) : sa règle ne signale plus rien. **La règle d'une position** (`swRegle`) : en règle sur une formule qui garde la
      nuit et le week-end ; la nuit sans le week-end, hors règle si elle a passé un flat du vendredi (`swFlatsVen`) ; sinon le
      flat de chaque soir. Quand tes comptes sont tous chez des firmes qui ferment chaque soir : la phrase, et « Les prop firms
-     qui gardent la nuit » (`swReglesCpfHTML`, `swVoirCpf` : le comparateur en mode swing). La carte et la fiche d'un compte en
+     qui gardent la nuit » (`swReglesCpfHTML` : les firmes de futures par leur nom, puis « N de forex et de CFD · N de crypto » ;
+     `swVoirCpf` : le comparateur en mode swing). La carte et la fiche d'un compte en
      Swing le disent aussi (`swcEtat` : `nuitF` d'après la formule, `nuitM` à la main, `ven` ; « D'après sa formule » dans « Le
      compte » de la fiche).
   10. **Ton journal swing** (`#sw-jr`) : la frise des positions sur douze semaines, réussite, R moyen, total, tenue moyenne, les
@@ -1021,19 +1029,21 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     formule financée qui la suit, `wcfFinPour` puis `prTaille`, sinon de la règle commune à ses financés, sinon « règle
     inconnue »). Chaque point est une pastille d'Apple (`.ap-badge.swf2-p`) et sa bulle dit pourquoi : orange `ap-t-ora` pour ce
     qui gêne le swing, une coche grise pour ce qui l'aide, gris `ap-t-neu` pour le neutre — jamais de vert.
-  - **Le score swing** (`swf2Score`, interne, jamais affiché) : drawdown EOD 45, statique 25, inconnu 15, trailing ou intrajour 0 ;
+  - **Le score swing** (`swf2Score`, interne, jamais affiché) : drawdown EOD 45, sur le solde 40, statique 25, inconnu 15, trailing
+    ou intrajour 0 ;
     pas de perte max du jour +20 (non précisée +10) ; pas de constance +15 (sinon au prorata) ; drawdown face à l'objectif 15 × DD
     ÷ objectif (plafonné ; un financé face à 6 % de sa taille, un direct 7,5) ; annonces autorisées 5, inconnues 2,5, restreintes 0.
     **Le rang** (`swf2Cmp`) : une formule qui garde la nuit passe devant toutes celles qui se ferment chaque soir
     (`swf2NuitRang`), puis le score (un EOD passe toujours devant un trailing), à égalité le week-end, puis le moins cher.
-  - **L'intention « Pour le swing »** (`SWF2_PRESET`, `swf2Pour` : drawdown EOD ou statique, sans perte max du jour), en tête,
+  - **L'intention « Pour le swing »** (`SWF2_PRESET`, `swf2Pour` : drawdown EOD, sur le solde ou statique, sans perte max du jour),
+    en tête,
     **à un clic** : elle n'est plus choisie d'office (19 octobre 2026 : le comparateur Swing ne montre déjà que les comptes qui
     gardent la nuit, et elle cacherait presque tout le forex, dont les comptes ont une perte max du jour) ; en entrant dans le
     comparateur en Swing, les deux onglets se rangent par **le tri** « Adapté au swing » (`SWF2_TRI`, le bouton dit « Swing » ;
     `swf2Avant`, appelé par `renderComparateur`) ; en Scalping, intentions et tris d'avant (`SWF2.avant`).
   - **Le bandeau** (`swf2HeroHTML`) : « Trouve le compte qui va avec ton swing. » ; sa phrase dit ce que montre la liste
-    (`swf2HeroTxt` : « N comptes d'évaluation chez N prop firms (N de futures, N de forex et de CFD) gardent ta position d'un
-    jour à l'autre (N aussi le week-end), lus pour le swing… ») ; la nuit, firme par firme, est dans le bandeau du comparateur
+    (`swf2HeroTxt` : « N comptes d'évaluation chez N prop firms (N de futures, N de forex et de CFD, N de crypto) gardent ta
+    position d'un jour à l'autre (N aussi le week-end), lus pour le swing… », un seul marché : « chez 5 prop firms de crypto ») ; la nuit, firme par firme, est dans le bandeau du comparateur
     Swing (`cpxSwingHTML`) — plus de phrase « 11 firmes sur 15 demandent d'être à plat » ni de « Les voir » (`swf2NuitHTML`
     retiré, 19 octobre 2026 : le comparateur Swing ne montre jamais une formule qui se ferme chaque soir) ; « À la une »
     (le plus adapté au swing, le moins cher et le mieux noté de l'intention ; sur le financé, comptes en drawdown EOD, sans perte
@@ -2095,20 +2105,32 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
 - **Deux comparateurs, un par mode** (demande de l'utilisateur, 19 octobre 2026 : « dissocier les propfirm swing et scalping…
   et avoir aussi des propfirm forex, ce que les swingeurs ont l'habitude de trader », puis « que le comparateur swing apparaisse
   que sur le mode swing et vice versa pour le scalping » ; avant, le 18 octobre 2026 : « sur le mode swing, que le comparateur
-  s'adapte aux prop firms qui permettent le swing, regarde propfirmmatch.com »). **Le comparateur suit la bascule Scalping ·
+  s'adapte aux prop firms qui permettent le swing, regarde propfirmmatch.com » ; puis, le 19 octobre 2026 : « est-ce que les
+  scalpeurs tradent sur forex CFD ? », « on devrait rajouter les prop firms crypto aussi » — oui : le forex, les CFD et la
+  crypto sont aux deux comparateurs). **Le comparateur suit la bascule Scalping ·
   Swing de la barre du haut** (`jdMode` → `cpfModeTableau`) : plus d'interrupteur « Mode swing » ; `cpfSwingInit` pose
   `cpf.swing` d'après le mode et remet à zéro le marché, la nuit et le pliage des autres firmes quand le mode change
   (`cpf.swingDe`) ; changer de mode sur le comparateur le redessine sur place (`jdModePageSur`).
-  - **Le comparateur Scalping** : les futures seulement (`cpfPourScalping` : ni le forex — `cpfForex`, `f.marche === 'forex'` —,
-    ni un programme pensé pour le swing seul — `cpfSwingSeul` : The5ers Futures, la firme, `f.swingSeul` ; Diamond Hands d'Elite
-    Trader Funding, la formule, `p.swingSeul` ; Direct to Funded reste dans les deux) ; le rail des tailles d'avant
-    (`CPF_TAILLES`) ; la fiche dit **« La clôture »** (`cpxClotureFicheHTML` : l'heure où tout se ferme, à Paris et à New York ;
-    « Pas d'heure imposée par la firme » pour une formule qui garde la nuit) ; la comparaison, « À plat à ».
-  - **Le comparateur Swing** : seulement les formules qui gardent la nuit (`cpfPourSwing` : `swing.nuit`), futures et forex ; en
-    tête, « Le comparateur Swing » (`cpxSwingHTML`, `.cpx-sw`) : **le marché** en sélecteur segmenté d'Apple (Tout · Futures ·
-    Forex et CFD, `cpf.marche`, `cpfMarche`, ← → Début Fin `cpxSwMkTouche`) et **ce que tu gardes** (La nuit · Nuit et week-end,
-    `cpf.swingWe`, `cpxSwSegTouche`) ; les firmes qui gardent la nuit en deux groupes, « Futures » et « Forex et CFD », et leur
-    nombre (`.cpx-sw-g`, leurs formules dessous, un clic = le guide) ; « Les N autres prop firms ferment tout chaque soir » (ou
+  - **Les marchés** (`f.marche` : vide ou `'futures'`, `'forex'` — le forex et les CFD —, `'crypto'` ; `cpfMarcheDe(f)`,
+    `cpfFutures`, `cpfForex`, `cpfCrypto`, `cpfMarcheNom`, `CPF_MARCHES`, `cpfMarchesDe(offres)`) : **le marché** en sélecteur
+    segmenté d'Apple (`cpxMarcheSegHTML` : Tout, puis les marchés qui ont des offres dans le comparateur du mode — rien quand il
+    n'y en a qu'un ; `cpf.marche`, `cpfMarche`, ← → Début Fin `cpxSwMkTouche`), sous le titre en Scalping (`.cpx-mk-sc`), dans
+    « Le comparateur Swing » en Swing ; **le Scalping s'ouvre sur Futures, le Swing sur Tout** (`cpfSwingInit`, aussi le filtre
+    des guides `cpf.gf`) ; la phrase du bandeau dit le marché (`cpxMarcheDit` : « chez 5 prop firms de crypto », ou « (futures,
+    forex et CFD, crypto) » sur Tout) ; sur « Tout », chaque offre dit son marché (`cpxMarcheMot`, `.cpx-mk`, `.fx`, `.cx`).
+  - **Le comparateur Scalping** : les futures, le forex et les CFD, la crypto (`cpfPourScalping` : tout sauf un programme pensé pour
+    le swing seul — `cpfSwingSeul` : The5ers Futures, la firme, `f.swingSeul` ; Diamond Hands d'Elite Trader Funding, le compte Swing
+    de FTMO, Alpha Swing et les formules « · Swing » de FundingPips, la formule, `p.swingSeul` ; Direct to Funded reste dans les
+    deux) ; le rail des tailles d'avant (`CPF_TAILLES`) ; la fiche dit **« La clôture »** (`cpxClotureFicheHTML` : l'heure où tout
+    se ferme, à Paris et à New York ; « Pas d'heure imposée par la firme » pour une formule qui garde la nuit) et, pour le forex et
+    la crypto, « Scalping » (ce que la firme en dit, `f.scalping`), « Levier », « Ce qu'on y trade » ; la comparaison, « À plat
+    à » ; **le guide d'une firme se lit pour le scalping** (`cpfGuideTxt` : `f.guide.scalping = {intro, pour, contre, pourQui}`
+    passe devant ses textes, champ par champ — une firme pensée pour le swing ne se lit pas pareil pour un scalpeur).
+  - **Le comparateur Swing** : seulement les formules qui gardent la nuit (`cpfPourSwing` : `swing.nuit`), futures, forex et
+    crypto ; en tête, « Le comparateur Swing » (`cpxSwingHTML`, `.cpx-sw`) : **le marché** (Tout · Futures · Forex et CFD ·
+    Crypto) et **ce que tu gardes** (La nuit · Nuit et week-end, `cpf.swingWe`, `cpxSwSegTouche`) ; les firmes qui gardent la nuit
+    rangées par marché, « Futures », « Forex et CFD » et « Crypto », et leur nombre (`.cpx-sw-g`, leurs formules dessous, un clic =
+    le guide) ; « Les N autres prop firms ferment tout chaque soir » (ou
     « ferment le week-end, ou chaque soir ») replié (`aria-expanded`, `cpf.swingAutres`) : une ligne par firme, son heure de Paris
     du jour (« à plat », « le vendredi » pour The5ers Futures), son exception en live (`cpfSwingExc`), sa règle en bulle, et la note
     « Elles sont dans le comparateur du mode Scalping » ; sur « Tout », chaque offre dit son marché (`cpxMarcheMot`, `.cpx-mk`) ;
@@ -2120,12 +2142,18 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     cinq pastilles (la nuit d'abord), le tri « Adapté au swing » choisi en entrant, l'intention « Pour le swing » à un clic.
   - **Partout, la même règle** (`cpfDuMode(f, p, m)`, `cpfFirmeDuMode`, `cpfFirmesMode`) : les offres (`cpfOffres`), les guides,
     Cycles (`cyGammeDuMode` : une gamme reliée suit sa formule, une gamme libre sa firme ; une firme inconnue du comparateur reste
-    partout), Réinvestir (`rvOptions`), le catalogue de Cycles (`cpfPfCompleter` : le forex et le swing seul n'y entrent que pour un
-    membre qui a le swing, `jdASwing`). **Noter un compte qu'on a déjà** — l'assistant « + Ajouter compte », l'onboarding
-    (`obFirmes`, `obFormules`), le centre d'ajout (`cpaFirmesMode`) — : en Scalping, les futures sans le swing seul ; en Swing,
-    toutes (`cpfPourCompte`, `cpfFirmesCompte`) ; lire un texte (une capture, une facture) reconnaît toutes les firmes (une ligne
-    « THE5ERS » est The5ers, « THE5ERS FUTURES » The5ers Futures, `CPA_ALIAS`). **Jamais le forex** : la synchro Tradovate
-    (`tvnFirmes` : un compte Tradovate est un compte de futures) et le monde (une île par firme de futures, `monde-jeu.js`).
+    partout), Réinvestir (`rvOptions`), le catalogue de Cycles (`cpfPfCompleter` : le swing seul n'y entre que pour un membre qui
+    a le swing, `jdASwing` ; le forex et la crypto, pour qui a le swing ou un compte chez une firme de ce marché). **Les marchés d'un
+    membre** (`cpfMarchesMembre(d)` : les futures toujours, le forex et la crypto dès qu'il a un compte chez une firme de ce marché,
+    gardé tant que ses comptes ne changent pas) : Cycles et Réinvestir du mode Scalping ne proposent que ceux-là (`cyMarcheVu`, lu
+    par `cyGammeDuMode` et `rvOptions`) — un trader de futures n'y voit pas quatorze prop firms de forex et de crypto ; le comparateur, lui, les montre
+    toutes, à un clic. **Noter un compte qu'on a déjà** — l'assistant « + Ajouter compte », l'onboarding (`obFirmes`,
+    `obFormules`), le centre d'ajout (`cpaFirmesMode`) — : en Scalping, toutes sauf les programmes du swing seul (le forex et la
+    crypto compris) ; en Swing, toutes (`cpfPourCompte`, `cpfFirmesCompte`) ; lire un texte (une capture, une facture) reconnaît
+    toutes les firmes (une ligne « THE5ERS » est The5ers, « THE5ERS FUTURES » The5ers Futures, « HYROTRADER », « BREAKOUTPROP »,
+    « CRYPTOFUNDTRADER », « BITFUNDED », « TRADEIFY247 » / « TRADEIFYCRYPTO » leurs firmes crypto, `CPA_ALIAS`). **Jamais le
+    forex ni la crypto** : la synchro Tradovate (`tvnFirmes`, `tvnFut` : un compte Tradovate est un compte de futures), le barème
+    des commissions d'un relevé (`tvFirme`) et le monde (une île par firme de futures, `monde-jeu.js`).
   - **Les données** : une formule (évaluation ou financée) qui garde une position d'un jour à l'autre
     porte `swing = {nuit, weekend, limite (la taille permise la nuit), note, src (la règle officielle)}` ; sans `swing`, tout se
     ferme chaque soir à l'heure de clôture de la firme (`f.flat`, heure de Paris pour un écart de 6 h avec New York ; `cpfFlat`
@@ -2166,13 +2194,18 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     21h45), **Blue Guardian** (`blue-guardian`, Dubaï, 2021 : Instant, 1 Step et 2 Step en Standard ou Nano, Buy Now Pay Later — 10 $ à
     l'achat, le reste à la réussite compté en activation — ; nuit et week-end partout ; ni le Fast Track ni l'Instant Starter), **Maven
     Trading** (`maven-trading`, Sainte-Lucie, 2022 : 1, 2 et 3 Step, 2 Step OMO, Buy Now Pay Later, Instant Funding ; tous sans swap,
-    nuit et week-end partout ; pas l'Instant Mini, un compte de 24 h), **FundingPips** (`fundingpips`, Dubaï, 2022 : seulement les
-    formules qui gardent la nuit une fois financé — 2 Step Standard, 2 Step Pro, 2 Step Flex et 1 Step Flex « · Swing », l'option
-    Swing (+10 %) comptée dans leurs prix, et Zero, financé dès l'achat, la nuit sans le week-end, `flat` 22h59 ; sans l'option, le
-    compte financé est fermé chaque soir), **E8 Markets** (`e8-markets`, Dallas, 2021 : E8 One, une formule par drawdown — 4, 6, 8, 10
-    et 14 % —, et E8 Pro à 6, 8 ou 10 % ; nuit et week-end partout ; E8 Signature, fermé chaque soir, n'est pas repris) et **Alpha
-    Capital Group** (`alpha-capital-group`, Londres, 2021 : Alpha Swing, Alpha One 6, 10 et 12 %, Alpha Pro 6, 8 et 10 %, Alpha
-    Direct ; le week-end interdit une fois qualifié sur Alpha Pro et Alpha Direct, `flat` 22h59). Prix publics, sans code (les codes
+    nuit et week-end partout ; pas l'Instant Mini, un compte de 24 h), **FundingPips** (`fundingpips`, Dubaï, 2022 : 2 Step Standard,
+    2 Step Pro, 2 Step Flex et 1 Step Flex — sans l'option Swing, le compte financé est fermé chaque soir à 22:45 (heure de Paris) :
+    au comparateur Scalping seulement —, les mêmes « · Swing » avec l'option (+10 %, comptée dans leurs prix ; le swing seul), et
+    Zero, financé dès l'achat, la nuit sans le week-end ; `flat` 22h45), **E8 Markets** (`e8-markets`, Dallas, 2021 : E8 One, une
+    formule par drawdown — 4, 6, 8, 10 et 14 % —, et E8 Pro à 6, 8 ou 10 %, nuit et week-end partout ; E8 Signature, 25K à 150K,
+    fermé chaque soir à 22:00 de Paris — 23:00 à l'heure du serveur —, au comparateur Scalping seulement ; `flat` 22h00) et **Alpha
+    Capital Group** (`alpha-capital-group`, Londres, 2021 : Alpha Swing — le swing seul —, Alpha One 6, 10 et 12 %, Alpha Pro 6, 8
+    et 10 %, Alpha Direct ; le week-end interdit une fois qualifié sur Alpha Pro et Alpha Direct, `flat` 22h59). Le compte Swing de
+    FTMO est le swing seul aussi. Pour le comparateur Scalping, chaque firme de forex dit ce qu'elle permet du scalping
+    (`f.scalping` : « Tout type autorisé » chez FTMO, « Max 30 % du profit sur des trades de moins de 30 s » chez FundedNext,
+    « Max 50 % des trades tenus moins de 1 min » chez E8 et Maven, « Durée minimale de 2 min par trade » chez Blue Guardian…, et ses
+    styles `f.styles`) et a son guide pour le scalping (`guide.scalping`). Prix publics, sans code (les codes
     du moment — FP −10 % chez FundingPips, E8 −30 % sur une première commande, 10KFOR40 chez Alpha Capital — n'ont pas de date de fin
     publiée : à poser dans l'admin si on le veut) ; Trustpilot n'affiche plus la note de Blue Guardian, de Maven, d'E8 Markets ni
     d'Alpha Capital (faux avis retirés) : leur guide le dit. **Les règles de payout lues par le moteur de Minotor** (`prJoursLire`,
@@ -2184,14 +2217,46 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     valeur (`pct` : « 0,04 % » dans le guide, « Non publié » sans l'un ni l'autre). **Aucune commission d'une firme de forex n'entre
     dans le barème d'un relevé Tradovate** (`tvFirme` : « The5ers » s'y lit The5ers Futures ; une firme qui n'a que du forex n'a pas
     de barème, comme avant qu'elle n'arrive au comparateur).
-  - **Les guides** : la bibliothèque suit le mode (`cpfGFiltres` : en Swing, les pastilles « Futures » et « Forex et CFD » ; le guide
-    d'une firme hors du mode n'a pas « Ses comptes dans le comparateur ») ; dans Les règles **« La nuit et le week-end »**
+  - **Les prop firms crypto** (demande de l'utilisateur, 19 octobre 2026 : « on devrait rajouter les propfirm crypto aussi » ;
+    `f.marche = 'crypto'`, aux deux comparateurs : toutes leurs formules gardent la nuit et le week-end) — relevées le 19 octobre
+    2026 sur leurs sites officiels (deux recherches, `crypto/lotA.json` et `lotB.json` du bloc-notes, passées par `convfx.py` et
+    `regles.py` comme le forex ; les textes en apostrophe typographique) : **HyroTrader** (`hyrotrader`, Émirats arabes unis, 2023 :
+    Zero-Step, One-Step, Two-Step de 5K à 200K, drawdown statique, constance de 40 % sur One-Step et Two-Step ; financé 80/20 —
+    jusqu'à 90/10 au choix de la firme —, un retrait plafonné à 5 % du solde de départ, 100 $ au moins, à la demande, positions
+    fermées, payé en USDT ou USDC sous 24 h ; sur Bybit, BloFin ou sa plateforme ; la règle de 50 % du gain par trade de Zero-Step
+    n'est pas modélisée en constance du jour : elle contredirait « validable en un jour »), **Breakout** (`breakout`, États-Unis,
+    2023, rachetée par Kraken en 2025 : 1-Step Classic, Pro et Turbo — dès 20 $ en 5K —, statiques, et Spark, 50K, drawdown sur le
+    solde sans perte max du jour ; financé 80/20, 90/10 en option, sans plafond, 50 $ au moins, à la demande dès le premier jour ;
+    le Breakout Terminal ; commissions 0,08 % des cryptos, 0,0008 % du Spark ; une partie des chiffres vient d'extraits de ses
+    pages, `breakoutprop.com` étant derrière une vérification), **Crypto Fund Trader** (`crypto-fund-trader` : 2 Phases et 1 Phase
+    — 1 Phase sur le solde —, Instant, financé dès l'achat, et Break, sur le solde ; MT5, Match-Trader et Bybit ; un payout après
+    15 jours de trading par cycle — ou 30 jours depuis le dernier —, 7 avec l'option à +20 % du prix, lu comme 15 jours minimum ;
+    sans plafond de payout, le gain d'un jour plafonné à 10 000 $ ; Instant : le split de 50 à 90 % à chaque doublement du compte,
+    un objectif de 10 % par cycle ; Break : cohérence de 40 %, 5 comptes au plus, 198 $ d'activation ; CFT Ascend écarté : une
+    bourse fixe à la fin de la phase 2, sans compte financé), **Bitfunded** (`bitfunded`, Émirats arabes unis, 2023 : 2-Step,
+    1-Step, Instant Funding ; sa plateforme, bots interdits ; un financé par taille ; payout au jour choisi, de 2 à 60 jours après le
+    premier trade, deux par 30 jours au plus ; Instant 60/40, le premier payout à tout moment puis un par mois avec 5 % de gain) et
+    **Tradeify 247** (`tradeify-247`, la marque crypto de Tradeify, 2026 : 1-Step, 2-Step, Instant Funding — sur le solde,
+    cohérence de 20 % — ; DXtrade et MT5 ; trades de 20 s au moins ; sans plafond, 100 $ au moins, à la demande, à plat ; le code
+    `OCT` à −40 % jusqu'au 31/10, `promoFin` ; la règle de la 2-Step avant le premier payout — trois journées gagnantes de 0,5 % —
+    n'est pas modélisée, le moteur reste clément). Leurs plateformes (`bybit`, `blofin`, `tealstreet`, `tigercom`, `hyro`,
+    `breakout`, `bitfunded` : `flux:false`) et leurs logos (72 × 72, tirés de leurs icônes officielles) ; chacune ce qu'elle dit du
+    scalping (`f.scalping`, ses styles) et son guide pour le scalping (`guide.scalping`) ; leurs commissions en pourcentage de la
+    valeur (`pct`) ; leurs surnoms (`CPF_PF_ALIAS` : `breakoutprop`, `cryptofund`, `cft`, `tradeifycrypto` ; `CPA_ALIAS` pour lire une
+    facture). Aucune n'entre dans le barème d'un relevé Tradovate, la synchro Tradovate ni le monde. Deux firmes distinctes du
+    comparateur ne se rangent jamais l'une sous l'autre par leur nom (`firmRoot` d'`index.html`, `firmCpfId` : « Tradeify 247 »
+    n'est pas « Tradeify », ni « The5ers Futures » « The5ers » — dans Cycles, les Statistiques, les Objectifs, la comptabilité) ;
+    « Funded Next » et « FundedNext » (la firme de CFD) ont la même clé de nom : là, seul `acc.cpf.f` les distingue.
+  - **Les guides** : la bibliothèque suit le mode (`cpfGFiltres` : les pastilles des marchés de ses firmes — Futures, Forex et CFD,
+    Crypto —, sur Futures en ouvrant le Scalping, `cpf.gf` ; le guide d'une firme hors du mode n'a pas « Ses comptes dans le
+    comparateur ») ; en Scalping, les textes de la firme pour le scalping (`cpfGuideTxt`, voir plus haut) ; un texte des données qui
+    finit une phrase prend son point s'il ne l'a pas déjà (`cpfPt` : « 1:1. » ne devient plus « 1:1.. ») ; dans Les règles **« La nuit et le week-end »**
     (`cpxSwingGuideHTML` : une carte par formule qui garde la nuit, ou la seule carte « pas de swing chez … » et son heure), la
     tuile « Clôture des positions » qui suit (`cpxClotureTitre`, `cpxClotureTexte` : « Pas d'heure » chez DayTraders, « sauf
     Premium et Premium OTP » chez Phidias), et le style « Swing (garder la nuit) » calculé en tête des styles de trading.
   - **L'admin** : chaque formule a ses réglages (`cpfAdmSwing` : Garde la nuit, Garde le week-end, taille permise la nuit, règle officielle,
-    précision ; un swing vide n'est pas enregistré, `cpfAdmPropre`), la firme « La nuit et le week-end » (note et lien) ; pour le forex, la firme
-    a « Marché », « Levier », « Ce qu'on y trade » et « Pensée pour le swing seul », une formule « Étapes de l'évaluation » et sa grille la colonne « Objectif étape 2 » ; ses commissions, « Prix $ par lot » ou « Ou % de la valeur ».
+    précision ; un swing vide n'est pas enregistré, `cpfAdmPropre`), la firme « La nuit et le week-end » (note et lien) ; « Marché » (Futures, Forex et CFD, Crypto) ; pour le forex et la crypto, la firme
+    a « Levier », « Ce qu'on y trade » et « Pensée pour le swing seul », une formule « Étapes de l'évaluation » et sa grille la colonne « Objectif étape 2 » ; ses commissions, « Prix $ par lot » ou « Ou % de la valeur ».
   - **Firestore** : le correctif **`swing-2026-10`** (`CPF_CORRECTIFS`, `ajoute` + `poser`) ajoute les trois firmes qui y manquent,
     pose le swing des formules et les notes là où elles manquent, et les clôtures de TPT et de Tradeify (seulement si elles disent
     encore 23h00 / 22h59) — une fois, par le premier admin, la fiche d'avant dans `firmesHisto`. Le correctif **`forex-2026-10-19`** (`plateformes:true`) ajoute les prop
@@ -2199,7 +2264,16 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     d'avant dans `firmesHisto` pour chaque fiche touchée) et les plateformes du forex dans `firmes/_meta` (`Object.assign` : une
     plateforme renommée dans l'admin le reste) — une fois, par le premier admin. Il s'appelait `forex-2026-10` du temps du premier lot
     (FTMO, The5ers, FundedNext) : renommé quand les six autres firmes sont arrivées, pour qu'un Firestore où l'admin avait déjà posé le
-    premier lot (sur l'aperçu de la branche) reçoive quand même les autres.
+    premier lot (sur l'aperçu de la branche) reçoive quand même les autres. Le correctif **`dd-solde-2026-10`** passe de TRAIL à
+    BALANCE (le drawdown sur le solde) les tailles que les données de départ disent BALANCE et où Firestore dit encore TRAIL. Le
+    correctif **`marches-2026-10`** (`plateformes:true`, `ajoute` : les prop firms crypto de `CPF_DEPART`) ajoute les formules du
+    forex fermées chaque soir une fois financé (FundingPips sans l'option Swing, E8 Signature) à leur place dans l'ordre des données
+    de départ, marque le swing seul (le compte Swing de FTMO, Alpha Swing, les formules « · Swing » de FundingPips), pose les
+    clôtures de FundingPips (22h45, s'il dit encore 22h59) et d'E8 (22h00, s'il n'en dit pas), remplace les textes qui disent
+    encore l'ancien (reconnus par leur empreinte, `cpfEmpreinte`, sans les recopier dans le code), et pose ce que les firmes de
+    forex et de crypto disent du scalping (`scalping`, les styles qui manquent, `guide.scalping`) là où rien n'est écrit — une
+    fois, par le premier admin ; ce qu'un correctif vient d'écrire est gardé dans la copie lue (`cpfCorrPoser`) : le suivant part
+    de là, pas de la fiche d'avant.
   - **Le Mode Trading** : un compte dont
     la formule garde la nuit et le week-end n'a pas d'heure de flat (`mtFlat(F, now, P)`), la nuit seule : le vendredi seulement ;
     sa ligne dit « Nuit et week-end » ou « Garde la nuit » (lune) à la place du flat. Les noms (« ETF », « DayTraders », « FTMO »…) retrouvent leur
@@ -4855,11 +4929,12 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   jour et l'heure :
   - **l'objectif d'un challenge atteint** (`cvlObjectif` : le premier jour où `challengeCycle` dit toutes les conditions tenues
     — l'objectif, la constance, les jours de la firme — et l'heure du trade qui a franchi l'objectif ce jour-là) ;
-  - **le drawdown touché** (`cvlDrawdown`, EOD ou statique, la base de `ddBase`) : séance après séance, le solde au plus bas
-    (trades clôturés, frais déduits, dans l'ordre des sorties ; sans relevé, le résultat de la séance) face au seuil de
-    liquidation de ce jour-là (comme `ddEtat`) — même si la clôture est remontée au-dessus ; un retrait sort du solde avant la
-    séance et ne compte jamais comme une perte. Seulement ce qui est sûr : le latent n'est pas connu, un drawdown « trailing »
-    se lit à la main, un compte sans drawdown aussi.
+  - **le drawdown touché** (`cvlDrawdown`, EOD, sur le solde ou statique, la base de `ddBase`) : séance après séance, le solde au
+    plus bas (trades clôturés, frais déduits, dans l'ordre des sorties ; sans relevé, le résultat de la séance) face au seuil de
+    liquidation de ce jour-là (comme `ddEtat`) — même si la clôture est remontée au-dessus ; sur le solde, le seuil monte à
+    chaque trade clôturé à un nouveau plus haut, pendant la séance aussi (un trade ne le touche que sous le seuil du moment) ;
+    un retrait sort du solde avant la séance et ne compte jamais comme une perte. Seulement ce qui est sûr : le latent n'est pas
+    connu, un drawdown « trailing » se lit à la main, un compte sans drawdown aussi.
   `cvlLire(k)` rend la proposition (le drawdown d'abord), gardée avec le compte tant que ses séances, son relevé et son état ne
   changent pas (`CVL_MEMO`, une WeakMap : Mes comptes la lit pour chaque carte). **À l'écran** : une plaque en tête du pupitre de
   la fiche (`cvlBandeauHTML`, posée par `cptFicheRendre` ; pas en mode Swing) — « Objectif atteint le vendredi 16 octobre à
@@ -5625,15 +5700,15 @@ node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif 
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
-node dd.mjs              # drawdown EOD/trailing, validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
+node dd.mjs              # drawdown EOD/trailing/sur le solde (le gain du jour qui remonte le seuil, le plus haut entre deux trades d'un relevé, figé au départ, la veille qui le voit touché au bon trade, la fiche et son explication), validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates (45 jours : il défile dans sa case, Comparer tient dans la page), bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
 node sccl.mjs 1440 900   # Communauté → Classement des payouts : podium, ta place, seuls les payouts certifiés comptent (le profil publié et le classement), plus de critère « Jours verts », « Certifier » (la feuille des certificats, ajouter un certificat : il compte), périodes, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node clairswing.mjs 1440 900 # le mode clair sur le mode Swing : le cockpit, Mes comptes et la fiche en Swing, une feuille de position, la Discipline, le comparateur, la Communauté, Mon profil, les sections Swing venues de main (Statistiques, Calendrier, Objectifs, comptabilité, coffre-fort, Empire, Cycles, Mode Trading) — chaque texte lisible, aucun bloc resté noir (clairaudit.mjs, le contrôle partagé avec clair.mjs)
-node cpfswing.mjs 1440 900 # les deux comparateurs : les données (les firmes de futures et leur nuit, les programmes du swing seul, le forex — chaque firme son site, son levier, ce qu'on y trade, ses formules qui gardent la nuit, leurs prix, l'objectif de la 2e étape, la règle officielle, des plateformes connues), le Scalping d'abord (aucun forex ni swing seul, le rail des tailles d'avant, « La clôture », les guides de futures), puis le Swing (seulement les comptes qui gardent la nuit, le marché Tout · Futures · Forex et CFD et La nuit · Nuit et week-end au clavier, les firmes rangées, les autres repliées, le rail tenu sur une ligne, la fiche d'un compte de forex — levier, ce qu'on y trade, ses étapes —, la comparaison qui dit la nuit une fois), le marché remis à zéro au changement de mode, les guides de chaque mode, le Mode Trading (pas de flat pour un compte qui garde la nuit), le cockpit Swing (« Où swinguer » et le comparateur), les correctifs swing-2026-10 et forex-2026-10-19 sur un Firestore d'avant le swing, sur celui de la production et sur un Firestore où le premier lot du forex est déjà posé (une fois, par le premier admin ; les plateformes du forex sans écraser celles de l'admin), l'admin (Marché, Levier, swing seul, étapes), rien qui déborde, aucun title, rien de natif (et 390 844)
-node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur du mode (le Scalping sans le forex ni le swing seul, le Swing seulement les comptes qui gardent la nuit)
+node cpfswing.mjs 1440 900 # les deux comparateurs : les données (les firmes de futures et leur nuit, les programmes du swing seul, le forex et la crypto — chaque firme son site, son levier, ce qu'on y trade, ses formules qui gardent la nuit, leurs prix, l'objectif de la 2e étape, la règle officielle, des plateformes connues ; les formules du forex fermées chaque soir une fois financé, seulement au Scalping), le Scalping d'abord (ouvert sur les futures, le marché Tout · Futures · Forex et CFD · Crypto au clavier, aucun programme du swing seul, le rail des tailles d'avant, « La clôture » — celle d'E8 Signature et de FundingPips sans l'option —, les guides et leurs mots pour le scalpeur), puis le Swing (seulement les comptes qui gardent la nuit, sur « Tout », La nuit · Nuit et week-end au clavier, les firmes rangées par marché, les autres repliées, le rail tenu sur une ligne, la fiche d'un compte de forex — levier, ce qu'on y trade, ses étapes —, la comparaison qui dit la nuit une fois), le marché remis à zéro au changement de mode, les guides de chaque mode, le Mode Trading (pas de flat pour un compte qui garde la nuit), le cockpit Swing (« Où swinguer » et le comparateur), les correctifs swing-2026-10, forex-2026-10-19, dd-solde-2026-10 et marches-2026-10 sur un Firestore d'avant le swing, d'après le swing, où le premier lot du forex est déjà posé et sur celui de la production du 19 octobre (`cpf-forex-prod.json` : une fois, par le premier admin ; les plateformes du forex et de la crypto sans écraser celles de l'admin), l'admin (Marché, Levier, swing seul, étapes), rien qui déborde, aucun title, rien de natif (et 390 844)
+node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur du mode (le Scalping sans le swing seul, et le forex ou la crypto seulement avec un compte chez une firme de ce marché — un compte HyroTrader y fait entrer la crypto, pas le forex ; le rangement par enseigne : Tradeify 247 n'est pas Tradeify, Apex Trader Funding reste Apex ; le Swing seulement les comptes qui gardent la nuit)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; mesurés au repos, animations d'entrée finies ; et 390 844)

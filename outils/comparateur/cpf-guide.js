@@ -9,6 +9,8 @@ var CPF_SECTIONS=[
   ['styles','Styles de trading'],['plateformes','Plateformes'],['commissions','Frais et contrats'],
   ['finance','Le compte financé'],['verdict','Notre avis'],['savoir','Bon à savoir'],['faq','Questions']
 ];
+// Un texte des données qui finit une phrase : son point, s'il ne l'a pas déjà (« 1:1. » ne devient pas « 1:1.. »).
+function cpfPt(t){t=String(t||'').trim();return /[.!?…]$/.test(t)?t:t+'.'}
 /* Sous chaque titre de section, une phrase qui dit ce qu'on y trouve ; et son icône au trait. */
 var CPF_SOUS={
   presentation:'Qui est {f}, d’où elle vient et ce qu’elle propose.',evaluations:'Chaque formule, taille par taille, aux prix d’aujourd’hui.',
@@ -27,6 +29,7 @@ var CPF_SIC={
 var CPF_DD_TXT={
   EOD:'Le drawdown ne se recalcule qu’à la clôture de la séance : un gain latent en cours de journée ne remonte pas le seuil de liquidation, seul le résultat de fin de journée compte.',
   TRAIL:'Le seuil suit ton plus haut en temps réel pendant la séance, gains latents compris. Un trade qui monte puis revient fait monter le seuil pour de bon : c’est le type le plus exigeant.',
+  BALANCE:'Le seuil suit ton plus haut solde clôturé : il monte quand tu fermes un trade à un nouveau plus haut, jamais avec un gain latent. Il ne redescend pas et, chez la plupart des firmes, il se fige au solde de départ une fois ce gain atteint. C’est le trailing de la plupart des prop firms de forex (« balance-based »).',
   STATIC:'Le seuil de liquidation reste fixe au niveau de départ : il ne monte jamais, quels que soient tes gains.',
   INTRADAY:'Le seuil suit ton plus haut intraday, comme un trailing, puis se fige selon les règles de la formule.'
 };
@@ -66,14 +69,14 @@ function cpfStats(f){
 function cpfNoteFirme(f){var n=cpfE(f).map(function(p){return p.note}).filter(function(x){return x!=null&&x!==''}).map(Number);return n.length?Math.round(n.reduce(function(a,b){return a+b},0)/n.length*10)/10:null}
 function cpfCouleur(f){return window.jdFirmeCouleur?jdFirmeCouleur(f.nom):'#D4AF37'}
 var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs']];
-// Les filtres de la bibliothèque : ceux du comparateur du mode (en Swing, le marché d'abord : futures, ou forex et CFD).
-function cpfGFiltres(){return cpf.swing?[['tout','Toutes'],['futures','Futures'],['forex','Forex et CFD']].concat(CPF_GFILTRES.slice(1)):CPF_GFILTRES}
+// Les filtres de la bibliothèque : le marché d'abord (futures, forex et CFD, crypto : ceux des firmes du comparateur du mode).
+function cpfGFiltres(){var M=cpfMarchesDe(cpfFirmesMode());return M.length>1?[['tout','Toutes']].concat(CPF_MARCHES.filter(function(x){return M.indexOf(x[0])>=0})).concat(CPF_GFILTRES.slice(1)):CPF_GFILTRES}
 /* La bibliothèque des guides : une carte par firme, à sa couleur, avec ce qu'elle fait de mieux. */
 function cpfGuidesHTML(){
   var tests={tout:function(){return true},promo:function(f){return !!cpfPromoFirme(f)},eod:function(f){return cpfStats(f).dd.indexOf('EOD')>=0},
     sansact:function(f){var L=cpfLignesE(f);return L.length&&L.every(function(x){return !(Number(x.l.activation)>0)})},direct:function(f){return cpfE(f).some(function(p){return p.type==='direct'})},
-    futures:function(f){return !cpfForex(f)},forex:function(f){return cpfForex(f)}};
-  // Seulement les firmes du comparateur du mode : en Swing, celles qui gardent la nuit (futures et forex) ; en Scalping, les futures.
+    futures:function(f){return cpfFutures(f)},forex:function(f){return cpfForex(f)},crypto:function(f){return cpfCrypto(f)}};
+  // Seulement les firmes du comparateur du mode : en Swing, celles qui gardent la nuit ; en Scalping, toutes (sauf le swing seul).
   if(typeof cpfSwingInit==='function')cpfSwingInit();
   var GF=cpfGFiltres();if(!GF.some(function(x){return x[0]===cpf.gf}))cpf.gf='tout';
   var T=cpfFirmesMode(), F=T.filter(tests[cpf.gf]||tests.tout);
@@ -81,13 +84,13 @@ function cpfGuidesHTML(){
   F=F.slice().sort(function(a,b){var x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
   return '<div class="cpx-gl" data-casse="non">'
     +'<div class="cpx-hero cpx-gl-hero"><div class="cpx-hero-t"><span class="cpx-eye">Guides Minotor</span><h1>Chaque prop firm, lue <em>à la loupe</em>.</h1>'
-      +'<p>'+(cpf.swing?'Les prop firms qui gardent ta position la nuit, en futures et en forex : ':'Formules, drawdown, constance, payouts, frais et pays exclus : ')+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
+      +'<p>'+(cpf.swing?'Les prop firms qui gardent ta position la nuit, en futures, en forex et en crypto : ':'Formules, drawdown, constance, payouts, frais et pays exclus : ')+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
     +'<div class="cpx-gl-bar"><div class="cpx-chips">'+GF.map(function(x){var n=T.filter(tests[x[0]]).length;
         return '<button type="button" class="cpx-ch'+(cpf.gf===x[0]?' on':'')+'" aria-pressed="'+(cpf.gf===x[0])+'" onclick="cpf.gf=\''+x[0]+'\';renderComparateur()">'+esc(x[1])+'<i>'+n+'</i></button>'}).join('')+'</div>'
       +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['nom','A → Z'],['prix','Prix d’entrée'],['note','Note']].map(function(x){
         return '<button type="button" class="'+(cpf.gt===x[0]?'on':'')+'" aria-pressed="'+(cpf.gt===x[0])+'" onclick="cpf.gt=\''+x[0]+'\';renderComparateur()">'+x[1]+'</button>'}).join('')+'</div></div>'
     +'<div class="cpx-gl-g">'+F.map(function(f){
-      var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length, A=cpfPourContreAuto(f), g=f.guide||{}, pour=(g.pour&&g.pour[0])||A.pour[0]||'', note=cpfNoteFirme(f), m=cpfStatsMembres(f);
+      var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length, A=cpfPourContreAuto(f), g=cpfGuideTxt(f), pour=(g.pour&&g.pour[0])||A.pour[0]||'', note=cpfNoteFirme(f), m=cpfStatsMembres(f);
       return '<button type="button" class="cpx-gc" style="--fc:'+esc(cpfCouleur(f))+'" onclick="cpfAller(\'guide\',\''+cpfJs(f.id)+'\')">'
         +(f.logo?'<img class="cpx-gc-wm" src="'+esc(f.logo)+'" alt="" aria-hidden="true" loading="lazy">':'')
         +'<div class="cpx-gc-h">'+cpfLogo(f,'md')+(pr?'<em class="cpx-gc-p">'+esc(String(pr.remises[0]||'Promo').replace(/^-/,'').replace(/^(\d+)\s*%/,'−$1 %'))+'</em>':'')+'</div>'
@@ -105,11 +108,11 @@ function cpfGuidesHTML(){
 function cpfIntroAuto(f){
   var s=cpfStats(f), E=cpfE(f), direct=E.some(function(p){return p.type==='direct'});
   var noms=E.map(function(p){return p.nom});
-  var t1=esc(f.nom)+' est une prop firm '+(cpfForex(f)?'de forex et de CFD':'de futures')+' basée '+esc(cpfPays(f))+(f.annee?', lancée en '+f.annee:'')+'. '
+  var t1=esc(f.nom)+' est une prop firm '+({forex:'de forex et de CFD',crypto:'de crypto'}[cpfMarcheDe(f)]||'de futures')+' basée '+esc(cpfPays(f))+(f.annee?', lancée en '+f.annee:'')+'. '
     +'Elle propose '+E.length+' formule'+(E.length>1?'s':'')+(noms.length<=5?' ('+esc(cpfListe(noms))+')':'')
     +(s.tailles.length?', en comptes de '+cpfK(s.tailles[0])+(s.tailles.length>1?' à '+cpfK(s.tailles[s.tailles.length-1]):''):'')
     +(direct?', dont des comptes directs, sans évaluation':'')+'.';
-  var dd=s.dd.map(function(d){return {EOD:'EOD (fin de journée)',TRAIL:'trailing intraday',STATIC:'statique',INTRADAY:'intraday'}[d]||d});
+  var dd=s.dd.map(function(d){return {EOD:'EOD (fin de journée)',TRAIL:'trailing intraday',BALANCE:'trailing sur le solde',STATIC:'statique',INTRADAY:'intraday'}[d]||d});
   var t2='Côté drawdown : '+esc(cpfListe(dd))+'.'+(s.split?' En financé, le profit split le plus courant est '+esc(s.split)+'.':'')
     +(s.min?' Le compte le moins cher démarre à '+cpfUSD(s.min.prix,s.min.prix%1?2:0)+' ('+esc(s.min.p.nom)+' '+cpfK(s.min.l.t)+').':'');
   return '<p>'+t1+'</p><p>'+t2+'</p>';
@@ -132,6 +135,7 @@ function cpfPourContreAuto(f){
   if(s.min&&s.min.prix<=60)P.push('Prix d’entrée bas : dès '+cpfUSD(s.min.prix,s.min.prix%1?2:0));
   if(F.some(function(x){return /buffer/i.test(x.l.buffer)&&!/^aucun/i.test(x.l.buffer)}))C.push('Un buffer à constituer avant certains retraits');
   if(L.some(function(x){return x.l.ddType==='TRAIL'})&&!L.some(function(x){return x.l.ddType!=='TRAIL'}))C.push('Drawdown trailing intraday sur toutes les formules');
+  if(L.some(function(x){return x.l.ddType==='BALANCE'})&&!L.some(function(x){return x.l.ddType!=='BALANCE'}))C.push('Drawdown trailing sur le solde sur toutes les formules : chaque trade clôturé à un nouveau plus haut le remonte');
   if(F.some(function(x){return x.l.ddType==='TRAIL'})&&L.some(function(x){return x.l.ddType==='EOD'}))C.push('Certaines formules passent en trailing intraday une fois financées');
   var n=sty(/news/i); if(n&&n.s==='ok')P.push('News économiques autorisées'); else if(n&&n.s==='interdit')C.push('Trading des news interdit');
   var b=sty(/bots|algo/i); if(b&&b.s==='interdit')C.push('Bots et algos interdits'); else if(b&&b.s==='ok')P.push('Bots et algos autorisés');
@@ -165,7 +169,7 @@ function cpfFaqAuto(f){
     Q.push(['Combien coûte une évaluation '+f.nom+' ?','De '+cpfUSD(s.min.prix,s.min.prix%1?2:0)+' à '+cpfUSD(mx,mx%1?2:0)+' selon la formule et la taille du compte, hors frais d’activation.'])}
   if(f.comptesMax)Q.push(['Combien de comptes peut-on avoir chez '+f.nom+' ?',f.comptesMax+'.']);
   var sc=(f.styles||[]).find(function(x){return /^scalping/i.test(x.l)});
-  if(sc)Q.push(['Le scalping est-il autorisé chez '+f.nom+' ?',(CPF_ETATS[sc.s]||[sc.t])[0]+(f.scalping?' : '+f.scalping:'')+'.']);
+  if(sc)Q.push(['Le scalping est-il autorisé chez '+f.nom+' ?',cpfPt((CPF_ETATS[sc.s]||[sc.t])[0]+(f.scalping?' : '+f.scalping:''))]);
   Q.push(['Y a-t-il un code promo '+f.nom+' ?',pr?(pr.code?'Oui : le code '+pr.code:pr.cache?'Oui, une remise est en cours ; son code arrive bientôt sur Minotor':'Oui, une remise sans code')+(pr.remises.length?' ('+pr.remises.join(', ')+')':'')+' sur '+cpfListe(pr.plans)+(pr.fin?', jusqu’au '+pr.fin:'')+'.':'Pas de code officiel en ce moment.']);
   return Q;
 }
@@ -268,14 +272,27 @@ function cpfGuideHTML(f){
 /* Une section : son numéro, son icône, son titre (un nom, pas une question) et ce qu'on y trouve. */
 var cpfSecF=null;
 var CPF_SOUS_FX={plateformes:'Où tu trades.',commissions:'Ce que coûte un lot, et le levier.'};
+var CPF_SOUS_CX={plateformes:'Où tu trades.',commissions:'Ce que coûte un trade, et le levier.'};
 function cpfSec(id,n,titre,corps){
-  var sous=((cpfSecF&&cpfForex(cpfSecF)&&CPF_SOUS_FX[id])||CPF_SOUS[id]||'').replace('{f}',cpfSecF?cpfSecF.nom:'');
+  var sous=((cpfSecF&&cpfForex(cpfSecF)&&CPF_SOUS_FX[id])||(cpfSecF&&cpfCrypto(cpfSecF)&&CPF_SOUS_CX[id])||CPF_SOUS[id]||'').replace('{f}',cpfSecF?cpfSecF.nom:'');
   return '<section class="cpf-s cpx-s cpx-rv" id="cpf-s-'+id+'"><header class="cpx-s-h"><i class="cpx-s-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CPF_SIC[id]||'')+'</svg></i>'
     +'<div><h2>'+esc(CPF_SECTIONS[n-1][1])+'</h2>'+(sous?'<p>'+esc(sous)+'</p>':'')+'</div><span class="cpx-s-n" aria-hidden="true">'+(n<10?'0':'')+n+'</span></header>'+corps+'</section>';
 }
+/* Les textes du guide : en mode Scalping, ceux qu'une firme écrit pour le scalping (f.guide.scalping) passent devant les siens,
+   champ par champ (une firme pensée pour le swing ne se lit pas pareil pour un scalpeur). */
+function cpfGuideTxt(f){
+  var g=f&&f.guide||{}, sc=!cpf.swing&&g.scalping;
+  if(!sc)return g;
+  var o=Object.assign({},g);
+  if(String(sc.intro||'').trim())o.intro=sc.intro;
+  if(sc.pour&&sc.pour.length)o.pour=sc.pour;
+  if(sc.contre&&sc.contre.length)o.contre=sc.contre;
+  if(String(sc.pourQui||'').trim())o.pourQui=sc.pourQui;
+  return o;
+}
 function cpfSecPresentation(f){
   cpfSecF=f;
-  var g=f.guide||{}, s=cpfStats(f), flux=cpfUniq([].concat.apply([],cpfLignesE(f).map(function(x){return x.l.plateformes||[]})));
+  var g=cpfGuideTxt(f), s=cpfStats(f), flux=cpfUniq([].concat.apply([],cpfLignesE(f).map(function(x){return x.l.plateformes||[]})));
   var age=f.annee?Math.max(0,new Date().getFullYear()-f.annee):null;
   var ligne=function(ic,lib,val){return '<div class="cpx-id-r"><i>'+cpxGI(ic)+'</i><span>'+lib+'</span><b>'+val+'</b></div>'};
   return cpfSec('presentation',1,'',
@@ -285,7 +302,7 @@ function cpfSecPresentation(f){
       +ligne('annee','Création',f.annee?f.annee+(age?' <small>· '+age+' an'+(age>1?'s':'')+'</small>':''):'—')
       +ligne('siege','Siège',esc(f.paysNom||'—')+' '+cpfDrapeau(f.pays))
       +ligne('comptes','Comptes max',esc(f.comptesMax||'—'))
-      +'<div class="cpx-id-r col"><i>'+cpxGI('flux')+'</i><span>'+(cpfForex(f)?'Plateformes':'Flux de données')+'</span><div class="cpx-id-pl">'+(flux.length?flux.map(function(id){var p=cpfPlateforme(id);
+      +'<div class="cpx-id-r col"><i>'+cpxGI('flux')+'</i><span>'+(!cpfFutures(f)?'Plateformes':'Flux de données')+'</span><div class="cpx-id-pl">'+(flux.length?flux.map(function(id){var p=cpfPlateforme(id);
         return '<em>'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'')+esc(p.nom)+'</em>'}).join(''):'—')+'</div></div>'
     +'</aside></div>');
 }
@@ -350,21 +367,25 @@ var CPX_SOLDE=[100,101.5,103,102,104,106,105,104.5,105.5,105, 105,107,109,108,10
 function cpxDDGraphe(type){
   var S=CPX_SOLDE, n=S.length, dd=8, W=320, H=132, lo=89, hi=115;
   var X=function(i){return 8+i*(W-16)/(n-1)}, Y=function(v){return 10+(hi-v)/(hi-lo)*(H-22)};
-  var seuil=[], pic=S[0], clo=S[0], fige=false;
+  var seuil=[], pic=S[0], clo=S[0], fige=false, fer=[];
   S.forEach(function(v,i){
     if(type==='STATIC')seuil.push(S[0]-dd);
     else if(type==='EOD'){seuil.push(clo-dd);if(i%10===9)clo=Math.max(clo,v)}
+    // sur le solde : un trade se ferme tous les trois points (et à la fin de chaque séance) ; le seuil monte au plus haut des
+    // soldes clôturés, jamais avec l'équité en cours, et se fige au solde de départ
+    else if(type==='BALANCE'){var f=i%3===2||i%10===9;if(f){fer.push(i);clo=Math.max(clo,v)}seuil.push(Math.min(clo-dd,S[0]))}
     else{pic=Math.max(pic,v);var s=pic-dd;if(type==='INTRADAY'&&s>=S[0]){fige=true}seuil.push(type==='INTRADAY'&&fige?Math.min(s,S[0]):s)}
   });
   var ligne=function(A){return A.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)}).join(' ')};
   var marche='M'+X(0).toFixed(1)+' '+Y(seuil[0]).toFixed(1);
-  if(type==='EOD')seuil.forEach(function(v,i){if(i&&v!==seuil[i-1])marche+=' L'+X(i).toFixed(1)+' '+Y(seuil[i-1]).toFixed(1)+' L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
-  var pS=type==='EOD'?marche+' L'+X(n-1).toFixed(1)+' '+Y(seuil[n-1]).toFixed(1):ligne(seuil);
+  if(type==='EOD'||type==='BALANCE')seuil.forEach(function(v,i){if(i&&v!==seuil[i-1])marche+=' L'+X(i).toFixed(1)+' '+Y(seuil[i-1]).toFixed(1)+' L'+X(i).toFixed(1)+' '+Y(v).toFixed(1)});
+  var pS=type==='EOD'||type==='BALANCE'?marche+' L'+X(n-1).toFixed(1)+' '+Y(seuil[n-1]).toFixed(1):ligne(seuil);
+  var fermes=fer.map(function(i){return '<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(S[i]).toFixed(1)+'" r="2.2" class="clo"/>'}).join('');
   var aire=ligne(S)+' L'+X(n-1).toFixed(1)+' '+(H-2)+' L'+X(0).toFixed(1)+' '+(H-2)+' Z';
   var jours='';for(var j=1;j<4;j++)jours+='<line x1="'+X(j*10-.5).toFixed(1)+'" x2="'+X(j*10-.5).toFixed(1)+'" y1="6" y2="'+(H-2)+'" class="j"/>';
   var id='cpxdd'+type+Math.random().toString(36).slice(2,6);
   return '<svg class="cpx-ddv" viewBox="0 0 '+W+' '+H+'" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#F3DC8A" stop-opacity=".28"/><stop offset="1" stop-color="#F3DC8A" stop-opacity="0"/></linearGradient></defs>'
-    +jours+'<path d="'+aire+'" fill="url(#'+id+')" class="aire"/><path d="'+ligne(S)+'" class="solde" pathLength="1"/><path d="'+pS+'" class="seuil" pathLength="1"/>'
+    +jours+'<path d="'+aire+'" fill="url(#'+id+')" class="aire"/><path d="'+ligne(S)+'" class="solde" pathLength="1"/><path d="'+pS+'" class="seuil" pathLength="1"/>'+fermes
     +'<circle cx="'+X(n-1).toFixed(1)+'" cy="'+Y(S[n-1]).toFixed(1)+'" r="3.5" class="pt"/></svg>';
 }
 function cpfSecRegles(f){
@@ -372,7 +393,7 @@ function cpfSecRegles(f){
   cpfFi(f).forEach(function(p){p.tailles.forEach(function(l){F.push(l)})});
   var types='<div class="cpx-ddt cpx-st">'+s.dd.map(function(d){
     return '<div class="cpx-ddt-c"><div class="cpx-ddt-h"><i class="cpf-ddt dd-'+esc(d.toLowerCase())+'">'+esc(d)+'</i><b>'+esc(CPF_DD[d]||d)+'</b></div>'+cpxDDGraphe(d)
-      +'<div class="cpx-ddt-l"><span class="s">Ton solde</span><span class="l">Seuil de liquidation</span>'+(d==='EOD'?'<span class="j">Clôture de séance</span>':'')+'</div><p>'+esc(CPF_DD_TXT[d]||'')+'</p></div>';
+      +'<div class="cpx-ddt-l"><span class="s">Ton solde</span><span class="l">Seuil de liquidation</span>'+(d==='EOD'?'<span class="j">Clôture de séance</span>':d==='BALANCE'?'<span class="c">Trade clôturé</span>':'')+'</div><p>'+esc(CPF_DD_TXT[d]||'')+'</p></div>';
   }).join('')+'</div>';
   var cartes='<div class="cpf-ddg cpx-st">'+E.slice(0,6).map(function(p,k){
     var mx=Math.max.apply(null,p.tailles.map(function(l){return Math.max(l.dd||0,l.objectif||0)}))||1;
@@ -456,10 +477,10 @@ function cpfSecStyles(f){
 function cpfSecPlateformes(f){
   var L=cpfLignesE(f), flux=cpfUniq([].concat.apply([],L.map(function(x){return x.l.plateformes||[]})));
   var lic=cpfUniq(L.map(function(x){return x.l.licence}));
-  if(cpfForex(f))return cpfSec('plateformes',5,'',
+  if(!cpfFutures(f))return cpfSec('plateformes',5,'',
     '<h3>Plateformes de trading</h3>'+(flux.length?'<div class="cpx-pf cpx-st">'+flux.map(function(id){var p=cpfPlateforme(id);
       return '<div><span class="cpx-pf-l">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span><b>'+esc(p.nom)+'</b><small>Au choix</small></div>'}).join('')+'</div>':'<p class="cpf-mu">Non renseigné.</p>')
-    +(f.instruments?'<h3>Ce qu’on y trade</h3><p>'+esc(f.instruments)+'.</p>':''));
+    +(f.instruments?'<h3>Ce qu’on y trade</h3><p>'+esc(cpfPt(f.instruments))+'</p>':''));
   return cpfSec('plateformes',5,'',
     '<h3>Flux de données</h3><div class="cpx-pf cpx-st">'+flux.map(function(id){var p=cpfPlateforme(id);
       return '<div><span class="cpx-pf-l">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span><b>'+esc(p.nom)+'</b><small>Flux de données</small></div>'}).join('')+'</div>'
@@ -467,14 +488,15 @@ function cpfSecPlateformes(f){
 }
 function cpfSecCommissions(f){
   var C=f.commissions||[], L=cpfLignesE(f);
-  if(cpfForex(f)){var mx2=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
+  if(!cpfFutures(f)){var mx2=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
     return cpfSec('commissions',6,'',
-      (C.length?'<p>Commission par lot standard (100 000 unités sur le forex), pour un aller-retour complet.</p><div class="cpf-comm cpx-st">'+C.map(function(c){
+      (C.length?'<p>'+(cpfCrypto(f)?'Les frais d’un trade, en pourcentage de la valeur de la position, pour un aller-retour complet (ceux de l’exchange ou de la plateforme).'
+        :'Commission par lot standard (100 000 unités sur le forex), pour un aller-retour complet.')+'</p><div class="cpf-comm cpx-st">'+C.map(function(c){
         // un montant par lot, aucune (le spread seulement), un pourcentage de la valeur, ou un taux que la firme ne publie pas
         var v=Number(c.p)>0?cpxCpt(c.p,true,2):(c.p===0||c.p==='0')?'Aucune':c.pct!=null&&c.pct!==''?esc(String(c.pct).replace('.',','))+' %':'Non publié';
         return '<div><span>'+esc(c.c)+'</span><b>'+v+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i class="cpx-bw" style="width:'+((Number(c.p)||0)/mx2*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
         :'<p class="cpf-mu">Commissions non renseignées.</p>')
-      +'<h3>Le levier</h3><p>'+esc(f.levier||'Non renseigné')+'.</p>')}
+      +'<h3>Le levier</h3><p>'+esc(cpfPt(f.levier||'Non renseigné'))+'</p>')}
   var mx=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
   var tailles=cpfUniq(L.map(function(x){return x.l.t})).sort(function(a,b){return a-b});
   var mini=function(t){var v=cpfUniq(L.filter(function(x){return x.l.t===t}).map(function(x){return x.l.sizing}));var n=Math.max.apply(null,v.map(function(z){var m=String(z||'').match(/(\d+)\s*mini/i);return m?+m[1]:0}).concat([0]));return {txt:v.join(' · ')||'—',n:n}};
@@ -516,7 +538,7 @@ function cpfMembresHTML(f){
     +'<p class="cpf-note">Calculé sur les comptes que les membres suivent dans Minotor, sans aucune donnée personnelle'+(cpf.stats.le?', mis à jour le '+esc(cpfDateFr(cpf.stats.le)):'')+'.</p>';
 }
 function cpfSecVerdict(f){
-  var g=f.guide||{}, A=cpfPourContreAuto(f);
+  var g=cpfGuideTxt(f), A=cpfPourContreAuto(f);
   var pour=(g.pour&&g.pour.length)?g.pour:A.pour, contre=(g.contre&&g.contre.length)?g.contre:A.contre;
   var qui=g.pourQui?cpfTexte(g.pourQui):'<div class="cpx-qui cpx-st">'+cpfPourQuiAuto(f).map(function(x){return '<div><i>'+cpxGI('pour')+'</i><span>'+esc(x)+'</span></div>'}).join('')+'</div>';
   var notes=cpfE(f).filter(function(p){return p.note!=null&&p.note!==''}).sort(function(a,b){return b.note-a.note});
@@ -538,7 +560,7 @@ function cpfSecSavoir(f){
       +'<div class="cpx-sv-c promo'+(pr?'':' vide')+'"><i class="cpx-inf-i">'+cpxGI('promo')+'</i><span>Promotion</span>'+(pr?'<b>'+esc(rem||'Promo')+' <small>'+esc(pr.tout?'sur toute la gamme':'sur '+cpfListe(pr.plans))+'</small></b>'
           +'<div class="cpx-sv-code">'+(pr.code?cpfCode(pr.code,pr.remises[0]):'<span class="cpf-sanscode">'+(pr.cache?'Code à venir':'Sans code')+'</span>')+(pr.fin?'<small>jusqu’au '+esc(pr.fin)+'</small>':'')+'</div>'
         :'<b>Aucune</b><p>Pas de promo officielle en ce moment.</p>')+'</div>'
-      +(f.inactivite?'<div class="cpx-sv-c"><i class="cpx-inf-i">'+cpxGI('sommeil')+'</i><span>Inactivité</span><p>'+esc(f.inactivite)+'.</p></div>':'')
+      +(f.inactivite?'<div class="cpx-sv-c"><i class="cpx-inf-i">'+cpxGI('sommeil')+'</i><span>Inactivité</span><p>'+esc(cpfPt(f.inactivite))+'</p></div>':'')
       +((f.support||[]).length?'<div class="cpx-sv-c"><i class="cpx-inf-i">'+cpxGI('aide')+'</i><span>Support</span><div class="cpf-sup">'+f.support.map(function(s){return '<a href="'+esc(cpfUrl(s.u)||'#')+'" target="_blank" rel="noopener"><b>'+esc(s.l)+'</b><span>↗</span></a>'}).join('')+'</div></div>':'')
     +'</div>'
     +((g.majs||[]).length?'<h3>Mises à jour récentes</h3><div class="cpx-maj">'+g.majs.map(function(m){return '<div><i></i><b>'+esc(m.d?cpfDateFr(m.d):'')+'</b><span>'+esc(m.t)+'</span></div>'}).join('')+'</div>':'')

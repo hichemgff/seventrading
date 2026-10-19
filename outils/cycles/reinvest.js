@@ -256,7 +256,8 @@ function rvOptions(d,F){
     var g=cat[k];if(!g||!Array.isArray(g.offres))return;
     var id=g.cpf&&g.cpf.f?g.cpf.f:F.fid(g.nom);if(!id)return;
     var plan=null;try{plan=g.cpf&&typeof cpfPfPlan==='function'?cpfPfPlan(g.cpf):null}catch(e){}
-    // Seulement les formules du comparateur du mode (le Scalping ne propose jamais le forex ni un programme du swing seul)
+    // Seulement les formules du comparateur du mode (le Scalping ne propose ni un programme du swing seul, ni le forex ou la crypto
+    // à qui n'y a pas de compte : cyGammeDuMode)
     if(!cyGammeDuMode(g,plan))return;
     g.offres.forEach(function(o){
       var pr=rvR2(o.prix), t=Number(o.taille)||0;if(!(pr>0)||!(t>0))return;

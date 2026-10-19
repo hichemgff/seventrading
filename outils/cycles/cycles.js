@@ -406,8 +406,8 @@ function cy2CarteHTML(g,i,C,PARC){
 }
 /* Les cartes des prop firms : celles du comparateur du mode (demande de l'utilisateur, 19 octobre 2026 : le Swing et le
    Scalping ne se mêlent pas). Une gamme reliée au comparateur suit sa formule (cpfDuMode : en Swing, celles qui gardent la
-   nuit, futures et forex ; en Scalping, les futures, sans le forex ni les programmes du swing seul) ; une gamme saisie à la
-   main reste, sauf celle d'une firme de forex en Scalping. Le panier, lui, garde tout ce qu'il contient. */
+   nuit, futures, forex et crypto ; en Scalping, sans les programmes du swing seul, et le forex et la crypto seulement chez qui
+   y a un compte, cyMarcheVu) ; une gamme saisie à la main suit sa firme. Le panier, lui, garde tout ce qu'il contient. */
 function cy2CartesHTML(D){
   var C=D.C, PARC=simParc();
   return simGroupes(C.cat).map(function(g){
@@ -417,13 +417,19 @@ function cy2CartesHTML(D){
 }
 
 // Une gamme du catalogue a-t-elle sa place dans le mode du tableau de bord ? (plan : sa formule du comparateur, déjà lue)
+// En Scalping, le forex et la crypto seulement pour un membre qui a un compte chez une firme de ce marché (cpfMarchesMembre).
+function cyMarcheVu(f){
+  if(!f||typeof cpfMarcheDe!=='function'||cpfMarcheDe(f)==='futures')return true;
+  if(typeof cpfModeTableau==='function'&&cpfModeTableau()==='swing')return true;
+  return typeof cpfMarchesMembre!=='function'||!!cpfMarchesMembre()[cpfMarcheDe(f)];
+}
 function cyGammeDuMode(g,plan){
   if(typeof cpfDuMode!=='function'||!g)return true;
   var r=plan!==undefined?plan:(g.cpf&&typeof cpfPfPlan==='function'?cpfPfPlan(g.cpf):null);
-  if(r)return cpfDuMode(r.f,r.p);
+  if(r)return cpfDuMode(r.f,r.p)&&cyMarcheVu(r.f);
   // Une gamme qui n'est pas reliée à une formule : là où sa firme a des comptes (une firme inconnue du comparateur, partout)
   var F=typeof cpfPfTrouver==='function'?cpfPfTrouver(g.nom):null;
-  return !F||typeof cpfFirmeDuMode!=='function'||cpfFirmeDuMode(F);
+  return !F||typeof cpfFirmeDuMode!=='function'||(cpfFirmeDuMode(F)&&cyMarcheVu(F));
 }
 /* ══ Le plan, cycle par cycle (plusieurs cycles) ══ */
 function cy2PlanHTML(D){

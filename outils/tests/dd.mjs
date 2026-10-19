@@ -26,6 +26,35 @@ ok(E[0]==='ACC-01-C:eod:1800:49000','EOD après une perte puis un gain du jour :
 ok(E[1]==='ACC-02-C:eod:2000:49000','EOD au lendemain d\'un record = drawdown de base : '+E[1]);
 ok(E[2]==='ACC-03-C:eod:3000:50000','EOD verrouillé au solde de départ : '+E[2]);
 ok(E[3]==='ACC-04-C:trailing:1700:48600:à saisir','trailing : dernière saisie, séance suivante à saisir : '+E[3]);
+// Le drawdown sur le solde (le trailing de la plupart des prop firms de forex : le plus haut solde clôturé, trade après trade, sans
+// les gains latents) : le gain du jour le fait monter tout de suite ; avec un relevé, le plus haut entre deux trades compte.
+const So=await p.evaluate(()=>{
+  const d=getUserData(), j=window.__j, base=d.accounts['ACC-01-C'];
+  const ch=(nom,days,x)=>Object.assign(JSON.parse(JSON.stringify(base)),{displayName:nom,ddType:'solde',challenge:{target:3000,days}},x||{});
+  const tr=(date,t0,t1,brut,i)=>({id:'so'+i+'-'+i,sym:'MNQZ6',qty:1,sens:'L',ent:21000,sor:21000+brut/2,brut,date,t0,t1,sec:60});
+  const j1=j(1,500), j7=j(1,-600);
+  d.accounts['ACC-05-C']=ch('Solde record du jour',[j(1,1000),j(0,1500)]);
+  d.accounts['ACC-06-C']=ch('Solde relevé',[j1]);d.accounts['ACC-06-C'].challenge.tv={trades:[tr(j1.date,'15:40:00','15:41:00',1500,1),tr(j1.date,'15:50:00','15:51:00',-1000,2)]};
+  d.accounts['ACC-07-C']=ch('Solde touché',[j7]);d.accounts['ACC-07-C'].challenge.tv={trades:[tr(j7.date,'15:40:00','15:41:00',1500,3),tr(j7.date,'15:50:00','15:51:00',-1600,4),tr(j7.date,'16:00:00','16:01:00',-500,5)]};
+  d.accounts['ACC-08-C']=ch('EOD même relevé',[j7],{ddType:'eod'});d.accounts['ACC-08-C'].challenge.tv=JSON.parse(JSON.stringify(d.accounts['ACC-07-C'].challenge.tv));
+  const e=n=>{const x=ddEtat(d.accounts[n],'challenge');return {t:x.type,room:Math.round(x.room),seuil:Math.round(x.seuil),v:x.verrou}};
+  const c7=cvlDrawdown('ACC-07-C',d.accounts['ACC-07-C']), c8=cvlDrawdown('ACC-08-C',d.accounts['ACC-08-C']);
+  return {e5:e('ACC-05-C'),e6:e('ACC-06-C'),c7:c7&&{date:c7.date===j7.date,h:cvlHM(c7.s),seuil:Math.round(c7.seuil),type:c7.type},c8:!!c8,
+    nom:ddTypeNom('solde'),ok:ddTypeOk('solde')+'|'+ddTypeOk('autre'),wcf:wcfDdType('BALANCE')+'|'+wcfDdType('TRAIL'),
+    h6:cpdDdHisto(d.accounts['ACC-06-C']).map(x=>Math.round(x.room)).join(',')};
+});
+ok(So.e5.t==='solde'&&So.e5.room===2500&&So.e5.seuil===50000&&So.e5.v===true,'sur le solde : le gain du jour remonte le seuil tout de suite (figé au départ) : '+JSON.stringify(So.e5));
+ok(So.e6.t==='solde'&&So.e6.room>=990&&So.e6.room<=1010&&So.e6.seuil>=49490&&So.e6.seuil<=49510,'sur le solde, avec un relevé : le plus haut entre deux trades compte (+1 500 puis −1 000) : '+JSON.stringify(So.e6));
+ok(So.c7&&So.c7.date&&So.c7.h==='16:01'&&So.c7.type==='solde'&&So.c7.seuil>=49490&&So.c7.seuil<=49510&&!So.c8,'veille : touché au troisième trade sous le seuil qui a suivi le premier (en EOD, rien) : '+JSON.stringify(So.c7)+' · EOD : '+So.c8);
+ok(So.nom==='sur le solde'&&So.ok==='solde|eod'&&So.wcf==='solde|trailing'&&/^\d+$/.test(So.h6),'noms, types et comparateur (BALANCE → sur le solde) : '+JSON.stringify(So));
+await p.evaluate(()=>{openAccountPage('ACC-05-C');if(typeof cpdCompteBasculer==='function')cpdCompteBasculer(true)});await p.waitForTimeout(500);
+const so=await p.evaluate(()=>({on:(document.querySelector('#acc-dd .dd-seg.on')||{}).textContent,segs:[...document.querySelectorAll('#acc-dd .dd-seg')].map(b=>b.textContent).join('|'),
+  ex:(document.querySelector('#acc-dd .cpd-dd-ex')||document.querySelector('#acc-dd .dd-hint')||{}).textContent||'',
+  deb:[...document.querySelectorAll('#acc-dd .dd-seg')].some(b=>b.getBoundingClientRect().right>innerWidth+1)}));
+ok(so.on==='Sur le solde'&&so.segs==='EOD|Trailing|Sur le solde|Statique'&&/plus haut solde clôturé/.test(so.ex)&&!so.deb,'fiche : le type « Sur le solde » et son explication, rien ne déborde : '+JSON.stringify(so));
+await p.evaluate(()=>{const e=document.getElementById('acc-dd');e.scrollIntoView({block:'start'});window.scrollBy(0,-100)});await p.waitForTimeout(300);
+await p.screenshot({path:S+'shots/dd_fiche_solde_'+W+'.png'});
+await p.evaluate(()=>{closeAccountPage();const d=getUserData();['ACC-05-C','ACC-06-C','ACC-07-C','ACC-08-C'].forEach(k=>delete d.accounts[k]);renderAccounts()});await p.waitForTimeout(300);
 const cartes=await p.evaluate(()=>[...document.querySelectorAll('.account-card')].map(c=>c.dataset.name+'|'+c.offsetWidth+'x'+c.offsetHeight+'|'+(c.querySelector('.cpt-ln')||{}).textContent));
 ok(cartes.every(c=>/\|Drawdown/.test(c))&&cartes.every(c=>c.includes('|320x599|')),'ligne drawdown sur chaque carte, 320×599 (mode boss compris) : '+cartes.join(' ; '));
 await p.screenshot({path:S+'shots/dd_cartes_'+W+'.png'});
