@@ -16,6 +16,16 @@
    Clavier : Entrée = continuer, Échap = revenir, ← → entre les étapes,
    flèches dans un groupe de choix. Rien de natif : pas de select, pas de
    case à cocher, pas de title ; fenêtres jdConfirmer / jdAlerte.
+   Les comptes démo (outils/demo/, 18 octobre 2026) : « Je débute » propose
+   de commencer par un compte démo (une ligne à cocher, décochée : l'onboarding
+   reste celui d'avant) ; cochée, deux étapes s'ajoutent — « Ton entraînement »
+   (aux règles d'une prop firm, ou libre sur son simulateur) et « Ton compte
+   démo » (la firme, la formule et la taille du comparateur, ou un solde de
+   départ). Brouillon : OB.s.demo = {on, type ('firme' | 'libre'), c (une carte
+   de compte, ph 'demo')}. La carte d'un compte de « Tes comptes » a aussi la
+   phase « Démo ». Un compte démo s'écrit comme l'assistant l'écrit : un
+   challenge marqué demo, son nom « … · démo », jamais d'achat en comptabilité,
+   jamais lié à un compte réel.
    ══════════════════════════════════════════════════════════════════ */
 var OB={s:null,el:null,dir:1,tSave:null,apVu:{},occupe:false,res:null};
 var OB_V=1;
@@ -26,6 +36,10 @@ var OB_ETAPES=[
   {id:'trading',ch:1,nom:'Ton trading',tard:true},
   {id:'marches',ch:1,nom:'Tes marchés',tard:true},
   {id:'situation',ch:2,nom:'Ta situation'},
+  // « Je débute » et « Commencer par un compte démo » cochée : comment s'entraîner, puis le compte démo (rien de plus si
+  // « Ton entraînement » est passée).
+  {id:'entrainement',ch:2,nom:'Ton entraînement',tard:true,si:function(S){return S.chemin==='debut'&&obDmoOn(S)}},
+  {id:'demo',ch:2,nom:'Ton compte démo',tard:true,si:function(S){return S.chemin==='debut'&&obDmoOn(S)&&!(S.passees&&S.passees.entrainement)}},
   {id:'firmes',ch:2,nom:'Tes prop firms',tard:true,si:function(S){return S.chemin!=='debut'}},
   {id:'comptes',ch:2,nom:'Tes comptes',tard:true,si:function(S){return S.chemin!=='debut'}},
   {id:'regles',ch:3,nom:'Tes règles',tard:true},
@@ -58,7 +72,12 @@ var OB_SESSIONS=[
   ['us','Session US','De l’ouverture à la clôture de Wall Street.','15:30','22:00'],
   ['asie','Session Asian','Tokyo, Hong Kong et Sydney, la nuit.','00:00','09:00']
 ];
-var OB_PH={challenge:'Challenge',funded:'Financé',live:'Live'};
+var OB_PH={challenge:'Challenge',funded:'Financé',live:'Live',demo:'Démo'};
+// S'entraîner : aux règles d'une prop firm du comparateur, ou libre (son simulateur, un solde de départ).
+var OB_DMO=[
+  ['firme','Aux règles d’une prop firm','Le challenge d’une firme du comparateur, pour de faux : son objectif, son drawdown et sa perte max. Rien à acheter.','regles'],
+  ['libre','Libre, sur ton simulateur','Ton simulateur (Tradovate, NinjaTrader…) : un solde de départ, sans objectif ni règle imposée.','simu']
+];
 
 /* ─── Les icônes au trait (24 × 24, couleur du texte) ─── */
 var OB_IC={
@@ -93,7 +112,9 @@ var OB_IC={
   oeil:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
   boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   etoile:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
-  profil:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/>'
+  profil:'<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c.8-3.9 3.8-6 7.5-6s6.7 2.1 7.5 6"/>',
+  // Un compte démo : le symbole de la section « Démo » du menu (play_circle avec le style Apple).
+  demo:'<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/>'
 };
 function obIco(k,c){return '<svg class="ob-ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(OB_IC[k]||'')+'</svg>'}
 
@@ -123,7 +144,11 @@ function obTeinte(){return typeof jdAvTeinte==='function'?jdAvTeinte(obUid()):21
 /* ─── Le comparateur : firmes, formules, tailles ─── */
 function obFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
 function obFirme(id){try{return id&&id!=='_autre'&&typeof cpfFirme==='function'?cpfFirme(id):null}catch(_){return null}}
-function obType(c){return c.ph==='challenge'?'eval':'fin'}
+// Un compte démo s'entraîne sur une évaluation : ses formules sont celles d'un challenge.
+function obType(c){return c.ph==='challenge'||c.ph==='demo'?'eval':'fin'}
+// L'achat d'un compte rejoint la comptabilité ; un compte démo ne s'achète jamais (son prix reste en mémoire : repassé en
+// challenge, la carte le retrouve).
+function obAchete(c){return !!c&&c.ph!=='demo'&&!!c.achat&&Number(c.prix)>0}
 function obFormules(c){var f=obFirme(c.f);return f?((obType(c)==='eval'?f.evals:f.finances)||[]).filter(function(p){return (p.tailles||[]).length}):[]}
 function obFormule(c){return obFormules(c).filter(function(p){return p.id===c.p})[0]||null}
 function obTaille(c){var p=obFormule(c);return p?((p.tailles||[]).filter(function(t){return Number(t.t)===Number(c.t)})[0]||null):null}
@@ -158,6 +183,7 @@ function obNeuf(){
     chemin:'',firmes:[],comptes:[],
     regles:{eq:true,journal:true,session:'',perso:[],clipOn:true,clip:2,revenge:true,over:true,hm:{de:'',a:''}},
     commu:{prive:false,visible:true,cmp:true,story:'res'},
+    demo:{on:false,type:'',c:null},
     passees:{},vues:{}};
 }
 function obCharger(){
@@ -169,9 +195,35 @@ function obCharger(){
   var n=obNeuf();
   Object.keys(n).forEach(function(k){if(s[k]==null)s[k]=n[k]});
   s.regles=Object.assign({},n.regles,s.regles||{});s.commu=Object.assign({},n.commu,s.commu||{});
+  s.demo=Object.assign({},n.demo,s.demo&&typeof s.demo==='object'?s.demo:{});
   if(!Array.isArray(s.comptes))s.comptes=[];
   return JSON.parse(JSON.stringify(s));
 }
+
+/* ─── Le compte démo de « Je débute » ─── */
+function obDmo(){var S=OB.s;if(!S.demo||typeof S.demo!=='object')S.demo={on:false,type:'',c:null};return S.demo}
+function obDmoOn(S){return !!(S&&S.demo&&S.demo.on)}
+// Sa carte : celle d'un compte de « Tes comptes », en phase « Démo » (les gestes et les champs des cartes la servent).
+function obDmoCarte(){
+  var D=obDmo();
+  if(!D.c||typeof D.c!=='object'){var c=obNouveauCompte('');c.id=obId('d');c.ph='demo';c.qte=1;c.lier=false;c.edit=true;D.c=c}
+  return D.c;
+}
+// Le compte démo sera-t-il créé ? « Je débute », la ligne cochée, les deux étapes ni passées ni laissées en route.
+function obDmoPret(S){
+  S=S||OB.s;
+  if(!S||S.chemin!=='debut'||!obDmoOn(S))return false;
+  var D=S.demo, P=S.passees||{};
+  return !!(D.type&&D.c&&!P.entrainement&&!P.demo&&!obCompteManque(D.c));
+}
+/* Les comptes qui seront créés : les cartes complètes de « Tes comptes », ou le compte démo de « Je débute ». */
+function obCartesFaites(){
+  var S=OB.s;
+  if(S.chemin==='debut')return obDmoPret(S)?[S.demo.c]:[];
+  return S.comptes.filter(function(c){return !obCompteManque(c)});
+}
+// Le nom qu'il prendra sans nom saisi (assurerNoms) : la firme et la taille, « · démo » au bout.
+function obDmoNomAuto(c){return (obNomFirme(c)||'Compte')+(Number(c.t)?' '+obK(c.t):'')+' · démo'}
 function obSauver(){
   if(!OB.s)return;
   OB.s.maj=Date.now();
@@ -207,13 +259,21 @@ function obSuivant(){
   delete OB.s.passees[e.id];
   if(e.id==='comptes')OB.s.comptes.forEach(function(c){c.edit=false});
   if(e.id==='recap'){obCreer();return}
-  if(i<E.length-1)obAller(E[i+1].id,1);
+  // Une étape reprise après avoir été passée peut ramener celles qui en dépendent (« Ton entraînement » → « Ton compte
+  // démo ») : la suivante se lit après.
+  var E2=obVisibles(), j=E2.indexOf(e);
+  if(j<0){j=i;E2=E}
+  if(j<E2.length-1)obAller(E2[j+1].id,1);
 }
 function obPlusTard(){
   var E=obVisibles(), i=obIndex(OB.s.etape), e=E[i];
   if(!e.tard)return;
   OB.s.passees[e.id]=1;
-  if(i<E.length-1)obAller(E[i+1].id,1);
+  // Passer une étape peut retirer celles qui en dépendent (« Ton entraînement » passée : pas de compte démo) : la
+  // suivante se lit après.
+  var E2=obVisibles(), j=E2.indexOf(e);
+  if(j<0){j=i;E2=E}
+  if(j<E2.length-1)obAller(E2[j+1].id,1);
 }
 function obRetour(){
   var E=obVisibles(), i=obIndex(OB.s.etape);
@@ -225,18 +285,21 @@ function obModifier(id){obAller(id,-1)}
 /* ─── Ce qu'une étape exige ─── */
 function obCompteManque(c){
   if(!c.f)return 'choisis sa prop firm';
-  if(c.f==='_autre'&&!String(c.fnom||'').trim())return 'écris le nom de sa prop firm';
+  // Un compte démo « Autre » est un compte libre : sa prop firm est facultative (son simulateur).
+  if(c.f==='_autre'&&c.ph!=='demo'&&!String(c.fnom||'').trim())return 'écris le nom de sa prop firm';
   if(c.f!=='_autre'){
     if(!obFormules(c).length)return 'cette prop firm n’a pas de formule '+(obType(c)==='eval'?'d’évaluation':'financée')+' dans le comparateur : choisis « Autre »';
     if(!obFormule(c))return 'choisis sa formule';
     if(!obTaille(c))return 'choisis sa taille';
-  }else if(!(Number(c.t)>0))return 'choisis sa taille';
+  }else if(!(Number(c.t)>0))return c.ph==='demo'?'choisis son solde de départ':'choisis sa taille';
   return '';
 }
 function obValider(id){
   var S=OB.s;
   if(id==='toi'){var p=String(S.pseudo||'').trim();if(p&&!obPseudoOk(p))return 'Ton pseudo : 3 à 20 caractères — lettres sans accent, chiffres, espace, point, tiret.'}
   if(id==='situation'&&!S.chemin)return 'Choisis ta situation pour continuer.';
+  if(id==='entrainement'&&!obDmo().type)return 'Choisis comment t’entraîner pour continuer.';
+  if(id==='demo'){var md=obCompteManque(obDmoCarte());if(md)return 'Ton compte démo : '+md+'.'}
   if(id==='comptes'){
     for(var i=0;i<S.comptes.length;i++){var m=obCompteManque(S.comptes[i]);if(m)return 'Compte n°'+(i+1)+' : '+m+'.'}
   }
@@ -540,9 +603,78 @@ function obE_situation(e){
     return obCarte({act:'chemin',k:'chemin',v:x[0],on:S.chemin===x[0],titre:x[1],desc:x[2],ico:'<span class="ob-illu">'+obIllu(x[3])+'</span>',cls:'ob-c-ch',tab:S.chemin?(S.chemin===x[0]?0:-1):(i===0?0:-1)});
   }).join('');
   var note='';
-  if(S.chemin==='debut')note='<div class="ob-note ob-st" style="--i:2">'+obIco('boussole')+'<span><b>Parfait, on part de zéro.</b> Le comparateur t’attend : '+obFirmes().length+' prop firms, leurs prix avec code promo et notre lecture de chaque offre. La visite guidée te le montrera.</span></div>';
+  if(S.chemin==='debut')note='<div class="ob-note ob-st" style="--i:2">'+obIco('boussole')+'<span><b>Parfait, on part de zéro.</b> Le comparateur t’attend : '+obFirmes().length+' prop firms, leurs prix avec code promo et notre lecture de chaque offre. La visite guidée te le montrera.</span></div>'
+    +obDmoPropHTML();
   return obTete(e,'Où en es-tu avec les prop firms ?','Cela décide seulement de ce qu’on te demande ensuite.')
     +'<div class="ob-st" style="--i:1">'+obRadios(c,'Ta situation','g3 ob-chemins')+'</div>'+note;
+}
+/* « Je débute » : commencer par un compte démo. Décochée (au départ), rien ne change ; cochée, « Ton entraînement » et
+   « Ton compte démo » suivent la situation. */
+function obDmoPropHTML(){
+  var on=obDmoOn(OB.s);
+  return '<button type="button" class="ob-regle ob-dmo-prop ob-st'+(on?' on':'')+'" style="--i:3" role="checkbox" aria-checked="'+on+'" data-ob="dmo-on" data-f="dmo-on">'
+    +'<span class="ob-regle-i">'+obIco('demo')+'</span>'
+    +'<span class="ob-regle-t"><b>Commencer par un compte démo</b><span>Pour t’entraîner avant d’acheter : tes séances, ton carnet et ta discipline se suivent comme sur un vrai compte, sans argent réel.</span></span>'
+    +'<i class="ob-tic" aria-hidden="true">'+obIco('ok')+'</i></button>';
+}
+
+/* ── 4 bis. Ton entraînement (« Je débute », un compte démo) ── */
+function obDmoIllu(k){
+  // Aux règles d'une firme : la courbe monte jusqu'à l'objectif (le drapeau, en pointillés).
+  if(k==='regles')return '<svg viewBox="0 0 120 80" aria-hidden="true"><rect class="f" x="22" y="12" width="76" height="56" rx="8"/><path class="l" d="M31 23h22"/>'
+    +'<path class="pt" d="M31 33H84"/><path class="mt" d="M87 26.5v12"/><path class="o" d="M87 26.5l6 2.7-6 2.7z"/>'
+    +'<path class="g" d="M31 58c6-1 8-7 14-7s8 4 13 2 8-10 14-12 8-2 12-6"/><circle class="v" cx="84" cy="35" r="3"/></svg>';
+  // Libre : l'écran de son simulateur, une courbe sans objectif, le symbole de la Démo.
+  return '<svg viewBox="0 0 120 80" aria-hidden="true"><rect class="f" x="24" y="11" width="72" height="47" rx="7"/><path class="l" d="M52 67h16M60 58v9"/>'
+    +'<path class="g" d="M33 47c6-1 8-9 14-9s8 6 13 4 8-12 14-12 7 4 11 2"/><circle class="f" cx="84" cy="21" r="6.5"/><path class="o" d="M82.2 17.8l4.8 3.2-4.8 3.2z"/></svg>';
+}
+function obE_entrainement(e){
+  var D=obDmo();
+  var c=OB_DMO.map(function(x,i){
+    return obCarte({act:'dmo-type',k:'dmo',v:x[0],on:D.type===x[0],titre:x[1],desc:x[2],ico:'<span class="ob-illu">'+obDmoIllu(x[3])+'</span>',cls:'ob-c-ch ob-c-dmo',tab:D.type?(D.type===x[0]?0:-1):(i===0?0:-1)});
+  }).join('');
+  return obTete(e,'Comment veux‑tu t’entraîner ?','Un compte démo se suit comme un vrai : séances, relevés, carnet, équation du risque et Discipline. Il reste à part : ni ta comptabilité ni la Communauté ne le voient.')
+    +'<div class="ob-st" style="--i:1">'+obRadios(c,'Ton entraînement','g2 ob-chemins')+'</div>'
+    +'<p class="ob-discret ob-st" style="--i:2">'+obIco('demo','xs')+'<span>Il se range dans « Démo », sous Mes comptes. Prêt pour le vrai ? « Passer en réel » ouvre le même challenge.</span></p>';
+}
+
+/* ── 4 ter. Ton compte démo : la firme, sa formule et sa taille ; ou un solde de départ ── */
+function obE_demo(e){
+  var D=obDmo(), c=obDmoCarte(), libre=D.type==='libre', manque=obCompteManque(c), h;
+  if(libre){
+    h=obTete(e,'Ton simulateur','Un solde de départ suffit : pas d’objectif imposé. Tu y suis tes séances, ton carnet et ta discipline, comme sur un vrai compte.')
+      +obBloc('Ton solde de départ','La taille de ton compte de simulation.','<div class="ob-tailles" role="radiogroup" aria-label="Solde de départ du compte démo">'
+        +(typeof ONB_TAILLES!=='undefined'?ONB_TAILLES:[25000,50000,100000,150000]).map(function(t,j){var on=Number(c.t)===t;
+          return '<button type="button" class="ob-taille'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!c.t&&j===0)?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="t" data-v="'+t+'" data-f="t:'+c.id+':'+t+'"><b>'+obK(t)+'</b></button>'}).join('')
+        +'</div>','ob-st" style="--i:1');
+  }else{
+    h=obTete(e,'Ton challenge d’entraînement','La prop firm, sa formule et la taille : l’objectif, le drawdown et la perte max se remplissent depuis le comparateur.');
+    var F=obFirmes();
+    h+=obBloc('La prop firm','',F.length?'<div class="ob-puces" role="radiogroup" aria-label="Prop firm du compte démo">'
+      +F.map(function(f,j){var on=c.f===f.id;
+        return '<button type="button" class="ob-puce'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!c.f&&j===0)?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="f" data-v="'+obEsc(f.id)+'" data-f="f:'+c.id+':'+obEsc(f.id)+'">'
+          +(f.logo?'<span class="ob-logo xs"><img src="'+obEsc(f.logo)+'" alt=""></span>':obLogo(f.nom,'xs'))+'<span>'+obEsc(f.nom)+'</span></button>'}).join('')+'</div>'
+      :'<p class="ob-cpt-vide">Le comparateur n’est pas encore chargé. Reviens dans un instant, ou entraîne-toi en libre.</p>','ob-st" style="--i:1');
+    if(c.f&&c.f!=='_autre'){
+      var P=obFormules(c);
+      if(!P.length)h+='<p class="ob-cpt-vide">Pas de formule d’évaluation pour cette firme dans le comparateur : choisis-en une autre, ou entraîne-toi en libre.</p>';
+      else{
+        h+=obBloc('Sa formule','','<div class="ob-puces" role="radiogroup" aria-label="Formule du compte démo">'
+          +P.map(function(p,j){var on=c.p===p.id;return '<button type="button" class="ob-puce'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!c.p&&j===0)?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="p" data-v="'+obEsc(p.id)+'" data-f="p:'+c.id+':'+obEsc(p.id)+'"><span>'+obEsc(p.nom)+'</span></button>'}).join('')
+          +'</div>','ob-st" style="--i:2');
+        var p=obFormule(c);
+        if(p)h+=obBloc('Sa taille','','<div class="ob-tailles" role="radiogroup" aria-label="Taille du compte démo">'
+          +(p.tailles||[]).map(function(t,j){var on=Number(c.t)===Number(t.t);
+            return '<button type="button" class="ob-taille'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!c.t&&j===0)?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="t" data-v="'+Number(t.t)+'" data-f="t:'+c.id+':'+Number(t.t)+'"><b>'+obK(t.t)+'</b></button>'}).join('')
+          +'</div>','ob-st" style="--i:3');
+      }
+    }
+  }
+  h+='<div class="ob-dmo-fin ob-st" style="--i:4">'
+    +(manque?'<p class="ob-cpt-manque">'+obIco('fleche','xs')+'Pour finir ton compte démo : '+obEsc(manque)+'.</p>':obReglPanneauHTML(c))
+    +'<label class="ob-champ mini"><span class="ob-champ-l">Nom du compte <small>facultatif</small></span><span class="ob-in"><input data-ob-in="cpt" data-c="'+c.id+'" data-k="nom" data-f="nom:'+c.id+'" maxlength="40" value="'+obEsc(c.nom)+'" placeholder="'+obEsc(obDmoNomAuto(c))+'"></span></label>'
+    +'</div>';
+  return h;
 }
 
 /* ── 5. Tes prop firms ── */
@@ -570,13 +702,20 @@ function obNouveauCompte(fid){
   return {id:obId('c'),f:fid||'',fnom:'',ph:'challenge',p:'',t:0,qte:1,lier:true,nom:'',obj:0,dd:0,ddType:'eod',dll:0,clip:0,buffer:0,
     prix:null,code:'',achat:true,fait:'',ouvert:obAuj(),edit:true,ajuste:false,cpf:null,regles:[]};
 }
-function obCompte(id){return OB.s.comptes.filter(function(c){return c.id===id})[0]||null}
+function obCompte(id){
+  var S=OB.s, c=S.comptes.filter(function(c){return c.id===id})[0];
+  // Le compte démo de « Je débute » se règle avec les mêmes gestes que les cartes.
+  if(!c&&S.demo&&S.demo.c&&S.demo.c.id===id)c=S.demo.c;
+  return c||null;
+}
 /* La firme, la formule ou la taille choisies : on remplit le reste depuis le comparateur. */
 function obAppliquer(c){
   var f=obFirme(c.f), p=obFormule(c), t=obTaille(c);
   if(c.f==='_autre'){
     c.cpf=null;c.regles=[];
     var tt=Number(c.t)||0;
+    // Un compte démo libre (son simulateur) : ni objectif ni drawdown imposés, sauf s'il en fixe un (« Ajuster »).
+    if(c.ph==='demo'){if(!c.man_obj)c.obj=0;if(!c.man_dd){c.dd=0;c.dll=0;c.clip=0}return}
     if(tt>0&&!c.man_obj)c.obj=typeof onbCible==='function'?onbCible(tt,c.ph==='challenge'?'challenge':'funded'):Math.round(tt*.06);
     return;
   }
@@ -596,8 +735,17 @@ function obCompteNom(c,court){
   var n=String(c.nom||'').trim(); if(n)return n;
   var f=obNomFirme(c)||'Compte';
   if(court&&f.length>16)f=f.split(' ')[0];
-  return f+(Number(c.t)?' '+obK(c.t):'');
+  // Un compte démo garde « · démo » au bout de son nom automatique (assurerNoms).
+  return f+(Number(c.t)?' '+obK(c.t):'')+(c.ph==='demo'?' · démo':'');
 }
+// Le logo d'une carte : celui de sa firme ; un compte démo libre (sans firme) a le symbole de la Démo.
+function obLogoCarte(c,cls){
+  var nomF=obNomFirme(c);
+  if(!nomF&&c.ph==='demo')return '<span class="ob-logo '+(cls||'')+' ob-dmo-logo">'+obIco('demo','xs')+'</span>';
+  return obLogo(nomF,cls);
+}
+// Son objectif en mots : un compte démo libre n'en a pas.
+function obObjTxt(c){return c.ph==='demo'&&!(Number(c.obj)>0)?'sans objectif':'objectif '+obUSD(c.obj)}
 /* Les cartes suivent les prop firms choisies à l'étape d'avant : chaque firme cochée reçoit sa carte, une fois ;
    une firme décochée emporte sa carte de départ tant qu'elle est vide (un compte déjà rempli reste, une carte
    retirée à la main ne revient pas). */
@@ -646,17 +794,17 @@ function obCompteHTML(c,i,enCours){
   }
   if(!c.edit&&!manque){
     var p=obFormule(c);
-    var tot=c.achat&&c.prix>0?c.prix*(c.qte||1):0;
+    var tot=obAchete(c)?c.prix*(c.qte||1):0;
     return '<div class="ob-cpt ferme" data-c="'+c.id+'">'
-      +'<span class="ob-cpt-n">'+(i+1)+'</span>'+obLogo(nomF,'sm')
+      +'<span class="ob-cpt-n">'+(i+1)+'</span>'+obLogoCarte(c,'sm')
       +'<span class="ob-cpt-r"><b>'+obEsc(obCompteNom(c))+(c.qte>1?' <em>× '+c.qte+'</em>':'')+'</b>'
-        +'<span><i class="ob-ph '+c.ph+'">'+OB_PH[c.ph]+'</i>'+(p?obEsc(p.nom)+' · ':'')+'objectif '+obUSD(c.obj)+(c.dd?' · drawdown '+obUSD(c.dd):'')+(tot?' · achat '+obUSD(tot):'')+'</span></span>'
+        +'<span><i class="ob-ph '+c.ph+'">'+OB_PH[c.ph]+'</i>'+(p?obEsc(p.nom)+' · ':'')+obObjTxt(c)+(c.dd?' · drawdown '+obUSD(c.dd):'')+(tot?' · achat '+obUSD(tot):'')+'</span></span>'
       +'<button type="button" class="ob-icb" data-ob="cpt-edit" data-c="'+c.id+'" data-f="edit:'+c.id+'" aria-label="Modifier ce compte" data-tip="Modifier">'+obIco('crayon')+'</button>'
       +'<button type="button" class="ob-icb" data-ob="cpt-x" data-c="'+c.id+'" data-f="x:'+c.id+'" aria-label="Retirer ce compte" data-tip="Retirer">'+obIco('croix')+'</button>'
     +'</div>';
   }
   var S=OB.s, h='<div class="ob-cpt ouvert" data-c="'+c.id+'">'
-    +'<div class="ob-cpt-h"><span class="ob-cpt-n">'+(i+1)+'</span><b>'+(nomF?obEsc(obCompteNom(c)):'Nouveau compte')+'</b>'
+    +'<div class="ob-cpt-h"><span class="ob-cpt-n">'+(i+1)+'</span><b>'+(nomF||(c.ph==='demo'&&c.f==='_autre'&&Number(c.t)>0)?obEsc(obCompteNom(c)):'Nouveau compte')+'</b>'
       +'<button type="button" class="ob-icb" data-ob="cpt-x" data-c="'+c.id+'" data-f="x:'+c.id+'" aria-label="Retirer ce compte" data-tip="Retirer">'+obIco('croix')+'</button></div>';
   // La prop firm : celles choisies à l'étape d'avant, sinon toutes.
   var ids=S.firmes.filter(function(x){return x!=='_autre'&&obFirme(x)});
@@ -670,10 +818,11 @@ function obCompteHTML(c,i,enCours){
     +'<button type="button" class="ob-puce'+(c.f==='_autre'?' on':'')+'" role="radio" aria-checked="'+(c.f==='_autre')+'" tabindex="-1" data-ob="cpt" data-c="'+c.id+'" data-k="f" data-v="_autre" data-f="f:'+c.id+':_autre">'+obIco('plus','xs')+'<span>Autre</span></button>'
     +(!tout?'<button type="button" class="ob-lien" data-ob="cpt-tout" data-c="'+c.id+'" data-f="tout:'+c.id+'">Toutes les prop firms</button>':'')
     +'</div>';
-  if(c.f==='_autre')h+='<label class="ob-champ mini"><span class="ob-champ-l">Nom de la prop firm</span><span class="ob-in"><input data-ob-in="cpt" data-c="'+c.id+'" data-k="fnom" data-f="fnom:'+c.id+'" maxlength="40" value="'+obEsc(c.fnom)+'" placeholder="ex. Earn2Trade" list="propfirm-list"></span></label>';
-  // La phase
-  h+='<div class="ob-cpt-l">Phase</div><div class="ob-seg" role="radiogroup" aria-label="Phase du compte '+(i+1)+'">'
-    +['challenge','funded','live'].map(function(ph){var on=c.ph===ph;
+  // Un compte démo « Autre » est libre : sa prop firm (ou la plateforme de son simulateur) est facultative.
+  if(c.f==='_autre')h+='<label class="ob-champ mini"><span class="ob-champ-l">Nom de la prop firm'+(c.ph==='demo'?' <small>facultatif</small>':'')+'</span><span class="ob-in"><input data-ob-in="cpt" data-c="'+c.id+'" data-k="fnom" data-f="fnom:'+c.id+'" maxlength="40" value="'+obEsc(c.fnom)+'" placeholder="'+(c.ph==='demo'?'Vide : un compte libre, ton simulateur':'ex. Earn2Trade')+'" list="propfirm-list"></span></label>';
+  // La phase (« Démo » : un compte pour t'entraîner, rangé à part)
+  h+='<div class="ob-cpt-l">Phase</div><div class="ob-seg ob-phases" role="radiogroup" aria-label="Phase du compte '+(i+1)+'">'
+    +['challenge','funded','live','demo'].map(function(ph){var on=c.ph===ph;
       return '<button type="button" class="'+(on?'on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="ph" data-v="'+ph+'" data-f="ph:'+c.id+':'+ph+'"><i class="ob-ph-pt '+ph+'"></i>'+OB_PH[ph]+'</button>'}).join('')
     +'</div>';
   if(c.f&&c.f!=='_autre'){
@@ -686,13 +835,13 @@ function obCompteHTML(c,i,enCours){
       var p=obFormule(c);
       if(p){
         h+='<div class="ob-cpt-l">Taille</div><div class="ob-tailles" role="radiogroup" aria-label="Taille">'
-          +(p.tailles||[]).map(function(t,j){var on=Number(c.t)===Number(t.t), px=obType(c)==='eval'?obPrixDe(t):null;
+          +(p.tailles||[]).map(function(t,j){var on=Number(c.t)===Number(t.t), px=obType(c)==='eval'&&c.ph!=='demo'?obPrixDe(t):null;
             return '<button type="button" class="ob-taille'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!c.t&&j===0)?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="t" data-v="'+Number(t.t)+'" data-f="t:'+c.id+':'+Number(t.t)+'"><b>'+obK(t.t)+'</b>'+(px!=null?'<span>'+obUSD(px)+'</span>':'')+'</button>'}).join('')
           +'</div>';
       }
     }
   }else if(c.f==='_autre'){
-    h+='<div class="ob-cpt-l">Taille</div><div class="ob-tailles" role="radiogroup" aria-label="Taille">'
+    h+='<div class="ob-cpt-l">'+(c.ph==='demo'?'Solde de départ':'Taille')+'</div><div class="ob-tailles" role="radiogroup" aria-label="'+(c.ph==='demo'?'Solde de départ':'Taille')+'">'
       +(typeof ONB_TAILLES!=='undefined'?ONB_TAILLES:[25000,50000,100000,150000]).map(function(t,j){var on=Number(c.t)===t;
         return '<button type="button" class="ob-taille'+(on?' on':'')+'" role="radio" aria-checked="'+on+'" tabindex="'+(on||(!c.t&&j===0)?0:-1)+'" data-ob="cpt" data-c="'+c.id+'" data-k="t" data-v="'+t+'" data-f="t:'+c.id+':'+t+'"><b>'+obK(t)+'</b></button>'}).join('')
       +'</div>';
@@ -705,35 +854,44 @@ function obCompteHTML(c,i,enCours){
 }
 /* Ce que le comparateur a rempli, et ce que le trader ajuste. */
 function obReglagesHTML(c,enCours){
-  var dd={eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD';
+  return obReglPanneauHTML(c)+obOptionsHTML(c,enCours);
+}
+/* Le panneau des règles : rempli depuis le comparateur (ou à la main), « Ajuster » ouvre les champs. Un compte démo n'a
+   pas de prix (rien à acheter) ; libre, il n'a ni objectif ni drawdown imposés (« aucun »). */
+function obReglPanneauHTML(c){
+  var dd={eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD', dm=c.ph==='demo';
   var lig=function(l,v,k){return '<div class="ob-r"><span>'+l+'</span><b>'+v+'</b></div>'};
   var champ=function(l,k,v,ph){return '<label class="ob-champ mini"><span class="ob-champ-l">'+l+'</span><span class="ob-in usd"><input type="number" inputmode="decimal" min="0" step="any" data-ob-in="cpt" data-c="'+c.id+'" data-k="'+k+'" data-f="'+k+':'+c.id+'" value="'+(v==null||v===''?'':obEsc(v))+'" placeholder="'+(ph||'0')+'"></span></label>'};
   var h='<div class="ob-regl">'
-    +'<div class="ob-regl-h">'+obIco('etoile','xs')+'<span>'+(c.cpf?'Rempli depuis le comparateur':'Valeurs de départ, à ajuster')+'</span>'
+    +'<div class="ob-regl-h">'+obIco('etoile','xs')+'<span>'+(c.cpf?'Rempli depuis le comparateur':dm?'Aucune règle imposée : à toi d’en fixer':'Valeurs de départ, à ajuster')+'</span>'
       +'<button type="button" class="ob-lien" data-ob="cpt-ajuste" data-c="'+c.id+'" data-f="aj:'+c.id+'">'+(c.ajuste?'Fermer':'Ajuster')+'</button></div>';
   if(c.ajuste){
-    h+='<div class="ob-regl-g">'+champ(c.ph==='challenge'?'Objectif ($)':'Objectif de payout ($)','obj',c.obj)+champ('Drawdown ($)','dd',c.dd)
-      +champ('Perte max par jour ($)','dll',c.dll)+champ('Prix payé ($)','prix',c.prix,'—')+'</div>';
+    h+='<div class="ob-regl-g">'+champ(c.ph==='challenge'||dm?'Objectif ($)':'Objectif de payout ($)','obj',dm&&!c.obj?'':c.obj,dm?'aucun':'')+champ('Drawdown ($)','dd',dm&&!c.dd?'':c.dd,dm?'aucun':'')
+      +champ('Perte max par jour ($)','dll',dm&&!c.dll?'':c.dll,dm?'aucune':'')+(dm?'':champ('Prix payé ($)','prix',c.prix,'—'))+'</div>';
   }else{
     h+='<div class="ob-regl-g">'
-      +lig(c.ph==='challenge'?'Objectif':'Objectif de payout',obUSD(c.obj))
-      +lig('Drawdown',c.dd?obUSD(c.dd)+' <small>'+dd+'</small>':'—')
+      +lig(c.ph==='challenge'||dm?'Objectif':'Objectif de payout',dm&&!(c.obj>0)?'aucun':obUSD(c.obj))
+      +lig('Drawdown',c.dd?obUSD(c.dd)+' <small>'+dd+'</small>':dm?'aucun':'—')
       +lig('Perte max / jour',c.dll?obUSD(c.dll):'aucune')
       +(c.clip?lig('Contrats max',c.clip+' minis'):'')
       +(c.ph==='funded'&&c.buffer?lig('Buffer',obUSD(c.buffer)):'')
-      +lig('Prix',c.prix!=null&&c.prix!==''?obUSD(c.prix)+(c.code?' <small>code '+obEsc(c.code)+'</small>':''):'—')
+      +(dm?'':lig('Prix',c.prix!=null&&c.prix!==''?obUSD(c.prix)+(c.code?' <small>code '+obEsc(c.code)+'</small>':''):'—'))
       +'</div>';
   }
-  h+='</div>';
-  // Combien, liés ou non, l'achat en comptabilité, et pour un compte en cours : sa date et son résultat.
+  return h+'</div>';
+}
+/* Combien, liés ou non, l'achat en comptabilité, et pour un compte en cours : sa date et son résultat. */
+function obOptionsHTML(c,enCours){
+  var h='';
   h+='<div class="ob-opts">'
     +'<div class="ob-opt"><span class="ob-opt-t"><b>Combien de comptes identiques</b><em>Chacun aura sa carte et son carnet.</em></span>'
       +'<span class="ob-pas"><button type="button" data-ob="cpt-qte" data-c="'+c.id+'" data-v="-1" data-f="q-:'+c.id+'" aria-label="Un de moins">'+obIco('moins')+'</button><b aria-live="polite">'+(c.qte||1)+'</b><button type="button" data-ob="cpt-qte" data-c="'+c.id+'" data-v="1" data-f="q+:'+c.id+'" aria-label="Un de plus">'+obIco('plus')+'</button></span></div>'
-    +(c.qte>1?'<div class="ob-opt"><span class="ob-opt-t"><b>Les lier ensemble</b><em>Tradés ensemble : un seul CSV, une seule note, une seule courbe.</em></span>'+obInter(c.lier,'cpt-sw','lier:'+c.id,'Lier ces comptes')+'</div>':'')
-    +(Number(c.prix)>0?'<div class="ob-opt"><span class="ob-opt-t"><b>Ajouter l’achat à ma comptabilité</b><em>'+obUSD(c.prix)+(c.qte>1?' × '+c.qte+' = '+obUSD(c.prix*c.qte):'')+(enCours?', à la date d’ouverture':', daté d’aujourd’hui')+'.</em></span>'+obInter(c.achat,'cpt-sw','achat:'+c.id,'Ajouter l’achat à ma comptabilité')+'</div>':'')
+    +(c.qte>1?'<div class="ob-opt"><span class="ob-opt-t"><b>Les lier ensemble</b><em>'+(c.ph==='demo'?'Tradés ensemble, entre comptes démo : un seul CSV, une seule note, une seule courbe.':'Tradés ensemble : un seul CSV, une seule note, une seule courbe.')+'</em></span>'+obInter(c.lier,'cpt-sw','lier:'+c.id,'Lier ces comptes')+'</div>':'')
+    +(Number(c.prix)>0&&c.ph!=='demo'?'<div class="ob-opt"><span class="ob-opt-t"><b>Ajouter l’achat à ma comptabilité</b><em>'+obUSD(c.prix)+(c.qte>1?' × '+c.qte+' = '+obUSD(c.prix*c.qte):'')+(enCours?', à la date d’ouverture':', daté d’aujourd’hui')+'.</em></span>'+obInter(c.achat,'cpt-sw','achat:'+c.id,'Ajouter l’achat à ma comptabilité')+'</div>':'')
+    +(c.ph==='demo'?'<p class="ob-dmo-dit">'+obIco('demo','xs')+'<span>Un compte démo : rangé dans « Démo », hors de ta comptabilité et de la Communauté.</span></p>':'')
     +(enCours?'<div class="ob-opt deux"><label class="ob-champ mini"><span class="ob-champ-l">Ouvert le</span><span class="ob-in"><input type="date" max="'+obAuj()+'" data-ob-in="cpt" data-c="'+c.id+'" data-k="ouvert" data-f="ouv:'+c.id+'" value="'+obEsc(c.ouvert||'')+'"></span></label>'
       +'<label class="ob-champ mini"><span class="ob-champ-l">Déjà réalisé ($)</span><span class="ob-in usd"><input type="number" inputmode="decimal" step="any" data-ob-in="cpt" data-c="'+c.id+'" data-k="fait" data-f="fait:'+c.id+'" value="'+obEsc(c.fait)+'" placeholder="0"></span><em class="ob-champ-a">Ton gain (ou ta perte) depuis l’ouverture.</em></label></div>':'')
-    +'<label class="ob-champ mini"><span class="ob-champ-l">Nom du compte <small>facultatif</small></span><span class="ob-in"><input data-ob-in="cpt" data-c="'+c.id+'" data-k="nom" data-f="nom:'+c.id+'" maxlength="40" value="'+obEsc(c.nom)+'" placeholder="'+obEsc(obNomFirme(c)+' '+obK(c.t))+'"></span></label>'
+    +'<label class="ob-champ mini"><span class="ob-champ-l">Nom du compte <small>facultatif</small></span><span class="ob-in"><input data-ob-in="cpt" data-c="'+c.id+'" data-k="nom" data-f="nom:'+c.id+'" maxlength="40" value="'+obEsc(c.nom)+'" placeholder="'+obEsc(c.ph==='demo'?obDmoNomAuto(c):obNomFirme(c)+' '+obK(c.t))+'"></span></label>'
   +'</div>';
   return h;
 }
@@ -813,11 +971,13 @@ function obE_communaute(e){
 /* ── 9. Le récapitulatif ── */
 function obE_recap(e){
   var S=OB.s, P=S.passees, h='';
-  var ligne=function(id,ico,titre,corps){
-    var passe=!!P[id]||!S.vues[id];
+  // o (facultatif) : {passe} dit lui-même si la ligne est passée, {aller} l'étape où mène « Modifier ».
+  var ligne=function(id,ico,titre,corps,o){
+    o=o||{};
+    var passe=o.passe!=null?!!o.passe:(!!P[id]||!S.vues[id]), va=o.aller||id;
     return '<section class="ob-rc'+(passe?' passe':'')+' ob-st" style="--i:'+(++n)+'"><span class="ob-rc-i">'+obIco(ico)+'</span>'
       +'<div class="ob-rc-c"><b>'+titre+'</b>'+(passe?'<span class="ob-rc-p">Passé — tu pourras le régler depuis l’app.</span>':corps)+'</div>'
-      +'<button type="button" class="ob-lien" data-ob="modifier" data-v="'+id+'" data-f="mod:'+id+'">'+(passe?'Compléter':'Modifier')+'</button></section>';
+      +'<button type="button" class="ob-lien" data-ob="modifier" data-v="'+va+'" data-f="mod:'+va+'">'+(passe?'Compléter':'Modifier')+'</button></section>';
   };
   var n=0;
   var xp=OB_XP.filter(function(x){return x[0]===S.xp})[0];
@@ -827,14 +987,26 @@ function obE_recap(e){
   var pls=obPlateformes().filter(function(x){return S.plateformes.indexOf(x.id)>=0}).map(function(x){return x.nom});
   h+=ligne('marches','ecran','Tes marchés','<span>'+obEsc([S.instruments.join(', ')||'',pls.join(', '),fz?'relevés à l’heure de '+fz[1]:''].filter(Boolean).join(' · ')||'—')+'</span>');
   var ch=OB_CHEMINS.filter(function(x){return x[0]===S.chemin})[0];
+  var dmoLi=function(c){
+    return '<li>'+obLogoCarte(c,'xs')+'<b>'+obEsc(obCompteNom(c))+(c.qte>1?' × '+c.qte:'')+'</b><i class="ob-ph '+c.ph+'">'+OB_PH[c.ph]+'</i><span>'+obObjTxt(c)+'</span></li>';
+  };
   if(S.chemin==='debut'||!S.chemin){
-    h+=ligne('situation','carte','Tes comptes','<span>'+(ch?ch[1]+' : page blanche, le comparateur t’attend.':'—')+'</span>');
+    var dOn=S.chemin==='debut'&&obDmoOn(S);
+    h+=ligne('situation','carte','Tes comptes','<span>'+(ch?ch[1]+(dOn?' : tu commences par un compte démo, le comparateur t’attend pour ton premier vrai compte.':' : page blanche, le comparateur t’attend.'):'—')+'</span>');
+    // Le compte démo de « Je débute » : sa ligne à lui.
+    if(dOn){
+      var dc=S.demo.c, dp=obDmoPret(S), dl=S.demo.type==='libre', df=dc&&obFormule(dc);
+      h+=ligne('demo','demo','Ton compte démo',dp?'<ul class="ob-rc-l">'+dmoLi(dc)+'</ul>'
+          +'<span>'+(dl?'Libre, sur ton simulateur · solde de départ '+obUSD(dc.t):'Aux règles '+(df?'de la formule '+obEsc(df.nom):'du comparateur')+' · drawdown '+(dc.dd?obUSD(dc.dd):'aucun'))
+          +' · rangé dans « Démo », hors de ta comptabilité et de la Communauté.</span>':'',
+        {passe:!dp,aller:S.passees.entrainement||!S.demo.type?'entrainement':'demo'});
+    }
   }else{
     var C=P.comptes?[]:S.comptes.filter(function(c){return !obCompteManque(c)});
-    var nb=C.reduce(function(s,c){return s+(c.qte||1)},0), achat=C.reduce(function(s,c){return s+(c.achat&&c.prix>0?c.prix*(c.qte||1):0)},0);
-    var corps=C.length?'<ul class="ob-rc-l">'+C.map(function(c){
-        return '<li>'+obLogo(obNomFirme(c),'xs')+'<b>'+obEsc(obCompteNom(c))+(c.qte>1?' × '+c.qte:'')+'</b><i class="ob-ph '+c.ph+'">'+OB_PH[c.ph]+'</i><span>objectif '+obUSD(c.obj)+'</span></li>'}).join('')+'</ul>'
-        +'<span>'+obPlur(nb,'compte')+' créé'+(nb>1?'s':'')+(achat?' · '+obUSD(achat)+' d’achats ajoutés à ta comptabilité':'')+'</span>'
+    var nb=C.reduce(function(s,c){return s+(c.qte||1)},0), achat=C.reduce(function(s,c){return s+(obAchete(c)?c.prix*(c.qte||1):0)},0);
+    var nbD=C.reduce(function(s,c){return s+(c.ph==='demo'?(c.qte||1):0)},0);
+    var corps=C.length?'<ul class="ob-rc-l">'+C.map(dmoLi).join('')+'</ul>'
+        +'<span>'+obPlur(nb,'compte')+' créé'+(nb>1?'s':'')+(nbD?(nbD===nb?(nb>1?', tous démo':', en démo'):', dont '+nbD+' démo'):'')+(achat?' · '+obUSD(achat)+' d’achats ajoutés à ta comptabilité':'')+'</span>'
       :'<span>Aucun compte : tu les ajouteras depuis le tableau de bord.</span>';
     h+=ligne('comptes','carte','Tes comptes',corps);
   }
@@ -861,13 +1033,15 @@ function obApercu(){
       +pls.map(function(x){return '<span class="pl'+nv('p:'+x.id)+'">'+(x.logo?'<img src="'+obEsc(x.logo)+'" alt="">':'')+obEsc(x.nom)+'</span>'}).join('')+'</div>'
       :'<div class="ob-ap-sq"><i style="width:62%"></i><i style="width:38%"></i></div>')
     +'</div>';
-  var C=S.comptes.filter(function(c){return !obCompteManque(c)});
+  // Les comptes qui seront créés : les cartes de « Tes comptes », ou le compte démo de « Je débute ».
+  var C=obCartesFaites(), dOn=S.chemin==='debut'&&obDmoOn(S)&&!S.passees.entrainement;
   var s2='<div class="ob-ap-s'+(e.ch===2?' vise':'')+'"><div class="ob-ap-l">Tes comptes'+(C.length?'<em>'+C.reduce(function(s,c){return s+(c.qte||1)},0)+'</em>':'')+'</div>';
-  if(S.chemin==='debut')s2+='<div class="ob-ap-vide">'+obIco('boussole','xs')+'Page blanche : le comparateur t’attend.</div>';
-  else if(C.length)s2+=C.slice(0,3).map(function(c){
+  if(C.length)s2+=C.slice(0,3).map(function(c){
       var pct=Number(c.fait)>0&&c.obj>0?Math.min(100,Number(c.fait)/c.obj*100):0;
-      return '<div class="ob-ap-c'+nv('c:'+c.id+':'+c.p+':'+c.t)+'">'+obLogo(obNomFirme(c),'xs')+'<span><b>'+obEsc(obCompteNom(c,true))+(c.qte>1?' × '+c.qte:'')+'</b><span><i class="ob-ph '+c.ph+'">'+OB_PH[c.ph]+'</i>'+obUSD(c.obj)+'</span></span><i class="ob-ap-bar"><b style="width:'+pct+'%"></b></i></div>';
+      return '<div class="ob-ap-c'+nv('c:'+c.id+':'+c.p+':'+c.t)+'">'+obLogoCarte(c,'xs')+'<span><b>'+obEsc(obCompteNom(c,true))+(c.qte>1?' × '+c.qte:'')+'</b><span><i class="ob-ph '+c.ph+'">'+OB_PH[c.ph]+'</i>'+(c.ph==='demo'&&!(Number(c.obj)>0)?'sans objectif':obUSD(c.obj))+'</span></span><i class="ob-ap-bar"><b style="width:'+pct+'%"></b></i></div>';
     }).join('')+(C.length>3?'<div class="ob-ap-plus">+ '+(C.length-3)+' autre'+(C.length>4?'s':'')+'</div>':'');
+  else if(dOn)s2+='<div class="ob-ap-vide">'+obIco('demo','xs')+'Ton compte démo se prépare.</div>';
+  else if(S.chemin==='debut')s2+='<div class="ob-ap-vide">'+obIco('boussole','xs')+'Page blanche : le comparateur t’attend.</div>';
   else s2+=S.firmes.length?'<div class="ob-ap-logos">'+S.firmes.filter(function(x){return x!=='_autre'}).slice(0,6).map(function(fid){var f=obFirme(fid);return f?obLogo(f.nom,'sm'+nv('f:'+fid)):''}).join('')+'</div>'
       :'<div class="ob-ap-sq"><i style="width:80%"></i><i style="width:55%"></i></div>';
   s2+='</div>';
@@ -906,6 +1080,24 @@ var OB_ACT={
     if(v==='debut'){OB.s.comptes=[];OB.s._semes=0;OB.s._semesF=[]}
     obSauver();obScene(false);
   },
+  // « Je débute » : commencer par un compte démo (les deux étapes du compte démo paraissent ou s'en vont).
+  'dmo-on':function(){var D=obDmo();D.on=!D.on;obSauver();obScene(false)},
+  // Aux règles d'une prop firm, ou libre : la carte du compte démo suit (libre = « Autre », sans prop firm).
+  'dmo-type':function(v){
+    if(v!=='firme'&&v!=='libre')return;
+    var D=obDmo(), c=obDmoCarte();
+    if(D.type!==v){
+      D.type=v;
+      if(v==='libre'){c.f='_autre';c.fnom='';c.p='';c.t=0;c.cpf=null;c.regles=[];c.man_obj=false;c.man_dd=false;c.ajuste=false;obAppliquer(c)}
+      else if(c.f==='_autre'){c.f='';c.p='';c.t=0;c.cpf=null;c.obj=0;c.dd=0;c.dll=0;c.clip=0;c.man_obj=false;c.man_dd=false;c.ajuste=false}
+    }
+    obSauver();obScene(false);
+  },
+  // L'arrivée : la section « Démo » de Mes comptes (la visite attend, comme « Explorer par moi-même »).
+  'dmo-voir':function(){
+    if(OB_ACT.seul)OB_ACT.seul();else obFermer();
+    setTimeout(function(){try{if(typeof openPhase==='function')openPhase('demo');window.scrollTo(0,0)}catch(e){console.error('onboarding, démo :',e)}},obCalme()?0:420);
+  },
   photo:function(){var f=OB.el.querySelector('#ob-file');if(f)f.click()},
   'photo-x':function(){OB.s.photo='';OB.s.mini='';obSauver();obScene(false)},
   'cpt-ajout':function(){
@@ -940,7 +1132,7 @@ var OB_ACT={
   cpt:function(v,id,t){
     var c=obCompte(id),k=t.getAttribute('data-k'); if(!c)return;
     c.auto=false;   // une carte touchée n'est plus une carte de départ : elle ne part plus seule
-    if(k==='f'){if(c.f!==v){c.f=v;c.p='';c.t=0;c.cpf=null;c.man_obj=false}
+    if(k==='f'){if(c.f!==v){c.f=v;c.p='';c.t=0;c.cpf=null;c.man_obj=false;c.man_dd=false}
       var P=obFormules(c);if(P.length===1)c.p=P[0].id;
       var p=obFormule(c);if(p&&(p.tailles||[]).length===1)c.t=Number(p.tailles[0].t);}
     else if(k==='ph'){var av=obType(c);c.ph=v;if(obType(c)!==av&&c.f!=='_autre'){c.p='';c.t=0;c.cpf=null;var P2=obFormules(c);if(P2.length===1)c.p=P2[0].id}}
@@ -994,6 +1186,7 @@ document.addEventListener('input',function(e){
     if(['obj','dd','dll','prix','fait'].indexOf(ck)>=0){
       c[ck]=v===''?(ck==='prix'?null:(ck==='fait'?'':0)):Number(String(v).replace(',','.'))||0;
       if(ck==='obj')c.man_obj=true;if(ck==='prix')c.man_prix=true;
+      if(ck==='dd'||ck==='dll')c.man_dd=true;   // un compte démo libre garde le drawdown qu'il s'est fixé
     }else c[ck]=v;
     if(ck==='fnom'){obAppliquer(c)}
     // Le titre de la carte suit le nom ; le reste attend la fin de la saisie (change).
@@ -1180,12 +1373,17 @@ async function obEcrire(){
   // un style de la journée → dans les deux modes ; sinon rien (un compte sans mode est un compte de scalping).
   var MC=!P.trading&&typeof jdModesDeStyles==='function'?jdModesDeStyles(S.styles):null;
   var modeC=MC?(MC.modes.length>1?'deux':MC.mode==='swing'?'swing':''):'';
-  if(S.chemin&&S.chemin!=='debut'&&!P.comptes){
+  // Les cartes à créer : celles de « Tes comptes » (complètes) ; pour « Je débute », le compte démo (ni passé, ni laissé
+  // en route).
+  var cartes=S.chemin&&S.chemin!=='debut'&&!P.comptes?S.comptes.filter(function(c){return !obCompteManque(c)})
+    :obDmoPret(S)?[S.demo.c]:[];
+  if(cartes.length){
     var suiv={'-C':0,'-F':0};
     Object.keys(d.accounts).forEach(function(n){var m=/^ACC-(\d+)(-C|-F)/.exec(n);if(m)suiv[m[2]]=Math.max(suiv[m[2]],+m[1])});
     var money2=function(v){return '$'+Number(v||0).toLocaleString('en-US')};
-    S.comptes.filter(function(c){return !obCompteManque(c)}).forEach(function(c){
-      var phase=c.ph==='challenge'?'challenge':'funded', suf=phase==='challenge'?'-C':'-F';
+    cartes.forEach(function(c){
+      // Un compte démo est un challenge marqué demo, comme l'assistant le crée : jamais d'achat, jamais lié à un compte réel.
+      var dm=c.ph==='demo', phase=c.ph==='challenge'||dm?'challenge':'funded', suf=phase==='challenge'?'-C':'-F';
       var size=Number(c.t)||0, firme=obNomFirme(c)||'—', enCours=S.chemin==='encours';
       var ouv=enCours&&/^\d{4}-\d{2}-\d{2}$/.test(String(c.ouvert||''))?c.ouvert:obAuj();
       var ids=[], qte=Math.max(1,Math.min(10,c.qte||1));
@@ -1200,13 +1398,17 @@ async function obEcrire(){
           propFirm:firme,displayName:nom,drawdown:dd,dailyLoss:dll,clipSize:clip,
           rules:[
             {label:'CLIP SIZE',value:String(clip),desc:'contrats max par trade',kind:'clip'},
-            {label:'DRAWDOWN',value:money2(dd),desc:'perte totale tolérée'+(c.cpf?' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD'):''),kind:'danger'},
-            dll>0||!c.cpf?{label:'DAILY LOSS LIMIT',value:money2(dll),desc:'stop trading si atteint',kind:'danger'}:{label:'DAILY LOSS LIMIT',value:'Aucune',desc:'pas de perte max par jour',kind:'danger'}
+            // Un compte démo libre n'a ni drawdown ni perte max imposés : « Aucun », pas « $0 ».
+            dm&&!dd?{label:'DRAWDOWN',value:'Aucun',desc:'pas de drawdown imposé',kind:'danger'}
+              :{label:'DRAWDOWN',value:money2(dd),desc:'perte totale tolérée'+(c.cpf?' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD'):''),kind:'danger'},
+            dll>0||(!c.cpf&&!dm)?{label:'DAILY LOSS LIMIT',value:money2(dll),desc:'stop trading si atteint',kind:'danger'}:{label:'DAILY LOSS LIMIT',value:'Aucune',desc:'pas de perte max par jour',kind:'danger'}
           ],
-          challenge:{target:phase==='challenge'?(cible||(typeof onbCible==='function'?onbCible(size,'challenge'):Math.round(size*.06))):(typeof onbCible==='function'?onbCible(size,'challenge'):Math.round(size*.06)),dailyTarget:0,daysCount:5,days:[]},
+          // Un compte démo libre n'a pas d'objectif (0) ; aux règles d'une firme, celui du comparateur.
+          challenge:{target:phase==='challenge'?(dm?cible:(cible||(typeof onbCible==='function'?onbCible(size,'challenge'):Math.round(size*.06)))):(typeof onbCible==='function'?onbCible(size,'challenge'):Math.round(size*.06)),dailyTarget:0,daysCount:5,days:[]},
           funded:{target:typeof getFundedDailyTarget==='function'?getFundedDailyTarget(size):250,phaseTotal:phase==='funded'&&cible>0?cible:(typeof objectifFundedDefaut==='function'?objectifFundedDefaut(size):Math.round(size*.025)),days:[]}
         };
         if(c.ph==='live')acc.live=true;
+        if(dm)acc.demo=true;
         if(modeC)acc.mode=modeC;
         if(c.cpf){acc.cpf=Object.assign({},c.cpf);(c.regles||[]).forEach(function(r){acc.rules.push({label:r.label,value:r.value,desc:r.desc||'',kind:''})})}
         // Le buffer de la firme n'est pas recopié : fundedCycle le lit en direct dans le comparateur (acc.cpf) ; un live
@@ -1224,15 +1426,15 @@ async function obEcrire(){
       c._ids=ids;c._ouv=ouv;
     });
     if(typeof assurerNoms==='function')assurerNoms(d);
-    // Les comptes identiques tradés ensemble : un groupe linké.
-    S.comptes.forEach(function(c){
+    // Les comptes identiques tradés ensemble : un groupe linké (ceux d'une carte : tous démo, ou tous réels).
+    cartes.forEach(function(c){
       if(!c._ids||c._ids.length<2||!c.lier||typeof lkListe!=='function')return;
       lkListe(d).push({id:'lk'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),
         nom:typeof lkNomAuto==='function'?lkNomAuto(c._ids,d):(obCompteNom(c)+' × '+c._ids.length),comptes:c._ids.slice()});
     });
-    // Leurs achats rejoignent la comptabilité.
-    S.comptes.forEach(function(c){
-      if(!c._ids||!c.achat||!(Number(c.prix)>0))return;
+    // Leurs achats rejoignent la comptabilité (un compte démo ne s'achète pas).
+    cartes.forEach(function(c){
+      if(!c._ids||!obAchete(c))return;
       var lot=c._ids.length>1?(typeof uid==='function'?uid():obId('l')):'';
       c._ids.forEach(function(id){
         var e={id:typeof uid==='function'?uid():obId('e'),date:c._ouv,propfirm:obNomFirme(c),account:typeof nomCompte==='function'?nomCompte(d.accounts[id]):id,
@@ -1244,6 +1446,10 @@ async function obEcrire(){
     });
   }
   res.comptes=crees.length;
+  // Les comptes démo créés, et le nom du premier (l'arrivée le dit).
+  var demos=crees.filter(function(k){return d.accounts[k]&&d.accounts[k].demo});
+  res.demo=demos.length;
+  if(demos.length)res.demoNom=typeof nomCompte==='function'?nomCompte(d.accounts[demos[0]]):String(d.accounts[demos[0]].displayName||'');
 
   // Les règles : celles de la Discipline, et l'ancienne liste (data.rules) gardée d'accord.
   if(!P.regles&&S.vues.regles){
@@ -1261,7 +1467,8 @@ async function obEcrire(){
   }
 
   var A=d.accounts;
-  d.hasChallenge=Object.keys(A).some(function(n){return (A[n].phase||'challenge')==='challenge'});
+  // Un compte démo n'est pas un challenge réel.
+  d.hasChallenge=Object.keys(A).some(function(n){return (A[n].phase||'challenge')==='challenge'&&!A[n].demo});
   d.hasFunded=Object.keys(A).some(function(n){return A[n].phase==='funded'});
   // Sans règles posées ici, la Discipline garde ses règles de départ.
   if(!res.regles)res.regles=Array.isArray(d.risk.regles)?d.risk.regles.length:(Array.isArray(d.risk.rules)?d.risk.rules.length:0);
@@ -1276,7 +1483,9 @@ async function obEcrire(){
   try{if(typeof profilMajHud==='function')profilMajHud()}catch(_){}
   try{
     var act=Object.keys(A).map(function(n){return A[n]}).filter(function(a){return (a.state||'active')==='active'});
-    var ph=act.some(function(a){return (a.phase||'challenge')==='challenge'})?'challenge':act.some(function(a){return a.phase==='funded'&&!a.live})?'funded':act.some(function(a){return a.live})?'live':'challenge';
+    // Mes comptes s'ouvre sur les comptes réels d'abord ; sur « Démo » pour qui n'a que des comptes démo.
+    var reel=act.filter(function(a){return !a.demo});
+    var ph=reel.some(function(a){return (a.phase||'challenge')==='challenge'})?'challenge':reel.some(function(a){return a.phase==='funded'&&!a.live})?'funded':reel.some(function(a){return a.live})?'live':act.some(function(a){return a.demo})?'demo':'challenge';
     if(typeof applyPhase==='function')applyPhase(ph);
     if(typeof switchView==='function')switchView('home');
     if(typeof dscMajNav==='function')dscMajNav();
@@ -1288,8 +1497,9 @@ async function obEcrire(){
 function obArrivee(res){
   var el=OB.el, a=el.querySelector('#ob-arrivee'); if(!a)return;
   var nom=res.pseudo?', '+obEsc(res.pseudo):'';
+  var tousDemo=res.demo>0&&res.demo===res.comptes;
   var chiffres=[
-    [res.comptes,res.comptes>1?'comptes créés':'compte créé','carte'],
+    [res.comptes,tousDemo?(res.comptes>1?'comptes démo créés':'compte démo créé'):(res.comptes>1?'comptes créés':'compte créé'),tousDemo?'demo':'carte'],
     [res.regles,res.regles>1?'règles dans ta Discipline':'règle dans ta Discipline','bouclier'],
     [res.achats?obUSD(res.montant):'0',res.achats?obPlur(res.achats,'achat')+' en comptabilité':'en comptabilité','coffre'],
     [res.prive?'Privé':'Public','profil Communauté',res.prive?'cadenas':'globe']
@@ -1302,11 +1512,17 @@ function obArrivee(res){
       +(res.modes&&res.modes.length>1?' Tes deux tableaux de bord t’attendent : Scalping et Swing, la bascule est en haut de l’accueil.':res.mode==='swing'?' Ton tableau de bord Swing t’attend : ta semaine, tes positions, tes week-ends.':'')+'</p>'
     +'<div class="ob-arr-k">'+chiffres.map(function(c,i){
       return '<div class="ob-arr-c ob-st" style="--i:'+(4+i)+'"><span>'+obIco(c[2])+'</span><b>'+obEsc(String(c[0]))+'</b><em>'+obEsc(c[1])+'</em></div>'}).join('')+'</div>'
-    +'<div class="ob-hero-act ob-st" style="--i:8">'
+    // Un compte démo créé : il attend dans la section « Démo » de Mes comptes.
+    +(res.demo>0?'<div class="ob-dmo-arr ob-st" style="--i:8" role="group" aria-label="Ton compte démo">'
+      +'<button type="button" class="ob-dmo-arr-b" data-ob="dmo-voir" id="ob-dmo-voir"><span class="ob-dmo-arr-i">'+obIco('demo')+'</span>'
+        +'<span class="ob-dmo-arr-t"><b>'+(res.demo>1?'Tes comptes démo sont prêts':'Ton compte démo est prêt')+'</b>'
+        +'<em>'+(res.demo>1?'Ils t’attendent':obEsc(res.demoNom||'Il')+' t’attend')+' dans « Démo », sous Mes comptes : saisis ta première séance ou importe ton relevé.</em></span>'
+        +obIco('fleche','ob-dmo-arr-f')+'</button></div>':'')
+    +'<div class="ob-hero-act ob-st" style="--i:'+(res.demo>0?9:8)+'">'
       +'<button type="button" class="ob-go grand" data-ob="visite" id="ob-visite"><span>Lancer la visite guidée</span>'+obIco('fleche')+'</button>'
       +'<button type="button" class="ob-btn grand" data-ob="seul">Explorer par moi-même</button>'
     +'</div>'
-    +'<p class="ob-discret ob-st" style="--i:9">'+obIco('boussole','xs')+'<span>Tu pourras la relancer depuis Mon profil<span class="ob-ordi">, la palette <kbd>'+(/Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘':'Ctrl')+' K</kbd> ou l’aide <kbd>?</kbd></span>.</span></p>'
+    +'<p class="ob-discret ob-st" style="--i:'+(res.demo>0?10:9)+'">'+obIco('boussole','xs')+'<span>Tu pourras la relancer depuis Mon profil<span class="ob-ordi">, la palette <kbd>'+(/Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘':'Ctrl')+' K</kbd> ou l’aide <kbd>?</kbd></span>.</span></p>'
   +'</div>';
   a.hidden=false;
   el.classList.add('arrive');

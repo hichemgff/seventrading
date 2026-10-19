@@ -15,8 +15,11 @@
    - L'arrivée parle du cockpit Swing et propose « Ouvrir ma première position » et « Poser mon plan de la semaine » ;
      « Lancer la visite guidée » ouvre la visite du mode affiché (celle du Swing : outils/swing/sw-tour.js) ; « Explorer par
      moi-même » remet la visite du Swing à plus tard.
-   Les fonctions de l'onboarding sont enveloppées (obE_regles, obReglesListe, obCompteHTML, obApercu, obE_recap, obArrivee,
-   obEcrire…) : elles rendent exactement leur HTML d'avant pour un trader du scalping. */
+   - Le compte démo de « Je débute » (outils/onboarding/, comptes démo du 18 octobre 2026) suit le même chemin : son écran
+     (« Ton compte démo ») dit son mode — « Ce compte servira au swing », ou le sélecteur des deux modes —, l'aperçu et le
+     récapitulatif en donnent la pastille, et son mode s'écrit comme celui d'une carte (swbCartes).
+   Les fonctions de l'onboarding sont enveloppées (obE_regles, obReglesListe, obCompteHTML, obE_demo, obApercu, obE_recap,
+   obArrivee, obEcrire…) : elles rendent exactement leur HTML d'avant pour un trader du scalping. */
 
 var SWB={ecrire:null};
 // Les clés des règles du swing, groupe par groupe (dans l'ordre de DSC_BIBLIO_SWING), et celles posées d'office.
@@ -119,6 +122,17 @@ function swbModeCarte(c,M){
   return '';
 }
 function swbModeDe(m){return SWB_MODES.filter(function(x){return x[0]===m})[0]||SWB_MODES[1]}
+// Les cartes de l'onboarding : celles de « Tes comptes », et le compte démo de « Je débute ».
+function swbCartes(){var S=OB.s,L=(S.comptes||[]).slice();if(S.demo&&S.demo.c)L.push(S.demo.c);return L}
+// Les comptes qui seront créés (dans l'ordre de l'aperçu et du récapitulatif).
+function swbFaites(){return typeof obCartesFaites==='function'?obCartesFaites():OB.s.comptes.filter(function(c){return !obCompteManque(c)})}
+// Le mode du compte démo de « Je débute », sur son écran.
+function swbDmoModeHTML(c,M){
+  var m=swbModeCarte(c,M);
+  if(M.seul)return '<div class="swb-dmo ob-st" style="--i:4">'+swbCompteModeHTML(c,0,M,m)+'</div>';
+  var h=swbCompteModeHTML(c,0,M,m).replace('<div class="ob-cpt-l">Mode</div>','').replace('aria-label="Mode du compte 1"','aria-label="Mode du compte démo"');
+  return obBloc('Son mode','Scalping, Swing ou les deux.',h,'ob-st swb-dmo" style="--i:4');
+}
 function swbPastille(m){var x=swbModeDe(m);return '<i class="swb-mo">'+obIco(x[2],'xs')+obEsc(x[1])+'</i>'}
 function swbCompteModeHTML(c,i,M,m){
   if(M.seul)return '<p class="swb-cpt-mode">'+obIco('lune','xs')+'<span><b>Ce compte servira au swing</b> : ses positions clôturées comptent dans son solde.</span></p>';
@@ -157,8 +171,8 @@ function swbApercu(){
     // À l'étape du style, c'est le cockpit qui se construit : lui seul est éclairé.
     if(obEtape().id==='trading'){var s1=a.querySelector('.ob-ap-s:not(.swb-ap)');if(s1)s1.classList.remove('vise')}
   }
-  // Le mode de chaque compte, et les règles du swing marquées.
-  var C=OB.s.comptes.filter(function(c){return !obCompteManque(c)});
+  // Le mode de chaque compte (le compte démo de « Je débute » compris), et les règles du swing marquées.
+  var C=swbFaites();
   a.querySelectorAll('.ob-ap-c').forEach(function(x,i){var c=C[i],l=x.querySelector(':scope>span>span');if(c&&l&&!l.querySelector('.swb-mo'))l.insertAdjacentHTML('beforeend',swbPastille(swbModeCarte(c,M)))});
   if(M.deux){var R=obReglesListe();a.querySelectorAll('.ob-ap-r').forEach(function(x,i){if(R[i]&&R[i][2]==='swing')x.classList.add('swb-ap-r')})}
 }
@@ -169,8 +183,8 @@ function swbRecap(h){
   // Toi : le tableau de bord.
   var ancre='</div><button type="button" class="ob-lien" data-ob="modifier" data-v="toi"', k=h.indexOf(ancre);
   if(k>=0)h=h.slice(0,k)+'<span class="swb-rc-mode">'+obIco(M.seul?'lune':'comparer','xs')+(M.seul?'Ton tableau de bord : <b>Swing</b>':'Tes tableaux de bord : <b>Scalping et Swing</b>')+'</span>'+h.slice(k);
-  // Tes comptes : leur mode.
-  var S=OB.s, C=S.passees.comptes?[]:S.comptes.filter(function(c){return !obCompteManque(c)}), n=0;
+  // Tes comptes : leur mode (pour « Je débute », celui du compte démo).
+  var S=OB.s, C=S.chemin==='debut'?swbFaites():S.passees.comptes?[]:S.comptes.filter(function(c){return !obCompteManque(c)}), n=0;
   h=h.replace(/(<ul class="ob-rc-l">)([\s\S]*?)(<\/ul>)/,function(t,a,corps,z){
     return a+corps.replace(/<i class="ob-ph [a-z]+">[^<]*<\/i>/g,function(x){var c=C[n++];return c?x+swbPastille(swbModeCarte(c,M)):x})+z});
   // Tes règles : celles du swing marquées (un trader des deux modes).
@@ -219,7 +233,7 @@ function swbApres(fn){
 function swbApresEcrire(X){
   var d=getUserData(); if(!d)return;
   var ch=false;
-  if(X.M.deux&&d.accounts)OB.s.comptes.forEach(function(c){
+  if(X.M.deux&&d.accounts)swbCartes().forEach(function(c){
     var ids=X.ids[c.id], m=swbModeCarte(c,X.M); if(!ids||!m)return;
     ids.forEach(function(k){var a=d.accounts[k];if(a&&a.mode!==m){a.mode=m;ch=true}});
   });
@@ -265,6 +279,16 @@ function swbApresEcrire(X){
       return q<0?h:h.slice(0,q+4)+swbPastille(m)+h.slice(q+4);
     };
   }
+  // Le compte démo de « Je débute » : son mode, avant son panneau et son nom.
+  if(typeof obE_demo==='function'){
+    var od=obE_demo;
+    obE_demo=function(e){
+      var h=od.apply(this,arguments), M=swbStyle();
+      if(!M.sw||typeof obDmoCarte!=='function')return h;
+      var k=h.indexOf('<div class="ob-dmo-fin');
+      return k<0?h:h.slice(0,k)+swbDmoModeHTML(obDmoCarte(),M)+h.slice(k);
+    };
+  }
   if(typeof obApercu==='function'){
     var ap=obApercu;
     obApercu=function(){var r=ap.apply(this,arguments);try{swbApercu()}catch(e){console.error('onboarding swing :',e)}return r};
@@ -302,7 +326,7 @@ function swbApresEcrire(X){
     var an=assurerNoms;
     assurerNoms=function(){
       var r=an.apply(this,arguments), X=SWB.ecrire;
-      if(X&&typeof OB!=='undefined'&&OB.s)OB.s.comptes.forEach(function(c){if(Array.isArray(c._ids))X.ids[c.id]=c._ids.slice()});
+      if(X&&typeof OB!=='undefined'&&OB.s)swbCartes().forEach(function(c){if(Array.isArray(c._ids))X.ids[c.id]=c._ids.slice()});
       return r;
     };
   }

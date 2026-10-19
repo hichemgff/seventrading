@@ -540,6 +540,49 @@ html.ob-actif,html.ob-actif body{overflow:hidden!important}
 #ob .ob-arr-c>em{font-style:normal;font-size:12.5px;line-height:1.35;color:var(--ob-mute)}
 #ob .ob-arr .ob-discret{justify-content:center}
 
+/* ═══ Les comptes démo (« Je débute » : commencer par un compte démo ; la phase « Démo » d'une carte) ═══
+   Au style de l'onboarding : verre gris, ce qui est choisi en verre clair et sa coche verte ; la phase « Démo » est une
+   pastille grise, comme le symbole de sa section dans le menu (un cercle et son triangle de lecture). */
+#ob .ob-dmo-prop{margin-top:12px}
+#ob .ob-dmo-prop:not(.on) .ob-regle-t{opacity:1}
+#ob .ob-dmo-prop .ob-regle-t b{font-size:15px}
+#ob .ob-illu .pt{fill:none;stroke:rgba(255,255,255,.42);stroke-width:1.5;stroke-dasharray:3 3.2;stroke-linecap:round}
+#ob .ob-illu .mt{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.4;stroke-linecap:round}
+#ob .ob-ph.demo{color:rgba(235,235,245,.86);background:rgba(118,118,128,.24);border-color:rgba(255,255,255,.1)}
+#ob .ob-ph-pt.demo{background:#8E8E93}
+#ob .ob-logo.ob-dmo-logo{color:#fff;background:#2C2C2E;border-color:rgba(255,255,255,.12)}
+#ob .ob-logo.ob-dmo-logo .ob-ic{width:15px;height:15px}
+#ob .ob-dmo-dit{display:flex;align-items:center;gap:8px;margin:0;padding:12px 0;border-bottom:1px solid var(--ob-filet);font-size:12.5px;line-height:1.4;color:var(--ob-mute)}
+#ob .ob-dmo-dit .ob-ic{color:var(--ob-body)}
+#ob .ob-dmo-fin{display:flex;flex-direction:column;gap:16px;margin-top:24px}
+#ob .ob-dmo-fin .ob-regl,#ob .ob-dmo-fin .ob-cpt-manque{margin-top:0}
+#ob .ob-e-entrainement .ob-discret{align-items:flex-start;line-height:1.45}
+#ob .ob-e-entrainement .ob-discret .ob-ic{margin-top:1px}
+/* L'arrivée : le compte démo prêt, un geste vers sa section */
+#ob .ob-dmo-arr{width:100%;margin-top:14px}
+#ob .ob-dmo-arr-b{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:13px;width:100%;min-height:68px;padding:12px 16px 12px 14px;border-radius:20px;cursor:pointer;text-align:left;
+  background:var(--ob-verre);border:1px solid var(--ob-filet);box-shadow:var(--ob-arete)!important;transition:border-color .25s,background-color .25s,transform .3s var(--ob-ease)}
+#ob .ob-dmo-arr-b:hover{border-color:var(--ob-filet-3);transform:translateY(-1px)}
+#ob .ob-dmo-arr-b:focus-visible{outline:2px solid rgba(255,255,255,.75)!important;outline-offset:2px}
+#ob .ob-dmo-arr-i{display:grid;place-items:center;flex:0 0 auto;width:38px;height:38px;border-radius:12px;color:#fff;background:#3A3A3C}
+#ob .ob-dmo-arr-t{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+#ob .ob-dmo-arr-t b{font-size:14.5px;font-weight:600;color:var(--ob-ink)}
+#ob .ob-dmo-arr-t em{font-style:normal;font-size:12.5px;line-height:1.4;color:var(--ob-mute)}
+#ob .ob-dmo-arr-b .ob-dmo-arr-f{width:16px;height:16px;color:var(--ob-mute);transition:transform .3s var(--ob-ease)}
+#ob .ob-dmo-arr-b:hover .ob-dmo-arr-f{transform:translateX(2px);color:var(--ob-ink)}
+#ob .ob-dmo-arr+.ob-hero-act{margin-top:26px}
+@media(max-width:760px){
+  #ob .ob-dmo-arr{margin-top:22px}
+  #ob .ob-dmo-arr+.ob-hero-act{margin-top:22px}
+}
+/* La phase d'une carte, à quatre choix : sur un téléphone, quatre colonnes égales (le sélecteur segmenté d'Apple), sans
+   les points — sinon « Démo » passait seule sur une deuxième ligne. */
+@media(max-width:480px){
+  #ob .ob-seg.ob-phases{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+  #ob .ob-seg.ob-phases button{justify-content:center;gap:0;height:40px;padding:0 4px;min-width:0}
+  #ob .ob-seg.ob-phases .ob-ph-pt{display:none}
+}
+
 /* ═══ Écrans bas (portables) : le bandeau de bienvenue se resserre pour garder « Commencer » en vue ═══ */
 @media(max-height:960px) and (min-width:761px){
   #ob .ob-hero-logo,#ob .ob-arr .ob-hero-logo{width:150px;height:150px}
@@ -588,7 +631,11 @@ html.ob-actif,html.ob-actif body{overflow:hidden!important}
   #ob .ob-grille.ob-sess{grid-template-columns:minmax(0,1fr)}
   #ob .ob-c-style,#ob .ob-c-pub{flex-direction:row;align-items:center;gap:14px;min-height:0}
   #ob .ob-c-ch{flex-direction:row;align-items:center;gap:14px;padding:14px}
+  /* L'élément de la rangée est la case de l'illustration (.ob-choix-i, 100 % sur ordinateur) : à 96 px, le texte prend
+     le reste (il tombait à 0 px de large, un mot par ligne, à droite de la carte). */
+  #ob .ob-c-ch .ob-choix-i{width:96px;flex:0 0 96px}
   #ob .ob-c-ch .ob-illu{width:96px;flex:0 0 96px}
+  #ob .ob-c-ch .ob-choix-t>b{padding-right:24px}
   #ob .ob-c-ch .ob-illu svg{height:64px}
   #ob .ob-c-ch .ob-coche{top:12px;right:12px}
   #ob .ob-choix{padding:15px 15px 14px;border-radius:18px}

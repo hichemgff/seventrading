@@ -34,11 +34,15 @@ function tuGroupe(nom){
   return out;
 }
 function tuNbComptes(){var A=((getUserData()||{}).accounts)||{};return Object.keys(A).filter(function(k){return (A[k].state||'active')==='active'}).length}
+// La section où montrer une carte : les comptes réels d'abord ; « Démo » pour qui n'a que des comptes démo (un compte démo
+// est un challenge marqué demo : « Challenges » ne le montre pas).
 function tuPhaseComptes(){
   var A=((getUserData()||{}).accounts)||{}, act=Object.keys(A).map(function(k){return A[k]}).filter(function(a){return (a.state||'active')==='active'});
-  if(act.some(function(a){return (a.phase||'challenge')==='challenge'}))return 'challenge';
-  if(act.some(function(a){return a.phase==='funded'&&!a.live}))return 'funded';
-  if(act.some(function(a){return a.live}))return 'live';
+  var reel=act.filter(function(a){return !a.demo});
+  if(reel.some(function(a){return (a.phase||'challenge')==='challenge'}))return 'challenge';
+  if(reel.some(function(a){return a.phase==='funded'&&!a.live}))return 'funded';
+  if(reel.some(function(a){return a.live}))return 'live';
+  if(act.some(function(a){return a.demo}))return 'demo';
   return 'challenge';
 }
 function tuMod(){return /Mac|iPhone|iPad/.test(navigator.platform||'')?'⌘':'Ctrl'}
@@ -56,7 +60,8 @@ function tuEtapes(){
       texte:'Ton bénéfice net réel — tes payouts moins tes dépenses —, le trésor de tes payouts, tes comptes en cours, tes séances et ton mois. C’est ta page d’accueil.'},
     {id:'comptes',ch:'Mes comptes',illu:'comptes',menu:true,cible:function(){return tuGroupe('Mes comptes')},pos:'droite',
       titre:'Mes comptes',
-      liste:[['cible','Challenges','tes évaluations : objectif, drawdown, séances'],['carte','Financés','tes comptes payés : buffer, payouts, cycle'],['live','Live','tes financés passés en réel']]},
+      liste:[['cible','Challenges','tes évaluations : objectif, drawdown, séances'],['carte','Financés','tes comptes payés : buffer, payouts, cycle'],['live','Live','tes financés passés en réel'],
+        ['demo','Démo','tes comptes pour t’entraîner, à part de ton argent réel']]},
     {id:'carte',ch:'Mes comptes',illu:'carte',vue:'dashboard',phase:tuPhaseComptes(),pos:'auto',
       cible:function(){var c=[].slice.call(document.querySelectorAll('#view-dashboard .account-card')).filter(tuVisible)[0];return c||(tuNbComptes()?null:document.querySelector('#view-dashboard .section-title button[onclick="addAccount()"]'))},
       repli:'#view-dashboard .section-title button[onclick="addAccount()"]',
@@ -142,7 +147,9 @@ var TU_IC={
   croix:'<path d="M7 7l10 10M17 7L7 17"/>',
   boussole:'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
   plus:'<circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/>',
-  ok:'<path d="M5 12.5l4.2 4.2L19 7"/>'
+  ok:'<path d="M5 12.5l4.2 4.2L19 7"/>',
+  // La section « Démo » : le symbole de son entrée du menu (play_circle avec le style Apple).
+  demo:'<circle cx="12" cy="12" r="8.5"/><path d="M10.2 8.6l5.2 3.4-5.2 3.4z"/>'
 };
 function tuIco(k,c){return '<svg class="tu-ic'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(TU_IC[k]||'')+'</svg>'}
 function tuEsc(s){return typeof esc==='function'?esc(s):String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -206,7 +213,9 @@ function tuOuvrir(o){
   TU.L=tuEtapes();
   TU.vus={};(T.vues||[]).forEach(function(v){TU.vus[v]=1});
   TU.apres=o.apres||'';
+  // La page de départ : sa vue, sa phase et sa section (« Live », « Démo » : des comptes de leur phase, montrés à part).
   TU.dep={vue:typeof currentView!=='undefined'?currentView:'home',phase:typeof currentPhase!=='undefined'?currentPhase:'challenge',live:typeof vueLive!=='undefined'&&!!vueLive,
+    demo:typeof vueDemo!=='undefined'&&!!vueDemo,
     y:scrollY,sideOff:document.documentElement.classList.contains('v2-side-off'),sideOpen:!!(document.getElementById('sidebar')||{classList:{contains:function(){return false}}}).classList.contains('open')};
   var el=document.getElementById('tu');
   if(!el){el=document.createElement('div');el.id='tu';document.body.appendChild(el)}
@@ -345,9 +354,25 @@ function tuPoser(L){
     }
   });
 }
+/* Une cible encore cachée par l'apparition au défilement (.jd-rv sans .in : invisible et décalée de 22 px, sans
+   animation en cours) : la visite la montre tout de suite, à sa vraie place. Sinon sa mesure dépend de l'instant où
+   l'observateur la révèle — tard sur une machine chargée ou un téléphone lent, après le défilement : la carte était
+   mesurée décalée et finissait 22 px trop haut, sous la bande défilante. */
+function tuReveler(L){
+  L.forEach(function(el){
+    for(var x=el;x&&x!==document.body&&x!==document.documentElement;x=x.parentElement){
+      if(!x.classList||!x.classList.contains('jd-rv')||x.classList.contains('in'))continue;
+      x.classList.add('in');
+      (x.getAnimations?x.getAnimations():[]).forEach(function(a){
+        try{var t=a.effect&&a.effect.getComputedTiming();if(a.playState!=='finished'&&t&&isFinite(t.endTime))a.finish()}catch(_){}
+      });
+    }
+  });
+}
 /* Faire entrer la cible dans l'écran : la page, ou le menu qui défile. */
 async function tuCadrer(e,cibles){
   if(!cibles.length)return;
+  tuReveler(cibles);
   await tuPosee(cibles);
   var side=document.getElementById('sidebar'), r=tuUnion(cibles), vh=innerHeight;
   var haut=tuHautSur(), bas=tuMobile()?Math.min(vh*.5,330)+28:24;
@@ -576,7 +601,7 @@ function tuFermer(etat,sansRetour){
   // Retour à la vue de départ, le menu comme il était.
   if(!sansRetour){
     try{
-      if(D.vue==='dashboard'){if(typeof applyPhase==='function')applyPhase(D.live?'live':D.phase);if(currentView!=='dashboard')switchView('dashboard')}
+      if(D.vue==='dashboard'){if(typeof applyPhase==='function')applyPhase(D.demo?'demo':D.live?'live':D.phase);if(currentView!=='dashboard')switchView('dashboard')}
       else if(D.vue&&currentView!==D.vue&&['account','lien','riskday','parcours'].indexOf(D.vue)<0)switchView(D.vue);
       else if(D.vue&&['account','lien','riskday'].indexOf(D.vue)>=0)switchView('home');
       window.scrollTo(0,D.y||0);
