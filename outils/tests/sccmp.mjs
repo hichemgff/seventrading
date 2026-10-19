@@ -47,7 +47,9 @@ const tient=()=>p.evaluate(()=>{
   const voir=(sel,dans)=>document.querySelectorAll(sel).forEach(e=>{const q=e.getBoundingClientRect();if(!q.width||!q.height)return;
     const b=(dans?e.closest(dans):cc).getBoundingClientRect();if(q.right>b.right+1||q.left<b.left-1)hors.push(sel.replace('#soc-host ','')+' +'+Math.round(Math.max(q.right-b.right,b.left-q.left))+' px')});
   voir('#soc-host .cc>*');voir('#soc-host .cc-tr');voir('#soc-host .cc-tete-h>*','.cc-tete');
-  ['.cc-qui','.cc-chif','.cc-net','.cc-chev'].forEach(x=>voir('#soc-host '+x,'.cc-tr'));
+  // Une ligne : qui (pseudo, « N comptes · N trades » et ses heures), la frise, le net, le chevron (« .cc-chif » est retiré :
+  // ses comptes et ses trades sont passés sous le pseudo, .cc-qui-m).
+  ['.cc-qui','.cc-qui-m','.cc-fr','.cc-net','.cc-chev'].forEach(x=>voir('#soc-host '+x,'.cc-tr'));
   voir('#soc-host .cc-rp','.cc-tr');voir('#soc-host .cc-rp>*','.cc-rp');voir('#soc-host .sg.sg-com','.cc-tr');
   const f=document.querySelector('#soc-host .cc-rail-f'), on=f&&f.querySelector('.cc-j.on'), fr=f&&f.getBoundingClientRect(), o=on&&on.getBoundingClientRect();
   return {col:Math.round(parseFloat(getComputedStyle(cc).gridTemplateColumns)),w:Math.round(R.width),right:Math.round(R.right),vw:innerWidth,hors:[...new Set(hors)],

@@ -419,21 +419,28 @@ function socProfilHTML(){
   // Repliée en une ligne de résumé dès que le pseudo est choisi : Classement et Comparer remontent.
   // « Régler » la déplie, « Enregistrer » la replie (CM.presOuv tient le choix pendant la visite).
   const ouv=!P.pseudo||!!CM.presOuv, STO={res:'avec résultats',masque:'sans les montants',non:'pas de story'};
-  const puce=function(t,on){return '<em class="cm-pres-p'+(on==null?'':on?' on':' off')+'">'+(on==null?'':cmI(on?'check':'croix'))+t+'</em>'};
+  const puce=function(t,on,cls){return '<em class="cm-pres-p'+(cls?' '+cls:'')+(on==null?'':on?' on':' off')+'">'+(on==null?'':cmI(on?'check':'croix'))+t+'</em>'};
+  // Dépliée : la plaque devient une liste des Réglages d'iOS (une ligne par réglage : la tuile grise au symbole blanc,
+  // le libellé, le contrôle à droite) ; repliée, ton avatar, « Ta présence » et tes puces sur une ligne.
+  const moi=typeof sfMoi==='function'?sfMoi():(currentUser&&currentUser.uid);
+  const av=moi&&typeof sfAvatar==='function'?sfAvatar(moi,P.pseudo||'?','cm-pres-av',false):cmI('profil');
+  const li=function(ic,corps,cls){return '<div class="cm-pres-li'+(cls?' '+cls:'')+'"><span class="cm-pres-tu" aria-hidden="true">'+cmI(ic)+'</span>'+corps+'</div>'};
   return '<section class="cm-pres'+(pv?' prive':'')+(ouv?' ouvert':'')+'" data-casse="non" aria-labelledby="cm-pres-t">'
     +(pv?'<div class="soc-prive-b cm-prive-b" role="status"><span class="cm-prive-i">'+cmI('cadenas')+'</span>'
       +'<span class="cm-prive-t"><b>Ton profil est privé</b>Tant qu’il l’est, tu n’apparais ni dans le classement ni dans « Comparer les séances », même avec ces choix activés : seuls tes abonnés acceptés voient tes séances. Tes choix ci-dessous s’appliqueront dès qu’il sera public.</span>'
       +'<button type="button" class="soc-prive-go cm-btn" onclick="socPasserPublic()">'+cmI('ouvert')+'Passer en public</button></div>':'')
-    +'<div class="cm-pres-h"><span class="cm-pres-i">'+cmI('profil')+'</span><div class="cm-pres-t"><b id="cm-pres-t">Ta présence</b><span class="cm-pres-sous">Ce que la communauté voit de toi ici</span>'
-      +'<div class="cm-pres-puces">'+puce(esc(P.pseudo||'—'))+puce('Classement',!!P.visible&&!pv)+puce('Comparer',!!R.cmp&&!pv)+puce('Story '+(STO[R.story]||'—'))+'</div></div></div>'
+    +'<div class="cm-pres-h"><span class="cm-pres-i">'+av+'</span><div class="cm-pres-t"><b id="cm-pres-t">Ta présence</b><span class="cm-pres-sous">Ce que la communauté voit de toi ici</span></div></div>'
+    +'<div class="cm-pres-puces">'+puce(esc(P.pseudo||'—'),null,'nom')+puce('Classement',!!P.visible&&!pv)+puce('Comparer',!!R.cmp&&!pv)+puce('Story '+(STO[R.story]||'—'))+'</div>'
     +'<div class="cm-pres-act">'
       +'<button type="button" class="cm-btn cm-pres-regler" aria-expanded="false" aria-controls="cm-pres-l" onclick="cmPresBascule(true)">'+cmI('crayon')+'Régler</button>'
       +(P.pseudo?'<button type="button" class="cm-btn cm-pres-replier" aria-label="Replier" data-tip="Replier" onclick="cmPresBascule(false)">'+cmI('haut')+'</button>':'')
-      +'<button type="button" class="cm-btn cm-pres-ok" onclick="socEnregistrerProfil()">'+cmI('check')+'Enregistrer</button></div>'
+      +'<button type="button" class="cm-btn cm-dore cm-pres-ok" onclick="socEnregistrerProfil()">'+cmI('check')+'Enregistrer</button></div>'
     +'<div class="cm-pres-l" id="cm-pres-l">'
-      +'<label class="cm-champ cm-pres-ps"><span>Ton pseudo</span><input id="soc-pseudo" maxlength="20" value="'+esc(P.pseudo)+'" placeholder="ex. Minotor" autocomplete="off" spellcheck="false"/></label>'
-      +'<div class="cm-pres-sw">'+cmSwitch('soc-visible',!!P.visible,'Dans le classement')+cmSwitch('soc-cmp',R.cmp,'Dans « Comparer les séances »')+'</div>'
-      +'<div class="cm-champ cm-pres-st"><span>Ma story</span>'+cmSegHTML('soc-story',R.story,[['res','Avec mes résultats'],['masque','Sans les montants'],['non','Pas de story']])+'</div>'
+      +'<label class="cm-champ cm-pres-ps cm-pres-li"><span class="cm-pres-tu" aria-hidden="true">'+cmI('profil')+'</span><span class="cm-pres-lb">Ton pseudo</span>'
+        +'<input id="soc-pseudo" maxlength="20" value="'+esc(P.pseudo)+'" placeholder="ex. Minotor" autocomplete="off" spellcheck="false"/></label>'
+      +'<div class="cm-pres-sw">'+li('classement',cmSwitch('soc-visible',!!P.visible,'Dans le classement'))+li('comparer',cmSwitch('soc-cmp',R.cmp,'Dans « Comparer les séances »'))+'</div>'
+      +'<div class="cm-champ cm-pres-st cm-pres-li"><span class="cm-pres-tu" aria-hidden="true">'+cmI('images')+'</span><span class="cm-pres-lb">Ma story</span>'
+        +cmSegHTML('soc-story',R.story,[['res','Avec mes résultats'],['masque','Sans les montants'],['non','Pas de story']])+'</div>'
     +'</div>'
     +'<p class="cm-pres-n">Ton e-mail n’est jamais montré. Sont visibles : ton pseudo et tes posts ; tes trades importés (heure, prix, résultat) seulement si tu apparais dans « Comparer » ; tes résultats en story seulement si tu le choisis.</p>'
   +'</section>';
