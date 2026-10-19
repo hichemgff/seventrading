@@ -2,7 +2,9 @@
 // la boîte (principale et demandes, le point « non lu », le badge de la barre), une conversation (le fil, les jours et les
 // heures de Paris, « Vu »), écrire et envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande
 // (accepter, supprimer, bloquer), envoyer une publication à plusieurs traders, un nouveau message, le bouton « Message »
-// d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle Firestore absente, rien de natif ni qui déborde.
+// d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle Firestore absente, rien de natif ni qui déborde ;
+// les envois difficiles (le premier message pendant que la conversation se crée, un message refusé, un message perdu
+// « Pas arrivé · Renvoyer », un message retiré, la lecture refusée et son bandeau).
 //   node cmmsg.mjs 1440 900   (et 390 844)
 import {ouvrir,empireGros} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -171,4 +173,62 @@ const ko=await R.p.evaluate(()=>({ko:CMM.ko,t:(document.getElementById('cmm')||{
 ok(ko.ko==='regle'&&/pas encore ouverte|règle/i.test(ko.t),'sans la règle « conversations », la messagerie le dit ('+ko.ko+')');
 ok(R.errs.length===0,'sans la règle : aucune erreur de la page');
 await R.fin();
+
+// ═══ 9. Les envois difficiles (bug du 19 octobre 2026 : « je vois pas le message envoyé ») ═══
+// Le Firestore simulé fait comme le vrai SDK : la conversation créée se voit tout de suite, Firestore la confirme plus tard
+// (dmCourse) ; un message refusé se montre puis disparaît (dmRefusMsg) ; la lecture des messages refusée (dmLectureKo).
+const D=await ouvrir(+(process.env.JD_PORT||0)+8922+W%37,W,H,TEL);
+await empireGros(D.p);await communaute(D.p,{dm:true,dmCourse:450,dmRefusMsg:true,dmLectureKo:true});
+const dp=ms=>D.p.waitForTimeout(ms);
+await D.p.evaluate(()=>{window.__dmRefusMsg=false;window.__dmLectureKo=false;switchView('commu');soc.onglet='fil';soc.posts=null;renderCommu()});await dp(2200);
+const vue=()=>D.p.evaluate(()=>({alerte:(document.querySelector('#cmm-flux .cmm-alerte')||{}).textContent||'',mKo:CMM.mKo,
+  bulles:[...document.querySelectorAll('#cmm-flux .cmm-m:not(.ecrit) .cmm-bulle')].map(b=>b.textContent.trim()),
+  boutons:[...document.querySelectorAll('#cmm-flux .cmm-reessai')].map(b=>b.childNodes[0].textContent.trim()),
+  statut:(document.querySelector('#cmm-flux .cmm-st')||{}).textContent||''}));
+const suivre=async ms=>{const T=[],t0=Date.now();while(Date.now()-t0<ms){T.push(await vue());await dp(90)}return T};
+// a. le premier message d'une conversation : l'écoute attend que Firestore ait la conversation
+await D.p.evaluate(()=>cmmAvec('u5'));await dp(900);
+await D.p.fill('#cmm-ta','Salut Marco, bravo pour le payout');await D.p.keyboard.press('Enter');
+let T=await suivre(2200), f=T[T.length-1];
+ok(T.every(v=>!v.alerte&&!v.mKo),'le premier message : aucune alerte « ne se lisent pas » pendant que la conversation se crée ('+(T.find(v=>v.alerte||v.mKo)||{}).alerte+')');
+ok(T.every(v=>v.bulles.includes('Salut Marco, bravo pour le payout')),'le premier message reste en vue du début à la fin');
+ok(f.statut==='Envoyé'&&await D.p.evaluate(()=>Object.keys(window.__db).some(k=>k.startsWith('conversations/moi_u5/messages/'))),'il est « Envoyé » et chez Firestore ('+f.statut+')');
+// b. un message que Firestore refuse : il ne disparaît pas, il dit « Non envoyé · Réessayer », et Réessayer l'envoie
+await D.p.evaluate(()=>{window.__dmRefusMsg=true});
+await D.p.fill('#cmm-ta','Celui-ci sera refusé');await D.p.keyboard.press('Enter');
+T=await suivre(1300);f=T[T.length-1];
+ok(T.every(v=>v.bulles.includes('Celui-ci sera refusé')),'un message refusé ne disparaît jamais, même un instant');
+ok(f.boutons.includes('Non envoyé · Réessayer'),'il dit « Non envoyé · Réessayer » ('+f.boutons.join(', ')+')');
+const tip=await D.p.evaluate(()=>(document.querySelector('#cmm-flux .cmm-reessai')||{getAttribute:()=>''}).getAttribute('data-tip'));
+ok(/refusé/.test(tip||''),'sa bulle dit pourquoi ('+tip+')');
+await D.p.evaluate(()=>{window.__dmRefusMsg=false});
+await D.p.click('#cmm-flux .cmm-reessai');await dp(700);f=await vue();
+ok(f.bulles.filter(x=>x==='Celui-ci sera refusé').length===1&&!f.boutons.length&&f.statut==='Envoyé','Réessayer l’envoie : une seule bulle, « Envoyé » ('+JSON.stringify(f)+')');
+// c. la boîte annonce ton dernier message, Firestore ne l'a pas : « Pas arrivé · Renvoyer », six secondes après
+await D.p.evaluate(()=>{const t=Date.now()-90e3;window.__db['conversations/moi_u6']={membres:['moi','u6'],cree:t,maj:t,dernier:{t:'Tu as vu le CPI ?',uid:'moi',cree:t},lu:{moi:t},ok:{moi:true},noms:{moi:'TomJedusor',u6:'QuantKid'}};window.__relancer()});
+await dp(400);await D.p.evaluate(()=>cmmOuvrir('moi_u6'));await dp(1500);
+f=await vue();ok(!f.boutons.length,'un message qui manque ne se dit pas tout de suite (on laisse à Firestore le temps de le donner)');
+await dp(5600);f=await vue();
+ok(f.bulles.includes('Tu as vu le CPI ?')&&f.boutons.includes('Pas arrivé · Renvoyer'),'puis il revient « Pas arrivé · Renvoyer » ('+JSON.stringify(f)+')');
+await D.p.screenshot({path:'shots/cmmsg_perdu_'+W+'.png'});
+await D.p.click('#cmm-flux .cmm-reessai');await dp(700);f=await vue();
+ok(f.bulles.filter(x=>x==='Tu as vu le CPI ?').length===1&&!f.boutons.length&&f.statut==='Envoyé','Renvoyer : il part, une seule bulle, « Envoyé »');
+ok(await D.p.evaluate(()=>Object.keys(window.__db).filter(k=>k.startsWith('conversations/moi_u6/messages/')).length===1),'et il est chez Firestore');
+// d. retirer son dernier message : jamais « Pas arrivé »
+await D.p.evaluate(()=>{window.jdConfirmer=async()=>true;const L=CMM.msgs[CMM.cid];cmmRetirer(L[L.length-1].id)});
+T=await suivre(7400);
+ok(T.every(v=>!v.boutons.length)&&!T[T.length-1].bulles.includes('Tu as vu le CPI ?'),'un message retiré part, sans jamais revenir « Pas arrivé »');
+// e. la lecture des messages refusée : la conversation reste (le début, le champ), un bandeau et Réessayer
+await D.p.evaluate(()=>{CMM_RELANCES.splice(0,9,120,160,200,240,280);window.__dmLectureKo=true;cmmOuvrir('moi_u2')});await dp(2400);
+f=await vue();
+ok(/ne se lisent pas/.test(f.alerte)&&/Réessayer/.test(f.alerte),'la lecture refusée : un bandeau et « Réessayer » ('+f.alerte.slice(0,60)+')');
+ok(await D.p.evaluate(()=>!!document.querySelector('#cmm-flux .cmm-deb')&&!!document.getElementById('cmm-ta')),'le début de la conversation et le champ restent');
+await D.p.screenshot({path:'shots/cmmsg_alerte_'+W+'.png'});
+await D.p.evaluate(()=>{window.__dmLectureKo=false});
+await D.p.click('#cmm-flux .cmm-alerte button');await dp(700);f=await vue();
+ok(!f.alerte&&f.bulles.some(x=>/CPI demain/.test(x)),'Réessayer : les messages arrivent, le bandeau part');
+const CD=await D.p.evaluate(()=>{const r=[];document.querySelectorAll('#cmm [title]').forEach(()=>r.push('title'));return r});
+ok(!CD.length,'aucun title');
+ok(D.errs.length===0,'les envois difficiles : aucune erreur de la page'+(D.errs.length?' — '+D.errs.slice(0,3).join(' | '):''));
+await D.fin();
 console.log(echecs?echecs+' échec(s)':'TOUT EST BON');

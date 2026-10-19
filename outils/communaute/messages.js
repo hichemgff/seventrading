@@ -18,6 +18,7 @@
    ══════════════════════════════════════════════════════════════════════ */
 var CMM={uid:'',on:false,stop:null,poll:0,ko:'',pret:false,convs:{},vus:{},
   cid:'',msgs:{},mCid:'',mStop:null,mPoll:0,mLim:60,mKo:'',plus:{},pend:{},rendus:{},
+  mGen:0,mEssais:0,mCode:'',mRelance:0,mServ:-1,creation:{},perdus:{},retires:{},tPerdu:0,
   boite:'p',q:'',brouillons:{},avant:'fil',ecritT:0,ecritVu:{},dernierT:0,fluxSig:'',garderBas:null,
   partage:null,sel:[],pickQ:'',tEcrit:0};
 Object.assign(CM_IC,{
@@ -133,6 +134,7 @@ function cmmArreter(){
   CMM.stop=null;clearInterval(CMM.poll);CMM.poll=0;
   cmmTaire();
   CMM.on=false;CMM.pret=false;CMM.convs={};CMM.vus={};CMM.cid='';CMM.msgs={};CMM.pend={};CMM.rendus={};CMM.uid='';
+  CMM.creation={};CMM.perdus={};CMM.retires={};clearTimeout(CMM.tPerdu);
 }
 function cmmErreur(e){
   var code=(e&&e.code)||'';
@@ -168,27 +170,68 @@ function cmmRecevoir(snap){
   if(CMM.cid&&cmmVoit(CMM.cid))cmmMarquerLu(CMM.cid);
   neufs.forEach(cmmBulle);
 }
+// L'écoute des messages d'une conversation. Jamais pendant que la conversation se crée (le premier message) : la règle
+// de lecture relit la conversation chez Firestore, et une écoute partie avant elle serait refusée pour de bon (bug du
+// 19 octobre 2026 : « je vois pas le message envoyé »).
 function cmmEcouter(cid){
-  if(!cid||!CMM.convs[cid])return;
-  if(CMM.mCid===cid&&(CMM.mStop||CMM.mPoll))return;
+  if(!cid||!CMM.convs[cid]||CMM.creation[cid])return;
+  // déjà à l'écoute, ou une relance prévue : rien ; une écoute arrêtée sur une erreur repart
+  if(CMM.mCid===cid&&(CMM.mStop||CMM.mPoll||CMM.mRelance)&&!CMM.mKo)return;
   cmmTaire();
   CMM.mCid=cid;
-  var F=window.fbFns, db=window.fbDb, q;
-  try{q=F.query(F.collection(db,'conversations',cid,'messages'),F.orderBy('cree','desc'),F.limit(CMM.mLim))}catch(e){CMM.mKo='reseau';return}
-  var ok=function(s){if(CMM.mCid!==cid)return;CMM.mKo='';cmmMsgsRecevoir(cid,s)};
-  var ko=function(e){if(CMM.mCid!==cid)return;CMM.mKo=(e&&e.code)||'reseau';if(cid===CMM.cid)cmmFluxMaj(cid,true)};
-  if(typeof F.onSnapshot==='function'){try{CMM.mStop=F.onSnapshot(q,ok,ko)}catch(e){ko(e)}}
-  else{var t=function(){F.getDocs(q).then(ok,ko)};t();CMM.mPoll=setInterval(function(){if(!document.hidden)t()},8000)}
+  cmmBrancher(cid,CMM.mGen);
 }
-function cmmTaire(){if(CMM.mStop)try{CMM.mStop()}catch(_){}CMM.mStop=null;clearInterval(CMM.mPoll);CMM.mPoll=0;CMM.mCid='';CMM.mKo=''}
+function cmmBrancher(cid,gen){
+  CMM.mRelance=0;
+  var F=window.fbFns, db=window.fbDb, q;
+  try{q=F.query(F.collection(db,'conversations',cid,'messages'),F.orderBy('cree','desc'),F.limit(CMM.mLim))}catch(e){cmmEcouteEchec(cid,gen,e);return}
+  var ok=function(s){
+    if(CMM.mGen!==gen)return;
+    var avant=CMM.mKo||CMM.mEssais;CMM.mKo='';CMM.mEssais=0;CMM.mCode='';
+    // une réponse de Firestore lui-même (pas seulement ce que cet appareil a gardé) : de quoi dire qu'un message n'est pas arrivé
+    if(!(s&&s.metadata&&s.metadata.fromCache))CMM.mServ=gen;
+    cmmMsgsRecevoir(cid,s);
+    if(avant&&cid===CMM.cid)cmmFluxMaj(cid,true);
+  };
+  var ko=function(e){cmmEcouteEchec(cid,gen,e)};
+  if(typeof F.onSnapshot==='function'){try{CMM.mStop=F.onSnapshot(q,ok,ko)}catch(e){ko(e)}}
+  else{var t=function(){F.getDocs(q).then(ok,ko)};t();CMM.mPoll=setInterval(function(){if(!document.hidden&&CMM.mGen===gen)t()},8000)}
+}
+// L'écoute a échoué : elle repart d'elle-même, de plus en plus tard (une règle publiée il y a peu se propage, la
+// conversation vient d'être créée, le réseau revient) ; après la dernière relance, la conversation le dit (Réessayer).
+var CMM_RELANCES=[700,1800,4500,10000,25000];
+function cmmEcouteEchec(cid,gen,e){
+  if(CMM.mGen!==gen)return;
+  var code=(e&&e.code)||'reseau';
+  if(CMM.mStop)try{CMM.mStop()}catch(_){}
+  CMM.mStop=null;clearInterval(CMM.mPoll);CMM.mPoll=0;clearTimeout(CMM.mRelance);CMM.mRelance=0;
+  CMM.mCode=code;
+  if(CMM.mEssais<CMM_RELANCES.length){
+    var d=CMM_RELANCES[CMM.mEssais++];
+    CMM.mRelance=setTimeout(function(){if(CMM.mGen===gen&&CMM.mCid===cid)cmmBrancher(cid,gen)},d);
+  }else CMM.mKo=code;
+  if(code!=='permission-denied')console.warn('Messages de la conversation :',code);
+  if(cid===CMM.cid)cmmFluxMaj(cid,true);
+}
+function cmmTaire(){
+  if(CMM.mStop)try{CMM.mStop()}catch(_){}
+  CMM.mStop=null;clearInterval(CMM.mPoll);CMM.mPoll=0;clearTimeout(CMM.mRelance);CMM.mRelance=0;
+  CMM.mCid='';CMM.mKo='';CMM.mCode='';CMM.mEssais=0;CMM.mGen++;
+}
+// « Réessayer » : l'écoute repart de zéro.
+function cmmRelancer(){var cid=CMM.cid;if(!cid)return;cmmTaire();cmmEcouter(cid);cmmFluxMaj(cid,true)}
+// Deux messages pareils : le même auteur, le même instant, le même texte.
+function cmmPareil(L,x){return (L||[]).some(function(y){return y.uid===x.uid&&y.cree===x.cree&&y.texte===x.texte})}
 function cmmMsgsRecevoir(cid,snap){
   var L=[];
   snap.forEach(function(d){var x=d.data()||{};
     L.push({id:d.id,uid:String(x.uid||''),texte:String(x.texte||''),cree:Number(x.cree)||0,p:x.p&&typeof x.p==='object'?x.p:null,aime:x.aime&&typeof x.aime==='object'?x.aime:{}})});
   L.sort(function(a,b){return a.cree-b.cree||(a.id<b.id?-1:1)});
   CMM.plus[cid]=L.length>=CMM.mLim;
-  // Les messages partis d'ici qui sont arrivés quittent la file d'attente.
-  CMM.pend[cid]=(CMM.pend[cid]||[]).filter(function(x){return x.echec||!L.some(function(y){return y.uid===x.uid&&y.cree===x.cree&&y.texte===x.texte})});
+  // Les messages partis d'ici quittent la file d'attente une fois arrivés et confirmés par Firestore. Encore en route,
+  // ils y restent (l'écoute les montre déjà) : si Firestore refuse l'écriture, il les retire de l'écoute, et ils
+  // reviennent ici « Non envoyé · Réessayer » au lieu de disparaître.
+  CMM.pend[cid]=(CMM.pend[cid]||[]).filter(function(x){return x.echec||x.envoi||!cmmPareil(L,x)});
   CMM.msgs[cid]=L;
   if(cid===CMM.cid)cmmFluxMaj(cid);
   if(cmmVoit(cid))cmmMarquerLu(cid);
@@ -521,8 +564,12 @@ function cmmFluxMaj(cid,force){
 function cmmEnBas(doux){var f=document.getElementById('cmm-flux');if(f)f.scrollTo({top:f.scrollHeight,behavior:doux&&!cmCalme()?'smooth':'auto'});var n=document.getElementById('cmm-neuf');if(n)n.hidden=true}
 function cmmFluxHTML(cid){
   var m=cmmMoi(), c=CMM.convs[cid], o=cmmAutreDuCid(cid), nom=cmmNom(o,c), masq=(c&&c.masque&&c.masque[m])||0;
-  if(CMM.mKo==='permission-denied')return cmmVideHTML('cadenas','Ces messages ne se lisent pas','La règle Firestore des messages n’est pas encore publiée.','');
-  var L=(CMM.msgs[cid]||[]).concat(CMM.pend[cid]||[]).filter(function(x){return x.cree>masq}).sort(function(a,b){return a.cree-b.cree});
+  // ce que l'écoute a reçu (un message encore en route garde son « Envoi… »), puis la file qu'elle n'a pas encore
+  var M=CMM.msgs[cid]||[], P=CMM.pend[cid]||[];
+  var L=M.map(function(y){var x=y.uid===m&&P.filter(function(z){return z.envoi&&z.cree===y.cree&&z.texte===y.texte})[0];return x?Object.assign({},y,{envoi:true}):y})
+    .concat(P.filter(function(x){return !cmmPareil(M,x)})).filter(function(x){return x.cree>masq});
+  var perdu=cmmPerdu(cid,c,L,masq);if(perdu)L.push(perdu);
+  L.sort(function(a,b){return a.cree-b.cree});
   var R=CMM.rendus[cid], init=!R; if(!R)R=CMM.rendus[cid]={};
   var h=CMM.plus[cid]?'<button type="button" class="cmm-plus" data-f="plus" onclick="cmmPlus()">Voir les messages plus anciens</button>':cmmDebutHTML(o,nom,c);
   var mesM=function(a,b){return a&&b&&a.uid===b.uid&&b.cree-a.cree<180000&&cmIso(a.cree)===cmIso(b.cree)&&!a.p&&!b.p};
@@ -543,9 +590,47 @@ function cmmFluxHTML(cid){
     var st=der.echec?'':der.envoi?'Envoi…':c&&c.lu&&(c.lu[o]||0)>=der.cree&&cmmBoiteVuPermis(c)?'Vu':'Envoyé';
     if(st)h+='<div class="cmm-st'+(st==='Vu'?' vu':'')+'">'+st+'</div>';
   }
+  h+=cmmAlerteHTML();
   if(c&&cmmEcrit(c))h+='<div class="cmm-m lui deb fin ecrit" aria-hidden="true"><span class="cmm-m-av">'+cmAv(o,nom,'s',false)+'</span><div class="cmm-m-c"><div class="cmm-bulle cmm-dots"><i></i><i></i><i></i></div></div></div>'
     +'<span class="cmm-sr">'+esc(nom)+' écrit…</span>';
   return h;
+}
+// Les messages ne se lisent pas (encore) : un bandeau sous le fil, les messages déjà là restent ; rien pendant la
+// première relance (la conversation qui vient d'être créée), puis « Nouvel essai… », puis Réessayer.
+function cmmAlerteHTML(){
+  if(!(CMM.mKo||CMM.mEssais>=2))return '';
+  var refus=(CMM.mKo||CMM.mCode)==='permission-denied', fin=!!CMM.mKo;
+  return '<div class="cmm-alerte" role="status">'+cmI(refus?'cadenas':'bulle')
+    +'<span><b>'+(refus?'Ces messages ne se lisent pas pour l’instant':'Les messages ne se chargent pas')+'</b>'
+    +'<em>'+(fin?(refus?'Firestore refuse leur lecture. Une règle publiée il y a peu met quelques minutes à s’appliquer partout.':'Vérifie ta connexion.'):'Nouvel essai en cours…')+'</em></span>'
+    +(fin?'<button type="button" class="cmm-cap" data-f="relancer" onclick="cmmRelancer()">Réessayer</button>':'')+'</div>';
+}
+// Ton dernier message que la boîte annonce mais que Firestore n'a pas (refusé, ou parti d'un appareil fermé trop tôt) :
+// il revient « Pas arrivé · Renvoyer ». Seulement d'après une réponse de Firestore lui-même, jamais pendant un envoi,
+// et seulement s'il manque depuis 6 secondes (un autre appareil reçoit la conversation un instant avant le message).
+var CMM_PERDU_MS=6000;
+function cmmPerdu(cid,c,L,masq){
+  var m=cmmMoi(), d=c&&c.dernier;
+  if(!d||d.uid!==m||d.r||d.p||!d.t||CMM.mCid!==cid||CMM.mServ!==CMM.mGen||CMM.mKo||CMM.mEssais){delete CMM.perdus[cid];return null}
+  var cr=Number(d.cree)||0;
+  if(!cr||cr<=masq||CMM.retires[cid+':'+cr]||L.some(function(x){return x.cree>=cr})){delete CMM.perdus[cid];return null}
+  var P=CMM.perdus[cid];
+  if(!P||P.cree!==cr)P=CMM.perdus[cid]={cree:cr,t:Date.now()};
+  var reste=CMM_PERDU_MS-(Date.now()-P.t);
+  if(reste>0){clearTimeout(CMM.tPerdu);CMM.tPerdu=setTimeout(function(){if(CMM.cid===cid)cmmFluxMaj(cid,true)},reste+60);return null}
+  return {id:'perdu-'+cr,uid:m,texte:String(d.t),cree:cr,p:null,aime:{},echec:true,perdu:true};
+}
+// Renvoyer un message perdu : tel quel ; coupé dans la boîte (140 caractères), son début revient dans le champ.
+function cmmRenvoyer(cree){
+  var cid=CMM.cid, c=CMM.convs[cid], d=c&&c.dernier;if(!d||Number(d.cree)!==Number(cree))return;
+  var t=String(d.t||'');if(!t)return;
+  if(/…$/.test(t)&&t.length>=120){
+    var ta=document.getElementById('cmm-ta');
+    if(ta){ta.value=t.replace(/…$/,'');cmmSaisie(ta,true);try{ta.focus({preventScroll:true});ta.setSelectionRange(ta.value.length,ta.value.length)}catch(_){}}
+    return;
+  }
+  delete CMM.perdus[cid];
+  cmmEnvoyer(cid,t,null);
 }
 // « Vu » : seulement quand l'autre a accepté la conversation (une demande ne dit pas qu'elle a été lue).
 function cmmBoiteVuPermis(c){var o=cmmAutreDe(c);return !!((c.ok&&c.ok[o])||((c.lu&&c.lu[o])&&cmmSuisPar(c)))}
@@ -567,13 +652,20 @@ function cmmMsgHTML(x,o){
     +(o.moi?'':'<span class="cmm-m-av">'+(o.fin?cmAv(o.o,o.nom,'s',false):'')+'</span>')
     +'<div class="cmm-m-c"><span class="cmm-sr">'+esc(qui)+' : </span>'+corps
       +(aime.length?'<span class="cmm-m-coeur" aria-hidden="true">'+cmI('coeur')+(aime.length>1?'<em>2</em>':'')+'</span>':'')
-      +(x.echec?'<button type="button" class="cmm-reessai" data-f="re-'+id+'" onclick="cmmReessayer(\''+id+'\')">Non envoyé · Réessayer</button>':'')
+      +(x.perdu?'<button type="button" class="cmm-reessai" data-f="re-'+id+'" onclick="cmmRenvoyer('+Number(x.cree)+')" data-tip="Firestore n’a pas ce message : il n’est pas arrivé chez '+esc(o.nom)+'.">Pas arrivé · Renvoyer<span class="cmm-sr"> : Firestore n’a pas ce message, il n’est pas arrivé chez '+esc(o.nom)+'</span></button>'
+        :x.echec?'<button type="button" class="cmm-reessai" data-f="re-'+id+'" onclick="cmmReessayer(\''+id+'\')" data-tip="'+esc(cmmRaison(x.err))+'">Non envoyé · Réessayer<span class="cmm-sr"> : '+esc(cmmRaison(x.err))+'</span></button>':'')
     +'</div>'
     +(x.envoi||x.echec?'':'<span class="cmm-m-act"><time class="cmm-m-h">'+cmmHM(x.cree)+'</time>'
       +'<button type="button" class="cmm-m-b'+(moiAime?' on':'')+'" data-f="c-'+id+'" onclick="cmmAimer(\''+id+'\')" aria-pressed="'+moiAime+'" aria-label="'+(moiAime?'Retirer ton like':'Liker ce message')+'">'+cmI('coeur')+'</button>'
       +(o.moi?'<button type="button" class="cmm-m-b" data-f="r-'+id+'" onclick="cmmRetirer(\''+id+'\')" aria-label="Retirer ce message">'+cmI('poubelle')+'</button>':'')
     +'</span>')
     +'</div>';
+}
+// Pourquoi un message n'est pas parti (la bulle de « Non envoyé »).
+function cmmRaison(code){
+  if(code==='permission-denied')return 'Firestore a refusé ce message. Une règle publiée il y a peu met quelques minutes à s’appliquer : réessaie dans un instant.';
+  if(code==='unavailable'||code==='deadline-exceeded')return 'Le réseau n’a pas répondu.';
+  return 'Le message n’est pas parti'+(code?' ('+code+')':'')+'.';
 }
 // Une publication envoyée : une petite carte (l'auteur, l'image ou la courbe, le début du texte) ; un clic l'ouvre en grand.
 function cmmPostCarteHTML(p){
@@ -660,12 +752,19 @@ async function cmmEnvoyer(cid,texte,p){
   if(cid===CMM.cid){cmmFluxMaj(cid,true);cmmEnBas(false)}
   try{
     await cmmEcrireConv(cid,o,x.texte,p,now);
+    // la conversation existe chez Firestore : l'écoute de ses messages peut partir (elle montrera celui-ci en route)
+    if(cid===CMM.cid&&CMM.mCid!==cid)cmmEcouter(cid);
     var F=window.fbFns, d={uid:m,texte:x.texte,cree:now};if(p)d.p=p;
     await F.addDoc(F.collection(window.fbDb,'conversations',cid,'messages'),d);
     x.envoi=false;
+    // déjà dans l'écoute : il quitte la file ; sinon il y reste « Envoyé » jusqu'à ce qu'elle le reçoive
+    if(cmmPareil(CMM.msgs[cid],x))CMM.pend[cid]=(CMM.pend[cid]||[]).filter(function(y){return y!==x});
     if(cid===CMM.cid&&CMM.mCid!==cid)cmmEcouter(cid);
   }catch(e){
     x.envoi=false;x.echec=true;x.err=(e&&e.code)||'';
+    // Firestore l'a refusé après que l'écoute l'a montré : il revient dans la file, « Non envoyé · Réessayer »
+    var P=CMM.pend[cid]=CMM.pend[cid]||[];if(P.indexOf(x)<0)P.push(x);
+    console.warn('Message non envoyé :',x.err||e);
     if(x.err==='permission-denied'&&!Object.keys(CMM.convs).length){CMM.ko='regle';cmmMaj()}
   }
   if(cid===CMM.cid){cmmFluxMaj(cid,true);cmmFilEtat()}
@@ -682,12 +781,15 @@ async function cmmEcrireConv(cid,o,texte,p,now){
   if(c){await F.updateDoc(ref,maj);cmmLocal(cid,maj);return}
   var nv={membres:[m,o].sort(),cree:now,maj:now,dernier:dern,lu:{},ok:{},noms:{}};
   nv.lu[m]=now;nv.ok[m]=true;if(mn)nv.noms[m]=mn;var on=cmmNom(o,null);if(on!=='Un trader')nv.noms[o]=on;
+  // le temps que Firestore la confirme, personne n'écoute ses messages (la règle de lecture la relit chez lui)
+  CMM.creation[cid]=1;
   try{await F.setDoc(ref,nv);CMM.convs[cid]=Object.assign({id:cid},JSON.parse(JSON.stringify(nv)))}
   catch(e){
     // Créée entre-temps de l'autre côté : la règle refuse de la recréer, on la met à jour.
     if(e&&e.code==='permission-denied'){await F.updateDoc(ref,maj);return}
     throw e;
   }
+  finally{delete CMM.creation[cid]}
 }
 // Une écriture en points (« lu.moi ») appliquée tout de suite ici, avant que l'écoute ne la renvoie.
 function cmmLocal(cid,maj){
@@ -758,13 +860,15 @@ async function cmmRetirer(id){
   if(!await jdConfirmer({titre:'Retirer ce message ?',texte:'Il disparaît pour vous deux.',ok:'Retirer',annuler:'Annuler',danger:true}))return;
   var F=window.fbFns;
   try{
-    await F.deleteDoc(F.doc(window.fbDb,'conversations',cid,'messages',id));
-    CMM.msgs[cid]=(CMM.msgs[cid]||[]).filter(function(y){return y.id!==id});
-    // Le dernier message de la conversation : la boîte dit « Tu as retiré un message ».
+    CMM.retires[cid+':'+x.cree]=1;
+    // Le dernier message de la conversation : la boîte dit « Tu as retiré un message » — écrit avant de le retirer,
+    // pour qu'un autre appareil ne le croie jamais « pas arrivé ».
     if(c&&c.dernier&&c.dernier.uid===cmmMoi()&&c.dernier.cree===x.cree){
       var u={dernier:{t:'',uid:cmmMoi(),cree:x.cree,r:1}};
       cmmLocal(cid,u);await F.updateDoc(F.doc(window.fbDb,'conversations',cid),u);
     }
+    await F.deleteDoc(F.doc(window.fbDb,'conversations',cid,'messages',id));
+    CMM.msgs[cid]=(CMM.msgs[cid]||[]).filter(function(y){return y.id!==id});
     CMM.fluxSig='';cmmFluxMaj(cid,true);cmmListeMaj();
   }catch(e){cmmRefus(e)}
 }

@@ -169,6 +169,13 @@ html.cmx .cmm{height:calc(100dvh - 110px)}
 .cmm-m.lui.neuf .cmm-m-c{transform-origin:0 100%}
 @keyframes cmm-bulle{from{opacity:0;transform:translateY(14px) scale(.86)}}
 .cmm-st{align-self:flex-end;margin:4px 6px 0 0;font-size:11.5px;font-weight:500;color:rgba(235,235,245,.5)}
+/* les messages ne se lisent pas (encore) : un bandeau sous le fil ; les messages déjà là restent */
+.cmm-alerte{align-self:center;display:flex;align-items:center;gap:12px;max-width:min(560px,100%);margin:14px 0 4px;padding:10px 12px 10px 14px;border-radius:16px;background:#2C2C2E;text-align:left}
+.cmm-alerte>svg{flex:0 0 auto;width:18px;height:18px;color:rgba(235,235,245,.72)}
+.cmm-alerte>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cmm-alerte b{font-size:13.5px;font-weight:600;color:#fff}
+.cmm-alerte em{font-style:normal;font-size:12.5px;line-height:1.4;color:rgba(235,235,245,.6)}
+.cmm-alerte>.cmm-cap{flex:0 0 auto;margin-left:auto}
 .cmm-st.vu{color:rgba(235,235,245,.72)}
 /* « écrit… » : trois points dans une bulle */
 .cmm-dots{display:inline-flex;align-items:center;gap:5px;height:38px;padding:0 15px}

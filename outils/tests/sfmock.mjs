@@ -23,6 +23,10 @@ export async function communaute(p,opts={}){
         const L={ref,next,err,on:true};ecoutes.push(L);
         const tirer=()=>{if(!L.on)return;
           if(dmKo(ref.path)){L.on=false;const e=new Error('denied');e.code='permission-denied';if(err)err(e);return}
+          // Comme la règle de lecture des messages, qui relit la conversation chez Firestore : une conversation encore en
+          // route (opts.dmCourse) ou une lecture refusée (window.__dmLectureKo) → refusée pour de bon, comme le vrai SDK.
+          const mc=/^conversations\/([^/]+)\/messages$/.exec(ref.path);
+          if(mc&&((window.__enRoute||{})['conversations/'+mc[1]]||(opts.dmLectureKo&&window.__dmLectureKo))){L.on=false;const e=new Error('denied');e.code='permission-denied';if(err)err(e);return}
           if(ref.id&&ref.path.split('/').length%2===0){const v=db[ref.path];next({exists:()=>!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined,id:ref.id});return}
           F.getDocs(ref.o?ref:{path:ref.path,o:[]}).then(next)};
         L.tirer=tirer;setTimeout(tirer,0);
@@ -41,6 +45,12 @@ export async function communaute(p,opts={}){
       async getDoc(d){if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}const v=db[d.path];return {exists:()=>!!v,data:()=>v}},
       async addDoc(c,v){
         if(dmKo(c.path)){const e=new Error('denied');e.code='permission-denied';throw e}
+        // Un message que Firestore refuse (opts.dmRefusMsg et window.__dmRefusMsg) : comme le vrai SDK, l'écoute le montre
+        // tout de suite (la compensation de latence), puis il disparaît quand le refus arrive, puis la promesse échoue.
+        if(opts.dmRefusMsg&&window.__dmRefusMsg&&/^conversations\/[^/]+\/messages$/.test(c.path)){
+          const id='x'+(nid++);db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));relancer();
+          await new Promise(r=>setTimeout(r,300));delete db[c.path+'/'+id];relancer();
+          await new Promise(r=>setTimeout(r,60));const e=new Error('denied');e.code='permission-denied';throw e}
         relancer();
         if(opts.strict&&c.path==='posts'&&Object.keys(v).some(k=>!['uid','pseudo','texte','img','cree','votes','nCom'].includes(k))){const e=new Error('denied');e.code='permission-denied';throw e}
         const id='x'+(nid++);refuse('addDoc',c.path+'/'+id,v);db[c.path+'/'+id]=JSON.parse(JSON.stringify(v));return {id}},
@@ -50,7 +60,12 @@ export async function communaute(p,opts={}){
         // une conversation déjà là : la règle refuse de la recréer (setDoc d'un document existant = mise à jour)
         if(/^conversations\/[^/]+$/.test(d.path)&&db[d.path]){const e=new Error('denied');e.code='permission-denied';throw e}
         relancer();
-        refuse('setDoc',d.path,v);db[d.path]=JSON.parse(JSON.stringify(v))},
+        refuse('setDoc',d.path,v);db[d.path]=JSON.parse(JSON.stringify(v));
+        // La création d'une conversation que Firestore met un moment à confirmer (opts.dmCourse, en ms) : l'écoute des
+        // conversations la voit tout de suite (comme le vrai SDK), Firestore ne l'a pas encore.
+        if(opts.dmCourse&&/^conversations\/[^/]+$/.test(d.path)){
+          (window.__enRoute=window.__enRoute||{})[d.path]=true;
+          await new Promise(r=>setTimeout(r,opts.dmCourse));delete window.__enRoute[d.path]}},
       async deleteDoc(d){if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}delete db[d.path];relancer()},
       async updateDoc(d,m){if(dmKo(d.path)){const e=new Error('denied');e.code='permission-denied';throw e}
         const o=db[d.path];if(!o)throw new Error('absent');refuse('updateDoc',d.path,m);

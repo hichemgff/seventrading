@@ -478,7 +478,7 @@ match /direct/{uid} {
 }
 ```
 
-### Règle Firestore des messages privés (« conversations », À PUBLIER, 19 octobre 2026)
+### Règle Firestore des messages privés (« conversations », publiée le 19 octobre 2026)
 
 Sans elle, la boîte le dit (« La messagerie n'est pas encore ouverte », `CMM.ko = 'regle'`) et rien ne part ; le reste de la
 Communauté marche. Seuls les deux membres lisent une conversation et ses messages ; chacun n'écrit que sa clé (`lu`, `ok`,
@@ -2183,6 +2183,30 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
     (un clic l'ouvre en grand), le brouillon gardé par conversation, Entrée envoie (Maj + Entrée : une ligne ; au doigt, Entrée fait une ligne et le bouton
     envoie), un message qui n'est
     pas parti le dit et se renvoie (`cmmReessayer`) ;
+  - **l'envoi, à toute épreuve** (bug du 19 octobre 2026, capture de l'utilisateur : « je vois pas le message envoyé » — la
+    conversation dans la boîte, « Toi : Ce premier message est … », le fil vide ; reproduit avec le vrai SDK et les règles dans
+    l'émulateur, `regles/messages.mjs`) :
+    - **le premier message** crée la conversation (`cmmEcrireConv`) : tant que Firestore ne l'a pas confirmée (`CMM.creation[cid]`),
+      personne n'écoute ses messages — la règle de lecture relit la conversation chez Firestore, et l'écoute partait sur l'écho
+      local de la conversation (`cmmRecevoir`), avant elle : refusée pour de bon (`permission-denied`), le fil disait « ne se lisent
+      pas » ; l'écoute part une fois la conversation confirmée (`cmmEnvoyer`) ;
+    - **la file d'attente** (`CMM.pend`) : un message parti d'ici y reste tant que Firestore ne l'a pas confirmé (l'écoute le montre
+      déjà, sans doublon, « Envoi… ») ; refusé, il revient **« Non envoyé · Réessayer »** et sa bulle dit pourquoi (`cmmRaison` :
+      « Firestore a refusé ce message. Une règle publiée il y a peu met quelques minutes à s'appliquer… ») — avant, l'écho local
+      le sortait de la file, puis Firestore le retirait de l'écoute : il disparaissait sans un mot ;
+    - **un message perdu** (`cmmPerdu`) : ton dernier message que la boîte annonce (`dernier`) mais que Firestore n'a pas (refusé
+      avant le correctif, ou parti d'un appareil fermé trop tôt) revient **« Pas arrivé · Renvoyer »** (`cmmRenvoyer` : tel quel,
+      ou son début dans le champ s'il était coupé à 140 caractères) — seulement d'après une réponse de Firestore lui-même
+      (`CMM.mServ`, pas le cache), et seulement s'il manque depuis 6 s (`CMM_PERDU_MS` : un autre appareil du même trader reçoit
+      la conversation un instant avant le message) ; retirer son dernier message écrit la boîte d'abord (`dernier.r`), puis le
+      retire (`CMM.retires`) : jamais « Pas arrivé » ;
+    - **l'écoute qui échoue repart d'elle-même** (`cmmEcouteEchec`, `CMM_RELANCES` : 0,7 s, 1,8 s, 4,5 s, 10 s, 25 s ; une
+      génération `CMM.mGen` écarte les réponses d'une écoute d'avant) : rien pendant la première relance, « Nouvel essai en
+      cours… » ensuite, puis **un bandeau sous le fil** (`cmmAlerteHTML`, `.cmm-alerte` : « Ces messages ne se lisent pas pour
+      l'instant » ou « Les messages ne se chargent pas », **Réessayer** `cmmRelancer`) — les messages déjà là, le début de la
+      conversation et le champ restent (avant, la page « ne se lisent pas » remplaçait tout) ;
+    - une règle Firestore publiée met **jusqu'à quelques minutes à s'appliquer partout** (davantage pour les écoutes déjà
+      ouvertes) : juste après une publication, une requête peut passer et la suivante être refusée ;
   - **une demande** : « X veut t'envoyer un message », Bloquer (rouge) · Supprimer · **Accepter** (or) ; un trader bloqué ne
     peut plus écrire (la règle le refuse aussi), Débloquer ;
   - **envoyer une publication** (l'avion d'une publication du Fil, `cmmPartager`) : une feuille, « À : » et la recherche, un ou
@@ -2218,7 +2242,13 @@ wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubrique
   n'est pas acceptée ; la volatilité et le taux à 10 ans en gris ; six marchés puis « Voir les 4 autres » ; les traders d'un
   $cashtag lus dans Comparer seulement ; cinq publications écoutées en direct.
 - Tests : `cmplein.mjs` (le plein écran et le réseau de trading), `cmmsg.mjs` (les messages) — 1440 900 et 390 844 ; le Firestore
-  simulé de `sfmock.mjs` (`communaute(p, {dm:true})` : les conversations, `onSnapshot`, `dmKo` pour la règle absente ;
+  simulé de `sfmock.mjs` (`communaute(p, {dm:true})` : les conversations, `onSnapshot`, `dmKo` pour la règle absente ; comme le
+  vrai SDK, `dmCourse` (ms) — la conversation créée se voit tout de suite, Firestore la confirme plus tard, une écoute de ses
+  messages partie avant est refusée —, `dmRefusMsg` (avec `window.__dmRefusMsg`) — un message se montre puis disparaît, refusé —
+  et `dmLectureKo` (avec `window.__dmLectureKo`) — la lecture des messages refusée ; section 9 de `cmmsg.mjs`, les envois
+  difficiles) ; **le vrai SDK** : `regles/messages.mjs` (la page de Minotor, le SDK Firebase 10.12.0 de la production et
+  `regles/firestore.rules` dans l'émulateur ; `JD_FIREBASE` = le dossier du paquet npm firebase, installé hors du dépôt ; côté
+  Node, l'API REST de l'émulateur ; `LAT=150` ajoute la latence d'un vrai réseau, appliquée par Chromium) ;
   `marcheSimule(p, {agenda})` : les cours et deux annonces fortes) ; `apple.mjs` / `vert.mjs` ont les états « commu messages »,
   « commu conversation », « commu activité », « commu recherche », « commu cashtag ».
 
@@ -5833,9 +5863,10 @@ node geoo.mjs            # cartes 320×599
 node sfeed.mjs 1440 900  # le Fil : stories, compositeur, posts, likes, commentaires, une séance publiée (et l'enveloppe quand Firestore refuse), le profil façon Instagram, le classement des payouts (et 390 844, « strict » pour des règles strictes)
 node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fil (Tout · Séances · Payouts · Analyses, Macro · Micro, « Pour toi » en menu), partager sa séance = son graphique relié au compte (un seul « Partager » dans le raccourci, plus de puce « Graphique », publiée avec sa séance — le même net — et montrée en graphique ; une séance saisie à la main part sans graphique), l'enveloppe d'une séance et de son graphique (1 900 caractères, le texte en garde 400), la catégorie en pastille, le repartage, la bande d'un payout certifié, l'annonce et son verdict, le carrousel (« 2/3 », la troisième image qui attend, la visionneuse ← →), le graphique relié au compte (monté quand on le voit, petit et immobile, « Agrandir » : unités, trades, Échap), noter une séance (souris, clavier, la moyenne), repartager puis retirer, partager en un clic un payout (son certificat dessiné tout seul), un challenge validé, son graphique, trois images, une annonce, une news ; Explorer (le titre et Trouver vos traders ; à la une : ses cartes et leurs points, le défilement seul, la pause, un point qui prend la main, ← → et le focus, « Voir le profil » ; les traders à découvrir : Pour toi, les plus suivis et leurs rangs, les plus performants au clavier, jamais un montant ; Par prop firm et la feuille d'une firme, Échap ; les filtres de la mosaïque ; pseudo, numéro et son empreinte, lier / retirer, la règle « annuaire » absente, autour de moi et dans ta ville, apparaître, contacts ; la mosaïque et la publication en grand ← → Échap), mon mur ; rien qui déborde, rien de natif, aucun title (et 390 844 : cibles de 40 px)
 node cmplein.mjs 1440 900 # la Communauté en plein écran : l'entrée par le menu (la barre et le menu de l'app s'effacent), les rubriques, la recherche (« / »), l'Activité, « Le marché » (six puis « Voir les 4 autres », les tons — la volatilité et le taux en gris —, l'heure de Paris), « Aujourd'hui » (« Commenter »), les tendances, un $cashtag (le lien, le filtre, sa carte, ceux qui l'ont tradé, « Publier sur $NQ »), les nouvelles publications en direct (la pastille, posées en tête sans recharger), Échap qui quitte ; le mode clair ; rien de natif ni qui déborde (et 390 844 : la barre d'onglets du bas, la bande des marchés)
-node cmmsg.mjs 1440 900   # les messages privés : la boîte (Principal, Demandes, non-lus, pastille), une conversation (jours et heures de Paris, « Vu »), envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande (accepter, supprimer, bloquer, débloquer), envoyer une publication à plusieurs, nouveau message, « Message » d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle absente ; rien de natif ni qui déborde (et 390 844)
+node cmmsg.mjs 1440 900   # les messages privés : la boîte (Principal, Demandes, non-lus, pastille), une conversation (jours et heures de Paris, « Vu »), envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande (accepter, supprimer, bloquer, débloquer), envoyer une publication à plusieurs, nouveau message, « Message » d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle absente ; les envois difficiles (le premier message pendant que la conversation se crée, un message refusé qui ne disparaît pas, « Pas arrivé · Renvoyer », un message retiré, la lecture refusée et son bandeau) ; rien de natif ni qui déborde (et 390 844)
 node regles/conversations.mjs 8085 # la règle Firestore des conversations dans l'émulateur de Google (le jar et @firebase/rules-unit-testing installés hors du dépôt ; 50 scénarios)
 node regles/complet.mjs 8095   # le fichier de règles complet de la console (regles/firestore.rules) dans l'émulateur : les 50 scénarios des conversations et 28 sur les règles d'avant ; une erreur de syntaxe est dite tout de suite
+JD_FIREBASE=<paquet firebase> node regles/messages.mjs 8097 # les messages privés avec le VRAI SDK Firebase 10.12.0 et les règles publiées dans l'émulateur : le premier message pendant que la conversation se crée, un message refusé (« Non envoyé · Réessayer »), un message perdu (« Pas arrivé · Renvoyer », l'autre le lit), deux appareils (jamais « Pas arrivé » pendant un envoi ni après un message retiré), la lecture refusée (bandeau, Réessayer) ; LAT=150 N=8 : la latence d'un vrai réseau
 node cmcoms.mjs 1440 900  # les commentaires : liker un commentaire (votes.<uid>.c, un second clic le retire, un like refusé qui revient), répondre (la mention, le bandeau, rangée sous le commentaire du haut, re = son identifiant — « strict » : la règle refuse re, l'enveloppe le garde —, replier, répondre à sa réponse, Échap, supprimer), en grand (le like, répondre, Échap qui cesse de répondre sans fermer), le certificat d'un payout entier dans la publication en grand (une image, puis un carrousel) ; rien de natif, aucun title (et 390 844)
 node svtest.mjs 1440 900 # la page profil façon Instagram : la photo ronde, publications · abonnés · abonnements (la liste en feuille), bio, prop firms, 4 semaines, les records à la une, l'année et côte à côte en feuilles, Aperçu (le mur) et Trophées, une tuile en grand (← →, Échap rend le focus), Suivre, mon profil (Enregistrés), depuis le fil (et 390 844)
 node svabo.mjs           # profils privés, demandes d'abonnement
