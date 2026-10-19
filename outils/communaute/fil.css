@@ -300,203 +300,6 @@ html.sf-bloque{overflow:hidden}
   color:#fff;border:0;background:var(--cm-verre);transition:background .2s}
 .cm-retour:hover{background:var(--cm-verre-h)}
 .cm-retour svg{width:16px;height:16px;stroke-width:2}
-/* ═══ LE PROFIL, FAÇON INSTAGRAM (18 octobre 2026) ═══
-   La photo ronde, à côté : le pseudo et ses boutons, puis les publications, abonnés et abonnements en chiffres ;
-   dessous la bio, ses prop firms et ses 4 dernières semaines ; ses records en bulles (les « à la une ») ; les
-   onglets ; le mur. La couverture choisie ne teinte plus qu'une nappe douce derrière la photo. */
-.cm-ig{max-width:960px;width:100%;margin:0 auto}
-.cm-ig-h{padding:24px 26px 18px;border-radius:28px;overflow:hidden;
-  background-image:radial-gradient(120% 90% at 0% 0%,hsl(var(--hc,228) var(--sc,8%) 40% / .28),transparent 62%),var(--cm-voile)}
-.cm-ig-top{display:flex;align-items:center;gap:34px}
-.cm-ig-av{position:relative;flex:0 0 auto;display:grid;place-items:center;border-radius:50%}
-.cm-ig-av.story{cursor:pointer;padding:4px;background:var(--cm-gris)}
-.cm-ig-av.story::after{content:'';position:absolute;inset:2.5px;border-radius:50%;border:2px solid #000;pointer-events:none}
-.cm-ig-id{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
-.cm-ig-l1{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px}
-.cm-ig-l1 h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;font-size:26px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff;overflow-wrap:anywhere}
-.cm-pf-act{display:flex;align-items:center;gap:8px}
-.cm-pf-suivre{min-width:120px}
-/* les trois chiffres d'Instagram : le nombre au-dessus, le mot dessous */
-.cm-ig-n{display:flex;gap:6px}
-.cm-ig-n>*{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:92px;padding:6px 12px 6px 0;border:0;border-radius:12px;background:none;color:inherit;text-align:left}
-.cm-ig-n>button{padding-left:10px;margin-left:-10px}
-.cm-ig-n>button:hover{background:rgba(255,255,255,.06)}
-.cm-ig-n b{font-size:22px;line-height:1.15;font-weight:700;color:#fff;letter-spacing:-.02em}
-.cm-ig-n span{font-size:13px;color:var(--cm-mu)}
-.cm-ig-bio{display:flex;flex-direction:column;gap:9px;margin:18px 0 0}
-.cm-ig-f{display:flex;flex-wrap:wrap;gap:6px}
-.cm-ig-f>span{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;overflow:hidden;background:#1C1C1E}
-.cm-ig-f>span i{font-style:normal;font-size:11px;font-weight:700;color:#fff}
-.cm-ig-f>span .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none}
-.cm-ig-f>span .jd-flogo img{padding:16%}
-.cm-ig-dem{display:flex;align-items:center;gap:10px;width:100%;margin:14px 0 0;padding:10px 14px;border-radius:14px;border:0;background:var(--cm-remp);color:#fff;font-size:13.5px;text-align:left}
-.cm-ig-dem>svg{width:18px;height:18px;color:var(--cm-mu)}
-.cm-ig-dem>svg:last-child{margin-left:auto;width:15px;height:15px}
-.cm-ig-dem span{color:var(--cm-mu)}.cm-ig-dem b{color:#fff;font-weight:650}
-.cm-ig-dem:hover{background:rgba(118,118,128,.24)}
-.cm-pf-ok{position:absolute;right:2px;bottom:4px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#000}
-.cm-pf-ok svg{width:27px;height:27px}
-.cm-pf-ok svg .p{fill:#fff}.cm-pf-ok svg .c{stroke:#000;stroke-width:2.2;fill:none}
-.cm-pf-lis{display:flex;flex-wrap:wrap;gap:4px 16px}
-.cm-pf-li{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--cm-tx)}
-.cm-pf-li svg{width:15px;height:15px;color:var(--cm-mu)}
-.cm-pf-li svg.ok .p{fill:#fff}.cm-pf-li svg.ok .c{stroke:#1C1C1E;stroke-width:2.2;fill:none}
-.cm-pf-li em{font-style:normal;color:var(--cm-mu)}
-.cm-pf-li.prive{color:#fff}
-.cm-pf-bio{margin:0;max-width:62ch;font-size:14px;line-height:1.55;color:rgba(235,235,245,.86);overflow-wrap:anywhere}
-.cm-pf-bio.vide{color:var(--cm-mu2);font-style:italic}
-.cm-pf-tags{display:flex;flex-wrap:wrap;gap:6px}
-.cm-pf-tags span{height:26px;padding:0 10px;display:inline-flex;align-items:center;border-radius:999px;font-size:12px;font-weight:550;color:rgba(235,235,245,.85);background:var(--cm-piste);border:0}
-/* La photo ronde (choix de l'utilisateur : « arrondie, donc ronde ») */
-.cm-ro{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#1C1C1E}
-.cm-ro .cm-av{width:100%;height:100%;border-radius:50%;cursor:inherit}
-.cm-ro.xs{width:26px;height:26px}.cm-ro.xs .cm-av{font-size:10px}
-.cm-ro.sm{width:36px;height:36px}.cm-ro.sm .cm-av{font-size:12.5px}
-.cm-ro.lg{width:76px;height:76px}.cm-ro.lg .cm-av{font-size:25px}
-.cm-ro.xl{width:150px;height:150px}.cm-ro.xl .cm-av{font-size:46px}
-.cm-ig-av.story .cm-ro.xl{width:144px;height:144px}
-/* Les records en bulles (les « à la une » d'Instagram) : un anneau gris, le symbole et le chiffre dedans, le nom dessous */
-.cm-hl{display:flex;gap:14px;overflow-x:auto;padding:2px 4px 4px;scrollbar-width:none;scroll-snap-type:x proximity;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-.cm-hl::-webkit-scrollbar{display:none}
-.cm-hl-li{flex:0 0 auto;scroll-snap-align:start}
-.cm-hl-i{display:flex;flex-direction:column;align-items:center;gap:7px;width:88px;padding:2px 0;border:0;border-radius:14px;background:none;color:inherit;text-align:center;cursor:help}
-button.cm-hl-i{cursor:pointer}
-.cm-hl-r{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#3A3A3C;transition:transform .3s var(--cm-ressort),background .2s}
-.cm-hl-in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:70px;height:70px;border-radius:50%;background:#1C1C1E;border:2px solid #000}
-.cm-hl-in svg{width:19px;height:19px;color:var(--cm-mu)}
-.cm-hl-in b{max-width:62px;font-size:13.5px;font-weight:700;line-height:1.1;color:#fff;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-hl-in b.pos{color:#30D158}.cm-hl-in b.neg{color:#FF453A}
-.cm-hl-in svg:only-child{width:26px;height:26px;color:#fff}
-.cm-hl-i em{max-width:88px;font-style:normal;font-size:12px;font-weight:550;line-height:1.25;color:rgba(235,235,245,.85)}
-.cm-hl-i:hover .cm-hl-r{background:#48484A;transform:scale(1.03)}
-/* Les onglets : Aperçu (le mur), Trophées, Enregistrés */
-.cm-ig-tabs{align-self:center}
-.cm-ig-tabs>button{height:38px;gap:7px}
-.cm-ig-tabs>button svg{width:16px;height:16px}
-.cm-ig-tabs>button em{font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
-.cm-ig-sec{padding:4px 2px}
-/* Le mur : des tuiles carrées, serrées, comme Instagram ; au survol, le respect et les commentaires */
-.cm-mur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;border-radius:14px;overflow:hidden}
-.cm-mur .cm-tuile{border-radius:0}
-.cm-mur-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:44px 20px;border-radius:22px;background:rgba(118,118,128,.1)}
-.cm-mur-vide>svg{width:44px;height:44px;color:var(--cm-mu);stroke-width:1.4}
-.cm-mur-vide b{font-size:17px;font-weight:650;color:#fff}
-.cm-mur-vide span{max-width:380px;font-size:13.5px;line-height:1.5;color:var(--cm-mu)}
-.cm-mur-vide .cm-btn{margin-top:6px}
-.cm-tuile-sq{display:block;aspect-ratio:1;border-radius:0}
-/* Les 4 dernières semaines, sous la bio */
-.cm-ig-h .cm-pf-4s{display:flex;align-items:center;gap:22px;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--cm-ln)}
-.cm-pf-4s-n{display:flex;flex-direction:column;align-items:flex-start}
-.cm-pf-4s-n span{font-size:12px;color:var(--cm-mu);white-space:nowrap}
-.cm-pf-4s-n b{font-size:34px;line-height:1;font-weight:650;letter-spacing:-.04em;color:#fff;margin:4px 0 2px}
-.cm-pf-4s-n em{font-style:normal;font-size:12.5px;color:var(--cm-mu)}
-/* les 4 semaines : une pastille pleine par jour tradé (verte, rouge), un point blanc au cœur les jours de payout,
-   un petit point gris sans séance ; aujourd'hui sur une case grise */
-.cm-c4{display:flex;flex-direction:column;gap:3px}
-.cm-c4-j,.cm-c4-l{display:grid;grid-template-columns:repeat(7,24px);gap:3px}
-.cm-c4-j span{font-size:10.5px;font-weight:600;text-align:center;color:var(--cm-mu2)}
-.cm-c4-l>span{height:24px;display:grid;place-items:center;border-radius:8px}
-.cm-c4-l>span.auj{background:var(--cm-piste)}
-.cm-c4-l i{position:relative;display:block;width:var(--t,12px);height:var(--t,12px);border-radius:50%;animation:cm-pastille .5s var(--cm-ressort) both;animation-delay:calc(var(--n,0)*18ms)}
-.cm-c4-l i.g{background:#30D158}.cm-c4-l i.r{background:#FF453A}
-.cm-c4-l i.pay::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff}
-.cm-c4-l i.o{width:4px;height:4px;background:var(--cm-tuile);animation:none}
-@keyframes cm-pastille{from{transform:scale(0)}}
-/* Les onglets du profil */
-.cm-pf-tabs{align-self:center}
-.cm-pf-tabs>button{height:36px}
-.cm-sec{padding:18px 20px}
-.cm-sec>.cm-h3:last-child{margin-bottom:0}
-/* Les trophées : le remplissage gris d'Apple ; gagné, le disque s'éclaircit et le symbole devient blanc */
-.cm-tro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.cm-tro.tout{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.cm-tr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0;padding:14px 10px 12px;border-radius:18px;
-  background:rgba(118,118,128,.12);border:0;animation:cm-monte .6s var(--cm-doux) both;animation-delay:calc(var(--k)*50ms)}
-.cm-tr-m{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:rgba(235,235,245,.35);background:var(--cm-piste);border:0}
-.cm-tr-m svg{width:24px;height:24px}
-.cm-tr.ok .cm-tr-m{color:#fff;background:#48484A;border:0;box-shadow:none}
-.cm-tr b{font-size:13px;font-weight:600;line-height:1.25;color:#fff}
-.cm-tr:not(.ok) b{color:var(--cm-tx)}
-.cm-tr small{font-size:11.5px;line-height:1.35;color:var(--cm-mu)}
-/* le chemin vers un trophée : la piste opaque d'Apple, la part faite en gris (ce n'est ni un gain ni une perte) */
-.cm-tr-p{width:72%;height:5px;margin-top:2px;border-radius:999px;background:var(--cm-piste);overflow:hidden}
-.cm-tr-p i{display:block;height:100%;border-radius:inherit;background:var(--cm-gris)}
-.cm-tr-n{font-style:normal;font-size:11.5px;font-weight:600;color:var(--cm-mu)}
-.cm-tr-ok{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-size:11.5px;font-weight:600;color:rgba(235,235,245,.75)}
-.cm-tr-ok svg{width:13px;height:13px;stroke-width:2.4;color:rgba(235,235,245,.75)}
-/* L'histogramme de l'année : des barres pleines (séances en gris, jours verts et payouts en vert), la grille en filets */
-.cm-histo-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 16px}
-.cm-histo-tot{margin-left:auto;font-size:12.5px;color:var(--cm-mu)}
-.cm-histo-tot b{color:#fff;font-weight:650}
-.cm-histo-g{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;height:150px}
-.cm-histo-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;font-size:10.5px;color:var(--cm-mu2);margin:-6px 0}
-.cm-histo-b{position:relative;display:flex;align-items:flex-end;gap:2px;height:100%;--bar:var(--cm-gris)}
-.cm-histo-b.verts,.cm-histo-b.payouts{--bar:#30D158}
-.cm-histo-grille{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
-.cm-histo-grille i{height:1px;background:rgba(84,84,88,.4)}
-.cm-histo-grille i:last-child{background:var(--cm-tuile)}
-.cm-histo-b>div:not(.cm-histo-grille){position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;border-radius:3px}
-.cm-histo-b>div:not(.cm-histo-grille):hover{background:rgba(255,255,255,.05)}
-.cm-histo-b>div:not(.cm-histo-grille)>i{display:block;width:100%;min-height:2px;border-radius:3px 3px 1px 1px;background:var(--bar);transform-origin:bottom;animation:cm-barre .8s var(--cm-doux) both;animation-delay:calc(var(--k)*12ms)}
-.cm-histo-b>div:not(.cm-histo-grille)>i.zero{background:var(--cm-tuile)}
-.cm-histo-x{position:relative;height:18px;margin:6px 0 0 34px;font-size:10.5px;color:var(--cm-mu2)}
-.cm-histo-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
-/* étroit : un mois sur deux, les noms ne se chevauchent plus */
-@container cmpf (max-width:600px){.cm-histo-x span:nth-child(even){display:none}}
-/* Une tuile du mur : carrée ; une séance (son jour, son net publié, sa courbe), une image (le certificat d'un
-   payout aussi), une annonce, un texte. Au survol, le voile et les chiffres d'Instagram ; le symbole d'en haut à
-   droite dit un carrousel, un graphique, un certificat, un repartage. */
-.cm-tuile{position:relative;aspect-ratio:1;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px;overflow:hidden;
-  border:0;background:#161618;color:inherit;text-align:left;cursor:pointer}
-.cm-tuile.big{grid-column:span 2;grid-row:span 2}
-.cm-tuile-d{font-size:11.5px;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.cm-tuile>b{font-size:17px;font-weight:650;letter-spacing:-.02em}
-.cm-tuile.big>b{font-size:26px}
-.cm-tuile .cm-cv{position:absolute;left:0;right:0;bottom:16px}
-.cm-tuile .cm-cv svg{clip-path:none}
-.cm-tuile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.cm-tuile p{margin:0;font-size:12.5px;line-height:1.45;color:var(--cm-tx);overflow:hidden;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical}
-.cm-tuile.big p{font-size:15px;-webkit-line-clamp:9}
-.cm-t-pb,.cm-t-ev{display:flex;flex-direction:column;align-items:flex-start;gap:6px;height:100%;justify-content:center}
-.cm-t-pb .jd-flogo{width:38px;height:38px;border-radius:10px}
-.cm-t-pb b{font-size:20px;font-weight:700}
-.cm-t-pb em,.cm-t-ev em{font-style:normal;font-size:12px;color:var(--cm-mu)}
-.cm-t-ev svg{width:22px;height:22px;color:var(--cm-mu)}
-.cm-t-ev b{font-size:13.5px;font-weight:600;line-height:1.3;color:#fff;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-.cm-tuile-b{position:absolute;top:9px;right:9px;z-index:1;display:grid;place-items:center;width:24px;height:24px;color:#fff;pointer-events:none}
-.cm-tuile-b svg{width:20px;height:20px}
-.cm-tuile-n{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:15px;font-weight:700;color:#fff;
-  background:rgba(0,0,0,.45);opacity:0;transition:opacity .18s}
-.cm-tuile-n svg{width:19px;height:19px}
-.cm-tuile-n span{display:inline-flex;align-items:center;gap:6px;margin-left:16px}
-.cm-tuile:hover .cm-tuile-n,.cm-tuile:focus-visible .cm-tuile-n{opacity:1}
-/* Côte à côte (une feuille) */
-.cm-cmp{width:100%;border-collapse:collapse;font-size:13px}
-#view-commu .cm-cmp th{padding:2px 0 10px;font-weight:600;color:#fff!important;text-align:center;vertical-align:bottom;background:transparent!important;border:0!important;position:static}
-.cm-cmp th .cm-ro{display:grid;margin:0 auto 5px}
-.cm-cmp th span{display:block;max-width:90px;margin:0 auto;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-cmp td{padding:8px 4px;border-top:1px solid var(--cm-ln);color:var(--cm-mu);text-align:center;font-variant-numeric:tabular-nums}
-#view-commu .cm-cmp tbody tr:hover td{background:transparent!important}
-.cm-cmp td:first-child{text-align:left;color:var(--cm-tx);padding-left:0}
-.cm-cmp td.mieux{color:#fff;font-weight:650}
-.cm-cmp tr.h td{padding:14px 0 6px;border-top:0;font-size:11.5px;font-weight:600;color:var(--cm-mu2);text-align:left}
-.cm-cmp tr.an td{padding-top:10px}
-.cm-ans{display:inline-flex;gap:2px;flex-wrap:wrap;padding:2px;border-radius:999px;background:var(--cm-seg)}
-.cm-ans button{height:28px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:500;color:rgba(255,255,255,.88);border:0;background:transparent}
-.cm-ans button.on{color:#fff;font-weight:600;background:var(--cm-pouce)}
-/* Un profil privé, vu par les autres */
-.cm-pf-prive{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:34px 24px 30px}
-.cm-pf-cad{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pf-cad svg{width:32px;height:32px}
-.cm-pf-prive>b{font-size:18px;font-weight:650;color:#fff}
-.cm-pf-prive>p{margin:0;max-width:420px;font-size:14px;line-height:1.55;color:var(--cm-mu)}
-/* L'arrivée sur un profil */
-.cm-pf.cm-entre .cm-ig-av{animation:cm-blason .7s var(--cm-ressort) .1s both}
-@keyframes cm-blason{from{opacity:0;transform:scale(.9)}}
-.cm-pf.cm-entre .cm-ig-id,.cm-pf.cm-entre .cm-ig-bio,.cm-pf.cm-entre .cm-pf-4s{animation:cm-monte .6s var(--cm-doux) .15s both}
-.cm-pf.cm-entre .cm-hl-li{animation:cm-monte .5s var(--cm-doux) both;animation-delay:calc(.2s + var(--k,0)*40ms)}
-.cm-pf.cm-entre .cm-ig-c{animation:cm-monte .6s var(--cm-doux) .28s both}
 
 /* ═══ LES FEUILLES : modifier le profil, abonnés (le verre épais d'apple.css, sans liseré) ═══ */
 .cm-ov{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:24px}
@@ -555,59 +358,8 @@ button.cm-hl-i{cursor:pointer}
 }
 @container cmpf (max-width:760px){
   .cm-ig-h{padding:16px 16px 14px}
-  .cm-ig-top{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:14px 18px}
-  .cm-ro.xl{width:86px;height:86px}.cm-ro.xl .cm-av{font-size:28px}
-  .cm-ig-av.story .cm-ro.xl{width:80px;height:80px}
-  .cm-pf-ok{width:26px;height:26px;right:-2px;bottom:0}.cm-pf-ok svg{width:22px;height:22px}
-  .cm-ig-id{display:contents}
-  .cm-ig-l1{grid-column:1/-1;grid-row:2;flex-direction:column;align-items:stretch;gap:10px}
-  .cm-ig-l1 h2{font-size:22px}
-  .cm-pf-act{width:100%}
-  .cm-pf-act>.cm-btn{flex:1 1 auto}
-  .cm-ig-n{grid-column:2;grid-row:1;justify-content:space-around;gap:0}
-  .cm-ig-n>*{align-items:center;min-width:0;padding:6px 4px;margin:0;text-align:center}
-  .cm-ig-n>button{margin:0;padding-left:4px}
-  .cm-ig-n b{font-size:19px}
-  .cm-ig-n span{font-size:12.5px}
-  .cm-ig-id>.cm-pf-lis{grid-column:1/-1}
-  .cm-ig-bio{margin-top:14px}
-  .cm-ig-h .cm-pf-4s{justify-content:space-between;gap:12px}
-  .cm-pf-4s-n b{font-size:30px}
-  .cm-c4-j,.cm-c4-l{grid-template-columns:repeat(7,22px)}
-  .cm-c4-l>span{height:22px}
-  .cm-tro{grid-template-columns:repeat(auto-fill,minmax(118px,1fr))}
-  .cm-sec{padding:16px 14px}
-  .cm-hl{gap:8px}
-  .cm-hl-i{width:76px}
-  .cm-hl-r{width:66px;height:66px}.cm-hl-in{width:60px;height:60px}
-  .cm-hl-in b{font-size:12px;max-width:54px}
-  .cm-hl-i em{font-size:11.5px}
-  .cm-pf-tabs{align-self:stretch}
-  .cm-mur{gap:2px;border-radius:10px}
-  .cm-tuile{padding:8px}
-  .cm-tuile>b{font-size:14px}
-  .cm-tuile-d{font-size:10.5px}
-  .cm-tuile p{font-size:11px;-webkit-line-clamp:4}
-  .cm-tuile.big>b{font-size:20px}
-}
-@container cmpf (max-width:760px){
-  .cm-tro:not(.tout){display:flex;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
-  .cm-tro:not(.tout)::-webkit-scrollbar{display:none}
-  .cm-tro:not(.tout) .cm-tr{flex:0 0 134px;scroll-snap-align:start}
-  .cm-tro.tout{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @container cmpf (max-width:420px){
-  .cm-pf-act .cm-pf-edit svg{display:none}
-  /* les trois nombres tiennent à côté de la photo (« publications », « abonnements ») */
-  .cm-ig-top{column-gap:12px}
-  .cm-ro.xl{width:76px;height:76px}.cm-ro.xl .cm-av{font-size:25px}
-  .cm-ig-av.story .cm-ro.xl{width:70px;height:70px}
-  .cm-ig-n>*,.cm-ig-n>button{padding:6px 2px}
-  .cm-ig-n b{font-size:18px}
-  .cm-ig-n span{font-size:11.5px;letter-spacing:-.01em}
-  .cm-pf-4s-n b{font-size:28px}
-  .cm-c4-j,.cm-c4-l{grid-template-columns:repeat(7,20px);gap:2px}
-  .cm-c4-l>span{height:20px}
   .cm-tuile .cm-cv{bottom:8px}
 }
 @media (max-width:760px){
@@ -636,3 +388,406 @@ button.cm-hl-i{cursor:pointer}
 }
 /* Payouts du mois : le nombre, jamais le montant (comme le Classement). */
 #view-commu .cm-top .cm-nb-pay{margin-left:auto;font-size:12.5px;font-weight:600;color:rgba(235,235,245,.72);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ═══ LE MUR, EXPLORER ET LES PROFILS, REFAITS (19 octobre 2026) ═══
+   « Le mur et Explorer comme sur Instagram, en mieux » : le contenu d'abord. Une tuile du mur (le profil, ses
+   enregistrés, la mosaïque d'Explorer) est une vignette composée selon ce qu'elle porte — la courbe d'une séance
+   sur toute sa largeur et son net en grand, le certificat d'un payout ou son affiche, une image en couverture,
+   l'heure d'une annonce en grand, une citation — et ses tailles suivent la tuile (requêtes de conteneur : une
+   grande tuile d'Explorer est la même vignette en affiche). Trois colonnes serrées, les coins arrondis du
+   conteneur ; au téléphone, de bord à bord. Le profil : l'en-tête équilibré (la photo, le pseudo et ses boutons,
+   les trois nombres, la bio, ses prop firms ; à droite ses 4 dernières semaines en petite carte de chaleur), les
+   records à la une en bulles, les onglets, le mur. Au style d'Apple : le vert et le rouge pleins pour les seuls
+   résultats, l'or pour la seule action principale, ni liseré, ni lueur, ni ombre ; des arrivées en fondu, une
+   fois, rien en mouvement réduit. */
+
+/* ── Le mur : trois colonnes serrées, les coins arrondis du conteneur ── */
+.cm-mur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:18px;overflow:hidden;isolation:isolate;min-width:0}
+.cm .cm-mur>.sq.cm-tuile-sq{display:block;height:auto;aspect-ratio:1;border-radius:0;background:#1C1C1E;animation:none}
+/* le mur vide (et Explorer vide) : la tuile grise au symbole blanc, une phrase, une action */
+.cm-mur-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:48px 24px 44px;border-radius:22px;background:rgba(118,118,128,.1)}
+.cm-mur-vide-i{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;margin-bottom:6px;color:#fff;background:#3A3A3C}
+.cm-mur-vide-i svg{width:30px;height:30px}
+.cm-mur-vide>b{font-size:17px;font-weight:650;letter-spacing:-.01em;color:#fff}
+.cm-mur-vide>span:not(.cm-mur-vide-i){max-width:380px;font-size:14px;line-height:1.5;color:rgba(235,235,245,.6)}
+.cm-mur-vide .cm-btn{margin-top:8px}
+
+/* ── Une tuile : une vignette carrée ── */
+.cm-mur .cm-tuile{position:relative;aspect-ratio:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
+  padding:7%;overflow:hidden;border:0;border-radius:0;background:#151517;color:#fff;text-align:left;cursor:pointer;container:cmt / inline-size;
+  transition:transform .22s var(--cm-doux);-webkit-tap-highlight-color:transparent}
+.cm-mur .cm-tuile:active{transform:scale(.97)}
+#view-commu .cm-mur .cm-tuile:focus-visible{outline:2px solid rgba(255,255,255,.9)!important;outline-offset:-3px!important}
+/* elle paraît en fondu, une fois (cmTuilesVoir) ; une rangée en cascade légère */
+.cm-mur .cm-tuile.cm-t-at{opacity:0}
+.cm-mur .cm-tuile.cm-t-at.cm-t-vu{animation:cm-t-in .34s var(--cm-doux) both;animation-delay:calc(var(--k,0)*36ms)}
+@keyframes cm-t-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+/* le symbole d'en haut à droite : un carrousel, un graphique, un certificat, un repartage */
+.cm-tuile-b{position:absolute;top:5%;right:5%;z-index:2;display:grid;place-items:center;width:clamp(20px,9.5cqi,34px);height:clamp(20px,9.5cqi,34px);border-radius:50%;color:#fff;pointer-events:none}
+.cm-tuile-b svg{width:74%;height:74%}
+.cm-tuile.img .cm-tuile-b{background:rgba(0,0,0,.42)}
+/* au survol (et au focus) : le voile, les respects et les commentaires au centre */
+.cm-tuile-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:clamp(13px,5.4cqi,19px);font-weight:700;
+  color:#fff;background:rgba(0,0,0,.5);opacity:0;transition:opacity .2s var(--cm-doux);pointer-events:none;font-variant-numeric:tabular-nums}
+.cm-tuile-n svg{width:1.2em;height:1.2em}
+.cm-tuile-n>span{display:inline-flex;align-items:center;gap:6px;margin:0}
+.cm-tuile-n>span:last-child{margin-left:clamp(10px,5cqi,22px)}
+@media (hover:hover){.cm-mur .cm-tuile:hover .cm-tuile-n{opacity:1}}
+.cm-mur .cm-tuile:focus-visible .cm-tuile-n{opacity:1}
+/* une séance (et un graphique relié au compte) : le jour, la courbe au milieu, le net en grand */
+.cm-tuile .cm-t-h{position:relative;z-index:1;display:flex;align-items:center;gap:6px;min-width:0;max-width:calc(100% - clamp(20px,9.5cqi,34px) - 4px)}
+.cm-tuile-d{display:block;min-width:0;font-size:clamp(10px,4.2cqi,15px);line-height:1.25;font-weight:500;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-t-sym{flex:0 0 auto;font-style:normal;font-size:clamp(9.5px,3.4cqi,12.5px);font-weight:650;line-height:1;color:rgba(235,235,245,.72);padding:.32em .6em;border-radius:999px;background:#2C2C2E}
+.cm-t-cv{position:absolute;left:0;top:30%;width:100%;height:38%;overflow:visible;pointer-events:none}
+.cm-t-cv .l{fill:none;stroke-width:2.75px;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.cm-t-cv.hausse .l{stroke:#30D158}.cm-t-cv.baisse .l{stroke:#FF453A}.cm-t-cv.nul .l{stroke:#8E8E93}
+.cm-t-cv .z{stroke:#3A3A3C;stroke-width:1px;vector-effect:non-scaling-stroke}
+.cm-tuile .cm-t-bas{position:relative;z-index:1;margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;max-width:100%}
+.cm-t-net{font-size:clamp(15px,11.5cqi,64px);line-height:1;font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cm-t-st{font-style:normal;font-size:clamp(10px,3.9cqi,15px);line-height:1.25;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cm-tuile.s .cm-t-ti{display:none}
+/* un payout (ou un challenge validé) sans image : une affiche — le logo de la firme, le montant en vert, « Certifié » */
+.cm-t-lg{position:relative;z-index:1;flex:0 0 auto;display:grid;place-items:center;width:clamp(30px,17cqi,96px);height:clamp(30px,17cqi,96px);border-radius:24%;overflow:hidden;
+  background:#0D0D0F;border:1px solid rgba(255,255,255,.08);color:#fff}
+.cm-t-lg .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none;vertical-align:0}
+.cm-t-lg .jd-flogo img{padding:14%}
+.cm-t-lg>svg{width:56%;height:56%}
+.cm-t-k{font-style:normal;font-size:clamp(10px,3.9cqi,15px);font-weight:600;line-height:1.2;color:rgba(235,235,245,.6)}
+.cm-t-v{font-size:clamp(16px,11.5cqi,64px);line-height:1;font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cm-t-m{font-style:normal;font-size:clamp(10px,3.6cqi,14px);line-height:1.3;color:rgba(235,235,245,.6);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-t-cert{display:inline-flex;align-items:center;gap:.35em;margin-top:.5em;padding:.34em .72em .34em .52em;border-radius:999px;background:#2C2C2E;font-style:normal;
+  font-size:clamp(10px,3.5cqi,13.5px);font-weight:600;line-height:1.1;color:#fff;white-space:nowrap}
+.cm-t-cert svg{width:1.2em;height:1.2em}
+.cm-t-cert:not(.ok){color:rgba(235,235,245,.6)}
+/* une image (et le certificat d'un payout) : en couverture ; elle paraît en fondu une fois chargée */
+.cm-tuile.img{padding:0;background:#1C1C1E}
+.cm-t-ph{position:absolute;inset:0;display:grid;place-items:center;color:#3A3A3C}
+.cm-t-ph svg{width:24%;height:24%}
+.cm-t-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .36s var(--cm-doux)}
+.cm-tuile.pay .cm-t-img{object-position:50% 42%}
+.cm-t-img.ok{opacity:1}
+.cm-t-img.ko{display:none}
+/* une annonce : l'affiche typographique (l'heure en grand, le titre, le jour) ; une news : son titre */
+.cm-tuile.ev{background:#1C1C1E}
+.cm-t-sur{position:relative;z-index:1;display:inline-flex;align-items:center;gap:.4em;max-width:calc(100% - clamp(20px,9.5cqi,34px));font-style:normal;font-size:clamp(10px,3.8cqi,14px);
+  font-weight:600;line-height:1.2;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden}
+.cm-t-sur svg{flex:0 0 auto;width:1.25em;height:1.25em}
+.cm-t-sur span{overflow:hidden;text-overflow:ellipsis}
+.cm-t-sur-x{font-style:normal}
+.cm-t-heure{margin-top:auto;font-size:clamp(22px,21cqi,124px);line-height:.95;font-weight:800;letter-spacing:-.045em;color:#fff;font-variant-numeric:tabular-nums}
+.cm-tuile.ev .cm-t-ti{margin-top:.35em;max-width:100%;font-size:clamp(11px,5.3cqi,28px);line-height:1.18;font-weight:650;letter-spacing:-.015em;color:#fff;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.cm-tuile.ev.news .cm-t-ti{margin-top:auto;-webkit-line-clamp:4;font-size:clamp(12px,6.4cqi,32px)}
+.cm-tuile.ev .cm-t-m{margin-top:.5em}
+/* un texte : une citation */
+.cm-tuile.texte{background:#1C1C1E}
+.cm-t-q{display:block;height:.4em;margin:auto 0 .14em -.03em;font-size:clamp(30px,22cqi,140px);line-height:.9;font-weight:800;color:#48484A}
+.cm-t-p{position:relative;z-index:1;margin:0;max-width:100%;font-size:clamp(11px,5.6cqi,26px);line-height:1.3;font-weight:600;letter-spacing:-.012em;color:#fff;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:6;overflow:hidden;overflow-wrap:anywhere}
+.cm-tuile.texte.court .cm-t-p{font-size:clamp(13px,7.6cqi,40px);line-height:1.16;letter-spacing:-.022em;-webkit-line-clamp:4}
+.cm-tuile.texte.long .cm-t-p{font-size:clamp(11px,4.9cqi,22px);-webkit-line-clamp:7}
+.cm-t-cat{margin-top:auto;display:inline-flex;align-items:center;gap:.4em;font-style:normal;font-size:clamp(10px,3.7cqi,14px);font-weight:600;line-height:1.2;color:rgba(235,235,245,.6)}
+.cm-t-cat svg{width:1.25em;height:1.25em}
+/* une petite tuile (le téléphone) : l'essentiel ; une grande (Explorer) : l'affiche, avec le titre de la séance */
+@container cmt (max-width:170px){
+  .cm-t-st,.cm-t-sym,.cm-t-m,.cm-t-cert,.cm-t-q,.cm-t-cat,.cm-t-sur-x{display:none}
+  .cm-t-cv{top:29%;height:40%}
+  .cm-t-cv .l{stroke-width:2.2px}
+  .cm-t-p{-webkit-line-clamp:5}
+  .cm-tuile.texte .cm-t-p{margin:auto 0}
+  .cm-tuile.ev .cm-t-ti{-webkit-line-clamp:2}
+}
+@container cmt (min-width:420px){
+  .cm-tuile.s .cm-t-ti{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;max-width:78%;margin-top:6px;
+    font-size:clamp(17px,3.8cqi,28px);line-height:1.15;font-weight:650;letter-spacing:-.02em;color:#fff}
+  .cm-t-cv{top:36%;height:32%}
+  .cm-t-cv .l{stroke-width:3.5px}
+  .cm-t-p{-webkit-line-clamp:7}
+}
+
+/* ── La page d'un profil ── */
+.cm-ig{max-width:960px;width:100%;margin:0 auto;gap:22px}
+.cm-pf>.cm-retour{margin-bottom:-2px}
+/* l'en-tête : le verre du site, la couverture choisie en nappe douce derrière la photo */
+.cm-ig-h{position:relative;padding:30px 32px 28px;border-radius:28px;overflow:hidden;background-color:var(--cm-teinte);
+  background-image:radial-gradient(60% 120% at 0% 0%,hsl(var(--hc,228) var(--sc,8%) 42% / .3),transparent 66%),var(--cm-voile);border:1px solid var(--cm-filet)}
+.cm-ig-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;column-gap:34px;row-gap:22px}
+.cm-ig-av{position:relative;grid-column:1;display:grid;place-items:center;border-radius:50%;align-self:start}
+.cm-ig-av.story{cursor:pointer;padding:4px;background:#8E8E93}
+.cm-ig-av.story::after{content:'';position:absolute;inset:2.5px;border-radius:50%;border:2.5px solid #000;pointer-events:none}
+.cm-ro{position:relative;display:inline-grid;place-items:center;flex:0 0 auto;width:36px;height:36px;border-radius:50%;overflow:hidden;background:#1C1C1E}
+.cm-ro .cm-av{width:100%;height:100%;border-radius:50%;cursor:inherit}
+.cm-ro.xs{width:26px;height:26px}.cm-ro.xs .cm-av{font-size:10px}
+.cm-ro.sm{width:36px;height:36px}.cm-ro.sm .cm-av{font-size:12.5px}
+.cm-ro.lg{width:76px;height:76px}.cm-ro.lg .cm-av{font-size:25px}
+.cm-ro.xl{width:150px;height:150px}.cm-ro.xl .cm-av{font-size:48px}
+.cm-ig-av.story .cm-ro.xl{width:142px;height:142px}
+.cm-pf-ok{position:absolute;right:4px;bottom:6px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#000}
+.cm-pf-ok svg{width:28px;height:28px}
+.cm-pf-ok svg .p{fill:#fff}.cm-pf-ok svg .c{stroke:#000;stroke-width:2.2;fill:none}
+/* l'identité : le pseudo et ses boutons, les trois nombres, la bio */
+.cm-ig-id{grid-column:2;min-width:0;display:flex;flex-direction:column;gap:14px;padding-top:6px}
+.cm-ig-l1{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;min-width:0}
+.cm-ig-l1 h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;min-width:0;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.028em;color:#fff;overflow-wrap:anywhere}
+.cm-pf-act{display:flex;align-items:center;gap:8px}
+.cm-pf-suivre{min-width:118px}
+.cm-ig-n{display:flex;flex-wrap:wrap;gap:2px 24px}
+.cm-ig-n>*{display:inline-flex;align-items:baseline;gap:6px;min-width:0;padding:4px 0;border:0;border-radius:8px;background:none;color:inherit;text-align:left}
+.cm-ig-n>button:hover span{color:#fff}
+.cm-ig-n b{font-size:17px;line-height:1.2;font-weight:700;letter-spacing:-.01em;color:#fff;font-variant-numeric:tabular-nums}
+.cm-ig-n span{font-size:15px;color:rgba(235,235,245,.6);transition:color .2s}
+.cm-ig-bio{display:flex;flex-direction:column;gap:10px;min-width:0;margin:0}
+.cm-pf-lis{display:flex;flex-wrap:wrap;gap:4px 16px}
+.cm-pf-li{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:rgba(235,235,245,.86)}
+.cm-pf-li svg{width:15px;height:15px;color:rgba(235,235,245,.6)}
+.cm-pf-li svg.ok .p{fill:#fff}.cm-pf-li svg.ok .c{stroke:#1C1C1E;stroke-width:2.2;fill:none}
+.cm-pf-li em{font-style:normal;color:rgba(235,235,245,.6)}
+.cm-pf-li.prive{color:#fff}
+.cm-pf-bio{margin:0;max-width:60ch;font-size:15px;line-height:1.5;color:rgba(235,235,245,.92);overflow-wrap:anywhere}
+.cm-pf-bio.vide{color:rgba(235,235,245,.42);font-style:italic}
+.cm-pf-tags{display:flex;flex-wrap:wrap;gap:6px}
+.cm-pf-tags span{height:26px;padding:0 11px;display:inline-flex;align-items:center;border-radius:999px;font-size:12.5px;font-weight:550;color:rgba(235,235,245,.86);background:#2C2C2E}
+.cm-ig-f{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.cm-ig-f>span{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;overflow:hidden;background:#0D0D0F;border:1px solid rgba(255,255,255,.08)}
+.cm-ig-f>span i{font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.cm-ig-f>span .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none;vertical-align:0}
+.cm-ig-f>span .jd-flogo img{padding:15%}
+/* ses 4 dernières semaines : à droite, séparées par un filet */
+.cm-ig-h .cm-pf-4s{grid-column:3;display:flex;flex-direction:column;gap:14px;margin:0;padding:4px 0 0 30px;border:0;border-left:1px solid rgba(84,84,88,.45);min-width:0}
+.cm-pf-4s-n{display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.cm-pf-4s-n span{font-size:12.5px;font-weight:600;color:rgba(235,235,245,.6);white-space:nowrap}
+.cm-pf-4s-n b{margin:0;font-size:34px;line-height:1.02;font-weight:700;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+.cm-pf-4s-n em{font-style:normal;font-size:13px;color:rgba(235,235,245,.6);white-space:nowrap}
+/* la carte de chaleur : une pastille pleine par jour tradé, un petit point gris sans séance, aujourd'hui cerclé de gris */
+.cm-c4{display:flex;flex-direction:column;gap:4px}
+.cm-c4-j,.cm-c4-l{display:grid;grid-template-columns:repeat(7,24px);gap:4px}
+.cm-c4-j span{font-size:10.5px;font-weight:600;line-height:1.1;text-align:center;color:rgba(235,235,245,.42)}
+.cm-c4-l>span{position:relative;height:24px;display:grid;place-items:center;border-radius:50%}
+.cm-c4-l>span.auj::after{content:'';position:absolute;inset:0;border-radius:50%;border:1.5px solid #8E8E93;pointer-events:none}
+.cm-c4-l i{position:relative;display:block;width:18px;height:18px;border-radius:50%}
+.cm-c4-l i.g{background:#30D158}.cm-c4-l i.r{background:#FF453A}
+.cm-c4-l i.pay::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff}
+.cm-c4-l i.o{width:5px;height:5px;background:#3A3A3C}
+.cm-c4-l i.o.pay{width:7px;height:7px;background:#fff}
+.cm-c4-l i.o.pay::after{display:none}
+.cm-c4-l i.f{width:4px;height:4px;background:#2C2C2E}
+/* les demandes d'abonnement (mon profil privé) */
+.cm-ig-dem{display:flex;align-items:center;gap:10px;width:100%;margin:22px 0 0;padding:12px 14px;border-radius:16px;border:0;background:rgba(118,118,128,.14);color:#fff;font-size:14px;text-align:left;transition:background .2s}
+.cm-ig-dem>svg{width:18px;height:18px;color:rgba(235,235,245,.6)}
+.cm-ig-dem>svg:last-child{margin-left:auto;width:15px;height:15px}
+.cm-ig-dem span{color:rgba(235,235,245,.6)}.cm-ig-dem b{color:#fff;font-weight:650}
+.cm-ig-dem:hover{background:rgba(118,118,128,.22)}
+
+/* ── Les records à la une : des bulles rondes, le chiffre en grand, son symbole au-dessus ── */
+.cm-hl{display:flex;gap:18px;overflow-x:auto;margin:0 -2px;padding:2px 2px 4px;scrollbar-width:none;scroll-snap-type:x proximity;
+  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.cm-hl::-webkit-scrollbar{display:none}
+.cm-hl-li{flex:0 0 auto;scroll-snap-align:start}
+.cm-hl-i{display:flex;flex-direction:column;align-items:center;gap:8px;width:86px;padding:0;border:0;border-radius:16px;background:none;color:inherit;text-align:center;cursor:help}
+button.cm-hl-i{cursor:pointer}
+.cm-hl-r{display:grid;place-items:center;width:80px;height:80px;border-radius:50%;border:1.5px solid #48484A;transition:border-color .2s,transform .22s var(--cm-doux)}
+.cm-hl-in{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:70px;height:70px;border-radius:50%;background:#1C1C1E;overflow:hidden}
+.cm-hl-in>svg{width:18px;height:18px;color:rgba(235,235,245,.6)}
+.cm-hl-in b{max-width:62px;font-size:16px;line-height:1.05;font-weight:700;letter-spacing:-.03em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.cm-hl-in b.pos{color:#30D158}.cm-hl-in b.neg{color:#FF453A}
+.cm-hl-i em{max-width:86px;font-style:normal;font-size:12px;font-weight:550;line-height:1.25;color:rgba(235,235,245,.86)}
+.cm-hl-i.vide .cm-hl-in>svg{width:24px;height:24px;color:#48484A}
+.cm-hl-i.vide em{color:rgba(235,235,245,.42)}
+.cm-hl-i:hover .cm-hl-r{border-color:#8E8E93}
+button.cm-hl-i:active .cm-hl-r{transform:scale(.95)}
+/* « L'année » : ses douze mois en barres (le mois en cours plus clair) ; « Côte à côte » : vos deux photos */
+.cm-hl-in>svg.cm-hl-an{width:40px;height:24px;overflow:visible}
+.cm-hl-an rect{fill:#636366;stroke:none}.cm-hl-an rect.der{fill:#AEAEB2}
+.cm-hl-duo{display:flex;align-items:center}
+.cm-hl-duo .cm-av{width:32px;height:32px;font-size:11px;border:2px solid #1C1C1E}
+.cm-hl-duo .cm-av+.cm-av{margin-left:-10px}
+
+/* ── Les onglets : Aperçu (le mur), Trophées, Enregistrés ── */
+.cm-ig-tabs{align-self:center;margin-top:2px}
+.cm-ig-tabs>button{height:38px;gap:7px;padding:0 18px}
+.cm-ig-tabs>button svg{width:16px;height:16px}
+.cm-ig-tabs>button em{font-style:normal;font-size:12px;font-weight:600}
+.cm-ig-c{min-width:0}
+.cm-ig-sec{padding:2px 0}
+.cm-ig-sec .cm-h3{margin:0 0 16px;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.cm-ig-sec .cm-h3>span{font-size:13.5px;font-weight:500;color:rgba(235,235,245,.6)}
+
+/* ── Les trophées, à la manière des récompenses d'Apple Forme : la médaille dans son anneau ── */
+.cm-tro{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.cm-tro.tout{grid-template-columns:repeat(auto-fill,minmax(164px,1fr))}
+.cm-tr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;min-width:0;padding:20px 12px 16px;border-radius:22px;background:rgba(118,118,128,.12);border:0}
+.cm-tr-m{position:relative;width:64px;height:64px;margin-bottom:6px;border-radius:50%;display:grid;place-items:center;color:#636366;background:transparent;border:0}
+.cm-tr-m::before{content:'';position:absolute;inset:8px;border-radius:50%;background:#1C1C1E}
+.cm-tr-m>svg:not(.cm-tr-an){position:relative;width:24px;height:24px}
+.cm-tr-an{position:absolute;inset:0;width:64px;height:64px;transform:rotate(-90deg)}
+.cm-tr-an circle{fill:none;stroke-width:3.2px}
+.cm-tr-an .pi{stroke:#2C2C2E}
+.cm-tr-an .pa{stroke:#8E8E93;stroke-linecap:round}
+.cm-tr.ok .cm-tr-m{color:#fff}
+.cm-tr.ok .cm-tr-m::before{background:#48484A}
+.cm-tr.ok .cm-tr-an .pa{stroke:#AEAEB2}
+.cm-tr b{font-size:14px;font-weight:650;line-height:1.25;letter-spacing:-.01em;color:#fff}
+.cm-tr:not(.ok) b{color:rgba(235,235,245,.86)}
+.cm-tr small{font-size:12px;line-height:1.35;color:rgba(235,235,245,.6)}
+.cm-tr-n{margin-top:2px;font-style:normal;font-size:12px;font-weight:650;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums}
+.cm-tr-ok{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-style:normal;font-size:12px;font-weight:650;color:rgba(235,235,245,.86)}
+.cm-tr-ok svg{width:13px;height:13px;color:rgba(235,235,245,.86)}
+
+/* ── Un profil privé, vu par les autres : le cadenas, une phrase, « Demander à suivre » ── */
+.cm-pf-prive{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:40px 24px 36px;border-top:1px solid rgba(84,84,88,.45)}
+.cm-pf-cad{width:64px;height:64px;margin-bottom:4px;border-radius:18px;display:grid;place-items:center;color:#fff;background:#3A3A3C;border:0}
+.cm-pf-cad svg{width:30px;height:30px}
+.cm-pf-prive>b{font-size:18px;font-weight:650;letter-spacing:-.01em;color:#fff}
+.cm-pf-prive>p{margin:0;max-width:420px;font-size:14.5px;line-height:1.55;color:rgba(235,235,245,.6)}
+.cm-pf-prive .cm-btn{margin-top:8px;min-width:200px}
+
+/* ── L'arrivée sur un profil : une fois, en fondu ── */
+.cm-pf.cm-entre .cm-ig-av{animation:cm-t-blason .6s var(--cm-doux) .05s both}
+@keyframes cm-t-blason{from{opacity:0;transform:scale(.94)}}
+.cm-pf.cm-entre :is(.cm-ig-id,.cm-pf-4s){animation:cm-t-monte .5s var(--cm-doux) .1s both}
+.cm-pf.cm-entre .cm-hl-li{animation:cm-t-monte .45s var(--cm-doux) both;animation-delay:calc(.16s + var(--k,0)*35ms)}
+.cm-pf.cm-entre .cm-c4-l i.g,.cm-pf.cm-entre .cm-c4-l i.r{animation:cm-t-pastille .4s var(--cm-doux) both;animation-delay:calc(.2s + var(--n,0)*12ms)}
+.cm-pf.cm-entre .cm-tr{animation:cm-t-monte .45s var(--cm-doux) both;animation-delay:calc(.1s + var(--k,0)*30ms)}
+@keyframes cm-t-monte{from{opacity:0;transform:translateY(10px)}}
+@keyframes cm-t-pastille{from{opacity:0;transform:scale(.4)}}
+
+/* ── Les feuilles du profil : abonnés et abonnements, l'année, côte à côte, modifier le profil ── */
+#sf-prof .cm-sheet-l .cm-sheet-b{gap:0;padding:4px 22px 16px}
+#sf-prof .cm-sheet-l .cm-ligne{min-height:64px;gap:12px;padding:8px 0}
+#sf-prof .cm-sheet-l .cm-ligne .cm-av{width:44px;height:44px;font-size:15px}
+#sf-prof .cm-l-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+#sf-prof .cm-l-t .cm-nom{font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:flex-start}
+#sf-prof .cm-l-t em{font-style:normal;font-size:12.5px;color:rgba(235,235,245,.6);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sf-prof .cm-sheet-st{display:flex;align-items:center;gap:8px;margin:16px 0 2px;font-size:13px;font-weight:650;color:rgba(235,235,245,.6)}
+#sf-prof .cm-sheet-st:first-child{margin-top:8px}
+#sf-prof .cm-l-vide{display:flex;flex-direction:column;align-items:center;gap:4px;padding:30px 0 16px}
+#sf-prof .cm-l-vide .cm-mur-vide-i{width:52px;height:52px;border-radius:14px;margin:0}
+#sf-prof .cm-l-vide .cm-mur-vide-i svg{width:26px;height:26px}
+/* l'année : le total en grand, ses deux choix, l'histogramme */
+.cm-histo{display:flex;flex-direction:column;min-width:0;container:cmhi / inline-size}
+.cm-histo-tete{display:flex;align-items:baseline;gap:8px;margin:0 0 14px}
+.cm-histo-tete b{font-size:34px;line-height:1;font-weight:700;letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+.cm-histo-tete span{font-size:14px;color:rgba(235,235,245,.6)}
+.cm-histo-ctl{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:0 0 20px}
+.cm-histo-g{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;height:170px}
+.cm-histo-y{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;margin:-6px 0;font-size:10.5px;color:rgba(235,235,245,.42);font-variant-numeric:tabular-nums}
+.cm-histo-b{position:relative;display:flex;align-items:flex-end;gap:2px;height:100%;--bar:#8E8E93}
+.cm-histo-b.verts,.cm-histo-b.payouts{--bar:#30D158}
+.cm-histo-grille{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+.cm-histo-grille i{height:1px;background:rgba(84,84,88,.4)}
+.cm-histo-grille i:last-child{background:#3A3A3C}
+.cm-histo-b>div:not(.cm-histo-grille){position:relative;flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;border-radius:3px}
+.cm-histo-b>div:not(.cm-histo-grille):hover{background:rgba(255,255,255,.06)}
+.cm-histo-b>div:not(.cm-histo-grille)>i{display:block;width:100%;min-height:2px;border-radius:3px 3px 1px 1px;background:var(--bar);transform-origin:bottom;
+  animation:cm-t-barre .6s var(--cm-doux) both;animation-delay:calc(var(--k,0)*8ms)}
+.cm-histo-b>div:not(.cm-histo-grille)>i.zero{background:#2C2C2E}
+@keyframes cm-t-barre{from{transform:scaleY(0)}}
+.cm-histo-x{position:relative;height:18px;margin:8px 0 0 34px;font-size:11px;color:rgba(235,235,245,.42)}
+.cm-histo-x span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+@container cmhi (max-width:520px){.cm-histo-x span:nth-child(even){display:none}}
+/* côte à côte : ses chiffres et les miens, deux barres par ligne, la meilleure valeur en blanc */
+.cm-cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cm-cmp th{padding:2px 4px 12px;font-weight:600;color:#fff;text-align:center;vertical-align:bottom;background:transparent;border:0;position:static}
+.cm-cmp th .cm-ro{display:grid;width:44px;height:44px;margin:0 auto 7px}
+.cm-cmp th .cm-ro .cm-av{font-size:15px}
+.cm-cmp th>span:not(.cm-ro){display:block;max-width:110px;margin:0 auto;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-cmp td{padding:9px 6px;border-top:1px solid rgba(84,84,88,.45);color:rgba(235,235,245,.6);text-align:center;font-variant-numeric:tabular-nums;background:transparent}
+.cm-cmp td:first-child{text-align:left;color:rgba(235,235,245,.86);padding-left:0;width:46%}
+.cm-cmp td:not(:first-child){width:27%}
+.cm-cmp-v{display:block;line-height:1.2}
+.cm-cmp-b{display:block;height:4px;margin:6px auto 0;width:70%;border-radius:999px;background:#2C2C2E;overflow:hidden}
+.cm-cmp-b>b{display:block;height:100%;border-radius:inherit;background:#636366}
+.cm-cmp td.mieux{color:#fff;font-weight:650}
+.cm-cmp td.mieux .cm-cmp-b>b{background:#AEAEB2}
+.cm-cmp tr.h td{padding:16px 0 6px;border-top:0;font-size:12px;font-weight:650;color:rgba(235,235,245,.42);text-align:left}
+.cm-cmp tr.an td{padding-top:12px}
+.cm-ans{display:inline-flex;gap:2px;flex-wrap:wrap;padding:2px;border-radius:999px;background:rgba(118,118,128,.24)}
+.cm-ans button{height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:500;color:rgba(255,255,255,.88);border:0;background:transparent}
+.cm-ans button.on{color:#fff;font-weight:600;background:var(--cm-pouce,#5C5C61)}
+/* modifier le profil : la photo en tête, des groupes d'iOS */
+#sf-prof .sp-edit .cm-sheet-b{gap:20px}
+#sf-prof .sp-edit .cm-e-photo{gap:16px;padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.12)}
+#sf-prof .sp-edit .cm-e-photo .cm-ro.lg{width:72px;height:72px;margin:0}
+#sf-prof .sp-edit .cm-e-photo .cm-ro .cm-av{margin:0;font-size:24px;color:#fff}
+#sf-prof .sp-edit .cm-e-photo b{font-size:15px}
+#sf-prof .sp-edit .cm-e-photo>div>span{font-size:13px;color:rgba(235,235,245,.6)}
+#sf-prof .sp-edit .cm-e-couv button{width:46px;height:46px;border-radius:14px}
+#sf-prof .sp-edit .cm-e-couv button.on{outline:2px solid rgba(235,235,245,.85);outline-offset:3px}
+#sf-prof .sp-edit .cm-e-conf{margin:4px 0 -6px;padding-top:18px}
+#sf-prof .sp-edit .cm-sw{border-radius:16px}
+
+/* ── Plus étroit : le profil (la place réelle de la page) ── */
+@container cmpf (min-width:600px) and (max-width:819px){
+  .cm-ig-top{grid-template-columns:auto minmax(0,1fr)}
+  .cm-ig-h .cm-pf-4s{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:16px;padding:18px 0 0;border-left:0;border-top:1px solid rgba(84,84,88,.45)}
+  .cm-ro.xl{width:124px;height:124px}.cm-ro.xl .cm-av{font-size:40px}
+  .cm-ig-av.story .cm-ro.xl{width:116px;height:116px}
+}
+@container cmpf (max-width:599px){
+  .cm-ig{gap:18px}
+  .cm-ig-h{padding:18px 16px 16px;border-radius:24px}
+  .cm-ig-top{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:16px;row-gap:14px}
+  .cm-ro.xl{width:86px;height:86px}.cm-ro.xl .cm-av{font-size:29px}
+  .cm-ig-av.story .cm-ro.xl{width:80px;height:80px}
+  .cm-pf-ok{width:28px;height:28px;right:-2px;bottom:0}.cm-pf-ok svg{width:23px;height:23px}
+  .cm-ig-av{grid-row:1}
+  .cm-ig-id{display:contents}
+  .cm-ig-n{grid-column:2;grid-row:1;display:flex;justify-content:space-around;gap:4px}
+  .cm-ig-n>*{flex:0 1 auto;min-width:0;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;text-align:center}
+  .cm-ig-n b{font-size:18px}
+  .cm-ig-n span{font-size:12.5px}
+  .cm-ig-l1{grid-column:1/-1;grid-row:2;flex-direction:column;align-items:stretch;gap:12px}
+  .cm-ig-l1 h2{font-size:22px}
+  .cm-pf-act{width:100%}
+  .cm-pf-act>.cm-btn{flex:1 1 auto}
+  .cm-ig-bio{grid-column:1/-1;grid-row:3}
+  .cm-ig-h .cm-pf-4s{grid-column:1/-1;grid-row:4;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 0;border-left:0;border-top:1px solid rgba(84,84,88,.45)}
+  .cm-pf-4s-n b{font-size:30px}
+  .cm-c4-j,.cm-c4-l{grid-template-columns:repeat(7,22px);gap:3px}
+  .cm-c4-l>span{height:22px}
+  .cm-c4-l i{width:16px;height:16px}
+  .cm-ig-dem{margin-top:16px}
+  .cm-hl{gap:12px;margin:0 -16px;padding:2px 16px 4px}
+  .cm-hl-i{width:74px}
+  .cm-hl-r{width:70px;height:70px}.cm-hl-in{width:61px;height:61px}
+  .cm-hl-in b{font-size:14px;max-width:54px}
+  .cm-hl-i em{font-size:11.5px;max-width:74px}
+  .cm-hl-in>svg.cm-hl-an{width:34px;height:20px}
+  .cm-hl-duo .cm-av{width:28px;height:28px}
+  .cm-pf-tabs{align-self:stretch}
+  .cm-pf-tabs>button{flex:1 1 0;padding:0 8px}
+  .cm-tro.tout{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .cm-tr{padding:18px 10px 14px}
+  .cm-pf-prive{padding:32px 16px 28px}
+}
+@container cmpf (max-width:400px){
+  .cm-ig-top{column-gap:12px}
+  .cm-ro.xl{width:78px;height:78px}.cm-ro.xl .cm-av{font-size:26px}
+  .cm-ig-av.story .cm-ro.xl{width:72px;height:72px}
+  .cm-ig-n>*{padding:6px 0}
+  .cm-ig-n b{font-size:17px}
+  .cm-ig-n span{font-size:11.5px;letter-spacing:-.015em}
+  .cm-pf-act .cm-pf-edit svg{display:none}
+  .cm-pf-4s-n b{font-size:28px}
+  .cm-c4-j,.cm-c4-l{grid-template-columns:repeat(7,20px);gap:3px}
+  .cm-c4-l>span{height:20px}
+  .cm-c4-l i{width:15px;height:15px}
+  .cm-c4-l i.pay::after{width:5px;height:5px;margin:-2.5px 0 0 -2.5px}
+}
+/* au téléphone : le mur et la mosaïque de bord à bord (la page garde 16 px de chaque côté) */
+@media (max-width:760px){
+  .cm-ig-c>.cm-mur,.cm-mur.cm-xp-mo{margin-inline:-16px;border-radius:0;gap:2px}
+  #sf-prof .cm-sheet-l .cm-sheet-b{padding:4px 16px 16px}
+}
+@media (max-width:760px),(pointer:coarse){
+  .cm-ig-n>button,.cm-hl-i,.cm-ans button,.cm-ig-tabs>button{min-height:40px}
+}
+/* moins de mouvement : tout est à sa place, rien ne bouge */
+html.v2-calme :is(.cm-mur .cm-tuile,.cm-t-img,.cm-tuile-n,.cm-hl-r){transition:none}
+html.v2-calme .cm-mur .cm-tuile.cm-t-at{opacity:1;animation:none}
+html.v2-calme .cm-pf.cm-entre *,html.v2-calme .cm-histo-b>div>i{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  :is(.cm-mur .cm-tuile,.cm-t-img,.cm-tuile-n,.cm-hl-r){transition:none}
+  .cm-mur .cm-tuile.cm-t-at{opacity:1;animation:none}
+  .cm-pf.cm-entre *,.cm-histo-b>div>i{animation:none!important}
+}
