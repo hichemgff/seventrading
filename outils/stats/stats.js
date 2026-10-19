@@ -562,6 +562,7 @@ function st2Dll(D){
   Object.keys(A).forEach(function(k){
     var a=A[k];if(!a)return;var dll=Math.abs(Number(a.dailyLoss)||0);if(!(dll>0))return;nC++;
     ['challenge','funded'].forEach(function(ph){((a[ph]&&a[ph].days)||[]).forEach(function(x){
+      if(x&&x.sw&&typeof x.sw==='object')return;   // une séance swing (des positions clôturées) n'est pas une séance de scalping
       var iso=String(x&&x.date||'').slice(0,10);if(!iso||iso>auj||(B.de&&(iso<B.de||iso>B.a)))return;
       var pl=parseFloat(x.pl)||0, l=parCD[k+'|'+iso], bas=Math.min(0,pl), intra=false;
       if(l&&l.length){var c=0;l.slice().sort(function(p,q){return p.s0-q.s0}).forEach(function(t){c+=t.net;if(c<bas-0.005){bas=c;intra=true}})}
@@ -2194,7 +2195,7 @@ function st2SemCalc(data,dec,Tall){
   for(var i=0;i<7;i++){var d=new Date(L);d.setDate(L.getDate()+i);var j={iso:rapIso(d),w:i,v:0,s:0,n:0,t:0,g:0,cpt:{}};jours.push(j);par[j.iso]=j}
   var de=jours[0].iso, a=jours[6].iso, A=data.accounts||{};
   Object.keys(A).forEach(function(k){var acc=A[k];if(!acc)return;['challenge','funded'].forEach(function(ph){
-    ((acc[ph]&&acc[ph].days)||[]).forEach(function(x){var j=par[String(x.date||'').slice(0,10)];if(!j)return;j.v+=parseFloat(x.pl)||0;j.s++;j.cpt[k]=1});
+    ((acc[ph]&&acc[ph].days)||[]).forEach(function(x){if(x&&x.sw&&typeof x.sw==='object')return;var j=par[String(x.date||'').slice(0,10)];if(!j)return;j.v+=parseFloat(x.pl)||0;j.s++;j.cpt[k]=1});
   })});
   var T=(Tall||[]).filter(function(t){return t.date>=de&&t.date<=a});
   T.forEach(function(t){var j=par[t.date];if(j){j.t++;if(t.net>0)j.g++}});

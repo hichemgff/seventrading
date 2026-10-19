@@ -238,7 +238,7 @@ function cmPoulsTxt(p,s){
   if(E.rp)return 'a repartagé une publication';
   if(E.pay)return 'a partagé un payout';
   if(E.chal)return 'a validé un challenge';
-  if(s||E.g)return 'a publié sa séance';
+  if(s||E.g)return typeof cmVerifiee==='function'&&(cmVerifiee(E.g)||cmVerifiee(s))?'a publié une séance vérifiée':'a publié sa séance';
   if(E.ev)return 'a commenté une actu macro';
   return p.img?'a publié '+(cmNi(p)>1?'des images':'une image'):'a publié une analyse';
 }
@@ -554,16 +554,21 @@ function sfRendre(host){
 /* ── Les stories ── */
 function sfStoriesHTML(){
   const moi=sfMoi(), aMoi=sf.stories.length&&sf.stories[0].moi;
+  // En direct (direct.js) : toi d'abord, puis tes abonnements ; leur direct prend la place de leur story le temps qu'il dure.
+  const live=typeof cmlListe==='function'?cmlListe():[], moiLive=live.indexOf(moi)>=0;
   var h='<div class="cm-stories" role="list" aria-label="Stories : les dernières séances">';
-  if(!aMoi)h+='<button type="button" class="cm-story cm-story-new" onclick="sfComposer(true)" role="listitem">'
+  if(moiLive)h+=cmlStoryHTML(moi);
+  else if(!aMoi)h+='<button type="button" class="cm-story cm-story-new" onclick="sfComposer(true)" role="listitem">'
     +'<span class="cm-ring vu">'+cmAv(moi,sf.noms[moi]||'Moi','l',false)+'<i class="cm-ring-plus">'+cmI('plus')+'</i></span><b>Ta séance</b><em>Partager</em></button>';
+  live.forEach(function(u){if(u!==moi)h+=cmlStoryHTML(u)});
   sf.stories.forEach(function(st,i){
+    if(live.indexOf(st.uid)>=0)return;
     const vu=!st.moi&&sf.vus[st.uid]===st.iso, net=st.slides[0].net, nom=st.moi?'Ta séance':st.pseudo;
     h+='<button type="button" class="cm-story" onclick="sfStoryOuvrir('+i+')" role="listitem" aria-label="'+esc((st.moi?'Ta séance':'Séance de '+st.pseudo)+', '+sfJourCourt(st.iso)+(vu?', vue':''))+'">'
       +'<span class="cm-ring'+(vu?' vu':'')+'">'+cmAv(st.uid,st.pseudo,'l',false)+'</span>'
       +'<b>'+esc(nom)+'</b>'+(st.masque?'<em class="mu">'+esc(sfJourCourt(st.iso))+'</em>':'<em class="'+tvCls(net)+'">'+cmCourt(net)+'</em>')+'</button>';
   });
-  if(!sf.stories.length)h+='<p class="cm-stories-vide">Les séances partagées de la communauté apparaîtront ici dès qu’un trader importe ses trades.</p>';
+  if(!sf.stories.length&&!live.length)h+='<p class="cm-stories-vide">Les séances partagées de la communauté apparaîtront ici dès qu’un trader importe ses trades.</p>';
   return h+'</div>';
 }
 /* ── Le compositeur ── */
@@ -645,7 +650,8 @@ function sfActiviteHTML(s,o){
   const up=s.net>=0, h=s.n?[sfHM(s.d0),sfHM(s.d1)]:null;
   const k=function(l,v,c){return '<div><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>'};
   return '<div class="cm-act cm-anim '+(up?'hausse':'baisse')+(o.vu?' cm-vu cm-deja':'')+'" data-montant="seance">'
-    +'<div class="cm-act-h"><span class="cm-act-ic">'+cmI('courbe')+'</span><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(tvJourTxt(s.iso))+(s.cpt&&s.cpt.length?' · '+esc(s.cpt.join(', ')):'')+'</span></div></div>'
+    +'<div class="cm-act-h"><span class="cm-act-ic">'+cmI('courbe')+'</span><div><b>'+esc(s.titre||'Séance')+'</b><span>'+esc(tvJourTxt(s.iso))+(s.cpt&&s.cpt.length?' · '+esc(s.cpt.join(', ')):'')+'</span></div>'
+      +(typeof cmVerifieeHTML==='function'?cmVerifieeHTML(s):'')+'</div>'
     +'<div class="cm-kpis">'
       +'<div class="cm-k-net"><span>Net</span><b class="cm-net '+(up?'pos':'neg')+'" data-n="'+s.net+'">'+tvSigne(s.net)+'</b></div>'
       +k('Trades',s.n||'—')
@@ -726,7 +732,7 @@ function cmBarresHTML(W,h){
   }).join('')+'</div>';
 }
 function sfRailHTML(){
-  const j=socJours(getUserData()||{}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
+  const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
   const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
@@ -1114,15 +1120,17 @@ function cmTuileHTML(p,o){
   var E=cmEnv(p), rp=E.rp, src=rp&&socPost(rp.pid)?socPost(rp.pid):p, Es=rp?cmEnv(src):E, s=Es.s;
   var n=sfLikes(p).length, c=p.nCom||0, nom=p.pseudo||sf.noms[p.uid]||'Trader', C=CM_CATS[cmCat(src)]||CM_CATS.analyse;
   var corps='', cls='', mt='';
+  // Une séance vérifiée (ses trades viennent de Tradovate) : le sceau à côté de son jour.
+  var vrf=typeof cmVerifiee==='function'&&(cmVerifiee(Es.g)||cmVerifiee(s)), sc=vrf?'<i class="cm-tuile-v" aria-hidden="true">'+cmI('certif')+'</i>':'';
   if((Es.pay||Es.chal)&&src.img){corps='<img data-pid="'+esc(src.id)+'" alt=""/>';cls='img pay';mt='payout'}
   else if(Es.pay||Es.chal){var x=Es.pay||Es.chal;corps='<span class="cm-t-pb">'+(fLogo(x.f)||cmI('payout'))+'<b class="pos">'+(Es.pay?cmUsd(x.v):'Validé')+'</b><em>'+esc(x.f||'')+'</em></span>';cls='pay';mt='payout'}
-  else if(s){corps='<span class="cm-tuile-d">'+esc(sfJourCourt(s.iso))+'</span><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b>'+sfCourbe(s.pts,null,{h:70});cls='s '+(s.net>=0?'hausse':'baisse');mt='seance'}
-  else if(Es.g){var G=cmGStats(Es.g);corps='<span class="cm-tuile-d">'+esc(cmDateC(Es.g.iso))+' · '+esc(Es.g.sym||'')+'</span><b class="'+tvCls(G.net)+'">'+tvSigne(G.net)+'</b>'+sfCourbe(G.pts,null,{h:70});cls='s g '+(G.net>=0?'hausse':'baisse');mt='seance'}
+  else if(s){corps='<span class="cm-tuile-d">'+esc(sfJourCourt(s.iso))+sc+'</span><b class="'+tvCls(s.net)+'">'+tvSigne(s.net)+'</b>'+sfCourbe(s.pts,null,{h:70});cls='s '+(s.net>=0?'hausse':'baisse');mt='seance'}
+  else if(Es.g){var G=cmGStats(Es.g);corps='<span class="cm-tuile-d">'+esc(cmDateC(Es.g.iso))+' · '+esc(Es.g.sym||'')+sc+'</span><b class="'+tvCls(G.net)+'">'+tvSigne(G.net)+'</b>'+sfCourbe(G.pts,null,{h:70});cls='s g '+(G.net>=0?'hausse':'baisse');mt='seance'}
   else if(src.img){corps='<img data-pid="'+esc(src.id)+'" alt=""/>';cls='img'}
   else if(Es.ev){corps='<span class="cm-t-ev">'+cmI('globe')+'<b>'+esc(Es.ev.fr||Es.ev.t)+'</b><em>'+esc(cmJourHeure(Es.ev.j,Es.ev.h))+'</em></span>';cls='ev'}
   else{corps='<p>'+esc(sfTexte(src).slice(0,160)||sfTexte(p).slice(0,160))+'</p>';cls='texte'}
   var badge=rp?'repartage':cmNi(src)>1?'images':Es.g?'bougies':Es.pay?'certif':'';
-  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+' de '+nom+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
+  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
   return '<button type="button" class="cm-tuile '+cls+(o.big?' big':'')+'" data-pid="'+esc(p.id)+'" onclick="cmPostOuvrir(\''+esc(p.id)+'\''+(o.liste?',\''+esc(o.liste)+'\'':'')+')"'+(mt?' data-montant="'+mt+'"':'')+' aria-label="'+esc(lib)+'">'
     +corps+(badge?'<span class="cm-tuile-b" aria-hidden="true">'+cmI(badge)+'</span>':'')
     +'<em class="cm-tuile-n" aria-hidden="true">'+cmI('coeurp')+n+'<span>'+cmI('bulle')+c+'</span></em></button>';
@@ -1261,11 +1269,16 @@ function spPageHTML(){
   const P=spDonnees(uid), st=spStats(P.jours);
   const abonnes=spAbonnes(uid), e=sfEtatSuivi(uid);
   const story=sf.stories.find(function(x){return x.uid===uid}), iSt=story?sf.stories.indexOf(story):-1;
+  const live=typeof cmlEnDirect==='function'&&cmlEnDirect(uid);
   const C=CM_COUV[(P.couv|0)%CM_COUV.length], troph=spTrophees(st,P), nbOk=troph.filter(function(t){return t.ok}).length;
   const de=svIsoDec(todayISO(),-27);
   const quatre=Object.keys(P.jours).filter(function(i){return i>=de&&i<=todayISO()&&P.jours[i].pnl}).length;
   var tab=sf.svTab; if(tab!=='trophees'&&!(tab==='enregistres'&&P.moi))tab='apercu';
   const verifie=svVerifie(uid), prive=P.moi&&socProfil().prive, posts=P.posts.filter(function(p){return !sfPrive(p.uid)});
+  // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro : stats.jours[jour].sv) disent mieux
+  // « Trader vérifié » que des trades importés.
+  const nSv=Object.keys(P.jours||{}).filter(function(i){return Number((P.jours[i]||{}).sv)>0}).length;
+  const vMot=nSv?nSv+' séance'+(nSv>1?'s':'')+' vérifiée'+(nSv>1?'s':'')+' par Tradovate':'trades importés';
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};
   var corps='';
@@ -1278,7 +1291,7 @@ function spPageHTML(){
   else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur">'+[0,1,2].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
     :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
   const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
-    +(verifie?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· trades importés</em></span>':'')
+    +(verifie||nSv?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· '+esc(vMot)+'</em></span>':'')
     +(P.ville?'<span class="cm-pf-li">'+cmI('pin')+esc(P.ville)+'</span>':'')
     +(P.depuis?'<span class="cm-pf-li">'+cmI('calendrier')+'Trade depuis '+esc(new Date(P.depuis+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'}))+'</span>':'');
   const firmes=P.firmes.length?'<div class="cm-ig-f" aria-label="'+(P.moi?'Tes':'Ses')+' prop firms">'+P.firmes.map(function(f){
@@ -1290,8 +1303,9 @@ function spPageHTML(){
     +(uid!==moi?'<button type="button" class="cm-retour" onclick="sfProfilRetour()">'+cmI('gauche')+'Retour</button>':'')
     +'<section class="cm-pf-hero cm-ig-h cm-plaque" aria-label="Profil de '+esc(P.nom)+'">'
       +'<div class="cm-ig-top">'
-        +'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl')
-          +(verifie?'<span class="cm-pf-ok" data-tip="Trader vérifié : trades importés">'+cmI('verifie')+'</span>':'')+'</span>'
+        +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
+          :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
+          +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
         +'<div class="cm-ig-id">'
           +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
             +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
@@ -1381,7 +1395,8 @@ function cmSheetEtat(){
   const g=function(id){const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):''};
   return JSON.stringify([g('sp-ville'),g('sp-bio'),g('sp-prive'),g('sp-cmp'),
     [].map.call(document.querySelectorAll('.cm-e-tags button.on'),function(b){return b.textContent}),
-    (document.querySelector('.cm-e-couv button.on')||{dataset:{}}).dataset.i,(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v]);
+    (document.querySelector('.cm-e-couv button.on')||{dataset:{}}).dataset.i,(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v,
+    g('sp-direct'),g('sp-direct-del'),g('sp-direct-net')]);
 }
 function cmSheetSale(){const b=document.getElementById('cm-bio-n'),t=document.getElementById('sp-bio');if(b&&t)b.textContent=t.value.length+' / 160'}
 function cmTagBasculer(b){
@@ -1414,6 +1429,7 @@ function spEditer(){
         +cmSwitch('sp-prive',v('prive',!!S.prive),'Profil privé','Seuls les abonnés que tu acceptes voient tes séances, tes stats, tes posts et tes stories. Tu sors du classement et de « Comparer les séances ».')
         +cmSwitch('sp-cmp',v('cmp',R.cmp),'Apparaître dans « Comparer les séances »','Tes trades (heures, prix, résultats) à côté de ceux des autres. Même tes abonnés ne t’y voient pas si tu désactives.')
         +'<div class="cm-champ cm-e-story"><span>Ma story <em>Ta dernière séance dans les stories de la communauté</em></span>'+cmSegHTML(null,v('story',R.story),[['res','Avec mes résultats'],['masque','Sans les montants'],['non','Pas de story']],'cm-e-seg')+'</div>'
+        +(typeof cmlReglagesHTML==='function'?cmlReglagesHTML(v):'')
         +'<p class="cm-e-note">Pseudo, nom et coordonnées se changent dans <a role="link" tabindex="0" onclick="spFermer(true);openSettings()" onkeydown="cmEntree(event)">Mon profil</a>. Ton e-mail et ton téléphone ne sont jamais montrés.</p>'
       +'</div>'
       +'<footer class="cm-sheet-pied"><button type="button" class="cm-btn" onclick="cmSheetQuitter()">Annuler</button><button type="button" class="cm-btn cm-dore" onclick="spEnregistrer()">'+cmI('check')+'Enregistrer</button></footer>'
@@ -1427,7 +1443,8 @@ function spPhoto(f){
   CM.brouillon={ville:g('sp-ville'),bio:g('sp-bio'),prive:g('sp-prive'),cmp:g('sp-cmp'),
     tags:[].map.call(document.querySelectorAll('.cm-e-tags button.on'),function(b){return b.textContent}),
     couv:+((document.querySelector('.cm-e-couv button.on')||{dataset:{i:0}}).dataset.i)||0,
-    story:(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v||null};
+    story:(document.querySelector('.cm-e-seg button.on')||{dataset:{}}).dataset.v||null,
+    direct:g('sp-direct'),directDel:g('sp-direct-del'),directNet:g('sp-direct-net')};
   sf.photoEnCours=true;
   profilPhotoChoisie(f);
 }
@@ -1441,11 +1458,15 @@ async function spEnregistrer(){
   d.social=Object.assign({pseudo:'',visible:false},d.social,{bio:bio,ville:ville,tags:tags,couv:c?+c.dataset.i:0,prive:!!(pr&&pr.checked),
     cmp:cm?cm.checked:socReglagesPartage(d.social).cmp,story:st?st.dataset.v:socReglagesPartage(d.social).story});
   delete d.social.partage;
+  // En direct (direct.js) : lu avant de fermer la feuille, appliqué une fois enregistré.
+  const avant=typeof cmlReg==='function'?cmlReg(d):null, live=typeof cmlReglagesLire==='function'?cmlReglagesLire():null;
+  if(live)d.social.direct=live;
   await saveUserData(d);
   spFermer(true);
   socPublier().catch(function(){});
   renderCommu();
   sfToast('Profil mis à jour');
+  if(live&&typeof cmlApresReglages==='function')cmlApresReglages(avant,live);
 }
 
 /* spDonnees (index.html) prend les publications du fil ; une fois le mur du membre lu, toutes les siennes. */

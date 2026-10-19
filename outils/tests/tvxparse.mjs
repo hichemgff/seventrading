@@ -102,5 +102,52 @@ eq('un compte vu', P.comptes(store, 'demo').length, 1);
 eq('compte : taille', P.comptes(store, 'demo')[0].taille, 50000);
 eq('solde du jour', P.soldes(store).find(s => s.cid === 88 && s.td === '2026-10-16').pnl, 40);
 
+// ── 0.5 : le solde du compte et son heure (un payout se lit dans le solde qui baisse sans trade) ──
+const store3 = new P.Store();
+store3.ingest(P.frames('a' + JSON.stringify([{ s: 200, i: 1, d: { users: [{ id: 7 }],
+  accounts: [{ id: 88, name: 'LFE-0001' }],
+  cashBalances: [{ id: 5, accountId: 88, timestamp: '2026-10-16T15:00:00Z', tradeDate: { year: 2026, month: 10, day: 16 }, realizedPnL: 120, amount: 26420.5 }] } }])));
+let sl = P.soldes(store3)[0];
+eq('solde : montant et heure', [sl.amt, sl.ts], [26420.5, Date.parse('2026-10-16T15:00:00Z')]);
+store3.ingest(P.frames('a' + JSON.stringify([{ e: 'props', d: { entityType: 'cashBalance', eventType: 'Updated', entity: { id: 5, accountId: 88, timestamp: '2026-10-16T16:00:00Z', tradeDate: { year: 2026, month: 10, day: 16 }, realizedPnL: 120, amount: 24920.5 } } }])));
+sl = P.soldes(store3)[0];
+eq('solde mis à jour (un retrait de 1 500 $)', sl.amt, 24920.5);
+eq('… le même jour, une seule ligne', P.soldes(store3).length, 1);
+
+// ── 0.5 : les positions ouvertes et l'heure où elles se sont ouvertes ──
+const F = (id, ord, h, action, qty, price) => ({ e: 'props', d: { entityType: 'fill', eventType: 'Created', entity: { id, orderId: ord, contractId: 200, timestamp: '2026-10-16T' + h + 'Z', tradeDate: { year: 2026, month: 10, day: 16 }, action, qty, price } } });
+const store4 = new P.Store();
+store4.ingest(P.frames(snap));                   // le compte 88, MNQZ6 ; un aller-retour 13:31 → 13:35 (à plat)
+store4.ingest(P.frames('a' + JSON.stringify([
+  { e: 'props', d: { entityType: 'order', eventType: 'Created', entity: { id: 950, accountId: 88 } } },
+  { e: 'props', d: { entityType: 'order', eventType: 'Created', entity: { id: 951, accountId: 88 } } },
+  F(120, 950, '14:10:05', 'Buy', 1, 21050), F(121, 951, '14:12:40', 'Buy', 1, 21056),
+  { e: 'props', d: { entityType: 'position', eventType: 'Updated', entity: { id: 77, accountId: 88, contractId: 200, netPos: 2, netPrice: 21053, prevPos: 0, tradeDate: { year: 2026, month: 10, day: 16 } } } }
+])));
+let pos = P.positions(store4, 'demo');
+eq('une position ouverte', pos.length, 1);
+eq('… son compte, son contrat, sa taille, son prix moyen', [pos[0].cid, pos[0].cnom, pos[0].sym, pos[0].q, pos[0].px, pos[0].vpp], [88, 'APEX-123456-07', 'MNQZ6', 2, 21053, 2]);
+eq('… ouverte au premier fill qui l’a ouverte (pas à l’aller-retour d’avant)', pos[0].t0, Date.parse('2026-10-16T14:10:05Z'));
+// Retournée (vente de 3 : de +2 à −1) : elle s'ouvre de nouveau, à l'heure du retournement.
+store4.ingest(P.frames('a' + JSON.stringify([{ e: 'props', d: { entityType: 'order', eventType: 'Created', entity: { id: 952, accountId: 88 } } }, F(122, 952, '14:20:00', 'Sell', 3, 21060),
+  { e: 'props', d: { entityType: 'position', eventType: 'Updated', entity: { id: 77, accountId: 88, contractId: 200, netPos: -1, netPrice: 21060, prevPos: 0 } } }])));
+pos = P.positions(store4, 'demo');
+eq('retournée : short d’un contrat, ouverte au retournement', [pos[0].q, pos[0].t0], [-1, Date.parse('2026-10-16T14:20:00Z')]);
+// À plat : plus de position.
+store4.ingest(P.frames('a' + JSON.stringify([{ e: 'props', d: { entityType: 'order', eventType: 'Created', entity: { id: 953, accountId: 88 } } }, F(123, 953, '14:25:00', 'Buy', 1, 21050),
+  { e: 'props', d: { entityType: 'position', eventType: 'Updated', entity: { id: 77, accountId: 88, contractId: 200, netPos: 0, netPrice: null, prevPos: 0 } } }])));
+eq('à plat : aucune position', P.positions(store4, 'demo').length, 0);
+// Une position venue d'un autre jour (prevPos), sans exécution aujourd'hui : son heure est inconnue.
+const store5 = new P.Store();
+store5.ingest(P.frames(snap));
+store5.ingest(P.frames('a' + JSON.stringify([{ e: 'props', d: { entityType: 'position', eventType: 'Updated', entity: { id: 78, accountId: 88, contractId: 300, netPos: 1, netPrice: 21000, prevPos: 1 } } }])));
+pos = P.positions(store5, 'demo');
+eq('venue d’un autre jour : t0 inconnu', [pos.length, pos[0].sym, pos[0].t0], [1, 'NQZ6', null]);
+// Dans l'instantané (positions au pluriel).
+const store6 = new P.Store();
+store6.ingest(P.frames('a' + JSON.stringify([{ s: 200, i: 1, d: { users: [{ id: 7 }], accounts: [{ id: 88, name: 'X' }], contracts: [{ id: 200, name: 'MNQZ6', contractMaturityId: 20 }],
+  positions: [{ id: 79, accountId: 88, contractId: 200, netPos: -2, netPrice: 21000, prevPos: 0 }] } }])));
+eq('les positions de l’instantané', P.positions(store6, 'demo').map(x => x.q), [-2]);
+
 console.log((ko ? '✗' : '✓') + ' parse.js : ' + ok + ' passent, ' + ko + ' échouent');
 process.exit(ko ? 1 : 0);

@@ -139,6 +139,8 @@ function swParts(ms,tz){
 }
 function swNyIso(ms){return swParts(ms,'America/New_York').iso}
 function swHM(ms){var p=swParts(ms,'Europe/Paris');return swPad(p.h)+':'+swPad(p.mi)}
+// Le jour de la semaine d'un instant, à Paris (la réouverture du dimanche 18 h à New York tombe le lundi à 00:00 à Paris).
+function swJourParis(ms){return SW_JOURS_L[swWd(swParts(ms,'Europe/Paris').iso)]}
 function swDecal(ms,tz){var p=swParts(ms,tz);return Math.round((Date.UTC(+p.iso.slice(0,4),+p.iso.slice(5,7)-1,+p.iso.slice(8,10),p.h,p.mi,p.s)-Math.floor(ms/1000)*1000)/60000)}
 // L'instant d'une heure d'un fuseau (minutes depuis minuit) un jour donné.
 function swTzMs(iso,min,tz){
@@ -255,12 +257,12 @@ var SW_SRCS={
   m:{ttl:6*3600e3,u:function(mk){return '/api/serie?s='+encodeURIComponent(SW_MK[mk].idx)+'&p=10A'},ok:function(j){return j&&Array.isArray(j.b)&&j.b.length>24?j:null}},
   spark:{ttl:60e3,u:function(l){return '/api/serie?l='+encodeURIComponent(l)+'&p=1J'},ok:function(j){return j&&j.series||null}}
 };
-function swSrc(k){return SW.src[k]||(SW.src[k]={d:null,t:0,err:false,att:null})}
+function swSrc(k){return SW.src[k]||(SW.src[k]={d:null,t:0,ok:0,err:false,att:null})}
 function swCharger(k,arg,force){
   var cle=arg?k+':'+arg:k,S=swSrc(cle),D=SW_SRCS[k],now=Date.now();
   if(S.att)return S.att;
   if(!force&&S.t&&now-S.t<(S.err?Math.min(D.ttl,60e3):D.ttl))return Promise.resolve(S.d);
-  S.att=swGet(D.u(arg)).then(function(j){var v=D.ok(j);if(!v)throw new Error('vide');S.d=v;S.err=false;S.t=Date.now();S.att=null;swArrive(k);return v})
+  S.att=swGet(D.u(arg)).then(function(j){var v=D.ok(j);if(!v)throw new Error('vide');S.d=v;S.err=false;S.t=S.ok=Date.now();S.att=null;swArrive(k);return v})
     .catch(function(){S.err=true;S.t=Date.now();S.att=null;swArrive(k);return S.d});
   return S.att;
 }
@@ -295,10 +297,11 @@ function swDirectUtile(){
   return swOuvertes().some(function(x){var I=swInst(x);return I.c==='NQ'||I.c==='ES'||I.c==='YM'});
 }
 function swCotes(){var c=swD('cotes');if(!c&&typeof MT!=='undefined'&&MT.cotes&&MT.cotes.c&&!MT.cotes.err&&Date.now()-MT.cotes.t<120e3)c=MT.cotes.c;return c||{}}
-// Le cours d'un contrat : l'estimé en direct s'il est frais, sinon le cours (différé d'une dizaine de minutes).
+// Le cours d'un contrat : l'estimé en direct s'il est frais (lu il y a moins de 30 s : une relecture qui échoue ne le
+// rajeunit pas, S.ok), sinon le cours (différé d'une dizaine de minutes).
 function swCoursCt(k){
   var D=swD('direct'),S=SW.src.direct;
-  var x=D&&D[k];if(x&&x.est&&swNum(x.p)&&S&&Date.now()-S.t<30e3)return {p:x.p,pc:x.pc,est:true};
+  var x=D&&D[k];if(x&&x.est&&swNum(x.p)&&S&&Date.now()-(S.ok||0)<30e3)return {p:x.p,pc:x.pc,est:true};
   var c=swCotes()[k];return c&&swNum(c.p)?{p:c.p,pc:c.pc,est:false}:null;
 }
 function swCours(p){
@@ -879,7 +882,7 @@ function swSemaineHTML(mk,now){
   var ferme=swNyMs(ven,17*60),rouvre=swNyMs(swPlus(lun,6),18*60),W=swHebdo(swD('w',mk),SW_MK[mk].trim),X=swExposition(d);
   var ouvert=now<ferme,txt=ouvert?'Fermeture dans':now<rouvre?'Réouverture dans':'Rouvert';
   var cible=ouvert?ferme:rouvre;
-  var porte='<div class="sw-j sw-porte'+(!ouvert&&now<rouvre?' on':'')+'" role="listitem" data-tip="'+swE('Le marché ferme vendredi à '+swHM(ferme)+' et rouvre dimanche à '+swHM(rouvre)+' (heure de Paris).'+(W?' Depuis '+swDateC(W.de)+', un week-end sur dix, le '+mk+' a rouvert à plus de '+swPct(W.p90,2,false)+' de sa clôture ; le pire : '+swPct(W.pire.v,2)+' ('+swDateC(W.pire.k)+').':''))+'">'
+  var porte='<div class="sw-j sw-porte'+(!ouvert&&now<rouvre?' on':'')+'" role="listitem" data-tip="'+swE('Le marché ferme '+swJourParis(ferme)+' à '+swHM(ferme)+' et rouvre '+swJourParis(rouvre)+' à '+swHM(rouvre)+' (heure de Paris).'+(W?' Depuis '+swDateC(W.de)+', un week-end sur dix, le '+mk+' a rouvert à plus de '+swPct(W.p90,2,false)+' de sa clôture ; le pire : '+swPct(W.pire.v,2)+' ('+swDateC(W.pire.k)+').':''))+'">'
     +'<div class="sw-j-h"><b>Week-end</b></div>'
     +'<span class="sw-porte-i" aria-hidden="true">'+swSF('moon')+'</span>'
     +'<div class="sw-porte-t"><span>'+txt+'</span>'+(now<rouvre?'<b data-cd="'+cible+'">'+swDuree(cible-now)+'</b>':'<b>—</b>')+'</div>'

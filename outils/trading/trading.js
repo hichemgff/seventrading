@@ -1486,6 +1486,8 @@ function mtB_comptes(el,x){
   }
   if(!S.length){el.innerHTML=h+mtVide('Aucun compte choisi','Choisis les comptes que tu trades aujourd’hui.');return}
   var PL=typeof mtPlan==='function'?mtPlan():null;   // le plan du jour (l'équation posée), lu une fois
+  // et ce que tes trades du jour en disent, pour l'instant (eqPlanReel de l'équation), lu une fois aussi
+  if(PL&&PL.etat==='posee'&&typeof eqPlanReel==='function'){try{PL.reel=eqPlanReel(PL.k)}catch(_){PL.reel=null}}
   var GR=mtGroupes(S,now),I=Object.keys(GR.I).map(function(n){return GR.I[n]});
   // En tête, deux lignes : le flat le plus proche et les comptes à mettre à plat pour la prochaine annonce.
   var proch=I.filter(function(r){return r.fl!=null&&r.fl>now}).sort(function(a,b){return a.fl-b.fl})[0];
@@ -1585,7 +1587,9 @@ function mtB_discipline(el,x){
     var keys=m?m.keys:[i.key],nb=keys.filter(function(k){return ch[k]}).length,on=nb===keys.length,mix=nb>0&&!on;
     return '<button type="button" class="mt-it'+(on?' on':mix?' mix':'')+'" role="checkbox" aria-checked="'+(on?'true':mix?'mixed':'false')+'" data-k="'+esc(keys.length>1?JSON.stringify(keys):keys[0])+'" data-mf="dsc-'+esc(keys.join('|'))+'"'
       +' onclick="mtCocher('+(keys.length>1?'JSON.parse(this.dataset.k)':'this.dataset.k')+')">'
-      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)+'</span>'
+      +'<span class="mt-ck">'+mtIco(mix?'moins':'ok')+'</span><span class="mt-it-t"><b>'+esc(i.label)+'</b>'+(i.desc?'<small>'+esc(i.desc)+'</small>':'')+tagDe(i)
+        // ce que disent tes trades du jour (outils/discipline/verif.js) : la règle se coche seule, en direct
+        +(typeof dsvMtTag==='function'?dsvMtTag(keys):'')+'</span>'
       +(keys.length>1?'<em class="mt-it-x" data-tip="'+esc(mtNoms(m.noms,6)+(mix?' · '+nb+' sur '+keys.length+' cochés':''))+'">×'+keys.length+'</em>':'')+'</button>';
   };
   var grp=function(t,L,lg){var ok=L.filter(function(i){return ch[i.key]}).length;

@@ -13,7 +13,9 @@
  * qui arrive ; un trade en direct (le délai) ; le worker ARRÊTÉ pour de bon comme
  * Chrome le fait après 30 s sans activité, puis un trade (il doit passer : c'était
  * le défaut de la v0.1) ; la socket du marché jamais lue ; la synchro en pause puis
- * reprise ; l'onglet Minotor fermé, puis rouvert ; le popup.
+ * reprise ; l'onglet Minotor fermé, puis rouvert ; le popup ; l'historique (le relevé Performance) ; et depuis la
+ * 0.5, la position ouverte jusqu'à l'horloge du Mode Trading, et le solde d'un financé qui baisse sans trade (le payout
+ * détecté).
  *
  *   node outils/tests/tvxe2e.mjs 1440 900
  */
@@ -301,6 +303,38 @@ await tv.evaluate(a => window.__rapport(a.url, JSON.stringify({ name: 'Performan
 await pause(1500);
 ok((await carnet()).length === avant + 2, 'rouvrir le même relevé ne double rien');
 await m.screenshot({ path: S + 'shots/tvxe2e_histo_' + W + '.png' });
+
+// ── 0.5 : la position ouverte arrive au Mode Trading (l'horloge de ta position) ──
+const ent = new Date(Date.now() - 45000).toISOString();
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('order', { id: 960, accountId: 88, contractId: 200 }),
+  props('fill', { id: 9601, orderId: 960, contractId: 200, timestamp: ent, tradeDate: td, action: 'Buy', qty: 2, price: 21100.25, active: true }),
+  props('position', { id: 300, accountId: 88, contractId: 200, tradeDate: td, netPos: 2, netPrice: 21100.25, prevPos: 0 })]));
+ok(!!(await attendre(async () => { const d = await disque(); return d.pos && d.pos['demo|88'] && d.pos['demo|88'].liste.length === 1; }, 4000)), 'le worker garde la position ouverte du compte relié');
+const P0 = await attendre(() => m.evaluate(() => { const l = tvxPositions(); return l.length ? l[0] : null; }), 5000);
+ok(P0 && P0.sym === 'MNQZ6' && P0.q === 2 && P0.px === 21100.25 && Math.abs(P0.t0 - Date.parse(ent)) < 1000, 'Minotor la reçoit : long 2 MNQZ6 à 21100.25, ouverte à l’heure de son exécution');
+await m.evaluate(() => mtOuvrir()); await pause(1600);
+const ilot = await attendre(() => m.evaluate(() => { const e = document.getElementById('mt-hor'); return e ? { d: e.querySelector('.mth-d').textContent, pos: e.querySelector('.mth-pos').textContent } : null; }), 4000);
+ok(ilot && /^En position depuis \d+ s$/.test(ilot.d) && ilot.pos === 'Long 2 MNQ à 21,100.25', 'le Mode Trading montre l’horloge : « ' + (ilot && ilot.d) + ' · ' + (ilot && ilot.pos) + ' »');
+await m.screenshot({ path: S + 'shots/tvxe2e_horloge_' + W + '.png' });
+// À plat : la position revient à zéro.
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('order', { id: 961, accountId: 88, contractId: 200 }),
+  props('fill', { id: 9602, orderId: 961, contractId: 200, timestamp: new Date().toISOString(), tradeDate: td, action: 'Sell', qty: 2, price: 21104, active: true }),
+  props('position', { id: 300, accountId: 88, contractId: 200, tradeDate: td, netPos: 0, netPrice: null, prevPos: 0 }, 'Updated')]));
+ok(!!(await attendre(() => m.evaluate(() => !document.getElementById('mt-hor')), 5000)), 'à plat : l’horloge s’en va');
+await m.evaluate(() => mtFermer()); await pause(400);
+
+// ── 0.5 : le solde d'un compte financé qui baisse sans trade (le payout détecté) ──
+const F = await m.evaluate(() => { const A = getUserData().accounts; const k = Object.keys(A).find(k => A[k].phase === 'funded' && A[k].state === 'active' && !(A[k].funded.retraits || []).length); return { k, lib: nomDe(k) }; });
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('account', { id: 89, name: 'PA-APEX-123456-02', userId: 7, active: true }),
+  props('cashBalance', { id: 6, accountId: 89, tradeDate: td, amount: 52000, realizedPnL: 0, timestamp: new Date().toISOString() })]));
+ok(!!(await attendre(() => m.evaluate(() => !!TVX.vus['demo|89']), 5000)), 'un compte financé apparaît dans Tradovate (PA-APEX-123456-02)');
+await m.evaluate(k => tvxLierCle('demo|89', k), F.k);
+const cb0 = await attendre(() => m.evaluate(k => { const a = getUserData().accounts[k]; return a.tvx && a.tvx.cb; }, F.k), 5000);
+ok(cb0 && cb0.amt === 52000, 'relié, sa première lecture du solde est gardée ($52,000), rien n’est proposé');
+await tv.evaluate(s => window.__recevoir(0, s), 'a' + JSON.stringify([props('cashBalance', { id: 6, accountId: 89, tradeDate: td, amount: 50500, realizedPnL: 0, timestamp: new Date(Date.now() + 1000).toISOString() }, 'Updated')]));
+const prop = await attendre(() => m.evaluate(k => { const a = getUserData().accounts[k], N = notifEtat(getUserData());
+  const r = (a.tvx.retraits || [])[0], n = (N.liste || []).find(x => x.t === 'tvx-payout' && x.k === k); return r && n ? { m: r.montant, td: r.td, n: n.montant } : null; }, F.k), 6000);
+ok(prop && prop.m === 1500 && prop.n === 1500 && prop.td === auj, 'le solde baisse de $1,500 sans trade : « Payout détecté » sur ' + F.lib);
 
 // ── Rien vers Tradovate, rien de cassé ──
 ok(sockets.every(u => /^wss:\/\/(demo|md-demo)\.tradovateapi\.com\//.test(u)) && sockets.length === 2, 'seules les deux sockets de la page simulée ont été ouvertes (l’extension n’en ouvre aucune)');

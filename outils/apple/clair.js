@@ -153,6 +153,11 @@ function jdLcDonnees(L){
   return L.map(function(d){if(!d||!(d.color||d.lineColor||d.topColor))return d;var x=Object.assign({},d);
     ['color','lineColor','topColor','bottomColor','borderColor','wickColor'].forEach(function(k){if(x[k])x[k]=jdClairCouleur(x[k],'trait')});return x});
 }
+// Les marqueurs d'une série (setMarkers : l'entrée d'une position, un trade) : leur couleur comme un trait.
+function jdLcMarques(M){
+  if(!Array.isArray(M))return M;
+  return M.map(function(m){if(!m||!m.color)return m;var x=Object.assign({},m);x.color=jdClairCouleur(x.color,'trait');return x});
+}
 function jdLcHabiller(ns){
   if(ns.__jdClair)return ns;
   var cc=ns.createChart,out=Object.assign({},ns);
@@ -170,6 +175,7 @@ function jdLcHabiller(ns){
         s.applyOptions=function(x){S.o=jdLcFusion(S.o,x);return sao(jdClair()?jdLcOpts(x):x)};
         s.setData=function(L){S.d=L;return sd(jdClair()?jdLcDonnees(L):L)};
         s.createPriceLine=function(po){var l=cpl(jdClair()?jdLcOpts(po||{}):po);S.lignes.push({l:l,o:po||{}});return l};
+        if(typeof s.setMarkers==='function'){var smk=s.setMarkers.bind(s);S.sm=smk;s.setMarkers=function(M){S.m=M;return smk(jdClair()?jdLcMarques(M):M)}}
         return s;
       };
     });
@@ -189,7 +195,7 @@ function jdLcRepeindre(){
     try{if(E.ch&&E.ch.chartElement&&!E.ch.chartElement().isConnected)return false}catch(e){}
     try{
       E.ao(clair?jdLcOpts(E.o):E.o);
-      E.series.forEach(function(S){S.ao(clair?jdLcOpts(S.o):S.o);if(S.d)S.sd(clair?jdLcDonnees(S.d):S.d);
+      E.series.forEach(function(S){S.ao(clair?jdLcOpts(S.o):S.o);if(S.d)S.sd(clair?jdLcDonnees(S.d):S.d);if(S.m&&S.sm)S.sm(clair?jdLcMarques(S.m):S.m);
         S.lignes.forEach(function(P){try{P.l.applyOptions(clair?jdLcOpts(P.o):P.o)}catch(e){}})});
     }catch(e){return false}
     return true;

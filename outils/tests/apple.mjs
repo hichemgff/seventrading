@@ -63,7 +63,46 @@ if(SWING)etats.push(['swing',"jdModeChoisir('swing',{sans:1});switchView('home')
   ['swing fiche',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');openAccountPage('APX-1-C')"],
   ['swing financé',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('funded');openAccountPage('TPT-1-F')"],
   ['swing choix',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});openPhase('challenge');swcChoixOuvrir()"]);
+// l'argent en mode Swing (outils/swing/sw-argent.js) : la comptabilité filtrée, la feuille et son mode, le bilan, le coffre — sur
+// le trader plus riche de swdemo2.mjs (sa comptabilité : des lignes des deux modes et une sans mode)
+if(SWING){const SWP="if(!getUserData().accounts['TRD-1-F'])"+(await import('./swdemo2.mjs')).SW_PLUS+";try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});";
+  etats.push(['swing compta',SWP+"switchView('compta-global')"],['swing compta mois',SWP+"switchView('compta-mensuel')"],['swing compta journal',SWP+"switchView('compta-global');cpVue('j')"],
+    ['swing compta feuille',SWP+"switchView('compta-global');cpVue('j');cpjOuvrir('exp','x9')"],['swing compta sans mode',SWP+"switchView('compta-global');swaSansVoir()"],
+    ['swing bilan',SWP+"switchView('compta-global');cpbOuvrir()"],['swing coffre',SWP+"switchView('payout')"])}
+// la Communauté en mode Swing (outils/swing/sw-commu.js) : la section Positions (une position, un repartage), le compositeur, la grande vue
+if(SWING)etats.push(['swing commu',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});__db['posts/zsp']={uid:'u3',pseudo:'SniperNQ',texte:'Mon short sur le S&P.',img:false,cree:Date.now()-50*6e4,votes:{},nCom:0,cat:'position',sp:{sym:'MES',nom:'Micro S&P 500',sens:'short',qty:2,de:'2026-09-02',hDe:'16:20',iso:'2026-09-08',h:'17:30',e:7700,s:7580,st:7760,c:[7580],R:2,net:1192,n:6,we:1,m:'cible',th:'Divergence baissière sur le daily.'}};__db['posts/zsr']={uid:'u2',pseudo:'Eyniss',texte:'Belle gestion.',img:false,cree:Date.now()-60*6e4,votes:{},nCom:0,cat:'position',rp:{pid:'zsp',uid:'u3',pseudo:'SniperNQ',cat:'position'}};soc.posts=null;switchView('commu');soc.onglet='fil';sf.sec='positions';renderCommu()"],
+  ['swing commu compo',"var b=document.querySelector('.cm-rac [onclick^=\"swmRacPosition\"]');b&&b.click()"],['swing commu grand',"swmOuvrir('zsp')"]);
+// le calendrier et les objectifs en mode Swing (outils/swing/sw-kal.js, sw-obj.js) : le mois, le panneau du jour, l'année ; une
+// semaine d'objectifs du swing et « Configurer »
+const SWO_G="var d=getUserData(),l=mondayOf(parisNow()),m=todayISO().slice(0,7),G=function(i,pe,s,di,t){return {id:i,period:pe,periodKey:pe==='week'?l:m,label:'',source:s,firm:'',size:0,dir:di,target:t,current:0,log:{},mode:'swing'}};"
+  +"d.goals=(d.goals||[]).filter(function(g){return g.mode!=='swing'}).concat([G('a1','week','sw-gain','up',800),G('a2','week','sw-stop','up',100),G('a3','week','sw-simul','down',2),G('a7','week','sw-we','down',1),G('a4','month','sw-r','up',3),G('a5','month','sw-reussite','up',60),G('a6','month','sw-risque','down',20)]);";
+if(SWING)etats.push(['swing calendrier',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';calMonth=null;switchView('calendar')"],
+  ['swing jour',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';calMonth=null;switchView('calendar');kalPanneau(todayISO())"],
+  ['swing année',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});calMonth=null;switchView('calendar');kalVue('annee')"],
+  ['swing objectifs',"try{swfFermer(true)}catch(e){};try{kalFermer()}catch(e){};jdModeChoisir('swing',{sans:1});KAL.vue='mois';"+SWO_G+"OBJ.per='week';selWeek=null;switchView('goals')"],
+  ['swing objectifs cfg',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});"+SWO_G+"OBJ.per='week';switchView('goals');objCfgOuvrir({ong:'biblio'})"]);
+// les statistiques en mode Swing (outils/swing/sw-stats.js) : la page, ses cinq rubriques, la liste des comptes
+const SWS_V=";document.querySelectorAll('#sws .st2-pl.st2-rv').forEach(function(x){swsVoir(x)})";
+if(SWING)etats.push(['swing stats',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('stats');swsPer('tout')"+SWS_V],
+  ['swing stats edge',"swsOnglet('edge',{})"+SWS_V],['swing stats tenue',"swsOnglet('tenue',{})"+SWS_V],['swing stats exécution',"swsOnglet('exec',{})"+SWS_V],
+  ['swing stats comptes',"swsOnglet('comptes',{})"+SWS_V],['swing stats filtre',"swsPopOuvrir(document.getElementById('sws-cf'))"]);
+// le Mode Trading en mode Swing (outils/swing/sw-trading.js) : la salle, ses positions, son briefing
+if(SWING)etats.push(['swing trading',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');mtOuvrir()"]);
+// la Discipline (la semaine, ses règles du swing, ce que Minotor vérifie) et l'Empire en mode Swing (outils/swing/sw-disc.js, sw-empire.js)
+if(SWING)etats.push(['swing discipline',"try{swfFermer(true)}catch(e){};var R=getUserData().risk;if(!R.regles.some(r=>r.id==='t-0'))['Stop posé à l’entrée','Plan écrit avant d’entrer','Risque par position limité','Revue du week-end faite'].forEach((l,i)=>R.regles.push({id:'t-'+i,label:l,desc:'',accounts:[],jours:[],mode:'swing'}));jdModeChoisir('swing',{sans:1});switchView('risk')"],
+  ['swing empire',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('empire')"]);
 const tout={}, total={};
+// le comparateur et Cycles en mode Swing (outils/swing/sw-firmes.js) : les offres, la liste, la fiche, la comparaison, le guide, Cycles
+if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
+  ['swing comparateur liste',"cpf.vueL='liste';renderComparateur()"],
+  ['swing comparateur fiche',"cpf.vueL='cartes';renderComparateur();var e=document.querySelector('#cpf-host .cpx-c-in');e&&e.click()"],
+  ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('apex','intraday'),id('alpha','standard'),id('topstep','topstep')];cpfModal(true)"],
+  ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','apex')"],
+  ['swing cycles',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('sim')"]);
+// la visite guidée en mode Swing (outils/swing/sw-tour.js) et ses scènes : en dernier, la visite reste ouverte d'un état à l'autre
+if(SWING)etats.push(['swing visite',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('home');tuOuvrir({reprendre:false});tuAller(1,1)"],
+  ['swing visite plan',"tuAller(4,1)"],['swing visite positions',"tuAller(5,1)"],['swing visite stress',"tuAller(6,1)"],['swing visite comptes',"tuAller(9,1)"],
+  ['swing visite stats',"tuAller(11,1)"],['swing visite fin',"tuAller(16,1)"]);
 for(const [nom,js] of etats){
   if(SEUL.length&&!SEUL.some(s=>nom.startsWith(s)))continue;
   if(!nom.startsWith('séance'))await p.evaluate(F);
@@ -89,9 +128,11 @@ for(const [nom,js] of etats){
     // et la capsule teintée de rouge d'Apple pour détruire (supprimer, cramer)
     // et le feu tricolore de l'équation du risque, ses niveaux (pour toi, à surveiller, contre toi) : leur rouge, leur ambre et leur
     // vert disent un état, choix de l'utilisateur (CLAUDE.md, « L'équation du risque »)
-    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,'
+    // et la preuve d'une règle de la Discipline lue sur tes trades (.dsv-p, .dbf-p du débrief : son symbole vert « tenue », rouge « pas tenue »)
+    // et l'anneau « En direct » de la Communauté (sa pastille, son badge : le rouge des badges d'Apple, comme la cloche)
+    const CTRL='.pf-sw,.cpa-int,.ob-sw,.cm-sw-t,.cc-sw,.cpf-sw,.cpf-tgl,input[type=checkbox],.dsc-ck,.cpd-co-i,.adm-todo-ok>span,.jd-sw,.rv-sw,.hud-notif-n,.cml-live,.cml-pastille,.cml-badge,'
       +'.sw-vo-e,.sw-feu3,.sw-sw,.eq-vo-e,.eq-fr-n>i,.eq-feu3,.eq-sa,.eq-cj-f,.eq-s3>i,.eq-etat>i,.eq-lv,.eq-ch-prog,.eq-ch-g,.eq-nv-f,.eq-cp-d,.eq-chn-s,.eq-fe-l,.eq-avv-bar,.eq-avv-nb,.eq-avv-e,.eq-avv-sq,.eq-avv-cr,.eq-avv-f,.eq-avv-gr>h4,.eq-avv-stop,.eq-avv-ch.fo,'
-      +'.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
+      +'.dsv-p,.dbf-p,.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
     const HOTES=['sw','sw-f','acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
     const nomDe=e=>{const cl=x=>[...(x.classList||[])].filter(c=>!/^jd-|^vu$|^fini$|^deja$|^ap-t-/.test(c));

@@ -362,17 +362,19 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `html.v2-calme` ou « mouvement réduit » = bascule sans animation.
 - Collections de la Communauté :
   - `public/{uid}` — pseudo, avatar 96 px (`av`), stats par jour (`stats.jours`
-    : `pay` = le montant des payouts **certifiés** du jour, `pn` = leur nombre, `pnl` ; `stats.pay` / `stats.nPay` de même),
+    : `pay` = le montant des payouts **certifiés** du jour, `pn` = leur nombre, `pnl`, `sv` = le nombre de comptes dont la
+    séance du jour est **vérifiée** — voir « Les séances vérifiées » ; `stats.pay` / `stats.nPay` de même),
     bio, ville, tags, couverture, firmes, `suivis`, et `geo` = `{la, lo}` arrondis à 0,1° seulement si le membre a choisi
     d'apparaître dans « Autour de moi » ; pour un profil privé : `prive:true`, `autorises` (abonnés acceptés), rien d'autre.
-  - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau`,
-    contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ;
-    les deux derniers champs manquent dans les anciens partages)
+  - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v`,
+    contrat = racine `sgRacine` (MNQ…), fuseau du relevé du trader `P`/`NY`/`C`/`U` ; `v` = `1` quand le trade vient de
+    Tradovate par la synchro (absent sinon : les lecteurs d'autrefois s'arrêtent au 11e) ;
+    contrat et fuseau manquent dans les anciens partages)
     + réglages `cmp` (apparaître dans Comparer) et `story` (`res`/`masque`/`non`).
   - `prive/{uid}` — profil complet d'un compte privé, lisible par ses abonnés acceptés.
   - `posts/{pid}`, `posts/{pid}/comments/{cid}`, `postImg/{pid}`, `reports/{rid}`. Une publication porte aussi (18 octobre
     2026) `cat` (seance | payout | challenge | macro | micro | analyse), `ni` (son nombre d'images), `g` (le graphique relié
-    au compte : `{iso, k, cpt, f, sym, tz, n, net, t:['t0|t1|ent|sor|sens|qty|net|sec']}`), `pay` (`{id, f, c, v, d, n,
+    au compte : `{iso, k, cpt, f, sym, tz, n, net, t:['t0|t1|ent|sor|sens|qty|net|sec'], v}` — `v` = 1 : vérifiée), `pay` (`{id, f, c, v, d, n,
     cert}`), `chal` (`{id, f, c, d, t, se, v}`), `ev` (une annonce ou une news : `{k, id, t, fr, j, h, pays, imp, pr, pc, v,
     th, gl, urg}`), `rp` (un repartage : `{pid, uid, pseudo, cat}`) ; refusés par les règles, ils partent dans une enveloppe
     au bout du texte (`cmEnvTexte`, après `SF_MARQUE`, lue par `cmEnv`) que **l'ancienne version lit sans se tromper** (elle
@@ -385,6 +387,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     au plus). Le vote d'un membre : `votes.<uid>` = `{l (respect), n (sa note d'une séance, 1 à 5), r (repartagée)}`.
   - `annuaire/{empreinte}` — `{uid, maj}` : l'empreinte SHA-256 de « minotor: » + le numéro au format international, seulement
     si le membre l'a lié dans Explorer (jamais le numéro) ; lue une à une, jamais listée.
+  - `direct/{uid}` — le direct d'un trader qui l'a allumé (voir « En direct dans la Communauté ») : `{uid, p, deb, maj, del, sym,
+    tr, pos, n, net?, fin}`, ses trades de la synchro déjà sortis depuis plus que le différé ; lu un à un, seulement par ses
+    abonnés (acceptés, pour un profil privé).
   - Si les règles Firestore refusent un champ nouveau, le code **republie
     sans ce champ** (voir `socPublier` — position, puis les champs facultatifs —, `sfPublier`) : ne pas casser ce repli.
 
@@ -398,16 +403,21 @@ match /prive/{uid} {
 }
 ```
 
-### Règle Firestore de l'annuaire (« Trouver vos traders » par numéro, à publier)
+### Règle Firestore de l'annuaire (« Trouver vos traders » par numéro, publiée le 18 octobre 2026)
 
 Sans elle, la recherche par numéro et « Lier mon numéro » le disent (« la règle Firestore « annuaire » doit être publiée ») ;
-le reste d'Explorer marche.
+le reste d'Explorer marche. Personne ne prend l'empreinte d'un autre (`update` seulement sur la sienne, 18 octobre 2026) : lier
+un numéro déjà lié à un autre compte est refusé, et « Lier mon numéro » le dit (« Ce numéro est déjà lié à un autre compte
+Minotor », `exTelLier` relit l'empreinte après le refus).
 
 ```
 match /annuaire/{h} {
   allow get: if connecte();
   allow list: if false;
-  allow create, update: if connecte() && request.resource.data.uid == request.auth.uid
+  allow create: if connecte() && request.resource.data.uid == request.auth.uid
+    && request.resource.data.keys().hasOnly(['uid','maj']);
+  allow update: if connecte() && resource.data.uid == request.auth.uid
+    && request.resource.data.uid == request.auth.uid
     && request.resource.data.keys().hasOnly(['uid','maj']);
   allow delete: if connecte() && resource.data.uid == request.auth.uid;
 }
@@ -423,6 +433,30 @@ match /vocaux/{id} {
 }
 ```
 
+### Règle Firestore du direct (« En direct dans la Communauté », publiée le 18 octobre 2026)
+
+Sans elle, allumer le direct le dit tout de suite (une fenêtre, et la feuille « Modifier le profil ») et rien ne part ; le
+reste de la Communauté marche. Un abonné lit le direct d'un trader qu'il suit (`suivis` de son propre `public/{uid}`, qu'un
+profil privé publie aussi) ; un profil privé, seulement ses abonnés acceptés (`autorises`).
+**Le fichier de règles complet publié le 18 octobre 2026** (celui de la console, ces deux règles comprises) a été passé dans
+l'émulateur Firestore de Google (le jar `cloud-firestore-emulator` et `@firebase/rules-unit-testing`, installés hors du dépôt,
+projet `demo-…`) : 32 scénarios, direct (le propriétaire écrit, un champ en trop refusé ; l'abonné lit, le non-abonné, un membre
+sans profil et un visiteur non ; un profil privé : l'abonné accepté lit, les autres non ; lister refusé) et annuaire (lire une
+empreinte, jamais lister ; lier et relier la sienne ; prendre celle d'un autre, écrire au nom d'un autre, un champ en trop,
+effacer celle d'un autre : refusés). Pour arrêter l'émulateur, son numéro de processus (pas `pkill -f` : le motif tue le shell).
+
+```
+match /direct/{uid} {
+  allow create, update: if connecte() && request.auth.uid == uid
+    && request.resource.data.keys().hasOnly(['uid','p','deb','maj','del','sym','tr','pos','n','net','fin']);
+  allow delete: if connecte() && request.auth.uid == uid;
+  allow read: if connecte() && (request.auth.uid == uid
+    || (uid in get(/databases/$(database)/documents/public/$(request.auth.uid)).data.get('suivis', [])
+        && (get(/databases/$(database)/documents/public/$(uid)).data.get('prive', false) == false
+            || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.get('autorises', []))));
+}
+```
+
 ## Les deux modes : Scalping et Swing (`outils/swing/`, demande de l'utilisateur, 16 octobre 2026)
 
 « Minotor est adapté pour les personnes qui font du scalping, c'est parfait ; il faut refaire un dashboard pour le swing, un
@@ -431,17 +465,20 @@ modes ; scalping seul → le dashboard scalping ; tout le monde peut changer de 
 scalping, tu ne changes absolument rien. Les sections communes (Empire, Discipline, Objectifs…) restent, mais à l'intérieur
 tu adaptes ce qui doit l'être pour le swing. » Puis, le 17 octobre 2026 : « chaque détail du dashboard swing doit être
 adapté au swing — la discipline, les comptes, les challenges… même les détails des comptes ; tout doit être changé de A à Z ».
-**Section par section, chacune montrée sur l'aperçu de la branche avant tout déploiement** (choix de l'utilisateur : « tu
-déploies pas à chaque fois, je veux voir l'aperçu »). Faits : les comptes (voir « Les comptes en mode Swing » plus bas ; en production le 18 octobre 2026) ;
-la comptabilité sera **une seule, filtrée par mode** (Tout · Scalping · Swing, choix de l'utilisateur, à faire) : une position
-clôturée écrit dans le solde de ses comptes, jamais dans la comptabilité.
+Section par section d'abord, chacune montrée sur l'aperçu de la branche (les comptes, en production le 18 octobre 2026), puis,
+le 18 octobre 2026 : « Occupe de finaliser TOUTES les sections pour le swing et déploie direct » — **toutes les sections ont
+leur version Swing**, déployées sans aperçu (voir « Toutes les sections en mode Swing » plus bas). La comptabilité est **une
+seule, filtrée par mode** (Tout · Scalping · Swing, choix de l'utilisateur) : une position clôturée écrit dans le solde de ses
+comptes, jamais dans la comptabilité.
 Fichiers : `mode.js` / `mode.css` (le mode, la bascule, la transition, le menu, la palette, Mon profil), `swing.js` /
 `swing.css` (le cockpit : moteur, sources, blocs, gestes), `positions.js` (les feuilles et le menu ⋯ des positions),
-`adapte.js` (la Discipline et l'onboarding en mode Swing), `sw-comptes.js` / `sw-comptes.css` (le mode d'un compte, les
-positions dans le solde, Mes comptes en mode Swing) et `sw-fiche.js` / `sw-fiche.css` (la fiche d'un compte en mode Swing) ;
-injectés par `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : mode, swing, sw-comptes, sw-fiche ; code
-après la vocale : swing, positions, mode, adapte, sw-comptes, sw-fiche). Rien de natif, aucun `title`, aucune nouvelle
-fonction Vercel.
+`adapte.js` (la bibliothèque de la Discipline et l'onboarding en mode Swing), `sw-comptes.js` / `sw-comptes.css` (le mode d'un
+compte, les positions dans le solde, Mes comptes en mode Swing), `sw-fiche.js` / `sw-fiche.css` (la fiche d'un compte en mode
+Swing), `sw-commun.js` (le socle des sections) et une paire `.js` / `.css` par section : `sw-argent`, `sw-stats`, `sw-kal`,
+`sw-obj`, `sw-disc`, `sw-empire`, `sw-trading`, `sw-barre`, `sw-commu`, `sw-firmes`, `sw-ob`, `sw-tour` ; injectés par
+`python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : mode, swing, sw-comptes, sw-fiche, puis ceux des
+sections dans cet ordre ; code après la vocale : swing, positions, mode, adapte, sw-comptes, sw-fiche, sw-commun, puis les
+sections). Rien de natif, aucun `title`, aucune nouvelle fonction Vercel.
 - **Le mode** : `data.mode` = `'scalping'` | `'swing'` (absent = Scalping : rien ne change pour qui ne bascule pas) ;
   `data.modes` = les modes déclarés (`jdModesDeStyles(styles)` : Swing seul → `swing` ; Swing et Scalping ou Day trading →
   les deux, le Scalping d'abord ; sinon Scalping). `jdMode()` ; `html.jd-swing` en mode Swing (et seulement avec `html.v2` :
@@ -454,9 +491,12 @@ fonction Vercel.
   rond de verre de la taille de la recherche et de la cloche (`.jdm-rond`, au symbole du mode en cours, il passe à l'autre ;
   `aria-label` « Mode Swing. Passer en mode Scalping ») ; sous 380 px, la flèche du menu du compte (`.hud-moi-ch`) laisse sa place.
   `#jdm` porte `data-carre` (le filet des coins de `v12.js` ne l'arrondit pas à 8 px). `jdModeChoisir(m, {focus, sans,
-  aller})` écrit le mode (et l'ajoute à `modes`), puis sur l'accueil, sur Mes comptes et sur la fiche d'un compte (la page
-  reste et se redessine dans le nouveau mode, `jdModePageSur` / `jdModePageRendre`), ou depuis une autre page avec `aller` (la
-  bascule de la barre : la vue passe au tableau de bord du nouveau mode), en haut de page — joue **« le temps change
+  aller})` écrit le mode (et l'ajoute à `modes`), puis sur l'accueil, sur Mes comptes, sur la fiche d'un compte et sur chaque
+  page qui a sa version Swing (`JDM_PAGES` : la Discipline, les Statistiques, le Calendrier, les Objectifs, la comptabilité et
+  ses vues, le coffre-fort, l'Empire, la Communauté, le comparateur, Cycles — la page reste et se redessine dans le nouveau
+  mode, `jdModePageSur` / `jdModePageRendre`, ou le rendu d'une section, `jdModeRenduSection` → `<préfixe>PageSur` /
+  `PageRendre`, `JDM_RENDUS`), ou depuis une autre page avec `aller` (la bascule de la barre : la vue passe au tableau de bord
+  du nouveau mode, depuis le Dictionnaire par exemple), en haut de page — joue **« le temps change
   d'échelle »** (`jdModeZoom`, `#jdm-zoom` sous la barre du haut et sa bande : une règle du temps de « 1 s » à « 1 mois »
   glisse sous une fenêtre de verre, de « 5 min » à « 3 j » ou l'inverse, le nom du mode et « la minute » / « la semaine » ;
   1,1 s, la vue nouvelle posée à 0,52 s sous le voile ; seulement `transform` et `opacity`, rien en mouvement réduit ni avec
@@ -548,7 +588,10 @@ fonction Vercel.
   ton plan de la semaine** et « Prendre N » ; refus : entrée manquante, stop ou cible du mauvais côté, date future),
   **déplacer le stop** (« Au point mort », l'historique ; `stop0` garde le R de départ), **clôturer** (prix au cours, date,
   heure, motif — cible, stop, thèse invalidée, à la main —, le résultat en $ et en R). Le menu ⋯ (`#sw-menu`, `role=menu`,
-  flèches, Échap rend le focus) : Modifier, Déplacer le stop, Clôturer, Supprimer (`jdConfirmer`).
+  flèches, Échap rend le focus) : Modifier, Déplacer le stop, Clôturer, Supprimer (`jdConfirmer`) ; il se range quand la page
+  défile vraiment (6 px depuis son ouverture, `SWF.menuXY` : l'ancrage du navigateur, qui réajuste la page d'une fraction de
+  pixel quand un bloc au-dessus se redessine, le refermait à peine ouvert — bug trouvé le 18 octobre 2026, test `swcomptes.mjs`
+  sous charge).
 - **Les données** : `data.swing = {v:1, positions, plans, pref:{sym, risque}, overnight}` ; une position `{id, sym, (y, nom, pv
   pour un autre actif), sens, qty (par compte), comptes, entree, date, heure, stop, stop0, cibles, these, invalid, cree, maj,
   stops:[{t, v}], ferme:{prix, date, heure, motif}}`. Lu sans rien écrire (`swS`) ; écrit par `swEcrire` (puis `swcSync`, qui
@@ -556,7 +599,9 @@ fonction Vercel.
 - **Les sources** (celles du Mode Trading et de la bibliothèque, aucune nouvelle) : `api/serie` (un an de bougies daily du
   contrat continu, cinq ans de bougies hebdo, dix ans de mois de l'indice ; `spark` pour un autre actif), `api/marche`
   (`q=cotes` toutes les 30 s ; `q=direct`, le direct estimé du NQ, de l'ES et du Dow pendant la séance de Wall Street, s'il y a
-  une position dessus ; `q=resultats`), `api/agenda`, `api/taux q=fed`. Les calculs d'un relevé sont gardés avec lui
+  une position dessus — « estimé en direct » seulement lu il y a moins de 30 s : `S.ok` = la dernière lecture réussie, une
+  relecture qui échoue ne le rajeunit pas, `swCoursCt` ; `q=resultats`), `api/agenda`, `api/taux q=fed`. Chaque source
+  (`swSrc`) : `{d, t (dernière tentative), ok (dernière réussite), err, att}`. Les calculs d'un relevé sont gardés avec lui
   (`SW_MEMO`, une WeakMap : `swDaily`, `swHebdo`, `swSaison`) — sans elle, chaque bloc refaisait les bougies (l'heure de New
   York par `Intl`), 200 ms à chaque redessin. Chaque seconde (`swTic`) : les comptes à rebours ; les cours toutes les 30 s ;
   tout, toutes les 10 minutes et à minuit.
@@ -570,11 +615,9 @@ fonction Vercel.
   bord qu'il aura ; `obEcrire` écrit `mode` et `modes` — rien si l'étape est passée — ; l'arrivée le redit ; un trader qui ne
   fait que du swing reçoit la routine et le mental du swing, `obBiblio`), **le dictionnaire** (cinq termes, `m:'swing'` →
   « Le cockpit Swing » : gap du week-end, stress test, OPEX, saisonnalité, thèse et invalidation ; leurs formes au survol).
-  Les comptes : voir « Les comptes en mode Swing ». Pas encore adaptés (la suite, section par section, chacune sur l'aperçu de
-  la branche) : la Discipline au-delà de sa bibliothèque, les Statistiques, le Calendrier, les Objectifs, le Mode Trading, la
-  comptabilité (une seule, filtrée par mode), le coffre, l'Empire, la Communauté, Cycles, l'onboarding et la visite guidée.
-  **Le comparateur, fait** (18 octobre 2026) : en mode Swing il ne montre que les formules qui gardent la nuit (voir « Le mode
-  swing » du comparateur) et se redessine sur place quand on change de mode (`jdModePageSur` / `jdModePageRendre`).
+  Les comptes : voir « Les comptes en mode Swing » ; toutes les autres sections : voir « Toutes les sections en mode Swing ».
+  **Le comparateur** ne montre en mode Swing que les formules qui gardent la nuit (voir « Le mode swing » du comparateur), lues
+  pour le swing par `sw-firmes.js`, et se redessine sur place quand on change de mode (`jdModePageSur` / `jdModePageRendre`).
 - **À valider avec l'utilisateur** (valeurs de départ) : les seuils des voyants et du feu (vert dès 8 / 10 sans zéro, stop sous 4
   ou dès deux zéros), le risque par position (20 % du drawdown restant, la moitié en prudence), la lecture des règles des firmes
   (la nuit de la formule du compte, sinon l'heure de flat du comparateur ; « Ce compte l'autorise »), le marquage `mode:'swing'`
@@ -592,7 +635,8 @@ fonction Vercel.
 
 Choix de l'utilisateur : **« au choix, compte par compte »** — un compte se trade en Scalping, en Swing ou dans les deux ; un
 compte des deux modes apparaît des deux côtés, et son solde compte ses séances et ses positions. Le mode Scalping ne change
-pas, sauf une chose : Mes comptes y cache les comptes réglés « Swing » seulement.
+pas, sauf deux choses : Mes comptes y cache les comptes réglés « Swing » seulement, et ses analyses ne comptent pas les séances
+swing (voir plus bas).
 - **Le mode d'un compte** (`jdCompteMode(k)`) : `acc.mode` = `'scalping'` | `'swing'` | `'deux'` ; absent : `'deux'` si une
   position du carnet swing le nomme (`swcPortes`), sinon `'scalping'` (un compte d'avant reste où il était).
   `jdCompteDuMode(k, mode)` filtre Mes comptes. Il se règle :
@@ -613,8 +657,14 @@ pas, sauf une chose : Mes comptes y cache les comptes réglés « Swing » seule
     contrat ; 0 pour un autre actif).
   - Idempotent (`swcCanon`) : rouvrir ou supprimer une position la retire, changer sa date la déplace, une séance de scalping
     ne bouge jamais.
-  - Le solde, le drawdown EOD, l'objectif, le cycle de payout, les jours de la firme, le calendrier, les Statistiques et
-    l'Empire la comptent d'eux-mêmes ; **la comptabilité, non**.
+  - Le solde, le drawdown EOD, l'objectif, le cycle de payout et les jours de la firme la comptent d'eux-mêmes (le grand
+    chiffre et le solde d'une carte, `cptEtat`, dans les deux modes) ; **la comptabilité, jamais**.
+  - **En mode Scalping, les analyses ne la comptent pas** (18 octobre 2026 : une séance swing n'est pas une séance de
+    scalping) : les Statistiques, l'Empire et le monde (`statsCalc` saute `j.sw` hors du mode Swing ; `st2Dll`, `st2SemCalc`),
+    le calendrier (`kalJours`), « Tes séances » de l'accueil (`a2Donnees`), l'équation (`eqJournees` et ses journées), les jours
+    publiés dans la Communauté (`socJours(d, {sansSwing:true})` de `sfJoursMoi` et du rail). En mode Swing, chaque section lit
+    les positions elles-mêmes (`swgFermees`, voir « Toutes les sections en mode Swing »), et `statsCalc` compte tout. Test :
+    `swsections.mjs`.
   - **Rien du scalping n'y écrit** : chaque recherche d'une séance par sa date saute les séances swing (`tvViser`,
     `tvBaremeSuivre`, `lkJour`, `sjJourDe`, `eqJourDuCompte` et le dé-report de l'équation, `mtPlan` de l'assistant) — un CSV,
     une saisie à la main, le report de l'équation ou la note d'un groupe linké vont toujours dans une séance de scalping.
@@ -656,6 +706,392 @@ pas, sauf une chose : Mes comptes y cache les comptes réglés « Swing » seule
     Swing ») ; la fiche ne change pas autrement.
 - Test : `swcomptes.mjs` (1440 900, 390 844, 360 740 ; le trader de démonstration de `swdemo.mjs`) ; le style : `apple.mjs` et
   `vert.mjs` avec `seul=swing` (« swing comptes », « swing fiche », « swing financé », « swing choix »).
+
+### Toutes les sections en mode Swing (`outils/swing/sw-*.js`, 18 octobre 2026)
+
+Demande de l'utilisateur : « Occupe de finaliser TOUTES les sections pour le swing et déploie direct » (cette fois sans aperçu :
+déployé directement). Chaque section a sa version Swing, dans son propre fichier de `outils/swing/` (chargé après tous les
+modules : il enveloppe leurs fonctions, comme `adapte.js`) ; **le mode Scalping ne change pas** — tout est conditionné par
+`jdMode()==='swing'` (ou `html.jd-swing`), et les tests d'avant de chaque module passent tels quels — sauf une chose voulue : ses
+analyses ne comptent plus les séances swing des comptes (voir « Les comptes en mode Swing »).
+- **Le socle commun** (`sw-commun.js`) : `jdASwing(d)` (le membre a-t-il le swing : son mode, ses modes, un compte Swing ou des
+  deux, une position) ; **le mode d'une ligne de la comptabilité** `jdLigneMode(row, X)` (`X = jdIndexComptes(d)`) : la ligne suit
+  le compte qu'elle nomme (`row.account`, ou les comptes d'un payout groupé `row.comptes`) — un compte des deux modes la met dans
+  les deux (`'deux'`) ; sans compte, `row.mode` (`'scalping'` | `'swing'`, posé quand on l'ajoute en mode Swing ou dans sa
+  feuille) ; sinon le côté de tous les comptes du membre s'ils sont tous du même ; sinon `null` (« d'aucun mode » : dans Tout
+  seulement) ; `jdFiltreLignes(mode, d)` en fait un filtre (`f.sans` compte les lignes d'aucun mode écartées) ; **les positions
+  clôturées** `swgFermees(d, {de, a, k})` (une ligne par position : son net = la somme de ses comptes, brut moins les commissions
+  de la firme `swcRes`, une position hors compte son brut ; son R, sa tenue en nuits, ses week-ends `swgWe`, sa sortie, ses stops
+  déplacés, son risque de départ) ; `swgParJour(L)` (le net, le nombre et les R par date de clôture) ; `swgBilan(L)` (réussite —
+  une gagnante = un net positif —, espérance en R, gain et perte moyens en R, l'équilibre 1 ÷ (1 + gain moyen ÷ perte moyenne),
+  profit factor, meilleure, pire, tenue moyenne, week-ends) : les mêmes chiffres partout.
+- **La bascule redessine la section sur place** (`JDM_PAGES` de `mode.js` : la Discipline, les Statistiques, le Calendrier, les
+  Objectifs, la comptabilité, le coffre, l'Empire, la Communauté, le comparateur, Cycles — en plus de Mes comptes et de la
+  fiche) ; depuis une page sans version swing (le Dictionnaire…), elle mène au tableau de bord du nouveau mode.
+- **Le trader de démonstration enrichi** (`outils/tests/swdemo2.mjs`, `SW_PLUS`, évalué après `SW_DONNEES`) : les modes des
+  comptes (les Apex « Les deux », le Topstep et le TPT « Swing »), trois comptes de plus (Tradeify 50K financé Swing, Lucid 50K
+  Scalping, MFF 50K financé Scalping), seize positions clôturées du 3 août au 14 octobre 2026, neuf dépenses (une d'aucun mode,
+  une écrite `mode:'swing'`) et trois payouts.
+- **L'argent : la comptabilité, le bilan, le coffre-fort** (`sw-argent.js` / `sw-argent.css`, préfixe `swa`, état `SWA` ; choix de
+  l'utilisateur : « une seule comptabilité, filtrée par mode (Tout · Scalping · Swing) ; une position clôturée écrit dans le
+  solde de ses comptes, jamais dans la comptabilité »). Pour un membre qui a le swing (`jdASwing`), dans le nouveau design
+  seulement ; **un membre sans swing voit exactement l'ancienne page** (le même HTML, contrôlé par le test).
+  - **Le filtre** : le sélecteur segmenté d'Apple « Tout · Scalping · Swing » (`swaSegHTML`, `.swa-seg`, `role=radiogroup`, ←
+    → Début Fin, le focus suit ; `swaSegTouche`, `swaChoisir`) dans la barre de la comptabilité, juste après la vue (au
+    téléphone sur sa ligne, 40 px). **Swing par défaut en mode Swing, Tout en mode Scalping** ; le choix est retenu pour chaque
+    mode et chaque page (`swaFiltre(page)`, `SWA.ch = {cpta:{scalping, swing}, coffre:{…}}`, `localStorage` `jd-swa`).
+  - **Il filtre toute la page** par la règle de `jdFiltreLignes` : le temps d'un rendu (`swaDans`), `acctData()` ne rend que
+    les lignes du mode (`swaVue` : les mêmes objets, filtrés) ; la vue d'ensemble, Mois par mois et le Journal (mois et totaux,
+    sommaire, recherche, menu des firmes, CSV) se dessinent comme si la comptabilité n'avait qu'elles (`cptaVue`, `cpJournal`,
+    `cpCsv`, `cpjFirmeMenu` enveloppés) ; **la feuille d'une ligne et le statut lu sur un compte lisent toujours toutes les
+    lignes** (`swaHors` : `cpjRow`, `cpjLotRows`, `cpIssue`) ; « Ajoute tes dépenses passées » et « Depuis mes comptes » ne
+    proposent que les comptes du mode (`cpaComptesSansAchat` enveloppé).
+  - **Les lignes sans mode** : une note discrète sous la barre (`swaSansHTML` : « 1 ligne sans compte n'est que dans « Tout » »)
+    et « La voir » (`swaSansVoir`) : le journal sur elles seules (`SWA.sansMode`), une puce « Sans mode » qui se retire d'un
+    clic (`swaSansFin`).
+  - **La feuille « Modifier »** (`cpjFeuilleHTML` enveloppé, `swaModeLiHTML`) : un groupe « Mode » à la fin — en lecture seule
+    quand la ligne nomme un compte suivi (« Swing · suit le compte Topstep 100K »), sinon **Scalping · Swing · Aucun**
+    (`.swa-mseg`, ce que le choix fait : `swaOuVa`), un champ de la copie (`CPJ_CH` gagne `mode`) écrit par « Enregistrer »
+    (`row.mode`, effacé pour « Aucun ») ; abandon confirmé.
+  - **Une ligne ajoutée en mode Swing** qui ne nomme aucun compte suivi reçoit `mode:'swing'` (`swaMarquer`, après
+    `cpaEnregistrer` et `docToPayout`) ; en mode Scalping rien n'est écrit.
+  - **Le bilan** : un choix « Mode » sous la période (`.cpb-seg.swa-cpb`, `swaBilanMode`, par défaut le filtre de la
+    comptabilité) ; le document ne garde que les lignes du mode et les justificatifs qui vont avec (`swaDocsDuMode`) et le dit
+    (« Année 2026 · Swing ») ; les CSV d'un mode le disent dans leur nom (`swaNomFichier`).
+  - **Le coffre-fort** (`vtRendre`, `vtDonnees`, `vcChallenges` enveloppés) : la même barre en tête de `#vt-host` (son propre
+    choix, « 2 payouts sur 3 ») ; le trésor, les 12 mois, la vitrine (payouts et challenges validés du mode) et les
+    compartiments suivent (`swaVtFiltrer`) ; **les justificatifs restent tous**, « justifiés x / y » ne compte que les payouts
+    du mode.
+  - La bascule de mode redessine ces pages sur place, le journal reste le journal (`swaPageSur`, `swaPageRendre`, appelés par
+    `jdModeRenduSection` de `mode.js`). Données : `row.mode` (`'scalping'` | `'swing'`), facultatif, seulement sur une ligne qui
+    ne nomme aucun compte suivi ; les fonctions d'origine sont gardées dans `SWA_O`. Test : `swargent.mjs` (1440 900, 390 844,
+    360 740) ; le style : `apple.mjs` / `vert.mjs` avec `seul=swing compta,swing bilan,swing coffre`.
+- **Les Statistiques** (`sw-stats.js` / `sw-stats.css`, préfixe `sws`, état `SWS` gardé dans `localStorage` `jd-sws` : période,
+  filtre, rubrique, pas de la courbe, détails) : en mode Swing, **les statistiques de tes positions**, dans l'hôte `#sws`
+  (`data-casse="non"`) dessiné à la place de `#st2` (caché, `hidden`, jamais détruit ; `renderStats` enveloppé : en Scalping,
+  `#sws` se cache et `#st2` se redessine tel quel).
+  - **La matière** est celle des Statistiques du scalping : les classes `st2-…` et leurs aides (bulles dans `SWS_TIPS` le temps du
+    rendu, `swsAvecTips`) ; chaque règle des feuilles `<style>` qui nomme `#st2` est recopiée une fois pour `#sws` (`swsStyles` /
+    `swsCloner`, une feuille `style[data-sws]` juste avant la sienne ; sur le texte des feuilles, environ 20 ms à la première visite
+    — ne jamais écrire `#st2` dans un `:not()`).
+  - **Les chiffres** : `swgFermees` / `swgBilan` (l'argent additionne les comptes d'une position ; le R et la réussite la comptent
+    une fois). **La barre collante** : la période (30 jours · Ce mois · 3 mois · Cette année · Depuis le début, sur la date de
+    clôture, comparée à sa jumelle), le filtre des comptes (`#sws-cf` → `#sws-pop.jd-cf-pop`, `role=listbox` : tous tes comptes,
+    les comptes du swing rangés par phase, « Hors compte Minotor » ; feuille en bas d'écran au téléphone), les cinq rubriques en
+    onglets.
+  - **L'essentiel** (`#sws-verdict`) : le net réalisé et son écart à la jumelle, la courbe du cumul position après position (la
+    jumelle en tirets gris, viseur) et une barre pleine par position ; l'espérance en R, le profit factor, la réussite face à
+    l'équilibre (anneau d'Activité), le plus gros recul et les positions pour le rattraper. **Le coach** (`swsCoach`) : « À faire à
+    ta prochaine position » (la fuite la plus chère : sans stop, laisser courir, stops déplacés, week-ends, plan écrit, sens,
+    actif, jour d'entrée) et « Ajouter à ma Discipline » (`swsRegle`, `jdConfirmer` : la règle de `DSC_BIBLIO_SWING` dans
+    `risk.regles` avec `mode:'swing'`, une fois — la seule action dorée) ; « À garder ».
+  - **Les rubriques** : Résultat (courbe par position, semaine ou mois ; distribution des R ; régularité semaine par semaine ;
+    meilleure et pire), Edge (l'équation en R ; long ou short ; par actif ; par jour d'entrée, le dimanche soir avec le lundi ; par
+    sortie), Tenue (le jour même, 1-2, 3-5, 6-10, plus de 10 nuits ; les week-ends ; les perdantes qui durent), Exécution (le stop au
+    départ, les stops déplacés dont au point mort, à la main ou au plan, la thèse et l'invalidation écrites, laisser courir : les
+    gagnantes sorties à la main avant leur première cible, ce qu'il restait), Comptes (par compte et par prop firm, hors compte à
+    part). Sous 10 positions « à confirmer » ; une ligne de moins de 3 positions reste grise. La page vierge (`#sws-vierge`) a son
+    « Ouvrir une position ».
+  - Test : `swstats.mjs` (1440 900, 390 844, 360 740) ; le style : `apple.mjs` / `vert.mjs` avec `"seul=swing stats"`.
+- **Le calendrier** (`sw-kal.js` / `sw-kal.css`, préfixe `swk`, état `SWK` ; `swkal.mjs` compare le calendrier du Scalping au
+  caractère près après un aller-retour). La mesure, la portée et les couches du swing sont gardées à part (`localStorage`
+  `jd-kal-sw`) ; la vue, le mois, le relief et le jour ouvert restent ceux de `KAL`.
+  - **La mesure** « Positions · Argent réel » (le même `.kal-mes`, les mêmes touches) : « Positions », par défaut, vaut le net des
+    positions clôturées à leur date de clôture (`swgFermees` ; une position copiée compte ses deux nets) ; « Argent réel » ne
+    prend que les lignes du swing (`jdFiltreLignes('swing')`).
+  - **Une case** : le net, « 2 clôturées · +2,6 R », le repère gris d'une position ouverte ce jour-là (`.swk-ent`), les annonces
+    du cockpit (`swEvenements`, pastilles grises `.swk-ev`, « +N » et la bulle), la Discipline, la note, l'argent. **Les traits**
+    (`.swk-tr`) : une capsule par position, de l'entrée à la sortie (aujourd'hui si elle court) — grise ouverte ; verte, rouge
+    ou orange, pleine, une fois clôturée ; trois couloirs au plus, puis « +N » ; le survol allume toute la position ; un clic
+    ouvre le jour de sa clôture sur sa ligne (`swkViser`). **La colonne Semaine** : net, R et la coche du plan posé
+    (`swS().plans[swCleSem(lundi)]`).
+  - **Le pupitre** : anneau gagnantes / perdantes, meilleure · pire position, R du mois, tenue moyenne, week-ends exposés
+    (`swkWeMois`), l'argent réel du swing ; **l'année** : le net de chaque mois et « N positions » ; **le panneau du jour**
+    (`.swk-p`) : Clôturées, Ouvertes ce jour, Couraient, ce qui attendait tes positions, le plan de la semaine et son feu, Jalons,
+    Discipline, note (un clic sur une position ouvre la fiche de son compte) ; **la portée** : une phase prend la part de ses
+    comptes, un compte (liste maison `.swk-cpt`) sa seule part. Au téléphone, cibles de 40 px.
+- **Les objectifs** (`sw-obj.js` / `sw-obj.css`, préfixe `swo`) : un objectif créé en Swing porte `mode:'swing'` ; chaque mode ne
+  voit que les siens (la page, l'historique, « Reprendre », Configurer, `#nav-goals` `swoBadge`, l'accueil du Scalping).
+  - **Neuf mesures** (`SWO_SOURCES`, ajoutées à `GOAL_SOURCES`) : `sw-gain` (gain des positions ; la portée d'une prop firm prend
+    la part de ses comptes), `sw-r`, `sw-nb`, `sw-reussite`, `sw-stop` (stop à l'entrée : un `stop0` dont le premier `stops` est
+    à la minute de `cree`), `sw-plan` (plans à feu, comptés au jour où ils ont été posés), `sw-risque` (plafond : risque au stop de
+    départ ÷ drawdown restant du compte au matin de l'entrée, `ddEtat` ; une position sans stop vaut 100 %), `sw-we` (plafond :
+    une par position et par week-end passé), `sw-simul` (plafond : le plus de positions ouvertes en même temps, heure de Paris ;
+    une sortie sans heure compte pour 17:00). Une somme suit le rythme ; une part ou un plus haut se juge à la cible, sans ligne
+    du rythme ; unités « 67 % », « 3,0 R » ; cartes « Jour N sur M » (`swoCksHTML`) ; la bibliothèque `OBJ_BIBLIO_SWING`
+    (Argent, Positions, Discipline, Exposition, Libre) ; les suggestions tirées de l'historique swing ; les mesures gardées le
+    temps d'un passage (`swoTic`, une microtâche : la page de quinze objectifs passe de 2 s à 150 ms).
+  - Tests : `swkal.mjs`, `swobj.mjs` (1440 900, 390 844, 360 740). À valider avec l'utilisateur : trois couloirs de traits par
+    semaine, le stop « à l'entrée » lu sur la minute de création, le risque rapporté au drawdown du matin de l'entrée, un week-end
+    exposé compté une fois par position, un plan compté au jour où il a été posé.
+- **La Discipline à la semaine** (`sw-disc.js` / `sw-disc.css`, préfixe `swd2`, état `SWD2`) : en mode Swing, `renderRisk`,
+  `dscRendre`, `dscMajNav` et `dscOuvrirJour` passent à la semaine (`swd2Rendre`) ; revenir au Scalping vide l'hôte `#dsc` et la
+  page d'avant se redessine telle quelle (au caractère près, test). « Cette semaine, as-tu tenu parole ? », ‹ › d'une semaine à
+  l'autre (« Semaine du 12 au 16 oct. », « Cette semaine »), le mot géant « S42 » ; `openRiskDay(k)` ouvre la semaine de ce jour.
+  - **Les cases restent rangées jour par jour** dans `risk.days[iso].checks` ; la page les montre en grille : une carte « Pour
+    tous les comptes », puis une par compte du swing (`jdCompteDuMode(k,'swing')`), une ligne par règle, une colonne par jour de
+    bourse (lundi → vendredi ; un samedi ou un dimanche seulement s'il a été coché), le rond plein des Rappels
+    (`button.swd2-c[role=checkbox]` ; ← → ↑ ↓ Début Fin, Espace coche, le focus reste).
+  - **Les règles de la semaine** (`SWD2_REC`, reconnues par leur libellé sans accents ni casse) : « Plan de la semaine posé » et
+    « Revue du week-end faite » ont une seule case, rangée sur le lundi ; « Exposition du week-end choisie », sur le vendredi ;
+    la décocher l'enlève de toute la semaine.
+  - L'anneau de la semaine, le score (tenues / dues jusqu'à aujourd'hui), « Tout est respecté », le verdict en pastille (« Bilan
+    à faire » tant que le trader n'a touché à rien), **le mot de la semaine** (`risk.days[dernier jour de bourse].motSemaine`,
+    jamais la conclusion du soir) ; les 12 dernières semaines (courbe, barres, tuiles ; une semaine sans geste du trader est
+    « sans bilan » et ne casse pas la série), cinq instruments, la règle par règle sur 12 semaines.
+  - **Les règles du scalping** (fenêtres horaires, « Trader uniquement de … à … », sessions, « Équation du risque remplie »,
+    règles des comptes du scalping) restent dans les données, repliées sous « N règles du scalping · elles se cochent en mode
+    Scalping ».
+  - **Vérifié par Minotor** (`swd2Verif` / `swd2Synchro`, sur la semaine affichée et la semaine en cours, écriture muette) : ce
+    que disent les positions se coche tout seul (`risk.days[iso].auto[clé]`), sceau gris (tenue) ou orange (pas tenue) et sa
+    bulle ; une case changée par le trader porte `risk.days[iso].man[clé]` et Minotor n'y touche plus. Six règles lues : le plan
+    posé (`swing.plans[semaine].posee`), le stop à l'entrée (`stop0` ; pas si le premier stop vient plus de 5 min après la
+    position), le plan écrit (thèse et invalidation), le risque par position (risque au stop de départ ≤ la part du drawdown
+    restant à l'ouverture que permet le plan, `swRisqueMax`), à plat selon les règles de la firme (une position gardée au-delà de
+    l'heure de flat d'un compte qui ne l'autorise pas ; la nuit de sa formule, `swNuitDe` : la nuit et le week-end, rien à
+    vérifier, la nuit seule le vendredi ; le soir pas encore venu, rien), l'exposition du week-end (le vendredi :
+    chaque position gardée a son stop). Les cases cochées par Minotor seules ne font pas un bilan.
+  - **Aucun verdict n'est écrit sur un jour en mode Swing** (`swCocherDiscipline` enveloppé : le plan posé coche sa règle en
+    `auto` et rend au jour son verdict d'avant). Le compte du menu (`#nav-risk`) dit la semaine et suit la bascule
+    (`jdModeChoisir` enveloppé). Test : `swdisc.mjs` (1440 900, 390 844, 360 740).
+- **L'Empire en mode Swing** (`sw-empire.js` / `sw-empire.css`, préfixe `swe`) : `empDonnees` enveloppé (`sweDonnees`, `D.sw`),
+  puis `empChiffresHTML`, `empMissionsHTML`, `empChroniqueHTML`, `empCiteHTML`, `empTeteHTML`, `empPremiersPasHTML` et
+  `empAller` passent à leur version swing.
+  - Les comptes du swing (« Les deux » compris) et les lignes de la comptabilité du swing (`jdFiltreLignes('swing')`) : tuiles
+    Édifices, Payouts (vert), **Positions** (clôturées, R total, gagnantes, à la place de « Séances »), Conquête, l'or de l'empire
+    (un seul monde : niveau, XP, personnages et or restent ceux du monde) ; ligne d'horizon, chantiers, validés, financés, ruines
+    et terres (`mapxDonnees` sur une vue des seules données du swing, `sweMapx`) ; l'âge lu sur les positions clôturées
+    (`sweAge`) ; la chronique avec **les positions clôturées** (« Position clôturée · MNQ long · +1,1 R · Tradeify 50K » ; un clic
+    ouvre le compte, hors compte le journal swing) et « La meilleure position ».
+  - **Les Travaux du swing** (`SWE_MIS`, identifiants `sw-…`, séparés de ceux du Scalping dans `monde.mis.f` / `fs`) : un stop sur
+    chaque position, une thèse pour chaque entrée, le plan, le bilan (la Discipline de la semaine faite) et la revue du week-end (sa
+    règle cochée, ou un jour « Revue » au calendrier), la toison d'or en bonus (un payout du swing). En mode Swing, `mdmListe` les
+    rend à la place de ceux du Scalping (avec les deux Travaux du monde) ; l'XP et l'or se reçoivent en entrant dans le monde
+    (`mdmVerifier`) ; `mdmContexte` donne au fil d'Ariane le bilan de la semaine ; « Y aller » mène au plan ou aux positions du
+    cockpit (`swAller`, aussi `mdmAller` depuis le monde) ou à la Discipline de la semaine. Restent communs aux deux modes : « À
+    débloquer », le niveau, les personnages et l'or (un seul monde). Test : `swempire.mjs` (1440 900, 390 844, 360 740).
+- **Le Mode Trading** (`sw-trading.js` / `sw-trading.css`, préfixe `swt`, état `SWT`) : en mode Swing, la salle du Mode Trading
+  suit des positions gardées plusieurs jours, la nuit, le week-end et les annonces qui les menacent. **Le mode Scalping ne voit
+  rien** : chaque fonction enveloppée de la salle (`trading.js`, `assistant.js`, `biblio.js`) rend ce qu'elle rendait quand
+  `jdMode()` n'est pas `'swing'` (`swtSw()`), et les réglages du Scalping de `jd-mt` (`mur`, `colonne`, `biblio`) ne bougent pas.
+  - **Le mode qui change, salle ouverte** : elle se redessine sur place (`jdModeAppliquer` enveloppé, et chaque seconde
+    `swtVeiller` compare `SWT.rendu`) : `#mt.swt`, « Swing » en pastille à côté du titre (`.swt-mq`, cachée sous 560 px), la
+    disposition du mode.
+  - **Les blocs** (getters sur `MT_BLOCS`, `SWT_BLOCS`) : « Tes comptes en séance » devient **« Tes positions »** (même bloc, même
+    couleur, icône `positions`), et « Ta discipline » dit « Tes règles du swing, à cocher ».
+  - **Tes positions** (`swtPositions`) :
+    - le latent, le risque au stop (et ce qu'un stop verrouille), les positions hors règle, « Ouvrir une position » (capsule d'or,
+      `swPosOuvrir`) ;
+    - les lignes du week-end (`swcWe`, ambre à moins de 3 h), de la nuit (« Hors règle » par firme, le prochain flat d'un compte
+      qui porte une position et n'autorise pas la nuit — la nuit de sa formule, `swNuitDe` / `swFlatMs` : une formule qui garde la
+      nuit et le week-end n'en a pas, la nuit seule le vendredi) et de l'annonce (`mtZones`) ;
+    - une carte par position (`swtPositionHTML`) : l'actif et son sens, la taille, les comptes et leurs logos (ou « Hors compte
+      Minotor ») ;
+    - **entrée → cours** : le direct estimé quand il est frais (« ≈ »), sinon le différé ; la pastille du bloc le dit ;
+    - **le latent et le R** ;
+    - **le stop** : la distance en points (en $ pour l'or, le pétrole et un autre actif), la part du chemin entrée → stop déjà
+      faite (ambre dès 50 %, rouge dès 80 %), « gain verrouillé » ;
+    - **le risque au stop** et la part du drawdown du compte le plus exposé ;
+    - ce qui l'attend (`swAlertes`), l'invalidation ;
+    - « Déplacer le stop » et « Clôturer » : les feuilles du cockpit (`#sw-f`, z-index 2400) par-dessus la salle ; Échap ne ferme
+      qu'elles (`mtClavier` enveloppé) ; le focus revient au bouton, ou au bloc quand la position est partie ;
+    - **Tes comptes en swing** (`swtComptesHTML`) : le drawdown avec le latent (`swcEtat`), le risque au stop, la nuit
+      (« Autorisée · Premium : nuit et week-end » d'après la formule, « Autorisée · ce compte l'autorise », « Gardée · à plat 22:50
+      le vendredi », sinon l'heure du flat et son compte à rebours ; la bulle dit d'où vient la règle) ;
+    - sans position : ce qu'il faut pour en ouvrir une, et ce que le plan permet par position.
+  - **Les cours** :
+    - ce que lit la salle (cotes, direct estimé, agenda, Fed, résultats) passe au carnet du swing quand il est plus frais
+      (`swtMiroir`) : le même latent partout ;
+    - chaque minute, la salle lit les autres actifs et, plan pas posé, les bougies du feu (`swtCharger`) ;
+    - les cours redessinent le bloc (`mtCotes`, `mtDirectMaj`, `swArrive`, `swMaj` enveloppés).
+  - **Ta discipline** (`swtDiscipline`, `swtDscEtat`) :
+    - `riskItems` sans les horaires (groupe `Horaires`, « Trader uniquement de … à … »), sans les règles `mode:'scalping'`, sans
+      les comptes du seul Scalping ;
+    - ce que Minotor voit d'une règle qu'il sait lire (`swtDscTag`) ;
+    - la frise de la semaine (`swtSemaineHTML`) ;
+    - cocher passe par `mtCocher`.
+  - **Le briefing** (`swtBriefing`) :
+    - la phrase du jour, la phrase du moment (`SWT_MOMENTS`) ;
+    - **le plan de la semaine** (`swtPlanHTML`) : ta forme en trois choix (← →, `swtFormeTouche`), le feu, « Poser mon plan »
+      (`swPlanPoser`) ; une fois posé, « Revoir » (`swAller('plan')`) ;
+    - cinq lignes au plus : l'annonce et ce qu'elle trouve ouvert (« CPI à 14:30 · dans 12:00 · 2 positions ouvertes, 1 sans stop
+      »), la position la plus menacée et le latent, le week-end, la nuit, la discipline, puis comme en Scalping.
+  - **La disposition** : `pref.sw = {mur, colonne, bib}` (`swtPref`, `SWT_DEF`).
+    - Par défaut : le briefing, tes positions sur 8 colonnes, le chrono, la Fed, les obligations, le fil, les niveaux, la carte ;
+      la discipline, le mouvement et les poids lourds masqués.
+    - « Rétablir » ne touche que la sienne.
+    - Un élément de la bibliothèque ajouté en Swing ne va que là, et `mtDispoPropre` enveloppé l'écarte toujours de celle du
+      Scalping.
+  - **L'assistant** :
+    - l'heure de flat (`swtFlatVeille`, clés `swflat:`) seulement pour les comptes qui portent une position et n'autorisent pas la
+      nuit ;
+    - la fermeture du week-end une heure puis un quart d'heure avant (`swtWeVeille`, clés `swwe:`) ;
+    - la bulle des 5 minutes avant une annonce forte, le chrono et le compte à rebours plein écran montrent les positions exposées
+      ;
+    - la zone news ne vise que les comptes qui portent une position (`mtSel` → `swtSel`) ;
+    - la stratégie et le plan du jour de l'équation se taisent ; la pause rappelle le plan de la semaine ; le vendredi soir, la
+      bulle du Scalping « Les futures ferment pour le week-end » se tait (`mtAlerter` enveloppé : les bulles du week-end de tes
+      positions le disent).
+  - **Test** : `swtrading.mjs` (1440 900, 390 844, 360 740 ; `swdemo.mjs` puis `swdemo2.mjs`, le vendredi 16 octobre 2026 à 15:20,
+    une annonce forte ajoutée à 16:00) ; le style : `apple.mjs` et `vert.mjs` avec `seul=swing trading`.
+  - **À valider avec l'utilisateur** :
+    - la disposition par défaut ;
+    - les seuils : ambre à 50 % et rouge à 80 % du chemin vers le stop, le week-end en ambre à 3 h, les bulles à 1 h et 15 min ;
+    - poser le plan depuis la salle.
+- **La barre du haut : la bande défilante et les alertes de tes positions** (`sw-barre.js` / `sw-barre.css`, préfixe `swn`, état
+  `SWN`).
+  - **La bande défilante** passe par le crochet `window.jdTickSwing(items, d)` de `bandeau()` (`outils/design/v5.js`), qui rend
+    null en Scalping (la bande d'avant, au caractère près) ; `window.jdTickMaj()` la redessine. En Swing, après « Net réel »
+    (inchangé), **tes positions ouvertes** dans l'ordre du carnet — le sens dans une tuile ronde grise (`.swn-tk-s` : ▲ long, ▼
+    short), l'actif, **le latent** sur tous ses comptes au cours estimé (« ≈ ») ou différé (`swCours`), en vert ou rouge plein
+    (`.v2-tk-v`), **son R** (`swcR`) ou « sans stop » en orange — puis **les comptes du swing seulement** (`jdCompteDuMode`). Les
+    cours se relisent toutes les 30 s tant qu'une position est ouverte (`swnCours`) et le latent change à sa place (`swnTkPoser`,
+    `swArrive` enveloppé). Un clic (`swnAller`) mène au cockpit sur la carte de la position, qui s'allume d'un filet clair
+    (`.swn-vise`, 2,4 s, qui suit la carte quand son bloc se redessine : `swBloc` enveloppé ; fixe en mouvement réduit).
+  - **Les alertes de tes positions** (`swnVeiller`), en mode Swing seulement et quand une position est ouverte (avant les annonces
+    de la cloche, `notifAnnonces` enveloppée ; 1,2 s après un geste sur une position ; en passant en Swing), une fois chacune
+    (`notifs.nv` : `sw:d:<jour>`, `sw:f:<instant>`, `sw:w:<instant>`, `sw:s:<id>` rafraîchie tous les cinq jours), au style des
+    autres (`swnContenu` par `ntfContenu`), un clic (`notifAller('swing', id)`) mène à la position : `sw-annonce` « Annonce forte
+    demain » (« Annonces fortes lundi » le vendredi ; dès 18 h, les annonces américaines fortes du prochain jour de bourse,
+    `ntfFortes`, réunies par heure ; « · 4 positions ouvertes, 1 sans stop » ; elle prend la place de « Demain, jour
+    d'annonces » du même soir) ; `sw-flat` « À plat à 22:59 » (un quart d'heure avant le flat d'un compte qui interdit la nuit
+    et porte une position, `swRegle` ; « Ce compte l'autorise » la fait taire ; plusieurs flats au même moment en une seule ;
+    « (gardée la nuit) » pour une position déjà hors règle) ; `sw-we` « Week-end dans 1 h » (le vendredi, l'heure qui précède la
+    fermeture, `swcWe` : les positions exposées, celles sans stop, le gap d'un week-end sur dix, `swHebdo`) ; `sw-stop` « Position
+    sans stop » (une fois par position ; plusieurs en une). Les bulles attendent comme les autres (`notifBullesPossibles`) et
+    pendant la feuille d'une position (`html.sw-f-ouv`).
+  - **Mon profil → Préférences** : « Alertes de tes positions » (`swnProfilHTML`, après « Annonces économiques », seulement si
+    `jdASwing`) ; `notifs.swing = false` les coupe.
+  - Test : `swbarre.mjs` (1440 900, 390 844, 360 740 ; l'horloge avance du jeudi 19 h au vendredi 23 h 30).
+- **La Communauté** (`sw-commu.js` / `sw-commu.css`, préfixe `swm`, état `SWM`) : en Swing, on partage **une position clôturée**
+  comme une séance en scalping. Le mode Scalping ne change pas (ses sections, ses puces, son raccourci, son pupitre) ; une
+  position y est dans « Tout ». Les fonctions de la Communauté sont enveloppées (les originales dans `SWM.av`) ; `renderCommu`
+  appelle d'abord `swmPreparer` : en Swing, `CM_SECS` / `CM_DANS` deviennent `SWM_SECS_SW` / `SWM_DANS_SW` (ce qui était choisi
+  passe d'un mode à l'autre : Séances ↔ Positions, une séance jointe ↔ ta position).
+  - **Le compositeur en Swing** : la puce « Position » remplace « Séance » ; « Dans » propose Position · Payout · Analyse macro ·
+    Analyse micro. `swmPickHTML` liste tes positions clôturées des 90 derniers jours (`swmListe` = `swgFermees` : l'actif, le
+    sens, la taille, l'entrée → la sortie, la tenue, le R, le net), quatre puis « Voir les N autres » (`SWM.pkTout`), un groupe
+    radio (flèches, Début, Fin, `swmPkTouche`), « Déjà partagée » ; la plus récente pas encore partagée est jointe d'office
+    (`swmPoser`) ; l'aperçu montre la carte et son graphique daily ; sans position, « Mes positions ».
+  - **La publication** (`swmPublier`, sur le modèle de `sfPublier`) : `cat:'position'` et `sp` = `swmPayload(id)` = `{id, sym, nom,
+    y (le symbole Yahoo d'un autre actif), sens, qty, nc (ses comptes s'ils sont plusieurs), de, hDe, iso, h, e, s, st (le stop
+    de départ, celui du R), sb (le stop à la clôture s'il a bougé), c (les cibles : des nombres), R, net (ses comptes, frais
+    déduits), n (nuits), we (week-ends), m (cible | stop | invalid | main), th (la thèse, 200 caractères)}` — jamais un tableau
+    dans un tableau, un champ vide ne part pas. Refusée par Firestore, elle part dans l'enveloppe du texte (`cmEnvTexte` : « ~ »
+    puis `{v:2, cat, sp}`) : l'ancienne version n'y lit que le texte. Retenue dans `social.partages` (« pos:<id> »). Ce qu'on
+    relit d'un autre est contrôlé (`swmLire` : null n'est pas 0, date et heure vérifiées, sortie connue `SWM_SORTIE`, texte
+    échappé).
+  - **La carte** `.swm-c` (`swmCarteHTML` ; `.cm-sp` est la classe d'espacement de `socle.css`), dans les deux modes : la tuile
+    de l'actif (symbole `calques`), l'actif et son sens en pastilles grises, la taille ; le R en grand et le net
+    (`data-montant="position"` : le net d'une position publiée par son auteur, le seul montant) ; Entrée → la tenue (« 6 nuits ·
+    1 week-end ») → Sortie · motif ; **le graphique daily** (`.swm-g`, 230 px, 200 au téléphone), petit et immobile, monté quand
+    on le voit (`swmMonterTout`) : les bougies daily du contrat continu (celles du cockpit pour les six marchés, `swD` /
+    `swCharger`, sinon `api/serie?s=<y>&p=1A`, gardées 30 min `SWM.src`), la position en trait plein de l'entrée à la sortie, le
+    stop en rouge, les cibles en gris ; sans bougies, l'échelle de la position (`swmEchelleHTML`) et la raison ; « Agrandir »
+    (`swmOuvrir(pid)`, le calque `#cm-gv` : La position · 3 mois · 1 an `SWM_PER`, ← → Début Fin, zoom, légende, Net · Tenue ·
+    Sortie, les niveaux en R `swmNiveaux`, la thèse, Échap rend le focus). Un repartage montre l'original en petit ; le pouls dit
+    « a partagé une position » ; la tuile du mur et de la mosaïque (`.cm-tuile.swm-t` : la date, l'actif, le R, le sens).
+  - **Le Fil en Swing** : les sections **Tout · Positions · Payouts · Analyses** ; le raccourci de Positions (`swmRacHTML` : « Ta
+    dernière position clôturée · MNQ long · +1,1 R · +$678.18 · 2 nuits » et « Partager », `swmRacPosition`) ; ta semaine en
+    positions dans le rail (`swmSemaineHTML` : barres sans montant, R total) ; « Ta position » dans les stories ; « dont N
+    positions » au pupitre. Comparer et le Classement ne changent pas.
+  - Test : `swcommu.mjs` (1440 900, 390 844, 360 740 ; `sfmock.mjs`, `swdemo.mjs` + `swdemo2.mjs`) ; le style : `apple.mjs` et
+    `vert.mjs` avec `'seul=swing commu'`.
+- **Le comparateur et Cycles** (`sw-firmes.js` / `sw-firmes.css`, préfixe `swf2` — `swf` est pris par les feuilles des positions —,
+  état `SWF2`) : chaque offre se lit pour le swing ; hors du mode Swing, chaque enveloppe rend la fonction d'origine telle quelle.
+  - **La lecture Swing d'une offre** (`swf2Lecture`, mémorisée par taille ; `swf2LectureCalc`), cinq points : la nuit et le
+    week-end — **la règle de la formule dans le comparateur** (`swf2NuitPt` → `cpfSwing`, depuis la fusion avec le mode swing du
+    comparateur, 19 octobre 2026) : « Garde la nuit et le week-end » (Phidias Premium, DayTraders.com, Elite Trader Funding),
+    « Garde la nuit · à plat le vendredi » (The5ers), sinon « À plat chaque soir à 22:59 », heure de Paris (`swf2FlatPt`, `swf2Flat` ;
+    sa bulle nomme les formules de la firme qui gardent la nuit, sinon son exception en live, `cpfSwingExc`) ; une firme sans
+    formule (le guide, une gamme de Cycles qui n'est pas reliée) : `swf2NuitFirmePt` (« Nuit et week-end : 2 formules » chez
+    Phidias) —, le type de drawdown (`SWF2_DD`), la perte max du jour (`swf2Dll` ; « Non précisée » d'un financé reste neutre, ni
+    avec ni sans : `inconnu`), la constance ou la cohérence d'un financé (`cpfCohCat`), les annonces (celles d'une évaluation viennent de la
+    formule financée qui la suit, `wcfFinPour` puis `prTaille`, sinon de la règle commune à ses financés, sinon « règle
+    inconnue »). Chaque point est une pastille d'Apple (`.ap-badge.swf2-p`) et sa bulle dit pourquoi : orange `ap-t-ora` pour ce
+    qui gêne le swing, une coche grise pour ce qui l'aide, gris `ap-t-neu` pour le neutre — jamais de vert.
+  - **Le score swing** (`swf2Score`, interne, jamais affiché) : drawdown EOD 45, statique 25, inconnu 15, trailing ou intrajour 0 ;
+    pas de perte max du jour +20 (non précisée +10) ; pas de constance +15 (sinon au prorata) ; drawdown face à l'objectif 15 × DD
+    ÷ objectif (plafonné ; un financé face à 6 % de sa taille, un direct 7,5) ; annonces autorisées 5, inconnues 2,5, restreintes 0.
+    **Le rang** (`swf2Cmp`) : une formule qui garde la nuit passe devant toutes celles qui se ferment chaque soir
+    (`swf2NuitRang`), puis le score (un EOD passe toujours devant un trailing), à égalité le week-end, puis le moins cher.
+  - **L'intention « Pour le swing »** (`SWF2_PRESET`, `swf2Pour` : drawdown EOD ou statique, sans perte max du jour), en tête et
+    **choisie d'office** à chaque entrée dans le comparateur en Swing (`swf2Avant`, appelé par `renderComparateur`), retirable ;
+    avec le mode swing du comparateur, allumé d'office lui aussi, elle ne garde que les formules qui gardent la nuit (16 sur 30) ;
+    **le tri** « Adapté au swing » (`SWF2_TRI`, le bouton dit « Swing ») ; en Scalping, intentions et tris d'avant (`SWF2.avant`).
+  - **Le bandeau** (`swf2HeroHTML`) : « Trouve le compte qui va avec ton swing. » ; sa phrase dit ce que montre la liste
+    (`swf2HeroTxt` : « 30 comptes d'évaluation chez 4 prop firms gardent ta position d'un jour à l'autre (28 aussi le week-end),
+    lus pour le swing… » quand le mode swing du comparateur est allumé ; sinon les comptes et les firmes de la liste) ; le mode
+    swing du comparateur éteint, la règle de nuit dite telle quelle (`swf2NuitHTML` : « 11 firmes sur 15 demandent d'être à plat
+    chaque soir, de 22:10 à 22:59 (heure de Paris) ; chez les 4 autres, des formules gardent la nuit. », et « Les voir » le
+    rallume) — allumé, elle se tait : son bandeau (`cpxSwingHTML`) dit la nuit firme par firme ; « À la une »
+    (le plus adapté au swing, le moins cher et le mieux noté de l'intention ; sur le financé, comptes en drawdown EOD, sans perte
+    max du jour, sans cohérence).
+  - **Les cartes** : les pastilles à la place de la lecture Minotor (`cpxLectureHTML`) et de la ligne « La nuit · Le week-end »
+    du mode swing du comparateur (`cpxSwLigneHTML` se tait : une seule ligne de la nuit par carte) ; la barre tient sur une ligne
+    à 1 440 px (la recherche part de 140 px en mode Swing) ; **la liste** : une colonne « Pour le
+    swing » de cinq symboles (`.swf2-ic`) à la place de « Objectif / DD » (évaluation) ou de « News » (financé), cachée sous
+    601 px de conteneur ; **la fiche** (`swf2FicheHTML`) : « Pour le swing » en liste d'iOS avant la lecture Minotor, chaque
+    ligne focusable avec sa bulle ; **la comparaison** (`swf2CwHTML`) : la plaque « Pour le swing » en tête des critères, son
+    verdict (« Pour le swing, B … passe devant : drawdown EOD, sans perte max du jour. »), « pareil pour les N », « Seulement les
+    différences » respecté ; une formule qui garde la nuit y passe aussi devant (« Pour le swing, B EOD 50K chez DayTraders.com
+    passe devant : garde la nuit et le week-end. ») ; **le guide d'une firme** (`swf2GuideHTML`) : l'encart `.swf2-gd` (la nuit de
+    la firme, `swf2NuitFirmePt` ; chaque formule sur son 50K, sa nuit en plus quand elles diffèrent ; la plus adaptée).
+  - **Cycles** (`cy2CarteHTML` enveloppé) : la lecture swing de la taille choisie sur chaque carte (`swf2CyHTML`) ; « N comptes en
+    swing » (`swf2Parc`, `jdCompteDuMode`). **Réinvestir** : les verdicts et le plan lus sur les comptes du swing et les lignes de
+    la comptabilité du swing (`rvHisto` enveloppé, `jdFiltreLignes`) — **la cagnotte reste une seule** (`rvLivre` inchangé) ; chez
+    chaque firme et à chaque taille, seule la formule la plus favorable au swing reste — celle qui garde la nuit, puis le drawdown
+    (`swf2RangOption`, `swf2Options`, l'écartée dans
+    `SWF2.ecart`) ; les raisons le disent (`swf2Raisons`) ; une pastille « Pour le swing » (`.swf2-rvt`) au titre des deux plaques.
+  - Test : `swfirmes.mjs` (1440 900, 390 844, 360 740 : la lecture sur des offres connues — et sur celles qui gardent la nuit, la
+    nuit d'une firme —, le rang recalculé sur les 209 offres (la nuit d'abord), le mode swing du comparateur allumé d'office, éteint
+    pour la visite et « Les voir »,
+    l'intention, le tri, « À la une », la liste, la fiche au clavier, la comparaison, le guide, Cycles et Réinvestir, le retour au
+    Scalping au caractère près) ; le style : `apple.mjs` / `vert.mjs` avec `seul=swing comparateur,swing cycles`. À valider avec
+    l'utilisateur : les poids du score et les critères de l'intention.
+- **L'onboarding** (`sw-ob.js` / `sw-ob.css`, préfixe `swb`) s'adapte dès que « Ton style » déclare le swing (`swbStyle` : `OB.s.styles`
+  lu par `jdModesDeStyles`) ; rien si l'étape est passée, dans l'ancien thème, ni pour un trader du scalping (les fonctions
+  d'`onboarding.js` enveloppées rendent leur HTML d'avant).
+  - **Tes règles** : Swing seul, la bibliothèque du swing (`DSC_BIBLIO_SWING`) à la place des sessions et des horaires, six règles
+    cochées d'office (`SWB_DEF` : plan de la semaine, journal, stop à l'entrée, à plat selon la firme, pas de micro-gestion,
+    laisser courir) ; Swing et un style de la journée, l'étape d'avant puis « Côté Swing » (ses règles marquées « Swing ») ; le
+    brouillon `OB.s.reglesSw` ; écrites dans `risk.regles` avec `mode:'swing'` (`swbApresEcrire`, après `obEcrire`).
+  - **Tes comptes** : Swing seul, « Ce compte servira au swing » ; les deux modes, un sélecteur segmenté Scalping · Les deux · Swing
+    par carte (`c.mode`, « Les deux » par défaut, ← →), écrit dans `acc.mode` de chacun de ses comptes (relevés pendant l'écriture
+    par l'enveloppe d'`assurerNoms`) ; une carte fermée dit son mode en pastille.
+  - **L'aperçu** (le mode à côté de MINOTOR, « Ton cockpit Swing » : ta semaine, ton plan, tes positions ; le mode des comptes ; les
+    règles du swing marquées), **le récapitulatif, « Tes marchés » et la note du style** (`obModeNote`) disent le cockpit Swing et
+    la bascule dans la barre du haut ; **l'arrivée** : le cockpit Swing, « Ouvrir ma première position » (`swAller('pos')` puis
+    `swPosOuvrir()`) et « Poser mon plan de la semaine » (`swAller('plan')`) ; « Lancer la visite guidée » ouvre la visite du mode
+    affiché (les autres gestes la remettent à plus tard, `swbVisitePlusTard`).
+- **La visite guidée du Swing** (`sw-tour.js` / `sw-tour.css`, préfixe `swu` ; en Scalping, la visite d'avant) : 17 étapes
+  (`swuEtapes`) — la bienvenue, la bascule `#jdm`, le menu « Ma semaine », ta semaine `#sw-salle`, ton plan `#sw-plan`, tes
+  positions `#sw-pos`, le stress test `#sw-stress`, les 30 prochains jours `#sw-cal`, où swinguer `#sw-regles`, Mes comptes en swing
+  (`#cpt-salle`, sur la phase qui a des comptes en swing, `swuPhase`), la Discipline, les Statistiques, le Calendrier, la
+  Comptabilité, la Communauté (`#cm-seuil`) — chaque page visée par le premier bloc de sa vue (`swuHote`) —, la recherche, la fin
+  (« Ouvrir une position », « Poser mon plan de la semaine », « Régler ma Discipline ») ; ses scènes (`swuIllu`, clés `sw-…`) en gris
+  opaques, l'anneau des statistiques `apAnneau`. **Son état est à part** : `data.tutoriel.sw`, de la même forme que celui du
+  Scalping (le temps d'un appel de `tuOuvrir`, `tuSauver` ou `tuEtat`, il prend la place de `data.tutoriel`, puis tout est remis,
+  `swuAvec` ; `TU.sw` dit la visite ouverte). Mon profil → Préférences (« Visite guidée du Swing »), la palette, l'aide « ? » et le
+  rappel (`swuRappel`) suivent le mode affiché.
+- Tests : `swob.mjs`, `swtour.mjs` (1440 900, 390 844, 360 740) ; le style : `apple.mjs` / `vert.mjs` avec `seul=swing visite` (ce
+  bloc d'états reste le dernier des états du Swing : la visite reste ouverte d'un état à l'autre). À valider avec l'utilisateur :
+  les règles du swing cochées d'office.
+- **Ensemble** : `swsections.mjs` (1440 900, 390 844) — la bascule de la barre du haut sur chaque page de `JDM_PAGES` (la page
+  reste, se redessine en Swing, le Scalping revient au mot près ; au clavier et au bouton rond du téléphone), depuis le
+  Dictionnaire vers le cockpit ; les séances swing hors des analyses du Scalping (statistiques, calendrier, accueil, équation,
+  Communauté) et dans le solde des comptes ; rien de natif, aucun `title`, rien qui déborde. Le style : `apple.mjs` et `vert.mjs`
+  avec `seul=swing` passent toutes les sections (le bloc des états « swing visite » reste le dernier : la visite reste ouverte
+  d'un état à l'autre).
+- **À valider avec l'utilisateur** (valeurs de départ des sections) : le calendrier (trois couloirs de traits par semaine) et les
+  objectifs (le stop « à l'entrée » lu sur la minute de création, le risque rapporté au drawdown du matin de l'entrée, un
+  week-end exposé compté une fois par position, un plan compté au jour où il a été posé) ; la Discipline (le verdict « Partiel »
+  dès 60 %, l'exposition du week-end rangée sur le vendredi, le risque par position à 20 % du drawdown restant à l'ouverture,
+  5 min pour « stop à l'entrée ») et l'Empire (l'XP et l'or des Travaux : 40/15, 30/10, 80/30, 100/40, 60/25, 150/80 ; deux
+  Travaux ajoutés sans être demandés, « Une thèse pour chaque entrée » et la toison d'or) ; le Mode Trading (la disposition par
+  défaut, la discipline masquée ; ambre à 50 % et rouge à 80 % du chemin vers le stop, le week-end en ambre à 3 h, les bulles à
+  1 h et 15 min ; poser le plan depuis la salle) ; le comparateur (les poids du score swing, les critères de l'intention « Pour
+  le swing ») ; l'onboarding (les six règles du swing cochées d'office).
 
 ## Before 30, le site à part (`before30/`, projet Vercel « before30 »)
 
@@ -916,10 +1352,16 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     visible.
 - **Ce qui se dessine en script** : `jdClairCouleur(c, rôle)` (`clair.js`, même lecture que `clair.py` : 'texte', 'trait',
   'bord', 'fond', 'plaque') ; **les graphiques Lightweight Charts** passent par lui d'eux-mêmes (`window.LightweightCharts`
-  habillé à son chargement, `jdLcHabiller` : options, séries, données colorées, lignes de prix) et **se repeignent quand
+  habillé à son chargement, `jdLcHabiller` : options, séries, données colorées, lignes de prix, marqueurs `setMarkers`) et **se repeignent quand
   l'apparence change** (`jdLcRepeindre`) ; leur fond reste transparent. **Une couleur écrite dans un attribut `style` (le HTML
   d'un module) ou dans un canvas n'a pas de jumelle** : passer par une classe ou une variable de feuille, ou par
   `jdClairCouleur`.
+- **Les nouveautés venues de main** (fusion du 19 octobre 2026 : le mode Swing de chaque section, le débrief, la story, le
+  direct, les séances vérifiées, l'horloge et la voix du Mode Trading…) prennent leurs jumelles d'elles-mêmes ; la vidéo de la
+  story est dessinée en noir dans son canvas (une image à partager, comme un certificat), sa feuille suit l'apparence ;
+  `clairswing.mjs` passe aussi les sections Swing de main. En sombre, la fusion a été comparée à `main` au pixel près, vue par
+  vue et dans les deux modes, animations arrêtées : identique, à quelques niveaux de tramage près dans les dégradés (invisibles).
+  En clair, deux contrôles de `cmdirect.mjs` échouent parce qu'ils lisent le rouge du sombre (`#FF453A`) : attendu.
 - Tests : `clair.mjs` (le sombre identique par défaut, le réglage à la souris et au clavier, Automatique qui suit l'appareil,
   le choix d'avant le premier dessin, le compte qui le garde ; **en clair, chaque vue lisible** — chaque texte visible face au
   fond qu'on voit derrière lui, aucun bloc resté noir —, ce qui reste sombre (la vitrine des certificats comprise : sa matière, le
@@ -968,8 +1410,8 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   — ce qu'on publie — et `explorer.js` / `explorer.css` — Explorer —, refonte demandée par l'utilisateur : « un truc
   exceptionnel », au langage de Minotor ; puis, le 18 octobre 2026, « inspire-toi d'Instagram, principalement », montré sur l'aperçu de la
   branche puis en production le même jour) — injecté par
-  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer ; code après
-  l'équation : fil, comparer, publier, explorer). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
+  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer, direct ; code
+  après l'équation : fil, comparer, publier, explorer, direct — `direct.*`, voir « En direct dans la Communauté »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
   `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie.
@@ -987,7 +1429,8 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
   de plus de 1 Mo). Signalements des admins : `#soc-signal` (`socSignauxHTML`). Test : `socprive.mjs` (et 390 844).
 - **Le Fil** (`sf*`, `sfRendre` → `.cm-fil` ; rail à droite dès 870 px de conteneur) : stories (anneau gris plein tant qu'elle
   n'est pas vue — #8E8E93, puis #3A3A3C —, immobile ; visionneuse `#sf-story.cm-sv` sur #1C1C1E : barres grises, clavier, net
-  seulement si le trader l'a choisi), le compositeur, **les sections** puis les publications. Apparition au défilement (`sfAnimer` : le
+  seulement si le trader l'a choisi ; un trader en direct passe en tête, l'anneau rouge « En direct » à la place de sa story :
+  voir « En direct dans la Communauté »), le compositeur, **les sections** puis les publications. Apparition au défilement (`sfAnimer` : le
   post dès que son haut entre, la courbe quand on la voit ; une fois par post, `CM.vus`). Rail : demandes d'abonnement
   (`sfDemandesHTML`, `sfRepondre`), Ta semaine (barres pleines, sans montant), **Payouts certifiés du mois** (rangs en pastilles
   grises : le nombre, jamais le montant), Traders à suivre (« Explorer »). Le repli de `sfPublier` (republier sans le champ refusé)
@@ -1190,7 +1633,12 @@ nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par 
   week-end ». **Le mode du tableau de bord** (la bascule Scalping · Swing de la barre du haut, `jdMode`, voir « Les deux
   modes ») : en Swing, le mode swing du comparateur est allumé (« ton tableau de bord est en Swing ») ; en Scalping, éteint ;
   l'interrupteur le change pour la visite, jusqu'au prochain changement de mode (`cpfSwingInit`, `cpf.swingDe` ; rien n'est
-  gardé sur l'appareil) ; changer de mode sur le comparateur le redessine sur place (`jdModePageSur`).
+  gardé sur l'appareil) ; changer de mode sur le comparateur le redessine sur place (`jdModePageSur`). **En mode Swing du
+  tableau de bord, `sw-firmes.js` lit en plus chaque offre pour le swing** (voir « Le comparateur et Cycles » de « Toutes les
+  sections en mode Swing » ; les deux réunis à la fusion du 19 octobre 2026) : son bandeau (« Trouve le compte qui va avec ton
+  swing. », qui dit ce que garde la liste) remplace celui du mode swing, ses cinq pastilles (la nuit d'abord, lue sur la formule)
+  remplacent la ligne « La nuit · Le week-end » des cartes (`cpxSwLigneHTML` se tait), l'intention « Pour le swing » et le tri
+  « Adapté au swing » (une formule qui garde la nuit d'abord) sont choisis d'office ; la fiche garde « La nuit et le week-end ».
   **Les guides** : le filtre « Swing » de la bibliothèque (`CPF_GFILTRES`), dans Les règles **« La nuit et le week-end »**
   (`cpxSwingGuideHTML` : une carte par formule qui garde la nuit, ou la seule carte « pas de swing chez … » et son heure), la
   tuile « Clôture des positions » qui suit (`cpxClotureTitre`, `cpxClotureTexte` : « Pas d'heure » chez DayTraders, « sauf
@@ -1867,6 +2315,49 @@ jours en petit) et **tout ce qu'on ajoute vaut pour ces jours** (`dscJoursRegle`
 jours ; sessions, tes horaires et clip size d'un compte vont dans les exceptions de ces jours, `dscFichesJours`) ;
 « Enregistrer mes règles » ; Échap ou × avec des changements → `jdConfirmer`. Test : `disc.mjs` (et 390 844).
 
+**La Discipline qui se coche toute seule** (`outils/discipline/verif.js` et `verif.css`, préfixe `dsv`, état `DSV` ; une des
+idées de la synchro Tradovate choisies par l'utilisateur, 18 octobre 2026) : les règles qui se mesurent sont lues sur les
+trades du jour (les carnets, relevé CSV ou synchro Tradovate, en heure de Paris : `st2Paris`) et se cochent seules, avec
+leur preuve sous le libellé (`dsvPreuveHTML` : « Vérifiée · 7 trades, 2 contrats au plus », « Pas tenue · 3 contrats à
+15:51 » ; le détail dans la bulle) :
+- **la taille** (la fiche d'un compte `clip:…`, « N contrats au maximum », « pas plus de N contrats ») : la taille d'une
+  **position** (`dsvPositions` : du premier contrat au retour à plat ; une entrée sortie en plusieurs fois et des contrats
+  ajoutés en route ne font qu'une position, un trade ; les sorties d'une seconde passent avant ses entrées) ;
+- **les horaires** (la fiche `hor:…`, « Trader uniquement de … à … », les sessions) : l'heure d'entrée de chaque trade ; une
+  règle générale ne regarde pas un compte qui a sa propre fenêtre (ou sa taille) ce jour-là ;
+- **le nombre de trades** (« N trades au maximum par séance ») : les positions d'un compte ce jour-là ;
+- **la perte max du jour** (« Daily loss limit… », « perte max du jour ») : le pire point réalisé (trades clôturés, frais du
+  barème déduits, `tvNet`) face à `acc.dailyLoss` ; un compte sans perte max ne compte pas pour une règle générale ;
+- **les annonces** (« À plat 2 min avant et après les annonces fortes », `DSV_NEWS_LAB` ; « N min » se lit dans le libellé) :
+  aucune position ouverte autour des annonces américaines fortes de la cloche (`ntfFortes` : l'agenda, sinon `MACRO_CAL` ;
+  l'agenda est demandé s'il manque, la page se relit à son arrivée) ;
+- **la routine** : « Équation du risque remplie » = posée (`rituals[jour].posee`) avant le premier trade ; « Journal de
+  trading rempli » = une note sur 10 (`score`) et des notes (ou un vocal) sur chaque séance du jour — aujourd'hui, ce qui
+  manque attend ce soir (`att` : « À faire ce soir · 2 séances à compléter », ni cochée ni « pas tenue »).
+Le mental et tes règles libres restent à la main. Un compte qui n'a pas tradé ce jour-là (quand d'autres l'ont fait) tient ses
+règles (« pas de trade sur ce compte ») ; une séance saisie sans relevé ne se lit pas (« À cocher toi-même · séance saisie sans
+relevé »). Aujourd'hui, la lecture vaut « pour l'instant » (la bulle le dit). **Les cases** : `days[iso].auto` = ce que la
+lecture a posé (`ok` | `ko`), `days[iso].man` = les cases du trader (`dscCocher`, `dscPoser`, `mtCocher`) : une case
+touchée n'est plus jamais changée par la lecture, qui s'affiche à côté quand elle dit autre chose (« Ta saisie · Minotor lit :
+pas tenue · … ») ; une lecture qui ne tient plus (relevé effacé) retire sa case. **Le bilan** (`dscTenu`, `dscMain`,
+`dscComplet` de `discipline.js`) : une journée seulement pré-remplie par ses trades n'est pas un bilan (« Pas de bilan »,
+« Tes trades ont coché N règles · le reste attend ton bilan ») et ne casse pas la série ; elle le devient dès que le trader
+y met la main, ou quand toutes ses règles ont été lues (un jour parfait, ou non tenu, sans un geste). « Tout est
+respecté » / « Tout cocher » ne cochent pas ce que tes trades disent pas tenu ni le journal qui attend (`dscActionnables` ;
+« Le reste est respecté »). La checklist porte « N vérifiées par tes trades » (`dsvResume`). **Quand** : à chaque dessin de
+la page (`dsvAppliquer`, pour le jour montré), après chaque relevé écrit (`tvAppliquer` enveloppé → `dsvApres` : hier et
+aujourd'hui, la page et le Mode Trading suivent), après « Poser » de l'équation (`eqCocherDiscipline` enveloppé) et à
+l'arrivée (`enterApp` enveloppé). **Rien d'écrit avant `risk.verifDepuis`** (la veille de la première lecture) : un jour plus
+ancien montre « D'après tes trades : tenue / pas tenue » sans rien changer. Rien en mode Swing (les positions n'ont pas de
+carnet), rien un jour sans séance, rien un jour à venir. **Le Mode Trading** : sous chaque règle de « Ta discipline », la
+preuve en direct (`dsvMtTag`, « Vérifiée · … » en vert, « Pas tenue · … » en ambre). **« Configurer »** : la famille
+**« Trades par séance »** (après Clip size ; `dscNbtHTML` : − / +, tes séances rangées par nombre de trades, « Ta séance
+type », une règle par jours et par comptes mise à jour sans doublon, `dscCfgNbtAppliquer`), la carte **« Les annonces
+fortes »** dans Horaires (`dscCfgAnnonces`), et « Se cochent seules » sur Routine, Horaires, Clip size et Trades par séance
+(pas en mode Swing). Au style d'Apple : le libellé de la preuve en gris, son symbole vert (tenue), rouge (pas tenue, et le mot),
+orange (ce soir), gris sinon (`.dsv-p`, exempté dans `apple.mjs` comme les coches de la Discipline). Test : `dscauto.mjs`
+(1440 900, 390 844).
+
 ### Le Mode Trading (`outils/trading/trading.js` et `trading.css`, son assistant `assistant.js` et `assistant.css`)
 
 L'écran qu'on garde ouvert pendant la séance (sur un deuxième écran ou à côté de la plateforme). Le
@@ -2081,7 +2572,8 @@ celui de cinq jours dans les dix premières minutes de la séance, quand l'écar
 non documentée — noms courts `nomCourt` — ; `q=resultats100` 6 h : les publications des 100 sur dix séances), `api/serie.js`
 et `api/macro.js` (la bibliothèque, ci-dessous), `api/explique.js` (l'explication d'un titre par Claude, optionnelle : voir
 « Les news expliquées »). Injecté par `python3 outils/comparateur/injecte.py`
-(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
+(lignes à part, après tous les modules : `trading.*`, `assistant.*`, `biblio.*`, `news.*`, puis `horloge.*` et `voix.*` — l'horloge de ta
+position et ta voix au moment du trade, voir « La synchro Tradovate »). Test : `mtrade.mjs` (et 390 844), qui fait d'abord tourner `api/agenda.js` et
 `api/taux.js` sur des relevés réels sans réseau (`mtdonnees.mjs` : `mt-releve.json` — semaine Forex Factory, Fed de New
 York, quinze contrats fed funds, séries MarketWatch, courbe du Trésor, 12 octobre 2026 — et `mt-fomc.htm`, les panneaux
 2026 et 2027 de la page du FOMC).
@@ -3018,6 +3510,25 @@ les réglages experts (groupes rangés par famille).
   la branche à attendre, son seuil d'amplitude ; « selon le compte » quand un groupe diffère) et le point de son feu ; 6 puis
   « N autres » (`eqCjBascule`, `EQ.cjOuv`) ; **« Reporter sur N comptes »** (`[data-f=cj-rep]`, `aria-expanded`) déplie le
   choix des comptes (`eqReportHTML` : par phase, les groupes linkés d'un clic, au-delà de huit comptes les visés seulement).
+- **Ton plan face au réel** (`eqPlanReel(k)`, `eqPlanReelLigne` ; une des idées de la synchro Tradovate choisies par
+  l'utilisateur, 18 octobre 2026 : « l'Équation du risque compare aussi ton plan au réel : Plan tenu : taille ✓, horaires ✓, 1
+  trade hors fenêtre ») : ce que l'équation de ce jour-là a dit, face aux trades du jour (les carnets, relevé ou synchro ;
+  heure de Paris ; une position compte pour un trade, `dsvPositions` de `verif.js`), pour chaque compte visé qui a tradé
+  (sinon ceux qui ont tradé) — **la taille** (la valeur posée dans la fiche, `f.cpt[nom].clipsize.val` : ta saisie, sinon le
+  conseil ; dans le contrat de ta stratégie, un mini vaut dix micros ; une journée au stop — le feu, ou une taille à 0 —
+  « journée au stop · N trades », et rien d'autre ne se lit), **les horaires** (la fenêtre du compte dans la Discipline,
+  sinon les heures de ta stratégie ; l'heure d'entrée de chaque position), **les annonces fortes** (de l'agenda,
+  `dsvAnnonces` ; tu coupes : à plat de 5 min avant à 15 min après, élargi à la règle news de la firme ; tu réduis : la
+  moitié de ta taille au plus de 15 min avant à 15 min après ; tu les trades : rien). « Plan tenu » (le vert d'une règle
+  tenue), « Plan tenu en partie » (orange), « Plan pas tenu » (rouge), puis chaque point en pastille grise — la coche verte
+  s'il est tenu (« taille », « horaires », « à plat pendant CPI »), la croix rouge sinon (« 3 micros à 15:51 », « 1 trade hors
+  fenêtre », « position ouverte pendant CPI ») —, le détail dans sa bulle (au clavier aussi), « pour l'instant » aujourd'hui.
+  **Où** : sous chaque compte de « Tes comptes aujourd'hui » (un groupe linké : le moins tenu de ses comptes, « selon le
+  compte » s'ils diffèrent) et son décompte (« 3 comptes · plan tenu sur 1 / 3 pour l'instant ») ; **le débrief** de la
+  séance (« Ton équation », et son texte prêt : « Ton équation : plan tenu en partie — tenu : … ; pas tenu : … ») ; **le Mode
+  Trading** (sous « Ton plan » de chaque compte, `PL.reel` lu une fois par `mtB_comptes`). Rien n'est écrit. Styles `.eq-pr`
+  d'`equation.css`, hors de `#eq` (le débrief et la salle les reprennent). À valider avec l'utilisateur : « je réduis » lu
+  comme la moitié de la taille du jour au plus. Test : `planreel.mjs` (1440 900, 390 844).
 - **La forme simplifiée, sans rien enlever** (choix de l'utilisateur, 15 octobre 2026 : « simplifie sans rien enlever… dans le
   fond c'est super bien, mais dans la forme c'est encore un peu trop confus, il y a un peu trop d'explications ») : la page
   montre les voyants (le mot et l'état) ; chaque explication reste à un clic (la fiche, « Comment c'est noté », « Détail »)
@@ -3637,6 +4148,69 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   l'était) ; une séance repliée ou une fiche quittée la met en pause (`vdoVeiller`, `vdoPause` ; Twitch : l'affiche revient). Le
   lien « Voir sur YouTube » qui sortait du site est caché pour une vidéo qui se lit ici ; un autre lien le dit (« ne se lit pas
   ici ») et reste « Ouvrir le lien ». Test : `video.mjs` (1440, 390).
+- **Le débrief qui s'écrit tout seul** (`debrief.js` / `debrief.css`, préfixe `dbf`, état `DBF` ; une des idées de la synchro
+  Tradovate choisies par l'utilisateur, 18 octobre 2026) : en tête de la séance dépliée (`dbfPoser`, appelé par
+  `cpdSeancesHabiller`), « Le débrief » d'une séance qui a un relevé (`dbfSeance` : ses trades regroupés en positions —
+  `dsvPositions` de `verif.js`, une position compte pour un trade —, heures de Paris) : cinq chiffres à filets (trades, et les
+  lignes du carnet quand elles diffèrent ; net ; gagnants ; durée moyenne, gagnants et perdants ; taille au plus), **ses règles
+  de la Discipline** ce jour-là (`dbfDiscipline` → `dsvLire` : les règles pour tous et celles du compte, tenues ou pas, en
+  pastilles), **ton équation** (« Plan tenu », « en partie », « pas tenu », chaque point en pastille : `eqPlanReel`, voir
+  « Ton plan face au réel » dans l'équation), **ce qui la distingue de tes habitudes** sur ce compte (`dbfHabitudes` : les médianes des 20 séances d'avant avec
+  un relevé, cinq au moins ; `dbfEcarts` : plus ou moins de trades, une taille plus grosse, un début plus tôt ou plus tard, plus
+  ou moins de gagnants, ta meilleure ou ta pire séance depuis N séances, les perdants tenus N fois plus longtemps que les
+  gagnants — seulement ce qui se remarque ; avant cinq séances, « Encore N séances avec un relevé… »), **le texte prêt**
+  (`dbfTexte`) et « Ajouter à mes notes » (capsule teintée d'or, `dbfAjouter` → `updateDay(i,'notes')` ; puis « Dans tes
+  notes »), et **ce qu'il te reste** (« Ta note sur 10 » mène aux dix notes, « Ton vocal » lance `vxDemarrer('f', i)` ; tout
+  fait : « Séance complète »). Rien n'est écrit sans ton geste : le débrief se recalcule à chaque dessin. **La fin de séance**
+  (la synchro Tradovate, `sync.js` → `dbfVeiller` à chaque lot rangé : 20 minutes sans nouveau trade sur ce compte, `DBF_FIN` ;
+  pas pour un relevé de plus de deux jours) : une notification « Ta séance est prête » dans la cloche (`t:'debrief'`,
+  `ntfContenu` et `notifAller('debrief', compte, jour)` de `barre.js`, une seule par séance, `DBF.vus`), dont un clic ouvre la
+  fiche, la séance dépliée et son débrief (`dbfOuvrir`). Jamais les classes `.pos` / `.neg` (globales en `!important`) :
+  `hausse` / `baisse` / `egal`, `e-ora`. Test : `debrief.mjs` (1440 900, 390 844).
+- **Ta séance en story** (`story.js` / `story.css`, préfixe `sty`, état `STY` ; une des idées de la synchro Tradovate choisies
+  par l'utilisateur, 18 octobre 2026 : « À la fin de la séance, Minotor fabrique une vidéo verticale de 15 secondes : les bougies
+  défilent, tes entrées et tes sorties apparaissent, la courbe se trace, et le net s'affiche à la fin si tu le veux, signé
+  minotortrading.com ») : **« Ta story »** au pied du débrief d'une séance qui a ses trades (`dbfHTML` enveloppé ; la
+  notification « Ta séance est prête » le dit). **La feuille** (`#sty`, dialogue modal, le verre épais d'Apple, focus gardé,
+  Échap rend le focus, au téléphone une feuille qui monte du bas) : **l'aperçu qui se joue en boucle** (le canvas même de la
+  vidéo, 1080 × 1920 ; en mouvement réduit, l'image du résultat), trois interrupteurs d'iOS — **Montrer le net** (éteint par
+  défaut : sans lui, **aucun montant** — les trades et la courbe en points par contrat, le résultat en « 7 trades · 57 %
+  gagnants »), le compte (la prop firm et la taille), ton pseudo —, **« Fabriquer la vidéo »** (capsule teintée d'or) : la
+  story se joue une fois sur l'aperçu, enregistrée (`captureStream(30)` + `MediaRecorder`, 6 Mb/s : MP4 — H.264 quand le
+  navigateur sait en faire — sinon WebM ; « Fabrication · N s » ; garder l'onglet au premier plan), puis **« Télécharger »**
+  (`Minotor-seance-AAAA-MM-JJ.mp4`), **« Partager »** quand le téléphone sait partager un fichier (`navigator.share`), « Refaire ».
+  **Le dessin** (`styDessiner(ctx, t, M, o)`, une image à l'instant t ; `styModele` : les trades du carnet, nets du barème, et
+  les vraies bougies du contrat — `sgCharger`, l'unité la plus fine qui existe encore pour ce jour, plus large au-delà de 110
+  bougies, `styTf`) : la marque (le taureau, MINOTOR, TRADING en or) et le jour ; « Ma séance », @pseudo · compte · contrat ·
+  N trades ; **les bougies qui défilent** jusqu'au curseur du temps (de 0,8 à 10,8 s, la séance entière), **les entrées**
+  (triangles bleu achat / rouge vente) **et les sorties** (le trait vert ou rouge du trade) à leur heure, l'étiquette du dernier
+  trade sorti ; **la courbe de la séance** qui se trace dessous (en marches, verte au-dessus de zéro, rouge en dessous) ;
+  « Trade 3 / 7 » et l'heure ; puis **le résultat** (de 10,8 à 13,8 s, sur un voile noir : le net en grand si tu le veux,
+  Trades · Réussite · Meilleur) ; à la fin, le taureau, MINOTOR TRADING et **minotortrading.com**, qui signe aussi chaque
+  image. Couleurs pleines : le vert et le rouge d'Apple pour les seuls gains et pertes, l'or pour la seule marque. Test :
+  `story.mjs` (1440 900, 390 844 ; une vraie vidéo 1080 × 1920 de 15 s ; `shots/story_t*.png`, quatre images de la story).
+- **Le compte qui se met à jour tout seul** (`veille.js` / `veille.css`, préfixe `cvl`, état `CVL` ; une des idées de la synchro
+  Tradovate choisies par l'utilisateur, 18 octobre 2026) : Minotor lit les séances (et le relevé, à la seconde) et voit, avec le
+  jour et l'heure :
+  - **l'objectif d'un challenge atteint** (`cvlObjectif` : le premier jour où `challengeCycle` dit toutes les conditions tenues
+    — l'objectif, la constance, les jours de la firme — et l'heure du trade qui a franchi l'objectif ce jour-là) ;
+  - **le drawdown touché** (`cvlDrawdown`, EOD ou statique, la base de `ddBase`) : séance après séance, le solde au plus bas
+    (trades clôturés, frais déduits, dans l'ordre des sorties ; sans relevé, le résultat de la séance) face au seuil de
+    liquidation de ce jour-là (comme `ddEtat`) — même si la clôture est remontée au-dessus ; un retrait sort du solde avant la
+    séance et ne compte jamais comme une perte. Seulement ce qui est sûr : le latent n'est pas connu, un drawdown « trailing »
+    se lit à la main, un compte sans drawdown aussi.
+  `cvlLire(k)` rend la proposition (le drawdown d'abord), gardée avec le compte tant que ses séances, son relevé et son état ne
+  changent pas (`CVL_MEMO`, une WeakMap : Mes comptes la lit pour chaque carte). **À l'écran** : une plaque en tête du pupitre de
+  la fiche (`cvlBandeauHTML`, posée par `cptFicheRendre` ; pas en mode Swing) — « Objectif atteint le vendredi 16 octobre à
+  15:53 » et « Valider le challenge » (capsule teintée d'or → `markChallengePassed(k, date)` : la validation garde **le jour
+  où l'objectif a été atteint**, `passedAt`, par `validerChallenge(o.date)`) ou « Plus tard » ; « Drawdown touché le jeudi 15
+  octobre à 15:51 ? » (au plus bas, le seuil, son type) et « Marquer cramé » (capsule teintée de rouge →
+  `markAccountBlown(k, {date, raison})` : la fenêtre a déjà la raison écrite, `blownAt` = ce jour-là) ou « Pas cramé » ;
+  `cvlNon` écarte la proposition pour ce jour-là (`acc.veille.non`, elle ne revient plus). **La carte** de Mes comptes le dit
+  dans son bandeau (« Drawdown touché ? le 15 oct. à 15:51 », la pastille au texte orange : un avertissement ; toujours 320 ×
+  599). **Quand des trades arrivent** (`tvAppliquer` enveloppé → `cvlVeiller`) : une notification par proposition nouvelle
+  (`t:'compte'`, « Objectif atteint » / « Drawdown touché ? », une seule par compte et par jour : `notifs.nv`), qui ouvre la
+  fiche (`notifAller('compte', k)` → `cvlOuvrir`). Test : `veille.mjs` (1440 900, 390 844).
 - **La fiche** (`fiche.js`, à la place de `ficheHero` ; même contrat : `#modal-hero`, `#modal-kpi`, puis `ficheChart`) :
   plus de grand panneau ni d'en-tête « CHALLENGE DETAIL » ; **le pupitre** (`cptFicheHeroHTML` : nom, état en pastille ou
   boss, action utile et ⋯ — sans « Ouvrir la fiche » — ; **la médaille de la carte en grand** (`cptMedailleHTML(E, E.n,
@@ -3901,8 +4475,17 @@ qu'aucune extension n'est présente ET qu'aucun compte n'est relié : il est san
 ### L'extension (`extension/tradovate-minotor/`, hors Vercel)
 
 **Jamais servie par Vercel** (`extension` dans `.vercelignore`), suivie par git. Manifest V3, pour Chrome, Edge, Brave et
-Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.4.1**
-(18 octobre 2026) : **l'étape guidée pour l'historique**, après l'échec de la « voie 2 ». La voie 2 (l'extension demandait
+Arc (puis Firefox 128+ ; Safari demande un accord écrit de Tradovate, règle 5.2.2 d'Apple). Licence MIT. **Version 0.5.0**
+(18 octobre 2026) : **le solde et les positions**, pour deux idées choisies par l'utilisateur — le payout détecté tout seul et
+l'horloge de ta position (voir plus bas). Le crochet publie en plus, pour chaque compte, **le solde du compte et son heure**
+(`cashBalance.amount` et `timestamp` → `amt`, `ts` de `soldes`) et **ses positions ouvertes** (`positions(store, env)` de
+`parse.js` : la position de Tradovate — `netPos`, `netPrice` — et l'heure où elle s'est ouverte, lue sur les exécutions du jour
+depuis `prevPos` : le dernier passage de zéro à une position, ou d'un sens à l'autre ; une position d'un jour d'avant sans
+exécution qui l'ouvre aujourd'hui : `t0 = null`) ; le worker les garde (`rp` avec `amt`/`ts`, `pos`) et ne les livre que pour
+les comptes reliés (`soldesLies`, `positionsLiees`, dans `pull` et `ready`) ; un solde qui bouge ou une position qui change sur
+un compte relié réveille Minotor (`maj`), et une position ouverte se redit à chaque publication complète (une par minute : Minotor
+la sait fraîche) ; le relais passe `soldes` et `positions` à la page, seulement quand ils changent (une position ouverte, à chaque
+tirage). Toujours en lecture seule : rien d'envoyé, jamais le jeton. La 0.4.1 (même jour) : **l'étape guidée pour l'historique**, après l'échec de la « voie 2 ». La voie 2 (l'extension demandait
 elle-même `reports/requestreport` sur la socket de trading déjà authentifiée, sans lire le jeton) a été **essayée sur le vrai
 compte de l'utilisateur et refusée (404)** : la socket de trading ne sert pas les relevés, qui vivent sur le serveur `rpt-*`
 (jeton requis). La voie 3 (prendre le jeton) est **écartée** — c'est la promesse « jamais ton jeton », et le garde-fou de
@@ -3937,7 +4520,8 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
   ni à `sessionStorage['api_authenticator_state']`, ni aux en-têtes ; ne rejoue aucune requête (c'est ce que fait Loryn,
   l'extension concurrente — on ne le fait pas, pour pouvoir dire « jamais ton jeton »). Préfiltre de chaîne + `setTimeout(0)`
   pour ne pas ralentir l'appli. **Le magasin des entités vit ici, le temps de la page** (l'onglet ne dort jamais ; le
-  worker, si) : il publie des trades déjà calculés (`rows`), les comptes et les soldes du jour — jamais les trames —, les
+  worker, si) : il publie des trades déjà calculés (`rows`), les comptes, les soldes du jour (P&L réalisé, solde du compte et
+  son heure) et les positions ouvertes (0.5) — jamais les trames —, les
   neufs 250 ms après une rafale, **et tout, une fois par minute** (déclenché par les battements « h » de la socket) : le
   worker reprend ce qu'il aurait manqué et sait que l'onglet écoute. **L'historique** : il enveloppe aussi `XMLHttpRequest`
   (superagent) et `fetch` pour lire, **en lecture seule, la *réponse*** d'un `.../v1/reports/requestreport` **quand le trader
@@ -3949,7 +4533,8 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
   d'appeler l'extérieur ; `connect-src` ne liste pas Minotor).
 - **`sw.js`** — **sans état en mémoire** : tout ce qu'il sait est relu sur le disque à chaque réveil (`charger`).
   `chrome.storage.local` : `file` (`{env|compte: {id: trade}}`, tous les comptes vus, élagués au-delà de 10 jours),
-  `envoye` (les accusés), `comptes`, `envoyer` (les comptes que Minotor veut), `uid`, `rp` (le P&L réalisé du jour),
+  `envoye` (les accusés), `comptes`, `envoyer` (les comptes que Minotor veut), `uid`, `rp` (les soldes du jour : le P&L
+  réalisé, le solde du compte `amt` et son heure `ts`), `pos` (`{env|compte: {at, liste}}`, ses positions ouvertes ; 0.5),
   `origine` (l'adresse https du dernier onglet Minotor qui a dit `ready` : le bouton « Ouvrir Minotor » du popup y mène),
   **`maj`** (change quand un trade d'un compte relié attend : c'est ce que l'onglet Minotor écoute), **`histo`**
   (`{env|nom du compte: {csv, at, emp}}`, le dernier relevé Performance capté, élagué à 10 jours) et **`histoAck`**
@@ -3965,11 +4550,13 @@ arrivé entre-temps ; le test de la vraie extension (`tvxe2e.mjs`) le montre sur
   anonyme dans Firestore, pour le téléphone) est décrite dans l'étude.
 - **`popup.*`** (l'état « En écoute » si l'onglet Tradovate a publié dans les 2 min 30, les comptes vus et reliés,
   « N trades attendent ton onglet Minotor »), **`welcome.html`**, **`icons/`** (taureau d'or), **`README.md`**, **`LICENSE`**.
-- Protocole crochet → pont → worker : `{__tvx:1, dir:'hook', v:2, env, rows, comptes, soldes, complet}` → `{k:'tv', …}`, et
+- Protocole crochet → pont → worker : `{__tvx:1, dir:'hook', v:2, env, rows, comptes, soldes, positions, complet}` →
+  `{k:'tv', …}` (une position : `{cid, cnom, env, sym, q, px, vpp, t0}` ; un solde : `{cid, td, pnl, amt, ts}`), et
   pour l'historique `{__tvx:1, dir:'hook', v:2, histo:{env, compte, csv}}` → `{k:'histo', env, compte, csv}`.
   Protocole page ↔ extension : page → `{source:'minotor-tvx-page', type:'whois'|'ready'|'ack'|'histoAck'}` (`ack` : `lotId`,
-  `ids` ; `histoAck` : `cle`, `emp`) ; extension → `{source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'}`
-  (`histo` : `env, compte, csv, emp, cle`). Un lot : `{id, env, cid, cnom, at, rows:[{id, sym, q, pa, pv,
+  `ids` ; `histoAck` : `cle`, `emp`) ; extension → `{source:'minotor-tvx-ext', type:'hello'|'comptes'|'lot'|'histo'|'soldes'|
+  'positions'}` (`histo` : `env, compte, csv, emp, cle` ; `soldes` : `{cle: [soldes]}` ; `positions` : `{cle: {at, liste}}`,
+  des comptes reliés seulement). Un lot : `{id, env, cid, cnom, at, rows:[{id, sym, q, pa, pv,
   vpp, tb, ts, td}], rp:[{td, pnl}]}` (des objets, jamais un tableau dans un tableau : Firestore).
 
 ### Le côté Minotor (`outils/tradovate/sync.js` + `sync.css`, préfixe `tvx`, état `TVX`)
@@ -4005,9 +4592,214 @@ jamais pendant une saisie) ; les lots se rangent un à la fois (`TVX.file`) ; un
   (interrupteur « synchro sur cet appareil », `localStorage` `jd-tvx-on`). Un compte Tradovate inconnu vu dans le flux est
   proposé à la liaison (bulle + panneau Mon profil) ; le panneau rappelle d'**ouvrir une fois son relevé Performance** pour
   récupérer tout l'historique, et marque « historique importé » une fois fait.
+- **Les soldes et les positions** (0.5) : `recevoirSoldes` passe les soldes de chaque compte relié à `tvpSoldes` (le payout
+  détecté) ; `recevoirPositions` garde les positions (`TVX.positions`, avec l'heure de leur arrivée) et émet `jd-tvx-positions` ;
+  `tvxPositions()` les rend — `{cle, nom (le compte Minotor), at, cid, cnom, env, sym, q, px, vpp, t0}` — tant que l'onglet
+  Tradovate a parlé depuis moins de 2 min 30, et rien quand la synchro est en pause sur cet appareil.
 - **Sécurité** : jamais d'écriture extérieure dans `users/{uid}` (la fusion à trois voies `jdFusion` s'arrête à la
   profondeur 3 et effacerait ces trades) ; c'est l'onglet qui écrit, par `saveUserData`. L'extension ne reçoit aucun
   secret (pas le jeton de rafraîchissement Firebase, contrairement à Loryn avec sa session Supabase).
+
+### Les séances vérifiées (`outils/tradovate/verifiee.js` + `verifiee.css`, préfixe `tvv`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « une séance arrivée par la synchro vient de
+Tradovate, pas d'une saisie à la main ; elle aurait un badge, comme les payouts certifiés, ce qui rend le Classement et
+Comparer bien plus crédibles ». Injecté avec `sync.js` (styles avant `responsive.css`, code en dernier).
+- **La provenance d'un trade** (`t.o`, posée par `sync.js`) : `'x'` = le flux en direct (`tvDepuisExt`), `'h'` = l'historique
+  capté (`appliquerHisto` : la réponse du relevé « Performance » que le trader ouvre, pas un fichier) ; un relevé déposé
+  (CSV, un fichier qu'on peut retoucher), une saisie, un trade d'autrefois n'en ont pas. **Un trade déjà au carnet que la
+  synchro redit à l'identique** (même id ou même signature, même brut) **prend sa provenance** (`tvxConfirmer`) — jamais un
+  trade qui diffère, et rien n'est réécrit ni doublé ; un relevé capté dont tous les trades sont déjà là marque l'historique
+  importé (`acc.tvx.histo`) et le dit (« N trades déjà là, vérifiés par Tradovate »). Un CSV importé ensuite n'ajoute que ce
+  qui manque : les trades de la synchro gardent leur provenance.
+- **Une séance vérifiée** (`tvvSeance(acc, pd, jour, X)` → `null` sans trade ce jour-là, sinon `{iso, n, N, v, pq}` ;
+  `tvvCtx` prépare les trades par jour et les deux barèmes, celui d'aujourd'hui et `pd.tv.tx`) : **tous** ses trades viennent
+  de Tradovate **et** son P&L est celui de ses trades (au centime, à l'un des deux barèmes ; des frais jamais négatifs) ;
+  sinon `pq` = `releve` (un relevé déposé), `partiel`, `pl` (P&L retouché à la main — un import suivant, qui réécrit le P&L
+  de chaque séance d'après ses trades, la rend vérifiée de nouveau), `frais`. Une séance swing ne l'est jamais. `tvvLot(L)` :
+  des trades, tous de Tradovate ? `tvvJours(d)` : les jours vérifiés (le nombre de comptes). Mots : `tvvTip`, pastille
+  `tvvPastille` (grise, le sceau blanc `checkmark_seal` de `tvvSceau` — celui de « Certifié » —, `role=img`, la bulle et
+  `aria-label` disent d'où viennent les trades).
+- **La fiche** : le sceau en tête des marques d'une séance du journal (`cpdResume`, `vrf`, sa bulle) ; **le débrief** :
+  « Vérifiée » au bout de son en-tête, « écrit par Minotor d'après tes trades Tradovate », et le texte prêt le dit ; une
+  séance en partie de Tradovate le dit en une ligne grise (`.dbf-vno`).
+- **La Communauté** : une séance publiée porte `g.v = 1` et `s.v = 1` quand **ses trades** viennent tous de Tradovate
+  (`cmGPayload`, `cmSeanceCompte` ; la publication montre les trades et leur net, pas le P&L de la séance) — l'enveloppe du
+  texte les garde ; la pastille « Vérifiée » (`cmVerifieeHTML`, celle de « Certifié ») sous son graphique (`.cm-g-k`) ou dans
+  l'en-tête de sa carte de séance ; le pouls dit « a publié une séance vérifiée » ; une tuile du mur, le sceau à côté de son
+  jour (« Séance vérifiée de … » pour un lecteur d'écran). **Comparer** (`ccLire` lit le 12e champ) : « Vérifiée » à côté du
+  pseudo quand tous ses trades du jour viennent de Tradovate (le sceau seul au téléphone ; un lecteur d'écran l'entend dans le
+  nom du bouton), le résumé du panneau le dit (ou « N trades sur M viennent de Tradovate »), et « Par compte » met le sceau sur
+  chaque compte vérifié. **Le Classement** (`stats.jours[jour].sv`, un jour compte une fois) : « N séances vérifiées » de la
+  période dans la colonne `.cc-cl-se` de chaque ligne (le nombre au téléphone), sur le podium, dans « Ta place » (même pas
+  encore classé), et une légende du sceau (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
+  par Tradovate » (sinon « trades importés » comme avant).
+- Test : `seancev.mjs` (1440 900, 390 844).
+
+### Le nouveau compte détecté tout seul (`outils/tradovate/nouveau.js` + `nouveau.css`, préfixe `tvn`, état `TVN`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « un challenge acheté apparaît dans Tradovate, et
+Minotor le propose aussitôt : le compte, et sa dépense au prix du comparateur ; il devine la firme quand il le peut, sinon tu
+la choisis ». Injecté après `verifiee.js`.
+- **La proposition** : quand l'extension voit un compte Tradovate relié à aucun compte Minotor et pas ignoré
+  (`proposerLiaison` de `sync.js` → `tvnProposer(cle, c)`), une notification dans la cloche, **une fois par compte**
+  (`notifs.nv['tvn:'+cle]`, `t:'tvx-compte'` : « Nouveau compte Tradovate — APEX-778899-03 est apparu dans Tradovate : Apex
+  Trader Funding $50K ? »), et sa bulle ; un clic ouvre la feuille (`notifAller('tvx-compte', cle)` → `tvnOuvrir`). Aussi
+  « Créer dans Minotor » à côté de chaque compte à relier de Mon profil → Synchro Tradovate.
+- **La devinette** (`tvnDevine(c)` → `{f, type, t, par}`) : la prop firm d'après le nom du compte (`TVN_PREFIXES` : « APEX »,
+  « PA-APEX » — un financé d'Apex —, « TPT », « MFF(U) », « FFN », et les noms entiers des firmes), sinon son surnom
+  Tradovate (`cpfPfTrouver`), **rien d'inventé** sinon (la feuille demande la firme) ; la phase (« PA- », « FUNDED », « XFA » :
+  financé ; « LIVE » : live ; sinon challenge) ; la taille de Tradovate (`evaluationSize`), sinon « 50K » dans le nom ou le
+  surnom.
+- **La feuille** (`#tvn`, une feuille d'Apple, dialogue modal, focus gardé, Échap rend le focus, au téléphone elle monte du bas ;
+  `data-lx="non"` ; les bulles de la synchro attendent tant qu'elle est ouverte) : « Créer le compte » · « Il existe déjà » ;
+  la prop firm devinée (son logo, « Devinée d'après son nom « … » », Changer) ou les logos du comparateur ; la phase, la
+  formule et la taille du comparateur en sélecteur segmenté et pastilles (flèches : le choix voisin) ; le compte (objectif,
+  drawdown et son type, perte max, contrats, `wcfReglages`) ; **l'achat** dans la comptabilité au prix du comparateur (code
+  compris), un interrupteur d'iOS — oui pour un challenge, non pour un financé ou un live. **« Créer et relier »** (capsule
+  d'or, `tvnCreer`) passe par l'assistant (`addAccount` → `wcfChoisir` → `createAccountFromWizard` : le même compte qu'« +
+  Ajouter compte », son nom = le surnom Tradovate s'il y en a un), le relie (`tvxLierCle` : l'extension envoie ses trades),
+  efface la notification, montre Mes comptes dans sa phase et le dit en bulle. « Il existe déjà » : les comptes en cours non
+  reliés, par phase, « Relier ». « Ignorer ce compte » (`tvxIgnorer` : plus jamais proposé), « Pas maintenant » (il reste dans
+  la cloche).
+- **À vérifier sur un vrai compte** : les noms que chaque prop firm donne à ses comptes dans Tradovate (seuls ceux d'Apex sont
+  sûrs) et le champ `evaluationSize`.
+- Test : `tvnouveau.mjs` (1440 900, 390 844).
+
+### Le payout détecté tout seul (`outils/tradovate/payout.js`, préfixe `tvp` ; extension 0.5)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand l'argent sort d'un compte (le solde baisse
+sans trade), Minotor le voit et propose : « Payout détecté : $1,500 sur Lucid 25K. L'enregistrer ? » En un clic, la
+comptabilité, le cycle du compte et le certificat sont prêts. » Injecté après `nouveau.js`.
+- **La lecture** (`tvpSoldes(nom, L)`, appelé par `recevoirSoldes`) : la dernière lecture du solde de chaque compte relié est
+  gardée (`acc.tvx.cb = {td, amt, pnl, ts}`, écriture muette) ; d'une lecture à la suivante, ce que le solde a bougé moins ce que
+  les trades ont réalisé (`tvpRealise` : le même jour, l'écart du P&L réalisé ; d'un jour à l'autre, la fin du jour d'avant, les
+  jours d'entre-deux — ceux que Tradovate ne redit plus lus dans le carnet, frais du barème déduits —, et le jour de la lecture),
+  c'est l'argent sorti ou entré sans trade. **Une sortie d'au moins 100 $** (`TVP_MIN`, plus une marge de 25 $ et 5 $ par
+  trade d'entre-temps pour les commissions) **d'un compte financé ou live** est proposée — jamais un challenge (un reset y fait
+  aussi baisser le solde), ni un compte cramé, ni un payout déjà enregistré sur le compte (même montant à 1 % près, à sept jours
+  près, `tvpDeja`), ni deux fois la même : `acc.tvx.retraits = [{id ('p' + jour + '-' + montant), td, montant, avant, attendu (le
+  solde que les trades donnaient), apres, ts, etat ('' | 'fait' | 'non')}]` (20 au plus).
+- **La proposition** : une notification « Payout détecté » (`t:'tvx-payout'`, une fois, `notifs.nv['tvp:…']` : « $1,500 sont
+  sortis de Apex 25K le dimanche 18 octobre, sans trade. Un payout ? … ») et sa bulle ; **le bandeau en tête de la fiche**
+  (`tvpBandeauHTML`, posé par `fiche.js` comme celui de `veille.js`, mêmes classes `.cvl` : « Payout détecté : $1,000 le lundi
+  19 octobre », « Ton solde Tradovate est à $50,036 ; tes trades le portaient à $51,036. Un payout ? ») — la plus récente en
+  attente ; il suit les réponses (`tvpBandeauMaj`). **« L’enregistrer »** (capsule teintée d'or, `tvpEnregistrer`) ouvre la
+  fenêtre « Signaler un payout » **déjà remplie** (`signalerPayout(nom, pre)` d'`index.html` : `pre` = `{montant, date, tvp,
+  titre, ok, texte}` ; elle rend le retrait, ou `null` si on annule) : le payout rejoint le compte (son cycle), la comptabilité
+  (le profit split, `cptaPayoutSync`) et la vitrine des certificats ; le retrait garde `tvp` (l'id de la proposition). Une
+  fenêtre annulée laisse la proposition. **« Ce n’est pas un payout »** (`tvpNon`) : elle s'efface et ne revient pas. Un clic sur
+  la notification (`notifAller('tvx-payout', compte, id)` → `tvpOuvrir`) ouvre la fiche et la fenêtre.
+- **À vérifier sur un vrai compte** : que `cashBalance.amount` baisse bien du montant d'un payout le jour où la firme le sort
+  (et pas d'un frais), et ce que `realizedPnL` compte des commissions.
+- Test : `tvpayout.mjs` (1440 900, 390 844) ; de bout en bout avec la vraie extension dans `tvxe2e.mjs`.
+
+### L'horloge de ta position (`outils/trading/horloge.js` + `horloge.css`, préfixe `mth`, état `MTH` ; extension 0.5)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Dès que tu entres, un anneau se remplit avec le
+temps passé en position, posé sur tes propres durées : « En position depuis 6 min · tes gagnants durent 2 min, tes perdants
+9 min » ». Injecté avec le Mode Trading, après `news.*`.
+- **Où** : dans le Mode Trading seulement (`mtOuvrir` / `mtFermer` enveloppés ; une seconde, `mthTic` ; `jd-tvx-positions`
+  redessine), **un îlot en bas à gauche de la salle** (`#mt-hor`, z-index 28 : sous les bulles, les titres en grand, la pause,
+  le compte à rebours et l'explication d'une news ; au téléphone, sur toute la largeur en bas, les bulles de l'assistant
+  au-dessus de lui ; entre 861 et 999 px aussi), le verre épais d'Apple ; **il ne prend pas la souris** (les blocs dessous
+  restent cliquables), sauf « +N » et « ×N comptes » qui ont leur bulle ; la salle garde de la place en bas (`html.mth-on`).
+  Une salle redessinée (un autre format) le retrouve à la seconde suivante.
+- **Ce qu'il dit** : l'anneau d'Activité (piste `#3A3A3C`, arc plein au gris d'Apple, départ à midi) et le temps au centre
+  (« 2:17 ») ; « En position depuis 2 min » ; la position (« Long 2 MNQ à 21,034.25 », le contrat par sa racine `sgRacine`) et
+  le compte (`nomDe`) ; **tes durées** (`mthDurees` : la médiane de tes trades gagnants et celle de tes perdants, nets du barème,
+  sur les 100 derniers trades du compte, cinq de chaque au moins ; sinon sur tous tes comptes, « (tous tes comptes) » ; sinon
+  « Pas encore assez de trades pour tes durées » et un tour de 10 min). **L'anneau** fait le tour en la plus longue des deux
+  durées ; un cran marque la plus courte. Quand tes perdants durent plus que tes gagnants : au-delà de tes gagnants, « Au-delà de
+  tes gagnants » et l'anneau à **l'ambre des alertes de la salle** (`#F5A524` : un avertissement, jamais le rouge d'une perte —
+  c'est du temps, pas de l'argent), puis « Au-delà de tes perdants » (l'anneau plein) ; des gagnants plus longs : « Au-delà de ta
+  durée habituelle », sans ambre. Une position d'un autre jour : « En position depuis un autre jour », l'anneau vide.
+- **Plusieurs positions** : une même position copiée sur les comptes d'un groupe (même contrat, même sens, ouverte à dix
+  secondes près, `mthPositions`) n'en fait qu'une, « ×3 comptes » (bulle : les comptes) ; la plus ancienne en tête, « +N » pour
+  les autres (bulle : chacune).
+- **Un lecteur d'écran** l'entend par la région polie de la salle (`mtVif`) : la position quand elle change, l'état quand il
+  change (« Au-delà de tes gagnants : 2 min en position »), « Plus de position ouverte » — jamais le temps à chaque seconde.
+- Rien sans position, ni quand l'onglet Tradovate se tait (2 min 30), ni la synchro en pause. Mouvement réduit : ni arrivée
+  animée, ni transition de l'anneau.
+- Test : `mthorloge.mjs` (1440 900, 390 844 ; l'horloge de Playwright fait passer le temps) ; de bout en bout avec la vraie
+  extension dans `tvxe2e.mjs`.
+
+### Ta voix au moment du trade (`outils/trading/voix.js` + `voix.css`, préfixe `mtv`, état `MTV`)
+
+Le bonus du débrief qui s'écrit tout seul (même liste d'idées, 18 octobre 2026) : « un bouton dans le Mode Trading pour dire
+cinq secondes au moment d'un trade : au replay, ta voix est posée à l'instant exact ». Injecté après `horloge.*`.
+- **« Dire »** dans la barre du Mode Trading (`mtvBouton`, `mtBarre` enveloppé ; juste avant « Pause », le symbole du micro —
+  `MT_ICO.micro` —, l'icône seule sous 1 180 px ; enfoncé pendant l'enregistrement) : **cinq secondes** (`MTV_MS`) de ta voix.
+  **L'instant gardé est celui du clic** (`ts`, le moment du trade), même si le navigateur demande d'abord le micro. **La
+  plaque** sous la barre (`#mt-voix`, z-index 31, le verre épais d'Apple) : l'anneau qui se remplit en cinq secondes autour du
+  point d'enregistrement, le compte à rebours, le niveau de la voix en barres pleines grises, **ce que tu dis écrit en direct**
+  (la retranscription de `vocal.js`, `vxSRDemarrer`), « Posée à 15:42:10 · Apex 50K » ; « Terminer » plus tôt (capsule teintée
+  d'or), « Annuler » ; **Échap** annule (le Mode Trading reste ouvert : `mtClavier` enveloppé). Ouvrir la salle range une bulle
+  de la cloche arrivée juste avant (elle reste dans la cloche).
+- **Sur quel compte** (`mtvCible`) : ceux de ta position ouverte (la synchro, `mthPositions` de l'horloge : une position
+  copiée sur un groupe = tous ses comptes), ou de la dernière vue il y a moins de trois minutes (une voix dite juste après la
+  sortie) ; sinon ton seul compte en séance ; sinon **« Sur quel compte ? »** dans la plaque (`mtvChoix` : tes groupes linkés
+  — un choix pour tout le groupe — puis tes autres comptes en séance ; le focus sur le premier ; « Ne pas garder », Échap).
+- **Gardée** (`mtvGarder`) : le son dans la réserve du coffre-fort (`vaultPut`) ; sa fiche dans **la séance du jour** de
+  chaque compte (`d.vocaux`, la forme de `vocal.js` plus `ts` — l'instant exact, en ms —, `mt: 1` et `txt` — ce que tu as dit ;
+  la séance est créée à sa date si elle n'existe pas encore, à sa place dans l'ordre : les trades de la synchro la rempliront) ;
+  ce que tu as dit dans ses notes (« 15:42:10 · Je rentre long sur la cassure. ») ; la copie dans Firestore (`vxEnvoyer`).
+  Elle apparaît dans la liste des vocaux de la séance (le lecteur maison de `vocal.js`).
+- **Sur le graphique de la séance** (`sgMonter` enveloppé ; `sgGraphes[cle]` garde maintenant aussi `prim`, `off`, `pas`,
+  `barres` et `T`) : **un repère au micro à l'instant exact** de chaque voix du Mode Trading (`mtvPoser` / `mtvPlacer` :
+  l'abscisse calculée comme celle des trades, la bougie puis sa fraction, `mtvX` ; un bouton rond gris en haut du graphique et
+  un filet gris plein jusqu'en bas ; suivi au défilement et au zoom, `subscribeVisibleLogicalRangeChange`, et au
+  redimensionnement) ; un clic **l'écoute** (`mtvEcouter` → `vxJouer`, le repère s'allume tant qu'elle parle). **« Rejouer avec
+  ta voix »** au pied du graphique (`mtvRejouer`) : la séance se rejoue (6 s de marché toutes les 100 ms, `MTV_PAS` /
+  `MTV_TIC` : les bougies et les trades à mesure, `prim.rejeu`, le cadrage gardé), et **à l'instant d'une voix, elle s'arrête,
+  ta voix se fait entendre, puis elle reprend** ; à la fin, toute la séance revient ; un second clic la met en pause
+  (« Reprendre »). Une autre unité de temps refait le graphique et ses repères.
+- Test : `mtvoix.mjs` (1440 900, 390 844 ; micro et retranscription simulés, bougies simulées).
+
+### En direct dans la Communauté (`outils/communaute/direct.js` + `direct.css`, préfixe `cml`, état `CML`)
+
+Une des idées de la synchro choisies par l'utilisateur (18 octobre 2026) : « Quand tu trades, un anneau « En direct » entoure ta
+photo, comme sur Instagram. Tes abonnés voient tes trades apparaître sur les bougies avec quelques minutes de différé, pour que
+personne ne te copie en temps réel. Le net n'apparaît que si tu le choisis, et tout reste au choix du trader. » Injecté après
+`explorer.*` (styles avant `responsive.css`).
+- **Au choix du trader** (Communauté → Mon profil → Modifier le profil → Confidentialité, sous « Ma story » : `cmlReglagesHTML`,
+  lu par `cmlReglagesLire`, appliqué par `spEnregistrer` → `cmlApresReglages`) : « En direct pendant que tu trades » (éteint par
+  défaut), le différé (5 · 10 · 15 min, sélecteur segmenté) et « Montrer mon net » (éteint par défaut) n'apparaissent qu'une fois
+  le direct allumé ; `data.social.direct = {on, del, net}` ; le brouillon de la feuille et « Abandonner les changements ? » les
+  connaissent. Sans compte relié à Tradovate, la feuille dit que le direct suit la synchro.
+- **L'écriture** (l'onglet du trader : `cmlPublier`, à chaque position reçue — `jd-tvx-positions` —, après chaque relevé écrit —
+  `tvAppliquer` enveloppé — et chaque minute — `cmlDemarrer`, appelé par `enterApp`) : `direct/{uid}` = `{uid, p (pseudo), deb,
+  maj, del, sym, tr, pos, n, net?, fin}` — `tr` : les trades d'aujourd'hui **de la synchro** (`o:'x'`) des comptes reliés, **déjà
+  sortis il y a plus que le différé** (`'e|x|ent|sor|sens|qty'`, secondes UTC ; une position copiée sur un groupe n'en fait
+  qu'une ; 120 au plus) ; `pos` : la position ouverte **depuis plus que le différé** (`'e|prix|sens|qty'`) ; `net` (frais du
+  barème déduits) **seulement si le trader le montre**. **Le différé est tenu à la source** : rien de plus récent ne quitte
+  l'onglet (pas même la position). En direct = une position ouverte, ou un trade sorti depuis moins de 30 min (`CML_ACTIF`) ;
+  sinon le document se dit fini (`fin`, trades retirés). Une écriture au plus toutes les 30 s quand quelque chose change, une par
+  minute pour dire « toujours là » ; changer le différé ou cacher son net republie à l'instant ; éteindre ferme le direct à
+  l'instant (`cmlPublier(true)`). **Allumer vérifie la règle tout de suite** (`cmlSonder` : ton direct s'il a lieu, sinon un
+  document « fini ») : refusée, une fenêtre `jdAlerte` le dit (« Le direct n'est pas encore ouvert »), la feuille aussi
+  (`cmlReglagesMaj`, `CML.ko` : plus rien ne part de la séance).
+- **La lecture** (`cmlLire`, `cmlSuivre` : `renderCommu` enveloppé, puis chaque minute tant que la Communauté est ouverte) :
+  `direct/{uid}` de chaque trader **suivi** (`socProfil().suivis`, 80 au plus ; `getDoc`, copié) ; en direct = pas fini, écrit il
+  y a moins de 3 min (`cmlEnDirect`, `CML_FRAIS`). Le tien n'est pas relu : ce que tu viens d'écrire (`cmlMoi`). `cmlListe` = toi
+  d'abord, puis tes abonnements en direct.
+- **L'anneau** (comme sur Instagram) : celui des stories passé **au rouge des badges d'Apple** (`#FF453A`, l'exception de la
+  pastille de la cloche ; exempté dans `apple.mjs`) et **la pastille « EN DIRECT »** posée sur son bord du bas (`.cml-pastille`) —
+  **dans le rail du Fil** (`sfStoriesHTML` : `cmlStoryHTML`, « Ta séance » ou le pseudo, « depuis 15:31 » ; **le direct prend la
+  place de la story** le temps qu'il dure), **sur la photo du profil** (`.cm-ig-av.cml-live`, un bouton : « Eyniss est en direct :
+  voir sa séance », le tien « Tu es en direct : ce que voient tes abonnés ») et **sur les cartes d'Explorer** (`.cm-xp-av.cml-live`).
+  Quand quelqu'un s'allume ou s'arrête (`jd-cml-direct`, `cmlMajVue`), **seul ce qui change est redessiné** : le rail à sa place
+  (le compositeur garde ce qui est tapé, le focus suit son anneau) ; le profil ou Explorer seulement si l'état montré change et
+  qu'aucun champ n'a la main.
+- **La visionneuse** (`cmlVoir`, `#cm-live`, le verre épais d'Apple, dialogue modal, focus gardé, Échap rend le focus à l'anneau ;
+  au téléphone, une feuille qui monte du bas) : la photo, le pseudo (« Ta séance en direct » pour toi, « Ce que voient tes
+  abonnés »), « EN DIRECT » ou « Terminé », « Différé de 5 min · depuis 14:50 » ; **ses trades sur les vraies bougies du contrat**
+  (`sgCharger` / `sgCreer` / `sgTradesPrimitive`, comme le graphique de la séance ; **les bougies aussi s'arrêtent au différé**),
+  sa position ouverte (l'entrée seule) ; Trades et gagnants, le net (s'il le montre) sinon **les points** (« le net reste privé »),
+  la position (« Short 1 · depuis 15:31 », ou « à plat, avec le différé ») ; relue toutes les 30 s.
+- **À vérifier sur un vrai compte** : que les positions et les trades de la synchro arrivent assez vite pour qu'un direct de 5 min
+  « vive » (le différé s'ajoute au retard de l'onglet Tradovate).
+- Test : `cmdirect.mjs` (1440 900, 390 844 ; Firestore simulé de `sfmock.mjs`, heure fixée, bougies simulées).
 
 ### À faire avant un lancement public (dans l'étude)
 
@@ -4024,12 +4816,15 @@ jamais pendant une saisie) ; les lots se rangent un à la fois (`TVX.file`) ; un
 ### Tests
 
 - `node outils/tests/tvxparse.mjs` — le cœur de lecture sur des trames synthétiques (long, short, retournement,
-  idempotence, archivage, paire sans contrat qui attend, comptes, soldes).
+  idempotence, archivage, paire sans contrat qui attend, comptes, soldes ; 0.5 : le solde du compte et son heure, les positions
+  ouvertes et leur heure d'ouverture — long, short, à plat, une position d'un autre jour).
 - `node outils/tests/tvxsw.mjs` — le service worker dans un bac à sable Node (`chrome.*` simulé) : file, comptes vus,
   `ready`/`envoyer`, origine, l'accusé trade par trade (la course), `maj`, la republication de chaque minute qui n'écrit
   rien, l'élagage à 10 jours, **le redémarrage** (un worker neuf sur le même disque retrouve tout), et **l'historique** (le
   relevé Performance capté : gardé, livré au seul compte relié, accusé par empreinte, pas de remous si on le rouvre, un plus
-  complet repart, un compte non relié gardé mais pas livré, survit au redémarrage et s'élague).
+  complet repart, un compte non relié gardé mais pas livré, survit au redémarrage et s'élague) ; 0.5 : les soldes et les
+  positions des seuls comptes reliés, une position qui réveille Minotor puis se redit chaque minute, un solde qui baisse sans
+  trade qui le réveille.
 - `node outils/tests/tvxe2e.mjs 1440 900` — **la vraie extension chargée dans Chromium** (`--load-extension`, sans
   réseau vers Tradovate : la page `trader.tradovate.com` est simulée avec une CSP comme la vraie, ses sockets vont vers
   127.0.0.1:9, les trames sont posées sur la vraie socket enveloppée ; `minotortrading.com` est routé vers l'index du
@@ -4038,8 +4833,9 @@ jamais pendant une saisie) ; les lots se rangent un à la fois (`TVX.file`) ; un
   marqueur prouve qu'il repart à neuf) puis le trade suivant, la synchro en pause puis reprise, l'onglet Minotor fermé puis
   rouvert, le popup, et **l'historique** (le trader ouvre son relevé Performance — un XHR cross-origin avec un jeton en en-tête
   que le crochet ne lit jamais, servi par Playwright avec CORS — : le worker le capte, les trades passés arrivent sur la carte,
-  le trade du jour n'est pas doublé, les séances passées créées, rouvrir ne double rien). Sur l'extension 0.1, il échoue dès le
-  trade en direct.
+  le trade du jour n'est pas doublé, les séances passées créées, rouvrir ne double rien) ; 0.5 : **une position ouverte** dans
+  la page Tradovate jusqu'à l'horloge du Mode Trading de Minotor (puis à plat, elle s'en va) et **le solde d'un financé qui
+  baisse de $1,500 sans trade** jusqu'à « Payout détecté ». Sur l'extension 0.1, il échoue dès le trade en direct.
 - `node outils/tests/tvsync.mjs 1440 900` (et 390 844) — le côté Minotor de bout en bout, en simulant les messages de
   l'extension : détection, `ready`, un lot avant liaison n'écrit rien, la liaison (sans plancher `depuis`), l'arrivée (mêmes id
   que le CSV, sens et brut, fuseau, bulle, séance créée), dédoublonnage par id et par signature, garde `depuis` (posée à la
@@ -4157,6 +4953,13 @@ node lienfiche.mjs        # CSV : la page du groupe → tous ses comptes, la fic
 node lkvider.mjs          # effacer les CSV de tout un groupe : une séance ou tous les carnets (et 390 844)
 node lienwiz.mjs         # lier des comptes dès leur création (assistant)
 node seances.mjs         # pas de jours : séances seules (la plus récente en haut), fiche « Reste à faire », pas de séance le week-end
+node planreel.mjs 1440 900 # ton plan face au réel : la taille (une position renforcée, un NQ = dix micros, ta saisie), les horaires (la fenêtre de la Discipline, sinon les heures de ta stratégie), les annonces (je coupe, je réduis, je les trade), une journée au stop, en mini ; seulement les comptes visés ; rien d'écrit ; « Tes comptes aujourd'hui » de l'équation et son décompte, le débrief (sa ligne, son texte), le Mode Trading, les bulles (et 390 844)
+node debrief.mjs 1440 900 # le débrief qui s'écrit tout seul : en tête de la séance dépliée, ses chiffres (positions, net, gagnants, durées, taille), ses règles de la Discipline, ce qui change de tes habitudes (plus de trades, taille, début plus tôt, perdants tenus plus longtemps), le texte prêt, « Ajouter à mes notes », « Ta note sur 10 », « Ton vocal » ; la fin de séance en notification « Ta séance est prête » (une seule), qui ouvre la fiche et la séance ; pas de débrief sans relevé ; avant cinq séances ; ni title ni natif, rien ne déborde (et 390 844 : cibles de 40 px)
+node seancev.mjs 1440 900 # les séances vérifiées : le moteur (la synchro, l'historique capté, un relevé déposé, en partie, le P&L retouché, des frais négatifs, une séance swing), la synchro qui confirme un trade du relevé redit à l'identique (pas un trade qui diffère, rien de doublé), un relevé capté déjà là ; le profil public (sv par jour) et le 12e champ des trades partagés ; la fiche (le sceau du journal, le débrief et sa pastille, une séance en partie) ; la Communauté (v:1 publié et sa pastille, une séance en partie sans, l'enveloppe, une publication d'autrefois, le pouls, le mur), Comparer (à côté du pseudo, le résumé, Par compte, rien ne déborde, le sceau seul au téléphone), le Classement (une ligne, ta place classé ou pas, la légende), le profil (le sien, un autre, sans séance vérifiée) (et 390 844)
+node tvnouveau.mjs 1440 900 # le nouveau compte Tradovate détecté tout seul : la devinette (préfixes, financé « PA- », surnom, taille, rien d'inventé), la cloche et sa bulle une fois par compte, la feuille (firme devinée et d'où, phase, formule, taille, le compte du comparateur, l'achat ; clavier, Tab gardé), « Créer et relier » (le compte de l'assistant, ses règles, relié, l'extension prévenue, son achat au prix du comparateur, Mes comptes, la bulle, ses trades qui arrivent), une firme à choisir et un financé sans achat, « Il existe déjà », « Ignorer », Échap, Mon profil (« Créer dans Minotor ») ; rien de natif, aucun title, rien ne déborde (et 390 844 : la feuille du bas, cibles de 40 px)
+node story.mjs 1440 900   # ta séance en story : « Ta story » au pied du débrief, la feuille (l'aperçu qui se joue, trois interrupteurs, le focus), le dessin instant par instant (la marque, les bougies qui défilent, les trades en points sans le net, le résultat, la fin signée minotortrading.com ; avec le net, le net en grand), une vraie vidéo verticale 1080 × 1920 de 15 s, « Télécharger », Échap, une séance sans trades (et 390 844)
+node cmdirect.mjs 1440 900 # en direct dans la Communauté : l'écriture (éteint par défaut ; seulement les trades de la synchro des comptes reliés, d'aujourd'hui, sortis depuis plus que le différé — 5, 10, 15 min — ; une copie d'un groupe n'en fait qu'une ; la position passé le différé ; le net seulement si on le montre ; fini au bout de 30 min ; une écriture au plus toutes les 30 s ; règle refusée : rien ne repart), la lecture (seulement les traders suivis, frais, pas finis), l'anneau (le rail du Fil — toi d'abord, à la place de la story —, la photo du profil, Explorer ; il s'allume et s'éteint à sa place, le compositeur garde ce qui est tapé), la visionneuse (les bougies coupées au différé, le net privé en points ou montré, la position, « Ce que voient tes abonnés », Échap), les réglages de Modifier le profil (allumer, le différé, le net, la règle vérifiée tout de suite, éteindre, sans synchro) ; aucun title, rien de natif, rien ne déborde (et 390 844 : la feuille du bas, cibles de 40 px)
+node veille.mjs 1440 900  # le compte qui se met à jour tout seul : l'objectif atteint (le jour, l'heure du trade qui l'a franchi) et le drawdown touché en cours de séance (sous le seuil EOD alors que la clôture est remontée), rien pour un trailing ni sans drawdown ; une notification par proposition, qui ouvre la fiche ; la plaque en tête de la fiche, « Valider le challenge » au jour atteint (passedAt), « Marquer cramé » avec le jour et la raison écrite, « Pas cramé » qui la fait taire ; un relevé qui arrive relit les comptes ; la carte (« Drawdown touché ? », 320 × 599) (et 390 844)
 node video.mjs 1440 900   # la vidéo d'une séance lue sur le site : liens reconnus (YouTube sous toutes ses formes, Vimeo, Twitch), affiche puis lecteur dans la séance, aperçu qui suit la saisie, lien enregistré au changement, un lien qui ne se lit pas ici, la vidéo qui continue quand la séance se redessine (et reprend à son instant sans moveBefore), pause d'une séance repliée, la feuille (champ, aperçu, enregistrement, texte refusé), le lecteur direct au doigt (et 390 844)
 node seance.mjs 1440 900  # « Saisir ma séance » : le pupitre (aussi d'un compte validé ou cramé, arrondi en bas), la ligne « Saisir une séance » en tête du journal (la pastille du titre cachée, pas de ligne sur un journal vide), la feuille (à la main : jour, résultat, montant, note ; mise à jour sans doublon ; date ancienne rangée en tête ; relevé CSV → aperçu → séance ouverte ; séance d'un relevé au P&L gardé), clavier, « + Séance », barre collante, compte linké, journal vide, menu ⋯ d'une carte, ancien thème (et 390 844, 360 740)
 node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans les notes, lecteur, annuler, supprimer, sans retranscription, micro refusé, fiche fermée, groupe linké, copie Firestore (et 390 844, 360 740)
@@ -4166,7 +4969,7 @@ node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par tra
 node sccl.mjs 1440 900   # Communauté → Classement des payouts : podium, ta place, seuls les payouts certifiés comptent (le profil publié et le classement), plus de critère « Jours verts », « Certifier » (la feuille des certificats, ajouter un certificat : il compte), périodes, aucun montant, profils privés exclus (et 1280 800, 390 844, 360 740)
 node graphe.mjs          # graphique de la séance (bougies simulées), 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
-node clairswing.mjs 1440 900 # le mode clair sur le mode Swing : le cockpit, Mes comptes et la fiche en Swing, une feuille de position, la Discipline, le comparateur, la Communauté, Mon profil — chaque texte lisible, aucun bloc resté noir (clairaudit.mjs, le contrôle partagé avec clair.mjs)
+node clairswing.mjs 1440 900 # le mode clair sur le mode Swing : le cockpit, Mes comptes et la fiche en Swing, une feuille de position, la Discipline, le comparateur, la Communauté, Mon profil, les sections Swing venues de main (Statistiques, Calendrier, Objectifs, comptabilité, coffre-fort, Empire, Cycles, Mode Trading) — chaque texte lisible, aucun bloc resté noir (clairaudit.mjs, le contrôle partagé avec clair.mjs)
 node cpfswing.mjs 1440 900 # le mode swing du comparateur : les données (15 firmes, swing des formules, notes, clôtures), l'interrupteur « Mode swing » (la barre sur une ligne), le mode (seulement les formules qui gardent la nuit, à la une, bandeau, nuit / nuit et week-end au clavier, les autres firmes et leur heure de Paris, les exceptions), cartes, liste, fiche, comparaison, le mode Swing du tableau de bord qui l'allume (sur place, l'interrupteur pour la visite, le Scalping qui l'éteint), les guides (filtre, « La nuit et le week-end », la clôture), le Mode Trading (pas de flat pour un compte qui garde la nuit, un compte sans formule lu sur sa firme), le cockpit Swing (une position gardée du mercredi au dimanche : en règle chez Phidias Premium et DayTraders, hors règle chez Apex et The5ers ; « Où swinguer » et son lien vers le comparateur), le correctif swing-2026-10 (un membre n'écrit rien ; le premier admin ajoute les trois firmes, le swing et les clôtures, une fois), l'admin (réglages d'une formule, un swing vide pas enregistré), rien qui déborde, aucun title, rien de natif (et 390 844)
 node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
@@ -4194,6 +4997,7 @@ node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne 
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats, dans la feuille du journal : lu sur le compte (payé ×N, un clic ouvre sa fiche), à la main (le menu de l'issue : souris, clavier, Échap qui ne ferme que lui, un second clic le referme), relier à un compte suivi (et 390 844)
 node bilan.mjs            # bilan pour le comptable au style d'Apple : la fenêtre (focus, Échap), les pages A4 (rien ne déborde, « page N sur M », aucun titre seul en bas d'une page, un tableau coupé reprend ses en-têtes), « Page N sur M » ‹ ›, la période (souris, clavier, Choisir), le nom et le taux qui suivent, une section retirée, le PDF (autant de feuilles A4 que de pages, rien d'autre d'imprimé), le CSV (et 1024 768, 390 844, 360 740)
+node dscauto.mjs 1440 900 # la Discipline qui se coche toute seule : chaque règle mesurable lue sur les trades du jour (taille d'une position, horaires de la fiche et des règles, nombre de trades, perte max du jour, à plat pendant les annonces, équation posée avant le premier trade, journal), la preuve et sa bulle, le mental à la main, une journée pré-remplie qui n'est pas un bilan, « Le reste est respecté », « Ta saisie », un relevé qui arrive (tvAppliquer) et relit la journée, le Mode Trading, un jour d'avant la première lecture en lecture seule, rien en mode Swing, « Configurer » (Trades par séance, les annonces fortes, « Se cochent seules »), une journée entièrement lue qui devient un bilan (et 390 844)
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluriel, sigles, faux amis), le HTML intact, ce qui n'est jamais souligné, une fois par texte, un texte ajouté / modifié / retiré, la bulle (définition, catégorie, dans l'écran, ne prend pas la souris, curseur), le clic sur le mot (sa fiche ; pas dans ce qui se clique, pas en sélectionnant, pas sur le texte neuf qu'un bouton redessine sous la souris), le défilement et le bouton qui la rangent, Mon profil → Préférences, le dictionnaire, l'ancien thème, la lecture en tranches, rien au doigt
@@ -4218,6 +5022,19 @@ node monde.mjs            # le monde de l'Empire : archipel, cité antique (parc
 node equation.mjs 1440 900 # équation du risque : le moteur eqCalc* (synthétique NQ, ES et pétrole ; relevés réels eqmarche.json et eqmarche-cl.json), ta forme (un verrou avant le feu : en forme le feu ne change pas, pas au top Prudence au plus, pas en état Stop ; le feu attend qu'elle soit dite ; une fiche v4 sans elle), seuil d'amplitude = base × semaine × type × avancement (plancher 80 %, plafond 200 % ; le calcul en mots), « Ta stratégie » (première ouverture, six questions — la stratégie d'abord, l'origine choisie —, clavier, Échap, l'amplitude de base, les heures en cases et tes tranches, récapitulatif, Modifier, Passer, seuils en coulisse identiques sur le NQ, réglages experts des seuls admins), l'écran (le haut : le feu en trois lampes, le score dans l'anneau, ce qui compte en pastilles, la question de ta forme ; un voyant par paramètre rangé par famille, son état et son mot ; la fiche d'un voyant en pleine page — à la place du tableau, sa barre (retour, les treize voyants en traits, ‹ ›), la question à gauche et ce que Minotor voit à droite, instrument « Lu pour toi », trois niveaux en sélecteur segmenté, ← → d'un paramètre à l'autre sans que rien ne saute, Échap qui ramène au tableau à l'endroit quitté et rend le focus, le détail et son pourquoi ; le chemin en pleine page — une question par écran, la barre des étapes, ta forme d'abord, 1 2 3, « C'est juste », rien ne saute d'une étape à l'autre (la barre, la question et la barre d'action à la même place), « Régler compte par compte » puis « ‹ Le chemin », la fin sur ton feu, « Poser l'équation », « Revoir une étape » ; l'avis en images — le verdict et ta taille en crans, ta lecture du jour en traits et en lignes, une carte par compte à quatre pictogrammes, ta journée sur la frise, les alertes et le rappel, l'avis écrit par le trader en tête ; « Refaire mon équation » : confirmation en rouge, fiche, report et case de la Discipline effacés, le chemin qui repart ; tes comptes aujourd'hui et « Reporter sur »), la forme simplifiée (rien de ce qui explique en vue, chaque chose retrouvée ; ligne MESURE), la branche en conseil (réglable d'un cran, jamais notée), le contrat mini / micro, la tendance en indication, les comptes linkés réglés d'un coup, saisie jamais écrasée, feu, avis, report, Discipline, historique, fiches v1 / v2 / v3 / v4, ES et pétrole à l'écran (?ref=), sans API, 36 comptes regroupés, cibles de 40 px au doigt, toute la largeur (et 1280 800, 390 844, 360 740)
 node swing.mjs 1440 900   # les deux modes et le cockpit Swing : la bascule dans la barre du haut (sans toucher au logo ni au fil d'Ariane ; bouton rond au téléphone ; souris, clavier, transition, depuis une autre page, mouvement réduit, palette, Mon profil, menu « Ma semaine »), le Scalping inchangé ; le moteur sur relevés réels (daily, week-ends sans les lundis de rollover, saison, rollover et échéances, annonces, risque, stress test gap / continu, feu et forme, onboarding) ; le cockpit bloc par bloc (la semaine en bougies et la porte du week-end, le plan et ta forme, poser le plan et la Discipline cochée, les positions et leur échelle, la feuille — ouvrir, refus, aide à mesure, ⌘ Entrée, Échap —, déplacer le stop, clôturer, supprimer, le menu ⋯ au clavier, le stress test au curseur, au clavier et à la souris, les 30 jours au clavier, le daily et l'ES, les week-ends, la saison, « Ce compte l'autorise »), le menu depuis une autre page, la Discipline en Swing (bibliothèque, règles hors du Scalping) ; rien de natif, rien qui déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node swcomptes.mjs 1440 900 # les comptes en mode Swing : le moteur (une position clôturée écrit son net — brut moins les commissions de la firme — dans une séance swing par compte et par date, idempotent, rouvrir / reclôturer / changer de date, deux positions le même jour, les recherches du scalping qui sautent les séances swing, une date comptée une fois pour les jours de la firme, le mode d'un compte et son filtre) ; Mes comptes (le pupitre, les cartes à 320 × 599, leur contenu, la feuille depuis une carte — le compte coché, les comptes du scalping derrière un interrupteur, Échap —, le menu ⋯, « Tes comptes en swing » au clavier, la liste et son tri, les cours mis à jour à leur place) ; la fiche (l'action, le sommaire, l'ordre des plaques, la note des deux modes, les onglets de l'analyse et leur clé, la courbe par jour, un jour qui allume sa ligne du journal, clôturer depuis la fiche, rouvrir depuis le journal, « Ce compte l'autorise », le mode) ; en Scalping (la séance swing en lecture seule, le mode du compte, Mes comptes filtré) ; la bascule qui reste sur la page ; aucun title, rien de natif, rien qui déborde, cibles de 40 px au téléphone (et 390 844, 360 740)
+node swsections.mjs 1440 900 # toutes les sections en mode Swing ensemble : la bascule de la barre du haut sur chaque page adaptée (Discipline, Statistiques, Calendrier, Objectifs, Comptabilité et ses vues, Coffre-fort, Empire, Communauté, Comparateur, Cycles) — la page reste, se redessine en Swing, le Scalping revient au mot près ; au clavier, depuis le Dictionnaire vers le cockpit ; les séances swing hors des analyses du Scalping (statistiques, calendrier, accueil, équation, Communauté) et dans le solde des comptes ; rien de natif, aucun title, rien qui déborde (et 390 844)
+node swargent.mjs 1440 900 # l'argent en Swing : la comptabilité filtrée Tout · Scalping · Swing (le mode d'une ligne, les lignes sans mode, la feuille et son mode, une ligne ajoutée en Swing), le bilan d'un mode, le coffre-fort ; un membre sans swing voit la page d'avant au caractère près (et 390 844, 360 740)
+node swstats.mjs 1440 900 # les Statistiques de tes positions : le moteur recalculé à part (net, R, réussite, équilibre, recul), l'essentiel, le coach, les cinq rubriques, la période et sa jumelle, le filtre des comptes, la page vierge ; retour au Scalping intact (et 390 844, 360 740)
+node swkal.mjs 1440 900   # le calendrier en Swing : la mesure Positions (cases, traits des positions, colonne Semaine, pupitre, année, panneau du jour, portée), Argent réel du swing, la bascule qui rend le calendrier du Scalping au caractère près (et 390 844, 360 740)
+node swobj.mjs 1440 900   # les objectifs en Swing : les neuf mesures du swing recalculées à part, chaque mode ne voit que les siens, la bibliothèque, Configurer, les suggestions (et 390 844, 360 740)
+node swdisc.mjs 1440 900  # la Discipline à la semaine : la grille (clavier), les règles de la semaine, le score et l'anneau, le mot de la semaine, les 12 semaines, « Vérifié par Minotor » (auto / man), aucun verdict écrit sur un jour, le compte du menu ; retour au Scalping au caractère près (et 390 844, 360 740)
+node swempire.mjs 1440 900 # l'Empire en Swing : les tuiles (Positions), la ligne d'horizon, les terres et la chronique du swing, les Travaux du swing (XP, or, fil d'Ariane), Y aller (et 390 844, 360 740)
+node swtrading.mjs 1440 900 # le Mode Trading en Swing : Tes positions (cours, latent, R, stop, risque), ta discipline, le briefing et le plan de la semaine, la disposition à part, l'assistant (flat des comptes qui portent une position, week-end, annonce), la bulle du Scalping du vendredi soir qui se tait ; retour au Scalping intact (et 390 844, 360 740)
+node swbarre.mjs 1440 900 # la barre du haut en Swing : la bande défilante (tes positions, leur latent et leur R, les comptes du swing), un clic qui mène à la position, les alertes de tes positions (annonce, flat, week-end, sans stop), Mon profil (et 390 844, 360 740)
+node swcommu.mjs 1440 900 # la Communauté en Swing : partager une position clôturée (la carte, le graphique daily, Agrandir, l'enveloppe du texte), les sections Tout · Positions · Payouts · Analyses, le raccourci, le mur, Explorer, le pouls ; retour au Scalping intact (et 390 844, 360 740)
+node swfirmes.mjs 1440 900 # le comparateur et Cycles en Swing : la lecture swing des offres, le score, l'intention « Pour le swing », le tri, la fiche, la comparaison, le guide, Cycles et Réinvestir ; retour au Scalping au caractère près (et 390 844, 360 740)
+node swob.mjs 1440 900    # l'onboarding d'un trader du swing : ses règles, le mode de ses comptes, l'aperçu, le récapitulatif, l'arrivée (et 390 844, 360 740)
+node swtour.mjs 1440 900  # la visite guidée du Swing : ses 17 étapes posées sur des éléments visibles, son état à part, Mon profil, la palette, l'aide, le rappel (et 390 844, 360 740)
 node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque (dix, chacune ses règles, ses étapes, ses réglages conseillés ; jamais d'achat ni de vente), ce qu'elles font de l'équation (notées, indications, ignorées, ordres ; l'origine = l'équation d'avant), Firestore (aucun tableau dans un tableau), l'amplitude conseillée, les fenêtres de New York ramenées à Paris jour par jour, la fiche qui suit la stratégie (« Net » tapé garde sa lecture), la première question (souris, clavier, fiche à droite), Silver Bullet de bout en bout (pas de branche, ses trois règles, les niveaux remis dans son ordre, sa fenêtre, la fiche d'une règle et la Discipline, le chemin, l'avis, poser, le report, le Mode Trading), les jours passés avec leur stratégie, revenir à l'origine, créer sa stratégie (trois écrans, clavier, ordre, règles, arbre), la modifier, la supprimer, rien de natif ni qui déborde (et 390 844 : cibles de 40 px)
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
@@ -4233,7 +5050,10 @@ node b30minotor.mjs       # Minotor sans Before 30 : plus de vue, taux propre, b
 node tvxparse.mjs         # synchro Tradovate : le cœur de lecture des trames (extension/tradovate-minotor/parse.js)
 node tvxsw.mjs            # synchro Tradovate : le service worker sans état (file, accusés trade par trade, redémarrage, historique capté)
 node tvsync.mjs 1440 900  # synchro Tradovate : le côté Minotor (liaison, arrivée, doublons, garde « depuis », historique du relevé Performance, panneau de Mon profil) (et 390 844)
-node tvxe2e.mjs 1440 900  # synchro Tradovate : la VRAIE extension dans Chromium, de la page Tradovate simulée au carnet (worker arrêté, historique Performance compris)
+node tvxe2e.mjs 1440 900  # synchro Tradovate : la VRAIE extension dans Chromium, de la page Tradovate simulée au carnet (worker arrêté, historique Performance compris ; 0.5 : la position jusqu'à l'horloge, le solde jusqu'au payout détecté)
+node tvpayout.mjs 1440 900 # le payout détecté tout seul : la première lecture, un solde qui suit les trades, les commissions, une petite sortie, une sortie de $1,500 sans trade (la cloche, sa bulle, une fois), d'un jour à l'autre, jamais un challenge ni un compte cramé ni un payout déjà enregistré, le bandeau de la fiche (le solde lu et celui des trades), « L’enregistrer » (la fenêtre remplie, le payout dans le compte, la comptabilité, le certificat), la proposition suivante, « Ce n’est pas un payout », depuis la notification, une fenêtre annulée, la synchro en pause (et 390 844)
+node mtvoix.mjs 1440 900  # ta voix au moment du trade : « Dire » dans la barre du Mode Trading, la plaque (5 s, l'anneau, la voix écrite en direct), la voix sur le compte de ta position (séance du jour créée, notes, réserve, copie), sans position « Sur quel compte ? » (un groupe linké d'un choix), Annuler, Échap, le micro refusé ; sur le graphique de la séance, le repère à l'instant exact (entre l'entrée et la sortie du trade), l'écouter, « Rejouer avec ta voix » (s'arrête à ta voix, la fait entendre, reprend, finit), la pause, une autre unité de temps, la liste des vocaux (et 390 844)
+node mthorloge.mjs 1440 900 # l'horloge de ta position (Mode Trading) : rien sans position ni hors du Mode Trading, l'îlot (en bas à gauche, ne prend pas la souris), sa phrase, la position et le compte, tes durées, l'anneau qui se remplit, le cran, l'ambre au-delà de tes gagnants puis de tes perdants, un lecteur d'écran, ×3 comptes et +1, une position d'un autre jour, à plat, l'onglet Tradovate muet, un autre format, fermer et rouvrir, des gagnants plus longs, pas assez de trades, la synchro en pause, mouvement réduit (et 390 844)
 node og.mjs              # régénère og.png (image de partage 1200 × 630) avec le logo du site
 node orplein.mjs           # plus aucun or plein (rond, pastille, étiquette) sur les vues et fenêtres
 node ordose.mjs            # la dose d'or par vue (texte, icônes, fonds ; « detail » pour les sélecteurs) : l'or reste rare
@@ -4251,9 +5071,21 @@ temps, prennent chacune un `JD_PORT` différent) et injecte des données fictive
 des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait paraître le bloc de l'accueil sans défiler) :
 `orplein`, `ordose`, `coins`, `responsive` et `orverre` finissent par l'état « accueil objectifs » ;
 `sfmock.mjs` simule Firestore et une communauté de traders ; `swdemo.mjs`, le mode Swing (les relevés réels du 16 octobre
-2026, l'heure, un trader de démonstration et ses positions : `swing.mjs`, et `apple.mjs` / `vert.mjs` avec `seul=swing`). Les captures vont
+2026, l'heure, un trader de démonstration et ses positions : `swing.mjs`, et `apple.mjs` / `vert.mjs` avec `seul=swing`) ;
+`swdemo2.mjs` (`SW_PLUS`, après `SW_DONNEES`), le même trader plus riche — modes des comptes, trois comptes, seize positions
+clôturées, dépenses et payouts des deux modes — pour les tests des sections du Swing (`swsections.mjs`, `swargent.mjs`…). Les captures vont
 dans `outils/tests/shots/` (ignoré par git). Avant de déployer : relancer au
 moins `geoo`, `sfeed` et le test de la zone modifiée, et regarder les captures.
+**Deux tests supposent un jour de semaine** (relevé le dimanche 18 octobre 2026, à l'identique sur la version en production) :
+`seance.mjs` (4 échecs : « aujourd'hui » n'est pas un jour de bourse, la feuille propose le vendredi) et `obj.mjs` (2 échecs) ;
+un samedi ou un dimanche, ces échecs ne disent rien du code. Plusieurs tests lancés en même temps chargent la machine : un
+échec d'horloge ou de geste qui ne se reproduit pas seul se relance au calme avant d'être pris pour un défaut — et s'il se
+reproduit sous charge, il se cherche (le menu ⋯ des positions qui se refermait était un vrai défaut, voir `SWF.menuXY`).
+Relevé le 18 octobre 2026 (quatre voies en même temps, après la fusion du Swing et de la synchro Tradovate) : `mtrade.mjs`
+(son horloge, installée sans pause, avance avec le temps réel : il attend moins de 10 s entre l'installation et ses premières
+lectures — 5 échecs d'heure, de bulle et de compte à rebours, et « Échap pendant un geste ») et `tvxe2e.mjs` (la capture
+finale attend une police) échouent sous charge et passent seuls ; `veille.mjs` mesure maintenant la boîte de la carte
+(`offsetWidth`, comme `geoo.mjs` : l'arrivée des cartes, encore en cours, la réduisait à l'œil).
 
 ## Idées évoquées, pas encore demandées
 

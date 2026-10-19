@@ -98,6 +98,7 @@ function kalJours(de,a,arg){
       // Les frais de chaque trade : ceux du barème de sa prop firm (le comparateur), comme dans le carnet.
       var tx=tr.length&&typeof tvTauxFn==='function'?tvTauxFn(pd,ac):(pd.tv&&pd.tv.frais);
       pd.days.forEach(function(j,i){
+        if(j&&j.sw&&typeof j.sw==='object')return;   // une séance swing : le calendrier du swing la montre en positions
         var iso=String(j.date||'').slice(0,10);if(!dans(iso))return;
         var pl=parseFloat(j.pl)||0, t=tr.filter(function(x){return x.date===iso});
         var g=t.filter(function(x){var v=typeof tvNet==='function'?tvNet(x,tx):(Number(x.net)||0);return v>0}).length;

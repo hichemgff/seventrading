@@ -1,0 +1,27 @@
+/* Le compte qui se met à jour tout seul (veille.js) : en tête du pupitre de la fiche, une plaque au gris d'Apple — la tuile
+   de son symbole (le drapeau d'un objectif atteint, l'alerte d'un drawdown touché, le symbole blanc sur une tuile grise), ce
+   que les séances montrent, et l'action en un clic : « Valider le challenge » (la capsule teintée d'or : l'action
+   principale), « Marquer cramé » (la capsule teintée de rouge d'Apple, qui détruit) ; « Plus tard » / « Pas cramé » en
+   capsule de verre. Ni liseré ni lueur. */
+html.v2 #modal-hero.cpt-fh>.cvl{order:-1}
+.cvl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.16);color:#FFFFFF}
+.cvl-tu{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#3A3A3C;color:#FFFFFF}
+.cvl-tu .cvl-ic{width:19px;height:19px}
+.cvl-t{display:grid;gap:3px;min-width:0}
+.cvl-t b{font-size:15px;font-weight:600;line-height:1.3;color:#FFFFFF}
+.cvl-t em{font-style:normal;font-size:13px;line-height:1.45;color:rgba(235,235,245,.62)}
+.cvl-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.cvl-b{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 15px;border-radius:999px;border:0;cursor:pointer;font:inherit;font-size:13.5px;font-weight:600;white-space:nowrap;
+  color:#FFFFFF;background:rgba(255,255,255,.075);transition:background .2s,transform .2s}
+.cvl-b:hover{background:rgba(255,255,255,.12)}
+.cvl-b:active{transform:scale(.97)}
+.cvl-b.or{color:var(--ov-txt,#F1DB94);background:var(--ov-fond,rgba(201,162,39,.2))}
+.cvl-b.or:hover{background:rgba(201,162,39,.28)}
+.cvl-b.ko{color:#FF6961;background:rgba(255,69,58,.16)}
+.cvl-b.ko:hover{background:rgba(255,69,58,.24)}
+.cvl-b .cvl-ic{width:15px;height:15px}
+@media (max-width:760px){
+  .cvl{grid-template-columns:auto minmax(0,1fr);padding:14px}
+  .cvl-a{grid-column:1/-1;justify-content:stretch}
+  .cvl-b{flex:1 1 auto;justify-content:center;height:40px}
+}

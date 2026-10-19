@@ -176,6 +176,44 @@ async function run() {
   await sw({ k: 'histo', env: 'demo', compte: 'APEX-123456-07', csv: CSV + ' encore' });
   t('un relevé de plus de 10 jours est élagué', !local.histo['demo|APEX-NON-RELIÉ'] && !!local.histo['demo|APEX-123456-07']);
 
+  // 12. 0.5 : LES SOLDES ET LES POSITIONS des comptes reliés (88 et 99 le sont).
+  horloge += 5000;
+  const POS = [{ cid: 88, cnom: 'APEX-123456-07', env: 'demo', sym: 'MNQZ6', q: 2, px: 21053, vpp: 2, t0: horloge - 60000 }];
+  const SLD2 = [{ cid: 88, td: '2026-11-09', pnl: 120, amt: 26420.5, ts: horloge }];
+  let majP = local.maj;
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT.concat([{ env: 'demo', id: 77, nom: 'NON-RELIE', nickname: '', taille: null }]), soldes: SLD2, positions: POS.concat([{ cid: 77, cnom: 'NON-RELIE', env: 'demo', sym: 'MESZ6', q: 1, px: 5800, vpp: 5, t0: horloge }]), complet: false });
+  t('une position ouverte d’un compte relié réveille Minotor', local.maj !== majP);
+  r = await sw({ k: 'pull' });
+  t('pull rend ses positions (et l’heure de fraîcheur)', r.positions && r.positions['demo|88'] && r.positions['demo|88'].liste.length === 1 && r.positions['demo|88'].liste[0].q === 2 && r.positions['demo|88'].at === horloge);
+  t('… jamais celles d’un compte non relié', !r.positions['demo|77']);
+  t('pull rend les soldes des comptes reliés, montant et heure compris', r.soldes && r.soldes['demo|88'] && r.soldes['demo|88'][0].amt === 26420.5 && r.soldes['demo|88'][0].ts === horloge);
+  // La même publication : rien ne bouge.
+  majP = local.maj;
+  const nP = ecrits.filter(w => w.zone === 'local').length;
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: POS, complet: false });
+  t('la même position redite ne réveille pas Minotor et n’écrit rien', local.maj === majP && ecrits.filter(w => w.zone === 'local').length === nP);
+  // La publication complète de chaque minute, la position toujours ouverte : Minotor est réveillé (sa fraîcheur).
+  horloge += 60000;
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: POS, complet: true });
+  t('une minute plus tard, la position ouverte se redit (Minotor la sait fraîche)', local.maj !== majP && (await sw({ k: 'pull' })).positions['demo|88'].at === horloge);
+  // Le solde qui baisse sans trade (un retrait) : Minotor est réveillé pour le lire.
+  majP = local.maj; horloge += 5000;
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: [{ cid: 88, td: '2026-11-09', pnl: 120, amt: 24920.5, ts: horloge }], positions: POS, complet: false });
+  r = await sw({ k: 'pull' });
+  t('un solde qui baisse sans trade réveille Minotor, le nouveau montant dans pull', local.maj !== majP && r.soldes['demo|88'][0].amt === 24920.5);
+  // Le redémarrage : les positions sont sur le disque.
+  sw = demarrer();
+  r = await sw({ k: 'pull' });
+  t('après un redémarrage, la position ouverte est toujours là', r.positions['demo|88'] && r.positions['demo|88'].liste.length === 1);
+  t('… et le popup la compte', (await sw({ k: 'etat' })).positions === 1);
+  // À plat : la liste vide part une fois (Minotor éteint l'horloge), puis l'entrée s'efface.
+  majP = local.maj; horloge += 5000;
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: [], complet: false });
+  r = await sw({ k: 'pull' });
+  t('à plat : Minotor est réveillé, la liste vide part', local.maj !== majP && r.positions['demo|88'] && r.positions['demo|88'].liste.length === 0);
+  await sw({ k: 'tv', env: 'demo', rows: [], comptes: CPT, soldes: SLD2, positions: [], complet: true });
+  t('… puis l’entrée s’efface', !(await sw({ k: 'pull' })).positions['demo|88']);
+
   console.log((ko ? '\n✗' : '\n✓') + ' sw.js : ' + ok + ' passent, ' + ko + ' échouent');
   process.exit(ko ? 1 : 0);
 }

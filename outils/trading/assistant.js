@@ -764,7 +764,10 @@ function mtPlanCompteHTML(n,P){
   var r=mtPlanCompte(P,n);if(!r)return '';
   var L=mtPlanMots(P,r);if(r.heure&&P.feu!=='stop')L.push(r.heure);
   if(!L.length)return '';
-  return '<p class="mt-cpt-plan'+(P.feu==='stop'||r.c===0?' stop':'')+'">'+mtIco('cible')+'<em>Ton plan</em><span>'+L.map(esc).join(' · ')+'</span></p>';
+  // Ce que tes trades du jour disent de ce plan, pour l'instant (eqPlanReel, lu par mtB_comptes) : « Plan tenu · taille · horaires ».
+  var R=P.reel&&P.reel.cpt&&P.reel.cpt[n];
+  return '<p class="mt-cpt-plan'+(P.feu==='stop'||r.c===0?' stop':'')+'">'+mtIco('cible')+'<em>Ton plan</em><span>'+L.map(esc).join(' · ')+'</span></p>'
+    +(R&&typeof eqPlanReelLigne==='function'?eqPlanReelLigne(R,true,{cls:'mt-pr'}):'');
 }
 
 /* ══════════ Personnaliser : l'assistant ══════════ */
