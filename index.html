@@ -32112,6 +32112,12 @@ html.v2.clair{color-scheme:light;--jd-cs:light}
 /* Ce qui reste sombre en mode clair : le monde 3D (une scène, son interface par-dessus), les certificats (des images
    à partager, dessinées en noir). */
 html.v2.clair :is(#md,#vc-ov){--jd-cs:dark;color-scheme:dark}
+/* La vitrine des certificats (le trésor de l'accueil, le coffre-fort) : chaque carte est un certificat, l'image qu'ouvre un
+   clic (#vc-ov) ; elle garde sa matière en clair — le noir, la lueur et le liseré verts, le record en or, le montant en
+   blanc —, posée sur la plaque blanche comme un objet (son ombre : à la fin du fichier). Ses jumelles claires en faisaient
+   une carte blanche, et du record un dégradé d'or à moitié effacé au montant noir (capture de l'utilisateur, 19 octobre
+   2026). La carte « + N dans la comptabilité » n'est pas un certificat : elle suit l'apparence. */
+html.v2.clair .a2-ce:not(.plus){--jd-cs:dark;color-scheme:dark}
 /* Le passage d'une apparence à l'autre se fait d'un coup (sans les transitions des modules). */
 html.jd-app-bascule,html.jd-app-bascule *,html.jd-app-bascule *::before,html.jd-app-bascule *::after{transition:none!important}
 /* La porte du coffre (le trésor de l'accueil et du coffre-fort) : un objet d'or sur une porte noire, qui garde son
@@ -32316,6 +32322,26 @@ html.v2.clair :is(.view,.settings-overlay,.modal-overlay,.login-overlay,.onb-ove
   background-image:none!important}
 /* Le titre du comparateur : son mot d'or, plus profond sur le blanc (l'or pâle fait pour le noir s'y effaçait) */
 html.v2.clair :is(.cpf-zone .cpx-hero h1 em,#jdc#jdc#jdc#jdc#jdc){background:linear-gradient(180deg,#C99A2E,#A87A12 55%,#8A6300)!important;-webkit-background-clip:text!important;background-clip:text!important}
+/* ═══ La vitrine des certificats (19 octobre 2026, capture de l'utilisateur : la carte Record cassée en clair) ═══ */
+/* Les certificats, restés noirs (en tête du fichier), posés sur le blanc comme des objets : le contact, puis une ombre
+   douce (l'ombre noire du sombre y faisait une tache) ; le record, l'ombre chaude d'un objet doré au lieu de sa lueur ;
+   au survol, ils se soulèvent un peu plus. */
+html.v2.clair :is(.a2-ce:not(.plus),#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(224,248,230,.1),0 0 0 .5px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.08),0 12px 24px -14px rgba(0,0,0,.4)!important}
+html.v2.clair :is(.a2-ce.rec,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(255,246,210,.45),inset 0 0 0 1px rgba(255,226,140,.15),0 0 0 .5px rgba(120,86,10,.25),0 1px 2px rgba(0,0,0,.08),
+    0 12px 24px -14px rgba(120,86,10,.55)!important}
+html.v2.clair :is(.a2-ce:not(.plus):not(.rec):hover,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(224,248,230,.12),0 0 0 .5px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.08),0 18px 30px -16px rgba(0,0,0,.46)!important}
+html.v2.clair :is(.a2-ce.rec:hover,#jdc#jdc#jdc#jdc#jdc){
+  box-shadow:inset 0 1px 0 rgba(255,246,210,.5),inset 0 0 0 1px rgba(255,226,140,.18),0 0 0 .5px rgba(120,86,10,.28),0 2px 4px rgba(0,0,0,.08),
+    0 18px 30px -16px rgba(120,86,10,.6)!important}
+/* Leur ombre a sa place dans le rail qui défile (il la coupait net à 10 px sous les cartes, un trait sur le blanc) : le rail
+   gagne en bas ce qu'il rend par sa marge, la page ne bouge pas d'un pixel */
+html.v2.clair #acc2 .a2-vit-r{padding-bottom:28px;margin-bottom:-18px}
+@media (max-width:640px){html.v2.clair #vt-host .vt-vit-r{padding-bottom:28px;margin-bottom:-14px}}
+/* L'anneau de focus, tracé sur la plaque blanche autour du certificat : celui du clair (le blanc du sombre ne s'y voyait pas) */
+html.v2.clair :is(.a2-ce:not(.plus):focus-visible,#jdc#jdc#jdc#jdc#jdc){outline-color:rgba(0,0,0,.54)!important}
 </style>
 <!--/JD-CLAIR-->
 </head>

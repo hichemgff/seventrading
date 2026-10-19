@@ -854,7 +854,12 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   (`--rapport` : les transformations les plus fréquentes).
 - **`clair.css`** (écrit à la main, `<style id="jd-clair">` en tout dernier, que `clair.py` ne touche pas) : l'interrupteur
   (`color-scheme`), et ce qui **reste sombre** en clair (`--jd-cs:dark;color-scheme:dark` sur son conteneur) — le monde 3D
-  (`#md`), les certificats (`#vc-ov`, des images à partager), la porte du coffre (`.vt-cf2`), les moments plein écran qu'on
+  (`#md`), les certificats (`#vc-ov`, des images à partager) et **la vitrine des certificats** (`.a2-ce` de l'accueil et du
+  coffre-fort, hors la carte « + N dans la comptabilité » : chaque carte est le certificat lui-même — le noir, la lueur et le liseré
+  verts, le record en or, le montant en blanc —, posée sur la plaque blanche avec une ombre douce, l'ombre chaude d'un objet doré
+  pour le record, l'anneau de focus du clair ; le rail qui défile gagne en bas la place de cette ombre et la rend par sa marge, la
+  page ne bouge pas ; capture de l'utilisateur, 19 octobre 2026 : en clair, le record était un dégradé d'or à moitié blanc au
+  montant noir, les autres des cartes blanches), la porte du coffre (`.vt-cf2`), les moments plein écran qu'on
   regarde dans le noir (`#sf-story`, `#wow-cine`, `#mt-cine`), **la carte du Nasdaq 100 du Mode Trading** (`.mt-carte`, hors
   `.mt-carte-att` : le dessin de TradingView gardé tel quel par l'utilisateur — cadre noir, sept crans, texte blanc —, posé
   comme un écran dans le bloc clair ; ses jumelles mettaient le texte des cases en noir sur le rouge et le vert foncés ; la
@@ -917,7 +922,8 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   `jdClairCouleur`.
 - Tests : `clair.mjs` (le sombre identique par défaut, le réglage à la souris et au clavier, Automatique qui suit l'appareil,
   le choix d'avant le premier dessin, le compte qui le garde ; **en clair, chaque vue lisible** — chaque texte visible face au
-  fond qu'on voit derrière lui, aucun bloc resté noir —, ce qui reste sombre, le papier du bilan identique, les graphiques, la
+  fond qu'on voit derrière lui, aucun bloc resté noir —, ce qui reste sombre (la vitrine des certificats comprise : sa matière, le
+  record, l'ombre, la page qui ne bouge pas, la carte « + N » qui suit l'apparence), le papier du bilan identique, les graphiques, la
   palette, le menu du compte, l'ancien thème, le téléphone) et `logoclair.mjs` (chaque logo de prop firm ou de plateforme, dans
   21 vues et les deux apparences, se voit au moins aux trois quarts de ce qu'il montre sur sa tuile sombre) et `clairswing.mjs`
   (le mode Swing et les pages venues avec lui). Un contrôle inactif (`[disabled]`, `.futur` : un jour à venir) est hors du

@@ -94,6 +94,28 @@ fs.writeFileSync(S+'shots/clair_'+W+'.json',JSON.stringify(R,null,1));
 await p.evaluate(()=>{scrollTo(0,0);switchView('payout')});await p.waitForTimeout(1500);
 E=await p.evaluate(()=>{const d=document.querySelector('.vt-cf2');return d&&{cs:getComputedStyle(d).colorScheme,c:getComputedStyle(d).color}});
 ok(E&&E.cs==='dark','la porte du coffre reste une porte noire à l\'or (color-scheme '+(E&&E.cs)+')');
+// La vitrine des certificats (capture de l'utilisateur, 19 octobre 2026 : en clair, le record était un dégradé d'or à moitié
+// blanc au montant noir, et les autres des cartes blanches) : chaque certificat garde sa matière, posé sur la plaque blanche
+// avec une ombre douce ; la carte « + N dans la comptabilité » n'est pas un certificat, elle suit l'apparence.
+for(const [vue,sel,rail] of [['payout','#vt-host .vt-vits','.vt-vit-r'],['home','#acc2 .a2-tresor','.a2-vit-r']]){
+  if(vue==='home'){await p.evaluate(()=>{scrollTo(0,0);switchView('home')});await p.waitForTimeout(1500)}
+  E=await p.evaluate(([sel,rail])=>{const g=x=>getComputedStyle(x);
+    const L=c=>{const v=(c.match(/[\d.]+/g)||[0,0,0]).map(Number);const f=x=>{x/=255;return x<=.04045?x/12.92:Math.pow((x+.055)/1.055,2.4)};return .2126*f(v[0])+.7152*f(v[1])+.0722*f(v[2])};
+    const pleins=s=>(s.match(/rgba?\([^)]+\)/g)||[]).filter(c=>{const v=c.match(/[\d.]+/g);return v.length<4||+v[3]>=.99}).map(L);
+    const cs=[...document.querySelectorAll(sel+' .a2-ce:not(.plus)')],rec=document.querySelector(sel+' .a2-ce.rec'),r=document.querySelector(sel+' '+rail);if(!cs.length||!r)return null;
+    const t=document.createElement('button');t.type='button';t.className='a2-ce plus';t.textContent='+ 3';r.appendChild(t);const plus={cs:g(t).colorScheme,L:L(g(t).color)};t.remove();
+    return {n:cs.length,cs:cs.filter(c=>g(c).colorScheme!=='dark').length,
+      noir:cs.filter(c=>{const s=pleins(g(c).backgroundImage);return !s.length||Math.max(...s)>.15}).length,
+      blanc:cs.filter(c=>L(g(c.querySelector(':scope>b')).color)<.8).length,
+      rec:rec&&{L:L(g(rec.querySelector(':scope>b')).color),or:pleins(g(rec).backgroundImage).map(x=>x.toFixed(3)).join(' ')},
+      ombre:cs.filter(c=>!c.classList.contains('rec')&&!/0px 12px 24px -14px/.test(g(c).boxShadow)).length,
+      place:parseFloat(g(r).paddingBottom)+parseFloat(g(r).marginBottom),pb:parseFloat(g(r).paddingBottom),plus}},[sel,rail]);
+  ok(E&&E.n>=3&&!E.cs&&!E.noir&&!E.blanc,vue+' : en clair, les '+(E&&E.n)+' certificats de la vitrine gardent leur matière (color-scheme dark, fond noir, montant blanc)'+(E?' — '+E.cs+' / '+E.noir+' / '+E.blanc:''));
+  ok(E&&E.rec&&E.rec.L>.8&&E.rec.or.split(' ').every(x=>+x<.15),vue+' : le record reste la carte d\'or, son montant en blanc ('+(E&&E.rec&&E.rec.or)+')');
+  ok(E&&!E.ombre,vue+' : chaque certificat posé avec l\'ombre douce du clair, pas l\'ombre noire du sombre');
+  ok(E&&E.pb>=26&&E.place===(vue==='home'?10:(W<=640?14:20)),vue+' : son ombre a sa place dans le rail (bas '+(E&&E.pb)+' px), la page ne bouge pas ('+(E&&E.place)+' px comme en sombre)');
+  ok(E&&E.plus.cs==='light'&&E.plus.L<.2,vue+' : la carte « + N » suit l\'apparence ('+(E&&E.plus.cs)+')');
+}
 E=await p.evaluate(()=>{const t=document.createElement('div');t.id='md';document.body.appendChild(t);const r=getComputedStyle(t).colorScheme;t.remove();
   const u=document.createElement('div');u.id='vc-ov';document.body.appendChild(u);const q=getComputedStyle(u).colorScheme;u.remove();return [r,q]});
 ok(E[0]==='dark'&&E[1]==='dark','le monde de l\'Empire et la fenêtre du certificat restent sombres ('+E+')');
