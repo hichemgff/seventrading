@@ -4163,6 +4163,30 @@ nom, **Télécharger** (PNG nommé), **Partager** (`navigator.share` avec le fic
 permet), **Publier dans la communauté** (`soc.img` compressé par `socCompresser`, texte prérempli dans
 le compositeur du Fil). Un dessin par tour (`VC.tour`), polices attendues une fois. Dans la fenêtre, le certificat entre en se retournant, flotte, suit la souris en 3D (`--rx/--ry`) et un reflet le traverse (`.vc-eclat`). La story porte « minotortrading.com ». Test : `certificat.mjs`
 (et 390 844).
+**Le moment du certificat** (`outils/coffre/moment.js` et `moment.css`, préfixe `vcm`, état `VCM` ; la proposition E de la
+planche des animations, choix de l'utilisateur, 19 octobre 2026 : « integre le E c'est le meilleur » — ce n'est pas une des
+célébrations retirées d'autrefois : ni confettis, ni son, ni médaille plein écran) : quand **un payout sort** (`signalerPayout`
+enveloppé — « $ Payout sorti » d'une carte, « Signaler un payout » des Retraits, le payout détecté par la synchro — et
+`cpaEnregistrer` enveloppé : un payout seul, des sept derniers jours, du centre d'ajout ; un historique de plusieurs payouts n'en
+lève pas) ou qu'**un challenge est validé** (`validerChallenge` enveloppé : la confirmation de la production, la fenêtre de
+validation à l'essai, « Valider le challenge » de la veille ; jamais un compte démo, qui passe par `validerDemo`), `vcMoment(type,
+id, {n})` : la page s'assombrit (voile noir à 74 %, flou de 22 px ; la page derrière `inert`, figée `html.vcm-actif`), **le vrai
+certificat** (`vcRendre` → `vcDessiner`, 1080 × 1350 : vert, l'or pour le record) arrive en se retournant (`vcm-entre` : de
+rotateY −100° à 8° puis 0), flotte (±5 px, 4 s), un éclat le traverse une fois ; au-dessus, le titre (`vcmTitre` : « Payout n°2
+sorti sur Apex 50K », « Ton plus gros payout, sur Apex 50K », « Challenge Topstep 50K validé » · « ton certificat est prêt » ; le
+rang est celui du compte, `vcmRang`), dessous **Télécharger** (`vcTelecharger`), **Partager** (si l'appareil partage un fichier,
+`vcPartager`) et **« Publier dans la communauté »** (la capsule teintée d'or, la seule action principale : le moment s'efface et
+`vcCommunaute` ouvre le compositeur, le certificat joint), puis « Échap ou un clic à côté pour le ranger » ; × en haut à droite
+(bouton rond de verre). Il reste jusqu'au geste du trader. **Ranger** (`vcmRanger` : Échap, un clic à côté du certificat, ×) : le
+titre et les actions s'effacent, la pastille **« Vitrine des payouts »** (ou « Challenges validés ») paraît en bas à droite (au
+milieu au téléphone), le certificat vole jusqu'à elle en rapetissant (0,78 s), **son nombre monte** (N − 1 → N, la vitrine qui
+compte ce certificat, `vcmNb`) et la pastille rebondit, puis tout s'efface (2 s) et le focus revient où il était. Un clic sur le
+certificat ne range rien. Clavier : le focus sur le moment (son titre est lu, `aria-labelledby`), Tab tourne entre ses boutons,
+Échap range, les raccourcis de l'app (⌘K, ?) attendent ; un lecteur d'écran entend « Rangé dans la vitrine des payouts du
+coffre-fort (3) ». Mouvement réduit (`v2-calme` ou le réglage du système) : un fondu, le certificat posé, le nombre qui change.
+**Sombre aussi en mode clair** (`#vcm` dans la liste de `clair.css`, comme `#vc-ov` : une image à partager). Seulement dans le
+nouveau design. **Les tests le coupent** (`base.mjs` pose `window.JD_MOMENT=false` avant le chargement : sinon il prendrait le clic
+suivant d'un test) ; `moment.mjs` le rallume. Test : `moment.mjs` (1440 900, 390 844).
 
 ### Le calendrier (`outils/calendrier/calendrier.js` et `calendrier.css`)
 
@@ -5479,6 +5503,7 @@ node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construit
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)
 node certificat.mjs       # certificats payout / challenge validé : image 1080×1350, story, nom, téléchargement, communauté (et 390 844)
+node moment.mjs 1440 900   # le moment du certificat : un payout signalé (le titre, le vrai certificat, les actions, la pastille N − 1 → N), le record en or, un challenge validé, un payout seul du centre d'ajout (et pas un historique), un compte démo sans moment ; le focus, Tab, ⌘K qui attend, Télécharger, Publier dans la communauté, Échap / clic à côté / × qui le rangent (le vol vers la pastille, le nombre qui monte, la page rendue) ; mouvement réduit, mode clair (il reste sombre), téléphone ; coupé par défaut pour les autres tests (et 390 844)
 node kal.mjs              # calendrier : P&L par jour, semaines, portée, couches, année, panneau du jour ; la vue Argent réel (le mois = payouts − dépenses, chaque case son net, la rentabilité depuis le début et la courbe qui y arrive, portée Financés, panneau, année, retour au P&L identique au clavier, l'accueil reste en P&L) (et 390 844)
 node csvjour.mjs          # CSV Tradovate sur une séance vide d'autrefois (adjustDaysCount) ; frais corrigés dans l'aperçu → P&L de la séance
 node fuseau.mjs           # dates au jour de Paris sur un appareil à l'ouest de Greenwich (TZ=America/Martinique par défaut) : fiche, création, validation ; palette le 31 (douze mois)
@@ -5548,7 +5573,7 @@ node clair.mjs 1440 900   # le mode clair : sombre identique par défaut, régla
 python3 -I testeurs_outil_test.py  # le panel de testeurs : profils distribués (quotas, tâches équilibrées, tout le menu couvert), consignes, réponses rangées ou refusées, dépouillement des journaux de la salle
 ```
 
-`base.mjs` sert la page (port décalé par `JD_PORT` : deux copies du dépôt, ou deux tailles du même test lancées en même
+`base.mjs` coupe le moment du certificat (`window.JD_MOMENT=false`, posé avant le chargement ; `moment.mjs` le rallume) et sert la page (port décalé par `JD_PORT` : deux copies du dépôt, ou deux tailles du même test lancées en même
 temps, prennent chacune un `JD_PORT` différent) et injecte des données fictives (`empireGros`) ; `objectifsDuJour(p)` / `OBJECTIFS_JS` y ajoute
 des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait paraître le bloc de l'accueil sans défiler) :
 `orplein`, `ordose`, `coins`, `responsive` et `orverre` finissent par l'état « accueil objectifs » ;

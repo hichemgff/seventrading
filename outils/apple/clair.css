@@ -6,7 +6,7 @@
 html.v2.clair{color-scheme:light;--jd-cs:light}
 /* Ce qui reste sombre en mode clair : le monde 3D (une scène, son interface par-dessus), les certificats (des images
    à partager, dessinées en noir). */
-html.v2.clair :is(#md,#vc-ov){--jd-cs:dark;color-scheme:dark}
+html.v2.clair :is(#md,#vc-ov,#vcm){--jd-cs:dark;color-scheme:dark}
 /* La vitrine des certificats (le trésor de l'accueil, le coffre-fort) : chaque carte est un certificat, l'image qu'ouvre un
    clic (#vc-ov) ; elle garde sa matière en clair — le noir, la lueur et le liseré verts, le record en or, le montant en
    blanc —, posée sur la plaque blanche comme un objet (son ombre : à la fin du fichier). Ses jumelles claires en faisaient

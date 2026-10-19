@@ -18,6 +18,9 @@ export async function ouvrir(port,W,H,gl,extra){
   const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});
   // JD_CLAIR=1 : le test tourne en mode clair (l'apparence est posée avant le chargement, comme un membre qui l'a choisie).
   if(process.env.JD_CLAIR==='1')await p.addInitScript(()=>{try{localStorage.setItem('jd-apparence','clair')}catch(e){}});
+  // Le moment du certificat (un payout sorti, un challenge validé : outils/coffre/moment.js) couvre l'écran jusqu'au geste du
+  // trader : coupé par défaut, sinon il prendrait le clic suivant d'un test ; moment.mjs le rallume (window.JD_MOMENT=true).
+  await p.addInitScript(()=>{window.JD_MOMENT=false});
   const errs=[]; p.on('pageerror',e=>errs.push('PAGEERROR '+e.message));
   p.on('console',m=>{const t=m.text();if(m.type()==='error'&&!/ERR_|CERT_|fbFns|Failed to load resource/.test(t))errs.push('CONSOLE '+t)});
   await p.route(/(cdnjs|jsdelivr|unpkg)/,r=>{const u=r.request().url();const m=u.match(/examples\/js\/(.+\.js)$/);
