@@ -257,3 +257,11 @@ html.v2.clair :is(.cmk-t-bar,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
 html.v2.clair :is(.cmk-t-bar i,.cmk-t-bl span:first-child::before,#jdc#jdc#jdc#jdc#jdc){background:#3A3A3C!important}
 html.v2.clair :is(.cmk-t-bl span:last-child::before,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
 html.v2.clair :is(.cm-neuf.cmk-n .cm-pile-a::after,#jdc#jdc#jdc#jdc#jdc){border-color:#FFFFFF!important}
+/* Les pastilles choisies de la Communauté hors d'une piste — « Dans » et les pièces jointes du compositeur, les jours d'une
+   séance, ton style, les comptes d'un graphique, les façons de trouver un trader, les filtres d'À explorer : le pouce gris
+   devenait blanc, invisible sur la carte blanche du compositeur. En clair, l'idiome de la sélection hors d'une piste : le
+   libellé d'Apple en plein et le texte en blanc. */
+html.v2.clair :is(.cm-compo-dans button.on,.cm-chip.on,.cm-jours button.on,.cm-e-tags button.on,.cm-pk-cpts button.on,.cm-xp-mb.on,.cm-xp-ch>button.on,#jdc#jdc#jdc#jdc#jdc){
+  background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
+html.v2.clair :is(.cm-compo-dans button.on,.cm-chip.on,.cm-jours button.on,.cm-e-tags button.on,.cm-pk-cpts button.on,.cm-xp-mb.on,.cm-xp-ch>button.on,#jdc#jdc#jdc#jdc#jdc) :is(svg,b,span:not([class*=logo]),strong){color:#FFFFFF!important}
+html.v2.clair :is(.cm-pk-cpts button.on em,.cm-xp-ch>button.on em,#jdc#jdc#jdc#jdc#jdc){color:rgba(255,255,255,.72)!important}

@@ -405,6 +405,12 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   - `direct/{uid}` — le direct d'un trader qui l'a allumé (voir « En direct dans la Communauté ») : `{uid, p, deb, maj, del, sym,
     tr, pos, n, net?, fin}`, ses trades de la synchro déjà sortis depuis plus que le différé ; lu un à un, seulement par ses
     abonnés (acceptés, pour un profil privé).
+  - `conversations/{a_b}` — les messages privés (19 octobre 2026, voir « La Communauté en plein écran ») : l'identifiant = les
+    deux uid rangés et joints par `_` (`cmmCid`) ; `{membres:[a, b], cree, maj, dernier:{t, uid, cree, p, r}, lu:{uid: ms}, ok:{uid:
+    true} (acceptée), masque:{uid: ms}, bloque:{uid: true}, ecrit:{uid: ms} (« écrit… »), noms:{uid: pseudo}}` — chacun n'écrit que
+    **sa** clé de chaque carte ; `conversations/{a_b}/messages/{mid}` = `{uid, texte (1 000 caractères au plus), cree, p (une
+    publication envoyée : {pid, uid, ps, ex, cat, img})}`, le like d'un message `aime.<uid>`. Lues par
+    `where('membres','array-contains', moi)` (aucun index composé) et `orderBy('cree')` pour les messages.
   - Si les règles Firestore refusent un champ nouveau, le code **republie
     sans ce champ** (voir `socPublier` — position, puis les champs facultatifs —, `sfPublier`) : ne pas casser ce repli.
 
@@ -469,6 +475,63 @@ match /direct/{uid} {
     || (uid in get(/databases/$(database)/documents/public/$(request.auth.uid)).data.get('suivis', [])
         && (get(/databases/$(database)/documents/public/$(uid)).data.get('prive', false) == false
             || request.auth.uid in get(/databases/$(database)/documents/public/$(uid)).data.get('autorises', []))));
+}
+```
+
+### Règle Firestore des messages privés (« conversations », À PUBLIER, 19 octobre 2026)
+
+Sans elle, la boîte le dit (« La messagerie n'est pas encore ouverte », `CMM.ko = 'regle'`) et rien ne part ; le reste de la
+Communauté marche. Seuls les deux membres lisent une conversation et ses messages ; chacun n'écrit que sa clé (`lu`, `ok`,
+`masque`, `bloque`, `ecrit`, `noms`) ; on n'écrit plus à qui nous a bloqué ; on ne retire que ses propres messages ; un like ne
+touche que `aime.<soi>`. Passée dans l'émulateur Firestore de Google le 19 octobre 2026 (50 scénarios :
+`outils/tests/regles/conversations.rules` et `conversations.mjs`, le jar et `@firebase/rules-unit-testing` installés hors du
+dépôt). Les trois fonctions vont à côté de `connecte()`, le `match` avec les autres :
+
+```
+function convChamps(d) {
+  return d.keys().hasOnly(['membres','cree','maj','dernier','lu','ok','masque','bloque','ecrit','noms']);
+}
+function convSeul(m) {
+  return request.resource.data.get(m, {}).keys().hasOnly([request.auth.uid]);
+}
+function convMienne(m) {
+  return request.resource.data.get(m, {}).diff(resource.data.get(m, {})).affectedKeys().hasOnly([request.auth.uid]);
+}
+match /conversations/{cid} {
+  allow get: if connecte() && ((resource == null && request.auth.uid in cid.split('_'))
+    || (resource != null && request.auth.uid in resource.data.membres));
+  allow list: if connecte() && request.auth.uid in resource.data.membres;
+  allow create: if connecte()
+    && request.resource.data.membres is list && request.resource.data.membres.size() == 2
+    && request.auth.uid in request.resource.data.membres
+    && request.resource.data.membres[0] < request.resource.data.membres[1]
+    && cid == request.resource.data.membres[0] + '_' + request.resource.data.membres[1]
+    && convChamps(request.resource.data)
+    && convSeul('lu') && convSeul('ok') && convSeul('masque') && convSeul('bloque') && convSeul('ecrit')
+    && request.resource.data.dernier.uid == request.auth.uid;
+  allow update: if connecte() && request.auth.uid in resource.data.membres
+    && request.resource.data.membres == resource.data.membres
+    && request.resource.data.cree == resource.data.cree
+    && convChamps(request.resource.data)
+    && convMienne('lu') && convMienne('ok') && convMienne('masque') && convMienne('bloque') && convMienne('ecrit') && convMienne('noms')
+    && (request.resource.data.get('dernier', null) == resource.data.get('dernier', null)
+      || (request.resource.data.dernier.uid == request.auth.uid
+        && !resource.data.get('bloque', {}).keys().hasAny(resource.data.membres.removeAll([request.auth.uid]))));
+  allow delete: if false;
+
+  match /messages/{mid} {
+    function conv() { return get(/databases/$(database)/documents/conversations/$(cid)).data; }
+    allow read: if connecte() && request.auth.uid in conv().membres;
+    allow create: if connecte() && request.resource.data.uid == request.auth.uid
+      && request.auth.uid in conv().membres
+      && !conv().get('bloque', {}).keys().hasAny(conv().membres.removeAll([request.auth.uid]))
+      && request.resource.data.keys().hasOnly(['uid','texte','cree','p'])
+      && request.resource.data.texte is string && request.resource.data.texte.size() <= 1000;
+    allow update: if connecte() && request.auth.uid in conv().membres
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['aime'])
+      && request.resource.data.get('aime', {}).diff(resource.data.get('aime', {})).affectedKeys().hasOnly([request.auth.uid]);
+    allow delete: if connecte() && resource.data.uid == request.auth.uid;
+  }
 }
 ```
 
@@ -1668,7 +1731,10 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     et le texte en blanc**, comme la date choisie du Calendrier d'iOS — le jour d'une séance (`.sj-j`), l'actif et les comptes d'une
     position (`.swf-ti`, `.swf-c`), ta forme et les repères du stress test du Swing (`.sw-fo`, `.sw-pr`), le départ d'une stratégie
     (`.eq-cr-d`), la branche de l'avis (`.eq-avv-br i`), le jour de Comparer (`.cc-j.on`), aujourd'hui dans le calendrier
-    (`.kal-j.auj .kal-j-n`) et dans les cinq semaines de la Discipline (`.dsc-mj.auj b`) ;
+    (`.kal-j.auj .kal-j-n`) et dans les cinq semaines de la Discipline (`.dsc-mj.auj b`), et dans la Communauté (19 octobre
+    2026) « Dans » et les pièces jointes du compositeur (`.cm-compo-dans`, `.cm-chip`), les jours d'une séance (`.cm-jours`),
+    ton style (`.cm-e-tags`), les comptes d'un graphique (`.cm-pk-cpts`), les façons de trouver un trader (`.cm-xp-mb`) et les
+    filtres d'À explorer (`.cm-xp-ch`) — leur pouce blanc disparaissait sur la carte blanche du compositeur ;
   - **une carte posée sur la page est blanche** et porte l'ombre des plaques (le voile clair du sombre devenait un voile gris plus
     sombre que la page) : le conseil des Statistiques (`#st2-faire .st2-ct`), le mur vide d'un profil, les intentions du
     comparateur, et dans les pages pleines de l'équation ce que Minotor voit (`.eq-lu`), les cartes à choisir (`.eq-fq.ch .eq-fq-b`,
@@ -1755,8 +1821,9 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   — ce qu'on publie — et `explorer.js` / `explorer.css` — Explorer —, refonte demandée par l'utilisateur : « un truc
   exceptionnel », au langage de Minotor ; puis, le 18 octobre 2026, « inspire-toi d'Instagram, principalement », montré sur l'aperçu de la
   branche puis en production le même jour) — injecté par
-  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer, direct ; code
-  après l'équation : fil, comparer, publier, explorer, direct — `direct.*`, voir « En direct dans la Communauté »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
+  `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer, direct, plein,
+  messages, marche ; code après l'équation : fil, comparer, publier, explorer, direct, plein, messages, marche — `direct.*`, voir
+  « En direct dans la Communauté » ; `plein.*`, `messages.*`, `marche.*`, voir « La Communauté en plein écran »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
   `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie. **Refaite une troisième fois le 19 octobre 2026** (demande de l'utilisateur : « améliore globalement l'espace communauté pour faire quelque chose d'exceptionnel, que ce soit la partie mur… ou encore l'explorer, le fil… ; ne rajoute pas de fonctionnalité » ; montrée sur l'aperçu de la branche) : la présentation seule — le contenu d'abord (le média en héros), moins de boîtes dans les boîtes, une typographie d'éditeur (SF Pro Display serrée ; 34 / 28 / 22 / 17 / 15 / 13 / 11 px), **toutes les rubriques à la largeur du pupitre** (le même jour : « que ça prenne la même taille que le haut, pas réduit, et ça pour toutes les sections de communauté » ; le Fil, Explorer et les profils ne sont plus des colonnes centrées de 640 ou 960 px), le mouvement d'Apple (opacité et déplacement, 200 à 360 ms, chaque arrivée une seule fois) ; voir les puces ci-dessous.
@@ -2063,6 +2130,93 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   - **À explorer** : les tags du moment à partir de deux publications, six au plus.
 - « Mon profil » (barre du haut) = données personnelles et sécurité (`profil*`),
   distinct de la page profil de la Communauté.
+
+### La Communauté en plein écran, ses messages et son marché (`outils/communaute/plein.*`, `messages.*`, `marche.*`)
+
+Demande de l'utilisateur, 19 octobre 2026 : « mets-moi la section communauté en plein écran comme t'as fait sur le Mode Trading
+et améliore la communauté pour que ce soit un vrai réseau social de trading ultime ; quelque chose d'exceptionnel, avec un effet
+wow ». Déployé directement (sans aperçu). Rien n'a changé dans les rubriques elles-mêmes : la coque les entoure.
+- **Le plein écran** (`plein.js` / `plein.css`, préfixe `cmx`, état `CMX`) : dans le nouveau design, la vue `commu` prend tout
+  l'écran (`html.cmx`, `cmxSuivre` → `cmxEntrer` / `cmxSortir`, posé après chaque `switchView` et quand une classe de `<html>`
+  change) : la barre du haut de l'app, la bande défilante et le menu s'effacent. **Sa barre** `#cmx-barre` (le verre de la barre
+  d'outils de macOS 26, collée en haut, un filet une fois la page défilée `cmx-defile`) : à gauche le taureau, « Communauté » et
+  ce qui se passe (`cmxSousMaj` : « En direct · 12 traders aujourd'hui », un point gris fixe ; un clic remonte en haut) ; au
+  milieu **les rubriques** (la piste `#cm-tabs`, déplacée là le temps du plein écran, `cmxPlacer` / `CMX.place`, rendue à sa
+  place en sortant) ; à droite la bascule Scalping · Swing (`#jdm`, déplacée aussi), **la recherche** (`/` ; le panneau `#cmx-pan`
+  sous son bouton, la recherche des traders `#sf-q` dedans et les hashtags du moment, `cmxRechPlus`), **l'Activité** (le cœur),
+  **les messages** (l'avion), **« Publier »** (capsule teintée d'or, la seule action principale : le Fil, le compositeur déplié qui
+  prend la main, `cmxPublier`), le plein écran du navigateur (`cmxPleinEcran`) et **Quitter** (× ; Échap). Les pastilles des
+  nouveautés au rouge des badges d'Apple (`cmxBadges` : `notifNonLues`, `cmmNonLus`). **Au téléphone** (900 px et moins,
+  `cmxTel`) : les rubriques dans **la barre d'onglets flottante d'iOS 26** en bas (`#cmx-onglets`, une capsule de verre qui se
+  fait petite quand on descend, `cmx-mini`, et revient quand on remonte). **Le pupitre** `#cm-seuil` ne reste qu'au Fil (sans
+  son titre : la barre le dit) ; chaque rubrique garde sa place dans la page (`CMX.scroll`) et toucher la rubrique choisie
+  remonte en haut (comme sur iPhone). **L'entrée** : depuis le menu, l'app s'ouvre comme sur iPhone (une View Transition qui
+  part de l'entrée du menu, `cmxVT('ouvre')` : un rectangle arrondi qui grandit jusqu'à l'écran ; si le navigateur n'a pas
+  photographié l'écran de départ au bout de 700 ms — un appareil lent, le rendu logiciel des tests au téléphone, où il prenait
+  4 s —, la transition est sautée, `skipTransition` : on n'attend jamais l'animation) ; **la sortie** (Quitter ou Échap,
+  `cmxQuitter`) ramène la vue d'avant (`CMX.avant`) et se referme vers l'entrée du menu, le focus y revient une fois la vue
+  changée. **Échap**
+  (`cmxClavier`, écouté en capture sur `window`) : un panneau de la barre se ferme ; sinon, rien d'autre d'ouvert (publication
+  en grand, feuille, menu, story, liste, fenêtre de l'app, `cmxCouvert`) et pas dans un champ : une conversation se referme, puis
+  la rubrique d'avant revient (`cmmEchap`), puis la Communauté se referme. Pas de plein écran pendant la visite guidée ni
+  l'onboarding, ni dans l'ancien thème. Le rail du Fil se colle sous la barre (`cmRailCaler` enveloppé) ; les bulles des
+  notifications arrivent sous elle (`ntfBanc` enveloppé). Mouvement réduit : rien ne bouge (ni View Transition, ni arrivée).
+- **L'Activité** (le cœur de la barre, `cmxActivite`, comme sur Instagram) : les demandes d'abonnement à traiter (Accepter ·
+  Refuser), puis les likes, les commentaires et les nouveaux abonnés (« Suivre en retour »), rangés **Nouveau · Aujourd'hui ·
+  Cette semaine · Plus tôt**, la vignette de la publication à droite (son image, sinon la courbe de sa séance, sinon le symbole de
+  ce qu'elle est) ; un clic l'ouvre en grand (ou le profil). Les mêmes données que la cloche de l'app (`users/{uid}.notifs`) :
+  ouvrir l'Activité, c'est tout avoir vu (`cmxActOuvrir` : la pastille s'éteint, les bulles se rangent). Les annonces
+  économiques, les débriefs et les comptes restent à la cloche : ici, la vie sociale.
+- **Les messages privés** (`messages.js` / `messages.css`, préfixe `cmm`, état `CMM`), comme ceux d'Instagram et d'iMessage — la
+  rubrique `messages` (`soc.onglet`, pas d'onglet dans la piste : on y entre par l'avion de la barre, « Message » d'un profil ou
+  la bulle d'un message reçu) :
+  - **la boîte** (`cmmBoiteRendre`) : **Principal · Demandes** en sélecteur segmenté (une conversation acceptée, ou avec un
+    trader qu'on suit, est dans Principal ; sinon c'est une demande), la recherche, une ligne par conversation (la photo — l'anneau
+    rouge s'il est en direct —, le nom, le dernier message et son heure, le point rouge des badges d'un non-lu), « Nouveau message » ;
+  - **une conversation** (`cmmFilRendre`) : les bulles d'iMessage (les miennes à droite), les jours et les heures **de Paris**
+    (`cmmHM`), « Vu » (pas pour une demande pas encore acceptée), « écrit… » (`ecrit.<uid>`, six secondes), **le like d'un
+    message d'un double-clic** (le cœur blanc sur sa bulle), retirer son message (`cmmRetirer`), une publication envoyée en carte
+    (un clic l'ouvre en grand), le brouillon gardé par conversation, Entrée envoie (Maj + Entrée : une ligne ; au doigt, Entrée fait une ligne et le bouton
+    envoie), un message qui n'est
+    pas parti le dit et se renvoie (`cmmReessayer`) ;
+  - **une demande** : « X veut t'envoyer un message », Bloquer (rouge) · Supprimer · **Accepter** (or) ; un trader bloqué ne
+    peut plus écrire (la règle le refuse aussi), Débloquer ;
+  - **envoyer une publication** (l'avion d'une publication du Fil, `cmmPartager`) : une feuille, « À : » et la recherche, un ou
+    plusieurs traders cochés, un message facultatif, « Envoyer » ; « Partager ailleurs » garde l'ancien partage ;
+  - **l'écoute en direct** (`cmmDemarrer` à la connexion, `onSnapshot` sur `where('membres','array-contains', moi)` ; la
+    conversation ouverte sur ses 60 derniers messages, « Voir les messages plus anciens ») : la pastille de l'avion et de l'entrée
+    Communauté du menu, **la bulle d'un message reçu** ailleurs dans l'app (celle des notifications : la photo du trader, son nom,
+    le message ; un clic ouvre la conversation, `notifAller('message', cid)`). Sans `onSnapshot`, un relevé toutes les 30 s (8 s
+    pour la conversation ouverte). Données et règle : voir les collections et « Règle Firestore des messages privés ».
+- **Le réseau de trading** (`marche.js` / `marche.css`, préfixe `cmk`, état `CMK`) — ce qui en fait un réseau de traders :
+  - **« Le marché »** dans le rail du Fil (`cmkRailHTML`, posé par `sfRailHTML` enveloppé) : NQ, ES, Dow, Russell, VIX, dollar,
+    10 ans, or, pétrole, bitcoin (`CMK_COTES`) — le cours, la séance en petite courbe, la variation dans une pastille pleine
+    (verte en hausse, rouge en baisse ; **la volatilité et le taux à 10 ans en gris** : leur hausse n'est ni un gain ni une perte,
+    `CMK_NEUTRES`) ; six puis « Voir les 4 autres » ; les cotes différées de `api/marche?q=cotes`, celles du Mode Trading quand
+    elles sont plus fraîches ; « Différé · lu à 14:32 » (heure de Paris). **Au téléphone** (conteneur du Fil sous 870 px), une
+    bande qui défile en tête du Fil (`cmkBandeHTML`) ;
+  - **« Aujourd'hui »** : les annonces américaines fortes du jour (l'agenda, `cmkAnnonces` ; sinon celles du prochain jour de
+    bourse), l'heure de Paris et le compte à rebours en orange, **« Commenter »** qui joint l'annonce au compositeur ;
+  - **« Tendances »** : les $cashtags et les #hashtags des sept derniers jours et leur nombre de publications (`cmkTendances`) ;
+  - **les $cashtags** dans les textes (`$NQ`, `$ES`, `$NVDA`… ; un micro se range sous son contrat, `CMK_CASH` : `$MNQ` → `$NQ`) :
+    des liens (`.cmk-cash`, `sfTexteHTML` enveloppé) qui filtrent le Fil (`sf.tag = '$nq'`, `sfFiltrer` enveloppé) et ouvrent
+    **sa carte** en tête (`cmkTeteHTML`) : le cours et sa séance, **les traders qui l'ont tradé aujourd'hui** (seulement ceux qui
+    apparaissent dans Comparer, `socSourcesCmp` ; le contrat deviné au prix pour un ancien partage), **longs et shorts en gris**
+    (une direction n'est ni un gain ni une perte), ses publications, « Publier sur $NQ » (le compositeur, le cashtag écrit) ;
+  - **les nouvelles publications en direct** (`cmkEcouter` : `onSnapshot` sur les cinq dernières, `orderBy('cree','desc')`,
+    `limit(5)` ; il remplace la relecture de chaque minute, `sfSurveiller` saute, et se tait en quittant la Communauté) : la
+    pastille « 3 nouvelles publications » et les photos de leurs auteurs ; un clic les pose en tête du Fil, sans recharger.
+  - Jamais un conseil d'achat ou de vente. Le symbole des tags (`cmTagLib` de `fil.js` : `$NQ` en majuscules, `#tag`).
+- **Le mode clair** : la coque et ses panneaux suivent (`clair.css` : la variation en vert ou rouge foncés d'Apple au chiffre blanc,
+  la neutre sur le gris 5, les longs / shorts, les pastilles).
+- **À valider avec l'utilisateur** : l'entrée « comme une app » (la View Transition depuis le menu) ; « Publier » dans la barre ;
+  le pupitre seulement au Fil ; Principal · Demandes (une demande = un trader qu'on ne suit pas), « Vu » caché tant qu'une demande
+  n'est pas acceptée ; la volatilité et le taux à 10 ans en gris ; six marchés puis « Voir les 4 autres » ; les traders d'un
+  $cashtag lus dans Comparer seulement ; cinq publications écoutées en direct.
+- Tests : `cmplein.mjs` (le plein écran et le réseau de trading), `cmmsg.mjs` (les messages) — 1440 900 et 390 844 ; le Firestore
+  simulé de `sfmock.mjs` (`communaute(p, {dm:true})` : les conversations, `onSnapshot`, `dmKo` pour la règle absente ;
+  `marcheSimule(p, {agenda})` : les cours et deux annonces fortes) ; `apple.mjs` / `vert.mjs` ont les états « commu messages »,
+  « commu conversation », « commu activité », « commu recherche », « commu cashtag ».
 
 ## Le comparateur de prop firms (menu Trading → Comparateur)
 
@@ -5674,6 +5828,9 @@ cd outils/tests && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
 node geoo.mjs            # cartes 320×599
 node sfeed.mjs 1440 900  # le Fil : stories, compositeur, posts, likes, commentaires, une séance publiée (et l'enveloppe quand Firestore refuse), le profil façon Instagram, le classement des payouts (et 390 844, « strict » pour des règles strictes)
 node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fil (Tout · Séances · Payouts · Analyses, Macro · Micro, « Pour toi » en menu), partager sa séance = son graphique relié au compte (un seul « Partager » dans le raccourci, plus de puce « Graphique », publiée avec sa séance — le même net — et montrée en graphique ; une séance saisie à la main part sans graphique), l'enveloppe d'une séance et de son graphique (1 900 caractères, le texte en garde 400), la catégorie en pastille, le repartage, la bande d'un payout certifié, l'annonce et son verdict, le carrousel (« 2/3 », la troisième image qui attend, la visionneuse ← →), le graphique relié au compte (monté quand on le voit, petit et immobile, « Agrandir » : unités, trades, Échap), noter une séance (souris, clavier, la moyenne), repartager puis retirer, partager en un clic un payout (son certificat dessiné tout seul), un challenge validé, son graphique, trois images, une annonce, une news ; Explorer (le titre et Trouver vos traders ; à la une : ses cartes et leurs points, le défilement seul, la pause, un point qui prend la main, ← → et le focus, « Voir le profil » ; les traders à découvrir : Pour toi, les plus suivis et leurs rangs, les plus performants au clavier, jamais un montant ; Par prop firm et la feuille d'une firme, Échap ; les filtres de la mosaïque ; pseudo, numéro et son empreinte, lier / retirer, la règle « annuaire » absente, autour de moi et dans ta ville, apparaître, contacts ; la mosaïque et la publication en grand ← → Échap), mon mur ; rien qui déborde, rien de natif, aucun title (et 390 844 : cibles de 40 px)
+node cmplein.mjs 1440 900 # la Communauté en plein écran : l'entrée par le menu (la barre et le menu de l'app s'effacent), les rubriques, la recherche (« / »), l'Activité, « Le marché » (six puis « Voir les 4 autres », les tons — la volatilité et le taux en gris —, l'heure de Paris), « Aujourd'hui » (« Commenter »), les tendances, un $cashtag (le lien, le filtre, sa carte, ceux qui l'ont tradé, « Publier sur $NQ »), les nouvelles publications en direct (la pastille, posées en tête sans recharger), Échap qui quitte ; le mode clair ; rien de natif ni qui déborde (et 390 844 : la barre d'onglets du bas, la bande des marchés)
+node cmmsg.mjs 1440 900   # les messages privés : la boîte (Principal, Demandes, non-lus, pastille), une conversation (jours et heures de Paris, « Vu »), envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande (accepter, supprimer, bloquer, débloquer), envoyer une publication à plusieurs, nouveau message, « Message » d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle absente ; rien de natif ni qui déborde (et 390 844)
+node regles/conversations.mjs 8085 # la règle Firestore des conversations dans l'émulateur de Google (le jar et @firebase/rules-unit-testing installés hors du dépôt ; 50 scénarios)
 node cmcoms.mjs 1440 900  # les commentaires : liker un commentaire (votes.<uid>.c, un second clic le retire, un like refusé qui revient), répondre (la mention, le bandeau, rangée sous le commentaire du haut, re = son identifiant — « strict » : la règle refuse re, l'enveloppe le garde —, replier, répondre à sa réponse, Échap, supprimer), en grand (le like, répondre, Échap qui cesse de répondre sans fermer), le certificat d'un payout entier dans la publication en grand (une image, puis un carrousel) ; rien de natif, aucun title (et 390 844)
 node svtest.mjs 1440 900 # la page profil façon Instagram : la photo ronde, publications · abonnés · abonnements (la liste en feuille), bio, prop firms, 4 semaines, les records à la une, l'année et côte à côte en feuilles, Aperçu (le mur) et Trophées, une tuile en grand (← →, Échap rend le focus), Suivre, mon profil (Enregistrés), depuis le fil (et 390 844)
 node svabo.mjs           # profils privés, demandes d'abonnement

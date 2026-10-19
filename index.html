@@ -36008,6 +36008,14 @@ html.v2.clair :is(.cmk-t-bar,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
 html.v2.clair :is(.cmk-t-bar i,.cmk-t-bl span:first-child::before,#jdc#jdc#jdc#jdc#jdc){background:#3A3A3C!important}
 html.v2.clair :is(.cmk-t-bl span:last-child::before,#jdc#jdc#jdc#jdc#jdc){background:#AEAEB2!important}
 html.v2.clair :is(.cm-neuf.cmk-n .cm-pile-a::after,#jdc#jdc#jdc#jdc#jdc){border-color:#FFFFFF!important}
+/* Les pastilles choisies de la Communauté hors d'une piste — « Dans » et les pièces jointes du compositeur, les jours d'une
+   séance, ton style, les comptes d'un graphique, les façons de trouver un trader, les filtres d'À explorer : le pouce gris
+   devenait blanc, invisible sur la carte blanche du compositeur. En clair, l'idiome de la sélection hors d'une piste : le
+   libellé d'Apple en plein et le texte en blanc. */
+html.v2.clair :is(.cm-compo-dans button.on,.cm-chip.on,.cm-jours button.on,.cm-e-tags button.on,.cm-pk-cpts button.on,.cm-xp-mb.on,.cm-xp-ch>button.on,#jdc#jdc#jdc#jdc#jdc){
+  background:#1D1D1F!important;background-image:none!important;color:#FFFFFF!important;box-shadow:none!important}
+html.v2.clair :is(.cm-compo-dans button.on,.cm-chip.on,.cm-jours button.on,.cm-e-tags button.on,.cm-pk-cpts button.on,.cm-xp-mb.on,.cm-xp-ch>button.on,#jdc#jdc#jdc#jdc#jdc) :is(svg,b,span:not([class*=logo]),strong){color:#FFFFFF!important}
+html.v2.clair :is(.cm-pk-cpts button.on em,.cm-xp-ch>button.on em,#jdc#jdc#jdc#jdc#jdc){color:rgba(255,255,255,.72)!important}
 </style>
 <!--/JD-CLAIR-->
 </head>
@@ -98632,9 +98640,10 @@ function cmxVT(sens,fn,el){
   var h=document.documentElement;
   if(sens==='ouvre')cmxVTStyle(cmxRect(el));
   h.classList.add('cmx-vt','cmx-vt-'+sens);
-  var vt;
+  var vt, fait=false;
   try{
     vt=document.startViewTransition(function(){
+      fait=true;
       fn();
       // Se refermer vers l'entrée du menu : elle se voit de nouveau une fois la vue changée.
       if(sens==='ferme')cmxVTStyle(cmxRect(document.querySelector('.sidebar .nav-item[data-view="commu"]')));
@@ -98642,15 +98651,21 @@ function cmxVT(sens,fn,el){
   }catch(e){h.classList.remove('cmx-vt','cmx-vt-'+sens);fn();return}
   var fin=function(){h.classList.remove('cmx-vt','cmx-vt-'+sens)};
   vt.finished.then(fin,fin);
+  if(vt.ready&&vt.ready.catch)vt.ready.catch(function(){});
+  // Le navigateur n'a toujours pas photographié l'écran de départ (un appareil lent, un rendu logiciel) : la transition
+  // est sautée et la vue change tout de suite — on n'attend jamais l'animation.
+  setTimeout(function(){if(!fait)try{vt.skipTransition()}catch(_){}},700);
 }
 function cmxQuitter(){
   if(!CMX.on&&currentView!=='commu')return;
   var v=CMX.avant&&CMX.avant!=='commu'?CMX.avant:'home';
   cmxPanneau('');
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
-  cmxVT('ferme',function(){switchView(v)});
-  // Le focus revient à l'entrée du menu (un clavier repart d'où il était).
-  setTimeout(function(){var n=document.querySelector('.sidebar .nav-item[data-view="'+v+'"]');if(n&&n.offsetParent&&n.focus)try{n.focus({preventScroll:true})}catch(_){}},60);
+  // Le focus revient à l'entrée du menu (un clavier repart d'où il était), une fois la vue changée.
+  cmxVT('ferme',function(){
+    switchView(v);
+    setTimeout(function(){var n=document.querySelector('.sidebar .nav-item[data-view="'+v+'"]');if(n&&n.offsetParent&&n.focus)try{n.focus({preventScroll:true})}catch(_){}},60);
+  });
 }
 /* Le plein écran du navigateur (comme le Mode Trading) : toute la page, pour garder les fenêtres de l'app. */
 function cmxPleinEcran(){

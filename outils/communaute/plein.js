@@ -149,9 +149,10 @@ function cmxVT(sens,fn,el){
   var h=document.documentElement;
   if(sens==='ouvre')cmxVTStyle(cmxRect(el));
   h.classList.add('cmx-vt','cmx-vt-'+sens);
-  var vt;
+  var vt, fait=false;
   try{
     vt=document.startViewTransition(function(){
+      fait=true;
       fn();
       // Se refermer vers l'entrée du menu : elle se voit de nouveau une fois la vue changée.
       if(sens==='ferme')cmxVTStyle(cmxRect(document.querySelector('.sidebar .nav-item[data-view="commu"]')));
@@ -159,15 +160,21 @@ function cmxVT(sens,fn,el){
   }catch(e){h.classList.remove('cmx-vt','cmx-vt-'+sens);fn();return}
   var fin=function(){h.classList.remove('cmx-vt','cmx-vt-'+sens)};
   vt.finished.then(fin,fin);
+  if(vt.ready&&vt.ready.catch)vt.ready.catch(function(){});
+  // Le navigateur n'a toujours pas photographié l'écran de départ (un appareil lent, un rendu logiciel) : la transition
+  // est sautée et la vue change tout de suite — on n'attend jamais l'animation.
+  setTimeout(function(){if(!fait)try{vt.skipTransition()}catch(_){}},700);
 }
 function cmxQuitter(){
   if(!CMX.on&&currentView!=='commu')return;
   var v=CMX.avant&&CMX.avant!=='commu'?CMX.avant:'home';
   cmxPanneau('');
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(_){}
-  cmxVT('ferme',function(){switchView(v)});
-  // Le focus revient à l'entrée du menu (un clavier repart d'où il était).
-  setTimeout(function(){var n=document.querySelector('.sidebar .nav-item[data-view="'+v+'"]');if(n&&n.offsetParent&&n.focus)try{n.focus({preventScroll:true})}catch(_){}},60);
+  // Le focus revient à l'entrée du menu (un clavier repart d'où il était), une fois la vue changée.
+  cmxVT('ferme',function(){
+    switchView(v);
+    setTimeout(function(){var n=document.querySelector('.sidebar .nav-item[data-view="'+v+'"]');if(n&&n.offsetParent&&n.focus)try{n.focus({preventScroll:true})}catch(_){}},60);
+  });
 }
 /* Le plein écran du navigateur (comme le Mode Trading) : toute la page, pour garder les fenêtres de l'app. */
 function cmxPleinEcran(){
