@@ -40,6 +40,7 @@ var LX_FORMES={
   'drawdown-max':['drawdown maximum','drawdown max','max drawdown','drawdown','perte max','=MLL'],
   'eod-drawdown':['drawdown EOD','EOD drawdown','end of day','=EOD'],
   'trailing-drawdown':['drawdown trailing intraday','drawdown trailing','trailing drawdown','trailing'],
+  'drawdown-solde':['drawdown trailing sur le solde','trailing sur le solde','drawdown sur le solde','balance-based trailing drawdown','balance-based trailing'],
   'drawdown-statique':['drawdown statique','static drawdown'],
   'dll':['perte max du jour','perte maximale journalière','perte journalière','daily loss limit','daily loss','=DLL'],
   'seuil-liquidation':['seuil de liquidation'],

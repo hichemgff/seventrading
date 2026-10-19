@@ -1286,9 +1286,10 @@ function swReglesHTML(){
 function swReglesCpfHTML(){
   var L=[];try{L=typeof cpfFirmes==='function'&&typeof cpfSwingFirme==='function'?cpfFirmes().filter(cpfSwingFirme):[]}catch(_){L=[]}
   if(!L.length)return '';
-  // les futures par leur nom, le forex et les CFD en nombre (le comparateur Swing les montre toutes)
-  var fu=L.filter(function(f){return f.marche!=='forex'}), fx=L.length-fu.length;
-  return '<button type="button" class="sw-rg-cpf" onclick="swVoirCpf()">'+swSF('moon')+'<span><b>Les prop firms qui gardent la nuit</b><em>'+swE(fu.map(function(f){return f.nom}).join(' · ')+(fx?(fu.length?' · ':'')+fx+' de forex et de CFD':''))+'</em></span>'+swSF('chevron_right')+'</button>';
+  // les futures par leur nom, le forex et les CFD, puis la crypto, en nombre (le comparateur Swing les montre toutes)
+  var fu=L.filter(function(f){return !f.marche||f.marche==='futures'}), fx=L.filter(function(f){return f.marche==='forex'}).length, cx=L.filter(function(f){return f.marche==='crypto'}).length;
+  var autres=[fx?fx+' de forex et de CFD':'',cx?cx+' de crypto':''].filter(Boolean).join(' · ');
+  return '<button type="button" class="sw-rg-cpf" onclick="swVoirCpf()">'+swSF('moon')+'<span><b>Les prop firms qui gardent la nuit</b><em>'+swE(fu.map(function(f){return f.nom}).join(' · ')+(autres?(fu.length?' · ':'')+autres:''))+'</em></span>'+swSF('chevron_right')+'</button>';
 }
 function swVoirCpf(){if(typeof cpf!=='undefined'){cpf.vue='liste';cpf.marche=''}if(typeof switchView==='function')switchView('comparateur');window.scrollTo(0,0)}
 

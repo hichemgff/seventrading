@@ -6,7 +6,7 @@
    - l'objectif d'un challenge atteint, toutes ses conditions tenues (challengeCycle :
      l'objectif, la constance, les jours de la firme) — « Valider le challenge » en
      un clic, à la date du jour où il l'a été (markChallengePassed(k, date)) ;
-   - le drawdown touché (EOD ou statique, ddEtat) : le solde au plus bas d'une séance —
+   - le drawdown touché (EOD, sur le solde ou statique, ddEtat) : le solde au plus bas d'une séance —
      trades clôturés, frais déduits, dans l'ordre de leurs sorties — sous le seuil
      de liquidation de ce jour-là. Seulement ce qui est sûr : le latent n'est pas
      connu, un drawdown « trailing » se lit à la main. « Marquer cramé » en un
@@ -57,7 +57,8 @@ function cvlObjectif(k,acc){
 }
 /* Le drawdown touché : séance après séance, le solde au plus bas (le relevé, dans l'ordre des sorties ; sans relevé, le
    résultat de la séance) face au seuil de liquidation du jour (EOD : le plus haut solde de clôture moins la base, plafonné au
-   départ ; statique : le départ moins la base). Le premier jour où il passe dessous. */
+   départ ; sur le solde : le plus haut solde clôturé moins la base, qui monte dès qu'un trade se ferme à un nouveau plus haut,
+   pendant la séance aussi ; statique : le départ moins la base). Le premier jour où il passe dessous. */
 function cvlDrawdown(k,acc){
   if(!acc||(acc.state||'active')!=='active'||typeof ddBase!=='function'||typeof ddType!=='function')return null;
   var base=ddBase(acc);if(!(base>0))return null;
@@ -83,9 +84,19 @@ function cvlDrawdown(k,acc){
     // un retrait sort du solde avant la séance du jour (il ne compte jamais comme une perte de trading)
     bal+=retraits[iso]||0;
     var bas,s=null;
-    if(I){var m=0;I.forEach(function(x){if(x.cum<m){m=x.cum;s=x.s}});bas=bal+m}
+    if(I&&type==='solde'){
+      // sur le solde, le seuil suit chaque trade clôturé à un nouveau plus haut : un trade ne le touche que sous le seuil du moment
+      var sj=seuil;
+      for(var q=0;q<I.length;q++){
+        var bq=bal+I[q].cum;
+        if(bq<=sj+.005)return {t:'drawdown',k:k,ph:ph,date:iso,s:I[q].s,bas:bq,seuil:sj,type:type,base:base,cle:'drawdown|'+iso};
+        sj=Math.max(sj,Math.min(size,bq-base));
+      }
+      seuil=sj;bas=null;
+    }
+    else if(I){var m=0;I.forEach(function(x){if(x.cum<m){m=x.cum;s=x.s}});bas=bal+m}
     else bas=bal+Math.min(0,pl);
-    if(pl!==0&&bas<=seuil+.005)return {t:'drawdown',k:k,ph:ph,date:iso,s:I?s:null,bas:bas,seuil:seuil,type:type,base:base,cle:'drawdown|'+iso};
+    if(bas!=null&&pl!==0&&bas<=seuil+.005)return {t:'drawdown',k:k,ph:ph,date:iso,s:I?s:null,bas:bas,seuil:seuil,type:type,base:base,cle:'drawdown|'+iso};
     bal+=pl;
     if(type!=='statique')seuil=Math.max(seuil,Math.min(size,bal-base));
   }
@@ -117,7 +128,7 @@ function cvlBandeauHTML(k){
     +'<button type="button" class="cvl-b" onclick="event.stopPropagation();cvlNon(\''+q+'\',\''+esc(P.cle)+'\')">Plus tard</button></div></div>';
   var raison='Drawdown touché le '+cvlJour(P.date)+heure+' (solde au plus bas '+cvlUsd(P.bas)+' pour un seuil de '+cvlUsd(P.seuil)+', d’après mes trades).';
   return '<div class="cvl" role="status" data-cvl="drawdown" data-casse="non"><span class="cvl-tu ko" aria-hidden="true">'+cvlIco('exclamationmark_triangle')+'</span>'
-    +'<div class="cvl-t"><b>Drawdown touché le '+esc(cvlJour(P.date))+esc(heure)+' ?</b><em>Au plus bas '+cvlUsd(P.bas)+(P.s!=null?' (trades clôturés, frais déduits)':'')+', pour un seuil de liquidation de '+cvlUsd(P.seuil)+' ('+(P.type==='statique'?'statique':'EOD')+', '+cvlUsd(P.base)+'). Ta firme l’a peut-être déjà fermé.</em></div>'
+    +'<div class="cvl-t"><b>Drawdown touché le '+esc(cvlJour(P.date))+esc(heure)+' ?</b><em>Au plus bas '+cvlUsd(P.bas)+(P.s!=null?' (trades clôturés, frais déduits)':'')+', pour un seuil de liquidation de '+cvlUsd(P.seuil)+' ('+(P.type==='statique'?'statique':P.type==='solde'?'sur le solde':'EOD')+', '+cvlUsd(P.base)+'). Ta firme l’a peut-être déjà fermé.</em></div>'
     +'<div class="cvl-a"><button type="button" class="cvl-b ko" data-r="'+esc(raison)+'" onclick="event.stopPropagation();markAccountBlown(\''+q+'\',{date:\''+P.date+'\',raison:this.dataset.r})">'+cvlIco('flame')+'Marquer cramé</button>'
     +'<button type="button" class="cvl-b" onclick="event.stopPropagation();cvlNon(\''+q+'\',\''+esc(P.cle)+'\')">Pas cramé</button></div></div>';
 }

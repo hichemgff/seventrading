@@ -142,8 +142,8 @@ function obInitiales(){
 function obTeinte(){return typeof jdAvTeinte==='function'?jdAvTeinte(obUid()):210}
 
 /* ─── Le comparateur : firmes, formules, tailles ─── */
-/* Les firmes qu'on propose : celles des comptes du style déclaré (cpfFirmesCompte du comparateur) — le Scalping seul n'a ni le
-   forex ni les programmes du swing seul ; qui déclare le swing (sw-ob.js, swbStyle) les a toutes. */
+/* Les firmes qu'on propose : celles des comptes du style déclaré (cpfFirmesCompte du comparateur) — le Scalping seul n'a pas les
+   programmes du swing seul (il a le forex et la crypto) ; qui déclare le swing (sw-ob.js, swbStyle) les a toutes. */
 function obModeComptes(){try{return typeof swbStyle==='function'&&swbStyle().sw?'swing':'scalping'}catch(_){return 'scalping'}}
 function obFirmes(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte(obModeComptes()):typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
 function obFirme(id){try{return id&&id!=='_autre'&&typeof cpfFirme==='function'?cpfFirme(id):null}catch(_){return null}}
@@ -862,7 +862,7 @@ function obReglagesHTML(c,enCours){
 /* Le panneau des règles : rempli depuis le comparateur (ou à la main), « Ajuster » ouvre les champs. Un compte démo n'a
    pas de prix (rien à acheter) ; libre, il n'a ni objectif ni drawdown imposés (« aucun »). */
 function obReglPanneauHTML(c){
-  var dd={eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD', dm=c.ph==='demo';
+  var dd=typeof ddTypeNom==='function'?ddTypeNom(c.ddType):({eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD'), dm=c.ph==='demo';
   var lig=function(l,v,k){return '<div class="ob-r"><span>'+l+'</span><b>'+v+'</b></div>'};
   var champ=function(l,k,v,ph){return '<label class="ob-champ mini"><span class="ob-champ-l">'+l+'</span><span class="ob-in usd"><input type="number" inputmode="decimal" min="0" step="any" data-ob-in="cpt" data-c="'+c.id+'" data-k="'+k+'" data-f="'+k+':'+c.id+'" value="'+(v==null||v===''?'':obEsc(v))+'" placeholder="'+(ph||'0')+'"></span></label>'};
   var h='<div class="ob-regl">'
@@ -1396,14 +1396,14 @@ async function obEcrire(){
         var dd=Number(c.dd)||0, dll=Number(c.dll)||0, clip=Number(c.clip)||(R.clipOn?R.clip:3)||3;
         var cible=Number(c.obj)||0;
         var acc={phase:phase,state:'active',size:size,
-          ddType:['trailing','statique'].indexOf(c.ddType)>=0?c.ddType:'eod',
+          ddType:['trailing','statique','solde'].indexOf(c.ddType)>=0?c.ddType:'eod',
           createdAt:ouv,
           propFirm:firme,displayName:nom,drawdown:dd,dailyLoss:dll,clipSize:clip,
           rules:[
             {label:'CLIP SIZE',value:String(clip),desc:'contrats max par trade',kind:'clip'},
             // Un compte démo libre n'a ni drawdown ni perte max imposés : « Aucun », pas « $0 ».
             dm&&!dd?{label:'DRAWDOWN',value:'Aucun',desc:'pas de drawdown imposé',kind:'danger'}
-              :{label:'DRAWDOWN',value:money2(dd),desc:'perte totale tolérée'+(c.cpf?' · '+({eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD'):''),kind:'danger'},
+              :{label:'DRAWDOWN',value:money2(dd),desc:'perte totale tolérée'+(c.cpf?' · '+(typeof ddTypeNom==='function'?ddTypeNom(c.ddType):({eod:'EOD',trailing:'trailing',statique:'statique'}[c.ddType]||'EOD')):''),kind:'danger'},
             dll>0||(!c.cpf&&!dm)?{label:'DAILY LOSS LIMIT',value:money2(dll),desc:'stop trading si atteint',kind:'danger'}:{label:'DAILY LOSS LIMIT',value:'Aucune',desc:'pas de perte max par jour',kind:'danger'}
           ],
           // Un compte démo libre n'a pas d'objectif (0) ; aux règles d'une firme, celui du comparateur.

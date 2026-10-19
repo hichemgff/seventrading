@@ -24,7 +24,8 @@ var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',
   daytraders:'daytraders',the5ersfutures:'the5ers-futures',the5ers:['the5ers','the5ers-futures'],fivepercent:['the5ers','the5ers-futures'],elitetrader:'elite-trader-funding',etf:'elite-trader-funding',
   ftmo:'ftmo',fundednextcfd:'fundednext-cfd',fundednextstellar:'fundednext-cfd',stellar:'fundednext-cfd',
   fxify:'fxify',blueguardian:'blue-guardian',maven:'maven-trading',maventrade:'maven-trading',
-  fundingpips:'fundingpips',e8markets:'e8-markets',e8funding:'e8-markets',e8:'e8-markets',alphacapital:'alpha-capital-group',acg:'alpha-capital-group'};
+  fundingpips:'fundingpips',e8markets:'e8-markets',e8funding:'e8-markets',e8:'e8-markets',alphacapital:'alpha-capital-group',acg:'alpha-capital-group',
+  breakoutprop:'breakout',cryptofund:'crypto-fund-trader',cft:'crypto-fund-trader',tradeifycrypto:'tradeify-247'};
 /* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
 function cpfPfTrouver(nom){
   var n=cpfPfNorm(nom); if(!n)return null;
@@ -88,14 +89,15 @@ function cpfPfCompleter(data){
     var g=cat[k]; if(g.cpf&&g.cpf.f)return;
     var f=cpfPfTrouver(g.nom); if(f&&!nomDe[f.id])nomDe[f.id]=g.nom;
   });
-  // Le forex et les programmes du swing seul n'entrent au catalogue que d'un membre qui a le swing (jdASwing) : celui du
-  // Scalping seul n'en a pas besoin (son document reste léger), et Cycles ne les montre qu'en mode Swing.
-  var sw=typeof jdASwing==='function'?!!jdASwing(data):false;
+  // Les programmes du swing seul n'entrent au catalogue que d'un membre qui a le swing (jdASwing) ; le forex et la crypto, que
+  // d'un membre qui a le swing ou un compte chez une firme de ce marché (cpfMarchesMembre) : celui des futures seuls n'en a pas
+  // besoin (son document reste léger), et Cycles ne les lui montre pas.
+  var sw=typeof jdASwing==='function'?!!jdASwing(data):false, MM=typeof cpfMarchesMembre==='function'?cpfMarchesMembre(data):{futures:1};
   cpfFirmes().forEach(function(f){
     (f.evals||[]).forEach(function(p){
       var cle=f.id+'/'+p.id;
       if(pris[cle]||ret.indexOf(cle)>=0)return;
-      if(!sw&&!cpfPourScalping(f,p))return;
+      if(!sw&&(!cpfPourScalping(f,p)||!MM[cpfMarcheDe(f)]))return;
       if(!(p.tailles||[]).some(function(t){return t.t&&cpfPrix(t)!=null}))return;
       var k=('CPF'+f.id+p.id).toUpperCase().replace(/[^A-Z0-9]/g,''); while(cat[k])k+='X';
       if(!nomDe[f.id])nomDe[f.id]=f.nom;

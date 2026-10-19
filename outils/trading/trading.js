@@ -1516,7 +1516,7 @@ function mtCompteHTML(x,now,PL,logo,sansFirme){
         :x.sw?'<span class="mt-flat sw" data-tip="'+esc('Sa formule garde la nuit'+(x.sw.weekend?' et le week-end':'')+(x.sw.limite?' · '+x.sw.limite:''))+'">'+mtIco('lune')+'<span>'+(x.sw.weekend?'Nuit et week-end':'Garde la nuit')+'</span></span>':'')
     +'</header>'
     +'<div class="mt-cpt-g">'
-      +(E?'<div class="mt-kv dd '+(ddPct<25?'rouge':ddPct<50?'ambre':'')+'" data-tip="'+esc('Restant sur '+mtUsd(E.base)+' · '+({eod:'EOD',trailing:'trailing : la dernière valeur saisie après une séance',statique:'statique'}[E.type]||''))+'"><em>Drawdown</em><b>'+mtUsd(E.room)+'</b><i style="--w:'+(ddPct||0).toFixed(1)+'%"></i></div>'
+      +(E?'<div class="mt-kv dd '+(ddPct<25?'rouge':ddPct<50?'ambre':'')+'" data-tip="'+esc('Restant sur '+mtUsd(E.base)+' · '+({eod:'EOD',trailing:'trailing : la dernière valeur saisie après une séance',solde:'sur le solde : ton plus haut solde clôturé moins la base',statique:'statique'}[E.type]||''))+'"><em>Drawdown</em><b>'+mtUsd(E.room)+'</b><i style="--w:'+(ddPct||0).toFixed(1)+'%"></i></div>'
         :'<div class="mt-kv" data-tip="Drawdown non renseigné"><em>Drawdown</em><b class="gris">—</b></div>')
       +'<div class="mt-kv" data-tip="'+esc(dll?'Perte max du jour'+(E&&E.jourPL?' · P&L saisi aujourd’hui : '+mtUsd(E.jourPL):' : le stop de la journée'):'Pas de perte max du jour chez la firme')+'"><em>Perte max</em><b>'+(dll?mtUsd(dll):'Aucune')+'</b></div>'
       +'<div class="mt-kv"'+(tl.b?' data-tip="'+esc(tl.s)+'"':'')+'><em>Taille max</em><b>'+(tl.b?esc(tl.b):'—')+'</b></div>'

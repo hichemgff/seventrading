@@ -564,7 +564,9 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
 .cpf-zone .cpx-sw-seg{flex:0 0 auto;display:inline-flex;padding:2px;border-radius:999px}
 .cpf-zone .cpx-sw-seg button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap}
 .cpf-zone .cpx-sw-seg button:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:1px}
-/* Le comparateur Swing : ses firmes rangées par marché (futures, forex et CFD) */
+/* Le comparateur Scalping : le marché (Tout · Futures · Forex et CFD · Crypto) sous la phrase du bandeau */
+.cpf-zone .cpx-hero .cpx-mk-sc{margin-top:14px}
+/* Le comparateur Swing : ses firmes rangées par marché (futures, forex et CFD, crypto) */
 .cpf-zone .cpx-sw-gs{display:flex;flex-direction:column;gap:12px}
 .cpf-zone .cpx-sw-g{display:flex;flex-direction:column;gap:7px}
 .cpf-zone .cpx-sw-gl{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:rgba(235,235,245,.62)}
@@ -614,6 +616,7 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
   .cpf-zone .cpx-sw{padding:12px;border-radius:18px}
   .cpf-zone .cpx-sw-seg{flex:1 1 100%;order:3}
   .cpf-zone .cpx-sw-seg button{flex:1;text-align:center;min-height:40px}
+  .cpf-zone .cpx-hero .cpx-mk-sc{display:flex;width:100%}
   .cpf-zone .cpx-sw-fi{flex:1 1 100%}
   .cpf-zone .cpx-sw-fi small{max-width:none}
   .cpf-zone .cpx-actifs .cpx-swt{min-height:40px}

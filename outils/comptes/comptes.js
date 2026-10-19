@@ -402,7 +402,7 @@ function cptLigneHTML(E){
     g='Constance '+Math.round(E.ch.R.c*100)+' %';d='objectif porté à <b>'+cptM(E.ch.eff)+'</b>';
   }else if(E.dd){
     var D=E.dd, nv=ddNiveau(D);cls=nv==='ko'?'l-ko':nv==='mi'?'l-mi':'';
-    g='Drawdown '+({eod:'EOD',trailing:'trailing',statique:'statique'}[D.type])+(D.type==='trailing'&&D.aSaisir?' · à saisir':'');
+    g='Drawdown '+(typeof ddTypeNom==='function'?ddTypeNom(D.type):D.type)+(D.type==='trailing'&&D.aSaisir?' · à saisir':'');
     d='<b>'+cptM(D.room)+'</b> / '+cptM(D.base);
   }else if(E.der){
     var v=parseFloat(E.der.pl)||0;

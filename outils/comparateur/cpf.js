@@ -147,35 +147,60 @@ function cpfNewsCat(t){return /^autoris/i.test(String(t||'').trim())?'ok':'restr
    scalping », « que le comparateur swing apparaisse que sur le mode swing et vice versa pour le scalping », et « des prop
    firms forex, ce que les swingeurs ont l'habitude de trader ») : le mode du tableau de bord (outils/swing/mode.js : jdMode,
    la bascule Scalping · Swing de la barre du haut) choisit le comparateur, rien ne le change ici. Celui du mode Swing
-   (cpf.swing) ne montre que les formules qui gardent la nuit (cpfPourSwing ; cpf.swingWe : et le week-end), en futures et en
-   forex (cpf.marche : '' tout, 'futures', 'forex') ; celui du mode Scalping, les futures (cpfPourScalping), sans les firmes de
-   forex et de CFD (f.marche === 'forex') ni les formules pensées pour le swing seul (swingSeul, sur la formule ou sur la
-   firme : le programme Swing de The5ers Futures, Diamond Hands d'Elite Trader Funding). */
+   (cpf.swing) ne montre que les formules qui gardent la nuit (cpfPourSwing ; cpf.swingWe : et le week-end) ; celui du mode
+   Scalping, toutes, sauf les formules pensées pour le swing seul (swingSeul, sur la formule ou sur la firme : le programme
+   Swing de The5ers Futures, Diamond Hands d'Elite Trader Funding, le compte Swing de FTMO, Alpha Swing, l'option Swing de
+   FundingPips). Trois marchés (f.marche : '' les futures, 'forex' le forex et les CFD, 'crypto' la crypto ; demande de
+   l'utilisateur, 19 octobre 2026 : « je me demande si les scalpeurs tradent sur forex / CFD » — oui — et « on devrait rajouter
+   les prop firms crypto aussi ») : cpf.marche ('' tout, 'futures', 'forex', 'crypto') ; le Scalping s'ouvre sur les futures,
+   le Swing sur tout. */
 function cpfSwing(p){var s=p&&p.swing;return s&&(s.nuit||s.weekend)?s:null}
 function cpfSwingFirme(f){return ((f&&f.evals)||[]).concat((f&&f.finances)||[]).some(function(p){return !!cpfSwing(p)})}
 function cpfSwingPasse(o){var s=cpfSwing(o.p);return !!s&&!!s.nuit&&(!cpf.swingWe||!!s.weekend)}
 function cpfModeTableau(){try{return typeof jdMode==='function'?jdMode():'scalping'}catch(_){return 'scalping'}}
 function cpfForex(f){return !!f&&f.marche==='forex'}
+function cpfCrypto(f){return !!f&&f.marche==='crypto'}
+// Le marché d'une firme : 'futures', 'forex' (le forex et les CFD) ou 'crypto' ; et son nom.
+function cpfMarcheDe(f){return cpfForex(f)?'forex':cpfCrypto(f)?'crypto':'futures'}
+function cpfFutures(f){return cpfMarcheDe(f)==='futures'}
+var CPF_MARCHES=[['futures','Futures'],['forex','Forex et CFD'],['crypto','Crypto']];
+// Les marchés présents dans des offres (l'ordre de CPF_MARCHES).
+function cpfMarchesDe(O){var v={};(O||[]).forEach(function(o){v[cpfMarcheDe(o.f||o)]=1});return CPF_MARCHES.filter(function(x){return v[x[0]]}).map(function(x){return x[0]})}
 function cpfSwingSeul(f,p){return !!((f&&f.swingSeul)||(p&&p.swingSeul))}
 function cpfPourSwing(f,p){var s=cpfSwing(p);return !!(s&&s.nuit)}
-function cpfPourScalping(f,p){return !cpfForex(f)&&!cpfSwingSeul(f,p)}
+function cpfPourScalping(f,p){return !cpfSwingSeul(f,p)}
 // Une formule a-t-elle sa place dans le comparateur du mode m (le mode du tableau de bord par défaut) ?
 function cpfDuMode(f,p,m){return (m||cpfModeTableau())==='swing'?cpfPourSwing(f,p):cpfPourScalping(f,p)}
 // Une firme y a sa place si l'une de ses formules (évaluation ou financée) l'a.
 function cpfFirmeDuMode(f,m){return ((f&&f.evals)||[]).concat((f&&f.finances)||[]).some(function(p){return cpfDuMode(f,p,m)})}
 function cpfFirmesMode(m){return cpfFirmes().filter(function(f){return cpfFirmeDuMode(f,m)})}
 /* Noter un compte qu'on a déjà (l'assistant de création, l'onboarding, le centre d'ajout) n'est pas en choisir un : en mode
-   Scalping, les futures sans les formules du swing seul ; en mode Swing, toutes (un compte des deux modes peut être chez
-   n'importe quelle firme de futures, et « Ce compte l'autorise » d'Où swinguer garde la nuit là où la firme le permet). */
+   Scalping, toutes sauf les formules du swing seul ; en mode Swing, toutes (un compte des deux modes peut être chez
+   n'importe quelle firme, et « Ce compte l'autorise » d'Où swinguer garde la nuit là où la firme le permet). */
 function cpfPourCompte(f,p,m){return (m||cpfModeTableau())==='swing'||cpfPourScalping(f,p)}
 function cpfFirmesCompte(m){return cpfFirmes().filter(function(f){return ((f.evals||[]).concat(f.finances||[])).some(function(p){return cpfPourCompte(f,p,m)})})}
 // Le marché d'une firme, en mots.
-function cpfMarcheNom(f){return cpfForex(f)?'Forex et CFD':'Futures'}
+function cpfMarcheNom(f){return {forex:'Forex et CFD',crypto:'Crypto'}[cpfMarcheDe(f)]||'Futures'}
+/* Les marchés d'un membre : les futures toujours ; le forex et la crypto dès qu'il a un compte chez une firme de ce marché.
+   Cycles et Réinvestir du mode Scalping ne proposent que ceux-là (le comparateur, lui, les montre tous, à un clic) : un trader
+   de futures n'y voit pas quinze prop firms de forex et de crypto. Gardé tant que ses comptes ne changent pas. */
+var CPF_MM={sig:'',M:null};
+function cpfMarchesMembre(d){
+  var A=((d||(typeof getUserData==='function'?getUserData():null))||{}).accounts||{}, K=Object.keys(A);
+  var sig=K.length+'|'+K.map(function(k){var a=A[k]||{};return (a.cpf&&a.cpf.f)||a.propFirm||''}).join(',');
+  if(CPF_MM.sig===sig&&CPF_MM.M)return CPF_MM.M;
+  var M={futures:1};
+  K.forEach(function(k){var a=A[k]||{},f=null;
+    try{f=a.cpf&&a.cpf.f&&typeof cpfFirme==='function'?cpfFirme(a.cpf.f):null;if(!f&&a.propFirm&&typeof cpfPfTrouver==='function')f=cpfPfTrouver(a.propFirm)}catch(_){f=null}
+    if(f)M[cpfMarcheDe(f)]=1});
+  CPF_MM.sig=sig;CPF_MM.M=M;return M;
+}
 // Le comparateur suit le mode du tableau de bord ; en changeant de mode, ses réglages du swing repartent de zéro.
 function cpfSwingInit(){
   var m=cpfModeTableau();
   if(cpf.swingDe===m)return;
-  cpf.swingDe=m;cpf.swing=m==='swing';cpf.swingWe=false;cpf.marche='';cpf.swingAutres=false;
+  // le Scalping s'ouvre sur les futures (le comparateur et les guides), le Swing sur tous les marchés
+  cpf.swingDe=m;cpf.swing=m==='swing';cpf.swingWe=false;cpf.marche=m==='swing'?'':'futures';cpf.gf=m==='swing'?'tout':'futures';cpf.swingAutres=false;
 }
 /* La nuit d'un compte : celle de sa formule (P), sinon ce que disent toutes les formules de sa firme pour sa phase (un
    compte DayTraders.com sans formule : elles gardent toutes la nuit et le week-end). null : tout se ferme chaque soir, ou on
@@ -189,7 +214,7 @@ function cpfSwingCompte(F,P,a){
   return {nuit:true,weekend:S.every(function(x){return !!x.weekend}),limite:lim,note:'',src:S[0].src||''};
 }
 function cpfSwingWe(v){cpf.swingWe=!!v;cpxRe()}
-function cpfMarche(v){cpf.marche=v==='futures'||v==='forex'?v:'';cpxRe()}
+function cpfMarche(v){cpf.marche=v==='futures'||v==='forex'||v==='crypto'?v:'';cpxRe()}
 /* L'heure de clôture d'une firme (f.flat, écrite à l'heure de Paris pour un écart de 6 h avec New York) : celle de New
    York, et celle de Paris aujourd'hui (l'écart n'est que de 5 h deux semaines par an, au changement d'heure). */
 function cpfDecalNY(){
@@ -216,14 +241,22 @@ function cpfPastillesFormule(p){
   var n=/\d\s*-\s*step|[ée]tapes?/i.test(String(p&&p.nom||''))?0:cpfEtapes(p);
   return (p.type==='direct'?' <em class="cpf-direct">Direct</em>':'')+(n?' <em class="cpf-direct cpf-etapes" data-tip="'+esc('Une évaluation en '+n+' étapes : un objectif à atteindre à chacune')+'">'+n+' étapes</em>':'');
 }
-// Dans le comparateur Swing, sur « Tout », chaque offre dit son marché (futures, ou forex et CFD).
-function cpxMarcheMot(f){return cpf.swing&&!cpf.marche?'<i class="cpx-mk'+(cpfForex(f)?' fx':'')+'">'+(cpfForex(f)?'Forex et CFD':'Futures')+'</i>':''}
+// Sur « Tout », chaque offre dit son marché (futures, forex et CFD, crypto).
+function cpxMarcheMot(f){return !cpf.marche?'<i class="cpx-mk'+(cpfForex(f)?' fx':cpfCrypto(f)?' cx':'')+'">'+cpfMarcheNom(f)+'</i>':''}
 // L'objectif d'une évaluation, et celui de la deuxième (et de la troisième) étape s'il y en a.
 function cpfObjectifs(l){return [l&&l.objectif,l&&l.objectif2,l&&l.objectif3].filter(function(v){return v!=null&&v!==''&&!isNaN(v)}).map(Number)}
 function cpfObjTxt(l){var O=cpfObjectifs(l);return O.length?O.map(function(v){return cpfUSD(v)}).join(' puis '):'—'}
 function cpfObjSuite(l){var O=cpfObjectifs(l);return O.length>1?'<small class="cpx-o2">puis '+O.slice(1).map(function(v){return cpfUSD(v)}).join(' puis ')+'</small>':''}
 var CPF_MODELES={fixed_cap:'Plafond fixe',buffer_then_free:'Buffer puis libre',progressive:'Progressif',min_request:'Retrait minimum',percent_cap:'Plafond en %'};
-var CPF_DD={EOD:'Fin de journée',TRAIL:'Trailing intraday',STATIC:'Statique',INTRADAY:'Intraday'};
+/* Les types de drawdown : EOD (le plus haut solde de fin de journée), TRAIL (le trailing intraday : le plus haut de l'équité,
+   gains latents compris), BALANCE (le trailing sur le solde : le plus haut solde clôturé, trade après trade, sans les gains
+   latents — « balance-based trailing », le trailing de la plupart des prop firms de forex ; demande de l'utilisateur, 19 octobre
+   2026 : « rajoute le terme en plus pour le drawdown »), STATIC (fixe), INTRADAY (le trailing intraday qui se fige). */
+var CPF_DD={EOD:'Fin de journée',TRAIL:'Trailing intraday',BALANCE:'Trailing sur le solde',STATIC:'Statique',INTRADAY:'Intraday'};
+var CPF_DD_OPTS=[['EOD','EOD'],['TRAIL','Trailing'],['BALANCE','Sur le solde'],['STATIC','Statique'],['INTRADAY','Intraday']];
+// Les types de drawdown à filtrer : ceux des offres du comparateur (et un type déjà choisi).
+function cpfDdOpts(O,on){var v={};(O||[]).forEach(function(o){v[o.l.ddType]=1});var sel=((cpf.f[on]||{}).dd)||[];
+  return CPF_DD_OPTS.filter(function(x){return v[x[0]]||sel.indexOf(x[0])>=0})}
 
 /* ─── Les lignes ─── */
 // Les offres du comparateur du mode (celui du tableau de bord, ou m) : le Swing et le Scalping ne se mêlent jamais.
@@ -243,14 +276,15 @@ function cpfOffres(onglet,m){
 var CPF_TAILLES=[25000,50000,75000,100000,150000,200000,250000,300000];
 // Les tailles du rail : les plus courantes (le forex vend aussi des 5K et des 10K) ; les autres restent dans Affiner.
 var CPF_TAILLES_RAIL=[5000,10000,25000,50000,75000,100000,150000,200000,250000,300000];
-/* Le rail des tailles : en scalping, celui d'avant (de 25K à 300K) ; en swing, aussi les 5K et 10K du forex, mais sept au plus
-   (celles qui ont le plus d'offres, à égalité les plus courantes ; une taille choisie y reste toujours), le reste dans Affiner. */
+/* Le rail des tailles, celles du marché choisi : sur les futures du Scalping, celui d'avant (de 25K à 300K) ; ailleurs (le Swing,
+   le forex, la crypto, « Tout »), aussi les 5K et 10K, mais sept au plus (celles qui ont le plus d'offres, à égalité les plus
+   courantes ; une taille choisie y reste toujours), le reste dans Affiner. */
 var CPF_TAILLES_PRIO=[50000,100000,25000,10000,150000,200000,5000,75000,250000,300000];
 function cpxRailTailles(base,ta){
-  var rail=cpf.swing?CPF_TAILLES_RAIL:CPF_TAILLES, n={};
+  var large=cpf.swing||cpf.marche!=='futures', rail=large?CPF_TAILLES_RAIL:CPF_TAILLES, n={};
   (base||[]).forEach(function(o){var t=+o.l.t;if(rail.indexOf(t)>=0)n[t]=(n[t]||0)+1});
   var L=Object.keys(n).map(Number);
-  if(cpf.swing&&L.length>7){
+  if(large&&L.length>7){
     var sel=(ta||[]).map(Number);
     L.sort(function(a,b){var sa=sel.indexOf(a)>=0,sb=sel.indexOf(b)>=0;if(sa!==sb)return sa?-1:1;return (n[b]-n[a])||(CPF_TAILLES_PRIO.indexOf(a)-CPF_TAILLES_PRIO.indexOf(b))});
     L=L.slice(0,Math.max(7,sel.length));
@@ -268,7 +302,7 @@ function cpfDefs(onglet){
     {k:'firmes',l:'Propfirm',multi:true,o:firmes,v:function(o){return o.f.id},firme:true},
     {k:'tailles',l:'Taille',multi:true,o:tailles,v:function(o){return o.l.t},taille:true},
     {k:'coh',l:'Cohérence',o:[['aucune','Aucune'],['souple','Souple'],['stricte','Stricte (≤ 25 %)']],v:function(o){return cpfCohCat(o.l.coherence)}},
-    {k:'dd',l:'Drawdown',multi:true,o:[['EOD','EOD'],['TRAIL','Trailing'],['STATIC','Statique']],v:function(o){return o.l.ddType}},
+    {k:'dd',l:'Drawdown',multi:true,o:cpfDdOpts(O,'fin'),v:function(o){return o.l.ddType}},
     {k:'dll',l:'DLL financé',o:[['sans','Sans'],['avec','Avec']],v:function(o){return cpfDllCat(o.l.dll)}},
     {k:'split',l:'Profit split',o:[['90','90 %'],['80','80 %'],['prog','Progressif ou 100 %']],v:function(o){return cpfSplitCat(o.l.split)}},
     {k:'modele',l:'Modèle de payout',multi:true,o:Object.keys(CPF_MODELES).map(function(k){return [k,CPF_MODELES[k]]}),v:function(o){return o.l.modele}},
@@ -282,7 +316,7 @@ function cpfDefs(onglet){
     {k:'tailles',l:'Taille',multi:true,o:tailles,v:function(o){return o.l.t},taille:true},
     {k:'type',l:'Type de compte',o:[['eval','Évaluation'],['direct','Direct']],v:function(o){return o.p.type==='direct'?'direct':'eval'}},
     {k:'act',l:'Activation',o:[['gratuite','Gratuite'],['payante','Payante']],v:function(o){return Number(o.l.activation)>0?'payante':'gratuite'}},
-    {k:'dd',l:'Drawdown',multi:true,o:[['EOD','EOD'],['TRAIL','Trailing'],['STATIC','Statique'],['INTRADAY','Intraday']],v:function(o){return o.l.ddType}},
+    {k:'dd',l:'Drawdown',multi:true,o:cpfDdOpts(O,'eval'),v:function(o){return o.l.ddType}},
     {k:'plats',l:'Plateforme',multi:true,o:plats,v:function(o){return o.l.plateformes||[]}},
     {k:'cons',l:'Constance',o:[['aucune','Aucune'],['souple','Souple'],['stricte','Stricte (≤ 25 %)']],v:function(o){return cpfConstanceCat(o.l)}},
     {k:'dll',l:'Daily Loss Limit',o:[['sans','Sans'],['avec','Avec']],v:function(o){return o.l.dll?'avec':'sans'}},
@@ -316,7 +350,7 @@ function cpfFiltrer(L,onglet,sauf){
     if(pre&&sauf!=='preset'&&!pre.t(o))return false;
     if(q&&(o.f.nom+' '+o.p.nom).toLowerCase().indexOf(q)<0)return false;
     if(cpf.swing&&sauf!=='swing'&&!cpfSwingPasse(o))return false;
-    if(cpf.swing&&cpf.marche&&sauf!=='marche'&&(cpf.marche==='forex')!==cpfForex(o.f))return false;
+    if(cpf.marche&&sauf!=='marche'&&cpf.marche!==cpfMarcheDe(o.f))return false;
     return true;
   });
 }
@@ -477,7 +511,7 @@ function cpfListeHTML(){
   return '<div class="cpx'+(cpf.swing?' cpx-mode-sw':'')+'" data-casse="non">'
     +cpxHeroHTML(on,base)
     +(on==='eval'?cpxIntentsHTML(tout):'')
-    +cpxBarHTML(on,tout,L)
+    +cpxBarHTML(on,base,L)
     +(cpf.swing?cpxSwingHTML(on,tout):'')
     +cpxActifsHTML(on,L)
     +(L.length
@@ -490,11 +524,23 @@ function cpfListeHTML(){
     +(cpf.sel.length?cpfSelBarHTML():'')
   +'</div>';
 }
-// Les offres que montre le comparateur avant les filtres du trader : en mode Swing, la nuit seule ou la nuit et le week-end,
-// et le marché choisi (futures, forex et CFD).
+// Les offres que montre le comparateur avant les filtres du trader : le marché choisi (futures, forex et CFD, crypto) et, en
+// mode Swing, la nuit seule ou la nuit et le week-end.
 function cpfBase(tout){
-  if(!cpf.swing)return tout;
-  return tout.filter(function(o){return cpfSwingPasse(o)&&(!cpf.marche||(cpf.marche==='forex')===cpfForex(o.f))});
+  return tout.filter(function(o){return (!cpf.swing||cpfSwingPasse(o))&&(!cpf.marche||cpf.marche===cpfMarcheDe(o.f))});
+}
+/* Le marché, en sélecteur segmenté : Tout, puis ceux qui ont des offres dans le comparateur du mode. Rien quand il n'y en a qu'un
+   (un Firestore d'avant le forex : les futures seuls). */
+function cpxMarcheSegHTML(tout,cls){
+  var M=cpfMarchesDe(tout);if(M.length<2)return '';
+  var segM=function(v,lib){var o=(cpf.marche||'')===v;return '<button type="button" role="radio" aria-checked="'+o+'" tabindex="'+(o?0:-1)+'" class="'+(o?'on':'')+'" data-v="'+v+'" onclick="cpfMarche(\''+v+'\')">'+lib+'</button>'};
+  return '<div class="cpx-sw-seg cpx-sw-mk'+(cls?' '+cls:'')+'" role="radiogroup" aria-label="Le marché" onkeydown="cpxSwMkTouche(event)">'+segM('','Tout')
+    +M.map(function(m){return segM(m,(CPF_MARCHES.find(function(x){return x[0]===m})||[m,m])[1])}).join('')+'</div>';
+}
+// « de futures », « de forex et de CFD », « de crypto », ou les trois sur « Tout »
+function cpxMarcheDit(base){
+  var m=cpf.marche;if(m)return {futures:'de futures',forex:'de forex et de CFD',crypto:'de crypto'}[m]||'';
+  var M=cpfMarchesDe(base);return M.length>1?'('+M.map(function(x){return {futures:'futures',forex:'forex et CFD',crypto:'crypto'}[x]}).join(', ')+')':M.length?{futures:'de futures',forex:'de forex et de CFD',crypto:'de crypto'}[M[0]]:'';
 }
 /* Le bandeau : le titre et, en évaluation, trois offres à la une ; en financé, trois repères. */
 function cpxHeroHTML(on,base){
@@ -531,7 +577,8 @@ function cpxHeroHTML(on,base){
   nF=cpfUniq(base.map(function(o){return o.f.id})).length;
   return '<div class="cpx-hero"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor · scalping</span>'
     +'<h1>'+(on==='fin'?'Ce qui t’attend une fois <em>financé</em>.':'Trouve le compte qui te <em>ressemble</em>.')+'</h1>'
-    +'<p>'+base.length+' comptes '+(on==='fin'?'financés':'d’évaluation')+' chez '+nF+' prop firms de futures, lus et mis à plat par Minotor.</p></div>'+cote+'</div>';
+    +'<p>'+base.length+' comptes '+(on==='fin'?'financés':'d’évaluation')+' chez '+nF+' prop firms '+cpxMarcheDit(base)+', lus et mis à plat par Minotor.</p>'
+    +cpxMarcheSegHTML(cpfOffres(on),'cpx-mk-sc')+'</div>'+cote+'</div>';
 }
 /* Les raccourcis : ce que le trader cherche, pas des filtres. */
 var CPX_INTENTS={budget:['Petit budget','Tout compris sous 100 $'],notes:['Les mieux notés','Note Minotor de 8/10 et plus'],
@@ -551,15 +598,13 @@ function cpxSwingHTML(on,tout){
   var sw=cpfBase(tout), parF={}, ordre=[];
   sw.forEach(function(o){if(!parF[o.f.id]){parF[o.f.id]={f:o.f,p:[]};ordre.push(o.f.id)}if(parF[o.f.id].p.indexOf(o.p)<0)parF[o.f.id].p.push(o.p)});
   var seg=function(v,lib){var o=cpf.swingWe===v;return '<button type="button" role="radio" aria-checked="'+o+'" tabindex="'+(o?0:-1)+'" class="'+(o?'on':'')+'" onclick="cpfSwingWe('+v+')">'+lib+'</button>'};
-  var segM=function(v,lib){var o=(cpf.marche||'')===v;return '<button type="button" role="radio" aria-checked="'+o+'" tabindex="'+(o?0:-1)+'" class="'+(o?'on':'')+'" onclick="cpfMarche(\''+v+'\')">'+lib+'</button>'};
   var bouton=function(id){var x=parF[id];
     return '<button type="button" class="cpx-sw-fi" role="listitem" onclick="cpfAller(\'guide\',\''+cpfJs(id)+'\')" data-tip="'+esc('Le guide '+x.f.nom+(x.f.swingNote?' · '+x.f.swingNote:''))+'">'+cpfLogo(x.f,'xs')
       +'<span><b>'+esc(x.f.nom)+'</b><small>'+esc(x.p.map(function(p){return p.nom}).join(' · '))+'</small></span></button>'};
-  var fut=ordre.filter(function(id){return !cpfForex(parF[id].f)}), fx=ordre.filter(function(id){return cpfForex(parF[id].f)});
   var groupe=function(L,lib){return L.length?'<div class="cpx-sw-g"><span class="cpx-sw-gl">'+lib+'<i>'+L.length+'</i></span><div class="cpx-sw-f" role="list" aria-label="'+esc(lib)+'">'+L.map(bouton).join('')+'</div></div>':''};
-  var firmes=groupe(fut,'Futures')+groupe(fx,'Forex et CFD');
+  var firmes=CPF_MARCHES.map(function(m){return groupe(ordre.filter(function(id){return cpfMarcheDe(parF[id].f)===m[0]}),m[1])}).join('');
   // Celles qui n'y sont pas, du marché choisi : elles ferment tout chaque soir, ou le week-end (la nuit seule).
-  var duMarche=cpfFirmes().filter(function(f){return !parF[f.id]&&(!cpf.marche||(cpf.marche==='forex')===cpfForex(f))});
+  var duMarche=cpfFirmes().filter(function(f){return !parF[f.id]&&(!cpf.marche||cpf.marche===cpfMarcheDe(f))});
   var nuitDe=function(f){return ((on==='fin'?f.finances:f.evals)||[]).some(function(p){var s=cpfSwing(p);return s&&s.nuit})};
   var nuitSeule=cpf.swingWe?duMarche.filter(nuitDe):[], autres=duMarche.filter(function(f){return !nuitDe(f)});
   var ligne=function(f,txt,ven){var h=cpfFlat(f);
@@ -571,7 +616,7 @@ function cpxSwingHTML(on,tout){
     +'<div class="cpx-sw-h"><i class="cpx-sw-i" aria-hidden="true">'+cpxIc('lune')+'</i>'
       +'<div class="cpx-sw-t"><b>Le comparateur Swing</b>'
         +'<span>'+(cpf.swingWe?'Seulement les comptes qui gardent ta position la nuit et le week-end.':'Seulement les comptes qui gardent ta position la nuit.')+'</span></div>'
-      +'<div class="cpx-sw-seg cpx-sw-mk" role="radiogroup" aria-label="Le marché" onkeydown="cpxSwMkTouche(event)">'+segM('','Tout')+segM('futures','Futures')+segM('forex','Forex et CFD')+'</div>'
+      +cpxMarcheSegHTML(tout)
       +'<div class="cpx-sw-seg cpx-sw-we" role="radiogroup" aria-label="Ce que tu gardes" onkeydown="cpxSwSegTouche(event)">'+seg(false,'La nuit')+seg(true,'Nuit et week-end')+'</div></div>'
     +(firmes?'<div class="cpx-sw-gs">'+firmes+'</div>':'<p class="cpx-sw-0">Aucune prop firm ne garde la nuit '+(cpf.swingWe?'et le week-end ':'')+'avec ces réglages.</p>')
     +(nA?'<button type="button" class="cpx-sw-ab" aria-expanded="'+!!cpf.swingAutres+'" aria-controls="cpx-sw-al" onclick="cpf.swingAutres=!cpf.swingAutres;renderComparateur()">'
@@ -585,7 +630,8 @@ function cpxSwingHTML(on,tout){
 // L'exception d'une firme qui ferme tout chaque soir : son live, qui garde la nuit (Alpha Prime, l'ancien Live de Tradeify).
 function cpfSwingExc(f){var P=String(f&&f.swingNote||'').split(/\.\s+|\s;\s/);for(var i=0;i<P.length;i++)if(/permis|permet/i.test(P[i]))return P[i].replace(/\.$/,'').trim();return ''}
 function cpxSwMkTouche(e){
-  var V=['','futures','forex'], i=V.indexOf(cpf.marche||'');
+  var V=[].map.call(document.querySelectorAll('#cpf-host .cpx-sw-mk button'),function(b){return b.dataset.v||''});if(!V.length)V=['','futures','forex','crypto'];
+  var i=V.indexOf(cpf.marche||'');
   var k={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:V.length-1}[e.key];if(k==null)return;
   e.preventDefault();cpfMarche(V[Math.max(0,Math.min(V.length-1,k))]);
   setTimeout(function(){var b=document.querySelector('#cpf-host .cpx-sw-mk button.on');if(b)b.focus()},0);
@@ -694,8 +740,9 @@ function cpxSwFicheHTML(o){
 }
 // Dans le comparateur Scalping, la fiche dit l'heure où tout se ferme : la nuit ne compte pas pour un scalper.
 function cpxClotureFicheHTML(o){
-  var h=cpfFlat(o.f), s=cpfSwing(o.p);
-  return '<div class="cpx-kvs">'+cpfKV('À plat à',s&&s.nuit?'Pas d’heure imposée par la firme':h?h.paris+' à Paris · '+h.ny+' à New York':'la clôture du marché')+'</div>';
+  var h=cpfFlat(o.f), s=cpfSwing(o.p), heure=h?h.paris+' à Paris · '+h.ny+' à New York':'';
+  // la nuit sans le week-end (le Standard de FTMO une fois financé) : à plat le vendredi seulement
+  return '<div class="cpx-kvs">'+cpfKV('À plat à',s&&s.nuit&&s.weekend?'Pas d’heure imposée par la firme':s&&s.nuit?(heure?'Le vendredi, '+heure:'Avant la clôture du vendredi'):heure||'la clôture du marché')+'</div>';
 }
 // La section de la fiche qui dit quand fermer ses positions : celle de chaque comparateur.
 function cpxNuitSecHTML(o){return cpf.swing?'<h4>La nuit et le week-end</h4>'+cpxSwFicheHTML(o):'<h4>La clôture</h4>'+cpxClotureFicheHTML(o)}
@@ -740,7 +787,7 @@ function cpfFicheHTML(){
   var l=o.l, f=o.f, id=cpfJs(o.id), idx=cpf.sel.indexOf(o.id), lien=cpfUrl(f.lien||f.site), corps='';
   if(cpf.onglet==='fin'){
     corps='<div class="cpx-dr-px"><span class="cpx-t">'+cpfK(l.t)+'</span><b>'+esc(cpfSplitPastille(l.split)||'—')+'</b><small>profit split</small></div>'
-      +'<div class="cpx-kvs">'+cpfKV('Profit split',l.split||'—')+cpfKV('Drawdown financé',(l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
+      +'<div class="cpx-kvs">'+cpfKV('Profit split',l.split||'—')+cpfKV('Drawdown financé',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
       +cpfKV('Cohérence',l.coherence||'—')+cpfKV('Buffer',l.buffer||'—')+cpfKV('DLL financé',l.dll||'—')+cpfKV('Sizing',l.sizing||'—')
       +cpfKV('Modèle de payout',CPF_MODELES[l.modele]||l.modele||'—')+cpfKV('Payout cap',l.cap||'—')+cpfKV('Fréquence',l.frequence||'—')+cpfKV('News',l.news||'—')+'</div>'
       +cpxNuitSecHTML(o);
@@ -754,12 +801,12 @@ function cpfFicheHTML(){
       +'<h4>Les règles</h4><div class="cpx-kvs">'
         +cpfKV(cpfObjectifs(l).length>1?'Objectifs ('+cpfObjectifs(l).length+' étapes)':'Objectif',cpfObjTxt(l))+cpfKV('Drawdown',(CPF_DD[l.ddType]||l.ddType||'')+(l.dd!=null?' · '+cpfUSD(l.dd):''))
         +cpfKV('Daily Loss Limit',l.dll?cpfUSD(l.dll):'Aucune')+cpfKV('Constance',c)+cpfKV('Jours minimum',l.jours!=null?String(l.jours):'—')
-        +cpfKV('Sizing',l.sizing||'—')+cpfKV('Scalping',f.scalping||'—')+(cpfForex(f)?(f.levier?cpfKV('Levier',f.levier):''):cpfKV('Bonds',l.bonds?'Autorisés':'Non'))+'</div>'
+        +cpfKV('Sizing',l.sizing||'—')+cpfKV('Scalping',f.scalping||'—')+(!cpfFutures(f)?(f.levier?cpfKV('Levier',f.levier):''):cpfKV('Bonds',l.bonds?'Autorisés':'Non'))+'</div>'
       +cpxNuitSecHTML(o)
       +'<h4>Le compte</h4><div class="cpx-kvs">'
         +cpfKV('Activation',Number(l.activation)>0?cpfUSD(l.activation):'Gratuite')+cpfKV('Total tout compris',o.total!=null?cpfUSD(o.total,2):'—','fort')
-        +cpfKV('Plateformes',(l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—')+(cpfForex(f)&&!l.licence?'':cpfKV('Licence fournie',l.licence||'—'))
-        +(cpfForex(f)&&f.instruments?cpfKV('Ce qu’on y trade',f.instruments):'')
+        +cpfKV('Plateformes',(l.plateformes||[]).map(function(p){return cpfPlateforme(p).nom}).join(', ')||'—')+(!cpfFutures(f)&&!l.licence?'':cpfKV('Licence fournie',l.licence||'—'))
+        +(!cpfFutures(f)&&f.instruments?cpfKV('Ce qu’on y trade',f.instruments):'')
         +cpfKV('Max comptes',f.comptesMax||(l.comptesMax?String(l.comptesMax):'—'))+'</div>';
   }
   return '<div class="cpx-ov" onclick="if(event.target===this)cpxFermer()"><aside class="cpx-dr" role="dialog" aria-modal="true" aria-label="'+esc(o.p.nom+' '+cpfK(l.t))+'">'

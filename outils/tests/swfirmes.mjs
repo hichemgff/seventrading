@@ -90,7 +90,7 @@ const m2=await p.evaluate(()=>{
   const news=o=>{const fm=wcfFinPour(o.f,o.p.id,+o.l.t,+o.l.dd),tf=fm?(prTaille(fm,+o.l.t,+o.l.dd)||null):null;let t=tf&&tf.news?String(tf.news).trim():'';
     if(!t){const v={};(o.f.finances||[]).forEach(p=>(p.tailles||[]).forEach(x=>{if(x.news)v[String(x.news).trim()]=1}));const k=Object.keys(v);t=k.length===1?k[0]:''}
     return !t?2.5:/^autoris/i.test(t)?5:/interdit|restreint/i.test(t)?0:2.5};
-  const sc=o=>{const l=o.l,t=String(l.ddType||'').toUpperCase();let s={EOD:45,STATIC:25,TRAIL:0,INTRADAY:0}[t];if(s==null)s=15;
+  const sc=o=>{const l=o.l,t=String(l.ddType||'').toUpperCase();let s={EOD:45,BALANCE:40,STATIC:25,TRAIL:0,INTRADAY:0}[t];if(s==null)s=15;
     if(!(+l.dll>0))s+=20;const c=l.constance;s+=c==null||c===''||+c>=100?15:15*c/100;s+=+l.objectif>0&&+l.dd>0?15*Math.min(1,l.dd/l.objectif):7.5;return Math.round((s+news(o))*100)/100};
   const nr=o=>{const w=cpfSwing(o.p);return w&&w.nuit?(w.weekend?2:1):0};
   const tri=(a,b)=>(!nr(a)!==!nr(b)?(nr(a)?-1:1):0)||sc(b)-sc(a)||nr(b)-nr(a)||(a.total==null?1e9:a.total)-(b.total==null?1e9:b.total)||a.l.t-b.l.t||a.f.nom.localeCompare(b.f.nom);

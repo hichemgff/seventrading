@@ -98,10 +98,12 @@ function swf2NuitFirmePt(F,on){
     tip:noms+(G.length>1?' gardent':' garde')+' la nuit'+(we.length===G.length?' et le week-end':we.length?' (le week-end : '+swf2Liste(we.map(swf2NomF))+')':', pas le week-end')
       +' chez '+nom+' ; ses autres formules se ferment chaque soir'+(flat?' à '+flat+' (heure de Paris)':'')+'.'+SWF2_LU};
 }
-// Le type de drawdown face au swing : EOD aide, statique neutre, trailing et intrajour gênent ; r = son rang (pour le plan).
+// Le type de drawdown face au swing : EOD et sur le solde aident, statique neutre, trailing et intrajour gênent ; r = son rang (pour le plan).
 var SWF2_DD={
   EOD:{e:'aide',r:2,pts:45,txt:'Drawdown EOD',mot:'drawdown EOD',
     tip:'En fin de journée : le seuil ne se recalcule qu’à la clôture. Une position qui respire pendant la séance ne le tire pas vers le haut, un stop large reste possible.'},
+  BALANCE:{e:'aide',r:2,pts:40,txt:'Drawdown sur le solde',mot:'drawdown sur le solde',
+    tip:'Sur le solde : le seuil ne suit que ton solde clôturé. Un gain latent ne le remonte pas, une position swing peut respirer ; il monte seulement quand tu fermes un trade à un nouveau plus haut.'},
   STATIC:{e:'neutre',r:1,pts:25,txt:'Drawdown statique',mot:'drawdown statique',
     tip:'Statique : le seuil ne bouge jamais, un gain latent ne le remonte pas. Mais il reste là où il est : un stop de swing doit tenir dedans.'},
   TRAIL:{e:'gene',r:0,pts:0,txt:'Drawdown trailing',mot:'drawdown trailing',
@@ -204,8 +206,8 @@ function swf2ScoreCalc(o,on,D,L,nc){
   return Math.round(s*100)/100;
 }
 function swf2Score(o,on){return swf2Lecture(o,on).score}
-// L'intention « Pour le swing » : un drawdown qui ne suit pas la séance (EOD ou statique) et aucune perte max du jour.
-function swf2Pour(o){var t=String(o.l.ddType||'').toUpperCase();return (t==='EOD'||t==='STATIC')&&!(+o.l.dll>0)}
+// L'intention « Pour le swing » : un drawdown qui ne suit pas tes gains latents (EOD, sur le solde ou statique) et aucune perte max du jour.
+function swf2Pour(o){var t=String(o.l.ddType||'').toUpperCase();return (t==='EOD'||t==='STATIC'||t==='BALANCE')&&!(+o.l.dll>0)}
 // Le plus adapté au swing d'abord : une formule qui garde la nuit, puis le score ; à égalité, le week-end, le moins cher, puis
 // la plus petite taille.
 function swf2Cmp(on){return function(a,b){
@@ -242,7 +244,7 @@ function swf2FicheHTML(o,on){
 /* ══════════ 2. Le comparateur ══════════ */
 var SWF2_PRESET={k:'swing',l:'Pour le swing',t:function(o){return swf2Pour(o)},tri:{k:'swing',s:-1}};
 var SWF2_TRI=['swing','Adapté au swing'];
-if(typeof CPX_INTENTS==='object'&&CPX_INTENTS)CPX_INTENTS.swing=['Pour le swing','EOD ou statique, sans perte max du jour'];
+if(typeof CPX_INTENTS==='object'&&CPX_INTENTS)CPX_INTENTS.swing=['Pour le swing','EOD, sur le solde ou statique, sans perte max du jour'];
 // Le symbole de l'intention : la lune du mode Swing (posé à la première fois, quand le jeu de symboles est là).
 function swf2Icone(){
   if(SWF2.icOk||typeof CPX_IC!=='object'||!CPX_IC)return;
@@ -318,9 +320,10 @@ function swf2HeroHTML(on,base){
 function swf2HeroTxt(on,base,nF,sw){
   var nB=base.length, pl=function(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}, crit=on==='fin'?'cohérence':'constance';
   var quoi=on==='fin'?pl(nB,'compte financé','comptes financés'):pl(nB,'compte d’évaluation','comptes d’évaluation'), lus=nB>1?' lus':' lu';
-  var fx={}, fu={};base.forEach(function(o){(typeof cpfForex==='function'&&cpfForex(o.f)?fx:fu)[o.f.id]=1});
-  var nFx=Object.keys(fx).length, nFu=Object.keys(fu).length;
-  var chez=nFx&&nFu?pl(nF,'prop firm')+' ('+nFu+' de futures, '+nFx+' de forex et de CFD)':nFx?pl(nF,'prop firm')+' de forex et de CFD':pl(nF,'prop firm')+(nF>1?' de futures':' de futures');
+  var M={futures:{},forex:{},crypto:{}};base.forEach(function(o){M[typeof cpfMarcheDe==='function'?cpfMarcheDe(o.f):'futures'][o.f.id]=1});
+  var nFu=Object.keys(M.futures).length, nFx=Object.keys(M.forex).length, nCx=Object.keys(M.crypto).length;
+  var parts=[[nFu,'de futures'],[nFx,'de forex et de CFD'],[nCx,'de crypto']].filter(function(x){return x[0]});
+  var chez=parts.length>1?pl(nF,'prop firm')+' ('+parts.map(function(x){return x[0]+' '+x[1]}).join(', ')+')':pl(nF,'prop firm')+' '+(parts[0]?parts[0][1]:'de futures');
   var nWe=base.filter(function(o){return swf2NuitRang(o)===2}).length;
   return quoi+' chez '+chez+(nB>1?' gardent':' garde')+' ta position d’un jour à l’autre'
     +(nWe===nB&&nB?', week-end compris':nWe?' ('+nWe+' aussi le week-end)':'')+','+lus+' pour le swing : le drawdown, la perte max du jour, la '+crit+' et les annonces.';

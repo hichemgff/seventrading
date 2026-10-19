@@ -171,6 +171,7 @@ html .cpf-zone .cpf-pmax input{all:unset;-moz-appearance:textfield;width:64px;he
 .cpf-zone .dd-trail{background:var(--c-red-s);color:var(--c-red)}
 .cpf-zone .dd-static{background:var(--c-green-s);color:var(--c-green)}
 .cpf-zone .dd-intraday{background:rgba(165,139,255,.14);color:var(--c-violet)}
+.cpf-zone .dd-balance{background:var(--c-amber-s);color:var(--c-amber)}
 .cpf-zone .cpf-num{font-family:var(--c-mono);font-size:13px;font-weight:600}
 .cpf-zone .cpf-txt{font-size:12.5px;color:var(--c-body);line-height:1.35}
 .cpf-zone .cpf-txt .cpf-ico{width:13px;height:13px;vertical-align:-2px;margin-right:4px;color:var(--c-blue)}
