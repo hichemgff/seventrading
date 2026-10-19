@@ -1361,7 +1361,7 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   story est dessinée en noir dans son canvas (une image à partager, comme un certificat), sa feuille suit l'apparence ;
   `clairswing.mjs` passe aussi les sections Swing de main. En sombre, la fusion a été comparée à `main` au pixel près, vue par
   vue et dans les deux modes, animations arrêtées : identique, à quelques niveaux de tramage près dans les dégradés (invisibles).
-  En clair, deux contrôles de `cmdirect.mjs` échouent parce qu'ils lisent le rouge du sombre (`#FF453A`) : attendu.
+  En clair, `cmdirect.mjs` lit le rouge des badges du clair (`#FF3B30`) : il passe dans les deux apparences.
 - Tests : `clair.mjs` (le sombre identique par défaut, le réglage à la souris et au clavier, Automatique qui suit l'appareil,
   le choix d'avant le premier dessin, le compte qui le garde ; **en clair, chaque vue lisible** — chaque texte visible face au
   fond qu'on voit derrière lui, aucun bloc resté noir —, ce qui reste sombre (la vitrine des certificats comprise : sa matière, le
@@ -2166,8 +2166,8 @@ Test : `cpapay.mjs`. Tout arrive dans un **lot** (`CPA.lot`, à droite) qu'on re
 (crayon), puis « Enregistrer » ; un doublon probable (même jour, montant, firme, ou n°
 de facture) arrive décoché. Quatre onglets : **Saisie rapide** (logos du comparateur,
 formule, taille avec prix à code, type, quantité ×N, « Chaque mois » jusqu'à un mois),
-**Factures & reçus** (PDF par pdf.js 3.11.174 de cdnjs, photos et PDF scannés par
-Tesseract.js 5.1.1 de jsdelivr, chargés à la demande ; `.txt`/`.eml` ; texte d'un mail
+**Factures & reçus** (PDF par pdf.js 3.11.174 de cdnjs ; photos, captures et PDF scannés lus par PaddleOCR dans un
+worker, Tesseract.js en secours — voir « La lecture des captures » plus bas ; `.txt`/`.eml` ; texte d'un mail
 collé — `cpaAnalyser` trouve firme, total, date, taille, quantité, type, n° ; en € →
 converti au taux (`cpaTaux` → `jdTaux`) ; tout reste dans le navigateur ; les factures vont au
 coffre-fort avec `doc:'facture'`, hors « Montant justifié » ; **un historique donne une ligne par achat** (retour d'un
@@ -2178,9 +2178,8 @@ cartes d'une appli de téléphone, au même décalage pour toutes) ; une ligne �
 et dite (`CPA_PAS_PAYE`) ; un relevé de banque (plusieurs firmes, ou des débits et des crédits) ne garde que les lignes d'une
 prop firm, ses débits pour des dépenses, ses crédits pour des payouts ; une facture seule (dates et montants sur des lignes
 différentes) reste une facture. Les montants (`cpaMontantsSignes`, signés) : le $ après un nombre ne vaut que s'il n'ouvre pas
-le montant suivant, une taille de compte n'est pas un prix. La lecture d'une image est préparée (`cpaOcrPrep` : agrandie sous
-1 400 px, en gris, inversée sur fond sombre) et ses lignes remises à leur hauteur (`cpaOcrLignes`, `cpaRangees` : une table lue
-en colonnes redevient une ligne par achat) ; un PDF de même (`cpaPdfLignes`, 12 pages). Dans le lot (`cpaPousserTout`), les
+le montant suivant, une taille de compte n'est pas un prix. Les lignes lues dans une image sont remises à leur hauteur (`cpaOcrLignes`,
+`cpaRangees` : une table lue en colonnes redevient une ligne par achat) ; un PDF de même (`cpaPdfLignes`, 12 pages). Dans le lot (`cpaPousserTout`), les
 lignes d'un fichier gardent l'ordre de la capture (« · 3/8 »), ne sont jamais « déjà dans le lot » entre elles (`lect`), le
 fichier ne rejoint le coffre-fort qu'une fois ; la liste des fichiers lus dit « 8 achats lus · $1,185 · 2 écartées (1 échoué, 1
 remboursé) », et quand la firme ne se lit pas (son logo) demande « Ces 3 lignes viennent de quelle prop firm ? » avec les logos
@@ -2202,6 +2201,40 @@ reliées par `lot` ; le journal montre un lot (ou des achats identiques : `cpGro
 en une ligne « ×N », dont la feuille règle le prix commun, ouvre chaque achat et supprime le lot. Glisser des fichiers sur la page ouvre l'onglet
 Factures. Test : `cpaj.mjs` (factures factices dans `outils/tests/factices/`, CDN
 servis par curl ; et 390 844).
+
+**La lecture des captures** (demande de l'utilisateur, 19 octobre 2026 : « la lecture de capture d'écran ne fonctionne
+toujours pas… c'est pas professionnel de proposer un outil qui ne fonctionne pas ») : sur 22 vraies formes de captures, l'ancienne
+lecture (Tesseract.js et la lecture d'avant) se trompait surtout dans la lecture du texte reconnu, et Tesseract sur les images
+abîmées (photo d'un écran, capture minuscule, JPEG de WhatsApp). Refaite des deux côtés :
+- **Le moteur : PaddleOCR** (PaddleOCR.js 0.4.2, Apache-2.0 ; le meilleur des moteurs libres essayés sur le banc) dans un worker de
+  module, `ocr/1/lecteur.mjs`, servi par Vercel avec ses fichiers : `ort-wasm-simd-threaded.wasm` (ONNX Runtime Web 1.30.0, en
+  WebAssembly seul), les modèles `PP-OCRv6_tiny_det.tar` (les lignes) et `latin_PP-OCRv5_mobile_rec.tar` (le texte), `manifeste.json`
+  (la barre de préparation) et `LICENCE.txt`. ~34 Mo la première fois, puis gardés dans le cache du navigateur (Cache API
+  `minotor-ocr-1`, et `vercel.json` les sert en cache pour de bon, le `.mjs` en `text/javascript`) ; tout reste dans le
+  navigateur. **Fabriqué par** `cd outils/ocr && npm install && node fabrique.mjs` (`lecteur.mjs` et `cadre.mjs` d'ici — le
+  cadre donne à OpenCV.js, dans le worker, un `document` et des canevas `OffscreenCanvas` —, esbuild, les modèles téléchargés chez
+  PaddlePaddle et vérifiés par leur SHA-256, cache dans `outils/ocr/.cache/`, hors git). Changer un fichier = une nouvelle
+  version (`VERSION` de `fabrique.mjs` et `CPA_OCR_DIR` d'`ajout.js`) ; le worker efface les caches des versions d'avant.
+- `cpaOcr` : PaddleOCR quand le navigateur le peut (`cpaPaddlePossible` : Worker, OffscreenCanvas, createImageBitmap, WebAssembly
+  SIMD ; `cpaPaddleLire`, protocole `lire` → `etat` / `fini` / `erreur`), la préparation dite en % (« Préparation du lecteur ·
+  42 % ») ; sinon, ou si le worker échoue ou se tait 120 s (`cpaPaddleArret`, `CPA.pwKo`), Tesseract.js 5.1.1 de jsdelivr
+  (`cpaOcrTesseract`, image préparée par `cpaOcrPrep`). Une photo HEIC que le navigateur n'ouvre pas le dit (`cpaBitmap` :
+  « exporte-la en JPEG ou fais une capture d'écran »). Une capture très haute (défilée sur un téléphone, plus de 2,4 fois sa
+  largeur) est lue par tranches qui se chevauchent (`cpaPaddleImage` : une ligne coupée au bord d'une tranche et les doublons
+  écartés).
+- **La lecture** (`cpaHistorique`, `cpaDates`, `cpaMontantsSignes`), ce qu'elle sait de plus : les dates sans année (« 3 oct. »,
+  « Oct 3 ») et relatives (« Aujourd'hui », « Hier », « il y a 2 jours », même un peu mal reconnues, `cpaRelatif`), les jours en
+  en-tête au-dessus de leurs lignes (« Lundi 13 octobre », `cpaJourSemaine`) ; les montants sans symbole quand la capture n'en
+  montre aucun (en euros si elle dit €) ; les colonnes Débit / Crédit d'un relevé (le signe d'un montant par sa colonne,
+  `CPA_COL_DEB` / `CPA_COL_CRE` de `cpaRangees`) et sa colonne de solde, laissée de côté ; deux devises sur une ligne (le dollar
+  gardé, l'autre en note « payé … ») ; les cartes côte à côte ; un bloc « Total » quand c'est son seul montant ; le statut écrit
+  sous la ligne (« Remboursé ») ; le jour et le mois séparés de PayPal ; un montant seul sur sa ligne rattaché au nom au-dessus.
+- Test : `cpaocr.mjs` (1440 900 ; le banc `outils/tests/factices/banc/`, 22 captures fabriquées par `node factices/banc/fabrique.mjs`
+  avec leur `attendu.json` — historiques de commandes clairs et sombres, factures, Stripe, WooCommerce, PayPal, Revolut, Gmail,
+  deux banques dont une à Débit / Crédit, cartes, téléphone, JPEG de WhatsApp, photo d'un écran, capture minuscule, écran entier,
+  capture défilée d'iPhone de 1 170 × 7 668 — : chaque ligne à sa date, à son montant et à sa firme, rien en trop, 103 sur 103 ;
+  la lecture seule, sur des lignes données ; l'avancement ; la lecture par tranches ; aucune tâche longue ; le cache ; la photo
+  HEIC ; Tesseract en secours, le worker absent). Avec Tesseract et la même lecture, ~94 % des lignes.
 
 **Le bilan pour le comptable** (`outils/compta/bilan.js` et `bilan.css`, bouton « Bilan » de l'en-tête, `cpbOuvrir`), **au style
 d'Apple** (choix de l'utilisateur, 16 octobre 2026, sur la planche de la comptabilité : « le bilan tel que montré » ; plus de bandeau
@@ -4993,6 +5026,7 @@ node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), ret
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
 node compta.mjs           # comptabilité : trois vues dans la page (Vue d'ensemble · Mois par mois · Journal, au clavier ; le menu reste sur « Comptabilité » et rouvre la vue d'ensemble) ; la vue d'ensemble (le bilan, tes prop firms et tes dernières opérations côte à côte, le graphique ; au téléphone, les opérations d'abord et les firmes qui défilent ; un clic sur une firme ouvre son journal) ; le journal façon Wallet (une ligne par opération sans champ, les mois et leur total, un lot ×N, la recherche qui garde la main, le menu des firmes, la période, CSV des dépenses et des payouts, le compte par son nom) ; la feuille « Modifier » (dans la colonne ou par-dessus la page, Enregistrer, abandonner les changements, le statut, un payout et ses frais, supprimer, un lot et ses achats, rangée en quittant le journal, son brouillon gardé) ; « Mois par mois » et « Tout le mois dans le journal » ; « Ajoute tes dépenses passées » (court, × qui le range pour de bon ; entier sur une compta vide ; une capture déposée dessus ouvre le centre d'ajout et lit chaque achat) ; la compta vide qui dit quoi faire (et 390 844, 360 740)
 node cpaj.mjs             # centre d'ajout : saisie groupée, factures lues, tableau collé, comptes sans achat, lots
+node cpaocr.mjs 1440 900   # la lecture des captures : PaddleOCR dans son worker sur les 22 captures du banc (factices/banc/, chaque ligne à sa date, à son montant, à sa firme, rien en trop), la lecture seule (dates sans année ou relatives, montants sans symbole, Débit / Crédit, deux devises, en-têtes de jour, cartes côte à côte, statut dessous), l'avancement de la préparation, la capture défilée lue par tranches, aucune tâche longue, le cache du navigateur, la photo HEIC, Tesseract en secours quand le worker manque
 node cpahisto.mjs 1440 900 # les historiques dans le centre d'ajout : une ligne par achat (historique de commandes sombre : 8 achats sur 10 lignes, l'échouée et la remboursée écartées et dites ; factures claires ; relevé de banque : les seuls débits des prop firms, convertis en dollars ; capture de téléphone en cartes), les montants (ni l'année, ni un n° de commande, ni une taille), l'ordre de la capture, deux achats le même jour restent deux, la firme qui ne se lit pas choisie d'un clic, une dépense par achat et un fichier au coffre, la capture réimportée décochée, un historique de payouts, une facture seule inchangée ; les tableaux collés (statut payé / remboursé, produit en libellé, euros convertis, CSV américain à « Paid at » et « Order ID », la prop firm choisie d'un clic dans l'onglet, Markdown, relevé de banque, « Nombre » = quantité, sans en-tête) et une page copiée sans colonnes, fiche par fiche, dépenses ou payouts (et 390 844)
 node cpapay.mjs           # centre d'ajout en mode payout : compte financé, demandé → reçu, lien au compte
 node cpstatut.mjs         # statut des achats, dans la feuille du journal : lu sur le compte (payé ×N, un clic ouvre sa fiche), à la main (le menu de l'issue : souris, clavier, Échap qui ne ferme que lui, un second clic le referme), relier à un compte suivi (et 390 844)
@@ -5085,7 +5119,8 @@ Relevé le 18 octobre 2026 (quatre voies en même temps, après la fusion du Swi
 (son horloge, installée sans pause, avance avec le temps réel : il attend moins de 10 s entre l'installation et ses premières
 lectures — 5 échecs d'heure, de bulle et de compte à rebours, et « Échap pendant un geste ») et `tvxe2e.mjs` (la capture
 finale attend une police) échouent sous charge et passent seuls ; `veille.mjs` mesure maintenant la boîte de la carte
-(`offsetWidth`, comme `geoo.mjs` : l'arrivée des cartes, encore en cours, la réduisait à l'œil).
+(`offsetWidth`, comme `geoo.mjs` : l'arrivée des cartes, encore en cours, la réduisait à l'œil), et ses séances datées sont les
+quatre derniers jours de bourse (un samedi, l'objectif « atteint » tombait un week-end, 19 octobre 2026).
 
 ## Idées évoquées, pas encore demandées
 

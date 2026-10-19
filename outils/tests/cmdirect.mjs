@@ -117,10 +117,12 @@ const rail=()=>p.evaluate(()=>{const r=document.querySelector('#soc-host .cm-sto
     return {live:b.classList.contains('cm-story-live'),u:b.getAttribute('data-cml'),lab:b.getAttribute('aria-label'),nom:nm.textContent,em:(b.querySelector('em')||{}).textContent,
       anneau:getComputedStyle(ring,'::before').backgroundColor,pa:pa?pa.textContent:'',paFond:pa?getComputedStyle(pa).backgroundColor:'',
       paDedans:pr?pr.left>=br.left-1&&pr.right<=br.right+1:true,paNom:pr?pr.bottom<=nr.top+2:true,h:Math.round(br.height)}})});
+// le rouge des badges d'Apple : #FF453A en sombre, #FF3B30 en clair (JD_CLAIR=1)
+const ROUGE=process.env.JD_CLAIR==='1'?'rgb(255, 59, 48)':'rgb(255, 69, 58)';
 let R=await rail();
 const lives=(R||[]).filter(x=>x.live);
 ok(lives.length===2&&lives[0].u==='moi'&&lives[1].u==='u2','le rail : toi d’abord, puis Eyniss, en direct');
-ok(lives.every(x=>x.anneau==='rgb(255, 69, 58)'&&x.pa==='EN DIRECT'&&x.paFond==='rgb(255, 69, 58)'),'l’anneau au rouge des badges d’Apple, la pastille « EN DIRECT »');
+ok(lives.every(x=>x.anneau===ROUGE&&x.pa==='EN DIRECT'&&x.paFond===ROUGE),'l’anneau au rouge des badges d’Apple, la pastille « EN DIRECT »');
 ok(lives.every(x=>x.paDedans&&x.paNom),'la pastille tient dans sa case, sans toucher au nom');
 ok(lives[0]&&lives[0].nom==='Ta séance'&&/ce que voient tes abonnés/.test(lives[0].lab)&&lives[1]&&lives[1].nom==='Eyniss'&&/^depuis \d\d:\d\d$/.test(lives[1].em)&&/5 minutes de différé/.test(lives[1].lab),
   'chacun dit ce qu’il ouvre : « Ta séance » (ce que voient tes abonnés), « Eyniss · depuis '+(lives[1]&&lives[1].em.slice(7))+' » (5 minutes de différé)');
@@ -171,7 +173,7 @@ const prof=()=>p.evaluate(()=>{const a=document.querySelector('#soc-host .cm-ig-
   return {live:a.classList.contains('cml-live'),fond:getComputedStyle(a).backgroundColor,pa:pa?pa.textContent:'',lab:a.getAttribute('aria-label'),tip:a.getAttribute('data-tip'),role:a.getAttribute('role'),
     paCentre:pr?Math.abs((pr.left+pr.right)/2-(r.left+r.right)/2)<2:false,story:a.classList.contains('story')}});
 let Pf=await prof();
-ok(Pf&&Pf.live&&Pf.fond==='rgb(255, 69, 58)'&&Pf.pa==='EN DIRECT'&&Pf.paCentre&&!Pf.story,'son profil : la photo dans l’anneau rouge, « EN DIRECT » posé dessous');
+ok(Pf&&Pf.live&&Pf.fond===ROUGE&&Pf.pa==='EN DIRECT'&&Pf.paCentre&&!Pf.story,'son profil : la photo dans l’anneau rouge, « EN DIRECT » posé dessous');
 ok(Pf&&Pf.role==='button'&&/Eyniss est en direct/.test(Pf.lab)&&Pf.tip==='En direct : voir sa séance','un bouton qui le dit (« Eyniss est en direct : voir sa séance »)');
 await shot('profil');
 await p.evaluate(()=>document.querySelector('#soc-host .cm-ig-av').focus());await p.keyboard.press('Enter');await p.waitForTimeout(700);

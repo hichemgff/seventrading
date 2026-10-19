@@ -8,10 +8,11 @@ fs.mkdirSync(S+'shots',{recursive:true}); fs.mkdirSync(S+'fcache',{recursive:tru
 export async function ouvrir(port,W,H,gl,extra){
   // JD_PORT (ou JD_PORT_DECALE) décale tous les ports : deux copies du dépôt peuvent lancer le même test en même temps.
   port+=DECALAGE;
-  // La page, et les fichiers servis à côté d'elle par Vercel (3d/ : les personnages du monde).
-  const RACINE=path.dirname(INDEX), TYPES={'.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json'};
+  // La page, et les fichiers servis à côté d'elle par Vercel (3d/ : les personnages du monde ; ocr/ : le lecteur des captures).
+  const RACINE=path.dirname(INDEX), TYPES={'.glb':'model/gltf-binary','.jpg':'image/jpeg','.png':'image/png','.webp':'image/webp','.json':'application/json',
+    '.mjs':'text/javascript','.wasm':'application/wasm','.tar':'application/x-tar','.txt':'text/plain'};
   const srv=http.createServer((q,r)=>{const u=decodeURIComponent((q.url||'/').split('?')[0]);
-    if(/^\/3d\/[\w\/.-]+$/.test(u)&&!u.includes('..')){const f=path.join(RACINE,u);if(fs.existsSync(f)&&fs.statSync(f).isFile()){r.setHeader('content-type',TYPES[path.extname(f)]||'application/octet-stream');return r.end(fs.readFileSync(f))}r.statusCode=404;return r.end()}
+    if(/^\/(3d|ocr)\/[\w\/.-]+$/.test(u)&&!u.includes('..')){const f=path.join(RACINE,u);if(fs.existsSync(f)&&fs.statSync(f).isFile()){r.setHeader('content-type',TYPES[path.extname(f)]||'application/octet-stream');return r.end(fs.readFileSync(f))}r.statusCode=404;return r.end()}
     r.setHeader('content-type','text/html;charset=utf-8');r.end(fs.readFileSync(INDEX))}).listen(port);
   const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:(gl?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']:[]).concat(extra||[])});
   const p=await b.newPage({viewport:{width:W,height:H},acceptDownloads:true});

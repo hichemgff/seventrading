@@ -1,0 +1,10 @@
+Le lecteur des captures de Minotor Trading (comptabilité → Importer) réunit :
+- PaddleOCR.js 0.4.2 (@paddleocr/paddleocr-js) — PaddlePaddle Authors, licence Apache 2.0
+  https://github.com/PaddlePaddle/PaddleOCR
+- les modèles PaddleOCR PP-OCRv6_tiny_det et latin_PP-OCRv5_mobile_rec — PaddlePaddle Authors, licence Apache 2.0
+- ONNX Runtime Web 1.30.0 — Microsoft Corporation, licence MIT  https://github.com/microsoft/onnxruntime
+- OpenCV.js 4.10.0-release.1 (@techstark/opencv-js) — OpenCV team, licence Apache 2.0  https://opencv.org
+- js-yaml 4.3.2 — Vitaly Puzrin, licence MIT
+- Clipper 6.4.2 (clipper-lib) — Angus Johnson, Boost Software License 1.0
+Les textes des licences : https://www.apache.org/licenses/LICENSE-2.0, https://opensource.org/license/mit,
+https://www.boost.org/LICENSE_1_0.txt
