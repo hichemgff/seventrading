@@ -142,14 +142,17 @@ function obInitiales(){
 function obTeinte(){return typeof jdAvTeinte==='function'?jdAvTeinte(obUid()):210}
 
 /* ─── Le comparateur : firmes, formules, tailles ─── */
-function obFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
+/* Les firmes qu'on propose : celles des comptes du style déclaré (cpfFirmesCompte du comparateur) — le Scalping seul n'a ni le
+   forex ni les programmes du swing seul ; qui déclare le swing (sw-ob.js, swbStyle) les a toutes. */
+function obModeComptes(){try{return typeof swbStyle==='function'&&swbStyle().sw?'swing':'scalping'}catch(_){return 'scalping'}}
+function obFirmes(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte(obModeComptes()):typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
 function obFirme(id){try{return id&&id!=='_autre'&&typeof cpfFirme==='function'?cpfFirme(id):null}catch(_){return null}}
 // Un compte démo s'entraîne sur une évaluation : ses formules sont celles d'un challenge.
 function obType(c){return c.ph==='challenge'||c.ph==='demo'?'eval':'fin'}
 // L'achat d'un compte rejoint la comptabilité ; un compte démo ne s'achète jamais (son prix reste en mémoire : repassé en
 // challenge, la carte le retrouve).
 function obAchete(c){return !!c&&c.ph!=='demo'&&!!c.achat&&Number(c.prix)>0}
-function obFormules(c){var f=obFirme(c.f);return f?((obType(c)==='eval'?f.evals:f.finances)||[]).filter(function(p){return (p.tailles||[]).length}):[]}
+function obFormules(c){var f=obFirme(c.f);return f?((obType(c)==='eval'?f.evals:f.finances)||[]).filter(function(p){return (p.tailles||[]).length&&(typeof cpfPourCompte!=='function'||cpfPourCompte(f,p,obModeComptes()))}):[]}
 function obFormule(c){return obFormules(c).filter(function(p){return p.id===c.p})[0]||null}
 function obTaille(c){var p=obFormule(c);return p?((p.tailles||[]).filter(function(t){return Number(t.t)===Number(c.t)})[0]||null):null}
 function obPrixDe(t){try{return typeof cpfPrix==='function'?cpfPrix(t):(t.prix==null?null:Number(t.prix))}catch(_){return null}}

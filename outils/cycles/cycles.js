@@ -404,11 +404,27 @@ function cy2CarteHTML(g,i,C,PARC){
       +'<b>'+(siennes.length?simFmt(totalF):'—')+'</b></footer>'
   +'</article>';
 }
+/* Les cartes des prop firms : celles du comparateur du mode (demande de l'utilisateur, 19 octobre 2026 : le Swing et le
+   Scalping ne se mêlent pas). Une gamme reliée au comparateur suit sa formule (cpfDuMode : en Swing, celles qui gardent la
+   nuit, futures et forex ; en Scalping, les futures, sans le forex ni les programmes du swing seul) ; une gamme saisie à la
+   main reste, sauf celle d'une firme de forex en Scalping. Le panier, lui, garde tout ce qu'il contient. */
 function cy2CartesHTML(D){
   var C=D.C, PARC=simParc();
-  return simGroupes(C.cat).map(function(g,i){return cy2CarteHTML(g,i,C,PARC)}).join('');
+  return simGroupes(C.cat).map(function(g){
+    var G=g.gammes.filter(function(x){return cyGammeDuMode(x.f)});
+    return G.length===g.gammes.length?g:G.length?{nom:g.nom,gammes:G}:null;
+  }).filter(Boolean).map(function(g,i){return cy2CarteHTML(g,i,C,PARC)}).join('');
 }
 
+// Une gamme du catalogue a-t-elle sa place dans le mode du tableau de bord ? (plan : sa formule du comparateur, déjà lue)
+function cyGammeDuMode(g,plan){
+  if(typeof cpfDuMode!=='function'||!g)return true;
+  var r=plan!==undefined?plan:(g.cpf&&typeof cpfPfPlan==='function'?cpfPfPlan(g.cpf):null);
+  if(r)return cpfDuMode(r.f,r.p);
+  // Une gamme qui n'est pas reliée à une formule : là où sa firme a des comptes (une firme inconnue du comparateur, partout)
+  var F=typeof cpfPfTrouver==='function'?cpfPfTrouver(g.nom):null;
+  return !F||typeof cpfFirmeDuMode!=='function'||cpfFirmeDuMode(F);
+}
 /* ══ Le plan, cycle par cycle (plusieurs cycles) ══ */
 function cy2PlanHTML(D){
   if(!D.plan.length)return '';

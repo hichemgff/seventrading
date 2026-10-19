@@ -17,7 +17,8 @@ var TVN_PREFIXES=[
   [/^(TPT|TAKE-?PROFIT)/,'tpt',''],[/^(MFFU|MFF|MYFUNDED)/,'mff',''],[/^(FFN|FUNDED-?FUTURES-?N)/,'ffn',''],
   [/^BULENOX/,'bulenox',''],[/^TRADEIFY/,'tradeify',''],[/^LUCID/,'lucid',''],[/^TOPSTEP/,'topstep',''],
   [/^TRADEDAY/,'tradeday',''],[/^ALPHA/,'alpha',''],[/^PHIDIAS/,'phidias',''],[/^FUNDED-?NEXT/,'fundednext','']];
-function tvnFirmes(){return typeof cpfFirmes==='function'?(cpfFirmes()||[]):[]}
+// Un compte Tradovate est un compte de futures : jamais une firme de forex (marche:'forex' du comparateur).
+function tvnFirmes(){return typeof cpfFirmes==='function'?(cpfFirmes()||[]).filter(function(f){return f.marche!=='forex'}):[]}
 function tvnFirme(id){return typeof cpfFirme==='function'?cpfFirme(id):null}
 function tvnDevine(c){
   c=c||{};
@@ -25,8 +26,8 @@ function tvnDevine(c){
   var R={f:'',type:'challenge',t:0,par:''};
   for(var i=0;i<TVN_PREFIXES.length&&!R.f;i++){var x=TVN_PREFIXES[i];if(x[0].test(nom)&&tvnFirme(x[1])){R.f=x[1];R.par='nom';if(x[2])R.type=x[2]}}
   // Le surnom que le trader a donné au compte dans Tradovate (« Apex 50K #2 ») : le nom de la firme, écrit comme il vient.
-  if(!R.f&&surnom&&typeof cpfPfTrouver==='function'){var f=cpfPfTrouver(surnom);if(f){R.f=f.id;R.par='surnom'}}
-  if(!R.f&&typeof cpfPfTrouver==='function'){var g=cpfPfTrouver(String(c.nom||'').replace(/[^A-Za-z ]+/g,' ').trim());if(g){R.f=g.id;R.par='nom'}}
+  if(!R.f&&surnom&&typeof cpfPfTrouver==='function'){var f=cpfPfTrouver(surnom);if(f&&f.marche!=='forex'){R.f=f.id;R.par='surnom'}}
+  if(!R.f&&typeof cpfPfTrouver==='function'){var g=cpfPfTrouver(String(c.nom||'').replace(/[^A-Za-z ]+/g,' ').trim());if(g&&g.marche!=='forex'){R.f=g.id;R.par='nom'}}
   // La phase : un compte financé d'Apex s'appelle « PA-… » ; « LIVE » dit un compte live.
   if(/LIVE/.test(nom))R.type='live';
   else if(R.type==='challenge'&&/(^|-)(PA|FUNDED|XFA)(-|\d|$)/.test(nom))R.type='funded';

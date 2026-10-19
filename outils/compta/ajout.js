@@ -31,6 +31,9 @@ var CPA_ALIAS={APEX:'Apex Trader Funding',APEXTRADERFUNDING:'Apex Trader Funding
   TAKEPROFIT:'Take Profit Trader',MYFUNDED:'My Funded Futures',ELITETRADER:'Elite Trader Funding',ELITETRADERFUNDING:'Elite Trader Funding',
   DAYTRADERS:'DayTraders.com',THE5ERS:'The5ers Futures'};
 function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
+// Les logos à choisir : ceux des comptes du mode (en Scalping, ni le forex ni les programmes du swing seul). Lire un texte
+// (une capture, une facture) reconnaît toutes les firmes : cpaFirmes.
+function cpaFirmesMode(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte():cpaFirmes()}catch(_){return cpaFirmes()}}
 function cpaFirmeDe(nom){
   var k=cpCle(nom);if(!k||k==='_')return null;
   var L=cpaFirmes();
@@ -207,7 +210,7 @@ function cpaGroupes(comptes){
   }).filter(function(g){return g.noms.length>=2});
 }
 function cpaPayHTML(){
-  var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaFirmes(), M=cpaPMontants(), S=cpaSplit(p), choisis=cpaPComptes();
+  var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaFirmesMode(), M=cpaPMontants(), S=cpaSplit(p), choisis=cpaPComptes();
   var logos='<div class="cpa-firmes">'+L.map(function(x){
     var on=F&&F.id===x.id;
     return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaPFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
@@ -342,12 +345,12 @@ function cpaPAjouter(){
   cpaToast(M.n>1?M.n+' payouts ajoutés au lot':'Payout ajouté au lot');
 }
 function cpaRapideHTML(){
-  var f=CPA.f, F=cpaFirmeDe(f.firme), L=cpaFirmes();
+  var f=CPA.f, F=cpaFirmeDe(f.firme), L=cpaFirmesMode();
   var logos='<div class="cpa-firmes">'+L.map(function(x){
     var on=F&&F.id===x.id;
     return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaChoisirFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
   }).join('')+'</div>';
-  var plans=cpaPlans(F), plan=plans.find(function(p){return p.id===f.plan})||null;
+  var plans=cpaPlans(F).filter(function(p){return typeof cpfPourCompte!=='function'||cpfPourCompte(F,p)}), plan=plans.find(function(p){return p.id===f.plan})||null;
   var tailles=plan?(plan.tailles||[]):[];
   var T=plan&&tailles.find(function(t){return Number(t.t)===Number(f.taille)});
   var qte=Math.max(1,parseInt(f.qte,10)||1), pu=parseFloat(String(f.pu).replace(',','.'))||0;
@@ -1229,7 +1232,7 @@ function cpaCollerHTML(){
 /* Ce qui a été lu (un fichier, un texte, un tableau) et, pour des lignes sans prop firm, son choix d'un clic. */
 function cpaLusHTML(L){
   return L.length?'<ul class="cpa-lus">'+L.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
-    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmes().map(function(x){
+    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmesMode().map(function(x){
       return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
     +cpaEcartHTML(l)
     +'</li>'}).join('')+'</ul>':'';

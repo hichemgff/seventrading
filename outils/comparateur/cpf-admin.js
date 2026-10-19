@@ -199,6 +199,23 @@ var CPF_CORRECTIFS=[
      ['swingNote','swingSrc'].forEach(function(k){if(dep[k]&&!f[k]){f[k]=dep[k];n++}});
      if(c.flat[f.id]&&c.flat[f.id].test(String(f.flat||''))&&dep.flat&&dep.flat!==f.flat){f.flat=dep.flat;n++}
      return n;
+   }},
+  /* Les deux comparateurs (19 octobre 2026, demande de l'utilisateur : « dissocier les prop firms swing et scalping », « que le
+     comparateur swing apparaisse que sur le mode swing et vice versa », « des prop firms forex, ce que les swingeurs ont
+     l'habitude de trader ») : les prop firms de forex et de CFD (marche:'forex') ajoutées à Firestore telles que dans les
+     données de départ, les programmes du swing seul (swingSeul : The5ers Futures, Diamond Hands d'Elite Trader Funding) marqués
+     là où ils ne le sont pas, et les plateformes du forex (MetaTrader, cTrader…) ajoutées à _meta. */
+  {id:'forex-2026-10',note:'Les prop firms de forex et de CFD du comparateur Swing, et les programmes du swing seul',plateformes:true,
+   ajoute:function(){return ((typeof CPF_DEPART!=='undefined'&&CPF_DEPART.firmes)||[]).filter(function(x){return x.marche==='forex'}).map(function(x){return x.id})},
+   poser:function(c,f,dep){
+     var n=0;
+     if(dep.swingSeul&&!f.swingSeul){f.swingSeul=true;n++}
+     if(dep.marche&&!f.marche){f.marche=dep.marche;n++}
+     ['evals','finances'].forEach(function(t){(f[t]||[]).forEach(function(pl){
+       var d=(dep[t]||[]).find(function(x){return x.id===pl.id});
+       if(d&&d.swingSeul&&!pl.swingSeul){pl.swingSeul=true;n++}
+     })});
+     return n;
    }}
 ];
 // Un champ des données de départ (firmes.json) : la firme, la formule, la taille.
@@ -225,7 +242,7 @@ function cpfCorriger(c,copie){
 }
 async function cpfCorrectifs(){
   if(cpf.corrEnCours||cpf.src!=='firestore'||!cpf.d||typeof adminAutorise!=='function'||!adminAutorise())return;
-  var faits=(cpf.meta&&Array.isArray(cpf.meta.correctifs))?cpf.meta.correctifs:[], F=window.fbFns, poses=[], ecrits=0;
+  var faits=(cpf.meta&&Array.isArray(cpf.meta.correctifs))?cpf.meta.correctifs:[], F=window.fbFns, poses=[], ecrits=0, metaPlus={};
   var A=CPF_CORRECTIFS.filter(function(c){return faits.indexOf(c.id)<0});
   if(!A.length||!F||!F.setDoc)return;
   cpf.corrEnCours=true;
@@ -235,8 +252,10 @@ async function cpfCorrectifs(){
       // Un correctif qui ajoute des firmes et pose des champs sur plusieurs fiches (le swing).
       if(c.poser){
         var D=(CPF_DEPART&&CPF_DEPART.firmes)||[];
-        for(var a=0;a<(c.ajoute||[]).length;a++){
-          var id=c.ajoute[a], dep=D.find(function(x){return x.id===id});
+        var AJ=typeof c.ajoute==='function'?c.ajoute():(c.ajoute||[]);
+        if(c.plateformes)metaPlus.plateformes=Object.assign({},(CPF_DEPART&&CPF_DEPART.plateformes)||{},(cpf.meta&&cpf.meta.plateformes)||{});
+        for(var a=0;a<AJ.length;a++){
+          var id=AJ[a], dep=D.find(function(x){return x.id===id});
           if(dep&&!(cpf.d.firmes||[]).some(function(x){return x.id===id})){var nf=cpfAdmPropre(dep);nf.majLe=cpfAujourdhui();await cpfAdmEcrire(id,nf);ecrits++}
         }
         var FS=(cpf.d.firmes||[]).slice();
@@ -263,7 +282,7 @@ async function cpfCorrectifs(){
   }catch(e){console.warn('comparateur : correctif refusé',e&&(e.code||e.message))}
   // _meta ne s'écrit que si une fiche a vraiment été corrigée (sinon le contrôle, sans écriture, se refait au prochain chargement).
   if(ecrits){
-    try{await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),{correctifs:faits.concat(poses)},{merge:true})}catch(e){}
+    try{await F.setDoc(F.doc(window.fbDb,'firmes','_meta'),Object.assign({correctifs:faits.concat(poses)},metaPlus),{merge:true})}catch(e){}
     cpf.corrEnCours=false;await cpfCharger(true);
   }else cpf.corrEnCours=false;
 }
@@ -396,6 +415,7 @@ function cpfAdmInfos(){
       +cpfAdmChamp('Identifiant','id','t',{ro:!!cpfAdm.id,aide:cpfAdm.id?'Fixe une fois la fiche créée.':'Lettres, chiffres et tirets.'})
       +cpfAdmChamp('Publiée dans le comparateur','publie','b',{txt:'Visible par les membres'})
       +cpfAdmChamp('Ordre d’affichage','ordre','n')
+      +cpfAdmChamp('Marché','marche','t',{sel:[['','Futures'],['forex','Forex et CFD']],aide:'Le forex et les CFD ne paraissent que dans le comparateur du mode Swing.'})
       +'<div class="pf-champ pf-large">Logo<div class="cpf-adm-logo">'+cpfLogo(f,'lg')
         +'<label class="settings-btn cpf-fichier" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.querySelector(\'input\').click()}">Choisir une image<input type="file" accept="image/*" hidden onchange="cpfAdmLogo(this.files[0])"></label>'
         +(f.logo?cpfBtn('Retirer','cpfAdm.edit.logo=\'\';cpfAdmSale();cpfAdmRender()'):'')+'</div><em>Carré, fond transparent de préférence.</em></div>'
@@ -415,10 +435,13 @@ function cpfAdmInfos(){
       +cpfAdmChamp('Inactivité','inactivite','t',{large:true,ph:'30 jours sans activité : compte fermé'})
       +cpfAdmChamp('Scalping (précision)','scalping','t',{large:true,ph:'Max 50 % des profits sur des trades de moins de 5 s'})
       +cpfAdmChamp('Source des données','source','t',{large:true})
+      +cpfAdmChamp('Levier (forex)','levier','t',{large:true,ph:'1:100 sur le forex, 1:20 sur les indices'})
+      +cpfAdmChamp('Ce qu’on y trade (forex)','instruments','t',{large:true,ph:'Forex, indices, or, pétrole, crypto'})
     +'</div>')
   +cpfSection('La nuit et le week-end','<div class="pf-grille">'
       +cpfAdmChamp('Ce que la firme dit du swing','swingNote','area',{large:true,rows:3,ph:'En live (sur invitation), garder la nuit est permis…',aide:'Affiché dans le guide et la fiche, et dans la liste des firmes qui ferment chaque soir du mode swing.'})
       +cpfAdmChamp('Règle officielle (lien)','swingSrc','t',{large:true,ph:'https://…'})
+      +cpfAdmChamp('Pensée pour le swing seul','swingSeul','b',{txt:'Toute la firme hors du comparateur du mode Scalping'})
     +'</div>','Chaque formule dit dans ses réglages si elle garde la nuit et le week-end (onglets Évaluations et Financé).');
 }
 function cpfAdmLogo(file){
@@ -503,7 +526,7 @@ function cpfAdmGuide(){
   +cpfSection('Questions fréquentes',cpfAdmListeObj('guide.faq',[['q','Question'],['r','Réponse','area']],{q:'',r:''}),'En plus des questions écrites à partir des données.');
 }
 var CPF_COLS_E=[['t','Taille','n',80],['prix','Prix public $','n',90],['promo','Prix promo $','n',90],['code','Code','t',90],['remise','Remise','t',70],['fin','Fin (jj/mm)','t',80],
-  ['activation','Activation $','n',84],['ddType','Type DD','sel',104,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC'],['INTRADAY','INTRADAY']]],['dd','Drawdown $','n',90],['objectif','Objectif $','n',90],
+  ['activation','Activation $','n',84],['ddType','Type DD','sel',104,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC'],['INTRADAY','INTRADAY']]],['dd','Drawdown $','n',90],['objectif','Objectif $','n',90],['objectif2','Objectif étape 2 $','n',100],
   ['constance','Constance %','n',84],['jours','Jours min','n',70],['dll','DLL $','n',80],['sizing','Sizing','t',150],['licence','Licence fournie','t',200],['plateformes','Plateformes','plat',230],['comptesMax','Comptes max','n',74],['bonds','Bonds','b',64],['note','Note /10 (si ≠ formule)','n',96]];
 var CPF_COLS_F=[['t','Taille','n',80],['coherence','Cohérence','t',150],['buffer','Buffer','t',190],['dll','DLL financé','t',160],['sizing','Sizing différent','t',170],['frequence','Fréquence','t',200],
   ['ddType','Type DD','sel',104,[['EOD','EOD'],['TRAIL','TRAIL'],['STATIC','STATIC']]],['dd','Drawdown $','n',90],['split','Profit split','t',170],['modele','Modèle','sel',170,Object.keys(CPF_MODELES).map(function(k){return [k,CPF_MODELES[k]]})],['cap','Payout cap','t',170],['news','News','t',170]];
@@ -543,12 +566,14 @@ function cpfAdmSwing(b){
     +cpfAdmChamp('Garde le week-end',b+'.swing.weekend','b',{txt:'Positions gardées du vendredi au lundi'})
     +cpfAdmChamp('Taille permise la nuit',b+'.swing.limite','t',{ph:'1 mini ou 10 micros la nuit'})
     +cpfAdmChamp('Règle officielle (lien)',b+'.swing.src','t',{ph:'https://…'})
-    +cpfAdmChamp('Précision du swing (guide, fiche)',b+'.swing.note','area',{large:true,rows:2,ph:'Réduis ta position 10 minutes avant la clôture…'});
+    +cpfAdmChamp('Précision du swing (guide, fiche)',b+'.swing.note','area',{large:true,rows:2,ph:'Réduis ta position 10 minutes avant la clôture…'})
+    +cpfAdmChamp('Pensée pour le swing seul',b+'.swingSeul','b',{txt:'Hors du comparateur du mode Scalping'});
 }
 function cpfAdmEvals(){
   return cpfAdmPlans('evals',cpfAdm.pE,CPF_COLS_E,function(b){
     return cpfAdmChamp('Type',b+'.type','t',{sel:[['eval','Évaluation'],['direct','Direct (sans évaluation)']]})
       +cpfAdmChamp('Note Minotor /10',b+'.note','n',{aide:'Vide = pas encore notée.'})
+      +cpfAdmChamp('Étapes de l’évaluation',b+'.etapes','n',{aide:'2 pour une évaluation en deux étapes (l’objectif de la 2e dans la grille).'})
       +cpfAdmChamp('Avis (affiché dans le guide)',b+'.avis','area',{large:true,rows:3})
       +cpfAdmSwing(b);
   });

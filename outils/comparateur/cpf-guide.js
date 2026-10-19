@@ -65,19 +65,24 @@ function cpfStats(f){
 /* La note Minotor d'une firme : la moyenne des notes de ses formules d'évaluation. */
 function cpfNoteFirme(f){var n=cpfE(f).map(function(p){return p.note}).filter(function(x){return x!=null&&x!==''}).map(Number);return n.length?Math.round(n.reduce(function(a,b){return a+b},0)/n.length*10)/10:null}
 function cpfCouleur(f){return window.jdFirmeCouleur?jdFirmeCouleur(f.nom):'#D4AF37'}
-var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs'],['swing','Swing']];
+var CPF_GFILTRES=[['tout','Toutes'],['promo','Promo en cours'],['eod','Drawdown EOD'],['sansact','Sans activation'],['direct','Comptes directs']];
+// Les filtres de la bibliothèque : ceux du comparateur du mode (en Swing, le marché d'abord : futures, ou forex et CFD).
+function cpfGFiltres(){return cpf.swing?[['tout','Toutes'],['futures','Futures'],['forex','Forex et CFD']].concat(CPF_GFILTRES.slice(1)):CPF_GFILTRES}
 /* La bibliothèque des guides : une carte par firme, à sa couleur, avec ce qu'elle fait de mieux. */
 function cpfGuidesHTML(){
   var tests={tout:function(){return true},promo:function(f){return !!cpfPromoFirme(f)},eod:function(f){return cpfStats(f).dd.indexOf('EOD')>=0},
     sansact:function(f){var L=cpfLignesE(f);return L.length&&L.every(function(x){return !(Number(x.l.activation)>0)})},direct:function(f){return cpfE(f).some(function(p){return p.type==='direct'})},
-    swing:function(f){return cpfSwingFirme(f)}};
-  var T=cpfFirmes(), F=T.filter(tests[cpf.gf]||tests.tout);
+    futures:function(f){return !cpfForex(f)},forex:function(f){return cpfForex(f)}};
+  // Seulement les firmes du comparateur du mode : en Swing, celles qui gardent la nuit (futures et forex) ; en Scalping, les futures.
+  if(typeof cpfSwingInit==='function')cpfSwingInit();
+  var GF=cpfGFiltres();if(!GF.some(function(x){return x[0]===cpf.gf}))cpf.gf='tout';
+  var T=cpfFirmesMode(), F=T.filter(tests[cpf.gf]||tests.tout);
   var cle={nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfNoteFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
   F=F.slice().sort(function(a,b){var x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
   return '<div class="cpx-gl" data-casse="non">'
     +'<div class="cpx-hero cpx-gl-hero"><div class="cpx-hero-t"><span class="cpx-eye">Guides Minotor</span><h1>Chaque prop firm, lue <em>à la loupe</em>.</h1>'
-      +'<p>Formules, drawdown, constance, payouts, frais et pays exclus : '+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
-    +'<div class="cpx-gl-bar"><div class="cpx-chips">'+CPF_GFILTRES.map(function(x){var n=T.filter(tests[x[0]]).length;
+      +'<p>'+(cpf.swing?'Les prop firms qui gardent ta position la nuit, en futures et en forex : ':'Formules, drawdown, constance, payouts, frais et pays exclus : ')+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
+    +'<div class="cpx-gl-bar"><div class="cpx-chips">'+GF.map(function(x){var n=T.filter(tests[x[0]]).length;
         return '<button type="button" class="cpx-ch'+(cpf.gf===x[0]?' on':'')+'" aria-pressed="'+(cpf.gf===x[0])+'" onclick="cpf.gf=\''+x[0]+'\';renderComparateur()">'+esc(x[1])+'<i>'+n+'</i></button>'}).join('')+'</div>'
       +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['nom','A → Z'],['prix','Prix d’entrée'],['note','Note']].map(function(x){
         return '<button type="button" class="'+(cpf.gt===x[0]?'on':'')+'" aria-pressed="'+(cpf.gt===x[0])+'" onclick="cpf.gt=\''+x[0]+'\';renderComparateur()">'+x[1]+'</button>'}).join('')+'</div></div>'
@@ -100,7 +105,7 @@ function cpfGuidesHTML(){
 function cpfIntroAuto(f){
   var s=cpfStats(f), E=cpfE(f), direct=E.some(function(p){return p.type==='direct'});
   var noms=E.map(function(p){return p.nom});
-  var t1=esc(f.nom)+' est une prop firm futures basée '+esc(cpfPays(f))+(f.annee?', lancée en '+f.annee:'')+'. '
+  var t1=esc(f.nom)+' est une prop firm '+(cpfForex(f)?'de forex et de CFD':'de futures')+' basée '+esc(cpfPays(f))+(f.annee?', lancée en '+f.annee:'')+'. '
     +'Elle propose '+E.length+' formule'+(E.length>1?'s':'')+(noms.length<=5?' ('+esc(cpfListe(noms))+')':'')
     +(s.tailles.length?', en comptes de '+cpfK(s.tailles[0])+(s.tailles.length>1?' à '+cpfK(s.tailles[s.tailles.length-1]):''):'')
     +(direct?', dont des comptes directs, sans évaluation':'')+'.';
@@ -239,7 +244,7 @@ function cpfGuideHTML(f){
       +'<p class="cpf-g-acc">'+(g.accroche?esc(g.accroche):esc(f.nom)+' en clair : '+E.length+' formule'+(E.length>1?'s':'')+', '+nbT+' comptes, drawdown '+esc(s.dd.join(' / ')||'—')+(s.split?', profit split '+esc(cpfSplitCourt(s.split)):'')+'. Tout ce qu’il faut savoir avant d’acheter.')+'</p>'
       +'<div class="cpf-g-cta">'
         +(cpfUrl(f.lien||f.site)?'<a class="cpf-btn light" href="'+esc(cpfUrl(f.lien||f.site))+'" target="_blank" rel="noopener" onclick="cpfCompter&&cpfCompter(\'site\',\''+cpfJs(f.id)+'\')">Voir '+esc(f.nom)+' ↗</a>':'')
-        +'<button type="button" class="cpf-btn ghost" onclick="cpfComparerFirme(\''+cpfJs(f.id)+'\')">Ses comptes dans le comparateur</button>'
+        +(cpfFirmeDuMode(f)?'<button type="button" class="cpf-btn ghost" onclick="cpfComparerFirme(\''+cpfJs(f.id)+'\')">Ses comptes dans le comparateur</button>':'')
         +(cpfUrl(f.faq)?'<a class="cpf-btn ghost" href="'+esc(cpfUrl(f.faq))+'" target="_blank" rel="noopener">FAQ officielle ↗</a>':'')
       +'</div></div>'
       +'<aside class="cpx-gh-r">'+anneau+ticket+'</aside></div></div>'
@@ -262,8 +267,9 @@ function cpfGuideHTML(f){
 }
 /* Une section : son numéro, son icône, son titre (un nom, pas une question) et ce qu'on y trouve. */
 var cpfSecF=null;
+var CPF_SOUS_FX={plateformes:'Où tu trades.',commissions:'Ce que coûte un lot, et le levier.'};
 function cpfSec(id,n,titre,corps){
-  var sous=(CPF_SOUS[id]||'').replace('{f}',cpfSecF?cpfSecF.nom:'');
+  var sous=((cpfSecF&&cpfForex(cpfSecF)&&CPF_SOUS_FX[id])||CPF_SOUS[id]||'').replace('{f}',cpfSecF?cpfSecF.nom:'');
   return '<section class="cpf-s cpx-s cpx-rv" id="cpf-s-'+id+'"><header class="cpx-s-h"><i class="cpx-s-ic" aria-hidden="true"><svg viewBox="0 0 24 24">'+(CPF_SIC[id]||'')+'</svg></i>'
     +'<div><h2>'+esc(CPF_SECTIONS[n-1][1])+'</h2>'+(sous?'<p>'+esc(sous)+'</p>':'')+'</div><span class="cpx-s-n" aria-hidden="true">'+(n<10?'0':'')+n+'</span></header>'+corps+'</section>';
 }
@@ -279,7 +285,7 @@ function cpfSecPresentation(f){
       +ligne('annee','Création',f.annee?f.annee+(age?' <small>· '+age+' an'+(age>1?'s':'')+'</small>':''):'—')
       +ligne('siege','Siège',esc(f.paysNom||'—')+' '+cpfDrapeau(f.pays))
       +ligne('comptes','Comptes max',esc(f.comptesMax||'—'))
-      +'<div class="cpx-id-r col"><i>'+cpxGI('flux')+'</i><span>Flux de données</span><div class="cpx-id-pl">'+(flux.length?flux.map(function(id){var p=cpfPlateforme(id);
+      +'<div class="cpx-id-r col"><i>'+cpxGI('flux')+'</i><span>'+(cpfForex(f)?'Plateformes':'Flux de données')+'</span><div class="cpx-id-pl">'+(flux.length?flux.map(function(id){var p=cpfPlateforme(id);
         return '<em>'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'')+esc(p.nom)+'</em>'}).join(''):'—')+'</div></div>'
     +'</aside></div>');
 }
@@ -325,14 +331,14 @@ function cpfSecEvals(f){
     var px=cpfPrix(l), r=l.dd&&l.objectif?l.objectif/l.dd:null, rem=cpxRemise(l);
     return '<div class="cpx-tl-c"><div class="cpx-tl-h"><i class="cpx-t">'+cpfK(l.t)+'</i><span><strong>'+(px!=null?cpxCpt(px,true,2):'—')+'</strong>'
         +'<small>'+(cpfPromoActive(l)&&l.prix!=null?'<s>'+cpfUSD(l.prix)+'</s>':'prix public')+(rem>0?'<em>−'+rem+' %</em>':'')+'</small></span></div>'
-      +'<div class="cpx-tl-b"><span>Objectif<b>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</b></span><i class="g"><u class="cpx-bw" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></u></i></div>'
+      +'<div class="cpx-tl-b"><span>'+(cpfObjectifs(l).length>1?'Objectifs':'Objectif')+'<b>'+cpfObjTxt(l)+'</b></span><i class="g"><u class="cpx-bw" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></u></i></div>'
       +'<div class="cpx-tl-b"><span>Drawdown<b>'+(l.dd!=null?cpfUSD(l.dd):'—')+'</b></span><i class="r"><u class="cpx-bw" style="width:'+((l.dd||0)/mx*100).toFixed(0)+'%"></u></i></div>'
       +'<div class="cpx-tl-f">'+(r?'<span><b>'+cpxNb(r)+'×</b> le DD</span>':'')+'<span>'+esc(l.sizing||'—')+'</span><span>'+(l.dll?'DLL '+cpfUSD(l.dll):'Sans DLL')+'</span></div>'
     +'</div>';
   }).join('')+'</div>';
   var table='<details class="cpx-det"><summary>Le tableau complet<i aria-hidden="true"></i></summary><div class="cpf-gt"><table><thead><tr><th>Taille</th><th>Constance</th><th>Contrats max</th><th>Drawdown '+esc(l0.ddType||'')+'</th><th>Objectif</th><th>DLL</th><th>Activation</th><th>Prix'+(promo?' avec code':'')+'</th></tr></thead><tbody>'
     +p.tailles.map(function(l){
-      return '<tr><td><b>'+cpfK(l.t)+'</b></td><td>'+(l.constance==null||l.constance>=100?'Aucune':l.constance+' %')+(l.jours!=null?' / '+l.jours+' j min':'')+'</td><td>'+esc(l.sizing||'—')+'</td><td>'+cpfUSD(l.dd)+'</td><td>'+cpfUSD(l.objectif)+'</td><td>'+(l.dll?cpfUSD(l.dll):'—')+'</td><td>'+(Number(l.activation)>0?cpfUSD(l.activation):'0 $')+'</td><td>'+cpfPrixHTML(l)+'</td></tr>';
+      return '<tr><td><b>'+cpfK(l.t)+'</b></td><td>'+(l.constance==null||l.constance>=100?'Aucune':l.constance+' %')+(l.jours!=null?' / '+l.jours+' j min':'')+'</td><td>'+esc(l.sizing||'—')+'</td><td>'+cpfUSD(l.dd)+'</td><td>'+cpfObjTxt(l)+'</td><td>'+(l.dll?cpfUSD(l.dll):'—')+'</td><td>'+(Number(l.activation)>0?cpfUSD(l.activation):'0 $')+'</td><td>'+cpfPrixHTML(l)+'</td></tr>';
     }).join('')+'</tbody></table></div></details>';
   return cpfSec('evaluations',2,'',
     '<p>'+E.length+' formule'+(E.length>1?'s':'')+(E.length>1?' : choisis-en une pour voir ses comptes, taille par taille.':'.')+'</p>'
@@ -374,7 +380,7 @@ function cpfSecRegles(f){
       var r=l.dd&&l.objectif?(l.objectif/l.dd):null;
       return '<div class="cpf-ddr"><span>'+cpfK(l.t)+(r?'<em>×'+cpxNb(r)+'</em>':'')+'</span>'
         +'<div><i class="r cpx-bw" style="width:'+((l.dd||0)/mx*100).toFixed(0)+'%"></i><small>'+cpfUSD(l.dd)+'</small></div>'
-        +'<div><i class="g cpx-bw" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></i><small>'+(l.objectif!=null?cpfUSD(l.objectif):'—')+'</small></div></div>';
+        +'<div><i class="g cpx-bw" style="width:'+((l.objectif||0)/mx*100).toFixed(0)+'%"></i><small>'+cpfObjTxt(l)+'</small></div></div>';
     }).join('')+'</div>';
   }).join('')+'</div><div class="cpx-leg"><span class="r">Drawdown</span><span class="g">Objectif</span><span>× = l’objectif rapporté au drawdown : plus il est haut, moins tu as droit à l’erreur.</span></div>';
   var anneaux='<div class="cpf-rings cpx-st">'+E.slice(0,6).map(function(p,k){
@@ -398,7 +404,7 @@ function cpfSecRegles(f){
     '<h3>Le drawdown</h3><p>'+esc(f.nom)+' utilise '+(s.dd.length>1?s.dd.length+' types de drawdown en évaluation, selon la formule. Voici comment chacun suit ton solde :':'un drawdown '+esc((CPF_DD[s.dd[0]]||'').toLowerCase())+' en évaluation. Voici comment il suit ton solde :')+'</p>'+types
     +'<h3>Objectif et drawdown, taille par taille</h3>'+cartes
     +'<h3>La constance</h3><p>La constance limite la part d’une seule journée dans le profit total : au-delà, il faut continuer à trader pour diluer cette journée.</p>'+anneaux
-    +'<h3>La nuit et le week-end</h3>'+cpxSwingGuideHTML(f)
+    +(cpf.swing?'<h3>La nuit et le week-end</h3>'+cpxSwingGuideHTML(f):'')
     +'<h3>News, horaires et comptes</h3>'+infos);
 }
 /* La clôture des positions : l'heure de la firme (celle de Paris aujourd'hui), sauf pour les formules qui gardent la nuit. */
@@ -411,6 +417,8 @@ function cpxClotureTitre(f){
 function cpxClotureTexte(f){
   var h=cpfFlat(f), sw=cpxSwingPlans(f), E=cpfE(f), tout=E.length&&E.every(function(p){return !!cpfSwing(p)}), we=E.every(function(p){var s=cpfSwing(p);return s&&s.weekend});
   if(tout&&we)return 'Toutes ses formules gardent ta position la nuit et le week-end.';
+  var weL=E.filter(function(p){var s=cpfSwing(p);return s&&s.weekend}).map(function(p){return p.nom});
+  if(tout&&weL.length)return 'Heure de Paris, le vendredi : ses formules gardent la nuit en semaine ; le week-end, seulement '+cpfListe(weL)+'.';
   if(tout)return 'Heure de Paris, le vendredi : ses formules gardent la nuit en semaine, jamais le week-end.';
   if(sw.length)return 'Heure de Paris, du lundi au vendredi, sauf '+cpfListe(sw)+' : la nuit'+(E.some(function(p){var s=cpfSwing(p);return s&&s.weekend})?' et le week-end':'')+' y sont permis.';
   return h?'Heure de Paris ('+h.ny+' à New York), du lundi au vendredi. Rien ne passe la nuit ni le week-end.':'Positions à clôturer avant la fermeture du marché.';
@@ -434,8 +442,8 @@ function cpxSwingGuideHTML(f){
 }
 function cpfSecStyles(f){
   var sw=cpfE(f).filter(function(p){return !!cpfSwing(p)}), toutes=sw.length&&sw.length===cpfE(f).length;
-  var S=[{l:'Swing (garder la nuit)',s:toutes?'ok':sw.length?'condition':'interdit',t:toutes?'OK':sw.length?cpfListe(sw.map(function(p){return p.nom}))+' seulement':'Interdit',
-    d:sw.length?cpfSwingDit(cpfSwing(sw[0])):(cpfFlat(f)?'Tout se ferme chaque soir à '+cpfFlat(f).paris+' (heure de Paris).':'Tout se ferme chaque soir.')}].concat(f.styles||[]);
+  var S=(cpf.swing?[{l:'Swing (garder la nuit)',s:toutes?'ok':sw.length?'condition':'interdit',t:toutes?'OK':sw.length?cpfListe(sw.map(function(p){return p.nom}))+' seulement':'Interdit',
+    d:sw.length?cpfSwingDit(cpfSwing(sw[0])):(cpfFlat(f)?'Tout se ferme chaque soir à '+cpfFlat(f).paris+' (heure de Paris).':'Tout se ferme chaque soir.')}]:[]).concat(f.styles||[]);
   var n={ok:0,warn:0,bad:0};S.forEach(function(x){n[(CPF_ETATS[x.s]||['','warn'])[1]]++});
   return cpfSec('styles',4,'',
     '<div class="cpx-sty-r"><span class="ok"><b>'+n.ok+'</b> autorisé'+(n.ok>1?'s':'')+'</span><span class="warn"><b>'+n.warn+'</b> sous condition</span><span class="bad"><b>'+n.bad+'</b> interdit'+(n.bad>1?'s':'')+'</span>'
@@ -448,6 +456,10 @@ function cpfSecStyles(f){
 function cpfSecPlateformes(f){
   var L=cpfLignesE(f), flux=cpfUniq([].concat.apply([],L.map(function(x){return x.l.plateformes||[]})));
   var lic=cpfUniq(L.map(function(x){return x.l.licence}));
+  if(cpfForex(f))return cpfSec('plateformes',5,'',
+    '<h3>Plateformes de trading</h3>'+(flux.length?'<div class="cpx-pf cpx-st">'+flux.map(function(id){var p=cpfPlateforme(id);
+      return '<div><span class="cpx-pf-l">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span><b>'+esc(p.nom)+'</b><small>Au choix</small></div>'}).join('')+'</div>':'<p class="cpf-mu">Non renseigné.</p>')
+    +(f.instruments?'<h3>Ce qu’on y trade</h3><p>'+esc(f.instruments)+'.</p>':''));
   return cpfSec('plateformes',5,'',
     '<h3>Flux de données</h3><div class="cpx-pf cpx-st">'+flux.map(function(id){var p=cpfPlateforme(id);
       return '<div><span class="cpx-pf-l">'+(p.logo?'<img src="'+esc(p.logo)+'" alt="">':'<b>'+esc(p.nom.slice(0,2))+'</b>')+'</span><b>'+esc(p.nom)+'</b><small>Flux de données</small></div>'}).join('')+'</div>'
@@ -455,6 +467,12 @@ function cpfSecPlateformes(f){
 }
 function cpfSecCommissions(f){
   var C=f.commissions||[], L=cpfLignesE(f);
+  if(cpfForex(f)){var mx2=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
+    return cpfSec('commissions',6,'',
+      (C.length?'<p>Commission par lot standard (100 000 unités sur le forex), pour un aller-retour complet.</p><div class="cpf-comm cpx-st">'+C.map(function(c){
+        return '<div><span>'+esc(c.c)+'</span><b>'+(c.p?cpxCpt(c.p,true,2):'Aucune')+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i class="cpx-bw" style="width:'+((c.p||0)/mx2*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
+        :'<p class="cpf-mu">Commissions non renseignées.</p>')
+      +'<h3>Le levier</h3><p>'+esc(f.levier||'Non renseigné')+'.</p>')}
   var mx=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
   var tailles=cpfUniq(L.map(function(x){return x.l.t})).sort(function(a,b){return a-b});
   var mini=function(t){var v=cpfUniq(L.filter(function(x){return x.l.t===t}).map(function(x){return x.l.sizing}));var n=Math.max.apply(null,v.map(function(z){var m=String(z||'').match(/(\d+)\s*mini/i);return m?+m[1]:0}).concat([0]));return {txt:v.join(' · ')||'—',n:n}};
@@ -583,7 +601,7 @@ function cpfAncre(id){
   window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-90,behavior:'smooth'});
 }
 function cpfComparerFirme(id){
-  cpf.onglet='eval'; cpf.f.eval={firmes:[id]}; cpf.preset=''; cpf.q=''; cpfAller('liste');
+  cpf.onglet='eval'; cpf.f.eval={firmes:[id]}; cpf.preset=''; cpf.q=''; cpf.marche=''; cpfAller('liste');
 }
 function cpfGuideSuivi(){
   if(typeof currentView==='undefined'||currentView!=='comparateur'||cpf.vue!=='guide')return;
