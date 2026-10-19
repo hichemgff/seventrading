@@ -160,26 +160,34 @@
 .cm-alerte-i{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
 .cm-alerte-i svg{width:21px;height:21px}
 
-/* ═══ LE PUPITRE « EN DIRECT » ═══ */
-.cm-seuil{container-type:inline-size;container-name:cmseuil;position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:26px;padding:24px 26px 0;
+/* ═══ LE PUPITRE « EN DIRECT » ═══
+   Refait le 19 octobre 2026, plus léger, à la manière d'un titre d'Apple News : la ligne du jour en petites capitales
+   (« En direct · lundi 19 octobre · lu à 14:32 »), « Communauté » en grand (SF Pro Display), la phrase du jour, la
+   recherche en capsule dessous (la grande barre de titre d'iOS) ; puis quatre grands chiffres sur une ligne (jamais un
+   montant ; le vert et le rouge pleins seulement pour le moral) ; en bas, le pouls — une seule ligne : la photo, la
+   phrase, l'heure, qui change en fondu — puis les rubriques (le sélecteur segmenté d'Apple). Le jour en grand, en haut à
+   droite, reste le seul mot géant de la page. */
+.cm-seuil{container-type:inline-size;container-name:cmseuil;position:relative;isolation:isolate;display:flex;flex-direction:column;border-radius:28px;padding:22px 30px 0;
   background-color:var(--cm-teinte);background-image:var(--cm-voile);border:1px solid var(--cm-filet);box-shadow:none;z-index:3}
 .cm-s-fond{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden;pointer-events:none}
+.cm-s-fond>i{display:none}
 /* Le jour en grand : le mot géant de la page (le seul), en lettres pleines très discrètes (apple.css). */
-.cm-s-mot{position:absolute;right:2.5%;top:46%;transform:translateY(-50%);white-space:nowrap;text-transform:capitalize;
-  font-size:clamp(84px,11.5vw,176px);line-height:1;font-weight:800;letter-spacing:-.035em;color:rgba(235,235,245,.05)}
-/* le haut : le titre, la phrase du jour, la recherche */
-.cm-s-haut{display:flex;align-items:flex-start;justify-content:space-between;gap:20px 28px;position:relative;z-index:4}
+.cm-s-mot{position:absolute;right:2.5%;top:22px;transform:none;white-space:nowrap;text-transform:capitalize;
+  font-size:clamp(84px,11vw,168px);line-height:1;font-weight:800;color:rgba(235,235,245,.05)}
+/* le haut : la ligne du jour, le titre, la phrase du jour, puis la recherche dessous (la grande barre de titre d'iOS) */
+.cm-s-haut{display:flex;flex-direction:column;align-items:stretch;gap:16px;position:relative;z-index:4}
 .cm-s-titre{min-width:0;flex:1 1 auto}
-.cm-s-sur{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-size:12.5px;color:var(--cm-mu)}
-.cm-s-sur>span+span::before{content:'·';margin-right:10px;color:var(--cm-mu2)}
+.cm-s-sur{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;font-size:11.5px;line-height:1.3;font-weight:600;color:var(--cm-mu)}
+.cm-s-sur>span+span::before{content:'·';margin-right:8px;color:var(--cm-mu2)}
 /* « En direct » : un point gris, fixe (le vert dit un gain, pas un état). */
-.cm-s-live{display:inline-flex;align-items:center;gap:7px;font-weight:600;color:#fff}
-.cm-s-live i{width:7px;height:7px;border-radius:50%;background:var(--cm-gris)}
-.cm-seuil h1{margin:0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.025em;color:#fff}
-.cm-s-phrase{margin:8px 0 0;max-width:62ch;font-size:14px;line-height:1.5;color:rgba(235,235,245,.75)}
+.cm-s-live{display:inline-flex;align-items:center;gap:7px;color:rgba(235,235,245,.86)}
+.cm-s-live i{width:6px;height:6px;border-radius:50%;background:var(--cm-gris)}
+.cm-seuil h1{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:34px;line-height:1.06;font-weight:700;color:#fff}
+.cm-s-phrase{margin:10px 0 0;max-width:62ch;font-size:15px;line-height:1.45;color:var(--cm-mu)}
 .cm-s-phrase:empty{display:none}
 /* la recherche : la capsule de recherche d'Apple */
-.cm-q{position:relative;flex:0 0 320px;max-width:100%;z-index:5}
+.cm-q{position:relative;flex:0 0 auto;align-self:flex-start;width:min(380px,100%);min-width:0;margin:0;z-index:5}
 .cm-q>svg{position:absolute;left:14px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--cm-mu);pointer-events:none;z-index:2}
 #view-commu .cm-q input#sf-q[type=search]{width:100%!important;height:40px!important;min-height:40px!important;padding:0 16px 0 40px!important;border-radius:999px!important;
   font:400 15px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;background:var(--cm-seg)!important;
@@ -188,7 +196,7 @@
 #view-commu .cm-q input#sf-q::placeholder{color:rgba(235,235,245,.5)!important}
 .cm-q input::-webkit-search-cancel-button{filter:invert(.7)}
 /* la liste des traders trouvés : le menu de verre épais d'Apple */
-.cm-res{position:absolute;right:0;top:calc(100% + 8px);width:min(420px,calc(100vw - 32px));max-height:min(440px,70vh);overflow:auto;padding:6px;border-radius:18px;display:none;z-index:40;
+.cm-res{position:absolute;left:0;right:auto;top:calc(100% + 8px);width:min(420px,calc(100vw - 32px));max-height:min(440px,70vh);overflow:auto;padding:6px;border-radius:18px;display:none;z-index:40;
   background:rgba(30,30,32,.9);border:0;box-shadow:none;-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%)}
 .cm-res.on{display:block;animation:cm-pop .22s var(--cm-doux)}
 @keyframes cm-pop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
@@ -200,33 +208,34 @@
 .cm-res-tx em{font-style:normal;font-size:12px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-res-cad svg{width:13px;height:13px;color:var(--cm-mu)}
 .cm-res-vide{padding:16px 12px;font-size:13.5px;color:var(--cm-mu)}
-/* les instruments du jour : aucun montant, le vert et le rouge seulement pour le moral */
-.cm-s-instr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);margin:20px -26px 0;border-top:1px solid var(--cm-ln);position:relative;z-index:1}
+/* Les instruments du jour : quatre grands chiffres sur une ligne — le chiffre, ce qu'il compte, sa précision —, sans cadre
+   (aucun montant ; le vert et le rouge seulement pour le moral). */
+.cm-s-instr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr) minmax(0,1.1fr);gap:18px 30px;margin:20px 0 0;padding:18px 0 18px;
+  border-top:1px solid var(--cm-ln);position:relative;z-index:1}
 .cm-s-instr:empty{display:none}
-.cm-in{display:flex;flex-direction:column;gap:9px;padding:15px 22px 16px 26px;min-width:0}
-.cm-in+.cm-in{border-left:1px solid var(--cm-ln)}
-.cm-in-l{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:550;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cm-in-l svg{width:15px;height:15px;color:var(--cm-mu)}
-.cm-in-v{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap;row-gap:4px}
-.cm-in-v em{font-style:normal;font-size:12.5px;color:var(--cm-mu);white-space:nowrap}
-.cm-nb{font-size:28px;line-height:1;font-weight:650;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+.cm-s-instr>.cm-in{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.cm-in-v{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;min-width:0;margin:0 0 4px}
+.cm-nb{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:34px;line-height:1;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .cm-nb.vide{color:var(--cm-mu2)}
 .cm-nb.pos{color:var(--cm-v-l)}.cm-nb.neg{color:var(--cm-r-l)}
-.cm-moral-v{gap:6px 14px}
-.cm-mv{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.cm-in-l{max-width:100%;font-size:13px;line-height:1.3;font-weight:600;color:rgba(235,235,245,.86);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-in-s{max-width:100%;font-style:normal;font-size:12.5px;line-height:1.3;color:var(--cm-mu2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-in-s:empty{display:none}
+.cm-mv{display:inline-flex;align-items:baseline;gap:7px;white-space:nowrap}
+.cm-mv>em{font-style:normal;font-size:12.5px;font-weight:550;color:var(--cm-mu)}
 /* le moral du jour : la piste opaque d'Apple, le vert et le rouge pleins, séparés */
-.cm-moral{display:flex;gap:2px;height:6px;border-radius:999px;background:var(--cm-piste);overflow:hidden}
+.cm-moral{display:flex;gap:2px;width:100%;max-width:220px;height:5px;margin-top:5px;border-radius:999px;background:var(--cm-piste);overflow:hidden}
 .cm-moral i{display:block;height:100%;transition:width .9s var(--cm-doux)}
 .cm-moral i.v{background:#30D158}.cm-moral i.r{background:#FF453A}
 /* les traders du jour : la pile d'avatars d'Apple, séparés par un filet sombre (plus d'anneau vert ou rouge) */
-.cm-pile{display:inline-flex;align-items:center}
+.cm-pile{display:inline-flex;align-items:center;margin-top:3px}
 .cm-pile-a{position:relative;display:inline-grid;border-radius:50%}
 .cm-pile-a+.cm-pile-a{margin-left:-7px}
 .cm-pile-a::after{content:'';position:absolute;inset:-2px;border-radius:50%;border:2px solid #1C1C1E;pointer-events:none}
-.cm-pile .cm-av.xs{width:26px;height:26px;font-size:9.5px}
-.cm-pile-n{margin-left:6px;font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
-/* le bas : les rubriques et le pouls */
-.cm-s-bas{display:flex;align-items:center;gap:16px;margin:0 -26px;padding:12px 18px 14px 18px;border-top:1px solid var(--cm-ln);position:relative;z-index:2}
+.cm-pile .cm-av.xs{width:24px;height:24px;font-size:9px}
+.cm-pile-n{margin-left:7px;font-style:normal;font-size:12px;font-weight:600;color:var(--cm-mu)}
+/* le bas : le pouls sur une ligne (la photo, la phrase, l'heure ; les points au bout), puis les rubriques */
+.cm-s-bas{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px;margin:0 -30px;padding:4px 22px 12px;border-top:1px solid var(--cm-ln);position:relative;z-index:2}
 .cm-tabs{flex:0 0 auto;padding:2px}
 .cm-tabs>button{height:40px;padding:0 17px 0 14px;font-size:14px}
 .cm-tabs>button svg{width:18px;height:18px;color:currentColor}
@@ -235,30 +244,31 @@
 .cm-tabs>button .cm-tab-n{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:999px;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#48484A}
 .cm-tabs>button .cm-tab-n[hidden]{display:none}
 .cm-tabs>button .cm-tab-c{display:none}
-.cm-pouls{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:flex-end;gap:10px}
-.cm-pouls-e{display:inline-flex;align-items:center;gap:9px;min-width:0;max-width:100%;height:40px;padding:0 14px 0 6px;border-radius:999px;border:0;background:transparent;color:var(--cm-tx);font-size:13px;text-align:left;transition:background .2s}
+.cm-pouls{order:-1;flex:1 1 100%;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cm-pouls-e{display:inline-flex;align-items:center;gap:10px;min-width:0;max-width:100%;height:40px;padding:0 14px 0 6px;border-radius:999px;border:0;background:transparent;
+  color:var(--cm-tx);font-size:13.5px;text-align:left;transition:background .2s}
 .cm-pouls-e:hover{background:rgba(255,255,255,.06)}
-.cm-pouls-e.entre{animation:cm-pouls-in .5s var(--cm-doux)}
-@keyframes cm-pouls-in{from{opacity:0;transform:translateY(8px)}}
-.cm-pouls-k{flex:0 0 auto;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--cm-tuile);border:0}
-.cm-pouls-k svg{width:17px;height:17px}
-.cm-pouls-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.8)}
+.cm-pouls-e .cm-av.xs{width:26px;height:26px;font-size:9.5px}
+.cm-pouls-e.entre{animation:cm-pouls-in .36s var(--cm-doux)}
+@keyframes cm-pouls-in{from{opacity:0;transform:translateY(3px)}}
+.cm-pouls-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(235,235,245,.78)}
 .cm-pouls-t b{font-weight:600;color:#fff}
-.cm-pouls-e>em{flex:0 0 auto;font-style:normal;font-size:12px;color:var(--cm-mu2)}
+.cm-pouls-e>em{flex:0 0 auto;font-style:normal;font-size:12.5px;color:var(--cm-mu2)}
+.cm-pouls-e>em::before{content:'·';margin-right:8px}
 /* les points du pouls : la commande de page d'iOS, en gris (le blanc n'est pas un accent) */
 .cm-pouls-pts{flex:0 0 auto;display:inline-flex;gap:5px}
-.cm-pouls-pts i{width:6px;height:6px;border-radius:50%;background:#48484A;transition:background .3s}
+.cm-pouls-pts i{width:5px;height:5px;border-radius:50%;background:#48484A;transition:background .3s}
 .cm-pouls-pts i.on{background:#AEAEB2}
 .cm-pouls-vide{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--cm-mu)}
 .cm-pouls-vide svg{width:15px;height:15px}
-/* L'arrivée : le jour paraît, les instruments montent, le moral se remplit (le mouvement d'Apple, sans flou). */
+/* L'arrivée : le jour paraît, les chiffres montent et comptent, le moral se remplit (le mouvement d'Apple, sans flou). */
 .cm-seuil.cm-arrive .cm-s-mot{animation:cm-mot 1s var(--cm-doux) both}
 @keyframes cm-mot{from{opacity:0}to{opacity:1}}
-.cm-seuil.cm-arrive .cm-in{animation:cm-monte .6s var(--cm-doux) both}
-.cm-seuil.cm-arrive .cm-in:nth-child(2){animation-delay:.06s}.cm-seuil.cm-arrive .cm-in:nth-child(3){animation-delay:.12s}.cm-seuil.cm-arrive .cm-in:nth-child(4){animation-delay:.18s}
-.cm-seuil.cm-arrive .cm-moral i{animation:cm-pousse .9s var(--cm-doux) .25s both}
+.cm-seuil.cm-arrive .cm-in{animation:cm-monte .5s var(--cm-doux) both}
+.cm-seuil.cm-arrive .cm-in:nth-child(2){animation-delay:.04s}.cm-seuil.cm-arrive .cm-in:nth-child(3){animation-delay:.08s}.cm-seuil.cm-arrive .cm-in:nth-child(4){animation-delay:.12s}
+.cm-seuil.cm-arrive .cm-moral i{animation:cm-pousse .9s var(--cm-doux) .2s both}
 @keyframes cm-pousse{from{transform:scaleX(0);transform-origin:left}}
-@keyframes cm-monte{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes cm-monte{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ═══ TA PRÉSENCE (Classement, Comparer) : une plaque de verre, sans couleur de rubrique ═══ */
 .cm-pres{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"h ok" "l l" "n n";gap:12px 16px;padding:16px 20px 14px;border-radius:22px;
@@ -320,43 +330,45 @@
 
 /* ═══ PLUS ÉTROIT ═══ */
 @media (max-width:1180px){
-  .cm-s-mot{font-size:clamp(70px,13vw,140px)}
+  .cm-s-mot{font-size:clamp(70px,12vw,140px)}
 }
 @container cmseuil (max-width:1000px){
-  .cm-s-bas{flex-wrap:wrap}
-  .cm-pouls{flex-basis:100%;justify-content:flex-start;order:-1;margin:-4px 0 0}
+  /* toujours une ligne : les libellés passent à la ligne plutôt que les chiffres */
+  .cm-s-instr{gap:18px 20px}
+  .cm-s-instr :is(.cm-in-l,.cm-in-s){white-space:normal}
+  .cm-s-instr .cm-nb{font-size:30px}
+}
+@container cmseuil (max-width:820px){
+  .cm-s-instr{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 30px}
 }
 @media (max-width:760px){
   .cm{gap:14px}
-  .cm-seuil{border-radius:22px;padding:18px 16px 0}
-  .cm-seuil h1{font-size:26px}
-  .cm-s-phrase{font-size:13.5px}
+  .cm-seuil{border-radius:24px;padding:18px 16px 0}
+  .cm-s-sur{font-size:11px;margin-bottom:8px}
+  .cm-seuil h1{font-size:28px}
+  .cm-s-phrase{font-size:14px;margin-top:8px}
   .cm-s-mot{font-size:64px;top:14px;right:-8px;transform:none}
   .cm-s-haut{flex-direction:column;align-items:stretch;gap:14px}
-  .cm-q{flex:0 0 auto;width:100%}
+  .cm-q{flex:0 0 auto;width:100%;margin-top:0}
   .cm-res{left:0;right:auto;width:100%}
   /* Au téléphone : les rubriques juste sous le titre (elles ne bougent plus d'une rubrique à l'autre),
-     les instruments et le pouls dessous, sur le Fil seulement — les autres rubriques remontent. */
+     les chiffres et le pouls dessous, sur le Fil seulement — les autres rubriques remontent. */
   .cm-s-bas{order:2}
   .cm-s-instr{order:3}
   #cm:not([data-onglet=fil]) :is(.cm-s-instr,.cm-pouls){display:none}
-  .cm-s-instr{margin:0 -16px;grid-template-columns:repeat(3,minmax(0,1fr))}
-  .cm-in{padding:12px 10px 12px 14px;gap:6px;justify-content:space-between}
-  .cm-in:nth-child(n){border-left:1px solid var(--cm-ln)}
-  .cm-in:first-child{border-left:0}
-  .cm-in-l{font-size:11.5px;white-space:normal;line-height:1.3;align-items:flex-start}
-  .cm-in-l svg{display:none}
-  .cm-in-v{gap:4px 8px}
-  .cm-in-v em{font-size:11.5px;white-space:normal;line-height:1.3}
-  .cm-nb{font-size:22px}
-  .cm-pile{display:none}
-  /* le moral : le titre, puis « 7 dans le vert » à gauche et « 0 dans le rouge » à droite, au-dessus de leur part de la barre */
-  .cm-in-moral{order:9;grid-column:1/-1;border-left:0!important;border-top:1px solid var(--cm-ln);padding:11px 16px 13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;align-items:center}
-  .cm-in-moral .cm-in-l{grid-column:1/-1}
-  .cm-in-moral .cm-in-l svg{display:block}
-  .cm-in-moral .cm-moral-v{display:contents}
-  .cm-in-moral .cm-moral-v>em{grid-column:1/-1}
-  .cm-in-moral .cm-moral{grid-column:1/-1}
+  /* trois chiffres côte à côte, le moral sur toute la largeur dessous */
+  .cm-s-instr{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px;margin:0;padding:16px 0 16px;border-top:1px solid var(--cm-ln)}
+  .cm-s-instr>.cm-in{gap:3px}
+  .cm-in-v{margin:0 0 2px}
+  .cm-s-instr .cm-nb{font-size:26px}
+  .cm-in-l{font-size:12px;white-space:normal;line-height:1.25}
+  .cm-in-s{font-size:11.5px;white-space:normal;line-height:1.25}
+  .cm-pile .cm-av.xs{width:22px;height:22px;font-size:8.5px}
+  .cm-pile-a+.cm-pile-a{margin-left:-8px}
+  .cm-pile-n{margin-left:5px}
+  .cm-in-moral{order:9;grid-column:1/-1;padding-top:14px;border-top:1px solid var(--cm-ln)}
+  .cm-in-moral .cm-moral-v{width:100%;justify-content:space-between}
+  .cm-in-moral .cm-moral{max-width:none;margin-top:6px}
   .cm-pouls-pts{display:none}
   .cm-s-bas{margin:14px -16px 0;padding:10px 10px 10px;gap:8px}
   /* les rubriques en cinq segments égaux, le symbole au-dessus d'un nom court (« Podium », « Profil ») : la piste devient un
@@ -371,12 +383,13 @@
   .cm-tabs>button span{font-size:12px}
   .cm-tabs>button .cm-tab-n{position:absolute;top:4px;right:calc(50% - 22px)}
   .cm-pouls{margin:0;order:2}
-  /* au téléphone, l'heure passe sous la phrase : la phrase garde toute la largeur */
-  .cm-pouls-e{display:grid;grid-template-columns:auto auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;row-gap:1px;align-items:center;
+  /* au téléphone, le pouls tient sur la largeur : la photo, la phrase, l'heure dessous */
+  .cm-pouls-e{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px;row-gap:1px;align-items:center;
     width:100%;height:auto;min-height:44px;padding:4px 10px 4px 6px;border-radius:16px}
-  .cm-pouls-e>:is(.cm-pouls-k,.cm-av){grid-row:1/3}
-  .cm-pouls-t{grid-column:3;grid-row:1;line-height:1.25}
-  .cm-pouls-e>em{grid-column:3;grid-row:2;font-size:11.5px;line-height:1.2}
+  .cm-pouls-e>.cm-av{grid-row:1/3}
+  .cm-pouls-t{grid-column:2;grid-row:1;line-height:1.25}
+  .cm-pouls-e>em{grid-column:2;grid-row:2;font-size:11.5px;line-height:1.2}
+  .cm-pouls-e>em::before{content:none}
   .cm-pres{padding:14px 14px 12px}
   .cm-pres-l{flex-direction:column;align-items:stretch;gap:14px}
   .cm-pres-ps{flex-basis:auto;width:100%}
@@ -433,4 +446,30 @@ html.v2-calme :is(.cm,.cm-ov,.cm-sv) *,html.v2-calme :is(.cm,.cm-ov,.cm-sv) *::b
   .cm-pres-act .cm-pres-regler,.cm-pres-act .cm-pres-ok{flex:1 1 auto;justify-content:center}
   .cm-pres:not(.ouvert){grid-template-areas:"h" "ok"}
   .cm-pres.prive:not(.ouvert){grid-template-areas:"b" "h" "ok"}
+}
+
+/* ═══ LE MENU « ⋯ » (19 octobre 2026) ═══
+   La règle des menus d'apple.css vise aussi l'enveloppe .cm-menu (le bouton et sa liste) : elle l'habillait d'une
+   plaque de verre carrée et arrondissait le bouton à 10 px. L'enveloppe redevient transparente, le bouton reste rond
+   (un symbole, comme sur Instagram), et la liste prend le verre épais d'Apple — sans l'enveloppe floutée, son propre
+   flou passe enfin (cinq identifiants : celle d'apple.css en a quatre). */
+html.v2 :is(#view-commu .cm-menu,#cm-pv .cm-menu,#cmf#cmf#cmf#cmf#cmf){background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  box-shadow:none!important;border-radius:0!important}
+html.v2 :is(#view-commu .cm-menu>.cm-menu-b,#cm-pv .cm-menu>.cm-menu-b,#cmf#cmf#cmf#cmf#cmf#cmf){border-radius:50%!important;background:transparent!important}
+html.v2 :is(#view-commu .cm-menu>.cm-menu-b,#cm-pv .cm-menu>.cm-menu-b,#cmf#cmf#cmf#cmf#cmf#cmf):is(:hover,:focus-visible){background:rgba(255,255,255,.08)!important}
+html.v2 :is(#view-commu .cm-menu>.cm-aud-b,#cmf#cmf#cmf#cmf#cmf#cmf){border-radius:999px!important}
+html.v2 :is(#view-commu .cm-menu>.cm-menu-l,#cm-pv .cm-menu>.cm-menu-l,#cmf#cmf#cmf#cmf#cmf){background:rgba(36,36,38,.88)!important;
+  -webkit-backdrop-filter:blur(36px) saturate(180%)!important;backdrop-filter:blur(36px) saturate(180%)!important;border-radius:16px!important;box-shadow:none!important}
+
+/* ═══ LA TYPOGRAPHIE DU FIL (19 octobre 2026) ═══
+   L'approche serrée des titres et des grands chiffres (SF Pro Display) et les petites capitales passent par la couche
+   « v2fort » : sans elle, la remise à zéro « v2zero » de la couche de design annule tout letter-spacing et tout
+   text-transform. Seules la ligne du jour du pupitre et la ligne de tête d'une annonce passent en capitales : jamais un
+   texte qu'on relit ailleurs (une catégorie, une rubrique, un chiffre). */
+@layer v2fort{
+  html.v2 #view-commu .cm-s-sur{letter-spacing:.06em!important;text-transform:uppercase!important}
+  html.v2 :is(#view-commu .cm-seuil h1,#cmf#cmf#cmf#cmf#cmf){letter-spacing:-.03em!important}
+  html.v2 :is(#view-commu,#cm-pv,#cm-gv,#sf-story) :is(.cm-nb,.cm-net,.cm-pb-v,.cm-ev-t,.cm-ev-k b,.cm-sv-net,.swm-rr>b,.cm-g-f>b,.cm-trio b){letter-spacing:-.028em!important}
+  html.v2 :is(#view-commu,#cm-pv,#cm-gv) :is(.cm-g-h>div>b,.cm-act-h b,.cm-pl-h>b,.cm-qui-1 .cm-nom,.swm-ti>b){letter-spacing:-.012em!important}
+  html.v2 :is(#view-commu,#cm-pv) .cm-ev-sur{letter-spacing:.05em!important;text-transform:uppercase!important}
 }
