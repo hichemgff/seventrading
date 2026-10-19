@@ -584,5 +584,129 @@
    }
   ],
   "ecartees": 1
+ },
+ "W-n26-whatsapp.jpg": {
+  "releve": true,
+  "lignes": [
+   {
+    "d": "2026-10-03",
+    "m": 153.2,
+    "f": "Apex",
+    "eur": true
+   },
+   {
+    "d": "2026-10-02",
+    "m": 44.95,
+    "f": "Topstep",
+    "eur": true
+   },
+   {
+    "d": "2026-09-28",
+    "m": 119.25,
+    "f": "Lucid",
+    "eur": true
+   },
+   {
+    "d": "2026-09-21",
+    "m": 118.1,
+    "f": "Tradeify",
+    "eur": true
+   }
+  ],
+  "ecartees": 1
+ },
+ "X-banque-titre-whatsapp.jpg": {
+  "releve": true,
+  "lignes": [
+   {
+    "d": "2026-10-03",
+    "m": 167,
+    "f": "Apex"
+   },
+   {
+    "d": "2026-10-01",
+    "m": 49,
+    "f": "Topstep"
+   },
+   {
+    "d": "2026-09-24",
+    "m": 77.5,
+    "f": "My Funded"
+   },
+   {
+    "d": "2026-09-15",
+    "m": 115,
+    "f": "Bulenox"
+   }
+  ],
+  "ecartees": 0
+ },
+ "Y-revolut-clair-dates.png": {
+  "releve": true,
+  "lignes": [
+   {
+    "d": "2026-10-03",
+    "m": 167,
+    "f": "Apex"
+   },
+   {
+    "d": "2026-10-01",
+    "m": 49,
+    "f": "Topstep"
+   },
+   {
+    "d": "2026-09-30",
+    "m": 85.1,
+    "f": "Alpha",
+    "eur": true
+   },
+   {
+    "d": "2026-09-28",
+    "m": 130,
+    "f": "Lucid"
+   }
+  ],
+  "ecartees": 1
+ },
+ "Z-firme-logo-signes.png": {
+  "lignes": [
+   {
+    "d": "2026-10-03",
+    "m": 167
+   },
+   {
+    "d": "2026-09-28",
+    "m": 207
+   },
+   {
+    "d": "2026-09-21",
+    "m": 80
+   }
+  ],
+  "ecartees": 0
+ },
+ "AA-bourso-telephone-whatsapp.jpg": {
+  "releve": true,
+  "lignes": [
+   {
+    "d": "2026-10-03",
+    "m": 153.2,
+    "f": "Apex",
+    "eur": true
+   },
+   {
+    "d": "2026-10-01",
+    "m": 44.95,
+    "f": "Topstep",
+    "eur": true
+   },
+   {
+    "d": "2026-09-26",
+    "m": 71.1,
+    "f": "My Funded",
+    "eur": true
+   }
+  ],
+  "ecartees": 2
  }
 }

@@ -1,14 +1,17 @@
-// Le banc d'essai de la lecture des captures (comptabilité → Importer) : vingt captures réalistes, données fictives, et ce
-// qu'on doit y lire (attendu.json). Depuis outils/tests : node factices/banc/fabrique.mjs
+// Le banc d'essai de la lecture des captures (comptabilité → Importer) : vingt-sept captures réalistes, données fictives, et ce
+// qu'on doit y lire (attendu.json). Depuis outils/tests : node factices/banc/fabrique.mjs [lettres…] (seulement celles-là :
+// node factices/banc/fabrique.mjs W X Y Z AA ; les autres gardent leur image et leur attendu)
 // A-O : des pages telles qu'on les capture (boutiques des prop firms, factures, Revolut, PayPal, Gmail, une banque, un
 // téléphone, WhatsApp) ; P-T : la même page d'Apex photographiée, minuscule, recompressée, ClearType, dans tout l'écran.
 import {chromium} from 'playwright';
 import fs from 'node:fs';
 const OUT=new URL('./',import.meta.url).pathname;fs.mkdirSync(OUT,{recursive:true});
 const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium'});
-const ATT={};
+const SEUL=process.argv.slice(2), garde=nom=>!SEUL.length||SEUL.some(l=>nom.startsWith(l+'-'));
+const ATT=SEUL.length?JSON.parse(fs.readFileSync(OUT+'attendu.json','utf8')):{};
 // html → capture ; jpeg : {q, k (échelle)} pour une image recompressée (WhatsApp, messagerie)
 async function cap(nom,html,{w=1280,h=900,dpr=1,jpeg=null,att}){
+  if(!garde(nom))return;
   const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:dpr});
   await p.setContent('<!doctype html><meta charset=utf-8><body style="margin:0">'+html);await p.waitForTimeout(200);
   const el=await p.$('#cap');let buf=await el.screenshot();
@@ -171,6 +174,7 @@ const page=(fs,fg,sec,bg)=>`<div id="cap" style="font-family:Inter,sans-serif;ba
  <div style="font-size:${fs-1}px;color:${sec};display:grid;grid-template-columns:110px 130px 1fr 120px 100px;padding:8px 10px;text-transform:uppercase"><span>Order</span><span>Date</span><span>Product</span><span>Status</span><span>Total</span></div>
  ${LA.map(l=>`<div style="display:grid;grid-template-columns:110px 130px 1fr 120px 100px;padding:9px 10px;border-top:1px solid ${sec}44;font-size:${fs}px"><span style="color:${sec}">${l[0]}</span><span>${l[1]}</span><span>50K Full Evaluation</span><span style="color:${l[2]==='Completed'?'#22c55e':'#ef4444'}">${l[2]}</span><b>${l[3]}</b></div>`).join('')}</div>`;
 async function cap2(nom,html,o){const {w=1200,h=700,dpr=1,post}=o;
+  if(!garde(nom))return;
   const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:dpr});
   await p.setContent('<!doctype html><meta charset=utf-8><body style="margin:0">'+html);await p.waitForTimeout(150);
   let buf=await (await p.$('#cap')).screenshot();
@@ -201,5 +205,45 @@ await cap2('S-cleartype-clair.png',page(13,'#1f2937','#6b7280','#ffffff'),{post:
   x.putImageData(d,0,0);const bl=await new Promise(r=>c.toBlob(r,'image/png'));return Array.from(new Uint8Array(await bl.arrayBuffer()))}});
 // T. Le même en clair, posé dans tout l'écran d'un portable 1x (menu, barre, encarts autour)
 await cap2('T-ecran-entier.png',`<div id="cap" style="width:1440px;height:900px;background:#f3f4f6;display:flex;font-family:Inter,sans-serif"><div style="width:240px;background:#111827;color:#9ca3af;padding:24px;font-size:14px;line-height:2.4">APEX<br>Dashboard<br>Accounts<br>Payouts<br>Billing<br>Rewards<br>Help center<br>Settings</div><div style="flex:1;padding:30px"><div style="display:flex;gap:16px;margin-bottom:20px">${['Active accounts 12','Total payouts $8,450.00','Next payout in 3 days'].map(t=>`<div style="flex:1;background:#fff;border-radius:12px;padding:16px;font-size:14px;color:#374151">${t}</div>`).join('')}</div>${page(13,'#111827','#6b7280','#ffffff').replace('id="cap"','')}</div></div>`,{w:1440,h:900});
+
+// Les applis de banque des traders (retour de l'utilisateur, 19 octobre 2026 : une capture WhatsApp lue, ses trois lignes
+// toutes écartées « pas une prop firm ») : le nom du marchand sur sa propre ligne, la date dessous, le montant à côté.
+// W. N26 sur téléphone, sombre, envoyé par WhatsApp : le nom, « Mastercard · 3 oct. » dessous, le montant au milieu à droite
+{const L=[['Apex Trader Funding','Mastercard · 3 oct.','−153,20 €'],['Uber Eats','Mastercard · 3 oct.','−18,40 €'],['Topstep','Mastercard · 2 oct.','−44,95 €'],
+  ['Lucid Trading','Mastercard · 28 sept.','−119,25 €'],['Tradeify','Mastercard · 21 sept.','−118,10 €']];
+await cap('W-n26-whatsapp.jpg',`<div id="cap" style="${INTER};background:#121212;color:#fff;width:390px;padding:0 0 18px">
+ <div style="display:flex;justify-content:space-between;padding:14px 24px 8px;font-size:15px;font-weight:600"><span>14:11</span><span>▮▮▮ 82 %</span></div>
+ <div style="padding:8px 20px 14px;font-size:24px;font-weight:700">Transactions</div>
+ ${L.map(r=>`<div style="display:flex;align-items:center;gap:14px;padding:13px 20px"><div style="width:40px;height:40px;border-radius:12px;background:#2a2a2a"></div><div style="flex:1"><div style="font-size:16px;font-weight:500">${r[0]}</div><div style="font-size:13px;color:#9a9a9a;margin-top:3px">${r[1]}</div></div><div style="font-size:16px;font-weight:600">${r[2]}</div></div>`).join('')}
+ </div>`,{w:390,h:844,dpr:3,jpeg:{q:.62,k:.5},att:{releve:true,lignes:[A('2026-10-03',153.2,'Apex',{eur:true}),A('2026-10-02',44.95,'Topstep',{eur:true}),A('2026-09-28',119.25,'Lucid',{eur:true}),A('2026-09-21',118.1,'Tradeify',{eur:true})],ecartees:1}})}
+
+// X. Une appli de banque, clair : le nom en titre, puis la date et le montant sur la ligne d'en dessous ; WhatsApp
+{const L=[['Apex Trader Funding','03/10/2026','−167,00 $'],['Topstep','01/10/2026','−49,00 $'],['My Funded Futures','24/09/2026','−77,50 $'],['Bulenox','15/09/2026','−115,00 $']];
+await cap('X-banque-titre-whatsapp.jpg',`<div id="cap" style="${ARIAL};background:#f2f2f7;color:#111;width:390px;padding:0 0 16px">
+ <div style="padding:18px 18px 10px;font-size:22px;font-weight:bold">Opérations</div>
+ ${L.map(r=>`<div style="margin:8px 14px;background:#fff;border-radius:14px;padding:12px 16px"><div style="font-size:16px;font-weight:bold;margin-bottom:6px">${r[0]}</div><div style="display:flex;justify-content:space-between;font-size:14px;color:#555"><span>${r[1]}</span><b style="color:#111;font-size:15px">${r[2]}</b></div></div>`).join('')}
+ </div>`,{w:390,h:844,dpr:3,jpeg:{q:.6,k:.42},att:{releve:true,lignes:[A('2026-10-03',167,'Apex'),A('2026-10-01',49,'Topstep'),A('2026-09-24',77.5,'My Funded'),A('2026-09-15',115,'Bulenox')],ecartees:0}})}
+
+// Y. Revolut en anglais, clair : « Oct 3, 14:32 » sous le nom, le débit en euros et le prix d'origine en dollars à droite
+{const L=[['Apex Trader Funding','Oct 3, 14:32','−€153.20','−$167'],['Netflix','Oct 2, 09:12','−€13.49',''],['Topstep','Oct 1, 21:05','−€42.76','−$49'],
+  ['Alpha Futures','Sep 30, 11:40','−€85.10',''],['Lucid Trading','Sep 28, 18:44','−€114.70','−$130']];
+await cap('Y-revolut-clair-dates.png',`<div id="cap" style="${INTER};background:#f7f7f7;color:#191c1f;width:390px;padding:0 0 18px">
+ <div style="padding:18px 18px 10px;font-size:26px;font-weight:700">Transactions</div><div style="margin:0 12px;background:#fff;border-radius:18px">
+ ${L.map(r=>`<div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid #eee"><div style="width:38px;height:38px;border-radius:50%;background:#e9e9ef"></div><div style="flex:1"><div style="font-size:16px;font-weight:500">${r[0]}</div><div style="font-size:13px;color:#717173">${r[1]}</div></div><div style="text-align:right"><div style="font-size:16px">${r[2]}</div>${r[3]?`<div style="font-size:13px;color:#717173">${r[3]}</div>`:''}</div></div>`).join('')}
+ </div></div>`,{w:390,h:844,dpr:3,att:{releve:true,lignes:[A('2026-10-03',167,'Apex'),A('2026-10-01',49,'Topstep'),A('2026-09-30',85.1,'Alpha',{eur:true}),A('2026-09-28',130,'Lucid')],ecartees:1}})}
+
+// Z. La page « Payments » d'une firme, sombre : son nom seulement dans le logo (un dessin), des montants signés
+{const L=[['Oct 3, 2026','50K Evaluation','−$167.00'],['Sep 28, 2026','100K Evaluation','−$207.00'],['Sep 21, 2026','Reset 50K','−$80.00']];
+await cap('Z-firme-logo-signes.png',`<div id="cap" style="${INTER};background:#0d0f12;color:#e6e6e6;width:860px;padding:24px 28px">
+ <div style="display:flex;align-items:center;gap:12px;margin-bottom:22px"><svg width="34" height="34" viewBox="0 0 34 34"><path d="M17 3 31 31H3z" fill="#f97316"/></svg><span style="margin-left:auto;font-size:13px;color:#7c818a">Member area · Payments</span></div>
+ ${L.map(l=>`<div style="display:grid;grid-template-columns:150px 1fr 120px;padding:14px 10px;border-top:1px solid #1d2026;font-size:14px"><span style="color:#9aa0a8">${l[0]}</span><span>${l[1]}</span><b style="text-align:right">${l[2]}</b></div>`).join('')}
+ </div>`,{w:860,att:{lignes:[A('2026-10-03',167),A('2026-09-28',207),A('2026-09-21',80)],ecartees:0}})}
+
+// AA. Une banque française sur téléphone (libellé « CARTE 03/10/26 … » en majuscules, catégorie dessous), WhatsApp
+{const L=[['CARTE 03/10/26 APEXTRADERFUNDING.COM','Loisirs','−153,20 €'],['CARTE 02/10/26 MONOPRIX PARIS 11','Alimentation','−32,65 €'],['CARTE 01/10/26 TOPSTEP LLC','Loisirs','−44,95 €'],['PRLV SEPA FREE MOBILE','Téléphone','−19,99 €'],['CARTE 26/09/26 MYFUNDEDFUT','Loisirs','−71,10 €']];
+await cap('AA-bourso-telephone-whatsapp.jpg',`<div id="cap" style="${ARIAL};background:#fff;color:#1d1d1f;width:390px;padding:0 0 16px">
+ <div style="padding:16px 16px 8px;font-size:20px;font-weight:bold">Mes opérations</div>
+ ${L.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #ececec"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:bold">${r[0]}</div><div style="font-size:12px;color:#8a8a8e;margin-top:3px">${r[1]}</div></div><div style="font-size:15px;font-weight:bold">${r[2]}</div></div>`).join('')}
+ </div>`,{w:390,h:844,dpr:3,jpeg:{q:.6,k:.45},att:{releve:true,lignes:[A('2026-10-03',153.2,'Apex',{eur:true}),A('2026-10-01',44.95,'Topstep',{eur:true}),A('2026-09-26',71.1,'My Funded',{eur:true})],ecartees:2}})}
 fs.writeFileSync(OUT+'attendu.json',JSON.stringify(ATT,null,1));
 await b.close();console.log('ok',Object.keys(ATT).length);

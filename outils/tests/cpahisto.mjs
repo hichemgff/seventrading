@@ -134,6 +134,43 @@ const t8=await tab('Apex Trader Funding\nPayout history\nOct 3, 2026   Payout   
 ok(t8.l.length===2&&t8.l.every(x=>x.kind==='pay')&&t8.l[0].m===1000,'des payouts collés depuis une page : 2 payouts');
 await p.evaluate(()=>{CPA.lot=[];CPA.lus=[];cpaMode('dep')});
 
+// 14. Les applis de banque et les pages d'une firme (retour de l'utilisateur, 19 octobre 2026 : une capture WhatsApp lue, ses
+//     trois lignes toutes écartées « pas une prop firm ») : le nom du marchand sur sa propre ligne, la date et l'heure sous le
+//     nom, « 03/10 » sans année, un libellé coupé, la firme seulement dans le logo, un relevé mêlé.
+const banques={
+  revolutDate:['Apex Trader Funding -€153.20\nOct 3, 14:32 -$167\nTopstep -€42.76\nOct 2, 09:12 -$49\nLucid Trading -€114.70\nSep 28, 18:40 -$130','10-03 Apex Trader Funding 167|10-02 Topstep 49|09-28 Lucid Trading 130'],
+  n26:['Apex Trader Funding\nMastercard · 3 oct.\n-153,20 €\nTopstep\nMastercard · 2 oct.\n-42,76 €\nLucid Trading\nMastercard · 28 sept.\n-114,70 €','10-03 Apex Trader Funding 173.64|10-02 Topstep 48.47|09-28 Lucid Trading 130.01'],
+  titre:['Apex Trader Funding\n03/10/2026 -167,00 $\nTopstep\n02/10/2026 -49,00 $\nLucid Trading\n28/09/2026 -130,00 $','10-03 Apex Trader Funding 167|10-02 Topstep 49|09-28 Lucid Trading 130'],
+  libelles:['03/10 PADDLE.NET* APEXTRAD -153,20 €\n02/10 TOPSTEPTRADER.COM -42,76 €\n28/09 MYFUNDEDFUT -114,70 €','10-03 Apex Trader Funding 173.64|10-02 Topstep 48.47|09-28 My Funded Futures 130.01'],
+  coupes:['03/10/2026 FUNDED FUTURES NETW -153,20 €\n02/10/2026 THE5ERS -42,76 €\n28/09/2026 DAYTRADERS -114,70 €','10-03 Funded Futures Network 173.64|10-02 The5ers Futures 48.47|09-28 DayTraders.com 130.01'],
+  paypal:['Apex Trader Funding LLC\n3 oct. · Paiement\n-167,00 $US\nTopstep LLC\n2 oct. · Paiement\n-49,00 $US','10-03 Apex Trader Funding 167|10-02 Topstep 49'],
+  wise:['Apex Trader Funding\nPaid · Oct 3\n167 USD\nTopstep\nPaid · Oct 2\n49 USD','10-03 Apex Trader Funding 167|10-02 Topstep 49'],
+  logo:['Billing history\nOct 3, 2026 50K Evaluation -$167.00\nOct 2, 2026 50K Evaluation -$167.00\nSep 28, 2026 Reset -$80.00','10-03 ? 167|10-02 ? 167|09-28 ? 80'],
+  entete:['Apex Trader Funding\nBilling\nOct 3, 2026 Apex 50K Evaluation -$167.00\nOct 2, 2026 Reset -$80.00','10-03 Apex Trader Funding 167|10-02 Apex Trader Funding 80'],
+  mixte:['03/10 CARTE APEX TRADER FUNDING -153,20 €\n03/10 CARTE CARREFOUR MARKET -45,10 €\n02/10 VIR SALAIRE +2 450,00 €\n01/10 CARTE TOPSTEP -42,76 €','10-03 Apex Trader Funding 173.64|10-01 Topstep 48.47']
+};
+const lb=await p.evaluate(B=>{const o={};for(const k in B){const R=cpaAnalyserTout(B[k][0],'dep');
+  o[k]={l:R.map(x=>x.date.slice(5)+' '+(x.firme||'?')+' '+x.montant).join('|'),ec:(R.ecartees||[]).map(e=>e.pourquoi)}}return o},banques);
+for(const k in banques)ok(lb[k].l===banques[k][1],'une capture de banque ('+k+') : '+lb[k].l+(lb[k].ec.length?' · écartées : '+lb[k].ec.join(', '):''));
+ok(lb.mixte.ec.join()==='pas une prop firm,pas une prop firm','un relevé mêlé : la course et le salaire écartés, « pas une prop firm »');
+ok(lb.logo.ec.length===0,'la page d’une firme (son nom dans le logo), aux montants signés : rien d’écarté, la prop firm se choisit');
+// 15. Ce qui est écarté se voit et s'ajoute quand même
+await p.evaluate(()=>{CPA.lot=[];CPA.lus=[];cpaOuvrir('factures','g','dep')});
+await p.waitForSelector('#cpa.on');
+await p.evaluate(t=>{const a=document.getElementById('cpa-mail');a.value=t;cpaLireMail()},banques.mixte[0]);
+await p.waitForTimeout(200);
+const e1=await p.evaluate(()=>{const b=document.querySelector('#cpa .cpa-ec-b');return {b:b?b.textContent:'',exp:b?b.getAttribute('aria-expanded'):'',lot:CPA.lot.length}});
+ok(e1.b==='Voir les 2 lignes écartées'&&e1.exp==='false'&&e1.lot===2,'les lignes écartées repliées sous leur lecture : « '+e1.b+' » ('+e1.lot+' dans le lot)');
+await p.click('#cpa .cpa-ec-b');await p.waitForTimeout(150);
+const e2=await p.evaluate(()=>({exp:document.querySelector('#cpa .cpa-ec-b').getAttribute('aria-expanded'),foc:document.activeElement&&document.activeElement.classList.contains('cpa-ec-b'),
+  li:[...document.querySelectorAll('#cpa .cpa-ec li')].map(l=>l.querySelector('.cpa-ec-t').textContent+' — '+l.querySelector('.cpa-ec-p').textContent),tout:!!document.querySelector('#cpa .cpa-ec-tout')}));
+ok(e2.exp==='true'&&e2.foc&&e2.li.length===2&&/CARREFOUR.*pas une prop firm/.test(e2.li[0])&&e2.tout,'déplié : chaque ligne lue et sa raison, le focus reste — '+e2.li.join(' | '));
+await p.click('#cpa .cpa-ec li .cp-btn');await p.waitForTimeout(150);
+const e3=await p.evaluate(()=>({lot:CPA.lot.length,ajoute:CPA.lot.find(g=>/CARREFOUR/i.test(g.source||'')||/ajoutée/.test(g.source||'')),ok:!!document.querySelector('#cpa .cpa-ec li .cpa-ec-ok'),
+  q:!!document.querySelector('#cpa .cpa-lus-f'),foc:document.activeElement&&document.activeElement.tagName}));
+ok(e3.lot===3&&e3.ajoute&&Math.abs(e3.ajoute.pu-Math.round(45.1*taux*100)/100)<0.02&&e3.ok&&e3.q,'« Ajouter quand même » : la ligne rejoint le lot ('+e3.lot+'), « Dans le lot », et sa prop firm se demande');
+await p.evaluate(()=>{CPA.lot=[];CPA.lus=[];cpaMode('dep')});
+
 ok(natives===0,'aucune boîte native');
 ok(!errs.length,'aucune erreur de la page'+(errs.length?' : '+errs.slice(0,3).join(' | '):''));
 await fin();
