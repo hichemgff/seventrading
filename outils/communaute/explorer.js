@@ -79,14 +79,23 @@ function exRendre(host){
   sfIndexer();
   var D=exDonnees();
   var q=document.getElementById('ex-q'), foc=!!(q&&document.activeElement===q), pos=q?q.selectionStart:0;
+  // Un rail de profils garde son défilement quand la page se redessine (après « Suivre », par exemple).
+  var sc={}; document.querySelectorAll('.cm-xp-s[data-k] .cm-xp-r').forEach(function(r){sc[r.closest('.cm-xp-s').dataset.k]=r.scrollLeft});
   host.innerHTML='<div class="cm-xp" data-casse="non">'
     +exTrouverHTML()
-    +(soc.public===null?'<div class="cm-xp-s"><i class="sq" style="height:160px;border-radius:20px"></i></div>':exProfilsHTML('pop',D.pop)+exProfilsHTML('perf',D.perf))
+    +(soc.public===null?exProfilsSqHTML():exProfilsHTML('pop',D.pop)+exProfilsHTML('perf',D.perf))
     +exMosaiqueHTML(D.posts)
   +'</div>';
+  host.querySelectorAll('.cm-xp-s[data-k] .cm-xp-r').forEach(function(r){var v=sc[r.closest('.cm-xp-s').dataset.k];if(v){r.style.scrollBehavior='auto';r.scrollLeft=v;r.style.scrollBehavior=''}});
   if(foc){var q2=document.getElementById('ex-q');if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(_){}}}
   socImages();
   exRangs();
+  cmTuilesVoir(host);
+}
+/* Le chargement des profils mis en avant : des cartes grises, immobiles. */
+function exProfilsSqHTML(){
+  return '<section class="cm-xp-s" aria-busy="true"><header class="cm-xp-h"><div><i class="sq" style="width:180px;height:22px"></i></div></header>'
+    +'<div class="cm-xp-sq">'+[0,1,2,3,4,5].map(function(){return '<i class="sq"></i>'}).join('')+'</div></section>';
 }
 function exDonnees(){
   var moi=sfMoi(), m=todayISO().slice(0,7), eng={}, pub={};
@@ -109,25 +118,28 @@ function exDonnees(){
     .sort(function(a,b){return b.sc-a.sc||Number(b.p.cree)-Number(a.p.cree)}).map(function(x){return x.p}).slice(0,30);
   return {pop:pop,perf:perf,posts:posts};
 }
-function exSousPerf(x){
+/* Ce qui fait un profil performant, en mots (jamais un montant) : une ligne par raison sur la carte (« court » : le
+   titre de la section dit déjà « du mois »), la phrase entière pour un lecteur d'écran. */
+function exSousPerf(x,court){
   var t=[];
-  if(x.pay)t.push(cmPl(x.pay,'payout certifié','payouts certifiés')+' ce mois');
+  if(x.pay)t.push(cmPl(x.pay,'payout certifié','payouts certifiés')+(court?'':' ce mois'));
   if(x.ser>=2)t.push(x.ser+' jours verts d’affilée');
   if(!t.length)t.push(cmPl(x.v,'jour vert','jours verts')+' ce mois');
-  return t.join(' · ');
+  return court?t:t.join(' · ');
 }
 function exProfilsHTML(k,L){
   if(!L.length)return '';
-  var titre=k==='pop'?'Les plus suivis':'Les plus performants', sous=k==='pop'?'Abonnés, respects et repartages':'Payouts certifiés du mois et séries vertes : jamais un montant';
-  return '<section class="cm-xp-s" aria-labelledby="cm-xp-'+k+'">'
-    +'<header class="cm-xp-h"><span class="cm-xp-ic">'+cmI(k==='pop'?'traders':'trophee')+'</span><div><h3 id="cm-xp-'+k+'">'+titre+'</h3><span>'+sous+'</span></div>'
+  var titre=k==='pop'?'Les plus suivis':'Les plus performants', sous=k==='pop'?'Abonnés, respects et repartages':'Payouts certifiés du mois et séries vertes, jamais un montant';
+  return '<section class="cm-xp-s" data-k="'+k+'" aria-labelledby="cm-xp-'+k+'">'
+    +'<header class="cm-xp-h"><div><h3 id="cm-xp-'+k+'">'+titre+'</h3><span>'+sous+'</span></div>'
       +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
     +'<div class="cm-xp-r" role="list">'+L.map(function(x,i){
       var e=sfEtatSuivi(x.u.uid), nom=x.u.pseudo, sub=k==='pop'?cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''):exSousPerf(x);
+      var vu=k==='pop'?esc(sub):exSousPerf(x,true).map(function(s){return '<span>'+esc(s)+'</span>'}).join('');
       var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid});
       return '<div class="cm-xp-pc" role="listitem">'
         +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+' : '+sub)+'">'
-          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+'</span><b>'+esc(nom)+'</b><em>'+esc(sub)+'</em></button>'
+          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+'</span><b>'+esc(nom)+'</b><em>'+vu+'</em></button>'
         +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(x.u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
       +'</div>';
     }).join('')+'</div></section>';
@@ -142,19 +154,25 @@ function exRangs(){
   });
 }
 function exMosaiqueHTML(L){
-  var h='<section class="cm-xp-s" aria-labelledby="cm-xp-m"><header class="cm-xp-h"><span class="cm-xp-ic">'+cmI('explorer')+'</span><div><h3 id="cm-xp-m">À explorer</h3><span>Les publications qui font réagir ces 30 derniers jours</span></div></header>';
-  if(soc.posts===null)return h+'<div class="cm-mur cm-xp-mo">'+[0,1,2,3,4,5].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div></section>';
-  if(!L.length)return h+'<p class="cm-vide-l">Rien à explorer pour l’instant : les publications de la communauté arriveront ici.</p></section>';
+  var h='<section class="cm-xp-s cm-xp-ms" aria-labelledby="cm-xp-m"><header class="cm-xp-h"><div><h3 id="cm-xp-m">À explorer</h3><span>Les publications qui font réagir ces 30 derniers jours</span></div></header>';
+  if(soc.posts===null)return h+'<div class="cm-mur cm-xp-mo" data-carre aria-busy="true">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i class="sq cm-tuile-sq'+(i?'':' big')+'"></i>'}).join('')+'</div></section>';
+  if(!L.length)return h+'<div class="cm-mur-vide"><span class="cm-mur-vide-i">'+cmI('explorer')+'</span><b>Rien à explorer pour l’instant</b><span>Les publications de la communauté arriveront ici : une séance, un payout, une analyse.</span>'
+    +'<button type="button" class="cm-btn" onclick="socOnglet(\'fil\')">'+cmI('fil')+'Aller au Fil</button></div></section>';
   CM.listes=CM.listes||{}; CM.listes.xp=L.map(function(p){return p.id});
-  return h+'<div class="cm-mur cm-xp-mo">'+L.map(function(p,i){return cmTuileHTML(p,{big:i%10===0||i%10===7,liste:'xp'})}).join('')+'</div></section>';
+  // Une grande tuile de temps en temps, à gauche puis à droite (le motif de douze tuiles d'explorer.css) ; pas pour
+  // moins de cinq publications (le carré resterait à moitié vide).
+  var gros=L.length>=5;
+  return h+'<div class="cm-mur cm-xp-mo" data-carre>'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp'})}).join('')+'</div></section>';
 }
 
 /* ═══ TROUVER VOS TRADERS ═══ */
 function exContactsOk(){return !!(navigator.contacts&&typeof navigator.contacts.select==='function')}
 function exTrouverHTML(){
-  var m=EX.mode, b=function(k,ic,t,s){var on=m===k;return '<button type="button" class="cm-xp-mb'+(on?' on':'')+'" aria-pressed="'+on+'" aria-controls="ex-res" onclick="exMode(\''+k+'\')">'+cmI(ic)+'<span><b>'+t+'</b><em>'+s+'</em></span></button>'};
+  // Les trois autres façons : des capsules sobres, le symbole et le nom ; ce qu'elles font dans leur bulle (et pour un
+  // lecteur d'écran) — la façon choisie le redit en ouvrant son panneau.
+  var m=EX.mode, b=function(k,ic,t,s){var on=m===k;return '<button type="button" class="cm-xp-mb'+(on?' on':'')+'" aria-pressed="'+on+'" aria-controls="ex-res" data-tip="'+esc(s)+'" onclick="exMode(\''+k+'\')">'+cmI(ic)+'<b>'+t+'</b><em class="cm-sr">'+s+'</em></button>'};
   return '<section class="cm-xp-tr" aria-labelledby="cm-xp-tr-t">'
-    +'<header class="cm-xp-h"><span class="cm-xp-ic">'+cmI('traders')+'</span><div><h3 id="cm-xp-tr-t">Trouver vos traders</h3><span>Par pseudo, numéro de téléphone, ville ou autour de toi</span></div></header>'
+    +'<header class="cm-xp-h"><div><h3 id="cm-xp-tr-t">Trouver vos traders</h3><span>Par pseudo, numéro de téléphone, ville ou autour de toi</span></div></header>'
     +'<div class="cm-q cm-xp-q" role="search">'+cmI('loupe')+'<input id="ex-q" type="search" autocomplete="off" placeholder="Pseudo, ville, style…" aria-label="Chercher un trader par pseudo, ville ou style" aria-controls="ex-res" value="'+esc(EX.q)+'" oninput="exChercher(this.value)"/></div>'
     +'<div class="cm-xp-modes" role="group" aria-label="Autres façons de trouver un trader">'
       +b('tel','tel','Par numéro','Celui d’un trader que tu connais')
@@ -168,6 +186,9 @@ function exMode(m){
   EX.mode=EX.mode===m?'':m;
   document.querySelectorAll('.cm-xp-mb').forEach(function(b){var on=b.getAttribute('onclick').indexOf("'"+EX.mode+"'")>=0&&!!EX.mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   exResMaj();
+  // le panneau de la façon choisie paraît (une fois : la saisie qui suit ne le rejoue pas)
+  var r=document.getElementById('ex-res');
+  if(r&&EX.mode&&!cmCalme()){r.classList.remove('entre');void r.offsetWidth;r.classList.add('entre');clearTimeout(EX.tEntre);EX.tEntre=setTimeout(function(){r.classList.remove('entre')},420)}
   var f=document.querySelector(EX.mode==='tel'?'#ex-tel':EX.mode==='geo'?'#ex-res .cm-xp-p button':EX.mode==='contacts'?'#ex-res .cm-xp-p button':null);
   if(f&&EX.mode==='tel')try{f.focus({preventScroll:true})}catch(_){}
 }
@@ -179,7 +200,7 @@ function exResMaj(){
 }
 function exLigneHTML(uid,nom,sous){
   var e=sfEtatSuivi(uid), moi=uid===sfMoi();
-  return '<div class="cm-ligne cm-xp-l">'+cmAv(uid,nom,'s')+'<span class="cm-xp-l-t">'+cmNomLien(uid,nom)+(sous?'<em>'+esc(sous)+'</em>':'')+'</span>'
+  return '<div class="cm-ligne cm-xp-l">'+cmAv(uid,nom,'m')+'<span class="cm-xp-l-t">'+cmNomLien(uid,nom)+(sous?'<em>'+esc(sous)+'</em>':'')+'</span>'
     +(moi?'<em class="cm-xp-toi">C’est toi</em>':'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(uid)+'\').then(exResMaj)">'+(e.on?'':cmI('suivre'))+e.l+'</button>')+'</div>';
 }
 function exNomDe(uid){var u=(soc.public||[]).find(function(x){return x.uid===uid});return sf.noms[uid]||(u&&u.pseudo)||'Un trader'}
