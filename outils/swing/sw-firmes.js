@@ -258,15 +258,18 @@ function swf2Appliquer(sw){
   if(sw)swf2Icone();
 }
 /* Avant chaque dessin du comparateur : le mode est-il le même qu'au dessin d'avant ? En entrant dans le comparateur en mode
-   Swing (ou en passant en Swing), l'intention « Pour le swing » est choisie et les deux onglets se rangent par le swing ; en
-   repassant en Scalping, le comparateur retrouve l'intention et les tris qu'il avait. */
+   Swing (ou en passant en Swing), les deux onglets se rangent par le swing (le comparateur Swing ne montre déjà que les
+   formules qui gardent la nuit : l'intention « Pour le swing » reste à un clic, elle n'est plus choisie d'office — elle
+   cacherait le forex, dont les comptes ont presque tous une perte max du jour) ; en repassant en Scalping, le comparateur
+   retrouve l'intention et les tris qu'il avait. */
 function swf2Avant(){
   if(typeof cpf==='undefined')return;
   var sw=swf2Sw(), etait=SWF2.modeVu==='swing';
   swf2Appliquer(sw);
   if(sw&&(!etait||SWF2.entree)){
     if(!etait)SWF2.avant={preset:cpf.preset,ev:Object.assign({},cpf.tri.eval),fi:Object.assign({},cpf.tri.fin)};
-    cpf.preset='swing';cpf.tri.eval={k:'swing',s:-1};cpf.tri.fin={k:'swing',s:-1};cpf.nb=24;
+    if(!etait&&cpf.preset&&cpf.preset!=='swing')cpf.preset='';
+    cpf.tri.eval={k:'swing',s:-1};cpf.tri.fin={k:'swing',s:-1};cpf.nb=24;
   }else if(!sw&&etait){
     var A=SWF2.avant||{};
     if(cpf.preset==='swing')cpf.preset=A.preset&&A.preset!=='swing'?A.preset:'';
@@ -277,26 +280,12 @@ function swf2Avant(){
   SWF2.entree=false;SWF2.modeVu=sw?'swing':'scalping';
 }
 
-/* Le bandeau du mode Swing : le titre, la règle de la nuit dite honnêtement, puis « À la une » (évaluation) ou les repères
-   du swing (financé). Le mode swing du comparateur allumé (cpf.swing : seulement les formules qui gardent la nuit), son
-   bandeau (cpxSwingHTML) dit la nuit firme par firme : la phrase de la nuit se tait. */
-function swf2NuitHTML(){
-  if(typeof cpf!=='undefined'&&cpf.swing)return '';
-  var F=typeof cpfFirmes==='function'?cpfFirmes():[], ferme=F.filter(function(f){return !(typeof cpfSwingFirme==='function'&&cpfSwingFirme(f))});
-  var H=ferme.map(swf2Flat).filter(Boolean).sort(), nG=F.length-ferme.length;
-  if(!H.length)return '';
-  var de=H[0], a=H[H.length-1];
-  var t=(ferme.length===F.length?(F.length>1?'Les '+F.length+' firmes demandent':'La firme demande'):ferme.length+' firmes sur '+F.length+(ferme.length>1?' demandent':' demande'))
-    +' d’être à plat chaque soir'+(de===a?' à '+de:', de '+de+' à '+a)+' (heure de Paris)'+(nG?' ; chez '+(nG>1?'les '+nG+' autres':'l’autre')+', des formules gardent la nuit.':'.');
-  var tip='Sur leurs comptes d’évaluation et financés, le week-end compris : un swing ne s’y tient que là où la firme l’autorise pour ton compte. Vérifie-le chez elle, puis dis-le dans « Où swinguer » de ton tableau de bord.'
-    +(nG?' Le mode swing du comparateur ne montre que les formules qui gardent la nuit.':'');
-  return '<p class="swf2-nuit"><span class="swf2-nuit-i" aria-hidden="true">'+swf2SF('moon')+'</span><span class="swf2-tt" data-tip="'+swf2E(tip)+'">'+swf2E(t)+'<span class="swf2-sr"> '+swf2E(tip)+'</span></span>'
-    +(nG&&typeof cpfSwingMode==='function'?'<button type="button" class="cpf-btn ghost swf2-nuit-b" onclick="cpfSwingMode(true)" aria-label="Voir les formules qui gardent la nuit">Les voir</button>':'')+'</p>';
-}
+/* Le bandeau du comparateur Swing : le titre, ce que montre la liste, puis « À la une » (évaluation) ou les repères du swing
+   (financé). La nuit, firme par firme, est dans le bandeau du comparateur Swing (cpxSwingHTML de cpf.js). */
 function swf2HeroHTML(on,base){
   var sw=typeof cpf!=='undefined'&&!!cpf.swing, cote='', vu={};
   base.forEach(function(o){vu[o.f.id]=1});
-  var nF=Object.keys(vu).length, parmi=sw?'parmi les comptes qui gardent la nuit, en drawdown EOD ou statique sans perte max du jour.':'parmi les comptes en drawdown EOD ou statique sans perte max du jour.';
+  var nF=Object.keys(vu).length, parmi='parmi les comptes qui gardent la nuit, en drawdown EOD ou statique sans perte max du jour.';
   if(on==='eval'){
     var px=base.filter(function(o){return o.total!=null}), pour=px.filter(swf2Pour);
     var meil=px.slice().sort(swf2Cmp('eval'))[0];
@@ -322,17 +311,19 @@ function swf2HeroHTML(on,base){
   return '<div class="cpx-hero swf2-hero"><div class="cpx-hero-t"><span class="cpx-eye">Comparateur Minotor · swing</span>'
     +'<h1>'+(on==='fin'?'Ton swing, une fois <em>financé</em>.':'Trouve le compte qui va avec ton <em>swing</em>.')+'</h1>'
     +'<p>'+swf2HeroTxt(on,base,nF,sw)+'</p>'
-    +swf2NuitHTML()+'</div>'+cote+'</div>';
+    +'</div>'+cote+'</div>';
 }
 
-// La phrase du bandeau : combien de comptes, chez combien de firmes, et ce qu'ils gardent quand le mode swing ne montre que la nuit.
+// La phrase du bandeau : combien de comptes, chez combien de firmes (et de quels marchés), et ce qu'ils gardent.
 function swf2HeroTxt(on,base,nF,sw){
   var nB=base.length, pl=function(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}, crit=on==='fin'?'cohérence':'constance';
   var quoi=on==='fin'?pl(nB,'compte financé','comptes financés'):pl(nB,'compte d’évaluation','comptes d’évaluation'), lus=nB>1?' lus':' lu';
-  if(!sw)return quoi+' chez '+pl(nF,'prop firm')+','+lus+' pour le swing : la nuit, le drawdown, la perte max du jour, la '+crit+' et les annonces.';
+  var fx={}, fu={};base.forEach(function(o){(typeof cpfForex==='function'&&cpfForex(o.f)?fx:fu)[o.f.id]=1});
+  var nFx=Object.keys(fx).length, nFu=Object.keys(fu).length;
+  var chez=nFx&&nFu?pl(nF,'prop firm')+' ('+nFu+' de futures, '+nFx+' de forex et de CFD)':nFx?pl(nF,'prop firm')+' de forex et de CFD':pl(nF,'prop firm')+(nF>1?' de futures':' de futures');
   var nWe=base.filter(function(o){return swf2NuitRang(o)===2}).length;
-  return quoi+' chez '+pl(nF,'prop firm')+(nB>1?' gardent':' garde')+' ta position d’un jour à l’autre'
-    +(nWe===nB?', week-end compris':nWe?' ('+nWe+' aussi le week-end)':'')+','+lus+' pour le swing : le drawdown, la perte max du jour, la '+crit+' et les annonces.';
+  return quoi+' chez '+chez+(nB>1?' gardent':' garde')+' ta position d’un jour à l’autre'
+    +(nWe===nB&&nB?', week-end compris':nWe?' ('+nWe+' aussi le week-end)':'')+','+lus+' pour le swing : le drawdown, la perte max du jour, la '+crit+' et les annonces.';
 }
 
 /* ══════════ 3. Cycles ══════════ */

@@ -96,8 +96,8 @@ const tout={}, total={};
 if(SWING)etats.push(['swing comparateur',"try{swfFermer(true)}catch(e){};try{cpxFermer()}catch(e){};jdModeChoisir('swing',{sans:1});cpf.modal=false;cpf.sel=[];switchView('comparateur');cpfAller('liste')"],
   ['swing comparateur liste',"cpf.vueL='liste';renderComparateur()"],
   ['swing comparateur fiche',"cpf.vueL='cartes';renderComparateur();var e=document.querySelector('#cpf-host .cpx-c-in');e&&e.click()"],
-  ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('apex','intraday'),id('alpha','standard'),id('topstep','topstep')];cpfModal(true)"],
-  ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','apex')"],
+  ['swing comparateur face',"try{cpxFermer()}catch(e){};var T=cpfOffres('eval'),id=function(f,q){return T.find(function(o){return o.f.id===f&&o.p.id===q&&o.l.t===50000}).id};cpf.sel=[id('phidias','premium'),id('daytraders','eod'),id('e8-markets','one-6')];cpfModal(true)"],
+  ['swing comparateur guide',"cpf.sel=[];cpfModal(false);cpfAller('guide','e8-markets')"],
   ['swing cycles',"try{swfFermer(true)}catch(e){};jdModeChoisir('swing',{sans:1});switchView('sim')"]);
 // Les comptes démo (outils/demo/) : seulement avec seul=demo — le trader de démonstration du Swing (swdemo.mjs, swdemo2.mjs) et ses
 // cinq comptes démo (demodemo.mjs) ; la section Démo, sa fiche, l'assistant, puis chaque page en vue « Démo » (le sélecteur).

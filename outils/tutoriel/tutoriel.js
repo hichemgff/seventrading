@@ -180,7 +180,7 @@ function tuIllu(k,vb){
     +'<text class="lab" x="133" y="88" text-anchor="middle">Payouts</text><text class="lab" x="187" y="88" text-anchor="middle">Dépenses</text><text class="pt v" x="232" y="36">net</text>');
   if(k==='compta')return S('<rect class="pan" x="128" y="44" width="64" height="44" rx="10"/><rect class="fente" x="140" y="44" width="40" height="5" rx="2.5"/><g class="recu"><rect class="pap" x="144" y="6" width="32" height="40" rx="4"/><rect class="l" x="150" y="14" width="20" height="3" rx="1.5"/><rect class="l" x="150" y="22" width="14" height="3" rx="1.5"/><rect class="l" x="150" y="30" width="18" height="3" rx="1.5"/></g>');
   if(k==='firmes'){
-    var F=[];try{F=typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){}
+    var F=[];try{F=typeof cpfFirmesMode==='function'?cpfFirmesMode():typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){}
     var lg=F.filter(function(f){return f.logo}).slice(0,8).map(function(f){return '<span class="tu-i-fl"><img src="'+tuEsc(f.logo)+'" alt=""></span>'}).join('');
     return '<div class="tu-i-firmes"><div class="tu-i-rail">'+lg+lg+'</div></div>';
   }

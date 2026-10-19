@@ -250,7 +250,10 @@ for G in guides.values(): drapeaux.update(G.get('paysCodes', {}))
 out = {'version': 1, 'releve': RELEVE, 'releveV': 7, 'plateformes': plat, 'drapeaux': dict(sorted(drapeaux.items())), 'firmes': firmes}
 # Ce que mapropfirm ne donne pas, ajouté à la main dans firmes.json, survit à un nouveau relevé : le swing des formules
 # (swing : la nuit, le week-end), ce que chaque firme en dit (swingNote, swingSrc), les firmes absentes de mapropfirm
-# (DayTraders.com, The5ers Futures, Elite Trader Funding, relevées sur propfirmmatch.com et leurs sites) et leurs drapeaux.
+# (DayTraders.com, The5ers Futures, Elite Trader Funding, relevées sur propfirmmatch.com et leurs sites ; les prop firms de
+# forex et de CFD du comparateur Swing, relevées sur leurs sites le 19 octobre 2026) et leurs drapeaux, les programmes du
+# swing seul (swingSeul, sur la firme ou la formule), le nombre d'étapes d'une évaluation (etapes) et les plateformes ajoutées
+# (celles du forex : MetaTrader, cTrader…).
 try:
   avant = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 except (OSError, ValueError):
@@ -260,12 +263,16 @@ for fa in avant.get('firmes', []):
   if fa['id'] not in ids:
     firmes.append(fa); continue
   fn = next(f for f in firmes if f['id'] == fa['id'])
-  for k in ('swingNote', 'swingSrc'):
+  for k in ('swingNote', 'swingSrc', 'swingSeul', 'marche'):
     if fa.get(k): fn[k] = fa[k]
   for t in ('evals', 'finances'):
     for pa in fa.get(t, []):
       pn = next((p for p in fn[t] if p['id'] == pa['id']), None)
-      if pn is not None and pa.get('swing'): pn['swing'] = pa['swing']
+      if pn is None: continue
+      for k in ('swing', 'swingSeul', 'etapes'):
+        if pa.get(k): pn[k] = pa[k]
+for k, v in (avant.get('plateformes') or {}).items():
+  out['plateformes'].setdefault(k, v)
 for k, v in (avant.get('drapeaux') or {}).items():
   out['drapeaux'].setdefault(k, v)
 out['drapeaux'] = dict(sorted(out['drapeaux'].items()))

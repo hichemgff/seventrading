@@ -21,14 +21,33 @@ function cpfPfMensuel(f,p){return f==='phidias'?!/-otp$/.test(String(p||'')):f==
 
 function cpfPfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
 var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify',
-  daytraders:'daytraders',the5ers:'the5ers-futures',fivepercent:'the5ers-futures',elitetrader:'elite-trader-funding',etf:'elite-trader-funding'};
+  daytraders:'daytraders',the5ersfutures:'the5ers-futures',the5ers:['the5ers','the5ers-futures'],fivepercent:['the5ers','the5ers-futures'],elitetrader:'elite-trader-funding',etf:'elite-trader-funding',
+  ftmo:'ftmo',fundednextcfd:'fundednext-cfd',fundednextstellar:'fundednext-cfd',stellar:'fundednext-cfd',
+  fxify:'fxify',blueguardian:'blue-guardian',maven:'maven-trading',maventrade:'maven-trading',
+  fundingpips:'fundingpips',e8markets:'e8-markets',e8funding:'e8-markets',e8:'e8-markets',alphacapital:'alpha-capital-group',acg:'alpha-capital-group'};
 /* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
 function cpfPfTrouver(nom){
   var n=cpfPfNorm(nom); if(!n)return null;
   var F=cpfDonnees().firmes||[];
-  for(var i=0;i<F.length;i++){var fn=cpfPfNorm(F[i].nom);if(n===fn||n===F[i].id||fn.indexOf(n)===0||n.indexOf(fn)===0)return F[i]}
-  for(var k in CPF_PF_ALIAS)if(n.indexOf(k)===0){var id=CPF_PF_ALIAS[k];for(var j=0;j<F.length;j++)if(F[j].id===id)return F[j]}
-  return null;
+  // Le nom exact d'abord (« The5ers » est la firme de forex, « The5ers Futures » celle des futures) ; puis la firme dont le nom
+  // ouvre le texte, la plus longue (« The5ers Futures 50K » : The5ers Futures, pas The5ers) ; puis celle dont le nom commence
+  // par le texte (« Lucid » : Lucid Trading).
+  for(var e=0;e<F.length;e++){if(n===cpfPfNorm(F[e].nom)||n===F[e].id)return F[e]}
+  var best=null, bl=0;
+  for(var i=0;i<F.length;i++){var fn=cpfPfNorm(F[i].nom);if(fn&&n.indexOf(fn)===0&&fn.length>bl){best=F[i];bl=fn.length}}
+  // Les surnoms, le plus long d'abord (« the5ersfutures » avant « the5ers ») ; un surnom peut viser plusieurs firmes, dans l'ordre.
+  // Un surnom plus long que le nom trouvé passe devant (« FundedNext CFD » : la firme de CFD, pas Funded Next).
+  var K=Object.keys(CPF_PF_ALIAS).sort(function(a,b){return b.length-a.length});
+  var surnom=function(min){
+    for(var q=0;q<K.length;q++)if(K[q].length>min&&n.indexOf(K[q])===0){
+      var ids=[].concat(CPF_PF_ALIAS[K[q]]);
+      for(var x=0;x<ids.length;x++)for(var j=0;j<F.length;j++)if(F[j].id===ids[x])return F[j];
+    }
+    return null;
+  };
+  if(best)return surnom(bl)||best;
+  for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0)return F[h]}
+  return surnom(0);
 }
 function cpfPfPlan(l){
   if(!l||!l.f)return null;
@@ -69,10 +88,14 @@ function cpfPfCompleter(data){
     var g=cat[k]; if(g.cpf&&g.cpf.f)return;
     var f=cpfPfTrouver(g.nom); if(f&&!nomDe[f.id])nomDe[f.id]=g.nom;
   });
+  // Le forex et les programmes du swing seul n'entrent au catalogue que d'un membre qui a le swing (jdASwing) : celui du
+  // Scalping seul n'en a pas besoin (son document reste léger), et Cycles ne les montre qu'en mode Swing.
+  var sw=typeof jdASwing==='function'?!!jdASwing(data):false;
   cpfFirmes().forEach(function(f){
     (f.evals||[]).forEach(function(p){
       var cle=f.id+'/'+p.id;
       if(pris[cle]||ret.indexOf(cle)>=0)return;
+      if(!sw&&!cpfPourScalping(f,p))return;
       if(!(p.tailles||[]).some(function(t){return t.t&&cpfPrix(t)!=null}))return;
       var k=('CPF'+f.id+p.id).toUpperCase().replace(/[^A-Z0-9]/g,''); while(cat[k])k+='X';
       if(!nomDe[f.id])nomDe[f.id]=f.nom;

@@ -1286,9 +1286,11 @@ function swReglesHTML(){
 function swReglesCpfHTML(){
   var L=[];try{L=typeof cpfFirmes==='function'&&typeof cpfSwingFirme==='function'?cpfFirmes().filter(cpfSwingFirme):[]}catch(_){L=[]}
   if(!L.length)return '';
-  return '<button type="button" class="sw-rg-cpf" onclick="swVoirCpf()">'+swSF('moon')+'<span><b>Les prop firms qui gardent la nuit</b><em>'+swE(L.map(function(f){return f.nom}).join(' · '))+'</em></span>'+swSF('chevron_right')+'</button>';
+  // les futures par leur nom, le forex et les CFD en nombre (le comparateur Swing les montre toutes)
+  var fu=L.filter(function(f){return f.marche!=='forex'}), fx=L.length-fu.length;
+  return '<button type="button" class="sw-rg-cpf" onclick="swVoirCpf()">'+swSF('moon')+'<span><b>Les prop firms qui gardent la nuit</b><em>'+swE(fu.map(function(f){return f.nom}).join(' · ')+(fx?(fu.length?' · ':'')+fx+' de forex et de CFD':''))+'</em></span>'+swSF('chevron_right')+'</button>';
 }
-function swVoirCpf(){if(typeof switchView==='function')switchView('comparateur');if(typeof cpfSwingMode==='function'){cpf.vue='liste';cpfSwingMode(true)}window.scrollTo(0,0)}
+function swVoirCpf(){if(typeof cpf!=='undefined'){cpf.vue='liste';cpf.marche=''}if(typeof switchView==='function')switchView('comparateur');window.scrollTo(0,0)}
 
 /* ─── 9. Ton journal swing ─── */
 function swJrHTML(){

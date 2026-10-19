@@ -90,7 +90,9 @@ function mdFirmesMonde(){
   var F=[];
   try{F=(typeof cpfFirmes==='function'?cpfFirmes(true):[])}catch(_){}
   if(!F.length&&typeof CPF_DEPART!=='undefined')F=(CPF_DEPART.firmes||[]);
-  return F.map(function(f){return {id:f.id,nom:f.nom,logo:f.logo||''}}).sort(function(a,b){return a.id<b.id?-1:1});
+  // Une île par prop firm de futures : les firmes de forex et de CFD du comparateur Swing n'ont pas d'île (l'archipel reste
+  // le même pour tous, et l'anneau des îles a la place de ses quinze firmes).
+  return F.filter(function(f){return f.marche!=='forex'}).map(function(f){return {id:f.id,nom:f.nom,logo:f.logo||''}}).sort(function(a,b){return a.id<b.id?-1:1});
 }
 /* L'avancement d'un compte vers son objectif (pour le chantier d'un challenge en cours). */
 function mdAvancement(a){

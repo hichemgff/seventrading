@@ -553,10 +553,6 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
 .cpf-zone .cpf-swing{display:inline-flex;align-items:center;gap:3px;font-style:normal;font-size:10px;font-weight:700;line-height:1;color:rgba(235,235,245,.9);
   background:#2C2C2E;border-radius:999px;padding:3px 7px 3px 5px;vertical-align:1px;white-space:nowrap}
 .cpf-zone .cpf-swing .cpx-ic{width:10px;height:10px;flex:0 0 10px}
-.cpf-zone .cpx-actifs .cpx-swt{margin-left:auto;min-height:36px;gap:8px;font-weight:600;color:rgba(235,235,245,.86)}
-.cpf-zone .cpx-actifs .cpx-swt.on{color:#fff}
-.cpf-zone .cpx-swt>.cpx-ic{width:15px;height:15px;flex-basis:15px}
-.cpf-zone .cpx-swt:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:3px;border-radius:999px}
 .cpf-zone .cpx-sw{display:flex;flex-direction:column;gap:12px;margin:0 0 14px;padding:14px 16px;border-radius:22px;
   background:var(--lg-teinte,rgba(20,20,22,.6));box-shadow:inset 0 0 0 1px rgba(255,255,255,.085)}
 .cpf-zone .cpx-sw-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
@@ -565,14 +561,19 @@ html.v2-calme .cpx-cwov .cpx-cw{animation:none}
 .cpf-zone .cpx-sw-t{flex:1 1 220px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .cpf-zone .cpx-sw-t>b{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:650;color:#fff}
 .cpf-zone .cpx-sw-t>span{font-size:12.5px;color:var(--c-mute)}
-.cpf-zone .cpx-sw-auto{font-style:normal;font-size:11px;font-weight:600;color:rgba(235,235,245,.78);background:#2C2C2E;border-radius:999px;padding:3px 9px}
 .cpf-zone .cpx-sw-seg{flex:0 0 auto;display:inline-flex;padding:2px;border-radius:999px}
 .cpf-zone .cpx-sw-seg button{all:unset;box-sizing:border-box;cursor:pointer;height:32px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:500;color:rgba(255,255,255,.9);white-space:nowrap}
 .cpf-zone .cpx-sw-seg button:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:1px}
-.cpf-zone .cpx-sw-x{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 36px;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;
-  background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-.cpf-zone .cpx-sw-x:hover{background:rgba(255,255,255,.12)}
-.cpf-zone .cpx-sw-x:focus-visible{outline:2px solid rgba(235,235,245,.6);outline-offset:2px}
+/* Le comparateur Swing : ses firmes rangées par marché (futures, forex et CFD) */
+.cpf-zone .cpx-sw-gs{display:flex;flex-direction:column;gap:12px}
+.cpf-zone .cpx-sw-g{display:flex;flex-direction:column;gap:7px}
+.cpf-zone .cpx-sw-gl{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:rgba(235,235,245,.62)}
+.cpf-zone .cpx-sw-gl i{font-style:normal;font-size:11px;font-weight:600;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.86);display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
+/* Le marché d'une offre (sur « Tout ») et l'objectif de la deuxième étape */
+.cpf-zone .cpx-mk{font-style:normal;flex:0 0 auto;font-size:10.5px;font-weight:600;line-height:1;padding:3px 7px;border-radius:999px;background:#2C2C2E;color:rgba(235,235,245,.78);white-space:nowrap}
+.cpf-zone .cpx-o2{display:block;font-size:11px;color:var(--c-mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpf-zone .cpx-l-k .cpx-o2{margin-top:1px}
+.cpf-zone .cpf-direct.cpf-etapes{color:rgba(235,235,245,.86);background:#2C2C2E}
 .cpf-zone .cpx-sw-f{display:flex;flex-wrap:wrap;gap:8px}
 .cpf-zone .cpx-sw-fi{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px 6px 8px;border-radius:14px;
   background:rgba(118,118,128,.16);max-width:100%}
