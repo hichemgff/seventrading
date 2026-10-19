@@ -161,7 +161,7 @@ html.v2.clair :is(.sj-mode>button[aria-checked=true],.sj-res>button[aria-checked
   #account-page-host .cpd-bt.on,#account-page-host #modal-days .k-res .day-st-btn.active,#account-page-host #modal-days .k-note .score-cell.cpd-sel,
   #account-page-host .cpd .dd-seg.on,.cpg-rail .chart-tab.active,#account-page-host .cpd-ana-seg>button.on,#cpt-bar .acc-seg-b.on,
   :is(#soc-host,#wow-cine) .cc-vit button.on,#eq .eq-cr-seg button.on,#eq .eq-seg3>.eq-s3.on,.cpa-seg button.on,.cp-vue button.on,.cpb-seg>button.on,
-  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,.jdm-pouce,#jdc#jdc#jdc#jdc#jdc){
+  :is(#sw,.swd) .sw-seg button.on,.sw-f .sw-seg button.on,#st2 .st2-nav-pil,.jdm-pouce,#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button.on,#jdc#jdc#jdc#jdc#jdc){
   box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Les cartes posées sur la page, qui devenaient plus sombres qu'elle (le voile clair du sombre changé en voile gris) :
    blanches, l'ombre des plaques — le conseil des Statistiques, le mur vide d'un profil, les intentions du comparateur, et

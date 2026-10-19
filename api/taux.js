@@ -25,11 +25,18 @@
    et le 30 ans (^IRX, ^FVX, ^TNX, ^TYX) et la courbe du Trésor américain pour le 2 ans ; en dernier recours, la courbe
    du Trésor (taux de clôture, publiés en fin de journée) pour toutes.
 
-   GET /api/taux?q=histo&p=1M|6M|1A|5A → {t, p, taux:{'3m':[[jour, v]…], '2':…, '5':…, '10':…, '30':…},
+   GET /api/taux?q=serie&k=3m|2|5|10|30&i=5m|15m|1h|4h → {t, i, k, src, ancre, p, pc, maj, j:{d, o, h, l, v}, b:[[ms, o, h, l, c]…]}
+   Une échéance à l'unité de temps d'une bougie (les graphiques des rendements) : Yahoo pour le 3 mois, le 5, le 10 et le
+   30 ans (^IRX, ^FVX, ^TNX, ^TYX : la séance de Chicago, cinq jours à trois mois, le 4 h sur un an réuni comme dans
+   api/serie.js) ; MarketWatch pour le 2 ans (cinq séances, presque 24 h sur 24), et en secours. pc = la clôture d'avant,
+   j = la séance en cours.
+
+   GET /api/taux?q=histo&p=1M|6M|1A|2A|5A|10A → {t, p, taux:{'3m':[[jour, v]…], '2':…, '5':…, '10':…, '30':…},
      courbe:{mat:[…], der:{d, v:[…]}, m1:{d, v}, a1:{d, v}}, src:'tresor'}
    L'historique officiel : la courbe des taux du Trésor américain (un CSV par année, taux de clôture de chaque séance).
-   Cinq ans se lisent en semaines (la dernière séance de chaque semaine). La courbe entière (1 mois → 30 ans) à la
-   dernière séance publiée, un mois et un an plus tôt. */
+   Deux ans (2A : l'unité « Jour » des graphiques) en séances ; cinq et dix ans (10A : l'unité « Semaine ») en semaines (la
+   dernière séance de chaque semaine). La courbe entière (1 mois → 30 ans) à la dernière séance publiée, un mois et un an
+   plus tôt. */
 const UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'};
 const MOIS_ZQ='FGHJKMNQUVXZ';
 function num(v){return typeof v==='number'&&isFinite(v)?v:null}
@@ -246,14 +253,16 @@ async function tresor(){
 /* L'historique : le CSV du Trésor de chaque année de la période (le plus récent en tête), réuni et trié. */
 const MAT=[['1 Mo','1 M'],['2 Mo','2 M'],['3 Mo','3 M'],['4 Mo','4 M'],['6 Mo','6 M'],['1 Yr','1 A'],['2 Yr','2 A'],['3 Yr','3 A'],['5 Yr','5 A'],['7 Yr','7 A'],['10 Yr','10 A'],['20 Yr','20 A'],['30 Yr','30 A']];
 const HCOL={'3m':'3 Mo','2':'2 Yr','5':'5 Yr','10':'10 Yr','30':'30 Yr'};
-const HPER={'1M':[1,31],'6M':[1,186],'1A':[1,372],'5A':[5,1830]};
+// [années de CSV avant l'année en cours, jours de la période, en semaines] — 2A : l'unité « Jour » des graphiques, 10A :
+// l'unité « Semaine ».
+const HPER={'1M':[1,31,0],'6M':[1,186,0],'1A':[1,372,0],'2A':[2,731,0],'5A':[5,1830,1],'10A':[10,3653,1]};
 function tresorLignes(csv){
   const L=String(csv||'').trim().split(/\r?\n/);if(L.length<2)return [];
   const tete=L[0].split(',').map(function(c){return c.replace(/"/g,'').trim()});
   return L.slice(1).map(function(l){const c=l.split(','),m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(c[0]).trim());if(!m)return null;
     const o={d:m[3]+'-'+m[1]+'-'+m[2]};tete.forEach(function(t,i){if(i){const v=parseFloat(c[i]);if(isFinite(v))o[t]=v}});return o}).filter(Boolean);
 }
-// Réunit les lignes de plusieurs années ; la période (jours) ; en semaines au-delà d'un an et demi.
+// Réunit les lignes de plusieurs années ; la période (jours) ; en semaines pour cinq et dix ans.
 function histoLire(csvs,p,auj){
   const vus={},L=[];
   csvs.forEach(function(c){tresorLignes(c).forEach(function(o){if(!vus[o.d]){vus[o.d]=1;L.push(o)}})});
@@ -261,7 +270,7 @@ function histoLire(csvs,p,auj){
   if(!L.length)return null;
   const H=HPER[p]||HPER['1A'],der=L[L.length-1].d,dep=new Date(Date.parse(der+'T12:00:00Z')-H[1]*864e5).toISOString().slice(0,10);
   let P=L.filter(function(o){return o.d>=dep});
-  if(H[1]>600){const S={};P.forEach(function(o){const t=new Date(o.d+'T12:00:00Z'),lun=new Date(t.getTime()-((t.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);S[lun]=o});
+  if(H[2]){const S={};P.forEach(function(o){const t=new Date(o.d+'T12:00:00Z'),lun=new Date(t.getTime()-((t.getUTCDay()+6)%7)*864e5).toISOString().slice(0,10);S[lun]=o});
     P=Object.keys(S).sort().map(function(k){return S[k]})}
   const taux={};Object.keys(HCOL).forEach(function(k){taux[k]=P.filter(function(o){return o[HCOL[k]]!=null}).map(function(o){return [o.d,o[HCOL[k]]]})});
   // La courbe entière à la dernière séance, un mois et un an plus tôt (la séance la plus proche avant).
@@ -300,11 +309,62 @@ async function oblig(){
   return {taux:T,manque:manque};
 }
 
+/* ══════════ Une échéance à l'unité de temps (les graphiques des rendements : le bloc des obligations, la bibliothèque) ══════════
+   5 min, 15 min, 1 h, 4 h : Yahoo pour le 3 mois, le 5, le 10 et le 30 ans (les indices de rendement du CBOE, pendant leur
+   séance de Chicago : 5 min sur cinq jours, 15 min sur un mois, 1 h sur trois mois, 4 h sur un an, réunies sur la séance —
+   api/serie.js) ; MarketWatch pour le 2 ans, qui n'est pas chez Yahoo (presque 24 h sur 24, cinq séances au plus ; le 4 h sur
+   la journée de New York, de 18:00 à 17:00), et en secours pour les autres. Jour et Semaine : les clôtures du Trésor (histo). */
+const SERIE=require('./serie.js');
+const MW_PAS={'5m':'PT5M','15m':'PT15M','1h':'PT1H','4h':'PT1H'};
+const A_TRESOR={k:'cme',tz:'America/New_York',base:1080};
+function mwUniteLire(j,k){
+  const T=j&&j.TimeInfo&&j.TimeInfo.Ticks;if(!Array.isArray(T))return null;
+  const s=(j.Series||[]).find(function(x){return x&&x.Ticker===MW[k]});if(!s)return null;
+  const B=[];
+  (s.DataPoints||[]).forEach(function(d,i){
+    if(!Array.isArray(d)||!T[i])return;const c=num(d[d.length-1]);if(c==null||c<=0)return;
+    const o=d.length>=4?num(d[0]):null,h=d.length>=4?num(d[1]):null,l=d.length>=4?num(d[2]):null;
+    B.push([T[i],arr(o!=null?o:c,3),arr(Math.max(h!=null?h:c,c),3),arr(Math.min(l!=null?l:c,c),3),arr(c,3)]);
+  });
+  return B.length>1?B:null;
+}
+async function mwUnite(k,u,now){
+  const q={Step:MW_PAS[u],TimeFrame:'D5',EntitlementToken:MW_JETON,IncludeMockTick:false,FilterNullSlots:false,FilterClosedPoints:true,IncludeClosedSlots:false,
+    IncludeOfficialClose:true,InjectOpen:false,ShowPreMarket:false,ShowAfterHours:false,UseExtendedTimeFrame:true,WantPriorClose:true,IncludeCurrentQuotes:false,
+    ResetTodaysAfterHoursPercentChange:false,Series:[{Key:'BOND/BX//'+MW[k],Dialect:'Charting',Kind:'Ticker',SeriesId:'s'+k,DataTypes:['Open','High','Low','Last']}]};
+  const t=await texte('https://api.wsj.net/api/michelangelo/timeseries/history?json='+encodeURIComponent(JSON.stringify(q))+'&ckey='+MW_JETON.slice(0,10),8000,
+    {'Dylan2010.EntitlementToken':MW_JETON,Accept:'application/json'});
+  const B=mwUniteLire(JSON.parse(t),k);if(!B)return null;
+  const S=SERIE.seanceDe(B,A_TRESOR,null,now);
+  return {i:u,ancre:'cme',p:B[B.length-1][4],pc:S.pc,maj:B[B.length-1][0],j:S.j,b:u==='4h'?SERIE.agreger4h(B,A_TRESOR):B};
+}
+async function obligUnite(k,u,now){
+  if(YH[k]){
+    try{const G=(await SERIE.unite(YH[k],u,now)).G;if(G&&G.b.length>1)return {i:u,k:k,src:'yahoo',s:G.s,ancre:G.ancre,p:G.p,pc:G.pc,maj:G.maj,j:G.j,b:G.b}}catch(_){}
+  }
+  try{const M=await mwUnite(k,u,now);if(M)return Object.assign({k:k,src:'marketwatch'},M)}catch(_){}
+  return null;
+}
+function param(req,k){
+  let v=req&&req.query&&req.query[k];
+  if(v==null){try{v=new URL(req.url||'/','http://local').searchParams.get(k)}catch(_){v=null}}
+  return v==null?'':String(v);
+}
+
 module.exports=async function(req,res){
   res.setHeader('Access-Control-Allow-Origin','*');
   let q=(req&&req.query&&req.query.q)||'';
   if(!q){try{q=new URL(req.url||'/','http://local').searchParams.get('q')||''}catch(_){q=''}}
   try{
+    if(q==='serie'){
+      const k=param(req,'k'),u=param(req,'i'),U=SERIE.UNI[u];
+      if(ECH.indexOf(k)<0||!U||U.jour||U.semaine){res.status(400).json({erreur:'k = 3m, 2, 5, 10 ou 30 ; i = 5m, 15m, 1h ou 4h'});return}
+      const o=await obligUnite(k,u,Date.now());
+      if(!o)throw new Error('vide');
+      res.setHeader('Cache-Control','public, s-maxage='+U.cdn+', stale-while-revalidate='+U.cdn*4);
+      res.status(200).json(Object.assign({t:Date.now()},o));
+      return;
+    }
     if(q==='fed'){
       const auj=dateNY(Date.now()),Z=moisZq(auj,15),manque=[];
       const R=await Promise.all([fourchette().catch(function(){manque.push('fourchette');return null}),calendrierFomc(),
@@ -335,7 +395,7 @@ module.exports=async function(req,res){
       res.status(200).json(Object.assign({t:Date.now(),p:p,src:'tresor'},h));
       return;
     }
-    res.status(400).json({erreur:'q = fed, oblig ou histo'});
+    res.status(400).json({erreur:'q = fed, oblig, serie ou histo'});
   }catch(e){
     res.setHeader('Cache-Control','public, s-maxage=20');
     res.status(502).json({erreur:'Source indisponible'});
@@ -347,4 +407,5 @@ module.exports.fomcDates=fomcDates;
 module.exports.mwLire=mwLire;
 module.exports.tresorLire=tresorLire;
 module.exports.histoLire=histoLire;
+module.exports.mwUniteLire=mwUniteLire;
 module.exports.FOMC_SECOURS=FOMC_SECOURS;
