@@ -21550,7 +21550,7 @@ html.sf-bloque{overflow:hidden}
    · une publication : l'en-tête (la photo de 40 px, le pseudo, la série, l'heure ; le compte, le logo de sa firme et la
      catégorie dessous ; « Suivre » en texte, ⋯), le texte (quatre lignes, puis « plus »), le média en grand — la séance
      au dessin d'une appli de Bourse, le certificat d'un payout et sa bande, l'affiche d'une annonce, les images —, les
-     gestes (symboles de 24 px et leurs nombres, l'enregistrement à droite), la note, « Respecté par », deux commentaires
+     gestes (symboles de 24 px et leurs nombres, l'enregistrement à droite), la note, « Liké par », deux commentaires
      et le champ sans cadre ;
    · le rail : des listes groupées d'Apple (le titre au-dessus, un seul bloc de verre) ;
    · le mouvement : une publication paraît une fois (fondu et léger glissé), la liste change de section en fondu, une
@@ -21786,7 +21786,7 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 .cm-cv .l{fill:none;stroke:currentColor;stroke-width:2.8;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .cm-cv .z{fill:none;stroke:#3A3A3C;stroke:light-dark(#D1D1D6,#3A3A3C);stroke-width:1;vector-effect:non-scaling-stroke}
 
-/* ─── Les gestes : respect, commenter, repartager, partager ; enregistrer à droite ─── */
+/* ─── Les gestes : like, commenter, repartager, partager ; enregistrer à droite ─── */
 .cm-actions{display:flex;align-items:center;gap:2px;margin:6px -8px 0}
 .cm-act-b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;min-width:40px;padding:0 8px;border-radius:12px;border:0;background:transparent;
   color:#fff;color:light-dark(#1D1D1F,#fff);font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;transition:background .15s,color .2s}
@@ -21794,13 +21794,13 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 .cm-act-b svg{width:24px;height:24px;stroke-width:1.6;transition:transform .2s,fill .2s,stroke .2s}
 .cm-act-b:active svg{transform:scale(.86)}
 .cm-act-b span:empty{display:none}
-/* donné, le respect et l'enregistrement se remplissent de blanc (le symbole plein) */
+/* donné, le like et l'enregistrement se remplissent de blanc (le symbole plein) */
 .cm-respect.on{color:#fff;color:light-dark(#1D1D1F,#fff)}
 .cm-respect.on svg{fill:currentColor;stroke:currentColor}
 .cm-save.on svg{fill:currentColor}
 .cm-act-b.pop svg{animation:cm-boum .5s var(--cm-ressort)}
 @keyframes cm-boum{0%{transform:scale(1)}30%{transform:scale(1.3)}60%{transform:scale(.92)}100%{transform:scale(1)}}
-/* « Respecté par » : la pile de photos, le nom en gras */
+/* « Liké par » : la pile de photos, le nom en gras */
 .cm-qui-r{display:flex;align-items:center;gap:8px;margin:2px 0 4px;font-size:13.5px;line-height:1.35;color:var(--cm-mu)}
 .cm-qui-r:empty{display:none}
 .cm-qui-r b{color:#fff;color:light-dark(#1D1D1F,#fff);font-weight:600}
@@ -21814,27 +21814,71 @@ html.v2 #view-commu #cm #sf-ta#sf-ta#sf-ta.cm-ta::placeholder{color:rgba(235,235
 /* vide, il reste dans la page (0 px) : l'observateur doit le voir paraître pour lire ses deux commentaires */
 .cm-coms-ap:empty{margin:0}
 .cm-post:has(.cm-coms.on) .cm-coms-ap{display:none}
-.cm-c.cm-c-ap p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.42}
-.cm-coms{display:none;flex-direction:column;gap:12px;margin:8px 0 4px}
+.cm-coms{display:none;flex-direction:column;gap:14px;margin:10px 0 6px}
 .cm-coms.on{display:flex}
-.cm-c{position:relative;display:flex;gap:9px;align-items:flex-start}
+/* Un commentaire, comme sur Instagram : la photo, le pseudo et le texte ; dessous l'heure, ses likes, « par
+   l'auteur », Répondre et Supprimer ; le cœur à droite (blanc et plein quand on le like). Ses réponses dessous,
+   en retrait, repliées derrière « — Voir les 2 réponses ». */
+.cm-cf{display:flex;flex-direction:column;gap:10px}
+.cm-c{position:relative;display:flex;gap:10px;align-items:flex-start;border-radius:12px}
+.cm-c>.cm-av{margin-top:1px}
+.cm-c-b{flex:1 1 auto;min-width:0}
 .cm-c p{margin:0;flex:1 1 auto;min-width:0;font-size:14px;line-height:1.45;color:rgba(235,235,245,.88);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.88));overflow-wrap:anywhere}
 .cm-c p .cm-nom{margin-right:3px}
-.cm-c p>span{display:block;margin-top:2px;font-size:11.5px;color:var(--cm-mu2)}
-.cm-c-x{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:0;background:transparent;color:var(--cm-mu);opacity:0;transition:opacity .15s,background .15s}
-.cm-c:hover .cm-c-x,.cm-c-x:focus-visible{opacity:1}
-.cm-c-x:hover{background:rgba(255,69,58,.16);background:light-dark(rgba(255,59,48,.16),rgba(255,69,58,.16));color:#FF453A;color:light-dark(#D70015,#FF453A)}
-.cm-c-x svg{width:13px;height:13px;stroke-width:2.2}
+.cm-c .cm-men{font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-c .cm-men[role=link]{cursor:pointer}
+@media (hover:hover){.cm-c .cm-men[role=link]:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-decoration-color:light-dark(rgba(60,60,67,.64),rgba(255,255,255,.4));text-underline-offset:2px}}
+.cm-c-m{display:flex;align-items:center;flex-wrap:wrap;gap:3px 14px;margin-top:4px;font-size:12.5px;line-height:1.3;color:var(--cm-mu2)}
+.cm-c-m>button{display:inline-flex;align-items:center;padding:0;border:0;background:none;font:inherit;font-weight:600;color:var(--cm-mu);transition:color .15s}
+.cm-c-m>button:hover{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-c-m>.cm-c-sup:hover{color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.cm-c-n{font-weight:600;color:var(--cm-mu)}
+/* liké par l'auteur de la publication : sa photo et un petit cœur blanc */
+.cm-c-aut{position:relative;display:inline-flex;align-items:center;cursor:default}
+.cm-c-aut>.cm-av.xs{width:18px;height:18px;font-size:7px}
+.cm-c-aut>svg{position:absolute;right:-5px;bottom:-3px;width:11px;height:11px;fill:#fff;fill:light-dark(#1D1D1F,#fff);stroke:#1C1C1E;stroke:light-dark(#FFFFFF,#1C1C1E);stroke-width:2}
+.cm-c-l{flex:0 0 auto;width:30px;height:30px;margin:0 -6px 0 0;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--cm-mu);transition:color .15s}
+.cm-c-l svg{width:14px;height:14px;stroke-width:2}
+.cm-c-l:hover{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-c-l.on{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-c-l.on svg{fill:currentColor;stroke:currentColor}
+.cm-c-l.pop svg{animation:cm-boum .5s var(--cm-ressort)}
+/* les réponses : en retrait sous la photo, plus petites */
+.cm-c-rs{display:flex;flex-direction:column;gap:10px;margin-left:42px}
+.cm-c.rep{gap:9px}
+.cm-c.rep>.cm-av.xs{width:24px;height:24px;font-size:9px}
+.cm-c-voir{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;padding:2px 0;border:0;background:none;font-size:12.5px;font-weight:600;color:var(--cm-mu);transition:color .15s}
+.cm-c-voir>i{width:24px;height:1px;background:var(--cm-mu2)}
+.cm-c-voir:hover{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-c-rl{display:flex;flex-direction:column;gap:12px}
+/* le commentaire qu'on vient d'envoyer s'éclaire un instant */
+.cm-c.neuf{animation:cm-c-neuf 1.6s ease-out}
+@keyframes cm-c-neuf{0%,30%{background:rgba(118,118,128,.24);background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24));outline:6px solid rgba(118,118,128,.24);outline:6px solid light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24))}100%{background:transparent;outline:6px solid transparent}}
+/* l'aperçu sous la publication : deux lignes, le petit cœur à droite */
+.cm-c.cm-c-ap{align-items:center;gap:8px}
+.cm-c.cm-c-ap p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.42}
+.cm-c.cm-c-ap .cm-c-l{width:26px;height:26px}
+.cm-c.cm-c-ap .cm-c-l svg{width:12px;height:12px}
 .cm-c-err{font-size:13px;color:#FF453A;color:light-dark(#D70015,#FF453A)}
-/* ajouter un commentaire : un champ sans cadre ; « Publier » paraît quand on écrit */
-.cm-ajout{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--cm-ln)}
+/* ajouter un commentaire : un champ sans cadre ; « Publier » paraît quand on écrit ; en réponse, le bandeau au-dessus */
+.cm-ajout{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--cm-ln)}
+.cm-ajout-re{flex:1 1 100%;display:flex;align-items:center;gap:8px;min-width:0;margin:2px 0 4px;padding:6px 6px 6px 12px;border-radius:12px;
+  font-size:13px;color:var(--cm-mu);background:rgba(118,118,128,.16);background:light-dark(rgba(118,118,128,.088),rgba(118,118,128,.16));animation:cm-liste-in .2s}
+.cm-ajout-re[hidden]{display:none}
+.cm-ajout-re>span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-ajout-re b{font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff)}
 html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf){flex:1 1 auto;min-width:0;height:38px!important;min-height:0!important;border:0!important;
   background:transparent!important;box-shadow:none!important;padding:0!important;border-radius:0!important;
   font:400 14.5px var(--ap-font,-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif)!important;color:#fff!important;color:light-dark(#1D1D1F,#fff)!important;outline:none!important}
 html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf):focus{background:transparent!important;box-shadow:none!important;border:0!important}
 html.v2 :is(#view-commu .cm-ajout input,#cm-pv .cm-ajout input,#cmf#cmf#cmf#cmf#cmf)::placeholder{color:rgba(235,235,245,.42)!important;color:light-dark(rgba(60,60,67,.654),rgba(235,235,245,.42))!important}
-.cm-ajout button{display:none;height:36px;padding:0 4px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff)}
-.cm-ajout.plein button{display:inline-flex;align-items:center;animation:cm-liste-in .2s}
+.cm-ajout>button{display:none;height:36px;padding:0 4px;border:0;background:none;border-radius:8px;font-size:14px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-ajout.plein>button{display:inline-flex;align-items:center;animation:cm-liste-in .2s}
+.cm-ajout .cm-re-x{flex:0 0 auto;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:rgba(118,118,128,.24);background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24));color:#fff;color:light-dark(#1D1D1F,#fff);transition:background .15s}
+.cm-ajout .cm-re-x:hover{background:rgba(118,118,128,.36);background:light-dark(rgba(118,118,128,.198),rgba(118,118,128,.36))}
+.cm-ajout .cm-re-x svg{width:11px;height:11px;stroke-width:2.4}
+html.v2-calme .cm-c.neuf,html.v2-calme .cm-c-l.pop svg{animation:none}
+@media (prefers-reduced-motion:reduce){.cm-c.neuf,.cm-c-l.pop svg{animation:none}}
 /* Le double-tap : un cœur blanc paraît là où l'on tape, puis s'envole. */
 .cm-eclat{position:absolute;width:0;height:0;pointer-events:none;z-index:5}
 .cm-eclat svg{position:absolute;width:96px;height:96px;left:-48px;top:-48px;fill:#fff;fill:light-dark(#1D1D1F,#fff);stroke:none;animation:cm-coeur .9s var(--cm-ressort) forwards}
@@ -21993,9 +22037,24 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 /* Au doigt (et sur un petit écran) : des cibles d'au moins 40 px. */
 @media (max-width:760px),(pointer:coarse){
   .cm-chip,.cm-jours button,.cm-e-tags button,.cm-ans button,.cm-tagon,.cm-neuf,.cm-retour,.cm-voir,.cm-lire{min-height:40px}
-  .cm-ajout button{min-height:40px}
+  .cm-ajout>button{min-height:40px}
   #view-commu .cm-ajout input{height:40px!important}
-  .cm-c-x{width:40px;height:40px;opacity:1}
+  /* les gestes d'un commentaire : 40 px sous le doigt, sans écarter les lignes (des marges négatives) */
+  .cm-c-m>button,.cm-c-voir{min-height:40px;margin:-10px 0}
+  .cm-c-m>button{min-width:40px;justify-content:center}
+  .cm-c-rs>.cm-c-voir{margin:-6px 0}
+  .cm-c-l,.cm-c.cm-c-ap .cm-c-l{width:40px;height:40px;margin:-5px -10px -5px 0}
+  .cm-ajout .cm-re-x{width:40px;height:40px;margin:-8px -4px -8px 0;background:transparent}
+  .cm-ajout .cm-re-x::before{content:'';position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(118,118,128,.24)}
+  .cm-ajout .cm-re-x{position:relative}
+  .cm-ajout .cm-re-x svg{position:relative}
+  .cm-pouls-e{min-height:40px}
+  .cm-story{min-height:40px}
+  .cm-histo-ctl .cm-rail>button{min-height:40px}
+  .cm-ig-n>button{min-height:40px}
+  .cm-voir,.cm-lire{display:flex;background:light-dark(rgba(118,118,128,.132),rgba(118,118,128,.24))}
+  .cm-ajout .cm-re-x{position:relative}
+  .cm-ajout .cm-re-x svg{position:relative}
   .cm-pouls-e{min-height:40px}
   .cm-story{min-height:40px}
   .cm-histo-ctl .cm-rail>button{min-height:40px}
@@ -22050,7 +22109,7 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 .cm-tuile-b{position:absolute;top:5%;right:5%;z-index:2;display:grid;place-items:center;width:clamp(20px,9.5cqi,34px);height:clamp(20px,9.5cqi,34px);border-radius:50%;color:#fff;color:light-dark(#1D1D1F,#fff);pointer-events:none}
 .cm-tuile-b svg{width:74%;height:74%}
 .cm-tuile.img .cm-tuile-b{background:rgba(0,0,0,.42);background:light-dark(rgba(0,0,0,.12),rgba(0,0,0,.42))}
-/* au survol (et au focus) : le voile, les respects et les commentaires au centre */
+/* au survol (et au focus) : le voile, les likes et les commentaires au centre */
 .cm-tuile-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:clamp(13px,5.4cqi,19px);font-weight:700;
   color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(0,0,0,.5);background:light-dark(rgba(255,255,255,.68),rgba(0,0,0,.5));opacity:0;transition:opacity .2s var(--cm-doux);pointer-events:none;font-variant-numeric:tabular-nums}
 .cm-tuile-n svg{width:1.2em;height:1.2em}
@@ -23317,8 +23376,12 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
   border-radius:0;background:#0A0A0B;background:light-dark(#FFFFFF,#0A0A0B);border:0}
 .cm-car-r::-webkit-scrollbar{display:none}
 .cm-car-r:focus-visible{outline-offset:-2px!important}
-.cm-car-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;aspect-ratio:1;max-height:620px;overflow:hidden}
-.cm-car-s img{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+.cm-car-s{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;aspect-ratio:1;max-height:620px;overflow:hidden}
+/* posée dans la diapositive (jamais elle ne l'agrandit) : une image plus haute que large — le certificat d'un payout,
+   4:5 — reste entière, au lieu d'être coupée en bas */
+.cm-car-s img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in}
+/* le certificat d'un payout ou d'un challenge, en tête : des diapositives en 4:5, comme lui (il remplit la largeur au téléphone) */
+.cm-car.cm-car-cert .cm-car-s{aspect-ratio:4/5}
 .cm-car-s img.ko,.cm-media-img img.ko{min-height:120px;cursor:default}
 .cm-car-n{position:absolute;top:10px;right:10px;z-index:2;height:24px;padding:0 9px;border-radius:999px;display:inline-flex;align-items:center;
   font-size:12px;font-weight:600;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(20,20,22,.72);background:light-dark(rgba(255,255,255,.9),rgba(20,20,22,.72));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
@@ -23581,10 +23644,27 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-pv-c.a-media .cm-post.cm-grand{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);min-height:0;padding:0;border-radius:0;overflow:hidden}
   /* deux colonnes : l'ordre d'une colonne (plus haut) ne vaut plus, chaque partie reste à sa place */
   .cm-pv-c.a-media .cm-post.cm-grand>*,.cm-pv-c.a-media .cm-post.cm-grand :is(.cm-pg-c,.cm-pg-s,.cm-pg-p)>*{order:0}
-  .cm-pv-c.a-media .cm-pg-m{grid-column:1;grid-row:1;min-height:0;overflow:auto;overscroll-behavior:contain;justify-content:center;padding:18px 0;background:#000;background:light-dark(#F2F2F7,#000)}
+  .cm-pv-c.a-media .cm-pg-m{grid-column:1;grid-row:1;min-height:0;overflow:auto;overscroll-behavior:contain;justify-content:flex-start;padding:18px 0;background:#000;background:light-dark(#F2F2F7,#000)}
   .cm-pv-c.a-media .cm-pg-m>.cm-media,.cm-pv-c.a-media .cm-pg-m>.cm-pb{margin:0}
   .cm-pv-c.a-media .cm-pg-m>.cm-media-rp{margin:0 18px}
+  /* Centré tant qu'il tient (les marges automatiques), sinon il commence en haut et défile : jamais rien d'inaccessible
+     au-dessus ; et rien ne rétrécit (une image se coupait sous la bande du payout, bug du 19 octobre 2026). */
+  .cm-pv-c.a-media .cm-pg-m>*{flex-shrink:0}
+  .cm-pv-c.a-media .cm-pg-m>:first-child{margin-top:auto}
+  .cm-pv-c.a-media .cm-pg-m>:last-child{margin-bottom:auto}
   .cm-pv-c.a-media .cm-pg-m .cm-media-img img{max-height:calc(min(820px,100dvh - 48px) - 120px)}
+  /* Seulement des images (le certificat d'un payout, des photos) : l'image prend la hauteur qui reste, entière
+     (object-fit:contain), la bande du payout collée dessous. */
+  .cm-pv-c.a-media .cm-pg-m.cm-pg-img{padding:0;overflow:hidden}
+  .cm-pv-c.a-media .cm-pg-img>:is(.cm-media-img,.cm-car){flex:1 1 0;min-height:0;margin:0}
+  .cm-pv-c.a-media .cm-pg-img>.cm-media-img{position:relative;background:transparent}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car>.cm-car-r{background:transparent}
+  .cm-pv-c.a-media .cm-pg-img>.cm-media-img img{position:absolute;left:0;top:18px;width:100%;height:calc(100% - 36px);max-height:none;min-height:0;object-fit:contain}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car{display:flex;flex-direction:column;padding:18px 0 12px}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car>.cm-car-r{flex:1 1 0;min-height:0}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car .cm-car-s{aspect-ratio:auto;max-height:none;height:100%}
+  .cm-pv-c.a-media .cm-pg-img>.cm-car>.cm-car-pts{flex:0 0 auto}
+  .cm-pv-c.a-media .cm-pg-img>.cm-pb{flex:0 0 auto}
   html.v2 #cm-pv .cm-pv-c.a-media .cm-pg-m .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:clamp(300px,calc(min(820px,100dvh - 48px) - 330px),480px)}
   .cm-pv-c.a-media .cm-pg-c{grid-column:2;grid-row:1;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--cm-ln)}
   .cm-pv-c.a-media .cm-pg-c>.cm-rp-h{margin:0;padding:12px 16px 0}
@@ -23672,19 +23752,38 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
 }
 /* ══════════════════════════════════════════════════════════════════════
    LA COMMUNAUTÉ — EXPLORER (outils/communaute/explorer.css, avec explorer.js)
-   Refait le 19 octobre 2026 (« Explorer comme sur Instagram, en mieux ») : à plat sur la page, plus de plaque
-   autour de chaque section — des titres d'éditeur (22 px, gras, serrés), de l'air. En tête, « Trouver vos
-   traders » : une grande capsule de recherche et les trois autres façons (par numéro, autour de moi, mes
-   contacts) en choix sobres ; puis les plus suivis et les plus performants en rails de cartes de profil qui
-   défilent, aimantées ; enfin « À explorer », la mosaïque (trois colonnes serrées, une grande tuile de temps en
-   temps, à gauche puis à droite : les tuiles sont celles du mur, fil.css ; quatre colonnes dès 1 180 px). Toute la
-   largeur du pupitre, comme les autres rubriques (choix de l'utilisateur, 19 octobre 2026). Au téléphone : une
-   colonne, la mosaïque de bord à bord, des cibles de 40 px. Jamais un montant hors d'une séance publiée.
+   Refait une deuxième fois le 19 octobre 2026 (« fais quelque chose d'exceptionnel, c'est assez basique ») : à plat
+   sur la page, des titres d'éditeur, de l'air, la matière d'Apple (#1C1C1E sur le noir, rien qui brille).
+     · En tête : « Explorer » en grand titre, puis Trouver vos traders (la grande capsule de recherche et les trois
+       autres façons en choix sobres).
+     · À la une : de grandes cartes (28 px de rayon) qui défilent, aimantées — le texte à gauche (ce que c'est en
+       petit, le titre en SF Pro Display, une phrase, l'auteur, les actions), l'image à droite sur un écran sombre (la
+       courbe d'une séance, le certificat d'un payout, la photo d'un trader sur sa couverture, une citation) ; dessous,
+       les points de page d'iOS, celui du moment se remplit pendant le défilement seul.
+     · Des traders à découvrir : un sélecteur segmenté (Pour toi · Les plus suivis · Les plus performants), des cartes
+       à couverture (la nappe de la couverture choisie par le trader), la photo qui chevauche, ses 4 dernières semaines
+       en vingt barres pleines, pourquoi lui, Suivre.
+     · Par prop firm : une grille de cartes (le logo sur sa tuile sombre, combien de traders, les photos).
+     · À explorer : des filtres en pastilles d'Apple (le pouce gris), puis la mosaïque (les tuiles du mur, fil.css ;
+       une grande tuile de temps en temps, à gauche puis à droite ; quatre colonnes dès 1 180 px).
+   Toute la largeur du pupitre. Au téléphone : une colonne, les rails et la mosaïque de bord à bord, des cibles de
+   40 px. Jamais un montant hors d'une séance publiée (data-montant).
    ══════════════════════════════════════════════════════════════════════ */
 .cm-xp{container:cmxp / inline-size;display:flex;flex-direction:column;gap:44px;width:100%;margin:8px 0 0;min-width:0}
 /* lu par un lecteur d'écran seulement (les explications des trois façons, dans leur bulle) */
 .cm-xp .cm-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .cm-xp-tr,.cm-xp-s{position:relative;min-width:0}
+/* l'arrivée, une fois : les sections montent en cascade (rien en mouvement réduit) */
+.cm-xp-arr>*{animation:cm-xp-arrive .5s var(--cm-doux) both}
+.cm-xp-arr>:nth-child(2){animation-delay:.06s}.cm-xp-arr>:nth-child(3){animation-delay:.12s}
+.cm-xp-arr>:nth-child(4){animation-delay:.18s}.cm-xp-arr>:nth-child(5){animation-delay:.24s}
+@keyframes cm-xp-arrive{from{opacity:0;transform:translateY(10px)}}
+/* ═══ EN TÊTE : le grand titre, puis Trouver vos traders ═══ */
+.cm-xp-top{display:flex;flex-direction:column;gap:20px;min-width:0}
+.cm-xp-titre{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cm-xp-titre h2{margin:0;font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:34px;line-height:1.06;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-xp-titre p{margin:0;font-size:15px;line-height:1.45;color:var(--cm-mu)}
+.cm-xp-tr-t{margin:0 0 10px;font-size:13px;line-height:1.3;font-weight:650;color:var(--cm-mu)}
 /* un titre d'éditeur : le nom en grand, une phrase grise ; ‹ › à droite pour un rail */
 .cm-xp-h{display:flex;align-items:flex-end;gap:12px;margin:0 0 16px;min-width:0}
 .cm-xp-h>div:not(.cm-xp-nav){flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -23754,36 +23853,170 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
 .cm-xp-toi{flex:0 0 auto;font-style:normal;font-size:12.5px;color:rgba(235,235,245,.42);color:light-dark(rgba(60,60,67,.654),rgba(235,235,245,.42))}
 .cm-xp-vis .cm-sw{padding:14px 16px;border-radius:18px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12))}
 
-/* ═══ LES PLUS SUIVIS, LES PLUS PERFORMANTS : des cartes de profil qui défilent, aimantées ═══ */
+/* ═══ À LA UNE : les histoires du jour, en grandes cartes qui défilent ═══ */
+.cm-xp-sur{display:block;font-size:13px;line-height:1.3;font-weight:650;color:var(--cm-mu)}
+.cm-xp-une .cm-xp-h h3{font-size:28px;font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif)}
+.cm-xp-une-nav .cm-xp-une-p svg{width:13px;height:13px}
+.cm-xp-r.cm-xp-une-r{position:relative;gap:16px;margin:0;padding:0 0 2px;scroll-padding:0}
+.cm-une{position:relative;flex:0 0 calc(100% - 64px);max-width:1060px;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.16fr);
+  min-height:356px;border-radius:28px;overflow:hidden;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E)}
+.cm-une:only-child{flex-basis:100%}
+.cm-une-t{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:30px 32px 28px;min-width:0}
+.cm-une-l{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:1.3;font-weight:650;color:var(--cm-mu)}
+.cm-une-l svg{flex:0 0 auto;width:16px;height:16px}
+.cm-une.k-live .cm-une-l{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-une.k-live .cm-une-l svg{color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.cm-une-h{margin:2px 0 0;max-width:100%;font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:30px;line-height:1.12;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.cm-une-s{margin:0;max-width:46ch;font-size:15px;line-height:1.45;color:var(--cm-mu);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cm-une-q{display:flex;align-items:center;gap:10px;margin-top:auto;padding-top:12px;min-width:0;max-width:100%}
+.cm-une-qt{display:flex;flex-direction:column;gap:1px;min-width:0}
+.cm-une-q .cm-nom{font-size:14.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-une-q em{font-style:normal;font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-une-q.seul em{display:inline-flex;align-items:center;gap:6px;font-size:13.5px}
+.cm-une-q.seul em svg{width:15px;height:15px;flex:0 0 auto}
+.cm-une-a{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.cm-une-t:not(:has(.cm-une-q)) .cm-une-a{margin-top:auto;padding-top:14px}
+.cm-une-a .cm-btn{height:40px;padding:0 18px;font-size:14px}
+.cm-une-a .cm-btn svg{width:17px;height:17px}
+.cm-une-a .cm-suivre{height:40px;padding:0 16px;font-size:14px}
+/* l'image : un écran sombre, plein, à droite ; un clic ouvre ce que la carte montre (le bouton fait la même chose) */
+.cm-une-v{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;background:#0E0E10;background:light-dark(#FFFFFF,#0E0E10);cursor:pointer}
+.cm-une-v>span{width:100%;height:100%;min-height:0}
+/* une séance : son net en grand, la courbe qui prend la place (elle se trace une fois, quand on la voit) */
+.cm-une-g{display:flex;flex-direction:column;gap:6px;padding:26px 0 22px}
+.cm-une-gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;padding:0 26px}
+.cm-une-net{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:44px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#30D158;color:light-dark(#248A3D,#30D158)}
+.cm-une-net.baisse{color:#FF453A;color:light-dark(#D70015,#FF453A)}
+.cm-une-gh>em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--cm-mu)}
+.cm-une-g .cm-cv{flex:1 1 auto;height:auto!important;min-height:120px;margin:4px 0 0}
+.cm-xp-une:not(.vu) .cm-une-g .cm-cv svg{clip-path:inset(-20px 100% -20px 0)}
+.cm-xp-une.vu .cm-une-g .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}
+/* un payout, un challenge, une analyse en image : l'image entière (le certificat se lit d'un bout à l'autre) */
+.cm-une-img{display:grid;place-items:center;padding:20px}
+.cm-une-img img{display:block;max-width:100%;max-height:100%;height:316px;width:auto;object-fit:contain;border-radius:12px;opacity:0;transition:opacity .3s}
+.cm-une-img img[src]{opacity:1}
+/* le trader de la semaine : sa photo sur la nappe de sa couverture, ses 4 semaines dessous */
+.cm-une-tr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;
+  background:radial-gradient(90% 75% at 50% 0%,hsl(var(--hc,228) var(--sc,8%) 44% / .55),transparent 72%)}
+.cm-une-tr .cm-ro.xl{width:132px;height:132px}
+.cm-une-tr .cm-ro.xl .cm-av{font-size:44px}
+.cm-une-4 .cm-c4{margin:0 auto}
+/* une analyse sans image : la citation */
+.cm-une-cit{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:26px 34px}
+.cm-une-cit>b{font-family:Georgia,'Times New Roman',serif;font-size:76px;line-height:.6;font-weight:400;color:#48484A;height:36px}
+.cm-une-cit>span{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:20px;line-height:1.42;font-weight:500;color:#fff;color:light-dark(#1D1D1F,#fff);
+  display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+/* en direct : la photo dans l'anneau rouge des badges d'Apple et sa pastille (direct.css) */
+.cm-une-live{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cm-une-lr{position:relative;display:grid;padding:5px;border-radius:50%;background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
+.cm-une-lr::after{content:'';position:absolute;inset:4px;border-radius:50%;border:3px solid #0E0E10;border:3px solid light-dark(#FFFFFF,#0E0E10);pointer-events:none}
+.cm-une-live>.cml-pastille{position:relative;left:auto;bottom:auto;transform:none;margin-top:-13px;height:22px;padding:0 9px;font-size:11.5px;border:3px solid #0E0E10;border:3px solid light-dark(#FFFFFF,#0E0E10)}
+/* les points de page d'iOS : celui du moment s'allonge et se remplit pendant le défilement seul */
+.cm-xp-une-pts{display:flex;justify-content:center;align-items:center;margin-top:8px}
+.cm-xp-une-pt{position:relative;display:grid;place-items:center;width:22px;height:28px;padding:0;border:0;background:none;border-radius:999px;transition:width .35s var(--cm-doux)}
+.cm-xp-une-pt::before{content:'';width:8px;height:8px;border-radius:999px;background:#48484A;background:light-dark(#C7C7CC,#48484A);transition:width .35s var(--cm-doux),background .2s}
+.cm-xp-une-pt:hover::before{background:#636366;background:light-dark(#AEAEB2,#636366)}
+.cm-xp-une-pt.on{width:46px}
+.cm-xp-une-pt.on::before{width:32px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.cm-xp-une-pt>i{position:absolute;left:7px;top:50%;width:0;height:8px;margin-top:-4px;border-radius:999px;background:#AEAEB2;pointer-events:none}
+.cm-xp-une-pt.on>i{width:32px}
+.cm-xp-une.auto .cm-xp-une-pt.on>i{animation:cm-une-av var(--d,8s) linear both}
+.cm-xp-une.auto:is(:hover,:focus-within,.pause,.hors) .cm-xp-une-pt.on>i{animation-play-state:paused}
+@keyframes cm-une-av{from{width:0}to{width:32px}}
+/* le chargement : deux cartes grises, immobiles */
+.cm-xp-une-sq{display:flex;gap:16px;overflow:hidden}
+.cm-xp-une-sq>i{flex:0 0 calc(100% - 64px);height:356px;border-radius:28px}
+
+/* ═══ DES TRADERS À DÉCOUVRIR : le sélecteur, puis des cartes à couverture qui défilent, aimantées ═══ */
+.cm-xp-seg{display:inline-flex;gap:2px;max-width:100%;padding:2px;margin:0 0 14px;border-radius:10px;background:var(--cm-seg)}
+.cm-xp-seg>button{flex:0 0 auto;height:32px;padding:0 15px;border:0;border-radius:8px;background:none;color:#fff;color:light-dark(#1D1D1F,#fff);font-size:13.5px;font-weight:550;white-space:nowrap;transition:background .2s}
+.cm-xp-seg>button:hover:not(.on){background:rgba(118,118,128,.18);background:light-dark(rgba(118,118,128,.099),rgba(118,118,128,.18))}
+.cm-xp-seg>button.on{background:var(--cm-pouce,#5C5C61);font-weight:650}@supports (color:light-dark(#000,#fff)){.cm-xp-seg>button.on{background:var(--cm-pouce,light-dark(#FFFFFF,#5C5C61))}}
 .cm-xp-r{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
   margin:0 -4px;padding:4px 4px 6px;scroll-padding:0 4px;scroll-behavior:smooth}
 .cm-xp-r::-webkit-scrollbar{display:none}
-.cm-xp-pc{position:relative;flex:0 0 180px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 14px 14px;border-radius:22px;
-  background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12));transition:background .2s}
-.cm-xp-pc:hover{background:rgba(118,118,128,.17);background:light-dark(rgba(118,118,128,.094),rgba(118,118,128,.17))}
-.cm-xp-pc-a{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;padding:0;border:0;border-radius:16px;background:transparent;color:inherit;text-align:center;
+.cm-xp-pc{position:relative;flex:0 0 204px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:10px;padding:0 14px 14px;border-radius:22px;
+  overflow:hidden;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);transition:background .2s}
+.cm-xp-pc:hover{background:#232325;background:light-dark(#F5F5F8,#232325)}
+/* la couverture : la nappe que le trader a choisie pour son profil */
+.cm-xp-pc-cv{display:block;align-self:stretch;height:62px;margin:0 -14px;background:linear-gradient(160deg,hsl(var(--hc,228) var(--sc,8%) 52%),hsl(var(--hc,228) var(--sc,8%) 24%))}
+.cm-xp-pc-a{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;margin-top:-44px;padding:0;border:0;border-radius:16px;background:transparent;color:inherit;text-align:center;
   transition:transform .2s var(--cm-doux)}
 .cm-xp-pc-a:active{transform:scale(.97)}
 .cm-xp-pc-a:hover b{text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-decoration-color:light-dark(rgba(60,60,67,.64),rgba(255,255,255,.4));text-underline-offset:3px}
-/* le rang : un petit disque gris, en haut à gauche de la carte */
-.cm-xp-rg{position:absolute;left:12px;top:12px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;
-  font-variant-numeric:tabular-nums;color:#fff;color:light-dark(#1D1D1F,#fff);background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
-.cm-xp-av{position:relative;display:grid;place-items:center;margin:2px 0 9px;border-radius:50%}
-.cm-xp-av .cm-ro.lg{width:78px;height:78px}.cm-xp-av .cm-ro.lg .cm-av{font-size:26px}
-/* une story à voir : l'anneau gris d'Apple (comme le profil), séparé de la photo par un filet noir */
-.cm-xp-av.story{padding:3px;background:#8E8E93}
-.cm-xp-av.story::after{content:'';position:absolute;inset:2px;border-radius:50%;border:2px solid #000;border:2px solid light-dark(#FFFFFF,#000);pointer-events:none}
-.cm-xp-av.story .cm-ro.lg{width:74px;height:74px}
-.cm-xp-pc-a>b{max-width:100%;font-size:15px;font-weight:650;letter-spacing:-.01em;color:#fff;color:light-dark(#1D1D1F,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-xp-pc-a>em{max-width:100%;font-style:normal;font-size:12.5px;line-height:1.35;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
-.cm-xp-pc-a>em>span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-xp-pc .cm-suivre{width:100%;height:34px;justify-content:center}
+/* le rang : un petit disque sombre, en haut à gauche, sur la couverture */
+.cm-xp-rg{position:absolute;left:10px;top:10px;z-index:2;min-width:24px;height:24px;padding:0 6px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;
+  font-variant-numeric:tabular-nums;color:#fff;color:light-dark(#1D1D1F,#fff);background:rgba(0,0,0,.55);background:light-dark(rgba(255,255,255,.73),rgba(0,0,0,.55))}
+/* la photo chevauche la couverture, détourée par le fond de la carte */
+.cm-xp-av{position:relative;display:grid;place-items:center;margin:0 0 8px;padding:4px;border-radius:50%;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E)}
+.cm-xp-pc:hover .cm-xp-av{background:#232325;background:light-dark(#F5F5F8,#232325)}
+.cm-xp-av .cm-ro.lg{width:76px;height:76px}.cm-xp-av .cm-ro.lg .cm-av{font-size:26px}
+/* une story à voir : l'anneau gris d'Apple (comme le profil) */
+.cm-xp-av.story{padding:2px;border:2px solid #8E8E93}
+.cm-xp-pc-a>b{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:15.5px;font-weight:650;color:#fff;color:light-dark(#1D1D1F,#fff);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-ok{display:inline-grid;flex:0 0 auto}
+.cm-xp-ok svg{width:15px;height:15px;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-xp-pc-a>em{max-width:100%;font-style:normal;font-size:12.5px;line-height:1.35;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ses 4 dernières semaines : vingt barres pleines (vert, rouge, gris sans séance ; un point blanc les jours de payout) */
+.cm-xp-pc-4{display:flex;align-items:center;justify-content:center;gap:2px;width:100%;height:18px}
+.cm-xp-pc-4>i{position:relative;flex:1 1 0;max-width:6px;min-width:3px;height:16px;border-radius:3px;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C)}
+.cm-xp-pc-4>i.g{background:#30D158;background:light-dark(#34C759,#30D158)}.cm-xp-pc-4>i.r{background:#FF453A;background:light-dark(#FF3B30,#FF453A)}.cm-xp-pc-4>i.f{background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
+.cm-xp-pc-4>i.pay::after{content:'';position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px 0 0 -1.5px;border-radius:50%;background:#fff}
+.cm-xp-pc-4>i:nth-child(5n):not(:last-child){margin-right:4px}
+/* pourquoi lui : les photos de ceux qui le suivent, ou le logo de la prop firm commune */
+.cm-xp-pc-r{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:26px;font-size:12px;line-height:1.3;color:var(--cm-mu);text-align:center}
+.cm-xp-pc-r>span:last-child{min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm-xp-pc-r .cm-pile{margin:0;flex:0 0 auto}
+.cm-xp-pc-r .cm-pile .cm-av.xs{width:20px;height:20px;font-size:7.5px}
+.cm-xp-pc-r .cm-pile-a+.cm-pile-a{margin-left:-6px}
+.cm-xp-pc-fl{flex:0 0 auto;display:inline-grid}
+.cm-xp-pc-fl .jd-flogo{width:20px;height:20px;border-radius:6px}
+.cm-xp-pc .cm-suivre{width:100%;height:34px;justify-content:center;margin-top:auto}
 /* le chargement : des cartes grises, immobiles (rien ne palpite) */
 .cm .cm-xp .sq{animation:none}
 .cm-xp-sq{display:flex;gap:12px;overflow:hidden}
-.cm-xp-sq>i{flex:0 0 180px;height:224px;border-radius:22px}
+.cm-xp-sq>i{flex:0 0 204px;height:252px;border-radius:22px}
 
-/* ═══ À EXPLORER : la mosaïque (les tuiles du mur) ═══
+/* ═══ PAR PROP FIRM : une grille de cartes (le logo sur sa tuile sombre, combien de traders, les photos) ═══ */
+.cm-xp-fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:10px}
+.cm-xp-fc{display:flex;align-items:center;gap:12px;min-width:0;min-height:68px;padding:12px 14px;border:0;border-radius:18px;background:#1C1C1E;background:light-dark(#FFFFFF,#1C1C1E);color:#fff;color:light-dark(#1D1D1F,#fff);text-align:left;
+  transition:background .2s,transform .2s var(--cm-doux)}
+.cm-xp-fc:hover{background:#232325;background:light-dark(#F5F5F8,#232325)}
+.cm-xp-fc:active{transform:scale(.98)}
+.cm-xp-fc-lg{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;overflow:hidden;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E)}
+.cm-xp-fc-lg .jd-flogo{width:44px!important;height:44px!important;border-radius:12px}
+.cm-xp-fc-lg>i{font-style:normal;font-size:15px;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-xp-fc-t{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cm-xp-fc-t b{font-size:15px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-fc-t em{font-style:normal;font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-xp-fc .cm-pile{margin:0;flex:0 0 auto}
+.cm-xp-fc>svg.ch{flex:0 0 auto;width:15px;height:15px;color:#636366;color:light-dark(#A7A7AA,#636366)}
+.cm-xp-plus{margin-top:12px}
+/* la feuille d'une firme : trois chiffres, son guide, ses traders, ce qu'ils ont partagé */
+.cm-xp-fs .cm-sheet-h .cm-xp-fc-lg{width:36px;height:36px;border-radius:10px}
+.cm-xp-fs .cm-sheet-h .cm-xp-fc-lg .jd-flogo{width:36px!important;height:36px!important;border-radius:10px}
+.cm-xp-fs-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:2px 0 14px;padding:14px 0;border-radius:16px;background:rgba(118,118,128,.12);background:light-dark(rgba(118,118,128,.066),rgba(118,118,128,.12))}
+.cm-xp-fs-k>div{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;text-align:center}
+.cm-xp-fs-k>div+div{border-left:1px solid var(--cm-ln)}
+.cm-xp-fs-k b{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:24px;line-height:1.1;font-weight:700;color:#fff;color:light-dark(#1D1D1F,#fff);font-variant-numeric:tabular-nums}
+.cm-xp-fs-k span{font-size:12px;color:var(--cm-mu)}
+.cm-xp-fs-g{width:100%;justify-content:flex-start;height:44px;margin:0 0 6px}
+.cm-xp-fs-g>svg.ch{margin-left:auto;width:15px;height:15px;color:var(--cm-mu)}
+.cm-xp-fs-mur{grid-template-columns:repeat(3,minmax(0,1fr))}
+
+/* ═══ À EXPLORER : les filtres (pastilles d'Apple au pouce gris), puis la mosaïque (les tuiles du mur) ═══ */
+.cm-xp-ch{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -4px 14px;padding:2px 4px}
+.cm-xp-ch::-webkit-scrollbar{display:none}
+.cm-xp-ch>button{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 12px;border:0;border-radius:999px;background:rgba(118,118,128,.16);background:light-dark(rgba(118,118,128,.088),rgba(118,118,128,.16));color:#fff;color:light-dark(#1D1D1F,#fff);
+  font-size:13.5px;font-weight:550;white-space:nowrap;transition:background .2s}
+.cm-xp-ch>button:hover:not(.on){background:rgba(118,118,128,.26);background:light-dark(rgba(118,118,128,.143),rgba(118,118,128,.26))}
+.cm-xp-ch>button.on{background:var(--cm-pouce,#5C5C61)}@supports (color:light-dark(#000,#fff)){.cm-xp-ch>button.on{background:var(--cm-pouce,light-dark(#FFFFFF,#5C5C61))}}
+.cm-xp-ch>button svg{width:16px;height:16px;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))}
+.cm-xp-ch>button.on svg{color:#fff;color:light-dark(#1D1D1F,#fff)}
+.cm-xp-ch>button em{font-style:normal;font-size:12px;font-weight:600;color:rgba(235,235,245,.6);color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6));font-variant-numeric:tabular-nums}
+.cm-xp-ch>button.on em{color:rgba(255,255,255,.8);color:light-dark(rgba(60,60,67,.92),rgba(255,255,255,.8))}
+/* ── la mosaïque ──
    Douze tuiles par motif : une grande à gauche et deux petites, une rangée de trois, une grande à droite et deux
    petites, une rangée de trois (le placement dense remplit les cases laissées). */
 .cm-mur.cm-xp-mo{grid-auto-flow:row dense}
@@ -23797,9 +24030,27 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
   .cm-xp-mo>.big:nth-child(12n+7){grid-column:3 / span 2}
 }
 
+/* une carte « À la une » étroite : l'image au-dessus du texte */
+@container cmxp (max-width:860px){
+  .cm-une{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0}
+  .cm-une-v{order:-1;height:250px}
+  .cm-une-t{padding:22px 22px 22px}
+  .cm-une-h{font-size:26px}
+  .cm-une-img img{height:214px}
+  .cm-une-tr{flex-direction:row;gap:22px}
+  .cm-une-tr .cm-ro.xl{width:104px;height:104px}.cm-une-tr .cm-ro.xl .cm-av{font-size:34px}
+  .cm-une-g{padding:20px 0 16px}
+  .cm-une-net{font-size:38px}
+  .cm-xp-une-sq>i{height:520px}
+}
 @container cmxp (max-width:640px){
   .cm-xp-h h3{font-size:20px}
-  .cm-xp-pc{flex-basis:164px}
+  .cm-xp-une .cm-xp-h h3{font-size:24px}
+  .cm-xp-pc{flex-basis:168px}
+  .cm-xp-titre h2{font-size:30px}
+  .cm-xp-fg{grid-template-columns:minmax(0,1fr)}
+  .cm-xp-fc .cm-pile{display:none}
+  .cm-xp-fs-mur{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:760px){
   .cm-xp{gap:36px;margin-top:4px}
@@ -23810,21 +24061,42 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
   .cm-xp-mb>svg{width:21px;height:21px}
   #view-commu .cm-xp-q input#ex-q[type=search]{height:48px!important;min-height:48px!important;font-size:16px!important}
   /* les rails : de bord à bord, la première carte alignée sur la page */
-  .cm-xp-r{margin:0 -16px;padding:4px 16px 6px;scroll-padding:0 16px}
-  .cm-xp-pc{flex-basis:156px;padding:16px 12px 12px}
-  .cm-xp-av .cm-ro.lg{width:72px;height:72px}.cm-xp-av.story .cm-ro.lg{width:68px;height:68px}
-  .cm-xp-nav{display:none}
+  .cm-xp-r,.cm-xp-r.cm-xp-une-r{margin:0 -16px;padding:4px 16px 6px;scroll-padding:0 16px}
+  .cm-une{flex-basis:calc(100% - 28px);border-radius:24px}
+  .cm-une-v{height:228px}
+  .cm-une-t{padding:18px 18px 20px;gap:8px}
+  .cm-une-h{font-size:23px}
+  .cm-une-s{font-size:14.5px}
+  .cm-une-img img{height:196px}
+  .cm-une-tr .cm-ro.xl{width:96px;height:96px}
+  .cm-une-cit{padding:20px 22px}.cm-une-cit>span{font-size:17.5px;-webkit-line-clamp:6}
+  .cm-xp-une-sq{margin:0 -16px;padding:0 16px}
+  .cm-xp-une-sq>i{flex-basis:calc(100% - 28px);height:470px;border-radius:24px}
+  /* au doigt, on fait glisser : pas de ‹ ›, la pause reste */
+  .cm-xp-nav:not(.cm-xp-une-nav){display:none}
+  .cm-xp-une-nav>.cm-rond:not(.cm-xp-une-p){display:none}
+  .cm-xp-pc{flex-basis:160px;padding:0 12px 12px}
+  .cm-xp-pc-cv{margin:0 -12px;height:56px}
+  .cm-xp-av .cm-ro.lg{width:68px;height:68px}
+  .cm-xp-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+  .cm-xp-seg>button{height:40px;padding:0 6px;font-size:13px;white-space:normal;line-height:1.15}
+  .cm-xp-ch{margin:0 -16px 12px;padding:2px 16px}
   .cm-xp-ls{padding:0 14px}
   .cm-xp-moi{padding:14px}
   .cm-xp-sq{margin:0 -16px;padding:0 16px}
-  .cm-xp-sq>i{flex-basis:156px;height:212px}
+  .cm-xp-sq>i{flex-basis:160px;height:240px}
 }
 @media (max-width:760px),(pointer:coarse){
-  .cm-xp-tel .cm-btn,.cm-xp-moi .cm-btn,.cm-xp-pc .cm-suivre,.cm-xp-l .cm-suivre,.cm-xp-mb{min-height:40px}
-  .cm-xp-pc .cm-suivre{height:40px}
+  .cm-xp-tel .cm-btn,.cm-xp-moi .cm-btn,.cm-xp-pc .cm-suivre,.cm-xp-l .cm-suivre,.cm-xp-mb,.cm-une-a .cm-btn,.cm-une-a .cm-suivre,.cm-xp-ch>button{min-height:40px}
+  .cm-xp-pc .cm-suivre,.cm-xp-ch>button{height:40px}
+  .cm-xp-une-nav .cm-rond{width:40px;height:40px}
+  .cm-xp-une-pt{width:40px;height:40px}
+  .cm-xp-une-pt.on{width:52px}
+  .cm-xp-une-pt>i{left:10px}
 }
 html.v2-calme .cm-xp-res.entre>*{animation:none}
-@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}}
+html.v2-calme .cm-xp-une .cm-une-g .cm-cv svg{clip-path:none!important;transition:none}
+@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}.cm-xp-une .cm-une-g .cm-cv svg{clip-path:none!important;transition:none}}
 /* ═══ EN DIRECT DANS LA COMMUNAUTÉ (outils/communaute/direct.css) ═══
    L'anneau « En direct » autour de la photo (comme sur Instagram) : un anneau plein au rouge des badges d'Apple (#FF453A, la
    même exception que la pastille de la cloche : un état « en direct », jamais une perte) et la pastille « EN DIRECT » dessous ;
@@ -48783,7 +49055,7 @@ function spStats(jours){
 function spIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
 /* La vitrine de trophées, verrouillés tant qu'ils ne sont pas gagnés. */
 function spTrophees(st,P){
-  const respects=P.posts.reduce(function(s,p){return s+sfLikes(p).length},0);
+  const likes=P.posts.reduce(function(s,p){return s+sfLikes(p).length},0);
   const T=[
     ['Premier payout','Encaisser un premier payout',st.pays,1],
     ['Cinq payouts','Encaisser cinq payouts',st.pays,5],
@@ -48793,8 +49065,8 @@ function spTrophees(st,P){
     ['Assidu','Cinquante séances',st.seances,50],
     ['Centurion','Cent séances',st.seances,100],
     ['Première séance partagée','Publier un post',P.posts.length,1],
-    ['Respecté','Recevoir 25 respects',respects,25],
-    ['Mentor','Recevoir 100 respects',respects,100]
+    ['Apprécié','Recevoir 25 likes',likes,25],
+    ['Mentor','Recevoir 100 likes',likes,100]
   ];
   return T.map(function(t){return {nom:t[0],but:t[1],v:t[2],max:t[3],ok:t[2]>=t[3]}});
 }
@@ -61227,6 +61499,8 @@ function admHeroFirmes(S){
     ]});
 }
 /* Communauté */
+// Les likes d'une publication : les votes qui ont « l » (une note, un repartage ou le like d'un commentaire n'en sont pas).
+function admLikes(p){var V=(p&&p.votes)||{};return Object.keys(V).filter(function(u){var v=V[u];return v===true||v===1||!!(v&&v.l)}).length}
 function admHeroCommu(){
   var Pb=adminPublic||{}, posts=adm.d.posts||[], rep=adm.d.reports||[];
   var pub=Object.keys(Pb).filter(function(k){return Pb[k].visible&&!Pb[k].prive}).length, priv=Object.keys(Pb).filter(function(k){return Pb[k].prive}).length;
@@ -61235,12 +61509,12 @@ function admHeroCommu(){
   var sC=sem.map(function(s){return ps.filter(function(x){return admSemaine(x.d)===s}).reduce(function(t,x){return t+(x.p.nCom||0)},0)});
   var sR=sem.map(function(s){return ps.filter(function(x){return admSemaine(x.d)===s}).reduce(function(t,x){return t+Object.keys(x.p.votes||{}).length},0)});
   var j7=Date.now()-7*864e5, j14=Date.now()-14*864e5, n7=posts.filter(function(p){return p.cree>j7}).length, n14=posts.filter(function(p){return p.cree>j14&&p.cree<=j7}).length;
-  var com=posts.reduce(function(t,p){return t+(p.nCom||0)},0), resp=posts.reduce(function(t,p){return t+Object.keys(p.votes||{}).length},0);
+  var com=posts.reduce(function(t,p){return t+(p.nCom||0)},0), resp=posts.reduce(function(t,p){return t+admLikes(p)},0);
   return admHero({cle:'commu',mot:'Communauté',titre:'La Communauté',sous:'Le Fil, les profils et la modération',
     chiffres:[
       {l:'Profils publics',ic:'membres',v:pub,ec:'<span class="adm-ec">'+priv+' privés</span>',sub:'visibles dans la Communauté',jauge:admPct(pub+priv,admMembres().length)||0,jl:(admPct(pub+priv,admMembres().length)||0)+' % des membres ont un profil'},
       {l:'Posts',ic:'bulle',v:posts.length,ec:admEcart(n7,n14),sub:n7+' cette semaine',spark:sP,tip:'Les 300 derniers posts du Fil au plus ; l’écart compare les 7 derniers jours aux 7 d’avant.'},
-      {l:'Respects et commentaires',ic:'feu',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' respects',spark:sR.map(function(v,i){return v+sC[i]})},
+      {l:'Likes et commentaires',ic:'feu',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' likes',spark:sR.map(function(v,i){return v+sC[i]})},
       {l:'Signalements',ic:'sig',v:rep.length,ec:'<span class="adm-ec'+(rep.length?' att':'')+'">'+(rep.length?rep.length+' à traiter':'tout est propre')+'</span>',sub:rep.length?'ci-dessous':'aucun en attente',jauge:posts.length?(rep.length/posts.length*100):0,jl:posts.length?Math.round(rep.length/posts.length*100)+' % des posts signalés':'aucun post'}
     ]});
 }
@@ -61447,43 +61721,43 @@ async function admRetirerStats(){
 /* ─── 5. COMMUNAUTÉ : l'engagement et la modération ─── */
 function admCommunaute(){
   var M=admMembres(), Pb=adminPublic||{}, posts=adm.d.posts||[], rep=adm.d.reports||[];
-  var auteurs={};posts.forEach(function(p){var a=auteurs[p.uid]=auteurs[p.uid]||{uid:p.uid,pseudo:p.pseudo,n:0,resp:0,com:0};a.n++;a.resp+=Object.keys(p.votes||{}).length;a.com+=p.nCom||0});
+  var auteurs={};posts.forEach(function(p){var a=auteurs[p.uid]=auteurs[p.uid]||{uid:p.uid,pseudo:p.pseudo,n:0,resp:0,com:0};a.n++;a.resp+=admLikes(p);a.com+=p.nCom||0});
   var top=Object.keys(auteurs).map(function(k){return auteurs[k]}).sort(function(a,b){return b.n-a.n||b.resp-a.resp}).slice(0,6);
   var parSem={};posts.forEach(function(p){var s=admSemaine(admJourDe(p.cree));parSem[s]=(parSem[s]||0)+1});
   var sem=admListeSemaines(12), pS=sem.map(function(s,i){return {lab:'Semaine du '+admDateCourte(s),court:i%3===0?admDateCourte(s).replace(/ \d+$/,''):'',v:parSem[s]||0,fort:i===sem.length-1}});
   var postHTML=function(p,signal){
     var d=new Date(p.cree||0), u=M.find(function(x){return x.uid===p.uid}), I=u?adminIdentite(u):{initiales:String(p.pseudo||'?').slice(0,2).toUpperCase(),av:''};
-    var nR=Object.keys(p.votes||{}).length, nC=p.nCom||0;
+    var nR=admLikes(p), nC=p.nCom||0;
     return '<article class="adm-post'+(signal?' sig':'')+'">'
       +'<div class="adm-post-g">'+adminAvatar(I)+'</div>'
       +'<div class="adm-post-c"><div class="adm-post-h"><b>'+esc(p.pseudo||'Anonyme')+'</b><small>'+admRelatif(admJourDe(p.cree))+' · '+d.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+'</small></div>'
         +(signal?'<div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>« '+esc(signal.raison||'sans raison')+' »</span></div>':'')
         +'<p>'+esc(String(p.texte||'').slice(0,320))+(String(p.texte||'').length>320?'…':'')+'</p>'
-        +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' respect'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.type==='seance'?'<span>'+admIco('seance')+'séance jointe</span>':'')+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
+        +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' like'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.type==='seance'?'<span>'+admIco('seance')+'séance jointe</span>':'')+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
       +'<div class="adm-post-a">'+(signal?'<button type="button" class="adm-b" onclick="admIgnorer(\''+cpfJs(signal.id)+'\')">'+admIco('ok')+'Ignorer</button>':'')
         +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('poub')+'Supprimer</button></div></article>';
   };
   var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</span></div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
   // L'engagement
-  var nP=posts.length||1, resp=posts.reduce(function(t,p){return t+Object.keys(p.votes||{}).length},0), com=posts.reduce(function(t,p){return t+(p.nCom||0)},0);
-  var seance=posts.filter(function(p){return p.type==='seance'}).length, img=posts.filter(function(p){return p.img}).length, sans=posts.filter(function(p){return !Object.keys(p.votes||{}).length&&!(p.nCom||0)}).length;
+  var nP=posts.length||1, resp=posts.reduce(function(t,p){return t+admLikes(p)},0), com=posts.reduce(function(t,p){return t+(p.nCom||0)},0);
+  var seance=posts.filter(function(p){return p.type==='seance'}).length, img=posts.filter(function(p){return p.img}).length, sans=posts.filter(function(p){return !admLikes(p)&&!(p.nCom||0)}).length;
   var pseudos=M.filter(function(u){return (u.data||{}).social&&String(u.data.social.pseudo||'').trim()}).length;
   var eng=admKv([
-    {sf:'heart',l:'Respects par post',v:posts.length?admVirg(resp/nP,1):'—'},
+    {sf:'heart',l:'Likes par post',v:posts.length?admVirg(resp/nP,1):'—'},
     {sf:'chat_bubble',l:'Commentaires par post',v:posts.length?admVirg(com/nP,1):'—'},
     {sf:'calendar_today',l:'Posts avec une séance jointe',v:posts.length?Math.round(seance/nP*100)+' % <small>'+admNum(seance)+'</small>':'—'},
     {sf:'photo',l:'Posts avec une image',v:posts.length?Math.round(img/nP*100)+' % <small>'+admNum(img)+'</small>':'—'},
     {sf:'tray',l:'Posts sans réaction',v:posts.length?Math.round(sans/nP*100)+' % <small>'+admNum(sans)+'</small>':'—',c:sans/nP>.5?'ora':''},
     {sf:'person_2',l:'Membres avec un pseudo',v:admNum(pseudos)+' <small>'+(admPct(pseudos,M.length)||0)+' % des membres</small>'}
   ]);
-  var best=posts.map(function(p){return {p:p,s:Object.keys(p.votes||{}).length+(p.nCom||0)*2}}).filter(function(x){return x.s}).sort(function(a,b){return b.s-a.s}).slice(0,5);
+  var best=posts.map(function(p){return {p:p,s:admLikes(p)+(p.nCom||0)*2}}).filter(function(x){return x.s}).sort(function(a,b){return b.s-a.s}).slice(0,5);
   var suivis=Object.keys(Pb).map(function(k){return {uid:k,n:admAbonnes(k)}}).filter(function(x){return x.n}).sort(function(a,b){return b.n-a.n}).slice(0,5);
   var rang=function(L,f,vide){return L.length?'<ol class="adm-rang">'+L.map(function(x,i){return '<li><em>'+(i+1)+'</em>'+f(x)+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">'+vide+'</p>'};
   var lienUid=function(uid,pseudo,droite){var u=M.find(function(x){return x.uid===uid});return u?admMembreLien(u,droite):'<div class="adm-ml"><span><b>'+esc(pseudo||uid)+'</b><small>'+esc(droite)+'</small></span></div>'};
   var engagement='<div class="adm-3col">'
     +'<section class="adm-box">'+admBoxH('coeur','L’engagement','<span>sur les '+admNum(posts.length)+' derniers posts</span>')+eng+'</section>'
-    +'<section class="adm-box">'+admBoxH('etoile','Les posts qui marchent','<span>respects et commentaires</span>','Le score d’un post : ses respects, plus deux fois ses commentaires.')
-      +rang(best,function(x){var p=x.p,nR=Object.keys(p.votes||{}).length;return lienUid(p.uid,p.pseudo,'« '+String(p.texte||'').slice(0,40)+(String(p.texte||'').length>40?'…':'')+' » · '+nR+' respect'+(nR>1?'s':'')+' · '+admPl(p.nCom||0,'commentaire'))},'Pas encore de réaction.')+'</section>'
+    +'<section class="adm-box">'+admBoxH('etoile','Les posts qui marchent','<span>likes et commentaires</span>','Le score d’un post : ses likes, plus deux fois ses commentaires.')
+      +rang(best,function(x){var p=x.p,nR=admLikes(p);return lienUid(p.uid,p.pseudo,'« '+String(p.texte||'').slice(0,40)+(String(p.texte||'').length>40?'…':'')+' » · '+nR+' like'+(nR>1?'s':'')+' · '+admPl(p.nCom||0,'commentaire'))},'Pas encore de réaction.')+'</section>'
     +'<section class="adm-box">'+admBoxH('membres','Les plus suivis','<span>abonnés</span>')
       +rang(suivis,function(x){var p=Pb[x.uid]||{};return lienUid(x.uid,p.pseudo,admPl(x.n,'abonné'))},'Personne ne suit encore personne.')+'</section>'
   +'</div>';
@@ -61492,7 +61766,7 @@ function admCommunaute(){
   +engagement
   +'<div class="adm-graphs un adm-seul">'+admCarteGraph('Posts par semaine',admNum(pS[pS.length-1].v),'cette semaine · 12 dernières semaines',admBarres(pS,{W:1100,H:200,titre:'Posts par semaine',unite:'posts'}),admTableau(pS))+'</div>'
   +admSec('Auteurs les plus actifs',top.length?'<ol class="adm-rang">'+top.map(function(a,i){
-      return '<li><em>'+(i+1)+'</em>'+lienUid(a.uid,a.pseudo,admPl(a.n,'post')+' · '+admPl(a.resp,'respect')+' · '+admPl(a.com,'commentaire'))+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Pas encore de post.</p>')
+      return '<li><em>'+(i+1)+'</em>'+lienUid(a.uid,a.pseudo,admPl(a.n,'post')+' · '+admPl(a.resp,'like')+' · '+admPl(a.com,'commentaire'))+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Pas encore de post.</p>')
   +admSec('Posts récents','<div class="adm-posts">'+(posts.slice(0,30).map(function(p){return postHTML(p,null)}).join('')||'<p class="cpf-adm-n">Pas encore de post.</p>')+'</div>','Les 30 derniers ; un post supprimé disparaît du fil pour tout le monde.');
 }
 async function admSupprimerPost(pid){
@@ -61582,7 +61856,7 @@ function admCsvClics(){
    La photo et le pseudo ouvrent un menu (survol ou clic) : « Mon profil » et
    « Déconnexion ». La cloche ouvre les notifications, calculées sur les données
    de la Communauté déjà publiques — demandes d'abonnement, nouveaux abonnés,
-   respects et commentaires sur mes posts, et pour les admins les signalements.
+   likes et commentaires sur mes posts, et pour les admins les signalements.
    L'état (ce qui a déjà été vu) vit dans users/{uid}.notifs :
    {init, vu, abonnes:[uid], posts:{pid:{v:[uid],c:n}}, rep:n, liste:[{id,t,ts,…}], annonces (false = coupées),
    nv:{clé d'une annonce déjà notifiée: instant}}. */
@@ -61592,7 +61866,7 @@ var BARRE_IC={
   moi:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.6-4 4.5-6 8-6s6.4 2 8 6"/></svg>',
   sortie:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>',
   chev:'<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>',
-  respect:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9zM7 11l4-8a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.3l-1.4 7A2 2 0 0 1 17.6 21H7"/></svg>',
+  respect:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.8 4.5 7.2 4.5c2 0 3.6 1.1 4.8 2.8 1.2-1.7 2.8-2.8 4.8-2.8 3.4 0 5.5 3.3 4.4 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>',
   bulle:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.7 7.1L3 21l1.9-6.3A8 8 0 1 1 21 12z"/></svg>',
   plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c1.4-3.6 4-5.4 7-5.4M19 8v6M16 11h6"/></svg>',
   drapeau:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 22V4M4 4h13l-2 4 2 4H4"/></svg>'
@@ -61664,13 +61938,13 @@ async function notifRafraichir(){
   var mesPosts=(notif.posts||[]).filter(function(p){return p.uid===moi});
   if(!N.init){
     // Premier passage : on prend la photo de l'existant, sans rien annoncer.
-    N.abonnes=abonnes; N.posts={}; mesPosts.forEach(function(p){N.posts[p.id]={v:Object.keys(p.votes||{}),c:p.nCom||0}});
+    N.abonnes=abonnes; N.posts={}; mesPosts.forEach(function(p){N.posts[p.id]={v:notifRespects(p,moi),c:p.nCom||0}});
     N.rep=notif.rep?notif.rep.length:0; N.init=true; N.vu=now;
   }else{
     abonnes.forEach(function(uid){if(N.abonnes.indexOf(uid)<0&&notif.dem.indexOf(uid)<0)neuf.push({id:'a-'+uid+'-'+now,t:'abonne',uid:uid,ts:now})});
     N.abonnes=abonnes;
     mesPosts.forEach(function(p){
-      var a=N.posts[p.id]||{v:[],c:0}, v=Object.keys(p.votes||{}).filter(function(u){return u!==moi});
+      var a=N.posts[p.id]||{v:[],c:0}, v=notifRespects(p,moi);
       var nv=v.filter(function(u){return a.v.indexOf(u)<0});
       if(nv.length)neuf.push({id:'r-'+p.id+'-'+now,t:'respect',pid:p.id,uids:nv.slice(0,5),n:nv.length,ex:notifExtrait(p),ts:now});
       var c=(p.nCom||0)-(a.c||0);
@@ -61686,6 +61960,8 @@ async function notifRafraichir(){
   if(notif.ouvert)notifRendre();
   notifBulles(demNeuves.concat(neuf));
 }
+// Ceux qui likent une publication (leur vote a « l ») : une note, un repartage ou le like d'un commentaire n'en est pas un.
+function notifRespects(p,moi){var V=p.votes||{};return Object.keys(V).filter(function(u){var v=V[u];return u!==moi&&(v===true||v===1||!!(v&&v.l))})}
 function notifNonLues(){var d=getUserData&&getUserData();if(!d)return 0;var N=notifEtat(d);return N.liste.filter(function(x){return x.ts>N.vu}).length+(notif.dem||[]).length}
 function notifBadge(){
   var b=document.getElementById('hud-notif-n'), n=notifNonLues();
@@ -61731,8 +62007,8 @@ function ntfContenu(x){
   var C={t:'',b:'',a:[]};
   if(x.t==='abonne'){C.t='Nouvel abonné';C.b='<b>'+esc(notifNom(x.uid))+'</b> s’est abonné à toi.';C.a=['profil',x.uid]}
   else if(x.t==='dem'){C.t='Demande d’abonnement';C.b='<b>'+esc(notifNom(x.uid))+'</b> demande à te suivre.';C.a=['profil',x.uid]}
-  else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Respect';
-    C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' donné un respect à « '+esc(x.ex)+' ».';C.a=['post',x.pid]}
+  else if(x.t==='respect'){var n0=notifNom((x.uids||[])[0]);C.t='Like';
+    C.b='<b>'+esc(n0)+'</b>'+(x.n>1?' et '+(x.n-1)+' autre'+(x.n>2?'s':''):'')+' '+(x.n>1?'ont':'a')+' liké « '+esc(x.ex)+' ».';C.a=['post',x.pid]}
   else if(x.t==='com'){C.t='Commentaire';C.b=(x.n>1?x.n+' nouveaux commentaires':'Un nouveau commentaire')+' sur « '+esc(x.ex)+' ».';C.a=['post',x.pid]}
   else if(x.t==='signal'){C.t='Signalement';C.b=(x.n>1?x.n+' nouveaux signalements':'Un nouveau signalement')+' à examiner.';C.a=['admin']}
   else if(x.t==='news-jour'){C.t='Jour d’annonces';C.b='Aujourd’hui : '+ntfAnnoncesTxt(x.ev)+'. Pense à la règle news de tes firmes.';C.a=['trading']}
@@ -61774,7 +62050,7 @@ function notifRendre(){
   var dem=(notif.dem||[]).map(function(uid){return notifItemHTML({id:'dem-'+uid,t:'dem',uid:uid,ts:0},vu)}).join('');
   var L=N.liste.map(function(x){return notifItemHTML(x,vu)}).join('');
   pop.innerHTML='<div class="ntf-tete"><b>Notifications</b>'+(N.liste.length?'<button type="button" class="ntf-tout" onclick="notifEffacer()">Tout effacer</button>':'')+'</div>'
-    +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les respects, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
+    +'<div class="ntf-l">'+(dem||L?dem+L:'<p class="ntf-vide">'+ntfLogo()+'<span>Rien de neuf pour l’instant.<small>Les likes, commentaires, abonnements et annonces du jour s’afficheront ici.</small></span></p>')+'</div>';
 }
 // Retenir ce qui a été vu est une écriture de suivi : sans la pastille « Enregistré ».
 // Une écriture de suivi : seulement les notifications (jdSauverChamps) — un onglet resté ouvert ailleurs ne réécrit plus
@@ -92433,7 +92709,7 @@ function cmQuiHTML(p){
   if(!likes.length)return '';
   const autre=likes.filter(function(u){return u!==moi})[0];
   return '<span class="cm-pile">'+likes.slice(0,3).map(function(u){return '<span class="cm-pile-a">'+cmAv(u,sf.noms[u],'xs',false)+'</span>'}).join('')+'</span>'
-    +'<span>Respecté par <b>'+(aime?'toi':esc(sf.noms[autre]||'un trader'))+'</b>'+(likes.length>1?' et <b>'+cmPl(likes.length-1,'autre')+'</b>':'')+'</span>';
+    +'<span>Liké par <b>'+(aime?'toi':esc(sf.noms[autre]||'un trader'))+'</b>'+(likes.length>1?' et <b>'+cmPl(likes.length-1,'autre')+'</b>':'')+'</span>';
 }
 /* L'heure d'une publication dans son en-tête, courte comme sur Instagram (« 25 min », « 2 h », « 3 j ») ; la phrase
    entière pour un lecteur d'écran. */
@@ -92456,7 +92732,7 @@ function cmPostSousHTML(E,C,rep){
 function sfPostHTML(p,i,o){
   // Une publication, façon Instagram : l'en-tête (la photo, le pseudo et sa série, l'heure ; le compte et la catégorie
   // dessous ; « Suivre » et ⋯), le texte, ce qu'elle montre en grand (le graphique de la séance, le certificat d'un
-  // payout, l'affiche d'une annonce, les images), les gestes, la note, « Respecté par », deux commentaires et le champ.
+  // payout, l'affiche d'une annonce, les images), les gestes, la note, « Liké par », deux commentaires et le champ.
   // En grand (o.grand, #cm-pv) : le média à gauche, le reste à droite (les commentaires défilent, les gestes restent).
   o=o||{};
   const moi=sfMoi(), likes=sfLikes(p), aime=likes.indexOf(moi)>=0;
@@ -92483,8 +92759,8 @@ function sfPostHTML(p,i,o){
     +'</header>';
   const texte=txt?'<div class="cm-texte'+(long?' long':'')+'"><p>'+sfTexteHTML(txt)+'</p>'+(long?'<button type="button" class="cm-lire" onclick="this.parentNode.classList.remove(\'long\')">plus</button>':'')+'</div>':'';
   const gestes='<div class="cm-actions">'
-      +'<button type="button" class="cm-act-b cm-respect'+(aime?' on':'')+'" onclick="sfAimer(\''+pid+'\')" aria-pressed="'+aime+'" aria-label="Respect">'+cmI(aime?'coeurp':'coeur')+'<span>'+(likes.length||'')+'</span></button>'
-      +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
+      +'<button type="button" class="cm-act-b cm-respect'+(aime?' on':'')+'" onclick="sfAimer(\''+pid+'\')" aria-pressed="'+aime+'" aria-label="Liker">'+cmI(aime?'coeurp':'coeur')+'<span>'+(likes.length||'')+'</span></button>'
+      +'<button type="button" class="cm-act-b" onclick="sfComs(\''+pid+'\',true,this)" aria-label="Commenter">'+cmI('bulle')+'<span id="sf-nc-'+pid+'">'+(p.nCom||'')+'</span></button>'
       +((rep?rep.uid:p.uid)!==moi?'<button type="button" class="cm-act-b cm-rep'+(monRep?' on':'')+'" onclick="sfRepartager(\''+pid+'\')" aria-pressed="'+!!monRep+'" aria-label="Repartager">'+cmI('repartage')+'<span>'+(nRep||'')+'</span></button>'
         :(nRep?'<span class="cm-act-b cm-rep lu" data-tip="'+cmPl(nRep,'repartage')+'">'+cmI('repartage')+'<span>'+nRep+'</span></span>':''))
       +'<button type="button" class="cm-act-b" onclick="sfPartager(\''+pid+'\')" aria-label="Partager ailleurs">'+cmI('avion')+'</button>'
@@ -92493,16 +92769,21 @@ function sfPostHTML(p,i,o){
     +'</div>';
   const note=cat==='seance'&&!rep?cmNoteHTML(p):'';
   const quiR='<div class="cm-qui-r" id="sf-qr-'+pid+'">'+cmQuiHTML(p)+'</div>';
-  const voir=p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\')">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'';
+  const voir=p.nCom?'<button type="button" class="cm-voir" onclick="sfComs(\''+pid+'\',false,this)">Voir '+(p.nCom>1?'les '+p.nCom+' commentaires':'le commentaire')+'</button>':'';
   const ap=p.nCom?'<div class="cm-coms-ap" id="sf-ap-'+pid+'">'+cmApercuHTML(p)+'</div>':'';
   const coms='<div class="cm-coms" id="sf-com-'+pid+'"></div>';
-  const ajout='<div class="cm-ajout">'+cmAv(moi,sf.noms[moi],'xs',false)
-      +'<input id="sf-ci-'+pid+'" maxlength="500" placeholder="Ajoute un commentaire…" aria-label="Ton commentaire" autocomplete="off" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="if(event.key===\'Enter\')sfCommenter(\''+pid+'\')"/>'
-      +'<button type="button" onclick="sfCommenter(\''+pid+'\')">Publier</button></div>';
+  const Rp=(CM.re||{})[p.id];
+  const ajout='<div class="cm-ajout"><div class="cm-ajout-re" id="sf-re-'+pid+'"'+(Rp?'':' hidden')+'>'+cmReBandeauHTML(p.id)+'</div>'+cmAv(moi,sf.noms[moi],'xs',false)
+      +'<input id="sf-ci-'+pid+'" maxlength="500" placeholder="'+(Rp?esc('Ta réponse à '+Rp.pseudo+'…'):'Ajoute un commentaire…')+'" aria-label="'+(Rp?esc('Ta réponse à '+Rp.pseudo):'Ton commentaire')+'" autocomplete="off" oninput="this.parentNode.classList.toggle(\'plein\',!!this.value.trim())" onkeydown="cmComTouche(event,\''+pid+'\',this)"/>'
+      +'<button type="button" class="cm-ajout-ok" onclick="sfCommenter(\''+pid+'\',this)">Publier</button></div>';
   const cls='cm-post'+(vu||o.grand?' cm-in cm-deja':'')+(rep?' cm-post-rp':'')+(media?' a-media':'')+(o.grand?' cm-grand':'');
   const debut='<article class="'+cls+'" id="sf-p-'+pid+'" data-pid="'+pid+'" data-cat="'+cat+'" style="--i:'+(i||0)+'">';
+  // En grand, un média fait seulement d'images (le certificat d'un payout, des photos) prend toute la hauteur qui reste,
+  // l'image entière, la bande du payout dessous (cm-pg-img) ; les autres gardent leur hauteur et défilent s'il le faut.
+  const mc=media?media.match(/class="cm-media[^"]*"/g)||[]:[];
+  const imgs=!!mc.length&&mc.every(function(c){return /^class="cm-media (cm-media-img|cm-car)\b/.test(c)});
   if(o.grand)return debut
-    +(media?'<div class="cm-pg-m" data-carre>'+media+'</div>':'')
+    +(media?'<div class="cm-pg-m'+(imgs?' cm-pg-img':'')+'" data-carre>'+media+'</div>':'')
     +'<div class="cm-pg-c">'+rpH+tete+'<div class="cm-pg-s">'+texte+note+voir+ap+coms+'</div><div class="cm-pg-p">'+gestes+quiR+ajout+'</div></div>'
   +'</article>';
   return debut+rpH+tete+texte+media+gestes+note+quiR+voir+ap+coms+ajout+'</article>';
@@ -92599,11 +92880,11 @@ function cmBarresHTML(W,h){
 function sfRailHTML(){
   const j=socJours(getUserData()||{},{sansSwing:true}), W=cmSemaine(j), nb=W.nb, nv=W.nv;
   const serie=sfSerie(j), moi=sfMoi();
-  const respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
+  const likes=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var h='<div class="cm-rail-dem">'+sfDemandesHTML()+'</div>'
     +cmRsHTML('cm-sem','Ta semaine','Ta semaine','<span>'+cmPl(nb,'séance')+(nb?' · '+nv+' verte'+(nv>1?'s':''):'')+'</span>',
       cmBarresHTML(W)
-      +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
+      +'<div class="cm-trio"><div><b>'+nb+'</b><span>séance'+(nb>1?'s':'')+'</span></div><div><b>'+serie+'</b><span>série verte</span></div><div><b>'+likes+'</b><span>like'+(likes>1?'s':'')+'</span></div></div>'
       +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>');
   const pub=(soc.public||[]).filter(function(u){return u.visible&&u.stats&&!sfPrive(u.uid)});
   if(pub.length){
@@ -92655,7 +92936,7 @@ function sfAnimer(root){
    ouverts. */
 function cmApercuHTML(p){
   var A=CM.ap&&CM.ap[p.id]; if(!p.nCom||!A||A.n!==p.nCom||!A.l.length)return '';
-  return A.l.map(function(c){return '<div class="cm-c cm-c-ap"><p>'+cmNomLien(c.uid,c.pseudo||'Trader')+' '+sfTexteHTML(c.texte||'')+'</p></div>'}).join('');
+  return A.l.map(function(c){return cmComHTML(p.id,c,{ap:true})}).join('');
 }
 function cmApercus(root){
   if(!window.fbFns||!window.fbFns.getDocs||!('IntersectionObserver' in window))return;
@@ -92673,7 +92954,7 @@ async function cmApercuLire(pid){
     CM.ap[pid]={n:p.nCom,l:[]};
     try{
       var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree','desc'),F.limit(2)));
-      var l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
+      var l=[]; snap.forEach(function(x){l.push(cmComLire(Object.assign({id:x.id},x.data())))});
       CM.ap[pid]={n:p.nCom,l:l.reverse()};
     }catch(_){}
   }
@@ -92742,59 +93023,274 @@ function cmMenu(b){
 function cmMenusFermer(){
   document.querySelectorAll('.cm-menu.on').forEach(function(m){m.classList.remove('on');const b=m.querySelector('[aria-expanded]');if(b)b.setAttribute('aria-expanded','false')});
 }
-/* ── Les commentaires ── */
-async function sfComs(pid,focus){
-  const box=document.getElementById('sf-com-'+pid); if(!box)return;
-  if(focus){const i=document.getElementById('sf-ci-'+pid);if(i)i.focus()}
-  if(box.dataset.ok&&!focus){box.classList.toggle('on');return}
-  box.classList.add('on');
-  if(box.dataset.ok)return;
-  box.innerHTML='<div class="cm-c"><i class="sq" style="height:16px;width:60%"></i></div>';
-  try{
-    const F=window.fbFns;
-    const snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree')));
-    const l=[]; snap.forEach(function(x){l.push(Object.assign({id:x.id},x.data()))});
-    const moi=sfMoi(), adm=adminAutorise();
-    box.dataset.ok='1';
-    box.innerHTML=l.map(function(c){
-      return '<div class="cm-c">'+cmAv(c.uid,c.pseudo,'xs')
-        +'<p>'+cmNomLien(c.uid,c.pseudo||'Trader')+' '+sfTexteHTML(c.texte)+'<span>'+sfTemps(c.cree)+'</span></p>'
-        +((c.uid===moi||adm)?'<button type="button" class="cm-c-x" onclick="sfSupprimerCom(\''+esc(pid)+'\',\''+esc(c.id)+'\')" aria-label="Supprimer ce commentaire">'+cmI('croix')+'</button>':'')
-        +'</div>';
-    }).join('');
-    const a=box.closest('.cm-post'), v=a&&a.querySelector('.cm-voir'); if(v)v.remove();
-  }catch(e){box.innerHTML='<div class="cm-c-err">Commentaires illisibles : '+esc(e.message)+'</div>'}
+/* ── Les commentaires ──
+   Comme sur Instagram (demande de l'utilisateur, 19 octobre 2026 : « pouvoir répondre aux commentaires et liker les
+   commentaires ») : chaque commentaire a son cœur (un like, comme une publication) et « Répondre » ; les réponses se
+   rangent sous lui, repliées (« Voir les 2 réponses »), et répondre à une réponse la range sous le même commentaire, le
+   champ prérempli de « @pseudo ». Une réponse porte `re` (le commentaire qu'elle suit) ; si les règles Firestore le
+   refusent, `re` part dans l'enveloppe du texte (SF_MARQUE, retirée à la lecture). Le like d'un commentaire vit dans
+   le vote de celui qui le donne, sur la publication (`votes.<uid>.c` : les commentaires qu'il like) — la règle qui
+   laisse liker une publication le laisse passer ; l'auteur de la publication qui like un commentaire se voit
+   (« par l'auteur »). « Like » partout, plus « respect » (choix de l'utilisateur, 19 octobre 2026). Une publication peut être affichée deux fois (le Fil et la publication en grand) : tout se fait
+   sur chacune, le geste sur celle où il a eu lieu. */
+function cmComLire(x){
+  var c=Object.assign({},x), t=String(c.texte||''), i=t.indexOf(SF_MARQUE);
+  if(i>=0){
+    try{var e=JSON.parse(t.slice(i+SF_MARQUE.length));if(e&&typeof e.re==='string'&&!c.re)c.re=e.re}catch(_){}
+    c.texte=t.slice(0,i).trim();
+  }
+  if(c.re!=null)c.re=String(c.re);
+  return c;
 }
-async function sfCommenter(pid){
-  const P=socProfil();
-  if(!P.pseudo){openSettings();return}
-  const i=document.getElementById('sf-ci-'+pid);
-  const t=String(i&&i.value||'').trim().slice(0,500);
-  if(!t)return;
-  i.value=''; i.parentNode.classList.remove('plein');
+function cmComFans(p,cid){var V=(p&&p.votes)||{};return Object.keys(V).filter(function(u){var c=V[u]&&V[u].c;return Array.isArray(c)&&c.indexOf(cid)>=0})}
+function cmComDe(pid,cid){
+  var c=((CM.coms||{})[pid]||[]).find(function(x){return x.id===cid});
+  if(!c&&CM.ap&&CM.ap[pid])c=(CM.ap[pid].l||[]).find(function(x){return x.id===cid});
+  return c||null;
+}
+// Le commentaire du premier niveau d'une réponse (une réponse à une réponse se range sous le même).
+function cmComRacine(pid,c){
+  var by={}; ((CM.coms||{})[pid]||[]).forEach(function(x){by[x.id]=x});
+  var r=c, k=0; while(r.re&&by[r.re]&&r.re!==r.id&&k<8){r=by[r.re];k++}
+  return r;
+}
+// « @pseudo » : le nom d'un trader connu mène à son profil.
+function cmUidDePseudo(ps){
+  var n=sfNorm(ps); if(!n)return null;
+  return Object.keys(sf.noms||{}).find(function(u){return sf.noms[u]&&sfNorm(sf.noms[u])===n})||null;
+}
+function cmComTexteHTML(t){
+  return sfTexteHTML(t).replace(/(^|[\s(])@([\wÀ-ÿ.\-]{1,30})/g,function(m,a,ps){
+    var fin=(ps.match(/[.\-]+$/)||[''])[0]; ps=ps.slice(0,ps.length-fin.length);
+    if(ps.length<2)return m;
+    var u=cmUidDePseudo(ps);
+    return a+(u?'<b class="cm-men" role="link" tabindex="0" onclick="event.stopPropagation();sfProfil(\''+esc(u)+'\')" onkeydown="cmEntree(event)">@'+ps+'</b>':'<b class="cm-men">@'+ps+'</b>')+fin;
+  });
+}
+function cmComCoeurHTML(pid,cid,nom,aime,n){
+  return '<button type="button" class="cm-c-l'+(aime?' on':'')+'" onclick="cmComAimer(\''+esc(pid)+'\',\''+esc(cid)+'\',false,this)" aria-pressed="'+aime+'" aria-label="Liker le commentaire de '+esc(nom)+(n?' · '+cmPl(n,'like'):'')+'">'+cmI(aime?'coeurp':'coeur')+'</button>';
+}
+// Une ligne : la photo, le pseudo et le texte ; dessous l'heure, les likes, « par l'auteur », Répondre, Supprimer ;
+// le cœur à droite. En aperçu (sous la publication, o.ap) : le pseudo, le texte et le cœur.
+function cmComHTML(pid,c,o){
+  o=o||{};
+  var p=socPost(pid)||{}, moi=sfMoi(), fans=cmComFans(p,c.id), aime=fans.indexOf(moi)>=0, n=fans.length;
+  var nom=c.pseudo||sf.noms[c.uid]||'Trader', P=esc(pid), C=esc(c.id);
+  if(o.ap)return '<div class="cm-c cm-c-ap" data-cid="'+C+'"><p>'+cmNomLien(c.uid,nom)+' '+cmComTexteHTML(c.texte||'')+'</p>'+cmComCoeurHTML(pid,c.id,nom,aime,n)+'</div>';
+  var aut=!!p.uid&&p.uid!==c.uid&&fans.indexOf(p.uid)>=0, autNom=p.pseudo||sf.noms[p.uid]||'l’auteur';
+  var sup=c.uid===moi||adminAutorise();
+  return '<div class="cm-c'+(o.rep?' rep':'')+(o.neuf?' neuf':'')+'" data-cid="'+C+'">'
+    +cmAv(c.uid,nom,o.rep?'xs':'s')
+    +'<div class="cm-c-b" ondblclick="cmComDouble(event,\''+P+'\',\''+C+'\')">'
+      +'<p>'+cmNomLien(c.uid,nom)+' '+cmComTexteHTML(c.texte||'')+'</p>'
+      +'<div class="cm-c-m"><span class="cm-c-q">'+cmQuandHTML(c.cree)+'</span>'
+        +(n?'<span class="cm-c-n">'+cmPl(n,'like')+'</span>':'')
+        +(aut?'<span class="cm-c-aut" data-tip="Liké par '+esc(autNom)+', l’auteur de la publication">'+cmAv(p.uid,autNom,'xs',false)+cmI('coeurp')+'<span class="cm-sr">Liké par '+esc(autNom)+', l’auteur</span></span>':'')
+        +'<button type="button" class="cm-c-rep" onclick="cmRepondre(\''+P+'\',\''+C+'\',this)" aria-label="Répondre à '+esc(nom)+'">Répondre</button>'
+        +(sup?'<button type="button" class="cm-c-sup" onclick="sfSupprimerCom(\''+P+'\',\''+C+'\')" aria-label="Supprimer ce commentaire">Supprimer</button>':'')
+      +'</div></div>'
+    +cmComCoeurHTML(pid,c.id,nom,aime,n)
+  +'</div>';
+}
+// Les commentaires dans l'ordre, chacun suivi de ses réponses (repliées tant qu'on ne les a pas ouvertes).
+function cmComsHTML(pid){
+  var L=(CM.coms||{})[pid]||[], rep={}, top=[];
+  L.forEach(function(c){var r=cmComRacine(pid,c);if(r===c)top.push(c);else (rep[r.id]=rep[r.id]||[]).push(c)});
+  return top.map(function(c){
+    var R=rep[c.id]||[], ouv=!!(CM.reOuv&&CM.reOuv[pid+':'+c.id]), P=esc(pid), C=esc(c.id), nom=c.pseudo||sf.noms[c.uid]||'Trader';
+    return '<div class="cm-cf" data-cid="'+C+'">'+cmComHTML(pid,c,{neuf:CM.comNeuf===c.id})
+      +(R.length?'<div class="cm-c-rs">'
+        +'<button type="button" class="cm-c-voir" aria-expanded="'+ouv+'" onclick="cmRepVoir(\''+P+'\',\''+C+'\')"><i aria-hidden="true"></i><span>'+(ouv?'Masquer les réponses':'Voir '+(R.length>1?'les '+R.length+' réponses':'la réponse'))+'</span></button>'
+        +(ouv?'<div class="cm-c-rl" role="group" aria-label="Réponses à '+esc(nom)+'">'+R.map(function(r){return cmComHTML(pid,r,{rep:true,neuf:CM.comNeuf===r.id})}).join('')+'</div>':'')
+      +'</div>':'')
+    +'</div>';
+  }).join('');
+}
+function cmComBoxes(pid){return [].slice.call(document.querySelectorAll('[id="sf-com-'+pid+'"]'))}
+// Le champ d'une publication : celui de l'élément du geste, sinon celui de la publication en grand, sinon le premier visible.
+function cmChamp(pid,el){
+  var art=el&&el.closest&&el.closest('.cm-post');
+  if(art){var x=art.querySelector('.cm-ajout input');if(x)return x}
+  var L=[].slice.call(document.querySelectorAll('[id="sf-ci-'+pid+'"]'));
+  return L.find(function(i){return i.closest('#cm-pv.on')})||L.find(function(i){return i.offsetParent})||L[0]||null;
+}
+// Redessine les commentaires de chaque endroit où la publication est affichée ; le focus reste sur le même geste.
+function cmComsRendre(pid){
+  var h=cmComsHTML(pid);
+  cmComBoxes(pid).forEach(function(box){
+    var a=document.activeElement, f=null;
+    if(a&&box.contains(a)){var r=a.closest('[data-cid]');if(r)f={cid:r.dataset.cid,k:String(a.className||'').split(' ')[0]}}
+    box.innerHTML=h;
+    if(f&&f.k){var s='[data-cid="'+CSS.escape(f.cid)+'"] .'+CSS.escape(f.k), x=box.querySelector(s)||box.querySelector('[data-cid="'+CSS.escape(f.cid)+'"] .cm-c-l');if(x)x.focus({preventScroll:true})}
+  });
+}
+function cmComNombre(pid){
+  var p=socPost(pid); if(!p)return;
+  document.querySelectorAll('[id="sf-nc-'+pid+'"]').forEach(function(n){n.textContent=p.nCom||''});
+}
+function cmVoirRetirer(box){var a=box&&box.closest('.cm-post'), v=a&&a.querySelector('.cm-voir');if(v)v.remove()}
+async function sfComs(pid,focus,el){
+  var art=el&&el.closest&&el.closest('.cm-post');
+  var boxes=art?[].slice.call(art.querySelectorAll('[id="sf-com-'+pid+'"]')):cmComBoxes(pid);
+  if(!boxes.length)return;
+  if(focus){var i=cmChamp(pid,el);if(i)i.focus()}
+  if(boxes[0].dataset.ok&&!focus&&art){boxes[0].classList.toggle('on');return}
+  boxes.forEach(function(b){b.classList.add('on')});
+  if(boxes.every(function(b){return b.dataset.ok}))return;
+  var deja=CM.coms&&CM.coms[pid];
+  boxes.forEach(function(b){b.innerHTML=deja?cmComsHTML(pid):'<div class="cm-c"><i class="sq" style="height:16px;width:60%"></i></div>'});
   try{
-    const F=window.fbFns;
-    await F.addDoc(F.collection(window.fbDb,'posts',pid,'comments'),{uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:Date.now()});
+    var F=window.fbFns, snap=await F.getDocs(F.query(F.collection(window.fbDb,'posts',pid,'comments'),F.orderBy('cree')));
+    var l=[]; snap.forEach(function(x){l.push(cmComLire(Object.assign({id:x.id},x.data())))});
+    CM.coms=CM.coms||{}; CM.coms[pid]=l;
+    boxes.forEach(function(b){b.dataset.ok='1';cmVoirRetirer(b)});
+    cmComsRendre(pid);
+  }catch(e){boxes.forEach(function(b){if(!deja)b.innerHTML='<div class="cm-c-err">Commentaires illisibles : '+esc(e.message)+'</div>'})}
+}
+// Entrée publie ; Échap cesse de répondre (et ne ferme pas la publication en grand).
+function cmComTouche(e,pid,el){
+  if(e.key==='Enter'&&!e.isComposing){e.preventDefault();sfCommenter(pid,el);return}
+  if(e.key==='Escape'&&cmReAnnuler(pid)){e.preventDefault();e.stopPropagation()}
+}
+async function sfCommenter(pid,el){
+  var P=socProfil();
+  if(!P.pseudo){openSettings();return}
+  var i=cmChamp(pid,el); if(!i)return;
+  var t=String(i.value||'').trim().slice(0,500), R=(CM.re||{})[pid];
+  if(!t||(R&&/^@[\wÀ-ÿ.\-]+$/.test(t)))return;
+  i.value=''; i.parentNode.classList.remove('plein');
+  var F=window.fbFns, col=F.collection(window.fbDb,'posts',pid,'comments'), cree=Date.now();
+  var doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:cree}, ref;
+  try{
+    if(R)doc.re=R.cid;
+    try{ref=await F.addDoc(col,doc)}
+    catch(e){
+      if(!R||!e||e.code!=='permission-denied')throw e;
+      // La règle refuse « re » : la réponse garde son fil dans l'enveloppe du texte.
+      var env=SF_MARQUE+JSON.stringify({re:R.cid});
+      doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t.slice(0,500-env.length)+env,cree:cree};
+      ref=await F.addDoc(col,doc);
+    }
     await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(1)}).catch(function(){});
-    const p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
-    const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom;
-    const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    var p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
+    cmComNombre(pid);
     if(CM.ap)delete CM.ap[pid];
-    sfComs(pid);
-  }catch(e){jdAlerte({titre:'Commentaire non envoyé',texte:e.message,type:'err'});if(i)i.value=t}
+    cmReAnnuler(pid,true);
+    var c=cmComLire(Object.assign({id:(ref&&ref.id)||('l'+cree)},doc));
+    CM.comNeuf=c.id;
+    if(R){CM.reOuv=CM.reOuv||{};CM.reOuv[pid+':'+R.cid]=true}
+    if(CM.coms&&CM.coms[pid]){
+      CM.coms[pid].push(c);
+      cmComBoxes(pid).forEach(function(b){if(b.dataset.ok)b.classList.add('on')});
+      var art=i.closest('.cm-post'), box=art&&art.querySelector('[id="sf-com-'+pid+'"]');
+      if(box&&!box.dataset.ok){box.dataset.ok='1';box.classList.add('on');cmVoirRetirer(box)}
+      cmComsRendre(pid);
+    }else{
+      cmComBoxes(pid).forEach(function(b){delete b.dataset.ok});
+      await sfComs(pid,false,i);
+    }
+    var vu=document.querySelector('#cm-pv.on [data-cid="'+CSS.escape(c.id)+'"]')||[].slice.call(document.querySelectorAll('.cm-coms [data-cid="'+CSS.escape(c.id)+'"]')).find(function(x){return x.offsetParent});
+    if(vu)vu.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});
+    setTimeout(function(){if(CM.comNeuf===c.id)CM.comNeuf=null},1600);
+  }catch(e){jdAlerte({titre:'Commentaire non envoyé',texte:e.message,type:'err'});if(i){i.value=t;i.parentNode.classList.add('plein')}}
 }
 async function sfSupprimerCom(pid,cid){
-  if(!await jdConfirmer({titre:'Supprimer ce commentaire ?',ok:'Supprimer',danger:true}))return;
+  var nR=((CM.coms||{})[pid]||[]).filter(function(x){return x.re===cid}).length;
+  if(!await jdConfirmer({titre:'Supprimer ce commentaire ?',texte:nR?(nR>1?'Ses '+nR+' réponses restent visibles.':'Sa réponse reste visible.'):undefined,ok:'Supprimer',danger:true}))return;
   try{
-    const F=window.fbFns;
+    var F=window.fbFns;
     await F.deleteDoc(F.doc(window.fbDb,'posts',pid,'comments',cid));
     await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(-1)}).catch(function(){});
-    const p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
-    const n=document.getElementById('sf-nc-'+pid); if(n&&p)n.textContent=p.nCom||'';
-    const box=document.getElementById('sf-com-'+pid); if(box){delete box.dataset.ok}
+    var p=socPost(pid); if(p)p.nCom=Math.max(0,(p.nCom||1)-1);
+    cmComNombre(pid);
     if(CM.ap)delete CM.ap[pid];
-    sfComs(pid);
+    if(CM.coms&&CM.coms[pid])CM.coms[pid]=CM.coms[pid].filter(function(x){return x.id!==cid});
+    if((CM.re||{})[pid]&&CM.re[pid].cid===cid)cmReAnnuler(pid);
+    cmComsRendre(pid);
   }catch(e){jdAlerte({titre:'Suppression impossible',texte:e.message,type:'err'})}
+}
+// Ouvrir ou replier les réponses d'un commentaire.
+function cmRepVoir(pid,cid){
+  CM.reOuv=CM.reOuv||{}; var k=pid+':'+cid; CM.reOuv[k]=!CM.reOuv[k];
+  cmComsRendre(pid);
+}
+// Liker un commentaire (un second clic retire le like ; le double-clic ne fait que liker).
+async function cmComAimer(pid,cid,force,el){
+  var p=socPost(pid); if(!p||!currentUser)return;
+  var moi=sfMoi(), deja=cmComFans(p,cid).indexOf(moi)>=0;
+  if(force&&deja)return;
+  var avant=p.votes&&p.votes[moi]?JSON.parse(JSON.stringify(p.votes[moi])):null;
+  var pr=cmVoter(pid,function(v){var l=(v.c||[]).filter(function(x){return x!==cid});if(!deja)l.push(cid);v.c=l},true);
+  cmComMaj(pid,cid,!deja);
+  var v=await pr;
+  if(!v){
+    // Refusé : l'état d'avant revient.
+    var q=socPost(pid); if(q){q.votes=Object.assign({},q.votes);if(avant)q.votes[moi]=avant;else delete q.votes[moi]}
+    cmComMaj(pid,cid,false);
+    sfToast('Ce like n’a pas pu être enregistré');
+  }
+}
+function cmComDouble(e,pid,cid){
+  if(e.target&&e.target.closest&&e.target.closest('button,a,[role=link]'))return;
+  e.preventDefault();
+  try{var s=window.getSelection();if(s)s.removeAllRanges()}catch(_){}
+  cmComAimer(pid,cid,true);
+}
+// Redessine un commentaire partout où il est (la liste, l'aperçu) ; le cœur fait son petit bond quand il s'allume.
+function cmComMaj(pid,cid,pop){
+  var c=cmComDe(pid,cid); if(!c)return;
+  var s='[data-cid="'+CSS.escape(cid)+'"].cm-c';
+  document.querySelectorAll('[id="sf-com-'+pid+'"] '+s+',[id="sf-ap-'+pid+'"] '+s).forEach(function(row){
+    var ap=row.classList.contains('cm-c-ap'), rep=row.classList.contains('rep'), a=document.activeElement;
+    var f=a&&row.contains(a)?String(a.className||'').split(' ')[0]:null;
+    var tmp=document.createElement('div'); tmp.innerHTML=cmComHTML(pid,c,{ap:ap,rep:rep});
+    var n=tmp.firstElementChild; row.replaceWith(n);
+    if(f){var x=n.querySelector('.'+CSS.escape(f));if(x)x.focus({preventScroll:true})}
+    if(pop&&!cmCalme()){var b=n.querySelector('.cm-c-l');if(b)b.classList.add('pop')}
+  });
+}
+// Répondre : le bandeau « Réponse à @pseudo » au-dessus du champ, le champ prérempli et le focus dedans ; les réponses
+// du commentaire s'ouvrent.
+function cmRepondre(pid,cid,el){
+  var c=cmComDe(pid,cid); if(!c)return;
+  if(!socProfil().pseudo){openSettings();return}
+  var r=cmComRacine(pid,c), nom=c.pseudo||sf.noms[c.uid]||'Trader';
+  CM.re=CM.re||{}; CM.re[pid]={cid:r.id,uid:c.uid,pseudo:nom};
+  CM.reOuv=CM.reOuv||{};
+  if(r!==c&&!CM.reOuv[pid+':'+r.id]){CM.reOuv[pid+':'+r.id]=true;cmComsRendre(pid)}
+  cmReBandeaux(pid);
+  var i=cmChamp(pid,el);
+  if(i){
+    var pre=c.uid===sfMoi()?'':'@'+nom.replace(/\s+/g,'')+' ', reste=i.value.replace(/^@[\wÀ-ÿ.\-]+\s*/,'');
+    i.value=pre+reste; i.parentNode.classList.toggle('plein',!!i.value.trim());
+    try{i.focus({preventScroll:true});i.setSelectionRange(i.value.length,i.value.length)}catch(_){}
+    i.scrollIntoView({block:'nearest',behavior:cmCalme()?'auto':'smooth'});
+  }
+}
+function cmReBandeauHTML(pid){
+  var R=(CM.re||{})[pid]; if(!R)return '';
+  return '<span>Réponse à <b>@'+esc(R.pseudo)+'</b></span><button type="button" class="cm-re-x" onclick="cmReAnnuler(\''+esc(pid)+'\')" aria-label="Ne plus répondre à '+esc(R.pseudo)+'">'+cmI('croix')+'</button>';
+}
+function cmReBandeaux(pid){
+  var R=(CM.re||{})[pid];
+  document.querySelectorAll('[id="sf-re-'+pid+'"]').forEach(function(b){b.hidden=!R;b.innerHTML=cmReBandeauHTML(pid)});
+  document.querySelectorAll('[id="sf-ci-'+pid+'"]').forEach(function(i){
+    i.placeholder=R?'Ta réponse à '+R.pseudo+'…':'Ajoute un commentaire…';
+    i.setAttribute('aria-label',R?'Ta réponse à '+R.pseudo:'Ton commentaire');
+  });
+}
+// Ne plus répondre (la croix du bandeau, Échap) : la mention préremplie s'en va, sauf après l'envoi (garder).
+function cmReAnnuler(pid,garder){
+  var R=(CM.re||{})[pid]; if(!R)return false;
+  delete CM.re[pid];
+  if(!garder)document.querySelectorAll('[id="sf-ci-'+pid+'"]').forEach(function(i){
+    var pre='@'+String(R.pseudo).replace(/\s+/g,'')+' ';
+    if(i.value.indexOf(pre)===0)i.value=i.value.slice(pre.length);
+    i.parentNode.classList.toggle('plein',!!i.value.trim());
+  });
+  cmReBandeaux(pid);
+  if(!garder){var i=cmChamp(pid);if(i&&document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.cm-ajout-re'))i.focus()}
+  return true;
 }
 function sfAller(pid){
   spFermer(true); if(CM.pv)cmPostFermer();
@@ -93042,7 +93538,7 @@ function spTropheesHTML(L){return '<div class="cm-tro tout">'+L.map(function(t,i
      · une annonce : une affiche typographique (l'heure en grand, le titre, le jour) ; une news : son titre ;
      · un texte : une citation.
    Une grande tuile (2 × 2, Explorer) est la même vignette en affiche (ses tailles suivent la tuile : requêtes de
-   conteneur). Au survol, le voile et les respects / commentaires ; le symbole d'en haut à droite dit un carrousel, un
+   conteneur). Au survol, le voile et les likes / commentaires ; le symbole d'en haut à droite dit un carrousel, un
    graphique, un certificat, un repartage. Une tuile paraît en fondu la première fois qu'on la voit (CM.tVus). */
 function cmTNet(v){return cmCourt(v).replace(/^-/,'−')}
 function cmTCourbe(pts){
@@ -93110,7 +93606,7 @@ function cmTuileHTML(p,o){
       +'<em class="cm-t-cat">'+cmI(C.ic)+esc(C.l)+'</em>';
   }
   if(rp)badge='repartage';
-  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+(quoi?' · '+quoi:'')+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
+  var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+(quoi?' · '+quoi:'')+' · '+cmPl(n,'like')+', '+cmPl(c,'commentaire');
   var at=!CM.tVus[p.id]&&!cmCalme();
   return '<button type="button" class="cm-tuile '+cls+(o.big?' big':'')+(at?' cm-t-at':'')+'" data-pid="'+esc(p.id)+'" onclick="cmPostOuvrir(\''+esc(p.id)+'\''+(o.liste?',\''+esc(o.liste)+'\'':'')+')"'+(mt?' data-montant="'+mt+'"':'')+' aria-label="'+esc(lib)+'">'
     +corps+(badge?'<span class="cm-tuile-b" aria-hidden="true">'+cmI(badge)+'</span>':'')
@@ -94443,7 +94939,7 @@ function ccClRangsHTML(reste,autres,P){
    l'ancienne version lit sans se tromper : avec une séance, la séance au premier niveau (ce qu'elle a toujours
    lu) et le reste dans « _v2 » ; sans séance, « ~ » devant le JSON, qu'elle ne sait pas lire (elle ne montre
    que le texte et l'image). La note et le repartage vivent dans le vote du membre (votes.<uid> = {l, n, r}) : la
-   règle qui laisse chacun respecter une publication les laisse passer aussi. Les images en plus :
+   règle qui laisse chacun liker une publication les laisse passer aussi. Les images en plus :
    postImg/{pid}_2, _3… (la première reste postImg/{pid}).
    Styles : publier.css. Test : cminsta.mjs (et sfeed, commu).
    ══════════════════════════════════════════════════════════════════════ */
@@ -94682,9 +95178,12 @@ function cmCertAjouter(pid){
   inp.click();
 }
 
-/* ═══ LES VOTES : RESPECT, NOTE, REPARTAGE ═══ */
-function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()];return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r)}}
-function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;return o}
+/* ═══ LES VOTES : LIKE, NOTE, REPARTAGE ═══ */
+// Le vote d'un membre sur une publication : son like (l), sa note d'une séance (n), son repartage (r) et les
+// commentaires qu'il like (c, leurs identifiants : le like d'un commentaire vit dans son vote).
+function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()];return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r),
+  c:v&&Array.isArray(v.c)?v.c.filter(function(x){return typeof x==='string'&&x}).slice(-300):[]}}
+function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;if(v.c&&v.c.length)o.c=v.c.slice(-300);return o}
 async function cmVoter(pid,fn,muet){
   var p=socPost(pid); if(!p||!currentUser)return null;
   var moi=sfMoi(), v=cmVote(p,moi); fn(v); v=cmVoteObj(v);
@@ -94762,7 +95261,9 @@ function sfRepartager(pid){
         +'<button type="button" class="cm-btn cm-dore" onclick="cmRepartagerOk(\''+esc(oid)+'\')">'+cmI('repartage')+'Repartager</button></footer>'
     +'</div>');
   socImages();
-  setTimeout(function(){var t=document.getElementById('cm-rp-t');if(t)t.focus()},40);
+  // après la feuille (cmCalqueOuvrir lui donne le focus à l'image suivante) : le champ prend la main, quel que soit le temps de
+  // l'image — un délai fixe perdait la course quand l'image tardait (le mode clair, une machine chargée)
+  requestAnimationFrame(function(){var t=document.getElementById('cm-rp-t');if(t)t.focus()});
 }
 async function cmRepartagerOk(oid){
   var o=socPost(oid), P=socProfil(); if(!o||!P.pseudo||soc.envoi)return;
@@ -94903,7 +95404,8 @@ function cmCarrouselHTML(p,nom,o){
     s+='<div class="cm-car-s" role="group" aria-roledescription="diapositive" aria-label="'+(k+1)+' sur '+n+'"><img data-pid="'+pid+'" data-k="'+k+'"'+(k>1?' data-tard':'')+' alt="Image '+(k+1)+' sur '+n+', partagée par '+esc(nom)+'" onclick="cmImgClic(\''+pid+'\','+k+')"/></div>';
     pts+='<i'+(k?'':' class="on"')+'></i>';
   }
-  return '<div class="cm-media cm-car" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
+  var Ec=cmEnv(p);
+  return '<div class="cm-media cm-car'+(Ec.pay||Ec.chal?' cm-car-cert':'')+'" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
     +'<div class="cm-car-r" data-carre onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
     +'<span class="cm-car-n" aria-hidden="true">1/'+n+'</span>'
     +'<button type="button" class="cm-car-b g" aria-label="Image précédente" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,-1)" disabled>'+cmI('gauche')+'</button>'
@@ -94930,7 +95432,7 @@ function cmCarTouche(e){
   e.preventDefault();e.stopPropagation();
   var r=e.currentTarget;r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth,behavior:cmCalme()?'auto':'smooth'});
 }
-/* Un clic sur une image l'agrandit ; un double-clic la respecte (le clic attend un instant). */
+/* Un clic sur une image l'agrandit ; un double-clic la like (le clic attend un instant). */
 function cmImgClic(pid,k){clearTimeout(CM.clicT);CM.clicT=setTimeout(function(){cmLbOuvrir(pid,k)},240)}
 function sfAgrandir(pid){cmLbOuvrir(pid,0)}
 function socAgrandir(pid){cmLbOuvrir(pid,0)}
@@ -95642,7 +96144,7 @@ function cmPostOuvrir(pid,liste){
   document.documentElement.classList.add('sf-bloque');
   document.removeEventListener('keydown',cmPostTouche,true); document.addEventListener('keydown',cmPostTouche,true);
   socImages(); cmGMonterTout(el); cmOrigsCharger();
-  if(p.nCom)sfComs(pid);
+  if(p.nCom)sfComs(pid,false,el.querySelector('.cm-post'));
   requestAnimationFrame(function(){var c=el.querySelector('.cm-pv-c');if(c)c.focus({preventScroll:true})});
 }
 async function cmPostCharger(pid,liste){
@@ -95654,6 +96156,8 @@ function cmPostTouche(e){
   var el=document.getElementById('cm-pv'); if(!el||!el.classList.contains('on'))return;
   if(document.querySelector('#cm-gv.on,#sf-prof.on')||(document.getElementById('soc-lb')||{classList:{contains:function(){return false}}}).classList.contains('on'))return;
   var t=e.target, champ=t&&t.closest&&t.closest('input,textarea,[contenteditable]');
+  // Échap dans le champ d'une réponse : on cesse de répondre, la publication reste ouverte.
+  if(e.key==='Escape'&&champ&&champ.closest('.cm-ajout')){var ap=champ.closest('.cm-post');if(ap&&cmReAnnuler(ap.dataset.pid)){e.preventDefault();e.stopPropagation();return}}
   if(e.key==='Escape'){if(document.querySelector('#cm-pv .cm-menu.on')){cmMenusFermer();return}e.preventDefault();e.stopPropagation();cmPostFermer();return}
   if(!champ&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(t&&t.closest&&t.closest('.cm-car-r,.cm-note-r'))){e.preventDefault();cmPostAller(e.key==='ArrowRight'?1:-1);return}
   if(e.key==='Tab'){
@@ -95715,16 +96219,19 @@ async function sfCharger(){
    LA COMMUNAUTÉ — EXPLORER (outils/communaute/explorer.js)
    Demande de l'utilisateur, 18 octobre 2026 : « une section en mode explorer comme sur Instagram, où seront
    mis en avant les profils les plus populaires ou performants » et « trouver les personnes selon leur numéro
-   de téléphone ou leur emplacement, comme Strava : Trouver vos traders ».
-     · Trouver vos traders : par pseudo, ville ou style (sans quitter le champ) ; par numéro de téléphone
-       (annuaire/{empreinte} : seule l'empreinte SHA-256 du numéro est écrite, lisible une à une, jamais
+   de téléphone ou leur emplacement, comme Strava : Trouver vos traders ». Refait le 19 octobre 2026 (« améliore la
+   partie Explorer, fais quelque chose d'exceptionnel, c'est assez basique ») :
+     · En tête, « Explorer » et Trouver vos traders : par pseudo, ville ou style (sans quitter le champ) ; par numéro
+       de téléphone (annuaire/{empreinte} : seule l'empreinte SHA-256 du numéro est écrite, lisible une à une, jamais
        listée ; chacun choisit de lier le sien) ; autour de moi (la position arrondie à 0,1°, une dizaine de
        kilomètres, publiée seulement si on le choisit — sinon la ville du profil) ; depuis les contacts du
        téléphone (Contact Picker d'Android : les numéros ne quittent pas l'appareil, seules leurs empreintes
        sont cherchées).
-     · Les plus suivis (abonnés, respects, repartages), les plus performants (payouts certifiés du mois,
-       séries vertes : jamais un montant).
-     · À explorer : la mosaïque des publications qui font réagir sur 30 jours (une grande tuile de temps en
+     · À la une : les histoires du jour en grandes cartes qui défilent seules (en direct, la séance du jour, le payout
+       de la semaine, le trader de la semaine, l'analyse qui fait parler, le challenge validé).
+     · Des traders à découvrir : Pour toi, les plus suivis, les plus performants (jamais un montant).
+     · Par prop firm : qui trade où ; une feuille par firme (ses traders, leurs publications, son guide).
+     · À explorer : la mosaïque des publications qui font réagir sur 30 jours, filtrée (une grande tuile de temps en
        temps, comme Instagram) ; un clic ouvre la publication en grand.
    Styles : explorer.css. Test : cminsta.mjs.
    ══════════════════════════════════════════════════════════════════════ */
@@ -95787,49 +96294,429 @@ async function socPublier(){
   await ecrire(['public',currentUser.uid],L);
 }
 
-/* ═══ LA PAGE ═══ */
+/* ═══ LA PAGE ═══
+   Refaite le 19 octobre 2026 (demande de l'utilisateur : « améliore la partie Explorer, fais quelque chose
+   d'exceptionnel, c'est assez basique »), au langage d'Apple et à l'esprit d'Instagram :
+     · « Explorer » et « Trouver vos traders » en tête (la recherche et les trois autres façons) ;
+     · « À la une » : les histoires du jour en grandes cartes qui défilent seules (à la manière des cartes Aujourd'hui de
+       l'App Store) — qui est en direct, la séance du jour, le payout de la semaine, le trader de la semaine, l'analyse
+       qui fait parler, le challenge validé — ; le point du moment se remplit, le survol, le focus ou un geste arrêtent
+       le défilement, et le bouton pause ;
+     · « Des traders à découvrir » : Pour toi (ceux que suivent tes abonnements, qui tradent chez tes prop firms, avec
+       ton style, dans ta ville), les plus suivis, les plus performants — leurs 4 dernières semaines en pastilles,
+       jamais un montant ;
+     · « Par prop firm » : qui trade où dans la communauté ; une feuille par firme (ses traders, leurs publications,
+       son guide) ;
+     · « À explorer » : la mosaïque, filtrée (Tout, Séances, Payouts, Analyses, Vérifiées, les tags du moment). */
+Object.assign(CM_IC,{
+  pause:'<rect class="p" x="6.4" y="5" width="3.8" height="14" rx="1.3"/><rect class="p" x="13.8" y="5" width="3.8" height="14" rx="1.3"/>',
+  jouer:'<path class="p" d="M8.2 5.1v13.8a.9.9 0 0 0 1.37.77l10.6-6.9a.9.9 0 0 0 0-1.53L9.57 4.33A.9.9 0 0 0 8.2 5.1z"/>',
+  direct:'<circle class="p" cx="12" cy="12" r="2.3"/><path d="M8.3 8.3a5.3 5.3 0 0 0 0 7.4M15.7 8.3a5.3 5.3 0 0 1 0 7.4M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>',
+  tag:'<path d="M3.5 12.6V4.8c0-.7.6-1.3 1.3-1.3h7.8l8 8a1.3 1.3 0 0 1 0 1.8l-7 7a1.3 1.3 0 0 1-1.8 0z"/><circle cx="8" cy="8" r="1.4"/>'
+});
+var EX_TR=[['toi','Pour toi'],['pop','Les plus suivis'],['perf','Les plus performants']];
+var EX_FILTRES=[['tout','Tout','etincelle'],['seance','Séances','courbe'],['payout','Payouts','payout'],['analyse','Analyses','globe'],['verif','Vérifiées','verifie']];
+var EX_UNE_S=8; // secondes d'une carte « À la une »
+
 function exRendre(host){
   sfIndexer();
-  var D=exDonnees();
+  var D=exDonnees(); EX.D=D;
   var q=document.getElementById('ex-q'), foc=!!(q&&document.activeElement===q), pos=q?q.selectionStart:0;
-  // Un rail de profils garde son défilement quand la page se redessine (après « Suivre », par exemple).
-  var sc={}; document.querySelectorAll('.cm-xp-s[data-k] .cm-xp-r').forEach(function(r){sc[r.closest('.cm-xp-s').dataset.k]=r.scrollLeft});
-  host.innerHTML='<div class="cm-xp" data-casse="non">'
-    +exTrouverHTML()
-    +(soc.public===null?exProfilsSqHTML():exProfilsHTML('pop',D.pop)+exProfilsHTML('perf',D.perf))
-    +exMosaiqueHTML(D.posts)
+  // Un rail garde son défilement quand la page se redessine (après « Suivre », par exemple) ; « À la une » reprend sa
+  // carte du moment (EX.une, exUneLier).
+  var sc={}; host.querySelectorAll('.cm-xp [data-k]:not(.cm-xp-une) .cm-xp-r').forEach(function(r){sc[r.closest('[data-k]').dataset.k]=r.scrollLeft});
+  var arrivee=!host.querySelector('.cm-xp')&&!cmCalme();
+  host.innerHTML='<div class="cm-xp'+(arrivee?' cm-xp-arr':'')+'" data-casse="non">'
+    +exTeteHTML()
+    +exUneHTML(D)
+    +exTradersHTML(D)
+    +exFirmesHTML(D)
+    +exMosaiqueHTML(D)
   +'</div>';
-  host.querySelectorAll('.cm-xp-s[data-k] .cm-xp-r').forEach(function(r){var v=sc[r.closest('.cm-xp-s').dataset.k];if(v){r.style.scrollBehavior='auto';r.scrollLeft=v;r.style.scrollBehavior=''}});
+  host.querySelectorAll('.cm-xp [data-k]:not(.cm-xp-une) .cm-xp-r').forEach(function(r){var v=sc[r.closest('[data-k]').dataset.k];if(v){r.style.scrollBehavior='auto';r.scrollLeft=v;r.style.scrollBehavior=''}});
   if(foc){var q2=document.getElementById('ex-q');if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(_){}}}
   socImages();
   exRangs();
   cmTuilesVoir(host);
+  exUneLier(host);
+  if(arrivee)setTimeout(function(){var x=host.querySelector('.cm-xp-arr');if(x)x.classList.remove('cm-xp-arr')},1400);
 }
-/* Le chargement des profils mis en avant : des cartes grises, immobiles. */
-function exProfilsSqHTML(){
-  return '<section class="cm-xp-s" aria-busy="true"><header class="cm-xp-h"><div><i class="sq" style="width:180px;height:22px"></i></div></header>'
-    +'<div class="cm-xp-sq">'+[0,1,2,3,4,5].map(function(){return '<i class="sq"></i>'}).join('')+'</div></section>';
-}
+
+/* ═══ LES DONNÉES ═══ */
+// Une prop firm, où qu'elle soit écrite (« Apex », « Apex Trader Funding », « APEX 50K ») : celle du comparateur.
+function exFirmeDe(nom){var f=typeof cpfPfTrouver==='function'?cpfPfTrouver(nom):null;return f?{k:'id:'+f.id,nom:f.nom,id:f.id}:{k:'n:'+sfNorm(nom),nom:String(nom||'').trim(),id:''}}
+function exFirmeCle(nom){return exFirmeDe(nom).k}
+function exPub(uid){return (soc.public||[]).find(function(x){return x.uid===uid})||null}
 function exDonnees(){
-  var moi=sfMoi(), m=todayISO().slice(0,7), eng={}, pub={};
+  var moi=sfMoi(), S=socProfil(), m=todayISO().slice(0,7), d14=svIsoDec(todayISO(),-13), eng={}, pub={};
   (soc.posts||[]).forEach(function(p){
     if(!p||sfPrive(p.uid))return;
     eng[p.uid]=(eng[p.uid]||0)+sfLikes(p).length+2*(p.nCom||0)+3*cmRepartages(p)+cmNotes(p).length;
     pub[p.uid]=(pub[p.uid]||0)+1;
   });
+  var PU={}; (soc.public||[]).forEach(function(u){if(u&&u.uid)PU[u.uid]=u});
+  var mesSuivis=(S.suivis||[]).slice(), mesF=(typeof spFirmesMoi==='function'?spFirmesMoi():[]).map(exFirmeCle), mesT=(S.tags||[]).map(sfNorm), maV=exVille(S.ville);
   var X=(soc.public||[]).filter(function(u){return u&&u.uid!==moi&&u.pseudo&&u.pseudo!=='Privé'&&!u.prive&&!sfPrive(u.uid)}).map(function(u){
-    var J=(u.stats&&u.stats.jours)||{}, pay=0, v=0, s=0;
-    Object.keys(J).forEach(function(i){if(i.slice(0,7)!==m)return;var j=J[i]||{};if(Number(j.pay)>0)pay+=Number(j.pn)||1;if(Number(j.pnl)){s++;if(j.pnl>0)v++}});
+    var J=(u.stats&&u.stats.jours)||{}, pay=0, v=0, s=0, act=0;
+    Object.keys(J).forEach(function(i){var j=J[i]||{};if(i>=d14&&Number(j.pnl))act++;if(i.slice(0,7)!==m)return;if(Number(j.pay)>0)pay+=Number(j.pn)||1;if(Number(j.pnl)){s++;if(j.pnl>0)v++}});
     var ab=spAbonnes(u.uid).length, ser=sfSerie(J);
-    return {u:u,ab:ab,eng:eng[u.uid]||0,pub:pub[u.uid]||0,pay:pay,v:v,s:s,ser:ser,pop:ab*3+(eng[u.uid]||0)+(pub[u.uid]||0),perf:pay*100+ser*6+v*2};
+    var communs=mesSuivis.filter(function(x){return x!==u.uid&&x!==moi&&PU[x]&&!PU[x].prive&&(PU[x].suivis||[]).indexOf(u.uid)>=0});
+    var fC=(u.firmes||[]).filter(function(f){return mesF.indexOf(exFirmeCle(f))>=0});
+    var tC=(u.tags||[]).filter(function(t){return mesT.indexOf(sfNorm(t))>=0});
+    var vC=!!maV&&exVille(u.ville)===maV, suivi=sfEtatSuivi(u.uid).on;
+    return {u:u,ab:ab,eng:eng[u.uid]||0,pub:pub[u.uid]||0,pay:pay,v:v,s:s,ser:ser,act:act,communs:communs,fC:fC,tC:tC,vC:vC,suivi:suivi,
+      pop:ab*3+(eng[u.uid]||0)+(pub[u.uid]||0),perf:pay*100+ser*6+v*2,
+      toi:communs.length*4+fC.length*2+tC.length*1.5+(vC?2:0)+Math.min(ab,10)*.3+(act?1:0)};
   });
   var pop=X.filter(function(x){return x.pop>0}).sort(function(a,b){return b.pop-a.pop||b.ab-a.ab||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,12);
   var perf=X.filter(function(x){return x.perf>0}).sort(function(a,b){return b.perf-a.perf||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,12);
+  // Pour toi : ceux qu'on ne suit pas encore, de ce qui nous rapproche ; complété par les plus actifs.
+  var toi=X.filter(function(x){return !x.suivi&&x.toi>=1.5}).sort(function(a,b){return b.toi-a.toi||b.pop-a.pop||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,12);
+  if(toi.length<6)X.filter(function(x){return !x.suivi&&toi.indexOf(x)<0&&(x.pop>0||x.perf>0||x.act)})
+    .sort(function(a,b){return (b.pop+b.perf)-(a.pop+a.perf)||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,6-toi.length).forEach(function(x){toi.push(x)});
   var lim=Date.now()-30*864e5;
-  var posts=(soc.posts||[]).filter(function(p){return p&&p.uid!==moi&&!sfPrive(p.uid)&&Number(p.cree)>lim&&!cmEnv(p).rp})
+  var recents=(soc.posts||[]).filter(function(p){return p&&!sfPrive(p.uid)&&Number(p.cree)>lim&&!cmEnv(p).rp});
+  var posts=recents.filter(function(p){return p.uid!==moi})
     .map(function(p){var E=cmEnv(p);return {p:p,sc:sfLikes(p).length*2+(p.nCom||0)*3+cmRepartages(p)*4+cmNotes(p).length*2+(p.img?1:0)+(E.g?2:0)+(E.pay||E.chal?2:0)}})
-    .sort(function(a,b){return b.sc-a.sc||Number(b.p.cree)-Number(a.p.cree)}).map(function(x){return x.p}).slice(0,30);
-  return {pop:pop,perf:perf,posts:posts};
+    .sort(function(a,b){return b.sc-a.sc||Number(b.p.cree)-Number(a.p.cree)}).map(function(x){return x.p}).slice(0,60);
+  return {X:X,pop:pop,perf:perf,toi:toi,posts:posts,tags:exTags(recents),firmes:exFirmes(recents),une:exUne(X,recents)};
+}
+// Les tags du moment : ceux d'au moins deux publications des 30 derniers jours.
+function exTags(L){
+  var T={};
+  L.forEach(function(p){var vu={};String(sfTexte(p)||'').replace(/(^|\s)#([\wÀ-ÿ]{2,30})/g,function(m,a,t){var k=t.toLowerCase();if(vu[k]||/^\d+$/.test(k))return m;vu[k]=1;(T[k]=T[k]||{t:t,n:0}).n++;return m})});
+  return Object.keys(T).map(function(k){return {k:k,t:T[k].t,n:T[k].n}}).filter(function(x){return x.n>=2}).sort(function(a,b){return b.n-a.n||a.k.localeCompare(b.k)}).slice(0,6);
+}
+// Les prop firms de la communauté : leurs traders (les firmes de chaque profil public, la tienne comprise) et ce qui
+// a été publié sur elles (un payout, un challenge validé, le graphique d'une séance), sur 30 jours.
+function exFirmes(L){
+  var M={}, moi=sfMoi(), S=socProfil();
+  var ajoute=function(nom,uid){var F=exFirmeDe(nom);if(!F.nom)return;var x=M[F.k]=M[F.k]||{k:F.k,nom:F.nom,id:F.id,uids:[],posts:[],pay:0};if(uid&&x.uids.indexOf(uid)<0)x.uids.push(uid)};
+  (soc.public||[]).forEach(function(u){
+    if(!u||!u.uid||!u.pseudo||u.pseudo==='Privé'||u.prive||sfPrive(u.uid)||u.uid===moi)return;
+    (u.firmes||[]).forEach(function(f){ajoute(f,u.uid)});
+  });
+  if(!S.prive&&S.pseudo&&typeof spFirmesMoi==='function')spFirmesMoi().forEach(function(f){ajoute(f,moi)});
+  L.forEach(function(p){
+    var E=cmEnv(p), fs=[];
+    if(E.pay&&E.pay.f)fs.push(E.pay.f);
+    if(E.chal&&E.chal.f)fs.push(E.chal.f);
+    if(E.g&&E.g.f)fs.push(E.g.f);
+    var vu={};
+    fs.forEach(function(f){var k=exFirmeCle(f);if(vu[k]||!M[k])return;vu[k]=1;M[k].posts.push(p);if(E.pay)M[k].pay++})
+  });
+  // une firme où tu es seul n'a rien à explorer
+  return Object.keys(M).map(function(k){return M[k]}).filter(function(x){return x.uids.some(function(u){return u!==moi})})
+    .sort(function(a,b){return b.uids.length-a.uids.length||b.posts.length-a.posts.length||a.nom.localeCompare(b.nom)});
+}
+// Les histoires du jour : chacune une seule fois, les meilleures de la semaine (sinon du mois).
+function exUne(X,L){
+  var moi=sfMoi(), L7=L.filter(function(p){return Number(p.cree)>Date.now()-7*864e5}), U=[];
+  var sc=function(p){return sfLikes(p).length*2+(p.nCom||0)*3+cmRepartages(p)*4+cmNotes(p).length*2};
+  var meilleur=function(f){var a=L7.filter(f);if(!a.length)a=L.filter(f);a=a.filter(function(p){return p.uid!==moi});
+    return a.sort(function(x,y){return sc(y)-sc(x)||Number(y.cree)-Number(x.cree)})[0]||null};
+  if(typeof cmlListe==='function')cmlListe().filter(function(u){return u!==moi}).slice(0,1).forEach(function(u){U.push({k:'live',uid:u})});
+  var s=meilleur(function(p){var E=cmEnv(p);return !!(E.s||E.g)&&cmCat(p)==='seance'&&exPts(E).length>2});
+  if(s)U.push({k:'seance',p:s});
+  var py=meilleur(function(p){var E=cmEnv(p);return !!(E.pay&&p.img)});
+  if(py)U.push({k:'payout',p:py});
+  var t=X.filter(function(x){return x.perf>0}).sort(function(a,b){return b.perf-a.perf||b.pop-a.pop})[0]||X.filter(function(x){return x.pop>0}).sort(function(a,b){return b.pop-a.pop})[0];
+  if(t)U.push({k:'trader',x:t});
+  var an=meilleur(function(p){return /^(analyse|macro|micro)$/.test(cmCat(p))&&!!sfTexte(p)});
+  if(an)U.push({k:'analyse',p:an});
+  var ch=meilleur(function(p){var E=cmEnv(p);return !!(E.chal&&p.img)});
+  if(ch)U.push({k:'chal',p:ch});
+  return U.slice(0,6);
+}
+// La courbe d'une séance publiée : la sienne, sinon le cumul de ses trades.
+function exPts(E){
+  if(E.s&&Array.isArray(E.s.pts)&&E.s.pts.length>1)return E.s.pts;
+  var t=E.g&&Array.isArray(E.g.t)?E.g.t:[], c=0, P=[0];
+  t.forEach(function(x){var n=Number(String(x).split('|')[6]);if(isFinite(n)){c+=n;P.push(Math.round(c*100)/100)}});
+  return P.length>1?P:[];
+}
+function exSigle(nom){var m=String(nom||'').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);return (m.length>1?m[0].charAt(0)+m[1].charAt(0):String(m[0]||'?').slice(0,2)).toUpperCase()}
+
+/* ═══ EN TÊTE : EXPLORER, TROUVER VOS TRADERS ═══ */
+function exTeteHTML(){
+  return '<header class="cm-xp-top">'
+    +'<div class="cm-xp-titre"><h2>Explorer</h2><p>Les traders, les séances et les payouts de la communauté.</p></div>'
+    +exTrouverHTML()
+  +'</header>';
+}
+
+/* ═══ À LA UNE ═══ */
+function exUneHTML(D){
+  if(soc.posts===null||soc.public===null)return '<section class="cm-xp-s cm-xp-une" aria-busy="true"><div class="cm-xp-une-sq"><i class="sq"></i><i class="sq"></i></div></section>';
+  var U=D.une, n=U.length; if(!n)return '';
+  EX.une=Math.min(EX.une||0,n-1);
+  CM.listes=CM.listes||{}; CM.listes.une=U.filter(function(x){return x.p}).map(function(x){return x.p.id});
+  var auto=n>1&&!cmCalme()&&!EX.uneArret&&window.JD_XP_AUTO!==false;
+  var date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  return '<section class="cm-xp-s cm-xp-une'+(auto?' auto':'')+(EX.unePause?' pause':'')+(EX.uneVu||cmCalme()?' vu':'')+'" data-k="une" aria-roledescription="carrousel" aria-labelledby="cm-xp-une-t">'
+    +'<header class="cm-xp-h"><div><span class="cm-xp-sur">'+esc(date)+'</span><h3 id="cm-xp-une-t">À la une</h3></div>'
+      +(n>1?'<div class="cm-xp-nav cm-xp-une-nav">'
+        +(auto?'<button type="button" class="cm-rond cm-xp-une-p" onclick="exUnePause()" aria-label="'+(EX.unePause?'Reprendre le défilement':'Mettre en pause le défilement')+'">'+cmI(EX.unePause?'jouer':'pause')+'</button>':'')
+        +'<button type="button" class="cm-rond" aria-label="Carte précédente" onclick="exUneAller(-1,true)">'+cmI('gauche')+'</button>'
+        +'<button type="button" class="cm-rond" aria-label="Carte suivante" onclick="exUneAller(1,true)">'+cmI('droite')+'</button></div>':'')
+    +'</header>'
+    +'<div class="cm-xp-r cm-xp-une-r" role="list" onscroll="exUneDefile(this)">'+U.map(function(x,i){return exUneCarteHTML(x,i,n)}).join('')+'</div>'
+    +(n>1?'<div class="cm-xp-une-pts" role="group" aria-label="Les cartes à la une">'+U.map(function(x,i){
+        return '<button type="button" class="cm-xp-une-pt'+(i===EX.une?' on':'')+'" aria-label="Carte '+(i+1)+' sur '+n+'"'+(i===EX.une?' aria-current="true"':'')+' onclick="exUneVers('+i+',true)"><i style="--d:'+EX_UNE_S+'s"></i></button>';
+      }).join('')+'</div>':'')
+  +'</section>';
+}
+function exUneCarteHTML(x,i,n){
+  var E=x.p?cmEnv(x.p):{}, p=x.p, uid=p?p.uid:x.k==='trader'?x.x.u.uid:x.uid, nom=p?(p.pseudo||sf.noms[p.uid]||'Trader'):x.k==='trader'?x.x.u.pseudo:(sf.noms[uid]||'Un trader');
+  var pid=p?esc(p.id):'', U=esc(uid), lab='', ic='', h='', s='', meta='', vis='', act='', ouvre='';
+  var extrait=function(t,max){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>max?t.slice(0,max-1).replace(/\s+\S*$/,'')+'…':t};
+  var txt=p?sfTexte(p):'';
+  if(x.k==='live'){
+    var dc=typeof cmlDoc==='function'?cmlDoc(uid):null, depuis=dc&&dc.deb?new Date(Number(dc.deb)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+    lab='En direct'; ic='direct'; h=esc(nom)+' trade en ce moment';
+    s='Sa séance en différé'+(dc&&dc.del?' de '+dc.del+' min':'')+(depuis?', depuis '+depuis:'')+'.';
+    ouvre='cmlVoir(\''+U+'\')';
+    vis='<span class="cm-une-live"><span class="cm-une-lr cml-live">'+svBouclier(uid,nom,'xl')+'</span><i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('direct')+'Voir sa séance</button>';
+  }else if(x.k==='seance'){
+    var pts=exPts(E), net=E.s&&E.s.net!=null?E.s.net:E.g?E.g.net:pts[pts.length-1], nT=E.s&&E.s.n||E.g&&E.g.n||0, up=Number(net)>=0;
+    var vrf=!!((E.g&&E.g.v)||(E.s&&E.s.v));
+    lab='La séance du jour'; ic='courbe';
+    h=esc((E.s&&E.s.titre)||('Sa séance du '+new Date((E.g&&E.g.iso||(E.s&&E.s.iso)||todayISO())+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));
+    s=txt?'« '+esc(extrait(txt,120))+' »':cmPl(nT,'trade')+(vrf?' · vérifiée par Tradovate':'');
+    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    vis='<span class="cm-une-g" data-montant="seance"><span class="cm-une-gh"><b class="cm-une-net '+(up?'hausse':'baisse')+'">'+tvSigne(Number(net)||0)+'</b>'
+      +'<em>'+cmPl(nT,'trade')+(E.g&&E.g.sym?' · '+esc(E.g.sym):'')+'</em>'+(vrf&&typeof cmVerifieeHTML==='function'?cmVerifieeHTML({v:1}):'')+'</span>'+sfCourbe(pts,null,{h:200})+'</span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('courbe')+'Voir la séance</button>';
+  }else if(x.k==='payout'||x.k==='chal'){
+    var Y=x.k==='payout'?E.pay:E.chal, f=Y&&(Y.f||'')||'';
+    lab=x.k==='payout'?'Le payout de la semaine':'Challenge validé'; ic=x.k==='payout'?'payout':'check';
+    h=x.k==='payout'?(Y&&Y.n?'Payout n°'+Y.n:'Payout')+(f?' chez '+esc(f):''):(Y&&Y.c?esc(Y.c)+' validé':'Challenge validé');
+    s=txt?'« '+esc(extrait(txt,120))+' »':(Y&&Y.cert?'Certifié par son certificat de la prop firm':'');
+    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    vis='<span class="cm-une-img"><img data-pid="'+pid+'" alt="'+esc((x.k==='payout'?'Le certificat du payout de ':'Le certificat du challenge de ')+nom)+'"/></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI(ic)+'Voir la publication</button>';
+  }else if(x.k==='trader'){
+    var T=x.x, C=CM_COUV[(T.u.couv|0)%CM_COUV.length], e=sfEtatSuivi(uid);
+    lab='Le trader de la semaine'; ic='trophee'; h=esc(nom);
+    s=esc(exSousPerf(T))+(T.ab?' · '+cmPl(T.ab,'abonné'):'');
+    meta=[T.u.ville,(T.u.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
+    ouvre='sfProfil(\''+U+'\')';
+    vis='<span class="cm-une-tr" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'+svBouclier(uid,nom,'xl')+'<span class="cm-une-4">'+svCal4HTML((T.u.stats&&T.u.stats.jours)||{})+'</span></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('profil')+'Voir le profil</button>'
+      +(uid!==sfMoi()?'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+U+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>':'');
+  }else if(x.k==='analyse'){
+    var cat=cmCat(p), CC=CM_CATS[cat]||CM_CATS.analyse;
+    lab='L’analyse qui fait parler'; ic=CC.ic;
+    h='« '+esc(extrait(txt,96))+' »';
+    s=CC.l+' · '+cmPl(p.nCom||0,'commentaire')+' · '+cmPl(sfLikes(p).length,'like');
+    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    vis=p.img?'<span class="cm-une-img"><img data-pid="'+pid+'" alt="'+esc('L’image de l’analyse de '+nom)+'"/></span>'
+      :'<span class="cm-une-cit"><b aria-hidden="true">“</b><span>'+esc(extrait(txt,220))+'</span></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('bulle')+'Lire l’analyse</button>';
+  }
+  var qui=x.k==='trader'?'':'<span class="cm-une-q">'+cmAv(uid,nom,'s')+'<span class="cm-une-qt">'+cmNomLien(uid,nom)+(meta?'<em>'+esc(meta)+'</em>':'')+'</span></span>';
+  if(x.k==='trader'&&meta)qui='<span class="cm-une-q seul"><em>'+cmI('pin')+esc(meta)+'</em></span>';
+  return '<article class="cm-une k-'+x.k+(i===EX.une?' on':'')+'" role="listitem" aria-roledescription="carte" aria-label="'+(i+1)+' sur '+n+' : '+esc(lab)+'" data-i="'+i+'">'
+    +'<div class="cm-une-t">'
+      +'<span class="cm-une-l">'+cmI(ic)+esc(lab)+'</span>'
+      +'<h4 class="cm-une-h">'+h+'</h4>'
+      +(s?'<p class="cm-une-s">'+s+'</p>':'')
+      +qui
+      +'<div class="cm-une-a">'+act+'</div>'
+    +'</div>'
+    +'<div class="cm-une-v" aria-hidden="true" onclick="'+ouvre+'">'+vis+'</div>'
+  +'</article>';
+}
+// Le défilement seul : le point du moment se remplit (CSS), puis la carte suivante ; le survol, le focus, la pause
+// ou un geste l'arrêtent (une fois la main prise, il ne repart plus de la visite).
+function exUneLier(host){
+  var S=host.querySelector('.cm-xp-une'); if(!S)return;
+  var r=S.querySelector('.cm-xp-une-r'); if(!r)return;
+  // la carte du moment, sans glisser (la page s'est redessinée)
+  if(EX.une){r.style.scrollBehavior='auto';r.scrollLeft=exUneX(r,EX.une);r.style.scrollBehavior=''}
+  S.addEventListener('animationend',function(e){var t=e.target;if(t&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cm-xp-une-pt')&&S.classList.contains('auto')&&!S.classList.contains('pause'))exUneAller(1)});
+  // la main prise : un doigt, un clic, la molette en largeur, les flèches
+  r.addEventListener('pointerdown',exUneMain,{passive:true});
+  r.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY))exUneMain()},{passive:true});
+  // ← → d'une carte à l'autre quand le focus est dans le carrousel (le focus suit la carte)
+  S.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    var a=document.activeElement; if(!a||!r.contains(a)||/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+    e.preventDefault(); exUneAller(e.key==='ArrowRight'?1:-1,true);
+    var c=r.children[EX.une], b=c&&c.querySelector('.cm-une-a button'); if(b)b.focus({preventScroll:true});
+  });
+  if('IntersectionObserver' in window){
+    if(EX.uneObs)EX.uneObs.disconnect();
+    // vue une fois : la courbe d'une séance se trace ; hors de l'écran, le défilement attend
+    EX.uneObs=new IntersectionObserver(function(es){es.forEach(function(en){S.classList.toggle('hors',!en.isIntersecting);if(en.isIntersecting){EX.uneVu=true;S.classList.add('vu')}})},{threshold:.35});
+    EX.uneObs.observe(S);
+  }else S.classList.add('vu');
+}
+function exUneX(r,i){var c=r.children[i];return c?c.offsetLeft-r.firstElementChild.offsetLeft:0}
+function exUneVers(i,main){
+  var S=document.querySelector('.cm-xp-une'), r=S&&S.querySelector('.cm-xp-une-r'); if(!r)return;
+  var n=r.children.length; if(!n)return;
+  i=((i%n)+n)%n; EX.une=i;
+  if(main)exUneMain();
+  r.scrollTo({left:exUneX(r,i),behavior:cmCalme()?'auto':'smooth'});
+  exUnePoints(S,i);
+}
+function exUneAller(s,main){exUneVers((EX.une||0)+s,main)}
+function exUnePoints(S,i){
+  [].forEach.call(S.querySelectorAll('.cm-xp-une-pt'),function(b,k){var on=k===i;
+    if(on&&b.classList.contains('on'))return;
+    b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+    // le remplissage repart de zéro sur le point du moment
+    var x=b.querySelector('i');if(x&&on){x.style.animation='none';void x.offsetWidth;x.style.animation=''}});
+  [].forEach.call(S.querySelectorAll('.cm-une'),function(c,k){c.classList.toggle('on',k===i)});
+}
+// Un geste : la main est prise, le défilement s'arrête pour la visite.
+function exUneMain(){
+  if(EX.uneArret)return; EX.uneArret=true;
+  var S=document.querySelector('.cm-xp-une'); if(!S)return;
+  S.classList.remove('auto');
+  var b=S.querySelector('.cm-xp-une-p'); if(b)b.remove();
+}
+function exUnePause(){
+  EX.unePause=!EX.unePause;
+  var S=document.querySelector('.cm-xp-une'); if(!S)return;
+  S.classList.toggle('pause',EX.unePause);
+  var b=S.querySelector('.cm-xp-une-p');
+  if(b){b.innerHTML=cmI(EX.unePause?'jouer':'pause');b.setAttribute('aria-label',EX.unePause?'Reprendre le défilement':'Mettre en pause le défilement')}
+}
+function exUneDefile(r){
+  clearTimeout(EX.uneT);
+  EX.uneT=setTimeout(function(){
+    var S=r.closest('.cm-xp-une'), n=r.children.length, best=0, d=1e9;
+    for(var k=0;k<n;k++){var x=Math.abs(exUneX(r,k)-r.scrollLeft);if(x<d){d=x;best=k}}
+    if(best!==EX.une){EX.une=best;exUnePoints(S,best)}
+  },90);
+}
+
+/* ═══ DES TRADERS À DÉCOUVRIR ═══ */
+function exTrCle(D){return EX.tr||(D.toi.length>=3?'toi':D.pop.length?'pop':'perf')}
+function exTradersHTML(D){
+  if(soc.public===null)return exProfilsSqHTML();
+  var k=exTrCle(D), L=D[k]||[];
+  if(!D.toi.length&&!D.pop.length&&!D.perf.length)return '';
+  return '<section class="cm-xp-s cm-xp-trd" data-k="tr" aria-labelledby="cm-xp-trd-t">'
+    +'<header class="cm-xp-h"><div><h3 id="cm-xp-trd-t">Des traders à découvrir</h3><span>'+exTrSous(k)+'</span></div>'
+      +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
+    +'<div class="cm-xp-seg" role="radiogroup" aria-label="Quels traders" onkeydown="exSegTouche(event)">'+EX_TR.map(function(x){var on=x[0]===k;
+        return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-v="'+x[0]+'" onclick="exTraders(\''+x[0]+'\')">'+x[1]+(D[x[0]]&&D[x[0]].length?'':'')+'</button>'}).join('')+'</div>'
+    +(L.length?'<div class="cm-xp-r" role="list">'+L.map(function(x,i){return exCarteHTML(x,i,k)}).join('')+'</div>'
+      :'<p class="cm-xp-vide">'+cmI('traders')+(k==='toi'?'Tu suis déjà les traders qui te ressemblent : regarde les plus suivis ou les plus performants.':'Personne pour l’instant.')+'</p>')
+  +'</section>';
+}
+function exTrSous(k){return k==='toi'?'Ceux que suivent tes abonnements, chez tes prop firms, avec ton style':k==='pop'?'Abonnés, likes et repartages':'Payouts certifiés du mois et séries vertes, jamais un montant'}
+// Pourquoi lui : ceux qui le suivent parmi tes abonnements, sinon une prop firm, un style, la ville.
+function exRaison(x,k){
+  if(k==='pop')return {t:cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''),pile:[]};
+  if(k==='perf')return {t:exSousPerf(x,true).join(' · '),pile:[]};
+  if(x.communs.length){var n0=sf.noms[x.communs[0]]||'un trader';return {t:'Suivi par '+n0+(x.communs.length>1?' et '+cmPl(x.communs.length-1,'autre'):''),pile:x.communs.slice(0,3)}}
+  if(x.fC.length)return {t:'Trade aussi chez '+exFirmeDe(x.fC[0]).nom,pile:[],f:x.fC[0]};
+  if(x.tC.length)return {t:x.tC.slice(0,2).join(' · ')+', comme toi',pile:[]};
+  if(x.vC)return {t:'Dans ta ville',pile:[]};
+  if(x.act)return {t:cmPl(x.act,'séance')+' ces deux semaines',pile:[]};
+  return {t:cmPl(x.ab,'abonné'),pile:[]};
+}
+function exCarteHTML(x,i,k){
+  var u=x.u, e=sfEtatSuivi(u.uid), nom=u.pseudo, C=CM_COUV[(u.couv|0)%CM_COUV.length], R=exRaison(x,k);
+  var story=(sf.stories||[]).some(function(s){return s.uid===u.uid}), live=typeof cmlEnDirect==='function'&&cmlEnDirect(u.uid);
+  var lieu=[u.ville?String(u.ville).split(',')[0]:'',(u.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
+  var vrf=typeof svVerifie==='function'&&svVerifie(u.uid);
+  var pile=R.pile.length?'<span class="cm-pile" aria-hidden="true">'+R.pile.map(function(v){return '<span class="cm-pile-a">'+cmAv(v,sf.noms[v],'xs',false)+'</span>'}).join('')+'</span>':R.f?'<span class="cm-xp-pc-fl" aria-hidden="true">'+fLogo(R.f,'sm')+'</span>':'';
+  return '<div class="cm-xp-pc" role="listitem" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
+    +'<span class="cm-xp-pc-cv" aria-hidden="true"></span>'
+    +(k!=='toi'?'<span class="cm-xp-rg" aria-hidden="true">'+(i+1)+'</span>':'')
+    +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+R.t+(lieu?' · '+lieu:''))+'">'
+      +'<span class="cm-xp-av'+(live?' cml-live':story?' story':'')+'">'+svBouclier(u.uid,nom,'lg')+(live?'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>':'')+'</span>'
+      +'<b>'+esc(nom)+(vrf?'<span class="cm-xp-ok" aria-hidden="true">'+cmI('verifie')+'</span>':'')+'</b>'
+      +'<em>'+esc(lieu||'Trader de futures')+'</em>'
+    +'</button>'
+    +'<span class="cm-xp-pc-4" aria-hidden="true">'+exMini4((u.stats&&u.stats.jours)||{})+'</span>'
+    +'<span class="cm-xp-pc-r">'+pile+'<span>'+esc(R.t)+'</span></span>'
+    +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
+  +'</div>';
+}
+// Les 4 dernières semaines en vingt pastilles (les jours de bourse) : vert ou rouge plein, gris sans séance.
+function exMini4(J){
+  var auj=new Date(todayISO()+'T00:00:00'), lun=new Date(auj); lun.setDate(auj.getDate()-((auj.getDay()+6)%7)-21);
+  var h='';
+  for(var w=0;w<4;w++)for(var d=0;d<5;d++){
+    var x=new Date(lun); x.setDate(lun.getDate()+w*7+d);
+    if(x>auj){h+='<i class="f"></i>';continue}
+    var j=J[spIso(x)]||{};
+    h+='<i class="'+(Number(j.pnl)>0?'g':Number(j.pnl)<0?'r':'o')+(Number(j.pay)>0?' pay':'')+'"></i>';
+  }
+  return h;
+}
+function exTraders(k){
+  EX.tr=k;
+  var S=document.querySelector('.cm-xp-trd'); if(!S||!EX.D)return;
+  var tmp=document.createElement('div'); tmp.innerHTML=exTradersHTML(EX.D);
+  var n=tmp.firstElementChild; S.replaceWith(n);
+  exRangs();
+  var b=n.querySelector('.cm-xp-seg [aria-checked=true]'); if(b)b.focus({preventScroll:true});
+}
+function exSegTouche(e){
+  var L=[].slice.call(e.currentTarget.querySelectorAll('button')), i=L.indexOf(document.activeElement); if(i<0)return;
+  var j=e.key==='ArrowRight'||e.key==='ArrowDown'?i+1:e.key==='ArrowLeft'||e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:null;
+  if(j==null)return; e.preventDefault(); j=(j+L.length)%L.length; L[j].click();
+}
+
+/* ═══ PAR PROP FIRM ═══ */
+function exFirmesHTML(D){
+  if(soc.public===null)return '';
+  var F=D.firmes; if(!F.length)return '';
+  EX.firmes={}; F.forEach(function(x){EX.firmes[x.k]=x});
+  var max=EX.firmesTout?F.length:8, moi=sfMoi();
+  return '<section class="cm-xp-s cm-xp-fm" aria-labelledby="cm-xp-fm-t">'
+    +'<header class="cm-xp-h"><div><h3 id="cm-xp-fm-t">Par prop firm</h3><span>Qui trade où dans la communauté</span></div></header>'
+    +'<div class="cm-xp-fg">'+F.slice(0,max).map(function(x){
+      var L=fLogo(x.nom,''), sig=exSigle(x.nom);
+      var toi=x.uids.indexOf(moi)>=0, autres=x.uids.filter(function(u){return u!==moi});
+      var meta=cmPl(x.uids.length,'trader')+(x.pay?' · '+cmPl(x.pay,'payout partagé','payouts partagés'):x.posts.length?' · '+cmPl(x.posts.length,'publication'):'');
+      return '<button type="button" class="cm-xp-fc" onclick="exFirmeOuvrir(\''+esc(x.k)+'\')" aria-label="'+esc(x.nom+' : '+meta+(toi?', dont toi':''))+'">'
+        +'<span class="cm-xp-fc-lg'+(L?' logo':'')+'" aria-hidden="true">'+(L||'<i>'+esc(sig)+'</i>')+'</span>'
+        +'<span class="cm-xp-fc-t"><b>'+esc(x.nom)+'</b><em>'+esc(meta)+(toi?' · dont toi':'')+'</em></span>'
+        +(autres.length?'<span class="cm-pile" aria-hidden="true">'+autres.slice(0,3).map(function(v){return '<span class="cm-pile-a">'+cmAv(v,sf.noms[v],'xs',false)+'</span>'}).join('')+'</span>':'')
+        +cmI('droite','ch')
+      +'</button>';
+    }).join('')+'</div>'
+    +(F.length>8?'<button type="button" class="cm-btn cm-xp-plus" onclick="EX.firmesTout=!EX.firmesTout;renderCommu()">'+(EX.firmesTout?'Moins de prop firms':'Voir les '+(F.length-8)+' autres')+'</button>':'')
+  +'</section>';
+}
+function exFirmeOuvrir(k){
+  var F=(EX.firmes||{})[k]; if(!F)return;
+  var moi=sfMoi(), cpf=F.id?F:null, L=fLogo(F.nom,''), sig=exSigle(F.nom);
+  var uids=F.uids.slice().sort(function(a,b){var sa=sfEtatSuivi(a).on?1:0,sb=sfEtatSuivi(b).on?1:0;return (a===moi)-(b===moi)||sb-sa||String(sf.noms[a]||'').localeCompare(String(sf.noms[b]||''))});
+  var ligne=function(u){var n=u===moi?(socProfil().pseudo||'Toi'):(sf.noms[u]||'Trader'), x=sfEtatSuivi(u), pu=exPub(u)||{};
+    var sous=u===moi?'C’est toi':[pu.ville?String(pu.ville).split(',')[0]:'',(pu.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
+    return '<div class="cm-ligne">'+cmAv(u,n,'m',false)+'<span class="cm-l-t"><b class="cm-nom" role="link" tabindex="0" onclick="spFermer(true);sfProfil(\''+esc(u)+'\')" onkeydown="cmEntree(event)">'+esc(n)+'</b>'+(sous?'<em>'+esc(sous)+'</em>':'')+'</span>'
+      +(u!==moi?'<button type="button" class="cm-suivre'+(x.on?' on':'')+'" onclick="sfSuivre(\''+esc(u)+'\').then(function(){exFirmeOuvrir(\''+esc(k)+'\')})">'+x.l+'</button>':'')+'</div>'};
+  var P=F.posts.slice(0,12); CM.listes=CM.listes||{}; CM.listes.xpf=P.map(function(p){return p.id});
+  // une tuile ouvre la publication en grand après avoir rangé la feuille
+  var tuiles=P.map(function(p){return cmTuileHTML(p,{liste:'xpf'}).replace('onclick="cmPostOuvrir(','onclick="spFermer(true);cmPostOuvrir(')}).join('');
+  var el=cmCalqueOuvrir('<div class="cm-ov-fond" onclick="spFermer()"></div>'
+    +'<div class="cm-sheet cm-sheet-l cm-xp-fs" role="dialog" aria-modal="true" aria-labelledby="cm-sh-t" tabindex="-1">'
+      +'<header class="cm-sheet-h"><span class="cm-xp-fc-lg'+(L?' logo':'')+'" aria-hidden="true">'+(L||'<i>'+esc(sig)+'</i>')+'</span><h3 id="cm-sh-t">'+esc(F.nom)+'</h3><button type="button" class="cm-rond" onclick="spFermer()" aria-label="Fermer" data-focus>'+cmI('croix')+'</button></header>'
+      +'<div class="cm-sheet-b">'
+        +'<div class="cm-xp-fs-k"><div><b>'+F.uids.length+'</b><span>'+(F.uids.length>1?'traders':'trader')+'</span></div><div><b>'+F.pay+'</b><span>'+(F.pay>1?'payouts partagés':'payout partagé')+'</span></div><div><b>'+F.posts.length+'</b><span>'+(F.posts.length>1?'publications':'publication')+'</span></div></div>'
+        +(cpf?'<button type="button" class="cm-btn cm-xp-fs-g" onclick="exFirmeGuide(\''+esc(cpf.id)+'\')">'+cmI('firme')+'Son guide dans le comparateur'+cmI('droite','ch')+'</button>':'')
+        +'<h4 class="cm-sheet-st">Les traders <em class="cm-pastille">'+uids.length+'</em></h4>'+uids.map(ligne).join('')
+        +(tuiles?'<h4 class="cm-sheet-st">Ce qu’ils ont partagé</h4><div class="cm-mur cm-xp-fs-mur" data-carre>'+tuiles+'</div>':'')
+      +'</div>'
+    +'</div>');
+  socImages(); if(el)cmTuilesVoir(el);
+}
+function exFirmeGuide(id){spFermer(true);if(typeof switchView==='function')switchView('comparateur');if(typeof cpfAller==='function')cpfAller('guide',id)}
+
+/* Le chargement des profils mis en avant : des cartes grises, immobiles. */
+function exProfilsSqHTML(){
+  return '<section class="cm-xp-s" aria-busy="true"><header class="cm-xp-h"><div><i class="sq" style="width:180px;height:22px"></i></div></header>'
+    +'<div class="cm-xp-sq">'+[0,1,2,3,4,5].map(function(){return '<i class="sq"></i>'}).join('')+'</div></section>';
 }
 /* Ce qui fait un profil performant, en mots (jamais un montant) : une ligne par raison sur la carte (« court » : le
    titre de la section dit déjà « du mois »), la phrase entière pour un lecteur d'écran. */
@@ -95840,42 +96727,52 @@ function exSousPerf(x,court){
   if(!t.length)t.push(cmPl(x.v,'jour vert','jours verts')+' ce mois');
   return court?t:t.join(' · ');
 }
-function exProfilsHTML(k,L){
-  if(!L.length)return '';
-  var titre=k==='pop'?'Les plus suivis':'Les plus performants', sous=k==='pop'?'Abonnés, respects et repartages':'Payouts certifiés du mois et séries vertes, jamais un montant';
-  return '<section class="cm-xp-s" data-k="'+k+'" aria-labelledby="cm-xp-'+k+'">'
-    +'<header class="cm-xp-h"><div><h3 id="cm-xp-'+k+'">'+titre+'</h3><span>'+sous+'</span></div>'
-      +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
-    +'<div class="cm-xp-r" role="list">'+L.map(function(x,i){
-      var e=sfEtatSuivi(x.u.uid), nom=x.u.pseudo, sub=k==='pop'?cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''):exSousPerf(x);
-      var vu=k==='pop'?esc(sub):exSousPerf(x,true).map(function(s){return '<span>'+esc(s)+'</span>'}).join('');
-      var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid}), live=typeof cmlEnDirect==='function'&&cmlEnDirect(x.u.uid);
-      return '<div class="cm-xp-pc" role="listitem">'
-        +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+sub)+'">'
-          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(live?' cml-live':story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+(live?'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>':'')+'</span><b>'+esc(nom)+'</b><em>'+vu+'</em></button>'
-        +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(x.u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
-      +'</div>';
-    }).join('')+'</div></section>';
-}
 function exDefiler(b,s){var r=b.closest('.cm-xp-s').querySelector('.cm-xp-r');if(r)r.scrollBy({left:s*Math.max(200,r.clientWidth*.8),behavior:cmCalme()?'auto':'smooth'})}
 function exRangs(){
-  document.querySelectorAll('.cm-xp-s').forEach(function(s){
+  document.querySelectorAll('.cm-xp-s:not(.cm-xp-une)').forEach(function(s){
     var r=s.querySelector('.cm-xp-r'), n=s.querySelector('.cm-xp-nav'); if(!r||!n)return;
     var maj=function(){var d=r.scrollWidth-r.clientWidth;n.hidden=d<4;var b=n.querySelectorAll('button');if(b[0])b[0].disabled=r.scrollLeft<4;if(b[1])b[1].disabled=r.scrollLeft>d-4};
     if(!r.dataset.l){r.dataset.l='1';r.addEventListener('scroll',maj,{passive:true})}
     maj();
   });
 }
-function exMosaiqueHTML(L){
+
+/* ═══ À EXPLORER : LA MOSAÏQUE, FILTRÉE ═══ */
+function exFiltrePasse(p,f){
+  if(f==='tout')return true;
+  var E=cmEnv(p), c=cmCat(p);
+  if(f==='seance')return c==='seance'||c==='position';
+  if(f==='payout')return c==='payout'||c==='challenge';
+  if(f==='analyse')return /^(analyse|macro|micro)$/.test(c);
+  if(f==='verif')return !!((E.g&&E.g.v)||(E.s&&E.s.v));
+  if(f.charAt(0)==='#'){var k=f.slice(1);return new RegExp('(^|\\s)#'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(sfTexte(p))}
+  return true;
+}
+function exMosaiqueHTML(D){
   var h='<section class="cm-xp-s cm-xp-ms" aria-labelledby="cm-xp-m"><header class="cm-xp-h"><div><h3 id="cm-xp-m">À explorer</h3><span>Les publications qui font réagir ces 30 derniers jours</span></div></header>';
   if(soc.posts===null)return h+'<div class="cm-mur cm-xp-mo" data-carre aria-busy="true">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i class="sq cm-tuile-sq'+(i?'':' big')+'"></i>'}).join('')+'</div></section>';
-  if(!L.length)return h+'<div class="cm-mur-vide"><span class="cm-mur-vide-i">'+cmI('explorer')+'</span><b>Rien à explorer pour l’instant</b><span>Les publications de la communauté arriveront ici : une séance, un payout, une analyse.</span>'
+  var T=D.posts;
+  if(!T.length)return h+'<div class="cm-mur-vide"><span class="cm-mur-vide-i">'+cmI('explorer')+'</span><b>Rien à explorer pour l’instant</b><span>Les publications de la communauté arriveront ici : une séance, un payout, une analyse.</span>'
     +'<button type="button" class="cm-btn" onclick="socOnglet(\'fil\')">'+cmI('fil')+'Aller au Fil</button></div></section>';
+  var F=EX_FILTRES.filter(function(x){return x[0]==='tout'||T.some(function(p){return exFiltrePasse(p,x[0])})}).map(function(x){return {v:x[0],l:x[1],ic:x[2],n:x[0]==='tout'?T.length:T.filter(function(p){return exFiltrePasse(p,x[0])}).length}});
+  D.tags.forEach(function(t){var n=T.filter(function(p){return exFiltrePasse(p,'#'+t.k)}).length;if(n)F.push({v:'#'+t.k,l:'#'+t.t,ic:'tag',n:n})});
+  var f=EX.f||'tout'; if(!F.some(function(x){return x.v===f}))f='tout';
+  var L=T.filter(function(p){return exFiltrePasse(p,f)}).slice(0,30);
   CM.listes=CM.listes||{}; CM.listes.xp=L.map(function(p){return p.id});
   // Une grande tuile de temps en temps, à gauche puis à droite (le motif de douze tuiles d'explorer.css) ; pas pour
   // moins de cinq publications (le carré resterait à moitié vide).
   var gros=L.length>=5;
-  return h+'<div class="cm-mur cm-xp-mo" data-carre>'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp'})}).join('')+'</div></section>';
+  return h+'<div class="cm-xp-ch" role="radiogroup" aria-label="Filtrer la mosaïque" onkeydown="exSegTouche(event)">'+F.map(function(x){var on=x.v===f;
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="exFiltre(\''+esc(x.v)+'\')">'+cmI(x.ic)+'<span>'+esc(x.l)+'</span><em>'+x.n+'</em></button>'}).join('')+'</div>'
+    +'<div class="cm-mur cm-xp-mo" data-carre id="ex-mo">'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp'})}).join('')+'</div></section>';
+}
+function exFiltre(v){
+  EX.f=v;
+  var S=document.querySelector('.cm-xp-ms'); if(!S||!EX.D)return;
+  var tmp=document.createElement('div'); tmp.innerHTML=exMosaiqueHTML(EX.D);
+  var n=tmp.firstElementChild; S.replaceWith(n);
+  socImages(); cmTuilesVoir(n);
+  var b=n.querySelector('.cm-xp-ch [aria-checked=true]'); if(b)b.focus({preventScroll:true});
 }
 
 /* ═══ TROUVER VOS TRADERS ═══ */
@@ -95885,7 +96782,7 @@ function exTrouverHTML(){
   // lecteur d'écran) — la façon choisie le redit en ouvrant son panneau.
   var m=EX.mode, b=function(k,ic,t,s){var on=m===k;return '<button type="button" class="cm-xp-mb'+(on?' on':'')+'" aria-pressed="'+on+'" aria-controls="ex-res" data-tip="'+esc(s)+'" onclick="exMode(\''+k+'\')">'+cmI(ic)+'<b>'+t+'</b><em class="cm-sr">'+s+'</em></button>'};
   return '<section class="cm-xp-tr" aria-labelledby="cm-xp-tr-t">'
-    +'<header class="cm-xp-h"><div><h3 id="cm-xp-tr-t">Trouver vos traders</h3><span>Par pseudo, numéro de téléphone, ville ou autour de toi</span></div></header>'
+    +'<h3 class="cm-xp-tr-t" id="cm-xp-tr-t">Trouver vos traders</h3>'
     +'<div class="cm-q cm-xp-q" role="search">'+cmI('loupe')+'<input id="ex-q" type="search" autocomplete="off" placeholder="Pseudo, ville, style…" aria-label="Chercher un trader par pseudo, ville ou style" aria-controls="ex-res" value="'+esc(EX.q)+'" oninput="exChercher(this.value)"/></div>'
     +'<div class="cm-xp-modes" role="group" aria-label="Autres façons de trouver un trader">'
       +b('tel','tel','Par numéro','Celui d’un trader que tu connais')
@@ -106631,7 +107528,7 @@ function tuEtapes(){
       texte:'Une page, un compte, un mois, un geste : quelques lettres et Entrée.'+(M?'':' <kbd>'+mod+'</kbd> <kbd>K</kbd> l’ouvre de partout.')},
     {id:'notifs',ch:'La barre du haut',illu:'notifs',cible:'#hud-notif',pos:'bas',
       titre:'Tes notifications',
-      texte:'Nouveaux abonnés, demandes, respects et commentaires sur tes posts. La pastille te dit ce qui est nouveau.'},
+      texte:'Nouveaux abonnés, demandes, likes et commentaires sur tes posts. La pastille te dit ce qui est nouveau.'},
     {id:'moi',ch:'La barre du haut',illu:'moi',cible:'#hud-moi-b',pos:'bas',
       titre:'Ton compte',
       texte:'Mon profil — photo, pseudo, sécurité, préférences, et cette visite à revoir — puis la déconnexion.'},
@@ -116838,19 +117735,19 @@ function swmRacHTML(){
 }
 function swmRacPosition(id){cmDetacher(true);sf.att='position';swmPoser(id);sf.dans='position';sf.dansMain=false;SWM.pkTout=false;renderCommu();cmCompoVoir()}
 /* Ta semaine, en Swing : les positions clôturées de lundi à dimanche, une barre par jour (verte ou rouge, plus haute quand
-   la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes respects ; « Partager ma position ». */
+   la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes likes ; « Partager ma position ». */
 function swmSemaineHTML(){
   var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6),monde:'reel'}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
   var jours=[];for(var k=0;k<7;k++){var iso=swPlus(lun,k),j=J[iso];jours.push({l:'LMMJVSD'[k],iso:iso,v:j?j.net:0,n:j?j.n:0,auj:iso===auj,fut:iso>auj})}
   var mx=Math.max.apply(null,jours.map(function(x){return Math.abs(x.v)}).concat([1]));
-  var respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
+  var likes=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var bar='<div class="cm-barres" role="img" aria-label="'+esc(swPlur(B.n,'position clôturée','positions clôturées')+' cette semaine, dont '+swPlur(B.nG,'gagnante'))+'">'+jours.map(function(x){
     var hh=x.n?Math.max(10,Math.round(Math.abs(x.v)/mx*68)):4;
     return '<div class="'+(x.auj?'auj':'')+(x.fut?' fut':'')+'" data-tip="'+esc(swJourL(x.iso)+(x.n?' · '+swPlur(x.n,'position clôturée','positions clôturées')+(x.v>0?' · gagnante'+(x.n>1?'s':''):x.v<0?' · perdante'+(x.n>1?'s':''):''):' · aucune position clôturée'))+'"><i class="'+(x.n?(x.v>0?'g':x.v<0?'r':'o'):'')+'" style="height:'+hh+'px"></i><span>'+x.l+'</span></div>';
   }).join('')+'</div>';
   return cmRsHTML('cm-sem swm-sem','Ta semaine','Ta semaine','<span>'+swPlur(B.n,'position')+(B.n?' · '+swPlur(B.nG,'gagnante'):'')+'</span>',
     bar
-    +'<div class="cm-trio"><div><b>'+B.n+'</b><span>position'+(B.n>1?'s':'')+'</span></div><div><b class="'+(B.nR?swmTon(B.Rtot):'')+'">'+(B.nR?swmR(B.Rtot):'—')+'</b><span>R total</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
+    +'<div class="cm-trio"><div><b>'+B.n+'</b><span>position'+(B.n>1?'s':'')+'</span></div><div><b class="'+(B.nR?swmTon(B.Rtot):'')+'">'+(B.nR?swmR(B.Rtot):'—')+'</b><span>R total</span></div><div><b>'+likes+'</b><span>like'+(likes>1?'s':'')+'</span></div></div>'
     +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('calques')+'Partager ma position</button>');
 }
 function swmVides(host){
@@ -116884,7 +117781,7 @@ function swmVides(host){
     var E=cmEnv(p), rp=E.rp, src=rp&&socPost(rp.pid)?socPost(rp.pid):p, lu=swmSpDe(src);
     if(!lu)return av.cmTuileHTML.apply(this,arguments);
     var I=swmInst(lu), n=sfLikes(p).length, c=p.nCom||0, nom=p.pseudo||sf.noms[p.uid]||'Trader', t=swmTon(lu.R!=null?lu.R:lu.net);
-    var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+'Position '+I.court+' '+swmSens(lu).toLowerCase()+' de '+nom+' : '+swmR(lu.R)+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
+    var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+'Position '+I.court+' '+swmSens(lu).toLowerCase()+' de '+nom+' : '+swmR(lu.R)+' · '+cmPl(n,'like')+', '+cmPl(c,'commentaire');
     return '<button type="button" class="cm-tuile swm-t'+(o.big?' big':'')+'" data-pid="'+esc(p.id)+'" onclick="cmPostOuvrir(\''+esc(p.id)+'\''+(o.liste?',\''+esc(o.liste)+'\'':'')+')" aria-label="'+esc(lib)+'">'
       +'<span class="cm-tuile-d">'+esc(swDateC(lu.iso))+'</span><b class="swm-t-a">'+esc(I.court)+'</b><b class="swm-t-r '+t+'">'+swmR(lu.R)+'</b><em class="swm-t-s" data-lx="non">'+swmSens(lu)+'</em>'
       +swmEchelleHTML(lu,true)
@@ -121711,7 +122608,7 @@ function jdMenuReplier(off){
     +'-webkit-mask:'+masque('sidebar_left')+' center/17px no-repeat!important;mask:'+masque('sidebar_left')+' center/17px no-repeat!important}';
   (document.head||document.documentElement).appendChild(st);
   if(typeof BARRE_IC==='object'){
-    var M={cloche:'bell',moi:'person_crop_circle',sortie:'square_arrow_right',chev:'chevron_down',respect:'hand_thumbsup',bulle:'chat_bubble',plus:'person_crop_circle_badge_plus',drapeau:'flag'};
+    var M={cloche:'bell',moi:'person_crop_circle',sortie:'square_arrow_right',chev:'chevron_down',respect:'heart_fill',bulle:'chat_bubble',plus:'person_crop_circle_badge_plus',drapeau:'flag'};
     for(var k in M)if(JD_SF[M[k]])BARRE_IC[k]=jdSF(M[k]);
   }
   function cloche(){var b=document.getElementById('hud-notif'),s=b&&b.querySelector('svg:not(.jd-sf)');if(s)s.outerHTML=jdSF('bell')}
@@ -121760,7 +122657,8 @@ function jdMenuReplier(off){
     DICO_ICO:{eq:'function'},
     CM_IC:{fil:'rectangle_stack',profil:'person_crop_circle',classement:'chart_bar',photo:'camera',repartage:'arrow_2_squarepath',etoile:'star',
       etoilep:'star_fill',etoiled:'star_lefthalf_fill',explorer:'compass',agrandir:'arrow_up_left_arrow_down_right',images:'photo_on_rectangle',
-      mur:'square_grid_3x2',tel:'phone',position:'location',contacts:'person_3',certif:'checkmark_seal',coeurp:'heart_fill',signetp:'bookmark_fill'},
+      mur:'square_grid_3x2',tel:'phone',position:'location',contacts:'person_3',certif:'checkmark_seal',coeurp:'heart_fill',signetp:'bookmark_fill',
+      direct:'dot_radiowaves_left_right',tag:'tag'},
     MT_ICO:{soleil:'sun_max',comptes:'creditcard',bouclier:'checkmark_shield',fil:'list_bullet'},
     TU_IC:{soleil:'function',firme:'cart',retour:'arrow_left'},
     OB_IC:{soleil:'sun_max'},

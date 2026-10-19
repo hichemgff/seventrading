@@ -2,16 +2,19 @@
    LA COMMUNAUTÉ — EXPLORER (outils/communaute/explorer.js)
    Demande de l'utilisateur, 18 octobre 2026 : « une section en mode explorer comme sur Instagram, où seront
    mis en avant les profils les plus populaires ou performants » et « trouver les personnes selon leur numéro
-   de téléphone ou leur emplacement, comme Strava : Trouver vos traders ».
-     · Trouver vos traders : par pseudo, ville ou style (sans quitter le champ) ; par numéro de téléphone
-       (annuaire/{empreinte} : seule l'empreinte SHA-256 du numéro est écrite, lisible une à une, jamais
+   de téléphone ou leur emplacement, comme Strava : Trouver vos traders ». Refait le 19 octobre 2026 (« améliore la
+   partie Explorer, fais quelque chose d'exceptionnel, c'est assez basique ») :
+     · En tête, « Explorer » et Trouver vos traders : par pseudo, ville ou style (sans quitter le champ) ; par numéro
+       de téléphone (annuaire/{empreinte} : seule l'empreinte SHA-256 du numéro est écrite, lisible une à une, jamais
        listée ; chacun choisit de lier le sien) ; autour de moi (la position arrondie à 0,1°, une dizaine de
        kilomètres, publiée seulement si on le choisit — sinon la ville du profil) ; depuis les contacts du
        téléphone (Contact Picker d'Android : les numéros ne quittent pas l'appareil, seules leurs empreintes
        sont cherchées).
-     · Les plus suivis (abonnés, respects, repartages), les plus performants (payouts certifiés du mois,
-       séries vertes : jamais un montant).
-     · À explorer : la mosaïque des publications qui font réagir sur 30 jours (une grande tuile de temps en
+     · À la une : les histoires du jour en grandes cartes qui défilent seules (en direct, la séance du jour, le payout
+       de la semaine, le trader de la semaine, l'analyse qui fait parler, le challenge validé).
+     · Des traders à découvrir : Pour toi, les plus suivis, les plus performants (jamais un montant).
+     · Par prop firm : qui trade où ; une feuille par firme (ses traders, leurs publications, son guide).
+     · À explorer : la mosaïque des publications qui font réagir sur 30 jours, filtrée (une grande tuile de temps en
        temps, comme Instagram) ; un clic ouvre la publication en grand.
    Styles : explorer.css. Test : cminsta.mjs.
    ══════════════════════════════════════════════════════════════════════ */
@@ -74,49 +77,429 @@ async function socPublier(){
   await ecrire(['public',currentUser.uid],L);
 }
 
-/* ═══ LA PAGE ═══ */
+/* ═══ LA PAGE ═══
+   Refaite le 19 octobre 2026 (demande de l'utilisateur : « améliore la partie Explorer, fais quelque chose
+   d'exceptionnel, c'est assez basique »), au langage d'Apple et à l'esprit d'Instagram :
+     · « Explorer » et « Trouver vos traders » en tête (la recherche et les trois autres façons) ;
+     · « À la une » : les histoires du jour en grandes cartes qui défilent seules (à la manière des cartes Aujourd'hui de
+       l'App Store) — qui est en direct, la séance du jour, le payout de la semaine, le trader de la semaine, l'analyse
+       qui fait parler, le challenge validé — ; le point du moment se remplit, le survol, le focus ou un geste arrêtent
+       le défilement, et le bouton pause ;
+     · « Des traders à découvrir » : Pour toi (ceux que suivent tes abonnements, qui tradent chez tes prop firms, avec
+       ton style, dans ta ville), les plus suivis, les plus performants — leurs 4 dernières semaines en pastilles,
+       jamais un montant ;
+     · « Par prop firm » : qui trade où dans la communauté ; une feuille par firme (ses traders, leurs publications,
+       son guide) ;
+     · « À explorer » : la mosaïque, filtrée (Tout, Séances, Payouts, Analyses, Vérifiées, les tags du moment). */
+Object.assign(CM_IC,{
+  pause:'<rect class="p" x="6.4" y="5" width="3.8" height="14" rx="1.3"/><rect class="p" x="13.8" y="5" width="3.8" height="14" rx="1.3"/>',
+  jouer:'<path class="p" d="M8.2 5.1v13.8a.9.9 0 0 0 1.37.77l10.6-6.9a.9.9 0 0 0 0-1.53L9.57 4.33A.9.9 0 0 0 8.2 5.1z"/>',
+  direct:'<circle class="p" cx="12" cy="12" r="2.3"/><path d="M8.3 8.3a5.3 5.3 0 0 0 0 7.4M15.7 8.3a5.3 5.3 0 0 1 0 7.4M5.5 5.5a9.2 9.2 0 0 0 0 13M18.5 5.5a9.2 9.2 0 0 1 0 13"/>',
+  tag:'<path d="M3.5 12.6V4.8c0-.7.6-1.3 1.3-1.3h7.8l8 8a1.3 1.3 0 0 1 0 1.8l-7 7a1.3 1.3 0 0 1-1.8 0z"/><circle cx="8" cy="8" r="1.4"/>'
+});
+var EX_TR=[['toi','Pour toi'],['pop','Les plus suivis'],['perf','Les plus performants']];
+var EX_FILTRES=[['tout','Tout','etincelle'],['seance','Séances','courbe'],['payout','Payouts','payout'],['analyse','Analyses','globe'],['verif','Vérifiées','verifie']];
+var EX_UNE_S=8; // secondes d'une carte « À la une »
+
 function exRendre(host){
   sfIndexer();
-  var D=exDonnees();
+  var D=exDonnees(); EX.D=D;
   var q=document.getElementById('ex-q'), foc=!!(q&&document.activeElement===q), pos=q?q.selectionStart:0;
-  // Un rail de profils garde son défilement quand la page se redessine (après « Suivre », par exemple).
-  var sc={}; document.querySelectorAll('.cm-xp-s[data-k] .cm-xp-r').forEach(function(r){sc[r.closest('.cm-xp-s').dataset.k]=r.scrollLeft});
-  host.innerHTML='<div class="cm-xp" data-casse="non">'
-    +exTrouverHTML()
-    +(soc.public===null?exProfilsSqHTML():exProfilsHTML('pop',D.pop)+exProfilsHTML('perf',D.perf))
-    +exMosaiqueHTML(D.posts)
+  // Un rail garde son défilement quand la page se redessine (après « Suivre », par exemple) ; « À la une » reprend sa
+  // carte du moment (EX.une, exUneLier).
+  var sc={}; host.querySelectorAll('.cm-xp [data-k]:not(.cm-xp-une) .cm-xp-r').forEach(function(r){sc[r.closest('[data-k]').dataset.k]=r.scrollLeft});
+  var arrivee=!host.querySelector('.cm-xp')&&!cmCalme();
+  host.innerHTML='<div class="cm-xp'+(arrivee?' cm-xp-arr':'')+'" data-casse="non">'
+    +exTeteHTML()
+    +exUneHTML(D)
+    +exTradersHTML(D)
+    +exFirmesHTML(D)
+    +exMosaiqueHTML(D)
   +'</div>';
-  host.querySelectorAll('.cm-xp-s[data-k] .cm-xp-r').forEach(function(r){var v=sc[r.closest('.cm-xp-s').dataset.k];if(v){r.style.scrollBehavior='auto';r.scrollLeft=v;r.style.scrollBehavior=''}});
+  host.querySelectorAll('.cm-xp [data-k]:not(.cm-xp-une) .cm-xp-r').forEach(function(r){var v=sc[r.closest('[data-k]').dataset.k];if(v){r.style.scrollBehavior='auto';r.scrollLeft=v;r.style.scrollBehavior=''}});
   if(foc){var q2=document.getElementById('ex-q');if(q2){q2.focus();try{q2.setSelectionRange(pos,pos)}catch(_){}}}
   socImages();
   exRangs();
   cmTuilesVoir(host);
+  exUneLier(host);
+  if(arrivee)setTimeout(function(){var x=host.querySelector('.cm-xp-arr');if(x)x.classList.remove('cm-xp-arr')},1400);
 }
-/* Le chargement des profils mis en avant : des cartes grises, immobiles. */
-function exProfilsSqHTML(){
-  return '<section class="cm-xp-s" aria-busy="true"><header class="cm-xp-h"><div><i class="sq" style="width:180px;height:22px"></i></div></header>'
-    +'<div class="cm-xp-sq">'+[0,1,2,3,4,5].map(function(){return '<i class="sq"></i>'}).join('')+'</div></section>';
-}
+
+/* ═══ LES DONNÉES ═══ */
+// Une prop firm, où qu'elle soit écrite (« Apex », « Apex Trader Funding », « APEX 50K ») : celle du comparateur.
+function exFirmeDe(nom){var f=typeof cpfPfTrouver==='function'?cpfPfTrouver(nom):null;return f?{k:'id:'+f.id,nom:f.nom,id:f.id}:{k:'n:'+sfNorm(nom),nom:String(nom||'').trim(),id:''}}
+function exFirmeCle(nom){return exFirmeDe(nom).k}
+function exPub(uid){return (soc.public||[]).find(function(x){return x.uid===uid})||null}
 function exDonnees(){
-  var moi=sfMoi(), m=todayISO().slice(0,7), eng={}, pub={};
+  var moi=sfMoi(), S=socProfil(), m=todayISO().slice(0,7), d14=svIsoDec(todayISO(),-13), eng={}, pub={};
   (soc.posts||[]).forEach(function(p){
     if(!p||sfPrive(p.uid))return;
     eng[p.uid]=(eng[p.uid]||0)+sfLikes(p).length+2*(p.nCom||0)+3*cmRepartages(p)+cmNotes(p).length;
     pub[p.uid]=(pub[p.uid]||0)+1;
   });
+  var PU={}; (soc.public||[]).forEach(function(u){if(u&&u.uid)PU[u.uid]=u});
+  var mesSuivis=(S.suivis||[]).slice(), mesF=(typeof spFirmesMoi==='function'?spFirmesMoi():[]).map(exFirmeCle), mesT=(S.tags||[]).map(sfNorm), maV=exVille(S.ville);
   var X=(soc.public||[]).filter(function(u){return u&&u.uid!==moi&&u.pseudo&&u.pseudo!=='Privé'&&!u.prive&&!sfPrive(u.uid)}).map(function(u){
-    var J=(u.stats&&u.stats.jours)||{}, pay=0, v=0, s=0;
-    Object.keys(J).forEach(function(i){if(i.slice(0,7)!==m)return;var j=J[i]||{};if(Number(j.pay)>0)pay+=Number(j.pn)||1;if(Number(j.pnl)){s++;if(j.pnl>0)v++}});
+    var J=(u.stats&&u.stats.jours)||{}, pay=0, v=0, s=0, act=0;
+    Object.keys(J).forEach(function(i){var j=J[i]||{};if(i>=d14&&Number(j.pnl))act++;if(i.slice(0,7)!==m)return;if(Number(j.pay)>0)pay+=Number(j.pn)||1;if(Number(j.pnl)){s++;if(j.pnl>0)v++}});
     var ab=spAbonnes(u.uid).length, ser=sfSerie(J);
-    return {u:u,ab:ab,eng:eng[u.uid]||0,pub:pub[u.uid]||0,pay:pay,v:v,s:s,ser:ser,pop:ab*3+(eng[u.uid]||0)+(pub[u.uid]||0),perf:pay*100+ser*6+v*2};
+    var communs=mesSuivis.filter(function(x){return x!==u.uid&&x!==moi&&PU[x]&&!PU[x].prive&&(PU[x].suivis||[]).indexOf(u.uid)>=0});
+    var fC=(u.firmes||[]).filter(function(f){return mesF.indexOf(exFirmeCle(f))>=0});
+    var tC=(u.tags||[]).filter(function(t){return mesT.indexOf(sfNorm(t))>=0});
+    var vC=!!maV&&exVille(u.ville)===maV, suivi=sfEtatSuivi(u.uid).on;
+    return {u:u,ab:ab,eng:eng[u.uid]||0,pub:pub[u.uid]||0,pay:pay,v:v,s:s,ser:ser,act:act,communs:communs,fC:fC,tC:tC,vC:vC,suivi:suivi,
+      pop:ab*3+(eng[u.uid]||0)+(pub[u.uid]||0),perf:pay*100+ser*6+v*2,
+      toi:communs.length*4+fC.length*2+tC.length*1.5+(vC?2:0)+Math.min(ab,10)*.3+(act?1:0)};
   });
   var pop=X.filter(function(x){return x.pop>0}).sort(function(a,b){return b.pop-a.pop||b.ab-a.ab||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,12);
   var perf=X.filter(function(x){return x.perf>0}).sort(function(a,b){return b.perf-a.perf||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,12);
+  // Pour toi : ceux qu'on ne suit pas encore, de ce qui nous rapproche ; complété par les plus actifs.
+  var toi=X.filter(function(x){return !x.suivi&&x.toi>=1.5}).sort(function(a,b){return b.toi-a.toi||b.pop-a.pop||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,12);
+  if(toi.length<6)X.filter(function(x){return !x.suivi&&toi.indexOf(x)<0&&(x.pop>0||x.perf>0||x.act)})
+    .sort(function(a,b){return (b.pop+b.perf)-(a.pop+a.perf)||a.u.pseudo.localeCompare(b.u.pseudo)}).slice(0,6-toi.length).forEach(function(x){toi.push(x)});
   var lim=Date.now()-30*864e5;
-  var posts=(soc.posts||[]).filter(function(p){return p&&p.uid!==moi&&!sfPrive(p.uid)&&Number(p.cree)>lim&&!cmEnv(p).rp})
+  var recents=(soc.posts||[]).filter(function(p){return p&&!sfPrive(p.uid)&&Number(p.cree)>lim&&!cmEnv(p).rp});
+  var posts=recents.filter(function(p){return p.uid!==moi})
     .map(function(p){var E=cmEnv(p);return {p:p,sc:sfLikes(p).length*2+(p.nCom||0)*3+cmRepartages(p)*4+cmNotes(p).length*2+(p.img?1:0)+(E.g?2:0)+(E.pay||E.chal?2:0)}})
-    .sort(function(a,b){return b.sc-a.sc||Number(b.p.cree)-Number(a.p.cree)}).map(function(x){return x.p}).slice(0,30);
-  return {pop:pop,perf:perf,posts:posts};
+    .sort(function(a,b){return b.sc-a.sc||Number(b.p.cree)-Number(a.p.cree)}).map(function(x){return x.p}).slice(0,60);
+  return {X:X,pop:pop,perf:perf,toi:toi,posts:posts,tags:exTags(recents),firmes:exFirmes(recents),une:exUne(X,recents)};
+}
+// Les tags du moment : ceux d'au moins deux publications des 30 derniers jours.
+function exTags(L){
+  var T={};
+  L.forEach(function(p){var vu={};String(sfTexte(p)||'').replace(/(^|\s)#([\wÀ-ÿ]{2,30})/g,function(m,a,t){var k=t.toLowerCase();if(vu[k]||/^\d+$/.test(k))return m;vu[k]=1;(T[k]=T[k]||{t:t,n:0}).n++;return m})});
+  return Object.keys(T).map(function(k){return {k:k,t:T[k].t,n:T[k].n}}).filter(function(x){return x.n>=2}).sort(function(a,b){return b.n-a.n||a.k.localeCompare(b.k)}).slice(0,6);
+}
+// Les prop firms de la communauté : leurs traders (les firmes de chaque profil public, la tienne comprise) et ce qui
+// a été publié sur elles (un payout, un challenge validé, le graphique d'une séance), sur 30 jours.
+function exFirmes(L){
+  var M={}, moi=sfMoi(), S=socProfil();
+  var ajoute=function(nom,uid){var F=exFirmeDe(nom);if(!F.nom)return;var x=M[F.k]=M[F.k]||{k:F.k,nom:F.nom,id:F.id,uids:[],posts:[],pay:0};if(uid&&x.uids.indexOf(uid)<0)x.uids.push(uid)};
+  (soc.public||[]).forEach(function(u){
+    if(!u||!u.uid||!u.pseudo||u.pseudo==='Privé'||u.prive||sfPrive(u.uid)||u.uid===moi)return;
+    (u.firmes||[]).forEach(function(f){ajoute(f,u.uid)});
+  });
+  if(!S.prive&&S.pseudo&&typeof spFirmesMoi==='function')spFirmesMoi().forEach(function(f){ajoute(f,moi)});
+  L.forEach(function(p){
+    var E=cmEnv(p), fs=[];
+    if(E.pay&&E.pay.f)fs.push(E.pay.f);
+    if(E.chal&&E.chal.f)fs.push(E.chal.f);
+    if(E.g&&E.g.f)fs.push(E.g.f);
+    var vu={};
+    fs.forEach(function(f){var k=exFirmeCle(f);if(vu[k]||!M[k])return;vu[k]=1;M[k].posts.push(p);if(E.pay)M[k].pay++})
+  });
+  // une firme où tu es seul n'a rien à explorer
+  return Object.keys(M).map(function(k){return M[k]}).filter(function(x){return x.uids.some(function(u){return u!==moi})})
+    .sort(function(a,b){return b.uids.length-a.uids.length||b.posts.length-a.posts.length||a.nom.localeCompare(b.nom)});
+}
+// Les histoires du jour : chacune une seule fois, les meilleures de la semaine (sinon du mois).
+function exUne(X,L){
+  var moi=sfMoi(), L7=L.filter(function(p){return Number(p.cree)>Date.now()-7*864e5}), U=[];
+  var sc=function(p){return sfLikes(p).length*2+(p.nCom||0)*3+cmRepartages(p)*4+cmNotes(p).length*2};
+  var meilleur=function(f){var a=L7.filter(f);if(!a.length)a=L.filter(f);a=a.filter(function(p){return p.uid!==moi});
+    return a.sort(function(x,y){return sc(y)-sc(x)||Number(y.cree)-Number(x.cree)})[0]||null};
+  if(typeof cmlListe==='function')cmlListe().filter(function(u){return u!==moi}).slice(0,1).forEach(function(u){U.push({k:'live',uid:u})});
+  var s=meilleur(function(p){var E=cmEnv(p);return !!(E.s||E.g)&&cmCat(p)==='seance'&&exPts(E).length>2});
+  if(s)U.push({k:'seance',p:s});
+  var py=meilleur(function(p){var E=cmEnv(p);return !!(E.pay&&p.img)});
+  if(py)U.push({k:'payout',p:py});
+  var t=X.filter(function(x){return x.perf>0}).sort(function(a,b){return b.perf-a.perf||b.pop-a.pop})[0]||X.filter(function(x){return x.pop>0}).sort(function(a,b){return b.pop-a.pop})[0];
+  if(t)U.push({k:'trader',x:t});
+  var an=meilleur(function(p){return /^(analyse|macro|micro)$/.test(cmCat(p))&&!!sfTexte(p)});
+  if(an)U.push({k:'analyse',p:an});
+  var ch=meilleur(function(p){var E=cmEnv(p);return !!(E.chal&&p.img)});
+  if(ch)U.push({k:'chal',p:ch});
+  return U.slice(0,6);
+}
+// La courbe d'une séance publiée : la sienne, sinon le cumul de ses trades.
+function exPts(E){
+  if(E.s&&Array.isArray(E.s.pts)&&E.s.pts.length>1)return E.s.pts;
+  var t=E.g&&Array.isArray(E.g.t)?E.g.t:[], c=0, P=[0];
+  t.forEach(function(x){var n=Number(String(x).split('|')[6]);if(isFinite(n)){c+=n;P.push(Math.round(c*100)/100)}});
+  return P.length>1?P:[];
+}
+function exSigle(nom){var m=String(nom||'').replace(/[^A-Za-zÀ-ÿ0-9 ]/g,' ').trim().split(/\s+/).filter(Boolean);return (m.length>1?m[0].charAt(0)+m[1].charAt(0):String(m[0]||'?').slice(0,2)).toUpperCase()}
+
+/* ═══ EN TÊTE : EXPLORER, TROUVER VOS TRADERS ═══ */
+function exTeteHTML(){
+  return '<header class="cm-xp-top">'
+    +'<div class="cm-xp-titre"><h2>Explorer</h2><p>Les traders, les séances et les payouts de la communauté.</p></div>'
+    +exTrouverHTML()
+  +'</header>';
+}
+
+/* ═══ À LA UNE ═══ */
+function exUneHTML(D){
+  if(soc.posts===null||soc.public===null)return '<section class="cm-xp-s cm-xp-une" aria-busy="true"><div class="cm-xp-une-sq"><i class="sq"></i><i class="sq"></i></div></section>';
+  var U=D.une, n=U.length; if(!n)return '';
+  EX.une=Math.min(EX.une||0,n-1);
+  CM.listes=CM.listes||{}; CM.listes.une=U.filter(function(x){return x.p}).map(function(x){return x.p.id});
+  var auto=n>1&&!cmCalme()&&!EX.uneArret&&window.JD_XP_AUTO!==false;
+  var date=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  return '<section class="cm-xp-s cm-xp-une'+(auto?' auto':'')+(EX.unePause?' pause':'')+(EX.uneVu||cmCalme()?' vu':'')+'" data-k="une" aria-roledescription="carrousel" aria-labelledby="cm-xp-une-t">'
+    +'<header class="cm-xp-h"><div><span class="cm-xp-sur">'+esc(date)+'</span><h3 id="cm-xp-une-t">À la une</h3></div>'
+      +(n>1?'<div class="cm-xp-nav cm-xp-une-nav">'
+        +(auto?'<button type="button" class="cm-rond cm-xp-une-p" onclick="exUnePause()" aria-label="'+(EX.unePause?'Reprendre le défilement':'Mettre en pause le défilement')+'">'+cmI(EX.unePause?'jouer':'pause')+'</button>':'')
+        +'<button type="button" class="cm-rond" aria-label="Carte précédente" onclick="exUneAller(-1,true)">'+cmI('gauche')+'</button>'
+        +'<button type="button" class="cm-rond" aria-label="Carte suivante" onclick="exUneAller(1,true)">'+cmI('droite')+'</button></div>':'')
+    +'</header>'
+    +'<div class="cm-xp-r cm-xp-une-r" role="list" onscroll="exUneDefile(this)">'+U.map(function(x,i){return exUneCarteHTML(x,i,n)}).join('')+'</div>'
+    +(n>1?'<div class="cm-xp-une-pts" role="group" aria-label="Les cartes à la une">'+U.map(function(x,i){
+        return '<button type="button" class="cm-xp-une-pt'+(i===EX.une?' on':'')+'" aria-label="Carte '+(i+1)+' sur '+n+'"'+(i===EX.une?' aria-current="true"':'')+' onclick="exUneVers('+i+',true)"><i style="--d:'+EX_UNE_S+'s"></i></button>';
+      }).join('')+'</div>':'')
+  +'</section>';
+}
+function exUneCarteHTML(x,i,n){
+  var E=x.p?cmEnv(x.p):{}, p=x.p, uid=p?p.uid:x.k==='trader'?x.x.u.uid:x.uid, nom=p?(p.pseudo||sf.noms[p.uid]||'Trader'):x.k==='trader'?x.x.u.pseudo:(sf.noms[uid]||'Un trader');
+  var pid=p?esc(p.id):'', U=esc(uid), lab='', ic='', h='', s='', meta='', vis='', act='', ouvre='';
+  var extrait=function(t,max){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>max?t.slice(0,max-1).replace(/\s+\S*$/,'')+'…':t};
+  var txt=p?sfTexte(p):'';
+  if(x.k==='live'){
+    var dc=typeof cmlDoc==='function'?cmlDoc(uid):null, depuis=dc&&dc.deb?new Date(Number(dc.deb)).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'';
+    lab='En direct'; ic='direct'; h=esc(nom)+' trade en ce moment';
+    s='Sa séance en différé'+(dc&&dc.del?' de '+dc.del+' min':'')+(depuis?', depuis '+depuis:'')+'.';
+    ouvre='cmlVoir(\''+U+'\')';
+    vis='<span class="cm-une-live"><span class="cm-une-lr cml-live">'+svBouclier(uid,nom,'xl')+'</span><i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('direct')+'Voir sa séance</button>';
+  }else if(x.k==='seance'){
+    var pts=exPts(E), net=E.s&&E.s.net!=null?E.s.net:E.g?E.g.net:pts[pts.length-1], nT=E.s&&E.s.n||E.g&&E.g.n||0, up=Number(net)>=0;
+    var vrf=!!((E.g&&E.g.v)||(E.s&&E.s.v));
+    lab='La séance du jour'; ic='courbe';
+    h=esc((E.s&&E.s.titre)||('Sa séance du '+new Date((E.g&&E.g.iso||(E.s&&E.s.iso)||todayISO())+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));
+    s=txt?'« '+esc(extrait(txt,120))+' »':cmPl(nT,'trade')+(vrf?' · vérifiée par Tradovate':'');
+    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    vis='<span class="cm-une-g" data-montant="seance"><span class="cm-une-gh"><b class="cm-une-net '+(up?'hausse':'baisse')+'">'+tvSigne(Number(net)||0)+'</b>'
+      +'<em>'+cmPl(nT,'trade')+(E.g&&E.g.sym?' · '+esc(E.g.sym):'')+'</em>'+(vrf&&typeof cmVerifieeHTML==='function'?cmVerifieeHTML({v:1}):'')+'</span>'+sfCourbe(pts,null,{h:200})+'</span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('courbe')+'Voir la séance</button>';
+  }else if(x.k==='payout'||x.k==='chal'){
+    var Y=x.k==='payout'?E.pay:E.chal, f=Y&&(Y.f||'')||'';
+    lab=x.k==='payout'?'Le payout de la semaine':'Challenge validé'; ic=x.k==='payout'?'payout':'check';
+    h=x.k==='payout'?(Y&&Y.n?'Payout n°'+Y.n:'Payout')+(f?' chez '+esc(f):''):(Y&&Y.c?esc(Y.c)+' validé':'Challenge validé');
+    s=txt?'« '+esc(extrait(txt,120))+' »':(Y&&Y.cert?'Certifié par son certificat de la prop firm':'');
+    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    vis='<span class="cm-une-img"><img data-pid="'+pid+'" alt="'+esc((x.k==='payout'?'Le certificat du payout de ':'Le certificat du challenge de ')+nom)+'"/></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI(ic)+'Voir la publication</button>';
+  }else if(x.k==='trader'){
+    var T=x.x, C=CM_COUV[(T.u.couv|0)%CM_COUV.length], e=sfEtatSuivi(uid);
+    lab='Le trader de la semaine'; ic='trophee'; h=esc(nom);
+    s=esc(exSousPerf(T))+(T.ab?' · '+cmPl(T.ab,'abonné'):'');
+    meta=[T.u.ville,(T.u.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
+    ouvre='sfProfil(\''+U+'\')';
+    vis='<span class="cm-une-tr" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'+svBouclier(uid,nom,'xl')+'<span class="cm-une-4">'+svCal4HTML((T.u.stats&&T.u.stats.jours)||{})+'</span></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('profil')+'Voir le profil</button>'
+      +(uid!==sfMoi()?'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+U+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>':'');
+  }else if(x.k==='analyse'){
+    var cat=cmCat(p), CC=CM_CATS[cat]||CM_CATS.analyse;
+    lab='L’analyse qui fait parler'; ic=CC.ic;
+    h='« '+esc(extrait(txt,96))+' »';
+    s=CC.l+' · '+cmPl(p.nCom||0,'commentaire')+' · '+cmPl(sfLikes(p).length,'like');
+    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
+    vis=p.img?'<span class="cm-une-img"><img data-pid="'+pid+'" alt="'+esc('L’image de l’analyse de '+nom)+'"/></span>'
+      :'<span class="cm-une-cit"><b aria-hidden="true">“</b><span>'+esc(extrait(txt,220))+'</span></span>';
+    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('bulle')+'Lire l’analyse</button>';
+  }
+  var qui=x.k==='trader'?'':'<span class="cm-une-q">'+cmAv(uid,nom,'s')+'<span class="cm-une-qt">'+cmNomLien(uid,nom)+(meta?'<em>'+esc(meta)+'</em>':'')+'</span></span>';
+  if(x.k==='trader'&&meta)qui='<span class="cm-une-q seul"><em>'+cmI('pin')+esc(meta)+'</em></span>';
+  return '<article class="cm-une k-'+x.k+(i===EX.une?' on':'')+'" role="listitem" aria-roledescription="carte" aria-label="'+(i+1)+' sur '+n+' : '+esc(lab)+'" data-i="'+i+'">'
+    +'<div class="cm-une-t">'
+      +'<span class="cm-une-l">'+cmI(ic)+esc(lab)+'</span>'
+      +'<h4 class="cm-une-h">'+h+'</h4>'
+      +(s?'<p class="cm-une-s">'+s+'</p>':'')
+      +qui
+      +'<div class="cm-une-a">'+act+'</div>'
+    +'</div>'
+    +'<div class="cm-une-v" aria-hidden="true" onclick="'+ouvre+'">'+vis+'</div>'
+  +'</article>';
+}
+// Le défilement seul : le point du moment se remplit (CSS), puis la carte suivante ; le survol, le focus, la pause
+// ou un geste l'arrêtent (une fois la main prise, il ne repart plus de la visite).
+function exUneLier(host){
+  var S=host.querySelector('.cm-xp-une'); if(!S)return;
+  var r=S.querySelector('.cm-xp-une-r'); if(!r)return;
+  // la carte du moment, sans glisser (la page s'est redessinée)
+  if(EX.une){r.style.scrollBehavior='auto';r.scrollLeft=exUneX(r,EX.une);r.style.scrollBehavior=''}
+  S.addEventListener('animationend',function(e){var t=e.target;if(t&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cm-xp-une-pt')&&S.classList.contains('auto')&&!S.classList.contains('pause'))exUneAller(1)});
+  // la main prise : un doigt, un clic, la molette en largeur, les flèches
+  r.addEventListener('pointerdown',exUneMain,{passive:true});
+  r.addEventListener('wheel',function(e){if(Math.abs(e.deltaX)>Math.abs(e.deltaY))exUneMain()},{passive:true});
+  // ← → d'une carte à l'autre quand le focus est dans le carrousel (le focus suit la carte)
+  S.addEventListener('keydown',function(e){
+    if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+    var a=document.activeElement; if(!a||!r.contains(a)||/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
+    e.preventDefault(); exUneAller(e.key==='ArrowRight'?1:-1,true);
+    var c=r.children[EX.une], b=c&&c.querySelector('.cm-une-a button'); if(b)b.focus({preventScroll:true});
+  });
+  if('IntersectionObserver' in window){
+    if(EX.uneObs)EX.uneObs.disconnect();
+    // vue une fois : la courbe d'une séance se trace ; hors de l'écran, le défilement attend
+    EX.uneObs=new IntersectionObserver(function(es){es.forEach(function(en){S.classList.toggle('hors',!en.isIntersecting);if(en.isIntersecting){EX.uneVu=true;S.classList.add('vu')}})},{threshold:.35});
+    EX.uneObs.observe(S);
+  }else S.classList.add('vu');
+}
+function exUneX(r,i){var c=r.children[i];return c?c.offsetLeft-r.firstElementChild.offsetLeft:0}
+function exUneVers(i,main){
+  var S=document.querySelector('.cm-xp-une'), r=S&&S.querySelector('.cm-xp-une-r'); if(!r)return;
+  var n=r.children.length; if(!n)return;
+  i=((i%n)+n)%n; EX.une=i;
+  if(main)exUneMain();
+  r.scrollTo({left:exUneX(r,i),behavior:cmCalme()?'auto':'smooth'});
+  exUnePoints(S,i);
+}
+function exUneAller(s,main){exUneVers((EX.une||0)+s,main)}
+function exUnePoints(S,i){
+  [].forEach.call(S.querySelectorAll('.cm-xp-une-pt'),function(b,k){var on=k===i;
+    if(on&&b.classList.contains('on'))return;
+    b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current');
+    // le remplissage repart de zéro sur le point du moment
+    var x=b.querySelector('i');if(x&&on){x.style.animation='none';void x.offsetWidth;x.style.animation=''}});
+  [].forEach.call(S.querySelectorAll('.cm-une'),function(c,k){c.classList.toggle('on',k===i)});
+}
+// Un geste : la main est prise, le défilement s'arrête pour la visite.
+function exUneMain(){
+  if(EX.uneArret)return; EX.uneArret=true;
+  var S=document.querySelector('.cm-xp-une'); if(!S)return;
+  S.classList.remove('auto');
+  var b=S.querySelector('.cm-xp-une-p'); if(b)b.remove();
+}
+function exUnePause(){
+  EX.unePause=!EX.unePause;
+  var S=document.querySelector('.cm-xp-une'); if(!S)return;
+  S.classList.toggle('pause',EX.unePause);
+  var b=S.querySelector('.cm-xp-une-p');
+  if(b){b.innerHTML=cmI(EX.unePause?'jouer':'pause');b.setAttribute('aria-label',EX.unePause?'Reprendre le défilement':'Mettre en pause le défilement')}
+}
+function exUneDefile(r){
+  clearTimeout(EX.uneT);
+  EX.uneT=setTimeout(function(){
+    var S=r.closest('.cm-xp-une'), n=r.children.length, best=0, d=1e9;
+    for(var k=0;k<n;k++){var x=Math.abs(exUneX(r,k)-r.scrollLeft);if(x<d){d=x;best=k}}
+    if(best!==EX.une){EX.une=best;exUnePoints(S,best)}
+  },90);
+}
+
+/* ═══ DES TRADERS À DÉCOUVRIR ═══ */
+function exTrCle(D){return EX.tr||(D.toi.length>=3?'toi':D.pop.length?'pop':'perf')}
+function exTradersHTML(D){
+  if(soc.public===null)return exProfilsSqHTML();
+  var k=exTrCle(D), L=D[k]||[];
+  if(!D.toi.length&&!D.pop.length&&!D.perf.length)return '';
+  return '<section class="cm-xp-s cm-xp-trd" data-k="tr" aria-labelledby="cm-xp-trd-t">'
+    +'<header class="cm-xp-h"><div><h3 id="cm-xp-trd-t">Des traders à découvrir</h3><span>'+exTrSous(k)+'</span></div>'
+      +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
+    +'<div class="cm-xp-seg" role="radiogroup" aria-label="Quels traders" onkeydown="exSegTouche(event)">'+EX_TR.map(function(x){var on=x[0]===k;
+        return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-v="'+x[0]+'" onclick="exTraders(\''+x[0]+'\')">'+x[1]+(D[x[0]]&&D[x[0]].length?'':'')+'</button>'}).join('')+'</div>'
+    +(L.length?'<div class="cm-xp-r" role="list">'+L.map(function(x,i){return exCarteHTML(x,i,k)}).join('')+'</div>'
+      :'<p class="cm-xp-vide">'+cmI('traders')+(k==='toi'?'Tu suis déjà les traders qui te ressemblent : regarde les plus suivis ou les plus performants.':'Personne pour l’instant.')+'</p>')
+  +'</section>';
+}
+function exTrSous(k){return k==='toi'?'Ceux que suivent tes abonnements, chez tes prop firms, avec ton style':k==='pop'?'Abonnés, likes et repartages':'Payouts certifiés du mois et séries vertes, jamais un montant'}
+// Pourquoi lui : ceux qui le suivent parmi tes abonnements, sinon une prop firm, un style, la ville.
+function exRaison(x,k){
+  if(k==='pop')return {t:cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''),pile:[]};
+  if(k==='perf')return {t:exSousPerf(x,true).join(' · '),pile:[]};
+  if(x.communs.length){var n0=sf.noms[x.communs[0]]||'un trader';return {t:'Suivi par '+n0+(x.communs.length>1?' et '+cmPl(x.communs.length-1,'autre'):''),pile:x.communs.slice(0,3)}}
+  if(x.fC.length)return {t:'Trade aussi chez '+exFirmeDe(x.fC[0]).nom,pile:[],f:x.fC[0]};
+  if(x.tC.length)return {t:x.tC.slice(0,2).join(' · ')+', comme toi',pile:[]};
+  if(x.vC)return {t:'Dans ta ville',pile:[]};
+  if(x.act)return {t:cmPl(x.act,'séance')+' ces deux semaines',pile:[]};
+  return {t:cmPl(x.ab,'abonné'),pile:[]};
+}
+function exCarteHTML(x,i,k){
+  var u=x.u, e=sfEtatSuivi(u.uid), nom=u.pseudo, C=CM_COUV[(u.couv|0)%CM_COUV.length], R=exRaison(x,k);
+  var story=(sf.stories||[]).some(function(s){return s.uid===u.uid}), live=typeof cmlEnDirect==='function'&&cmlEnDirect(u.uid);
+  var lieu=[u.ville?String(u.ville).split(',')[0]:'',(u.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
+  var vrf=typeof svVerifie==='function'&&svVerifie(u.uid);
+  var pile=R.pile.length?'<span class="cm-pile" aria-hidden="true">'+R.pile.map(function(v){return '<span class="cm-pile-a">'+cmAv(v,sf.noms[v],'xs',false)+'</span>'}).join('')+'</span>':R.f?'<span class="cm-xp-pc-fl" aria-hidden="true">'+fLogo(R.f,'sm')+'</span>':'';
+  return '<div class="cm-xp-pc" role="listitem" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
+    +'<span class="cm-xp-pc-cv" aria-hidden="true"></span>'
+    +(k!=='toi'?'<span class="cm-xp-rg" aria-hidden="true">'+(i+1)+'</span>':'')
+    +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+R.t+(lieu?' · '+lieu:''))+'">'
+      +'<span class="cm-xp-av'+(live?' cml-live':story?' story':'')+'">'+svBouclier(u.uid,nom,'lg')+(live?'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>':'')+'</span>'
+      +'<b>'+esc(nom)+(vrf?'<span class="cm-xp-ok" aria-hidden="true">'+cmI('verifie')+'</span>':'')+'</b>'
+      +'<em>'+esc(lieu||'Trader de futures')+'</em>'
+    +'</button>'
+    +'<span class="cm-xp-pc-4" aria-hidden="true">'+exMini4((u.stats&&u.stats.jours)||{})+'</span>'
+    +'<span class="cm-xp-pc-r">'+pile+'<span>'+esc(R.t)+'</span></span>'
+    +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
+  +'</div>';
+}
+// Les 4 dernières semaines en vingt pastilles (les jours de bourse) : vert ou rouge plein, gris sans séance.
+function exMini4(J){
+  var auj=new Date(todayISO()+'T00:00:00'), lun=new Date(auj); lun.setDate(auj.getDate()-((auj.getDay()+6)%7)-21);
+  var h='';
+  for(var w=0;w<4;w++)for(var d=0;d<5;d++){
+    var x=new Date(lun); x.setDate(lun.getDate()+w*7+d);
+    if(x>auj){h+='<i class="f"></i>';continue}
+    var j=J[spIso(x)]||{};
+    h+='<i class="'+(Number(j.pnl)>0?'g':Number(j.pnl)<0?'r':'o')+(Number(j.pay)>0?' pay':'')+'"></i>';
+  }
+  return h;
+}
+function exTraders(k){
+  EX.tr=k;
+  var S=document.querySelector('.cm-xp-trd'); if(!S||!EX.D)return;
+  var tmp=document.createElement('div'); tmp.innerHTML=exTradersHTML(EX.D);
+  var n=tmp.firstElementChild; S.replaceWith(n);
+  exRangs();
+  var b=n.querySelector('.cm-xp-seg [aria-checked=true]'); if(b)b.focus({preventScroll:true});
+}
+function exSegTouche(e){
+  var L=[].slice.call(e.currentTarget.querySelectorAll('button')), i=L.indexOf(document.activeElement); if(i<0)return;
+  var j=e.key==='ArrowRight'||e.key==='ArrowDown'?i+1:e.key==='ArrowLeft'||e.key==='ArrowUp'?i-1:e.key==='Home'?0:e.key==='End'?L.length-1:null;
+  if(j==null)return; e.preventDefault(); j=(j+L.length)%L.length; L[j].click();
+}
+
+/* ═══ PAR PROP FIRM ═══ */
+function exFirmesHTML(D){
+  if(soc.public===null)return '';
+  var F=D.firmes; if(!F.length)return '';
+  EX.firmes={}; F.forEach(function(x){EX.firmes[x.k]=x});
+  var max=EX.firmesTout?F.length:8, moi=sfMoi();
+  return '<section class="cm-xp-s cm-xp-fm" aria-labelledby="cm-xp-fm-t">'
+    +'<header class="cm-xp-h"><div><h3 id="cm-xp-fm-t">Par prop firm</h3><span>Qui trade où dans la communauté</span></div></header>'
+    +'<div class="cm-xp-fg">'+F.slice(0,max).map(function(x){
+      var L=fLogo(x.nom,''), sig=exSigle(x.nom);
+      var toi=x.uids.indexOf(moi)>=0, autres=x.uids.filter(function(u){return u!==moi});
+      var meta=cmPl(x.uids.length,'trader')+(x.pay?' · '+cmPl(x.pay,'payout partagé','payouts partagés'):x.posts.length?' · '+cmPl(x.posts.length,'publication'):'');
+      return '<button type="button" class="cm-xp-fc" onclick="exFirmeOuvrir(\''+esc(x.k)+'\')" aria-label="'+esc(x.nom+' : '+meta+(toi?', dont toi':''))+'">'
+        +'<span class="cm-xp-fc-lg'+(L?' logo':'')+'" aria-hidden="true">'+(L||'<i>'+esc(sig)+'</i>')+'</span>'
+        +'<span class="cm-xp-fc-t"><b>'+esc(x.nom)+'</b><em>'+esc(meta)+(toi?' · dont toi':'')+'</em></span>'
+        +(autres.length?'<span class="cm-pile" aria-hidden="true">'+autres.slice(0,3).map(function(v){return '<span class="cm-pile-a">'+cmAv(v,sf.noms[v],'xs',false)+'</span>'}).join('')+'</span>':'')
+        +cmI('droite','ch')
+      +'</button>';
+    }).join('')+'</div>'
+    +(F.length>8?'<button type="button" class="cm-btn cm-xp-plus" onclick="EX.firmesTout=!EX.firmesTout;renderCommu()">'+(EX.firmesTout?'Moins de prop firms':'Voir les '+(F.length-8)+' autres')+'</button>':'')
+  +'</section>';
+}
+function exFirmeOuvrir(k){
+  var F=(EX.firmes||{})[k]; if(!F)return;
+  var moi=sfMoi(), cpf=F.id?F:null, L=fLogo(F.nom,''), sig=exSigle(F.nom);
+  var uids=F.uids.slice().sort(function(a,b){var sa=sfEtatSuivi(a).on?1:0,sb=sfEtatSuivi(b).on?1:0;return (a===moi)-(b===moi)||sb-sa||String(sf.noms[a]||'').localeCompare(String(sf.noms[b]||''))});
+  var ligne=function(u){var n=u===moi?(socProfil().pseudo||'Toi'):(sf.noms[u]||'Trader'), x=sfEtatSuivi(u), pu=exPub(u)||{};
+    var sous=u===moi?'C’est toi':[pu.ville?String(pu.ville).split(',')[0]:'',(pu.tags||[]).slice(0,2).join(' · ')].filter(Boolean).join(' · ');
+    return '<div class="cm-ligne">'+cmAv(u,n,'m',false)+'<span class="cm-l-t"><b class="cm-nom" role="link" tabindex="0" onclick="spFermer(true);sfProfil(\''+esc(u)+'\')" onkeydown="cmEntree(event)">'+esc(n)+'</b>'+(sous?'<em>'+esc(sous)+'</em>':'')+'</span>'
+      +(u!==moi?'<button type="button" class="cm-suivre'+(x.on?' on':'')+'" onclick="sfSuivre(\''+esc(u)+'\').then(function(){exFirmeOuvrir(\''+esc(k)+'\')})">'+x.l+'</button>':'')+'</div>'};
+  var P=F.posts.slice(0,12); CM.listes=CM.listes||{}; CM.listes.xpf=P.map(function(p){return p.id});
+  // une tuile ouvre la publication en grand après avoir rangé la feuille
+  var tuiles=P.map(function(p){return cmTuileHTML(p,{liste:'xpf'}).replace('onclick="cmPostOuvrir(','onclick="spFermer(true);cmPostOuvrir(')}).join('');
+  var el=cmCalqueOuvrir('<div class="cm-ov-fond" onclick="spFermer()"></div>'
+    +'<div class="cm-sheet cm-sheet-l cm-xp-fs" role="dialog" aria-modal="true" aria-labelledby="cm-sh-t" tabindex="-1">'
+      +'<header class="cm-sheet-h"><span class="cm-xp-fc-lg'+(L?' logo':'')+'" aria-hidden="true">'+(L||'<i>'+esc(sig)+'</i>')+'</span><h3 id="cm-sh-t">'+esc(F.nom)+'</h3><button type="button" class="cm-rond" onclick="spFermer()" aria-label="Fermer" data-focus>'+cmI('croix')+'</button></header>'
+      +'<div class="cm-sheet-b">'
+        +'<div class="cm-xp-fs-k"><div><b>'+F.uids.length+'</b><span>'+(F.uids.length>1?'traders':'trader')+'</span></div><div><b>'+F.pay+'</b><span>'+(F.pay>1?'payouts partagés':'payout partagé')+'</span></div><div><b>'+F.posts.length+'</b><span>'+(F.posts.length>1?'publications':'publication')+'</span></div></div>'
+        +(cpf?'<button type="button" class="cm-btn cm-xp-fs-g" onclick="exFirmeGuide(\''+esc(cpf.id)+'\')">'+cmI('firme')+'Son guide dans le comparateur'+cmI('droite','ch')+'</button>':'')
+        +'<h4 class="cm-sheet-st">Les traders <em class="cm-pastille">'+uids.length+'</em></h4>'+uids.map(ligne).join('')
+        +(tuiles?'<h4 class="cm-sheet-st">Ce qu’ils ont partagé</h4><div class="cm-mur cm-xp-fs-mur" data-carre>'+tuiles+'</div>':'')
+      +'</div>'
+    +'</div>');
+  socImages(); if(el)cmTuilesVoir(el);
+}
+function exFirmeGuide(id){spFermer(true);if(typeof switchView==='function')switchView('comparateur');if(typeof cpfAller==='function')cpfAller('guide',id)}
+
+/* Le chargement des profils mis en avant : des cartes grises, immobiles. */
+function exProfilsSqHTML(){
+  return '<section class="cm-xp-s" aria-busy="true"><header class="cm-xp-h"><div><i class="sq" style="width:180px;height:22px"></i></div></header>'
+    +'<div class="cm-xp-sq">'+[0,1,2,3,4,5].map(function(){return '<i class="sq"></i>'}).join('')+'</div></section>';
 }
 /* Ce qui fait un profil performant, en mots (jamais un montant) : une ligne par raison sur la carte (« court » : le
    titre de la section dit déjà « du mois »), la phrase entière pour un lecteur d'écran. */
@@ -127,42 +510,52 @@ function exSousPerf(x,court){
   if(!t.length)t.push(cmPl(x.v,'jour vert','jours verts')+' ce mois');
   return court?t:t.join(' · ');
 }
-function exProfilsHTML(k,L){
-  if(!L.length)return '';
-  var titre=k==='pop'?'Les plus suivis':'Les plus performants', sous=k==='pop'?'Abonnés, respects et repartages':'Payouts certifiés du mois et séries vertes, jamais un montant';
-  return '<section class="cm-xp-s" data-k="'+k+'" aria-labelledby="cm-xp-'+k+'">'
-    +'<header class="cm-xp-h"><div><h3 id="cm-xp-'+k+'">'+titre+'</h3><span>'+sous+'</span></div>'
-      +'<div class="cm-xp-nav"><button type="button" class="cm-rond" aria-label="Précédents" onclick="exDefiler(this,-1)">'+cmI('gauche')+'</button><button type="button" class="cm-rond" aria-label="Suivants" onclick="exDefiler(this,1)">'+cmI('droite')+'</button></div></header>'
-    +'<div class="cm-xp-r" role="list">'+L.map(function(x,i){
-      var e=sfEtatSuivi(x.u.uid), nom=x.u.pseudo, sub=k==='pop'?cmPl(x.ab,'abonné')+(x.eng?' · '+cmPl(x.eng,'réaction'):''):exSousPerf(x);
-      var vu=k==='pop'?esc(sub):exSousPerf(x,true).map(function(s){return '<span>'+esc(s)+'</span>'}).join('');
-      var story=(sf.stories||[]).some(function(s){return s.uid===x.u.uid}), live=typeof cmlEnDirect==='function'&&cmlEnDirect(x.u.uid);
-      return '<div class="cm-xp-pc" role="listitem">'
-        +'<button type="button" class="cm-xp-pc-a" onclick="sfProfil(\''+esc(x.u.uid)+'\')" aria-label="'+esc(nom+(live?' (en direct)':'')+' : '+sub)+'">'
-          +'<span class="cm-xp-rg">'+(i+1)+'</span><span class="cm-xp-av'+(live?' cml-live':story?' story':'')+'">'+svBouclier(x.u.uid,nom,'lg')+(live?'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>':'')+'</span><b>'+esc(nom)+'</b><em>'+vu+'</em></button>'
-        +'<button type="button" class="cm-suivre'+(e.on?' on':'')+'" onclick="sfSuivre(\''+esc(x.u.uid)+'\')">'+(e.on?'':cmI('suivre'))+e.l+'</button>'
-      +'</div>';
-    }).join('')+'</div></section>';
-}
 function exDefiler(b,s){var r=b.closest('.cm-xp-s').querySelector('.cm-xp-r');if(r)r.scrollBy({left:s*Math.max(200,r.clientWidth*.8),behavior:cmCalme()?'auto':'smooth'})}
 function exRangs(){
-  document.querySelectorAll('.cm-xp-s').forEach(function(s){
+  document.querySelectorAll('.cm-xp-s:not(.cm-xp-une)').forEach(function(s){
     var r=s.querySelector('.cm-xp-r'), n=s.querySelector('.cm-xp-nav'); if(!r||!n)return;
     var maj=function(){var d=r.scrollWidth-r.clientWidth;n.hidden=d<4;var b=n.querySelectorAll('button');if(b[0])b[0].disabled=r.scrollLeft<4;if(b[1])b[1].disabled=r.scrollLeft>d-4};
     if(!r.dataset.l){r.dataset.l='1';r.addEventListener('scroll',maj,{passive:true})}
     maj();
   });
 }
-function exMosaiqueHTML(L){
+
+/* ═══ À EXPLORER : LA MOSAÏQUE, FILTRÉE ═══ */
+function exFiltrePasse(p,f){
+  if(f==='tout')return true;
+  var E=cmEnv(p), c=cmCat(p);
+  if(f==='seance')return c==='seance'||c==='position';
+  if(f==='payout')return c==='payout'||c==='challenge';
+  if(f==='analyse')return /^(analyse|macro|micro)$/.test(c);
+  if(f==='verif')return !!((E.g&&E.g.v)||(E.s&&E.s.v));
+  if(f.charAt(0)==='#'){var k=f.slice(1);return new RegExp('(^|\\s)#'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\wÀ-ÿ])','i').test(sfTexte(p))}
+  return true;
+}
+function exMosaiqueHTML(D){
   var h='<section class="cm-xp-s cm-xp-ms" aria-labelledby="cm-xp-m"><header class="cm-xp-h"><div><h3 id="cm-xp-m">À explorer</h3><span>Les publications qui font réagir ces 30 derniers jours</span></div></header>';
   if(soc.posts===null)return h+'<div class="cm-mur cm-xp-mo" data-carre aria-busy="true">'+[0,1,2,3,4,5,6,7,8].map(function(i){return '<i class="sq cm-tuile-sq'+(i?'':' big')+'"></i>'}).join('')+'</div></section>';
-  if(!L.length)return h+'<div class="cm-mur-vide"><span class="cm-mur-vide-i">'+cmI('explorer')+'</span><b>Rien à explorer pour l’instant</b><span>Les publications de la communauté arriveront ici : une séance, un payout, une analyse.</span>'
+  var T=D.posts;
+  if(!T.length)return h+'<div class="cm-mur-vide"><span class="cm-mur-vide-i">'+cmI('explorer')+'</span><b>Rien à explorer pour l’instant</b><span>Les publications de la communauté arriveront ici : une séance, un payout, une analyse.</span>'
     +'<button type="button" class="cm-btn" onclick="socOnglet(\'fil\')">'+cmI('fil')+'Aller au Fil</button></div></section>';
+  var F=EX_FILTRES.filter(function(x){return x[0]==='tout'||T.some(function(p){return exFiltrePasse(p,x[0])})}).map(function(x){return {v:x[0],l:x[1],ic:x[2],n:x[0]==='tout'?T.length:T.filter(function(p){return exFiltrePasse(p,x[0])}).length}});
+  D.tags.forEach(function(t){var n=T.filter(function(p){return exFiltrePasse(p,'#'+t.k)}).length;if(n)F.push({v:'#'+t.k,l:'#'+t.t,ic:'tag',n:n})});
+  var f=EX.f||'tout'; if(!F.some(function(x){return x.v===f}))f='tout';
+  var L=T.filter(function(p){return exFiltrePasse(p,f)}).slice(0,30);
   CM.listes=CM.listes||{}; CM.listes.xp=L.map(function(p){return p.id});
   // Une grande tuile de temps en temps, à gauche puis à droite (le motif de douze tuiles d'explorer.css) ; pas pour
   // moins de cinq publications (le carré resterait à moitié vide).
   var gros=L.length>=5;
-  return h+'<div class="cm-mur cm-xp-mo" data-carre>'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp'})}).join('')+'</div></section>';
+  return h+'<div class="cm-xp-ch" role="radiogroup" aria-label="Filtrer la mosaïque" onkeydown="exSegTouche(event)">'+F.map(function(x){var on=x.v===f;
+      return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="exFiltre(\''+esc(x.v)+'\')">'+cmI(x.ic)+'<span>'+esc(x.l)+'</span><em>'+x.n+'</em></button>'}).join('')+'</div>'
+    +'<div class="cm-mur cm-xp-mo" data-carre id="ex-mo">'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp'})}).join('')+'</div></section>';
+}
+function exFiltre(v){
+  EX.f=v;
+  var S=document.querySelector('.cm-xp-ms'); if(!S||!EX.D)return;
+  var tmp=document.createElement('div'); tmp.innerHTML=exMosaiqueHTML(EX.D);
+  var n=tmp.firstElementChild; S.replaceWith(n);
+  socImages(); cmTuilesVoir(n);
+  var b=n.querySelector('.cm-xp-ch [aria-checked=true]'); if(b)b.focus({preventScroll:true});
 }
 
 /* ═══ TROUVER VOS TRADERS ═══ */
@@ -172,7 +565,7 @@ function exTrouverHTML(){
   // lecteur d'écran) — la façon choisie le redit en ouvrant son panneau.
   var m=EX.mode, b=function(k,ic,t,s){var on=m===k;return '<button type="button" class="cm-xp-mb'+(on?' on':'')+'" aria-pressed="'+on+'" aria-controls="ex-res" data-tip="'+esc(s)+'" onclick="exMode(\''+k+'\')">'+cmI(ic)+'<b>'+t+'</b><em class="cm-sr">'+s+'</em></button>'};
   return '<section class="cm-xp-tr" aria-labelledby="cm-xp-tr-t">'
-    +'<header class="cm-xp-h"><div><h3 id="cm-xp-tr-t">Trouver vos traders</h3><span>Par pseudo, numéro de téléphone, ville ou autour de toi</span></div></header>'
+    +'<h3 class="cm-xp-tr-t" id="cm-xp-tr-t">Trouver vos traders</h3>'
     +'<div class="cm-q cm-xp-q" role="search">'+cmI('loupe')+'<input id="ex-q" type="search" autocomplete="off" placeholder="Pseudo, ville, style…" aria-label="Chercher un trader par pseudo, ville ou style" aria-controls="ex-res" value="'+esc(EX.q)+'" oninput="exChercher(this.value)"/></div>'
     +'<div class="cm-xp-modes" role="group" aria-label="Autres façons de trouver un trader">'
       +b('tel','tel','Par numéro','Celui d’un trader que tu connais')

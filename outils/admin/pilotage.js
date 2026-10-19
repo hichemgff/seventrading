@@ -1000,6 +1000,8 @@ function admHeroFirmes(S){
     ]});
 }
 /* Communauté */
+// Les likes d'une publication : les votes qui ont « l » (une note, un repartage ou le like d'un commentaire n'en sont pas).
+function admLikes(p){var V=(p&&p.votes)||{};return Object.keys(V).filter(function(u){var v=V[u];return v===true||v===1||!!(v&&v.l)}).length}
 function admHeroCommu(){
   var Pb=adminPublic||{}, posts=adm.d.posts||[], rep=adm.d.reports||[];
   var pub=Object.keys(Pb).filter(function(k){return Pb[k].visible&&!Pb[k].prive}).length, priv=Object.keys(Pb).filter(function(k){return Pb[k].prive}).length;
@@ -1008,12 +1010,12 @@ function admHeroCommu(){
   var sC=sem.map(function(s){return ps.filter(function(x){return admSemaine(x.d)===s}).reduce(function(t,x){return t+(x.p.nCom||0)},0)});
   var sR=sem.map(function(s){return ps.filter(function(x){return admSemaine(x.d)===s}).reduce(function(t,x){return t+Object.keys(x.p.votes||{}).length},0)});
   var j7=Date.now()-7*864e5, j14=Date.now()-14*864e5, n7=posts.filter(function(p){return p.cree>j7}).length, n14=posts.filter(function(p){return p.cree>j14&&p.cree<=j7}).length;
-  var com=posts.reduce(function(t,p){return t+(p.nCom||0)},0), resp=posts.reduce(function(t,p){return t+Object.keys(p.votes||{}).length},0);
+  var com=posts.reduce(function(t,p){return t+(p.nCom||0)},0), resp=posts.reduce(function(t,p){return t+admLikes(p)},0);
   return admHero({cle:'commu',mot:'Communauté',titre:'La Communauté',sous:'Le Fil, les profils et la modération',
     chiffres:[
       {l:'Profils publics',ic:'membres',v:pub,ec:'<span class="adm-ec">'+priv+' privés</span>',sub:'visibles dans la Communauté',jauge:admPct(pub+priv,admMembres().length)||0,jl:(admPct(pub+priv,admMembres().length)||0)+' % des membres ont un profil'},
       {l:'Posts',ic:'bulle',v:posts.length,ec:admEcart(n7,n14),sub:n7+' cette semaine',spark:sP,tip:'Les 300 derniers posts du Fil au plus ; l’écart compare les 7 derniers jours aux 7 d’avant.'},
-      {l:'Respects et commentaires',ic:'feu',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' respects',spark:sR.map(function(v,i){return v+sC[i]})},
+      {l:'Likes et commentaires',ic:'feu',v:resp+com,ec:'<span class="adm-ec">'+com+' commentaires</span>',sub:resp+' likes',spark:sR.map(function(v,i){return v+sC[i]})},
       {l:'Signalements',ic:'sig',v:rep.length,ec:'<span class="adm-ec'+(rep.length?' att':'')+'">'+(rep.length?rep.length+' à traiter':'tout est propre')+'</span>',sub:rep.length?'ci-dessous':'aucun en attente',jauge:posts.length?(rep.length/posts.length*100):0,jl:posts.length?Math.round(rep.length/posts.length*100)+' % des posts signalés':'aucun post'}
     ]});
 }
@@ -1220,43 +1222,43 @@ async function admRetirerStats(){
 /* ─── 5. COMMUNAUTÉ : l'engagement et la modération ─── */
 function admCommunaute(){
   var M=admMembres(), Pb=adminPublic||{}, posts=adm.d.posts||[], rep=adm.d.reports||[];
-  var auteurs={};posts.forEach(function(p){var a=auteurs[p.uid]=auteurs[p.uid]||{uid:p.uid,pseudo:p.pseudo,n:0,resp:0,com:0};a.n++;a.resp+=Object.keys(p.votes||{}).length;a.com+=p.nCom||0});
+  var auteurs={};posts.forEach(function(p){var a=auteurs[p.uid]=auteurs[p.uid]||{uid:p.uid,pseudo:p.pseudo,n:0,resp:0,com:0};a.n++;a.resp+=admLikes(p);a.com+=p.nCom||0});
   var top=Object.keys(auteurs).map(function(k){return auteurs[k]}).sort(function(a,b){return b.n-a.n||b.resp-a.resp}).slice(0,6);
   var parSem={};posts.forEach(function(p){var s=admSemaine(admJourDe(p.cree));parSem[s]=(parSem[s]||0)+1});
   var sem=admListeSemaines(12), pS=sem.map(function(s,i){return {lab:'Semaine du '+admDateCourte(s),court:i%3===0?admDateCourte(s).replace(/ \d+$/,''):'',v:parSem[s]||0,fort:i===sem.length-1}});
   var postHTML=function(p,signal){
     var d=new Date(p.cree||0), u=M.find(function(x){return x.uid===p.uid}), I=u?adminIdentite(u):{initiales:String(p.pseudo||'?').slice(0,2).toUpperCase(),av:''};
-    var nR=Object.keys(p.votes||{}).length, nC=p.nCom||0;
+    var nR=admLikes(p), nC=p.nCom||0;
     return '<article class="adm-post'+(signal?' sig':'')+'">'
       +'<div class="adm-post-g">'+adminAvatar(I)+'</div>'
       +'<div class="adm-post-c"><div class="adm-post-h"><b>'+esc(p.pseudo||'Anonyme')+'</b><small>'+admRelatif(admJourDe(p.cree))+' · '+d.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'})+'</small></div>'
         +(signal?'<div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>« '+esc(signal.raison||'sans raison')+' »</span></div>':'')
         +'<p>'+esc(String(p.texte||'').slice(0,320))+(String(p.texte||'').length>320?'…':'')+'</p>'
-        +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' respect'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.type==='seance'?'<span>'+admIco('seance')+'séance jointe</span>':'')+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
+        +'<div class="adm-post-k"><span>'+admIco('feu')+nR+' like'+(nR>1?'s':'')+'</span><span>'+admIco('bulle')+nC+' commentaire'+(nC>1?'s':'')+'</span>'+(p.type==='seance'?'<span>'+admIco('seance')+'séance jointe</span>':'')+(p.img?'<span>'+admIco('fiche')+'image</span>':'')+'</div></div>'
       +'<div class="adm-post-a">'+(signal?'<button type="button" class="adm-b" onclick="admIgnorer(\''+cpfJs(signal.id)+'\')">'+admIco('ok')+'Ignorer</button>':'')
         +'<button type="button" class="adm-b ko" onclick="admSupprimerPost(\''+cpfJs(p.id)+'\')" aria-label="Supprimer le post">'+admIco('poub')+'Supprimer</button></div></article>';
   };
   var sigs=rep.map(function(r){var p=posts.find(function(x){return x.id===r.pid});return p?postHTML(p,r):'<div class="adm-post sig"><div class="adm-sig"><span class="adm-sig-b">Signalé</span><span>post introuvable (déjà supprimé ?) : « '+esc(r.raison||'')+' »</span></div><div class="pf-pied cpf-pied-g"><button type="button" class="settings-btn" onclick="admIgnorer(\''+cpfJs(r.id)+'\')">Classer</button></div></div>'}).join('');
   // L'engagement
-  var nP=posts.length||1, resp=posts.reduce(function(t,p){return t+Object.keys(p.votes||{}).length},0), com=posts.reduce(function(t,p){return t+(p.nCom||0)},0);
-  var seance=posts.filter(function(p){return p.type==='seance'}).length, img=posts.filter(function(p){return p.img}).length, sans=posts.filter(function(p){return !Object.keys(p.votes||{}).length&&!(p.nCom||0)}).length;
+  var nP=posts.length||1, resp=posts.reduce(function(t,p){return t+admLikes(p)},0), com=posts.reduce(function(t,p){return t+(p.nCom||0)},0);
+  var seance=posts.filter(function(p){return p.type==='seance'}).length, img=posts.filter(function(p){return p.img}).length, sans=posts.filter(function(p){return !admLikes(p)&&!(p.nCom||0)}).length;
   var pseudos=M.filter(function(u){return (u.data||{}).social&&String(u.data.social.pseudo||'').trim()}).length;
   var eng=admKv([
-    {sf:'heart',l:'Respects par post',v:posts.length?admVirg(resp/nP,1):'—'},
+    {sf:'heart',l:'Likes par post',v:posts.length?admVirg(resp/nP,1):'—'},
     {sf:'chat_bubble',l:'Commentaires par post',v:posts.length?admVirg(com/nP,1):'—'},
     {sf:'calendar_today',l:'Posts avec une séance jointe',v:posts.length?Math.round(seance/nP*100)+' % <small>'+admNum(seance)+'</small>':'—'},
     {sf:'photo',l:'Posts avec une image',v:posts.length?Math.round(img/nP*100)+' % <small>'+admNum(img)+'</small>':'—'},
     {sf:'tray',l:'Posts sans réaction',v:posts.length?Math.round(sans/nP*100)+' % <small>'+admNum(sans)+'</small>':'—',c:sans/nP>.5?'ora':''},
     {sf:'person_2',l:'Membres avec un pseudo',v:admNum(pseudos)+' <small>'+(admPct(pseudos,M.length)||0)+' % des membres</small>'}
   ]);
-  var best=posts.map(function(p){return {p:p,s:Object.keys(p.votes||{}).length+(p.nCom||0)*2}}).filter(function(x){return x.s}).sort(function(a,b){return b.s-a.s}).slice(0,5);
+  var best=posts.map(function(p){return {p:p,s:admLikes(p)+(p.nCom||0)*2}}).filter(function(x){return x.s}).sort(function(a,b){return b.s-a.s}).slice(0,5);
   var suivis=Object.keys(Pb).map(function(k){return {uid:k,n:admAbonnes(k)}}).filter(function(x){return x.n}).sort(function(a,b){return b.n-a.n}).slice(0,5);
   var rang=function(L,f,vide){return L.length?'<ol class="adm-rang">'+L.map(function(x,i){return '<li><em>'+(i+1)+'</em>'+f(x)+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">'+vide+'</p>'};
   var lienUid=function(uid,pseudo,droite){var u=M.find(function(x){return x.uid===uid});return u?admMembreLien(u,droite):'<div class="adm-ml"><span><b>'+esc(pseudo||uid)+'</b><small>'+esc(droite)+'</small></span></div>'};
   var engagement='<div class="adm-3col">'
     +'<section class="adm-box">'+admBoxH('coeur','L’engagement','<span>sur les '+admNum(posts.length)+' derniers posts</span>')+eng+'</section>'
-    +'<section class="adm-box">'+admBoxH('etoile','Les posts qui marchent','<span>respects et commentaires</span>','Le score d’un post : ses respects, plus deux fois ses commentaires.')
-      +rang(best,function(x){var p=x.p,nR=Object.keys(p.votes||{}).length;return lienUid(p.uid,p.pseudo,'« '+String(p.texte||'').slice(0,40)+(String(p.texte||'').length>40?'…':'')+' » · '+nR+' respect'+(nR>1?'s':'')+' · '+admPl(p.nCom||0,'commentaire'))},'Pas encore de réaction.')+'</section>'
+    +'<section class="adm-box">'+admBoxH('etoile','Les posts qui marchent','<span>likes et commentaires</span>','Le score d’un post : ses likes, plus deux fois ses commentaires.')
+      +rang(best,function(x){var p=x.p,nR=admLikes(p);return lienUid(p.uid,p.pseudo,'« '+String(p.texte||'').slice(0,40)+(String(p.texte||'').length>40?'…':'')+' » · '+nR+' like'+(nR>1?'s':'')+' · '+admPl(p.nCom||0,'commentaire'))},'Pas encore de réaction.')+'</section>'
     +'<section class="adm-box">'+admBoxH('membres','Les plus suivis','<span>abonnés</span>')
       +rang(suivis,function(x){var p=Pb[x.uid]||{};return lienUid(x.uid,p.pseudo,admPl(x.n,'abonné'))},'Personne ne suit encore personne.')+'</section>'
   +'</div>';
@@ -1265,7 +1267,7 @@ function admCommunaute(){
   +engagement
   +'<div class="adm-graphs un adm-seul">'+admCarteGraph('Posts par semaine',admNum(pS[pS.length-1].v),'cette semaine · 12 dernières semaines',admBarres(pS,{W:1100,H:200,titre:'Posts par semaine',unite:'posts'}),admTableau(pS))+'</div>'
   +admSec('Auteurs les plus actifs',top.length?'<ol class="adm-rang">'+top.map(function(a,i){
-      return '<li><em>'+(i+1)+'</em>'+lienUid(a.uid,a.pseudo,admPl(a.n,'post')+' · '+admPl(a.resp,'respect')+' · '+admPl(a.com,'commentaire'))+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Pas encore de post.</p>')
+      return '<li><em>'+(i+1)+'</em>'+lienUid(a.uid,a.pseudo,admPl(a.n,'post')+' · '+admPl(a.resp,'like')+' · '+admPl(a.com,'commentaire'))+'</li>'}).join('')+'</ol>':'<p class="cpf-adm-n">Pas encore de post.</p>')
   +admSec('Posts récents','<div class="adm-posts">'+(posts.slice(0,30).map(function(p){return postHTML(p,null)}).join('')||'<p class="cpf-adm-n">Pas encore de post.</p>')+'</div>','Les 30 derniers ; un post supprimé disparaît du fil pour tout le monde.');
 }
 async function admSupprimerPost(pid){

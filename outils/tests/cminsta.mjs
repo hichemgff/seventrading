@@ -309,14 +309,64 @@ const pn=await dernier();
 ok(pn&&pn.ev&&pn.ev.k==='news'&&pn.ev.urg===true&&/Waller/.test(pn.ev.fr),'publiée : la news (urgente), en français');
 
 // ═══ 11. Explorer ═══
-await p.evaluate(()=>{window.scrollTo(0,0);socOnglet('explorer')});await p.waitForTimeout(1200);
-const X=await p.evaluate(()=>({tr:!!document.querySelector('.cm-xp-tr'),pop:document.querySelectorAll('#cm-xp-pop~*,.cm-xp-s [aria-labelledby]').length,
+// Des prop firms, des villes, des styles et des couvertures sur les profils publics (la section « Par prop firm », sa
+// feuille, les cartes à couverture) ; une carte « À la une » toutes les 1,5 s (le défilement seul).
+await p.evaluate(async()=>{EX_UNE_S=1.5;
+  const F=['Apex Trader Funding','Topstep','Lucid Trading'];
+  ['u2','u3','u4','u5','u6','u7'].forEach((u,i)=>Object.assign(__db['public/'+u],{firmes:[F[i%3]],ville:['Paris, France','Lyon, France'][i%2],tags:[['Scalping','NQ'],['Day trading','ES']][i%2],couv:i}));
+  window.scrollTo(0,0);socOnglet('explorer');await socChargerPublic()});
+await p.waitForTimeout(1500);
+const X=await p.evaluate(()=>({tr:!!document.querySelector('.cm-xp-tr'),t:(document.querySelector('.cm-xp-titre h2')||{}).innerText,tt:(document.querySelector('.cm-xp-tr-t')||{}).innerText,
   s:[...document.querySelectorAll('.cm-xp-h h3')].map(h=>h.innerText),pc:document.querySelectorAll('.cm-xp-pc').length,mo:document.querySelectorAll('.cm-xp-mo .cm-tuile').length,
-  big:document.querySelectorAll('.cm-xp-mo .cm-tuile.big').length,sel:(document.querySelector('#cm-tabs [aria-selected=true]')||{}).dataset?.t}));
-ok(X.sel==='explorer'&&X.tr&&X.s.join('|')==='Trouver vos traders|Les plus suivis|Les plus performants|À explorer','Explorer : '+X.s.join(' · '));
-ok(X.pc>=4&&X.mo>=8&&X.big>=1,'les profils mis en avant ('+X.pc+' cartes), la mosaïque ('+X.mo+' tuiles, dont '+X.big+' grande)');
-ok(await p.evaluate(()=>!/\$/.test([...document.querySelectorAll('.cm-xp-pc')].map(x=>x.innerText).join(' '))),'les profils mis en avant : jamais un montant');
+  big:document.querySelectorAll('.cm-xp-mo .cm-tuile.big').length,sel:(document.querySelector('#cm-tabs [aria-selected=true]')||{}).dataset?.t,
+  une:[...document.querySelectorAll('.cm-une')].map(c=>c.className.split(' ')[1]),pts:document.querySelectorAll('.cm-xp-une-pt').length,fc:document.querySelectorAll('.cm-xp-fc').length,
+  ch:[...document.querySelectorAll('.cm-xp-ch button')].map(b=>b.innerText.replace(/\s+/g,' '))}));
+ok(X.sel==='explorer'&&X.tr&&X.t==='Explorer'&&X.tt==='Trouver vos traders'&&X.s.join('|')==='À la une|Des traders à découvrir|Par prop firm|À explorer','Explorer : '+X.t+' · '+X.tt+' · '+X.s.join(' · '));
+ok(X.une[0]==='k-seance'&&['k-trader','k-analyse'].every(k=>X.une.includes(k))&&X.pts===X.une.length,'À la une : '+X.une.join(', ')+' (et leurs '+X.pts+' points)');
+ok(X.pc>=4&&X.mo>=4&&X.fc===3,'les traders à découvrir ('+X.pc+' cartes), les prop firms ('+X.fc+'), la mosaïque ('+X.mo+' tuiles)');
+ok(/^Tout \d+$/.test(X.ch[0])&&X.ch.some(c=>/^Séances \d+$/.test(c)),'les filtres de la mosaïque : '+X.ch.join(' · '));
+ok(await p.evaluate(()=>!/\$/.test([...document.querySelectorAll('.cm-xp-pc,.cm-xp-fc')].map(x=>x.innerText).join(' '))),'les traders et les prop firms : jamais un montant');
+ok(await p.evaluate(()=>!!document.querySelector('.cm-une.k-seance .cm-une-g[data-montant=seance] .cm-une-net')),'la séance à la une : son net publié (data-montant)');
 await shot('explorer');await controle('Explorer');
+// À la une : le défilement seul, la pause, la main prise.
+await p.evaluate(()=>document.querySelector('.cm-xp-une').scrollIntoView({block:'center'}));await p.mouse.move(2,2);
+await p.waitForTimeout(1900);
+ok(await p.evaluate(()=>EX.une===1&&document.querySelectorAll('.cm-xp-une-pt')[1].getAttribute('aria-current')==='true'),'À la une : la carte suivante vient seule');
+await p.click('.cm-xp-une-p');await p.waitForTimeout(2000);
+ok(await p.evaluate(()=>EX.une===1&&/Reprendre/.test(document.querySelector('.cm-xp-une-p').getAttribute('aria-label'))),'en pause, elle ne bouge plus (« Reprendre le défilement »)');
+await p.click('.cm-xp-une-p');
+await p.click('.cm-xp-une-pt:nth-child(3)');await p.waitForTimeout(700);
+ok(await p.evaluate(()=>EX.une===2&&!document.querySelector('.cm-xp-une').classList.contains('auto')&&!document.querySelector('.cm-xp-une-p')),'un point : sa carte, et le défilement seul s’arrête');
+await p.focus('.cm-une.on .cm-une-a button');await p.keyboard.press('ArrowLeft');await p.waitForTimeout(700);
+ok(await p.evaluate(()=>EX.une===1&&document.activeElement.closest('.cm-une')===document.querySelectorAll('.cm-une')[1]),'← dans le carrousel : la carte d’avant, le focus la suit');
+const tdn=await p.evaluate(()=>document.querySelector('.cm-une.k-trader .cm-une-h').innerText);
+await p.evaluate(()=>{const i=[...document.querySelectorAll('.cm-une')].findIndex(c=>c.classList.contains('k-trader'));exUneVers(i,true)});await p.waitForTimeout(700);
+await p.click('.cm-une.k-trader .cm-une-a .cm-btn');await p.waitForTimeout(1200);
+ok(await p.evaluate(n=>{const pf=document.querySelector('.cm-pf');return !!pf&&pf.innerText.includes(n)},tdn),'« Voir le profil » : la page du trader de la semaine ('+tdn+')');
+await p.evaluate(()=>{window.scrollTo(0,0);socOnglet('explorer')});await p.waitForTimeout(900);
+// Des traders à découvrir : le sélecteur (souris, clavier).
+const tr0=await p.evaluate(()=>({k:EX.tr||'',on:document.querySelector('.cm-xp-seg [aria-checked=true]').dataset.v}));
+await p.click('.cm-xp-seg [data-v=pop]');await p.waitForTimeout(400);
+const tr1=await p.evaluate(()=>({rg:document.querySelectorAll('.cm-xp-trd .cm-xp-rg').length,f:document.activeElement.dataset.v,s:document.querySelector('.cm-xp-trd .cm-xp-h span').innerText}));
+ok(tr1.rg>=4&&tr1.f==='pop','Les plus suivis : les rangs, le focus reste ('+tr1.s+')');
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>EX.tr==='perf'&&document.activeElement.dataset.v==='perf'),'→ : Les plus performants');
+// Par prop firm : la feuille d'une firme, Échap rend le focus.
+await p.evaluate(()=>document.querySelector('.cm-xp-fc').scrollIntoView({block:'center'}));
+await p.click('.cm-xp-fc');await p.waitForTimeout(800);
+const fs=await p.evaluate(()=>{const s=document.querySelector('#sf-prof.on .cm-xp-fs');return s&&{t:s.querySelector('h3').innerText,l:s.querySelectorAll('.cm-ligne').length,g:!!s.querySelector('.cm-xp-fs-g')}});
+ok(fs&&fs.l>=2&&fs.g,'la feuille d’une prop firm : '+JSON.stringify(fs));
+await shot('explorer_firme');await controle('Explorer, une prop firm');
+await p.keyboard.press('Escape');await p.waitForTimeout(500);
+ok(await p.evaluate(()=>!document.querySelector('#sf-prof.on')&&document.activeElement.classList.contains('cm-xp-fc')),'Échap : la feuille se ferme, le focus revient à la carte');
+// À explorer : un filtre.
+await p.evaluate(()=>document.querySelector('.cm-xp-ch').scrollIntoView({block:'center'}));
+await p.evaluate(()=>[...document.querySelectorAll('.cm-xp-ch button')].find(b=>/^Séances/.test(b.innerText)).click());await p.waitForTimeout(500);
+const fl=await p.evaluate(()=>({n:document.querySelectorAll('#ex-mo .cm-tuile').length,ok:[...document.querySelectorAll('#ex-mo .cm-tuile')].every(t=>/^Séance/.test(t.getAttribute('aria-label')))}));
+ok(fl.n>=1&&fl.ok,'le filtre « Séances » : '+fl.n+' tuiles, toutes des séances');
+await p.keyboard.press('Home');await p.waitForTimeout(400);
+ok(await p.evaluate(()=>document.querySelector('.cm-xp-ch [aria-checked=true]').innerText.startsWith('Tout')&&document.activeElement.getAttribute('aria-checked')==='true'),'Début : « Tout » revient');
+await p.evaluate(()=>{window.scrollTo(0,0)});
 // Par pseudo, sans quitter le champ.
 await p.evaluate(()=>{const q=document.getElementById('ex-q');q.scrollIntoView({block:'center'});q.focus()});
 await p.keyboard.type('lea',{delay:40});await p.waitForTimeout(400);

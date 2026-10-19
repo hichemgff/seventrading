@@ -438,19 +438,19 @@ function swmRacHTML(){
 }
 function swmRacPosition(id){cmDetacher(true);sf.att='position';swmPoser(id);sf.dans='position';sf.dansMain=false;SWM.pkTout=false;renderCommu();cmCompoVoir()}
 /* Ta semaine, en Swing : les positions clôturées de lundi à dimanche, une barre par jour (verte ou rouge, plus haute quand
-   la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes respects ; « Partager ma position ». */
+   la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes likes ; « Partager ma position ». */
 function swmSemaineHTML(){
   var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6),monde:'reel'}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
   var jours=[];for(var k=0;k<7;k++){var iso=swPlus(lun,k),j=J[iso];jours.push({l:'LMMJVSD'[k],iso:iso,v:j?j.net:0,n:j?j.n:0,auj:iso===auj,fut:iso>auj})}
   var mx=Math.max.apply(null,jours.map(function(x){return Math.abs(x.v)}).concat([1]));
-  var respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
+  var likes=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
   var bar='<div class="cm-barres" role="img" aria-label="'+esc(swPlur(B.n,'position clôturée','positions clôturées')+' cette semaine, dont '+swPlur(B.nG,'gagnante'))+'">'+jours.map(function(x){
     var hh=x.n?Math.max(10,Math.round(Math.abs(x.v)/mx*68)):4;
     return '<div class="'+(x.auj?'auj':'')+(x.fut?' fut':'')+'" data-tip="'+esc(swJourL(x.iso)+(x.n?' · '+swPlur(x.n,'position clôturée','positions clôturées')+(x.v>0?' · gagnante'+(x.n>1?'s':''):x.v<0?' · perdante'+(x.n>1?'s':''):''):' · aucune position clôturée'))+'"><i class="'+(x.n?(x.v>0?'g':x.v<0?'r':'o'):'')+'" style="height:'+hh+'px"></i><span>'+x.l+'</span></div>';
   }).join('')+'</div>';
   return cmRsHTML('cm-sem swm-sem','Ta semaine','Ta semaine','<span>'+swPlur(B.n,'position')+(B.n?' · '+swPlur(B.nG,'gagnante'):'')+'</span>',
     bar
-    +'<div class="cm-trio"><div><b>'+B.n+'</b><span>position'+(B.n>1?'s':'')+'</span></div><div><b class="'+(B.nR?swmTon(B.Rtot):'')+'">'+(B.nR?swmR(B.Rtot):'—')+'</b><span>R total</span></div><div><b>'+respects+'</b><span>respect'+(respects>1?'s':'')+'</span></div></div>'
+    +'<div class="cm-trio"><div><b>'+B.n+'</b><span>position'+(B.n>1?'s':'')+'</span></div><div><b class="'+(B.nR?swmTon(B.Rtot):'')+'">'+(B.nR?swmR(B.Rtot):'—')+'</b><span>R total</span></div><div><b>'+likes+'</b><span>like'+(likes>1?'s':'')+'</span></div></div>'
     +'<button type="button" class="cm-btn plein" onclick="sfComposer(true)">'+cmI('calques')+'Partager ma position</button>');
 }
 function swmVides(host){
@@ -484,7 +484,7 @@ function swmVides(host){
     var E=cmEnv(p), rp=E.rp, src=rp&&socPost(rp.pid)?socPost(rp.pid):p, lu=swmSpDe(src);
     if(!lu)return av.cmTuileHTML.apply(this,arguments);
     var I=swmInst(lu), n=sfLikes(p).length, c=p.nCom||0, nom=p.pseudo||sf.noms[p.uid]||'Trader', t=swmTon(lu.R!=null?lu.R:lu.net);
-    var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+'Position '+I.court+' '+swmSens(lu).toLowerCase()+' de '+nom+' : '+swmR(lu.R)+' · '+cmPl(n,'respect')+', '+cmPl(c,'commentaire');
+    var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+'Position '+I.court+' '+swmSens(lu).toLowerCase()+' de '+nom+' : '+swmR(lu.R)+' · '+cmPl(n,'like')+', '+cmPl(c,'commentaire');
     return '<button type="button" class="cm-tuile swm-t'+(o.big?' big':'')+'" data-pid="'+esc(p.id)+'" onclick="cmPostOuvrir(\''+esc(p.id)+'\''+(o.liste?',\''+esc(o.liste)+'\'':'')+')" aria-label="'+esc(lib)+'">'
       +'<span class="cm-tuile-d">'+esc(swDateC(lu.iso))+'</span><b class="swm-t-a">'+esc(I.court)+'</b><b class="swm-t-r '+t+'">'+swmR(lu.R)+'</b><em class="swm-t-s" data-lx="non">'+swmSens(lu)+'</em>'
       +swmEchelleHTML(lu,true)

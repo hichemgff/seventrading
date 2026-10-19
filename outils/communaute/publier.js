@@ -14,7 +14,7 @@
    l'ancienne version lit sans se tromper : avec une séance, la séance au premier niveau (ce qu'elle a toujours
    lu) et le reste dans « _v2 » ; sans séance, « ~ » devant le JSON, qu'elle ne sait pas lire (elle ne montre
    que le texte et l'image). La note et le repartage vivent dans le vote du membre (votes.<uid> = {l, n, r}) : la
-   règle qui laisse chacun respecter une publication les laisse passer aussi. Les images en plus :
+   règle qui laisse chacun liker une publication les laisse passer aussi. Les images en plus :
    postImg/{pid}_2, _3… (la première reste postImg/{pid}).
    Styles : publier.css. Test : cminsta.mjs (et sfeed, commu).
    ══════════════════════════════════════════════════════════════════════ */
@@ -253,9 +253,12 @@ function cmCertAjouter(pid){
   inp.click();
 }
 
-/* ═══ LES VOTES : RESPECT, NOTE, REPARTAGE ═══ */
-function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()];return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r)}}
-function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;return o}
+/* ═══ LES VOTES : LIKE, NOTE, REPARTAGE ═══ */
+// Le vote d'un membre sur une publication : son like (l), sa note d'une séance (n), son repartage (r) et les
+// commentaires qu'il like (c, leurs identifiants : le like d'un commentaire vit dans son vote).
+function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()];return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r),
+  c:v&&Array.isArray(v.c)?v.c.filter(function(x){return typeof x==='string'&&x}).slice(-300):[]}}
+function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;if(v.c&&v.c.length)o.c=v.c.slice(-300);return o}
 async function cmVoter(pid,fn,muet){
   var p=socPost(pid); if(!p||!currentUser)return null;
   var moi=sfMoi(), v=cmVote(p,moi); fn(v); v=cmVoteObj(v);
@@ -333,7 +336,9 @@ function sfRepartager(pid){
         +'<button type="button" class="cm-btn cm-dore" onclick="cmRepartagerOk(\''+esc(oid)+'\')">'+cmI('repartage')+'Repartager</button></footer>'
     +'</div>');
   socImages();
-  setTimeout(function(){var t=document.getElementById('cm-rp-t');if(t)t.focus()},40);
+  // après la feuille (cmCalqueOuvrir lui donne le focus à l'image suivante) : le champ prend la main, quel que soit le temps de
+  // l'image — un délai fixe perdait la course quand l'image tardait (le mode clair, une machine chargée)
+  requestAnimationFrame(function(){var t=document.getElementById('cm-rp-t');if(t)t.focus()});
 }
 async function cmRepartagerOk(oid){
   var o=socPost(oid), P=socProfil(); if(!o||!P.pseudo||soc.envoi)return;
@@ -474,7 +479,8 @@ function cmCarrouselHTML(p,nom,o){
     s+='<div class="cm-car-s" role="group" aria-roledescription="diapositive" aria-label="'+(k+1)+' sur '+n+'"><img data-pid="'+pid+'" data-k="'+k+'"'+(k>1?' data-tard':'')+' alt="Image '+(k+1)+' sur '+n+', partagée par '+esc(nom)+'" onclick="cmImgClic(\''+pid+'\','+k+')"/></div>';
     pts+='<i'+(k?'':' class="on"')+'></i>';
   }
-  return '<div class="cm-media cm-car" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
+  var Ec=cmEnv(p);
+  return '<div class="cm-media cm-car'+(Ec.pay||Ec.chal?' cm-car-cert':'')+'" ondblclick="sfDouble(event,\''+pid+'\')" aria-roledescription="carrousel" aria-label="'+n+' images">'
     +'<div class="cm-car-r" data-carre onscroll="cmCarDefile(this)" tabindex="0" onkeydown="cmCarTouche(event)" aria-label="'+n+' images : flèches gauche et droite">'+s+'</div>'
     +'<span class="cm-car-n" aria-hidden="true">1/'+n+'</span>'
     +'<button type="button" class="cm-car-b g" aria-label="Image précédente" ondblclick="event.stopPropagation()" onclick="event.stopPropagation();cmCarAller(this,-1)" disabled>'+cmI('gauche')+'</button>'
@@ -501,7 +507,7 @@ function cmCarTouche(e){
   e.preventDefault();e.stopPropagation();
   var r=e.currentTarget;r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth,behavior:cmCalme()?'auto':'smooth'});
 }
-/* Un clic sur une image l'agrandit ; un double-clic la respecte (le clic attend un instant). */
+/* Un clic sur une image l'agrandit ; un double-clic la like (le clic attend un instant). */
 function cmImgClic(pid,k){clearTimeout(CM.clicT);CM.clicT=setTimeout(function(){cmLbOuvrir(pid,k)},240)}
 function sfAgrandir(pid){cmLbOuvrir(pid,0)}
 function socAgrandir(pid){cmLbOuvrir(pid,0)}
@@ -1213,7 +1219,7 @@ function cmPostOuvrir(pid,liste){
   document.documentElement.classList.add('sf-bloque');
   document.removeEventListener('keydown',cmPostTouche,true); document.addEventListener('keydown',cmPostTouche,true);
   socImages(); cmGMonterTout(el); cmOrigsCharger();
-  if(p.nCom)sfComs(pid);
+  if(p.nCom)sfComs(pid,false,el.querySelector('.cm-post'));
   requestAnimationFrame(function(){var c=el.querySelector('.cm-pv-c');if(c)c.focus({preventScroll:true})});
 }
 async function cmPostCharger(pid,liste){
@@ -1225,6 +1231,8 @@ function cmPostTouche(e){
   var el=document.getElementById('cm-pv'); if(!el||!el.classList.contains('on'))return;
   if(document.querySelector('#cm-gv.on,#sf-prof.on')||(document.getElementById('soc-lb')||{classList:{contains:function(){return false}}}).classList.contains('on'))return;
   var t=e.target, champ=t&&t.closest&&t.closest('input,textarea,[contenteditable]');
+  // Échap dans le champ d'une réponse : on cesse de répondre, la publication reste ouverte.
+  if(e.key==='Escape'&&champ&&champ.closest('.cm-ajout')){var ap=champ.closest('.cm-post');if(ap&&cmReAnnuler(ap.dataset.pid)){e.preventDefault();e.stopPropagation();return}}
   if(e.key==='Escape'){if(document.querySelector('#cm-pv .cm-menu.on')){cmMenusFermer();return}e.preventDefault();e.stopPropagation();cmPostFermer();return}
   if(!champ&&(e.key==='ArrowLeft'||e.key==='ArrowRight')&&!(t&&t.closest&&t.closest('.cm-car-r,.cm-note-r'))){e.preventDefault();cmPostAller(e.key==='ArrowRight'?1:-1);return}
   if(e.key==='Tab'){
