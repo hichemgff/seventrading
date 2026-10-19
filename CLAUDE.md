@@ -1555,7 +1555,7 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   l'équation : fil, comparer, publier, explorer). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
-  `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie. **Refaite une troisième fois le 19 octobre 2026** (demande de l'utilisateur : « améliore globalement l'espace communauté pour faire quelque chose d'exceptionnel, que ce soit la partie mur… ou encore l'explorer, le fil… ; ne rajoute pas de fonctionnalité » ; montrée sur l'aperçu de la branche) : la présentation seule — le contenu d'abord (le média en héros), moins de boîtes dans les boîtes, une typographie d'éditeur (SF Pro Display serrée ; 34 / 28 / 22 / 17 / 15 / 13 / 11 px), une colonne de lecture, le mouvement d'Apple (opacité et déplacement, 200 à 360 ms, chaque arrivée une seule fois) ; voir les puces ci-dessous.
+  `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie. **Refaite une troisième fois le 19 octobre 2026** (demande de l'utilisateur : « améliore globalement l'espace communauté pour faire quelque chose d'exceptionnel, que ce soit la partie mur… ou encore l'explorer, le fil… ; ne rajoute pas de fonctionnalité » ; montrée sur l'aperçu de la branche) : la présentation seule — le contenu d'abord (le média en héros), moins de boîtes dans les boîtes, une typographie d'éditeur (SF Pro Display serrée ; 34 / 28 / 22 / 17 / 15 / 13 / 11 px), **toutes les rubriques à la largeur du pupitre** (le même jour : « que ça prenne la même taille que le haut, pas réduit, et ça pour toutes les sections de communauté » ; le Fil, Explorer et les profils ne sont plus des colonnes centrées de 640 ou 960 px), le mouvement d'Apple (opacité et déplacement, 200 à 360 ms, chaque arrivée une seule fois) ; voir les puces ci-dessous.
 - **Le pupitre** (`#cm-seuil`, un seul par page — Classement et Comparer n'en ajoutent pas ; `cmSeuilMaj`, section « LE PUPITRE » de
   `socle.css` ; refait le 19 octobre 2026) : une plaque de verre (plus de liseré, de sol, de halo ni de rayon) **à la manière d'un
   grand titre d'iOS** — la ligne du jour en petites capitales (« En direct · lundi 19 octobre · lu à 14:32 », point gris fixe),
@@ -1586,8 +1586,9 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   (`socTradesPartages`) restent sous ~850 Ko : au-delà, les jours les plus anciens partent (Firestore refuse un document
   de plus de 1 Mo). Signalements des admins : `#soc-signal` (`socSignauxHTML`). Test : `socprive.mjs` (et 390 844).
 - **Le Fil** (`sf*`, `sfRendre` → `.cm-fil` ; refait le 19 octobre 2026 : Instagram et Threads pour le geste, Apple pour la matière ;
-  section « LE FIL, REFAIT » de `fil.css`, `publier.css`, `sw-commu.css`) : **une colonne de lecture** (le fil à 640 px au plus) et
-  **le rail** (280 / 300 px) collé à sa droite dès 870 px de conteneur (`cmRailCaler` : plus haut que l'écran, il se colle par le
+  section « LE FIL, REFAIT » de `fil.css`, `publier.css`, `sw-commu.css`) : **la largeur du pupitre** (ses bords tombent sur ceux
+  de `#cm-seuil`, plus de marge de chaque côté) — **la colonne du fil** s'étire (`minmax(0,1fr)`) et **le rail** est collé à sa droite
+  dès 870 px de conteneur (300 px ; 330 dès 1 040 ; 360 dès 1 240 ; `cmRailCaler` : plus haut que l'écran, il se colle par le
   bas) ; au téléphone (640 px et moins), les stories et la liste prennent toute la largeur, une publication n'a plus de plaque, un
   filet la sépare de la suivante, son média touche les bords. **Les stories** (`.cm-st` > `.cm-stories`) : la photo de 64 px (58 au
   téléphone) dans un anneau gris de 2 px à 3 px d'elle (#8E8E93 pas vue, #3A3A3C vue), immobile, le nom en 12 px, le net seulement
@@ -1706,13 +1707,14 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
   « Validé » en vert, jamais son montant. Une image en couverture (en fondu une fois chargée). Une annonce : l'heure en grand ; une
   news : son titre. Un texte : une citation (plus grande à 72 caractères ou moins). Le symbole du type en haut à droite, le voile au
   survol et au focus avec les respects et les commentaires ; chaque tuile paraît en fondu une seule fois (`CM.tVus`) et reste un
-  bouton (`aria-label`) qui ouvre la publication en grand (`cmPostOuvrir`). Trois colonnes à 3 px, les coins du conteneur arrondis
+  bouton (`aria-label`) qui ouvre la publication en grand (`cmPostOuvrir`). Trois colonnes à 3 px (quatre dès 1 180 px de conteneur,
+  `@container cmpf` / `cmxp` : sur toute la largeur d'un grand écran, les tuiles restent à taille humaine), les coins du conteneur arrondis
   (`data-carre` sur le mur : le filet des coins de `v12.js` ne l'arrondit pas) ; au téléphone, de bord à bord. Squelettes immobiles
   (le `.sq` de `socle.css` palpite ; arrêté dans le mur et Explorer), mur vide illustré.
 - **Explorer** (`explorer.js`, `exRendre`, `.cm-xp` ; choix de l'utilisateur : « une section en mode explorer comme sur Instagram,
   où seront mis en avant les profils les plus populaires ou performants » et « trouver les personnes selon leur numéro de
-  téléphone ou leur emplacement, comme Strava : Trouver vos traders ») : à plat, des titres d'éditeur de 22 px, 960 px au plus
-  (refait le 19 octobre 2026).
+  téléphone ou leur emplacement, comme Strava : Trouver vos traders ») : à plat, des titres d'éditeur de 22 px, toute la largeur du
+  pupitre (refait le 19 octobre 2026 ; ses panneaux et ses listes aussi).
   - **Trouver vos traders** (`.cm-xp-tr`), en en-tête : la grande capsule de recherche `#ex-q` (52 px) et trois choix sobres
     (`.cm-xp-mb` : par numéro, autour de moi, mes contacts ; leur explication en bulle et pour un lecteur d'écran, `.cm-sr` ; trois
     colonnes au téléphone ; le panneau choisi paraît en fondu, `.entre`) — par pseudo, ville ou style (`#ex-q`, le champ garde la
@@ -1731,10 +1733,11 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
     `exSousPerf(x, true)`, « Suivre »), flèches de verre (`exDefiler`) ; le défilement d'un rail est gardé quand la page se
     redessine ; squelettes immobiles (`exProfilsSqHTML`).
   - **À explorer** : la mosaïque des publications qui font réagir sur 30 jours (respects, commentaires, repartages, notes ; une
-    grande tuile `.cm-tuile.big` tous les six, à gauche puis à droite — `i%12===0|6`, `grid-auto-flow:row dense` —, aucune sous
+    grande tuile `.cm-tuile.big` tous les six, à gauche puis à droite — `i%12===0|6`, `grid-auto-flow:row dense` ; en quatre colonnes,
+    colonnes 1-2 puis 3-4 —, aucune sous
     5 publications ; vide : une tuile grise et « Aller au Fil ») ; un clic l'ouvre en grand, ‹ › parcourent la mosaïque.
 - **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf.cm-ig`), **façon Instagram** (choix de l'utilisateur, 18 octobre 2026 ;
-  refaits le 19 octobre 2026) : l'en-tête (`.cm-ig-h`, le verre du site, une nappe douce de la couverture choisie, `CM_COUV`) **en
+  refaits le 19 octobre 2026 ; toute la largeur du pupitre) : l'en-tête (`.cm-ig-h`, le verre du site, une nappe douce de la couverture choisie, `CM_COUV`) **en
   trois colonnes** — **la photo ronde** (`.cm-ro.xl`, 150 px ; l'anneau gris s'il a une story, un clic la montre) ; le pseudo et sa
   série, **Suivre** (capsule d'or) / **Modifier le profil**, partager, **les trois nombres d'Instagram** — publications, abonnés,
   abonnements —, des boutons (les abonnés et les abonnements ouvrent leur liste en feuille, `spListe`, en liste d'iOS ; les
@@ -1769,7 +1772,9 @@ d'Apple, tu as tous les éléments possibles » et « j'aime pas le gris des car
     en minuscules sous le nombre ; « Agrandir » réduit au rond de l'en-tête ; la publication en grand sur deux colonnes dès 960 px ;
   - **le mur** : le challenge validé dit « Validé » sans son P&L ; le net arrondi des tuiles ; la citation plus grande à
     72 caractères ou moins ;
-  - **Explorer** : la grande tuile tous les six (aucune sous 5 publications), 960 px de large, les explications des trois façons
+  - **la largeur** : le rail du Fil de 300 à 360 px selon la place, quatre colonnes au mur et à la mosaïque dès 1 180 px de
+    conteneur, le podium du Classement resté centré (700 px) dans sa rubrique pleine largeur ;
+  - **Explorer** : la grande tuile tous les six (aucune sous 5 publications), les explications des trois façons
     de trouver un trader en bulles, plus de libellé « Payouts certifiés » sur les cartes des plus performants ;
   - **le profil** : les 4 semaines en colonne à droite de l'en-tête ;
   - **le Classement** : les rangs des marches en 68 / 52 / 44 px (hors de l'échelle de 34 px), des marches plus hautes

@@ -5,10 +5,11 @@
    traders » : une grande capsule de recherche et les trois autres façons (par numéro, autour de moi, mes
    contacts) en choix sobres ; puis les plus suivis et les plus performants en rails de cartes de profil qui
    défilent, aimantées ; enfin « À explorer », la mosaïque (trois colonnes serrées, une grande tuile de temps en
-   temps, à gauche puis à droite : les tuiles sont celles du mur, fil.css). Au téléphone : une colonne, la
-   mosaïque de bord à bord, des cibles de 40 px. Jamais un montant hors d'une séance publiée.
+   temps, à gauche puis à droite : les tuiles sont celles du mur, fil.css ; quatre colonnes dès 1 180 px). Toute la
+   largeur du pupitre, comme les autres rubriques (choix de l'utilisateur, 19 octobre 2026). Au téléphone : une
+   colonne, la mosaïque de bord à bord, des cibles de 40 px. Jamais un montant hors d'une séance publiée.
    ══════════════════════════════════════════════════════════════════════ */
-.cm-xp{container:cmxp / inline-size;display:flex;flex-direction:column;gap:44px;width:100%;max-width:960px;margin:8px auto 0;min-width:0}
+.cm-xp{container:cmxp / inline-size;display:flex;flex-direction:column;gap:44px;width:100%;margin:8px 0 0;min-width:0}
 /* lu par un lecteur d'écran seulement (les explications des trois façons, dans leur bulle) */
 .cm-xp .cm-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .cm-xp-tr,.cm-xp-s{position:relative;min-width:0}
@@ -46,7 +47,7 @@
 .cm-xp-res{margin-top:16px}
 .cm-xp-res.entre>*{animation:cm-xp-parait .3s var(--cm-doux) both}
 @keyframes cm-xp-parait{from{opacity:0;transform:translateY(-4px)}}
-.cm-xp-p{display:flex;flex-direction:column;gap:12px;max-width:720px}
+.cm-xp-p{display:flex;flex-direction:column;gap:12px}
 .cm-xp-tel{display:flex;align-items:center;gap:8px;min-width:0}
 .cm-xp-tel input{flex:1 1 auto}
 #view-commu .cm-xp-tel input{width:auto!important;flex:1 1 180px!important;min-width:0!important;height:42px!important;min-height:42px!important;padding:0 15px!important;border-radius:12px!important;
@@ -71,7 +72,7 @@
 .cm-xp-st{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:13px;font-weight:650;color:rgba(235,235,245,.6)}
 .cm-xp-st svg{width:15px;height:15px;color:rgba(235,235,245,.6)}
 /* les traders trouvés : la liste groupée d'iOS (une ligne par trader, un filet entre deux) */
-.cm-xp-ls{display:flex;flex-direction:column;padding:0 16px;border-radius:18px;background:rgba(118,118,128,.12);max-width:720px}
+.cm-xp-ls{display:flex;flex-direction:column;padding:0 16px;border-radius:18px;background:rgba(118,118,128,.12)}
 .cm-xp-l{min-height:62px;gap:12px}
 .cm-xp-l+.cm-xp-l{border-top-color:rgba(84,84,88,.45)}
 .cm-xp-l .cm-av{width:42px;height:42px;font-size:14px}
@@ -117,6 +118,12 @@
 .cm-xp-mo>.big{grid-column:span 2;grid-row:span 2}
 .cm-xp-mo>.big:nth-child(12n+7){grid-column:2 / span 2}
 .cm-xp-mo>i.big{aspect-ratio:1}
+/* toute la largeur d'un grand écran : quatre colonnes, les tuiles restent à taille humaine (la grande à gauche, puis à droite) */
+@container cmxp (min-width:1180px){
+  .cm-mur.cm-xp-mo{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cm-xp-mo>.big:nth-child(12n+1){grid-column:1 / span 2}
+  .cm-xp-mo>.big:nth-child(12n+7){grid-column:3 / span 2}
+}
 
 @container cmxp (max-width:640px){
   .cm-xp-h h3{font-size:20px}

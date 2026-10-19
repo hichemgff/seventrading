@@ -21255,7 +21255,9 @@ html.sf-bloque{overflow:hidden}
 
 /* ═══ LE FIL, REFAIT (19 octobre 2026) ═══
    Une appli sociale que des traders ont envie d'ouvrir : Instagram et Threads pour le geste, Apple pour la matière.
-   · la colonne du fil (640 px au plus) au centre, le rail (300 px) collé à sa droite, qui reste en vue en défilant ;
+   · toute la largeur du pupitre (choix de l'utilisateur, 19 octobre 2026 : « que ça prenne la même taille que le haut, pas
+     réduit, pour toutes les sections ») : la colonne du fil s'étire, le rail (300 à 360 px) est collé à sa droite et
+     reste en vue en défilant ; leurs bords tombent sur ceux du pupitre ;
    · au téléphone, les publications bord à bord, sans plaque, séparées par un filet ; leur média touche les bords ;
    · les stories : la photo dans un anneau gris à 3 px (plein tant qu'elle n'est pas vue), le nom dessous, le rail qui
      défile et s'efface aux bords (‹ › à la souris) ;
@@ -21273,16 +21275,16 @@ html.sf-bloque{overflow:hidden}
 /* ─── La grille : le fil au centre, le rail collé à droite ─── */
 .cm-fil{container-type:inline-size;container-name:cmfil}
 .cm-fil-g{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:start}
-.cm-fil-main{min-width:0;width:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+.cm-fil-main{min-width:0;width:100%;display:flex;flex-direction:column;gap:18px}
 .cm-fil-rail{display:none;min-width:0}
 .cm-fil-dem:empty{display:none}
 @container cmfil (min-width:870px){
-  .cm-fil-g{grid-template-columns:minmax(0,640px) 280px;justify-content:center;gap:28px}
-  .cm-fil-main{margin:0;max-width:none}
+  .cm-fil-g{grid-template-columns:minmax(0,1fr) 300px;gap:28px}
   .cm-fil-rail{display:flex;flex-direction:column;gap:22px;position:sticky;top:112px}
   .cm-fil-dem{display:none}
 }
-@container cmfil (min-width:1040px){.cm-fil-g{grid-template-columns:minmax(0,640px) 300px;gap:44px}}
+@container cmfil (min-width:1040px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 330px;gap:36px}}
+@container cmfil (min-width:1240px){.cm-fil-g{grid-template-columns:minmax(0,1fr) 360px;gap:40px}}
 .cm-rail-dem:empty{display:none}
 
 /* ─── Les stories ─── */
@@ -21724,16 +21726,23 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
    enregistrés, la mosaïque d'Explorer) est une vignette composée selon ce qu'elle porte — la courbe d'une séance
    sur toute sa largeur et son net en grand, le certificat d'un payout ou son affiche, une image en couverture,
    l'heure d'une annonce en grand, une citation — et ses tailles suivent la tuile (requêtes de conteneur : une
-   grande tuile d'Explorer est la même vignette en affiche). Trois colonnes serrées, les coins arrondis du
-   conteneur ; au téléphone, de bord à bord. Le profil : l'en-tête équilibré (la photo, le pseudo et ses boutons,
-   les trois nombres, la bio, ses prop firms ; à droite ses 4 dernières semaines en petite carte de chaleur), les
-   records à la une en bulles, les onglets, le mur. Au style d'Apple : le vert et le rouge pleins pour les seuls
+   grande tuile d'Explorer est la même vignette en affiche). Trois colonnes serrées (quatre dès 1 180 px), les coins
+   arrondis du conteneur ; au téléphone, de bord à bord. Le profil et Explorer prennent toute la largeur du pupitre.
+   Le profil : l'en-tête équilibré (la photo, le pseudo et ses boutons, les trois nombres, la bio, ses prop firms ;
+   à droite ses 4 dernières semaines en petite carte de chaleur), les records à la une en bulles, les onglets, le mur. Au style d'Apple : le vert et le rouge pleins pour les seuls
    résultats, l'or pour la seule action principale, ni liseré, ni lueur, ni ombre ; des arrivées en fondu, une
    fois, rien en mouvement réduit. */
 
 /* ── Le mur : trois colonnes serrées, les coins arrondis du conteneur ── */
 .cm-mur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:18px;overflow:hidden;isolation:isolate;min-width:0}
 .cm .cm-mur>.sq.cm-tuile-sq{display:block;height:auto;aspect-ratio:1;border-radius:0;background:#1C1C1E;animation:none}
+/* le mur d'un profil sur toute la largeur d'un grand écran : quatre colonnes (des tuiles à taille humaine) ; son
+   chargement, deux rangées pleines (six cases en trois colonnes, huit en quatre) */
+.cm-pf .cm-mur>.sq.cm-tuile-sq:nth-child(n+7){display:none}
+@container cmpf (min-width:1180px){
+  .cm-mur{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cm-pf .cm-mur>.sq.cm-tuile-sq:nth-child(n+7){display:block}
+}
 /* le mur vide (et Explorer vide) : la tuile grise au symbole blanc, une phrase, une action */
 .cm-mur-vide{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:48px 24px 44px;border-radius:22px;background:rgba(118,118,128,.1)}
 .cm-mur-vide-i{width:60px;height:60px;border-radius:16px;display:grid;place-items:center;margin-bottom:6px;color:#fff;background:#3A3A3C}
@@ -21836,7 +21845,7 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 }
 
 /* ── La page d'un profil ── */
-.cm-ig{max-width:960px;width:100%;margin:0 auto;gap:22px}
+.cm-ig{width:100%;gap:22px}
 .cm-pf>.cm-retour{margin-bottom:-2px}
 /* l'en-tête : le verre du site, la couverture choisie en nappe douce derrière la photo */
 .cm-ig-h{position:relative;padding:30px 32px 28px;border-radius:28px;overflow:hidden;background-color:var(--cm-teinte);
@@ -23342,10 +23351,11 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
    traders » : une grande capsule de recherche et les trois autres façons (par numéro, autour de moi, mes
    contacts) en choix sobres ; puis les plus suivis et les plus performants en rails de cartes de profil qui
    défilent, aimantées ; enfin « À explorer », la mosaïque (trois colonnes serrées, une grande tuile de temps en
-   temps, à gauche puis à droite : les tuiles sont celles du mur, fil.css). Au téléphone : une colonne, la
-   mosaïque de bord à bord, des cibles de 40 px. Jamais un montant hors d'une séance publiée.
+   temps, à gauche puis à droite : les tuiles sont celles du mur, fil.css ; quatre colonnes dès 1 180 px). Toute la
+   largeur du pupitre, comme les autres rubriques (choix de l'utilisateur, 19 octobre 2026). Au téléphone : une
+   colonne, la mosaïque de bord à bord, des cibles de 40 px. Jamais un montant hors d'une séance publiée.
    ══════════════════════════════════════════════════════════════════════ */
-.cm-xp{container:cmxp / inline-size;display:flex;flex-direction:column;gap:44px;width:100%;max-width:960px;margin:8px auto 0;min-width:0}
+.cm-xp{container:cmxp / inline-size;display:flex;flex-direction:column;gap:44px;width:100%;margin:8px 0 0;min-width:0}
 /* lu par un lecteur d'écran seulement (les explications des trois façons, dans leur bulle) */
 .cm-xp .cm-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 .cm-xp-tr,.cm-xp-s{position:relative;min-width:0}
@@ -23383,7 +23393,7 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
 .cm-xp-res{margin-top:16px}
 .cm-xp-res.entre>*{animation:cm-xp-parait .3s var(--cm-doux) both}
 @keyframes cm-xp-parait{from{opacity:0;transform:translateY(-4px)}}
-.cm-xp-p{display:flex;flex-direction:column;gap:12px;max-width:720px}
+.cm-xp-p{display:flex;flex-direction:column;gap:12px}
 .cm-xp-tel{display:flex;align-items:center;gap:8px;min-width:0}
 .cm-xp-tel input{flex:1 1 auto}
 #view-commu .cm-xp-tel input{width:auto!important;flex:1 1 180px!important;min-width:0!important;height:42px!important;min-height:42px!important;padding:0 15px!important;border-radius:12px!important;
@@ -23408,7 +23418,7 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
 .cm-xp-st{display:flex;align-items:center;gap:7px;margin:6px 0 0;font-size:13px;font-weight:650;color:rgba(235,235,245,.6)}
 .cm-xp-st svg{width:15px;height:15px;color:rgba(235,235,245,.6)}
 /* les traders trouvés : la liste groupée d'iOS (une ligne par trader, un filet entre deux) */
-.cm-xp-ls{display:flex;flex-direction:column;padding:0 16px;border-radius:18px;background:rgba(118,118,128,.12);max-width:720px}
+.cm-xp-ls{display:flex;flex-direction:column;padding:0 16px;border-radius:18px;background:rgba(118,118,128,.12)}
 .cm-xp-l{min-height:62px;gap:12px}
 .cm-xp-l+.cm-xp-l{border-top-color:rgba(84,84,88,.45)}
 .cm-xp-l .cm-av{width:42px;height:42px;font-size:14px}
@@ -23454,6 +23464,12 @@ html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,ht
 .cm-xp-mo>.big{grid-column:span 2;grid-row:span 2}
 .cm-xp-mo>.big:nth-child(12n+7){grid-column:2 / span 2}
 .cm-xp-mo>i.big{aspect-ratio:1}
+/* toute la largeur d'un grand écran : quatre colonnes, les tuiles restent à taille humaine (la grande à gauche, puis à droite) */
+@container cmxp (min-width:1180px){
+  .cm-mur.cm-xp-mo{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cm-xp-mo>.big:nth-child(12n+1){grid-column:1 / span 2}
+  .cm-xp-mo>.big:nth-child(12n+7){grid-column:3 / span 2}
+}
 
 @container cmxp (max-width:640px){
   .cm-xp-h h3{font-size:20px}
@@ -89965,7 +89981,7 @@ function spPageHTML(){
     const fv=(socProfil().favoris||[]).map(function(id){return socPost(id)}).filter(function(p){return p&&!sfPrive(p.uid)});
     corps=cmMurHTML(fv,'favs',{t:'Rien d’enregistré',s:'Le signet d’une publication la garde ici, visible de toi seul.'});
   }
-  else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur" data-carre aria-busy="true">'+[0,1,2,3,4,5].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
+  else corps=(CM.murCh[uid]&&!CM.murs[uid]&&!posts.length?'<div class="cm-mur" data-carre aria-busy="true">'+[0,1,2,3,4,5,6,7].map(function(){return '<i class="sq cm-tuile-sq"></i>'}).join('')+'</div>'
     :cmMurHTML(posts,'mur:'+uid,P.moi?{t:'Partage ta première publication',s:'Ta séance et son graphique, un payout, une analyse : tout arrive ici, en mur.',b:'<button type="button" class="cm-btn cm-dore" onclick="sfComposer(true)">'+cmI('courbe')+'Partager ma séance</button>'}:{t:'Pas encore de publication',s:'Ses publications arriveront ici.'}));
   const lignes=(prive?'<span class="cm-pf-li prive">'+cmI('cadenas')+'Profil privé <em>· visible par tes abonnés acceptés</em></span>':'')
     +(verifie?'<span class="cm-pf-li">'+cmI('verifie','ok')+'Trader vérifié <em>· trades importés</em></span>':'')
