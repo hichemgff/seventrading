@@ -35560,8 +35560,11 @@ async function enterApp(user){
     startOnboarding();
   } else {
     // Smart default: start on the phase that has active accounts
-    const hasChallengeAccounts=Object.values(userDataCache.accounts||{}).some(a=>(a.phase||'funded')==='challenge'&&(a.state||'active')==='active');
-    applyPhase(hasChallengeAccounts?'challenge':'funded');
+    // (les comptes réels d'abord ; un membre qui n'a que des comptes démo actifs arrive sur « Démo »)
+    const A0=Object.values(userDataCache.accounts||{}), actif=a=>(a.state||'active')==='active';
+    const hasChallengeAccounts=A0.some(a=>!estDemo(a)&&(a.phase||'funded')==='challenge'&&actif(a));
+    const reelF=A0.some(a=>!estDemo(a)&&(a.phase||'funded')==='funded'&&actif(a)), demoA=A0.some(a=>estDemo(a)&&actif(a));
+    applyPhase(hasChallengeAccounts?'challenge':(!reelF&&demoA)?'demo':'funded');
     // Une visite guidée laissée en pause (ou remise à plus tard) se rappelle une fois.
     if(typeof tuRappel==='function')setTimeout(function(){try{tuRappel()}catch(e){}},4200);
   }
