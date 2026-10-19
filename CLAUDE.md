@@ -5046,14 +5046,14 @@ Comparer bien plus crédibles ». Injecté avec `sync.js` (styles avant `respons
   séance en partie de Tradovate le dit en une ligne grise (`.dbf-vno`).
 - **La Communauté** : une séance publiée porte `g.v = 1` et `s.v = 1` quand **ses trades** viennent tous de Tradovate
   (`cmGPayload`, `cmSeanceCompte` ; la publication montre les trades et leur net, pas le P&L de la séance) — l'enveloppe du
-  texte les garde ; la pastille « Vérifiée » (`cmVerifieeHTML`, celle de « Certifié ») sous son graphique (`.cm-g-k`) ou dans
-  l'en-tête de sa carte de séance ; le pouls dit « a publié une séance vérifiée » ; une tuile du mur, le sceau à côté de son
+  texte les garde ; la pastille « Vérifiée » (`cmVerifieeHTML`, celle de « Certifié ») dans l'en-tête de son graphique (avant
+  « Agrandir » ; sous la courbe d'un repartage, `.cm-g-v`) ou de sa carte de séance (depuis la Communauté refaite) ; le pouls dit « a publié une séance vérifiée » ; une tuile du mur, le sceau à côté de son
   jour (« Séance vérifiée de … » pour un lecteur d'écran). **Comparer** (`ccLire` lit le 12e champ) : « Vérifiée » à côté du
   pseudo quand tous ses trades du jour viennent de Tradovate (le sceau seul au téléphone ; un lecteur d'écran l'entend dans le
   nom du bouton), le résumé du panneau le dit (ou « N trades sur M viennent de Tradovate »), et « Par compte » met le sceau sur
   chaque compte vérifié. **Le Classement** (`stats.jours[jour].sv`, un jour compte une fois) : « N séances vérifiées » de la
-  période dans la colonne `.cc-cl-se` de chaque ligne (le nombre au téléphone), sur le podium, dans « Ta place » (même pas
-  encore classé), et une légende du sceau (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
+  période à côté du pseudo de chaque ligne (`.cc-cl-se` dans `.cc-cl-nom`, le nombre seul quand la liste est étroite), sur le
+  podium, dans « Ta place » (même pas encore classé), et une légende du sceau quand un classé en a (elle reste au téléphone). **Le profil** : « Trader vérifié · N séances vérifiées
   par Tradovate » (sinon « trades importés » comme avant).
 - Test : `seancev.mjs` (1440 900, 390 844).
 
