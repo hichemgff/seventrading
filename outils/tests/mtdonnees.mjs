@@ -3,6 +3,7 @@
 // fed funds (Yahoo), les rendements à 2, 10 et 30 ans (séries des graphiques de MarketWatch) et la courbe du Trésor —
 // relevés le 12 octobre 2026 ; mt-fomc.htm : les panneaux 2026 et 2027 de la page officielle du FOMC.
 import fs from 'fs';import {createRequire} from 'module';
+import {yahooChart,yahooSpark,marketwatch,UNITES_YAHOO} from './mtfab.mjs';
 const ICI=new URL('.',import.meta.url).pathname;
 const require=createRequire(import.meta.url);
 export const RELEVE=JSON.parse(fs.readFileSync(ICI+'mt-releve.json','utf8'));
@@ -44,9 +45,14 @@ export const taux=()=>require('../../api/taux.js');
    MarketWatch (3 mois, 2, 5, 10, 30 ans), le Trésor (2025, 2026), Nasdaq (le Nasdaq 100, les résultats), la BLS (pages de
    données), DBnomics (BEA, Fed), le Census (zip réduits, au même format), le département du Travail (XML), le Michigan,
    la Fed de New York (Empire State, EFFR), CNN, le CBOE. sans = les sources muettes (yahoo, mw, tresor, nasdaq, bls,
-   dbn, census, dol, umich, empire, cnn, effr, cboe). */
+   dbn, census, dol, umich, empire, cnn, effr, cboe). Les unités de temps des graphiques (5 min, 15 min, 1 h, 4 h, Jour,
+   Semaine : les étendues que demande api/serie, UNITES_YAHOO, et les pas de MarketWatch avec ouverture, plus haut, plus
+   bas) ne sont pas dans les relevés : leurs bougies sont fabriquées (mtfab.mjs), pour un symbole connu. */
 export const BIB=JSON.parse(fs.readFileSync(ICI+'mt-biblio.json','utf8'));
 export const HEURE_BIB=Date.parse('2026-10-13T03:30:00Z');
+// Un symbole connu des relevés (ou de mtfab.mjs) : les autres sont introuvables, comme chez Yahoo.
+const CONNUS=new Set([...Object.keys(BIB.yahoo).map(k=>k.split('|')[0]),...Object.values(BIB.spark).flatMap(x=>x.spark.result.map(r=>r.symbol)),
+  'NQ=F','ES=F','YM=F','RTY=F','CL=F','GC=F','ZN=F','ZB=F','^NDX','^GSPC','NVDA','AAPL','TLT','^SOX','^VIX','^VXN','^TNX','^IRX','^FVX','^TYX','EURUSD=X','DX-Y.NYB','BTC-USD','ETH-USD','^GDAXI','^N225']);
 const repB=(code,corps)=>({ok:code<300,status:code,json:async()=>JSON.parse(typeof corps==='string'?corps:corps.toString()),text:async()=>typeof corps==='string'?corps:corps.toString('latin1'),
   arrayBuffer:async()=>{const b=Buffer.isBuffer(corps)?corps:Buffer.from(corps);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}});
 // Un « spark » relevé, sinon un graphique relevé du même symbole (ses clôtures) ; un graphique relevé, sinon un « spark » (ses clôtures en bougies plates).
@@ -65,12 +71,18 @@ function grapheDe(s,rg){
 export async function apiBib(fichier,query,sans,heure){
   sans=sans||[];
   const f0=globalThis.fetch,n0=Date.now;
+  const maint=heure||HEURE_BIB,ri=q=>{const rg=(/range=([^&]+)/.exec(q)||[])[1],iv=(/interval=([^&]+)/.exec(q)||[])[1];return {rg,iv,uni:UNITES_YAHOO.includes(rg+'|'+iv)}};
   globalThis.fetch=async(u,o)=>{u=String(u);const coupe=k=>sans.includes(k);
-    if(/finance\.yahoo\.com\/v7\/finance\/spark/.test(u)){if(coupe('yahoo'))return repB(503,'{}');const s=decodeURIComponent(/symbols=([^&]+)/.exec(u)[1]).split(',');return repB(200,JSON.stringify(sparkDe(s)))}
+    if(/finance\.yahoo\.com\/v7\/finance\/spark/.test(u)){if(coupe('yahoo'))return repB(503,'{}');const s=decodeURIComponent(/symbols=([^&]+)/.exec(u)[1]).split(','),R=ri(u);
+      return repB(200,JSON.stringify(R.uni?yahooSpark(s.filter(x=>CONNUS.has(x)),R.rg,R.iv,maint):sparkDe(s)))}
     const ch=/finance\.yahoo\.com\/v8\/finance\/chart\/([^?]+)\?(.*)$/.exec(u);
-    if(ch){if(coupe('yahoo'))return repB(503,'{}');const s=decodeURIComponent(ch[1]),rg=/range=([^&]+)/.exec(ch[2])[1],g=grapheDe(s,rg);
+    if(ch){if(coupe('yahoo'))return repB(503,'{}');const s=decodeURIComponent(ch[1]),R=ri(ch[2]);
+      const g=R.uni?(CONNUS.has(s)?yahooChart(s,R.rg,R.iv,maint):null):grapheDe(s,R.rg);
       return g?repB(200,JSON.stringify(g)):repB(404,'{"chart":{"result":null,"error":{"code":"Not Found","description":"No data found, symbol may be delisted"}}}')}
-    if(/michelangelo/.test(u))return coupe('mw')?repB(403,'Access Denied'):repB(200,JSON.stringify(BIB.mw));
+    if(/michelangelo/.test(u)){if(coupe('mw'))return repB(403,'Access Denied');
+      let q=null;try{q=JSON.parse(decodeURIComponent(/json=([^&]+)/.exec(u)[1]))}catch(_){}
+      const uni=q&&q.Series&&q.Series[0]&&(q.Series[0].DataTypes||[]).includes('Open');
+      return repB(200,JSON.stringify(uni?marketwatch(q,maint):BIB.mw))}
     if(/treasury\.gov/.test(u)){const a=/\/(\d{4})\/all/.exec(u)[1];return coupe('tresor')||!BIB.tresor[a]?repB(404,''):repB(200,BIB.tresor[a])}
     if(/api\.nasdaq\.com\/api\/quote\/list-type\/nasdaq100/.test(u))return coupe('nasdaq')?repB(503,''):repB(200,JSON.stringify(BIB.ndx));
     if(/api\.nasdaq\.com\/api\/calendar\/earnings/.test(u)){const d=/date=([\d-]+)/.exec(u)[1];return coupe('nasdaq')?repB(503,''):repB(200,JSON.stringify(BIB.earn[d]||{data:{rows:[]}}))}

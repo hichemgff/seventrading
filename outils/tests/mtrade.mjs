@@ -219,7 +219,7 @@ ok((await api('taux.js',{q:'oblig'},['mw','tresor'])).st===502,'aucune source de
 // Pour la page : les rendements du vendredi posés au mercredi du test (dernier point à 14:15 à Paris).
 const decal=Date.parse('2026-10-14T12:15:00Z')-Math.max(...Object.values(TX).map(t=>t.maj));
 Object.values(TX).forEach(t=>{t.maj+=decal;t.s=t.s.map(x=>[x[0]+decal,x[1]]);t.jour='2026-10-14'});
-// L'historique du Trésor (le bloc des obligations : graphique au-delà de 5 J, courbe des taux, pentes), relevé le 13 octobre 2026 (mt-biblio.json).
+// L'historique du Trésor (le bloc des obligations : graphique en Jour et en Semaine, courbe des taux, pentes), relevé le 13 octobre 2026 (mt-biblio.json).
 const histo1=await apiBib('taux.js',{q:'histo',p:'1A'}),histo5=await apiBib('taux.js',{q:'histo',p:'5A'});
 let tauxKO=false,agendaKO=false;
 
@@ -290,9 +290,13 @@ let direct=null;   // le direct estimé (api/marche q=direct) : rien tant que la
 const resultats={t:T0,resultats:[{sym:'NVDA',date:'2026-10-15',quand:'apres'},{sym:'TSLA',date:'2026-10-21',quand:'apres'}]};
 // Le Nasdaq 100 du jour (la carte thermique de Minotor) : le relevé réel du 12 octobre 2026 (mt-biblio.json), lu par api/marche.
 const ndx=Object.assign({t:T0},require('../../api/marche.js').ndxLire(JSON.parse(require('fs').readFileSync(new URL('./mt-biblio.json',import.meta.url),'utf8')).ndx));
-await p.route(/\/api\/(fil|agenda|marche|taux)/,r=>{
+const serieMemo={};
+await p.route(/\/api\/(fil|agenda|marche|taux)/,async r=>{
   const u=new URL(r.request().url()),q=u.searchParams.get('q');
   if((/\/api\/taux/.test(u.pathname)&&tauxKO)||(/\/api\/agenda/.test(u.pathname)&&agendaKO))return r.fulfill({status:502,contentType:'application/json',body:'{"erreur":"Source indisponible"}'});
+  // Le graphique des obligations à l'unité de temps (api/taux q=serie) : des bougies fabriquées (mtfab.mjs, par apiBib).
+  if(/\/api\/taux/.test(u.pathname)&&q==='serie'){const k=u.search;if(!serieMemo[k]){const R=await apiBib('taux.js',Object.fromEntries(u.searchParams));serieMemo[k]={status:R.st,body:JSON.stringify(R.corps||{})}}
+    return r.fulfill({status:serieMemo[k].status,contentType:'application/json',body:serieMemo[k].body})}
   const body=/\/api\/fil/.test(u.pathname)?fil(u.searchParams.get('fr')==='1'):/\/api\/agenda/.test(u.pathname)?agenda:/\/api\/taux/.test(u.pathname)?(q==='fed'?fed.corps:q==='histo'?(u.searchParams.get('p')==='5A'?histo5.corps:histo1.corps):ob.corps)
     :q==='niveaux'?niveaux:q==='resultats'?resultats:q==='ndx'?ndx:q==='direct'?(direct?{t:maintenant,direct}:{t:maintenant}):cotes;
   r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});
@@ -986,7 +990,7 @@ ok(/^Estimation Minotor d’après les contrats fed funds \(méthode FedWatch\)/
 // Les obligations : MarketWatch (relevé du 9 octobre) pour 2, 10 et 30 ans ; le 3 mois et le 5 ans à la clôture du Trésor.
 ok(tx.obl.join(' | ')==='3 mois 4,250 % ▲ +2 pb | 2 ans 4,797 % ▲ +2,9 pb | 5 ans 5,020 % ▲ +3 pb | 10 ans 5,237 % ▲ +0,4 pb | 30 ans 5,602 % ▼ −0,6 pb'&&tx.sp===3&&/^Différé ~\d+ min$/.test(tx.etat),
   'les obligations, un bloc à part : '+tx.obl.join(' · ')+', courbes du jour, retard dit (« '+tx.etat+' »)');
-ok(tx.graphe>0&&tx.courbe===3,'les obligations : le graphique d’historique et la courbe des taux (trois dates)');
+ok(tx.graphe>0&&tx.courbe===3,'les obligations : le graphique (bougies de 5 min, d’office) et la courbe des taux (trois dates)');
 ok(tx.pentes.length===3&&/^Pente 2 – 10 anss’aplatit \(−2,5 pb\)\+44 pb$/.test(tx.pentes[0])&&/^Pente 10 – 30 anss’aplatit \(−1 pb\)\+36,5 pb$/.test(tx.pentes[1])&&!tx.inv,'les pentes : '+tx.pentes.join(' · '));
 ok(/^Fed le 28 oct\. : statu quo 80 % · 10 ans 5,237 % \(\+0,4 pb\)$/.test(tx.bf),'le briefing peut citer la Fed et le 10 ans : « '+tx.bf+' »');
 await p.evaluate(()=>{MT.oblig.d.taux['2'].p=5.4;MT.oblSig='';mtRendreBloc('oblig')});tx=await txLire();

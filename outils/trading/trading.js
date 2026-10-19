@@ -24,7 +24,7 @@
    ══════════════════════════════════════════════════════════════════ */
 var MT={ouvert:false,pref:null,edition:false,choix:false,phase:'',tick:0,minute:0,timers:[],wake:null,titre:'',
   fil:{titres:null,vus:null,neufs:{},rouges:{},err:false,t:0,amorce:false,enCours:false,flashes:{},fr:{},trKo:false},agenda:{evts:null,faibles:null,sem:null,err:false,t:0},cotes:{c:null,err:false,t:0},
-  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},ndx:{d:null,err:false,t:0,enCours:false},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
+  niveaux:{n:null,err:false,t:0},direct:{d:null,err:false,t:0,enCours:false,sig:''},resultats:{r:null,t:0},fed:{d:null,err:false,t:0},oblig:{d:null,err:false,t:0},histo:{},oblU:{},ndx:{d:null,err:false,t:0,enCours:false},cal:{jour:null,pos:null,posJ:null,filtres:false,J:[],sel:''},grCles:{},
   cartePosee:'',prise:null,glisse:null,etroit:false,ro:null,cw:0};
 var MT_CLE='jd-mt';
 /* Chaque bloc a sa couleur d'identité (c), comme chaque firme a la sienne dans Cycles : contour, liseré du haut,
@@ -123,10 +123,11 @@ function mtPref(){
   p.cal=mtCalPropre(p.cal);
   // Les menus déroulants des comptes et de la discipline : {« c|lk:id » : ouvert ?} (sans réglage : la valeur par défaut).
   if(!p.ouv||typeof p.ouv!=='object'||Array.isArray(p.ouv))p.ouv={};
-  // Le bloc des obligations : l'échéance du graphique et la période ({k, per}).
+  // Le bloc des obligations : l'échéance du graphique et son unité de temps ({k, u}) ; une ancienne période (per) est reprise
+  // (1 J → 5 min, 5 J → 15 min, 1 M → 1 h, 6 M → 4 h, 1 A → Jour, 5 A → Semaine).
   if(!p.obl||typeof p.obl!=='object')p.obl={};
   if(['3m','2','5','10','30'].indexOf(p.obl.k)<0)p.obl.k='10';
-  if(['1J','5J','1M','6M','1A','5A'].indexOf(p.obl.per)<0)p.obl.per='1J';
+  p.obl.u=mtUnite(p.obl.u,p.obl.per,'5m');delete p.obl.per;
   // Les éléments ajoutés depuis la bibliothèque : {« bib-… » : {e (élément du catalogue), r (réglages), n (ajouté le)}}.
   p.biblio=typeof mtBibPropre==='function'?mtBibPropre(p.biblio):{};
   ['mur','colonne'].forEach(function(f){p[f]=mtDispoPropre(p[f],f,p.biblio)});
@@ -210,6 +211,41 @@ function mtPb(v,d){if(v==null||!isFinite(v))return '—';var a=Math.abs(v),r=a.t
 function mtFour(b){return mtTx(b,2).replace(' %','')+' – '+mtTx(b+.25,2)}
 function mtProba(p){if(p==null||!isFinite(p))return '—';var v=p*100;return v>0&&v<.5?'< 1 %':v<100&&v>99.5?'> 99 %':Math.round(v)+' %'}
 
+/* ── Les unités de temps des graphiques (le bloc des obligations, la bibliothèque) ──
+   Une bougie dure l'unité : 5 min, 15 min, 1 h, 4 h, Jour, Semaine (le sélecteur segmenté d'Apple, mtUniRail). Le graphique
+   s'ouvre sur les dernières bougies et on remonte en le faisant glisser (la molette fait toujours défiler la salle). Une unité
+   de la journée dit la variation de la séance (face à la clôture d'avant) ; Jour et Semaine, celle de la période affichée.
+   Les anciennes périodes se reprennent (MT_PER_UNI : 1 J → 5 min, 5 J → 15 min, 1 M → 1 h, 6 M → 4 h, 1 A → Jour,
+   5 A → Semaine). TTL = le temps avant de relire. */
+var MT_UNITES=[['5m','5 min','Bougies de 5 minutes'],['15m','15 min','Bougies de 15 minutes'],['1h','1 h','Bougies d’une heure'],['4h','4 h','Bougies de 4 heures'],
+  ['1d','Jour','Une bougie par séance'],['1wk','Semaine','Une bougie par semaine']];
+var MT_UNI_INTRA={'5m':1,'15m':1,'1h':1,'4h':1};
+var MT_UNI_TTL={'5m':60e3,'15m':120e3,'1h':300e3,'4h':600e3,'1d':1800e3,'1wk':6*3600e3};
+var MT_PER_UNI={'1J':'5m','5J':'15m','1M':'1h','3M':'1h','6M':'4h','1A':'1d','2A':'1d','5A':'1wk','10A':'1wk'};
+function mtUnite(u,per,def){return MT_UNI_TTL[u]?u:MT_PER_UNI[per]||def||'5m'}
+// Le rail des unités : un groupe de boutons radio (← → ↑ ↓ Début Fin, le focus suit : mtRailTouche) ; appel = le début de
+// l'appel au clic, l'unité s'y ajoute (« mtOblUni( » → mtOblUni('4h')).
+function mtUniRail(cle,val,appel,lbl){
+  return '<div class="mt-rail petit mt-uni" role="radiogroup" aria-label="'+esc(lbl||'Unité de temps')+'" onkeydown="mtRailTouche(event)">'+MT_UNITES.map(function(z){var on=z[0]===val;
+    return '<button type="button" role="radio" aria-checked="'+on+'" aria-label="'+z[2]+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-mf="'+cle+'-'+z[0]+'" onclick="'+appel+'\''+z[0]+'\')">'+z[1]+'</button>'}).join('')+'</div>';
+}
+// Un rail de boutons radio au clavier : ← → ↑ ↓ Début Fin choisissent, et le focus suit le choix (le bloc s'est redessiné).
+function mtRailTouche(e){
+  var k=e.key,L=[].slice.call(e.currentTarget.querySelectorAll('button')),i=L.indexOf(document.activeElement),j=-1;if(i<0)return;
+  if(k==='ArrowRight'||k==='ArrowDown')j=(i+1)%L.length;else if(k==='ArrowLeft'||k==='ArrowUp')j=(i-1+L.length)%L.length;else if(k==='Home')j=0;else if(k==='End')j=L.length-1;else return;
+  e.preventDefault();
+  var mf=L[j].getAttribute('data-mf'),blc=e.currentTarget.closest('.mt-b')||document.getElementById('mt');L[j].click();
+  var n=blc&&[].find.call(blc.querySelectorAll('[data-mf]'),function(x){return x.getAttribute('data-mf')===mf&&x.offsetParent});if(n)try{n.focus({preventScroll:true})}catch(_){}
+}
+// Combien de bougies à l'ouverture d'un graphique à l'unité : une tous les 5,5 px environ, de 100 à 200.
+function mtUniN(w){return Math.max(100,Math.min(200,Math.round((w||0)/5.5)))}
+// Les mots d'une période affichée : « sur les 150 séances affichées », ou « du 12 mars au 9 juil. 2026 » quand on a remonté.
+function mtUniPeriode(u,n,droite,t0,t1){
+  if(droite)return 'sur '+(n>1?'les '+n+' ':'la ')+(u==='1wk'?(n>1?'semaines affichées':'semaine affichée'):(n>1?'séances affichées':'séance affichée'));
+  var d=function(t){var s=typeof t==='number'?new Date(t).toISOString().slice(0,10):String(t).slice(0,10);return mtDateC(s,{day:'numeric',month:'short',year:'numeric'})};
+  return 'du '+d(t0)+' au '+d(t1);
+}
+
 /* ── Les données (fonctions Vercel) ── */
 function mtGet(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('statut '+r.status);return r.json()})}
 /* Le fil : les titres arrivés depuis le relevé d'avant sont « neufs » (ils s'allument). Le premier relevé
@@ -248,10 +284,11 @@ function mtOblig(){
   return mtGet('/api/taux?q=oblig').then(function(j){if(!j||!j.taux||!Object.keys(j.taux).length)throw new Error('vide');MT.oblig.d=j;MT.oblig.err=false;MT.oblig.t=Date.now()})
     .catch(function(){MT.oblig.err=true}).then(function(){mtRendreBloc('oblig');mtRendreBloc('briefing');if(typeof mtBibDep==='function')mtBibDep('oblig')});
 }
-/* L'historique des rendements (courbe du Trésor, une séance par jour ; en semaines sur cinq ans), lu à la demande :
-   le graphique des obligations au-delà de 5 J, la courbe des taux d'il y a un mois et un an, l'historique des pentes. */
+/* L'historique des rendements (courbe du Trésor, une séance par jour ; en semaines sur cinq et dix ans), lu à la demande :
+   la courbe des taux d'il y a un mois et un an, l'historique des pentes (1A, 5A), les graphiques des rendements en
+   Jour (2A) et en Semaine (10A). */
 function mtHisto(p){
-  p=p==='5A'?'5A':'1A';
+  p=['5A','2A','10A'].indexOf(p)>=0?p:'1A';
   var H=MT.histo[p]||(MT.histo[p]={d:null,err:false,t:0,enCours:false});
   if(H.enCours||(H.d&&Date.now()-H.t<3*3600e3))return Promise.resolve();
   H.enCours=true;
@@ -1845,13 +1882,15 @@ function mtB_fed(el,x){
 
 /* ══════════ Les obligations US ══════════
    Les cinq échéances qui comptent pour le Nasdaq (3 mois, 2, 5, 10 et 30 ans) : le niveau, la variation depuis la
-   clôture d'avant en points de base, la courbe du jour. Un clic sur une échéance la met dans le graphique d'historique
-   (1 J, 5 J : séance au pas de 15 min ; 1 M, 6 M, 1 A : clôtures du Trésor ; 5 A : en semaines). À côté : la courbe des
-   taux de 3 mois à 30 ans à la dernière clôture publiée, un mois et un an plus tôt (et les cinq échéances en séance),
-   puis les pentes 2 – 10, 10 – 30 et 3 mois – 10 ans avec leur historique sur un an (sous zéro : courbe inversée, en
-   ambre). Rien n'est en vert ni en rouge : un taux qui monte n'est ni un gain ni une perte. Le retard est toujours dit. */
+   clôture d'avant en points de base, la courbe du jour. Un clic sur une échéance la met dans le graphique, à l'unité de
+   temps choisie (5 min, 15 min, 1 h, 4 h : la séance — Yahoo pour le 3 mois, le 5, le 10 et le 30 ans, MarketWatch pour le
+   2 ans ; Jour : les clôtures du Trésor sur deux ans ; Semaine : en semaines sur dix ans). À côté : la courbe des taux de
+   3 mois à 30 ans à la dernière clôture publiée, un mois et un an plus tôt (et les cinq échéances en séance), puis les
+   pentes 2 – 10, 10 – 30 et 3 mois – 10 ans avec leur historique sur un an (sous zéro : courbe inversée, en ambre). Rien
+   n'est en vert ni en rouge : un taux qui monte n'est ni un gain ni une perte. Le retard est toujours dit. */
 var MT_OBL=[['3m','3 mois','US 3M','3 M'],['2','2 ans','US 2Y','2 A'],['5','5 ans','US 5Y','5 A'],['10','10 ans','US 10Y','10 A'],['30','30 ans','US 30Y','30 A']];
-var MT_OBL_PER=[['1J','1 J','la séance'],['5J','5 J','5 séances'],['1M','1 M','un mois'],['6M','6 M','six mois'],['1A','1 A','un an'],['5A','5 A','cinq ans']];
+// Le symbole Yahoo de chaque échéance (le 2 ans n'y est pas : MarketWatch).
+var MT_OBL_Y={'3m':'^IRX','5':'^FVX','10':'^TNX','30':'^TYX'};
 var MT_PENTES=[['2','10','Pente 2 – 10 ans','2 – 10'],['10','30','Pente 10 – 30 ans','10 – 30'],['3m','10','Pente 3 mois – 10 ans','3 M – 10']];
 // La courbe du jour d'un rendement (pas de 15 min), avec la clôture d'avant en pointillé.
 function mtSparkT(s,pc,w,h){
@@ -1870,22 +1909,58 @@ function mtOblEtat(now){
   if(age>=3*60000)return {txt:'Différé ~'+Math.round(age/60000)+' min',court:'différé ~'+Math.round(age/60000)+' min',tip:'Rendements différés (source gratuite)',cls:'gris',k:'differe'};
   return {txt:'À '+mtHM(maj),court:'à '+mtHM(maj),tip:'Dernier rendement reçu à '+mtHM(maj),cls:'',k:'direct'};
 }
-/* La série d'une échéance pour le graphique : la séance (1 J), cinq séances (5 J), sinon les clôtures du Trésor
-   (l'historique d'un an, ou de cinq ans en semaines), coupées à la période. {pts:[[t, v]…], temps:'heure'|'jour', src} */
-var MT_PER_J={'1M':31,'6M':183,'1A':366,'5A':1830};
-function mtOblSerie(k,per){
-  if(per==='1J'||per==='5J'){
-    var q=MT.oblig.d&&MT.oblig.d.taux&&MT.oblig.d.taux[k],s=q&&(per==='1J'?q.s:(q.s5&&q.s5.length?q.s5:q.s));
-    return s&&s.length>1?{pts:s,temps:'heure',src:q.src,pc:per==='1J'?q.pc:null}:null;
+/* La série d'une échéance pour un graphique, à son unité de temps : 5 min → 4 h, la séance (api/taux q=serie : Yahoo, ou
+   MarketWatch pour le 2 ans) ; Jour, les clôtures du Trésor sur deux ans ; Semaine, en semaines sur dix ans (la séance en
+   cours les prolonge). {pts:[[t, v]…], temps:'heure'|'jour', src, pc (la clôture d'avant), j (la séance), u}. */
+var MT_PER_J={'1M':31,'6M':183,'1A':366,'5A':1830};   // (les périodes des pentes, biblio.js)
+function mtOblSerie(k,u){
+  u=mtUnite(u,null,'5m');
+  if(MT_UNI_INTRA[u]){
+    var S=mtOblUnite(k,u),d=S.d;if(!d||!Array.isArray(d.b)||d.b.length<2)return null;
+    return {pts:d.b.map(function(z){return [z[0],z[4]]}),temps:'heure',src:d.src,s:d.s,ancre:d.ancre,pc:d.pc,j:d.j,u:u};
   }
-  var H=MT.histo[per==='5A'?'5A':'1A'];
-  if(!H||!H.d){mtHisto(per==='5A'?'5A':'1A');return null}
-  var L=H.d.taux[k]||[];if(!L.length)return null;
-  var der=L[L.length-1][0],dep=new Date(Date.parse(der+'T12:00:00Z')-MT_PER_J[per]*864e5).toISOString().slice(0,10),P=L.filter(function(x){return x[0]>=dep});
-  // La séance en cours (plus récente que la dernière clôture publiée) prolonge la courbe.
+  var per=u==='1wk'?'10A':'2A',H=MT.histo[per];
+  if(!H||!H.d){mtHisto(per);return null}
+  // En Semaine, chaque point (la dernière séance de sa semaine) est daté de son lundi, comme les bougies de la semaine.
+  var L=H.d.taux[k]||[];if(L.length<2)return null;
+  var P=L.map(function(x){return [u==='1wk'?mtLundi(x[0]):x[0],x[1]]});
+  // La séance en cours (plus récente que la dernière clôture publiée) prolonge la courbe ; en Semaine, elle finit sa semaine.
   var q=MT.oblig.d&&MT.oblig.d.taux&&MT.oblig.d.taux[k];
-  if(q&&q.src!=='tresor'&&q.jour&&q.jour>P[P.length-1][0])P=P.concat([[q.jour,q.p]]);
-  return {pts:P,temps:'jour',src:'tresor'};
+  if(q&&q.src!=='tresor'&&q.jour&&q.jour>L[L.length-1][0]){var dj=u==='1wk'?mtLundi(q.jour):q.jour;if(dj===P[P.length-1][0])P[P.length-1]=[dj,q.p];else P.push([dj,q.p])}
+  return {pts:P,temps:'jour',src:'tresor',u:u};
+}
+// La signature d'un relevé de bougies : le bloc n'est redessiné que s'il a changé.
+function mtSigB(d){var B=d&&d.b;return B&&B.length?B.length+':'+JSON.stringify(B[B.length-1]):''}
+// Une échéance à une unité de la journée (api/taux q=serie), relue quand elle a vieilli ; le bloc et la bibliothèque suivent
+// (seulement si elle a changé).
+function mtOblUnite(k,u){
+  var c=k+'|'+u,S=MT.oblU[c]||(MT.oblU[c]={d:null,err:false,t:0,enCours:false});
+  if(S.enCours||(S.t&&Date.now()-S.t<(MT_UNI_TTL[u]||60e3)))return S;
+  S.enCours=true;
+  var avant=mtSigB(S.d),err0=S.err;
+  mtGet('/api/taux?q=serie&k='+encodeURIComponent(k)+'&i='+u).then(function(j){if(!j||!Array.isArray(j.b)||j.b.length<2)throw new Error('vide');S.d=j;S.err=false})
+    .catch(function(){S.err=true}).then(function(){S.enCours=false;S.t=Date.now();
+      if(mtSigB(S.d)===avant&&S.err===err0)return;
+      var P=mtPref();if(P.obl.k===k&&P.obl.u===u){MT.oblSig='';mtRendreBloc('oblig')}
+      if(typeof mtBibDep==='function')mtBibDep('ou:'+c)});
+  return S;
+}
+/* La variation d'une échéance, en points de base : une unité de la journée, celle de la séance (face à la clôture d'avant) —
+   celle de sa ligne (q : le même relevé que le niveau affiché à côté), sinon celle du graphique ; Jour et Semaine, celle de la
+   période affichée (rangs i0 → i1 : face à la clôture d'avant la première, elle suit le glisser). */
+function mtOblVar(S,u,i0,i1,q){
+  var P=S.pts,n=P.length;
+  if(MT_UNI_INTRA[u]){var pc=S.pc!=null?S.pc:P[0][1],lq=q&&q.p!=null&&q.pc!=null;
+    return {dp:lq?(q.p-q.pc)*100:(P[n-1][1]-pc)*100,lib:!lq&&S.j&&S.j.d&&S.j.v===false?'sur la séance du '+mtDateC(S.j.d,{weekday:'short',day:'numeric',month:'short'}):'sur la séance'}}
+  i0=Math.max(0,Math.min(n-1,i0));i1=Math.max(i0,Math.min(n-1,i1));
+  var base=i0>0?P[i0-1][1]:P[i0][1];
+  return {dp:(P[i1][1]-base)*100,lib:mtUniPeriode(u,i1-i0+1,i1===n-1,P[i0][0],P[i1][0])};
+}
+function mtOblVue(el,S,info){
+  var em=el.querySelector('.mt-ob-gt em');if(!em||!S||S.pts.length<2)return;
+  var V=mtOblVar(S,S.u,info.from,info.to);
+  em.className=V.dp>0.05?'hausse':V.dp<-0.05?'baisse':'';
+  em.innerHTML=(V.dp>0.05?'▲ ':V.dp<-0.05?'▼ ':'')+mtPb(V.dp)+' <small>'+esc(V.lib)+'</small>';
 }
 // Une pente (b − a, en points de base) jour par jour sur un an, d'après les clôtures du Trésor (et la séance en cours).
 function mtOblPenteSerie(a,b){
@@ -1897,7 +1972,9 @@ function mtOblPenteSerie(a,b){
   return P;
 }
 function mtOblChoisir(k){var P=mtPref();if(P.obl.k===k)return;P.obl.k=k;mtGarder();MT.oblSig='';mtRendreBloc('oblig')}
-function mtOblPer(per){var P=mtPref();if(P.obl.per===per)return;P.obl.per=per;mtGarder();MT.oblSig='';if(per!=='1J'&&per!=='5J')mtHisto(per==='5A'?'5A':'1A');mtRendreBloc('oblig')}
+// Une autre unité de temps : le graphique s'ouvre sur ses dernières bougies.
+function mtOblUni(u){var P=mtPref();if(P.obl.u===u||!MT_UNI_TTL[u])return;P.obl.u=u;mtGarder();
+  if(typeof MTG!=='undefined')MT_OBL.forEach(function(z){delete MTG.vues['oblig|'+z[0]+'|'+u]});MT.oblSig='';mtRendreBloc('oblig')}
 // Les échéances : une ligne chacune (un bouton radio : elle choisit l'échéance du graphique).
 function mtOblLignesHTML(T,sel){
   return '<div class="mt-obl" role="radiogroup" aria-label="Rendements des emprunts d’État américains : choisis l’échéance du graphique">'+MT_OBL.filter(function(k){return T[k[0]]}).map(function(k){
@@ -1973,21 +2050,26 @@ function mtB_oblig(el,x){
   var now=Date.now(),D=MT.oblig.d,T=D&&D.taux,P=mtPref(),E=mtOblEtat(now);
   if(x)x.innerHTML=E?'<span class="mt-pil'+(E.cls?' '+E.cls:'')+'" data-tip="'+esc(E.tip)+'">'+esc(E.txt)+'</span>':'';
   if(!T){el.innerHTML=mtAttente(MT.oblig.err,'Les rendements ne répondent pas. Nouvel essai dans 2 minutes.');MT.oblSig='';return}
-  var k=T[P.obl.k]?P.obl.k:T['10']?'10':MT_OBL.filter(function(z){return T[z[0]]}).map(function(z){return z[0]})[0],per=P.obl.per,H=MT.histo['1A'],H5=MT.histo['5A'];
+  var k=T[P.obl.k]?P.obl.k:T['10']?'10':MT_OBL.filter(function(z){return T[z[0]]}).map(function(z){return z[0]})[0],u=P.obl.u,H=MT.histo['1A'];
   if(!k){el.innerHTML=mtAttente(true);return}
-  // Redessiné seulement quand quelque chose a changé (le graphique garde son survol entre deux relevés).
-  var sig=[MT.oblig.t,H&&H.t,H5&&H5.t,k,per,MT.oblig.err,E&&E.k].join('|');
+  // La série du graphique (elle lance sa lecture) ; une unité de la journée vient d'api/taux q=serie, Jour et Semaine du Trésor.
+  var intra=!!MT_UNI_INTRA[u],S=mtOblSerie(k,u),Hu=MT.histo[u==='1wk'?'10A':'2A'],Su=intra?MT.oblU[k+'|'+u]:null;
+  // Redessiné seulement quand quelque chose a changé (le graphique garde son survol et sa place entre deux relevés).
+  var sig=[MT.oblig.t,H&&H.t,intra?mtSigB(Su&&Su.d)+(Su&&Su.err?'!':''):Hu&&Hu.t,k,u,MT.oblig.err,E&&E.k].join('|');
   if(sig===MT.oblSig&&el.querySelector('.mt-ob'))return;MT.oblSig=sig;
-  var kk=MT_OBL.filter(function(z){return z[0]===k})[0],q=T[k],S=mtOblSerie(k,per);
-  var dp=S&&S.pts.length>1?(S.pts[S.pts.length-1][1]-(S.pc!=null?S.pc:S.pts[0][1]))*100:null;
+  var kk=MT_OBL.filter(function(z){return z[0]===k})[0],q=T[k];
+  // Une unité de la journée : la variation de la séance, face à la clôture d'avant. Jour et Semaine : celle de la période
+  // affichée (mtOblVue la tient à jour quand on fait glisser le graphique) ; d'abord sur les dernières séances (le
+  // graphique est à droite des échéances dès 720 px : la moitié du bloc).
+  var V=S?mtOblVar(S,u,S.pts.length-mtUniN(el.clientWidth>=720?el.clientWidth/2:el.clientWidth),S.pts.length-1,q):null,dp=V&&V.dp,lib=V?V.lib:'';
   var h='<div class="mt-ob">'
     +'<div class="mt-ob-a">'+mtOblLignesHTML(T,k)
       +'<div class="mt-ob-gh"><div class="mt-ob-gt"><b>'+kk[1]+'</b><span>'+mtTx(q.p,3)+'</span>'
-        +(dp!=null?'<em class="'+(dp>0.05?'hausse':dp<-0.05?'baisse':'')+'">'+(dp>0.05?'▲ ':dp<-0.05?'▼ ':'')+mtPb(dp)+' <small>sur '+MT_OBL_PER.filter(function(z){return z[0]===per})[0][2]+'</small></em>':'')+'</div>'
-        +'<div class="mt-rail petit" role="radiogroup" aria-label="Période du graphique">'+MT_OBL_PER.map(function(z){var on=z[0]===per;
-          return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" data-mf="obl-p-'+z[0]+'" onclick="mtOblPer(\''+z[0]+'\')">'+z[1]+'</button>'}).join('')+'</div></div>'
+        +(dp!=null?'<em class="'+(dp>0.05?'hausse':dp<-0.05?'baisse':'')+'">'+(dp>0.05?'▲ ':dp<-0.05?'▼ ':'')+mtPb(dp)+' <small>'+esc(lib)+'</small></em>':'')+'</div>'
+        +mtUniRail('obl-u',u,'mtOblUni(','Unité de temps du graphique')+'</div>'
       +'<div class="mt-g mt-ob-g" id="mt-ob-g">'+(S?'<div class="mt-g-c"></div><div class="mt-g-leg" aria-live="off"></div>'
-        :(per==='1J'||per==='5J'?mtVide('Pas de courbe de séance','La source du moment ne donne que les clôtures.'):mtAttente((MT.histo[per==='5A'?'5A':'1A']||{}).err,'L’historique du Trésor ne répond pas. Nouvel essai dans quelques minutes.')))+'</div>'
+        :intra?mtAttente(Su&&Su.err,'Les rendements de la séance ne répondent pas. Nouvel essai dans une minute.')
+        :mtAttente(Hu&&Hu.err,'L’historique du Trésor ne répond pas. Nouvel essai dans quelques minutes.'))+'</div>'
     +'</div>'
     +'<div class="mt-ob-b">'
       +'<div class="mt-ob-cb"><div class="mt-st"><span>La courbe des taux</span><em>3 mois → 30 ans</em></div>'
@@ -1997,13 +2079,17 @@ function mtB_oblig(el,x){
   +'</div>';
   var mw=MT_OBL.some(function(z){return T[z[0]]&&T[z[0]].src==='marketwatch'}),yh=MT_OBL.some(function(z){return T[z[0]]&&T[z[0]].src==='yahoo'});
   h+='<p class="mt-src">'+(E&&E.k==='tresor'?'Rendements : la courbe du Trésor américain (taux de clôture).':'Rendements en séance : '+(mw&&yh?'MarketWatch et Yahoo':mw?'MarketWatch':'Yahoo')+', '+esc(E?E.court:'')+'.')
-    +' Historique, courbe et pentes : clôtures officielles du Trésor américain'+(H&&H.d?' (dernière séance publiée : '+esc(mtDateC(H.d.courbe.der.d,{weekday:'short',day:'numeric',month:'short'}))+')':'')+'.'
+    // La source du graphique en bref (le détail dans sa bulle) : la place manque dans un bloc étroit.
+    +(S&&intra?' Graphique : <span data-tip="'+esc(S.src==='yahoo'?'L’indice de rendement du CBOE ('+(S.s||MT_OBL_Y[k]||'')+'), pendant sa séance de Chicago · heure de Paris'
+      :'Les cinq dernières séances, presque 24 h sur 24 · heure de Paris')+'">'+(S.src==='yahoo'?'Yahoo ('+esc(S.s||MT_OBL_Y[k]||'')+')':'MarketWatch')+'</span>.':'')
+    +' '+(S&&!intra?'Graphique, historique':'Historique')+', courbe et pentes : clôtures officielles du Trésor américain'+(H&&H.d?' (dernière séance publiée : '+esc(mtDateC(H.d.courbe.der.d,{weekday:'short',day:'numeric',month:'short'}))+')':'')+'.'
     +(MT.oblig.t?' Relu à '+mtHM(MT.oblig.t):'')+(MT.oblig.err?' · <span class="ambre">dernier essai sans réponse</span>':'')+'</p>';
   el.innerHTML=h;
-  // Le graphique d'historique : la couleur du bloc, l'heure de Paris, les taux au millième.
+  // Le graphique : la couleur du bloc, l'heure de Paris, les taux au millième ; il s'ouvre sur les dernières bougies et
+  // garde sa place quand on l'a fait glisser (cle) ; Jour et Semaine : la variation suit la période affichée (vue).
   var g=el.querySelector('#mt-ob-g .mt-g-c');
-  if(g&&S&&typeof mtGraphe==='function')mtGraphe(g,{series:[{pts:S.pts,coul:MT_BLOCS.oblig.c}],temps:S.temps,fmt:function(v){return mtTx(v,3)},base:S.pc,
-    leg:el.querySelector('#mt-ob-g .mt-g-leg'),nom:kk[1]});
+  if(g&&S&&typeof mtGraphe==='function')mtGraphe(g,{series:[{pts:S.pts,coul:MT_BLOCS.oblig.c}],temps:S.temps,f:u==='1wk'?'S':'',fmt:function(v){return mtTx(v,3)},base:intra?S.pc:null,
+    leg:el.querySelector('#mt-ob-g .mt-g-leg'),nom:kk[1],unite:u,cle:'oblig|'+k+'|'+u,vue:intra?null:function(info){mtOblVue(el,S,info)}});
 }
 // Pour le briefing : la Fed quand la réunion approche ; le 10 ans quand il bouge, la courbe quand elle est inversée.
 function mtFedBrief(now){

@@ -123,10 +123,21 @@ span.mt-pe-sp.vide{display:block}
 }
 
 /* ══════════ Les blocs de la bibliothèque ══════════ */
-/* La barre d'outils : les rails (période, style, vue), puis « Réglages » ; le panneau des réglages dessous. */
+/* La barre d'outils : les rails (unité de temps, style, période, vue), puis « Réglages » ; le panneau des réglages dessous. */
 .mt-bb{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .mt-bb>.mt-rail{max-width:100%;overflow-x:auto;scrollbar-width:none}
 .mt-bb>.mt-rail::-webkit-scrollbar{display:none}
+/* Les sélecteurs des graphiques (l'unité de temps — 5 min, 15 min, 1 h, 4 h, Jour, Semaine —, le style, les périodes) : le
+   sélecteur segmenté d'Apple, la piste grise et le pouce gris, comme sur le reste du site ; le bloc garde sa couleur. */
+#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail{background:rgba(118,118,128,.24);border-color:transparent}
+#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button{color:rgba(235,235,245,.86);font-weight:500;transition:background .25s cubic-bezier(.2,.8,.2,1),color .2s}
+#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button:hover:not(.on){background:rgba(255,255,255,.05);color:#fff}
+#mt :is(.mt-bb,.mt-ob-gh)>.mt-rail button.on{background:#5C5C61;color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 .5px rgba(255,255,255,.06)}
+/* Dans un bloc étroit, l'unité de temps prend toute la ligne et ses six choix se la partagent (jamais coupés, jamais au-delà). */
+@container mtb (max-width:440px){
+  #mt .mt-rail.mt-uni{display:flex;width:100%;box-sizing:border-box;overflow:visible}
+  #mt .mt-rail.mt-uni button{flex:1 1 auto;justify-content:center;padding:0 6px}
+}
 .mt-bb-r{flex:0 0 auto;width:32px!important;height:32px!important;padding:0!important}
 .mt-bb-d{margin-left:auto;display:inline-flex;align-items:center;gap:8px;min-width:0}
 .mt-bb-d>.mt-b-x{margin-left:0}
@@ -411,6 +422,13 @@ html.v2-calme .mt-bc:hover{transform:none}
    suit son contenu ; la place libre dans un bloc posé à la main). Sinon un graphique agrandi ne pourrait plus rapetisser. */
 .mt-g-c>div:not(.mt-vide),.mt-g-c>.mt-sv-grand{position:absolute!important;left:0;top:0}
 .mt-g-c>.mt-sv-grand{right:0;bottom:0;height:auto}
+/* Un graphique à l'unité qui continue au-delà d'un bord (on le fait glisser pour remonter le temps) : les heures de l'axe y
+   s'effacent en fondu, le bord de défilement d'iOS (mt-g-ga à gauche, mt-g-gd à droite, posés par mtGraphe). Lightweight
+   Charts ne recale que les libellés des deux bouts des données : un autre y serait coupé net. Le tracé, lui, reste plein ; la
+   bulle du réticule (le second canevas) n'est pas touchée. */
+#mt .mt-g-c.mt-g-ga tr:last-child>td:nth-child(2) canvas:first-child{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px);mask-image:linear-gradient(90deg,transparent,#000 26px)}
+#mt .mt-g-c.mt-g-gd tr:last-child>td:nth-child(2) canvas:first-child{-webkit-mask-image:linear-gradient(270deg,transparent,#000 26px);mask-image:linear-gradient(270deg,transparent,#000 26px)}
+#mt .mt-g-c.mt-g-ga.mt-g-gd tr:last-child>td:nth-child(2) canvas:first-child{-webkit-mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,transparent,#000 26px,#000 calc(100% - 26px),transparent)}
 /* Les obligations : agrandies, le graphique d'historique et la courbe des taux s'étirent ; réduites, les pentes, puis la
    courbe, puis le graphique s'effacent (les cinq échéances restent). */
 .mt-plan:not(.pile)>.mt-b-oblig.fixe .mt-ob{flex:1 0 auto;grid-template-rows:1fr auto}
