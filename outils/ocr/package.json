@@ -1,0 +1,11 @@
+{
+  "name": "minotor-ocr",
+  "private": true,
+  "description": "Le lecteur des captures de la comptabilité : PaddleOCR (navigateur) fabriqué par fabrique.mjs dans ocr/ à la racine.",
+  "type": "module",
+  "dependencies": {
+    "@paddleocr/paddleocr-js": "0.4.2",
+    "onnxruntime-web": "1.30.0",
+    "esbuild": "0.28.2"
+  }
+}

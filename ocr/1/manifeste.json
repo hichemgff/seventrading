@@ -1,0 +1,29 @@
+{
+ "version": "1",
+ "det": "PP-OCRv6_tiny_det",
+ "rec": "latin_PP-OCRv5_mobile_rec",
+ "fichiers": [
+  {
+   "role": "wasm",
+   "nom": "ort-wasm-simd-threaded.wasm",
+   "taille": 14239897
+  },
+  {
+   "role": "det",
+   "nom": "PP-OCRv6_tiny_det.tar",
+   "taille": 1783808
+  },
+  {
+   "role": "rec",
+   "nom": "latin_PP-OCRv5_mobile_rec.tar",
+   "taille": 8051712
+  }
+ ],
+ "paquets": {
+  "@paddleocr/paddleocr-js": "0.4.2",
+  "onnxruntime-web": "1.30.0",
+  "@techstark/opencv-js": "4.10.0-release.1",
+  "js-yaml": "4.3.2",
+  "clipper-lib": "6.4.2"
+ }
+}

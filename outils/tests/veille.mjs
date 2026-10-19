@@ -15,7 +15,10 @@ const mob=W<860;
 const D=await p.evaluate(()=>{
   window.saveUserData=async d=>{userDataCache=d};
   const auj=todayISO(),dec=n=>{const d=new Date(auj+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-  const d1=dec(-4),d2=dec(-3),d3=dec(-2),d4=dec(-1);
+  // les quatre derniers jours de bourse avant aujourd'hui (un samedi n'a pas de séance : la validation d'un challenge
+  // atteint un samedi se ferait au vendredi, et le test tomberait selon le jour où il tourne)
+  const J=[];for(let k=-1;J.length<4;k--){const x=dec(k),w=new Date(x+'T12:00:00Z').getUTCDay();if(w!==0&&w!==6)J.unshift(x)}
+  const [d1,d2,d3,d4]=J;
   const hms=s=>[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,'0')).join(':');
   const sec=h=>{const q=h.split(':').map(Number);return q[0]*3600+q[1]*60+(q[2]||0)};
   let n=0;const tr=(date,t0,dur,brut)=>({id:'v'+(++n)+'-w'+n,sym:'MNQZ6',qty:1,sens:'L',ent:21000,sor:21000+brut/2,brut,date,t0,t1:hms(sec(t0)+dur),sec:dur});
