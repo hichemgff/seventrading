@@ -49,6 +49,17 @@ ok(N.alpha==='alpha|Alpha Futures'&&N.alphaF==='alpha|Alpha Futures'&&N.ffn==='f
 ok(N.ts==='topstep|Topstep'&&N.ts2==='topstep|Topstep'&&N.apex==='apex|Apex Trader Funding'&&N.fnx==='fundednext|Funded Next'&&N.lucid==='lucid|Lucid Trading'
   &&N.td==='tradeday|TradeDay'&&N.tfy==='tradeify|Tradeify'&&N.inc===null&&N.tiret===null&&N.vide===null,
   'les noms d’autrefois retrouvent leur firme du comparateur (Top Step, Apex 50K #2, fundenext, Lucid Flex ; Trade Day ≠ Tradeify ; inconnue, — et vide : rien)');
+// Le barème est celui des futures : une firme de forex et de CFD n'en donne jamais (« The5ers » s'y lit The5ers Futures).
+const FX=await p.evaluate(()=>{
+  const fx=id=>{const f=CPF_DEPART.firmes.find(x=>x.id===id);return !!f&&f.marche==='forex'};
+  const r=n=>{const B=tvFirme(n);return B?(B.cpf||'')+'|'+B.nom:null};
+  const noms=CPF_DEPART.firmes.filter(f=>f.marche==='forex').map(f=>f.nom).concat(['FundedNext CFD','Alpha Capital 100K','E8 Markets One','FundingPips 2 Step']);
+  return {t5:r('The5ers'),t5f:r('The5ers Futures 50K'),n:noms.length,
+    fx:noms.filter(n=>{const B=tvFirme(n);return B&&B.cpf&&fx(B.cpf)}),alpha:r('Alpha'),fnx:r('Funded Next')};
+});
+// (The5ers Futures n'a pas de commissions au comparateur : « The5ers » n'a donc pas de barème, comme The5ers Futures.)
+ok(FX.t5===FX.t5f&&FX.n>=13&&!FX.fx.length&&FX.alpha==='alpha|Alpha Futures'&&FX.fnx==='fundednext|Funded Next',
+  'aucune firme de forex ne donne de barème à un relevé Tradovate ('+FX.n+' noms) : « The5ers » s’y lit comme The5ers Futures ('+FX.t5+'), « Alpha » Alpha Futures, « Funded Next » Funded Next'+(FX.fx.length?' — '+FX.fx.join(', '):''));
 const F=await p.evaluate(()=>{
   const cl=JSON.parse(JSON.stringify(CPF_DEPART)), avant=cpf.d, o={};
   // Une fiche de Firestore sans commissions : celles des données de départ.

@@ -100,7 +100,8 @@ const m2=await p.evaluate(()=>{
   window.__swSc=sc;window.__swNr=nr;window.__swTri=tri;
   return {n:T.length,nPour:pour.length,ordrePour:pour.slice().sort(tri).map(o=>o.id),ordreTout:T.slice().sort(tri).map(o=>o.id),ecarts,
     nN:Tn.length,nPourN:pourN.length,ordrePourN:pourN.slice().sort(tri).map(o=>o.id),ordreToutN:Tn.slice().sort(tri).map(o=>o.id),
-    cherN:pourN.filter(o=>o.total!=null).sort((a,b)=>a.total-b.total)[0].id,firmesN:[...new Set(Tn.map(o=>o.f.id))].length,weN:Tn.filter(o=>nr(o)===2).length,
+    cherN:pourN.filter(o=>o.total!=null).sort((a,b)=>a.total-b.total||sc(b)-sc(a))[0].id,   // à prix égal, le plus adapté au swing
+    firmesN:[...new Set(Tn.map(o=>o.f.id))].length,weN:Tn.filter(o=>nr(o)===2).length,
     fuN:[...new Set(Tn.filter(o=>!cpfForex(o.f)).map(o=>o.f.id))].length,fxN:[...new Set(Tn.filter(o=>cpfForex(o.f)).map(o=>o.f.id))].length,
     meilN:Tn.filter(o=>o.total!=null).sort(tri)[0].id,
     premierNuit:T.slice().sort(tri).slice(0,Tn.length).every(nuit),
@@ -130,7 +131,7 @@ ok(c1.cpfSw===true&&c1.bandeau,'le comparateur du Swing : seulement les formules
 ok(c1.int[0]==='Pour le swing:'+m2.nPourN+':false'&&c1.int.length===5,'l’intention « Pour le swing » en tête des cinq ('+c1.int[0]+')');
 ok(+c1.n===m2.nN&&!c1.actif,'les '+c1.n+' comptes qui gardent la nuit (recalculés : '+m2.nN+'), sans intention choisie');
 ok(JSON.stringify(c1.ordre)===JSON.stringify(m2.ordreToutN.slice(0,c1.ordre.length)),'les cartes dans l’ordre du rang swing recalculé à part (1er : '+c1.ordre[0]+')');
-ok(c1.une.join('|')==='Le plus adapté au swing|Le moins cher pour le swing|Le mieux noté pour le swing'&&c1.uneId[0]===m2.meilN&&c1.uneId[1]===m2.cherN,'« À la une » dit le plus adapté au swing, puis le moins cher et le mieux noté pour le swing');
+ok(c1.une.join('|')==='Le plus adapté au swing|Le moins cher pour le swing|Le mieux noté pour le swing'&&c1.uneId[0]===m2.meilN&&c1.uneId[1]===m2.cherN,'« À la une » dit le plus adapté au swing, puis le moins cher et le mieux noté pour le swing ('+c1.une.join('|')+' · '+c1.uneId.join(', ')+' ; recalculés : '+m2.meilN+', '+m2.cherN+')');
 const chez=m2.fuN&&m2.fxN?m2.firmesN+' prop firms \\('+m2.fuN+' de futures, '+m2.fxN+' de forex et de CFD\\)':m2.firmesN+' prop firms de futures';
 ok(/swing/.test(c1.h1)&&!c1.nuit&&new RegExp('^'+m2.nN+' comptes d’évaluation chez '+chez+' gardent ta position d’un jour à l’autre \\('+m2.weN+' aussi le week-end\\), lus pour le swing').test(c1.hp.replace(/\s+/g,' ').trim()),
   'le bandeau dit ce que garde le comparateur : « '+c1.hp.replace(/\s+/g,' ').trim().slice(0,120)+'… »');

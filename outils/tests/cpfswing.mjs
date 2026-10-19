@@ -296,6 +296,11 @@ const corriger=async(etat)=>p.evaluate(async(etat)=>{
       const c=JSON.parse(JSON.stringify(f));delete c.id;delete c.swingNote;delete c.swingSrc;delete c.swingSeul;delete c.marche;
       (c.evals||[]).concat(c.finances||[]).forEach(p=>{delete p.swing;delete p.swingSeul});if(f.id==='tpt')c.flat='23h00';if(f.id==='tradeify')c.flat='22h59';db['firmes/'+f.id]=c});
     db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:{},correctifs:['apex-min-500','lucid-2026-10','tradeify-select-2026-10']};
+  }else if(etat==='lot1'){
+    // Firestore où le premier correctif du forex (« forex-2026-10 ») a déjà posé ses trois firmes : les autres arrivent quand même
+    CPF_DEPART.firmes.filter(f=>fx.indexOf(f.id)<0||['ftmo','the5ers','fundednext-cfd'].indexOf(f.id)>=0).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;db['firmes/'+f.id]=c});
+    db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:JSON.parse(JSON.stringify(CPF_DEPART.plateformes)),
+      correctifs:['apex-min-500','lucid-2026-10','tradeify-select-2026-10','swing-2026-10','forex-2026-10']};
   }else{
     // Firestore d'après le swing (19 octobre) : les 15 firmes de futures, sans les programmes du swing seul ni le forex ; une plateforme renommée dans l'admin
     CPF_DEPART.firmes.filter(f=>fx.indexOf(f.id)<0).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;delete c.swingSeul;delete c.marche;
@@ -322,7 +327,7 @@ const corriger=async(etat)=>p.evaluate(async(etat)=>{
     tpt:F('tpt').flat,tradeify:F('tradeify').flat,notes:Object.keys(db).filter(k=>/^firmes\/[a-z]/.test(k)&&fx.indexOf(k.slice(7))<0).every(k=>db[k].swingNote),
     seul:!!F('the5ers-futures').swingSeul&&!!(etf.evals||[]).find(p=>p.id==='diamond-hands').swingSeul&&!!(etf.finances||[]).find(p=>p.id==='diamond-hands').swingSeul&&!(etf.evals||[]).find(p=>p.id==='dtf').swingSeul,
     histo:Object.keys(db).filter(k=>k.startsWith('firmesHisto/')).length,
-    meta:['swing-2026-10','forex-2026-10'].every(c=>(m.correctifs||[]).indexOf(c)>=0),
+    meta:['swing-2026-10','forex-2026-10-19'].every(c=>(m.correctifs||[]).indexOf(c)>=0),
     pl:['mt5','ctrader'].every(k=>m.plateformes&&m.plateformes[k]),plNom:m.k0?m.plateformes[m.k0].nom:'',
     une:ecr.length===n1,src:cpf.src,sw:cpfOffres('eval','swing').length,sc:cpfOffres('eval','scalping').length,scPropre:cpfOffres('eval','scalping').every(o=>!cpfForex(o.f)&&!cpfSwingSeul(o.f,o.p))};
   window.fbFns=sv.fbFns;window.fbDb=sv.fbDb;currentUser=sv.u;cpf.d=null;cpf.src='depart';cpf.meta=null;
@@ -335,6 +340,9 @@ ok(cor.histo===12&&cor.meta&&cor.une&&cor.src==='firestore'&&cor.sw===D.nSw&&cor
 const cor2=await corriger('swing');
 ok(cor2.membre===0&&cor2.fx===cor2.nfx&&cor2.fxSw&&cor2.seul&&cor2.histo===2&&cor2.meta&&cor2.une,'Firestore d’après le swing (le cas de la production) : le forex ajouté, The5ers Futures et Diamond Hands marqués « swing seul » (leur fiche d’avant dans l’historique : 2), une seule fois');
 ok(cor2.pl&&cor2.plNom==='Nom choisi dans l’admin'&&cor2.sc===D.nSc&&cor2.scPropre&&cor2.sw===D.nSw,'… les plateformes du forex ajoutées sans écraser celles de l’admin ; relu, le Scalping n’a plus ni The5ers Futures ni Diamond Hands ('+JSON.stringify(cor2)+')');
+const cor3=await corriger('lot1');
+ok(cor3.membre===0&&cor3.fx===cor3.nfx&&cor3.fxSw&&cor3.histo===0&&cor3.meta&&cor3.une&&cor3.sw===D.nSw&&cor3.sc===D.nSc,
+  'Firestore où le premier lot du forex est déjà posé : les '+(cor3.nfx-3)+' autres prop firms de forex ajoutées, rien d’autre de réécrit, une seule fois ('+JSON.stringify(cor3)+')');
 
 // 8. L'admin : le marché d'une firme, le swing seul, la nuit d'une formule, ses étapes
 await p.evaluate(()=>{currentUser={uid:'admin',email:'hichemgff@gmail.com'};appliquerAccesAdmin();switchView('admin');cpfAdmOnglet('firmes')});await pause(500);

@@ -204,8 +204,10 @@ var CPF_CORRECTIFS=[
      comparateur swing apparaisse que sur le mode swing et vice versa », « des prop firms forex, ce que les swingeurs ont
      l'habitude de trader ») : les prop firms de forex et de CFD (marche:'forex') ajoutées à Firestore telles que dans les
      données de départ, les programmes du swing seul (swingSeul : The5ers Futures, Diamond Hands d'Elite Trader Funding) marqués
-     là où ils ne le sont pas, et les plateformes du forex (MetaTrader, cTrader…) ajoutées à _meta. */
-  {id:'forex-2026-10',note:'Les prop firms de forex et de CFD du comparateur Swing, et les programmes du swing seul',plateformes:true,
+     là où ils ne le sont pas, et les plateformes du forex (MetaTrader, cTrader…) ajoutées à _meta. Il s'appelait d'abord
+     « forex-2026-10 » (les trois premières firmes, montrées sur l'aperçu de la branche) : sous ce nouveau nom, il ajoute aussi les
+     firmes venues ensuite, même là où le premier a déjà été posé (seules celles qui manquent sont écrites). */
+  {id:'forex-2026-10-19',note:'Les prop firms de forex et de CFD du comparateur Swing, et les programmes du swing seul',plateformes:true,
    ajoute:function(){return ((typeof CPF_DEPART!=='undefined'&&CPF_DEPART.firmes)||[]).filter(function(x){return x.marche==='forex'}).map(function(x){return x.id})},
    poser:function(c,f,dep){
      var n=0;
@@ -510,7 +512,11 @@ function cpfAdmBouge(cle,i,d){var L=cpfAdmGet(cpfAdm.edit,cle),j=i+d;if(j<0||j>=
 function cpfAdmRegles(){
   return cpfSection('Styles de trading',cpfAdmListeObj('styles',[['l','Style (ex. Scalping)'],['s','État','sel',[['ok','OK'],['surveille','Surveillé'],['condition','Conditionné'],['interdit','Interdit']]],['t','Badge (ex. Autorisé)'],['d','Précision','area']],{l:'',s:'ok',t:'',d:''}),
       'Le libellé, l’état, le badge affiché et une précision facultative (affichée dans le guide).')
-    +cpfSection('Commissions',cpfAdmListeObj('commissions',[['c','Classe (ex. Indices)'],['p','Prix $','n'],['s','Contrats (ex. ES, NQ…)']],{c:'',p:null,s:''}),'Aller-retour par contrat, frais d’exchange inclus.')
+    +(cpfAdm.edit&&cpfAdm.edit.marche==='forex'
+      // le forex : un prix par lot standard, ou un pourcentage de la valeur (les métaux, la crypto, les actions chez la plupart)
+      ?cpfSection('Commissions',cpfAdmListeObj('commissions',[['c','Classe (ex. Forex)'],['p','Prix $ par lot','n'],['pct','Ou % de la valeur','n'],['s','Précision']],{c:'',p:null,pct:null,s:''}),
+        'Aller-retour par lot standard (100 000 unités sur le forex) ; une commission en pourcentage de la valeur va dans « % », sans prix.')
+      :cpfSection('Commissions',cpfAdmListeObj('commissions',[['c','Classe (ex. Indices)'],['p','Prix $','n'],['s','Contrats (ex. ES, NQ…)']],{c:'',p:null,s:''}),'Aller-retour par contrat, frais d’exchange inclus.'))
     +cpfSection('Pays exclus','<div class="pf-grille">'+cpfAdmChamp('Un pays par ligne','paysInterdits','l',{rows:8,large:true,aide:'Le drapeau est retrouvé tout seul à partir du nom.'})+'</div>');
 }
 function cpfAdmGuide(){

@@ -22,7 +22,9 @@ function cpfPfMensuel(f,p){return f==='phidias'?!/-otp$/.test(String(p||'')):f==
 function cpfPfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
 var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify',
   daytraders:'daytraders',the5ersfutures:'the5ers-futures',the5ers:['the5ers','the5ers-futures'],fivepercent:['the5ers','the5ers-futures'],elitetrader:'elite-trader-funding',etf:'elite-trader-funding',
-  ftmo:'ftmo',fundednextcfd:'fundednext-cfd',fundednextstellar:'fundednext-cfd',stellar:'fundednext-cfd'};
+  ftmo:'ftmo',fundednextcfd:'fundednext-cfd',fundednextstellar:'fundednext-cfd',stellar:'fundednext-cfd',
+  fxify:'fxify',blueguardian:'blue-guardian',maven:'maven-trading',maventrade:'maven-trading',
+  fundingpips:'fundingpips',e8markets:'e8-markets',e8funding:'e8-markets',e8:'e8-markets',alphacapital:'alpha-capital-group',acg:'alpha-capital-group'};
 /* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
 function cpfPfTrouver(nom){
   var n=cpfPfNorm(nom); if(!n)return null;
@@ -33,15 +35,19 @@ function cpfPfTrouver(nom){
   for(var e=0;e<F.length;e++){if(n===cpfPfNorm(F[e].nom)||n===F[e].id)return F[e]}
   var best=null, bl=0;
   for(var i=0;i<F.length;i++){var fn=cpfPfNorm(F[i].nom);if(fn&&n.indexOf(fn)===0&&fn.length>bl){best=F[i];bl=fn.length}}
-  if(best)return best;
-  for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0)return F[h]}
   // Les surnoms, le plus long d'abord (« the5ersfutures » avant « the5ers ») ; un surnom peut viser plusieurs firmes, dans l'ordre.
+  // Un surnom plus long que le nom trouvé passe devant (« FundedNext CFD » : la firme de CFD, pas Funded Next).
   var K=Object.keys(CPF_PF_ALIAS).sort(function(a,b){return b.length-a.length});
-  for(var q=0;q<K.length;q++)if(n.indexOf(K[q])===0){
-    var ids=[].concat(CPF_PF_ALIAS[K[q]]);
-    for(var x=0;x<ids.length;x++)for(var j=0;j<F.length;j++)if(F[j].id===ids[x])return F[j];
-  }
-  return null;
+  var surnom=function(min){
+    for(var q=0;q<K.length;q++)if(K[q].length>min&&n.indexOf(K[q])===0){
+      var ids=[].concat(CPF_PF_ALIAS[K[q]]);
+      for(var x=0;x<ids.length;x++)for(var j=0;j<F.length;j++)if(F[j].id===ids[x])return F[j];
+    }
+    return null;
+  };
+  if(best)return surnom(bl)||best;
+  for(var h=0;h<F.length;h++){if(cpfPfNorm(F[h].nom).indexOf(n)===0)return F[h]}
+  return surnom(0);
 }
 function cpfPfPlan(l){
   if(!l||!l.f)return null;

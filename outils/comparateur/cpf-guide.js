@@ -470,7 +470,9 @@ function cpfSecCommissions(f){
   if(cpfForex(f)){var mx2=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
     return cpfSec('commissions',6,'',
       (C.length?'<p>Commission par lot standard (100 000 unités sur le forex), pour un aller-retour complet.</p><div class="cpf-comm cpx-st">'+C.map(function(c){
-        return '<div><span>'+esc(c.c)+'</span><b>'+(c.p?cpxCpt(c.p,true,2):'Aucune')+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i class="cpx-bw" style="width:'+((c.p||0)/mx2*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
+        // un montant par lot, aucune (le spread seulement), un pourcentage de la valeur, ou un taux que la firme ne publie pas
+        var v=Number(c.p)>0?cpxCpt(c.p,true,2):(c.p===0||c.p==='0')?'Aucune':c.pct!=null&&c.pct!==''?esc(String(c.pct).replace('.',','))+' %':'Non publié';
+        return '<div><span>'+esc(c.c)+'</span><b>'+v+'</b>'+(c.s?'<small>'+esc(c.s)+'</small>':'')+'<i class="cpx-bw" style="width:'+((Number(c.p)||0)/mx2*100).toFixed(0)+'%"></i></div>'}).join('')+'</div>'
         :'<p class="cpf-mu">Commissions non renseignées.</p>')
       +'<h3>Le levier</h3><p>'+esc(f.levier||'Non renseigné')+'.</p>')}
   var mx=C.reduce(function(m,c){return Math.max(m,c.p||0)},0)||1;
