@@ -81,6 +81,7 @@ function swfClic(e){
   if(a==='cmode'){o.m[b.getAttribute('data-k')]=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
   if(a==='cfin'){o.fin=!o.fin;swfRedessiner();var f=document.querySelector('#sw-f [data-swf="cfin"]');if(f)f.focus({preventScroll:true});return}
   if(a==='voirsc'){o.voirSc=!o.voirSc;swfRedessiner();var v=document.querySelector('#sw-f [data-swf="voirsc"]');if(v)v.focus({preventScroll:true});return}
+  if(a==='voirdm'){o.voirDm=!o.voirDm;swfRedessiner();var vd=document.querySelector('#sw-f [data-swf="voirdm"]');if(vd)vd.focus({preventScroll:true});return}
   if(a==='inst'){o.sym=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
   if(a==='sens'){o.sens=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
   if(a==='motif'){o.motif=b.getAttribute('data-v');SWF.sale=true;swfRedessiner();return}
@@ -131,21 +132,35 @@ function swfPosHTML(o){
     return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-swf="sens" data-v="'+x[0]+'" data-ff="s-'+x[0]+'">'+x[1]+'<em>'+x[2]+'</em></button>'}).join('')+'</div>';
   var groupes=[];try{groupes=typeof lkListe==='function'?lkListe(d):[]}catch(_){groupes=[]}
   groupes=groupes.filter(function(g){return g.comptes.filter(function(k){return C.some(function(c){return c.k===k})}).length>=2});
+  // Les comptes démo (outils/demo/) à part, dans « Tes comptes démo », après les autres : jamais cochés d'office (sauf ouverte
+  // depuis un compte démo, qui arrive coché), et leurs groupes linkés avec eux (un groupe ne mêle jamais réel et démo).
+  var dmK=function(k){return typeof estDemo==='function'&&estDemo(A[k])},Cdm=C.filter(function(c){return dmK(c.k)});
+  if(Cdm.length){
+    C=C.filter(function(c){return !dmK(c.k)});
+    var Lg=typeof dmopLiens==='function'?dmopLiens(function(k){return Cdm.concat(C).some(function(c){return c.k===k})},d):[];
+    groupes=Lg.filter(function(g){return !g.demo&&g.m.length>=2}).map(function(g){return {id:g.id,nom:g.l.nom,comptes:g.m}});
+    var grDm=Lg.filter(function(g){return g.demo&&g.m.length>=2}).map(function(g){return {id:g.id,nom:g.l.nom,comptes:g.m}});
+  }
   // Les comptes du swing (et des deux modes) d'abord ; ceux du scalping seul se montrent à la demande — en cocher un le
   // fait passer dans les deux modes (sw-comptes.js).
   var po=typeof swcPortes==='function'?swcPortes(d):{}, md=function(k){return typeof jdCompteMode==='function'?jdCompteMode(k,d,po):'deux'};
   var Csw=C.filter(function(c){return md(c.k)!=='scalping'}), Csc=C.filter(function(c){return md(c.k)==='scalping'});
   var scVu=o.voirSc||!Csw.length||Csc.some(function(c){return o.comptes.indexOf(c.k)>=0});
-  var bouton=function(c){var on=o.comptes.indexOf(c.k)>=0;
-      return '<button type="button" class="swf-c'+(on?' on':'')+'" aria-pressed="'+on+'" data-swf="cpt" data-v="'+swE(c.k)+'" data-ff="c-'+swE(c.k)+'">'+swLogo(c.a.propFirm,'sw-lg')+'<b>'+swE(swNom(c.k))+'</b><em>'+swPhase(c.a)+'</em></button>'};
+  var dmVu=Cdm.length&&(o.voirDm||!C.length||Cdm.some(function(c){return o.comptes.indexOf(c.k)>=0}));
+  var bouton=function(c){var on=o.comptes.indexOf(c.k)>=0,dm=dmK(c.k);
+      return '<button type="button" class="swf-c'+(on?' on':'')+(dm?' demo':'')+'" aria-pressed="'+on+'" data-swf="cpt" data-v="'+swE(c.k)+'" data-ff="c-'+swE(c.k)+'">'+swLogo(c.a.propFirm,'sw-lg')+'<b>'+swE(swNom(c.k))+'</b>'
+        +(dm&&typeof jdDemoPil==='function'?jdDemoPil():'<em>'+swPhase(c.a)+'</em>')+'</button>'};
+  var gbouton=function(g,dm){var L=g.comptes.filter(function(k){return A[k]}),tous=L.every(function(k){return o.comptes.indexOf(k)>=0});
+      return '<button type="button" class="swf-c grp'+(tous?' on':'')+(dm?' demo':'')+'" aria-pressed="'+tous+'" data-swf="grp" data-v="'+swE(L.join('|'))+'" data-ff="g-'+swE(g.id)+'">'+swSF('link')+'<b>'+swE(g.nom||'Groupe linké')+'</b><em>'+L.length+'</em></button>'};
   var cpt='<div class="swf-cpt" role="group" aria-label="Les comptes">'
-    +groupes.map(function(g){var L=g.comptes.filter(function(k){return A[k]}),tous=L.every(function(k){return o.comptes.indexOf(k)>=0});
-      return '<button type="button" class="swf-c grp'+(tous?' on':'')+'" aria-pressed="'+tous+'" data-swf="grp" data-v="'+swE(L.join('|'))+'" data-ff="g-'+swE(g.id)+'">'+swSF('link')+'<b>'+swE(g.nom||'Groupe linké')+'</b><em>'+L.length+'</em></button>'}).join('')
+    +groupes.map(function(g){return gbouton(g,false)}).join('')
     +Csw.map(bouton).join('')
     +(Csc.length&&Csw.length?'<button type="button" class="swf-c swf-sc" data-swf="voirsc" aria-expanded="'+(scVu?'true':'false')+'" data-ff="voirsc">'+swSF(scVu?'chevron_up':'chevron_down')+'<b>'+(scVu?'Masquer':'Tes')+' comptes en scalping</b><em>'+Csc.length+'</em></button>':'')
     +(scVu?Csc.map(bouton).join(''):'')
-    +(C.length?'':'<p class="swf-note">Aucun compte de prop firm actif : la position reste hors compte Minotor.</p>')+'</div>'
-    +(Csc.some(function(c){return o.comptes.indexOf(c.k)>=0})?'<p class="swf-note">Un compte du scalping coché passe dans les deux modes : son solde comptera aussi cette position.</p>':'');
+    +(Cdm.length&&C.length?'<button type="button" class="swf-c swf-sc swf-dm" data-swf="voirdm" aria-expanded="'+(dmVu?'true':'false')+'" data-ff="voirdm">'+swSF(dmVu?'chevron_up':'chevron_down')+'<b>'+(dmVu?'Masquer tes':'Tes')+' comptes démo</b><em>'+Cdm.length+'</em></button>':'')
+    +(dmVu?(grDm||[]).map(function(g){return gbouton(g,true)}).join('')+Cdm.map(bouton).join(''):'')
+    +(C.length||Cdm.length?'':'<p class="swf-note">Aucun compte de prop firm actif : la position reste hors compte Minotor.</p>')+'</div>'
+    +(Csc.some(function(c){return o.comptes.indexOf(c.k)>=0})||Cdm.some(function(c){return o.comptes.indexOf(c.k)>=0&&md(c.k)==='scalping'})?'<p class="swf-note">Un compte du scalping coché passe dans les deux modes : son solde comptera aussi cette position.</p>':'');
   var num=function(id,lab,ph,extra){return '<label class="swf-ch">'+lab+'<span class="swf-in"><input id="swf-'+id+'" data-ff="'+id+'" inputmode="decimal" autocomplete="off" placeholder="'+(ph||'')+'" value="'+swE(swfV(o,id,''))+'"/>'+(extra||'')+'</span></label>'};
   var auCours=function(id){return '<button type="button" class="swf-mini" data-swf="cours" data-v="swf-'+id+'" data-tip="Le cours actuel">Au cours</button>'};
   var h='<header class="swf-h"><h2 id="sw-f-t">'+(o.id?'Modifier la position':'Ouvrir une position')+'</h2><button type="button" class="sw-rond" data-swf="x" aria-label="Fermer">'+swSF('xmark')+'</button></header>'
