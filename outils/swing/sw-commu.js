@@ -57,9 +57,11 @@ function swmDeja(id){return (socProfil().partages||[]).indexOf('pos:'+id)>=0}
 
 /* ══════════ 2. Les positions : ma liste, ce que la publication emporte, ce qu'on en relit ══════════ */
 // Mes positions clôturées des 90 derniers jours, de la plus récente (swgFermees : le net de ses comptes, son R, sa tenue).
+// Seulement le réel (outils/demo/) : une position des seuls comptes démo ne se propose jamais ; une position copiée sur un
+// compte réel et un compte démo n'emporte que sa part réelle (ses comptes réels, leur net).
 function swmListe(d){
   d=d||(typeof getUserData==='function'?getUserData():null)||{};
-  try{return swgFermees(d,{de:swPlus(swAuj(),-90)})}catch(e){console.error('swing, communauté :',e);return []}
+  try{return swgFermees(d,{de:swPlus(swAuj(),-90),monde:'reel'})}catch(e){console.error('swing, communauté :',e);return []}
 }
 // La position jointe : celle demandée, sinon la plus récente pas encore partagée, sinon la plus récente.
 function swmPoser(id){
@@ -345,7 +347,8 @@ function swmPerTouche(e,pid){
 /* ══════════ 6. Le compositeur, en Swing : « Position » ══════════ */
 function swmPickHTML(){
   var L=swmListe();
-  if(!L.length)return '<div class="cm-pk"><div class="cm-pk-vide swm-pk-vide">'+cmI('calques')+'<span>Aucune position clôturée sur les 90 derniers jours : clôture une position dans ton cockpit, elle se partage ici avec son graphique daily.</span>'
+  if(!L.length)return '<div class="cm-pk"><div class="cm-pk-vide swm-pk-vide">'+cmI('calques')+'<span>'+(cmADemo()?'Aucune position clôturée de tes comptes réels sur les 90 derniers jours : seules elles se partagent, tes comptes démo restent ton entraînement.'
+    :'Aucune position clôturée sur les 90 derniers jours : clôture une position dans ton cockpit, elle se partage ici avec son graphique daily.')+'</span>'
     +'<button type="button" class="cm-btn mini" onclick="swAller(\'pos\')">'+cmI('calques')+'Mes positions</button></div></div>';
   var x=swmPoser(sf.spId), vus=SWM.pkTout?L:L.slice(0,4);
   if(x){x=L.filter(function(y){return y.id===x.id})[0]||x;if(!vus.some(function(y){return y.id===x.id}))vus=vus.concat([x])}
@@ -423,7 +426,8 @@ function swmRacHTML(){
   var ligne=function(ic,titre,sous,boutons){return '<div class="cm-rac-l"><span class="cm-rac-i">'+cmI(ic)+'</span><div class="cm-rac-t"><b>'+titre+'</b><span>'+sous+'</span></div><div class="cm-rac-b">'+boutons+'</div></div>'};
   var L=swmListe(), x=L.filter(function(y){return !swmDeja(y.id)})[0]||L[0];
   var h;
-  if(!x)h=ligne('calques','Ta position se partage ici','Clôture une position dans ton cockpit : son graphique daily sera prêt en un clic.',b("swAller('pos')",'calques','Mes positions'));
+  if(!x)h=ligne('calques','Ta position se partage ici',cmADemo()?'Seules tes positions des comptes réels se partagent : tes comptes démo restent ton entraînement.'
+    :'Clôture une position dans ton cockpit : son graphique daily sera prêt en un clic.',b("swAller('pos')",'calques','Mes positions'));
   else{
     var der=x===L[0], ten=swmTenue({n:x.nuits,we:x.we});
     h=ligne('calques',(der?'Ta dernière position clôturée':'Ta position du '+esc(swDateC(x.iso)))+' · '+esc(x.nom)+' '+(x.sens==='short'?'short':'long')+(swmDeja(x.id)?' · déjà partagée':''),
@@ -436,7 +440,7 @@ function swmRacPosition(id){cmDetacher(true);sf.att='position';swmPoser(id);sf.d
 /* Ta semaine, en Swing : les positions clôturées de lundi à dimanche, une barre par jour (verte ou rouge, plus haute quand
    la journée a pesé — jamais de montant), leur nombre, le R de la semaine, tes respects ; « Partager ma position ». */
 function swmSemaineHTML(){
-  var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6)}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
+  var auj=swAuj(), lun=swLundi(auj), L=swgFermees(getUserData()||{},{de:lun,a:swPlus(lun,6),monde:'reel'}), J=swgParJour(L), B=swgBilan(L), moi=sfMoi();
   var jours=[];for(var k=0;k<7;k++){var iso=swPlus(lun,k),j=J[iso];jours.push({l:'LMMJVSD'[k],iso:iso,v:j?j.net:0,n:j?j.n:0,auj:iso===auj,fut:iso>auj})}
   var mx=Math.max.apply(null,jours.map(function(x){return Math.abs(x.v)}).concat([1]));
   var respects=(soc.posts||[]).filter(function(p){return p.uid===moi}).reduce(function(s,p){return s+sfLikes(p).length},0);
