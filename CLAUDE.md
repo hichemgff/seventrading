@@ -5184,7 +5184,18 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   départ ; les trois instruments ; **le parcours** `cptParcoursHTML` — départ → mode boss → objectif, ou départ → buffer →
   payout n°N — : une piste `apProg` (verte, grise pour un cramé), un repère gris à chaque étape intermédiaire, « ✓ » devant
   une étape atteinte, « Tu es ici · N % » (« Tombé ici », « Validé ») en pastille `.ap-badge` qui se cale au bord près des
-  extrémités ; **la règle de la firme en pastilles** (`cptRegleChHTML`, à la place des trois faits d'autrefois —
+  extrémités ; **aucune étiquette du parcours n'en chevauche une autre** (bug du 20 octobre 2026 : sur l'Apex 100K PA de la
+  démo des testeurs, en mode boss, « Buffer » à 86 % s'écrivait sur « Payout n°3 » ; le buffer d'un financé tombe souvent
+  entre 70 et 92 % de la piste) — `cptPcPlacer` mesure la piste et chaque étiquette (au sous-pixel, `cptPcLarg`) : les deux
+  bouts restent sous la piste ; une étape du milieu reste sous son repère si elle y tient (au besoin un peu décalée, le texte
+  calé du côté du repère), sinon passe **au-dessus de la piste, à son repère** (`.haut`, centrée ou en drapeau ; elle paraît
+  à 0,95 s, une fois « Tu es ici » arrivé), sans toucher « Tu es ici » (10 px d'écart, 12 entre deux étiquettes), sinon se
+  range **sous la piste juste avant sa voisine**, le texte calé vers son repère (`.vg` / `.vd` : le cas du bug, « Tu es ici »
+  à 70 % occupant le dessus), et en dernier recours une rangée de plus (`.r2`, `--rg` ; rare : sur un téléphone de 320 px, une
+  piste de 246 px, quand les étapes sont cochées et que « Tu es ici » est au bout) ; la piste et « Tu es ici » ne bougent
+  jamais. `cptPcSuivre(h)` après chaque dessin du pupitre (`cptFicheRendre`, et `swdCours` du mode Swing), puis un
+  ResizeObserver (la fenêtre, la colonne, une police qui arrive) ; test `comptes.mjs` ;
+  **la règle de la firme en pastilles** (`cptRegleChHTML`, à la place des trois faits d'autrefois —
   dernière séance, série, retirable — que l'épuration a retirés : objectif, constance et ce qu'elle demande encore, jours
   de trading ; pour un financé, ce qui reste à tenir avant le payout ; « ✓ » quand c'est tenu) ; la taille du compte en
   mot géant, seul décor) ; **la bande des chiffres** `#modal-kpi` (Séances, Moyenne, Meilleure, Pire, Reste à faire) n'est
@@ -5951,7 +5962,7 @@ node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre l
 node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres, pseudo-éléments compris ; et 390 844)
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
-node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche), l'arrivée par le menu depuis une autre page jouée une seule fois (le gain des cartes et le net du pupitre à leur valeur, jamais « $0 ») (et 390 844)
+node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche), l'arrivée par le menu depuis une autre page jouée une seule fois (le gain des cartes et le net du pupitre à leur valeur, jamais « $0 ») ; le parcours de la fiche sans aucune étiquette qui en chevauche une autre, à 1440, 1280, 390 et 360 px (l'Apex 100K PA de la démo des testeurs, un challenge 150K en mode boss à 95 %, puis 416 étapes posées : le buffer d'un financé de 2 à 98 % face à « Tu es ici » de 0 à 120 %, un challenge à chaque avancement, le drawdown d'un live ; la piste et « Tu es ici » jamais touchés, l'ordre des étapes gardé ; une piste qui rétrécit, suivie par le ResizeObserver) (et 390 844)
 node fichedetail.mjs 1440 900 # la fiche épurée : ordre (séances, payouts, analyse, « Le compte » replié), sommaire collant (Séances · Payouts · Analyse · Le compte, il ouvre « Le compte »), les onglets de l'analyse (souris, clavier, choix gardé), « Le compte » qui s'ouvre et se replie (la vie du compte dedans), courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, anneau de réussite, trade par trade, plus de liste des séances), journal (la plus récente en haut, dix puis « Voir les N plus anciennes », notes en jauge), Payouts du financé (le prochain payout une fois, la règle repliée qui se déplie), la ligne « Buffer et payout (Apex) » cachée (même sur un financé Apex : le buffer est dans les Payouts), aucune bulle title (et 390 844)
 node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe ; P&L négatif, le signe devant le dollar (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances repliées à l'ouverture (le journal de la fiche)

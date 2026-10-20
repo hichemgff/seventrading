@@ -25578,6 +25578,15 @@ html.v2 #modal-hero.cpt-fh .cpt-mb:focus-visible{outline:2px solid rgba(255,255,
 .cpt-pc-n.ok em{color:rgba(235,235,245,.85);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.85))}
 .cpt-pc-n.g{align-items:flex-start;transform:none;text-align:left}
 .cpt-pc-n.d{align-items:flex-end;transform:translateX(-100%);text-align:right}
+/* une étape posée par cptPcPlacer (fiche.js) : à sa place mesurée (--x), sous la piste, au-dessus (son bas juste au-dessus du
+   repère) ou, en dernier recours, une rangée plus bas (--rg) ; son texte calé du côté de son repère quand il n'est pas sous
+   son milieu */
+.cpt-pc-n.pl{left:var(--x);transform:none}
+.cpt-pc-n.vg{align-items:flex-start;text-align:left}
+.cpt-pc-n.vd{align-items:flex-end;text-align:right}
+.cpt-pc-n.haut{top:auto;bottom:calc(100% - 38px)}
+.cpt-pc-n.r2{top:calc(60px + var(--rg,1)*38px)}
+.cpt-pc.r2{margin-bottom:calc(var(--rg,1)*38px + 2px)}
 .cpt-pc-moi.ap-badge{position:absolute;top:2px;left:clamp(0%,calc(var(--at)*1%),100%);transform:translateX(-50%);gap:6px!important;height:24px!important;padding:0 10px!important;
   transition:left 1.1s cubic-bezier(.2,.8,.2,1)}
 .cpt-pc-moi::after{content:'';position:absolute;left:50%;top:100%;width:1px;height:14px;background:#636366;background:light-dark(#AEAEB2,#636366)}
@@ -25651,6 +25660,8 @@ html.v2 #account-page-host .modal-summary .summary-val{color:#F6F6F8!important;c
 #modal-hero.cpt-entree .cpt-pc-moi{animation:cpt-pc-moi 1.2s cubic-bezier(.2,.8,.2,1) .3s both}
 @keyframes cpt-pc-moi{from{left:0;opacity:0}}
 #modal-hero.cpt-entree :is(.cpt-pc-n,.cpt-pc-t){animation:cpt-fondu .5s ease both;animation-delay:.5s}
+/* une étape au-dessus de la piste paraît une fois « Tu es ici » arrivé (son glissé passe par là) */
+#modal-hero.cpt-entree .cpt-pc-n.haut{animation-delay:.95s}
 #modal-hero.cpt-entree :is(.cpt-fh-ks,.cpt-fh-faits){animation:cpt-monte .6s cubic-bezier(.2,.8,.2,1) .2s both}
 #modal-kpi.cpt-entree .kpi{animation:cpt-monte .55s cubic-bezier(.2,.8,.2,1) both}
 #modal-kpi.cpt-entree .kpi:nth-child(2){animation-delay:.05s}#modal-kpi.cpt-entree .kpi:nth-child(3){animation-delay:.1s}
@@ -101674,6 +101685,86 @@ function cptParcoursHTML(E){
       +'<span class="cpt-pc-n'+(n.ok?' ok':'')+(i===0?' g':i===N.length-1?' d':'')+'" style="--at:'+n.at.toFixed(1)+'"><em>'+(n.ok&&i?'✓ ':'')+cptE(n.l)+'</em><b>'+n.v+'</b></span>'}).join('')
     +'</div>';
 }
+/* Aucune étiquette du parcours n'en chevauche une autre (bug du 20 octobre 2026 : sur un Apex 100K PA en mode boss, « Buffer »,
+   à 86 % de la piste, s'écrivait sur « Payout n°3 »). Mesuré dans la page — la largeur de la piste et de chaque étiquette — :
+   les deux bouts restent sous la piste, à leur place ; une étape du milieu reste sous son repère si elle y tient (au besoin un
+   peu décalée, son repère toujours sous elle), sinon passe au-dessus de la piste, à son repère, sans toucher « Tu es ici » ;
+   sinon elle se range sous la piste juste avant sa voisine, le texte calé du côté de son repère ; en dernier recours, une
+   rangée plus bas (un téléphone de 320 px). La piste et « Tu es ici » ne bougent jamais. Refait quand une largeur change (la
+   fenêtre, la colonne, une police qui arrive : cptPcSuivre). */
+var CPT_PC={ro:null,suivis:[]}, CPT_PC_ECART=12, CPT_PC_MOI=10, CPT_PC_BORD=8;
+// Une largeur au sous-pixel près (offsetWidth arrondit : une étiquette posée au bout dépassait d'un demi-pixel), sans les
+// transformations des ancêtres (une vue qui arrive en grandissant).
+function cptPcLarg(e){
+  var s=getComputedStyle(e), v=parseFloat(s.width)||0;
+  if(s.boxSizing!=='border-box')['paddingLeft','paddingRight','borderLeftWidth','borderRightWidth'].forEach(function(k){v+=parseFloat(s[k])||0});
+  return v;
+}
+function cptPcPlacer(pc){
+  if(!pc||!pc.isConnected||!pc.offsetWidth)return;
+  var W=cptPcLarg(pc), ns=[].slice.call(pc.querySelectorAll(':scope>.cpt-pc-n')), n=ns.length;
+  if(!W||n<2)return;
+  // l'état d'avant effacé : le calcul ne dépend jamais de lui
+  pc.classList.remove('r2');pc.style.removeProperty('--rg');
+  ns.forEach(function(e){e.classList.remove('pl','haut','r2','vg','vd');e.style.removeProperty('--x');e.style.removeProperty('--rg')});
+  var w=ns.map(cptPcLarg);
+  if(w.indexOf(0)>=0)return;
+  var G=CPT_PC_ECART, at=function(e){return Math.max(0,Math.min(100,parseFloat(e.style.getPropertyValue('--at'))||0))/100*W};
+  // chaque place prise : [gauche, droite, écart à garder, rang de l'étape]
+  var libre=function(L,R,occ){return occ.every(function(o){return R+o[2]<=o[0]||L>=o[1]+o[2]})};
+  // le texte calé du côté de son repère quand il n'est pas sous son milieu (comme les deux bouts)
+  var cote=function(x,L,wi){return x<L+wi/3?'vg':x>L+wi*2/3?'vd':''};
+  var poser=function(e,L,cls){e.classList.add('pl');cls.split(' ').forEach(function(c){if(c)e.classList.add(c)});e.style.setProperty('--x',L.toFixed(2)+'px')};
+  // les rangées de plus sous la piste (le dernier recours) : la place libre la plus proche de la voulue, sinon la rangée d'après
+  var sec=[], rangee=function(e,i,Lp,wi){
+    for(var r=0;;r++){
+      var occ=sec[r]||(sec[r]=[]), best=null;
+      [Lp].concat(occ.map(function(o){return o[0]-o[2]-wi}),occ.map(function(o){return o[1]+o[2]})).forEach(function(L){
+        L=Math.max(0,Math.min(W-wi,L));if(libre(L,L+wi,occ)&&(best==null||Math.abs(L-Lp)<Math.abs(best-Lp)))best=L});
+      if(best!=null){occ.push([best,best+wi,G,i]);e.classList.add('r2');e.style.setProperty('--rg',r+1);return best}
+    }
+  };
+  // les deux bouts sous la piste, à leur place ; une piste trop courte pour eux deux envoie la fin une rangée plus bas
+  var bas=[[0,w[0],G,0]], haut=[];
+  if(W-w[n-1]>=w[0]+G)bas.push([W-w[n-1],W,G,n-1]);
+  else rangee(ns[n-1],n-1,W-w[n-1],w[n-1]);
+  // « Tu es ici » à sa place d'arrivée (fiche.css), sans attendre son glissé
+  var moi=pc.querySelector(':scope>.cpt-pc-moi');
+  if(moi&&moi.offsetWidth){var xm=Math.max(0,Math.min(W,at(moi))), wm=cptPcLarg(moi),
+    Lm=moi.classList.contains('g')?xm-14:moi.classList.contains('d')?xm+14-wm:xm-wm/2;haut.push([Lm,Lm+wm,CPT_PC_MOI,-1])}
+  for(var i=1;i<n-1;i++){
+    var e=ns[i], x=at(e), wi=w[i], L0=Math.max(0,Math.min(W-wi,x-wi/2)), lo=0, hi=W, Lb=null, fait=false;
+    // sous la piste, entre ses voisines (et toujours dans l'ordre des étapes)
+    bas.forEach(function(o){if(o[3]<i)lo=Math.max(lo,o[1]+o[2]);else hi=Math.min(hi,o[0]-o[2])});
+    if(hi-lo>=wi)Lb=Math.max(lo,Math.min(hi-wi,L0));
+    if(Lb!=null&&x>=Lb-.5&&x<=Lb+wi+.5){poser(e,Lb,cote(x,Lb,wi));bas.push([Lb,Lb+wi,G,i]);continue}
+    // au-dessus de la piste, à son repère (centrée, ou le repère près d'un de ses bords)
+    [[L0,''],[x-CPT_PC_BORD,'vg'],[x+CPT_PC_BORD-wi,'vd']].some(function(c){
+      var L=Math.max(0,Math.min(W-wi,c[0]));
+      if(x<L-.5||x>L+wi+.5||!libre(L,L+wi,haut))return false;
+      poser(e,L,'haut '+(c[1]||cote(x,L,wi)));haut.push([L,L+wi,G,i]);return fait=true});
+    if(fait)continue;
+    // sous la piste, juste avant (ou après) sa voisine, le texte calé du côté de son repère
+    if(Lb!=null){poser(e,Lb,x>Lb+wi?'vd':'vg');bas.push([Lb,Lb+wi,G,i]);continue}
+    // en dernier recours, une rangée de plus, au plus près de son repère
+    var L2=rangee(e,i,L0,wi);poser(e,L2,cote(x,L2,wi));
+  }
+  if(sec.length){pc.classList.add('r2');pc.style.setProperty('--rg',sec.length)}
+}
+/* Après chaque dessin du pupitre (la fiche, ses cours en mode Swing) : les parcours posés, et suivis — la piste, ses étiquettes
+   et « Tu es ici » — tant qu'ils sont dans la page. */
+function cptPcSuivre(racine){
+  var L=[].slice.call((racine||document).querySelectorAll('.cpt-pc'));
+  if(CPT_PC.ro)CPT_PC.suivis=CPT_PC.suivis.filter(function(e){if(e.isConnected)return true;CPT_PC.ro.unobserve(e);return false});
+  L.forEach(function(pc){
+    cptPcPlacer(pc);
+    if(!('ResizeObserver' in window))return;
+    if(!CPT_PC.ro)CPT_PC.ro=new ResizeObserver(function(es){
+      var vus=[];es.forEach(function(x){var pc=x.target.closest('.cpt-pc');if(pc&&vus.indexOf(pc)<0)vus.push(pc)});vus.forEach(cptPcPlacer)});
+    [pc].concat([].slice.call(pc.querySelectorAll(':scope>.cpt-pc-n,:scope>.cpt-pc-moi'))).forEach(function(e){
+      if(CPT_PC.suivis.indexOf(e)<0){CPT_PC.ro.observe(e);CPT_PC.suivis.push(e)}});
+  });
+}
 /* La règle du challenge (demande de l'utilisateur : « la consistance… sur les challenges aussi ; sur certaines prop firms
    on a des jours minimum à trader ») : l'objectif, les jours de trading et la constance de la firme, en pastilles d'Apple
    (✓ quand c'est tenu). Seulement quand la firme demande plus que l'objectif. */
@@ -101798,6 +101889,8 @@ function cptFicheRendre(pd,cible){
   // Un payout que la synchro Tradovate a vu sortir du solde (outils/tradovate/payout.js) : « L'enregistrer », en un clic.
   if(!sw&&typeof tvpBandeauHTML==='function'){var tvp=tvpBandeauHTML(nom);if(tvp)h.insertAdjacentHTML('afterbegin',tvp)}
   if(sw)h.dataset.swdSig=h.innerHTML;
+  // (après la signature du swing : les places mesurées du parcours ne comptent pas comme un changement du pupitre)
+  cptPcSuivre(h);
   k.className='kpi-grid fc-kpi cpt-fk';
   k.setAttribute('data-carre','');
   k.innerHTML=cptFicheKpiHTML(E);
@@ -114819,7 +114912,7 @@ function swdCours(){
   var d=getUserData(), h=document.getElementById('modal-hero');if(!d||!h||!d.accounts[currentAccount])return;
   var E=cptEtat(currentAccount,d,currentPhase);E.X=swcEtat(currentAccount,d);
   var a=document.activeElement;
-  if(!(a&&h.contains(a))){var html=swdHeroHTML(E);if(h.dataset.swdSig!==html){h.innerHTML=html;h.dataset.swdSig=html}}
+  if(!(a&&h.contains(a))){var html=swdHeroHTML(E);if(h.dataset.swdSig!==html){h.innerHTML=html;h.dataset.swdSig=html;if(typeof cptPcSuivre==='function')cptPcSuivre(h)}}
   var b=cpdCorps();if(b)swdPoser(b,E);
 }
 // Les comptes à rebours (le flat d'une firme) des positions de la fiche, chaque seconde.
