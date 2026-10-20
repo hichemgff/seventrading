@@ -36717,7 +36717,7 @@ html.v2.clair :is(.cm-pk-cpts button.on em,.cm-xp-ch>button.on em,#jdc#jdc#jdc#j
         <div class="wiz-label">Type de compte</div>
         <div class="acc-seg wiz-type" id="wiz-type">
           <button type="button" class="acc-seg-b" data-t="challenge" onclick="wizType('challenge')">Challenge</button>
-          <button type="button" class="acc-seg-b" data-t="funded" onclick="wizType('funded')">Funded</button>
+          <button type="button" class="acc-seg-b" data-t="funded" onclick="wizType('funded')">Financé</button>
           <button type="button" class="acc-seg-b" data-t="live" onclick="wizType('live')">Live</button>
           <button type="button" class="acc-seg-b" data-t="demo" onclick="wizType('demo')">Démo</button>
         </div>
@@ -37596,6 +37596,49 @@ function prLiveCompte(a){
   if(Object.prototype.hasOwnProperty.call(PR_LIVE_MEMO.m,k))return PR_LIVE_MEMO.m[k];
   const f=prFirme(a), L=prLiveDe(f);
   return PR_LIVE_MEMO.m[k]=L?{f:f,L:L}:null;
+}
+/* Les règles écrites sur un compte live redisent parfois celles du financé dont il vient (le PRO de Take Profit Trader :
+   partage 80/20, payout « Daily (après buffer) », drawdown trailing) : l'assistant, la validation en Live et l'onboarding les
+   recopiaient avant le 20 octobre 2026. Elles prennent celles du compte live que décrit le comparateur — seulement un texte
+   qui redit encore le financé de la firme pour cette taille (une règle retouchée à la main ne bouge pas) ; rien ne change
+   la seconde fois. À chaque chargement (enterApp) ; vrai quand un compte a changé. */
+function prLiveReglesSuivre(d){
+  var n=0;
+  Object.keys((d&&d.accounts)||{}).forEach(function(k){
+    const a=d.accounts[k];
+    var LV=null;try{LV=prLiveCompte(a)}catch(_){LV=null}
+    if(!LV)return;
+    const L=LV.L, size=Number(a.size)||0, T=[];
+    ((LV.f&&LV.f.finances)||[]).forEach(function(fm){(fm.tailles||[]).forEach(function(t){if(!size||Number(t.t)===size)T.push(t)})});
+    if(!T.length)return;
+    const txt=function(v){return String(v==null?'':v).trim()};
+    const fin=function(ch,v){v=txt(v);return !!v&&T.some(function(t){return txt(t[ch])===v})};
+    const dt=L.ddType?wcfDdType(L.ddType):'';
+    var touche=false;
+    if(dt&&a.ddType&&a.ddType!==dt&&T.some(function(t){return wcfDdType(t.ddType)===a.ddType})){a.ddType=dt;touche=true}
+    if(Array.isArray(a.rules)){
+      const garde=a.rules.filter(function(r){
+        const lab=txt(r&&r.label).toUpperCase();
+        if(!r)return true;
+        if(lab==='PARTAGE'&&L.split&&fin('split',r.value)&&txt(r.value)!==txt(L.split)){r.value=String(L.split);touche=true}
+        else if(lab==='PAYOUT'&&(L.cap||L.frequence)&&fin('cap',r.value)&&(!txt(r.desc)||fin('frequence',r.desc))
+          &&(txt(r.value)!==txt(L.cap||'—')||txt(r.desc)!==txt(L.frequence))){r.value=String(L.cap||'—');r.desc=String(L.frequence||'');touche=true}
+        else if((lab==='COHÉRENCE'||lab==='COHERENCE')&&fin('coherence',r.value)){
+          // le compte live n'a pas de règle de cohérence : celle du financé part
+          if(!L.coherence||/^non|aucun/i.test(L.coherence)){touche=true;return false}
+          if(txt(r.value)!==txt(L.coherence)){r.value=String(L.coherence);r.desc='règle de constance du compte live';touche=true}
+        }
+        else if(lab==='DRAWDOWN'&&dt){
+          const m=/^(perte totale tolérée) · (.+)$/.exec(txt(r.desc));
+          if(m&&m[2]!==ddTypeNom(dt)&&T.some(function(t){return ddTypeNom(wcfDdType(t.ddType))===m[2]})){r.desc=m[1]+' · '+ddTypeNom(dt);touche=true}
+        }
+        return true;
+      });
+      if(garde.length!==a.rules.length)a.rules=garde;
+    }
+    if(touche)n++;
+  });
+  return n>0;
 }
 function prTaille(fm,size,dd){
   const l=((fm&&fm.tailles)||[]).filter(function(x){return Number(x.t)===Number(size)});
@@ -38489,6 +38532,8 @@ async function enterApp(user){
   // Ponctuel, à la demande : les comptes financés Take Profit Trader de Hichem passent en Live.
   try{if(migrTptLive(userDataCache,user.email))saveUserData(userDataCache)}catch(e){console.error('migrTptLive:',e)}
   try{if(migrBufferRegle(userDataCache))saveUserData(userDataCache)}catch(e){console.error('migrBufferRegle:',e)}
+  // Les règles d'un compte live qui redisent encore celles du financé (le PRO de Take Profit Trader) prennent celles du live.
+  try{prLiveReglesSuivre(userDataCache)}catch(e){console.error('prLiveReglesSuivre:',e)}
   // Les retouches du chargement (formes, migrations) partent tout de suite, sans bruit : sinon elles passeraient pour
   // des changements d'ici et l'emporteraient sur ce qu'un autre appareil écrirait entre-temps sur le même compte.
   try{if(JD_SYNC.base&&jdCanon(userDataCache)!==JD_SYNC.baseC){window.jdSauverMuet=1;try{saveUserData(userDataCache)}finally{window.jdSauverMuet=0}}}catch(e){}
@@ -39790,8 +39835,13 @@ function wcfBuffer(txt,size){
   return n[n.length-1];
 }
 function wcfClip(s){const m=/(\d+)\s*mini/i.exec(String(s||''));return m?Number(m[1]):0}
-/* Ce qu'une taille du comparateur donne au compte, pour la phase choisie. */
-function wcfReglages(f,p,t,type){
+/* Ce qu'une taille du comparateur donne au compte, pour la phase choisie. live : un compte live — quand le comparateur
+   décrit le compte live de la firme (f.live, le PRO+ de Take Profit Trader), sa règle remplace celle du financé dont il
+   vient : son type de drawdown, son buffer, son profit split, son rythme de payout, sa cohérence (l'assistant, la
+   validation d'un challenge en Live, l'onboarding et le nouveau compte Tradovate montraient et écrivaient encore celle du
+   PRO : trailing, buffer de $1,500, 80/20 — remarque de l'utilisateur, 20 octobre 2026). Le montant du drawdown, la perte
+   max du jour et les contrats restent ceux de la taille. */
+function wcfReglages(f,p,t,type,live){
   const size=Number(t.t)||0, R={size:size,firm:f.nom,ddType:wcfDdType(t.ddType),dd:Number(t.dd)||0,regles:[]};
   if(type==='eval'){
     R.objectif=Number(t.objectif)||0;
@@ -39808,9 +39858,18 @@ function wcfReglages(f,p,t,type){
     const ev=((f.evals||[]).find(function(e){return e.id===p.id})||{}).tailles;
     const te=(ev||[]).find(function(x){return Number(x.t)===size});
     R.clip=wcfClip(t.sizing)||(te?wcfClip(te.sizing):0);
-    if(t.coherence&&!/^non|aucun/i.test(t.coherence))R.regles.push({label:'COHÉRENCE',value:String(t.coherence),desc:'règle de constance du financé'});
-    if(t.split)R.regles.push({label:'PARTAGE',value:String(t.split),desc:'part trader / part firme'});
-    if(t.frequence)R.regles.push({label:'PAYOUT',value:String(t.cap||'—'),desc:String(t.frequence)});
+    const L=live&&typeof prLiveDe==='function'?prLiveDe(f):null, S=L||t;
+    if(L){
+      R.live=String(L.nom||'')||'live';
+      if(L.ddType)R.ddType=wcfDdType(L.ddType);
+      R.buffer=prBufLire(L.buffer,size).v;
+      R.obj1=prObjLire(L.buffer,L.frequence).obj1;
+      // « dès le 1er jour » : un payout chaque jour, sans palier à atteindre (fundedCycle : jour1).
+      R.jour1=/d[èe]s\s+le\s+(?:1er|premier)\s+jour/i.test(String(L.frequence||'')+' '+String(L.cap||''));
+    }
+    if(S.coherence&&!/^non|aucun/i.test(S.coherence))R.regles.push({label:'COHÉRENCE',value:String(S.coherence),desc:L?'règle de constance du compte live':'règle de constance du financé'});
+    if(S.split)R.regles.push({label:'PARTAGE',value:String(S.split),desc:'part trader / part firme'});
+    if(S.frequence)R.regles.push({label:'PAYOUT',value:String(S.cap||'—'),desc:String(S.frequence)});
   }
   return R;
 }
@@ -39842,11 +39901,12 @@ function wcfHTML(){
       }).join('')+'</div>';
   }
   if(t){
-    const R=wcfReglages(f,p,t,wcfType());
+    const R=wcfReglages(f,p,t,wcfType(),wizState.type==='live');
     const lig=function(l,v){return '<div><span>'+l+'</span><b>'+v+'</b></div>'};
     const ddTxt=ddTypeNom(R.ddType);
+    // Un live dont le comparateur décrit le compte (le PRO+ de Take Profit Trader) : son nom, et ce que sa règle change.
     h+='<div class="wcf-recap"><div class="wcf-recap-h">'+(typeof fLogo==='function'?fLogo(f.nom):'')
-        +'<b>'+esc(f.nom)+' · '+esc(p.nom)+' · '+esc(tailleLabel(R.size))+'</b></div>'
+        +'<b>'+esc(f.nom)+' · '+esc(R.live||p.nom)+' · '+esc(tailleLabel(R.size))+'</b></div>'
       +(R.objectif?lig('Objectif','$'+R.objectif.toLocaleString('en-US')):'')
       +(R.dd?lig('Drawdown','$'+R.dd.toLocaleString('en-US')+' · '+ddTxt):'')
       +lig('Perte max par jour',R.dll?'$'+R.dll.toLocaleString('en-US'):'aucune')
@@ -39855,6 +39915,8 @@ function wcfHTML(){
       +(R.obj1?lig('Objectif du 1er payout','$'+R.obj1.toLocaleString('en-US')):'')
       +R.regles.map(function(r){return lig(r.label.charAt(0)+r.label.slice(1).toLowerCase(),esc(r.value)+(r.label==='PAYOUT'?' · '+esc(r.desc):''))}).join('')
       +(R.prix!=null?lig('Prix',(typeof cpfUSD==='function'?cpfUSD(R.prix):'$'+R.prix)+(R.code?' avec le code '+esc(R.code):'')):'')
+      +(R.live?'<div class="wcf-recap-n">Le compte live de '+esc(f.nom)+' ('+esc(R.live)+') : sa règle remplace celle du '+esc(p.nom)
+        +(R.jour1?'. Un payout chaque jour, dès le premier ; chaque payout retiré grignote le drawdown.':'.')+'</div>':'')
       +'<div class="wcf-recap-n">Tout est prérempli : tu pourras encore ajuster chaque valeur aux étapes suivantes.</div>'
     +'</div>';
   }
@@ -39870,8 +39932,10 @@ function wcfChoisir(k,v){
   if(k==='t')cf.t=Number(v)||0;
   wizState.cpfRef=null;
   const f=wcfFirme(), p=wcfFormule(), t=wcfTaille();
+  wizState.liveNom='';wizState.jour1=false;
   if(f&&p&&t){
-    const R=wcfReglages(f,p,t,wcfType());
+    const R=wcfReglages(f,p,t,wcfType(),wizState.type==='live');
+    wizState.liveNom=R.live||'';wizState.jour1=!!R.jour1;
     wizApplySize(R.size); pickedSize=R.size;
     wizState.firm=f.nom;
     if(wcfType()==='eval'&&R.objectif)wizState.cTarget=R.objectif;
@@ -39879,9 +39943,10 @@ function wcfChoisir(k,v){
     wizState.dll=R.dll||0;
     wizState.ddType=R.ddType;
     if(R.clip)wizState.clip=R.clip;
-    // Le buffer de la firme (règle du financé, suivie en direct par fundedCycle) : un live ne l'a pas.
-    wizState.bufRegle=wcfType()==='fin'?(R.buffer||0):0;
-    wizState.buffer=wizState.type==='live'?0:wizState.bufRegle;
+    // Le buffer de la firme (sa règle, suivie en direct par fundedCycle) : celle du financé, ou celle du compte live que
+    // décrit le comparateur (le PRO+ : aucun) ; un live sans règle de la firme n'a pas celle du financé.
+    wizState.bufRegle=wcfType()==='fin'&&(wizState.type!=='live'||R.live)?(R.buffer||0):0;
+    wizState.buffer=wizState.bufRegle;
     wizState.prix=R.prix;
     // Un compte démo ne s'achète pas : rien ne part dans la comptabilité.
     wizState.achat=wizState.type!=='demo'&&R.prix!=null&&R.prix>0;
@@ -39948,10 +40013,12 @@ function wizDdType(t){
 }
 function wizType(t){
   wizReadStep();
-  const avant=wcfType();
+  const avant=wcfType(), etaitLive=wizState.type==='live';
   wizState.type=t==='funded'||t==='live'||t==='demo'?t:'challenge';
   if(wizState.type==='demo')wizState.achat=false;
-  if(wcfType()!==avant&&wizState.cf){wizState.cf.p='';wizState.cf.t=0;wizState.cpfRef=null}
+  if(wcfType()!==avant&&wizState.cf){wizState.cf.p='';wizState.cf.t=0;wizState.cpfRef=null;wizState.liveNom='';wizState.jour1=false}
+  // Financé ↔ Live sur la même formule : la règle change (le PRO+ de Take Profit Trader n'est pas le PRO), on la relit.
+  else if(etaitLive!==(wizState.type==='live')&&wizState.cf&&wcfTaille()){wcfChoisir('t',wizState.cf.t);return}
   renderWiz();
 }
 
@@ -39979,8 +40046,10 @@ function renderWiz(){
   if(br)br.style.display=wizFunded()?'':'none';
   const bi=document.getElementById('wiz-buf');
   if(bi&&document.activeElement!==bi)bi.value=wizState.buffer||'';
+  // Le compte live de la firme sans buffer (le PRO+) : le champ vide le dit.
+  if(bi)bi.placeholder=wizState.cpfRef&&wizState.liveNom&&!(wizState.bufRegle>0)?'aucun':'';
   const rh=document.getElementById('wiz-regles-h');
-  if(rh)rh.textContent=wizState.cpfRef?'Valeurs reprises du comparateur ('+wizState.cpfRef.formule+') — ajuste-les si besoin.':'Valeurs suggérées d\'après la taille du compte — ajuste-les selon ta prop firm.';
+  if(rh)rh.textContent=wizState.cpfRef?'Valeurs reprises du comparateur ('+(wizState.liveNom?wizState.liveNom+', le compte live':wizState.cpfRef.formule)+') — ajuste-les si besoin.':'Valeurs suggérées d\'après la taille du compte — ajuste-les selon ta prop firm.';
   const ha=document.getElementById('wiz-achat');
   if(ha)ha.innerHTML=(wizState.cpfRef&&wizState.prix>0&&wizState.type!=='demo'&&typeof cpfInter==='function')
     ?'<div class="cpf-zone wcf-achat">'+cpfInter(!!wizState.achat,'wcfAchat()','Ajouter l\'achat ('+(typeof cpfUSD==='function'?cpfUSD(wizState.prix):'$'+wizState.prix)
@@ -39994,10 +40063,12 @@ function renderWiz(){
     :wizState.type==='live'
     ?'Un compte live : il démarre en phase financée et se range dans « Live ».'
     :wizFunded()
-    ?'Un compte déjà financé : il démarre directement en phase funded.'
-    :'Une évaluation à passer ; validée, elle crée son compte funded.';
+    ?'Un compte déjà financé : il démarre directement en phase financée.'
+    :'Une évaluation à passer ; validée, elle crée son compte financé.';
   document.getElementById('wiz-ctarget-l').textContent=wizFunded()?'Objectif de payout':wizState.type==='demo'?'Objectif (facultatif)':'Objectif total challenge';
-  document.getElementById('wiz-ctarget-h').textContent=wizFunded()
+  document.getElementById('wiz-ctarget-h').textContent=wizState.type==='live'&&wizState.jour1
+    ?'Le compte live de '+(wizState.firm||'la firme')+' ('+wizState.liveNom+') se paie chaque jour, dès le premier gain : pas de palier à atteindre. Ce montant n’est qu’un repère.'
+    :wizFunded()
     ?'Profit à atteindre sur l\'ensemble du compte avant de demander le payout.'
     :wizState.type==='demo'?'Le montant à atteindre si tu t’entraînes à passer un challenge ; 0 pour un compte libre, sans objectif.'
     :'Montant à atteindre pour valider l\'évaluation.';
@@ -40247,7 +40318,8 @@ function validerChallenge(o){
   const fin=choix.fm;
   const tf=fin?prTaille(fin,Number(challengeAcc.size)||0,Number(challengeAcc.drawdown)||0):null;
   if(tf){
-    const R=wcfReglages(cfF,fin,tf,'fin'), A=data.accounts[fundedName];
+    // Validé en Live : la règle du compte live que décrit le comparateur (le PRO+ de Take Profit Trader), pas celle du financé.
+    const R=wcfReglages(cfF,fin,tf,'fin',!!o.live), A=data.accounts[fundedName];
     A.cpf={f:cfF.id,p:fin.id,t:Number(tf.t),type:'fin',formule:fin.nom};
     if(choix.devine)A.cpf.devine=true;
     if(R.dd)A.drawdown=R.dd;
@@ -109870,7 +109942,8 @@ function obAppliquer(c){
   }
   if(!(f&&p&&t)){c.cpf=null;return}
   var R={};
-  try{R=wcfReglages(f,p,t,obType(c))}catch(_){R={size:Number(t.t)}}
+  // Un compte live : la règle du compte live que décrit le comparateur (le PRO+ de Take Profit Trader), pas celle du financé.
+  try{R=wcfReglages(f,p,t,obType(c),c.ph==='live')}catch(_){R={size:Number(t.t)}}
   var size=Number(R.size||t.t)||0;
   c.t=size;
   c.obj=obType(c)==='eval'?(Number(R.objectif)||(typeof onbCible==='function'?onbCible(size,'challenge'):Math.round(size*.06))):(typeof objectifFundedDefaut==='function'?objectifFundedDefaut(size):Math.round(size*.025));
@@ -123058,7 +123131,8 @@ function tvnPoser(){
 }
 function tvnReglages(){
   var f=tvnFirme(TVN.f),p=tvnFormule(),t=tvnTaille();
-  return f&&p&&t&&typeof wcfReglages==='function'?wcfReglages(f,p,t,tvnTypeCpf()):null;
+  // Un compte live : la règle du compte live que décrit le comparateur (le PRO+ de Take Profit Trader), pas celle du financé.
+  return f&&p&&t&&typeof wcfReglages==='function'?wcfReglages(f,p,t,tvnTypeCpf(),TVN.type==='live'):null;
 }
 function tvnUsd(v){var n=Number(v)||0,d=Math.round(n*100)%100?2:0;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function tvnSF(n,c){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[n]?jdSF(n,'tvn-sf'+(c?' '+c:'')):''}
@@ -123189,6 +123263,7 @@ function tvnRendre(){
           +(R.dd?'<div class="tvn-li"><span class="tvn-li-t"><b>Drawdown</b></span><span class="tvn-li-v">'+tvnUsd(R.dd)+' · '+dd+'</span></div>':'')
           +'<div class="tvn-li"><span class="tvn-li-t"><b>Perte max du jour</b></span><span class="tvn-li-v">'+(R.dll?tvnUsd(R.dll):'aucune')+'</span></div>'
           +(R.clip?'<div class="tvn-li"><span class="tvn-li-t"><b>Contrats max</b></span><span class="tvn-li-v">'+R.clip+'</span></div>':'')
+          +(R.live?'<div class="tvn-li"><span class="tvn-li-t"><b>Compte live</b></span><span class="tvn-li-v">'+esc(R.live)+((R.regles||[]).filter(function(r){return r.label==='PARTAGE'}).map(function(r){return ' · '+esc(r.value)}).join(''))+(R.jour1?' · un payout chaque jour':'')+'</span></div>':'')
         +'</div></section>';
         // L'achat : au prix du comparateur (avec le code officiel quand il y en a un), dans la comptabilité.
         if(R.prix>0)h+='<section class="tvn-gr"><div class="tvn-gr-b"><button type="button" class="tvn-li tvn-sw-l" role="switch" aria-checked="'+TVN.achat+'" data-f="achat" onclick="TVN.achat=!TVN.achat;tvnRendre()">'

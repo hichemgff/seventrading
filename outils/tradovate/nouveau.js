@@ -56,7 +56,8 @@ function tvnPoser(){
 }
 function tvnReglages(){
   var f=tvnFirme(TVN.f),p=tvnFormule(),t=tvnTaille();
-  return f&&p&&t&&typeof wcfReglages==='function'?wcfReglages(f,p,t,tvnTypeCpf()):null;
+  // Un compte live : la règle du compte live que décrit le comparateur (le PRO+ de Take Profit Trader), pas celle du financé.
+  return f&&p&&t&&typeof wcfReglages==='function'?wcfReglages(f,p,t,tvnTypeCpf(),TVN.type==='live'):null;
 }
 function tvnUsd(v){var n=Number(v)||0,d=Math.round(n*100)%100?2:0;return '$'+n.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d})}
 function tvnSF(n,c){return typeof jdSF==='function'&&typeof JD_SF==='object'&&JD_SF&&JD_SF[n]?jdSF(n,'tvn-sf'+(c?' '+c:'')):''}
@@ -187,6 +188,7 @@ function tvnRendre(){
           +(R.dd?'<div class="tvn-li"><span class="tvn-li-t"><b>Drawdown</b></span><span class="tvn-li-v">'+tvnUsd(R.dd)+' · '+dd+'</span></div>':'')
           +'<div class="tvn-li"><span class="tvn-li-t"><b>Perte max du jour</b></span><span class="tvn-li-v">'+(R.dll?tvnUsd(R.dll):'aucune')+'</span></div>'
           +(R.clip?'<div class="tvn-li"><span class="tvn-li-t"><b>Contrats max</b></span><span class="tvn-li-v">'+R.clip+'</span></div>':'')
+          +(R.live?'<div class="tvn-li"><span class="tvn-li-t"><b>Compte live</b></span><span class="tvn-li-v">'+esc(R.live)+((R.regles||[]).filter(function(r){return r.label==='PARTAGE'}).map(function(r){return ' · '+esc(r.value)}).join(''))+(R.jour1?' · un payout chaque jour':'')+'</span></div>':'')
         +'</div></section>';
         // L'achat : au prix du comparateur (avec le code officiel quand il y en a un), dans la comptabilité.
         if(R.prix>0)h+='<section class="tvn-gr"><div class="tvn-gr-b"><button type="button" class="tvn-li tvn-sw-l" role="switch" aria-checked="'+TVN.achat+'" data-f="achat" onclick="TVN.achat=!TVN.achat;tvnRendre()">'

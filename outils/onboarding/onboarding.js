@@ -724,7 +724,8 @@ function obAppliquer(c){
   }
   if(!(f&&p&&t)){c.cpf=null;return}
   var R={};
-  try{R=wcfReglages(f,p,t,obType(c))}catch(_){R={size:Number(t.t)}}
+  // Un compte live : la règle du compte live que décrit le comparateur (le PRO+ de Take Profit Trader), pas celle du financé.
+  try{R=wcfReglages(f,p,t,obType(c),c.ph==='live')}catch(_){R={size:Number(t.t)}}
   var size=Number(R.size||t.t)||0;
   c.t=size;
   c.obj=obType(c)==='eval'?(Number(R.objectif)||(typeof onbCible==='function'?onbCible(size,'challenge'):Math.round(size*.06))):(typeof objectifFundedDefaut==='function'?objectifFundedDefaut(size):Math.round(size*.025));

@@ -156,6 +156,94 @@ ok(apres.room===1700&&apres.etape==='payout'&&apres.libre===0,'retiré aujourd�
 await p.evaluate(()=>{closeAccountPage();switchView('home');if(typeof a2Filtre==='function')a2Filtre('live')});await p.waitForTimeout(1600);
 const acc=await p.evaluate(()=>{const b=[...document.querySelectorAll('#acc2 .a2-ca')].find(x=>/TPT 50K live/.test(x.textContent));return b?b.textContent.replace(/\s+/g,' ').trim():''});
 ok(/Drawdown\s*\$1,700/.test(acc),'l’accueil : '+(acc.match(/Drawdown\s*\$[\d,]+/)||['absent'])[0]);
+
+// ── 3. Créer un compte live : l'assistant, la validation en Live, l'onboarding, le nouveau compte Tradovate ──
+// (remarque de l'utilisateur, 20 octobre 2026 : « rien n'a changé » — l'assistant montrait encore le PRO : trailing, buffer
+// de $1,500, 80/20, « Daily (après buffer) »)
+const recap=()=>p.evaluate(()=>{const r=document.querySelector('#wiz-cf .wcf-recap');return r?r.innerText.replace(/\s+/g,' ').trim():''});
+await p.evaluate(()=>{addAccount();wizType('live');wcfChoisir('f','tpt');wcfChoisir('p','pro');wcfChoisir('t',25000)});
+await p.waitForTimeout(500);
+let rc=await recap();
+ok(/Take Profit Trader · PRO\+ · \$25K/.test(rc),'l’assistant en Live : le titre dit PRO+ — '+rc.slice(0,60));
+ok(/Drawdown \$1,500 · EOD/.test(rc)&&!/trailing/.test(rc),'le drawdown : EOD, pas trailing');
+ok(/Buffer avant retrait aucun/.test(rc)&&/Partage 90\/10/.test(rc)&&!/80\/20/.test(rc),'aucun buffer, 90/10 (pas 80/20)');
+ok(/Payout Daily dès le 1er jour \(sans buffer\) · Quotidien dès le 1er jour/.test(rc)&&!/après buffer/.test(rc),'le payout : chaque jour dès le premier');
+ok(/Le compte live de Take Profit Trader \(PRO\+\) : sa règle remplace celle du PRO\. Un payout chaque jour, dès le premier ; chaque payout retiré grignote le drawdown\./.test(rc),'la phrase du compte live');
+const wz=await p.evaluate(()=>({type:[...document.querySelectorAll('#wiz-type .acc-seg-b')].map(b=>b.textContent.trim()).join(' · '),
+  dd:wizState.ddType,buf:wizState.buffer,br:wizState.bufRegle,regles:(wizState.regles||[]).map(r=>r.label+' '+r.value).join(' | ')}));
+ok(wz.type==='Challenge · Financé · Live · Démo','le type de compte : '+wz.type);
+ok(wz.dd==='eod'&&wz.buf===0&&wz.br===0&&wz.regles==='PARTAGE 90/10 | PAYOUT Daily dès le 1er jour (sans buffer)','l’état de l’assistant : '+JSON.stringify(wz));
+const wiz=await p.$('#size-picker-overlay .modal');if(wiz)await wiz.screenshot({path:S+'shots/livetpt_assistant.png'});
+// Financé : la règle du PRO revient ; de nouveau Live : celle du PRO+
+await p.evaluate(()=>wizType('funded'));await p.waitForTimeout(300);rc=await recap();
+ok(/Take Profit Trader · PRO · \$25K/.test(rc)&&/trailing/.test(rc)&&/Buffer avant retrait \$1,500/.test(rc)&&/80\/20/.test(rc)&&!/compte live/.test(rc),'en Financé : la règle du PRO');
+const wf=await p.evaluate(()=>({dd:wizState.ddType,buf:wizState.buffer}));
+ok(wf.dd==='trailing'&&wf.buf===1500,'l’état en Financé : '+JSON.stringify(wf));
+await p.evaluate(()=>wizType('live'));await p.waitForTimeout(300);rc=await recap();
+ok(/PRO\+/.test(rc)&&/EOD/.test(rc)&&/90\/10/.test(rc)&&/Buffer avant retrait aucun/.test(rc),'de nouveau Live : la règle du PRO+');
+// l'étape 2 et l'étape 3 le disent
+await p.evaluate(()=>{wizNext();wizNext()});await p.waitForTimeout(300);
+const e2=await p.evaluate(()=>document.getElementById('wiz-ctarget-h').textContent);
+ok(/se paie chaque jour, dès le premier gain/.test(e2),'l’étape de l’objectif : '+e2);
+await p.evaluate(()=>wizNext());await p.waitForTimeout(300);
+const e3=await p.evaluate(()=>({ph:document.getElementById('wiz-buf').placeholder,v:document.getElementById('wiz-buf').value,h:document.getElementById('wiz-regles-h').textContent}));
+ok(e3.ph==='aucun'&&e3.v===''&&/PRO\+, le compte live/.test(e3.h),'l’étape des règles : '+JSON.stringify(e3));
+const avantC=await p.evaluate(()=>Object.keys(getUserData().accounts));
+await p.evaluate(()=>wizNext());await p.waitForTimeout(800);
+const cree=await p.evaluate(av=>{const d=getUserData(),k=Object.keys(d.accounts).find(x=>av.indexOf(x)<0),a=d.accounts[k];if(!a)return null;
+  const R=payoutRegle(a);
+  return {k,live:!!a.live,phase:a.phase,ddType:a.ddType,buffer:a.buffer,rules:a.rules.map(r=>r.label+' '+r.value+(r.desc?' — '+r.desc:'')),
+    lr:R.lr&&R.lr.nom,B:R.B,jour1:R.jour1,type:ddType(a),split:splitDefaut(a,0)}},avantC);
+ok(cree&&cree.live&&cree.phase==='funded'&&cree.ddType==='eod'&&cree.buffer===undefined,'le compte créé : live, EOD, sans buffer — '+JSON.stringify(cree&&{live:cree.live,dd:cree.ddType,b:cree.buffer}));
+ok(cree&&cree.rules.indexOf('PARTAGE 90/10 — part trader / part firme')>=0&&cree.rules.indexOf('PAYOUT Daily dès le 1er jour (sans buffer) — Quotidien dès le 1er jour')>=0
+  &&!cree.rules.some(r=>/80\/20|après buffer|trailing/.test(r))&&cree.rules.some(r=>/^DRAWDOWN \$1,500 — perte totale tolérée · EOD$/.test(r)),'ses règles : '+(cree?cree.rules.join(' | '):''));
+ok(cree&&cree.lr==='PRO+'&&cree.B===0&&cree.jour1&&cree.type==='eod'&&cree.split===90,'son cycle : PRO+, sans buffer, chaque jour, EOD, 90 %');
+// un financé PRO créé par l'assistant garde la règle du PRO
+const avantF=await p.evaluate(()=>Object.keys(getUserData().accounts));
+await p.evaluate(()=>{addAccount();wizType('funded');wcfChoisir('f','tpt');wcfChoisir('p','pro');wcfChoisir('t',50000);wizNext();wizNext();wizNext();wizNext()});
+await p.waitForTimeout(800);
+const creeF=await p.evaluate(av=>{const d=getUserData(),k=Object.keys(d.accounts).find(x=>av.indexOf(x)<0),a=d.accounts[k];
+  return a?{live:!!a.live,ddType:a.ddType,rules:a.rules.map(r=>r.label+' '+r.value).join(' | ')}:null},avantF);
+ok(creeF&&!creeF.live&&creeF.ddType==='trailing'&&/PARTAGE 80\/20/.test(creeF.rules)&&/PAYOUT Daily \(après buffer\)/.test(creeF.rules),'un financé PRO garde la règle du PRO : '+JSON.stringify(creeF));
+// valider un challenge TPT en Live : la règle du PRO+
+const val=await p.evaluate(()=>{const d=getUserData();
+  d.accounts['TPTV-C']={displayName:'TPT 50K éval',propFirm:'Take Profit Trader',size:50000,phase:'challenge',state:'active',drawdown:2000,ddType:'eod',
+    cpf:{f:'tpt',p:'pro',t:50000,type:'eval',formule:'PRO'},rules:[],createdAt:'2026-10-01',challenge:{target:3000,days:[{date:'2026-10-02',pl:3100,status:'validated'}]},funded:{days:[]}};
+  validerChallenge({nom:'TPTV-C',live:true,buffer:0,activation:0});
+  const a=getUserData().accounts['TPTV-F'];return a?{live:!!a.live,ddType:a.ddType,buffer:a.buffer,rules:a.rules.map(r=>r.label+' '+r.value+(r.desc?' — '+r.desc:'')).join(' | ')}:null});
+ok(val&&val.live&&val.ddType==='eod'&&val.buffer===undefined&&/PARTAGE 90\/10/.test(val.rules)&&/PAYOUT Daily dès le 1er jour/.test(val.rules)&&/· EOD/.test(val.rules)&&!/80\/20|après buffer|trailing/.test(val.rules),
+  'un challenge validé en Live : la règle du PRO+ — '+(val&&val.rules));
+// l'onboarding et le nouveau compte Tradovate
+const ob=await p.evaluate(()=>{if(typeof obAppliquer!=='function')return null;const c={id:'x',f:'tpt',p:'pro',t:25000,ph:'live'};obAppliquer(c);
+  const cf={id:'y',f:'tpt',p:'pro',t:25000,ph:'funded'};obAppliquer(cf);
+  return {live:{dd:c.ddType,b:c.buffer,r:(c.regles||[]).map(r=>r.label+' '+r.value).join(' | ')},fin:{dd:cf.ddType,b:cf.buffer,r:(cf.regles||[]).map(r=>r.label+' '+r.value).join(' | ')}}});
+ok(ob&&ob.live.dd==='eod'&&ob.live.b===0&&/PARTAGE 90\/10/.test(ob.live.r)&&!/80\/20/.test(ob.live.r),'l’onboarding, une carte Live : '+JSON.stringify(ob&&ob.live));
+ok(ob&&ob.fin.dd==='trailing'&&ob.fin.b===1500&&/PARTAGE 80\/20/.test(ob.fin.r),'l’onboarding, une carte Financé : '+JSON.stringify(ob&&ob.fin));
+const tv=await p.evaluate(()=>{if(typeof tvnReglages!=='function'||typeof TVN==='undefined')return null;const av=Object.assign({},TVN);
+  Object.assign(TVN,{f:'tpt',p:'pro',t:25000,type:'live'});const R=tvnReglages();Object.keys(TVN).forEach(k=>delete TVN[k]);Object.assign(TVN,av);
+  return R?{dd:R.ddType,b:R.buffer,live:R.live,jour1:R.jour1,r:(R.regles||[]).map(r=>r.label+' '+r.value).join(' | ')}:null});
+ok(tv&&tv.dd==='eod'&&tv.b===0&&tv.live==='PRO+'&&tv.jour1&&/PARTAGE 90\/10/.test(tv.r),'le nouveau compte Tradovate en Live : '+JSON.stringify(tv));
+// un compte live d'autrefois qui redit les règles du PRO : elles prennent celles du PRO+ (pas une règle retouchée à la main)
+const mg=await p.evaluate(()=>{const d=getUserData();
+  d.accounts['OLD-L']={displayName:'TPT 50K live (ancien)',propFirm:'Take Profit Trader',size:50000,phase:'funded',state:'active',live:true,drawdown:2000,ddType:'trailing',
+    cpf:{f:'tpt',p:'pro',t:50000,type:'fin',formule:'PRO'},funded:{days:[]},
+    rules:[{label:'CLIP SIZE',value:'5',desc:'contrats max par trade',kind:'clip'},{label:'DRAWDOWN',value:'$2,000',desc:'perte totale tolérée · trailing',kind:'danger'},
+      {label:'DAILY LOSS LIMIT',value:'Aucune',desc:'pas de perte max par jour',kind:'danger'},{label:'PARTAGE',value:'80/20',desc:'part trader / part firme',kind:''},
+      {label:'PAYOUT',value:'Daily (après buffer)',desc:'Quotidien (après buffer)',kind:''},{label:'MA RÈGLE',value:'pas de news',desc:'',kind:''}]};
+  d.accounts['OLD-L2']={displayName:'TPT 50K live (retouché)',propFirm:'Take Profit Trader',size:50000,phase:'funded',state:'active',live:true,drawdown:2000,ddType:'eod',
+    cpf:{f:'tpt',p:'pro',t:50000,type:'fin',formule:'PRO'},funded:{days:[]},rules:[{label:'PARTAGE',value:'85/15',desc:'négocié',kind:''}]};
+  d.accounts['OLD-F']={displayName:'TPT 50K PRO',propFirm:'Take Profit Trader',size:50000,phase:'funded',state:'active',drawdown:2000,ddType:'trailing',
+    cpf:{f:'tpt',p:'pro',t:50000,type:'fin',formule:'PRO'},funded:{days:[]},rules:[{label:'PARTAGE',value:'80/20',desc:'part trader / part firme',kind:''},
+      {label:'PAYOUT',value:'Daily (après buffer)',desc:'Quotidien (après buffer)',kind:''}]};
+  const r1=prLiveReglesSuivre(d), r2=prLiveReglesSuivre(d), a=d.accounts['OLD-L'];
+  return {r1,r2,dd:a.ddType,rules:a.rules.map(r=>r.label+' '+r.value+(r.desc?' — '+r.desc:'')).join(' | '),
+    l2:d.accounts['OLD-L2'].rules[0].value,f:d.accounts['OLD-F'].ddType+' '+d.accounts['OLD-F'].rules.map(r=>r.value).join(' | ')}});
+ok(mg.r1===true&&mg.r2===false,'le rattrapage change une fois, puis plus rien ('+mg.r1+', '+mg.r2+')');
+ok(mg.dd==='eod'&&/DRAWDOWN \$2,000 — perte totale tolérée · EOD/.test(mg.rules)&&/PARTAGE 90\/10/.test(mg.rules)
+  &&/PAYOUT Daily dès le 1er jour \(sans buffer\) — Quotidien dès le 1er jour/.test(mg.rules)&&/MA RÈGLE pas de news/.test(mg.rules)&&!/80\/20|après buffer|trailing/.test(mg.rules),
+  'un live d’autrefois : '+mg.rules);
+ok(mg.l2==='85/15','une règle retouchée à la main ne bouge pas ('+mg.l2+')');
+ok(mg.f==='trailing 80/20 | Daily (après buffer)','un financé PRO ne bouge pas ('+mg.f+')');
 ok(natives===0,'aucune fenêtre native ('+natives+')');
 ok(!errs.length,errs.length?'erreurs : '+errs.join(' | '):'aucune erreur');
 await fin();
