@@ -2,6 +2,7 @@
 // liste, fiche en salle de contrôle (actions, calendrier, blocs qui paraissent au défilement).
 //   node comptes.mjs [1440 900]   (et 390 844)
 import {ouvrir,empireGros,S} from './base.mjs';
+import {installerDemo} from './testeurs-demo.mjs';
 const W=+(process.argv[2]||1440),H=+(process.argv[3]||900);
 const {p,errs,fin}=await ouvrir(8801+W%17,W,H,false);
 let natives=0;p.on('dialog',d=>{natives++;d.accept()});
@@ -94,6 +95,74 @@ for(const [ph,sel] of [['live','.nav-item[data-phase="live"]'],['challenge','.na
   if(ph==='live'){const g=await p.evaluate(()=>(document.querySelector('.account-card[data-name="ARR-L"] .cpt-pl')||{}).textContent||'');
     ok(g==='+$250','le gain de la carte du live : « '+g+' »')}
 }
+// Le parcours de la fiche : aucune étiquette n'en chevauche une autre (bug du 20 octobre 2026 : sur l'Apex 100K PA de la démo des
+// testeurs, en mode boss, « Buffer », à 86 % de la piste, s'écrivait sur « Payout n°3 »). Les boîtes mesurées à 1440, 1280, 390
+// et 360 px : l'Apex 100K PA, un challenge en mode boss (95 % : « Tu es ici » contre « Objectif »), puis chaque place d'une étape
+// et de « Tu es ici » ; la piste et « Tu es ici » jamais touchés ; une largeur qui change, suivie toute seule (ResizeObserver).
+await installerDemo(p);
+await p.evaluate(()=>{const d=getUserData(), j=k=>{const t=parisNow();t.setDate(t.getDate()-k);return isoDay(t)};
+  d.accounts['BOS-1-C']={propFirm:'Topstep',displayName:'Topstep 150K',size:150000,phase:'challenge',state:'active',createdAt:j(14),funded:{target:250,days:[]},
+    challenge:{target:9000,days:[1800,2100,-400,1650,1900,1500].map((pl,i)=>Object.assign(emptyDay(),{date:j(12-2*i),pl,status:pl>0?'validated':'failed',validated:pl>0}))}};
+  window.jdConfirmer=async()=>true;window.jdDemander=async()=>'test'});
+const PC_MESURE=`(()=>{const pc=document.querySelector('#modal-hero .cpt-pc');if(!pc)return null;
+  const B=e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.right,r.bottom]}, pb=B(pc), t=e=>e.textContent.replace(/\\s+/g,' ').trim();
+  const L=[...pc.querySelectorAll('.cpt-pc-n,.cpt-pc-moi')].map(e=>({e,t:t(e),b:B(e)})), ov=[];
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const a=L[i].b,b=L[j].b;if(a[0]<b[2]-.5&&b[0]<a[2]-.5&&a[1]<b[3]-.5&&b[1]<a[3]-.5)ov.push(L[i].t+' ✗ '+L[j].t)}
+  // ce qui suit le parcours (la règle de la firme) reste sous ses étiquettes
+  const sv=pc.nextElementSibling, bas=Math.max(...L.map(x=>x.b[3]));
+  if(sv&&sv.getBoundingClientRect().height&&bas>sv.getBoundingClientRect().top+.5)ov.push('étiquettes ✗ '+t(sv).slice(0,30));
+  const N=L.filter(x=>x.e.classList.contains('cpt-pc-n'));
+  return {ov,hors:N.filter(x=>x.b[0]<pb[0]-.5||x.b[2]>pb[2]+.5).map(x=>x.t),n:N.length,
+    // l'ordre des étapes, de gauche à droite, parmi celles qui sont sous la piste
+    ordre:N.filter(x=>!x.e.classList.contains('haut')&&!x.e.classList.contains('r2')).every((x,i,a)=>!i||a[i-1].b[2]<=x.b[0]+.5),
+    places:N.map(x=>x.e.className.replace(/cpt-pc-n|ok/g,'').trim()||'—'),textes:N.map(x=>x.t)}})()`;
+for(const [w,h] of [[1440,900],[1280,800],[390,844],[360,740]]){
+  await p.setViewportSize({width:w,height:h});await p.waitForTimeout(250);
+  for(const [k,ph] of [['APX-05-F','funded'],['BOS-1-C','challenge']]){
+    await p.evaluate(([k,ph])=>{openPhase(ph);openAccountPage(k);window.scrollTo(0,0)},[k,ph]);
+    await p.waitForTimeout(2600);   // l'arrivée jouée (« Tu es ici » glisse 1,5 s)
+    const r=await p.evaluate(PC_MESURE);
+    ok(r&&r.n===3&&!r.ov.length&&!r.hors.length&&r.ordre,'parcours de '+k+' à '+w+' px : '+(r?r.textes.join(' · ')+' — '+r.places.join(' | ')+(r.ov.length?' — CHEVAUCHE : '+r.ov.join(' ; '):'')+(r.hors.length?' — dépasse : '+r.hors.join(' ; '):'')+(r.ordre?'':' — hors de l’ordre'):'absent'));
+    if(k==='APX-05-F'&&w===1440){const el=await p.$('#modal-hero .cpt-fh-d');if(el)await el.screenshot({path:S+'shots/comptes_parcours_'+w+'.png'})}
+  }
+  const boss=await p.evaluate(()=>{const E=cptEtat('BOS-1-C',getUserData(),'challenge');return E.boss+' '+Math.round(E.pct)});
+  ok(/^[1-3] 95$/.test(boss),'le challenge est en mode boss : niveau et % '+boss);
+  // Chaque place d'une étape du milieu (le buffer d'un financé, à 2 … 98 % de la piste) face à chaque place de « Tu es ici »,
+  // un challenge à chaque avancement, le drawdown d'un live : posés dans le vrai pupitre.
+  const sw=await p.evaluate(MES=>{
+    const d=getUserData(), Ef=cptEtat('APX-05-F',d,'funded'), h=document.getElementById('modal-hero'), mal=[], vus={};
+    h.classList.remove('cpt-entree');
+    const essai=(nom,E)=>{
+      const html=cptParcoursHTML(E), t=document.createElement('div');t.innerHTML=html;
+      h.querySelector('.cpt-pc').outerHTML=html;cptPcSuivre(h);
+      const r=eval(MES), pc=h.querySelector('.cpt-pc');
+      // la piste et « Tu es ici » tels que cptParcoursHTML les dessine : jamais touchés
+      const intact=['.cpt-pc-moi','.cpt-pc-p'].every(s=>pc.querySelector(s).outerHTML===t.querySelector(s).outerHTML);
+      r.places.forEach(c=>{vus[c]=(vus[c]||0)+1});
+      if(r.ov.length||r.hors.length||!r.ordre||!intact)mal.push(nom+' : '+r.places.join(' | ')+' '+r.ov.join(' ; ')+(r.hors.length?' dépasse '+r.hors.join(' ; '):'')+(intact?'':' piste ou « Tu es ici » touchés'));
+    };
+    for(const b of [2,5,10,20,40,60,75,80,86,90,95,98])for(const f of [0,10,30,50,70,85,95,100,120]){
+      const T=3600, B=Math.round(T*b/100);
+      essai('financé b'+b+' f'+f,Object.assign({},Ef,{st:'active',dd:null,cyc:Object.assign({},Ef.cyc,{B,need:T,gain:T*f/100,jour1:false})}));
+    }
+    for(const pct of [0,20,45,50,55,70,90,99,100])for(const st of ['active','passed','blown'])
+      essai('challenge '+pct+' '+st,Object.assign({},Ef,{cyc:null,dd:null,st,pct,cible:9000,cibleBal:159000,size:150000,fait:pct>=100,nPay:0}));
+    for(const room of [0,300,1100,2000])
+      essai('live drawdown '+room,Object.assign({},Ef,{st:'active',cyc:Object.assign({},Ef.cyc,{jour1:true}),dd:{room,base:2000,seuil:98000}}));
+    // pour la suite : le cas du bug (le buffer à 86 %, « Tu es ici » à 70 %)
+    essai('financé b86 f70',Object.assign({},Ef,{st:'active',dd:null,cyc:Object.assign({},Ef.cyc,{B:3096,need:3600,gain:2520,jour1:false})}));
+    return {mal,vus,n:Object.values(vus).reduce((a,b)=>a+b,0)};
+  },PC_MESURE);
+  ok(!sw.mal.length&&sw.n>400,'parcours à '+w+' px : '+sw.n+' étapes posées sans chevauchement — '+JSON.stringify(sw.vus)+(sw.mal.length?' — '+sw.mal.slice(0,4).join(' / '):''));
+  // Une piste plus étroite (une colonne qui rétrécit) : le ResizeObserver repose les étiquettes tout seul, sans nouveau dessin.
+  const x0=await p.evaluate(()=>{const pc=document.querySelector('#modal-hero .cpt-pc'), x=pc.querySelectorAll('.cpt-pc-n')[1].style.getPropertyValue('--x');
+    pc.style.width=Math.round(pc.getBoundingClientRect().width*.62)+'px';return x});
+  await p.waitForTimeout(300);
+  const ro=await p.evaluate(PC_MESURE), x1=await p.evaluate(()=>document.querySelectorAll('#modal-hero .cpt-pc-n')[1].style.getPropertyValue('--x'));
+  ok(ro&&!ro.ov.length&&!ro.hors.length&&ro.ordre&&x0&&x1&&x1!==x0,'la piste rétrécit, l’étape suit ('+x0+' → '+x1+') : '+(ro?ro.places.join(' | ')+(ro.ov.length?' — CHEVAUCHE : '+ro.ov.join(' ; '):''):'absent'));
+  ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'pas de défilement horizontal à '+w+' px');
+}
+await p.setViewportSize({width:W,height:H});await p.waitForTimeout(300);
 ok(natives===0,'aucune fenêtre native ('+natives+')');
 ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'pas de défilement horizontal');
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));

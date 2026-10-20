@@ -215,7 +215,7 @@ function swdCours(){
   var d=getUserData(), h=document.getElementById('modal-hero');if(!d||!h||!d.accounts[currentAccount])return;
   var E=cptEtat(currentAccount,d,currentPhase);E.X=swcEtat(currentAccount,d);
   var a=document.activeElement;
-  if(!(a&&h.contains(a))){var html=swdHeroHTML(E);if(h.dataset.swdSig!==html){h.innerHTML=html;h.dataset.swdSig=html}}
+  if(!(a&&h.contains(a))){var html=swdHeroHTML(E);if(h.dataset.swdSig!==html){h.innerHTML=html;h.dataset.swdSig=html;if(typeof cptPcSuivre==='function')cptPcSuivre(h)}}
   var b=cpdCorps();if(b)swdPoser(b,E);
 }
 // Les comptes à rebours (le flat d'une firme) des positions de la fiche, chaque seconde.
