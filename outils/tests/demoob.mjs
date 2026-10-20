@@ -132,9 +132,9 @@ for(const [W,H] of TAILLES){
   await controle(p,W,'3-entrainement');
   await p.keyboard.press('Enter');await p.waitForTimeout(700);
   ok(await etape(p)==='demo','Entrée sur la carte choisie : « Ton compte démo »');
-  const d0=await p.evaluate(()=>({h:document.getElementById('ob-titre').textContent,F:document.querySelectorAll('#ob .ob-e-demo [aria-label="Prop firm du compte démo"] [role=radio]').length,nf:cpfFirmes().length,
+  const d0=await p.evaluate(()=>({h:document.getElementById('ob-titre').textContent,F:document.querySelectorAll('#ob .ob-e-demo [aria-label="Prop firm du compte démo"] [role=radio]').length,nf:(typeof cpfFirmesCompte==='function'?cpfFirmesCompte():cpfFirmes()).length,
     prix:document.querySelectorAll('#ob .ob-e-demo .ob-taille span').length}));
-  ok(/Ton challenge d’entraînement/.test(d0.h)&&d0.F===d0.nf&&d0.F>3,'aux règles d’une firme : toutes les prop firms du comparateur ('+d0.F+')');
+  ok(/Ton challenge d’entraînement/.test(d0.h)&&d0.F===d0.nf&&d0.F>3,'aux règles d’une firme : toutes les prop firms du comparateur pour un compte du mode, sans le swing seul en Scalping ('+d0.F+')');
   await suivant(p,350);
   ok(await etape(p)==='demo'&&/Ton compte démo : choisis sa prop firm/.test(await p.evaluate(()=>document.querySelector('#ob .ob-msg').textContent)),'sans firme : on reste, « Ton compte démo : choisis sa prop firm. »');
   const cid=await p.evaluate(()=>OB.s.demo.c.id);
