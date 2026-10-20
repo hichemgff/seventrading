@@ -77,6 +77,23 @@ ok(cr.etat==='blown'&&cr.vue==='account'&&/Restaurer/.test(cr.act),'cramé depui
 await p.click('#modal-hero .cpt-mb');await p.waitForTimeout(250);
 await p.locator('.cpt-menu .cpt-mi',{hasText:'Supprimer définitivement'}).click();await p.waitForTimeout(900);
 ok(await p.evaluate(n=>!getUserData().accounts[n]&&currentView==='dashboard',n),'supprimé depuis la fiche : retour à la page');
+// Arriver par le menu depuis une autre page, sur une phase qui a peu de comptes (le rendu prend moins de 120 ms) :
+// applyPhase joue l'arrivée, switchView ne la rejoue pas (bug du 20 octobre 2026 : rejouée, le second décompte prenait
+// « $0 » pour valeur finale — le gain de la carte et le net du pupitre restaient à $0).
+await p.evaluate(()=>{const d=getUserData();d.accounts['ARR-L']={displayName:'TPT 50K live',propFirm:'Take Profit Trader',size:50000,phase:'funded',state:'active',live:true,
+  drawdown:2000,cpf:{f:'tpt',p:'pro',t:50000,type:'fin',formule:'PRO'},createdAt:'2026-10-12',
+  funded:{days:[{date:'2026-10-13',pl:200,status:'validated',payout:200},{date:'2026-10-14',pl:200,status:'validated',payout:200},{date:todayISO(),pl:250,status:'validated'}],retraits:[]}};
+  switchView('home')});
+await p.waitForTimeout(700);
+for(const [ph,sel] of [['live','.nav-item[data-phase="live"]'],['challenge','.nav-item[data-phase="challenge"]']]){
+  await p.evaluate(()=>switchView('home'));await p.waitForTimeout(500);
+  await p.evaluate(sel=>document.querySelector(sel).click(),sel);await p.waitForTimeout(3200);
+  const z=await p.evaluate(()=>{const L=[...document.querySelectorAll('#accounts-grid .cpt-c .cpt-pl[data-v], #cpt-salle .cpt-s-net[data-v]')];
+    return {n:L.length,bloques:L.filter(e=>Math.abs(+e.dataset.v)>=2&&!/[1-9]/.test(e.textContent)).map(e=>e.className+' '+e.textContent+'/'+e.dataset.v)}});
+  ok(z.n>0&&!z.bloques.length,'arrivée par le menu ('+ph+') : '+z.n+' chiffres à leur valeur'+(z.bloques.length?' — bloqués : '+z.bloques.slice(0,3).join(' ; '):''));
+  if(ph==='live'){const g=await p.evaluate(()=>(document.querySelector('.account-card[data-name="ARR-L"] .cpt-pl')||{}).textContent||'');
+    ok(g==='+$250','le gain de la carte du live : « '+g+' »')}
+}
 ok(natives===0,'aucune fenêtre native ('+natives+')');
 ok(!(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)),'pas de défilement horizontal');
 ok(!errs.length,'aucune erreur '+errs.slice(0,3).join(' ; '));

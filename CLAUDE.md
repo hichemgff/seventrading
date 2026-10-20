@@ -5020,7 +5020,12 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
   au-dessus de zéro, perte en dessous, bulle `data-tip` « nom · P&L », plus larges quand il y a peu de comptes, qui poussent
   à l'arrivée ; cachée sous 640 px), puis son P&L à droite (« P&L du mois », « P&L en cours » ; vert / rouge / orange).
   États vides en français. L'arrivée (`cptAnimer` : médailles, courbes, chiffres) seulement en changeant de page ou de
-  phase (`window.cptEntree`), pas à chaque enregistrement ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
+  phase (`window.cptEntree`), pas à chaque enregistrement, et **une seule fois** : par le menu (`openPhase` = `applyPhase`
+  puis `switchView`), `applyPhase` la joue au rendu et `switchView` ne la rejoue pas (`CPT.anime` = le rendu qui l'a jouée) ;
+  un second décompte lancé pendant le premier garde sa valeur finale et le remplace (`cptCompter` : `el._cptFin`, le jeton
+  `el._cptJ`) — bug du 20 octobre 2026 : sur une phase de peu de comptes (un rendu de moins de 120 ms), l'arrivée rejouée
+  prenait « $0 », déjà écrit, pour la valeur finale, et le grand chiffre des cartes et le net du pupitre restaient à $0
+  (test : `comptes.mjs`, « arrivée par le menu ») ; le retour d'une fiche ramène à la carte quittée (`CPT.scroll`).
 - **Le grand chiffre** (carte, fiche, accueil) : pour un financé / live, **le gain encore dans le compte** (solde −
   départ, `cptPlCadran` = `fundedCycle(…).gain`), la base même du cycle que la médaille et le parcours mesurent — plus le P&L total des séances,
   qui ne disait rien une fois des payouts retirés (choix de l'utilisateur) ; le % à côté du solde aussi (`cptPctSolde`) ; la
@@ -5946,7 +5951,7 @@ node verre.mjs           # cases à cocher, calendrier, mois, horloge en verre l
 node orverre.mjs          # aucun bouton d'or plein : tous en verre doré discret (vues et fenêtres, pseudo-éléments compris ; et 390 844)
 node coins.mjs           # aucune carte à coins carrés (vues, fenêtres, onglets ; 390 844 pour mobile)
 node carnet.mjs           # carnet de trades et graphique de séance : captures, rien ne déborde (et 390 844)
-node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche) (et 390 844)
+node comptes.mjs 1440 900 # Challenges / Financés / Live : pupitre, recherche qui garde la main, menu ⋯ (souris, clavier), liste triable, financés, fiche (parcours, calendrier, blocs au défilement, cramer / supprimer depuis la fiche), l'arrivée par le menu depuis une autre page jouée une seule fois (le gain des cartes et le net du pupitre à leur valeur, jamais « $0 ») (et 390 844)
 node fichedetail.mjs 1440 900 # la fiche épurée : ordre (séances, payouts, analyse, « Le compte » replié), sommaire collant (Séances · Payouts · Analyse · Le compte, il ouvre « Le compte »), les onglets de l'analyse (souris, clavier, choix gardé), « Le compte » qui s'ouvre et se replie (la vie du compte dedans), courbe (survol, clavier, tableau, payout du financé, recul), calendrier mois par mois (flèches), carnet (cascade, anneau de réussite, trade par trade, plus de liste des séances), journal (la plus récente en haut, dix puis « Voir les N plus anciennes », notes en jauge), Payouts du financé (le prochain payout une fois, la règle repliée qui se déplie), la ligne « Buffer et payout (Apex) » cachée (même sur un financé Apex : le buffer est dans les Payouts), aucune bulle title (et 390 844)
 node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastilles sinon code-barres des séances, action + menu ⋯, bulle de la courbe ; P&L négatif, le signe devant le dollar (carte, fiche, fenêtre du graphique, repères sans chevauchement), saisies échappées, choix de la barre qui défilent au téléphone (et 390 844)
 node cptapay.mjs          # payouts → comptabilité (profit split), séances repliées à l'ouverture (le journal de la fiche)

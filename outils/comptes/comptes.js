@@ -15,7 +15,7 @@
    - La liste : une ligne par compte, triable, avec le même menu ⋯.
    La phase n'est plus une couleur : un live se lit comme les autres comptes (vert en gain, rouge en perte).
    Tout vit dans le nouveau design (html.v2) ; l'ancien thème garde ses fonctions d'origine. */
-var CPT={vue:'cartes',q:'',tri:{col:'',dir:1},menu:null,rendu:0,scroll:null};
+var CPT={vue:'cartes',q:'',tri:{col:'',dir:1},menu:null,rendu:0,anime:-1,scroll:null};
 (function(){try{
   var v=localStorage.getItem('jd-cpt-vue')||localStorage.getItem('v7Vue');CPT.vue=v==='liste'?'liste':'cartes';
   var t=JSON.parse(localStorage.getItem('jd-cpt-tri')||'null');if(t&&t.col)CPT.tri={col:String(t.col),dir:t.dir<0?-1:1};
@@ -1096,7 +1096,7 @@ function cptApres(grid){
   var h=document.getElementById('cpt-salle');
   if(typeof currentView!=='undefined'&&currentView==='account'&&currentAccount&&typeof cptFicheSuivre==='function')cptFicheSuivre();
   var entree=!!window.cptEntree;window.cptEntree=false;
-  if(entree&&!cptCalme())cptAnimer(grid,h);
+  if(entree&&!cptCalme()){cptAnimer(grid,h);CPT.anime=CPT.rendu}
 }
 function cptAnimer(grid,h){
   if(grid)grid.querySelectorAll('.cpt-md').forEach(function(m,i){m.style.setProperty('--md-e',(Math.min(i,12)*45+200)+'ms')});
@@ -1111,9 +1111,9 @@ function cptAnimer(grid,h){
 }
 function cptCompterN(el,delai){
   var v=+el.dataset.v||0;if(v<2)return;
-  var t0=0, D=1500;el.textContent='0';
+  var j=el._cptJ=(el._cptJ||0)+1, t0=0, D=1500;el.textContent='0';
   setTimeout(function(){requestAnimationFrame(function pas(t){
-    if(!el.isConnected)return;
+    if(!el.isConnected||el._cptJ!==j)return;
     if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,4);
     el.textContent=k<1?String(Math.round(v*e)):String(v);
     if(k<1)requestAnimationFrame(pas);
@@ -1121,14 +1121,17 @@ function cptCompterN(el,delai){
 }
 function cptCompter(el,delai){
   var v=+el.dataset.v||0;if(Math.abs(v)<2)return;
-  var signe=el.classList.contains('cpt-pl')||el.dataset.s==='1', fin=el.textContent, t0=0, D=1100;
+  // Un second décompte lancé pendant le premier (l'arrivée rejouée) garde la valeur finale du premier et le remplace :
+  // il prenait « $0 », déjà écrit, pour la valeur finale, et le chiffre restait à $0.
+  var signe=el.classList.contains('cpt-pl')||el.dataset.s==='1', fin=el._cptFin!=null?el._cptFin:el.textContent, t0=0, D=1100;
+  var j=el._cptJ=(el._cptJ||0)+1;el._cptFin=fin;
   var f=function(x){return signe?cptS(x):cptM(x)};
   el.textContent=f(0);
   setTimeout(function(){requestAnimationFrame(function pas(t){
-    if(!el.isConnected)return;
+    if(!el.isConnected||el._cptJ!==j)return;
     if(!t0)t0=t;var k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,4);
     el.textContent=k<1?f(v*e):fin;
-    if(k<1)requestAnimationFrame(pas);
+    if(k<1)requestAnimationFrame(pas);else el._cptFin=null;
   })},delai||0);
 }
 
@@ -1157,7 +1160,8 @@ function cptCompter(el,delai){
     var r=oS.apply(this,arguments);
     if(v==='dashboard'&&avant!=='dashboard'&&cptV2()){
       if(avant==='account'&&CPT.scroll!=null){var y=CPT.scroll;CPT.scroll=null;requestAnimationFrame(function(){window.scrollTo(0,y)})}
-      else if(Date.now()-CPT.rendu<120){var g=document.getElementById('accounts-grid');if(g&&!cptCalme())cptAnimer(g,document.getElementById('cpt-salle'))}
+      // le rendu de juste avant n'a pas joué l'arrivée (openPhase : applyPhase l'a déjà jouée, ne pas la rejouer)
+      else if(Date.now()-CPT.rendu<120&&CPT.anime!==CPT.rendu){var g=document.getElementById('accounts-grid');if(g&&!cptCalme()){cptAnimer(g,document.getElementById('cpt-salle'));CPT.anime=CPT.rendu}}
     }
     if(v!=='dashboard')cptMenuFermer();
     return r;
