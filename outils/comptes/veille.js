@@ -65,24 +65,24 @@ function cvlDrawdown(k,acc){
   var type=ddType(acc);if(type==='trailing')return null;
   var ph=cvlPh(acc),pd=acc[ph];if(!pd||!Array.isArray(pd.days)||!pd.days.length)return null;
   var size=Number(acc.size)||0;if(!(size>0))return null;
-  var parDate={},avant=0;
+  // Les séances (leur P&L) et les retraits (payouts d'une séance ou du compte, achats payés avec le solde), à part : un retrait
+  // ne compte jamais comme une perte de trading.
+  var parDate={},retraits={},avant=0;
   pd.days.forEach(function(d){
-    var iso=String(d.date||'').slice(0,10),v=(parseFloat(d.pl)||0)-(Number(d.payout)>0?Number(d.payout):0);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
+    var iso=String(d.date||'').slice(0,10),v=parseFloat(d.pl)||0,w=Number(d.payout)>0?Number(d.payout):0;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v-w;return}
     parDate[iso]=(parDate[iso]||0)+v;
+    if(w)retraits[iso]=(retraits[iso]||0)+w;
   });
-  var retraits={};
   (typeof payoutsCompte==='function'?payoutsCompte(pd):[]).forEach(function(r){
-    var iso=String(r.date||'').slice(0,10),v=-(Number(r.montant)||0);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant+=v;return}
-    retraits[iso]=(retraits[iso]||0)+v;
+    var iso=String(r.date||'').slice(0,10),w=Number(r.montant)||0;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)){avant-=w;return}
+    retraits[iso]=(retraits[iso]||0)+w;
   });
   var bal=size+avant,seuil=type==='statique'?size-base:Math.max(size-base,Math.min(size,size-base+Math.max(0,avant))),PJ=cvlParJour(pd);
   var dates=Object.keys(parDate).concat(Object.keys(retraits)).filter(function(x,i,a){return a.indexOf(x)===i}).sort();
   for(var i=0;i<dates.length;i++){
     var iso=dates[i],I=cvlIntraday(acc,pd,iso,PJ),pl=parDate[iso]||0;
-    // un retrait sort du solde avant la séance du jour (il ne compte jamais comme une perte de trading)
-    bal+=retraits[iso]||0;
     var bas,s=null;
     if(I&&type==='solde'){
       // sur le solde, le seuil suit chaque trade clôturé à un nouveau plus haut : un trade ne le touche que sous le seuil du moment
@@ -99,6 +99,8 @@ function cvlDrawdown(k,acc){
     if(bas!=null&&pl!==0&&bas<=seuil+.005)return {t:'drawdown',k:k,ph:ph,date:iso,s:I?s:null,bas:bas,seuil:seuil,type:type,base:base,cle:'drawdown|'+iso};
     bal+=pl;
     if(type!=='statique')seuil=Math.max(seuil,Math.min(size,bal-base));
+    // le retrait du jour sort du solde après la clôture (le plus haut de la clôture se mesure avant lui, comme ddEtat)
+    bal-=retraits[iso]||0;
   }
   return null;
 }

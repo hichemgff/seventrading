@@ -253,7 +253,7 @@ out = {'version': 1, 'releve': RELEVE, 'releveV': 7, 'plateformes': plat, 'drape
 # (DayTraders.com, The5ers Futures, Elite Trader Funding, relevées sur propfirmmatch.com et leurs sites ; les prop firms de
 # forex et de CFD du comparateur Swing, relevées sur leurs sites le 19 octobre 2026) et leurs drapeaux, les programmes du
 # swing seul (swingSeul, sur la firme ou la formule), le nombre d'étapes d'une évaluation (etapes) et les plateformes ajoutées
-# (celles du forex : MetaTrader, cTrader…).
+# (celles du forex : MetaTrader, cTrader…) et le compte live d'une firme (live : le PRO+ de Take Profit Trader, 20 octobre 2026).
 try:
   avant = json.loads((ICI / 'firmes.json').read_text(encoding='utf-8'))
 except (OSError, ValueError):
@@ -263,7 +263,7 @@ for fa in avant.get('firmes', []):
   if fa['id'] not in ids:
     firmes.append(fa); continue
   fn = next(f for f in firmes if f['id'] == fa['id'])
-  for k in ('swingNote', 'swingSrc', 'swingSeul', 'marche'):
+  for k in ('swingNote', 'swingSrc', 'swingSeul', 'marche', 'live'):
     if fa.get(k): fn[k] = fa[k]
   for t in ('evals', 'finances'):
     for pa in fa.get(t, []):

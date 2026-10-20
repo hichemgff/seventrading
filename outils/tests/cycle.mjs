@@ -20,9 +20,9 @@ const poser=(gain,retraits,extra)=>p.evaluate(([gain,retraits,extra])=>{
 // le retirable), la ligne du cycle, la médaille (son avancement et son mot : « payout n°2 », « payout prêt »…).
 const lire=()=>p.evaluate(()=>{const c=document.querySelector('.account-card[data-name="TPT-T"]');if(!c)return null;
   const cells=['Solde '+c.querySelector('.cpt-solde b').textContent].concat([...c.querySelectorAll('.cpt-k')].map(e=>e.textContent.replace(/\s+/g,' ').trim()));
-  const r=c.getBoundingClientRect();
+  // la boîte de la carte (offsetWidth, comme geoo.mjs) : sous la charge, son arrivée animée la réduit encore à l'œil
   return {boss:(c.querySelector('.acc-boss')||{}).textContent||'',cells,meta:(c.querySelector('.cpt-ln')||{}).textContent||'',
-    fill:+c.dataset.pct,ring:c.querySelector('.cpt-md-n')?(c.querySelector('.cpt-md-n').dataset.v||c.querySelector('.cpt-md-n').textContent.trim())+' % '+((c.querySelector('.cpt-md-c em')||{}).textContent||''):'',h:Math.round(r.height),w:Math.round(r.width)}});
+    fill:+c.dataset.pct,ring:c.querySelector('.cpt-md-n')?(c.querySelector('.cpt-md-n').dataset.v||c.querySelector('.cpt-md-n').textContent.trim())+' % '+((c.querySelector('.cpt-md-c em')||{}).textContent||''):'',h:c.offsetHeight,w:c.offsetWidth}});
 await poser(2754,[987],{buffer:1500});await p.waitForTimeout(900);
 let r=await lire();
 ok(r&&/Payout n°2/.test(r.cells[1])&&/27,487/.test(r.cells[1])&&/720/.test(r.cells[2]),'buffer passé, payout retiré : objectif « Payout n°2 » $27,487, reste $720 ('+r.cells.join(' | ')+')');

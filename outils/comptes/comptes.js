@@ -134,10 +134,12 @@ function cptEtat(name,data,ph){
     var v=ds.length?parseFloat(ds[ds.length-1].pl)||0:0;
     E.coup=v>0&&cib>0?Math.min(E.pct,v/cib*100):0;
   }
-  // Le drawdown restant : sur les cartes, seulement à l'essai (comme avant).
+  // Le drawdown restant : sur les cartes, seulement à l'essai (comme avant) — et sur un compte qui paie chaque jour dès le
+  // premier, sans buffer (le live PRO+ de Take Profit Trader) : chaque payout le grignote, c'est sa seule marge.
   E.dd=null;
   E.demo=typeof estDemo==='function'&&estDemo(a);
   if((ESSAI_DD||E.demo)&&ph==='challenge'){try{var D=ddEtat(a,'challenge');if(D&&isFinite(D.room)&&D.base>0)E.dd=D}catch(_){}}
+  else if(C&&C.jour1){try{var D1=ddEtat(a,'funded');if(D1&&isFinite(D1.room)&&D1.base>0)E.dd=D1}catch(_){}}
   // La dernière séance, le carnet.
   var der=null;jours.forEach(function(d){var k=String(d.date||'').slice(0,10);if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&(!der||k>=String(der.date).slice(0,10)))der=d});
   E.der=der||(jours.length?jours[jours.length-1]:null);
@@ -166,6 +168,7 @@ function cptSousCadran(E){
   if(C){
     if(C.etape==='dispo')return '✓ Payout n°'+C.n+' prêt';
     if(E.attente)return 'Payout n°'+C.n+' · '+cptManqueTxt(E,true);
+    if(C.jour1)return 'Payout n°'+C.n+' · '+(C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain');
     return Math.round(E.pct)+' % '+(C.etape==='buffer'?'du buffer':'du payout n°'+C.n);
   }
   if(!(E.cible>0))return 'Sans objectif';
@@ -236,6 +239,7 @@ function cptMedailleMot(E){
   if(C){
     if(C.etape==='dispo')return 'payout prêt';
     if(E.attente)return cptManqueMot(E)||'payout n°'+C.n;
+    if(C.jour1)return C.gain<0?'à reprendre':'prochain gain';
     return C.etape==='buffer'?'buffer':'payout n°'+C.n;
   }
   if(!(E.cible>0))return 'sans objectif';
@@ -334,6 +338,8 @@ function cptRetSous(E,court){
   if(C.lim==='part')return Math.round((C.R.pct||0)*100)+' % du gain';
   if(C.lim==='objectif')return 'objectif '+cptM(C.obj)+(court||C.n<2?'':' depuis le payout n°'+(C.n-1));
   if(C.lim==='minimum')return 'minimum '+cptM(C.min);
+  // chaque jour dès le premier : tout le gain, chaque jour ; sans gain, le prochain (ou la perte à reprendre)
+  if(C.jour1)return C.libre>0?(court?'chaque jour':'chaque jour, sans buffer'):C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain';
   if(court)return E.nPay?'Payé ×'+E.nPay:(C.etape==='buffer'?'après le buffer':'maintenant');
   return C.B>0?'au-delà du buffer':'maintenant';
 }
@@ -344,6 +350,12 @@ function cptKsCellules(E){
       k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':''));
       k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):''));
       k.push(cptKHTML('Durée',cptDuree(E),E.st==='blown'?'avant de tomber':''));
+    }else if(C.jour1){
+      // Chaque jour dès le premier, sans buffer : ce qui a été retiré, le drawdown (que chaque payout grignote), le retirable.
+      k.push(cptKHTML('Payouts',E.nPay?'×'+E.nPay:'Aucun',E.nPay?cptM(E.poP)+' retirés':'chaque jour'));
+      if(E.dd){var dq=E.dd.room/E.dd.base*100;k.push(cptKHTML('Drawdown',cptM(E.dd.room),'sur '+cptM(E.dd.base),dq<25?'alerte':'',dq))}
+      else k.push(cptKHTML('Séances',String(E.nSe),E.nSe?E.nG+' gagnante'+(E.nG>1?'s':''):'aucune encore'));
+      k.push(cptKHTML('Retirable',cptM(C.libre),cptRetSous(E,true),C.libre>0?'v':''));
     }else{
       k.push(cptKHTML(C.etape==='buffer'?'Buffer':'Payout n°'+C.n,cptM(E.cibleBal),'+'+cptM(E.cible)));
       if(E.attente){var mk=cptManqueK(E);k.push(cptKHTML('Reste',mk[0],mk[1]))}
@@ -392,6 +404,7 @@ function cptLigneHTML(E){
       if(cm&&(cm.k==='gagnants'||cm.k==='jours')){g=cm.k==='jours'?'Jours de trading':'Jours gagnants'+(cm.min>0?' ≥ '+cptM(cm.min):'');d='<b>'+cm.fait+'</b> / '+cm.req}
       else{g='Payout n°'+C.n;d='<b>'+cptE(cptManqueTxt(E,true))+'</b>'}
     }
+    else if(C.etape==='payout'&&C.jour1){g='Payout n°'+C.n+' · chaque jour';d=C.gain<0?'<b>'+cptM(-C.gain)+'</b> à reprendre':'au prochain gain'}
     else if(C.etape==='payout'){g=(C.B>0?'Buffer ✓ · payout n°':'Payout n°')+C.n;d=ret(C.libre)}
     else{g='✓ Payout n°'+C.n+' dispo';d=ret(C.libre)}
   }else if(E.attente){
@@ -482,10 +495,10 @@ function cptCourbeHTML(E,W,H,o){
   if(S.length<3)return '<div class="cpt-sk vide">'+(o.lib?(E.nSe?'La courbe arrive au deuxième jour':'Pas encore de position clôturée'):(E.nSe?'La courbe arrive à la deuxième séance':'Pas encore de séance'))+'</div>';
   // L'objectif, en P&L cumulé : celui du challenge, ou l'étape du cycle d'un financé (payouts retirés compris).
   var C=E.cyc, cb=null, lab='';
-  if(C){
+  if(C&&!C.jour1){
     var buf=C.etape==='buffer';
     cb=(E.po||0)+(buf?C.B:E.cible);lab=buf?'Buffer':'Payout n°'+C.n;
-  }else if(E.cible>0){cb=E.cible;lab='Objectif'}
+  }else if(!C&&E.cible>0){cb=E.cible;lab='Objectif'}
   if(!(cb>0)){cb=null;lab=''}
   var n=S.length-1, AX=40, CW=W-AX, HP=Math.round(H*.72), vt=HP+7;
   var SL=lat!=null?S.concat([S[S.length-1]+lat]):S;
@@ -1055,7 +1068,7 @@ function cptLigneTabHTML(E,lk){
   // l'état en pastille d'Apple : le texte en vert pour Validé, Payé, l'objectif atteint ; en rouge pour Cramé
   var etat=E.st==='passed'?['Validé','pos']:E.st==='blown'?['Cramé','neg']:E.boss?['Mode boss','']:E.fait?(C?['Payout prêt','']:['Atteint','pos']):(C&&E.nPay?['Payé ×'+E.nPay,'pos']:['En cours','']);
   var reste=E.st!=='active'?(E.st==='passed'?(E.enfant?'Financé créé':'—'):'—')
-    :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':cptM(E.reste)+' · '+(C.etape==='buffer'?'buffer':'payout n°'+C.n))
+    :C?(C.etape==='dispo'?'✓ '+cptM(C.libre)+' à retirer':C.jour1?(C.gain<0?cptM(-C.gain)+' à reprendre':'au prochain gain'):cptM(E.reste)+' · '+(C.etape==='buffer'?'buffer':'payout n°'+C.n))
     :(E.fait?'✓ À valider':(E.cible>0?cptM(E.reste)+' avant l’objectif':'—'));
   // l'avancement : la piste d'Apple, la part faite en vert (un compte cramé : en gris)
   var p=E.st==='passed'?100:E.pct;

@@ -195,12 +195,20 @@ await p.evaluate(()=>{const b=document.querySelector('#acc-dd .cpd-prb');if(b&&b
 const fa=await p.evaluate(()=>{const s=document.querySelector('#acc-dd .cpd-rt');return {t:s?s.innerText:'',ret:[...document.querySelectorAll('#acc-dd .dd-c')].map(c=>c.innerText.replace(/\s+/g,' ').trim())}});
 ok(/Safety net \$52,100/.test(fa.t)&&/Plafond du payout n°1/.test(fa.t)&&/\$1,500/.test(fa.t)&&/max 6 payouts|Payouts sur le compte/.test(fa.t),'fiche Apex : la règle (safety net, plafond du payout n°1, 6 payouts)');
 ok(fa.ret.some(x=>/^Retirable \$1,500 plafond \$1,500 · \$2,900 au-dessus du buffer/.test(x)),'retirable de la fiche : '+fa.ret.join(' | '));
-// un live : la plaque le dit
+// un live de Take Profit Trader : la règle du compte live que décrit le comparateur (le PRO+ : sans buffer, 90/10, un payout
+// chaque jour dès le premier), jamais celle du financé ; repliée comme celle d'un financé
 await p.evaluate(()=>{const d=getUserData();d.accounts['BUF-LIVE']={propFirm:'Take Profit Trader',size:25000,phase:'funded',state:'active',live:true,displayName:'TPT PRO+',
   funded:{target:250,phaseTotal:1250,days:[{date:'2026-10-01',pl:900,status:'validated'}]}};closeAccountPage();openPhase('live');openAccountPage('BUF-LIVE')});
 await p.waitForTimeout(1400);
+await p.evaluate(()=>{const b=document.querySelector('#acc-dd .cpd-prb');if(b&&b.getAttribute('aria-expanded')!=='true')b.click()});await p.waitForTimeout(300);
 const lv=await p.evaluate(()=>{const s=document.querySelector('#acc-dd .cpd-pr');return s?s.innerText:''});
-ok(/Compte live/.test(lv)&&/PRO\+/.test(lv),'live : « Compte live », la règle du financé ne vaut pas');
+ok(/PRO\+/.test(lv)&&/90\/10/.test(lv)&&/chaque jour, dès le premier/.test(lv)&&/Aucun/.test(lv)&&!/Buffer = drawdown/.test(lv),'live TPT : la règle du PRO+ (sans buffer, 90/10, chaque jour), pas celle du financé');
+// un live d'une firme dont le comparateur ne décrit pas le live : « Compte live », la règle du financé ne vaut pas
+await p.evaluate(()=>{const d=getUserData();d.accounts['BUF-LIVE2']={propFirm:'Apex Trader Funding',size:25000,phase:'funded',state:'active',live:true,displayName:'Apex live',
+  funded:{target:250,phaseTotal:1250,days:[{date:'2026-10-01',pl:900,status:'validated'}]}};closeAccountPage();openPhase('live');openAccountPage('BUF-LIVE2')});
+await p.waitForTimeout(1400);
+const lv2=await p.evaluate(()=>{const s=document.querySelector('#acc-dd .cpd-pr');return s?s.innerText:''});
+ok(/Compte live/.test(lv2)&&/décrivent le financé/.test(lv2),'live Apex : « Compte live », la règle du financé ne vaut pas');
 // un Bulenox sans formule : à choisir
 await p.evaluate(()=>{const d=getUserData();d.accounts['BUF-BUL']={propFirm:'Bulenox',size:25000,phase:'funded',state:'active',displayName:'Bulenox 25K',
   funded:{target:250,phaseTotal:1250,days:Array.from({length:10},(_,i)=>({date:'2026-10-'+String(i+1).padStart(2,'0'),pl:170,status:'validated'}))}};closeAccountPage();openPhase('funded');openAccountPage('BUF-BUL')});

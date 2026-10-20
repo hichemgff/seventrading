@@ -1210,9 +1210,21 @@ function cpdRegleHTML(acc,C){
   var R=C.R||{}, size=Number(acc.size)||0, L=[], li=function(ico,t,em,v,tip){
     return '<div class="ap-li"'+(tip?' data-tip="'+cptE(tip)+'"':'')+'><span class="ap-tu" aria-hidden="true">'+cpdIco(ico)+'</span>'
       +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
+  if(R.live&&R.lr){
+    // Le compte live que décrit le comparateur (le PRO+ de Take Profit Trader) : son buffer, son rythme, son profit split,
+    // son drawdown (que chaque payout grignote).
+    var lr=R.lr, saisiL=typeof acc.buffer==='number', dt=lr.ddType&&typeof wcfDdType==='function'?wcfDdType(lr.ddType):'';
+    L.push(li('firme',cptE(R.f&&R.f.nom||acc.propFirm||'La firme')+(R.formule?' · '+cptE(R.formule):''),'le compte live',null));
+    L.push(li('coffre','Buffer',saisiL?'saisi sur le compte':'aucun : tout le gain se retire',C.B>0?argentDD(C.B):'Aucun',R.bTxt));
+    L.push(li('rythme','Payouts',R.jour1?'chaque jour, dès le premier':cptE(R.freq||'selon la firme'),null,R.freq));
+    if(lr.split)L.push(li('couches','Profit split','ta part de chaque payout',cptE(lr.split)));
+    if(dt)L.push(li('dd','Drawdown',(typeof ddTypeNom==='function'?ddTypeNom(dt):dt)+(dt==='eod'?' : un payout fait baisser le solde, pas le seuil':''),null));
+    return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout <em>d’après le comparateur</em></div><div class="ap-gr-b">'+L.join('')+'</div>'
+      +(lr.note?'<p class="ap-gr-p">'+cptE(lr.note)+'</p>':'')+'</div>';
+  }
   if(R.live)return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout</div><div class="ap-gr-b">'
     +li('info','Compte live','les règles du comparateur décrivent le financé',null)+'</div>'
-    +'<p class="ap-gr-p">Chez Take Profit Trader, le PRO+ n’a pas de buffer. Si ta firme en garde un sur ce compte live, saisis-le dans « Buffer ».</p></div>';
+    +'<p class="ap-gr-p">Si ta firme garde un buffer sur ce compte live, saisis-le dans « Buffer » ; ton payout visé, dans « Payout visé ».</p></div>';
   if(!R.f)return '<div class="ap-gr cpd-pr"><div class="ap-gr-t">La règle de payout</div><div class="ap-gr-b">'
     +li('info','Firme absente du comparateur',cptE(acc.propFirm&&acc.propFirm!=='—'?acc.propFirm:'prop firm à renseigner'),null)+'</div>'
     +'<p class="ap-gr-p">Saisis ton buffer et ton payout visé : le cycle les suit.</p></div>';
@@ -1264,6 +1276,8 @@ async function cpdFormuleChoisir(v){
    montant, les jours et la cohérence de la firme) — et le rythme ; les trois chiffres (solde, payouts retirés, retirable) ;
    la règle de payout de la firme, repliée (ouverte quand la formule est à choisir ou devinée) ; la liste des payouts. */
 function cpdManque(C){
+  // chaque jour dès le premier (le live PRO+ de Take Profit Trader) : le prochain gain, ou la perte à reprendre
+  if(C.jour1&&!(C.gain>0))return C.gain<0?{v:-C.gain,t:'la perte à reprendre avant le prochain payout'}:{v:0,big:'Prochain gain',t:'chaque gain se retire, chaque jour'};
   if(C.B>0&&C.gain<C.B)return {v:C.B-C.gain,t:'avant le buffer de '+argentDD(C.B)};
   if(C.lim==='objectif')return {v:Math.max(0,C.obj-C.depuis),t:'avant l’objectif de '+argentDD(C.obj)+(C.n>1?' depuis le dernier payout':'')};
   if(C.lim==='minimum')return {v:Math.max(0,C.min-C.dessus),t:'avant le minimum de '+argentDD(C.min)+' par demande'};
@@ -1319,6 +1333,51 @@ function cpdProchainHTML(a,pd,C){
   return '<div class="cpd-pp">'+'<div class="cpd-pp-g">'+an+'</div>'
     +'<div class="cpd-pp-d">'+cpdCondsHTML(C)+'<p class="cpd-pp-ry">'+cpdIco('rythme')+'<span>'+ry+'</span></p></div></div>';
 }
+/* Un payout chaque jour dès le premier, sans buffer (le compte live PRO+ de Take Profit Trader ; demande de l'utilisateur,
+   20 octobre 2026) : pas de palier à atteindre — l'anneau dit ce qui se retire aujourd'hui ; à côté, la règle en une ligne,
+   le drawdown restant (chaque payout le grignote : il fait baisser le solde, jamais le seuil) et ce qu'il en resterait
+   demain si tu retires tout aujourd'hui (ddApres : la clôture du jour compte avant le retrait), puis ta part (profit split). */
+function cpdJour1HTML(a,pd,C){
+  if((a.state||'active')!=='active')return '';
+  var D=null;try{D=typeof ddEtat==='function'?ddEtat(a,'funded'):null}catch(_){D=null}
+  if(D&&!(D.base>0&&isFinite(D.room)))D=null;
+  var dispo=C.etape==='dispo', att=dispo?false:!!C.attente;
+  var centre=dispo?'<b class="hausse" data-v="'+Math.round(C.libre)+'">'+cptM(C.libre)+'</b><em>à retirer</em><small>payout n°'+C.n+'</small>'
+    :att?'<b>'+cptM(C.gain)+'</b><em>'+cptE(prCondTxt((C.manque||[])[0],true)||'en attente')+'</em><small>payout n°'+C.n+'</small>'
+    :C.gain<0?'<b>'+cptM(-C.gain)+'</b><em>à reprendre</em><small>avant le payout n°'+C.n+'</small>'
+    :C.po>0?'<b>✓</b><em>tout est retiré</em><small>le payout n°'+C.n+' au prochain gain</small>'
+    :'<b>'+cptM(0)+'</b><em>pas encore de gain</em><small>un payout chaque jour</small>';
+  var an=cpdAp('apAnneau')(dispo?1:0,{t:'pos',ep:9,w:180,cls:'cpd-jg-an',c:centre,lib:dispo?cptM(C.libre)+' à retirer, payout n°'+C.n:'payout n°'+C.n+' au prochain gain'});
+  var li=function(ico,t,em,v,cls){return '<div class="ap-li'+(cls?' '+cls:'')+'"><span class="ap-tu" aria-hidden="true">'+cpdIco(ico)+'</span>'
+    +'<span class="ap-li-t"><b>'+t+'</b>'+(em?'<em>'+em+'</em>':'')+'</span>'+(v!=null?'<span class="ap-li-v">'+v+'</span>':'')+'</div>'};
+  var L=[];
+  L.push(li('rythme','Un payout chaque jour','dès le premier, sans buffer : tout gain au-dessus du solde de départ ('+cptM(Number(a.size)||0)+') se retire',dispo?'<span class="hausse">✓ '+cptM(C.libre)+'</span>':null));
+  // Sans base de drawdown : la saisir ici (ddChoisirBase), celle de la firme pour cette taille en exemple.
+  if(!D){
+    var dd0=0;try{(((C.R||{}).f||{}).finances||[]).some(function(fm){var x=prTaille(fm,Number(a.size)||0);if(x&&Number(x.dd)>0){dd0=Number(x.dd);return true}return false})}catch(_){dd0=0}
+    L.push(li('dd','Drawdown de base','pour suivre ce que chaque payout en grignote',
+      '<label class="dd-base cpd-j1-base"><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" placeholder="'+(dd0||2000)+'" aria-label="Drawdown de base" onchange="ddChoisirBase(this.value)"/></span></label>'));
+  }
+  if(D){
+    var q=D.room/D.base*100;
+    L.push(li('dd','Drawdown restant','seuil de liquidation '+cptM(D.seuil)+(D.verrou?' (figé au solde de départ)':'')+' · chaque payout le grignote',
+      '<span class="cpd-j1-dd'+(q<25?' baisse':'')+'">'+cptM(D.room)+'</span><small> / '+cptM(D.base)+'</small>'));
+    if(dispo&&typeof ddApres==='function'){
+      var ap=ddApres(D,C.libre);
+      if(ap!=null)L.push(li('payout','Si tu retires tes '+cptM(C.libre)+' aujourd’hui',
+        ap<=0?'tu serais au seuil de liquidation : garde une marge':D.type==='eod'?'le seuil suit ta clôture du jour, le solde redescend au départ':'le solde redescend, le seuil reste',
+        '<span class="'+(ap<=0?'baisse':'')+'">'+cptM(Math.max(0,ap))+'</span><small> demain</small>',ap<=0?'cpd-j1-al':''));
+    }
+  }
+  var sp=typeof splitDefaut==='function'?splitDefaut(a,payoutsListe(pd).length):100;
+  if(dispo&&sp<100)L.push(li('couches','Ta part','profit split '+sp+'/'+(100-sp)+' : ce qui rejoint ta comptabilité',cptM(payoutNet(C.libre,sp))));
+  var ry=D?(D.type==='eod'?'Un payout fait baisser ton solde, jamais le seuil : le seuil suit ta meilleure clôture. Si tu retires ta journée chaque jour, ton drawdown ne bouge que les jours où tu fais mieux que ta meilleure journée.'
+      :'Un payout fait baisser ton solde, jamais le seuil : il grignote ton drawdown.')
+    :'Chaque payout fait baisser ton solde, jamais le seuil : avec la base de ton drawdown, Minotor suit ce qu’il en reste.';
+  return '<div class="cpd-pp cpd-j1">'+'<div class="cpd-pp-g">'+an+'</div>'
+    +'<div class="cpd-pp-d"><div class="ap-gr cpd-cos cpd-j1l"><div class="ap-gr-t">Chaque jour, dès le premier</div><div class="ap-gr-b">'+L.join('')+'</div></div>'
+    +'<p class="cpd-pp-ry">'+cpdIco('info')+'<span>'+cptE(ry)+'</span></p></div></div>';
+}
 var CPD_PR={};
 function cpdRegleBasculer(nom){CPD_PR[nom]=!CPD_PR[nom];var s=document.querySelector('#acc-dd .cpd-prw');if(s){s.classList.toggle('ouv',!!CPD_PR[nom]);var b=s.querySelector('.cpd-prb');if(b)b.setAttribute('aria-expanded',CPD_PR[nom]?'true':'false')}}
 function cpdRetraitsHTML(nom){
@@ -1331,8 +1390,8 @@ function cpdRetraitsHTML(nom){
   var b=typeof acc.buffer==='number'?acc.buffer:(bc>0?Math.round(bc):''), regle=C0.bSrc==='firme';
   var sous=(n?n+' payout'+(n>1?'s':'')+' retiré'+(n>1?'s':'')+' · '+argentDD(poP)+' sorti'+(n>1?'s':'')+' du compte':'Aucun payout retiré pour l’instant')+(deb?' · '+argentDD(deb)+' payés avec le solde':'');
   var tete=cpdTete('usd','Payouts',cptE(sous),'<label class="dd-base"'+(regle?' data-tip="La règle de '+cptE(acc.propFirm||'la firme')+' (comparateur) : tape 0 si ton compte n’en a pas"':'')+'><span>Buffer'+(regle?' · règle':'')+'</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+b+'" placeholder="Aucun" aria-label="Buffer" onchange="bufferChoisir(this.value)"/></span></label>'
-      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='minimum'?'le minimum d’une demande chez la firme (le payout s’ouvre dès qu’il peut sortir)':C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+Math.round(C0.P)+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
-  var pp='';try{pp=cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
+      +'<label class="dd-base" data-tip="Le montant de payout que tu vises à chaque cycle ; vide = '+(C0.pSrc==='jour'?'tout le gain, chaque jour (la règle du compte live)':C0.pSrc==='minimum'?'le minimum d’une demande chez la firme (le payout s’ouvre dès qu’il peut sortir)':C0.pSrc==='plafond'?'le plafond de la firme':'celui de ton dernier payout')+'"><span>Payout visé</span><span class="jd-usd"><input type="number" min="0" step="50" inputmode="decimal" value="'+(Number(acc.payoutVise)||'')+'" placeholder="'+(C0.pSrc==='jour'?'Chaque jour':Math.round(C0.P))+'" aria-label="Payout visé" onchange="payoutViseChoisir(this.value)"/></span></label>');
+  var pp='';try{pp=C0.jour1?cpdJour1HTML(acc,pd,C0):cpdProchainHTML(acc,pd,C0)}catch(e){console.warn('prochain payout',e)}
   var M=cpdManque(C0), peut=C0.libre>0;
   var retSous=peut?(C0.lim?cptRetSous({cyc:C0,nPay:n})+(C0.lim==='plafond'||C0.lim==='part'?' · '+argentDD(C0.dessus)+' au-dessus du buffer':''):(bc>0?'buffer de '+argentDD(bc)+' à garder'+(regle?' · règle de la firme':''):'pas de buffer')):M.t;
   var ks='<div class="cpd-ks cpd-rt-ks">'
@@ -1359,7 +1418,7 @@ function cpdRetraitsHTML(nom){
     }).join('')+'</div>';
   // La règle de payout, repliée : elle s'ouvre seule quand la formule est à choisir, devinée, ou absente du comparateur.
   var rg='';try{rg=cpdRegleHTML(acc,C0)}catch(e){console.warn('règle de payout',e)}
-  var R=C0.R||{}, aVoir=!R.f||R.live||R.devine||(R.ambigu&&R.ambigu.length>0);
+  var R=C0.R||{}, aVoir=!R.f||(R.live&&!R.lr)||R.devine||(R.ambigu&&R.ambigu.length>0);
   if(rg&&!aVoir){var ouv=!!CPD_PR[nom];
     rg='<div class="cpd-prw'+(ouv?' ouv':'')+'"><button type="button" class="cpd-prb" aria-expanded="'+ouv+'" onclick="cpdRegleBasculer(\''+cptJs(nom)+'\')">'+cpdIco('regle')
       +'<span>La règle de payout de '+cptE(R.f&&R.f.nom||acc.propFirm||'la firme')+(R.formule?' · '+cptE(R.formule):'')+'</span><i class="cpd-prb-ch" aria-hidden="true"></i></button>'

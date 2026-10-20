@@ -17,8 +17,14 @@ function cptSerieVerte(E){
    en gris pour un compte cramé), des repères gris aux étapes intermédiaires, « Tu es ici » en pastille au-dessus ;
    une étape atteinte a son ✓ (plus de pastille verte à liseré ni de curseur qui pulse). */
 function cptParcoursHTML(E){
-  var C=E.cyc, N=[], f=E.pct;
-  if(C){
+  var C=E.cyc, N=[], f=E.pct, moiV=null;
+  // Un payout chaque jour dès le premier (le live PRO+ de Take Profit Trader) : pas de palier à atteindre — la piste est le
+  // drawdown, du seuil de liquidation à la base pleine ; chaque payout le grignote.
+  if(C&&C.jour1&&E.dd){
+    var D=E.dd;
+    f=D.room/D.base*100;moiV=cptM(D.room);
+    N=[{at:0,l:'Seuil',v:cptM(D.seuil)},{at:100,l:'Drawdown plein',v:cptM(D.base)}];
+  }else if(C){
     if(C.B>0){
       var T=C.need, b=T>0?C.B/T*100:0;
       f=T>0?Math.max(0,Math.min(100,C.gain/T*100)):0;
@@ -34,12 +40,12 @@ function cptParcoursHTML(E){
       {at:100,l:'Objectif',v:E.cible>0?cptM(E.cibleBal):'à fixer',ok:E.fait||E.st==='passed'}];
   }
   f=Math.max(0,Math.min(100,f||0));
-  var moi=E.st==='blown'?'Tombé ici':E.st==='passed'?'Validé':(f>=100?'Arrivé':'Tu es ici');
+  var moi=E.st==='blown'?'Tombé ici':E.st==='passed'?'Validé':moiV!=null?'Il te reste':(f>=100?'Arrivé':'Tu es ici');
   // près d'un bout, la pastille s'aligne sur lui (elle ne sort jamais du pupitre)
   var al=f<14?' g':f>86?' d':'';
   return '<div class="cpt-pc cpt-'+E.st+'" style="--f:'+f.toFixed(1)+'">'
-    +'<span class="cpt-pc-moi ap-badge'+al+'" style="--at:'+f.toFixed(1)+'"><em>'+moi+'</em><b>'+Math.round(f)+' %</b></span>'
-    +apProg(f/100,{t:E.st==='blown'?'neu':'pos',h:6,cls:'cpt-pc-p',lib:Math.round(f)+' % du parcours'})
+    +'<span class="cpt-pc-moi ap-badge'+al+'" style="--at:'+f.toFixed(1)+'"><em>'+moi+'</em><b>'+(moiV!=null?moiV:Math.round(f)+' %')+'</b></span>'
+    +apProg(f/100,{t:E.st==='blown'?'neu':moiV!=null?(f<25?'neg':f<50?'ora':'neu'):'pos',h:6,cls:'cpt-pc-p',lib:moiV!=null?'Drawdown restant : '+moiV+', '+Math.round(f)+' % de la base':Math.round(f)+' % du parcours'})
     +N.map(function(n,i){return (i&&i<N.length-1?'<i class="cpt-pc-t" style="--at:'+n.at.toFixed(1)+'" aria-hidden="true"></i>':'')
       +'<span class="cpt-pc-n'+(n.ok?' ok':'')+(i===0?' g':i===N.length-1?' d':'')+'" style="--at:'+n.at.toFixed(1)+'"><em>'+(n.ok&&i?'✓ ':'')+cptE(n.l)+'</em><b>'+n.v+'</b></span>'}).join('')
     +'</div>';
@@ -123,7 +129,7 @@ function cptFicheHeroHTML(E){
         +'<div class="cpt-fh-ks" data-carre>'+cptKsCellules(E).join('')+'</div>'
       +'</div>'
       +'<div class="cpt-fh-d">'
-        +'<span class="cpt-fh-lab">Le parcours</span>'
+        +'<span class="cpt-fh-lab">'+(C&&C.jour1&&E.dd?'Ton drawdown · chaque payout le grignote':'Le parcours')+'</span>'
         +cptParcoursHTML(E)
         // (l'épuration : la rangée des faits — dernière séance, série, retirable — redisait les séances et les instruments)
         +cptRegleChHTML(E)

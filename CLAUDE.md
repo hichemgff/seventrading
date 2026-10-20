@@ -141,12 +141,20 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   défaut, `trailing`, `solde` ou `statique` ; `ddTypeOk`, `ddTypeNom` : « EOD », « trailing », « sur le solde »,
   « statique »). EOD : seuil = plus haut solde de clôture − base,
   recalculé à minuit (Paris), plafonné au solde de départ ; le P&L du jour
-  s'ajoute au restant. Trailing : `d.ddReste` saisi après chaque séance.
+  s'ajoute au restant. **Un retrait daté d'un jour** (un payout de la séance `d.payout` ou du compte `pd.retraits`, un achat payé
+  avec le solde) **sort du solde après la clôture de ce jour-là** : le plus haut solde de clôture se mesure avant lui — un payout
+  fait baisser le solde, jamais le seuil : il grignote le drawdown (demande de l'utilisateur, 20 octobre 2026, pour le live de
+  Take Profit Trader : « je sors 200 tous les jours : le premier jour ça me grignote 200 ; ensuite, si je fais 200 les jours
+  d'après, mon drawdown ne bouge pas ; il ne bouge que si je fais plus que ma plus grosse journée » ; avant, le retrait du jour
+  sortait avant la clôture et ne grignotait rien). Un retrait noté le lendemain matin compte donc après la clôture du lendemain :
+  le seuil est alors surestimé d'une journée (l'erreur prudente). `ddEtat` rend aussi `size` et, en EOD, `jourW` (les retraits
+  d'aujourd'hui) ; **`ddApres(E, x)`** = le drawdown qu'il resterait demain après un retrait de x aujourd'hui (en EOD, la clôture
+  du jour compte avant le retrait ; null pour un trailing). Trailing : `d.ddReste` saisi après chaque séance.
   **Sur le solde** (le 4e type, demande de l'utilisateur, 19 octobre 2026 : « rajoute le terme en plus pour le drawdown » ; en
   anglais « balance-based trailing », chez E8 « dynamic ») : le seuil suit le plus haut solde **clôturé** moins la base, trade
   après trade, sans les gains latents — avec un relevé, le plus haut de chaque séance trade clôturé après trade clôturé
-  (`ddPicJour` → `cvlIntraday` de `veille.js`), sans relevé la clôture de chaque séance ; un retrait sort du solde avant la
-  séance du jour ; plafonné au solde de départ, il ne redescend jamais (`{type:'solde', verrou}`). L'assistant, la fiche
+  (`ddPicJour` → `cvlIntraday` de `veille.js`), sans relevé la clôture de chaque séance ; un retrait sort du solde après la
+  séance du jour (comme en EOD) ; plafonné au solde de départ, il ne redescend jamais (`{type:'solde', verrou}`). L'assistant, la fiche
   (« Sur le solde » dans le sélecteur du drawdown), la carte et le compte du comparateur (`wcfDdType` : BALANCE → `solde`).
   Affiché sur les cartes challenge (ligne du bas du bloc d'objectif) et dans
   la fiche (`ddPanneauHTML`).
@@ -176,8 +184,9 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     demande (« min $500 », « $250 min »), le nombre de payouts (« max 6 payouts », `fini`), **l'objectif d'un payout**
     (`prObjLire` : « Objectif 1er payout $1,500 », « Objectif profit ($1,500 P1 puis $1,000) », « target de retrait :
     $1,500 puis $1,000 » — les suivants comptés depuis le dernier retrait, `prDepuis`) ;
-  - **un compte live n'a pas de règle de la firme** (le comparateur décrit le financé ; le PRO+ de Take Profit Trader n'a
-    pas de buffer) : seul un buffer saisi compte ;
+  - **un compte live lit la règle du compte live que décrit le comparateur** (`f.live`, voir « Le compte live de Take Profit
+    Trader » plus bas : le PRO+ — aucun buffer, 90/10, un payout chaque jour dès le premier, drawdown EOD) ; une firme dont le
+    comparateur ne décrit pas le live : aucune règle (le comparateur décrit le financé), seul un buffer saisi compte ;
   - **Apex n'a plus de tableau à part** (il était faux : un 50K gardait 1 600 $ au lieu du safety net de 2 100 $, et le
     payout valait toujours 1 000 $) : sa règle vient du comparateur comme les autres (`C.apex` est toujours faux) ;
   - **les jours du cycle et la cohérence** (demande de l'utilisateur, 14 octobre 2026 : « ajouter le minimum de jours de
@@ -272,6 +281,32 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   jour (`cptaDelier`). Au chargement, `cptaVersComptes` rattrape les lignes
   d'autrefois (relie un payout du compte équivalent plutôt que de doubler, ne défait
   jamais un lien). Test : `payreg.mjs`.
+- **Le compte live de Take Profit Trader (PRO+)** (demande de l'utilisateur, 20 octobre 2026 : « quand un compte TPT est live,
+  il n'a pas de buffer, un profit split de 90/10 et un payout chaque jour dès le premier ; chaque payout retiré grignote le
+  drawdown ») :
+  - **La règle** : le comparateur décrit le compte live d'une firme dans `f.live` (`firmes.json`, gardé d'un relevé à l'autre par
+    `convertir.py`) — chez Take Profit Trader `{nom:'PRO+', split:'90/10', buffer:'Aucun', cap:'Daily dès le 1er jour…',
+    frequence:'Quotidien dès le 1er jour', coherence:'Aucune', ddType:'EOD', note}` ; une fiche de Firestore qui ne l'a pas
+    prend celui des données de départ (`prLiveDe`, pas de correctif). `prLiveCompte(a)` (un compte live, mémorisé tant que
+    les données du comparateur ne changent pas) la donne à `payoutRegle` (`R.lr`, `R.formule` = « PRO+ », le buffer, le plafond,
+    les jours lus comme ceux d'un financé ; `R.jour1` = « dès le 1er jour »), à `splitTextes` (90/10 : la fenêtre « Signaler un
+    payout », la comptabilité, le demandé estimé) et à **`ddType`** (EOD, même si le compte garde le « trailing » du PRO dont il
+    vient : un financé n'a pas de sélecteur de type). Un financé PRO (pas live) garde sa règle (buffer = drawdown, 80/20,
+    trailing) ; un live d'une autre firme reste sans règle. Les payouts déjà notés gardent le split de leur saisie.
+  - **Le cycle « chaque jour »** (`fundedCycle` : `jour1` = la règle le dit, sans buffer ni payout visé saisis ; `C.jour1`) :
+    pas de palier à atteindre (`P` = 0, `need` = 0, `pSrc` = `jour`) — un gain dans le compte est disponible tout de suite
+    (étape `dispo`, retirable = tout le gain) ; sans gain, l'étape `payout` attend le prochain (`reste` = la perte à reprendre).
+    Un buffer ou un payout visé saisis reprennent la main. L'équation ne le compte pas comme un « palier de payout ».
+  - **À l'écran** : la carte (toujours 320 × 599) montre Payouts ×N, **Drawdown** (`E.dd` d'un compte `jour1`, même en
+    production) et Retirable (« chaque jour », « au prochain gain », « $X à reprendre »), sans ligne d'objectif sur la courbe ;
+    la médaille dit « prochain gain » ; la fiche : le parcours devient **« Ton drawdown · chaque payout le grignote »** (du seuil
+    au drawdown plein, « Il te reste $X ») et la plaque Payouts a **« Chaque jour, dès le premier »** (`cpdJour1HTML` : l'anneau
+    du jour, la règle, le drawdown restant et son seuil, **« Si tu retires tes $X aujourd'hui » → ce qu'il resterait demain**
+    (`ddApres`), ta part après le profit split ; sans base de drawdown, un champ pour la saisir, `ddChoisirBase`) ; la règle
+    repliée « La règle de payout de Take Profit Trader · PRO+ » ; « Payout visé » vide = « Chaque jour ». L'accueil, le Mode
+    Trading, l'équation et le Swing lisent le même drawdown.
+  - Test : `livetpt.mjs` (1440 900, 390 844 ; l'exemple de l'utilisateur : +200 puis 200 retirés → 1 800 ; +200 / 200 → 1 800 ;
+    +300 / 300 → 1 700 ; −150 → 1 550).
 - **Les règles d'un challenge** (même demande) : `challRegle(a)` lit l'évaluation du comparateur (celle du compte,
   `acc.cpf`, sinon la seule pour cette taille, sinon ce que toutes disent — le moins de jours, la constance la plus
   clémente, `approx`) : **les jours de trading minimum** (`jours`) et **la constance** (`constance` ; 100 = aucune), sinon
@@ -5121,7 +5156,8 @@ et l'admin (carte en lecture seule quand `data` n'est pas `getUserData()` : ni m
     plus bas (trades clôturés, frais déduits, dans l'ordre des sorties ; sans relevé, le résultat de la séance) face au seuil de
     liquidation de ce jour-là (comme `ddEtat`) — même si la clôture est remontée au-dessus ; sur le solde, le seuil monte à
     chaque trade clôturé à un nouveau plus haut, pendant la séance aussi (un trade ne le touche que sous le seuil du moment) ;
-    un retrait sort du solde avant la séance et ne compte jamais comme une perte. Seulement ce qui est sûr : le latent n'est pas
+    un retrait sort du solde après la clôture du jour (comme `ddEtat`) et ne compte jamais comme une perte — un payout noté sur
+    la séance non plus (il comptait autrefois comme une perte de la séance sans relevé). Seulement ce qui est sûr : le latent n'est pas
     connu, un drawdown « trailing » se lit à la main, un compte sans drawdown aussi.
   `cvlLire(k)` rend la proposition (le drawdown d'abord), gardée avec le compte tant que ses séances, son relevé et son état ne
   changent pas (`CVL_MEMO`, une WeakMap : Mes comptes la lit pour chaque carte). **À l'écran** : une plaque en tête du pupitre de
@@ -5916,9 +5952,10 @@ node cartes.mjs           # cartes : toutes à 320×599, carnet en trois pastill
 node cptapay.mjs          # payouts → comptabilité (profit split), séances repliées à l'ouverture (le journal de la fiche)
 node paygrp.mjs           # payouts : plusieurs comptes / groupe linké, montant global, profit split saisi (et 390 844)
 node payreg.mjs           # registre des payouts : demandé / reçu / frais, liaison registre ↔ compte
-node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; live sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; le minimum de 500 $ d'Apex et son correctif posé une fois dans Firestore par le premier admin (jamais par un membre) ; le payout visé = le minimum de la firme (Apex 50K, Lucid Flex 25K : disponible à +1 000 $, retirable 50 % du gain plafonné à 1 000 $) ; validation ; carte et fiche (et 390 844)
+node buffers.mjs 1440 900 # la règle de payout de chaque firme (comparateur) : buffer, plafond (fixe, par n°, levé), part du gain, objectif, minimum ; le live de Take Profit Trader et sa règle PRO+, un live d'une autre firme sans règle ; formule devinée ou à choisir dans les Retraits ; migration des buffers recopiés ; le minimum de 500 $ d'Apex et son correctif posé une fois dans Firestore par le premier admin (jamais par un membre) ; le payout visé = le minimum de la firme (Apex 50K, Lucid Flex 25K : disponible à +1 000 $, retirable 50 % du gain plafonné à 1 000 $) ; validation ; carte et fiche (et 390 844)
 node jours.mjs 1440 900   # les jours et la constance des prop firms (et les jours en cases : carte, fiche, conditions du payout, bulles, le cinquième jour qui remplit tout ; et 390 844) : lecture des règles du comparateur (jours de trading, jours gagnants au minimum de la taille, tous les N jours, cycle en gain, cohérence par n° de payout), le cycle d'un financé (rien de retirable tant qu'il manque un jour, l'attente), un challenge (jours minimum, constance qui porte l'objectif), les cartes (Lucid, TradeDay, Topstep) en 320 × 599
 node cycle.mjs            # financé : buffer → payout n°N → dispo, après retrait le cycle repart ; mode boss en dollars ; la médaille suit l'étape (« payout n°2 », « payout prêt »)
+node livetpt.mjs 1440 900 # le compte live de Take Profit Trader (PRO+) : sa règle (aucun buffer, 90/10, chaque jour dès le premier, EOD malgré le trailing hérité du PRO), le drawdown de l'exemple de l'utilisateur (le payout du jour sort après la clôture : 1 800, 1 800, 1 700, puis 1 550), les payouts du compte le même jour, un jour sans séance, le cycle (prochain gain, disponible, à reprendre, tout le gain, un payout visé qui reprend la main), ce qu'il resterait demain, la veille (un payout n'est pas une perte), le financé PRO et un live Apex inchangés ; la carte (320 × 599, Payouts, Drawdown, Retirable), la fiche (le parcours devient le drawdown, la plaque « Chaque jour, dès le premier », la règle PRO+), « Signaler un payout » à 90 %, l'accueil (et 390 844)
 node solde.mjs            # financé TPT 25K : buffer de la firme (1 500 $), retirable, anneau = gain dans le compte ; « Payé avec le solde » (pas un payout, dépense à 0 $, annulation) (et 390 844)
 node activ.mjs            # frais d'activation du financé à la validation d'un challenge ; financé numéroté si son nom est pris
 node compta.mjs           # comptabilité : trois vues dans la page (Vue d'ensemble · Mois par mois · Journal, au clavier ; le menu reste sur « Comptabilité » et rouvre la vue d'ensemble) ; la vue d'ensemble (le bilan, tes prop firms et tes dernières opérations côte à côte, le graphique ; au téléphone, les opérations d'abord et les firmes qui défilent ; un clic sur une firme ouvre son journal) ; le journal façon Wallet (une ligne par opération sans champ, les mois et leur total, un lot ×N, la recherche qui garde la main, le menu des firmes, la période, CSV des dépenses et des payouts, le compte par son nom) ; la feuille « Modifier » (dans la colonne ou par-dessus la page, Enregistrer, abandonner les changements, le statut, un payout et ses frais, supprimer, un lot et ses achats, rangée en quittant le journal, son brouillon gardé) ; « Mois par mois » et « Tout le mois dans le journal » ; « Ajoute tes dépenses passées » (court, × qui le range pour de bon ; entier sur une compta vide ; une capture déposée dessus ouvre le centre d'ajout et lit chaque achat) ; la compta vide qui dit quoi faire (et 390 844, 360 740)

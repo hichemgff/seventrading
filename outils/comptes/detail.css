@@ -1112,6 +1112,18 @@ html.v2 #account-page-host .cpd-co:not(.ok) .ap-li-t>b{color:#FFFFFF}
 html.v2 #account-page-host .cpd-co.ok .ap-li-t>b{color:rgba(235,235,245,.78)}
 html.v2 #account-page-host .cpd-pp-ry{display:flex;align-items:flex-start;gap:8px;margin:0;font-size:13px;line-height:1.4;color:rgba(235,235,245,.6)}
 html.v2 #account-page-host .cpd-pp-ry :is(.cpt-ic,svg){width:15px;height:15px;flex:0 0 15px;margin-top:1px}
+/* Un payout chaque jour dès le premier (le live PRO+ de Take Profit Trader) : la règle, le drawdown que chaque payout grignote */
+html.v2 #account-page-host .cpd-j1l .ap-li{min-height:50px}
+html.v2 #account-page-host .cpd-j1l .ap-li-t>b{font-size:15px;color:#FFFFFF}
+html.v2 #account-page-host .cpd-j1l .ap-li-t>em{font-size:12.5px}
+html.v2 #account-page-host .cpd-j1l .ap-li-v{font-size:15px;font-weight:600;color:#FFFFFF;white-space:nowrap;font-variant-numeric:tabular-nums}
+html.v2 #account-page-host .cpd-j1l .ap-li-v small{font-size:12.5px;font-weight:500;color:rgba(235,235,245,.6)}
+html.v2 #account-page-host .cpd-j1l .cpd-j1-base{display:inline-flex;margin:0}
+html.v2 #account-page-host .cpd-j1l .cpd-j1-base input{width:110px}
+@media (max-width:520px){
+  html.v2 #account-page-host .cpd-j1l .ap-li{flex-wrap:wrap;row-gap:6px}
+  html.v2 #account-page-host .cpd-j1l .ap-li-v{flex:1 1 100%;padding-left:44px;white-space:normal}
+}
 /* La règle de payout, repliée : une ligne de liste d'Apple qui s'ouvre */
 html.v2 #account-page-host .cpd-prw{margin-top:16px}
 html.v2 #account-page-host .cpd-prb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 14px;border-radius:12px;cursor:pointer;

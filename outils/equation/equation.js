@@ -1332,7 +1332,7 @@ function eqInfoCompte(nom,k,TT){
   var tot=(pd.days||[]).reduce(function(s,x){return s+(parseFloat(x&&x.pl)||0)},0),obj=0;
   try{obj=typeof objectifGlobal==='function'?objectifGlobal(pd,ph):0}catch(_){obj=0}
   var objPct=type==='challenge'&&obj>0?tot/obj:null,palier=false,cyc=null;
-  if(type!=='challenge'&&typeof fundedCycle==='function'){try{cyc=fundedCycle(acc,acc.funded);palier=cyc.etape==='dispo'}catch(_){cyc=null;palier=false}}
+  if(type!=='challenge'&&typeof fundedCycle==='function'){try{cyc=fundedCycle(acc,acc.funded);palier=cyc.etape==='dispo'&&!cyc.jour1}catch(_){cyc=null;palier=false}}
   // La taille de base : la Discipline (le compte, sinon « N contrats au maximum »), le compte, le carnet.
   var base=0,baseSrc='',hab=null,mes=(TT.Tc||[]).filter(function(t){return t.cle===nom});
   if(FJ&&Number(FJ.clip)>0){base=Number(FJ.clip);baseSrc='Ta discipline'}

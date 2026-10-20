@@ -224,7 +224,8 @@ function swcKs(E,X){
     return '<div class="cpt-ks" data-carre>'+k.join('')+'</div>';
   }
   var C=E.cyc;
-  if(C)k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout n°'+C.n)));
+  if(C&&C.jour1&&C.etape!=='dispo')k.push(cptKHTML('Reste',C.gain<0?cptM(-C.gain):'—',C.gain<0?'à reprendre':'au prochain gain'));   // un payout chaque jour dès le premier
+  else if(C)k.push(cptKHTML('Reste',C.etape==='dispo'?'✓ Dispo':cptM(E.reste),C.etape==='dispo'?'à retirer':(C.etape==='buffer'?'avant le buffer':'avant le payout n°'+C.n)));
   else k.push(cptKHTML('Reste',E.fait?'✓ Atteint':(E.cible>0?cptM(E.reste):'—'),E.fait?'à valider':(E.cible>0?'avant l’objectif':'objectif à fixer')));
   var n=X.ouv.length;
   k.push('<span class="cpt-k swc-lat'+(X.lat>0&&X.latN?' v':X.lat<0&&X.latN?' alerte':'')+'"><em>Latent</em><b>'+(n?(X.latN?cptS(X.lat):'…'):'—')+'</b><small>'+(n?(n>1?n+' positions':'1 position')+(X.est?' · direct':''):'rien d’ouvert')+'</small></span>');
