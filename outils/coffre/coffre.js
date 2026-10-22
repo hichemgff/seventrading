@@ -307,7 +307,7 @@ function vtVitrineHTML(D,data){
         +'<header>'+a2Logo(p.f)+'<span class="a2-ce-f">'+a2Firme(p.f)+'</span>'+(rec?'<i>Record</i>':'<em>N° '+n+'</em>')+'</header>'
         +'<b>'+a2M(p.v)+'</b>'
         +'<footer><span>'+a2E(p.c||'—')+'</span><time>'+a2Jour(p.date)+'</time></footer>'
-        +(doc?'<button type="button" class="vt-sceau" onclick="event.stopPropagation();vtOuvrir(\''+a2E(doc.id)+'\')" aria-label="Voir la preuve" data-tip="Voir la preuve">'+vtIco('sceau')+'</button>'
+        +(doc?'<button type="button" class="vt-sceau" onclick="event.stopPropagation();vtOuvrir(\''+a2E(doc.id)+'\')" aria-label="Voir la preuve" data-tip="Voir la preuve">'+vtSym('checkmark_seal','sceau')+'</button>'
           :'<button type="button" class="vt-sceau vide" onclick="event.stopPropagation();vtPreuve(\''+a2E(p.id)+'\')" aria-label="Ajouter la preuve" data-tip="Ajouter la preuve de ce payout">'+vtIco('trombone')+'</button>')
         +'</article>';
     }).join('')+(pays.length>MAXV?'<button type="button" class="a2-ce plus" onclick="switchView(\'compta-global\')">+ '+(pays.length-MAXV)+'<span>dans la comptabilité</span></button>':'');
@@ -318,7 +318,7 @@ function vtVitrineHTML(D,data){
         +'<header>'+a2Logo(c.f)+'<span class="a2-ce-f">'+a2Firme(c.f)+'</span><i class="ok">Validé</i></header>'
         +'<b>'+(c.pl?a2M(c.pl):a2E(c.taille?a2K(c.taille):'✓'))+'</b>'
         +'<footer><span>'+a2E(c.nom)+'</span><time>'+(c.date?a2Jour(c.date):'')+'</time></footer>'
-        +'<span class="vt-sceau ok" aria-hidden="true">'+vtIco('sceau')+'</span>'
+        +'<span class="vt-sceau ok" aria-hidden="true">'+vtSym('checkmark_seal','sceau')+'</span>'
         +'</article>';
     }).join('');
   }

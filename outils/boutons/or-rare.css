@@ -205,9 +205,6 @@ html.v2 .cpf-zone .cpx-ddv .pt{fill:#F2F2F4!important;filter:none!important}
 html.v2 .cpf-zone .cpx-ddt-l .s::before{background:#F2F2F4!important}
 html.v2 .cpf-zone .cpx-ddv stop{stop-color:#FFFFFF!important}
 html.v2 .cpf-zone .cpx-gp .cpf-notes b em{color:#0d0d0f!important;background:#F2F2F4!important}
-/* Le coffre : un payout justifié porte un sceau vert (plus d'or sur chaque certificat). */
-html.v2 .vt-sceau{color:#30D158!important;--sc:rgba(48,209,88,.85)}
-html.v2 .vt-sceau svg *{stroke:rgba(48,209,88,.45)!important}
 /* Fiche d'un compte, Cycles, Empire : chiffres en blanc. */
 html.v2 :is(.kpi-val,.mr-val,.summary-label,.acc-rule-label,.tv-vide-t):not(.green):not(.red):not(.pos):not(.neg){color:var(--nr-txt)!important;text-shadow:none!important}
 html.v2 .summary-label{color:var(--nr-mu)!important}

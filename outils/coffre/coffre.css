@@ -119,14 +119,30 @@ html.v2 :is(#vt-host,#acc2) .vt-salle .vt-k.roi.ko dd{color:#FF453A!important}
   padding:4px 2px 10px;scrollbar-width:thin;scrollbar-color:rgba(212,175,55,.35) transparent;-webkit-mask-image:linear-gradient(90deg,#000 94%,transparent);mask-image:linear-gradient(90deg,#000 94%,transparent)}
 .vt-vit-r::-webkit-scrollbar{height:6px}.vt-vit-r::-webkit-scrollbar-thumb{background:rgba(212,175,55,.35);border-radius:999px}
 .vt-ce>b{padding-right:34px}
-.vt-sceau{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:11px;bottom:30px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;
-  color:#1d1505;background:radial-gradient(circle at 35% 30%,#FFF3C4,#D4AF37 60%,#9C7419);box-shadow:0 0 0 1px rgba(255,236,170,.5),0 4px 14px -4px rgba(212,175,55,.7);transition:transform .2s}
-.vt-sceau svg{width:18px;height:18px}
-.vt-sceau:hover{transform:rotate(-12deg) scale(1.08)}
-.vt-sceau.vide{color:rgba(243,220,138,.7);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px rgba(212,175,55,.35)}
+/* La preuve d'un payout : une petite lentille de verre, comme celle du certificat (choix de l'utilisateur, 22 octobre 2026 :
+   « le rond avec la flèche verte, c'est pas du tout dans le style ») — le verre sombre, un reflet en haut, un filet clair au
+   bord, le sceau blanc d'Apple dedans ; sans preuve, le même verre, vide, et son trombone gris. */
+.vt-sceau{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;right:11px;bottom:29px;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:2;
+  color:#F2F2F4;border:1px solid transparent;
+  background:radial-gradient(64% 30% at 50% 15%,rgba(255,255,255,.3),rgba(255,255,255,0) 72%) padding-box,
+    radial-gradient(circle at 50% 30%,#17402a,#03100a 76%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.14) 50%,rgba(255,255,255,.4)) border-box;
+  transition:transform .2s,filter .2s}
+.vt-sceau svg{width:17px;height:17px}
+.vt-sceau:hover{transform:scale(1.08);filter:brightness(1.2)}
+.vt-ce.rec .vt-sceau:not(.vide){background:radial-gradient(64% 30% at 50% 15%,rgba(255,255,255,.3),rgba(255,255,255,0) 72%) padding-box,
+    radial-gradient(circle at 50% 30%,#3c3114,#0c0905 76%) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.14) 50%,rgba(255,255,255,.4)) border-box}
+.vt-sceau.vide{color:rgba(235,235,245,.62);
+  background:radial-gradient(64% 30% at 50% 15%,rgba(255,255,255,.14),rgba(255,255,255,0) 72%) padding-box,
+    linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.1) 50%,rgba(255,255,255,.24)) border-box}
 .vt-sceau.vide svg{width:15px;height:15px}
-.vt-sceau.vide:hover{color:#F3DC8A;background:rgba(212,175,55,.14)}
-.vt-sceau:focus-visible{outline:2px solid rgba(243,220,138,.7);outline-offset:2px}
+.vt-sceau.vide:hover{color:#F2F2F4;filter:none;
+  background:radial-gradient(64% 30% at 50% 15%,rgba(255,255,255,.2),rgba(255,255,255,0) 72%) padding-box,
+    linear-gradient(rgba(255,255,255,.12),rgba(255,255,255,.12)) padding-box,
+    linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.14) 50%,rgba(255,255,255,.3)) border-box}
+.vt-sceau:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:2px}
 
 /* ─── Les compartiments : une carte par prop firm, au gris d'Apple posé sur la plaque ───
    le logo tel quel, le nom, la part du trésor en pastille grise, le total en vert, les 12 mois en barres pleines vertes
@@ -326,7 +342,7 @@ html.v2-calme #vt-host *,html.v2-calme #vt-host{animation:none!important;transit
 .vt-ce.chal{background:radial-gradient(120% 90% at 0 0,rgba(48,209,88,.13),transparent 55%),linear-gradient(160deg,#121a18,#0d0f0e 70%);border-color:rgba(48,209,88,.32)}
 .vt-ce.chal::before{border-color:rgba(48,209,88,.14)}
 .vt-ce.chal header i.ok{color:#F2F2F4;background:linear-gradient(180deg,rgba(48,209,88,.55),rgba(48,209,88,.55))}
-.vt-sceau.ok{pointer-events:none;color:#F2F2F4;background:radial-gradient(circle at 35% 30%,rgba(48,209,88,.55),rgba(48,209,88,.55) 60%,#1C7B34);box-shadow:0 0 0 1px rgba(164,235,182,.5),0 4px 14px -4px rgba(48,209,88,.45)}
+.vt-sceau.ok{pointer-events:none}
 
 /* ─── La fenêtre du certificat ─── */
 .vc-ov{position:fixed;inset:0;z-index:3100;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,4,6,.76);
