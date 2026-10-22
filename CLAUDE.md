@@ -42,7 +42,7 @@ par « Mon profil »), bloc « Pilote du challenge » de la fiche compte (chance
 passer, durée probable, stop du jour conseillé), compte à rebours de jours,
 sections « Ce que ton historique en dit » et « Le catalogue » de la page
 Propfirms (les prix viennent du comparateur), le multivers, la constellation, le mur
-des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil, le bouton « Équation du risque » à côté de la bascule de phase de Mes comptes (`.phase-rit`, 15 octobre 2026), le préchargeur d'autrefois (braises d'or, taureau de verre en 3D, ondes, rayons, messages et ligne de chargement ; remplacé par « Verre liquide », 15 octobre 2026), la section « Équation du risque » du détail d'une séance et son losange ◆ dans la ligne de la séance (15 octobre 2026 : « elle n'a plus lieu d'être » ; le report de l'équation reste écrit dans `jour.risk`, le Mode Trading y lit l'heure du plan), les onglets « Abonnements » et « Records » du profil de la Communauté (18 octobre 2026 : les abonnés et abonnements deviennent des nombres façon Instagram, les records passent « à la une » de l'Aperçu), le critère « Jours verts » du Classement (« laisser seulement les payouts ») et le compte d'un payout sans son certificat dans la Communauté, la puce « Graphique » du compositeur de la Communauté (18 octobre 2026 : partager sa séance, c'est partager son graphique), toute mention de FinancialJuice, de Forex Factory et de TradingView à l'écran (même jour : « tu mets Minotor à chaque fois » ; leurs liens, le widget de la carte thermique, la fiche « TradingView » du dictionnaire) et la page Macroéconomie (vue `macro`).
+des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signature) de Statistiques, le bandeau arc-en-ciel « Équation du risque » de l'accueil, le bouton « Équation du risque » à côté de la bascule de phase de Mes comptes (`.phase-rit`, 15 octobre 2026), le préchargeur d'autrefois (braises d'or, taureau de verre en 3D, ondes, rayons, messages et ligne de chargement ; remplacé par « Verre liquide », 15 octobre 2026), la section « Équation du risque » du détail d'une séance et son losange ◆ dans la ligne de la séance (15 octobre 2026 : « elle n'a plus lieu d'être » ; le report de l'équation reste écrit dans `jour.risk`, le Mode Trading y lit l'heure du plan), les onglets « Abonnements » et « Records » du profil de la Communauté (18 octobre 2026 : les abonnés et abonnements deviennent des nombres façon Instagram, les records passent « à la une » de l'Aperçu), le critère « Jours verts » du Classement (« laisser seulement les payouts ») et le compte d'un payout sans son certificat dans la Communauté, la puce « Graphique » du compositeur de la Communauté (18 octobre 2026 : partager sa séance, c'est partager son graphique), toute mention de FinancialJuice, de Forex Factory et de TradingView à l'écran (même jour : « tu mets Minotor à chaque fois » ; leurs liens, le widget de la carte thermique, la fiche « TradingView » du dictionnaire), la page Macroéconomie (vue `macro`), et la médaille à rubans des certificats avec leurs rayons, leur double cadre, leurs équerres, leurs crochets et leurs filets (22 octobre 2026 : « un labyrinthe à la place des lignes », « mieux qu'une médaille » ; le labyrinthe entier et la lentille de verre les remplacent) — et la couronne de laurier proposée à sa place (« je veux pas de la couronne de laurier »).
 
 ### Préférences de contenu
 
@@ -4625,16 +4625,30 @@ La vue `payout` (« Coffre-fort ») n'a plus qu'un hôte `#vt-host` dessiné par
 **Les certificats** (`outils/coffre/certificat.js`, `vcOuvrir('pay', id du payout)` ou
 `vcOuvrir('chal', clé du compte)`, aussi depuis la vitrine du tableau de bord) : inspirés des vrais
 certificats des prop firms, au dessin de Minotor, **dessinés en canvas** (`vcDessiner`, 1080 × 1350 ;
-story 9:16 `vcStory`, 1080 × 1920) — l'aperçu est l'image exportée. **Deux tons** (`vcTon`, choix de l'utilisateur :
-« en vert pour les payouts et les challenges, en or juste pour le record ») : **vert** — la matière de la carte certificat :
-fond noir, lueur verte dans le coin, liseré et équerres au vert sombre, « CERTIFICAT » / « VALIDÉ » et le montant en vert
-plein `#30D158` (sans dégradé ni lueur), médaille au dégradé vert → noir avec **le taureau en blanc** (`vcTaureauBlanc`),
-signature en blanc ivoire — pour tous les payouts et les challenges validés ; **or** pour **le record** seul (le plus gros
-payout, la même règle que la vitrine : `C.record`), avec une pastille « ★ RECORD » au-dessus de la médaille et « Ton plus gros
-payout ». La marque (taureau de l'en-tête, TRADING) garde son or. La fenêtre suit le ton (`#vc-ov.vert` / `.or`). Contenu : marque, logo de la firme,
-« PAYOUT » + « CERTIFICAT » (ou « CHALLENGE » + « VALIDÉ ») entre équerres d'or, « Décerné à » (pseudo,
-sinon prénom nom, modifiable dans la fenêtre), montant, médaille au taureau, six informations
-(`vcDonnees`), « Vérifié par Minotor Trading » et un n° `MT-AAAA-P…`/`C…`. Fenêtre `#vc-ov` : format,
+story 9:16 `vcStory`, 1080 × 1920 : le certificat posé sur un fond) — l'aperçu est l'image exportée. **Le dessin**
+(choix de l'utilisateur, 22 octobre 2026, la proposition F de la planche « Les certificats », artefact
+`Hs2geqGDEtQnp2VB3qaJtA` : « un labyrinthe à la place des lignes », « mieux qu'une médaille », « le labyrinthe centré », « je
+veux la lentille de verre », « le logo me paraît petit, agrandis-le ») : **tout centré** ; derrière, **le labyrinthe crétois à
+sept circuits**, celui des pièces de Cnossos, **entier** (rien de coupé par le bord) et centré sur la lentille (`VC_LAB` : la
+méthode de la graine — une croix, quatre équerres, quatre points —, un seul chemin de l'entrée, en bas, au centre ;
+`vcLabPoint` le dessine rond — chaque « carré » de Tchebychev devient un cercle, le bas descend d'un cran pour que le tour
+reste rond, r0 = 5,81 ouvre le cœur — ; `vcLabyrinthe` : 36 px par unité, 480 px de rayon, des murs pleins de 2,2 px, lumineux
+près du verre — 0,72 — et pâles au bord — 0,16 —, leur lueur en ombre colorée (Safari compris), effacés doucement derrière le
+titre, le nom et les informations) ; en son cœur, **la lentille de verre** du préchargeur (`vcVerre`, 215 px de rayon, posée
+dans le cœur sans toucher un mur : son ombre, le verre sombre, la lumière des murs prise au bord, un reflet en haut, les filets
+clairs du bord) qui garde **le taureau** (108 px), le libellé et **le montant sous le verre** ; « PAYOUT » + « CERTIFICAT » (ou
+« CHALLENGE » + « VALIDÉ ») en Michroma, « Décerné à » et le nom, puis les six informations et la signature, centrés. **Plus de
+rayons, de cadre, d'équerres, de crochets, de filets ni de médaille à rubans** (ne pas y revenir). **Deux tons** (`vcTon`,
+choix de l'utilisateur : « en vert pour les payouts et les challenges, en or juste pour le record ») : **vert** — fond noir,
+lueur verte dans le coin, labyrinthe vert `#30D158`, « CERTIFICAT » / « VALIDÉ » et le montant en vert plein (sans dégradé ni
+lueur), **le taureau en blanc** dans le verre vert (`vcTaureauBlanc`), signature en blanc ivoire — pour tous les payouts et les
+challenges validés ; **or** pour **le record** seul (le plus gros payout, la même règle que la vitrine : `C.record`) : le
+labyrinthe, le verre et le taureau d'or, « Ton plus gros payout » et la pastille « ★ RECORD » sous le montant, dans la lentille
+(`vcRecord`). La marque (taureau de l'en-tête, TRADING) garde son or. La fenêtre suit le ton (`#vc-ov.vert` / `.or`). Contenu :
+marque, logo de la firme, titre, « Décerné à » (pseudo, sinon prénom nom, modifiable dans la fenêtre), montant, six informations
+(`vcDonnees`), « Vérifié par Minotor Trading » et un n° `MT-AAAA-P…`/`C…`. Les propositions écartées de la planche (la frise
+grecque, le fil d'Ariane, la pièce de Cnossos, le laurier, le verre à droite, le taureau sous le verre) et leur banc d'essai
+ne sont pas dans le dépôt. Fenêtre `#vc-ov` : format,
 nom, **Télécharger** (PNG nommé), **Partager** (`navigator.share` avec le fichier, si le téléphone le
 permet), **Publier dans la communauté** (`soc.img` compressé par `socCompresser`, texte prérempli dans
 le compositeur du Fil). Un dessin par tour (`VC.tour`), polices attendues une fois. Dans la fenêtre, le certificat entre en se retournant, flotte, suit la souris en 3D (`--rx/--ry`) et un reflet le traverse (`.vc-eclat`). La story porte « minotortrading.com ». Test : `certificat.mjs`

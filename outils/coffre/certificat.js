@@ -1,5 +1,6 @@
 /* ─── Les certificats : payout et challenge validé ───
-   Inspirés des certificats que les prop firms envoient, au dessin de Minotor :
+   Inspirés des certificats que les prop firms envoient, au dessin de Minotor : le labyrinthe crétois, entier et
+   centré, la lentille de verre en son cœur, le montant sous le verre (choix de l'utilisateur, 22 octobre 2026) ;
    le certificat est DESSINÉ en image (canvas 1080 × 1350, le format d'un post),
    l'aperçu est donc exactement ce qu'on télécharge ou partage. Version story
    (1080 × 1920) : le même certificat posé sur un fond. Trois sorties :
@@ -89,24 +90,21 @@ function vcEspace(x,t,px,y,esp,align){
 function vcAjuste(x,police,taille,texte,max,min){var t=taille;do{x.font=police.replace('§',t);if(x.measureText(texte).width<=max)break;t-=2}while(t>(min||10));return t}
 
 /* Les deux tons du certificat (choix de l'utilisateur) : le vert de la carte certificat pour les payouts et les
-   challenges validés — fond noir, lueur verte dans le coin, liseré vert net, contenu blanc, montant en vert plein,
-   jamais de dégradé sur le vert —, et l'or pour le seul record (le plus gros payout). La marque garde son or. */
+   challenges validés — fond noir, lueur verte dans le coin, contenu blanc, montant en vert plein, jamais de dégradé
+   sur le vert —, et l'or pour le seul record (le plus gros payout). La marque garde son or. */
 function vcTon(C){
   if(C.record)return {or:true,fond:'#0a0908',l1:['rgba(231,194,90,.26)','rgba(231,194,90,.07)','rgba(231,194,90,0)'],l2:['rgba(212,175,55,.12)','rgba(212,175,55,0)'],
-    rayon:'#F3DC8A',cadre:function(x){return vcOr(x,0,0,VC_W,VC_H)},filet:'rgba(243,220,138,.28)',equerre:'rgba(243,220,138,.85)',tuile:'rgba(243,220,138,.4)',lettre:'#F3DC8A',
-    sous:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},crochet:'rgba(243,220,138,.9)',ruban:['#C9A23C','#6E5212'],anneau:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},halo:'rgba(231,194,90,.55)',
-    disque:['#2b2414','#14110c','#0b0a08'],cercle:'rgba(243,220,138,.5)',crans:['rgba(243,220,138,.7)','rgba(243,220,138,.3)'],
-    montant:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},lueurM:'rgba(231,194,90,.35)',trait:'rgba(243,220,138,.22)',info0:'#F3DC8A',signe:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},
+    tuile:'rgba(243,220,138,.4)',lettre:'#F3DC8A',sous:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},
+    mur:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},lueurMur:'rgba(231,194,90,.85)',verre:['#2c2513','#0a0805','#110e08'],bord:'rgba(231,194,90,.17)',
+    montant:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},lueurM:'rgba(231,194,90,.35)',info0:'#F3DC8A',signe:function(x,a,b,c,d){return vcOr(x,a,b,c,d)},
     story:'rgba(231,194,90,.22)',lien:'rgba(243,220,138,.85)'};
   return {or:false,fond:'#070908',l1:['rgba(48,209,88,.2)','rgba(48,209,88,.05)','rgba(48,209,88,0)'],l2:['rgba(48,209,88,.07)','rgba(48,209,88,0)'],
-    rayon:'#30D158',cadre:function(){return 'rgba(48,209,88,.55)'},filet:'rgba(48,209,88,.2)',equerre:'rgba(48,209,88,.55)',tuile:'rgba(48,209,88,.45)',lettre:'#F2F2F4',
-    sous:function(){return '#30D158'},crochet:'rgba(48,209,88,.55)',ruban:['#26A746','#08240F'],
-    anneau:function(x,a,b,c,d){var g=x.createLinearGradient(a,b,c,d);g.addColorStop(0,'#26A746');g.addColorStop(.55,'#18692C');g.addColorStop(1,'#08240F');return g},halo:'',
-    disque:['#0f1a13','#0b120d','#080a09'],cercle:'rgba(48,209,88,.45)',crans:['rgba(48,209,88,.55)','rgba(48,209,88,.25)'],
-    montant:function(){return '#30D158'},lueurM:'',trait:'rgba(48,209,88,.28)',info0:'#FFFFFF',signe:function(x,a,b,c,d){return vcBlanc(x,a,b,c,d)},
+    tuile:'rgba(48,209,88,.45)',lettre:'#F2F2F4',sous:function(){return '#30D158'},
+    mur:function(){return '#30D158'},lueurMur:'rgba(48,209,88,.85)',verre:['#10271a','#030806','#06100a'],bord:'rgba(48,209,88,.15)',
+    montant:function(){return '#30D158'},lueurM:'',info0:'#FFFFFF',signe:function(x,a,b,c,d){return vcBlanc(x,a,b,c,d)},
     story:'rgba(48,209,88,.16)',lien:'rgba(237,237,240,.8)'};
 }
-/* Le taureau en blanc (sur la médaille verte, le contenu est blanc) : ses détails gardés, l'or ramené à l'argent. */
+/* Le taureau en blanc (dans la lentille verte, le contenu est blanc) : ses détails gardés, l'or ramené à l'argent. */
 function vcTaureauBlanc(img,t){
   var c=document.createElement('canvas');c.width=c.height=t;var x=c.getContext('2d');x.drawImage(img,0,0,t,t);
   try{var d=x.getImageData(0,0,t,t),p=d.data;
@@ -114,6 +112,74 @@ function vcTaureauBlanc(img,t){
     x.putImageData(d,0,0)}catch(e){x.globalCompositeOperation='source-in';x.fillStyle='#F2F2F4';x.fillRect(0,0,t,t)}
   return c;
 }
+/* Le labyrinthe crétois à sept circuits, celui des pièces de Cnossos (choix de l'utilisateur, 22 octobre 2026 : un
+   labyrinthe à la place des lignes, entier et centré) : construit par la méthode de la graine — une croix, quatre
+   équerres, quatre points — en coordonnées de grille (y vers le haut) ; un seul chemin mène de l'entrée, en bas, au
+   centre. Il est dessiné rond : chaque « carré » autour du centre devient un cercle, le bas descend d'un cran pour que
+   le tour reste rond, et r0 ouvre un cœur où se pose la lentille. */
+var VC_LAB=[[[0,-2],[0,2]],[[-2,0],[2,0]],[[-2,1],[-1,1],[-1,2]],[[2,1],[1,1],[1,2]],[[-2,-1],[-1,-1],[-1,-2]],[[2,-1],[1,-1],[1,-2]],
+  [[0,2],[0,3],[1,3],[1,2]],[[-1,2],[-1,4],[2,4],[2,2]],[[-2,2],[-2,5],[3,5],[3,1],[2,1]],[[-2,1],[-3,1],[-3,6],[4,6],[4,0],[2,0]],
+  [[-2,0],[-4,0],[-4,7],[5,7],[5,-1],[2,-1]],[[-2,-1],[-5,-1],[-5,8],[6,8],[6,-2],[2,-2]],
+  [[-2,-2],[-6,-2],[-6,9],[7,9],[7,-3],[1,-3],[1,-2]],[[-1,-2],[-1,-3],[-7,-3],[-7,10],[8,10],[8,-4],[0,-4],[0,-2]]];
+function vcLabPoint(px,py,r0){
+  var dx=px-.5,dy=py-2.5;
+  if(dy<-4.5){var d=dx<=-1.5?2:dx>=-.5?1:2-(dx+1.5),t=Math.min(1,-(dy+4.5));dy-=d*t*t*(3-2*t)}
+  var ci=Math.max(Math.abs(dx),Math.abs(dy)),eu=Math.hypot(dx,dy);
+  return eu<1e-9?[0,0]:[dx*(ci+r0)/eu,dy*(ci+r0)/eu];
+}
+/* Le labyrinthe entier, centré en (cx, cy), g pixels par unité : lumineux près du verre (de rayon Rv), pâle au bord
+   mais toujours là ; il s'efface doucement derrière les textes (creux : [x, y, rayon, force, aplatissement]). */
+function vcLabyrinthe(x,P,cx,cy,g,r0,Rv,creux){
+  var W=VC_W,H=VC_H,Re=(7.5+r0)*g,t=document.createElement('canvas');t.width=W;t.height=H;var y=t.getContext('2d');
+  y.beginPath();
+  VC_LAB.forEach(function(L){
+    for(var i=1;i<L.length;i++){var a=L[i-1],b=L[i],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/.08));
+      for(var m=i>1?1:0;m<=n;m++){var q=vcLabPoint(a[0]+(b[0]-a[0])*m/n,a[1]+(b[1]-a[1])*m/n,r0);
+        y[i===1&&m===0?'moveTo':'lineTo'](cx+q[0]*g,cy-q[1]*g)}}
+  });
+  y.lineCap='round';y.lineJoin='round';y.lineWidth=2.2;y.strokeStyle=P.mur(y,cx-Re,cy-Re,cx+Re,cy+Re);y.stroke();
+  var k=y.createRadialGradient(cx,cy,Rv,cx,cy,Re+g*.6);
+  [[0,.72],[.16,.44],[.5,.24],[1,.16]].forEach(function(s){k.addColorStop(s[0],'rgba(0,0,0,'+s[1]+')')});
+  y.globalCompositeOperation='destination-in';y.fillStyle=k;y.fillRect(0,0,W,H);
+  y.globalCompositeOperation='destination-out';
+  (creux||[]).forEach(function(c){var r=y.createRadialGradient(c[0],c[1],0,c[0],c[1],c[2]);r.addColorStop(0,'rgba(0,0,0,'+c[3]+')');r.addColorStop(1,'rgba(0,0,0,0)');
+    y.save();y.translate(c[0],c[1]);y.scale(1,c[4]);y.translate(-c[0],-c[1]);y.fillStyle=r;y.fillRect(c[0]-c[2],c[1]-c[2],c[2]*2,c[2]*2);y.restore()});
+  // posé avec sa lueur : une ombre colorée (elle marche partout, Safari compris)
+  x.save();x.shadowColor=P.lueurMur;x.shadowBlur=Math.round(g*.32);x.drawImage(t,0,0);x.restore();
+}
+/* La lentille de verre (celle du préchargeur), au cœur du labyrinthe : son ombre, le verre sombre, la lumière des murs
+   prise au bord, ce qu'elle garde (dedans), l'épaisseur du verre, un reflet en haut, les filets clairs du bord. */
+function vcVerre(x,P,cx,cy,R,dedans){
+  var T=Math.PI*2,g;
+  x.save();x.shadowColor='rgba(0,0,0,.78)';x.shadowBlur=R*.26;x.shadowOffsetY=R*.09;x.beginPath();x.arc(cx,cy,R,0,T);x.fillStyle=P.verre[2];x.fill();x.restore();
+  x.save();x.beginPath();x.arc(cx,cy,R,0,T);x.clip();
+  g=x.createRadialGradient(cx,cy-R*.36,R*.04,cx,cy,R);g.addColorStop(0,P.verre[0]);g.addColorStop(1,P.verre[1]);x.fillStyle=g;x.fillRect(cx-R,cy-R,R*2,R*2);
+  g=x.createRadialGradient(cx,cy,R*.6,cx,cy,R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,P.bord);x.fillStyle=g;x.fillRect(cx-R,cy-R,R*2,R*2);
+  dedans(x);
+  g=x.createRadialGradient(cx,cy-R*.12,R*.6,cx,cy,R*1.02);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.82,'rgba(0,0,0,.16)');g.addColorStop(1,'rgba(0,0,0,.55)');
+  x.fillStyle=g;x.fillRect(cx-R,cy-R,R*2,R*2);
+  g=x.createLinearGradient(0,cy+R*.42,0,cy+R);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.34)');x.fillStyle=g;x.fillRect(cx-R,cy,R*2,R);
+  x.beginPath();x.ellipse(cx,cy-R*.76,R*.54,R*.16,0,0,T);
+  g=x.createLinearGradient(0,cy-R*.92,0,cy-R*.6);g.addColorStop(0,'rgba(255,255,255,.27)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fill();
+  x.restore();
+  x.beginPath();x.arc(cx,cy,R-.8,0,T);g=x.createLinearGradient(cx,cy-R,cx,cy+R);g.addColorStop(0,'rgba(255,255,255,.72)');g.addColorStop(.5,'rgba(255,255,255,.14)');g.addColorStop(1,'rgba(255,255,255,.4)');
+  x.strokeStyle=g;x.lineWidth=1.7;x.stroke();
+  x.beginPath();x.arc(cx,cy,R*.958,Math.PI*1.12,Math.PI*1.88);x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=1.2;x.stroke();
+}
+/* La pastille du record : une étoile et « RECORD », en or. */
+function vcRecord(x,cx,py){
+  x.font='700 19px Geist, sans-serif';
+  var rt='RECORD', rw=0;for(var q=0;q<rt.length;q++)rw+=x.measureText(rt[q]).width+(q<rt.length-1?5:0);
+  var pw=rw+74, ph=44, px=cx-pw/2;
+  vcRR(x,px,py,pw,ph,ph/2);x.fillStyle='rgba(231,194,90,.14)';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.7)';x.stroke();
+  var sx=px+28, sy=py+ph/2;x.beginPath();
+  for(var e=0;e<10;e++){var ra=e%2?5.2:12, aa=-Math.PI/2+e*Math.PI/5;x[e?'lineTo':'moveTo'](sx+Math.cos(aa)*ra,sy+Math.sin(aa)*ra)}
+  x.closePath();x.fillStyle=vcOr(x,sx-12,sy-12,sx+12,sy+12);x.fill();
+  x.fillStyle=vcOr(x,px,py,px+pw,py+ph);vcEspace(x,rt,sx+20,py+ph/2+7,5);
+}
+/* Le certificat (choix de l'utilisateur, 22 octobre 2026, la proposition F de la planche « Les certificats ») : tout
+   centré ; le labyrinthe entier derrière, la lentille de verre en son cœur, le montant sous le verre. Plus de rayons,
+   de cadre, d'équerres, de crochets, de filets ni de médaille. */
 async function vcDessiner(C){
   await vcPolices();
   var P=vcTon(C);
@@ -123,20 +189,15 @@ async function vcDessiner(C){
   var cv=document.createElement('canvas');cv.width=VC_W;cv.height=VC_H;
   var x=cv.getContext('2d'), W=VC_W, H=VC_H, M=92;
   x.textBaseline='alphabetic';
-  // Le fond : noir, la lueur du coin (verte, ou d'or pour le record), des rayons à peine visibles
+  // Le fond : noir, la lueur du coin (verte, ou d'or pour le record)
   x.fillStyle=P.fond;x.fillRect(0,0,W,H);
   var g=x.createRadialGradient(W*.86,H*.14,10,W*.86,H*.14,W*.9);g.addColorStop(0,P.l1[0]);g.addColorStop(.45,P.l1[1]);g.addColorStop(1,P.l1[2]);
   x.fillStyle=g;x.fillRect(0,0,W,H);
   g=x.createRadialGradient(W*.1,H*.98,10,W*.1,H*.98,W*.7);g.addColorStop(0,P.l2[0]);g.addColorStop(1,P.l2[1]);
   x.fillStyle=g;x.fillRect(0,0,W,H);
-  x.save();x.globalAlpha=.05;x.strokeStyle=P.rayon;x.lineWidth=2;
-  for(var r=0;r<9;r++){x.beginPath();x.moveTo(W*.86,H*.14);var a=Math.PI*(.62+r*.07);x.lineTo(W*.86+Math.cos(a)*2200,H*.14+Math.sin(a)*2200);x.stroke()}
-  x.restore();
-  // Le cadre : un liseré net, un filet fin, des équerres aux coins
-  x.lineWidth=2.5;x.strokeStyle=P.cadre(x);vcRR(x,34,34,W-68,H-68,30);x.stroke();
-  x.lineWidth=1;x.strokeStyle=P.filet;vcRR(x,50,50,W-100,H-100,22);x.stroke();
-  x.strokeStyle=P.equerre;x.lineWidth=3;
-  [[60,60,1,1],[W-60,60,-1,1],[60,H-60,1,-1],[W-60,H-60,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*26);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*26,c[1]);x.stroke()});
+  // Le labyrinthe, entier, centré sur la lentille ; il s'efface un peu derrière le titre, le nom et les informations
+  var cy=792, R=215;
+  vcLabyrinthe(x,P,W/2,cy,36.07,5.81,R,[[W/2,300,470,.55,.3],[W/2,500,300,.5,.3],[W/2,1130,520,.55,.28]]);
 
   // L'en-tête : la marque à gauche (MINOTOR blanc, TRADING or : la marque), la firme à droite
   if(bull)x.drawImage(bull,M,92,78,78);
@@ -147,74 +208,50 @@ async function vcDessiner(C){
   if(logo){var s=T*.68;x.drawImage(logo,lx+(T-s)/2,86+(T-s)/2,s,s)}
   else{x.font='700 40px Geist, sans-serif';x.fillStyle=P.lettre;x.textAlign='center';x.fillText(vcTxt(C.firme).charAt(0)||'?',lx+T/2,86+T/2+14);x.textAlign='left'}
   x.restore();
-  x.font='600 15px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';x.textAlign='right';vcEspace(x,(vcTxt(C.firme)||'').toUpperCase().slice(0,26),W-M,212,2.5,'right');x.textAlign='left';
+  x.font='600 15px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.6)';vcEspace(x,(vcTxt(C.firme)||'').toUpperCase().slice(0,26),W-M,212,2.5,'right');
 
-  // Le titre : un mot en grand, un mot entre équerres (vert plein, ou or pour le record)
-  var t1=vcAjuste(x,'400 §px Michroma, Cinzel, sans-serif',140,C.titre,W-2*M,60);
-  x.font='400 '+t1+'px Michroma, Cinzel, sans-serif';x.fillStyle='#FFFFFF';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;x.fillText(C.titre,M-4,410);x.shadowBlur=0;
-  x.font='400 62px Michroma, Cinzel, sans-serif';
-  var w2=x.measureText(C.sous).width, bx=M, by=440, bw=w2+56, bh=96;
-  x.fillStyle=P.sous(x,bx,by,bx+bw,by+bh);x.fillText(C.sous,bx+28,by+74);
-  x.strokeStyle=P.crochet;x.lineWidth=3;
-  [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(function(c){x.beginPath();x.moveTo(c[0],c[1]+c[3]*22);x.lineTo(c[0],c[1]);x.lineTo(c[0]+c[2]*22,c[1]);x.stroke()});
+  // Le titre, centré : un mot en grand, l'autre dessous (vert plein, ou or pour le record)
+  var t1=vcAjuste(x,'400 §px Michroma, Cinzel, sans-serif',116,C.titre,W-2*M,60);
+  x.font='400 '+t1+'px Michroma, Cinzel, sans-serif';x.fillStyle='#FFFFFF';x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=24;
+  x.textAlign='center';x.fillText(C.titre,W/2,332);x.shadowBlur=0;
+  x.font='400 48px Michroma, Cinzel, sans-serif';var w2=x.measureText(C.sous).width;
+  x.fillStyle=P.sous(x,W/2-w2/2,366,W/2+w2/2,414);x.fillText(C.sous,W/2,406);
 
-  // La médaille, à droite : anneau (le dégradé vert → noir de la carte certificat, ou l'or), crans, le taureau, deux rubans
-  var mx=W-M-140, my=752, mr=136;
-  x.save();
-  [[-1],[1]].forEach(function(s){s=s[0];x.beginPath();x.moveTo(mx+s*40,my+mr-30);x.lineTo(mx+s*84,my+mr+62);x.lineTo(mx+s*58,my+mr+50);x.lineTo(mx+s*42,my+mr+76);x.lineTo(mx+s*4,my+mr-10);x.closePath();
-    var rg=x.createLinearGradient(mx,my+mr,mx+s*90,my+mr+130);rg.addColorStop(0,P.ruban[0]);rg.addColorStop(1,P.ruban[1]);x.fillStyle=rg;x.fill()});
-  if(P.halo){x.shadowColor=P.halo;x.shadowBlur=60}
-  x.beginPath();x.arc(mx,my,mr,0,Math.PI*2);x.fillStyle=P.anneau(x,mx-mr,my-mr,mx+mr,my+mr);x.fill();x.shadowBlur=0;
-  x.beginPath();x.arc(mx,my,mr-14,0,Math.PI*2);var ig=x.createRadialGradient(mx,my-40,10,mx,my,mr);ig.addColorStop(0,P.disque[0]);ig.addColorStop(.7,P.disque[1]);ig.addColorStop(1,P.disque[2]);x.fillStyle=ig;x.fill();
-  x.strokeStyle=P.cercle;x.lineWidth=1.5;x.beginPath();x.arc(mx,my,mr-24,0,Math.PI*2);x.stroke();
-  for(var k=0;k<60;k++){var an=k/60*Math.PI*2, l=k%5===0?12:6;x.beginPath();x.moveTo(mx+Math.cos(an)*(mr-30),my+Math.sin(an)*(mr-30));x.lineTo(mx+Math.cos(an)*(mr-30-l),my+Math.sin(an)*(mr-30-l));
-    x.strokeStyle=k%5===0?P.crans[0]:P.crans[1];x.lineWidth=k%5===0?2:1;x.stroke()}
-  if(bull){
-    if(P.or){x.shadowColor='rgba(231,194,90,.6)';x.shadowBlur=26;x.drawImage(bull,mx-72,my-76,144,144);x.shadowBlur=0}
-    else x.drawImage(vcTaureauBlanc(bull,288),mx-72,my-76,144,144);
-  }
-  x.restore();
-  // Le record : une pastille d'or au-dessus de la médaille
-  if(C.record){
-    x.font='700 19px Geist, sans-serif';
-    var rt='RECORD', rw=0;for(var q=0;q<rt.length;q++)rw+=x.measureText(rt[q]).width+(q<rt.length-1?5:0);
-    var pw=rw+74, ph=44, px=mx-pw/2, py=my-mr-ph-30;
-    vcRR(x,px,py,pw,ph,ph/2);x.fillStyle='rgba(231,194,90,.14)';x.fill();x.lineWidth=1.5;x.strokeStyle='rgba(243,220,138,.7)';x.stroke();
-    var sx=px+28, sy=py+ph/2;x.beginPath();
-    for(var e=0;e<10;e++){var ra=e%2?5.2:12, aa=-Math.PI/2+e*Math.PI/5;x[e?'lineTo':'moveTo'](sx+Math.cos(aa)*ra,sy+Math.sin(aa)*ra)}
-    x.closePath();x.fillStyle=vcOr(x,sx-12,sy-12,sx+12,sy+12);x.fill();
-    x.fillStyle=vcOr(x,px,py,px+pw,py+ph);vcEspace(x,rt,sx+20,py+ph/2+7,5);
-  }
-
-  // Décerné à, puis le montant (vert plein, ou or pour le record)
-  var colW=W-2*M-310;
-  x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,'DÉCERNÉ À',M,650,4);
+  // Décerné à
+  x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,'DÉCERNÉ À',W/2,470,4,'center');
   var nom=String(C.nomAffiche||vcNomTrader());
-  var tn=vcAjuste(x,'700 §px Geist, sans-serif',64,nom,colW,30);
-  x.font='700 '+tn+'px Geist, sans-serif';x.fillStyle='#FFFFFF';x.fillText(nom,M,722);
-  x.font='600 16px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.5)';vcEspace(x,C.label.toUpperCase(),M,812,4);
-  var mt=vcMontant(C.montant);
-  var tm=vcAjuste(x,'800 §px Geist, sans-serif',112,mt,colW,48);
-  x.font='800 '+tm+'px Geist, sans-serif';x.fillStyle=P.montant(x,M,830,M,930);
-  if(P.lueurM){x.shadowColor=P.lueurM;x.shadowBlur=30}
-  x.fillText(mt,M-4,922);x.shadowBlur=0;
+  var tn=vcAjuste(x,'700 §px Geist, sans-serif',52,nom,W-2*M-80,30);
+  x.font='700 '+tn+'px Geist, sans-serif';x.fillStyle='#FFFFFF';x.fillText(nom,W/2,526);
 
-  // Les informations, sur deux rangées de trois
-  x.fillStyle=P.trait;x.fillRect(M,985,W-2*M,1);
-  var cw=(W-2*M)/3;
-  C.lignes.forEach(function(li,i){
-    var cx=M+(i%3)*cw, cy=i<3?1030:1122;
-    x.font='600 13.5px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,li[0].toUpperCase(),cx,cy,3);
-    var tv=vcAjuste(x,'600 §px Geist, sans-serif',29,li[1],cw-24,16);
-    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?P.info0:'#FFFFFF';x.fillText(li[1],cx,cy+40);
+  // La lentille : le taureau, le montant sous le verre (vert plein, ou or) et, pour le record, sa pastille
+  var d=C.record?-14:0;
+  vcVerre(x,P,W/2,cy,R,function(y){
+    if(bull){var s=108, by=cy-92+d;
+      if(P.or){y.save();y.shadowColor='rgba(231,194,90,.55)';y.shadowBlur=s*.18;y.drawImage(bull,W/2-s/2,by-s/2,s,s);y.restore()}
+      else y.drawImage(vcTaureauBlanc(bull,s*2),W/2-s/2,by-s/2,s,s)}
+    y.font='600 15px Geist, sans-serif';y.fillStyle='rgba(237,237,237,.52)';vcEspace(y,C.label.toUpperCase(),W/2,cy-4+d,3.5,'center');
+    var mt=vcMontant(C.montant), tm=vcAjuste(y,'800 §px Geist, sans-serif',100,mt,R*1.66,40);
+    y.font='800 '+tm+'px Geist, sans-serif';y.fillStyle=P.montant(y,W/2-170,cy+4+d,W/2+170,cy+84+d);y.textAlign='center';
+    if(P.lueurM){y.shadowColor=P.lueurM;y.shadowBlur=30}
+    y.fillText(mt,W/2,cy+84+d);y.shadowBlur=0;
+    if(C.record)vcRecord(y,W/2,cy+118+d);
   });
 
+  // Les informations, centrées, sur deux rangées de trois
+  var cw=(W-2*M)/3;
+  C.lignes.forEach(function(li,i){
+    var cx=M+(i%3)*cw+cw/2, yy=i<3?1064:1148;
+    x.font='600 13.5px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,li[0].toUpperCase(),cx,yy,3,'center');
+    var tv=vcAjuste(x,'600 §px Geist, sans-serif',29,li[1],cw-24,16);
+    x.font='600 '+tv+'px Geist, sans-serif';x.fillStyle=i===0?P.info0:'#FFFFFF';x.textAlign='center';x.fillText(li[1],cx,yy+40);
+  });
+  x.textAlign='left';
+
   // La signature et le numéro
-  x.fillStyle=P.trait;x.fillRect(M,1192,W-2*M,1);
-  x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'VÉRIFIÉ PAR',M,1226,3);
-  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=P.signe(x,M,1240,M+300,1280);x.fillText('Minotor Trading',M,1268);
-  x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'N° DE CERTIFICAT',W-M,1226,3,'right');
-  x.font='500 22px "Geist Mono", Geist, monospace';x.fillStyle='rgba(255,255,255,.88)';x.textAlign='right';x.fillText(C.serie,W-M,1262);x.textAlign='left';
+  x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'VÉRIFIÉ PAR',M,1240,3);
+  x.font='italic 500 44px "Cormorant Garamond", Georgia, serif';x.fillStyle=P.signe(x,M,1254,M+300,1294);x.fillText('Minotor Trading',M,1282);
+  x.font='600 13px Geist, sans-serif';x.fillStyle='rgba(237,237,237,.45)';vcEspace(x,'N° DE CERTIFICAT',W-M,1240,3,'right');
+  x.font='500 22px "Geist Mono", Geist, monospace';x.fillStyle='rgba(255,255,255,.88)';x.textAlign='right';x.fillText(C.serie,W-M,1276);x.textAlign='left';
   return cv;
 }
 /* La story : le certificat posé sur un fond, la marque en haut, une invitation en bas. */
