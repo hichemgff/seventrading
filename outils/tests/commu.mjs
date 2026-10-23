@@ -46,7 +46,7 @@ const T=await p.evaluate(()=>{
 // Une couleur neutre : blanc, gris ou noir (les canaux ne s'écartent pas), quelle que soit l'opacité.
 const neutre=c=>{const m=(String(c).match(/[\d.]+/g)||[]).map(Number);return m.length>=3&&Math.max(m[0],m[1],m[2])-Math.min(m[0],m[1],m[2])<=12};
 const sansLis=v=>/^(none|normal)$/.test(String(v||'none'));
-ok(T.t==='fil,explorer,classement,comparer,profil'&&T.ic.every(neutre),'les cinq rubriques (Le Fil, Explorer, Classement, Comparer, Mon profil), symboles blancs ou gris (plus de couleur d’identité) : '+T.ic.join(' · '));
+ok(T.t==='fil,explorer,pass,classement,comparer,profil'&&T.ic.every(neutre),'les six rubriques (Le Fil, Explorer, Le Pass, Classement, Comparer, Mon profil), symboles blancs ou gris (plus de couleur d’identité) : '+T.ic.join(' · '));
 ok(T.on==='fil'&&T.sel==='fil'&&T.pilF==='rgb(92, 92, 97)'&&!T.pilB&&+T.pil>.9,'Le Fil choisi : le pouce gris d’Apple glisse dessous ('+T.pilF+')');
 ok(sansLis(T.lis)&&neutre(T.bord),'le pupitre : du verre sans liseré ni bord coloré');
 ok(T.instr===4&&!/\$|€/.test(T.seuil),'le pupitre : 4 instruments, aucun montant (« '+T.seuil.replace(/\s+/g,' ').slice(0,90)+'… »)');

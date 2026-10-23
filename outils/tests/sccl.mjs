@@ -1,5 +1,5 @@
 // Communauté → le Classement, section par section (23 octobre 2026, la structure du classement de Lucid à notre matière) :
-// les trois choix (Payouts · Challenges validés, la période, Tous · Mes abonnements), la période en chiffres, le champion,
+// les trois choix (Gloire · Payouts · Challenges validés, la période, Tous · Mes abonnements), la période en chiffres, le champion,
 // les 2e et 3e (médailles d'or, d'argent et de bronze, visibles), le classement complet, les records, ta place ; seuls les
 // payouts certifiés comptent (« Certifier » l'ajoute), les challenges validés publiés jour par jour (comptes réels) ;
 // aucun montant (ni $ ni €), profils privés exclus ; le clavier ; rien de natif, rien ne déborde.
@@ -22,7 +22,9 @@ await p.evaluate(()=>{
   const d=getUserData(), P=d.accounting.payouts.slice().sort((a,b)=>a.date<b.date?-1:1);
   d.vault=(d.vault||[]).concat(P.slice(0,-2).map((x,i)=>({id:'cert'+i,name:'certificat-'+i+'.pdf',type:'application/pdf',size:1000,added:x.date,date:x.date,propfirm:x.propfirm,account:x.account,amount:x.amount,payout:x.id,doc:'preuve'})));
   window.__nCert=P.length-2;
-  switchView('commu');soc.onglet='classement';soc.public=null;renderCommu();
+  // Par défaut, le classement de la Gloire (le Pass) ; ce test lit d'abord celui des payouts.
+  window.__brdDefaut=(()=>{const b=soc.clBoard;soc.clBoard=undefined;const r=ccClBrd();soc.clBoard=b;return r})();
+  switchView('commu');soc.onglet='classement';soc.clBoard='pay';soc.public=null;renderCommu();
 });
 await p.waitForTimeout(1800);
 const lire=()=>p.evaluate(()=>{
@@ -30,11 +32,12 @@ const lire=()=>p.evaluate(()=>{
   const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>4&&r.height>4&&c.opacity==='1'&&c.visibility!=='hidden'&&c.position!=='fixed'};
   const med=e=>{const m=e&&e.querySelector('.cc-med');return m?((m.className.match(/\bmed(\d)\b/)||[])[1]||'?')+(vis(m)?'':'(cachée)'):''};
   return {txt:host.innerText,
-    noms:qa('.cc-cl-tab .cc-cl-l .cc-cl-nom b').map(b=>b.textContent),
-    sans:qa('.cc-cl-p .cc-cl-nom b').map(b=>b.textContent),
-    champ:q('.cc-champ')?{nom:q('.cc-champ-n>b').textContent,v:+q('.cc-champ-v b').textContent,med:med(q('.cc-champ-av')),moi:q('.cc-champ').classList.contains('moi')}:null,
-    duo:qa('.cc-duo-c').map(c=>c.classList.contains('vide')?{vide:true,med:med(c)}:{nom:c.querySelector('.cc-duo-n>b').textContent,v:+c.querySelector('.cc-duo-v b').textContent,med:med(c)}),
-    vals:qa('.cc-cl-tab .cc-cl-l .cc-cl-c.k0 b').map(b=>+b.textContent),
+    noms:qa('.cc-cl-tab .cc-cl-l .cc-cl-nom>b').map(b=>b.textContent),
+    sans:qa('.cc-cl-p .cc-cl-nom>b').map(b=>b.textContent),
+    // Le podium : le champion (r1) et ses deux dauphins (r2, r3), chacun sa carte à sa bannière
+    champ:q('.cc-pod-c.r1:not(.vide)')?{nom:q('.cc-pod-c.r1 .cc-pod-ps').textContent,v:+q('.cc-pod-c.r1 .cc-pod-v b').textContent.replace(/\s/g,''),med:med(q('.cc-pod-c.r1 .cc-pod-av')),moi:q('.cc-pod-c.r1').classList.contains('moi')}:null,
+    duo:qa('.cc-pod-c.r2,.cc-pod-c.r3').map(c=>c.classList.contains('vide')?{vide:true,med:med(c)}:{nom:c.querySelector('.cc-pod-ps').textContent,v:+c.querySelector('.cc-pod-v b').textContent.replace(/\s/g,''),med:med(c.querySelector('.cc-pod-av'))}),
+    vals:qa('.cc-cl-tab .cc-cl-l .cc-cl-c.k0 b').map(b=>+b.textContent.replace(/\s/g,'')),
     medsT:qa('.cc-cl-tab .cc-cl-l .cc-cl-rg').slice(0,3).map(r=>med(r)),
     rangs:qa('.cc-cl-tab .cc-cl-l .cc-cl-rg').map(r=>r.querySelector('.cc-med')?+r.querySelector('.cc-med b').textContent:+r.textContent),
     moi:(q('.cc-moi')||{}).innerText||'',moiOff:!!q('.cc-moi.off'),
@@ -46,10 +49,11 @@ const lire=()=>p.evaluate(()=>{
     som:qa('.cc-som-c').map(c=>+c.querySelector('b').textContent),
     recs:qa('.cc-rec-c').map(c=>({t:c.querySelector('.cc-rec-t').textContent,v:(c.querySelector('.cc-rec-v b,b.cc-rec-v')||{}).textContent,
       qui:(c.querySelector('.cc-rec-q>b')||{}).textContent||'',vide:c.classList.contains('vide')})),
-    hist:qa('.cc-champ .cc-hb-c').length,
+    hist:qa('.cc-pod-c.r1 .cc-hb-c').length,
     h2:(q('.cc-cl-tete h2')||{}).textContent};
 });
 const desc=l=>l.every((v,i)=>i===0||l[i-1]>=v);
+ok(await p.evaluate(()=>window.__brdDefaut)==='gloire','par défaut, le classement de la Gloire de la saison (le Pass)');
 // 1. Depuis le début, aux payouts : la structure du classement de Lucid (les choix, la période en chiffres, le champion,
 // ses deux dauphins, le classement complet, les records)
 const a=await lire();
@@ -74,19 +78,19 @@ await p.screenshot({path:S+'shots/sccl_'+W+'.png'});
 await p.click('#soc-host .cc-moi');await p.waitForTimeout(250);
 ok(await p.evaluate(()=>!!document.querySelector('#soc-host .cc-cl-tab .cc-cl-l.moi.flash')),'« Ta place » : ta ligne du classement complet s’allume');
 // Un clic sur le champion ouvre son profil
-{const u=await p.evaluate(()=>{document.querySelector('#soc-host .cc-champ').click();return sf.profil});
+{const u=await p.evaluate(()=>{document.querySelector('#soc-host .cc-pod-c.r1').click();return sf.profil});
  ok(!!u,'un clic sur le champion ouvre son profil ('+u+')');
  await p.evaluate(()=>{sf.profil=null;soc.onglet='classement';renderCommu()});await p.waitForTimeout(200);}
 // 2. Toutes les périodes, les deux classements, les deux portées : jamais de montant, toujours dans l’ordre
 let tous=true, ordres=true, seg=true;
-for(const brd of ['pay','chal'])for(const qui of ['tous','abos'])for(const x of ['jour','semaine','mois','tout']){
+for(const brd of ['gloire','pay','chal'])for(const qui of ['tous','abos'])for(const x of ['jour','semaine','mois','tout']){
   await p.evaluate(([b,q,x])=>{soc.clBoard=b;soc.clQui=q;soc.periode=x;renderCommu()},[brd,qui,x]);await p.waitForTimeout(80);
   const r=await lire();
   if(/[$€]/.test(r.txt)){tous=false;console.log('  montant :',brd,qui,x)}
   if(!desc(r.vals)){ordres=false;console.log('  ordre :',brd,qui,x,r.vals)}
   if(r.per!=='per-'+x||r.brd!=='brd-'+brd||r.qui!=='qui-'+qui)seg=false;
 }
-ok(tous,'aucun montant : 2 classements × 2 portées × 4 périodes');
+ok(tous,'aucun montant : 3 classements (Gloire, payouts, challenges) × 2 portées × 4 périodes');
 ok(ordres,'classement dans l’ordre partout');
 ok(seg,'les choix allumés (aria-checked) suivent');
 // 3. Les challenges validés : publiés jour par jour (comptes réels), le classement suit ; une période les filtre

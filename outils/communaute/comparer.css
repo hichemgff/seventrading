@@ -930,3 +930,91 @@ html.v2 #soc-host .cc .cc-rec-c:focus-visible{outline-offset:3px!important;borde
 #soc-host .cc-hb:hover .cc-hb-c i.p{background:#18692C}
 #soc-host .cc-hb .cc-hb-c:hover i.p{background:var(--cc-g)}
 #soc-host .cc-arrive .cc-hb-c i.p{animation:cc-barre .5s var(--cc-doux) both;animation-delay:calc(var(--j,0)*24ms + 420ms)}
+
+/* ═══ LE PODIUM, LES LIGUES, TA PLACE (le Classement de la Gloire, avec le Pass ; 23 octobre 2026) ═══
+   Les trois premiers en cartes de trader : la bannière qu'ils portent (un objet du Pass, ses propres couleurs), un voile
+   sombre qui la rend lisible, la photo dans son cadre et la médaille, le pseudo, le titre, la ligue, le nombre qui classe en
+   grand et trois chiffres. Le champion au milieu, plus haut ; au téléphone, en tête. */
+#soc-host .cc-pod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);align-items:end;gap:14px;min-width:0}
+#soc-host .cc-pod-c{all:unset;box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;
+  padding:20px 18px 18px;border-radius:28px;text-align:center;cursor:pointer;color:#fff;border:1px solid rgba(255,255,255,.12);
+  background:var(--ps-bg,linear-gradient(160deg,#141833,#07080f));transition:transform .22s var(--cc-doux);-webkit-tap-highlight-color:transparent}
+#soc-host .cc-pod-c::after{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.12),rgba(0,0,0,.6) 72%)}
+#soc-host .cc-pod-c.r2{order:1}
+#soc-host .cc-pod-c.r1{order:2;padding:26px 22px 22px}
+#soc-host .cc-pod-c.r3{order:3}
+#soc-host .cc-pod-c.moi{border-color:rgba(255,255,255,.32)}
+#soc-host .cc-pod-c:not(.vide):hover{transform:translateY(-2px)}
+#soc-host .cc-pod-c:not(.vide):active{transform:scale(.985)}
+html.v2 #soc-host .cc .cc-pod-c:focus-visible{outline-offset:3px!important;border-radius:28px}
+#soc-host .cc-pod-k{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:650;color:rgba(255,255,255,.82)}
+#soc-host .cc-pod-k .cci{width:16px;height:16px}
+#soc-host .cc-pod-av{position:relative;display:inline-grid;width:84px;height:84px;margin-top:2px}
+#soc-host .cc-pod-c.r1 .cc-pod-av{width:112px;height:112px}
+#soc-host .cc-pod-av .sf-av{width:100%;height:100%;font-size:28px;cursor:inherit;box-shadow:none}
+#soc-host .cc-pod-c.r1 .cc-pod-av .sf-av{font-size:36px}
+#soc-host .cc-pod-av .cc-med{position:absolute;right:-4px;bottom:-2px;width:32px;height:32px;font-size:13px}
+#soc-host .cc-pod-c.r1 .cc-pod-av .cc-med{width:40px;height:40px;font-size:17px;border-width:3.5px}
+#soc-host .cc-pod-id{display:inline-flex;align-items:center;justify-content:center;gap:8px;max-width:100%;min-width:0}
+#soc-host .cc-pod-ps{font-family:var(--cc-disp);font-size:20px;font-weight:750;line-height:1.15;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-pod-c.r1 .cc-pod-ps{font-size:26px}
+#soc-host .cc-pod-c .ps-titre{font-size:12.5px;color:rgba(255,255,255,.84)}
+#soc-host .cc-pod-lg{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.72)}
+#soc-host .cc-pod-lg>i{width:8px;height:8px;border-radius:2px;transform:rotate(45deg);background:var(--c)}
+#soc-host .cc-pod-v{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:2px}
+#soc-host .cc-pod-v b{font-family:var(--cc-disp);font-size:44px;font-weight:800;line-height:.95;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#soc-host .cc-pod-c.r1 .cc-pod-v b{font-size:60px}
+#soc-host .cc-pod-v em{font-style:normal;font-size:13px;font-weight:500;color:rgba(255,255,255,.72)}
+#soc-host .cc-pod-c .cc-kps{--n:3;width:100%;padding-top:12px;border-top-color:rgba(255,255,255,.16)}
+#soc-host .cc-pod-c .cc-kp{align-items:center;padding:0 6px}
+#soc-host .cc-pod-c .cc-kp:first-child{padding-left:6px}
+#soc-host .cc-pod-c .cc-kp em{font-size:11px;color:rgba(255,255,255,.66)}
+#soc-host .cc-pod-c .cc-kp b{font-size:17px}
+#soc-host .cc-pod-c .cc-kp+.cc-kp::before{background:rgba(255,255,255,.16)}
+#soc-host .cc-pod-c .cc-champ-j{width:100%;text-align:left}
+#soc-host .cc-pod-sv{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:rgba(255,255,255,.76)}
+#soc-host .cc-pod-sv .cc-sceau{width:14px;height:14px}
+#soc-host .cc-pod-c .cc-champ-go{font-size:12.5px;color:rgba(255,255,255,.7)}
+#soc-host .cc-pod-c:hover .cc-champ-go{color:#fff}
+#soc-host .cc-pod-c.vide{cursor:default;justify-content:center;min-height:210px;background:rgba(118,118,128,.1);border-color:transparent}
+#soc-host .cc-pod-c.vide::after{display:none}
+#soc-host .cc-pod-c.vide .cc-pod-av{width:auto;height:auto}
+#soc-host .cc-pod-c.vide .cc-pod-av .cc-med{position:static;width:34px;height:34px}
+#soc-host .cc-pod-c.vide .cc-pod-ps{font-size:17px;white-space:normal}
+#soc-host .cc-pod-l{font-style:normal;font-size:13px;line-height:1.35;color:var(--cc-mute)}
+#soc-host .cc-arrive .cc-pod-c{animation:cc-entre .42s var(--cc-doux) both;animation-delay:140ms}
+#soc-host .cc-arrive .cc-pod-c.r1{animation-delay:40ms}
+#soc-host .cc-arrive .cc-pod-c.r3{animation-delay:220ms}
+#soc-host .cc-arrive .cc-pod-av .cc-med{animation:cc-pose .34s var(--cc-doux) both;animation-delay:420ms}
+@media (max-width:920px){
+  #soc-host .cc-pod{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+  #soc-host .cc-pod-c.r1{grid-column:1/-1;order:0}
+}
+@media (max-width:520px){
+  #soc-host .cc-pod{grid-template-columns:minmax(0,1fr)}
+  #soc-host .cc-pod-c.r1 .cc-pod-v b{font-size:52px}
+}
+/* Les ligues de la saison : une carte par ligue, son emblème, ses niveaux, combien de traders y sont ; la tienne éclairée. */
+#soc-host .cc-lg{display:flex;flex-direction:column;gap:12px;min-width:0}
+#soc-host .cc-lg h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:0;font-family:var(--cc-disp);font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff}
+#soc-host .cc-lg h3 span{font-size:14px;font-weight:500;letter-spacing:0;color:var(--cc-mute)}
+#soc-host .cc-lg-l{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#soc-host .cc-lg-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;padding:16px 10px 14px;border-radius:22px;text-align:center;
+  background:var(--cc-verre);border:1px solid rgba(255,255,255,.085)}
+#soc-host .cc-lg-c.moi{background:linear-gradient(rgba(118,118,128,.22),rgba(118,118,128,.22)),var(--cc-verre);border-color:rgba(255,255,255,.18)}
+#soc-host .cc-lg-c .ps-em{--s:52px}
+#soc-host .cc-lg-c .ps-em>b{font-size:17px}
+#soc-host .cc-lg-c.z .ps-em{filter:brightness(.62) saturate(.7)}
+#soc-host .cc-lg-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .cc-lg-t b{font-size:15px;font-weight:700;color:#fff}
+#soc-host .cc-lg-t em{font-style:normal;font-size:12px;color:var(--cc-mute)}
+#soc-host .cc-lg-n{font-size:12.5px;color:var(--cc-mute)}
+#soc-host .cc-lg-n b{font-weight:700;color:#fff}
+#soc-host .cc-lg-c .cc-toi{position:absolute;top:10px;right:10px}
+@media (max-width:920px){#soc-host .cc-lg-l{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:480px){#soc-host .cc-lg-l{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Ta place : ce qu'il te manque pour passer devant le trader juste au-dessus. */
+#soc-host .cc-moi-ec{display:inline-flex;align-items:center;gap:4px;margin-top:2px;font-size:12.5px;font-weight:600;color:#fff}
+#soc-host .cc-moi-ec .cci{width:13px;height:13px}
+/* Le titre que porte un trader, sous son pseudo dans le classement complet. */
+#soc-host .cc-cl-j .ps-titre{display:flex;margin-top:2px;font-size:11.5px}

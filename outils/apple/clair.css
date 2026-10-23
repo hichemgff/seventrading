@@ -32,6 +32,12 @@ html.v2.clair :is(#sf-story,#wow-cine,#mt-cine,#cm-rl,.cmr-t){--jd-cs:dark;color
    sept crans pleins, le symbole et la variation en blanc) ; en clair, elle le garde, comme un écran posé dans la salle — ses
    jumelles claires mettaient le texte en noir sur des cases rouge et vert foncé. La carte qui arrive, elle, suit la salle. */
 html.v2.clair .mt-carte:not(.mt-carte-att){--jd-cs:dark;color-scheme:dark}
+/* Le Pass de la Communauté : ses objets gardent leurs couleurs (comme une icône d'app garde son fond) — la carte de trader,
+   les bannières (d'un profil, du podium, d'un aperçu), l'emblème d'une ligue, l'habillage d'un certificat, l'ouverture d'un
+   coffre ; le reste du Pass suit l'apparence. */
+html.v2.clair :is(.ps-tc,.ps-ban,.ps-ouv,.ps-em,.ps-ap-cert,.cc-pod-c:not(.vide)){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+/* Une carte du podium du Classement est un bouton remis à zéro (all:unset, sous #soc-host) : elle reprend le sombre plus fort. */
+html.v2.clair #soc-host .cc-pod-c:not(.vide){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 /* Les pastilles des jours du calendrier (payout, dépense, jalon) : le gris 5 d'Apple, pour que leur montant vert ou
    rouge se lise sur le clair. */
 html.v2.clair :is(#kal,#kal-home) .kal-j-ic i{background:#E5E5EA!important}

@@ -57,6 +57,16 @@ service cloud.firestore {
       allow create: if connecte() && request.resource.data.uid == request.auth.uid;
       allow read, delete: if admin();
     }
+    // Les mentions (@Pseudo) d'une publication ou d'un commentaire : celui qui tague écrit le mot, le trader tagué le lit
+    // (et l'efface au bout d'un mois) ; personne ne tague au nom d'un autre, ni ne lit les mentions des autres.
+    match /mentions/{id} {
+      allow create: if connecte() && request.resource.data.de == request.auth.uid
+        && request.resource.data.a is string && request.resource.data.a != request.auth.uid
+        && request.resource.data.keys().hasOnly(['de','a','pid','cid','t','ps','ex','cree'])
+        && request.resource.data.get('ex', '') is string && request.resource.data.get('ex', '').size() <= 200;
+      allow read, delete: if connecte() && (resource.data.a == request.auth.uid || resource.data.de == request.auth.uid);
+      allow update: if false;
+    }
     match /prive/{uid} {
       allow write: if connecte() && request.auth.uid == uid;
       allow read: if connecte() && (request.auth.uid == uid

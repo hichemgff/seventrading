@@ -469,7 +469,8 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     séance du jour est **vérifiée** — voir « Les séances vérifiées » ; `cv` = les challenges validés ce jour-là, comptes réels, au jour
     de `passedAt` ; `stats.pay` / `stats.nPay` de même ; `stats.val` = ses challenges validés depuis le début, `stats.cvSe` = le moins
     de séances tradées pour valider un challenge — le Classement, voir « Le Classement »), `epingles` (ses publications épinglées en
-    tête de son mur, trois au plus),
+    tête de son mur, trois au plus), `pass` (son Pass de la saison, 23 octobre 2026 : `{s, n, g, l, w:{k, g}, m:{k, g}, d:{k, g}, f, eq,
+    dm}` — voir « Le Pass de la Communauté »),
     bio, ville, tags, couverture, firmes, `suivis`, et `geo` = `{la, lo}` arrondis à 0,1° seulement si le membre a choisi
     d'apparaître dans « Autour de moi » ; pour un profil privé : `prive:true`, `autorises` (abonnés acceptés), rien d'autre.
   - `partage/{uid}` — trades par jour (chaînes `t0|t1|ent|sor|sens|qty|net|sec|compte|contrat|fuseau|v`,
@@ -496,7 +497,10 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
     publication laisse liker un commentaire, aucune règle de plus. Un commentaire (`posts/{pid}/comments/{cid}`) =
     `{uid, pseudo, texte, cree, re}` — `re` = le commentaire du haut du fil auquel il répond (19 octobre 2026) ; si la règle des
     commentaires limite ses champs, y ajouter `re` : sinon la réponse part avec son enveloppe au bout du texte (`SF_MARQUE` puis
-    `{"re":"…"}`, lue par `cmComLire` ; l'ancienne version montre le texte seul).
+    `{"re":"…"}`, lue par `cmComLire` ; l'ancienne version montre le texte seul). Une publication et un commentaire qui taguent des
+    traders portent `men` (leurs identifiants, dix au plus, 23 octobre 2026 ; voir « Taguer un trader »).
+  - `mentions/{id}` — `{de, a, pid, cid, t ('post' | 'com'), ps, ex, cree}` : le mot laissé au trader tagué (@Pseudo) ; lu par
+    `where('a','==', moi)`, effacé par lui (voir « Règle Firestore des mentions »).
   - `annuaire/{empreinte}` — `{uid, maj}` : l'empreinte SHA-256 de « minotor: » + le numéro au format international, seulement
     si le membre l'a lié dans Explorer (jamais le numéro) ; lue une à une, jamais listée.
   - `direct/{uid}` — le direct d'un trader qui l'a allumé (voir « En direct dans la Communauté ») : `{uid, p, deb, maj, del, sym,
@@ -585,7 +589,8 @@ touche que `aime.<soi>`. Passée dans l'émulateur Firestore de Google le 19 oct
 dépôt). Les trois fonctions vont à côté de `connecte()`, le `match` avec les autres. **Le fichier complet de la console**
 (les règles publiées jusque-là, recopiées par l'utilisateur le 19 octobre 2026, plus celles-ci) : `outils/tests/regles/firestore.rules`,
 à copier tel quel ; passé dans l'émulateur par `outils/tests/regles/complet.mjs` (78 scénarios : les 50 des conversations et 28
-sur les règles d'avant, inchangées — la comparaison avec le fichier de la console ne montre que les deux ajouts). Une règle à
+sur les règles d'avant, inchangées — la comparaison avec le fichier de la console ne montre que les deux ajouts ; depuis le 23 octobre
+2026, 96 avec les 18 des mentions et du Pass publié : voir « Règle Firestore des mentions »). Une règle à
 venir s'ajoute à ce fichier, et ce test avec elle :
 
 ```
@@ -1884,58 +1889,76 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
 - **Le Classement** (même module, `socClassementHTML` ; refait le 23 octobre 2026, demande de l'utilisateur, capture du classement de
   Lucid à l'appui : « faire quelque chose comme ce qu'a fait Lucid, ne prends pas leur design, on garde notre design à nous, mais je
   parle de comment les sections sont faites ; un classement par payout, également les challenges validés, par jour, par mois et all
-  time » ; l'ancien podium à marches, `ccPodiumHTML` et la bande des jours `ccBandeHTML` sont retirés). **Deux classements** : **les
-  payouts certifiés** (le rang = leur nombre, `stats.jours[…].pn`, un ancien profil sans `pn` compte un payout par jour ; à égalité le
+  time » ; l'ancien podium à marches et la bande des jours `ccBandeHTML` sont retirés ; puis, le même jour, « calque-toi sur Lucid
+  en gardant notre design » avec le Prop Pass : la Gloire et le podium de cartes, voir plus bas). **Trois classements** : **la Gloire
+  de la saison** (le Pass, **par défaut** — `ccClBrd` rend `gloire` tant que le trader n'en a pas choisi un autre ; voir « Le Pass de la
+  Communauté »), **les payouts certifiés** (le rang = leur nombre, `stats.jours[…].pn`, un ancien profil sans `pn` compte un payout par jour ; à égalité le
   montant, jamais affiché) et **les challenges validés** (`stats.jours[jour].cv` = les challenges validés ce jour-là, comptes réels
   seulement, au jour de `passedAt`, posé par `socJours` de `publier.js` ; depuis le début, le plus grand de leur somme et de
   `stats.val` ; à égalité, les payouts puis leur montant). **Aucun montant** : des nombres seulement ; profils privés et membres qui
   ne veulent pas apparaître exclus ; seuls les payouts qui ont leur certificat comptent (`cmCertifies`). Un clic ouvre la page profil.
-  - **La tête** (`ccClTeteHTML`) : « Classement des payouts » / « des challenges validés », « Qui encaisse le plus de payouts » / « Qui
-    valide le plus de challenges », « N traders classés au nombre de … · période » ; à côté **« Ta place »** (`ccClMoiHTML` : ton
-    avatar et sa mini-médaille sur le podium, ton rang en grand, « sur N », « Tu es le champion » / « sur le podium », ce qui te classe ;
+  - **La tête** (`ccClTeteHTML`) : « Classement de la Gloire · Saison 1 · Le Labyrinthe · encore N j » / « des payouts » / « des
+    challenges validés », « Qui monte le plus haut » / « Qui encaisse le plus de payouts » / « Qui valide le plus de challenges »,
+    « N traders classés à la Gloire / au nombre de … · période » ; à côté **« Ta place »** (`ccClMoiHTML` : ton
+    avatar et sa mini-médaille sur le podium, ton rang en grand, « sur N », « Tu es le champion » / « sur le podium », ce qui te classe ; sur la Gloire, ce
+    qui te manque pour passer devant celui d'avant, `.cc-moi-ec` : « +3 431 Gloire pour passer devant Eyniss » ;
     un clic amène à ta ligne du classement complet, qui s'allume, `ccClVoirMoi` ; sinon la raison, ou « Pas encore classé ») ; dessous
-    **trois choix en sélecteurs segmentés** (`role=radiogroup`, ← → Début Fin `ccSegTouche`) : **le classement** (Payouts · Challenges
-    validés, `soc.clBoard` = `pay` | `chal`, `CC_BRD`), **la période** (Aujourd'hui · Cette semaine · Ce mois · Depuis le début,
-    `soc.periode`, `CC_PER`) et **qui** (Tous les traders · Mes abonnements, `soc.clQui` = `tous` | `abos`, `CC_QUI` : ceux que tu suis
+    **trois choix en sélecteurs segmentés** (`role=radiogroup`, ← → Début Fin `ccSegTouche`) : **le classement** (Gloire · Payouts ·
+    Challenges validés, `soc.clBoard` = `gloire` | `pay` | `chal`, `CC_BRD`), **la période** (Aujourd'hui · Cette semaine · Ce mois ·
+    Depuis le début — « La saison » sur la Gloire —, `soc.periode`, `CC_PER`) et **qui** (Tous les traders · Mes abonnements, `soc.clQui` = `tous` | `abos`, `CC_QUI` : ceux que tu suis
     et toi) ; au téléphone, les noms courts (Payouts · Challenges, Jour · Semaine · Mois · Tout, Tous · Abonnements). Sur les payouts,
     « N payouts sans certificat ne comptent pas · Certifier › » (`.cc-cert` → `cmCertFeuille`).
   - **La période en chiffres** (`ccClSommeHTML`, `.cc-som`) : payouts certifiés, challenges validés, séances vérifiées, traders actifs
-    (« dans la Communauté » ou « chez tes abonnements »), le symbole sur sa tuile grise, la bulle dit ce qui est compté.
-  - **Le champion** (`ccChampionHTML`, `.cc-champ`, conteneur `ccch`) : une grande carte de verre — « Champion du jour / de la semaine /
-    du mois / de tous les temps », sa photo et la médaille d'or, son pseudo, ses séances vérifiées, ses prop firms (logos,
-    `ccClFirmesHTML`), **le nombre qui le classe en très grand**, ses quatre chiffres (`ccClStats` : jours de payout, dernier payout,
-    challenges validés, séances vérifiées — ou dernier validé, réussite, payouts certifiés, séances vérifiées ; **jamais de jours
-    verts** : le classement ne parle que de payouts et de challenges, choix de l'utilisateur du 18 octobre 2026 toujours en
-    vigueur), **ses payouts certifiés (ou
-    challenges validés) en barres** (`ccClHistoHTML`, `.cc-hb` : jour par jour sur la semaine ou le mois, mois par mois sur 12 mois
-    depuis le début ; rien pour aujourd'hui ; un jour avec en vert plein, sans en petit trait gris, `ccClHisto`) et « Voir le profil ».
-    **Les 2e et 3e** côte à côte (`ccDuoHTML`, `.cc-duo-c`, conteneur `ccduo`) : la médaille d'argent et de bronze, le nombre en grand,
-    trois chiffres ; une place libre le dit (« La 2e place est libre · Un payout certifié suffit pour y monter »).
+    (« dans la Communauté » ou « chez tes abonnements »), le symbole sur sa tuile grise, la bulle dit ce qui est compté ; sur la Gloire
+    (« Toute la saison ») : la Gloire gagnée, le niveau moyen, les séances vérifiées, les traders actifs.
+  - **Le podium** (`ccPodiumHTML`, `.cc-pod`, une carte `.cc-pod-c.r1` / `.r2` / `.r3` ; à la manière du Prop Pass de Lucid,
+    23 octobre 2026 — il remplace la carte du champion et les deux dauphins d'avant : `ccChampionHTML` et `ccDuoHTML` restent, plus
+    appelés ; ce n'est pas l'ancien podium à marches) : les trois premiers côte à côte, **le champion au milieu, plus haut** (920 px et
+    moins : le champion sur toute la largeur, puis les deux autres ; 520 px et moins, l'un sous l'autre), chaque carte **sur la
+    bannière que le trader porte** (`ps-ban ps-b-…` et un voile sombre `::after` ; la bannière du Minotaure, son taureau `psBanX`) :
+    « Champion de la saison / du jour… » ou « 2e place », sa photo dans son cadre et la médaille d'or, d'argent ou de bronze, son
+    pseudo (« Toi »), son titre (`ccTitreHTML`), sa ligue et son niveau, **le nombre qui le classe en très grand**, trois chiffres
+    (`ccClStatsHTML` : sur la Gloire, niveau, ligue, payouts certifiés ; sinon jours de payout, dernier payout, challenges validés,
+    séances vérifiées — ou dernier validé, réussite, payouts certifiés, séances vérifiées ; **jamais de jours verts** : choix de
+    l'utilisateur du 18 octobre 2026 toujours en vigueur), pour le champion **ses payouts certifiés (ou challenges validés) en barres**
+    (`ccClHistoHTML`, `.cc-hb` : jour par jour sur la semaine ou le mois, mois par mois sur 12 mois depuis le début ; rien pour
+    aujourd'hui ni sur la Gloire ; un jour avec en vert plein, sans en petit trait gris, `ccClHisto`) et ses prop firms
+    (`ccClFirmesHTML`), ses séances vérifiées, « Voir le profil » ; une place libre le dit (« La 2e place est libre · Un peu de Gloire
+    / Un payout certifié suffit pour y monter »). En mode clair, les cartes gardent leur sombre (`clair.css`, sous `#soc-host` : la
+    carte est un bouton remis à zéro par `all:unset`, qui remettait le schéma de couleurs à clair).
+  - **Les ligues de la saison** (la Gloire seulement, `ccLiguesHTML`, `.cc-lg`) : une carte par ligue (Bronze, Argent, Or, Platine,
+    Diamant, Minotaure ; six colonnes, trois puis deux au téléphone) — son emblème (`.ps-em`) et le niveau où elle commence, « Niveau
+    10 à 24 », combien de traders y sont ; la tienne éclairée et marquée « Toi », « Encore 14 niveaux pour la ligue Or » en titre.
   - **Le classement complet** (`ccClTableHTML`, `.cc-cl-tab`, conteneur `cclb`) : un tableau à la Numbers — rang (la médaille pour les
-    trois premiers), photo, pseudo (« Toi », le sceau des séances vérifiées) et « certifiés · dernier il y a 2 jours », puis **cinq
-    colonnes de nombres** (`ccClCols` : Payouts, Jours de payout, Challenges, Séances vérifiées, Dernier payout — ou Challenges,
-    Réussite, Payouts, Séances vérifiées, Dernier validé), qui partent de la moins utile à 1 000 px (le dernier, déjà dit sous le
+    trois premiers), photo dans son cadre, pseudo (« Toi », le sceau des séances vérifiées, le sceau du niveau du Pass) et
+    « certifiés · dernier il y a 2 jours » (sur la Gloire, son titre), puis **cinq colonnes de nombres** (`ccClCols` : Payouts, Jours
+    de payout, Challenges, Séances vérifiées, Dernier payout — ou Challenges, Réussite, Payouts, Séances vérifiées, Dernier validé —
+    ou, sur la Gloire, Gloire, Niveau (le sceau), Payouts, Challenges, Séances vérifiées), qui partent de la moins utile à 1 000 px (le dernier, déjà dit sous le
     pseudo), 860 et 720 px ; au téléphone (600 px), le rang, la photo, le pseudo et sa ligne, le nombre et son unité ; 20 lignes puis « Afficher les N
     suivants » (`CC.clTout`), ta ligne toujours en vue (après « … »), surlignée en gris. **Les sans-payout** (ou sans challenge validé)
     de la période à part, en pastilles (`ccClSansHTML`).
   - **Les records** (`ccRecordsHTML`, `CC_REC`, `ccClRecords` ; depuis le début, de la Communauté ou de tes abonnements) : six cartes —
     le plus de payouts certifiés, le plus de payouts en un jour (et le jour), le plus de challenges validés, **le challenge validé le
     plus vite** (le moins de séances tradées : `stats.cvSe`, posé par `socStats` de `publier.js`), le plus de mois avec un payout
-    certifié, le plus de séances vérifiées — chacune son détenteur (photo, pseudo, « +N » à égalité) ou « À prendre ».
+    certifié, le plus de séances vérifiées — chacune son détenteur (photo, pseudo, « +N » à égalité) ou « À prendre ». Sur la
+    Gloire, **les records de la saison** (`ccRecordsGloireHTML`) : le plus haut niveau, la plus grande Gloire de la saison, la plus
+    grosse semaine, le plus de fils d'Ariane (les bilans de Discipline de la saison).
   - **La médaille** (`ccMedHTML`, `.cc-med.med1` / `med2` / `med3` — jamais `.m3`, classe globale du monde 3D qui la cachait —) :
     frappée d'or, d'argent ou de bronze, l'un des rares ors permis, sans lueur ; `.mini` dans les lignes et « Ta place ».
   - **États vides** (une tuile et une action : « Régler ma présence », « Trouver des traders » pour tes abonnements, « Voir depuis le
     début », « Certifier mes payouts ») ; le chargement, un squelette immobile ; **l'arrivée, une fois** (les cartes montent, la
     médaille se pose, les barres poussent, les lignes en cascade ; rien en mouvement réduit) ; la légende du bas dit ce qui compte
-    (certificats, comptes réels, à égalité le montant sans jamais l'afficher, aucun montant montré).
-  Test : `sccl.mjs` (1440 900, 390 844 ; aussi 1280 800, 360 740 : les trois choix, le champion et ses 12 mois, les 2e et 3e et leurs
-  médailles visibles, le classement complet dans l'ordre, Ta place et sa ligne qui s'allume, la période en chiffres, les records ;
-  aucun montant sur 2 classements × 2 portées × 4 périodes ; les challenges validés publiés jour par jour et le plus vite en N
+    (certificats, comptes réels, à égalité le montant sans jamais l'afficher, aucun montant montré ; sur la Gloire : « La Gloire de la
+    saison récompense les habitudes… Jamais un montant, jamais la prise de risque »).
+  Test : `sccl.mjs` (1440 900, 390 844 ; aussi 1280 800, 360 740 : la Gloire par défaut, les trois choix, le podium — le champion et ses
+  12 mois, les 2e et 3e et leurs médailles visibles —, le classement complet dans l'ordre, Ta place et sa ligne qui s'allume, la
+  période en chiffres, les records ; aucun montant sur 3 classements × 2 portées × 4 périodes ; les challenges validés publiés jour par jour et le plus vite en N
   séances ; Mes abonnements ; le clavier ; « Certifier » qui fait compter un payout ; hors du classement, la raison ; rien de natif,
   rien ne déborde, cibles de 40 px au téléphone).
   - **À valider avec l'utilisateur** : « Depuis le début » ouvert par défaut ; « Mes abonnements » comme troisième choix ; les cinq
     colonnes du tableau et l'ordre où elles partent ; les six records (dont « le challenge validé le plus vite » en séances) ; la
-    période en chiffres (traders actifs = ceux qui ont tradé) ; à égalité de challenges validés, les payouts puis leur montant.
+    période en chiffres (traders actifs = ceux qui ont tradé) ; à égalité de challenges validés, les payouts puis leur montant ; la
+    Gloire ouverte par défaut, le podium sur les bannières, les quatre records de la saison, les ligues.
 - **Les payouts certifiés** (`cmCertifies` de `publier.js`) : un payout de la comptabilité dont **le certificat de la prop firm**
   (sa preuve, PDF ou capture) est dans le coffre-fort — relié au payout (`d.payout`), sinon un justificatif de la même firme au même
   montant (2 % près, reçu ou demandé), le plus proche en date (la règle du sceau de la vitrine). **Seuls eux comptent dans la
@@ -1949,9 +1972,10 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   exceptionnel », au langage de Minotor ; puis, le 18 octobre 2026, « inspire-toi d'Instagram, principalement », montré sur l'aperçu de la
   branche puis en production le même jour) — injecté par
   `python3 outils/comparateur/injecte.py` (styles avant `responsive.css` : socle, fil, comparer, publier, explorer, direct, plein,
-  messages, marche, vivant, replays ; code après l'équation : fil, comparer, publier, explorer, direct, plein, messages, marche,
-  vivant, replays — `direct.*`, voir « En direct dans la Communauté » ; `plein.*`, `messages.*`, `marche.*`, voir « La Communauté en
-  plein écran » ; `vivant.*` et `replays.*`, voir « L'Instagram du trading : les Replays, les sondages, le Fil plus loin »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
+  messages, marche, vivant, replays, pass, mentions ; code après l'équation : fil, comparer, publier, explorer, direct, plein, messages,
+  marche, vivant, replays, pass-donnees, pass-cosmetiques, pass, mentions — `direct.*`, voir « En direct dans la Communauté » ;
+  `plein.*`, `messages.*`, `marche.*`, voir « La Communauté en plein écran » ; `vivant.*` et `replays.*`, voir « L'Instagram du
+  trading : les Replays, les sondages, le Fil plus loin » ; `pass*` et `mentions.*`, voir « Le Pass de la Communauté »). Classes préfixées `cm-` ; les fonctions d'`index.html` du même
   nom (`renderCommu`, `socOnglet`, `socProfilHTML`, `sfRendre`, `sfPostHTML`, `spPageHTML`, `spEditer`…) sont remplacées
   par les déclarations plus tardives du module (les anciens styles `sf-` / `sv-` d'`index.html` ne servent plus). Hôte
   `#cm` (`data-casse="non"`) ; `data-onglet` = la rubrique ouverte (plus de `--ct` ni de `CM_TON` : les rubriques n'ont plus de couleur d'identité). **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : verre gris du site, tuiles d'icône grises #3A3A3C au symbole blanc, pastilles grises #2C2C2E, sélecteurs segmentés au pouce gris #5C5C61, interrupteurs et champs d'iOS ; vert / rouge pleins pour les seuls résultats ; l'or pour l'action principale (`cm-btn.cm-dore`, la capsule teintée d'or : Publier, Suivre un profil, Enregistrer) ; rien qui tourne, respire ou balaie. **Refaite une troisième fois le 19 octobre 2026** (demande de l'utilisateur : « améliore globalement l'espace communauté pour faire quelque chose d'exceptionnel, que ce soit la partie mur… ou encore l'explorer, le fil… ; ne rajoute pas de fonctionnalité » ; montrée sur l'aperçu de la branche) : la présentation seule — le contenu d'abord (le média en héros), moins de boîtes dans les boîtes, une typographie d'éditeur (SF Pro Display serrée ; 34 / 28 / 22 / 17 / 15 / 13 / 11 px), **toutes les rubriques à la largeur du pupitre** (le même jour : « que ça prenne la même taille que le haut, pas réduit, et ça pour toutes les sections de communauté » ; le Fil, Explorer et les profils ne sont plus des colonnes centrées de 640 ou 960 px), le mouvement d'Apple (opacité et déplacement, 200 à 360 ms, chaque arrivée une seule fois) ; voir les puces ci-dessous.
@@ -1967,10 +1991,11 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   les libellés passent à la ligne) ; puis **le pouls sur sa propre ligne** (`#cm-pouls`, `cmPoulsMontrer` : un événement des
   7 derniers jours toutes les 5 s — payout, série verte, séance partagée, post — la photo, la phrase, l'heure, qui change en fondu ;
   pause au survol, clic = le profil, la story ou le post ; les points de page au bout, gris #48484A, celui du moment #AEAEB2) ;
-  enfin **les cinq rubriques** en sélecteur segmenté d'Apple — **Le Fil · Explorer · Classement · Comparer · Mon profil**
+  enfin **les six rubriques** en sélecteur segmenté d'Apple — **Le Fil · Explorer · Le Pass · Classement · Comparer · Mon profil**
   (`#cm-tabs`, posées par `cmTabsBoutons` : `index.html` ne pose que la piste ; `cmTabsMaj`, `cmPil` : piste grise, pouce #5C5C61 ;
-  flèches, Début, Fin ; pastille des demandes d'abonnement sur Mon profil ; au téléphone, cinq colonnes au symbole au-dessus d'un
-  nom court — Fil, Explorer, Podium, Comparer, Profil —, le nom entier lu par un lecteur d'écran). Au téléphone : les rubriques
+  flèches, Début, Fin ; pastille des demandes d'abonnement sur Mon profil, des récompenses à réclamer sur Le Pass — le rouge des
+  badges, « 9+ » ; au téléphone, six colonnes égales au symbole au-dessus d'un nom court — Fil, Explorer, Pass, Podium, Comparer,
+  Profil —, le nom entier lu par un lecteur d'écran ; Le Pass le 23 octobre 2026, voir « Le Pass de la Communauté »). Au téléphone : les rubriques
   sous le titre, puis (sur le Fil seulement) le pouls sur deux lignes, trois chiffres et le moral. Piège : la classe `.cm-in` sert
   aussi à l'apparition d'une publication — une règle des instruments se pose sur `.cm-s-instr>.cm-in`, jamais sur `.cm-in` seul.
 - **Ta présence** (`#soc-profil`, `socProfilHTML` de `fil.js`, sur Classement et Comparer ; refaite le 19 octobre 2026 — ses styles
@@ -2158,6 +2183,19 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
   `@container cmpf` / `cmxp` : sur toute la largeur d'un grand écran, les tuiles restent à taille humaine), les coins du conteneur arrondis
   (`data-carre` sur le mur : le filet des coins de `v12.js` ne l'arrondit pas) ; au téléphone, de bord à bord. Squelettes immobiles
   (le `.sq` de `socle.css` palpite ; arrêté dans le mur et Explorer), mur vide illustré.
+  **La vignette d'une séance** (23 octobre 2026, capture de l'utilisateur sur « À explorer » : « il faut changer le design ici aussi » ;
+  `cmVgVoir`, `cmVgModele`, `cmVgSvg`, `cmVgPoser` de `fil.js`, `.cm-vg`) : une séance publiée avec son graphique (`cmVgG` : ses
+  trades et son jour) se montre en petit **telle qu'elle est dans sa publication** — les vraies bougies de son contrat (`sgCharger`,
+  l'unité et le cadrage du graphique publié, `sgTfDefaut` ; regroupées par 2, 3… quand la séance est longue, pour garder 5 px par
+  bougie), ses entrées et ses sorties (le triangle bleu d'un achat, rouge d'une vente ; le trait vert d'un trade gagnant, rouge d'un
+  perdant, sur un liseré sombre), et dessous, dès 170 px de large, **la courbe du P&L de la séance en marches** (verte au-dessus de
+  zéro, rouge en dessous) ; un seul SVG d'une dizaine de chemins, aux couleurs des feuilles ; le relevé est lu un peu avant qu'on la
+  voie (`rootMargin` 480 px) et gardé (`CM.vgM` : la redessiner, ouvrir la publication ne relit rien), la vignette se dévoile de
+  gauche à droite la première fois (rien en mouvement réduit), se redessine quand la tuile change de forme (`ResizeObserver`) ; sans
+  bougies (une séance d'autrefois, la source muette), la courbe de la séance revient (`vg-ko`). **Dans Explorer** (`cmTuileHTML(p,
+  {auteur:true})` : la mosaïque et la feuille d'une prop firm), une tuile dit **qui l'a publiée** — une séance, l'auteur en tête
+  (`cmTQuiHTML` : sa photo dans son cadre et son pseudo), le jour au bout de la ligne du bas (`.cm-t-std`, parti sous 300 px de
+  tuile) ; une citation, son auteur au pied et sa catégorie dans le symbole d'en haut ; sur un mur, rien ne change (c'est le sien).
 - **Explorer** (`explorer.js`, `exRendre`, `.cm-xp` ; choix de l'utilisateur : « une section en mode explorer comme sur Instagram,
   où seront mis en avant les profils les plus populaires ou performants » et « trouver les personnes selon leur numéro de
   téléphone ou leur emplacement, comme Strava : Trouver vos traders » ; **refait une deuxième fois le 19 octobre 2026** : « améliore
@@ -2223,7 +2261,7 @@ défaut et ne change pas d'un pixel** (le test le vérifie). L'ancien thème res
     nombre ; puis la mosaïque des publications qui font réagir sur 30 jours (likes, commentaires, repartages, notes ; une grande tuile
     `.cm-tuile.big` tous les six, à gauche puis à droite — `i%12===0|6`, `grid-auto-flow:row dense` ; en quatre colonnes, colonnes
     1-2 puis 3-4 —, aucune sous 5 publications ; vide : une tuile grise et « Aller au Fil ») ; un clic l'ouvre en grand, ‹ ›
-    parcourent la mosaïque filtrée.
+    parcourent la mosaïque filtrée. Chaque tuile dit son auteur, une séance montre sa vignette (voir « Le mur et ses tuiles »).
   - Les icônes ajoutées à `CM_IC` (`pause`, `jouer`, `direct`, `tag`) ont leur symbole dans `apple-icones.js`. Test : `cminsta.mjs`
     (et `cmdirect.mjs` pour la carte en direct).
 - **Les profils** (`sp*` / `sv*`, `spPageHTML` → `.cm-pf.cm-ig`), **façon Instagram** (choix de l'utilisateur, 18 octobre 2026 ;
@@ -2478,6 +2516,150 @@ Fil, à Explorer, aux profils et aux stories d'avant.
   compositeur et ses refus, la publication —, les traders pour toi, « Tu es à jour », épingler et ses limites, le mur, répondre à
   une story) ; le style : `apple.mjs` / `vert.mjs` avec `seul=commu` (« commu replays », « commu sondage », « commu sondage
   compo »).
+
+### Le Pass de la Communauté : la gamification (`outils/communaute/pass-donnees.js`, `pass-cosmetiques.js`, `pass.js`, `pass.css`)
+
+Demande de l'utilisateur, 23 octobre 2026 (cinq captures du Prop Pass de Lucid à l'appui) : « pour la partie classement de
+communauté tu peux faire beaucoup mieux, calque-toi sur Lucid en gardant notre design ; donne la possibilité de taguer des
+utilisateurs, que ce soit dans les posts ou dans les commentaires ; et surtout, ce que je veux, c'est vraiment gamifier l'espace
+communauté comme l'a fait Lucid avec Prop Pass… l'espace communauté ultime, à mi-chemin entre Instagram, Strava et Lucid en termes
+de gamification ; n'enlève rien de ce qu'il y a actuellement, mais améliore, innove ». Déployé directement ; rien n'est retiré.
+- **La saison** (`PS_SAISONS`, au fil du mythe ; `psSaison`) : S1 « Le Labyrinthe » du 1er octobre au 31 janvier 2027 (ce que les
+  données disent d'octobre compte déjà), S2 « La Toison d'or » (février → avril 2027), S3 « L'Odyssée », S4 « L'Olympe » ; ensuite,
+  une saison tous les trois mois. **La Gloire de la saison** fait **le niveau** (1 à 100 ; `psSeuil(n) = 120(n−1) + 4(n−1)n` : passer
+  du niveau k au suivant coûte 120 + 8k de Gloire ; `psNiveau`) et **la ligue** (`PS_LIGUES` : Bronze dès le niveau 1, Argent 10,
+  Or 25, Platine 45, Diamant 65, Minotaure 85 ; chacune sa couleur et son emblème `.ps-em`, un hexagone frappé).
+- **La Gloire récompense les habitudes, jamais la prise de risque** : rien ne demande de trader, de gagner ni de prendre plus de
+  positions, jamais un montant. Ses sources (`PS_SRC`, chacune son plafond par jour) :
+  - **lues dans les données** (comptes réels ; `psDonnees`) : la visite du jour 20, le bilan de Discipline 40 (`dscTenu`), une
+    journée parfaite 30 (`dscParfait`), l'équation posée 30, une séance notée et commentée 30 (une note sur 10 et des notes ou un
+    vocal), une séance vérifiée 25 (`tvvJours`), un payout certifié 300 (`cmCertifies`), un challenge validé 250 ;
+  - **comptées quand on les fait** (`psCompter(source, clé, n)` : une clé ne compte qu'une fois par jour) : publier 40 (120 par
+    jour au plus), commenter 10 (80), liker 2 (50), noter la séance d'un autre 5 (25), voter à un sondage 5 (25), suivre un nouveau
+    trader 10 (30 ; une fois par trader, `P.f`), taguer 5 (15), un like reçu 3 (150), un nouvel abonné 15 (60 ; une fois par
+    abonné, `P.ab`), et les bonus des défis (`b`) ;
+  - **les crochets** (fin de `pass-donnees.js`) : `cmApresPublier`, `sfCommenter`, `cmVoter` (la publication d'un autre),
+    `sfSuivre`, `notifBulles` (les likes reçus et les nouveaux abonnés que voit la cloche), `notifRafraichir` (le plus haut nombre
+    d'abonnés, la visite), `enterApp` (la visite, 2,5 s après), `saveUserData` (le calcul se refait quand les données changent).
+- **La piste de la saison, à deux voies** (`psRecompense`, `PS_PISTE_A`, `PS_PISTE_B`) : chaque niveau a sa récompense **sur la voie
+  du trader** (des drachmes, un coffre de bronze tous les quatre niveaux, d'argent tous les cinq, un objet de la saison aux niveaux
+  10, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90 et 100) **et sur la voie d'Ariane**, plus riche (des coffres d'or et du Minotaure, des
+  objets), qui demande des bilans de Discipline dans la saison : `psFilRequis(n) = ⌈0,6 n⌉` — **le fil d'Ariane** (choix de
+  l'utilisateur d'avant : la Discipline est le fil d'Ariane). Une case : verrouillée, Ariane (il manque des bilans), prête, réclamée
+  (`psCase`) ; **les grandes récompenses** de la saison en tête (`psGrandesHTML`).
+- **Les drachmes**, la monnaie du Pass (200 au départ, avec un coffre de bronze et cinq objets de départ, `PS_DEPART`) : elles
+  viennent des récompenses et achètent des coffres et des objets de l'Agora ; **un objet déjà possédé rend 40 % de son prix**
+  (`psRemb` ; un doublon de coffre, une vente).
+- **Les défis** (`psDefis`, tirés du jour par une graine : les mêmes pour tous) : **trois du jour** (une habitude — l'équation, le
+  bilan, une journée parfaite — et deux gestes de la Communauté ; 40 Gloire et 60 drachmes chacun, un coffre de bronze pour les trois,
+  `PS_DEF_R`), **trois de la semaine** (150 Gloire, 200 drachmes ; un coffre d'argent pour les trois), **le défi du mois** (400
+  Gloire, 600 drachmes et un coffre d'or ; son anneau, et les traders qui l'ont fini, lus dans `public.pass.dm`,
+  `psDefiMoisParticipants`) et **les premiers pas** (`PS_PP`, treize, une fois : le pseudo, la photo, une première publication,
+  suivre trois traders, commenter, liker cinq publications, taguer, le premier bilan, la première équation, certifier un payout,
+  relier Tradovate, ouvrir un coffre, porter un cadre — des drachmes). Jamais un défi qui demande de trader.
+- **Les succès** (`PS_SUC`, 14 échelles de cinq paliers I → V, sur toute l'histoire : Le fil d'Ariane, Main de fer, L'oracle, La
+  tablette, Vérifié, La toison d'or, Thésée, La plume, L'agora, Le meneur, Le mentor, Le fidèle, Chasseur de trésors, Le
+  collectionneur) : **des drachmes et des coffres** (`PS_SUC_R` : 100, 250, 600, 1 500, 4 000 drachmes ; un coffre d'argent au
+  palier III, d'or au IV, du Minotaure au V) — **jamais de Gloire**, qui reste celle de la saison (un trader d'expérience ne prend
+  pas la tête de la saison le premier jour ; corrigé pendant les essais : « Tout réclamer » le faisait passer du niveau 11 au 19).
+- **Les coffres** (`PS_COFFRES`, leurs chances dites sur la page) : bronze 300 drachmes (commun 70 %, peu commun 25, rare 5), argent
+  800, or 2 000, Minotaure 5 000 (rare 40, épique 40, légendaire 18, mythique 2) ; le tirage par `crypto.getRandomValues`. **Ouvrir
+  un coffre** (`psOuvrirClic` → `#ps-ouv.ps-ouv`, dialogue modal, la page figée, le focus gardé, Échap ; le message de l'écran
+  s'efface pendant l'ouverture) : le coffre s'ouvre, l'objet monte sur la lueur de sa rareté, « Nouveau dans ta collection » ou
+  « Doublon : +N drachmes » ; un lecteur d'écran l'entend.
+- **L'Agora** (`psAgora`) : la vitrine du jour, la même pour tous, qui change à minuit (heure de Paris) — un objet à la une à −20 %
+  (rare ou plus), six autres ; jamais un objet de la saison (`excl`) ni un mythique ; acheter (`psAcheter`).
+- **La collection** (`pass-cosmetiques.js`, `PS_OBJ`, six raretés `PS_RARE` : Commun, Peu commun, Rare, Épique, Légendaire,
+  Mythique ; `excl` = seulement sur la piste, `depart` = donné au départ) :
+  - **les cadres**, autour de la photo partout où elle paraît (le Fil, les commentaires, le profil, le Classement, Explorer, la
+    liste des @ : `cmAv` et `sfAvatar` enveloppés, `psCadrer`) ;
+  - **les bannières** : le fond de la carte de trader, de l'en-tête du profil (`.cm-ig-h.ps-ban`) et de la carte du podium ;
+  - **les titres** (sous le pseudo : le profil, le Classement, la carte) et **les citations** (le profil, la carte) ;
+  - **les habillages de certificat** (`PS_SKIN`, `vcTon` enveloppé) : la matière des certificats de payout et de challenge validé
+    que le trader dessine — le labyrinthe, la lentille, la lueur ; **le montant reste vert, le record reste en or** ;
+  - porter, retirer (`psEquiper`, `psRetirer`), vendre (`psVendre`, `jdConfirmer` ; 40 % du prix ; ni un objet de départ ni un objet
+    porté) ; **le sceau du niveau** (`psSceauHTML` : une capsule grise, le point à la couleur de la ligue, le niveau) suit le pseudo
+    dans le Fil et les commentaires (`cmNomLien` enveloppé), le profil et le classement complet.
+- **La carte de trader** (`psCarteHTML`, `psCarteDe` ; en tête du Pass, dans la Collection — « telle que la voient les autres » — et
+  sur un profil, onglet Trophées) : sa bannière, sa photo dans son cadre et le sceau, son pseudo, sa ligue et son niveau, son titre,
+  la Gloire de la saison et la barre vers le niveau suivant, quatre chiffres (payouts certifiés, challenges validés, fils d'Ariane,
+  séances vérifiées — jamais un montant), sa citation ; « Partager ma carte » et la télécharger : une image 1 080 × 1 350 dessinée en
+  canvas (`psCvEmbleme`, `psCvMotif`).
+- **La page** (`pass.js`, la rubrique `pass` — `soc.onglet`, `psRendre(h)` — ; préfixe `ps`, état `PSU`) :
+  - **la sixième rubrique** de la Communauté (Le Fil · Explorer · **Le Pass** · Classement · Comparer · Mon profil), sa pastille
+    rouge des badges dit les récompenses à réclamer (`psTabBadge`) ; dans la barre de la Communauté en plein écran, **la capsule du
+    Pass** (`#cmx-b-pass`, `psChipMaj` : le niveau dans son anneau, les drachmes, le point rouge ; cachée à 900 px et moins, où la
+    rubrique est dans la barre d'onglets du bas) ;
+  - **le pupitre** (`psHeroHTML` ; le mot géant de la saison, « Labyrinthe ») : ta carte de trader, **ton niveau dans son emblème**,
+    la ligue et la suivante, la Gloire de la saison vers le niveau suivant, quatre chiffres (aujourd'hui, cette semaine — ta place
+    de la semaine, un clic : le classement de la semaine —, fils d'Ariane, drachmes) et **« Tout réclamer »** (la seule action
+    principale, `psToutClic`, `psToutReclamer` : la piste, les défis, les succès, d'un geste, et ce qui est arrivé) ;
+  - **sept onglets** (sélecteur segmenté, ← → Début Fin, le focus reste) : **Saison** (la piste qui défile — ‹ ›, flèches, Début /
+    Fin —, puis d'où vient la Gloire), **Défis**, **Coffres** (les ouvrir, les acheter), **Agora**, **Collection** (par type, ta carte),
+    **Succès**, **Activité** (la Gloire jour par jour depuis le début de la saison, tes mouvements : `tx`, 60 au plus) ;
+  - un message (`psToast`) dit ce qui arrive ; les chiffres comptent à l'arrivée ; rien ne bouge en mouvement réduit ; **pas de
+    confettis** ni de son ; rien de natif, aucun `title`.
+- **Monter de niveau** (`psVerifierNiveau`, seulement après l'arrivée : le premier calcul ne notifie rien) : une notification dans la
+  cloche et sa bulle (`t:'pass'` : « Niveau 11 · Tu passes au niveau 11 de la saison Le Labyrinthe (ligue Argent). Tes récompenses
+  t'attendent dans le Pass. ») ; un clic ouvre le Pass (`notifAller('pass')`).
+- **Le Classement de la Gloire** : le classement par défaut, son podium sur les bannières, ses ligues, ses records — voir « Le
+  Classement ».
+- **Les données** : `users/{uid}.pass` = `{v, j:{jour:{source:n}}, jk:{iso, k}, tot:{source:n}, dr, inv:{objet:1}, eq:{c, b, t, q, k},
+  co:{coffre:n}, rec:{saison:{a:[niveaux], b:[niveaux]}}, def:{j, s, m, pp}, suc:{succès:palier}, f, ab, tx, vu:{s, n, g}, hist}`,
+  écrit seul (`jdSauverChamps`, 1,2 s après le dernier geste ; les jours d'avant la saison s'élaguent, `psElaguer`) ;
+  **`public/{uid}.pass`** (`psPublic` ; `updateDoc` du seul champ, 15 s après le dernier changement, pas pour un profil privé ;
+  `socPublier` le joint aussi au profil publié) = `{s (la saison), n (le niveau), g (la Gloire), l (la ligue), w:{k (lundi), g},
+  m:{k (mois), g}, d:{k (jour), g}, f (fils d'Ariane), eq (ce qui est porté), dm:{k, v, q} (le défi du mois)}`, lu par `psDe(uid)` /
+  `psLirePublic` (une autre saison : niveau 0 ; ce qui est porté reste). **Aucune règle Firestore à publier pour le Pass** (celle de
+  `public/{uid}` ne limite pas ses champs).
+- **Le mode clair** : la carte de trader, les bannières (le profil, le podium), l'emblème d'une ligue, l'aperçu d'un habillage de
+  certificat et l'ouverture d'un coffre gardent leurs couleurs (`clair.css`).
+- **À valider avec l'utilisateur** (valeurs de départ) : la saison de quatre mois puis trois ; la courbe des niveaux (120 + 8k) et les
+  seuils des ligues ; les points et plafonds de chaque source ; la voie d'Ariane à 60 % de bilans ; les prix des coffres et leurs
+  chances, les prix des raretés, le remboursement à 40 %, la remise de l'Agora (−20 %) ; les récompenses des défis et des succès ;
+  les noms au fil du mythe (saisons, objets, succès) ; le Classement ouvert sur la Gloire.
+- Tests : `pass.mjs` (1440 900, 390 844 ; `passdemo.mjs` : un mois d'octobre de trader et le Pass des autres traders — la saison et le
+  niveau recalculés à part, la piste et ses deux voies au clavier, réclamer et « Tout réclamer » — les succès sans Gloire —, les
+  coffres — ouvrir, Tab gardé, Échap, acheter —, l'Agora, porter un cadre — dans le Fil et dans le Pass publié —, vendre, les défis,
+  l'activité, la notification du niveau, la carte en image, le Classement de la Gloire — le podium, les ligues, les records, Ta place,
+  le clavier —, le profil d'un autre — sa bannière, son titre, sa citation, sa carte —, le mouvement réduit ; rien de natif, aucun
+  `title`, rien ne déborde ; `JD_CLAIR=1` : en clair).
+
+### Taguer un trader : @Pseudo (`outils/communaute/mentions.js`, `mentions.css`, préfixe `cmn`, état `CMN`)
+
+- **En écrivant** — le compositeur du Fil (`#sf-ta`), un commentaire (`.cm-ajout input`), le mot d'un repartage (`#cm-rp-t`),
+  `CMN_CHAMPS` — **« @ » ouvre la liste des traders** (`#cmn-pop`, `role=listbox`, le verre épais d'Apple, posée sous le curseur : un
+  miroir du champ dit où il est, `cmnPlacer`) : ceux que tu suis d'abord, puis ceux dont le pseudo commence par ce que tu tapes ;
+  leur photo dans son cadre, leur niveau ; ↑ ↓, Entrée ou Tab pour choisir, Échap pour fermer ; au doigt, un toucher (le champ garde
+  la main, 48 px par ligne).
+- **Dans un texte** (une publication, un commentaire), « @Pseudo » devient un lien vers son profil (`.cm-men`, `role=link`, Entrée).
+- **Le trader tagué est prévenu** : la publication et le commentaire portent `men` (leurs identifiants, dix au plus, `cmnUids` ; pas
+  soi-même) ; un mot part dans **`mentions/{id}`** (`cmnNotifier` : `{de, a, pid, cid, t ('post' | 'com'), ps, ex (140 caractères),
+  cree}`) ; la cloche le relève (`cmnRelever`, à chaque `notifRafraichir`) : « X t'a mentionné » (dans une publication ou un
+  commentaire), sa bulle, et l'Activité de la Communauté ; un clic ouvre la publication en grand, le commentaire allumé
+  (`cmnVoirCom`, `.cmn-vise`). **Sans la règle « mentions »** (refus `permission-denied` : `CMN.ko = 'regle'`), une publication qui te
+  tague se voit quand même (la cloche lit `men` dans les publications qu'elle relève) ; un commentaire, seulement avec la règle.
+  Taguer rapporte un peu de Gloire (`tag`).
+- Test : `mentions.mjs` (1440 900, 390 844 : la liste — combobox, au clavier, à la souris, Tab, Échap, un pseudo inconnu —, le lien
+  vers le profil, `men` et `mentions/` d'une publication et d'un commentaire, la cloche et sa bulle, relire sans doubler, l'Activité,
+  un clic qui ouvre la publication, sans la règle ; au téléphone, la liste sur toute la largeur).
+
+### Règle Firestore des mentions (à publier dans la console, 23 octobre 2026)
+
+Sans elle, taguer marche toujours dans une publication (la cloche lit `men`) ; un commentaire qui tague ne prévient personne. Elle
+est dans `outils/tests/regles/firestore.rules` (le fichier complet de la console, à copier tel quel) et passée dans l'émulateur de
+Google par `complet.mjs` (96 scénarios : les 50 des conversations, 18 sur les mentions et le Pass publié, 28 sur les règles d'avant).
+
+```
+match /mentions/{id} {
+  allow create: if connecte() && request.resource.data.de == request.auth.uid
+    && request.resource.data.a is string && request.resource.data.a != request.auth.uid
+    && request.resource.data.keys().hasOnly(['de','a','pid','cid','t','ps','ex','cree'])
+    && request.resource.data.get('ex', '') is string && request.resource.data.get('ex', '').size() <= 200;
+  allow read, delete: if connecte() && (resource.data.a == request.auth.uid || resource.data.de == request.auth.uid);
+  allow update: if false;
+}
+```
 
 ## Le comparateur de prop firms (menu Trading → Comparateur)
 
@@ -6125,11 +6307,11 @@ les environnements Claude Code web : `/opt/pw-browsers/chromium`).
 cd outils/tests && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install
 node geoo.mjs            # cartes 320×599
 node sfeed.mjs 1440 900  # le Fil : stories, compositeur, posts, likes, commentaires, une séance publiée (et l'enveloppe quand Firestore refuse), le profil façon Instagram, le classement des payouts (et 390 844, « strict » pour des règles strictes)
-node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fil (Tout · Séances · Payouts · Analyses, Macro · Micro, « Pour toi » en menu), partager sa séance = son graphique relié au compte (un seul « Partager » dans le raccourci, plus de puce « Graphique », publiée avec sa séance — le même net — et montrée en graphique ; une séance saisie à la main part sans graphique), l'enveloppe d'une séance et de son graphique (1 900 caractères, le texte en garde 400), la catégorie en pastille, le repartage, la bande d'un payout certifié, l'annonce et son verdict, le carrousel (« 2/3 », la troisième image qui attend, la visionneuse ← →), le graphique relié au compte (monté quand on le voit, petit et immobile, « Agrandir » : unités, trades, Échap), noter une séance (souris, clavier, la moyenne), repartager puis retirer, partager en un clic un payout (son certificat dessiné tout seul), un challenge validé, son graphique, trois images, une annonce, une news ; Explorer (le titre et Trouver vos traders ; à la une : ses cartes et leurs points, le défilement seul, la pause, un point qui prend la main, ← → et le focus, « Voir le profil » ; les traders à découvrir : Pour toi, les plus suivis et leurs rangs, les plus performants au clavier, jamais un montant ; Par prop firm et la feuille d'une firme, Échap ; les filtres de la mosaïque ; pseudo, numéro et son empreinte, lier / retirer, la règle « annuaire » absente, autour de moi et dans ta ville, apparaître, contacts ; la mosaïque et la publication en grand ← → Échap), mon mur ; rien qui déborde, rien de natif, aucun title (et 390 844 : cibles de 40 px)
+node cminsta.mjs 1440 900 # la Communauté façon Instagram : les sections du Fil (Tout · Séances · Payouts · Analyses, Macro · Micro, « Pour toi » en menu), partager sa séance = son graphique relié au compte (un seul « Partager » dans le raccourci, plus de puce « Graphique », publiée avec sa séance — le même net — et montrée en graphique ; une séance saisie à la main part sans graphique), l'enveloppe d'une séance et de son graphique (1 900 caractères, le texte en garde 400), la catégorie en pastille, le repartage, la bande d'un payout certifié, l'annonce et son verdict, le carrousel (« 2/3 », la troisième image qui attend, la visionneuse ← →), le graphique relié au compte (monté quand on le voit, petit et immobile, « Agrandir » : unités, trades, Échap), noter une séance (souris, clavier, la moyenne), repartager puis retirer, partager en un clic un payout (son certificat dessiné tout seul), un challenge validé, son graphique, trois images, une annonce, une news ; Explorer (le titre et Trouver vos traders ; à la une : ses cartes et leurs points, le défilement seul, la pause, un point qui prend la main, ← → et le focus, « Voir le profil » ; les traders à découvrir : Pour toi, les plus suivis et leurs rangs, les plus performants au clavier, jamais un montant ; Par prop firm et la feuille d'une firme, Échap ; les filtres de la mosaïque ; les vignettes d'À explorer (une séance en petit : ses bougies, ses trades, la courbe du P&L ; son auteur en tête, le jour au bout de la ligne du bas ; une citation, son auteur au pied ; rien de relu en revenant ; un mur ne redit pas l'auteur) ; pseudo, numéro et son empreinte, lier / retirer, la règle « annuaire » absente, autour de moi et dans ta ville, apparaître, contacts ; la mosaïque et la publication en grand ← → Échap), mon mur ; rien qui déborde, rien de natif, aucun title (et 390 844 : cibles de 40 px)
 node cmplein.mjs 1440 900 # la Communauté en plein écran : l'entrée par le menu (la barre et le menu de l'app s'effacent), les rubriques, la recherche (« / »), l'Activité, « Le marché » (six puis « Voir les 4 autres », les tons — la volatilité et le taux en gris —, l'heure de Paris), « Aujourd'hui » (« Commenter »), les tendances, un $cashtag (le lien, le filtre, sa carte, ceux qui l'ont tradé, « Publier sur $NQ »), les nouvelles publications en direct (la pastille, posées en tête sans recharger), Échap qui quitte ; le mode clair ; rien de natif ni qui déborde (et 390 844 : la barre d'onglets du bas, la bande des marchés)
 node cmmsg.mjs 1440 900   # les messages privés : la boîte (Principal, Demandes, non-lus, pastille), une conversation (jours et heures de Paris, « Vu »), envoyer, recevoir en direct, « écrit… », liker d'un double-clic, une demande (accepter, supprimer, bloquer, débloquer), envoyer une publication à plusieurs, nouveau message, « Message » d'un profil, la bulle d'un message reçu ailleurs, Échap, la règle absente ; les envois difficiles (le premier message pendant que la conversation se crée, un message refusé qui ne disparaît pas, « Pas arrivé · Renvoyer », un message retiré, la lecture refusée et son bandeau) ; rien de natif ni qui déborde (et 390 844)
 node regles/conversations.mjs 8085 # la règle Firestore des conversations dans l'émulateur de Google (le jar et @firebase/rules-unit-testing installés hors du dépôt ; 50 scénarios)
-node regles/complet.mjs 8095   # le fichier de règles complet de la console (regles/firestore.rules) dans l'émulateur : les 50 scénarios des conversations et 28 sur les règles d'avant ; une erreur de syntaxe est dite tout de suite
+node regles/complet.mjs 8095   # le fichier de règles complet de la console (regles/firestore.rules) dans l’émulateur : les 50 scénarios des conversations, 18 sur les mentions et le Pass publié, et 28 sur les règles d’avant (96) ; une erreur de syntaxe est dite tout de suite
 JD_FIREBASE=<paquet firebase> node regles/messages.mjs 8097 # les messages privés avec le VRAI SDK Firebase 10.12.0 et les règles publiées dans l'émulateur : le premier message pendant que la conversation se crée, un message refusé (« Non envoyé · Réessayer »), un message perdu (« Pas arrivé · Renvoyer », l'autre le lit), deux appareils (jamais « Pas arrivé » pendant un envoi ni après un message retiré), la lecture refusée (bandeau, Réessayer) ; LAT=150 N=8 : la latence d'un vrai réseau
 node cmcoms.mjs 1440 900  # les commentaires : liker un commentaire (votes.<uid>.c, un second clic le retire, un like refusé qui revient), répondre (la mention, le bandeau, rangée sous le commentaire du haut, re = son identifiant — « strict » : la règle refuse re, l'enveloppe le garde —, replier, répondre à sa réponse, Échap, supprimer), en grand (le like, répondre, Échap qui cesse de répondre sans fermer), le certificat d'un payout entier dans la publication en grand (une image, puis un carrousel) ; rien de natif, aucun title (et 390 844)
 node cmreplays.mjs 1440 900 # les Replays (le Reel du trading) : la rangée du Fil après la deuxième publication (affiches 9:16 dessinées quand on les voit, ni repartage ni profil privé, les plus récentes d'abord) et ses sections (Séances oui ; Payouts, Analyses, Enregistrés, #tag non), le lecteur (dialogue, écrans inert, « 1 / 6 », le focus, la boucle, un clic = pause, ← →, la barre glissée, Espace, double-clic qui like dans Firestore, enregistrer, suivre, commenter par-dessus puis Échap, ↓, molette, Début / Fin, Tab gardé, ? bloqué, Échap qui rend le focus à l'affiche), l'auteur → son profil, l'onglet Replays du profil, Explorer sous « À la une » (par réactions), le mode clair (lecteur et affiches sombres), le mouvement réduit (l'image du résultat, Lire), le Swing (Tout oui, Positions non) (et 390 844)
@@ -6139,7 +6321,7 @@ node svabo.mjs           # profils privés, demandes d'abonnement
 node svprive.mjs         # passage en privé
 node sfreg.mjs           # réglages Comparer / story, recherche
 node socprive.mjs        # profil privé : bandeau du classement / Comparer, « Passer en public », taille du partage
-node commu.mjs 1440 900   # Communauté : les cinq rubriques (Le Fil, Explorer, Classement, Comparer, Mon profil) en sélecteur segmenté d'Apple (pouce gris, ni couleur d'identité ni liseré ; au téléphone, cinq colonnes aux noms courts), compositeur en barre de saisie, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
+node commu.mjs 1440 900   # Communauté : les six rubriques (Le Fil, Explorer, Le Pass, Classement, Comparer, Mon profil) en sélecteur segmenté d'Apple (pouce gris, ni couleur d'identité ni liseré ; au téléphone, six colonnes aux noms courts), compositeur en barre de saisie, pupitre sans montant, pouls, Fil, profils sans montant, feuille d'édition, Ta présence ; à chaque étape rien ne déborde, aucun libellé hors de son bouton, aucune étiquette qui en chevauche une autre, aucun bloc écrasé, rien de natif, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node profil.mjs          # Mon profil
 node cycdrag.mjs         # pastilles de cycle déplaçables (Propfirms)
 node cycles.mjs          # la page Cycles : pupitre, panier, cartes des prop firms, la forme simplifiée (bulles et lecteur d'écran, MESURE) (et 390 844, 360 740)
@@ -6162,7 +6344,9 @@ node vocal.mjs 1440 900  # vocaux des notes de session : enregistrer, texte dans
 node dd.mjs              # drawdown EOD/trailing/sur le solde (le gain du jour qui remonte le seuil, le plus haut entre deux trades d'un relevé, figé au départ, la veille qui le voit touché au bon trade, la fiche et son explication), validation Financé/Live + buffer, payouts (le dernier effacé retire « Payout sorti »), Live dans la liste des comptes
 node essai.mjs           # production : fonctions à l'essai éteintes, payouts et Live actifs
 node sccmp.mjs 1440 900  # Communauté → Comparer : un menu déroulant par trader (replié), Regroupé par défaut (« ×N comptes ») / Par compte, rail de dates (45 jours : il défile dans sa case, Comparer tient dans la page), bougies, rejeu, plein écran, repli, couleurs, rien ne déborde (et 1280 800, 390 844, 360 740)
-node sccl.mjs 1440 900   # Communauté → le Classement façon Lucid (nos couleurs) : les trois choix (Payouts · Challenges validés, Aujourd'hui · Cette semaine · Ce mois · Depuis le début, Tous · Mes abonnements, au clavier), la période en chiffres, le champion et ses 12 mois, les 2e et 3e (médailles visibles), le classement complet dans l'ordre, Ta place, les records (le challenge validé le plus vite) ; seuls les payouts certifiés comptent (« Certifier »), les challenges validés publiés jour par jour (comptes réels) ; aucun montant (2 × 2 × 4 combinaisons), profils privés exclus (et 1280 800, 390 844, 360 740)
+node sccl.mjs 1440 900   # Communauté → le Classement façon Lucid (nos couleurs) : la Gloire par défaut, les trois choix (Gloire · Payouts · Challenges validés, Aujourd'hui · Cette semaine · Ce mois · Depuis le début, Tous · Mes abonnements, au clavier), la période en chiffres, le podium (le champion et ses 12 mois, les 2e et 3e, médailles visibles), le classement complet dans l'ordre, Ta place, les records (le challenge validé le plus vite) ; seuls les payouts certifiés comptent (« Certifier »), les challenges validés publiés jour par jour (comptes réels) ; aucun montant (3 × 2 × 4 combinaisons), profils privés exclus (et 1280 800, 390 844, 360 740)
+node pass.mjs 1440 900     # le Pass de la Communauté (passdemo.mjs : un mois d'octobre et le Pass des autres) : l'onglet et la capsule, la saison et le niveau recalculés à part, la piste à deux voies (réclamer, Fin / Début, le focus), « Tout réclamer » (les succès sans Gloire), les coffres (ouvrir : dialogue, focus, Tab, Échap ; acheter), l'Agora, la collection (porter un cadre — le Fil, le Pass publié —, « Sans cadre », vendre), les défis et les succès, l'activité, le niveau dans la cloche, la carte en image 1080 × 1350, le Classement de la Gloire (podium, ligues, records, Ta place, clavier), le profil d'un autre (bannière, titre, citation, carte), mouvement réduit ; rien de natif, aucun title, rien ne déborde (et 390 844 ; JD_CLAIR=1 : en clair)
+node mentions.mjs 1440 900 # taguer un trader : « @ » ouvre la liste (combobox, clavier, souris, Tab, Échap), le lien vers le profil, men et mentions/ (publication, commentaire), la cloche, l'Activité, sans la règle « mentions » (et 390 844 : la liste sur toute la largeur)
 node graphe.mjs          # graphique de la séance (bougies simulées) : 5 minutes par défaut (sgTfDefaut, 1 h au-delà de 57 jours ; sgTfFin = la minute pour la story), 1 min au choix, 1440 900 et 390 844
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node clairswing.mjs 1440 900 # le mode clair sur le mode Swing : le cockpit, Mes comptes et la fiche en Swing, une feuille de position, la Discipline, le comparateur, la Communauté, Mon profil, les sections Swing venues de main (Statistiques, Calendrier, Objectifs, comptabilité, coffre-fort, Empire, Cycles, Mode Trading) — chaque texte lisible, aucun bloc resté noir (clairaudit.mjs, le contrôle partagé avec clair.mjs)

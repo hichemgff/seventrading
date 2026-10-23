@@ -158,8 +158,9 @@ function cmTabsBoutons(){
   // Au téléphone, cinq colonnes : un libellé court se montre, le long reste lu par un lecteur d'écran.
   const tab=function(t,l,i,c){return '<button type="button" role="tab" data-t="'+t+'" onclick="'
     +(t==='profil'?'sfProfil(sfMoi())':'socOnglet(\''+t+'\')')+'">'+cmI(i)+'<span class="cm-tab-l">'+l+'</span><span class="cm-tab-c" aria-hidden="true">'+c+'</span>'
-    +(t==='profil'?'<em class="cm-tab-n" hidden></em>':'')+'</button>'};
-  return tab('fil','Le Fil','fil','Fil')+tab('explorer','Explorer','explorer','Explorer')+tab('classement','Classement','classement','Podium')
+    +(t==='profil'||t==='pass'?'<em class="cm-tab-n" hidden></em>':'')+'</button>'};
+  // Le Pass (pass.js) : la saison, les défis, les coffres, l'Agora, la collection, les succès.
+  return tab('fil','Le Fil','fil','Fil')+tab('explorer','Explorer','explorer','Explorer')+tab('pass','Le Pass','etincelle','Pass')+tab('classement','Classement','classement','Podium')
     +tab('comparer','Comparer <i class="cm-long">les séances</i>','comparer','Comparer')+tab('profil','Mon profil','profil','Profil');
 }
 function cmMonter(){
@@ -412,6 +413,11 @@ function renderCommu(){
     setHTML('soc-signal','');
     if(soc.public===null&&!soc.erreur)socChargerPublic();
     if(typeof cmmRendre==='function')cmmRendre(h2);
+  }else if(o==='pass'){
+    // Le Pass (pass.js) : les profils publics servent au défi du mois et à ta place de la semaine.
+    setHTML('soc-signal','');
+    if(soc.public===null&&!soc.erreur)socChargerPublic();
+    if(typeof psRendre==='function')psRendre(h2);
   }else if(o==='comparer'){
     setHTML('soc-signal','');
     if(soc.partage===null&&!soc.erreur)socChargerPartage();
@@ -1094,6 +1100,9 @@ async function sfCommenter(pid,el){
   i.value=''; i.parentNode.classList.remove('plein');
   var F=window.fbFns, col=F.collection(window.fbDb,'posts',pid,'comments'), cree=Date.now();
   var doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t,cree:cree}, ref;
+  // Les traders tagués (@pseudo, mentions.js) : leurs identifiants, pour les prévenir.
+  var men=typeof cmnUids==='function'?cmnUids(t):[];
+  if(men.length)doc.men=men;
   try{
     if(R)doc.re=R.cid;
     try{ref=await F.addDoc(col,doc)}
@@ -1102,8 +1111,10 @@ async function sfCommenter(pid,el){
       // La règle refuse « re » : la réponse garde son fil dans l'enveloppe du texte.
       var env=SF_MARQUE+JSON.stringify({re:R.cid});
       doc={uid:currentUser.uid,pseudo:P.pseudo,texte:t.slice(0,500-env.length)+env,cree:cree};
+      if(men.length)doc.men=men;
       ref=await F.addDoc(col,doc);
     }
+    if(men.length&&typeof cmnNotifier==='function')cmnNotifier(men,{pid:pid,cid:ref&&ref.id,t:'com',ex:t});
     await F.updateDoc(F.doc(window.fbDb,'posts',pid),{nCom:F.increment(1)}).catch(function(){});
     var p=socPost(pid); if(p)p.nCom=(p.nCom||0)+1;
     cmComNombre(pid);
@@ -1516,13 +1527,19 @@ function cmTuileHTML(p,o){
   else if(s||Es.g){
     var G=s?null:cmGStats(Es.g), net=s?Number(s.net)||0:G.net, iso=s?s.iso:Es.g.iso, nT=s?s.n:G.n, win=s?s.win:G.win;
     var sym=Es.g&&Es.g.sym?String(Es.g.sym):'', titre=s&&s.titre?String(s.titre):'';
-    cls='s '+(net>0?'hausse':net<0?'baisse':'nul'); mt='seance'; badge=Es.g?'bougies':'';
+    // la vignette : le graphique de la séance en petit (cmVgVoir), quand la publication porte son graphique
+    var vg=typeof cmVgG==='function'&&cmVgG(src)?String(src.id):'';
+    cls='s '+(net>0?'hausse':net<0?'baisse':'nul')+(vg?' a-vg':'')+(titre?' a-ti':''); mt='seance'; badge=Es.g?'bougies':'';
     quoi=(titre||'séance')+', '+sfJourCourt(iso)+', '+tvSigne(net)+(nT?', '+cmPl(nT,'trade'):'');
-    corps='<span class="cm-t-h"><span class="cm-tuile-d">'+esc(sfJourCourt(iso))+sc+'</span>'+(sym?'<em class="cm-t-sym">'+esc(sym)+'</em>':'')+'</span>'
+    // Explorer : qui l'a publiée, en tête (le jour passe dans la ligne du bas) ; un mur : son jour
+    var tete=o.auteur?cmTQuiHTML(src)+sc:'<span class="cm-tuile-d">'+esc(sfJourCourt(iso))+sc+'</span>';
+    corps='<span class="cm-t-h'+(o.auteur?' au':'')+'">'+tete+(sym?'<em class="cm-t-sym">'+esc(sym)+'</em>':'')+'</span>'
       +(titre?'<b class="cm-t-ti">'+esc(titre)+'</b>':'')
+      +(vg?'<span class="cm-vg" data-vg="'+esc(vg)+'" aria-hidden="true"></span>':'')
       +cmTCourbe(s?s.pts:G.pts)
       +'<span class="cm-t-bas"><b class="cm-t-net '+tvCls(net)+'">'+cmTNet(net)+'</b>'
-        +(nT?'<em class="cm-t-st">'+cmPl(nT,'trade')+(win!=null?' · '+win+' % de réussite':'')+'</em>':'')+'</span>';
+        +(nT?'<em class="cm-t-st">'+cmPl(nT,'trade')+(win!=null?' · '+win+' % de réussite':'')+(o.auteur?'<span class="cm-t-std"> · '+esc(sfJourCourt(iso))+'</span>':'')+'</em>'
+          :o.auteur?'<em class="cm-t-st">'+esc(sfJourCourt(iso))+'</em>':'')+'</span>';
   }
   else if(src.img){cls='img';corps=image();badge=cmNi(src)>1?'images':'';quoi=cmNi(src)>1?cmNi(src)+' images':'une image'}
   // Un sondage (vivant.js) : la question en grand et ses réponses en barres grises pleines.
@@ -1550,8 +1567,10 @@ function cmTuileHTML(p,o){
     // la citation prend la place qu'il lui faut : un mot court s'écrit plus grand, un long plus petit
     cls='texte'+(t.length<=72?' court':t.length>170?' long':'');
     quoi='« '+t.slice(0,80)+(t.length>80?'…':'')+' »';
+    // Explorer : son auteur au pied, la catégorie dans le symbole d'en haut à droite ; un mur : la catégorie
+    if(o.auteur)badge=C.ic;
     corps='<span class="cm-t-q" aria-hidden="true">“</span><p class="cm-t-p">'+esc(t.slice(0,240))+'</p>'
-      +'<em class="cm-t-cat">'+cmI(C.ic)+esc(C.l)+'</em>';
+      +(o.auteur?'<em class="cm-t-cat cm-t-au-b">'+cmTQuiHTML(src)+'<i>· '+esc(C.l)+'</i></em>':'<em class="cm-t-cat">'+cmI(C.ic)+esc(C.l)+'</em>');
   }
   if(rp)badge='repartage';
   var lib=(rp?'Repartage de '+(rp.pseudo||'un trader')+' · ':'')+C.l+(vrf&&mt==='seance'?' vérifiée':'')+' de '+nom+(quoi?' · '+quoi:'')+' · '+cmPl(n,'like')+', '+cmPl(c,'commentaire');
@@ -1564,6 +1583,7 @@ function cmTuileHTML(p,o){
    quelles) ; celles d'une même rangée, en cascade légère. */
 CM.tVus=CM.tVus||{};
 function cmTuilesVoir(root){
+  if(typeof cmVgVoir==='function')try{cmVgVoir(root)}catch(e){console.warn('vignettes :',e)}
   var L=(root||document).querySelectorAll('.cm-tuile.cm-t-at:not(.cm-t-vu)'); if(!L.length)return;
   var fini=function(e){e.classList.remove('cm-t-at','cm-t-vu');e.style.removeProperty('--k')};
   var voir=function(e,k){
@@ -1576,6 +1596,153 @@ function cmTuilesVoir(root){
   if(cmCalme()||!('IntersectionObserver' in window)){L.forEach(function(e){if(e.dataset.pid)CM.tVus[e.dataset.pid]=1;fini(e)});return}
   if(!CM.tObs)CM.tObs=new IntersectionObserver(function(es,ob){var k=0;es.forEach(function(en){if(!en.isIntersecting)return;ob.unobserve(en.target);voir(en.target,k++)})},{threshold:0,rootMargin:'0px 0px -4% 0px'});
   L.forEach(function(e){CM.tObs.observe(e)});
+}
+/* ═══ LA VIGNETTE D'UNE SÉANCE (23 octobre 2026, capture de l'utilisateur sur « À explorer » : « il faut changer le
+   design ici aussi ») ═══
+   Une séance publiée avec son graphique se montre en petit telle qu'elle est dans sa publication : les bougies de son
+   contrat (l'unité et le cadrage du graphique publié — le même relevé, gardé : ouvrir la publication ne le relit pas), ses
+   entrées et ses sorties (le triangle bleu d'un achat, rouge d'une vente ; le trait vert d'un trade gagnant, rouge d'un
+   perdant) et, sous les bougies, la courbe du P&L de la séance en marches (verte au-dessus de zéro, rouge en dessous). En
+   SVG, d'un seul tenant (une dizaine de chemins quelle que soit la séance : léger même sur un mur de 300 publications), aux
+   couleurs des feuilles (le mode clair suit tout seul). Lue un peu avant qu'on la voie, dessinée quand on la voit ; la
+   première fois, elle se dévoile de gauche à droite (rien en mouvement réduit). Sans bougies (une séance d'autrefois, un
+   contrat inconnu, la source muette), la courbe de la séance revient à sa place. */
+CM.vgM=CM.vgM||{}; CM.vgAtt=CM.vgAtt||{}; CM.vgVus=CM.vgVus||{};
+// L'auteur d'une publication dans une tuile d'Explorer : sa photo (ou ses initiales à sa teinte) et son pseudo.
+function cmTQuiHTML(p){
+  var nom=(p&&(p.pseudo||sf.noms[p.uid]))||'Trader';
+  return '<span class="cm-t-av">'+cmAv(p&&p.uid,nom,'',false)+'</span><span class="cm-tuile-d"><b>'+esc(nom)+'</b></span>';
+}
+// Le graphique d'une publication, s'il a ses trades et son jour.
+function cmVgG(p){
+  var E=p&&cmEnv(p), g=E&&E.g;
+  return g&&typeof g==='object'&&Array.isArray(g.t)&&g.t.length&&/^\d{4}-\d{2}-\d{2}/.test(String(g.iso||''))?g:null;
+}
+function cmVgOk(pid){return Object.prototype.hasOwnProperty.call(CM.vgM,pid)}
+function cmVgModele(pid){
+  if(cmVgOk(pid))return Promise.resolve(CM.vgM[pid]);
+  if(CM.vgAtt[pid])return CM.vgAtt[pid];
+  var pr=(async function(){
+    var g=cmVgG(socPost(pid)); if(!g||typeof sgCharger!=='function'||typeof sgUtc!=='function')return null;
+    var L=cmGTrades(g), tz=(typeof SC_TZ==='object'&&SC_TZ[g.tz])||'Europe/Paris', iso=String(g.iso).slice(0,10);
+    var racine=g.sym||(typeof scRacine==='function'?scRacine(L):''); if(!racine)return null;
+    var T=[];
+    L.forEach(function(t){
+      var e=sgUtc(iso,t.t0,tz); if(!isFinite(e)||!isFinite(t.ent)||!isFinite(t.sor))return;
+      T.push({e:e,x:e+Math.max(0,Number(t.sec)||0),sens:t.sens,ent:+t.ent,sor:+t.sor,net:Number(t.net)||0});
+    });
+    if(!T.length)return null;
+    var de=Math.min.apply(null,T.map(function(x){return x.e})), a=Math.max.apply(null,T.map(function(x){return x.x}));
+    var D=await sgCharger(racine,typeof sgTfDefaut==='function'?sgTfDefaut(iso):'5m',de,a);
+    if(!D||D.erreur||!Array.isArray(D.bougies)||!D.bougies.length)return null;
+    var pas=((typeof SG_TF!=='undefined'?SG_TF:[]).find(function(x){return x[0]===D.tf})||[0,{'2m':120,'30m':1800}[D.tf]||300])[1];
+    // le cadrage du graphique publié (sgCreer) : la séance et, de chaque côté, 40 % de sa durée (8 bougies au moins)
+    var m=pas*Math.max(8,Math.round((a-de)/pas*.4)), t0=Math.floor(de/pas)*pas-m, t1=Math.floor(a/pas)*pas+m;
+    var B=D.bougies.filter(function(b){return b[0]>=t0&&b[0]<=t1&&isFinite(b[1])&&isFinite(b[2])&&isFinite(b[3])&&isFinite(b[4])});
+    if(B.length<3)return null;
+    var cn=0, cum=[{t:B[0][0],n:0}];
+    T.slice().sort(function(u,v){return u.x-v.x}).forEach(function(x){cn+=x.net;cum.push({t:x.x,n:Math.round(cn*100)/100})});
+    return {B:B,pas:pas,T:T,cum:cum};
+  })();
+  CM.vgAtt[pid]=pr;
+  return pr.then(function(M){CM.vgM[pid]=M;delete CM.vgAtt[pid];return M},function(){CM.vgM[pid]=null;delete CM.vgAtt[pid];return null});
+}
+// Le dessin, à la taille de sa place (w × h en pixels CSS) : les bougies en haut ; dessous (bande), la courbe du P&L.
+function cmVgSvg(M,w,h,bande){
+  // Une longue séance : ses bougies regroupées par k (une bougie de 5 min devient une de 10, 15…) pour qu'elles gardent
+  // 5 px au moins — la vignette reste lisible, sa forme ne change pas.
+  var B=M.B, pas=M.pas, k=Math.max(1,Math.ceil(B.length/Math.max(12,Math.floor(w/5))));
+  if(k>1){
+    var R=[];
+    for(var i=0;i<B.length;i+=k){var g=B.slice(i,i+k);R.push([g[0][0],g[0][1],Math.max.apply(null,g.map(function(b){return b[2]})),Math.min.apply(null,g.map(function(b){return b[3]})),g[g.length-1][4]])}
+    B=R; pas=pas*k;
+  }
+  var n=B.length, cw=w/n, f=function(v){return Math.round(v*10)/10};
+  var hk=bande?h*.74:h, b0=h*.8, bh=h-b0, lo=Infinity, hi=-Infinity;
+  B.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2]});
+  M.T.forEach(function(x){lo=Math.min(lo,x.ent,x.sor);hi=Math.max(hi,x.ent,x.sor)});
+  var pad=(hi-lo)*.07||1; lo-=pad; hi+=pad;
+  var Y=function(v){return (hi-v)/(hi-lo)*hk};
+  // l'abscisse d'un instant : sa bougie, puis la part écoulée de la bougie (comme sgTradesPrimitive)
+  var X=function(t){
+    var l=0, r=n-1, k=-1; while(l<=r){var mi=(l+r)>>1;if(B[mi][0]<=t){k=mi;l=mi+1}else r=mi-1}
+    return k<0?0:Math.min(w,(k+Math.max(0,Math.min(1,(t-B[k][0])/pas)))*cw);
+  };
+  var bw=Math.max(1,cw*.62), cu='', cd='', wu='', wd='', gr='';
+  B.forEach(function(b,i){
+    var xc=(i+.5)*cw, y1=Y(Math.max(b[1],b[4])), y2=Y(Math.min(b[1],b[4]));
+    var corps='M'+f(xc-bw/2)+' '+f(y1)+'h'+f(bw)+'v'+f(Math.max(1,y2-y1))+'h'+f(-bw)+'z', meche='M'+f(xc)+' '+f(Y(b[2]))+'V'+f(Y(b[3]));
+    if(b[4]>=b[1]){cu+=corps;wu+=meche}else{cd+=corps;wd+=meche}
+  });
+  [.25,.5,.75].forEach(function(k){gr+='M0 '+f(hk*k)+'H'+f(w)});
+  // les trades : le trait de l'entrée à la sortie (sur un liseré sombre, lisible sur les bougies), puis les triangles —
+  // l'entrée d'un long et la sortie d'un short sont des achats (bleus, pointe en haut), le reste des ventes (rouges)
+  var tk='', tg='', tr='', ab='', ar='', s=Math.max(3,Math.min(7,cw*.5)), avecTri=w/M.T.length>=6;
+  var tri=function(x,y,haut){var d=haut?s*1.6:-s*1.6;return 'M'+f(x)+' '+f(y)+'L'+f(x-s)+' '+f(y+d)+'L'+f(x+s)+' '+f(y+d)+'z'};
+  M.T.forEach(function(x){
+    var xe=X(x.e), xx=X(x.x), ye=Y(x.ent), yx=Y(x.sor), l='M'+f(xe)+' '+f(ye)+'L'+f(xx)+' '+f(yx);
+    tk+=l; if(x.net>=0)tg+=l; else tr+=l;
+    if(avecTri){if(x.sens!=='S'){ab+=tri(xe,ye,true);ar+=tri(xx,yx,false)}else{ar+=tri(xe,ye,false);ab+=tri(xx,yx,true)}}
+  });
+  var bd='';
+  if(bande){
+    var C=M.cum, mn=0, mx=0; C.forEach(function(c){if(c.n<mn)mn=c.n;if(c.n>mx)mx=c.n});
+    var rg=(mx-mn)||1, BY=function(v){return b0+bh*.1+(mx-v)/rg*bh*.8}, z=BY(0), pg='', pr='';
+    var trait=function(v,d){if(v>0)pg+=d;else if(v<0)pr+=d};
+    // en marches : à plat jusqu'à la sortie d'un trade, puis la marche (coupée à zéro quand elle le traverse)
+    var hor=function(x1,x2,v){if(x2>x1)trait(v,'M'+f(x1)+' '+f(BY(v))+'H'+f(x2))};
+    var ver=function(x,v1,v2){
+      if(v1===v2)return;
+      if((v1>=0&&v2>=0)||(v1<=0&&v2<=0)){trait(v1||v2,'M'+f(x)+' '+f(BY(v1))+'V'+f(BY(v2)));return}
+      trait(v1,'M'+f(x)+' '+f(BY(v1))+'V'+f(z)); trait(v2,'M'+f(x)+' '+f(z)+'V'+f(BY(v2)));
+    };
+    var px=0, pv=0;
+    C.forEach(function(c,i){if(!i)return;var xa=X(c.t);hor(px,xa,pv);ver(xa,pv,c.n);px=xa;pv=c.n});
+    hor(px,w,pv);
+    bd='<g class="bd"><path class="z" d="M0 '+f(z)+'H'+f(w)+'"/><path class="bg" d="'+pg+'"/><path class="br" d="'+pr+'"/></g>';
+  }
+  return '<svg class="cm-vg-s" viewBox="0 0 '+f(w)+' '+f(h)+'" preserveAspectRatio="none" focusable="false" aria-hidden="true">'
+    +'<path class="gr" d="'+gr+'"/>'
+    +'<g class="k"><path class="wu" d="'+wu+'"/><path class="wd" d="'+wd+'"/><path class="cu" d="'+cu+'"/><path class="cd" d="'+cd+'"/></g>'
+    +'<g class="tt"><path class="tk" d="'+tk+'"/><path class="tg" d="'+tg+'"/><path class="tr" d="'+tr+'"/><path class="ab" d="'+ab+'"/><path class="ar" d="'+ar+'"/></g>'
+    +bd+'</svg>';
+}
+// Pose la vignette d'une tuile (anim : elle se dévoile) ; sans bougies, la courbe de la séance revient.
+function cmVgPoser(el,anim){
+  var c=el&&el.querySelector('.cm-vg'); if(!c)return;
+  if(CM.vgRo)CM.vgRo.observe(c);
+  var M=CM.vgM[c.dataset.vg];
+  if(!M){el.classList.add('vg-ko');return}
+  var r=c.getBoundingClientRect(); if(r.width<24||r.height<24)return;
+  var bande=r.width>170;
+  c.innerHTML=cmVgSvg(M,r.width,r.height,bande);
+  c.dataset.ar=(r.height/r.width).toFixed(3); c.dataset.bd=bande?'1':'0';
+  el.classList.add('vg');
+  if(anim&&!cmCalme()){el.classList.add('vg-in');setTimeout(function(){el.classList.remove('vg-in')},1300)}
+}
+function cmVgLire(el){
+  var c=el.querySelector('.cm-vg'), pid=c&&c.dataset.vg; if(!pid)return;
+  cmVgModele(pid).then(function(){if(!el.isConnected||el.classList.contains('vg'))return;cmVgPoser(el,!CM.vgVus[pid]);CM.vgVus[pid]=1});
+}
+function cmVgVoir(root){
+  root=root||document; if(!root.querySelectorAll)return;
+  var L=root.querySelectorAll('.cm-tuile.a-vg:not(.vg):not(.vg-ko)'); if(!L.length)return;
+  // une tuile qui change de forme (le téléphone tourné, une grande tuile) se redessine à sa nouvelle taille
+  if(!CM.vgRo&&'ResizeObserver' in window)CM.vgRo=new ResizeObserver(function(es){
+    es.forEach(function(en){
+      var c=en.target, el=c.closest('.cm-tuile'); if(!el||!c.isConnected)return;
+      var w=en.contentRect.width, h=en.contentRect.height; if(w<24||h<24||!cmVgOk(c.dataset.vg))return;
+      if(!el.classList.contains('vg')||Math.abs(h/w-Number(c.dataset.ar||0))>.02||(w>170?'1':'0')!==c.dataset.bd)cmVgPoser(el,false);
+    });
+  });
+  var neuves=[];
+  L.forEach(function(el){var c=el.querySelector('.cm-vg');if(!c)return;if(cmVgOk(c.dataset.vg))cmVgPoser(el,false);else neuves.push(el)});
+  if(!neuves.length)return;
+  if(!('IntersectionObserver' in window)){neuves.forEach(cmVgLire);return}
+  // lue un peu avant d'être vue (le relevé arrive à temps), dessinée quand on la voit (le dévoilement se voit)
+  if(!CM.vgIoP)CM.vgIoP=new IntersectionObserver(function(es,ob){es.forEach(function(en){if(!en.isIntersecting)return;ob.unobserve(en.target);var c=en.target.querySelector('.cm-vg');if(c)cmVgModele(c.dataset.vg)})},{rootMargin:'480px 0px'});
+  if(!CM.vgIo)CM.vgIo=new IntersectionObserver(function(es,ob){es.forEach(function(en){if(!en.isIntersecting)return;ob.unobserve(en.target);cmVgLire(en.target)})},{threshold:.15});
+  neuves.forEach(function(el){CM.vgIoP.observe(el);CM.vgIo.observe(el)});
 }
 function cmMurHTML(L,cle,vide){
   CM.listes=CM.listes||{};
@@ -1738,7 +1905,10 @@ function spPageHTML(){
   const nPub=posts.length, dem=P.moi?sfDemandes():[];
   const ong=function(v,l,ic,n){return '<button type="button" role="tab" aria-selected="'+(tab===v)+'" class="'+(tab===v?'on':'')+'" onclick="sf.svTab=\''+v+'\';renderCommu()">'+cmI(ic)+'<span>'+l+'</span>'+(n!=null?'<em>'+n+'</em>':'')+'</button>'};
   var corps='';
-  if(tab==='trophees')corps='<section class="cm-ig-sec"><h3 class="cm-h3">Vitrine de trophées <span>'+nbOk+' sur '+troph.length+'</span></h3>'+spTropheesHTML(troph)+'</section>';
+  // Les trophées : sa carte de trader (le Pass, pass-cosmetiques.js) puis sa vitrine.
+  if(tab==='trophees')corps=(typeof psCarteDe==='function'?'<section class="cm-ig-sec cm-ig-carte"><h3 class="cm-h3">Carte de trader <span>'+esc(typeof psSaison==='function'?'Saison '+psSaison().n+' · '+psSaison().nom:'')+'</span></h3>'+psCarteDe(uid,'ps-tc-pf')
+      +(P.moi?'<div class="ps-tc-act"><button type="button" class="cm-btn" onclick="psCartePartager()">'+cmI('partage')+'Partager ma carte</button><button type="button" class="cm-btn" onclick="psOuvrir(\'collection\')">'+cmI('crayon')+'La personnaliser</button></div>':'')+'</section>':'')
+    +'<section class="cm-ig-sec"><h3 class="cm-h3">Vitrine de trophées <span>'+nbOk+' sur '+troph.length+'</span></h3>'+spTropheesHTML(troph)+'</section>';
   else if(tab==='replays')corps=cmrGrilleHTML(posts,'pf:'+uid,P.moi);
   else if(tab==='enregistres'){
     cmFavsCharger();
@@ -1758,13 +1928,14 @@ function spPageHTML(){
   const s=function(n,m){return n>1?m+'s':m};
   return '<div class="cm-pf cm-ig" data-casse="non" style="--hc:'+C[0]+';--sc:'+C[1]+'%">'
     +(uid!==moi?'<button type="button" class="cm-retour" onclick="sfProfilRetour()">'+cmI('gauche')+'Retour</button>':'')
-    +'<section class="cm-pf-hero cm-ig-h" aria-label="Profil de '+esc(P.nom)+'">'
+    +'<section class="cm-pf-hero cm-ig-h'+(typeof psBanDe==='function'&&psBanDe(uid)?' ps-ban ps-'+psBanDe(uid):'')+'" aria-label="Profil de '+esc(P.nom)+'">'
+      +(typeof psBanX==='function'&&typeof psBanDe==='function'?psBanX(psBanDe(uid)):'')
       +'<div class="cm-ig-top">'
         +(live?'<span class="cm-pf-bl cm-ig-av cml-live" role="button" tabindex="0" onclick="cmlVoir(\''+esc(uid)+'\')" onkeydown="cmEntree(event)" aria-label="'+esc(P.moi?'Tu es en direct : ce que voient tes abonnés':P.nom+' est en direct : voir sa séance')+'" data-tip="'+(P.moi?'Ce que voient tes abonnés':'En direct : voir sa séance')+'">'+svBouclier(uid,P.nom,'xl')+'<i class="cml-pastille" aria-hidden="true">EN DIRECT</i>'
           :'<span class="cm-pf-bl cm-ig-av'+(story?' story':'')+'"'+(story?' role="button" tabindex="0" onclick="sfStoryOuvrir('+iSt+')" onkeydown="cmEntree(event)" aria-label="Voir sa dernière séance" data-tip="Voir sa dernière séance"':'')+'>'+svBouclier(uid,P.nom,'xl'))
           +(verifie||nSv?'<span class="cm-pf-ok" data-tip="'+esc('Trader vérifié : '+vMot)+'">'+cmI('verifie')+'</span>':'')+'</span>'
         +'<div class="cm-ig-id">'
-          +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
+          +'<div class="cm-ig-l1"><h2>'+esc(P.nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+(st.serie>=2?'<span class="cm-serie" data-tip="'+st.serie+' séances vertes d’affilée">'+cmI('flamme')+st.serie+'</span>':'')+'</h2>'
             +'<div class="cm-pf-act">'+(P.moi?'<button type="button" class="cm-btn cm-pf-edit" onclick="spEditer()">'+cmI('crayon')+'Modifier le profil</button>'
                 :'<button type="button" class="cm-btn c cm-pf-suivre'+(e.on?' on':' cm-dore')+'" onclick="sfSuivre(\''+esc(uid)+'\')">'+(e.on?cmI('check'):cmI('suivre'))+e.l+'</button>'
                   +(typeof cmmAvec==='function'?'<button type="button" class="cm-btn cm-pf-msg" onclick="cmmAvec(\''+esc(uid)+'\')">'+cmI('avion')+'Message</button>':''))
@@ -1775,8 +1946,10 @@ function spPageHTML(){
             +'<button type="button" onclick="spListe(\''+esc(uid)+'\',\'suivis\')"><b>'+P.suivis.length+'</b><span>'+s(P.suivis.length,'abonnement')+'</span></button>'
           +'</div>'
           +'<div class="cm-ig-bio">'
+            +(typeof psTitreDe==='function'?psTitreDe(uid,'cm-ig-titre'):'')
             +(lignes?'<div class="cm-pf-lis">'+lignes+'</div>':'')
             +(P.bio?'<p class="cm-pf-bio">'+sfTexteHTML(P.bio)+'</p>':(P.moi?'<p class="cm-pf-bio vide">Ajoute une bio dans « Modifier le profil ».</p>':''))
+            +(typeof psCitationDe==='function'?psCitationDe(uid,'cm-ig-cit'):'')
             +(P.tags.length?'<div class="cm-pf-tags">'+P.tags.map(function(t){return '<span>'+esc(t)+'</span>'}).join('')+'</div>':'')
             +firmes
           +'</div>'

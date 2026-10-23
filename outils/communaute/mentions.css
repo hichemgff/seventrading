@@ -1,0 +1,26 @@
+/* ══════════════════════════════════════════════════════════════════════
+   TAGUER UN TRADER (mentions.js) — la liste qui s'ouvre en écrivant « @ »,
+   au verre épais d'Apple (celle des menus), et la mention dans un texte.
+   ══════════════════════════════════════════════════════════════════════ */
+.cmn-pop{position:fixed;z-index:5300;display:flex;flex-direction:column;gap:2px;width:300px;max-width:calc(100vw - 16px);padding:6px;border-radius:18px;
+  background:var(--ap-plaque,rgba(30,30,33,.86));-webkit-backdrop-filter:blur(36px) saturate(180%);backdrop-filter:blur(36px) saturate(180%);
+  border:1px solid rgba(255,255,255,.1);color:#fff;animation:cmn-entre .16s ease both}
+.cmn-pop[hidden]{display:none}
+@keyframes cmn-entre{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.cmn-o{display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 10px;border-radius:12px;border:0;background:none;color:#fff;text-align:left;cursor:pointer;font:inherit;min-width:0}
+.cmn-o.on{background:rgba(255,255,255,.12)}
+@media (hover:hover){.cmn-o:hover{background:rgba(255,255,255,.08)}.cmn-o.on:hover{background:rgba(255,255,255,.12)}}
+.cmn-o .cm-av{width:30px;height:30px;font-size:11px;flex:0 0 auto}
+.cmn-o-t{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
+.cmn-o-t b{font:650 14px/1.2 -apple-system,Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmn-o-t em{font:500 12px/1.2 -apple-system,Inter,sans-serif;font-style:normal;color:rgba(235,235,245,.6)}
+/* Une mention dans le texte d'une publication : en blanc gras, elle mène au profil. */
+.cm-men{font-weight:600;color:#fff}
+.cm-men[role=link]{cursor:pointer}
+@media (hover:hover){.cm-men[role=link]:hover{text-decoration:underline;text-decoration-color:rgba(255,255,255,.4);text-underline-offset:2px}}
+/* Le commentaire où l'on t'a mentionné s'allume une fois. */
+.cmn-vise{animation:cmn-vise 2.4s ease both;border-radius:12px}
+@keyframes cmn-vise{0%,100%{background-color:transparent}18%,62%{background-color:rgba(255,255,255,.09)}}
+@media (max-width:640px){.cmn-o{min-height:48px}}
+html.v2-calme .cmn-pop,html.v2-calme .cmn-vise{animation:none!important}
+@media (prefers-reduced-motion:reduce){.cmn-pop,.cmn-vise{animation:none!important}}

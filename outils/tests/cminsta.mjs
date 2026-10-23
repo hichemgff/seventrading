@@ -348,6 +348,29 @@ ok(X.sel==='explorer'&&X.tr&&X.t==='Explorer'&&X.tt==='Trouver vos traders'&&X.s
 ok(X.une[0]==='k-seance'&&['k-trader','k-analyse'].every(k=>X.une.includes(k))&&X.pts===X.une.length,'À la une : '+X.une.join(', ')+' (et leurs '+X.pts+' points)');
 ok(X.pc>=4&&X.mo>=4&&X.fc===3,'les traders à découvrir ('+X.pc+' cartes), les prop firms ('+X.fc+'), la mosaïque ('+X.mo+' tuiles)');
 ok(/^Tout \d+$/.test(X.ch[0])&&X.ch.some(c=>/^Séances \d+$/.test(c)),'les filtres de la mosaïque : '+X.ch.join(' · '));
+// À explorer : les vignettes (23 octobre 2026) — une séance publiée avec son graphique se montre en petit (ses bougies, ses
+// trades, la courbe du P&L dessous), son auteur en tête ; une citation, son auteur au pied.
+{const n0=bougies.length;
+ await p.evaluate(()=>document.querySelector('#ex-mo').scrollIntoView({block:'center'}));await p.waitForTimeout(1800);
+ const vg=await p.evaluate(()=>{const t=document.querySelector('#ex-mo .cm-tuile[data-pid="p10"]');if(!t)return null;
+   const s=t.querySelector('.cm-vg-s'), d=c=>(s&&s.querySelector('.'+c)&&s.querySelector('.'+c).getAttribute('d'))||'';
+   return {cls:t.className,svg:!!s,k:(d('cu')+d('cd')).length,tr:d('tk').length,tri:(d('ab')+d('ar')).length,bd:(d('bg')+d('br')).length,
+     cv:t.querySelector('.cm-t-cv')?getComputedStyle(t.querySelector('.cm-t-cv')).display:'',
+     au:!!t.querySelector('.cm-t-h.au .cm-t-av'),nom:(t.querySelector('.cm-t-h.au .cm-tuile-d b')||{}).textContent,jour:(t.querySelector('.cm-t-std')||{}).textContent||'',
+     lib:t.getAttribute('aria-label')}});
+ // (son relevé est lu un peu avant que la tuile ne paraisse : les bougies du MNQ ont pu être demandées avant n0)
+ ok(vg&&vg.svg&&/\bvg\b/.test(vg.cls)&&vg.k>20&&vg.tr>10&&vg.tri>10&&vg.cv==='none'&&bougies.some(x=>/^MNQ /.test(x)),'À explorer : la séance de SniperNQ en vignette — ses bougies, ses trades, la courbe du P&L à la place de la courbe seule ('+JSON.stringify(vg&&{k:vg.k,tr:vg.tr,tri:vg.tri,bd:vg.bd,cv:vg.cv,vg:/\bvg\b/.test(vg.cls),b:bougies.length-n0})+')');
+ ok(vg&&vg.au&&vg.nom==='SniperNQ'&&/·/.test(vg.jour)&&/SniperNQ/.test(vg.lib),'la vignette : son auteur en tête (photo et pseudo), le jour au bout de la ligne du bas');
+ const tx=await p.evaluate(()=>({au:document.querySelectorAll('#ex-mo .cm-tuile.texte .cm-t-au-b .cm-t-av').length,tx:document.querySelectorAll('#ex-mo .cm-tuile.texte').length}));
+ ok(tx.tx===0||tx.au===tx.tx,'une citation : son auteur au pied ('+tx.au+' sur '+tx.tx+')');
+ // Revenir à la mosaïque ne relit pas les bougies : la vignette est gardée.
+ const n1=bougies.length;await p.evaluate(()=>{exFiltre('tout')});await p.waitForTimeout(700);
+ ok(await p.evaluate(()=>!!document.querySelector('#ex-mo .cm-tuile[data-pid="p10"].vg .cm-vg-s'))&&bougies.length===n1,'la vignette redessinée sans relire les bougies');
+ await shot('explorer_vignettes');
+ // la tuile seule, de près (et ses voisines de la mosaïque)
+ await p.evaluate(()=>document.querySelector('#ex-mo .cm-tuile[data-pid="p10"]').scrollIntoView({block:'center'}));await p.waitForTimeout(400);
+ await p.locator('#ex-mo .cm-tuile[data-pid="p10"]').screenshot({path:S+'shots/cmi_vignette_'+W+'.png'});
+ await p.locator('#ex-mo').screenshot({path:S+'shots/cmi_mosaique_'+W+'.png'});}
 ok(await p.evaluate(()=>!/\$/.test([...document.querySelectorAll('.cm-xp-pc,.cm-xp-fc')].map(x=>x.innerText).join(' '))),'les traders et les prop firms : jamais un montant');
 ok(await p.evaluate(()=>!!document.querySelector('.cm-une.k-seance .cm-une-g[data-montant=seance] .cm-une-net')),'la séance à la une : son net publié (data-montant)');
 await shot('explorer');await controle('Explorer');
@@ -446,7 +469,8 @@ ok(await p.evaluate(()=>!document.querySelector('#cm-pv.on')&&!!document.activeE
 // ═══ 12. Mon profil : le mur de mes publications ═══
 await p.evaluate(()=>{window.scrollTo(0,0);sfProfil(sfMoi())});await p.waitForTimeout(1500);
 const mp=await p.evaluate(()=>({t:document.querySelectorAll('#cm-ig-c .cm-tuile').length,pay:document.querySelectorAll('#cm-ig-c .cm-tuile.pay').length,
-  n:document.querySelector('.cm-ig-n>button').innerText.replace(/\s+/g,' ')}));
+  n:document.querySelector('.cm-ig-n>button').innerText.replace(/\s+/g,' '),au:document.querySelectorAll('#cm-ig-c .cm-t-av').length}));
+ok(mp.au===0,'sur un mur, les tuiles ne redisent pas l’auteur ('+mp.au+')');
 ok(mp.t===7&&mp.pay>=2&&/^7 publications/.test(mp.n),'mon mur : mes 7 publications ('+mp.pay+' tuiles de payout), « '+mp.n+' »');
 await shot('profil');await controle('mon profil');
 ok(await p.evaluate(()=>!document.querySelector('#view-commu [title],#cm-pv [title],#cm-gv [title],#sf-prof [title]')),'aucune bulle title');

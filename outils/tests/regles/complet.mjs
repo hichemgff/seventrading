@@ -1,6 +1,7 @@
 // Le fichier de règles complet de la console Firebase (firestore.rules, à côté : les règles publiées avant le 19 octobre
-// 2026, plus les messages privés) dans l'émulateur Firestore de Google : les 50 scénarios des conversations, puis 28
-// contrôles des règles d'avant (elles ne changent pas). Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
+// 2026, plus les messages privés, plus les mentions du 23 octobre 2026) dans l'émulateur Firestore de Google : les 50
+// scénarios des conversations, 18 sur les mentions et le Pass publié, puis 28 contrôles des règles d'avant (elles ne
+// changent pas). Le jar cloud-firestore-emulator et @firebase/rules-unit-testing
 // s'installent hors du dépôt, comme pour conversations.mjs :
 //   java -jar cloud-firestore-emulator-v1.19.8.jar --host=127.0.0.1 --port=8095   puis   node complet.mjs 8095 [fichier]
 // Pour arrêter l'émulateur : son numéro de processus (pas pkill -f : le motif tue le shell).
@@ -98,6 +99,28 @@ await t('posts : deux d’un coup',assertFails(updateDoc(doc(B,'posts','p1'),{nC
 await t('posts : les cinq dernières en direct',assertSucceeds(getDocs(query(collection(B,'posts'),orderBy('cree','desc'),limit(5)))));
 await t('comments : répondre (avec re)',assertSucceeds(setDoc(doc(B,'posts','p1','comments','c2'),{uid:'bob',pseudo:'Bob',texte:'@Alice bien joué',cree:now,re:'c1'})));
 await t('comments : au nom d’un autre',assertFails(setDoc(doc(B,'posts','p1','comments','c3'),{uid:'alice',texte:'x',cree:now})));
+const nAvant=ok+ko;
+console.log('— Les mentions (@Pseudo), le Pass publié, les publications qui taguent');
+const men=(x)=>Object.assign({de:'alice',a:'bob',pid:'p1',t:'post',ps:'Alice',ex:'Bravo @Bob',cree:now},x||{});
+await t('mentions : taguer un trader',assertSucceeds(setDoc(doc(A,'mentions','m1'),men())));
+await t('mentions : dans un commentaire (cid)',assertSucceeds(setDoc(doc(A,'mentions','m2'),men({t:'com',cid:'c2'}))));
+await t('mentions : au nom d’un autre',assertFails(setDoc(doc(C,'mentions','m3'),men())));
+await t('mentions : se taguer soi-même',assertFails(setDoc(doc(A,'mentions','m4'),men({a:'alice'}))));
+await t('mentions : un champ en trop',assertFails(setDoc(doc(A,'mentions','m5'),men({pirate:1}))));
+await t('mentions : un extrait trop long',assertFails(setDoc(doc(A,'mentions','m6'),men({ex:'x'.repeat(201)}))));
+await t('mentions : le tagué lit les siennes',assertSucceeds(getDocs(query(collection(B,'mentions'),where('a','==','bob'),limit(50)))));
+await t('mentions : un autre ne les lit pas',assertFails(getDocs(query(collection(C,'mentions'),where('a','==','bob'),limit(50)))));
+await t('mentions : lister sans filtre',assertFails(getDocs(collection(C,'mentions'))));
+await t('mentions : le tagué en lit une',assertSucceeds(getDoc(doc(B,'mentions','m1'))));
+await t('mentions : un autre n’en lit pas une',assertFails(getDoc(doc(C,'mentions','m1'))));
+await t('mentions : la modifier',assertFails(updateDoc(doc(A,'mentions','m1'),{ex:'autre'})));
+await t('mentions : un autre ne l’efface pas',assertFails(deleteDoc(doc(C,'mentions','m1'))));
+await t('mentions : le tagué l’efface',assertSucceeds(deleteDoc(doc(B,'mentions','m1'))));
+await t('public : publier son Pass (pass)',assertSucceeds(updateDoc(doc(A,'public','alice'),{pass:{s:'S1',n:12,g:1900,l:'argent',w:{k:'2026-10-19',g:300},m:{k:'2026-10',g:900},d:{k:'2026-10-23',g:40},f:9,eq:{c:'c-or'}}})));
+await t('public : épingler (epingles)',assertSucceeds(updateDoc(doc(A,'public','alice'),{epingles:['p1']})));
+await t('posts : publier avec des mentions (men)',assertSucceeds(setDoc(doc(A,'posts','p4'),{uid:'alice',pseudo:'Alice',texte:'Bravo @Bob',cree:now,votes:{},nCom:0,men:['bob']})));
+await t('comments : un commentaire qui tague (men)',assertSucceeds(setDoc(doc(B,'posts','p1','comments','c4'),{uid:'bob',pseudo:'Bob',texte:'@Alice merci',cree:now,men:['alice']})));
+const nMen=ok+ko-nAvant;
 await t('direct : un abonné le lit',assertSucceeds(getDoc(doc(B,'direct','alice'))));
 await t('direct : un non-abonné non',assertFails(getDoc(doc(C,'direct','alice'))));
 await t('annuaire : lire une empreinte',assertSucceeds(getDoc(doc(C,'annuaire','h1'))));
@@ -109,6 +132,6 @@ await t('firmes : un membre n’écrit pas',assertFails(setDoc(doc(C,'firmes','a
 await t('firmes : un admin écrit',assertSucceeds(setDoc(doc(ADM,'firmes','apex'),{x:1})));
 await t('prive : l’abonné non accepté ne lit pas',assertFails(getDoc(doc(B,'prive','alice'))));
 await t('un visiteur ne lit pas les publications',assertFails(getDoc(doc(anon,'posts','p1'))));
-console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+(ok+ko-nConv)+' sur les règles d’avant)');
+console.log((ok)+' scénarios passent, '+ko+' échouent ('+nConv+' sur les messages privés, '+nMen+' sur les mentions et le Pass, '+(ok+ko-nConv-nMen)+' sur les règles d’avant)');
 await env.cleanup();
 process.exit(ko?1:0);
