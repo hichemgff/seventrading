@@ -238,10 +238,11 @@ await p.evaluate(()=>{const el=document.querySelector('#soc-host .cc-tr');el&&el
 await p.evaluate(K=>{
   const J=__db['public/u3'].stats.jours, ks=Object.keys(J).sort().reverse().slice(0,5);
   ks.forEach(i=>J[i].sv=1);
-  soc.onglet='classement';soc.periode='tout';soc.public=null;renderCommu();
+  // le classement des payouts (la Gloire du Pass est celui qui s'ouvre par défaut)
+  soc.onglet='classement';soc.clBoard='pay';soc.periode='tout';soc.public=null;renderCommu();
 },K);await pause(1800);
 {const c=await p.evaluate(()=>{const host=document.getElementById('soc-host'), o={};
-   host.querySelectorAll('.cc-cl-l,.cc-pod-c').forEach(el=>{const nom=(el.querySelector('.cc-cl-nom b,.cc-pod-n b')||{}).textContent;if(!nom)return;
+   host.querySelectorAll('.cc-cl-l,.cc-pod-c').forEach(el=>{const nom=(el.querySelector('.cc-cl-nom>b,.cc-pod-ps')||{}).textContent;if(!nom)return;
      const se=el.querySelector('.cc-cl-se,.cc-pod-sv');o[nom]={t:se?se.innerText.replace(/\s+/g,' ').trim():'',tip:se?se.getAttribute('data-tip')||'':'',sr:se?(se.querySelector('.cc-sr')||{}).textContent||'':'',
        lbl:el.getAttribute('aria-label')||''}});
    return {o,moi:(host.querySelector('.cc-moi')||{}).innerText||'',leg:(host.querySelector('.cc-cl-leg')||{}).innerText||'',pub:(__db['public/moi'].stats.jours||{})}});

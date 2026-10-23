@@ -73,6 +73,8 @@ async function socPublier(){
   if(typeof spFirmesMoi==='function'){plus.firmes=spFirmesMoi();var dp=spDepuisMoi();if(dp)plus.depuis=dp}
   // Ses publications épinglées en tête de son mur (vivant.js), trois au plus.
   if(Array.isArray(P.epingles)&&P.epingles.length)plus.epingles=P.epingles.slice(0,3);
+  // Le Pass (pass-donnees.js) : son niveau, sa Gloire de la saison, ce qu'il porte.
+  if(typeof psPublic==='function'){try{var ps=psPublic();if(ps)plus.pass=ps}catch(e){}}
   var neuf={};
   if(P.geoOn&&P.geo&&isFinite(P.geo.la)&&isFinite(P.geo.lo))neuf.geo={la:Math.round(P.geo.la*10)/10,lo:Math.round(P.geo.lo*10)/10};
   var L=[Object.assign({},pub,plus),pub];
@@ -485,7 +487,7 @@ function exFirmeOuvrir(k){
       +(u!==moi?'<button type="button" class="cm-suivre'+(x.on?' on':'')+'" onclick="sfSuivre(\''+esc(u)+'\').then(function(){exFirmeOuvrir(\''+esc(k)+'\')})">'+x.l+'</button>':'')+'</div>'};
   var P=F.posts.slice(0,12); CM.listes=CM.listes||{}; CM.listes.xpf=P.map(function(p){return p.id});
   // une tuile ouvre la publication en grand après avoir rangé la feuille
-  var tuiles=P.map(function(p){return cmTuileHTML(p,{liste:'xpf'}).replace('onclick="cmPostOuvrir(','onclick="spFermer(true);cmPostOuvrir(')}).join('');
+  var tuiles=P.map(function(p){return cmTuileHTML(p,{liste:'xpf',auteur:true}).replace('onclick="cmPostOuvrir(','onclick="spFermer(true);cmPostOuvrir(')}).join('');
   var el=cmCalqueOuvrir('<div class="cm-ov-fond" onclick="spFermer()"></div>'
     +'<div class="cm-sheet cm-sheet-l cm-xp-fs" role="dialog" aria-modal="true" aria-labelledby="cm-sh-t" tabindex="-1">'
       +'<header class="cm-sheet-h"><span class="cm-xp-fc-lg'+(L?' logo':'')+'" aria-hidden="true">'+(L||'<i>'+esc(sig)+'</i>')+'</span><h3 id="cm-sh-t">'+esc(F.nom)+'</h3><button type="button" class="cm-rond" onclick="spFermer()" aria-label="Fermer" data-focus>'+cmI('croix')+'</button></header>'
@@ -551,7 +553,7 @@ function exMosaiqueHTML(D){
   var gros=L.length>=5;
   return h+'<div class="cm-xp-ch" role="radiogroup" aria-label="Filtrer la mosaïque" onkeydown="exSegTouche(event)">'+F.map(function(x){var on=x.v===f;
       return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" onclick="exFiltre(\''+esc(x.v)+'\')">'+cmI(x.ic)+'<span>'+esc(x.l)+'</span><em>'+x.n+'</em></button>'}).join('')+'</div>'
-    +'<div class="cm-mur cm-xp-mo" data-carre id="ex-mo">'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp'})}).join('')+'</div></section>';
+    +'<div class="cm-mur cm-xp-mo" data-carre id="ex-mo">'+L.map(function(p,i){return cmTuileHTML(p,{big:gros&&(i%12===0||i%12===6),liste:'xp',auteur:true})}).join('')+'</div></section>';
 }
 function exFiltre(v){
   EX.f=v;

@@ -9,7 +9,8 @@ export async function communaute(p,opts={}){
     const imbrique=v=>Array.isArray(v)?v.some(x=>Array.isArray(x)||imbrique(x)):(v&&typeof v==='object'?Object.values(v).some(imbrique):false);
     const refuse=(f,chemin,v)=>{if(imbrique(v)){const e=new Error('Function '+f+'() called with invalid data. Nested arrays are not supported (found in document '+chemin+')');e.code='invalid-argument';window.__refus=(window.__refus||[]).concat(chemin);throw e}};
     const ecoutes=[];
-    const dmKo=p=>!!opts.dmKo&&/^conversations(\/|$)/.test(p||'');
+    // La règle des conversations absente (opts.dmKo) ; celle des mentions absente (window.__mentionsKo, mentions.mjs).
+    const dmKo=p=>(!!opts.dmKo&&/^conversations(\/|$)/.test(p||''))||(!!window.__mentionsKo&&/^mentions(\/|$)/.test(p||''));
     const relancer=()=>setTimeout(()=>ecoutes.forEach(L=>L.on&&L.tirer&&L.tirer()),5);
     window.__relancer=relancer;
     const F=window.fbFns=Object.assign({},window.fbFns||{},{

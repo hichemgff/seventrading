@@ -1325,6 +1325,9 @@ async function sfPublier(){
   if(I.length>1)plus.ni=I.length;
   if(s){plus.type='seance';plus.s=sfPourFirestore(s)}
   if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev; if(sd)plus.sd=sd;
+  // Les traders tagués (@pseudo, mentions.js) : ils sont prévenus.
+  var men=typeof cmnUids==='function'?cmnUids(texte):[];
+  if(men.length)plus.men=men;
   var mini=sfMini();
   try{
     var ref;
@@ -1347,6 +1350,7 @@ async function sfPublier(){
       pt.unshift(pay?'pay:'+pay.id:'chal:'+chal.id); d.social.partages=pt.slice(0,200);
       saveUserData(d);
     }
+    if(men.length&&typeof cmnNotifier==='function')cmnNotifier(men,{pid:ref.id,t:'post',ex:texte});
     soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.sd=null; sf.dans=''; sf.dansMain=false;
     var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;

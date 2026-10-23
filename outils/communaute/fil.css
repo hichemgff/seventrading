@@ -623,7 +623,7 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 .cm-tuile.img .cm-tuile-b{background:rgba(0,0,0,.42)}
 /* au survol (et au focus) : le voile, les likes et les commentaires au centre */
 .cm-tuile-n{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:6px;font-style:normal;font-size:clamp(13px,5.4cqi,19px);font-weight:700;
-  color:#fff;background:rgba(0,0,0,.5);opacity:0;transition:opacity .2s var(--cm-doux);pointer-events:none;font-variant-numeric:tabular-nums}
+  color:#fff;background:rgba(0,0,0,.36);opacity:0;transition:opacity .2s var(--cm-doux);pointer-events:none;font-variant-numeric:tabular-nums}
 .cm-tuile-n svg{width:1.2em;height:1.2em}
 .cm-tuile-n>span{display:inline-flex;align-items:center;gap:6px;margin:0}
 .cm-tuile-n>span:last-child{margin-left:clamp(10px,5cqi,22px)}
@@ -641,6 +641,39 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 .cm-t-net{font-size:clamp(15px,11.5cqi,64px);line-height:1;font-weight:700;letter-spacing:-.035em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cm-t-st{font-style:normal;font-size:clamp(10px,3.9cqi,15px);line-height:1.25;color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .cm-tuile.s .cm-t-ti{display:none}
+.cm-tuile.s .cm-t-st{max-width:100%}
+/* la vignette d'une séance (cmVgVoir, fil.js) : le graphique de sa publication en petit — les bougies, ses trades, la courbe
+   du P&L dessous ; de bord à bord, entre l'en-tête et le net. Tant qu'elle n'est pas lue, sa place reste vide ; sans
+   bougies, la courbe de la séance revient (vg-ko). */
+.cm-vg{position:absolute;left:0;right:0;top:15%;height:61%;z-index:0;pointer-events:none}
+.cm-tuile.a-vg:not(.vg-ko) .cm-t-cv{display:none}
+.cm-vg-s{display:block;width:100%;height:100%;overflow:visible}
+.cm-vg-s path{vector-effect:non-scaling-stroke}
+.cm-vg-s .gr{fill:none;stroke:rgba(255,255,255,.05);stroke-width:1px}
+.cm-vg-s .wu,.cm-vg-s .wd{fill:none;stroke-width:1px}
+.cm-vg-s .wu{stroke:#30D158}.cm-vg-s .wd{stroke:#FF453A}
+.cm-vg-s .cu{fill:#30D158}.cm-vg-s .cd{fill:#FF453A}
+.cm-vg-s .cu,.cm-vg-s .cd{stroke:none}
+.cm-vg-s .tk{fill:none;stroke:rgba(0,0,0,.62);stroke-width:4.5px;stroke-linecap:round}
+.cm-vg-s .tg,.cm-vg-s .tr{fill:none;stroke-width:1.8px;stroke-linecap:round}
+.cm-vg-s .tg{stroke:#30D158}.cm-vg-s .tr{stroke:#FF453A}
+.cm-vg-s .ab,.cm-vg-s .ar{stroke:rgba(0,0,0,.55);stroke-width:.9px;stroke-linejoin:round}
+.cm-vg-s .ab{fill:#4C8DFF}.cm-vg-s .ar{fill:#FF453A}
+.cm-vg-s .bd .z{fill:none;stroke:#3A3A3C;stroke-width:1px}
+.cm-vg-s .bg,.cm-vg-s .br{fill:none;stroke-width:2px;stroke-linecap:round;stroke-linejoin:round}
+.cm-vg-s .bg{stroke:#30D158}.cm-vg-s .br{stroke:#FF453A}
+/* la première fois qu'on la voit, elle se dévoile de gauche à droite */
+.cm-tuile.vg-in .cm-vg{animation:cm-vg-in .95s cubic-bezier(.22,.8,.24,1) both}
+@keyframes cm-vg-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+/* Explorer : l'auteur en tête (sa photo et son pseudo) ; le jour passe au bout de la ligne du bas */
+.cm-t-av{flex:0 0 auto;display:grid;place-items:center;width:clamp(16px,7.6cqi,28px);height:clamp(16px,7.6cqi,28px);border-radius:50%;overflow:hidden;background:#2C2C2E}
+.cm-t-av>.cm-av{width:100%;height:100%;border-radius:50%;font-size:clamp(7px,3.1cqi,11px)}
+.cm-tuile .cm-t-h.au{gap:clamp(5px,2.6cqi,9px)}
+.cm-t-h.au .cm-tuile-d{color:#fff}
+.cm-t-h.au .cm-tuile-d b,.cm-t-au-b b{font-weight:600}
+.cm-tuile .cm-t-cat.cm-t-au-b{display:flex;gap:.45em;min-width:0;max-width:100%}
+.cm-t-au-b .cm-tuile-d{min-width:0;font-size:inherit;color:#fff}
+.cm-t-au-b i{flex:0 0 auto;font-style:normal;white-space:nowrap}
 /* un payout (ou un challenge validé) sans image : une affiche — le logo de la firme, le montant en vert, « Certifié » */
 .cm-t-lg{position:relative;z-index:1;flex:0 0 auto;display:grid;place-items:center;width:clamp(30px,17cqi,96px);height:clamp(30px,17cqi,96px);border-radius:24%;overflow:hidden;
   background:#0D0D0F;border:1px solid rgba(255,255,255,.08);color:#fff}
@@ -689,6 +722,9 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 @container cmt (max-width:170px){
   .cm-t-st,.cm-t-sym,.cm-t-m,.cm-t-cert,.cm-t-q,.cm-t-cat,.cm-t-sur-x{display:none}
   .cm-t-cv{top:29%;height:40%}
+  .cm-vg{top:19%;height:57%}
+  .cm-tuile .cm-t-cat.cm-t-au-b{display:flex}
+  .cm-t-au-b i{display:none}
   .cm-t-cv .l{stroke-width:2.2px}
   .cm-t-p{-webkit-line-clamp:5}
   .cm-tuile.texte .cm-t-p{margin:auto 0}
@@ -699,8 +735,13 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
     font-size:clamp(17px,3.8cqi,28px);line-height:1.15;font-weight:650;letter-spacing:-.02em;color:#fff}
   .cm-t-cv{top:36%;height:32%}
   .cm-t-cv .l{stroke-width:3.5px}
+  .cm-vg{top:13%;height:68%}
+  .cm-tuile.a-ti .cm-vg{top:21%;height:60%}
   .cm-t-p{-webkit-line-clamp:7}
 }
+
+/* le jour de la ligne du bas part quand la tuile fait moins de 300 px (sa boîte de contenu, sans ses 7 % de marge : 258 px) */
+@container cmt (max-width:257px){.cm-t-std{display:none}}
 
 /* ── La page d'un profil ── */
 .cm-ig{width:100%;gap:22px}
@@ -982,9 +1023,11 @@ button.cm-hl-i:active .cm-hl-r{transform:scale(.95)}
 /* moins de mouvement : tout est à sa place, rien ne bouge */
 html.v2-calme :is(.cm-mur .cm-tuile,.cm-t-img,.cm-tuile-n,.cm-hl-r){transition:none}
 html.v2-calme .cm-mur .cm-tuile.cm-t-at{opacity:1;animation:none}
+html.v2-calme .cm-tuile.vg-in .cm-vg{animation:none}
 html.v2-calme .cm-pf.cm-entre *,html.v2-calme .cm-histo-b>div>i{animation:none!important}
 @media (prefers-reduced-motion:reduce){
   :is(.cm-mur .cm-tuile,.cm-t-img,.cm-tuile-n,.cm-hl-r){transition:none}
   .cm-mur .cm-tuile.cm-t-at{opacity:1;animation:none}
+  .cm-tuile.vg-in .cm-vg{animation:none}
   .cm-pf.cm-entre *,.cm-histo-b>div>i{animation:none!important}
 }
