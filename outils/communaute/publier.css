@@ -145,10 +145,34 @@
 .cm-g-h .cm-net{flex:0 0 auto;font-size:17px;font-weight:650;white-space:nowrap}
 .cm-g-ag{flex:0 0 auto;margin:-4px -6px 0 0;background:transparent}
 .cm-g-ag:hover{background:rgba(255,255,255,.08)}
-.cm-g-net{display:block;margin:8px 16px 10px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
-  font-size:34px;line-height:1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cm-g-net{display:block;margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:38px;line-height:1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg{margin:0!important;border-radius:0!important;border:0!important;background:transparent!important;background-image:none!important}
-html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:260px;background:none}
+html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:300px;background:none}
+/* Le net en grand et son récit sur la même ligne (23 octobre 2026) : pendant que la séance se rejoue, le net compte et le
+   récit dit le trade qui vient de sortir ; sous la souris (ou le doigt), le P&L à cet instant. Rien en mouvement réduit. */
+.cm-g-nl{display:flex;align-items:baseline;gap:12px;min-width:0;margin:8px 16px 10px}
+.cm-g-nl>.cm-g-net{flex:0 0 auto}
+.cm-g-net.nul{color:rgba(235,235,245,.6)}
+.cm-g-mo{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.3;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  opacity:0;transform:translateY(2px);transition:opacity .25s,transform .3s var(--cm-doux)}
+.cm-g-mo.on{opacity:1;transform:none}
+.cm-g-mo em{font-style:normal;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;margin-right:2px}
+.cm-g-mo b{font-weight:600;font-variant-numeric:tabular-nums}
+/* « Rejouer » dans l'en-tête, à côté d'« Agrandir » : seulement quand les bougies sont là, jamais en mouvement réduit. */
+.cm-g-rj{flex:0 0 auto;margin:-4px 0 0;background:transparent;display:none}
+.cm-g-rj:hover{background:rgba(255,255,255,.08)}
+.cm-g.rj-ok .cm-g-rj{display:grid}
+.cm-g.rj-joue .cm-g-rj svg{opacity:.5}
+/* La courbe du P&L de la séance, sous les bougies : son nom, discret, au-dessus de la bande. */
+.cm-g-bl{position:absolute;left:12px;top:calc((100% - 26px)*.73);z-index:2;display:none;font-size:11px;font-weight:600;color:var(--cm-mu2);pointer-events:none}
+.sg.a-eq .cm-g-bl{display:block}
+/* Les records attendent la fin du rejeu, puis paraissent un à un. */
+.cm-g.rj-att .cm-prs span{opacity:0;transform:translateY(6px)}
+.cm-g.rj-fin .cm-prs span{opacity:1;transform:none;transition:opacity .4s,transform .5s var(--cm-ressort)}
+.cm-g.rj-fin .cm-prs span:nth-child(2){transition-delay:.08s}.cm-g.rj-fin .cm-prs span:nth-child(3){transition-delay:.16s}
+html.v2-calme .cm-g-rj{display:none!important}
+@media (prefers-reduced-motion:reduce){.cm-g-rj{display:none!important}.cm-g-mo{transition:none}}
 .cm-g-sg .sg-etat{display:block;margin:0;padding:6px 16px 0;font-size:11.5px;color:var(--cm-mu)}
 .cm-g-sg .sg-etat:empty{display:none}
 .cm-g-rp{position:absolute;inset:0;padding:16px 0 10px;display:flex;align-items:flex-end}
@@ -175,7 +199,15 @@ html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:
 .cm-gv-ti{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cm-gv-ti b{font-size:17px;font-weight:650;letter-spacing:-.01em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cm-gv-ti span{font-size:12.5px;color:var(--cm-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cm-gv-h .cm-net{flex:0 0 auto;font-size:24px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+.cm-gv-h .cm-net{flex:0 0 auto;font-size:24px;font-weight:650;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cm-gv-h .cm-net.nul{color:rgba(235,235,245,.6)}
+.cm-gv-h>.cm-g-mo{flex:0 1 auto;text-align:right;max-width:40%}
+.cm-gv-rj{display:none}
+.cm-gv-c.rj-ok .cm-gv-rj{display:inline-flex}
+.cm-gv-rj svg{width:15px;height:15px}
+@media (max-width:560px){.cm-gv-h>.cm-g-mo{display:none}}
+html.v2-calme .cm-gv-rj{display:none!important}
+@media (prefers-reduced-motion:reduce){.cm-gv-rj{display:none!important}}
 .cm-gv-h>.cm-rond{flex:0 0 auto}
 .cm-gv-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px}
 .cm-gv-k{display:flex;flex-wrap:wrap;gap:4px 16px;margin-left:auto;font-size:12.5px;color:var(--cm-mu)}
@@ -434,8 +466,10 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-gv-h .cm-net{font-size:20px}
   .cm-gv-k{margin-left:0}
   .cm-gv-lh,.cm-gv-li{grid-template-columns:56px 76px minmax(0,1fr) 80px;padding:0 10px;font-size:12.5px}
-  html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:220px}
-  .cm-g-net{font-size:30px}
+  html.v2 :is(#soc-host,#cm-pv,#sf-prof) .cm-g .sg.sg-com.cm-g-sg .sg-zone{height:250px}
+  .cm-g-net{font-size:32px}
+  .cm-g-nl{gap:10px}
+  .cm-g-mo{font-size:12.5px}
   .cm-pb-v{font-size:19px}
   .cm-ev{padding:20px 16px 16px}
   .cm-ev-t{font-size:26px}
@@ -464,7 +498,7 @@ html.v2 #cm-gv .sg.sg-com.cm-gv-sg .sg-zone{height:clamp(300px,calc(100dvh - 420
   .cm-ci .cm-rond.mini svg{position:relative;z-index:1}
   .cm-gv-h>.cm-rond{width:40px;height:40px}
   .cm-pk .cm-lien{min-height:40px}
-  .cm-g-ag{width:40px;height:40px}
+  .cm-g-ag,.cm-g-rj{width:40px;height:40px}
   .cm-pv-bar .cm-rond{width:40px;height:40px}
 }
 html.v2-calme :is(.cm-pv,.cm-gv) *,html.v2-calme :is(.cm-pv,.cm-gv) *::before,html.v2-calme :is(.cm-pv,.cm-gv) *::after{animation:none!important;transition:none!important}

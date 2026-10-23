@@ -55,6 +55,7 @@ async function socPublier(){
       if(P.tags&&P.tags.length)complet.tags=P.tags.slice(0,8);
       if(P.couv)complet.couv=P.couv|0;
       if(typeof spFirmesMoi==='function'){complet.firmes=spFirmesMoi();var dp0=spDepuisMoi();if(dp0)complet.depuis=dp0}
+      if(Array.isArray(P.epingles)&&P.epingles.length)complet.epingles=P.epingles.slice(0,3);
       try{await F.setDoc(F.doc(window.fbDb,'prive',currentUser.uid),complet)}
       catch(e){console.warn('profil privé : collection « prive » refusée par les règles Firestore',e.code)}
     }
@@ -70,6 +71,8 @@ async function socPublier(){
   if(P.couv)plus.couv=P.couv|0;
   plus.suivis=(P.suivis||[]).slice(0,500);
   if(typeof spFirmesMoi==='function'){plus.firmes=spFirmesMoi();var dp=spDepuisMoi();if(dp)plus.depuis=dp}
+  // Ses publications épinglées en tête de son mur (vivant.js), trois au plus.
+  if(Array.isArray(P.epingles)&&P.epingles.length)plus.epingles=P.epingles.slice(0,3);
   var neuf={};
   if(P.geoOn&&P.geo&&isFinite(P.geo.la)&&isFinite(P.geo.lo))neuf.geo={la:Math.round(P.geo.la*10)/10,lo:Math.round(P.geo.lo*10)/10};
   var L=[Object.assign({},pub,plus),pub];
@@ -112,6 +115,7 @@ function exRendre(host){
   host.innerHTML='<div class="cm-xp'+(arrivee?' cm-xp-arr':'')+'" data-casse="non">'
     +exTeteHTML()
     +exUneHTML(D)
+    +(typeof cmrRangHTML==='function'?cmrRangHTML('explorer'):'')
     +exTradersHTML(D)
     +exFirmesHTML(D)
     +exMosaiqueHTML(D)

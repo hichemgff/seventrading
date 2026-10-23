@@ -26,8 +26,8 @@ html :is(.cpb-doc,#cpb-print){--jd-cs:dark;color-scheme:dark!important}
 html.v2.clair :is(.mtp-scene,.mt-bl,.mt-jr li,.mt-bc,.mt-nx-p,.mt-nx-sv li,.mt-b,.mt-bf-l,.mt-ombre,.mt-chip-b){
   --mt-ct:color-mix(in oklab,var(--mt-c,#1D1D1F) 56%,#000);--mt-ci:color-mix(in oklab,var(--mt-c,#1D1D1F) 64%,#000)}
 /* Les moments plein écran qui se regardent dans le noir, comme un film : la visionneuse des stories, le rejeu en plein
-   écran de Comparer, le compte à rebours du Mode Trading. */
-html.v2.clair :is(#sf-story,#wow-cine,#mt-cine){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
+   écran de Comparer, le compte à rebours du Mode Trading, le lecteur des Replays et leurs affiches (des images). */
+html.v2.clair :is(#sf-story,#wow-cine,#mt-cine,#cm-rl,.cmr-t){--jd-cs:dark;color-scheme:dark;color:var(--v-ink,#fff)}
 /* La carte du Nasdaq 100 du Mode Trading : le dessin de TradingView, gardé tel quel par l'utilisateur (le cadre noir, les
    sept crans pleins, le symbole et la variation en blanc) ; en clair, elle le garde, comme un écran posé dans la salle — ses
    jumelles claires mettaient le texte en noir sur des cases rouge et vert foncé. La carte qui arrive, elle, suit la salle. */

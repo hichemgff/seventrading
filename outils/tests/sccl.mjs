@@ -1,8 +1,8 @@
-// Communauté → Classement des payouts (18 octobre 2026 : « pour les classements laisser seulement les payouts », « seuls
-// les payouts avec un certificat sont comptabilisés ») : podium (médailles or / argent / bronze), rangs, ta place mise en
-// avant, périodes en pastilles, plus de critère « Jours verts » ; un payout sans le certificat de la prop firm (rangé dans
-// le coffre-fort) ne compte pas, « Certifier » l'ajoute ; aucun montant (ni $ ni €), profils privés exclus ; rien de
-// natif, rien ne déborde.
+// Communauté → le Classement, section par section (23 octobre 2026, la structure du classement de Lucid à notre matière) :
+// les trois choix (Payouts · Challenges validés, la période, Tous · Mes abonnements), la période en chiffres, le champion,
+// les 2e et 3e (médailles d'or, d'argent et de bronze, visibles), le classement complet, les records, ta place ; seuls les
+// payouts certifiés comptent (« Certifier » l'ajoute), les challenges validés publiés jour par jour (comptes réels) ;
+// aucun montant (ni $ ni €), profils privés exclus ; le clavier ; rien de natif, rien ne déborde.
 //   node sccl.mjs [largeur hauteur]   (1440 900 par défaut ; aussi 1280 800, 390 844, 360 740)
 import {ouvrir,empireGros,S} from './base.mjs';
 import {communaute} from './sfmock.mjs';
@@ -26,56 +26,111 @@ await p.evaluate(()=>{
 });
 await p.waitForTimeout(1800);
 const lire=()=>p.evaluate(()=>{
-  const host=document.getElementById('soc-host');
-  const noms=[...host.querySelectorAll('.cc-pod-c:not(.vide) .cc-pod-n b,.cc-cl-l .cc-cl-nom b')].map(b=>b.textContent);
-  return {txt:host.innerText,noms,
-    pod:[...host.querySelectorAll('.cc-pod-c')].map(c=>c.classList.contains('vide')?'vide':(c.className.match(/\bp(\d)\b/)||[])[1]),
-    med:[...host.querySelectorAll('.cc-pod-c .cc-med')].map(m=>(m.className.match(/\bm(\d)\b/)||[])[1]),
-    vals:[...host.querySelectorAll('.cc-pod-c.p1 .cc-pod-v b,.cc-pod-c.p2 .cc-pod-v b,.cc-pod-c.p3 .cc-pod-v b')].map(b=>+b.textContent),
-    podVals:['p1','p2','p3'].map(k=>{const b=host.querySelector('.cc-pod-c.'+k+' .cc-pod-v b');return b?+b.textContent:null}),
-    listVals:[...host.querySelectorAll('.cc-cl-b:not(.nc) .cc-cl-v b')].map(b=>+b.textContent),
-    rangs:[...host.querySelectorAll('.cc-cl-b:not(.nc) .cc-cl-rg')].map(r=>+r.textContent),
-    moi:(host.querySelector('.cc-moi')||{}).innerText||'',moiOff:!!host.querySelector('.cc-moi.off'),
-    moiSurligne:!!host.querySelector('.cc-pod-c.moi,.cc-cl-l.moi'),
-    per:(host.querySelector('[data-focus^="per-"][aria-checked=true]')||{}).dataset?.focus,
-    crit:(host.querySelector('[data-focus^="crit-"][aria-checked=true]')||{}).dataset?.focus,
-    h2:(host.querySelector('.cc-cl-tete h2')||{}).textContent};
+  const host=document.getElementById('soc-host'), q=s=>host.querySelector(s), qa=s=>[...host.querySelectorAll(s)];
+  const vis=e=>{if(!e)return false;const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>4&&r.height>4&&c.opacity==='1'&&c.visibility!=='hidden'&&c.position!=='fixed'};
+  const med=e=>{const m=e&&e.querySelector('.cc-med');return m?((m.className.match(/\bmed(\d)\b/)||[])[1]||'?')+(vis(m)?'':'(cachée)'):''};
+  return {txt:host.innerText,
+    noms:qa('.cc-cl-tab .cc-cl-l .cc-cl-nom b').map(b=>b.textContent),
+    sans:qa('.cc-cl-p .cc-cl-nom b').map(b=>b.textContent),
+    champ:q('.cc-champ')?{nom:q('.cc-champ-n>b').textContent,v:+q('.cc-champ-v b').textContent,med:med(q('.cc-champ-av')),moi:q('.cc-champ').classList.contains('moi')}:null,
+    duo:qa('.cc-duo-c').map(c=>c.classList.contains('vide')?{vide:true,med:med(c)}:{nom:c.querySelector('.cc-duo-n>b').textContent,v:+c.querySelector('.cc-duo-v b').textContent,med:med(c)}),
+    vals:qa('.cc-cl-tab .cc-cl-l .cc-cl-c.k0 b').map(b=>+b.textContent),
+    medsT:qa('.cc-cl-tab .cc-cl-l .cc-cl-rg').slice(0,3).map(r=>med(r)),
+    rangs:qa('.cc-cl-tab .cc-cl-l .cc-cl-rg').map(r=>r.querySelector('.cc-med')?+r.querySelector('.cc-med b').textContent:+r.textContent),
+    moi:(q('.cc-moi')||{}).innerText||'',moiOff:!!q('.cc-moi.off'),
+    moiSurligne:!!q('.cc-cl-tab .cc-cl-l.moi'),
+    per:(q('[data-focus^="per-"][aria-checked=true]')||{}).dataset?.focus,
+    brd:(q('[data-focus^="brd-"][aria-checked=true]')||{}).dataset?.focus,
+    qui:(q('[data-focus^="qui-"][aria-checked=true]')||{}).dataset?.focus,
+    crit:(q('[data-focus^="crit-"][aria-checked=true]')||{}).dataset?.focus,
+    som:qa('.cc-som-c').map(c=>+c.querySelector('b').textContent),
+    recs:qa('.cc-rec-c').map(c=>({t:c.querySelector('.cc-rec-t').textContent,v:(c.querySelector('.cc-rec-v b,b.cc-rec-v')||{}).textContent,
+      qui:(c.querySelector('.cc-rec-q>b')||{}).textContent||'',vide:c.classList.contains('vide')})),
+    hist:qa('.cc-champ .cc-hb-c').length,
+    h2:(q('.cc-cl-tete h2')||{}).textContent};
 });
 const desc=l=>l.every((v,i)=>i===0||l[i-1]>=v);
-// 1. Depuis le début, aux payouts
+// 1. Depuis le début, aux payouts : la structure du classement de Lucid (les choix, la période en chiffres, le champion,
+// ses deux dauphins, le classement complet, les records)
 const a=await lire();
-console.log(JSON.stringify({pod:a.pod,med:a.med,podVals:a.podVals,listVals:a.listVals,moi:a.moi.replace(/\s+/g,' ')}));
+console.log(JSON.stringify({champ:a.champ,duo:a.duo,vals:a.vals,medsT:a.medsT,som:a.som,moi:a.moi.replace(/\s+/g,' ')}));
 ok(!/[$€]/.test(a.txt),'aucun montant dans le classement (ni $ ni €)');
 ok(!a.noms.includes('Fantome')&&!a.noms.includes('Discret')&&a.noms.length===7,'profils privés et « ne pas apparaître » exclus ('+a.noms.length+' traders classés)');
-ok(a.pod.join(',')==='2,1,3'&&a.med.join(',')==='2,1,3','podium : 2e, 1er, 3e, médailles d’argent, d’or et de bronze');
-ok(desc(a.podVals.concat(a.listVals))&&desc(a.rangs.map(r=>-r)),'rangs dans l’ordre, du plus de payouts au moins ('+a.podVals.concat(a.listVals).join(' ')+')');
+ok(a.brd==='brd-pay'&&a.per==='per-tout'&&a.qui==='qui-tous','les trois choix : Payouts, Depuis le début, Tous les traders ('+[a.brd,a.per,a.qui]+')');
+ok(a.champ&&a.champ.nom===a.noms[0]&&a.champ.v===a.vals[0]&&a.champ.med==='1','le champion : '+JSON.stringify(a.champ)+', la médaille d’or');
+ok(a.duo.length===2&&a.duo[0].nom===a.noms[1]&&a.duo[1].nom===a.noms[2]&&a.duo[0].med==='2'&&a.duo[1].med==='3','les 2e et 3e côte à côte, médailles d’argent et de bronze visibles ('+JSON.stringify(a.duo)+')');
+ok(a.medsT.join(',')==='1,2,3','le classement complet : les trois premiers à leur médaille, toutes visibles ('+a.medsT.join(',')+')');
+ok(desc(a.vals)&&a.rangs.every((r,i)=>i===0||r>=a.rangs[i-1]),'rangs dans l’ordre, du plus de payouts au moins ('+a.vals.join(' ')+')');
 ok(/1er/.test(a.moi)&&/sur 7/.test(a.moi)&&a.moiSurligne,'ta place mise en avant : « '+a.moi.replace(/\s+/g,' ')+' », ta ligne surlignée');
-{const c=await p.evaluate(()=>({n:window.__nCert,pub:__db['public/moi'].stats.nPay,pod:+(document.querySelector('#soc-host .cc-pod-c.moi .cc-pod-v b,#soc-host .cc-cl-l.moi .cc-cl-v b')||{}).textContent,
+ok(a.som.length===4&&a.som[0]===a.vals.reduce((x,y)=>x+y,0)&&a.som[3]>0,'la période en chiffres : '+a.som.join(' · ')+' (payouts certifiés = la somme du classement)');
+ok(a.recs.length===6&&a.recs[0].qui===a.noms[0]&&+a.recs[0].v===a.vals[0]&&a.recs.some(r=>r.vide),'les records : '+a.recs.map(r=>r.t+' '+(r.vide?'à prendre':r.v+' · '+r.qui)).join(' | '));
+ok(a.hist===12,'le champion : ses payouts certifiés mois par mois sur 12 mois ('+a.hist+' barres)');
+{const c=await p.evaluate(()=>({n:window.__nCert,pub:__db['public/moi'].stats.nPay,cl:+(document.querySelector('#soc-host .cc-cl-tab .cc-cl-l.moi .cc-cl-c.k0 b')||{}).textContent,
    crit:document.querySelectorAll('#soc-host [data-focus^="crit-"]').length,cert:(document.querySelector('#soc-host .cc-cert')||{}).innerText||''}));
- ok(c.pub===c.n&&c.pod===c.n,'seuls les payouts certifiés comptent : '+c.n+' sur '+(c.n+2)+' (profil publié : '+c.pub+', classement : '+c.pod+')');
+ ok(c.pub===c.n&&c.cl===c.n,'seuls les payouts certifiés comptent : '+c.n+' sur '+(c.n+2)+' (profil publié : '+c.pub+', classement : '+c.cl+')');
  ok(!c.crit&&/2 payouts sans certificat/.test(c.cert)&&/Certifier/.test(c.cert),'plus de critère « Jours verts » ; « '+c.cert.replace(/\s+/g,' ')+' »');}
 await p.screenshot({path:S+'shots/sccl_'+W+'.png'});
 // « Ta place » amène à ta ligne et la fait briller
 await p.click('#soc-host .cc-moi');await p.waitForTimeout(250);
-ok(await p.evaluate(()=>!!document.querySelector('#soc-host .moi.flash')),'« Ta place » : ta ligne s’allume');
-// 2. Toutes les périodes : jamais de montant, toujours dans l’ordre
-const per=['jour','semaine','mois','tout'];
+ok(await p.evaluate(()=>!!document.querySelector('#soc-host .cc-cl-tab .cc-cl-l.moi.flash')),'« Ta place » : ta ligne du classement complet s’allume');
+// Un clic sur le champion ouvre son profil
+{const u=await p.evaluate(()=>{document.querySelector('#soc-host .cc-champ').click();return sf.profil});
+ ok(!!u,'un clic sur le champion ouvre son profil ('+u+')');
+ await p.evaluate(()=>{sf.profil=null;soc.onglet='classement';renderCommu()});await p.waitForTimeout(200);}
+// 2. Toutes les périodes, les deux classements, les deux portées : jamais de montant, toujours dans l’ordre
 let tous=true, ordres=true, seg=true;
-for(const x of per){
-  await p.evaluate(x=>{soc.periode=x;renderCommu()},x);await p.waitForTimeout(150);
+for(const brd of ['pay','chal'])for(const qui of ['tous','abos'])for(const x of ['jour','semaine','mois','tout']){
+  await p.evaluate(([b,q,x])=>{soc.clBoard=b;soc.clQui=q;soc.periode=x;renderCommu()},[brd,qui,x]);await p.waitForTimeout(80);
   const r=await lire();
-  if(/[$€]/.test(r.txt)){tous=false;console.log('  montant :',x)}
-  if(!desc(r.podVals.filter(v=>v!=null).concat(r.listVals))){ordres=false;console.log('  ordre :',x,r.podVals,r.listVals)}
-  if(r.per!=='per-'+x)seg=false;
+  if(/[$€]/.test(r.txt)){tous=false;console.log('  montant :',brd,qui,x)}
+  if(!desc(r.vals)){ordres=false;console.log('  ordre :',brd,qui,x,r.vals)}
+  if(r.per!=='per-'+x||r.brd!=='brd-'+brd||r.qui!=='qui-'+qui)seg=false;
 }
-ok(tous,'aucun montant sur les 4 périodes');
-ok(ordres,'classement dans l’ordre sur chaque période');
-ok(seg,'la période choisie est allumée (aria-checked)');
-// 3. Au clavier : flèches dans les pastilles de période, le focus suit
+ok(tous,'aucun montant : 2 classements × 2 portées × 4 périodes');
+ok(ordres,'classement dans l’ordre partout');
+ok(seg,'les choix allumés (aria-checked) suivent');
+// 3. Les challenges validés : publiés jour par jour (comptes réels), le classement suit ; une période les filtre
+await p.evaluate(()=>{
+  const auj=todayISO(), mois=auj.slice(0,8)+'01';
+  // SniperNQ : deux challenges validés ce mois-ci ; Marco.ES : un aujourd'hui
+  const j3=__db['public/u3'].stats.jours; j3[mois]=Object.assign({},j3[mois]||{},{cv:2});
+  const j5=__db['public/u5'].stats.jours; j5[auj]=Object.assign({},j5[auj]||{},{cv:1});
+  soc.public=null;soc.clBoard='pay';soc.clQui='tous';soc.periode='tout';renderCommu();
+});
+await p.waitForTimeout(1500);
+const cv=await p.evaluate(()=>{
+  const d=getUserData(), A=Object.values(d.accounts||{}).filter(a=>a.state==='passed'&&!estDemo(a)&&a.passedAt);
+  const J=__db['public/moi'].stats.jours, lim=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
+  const pub=Object.keys(J).reduce((s,i)=>s+(Number(J[i].cv)||0),0), att=A.filter(a=>String(a.passedAt).slice(0,10)>=lim).length;
+  return {pub,att,val:__db['public/moi'].stats.val,cvSe:__db['public/moi'].stats.cvSe,mois:A.filter(a=>String(a.passedAt).slice(0,7)===todayISO().slice(0,7)).length}});
+ok(cv.pub===cv.att&&cv.pub>0&&cv.cvSe>0,'les challenges validés publiés jour par jour : '+cv.pub+' (attendus '+cv.att+'), le plus vite en '+cv.cvSe+' séances');
+await p.click('#soc-host [data-focus="brd-chal"]');await p.waitForTimeout(250);
+const c1=await lire();
+ok(/challenges/.test(c1.h2)&&c1.brd==='brd-chal'&&c1.champ&&c1.champ.moi&&c1.champ.v===Math.max(cv.val,cv.pub),'« Challenges validés » : le champion est TomJedusor, '+(c1.champ&&c1.champ.v)+' challenges validés (« '+c1.h2+' »)');
+ok(c1.noms.join(',')==='TomJedusor,SniperNQ,Marco.ES'&&c1.sans.length===4,'classés : '+c1.noms.join(', ')+' ; sans challenge validé : '+c1.sans.length);
+await p.click('#soc-host [data-focus="per-mois"]');await p.waitForTimeout(250);
+const c2=await lire();
+ok(c2.noms[0]==='SniperNQ'&&c2.vals[0]===2&&c2.noms.includes('Marco.ES')&&(cv.mois?c2.noms.includes('TomJedusor'):!c2.noms.includes('TomJedusor')),'ce mois-ci : '+c2.noms.map((n,i)=>n+' '+c2.vals[i]).join(', '));
+await p.click('#soc-host [data-focus="per-jour"]');await p.waitForTimeout(250);
+const c3=await lire();
+ok(c3.noms.join(',')==='Marco.ES'&&c3.champ&&c3.champ.nom==='Marco.ES'&&c3.duo.every(x=>x.vide),'aujourd’hui : Marco.ES champion seul, les 2e et 3e places libres ('+c3.duo.length+')');
+await p.screenshot({path:S+'shots/sccl_chal_'+W+'.png'});
+// 4. « Mes abonnements » : toi et ceux que tu suis
+await p.evaluate(()=>{soc.clBoard='pay';soc.periode='tout';renderCommu()});await p.waitForTimeout(150);
+await p.click('#soc-host [data-focus="qui-abos"]');await p.waitForTimeout(250);
+const ab=await lire();
+ok(ab.qui==='qui-abos'&&[...ab.noms,...ab.sans].sort().join(',')==='Eyniss,TomJedusor','mes abonnements : '+[...ab.noms,...ab.sans].join(', '));
+await p.click('#soc-host [data-focus="qui-tous"]');await p.waitForTimeout(200);
+// 5. Au clavier : flèches dans les sélecteurs, le focus suit
 await p.evaluate(()=>{soc.periode='tout';renderCommu();document.querySelector('#soc-host [data-focus="per-tout"]').focus()});
 await p.keyboard.press('ArrowLeft');await p.waitForTimeout(150);
 const k=await p.evaluate(()=>({per:soc.periode,f:document.activeElement&&document.activeElement.dataset.focus}));
 ok(k.per==='mois'&&k.f==='per-mois','flèche gauche : « Ce mois », le focus reste sur la pastille');
+await p.evaluate(()=>document.querySelector('#soc-host [data-focus="brd-pay"]').focus());
+await p.keyboard.press('ArrowRight');await p.waitForTimeout(150);
+const k2=await p.evaluate(()=>({b:soc.clBoard,f:document.activeElement&&document.activeElement.dataset.focus}));
+ok(k2.b==='chal'&&k2.f==='brd-chal','flèche droite : « Challenges validés », le focus suit');
+await p.evaluate(()=>{soc.clBoard='pay';soc.periode='tout';renderCommu()});
 // 3 bis. « Certifier » : la feuille des certificats ; « Ajouter le certificat » range le fichier dans le coffre-fort,
 // le payout compte.
 await p.evaluate(()=>{soc.periode='tout';renderCommu()});await p.waitForTimeout(150);
@@ -121,7 +176,7 @@ ok(!d.page&&!d.out.length,'rien ne déborde à '+W+' px'+(d.out.length?' : '+d.o
 ok(!d.carres.length,'aucun bloc à coins carrés'+(d.carres.length?' : '+d.carres.join(', '):''));
 ok(d.titres===0&&d.natifs===0&&natives===0,'aucune bulle « title », aucun contrôle natif, aucune boîte du navigateur');
 if(W<=720)ok(!d.petits.length,'cibles tactiles d’au moins 40 px'+(d.petits.length?' : '+d.petits.join(', '):''));
-await p.evaluate(()=>{const b=document.querySelector('#soc-host .cc-cl-b');if(b){b.scrollIntoView({block:'start'});window.scrollBy(0,-120)}});await p.waitForTimeout(300);
+await p.evaluate(()=>{const b=document.querySelector('#soc-host .cc-cl-tab');if(b){b.scrollIntoView({block:'start'});window.scrollBy(0,-120)}});await p.waitForTimeout(300);
 await p.screenshot({path:S+'shots/sccl_liste_'+W+'.png'});
 console.log(errs.length?errs:'NO ERRORS');
 if(errs.length)process.exitCode=1;

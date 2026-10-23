@@ -30,10 +30,10 @@ function styJour(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');if(!m)retur
   var t=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});return t.charAt(0).toUpperCase()+t.slice(1)}
 function styTaille(v){v=Number(v)||0;return v>=1000?Math.round(v/1000)+'K':v?String(v):''}
 function styCalme(){return document.documentElement.classList.contains('v2-calme')||!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}
-// L'unité des bougies : celle qui existe encore pour ce jour (sgTfDefaut), plus large tant qu'il y en aurait plus de 110.
+// L'unité des bougies : la plus fine qui existe encore pour ce jour (sgTfFin), plus large tant qu'il y en aurait plus de 110.
 function styTf(iso,span){
   var L=typeof SG_TF!=='undefined'?SG_TF:[['1m',60],['5m',300],['15m',900],['1h',3600]];
-  var d=typeof sgTfDefaut==='function'?sgTfDefaut(iso):'5m', k=Math.max(0,L.findIndex(function(x){return x[0]===d}));
+  var d=typeof sgTfFin==='function'?sgTfFin(iso):typeof sgTfDefaut==='function'?sgTfDefaut(iso):'5m', k=Math.max(0,L.findIndex(function(x){return x[0]===d}));
   while(k<L.length-1&&span/L[k][1]>110)k++;
   return {tf:L[k][0],pas:L[k][1]};
 }

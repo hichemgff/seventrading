@@ -11,7 +11,7 @@
    couleur pleine ; l'or = l'action principale (cm-btn.cm-dore, la capsule
    teintée d'or d'Apple). Rien ne tourne, ne respire ni ne balaie.
    ══════════════════════════════════════════════════════════════════════ */
-.cm,.cm-ov,.cm-sv,.cm-pv,.cm-gv,.cmx,#sf-toast,#soc-lb{
+.cm,.cm-ov,.cm-sv,.cm-pv,.cm-gv,.cmx,.cmr,#sf-toast,#soc-lb{
   --cm-v:#30D158;--cm-v-l:#30D158;--cm-r:#FF453A;--cm-r-l:#FF453A;--cm-o:#FF9F43;
   --cm-tx:#FFFFFF;--cm-mu:rgba(235,235,245,.6);--cm-mu2:rgba(235,235,245,.42);
   --cm-ln:rgba(84,84,88,.45);--cm-ln2:rgba(84,84,88,.65);
@@ -23,8 +23,8 @@
   --cm-doux:cubic-bezier(.32,.72,0,1);--cm-ressort:cubic-bezier(.34,1.36,.64,1);
   font-family:var(--ap-font,-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif);
   font-variant-numeric:tabular-nums;color:var(--cm-tx);letter-spacing:normal;text-transform:none;-webkit-font-smoothing:antialiased}
-.cm *,.cm-ov *,.cm-sv *,.cm-pv *,.cm-gv *,.cmx *{box-sizing:border-box}
-.cm svg,.cm-ov svg,.cm-sv svg,.cm-pv svg,.cm-gv svg,.cmx svg,#soc-lb svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cm *,.cm-ov *,.cm-sv *,.cm-pv *,.cm-gv *,.cmx *,.cmr *{box-sizing:border-box}
+.cm svg,.cm-ov svg,.cm-sv svg,.cm-pv svg,.cm-gv svg,.cmx svg,.cmr svg,#soc-lb svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .cm svg .p,.cm-ov svg .p,.cm-sv svg .p,.cm-pv svg .p,.cm-gv svg .p,.cmx svg .p{fill:currentColor;stroke:none}
 .cm button,.cm-ov button,.cm-sv button,.cm-pv button,.cm-gv button,.cmx button{font-family:inherit;letter-spacing:0;text-transform:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .cm button:disabled,.cm-ov button:disabled,.cm-sv button:disabled,.cm-pv button:disabled,.cm-gv button:disabled,.cmx button:disabled{cursor:default}

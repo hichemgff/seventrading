@@ -281,7 +281,7 @@ async function cmlGraphe(doc,T,P){
   var de=Math.min.apply(null,T.map(function(t){return t.e}).concat(P?[P.e]:[]).concat([Math.floor((Number(doc.deb)||Date.now())/1000)]));
   var a=Math.max.apply(null,T.map(function(t){return t.x}).concat([de+60,Math.min(lim,now)]));
   if(typeof sgEtat==='function')sgEtat(el,'Chargement…');
-  var tf=(a-de)>3*3600?'5m':'1m', D=await sgCharger(doc.sym,tf,de,a);
+  var tf='5m', D=await sgCharger(doc.sym,tf,de,a);
   if(!el.isConnected)return;
   var err=typeof sgErreur==='function'?sgErreur(D):(D&&D.bougies&&D.bougies.length?'':'Pas de bougies');
   if(err){sgEtat(el,err,'ko');return}

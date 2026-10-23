@@ -1434,6 +1434,30 @@ if(W<860){await p.evaluate(()=>toggleSidebar());await p.waitForTimeout(400)}
 await p.evaluate(()=>document.querySelector('.nav-item[data-view="trading"]').scrollIntoView({block:'center'}));
 await p.click('.nav-item[data-view="trading"]');await p.waitForTimeout(400);await p.clock.runFor(1500);
 ok(await p.evaluate(()=>document.getElementById('mt').classList.contains('on')&&!document.getElementById('sidebar').classList.contains('open')),'un clic dans le menu ouvre la salle (menu refermé)');
+// ── La barre du haut : l'état du marché ne passe jamais sous les boutons (capture de l'utilisateur, 23 octobre 2026 :
+// « Avant l'ouverture US » sous « Mur ») — de 1 700 à 861 px, avec l'état le plus long, rien ne se chevauche ni ne se coupe ──
+if(W>=600){
+  const larg=[1700,1600,1500,1440,1400,1366,1300,1281,1280,1200,1180,1100,1081,1080,1000,900,861],ko=[];
+  for(const L of larg){
+    await p.setViewportSize({width:L,height:H});await p.waitForTimeout(60);
+    const r=await p.evaluate(()=>{
+      const b=document.querySelector('#mt-etat b'),avant=b.textContent;b.textContent='Jour férié aux États-Unis';
+      const eb=b.getBoundingClientRect(),a=document.querySelector('#mt-barre .mt-act').getBoundingClientRect(),hz=document.querySelector('#mt-barre .mt-heures').getBoundingClientRect();
+      const chev=(eb.top<a.bottom&&eb.bottom>a.top&&eb.right>a.left+1)||(hz.top<a.bottom&&hz.bottom>a.top&&hz.right>a.left+1);
+      const coupe=b.scrollWidth>b.clientWidth+1, hors=[...document.querySelectorAll('#mt-barre *')].some(x=>{const q=x.getBoundingClientRect();return q.width&&q.right>innerWidth+1});
+      const bar=document.getElementById('mt-barre').getBoundingClientRect(),tk=document.querySelector('.mt-tick'),sous=tk?Math.round(tk.getBoundingClientRect().top-bar.bottom):0;
+      b.textContent=avant;return {chev,coupe,hors,sous,h:Math.round(bar.height)};
+    });
+    if(r.chev||r.coupe||r.hors||r.sous<0)ko.push(L+' '+JSON.stringify(r));
+  }
+  await p.setViewportSize({width:W,height:H});await p.waitForTimeout(80);
+  ok(!ko.length,'la barre du haut : l’état le plus long tient à côté des boutons de 1 700 à 861 px, rien ne se chevauche, ne se coupe ni ne sort'+(ko.length?' — '+ko.join(' · '):''));
+  await p.setViewportSize({width:1000,height:H});await p.waitForTimeout(60);
+  const deux=await p.evaluate(()=>{const e=document.getElementById('mt-etat').getBoundingClientRect(),a=document.querySelector('#mt-barre .mt-act').getBoundingClientRect(),bar=document.getElementById('mt-barre').getBoundingClientRect();
+    return {deux:e.top>=a.bottom-2,dedans:e.bottom<=bar.bottom+1}});
+  await p.setViewportSize({width:W,height:H});await p.waitForTimeout(80);
+  ok(deux.deux&&deux.dedans,'à 1 000 px, l’état du marché passe sur une deuxième rangée de la barre ('+JSON.stringify(deux)+')');
+}
 await p.keyboard.press('Escape');await p.clock.runFor(400);await p.waitForTimeout(100);
 
 ok(!natives.length,'aucune boîte native');

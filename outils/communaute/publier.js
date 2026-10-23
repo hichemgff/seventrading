@@ -36,7 +36,8 @@ Object.assign(CM_IC,{
   certif:'<path class="p" d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z"/><path class="c" d="M8.6 12.2l2.3 2.3 4.6-4.8"/>',
   coeurp:'<path class="p" d="M12 20.3l-1.2-1.1C6 14.9 3 12.2 3 8.8 3 6.1 5.1 4 7.8 4c1.5 0 3 .7 4.2 1.9C13.2 4.7 14.7 4 16.2 4 18.9 4 21 6.1 21 8.8c0 3.4-3 6.1-7.8 10.4L12 20.3z"/>',
   signetp:'<path class="p" d="M18.5 21l-6.5-4.6L5.5 21V4.8c0-.9.7-1.6 1.6-1.6h9.8c.9 0 1.6.7 1.6 1.6V21z"/>',
-  bas:'<path d="M6 9l6 6 6-6"/>'
+  bas:'<path d="M6 9l6 6 6-6"/>',
+  rejouer:'<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.2v3.6h3.6"/>'
 });
 Object.assign(CM,{murs:{},murCh:{},orig:{},favs:{},g:{},gTf:{},gObs:null,pv:null,clicT:0,mac:null,macCh:false,lb:null,pkTout:false,pkOuvert:false});
 /* Les catégories : le libellé, le symbole, la section du Fil où elles vont. */
@@ -72,7 +73,7 @@ function cmEnv(p){
       }
     }catch(_){}
   }
-  ['cat','g','pay','chal','ev','rp','ni'].forEach(function(k){if(p[k]!=null)E[k]=p[k]});
+  ['cat','g','pay','chal','ev','rp','ni','sd'].forEach(function(k){if(p[k]!=null)E[k]=p[k]});
   if(p.s&&typeof p.s==='object')E.s=p.s;
   CM_ENV.set(p,E);
   return E;
@@ -177,6 +178,9 @@ function socJours(d,o){
     ['challenge','funded'].forEach(function(ph){((a&&a[ph]&&a[ph].days)||[]).forEach(function(x){if(sansSw&&x&&x.sw&&typeof x.sw==='object')return;add(x.date,'pnl',x.pl)})});
   });
   if(typeof tvvJours==='function'){var V=tvvJours(d,lim);Object.keys(V).forEach(function(iso){add(iso,'sv',V[iso])})}
+  // Les challenges validés (cv) : le jour de leur validation (passedAt), comptes réels seulement — le Classement des
+  // challenges validés (comparer.js), jour, semaine, mois.
+  Object.values(d.accounts||{}).forEach(function(a){if(a&&a.state==='passed'&&!estDemo(a)&&a.passedAt)add(a.passedAt,'cv',1)});
   return j;
 }
 function socStats(d){
@@ -185,11 +189,16 @@ function socStats(d){
   var pays=((d.accounting&&d.accounting.payouts)||[]).filter(function(r){return r&&Number(r.amount)>0&&C[r.id]});
   var chal=accs.filter(function(a){return (a.phase||'challenge')==='challenge'});
   var val=chal.filter(function(a){return a.state==='passed'}).length, cra=chal.filter(function(a){return a.state==='blown'}).length;
-  return {
+  // Le challenge validé en le moins de séances (un record du Classement) : ses séances tradées, comme sur son certificat.
+  var se=accs.filter(function(a){return a.state==='passed'}).map(function(a){
+    return ((a.challenge&&a.challenge.days)||[]).filter(function(x){return x&&(String(x.date||'').trim()||(parseFloat(x.pl)||0))}).length}).filter(function(n){return n>0});
+  var out={
     pay:pays.reduce(function(s,r){return s+(Number(r.amount)||0)},0), nPay:pays.length,
     fin:accs.filter(function(a){return a.phase==='funded'}).length, val:val,
     taux:(val+cra)?Math.round(val/(val+cra)*100):null, jours:socJours(d)
   };
+  if(se.length)out.cvSe=Math.min.apply(null,se);
+  return out;
 }
 /* Mes payouts, du plus récent : certifié, déjà partagé. */
 function cmPayListe(){
@@ -256,9 +265,9 @@ function cmCertAjouter(pid){
 /* ═══ LES VOTES : LIKE, NOTE, REPARTAGE ═══ */
 // Le vote d'un membre sur une publication : son like (l), sa note d'une séance (n), son repartage (r) et les
 // commentaires qu'il like (c, leurs identifiants : le like d'un commentaire vit dans son vote).
-function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()];return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r),
-  c:v&&Array.isArray(v.c)?v.c.filter(function(x){return typeof x==='string'&&x}).slice(-300):[]}}
-function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;if(v.c&&v.c.length)o.c=v.c.slice(-300);return o}
+function cmVote(p,u){var v=(p&&p.votes||{})[u||sfMoi()], q=v&&Number(v.p);return {l:!!(v&&v.l),n:Math.max(0,Math.min(5,Number(v&&v.n)||0)),r:!!(v&&v.r),
+  c:v&&Array.isArray(v.c)?v.c.filter(function(x){return typeof x==='string'&&x}).slice(-300):[],p:v&&v.p!=null&&q>=0&&q<4&&q===Math.floor(q)?q:null}}
+function cmVoteObj(v){var o={l:!!v.l,n:Math.max(0,Math.min(5,Number(v.n)||0))};if(v.r)o.r=true;if(v.c&&v.c.length)o.c=v.c.slice(-300);if(v.p!=null&&v.p>=0)o.p=v.p;return o}
 async function cmVoter(pid,fn,muet){
   var p=socPost(pid); if(!p||!currentUser)return null;
   var moi=sfMoi(), v=cmVote(p,moi); fn(v); v=cmVoteObj(v);
@@ -614,7 +623,9 @@ function cmGStats(g){
     best:L.length?Math.max.apply(null,L.map(function(t){return t.net})):null,pire:L.length?Math.min.apply(null,L.map(function(t){return t.net})):null,partiel:tot};
 }
 /* La séance publiée : son graphique relié au compte (les vraies bougies et ses trades), son titre (« Séance du jeudi
-   matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. */
+   matin »), ses chiffres et ses records ; « Agrandir » l'ouvre en grand. Refait le 23 octobre 2026 (« un truc meilleur
+   avec un effet wow ») : le net en grand et son récit sur la même ligne, la courbe du P&L de la séance sous les bougies,
+   la séance qui se rejoue quand on la voit (voir « LA SÉANCE QUI SE REJOUE »), « Rejouer » dans l'en-tête. */
 function cmGrapheHTML(p,o){
   // Au dessin d'une appli de Bourse : le titre de la séance et sa ligne (la date, les heures, le contrat), le net publié en
   // grand, les vraies bougies sur toute la largeur, trois chiffres (trades, réussite, durée) et les records.
@@ -626,13 +637,16 @@ function cmGrapheHTML(p,o){
   var net='<b class="cm-net cm-g-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>';
   // « Vérifiée » (ses trades viennent de Tradovate par la synchro) : dans l'en-tête, comme sur la carte d'une séance.
   var ver=cmVerifieeHTML(g);
+  var rj=o.mini?'':'<button type="button" class="cm-rond cm-g-rj" onclick="event.stopPropagation();cmGRejouerBtn(this)" aria-label="Rejouer la séance" data-tip="Rejouer la séance">'+cmI('rejouer')+'</button>';
   var tete='<div class="cm-g-h"><div><b>'+esc(titre)+'</b><span>'+esc(sous)+'</span></div>'
-    +(o.mini?net:ver+'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
+    +(o.mini?net:ver+rj+'<button type="button" class="cm-rond cm-g-ag" onclick="event.stopPropagation();cmGOuvrir(\''+pid+'\')" aria-label="Agrandir le graphique" data-tip="Agrandir">'+cmI('agrandir')+'</button>')+'</div>';
   if(o.mini)return '<div class="cm-g mini '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+sfCourbe(S.pts,null,{h:90})+(ver?'<div class="cm-g-v">'+ver+'</div>':'')+'</div>';
   var fig=function(v,l){return '<span class="cm-g-f"><b>'+v+'</b> '+l+'</span>'};
   var prs=s&&Array.isArray(s.prs)&&s.prs.length?'<div class="cm-prs">'+s.prs.slice(0,3).map(function(r){return '<span>'+cmI('trophee')+esc(r)+'</span>'}).join('')+'</div>':'';
-  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete+net
-    +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
+  var dit='Graphique de la séance : '+cmPl(S.n,'trade')+' posés sur les bougies du '+(g.sym||'contrat')+', et la courbe du P&L de la séance dessous';
+  return '<div class="cm-g '+(up?'hausse':'baisse')+'" data-montant="seance">'+tete
+    +'<div class="cm-g-nl">'+net+'<span class="cm-g-mo" aria-hidden="true"></span></div>'
+    +'<div class="sg sg-com cm-g-sg" data-cmg="'+pid+'" data-casse="non" role="img" aria-label="'+esc(dit)+'" ondblclick="event.stopPropagation()"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div><span class="cm-g-bl" aria-hidden="true">P&amp;L de la séance</span></div><span class="sg-etat"></span></div>'
     +'<div class="cm-g-k">'+fig(S.n,S.n>1?'trades':'trade')+(S.win!=null?fig(S.win+' %','réussite'):'')+(S.L.length?fig(sfDuree(S.d1-S.d0),'durée'):'')+'</div>'
     +prs
   +'</div>';
@@ -645,7 +659,8 @@ function cmVerifieeHTML(x,court){
   var t='Séance vérifiée : ses trades viennent de Tradovate, par la synchro de Minotor — pas d’une saisie à la main.';
   return '<em class="cm-cert ok cm-vrf" role="img" aria-label="'+esc(t)+'" data-tip="'+esc(t)+'">'+cmI('certif')+(court?'':'Vérifiée')+'</em>';
 }
-/* Les graphiques se montent quand on les voit (un relevé de bougies chacun). */
+/* Les graphiques se montent quand on les voit (un relevé de bougies chacun). Une publication ouverte en grand (#cm-pv) a sa
+   propre clé : elle ne retire pas le graphique de la même publication restée dans la page derrière. */
 function cmGMonterTout(root){
   Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){try{G.chart.remove()}catch(_){}delete CM.g[k]}});
   var els=(root||document).querySelectorAll('.sg[data-cmg]');
@@ -653,7 +668,7 @@ function cmGMonterTout(root){
   var monter=function(el){
     if(el._cmg)return; el._cmg=1;
     var pid=el.dataset.cmg, g=pid==='compo'?cmGCompo():cmEnv(socPost(pid)||{}).g;
-    if(g)cmGMonter(el,g,el.dataset.cmgk||pid,{statique:!el.closest('#cm-gv')});
+    if(g)cmGMonter(el,g,el.dataset.cmgk||(el.closest('#cm-pv')?'pv:':'')+pid,{statique:!el.closest('#cm-gv')});
   };
   if(!('IntersectionObserver' in window)){els.forEach(monter);return}
   if(!CM.gObs)CM.gObs=new IntersectionObserver(function(es,ob){es.forEach(function(en){if(en.isIntersecting){ob.unobserve(en.target);monter(en.target)}})},{rootMargin:'200px 0px'});
@@ -673,7 +688,7 @@ async function cmGMonter(el,g,cle,o){
   if(!el.isConnected)return;
   var err=sgErreur(D); if(err){cmGRepli(el,g,err);return}
   sgEtat(el,D.tf!==tf?'Affiché en '+D.tf+' : le '+tf+' n’existe plus pour cette date':'',D.tf!==tf?'info':'');
-  var av=CM.g[cle]; if(av){try{av.chart.remove()}catch(_){}}
+  var av=CM.g[cle]; if(av){try{if(av.rj&&av.rj.raf)cancelAnimationFrame(av.rj.raf);av.chart.remove()}catch(_){}}
   var G=sgCreer(el.querySelector('.sg-c'),el.querySelector('.sg-tip'),D,T,de,a,function(x){
     var t=x.t;
     return '<div><b>'+(t.sens==='L'?'Long':'Short')+' '+t.qty+' '+esc(racine)+'</b> <span class="'+(x.net>=0?'up':'down')+'">'+tvSigne(x.net)+'</span>'
@@ -685,6 +700,197 @@ async function cmGMonter(el,g,cle,o){
     if(o.statique)G.chart.applyOptions({handleScroll:false,handleScale:false});
   }catch(_){}
   CM.g[cle]=G;
+  G.cle=cle; G.T=T; G.de=de; G.a=a; G.el=el; G.g=g;
+  try{cmGEnrichir(G)}catch(e){console.error('le graphique publié :',e)}
+}
+/* ═══ LA SÉANCE QUI SE REJOUE (23 octobre 2026 : « fais-moi un truc meilleur avec un effet wow ») ═══
+   Comme le survol d'un parcours sur Strava ou le tracé d'une appli de Bourse : quand la publication paraît, sa séance se
+   rejoue une fois, en un peu moins de trois secondes — les bougies se posent de gauche à droite derrière une tête de
+   lecture et son heure, chaque trade entre puis sort à son heure, la courbe du P&L de la séance (sous les bougies) monte ou
+   descend marche après marche, et le net, en grand, compte avec elle ; à côté, le récit dit le trade qui vient de sortir.
+   Ensuite, comme dans l'appli Bourse, la souris (ou le doigt) sur le graphique fait lire le P&L à cet instant, et
+   « Rejouer » (dans l'en-tête ; dans la vue en grand, sous l'en-tête) la relance. Une fois par publication et par visite
+   (CM.rjVus). Rien en mouvement réduit : la séance posée telle quelle. Les échelles restent figées pendant le rejeu : rien
+   ne bouge que ce qui arrive. */
+var CM_RJ={dur:2900,avant:.14,apres:.92};
+CM.rjVus=CM.rjVus||{};
+function cmGHM(G,u){return new Date((u+G.off)*1000).toISOString().slice(11,16)}
+// L'heure (Paris) d'un instant UTC en secondes, et l'index de la dernière bougie commencée à cet instant.
+function cmGIdx(G,u){
+  var d=u+G.off, B=G.barres, lo=0, hi=B.length-1, k=-1;
+  while(lo<=hi){var m=(lo+hi)>>1;if(B[m].time<=d){k=m;lo=m+1}else hi=m-1}
+  return k;
+}
+// Le réalisé de la séance à l'instant u (les trades sortis), et combien sont sortis.
+function cmGCum(G,u){
+  var c=0,n=0; G.X.forEach(function(x){if(x.x<=u){c+=x.net;n++}});
+  return {v:Math.round(c*100)/100,n:n};
+}
+function cmGEnrichir(G){
+  var el=G.el, carte=el.closest('.cm-g,.cm-gv-c');
+  G.X=G.T.slice().sort(function(a,b){return a.x-b.x});
+  // La courbe du P&L de la séance, sous les bougies : pour chaque bougie, le réalisé des trades sortis avant sa fin ; elle
+  // part de la bougie du premier trade sorti. Le vert au-dessus de zéro, le rouge en dessous (une série « baseline »,
+  // coupée exactement à zéro), un trait plein, sans aire.
+  var j=0, cum=0, lo=0, hi=0;
+  G.eqD=[];
+  G.barres.forEach(function(b,i){
+    var fin=b.time-G.off+G.pas;
+    while(j<G.X.length&&G.X[j].x<fin){cum+=G.X[j].net;j++}
+    if(j>0){var v=Math.round(cum*100)/100;G.eqD.push({time:b.time,value:v,i:i});lo=Math.min(lo,v);hi=Math.max(hi,v)}
+  });
+  if(G.eqD.length&&G.chart.addBaselineSeries){
+    var vide='rgba(0,0,0,0)', marge=Math.max(1,(hi-lo)*.08);
+    G.eq=G.chart.addBaselineSeries({priceScaleId:'cmeq',baseValue:{type:'price',price:0},lineWidth:2,lineType:1,
+      topLineColor:'#30D158',bottomLineColor:'#FF453A',topFillColor1:vide,topFillColor2:vide,bottomFillColor1:vide,bottomFillColor2:vide,
+      priceLineVisible:false,lastValueVisible:false,crosshairMarkerRadius:3.5,crosshairMarkerBorderColor:'#141416',
+      autoscaleInfoProvider:function(){return {priceRange:{minValue:lo-marge,maxValue:hi+marge}}}});
+    G.eq.setData(G.eqD.map(function(d){return {time:d.time,value:d.value}}));
+    G.eq.createPriceLine({price:0,color:'#3A3A3C',lineWidth:1,lineStyle:0,axisLabelVisible:false});
+    G.chart.priceScale('cmeq').applyOptions({scaleMargins:{top:.78,bottom:.04}});
+    G.chart.priceScale('right').applyOptions({scaleMargins:{top:.07,bottom:.28}});
+    el.classList.add('a-eq');
+  }
+  // Les bougies qui ne sont pas encore « arrivées » restent dans les données, transparentes : l'échelle du temps et celle des
+  // prix ne bougent pas pendant le rejeu (rien ne bouge que ce qui arrive).
+  var nu='rgba(0,0,0,0)';
+  G.vides=G.barres.map(function(b){return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close,color:nu,borderColor:nu,wickColor:nu}});
+  // Le cadrage du graphique (celui que pose sgCreer) : le rejeu le balaie de gauche à droite.
+  var cale=function(t){return Math.floor((t+G.off)/G.pas)*G.pas}, M=Math.max(8,Math.round((G.a-G.de)/G.pas*.4));
+  G.L=Math.min(G.de,cale(G.de)-G.pas*M-G.off); G.R=Math.max(G.a,cale(G.a)+G.pas*M-G.off);
+  G.statique=!G.el.closest('#cm-gv');
+  // La tête de lecture : un filet et l'heure, seulement pendant le rejeu.
+  G.tete=cmGTete(G); G.serie.attachPrimitive(G.tete);
+  // Lire le P&L à un instant, comme dans l'appli Bourse.
+  G.chart.subscribeCrosshairMove(function(p){cmGScrub(G,p)});
+  el._cmG=G;
+  if(carte)carte.classList.add('rj-ok');
+  // La séance se rejoue une fois, quand elle paraît (pas dans la vue en grand : on l'y relance d'un geste).
+  var auto=!/^gv:/.test(G.cle)&&!cmCalme()&&!CM.rjVus[G.cle];
+  if(!auto)return;
+  CM.rjVus[G.cle]=1;
+  cmGRjPreparer(G);
+  if(!('IntersectionObserver' in window)){cmGRejouer(G);return}
+  var ob=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting&&en.intersectionRatio>=.5){ob.disconnect();G.rjObs=null;if(G.el.isConnected)cmGRejouer(G)}})},{threshold:[.5,.75]});
+  G.rjObs=ob; ob.observe(el);
+}
+// La tête de lecture : une primitive de la série des bougies (un filet gris plein et l'heure dans une capsule).
+function cmGTete(G){
+  var ch=null, maj=null, u=null;
+  var rendu={draw:function(target){
+    if(u==null||!ch)return;
+    target.useMediaCoordinateSpace(function(o){
+      var k=cmGIdx(G,u); if(k<0)return;
+      var ts=ch.timeScale(), x0=ts.logicalToCoordinate(k); if(x0==null)return;
+      var fr=Math.max(0,Math.min(1,(u+G.off-G.barres[k].time)/G.pas)), x=x0+(fr-.5)*ts.options().barSpacing;
+      var c=o.context, W=o.mediaSize.width, H=o.mediaSize.height, clair=typeof jdClair==='function'&&jdClair();
+      c.save();
+      c.fillStyle='#8E8E93'; c.fillRect(Math.round(x)-.5,0,1,H);
+      var txt=cmGHM(G,u); c.font='600 11px -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif';
+      var w=Math.ceil(c.measureText(txt).width)+14, bx=Math.max(2,Math.min(W-w-2,x-w/2)), by=6, bh=20;
+      // La capsule de l'heure, au gris d'Apple (le gris 5 en mode clair : un canevas n'a pas de jumelle claire).
+      c.fillStyle=clair?'#E5E5EA':'#3A3A3C'; c.beginPath();
+      if(c.roundRect)c.roundRect(bx,by,w,bh,10);else c.rect(bx,by,w,bh);
+      c.fill(); c.fillStyle=clair?'#1D1D1F':'#FFFFFF'; c.textBaseline='middle'; c.fillText(txt,bx+7,by+bh/2+.5);
+      c.restore();
+    });
+  }};
+  return {attached:function(p){ch=p.chart;maj=p.requestUpdate},detached:function(){ch=null;maj=null},
+    paneViews:function(){return [{zOrder:function(){return 'top'},renderer:function(){return rendu}}]},
+    poser:function(v){if(v!==u){u=v;if(maj)maj()}}};
+}
+// Le net et le récit, au-dessus du graphique (dans la vue en grand, dans son en-tête).
+function cmGNetEl(G){var c=G.el.closest('.cm-g,.cm-gv-c');return c?{n:c.querySelector('.cm-g-net,.cm-gv-net'),m:c.querySelector('.cm-g-mo')}:{}}
+function cmGNetPoser(G,v,cls){
+  var N=cmGNetEl(G); if(!N.n)return;
+  N.n.textContent=tvSigne(v);
+  N.n.classList.toggle('pos',cls==='pos');N.n.classList.toggle('neg',cls==='neg');N.n.classList.toggle('nul',cls==='nul');
+}
+function cmGRecit(G,html){
+  var N=cmGNetEl(G); if(!N.m)return;
+  if(N.m._h===html)return; N.m._h=html;
+  N.m.innerHTML=html||''; N.m.classList.toggle('on',!!html);
+}
+// La séance jusqu'à l'instant u (secondes UTC ; null = toute la séance) : bougies et courbe posées, trades déjà entrés,
+// cadrage gardé.
+function cmGRjMontrer(G,u){
+  var n=u==null?G.barres.length:Math.max(0,cmGIdx(G,u)+1);
+  if(n!==G.rjN){
+    G.serie.setData(n>=G.barres.length?G.barres:G.barres.slice(0,n).concat(G.vides.slice(n)));
+    if(G.eq)G.eq.setData(G.eqD.filter(function(d){return d.i<n}).map(function(d){return {time:d.time,value:d.value}}));
+    G.rjN=n;
+  }
+  if(G.eq&&u!=null){var dern=G.eqD.filter(function(d){return d.i<n}).pop();if(dern&&dern.i===n-1){var c=cmGCum(G,u).v;if(c!==G.rjEq){G.rjEq=c;try{G.eq.update({time:dern.time,value:c})}catch(_){}}}}
+  G.prim.rejeu(u);
+  G.tete.poser(u);
+}
+function cmGRjPreparer(G){
+  if(G.rj&&G.rj.raf)cancelAnimationFrame(G.rj.raf);
+  G.rj={raf:0,aff:0};
+  G.rjN=-1; G.rjEq=null;
+  var carte=G.el.closest('.cm-g,.cm-gv-c'); if(carte){carte.classList.add('rj-att');carte.classList.remove('rj-fin')}
+  cmGRjMontrer(G,G.L);
+  cmGNetPoser(G,0,'nul'); cmGRecit(G,'');
+}
+// L'instant du rejeu à la part p (0 → 1) de sa durée : un peu de l'avant de la séance, la séance, un peu de l'après.
+function cmGRjT(G,p){
+  var a=CM_RJ.avant, b=CM_RJ.apres;
+  if(p<=a)return G.L+(G.de-G.L)*(p/a);
+  if(p<=b)return G.de+(G.a-G.de)*((p-a)/(b-a));
+  return G.a+(G.R-G.a)*((p-b)/(1-b));
+}
+function cmGRejouer(G){
+  if(!G||!G.el||!G.el.isConnected)return;
+  if(!G.statique){
+    // Dans la vue en grand, on a pu zoomer : le rejeu balaie ce qui est à l'écran.
+    var vr=G.chart.timeScale().getVisibleRange();
+    if(vr){G.L=Math.min(G.de,Number(vr.from)-G.off);G.R=Math.max(G.a,Number(vr.to)-G.off)}
+  }
+  cmGRjPreparer(G);
+  var t0=performance.now(), dur=Math.min(4200,CM_RJ.dur+Math.max(0,G.T.length-6)*120);
+  var carte=G.el.closest('.cm-g,.cm-gv-c'); if(carte)carte.classList.add('rj-joue');
+  var pas=function(now){
+    if(!G.el.isConnected){G.rj.raf=0;return}
+    var p=Math.min(1,(now-t0)/dur), u=cmGRjT(G,p);
+    cmGRjMontrer(G,u);
+    // Le net compte vers le réalisé de l'instant (il roule, il ne saute pas).
+    var C=cmGCum(G,u), R=G.rj;
+    R.aff+=(C.v-R.aff)*.2; if(Math.abs(C.v-R.aff)<.5)R.aff=C.v;
+    cmGNetPoser(G,Math.round(R.aff*100)/100,C.n?(R.aff>0?'pos':R.aff<0?'neg':'nul'):'nul');
+    // Le récit : le dernier trade sorti, sinon l'entrée en cours.
+    var sorti=C.n?G.X[C.n-1]:null, entre=G.T.filter(function(x){return x.e<=u&&x.x>u}).sort(function(a,b){return b.e-a.e})[0];
+    if(entre&&(!sorti||entre.e>sorti.x))cmGRecit(G,'<em>'+cmGHM(G,entre.e)+'</em> Entrée · '+(entre.t.sens==='S'?'short':'long')+' '+entre.t.qty);
+    else if(sorti)cmGRecit(G,'<em>'+cmGHM(G,sorti.x)+'</em> Trade '+C.n+' sur '+G.X.length+' · <b class="'+(sorti.net>=0?'pos':'neg')+'">'+tvSigne(sorti.net)+'</b>');
+    if(p<1){G.rj.raf=requestAnimationFrame(pas);return}
+    cmGRjFinir(G);
+  };
+  G.rj.raf=requestAnimationFrame(pas);
+}
+function cmGRjFinir(G){
+  if(G.rj){if(G.rj.raf)cancelAnimationFrame(G.rj.raf);G.rj.raf=0}
+  G.rjN=-1; cmGRjMontrer(G,null); G.tete.poser(null);
+  var fin=cmGStats(G.g).net;
+  cmGNetPoser(G,fin,fin>=0?'pos':'neg');
+  var carte=G.el.closest('.cm-g,.cm-gv-c');
+  if(carte){carte.classList.remove('rj-att','rj-joue');carte.classList.add('rj-fin')}
+  setTimeout(function(){if((!G.rj||!G.rj.raf)&&!G.scrub)cmGRecit(G,'')},1600);
+}
+function cmGRejouerBtn(b){
+  var c=b.closest('.cm-g,.cm-gv-c'), el=c&&c.querySelector('.sg[data-cmg]'), G=el&&el._cmG; if(!G)return;
+  if(G.rjObs){G.rjObs.disconnect();G.rjObs=null}
+  cmGRejouer(G);
+}
+// La souris (ou le doigt) sur le graphique : le P&L de la séance à cet instant, comme l'appli Bourse ; en partant, le net.
+function cmGScrub(G,p){
+  if(!G.el.isConnected||(G.rj&&G.rj.raf))return;
+  if(!p||p.time==null||!p.point){
+    if(G.scrub){G.scrub=false;var f=cmGStats(G.g).net;cmGNetPoser(G,f,f>=0?'pos':'neg');cmGRecit(G,'')}
+    return;
+  }
+  var u=Number(p.time)-G.off+G.pas, C=cmGCum(G,u);
+  G.scrub=true;
+  cmGNetPoser(G,C.v,C.n?(C.v>0?'pos':C.v<0?'neg':'nul'):'nul');
+  cmGRecit(G,'<em>à '+cmGHM(G,Number(p.time)-G.off)+'</em> '+(C.n?'après '+cmPl(C.n,'trade'):'avant le premier trade'));
 }
 /* Sans bougies (contrat inconnu, source muette) : la courbe de la séance, et la raison. */
 function cmGRepli(el,g,msg){
@@ -702,13 +908,14 @@ function cmGOuvrir(pid){
     +'<div class="cm-gv-c" role="dialog" aria-modal="true" aria-labelledby="cm-gv-t" tabindex="-1" data-montant="seance">'
       +'<header class="cm-gv-h">'+cmAv(p.uid,nom,'s',false)
         +'<div class="cm-gv-ti"><b id="cm-gv-t">'+esc(titre)+' · '+esc(nom)+'</b><span>'+esc(tvJourTxt(g.iso))+' · '+esc(g.sym||'—')+(g.cpt?' · '+esc(g.cpt):'')+'</span></div>'
-        +'<b class="cm-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
+        +'<span class="cm-g-mo" aria-hidden="true"></span><b class="cm-net cm-gv-net '+(up?'pos':'neg')+'">'+tvSigne(S.net)+'</b>'
         +'<button type="button" class="cm-rond" onclick="cmGFermer()" aria-label="Fermer">'+cmI('croix')+'</button></header>'
-      +'<div class="cm-gv-bar"><div class="cm-seg cm-gv-tfs" role="radiogroup" aria-label="Unité de temps">'+SG_TF.map(function(x){var on=x[0]===tf;
+      +'<div class="cm-gv-bar"><button type="button" class="cm-btn cm-gv-rj" onclick="cmGRejouerBtn(this)">'+cmI('rejouer')+'Rejouer la séance</button>'
+        +'<div class="cm-seg cm-gv-tfs" role="radiogroup" aria-label="Unité de temps">'+SG_TF.map(function(x){var on=x[0]===tf;
           return '<button type="button" role="radio" aria-checked="'+on+'" class="'+(on?'on':'')+'" onclick="cmGUnite(\''+esc(pid)+'\',\''+x[0]+'\')">'+x[2]+'</button>'}).join('')+'</div>'
         +'<div class="cm-gv-k"><span><b>'+S.n+'</b> trade'+(S.n>1?'s':'')+'</span>'+(S.win!=null?'<span>Réussite <b>'+S.win+' %</b></span>':'')+(S.L.length?'<span>Durée <b>'+sfDuree(S.d1-S.d0)+'</b></span>':'')
           +(S.best!=null?'<span>Meilleur <b class="'+tvCls(S.best)+'">'+tvSigne(S.best)+'</b></span><span>Pire <b class="'+tvCls(S.pire)+'">'+tvSigne(S.pire)+'</b></span>':'')+'</div></div>'
-      +'<div class="sg sg-com cm-gv-sg" data-cmg="'+esc(pid)+'" data-cmgk="'+esc(cle)+'" data-casse="non"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div></div><span class="sg-etat"></span></div>'
+      +'<div class="sg sg-com cm-gv-sg" data-cmg="'+esc(pid)+'" data-cmgk="'+esc(cle)+'" data-casse="non"><div class="sg-zone"><div class="sg-c"></div><div class="sg-tip" aria-hidden="true"></div><span class="cm-g-bl" aria-hidden="true">P&amp;L de la séance</span></div><span class="sg-etat"></span></div>'
       +'<div class="cm-gv-l" role="table" aria-label="Les trades de la séance"><div class="cm-gv-lh" role="row"><span role="columnheader">Heure</span><span role="columnheader">Sens</span><span role="columnheader">Entrée → sortie</span><span role="columnheader">Net</span></div>'
         +S.L.map(function(t){return '<div class="cm-gv-li" role="row"><span role="cell">'+esc(String(t.t0).slice(0,5))+'</span><span role="cell"><em class="cm-sens">'+(t.sens==='S'?'Short':'Long')+' '+t.qty+'</em></span><span role="cell">'+tvPrix(t.ent)+' → '+tvPrix(t.sor)+'</span><span role="cell"><b class="'+tvCls(t.net)+'">'+tvSigne(t.net)+'</b></span></div>'}).join('')+'</div>'
       +'<p class="cm-gv-p">Heure de Paris · contrat continu '+esc(g.sym||'—')+(S.partiel?' · les '+S.L.length+' premiers trades sur '+S.n:'')+' · graphique Minotor</p>'
@@ -738,7 +945,7 @@ function cmGTouche(e){
 function cmGFermer(){
   var el=document.getElementById('cm-gv'); if(!el)return;
   el.classList.remove('on');
-  Object.keys(CM.g).forEach(function(k){if(k.indexOf('gv:')===0){try{CM.g[k].chart.remove()}catch(_){}delete CM.g[k]}});
+  Object.keys(CM.g).forEach(function(k){if(k.indexOf('gv:')===0){try{var G=CM.g[k];if(G.rj&&G.rj.raf)cancelAnimationFrame(G.rj.raf);G.chart.remove()}catch(_){}delete CM.g[k]}});
   el.innerHTML='';
   if(!document.querySelector('#cm-pv.on,#sf-prof.on,#sf-story.on'))document.documentElement.classList.remove('sf-bloque');
   document.removeEventListener('keydown',cmGTouche,true);
@@ -794,6 +1001,7 @@ function cmMediaHTML(p,o){
   else if(E.s)h+=o.mini?'<div class="cm-media">'+sfActiviteHTML(E.s,{h:96,vu:true,cpt:true})+'</div>':'<div class="cm-media"'+dbl+'>'+sfActiviteHTML(E.s,{vu:!!CM.vus[p.id]})+'</div>';
   if(E.ev)h+='<div class="cm-media cm-media-ev"'+dbl+'>'+cmEvHTML(E.ev,o)+'</div>';
   h+=cmCarrouselHTML(p,nom,o);
+  if(E.sd&&typeof cmsSondageHTML==='function')h+='<div class="cm-media cm-media-sd">'+cmsSondageHTML(p,o)+'</div>';
   return h;
 }
 
@@ -818,12 +1026,13 @@ function cmJoindre(k){
   if(k==='seance'){cmSeancePoser(sf.iso);sf.dans='seance'}
   else if(k==='payout'||k==='challenge')sf.dans='payout';
   else if(k==='macro'){if(sf.dans!=='micro')sf.dans='macro';cmMacCharger()}
+  else if(k==='sondage'){if(sf.dans!=='macro')sf.dans='micro';if(!sf.sd)sf.sd={q:'',o:['',''],d:'24h'}}
   sf.dansMain=false;
   renderCommu();
 }
 function cmDetacher(silence){
   if(sf.certImg){var I=cmImgs(),i=I.indexOf(sf.certImg);if(i>=0)I.splice(i,1);sf.certImg=null}
-  sf.att=null;sf.joindre=false;sf.payId=null;sf.chalId=null;sf.ev=null;sf.certEnCours=false;
+  sf.att=null;sf.joindre=false;sf.payId=null;sf.chalId=null;sf.ev=null;sf.sd=null;sf.certEnCours=false;
   if(!silence)renderCommu();
 }
 function cmDansChoisir(v){sf.dans=sf.dans===v?'':v;sf.dansMain=true;
@@ -872,6 +1081,7 @@ function sfComposerHTML(){
       +'<input type="file" id="soc-file" accept="image/*" multiple hidden onchange="cmImgsAjouter(this.files);this.value=\'\'"/>'
       +'<button type="button" class="cm-chip'+(I.length?' on':'')+'" aria-pressed="'+!!I.length+'" onclick="document.getElementById(\'soc-file\').click()">'+cmI('image')+'<span>Photos'+(I.length?' · '+I.length:'')+'</span></button>'
       +chip('payout','Payout','payout')+chip('challenge','Challenge','check')+chip('macro','Actu macro','globe')
+      +(typeof cmsSondageEditHTML==='function'?chip('sondage','Sondage','sondage'):'')
     +'</div>'
     +'<div class="cm-compo-pied">'
       +'<div class="cm-compo-dans" role="radiogroup" aria-label="Publier dans"><span class="cm-dans-l">Dans</span>'+CM_DANS.map(function(x){var on=sf.dans===x[0];
@@ -916,6 +1126,7 @@ function cmCompoPanneauHTML(){
   if(a==='payout')return cmPayPickHTML();
   if(a==='challenge')return cmChalPickHTML();
   if(a==='macro')return cmMacPickHTML();
+  if(a==='sondage'&&typeof cmsSondageEditHTML==='function')return cmsSondageEditHTML();
   return '';
 }
 /* ── Ta séance : son graphique relié au compte ──
@@ -1102,7 +1313,10 @@ async function sfPublier(){
   var SC=cmSeanceCompo(), s=SC.s, g=SC.g;
   var pay=a==='payout'&&sf.payId?cmPayPayload(sf.payId):null, chal=a==='challenge'&&sf.chalId?cmChalPayload(sf.chalId):null;
   var ev=a==='macro'?sf.ev:null;
-  if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
+  // Un sondage : sa question et au moins deux réponses (vivant.js) ; il manque quelque chose, le champ le dit.
+  var sd=null;
+  if(a==='sondage'&&typeof cmsSondagePayload==='function'){sd=cmsSondagePayload();if(!sd)return}
+  if(!texte&&!I.length&&!s&&!g&&!pay&&!chal&&!ev&&!sd){if(ta){ta.focus();ta.classList.remove('cm-secoue');void ta.offsetWidth;ta.classList.add('cm-secoue')}return}
   if(soc.envoi||sf.certEnCours)return;
   soc.envoi=true; renderCommu();
   var F=window.fbFns, cat=cmCatCompo();
@@ -1110,7 +1324,7 @@ async function sfPublier(){
   var plus={cat:cat};
   if(I.length>1)plus.ni=I.length;
   if(s){plus.type='seance';plus.s=sfPourFirestore(s)}
-  if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev;
+  if(g)plus.g=g; if(pay)plus.pay=pay; if(chal)plus.chal=chal; if(ev)plus.ev=ev; if(sd)plus.sd=sd;
   var mini=sfMini();
   try{
     var ref;
@@ -1133,7 +1347,7 @@ async function sfPublier(){
       pt.unshift(pay?'pay:'+pay.id:'chal:'+chal.id); d.social.partages=pt.slice(0,200);
       saveUserData(d);
     }
-    soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.dans=''; sf.dansMain=false;
+    soc.imgs=[]; soc.img=null; sf.certImg=null; sf.att=null; sf.joindre=false; sf.payId=null; sf.chalId=null; sf.ev=null; sf.sd=null; sf.dans=''; sf.dansMain=false;
     var t2=document.getElementById('sf-ta'); if(t2)t2.value='';
     sf.pubie=ref.id;
     if(sf.sec&&sf.sec!=='tout'&&sf.sec!==cmSecDe(cat))sf.sec=cmSecDe(cat);
@@ -1199,7 +1413,7 @@ function cmPostOuvrir(pid,liste){
   if(!p){cmPostCharger(pid,liste);return}
   // Déjà dans le fil affiché : on y va.
   var dans=document.querySelector('#soc-host #sf-p-'+CSS.escape(pid));
-  if(dans&&!document.querySelector('#cm-pv.on')){dans.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'});dans.classList.remove('cm-eclaire');void dans.offsetWidth;dans.classList.add('cm-eclaire');return}
+  if(dans&&!document.querySelector('#cm-pv.on,#cm-rl.on')){dans.scrollIntoView({block:'center',behavior:cmCalme()?'auto':'smooth'});dans.classList.remove('cm-eclaire');void dans.offsetWidth;dans.classList.add('cm-eclaire');return}
   if(!document.querySelector('#cm-pv.on'))CM.pvRetour=document.activeElement;
   if(typeof liste==='string')liste=(CM.listes||{})[liste];
   CM.pv={pid:pid,l:(Array.isArray(liste)&&liste.indexOf(pid)>=0?liste:[pid])};
@@ -1247,7 +1461,7 @@ function cmPostFermer(){
   el.classList.remove('on'); el.innerHTML='';
   Object.keys(CM.g).forEach(function(k){var G=CM.g[k];if(G&&G.hote&&!G.hote.isConnected){try{G.chart.remove()}catch(_){}delete CM.g[k]}});
   var der=CM.pv&&CM.pv.pid; CM.pv=null;
-  if(!document.querySelector('#cm-gv.on,#sf-prof.on,#sf-story.on'))document.documentElement.classList.remove('sf-bloque');
+  if(!document.querySelector('#cm-gv.on,#sf-prof.on,#sf-story.on,#cm-rl.on'))document.documentElement.classList.remove('sf-bloque');
   document.removeEventListener('keydown',cmPostTouche,true);
   var r=CM.pvRetour; CM.pvRetour=null;
   // Les compteurs d'un mur ou d'Explorer suivent ce qui a changé ; le focus revient à la tuile de la dernière

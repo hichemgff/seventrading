@@ -1,0 +1,147 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LES REPLAYS (replays.js) : les affiches verticales (la rangée du Fil et d'Explorer, la grille d'un profil) et le
+   lecteur plein écran #cm-rl, comme les Reels. Une affiche et le lecteur sont des images à regarder dans le noir : ils
+   restent sombres en mode clair (clair.css). Au style d'Apple : le vert et le rouge pour le seul net, des gris pleins
+   pour la barre d'avancement, le verre pour les boutons ; rien qui tourne ni qui respire.
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ═══ Les affiches ═══ */
+.cmr-r{gap:10px}
+.cmr-ti{flex:0 0 var(--cmr-w,150px);min-width:0;scroll-snap-align:start}
+.cmr-t{position:relative;display:block;width:100%;aspect-ratio:9/16;padding:0;border:0;border-radius:16px;overflow:hidden;
+  background:#1C1C1E;color:#fff;text-align:left;cursor:pointer;transition:transform .25s var(--cm-doux)}
+.cmr-t:active{transform:scale(.97)}
+.cmr-tc{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:0;transition:opacity .35s,filter .2s}
+.cmr-t.pret .cmr-tc{opacity:1}
+.cmr-t:hover .cmr-tc{filter:brightness(1.12)}
+.cmr-t-sq{position:absolute;inset:0;display:grid;place-items:center;color:#48484A}
+.cmr-t-sq svg{width:34%;height:auto;stroke-width:1.5}
+.cmr-t.pret .cmr-t-sq{display:none}
+.cmr-t-j{position:absolute;top:8px;right:8px;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff}
+.cmr-t-j svg{width:15px;height:15px;stroke-width:2}
+.cmr-t-b{position:absolute;left:0;right:0;bottom:0;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:30px 9px 9px;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.82))}
+.cmr-t-b em{font-style:normal;font-size:15px;font-weight:700;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cmr-t-q{display:flex;align-items:center;gap:6px;max-width:100%;min-width:0}
+.cmr-t-q .cm-av{flex:0 0 auto}
+.cmr-t-q b{flex:1 1 auto;min-width:0;overflow:hidden;font-size:12.5px;font-weight:650;color:#fff;text-overflow:ellipsis;white-space:nowrap}
+.cmr-up{color:#30D158}.cmr-dn{color:#FF453A}
+
+/* la rangée : dans Explorer, au dessin de ses sections ; dans le Fil, entre deux publications */
+.cmr-rang .cm-xp-h{align-items:center}
+.cmr-tout{flex:0 0 auto;height:34px;padding:0 6px;font-size:13.5px;font-weight:600;color:#fff}
+.cmr-tout:hover{color:rgba(235,235,245,.7)}
+.cmr-rang:not(.cmr-fil) .cmr-ti{--cmr-w:176px}
+.cmr-fil{margin:6px 0 18px;padding:14px 0 6px}
+.cmr-fil .cm-xp-h{margin:0 0 12px;padding:0 16px}
+.cmr-fil .cm-xp-h h3{display:flex;align-items:center;gap:8px;font-size:19px}
+.cmr-fil .cm-xp-h h3 svg{width:21px;height:21px}
+.cmr-fil .cm-xp-h>div>span{font-size:13px}
+.cmr-fil .cm-xp-r{margin:0;padding:2px 16px 10px;scroll-padding:0 16px}
+
+/* la grille d'un profil : trois colonnes (quatre sur un grand écran), comme les Reels d'un profil */
+.cmr-grille{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:14px;overflow:hidden}
+.cmr-grille .cmr-ti{flex:none}
+.cmr-grille .cmr-t{border-radius:0}
+.cmr-ti.g .cmr-t-b{padding:24px 9px 8px}
+@container cmpf (min-width:1180px){.cmr-grille{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* ═══ Le lecteur ═══ */
+.cmr{position:fixed;inset:0;z-index:2980;display:none;background:rgba(8,8,10,.97);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);
+  overscroll-behavior:contain;color:#fff}
+.cmr.on{display:block;animation:cm-fondu .25s}
+.cmr .cmr-sr{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+.cmr-tete{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;gap:10px;height:64px;padding:0 20px 0 24px;pointer-events:none}
+.cmr-tete>*{pointer-events:auto}
+.cmr-titre{display:inline-flex;align-items:center;gap:8px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;
+  font-size:21px;font-weight:700;letter-spacing:-.01em;color:#fff}
+.cmr-titre svg{width:23px;height:23px;stroke-width:1.9}
+.cmr-n{font-size:13px;font-weight:600;color:rgba(235,235,245,.6);font-variant-numeric:tabular-nums}
+.cmr-x{margin-left:auto;width:40px;height:40px}
+.cmr-x svg{width:18px;height:18px}
+.cmr-flux{position:absolute;inset:0;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+.cmr-flux::-webkit-scrollbar{display:none}
+.cmr-s{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:18px;height:100%;padding:20px 76px;scroll-snap-align:start;scroll-snap-stop:always}
+.cmr-v{position:relative;flex:0 0 auto;height:min(100%,calc((100vw - 200px) * 16 / 9));aspect-ratio:9/16;border:1px solid rgba(255,255,255,.09);border-radius:20px;
+  overflow:hidden;background:#000}
+.cmr-c{position:absolute;inset:0;display:block;width:100%;height:100%}
+/* tout le dessin est le bouton « pause / lecture » (un double-clic like) ; ce qui se clique de l'auteur passe devant */
+.cmr-jeu{position:absolute;inset:0;z-index:1;width:100%;height:100%;padding:0;border:0;border-radius:0;background:transparent;cursor:pointer;touch-action:manipulation}
+.cmr-jeu:focus-visible{outline:2px solid rgba(255,255,255,.7)!important;outline-offset:-4px!important}
+.cmr-pp{position:absolute;left:50%;top:33%;z-index:2;display:grid;place-items:center;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;
+  background:rgba(0,0,0,.52);color:#fff;opacity:0;transform:scale(.86);transition:opacity .2s,transform .25s var(--cm-ressort);pointer-events:none}
+.cmr-pp svg{width:34px;height:34px;margin-left:4px;stroke-width:2}
+.cmr-s.pret.pause .cmr-pp{opacity:1;transform:none}
+.cmr-att{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:0 30px;font-size:14px;font-weight:600;line-height:1.4;color:rgba(235,235,245,.6);
+  text-align:center;pointer-events:none}
+.cmr-s.pret .cmr-att{display:none}
+.cmr-s.ko .cmr-pp{display:none}
+.cmr .cm-eclat{z-index:4}
+
+/* l'auteur, son texte, la séance : sur le bas du dessin (la ligne « Trade N / M » et la signature) */
+.cmr-info{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:70px 16px 22px;
+  background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.6) 38%,rgba(0,0,0,.86));pointer-events:none}
+.cmr-info :is(button,.cm-cert,.cm-av){pointer-events:auto}
+.cmr-qui{display:flex;align-items:center;gap:8px;max-width:100%;min-width:0}
+.cmr-qui .cm-cert{flex:0 0 auto}
+.cmr-nom{min-width:0;max-width:55%;padding:2px 0;border:0;background:none;overflow:hidden;font-size:15px;font-weight:700;color:#fff;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.cmr-nom:hover{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.5)}
+.cmr-suivre{flex:0 0 auto;height:28px;padding:0 12px;border:1px solid rgba(255,255,255,.55);border-radius:9px;background:transparent;color:#fff;font-size:13px;font-weight:650;cursor:pointer}
+.cmr-suivre:hover{background:rgba(255,255,255,.1)}
+.cmr-suivre.on{border-color:rgba(255,255,255,.22);color:rgba(235,235,245,.72);cursor:default}
+.cmr-ti2{max-width:100%;overflow:hidden;font-size:14.5px;font-weight:650;color:#fff;text-overflow:ellipsis;white-space:nowrap}
+.cmr-tx{max-width:100%;margin:0;overflow:hidden;font-size:14px;line-height:1.36;color:rgba(255,255,255,.92);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  overflow-wrap:anywhere}
+.cmr-l{display:inline-flex;align-items:center;gap:6px;max-width:100%;overflow:hidden;font-size:12.5px;color:rgba(235,235,245,.72);white-space:nowrap;text-overflow:ellipsis}
+.cmr-l svg{width:14px;height:14px}
+/* l'avancement : une piste grise opaque, la part jouée en gris clair (comme les barres des stories) ; elle se fait glisser */
+.cmr-bar{position:absolute;left:0;right:0;bottom:0;z-index:3;height:18px;cursor:pointer;touch-action:none}
+.cmr-bar::before,.cmr-bar i{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;transition:height .15s}
+.cmr-bar::before{background:#3A3A3C}
+.cmr-bar i{display:block;background:#AEAEB2;transform:scaleX(0);transform-origin:0 50%}
+.cmr-bar:is(:hover,:focus-visible)::before,.cmr-bar:is(:hover,:focus-visible) i{height:6px}
+.cmr-bar:focus-visible{outline:none!important}
+
+/* like, commenter, envoyer, enregistrer : à droite du dessin */
+.cmr-act{display:flex;flex:0 0 auto;flex-direction:column;align-items:center;gap:14px;padding-bottom:6px}
+.cmr-a{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:52px;padding:0;border:0;background:none;color:#fff;font-size:12.5px;font-weight:650;
+  font-variant-numeric:tabular-nums;cursor:pointer}
+.cmr-a svg{box-sizing:content-box;width:24px;height:24px;padding:12px;border-radius:50%;background:rgba(255,255,255,.1);transition:background .2s,transform .25s var(--cm-ressort)}
+.cmr-a:hover svg{background:rgba(255,255,255,.16)}
+.cmr-a:active svg{transform:scale(.92)}
+.cmr-a>span:empty{display:none}
+.cmr-a.on svg{color:#fff}
+.cmr-like.pop svg{animation:cmr-pop .45s var(--cm-ressort)}
+@keyframes cmr-pop{40%{transform:scale(1.22)}}
+/* passer d'une séance à l'autre */
+.cmr-nav{position:absolute;right:22px;top:50%;z-index:5;display:flex;flex-direction:column;gap:12px;transform:translateY(-50%)}
+.cmr-nav .cm-rond{width:44px;height:44px}
+.cmr-nav .cm-rond svg{width:19px;height:19px;stroke-width:2.2}
+.cmr-nav .cm-rond:disabled{opacity:.3;cursor:default}
+
+/* ═══ Au téléphone : le dessin sur toute la largeur, les gestes en barre dessous ═══ */
+@media (max-width:640px){
+  .cmr{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .cmr-tete{height:52px;padding:0 8px 0 16px;background:linear-gradient(180deg,#000 55%,rgba(0,0,0,0))}
+  .cmr-titre{font-size:19px}
+  .cmr-s{flex-direction:column;align-items:center;justify-content:flex-start;gap:0;padding:52px 0 0}
+  .cmr-v{height:auto;width:min(100%,calc((100vh - 116px) * 9 / 16));width:min(100%,calc((100dvh - 116px) * 9 / 16));border:0;border-radius:0}
+  .cmr-act{flex-direction:row;justify-content:space-around;width:100%;max-width:460px;height:64px;padding:0 6px;gap:4px}
+  .cmr-a{flex-direction:row;gap:6px;min-width:64px;min-height:44px;justify-content:center;font-size:13px}
+  .cmr-a svg{padding:0;background:none}
+  .cmr-a:hover svg{background:none}
+  .cmr-nav{display:none}
+  .cmr-info{gap:5px;padding:40px 14px 16px}
+  .cmr-tx{-webkit-line-clamp:1}
+  .cmr-rang .cmr-ti{--cmr-w:132px}
+  .cmr-rang:not(.cmr-fil) .cmr-ti{--cmr-w:140px}
+}
+@media (max-width:760px),(pointer:coarse){
+  .cmr-tout{min-height:40px}
+  .cmr-suivre{height:40px}
+  .cmr-nom{min-height:40px}
+  .cmr-bar{height:24px}
+}
+html.v2-calme :is(.cmr,.cmr-t) *{animation:none!important;transition:none!important}
+html.v2-calme .cmr.on{animation:none}
+@media (prefers-reduced-motion:reduce){:is(.cmr,.cmr-t) *,.cmr.on{animation:none!important;transition:none!important}}

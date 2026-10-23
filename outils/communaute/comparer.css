@@ -417,65 +417,13 @@ html.v2 #wow-cine .sg.sg-com .sg-zone{height:max(320px,calc(100vh - 300px))}
 #soc-host .cc-med::before{content:'';position:absolute;inset:2px;border-radius:50%;border:1px solid var(--rg-l,transparent)}
 #soc-host .cc-med::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
   background:linear-gradient(140deg,rgba(255,255,255,.45),rgba(255,255,255,0) 38%,rgba(255,255,255,0) 70%,rgba(255,255,255,.14))}
-#soc-host .cc-med.m1{--rg-l:rgba(120,86,14,.45);color:#3A2905;background:radial-gradient(circle at 32% 24%,#FFF7D6 0,#F2D67C 26%,#D9B444 55%,#A47B1C 100%)}
-#soc-host .cc-med.m2{--rg-l:rgba(80,86,98,.4);color:#23262C;background:radial-gradient(circle at 32% 24%,#FFFFFF 0,#E3E6EB 28%,#B8BDC6 60%,#80868F 100%)}
-#soc-host .cc-med.m3{--rg-l:rgba(110,62,26,.45);color:#3A1F0A;background:radial-gradient(circle at 32% 24%,#FFE7CC 0,#E7B07C 28%,#C1814B 60%,#87522A 100%)}
+#soc-host .cc-med.med1{--rg-l:rgba(120,86,14,.45);color:#3A2905;background:radial-gradient(circle at 32% 24%,#FFF7D6 0,#F2D67C 26%,#D9B444 55%,#A47B1C 100%)}
+#soc-host .cc-med.med2{--rg-l:rgba(80,86,98,.4);color:#23262C;background:radial-gradient(circle at 32% 24%,#FFFFFF 0,#E3E6EB 28%,#B8BDC6 60%,#80868F 100%)}
+#soc-host .cc-med.med3{--rg-l:rgba(110,62,26,.45);color:#3A1F0A;background:radial-gradient(circle at 32% 24%,#FFE7CC 0,#E7B07C 28%,#C1814B 60%,#87522A 100%)}
 #soc-host .cc-med.mini{width:22px;height:22px;font-size:11px;border-width:2px}
 
-/* Le podium : trois marches de verre qui portent leur rang en grand, les avatars posés dessus, la ligne du sol ;
-   dessous, alignés sur les trois colonnes, le pseudo, le nombre de payouts certifiés en grand chiffre, « certifiés · dernier … ». */
-#soc-host .cc-pod{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;column-gap:14px;
-  max-width:700px;width:100%;margin:6px auto 0;padding:0 6px}
-#soc-host .cc-pod-c{all:unset;box-sizing:border-box;position:relative;grid-row:1/span 2;display:grid;grid-template-rows:subgrid;min-width:0;text-align:center;cursor:pointer;
-  border-radius:22px;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--cc-doux)}
-/* chaque place dans sa colonne (la ligne du sol occupe la première rangée : placées d'office, elles iraient dans des colonnes en plus) */
-#soc-host .cc-pod>.cc-pod-c:nth-child(1){grid-column:1}#soc-host .cc-pod>.cc-pod-c:nth-child(2){grid-column:2}#soc-host .cc-pod>.cc-pod-c:nth-child(3){grid-column:3}
-#soc-host .cc-pod-c:active{transform:scale(.97)}
-html.v2 #soc-host .cc .cc-pod-c:focus-visible{outline-offset:6px!important}
-#soc-host .cc-pod-c.vide{visibility:hidden}
-#soc-host .cc-pod-sc{grid-row:1;align-self:end;display:flex;flex-direction:column;align-items:center;min-width:0}
-#soc-host .cc-pod-av{position:relative;z-index:2;display:block;width:76px;height:76px;margin-bottom:-14px;padding:3px;border-radius:50%;background:#000;
-  transition:transform .3s var(--cc-doux)}
-#soc-host .cc-pod-c.p1 .cc-pod-av{width:96px;height:96px;margin-bottom:-16px}
-#soc-host .cc-pod-c:hover .cc-pod-av{transform:translateY(-3px)}
-#soc-host .cc-pod-av .sf-av{width:100%;height:100%;font-size:24px;cursor:inherit;box-shadow:none}
-#soc-host .cc-pod-c.p1 .cc-pod-av .sf-av{font-size:30px}
-#soc-host .cc-pod-av .cc-med{position:absolute;right:-3px;bottom:-1px}
-#soc-host .cc-pod-c.p1 .cc-pod-av .cc-med{width:34px;height:34px;font-size:15px;right:-2px;bottom:1px}
-/* la marche : le verre uni du site, son arête claire en haut ; le rang en SF Pro Display blanc (jamais en filigrane) */
-#soc-host .cc-pod-mw{display:block;width:100%;overflow:hidden;border-radius:20px 20px 6px 6px}
-#soc-host .cc-pod-m{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:var(--cc-hm,86px);padding-top:12px;border-radius:20px 20px 6px 6px;
-  border:1px solid rgba(255,255,255,.09);border-bottom:0;background-color:rgba(255,255,255,.05);
-  background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,0) 64%)}
-#soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:150px;background-color:rgba(255,255,255,.075);border-color:rgba(255,255,255,.12)}
-#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:112px}
-#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:86px}
-#soc-host .cc-pod-c.moi .cc-pod-m{background-color:rgba(255,255,255,.1)}
-#soc-host .cc-pod-rg{position:relative;font-family:var(--cc-disp);font-size:52px;font-weight:800;line-height:1;letter-spacing:-.04em;color:#fff}
-#soc-host .cc-pod-c.p1 .cc-pod-rg{font-size:68px}
-#soc-host .cc-pod-c.p3 .cc-pod-rg{font-size:44px}
-/* la ligne du sol, sous les trois marches */
-#soc-host .cc-pod-sol{grid-column:1/-1;grid-row:1;align-self:end;height:1px;margin:0 -28px;pointer-events:none;
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.16) 14%,rgba(255,255,255,.16) 86%,rgba(255,255,255,0))}
-#soc-host .cc-pod-cap{grid-row:2;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:16px 4px 2px}
-#soc-host .cc-pod-n{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:22px}
-#soc-host .cc-pod-n b{min-width:0;font-size:15px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#soc-host .cc-pod-v{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-top:4px;font-size:13px;color:var(--cc-mute)}
-#soc-host .cc-pod-v b{font-family:var(--cc-disp);font-size:28px;font-weight:700;line-height:1;letter-spacing:-.03em;color:#fff}
-#soc-host .cc-pod-c.p1 .cc-pod-v b{font-size:34px}
-#soc-host .cc-pod-s{max-width:100%;font-size:13px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#soc-host .cc-pod-s .c{display:none}
-#soc-host .cc-pod-cap .cc-bd{margin-top:10px}
-/* « Ta place » amène à ta marche : elle s'allume un instant (une lumière qui s'efface, en opacité) */
-#soc-host .cc-pod-m::after{content:'';position:absolute;inset:0;border-radius:inherit;background:rgba(255,255,255,.18);opacity:0;pointer-events:none}
-#soc-host .cc-pod-c.flash .cc-pod-m::after{animation:cc-flash 1.2s var(--cc-doux) both}
+/* « Ta place » amène à ta ligne : elle s'allume un instant (une lumière qui s'efface, en opacité) */
 @keyframes cc-flash{0%,35%{opacity:1}100%{opacity:0}}
-
-/* La bande des jours : une barre verte un jour de payout certifié (un gain), un petit trait gris sinon ; fine et lisible */
-#soc-host .cc-bd{display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;width:auto;max-width:min(100%,var(--cc-bdw,196px));height:16px}
-#soc-host .cc-bd i{position:relative;flex:0 1 6px;min-width:2px;height:3px;border-radius:2px;background:var(--cc-tuile)}
-#soc-host .cc-bd i.o.p{height:14px;background:var(--cc-g)}
-#soc-host .cc-bd.pod{--cc-bdw:160px}
 
 /* La suite du classement : une liste groupée d'Apple (rang, avatar, pseudo et sa ligne, la bande, le nombre, le chevron) */
 #soc-host .cc-cl-b{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;container:cclb/inline-size}
@@ -484,9 +432,8 @@ html.v2 #soc-host .cc .cc-pod-c:focus-visible{outline-offset:6px!important}
 #soc-host .cc-cl-ol{list-style:none;margin:0;padding:6px 0;border-radius:24px;border:1px solid var(--cc-filet);background:var(--cc-verre)}
 #soc-host .cc-cl-ol>li{position:relative}
 #soc-host .cc-cl-ol>li+li::before{content:'';position:absolute;top:0;left:100px;right:20px;height:1px;background:var(--cc-ln)}
-#soc-host .cc-cl-l{all:unset;box-sizing:border-box;position:relative;width:100%;display:grid;
-  grid-template-columns:32px 40px minmax(0,1fr) auto minmax(96px,auto) 14px;grid-template-areas:"rg av nom bd v ch" "rg av j bd v ch";
-  column-gap:14px;row-gap:1px;align-items:center;min-height:66px;padding:10px 20px 10px 14px;cursor:pointer}
+#soc-host .cc-cl-l{all:unset;box-sizing:border-box;position:relative;width:100%;display:grid;align-items:center;min-height:64px;padding:8px 18px 8px 12px;cursor:pointer;
+  grid-template-columns:var(--cc-tc);column-gap:14px}
 /* le survol et ta ligne : une capsule grise en retrait, sous le contenu (le style des listes de macOS 26) */
 #soc-host .cc-cl-l::before{content:'';position:absolute;inset:3px 8px;border-radius:16px;background:rgba(255,255,255,0);transition:background .2s;pointer-events:none}
 #soc-host .cc-cl-l:hover::before{background:rgba(255,255,255,.04)}
@@ -495,34 +442,29 @@ html.v2 #soc-host .cc .cc-pod-c:focus-visible{outline-offset:6px!important}
 #soc-host .cc-cl-l::after{content:'';position:absolute;inset:3px 8px;border-radius:16px;background:rgba(255,255,255,.18);opacity:0;pointer-events:none}
 #soc-host .cc-cl-l.flash::after{animation:cc-flash 1.2s var(--cc-doux) both}
 html.v2 #soc-host .cc .cc-cl-l:focus-visible{outline-offset:-3px!important;border-radius:18px}
-#soc-host .cc-cl-rg{grid-area:rg;font-family:var(--cc-disp);font-size:17px;font-weight:600;text-align:center;color:var(--cc-mute)}
-#soc-host .cc-cl-l>.sf-av{grid-area:av;width:40px;height:40px;font-size:14px;cursor:inherit;box-shadow:none}
-#soc-host .cc-cl-nom{grid-area:nom;align-self:end;display:flex;align-items:center;gap:8px;min-width:0}
+#soc-host .cc-cl-rg{display:grid;place-items:center;font-family:var(--cc-disp);font-size:17px;font-weight:600;text-align:center;color:var(--cc-mute);font-variant-numeric:tabular-nums}
+#soc-host .cc-cl-l>.sf-av{width:40px;height:40px;font-size:14px;cursor:inherit;box-shadow:none}
+#soc-host .cc-cl-who{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
+#soc-host .cc-cl-nom{display:flex;align-items:center;gap:8px;min-width:0}
 #soc-host .cc-cl-nom b{min-width:0;font-size:15px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#soc-host .cc-cl-j{grid-area:j;align-self:start;min-width:0;font-size:13px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .cc-cl-j{display:none;min-width:0;font-size:13px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #soc-host .cc-cl-j .c{display:none}
-#soc-host .cc-cl-l>.cc-bd{grid-area:bd}
-#soc-host .cc-cl-v{grid-area:v;justify-self:end;display:flex;align-items:baseline;gap:6px;font-size:13px;color:var(--cc-mute);white-space:nowrap}
-#soc-host .cc-cl-v b{font-family:var(--cc-disp);font-size:22px;font-weight:700;letter-spacing:-.02em;color:#fff}
-#soc-host .cc-cl-ch{grid-area:ch;display:grid;place-items:center;color:var(--cc-mute2)}
+#soc-host .cc-cl-ch{display:grid;place-items:center;color:var(--cc-mute2)}
 #soc-host .cc-cl-ch .cci{width:14px;height:14px}
 #soc-host .cc-cl-sep{padding:2px 0 6px;text-align:center;color:var(--cc-mute2);line-height:1}
 #soc-host .cc-cl-plus{justify-self:center;margin-top:4px}
-/* Sans payout sur la période : à part, en pastilles (l'avatar et le pseudo) */
+/* Sans payout (ou sans challenge validé) sur la période : à part, en pastilles (l'avatar et le pseudo) */
 #soc-host .cc-cl-b.nc h3{font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--cc-mute)}
 #soc-host .cc-cl-b.nc .cc-cl-ol{display:flex;flex-wrap:wrap;gap:8px;padding:0;border:0;background:none}
 #soc-host .cc-cl-b.nc .cc-cl-ol>li::before{display:none}
-#soc-host .cc-cl-b.nc .cc-cl-l{display:inline-flex;align-items:center;gap:9px;width:auto;min-height:40px;padding:4px 16px 4px 4px;border-radius:999px;background:rgba(118,118,128,.16);
-  transition:background .2s,transform .2s var(--cc-doux)}
-#soc-host .cc-cl-b.nc .cc-cl-l:hover{background:rgba(118,118,128,.26)}
-#soc-host .cc-cl-b.nc .cc-cl-l:active{transform:scale(.97)}
-#soc-host .cc-cl-b.nc .cc-cl-l.moi{background:rgba(118,118,128,.32)}
-#soc-host .cc-cl-b.nc .cc-cl-l::before,#soc-host .cc-cl-b.nc .cc-cl-l::after{inset:0;border-radius:999px}
-#soc-host .cc-cl-b.nc .cc-cl-l.moi::before{background:none}
-#soc-host .cc-cl-b.nc .cc-cl-l>.sf-av{width:32px;height:32px;font-size:11.5px}
-#soc-host .cc-cl-b.nc .cc-cl-nom{align-self:center}
-#soc-host .cc-cl-b.nc .cc-cl-nom b{font-size:13px}
-#soc-host .cc-cl-b.nc :is(.cc-cl-rg,.cc-cl-j,.cc-bd,.cc-cl-v,.cc-cl-ch){display:none}
+#soc-host .cc-cl-p{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:4px 16px 4px 4px;border-radius:999px;cursor:pointer;
+  background:rgba(118,118,128,.16);transition:background .2s,transform .2s var(--cc-doux)}
+#soc-host .cc-cl-p:hover{background:rgba(118,118,128,.26)}
+#soc-host .cc-cl-p:active{transform:scale(.97)}
+#soc-host .cc-cl-p.moi{background:rgba(118,118,128,.32)}
+#soc-host .cc-cl-p>.sf-av{width:32px;height:32px;font-size:11.5px;cursor:inherit;box-shadow:none}
+#soc-host .cc-cl-p .cc-cl-nom b{font-size:13px}
+html.v2 #soc-host .cc .cc-cl-p:focus-visible{outline-offset:2px!important;border-radius:999px}
 /* La légende et la note */
 #soc-host .cc-cl-leg{display:flex;align-items:center;flex-wrap:wrap;gap:6px 18px;padding:0 4px;font-size:13px;color:var(--cc-mute)}
 #soc-host .cc-cl-leg span{display:inline-flex;align-items:center;gap:8px}
@@ -534,19 +476,22 @@ html.v2 #soc-host .cc .cc-cl-l:focus-visible{outline-offset:-3px!important;borde
 @keyframes cc-entre{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes cc-fondu{from{opacity:0}to{opacity:1}}
 @keyframes cc-trait{from{transform:scaleX(0);opacity:0}to{transform:none;opacity:1}}
-/* les marches montent du sol, les avatars s'y posent, les noms paraissent ; la 3e, la 2e puis la 1re (40 ms d'écart) */
-@keyframes cc-marche{from{transform:translateY(101%)}to{transform:none}}
-@keyframes cc-pose{from{opacity:0;transform:translateY(-16px) scale(.96)}to{opacity:1;transform:none}}
-#soc-host .cc-arrive .cc-pod-m{animation:cc-marche .36s var(--cc-doux) both;animation-delay:var(--d,0ms)}
-#soc-host .cc-arrive .cc-pod-av{animation:cc-pose .32s var(--cc-doux) both;animation-delay:calc(var(--d,0ms) + 180ms)}
-#soc-host .cc-arrive .cc-pod-cap{animation:cc-fondu .3s var(--cc-doux) both;animation-delay:calc(var(--d,0ms) + 260ms)}
-#soc-host .cc-arrive .cc-pod-sol{animation:cc-fondu .36s var(--cc-doux) both}
+/* le champion arrive le premier (la carte monte, sa médaille se pose), puis ses deux dauphins, les chiffres de la période,
+   les lignes du classement en cascade, les records */
+@keyframes cc-pose{from{opacity:0;transform:translateY(-10px) scale(.9)}to{opacity:1;transform:none}}
+#soc-host .cc-arrive .cc-champ{animation:cc-entre .42s var(--cc-doux) both;animation-delay:60ms}
+#soc-host .cc-arrive .cc-champ-av .cc-med{animation:cc-pose .34s var(--cc-doux) both;animation-delay:360ms}
+#soc-host .cc-arrive .cc-duo-c{animation:cc-entre .36s var(--cc-doux) both;animation-delay:180ms}
+#soc-host .cc-arrive .cc-duo-c+.cc-duo-c{animation-delay:230ms}
+#soc-host .cc-arrive .cc-som{animation:cc-fondu .3s var(--cc-doux) both}
+#soc-host .cc-arrive .cc-rec-c{animation:cc-entre .3s var(--cc-doux) both;animation-delay:calc(var(--i,0)*40ms + 360ms)}
+@keyframes cc-barre{from{transform:scaleY(.15)}to{transform:none}}
 #soc-host .cc-arrive :is(.cc-cl-tete,.cc-vide){animation:cc-fondu .3s var(--cc-doux) both}
 #soc-host .cc-arrive .cc-cl-ol>li{animation:cc-entre .28s var(--cc-doux) both;animation-delay:calc(var(--i,0)*30ms + 320ms)}
 #soc-host .cc-arrive .cc-tr{animation:cc-entre .3s var(--cc-doux) both;animation-delay:calc(var(--i,0)*40ms + 60ms)}
 #soc-host .cc-arrive .cc-fr-l i{animation:cc-trait .36s var(--cc-doux) both;animation-delay:calc(var(--i,0)*40ms + 180ms)}
 #soc-host .cc-arrive .cc-mb-c{animation:cc-entre .3s var(--cc-doux) both;animation-delay:calc(var(--i,0)*30ms)}
-#soc-host .cc-maj :is(.cc-pod,.cc-cl-b,.cc-liste-g,.cc-ens,.cc-cl-tete .cc-tete-t>p,.cc-moi){animation:cc-fondu .24s var(--cc-doux) both}
+#soc-host .cc-maj :is(.cc-champ-w,.cc-duo,.cc-som,.cc-rec,.cc-cl-b,.cc-liste-g,.cc-ens,.cc-cl-tete .cc-tete-t>p,.cc-moi){animation:cc-fondu .24s var(--cc-doux) both}
 
 /* ══ TA PRÉSENCE (Classement, Comparer) — socProfilHTML de fil.js ; les règles de socle.css, surchargées ici ══
    Repliée : une ligne — ton avatar, « Ta présence », tes puces (pseudo, classement, Comparer, story), « Régler ».
@@ -617,56 +562,14 @@ html.v2 #soc-host .cc .cc-cl-l:focus-visible{outline-offset:-3px!important;borde
   #soc-host .cc-net{font-size:15px}
   #soc-host .cc-axe{padding:0 13px 0 15px}
 }
-@container cclb (max-width:760px){
-  #soc-host .cc-cl-l{grid-template-columns:28px 40px minmax(0,1fr) auto 12px;grid-template-areas:"rg av nom v ch" "rg av j v ch";column-gap:12px;padding:9px 16px 9px 10px;min-height:62px}
-  #soc-host .cc-cl-l>.cc-bd{display:none}
-  #soc-host .cc-cl-ol>li+li::before{left:90px;right:16px}
-}
-@container cclb (max-width:430px){
-  #soc-host .cc-cl-j .l{display:none}
-  #soc-host .cc-cl-j .c{display:inline}
-  #soc-host .cc-cl-v b{font-size:20px}
-  #soc-host .cc-cl-v{font-size:11px}
-}
 /* une tablette : « Ta place » passe sous le titre sur toute la largeur, la ligne « Certifier » sous la période, à gauche */
 @container cccl (max-width:900px){
   #soc-host .cc-moi{flex:1 1 100%}
   #soc-host .cc-cert{margin-left:0}
 }
-/* le podium d'un écran moyen, puis compact au téléphone (78 / 58 / 44 px) */
 @container cccl (max-width:640px){
   #soc-host .cc-cl-tete .cc-tete-h{align-items:stretch}
   #soc-host .cc-moi{flex:1 1 100%}
-  #soc-host .cc-pod{column-gap:10px;padding:0}
-  #soc-host .cc-pod-av{width:60px;height:60px;margin-bottom:-11px}
-  #soc-host .cc-pod-c.p1 .cc-pod-av{width:76px;height:76px;margin-bottom:-12px}
-  #soc-host .cc-pod-av .sf-av{font-size:19px}
-  #soc-host .cc-pod-c.p1 .cc-pod-av .sf-av{font-size:24px}
-  #soc-host .cc-pod-av .cc-med{width:26px;height:26px;font-size:11px;border-width:2.5px}
-  #soc-host .cc-pod-c.p1 .cc-pod-av .cc-med{width:28px;height:28px;font-size:12px}
-  #soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:112px}#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:84px}#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:64px}
-  #soc-host .cc-pod-rg{font-size:40px}#soc-host .cc-pod-c.p1 .cc-pod-rg{font-size:52px}#soc-host .cc-pod-c.p3 .cc-pod-rg{font-size:34px}
-  #soc-host .cc-pod-cap .cc-bd{display:none}
-}
-@container cccl (max-width:520px){
-  #soc-host .cc-pod-av{width:52px;height:52px;margin-bottom:-9px;padding:2.5px}
-  #soc-host .cc-pod-c.p1 .cc-pod-av{width:66px;height:66px;margin-bottom:-10px}
-  #soc-host .cc-pod-av .sf-av{font-size:16px}
-  #soc-host .cc-pod-c.p1 .cc-pod-av .sf-av{font-size:21px}
-  #soc-host .cc-pod-av .cc-med{width:24px;height:24px;font-size:10.5px;border-width:2px;right:-4px;bottom:-2px}
-  #soc-host .cc-pod-c.p1 .cc-pod-av .cc-med{width:26px;height:26px;font-size:11px}
-  #soc-host .cc-pod-m{padding-top:8px;border-radius:16px 16px 5px 5px}
-  #soc-host .cc-pod-mw{border-radius:16px 16px 5px 5px}
-  #soc-host .cc-pod-c.p1 .cc-pod-m{--cc-hm:78px}#soc-host .cc-pod-c.p2 .cc-pod-m{--cc-hm:58px}#soc-host .cc-pod-c.p3 .cc-pod-m{--cc-hm:44px}
-  #soc-host .cc-pod-rg{font-size:28px}#soc-host .cc-pod-c.p1 .cc-pod-rg{font-size:34px}#soc-host .cc-pod-c.p3 .cc-pod-rg{font-size:24px}
-  #soc-host .cc-pod-cap{padding-top:12px}
-  #soc-host .cc-pod-n b{font-size:13px}
-  #soc-host .cc-pod-n .cc-toi{display:none}
-  #soc-host .cc-pod-v{flex-direction:column;align-items:center;gap:1px;margin-top:2px;font-size:11px}
-  #soc-host .cc-pod-v b{font-size:22px}#soc-host .cc-pod-c.p1 .cc-pod-v b{font-size:28px}
-  #soc-host .cc-pod-s{font-size:11px;color:var(--cc-mute2)}
-  #soc-host .cc-pod-s .l{display:none}#soc-host .cc-pod-s .c{display:inline}
-  #soc-host .cc-pod-sol{margin:0 -8px}
 }
 @media (max-width:1180px){
   #soc-host .cc-cs-l{grid-template-columns:120px minmax(0,1fr) 104px 96px 96px;grid-template-areas:"niv qui ls gp net" "v v v v v"}
@@ -778,8 +681,8 @@ html.v2 #soc-host .cc .cc-cl-l:focus-visible{outline-offset:-3px!important;borde
 #soc-host .cc-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
 #soc-host .cc-cl-se .cc-sceau{width:14px;height:14px}
 #soc-host .cc-cl-se{color:var(--cc-body)}
-#soc-host .cc-pod-sv{display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:12px;color:var(--cc-body)}
-#soc-host .cc-pod-sv .cc-sceau{width:13px;height:13px}
+#soc-host :is(.cc-champ-sv,.cc-duo-sv){display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--cc-body);white-space:nowrap}
+#soc-host :is(.cc-champ-sv,.cc-duo-sv) .cc-sceau{width:14px;height:14px}
 #soc-host .cc-cl-leg .cc-leg-sv .cc-sceau{width:13px;height:13px}
 /* Au téléphone, la légende des jours se tait (la bande des jours aussi) ; celle du sceau reste : il est sur les lignes. */
 #soc-host .cc-cl-leg>span.cc-leg-sv{display:inline-flex}
@@ -799,3 +702,231 @@ html.v2-calme :is(#soc-host .cc,#wow-cine,#soc-profil) *,html.v2-calme :is(#soc-
   #soc-host .cc-cl-nom .cc-cl-se .l{display:none}
   #soc-host .cc-cl-nom .cc-cl-se .c{display:inline}
 }
+
+/* ══ LE CLASSEMENT, SECTION PAR SECTION (23 octobre 2026, la structure du classement de Lucid à notre matière) ══
+   Les trois choix en sélecteurs segmentés ; la période en chiffres ; le champion en grande carte de verre, ses deux
+   dauphins côte à côte ; le classement complet en liste groupée d'Apple à colonnes ; les records en cartes. Rien que des
+   nombres ; le vert d'un jour de payout ou de validation (un gain) ; l'or, l'argent et le bronze des seules médailles. */
+#soc-host .cc-cl{gap:26px}
+#soc-host .cc-cl-ctl{gap:10px 12px}
+#soc-host .cc-cl-ctl .cc-seg .c{display:none}
+/* la période en chiffres : quatre cases à filets dans une plaque de verre */
+#soc-host .cc-som{display:flex;flex-direction:column;gap:10px;min-width:0}
+#soc-host .cc-som h3,#soc-host .cc-rec h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:0 4px;font-family:var(--cc-disp);font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:#fff}
+#soc-host .cc-som h3>span,#soc-host .cc-rec h3>span{font-family:var(--ap-font,-apple-system,Inter,sans-serif);font-size:15px;font-weight:500;letter-spacing:0;color:var(--cc-mute)}
+#soc-host .cc-som-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:22px;border:1px solid var(--cc-filet);background:var(--cc-verre);overflow:hidden}
+#soc-host .cc-som-c{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i b" "i e";column-gap:12px;align-items:center;padding:16px 18px;min-width:0;cursor:default}
+#soc-host .cc-som-c+.cc-som-c::before{content:'';position:absolute;left:0;top:18px;bottom:18px;width:1px;background:var(--cc-ln)}
+#soc-host .cc-som-i{grid-area:i;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:#fff;background:var(--cc-tuile)}
+#soc-host .cc-som-i .cci{width:21px;height:21px}
+#soc-host .cc-som-c b{grid-area:b;font-family:var(--cc-disp);font-size:28px;font-weight:700;line-height:1.05;letter-spacing:-.03em;color:#fff;font-variant-numeric:tabular-nums}
+#soc-host .cc-som-c em{grid-area:e;font-style:normal;font-size:13px;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* le champion : la grande carte ; à gauche sa photo, sa médaille d'or et son nom ; à droite le nombre qui le classe en très grand ;
+   dessous ses chiffres à filets, sa période jour par jour */
+#soc-host .cc-champ-w{min-width:0;container:ccch/inline-size}
+#soc-host .cc-champ{all:unset;box-sizing:border-box;position:relative;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"k go" "id v" "ks ks" "j j";column-gap:24px;row-gap:22px;padding:24px 28px 26px;border-radius:30px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.12);background:linear-gradient(rgba(255,255,255,.035),rgba(255,255,255,.035)),var(--cc-verre);
+  transition:transform .22s var(--cc-doux),background .2s;-webkit-tap-highlight-color:transparent}
+#soc-host .cc-champ:hover{background:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),var(--cc-verre)}
+#soc-host .cc-champ:active{transform:scale(.99)}
+html.v2 #soc-host .cc .cc-champ:focus-visible{outline-offset:3px!important;border-radius:30px}
+#soc-host .cc-champ-k{grid-area:k;display:inline-flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--cc-mute)}
+#soc-host .cc-champ-k>.cci{width:22px;height:22px;padding:5px;box-sizing:content-box;border-radius:9px;color:#fff;background:var(--cc-tuile)}
+#soc-host .cc-champ-k>span{color:#fff;font-size:15px;letter-spacing:-.005em}
+#soc-host .cc-champ-go{grid-area:go;align-self:center;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--cc-mute)}
+#soc-host .cc-champ-go .cci{width:13px;height:13px}
+#soc-host .cc-champ:hover .cc-champ-go{color:#fff}
+#soc-host .cc-champ-id{grid-area:id;display:flex;align-items:center;gap:22px;min-width:0}
+#soc-host .cc-champ-av{position:relative;flex:0 0 auto;display:inline-grid;width:112px;height:112px}
+#soc-host .cc-champ-av .sf-av{width:112px;height:112px;font-size:36px;cursor:inherit;box-shadow:none}
+#soc-host .cc-champ-av .cc-med{position:absolute;right:-2px;bottom:0;width:40px;height:40px;font-size:17px;border-width:3.5px}
+#soc-host .cc-champ-n{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0}
+#soc-host .cc-champ-n>b{max-width:100%;font-family:var(--cc-disp);font-size:34px;font-weight:700;line-height:1.08;letter-spacing:-.03em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-champ-v{grid-area:v;align-self:center;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+#soc-host .cc-champ-v b{font-family:var(--cc-disp);font-size:84px;font-weight:800;line-height:.92;letter-spacing:-.055em;color:#fff;font-variant-numeric:tabular-nums}
+#soc-host .cc-champ-v em{font-style:normal;font-size:15px;font-weight:500;color:var(--cc-mute)}
+#soc-host .cc-champ .cc-kps{grid-area:ks}
+#soc-host .cc-champ-j{grid-area:j;display:flex;flex-direction:column;gap:8px;min-width:0}
+#soc-host .cc-champ-j>em{font-style:normal;font-size:12.5px;font-weight:600;color:var(--cc-mute2)}
+/* les chiffres d'une carte : des cases à filets, le libellé en petit au-dessus, le nombre en blanc */
+#soc-host .cc-kps{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));min-width:0;padding-top:18px;border-top:1px solid var(--cc-ln)}
+#soc-host .cc-champ .cc-kps{--n:4}
+#soc-host .cc-kp{position:relative;display:flex;flex-direction:column;gap:5px;min-width:0;padding:0 14px}
+#soc-host .cc-kp:first-child{padding-left:0}
+#soc-host .cc-kp+.cc-kp::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:1px;background:var(--cc-ln)}
+#soc-host .cc-kp em{font-style:normal;font-size:12px;font-weight:600;color:var(--cc-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#soc-host .cc-kp b{font-family:var(--cc-disp);font-size:22px;font-weight:700;line-height:1.1;letter-spacing:-.02em;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+/* les prop firms d'un trader : leurs logos sur leur tuile sombre */
+#soc-host .cc-fm{display:inline-flex;align-items:center;gap:6px}
+#soc-host .cc-fm>i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;overflow:hidden;font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#0D0D0F;border:1px solid rgba(255,255,255,.08)}
+#soc-host .cc-fm>i .jd-flogo{width:100%;height:100%;border-radius:inherit;background:transparent;box-shadow:none;vertical-align:0}
+#soc-host .cc-fm>i .jd-flogo img{padding:14%}
+
+/* les 2e et 3e : deux cartes côte à côte */
+#soc-host .cc-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+#soc-host .cc-duo-c{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:16px;min-width:0;padding:20px 22px 22px;border-radius:26px;cursor:pointer;
+  border:1px solid var(--cc-filet);background:var(--cc-verre);transition:transform .22s var(--cc-doux),background .2s;-webkit-tap-highlight-color:transparent;container:ccduo/inline-size}
+#soc-host .cc-duo-c:hover{background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.04)),var(--cc-verre)}
+#soc-host .cc-duo-c:active{transform:scale(.985)}
+html.v2 #soc-host .cc .cc-duo-c:focus-visible{outline-offset:3px!important;border-radius:26px}
+#soc-host .cc-duo-c.moi{background:linear-gradient(rgba(118,118,128,.14),rgba(118,118,128,.14)),var(--cc-verre)}
+#soc-host .cc-duo-h{display:flex;align-items:center;gap:14px;min-width:0}
+#soc-host .cc-duo-av{position:relative;flex:0 0 auto;display:inline-grid;width:60px;height:60px}
+#soc-host .cc-duo-av .sf-av{width:60px;height:60px;font-size:20px;cursor:inherit;box-shadow:none}
+#soc-host .cc-duo-av .cc-med{position:absolute;right:-5px;bottom:-3px;width:28px;height:28px;font-size:12px;border-width:2.5px}
+#soc-host .cc-duo-n{display:flex;flex-direction:column;gap:2px;min-width:0}
+#soc-host .cc-duo-n>em{font-style:normal;font-size:13px;font-weight:600;color:var(--cc-mute)}
+#soc-host .cc-duo-n>b{max-width:100%;font-family:var(--cc-disp);font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.02em;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-duo-n>.cc-toi{align-self:flex-start}
+#soc-host .cc-duo-v{display:flex;align-items:baseline;gap:8px;min-width:0}
+#soc-host .cc-duo-v b{font-family:var(--cc-disp);font-size:54px;font-weight:800;line-height:.95;letter-spacing:-.05em;color:#fff;font-variant-numeric:tabular-nums}
+#soc-host .cc-duo-v em{font-style:normal;font-size:14px;font-weight:500;color:var(--cc-mute)}
+#soc-host .cc-duo-c .cc-kps{--n:3;padding-top:14px}
+#soc-host .cc-duo-c .cc-kp b{font-size:18px}
+#soc-host .cc-duo-c.vide{cursor:default;align-items:flex-start;justify-content:center;gap:8px;background:rgba(118,118,128,.1);border-color:transparent}
+#soc-host .cc-duo-c.vide b{font-family:var(--cc-disp);font-size:19px;font-weight:700;letter-spacing:-.015em;color:#fff}
+#soc-host .cc-duo-c.vide em{font-style:normal;font-size:14px;color:var(--cc-mute)}
+#soc-host .cc-duo-l{display:inline-grid}
+
+/* le classement complet : une liste groupée d'Apple à colonnes ; l'en-tête des colonnes en petit, à droite les nombres */
+#soc-host .cc-cl-tab{--cc-tc:40px 40px minmax(150px,1fr) repeat(5,minmax(62px,96px)) 14px}
+#soc-host .cc-cl-t{border-radius:24px;border:1px solid var(--cc-filet);background:var(--cc-verre);overflow:hidden}
+#soc-host .cc-cl-t .cc-cl-ol{border:0;border-radius:0;background:none;padding:0 0 6px}
+#soc-host .cc-cl-th{display:grid;grid-template-columns:var(--cc-tc);column-gap:14px;align-items:center;min-height:42px;padding:6px 18px 0 12px;
+  font-size:12px;font-weight:600;color:var(--cc-mute2);border-bottom:1px solid var(--cc-ln)}
+#soc-host .cc-cl-th>.cc-cl-c{display:block;text-align:right;line-height:1.2;overflow-wrap:normal}
+#soc-host .cc-cl-th>.cc-cl-who{display:block}
+#soc-host .cc-cl-th>.cc-cl-rg{font-family:inherit;font-size:12px;font-weight:600;color:var(--cc-mute2)}
+#soc-host .cc-cl-tab .cc-cl-ol>li+li::before{left:106px;right:18px}
+#soc-host .cc-cl-tab .cc-cl-l::before,#soc-host .cc-cl-tab .cc-cl-l::after{inset:3px 8px}
+#soc-host .cc-cl-rg .cc-med.mini{width:26px;height:26px;font-size:11.5px}
+#soc-host .cc-cl-c{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;min-width:0;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#soc-host .cc-cl-c b{font-size:15px;font-weight:600;color:#fff}
+#soc-host .cc-cl-c b.z{font-weight:500;color:var(--cc-mute2)}
+#soc-host .cc-cl-c b.d{font-weight:500;color:rgba(235,235,245,.86)}
+#soc-host .cc-cl-c.k0 b{font-family:var(--cc-disp);font-size:22px;font-weight:700;letter-spacing:-.02em}
+#soc-host .cc-cl-c.k0 em{display:none;font-style:normal;font-size:11.5px;color:var(--cc-mute)}
+@container cclb (max-width:1000px){
+  #soc-host .cc-cl-tab{--cc-tc:40px 40px minmax(150px,1fr) repeat(4,minmax(62px,96px)) 14px}
+  #soc-host .cc-cl-tab .cc-cl-c.k4{display:none}
+}
+@container cclb (max-width:860px){
+  #soc-host .cc-cl-tab{--cc-tc:40px 40px minmax(140px,1fr) repeat(3,minmax(62px,92px)) 14px}
+  #soc-host .cc-cl-tab .cc-cl-c.k3{display:none}
+}
+@container cclb (max-width:720px){
+  #soc-host .cc-cl-tab{--cc-tc:36px 40px minmax(120px,1fr) repeat(2,minmax(58px,88px)) 14px}
+  #soc-host .cc-cl-tab .cc-cl-c.k2{display:none}
+}
+/* au téléphone : le rang, la photo, le pseudo et sa ligne (le dernier payout), le nombre qui classe et son unité */
+@container cclb (max-width:600px){
+  #soc-host .cc-cl-tab{--cc-tc:30px 40px minmax(0,1fr) auto 12px}
+  #soc-host .cc-cl-th{display:none}
+  #soc-host .cc-cl-tab .cc-cl-c.k1{display:none}
+  #soc-host .cc-cl-tab .cc-cl-c.k0 em{display:block}
+  #soc-host .cc-cl-tab .cc-cl-j{display:block}
+  #soc-host .cc-cl-l{column-gap:12px;padding:9px 16px 9px 10px;min-height:62px}
+  #soc-host .cc-cl-tab .cc-cl-ol>li+li::before{left:92px;right:16px}
+}
+@container cclb (max-width:430px){
+  #soc-host .cc-cl-j .l{display:none}
+  #soc-host .cc-cl-j .c{display:inline}
+  #soc-host .cc-cl-c.k0 b{font-size:20px}
+}
+
+/* les records : une carte par catégorie — le symbole, la catégorie, le record en grand, son détenteur */
+#soc-host .cc-rec{display:flex;flex-direction:column;gap:10px;min-width:0}
+#soc-host .cc-rec-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#soc-host .cc-rec-c{all:unset;box-sizing:border-box;position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"i t" "v v" "q q";
+  align-items:center;gap:12px 12px;min-width:0;padding:16px 18px 18px;border-radius:22px;cursor:pointer;border:1px solid var(--cc-filet);background:var(--cc-verre);
+  transition:transform .22s var(--cc-doux),background .2s;-webkit-tap-highlight-color:transparent}
+#soc-host button.cc-rec-c:hover{background:linear-gradient(rgba(255,255,255,.04),rgba(255,255,255,.04)),var(--cc-verre)}
+#soc-host button.cc-rec-c:active{transform:scale(.985)}
+html.v2 #soc-host .cc .cc-rec-c:focus-visible{outline-offset:3px!important;border-radius:22px}
+#soc-host .cc-rec-c.vide{cursor:default;background:rgba(118,118,128,.1);border-color:transparent}
+#soc-host .cc-rec-i{grid-area:i;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;background:var(--cc-tuile)}
+#soc-host .cc-rec-i .cci{width:19px;height:19px}
+#soc-host .cc-rec-t{grid-area:t;min-width:0;font-size:14px;font-weight:600;line-height:1.3;color:rgba(235,235,245,.86)}
+#soc-host .cc-rec-v{grid-area:v;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;min-width:0}
+#soc-host .cc-rec-v b,#soc-host b.cc-rec-v{font-family:var(--cc-disp);font-size:40px;font-weight:800;line-height:1;letter-spacing:-.045em;color:#fff;font-variant-numeric:tabular-nums}
+#soc-host .cc-rec-c.vide b.cc-rec-v{color:var(--cc-mute2)}
+#soc-host .cc-rec-v em{font-style:normal;font-size:13.5px;color:var(--cc-mute)}
+#soc-host .cc-rec-q{grid-area:q;display:flex;align-items:center;gap:8px;min-width:0;padding-top:12px;border-top:1px solid var(--cc-ln)}
+#soc-host .cc-rec-q .sf-av{width:26px;height:26px;font-size:10px;cursor:inherit;box-shadow:none;flex:0 0 auto}
+#soc-host .cc-rec-q>b{min-width:0;font-size:14px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#soc-host .cc-rec-c.vide .cc-rec-q{font-style:normal;font-size:13.5px;color:var(--cc-mute)}
+#soc-host .cc-rec-eg{font-style:normal;font-size:12px;font-weight:600;color:var(--cc-mute);padding:2px 7px;border-radius:999px;background:var(--cc-piste)}
+
+/* une largeur moyenne : la carte du champion sur deux rangées, les records sur deux colonnes */
+@container cccl (max-width:900px){
+  #soc-host .cc-rec-g{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container ccch (max-width:760px){
+  #soc-host .cc-champ{grid-template-columns:minmax(0,1fr);grid-template-areas:"k" "id" "v" "ks" "j";row-gap:18px;padding:20px 20px 22px}
+  #soc-host .cc-champ-go{display:none}
+  #soc-host .cc-champ-v{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:10px;text-align:left}
+  #soc-host .cc-champ-v b{font-size:64px}
+  #soc-host .cc-champ .cc-kps{--n:4;row-gap:16px}
+  #soc-host .cc-champ .cc-kp:nth-child(4){padding-left:0}
+  #soc-host .cc-champ .cc-kp:nth-child(4)::before{display:none}
+}
+@container ccch (max-width:480px){
+  #soc-host .cc-champ-av,#soc-host .cc-champ-av .sf-av{width:84px;height:84px}
+  #soc-host .cc-champ-av .sf-av{font-size:28px}
+  #soc-host .cc-champ-av .cc-med{width:34px;height:34px;font-size:14px}
+  #soc-host .cc-champ-id{gap:16px}
+  #soc-host .cc-champ-n>b{font-size:26px}
+  #soc-host .cc-champ .cc-kps{--n:2}
+  #soc-host .cc-champ .cc-kp:nth-child(odd){padding-left:0}
+  #soc-host .cc-champ .cc-kp:nth-child(odd)::before{display:none}
+  #soc-host .cc-champ .cc-kp:nth-child(4){padding-left:14px}
+  #soc-host .cc-champ .cc-kp:nth-child(4)::before{display:block}
+}
+/* deux cartes étroites (le téléphone) : la photo au-dessus du nom, deux chiffres */
+@container ccduo (max-width:250px){
+  #soc-host .cc-duo-h{flex-direction:column;align-items:flex-start;gap:10px}
+  #soc-host .cc-duo-av,#soc-host .cc-duo-av .sf-av{width:52px;height:52px}
+  #soc-host .cc-duo-n>b{font-size:17px}
+  #soc-host .cc-duo-v{flex-direction:column;gap:2px}
+  #soc-host .cc-duo-v b{font-size:40px}
+  #soc-host .cc-duo-v em{font-size:12.5px}
+  #soc-host .cc-duo-c .cc-kps{--n:1;row-gap:10px}
+  #soc-host .cc-duo-c .cc-kp{padding-left:0}
+  #soc-host .cc-duo-c .cc-kp::before{display:none}
+  #soc-host .cc-duo-c .cc-kp:nth-child(n+3){display:none}
+  #soc-host .cc-duo-sv{white-space:normal}
+}
+@container cccl (max-width:640px){
+  #soc-host .cc-som-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #soc-host .cc-som-c:nth-child(3)::before{display:none}
+  #soc-host .cc-som-c:nth-child(n+3){border-top:1px solid var(--cc-ln)}
+  #soc-host .cc-som-c{padding:14px 14px}
+  #soc-host .cc-som-c b{font-size:24px}
+  #soc-host .cc-som-i{width:34px;height:34px}
+  #soc-host .cc-duo{gap:10px}
+  #soc-host .cc-duo-c{padding:16px 16px 18px;border-radius:22px}
+  #soc-host .cc-rec-g{grid-template-columns:minmax(0,1fr)}
+  #soc-host .cc-rec-c{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t v" "q q q";padding:14px 16px}
+  #soc-host .cc-rec-v{flex-direction:column;align-items:flex-end;gap:0}
+  #soc-host .cc-rec-v b,#soc-host b.cc-rec-v{font-size:30px}
+  #soc-host .cc-rec-v em{font-size:12px}
+}
+/* au doigt : les choix du classement sur toute la largeur, des cibles de 40 px */
+@container cccl (max-width:560px){
+  #soc-host .cc-cl-ctl .cc-seg{width:100%;display:flex}
+  #soc-host .cc-cl-ctl .cc-seg>button{flex:1 1 0;min-width:0}
+  #soc-host .cc-cl-ctl .cc-seg .l{display:none}
+  #soc-host .cc-cl-ctl .cc-seg .c{display:inline}
+}
+/* l'histogramme du champion : une barre pleine verte par mois (ou par jour) où il a encaissé (ou validé), haute de leur
+   nombre ; un petit trait gris sinon ; l'initiale du mois (ou le jour) dessous */
+#soc-host .cc-hb{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:end;gap:6px;height:74px;min-width:0}
+#soc-host .cc-hb-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;min-width:0;cursor:default}
+#soc-host .cc-hb-c i{display:block;width:100%;max-width:26px;height:calc(var(--h,0)*50px + 4px);border-radius:5px 5px 3px 3px;background:var(--cc-g);transform-origin:bottom}
+#soc-host .cc-hb-c i.z{height:3px;border-radius:2px;background:var(--cc-tuile)}
+#soc-host .cc-hb-c em{font-style:normal;font-size:11px;font-weight:600;line-height:1;height:11px;color:var(--cc-mute2);font-variant-numeric:tabular-nums}
+#soc-host .cc-hb:hover .cc-hb-c i.p{background:#18692C}
+#soc-host .cc-hb .cc-hb-c:hover i.p{background:var(--cc-g)}
+#soc-host .cc-arrive .cc-hb-c i.p{animation:cc-barre .5s var(--cc-doux) both;animation-delay:calc(var(--j,0)*24ms + 420ms)}

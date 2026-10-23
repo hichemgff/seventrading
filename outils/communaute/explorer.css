@@ -270,7 +270,7 @@
 .cm-mur.cm-xp-mo{grid-auto-flow:row dense}
 .cm-xp-mo>.big{grid-column:span 2;grid-row:span 2}
 .cm-xp-mo>.big:nth-child(12n+7){grid-column:2 / span 2}
-.cm-xp-mo>i.big{aspect-ratio:1}
+.cm-xp-mo>i.big{aspect-ratio:4/5}
 /* toute la largeur d'un grand écran : quatre colonnes, les tuiles restent à taille humaine (la grande à gauche, puis à droite) */
 @container cmxp (min-width:1180px){
   .cm-mur.cm-xp-mo{grid-template-columns:repeat(4,minmax(0,1fr))}

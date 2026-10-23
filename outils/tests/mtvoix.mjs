@@ -171,9 +171,9 @@ await p.click('#dc-'+D.A.i+' .mtv-rb');await att(300);
  ok(!r.timer&&r.t==='Reprendre'&&r.pr==='false','un second clic le met en pause (« Reprendre »)');}
 
 // ── 7. Une autre unité de temps : le repère revient ──
-await p.evaluate(c=>sgUnite(c,'5m'),M.cle);await att(1500);
+await p.evaluate(c=>sgUnite(c,'1m'),M.cle);await att(1500);
 M=await repere();
-ok(M&&M.vu&&M.x>M.xe&&M.x<M.xx&&M.n===M.N,'en 5 min, le graphique refait : le repère à sa place, toute la séance');
+ok(M&&M.vu&&M.x>M.xe&&M.x<M.xx&&M.n===M.N,'en 1 min (le graphique s’ouvre en 5 min), le graphique refait : le repère à sa place, toute la séance');
 
 // ── 8. La liste des vocaux de la séance ──
 ok(await p.evaluate(a=>!!document.querySelector('#dc-'+a.i+' .vx-i[data-vx="'+a.id+'"]'),{i:D.A.i,id:v1.id}),'la voix est aussi dans la liste des vocaux de la séance (le lecteur maison)');

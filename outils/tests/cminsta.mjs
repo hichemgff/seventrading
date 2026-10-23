@@ -168,7 +168,30 @@ ok(await p.evaluate(()=>!document.getElementById('soc-lb').classList.contains('o
 await p.evaluate(()=>document.querySelector('#sf-p-p10 .cm-g').scrollIntoView({block:'center'}));
 await p.waitForFunction(()=>!!document.querySelector('#sf-p-p10 .sg-c canvas'),null,{timeout:12000}).catch(()=>{});
 const g0=await p.evaluate(()=>({cv:!!document.querySelector('#sf-p-p10 .sg-c canvas'),h:Math.round(document.querySelector('#sf-p-p10 .sg-zone').getBoundingClientRect().height)}));
-ok(g0.cv&&g0.h>=200&&g0.h<=280&&bougies.length>0,'le graphique se monte quand on le voit : les bougies du '+bougies[0]+', '+g0.h+' px de haut (petit dans le fil)');
+ok(g0.cv&&g0.h>=220&&g0.h<=310&&bougies.length>0,'le graphique se monte quand on le voit : les bougies du '+bougies[0]+', '+g0.h+' px de haut (petit dans le fil)');
+// La séance se rejoue une fois quand on la voit (23 octobre 2026) : le net compte, le récit dit le trade qui sort, la tête de
+// lecture balaie ; puis le net d'arrivée, les records ; le survol lit le P&L à un instant ; « Rejouer » la relance.
+await p.waitForFunction(()=>{const g=document.querySelector('#sf-p-p10 .cm-g');return g&&(g.classList.contains('rj-joue')||g.classList.contains('rj-fin'))},null,{timeout:8000}).catch(()=>{});
+const rj0=await p.evaluate(()=>{const g=document.querySelector('#sf-p-p10 .cm-g'),G=document.querySelector('#sf-p-p10 .sg[data-cmg]')._cmG;
+  return {cls:g.className,eq:!!(G&&G.eq),eqN:G&&G.eqD?G.eqD.length:0,net:g.querySelector('.cm-g-net').textContent}});
+const vus=[];
+for(let i=0;i<14;i++){vus.push(await p.evaluate(()=>{const g=document.querySelector('#sf-p-p10 .cm-g');return {n:g.querySelector('.cm-g-net').textContent,m:g.querySelector('.cm-g-mo').textContent,c:g.className}}));await p.waitForTimeout(260)}
+const nets=[...new Set(vus.map(v=>v.n))], recits=[...new Set(vus.map(v=>v.m).filter(Boolean))];
+ok(rj0.eq&&rj0.eqN>0&&/rj-ok/.test(rj0.cls),'la courbe du P&L de la séance sous les bougies ('+rj0.eqN+' points)');
+ok(nets.length>=3&&recits.some(r=>/Trade \d sur 3/.test(r))&&/rj-fin/.test(vus[vus.length-1].c),'la séance se rejoue : le net compte ('+nets.slice(0,5).join(' → ')+'…), le récit (« '+recits.slice(0,3).join(' » · « ')+' »)');
+ok(vus[vus.length-1].n==='+$154.00','à la fin, le net de la séance (« '+vus[vus.length-1].n+' »)');
+{const z=await p.evaluate(()=>{const r=document.querySelector('#sf-p-p10 .sg-zone').getBoundingClientRect();return {x:r.left+r.width*.5,y:r.top+r.height*.35}});
+ await p.mouse.move(z.x-30,z.y);await p.mouse.move(z.x,z.y,{steps:4});await p.waitForTimeout(300);
+ const sc=await p.evaluate(()=>{const g=document.querySelector('#sf-p-p10 .cm-g');return {n:g.querySelector('.cm-g-net').textContent,m:g.querySelector('.cm-g-mo').textContent}});
+ ok(/^à \d\d:\d\d (après \d trades?|avant le premier trade)$/.test(sc.m),'le survol lit le P&L à un instant : « '+sc.n+' » '+sc.m);
+ await p.mouse.move(4,4);await p.waitForTimeout(250);
+ ok(await p.evaluate(()=>document.querySelector('#sf-p-p10 .cm-g-net').textContent==='+$154.00'),'en partant, le net de la séance revient');}
+{const rb=await p.evaluate(()=>{const b=document.querySelector('#sf-p-p10 .cm-g-rj');return b?{vis:getComputedStyle(b).display!=='none',lab:b.getAttribute('aria-label')}:null});
+ ok(rb&&rb.vis&&rb.lab==='Rejouer la séance','« Rejouer la séance » dans l’en-tête');
+ await p.click('#sf-p-p10 .cm-g-rj');await p.waitForTimeout(500);
+ const r2=await p.evaluate(()=>({c:document.querySelector('#sf-p-p10 .cm-g').className,n:document.querySelector('#sf-p-p10 .cm-g-net').textContent}));
+ ok(/rj-joue/.test(r2.c)&&r2.n!=='+$154.00','« Rejouer » : la séance repart ('+r2.n+')');
+ await p.waitForFunction(()=>/rj-fin/.test(document.querySelector('#sf-p-p10 .cm-g').className),null,{timeout:8000}).catch(()=>{});}
 await shot('graphique');
 await p.click('#sf-p-p10 .cm-g-ag');await p.waitForTimeout(1500);
 const g1=await p.evaluate(()=>({on:!!document.querySelector('#cm-gv.on'),cv:!!document.querySelector('#cm-gv .sg-c canvas'),h:Math.round(document.querySelector('#cm-gv .sg-zone').getBoundingClientRect().height),
@@ -321,7 +344,7 @@ const X=await p.evaluate(()=>({tr:!!document.querySelector('.cm-xp-tr'),t:(docum
   big:document.querySelectorAll('.cm-xp-mo .cm-tuile.big').length,sel:(document.querySelector('#cm-tabs [aria-selected=true]')||{}).dataset?.t,
   une:[...document.querySelectorAll('.cm-une')].map(c=>c.className.split(' ')[1]),pts:document.querySelectorAll('.cm-xp-une-pt').length,fc:document.querySelectorAll('.cm-xp-fc').length,
   ch:[...document.querySelectorAll('.cm-xp-ch button')].map(b=>b.innerText.replace(/\s+/g,' '))}));
-ok(X.sel==='explorer'&&X.tr&&X.t==='Explorer'&&X.tt==='Trouver vos traders'&&X.s.join('|')==='À la une|Des traders à découvrir|Par prop firm|À explorer','Explorer : '+X.t+' · '+X.tt+' · '+X.s.join(' · '));
+ok(X.sel==='explorer'&&X.tr&&X.t==='Explorer'&&X.tt==='Trouver vos traders'&&X.s.join('|')==='À la une|Replays|Des traders à découvrir|Par prop firm|À explorer','Explorer (les Replays sous « À la une », 23 octobre 2026) : '+X.t+' · '+X.tt+' · '+X.s.join(' · '));
 ok(X.une[0]==='k-seance'&&['k-trader','k-analyse'].every(k=>X.une.includes(k))&&X.pts===X.une.length,'À la une : '+X.une.join(', ')+' (et leurs '+X.pts+' points)');
 ok(X.pc>=4&&X.mo>=4&&X.fc===3,'les traders à découvrir ('+X.pc+' cartes), les prop firms ('+X.fc+'), la mosaïque ('+X.mo+' tuiles)');
 ok(/^Tout \d+$/.test(X.ch[0])&&X.ch.some(c=>/^Séances \d+$/.test(c)),'les filtres de la mosaïque : '+X.ch.join(' · '));

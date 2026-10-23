@@ -736,108 +736,187 @@ function scMonterTout(){
   ccApres();
 }
 /* ═══ LE CLASSEMENT ═══
-   Seulement les payouts (choix de l'utilisateur, 18 octobre 2026 : « pour les classements, laisser seulement les
-   payouts », « seuls les payouts avec un certificat seront comptabilisés ») : sur une période (aujourd'hui, la
-   semaine, le mois, depuis le début), classé au nombre de payouts certifiés — le certificat de la prop firm rangé
-   dans le coffre-fort (cmCertifies, publier.js) —, à égalité au montant, jamais affiché. Il vient de `stats.jours`
-   (pay, pn ; et `stats.nPay`, `stats.pay` pour depuis le début), publiés par chaque membre avec son profil.
-   Des nombres seulement : aucun montant. Les profils privés n'y sont pas. */
+   Refait le 23 octobre 2026 (demande de l'utilisateur : « fais quelque chose comme ce qu'a fait Lucid — ne prends pas leur
+   design, on garde le nôtre, je parle de la façon dont les sections sont faites ; un classement par payouts, et aussi les
+   challenges validés ; par jour, par mois et depuis le début »). Les sections, dans l'ordre :
+     · la tête : le titre, « Ta place », puis trois choix en sélecteurs segmentés — le classement (Payouts · Challenges
+       validés), la période (Aujourd'hui · Cette semaine · Ce mois · Depuis le début) et qui (Tous les traders · Mes
+       abonnements) ;
+     · la période en chiffres : payouts certifiés, challenges validés, séances vérifiées, traders actifs ;
+     · le champion, en grande carte ; les 2e et 3e côte à côte ;
+     · le classement complet : une ligne par trader, ses colonnes (rien que des nombres) ;
+     · les records de la Communauté, depuis le début.
+   Les payouts : seuls ceux qui ont le certificat de la prop firm comptent (cmCertifies, publier.js). Les challenges
+   validés : ceux des comptes réels (jamais un compte démo), au jour de leur validation (stats.jours[jour].cv, publier.js ;
+   depuis le début, stats.val). Des nombres seulement, aucun montant : à égalité, le montant des payouts départage, sans
+   jamais être affiché. Les profils privés n'y sont pas. */
 var CC_PER=[['jour','Aujourd’hui','Jour'],['semaine','Cette semaine','Semaine'],['mois','Ce mois','Mois'],['tout','Depuis le début','Tout']];
-function ccClPerLib(P){return {jour:'aujourd’hui',semaine:'cette semaine',mois:'ce mois-ci',tout:'depuis le début'}[soc.periode]||''}
-function ccClJours(P){
-  var a=new Date(P.a+'T00:00:00'), d=P.tout?new Date(a.getTime()-27*864e5):new Date(P.de+'T00:00:00'), out=[];
-  for(var x=new Date(d);x<=a&&out.length<62;x.setDate(x.getDate()+1))out.push(ccIso(x));
-  return out;
+var CC_BRD=[['pay','Payouts','Payouts'],['chal','Challenges validés','Challenges']];
+var CC_QUI=[['tous','Tous les traders','Tous'],['abos','Mes abonnements','Abonnements']];
+// Les symboles du Classement (apple-icones.js leur donne leur symbole façon SF Symbols par leur nom).
+Object.assign(CC_IC,{
+  payout:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.2c-.5-.9-1.5-1.4-2.6-1.4-1.5 0-2.6.8-2.6 2s1.1 1.7 2.6 2 2.6.8 2.6 2-1.1 2-2.6 2c-1.1 0-2.1-.5-2.6-1.4M12 6.5v11"/></svg>',
+  check:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg>',
+  flamme:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c.6 3 3.9 4.6 3.9 9a3.9 3.9 0 0 1-7.8 0c0-1.9 1-3 1.9-3.9.2 1.4.9 2.3 1.9 2.3 0-2.6-1.3-4.7.1-7.4z"/><path d="M7 14.5a5 5 0 0 0 10 0"/></svg>',
+  chrono:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V9.8M10 3.5h4M17.6 7.2l1.3-1.3"/></svg>',
+  traders:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5"/><circle cx="16.6" cy="9.3" r="2.6"/><path d="M15.8 14.1c2.4.1 4.1 1.6 4.7 4.4"/></svg>',
+  eclair:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 3.5L5.8 13.4h5.4l-1.1 7.1 7.4-9.9h-5.4z"/></svg>',
+  calendrier:'<svg class="cci" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg>'
+});
+function ccClBrd(){return soc.clBoard==='chal'?'chal':'pay'}
+function ccClQui(){return soc.clQui==='abos'?'abos':'tous'}
+function ccClPerLib(){return {jour:'aujourd’hui',semaine:'cette semaine',mois:'ce mois-ci',tout:'depuis le début'}[soc.periode]||''}
+function ccClPerDe(){return {jour:'du jour',semaine:'de la semaine',mois:'du mois',tout:'de tous les temps'}[soc.periode]||''}
+function ccClSuivis(){var S=typeof socProfil==='function'?socProfil():{};return S.suivis||[]}
+// Les profils classables : publics, qui veulent apparaître ; « Mes abonnements », ceux que tu suis et toi.
+function ccClProfils(){
+  var moi=currentUser&&currentUser.uid, abos=ccClQui()==='abos', suivis=ccClSuivis();
+  return (soc.public||[]).filter(function(u){return u&&u.visible&&u.stats&&!u.prive&&(!abos||u.uid===moi||suivis.indexOf(u.uid)>=0)});
 }
-/* Les payouts certifiés de chacun sur la période (stats.jours : pay = leur montant, pn = leur nombre ; un ancien
-   profil sans pn compte un payout par jour) — seuls ceux qui ont le certificat de la prop firm (choix de
-   l'utilisateur, 18 octobre 2026 : « seuls les payouts avec un certificat seront comptabilisés »). */
+/* Chaque trader sur la période : ses payouts certifiés (pay = leur montant, jamais montré ; nPay leur nombre ; payJ les jours
+   de payout ; un ancien profil sans pn compte un payout par jour), ses challenges validés (cv), ses séances vérifiées (sv,
+   un jour compte une fois), ses jours tradés (jT : les traders actifs de la période), sa réussite des challenges depuis le
+   début (stats.taux). Pas de jours verts : le classement ne parle que de payouts et de challenges (choix de l'utilisateur,
+   18 octobre 2026 : « pour les classements, laisser seulement les payouts »). */
 function ccClListe(P){
-  var moi=currentUser&&currentUser.uid, J0=ccClJours(P);
-  var l=(soc.public||[]).filter(function(u){return u&&u.visible&&u.stats&&!u.prive}).map(function(u){
-    var J=u.stats.jours||{}, pay=0, nPay=0, der='', sv=0;
+  var moi=currentUser&&currentUser.uid, brd=ccClBrd(), suivis=ccClSuivis();
+  var l=ccClProfils().map(function(u){
+    var J=u.stats.jours||{}, t=Number(u.stats.taux);
+    var x={uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,suivi:suivis.indexOf(u.uid)>=0,pay:0,nPay:0,payJ:0,der:'',cv:0,derCv:'',sv:0,jT:0,
+      taux:u.stats.taux!=null&&isFinite(t)?t:null,firmes:Array.isArray(u.firmes)?u.firmes.filter(Boolean).slice(0,8):[]};
     Object.keys(J).forEach(function(iso){
       if(iso>P.a||(!P.tout&&iso<P.de))return;
-      var j=J[iso]||{}, py=Number(j.pay)||0;
-      if(py>0){pay+=py;nPay+=Number(j.pn)||1;if(iso>der)der=iso}
+      var j=J[iso]||{}, py=Number(j.pay)||0, cv=Number(j.cv)||0, pnl=Number(j.pnl)||0;
+      if(py>0){x.pay+=py;x.nPay+=Number(j.pn)||1;x.payJ++;if(iso>x.der)x.der=iso}
+      if(cv>0){x.cv+=cv;if(iso>x.derCv)x.derCv=iso}
       // Ses séances vérifiées (leurs trades viennent de Tradovate par la synchro) : un jour compte une fois.
-      if(Number(j.sv)>0)sv++;
+      if(Number(j.sv)>0)x.sv++;
+      if(pnl)x.jT++;
     });
     if(P.tout){
-      if(u.stats.pay!=null&&isFinite(Number(u.stats.pay)))pay=Number(u.stats.pay);
-      if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))nPay=Number(u.stats.nPay);
+      if(u.stats.pay!=null&&isFinite(Number(u.stats.pay)))x.pay=Number(u.stats.pay);
+      if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))x.nPay=Number(u.stats.nPay);
+      // depuis le début : les challenges validés de son profil (stats.val), au-delà des 400 jours publiés jour par jour
+      if(u.stats.val!=null&&isFinite(Number(u.stats.val)))x.cv=Math.max(x.cv,Number(u.stats.val));
     }
-    return {uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,pay:pay,nPay:nPay,der:der,val:nPay,sv:sv,
-      bande:J0.map(function(i){var j=J[i]||{};return {iso:i,p:(Number(j.pay)||0)>0}})};
+    x.val=brd==='chal'?x.cv:x.nPay;
+    x.histo=ccClHisto(J,P,brd);
+    return x;
   });
-  var cle=function(x){return [x.nPay,x.pay]};
+  var cle=brd==='chal'?function(x){return [x.cv,x.nPay,x.pay]}:function(x){return [x.nPay,x.pay]};
   l.sort(function(a,b){var A=cle(a),B=cle(b);for(var i=0;i<A.length;i++)if(B[i]!==A[i])return B[i]-A[i];return a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
   var r=0;
   l.forEach(function(x,i){var p=l[i-1];if(!p||cle(p).join('|')!==cle(x).join('|'))r=i+1;x.rang=x.val>0?r:0});
   return l;
 }
-function socClassementHTML(){
-  if(soc.public===null)return '<div class="cc cc-cl" data-casse="non">'+ccChargeHTML('Chargement du classement…','cl')+'</div>';
-  soc.periode=soc.periode||'tout';
-  try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
-  var P=socPeriode(), L=ccClListe(P);
-  var classes=L.filter(function(x){return x.rang>0}), autres=L.filter(function(x){return !x.rang});
-  var sans=typeof cmPayListe==='function'?cmPayListe().filter(function(x){return !x.cert}).length:0;
-  var sig=ccH(soc.periode+'|'+L.map(function(x){return x.uid+':'+x.val+':'+x.rang}).join(','));
-  var vide='';
-  if(!L.length)vide=ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.',
-    '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>');
-  else if(!classes.length)vide=ccVideHTML(CC_IC.trophee,'Pas encore de payout certifié '+ccClPerLib(P),'Le podium se remplit au premier payout encaissé avec son certificat.',
-    soc.periode!=='tout'?'<button type="button" class="cc-btn" onclick="soc.periode=\'tout\';renderCommu()">Voir depuis le début</button>'
-      :(sans?'<button type="button" class="cc-btn" onclick="cmCertFeuille()">'+CC_IC.verifie+'<span>Certifier mes payouts</span></button>':''));
-  return '<div class="cc cc-cl'+ccArrivee('cl',sig)+'" data-cc="cl" data-sig="'+sig+'" data-casse="non">'
-    +ccClTeteHTML(P,L,classes,sans)
-    +(vide||ccPodiumHTML(classes.slice(0,3)))
-    +(L.length?ccClRangsHTML(classes.slice(3),autres,P):'')
-    +'<p class="cc-cl-leg">'+(classes.length?'<span><i class="o p"></i>jour de payout certifié</span><span><i class="o"></i>jour sans payout</span>':'')
-      +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
-      +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; à égalité, le montant départage, sans jamais être affiché. '
-      +'Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
-  +'</div>';
+/* L'histogramme d'un trader : ses payouts certifiés (ou ses challenges validés) mois par mois sur les 12 derniers mois
+   depuis le début, jour par jour sur la semaine ou le mois ; rien pour aujourd'hui. Des nombres, jamais un montant. */
+function ccClHisto(J,P,brd){
+  var n=function(j){return brd==='chal'?(Number(j.cv)||0):(Number(j.pay)>0?(Number(j.pn)||1):0)}, out=[];
+  if(P.tout){
+    var a=new Date(P.a+'T12:00:00');
+    for(var m=11;m>=0;m--){
+      var d=new Date(a.getFullYear(),a.getMonth()-m,1,12), k=ccIso(d).slice(0,7), t=0;
+      Object.keys(J).forEach(function(i){if(i.slice(0,7)===k)t+=n(J[i]||{})});
+      out.push({k:k,n:t,l:d.toLocaleDateString('fr-FR',{month:'narrow'}).toUpperCase(),tip:d.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})});
+    }
+    return out;
+  }
+  if(P.de===P.a)return out;
+  for(var x=new Date(P.de+'T12:00:00'), fin=new Date(P.a+'T12:00:00');x<=fin&&out.length<31;x.setDate(x.getDate()+1)){
+    var i=ccIso(x), w=(x.getDay()+6)%7, q=x.getDate();
+    out.push({k:i,n:n(J[i]||{}),l:soc.periode==='semaine'?'LMMJVSD'[w]:(q===1||q%5===0?String(q):''),tip:x.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})});
+  }
+  return out;
 }
-function ccClUnite(x){return x.nPay>1?'payouts':'payout'}
+function ccClHistoHTML(x){
+  var H=x.histo||[];if(H.length<2)return '';
+  var mx=Math.max.apply(null,H.map(function(h){return h.n}).concat([1])), brd=ccClBrd();
+  return '<span class="cc-hb" style="--n:'+H.length+'">'+H.map(function(h,i){
+    return '<span class="cc-hb-c" data-tip="'+esc(ccMaj1(h.tip)+' : '+(h.n?h.n+' '+ccClUniteL(h.n):(brd==='chal'?'aucun challenge validé':'aucun payout certifié')))+'">'
+      +'<i class="'+(h.n?'p':'z')+'" style="--h:'+(h.n/mx).toFixed(3)+';--j:'+i+'"></i><em>'+esc(h.l)+'</em></span>'}).join('')+'</span>';
+}
+function ccClUnite(x,brd){brd=brd||ccClBrd();return brd==='chal'?(x.val>1?'challenges':'challenge'):(x.val>1?'payouts':'payout')}
+function ccClUniteL(n,brd){brd=brd||ccClBrd();return brd==='chal'?(n>1?'challenges validés':'challenge validé'):(n>1?'payouts certifiés':'payout certifié')}
+function ccClDer(x){return ccClBrd()==='chal'?x.derCv:x.der}
+// Une date proche, dite comme on la dit : « aujourd'hui », « hier », « il y a 3 jours », « le 12 oct. ».
+function ccClQuand(iso){
+  if(!iso)return '';
+  var j=Math.round((new Date(todayISO()+'T12:00:00')-new Date(iso+'T12:00:00'))/864e5);
+  return j<=0?'aujourd’hui':j===1?'hier':j<7?'il y a '+j+' jours':'le '+new Date(iso+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
+}
+function ccClQuandC(iso){return iso?new Date(iso+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.',''):'—'}
 /* Ses séances vérifiées sur la période (leurs trades viennent de Tradovate, par la synchro de Minotor). */
 function ccClSvTxt(x){return x.sv?x.sv+' séance'+(x.sv>1?'s':'')+' vérifiée'+(x.sv>1?'s':''):''}
 function ccClSvHTML(x){
   if(!x.sv)return '';
   return ccSceau()+'<span class="l" aria-hidden="true">'+esc(ccClSvTxt(x))+'</span><span class="c" aria-hidden="true">'+x.sv+'</span><span class="cc-sr">'+esc(ccClSvTxt(x))+' par Tradovate</span>';
 }
+// La phrase sous un nom : « certifiés · dernier il y a 2 jours » ou « validés · dernier hier ».
 function ccClSous(x){
-  if(!x.der)return x.nPay?'certifiés':'aucun payout certifié';
-  var j=Math.round((new Date(todayISO()+'T12:00:00')-new Date(x.der+'T12:00:00'))/864e5);
-  return 'certifié'+(x.nPay>1?'s':'')+' · dernier '+(j<=0?'aujourd’hui':j===1?'hier':j<7?'il y a '+j+' jours':'le '+new Date(x.der+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.',''));
+  var brd=ccClBrd(), d=ccClDer(x), q=brd==='chal'?'validé':'certifié';
+  if(!d)return x.val?q+(x.val>1?'s':''):(brd==='chal'?'aucun challenge validé':'aucun payout certifié');
+  return q+(x.val>1?'s':'')+' · dernier '+ccClQuand(d);
 }
-function ccClSousC(x){
-  if(!x.der)return x.nPay?'certifiés':'—';
-  return 'dernier '+new Date(x.der+'T12:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
+function ccClSousC(x){var d=ccClDer(x);return d?'dernier '+ccClQuandC(d):(x.val?(ccClBrd()==='chal'?'validés':'certifiés'):'—')}
+
+function socClassementHTML(){
+  if(soc.public===null)return '<div class="cc cc-cl" data-casse="non">'+ccChargeHTML('Chargement du classement…','cl')+'</div>';
+  soc.periode=soc.periode||'tout';
+  try{if(typeof sfIndexer==='function')sfIndexer()}catch(e){}
+  var P=socPeriode(), brd=ccClBrd(), qui=ccClQui(), L=ccClListe(P);
+  var classes=L.filter(function(x){return x.rang>0}), autres=L.filter(function(x){return !x.rang});
+  var sans=brd==='pay'&&typeof cmPayListe==='function'?cmPayListe().filter(function(x){return !x.cert}).length:0;
+  var sig=ccH(brd+'|'+qui+'|'+soc.periode+'|'+L.map(function(x){return x.uid+':'+x.val+':'+x.rang}).join(','));
+  var vide='', perB=soc.periode!=='tout'?'<button type="button" class="cc-btn" onclick="soc.periode=\'tout\';renderCommu()">Voir depuis le début</button>':'';
+  if(!L.length)vide=qui==='abos'
+    ?ccVideHTML(CC_IC.traders,'Personne de tes abonnements dans le classement','Suis des traders dans Explorer : leur classement s’affichera ici, à côté du tien.',
+      '<button type="button" class="cc-btn" onclick="socOnglet(\'explorer\')">'+CC_IC.traders+'<span>Trouver des traders</span></button>')
+    :ccVideHTML(CC_IC.trophee,'Personne n’est encore dans le classement','Coche « Apparaître dans le classement » pour ouvrir le bal.',
+      '<button type="button" class="cc-btn" onclick="ccPresOuvrir()">'+CC_IC.profil+'<span>Régler ma présence</span></button>');
+  else if(!classes.length)vide=brd==='chal'
+    ?ccVideHTML(CC_IC.check,'Pas encore de challenge validé '+ccClPerLib(),'Le champion arrive au premier challenge validé sur un compte réel.',perB)
+    :ccVideHTML(CC_IC.trophee,'Pas encore de payout certifié '+ccClPerLib(),'Le champion arrive au premier payout encaissé avec son certificat.',
+      perB||(sans?'<button type="button" class="cc-btn" onclick="cmCertFeuille()">'+CC_IC.verifie+'<span>Certifier mes payouts</span></button>':''));
+  return '<div class="cc cc-cl'+ccArrivee('cl',sig)+'" data-cc="cl" data-sig="'+sig+'" data-brd="'+brd+'" data-casse="non">'
+    +ccClTeteHTML(P,L,classes,sans)
+    +(L.length?ccClSommeHTML(L):'')
+    +(vide||ccChampionHTML(classes[0])+ccDuoHTML(classes.slice(1,3)))
+    +(classes.length?ccClTableHTML(classes):'')
+    +(autres.length?ccClSansHTML(autres):'')
+    +ccRecordsHTML()
+    +'<p class="cc-cl-leg">'
+      +(L.some(function(x){return x.sv})?'<span class="cc-leg-sv">'+ccSceau()+'séances vérifiées : leurs trades viennent de Tradovate</span>':'')
+      +'<em>Seuls les payouts qui ont le certificat de la prop firm, rangé dans le coffre-fort, comptent ; les challenges validés viennent des comptes réels, jamais d’un compte démo. '
+      +'À égalité, le montant des payouts départage, sans jamais être affiché. Les profils privés n’apparaissent pas. Aucun montant n’est montré : seulement des nombres.</em></p>'
+  +'</div>';
 }
-/* La tête : un titre d'éditeur (pas de plaque), « Ta place » en carte à côté ; dessous la période en sélecteur segmenté et,
+/* La tête : le titre, « Ta place » en carte à côté ; dessous les trois choix en sélecteurs segmentés et, sur les payouts,
    discret, « N payouts sans certificat ne comptent pas · Certifier ». */
 function ccClTeteHTML(P,L,classes,sans){
-  var moi=L.find(function(x){return x.moi});
+  var moi=L.find(function(x){return x.moi}), brd=ccClBrd(), qui=ccClQui();
   var seg=function(cle,v,lib,on,clic){return '<button type="button" role="radio" aria-checked="'+on+'" tabindex="'+(on?0:-1)+'" class="'+(on?'on':'')+'" data-focus="'+cle+'-'+v+'" onclick="'+clic+'">'+lib+'</button>'};
+  var lib=function(x){return '<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>'};
   return '<section class="cc-tete cc-cl-tete">'
     +'<div class="cc-tete-h">'
-      +'<div class="cc-tete-t"><span class="cc-sur">Classement des payouts</span>'
-        +'<h2>Qui encaisse le plus de payouts</h2>'
-        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+' au nombre de payouts certifiés · '+ccClPerLib(P))+'</p></div>'
-      +ccClMoiHTML(moi,classes,P)
+      +'<div class="cc-tete-t"><span class="cc-sur">Classement '+(brd==='chal'?'des challenges validés':'des payouts')+'</span>'
+        +'<h2>'+(brd==='chal'?'Qui valide le plus de challenges':'Qui encaisse le plus de payouts')+'</h2>'
+        +'<p>'+esc((classes.length?ccS(classes.length,'trader')+' '+(classes.length>1?'classés':'classé'):'Classés')+' au nombre de '+(brd==='chal'?'challenges validés':'payouts certifiés')
+          +' · '+ccClPerLib()+(qui==='abos'?' · tes abonnements':''))+'</p></div>'
+      +ccClMoiHTML(moi,classes)
     +'</div>'
     +'<div class="cc-cl-ctl">'
-      +'<div class="cc-seg" role="radiogroup" aria-label="Période" onkeydown="ccSegTouche(event)">'+CC_PER.map(function(x){return seg('per',x[0],'<span class="l">'+x[1]+'</span><span class="c">'+x[2]+'</span>',soc.periode===x[0],'soc.periode=\''+x[0]+'\';renderCommu()')}).join('')+'</div>'
+      +'<div class="cc-seg cc-cl-brd" role="radiogroup" aria-label="Le classement" onkeydown="ccSegTouche(event)">'+CC_BRD.map(function(x){return seg('brd',x[0],lib(x),brd===x[0],'soc.clBoard=\''+x[0]+'\';CC.clTout=false;renderCommu()')}).join('')+'</div>'
+      +'<div class="cc-seg cc-cl-per" role="radiogroup" aria-label="Période" onkeydown="ccSegTouche(event)">'+CC_PER.map(function(x){return seg('per',x[0],lib(x),soc.periode===x[0],'soc.periode=\''+x[0]+'\';CC.clTout=false;renderCommu()')}).join('')+'</div>'
+      +'<div class="cc-seg cc-cl-qui" role="radiogroup" aria-label="Qui" onkeydown="ccSegTouche(event)">'+CC_QUI.map(function(x){return seg('qui',x[0],lib(x),qui===x[0],'soc.clQui=\''+x[0]+'\';CC.clTout=false;renderCommu()')}).join('')+'</div>'
       +(sans?'<button type="button" class="cc-cert" onclick="cmCertFeuille()">'+(typeof cmI==='function'?cmI('certif'):CC_IC.verifie)
         +'<span><b>'+ccS(sans,'payout')+' sans certificat</b> ne '+(sans>1?'comptent':'compte')+' pas</span><em>Certifier</em>'+CC_IC.droite+'</button>':'')
     +'</div>'
   +'</section>';
 }
-/* « Ta place » : une carte — ton avatar (et ta médaille sur le podium), ton rang en grand, ce qui te classe ; un clic
-   t'amène à ta ligne, qui s'allume. Hors du classement, la raison. */
-function ccClMoiHTML(moi,classes,P){
+/* « Ta place » : une carte — ton avatar (et ta médaille dans les trois premiers), ton rang en grand, ce qui te classe ; un
+   clic t'amène à ta ligne du classement complet, qui s'allume. Hors du classement, la raison. */
+function ccClMoiHTML(moi,classes){
   if(!moi){
     var S=typeof socProfil==='function'?socProfil():{};
     var pq=S.prive?'Ton profil est privé : il reste hors du classement.':(!S.pseudo?'Choisis un pseudo pour entrer dans le classement.'
@@ -845,75 +924,192 @@ function ccClMoiHTML(moi,classes,P){
     return '<div class="cc-moi off"><span class="cc-moi-i">'+(S.prive?CC_IC.cadenas:CC_IC.trophee)+'</span><span class="cc-moi-t"><b>Ta place</b><em>'+esc(pq)+'</em></span></div>';
   }
   var av='<span class="cc-moi-av">'+sfAvatar(moi.uid,moi.pseudo,'cc-av',false)+(moi.rang&&moi.rang<=3?ccMedHTML(moi.rang,'mini'):'')+'</span>';
-  if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc('Aucun payout certifié '+ccClPerLib(P)+(moi.sv?' · '+ccClSvTxt(moi):''))+'.</em></span></div>';
+  if(!moi.rang)return '<div class="cc-moi nc">'+av+'<span class="cc-moi-t"><b>Pas encore classé</b><em>'+esc((ccClBrd()==='chal'?'Aucun challenge validé ':'Aucun payout certifié ')+ccClPerLib()+(moi.sv?' · '+ccClSvTxt(moi):''))+'.</em></span></div>';
   return '<button type="button" class="cc-moi" onclick="ccClVoirMoi()" aria-label="Ta place : '+esc(ccOrd(moi.rang))+' sur '+classes.length+'. Voir ta ligne">'+av
     +'<span class="cc-moi-r"><b>'+ccOrd(moi.rang)+'</b><small>sur '+classes.length+'</small></span>'
-    +'<span class="cc-moi-t"><b>'+(moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUnite(moi)+' '+ccClSous(moi)+(moi.sv?' · '+ccClSvTxt(moi):''))+'</em></span>'
+    +'<span class="cc-moi-t"><b>'+(moi.rang===1?'Tu es le champion':moi.rang<=3?'Tu es sur le podium':'Ta place')+'</b><em>'+esc(moi.val+' '+ccClUniteL(moi.val)+(ccClDer(moi)?' · dernier '+ccClQuand(ccClDer(moi)):'')+(moi.sv?' · '+ccClSvTxt(moi):''))+'</em></span>'
     +'<span class="cc-moi-ch" aria-hidden="true">'+CC_IC.droite+'</span></button>';
 }
 function ccClVoirMoi(){
-  var el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)');
-  if(!el&&!CC.clTout){CC.clTout=true;renderCommu();el=document.querySelector('#soc-host .cc-cl .moi:not(.cc-moi)')}
+  var sel='#soc-host .cc-cl .cc-cl-tab .cc-cl-l.moi';
+  var el=document.querySelector(sel);
+  if(!el&&!CC.clTout){CC.clTout=true;renderCommu();el=document.querySelector(sel)}
   if(!el)return;
   el.scrollIntoView({block:'center',behavior:ccCalme()?'auto':'smooth'});
   el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');
 }
-/* La médaille du classement : frappée d'or, d'argent ou de bronze (l'un des rares ors permis), sans lueur. */
-function ccMedHTML(r,cls){return '<span class="cc-med m'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}
-/* La bande des jours de la période : une barre verte un jour de payout certifié (un gain), un petit trait gris sinon. */
-function ccBandeHTML(b,cls){
-  return '<span class="cc-bd '+(cls||'')+'" aria-hidden="true">'+b.map(function(x){return '<i class="o'+(x.p?' p':'')+'"></i>'}).join('')+'</span>';
+/* La période en chiffres : ce que la Communauté (ou tes abonnements) a fait — des nombres, jamais un montant. */
+function ccClSommeHTML(L){
+  var s=function(k){return L.reduce(function(a,x){return a+(Number(x[k])||0)},0)}, act=L.filter(function(x){return x.jT>0}).length, qui=ccClQui();
+  var tete={jour:'Aujourd’hui',semaine:'Cette semaine',mois:'Ce mois-ci',tout:'Depuis le début'}[soc.periode]||'';
+  var c=function(ic,n,l,tip){return '<span class="cc-som-c" data-tip="'+esc(tip)+'"><span class="cc-som-i">'+ic+'</span><b>'+n+'</b><em>'+esc(l)+'</em></span>'};
+  var nP=s('nPay'), nC=s('cv'), nS=s('sv');
+  return '<section class="cc-som" aria-label="'+esc(tete+(qui==='abos'?' chez tes abonnements':' dans la Communauté'))+'">'
+    +'<h3>'+esc(tete)+'<span>'+(qui==='abos'?'chez tes abonnements':'dans la Communauté')+'</span></h3>'
+    +'<div class="cc-som-l">'
+      +c(CC_IC.payout,nP,ccClUniteL(nP,'pay'),'Les payouts certifiés des traders classés : le certificat de la prop firm est dans leur coffre-fort')
+      +c(CC_IC.check,nC,ccClUniteL(nC,'chal'),'Les challenges validés sur des comptes réels')
+      +c(CC_IC.verifie,nS,'séance'+(nS>1?'s':'')+' vérifiée'+(nS>1?'s':''),'Les séances dont les trades viennent de Tradovate, par la synchro de Minotor')
+      +c(CC_IC.traders,act,'trader'+(act>1?'s':'')+' actif'+(act>1?'s':''),'Les traders qui ont tradé sur la période')
+    +'</div></section>';
 }
-/* Le podium : 2e, 1er, 3e. Chaque place est un bouton (le profil) : l'avatar posé sur sa marche de verre, la marche qui
-   porte le rang en grand, puis, alignés sous les trois marches, le pseudo, le nombre de payouts certifiés en grand chiffre
-   et « certifiés · dernier … ». La ligne du sol passe sous les marches. */
-function ccPodiumHTML(top){
-  var places=[top[1],top[0],top[2]], d={1:80,2:40,3:0};
-  return '<section class="cc-pod" aria-label="Le podium">'+places.map(function(x){
-    if(!x)return '<div class="cc-pod-c vide" aria-hidden="true"></div>';
-    var pos=top.indexOf(x)+1, r=x.rang>3?pos:x.rang;
-    return '<button type="button" class="cc-pod-c p'+pos+(x.moi?' moi':'')+'" style="--d:'+d[pos]+'ms" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUnite(x)+' certifiés'+(x.sv?', '+ccClSvTxt(x)+' par Tradovate':''))+'">'
-      +'<span class="cc-pod-sc">'
-        +'<span class="cc-pod-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(r)+'</span>'
-        +'<span class="cc-pod-mw"><span class="cc-pod-m"><b class="cc-pod-rg">'+r+'</b></span></span>'
+// Les prop firms d'un trader : leurs logos (le comparateur), quatre au plus.
+function ccClFirmesHTML(x,n){
+  var f=(x.firmes||[]).slice(0,n||4);if(!f.length)return '';
+  return '<span class="cc-fm" aria-label="Trade chez '+esc(ccEt(f.map(function(v){return typeof jdNomFirme==='function'?jdNomFirme(v):v})))+'">'
+    +f.map(function(v){var lg=typeof fLogo==='function'?fLogo(v):'';return '<i>'+(lg||esc(String(v).trim().slice(0,1).toUpperCase()))+'</i>'}).join('')+'</span>';
+}
+// Les chiffres d'une carte : selon le classement, ce qui complète le nombre qui classe.
+function ccClStats(x){
+  var brd=ccClBrd(), d=ccClDer(x), out=[];
+  if(brd==='chal'){
+    out.push(['Dernier validé',d?ccClQuand(d):'—']);
+    out.push(['Réussite',x.taux!=null?x.taux+' %':'—','Ses challenges validés sur ses challenges terminés, depuis le début']);
+    out.push(['Payouts certifiés',String(x.nPay)]);
+  }else{
+    out.push(['Jours de payout',String(x.payJ)]);
+    out.push(['Dernier payout',d?ccClQuand(d):'—']);
+    out.push(['Challenges validés',String(x.cv)]);
+  }
+  out.push(['Séances vérifiées',String(x.sv),'Leurs trades viennent de Tradovate, par la synchro de Minotor']);
+  return out;
+}
+function ccClStatsHTML(x,n){
+  return '<span class="cc-kps">'+ccClStats(x).slice(0,n||5).map(function(s){
+    return '<span class="cc-kp"'+(s[2]?' data-tip="'+esc(s[2])+'"':'')+'><em>'+esc(s[0])+'</em><b>'+esc(s[1])+'</b></span>'}).join('')+'</span>';
+}
+function ccClLib(x){
+  return ccOrd(x.rang)+' : '+x.pseudo+', '+x.val+' '+ccClUniteL(x.val)+' '+ccClPerLib()
+    +ccClStats(x).map(function(s){return ', '+s[0].toLowerCase()+' : '+s[1]}).join('')+(x.sv?', '+ccClSvTxt(x)+' par Tradovate':'')+'. Voir le profil';
+}
+/* Le champion : une grande carte de verre — sa photo et la médaille d'or, son pseudo, le nombre qui le classe en très grand,
+   ses chiffres, les jours de la période en barres (un jour de payout ou de validation en vert) et ses prop firms. */
+function ccChampionHTML(x){
+  if(!x)return '';
+  var brd=ccClBrd();
+  return '<section class="cc-champ-w" aria-label="Le champion '+esc(ccClPerDe())+'">'
+    +'<button type="button" class="cc-champ'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc('Champion '+ccClPerDe()+', '+ccClLib(x))+'">'
+      +'<span class="cc-champ-k">'+CC_IC.trophee+'<span>Champion '+esc(ccClPerDe())+'</span>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
+      +'<span class="cc-champ-id">'
+        +'<span class="cc-champ-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(1)+'</span>'
+        +'<span class="cc-champ-n"><b>'+esc(x.pseudo)+'</b>'
+          +(x.sv?'<span class="cc-champ-sv">'+ccSceau()+esc(ccClSvTxt(x))+'</span>':'')
+          +ccClFirmesHTML(x,5)+'</span>'
       +'</span>'
-      +'<span class="cc-pod-cap">'
-        +'<span class="cc-pod-n"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span>'
-        +'<span class="cc-pod-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
-        +'<span class="cc-pod-s"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
-        +(x.sv?'<span class="cc-pod-sv">'+ccSceau()+esc(ccClSvTxt(x))+'</span>':'')
-        +ccBandeHTML(x.bande,'pod')
-      +'</span>'
+      +'<span class="cc-champ-v"><b>'+x.val+'</b><em>'+esc(ccClUniteL(x.val))+'</em></span>'
+      +ccClStatsHTML(x,5)
+      +((x.histo||[]).length>1?'<span class="cc-champ-j"><em>'+esc((brd==='chal'?'Ses challenges validés':'Ses payouts certifiés')+(soc.periode==='tout'?', mois par mois':', jour par jour'))+'</em>'+ccClHistoHTML(x)+'</span>':'')
+      +'<span class="cc-champ-go" aria-hidden="true">Voir le profil'+CC_IC.droite+'</span>'
+    +'</button></section>';
+}
+/* Les 2e et 3e : deux cartes côte à côte, la médaille d'argent et de bronze ; une place libre le dit. */
+function ccDuoHTML(L){
+  var c=function(x,r){
+    if(!x)return '<div class="cc-duo-c vide"><span class="cc-duo-l">'+ccMedHTML(r)+'</span><b>La '+ccOrd(r)+' place est libre</b><em>'
+      +esc(ccClBrd()==='chal'?'Un challenge validé suffit pour y monter.':'Un payout certifié suffit pour y monter.')+'</em></div>';
+    return '<button type="button" class="cc-duo-c'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccClLib(x))+'">'
+      +'<span class="cc-duo-h"><span class="cc-duo-av">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)+ccMedHTML(x.rang<=3?x.rang:r)+'</span>'
+        +'<span class="cc-duo-n"><em>'+ccOrd(x.rang)+'</em><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<i class="cc-toi">Toi</i>':'')+'</span></span>'
+      +'<span class="cc-duo-v"><b>'+x.val+'</b><em>'+esc(ccClUniteL(x.val))+'</em></span>'
+      +ccClStatsHTML(x,3)
+      +(x.sv?'<span class="cc-duo-sv">'+ccSceau()+esc(ccClSvTxt(x))+'</span>':'')
     +'</button>';
-  }).join('')+'<span class="cc-pod-sol" aria-hidden="true"></span></section>';
+  };
+  return '<section class="cc-duo" aria-label="Les 2e et 3e places">'+c(L[0],2)+c(L[1],3)+'</section>';
 }
-/* Une ligne de la suite : le rang, l'avatar, le pseudo et « certifiés · dernier … » dessous, la bande des jours, le nombre
-   de payouts certifiés, le chevron. Sans payout sur la période, une pastille : l'avatar et le pseudo. */
+/* Le classement complet : une ligne par trader classé, le rang (la médaille pour les trois premiers), sa photo, son pseudo,
+   puis ses colonnes — le nombre qui classe en premier ; les colonnes partent du moins utile au plus utile quand la place
+   manque (requête de conteneur cclb). */
+function ccClCols(){
+  return ccClBrd()==='chal'
+    ?[['v','Challenges'],['taux','Réussite','Ses challenges validés sur ses challenges terminés, depuis le début'],['nPay','Payouts'],['sv','Séances vérifiées'],['der','Dernier validé']]
+    :[['v','Payouts'],['payJ','Jours de payout'],['cv','Challenges'],['sv','Séances vérifiées'],['der','Dernier payout']];
+}
+function ccClCell(x,k){
+  if(k==='v')return '<b>'+x.val+'</b>';
+  if(k==='taux')return x.taux!=null?'<b>'+x.taux+' %</b>':'<b class="z">—</b>';
+  if(k==='der'){var d=ccClDer(x);return d?'<b class="d">'+esc(ccClQuandC(d))+'</b>':'<b class="z">—</b>'}
+  var n=Number(x[k])||0;return '<b'+(n?'':' class="z"')+'>'+n+'</b>';
+}
 function ccClLigneHTML(x,i){
-  return '<li style="--i:'+Math.min(i||0,12)+'"><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+(x.rang?'':' nc')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')"'
-      +(x.rang?'':' aria-label="'+esc(x.pseudo+' : aucun payout certifié '+ccClPerLib(socPeriode()))+'"')+'>'
-    +'<span class="cc-cl-rg">'+(x.rang||'–')+'</span>'
+  var C=ccClCols();
+  return '<li style="--i:'+Math.min(i||0,12)+'"><button type="button" class="cc-cl-l'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'+esc(ccClLib(x))+'">'
+    +'<span class="cc-cl-rg">'+(x.rang<=3?ccMedHTML(x.rang,'mini'):x.rang)+'</span>'
     +sfAvatar(x.uid,x.pseudo,'cc-av',false)
-    +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')
+    +'<span class="cc-cl-who"><span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')
       +(x.sv?'<span class="cc-cl-se" data-tip="'+esc(ccClSvTxt(x)+' : leurs trades viennent de Tradovate, par la synchro de Minotor')+'">'+ccClSvHTML(x)+'</span>':'')+'</span>'
-    +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span>'
-    +ccBandeHTML(x.bande,'l')
-    +'<span class="cc-cl-v"><b>'+x.val+'</b>'+esc(ccClUnite(x))+'</span>'
+      +'<span class="cc-cl-j"><span class="l">'+esc(ccClSous(x))+'</span><span class="c">'+esc(ccClSousC(x))+'</span></span></span>'
+    +C.map(function(c,k){return '<span class="cc-cl-c k'+k+' c-'+c[0]+'">'+ccClCell(x,c[0])+(k===0?'<em>'+esc(ccClUnite(x))+'</em>':'')+'</span>'}).join('')
     +'<span class="cc-cl-ch" aria-hidden="true">'+CC_IC.droite+'</span>'
   +'</button></li>';
 }
-function ccClRangsHTML(reste,autres,P){
-  var lim=CC.clTout?1e9:20, moiI=reste.findIndex(function(x){return x.moi}), h='';
-  if(reste.length){
-    var vus=reste.slice(0,lim);
-    h+='<section class="cc-cl-b" aria-label="La suite du classement"><h3>La suite du classement</h3><ol class="cc-cl-ol">'+vus.map(ccClLigneHTML).join('')
-      +(moiI>=lim?'<li class="cc-cl-sep" aria-hidden="true">…</li>'+ccClLigneHTML(reste[moiI],lim):'')+'</ol>'
-      +(reste.length>lim?'<button type="button" class="cc-btn cc-cl-plus" onclick="CC.clTout=true;renderCommu()">Afficher les '+(reste.length-lim)+' suivants</button>':'')
-    +'</section>';
-  }
-  if(autres.length){
-    h+='<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc('Sans payout certifié '+ccClPerLib(P))+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
-      +autres.map(ccClLigneHTML).join('')+'</ol></section>';
-  }
-  return h;
+function ccClTableHTML(L){
+  var lim=CC.clTout?1e9:20, moiI=L.findIndex(function(x){return x.moi}), vus=L.slice(0,lim), C=ccClCols();
+  return '<section class="cc-cl-b cc-cl-tab" aria-label="Le classement complet">'
+    +'<h3>Le classement complet<span>'+ccS(L.length,'trader')+'</span></h3>'
+    +'<div class="cc-cl-t">'
+      +'<div class="cc-cl-th" aria-hidden="true"><span class="cc-cl-rg">#</span><span class="th-av"></span><span class="cc-cl-who">Trader</span>'
+        +C.map(function(c,k){return '<span class="cc-cl-c k'+k+'"'+(c[2]?' data-tip="'+esc(c[2])+'"':'')+'>'+esc(c[1])+'</span>'}).join('')+'<span class="cc-cl-ch"></span></div>'
+      +'<ol class="cc-cl-ol">'+vus.map(ccClLigneHTML).join('')
+        +(moiI>=lim?'<li class="cc-cl-sep" aria-hidden="true">…</li>'+ccClLigneHTML(L[moiI],lim):'')+'</ol>'
+    +'</div>'
+    +(L.length>lim?'<button type="button" class="cc-btn cc-cl-plus" onclick="CC.clTout=true;renderCommu()">Afficher les '+(L.length-lim)+' suivants</button>':'')
+  +'</section>';
 }
+/* Sans payout (ou sans challenge validé) sur la période : à part, en pastilles (l'avatar et le pseudo). */
+function ccClSansHTML(autres){
+  var brd=ccClBrd();
+  return '<section class="cc-cl-b nc" aria-label="Pas encore classés"><h3>'+esc((brd==='chal'?'Sans challenge validé ':'Sans payout certifié ')+ccClPerLib())+'<span>'+autres.length+'</span></h3><ol class="cc-cl-ol">'
+    +autres.map(function(x){return '<li><button type="button" class="cc-cl-p'+(x.moi?' moi':'')+'" data-uid="'+esc(x.uid)+'" onclick="sfProfil(\''+esc(x.uid)+'\')" aria-label="'
+      +esc(x.pseudo+' : '+(brd==='chal'?'aucun challenge validé ':'aucun payout certifié ')+ccClPerLib())+'">'+sfAvatar(x.uid,x.pseudo,'cc-av',false)
+      +'<span class="cc-cl-nom"><b>'+esc(x.pseudo)+'</b>'+(x.moi?'<em class="cc-toi">Toi</em>':'')+'</span></button></li>'}).join('')+'</ol></section>';
+}
+/* Les records de la Communauté, depuis le début (ou chez tes abonnements) : six catégories, chacune son détenteur. */
+var CC_REC=[
+  {k:'nPay',ic:'payout',t:'Le plus de payouts certifiés',u:['payout certifié','payouts certifiés']},
+  {k:'pj',ic:'eclair',t:'Le plus de payouts en un jour',u:['payout','payouts'],date:'pjIso'},
+  {k:'cv',ic:'check',t:'Le plus de challenges validés',u:['challenge validé','challenges validés']},
+  {k:'cvSe',ic:'chrono',t:'Le challenge validé le plus vite',u:['séance','séances'],min:true,tip:'Le moins de séances tradées pour valider un challenge'},
+  {k:'mois',ic:'calendrier',t:'Le plus de mois avec un payout',u:['mois avec un payout certifié','mois avec un payout certifié'],tip:'Les mois où il a encaissé au moins un payout certifié'},
+  {k:'sv',ic:'verifie',t:'Le plus de séances vérifiées',u:['séance vérifiée','séances vérifiées'],tip:'Leurs trades viennent de Tradovate, par la synchro de Minotor'}
+];
+function ccClRecords(){
+  var moi=currentUser&&currentUser.uid;
+  var P=ccClProfils().map(function(u){
+    var J=u.stats.jours||{}, x={uid:u.uid,pseudo:u.pseudo||'Trader',moi:u.uid===moi,nPay:0,pj:0,pjIso:'',cv:0,sv:0,cvSe:null,mois:0}, M={};
+    Object.keys(J).forEach(function(i){var j=J[i]||{}, n=Number(j.pay)>0?(Number(j.pn)||1):0;
+      x.nPay+=n;if(n){M[i.slice(0,7)]=1}if(n>x.pj||(n&&n===x.pj&&i>x.pjIso)){x.pj=n;x.pjIso=i}
+      x.cv+=Number(j.cv)||0;if(Number(j.sv)>0)x.sv++});
+    if(u.stats.nPay!=null&&isFinite(Number(u.stats.nPay)))x.nPay=Math.max(x.nPay,Number(u.stats.nPay));
+    if(u.stats.val!=null&&isFinite(Number(u.stats.val)))x.cv=Math.max(x.cv,Number(u.stats.val));
+    var se=Number(u.stats.cvSe);if(isFinite(se)&&se>0)x.cvSe=se;
+    x.mois=Object.keys(M).length;
+    return x;
+  });
+  return CC_REC.map(function(r){
+    var c=P.filter(function(x){return r.min?x[r.k]!=null:x[r.k]>0});
+    c.sort(function(a,b){return (r.min?a[r.k]-b[r.k]:b[r.k]-a[r.k])||a.pseudo.localeCompare(b.pseudo,'fr',{sensitivity:'base'})});
+    var h=c[0]||null, eg=h?c.filter(function(x){return x[r.k]===h[r.k]}).length-1:0;
+    return Object.assign({},r,{h:h,v:h?h[r.k]:0,eg:eg,d:h&&r.date?h[r.date]:''});
+  });
+}
+function ccRecordsHTML(){
+  var R=ccClRecords(), qui=ccClQui();
+  return '<section class="cc-rec" aria-label="Les records">'
+    +'<h3>Les records<span>'+(qui==='abos'?'de tes abonnements':'de la Communauté')+' · depuis le début</span></h3>'
+    +'<div class="cc-rec-g">'+R.map(function(r,i){
+      var ic='<span class="cc-rec-i">'+(CC_IC[r.ic]||CC_IC.trophee)+'</span>', tip=r.tip?' data-tip="'+esc(r.tip)+'"':'';
+      if(!r.h)return '<div class="cc-rec-c vide" style="--i:'+i+'">'+ic+'<span class="cc-rec-t"'+tip+'>'+esc(r.t)+'</span><b class="cc-rec-v">—</b><em class="cc-rec-q">À prendre : personne encore</em></div>';
+      var u=r.v>1?r.u[1]:r.u[0];
+      return '<button type="button" class="cc-rec-c'+(r.h.moi?' moi':'')+'" style="--i:'+i+'" onclick="sfProfil(\''+esc(r.h.uid)+'\')" aria-label="'
+          +esc(r.t+' : '+r.v+' '+u+(r.d?', le '+ccClQuandC(r.d):'')+', '+r.h.pseudo+(r.eg?' et '+r.eg+' autre'+(r.eg>1?'s':''):'')+'. Voir le profil')+'">'
+        +ic+'<span class="cc-rec-t"'+tip+'>'+esc(r.t)+'</span>'
+        +'<span class="cc-rec-v"><b>'+r.v+'</b><em>'+esc(u)+(r.d?' · '+esc(ccClQuandC(r.d)):'')+'</em></span>'
+        +'<span class="cc-rec-q">'+sfAvatar(r.h.uid,r.h.pseudo,'cc-av',false)+'<b>'+esc(r.h.pseudo)+'</b>'+(r.h.moi?'<em class="cc-toi">Toi</em>':'')
+          +(r.eg?'<em class="cc-rec-eg">+'+r.eg+'</em>':'')+'</span>'
+      +'</button>';
+    }).join('')+'</div></section>';
+}
+/* La médaille du classement : frappée d'or, d'argent ou de bronze (l'un des rares ors permis), sans lueur. */
+// (med1, med2, med3 : la classe globale « .m3 » est prise par le monde 3D — fixe, invisible — et cachait la médaille de bronze)
+function ccMedHTML(r,cls){return '<span class="cc-med med'+r+(cls?' '+cls:'')+'" aria-hidden="true"><b>'+r+'</b></span>'}

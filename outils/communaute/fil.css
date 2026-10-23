@@ -589,7 +589,7 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 
 /* ── Le mur : trois colonnes serrées, les coins arrondis du conteneur ── */
 .cm-mur{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;border-radius:18px;overflow:hidden;isolation:isolate;min-width:0}
-.cm .cm-mur>.sq.cm-tuile-sq{display:block;height:auto;aspect-ratio:1;border-radius:0;background:#1C1C1E;animation:none}
+.cm .cm-mur>.sq.cm-tuile-sq{display:block;height:auto;aspect-ratio:4/5;border-radius:0;background:#1C1C1E;animation:none}
 /* le mur d'un profil sur toute la largeur d'un grand écran : quatre colonnes (des tuiles à taille humaine) ; son
    chargement, deux rangées pleines (six cases en trois colonnes, huit en quatre) */
 .cm-pf .cm-mur>.sq.cm-tuile-sq:nth-child(n+7){display:none}
@@ -605,8 +605,10 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
 .cm-mur-vide>span:not(.cm-mur-vide-i){max-width:380px;font-size:14px;line-height:1.5;color:rgba(235,235,245,.6)}
 .cm-mur-vide .cm-btn{margin-top:8px}
 
-/* ── Une tuile : une vignette carrée ── */
-.cm-mur .cm-tuile{position:relative;aspect-ratio:1;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
+/* ── Une tuile : une vignette en portrait 4:5 (choix de l'utilisateur, 23 octobre 2026 : « l'image doit se voir
+   intégralement, pas être coupée, fais la même chose qu'Instagram » — la grille en portrait d'Instagram ; 4:5 est aussi
+   le format des certificats, 1 080 × 1 350 : ils remplissent la tuile sans rien perdre) ── */
+.cm-mur .cm-tuile{position:relative;aspect-ratio:4/5;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;
   padding:7%;overflow:hidden;border:0;border-radius:0;background:#151517;color:#fff;text-align:left;cursor:pointer;container:cmt / inline-size;
   transition:transform .22s var(--cm-doux);-webkit-tap-highlight-color:transparent}
 .cm-mur .cm-tuile:active{transform:scale(.97)}
@@ -652,12 +654,14 @@ html.v2-calme .cm-post .cm-media img[data-pid],html.v2-calme .cm-post:not(.cm-in
   font-size:clamp(10px,3.5cqi,13.5px);font-weight:600;line-height:1.1;color:#fff;white-space:nowrap}
 .cm-t-cert svg{width:1.2em;height:1.2em}
 .cm-t-cert:not(.ok){color:rgba(235,235,245,.6)}
-/* une image (et le certificat d'un payout) : en couverture ; elle paraît en fondu une fois chargée */
+/* une image (et le certificat d'un payout) : entière, jamais coupée — le certificat (4:5) remplit la tuile ; une image
+   d'un autre format se pose entière sur sa propre copie floutée et assombrie (comme une photo dans Photos d'Apple) ;
+   elle paraît en fondu une fois chargée */
 .cm-tuile.img{padding:0;background:#1C1C1E}
 .cm-t-ph{position:absolute;inset:0;display:grid;place-items:center;color:#3A3A3C}
 .cm-t-ph svg{width:24%;height:24%}
-.cm-t-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .36s var(--cm-doux)}
-.cm-tuile.pay .cm-t-img{object-position:50% 42%}
+.cm-t-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .36s var(--cm-doux)}
+.cm-t-img.cm-t-fd{object-fit:cover;filter:blur(16px) saturate(1.15) brightness(.5);transform:scale(1.18)}
 .cm-t-img.ok{opacity:1}
 .cm-t-img.ko{display:none}
 /* une annonce : l'affiche typographique (l'heure en grand, le titre, le jour) ; une news : son titre */

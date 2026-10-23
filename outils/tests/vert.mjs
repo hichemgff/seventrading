@@ -24,7 +24,7 @@ await marcheSimule(p);await empireGros(p);await communaute(p,{dm:true});
 const SWING=SEUL.some(s=>s.startsWith('swing'));
 if(SWING){const D=await import('./swdemo.mjs');await p.clock.setFixedTime(new Date(D.SW_HEURE));await D.swRoutes(p);await p.evaluate(D.SW_DONNEES)}
 await p.evaluate(()=>{window.fbFns=window.fbFns||null;currentUser=Object.assign(currentUser||{},{uid:'moi',email:'eyniss.bouzned@gmail.com'})});
-const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','cpjFermer','dicoFicheFermer','kalPanneauFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
+const F="try{closeModal()}catch(e){};['closeChartModal','cpaFermer','dscCfgFermer','objCfgFermer','mtFermer','eqFermer','fermerRituel','vcFermer','cpbFermer','cpjFermer','dicoFicheFermer','kalPanneauFermer','cmrFermer'].forEach(f=>{try{window[f]&&window[f](true)}catch(e){}});"
   +"document.querySelectorAll('#dsc-cfg,#obj-cfg,.cpa-ov,#vc-ov').forEach(e=>e.remove());document.querySelectorAll('.modal-overlay.active,.settings-overlay.active').forEach(m=>m.classList.remove('active'));";
 const K=()=>Object.keys(getUserData().accounts);
 const etats=[
@@ -54,6 +54,11 @@ const etats=[
  ['commu messages',"switchView('commu');cmmOuvrir()"],['commu conversation',"switchView('commu');cmmOuvrir();cmmChoisir('moi_u2')"],
  ['commu activité',"switchView('commu');socOnglet('fil');cmxPanneau('act')"],['commu recherche',"switchView('commu');socOnglet('fil');cmxPanneau('rech')"],
  ['commu cashtag',"switchView('commu');cmxPanneau('');cmkCash('NQ')"],
+ // les Replays (outils/communaute/replays.*) : le lecteur ouvert sur trois séances publiées avec leur graphique ; un sondage
+ // (outils/communaute/vivant.*) : la publication et le compositeur
+ ['commu replays',"var auj=todayISO(),now=Date.now();function T(i){var f=function(x){return String(x).padStart(2,'0')},h=9+Math.floor(i/4),m=(i%4)*14+3,e=21380+i*3,s=e+(i%3?6:-4);return [f(h)+':'+f(m)+':00',f(h)+':'+f(m+8)+':00',e,s,'L',1,(s-e)*2,480].join('|')}for(var k=0;k<3;k++){var t=[];for(var i=0;i<5+k;i++)t.push(T(i+k));var net=t.reduce(function(a,x){return a+Number(x.split('|')[6])},0);__db['posts/zrl'+k]={uid:['u3','u4','u5'][k],pseudo:['SniperNQ','LeaScalp','Marco.ES'][k],texte:'Séance du matin, propre.',img:false,cree:now-(k*40+10)*6e4,votes:{},nCom:0,cat:'seance',g:{iso:auj,k:'K'+k,cpt:'Apex 50K',f:'Apex',sym:'MNQ',tz:'P',n:t.length,net:net,v:0,t:t}}}soc.posts=null;switchView('commu');soc.onglet='fil';sf.sec='tout';renderCommu();setTimeout(function(){var b=document.querySelector('#soc-host .cmr-t');b&&b.click()},900)"],
+ ['commu sondage',"try{cmrFermer(true)}catch(e){};__db['posts/zsd']={uid:'u4',pseudo:'LeaScalp',texte:'Votre biais pour demain ?',img:false,cree:Date.now()-40*6e4,votes:{u2:{p:0},u3:{p:1},u5:{p:2}},nCom:0,cat:'micro',sd:{q:'Le NQ demain ?',o:['Hausse','Baisse','Range'],fin:Date.now()+20*36e5}};soc.posts=null;switchView('commu');soc.onglet='fil';sf.sec='analyses';renderCommu();setTimeout(function(){var e=document.getElementById('sf-p-zsd');e&&e.scrollIntoView({block:'center'})},900)"],
+ ['commu sondage compo',"cmJoindre('sondage');setTimeout(function(){var e=document.querySelector('.cms-ed');e&&e.scrollIntoView({block:'center'})},300)"],
  ['comparateur',"switchView('comparateur');cpfAller('liste')"],
  ['comparaison',"switchView('comparateur');cpfAller('liste');var O=cpfOffres('eval');cpf.sel=[O[0].id,O[3].id];cpfModal(true)"],
  ['guides',"switchView('comparateur');cpf.modal=false;cpf.sel=[];cpfAller('guides')"],['guide',"switchView('comparateur');cpfAller('guide','apex')"],

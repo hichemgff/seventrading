@@ -447,17 +447,17 @@ function mtBarre(){
   var b=document.getElementById('mt-barre');if(!b||!MT.ouvert)return;
   var P=mtPref(),now=Date.now(),M=mtMarche(now),fs=!!document.fullscreenElement;
   b.innerHTML='<div class="mt-marque"><svg class="mt-sceau" viewBox="0 0 120 120"><use href="#jd-seal"/></svg>'
-      +'<div><b>Mode Trading</b><span class="mt-direct"><i></i>En direct'+(MT.wake?' · écran toujours allumé':'')+'</span></div></div>'
+      +'<div><b>Mode Trading</b><span class="mt-direct"'+(MT.wake?' data-tip="L’écran reste allumé tant que le Mode Trading est ouvert"':'')+'><i></i>En direct'+(MT.wake?'<em class="mt-wake"> · écran toujours allumé</em>':'')+'</span></div></div>'
     +'<div class="mt-heures"><div><em>Paris</em><b id="mt-h-paris">'+mtHMS(now,'Europe/Paris')+'</b></div>'
       +'<div><em>New York</em><b id="mt-h-ny">'+mtHMS(now,'America/New_York')+'</b></div></div>'
-    +'<div class="mt-etat '+M.etat+'" id="mt-etat"><i></i><div><b>'+esc(M.txt)+'</b><span>'+esc(M.sous)+(M.cible?' · <em data-mt-dans="'+M.cible+'">'+mtDuree(M.cible-now)+'</em>':'')+'</span></div></div>'
+    +'<div class="mt-etat '+M.etat+'" id="mt-etat" data-tip="'+esc(M.txt+' · '+M.sous)+'"><i></i><div><b>'+esc(M.txt)+'</b><span>'+esc(M.sous)+(M.cible?' · <em data-mt-dans="'+M.cible+'">'+mtDuree(M.cible-now)+'</em>':'')+'</span></div></div>'
     +'<div class="mt-act">'
       +'<div class="mt-rail" role="tablist" aria-label="Format de l’écran">'
         +['mur','colonne'].map(function(f){var on=P.format===f;return '<button type="button" role="tab" aria-selected="'+on+'" class="'+(on?'on':'')+'" onclick="mtFormat(\''+f+'\')" data-tip="'+(f==='mur'?'Tout l’écran, sur trois colonnes':'Une colonne étroite, à côté de ta plateforme')+'">'+mtIco(f)+(f==='mur'?'Mur':'Colonne')+'</button>'}).join('')
       +'</div>'
       +(typeof mtPauseOuvrir==='function'?'<button type="button" class="mt-bt mt-pause-b" onclick="mtPauseOuvrir()" data-tip="Une perte, un doute : respire avant le trade suivant" aria-label="Pause : respirer avant le trade suivant">'+mtIco('pause')+'<span>Pause</span></button>':'')
       +(typeof mtBibOuvrir==='function'?'<button type="button" class="mt-bt mt-bib-b'+(typeof MTB!=='undefined'&&MTB.ouvert?' on':'')+'" onclick="mtBibOuvrir()" aria-haspopup="dialog" data-tip="Des graphiques, la macro, la micro : ajoute ce que tu veux à ta salle" aria-label="Bibliothèque : ajouter des graphiques et des données à ta salle">'+mtIco('livre')+'<span>Bibliothèque</span></button>':'')
-      +'<button type="button" class="mt-bt mt-perso-b'+(MT.edition?' on':'')+'" onclick="mtEdition()" aria-pressed="'+MT.edition+'" aria-label="Personnaliser">'+mtIco('reglage')+'<span>Personnaliser</span></button>'
+      +'<button type="button" class="mt-bt mt-perso-b'+(MT.edition?' on':'')+'" onclick="mtEdition()" aria-pressed="'+MT.edition+'" data-tip="Bouger, agrandir et masquer les blocs de ta salle" aria-label="Personnaliser">'+mtIco('reglage')+'<span>Personnaliser</span></button>'
       +'<button type="button" class="mt-bt rond mt-plein-b" onclick="mtPleinEcran()" data-tip="'+(fs?'Quitter le plein écran':'Plein écran')+'" aria-label="'+(fs?'Quitter le plein écran':'Plein écran')+'">'+mtIco(fs?'sortir':'plein')+'</button>'
       +'<button type="button" class="mt-bt rond mt-quitter" onclick="mtFermer()" data-tip="Quitter le Mode Trading (Échap)" aria-label="Quitter le Mode Trading">'+mtIco('x')+'</button>'
     +'</div>';

@@ -1,0 +1,115 @@
+/* ══════════════════════════════════════════════════════════════════════
+   LE FIL, PLUS LOIN (vivant.js) : les sondages, « Des traders pour toi » dans le Fil, « Tu es à jour », les publications
+   épinglées d'un mur, répondre à une story. Au style d'Apple : gris pleins, pas de vert ni de rouge (un vote n'est ni un
+   gain ni une perte), l'or pour la seule action principale (Publier, qui reste au compositeur).
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ═══ Le compositeur : écrire un sondage ═══ */
+.cms-ed{gap:12px}
+.cms-ed-id{display:flex;flex-wrap:wrap;gap:6px}
+.cms-ed-id .cm-chip{height:30px;font-size:12.5px}
+#view-commu .cms-ed :is(.cms-ed-q,.cms-ed-o input){width:100%;min-width:0;height:44px;padding:0 14px;border:0;border-radius:12px;outline:none;
+  background:rgba(118,118,128,.16);color:#fff;font:500 15px/1.2 -apple-system,BlinkMacSystemFont,'SF Pro Text',var(--ap-font,Inter),system-ui,sans-serif;box-shadow:none}
+#view-commu .cms-ed :is(.cms-ed-q,.cms-ed-o input)::placeholder{color:rgba(235,235,245,.42)}
+#view-commu .cms-ed :is(.cms-ed-q,.cms-ed-o input):focus{background:rgba(118,118,128,.24);outline:2px solid rgba(255,255,255,.55)!important;outline-offset:0!important}
+#view-commu .cms-ed .cms-ed-q{font-weight:600;font-size:16px}
+.cms-ed-o{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cms-ed-o li{display:flex;align-items:center;gap:10px;min-width:0}
+.cms-ed-n{flex:0 0 24px;height:24px;display:grid;place-items:center;border-radius:50%;background:#2C2C2E;font-size:12px;font-weight:700;color:rgba(235,235,245,.7)}
+.cms-ed-x{flex:0 0 auto}
+.cms-ed-plus{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 6px;border:0;background:transparent;font-size:13.5px;font-weight:600;color:#fff;cursor:pointer}
+.cms-ed-plus svg{width:15px;height:15px}
+.cms-ed-d{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;font-size:13px;font-weight:600;color:var(--cm-mu)}
+.cms-ed-msg{margin:0;min-height:0;font-size:13px;font-weight:600;color:#FFB66B}
+.cms-ed-msg:empty{display:none}
+.cm-secoue{animation:cm-secoue .4s}
+
+/* ═══ Un sondage dans une publication ═══ */
+.cms-sd{display:flex;flex-direction:column;gap:10px;padding:4px 16px 8px}
+.cms-sd-sur{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--cm-mu)}
+.cms-sd-sur svg{width:14px;height:14px}
+.cms-sd-q{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:20px;line-height:1.25;font-weight:700;color:#fff;overflow-wrap:anywhere}
+.cms-sd-l{display:flex;flex-direction:column;gap:8px}
+.cms-sd-o{position:relative;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;border:0;border-radius:14px;overflow:hidden;
+  background:rgba(118,118,128,.18);color:#fff;font:600 15px/1.25 -apple-system,BlinkMacSystemFont,'SF Pro Text',var(--ap-font,Inter),system-ui,sans-serif;text-align:left;cursor:pointer;
+  transition:background .2s,transform .15s}
+button.cms-sd-o:hover{background:rgba(118,118,128,.26)}
+button.cms-sd-o:active{transform:scale(.985)}
+.cms-sd-o.res{background:#1C1C1E}
+button.cms-sd-o.res:hover{background:#232325}
+/* la barre : opaque, grise, sa part à sa taille ; la mienne un cran plus claire */
+.cms-sd-b{position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:#3A3A3C;border-radius:14px 0 0 14px}
+.cms-sd-o.mien .cms-sd-b{background:#545458}
+.cms-sd-o.res[style*="--p:100%"] .cms-sd-b{border-radius:14px}
+.cms-sd-t{position:relative;flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cms-sd-o.res .cms-sd-t{font-weight:500;color:rgba(235,235,245,.86)}
+.cms-sd-o.res.tete .cms-sd-t,.cms-sd-o.res.mien .cms-sd-t{font-weight:650;color:#fff}
+.cms-sd-ok{width:16px;height:16px;flex:0 0 auto;stroke-width:2.4}
+.cms-sd-o>b{position:relative;flex:0 0 auto;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;color:rgba(235,235,245,.86)}
+.cms-sd-o.res.tete>b{color:#fff}
+.cms-sd-m{font-size:12.5px;color:var(--cm-mu)}
+.cms-sd.vient .cms-sd-b{animation:cms-barre .6s var(--cm-doux)}
+@keyframes cms-barre{from{width:0}}
+.cms-sd.mini{padding:2px 0 4px;gap:7px}
+.cms-sd.mini .cms-sd-q{font-size:15px}
+.cms-sd.mini .cms-sd-o{min-height:34px;font-size:13px;border-radius:10px;padding:0 12px}
+.cms-sd.mini .cms-sd-b{border-radius:10px 0 0 10px}
+.cms-sd.mini .cms-sd-sur{display:none}
+
+/* ═══ Dans le Fil : des traders pour toi ═══ */
+.cms-sug{margin:6px 0 18px;padding:14px 0 6px;container-type:inline-size}
+.cms-sug-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:0 16px 10px}
+.cms-sug-h h3{margin:0;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:17px;font-weight:700;color:#fff}
+.cms-lien{border:0;background:transparent;padding:6px 2px;font-size:13.5px;font-weight:600;color:#fff;cursor:pointer}
+.cms-lien:hover{color:rgba(235,235,245,.7)}
+.cms-sug-r{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:2px 16px 12px;scrollbar-width:none}
+.cms-sug-r::-webkit-scrollbar{display:none}
+.cms-sug-c{position:relative;transition:opacity .25s,transform .25s}
+.cms-sug-c.part{opacity:0;transform:scale(.94)}
+.cms-sug-x{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;display:grid;place-items:center;border:0;border-radius:50%;
+  background:rgba(0,0,0,.42);color:#fff;cursor:pointer}
+.cms-sug-x svg{width:13px;height:13px;stroke-width:2.2}
+.cms-sug-x:hover{background:rgba(0,0,0,.6)}
+
+/* ═══ « Tu es à jour » ═══ */
+.cms-ajour{display:flex;flex-direction:column;align-items:center;gap:6px;margin:22px 0 26px;padding:0 16px;text-align:center}
+.cms-ajour-i{width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:#2C2C2E;color:#fff;margin-bottom:4px}
+.cms-ajour-i svg{width:26px;height:26px;stroke-width:2.4}
+.cms-ajour b{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',var(--ap-font,Inter),system-ui,sans-serif;font-size:19px;font-weight:700;color:#fff}
+.cms-ajour>span{font-size:13.5px;color:var(--cm-mu)}
+.cms-ajour em{display:flex;align-items:center;gap:12px;align-self:stretch;margin-top:16px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--cm-mu2)}
+.cms-ajour em::before,.cms-ajour em::after{content:'';flex:1 1 auto;height:1px;background:#38383A}
+
+/* ═══ Un sondage en tuile (le mur, Explorer) : la question, ses réponses en barres grises pleines ═══ */
+.cm-tuile.sd .cm-t-ti{margin-top:.4em;-webkit-line-clamp:3}
+.cm-t-sd{position:relative;z-index:1;display:flex;flex-direction:column;gap:clamp(3px,1.6cqi,8px);width:100%;margin-top:auto}
+.cm-t-sd i{position:relative;display:flex;align-items:center;justify-content:space-between;gap:6px;height:clamp(18px,8.2cqi,38px);padding:0 clamp(6px,3cqi,14px);
+  overflow:hidden;border-radius:clamp(5px,2.4cqi,10px);background:#2C2C2E;font-style:normal;font-size:clamp(9.5px,3.6cqi,15px);font-weight:600;color:#fff}
+.cm-t-sd i::before{content:'';position:absolute;left:0;top:0;bottom:0;width:var(--p,0%);background:#3A3A3C}
+.cm-t-sd i>*{position:relative;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cm-t-sd b{flex:0 0 auto;font-weight:650;color:rgba(235,235,245,.86)}
+.cm-tuile.sd .cm-t-m{margin-top:.5em}
+
+/* ═══ Le mur : les publications épinglées ═══ */
+.cm-tuile.cms-pin .cm-tuile-b{display:none}
+.cms-pin-b{position:absolute;top:5%;right:5%;z-index:2;display:grid;place-items:center;width:clamp(20px,9.5cqi,34px);height:clamp(20px,9.5cqi,34px);border-radius:50%;
+  background:rgba(0,0,0,.42);color:#fff;pointer-events:none}
+.cms-pin-b svg{width:62%;height:62%;stroke-width:2}
+
+/* ═══ Répondre à une story ═══ */
+.cms-sr{display:flex;align-items:center;gap:8px;margin:0 18px 18px}
+#sf-story .cms-sr-i{flex:1 1 auto;min-width:0;height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.22);border-radius:22px;outline:none;
+  background:transparent;color:#fff;font:500 15px -apple-system,BlinkMacSystemFont,'SF Pro Text',var(--ap-font,Inter),system-ui,sans-serif;box-shadow:none}
+#sf-story .cms-sr-i::placeholder{color:rgba(235,235,245,.55)}
+#sf-story .cms-sr-i:focus{border-color:rgba(255,255,255,.22)!important;box-shadow:none!important;outline:2px solid rgba(255,255,255,.6)!important;outline-offset:1px!important}
+.cms-sr-b{flex:0 0 44px;width:44px;height:44px}
+.cm-sv-cadre .cm-sv-go+.cms-sr{margin-top:-8px}
+
+html.v2-calme :is(.cms-sd,.cms-sug,.cms-ajour) *{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){:is(.cms-sd,.cms-sug,.cms-ajour) *{animation:none!important;transition:none!important}}
+@media (max-width:760px),(pointer:coarse){
+  .cms-ed-x,.cms-sug-x{width:40px;height:40px}
+  .cms-ed-plus,.cms-lien{min-height:40px}
+  .cms-ed-id .cm-chip{height:40px}
+  .cms-sd-o{min-height:48px}
+}
