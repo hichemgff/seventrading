@@ -354,6 +354,19 @@ const figures=async nom=>{
   ok(!pb.length,nom+' · '+nf+' schémas et '+nt+' tableaux dans '+ids.length+' leçons : aucun texte qui en chevauche un autre ni qui sort'+(W<620?', '+cartes+' tableaux en cartes':'')+(pb.length?' '+JSON.stringify(pb.slice(0,10)):''));
   await p.keyboard.press('Escape');await pause(300);
 };
+// Un gras, un terme ou une autre leçon dans un texte restent dans sa ligne (une règle de bloc qui les attrape les coupait :
+// « ferme ta position / et / annule… » dans la note d'une leçon), dans toutes les leçons et les annonces.
+const enLigne=async nom=>{
+  const ids=await p.evaluate(()=>lrnToutes().map(l=>l.i));const pb=[];let n=0;
+  for(const id of ids){
+    await p.evaluate(id=>lrnOuvrir(id),id);
+    const r=await p.evaluate(()=>{const E=[...document.querySelectorAll('#lrn-art-b :is(p,li,td,.lrn-ex-r>span,.lrn-ex-r>b) :is(b,a.lrn-tl,a.lrn-ll)')];
+      return {n:E.length,mal:E.filter(e=>getComputedStyle(e).display!=='inline').map(e=>e.textContent.trim().slice(0,30))}});
+    n+=r.n;r.mal.forEach(x=>pb.push(id+' : « '+x+' »'));
+  }
+  await p.keyboard.press('Escape');await pause(300);
+  ok(n>200&&!pb.length,nom+' · '+n+' gras et liens dans le texte de '+ids.length+' leçons et annonces : tous dans leur ligne'+(pb.length?' '+JSON.stringify(pb.slice(0,8)):''));
+};
 
 // 12. Rien ne déborde, rien de natif, cibles de 40 px au téléphone
 const deborde=()=>p.evaluate(()=>{const Wd=innerWidth,out=[];
@@ -379,6 +392,7 @@ const passe=async(nom,mobile)=>{
     if(n!=='accueil'&&n!=='bibliothèque'&&n!=='entraînement'){await p.keyboard.press('Escape');await pause(250)}
   }
   await figures(nom);
+  if(!mobile||W<700)await enLigne(nom);
 };
 await passe(W+'×'+H,W<700);
 if(!ARG){
