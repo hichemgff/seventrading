@@ -272,7 +272,7 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-ol li{display:flex;gap:14px;align-items:flex-start}
 .lrn-ol-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:0 0 auto;background:#2C2C2E;color:#FFFFFF;font-size:13px;font-weight:700;margin-top:1px;line-height:1}
 /* les liens d'une leçon : un terme du lexique (souligné de pointillés), une autre leçon */
-#lrn .lrn-tl,#lrn .lrn-ll{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:#FFFFFF;cursor:pointer;text-align:inherit;
+#lrn .lrn-tl,#lrn .lrn-ll{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:#FFFFFF;cursor:pointer;text-align:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone;
   text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-decoration-color:rgba(235,235,245,.45);text-underline-offset:3px;border-radius:3px}
 #lrn .lrn-ll{text-decoration-style:solid;text-decoration-thickness:1px;text-decoration-color:rgba(235,235,245,.35)}
 #lrn .lrn-tl:hover,#lrn .lrn-ll:hover{text-decoration-color:#FFFFFF}
@@ -305,8 +305,11 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-tbl caption{caption-side:bottom;text-align:left;padding:10px 16px 14px;font-size:12.5px;color:var(--d-mute)}
 .lrn-tbl th,.lrn-tbl td{padding:10px 16px;text-align:left;border-top:1px solid var(--d-sep);vertical-align:top}
 .lrn-tbl thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--d-mute);white-space:nowrap}
-.lrn-tbl tbody th{font-weight:600;color:#FFFFFF}
+.lrn-tbl tbody th{font-weight:600;color:#FFFFFF;min-width:118px}
 .lrn-tbl td{color:rgba(235,235,245,.86)}
+/* La règle des tableaux de la couche v2 (« :is(.view…) th », 12 px sur un fond gris, en !important) ne vaut pas ici. */
+html.v2 #lrn .lrn-tbl thead th{font-size:12.5px!important;font-weight:600!important;color:rgba(235,235,245,.6)!important;background:transparent!important}
+html.v2 #lrn .lrn-tbl tbody th{font-size:14.5px!important;font-weight:600!important;color:#FFFFFF!important;background:transparent!important}
 /* un schéma */
 .lrn-fig{margin:8px 0 26px}
 .lrn-fig figcaption{margin-top:10px;font-size:13px;line-height:1.5;color:var(--d-mute)}
@@ -369,9 +372,9 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-duo-c p{margin:0;font-size:15px;line-height:1.55;color:rgba(235,235,245,.86)}
 #lrn .lrn-regles{margin:6px 0 24px;display:grid}
 #lrn .lrn-rg{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
-#lrn .lrn-rg .ap-li-t{display:flex;flex-direction:column;gap:2px;min-width:0}
-#lrn .lrn-rg .ap-li-t b{font-size:15px;font-weight:600;color:#FFFFFF}
-#lrn .lrn-rg .ap-li-t em{font-style:normal;font-size:14px;line-height:1.5;color:var(--d-mute)}
+#lrn .lrn-rg .lrn-rg-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+#lrn .lrn-rg .lrn-rg-t b{font-size:15px;line-height:1.4;font-weight:600;color:#FFFFFF}
+#lrn .lrn-rg .lrn-rg-t em{font-style:normal;font-size:14px;line-height:1.5;color:var(--d-mute)}
 .lrn-rg-i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:#3A3A3C;color:#FFFFFF}
 #lrn .lrn-rg-i svg{width:16px;height:16px}
 /* ══════ Un parcours en page ══════ */
@@ -401,6 +404,8 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-calc-c.res b{font-size:24px}
 .lrn-calc-c.pos b{color:#30D158}.lrn-calc-c.neg b{color:#FF453A}
 .lrn-calc-op{align-self:center;flex:0 0 auto;font-size:22px;font-weight:500;color:var(--d-mute);padding:0 2px}
+/* Les schémas ne prennent pas le trait des icônes (« #lrn svg » de dico.css) : chaque tracé porte le sien. */
+#lrn :is(svg.lrn-bars,svg.lrn-jr,svg.lrn-cb,svg.lrn-bg,svg.lrn-pf,.lrn-dd svg){fill:none;stroke:none;stroke-width:1}
 .lrn-dd4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lrn-dd{padding:12px 14px 14px;border-radius:16px;background:var(--d-fill);min-width:0}
 .lrn-dd p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--d-mute)}
@@ -435,6 +440,7 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-bg-m{stroke-width:1.4}.lrn-bg-m.h{stroke:#30D158}.lrn-bg-m.b{stroke:#FF453A}
 .lrn-bg-n{stroke:#8E8E93;stroke-width:1.2;stroke-dasharray:4 4}
 .lrn-bg-n.fort{stroke:#E5E5EA;stroke-dasharray:none}
+.lrn-bg-n.neg{stroke:#FF453A}.lrn-bg-nt.neg{fill:#FF453A}
 .lrn-bg-nt{fill:rgba(235,235,245,.78);font-size:11.5px;font-weight:600}
 .lrn-bg-z{fill:#2C2C2E}
 .lrn-bg-zt{fill:rgba(235,235,245,.6);font-size:11.5px;font-weight:600}
@@ -467,8 +473,8 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-anim .lrn-rep{animation:dc2-entre .6s var(--d-doux) .25s both}
 #lrn:not(.lrn-anim) .lrn-pcc .ap-an-v,#lrn:not(.lrn-anim) .lrn-pg .ap-an-v{animation:none!important}
 
-/* ══════ Les tailles ══════ */
 @media (min-width:1180px){
+  /* ══════ Les tailles ══════ (un commentaire se met dans le bloc : posé devant un @media, clair.py ne verrait plus le bloc) */
   .lrn-art-g.a-toc{grid-template-columns:200px minmax(0,760px);justify-content:center;gap:48px}
   .lrn-art-g.a-toc .lrn-toc{display:block;position:sticky;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 92px);align-self:start;max-height:calc(100vh - 160px);overflow:auto}
   .lrn-toc>b{display:block;font-size:12px;font-weight:700;color:var(--d-mute2);margin-bottom:8px}
@@ -492,6 +498,33 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
   .lrn-anns{grid-template-columns:1fr}
   .lrn-pc-h{flex-direction:column-reverse;align-items:flex-start}
 }
+@media (max-width:620px){
+  /* au téléphone, un tableau de phrases devient une carte par ligne */
+  #lrn .lrn-tbl-c{display:flex;flex-direction:column}
+  #lrn .lrn-tbl-c thead{display:none}
+  #lrn .lrn-tbl-c tbody{display:block;order:1}
+  #lrn .lrn-tbl-c caption{display:block;order:2;padding-top:4px}
+  #lrn .lrn-tbl-c tr{display:block;padding:14px 16px 12px;border-top:1px solid var(--d-sep)}
+  #lrn .lrn-tbl-c tbody tr:first-child{border-top:0}
+  #lrn .lrn-tbl-c :is(th,td){display:block;padding:0;border:0}
+  #lrn .lrn-tbl-c tbody th{min-width:0;margin:0 0 8px}
+  #lrn .lrn-tbl-c td{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;padding:3px 0;font-size:14px;line-height:1.45}
+  #lrn .lrn-tbl-c td::before{content:attr(data-l);font-size:12.5px;font-weight:600;line-height:1.55;color:var(--d-mute)}
+  /* un tableau de chiffres reste un tableau : ses en-têtes passent à la ligne, ses colonnes se resserrent */
+  #lrn .lrn-tbl:not(.lrn-tbl-c){font-size:14px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) :is(th,td){padding:10px 8px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) :is(th,td):first-child{padding-left:14px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) :is(th,td):last-child{padding-right:14px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) thead th{white-space:normal;vertical-align:bottom}
+  html.v2 #lrn .lrn-tbl:not(.lrn-tbl-c) tbody th{min-width:0;font-size:14px!important}
+  /* un calcul se lit de haut en bas, comme un ticket : la valeur à gauche, ce qu'elle est à droite, l'opération entre deux */
+  #lrn .lrn-calc{flex-direction:column;flex-wrap:nowrap;gap:4px}
+  #lrn .lrn-calc-c{flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px}
+  #lrn .lrn-calc-c b{flex:1 1 auto;font-size:18px}
+  #lrn .lrn-calc-c.res b{font-size:21px}
+  #lrn .lrn-calc-c small{flex:0 1 46%;text-align:right}
+  #lrn .lrn-calc-op{font-size:17px;line-height:1;padding:0}
+}
 @media (max-width:700px){
   #lrn{padding:16px 0 48px}
   #lrn .lrn-maison{gap:16px}
@@ -514,7 +547,11 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
   .lrn-chips::-webkit-scrollbar{display:none}
   #lrn .lrn-chip{flex:0 0 auto;min-height:40px}
   .lrn-seg{width:100%;overflow-x:auto;scrollbar-width:none}
-  #lrn .lrn-sg{flex:1 0 auto;min-height:38px;padding:0 10px}
+  #lrn .lrn-sg{flex:1 0 auto;min-height:40px;padding:0 10px}
+  /* Au téléphone, chaque cible fait au moins 40 px. */
+  #lrn .lrn-sig:not(.lg),#lrn .lrn-rond{width:40px;height:40px;min-width:40px}
+  #lrn .lrn-sig.lg,#lrn .lrn-ret,#lrn .lrn-ters .dc2-lie{min-height:40px}
+  #lrn .lrn-art-pcs{height:40px}
   .lrn-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lrn-k{padding:12px 14px 13px}
   .lrn-k:nth-child(n){border-left:1px solid var(--d-sep);border-top:1px solid var(--d-sep)}

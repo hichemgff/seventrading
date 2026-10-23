@@ -13,7 +13,7 @@
     ['h','Trois niveaux d’impact'],
     ['p','Les calendriers classent chaque annonce par impact : fort (l’inflation, le rapport sur l’emploi, la Fed), moyen, faible. Une annonce à fort impact peut faire bouger le Nasdaq de dizaines de points en quelques secondes.'],
     ['h','Le consensus'],
-    ['p','Avant chaque chiffre, les économistes publient leur prévision : le [[consensus]]. Le marché l’a déjà en partie intégré dans les prix. Ce qui le fait bouger, c’est l’écart entre le chiffre publié et le consensus : la surprise.'],
+    ['p','Avant chaque chiffre, les économistes publient leur prévision : le [[consensus|consensus]]. Le marché l’a déjà en partie intégré dans les prix. Ce qui le fait bouger, c’est l’écart entre le chiffre publié et le consensus : la surprise.'],
     ['x','Un CPI qui surprend',[['Le consensus','+0,3 % sur un mois'],['Le chiffre publié','+0,5 %'],['La surprise','+0,2 point au-dessus des attentes','ora']],'Une inflation plus forte que prévu éloigne d’habitude les baisses de taux : le Nasdaq a plutôt tendance à baisser. Plutôt, pas toujours.'],
     ['i','minotor','Le calendrier de Minotor marque les jours de CPI, de PPI, d’emploi et de la Fed ; le Mode Trading compte les secondes avant chaque annonce forte et dit ce qu’elle fait d’habitude au Nasdaq. Chaque annonce a sa fiche dans {{ann-cpi|l’annuaire des annonces}}.']
   ],
@@ -30,7 +30,7 @@
     ['h','Pourquoi le Nasdaq y est sensible'],
     ['p','La Fed fixe ses taux pour tenir l’inflation et l’emploi. Une inflation forte éloigne les baisses de taux ; or les grandes valeurs technologiques, dont une bonne part de la valeur vient de profits attendus loin dans le futur, sont parmi les plus sensibles aux taux. D’où les réactions vives du Nasdaq les jours d’inflation.'],
     ['h','Les chiffres de l’inflation'],
-    ['t',['Chiffre','Ce qu’il mesure','Quand'],[['{{ann-cpi|CPI}}','Les prix payés par les ménages ; le « core » sans l’alimentation ni l’énergie','Chaque mois, vers le 10 au 15, 14 h 30 à Paris'],['{{ann-ppi|PPI}}','Les prix à la production, en amont','Chaque mois, près du CPI'],['{{ann-pce-core|PCE}}','L’inflation que suit la Fed en priorité','Vers la fin du mois']],'D’habitude, une inflation au-dessus des attentes pèse sur le Nasdaq, en dessous elle le soutient.'],
+    ['t',['Chiffre','Ce qu’il mesure','Quand'],[['{{ann-cpi|CPI}}','Les prix payés par les ménages ; le « core » sans l’alimentation ni l’énergie','Chaque mois, en général entre le 10 et le 15, à 14 h 30 à Paris'],['{{ann-ppi|PPI}}','Les prix à la production, en amont','Chaque mois, près du CPI'],['{{ann-pce-core|PCE}}','L’inflation que suit la Fed en priorité','Vers la fin du mois']],'D’habitude, une inflation au-dessus des attentes pèse sur le Nasdaq, en dessous elle le soutient.'],
     ['h','Les chiffres de l’emploi'],
     ['t',['Chiffre','Ce qu’il mesure','Quand'],[['{{ann-nfp|NFP}}','Les emplois créés hors agriculture, le chômage, les salaires','Le premier vendredi du mois en général, 14 h 30'],['{{ann-claims|Inscriptions au chômage}}','Les nouvelles demandes d’allocations','Chaque jeudi, 14 h 30'],['{{ann-jolts|JOLTS}}','Les offres d’emploi','En début de mois, 16 h']],null],
     ['h','L’emploi, à double tranchant'],
@@ -50,7 +50,7 @@
   b:[
     ['h','Huit rendez-vous par an'],
     ['p','La [[fed|Réserve fédérale]] réunit son comité, le [[fomc|FOMC]], huit fois par an. Elle y fixe son [[taux-directeur|taux directeur]], une fourchette de 25 points de base. Le communiqué tombe à 14 h à New York (20 h à Paris) ; son président répond à la presse une demi-heure plus tard.'],
-    ['t',['Ce qui sort','Quand','Ce que le marché y cherche'],[['Le communiqué','20 h à Paris, à la fin de la réunion','La décision et ses mots, comparés au communiqué d’avant'],['La conférence de presse','20 h 30','Le ton du président'],['Le [[dot-plot|dot plot]]','En mars, juin, septembre et décembre','Où chaque membre voit les taux dans les années qui viennent'],['Les [[minutes]]','Trois semaines après la réunion','Les débats du comité']],null],
+    ['t',['Ce qui sort','Quand','Ce que le marché y cherche'],[['Le communiqué','20 h à Paris, à la fin de la réunion','La décision et ses mots, comparés au communiqué d’avant'],['La conférence de presse','20 h 30','Le ton du président'],['Le [[dot-plot|dot plot]]','En mars, juin, septembre et décembre','Où chaque membre voit les taux dans les années qui viennent'],['Les [[minutes|minutes]]','Trois semaines après la réunion','Les débats du comité']],null],
     ['h','Ce que le marché attend déjà'],
     ['p','Les [[fed-funds-futures|contrats fed funds]] donnent, chaque jour, la probabilité que le marché accorde à chaque décision. Une baisse de taux attendue à 95 % ne surprend personne : ce sont les mots et les projections qui font bouger ce jour-là.'],
     ['h','Faucon ou colombe'],
@@ -69,7 +69,7 @@
   s:'Rester à plat, réduire sa taille ou trader la réaction : trois façons de traverser une annonce, et les règles des firmes.',
   b:[
     ['h','Ce qui change pendant une annonce'],
-    ['l',['Le [[spread]] s’élargit : les vendeurs et les acheteurs retirent leurs ordres juste avant.','Le [[slippage|glissement]] grandit : un stop peut s’exécuter plusieurs points plus loin.','Le premier mouvement se retourne souvent : la surprise est lue, relue, puis le marché change d’avis.']],
+    ['l',['Le [[spread|spread]] s’élargit : les vendeurs et les acheteurs retirent leurs ordres juste avant.','Le [[slippage|glissement]] grandit : un stop peut s’exécuter plusieurs points plus loin.','Le premier mouvement se retourne souvent : la surprise est lue, relue, puis le marché change d’avis.']],
     ['h','Trois façons de faire'],
     ['t',['Ce que tu fais','Comment','Pour qui'],[['À plat','Aucune position quelques minutes avant et après','Ceux qui ne veulent pas de la loterie de la première seconde'],['Taille réduite','La moitié de ta taille autour de l’annonce','Ceux qui gardent une position, avec un risque plus petit'],['Trader la réaction','Attendre que la première bougie soit posée, puis appliquer sa méthode','Ceux dont c’est le métier (voir {{st-annonces}})']],'Aucune n’est la bonne pour tous : la tienne s’écrit dans ton plan, avant le jour de l’annonce.'],
     ['h','Les règles des firmes'],

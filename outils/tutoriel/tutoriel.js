@@ -6,7 +6,7 @@
    voile). Une bulle de verre : petite illustration animée, titre, texte
    court, progression, Précédent / Suivant, « Passer la visite ».
    La visite suit le menu tel qu'il est : Tableau de bord ; Mes comptes ;
-   Ma journée ; Ma progression ; Mon argent ; Prop firms ; Communauté —
+   Ma journée ; Ma progression ; Mon argent ; Prop firms ; Learning ; Communauté —
    puis la barre du haut (recherche ⌘K, notifications, menu du compte), la
    bande défilante et les raccourcis. Elle ouvre une vue pour la montrer et
    ramène à la vue de départ. Sur téléphone, elle ouvre le menu latéral et
@@ -54,7 +54,7 @@ function tuEtapes(){
       texte:'Deux minutes pour faire le tour : le menu, chaque rubrique, la barre du haut et les raccourcis. Arrête-toi quand tu veux, la visite reprendra là.'},
     {id:'menu',ch:'Le menu',illu:'menu',menu:true,cible:function(){return document.getElementById('sidebar')},pos:'droite',
       titre:'Tout Minotor, en six rubriques',
-      texte:'Tableau de bord, Mes comptes, Ma journée, Ma progression, Mon argent et Prop firms — puis la Communauté. '+(M?'Le bouton du menu, en haut à gauche, l’ouvre et le ferme.':'<kbd>'+mod+'</kbd> <kbd>B</kbd> le replie quand tu veux plus de place.')},
+      texte:'Tableau de bord, Mes comptes, Ma journée, Ma progression, Mon argent et Prop firms — puis Learning, la bibliothèque du trader, et la Communauté. '+(M?'Le bouton du menu, en haut à gauche, l’ouvre et le ferme.':'<kbd>'+mod+'</kbd> <kbd>B</kbd> le replie quand tu veux plus de place.')},
     {id:'accueil',ch:'Tableau de bord',illu:'accueil',vue:'home',cible:'#view-home .home-hero',nav:'#sidebar .nav-item[data-view="home"]',pos:'bas',
       titre:'Ton tableau de bord',
       texte:'Ton bénéfice net réel — tes payouts moins tes dépenses —, le trésor de tes payouts, tes comptes en cours, tes séances et ton mois. C’est ta page d’accueil.'},

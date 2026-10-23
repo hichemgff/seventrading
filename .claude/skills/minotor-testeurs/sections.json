@@ -91,8 +91,8 @@
  },
  {
   "id": "dico",
-  "nom": "Dictionnaire",
-  "role": "Le lexique du trader (264 termes), le terme du jour, des cartes mémoire et un quiz."
+  "nom": "Learning",
+  "role": "La bibliothèque du trader : 63 leçons en 10 rayons (prop firms, risque, futures, ordres, marché, macro, mental, progrès, swing, stratégies) et 9 parcours, l’annuaire des annonces, les guides des prop firms, le dictionnaire (269 termes), des cartes mémoire et deux quiz."
  },
  {
   "id": "communaute",

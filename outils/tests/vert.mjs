@@ -40,6 +40,10 @@ const etats=[
  ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],
  ['objectifs',"switchView('goals')"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],
  ['dictionnaire',"switchView('dico')"],
+ ['learning',"switchView('learning');lrnOnglet('accueil')"],['learning bibliothèque',"switchView('learning');LRN.ray='tous';LRN.niv=0;lrnOnglet('biblio')"],
+ ['learning entraînement',"switchView('learning');lrnOnglet('ent');lrnQzAction('lancer')"],['learning leçon',"lrnOuvrir('pf-drawdown')"],
+ ['learning schémas',"lrnOuvrir('lm-niveaux')"],['learning stratégie',"lrnOuvrir('st-silver')"],['learning annonce',"lrnOuvrir('ann-cpi')"],
+ ['learning parcours',"lrnParcoursOuvrir('debuter')"],
  ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta payouts',"switchView('compta-global');cpVue('j');cpOnglet('g','pay')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['ajout payout',"switchView('compta-global');cpaOuvrir('saisie','payout','payout')"],
  ['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
@@ -155,7 +159,7 @@ for(const [nom,js] of etats){
     const VISE=ROUGE?'r':'v';
     const bordVert=s=>['Top','Left','Right','Bottom'].some(k=>{const w=parseFloat(s['border'+k+'Width'])||0;if(w<.8)return false;const x=stops(s['border'+k+'Color'])[0];return x&&x.c===VISE&&x.a>=.4});
     const exclu='#boot-overlay,#login-overlay,#md,.mapx-scene,#view-before30,#cpb-print,.cpb-doc,.jd-cal,.jd-av,.cm-av,.sf-av,.adm2-av,.pf-av,.v2-av,.vdo-lg,.vdo iframe';
-    const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-admin','view-dashboard','view-home','view-sim','cpa-ov','vc-ov','settings-modal','wizard-modal','modal-overlay'];
+    const HOTES=['acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','lrn','dc2-fiche','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-admin','view-dashboard','view-home','view-sim','cpa-ov','vc-ov','settings-modal','wizard-modal','modal-overlay'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
     const ech={};
     const nomDe=e=>{const c=[...e.classList].filter(x=>!/^jd-|^vu$|^fini$|^deja$/.test(x)).slice(0,3).join('.');let a=e.parentElement;

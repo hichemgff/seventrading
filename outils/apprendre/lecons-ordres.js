@@ -7,7 +7,7 @@
     ['p','Un ordre te garantit soit d’être exécuté, soit ton prix, jamais les deux à la fois. Tout le reste en découle : choisir un ordre, c’est choisir ce que tu acceptes de ne pas contrôler.'],
     ['t',['Ordre','Ce qu’il fait','Ton prix','L’exécution'],[
       ['[[ordre-marche|Au marché]]','S’exécute tout de suite, au meilleur prix disponible','Pas garanti','Garantie'],
-      ['[[ordre-limite|Limite]]','Achète à ce prix ou moins cher, vend à ce prix ou plus cher','Garanti','Pas garantie'],
+      ['[[ordre-limite|Limite]]','Un achat à ce prix ou moins cher, une vente à ce prix ou plus cher','Garanti','Pas garantie'],
       ['[[ordre-stop|Stop]]','Devient un ordre au marché quand le prix touche ton seuil','Pas garanti','Garantie, une fois déclenché'],
       ['[[stop-limite|Stop-limite]]','Devient un ordre limite quand le prix touche ton seuil','Garanti','Pas garantie : le prix peut sauter ta limite'],
       ['[[mit|MIT]]','Devient un ordre au marché quand le prix touche ton seuil, du côté qui t’arrange','Pas garanti','Garantie, une fois déclenché']],
@@ -31,7 +31,7 @@
   s:'Qui veut acheter, qui veut vendre, à quel prix : ce que montre le DOM, et ce qui se passe quand tu passes un ordre.',
   b:[
     ['h','Deux files face à face'],
-    ['p','Le [[carnet|carnet d’ordres]] (le [[dom|DOM]] sur ta plateforme) montre les ordres limites qui attendent : les acheteurs en dessous, au [[bid-ask|bid]], les vendeurs au-dessus, à l’ask. L’écart entre le meilleur acheteur et le meilleur vendeur est le [[spread]] : un tick sur le NQ la plupart du temps, davantage la nuit ou autour d’une annonce.'],
+    ['p','Le [[carnet|carnet d’ordres]] (le [[dom|DOM]] sur ta plateforme) montre les ordres limites qui attendent : les acheteurs en dessous, au [[bid-ask|bid]], les vendeurs au-dessus, à l’ask. L’écart entre le meilleur acheteur et le meilleur vendeur est le [[spread|spread]] : un tick sur le NQ la plupart du temps, davantage la nuit ou autour d’une annonce.'],
     ['t',['Prix','Acheteurs','Vendeurs'],[['21 001,00','','14'],['21 000,75','','11'],['21 000,50','','7'],['21 000,25','','9'],['21 000,00','12',''],['20 999,75','16',''],['20 999,50','10','']],
       'Un carnet de NQ : le meilleur acheteur à 21 000,00 (12 contrats), le meilleur vendeur à 21 000,25 (9 contrats). Le spread est d’un tick.'],
     ['h','Quand tu passes un ordre au marché'],
@@ -42,7 +42,7 @@
     ['h','Maker ou taker'],
     ['p','Un ordre limite qui attend apporte de la liquidité : tu es [[maker-taker|maker]]. Un ordre au marché la prend : tu es taker. Sur les futures, la commission change rarement de l’un à l’autre : ce que paie le taker, c’est le spread et le glissement.'],
     ['h','Ce que le carnet ne dit pas'],
-    ['l',['Un ordre peut être annulé à tout moment : un gros ordre affiché n’est pas une promesse.','Un ordre [[iceberg]] ne montre qu’une petite partie de sa taille, et se recharge à mesure qu’il s’exécute.','Le [[time-sales|time & sales]] montre ce qui s’est vraiment échangé : chaque transaction, son heure, son prix, sa quantité.']],
+    ['l',['Un ordre peut être annulé à tout moment : un gros ordre affiché n’est pas une promesse.','Un ordre [[iceberg|iceberg]] ne montre qu’une petite partie de sa taille, et se recharge à mesure qu’il s’exécute.','Le [[time-sales|time & sales]] montre ce qui s’est vraiment échangé : chaque transaction, son heure, son prix, sa quantité.']],
     ['i','savoir','Le carnet bouge plusieurs fois par seconde : il sert surtout au scalping. Pour un trader à plus longue échéance, les niveaux du graphique comptent davantage (voir {{lm-niveaux}}).']
   ],
   a:['Le bid est le meilleur acheteur, l’ask le meilleur vendeur, le spread leur écart.','Un ordre au marché prend la liquidité, niveau après niveau.','Un ordre limite attend son tour : le prix peut le toucher sans l’exécuter.'],
@@ -56,7 +56,7 @@
   s:'Ce que coûte un trade avant même qu’il soit gagnant : commissions, spread, glissement.',
   b:[
     ['h','Les frais d’un trade'],
-    ['p','Chaque contrat paie des [[frais]] à l’entrée et à la sortie : la commission, les frais de la bourse et ceux du régulateur. On les compte souvent à l’[[round-turn|aller-retour]]. Sur un compte de prop firm, c’est le barème de la firme qui s’applique, contrat par contrat.'],
+    ['p','Chaque contrat paie des [[frais|frais]] à l’entrée et à la sortie : la commission, les frais de la bourse et ceux du régulateur. On les compte souvent à l’[[round-turn|aller-retour]]. Sur un compte de prop firm, c’est le barème de la firme qui s’applique, contrat par contrat.'],
     ['s',{t:'calc',e:[{v:'20 trades',l:'dans la journée'},'×',{v:'3 MNQ',l:'par trade'},'×',{v:'1,50 $',l:'l’aller-retour (exemple)'},'=',{v:'90 $',l:'de frais',r:1}],lib:'20 trades de 3 MNQ à 1,50 $ l’aller-retour : 90 $ de frais.'}],
     ['p','À 3 MNQ, un point vaut 6 $ : ces 90 $, ce sont 15 points à gagner avant d’être à zéro.'],
     ['h','Plus l’objectif est court, plus les frais pèsent'],
@@ -65,7 +65,7 @@
     ['p','Le [[slippage|glissement]] est l’écart entre le prix que tu voulais et celui que tu obtiens. Il vient surtout des ordres au marché et des stops dans un marché rapide : le prix ne passe pas par chaque tick, il saute.'],
     ['x','Un stop dans un marché rapide',[['Ton stop','20 985,00'],['Ton exécution','20 983,50'],['Le glissement, à 3 MNQ','1,5 point × 2 $ × 3 = 9 $','neg']],'Autour d’une annonce, le glissement d’un stop peut dépasser plusieurs points.'],
     ['h','La latence'],
-    ['p','La [[latence]] est le temps entre ton clic et l’arrivée de l’ordre à la bourse. Pour un trade de plusieurs minutes, elle compte peu ; pour un scalping de quelques ticks, une connexion stable compte bien plus qu’un ordinateur rapide.'],
+    ['p','La [[latence|latence]] est le temps entre ton clic et l’arrivée de l’ordre à la bourse. Pour un trade de plusieurs minutes, elle compte peu ; pour un scalping de quelques ticks, une connexion stable compte bien plus qu’un ordinateur rapide.'],
     ['i','minotor','Minotor déduit les frais de chaque trade d’après le barème de ta firme dans le comparateur ; les Statistiques montrent le passage du brut au net.']
   ],
   a:['Les frais se paient par contrat, à l’entrée et à la sortie.','Plus ton objectif est court, plus ils pèsent.','Le glissement vient des ordres au marché et des stops dans un marché rapide.'],
@@ -79,17 +79,17 @@
   s:'Ton stop et ton objectif posés dès l’entrée : quand l’un est touché, l’autre s’annule.',
   b:[
     ['h','Trois ordres liés'],
-    ['p','Un [[bracket]] encadre ta position : en même temps que l’entrée, il pose un stop et un objectif. Les deux sorties sont liées en [[oco|OCO]] (l’une annule l’autre) : quand l’objectif est touché, le stop disparaît ; quand le stop est touché, l’objectif disparaît.'],
+    ['p','Un [[bracket|bracket]] encadre ta position : en même temps que l’entrée, il pose un stop et un objectif. Les deux sorties sont liées en [[oco|OCO]] (l’une annule l’autre) : quand l’objectif est touché, le stop disparaît ; quand le stop est touché, l’objectif disparaît.'],
     ['s',{t:'bougies',b:[[20992,20998,20990,20996],[20996,21004,20994.5,21001],[21001,21002.5,20995,20998],[20998,21006.5,20997,21004],[21004,21006,20995.5,20999],[20999,21010,20998,21008],[21008,21016,21006.5,21013],[21013,21014.5,21007,21010],[21010,21021,21009,21019],[21019,21027.5,21017.5,21024],[21024,21025.5,21018.5,21021],[21021,21034,21020,21032]],
       niveaux:[{y:21030,lib:'Objectif +2 R',cls:'fort'},{y:21000,lib:'Entrée'},{y:20985,lib:'Stop −1 R',cls:'neg'}],
-      reperes:[{i:1,lib:'Entrée',bas:true},{i:11,lib:'Objectif touché'}],h:240,pr:104,
+      reperes:[{i:1,lib:'Achat',bas:true},{i:11,lib:'Objectif touché'}],h:240,pr:104,
       lib:'Un bracket sur le NQ : entrée à 21 000, stop à 20 985, objectif à 21 030. Le prix hésite, puis monte jusqu’à l’objectif ; le stop s’annule.',
       leg:'Le stop est à 15 points sous l’entrée (1 R), l’objectif à 30 points au-dessus (2 R).'}],
     ['x','Un bracket sur 3 MNQ',[['Entrée','21 000'],['Stop à 20 985 : −15 points','−90 $','neg'],['Objectif à 21 030 : +30 points','+180 $','pos']],'Le rapport est de 2 pour 1 : un trade sur trois gagnant suffit à l’équilibre, frais à part.'],
     ['h','Pourquoi poser le stop dès l’entrée'],
     ['l',['Il est dans le marché même si tu hésites : plus de [[stop-mental|stop mental]] qu’on déplace.','Il te protège d’une connexion qui tombe ou d’une plateforme qui se fige.','Ta perte maximale est connue avant d’entrer : ta taille se règle dessus (voir {{rq-taille}}).']],
     ['h','Le faire vivre'],
-    ['p','La plupart des plateformes savent gérer le bracket pour toi (les stratégies [[atm|ATM]]) : remonter le stop au [[break-even]] après un certain gain, le faire suivre le prix ([[stop-suiveur|stop suiveur]]), sortir une partie à un premier objectif et laisser courir le reste (un [[runner]]).'],
+    ['p','La plupart des plateformes savent gérer le bracket pour toi (les stratégies [[atm|ATM]]) : remonter le stop au [[break-even|break-even]] après un certain gain, le faire suivre le prix ([[stop-suiveur|stop suiveur]]), sortir une partie à un premier objectif et laisser courir le reste (un [[runner|runner]]).'],
     ['i','attention','Déplacer son stop plus loin pendant que le trade va contre toi, c’est changer de risque en pleine course. Le plan se décide avant d’entrer.']
   ],
   a:['Un bracket pose l’entrée, le stop et l’objectif en même temps.','Les deux sorties sont liées : l’une annule l’autre.','Ton stop est dans le marché dès la première seconde.'],

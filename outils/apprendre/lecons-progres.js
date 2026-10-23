@@ -4,7 +4,7 @@
   s:'Ce qu’il faut noter de chaque séance, et pourquoi le « pourquoi » compte plus que le résultat.',
   b:[
     ['h','Plus qu’un relevé de résultats'],
-    ['p','Ta plateforme garde déjà tes résultats. Ton [[journal]] garde ce qu’elle ne sait pas : pourquoi tu es entré, si tu as suivi ton plan, dans quel état tu étais. C’est ce qui permet de comprendre une séance, pas seulement de la compter.'],
+    ['p','Ta plateforme garde déjà tes résultats. Ton [[journal|journal]] garde ce qu’elle ne sait pas : pourquoi tu es entré, si tu as suivi ton plan, dans quel état tu étais. C’est ce qui permet de comprendre une séance, pas seulement de la compter.'],
     ['t',['Ce que tu notes','Pourquoi'],[['Le setup et la raison d’entrer','Savoir quelles idées marchent vraiment'],['Le plan suivi, ou pas','Séparer tes erreurs de la malchance'],['Ta taille et ton stop','Vérifier que ton risque est resté celui prévu'],['Ton état (forme, émotion)','Voir ce que la fatigue ou la frustration te coûtent'],['Une capture ou un enregistrement','Revoir le trade tel qu’il était, pas tel que tu t’en souviens'],['Une note sur 10 de ton exécution','Juger ton travail, pas le résultat']],null],
     ['h','Tout de suite après'],
     ['p','La mémoire réécrit vite une séance : un trade raté devient « évident » une fois la suite connue ([[biais-retrospectif|biais rétrospectif]]). Note ta séance le jour même, en quelques lignes, avant de regarder ce que le prix a fait ensuite.'],
@@ -42,7 +42,7 @@
   s:'Dix trades ne prouvent rien : la marge d’erreur de tes chiffres, et pourquoi elle fond si lentement.',
   b:[
     ['h','La marge d’erreur'],
-    ['p','Tes chiffres sont mesurés sur un [[echantillon]] : tes trades jusqu’ici. Plus il est petit, plus le hasard pèse. Un taux de réussite mesuré à 50 % sur 10 trades peut cacher un vrai taux de 19 % comme de 81 %.'],
+    ['p','Tes chiffres sont mesurés sur un [[echantillon|échantillon]] : tes trades jusqu’ici. Plus il est petit, plus le hasard pèse. Un taux de réussite mesuré à 50 % sur 10 trades peut cacher un vrai taux de 19 % comme de 81 %.'],
     ['s',{t:'barres',barres:[{l:'10 trades',v:31,txt:'±31 points'},{l:'30 trades',v:18,txt:'±18 points'},{l:'100 trades',v:10,txt:'±10 points'},{l:'300 trades',v:6,txt:'±6 points'}],h:180,
       lib:'La marge d’erreur d’un taux de réussite mesuré autour de 50 % : ±31 points sur 10 trades, ±18 sur 30, ±10 sur 100, ±6 sur 300.',
       leg:'La marge d’erreur d’un taux de réussite mesuré autour de 50 %, dans 95 % des cas (approximation normale).'}],
@@ -86,7 +86,7 @@
   s:'Une heure par semaine pour regarder tes séances de loin et choisir une seule chose à améliorer.',
   b:[
     ['h','Prendre du recul'],
-    ['p','Pendant la semaine, tu vis tes séances une à une. La [[revue]] du week-end les regarde ensemble : ce qui revient, ce qui coûte, ce qui marche. C’est souvent là qu’une erreur répétée devient visible.'],
+    ['p','Pendant la semaine, tu vis tes séances une à une. La [[revue|revue]] du week-end les regarde ensemble : ce qui revient, ce qui coûte, ce qui marche. C’est souvent là qu’une erreur répétée devient visible.'],
     ['o',['Regarde ta semaine dans le calendrier : les jours verts, les jours rouges, et ce qui s’y est passé.','Relis tes notes et revois tes deux ou trois plus gros trades, gagnants compris.','Fais le compte de ce que t’ont coûté tes erreurs.','Choisis **une seule** chose à améliorer la semaine suivante.']],
     ['h','Des objectifs de processus'],
     ['p','Un objectif de montant (« gagner 1 000 $ cette semaine ») dépend du marché ; un objectif de [[process|processus]] (« respecter ma limite de perte chaque jour », « pas plus de 5 trades par séance ») ne dépend que de toi. Ce sont eux qui font progresser.'],

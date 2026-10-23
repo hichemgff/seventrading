@@ -69,7 +69,7 @@ await shot('comptes');
 // 3. Ce qui n'est jamais souligné
 const hors=await p.evaluate(()=>{const L=[];
   CSS.highlights.get('jd-lex').forEach(r=>{const el=r.startContainer.parentElement;
-    if(el.closest('button,a,input,textarea,select,nav,.hud-bar,.v2-tick,[aria-hidden="true"],[data-tip],[data-st],[data-a2],[role="button"],[role="tab"],[role="radio"],#view-dico,#lx-bulle'))L.push(el.tagName+'.'+el.className+' « '+r.startContainer.data.slice(r.startOffset,r.endOffset)+' »')});
+    if(el.closest('button,a,input,textarea,select,nav,.hud-bar,.v2-tick,[aria-hidden="true"],[data-tip],[data-st],[data-a2],[role="button"],[role="tab"],[role="radio"],#view-learning,#lx-bulle'))L.push(el.tagName+'.'+el.className+' « '+r.startContainer.data.slice(r.startOffset,r.endOffset)+' »')});
   return L});
 ok(!hors.length,'jamais dans un bouton, un lien, un champ, le menu, la barre du haut, la bande défilante, une bulle, aria-hidden '+(hors.length?JSON.stringify(hors.slice(0,5)):''));
 const menu=await p.evaluate(()=>{const nav=document.getElementById('sidebar');let n=0;CSS.highlights.get('jd-lex').forEach(r=>{if(nav&&nav.contains(r.startContainer))n++});
@@ -187,9 +187,12 @@ await p.evaluate(()=>{[...document.querySelectorAll('#pf-s-pref .pf-pref')].find
 ok(await p.evaluate(()=>localStorage.getItem('jdLexique')==='on'&&LX.actif&&CSS.highlights.get('jd-lex').size>0),'rallumé : les termes reviennent');
 await p.evaluate(()=>closeSettings());await pause(400);
 
-// 6. Le dictionnaire lui-même n'est pas souligné
+// 6. Learning n'est pas souligné : le dictionnaire lui-même, et une leçon (ses termes sont déjà des liens vers leur fiche)
 await p.evaluate(()=>switchView('dico'));await pause(1500);await lu();
-ok(await p.evaluate(()=>{let n=0;const d=document.getElementById('view-dico');CSS.highlights.get('jd-lex').forEach(r=>{if(d.contains(r.startContainer))n++});return n})===0,'la page du dictionnaire : rien de souligné');
+const rienLrn=()=>p.evaluate(()=>{let n=0;const d=document.getElementById('view-learning');CSS.highlights.get('jd-lex').forEach(r=>{if(d.contains(r.startContainer))n++});return n});
+ok(await rienLrn()===0,'Learning, son dictionnaire : rien de souligné');
+await p.evaluate(()=>lrnOuvrir('pf-drawdown'));await pause(900);await lu();
+ok(await rienLrn()===0,'Learning, une leçon : rien de souligné (ses termes sont des liens vers leur fiche)');
 
 // 7. L'ancien thème : rien ; le nouveau : de retour
 await p.evaluate(()=>jdDesign(false));await pause(600);

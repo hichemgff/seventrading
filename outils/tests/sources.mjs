@@ -58,7 +58,7 @@ const attendre=ms=>p.waitForTimeout(ms);
 for(const [nom,js] of [['le tableau de bord',"switchView('home')"],['Challenges',"openPhase('challenge')"],['Financés',"openPhase('funded')"],['Live',"openPhase('live')"],
   ['la Discipline',"switchView('risk')"],['les Statistiques',"switchView('stats')"],['le Calendrier',"switchView('calendar')"],['les Objectifs',"switchView('goals')"],
   ['l’Empire',"switchView('empire')"],['la Comptabilité',"switchView('compta-global')"],['le Coffre-fort',"switchView('payout')"],['le Comparateur',"switchView('comparateur')"],
-  ['Cycles',"switchView('sim')"],['le Dictionnaire',"switchView('dico')"],['la Communauté',"switchView('commu')"],['un ancien lien vers la page Macroéconomie',"switchView('macro')"]]){
+  ['Cycles',"switchView('sim')"],['Learning',"switchView('learning')"],['la bibliothèque de Learning',"switchView('learning');LRN.ray='tous';lrnOnglet('biblio')"],['le Dictionnaire',"switchView('dico')"],['la Communauté',"switchView('commu')"],['un ancien lien vers la page Macroéconomie',"switchView('macro')"]]){
   await p.evaluate(js);await attendre(900);await scan(nom);
 }
 ok(await p.evaluate(()=>currentView==='home'&&!document.getElementById('view-macro')),'la page Macroéconomie (ses widgets d’un autre site) n’existe plus : un ancien lien ramène à l’accueil');
@@ -115,14 +115,17 @@ await p.evaluate(()=>{sf.macOng='news';renderCommu()});await attendre(800);
 await scan('l’actu macro : les news');
 await p.evaluate(()=>{cmDetacher()});await attendre(400);
 
-// ═══ 7. Le dictionnaire ═══
+// ═══ 7. Learning : le dictionnaire, les leçons ═══
 await p.evaluate(()=>switchView('dico'));await attendre(900);
 const dc=await p.evaluate(()=>({tv:typeof dicoTerme==='function'&&!!DICO_TERMES.find(t=>/tradingview/i.test(t.i+t.t+t.d)),cc:(DICO_TERMES.find(t=>t.i==='contrat-continu')||{}).d||''}));
 ok(!dc.tv&&/graphiques de Minotor/.test(dc.cc),'le dictionnaire : plus de fiche TradingView ; « Contrat continu » parle des graphiques de Minotor');
-await p.evaluate(()=>{const q=document.getElementById('dc2-q');q.focus();q.value='contrat continu';q.dispatchEvent(new Event('input',{bubbles:true}))});await attendre(500);
+await p.evaluate(()=>{const q=document.getElementById('lrn-q');q.focus();q.value='contrat continu';q.dispatchEvent(new Event('input',{bubbles:true}))});await attendre(500);
 await p.evaluate(()=>{if(typeof dicoOuvrir==='function')dicoOuvrir('contrat-continu')});await attendre(700);
 await scan('la fiche « Contrat continu »');
 await p.keyboard.press('Escape');await attendre(300);
+// les leçons qui parlent des news, du calendrier, des graphiques et des annonces : jamais le nom d'un autre site
+for(const id of ['ma-news','ma-calendrier','lm-bougies','st-annonces','ann-cpi']){await p.evaluate(id=>lrnOuvrir(id),id);await attendre(700);await scan('la leçon « '+id+' » de Learning')}
+await p.evaluate(()=>switchView('learning'));await attendre(300);
 
 // ═══ 8. Mon profil : la seule ligne de crédits ═══
 await p.evaluate(()=>openSettings());await attendre(900);

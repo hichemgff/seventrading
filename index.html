@@ -6246,7 +6246,7 @@ html.v2 :is(.ob-tk,.ob-arr-c>b){letter-spacing:-.02em!important}
 html.v2 :is(.tu-h,.tu-fin-h){letter-spacing:-.025em!important}
 html.v2 :is(.view h1,.home-hero h1,.cpd-h-t b,.cpt-fh-n,#cpt-salle .cpt-s-t,.cpa-h h2,#ap#ap#ap#ap){letter-spacing:-.022em!important}
 html.v2 :is(.view h2,#ap#ap#ap#ap){letter-spacing:-.018em!important}
-html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
+html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
   .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){letter-spacing:-.055em!important}
@@ -29212,7 +29212,7 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-ol li{display:flex;gap:14px;align-items:flex-start}
 .lrn-ol-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;flex:0 0 auto;background:#2C2C2E;background:light-dark(#E5E5EA,#2C2C2E);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);font-size:13px;font-weight:700;margin-top:1px;line-height:1}
 /* les liens d'une leçon : un terme du lexique (souligné de pointillés), une autre leçon */
-#lrn .lrn-tl,#lrn .lrn-ll{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);cursor:pointer;text-align:inherit;
+#lrn .lrn-tl,#lrn .lrn-ll{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);cursor:pointer;text-align:inherit;-webkit-box-decoration-break:clone;box-decoration-break:clone;
   text-decoration:underline;text-decoration-style:dotted;text-decoration-thickness:1.5px;text-decoration-color:rgba(235,235,245,.45);text-decoration-color:light-dark(rgba(60,60,67,.675),rgba(235,235,245,.45));text-underline-offset:3px;border-radius:3px}
 #lrn .lrn-ll{text-decoration-style:solid;text-decoration-thickness:1px;text-decoration-color:rgba(235,235,245,.35);text-decoration-color:light-dark(rgba(60,60,67,.605),rgba(235,235,245,.35))}
 #lrn .lrn-tl:hover,#lrn .lrn-ll:hover{text-decoration-color:#FFFFFF;text-decoration-color:light-dark(#1D1D1F,#FFFFFF)}
@@ -29245,8 +29245,11 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-tbl caption{caption-side:bottom;text-align:left;padding:10px 16px 14px;font-size:12.5px;color:var(--d-mute)}
 .lrn-tbl th,.lrn-tbl td{padding:10px 16px;text-align:left;border-top:1px solid var(--d-sep);vertical-align:top}
 .lrn-tbl thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--d-mute);white-space:nowrap}
-.lrn-tbl tbody th{font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+.lrn-tbl tbody th{font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);min-width:118px}
 .lrn-tbl td{color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86))}
+/* La règle des tableaux de la couche v2 (« :is(.view…) th », 12 px sur un fond gris, en !important) ne vaut pas ici. */
+html.v2 #lrn .lrn-tbl thead th{font-size:12.5px!important;font-weight:600!important;color:rgba(235,235,245,.6)!important;color:light-dark(rgba(60,60,67,.78),rgba(235,235,245,.6))!important;background:transparent!important}
+html.v2 #lrn .lrn-tbl tbody th{font-size:14.5px!important;font-weight:600!important;color:#FFFFFF!important;color:light-dark(#1D1D1F,#FFFFFF)!important;background:transparent!important}
 /* un schéma */
 .lrn-fig{margin:8px 0 26px}
 .lrn-fig figcaption{margin-top:10px;font-size:13px;line-height:1.5;color:var(--d-mute)}
@@ -29309,9 +29312,9 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-duo-c p{margin:0;font-size:15px;line-height:1.55;color:rgba(235,235,245,.86);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.86))}
 #lrn .lrn-regles{margin:6px 0 24px;display:grid}
 #lrn .lrn-rg{display:flex;align-items:flex-start;gap:12px;padding:12px 14px}
-#lrn .lrn-rg .ap-li-t{display:flex;flex-direction:column;gap:2px;min-width:0}
-#lrn .lrn-rg .ap-li-t b{font-size:15px;font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
-#lrn .lrn-rg .ap-li-t em{font-style:normal;font-size:14px;line-height:1.5;color:var(--d-mute)}
+#lrn .lrn-rg .lrn-rg-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+#lrn .lrn-rg .lrn-rg-t b{font-size:15px;line-height:1.4;font-weight:600;color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+#lrn .lrn-rg .lrn-rg-t em{font-style:normal;font-size:14px;line-height:1.5;color:var(--d-mute)}
 .lrn-rg-i{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;flex:0 0 auto;background:#3A3A3C;background:light-dark(#D1D1D6,#3A3A3C);color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
 #lrn .lrn-rg-i svg{width:16px;height:16px}
 /* ══════ Un parcours en page ══════ */
@@ -29341,6 +29344,8 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-calc-c.res b{font-size:24px}
 .lrn-calc-c.pos b{color:#30D158;color:light-dark(#248A3D,#30D158)}.lrn-calc-c.neg b{color:#FF453A;color:light-dark(#D70015,#FF453A)}
 .lrn-calc-op{align-self:center;flex:0 0 auto;font-size:22px;font-weight:500;color:var(--d-mute);padding:0 2px}
+/* Les schémas ne prennent pas le trait des icônes (« #lrn svg » de dico.css) : chaque tracé porte le sien. */
+#lrn :is(svg.lrn-bars,svg.lrn-jr,svg.lrn-cb,svg.lrn-bg,svg.lrn-pf,.lrn-dd svg){fill:none;stroke:none;stroke-width:1}
 .lrn-dd4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .lrn-dd{padding:12px 14px 14px;border-radius:16px;background:var(--d-fill);min-width:0}
 .lrn-dd p{margin:6px 0 0;font-size:13px;line-height:1.45;color:var(--d-mute)}
@@ -29375,6 +29380,7 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-bg-m{stroke-width:1.4}.lrn-bg-m.h{stroke:#30D158;stroke:light-dark(#34C759,#30D158)}.lrn-bg-m.b{stroke:#FF453A;stroke:light-dark(#FF3B30,#FF453A)}
 .lrn-bg-n{stroke:#8E8E93;stroke-width:1.2;stroke-dasharray:4 4}
 .lrn-bg-n.fort{stroke:#E5E5EA;stroke:light-dark(#1D1D1F,#E5E5EA);stroke-dasharray:none}
+.lrn-bg-n.neg{stroke:#FF453A;stroke:light-dark(#FF3B30,#FF453A)}.lrn-bg-nt.neg{fill:#FF453A;fill:light-dark(#FF3B30,#FF453A)}
 .lrn-bg-nt{fill:rgba(235,235,245,.78);fill:light-dark(rgba(0,0,0,.585),rgba(235,235,245,.78));font-size:11.5px;font-weight:600}
 .lrn-bg-z{fill:#2C2C2E;fill:light-dark(#E5E5EA,#2C2C2E)}
 .lrn-bg-zt{fill:rgba(235,235,245,.6);fill:light-dark(rgba(0,0,0,.45),rgba(235,235,245,.6));font-size:11.5px;font-weight:600}
@@ -29407,15 +29413,15 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
 .lrn-anim .lrn-rep{animation:dc2-entre .6s var(--d-doux) .25s both}
 #lrn:not(.lrn-anim) .lrn-pcc .ap-an-v,#lrn:not(.lrn-anim) .lrn-pg .ap-an-v{animation:none!important}
 
-/* ══════ Les tailles ══════ */
 @media (min-width:1180px){
+  /* ══════ Les tailles ══════ (un commentaire se met dans le bloc : posé devant un @media, clair.py ne verrait plus le bloc) */
   .lrn-art-g.a-toc{grid-template-columns:200px minmax(0,760px);justify-content:center;gap:48px}
   .lrn-art-g.a-toc .lrn-toc{display:block;position:sticky;top:calc(var(--bar-h,64px) + var(--v2-tick,0px) + 92px);align-self:start;max-height:calc(100vh - 160px);overflow:auto}
   .lrn-toc>b{display:block;font-size:12px;font-weight:700;color:var(--d-mute2);margin-bottom:8px}
   .lrn-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;border-left:1px solid var(--d-sep)}
   #lrn .lrn-toc a{display:block;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;font-size:13px;line-height:1.35;color:var(--d-mute);text-decoration:none;transition:color .2s,border-color .2s}
-  #lrn .lrn-toc a:hover{color:#FFFFFF}
-  #lrn .lrn-toc a.on{color:#FFFFFF;border-left-color:#AEAEB2;font-weight:600}
+  #lrn .lrn-toc a:hover{color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF)}
+  #lrn .lrn-toc a.on{color:#FFFFFF;color:light-dark(#1D1D1F,#FFFFFF);border-left-color:#AEAEB2;font-weight:600}
 }
 @media (max-width:1100px){
   .lrn-salle{grid-template-columns:1fr;gap:22px}
@@ -29431,6 +29437,33 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
   html.v2 #lrn .lrn-rep-a .lrn-or{flex:1 1 auto}
   .lrn-anns{grid-template-columns:1fr}
   .lrn-pc-h{flex-direction:column-reverse;align-items:flex-start}
+}
+@media (max-width:620px){
+  /* au téléphone, un tableau de phrases devient une carte par ligne */
+  #lrn .lrn-tbl-c{display:flex;flex-direction:column}
+  #lrn .lrn-tbl-c thead{display:none}
+  #lrn .lrn-tbl-c tbody{display:block;order:1}
+  #lrn .lrn-tbl-c caption{display:block;order:2;padding-top:4px}
+  #lrn .lrn-tbl-c tr{display:block;padding:14px 16px 12px;border-top:1px solid var(--d-sep)}
+  #lrn .lrn-tbl-c tbody tr:first-child{border-top:0}
+  #lrn .lrn-tbl-c :is(th,td){display:block;padding:0;border:0}
+  #lrn .lrn-tbl-c tbody th{min-width:0;margin:0 0 8px}
+  #lrn .lrn-tbl-c td{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;padding:3px 0;font-size:14px;line-height:1.45}
+  #lrn .lrn-tbl-c td::before{content:attr(data-l);font-size:12.5px;font-weight:600;line-height:1.55;color:var(--d-mute)}
+  /* un tableau de chiffres reste un tableau : ses en-têtes passent à la ligne, ses colonnes se resserrent */
+  #lrn .lrn-tbl:not(.lrn-tbl-c){font-size:14px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) :is(th,td){padding:10px 8px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) :is(th,td):first-child{padding-left:14px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) :is(th,td):last-child{padding-right:14px}
+  #lrn .lrn-tbl:not(.lrn-tbl-c) thead th{white-space:normal;vertical-align:bottom}
+  html.v2 #lrn .lrn-tbl:not(.lrn-tbl-c) tbody th{min-width:0;font-size:14px!important}
+  /* un calcul se lit de haut en bas, comme un ticket : la valeur à gauche, ce qu'elle est à droite, l'opération entre deux */
+  #lrn .lrn-calc{flex-direction:column;flex-wrap:nowrap;gap:4px}
+  #lrn .lrn-calc-c{flex:none;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px}
+  #lrn .lrn-calc-c b{flex:1 1 auto;font-size:18px}
+  #lrn .lrn-calc-c.res b{font-size:21px}
+  #lrn .lrn-calc-c small{flex:0 1 46%;text-align:right}
+  #lrn .lrn-calc-op{font-size:17px;line-height:1;padding:0}
 }
 @media (max-width:700px){
   #lrn{padding:16px 0 48px}
@@ -29454,7 +29487,11 @@ html.v2 #lrn .lrn-or:focus-visible{outline:2px solid rgba(255,255,255,.72)!impor
   .lrn-chips::-webkit-scrollbar{display:none}
   #lrn .lrn-chip{flex:0 0 auto;min-height:40px}
   .lrn-seg{width:100%;overflow-x:auto;scrollbar-width:none}
-  #lrn .lrn-sg{flex:1 0 auto;min-height:38px;padding:0 10px}
+  #lrn .lrn-sg{flex:1 0 auto;min-height:40px;padding:0 10px}
+  /* Au téléphone, chaque cible fait au moins 40 px. */
+  #lrn .lrn-sig:not(.lg),#lrn .lrn-rond{width:40px;height:40px;min-width:40px}
+  #lrn .lrn-sig.lg,#lrn .lrn-ret,#lrn .lrn-ters .dc2-lie{min-height:40px}
+  #lrn .lrn-art-pcs{height:40px}
   .lrn-ks{grid-template-columns:repeat(2,minmax(0,1fr))}
   .lrn-k{padding:12px 14px 13px}
   .lrn-k:nth-child(n){border-left:1px solid var(--d-sep);border-top:1px solid var(--d-sep)}
@@ -37606,10 +37643,14 @@ html.v2.clair :is(.sidebar,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.76
   box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px -20px rgba(0,0,0,.2)!important}
 html.v2.clair :is(.v2-nav-ind,#jdc#jdc#jdc#jdc#jdc){background:rgba(0,0,0,.065)!important;box-shadow:none!important}
 /* Les plaques qui n'avaient pas d'ombre en sombre (leur teinte suffisait) : la même que les autres */
-html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.lrn-salle,.lrn-c,.lrn-pcc,.lrn-rep,.lrn-ks,.lrn-qzl,.lrn-nx,.cpx-une-c,.cpx-int-c,.emp-hero,
+html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.lrn-salle,.lrn-c,.lrn-pcc,.lrn-rep,.lrn-ks,.lrn-qzl,.lrn-nx,.lrn-auj-c,.cpx-une-c,.cpx-int-c,.emp-hero,
   .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
 /* Les plaques dont le voile de lumière devenait un voile gris : blanches */
-html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+/* Learning : ce qui est posé à même la page (les blocs d'une leçon, les listes de l'accueil et de la bibliothèque) est une
+   plaque blanche à l'ombre douce ; une tuile dans une plaque blanche (le pupitre) garde le gris du fond groupé */
+html.v2.clair :is(.lrn-ray-b,.lrn-rv,.lrn-f,.lrn-go,.lrn-pc-b,.lrn-ex,.lrn-note,.lrn-tab-w,.lrn-ar,.lrn-duo-c,.lrn-calc-c:not(.res),.lrn-dd,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:var(--jd-ombre)!important}
+html.v2.clair :is(.lrn-ray-b,.lrn-rv,.lrn-f,.lrn-go,.lrn-pc-b,#jdc#jdc#jdc#jdc#jdc):hover{background:#F7F7FA!important}
 /* Le pouce des sélecteurs segmentés : blanc, l'ombre d'iOS (il glisse au-dessus de la piste) */
 html.v2.clair :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
@@ -111215,7 +111256,7 @@ var DICO_TERMES=[
   s:'Tu paies une évaluation, tu prouves que tu sais gérer ton risque, et la firme te confie un compte dont tu gardes la plus grande part des gains.',
   b:[
     ['h','Le principe'],
-    ['p','Une [[prop-firm|prop firm]] de futures te vend le droit de passer une évaluation : le [[challenge]]. Tu trades un compte d’une taille donnée (25 000, 50 000, 100 000 $…) en respectant ses règles. Si tu atteins l’[[objectif-profit|objectif de profit]] sans les enfreindre, tu passes sur un [[compte-finance|compte financé]] : tes gains donnent droit à des [[payout|payouts]], dont tu gardes la plus grande part.'],
+    ['p','Une [[prop-firm|prop firm]] de futures te vend le droit de passer une évaluation : le [[challenge|challenge]]. Tu trades un compte d’une taille donnée (25 000, 50 000, 100 000 $…) en respectant ses règles. Si tu atteins l’[[objectif-profit|objectif de profit]] sans les enfreindre, tu passes sur un [[compte-finance|compte financé]] : tes gains donnent droit à des [[payout|payouts]], dont tu gardes la plus grande part.'],
     ['p','Le prix d’entrée est petit face à la taille du compte : un challenge de 50 000 $ coûte souvent moins de 200 $, et bien moins pendant une promotion. C’est ce qui rend le modèle attirant : tu ne perds jamais plus que ce que tu as payé.'],
     ['h','Ce que tu achètes vraiment'],
     ['p','Le chiffre du compte (50 000 $) n’est pas de l’argent que tu peux perdre en entier. Ce qui compte, c’est le [[drawdown-max|drawdown maximum]] : la perte que la firme tolère avant de fermer le compte. Sur un 50K, il tourne souvent autour de 2 000 à 2 500 $. Ton vrai capital de risque, c’est lui (voir {{rq-base}}).'],
@@ -111238,7 +111279,7 @@ var DICO_TERMES=[
   s:'Un objectif à atteindre, des limites à ne jamais toucher, et parfois des jours et une constance à tenir.',
   b:[
     ['h','L’objectif'],
-    ['p','Le [[challenge]] te demande d’atteindre un gain : l’[[objectif-profit|objectif de profit]], souvent autour de 6 % de la taille du compte (3 000 $ sur un 50K). La plupart des firmes de futures ne fixent pas de durée limite, mais certaines vendent le challenge en [[abonnement|abonnement mensuel]] : chaque mois qui passe se paie.'],
+    ['p','Le [[challenge|challenge]] te demande d’atteindre un gain : l’[[objectif-profit|objectif de profit]], souvent autour de 6 % de la taille du compte (3 000 $ sur un 50K). La plupart des firmes de futures ne fixent pas de durée limite, mais certaines vendent le challenge en [[abonnement|abonnement mensuel]] : chaque mois qui passe se paie.'],
     ['h','Les limites'],
     ['l',['Le [[drawdown-max|drawdown maximum]] : une perte totale à ne jamais dépasser. Son calcul change tout, voir {{pf-drawdown}}.','La [[dll|perte max du jour]], chez certaines firmes : une perte à ne pas dépasser dans la journée, voir {{pf-dll}}.','Les [[contrats-max|contrats maximum]] : la plus grosse taille de position permise.','L’heure de mise à plat et parfois la [[regle-news|règle des annonces]], voir {{pf-regles}}.']],
     ['h','Les conditions pour valider'],
@@ -111350,7 +111391,7 @@ var DICO_TERMES=[
     ['h','Ce qui ne change pas'],
     ['p','Le [[drawdown-max|drawdown maximum]] est toujours là, souvent du même montant : passer financé ne te donne pas plus de marge. Et chaque payout fait baisser ton solde, alors que ton seuil de liquidation, selon la firme, ne redescend pas avec lui : la marge se reconstruit avec tes gains.'],
     ['h','Le buffer'],
-    ['p','Beaucoup de firmes demandent un [[buffer]] (on parle aussi de safety net) : une part de ton gain qui doit rester sur le compte avant que tu puisses retirer. Sur un 50K, ce peut être 2 000 à 2 600 $ au-dessus du solde de départ, selon la firme. Il te protège : un compte qui a un coussin survit mieux à une mauvaise semaine.'],
+    ['p','Beaucoup de firmes demandent un [[buffer|buffer]] (on parle aussi de safety net) : une part de ton gain qui doit rester sur le compte avant que tu puisses retirer. Sur un 50K, ce peut être 2 000 à 2 600 $ au-dessus du solde de départ, selon la firme. Il te protège : un compte qui a un coussin survit mieux à une mauvaise semaine.'],
     ['h','Le compte live'],
     ['p','Après plusieurs payouts, certaines firmes te passent sur un [[compte-live|compte live]] : tes ordres vont sur le vrai marché. Les règles changent encore (la taille, les payouts, le drawdown) : relis-les comme au premier jour.'],
     ['i','attention','Le premier mois d’un financé est souvent le plus dangereux : la joie de la validation pousse à monter la taille. Garde celle qui t’a fait valider.'],
@@ -111367,8 +111408,8 @@ var DICO_TERMES=[
   s:'Quand peux-tu retirer, combien, et combien arrive vraiment sur ton compte bancaire.',
   b:[
     ['h','Les conditions d’un payout'],
-    ['p','Selon la firme, un [[payout]] demande souvent plusieurs choses à la fois :'],
-    ['l',['un gain au-dessus du [[buffer]] ;','un nombre de jours de trading, ou de jours gagnants d’au moins un montant (par exemple 5 jours à 150 $ ou plus) ;','une cohérence : ta meilleure journée du cycle ne doit pas trop peser (voir {{pf-constance}}) ;','un délai : un payout tous les N jours, comptés depuis le dernier.']],
+    ['p','Selon la firme, un [[payout|payout]] demande souvent plusieurs choses à la fois :'],
+    ['l',['un gain au-dessus du [[buffer|buffer]] ;','un nombre de jours de trading, ou de jours gagnants d’au moins un montant (par exemple 5 jours à 150 $ ou plus) ;','une cohérence : ta meilleure journée du cycle ne doit pas trop peser (voir {{pf-constance}}) ;','un délai : un payout tous les N jours, comptés depuis le dernier.']],
     ['h','Combien tu peux retirer'],
     ['p','Le retirable est borné par un plafond (un montant maximum par payout, qui grandit parfois avec leur nombre), par une part maximale de ton gain (50 %, par exemple) et par un minimum par demande (500 $ chez certaines firmes). Tant qu’une condition manque, rien n’est retirable.'],
     ['h','Le profit split'],
@@ -111497,9 +111538,9 @@ var DICO_TERMES=[
     ['p','Un bon [[stop-loss|stop]] se place là où la raison de ton trade n’existe plus : sous le plus bas qui devait tenir, au-delà du niveau cassé, de l’autre côté de la zone. Le stop « à 10 points parce que c’est mon habitude » ne dit rien du marché.'],
     ['l',['Sous un plus bas (ou au-dessus d’un plus haut) qui doit tenir.','De l’autre côté d’un niveau clé, avec quelques ticks de marge.','À une distance qui tient compte de la volatilité du moment (voir {{lm-volatilite}}).']],
     ['h','Le poser avant d’entrer'],
-    ['p','Un stop posé dans la plateforme avec l’entrée (un ordre [[bracket]], voir {{or-bracket}}) te protège d’une coupure, d’une hésitation ou d’un marché qui part vite. Un [[stop-mental|stop mental]] se négocie avec toi-même au pire moment.'],
+    ['p','Un stop posé dans la plateforme avec l’entrée (un ordre [[bracket|bracket]], voir {{or-bracket}}) te protège d’une coupure, d’une hésitation ou d’un marché qui part vite. Un [[stop-mental|stop mental]] se négocie avec toi-même au pire moment.'],
     ['h','Ne jamais le reculer'],
-    ['p','Reculer son stop quand le prix s’en approche transforme une petite perte prévue en grosse perte imprévue. Le rapprocher, en revanche, est permis : passer à [[break-even]] ou suivre le prix ([[stop-suiveur|stop suiveur]]) réduit le risque.'],
+    ['p','Reculer son stop quand le prix s’en approche transforme une petite perte prévue en grosse perte imprévue. Le rapprocher, en revanche, est permis : passer à [[break-even|break-even]] ou suivre le prix ([[stop-suiveur|stop suiveur]]) réduit le risque.'],
     ['i','attention','Un stop trop serré se fait toucher par le bruit du marché ; un stop trop large rend la taille minuscule. La distance juste vient du marché, la taille vient de ton risque (voir {{rq-taille}}).'],
     ['h','Break-even : quand et pourquoi'],
     ['p','Passer à break-even trop tôt fait sortir de bons trades sur un simple retour. Beaucoup de traders attendent que le trade ait fait au moins 1 R, ou qu’un niveau soit passé, avant de le faire.']
@@ -111538,7 +111579,7 @@ var DICO_TERMES=[
     ['h','Pourquoi s’arrêter'],
     ['p','Les comptes tombent rarement sur un trade : ils tombent sur une journée, celle où l’on veut se refaire. Un [[stop-journee|stop de journée]] fixé à l’avance (une perte, ou un nombre de pertes) décide à ta place, avant que l’émotion ne s’en charge.'],
     ['h','Comment le fixer'],
-    ['l',['En dollars : une part de ta marge, par exemple deux ou trois fois ton risque par trade.','En nombre de pertes : deux ou trois pertes de suite, et la journée est finie.','En nombre de trades : un plafond, contre l’[[overtrading]].']],
+    ['l',['En dollars : une part de ta marge, par exemple deux ou trois fois ton risque par trade.','En nombre de pertes : deux ou trois pertes de suite, et la journée est finie.','En nombre de trades : un plafond, contre l’[[overtrading|overtrading]].']],
     ['x','Un stop de journée pour un 50K',[['Drawdown restant','1 800 $'],['Risque par trade','150 $'],['Stop de journée','450 $ (3 pertes)'],['Journées au stop avant le seuil','4']],'Il faudrait quatre journées entières au stop pour toucher le seuil : tu as le temps de comprendre ce qui ne va pas.'],
     ['h','Et quand ça va bien ?'],
     ['p','Une journée qui va bien n’oblige à rien. Ce qui compte, c’est de ne pas changer de taille en route : une grosse journée suivie d’une taille plus grosse rend souvent le gain au marché. Et selon ta firme, une journée trop grosse pèse dans la constance (voir {{pf-constance}}).'],
@@ -111582,11 +111623,11 @@ var DICO_TERMES=[
     ['h','Le marché'],
     ['p','Les futures que tradent les prop firms sont presque tous cotés au [[cme|CME Group]] de Chicago : les indices américains (Nasdaq, S&P 500, Dow, Russell), le pétrole, l’or, les taux. Ils s’échangent sur [[globex|Globex]] presque 24 heures sur 24, cinq jours par semaine (voir {{fu-horaires}}).'],
     ['h','Le levier'],
-    ['p','Un contrat représente bien plus que l’argent qu’il mobilise : un NQ à 21 000 points vaut 420 000 $ ([[notionnel|valeur notionnelle]] : 21 000 × 20 $). C’est l’[[levier|effet de levier]] : chaque point vaut 20 $, en gain comme en perte. Sur un compte de prop firm, la [[marge]] n’est pas ton souci : c’est ton drawdown qui fixe tes limites.'],
+    ['p','Un contrat représente bien plus que l’argent qu’il mobilise : un NQ à 21 000 points vaut 420 000 $ ([[notionnel|valeur notionnelle]] : 21 000 × 20 $). C’est l’[[levier|effet de levier]] : chaque point vaut 20 $, en gain comme en perte. Sur un compte de prop firm, la [[marge|marge]] n’est pas ton souci : c’est ton drawdown qui fixe tes limites.'],
     ['x','Ce que vaut un contrat',[['NQ à 21 000 points','420 000 $'],['Une hausse de 50 points','+1 000 $','pos'],['MNQ à 21 000 points','42 000 $'],['La même hausse de 50 points','+100 $','pos']],'Le micro vaut un dixième du mini : la même idée, à une taille dix fois plus petite.'],
     ['h','Long ou short'],
-    ['p','Sur un future, vendre est aussi simple qu’acheter : tu peux être [[long]] (tu gagnes si le prix monte) ou [[short]] (tu gagnes s’il baisse), sans rien emprunter. Les deux sens se tradent de la même façon et coûtent les mêmes frais.'],
-    ['i','savoir','Le prix d’un future suit son indice au comptant avec un petit écart, la [[base]] : il intègre les taux d’intérêt et les dividendes jusqu’à l’échéance.']
+    ['p','Sur un future, vendre est aussi simple qu’acheter : tu peux être [[long|long]] (tu gagnes si le prix monte) ou [[short|short]] (tu gagnes s’il baisse), sans rien emprunter. Les deux sens se tradent de la même façon et coûtent les mêmes frais.'],
+    ['i','savoir','Le prix d’un future suit son indice au comptant avec un petit écart, la [[base|base]] : il intègre les taux d’intérêt et les dividendes jusqu’à l’échéance.']
   ],
   a:['Un future est un engagement à une date future, réglé en argent sur les indices.','Chaque point vaut un montant fixe : 20 $ sur le NQ, 2 $ sur le MNQ.','Long ou short, les deux sens se tradent de la même façon.'],
   q:[['NQ à 20 000 points : quelle est sa valeur notionnelle ?',['20 000 $','400 000 $','2 000 $'],1,'20 000 × 20 $ = 400 000 $.'],
@@ -111599,7 +111640,7 @@ var DICO_TERMES=[
   s:'Le plus petit pas du prix, et ce qu’il vaut en dollars, contrat par contrat.',
   b:[
     ['h','Le tick et le point'],
-    ['p','Le [[tick]] est le plus petit mouvement possible du prix. Sur le NQ, il vaut 0,25 point : le prix passe de 21 000,00 à 21 000,25. Quatre ticks font un [[point]]. Chaque contrat a sa [[valeur-tick|valeur du tick]] : ce que gagne ou perd un contrat quand le prix bouge d’un tick.'],
+    ['p','Le [[tick|tick]] est le plus petit mouvement possible du prix. Sur le NQ, il vaut 0,25 point : le prix passe de 21 000,00 à 21 000,25. Quatre ticks font un [[point|point]]. Chaque contrat a sa [[valeur-tick|valeur du tick]] : ce que gagne ou perd un contrat quand le prix bouge d’un tick.'],
     ['t',['Contrat','Tick','Valeur du tick','Valeur du point'],[['NQ (Nasdaq 100)','0,25','5 $','20 $'],['MNQ (micro)','0,25','0,50 $','2 $'],['ES (S&P 500)','0,25','12,50 $','50 $'],['MES (micro)','0,25','1,25 $','5 $'],['YM (Dow)','1','5 $','5 $'],['MYM (micro)','1','0,50 $','0,50 $'],['RTY (Russell 2000)','0,10','5 $','50 $'],['M2K (micro)','0,10','0,50 $','5 $'],['CL (pétrole)','0,01','10 $','1 000 $'],['MCL (micro)','0,01','1 $','100 $'],['GC (or)','0,10','10 $','100 $'],['MGC (micro)','0,10','1 $','10 $']],'Les spécifications du CME, pour un contrat. Pour le pétrole et l’or, le « point » est un dollar de prix.'],
     ['h','Calculer un résultat'],
     ['s',{t:'calc',e:[{v:'Points gagnés',l:'sortie − entrée'},'×',{v:'Valeur du point',l:'du contrat'},'×',{v:'Contrats',l:'ta taille'},'=',{v:'Résultat brut',l:'avant les frais',r:1}],lib:'Résultat brut = points × valeur du point × nombre de contrats.'}],
@@ -111687,10 +111728,10 @@ var DICO_TERMES=[
     ['p','Les futures sur indices ont quatre [[echeance|échéances]] par an : mars, juin, septembre et décembre. Le contrat expire le troisième vendredi du mois. Son nom réunit la racine, le [[code-mois|code du mois]] et l’année : NQZ6, c’est le NQ de décembre 2026.'],
     ['t',['Mois','Code'],[['Mars','H'],['Juin','M'],['Septembre','U'],['Décembre','Z']],'Les codes des quatre échéances trimestrielles. Les autres mois ont aussi leur lettre, pour d’autres contrats : le pétrole a une échéance chaque mois.'],
     ['h','Le roll'],
-    ['p','Quelques jours avant l’échéance, le volume passe sur le contrat suivant : c’est le [[roll]]. Sur les indices, il a lieu en général huit jours avant l’échéance, un jeudi. À partir de là, c’est le nouveau contrat qu’il faut trader : l’ancien devient moins liquide.'],
+    ['p','Quelques jours avant l’échéance, le volume passe sur le contrat suivant : c’est le [[roll|roll]]. Sur les indices, il a lieu en général huit jours avant l’échéance, un jeudi. À partir de là, c’est le nouveau contrat qu’il faut trader : l’ancien devient moins liquide.'],
     ['x','Le roll de décembre 2026',[['Échéance de NQZ6','vendredi 18 décembre'],['Le roll, huit jours avant','jeudi 10 décembre'],['Le contrat à trader ensuite','NQH7 (mars 2027)']],null],
     ['h','Le contrat continu'],
-    ['p','Les graphiques montrent souvent un [[contrat-continu|contrat continu]] : les échéances mises bout à bout. Au moment du roll, le prix peut sauter d’un contrat à l’autre (l’écart de [[base]] entre les deux) : un faux gap, qui n’a jamais été tradé.'],
+    ['p','Les graphiques montrent souvent un [[contrat-continu|contrat continu]] : les échéances mises bout à bout. Au moment du roll, le prix peut sauter d’un contrat à l’autre (l’écart de [[base|base]] entre les deux) : un faux gap, qui n’a jamais été tradé.'],
     ['i','attention','Un ordre resté sur l’ancien contrat, ou une plateforme réglée sur la mauvaise échéance, peut te faire trader un contrat sans volume. Vérifie le nom du contrat le jour du roll.'],
     ['h','Les autres marchés'],
     ['p','Le pétrole (CL) a une échéance chaque mois ; l’or (GC) a ses mois les plus échangés (février, avril, juin, août, octobre, décembre). Leurs rolls arrivent bien plus souvent que ceux des indices.'],
@@ -111712,7 +111753,7 @@ var DICO_TERMES=[
     ['p','Un ordre te garantit soit d’être exécuté, soit ton prix, jamais les deux à la fois. Tout le reste en découle : choisir un ordre, c’est choisir ce que tu acceptes de ne pas contrôler.'],
     ['t',['Ordre','Ce qu’il fait','Ton prix','L’exécution'],[
       ['[[ordre-marche|Au marché]]','S’exécute tout de suite, au meilleur prix disponible','Pas garanti','Garantie'],
-      ['[[ordre-limite|Limite]]','Achète à ce prix ou moins cher, vend à ce prix ou plus cher','Garanti','Pas garantie'],
+      ['[[ordre-limite|Limite]]','Un achat à ce prix ou moins cher, une vente à ce prix ou plus cher','Garanti','Pas garantie'],
       ['[[ordre-stop|Stop]]','Devient un ordre au marché quand le prix touche ton seuil','Pas garanti','Garantie, une fois déclenché'],
       ['[[stop-limite|Stop-limite]]','Devient un ordre limite quand le prix touche ton seuil','Garanti','Pas garantie : le prix peut sauter ta limite'],
       ['[[mit|MIT]]','Devient un ordre au marché quand le prix touche ton seuil, du côté qui t’arrange','Pas garanti','Garantie, une fois déclenché']],
@@ -111736,7 +111777,7 @@ var DICO_TERMES=[
   s:'Qui veut acheter, qui veut vendre, à quel prix : ce que montre le DOM, et ce qui se passe quand tu passes un ordre.',
   b:[
     ['h','Deux files face à face'],
-    ['p','Le [[carnet|carnet d’ordres]] (le [[dom|DOM]] sur ta plateforme) montre les ordres limites qui attendent : les acheteurs en dessous, au [[bid-ask|bid]], les vendeurs au-dessus, à l’ask. L’écart entre le meilleur acheteur et le meilleur vendeur est le [[spread]] : un tick sur le NQ la plupart du temps, davantage la nuit ou autour d’une annonce.'],
+    ['p','Le [[carnet|carnet d’ordres]] (le [[dom|DOM]] sur ta plateforme) montre les ordres limites qui attendent : les acheteurs en dessous, au [[bid-ask|bid]], les vendeurs au-dessus, à l’ask. L’écart entre le meilleur acheteur et le meilleur vendeur est le [[spread|spread]] : un tick sur le NQ la plupart du temps, davantage la nuit ou autour d’une annonce.'],
     ['t',['Prix','Acheteurs','Vendeurs'],[['21 001,00','','14'],['21 000,75','','11'],['21 000,50','','7'],['21 000,25','','9'],['21 000,00','12',''],['20 999,75','16',''],['20 999,50','10','']],
       'Un carnet de NQ : le meilleur acheteur à 21 000,00 (12 contrats), le meilleur vendeur à 21 000,25 (9 contrats). Le spread est d’un tick.'],
     ['h','Quand tu passes un ordre au marché'],
@@ -111747,7 +111788,7 @@ var DICO_TERMES=[
     ['h','Maker ou taker'],
     ['p','Un ordre limite qui attend apporte de la liquidité : tu es [[maker-taker|maker]]. Un ordre au marché la prend : tu es taker. Sur les futures, la commission change rarement de l’un à l’autre : ce que paie le taker, c’est le spread et le glissement.'],
     ['h','Ce que le carnet ne dit pas'],
-    ['l',['Un ordre peut être annulé à tout moment : un gros ordre affiché n’est pas une promesse.','Un ordre [[iceberg]] ne montre qu’une petite partie de sa taille, et se recharge à mesure qu’il s’exécute.','Le [[time-sales|time & sales]] montre ce qui s’est vraiment échangé : chaque transaction, son heure, son prix, sa quantité.']],
+    ['l',['Un ordre peut être annulé à tout moment : un gros ordre affiché n’est pas une promesse.','Un ordre [[iceberg|iceberg]] ne montre qu’une petite partie de sa taille, et se recharge à mesure qu’il s’exécute.','Le [[time-sales|time & sales]] montre ce qui s’est vraiment échangé : chaque transaction, son heure, son prix, sa quantité.']],
     ['i','savoir','Le carnet bouge plusieurs fois par seconde : il sert surtout au scalping. Pour un trader à plus longue échéance, les niveaux du graphique comptent davantage (voir {{lm-niveaux}}).']
   ],
   a:['Le bid est le meilleur acheteur, l’ask le meilleur vendeur, le spread leur écart.','Un ordre au marché prend la liquidité, niveau après niveau.','Un ordre limite attend son tour : le prix peut le toucher sans l’exécuter.'],
@@ -111761,7 +111802,7 @@ var DICO_TERMES=[
   s:'Ce que coûte un trade avant même qu’il soit gagnant : commissions, spread, glissement.',
   b:[
     ['h','Les frais d’un trade'],
-    ['p','Chaque contrat paie des [[frais]] à l’entrée et à la sortie : la commission, les frais de la bourse et ceux du régulateur. On les compte souvent à l’[[round-turn|aller-retour]]. Sur un compte de prop firm, c’est le barème de la firme qui s’applique, contrat par contrat.'],
+    ['p','Chaque contrat paie des [[frais|frais]] à l’entrée et à la sortie : la commission, les frais de la bourse et ceux du régulateur. On les compte souvent à l’[[round-turn|aller-retour]]. Sur un compte de prop firm, c’est le barème de la firme qui s’applique, contrat par contrat.'],
     ['s',{t:'calc',e:[{v:'20 trades',l:'dans la journée'},'×',{v:'3 MNQ',l:'par trade'},'×',{v:'1,50 $',l:'l’aller-retour (exemple)'},'=',{v:'90 $',l:'de frais',r:1}],lib:'20 trades de 3 MNQ à 1,50 $ l’aller-retour : 90 $ de frais.'}],
     ['p','À 3 MNQ, un point vaut 6 $ : ces 90 $, ce sont 15 points à gagner avant d’être à zéro.'],
     ['h','Plus l’objectif est court, plus les frais pèsent'],
@@ -111770,7 +111811,7 @@ var DICO_TERMES=[
     ['p','Le [[slippage|glissement]] est l’écart entre le prix que tu voulais et celui que tu obtiens. Il vient surtout des ordres au marché et des stops dans un marché rapide : le prix ne passe pas par chaque tick, il saute.'],
     ['x','Un stop dans un marché rapide',[['Ton stop','20 985,00'],['Ton exécution','20 983,50'],['Le glissement, à 3 MNQ','1,5 point × 2 $ × 3 = 9 $','neg']],'Autour d’une annonce, le glissement d’un stop peut dépasser plusieurs points.'],
     ['h','La latence'],
-    ['p','La [[latence]] est le temps entre ton clic et l’arrivée de l’ordre à la bourse. Pour un trade de plusieurs minutes, elle compte peu ; pour un scalping de quelques ticks, une connexion stable compte bien plus qu’un ordinateur rapide.'],
+    ['p','La [[latence|latence]] est le temps entre ton clic et l’arrivée de l’ordre à la bourse. Pour un trade de plusieurs minutes, elle compte peu ; pour un scalping de quelques ticks, une connexion stable compte bien plus qu’un ordinateur rapide.'],
     ['i','minotor','Minotor déduit les frais de chaque trade d’après le barème de ta firme dans le comparateur ; les Statistiques montrent le passage du brut au net.']
   ],
   a:['Les frais se paient par contrat, à l’entrée et à la sortie.','Plus ton objectif est court, plus ils pèsent.','Le glissement vient des ordres au marché et des stops dans un marché rapide.'],
@@ -111784,17 +111825,17 @@ var DICO_TERMES=[
   s:'Ton stop et ton objectif posés dès l’entrée : quand l’un est touché, l’autre s’annule.',
   b:[
     ['h','Trois ordres liés'],
-    ['p','Un [[bracket]] encadre ta position : en même temps que l’entrée, il pose un stop et un objectif. Les deux sorties sont liées en [[oco|OCO]] (l’une annule l’autre) : quand l’objectif est touché, le stop disparaît ; quand le stop est touché, l’objectif disparaît.'],
+    ['p','Un [[bracket|bracket]] encadre ta position : en même temps que l’entrée, il pose un stop et un objectif. Les deux sorties sont liées en [[oco|OCO]] (l’une annule l’autre) : quand l’objectif est touché, le stop disparaît ; quand le stop est touché, l’objectif disparaît.'],
     ['s',{t:'bougies',b:[[20992,20998,20990,20996],[20996,21004,20994.5,21001],[21001,21002.5,20995,20998],[20998,21006.5,20997,21004],[21004,21006,20995.5,20999],[20999,21010,20998,21008],[21008,21016,21006.5,21013],[21013,21014.5,21007,21010],[21010,21021,21009,21019],[21019,21027.5,21017.5,21024],[21024,21025.5,21018.5,21021],[21021,21034,21020,21032]],
       niveaux:[{y:21030,lib:'Objectif +2 R',cls:'fort'},{y:21000,lib:'Entrée'},{y:20985,lib:'Stop −1 R',cls:'neg'}],
-      reperes:[{i:1,lib:'Entrée',bas:true},{i:11,lib:'Objectif touché'}],h:240,pr:104,
+      reperes:[{i:1,lib:'Achat',bas:true},{i:11,lib:'Objectif touché'}],h:240,pr:104,
       lib:'Un bracket sur le NQ : entrée à 21 000, stop à 20 985, objectif à 21 030. Le prix hésite, puis monte jusqu’à l’objectif ; le stop s’annule.',
       leg:'Le stop est à 15 points sous l’entrée (1 R), l’objectif à 30 points au-dessus (2 R).'}],
     ['x','Un bracket sur 3 MNQ',[['Entrée','21 000'],['Stop à 20 985 : −15 points','−90 $','neg'],['Objectif à 21 030 : +30 points','+180 $','pos']],'Le rapport est de 2 pour 1 : un trade sur trois gagnant suffit à l’équilibre, frais à part.'],
     ['h','Pourquoi poser le stop dès l’entrée'],
     ['l',['Il est dans le marché même si tu hésites : plus de [[stop-mental|stop mental]] qu’on déplace.','Il te protège d’une connexion qui tombe ou d’une plateforme qui se fige.','Ta perte maximale est connue avant d’entrer : ta taille se règle dessus (voir {{rq-taille}}).']],
     ['h','Le faire vivre'],
-    ['p','La plupart des plateformes savent gérer le bracket pour toi (les stratégies [[atm|ATM]]) : remonter le stop au [[break-even]] après un certain gain, le faire suivre le prix ([[stop-suiveur|stop suiveur]]), sortir une partie à un premier objectif et laisser courir le reste (un [[runner]]).'],
+    ['p','La plupart des plateformes savent gérer le bracket pour toi (les stratégies [[atm|ATM]]) : remonter le stop au [[break-even|break-even]] après un certain gain, le faire suivre le prix ([[stop-suiveur|stop suiveur]]), sortir une partie à un premier objectif et laisser courir le reste (un [[runner|runner]]).'],
     ['i','attention','Déplacer son stop plus loin pendant que le trade va contre toi, c’est changer de risque en pleine course. Le plan se décide avant d’entrer.']
   ],
   a:['Un bracket pose l’entrée, le stop et l’objectif en même temps.','Les deux sorties sont liées : l’une annule l’autre.','Ton stop est dans le marché dès la première seconde.'],
@@ -111811,14 +111852,14 @@ var DICO_TERMES=[
   s:'Quatre prix dans un rectangle et deux traits : ce qu’une bougie dit d’une période, et ce qu’elle ne dit pas.',
   b:[
     ['h','Quatre prix'],
-    ['p','Une [[bougie]] résume une période (une minute, cinq minutes, une heure…) en quatre prix : l’ouverture, le plus haut, le plus bas et la clôture. Le corps va de l’ouverture à la clôture ; les [[meche|mèches]] montrent jusqu’où le prix est allé, au-dessus et en dessous.'],
+    ['p','Une [[bougie|bougie]] résume une période (une minute, cinq minutes, une heure…) en quatre prix : l’ouverture, le plus haut, le plus bas et la clôture. Le corps va de l’ouverture à la clôture ; les [[meche|mèches]] montrent jusqu’où le prix est allé, au-dessus et en dessous.'],
     ['l',['**Verte** : la clôture est au-dessus de l’ouverture, le prix a monté sur la période.','**Rouge** : la clôture est sous l’ouverture, il a baissé.','Une longue mèche : le prix est allé loin, puis il est revenu.']],
     ['s',{t:'bougies',b:[[21000,21014,20997,21012],[21012,21024,21010,21022],[21022,21030,21015,21022.25],[21022,21023,21008,21010],[21010,21013,20994,21011.5],[21011.5,21016,21004,21006],[21005,21026,21003,21024],[21024,21034,21022,21031]],
       reperes:[{i:2,lib:'Doji'},{i:4,lib:'Pin bar',bas:true},{i:6,lib:'Englobante'}],h:230,pr:20,
       lib:'Huit bougies de cinq minutes sur le NQ : un doji, une pin bar et une bougie englobante.',
       leg:'Le doji ouvre et clôture au même prix ; la pin bar a une longue mèche sous un petit corps ; l’englobante couvre tout le corps de la bougie d’avant.'}],
     ['h','Trois formes connues'],
-    ['l',['Le [[doji]] : l’ouverture et la clôture presque au même prix. Ni les acheteurs ni les vendeurs n’ont gagné la période.','La [[pin-bar|pin bar]] : une longue mèche d’un côté, un petit corps de l’autre. Le prix est allé chercher un niveau, puis il a été rejeté.','La [[engulfing|bougie englobante]] : son corps couvre tout celui de la bougie d’avant, dans l’autre sens.']],
+    ['l',['Le [[doji|doji]] : l’ouverture et la clôture presque au même prix. Ni les acheteurs ni les vendeurs n’ont gagné la période.','La [[pin-bar|pin bar]] : une longue mèche d’un côté, un petit corps de l’autre. Le prix est allé chercher un niveau, puis il a été rejeté.','La [[engulfing|bougie englobante]] : son corps couvre tout celui de la bougie d’avant, dans l’autre sens.']],
     ['h','Ce qu’une bougie ne dit pas'],
     ['p','Une forme seule ne prédit rien : la même pin bar apparaît avant une hausse comme avant une baisse. Elle prend du sens à un endroit précis (un niveau, la fin d’un mouvement), et selon l’[[unite-temps|unité de temps]] : une bougie d’une minute raconte une minute, une bougie d’un jour raconte la journée.'],
     ['i','savoir','La même séance donne des bougies très différentes en 1 minute et en 1 heure. Choisis ton unité de temps, et garde-la pour comparer tes séances entre elles.']
@@ -111834,7 +111875,7 @@ var DICO_TERMES=[
   s:'Des plus hauts et des plus bas de plus en plus hauts : comment se lit une tendance, et comment elle s’arrête.',
   b:[
     ['h','Les points hauts et bas'],
-    ['p','Le prix ne monte jamais en ligne droite : il fait des [[swing-point|points hauts et des points bas]]. Leur suite dessine la [[structure]] du marché.'],
+    ['p','Le prix ne monte jamais en ligne droite : il fait des [[swing-point|points hauts et des points bas]]. Leur suite dessine la [[structure|structure]] du marché.'],
     ['l',['**Tendance haussière** : des plus hauts de plus en plus hauts (HH) et des plus bas de plus en plus hauts (HL). Voir [[hh-hl|HH et HL]].','**Tendance baissière** : des plus hauts de plus en plus bas (LH) et des plus bas de plus en plus bas (LL).','**[[range|Range]]** : le prix va et vient entre un haut et un bas à peu près fixes.']],
     ['s',{t:'courbes',series:[{pts:[21000,21007.5,21011,21018,21025.5,21030,21026,21023.5,21017,21014,21023.1,21028.2,21036.8,21045.9,21052,21047.5,21044.5,21037.5,21034,21043.1,21048.2,21056.8,21065.9,21072,21066.5,21062.5,21054.5,21050,21055,21056,21060.5,21064,21058.2,21054.4,21051.1,21043.8,21040],cls:'prix'}],
       niveaux:[{y:21050,lib:'Dernier HL'}],
@@ -111862,13 +111903,13 @@ var DICO_TERMES=[
     ['t',['Niveau','Ce que c’est'],[['PDH · PDL','Le plus haut et le plus bas de la veille ([[pdh-pdl|PDH et PDL]])'],['PDC','La clôture de la veille'],['ONH · ONL','Le plus haut et le plus bas de la nuit, avant l’ouverture américaine'],['L’ouverture','Le prix de 15 h 30 à Paris (9 h 30 à New York)'],['Les chiffres ronds','21 000, 21 100… : des niveaux que les ordres aiment'],['Le VWAP','Le prix moyen pondéré par le volume (voir {{lm-vwap}})']],null],
     ['s',{t:'bougies',b:[[21012,21023,21010,21020],[21020,21038,21018,21034],[21034,21049,21031,21046],[21046,21055,21038,21040],[21040,21051,21037,21049],[21049,21054,21040,21042],[21042,21044,21027,21030],[21030,21032,21019,21022],[21022,21024,21010,21014],[21014,21016,21008,21011],[21011,21020,21009,21018],[21018,21021,21005,21009],[21009,21018,21007,21016],[21016,21029,21014,21026]],
       niveaux:[{y:21075,lib:'PDH 21 075'},{y:21050,lib:'ONH 21 050',cls:'fort'},{y:21010,lib:'PDC 21 010',cls:'fort'},{y:20990,lib:'ONL 20 990'},{y:20965,lib:'PDL 20 965'}],
-      reperes:[{i:3,lib:'Rejet'},{i:11,lib:'Rebond',bas:true}],h:260,pr:96,
+      reperes:[{i:3,lib:'Rejet'},{i:11,lib:'Rebond',bas:true}],h:300,pr:96,
       lib:'Le NQ bute trois fois sur le plus haut de la nuit (21 050), redescend jusqu’à la clôture de la veille (21 010) et y rebondit.',
       leg:'Le prix dépasse un instant le plus haut de la nuit, revient sous lui, puis redescend jusqu’à la clôture de la veille, où il rebondit.'}],
     ['h','Des zones, pas des lignes'],
     ['p','Un niveau n’est pas un mur au tick près : le prix le dépasse souvent de quelques points avant de revenir ([[fakeout|fausse cassure]]), ou le teste à nouveau après l’avoir cassé ([[retest|retest]]). Pense en zones de quelques points.'],
     ['h','Quand ils se superposent'],
-    ['p','Quand plusieurs niveaux tombent au même endroit (la clôture de la veille et le VWAP, un chiffre rond et le plus bas de la nuit), on parle de [[confluence]]. Une confluence attire davantage l’attention ; elle ne garantit pas que le prix s’y arrête.'],
+    ['p','Quand plusieurs niveaux tombent au même endroit (la clôture de la veille et le VWAP, un chiffre rond et le plus bas de la nuit), on parle de [[confluence|confluence]]. Une confluence attire davantage l’attention ; elle ne garantit pas que le prix s’y arrête.'],
     ['i','minotor','Le Mode Trading pose les niveaux du jour du NQ en échelle autour du prix : la veille, la nuit, l’ouverture et les 30 premières minutes.']
   ],
   a:['Les niveaux les plus suivis : la veille, la nuit, l’ouverture, les chiffres ronds, le VWAP.','Un niveau est une zone de quelques points, pas une ligne au tick près.','Une confluence attire l’attention, sans rien garantir.'],
@@ -111941,9 +111982,9 @@ var DICO_TERMES=[
       lib:'L’ouverture du NQ en bougies de 5 minutes : les trois premières forment un range de 21 010 à 21 040, puis le prix casse le haut et s’étend.',
       leg:'Les trois premières bougies de 5 minutes forment l’opening range ; la cinquième clôture au-dessus.'}],
     ['h','Les fausses cassures'],
-    ['p','Le prix casse souvent un bord du range, puis revient dedans : une [[fakeout|fausse cassure]]. C’est pourquoi beaucoup attendent la clôture d’une bougie hors du range, ou un [[retest]] du bord cassé, avant de considérer la cassure.'],
+    ['p','Le prix casse souvent un bord du range, puis revient dedans : une [[fakeout|fausse cassure]]. C’est pourquoi beaucoup attendent la clôture d’une bougie hors du range, ou un [[retest|retest]] du bord cassé, avant de considérer la cassure.'],
     ['h','Le gap d’ouverture'],
-    ['p','Le prix de 15 h 30 n’est pas toujours celui de la veille au soir : l’écart entre la clôture de la séance d’avant et l’ouverture est un [[gap]] (voir {{st-gap}}).'],
+    ['p','Le prix de 15 h 30 n’est pas toujours celui de la veille au soir : l’écart entre la clôture de la séance d’avant et l’ouverture est un [[gap|gap]] (voir {{st-gap}}).'],
     ['i','attention','Les chiffres américains de 14 h 30 tombent une heure avant l’ouverture : certains jours, la volatilité est déjà là avant 15 h 30.']
   ],
   a:['L’ouverture de New York (15 h 30 à Paris) est le moment le plus actif.','L’opening range : les premières minutes ; l’initial balance : la première heure.','Une cassure du range revient souvent dedans : attends sa confirmation.'],
@@ -111957,7 +111998,7 @@ var DICO_TERMES=[
   s:'Où s’est échangé le plus : le POC, la zone de valeur, et les zones que le prix traverse vite.',
   b:[
     ['h','Le volume par prix'],
-    ['p','Le [[volume]] habituel se lit dans le temps, une barre par bougie. Le [[volume-profile|profil de volume]] le range par prix : une barre horizontale par niveau, d’autant plus longue qu’on y a échangé de contrats.'],
+    ['p','Le [[volume|volume]] habituel se lit dans le temps, une barre par bougie. Le [[volume-profile|profil de volume]] le range par prix : une barre horizontale par niveau, d’autant plus longue qu’on y a échangé de contrats.'],
     ['s',{t:'profil',niv:[[21060,3],[21055,5],[21050,8],[21045,12],[21040,15],[21035,22],[21030,30],[21025,38],[21020,33],[21015,24],[21010,14],[21005,6],[21000,9],[20995,13],[20990,7]],va:[21010,21040],poc:21025,rh:16,
       lib:'Un profil de volume du NQ de 21 060 à 20 990 : le POC à 21 025, la zone de valeur de 21 010 à 21 040, une zone de faible volume vers 21 005.',
       leg:'Le POC est le prix le plus échangé ; la zone de valeur réunit environ 70 % du volume (ici de 21 010 à 21 040) ; vers 21 005, une zone de faible volume.'}],
@@ -111990,7 +112031,7 @@ var DICO_TERMES=[
     ['h','Trois niveaux d’impact'],
     ['p','Les calendriers classent chaque annonce par impact : fort (l’inflation, le rapport sur l’emploi, la Fed), moyen, faible. Une annonce à fort impact peut faire bouger le Nasdaq de dizaines de points en quelques secondes.'],
     ['h','Le consensus'],
-    ['p','Avant chaque chiffre, les économistes publient leur prévision : le [[consensus]]. Le marché l’a déjà en partie intégré dans les prix. Ce qui le fait bouger, c’est l’écart entre le chiffre publié et le consensus : la surprise.'],
+    ['p','Avant chaque chiffre, les économistes publient leur prévision : le [[consensus|consensus]]. Le marché l’a déjà en partie intégré dans les prix. Ce qui le fait bouger, c’est l’écart entre le chiffre publié et le consensus : la surprise.'],
     ['x','Un CPI qui surprend',[['Le consensus','+0,3 % sur un mois'],['Le chiffre publié','+0,5 %'],['La surprise','+0,2 point au-dessus des attentes','ora']],'Une inflation plus forte que prévu éloigne d’habitude les baisses de taux : le Nasdaq a plutôt tendance à baisser. Plutôt, pas toujours.'],
     ['i','minotor','Le calendrier de Minotor marque les jours de CPI, de PPI, d’emploi et de la Fed ; le Mode Trading compte les secondes avant chaque annonce forte et dit ce qu’elle fait d’habitude au Nasdaq. Chaque annonce a sa fiche dans {{ann-cpi|l’annuaire des annonces}}.']
   ],
@@ -112007,7 +112048,7 @@ var DICO_TERMES=[
     ['h','Pourquoi le Nasdaq y est sensible'],
     ['p','La Fed fixe ses taux pour tenir l’inflation et l’emploi. Une inflation forte éloigne les baisses de taux ; or les grandes valeurs technologiques, dont une bonne part de la valeur vient de profits attendus loin dans le futur, sont parmi les plus sensibles aux taux. D’où les réactions vives du Nasdaq les jours d’inflation.'],
     ['h','Les chiffres de l’inflation'],
-    ['t',['Chiffre','Ce qu’il mesure','Quand'],[['{{ann-cpi|CPI}}','Les prix payés par les ménages ; le « core » sans l’alimentation ni l’énergie','Chaque mois, vers le 10 au 15, 14 h 30 à Paris'],['{{ann-ppi|PPI}}','Les prix à la production, en amont','Chaque mois, près du CPI'],['{{ann-pce-core|PCE}}','L’inflation que suit la Fed en priorité','Vers la fin du mois']],'D’habitude, une inflation au-dessus des attentes pèse sur le Nasdaq, en dessous elle le soutient.'],
+    ['t',['Chiffre','Ce qu’il mesure','Quand'],[['{{ann-cpi|CPI}}','Les prix payés par les ménages ; le « core » sans l’alimentation ni l’énergie','Chaque mois, en général entre le 10 et le 15, à 14 h 30 à Paris'],['{{ann-ppi|PPI}}','Les prix à la production, en amont','Chaque mois, près du CPI'],['{{ann-pce-core|PCE}}','L’inflation que suit la Fed en priorité','Vers la fin du mois']],'D’habitude, une inflation au-dessus des attentes pèse sur le Nasdaq, en dessous elle le soutient.'],
     ['h','Les chiffres de l’emploi'],
     ['t',['Chiffre','Ce qu’il mesure','Quand'],[['{{ann-nfp|NFP}}','Les emplois créés hors agriculture, le chômage, les salaires','Le premier vendredi du mois en général, 14 h 30'],['{{ann-claims|Inscriptions au chômage}}','Les nouvelles demandes d’allocations','Chaque jeudi, 14 h 30'],['{{ann-jolts|JOLTS}}','Les offres d’emploi','En début de mois, 16 h']],null],
     ['h','L’emploi, à double tranchant'],
@@ -112027,7 +112068,7 @@ var DICO_TERMES=[
   b:[
     ['h','Huit rendez-vous par an'],
     ['p','La [[fed|Réserve fédérale]] réunit son comité, le [[fomc|FOMC]], huit fois par an. Elle y fixe son [[taux-directeur|taux directeur]], une fourchette de 25 points de base. Le communiqué tombe à 14 h à New York (20 h à Paris) ; son président répond à la presse une demi-heure plus tard.'],
-    ['t',['Ce qui sort','Quand','Ce que le marché y cherche'],[['Le communiqué','20 h à Paris, à la fin de la réunion','La décision et ses mots, comparés au communiqué d’avant'],['La conférence de presse','20 h 30','Le ton du président'],['Le [[dot-plot|dot plot]]','En mars, juin, septembre et décembre','Où chaque membre voit les taux dans les années qui viennent'],['Les [[minutes]]','Trois semaines après la réunion','Les débats du comité']],null],
+    ['t',['Ce qui sort','Quand','Ce que le marché y cherche'],[['Le communiqué','20 h à Paris, à la fin de la réunion','La décision et ses mots, comparés au communiqué d’avant'],['La conférence de presse','20 h 30','Le ton du président'],['Le [[dot-plot|dot plot]]','En mars, juin, septembre et décembre','Où chaque membre voit les taux dans les années qui viennent'],['Les [[minutes|minutes]]','Trois semaines après la réunion','Les débats du comité']],null],
     ['h','Ce que le marché attend déjà'],
     ['p','Les [[fed-funds-futures|contrats fed funds]] donnent, chaque jour, la probabilité que le marché accorde à chaque décision. Une baisse de taux attendue à 95 % ne surprend personne : ce sont les mots et les projections qui font bouger ce jour-là.'],
     ['h','Faucon ou colombe'],
@@ -112046,7 +112087,7 @@ var DICO_TERMES=[
   s:'Rester à plat, réduire sa taille ou trader la réaction : trois façons de traverser une annonce, et les règles des firmes.',
   b:[
     ['h','Ce qui change pendant une annonce'],
-    ['l',['Le [[spread]] s’élargit : les vendeurs et les acheteurs retirent leurs ordres juste avant.','Le [[slippage|glissement]] grandit : un stop peut s’exécuter plusieurs points plus loin.','Le premier mouvement se retourne souvent : la surprise est lue, relue, puis le marché change d’avis.']],
+    ['l',['Le [[spread|spread]] s’élargit : les vendeurs et les acheteurs retirent leurs ordres juste avant.','Le [[slippage|glissement]] grandit : un stop peut s’exécuter plusieurs points plus loin.','Le premier mouvement se retourne souvent : la surprise est lue, relue, puis le marché change d’avis.']],
     ['h','Trois façons de faire'],
     ['t',['Ce que tu fais','Comment','Pour qui'],[['À plat','Aucune position quelques minutes avant et après','Ceux qui ne veulent pas de la loterie de la première seconde'],['Taille réduite','La moitié de ta taille autour de l’annonce','Ceux qui gardent une position, avec un risque plus petit'],['Trader la réaction','Attendre que la première bougie soit posée, puis appliquer sa méthode','Ceux dont c’est le métier (voir {{st-annonces}})']],'Aucune n’est la bonne pour tous : la tienne s’écrit dans ton plan, avant le jour de l’annonce.'],
     ['h','Les règles des firmes'],
@@ -112087,13 +112128,13 @@ var DICO_TERMES=[
   s:'Une perte, puis l’envie de se refaire tout de suite : comment une journée normale devient une journée qui coûte le compte.',
   b:[
     ['h','Ce qu’est le tilt'],
-    ['p','Le [[tilt]] est l’état où les émotions prennent la main après une ou plusieurs pertes. Sa forme la plus connue est le [[revenge-trading|revenge trading]] : vouloir regagner tout de suite ce qu’on vient de perdre, en prenant plus gros, plus vite, hors du plan.'],
+    ['p','Le [[tilt|tilt]] est l’état où les émotions prennent la main après une ou plusieurs pertes. Sa forme la plus connue est le [[revenge-trading|revenge trading]] : vouloir regagner tout de suite ce qu’on vient de perdre, en prenant plus gros, plus vite, hors du plan.'],
     ['x','Une journée qui dérape',[['Trade 1, dans le plan : le stop est touché','−150 $','neg'],['Trade 2, taille doublée « pour se refaire »','−300 $','neg'],['Trade 3, stop retiré « il va revenir »','−700 $','neg'],['La journée','−1 150 $','neg']],'Le premier trade était dans le plan, les deux suivants non : près de 90 % de la perte de la journée vient du tilt.'],
     ['h','Les signes qui ne trompent pas'],
-    ['l',['Des trades de plus en plus rapprochés, et de plus en plus gros.','Un stop déplacé, ou retiré, « juste cette fois ».','Des entrées que ton plan n’a jamais prévues ([[overtrading]]).','L’envie de finir la journée « au moins à zéro ».']],
+    ['l',['Des trades de plus en plus rapprochés, et de plus en plus gros.','Un stop déplacé, ou retiré, « juste cette fois ».','Des entrées que ton plan n’a jamais prévues ([[overtrading|overtrading]]).','L’envie de finir la journée « au moins à zéro ».']],
     ['h','Se protéger avant d’en avoir besoin'],
     ['o',['Fixe ta propre [[stop-journee|limite de perte du jour]], plus basse que celle de la firme.','Après deux pertes de suite, une pause : quelques minutes loin de l’écran.','Écris ta règle dans ta Discipline, et coche-la le soir.']],
-    ['i','attention','La perte maximale du jour de la firme ([[dll]]) n’est pas un objectif de perte : l’atteindre arrête la journée, et sur certains comptes le compte lui-même. Ta limite à toi doit tomber avant.'],
+    ['i','attention','La perte maximale du jour de la firme ([[dll|DLL]]) n’est pas un objectif de perte : l’atteindre arrête la journée, et sur certains comptes le compte lui-même. Ta limite à toi doit tomber avant.'],
     ['i','minotor','Le Mode Trading a sa pause anti-revanche (un compte à rebours et une respiration guidée) ; les Statistiques montrent ce que te coûtent les trades pris juste après une perte.']
   ],
   a:['Le tilt, c’est trader pour se refaire, hors du plan.','Taille qui grossit, trades rapprochés, stop déplacé : les signes à guetter.','Ta limite de perte du jour tombe avant celle de la firme.'],
@@ -112112,7 +112153,7 @@ var DICO_TERMES=[
     ['h','Ce que coûte un trade raté'],
     ['p','Rien. Un trade raté ne retire pas un dollar de ton compte ; un trade poursuivi, souvent si. Le marché propose de nouvelles occasions chaque jour : ta méthode n’a pas besoin de celle-ci.'],
     ['h','Se protéger du FOMO'],
-    ['o',['Écris tes conditions d’entrée avant la séance : un [[setup]] qui n’est pas là n’est pas un trade.','Pose un ordre limite à ton prix plutôt que de cliquer au marché.','Si le prix est parti, cherche le prochain setup, pas celui-ci.']],
+    ['o',['Écris tes conditions d’entrée avant la séance : un [[setup|setup]] qui n’est pas là n’est pas un trade.','Pose un ordre limite à ton prix plutôt que de cliquer au marché.','Si le prix est parti, cherche le prochain setup, pas celui-ci.']],
     ['i','savoir','Le FOMO frappe surtout après une série de trades ratés, ou en regardant d’autres traders gagner. Le comparer à ton plan aide : « est-ce que mes conditions sont là ? »']
   ],
   a:['Un trade raté ne coûte rien ; un trade poursuivi, souvent.','Entrer tard avec le même stop, c’est risquer bien plus que prévu.','Tes conditions d’entrée s’écrivent avant la séance.'],
@@ -112133,9 +112174,9 @@ var DICO_TERMES=[
       {pts:[0,-1,1,0,2,1,3,2,1,0,-1,1,3,2,4,6,8,7,6,5,7,6,5,7,6,5,7,6,8,7,6,5,4,3,2,1,0,2,4,6,5,4,3,5,4,3,5,7,9,8,7,6,5,4,6,5,7,9,11,10,12],lib:'+12 R',cls:'prix'},
       {pts:[0,-1,-2,-3,-1,-2,-3,-4,-2,0,-1,1,0,2,4,3,2,1,0,2,4,3,2,1,0,-1,1,0,2,1,0,2,4,3,2,1,0,-1,1,3,5,4,6,8,10,12,14,13,12,14,16,18,20,19,18,20,22,21,20,19,21],lib:'+21 R'},
       {pts:[0,-1,-2,-3,-4,-2,-3,-1,1,3,5,7,9,11,13,15,14,16,18,20,19,21,20,19,18,20,19,18,20,19,21,20,19,18,17,19,18,17,16,18,20,19,21,20,22,21,20,22,21,20,22,21,20,19,21,23,25,27,26,28,30],lib:'+30 R'}],
-      h:250,pr:62,
+      niveaux:[{y:0,lib:''}],h:250,pr:62,
       lib:'Cinq parcours de 60 trades pour le même trader (40 % de gagnants à +2 R, −1 R sinon) : −6 R, +3 R, +12 R, +21 R et +30 R.',
-      leg:'Le même trader, la même méthode, cinq ordres de trades : ce qui finit à −6 R arrive une fois sur vingt, à +30 R aussi ; la moitié des parcours finissent au-dessus de +12 R.'}],
+      leg:'Le même trader, la même méthode, cinq ordres de trades. Finir à −6 R ou moins arrive dans environ 7 % des parcours ; à +30 R ou plus, aussi.'}],
     ['h','Ce que dit le calcul'],
     ['t',['Sur 60 trades','Ce trader, avec son edge'],[['En moyenne','+12 R'],['Il finit dans le rouge','un peu plus d’une fois sur dix'],['Il traverse un recul d’au moins 8 R en chemin','plus d’une fois sur deux'],['Un recul d’au moins 10 R','une fois sur trois']],'Les probabilités sont calculées pour ce trader-là : 40 % de gagnants à +2 R, −1 R sinon, trades indépendants.'],
     ['h','Ce que ça change pour toi'],
@@ -112158,7 +112199,7 @@ var DICO_TERMES=[
     ['h','Dire sa forme avant le marché'],
     ['p','Ta forme se dit avant de regarder les graphiques : une fois le marché lu, on se trouve toujours en forme pour le trade qu’on a envie de prendre. Dans l’équation du risque, le feu du jour attend qu’elle soit dite.'],
     ['h','Ce qui aide'],
-    ['l',['Dormir : une nuit courte se paie souvent en décisions précipitées.','Ne pas trader malade : un jour sans trade ne coûte rien.','Garder les soucis d’argent loin de la séance (voir {{me-pression}}).','Faire une pause dès que l’attention baisse ([[repos]]).']],
+    ['l',['Dormir : une nuit courte se paie souvent en décisions précipitées.','Ne pas trader malade : un jour sans trade ne coûte rien.','Garder les soucis d’argent loin de la séance (voir {{me-pression}}).','Faire une pause dès que l’attention baisse ([[repos|repos]]).']],
     ['i','minotor','« Ta forme » est la première question de l’équation du risque : elle passe avant le feu, et le limite les jours où tu n’es pas au top.']
   ],
   a:['Ta forme compte autant que ta méthode.','Pas au top : demi-taille au plus ; pas en état : aucune entrée.','Dis ta forme avant de regarder le marché.'],
@@ -112172,10 +112213,10 @@ var DICO_TERMES=[
   s:'Avant, pendant, après : les gestes qui font de chaque séance une séance comme les autres.',
   b:[
     ['h','Pourquoi une routine'],
-    ['p','Une [[routine]] décide à froid ce que tu n’auras pas à décider à chaud. Quand le marché s’agite, tu suis ce qui est écrit, au lieu de tout redécider en quelques secondes.'],
+    ['p','Une [[routine|routine]] décide à froid ce que tu n’auras pas à décider à chaud. Quand le marché s’agite, tu suis ce qui est écrit, au lieu de tout redécider en quelques secondes.'],
     ['t',['Moment','Ce que tu fais','Où dans Minotor'],[['Avant','Dire ta forme, regarder les annonces du jour, tes niveaux, ta taille et ta limite de perte du jour','L’équation du risque'],['Pendant','Suivre ton plan ; à plat avant les annonces ; une pause après deux pertes','Le Mode Trading'],['Après','Enregistrer ta séance, la noter, cocher tes règles, écrire ce que tu retiens','Ta fiche de compte et la Discipline']],null],
     ['h','Une checklist courte'],
-    ['p','Une [[checklist]] tient en cinq lignes, pas en vingt. Elle se coche vraiment, chaque jour : une règle qu’on ne regarde plus ne protège plus.'],
+    ['p','Une [[checklist|checklist]] tient en cinq lignes, pas en vingt. Elle se coche vraiment, chaque jour : une règle qu’on ne regarde plus ne protège plus.'],
     ['l',['Ma forme est dite.','Je connais les annonces du jour et ce que j’en fais.','Ma taille et ma limite de perte du jour sont fixées.','Mes conditions d’entrée sont écrites.','Je sais quand j’arrête.']],
     ['h','Le soir'],
     ['p','Le bilan du soir ferme la journée : ce que tu as tenu, ce que tu n’as pas tenu, un mot sur ce que tu retiens. C’est lui qui fait de tes séances une matière pour progresser (voir {{pg-journal}}).'],
@@ -112214,7 +112255,7 @@ var DICO_TERMES=[
   s:'Ce qu’il faut noter de chaque séance, et pourquoi le « pourquoi » compte plus que le résultat.',
   b:[
     ['h','Plus qu’un relevé de résultats'],
-    ['p','Ta plateforme garde déjà tes résultats. Ton [[journal]] garde ce qu’elle ne sait pas : pourquoi tu es entré, si tu as suivi ton plan, dans quel état tu étais. C’est ce qui permet de comprendre une séance, pas seulement de la compter.'],
+    ['p','Ta plateforme garde déjà tes résultats. Ton [[journal|journal]] garde ce qu’elle ne sait pas : pourquoi tu es entré, si tu as suivi ton plan, dans quel état tu étais. C’est ce qui permet de comprendre une séance, pas seulement de la compter.'],
     ['t',['Ce que tu notes','Pourquoi'],[['Le setup et la raison d’entrer','Savoir quelles idées marchent vraiment'],['Le plan suivi, ou pas','Séparer tes erreurs de la malchance'],['Ta taille et ton stop','Vérifier que ton risque est resté celui prévu'],['Ton état (forme, émotion)','Voir ce que la fatigue ou la frustration te coûtent'],['Une capture ou un enregistrement','Revoir le trade tel qu’il était, pas tel que tu t’en souviens'],['Une note sur 10 de ton exécution','Juger ton travail, pas le résultat']],null],
     ['h','Tout de suite après'],
     ['p','La mémoire réécrit vite une séance : un trade raté devient « évident » une fois la suite connue ([[biais-retrospectif|biais rétrospectif]]). Note ta séance le jour même, en quelques lignes, avant de regarder ce que le prix a fait ensuite.'],
@@ -112252,7 +112293,7 @@ var DICO_TERMES=[
   s:'Dix trades ne prouvent rien : la marge d’erreur de tes chiffres, et pourquoi elle fond si lentement.',
   b:[
     ['h','La marge d’erreur'],
-    ['p','Tes chiffres sont mesurés sur un [[echantillon]] : tes trades jusqu’ici. Plus il est petit, plus le hasard pèse. Un taux de réussite mesuré à 50 % sur 10 trades peut cacher un vrai taux de 19 % comme de 81 %.'],
+    ['p','Tes chiffres sont mesurés sur un [[echantillon|échantillon]] : tes trades jusqu’ici. Plus il est petit, plus le hasard pèse. Un taux de réussite mesuré à 50 % sur 10 trades peut cacher un vrai taux de 19 % comme de 81 %.'],
     ['s',{t:'barres',barres:[{l:'10 trades',v:31,txt:'±31 points'},{l:'30 trades',v:18,txt:'±18 points'},{l:'100 trades',v:10,txt:'±10 points'},{l:'300 trades',v:6,txt:'±6 points'}],h:180,
       lib:'La marge d’erreur d’un taux de réussite mesuré autour de 50 % : ±31 points sur 10 trades, ±18 sur 30, ±10 sur 100, ±6 sur 300.',
       leg:'La marge d’erreur d’un taux de réussite mesuré autour de 50 %, dans 95 % des cas (approximation normale).'}],
@@ -112296,7 +112337,7 @@ var DICO_TERMES=[
   s:'Une heure par semaine pour regarder tes séances de loin et choisir une seule chose à améliorer.',
   b:[
     ['h','Prendre du recul'],
-    ['p','Pendant la semaine, tu vis tes séances une à une. La [[revue]] du week-end les regarde ensemble : ce qui revient, ce qui coûte, ce qui marche. C’est souvent là qu’une erreur répétée devient visible.'],
+    ['p','Pendant la semaine, tu vis tes séances une à une. La [[revue|revue]] du week-end les regarde ensemble : ce qui revient, ce qui coûte, ce qui marche. C’est souvent là qu’une erreur répétée devient visible.'],
     ['o',['Regarde ta semaine dans le calendrier : les jours verts, les jours rouges, et ce qui s’y est passé.','Relis tes notes et revois tes deux ou trois plus gros trades, gagnants compris.','Fais le compte de ce que t’ont coûté tes erreurs.','Choisis **une seule** chose à améliorer la semaine suivante.']],
     ['h','Des objectifs de processus'],
     ['p','Un objectif de montant (« gagner 1 000 $ cette semaine ») dépend du marché ; un objectif de [[process|processus]] (« respecter ma limite de perte chaque jour », « pas plus de 5 trades par séance ») ne dépend que de toi. Ce sont eux qui font progresser.'],
@@ -112317,12 +112358,12 @@ var DICO_TERMES=[
   s:'Garder une position plusieurs jours : ce qui change face au day trading, et pourquoi la taille se décide autrement.',
   b:[
     ['h','Ce qui change'],
-    ['p','Le [[swing-trading|swing trading]] garde une position d’un jour à l’autre, parfois plusieurs semaines. On lit le marché en bougies journalières ou de quatre heures, les stops sont plus larges, et une position traverse la nuit ([[overnight]]), parfois le week-end.'],
+    ['p','Le [[swing-trading|swing trading]] garde une position d’un jour à l’autre, parfois plusieurs semaines. On lit le marché en bougies journalières ou de quatre heures, les stops sont plus larges, et une position traverse la nuit ([[overnight|overnight]]), parfois le week-end.'],
     ['t',['','Day trading','Swing trading'],[['Durée d’une position','Quelques minutes à quelques heures','Plusieurs jours'],['Unité de temps','1 à 15 minutes','4 heures, un jour'],['Stop','Quelques points à quelques dizaines','Souvent des centaines de points sur le NQ'],['Taille','Plusieurs contrats possibles','Souvent un ou deux micros'],['Le risque propre','La séance','La nuit, le week-end, les gaps']],null],
     ['h','La règle des prop firms'],
     ['p','La plupart des prop firms de futures demandent d’être à plat chaque soir, avant une heure fixée par la firme. Seules certaines formules gardent la nuit, et plus rarement le week-end : vérifie la règle de ta formule avant de garder quoi que ce soit (voir {{pf-regles}}).'],
     ['h','Le gap, le vrai risque'],
-    ['p','La nuit, le marché peut rouvrir loin de son dernier prix : un [[gap]]. Un stop ne s’exécute qu’au premier prix disponible : si le prix saute par-dessus, ta perte dépasse ton stop.'],
+    ['p','La nuit, le marché peut rouvrir loin de son dernier prix : un [[gap|gap]]. Un stop ne s’exécute qu’au premier prix disponible : si le prix saute par-dessus, ta perte dépasse ton stop.'],
     ['x','2 MNQ, stop à 60 points',[['Le risque prévu','2 × 60 points × 2 $ = 240 $'],['Le marché rouvre 2 % plus bas, soit 420 points','le stop est sauté','ora'],['La perte réelle','2 × 420 points × 2 $ = 1 680 $','neg']],'Sept fois le risque prévu : en swing, ta taille se règle aussi sur le gap possible, pas seulement sur ton stop.'],
     ['h','Une thèse et son invalidation'],
     ['p','Une position swing se garde pour une raison écrite (sa thèse) et se coupe sur un fait précis (son [[these-invalidation|invalidation]]) : une clôture journalière sous un niveau, par exemple. Sans elles, on garde une position parce qu’on espère.'],
@@ -112340,7 +112381,7 @@ var DICO_TERMES=[
   b:[
     ['h','Deux jours sans cotation'],
     ['p','Les futures du CME ferment le vendredi à 17 h à New York (23 h à Paris) et rouvrent le dimanche à 18 h (lundi minuit à Paris). Pendant ce temps, les nouvelles continuent d’arriver : à la réouverture, le prix intègre tout d’un coup, en un [[gap-week-end|gap de week-end]].'],
-    ['s',{t:'journee',bandes:[{de:'15:30',a:'22:00',lib:'Vendredi, New York',cls:'us'},{de:'23:00',a:'24:00',lib:'',cls:'pause'}],
+    ['s',{t:'journee',bandes:[{de:'15:30',a:'22:00',lib:'New York',cls:'us'},{de:'23:00',a:'24:00',lib:'',cls:'pause'}],
       reperes:[{h:'22:00',lib:'clôture des actions'},{h:'23:00',lib:'les futures ferment'}],
       lib:'Le vendredi, heure de Paris : la séance de New York jusqu’à 22 h, puis la fermeture des futures à 23 h, jusqu’au dimanche soir.',
       leg:'Le vendredi soir, heure de Paris : les futures ferment à 23 h et rouvrent le lundi à minuit (une heure plus tôt les quelques semaines où Paris n’a que cinq heures d’avance).'}],
@@ -112366,7 +112407,7 @@ var DICO_TERMES=[
     ['x','Une position swing sur le NQ',[['La thèse','le prix tient au-dessus de sa moyenne de 50 jours après le chiffre d’inflation'],['L’invalidation','une clôture journalière sous 20 600'],['L’entrée et le stop','20 800, stop à 20 560 : 240 points'],['Les cibles','21 280 (+2 R) et 21 520 (+3 R)'],['La taille','1 MNQ : 240 × 2 $ = 480 $ de risque','tot']],'Un exemple de forme, pas une idée de trade : la thèse est la tienne.'],
     ['h','Le calendrier de la semaine'],
     ['p','Une position gardée cinq jours traverse tout ce que la semaine contient. Avant de l’ouvrir, regarde :'],
-    ['l',['Les annonces fortes : l’inflation, l’emploi, la Fed (voir {{ma-calendrier}}).','Les résultats des poids lourds du Nasdaq (voir {{ma-resultats}}).','Le [[roll]] des indices et les échéances d’options ([[opex|OPEX]]), qui agitent certaines semaines.','Le week-end, et ce que tu en fais (voir {{sw-weekend}}).']],
+    ['l',['Les annonces fortes : l’inflation, l’emploi, la Fed (voir {{ma-calendrier}}).','Les résultats des poids lourds du Nasdaq (voir {{ma-resultats}}).','Le [[roll|roll]] des indices et les échéances d’options ([[opex|OPEX]]), qui agitent certaines semaines.','Le week-end, et ce que tu en fais (voir {{sw-weekend}}).']],
     ['h','La taille par le plan'],
     ['p','Ta taille se décide sur ton risque par position, rapporté à ton drawdown restant : jamais assez pour qu’un seul gap crame le compte. Une semaine agitée (volatilité haute, Fed, résultats) demande une taille plus petite, ou aucune nouvelle position.'],
     ['h','Pendant la semaine'],
@@ -112415,7 +112456,7 @@ var DICO_TERMES=[
     ['s',{t:'bougies',b:[[21022,21040,21014,21030],[21030,21036,21010,21014],[21014,21040,21011,21032],[21032,21036,21020,21026],[21026,21055,21024,21052],[21052,21070,21049,21066],[21066,21069,21056,21060],[21060,21083,21058,21079],[21079,21095,21076,21092],[21092,21094,21082,21086],[21086,21107,21084,21104]],
       zone:{de:0,a:2,y0:21010,y1:21040,lib:'Range d’ouverture'},
       niveaux:[{y:21106,lib:'Objectif +2 R'},{y:21040,lib:'Haut du range',cls:'fort'},{y:21025,lib:'Stop (milieu)'},{y:21010,lib:'Bas du range'}],
-      reperes:[{i:4,lib:'Clôture dehors'}],h:250,pr:110,
+      reperes:[{i:4,lib:'Cassure',bas:true}],h:250,pr:110,
       lib:'Un ORB sur le NQ en bougies de 5 minutes : un range de 21 010 à 21 040, une clôture à 21 052 au-dessus, un stop au milieu du range et un objectif à 2 R, touché.',
       leg:'Trois bougies de 5 minutes forment le range ; la cinquième clôture au-dessus : l’entrée, le stop au milieu du range, l’objectif à deux fois le risque.'}],
     ['x','Le trade du schéma, sur 2 MNQ',[['Entrée, à la clôture hors du range','21 052'],['Stop au milieu du range : 27 points','−108 $','neg'],['Objectif à 2 R : 21 106','+216 $','pos']],'Un stop de l’autre côté du range (21 010) serait plus large : 42 points, donc moins de contrats à risque égal.'],
@@ -112435,7 +112476,7 @@ var DICO_TERMES=[
   b:[
     ['h','L’idée'],
     ['p','La [[vwap|VWAP]] est le prix moyen de la séance, pondéré par le volume (voir {{lm-vwap}}). Ses [[bandes-vwap|bandes]] à deux écarts-types marquent un prix inhabituellement loin de la moyenne. Le [[mean-reversion|retour à la moyenne]] parie que le prix revient vers elle, une fois l’élan essoufflé.'],
-    ['s',{t:'courbes',series:[{pts:[21000,21006,21010,21008,21014,21018,21024,21020,21026,21030,21034,21028,21024,21020,21016,21012,21010,21006,21008,21004,21002,20998,21000,21004,21008,21012,21016,21022,21026,21030],cls:'prix',lib:'Prix'},
+    ['s',{t:'courbes',series:[{pts:[21000,21006,21010,21008,21014,21018,21024,21020,21026,21030,21034,21028,21024,21020,21016,21012,21010,21006,21008,21004,21002,20998,21000,21004,21008,21012,21016,21022,21026,21030],cls:'prix'},
       {pts:[21000,21002.8,21004.8,21005.5,21006.8,21008.2,21009.8,21010.7,21011.8,21013,21014.3,21015,21015.4,21015.6,21015.6,21015.5,21015.3,21015,21014.8,21014.4,21014.1,21013.7,21013.3,21013.1,21013,21012.9,21013,21013.3,21013.6,21014.1],cls:'moy',lib:'VWAP'},
       {pts:[21000,21008.8,21013.1,21013.3,21016.2,21019.6,21024.3,21025.7,21028.4,21031.3,21034.7,21035.8,21036.1,21035.9,21035.5,21035,21034.6,21034.2,21033.8,21033.6,21033.4,21033.4,21033.3,21033,21032.7,21032.4,21032.2,21032.5,21033,21034],cls:'bande',lib:'+2 écarts-types'},
       {pts:[21000,20996.8,20996.6,20997.7,20997.3,20996.7,20995.3,20995.6,20995.3,20994.6,20993.8,20994.2,20994.8,20995.4,20995.8,20996,20996,20995.8,20995.7,20995.3,20994.8,20993.9,20993.3,20993.2,20993.2,20993.5,20993.8,20994.1,20994.2,20994.2],cls:'bande',lib:'−2 écarts-types'}],
@@ -112481,9 +112522,9 @@ var DICO_TERMES=[
     ['h','L’idée'],
     ['p','La méthode vient des concepts d’ICT (Michael J. Huddleston). Elle part d’une idée : beaucoup de stops attendent juste au-delà des plus hauts et des plus bas évidents (la [[liquidite|liquidité]]). Quand le prix va les chercher ([[sweep|balayage]]) puis repart vite, il laisse souvent un trou entre trois bougies : un [[fvg|FVG]] (fair value gap). L’entrée se prend au retour dans ce trou.'],
     ['h','La fenêtre'],
-    ['p','La méthode ne cherche ce schéma qu’entre 10 h et 11 h à New York, soit de 16 h à 17 h à Paris la plupart de l’année : une [[killzone]], l’heure où, selon ses partisans, ce mouvement est le plus fréquent.'],
+    ['p','La méthode ne cherche ce schéma qu’entre 10 h et 11 h à New York, soit de 16 h à 17 h à Paris la plupart de l’année : une [[killzone|killzone]], l’heure où, selon ses partisans, ce mouvement est le plus fréquent.'],
     ['s',{t:'bougies',b:[[20996,20998,20987,20990],[20990,20992,20978,20982],[20982,20985,20962,20975],[20975,20990,20973,20988],[20988,21014,20987,21012],[21012,21033,21010,21030],[21030,21032,21021,21024],[21024,21026,21007,21018],[21018,21032,21016,21030],[21030,21049,21028,21046]],
-      zone:{de:4,a:9,y0:20990,y1:21010,lib:'FVG'},
+      zone:{de:4,a:9,y0:20990,y1:21010,lib:'FVG',lp:'marge'},
       niveaux:[{y:21048,lib:'Plus haut de la nuit',cls:'fort'},{y:20970,lib:'Plus bas balayé'}],
       reperes:[{i:2,lib:'Balayage',bas:true},{i:4,lib:'Départ'},{i:7,lib:'Retour',bas:true}],h:250,pr:124,
       lib:'Un Silver Bullet sur le NQ : le plus bas à 20 970 est balayé (mèche à 20 962), le prix repart vite et laisse un FVG de 20 990 à 21 010, revient dedans, puis monte jusqu’au plus haut de la nuit.',
@@ -112507,7 +112548,7 @@ var DICO_TERMES=[
     ['s',{t:'bougies',b:[[21006,21016,21003,21012],[21012,21022,21008,21018],[21018,21023,21005,21008],[21008,21023,21004,21020],[21020,21024,21012,21015],[21015,21018,21005,21010],[21010,21023,21008,21019],[21019,21022,21010,21014],[21014,21024,21011,21022],[21022,21041,21020,21038],[21038,21053,21036,21050],[21050,21052,21042,21046],[21046,21063,21044,21060]],
       zone:{de:0,a:8,y0:21003,y1:21024,lib:'La nuit, de 0 h à 9 h'},
       niveaux:[{y:21024,lib:'Haut de la nuit',cls:'fort'},{y:21013.5,lib:'Milieu (stop)'},{y:21003,lib:'Bas de la nuit'}],
-      reperes:[{i:9,lib:'9 h : cassure'}],h:240,pr:112,
+      reperes:[{i:9,lib:'Cassure',bas:true}],h:240,pr:112,
       lib:'Le NQ en bougies d’une heure : la nuit pose un range de 21 003 à 21 024, puis la bougie de 9 h clôture au-dessus, à 21 038.',
       leg:'Neuf bougies d’une heure forment le range de la nuit (21 points) ; la bougie de 9 h clôture dehors.'}],
     ['x','Le trade du schéma, sur 2 MNQ',[['Entrée, à la clôture de 9 h','21 038'],['Stop au milieu du range : 21 013,50, 24,5 points','−98 $','neg'],['Objectif à 2 R','21 087']],null],
@@ -112526,7 +112567,7 @@ var DICO_TERMES=[
   s:'Le marché ouvre loin de sa clôture de la veille : jouer son retour vers elle, quand rien ne le pousse plus loin.',
   b:[
     ['h','L’idée'],
-    ['p','À l’ouverture des actions (15 h 30 à Paris), le prix est parfois loin de la clôture de la veille : un [[gap]]. La clôture de référence est souvent celle de 16 h à New York (22 h à Paris), la fin de la séance des actions. Quand les premières minutes ne prolongent pas le gap, le prix revient souvent vers cette clôture : on dit que le gap se comble.'],
+    ['p','À l’ouverture des actions (15 h 30 à Paris), le prix est parfois loin de la clôture de la veille : un [[gap|gap]]. La clôture de référence est souvent celle de 16 h à New York (22 h à Paris), la fin de la séance des actions. Quand les premières minutes ne prolongent pas le gap, le prix revient souvent vers cette clôture : on dit que le gap se comble.'],
     ['s',{t:'bougies',b:[[21062,21072,21048,21052],[21052,21061,21047,21058],[21058,21062,21041,21044],[21044,21046,21032,21036],[21036,21043,21034,21040],[21040,21042,21023,21026],[21026,21029,21016,21018],[21018,21024,21015,21022],[21022,21024,21005,21008],[21008,21011,20999,21001]],
       niveaux:[{y:21072,lib:'Plus haut d’ouverture'},{y:21000,lib:'Clôture de la veille',cls:'fort'}],
       reperes:[{i:0,lib:'Ouverture'},{i:9,lib:'Gap comblé',bas:true}],h:240,pr:132,
@@ -112547,14 +112588,14 @@ var DICO_TERMES=[
   s:'Des trades de quelques ticks sur ce que montre le carnet d’ordres : absorption, déséquilibre, accélération.',
   b:[
     ['h','L’idée'],
-    ['p','Le scalpeur au carnet lit l’[[order-flow|order flow]] : les ordres qui attendent ([[dom|DOM]]) et ceux qui s’exécutent ([[footprint]], time & sales). Il cherche les moments où l’un des deux camps cède, pour quelques ticks.'],
-    ['t',['Ce qu’il lit','Ce que c’est'],[['L’[[absorption]]','De gros ordres au marché s’écrasent sur un niveau sans le casser : un camp absorbe l’autre'],['Le déséquilibre','Bien plus d’achats que de ventes au marché à un prix, ou l’inverse ([[delta]])'],['L’accélération','Le rythme des échanges s’emballe : le prix va chercher le niveau suivant']],null],
+    ['p','Le scalpeur au carnet lit l’[[order-flow|order flow]] : les ordres qui attendent ([[dom|DOM]]) et ceux qui s’exécutent ([[footprint|footprint]], time & sales). Il cherche les moments où l’un des deux camps cède, pour quelques ticks.'],
+    ['t',['Ce qu’il lit','Ce que c’est'],[['L’[[absorption|absorption]]','De gros ordres au marché s’écrasent sur un niveau sans le casser : un camp absorbe l’autre'],['Le déséquilibre','Bien plus d’achats que de ventes au marché à un prix, ou l’inverse ([[delta|delta]])'],['L’accélération','Le rythme des échanges s’emballe : le prix va chercher le niveau suivant']],null],
     ['h','Les frais d’abord'],
-    ['p','Sur des objectifs de quelques points, les [[frais]] pèsent lourd : ils déplacent le taux de réussite dont tu as besoin pour être à l’équilibre (voir {{or-execution}}).'],
+    ['p','Sur des objectifs de quelques points, les [[frais|frais]] pèsent lourd : ils déplacent le taux de réussite dont tu as besoin pour être à l’équilibre (voir {{or-execution}}).'],
     ['x','3 MNQ, objectif 4 points, stop 3 points',[['Un gain, frais déduits (4,50 $)','24 $ − 4,50 $ = +19,50 $','pos'],['Une perte, frais compris','18 $ + 4,50 $ = −22,50 $','neg'],['L’équilibre','22,50 ÷ (19,50 + 22,50) ≈ 54 % de réussite','ora']],'Sans les frais, 43 % de réussite suffiraient (3 ÷ 7) ; avec eux, il faut gagner plus d’un trade sur deux pour ne rien perdre.'],
     ['h','Ce qu’il lui faut'],
     ['l',['Un marché liquide : à l’ouverture surtout, quand le carnet est garni.','Une exécution rapide et des frais bas.','Une discipline de fer : sortir vite, sans espérer plus que prévu.']],
-    ['i','attention','Le scalping multiplie les trades, et avec eux l’[[overtrading]] et le tilt. Une limite de trades par séance aide (voir {{me-tilt}}).']
+    ['i','attention','Le scalping multiplie les trades, et avec eux l’[[overtrading|overtrading]] et le tilt. Une limite de trades par séance aide (voir {{me-tilt}}).']
   ],
   a:['Le scalpeur lit le carnet : absorption, déséquilibre, accélération.','Les frais déplacent son point d’équilibre au-dessus de 50 % de réussite.','Un marché liquide, une exécution rapide, une sortie sans espoir.'],
   q:[['L’absorption, au carnet, c’est…',['de gros ordres qui s’écrasent sur un niveau sans le casser','une annonce','un type de stop'],0,'Un camp encaisse les ordres de l’autre sans céder.'],
@@ -112567,7 +112608,7 @@ var DICO_TERMES=[
   s:'Le marché tourne entre deux bords : entrer à un bord, viser l’autre, couper s’il casse.',
   b:[
     ['h','L’idée'],
-    ['p','Un marché en [[range]] va et vient entre un [[support]] (où les acheteurs reviennent) et une [[resistance|résistance]] (où les vendeurs reviennent). La méthode entre au bord, quand le prix y est rejeté, et vise l’autre bord ou le milieu.'],
+    ['p','Un marché en [[range|range]] va et vient entre un [[support|support]] (où les acheteurs reviennent) et une [[resistance|résistance]] (où les vendeurs reviennent). La méthode entre au bord, quand le prix y est rejeté, et vise l’autre bord ou le milieu.'],
     ['s',{t:'bougies',b:[[20996,21003,20994,21000],[21000,21033,20998,21030],[21030,21040,21028,21036],[21036,21038,21009,21012],[21012,21014,20984,20990],[20990,20994,20980,20986],[20986,21010,20984,21008],[21008,21031,21006,21028],[21028,21040,21026,21037],[21037,21039,21013,21016],[21016,21018,20991,20994],[20994,20997,20980,20988],[20988,21006,20986,21004],[21004,21025,21002,21022]],
       niveaux:[{y:21040,lib:'Résistance',cls:'fort'},{y:21010,lib:'Milieu'},{y:20980,lib:'Support',cls:'fort'}],
       reperes:[{i:5,lib:'Rejet',bas:true},{i:8,lib:'Rejet'},{i:11,lib:'Rejet',bas:true}],h:240,pr:96,
@@ -113361,12 +113402,14 @@ function lrnInline(s){
   h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
   h=h.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g,function(m,id,lab){
     var t=dicoTerme(id);if(!t)return lab||id;
-    return '<button type="button" class="lrn-tl" data-ouvrir="'+id+'" data-tip="'+dicoE(t.t+' : '+dicoPhrase1(t.d))+'">'+(lab||dicoT(t.t))+'</button>'});
+    return '<a class="lrn-tl" href="#lexique-'+id+'" data-ouvrir="'+id+'" data-tip="'+dicoE(t.t+' : '+dicoPhrase1(t.d))+'">'+(lab||dicoT(t.t))+'</a>'});
   h=h.replace(/\{\{([a-z0-9-]+)(?:\|([^}]+))?\}\}/g,function(m,id,lab){
     var l=lrnLecon(id);if(!l)return lab||id;
-    return '<button type="button" class="lrn-ll" data-lrn-ouvrir="'+id+'" data-tip="La leçon : '+dicoE(l.t)+'">'+(lab||dicoT(l.t))+'</button>'});
+    return '<a class="lrn-ll" href="#lecon-'+id+'" data-lrn-ouvrir="'+id+'" data-tip="La leçon : '+dicoE(l.t)+'">'+(lab||dicoT(l.t))+'</a>'});
   return h;
 }
+/* Le texte d'un bouton (une réponse du quiz) : le gras, sans lien dedans. */
+function lrnInlineNu(s){return lrnInline(String(s||'').replace(/\[\[[a-z0-9-]+\|([^\]]+)\]\]/g,'$1').replace(/\{\{[a-z0-9-]+\|([^}]+)\}\}/g,'$1'))}
 function lrnTexte(s){return String(s||'').replace(/\[\[[a-z0-9-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([a-z0-9-]+)\]\]/g,function(m,id){var t=dicoTerme(id);return t?t.t:id})
   .replace(/\{\{[a-z0-9-]+\|([^}]+)\}\}/g,'$1').replace(/\{\{([a-z0-9-]+)\}\}/g,function(m,id){var l=lrnLecon(id);return l?l.t:id}).replace(/\*\*/g,'')}
 
@@ -113458,7 +113501,7 @@ function lrnRendre(){
   else{lrnObsStop();pg.hidden=true;pg.innerHTML='';m.hidden=false;lrnHautMaj();lrnTabsMaj();lrnOngletRendre()}
   if(window.lrnEntree){
     window.lrnEntree=0;
-    if(!dicoCalme()){h.classList.remove('lrn-anim','dc2-anim');void h.offsetWidth;h.classList.add('lrn-anim','dc2-anim');clearTimeout(LRN._an);LRN._an=setTimeout(function(){h.classList.remove('lrn-anim','dc2-anim')},2400)}
+    if(!dicoCalme()&&!LRN._sync){h.classList.remove('lrn-anim','dc2-anim');void h.offsetWidth;h.classList.add('lrn-anim','dc2-anim');clearTimeout(LRN._an);LRN._an=setTimeout(function(){h.classList.remove('lrn-anim','dc2-anim')},2400)}
   }
 }
 function lrnSquelette(h){
@@ -113471,7 +113514,7 @@ function lrnSquelette(h){
         +'<h1 id="lrn-h1">La bibliothèque du trader</h1>'
         +'<p class="lrn-s-p">Les prop firms, le risque, les futures, le marché et le mental, expliqués simplement, avec des exemples chiffrés. Des parcours pour avancer pas à pas, un dictionnaire et de quoi réviser.</p>'
         +'<div class="dc2-q lrn-q">'+dicoIco('loupe')
-          +'<input id="lrn-q" type="search" role="combobox" aria-expanded="false" aria-controls="lrn-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher : drawdown, taille de position, CPI…" aria-label="Chercher dans Learning">'
+          +'<input id="lrn-q" type="search" role="combobox" aria-expanded="false" aria-controls="lrn-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher : drawdown, CPI, VWAP…" aria-label="Chercher dans Learning">'
           +'<div class="dc2-res lrn-res" id="lrn-res" role="listbox" aria-label="Ce que Learning a trouvé" hidden></div></div>'
       +'</div>'
       +'<div class="lrn-s-d" id="lrn-prog"></div>'
@@ -113529,7 +113572,7 @@ function lrnTabsMaj(){
     if(b){b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;b.classList.toggle('on',on)}
     if(p)p.hidden=!on});
   var q=document.getElementById('lrn-q');
-  if(q){q.placeholder=LRN.onglet==='dico'?'Chercher un terme : drawdown, VWAP, FOMC…':'Chercher : drawdown, taille de position, CPI…';
+  if(q){q.placeholder=LRN.onglet==='dico'?'Chercher un terme : VWAP, FOMC…':'Chercher : drawdown, CPI, VWAP…';
     q.setAttribute('aria-label',LRN.onglet==='dico'?'Chercher un terme du dictionnaire':'Chercher dans Learning')}
 }
 function lrnOngletRendre(){
@@ -113741,8 +113784,8 @@ function lrnFirmeHTML(f){
 /* ══════ Les pages : une leçon, un parcours, une annonce ══════ */
 function lrnOuvrir(id,o){
   o=o||{};var l=lrnLecon(id);if(!l)return;
-  if(!LRN.page)LRN.pos[LRN.onglet]=window.scrollY;
-  LRN.retour=o.depuis||document.activeElement;
+  // Ce qui a ouvert la page, gardé tant qu'on passe d'une page à l'autre : Échap y ramène à la fin.
+  if(!LRN.page){LRN.pos[LRN.onglet]=window.scrollY;LRN.retour=o.depuis||document.activeElement}
   if(typeof currentView!=='undefined'&&currentView!=='learning'){LRN._garde=1;try{switchView('learning')}finally{LRN._garde=0}}
   lrnResFermer();
   var par=o.par&&lrnParcoursDe(o.par)&&lrnParcoursDe(o.par).l.indexOf(id)>=0?o.par:null;
@@ -113752,8 +113795,7 @@ function lrnOuvrir(id,o){
 }
 function lrnParcoursOuvrir(id,o){
   o=o||{};var p=lrnParcoursDe(id);if(!p)return;
-  if(!LRN.page)LRN.pos[LRN.onglet]=window.scrollY;
-  LRN.retour=o.depuis||document.activeElement;
+  if(!LRN.page){LRN.pos[LRN.onglet]=window.scrollY;LRN.retour=o.depuis||document.activeElement}
   if(typeof currentView!=='undefined'&&currentView!=='learning'){LRN._garde=1;try{switchView('learning')}finally{LRN._garde=0}}
   lrnResFermer();
   LRN.page={t:'parcours',id:id};lrnRendre();
@@ -113762,7 +113804,7 @@ function lrnFermerPage(){
   if(!LRN.page)return;
   var pg=LRN.page,pos=LRN.pos[LRN.onglet]||0,ret=LRN.retour;
   // Une leçon ouverte depuis son parcours y revient.
-  if(pg.t==='lecon'&&pg.par&&pg.dePc){LRN.page={t:'parcours',id:pg.par};lrnRendre();var b=document.querySelector('#lrn-page [data-lrn-ouvrir="'+pg.id+'"]');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'center'})}return}
+  if(pg.t==='lecon'&&pg.par&&pg.dePc){LRN.page={t:'parcours',id:pg.par};LRN._cible=pg.id;lrnRendre();return}
   LRN.page=null;LRN.lq=null;lrnRendre();
   window.scrollTo(0,pos);
   var cible=ret&&document.contains(ret)?ret:document.querySelector('#lrn-maison [data-lrn-ouvrir="'+pg.id+'"],#lrn-maison [data-lrn-parcours="'+pg.id+'"]');
@@ -113774,7 +113816,10 @@ function lrnPageRendre(){
   else{var l=lrnLecon(P.id);if(!l){LRN.page=null;lrnRendre();return}pg.innerHTML=lrnLireHTML(l,P)}
   if(!dicoCalme()){pg.classList.remove('lrn-entre');void pg.offsetWidth;pg.classList.add('lrn-entre')}
   window.scrollTo(0,0);
-  var h1=pg.querySelector('h1');if(h1)setTimeout(function(){h1.focus({preventScroll:true})},30);
+  // Le focus : le titre de la page, ou (au retour d'une leçon dans son parcours) l'étape qu'on vient de quitter.
+  var c=LRN._cible?pg.querySelector('[data-lrn-ouvrir="'+LRN._cible+'"]'):null,f=c||pg.querySelector('h1');LRN._cible=null;
+  if(c)c.scrollIntoView({block:'center'});
+  if(f)setTimeout(function(){if(document.contains(f))f.focus({preventScroll:true})},30);
   lrnObsStop();
   if(P.t==='lecon')lrnObsDemarrer();
   lrnProgMaj();
@@ -113855,7 +113900,7 @@ function lrnCorps(l){
     else if(k==='x')h+=lrnExempleHTML(b[1],b[2],b[3]);
     else if(k==='i')h+=lrnNoteHTML(b[1],b[2]);
     else if(k==='t')h+=lrnTableHTML(b[1],b[2],b[3]);
-    else if(k==='s')h+='<figure class="lrn-fig">'+lrnSchema(b[1])+(b[1].leg?'<figcaption>'+lrnInline(b[1].leg)+'</figcaption>':'')+'</figure>';
+    else if(k==='s')h+='<figure class="lrn-fig">'+lrnSchema(b[1])+(b[1].leg&&b[1].t!=='ruine'?'<figcaption>'+lrnInline(b[1].leg)+'</figcaption>':'')+'</figure>';
   });
   if(l.eq){var S=typeof EQ_STRATS!=='undefined'&&EQ_STRATS.find(function(s){return s.id===l.eq});if(S){var r=lrnStratHTML(S,n);h+=r.html;toc=toc.concat(r.toc)}}
   return {html:h,toc:toc};
@@ -113866,15 +113911,19 @@ function lrnExempleHTML(titre,lignes,res){
       return Array.isArray(r)?'<div class="lrn-ex-r'+(r[2]?' '+r[2]:'')+'"><span>'+lrnInline(r[0])+'</span><b>'+lrnInline(r[1])+'</b></div>':'<p>'+lrnInline(r)+'</p>'}).join('')+'</div>'
     +(res?'<p class="lrn-ex-res">'+lrnInline(res)+'</p>':'')+'</div>';
 }
-var LRN_NOTES={savoir:['savoir','À savoir'],attention:['alerte','Attention'],astuce:['eclair','Astuce'],minotor:['livre','Dans Minotor'],idee:['savoir','L’idée']};
+var LRN_NOTES={savoir:['savoir','À savoir'],attention:['alerte','Attention'],astuce:['eclair','Astuce'],minotor:['livre','Dans Minotor'],idee:['savoir','L’idée'],origine:['savoir','D’où elle vient']};
 function lrnNoteHTML(type,txt){
   var N=LRN_NOTES[type]||LRN_NOTES.savoir;
   return '<aside class="lrn-note '+dicoE(type)+'"><span class="lrn-note-i">'+lrnIco(N[0])+'</span><div><b>'+N[1]+'</b><p>'+lrnInline(txt)+'</p></div></aside>';
 }
+// Un tableau de trois colonnes ou plus, dont les cases disent des phrases, devient au téléphone une carte par ligne
+// (chaque case précédée du nom de sa colonne, data-l) : rien ne s'écrase en colonnes d'un mot.
 function lrnTableHTML(cols,lignes,leg){
-  return '<div class="lrn-tab-w" data-carre><table class="lrn-tbl">'+(leg?'<caption>'+lrnInline(leg)+'</caption>':'')
-    +'<thead><tr>'+(cols||[]).map(function(c){return '<th scope="col">'+lrnInline(c)+'</th>'}).join('')+'</tr></thead>'
-    +'<tbody>'+(lignes||[]).map(function(r){return '<tr>'+r.map(function(c,i){return i?'<td>'+lrnInline(c)+'</td>':'<th scope="row">'+lrnInline(c)+'</th>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  cols=cols||[];lignes=lignes||[];
+  var cartes=cols.length>=3&&lignes.some(function(r){return r.slice(1).some(function(c){return lrnTexte(c).length>16})});
+  return '<div class="lrn-tab-w" data-carre><table class="lrn-tbl'+(cartes?' lrn-tbl-c':'')+'">'+(leg?'<caption>'+lrnInline(leg)+'</caption>':'')
+    +'<thead><tr>'+cols.map(function(c){return '<th scope="col">'+lrnInline(c)+'</th>'}).join('')+'</tr></thead>'
+    +'<tbody>'+lignes.map(function(r){return '<tr>'+r.map(function(c,i){return i?(cartes?'<td data-l="'+dicoE(lrnTexte(cols[i]||''))+'"><span>'+lrnInline(c)+'</span></td>':'<td>'+lrnInline(c)+'</td>'):'<th scope="row">'+lrnInline(c)+'</th>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
 }
 /* La méthode d'une stratégie, telle que l'équation du risque la connaît (outils/equation/strategies.js). */
 function lrnStratHTML(S,n){
@@ -113884,12 +113933,12 @@ function lrnStratHTML(S,n){
   var E=S.entree||[{nom:'Dynamique',regle:'Pas de dynamique, pas d’entrée.',dit:'Le mouvement qui précède l’entrée est rapide, franc.'},{nom:'Matelas',regle:'Pas de matelas, pas d’entrée.',dit:'Le prix a corrigé et posé une base avant que tu entres.'}];
   id='lrn-s-'+(++n);toc.push({id:id,h:'Ses règles d’entrée'});
   h+='<h2 class="lrn-h" id="'+id+'">Ses règles d’entrée</h2><div class="ap-gr-b lrn-regles">'+E.map(function(e){
-    return '<div class="ap-li lrn-rg"><span class="lrn-rg-i" aria-hidden="true">'+lrnIco('bouclier')+'</span><span class="ap-li-t"><b>'+dicoT(e.nom)+' · '+dicoT(e.regle)+'</b><em>'+dicoT(e.dit)+'</em></span></div>'}).join('')+'</div>';
+    return '<div class="ap-li lrn-rg"><span class="lrn-rg-i" aria-hidden="true">'+lrnIco('bouclier')+'</span><span class="lrn-rg-t"><b>'+dicoT(e.nom)+' · '+dicoT(e.regle)+'</b><em>'+dicoT(e.dit)+'</em></span></div>'}).join('')+'</div>';
   id='lrn-s-'+(++n);toc.push({id:id,h:'Quand elle marche'});
   h+='<h2 class="lrn-h" id="'+id+'">Quand elle marche, et quand l’éviter</h2><div class="lrn-duo">'
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('coche')+'Le marché qu’elle aime</span><p>'+dicoT(S.aime||'')+'</p></div>'
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('alerte')+'Ce qui la piège</span><p>'+dicoT(S.evite||'')+'</p></div></div>';
-  if(S.origine)h+=lrnNoteHTML('savoir','D’où elle vient : '+S.origine+'.');
+  if(S.origine)h+=lrnNoteHTML('origine',S.origine+'.');
   h+=lrnNoteHTML('minotor','Dans l’équation du risque, « Ta stratégie » peut être celle-ci : l’équation regarde alors ce qui compte pour elle, et ses règles d’entrée deviennent des règles de ta Discipline. Une méthode décrite, jamais un conseil d’achat ou de vente.');
   return {html:h,toc:toc};
 }
@@ -113941,7 +113990,7 @@ function lrnQuizLeconHTML(l){
     var rep=R[k],o=lrnOrdre(l.i,q[1].length,k),done=rep!=null;
     h+='<div class="lrn-qq'+(done?(rep===q[2]?' ok':' ko'):'')+'" role="group" aria-labelledby="lrn-qq-'+k+'"><p class="lrn-qq-t" id="lrn-qq-'+k+'"><span>'+(k+1)+'</span>'+lrnInline(q[0])+'</p><div class="lrn-qq-o">'
       +o.map(function(i,j){var cl=done?(i===q[2]?' juste':(i===rep?' faux':' eteint')):'';
-        return '<button type="button" class="dc2-op'+cl+'" data-lrn-rep="'+k+':'+i+'"'+(done?' aria-disabled="true"':'')+'><kbd>'+String.fromCharCode(65+j)+'</kbd><span>'+lrnInline(q[1][i])+'</span>'
+        return '<button type="button" class="dc2-op'+cl+'" data-lrn-rep="'+k+':'+i+'"'+(done?' aria-disabled="true"':'')+'><kbd>'+String.fromCharCode(65+j)+'</kbd><span>'+lrnInlineNu(q[1][i])+'</span>'
           +(done&&i===q[2]?dicoMarqueRep(true):done&&i===rep?dicoMarqueRep(false):'')+'</button>'}).join('')+'</div>'
       +(done?'<div class="dc2-qz-ex '+(rep===q[2]?'ok':'ko')+'" role="status"><b>'+dicoMarqueRep(rep===q[2])+(rep===q[2]?'Bonne réponse':'Pas tout à fait')+'</b><p>'+lrnInline(q[3]||'')+'</p></div>':'')
       +'</div>';
@@ -114042,8 +114091,8 @@ function lrnScDD4(s){
 }
 /* Des barres : [{l, v, txt}] ; ton 'neu' (gris), 'auto' (gain vert, perte rouge). */
 function lrnScBarres(s){
-  var B=s.barres||[],W=Math.max(300,B.length*56),H=s.h||170,pt=24,pb=34,max=s.max||Math.max.apply(null,B.map(function(b){return Math.abs(b.v)}))||1,neg=B.some(function(b){return b.v<0});
-  var z=neg?pt+(H-pt-pb)/2:H-pb,amp=neg?(H-pt-pb)/2:(H-pt-pb),bw=Math.min(40,(W-20)/B.length*.56);
+  var B=s.barres||[],W=lrnScW(),H=s.h||190,pt=26,pb=34,max=s.max||Math.max.apply(null,B.map(function(b){return Math.abs(b.v)}))||1,neg=B.some(function(b){return b.v<0});
+  var z=neg?pt+(H-pt-pb)/2:H-pb,amp=neg?(H-pt-pb)/2:(H-pt-pb),bw=Math.min(64,(W-20)/B.length*.5);
   var svg='<svg class="lrn-bars" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||B.map(function(b){return b.l+' : '+(b.txt||b.v)}).join(' ; '))+'">'
     +'<line class="lrn-sc-z" x1="6" x2="'+(W-6)+'" y1="'+z.toFixed(1)+'" y2="'+z.toFixed(1)+'"/>';
   B.forEach(function(b,i){
@@ -114054,19 +114103,68 @@ function lrnScBarres(s){
   });
   return svg+'</svg>';
 }
+/* La place des étiquettes d'un schéma : chacune essaie ses places dans l'ordre et prend la première qui ne touche ni un trait,
+   ni une boîte (une bougie, un point, une autre étiquette), ni le bord ; sinon celle qui en touche le moins. Les largeurs sont
+   mesurées dans la police de la page. */
+var _lrnMes=null;
+/* La largeur d'un schéma, en unités du dessin : 640 sur un grand écran ; au téléphone, la largeur de la colonne, pour qu'un
+   texte de 11,5 s'y lise à 11,5 px (le schéma se resserre au lieu de rapetisser). */
+function lrnScW(){var w=window.innerWidth||1024;return w<700?Math.max(288,Math.round(w-32)):640}
+function lrnLarg(t,px,gr){
+  try{if(!_lrnMes)_lrnMes={c:document.createElement('canvas').getContext('2d'),f:getComputedStyle(document.getElementById('lrn')||document.body).fontFamily};
+    _lrnMes.c.font=(gr||600)+' '+px+'px '+_lrnMes.f;return _lrnMes.c.measureText(String(t)).width}
+  catch(e){return String(t).length*px*.6}
+}
+function lrnCoupe(t,b){var x=t[0],y=t[1],dx=t[2]-x,dy=t[3]-y,P=[-dx,dx,-dy,dy],Q=[x-b[0],b[2]-x,y-b[1],b[3]-y],u0=0,u1=1;
+  for(var i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return false}else{var r=Q[i]/P[i];if(P[i]<0){if(r>u1)return false;if(r>u0)u0=r}else{if(r<u0)return false;if(r<u1)u1=r}}}
+  return u0<=u1}
+function lrnBoite(x,y,an,w){var x0=an==='end'?x-w:an==='middle'?x-w/2:x;return [x0-3,y-11,x0+w+3,y+3.5]}
+// Un trait = [x1, y1, x2, y2, son tracé, son poids] : une courbe barrée compte une fois, une courbe pleine plus qu'un pointillé.
+function lrnPlacer(C,O,W,H){
+  var best=null;
+  C.forEach(function(c,k){
+    var b=lrnBoite(c.x,c.y,c.an,c.w),n=k,vu={};
+    if(b[0]<0||b[2]>W||b[1]<0||b[3]>H)n+=1000;
+    O.t.forEach(function(t){if(!vu[t[4]]&&lrnCoupe(t,b)){vu[t[4]]=1;n+=t[5]}});
+    O.b.forEach(function(o){if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])n+=60});
+    if(!best||n<best.n)best={c:c,b:b,n:n};
+  });
+  O.b.push(best.b);return best.c;
+}
 /* La journée de 0 h à 24 h, heure de Paris : des bandes [{de, a, lib, cls}] et des repères [{h, lib}]. */
 function lrnScJournee(s){
-  var W=640,H=s.h||132,pl=8,pr=8,X=function(h){return pl+h/24*(W-pl-pr)},hm=function(t){var p=String(t).split(':');return (+p[0])+(+p[1]||0)/60};
+  var W=lrnScW(),pl=8,pr=8,X=function(h){return pl+h/24*(W-pl-pr)},hm=function(t){var p=String(t).split(':');return (+p[0])+(+p[1]||0)/60};
+  var B=s.bandes||[],rg=B.reduce(function(m,b){return Math.max(m,b.rang||0)},0),bas=22+rg*30+24;
+  // Les étiquettes des repères : le meilleur placement parmi toutes les façons de les ancrer (au milieu, à droite ou à
+  // gauche de leur trait) et quatre rangées au plus : aucune étiquette n'en touche une autre, aucun trait n'en traverse une,
+  // le moins de rangées possible, puis le plus d'étiquettes centrées.
+  var R=(s.reperes||[]).map(function(r){var xx=X(hm(r.h)),t=r.h+' '+r.lib;return {xx:xx,t:t,w:lrnLarg(t,11,500)}}).sort(function(a,b){return a.xx-b.xx});
+  var ANC=['middle','start','end'],best=null,n=R.length,tot=Math.pow(3,Math.min(n,6));
+  for(var c=0;c<tot;c++){
+    var Q=[],ok=true,cout=0,v=c;
+    for(var i=0;i<n&&ok;i++){var r=R[i],an=ANC[n<=6?v%3:0];v=Math.floor(v/3);
+      var x0=an==='end'?r.xx+3-r.w:an==='start'?r.xx-3:r.xx-r.w/2,x1=x0+r.w;
+      if(x0<2||x1>W-2){ok=false;break}
+      var k=0,libre=function(k){return Q.every(function(q){return !(q.k===k&&x0<q.x1+10&&x1>q.x0-10)&&!(q.k>k&&q.xx>x0-3&&q.xx<x1+3)&&!(q.k<k&&r.xx>q.x0-3&&r.xx<q.x1+3)})};
+      while(k<4&&!libre(k))k++;
+      if(k>=4){ok=false;break}
+      Q.push({xx:r.xx,t:r.t,an:an,k:k,x0:x0,x1:x1});cout+=k*10+(an==='middle'?0:1)}
+    if(ok&&(!best||cout<best.cout))best={Q:Q,cout:cout};
+  }
+  var P=best?best.Q:R.map(function(r,i){return {xx:r.xx,t:r.t,an:'middle',k:i%3,x0:r.xx-r.w/2,x1:r.xx+r.w/2}});
+  var nb=P.reduce(function(m,q){return Math.max(m,q.k+1)},1),y0=bas+22,H=s.h||(P.length?y0+(nb-1)*15+8:bas+4);
   var svg='<svg class="lrn-jr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'La journée, heure de Paris')+'">';
-  (s.bandes||[]).forEach(function(b,i){var a=hm(b.de),z=hm(b.a);if(z<=a)z+=24;
+  // les traits d'abord : les bandes passent dessus, leur nom n'est jamais barré
+  P.forEach(function(r){svg+='<line class="lrn-jr-r" x1="'+r.xx.toFixed(1)+'" x2="'+r.xx.toFixed(1)+'" y1="16" y2="'+(y0+r.k*15-11)+'"/>'});
+  B.forEach(function(b){var a=hm(b.de),z=hm(b.a);if(z<=a)z+=24;
     var y=22+(b.rang||0)*30;
-    svg+='<rect class="lrn-jr-b '+(b.cls||'')+'" x="'+X(a).toFixed(1)+'" y="'+y+'" width="'+(X(Math.min(z,24))-X(a)).toFixed(1)+'" height="24" rx="7"/>'
-      +'<text class="lrn-jr-t" x="'+(X(a)+8).toFixed(1)+'" y="'+(y+16)+'">'+dicoE(b.lib)+'</text>';
+    var bl=X(Math.min(z,24))-X(a),t=b.lib||'';
+    while(t&&lrnLarg(t,12,600)>bl-14){t=t.length>2?t.replace(/.…?$/,'').replace(/\s+$/,'')+'…':''}
+    svg+='<rect class="lrn-jr-b '+(b.cls||'')+'" x="'+X(a).toFixed(1)+'" y="'+y+'" width="'+bl.toFixed(1)+'" height="24" rx="7"/>'
+      +(t?'<text class="lrn-jr-t" x="'+(X(a)+8).toFixed(1)+'" y="'+(y+16)+'">'+dicoE(t)+'</text>':'');
   });
-  var y0=H-36;
-  (s.reperes||[]).forEach(function(r,i){var xx=X(hm(r.h)),an=xx>W-70?'end':xx<70?'start':'middle';
-    svg+='<line class="lrn-jr-r" x1="'+xx.toFixed(1)+'" x2="'+xx.toFixed(1)+'" y1="16" y2="'+(y0+4)+'"/>'
-      +'<text class="lrn-jr-rt" x="'+(an==='end'?xx+4:an==='start'?xx-4:xx).toFixed(1)+'" y="'+(y0+18+(i%2)*13)+'" text-anchor="'+an+'">'+dicoE(r.h+' '+r.lib)+'</text>';
+  P.forEach(function(r){var ty=y0+r.k*15;
+    svg+='<text class="lrn-jr-rt" x="'+(r.an==='end'?r.xx+3:r.an==='start'?r.xx-3:r.xx).toFixed(1)+'" y="'+ty+'" text-anchor="'+r.an+'">'+dicoE(r.t)+'</text>';
   });
   for(var h=0;h<=24;h+=3)svg+='<text class="lrn-jr-h" x="'+X(h).toFixed(1)+'" y="12" text-anchor="'+(h===0?'start':h===24?'end':'middle')+'">'+(h===24?'24 h':h+' h')+'</text>';
   return svg+'</svg>';
@@ -114075,34 +114173,57 @@ function lrnScJournee(s){
 function lrnScCourbes(s){
   var C=s.series||[],n=Math.max.apply(null,C.map(function(c){return c.pts.length})),all=[];C.forEach(function(c){all=all.concat(c.pts)});(s.niveaux||[]).forEach(function(v){all.push(v.y)});
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),m=(hi-lo)*.12||1;lo-=m;hi+=m;
-  var W=640,H=s.h||220,pl=10,pr=s.pr||86,pt=14,pb=18,X=function(i){return pl+i/(n-1)*(W-pl-pr)},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
+  var W=lrnScW(),H=s.h||220,pl=10,pr=s.pr||86,pt=14,pb=18,X=function(i){return pl+i/(n-1)*(W-pl-pr)},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
   var svg='<svg class="lrn-cb" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'')+'">';
   (s.niveaux||[]).forEach(function(v){svg+='<line class="lrn-cb-n '+(v.cls||'')+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v.y).toFixed(1)+'" y2="'+Y(v.y).toFixed(1)+'"/><text class="lrn-cb-nt '+(v.cls||'')+'" x="'+(W-pr+6)+'" y="'+(Y(v.y)+4).toFixed(1)+'">'+dicoE(v.lib)+'</text>'});
   C.forEach(function(c){var d='';c.pts.forEach(function(v,i){if(v==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)});svg+='<path class="lrn-cb-s '+(c.cls||'')+'" d="'+d+'"/>';
     if(c.lib){var k=c.pts.length-1;while(k>0&&c.pts[k]==null)k--;svg+='<text class="lrn-cb-st '+(c.cls||'')+'" x="'+(X(k)+6).toFixed(1)+'" y="'+(Y(c.pts[k])+4).toFixed(1)+'">'+dicoE(c.lib)+'</text>'}});
-  (s.points||[]).forEach(function(p){var xx=X(p.i),yy=Y(p.y);svg+='<circle class="lrn-cb-p '+(p.cls||'')+'" cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="4.5"/>'
-    +(p.lib?'<text class="lrn-cb-pt" x="'+xx.toFixed(1)+'" y="'+(p.bas?yy+18:yy-10).toFixed(1)+'" text-anchor="middle">'+dicoE(p.lib)+'</text>':'')});
+  // ce que les étiquettes des points ne doivent pas toucher : les courbes, les niveaux et leurs noms, les points
+  var O={t:[],b:[]};
+  C.forEach(function(c,ci){var a=null,pw=/\b(moy|bande)\b/.test(c.cls||'')?6:25;c.pts.forEach(function(v,i){if(v==null){a=null;return}var q=[X(i),Y(v)];if(a)O.t.push([a[0],a[1],q[0],q[1],'c'+ci,pw]);a=q});
+    if(c.lib){var k=c.pts.length-1;while(k>0&&c.pts[k]==null)k--;O.b.push(lrnBoite(X(k)+6,Y(c.pts[k])+4,'start',lrnLarg(c.lib,11.5,600)))}});
+  (s.niveaux||[]).forEach(function(v,vi){O.t.push([pl,Y(v.y),W-pr,Y(v.y),'n'+vi,/fort|neg/.test(v.cls||'')?12:6]);if(v.lib)O.b.push(lrnBoite(W-pr+6,Y(v.y)+4,'start',lrnLarg(v.lib,11.5,600)))});
+  (s.points||[]).forEach(function(p){var xx=X(p.i),yy=Y(p.y);O.b.push([xx-6,yy-6,xx+6,yy+6])});
+  (s.points||[]).forEach(function(p){var xx=X(p.i),yy=Y(p.y);svg+='<circle class="lrn-cb-p '+(p.cls||'')+'" cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="4.5"/>';
+    if(!p.lib)return;
+    var w=lrnLarg(p.lib,11.5,700),hM={x:xx,y:yy-10,an:'middle',w:w},bM={x:xx,y:yy+19,an:'middle',w:w},dr={x:xx+9,y:yy+4,an:'start',w:w},ga={x:xx-9,y:yy+4,an:'end',w:w},
+      hD={x:xx+7,y:yy-8,an:'start',w:w},hG={x:xx-7,y:yy-8,an:'end',w:w},bD={x:xx+7,y:yy+17,an:'start',w:w},bG={x:xx-7,y:yy+17,an:'end',w:w},
+      hD2={x:xx+12,y:yy-15,an:'start',w:w},hG2={x:xx-12,y:yy-15,an:'end',w:w},bD2={x:xx+12,y:yy+24,an:'start',w:w},bG2={x:xx-12,y:yy+24,an:'end',w:w},
+      h2={x:xx,y:yy-24,an:'middle',w:w},b2={x:xx,y:yy+33,an:'middle',w:w},
+      c=lrnPlacer(p.bas?[bM,hM,dr,ga,bD,bG,hD,hG,bD2,bG2,hD2,hG2,b2,h2]:[hM,bM,dr,ga,hD,hG,bD,bG,hD2,hG2,bD2,bG2,h2,b2],O,W,H);
+    svg+='<text class="lrn-cb-pt" x="'+c.x.toFixed(1)+'" y="'+c.y.toFixed(1)+'" text-anchor="'+c.an+'">'+dicoE(p.lib)+'</text>'});
   return svg+'</svg>';
 }
 /* Des bougies : [[o, h, l, c]…] ; des niveaux [{y, lib, cls}] ; une zone {de, a, y0, y1, lib} ; des repères [{i, lib, bas}]. */
 function lrnScBougies(s){
   var B=s.b||[],all=[];B.forEach(function(b){all.push(b[1],b[2])});(s.niveaux||[]).forEach(function(v){all.push(v.y)});if(s.zone){all.push(s.zone.y0,s.zone.y1)}
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),m=(hi-lo)*.1||1;lo-=m;hi+=m;
-  var W=640,H=s.h||230,pl=8,pr=s.pr||92,pt=14,pb=14,n=B.length,cw=(W-pl-pr)/n,X=function(i){return pl+(i+.5)*cw},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
+  var W=lrnScW(),H=s.h||230,pl=8,pr=s.pr||92,pt=14,pb=14,n=B.length,cw=(W-pl-pr)/n,X=function(i){return pl+(i+.5)*cw},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
   var svg='<svg class="lrn-bg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'')+'">';
-  if(s.zone){var z=s.zone;svg+='<rect class="lrn-bg-z" x="'+(X(z.de)-cw/2).toFixed(1)+'" y="'+Y(Math.max(z.y0,z.y1)).toFixed(1)+'" width="'+((z.a-z.de+1)*cw).toFixed(1)+'" height="'+Math.abs(Y(z.y0)-Y(z.y1)).toFixed(1)+'" rx="6"/>'
-    +(z.lib?'<text class="lrn-bg-zt" x="'+(X(z.de)-cw/2+6).toFixed(1)+'" y="'+(Y(Math.max(z.y0,z.y1))+14).toFixed(1)+'">'+dicoE(z.lib)+'</text>':'')}
+  if(s.zone){var z=s.zone;svg+='<rect class="lrn-bg-z" x="'+(X(z.de)-cw/2).toFixed(1)+'" y="'+Y(Math.max(z.y0,z.y1)).toFixed(1)+'" width="'+((z.a-z.de+1)*cw).toFixed(1)+'" height="'+Math.abs(Y(z.y0)-Y(z.y1)).toFixed(1)+'" rx="6"/>'}
   (s.niveaux||[]).forEach(function(v){svg+='<line class="lrn-bg-n '+(v.cls||'')+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v.y).toFixed(1)+'" y2="'+Y(v.y).toFixed(1)+'"/><text class="lrn-bg-nt '+(v.cls||'')+'" x="'+(W-pr+6)+'" y="'+(Y(v.y)+4).toFixed(1)+'">'+dicoE(v.lib)+'</text>'});
   B.forEach(function(b,i){var up=b[3]>=b[0],x=X(i),bw=Math.max(3,cw*.6),y1=Y(Math.max(b[0],b[3])),y2=Y(Math.min(b[0],b[3]));
     svg+='<line class="lrn-bg-m '+(up?'h':'b')+'" x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+Y(b[1]).toFixed(1)+'" y2="'+Y(b[2]).toFixed(1)+'"/>'
       +'<rect class="lrn-bg-c '+(up?'h':'b')+'" x="'+(x-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,y2-y1).toFixed(1)+'" rx="1.5"/>'});
-  (s.reperes||[]).forEach(function(r){var b=B[r.i],x=X(r.i),y=r.bas?Y(b[2])+20:Y(b[1])-10;
-    svg+='<text class="lrn-bg-rt" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle">'+dicoE(r.lib)+'</text>'});
+  // ce que le nom de la zone et les repères ne doivent pas toucher : les bougies, les niveaux et leurs noms, l'un l'autre
+  var O={t:[],b:[]},bw0=Math.max(3,cw*.6);
+  B.forEach(function(b,i){var x=X(i);O.b.push([x-bw0/2,Y(Math.max(b[0],b[3])),x+bw0/2,Y(Math.min(b[0],b[3]))],[x-1,Y(b[1]),x+1,Y(b[2])])});
+  (s.niveaux||[]).forEach(function(v,vi){O.t.push([pl,Y(v.y),W-pr,Y(v.y),'n'+vi,/fort|neg/.test(v.cls||'')?12:6]);if(v.lib)O.b.push(lrnBoite(W-pr+6,Y(v.y)+4,'start',lrnLarg(v.lib,11.5,600)))});
+  if(s.zone&&s.zone.lib){var z2=s.zone,zw=lrnLarg(z2.lib,11.5,600),zg=X(z2.de)-cw/2,zd=X(z2.a)+cw/2,zh=Y(Math.max(z2.y0,z2.y1)),zb=Y(Math.min(z2.y0,z2.y1)),
+      zm={x:W-pr+6,y:Y((z2.y0+z2.y1)/2)+4,an:'start',w:zw},
+      zc=lrnPlacer(z2.lp==='marge'?[zm]:[{x:zg+2,y:zh-7,an:'start',w:zw},{x:zg+2,y:zb+16,an:'start',w:zw},{x:zd-2,y:zh-7,an:'end',w:zw},{x:zd-2,y:zb+16,an:'end',w:zw},zm],O,W,H);
+    svg+='<text class="lrn-bg-zt" x="'+zc.x.toFixed(1)+'" y="'+zc.y.toFixed(1)+'" text-anchor="'+zc.an+'">'+dicoE(z2.lib)+'</text>'}
+  (s.reperes||[]).forEach(function(r){var b=B[r.i],x=X(r.i),w=lrnLarg(r.lib,11.5,700),yh=Y(b[1]),yb=Y(b[2]),
+      H1=[{x:x,y:yh-10,an:'middle',w:w},{x:x-6,y:yh-10,an:'start',w:w},{x:x+6,y:yh-10,an:'end',w:w}],
+      B1=[{x:x,y:yb+20,an:'middle',w:w},{x:x-6,y:yb+20,an:'start',w:w},{x:x+6,y:yb+20,an:'end',w:w}],
+      H2=[{x:x,y:yh-24,an:'middle',w:w}],B2=[{x:x,y:yb+34,an:'middle',w:w}],
+      c=lrnPlacer(r.bas?B1.concat(H1,B2,H2):H1.concat(B1,H2,B2),O,W,H);
+    svg+='<text class="lrn-bg-rt" x="'+c.x.toFixed(1)+'" y="'+c.y.toFixed(1)+'" text-anchor="'+c.an+'">'+dicoE(r.lib)+'</text>'});
   return svg+'</svg>';
 }
 /* Un profil de volume : [[prix, volume]…] du plus haut au plus bas ; la zone de valeur [bas, haut] et le POC. */
 function lrnScProfil(s){
-  var N=s.niv||[],W=640,rh=s.rh||15,pt=8,H=pt*2+N.length*rh,pl=74,pr=118,max=Math.max.apply(null,N.map(function(x){return x[1]}))||1,va=s.va||[-Infinity,-Infinity];
+  var N=s.niv||[],W=lrnScW(),rh=s.rh||15,pt=8,H=pt*2+N.length*rh,pl=74,pr=118,max=Math.max.apply(null,N.map(function(x){return x[1]}))||1,va=s.va||[-Infinity,-Infinity];
   var svg='<svg class="lrn-pf" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'Un profil de volume')+'">';
   N.forEach(function(x,i){var y=pt+i*rh,w=Math.max(2,x[1]/max*(W-pl-pr)),dans=x[0]>=va[0]&&x[0]<=va[1],poc=x[0]===s.poc;
     svg+='<text class="lrn-pf-p" x="'+(pl-10)+'" y="'+(y+rh*.72).toFixed(1)+'" text-anchor="end">'+lrnN(x[0],x[0]%1?2:0)+'</text>'
@@ -114175,7 +114296,7 @@ function lrnQzMaj(){
   }
   var q=Q.qs[Q.i],l=lrnLecon(q.l),Qq=l.q[q.k],rep=q.rep!=null,r=lrnRayon(l.r);
   var ops='<div class="dc2-ops longs" role="group" aria-label="Les réponses">'+q.ops.map(function(o,k){var cl=rep?(o===Qq[2]?' juste':(o===q.rep?' faux':' eteint')):'';
-    return '<button type="button" class="dc2-op'+cl+'" data-lrn-qz="rep" data-k="'+k+'"'+(rep?' aria-disabled="true"':'')+'><kbd>'+(k+1)+'</kbd><span>'+lrnInline(Qq[1][o])+'</span>'
+    return '<button type="button" class="dc2-op'+cl+'" data-lrn-qz="rep" data-k="'+k+'"'+(rep?' aria-disabled="true"':'')+'><kbd>'+(k+1)+'</kbd><span>'+lrnInlineNu(Qq[1][o])+'</span>'
       +(rep&&o===Qq[2]?dicoMarqueRep(true):rep&&o===q.rep?dicoMarqueRep(false):'')+'</button>'}).join('')+'</div>';
   var ex='';
   if(rep){var ok=q.rep===Qq[2];
@@ -114288,6 +114409,7 @@ function lrnFirmeOuvrir(id){
 }
 function lrnClic(e){
   var el;
+  if(e.target.closest('a.lrn-tl,a.lrn-ll'))e.preventDefault();
   if((el=e.target.closest('[data-lrn-onglet]'))){lrnOnglet(el.dataset.lrnOnglet);return}
   if((el=e.target.closest('[data-lrn-signet]'))){e.preventDefault();lrnSignet(el.dataset.lrnSignet);return}
   if((el=e.target.closest('[data-lrn-ouvrir]'))){lrnOuvrir(el.dataset.lrnOuvrir,{par:el.dataset.lrnPar||(LRN.page&&LRN.page.par)||null,dePc:!!el.dataset.lrnDepc||!!(LRN.page&&LRN.page.dePc&&el.dataset.lrnPar),depuis:el});return}
@@ -114341,6 +114463,18 @@ document.addEventListener('keydown',function(e){
   var r=document.getElementById('lrn-res');if(r&&!r.hidden){e.preventDefault();lrnResFermer();return}
   if(LRN.page&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){e.preventDefault();lrnFermerPage()}
 });
+/* Un autre appareil écrit le document du membre : l'app redessine la vue ouverte (jdSyncVue). Une page ouverte (une leçon,
+   un parcours) reste ouverte, seul son état suit ; les onglets se redessinent sans rejouer leur arrivée. */
+(function(){
+  var js=window.jdSyncVue;
+  if(typeof js!=='function'||js._lrn)return;
+  var w=function(){
+    if(typeof currentView==='undefined'||currentView!=='learning')return js.apply(this,arguments);
+    if(LRN.page){if(LRN.page.t==='lecon')lrnEtatMaj(LRN.page.id);try{if(typeof profilMajHud==='function')profilMajHud()}catch(e){}return}
+    LRN._garde=1;LRN._sync=1;try{return js.apply(this,arguments)}finally{LRN._garde=0;LRN._sync=0}
+  };
+  w._lrn=1;window.jdSyncVue=w;
+})();
 /* Une autre vue : la page ouverte se range ; « dico » (un ancien lien) ouvre l'onglet Dictionnaire ; le menu « Learning »
    ramène toujours aux onglets. */
 (function(){
@@ -118979,7 +119113,7 @@ window.obOuvrir=obOuvrir;
    voile). Une bulle de verre : petite illustration animée, titre, texte
    court, progression, Précédent / Suivant, « Passer la visite ».
    La visite suit le menu tel qu'il est : Tableau de bord ; Mes comptes ;
-   Ma journée ; Ma progression ; Mon argent ; Prop firms ; Communauté —
+   Ma journée ; Ma progression ; Mon argent ; Prop firms ; Learning ; Communauté —
    puis la barre du haut (recherche ⌘K, notifications, menu du compte), la
    bande défilante et les raccourcis. Elle ouvre une vue pour la montrer et
    ramène à la vue de départ. Sur téléphone, elle ouvre le menu latéral et
@@ -119027,7 +119161,7 @@ function tuEtapes(){
       texte:'Deux minutes pour faire le tour : le menu, chaque rubrique, la barre du haut et les raccourcis. Arrête-toi quand tu veux, la visite reprendra là.'},
     {id:'menu',ch:'Le menu',illu:'menu',menu:true,cible:function(){return document.getElementById('sidebar')},pos:'droite',
       titre:'Tout Minotor, en six rubriques',
-      texte:'Tableau de bord, Mes comptes, Ma journée, Ma progression, Mon argent et Prop firms — puis la Communauté. '+(M?'Le bouton du menu, en haut à gauche, l’ouvre et le ferme.':'<kbd>'+mod+'</kbd> <kbd>B</kbd> le replie quand tu veux plus de place.')},
+      texte:'Tableau de bord, Mes comptes, Ma journée, Ma progression, Mon argent et Prop firms — puis Learning, la bibliothèque du trader, et la Communauté. '+(M?'Le bouton du menu, en haut à gauche, l’ouvre et le ferme.':'<kbd>'+mod+'</kbd> <kbd>B</kbd> le replie quand tu veux plus de place.')},
     {id:'accueil',ch:'Tableau de bord',illu:'accueil',vue:'home',cible:'#view-home .home-hero',nav:'#sidebar .nav-item[data-view="home"]',pos:'bas',
       titre:'Ton tableau de bord',
       texte:'Ton bénéfice net réel — tes payouts moins tes dépenses —, le trésor de tes payouts, tes comptes en cours, tes séances et ton mois. C’est ta page d’accueil.'},
@@ -132369,6 +132503,7 @@ var JD_V2_ICONES={
   'compta-mensuel':'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>',
   payout:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M15.5 12H17M7 12h1.5"/>',
   dico:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  learning:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
   commu:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a5 5 0 014 5"/>',
   admin:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/><path d="M8.5 17a4 4 0 017 0"/>'
 };
@@ -132377,7 +132512,7 @@ var JD_V2_ICONES={
 var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',demo:'play_circle',risk:'checkmark_shield',
   calendar:'calendar',goals:'flag',parcours:'map',empire:'building_columns',stats:'chart_bar',sim:'cart',comparateur:'arrow_right_arrow_left',
   equation:'function',trading:'desktopcomputer',macro:'globe','compta-global':'money_dollar_circle','compta-mensuel':'calendar_today',
-  payout:'lock_shield',dico:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
+  payout:'lock_shield',dico:'book',learning:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
 function jdV2Svg(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
 function jdV2Maj(){
   var v2=document.documentElement.classList.contains('v2');
@@ -132750,7 +132885,8 @@ function jdMenuReplier(off){
     ['a','Comptabilité','compta',function(){switchView('compta-global')}],
     ['n','Comptabilité, mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
-    ['d','Dictionnaire','livre',function(){switchView('dico')}],
+    ['l','Learning','livre',function(){switchView('learning')}],
+    ['d','Learning · Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
   ];
   // Les mêmes icônes au trait que la palette (⌘K).

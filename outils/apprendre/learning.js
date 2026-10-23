@@ -173,12 +173,14 @@ function lrnInline(s){
   h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
   h=h.replace(/\[\[([a-z0-9-]+)(?:\|([^\]]+))?\]\]/g,function(m,id,lab){
     var t=dicoTerme(id);if(!t)return lab||id;
-    return '<button type="button" class="lrn-tl" data-ouvrir="'+id+'" data-tip="'+dicoE(t.t+' : '+dicoPhrase1(t.d))+'">'+(lab||dicoT(t.t))+'</button>'});
+    return '<a class="lrn-tl" href="#lexique-'+id+'" data-ouvrir="'+id+'" data-tip="'+dicoE(t.t+' : '+dicoPhrase1(t.d))+'">'+(lab||dicoT(t.t))+'</a>'});
   h=h.replace(/\{\{([a-z0-9-]+)(?:\|([^}]+))?\}\}/g,function(m,id,lab){
     var l=lrnLecon(id);if(!l)return lab||id;
-    return '<button type="button" class="lrn-ll" data-lrn-ouvrir="'+id+'" data-tip="La leçon : '+dicoE(l.t)+'">'+(lab||dicoT(l.t))+'</button>'});
+    return '<a class="lrn-ll" href="#lecon-'+id+'" data-lrn-ouvrir="'+id+'" data-tip="La leçon : '+dicoE(l.t)+'">'+(lab||dicoT(l.t))+'</a>'});
   return h;
 }
+/* Le texte d'un bouton (une réponse du quiz) : le gras, sans lien dedans. */
+function lrnInlineNu(s){return lrnInline(String(s||'').replace(/\[\[[a-z0-9-]+\|([^\]]+)\]\]/g,'$1').replace(/\{\{[a-z0-9-]+\|([^}]+)\}\}/g,'$1'))}
 function lrnTexte(s){return String(s||'').replace(/\[\[[a-z0-9-]+\|([^\]]+)\]\]/g,'$1').replace(/\[\[([a-z0-9-]+)\]\]/g,function(m,id){var t=dicoTerme(id);return t?t.t:id})
   .replace(/\{\{[a-z0-9-]+\|([^}]+)\}\}/g,'$1').replace(/\{\{([a-z0-9-]+)\}\}/g,function(m,id){var l=lrnLecon(id);return l?l.t:id}).replace(/\*\*/g,'')}
 
@@ -270,7 +272,7 @@ function lrnRendre(){
   else{lrnObsStop();pg.hidden=true;pg.innerHTML='';m.hidden=false;lrnHautMaj();lrnTabsMaj();lrnOngletRendre()}
   if(window.lrnEntree){
     window.lrnEntree=0;
-    if(!dicoCalme()){h.classList.remove('lrn-anim','dc2-anim');void h.offsetWidth;h.classList.add('lrn-anim','dc2-anim');clearTimeout(LRN._an);LRN._an=setTimeout(function(){h.classList.remove('lrn-anim','dc2-anim')},2400)}
+    if(!dicoCalme()&&!LRN._sync){h.classList.remove('lrn-anim','dc2-anim');void h.offsetWidth;h.classList.add('lrn-anim','dc2-anim');clearTimeout(LRN._an);LRN._an=setTimeout(function(){h.classList.remove('lrn-anim','dc2-anim')},2400)}
   }
 }
 function lrnSquelette(h){
@@ -283,7 +285,7 @@ function lrnSquelette(h){
         +'<h1 id="lrn-h1">La bibliothèque du trader</h1>'
         +'<p class="lrn-s-p">Les prop firms, le risque, les futures, le marché et le mental, expliqués simplement, avec des exemples chiffrés. Des parcours pour avancer pas à pas, un dictionnaire et de quoi réviser.</p>'
         +'<div class="dc2-q lrn-q">'+dicoIco('loupe')
-          +'<input id="lrn-q" type="search" role="combobox" aria-expanded="false" aria-controls="lrn-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher : drawdown, taille de position, CPI…" aria-label="Chercher dans Learning">'
+          +'<input id="lrn-q" type="search" role="combobox" aria-expanded="false" aria-controls="lrn-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher : drawdown, CPI, VWAP…" aria-label="Chercher dans Learning">'
           +'<div class="dc2-res lrn-res" id="lrn-res" role="listbox" aria-label="Ce que Learning a trouvé" hidden></div></div>'
       +'</div>'
       +'<div class="lrn-s-d" id="lrn-prog"></div>'
@@ -341,7 +343,7 @@ function lrnTabsMaj(){
     if(b){b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;b.classList.toggle('on',on)}
     if(p)p.hidden=!on});
   var q=document.getElementById('lrn-q');
-  if(q){q.placeholder=LRN.onglet==='dico'?'Chercher un terme : drawdown, VWAP, FOMC…':'Chercher : drawdown, taille de position, CPI…';
+  if(q){q.placeholder=LRN.onglet==='dico'?'Chercher un terme : VWAP, FOMC…':'Chercher : drawdown, CPI, VWAP…';
     q.setAttribute('aria-label',LRN.onglet==='dico'?'Chercher un terme du dictionnaire':'Chercher dans Learning')}
 }
 function lrnOngletRendre(){
@@ -553,8 +555,8 @@ function lrnFirmeHTML(f){
 /* ══════ Les pages : une leçon, un parcours, une annonce ══════ */
 function lrnOuvrir(id,o){
   o=o||{};var l=lrnLecon(id);if(!l)return;
-  if(!LRN.page)LRN.pos[LRN.onglet]=window.scrollY;
-  LRN.retour=o.depuis||document.activeElement;
+  // Ce qui a ouvert la page, gardé tant qu'on passe d'une page à l'autre : Échap y ramène à la fin.
+  if(!LRN.page){LRN.pos[LRN.onglet]=window.scrollY;LRN.retour=o.depuis||document.activeElement}
   if(typeof currentView!=='undefined'&&currentView!=='learning'){LRN._garde=1;try{switchView('learning')}finally{LRN._garde=0}}
   lrnResFermer();
   var par=o.par&&lrnParcoursDe(o.par)&&lrnParcoursDe(o.par).l.indexOf(id)>=0?o.par:null;
@@ -564,8 +566,7 @@ function lrnOuvrir(id,o){
 }
 function lrnParcoursOuvrir(id,o){
   o=o||{};var p=lrnParcoursDe(id);if(!p)return;
-  if(!LRN.page)LRN.pos[LRN.onglet]=window.scrollY;
-  LRN.retour=o.depuis||document.activeElement;
+  if(!LRN.page){LRN.pos[LRN.onglet]=window.scrollY;LRN.retour=o.depuis||document.activeElement}
   if(typeof currentView!=='undefined'&&currentView!=='learning'){LRN._garde=1;try{switchView('learning')}finally{LRN._garde=0}}
   lrnResFermer();
   LRN.page={t:'parcours',id:id};lrnRendre();
@@ -574,7 +575,7 @@ function lrnFermerPage(){
   if(!LRN.page)return;
   var pg=LRN.page,pos=LRN.pos[LRN.onglet]||0,ret=LRN.retour;
   // Une leçon ouverte depuis son parcours y revient.
-  if(pg.t==='lecon'&&pg.par&&pg.dePc){LRN.page={t:'parcours',id:pg.par};lrnRendre();var b=document.querySelector('#lrn-page [data-lrn-ouvrir="'+pg.id+'"]');if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'center'})}return}
+  if(pg.t==='lecon'&&pg.par&&pg.dePc){LRN.page={t:'parcours',id:pg.par};LRN._cible=pg.id;lrnRendre();return}
   LRN.page=null;LRN.lq=null;lrnRendre();
   window.scrollTo(0,pos);
   var cible=ret&&document.contains(ret)?ret:document.querySelector('#lrn-maison [data-lrn-ouvrir="'+pg.id+'"],#lrn-maison [data-lrn-parcours="'+pg.id+'"]');
@@ -586,7 +587,10 @@ function lrnPageRendre(){
   else{var l=lrnLecon(P.id);if(!l){LRN.page=null;lrnRendre();return}pg.innerHTML=lrnLireHTML(l,P)}
   if(!dicoCalme()){pg.classList.remove('lrn-entre');void pg.offsetWidth;pg.classList.add('lrn-entre')}
   window.scrollTo(0,0);
-  var h1=pg.querySelector('h1');if(h1)setTimeout(function(){h1.focus({preventScroll:true})},30);
+  // Le focus : le titre de la page, ou (au retour d'une leçon dans son parcours) l'étape qu'on vient de quitter.
+  var c=LRN._cible?pg.querySelector('[data-lrn-ouvrir="'+LRN._cible+'"]'):null,f=c||pg.querySelector('h1');LRN._cible=null;
+  if(c)c.scrollIntoView({block:'center'});
+  if(f)setTimeout(function(){if(document.contains(f))f.focus({preventScroll:true})},30);
   lrnObsStop();
   if(P.t==='lecon')lrnObsDemarrer();
   lrnProgMaj();
@@ -667,7 +671,7 @@ function lrnCorps(l){
     else if(k==='x')h+=lrnExempleHTML(b[1],b[2],b[3]);
     else if(k==='i')h+=lrnNoteHTML(b[1],b[2]);
     else if(k==='t')h+=lrnTableHTML(b[1],b[2],b[3]);
-    else if(k==='s')h+='<figure class="lrn-fig">'+lrnSchema(b[1])+(b[1].leg?'<figcaption>'+lrnInline(b[1].leg)+'</figcaption>':'')+'</figure>';
+    else if(k==='s')h+='<figure class="lrn-fig">'+lrnSchema(b[1])+(b[1].leg&&b[1].t!=='ruine'?'<figcaption>'+lrnInline(b[1].leg)+'</figcaption>':'')+'</figure>';
   });
   if(l.eq){var S=typeof EQ_STRATS!=='undefined'&&EQ_STRATS.find(function(s){return s.id===l.eq});if(S){var r=lrnStratHTML(S,n);h+=r.html;toc=toc.concat(r.toc)}}
   return {html:h,toc:toc};
@@ -678,15 +682,19 @@ function lrnExempleHTML(titre,lignes,res){
       return Array.isArray(r)?'<div class="lrn-ex-r'+(r[2]?' '+r[2]:'')+'"><span>'+lrnInline(r[0])+'</span><b>'+lrnInline(r[1])+'</b></div>':'<p>'+lrnInline(r)+'</p>'}).join('')+'</div>'
     +(res?'<p class="lrn-ex-res">'+lrnInline(res)+'</p>':'')+'</div>';
 }
-var LRN_NOTES={savoir:['savoir','À savoir'],attention:['alerte','Attention'],astuce:['eclair','Astuce'],minotor:['livre','Dans Minotor'],idee:['savoir','L’idée']};
+var LRN_NOTES={savoir:['savoir','À savoir'],attention:['alerte','Attention'],astuce:['eclair','Astuce'],minotor:['livre','Dans Minotor'],idee:['savoir','L’idée'],origine:['savoir','D’où elle vient']};
 function lrnNoteHTML(type,txt){
   var N=LRN_NOTES[type]||LRN_NOTES.savoir;
   return '<aside class="lrn-note '+dicoE(type)+'"><span class="lrn-note-i">'+lrnIco(N[0])+'</span><div><b>'+N[1]+'</b><p>'+lrnInline(txt)+'</p></div></aside>';
 }
+// Un tableau de trois colonnes ou plus, dont les cases disent des phrases, devient au téléphone une carte par ligne
+// (chaque case précédée du nom de sa colonne, data-l) : rien ne s'écrase en colonnes d'un mot.
 function lrnTableHTML(cols,lignes,leg){
-  return '<div class="lrn-tab-w" data-carre><table class="lrn-tbl">'+(leg?'<caption>'+lrnInline(leg)+'</caption>':'')
-    +'<thead><tr>'+(cols||[]).map(function(c){return '<th scope="col">'+lrnInline(c)+'</th>'}).join('')+'</tr></thead>'
-    +'<tbody>'+(lignes||[]).map(function(r){return '<tr>'+r.map(function(c,i){return i?'<td>'+lrnInline(c)+'</td>':'<th scope="row">'+lrnInline(c)+'</th>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  cols=cols||[];lignes=lignes||[];
+  var cartes=cols.length>=3&&lignes.some(function(r){return r.slice(1).some(function(c){return lrnTexte(c).length>16})});
+  return '<div class="lrn-tab-w" data-carre><table class="lrn-tbl'+(cartes?' lrn-tbl-c':'')+'">'+(leg?'<caption>'+lrnInline(leg)+'</caption>':'')
+    +'<thead><tr>'+cols.map(function(c){return '<th scope="col">'+lrnInline(c)+'</th>'}).join('')+'</tr></thead>'
+    +'<tbody>'+lignes.map(function(r){return '<tr>'+r.map(function(c,i){return i?(cartes?'<td data-l="'+dicoE(lrnTexte(cols[i]||''))+'"><span>'+lrnInline(c)+'</span></td>':'<td>'+lrnInline(c)+'</td>'):'<th scope="row">'+lrnInline(c)+'</th>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
 }
 /* La méthode d'une stratégie, telle que l'équation du risque la connaît (outils/equation/strategies.js). */
 function lrnStratHTML(S,n){
@@ -696,12 +704,12 @@ function lrnStratHTML(S,n){
   var E=S.entree||[{nom:'Dynamique',regle:'Pas de dynamique, pas d’entrée.',dit:'Le mouvement qui précède l’entrée est rapide, franc.'},{nom:'Matelas',regle:'Pas de matelas, pas d’entrée.',dit:'Le prix a corrigé et posé une base avant que tu entres.'}];
   id='lrn-s-'+(++n);toc.push({id:id,h:'Ses règles d’entrée'});
   h+='<h2 class="lrn-h" id="'+id+'">Ses règles d’entrée</h2><div class="ap-gr-b lrn-regles">'+E.map(function(e){
-    return '<div class="ap-li lrn-rg"><span class="lrn-rg-i" aria-hidden="true">'+lrnIco('bouclier')+'</span><span class="ap-li-t"><b>'+dicoT(e.nom)+' · '+dicoT(e.regle)+'</b><em>'+dicoT(e.dit)+'</em></span></div>'}).join('')+'</div>';
+    return '<div class="ap-li lrn-rg"><span class="lrn-rg-i" aria-hidden="true">'+lrnIco('bouclier')+'</span><span class="lrn-rg-t"><b>'+dicoT(e.nom)+' · '+dicoT(e.regle)+'</b><em>'+dicoT(e.dit)+'</em></span></div>'}).join('')+'</div>';
   id='lrn-s-'+(++n);toc.push({id:id,h:'Quand elle marche'});
   h+='<h2 class="lrn-h" id="'+id+'">Quand elle marche, et quand l’éviter</h2><div class="lrn-duo">'
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('coche')+'Le marché qu’elle aime</span><p>'+dicoT(S.aime||'')+'</p></div>'
     +'<div class="lrn-duo-c"><span class="lrn-duo-k">'+lrnIco('alerte')+'Ce qui la piège</span><p>'+dicoT(S.evite||'')+'</p></div></div>';
-  if(S.origine)h+=lrnNoteHTML('savoir','D’où elle vient : '+S.origine+'.');
+  if(S.origine)h+=lrnNoteHTML('origine',S.origine+'.');
   h+=lrnNoteHTML('minotor','Dans l’équation du risque, « Ta stratégie » peut être celle-ci : l’équation regarde alors ce qui compte pour elle, et ses règles d’entrée deviennent des règles de ta Discipline. Une méthode décrite, jamais un conseil d’achat ou de vente.');
   return {html:h,toc:toc};
 }
@@ -753,7 +761,7 @@ function lrnQuizLeconHTML(l){
     var rep=R[k],o=lrnOrdre(l.i,q[1].length,k),done=rep!=null;
     h+='<div class="lrn-qq'+(done?(rep===q[2]?' ok':' ko'):'')+'" role="group" aria-labelledby="lrn-qq-'+k+'"><p class="lrn-qq-t" id="lrn-qq-'+k+'"><span>'+(k+1)+'</span>'+lrnInline(q[0])+'</p><div class="lrn-qq-o">'
       +o.map(function(i,j){var cl=done?(i===q[2]?' juste':(i===rep?' faux':' eteint')):'';
-        return '<button type="button" class="dc2-op'+cl+'" data-lrn-rep="'+k+':'+i+'"'+(done?' aria-disabled="true"':'')+'><kbd>'+String.fromCharCode(65+j)+'</kbd><span>'+lrnInline(q[1][i])+'</span>'
+        return '<button type="button" class="dc2-op'+cl+'" data-lrn-rep="'+k+':'+i+'"'+(done?' aria-disabled="true"':'')+'><kbd>'+String.fromCharCode(65+j)+'</kbd><span>'+lrnInlineNu(q[1][i])+'</span>'
           +(done&&i===q[2]?dicoMarqueRep(true):done&&i===rep?dicoMarqueRep(false):'')+'</button>'}).join('')+'</div>'
       +(done?'<div class="dc2-qz-ex '+(rep===q[2]?'ok':'ko')+'" role="status"><b>'+dicoMarqueRep(rep===q[2])+(rep===q[2]?'Bonne réponse':'Pas tout à fait')+'</b><p>'+lrnInline(q[3]||'')+'</p></div>':'')
       +'</div>';
@@ -854,8 +862,8 @@ function lrnScDD4(s){
 }
 /* Des barres : [{l, v, txt}] ; ton 'neu' (gris), 'auto' (gain vert, perte rouge). */
 function lrnScBarres(s){
-  var B=s.barres||[],W=Math.max(300,B.length*56),H=s.h||170,pt=24,pb=34,max=s.max||Math.max.apply(null,B.map(function(b){return Math.abs(b.v)}))||1,neg=B.some(function(b){return b.v<0});
-  var z=neg?pt+(H-pt-pb)/2:H-pb,amp=neg?(H-pt-pb)/2:(H-pt-pb),bw=Math.min(40,(W-20)/B.length*.56);
+  var B=s.barres||[],W=lrnScW(),H=s.h||190,pt=26,pb=34,max=s.max||Math.max.apply(null,B.map(function(b){return Math.abs(b.v)}))||1,neg=B.some(function(b){return b.v<0});
+  var z=neg?pt+(H-pt-pb)/2:H-pb,amp=neg?(H-pt-pb)/2:(H-pt-pb),bw=Math.min(64,(W-20)/B.length*.5);
   var svg='<svg class="lrn-bars" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||B.map(function(b){return b.l+' : '+(b.txt||b.v)}).join(' ; '))+'">'
     +'<line class="lrn-sc-z" x1="6" x2="'+(W-6)+'" y1="'+z.toFixed(1)+'" y2="'+z.toFixed(1)+'"/>';
   B.forEach(function(b,i){
@@ -866,19 +874,68 @@ function lrnScBarres(s){
   });
   return svg+'</svg>';
 }
+/* La place des étiquettes d'un schéma : chacune essaie ses places dans l'ordre et prend la première qui ne touche ni un trait,
+   ni une boîte (une bougie, un point, une autre étiquette), ni le bord ; sinon celle qui en touche le moins. Les largeurs sont
+   mesurées dans la police de la page. */
+var _lrnMes=null;
+/* La largeur d'un schéma, en unités du dessin : 640 sur un grand écran ; au téléphone, la largeur de la colonne, pour qu'un
+   texte de 11,5 s'y lise à 11,5 px (le schéma se resserre au lieu de rapetisser). */
+function lrnScW(){var w=window.innerWidth||1024;return w<700?Math.max(288,Math.round(w-32)):640}
+function lrnLarg(t,px,gr){
+  try{if(!_lrnMes)_lrnMes={c:document.createElement('canvas').getContext('2d'),f:getComputedStyle(document.getElementById('lrn')||document.body).fontFamily};
+    _lrnMes.c.font=(gr||600)+' '+px+'px '+_lrnMes.f;return _lrnMes.c.measureText(String(t)).width}
+  catch(e){return String(t).length*px*.6}
+}
+function lrnCoupe(t,b){var x=t[0],y=t[1],dx=t[2]-x,dy=t[3]-y,P=[-dx,dx,-dy,dy],Q=[x-b[0],b[2]-x,y-b[1],b[3]-y],u0=0,u1=1;
+  for(var i=0;i<4;i++){if(P[i]===0){if(Q[i]<0)return false}else{var r=Q[i]/P[i];if(P[i]<0){if(r>u1)return false;if(r>u0)u0=r}else{if(r<u0)return false;if(r<u1)u1=r}}}
+  return u0<=u1}
+function lrnBoite(x,y,an,w){var x0=an==='end'?x-w:an==='middle'?x-w/2:x;return [x0-3,y-11,x0+w+3,y+3.5]}
+// Un trait = [x1, y1, x2, y2, son tracé, son poids] : une courbe barrée compte une fois, une courbe pleine plus qu'un pointillé.
+function lrnPlacer(C,O,W,H){
+  var best=null;
+  C.forEach(function(c,k){
+    var b=lrnBoite(c.x,c.y,c.an,c.w),n=k,vu={};
+    if(b[0]<0||b[2]>W||b[1]<0||b[3]>H)n+=1000;
+    O.t.forEach(function(t){if(!vu[t[4]]&&lrnCoupe(t,b)){vu[t[4]]=1;n+=t[5]}});
+    O.b.forEach(function(o){if(b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1])n+=60});
+    if(!best||n<best.n)best={c:c,b:b,n:n};
+  });
+  O.b.push(best.b);return best.c;
+}
 /* La journée de 0 h à 24 h, heure de Paris : des bandes [{de, a, lib, cls}] et des repères [{h, lib}]. */
 function lrnScJournee(s){
-  var W=640,H=s.h||132,pl=8,pr=8,X=function(h){return pl+h/24*(W-pl-pr)},hm=function(t){var p=String(t).split(':');return (+p[0])+(+p[1]||0)/60};
+  var W=lrnScW(),pl=8,pr=8,X=function(h){return pl+h/24*(W-pl-pr)},hm=function(t){var p=String(t).split(':');return (+p[0])+(+p[1]||0)/60};
+  var B=s.bandes||[],rg=B.reduce(function(m,b){return Math.max(m,b.rang||0)},0),bas=22+rg*30+24;
+  // Les étiquettes des repères : le meilleur placement parmi toutes les façons de les ancrer (au milieu, à droite ou à
+  // gauche de leur trait) et quatre rangées au plus : aucune étiquette n'en touche une autre, aucun trait n'en traverse une,
+  // le moins de rangées possible, puis le plus d'étiquettes centrées.
+  var R=(s.reperes||[]).map(function(r){var xx=X(hm(r.h)),t=r.h+' '+r.lib;return {xx:xx,t:t,w:lrnLarg(t,11,500)}}).sort(function(a,b){return a.xx-b.xx});
+  var ANC=['middle','start','end'],best=null,n=R.length,tot=Math.pow(3,Math.min(n,6));
+  for(var c=0;c<tot;c++){
+    var Q=[],ok=true,cout=0,v=c;
+    for(var i=0;i<n&&ok;i++){var r=R[i],an=ANC[n<=6?v%3:0];v=Math.floor(v/3);
+      var x0=an==='end'?r.xx+3-r.w:an==='start'?r.xx-3:r.xx-r.w/2,x1=x0+r.w;
+      if(x0<2||x1>W-2){ok=false;break}
+      var k=0,libre=function(k){return Q.every(function(q){return !(q.k===k&&x0<q.x1+10&&x1>q.x0-10)&&!(q.k>k&&q.xx>x0-3&&q.xx<x1+3)&&!(q.k<k&&r.xx>q.x0-3&&r.xx<q.x1+3)})};
+      while(k<4&&!libre(k))k++;
+      if(k>=4){ok=false;break}
+      Q.push({xx:r.xx,t:r.t,an:an,k:k,x0:x0,x1:x1});cout+=k*10+(an==='middle'?0:1)}
+    if(ok&&(!best||cout<best.cout))best={Q:Q,cout:cout};
+  }
+  var P=best?best.Q:R.map(function(r,i){return {xx:r.xx,t:r.t,an:'middle',k:i%3,x0:r.xx-r.w/2,x1:r.xx+r.w/2}});
+  var nb=P.reduce(function(m,q){return Math.max(m,q.k+1)},1),y0=bas+22,H=s.h||(P.length?y0+(nb-1)*15+8:bas+4);
   var svg='<svg class="lrn-jr" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'La journée, heure de Paris')+'">';
-  (s.bandes||[]).forEach(function(b,i){var a=hm(b.de),z=hm(b.a);if(z<=a)z+=24;
+  // les traits d'abord : les bandes passent dessus, leur nom n'est jamais barré
+  P.forEach(function(r){svg+='<line class="lrn-jr-r" x1="'+r.xx.toFixed(1)+'" x2="'+r.xx.toFixed(1)+'" y1="16" y2="'+(y0+r.k*15-11)+'"/>'});
+  B.forEach(function(b){var a=hm(b.de),z=hm(b.a);if(z<=a)z+=24;
     var y=22+(b.rang||0)*30;
-    svg+='<rect class="lrn-jr-b '+(b.cls||'')+'" x="'+X(a).toFixed(1)+'" y="'+y+'" width="'+(X(Math.min(z,24))-X(a)).toFixed(1)+'" height="24" rx="7"/>'
-      +'<text class="lrn-jr-t" x="'+(X(a)+8).toFixed(1)+'" y="'+(y+16)+'">'+dicoE(b.lib)+'</text>';
+    var bl=X(Math.min(z,24))-X(a),t=b.lib||'';
+    while(t&&lrnLarg(t,12,600)>bl-14){t=t.length>2?t.replace(/.…?$/,'').replace(/\s+$/,'')+'…':''}
+    svg+='<rect class="lrn-jr-b '+(b.cls||'')+'" x="'+X(a).toFixed(1)+'" y="'+y+'" width="'+bl.toFixed(1)+'" height="24" rx="7"/>'
+      +(t?'<text class="lrn-jr-t" x="'+(X(a)+8).toFixed(1)+'" y="'+(y+16)+'">'+dicoE(t)+'</text>':'');
   });
-  var y0=H-36;
-  (s.reperes||[]).forEach(function(r,i){var xx=X(hm(r.h)),an=xx>W-70?'end':xx<70?'start':'middle';
-    svg+='<line class="lrn-jr-r" x1="'+xx.toFixed(1)+'" x2="'+xx.toFixed(1)+'" y1="16" y2="'+(y0+4)+'"/>'
-      +'<text class="lrn-jr-rt" x="'+(an==='end'?xx+4:an==='start'?xx-4:xx).toFixed(1)+'" y="'+(y0+18+(i%2)*13)+'" text-anchor="'+an+'">'+dicoE(r.h+' '+r.lib)+'</text>';
+  P.forEach(function(r){var ty=y0+r.k*15;
+    svg+='<text class="lrn-jr-rt" x="'+(r.an==='end'?r.xx+3:r.an==='start'?r.xx-3:r.xx).toFixed(1)+'" y="'+ty+'" text-anchor="'+r.an+'">'+dicoE(r.t)+'</text>';
   });
   for(var h=0;h<=24;h+=3)svg+='<text class="lrn-jr-h" x="'+X(h).toFixed(1)+'" y="12" text-anchor="'+(h===0?'start':h===24?'end':'middle')+'">'+(h===24?'24 h':h+' h')+'</text>';
   return svg+'</svg>';
@@ -887,34 +944,57 @@ function lrnScJournee(s){
 function lrnScCourbes(s){
   var C=s.series||[],n=Math.max.apply(null,C.map(function(c){return c.pts.length})),all=[];C.forEach(function(c){all=all.concat(c.pts)});(s.niveaux||[]).forEach(function(v){all.push(v.y)});
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),m=(hi-lo)*.12||1;lo-=m;hi+=m;
-  var W=640,H=s.h||220,pl=10,pr=s.pr||86,pt=14,pb=18,X=function(i){return pl+i/(n-1)*(W-pl-pr)},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
+  var W=lrnScW(),H=s.h||220,pl=10,pr=s.pr||86,pt=14,pb=18,X=function(i){return pl+i/(n-1)*(W-pl-pr)},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
   var svg='<svg class="lrn-cb" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'')+'">';
   (s.niveaux||[]).forEach(function(v){svg+='<line class="lrn-cb-n '+(v.cls||'')+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v.y).toFixed(1)+'" y2="'+Y(v.y).toFixed(1)+'"/><text class="lrn-cb-nt '+(v.cls||'')+'" x="'+(W-pr+6)+'" y="'+(Y(v.y)+4).toFixed(1)+'">'+dicoE(v.lib)+'</text>'});
   C.forEach(function(c){var d='';c.pts.forEach(function(v,i){if(v==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)});svg+='<path class="lrn-cb-s '+(c.cls||'')+'" d="'+d+'"/>';
     if(c.lib){var k=c.pts.length-1;while(k>0&&c.pts[k]==null)k--;svg+='<text class="lrn-cb-st '+(c.cls||'')+'" x="'+(X(k)+6).toFixed(1)+'" y="'+(Y(c.pts[k])+4).toFixed(1)+'">'+dicoE(c.lib)+'</text>'}});
-  (s.points||[]).forEach(function(p){var xx=X(p.i),yy=Y(p.y);svg+='<circle class="lrn-cb-p '+(p.cls||'')+'" cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="4.5"/>'
-    +(p.lib?'<text class="lrn-cb-pt" x="'+xx.toFixed(1)+'" y="'+(p.bas?yy+18:yy-10).toFixed(1)+'" text-anchor="middle">'+dicoE(p.lib)+'</text>':'')});
+  // ce que les étiquettes des points ne doivent pas toucher : les courbes, les niveaux et leurs noms, les points
+  var O={t:[],b:[]};
+  C.forEach(function(c,ci){var a=null,pw=/\b(moy|bande)\b/.test(c.cls||'')?6:25;c.pts.forEach(function(v,i){if(v==null){a=null;return}var q=[X(i),Y(v)];if(a)O.t.push([a[0],a[1],q[0],q[1],'c'+ci,pw]);a=q});
+    if(c.lib){var k=c.pts.length-1;while(k>0&&c.pts[k]==null)k--;O.b.push(lrnBoite(X(k)+6,Y(c.pts[k])+4,'start',lrnLarg(c.lib,11.5,600)))}});
+  (s.niveaux||[]).forEach(function(v,vi){O.t.push([pl,Y(v.y),W-pr,Y(v.y),'n'+vi,/fort|neg/.test(v.cls||'')?12:6]);if(v.lib)O.b.push(lrnBoite(W-pr+6,Y(v.y)+4,'start',lrnLarg(v.lib,11.5,600)))});
+  (s.points||[]).forEach(function(p){var xx=X(p.i),yy=Y(p.y);O.b.push([xx-6,yy-6,xx+6,yy+6])});
+  (s.points||[]).forEach(function(p){var xx=X(p.i),yy=Y(p.y);svg+='<circle class="lrn-cb-p '+(p.cls||'')+'" cx="'+xx.toFixed(1)+'" cy="'+yy.toFixed(1)+'" r="4.5"/>';
+    if(!p.lib)return;
+    var w=lrnLarg(p.lib,11.5,700),hM={x:xx,y:yy-10,an:'middle',w:w},bM={x:xx,y:yy+19,an:'middle',w:w},dr={x:xx+9,y:yy+4,an:'start',w:w},ga={x:xx-9,y:yy+4,an:'end',w:w},
+      hD={x:xx+7,y:yy-8,an:'start',w:w},hG={x:xx-7,y:yy-8,an:'end',w:w},bD={x:xx+7,y:yy+17,an:'start',w:w},bG={x:xx-7,y:yy+17,an:'end',w:w},
+      hD2={x:xx+12,y:yy-15,an:'start',w:w},hG2={x:xx-12,y:yy-15,an:'end',w:w},bD2={x:xx+12,y:yy+24,an:'start',w:w},bG2={x:xx-12,y:yy+24,an:'end',w:w},
+      h2={x:xx,y:yy-24,an:'middle',w:w},b2={x:xx,y:yy+33,an:'middle',w:w},
+      c=lrnPlacer(p.bas?[bM,hM,dr,ga,bD,bG,hD,hG,bD2,bG2,hD2,hG2,b2,h2]:[hM,bM,dr,ga,hD,hG,bD,bG,hD2,hG2,bD2,bG2,h2,b2],O,W,H);
+    svg+='<text class="lrn-cb-pt" x="'+c.x.toFixed(1)+'" y="'+c.y.toFixed(1)+'" text-anchor="'+c.an+'">'+dicoE(p.lib)+'</text>'});
   return svg+'</svg>';
 }
 /* Des bougies : [[o, h, l, c]…] ; des niveaux [{y, lib, cls}] ; une zone {de, a, y0, y1, lib} ; des repères [{i, lib, bas}]. */
 function lrnScBougies(s){
   var B=s.b||[],all=[];B.forEach(function(b){all.push(b[1],b[2])});(s.niveaux||[]).forEach(function(v){all.push(v.y)});if(s.zone){all.push(s.zone.y0,s.zone.y1)}
   var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),m=(hi-lo)*.1||1;lo-=m;hi+=m;
-  var W=640,H=s.h||230,pl=8,pr=s.pr||92,pt=14,pb=14,n=B.length,cw=(W-pl-pr)/n,X=function(i){return pl+(i+.5)*cw},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
+  var W=lrnScW(),H=s.h||230,pl=8,pr=s.pr||92,pt=14,pb=14,n=B.length,cw=(W-pl-pr)/n,X=function(i){return pl+(i+.5)*cw},Y=function(v){return pt+(hi-v)/(hi-lo)*(H-pt-pb)};
   var svg='<svg class="lrn-bg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'')+'">';
-  if(s.zone){var z=s.zone;svg+='<rect class="lrn-bg-z" x="'+(X(z.de)-cw/2).toFixed(1)+'" y="'+Y(Math.max(z.y0,z.y1)).toFixed(1)+'" width="'+((z.a-z.de+1)*cw).toFixed(1)+'" height="'+Math.abs(Y(z.y0)-Y(z.y1)).toFixed(1)+'" rx="6"/>'
-    +(z.lib?'<text class="lrn-bg-zt" x="'+(X(z.de)-cw/2+6).toFixed(1)+'" y="'+(Y(Math.max(z.y0,z.y1))+14).toFixed(1)+'">'+dicoE(z.lib)+'</text>':'')}
+  if(s.zone){var z=s.zone;svg+='<rect class="lrn-bg-z" x="'+(X(z.de)-cw/2).toFixed(1)+'" y="'+Y(Math.max(z.y0,z.y1)).toFixed(1)+'" width="'+((z.a-z.de+1)*cw).toFixed(1)+'" height="'+Math.abs(Y(z.y0)-Y(z.y1)).toFixed(1)+'" rx="6"/>'}
   (s.niveaux||[]).forEach(function(v){svg+='<line class="lrn-bg-n '+(v.cls||'')+'" x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v.y).toFixed(1)+'" y2="'+Y(v.y).toFixed(1)+'"/><text class="lrn-bg-nt '+(v.cls||'')+'" x="'+(W-pr+6)+'" y="'+(Y(v.y)+4).toFixed(1)+'">'+dicoE(v.lib)+'</text>'});
   B.forEach(function(b,i){var up=b[3]>=b[0],x=X(i),bw=Math.max(3,cw*.6),y1=Y(Math.max(b[0],b[3])),y2=Y(Math.min(b[0],b[3]));
     svg+='<line class="lrn-bg-m '+(up?'h':'b')+'" x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+Y(b[1]).toFixed(1)+'" y2="'+Y(b[2]).toFixed(1)+'"/>'
       +'<rect class="lrn-bg-c '+(up?'h':'b')+'" x="'+(x-bw/2).toFixed(1)+'" y="'+y1.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(1.5,y2-y1).toFixed(1)+'" rx="1.5"/>'});
-  (s.reperes||[]).forEach(function(r){var b=B[r.i],x=X(r.i),y=r.bas?Y(b[2])+20:Y(b[1])-10;
-    svg+='<text class="lrn-bg-rt" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" text-anchor="middle">'+dicoE(r.lib)+'</text>'});
+  // ce que le nom de la zone et les repères ne doivent pas toucher : les bougies, les niveaux et leurs noms, l'un l'autre
+  var O={t:[],b:[]},bw0=Math.max(3,cw*.6);
+  B.forEach(function(b,i){var x=X(i);O.b.push([x-bw0/2,Y(Math.max(b[0],b[3])),x+bw0/2,Y(Math.min(b[0],b[3]))],[x-1,Y(b[1]),x+1,Y(b[2])])});
+  (s.niveaux||[]).forEach(function(v,vi){O.t.push([pl,Y(v.y),W-pr,Y(v.y),'n'+vi,/fort|neg/.test(v.cls||'')?12:6]);if(v.lib)O.b.push(lrnBoite(W-pr+6,Y(v.y)+4,'start',lrnLarg(v.lib,11.5,600)))});
+  if(s.zone&&s.zone.lib){var z2=s.zone,zw=lrnLarg(z2.lib,11.5,600),zg=X(z2.de)-cw/2,zd=X(z2.a)+cw/2,zh=Y(Math.max(z2.y0,z2.y1)),zb=Y(Math.min(z2.y0,z2.y1)),
+      zm={x:W-pr+6,y:Y((z2.y0+z2.y1)/2)+4,an:'start',w:zw},
+      zc=lrnPlacer(z2.lp==='marge'?[zm]:[{x:zg+2,y:zh-7,an:'start',w:zw},{x:zg+2,y:zb+16,an:'start',w:zw},{x:zd-2,y:zh-7,an:'end',w:zw},{x:zd-2,y:zb+16,an:'end',w:zw},zm],O,W,H);
+    svg+='<text class="lrn-bg-zt" x="'+zc.x.toFixed(1)+'" y="'+zc.y.toFixed(1)+'" text-anchor="'+zc.an+'">'+dicoE(z2.lib)+'</text>'}
+  (s.reperes||[]).forEach(function(r){var b=B[r.i],x=X(r.i),w=lrnLarg(r.lib,11.5,700),yh=Y(b[1]),yb=Y(b[2]),
+      H1=[{x:x,y:yh-10,an:'middle',w:w},{x:x-6,y:yh-10,an:'start',w:w},{x:x+6,y:yh-10,an:'end',w:w}],
+      B1=[{x:x,y:yb+20,an:'middle',w:w},{x:x-6,y:yb+20,an:'start',w:w},{x:x+6,y:yb+20,an:'end',w:w}],
+      H2=[{x:x,y:yh-24,an:'middle',w:w}],B2=[{x:x,y:yb+34,an:'middle',w:w}],
+      c=lrnPlacer(r.bas?B1.concat(H1,B2,H2):H1.concat(B1,H2,B2),O,W,H);
+    svg+='<text class="lrn-bg-rt" x="'+c.x.toFixed(1)+'" y="'+c.y.toFixed(1)+'" text-anchor="'+c.an+'">'+dicoE(r.lib)+'</text>'});
   return svg+'</svg>';
 }
 /* Un profil de volume : [[prix, volume]…] du plus haut au plus bas ; la zone de valeur [bas, haut] et le POC. */
 function lrnScProfil(s){
-  var N=s.niv||[],W=640,rh=s.rh||15,pt=8,H=pt*2+N.length*rh,pl=74,pr=118,max=Math.max.apply(null,N.map(function(x){return x[1]}))||1,va=s.va||[-Infinity,-Infinity];
+  var N=s.niv||[],W=lrnScW(),rh=s.rh||15,pt=8,H=pt*2+N.length*rh,pl=74,pr=118,max=Math.max.apply(null,N.map(function(x){return x[1]}))||1,va=s.va||[-Infinity,-Infinity];
   var svg='<svg class="lrn-pf" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+dicoE(s.lib||'Un profil de volume')+'">';
   N.forEach(function(x,i){var y=pt+i*rh,w=Math.max(2,x[1]/max*(W-pl-pr)),dans=x[0]>=va[0]&&x[0]<=va[1],poc=x[0]===s.poc;
     svg+='<text class="lrn-pf-p" x="'+(pl-10)+'" y="'+(y+rh*.72).toFixed(1)+'" text-anchor="end">'+lrnN(x[0],x[0]%1?2:0)+'</text>'
@@ -987,7 +1067,7 @@ function lrnQzMaj(){
   }
   var q=Q.qs[Q.i],l=lrnLecon(q.l),Qq=l.q[q.k],rep=q.rep!=null,r=lrnRayon(l.r);
   var ops='<div class="dc2-ops longs" role="group" aria-label="Les réponses">'+q.ops.map(function(o,k){var cl=rep?(o===Qq[2]?' juste':(o===q.rep?' faux':' eteint')):'';
-    return '<button type="button" class="dc2-op'+cl+'" data-lrn-qz="rep" data-k="'+k+'"'+(rep?' aria-disabled="true"':'')+'><kbd>'+(k+1)+'</kbd><span>'+lrnInline(Qq[1][o])+'</span>'
+    return '<button type="button" class="dc2-op'+cl+'" data-lrn-qz="rep" data-k="'+k+'"'+(rep?' aria-disabled="true"':'')+'><kbd>'+(k+1)+'</kbd><span>'+lrnInlineNu(Qq[1][o])+'</span>'
       +(rep&&o===Qq[2]?dicoMarqueRep(true):rep&&o===q.rep?dicoMarqueRep(false):'')+'</button>'}).join('')+'</div>';
   var ex='';
   if(rep){var ok=q.rep===Qq[2];
@@ -1100,6 +1180,7 @@ function lrnFirmeOuvrir(id){
 }
 function lrnClic(e){
   var el;
+  if(e.target.closest('a.lrn-tl,a.lrn-ll'))e.preventDefault();
   if((el=e.target.closest('[data-lrn-onglet]'))){lrnOnglet(el.dataset.lrnOnglet);return}
   if((el=e.target.closest('[data-lrn-signet]'))){e.preventDefault();lrnSignet(el.dataset.lrnSignet);return}
   if((el=e.target.closest('[data-lrn-ouvrir]'))){lrnOuvrir(el.dataset.lrnOuvrir,{par:el.dataset.lrnPar||(LRN.page&&LRN.page.par)||null,dePc:!!el.dataset.lrnDepc||!!(LRN.page&&LRN.page.dePc&&el.dataset.lrnPar),depuis:el});return}
@@ -1153,6 +1234,18 @@ document.addEventListener('keydown',function(e){
   var r=document.getElementById('lrn-res');if(r&&!r.hidden){e.preventDefault();lrnResFermer();return}
   if(LRN.page&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||'')){e.preventDefault();lrnFermerPage()}
 });
+/* Un autre appareil écrit le document du membre : l'app redessine la vue ouverte (jdSyncVue). Une page ouverte (une leçon,
+   un parcours) reste ouverte, seul son état suit ; les onglets se redessinent sans rejouer leur arrivée. */
+(function(){
+  var js=window.jdSyncVue;
+  if(typeof js!=='function'||js._lrn)return;
+  var w=function(){
+    if(typeof currentView==='undefined'||currentView!=='learning')return js.apply(this,arguments);
+    if(LRN.page){if(LRN.page.t==='lecon')lrnEtatMaj(LRN.page.id);try{if(typeof profilMajHud==='function')profilMajHud()}catch(e){}return}
+    LRN._garde=1;LRN._sync=1;try{return js.apply(this,arguments)}finally{LRN._garde=0;LRN._sync=0}
+  };
+  w._lrn=1;window.jdSyncVue=w;
+})();
 /* Une autre vue : la page ouverte se range ; « dico » (un ancien lien) ouvre l'onglet Dictionnaire ; le menu « Learning »
    ramène toujours aux onglets. */
 (function(){

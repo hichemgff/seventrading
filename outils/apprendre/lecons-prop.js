@@ -13,7 +13,7 @@
   s:'Tu paies une évaluation, tu prouves que tu sais gérer ton risque, et la firme te confie un compte dont tu gardes la plus grande part des gains.',
   b:[
     ['h','Le principe'],
-    ['p','Une [[prop-firm|prop firm]] de futures te vend le droit de passer une évaluation : le [[challenge]]. Tu trades un compte d’une taille donnée (25 000, 50 000, 100 000 $…) en respectant ses règles. Si tu atteins l’[[objectif-profit|objectif de profit]] sans les enfreindre, tu passes sur un [[compte-finance|compte financé]] : tes gains donnent droit à des [[payout|payouts]], dont tu gardes la plus grande part.'],
+    ['p','Une [[prop-firm|prop firm]] de futures te vend le droit de passer une évaluation : le [[challenge|challenge]]. Tu trades un compte d’une taille donnée (25 000, 50 000, 100 000 $…) en respectant ses règles. Si tu atteins l’[[objectif-profit|objectif de profit]] sans les enfreindre, tu passes sur un [[compte-finance|compte financé]] : tes gains donnent droit à des [[payout|payouts]], dont tu gardes la plus grande part.'],
     ['p','Le prix d’entrée est petit face à la taille du compte : un challenge de 50 000 $ coûte souvent moins de 200 $, et bien moins pendant une promotion. C’est ce qui rend le modèle attirant : tu ne perds jamais plus que ce que tu as payé.'],
     ['h','Ce que tu achètes vraiment'],
     ['p','Le chiffre du compte (50 000 $) n’est pas de l’argent que tu peux perdre en entier. Ce qui compte, c’est le [[drawdown-max|drawdown maximum]] : la perte que la firme tolère avant de fermer le compte. Sur un 50K, il tourne souvent autour de 2 000 à 2 500 $. Ton vrai capital de risque, c’est lui (voir {{rq-base}}).'],
@@ -36,7 +36,7 @@
   s:'Un objectif à atteindre, des limites à ne jamais toucher, et parfois des jours et une constance à tenir.',
   b:[
     ['h','L’objectif'],
-    ['p','Le [[challenge]] te demande d’atteindre un gain : l’[[objectif-profit|objectif de profit]], souvent autour de 6 % de la taille du compte (3 000 $ sur un 50K). La plupart des firmes de futures ne fixent pas de durée limite, mais certaines vendent le challenge en [[abonnement|abonnement mensuel]] : chaque mois qui passe se paie.'],
+    ['p','Le [[challenge|challenge]] te demande d’atteindre un gain : l’[[objectif-profit|objectif de profit]], souvent autour de 6 % de la taille du compte (3 000 $ sur un 50K). La plupart des firmes de futures ne fixent pas de durée limite, mais certaines vendent le challenge en [[abonnement|abonnement mensuel]] : chaque mois qui passe se paie.'],
     ['h','Les limites'],
     ['l',['Le [[drawdown-max|drawdown maximum]] : une perte totale à ne jamais dépasser. Son calcul change tout, voir {{pf-drawdown}}.','La [[dll|perte max du jour]], chez certaines firmes : une perte à ne pas dépasser dans la journée, voir {{pf-dll}}.','Les [[contrats-max|contrats maximum]] : la plus grosse taille de position permise.','L’heure de mise à plat et parfois la [[regle-news|règle des annonces]], voir {{pf-regles}}.']],
     ['h','Les conditions pour valider'],
@@ -148,7 +148,7 @@
     ['h','Ce qui ne change pas'],
     ['p','Le [[drawdown-max|drawdown maximum]] est toujours là, souvent du même montant : passer financé ne te donne pas plus de marge. Et chaque payout fait baisser ton solde, alors que ton seuil de liquidation, selon la firme, ne redescend pas avec lui : la marge se reconstruit avec tes gains.'],
     ['h','Le buffer'],
-    ['p','Beaucoup de firmes demandent un [[buffer]] (on parle aussi de safety net) : une part de ton gain qui doit rester sur le compte avant que tu puisses retirer. Sur un 50K, ce peut être 2 000 à 2 600 $ au-dessus du solde de départ, selon la firme. Il te protège : un compte qui a un coussin survit mieux à une mauvaise semaine.'],
+    ['p','Beaucoup de firmes demandent un [[buffer|buffer]] (on parle aussi de safety net) : une part de ton gain qui doit rester sur le compte avant que tu puisses retirer. Sur un 50K, ce peut être 2 000 à 2 600 $ au-dessus du solde de départ, selon la firme. Il te protège : un compte qui a un coussin survit mieux à une mauvaise semaine.'],
     ['h','Le compte live'],
     ['p','Après plusieurs payouts, certaines firmes te passent sur un [[compte-live|compte live]] : tes ordres vont sur le vrai marché. Les règles changent encore (la taille, les payouts, le drawdown) : relis-les comme au premier jour.'],
     ['i','attention','Le premier mois d’un financé est souvent le plus dangereux : la joie de la validation pousse à monter la taille. Garde celle qui t’a fait valider.'],
@@ -165,8 +165,8 @@
   s:'Quand peux-tu retirer, combien, et combien arrive vraiment sur ton compte bancaire.',
   b:[
     ['h','Les conditions d’un payout'],
-    ['p','Selon la firme, un [[payout]] demande souvent plusieurs choses à la fois :'],
-    ['l',['un gain au-dessus du [[buffer]] ;','un nombre de jours de trading, ou de jours gagnants d’au moins un montant (par exemple 5 jours à 150 $ ou plus) ;','une cohérence : ta meilleure journée du cycle ne doit pas trop peser (voir {{pf-constance}}) ;','un délai : un payout tous les N jours, comptés depuis le dernier.']],
+    ['p','Selon la firme, un [[payout|payout]] demande souvent plusieurs choses à la fois :'],
+    ['l',['un gain au-dessus du [[buffer|buffer]] ;','un nombre de jours de trading, ou de jours gagnants d’au moins un montant (par exemple 5 jours à 150 $ ou plus) ;','une cohérence : ta meilleure journée du cycle ne doit pas trop peser (voir {{pf-constance}}) ;','un délai : un payout tous les N jours, comptés depuis le dernier.']],
     ['h','Combien tu peux retirer'],
     ['p','Le retirable est borné par un plafond (un montant maximum par payout, qui grandit parfois avec leur nombre), par une part maximale de ton gain (50 %, par exemple) et par un minimum par demande (500 $ chez certaines firmes). Tant qu’une condition manque, rien n’est retirable.'],
     ['h','Le profit split'],
