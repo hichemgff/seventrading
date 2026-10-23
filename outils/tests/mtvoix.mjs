@@ -156,7 +156,12 @@ ok(await p.evaluate(()=>!VX.lect&&!document.querySelector('.mtv-m.joue')),'… p
 // ── 6. « Rejouer avec ta voix » ──
 await p.click('#dc-'+D.A.i+' .mtv-rb');await att(1200);
 M=await repere();
-ok(M&&M.n<M.N,'le rejeu : les bougies arrivent à mesure ('+(M&&M.n)+' sur '+(M&&M.N)+')');
+// Le graphique s'ouvre en 5 min : la séance du test, toute récente, peut tenir dans la dernière bougie (selon l'heure). On
+// vérifie donc que le rejeu montre exactement les bougies déjà commencées à son instant, et rien de ce qui vient après.
+{const R=await p.evaluate(c=>{const E=MTV.rejeu[c],G=sgGraphes[c];if(!E)return null;
+   return {timer:!!E.timer,avant:E.t<E.fin,n:G.serie.data().length,N:G.barres.length,
+     att:Math.max(1,G.barres.filter(b=>b.time-G.off<=E.t).length),apres:G.barres.filter(b=>b.time-G.off>E.t).length}},M.cle);
+ ok(R&&R.timer&&R.avant&&R.n===R.att&&(R.apres===0||R.n<R.N),'le rejeu : les bougies arrivent à mesure ('+(R&&R.n)+' sur '+(R&&R.N)+', '+(R&&R.apres)+' encore à venir)');}
 const parle=await (async()=>{for(let k=0;k<60;k++){const r=await p.evaluate(c=>{const E=MTV.rejeu[c];return E&&E.parle?{id:E.parle,lect:VX.lect&&VX.lect.id,dit:!!document.querySelector('.mtv-m.dit'),h:(document.querySelector('.mtv-rh')||{}).textContent}:null},M.cle);if(r)return r;await att(200)}return null})();
 ok(parle&&parle.id===v1.id&&parle.lect===v1.id&&parle.dit,'arrivé à l’instant de ta voix, le rejeu s’arrête et ta voix se fait entendre ('+(parle&&parle.h)+')');
 {const a=await p.evaluate(c=>{const G=sgGraphes[c];return G.serie.data().length},M.cle);await att(1500);const b=await p.evaluate(c=>sgGraphes[c].serie.data().length,M.cle);

@@ -6234,7 +6234,9 @@ python3 -I testeurs_outil_test.py  # le panel de testeurs : profils distribués 
 ```
 
 `base.mjs` coupe le moment du certificat (`window.JD_MOMENT=false`, posé avant le chargement ; `moment.mjs` le rallume) et sert la page (port décalé par `JD_PORT` : deux copies du dépôt, ou deux tailles du même test lancées en même
-temps, prennent chacune un `JD_PORT` différent) et injecte des données fictives (`empireGros`) ; `objectifsDuJour(p)` / `OBJECTIFS_JS` y ajoute
+temps, prennent chacune un `JD_PORT` différent — les ports de base des tests vont de 8351 à 8987 : deux files de tests lancées en même temps
+se décalent d'au moins 1 000, sinon un test de l'une retombe sur le port d'un test de l'autre, 8611 + 300 = 8711 + 200, et échoue sur
+`EADDRINUSE`) et injecte des données fictives (`empireGros`) ; `objectifsDuJour(p)` / `OBJECTIFS_JS` y ajoute
 des objectifs de la semaine et du mois en cours (et `OBJECTIFS_VOIR_JS` fait paraître le bloc de l'accueil sans défiler) :
 `orplein`, `ordose`, `coins`, `responsive` et `orverre` finissent par l'état « accueil objectifs » ;
 `sfmock.mjs` simule Firestore et une communauté de traders ; `swdemo.mjs`, le mode Swing (les relevés réels du 16 octobre
