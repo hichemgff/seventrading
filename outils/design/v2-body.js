@@ -23,6 +23,7 @@ var JD_V2_ICONES={
   'compta-mensuel':'<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>',
   payout:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5V7M12 17v-1.5M15.5 12H17M7 12h1.5"/>',
   dico:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
+  learning:'<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>',
   commu:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17.5 14.5a5 5 0 014 5"/>',
   admin:'<path d="M12 3l8 3v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><circle cx="12" cy="11" r="2.5"/><path d="M8.5 17a4 4 0 017 0"/>'
 };
@@ -31,7 +32,7 @@ var JD_V2_ICONES={
 var JD_V2_SF={home:'square_grid_2x2',challenge:'scope',funded:'creditcard',live:'dot_radiowaves_left_right',demo:'play_circle',risk:'checkmark_shield',
   calendar:'calendar',goals:'flag',parcours:'map',empire:'building_columns',stats:'chart_bar',sim:'cart',comparateur:'arrow_right_arrow_left',
   equation:'function',trading:'desktopcomputer',macro:'globe','compta-global':'money_dollar_circle','compta-mensuel':'calendar_today',
-  payout:'lock_shield',dico:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
+  payout:'lock_shield',dico:'book',learning:'book',commu:'person_2',admin:'shield_lefthalf_fill'};
 function jdV2Svg(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'}
 function jdV2Maj(){
   var v2=document.documentElement.classList.contains('v2');

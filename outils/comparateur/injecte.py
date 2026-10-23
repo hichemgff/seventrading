@@ -52,13 +52,16 @@ js = js + ''.join((CM / f).read_text(encoding='utf-8') for f in ('fil.js', 'comp
 CO = ICI.parent / 'comptes'
 css = css.replace(_resp, ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.css', 'fiche.css', 'detail.css', 'seance.css', 'video.css', 'debrief.css', 'veille.css', 'story.css')) + _resp, 1)
 js = js + ''.join((CO / f).read_text(encoding='utf-8') for f in ('comptes.js', 'fiche.js', 'detail.js', 'seance.js', 'video.js', 'debrief.js', 'veille.js', 'story.js'))
-# Le Dictionnaire (outils/apprendre/) : le lexique du trader, les cartes mémoire et le quiz. Styles avant
-# responsive.css (donc avant or-verre / or-rare), code à la fin (lexique.js d'abord : les données).
+# Learning (outils/apprendre/) : la bibliothèque du trader — le lexique (lexique.js : les données), les leçons (lecons-*.js,
+# un fichier par rayon : LRN_LECONS), le dictionnaire, ses cartes mémoire et son quiz (dico.js), puis la section elle-même
+# (learning.js : l'accueil, la bibliothèque, le lecteur d'une leçon, l'entraînement). Styles avant responsive.css (donc avant
+# or-verre / or-rare), code à la fin.
 AP = ICI.parent / 'apprendre'
-css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + (AP / 'survol.css').read_text(encoding='utf-8') + _resp, 1)
+LECONS = ('lecons-prop', 'lecons-risque', 'lecons-futures', 'lecons-ordres', 'lecons-marche', 'lecons-macro', 'lecons-mental', 'lecons-progres', 'lecons-swing', 'lecons-strategies')
+css = css.replace(_resp, (AP / 'dico.css').read_text(encoding='utf-8') + (AP / 'learning.css').read_text(encoding='utf-8') + (AP / 'survol.css').read_text(encoding='utf-8') + _resp, 1)
 # Le dictionnaire au survol (survol.*) : les termes du lexique soulignés partout, leur définition dans une bulle — après dico.js
 # (dicoTerme, dicoCat, dicoT, dicoOuvrir).
-js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + (AP / 'dico.js').read_text(encoding='utf-8') + (AP / 'survol.js').read_text(encoding='utf-8')
+js = js + (AP / 'lexique.js').read_text(encoding='utf-8') + ''.join((AP / (f + '.js')).read_text(encoding='utf-8') for f in LECONS) + (AP / 'dico.js').read_text(encoding='utf-8') + (AP / 'learning.js').read_text(encoding='utf-8') + (AP / 'survol.js').read_text(encoding='utf-8')
 # La page de l'Empire (outils/empire/) : le pupitre et ses plaques. Styles avant responsive.css, code après les
 # comptes (il lit cptEtat) et le monde (mdFaits, mdNiveau, mdOr, MD_SKINS, mdmListe) ; il remplace renderEmpire.
 EM = ICI.parent / 'empire'

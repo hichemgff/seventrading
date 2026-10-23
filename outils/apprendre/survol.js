@@ -288,13 +288,13 @@ var LX_FORMES={
   'raccourcis':['raccourcis de trading','hotkeys']
 };
 /* Là où rien n'est souligné : les champs, les boutons et les liens, ce qui a déjà sa bulle, ce qui ne se lit pas (aria-hidden,
-   inert), les menus et les barres, ce qui défile tout seul, le dictionnaire lui-même, l'admin, le monde, l'accès. */
+   inert), les menus et les barres, ce qui défile tout seul, Learning (le dictionnaire lui-même : ses leçons lient leurs termes), l'admin, le monde, l'accès. */
 var LX_HORS='script,style,noscript,template,textarea,input,select,option,button,a,svg,canvas,code,pre,kbd,samp,iframe,video,audio,nav,'
   +'[contenteditable=""],[contenteditable="true"],[aria-hidden="true"],[inert],[data-lx="non"],'
   +'[role="button"],[role="link"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],[role="option"],[role="tab"],[role="radio"],'
   +'[role="checkbox"],[role="switch"],[role="slider"],[role="spinbutton"],[role="combobox"],[role="textbox"],[role="tooltip"],[role="listbox"],[role="menu"],'
   +'[data-tip],[data-st],[data-a2],'
-  +'#lx-bulle,#view-dico,#dico,#dc2-fiche,#view-admin,#md,#boot-overlay,#login-overlay,.hud-bar,.v2-tick,.jdk,.v2-aide,#ntf-banc,#hud-notif-pop,'
+  +'#lx-bulle,#view-learning,#lrn,#dc2-fiche,#view-admin,#md,#boot-overlay,#login-overlay,.hud-bar,.v2-tick,.jdk,.v2-aide,#ntf-banc,#hud-notif-pop,'
   +'.hud-moi-pop,.cpf-tip,.a2-tt,#st2-tt,.jd-cf-pop,.jd-cal,#cpb-ov,#vc-ov';
 // Les petits mots d'une forme ne prennent pas de pluriel.
 var LX_PETITS={a:1,'à':1,au:1,aux:1,de:1,des:1,du:1,d:1,en:1,et:1,la:1,le:1,les:1,l:1,ou:1,sur:1,par:1,pour:1,un:1,une:1,sa:1,of:1,the:1,and:1,on:1,'if':1,'in':1,till:1};
