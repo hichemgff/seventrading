@@ -98,6 +98,13 @@ css = css.replace(_resp, ''.join((TV2 / f).read_text(encoding='utf-8') for f in 
 # nouveau.js : un compte Tradovate qui apparaît se propose à la création (sa prop firm devinée, son achat).
 js = js + ''.join((TV2 / f).read_text(encoding='utf-8') for f in ('sync.js', 'verifiee.js', 'nouveau.js', 'payout.js'))
 
+# La sauvegarde (outils/sauvegarde/, 23 octobre 2026) : les carnets compressés au-delà de 450 Ko (fflate), la copie de secours
+# sur l'appareil, le bandeau d'une écriture refusée, récupérer depuis une copie. Le code en tête du bloc (index.html l'appelle
+# au chargement et à chaque écriture du document), les styles avant responsive.css.
+SV = ICI.parent / 'sauvegarde'
+css = css.replace(_resp, (SV / 'sauvegarde.css').read_text(encoding='utf-8') + _resp, 1)
+js = (SV / 'fflate.min.js').read_text(encoding='utf-8') + (SV / 'sauvegarde.js').read_text(encoding='utf-8') + js
+
 # Les comptes démo (outils/demo/) : le socle (demo.js : qui est démo, le sélecteur « Réel · Démo » d'une page, « Passer en
 # réel »), puis ce qui reste réel (dm-reel : comptabilité, coffre, Cycles, bande défilante, admin ; dm-social : Communauté, Empire), les
 # sélecteurs des analyses (dm-stats, dm-kal, dm-obj, dm-accueil), ce qui sert à s'entraîner (dm-ops : équation, Discipline,

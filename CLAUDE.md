@@ -108,6 +108,47 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   rejouées, écoute, updateDoc ; l'autre appareil, l'onglet en retard, le même compte des deux côtés, la fiche ouverte, les refus).
   Un document plafonne à 1 Mo : les carnets (`pd.tv.trades`, ~160 octets par trade, copiés dans chaque
   compte d'un groupe linké) y vivent aussi.
+- **La sauvegarde : rien ne se perd** (`outils/sauvegarde/`, bug du 23 octobre 2026 rapporté par l'utilisateur pour le compte de
+  Hichem : « tout ce que j'ai enregistré depuis 3 jours s'est effacé »). Deux défauts trouvés et corrigés :
+  1. **La base des fusions était copiée après l'écriture** (`jdEcrire`, depuis le 15 octobre 2026), d'après les données d'ici, qui
+     partagent leurs objets avec ce qui était parti : un changement fait pendant qu'une écriture était en route (une séance, les
+     trades de la synchro Tradovate, une note) entrait dans la base sans être au serveur ; l'écriture suivante le prenait pour un
+     retour en arrière venu d'un autre appareil et reprenait la version du serveur — en mémoire comme au serveur, sans un mot. Plus
+     le document est gros, plus l'écriture est longue (une requête de 2,6 Mo pour un document de 1 Mo), plus c'était fréquent ; la
+     synchro Tradovate écrit à chaque trade. Maintenant **la base = ce que l'écriture a envoyé, figé au moment où elle part**
+     (`jdCopie(out)` dans la transaction ; `jdSauverChamps` fige ses champs de même ; l'écriture simple aussi), et un chemin pris au
+     serveur qui a changé ici pendant le trajet garde sa valeur d'ici (`jdAppliquer(L, M, pris, avant)`, `jdA`). Ne jamais revenir à
+     une base copiée après un `await`.
+  2. **Le document plafonne à 1 Mio** : au-delà, chaque écriture du document entier est refusée (en production « … exceeds the maximum
+     allowed size of 1,048,576 bytes », dans l'émulateur « maximum entity size is 1048576 bytes ») ; l'app ne gardait les changements
+     qu'en mémoire (une fenêtre une fois par visite, la pastille « Échec ») et recharger ramenait la version du serveur.
+  Les parades :
+  - **Les carnets compressés** (`sauEmballer` / `sauDeballer` ; fflate 0.8.2, licence MIT, recopié dans `fflate.min.js`) : au-delà de
+    450 Ko (`SAU.seuil`), chaque carnet d'au moins 20 trades part en une chaîne `tv.tz` = « z1: » + le JSON de ses trades compressé
+    (DEFLATE) en base64, `tv.tn` = leur nombre ; une chaîne n'est jamais écrite sans avoir été relue à l'identique. **En mémoire rien
+    ne change** (`tv.trades`) : seulement au bord — `jdLu` déballe ce qu'on lit (chargement, transaction, écoute, admin, partages),
+    `jdPourEcrire` (`sauPourEcrire` : une copie JSON propre, sans `undefined` qui ferait refuser tout le document, before30 tel quel,
+    puis emballée) ce qu'on écrit. Un carnet illisible garde sa chaîne et n'est jamais réécrit ; des trades écrits à côté de la chaîne
+    par une version d'avant s'ajoutent (par identifiant). Un document de 962 Ko en pèse ~310 au serveur. Une version d'avant ce
+    correctif (un onglet pas rechargé) ne lit pas `tv.tz` : recharger tous les onglets après le déploiement.
+  - **La copie de secours** : une écriture refusée laisse une copie (données et base des fusions) dans IndexedDB `minotor-secours`
+    (`sauGarder`) ; la page qui se cache ou se ferme pendant qu'une écriture attend, est en route (`sauDebut`, `SAU.vol`) ou a échoué
+    en laisse une dans localStorage (`jd-secours:<uid>|<onglet>`, compressée, `sauGarderVite` : IndexedDB n'a pas le temps de finir
+    quand la page se ferme). Au chargement (`enterApp` → `sauRestaurer`), chaque copie est fusionnée à trois voies avec ce que le
+    serveur a et repart ; une fenêtre le dit (« Tes changements sont revenus ») ; une copie que le serveur a déjà s'efface sans bruit,
+    les autres après la première écriture réussie.
+  - **Le bandeau** `#sau-b` (en bas de l'écran) tant qu'une écriture échoue : la raison, le message exact de Firestore dans sa bulle,
+    « Réessayer » ; à 85 % de la limite, « Ton espace est presque plein » (× le range pour la visite).
+  - **« Récupérer depuis une copie »** (Mon profil → Mes données, sous « Télécharger ») : un fichier de copie dont Minotor n'ajoute que
+    ce qui manque (comptes, séances, trades, lignes, équations, bilans ; une séance reprend sa place dans l'ordre des dates), sans rien
+    retirer ni remplacer (`sauUnion`), après une fenêtre qui dit ce qu'elle apporte.
+  - L'admin lit la taille stockée (`sauLireStocke`, `sauTailleDe` : Usage → santé des données) ; la vue lecture seule d'un membre
+    n'écrit plus rien (ni la saisie en attente — `JD_SYNC.differe`, rendue à la sortie —, ni l'écoute, ni les notifications) ;
+    « quota » repart chaque minute comme hors ligne.
+  Tests : `sauvegarde.mjs` (1440 900, 390 844, `JD_CLAIR=1` ; un Firestore simulé qui refuse au-delà de 1 Mio et refuse `undefined`)
+  et `regles/sauvegarde.mjs` (le vrai SDK 10.12.0 dans l'émulateur de Google v1.22.0, `JD_FIREBASE=… node regles/sauvegarde.mjs 8099`,
+  `DIAG=1` trace chaque essai de transaction et chaque requête) — avec l'ancien code, le scénario f y perd la séance et les 25 trades
+  saisis pendant le trajet.
 - **Menu de gauche** : la rubrique de Challenges / Financés / Live s'appelle **« Mes comptes »** (anciennement
   « Trading », choix de l'utilisateur). La page `sim` (le panier et les cycles d'achat) s'appelle **« Cycles »** dans le menu, la palette et
   l'aide (anciennement « Propfirms », choix de l'utilisateur). Le « Rituel du matin » (`ouvrirRituel` : le menu, la palette ; le
@@ -6206,6 +6247,8 @@ node strategies.mjs 1440 900 # les stratégies de l'équation : la bibliothèque
 node empire.mjs 1440 900  # la page de l'Empire au style d'Apple : menu, un seul hôte, niveau dans l'anneau d'XP / titre / XP du monde, tuiles justes (payouts en vert), ligne d'horizon en barres pleines (autant que la largeur en permet), listes dépliées / repliées (focus gardé), missions (« Y aller »), terres (nets = payouts − dépenses), chronique (pages de calendrier), aucun décor d'avant, clic = la fiche, « Entrer dans l'empire en 3D » → m3Ouvrir → mdOuvrir, mouvement réduit, ancien thème, compte neuf, rien ne déborde, cibles de 40 px (et 1280 800, 390 844, 360 740)
 node accueil.mjs          # accueil : bandeau intact, les repères (prix à la française, Entrée qui passe au champ suivant, ligne à moitié remplie signalée, idées, ↑, « +N », bulle du calcul, médaillon qui ouvre sa ligne, abandon confirmé, net négatif expliqué, gros multiple dans l'anneau), plus de bandeau arc-en-ciel, coffre, vitrine, comptes (médaille et graphique « cours et volume ») et taux, séances, mois en grand (et 390 844, 360 740)
 node cpfwiz.mjs           # création d'un compte depuis le comparateur (et 390 844)
+node sauvegarde.mjs 1440 900 # la sauvegarde : l'incident du 23 octobre rejoué (document de plus de 1 Mio refusé, bandeau, copie de secours, rechargement qui la ramène compressée), les carnets compressés relus à l'identique (accents, emoji), rien sous 450 Ko, les appareils d'avant et d'après, undefined, une chaîne illisible jamais réécrite, le document de Hichem (before30), la vue lecture seule de l'admin, « Récupérer depuis une copie », le bandeau presque plein, la taille stockée de l'admin, la page fermée pendant une écriture en route (localStorage), un changement fait pendant le trajet jamais annulé (et 390 844, JD_CLAIR=1)
+JD_FIREBASE=<paquet firebase> node regles/sauvegarde.mjs 8099 # la sauvegarde avec le VRAI SDK 10.12.0 dans l'émulateur de Google : le refus au-delà de 1 Mio, la copie qui revient compressée, l'autre appareil, le document de Hichem, un changement fait pendant le trajet (DIAG=1 : chaque essai de transaction et chaque requête)
 node synchro.mjs 1440 900 # plusieurs onglets ou appareils : ce qu'écrit l'autre appareil arrive ici (séance, compte cramé), un onglet en retard n'efface plus rien (notification limitée à son champ, transaction qui relit et fusionne), le même compte des deux côtés, transaction rejouée, l'écho ignoré, la fiche ouverte (jamais pendant une saisie), refus dits une fois, relance hors ligne, écriture simple sans le SDK (et 390 844)
 node barre.mjs           # menu du compte et notifications au style d'Apple : pastille rouge, bulle sur le côté (photo et taureau en badge ; retenue au survol, partie après 6 s, croix, clic qui mène), annonces économiques sur un agenda simulé (un quart d'heure avant, jour d'annonces, seulement les américaines fortes), centre en cartes, croix d'une carte, interrupteur de Mon profil ; une écriture refusée par Firestore se voit, la dernière saisie part quand la page se ferme (et 390 844 : les bulles sous la barre, sur toute la largeur)
 node acces.mjs           # écran d'accès et préchargeur « Verre liquide » (affiché, état dit au lecteur d'écran, seuls transform / opacity / filter animés, lentille au-dessus du nom, sortie jamais avant 1,7 s, écran d'accès à la sortie, tout rangé, fin tardive, mouvement réduit), Google (et 390 844)

@@ -32,7 +32,9 @@ await p.evaluate(()=>{
       }
       throw Object.assign(new Error('Transaction aborted'),{code:'aborted'});
     },
-    onSnapshot(r,cb){const e={path:r.path,cb,actif:true};ecoutes.push(e);setTimeout(()=>cb(snap(r.path)),5);return ()=>{e.actif=false}},
+    // Une collection (les messages privés, les publications) : une liste vide ; un document : son instantané.
+    onSnapshot(r,cb){if(r.path.split('/').length%2){setTimeout(()=>cb({size:0,empty:true,docs:[],forEach(){},docChanges:()=>[],metadata:{fromCache:false,hasPendingWrites:false}}),5);return ()=>{}}
+      const e={path:r.path,cb,actif:true};ecoutes.push(e);setTimeout(()=>cb(snap(r.path)),5);return ()=>{e.actif=false}},
     async updateDoc(r,champs){
       if(F.refus)throw F.refus;
       const d=db[r.path]=clone(db[r.path])||{};appliquer(d,champs);F.maj++;

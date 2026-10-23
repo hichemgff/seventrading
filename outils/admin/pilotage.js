@@ -199,7 +199,10 @@ function admLecture(u){
   L.jours=Object.keys(jours).sort(); L.premSeance=L.jours[0]||''; L.derSeance=L.jours[L.jours.length-1]||'';
   L.fx={}; ADM_FX.forEach(function(f){var r={n:0,der:''};try{r=f.lit(d,L)||r}catch(_){}L.fx[f.id]=r});
   L.nFx=ADM_FX.filter(function(f){return L.fx[f.id].n>0}).length;
-  L.taille=admOctets(d);
+  // La taille stockée (outils/sauvegarde/ : les carnets compressés sont déballés à la lecture, leur poids réel est gardé).
+  var St=typeof sauTailleDe==='function'?sauTailleDe(d):null;
+  L.taille=St?St.tot:admOctets(d);
+  if(St)L.tailleTv=St.tv;
   if(ADM_MEMO)ADM_MEMO.set(d,L);
   return L;
 }

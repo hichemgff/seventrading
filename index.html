@@ -31832,6 +31832,39 @@ html.v2 .tvn-ov .tvn-verre{box-shadow:inset 0 1px 0 0 rgba(255,255,255,.2),inset
 html:has(.tvn-ov) #tvx-banc{visibility:hidden}
 html.v2-calme .tvn-ov,html.v2-calme .tvn-ov *{transition:none!important;animation:none!important}
 @media (prefers-reduced-motion:reduce){.tvn-ov,.tvn-ov *{transition:none!important;animation:none!important}}
+/* ══════════ La sauvegarde (outils/sauvegarde/) : le bandeau d'une écriture qui échoue, récupérer depuis une copie ══════════
+   Le bandeau reste en bas de l'écran tant qu'une écriture est refusée (ou que l'espace approche 1 Mo) : la plaque de verre
+   d'Apple, une pastille ronde (rouge : pas enregistré ; orange : presque plein), le titre, la raison, « Réessayer ». */
+.sau-b{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4500;
+  display:flex;align-items:center;gap:14px;width:min(660px,calc(100vw - 32px));padding:13px 14px 13px 16px;border-radius:22px;
+  background:rgba(30,30,32,.94);background:light-dark(rgba(255,255,255,.94),rgba(30,30,32,.94));-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.12);border:1px solid light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);font:500 13.5px/1.42 -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;
+  animation:sau-b-in .32s cubic-bezier(.2,.8,.2,1) both}
+.sau-b[hidden]{display:none}
+@keyframes sau-b-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.sau-i{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+  color:#fff;color:light-dark(#1D1D1F,#fff);background:#FF453A;background:light-dark(#FF3B30,#FF453A)}
+.sau-b.att .sau-i{background:#FF9F43;background:light-dark(#FF9500,#FF9F43)}
+.sau-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sau-t b{font-weight:650;font-size:14.5px;color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7)}
+.sau-t span{color:rgba(235,235,245,.68);color:light-dark(rgba(60,60,67,.836),rgba(235,235,245,.68))}
+.sau-btn{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.13);background:light-dark(rgba(0,0,0,.078),rgba(255,255,255,.13));color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);
+  font:600 13.5px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer}
+.sau-btn:hover{background:rgba(255,255,255,.2);background:light-dark(rgba(0,0,0,.12),rgba(255,255,255,.2))}
+.sau-btn:disabled{opacity:.6;cursor:default}
+.sau-x{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12));color:#F5F5F7;color:light-dark(#1D1D1F,#F5F5F7);font-size:18px;line-height:1;cursor:pointer}
+@media (max-width:560px){
+  .sau-b{left:12px;right:12px;width:auto;transform:none;bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;animation-name:sau-b-in-m}
+  .sau-b .sau-t{flex-basis:calc(100% - 42px)}
+  .sau-btn{min-height:40px;width:100%}
+  .sau-x{width:40px;height:40px;flex-basis:40px}
+}
+@keyframes sau-b-in-m{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sau-b{animation:none}}
+html.v2-calme .sau-b{animation:none}
+/* Récupérer depuis une copie (Mon profil → Mes données) : le bouton ouvre le choix du fichier. */
+.sau-imp{cursor:pointer;position:relative}
+.sau-imp input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 
 /* ═══ Les comptes démo (outils/demo/) ═══
    Le sélecteur « Réel · Démo » d'une page : le sélecteur segmenté d'Apple (piste grise, pouce #5C5C61), comme celui des
@@ -38867,7 +38900,8 @@ async function loadUserDataFromCloud(uid,email){
   const ref=doc(window.fbDb,'users',uid);
   const snap=await getDoc(ref);
   if(snap.exists()){
-    const data=snap.data();
+    // Les carnets compressés se déballent (outils/sauvegarde/) : en mémoire, chaque carnet a sa liste de trades.
+    const data=jdLu(snap.data());
     // Ensure legacy docs without onboarded flag are treated as onboarded
     if(data.onboarded===undefined){data.onboarded=true}
     // Backfill phase/state/size on legacy accounts
@@ -38920,11 +38954,17 @@ async function loadUserDataFromCloud(uid,email){
       }
       data.accounts=renamed;
     }
-    if(changed){data._v=(Number(data._v)||0)+1;await setDoc(ref,data)}
+    // Ces retouches partent emballées (outils/sauvegarde/) ; refusées, elles ne retiennent pas le chargement : l'écriture
+    // suivante les emportera (le numéro de version reste celui du serveur).
+    const ecrire=async function(){
+      data._v=(Number(data._v)||0)+1;
+      try{await setDoc(ref,jdPourEcrire(data))}catch(e){data._v--;console.error('chargement, écriture refusée :',e)}
+    };
+    if(changed)await ecrire();
     // Default hasChallenge/hasFunded for legacy users
     if(data.hasChallenge===undefined)data.hasChallenge=true;
     if(data.hasFunded===undefined)data.hasFunded=false;
-    if(data.__email!==String(email||'').toLowerCase()){data.__email=String(email||'').toLowerCase();data._v=(Number(data._v)||0)+1;await setDoc(ref,data)}
+    if(data.__email!==String(email||'').toLowerCase()){data.__email=String(email||'').toLowerCase();await ecrire()}
     return data;
   } else {
     // First time for this uid: try migrating legacy localStorage data for this email
@@ -39003,7 +39043,11 @@ async function enterApp(user){
   const brut=await loadUserDataFromCloud(user.uid,user.email);
   // Ce que le serveur a (avant les retouches du chargement) : la base des fusions entre onglets et appareils.
   try{jdBase(brut);JD_SYNC.v=Number(brut&&brut._v)||0}catch(e){JD_SYNC.base=null}
-  userDataCache=ensureAccountingShape(brut);
+  // La copie de secours de cet appareil (outils/sauvegarde/) : ce qui n'était pas arrivé jusqu'au serveur revient, fusionné
+  // avec ce que le serveur a ; les retouches du chargement, plus bas, l'envoient.
+  let donnees=brut;
+  try{if(typeof sauRestaurer==='function'){const r=await sauRestaurer(user.uid,brut);if(r)donnees=r}}catch(e){console.error('copie de secours :',e)}
+  userDataCache=ensureAccountingShape(donnees);
   window._jdCles=Object.keys(userDataCache).filter(function(k){return k!=='before30'});
   jdSyncDemarrer(user.uid);
   // Les payouts saisis dans le registre sortent du solde de leur compte.
@@ -39069,14 +39113,22 @@ async function saveUserData(data){
   saveEnAttente=async function(){
     saveEnAttente=null;
     if(!currentUser||!window.fbFns||!window.fbDb)return;   // pas (encore) de session : rien à écrire
+    // Un admin regarde le compte d'un membre (lecture seule) : userDataCache porte ses données, jamais à écrire ici.
+    // L'écriture attend la sortie de la vue (adminQuitterVue).
+    if(typeof adminVueActive==='function'&&adminVueActive()){JD_SYNC.differe=true;return}
+    // Une écriture en route : si la page se ferme avant qu'elle aboutisse, la copie de secours la garde (outils/sauvegarde/).
+    try{if(typeof sauDebut==='function')sauDebut()}catch(_){}
     try{
       await jdEcrire(window.fbFns.doc(window.fbDb,'users',currentUser.uid));
       JD_SYNC.essais=0;JD_SYNC.alerte='';
+      try{if(typeof sauReussi==='function')sauReussi()}catch(_){}
     }catch(e){
       console.error('Save error:',e);
       // L'écriture part 400 ms après l'appel, qui a déjà répondu : sans ce signal, la
       // pastille disait « Enregistré » même quand Firestore refusait le document.
       try{document.dispatchEvent(new CustomEvent('jd-ecriture-echec',{detail:e}))}catch(_){}
+      // Une copie de secours sur l'appareil (outils/sauvegarde/) et le bandeau qui reste tant que ça dure.
+      try{if(typeof sauEchoue==='function')sauEchoue(e)}catch(_){}
       try{jdEchec(e)}catch(_){}
     }
   };
@@ -39129,9 +39181,13 @@ function jdFusion(L,R,B,prof,chemin,pris){
   return {T:T,pris:pris};
 }
 // Les chemins pris au serveur passent dans les données d'ici, en place (les références des modules restent bonnes).
-function jdAppliquer(L,M,pris){
+// avant (facultatif) : l'empreinte de chaque chemin d'ici quand la fusion a été faite ; un chemin changé ici depuis (pendant
+// que l'écriture était en route) garde sa valeur d'ici : il partira avec l'écriture suivante.
+function jdA(o,ch){for(let i=0;i<ch.length;i++){if(!jdObjet(o))return undefined;o=o[ch[i]]}return o}
+function jdAppliquer(L,M,pris,avant){
   if(!L||!M||L===M)return;
-  pris.forEach(function(ch){
+  pris.forEach(function(ch,i){
+    if(avant&&avant[i]!==undefined&&jdCanon(jdA(L,ch))!==avant[i])return;
     let l=L, m=M;
     for(let i=0;i<ch.length-1;i++){
       m=m&&m[ch[i]];
@@ -39143,28 +39199,42 @@ function jdAppliquer(L,M,pris){
   });
 }
 function jdSyncReel(){const F=window.fbFns, X=window.fbTx;return !!(X&&F&&F.doc===X.doc&&X.runTransaction&&X.onSnapshot&&window.fbDb)}
+/* Le bord du document (outils/sauvegarde/, bug du 23 octobre 2026 : le document de Hichem avait atteint la limite de 1 Mio de
+   Firestore, chaque écriture était refusée depuis trois jours) : ce qu'on lit se déballe (les carnets compressés), ce qu'on
+   écrit part propre (sans undefined) et emballé (les carnets compressés au-delà de 450 Ko). En mémoire, rien ne change. */
+function jdLu(d){return d&&typeof sauDeballer==='function'?sauDeballer(d):d}
+function jdPourEcrire(d){return typeof sauPourEcrire==='function'?sauPourEcrire(d):d}
+/* La base des fusions = ce que l'écriture a envoyé, figé au moment où elle part (bug trouvé le 23 octobre 2026 en cherchant la
+   perte de données de Hichem) : elle était copiée une fois l'écriture finie, d'après les données d'ici — qui partagent leurs
+   objets avec ce qui est parti. Un changement fait pendant que l'écriture était en route (une séance saisie, des trades de la
+   synchro Tradovate, une note) entrait donc dans la base sans être arrivé au serveur, et l'écriture suivante le prenait pour un
+   retour en arrière venu d'ailleurs : elle reprenait la version du serveur, en mémoire comme au serveur. Plus le document est
+   gros, plus l'écriture est longue, plus c'était fréquent. */
 async function jdEcrire(ref){
   const X=window.fbTx;
   if(!jdSyncReel()||!JD_SYNC.base){
+    let fige=null;try{fige=jdCopie(userDataCache)}catch(_){}
     await jdEcrireUser(ref,userDataCache);
-    try{jdBase(userDataCache)}catch(_){}
+    try{if(fige){JD_SYNC.base=fige;JD_SYNC.baseC=jdCanon(fige)}else jdBase(userDataCache)}catch(_){}
     return;
   }
-  let M=null, pris=[];
+  let M=null, F=null, pris=[], avant=[];
   await X.runTransaction(window.fbDb,async function(tx){
-    const s=await tx.get(ref), R=s.exists()?s.data():null;
+    const s=await tx.get(ref), R=s.exists()?jdLu(s.data()):null;
     let T=userDataCache;pris=[];
     if(R&&jdCanon(R)!==JD_SYNC.baseC){const f=jdFusion(userDataCache,R,JD_SYNC.base);T=f.T;pris=f.pris}
     const out=Object.assign({},T);
     if(R&&R.before30!==undefined)out.before30=R.before30;else delete out.before30;
     out._v=((R&&Number(R._v))||0)+1;
-    tx.set(ref,out);
-    M=out;
+    const fige=jdCopie(out);                       // ce qui part, figé maintenant : la prochaine base
+    tx.set(ref,jdPourEcrire(out));
+    avant=pris.map(function(ch){return jdCanon(jdA(userDataCache,ch))});
+    M=out;F=fige;
   });
   if(M){
-    jdAppliquer(userDataCache,M,pris);
+    jdAppliquer(userDataCache,M,pris,avant);
     if(userDataCache)userDataCache._v=M._v;
-    jdBase(M);JD_SYNC.v=Math.max(JD_SYNC.v,Number(M._v)||0);
+    JD_SYNC.base=F;JD_SYNC.baseC=jdCanon(F);JD_SYNC.v=Math.max(JD_SYNC.v,Number(M._v)||0);
     if(jdSyncNeuf(pris))jdSyncRedessiner();
   }
 }
@@ -39172,9 +39242,12 @@ async function jdEcrire(ref){
 function jdSauverChamps(d,champs){
   const X=window.fbTx;
   if(!jdSyncReel()||!X.updateDoc||!X.increment||!JD_SYNC.base||!currentUser||d!==userDataCache)return false;
+  if(typeof adminVueActive==='function'&&adminVueActive())return false;     // les données d'un membre, en lecture seule
+  // Ce qui part, figé maintenant (comme jdEcrire) : un changement fait pendant le trajet n'entre pas dans la base.
+  const figes={};Object.keys(champs).forEach(function(k){figes[k]=jdCopie(champs[k])});
   X.updateDoc(X.doc(window.fbDb,'users',currentUser.uid),Object.assign({},champs,{_v:X.increment(1)})).then(function(){
     if(!JD_SYNC.base)return;
-    Object.keys(champs).forEach(function(k){JD_SYNC.base[k]=jdCopie(champs[k])});
+    Object.keys(figes).forEach(function(k){JD_SYNC.base[k]=figes[k]});
     // Le numéro de version a monté d'un cran sur le serveur : la base et les données d'ici suivent.
     JD_SYNC.base._v=(Number(JD_SYNC.base._v)||0)+1;JD_SYNC.v=Math.max(JD_SYNC.v,JD_SYNC.base._v);
     if(userDataCache)userDataCache._v=JD_SYNC.base._v;
@@ -39199,7 +39272,10 @@ function jdSyncDemarrer(uid){
 function jdSyncArreter(){if(JD_SYNC.stop){try{JD_SYNC.stop()}catch(_){}JD_SYNC.stop=null}}
 function jdSyncRecu(snap){
   if(!snap||!snap.exists()||(snap.metadata&&snap.metadata.hasPendingWrites)||!userDataCache||!JD_SYNC.base)return;
-  const R=snap.data(), v=Number(R&&R._v)||0;
+  // Un admin regarde le compte d'un membre : userDataCache porte ses données. La base ne bouge pas : la prochaine écriture,
+  // après la vue, fusionnera ce qui est arrivé entre-temps.
+  if(typeof adminVueActive==='function'&&adminVueActive())return;
+  const R=jdLu(snap.data()), v=Number(R&&R._v)||0;
   if(v<JD_SYNC.v)return;                          // plus ancien que ce que cet onglet a déjà écrit
   const RC=jdCanon(R);
   if(RC===JD_SYNC.baseC)return;                   // rien de neuf (l'écho de notre écriture)
@@ -39248,8 +39324,10 @@ function jdSyncVue(){
 function jdEchec(e){
   const code=String((e&&e.code)||''), msg=String((e&&e.message)||e||'');
   const gros=/maximum|exceeds|too (?:large|big)/i.test(msg);
-  if(!gros&&/unavailable|deadline|aborted|internal|network|offline|failed to get|timeout/i.test(code+' '+msg)){
-    const d=[5000,15000,30000][JD_SYNC.essais]||60000;JD_SYNC.essais++;
+  // Le serveur saturé (quota) : un nouvel essai chaque minute, comme hors ligne.
+  const quota=/resource-exhausted|quota/i.test(code+' '+msg);
+  if(!gros&&(quota||/unavailable|deadline|aborted|internal|network|offline|failed to get|timeout/i.test(code+' '+msg))){
+    const d=quota?60000:([5000,15000,30000][JD_SYNC.essais]||60000);JD_SYNC.essais++;
     clearTimeout(JD_SYNC.relance);
     JD_SYNC.relance=setTimeout(function(){if(!saveEnAttente&&userDataCache&&currentUser)saveUserData(userDataCache)},d);
     return;
@@ -39257,9 +39335,10 @@ function jdEchec(e){
   const cle=gros?'gros':(code||'autre');
   if(JD_SYNC.alerte===cle||typeof jdAlerte!=='function')return;
   JD_SYNC.alerte=cle;
+  // La copie de secours (outils/sauvegarde/) garde les changements sur l'appareil ; le bandeau du bas reste tant que ça dure.
   jdAlerte({titre:'Tes derniers changements ne sont pas enregistrés',type:'err',
-    texte:gros?'Ton espace dépasse la taille maximale d’un document (1 Mo) : les carnets de trades en prennent la plus grande part. Garde cette page ouverte et préviens-nous, on t’aide à faire de la place sans rien perdre.'
-      :'L’enregistrement a été refusé ('+(code||'erreur inconnue')+'). Garde cette page ouverte et réessaie dans un instant ; si ça continue, préviens-nous.'});
+    texte:gros?'Ton espace dépasse la taille maximale d’un document (1 Mo) : les carnets de trades en prennent la plus grande part. Minotor garde tes changements sur cet appareil ; préviens-nous, on t’aide à faire de la place sans rien perdre.'
+      :'L’enregistrement a été refusé ('+(code||'erreur inconnue')+'). Minotor garde tes changements sur cet appareil : réessaie dans un instant (« Réessayer », en bas de l’écran) ; si ça continue, préviens-nous.'});
 }
 window.addEventListener('online',function(){if(currentUser&&userDataCache&&JD_SYNC.essais&&!saveEnAttente)saveUserData(userDataCache)});
 /* L'écriture retenue par l'anti-rebond part tout de suite quand la page passe en arrière-plan
@@ -39284,8 +39363,8 @@ const B30_DOCS=['hichemgff@gmail.com'];
 function jdEcrireUser(ref,data){
   const F=window.fbFns;
   const e=String((currentUser&&currentUser.email)||'').trim().toLowerCase();
-  if(B30_DOCS.indexOf(e)<0||!F.deleteField||!F.FieldPath)return F.setDoc(ref,data);
-  const copie=Object.assign({},data); delete copie.before30;
+  if(B30_DOCS.indexOf(e)<0||!F.deleteField||!F.FieldPath)return F.setDoc(ref,jdPourEcrire(data));
+  const copie=jdPourEcrire(Object.assign({},data)); delete copie.before30;
   (window._jdCles||[]).forEach(function(k){if(!(k in copie))copie[k]=F.deleteField()});
   const cles=Object.keys(copie);
   return F.setDoc(ref,copie,{mergeFields:cles.map(function(k){return new F.FieldPath(k)})}).then(function(){
@@ -41971,6 +42050,8 @@ function profilRendre(){
       +'<div class="settings-section-title">Mes données</div>'
       +'<div class="pf-pref"><div><b>Une copie de tout ce que tu as saisi</b><span>Comptes, séances, comptabilité, notes : un fichier JSON à garder de côté.</span></div>'
         +'<button type="button" class="settings-btn" onclick="profilExporter()">'+pfIco('dl')+'Télécharger</button></div>'
+      // Récupérer depuis une copie (outils/sauvegarde/) : n'ajoute que ce qui manque.
+      +(typeof sauProfilHTML==='function'?sauProfilHTML():'')
       +'<div class="pf-pref"><div><b>Se déconnecter</b><span>Tes données restent enregistrées sur ton compte.</span></div>'
         +'<button type="button" class="settings-btn pf-sortir" onclick="closeSettings();logout()">'+pfIco('sortir')+'Déconnexion</button></div>'
       // La licence de la bibliothèque des graphiques (Apache 2.0) demande son avis et un lien sur une page du site : ici, et nulle part ailleurs.
@@ -48801,7 +48882,8 @@ async function adminCharger(){
     // Les profils publics donnent un pseudo et une photo aux comptes sans e-mail enregistré.
     try{const sp=await getDocs(collection(window.fbDb,'public'));adminPublic={};sp.forEach(function(x){adminPublic[x.id]=x.data()||{}})}catch(_){adminPublic={}}
     const l=[];
-    snap.forEach(function(doc){l.push({uid:doc.id,data:doc.data()})});
+    // Les carnets compressés se déballent ; la taille stockée de chaque document reste lisible (outils/sauvegarde/).
+    snap.forEach(function(doc){const x=doc.data();l.push({uid:doc.id,data:typeof sauLireStocke==='function'?sauLireStocke(x):x})});
     l.sort(function(a,b){
       return String(a.data.__email||a.uid).localeCompare(String(b.data.__email||b.uid));
     });
@@ -48876,6 +48958,8 @@ function adminQuitterVue(){
   window.saveUserData=adminVueOriginal.save;
   if(window.fbFns&&adminVueOriginal.setDoc)window.fbFns.setDoc=adminVueOriginal.setDoc;
   adminVueOriginal=null;
+  // Une écriture de l'admin attendait la fin de la vue (saveUserData) : elle part maintenant, avec ses propres données.
+  if(JD_SYNC.differe){JD_SYNC.differe=false;try{saveUserData(userDataCache)}catch(_){}}
   const b=document.getElementById('adm-bandeau');
   if(b)b.classList.remove('on');
   switchView('admin');
@@ -51119,7 +51203,7 @@ async function socChargerPartage(){
       const w=[];
       us.forEach(function(x){
         if(x.id===currentUser.uid)return;
-        const d=x.data()||{};
+        const d=jdLu(x.data()||{});
         if(d.social&&d.social.prive)return;
         const PT=socPartageDe(d);
         if(!Object.keys(PT.jours).length)return;
@@ -59570,6 +59654,478 @@ function apSpark(L,o){
   svg+='<polyline class="ap-sp-l ap-t-'+t+'" stroke-width="'+ep+'" points="'+L.map(function(v,i){return X(i)+','+Y(v)}).join(' ')+'"/>';
   return svg+'</svg>';
 }
+/* fflate 0.8.2 (umd/index.js du paquet npm, https://github.com/101arrowz/fflate), recopié tel quel pour les carnets
+   compressés de outils/sauvegarde/sauvegarde.js (deflateSync, inflateSync, strToU8, strFromU8).
+
+   MIT License
+   
+   Copyright (c) 2023 Arjun Barrett
+   
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+   
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+   
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.*/
+!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads").Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on("error",(function(e){return s(e,null)})).on("message",(function(e){return s(null,e)})).on("exit",(function(e){e&&!u&&s(Error("exited with code "+e),null)}));return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate((function(){return o(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)}));var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var l=a(o,0),c=l.b,p=l.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],l=n-t[o],c=u[t[o]-1]++<<l,p=c|(1<<l)-1;c<=p;++c)a[v[c]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},T=function(t){return(t+7)/8|0},D=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var C=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","extra field too long","date not in range 1980-2099","filename too long","stream finishing","invalid zip data"],I=function(t,n,r){var e=Error(n||C[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0;if(!u||r.f&&!r.l)return e||new n(0);var l=!e,p=l||2!=r.i,v=r.i;l&&(e=new n(3*u));var d=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}},g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,C=r.m,U=r.n,F=8*u;do{if(!w){g=S(t,m,1);var E=S(t,m+1,3);if(m+=3,!E){var Z=t[(J=T(m)+4)-4]|t[J-3]<<8,q=J+Z;if(q>u){v&&I(0);break}p&&d(b+Z),e.set(t.subarray(J,q),b),r.b=b+=Z,r.p=m=8*q,r.f=g;continue}if(1==E)w=x,z=k,C=9,U=5;else if(2==E){var O=S(t,m,31)+257,G=S(t,m+10,15)+4,L=O+S(t,m+5,31)+1;m+=14;for(var H=new n(L),j=new n(19),N=0;N<G;++N)j[s[N]]=S(t,m+3*N,7);m+=3*G;var P=M(j),B=(1<<P)-1,Y=y(j,P,1);for(N=0;N<L;){var J,K=Y[S(t,m,B)];if(m+=15&K,(J=K>>4)<16)H[N++]=J;else{var Q=0,R=0;for(16==J?(R=3+S(t,m,3),m+=2,Q=H[N-1]):17==J?(R=3+S(t,m,7),m+=3):18==J&&(R=11+S(t,m,127),m+=7);R--;)H[N++]=Q}}var V=H.subarray(0,O),W=H.subarray(O);C=M(V),U=M(W),w=y(V,C,1),z=y(W,U,1)}else I(1);if(m>F){v&&I(0);break}}p&&d(b+131072);for(var X=(1<<C)-1,$=(1<<U)-1,_=m;;_=m){var tt=(Q=w[A(t,m)&X])>>4;if((m+=15&Q)>F){v&&I(0);break}if(Q||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[N=tt-257]))-1)+h[N],m+=it);var rt=z[A(t,m)&$],et=rt>>4;if(rt||I(3),m+=15&rt,W=c[et],et>3){var it=o[et];W+=A(t,m)&(1<<it)-1,m+=it}if(m>F){v&&I(0);break}p&&d(b+131072);var ot=b+nt;if(b<W){var st=f-W,at=Math.min(W,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-W]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=C,r.d=z,r.n=U)}while(!g);return b!=e.length&&l?D(e,0,b):e.subarray(0,b)},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},E=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},Z=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(!s)return{t:N,l:0};if(1==s){var u=new n(i[0].s+1);return u[i[0].s]=1,{t:u,l:1}}i.sort((function(t,n){return t.f-n.f})),i.push({s:-1,f:25001});var h=i[0],f=i[1],l=0,c=1,p=2;for(i[0]={s:-1,f:h.f+f.f,l:h,r:f};c!=s-1;)h=i[i[l].f<i[p].f?l++:p++],f=i[l!=c&&i[l].f<i[p].f?l++:p++],i[c++]={s:-1,f:h.f+f.f,l:h,r:f};var v=a[0].s;for(o=1;o<s;++o)a[o].s>v&&(v=a[o].s);var d=new r(v+1),g=q(i[c-1],d,0);if(g>e){o=0;var y=0,m=g-e,b=1<<m;for(a.sort((function(t,n){return d[n.s]-d[t.s]||t.f-n.f}));o<s;++o){var w=a[o].s;if(!(d[w]>e))break;y+=b-(1<<g-d[w]),d[w]=e}for(y>>=m;y>0;){var x=a[o].s;d[x]<e?y-=1<<e-d[x]++-1:++o}for(;o>=0&&y;--o){var z=a[o].s;d[z]==e&&(--d[z],++y)}g=e}return{t:new n(d),l:g}},q=function(t,n,r){return-1==t.s?Math.max(q(t.l,n,r+1),q(t.r,n,r+1)):n[t.s]=r},O=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},G=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},L=function(t,n,r){var e=r.length,i=T(n+2);t[i]=255&e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},H=function(t,n,e,a,u,h,f,l,c,p,v){F(n,v++,e),++u[256];for(var d=Z(u,15),g=d.t,x=d.l,k=Z(h,15),M=k.t,S=k.l,A=O(g),T=A.c,D=A.n,C=O(M),I=C.c,U=C.n,q=new r(19),H=0;H<T.length;++H)++q[31&T[H]];for(H=0;H<I.length;++H)++q[31&I[H]];for(var j=Z(q,7),N=j.t,P=j.l,B=19;B>4&&!N[s[B-1]];--B);var Y,J,K,Q,R=p+5<<3,V=G(u,m)+G(h,b)+f,W=G(u,g)+G(h,M)+f+14+3*B+G(q,N)+2*q[16]+3*q[17]+7*q[18];if(c>=0&&R<=V&&R<=W)return L(n,v,t.subarray(c,c+p));if(F(n,v,1+(W<V)),v+=2,W<V){Y=y(g,x,0),J=g,K=y(M,S,0),Q=M;var X=y(N,P,0);for(F(n,v,D-257),F(n,v+5,U-1),F(n,v+10,B-4),v+=14,H=0;H<B;++H)F(n,v+3*H,N[s[H]]);v+=3*B;for(var $=[T,I],_=0;_<2;++_){var tt=$[_];for(H=0;H<tt.length;++H)F(n,v,X[rt=31&tt[H]]),v+=N[rt],rt>15&&(F(n,v,tt[H]>>5&127),v+=tt[H]>>12)}}else Y=w,J=m,K=z,Q=b;for(H=0;H<l;++H){var nt=a[H];if(nt>255){var rt;E(n,v,Y[257+(rt=nt>>18&31)]),v+=J[rt+257],rt>7&&(F(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;E(n,v,K[et]),v+=Q[et],et>3&&(E(n,v,nt>>5&8191),v+=o[et])}else E(n,v,Y[nt]),v+=J[nt]}return E(n,v,Y[256]),v+J[256]},j=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),N=new n(0),P=function(t,s,a,u,h,l){var c=l.z||t.length,v=new n(u+c+5*(1+Math.ceil(c/7e3))+h),d=v.subarray(u,v.length-h),g=l.l,y=7&(l.r||0);if(s){y&&(d[0]=l.r>>3);for(var m=j[s-1],b=m>>13,w=8191&m,x=(1<<a)-1,z=l.p||new r(32768),k=l.h||new r(x+1),M=Math.ceil(a/3),S=2*M,A=function(n){return(t[n]^t[n+1]<<M^t[n+2]<<S)&x},C=new e(25e3),I=new r(288),U=new r(32),F=0,E=0,Z=l.i||0,q=0,O=l.w||0,G=0;Z+2<c;++Z){var N=A(Z),P=32767&Z,B=k[N];if(z[P]=B,k[N]=P,O<=Z){var Y=c-Z;if((F>7e3||q>24576)&&(Y>423||!g)){y=H(t,d,0,C,I,U,E,q,G,Z-G,y),q=F=E=0,G=Z;for(var J=0;J<286;++J)I[J]=0;for(J=0;J<30;++J)U[J]=0}var K=2,Q=0,R=w,V=P-B&32767;if(Y>2&&N==A(Z-V))for(var W=Math.min(b,Y)-1,X=Math.min(32767,Z),$=Math.min(258,Y);V<=X&&--R&&P!=B;){if(t[Z+K]==t[Z+K-V]){for(var _=0;_<$&&t[Z+_]==t[Z+_-V];++_);if(_>K){if(K=_,Q=V,_>W)break;var tt=Math.min(V,_-2),nt=0;for(J=0;J<tt;++J){var rt=Z-V+J&32767,et=rt-z[rt]&32767;et>nt&&(nt=et,B=rt)}}}V+=(P=B)-(B=z[P])&32767}if(Q){C[q++]=268435456|f[K]<<18|p[Q];var it=31&f[K],ot=31&p[Q];E+=i[it]+o[ot],++I[257+it],++U[ot],O=Z+K,++F}else C[q++]=t[Z],++I[t[Z]]}}for(Z=Math.max(Z,O);Z<c;++Z)C[q++]=t[Z],++I[t[Z]];y=H(t,d,g,C,I,U,E,q,G,Z-G,y),g||(l.r=7&y|d[y/8|0]<<3,y-=7,l.h=k,l.p=z,l.i=Z,l.w=O)}else{for(Z=l.w||0;Z<c+g;Z+=65535){var st=Z+65535;st>=c&&(d[y/8|0]=g,st=c),y=L(d,y+1,t.subarray(Z,st))}l.i=c}return D(v,0,u+T(y)+h)},B=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=B[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},J=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},K=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return P(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},Q=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},R=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var l in n+=h,a.prototype)n+=";"+u+".prototype."+l+"="+a.prototype[l];else n+=h}else r[u]=a}return n},V=[],W=function(t){var n=[];for(var r in t)t[r].buffer&&n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},X=function(n,r,e,i){if(!V[e]){for(var o="",s={},a=n.length-1,u=0;u<a;++u)o=R(n[u],o,s);V[e]={c:R(n[a],o,s),e:s}}var h=Q({},V[e].e);return(0,t.default)(V[e].c+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage="+r+"}",e,h,W(h),i)},$=function(){return[n,r,e,i,o,s,h,c,x,k,v,C,y,M,S,A,T,D,I,U,Tt,it,ot]},_=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,j,N,y,F,E,Z,q,O,G,L,H,T,D,P,K,kt,it]},tt=function(){return[pt,gt,ct,Y,B]},nt=function(){return[vt,dt]},rt=function(){return[yt,ct,J]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},st=function(t,n,r,e,i,o){var s=X(r,e,i,(function(t,n){s.terminate(),o(t,n)}));return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},at=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){n.data.length?(t.push(n.data[0],n.data[1]),postMessage([n.data[0].length])):t.flush()}},ut=function(t,n,r,e,i,o,s){var a,u=X(t,e,i,(function(t,r){t?(u.terminate(),n.ondata.call(n,t)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0])):(r[1]&&u.terminate(),n.ondata.call(n,t,r[0],r[1])):s(r)}));u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,!!r),n.queuedSize+=t.length,u.postMessage([t,a=r],[t.buffer])},n.terminate=function(){u.terminate()},o&&(n.flush=function(){u.postMessage([])})},ht=function(t,n){return t[n]|t[n+1]<<8},ft=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},lt=function(t,n){return ft(t,n)+4294967296*ft(t,n+4)},ct=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ct(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},gt=function(t){return 10+(t.filename?t.filename.length+1:0)},yt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=J();i.p(n.dictionary),ct(t,2,i.d())}},mt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function bt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var wt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,i:32768,w:32768,z:32768},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e,32768-e.length),this.s.i=32768-e.length}}return t.prototype.p=function(t,n){this.ondata(K(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2)},t.prototype.flush=function(){this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2},t}();_e.Deflate=wt;var xt=function(){return function(t,n){ut([_,function(){return[at,wt]}],this,bt.call(this,t,n),(function(t){var n=new wt(t.data);onmessage=at(n)}),6,1)}}();function zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_],(function(t){return it(kt(t.data[0],t.data[1]))}),0,r)}function kt(t,n){return K(t,n||{},0,0)}_e.AsyncDeflate=xt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var n=this.s.b,r=U(this.p,this.s,this.o);this.ondata(D(r,n,this.s.b),this.d),this.o=D(r,this.s.b-32768),this.s.b=this.o.length,this.p=D(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t,n){ut([$,function(){return[at,Mt]}],this,bt.call(this,t,n),(function(t){var n=new Mt(t.data);onmessage=at(n)}),7,0)}}();function At(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$],(function(t){return it(Tt(t.data[0],ot(t.data[1])))}),1,r)}function Tt(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=St,_e.inflate=At,_e.inflateSync=Tt;var Dt=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&gt(this.o),n&&8,this.s);this.v&&(pt(r,this.o),this.v=0),n&&(ct(r,r.length-8,this.c.d()),ct(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){ut([_,tt,function(){return[at,wt,Dt]}],this,bt.call(this,t,n),(function(t){var n=new Dt(t.data);onmessage=at(n)}),8,1)}}();function It(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,tt,function(){return[Ut]}],(function(t){return it(Ut(t.data[0],t.data[1]))}),2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=K(t,n,gt(n),8),o=i.length;return pt(i,n),ct(i,o-8,r.d()),ct(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct,_e.gzip=It,_e.compress=It,_e.gzipSync=Ut,_e.compressSync=Ut;var Ft=function(){function t(t,n){this.v=1,this.r=0,Mt.call(this,t,n)}return t.prototype.push=function(t,r){if(Mt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?vt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}Mt.prototype.c.call(this,r),!this.s.f||this.s.l||r||(this.v=T(this.s.p)+9,this.s={i:0},this.o=new n(0),this.push(new n(0),r))},t}();_e.Gunzip=Ft;var Et=function(){return function(t,n){var r=this;ut([$,nt,function(){return[at,Mt,Ft]}],this,bt.call(this,t,n),(function(t){var n=new Ft(t.data);n.onmember=function(t){return postMessage(t)},onmessage=at(n)}),9,0,(function(t){return r.onmember&&r.onmember(t)}))}}();function Zt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,nt,function(){return[qt]}],(function(t){return it(qt(t.data[0],t.data[1]))}),3,r)}function qt(t,r){var e=vt(t);return e+8>t.length&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(dt(t)),r&&r.dictionary)}_e.AsyncGunzip=Et,_e.gunzip=Zt,_e.gunzipSync=qt;var Ot=function(){function t(t,n){this.c=J(),this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(yt(r,this.o),this.v=0),n&&ct(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Zlib=Ot;var Gt=function(){return function(t,n){ut([_,rt,function(){return[at,wt,Ot]}],this,bt.call(this,t,n),(function(t){var n=new Ot(t.data);onmessage=at(n)}),10,1)}}();function Lt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[_,rt,function(){return[Ht]}],(function(t){return it(Ht(t.data[0],t.data[1]))}),4,r)}function Ht(t,n){n||(n={});var r=J();r.p(t);var e=K(t,n,n.dictionary?6:2,4);return yt(e,n),ct(e,e.length-4,r.d()),e}_e.AsyncZlib=Gt,_e.zlib=Lt,_e.zlibSync=Ht;var jt=function(){function t(t,n){Mt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(mt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=jt;var Nt=function(){return function(t,n){ut([$,et,function(){return[at,Mt,jt]}],this,bt.call(this,t,n),(function(t){var n=new jt(t.data);onmessage=at(n)}),11,0)}}();function Pt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),st(t,n,[$,et,function(){return[Bt]}],(function(t){return it(Bt(t.data[0],ot(t.data[1])))}),5,r)}function Bt(t,n){return U(t.subarray(mt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Nt,_e.unzlib=Pt,_e.unzlibSync=Bt;var Yt=function(){function t(t,n){this.o=bt.call(this,t,n)||{},this.G=Ft,this.I=Mt,this.Z=jt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;this.p.length>2&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Yt;var Jt=function(){function t(t,n){Yt.call(this,t,n),this.queuedSize=0,this.G=Et,this.I=St,this.Z=Nt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Yt.prototype.push.call(this,t,n)},t}();function Kt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Zt(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n,r):Pt(t,n,r)}function Qt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?Tt(t,n):Bt(t,n)}_e.AsyncDecompress=Jt,_e.decompress=Kt,_e.decompressSync=Qt;var Rt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=Q(i,s[1]),s=s[0]),s instanceof n?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Rt(s,a,e,i))}},Vt="undefined"!=typeof TextEncoder&&new TextEncoder,Wt="undefined"!=typeof TextDecoder&&new TextDecoder,Xt=0;try{Wt.decode(N,{stream:!0}),Xt=1}catch(t){}var $t=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:D(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},_t=function(){function t(t){this.ondata=t,Xt?this.t=new TextDecoder:this.p=N}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=$t(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=_t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||I(5),this.d&&I(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Vt)return Vt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+(1047552&f)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return D(s,0,a)}function rn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Wt)return Wt.decode(t);var i=$t(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t<6?2:9==t?1:0},on=function(t,n){return n+30+ht(t,n+26)+ht(t,n+28)},sn=function(t,n,r){var e=ht(t,n+28),i=rn(t.subarray(n+46,n+46+e),!(2048&ht(t,n+8))),o=n+46+e,s=ft(t,n+20),a=r&&4294967295==s?an(t,o):[s,ft(t,n+24),ft(t,n+42)],u=a[0],h=a[1],f=a[2];return[ht(t,n+10),u,h,i,o+ht(t,n+30)+ht(t,n+32),f]},an=function(t,n){for(;1!=ht(t,n);n+=4+ht(t,n+2));return[lt(t,n+12),lt(t,n+4),lt(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e>65535&&I(9),n+=e+4}return n},hn=function(t,n,r,e,i,o,s,a){var u=e.length,h=r.extra,f=a&&a.length,l=un(h);ct(t,n,null!=s?33639248:67324752),n+=4,null!=s&&(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag<<1|(o<0&&8),t[n++]=i&&8,t[n++]=255&r.compression,t[n++]=r.compression>>8;var c=new Date(null==r.mtime?Date.now():r.mtime),p=c.getFullYear()-1980;if((p<0||p>119)&&I(10),ct(t,n,p<<25|c.getMonth()+1<<21|c.getDate()<<16|c.getHours()<<11|c.getMinutes()<<5|c.getSeconds()>>1),n+=4,-1!=o&&(ct(t,n,r.crc),ct(t,n+4,o<0?-o-2:o),ct(t,n+8,r.size)),ct(t,n+12,u),ct(t,n+14,l),n+=16,null!=s&&(ct(t,n,f),ct(t,n+6,r.attrs),ct(t,n+10,s),n+=14),t.set(e,n),n+=u,l)for(var v in h){var d=h[v],g=d.length;ct(t,n,+v),ct(t,n+2,g),t.set(d,n+4),n+=4+g}return f&&(t.set(a,n),n+=f),n},fn=function(t,n,r,e,i){ct(t,n,101010256),ct(t,n+8,r),ct(t,n+10,r),ct(t,n+12,e),ct(t,n+16,i)},ln=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=ln;var cn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new wt(n,(function(t,n){r.ondata(null,t,n)})),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=cn;var pn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new xt(n,(function(t,n,e){r.ondata(t,n,e)})),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||I(5),2&this.d)this.ondata(I(4+8*(1&this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,s=o&&nn(o),a=i!=t.filename.length||s&&o.length!=s.length,u=i+un(t.extra)+30;i>65535&&this.ondata(I(11,0,1),null,!1);var h=new n(u);hn(h,0,t,e,a,-1);var f=[h],l=function(){for(var t=0,n=f;t<n.length;t++)r.ondata(null,n[t],!1);f=[]},c=this.d;this.d=0;var p=this.u.length,v=Q(t,{f:e,u:a,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),c){var t=r.u[p+1];t?t.r():r.d=1}c=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,f.push(i),o){var s=new n(16);ct(s,0,134695760),ct(s,4,t.crc),ct(s,8,d),ct(s,12,t.size),f.push(s),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,c&&v.r(),c=1}else c&&l()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i<o.length;i++)e+=46+(h=o[i]).f.length+un(h.extra)+(h.o?h.o.length:0);for(var s=new n(e+22),a=0,u=this.u;a<u.length;a++){var h;hn(s,t,h=u[a],h.f,h.u,-h.c-2,r,h.o),t+=46+h.f.length+un(h.extra)+(h.o?h.o.length:0),r+=h.b}fn(s,t,this.u.length,e,r),this.ondata(null,s,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i={};Rt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),l=[],c=function(){for(var t=0;t<l.length;++t)l[t]()},p=function(t,n){xn((function(){e(t,n)}))};xn((function(){p=e}));var v=function(){var t=new n(u+22),r=a,e=u-a;u=0;for(var i=0;i<h;++i){var o=f[i];try{var s=o.c.length;hn(t,u,o,o.f,o.u,s);var l=30+o.f.length+un(o.extra),c=u+l;t.set(o.c,c),hn(t,a,o,o.f,o.u,s,u,o.m),a+=16+l+(o.m?o.m.length:0),u=c+s}catch(t){return p(t,null)}}fn(t,a,f.length,e,r),p(null,t)};s||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],h=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,b=h.comment,w=b&&nn(b),x=w&&w.length,z=un(h.extra),k=0==h.level?0:8,M=function(r,e){if(r)c(),p(r,null);else{var i=e.length;f[t]=Q(h,{size:g,crc:d.d(),c:e,f:y,m:w,u:m!=n.length||w&&b.length!=x,compression:k}),a+=30+m+z+i,u+=76+2*(m+z)+(x||0)+i,--s||v()}};if(m>65535&&M(I(11,0,1),null),k)if(g<16e4)try{M(null,kt(e,h))}catch(t){M(t,null)}else l.push(zt(e,h,M));else M(null,e)},g=0;g<h;++g)d(g);return c}function gn(t,r){r||(r={});var e={},i=[];Rt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],l=0==f.level?0:8,c=(M=nn(a)).length,p=f.comment,v=p&&nn(p),d=v&&v.length,g=un(f.extra);c>65535&&I(11);var y=l?kt(h,f):h,m=y.length,b=Y();b.p(h),i.push(Q(f,{size:h.length,crc:b.d(),c:y,f:M,m:v,u:c!=a.length||v&&p.length!=d,o:o,compression:l})),o+=30+c+g+m,s+=76+2*(c+g)+(d||0)+m}for(var w=new n(s+22),x=o,z=s-o,k=0;k<i.length;++k){var M;hn(w,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);w.set(M.c,M.o+S),hn(w,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return fn(w,o,i.length,z,x),w}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt((function(n,r){t.ondata(null,n,r)}))}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var bn=function(){function t(t,n){var r=this;n<32e4?this.i=new Mt((function(t,n){r.ondata(null,t,n)})):(this.i=new St((function(t,n,e){r.ondata(t,n,e)})),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=D(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=bn;var wn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=N}return t.prototype.push=function(t,r){var e=this;if(this.onfile||I(5),this.p||I(4),this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,l=this.c,c=l&&this.d,p=function(){var t,n=ft(h,a);if(67324752==n){s=1,u=a,v.d=null,v.c=0;var r=ht(h,a+6),i=ht(h,a+8),o=2048&r,c=8&r,p=ht(h,a+26),d=ht(h,a+28);if(f>a+30+p+d){var g=[];v.k.unshift(g),s=2;var y,m=ft(h,a+18),b=ft(h,a+22),w=rn(h.subarray(a+30,a+=30+p),!o);4294967295==m?(t=c?[-2]:an(h,a),m=t[0],b=t[1]):c&&(m=-1),a+=d,v.c=m;var x={name:w,compression:i,start:function(){if(x.ondata||I(5),m){var t=e.o[i];t||x.ondata(I(14,"unknown compression type "+i,1),null,!1),(y=m<0?new t(w):new t(w,m,b)).ondata=function(t,n,r){x.ondata(t,n,r)};for(var n=0,r=g;n<r.length;n++)y.push(r[n],!1);e.k[0]==g&&e.c?e.d=y:y.push(N,!0)}else x.ondata(null,N,!0)},terminate:function(){y&&y.terminate&&y.terminate()}};m>=0&&(x.size=m,x.originalSize=b),v.onfile(x)}return"break"}if(l){if(134695760==n)return u=a+=12+(-2==l&&8),s=3,v.c=0,"break";if(33639248==n)return u=a-=4,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=N,l<0){var d=h.subarray(0,s?u-12-(-2==l&&8)-(134695760==ft(h,u-16)&&4):a);c?c.push(d,!!s):this.k[+(2==s)].push(d)}if(2&s)return this.push(h.subarray(a),r);this.p=h.subarray(a)}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=wn;var xn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s={},a=function(t,n){xn((function(){e(t,n)}))};xn((function(){a=e}));for(var u=t.length-22;101010256!=ft(t,u);--u)if(!u||t.length-u>65558)return a(I(13,0,1),null),o;var h=ht(t,u+8);if(h){var f=h,l=ft(t,u+16),c=4294967295==l||65535==f;if(c){var p=ft(t,u-12);(c=101075792==ft(t,p))&&(f=h=ft(t,p+32),l=ft(t,p+48))}for(var v=r&&r.filter,d=function(r){var e=sn(t,l,c),u=e[0],f=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);l=g;var m=function(t,n){t?(o(),a(t,null)):(n&&(s[d]=n),--h||a(null,s))};if(!v||v({name:d,size:f,originalSize:p,compression:u}))if(u)if(8==u){var b=t.subarray(y,y+f);if(p<524288||f>.8*p)try{m(null,Tt(b,{out:new n(p)}))}catch(t){m(t,null)}else i.push(At(b,{size:p},m))}else m(I(14,"unknown compression type "+u,1),null);else m(null,D(t,y,y+f));else m(null,null)},g=0;g<f;++g)d()}else a(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ft(t,i);--i)(!i||t.length-i>65558)&&I(13);var o=ht(t,i+8);if(!o)return{};var s=ft(t,i+16),a=4294967295==s||65535==o;if(a){var u=ft(t,i-12);(a=101075792==ft(t,u))&&(o=ft(t,u+32),s=ft(t,u+48))}for(var h=r&&r.filter,f=0;f<o;++f){var l=sn(t,s,a),c=l[0],p=l[1],v=l[2],d=l[3],g=l[4],y=on(t,l[5]);s=g,h&&!h({name:d,size:p,originalSize:v,compression:c})||(c?8==c?e[d]=Tt(t.subarray(y,y+p),{out:new n(v)}):I(14,"unknown compression type "+c):e[d]=D(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});
+/* ══════════ La sauvegarde : rien ne se perd (outils/sauvegarde/, 23 octobre 2026) ══════════
+   Bug rapporté par l'utilisateur le 23 octobre 2026 : « tout ce que j'ai enregistré depuis 3 jours s'est effacé » (le compte
+   de Hichem). Firestore refuse d'écrire un document de plus de 1 Mio, et le document users/{uid} porte tout : les carnets de
+   trades (la synchro Tradovate les remplit chaque jour, l'historique importé à la liaison, une copie par compte d'un groupe
+   linké) en prennent la plus grande part. La limite atteinte, chaque écriture du document entier était refusée : l'app gardait
+   les changements en mémoire seulement (une fenêtre une fois par visite, puis la pastille « Échec »), et recharger la page
+   ramenait la version du serveur. Les parades :
+   1. Les carnets compressés (sauEmballer / sauDeballer) : au-delà de 450 Ko, chaque carnet d'au moins 20 trades part en une
+      seule chaîne (tv.tz = « z1: » + le JSON de ses trades compressé par DEFLATE — fflate —, en base64 ; tv.tn = leur nombre).
+      En mémoire rien ne change (tv.trades) : la transformation ne vit qu'au bord. Chaque lecture du document (le chargement,
+      la transaction, l'écoute, l'admin) déballe ; chaque écriture emballe (sauPourEcrire). Une chaîne n'est jamais écrite
+      sans avoir été relue à l'identique ; un carnet qu'on ne sait pas lire garde sa chaîne et n'est jamais réécrit.
+   2. Ce qui part est propre (sauPropre) : une copie JSON — ni « undefined » (Firestore refuserait tout le document), ni
+      fonction ; before30 passe tel quel.
+   3. La copie de secours (sauGarder, sauGarderVite, sauRestaurer) : une écriture refusée laisse une copie des données et de
+      la base des fusions dans IndexedDB (minotor-secours) ; la page qui se cache ou se ferme pendant qu'une écriture attend,
+      est en route (sauDebut) ou a échoué en laisse une dans localStorage (jd-secours:…, compressée) — IndexedDB n'a pas le
+      temps de finir quand la page se ferme, localStorage écrit tout de suite. Au chargement suivant, chaque copie est
+      fusionnée à trois voies avec ce que le serveur a (jdFusion) et repart ; une fenêtre le dit.
+   4. Le bandeau (#sau-b) : tant qu'une écriture échoue, il reste en bas de l'écran, dit pourquoi et propose « Réessayer » ; à
+      85 % de la limite, il prévient. Et « Récupérer depuis une copie » (Mon profil → Mes données) : un fichier « Télécharger »
+      d'avant, dont Minotor n'ajoute que ce qui manque, sans rien retirer ni remplacer. */
+var SAU={seuil:450*1024, min:20, limite:1048576, alerte:.85, emb:{}, deb:{}, illisibles:{}, b30:0, taille:0,
+  echec:null, garde:false, gardeAt:0, aEffacer:[], file:null, idb:null, tab:Math.random().toString(36).slice(2,10), vol:0, dernierVite:null,
+  tailles:(typeof WeakMap==='function')?new WeakMap():null, ferme:false};
+
+/* ── 1. La taille d'un document, comme Firestore la compte (un peu par excès) : une chaîne = ses octets UTF-8 + 1, un
+   nombre 8, un booléen ou null 1, chaque clé ses octets + 1 ; 32 octets et le nom pour le document. ── */
+function sauOctets(s){
+  var n=s.length;
+  for(var i=0;i<s.length;i++){var c=s.charCodeAt(i);if(c<0x80)continue;n+=(c<0x800||(c>=0xD800&&c<=0xDFFF))?1:2}
+  return n;
+}
+function sauTaille(v){
+  if(v===null||v===undefined)return 1;
+  var t=typeof v;
+  if(t==='string')return sauOctets(v)+1;
+  if(t==='number')return 8;
+  if(t==='boolean')return 1;
+  if(Array.isArray(v)){var a=0;for(var i=0;i<v.length;i++)a+=sauTaille(v[i]);return a}
+  if(t==='object'){var o=0;for(var k in v){if(Object.prototype.hasOwnProperty.call(v,k)&&v[k]!==undefined)o+=sauOctets(k)+1+sauTaille(v[k])}return o}
+  return 0;
+}
+// Le document entier tel qu'il serait stocké : before30 compte (il vit dans le même document) même quand on ne l'écrit pas.
+function sauTailleDoc(doc){return 64+sauTaille(doc)+(doc&&doc.before30===undefined?SAU.b30:0)}
+
+/* ── 2. Les carnets compressés ── */
+function sauDispo(){return typeof fflate!=='undefined'&&!!fflate&&typeof fflate.deflateSync==='function'&&typeof fflate.inflateSync==='function'}
+function sauB64(u){var s='',P=0x8000;for(var i=0;i<u.length;i+=P)s+=String.fromCharCode.apply(null,u.subarray(i,i+P));return btoa(s)}
+function sauDeB64(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+// La chaîne JSON des trades d'un carnet compressé.
+function sauLireZ(z){
+  if(typeof z!=='string'||z.slice(0,3)!=='z1:')throw new Error('carnet : format inconnu');
+  return fflate.strFromU8(fflate.inflateSync(sauDeB64(z.slice(3))));
+}
+// La chaîne d'un carnet, gardée tant que ses trades ne changent pas (une écriture par seconde ne recompresse rien).
+function sauZ(cle,trades){
+  var s=JSON.stringify(trades), m=SAU.emb[cle];
+  if(m&&m.s===s)return m.z;
+  var z='z1:'+sauB64(fflate.deflateSync(fflate.strToU8(s),{level:6}));
+  if(sauLireZ(z)!==s)throw new Error('carnet : la relecture ne redonne pas les mêmes trades');
+  SAU.emb[cle]={s:s,z:z};
+  return z;
+}
+// Chaque carnet d'un document : accounts[compte][phase].tv.
+function sauCarnets(doc,fn){
+  var A=doc&&doc.accounts;if(!A||typeof A!=='object')return;
+  Object.keys(A).forEach(function(k){
+    var a=A[k];if(!a||typeof a!=='object'||Array.isArray(a))return;
+    Object.keys(a).forEach(function(ph){
+      var pd=a[ph];if(!pd||typeof pd!=='object'||Array.isArray(pd))return;
+      var tv=pd.tv;if(!tv||typeof tv!=='object'||Array.isArray(tv))return;
+      fn(tv,k+'|'+ph);
+    });
+  });
+}
+/* Emballe une copie (déjà propre) avant l'écriture : rien sous 450 Ko ; au-delà, chaque carnet d'au moins 20 trades. Un
+   carnet qui porte encore sa chaîne (on n'a pas su la lire ici) n'est jamais touché. */
+function sauEmballer(doc){
+  if(!doc||typeof doc!=='object'||!doc.accounts||typeof doc.accounts!=='object'||!sauDispo())return doc;
+  if(sauTailleDoc(doc)>=SAU.seuil){
+    sauCarnets(doc,function(tv,cle){
+      if(typeof tv.tz==='string')return;
+      if(!Array.isArray(tv.trades)||tv.trades.length<SAU.min)return;
+      try{tv.tz=sauZ(cle,tv.trades);tv.tn=tv.trades.length;delete tv.trades}
+      catch(e){console.error('carnet non compressé ('+cle+') :',e)}
+    });
+  }
+  return doc;
+}
+/* Déballe un document lu (snap.data() : un objet neuf à chaque lecture), en place. Une version d'avant qui a écrit des
+   trades à côté de la chaîne : ils s'ajoutent (par identifiant). Une chaîne illisible reste telle quelle. */
+function sauDeballer(doc){
+  if(!doc||typeof doc!=='object')return doc;
+  if(doc.before30!==undefined){try{SAU.b30=sauTaille(doc.before30)+9}catch(_){}}
+  sauCarnets(doc,function(tv,cle){
+    if(typeof tv.tz!=='string')return;
+    if(!sauDispo()){SAU.illisibles[cle]=1;return}
+    var L,s;
+    try{
+      var m=SAU.deb[cle];
+      s=(m&&m.z===tv.tz)?m.s:sauLireZ(tv.tz);
+      L=JSON.parse(s);
+      if(!Array.isArray(L))throw new Error('carnet : pas une liste');
+      SAU.deb[cle]={z:tv.tz,s:s};
+    }catch(e){console.error('carnet illisible ('+cle+') :',e);SAU.illisibles[cle]=1;return}
+    var plus=Array.isArray(tv.trades)?tv.trades:[];
+    if(plus.length){
+      var vus={};L.forEach(function(t){if(t&&t.id!=null)vus[String(t.id)]=1});
+      plus=plus.filter(function(t){return t&&(t.id==null||!vus[String(t.id)])});
+      if(plus.length){L=L.concat(plus);if(typeof tvTrier==='function')L=tvTrier(L)}
+    }
+    if(!plus.length)SAU.emb[cle]={s:s,z:tv.tz};          // la même chaîne repartira telle quelle
+    tv.trades=L;delete tv.tz;delete tv.tn;
+    delete SAU.illisibles[cle];
+  });
+  return doc;
+}
+// Pour l'admin : la taille stockée d'un document lu (avant d'être déballé), et la part de ses carnets.
+function sauLireStocke(doc){
+  if(!doc||typeof doc!=='object')return doc;
+  var t=null;
+  try{
+    var tv=0;sauCarnets(doc,function(x){if(typeof x.tz==='string'||Array.isArray(x.trades))tv+=sauOctets(JSON.stringify(x))});
+    t={tot:sauOctets(JSON.stringify(doc)),tv:tv};
+  }catch(_){t=null}
+  sauDeballer(doc);
+  if(t&&SAU.tailles)SAU.tailles.set(doc,t);
+  return doc;
+}
+function sauTailleDe(doc){return (SAU.tailles&&doc&&SAU.tailles.get(doc))||null}
+
+/* ── 3. Ce qui part : une copie JSON propre (ni undefined, ni fonction), before30 tel quel, puis emballée ── */
+function sauPropre(d){
+  if(!d||typeof d!=='object')return d;
+  var o={},b30;
+  Object.keys(d).forEach(function(k){if(k==='before30')b30=d[k];else o[k]=d[k]});
+  var c=JSON.parse(JSON.stringify(o));
+  if(b30!==undefined)c.before30=b30;
+  return c;
+}
+function sauPourEcrire(d){
+  var c=sauEmballer(sauPropre(d));
+  try{SAU.taille=sauTailleDoc(c)}catch(_){}
+  return c;
+}
+
+/* ── 4. La copie de secours (IndexedDB « minotor-secours », une copie par onglet) ── */
+function sauIdb(){
+  if(SAU.idb)return SAU.idb;
+  SAU.idb=new Promise(function(ok,ko){
+    try{
+      if(typeof indexedDB==='undefined'){ko(new Error('IndexedDB absent'));return}
+      var r=indexedDB.open('minotor-secours',1);
+      r.onupgradeneeded=function(){var db=r.result;if(!db.objectStoreNames.contains('copies'))db.createObjectStore('copies',{keyPath:'id'})};
+      r.onsuccess=function(){ok(r.result)};
+      r.onerror=function(){ko(r.error)};
+      r.onblocked=function(){ko(new Error('IndexedDB bloqué'))};
+    }catch(e){ko(e)}
+  });
+  SAU.idb.catch(function(){SAU.idb=null});
+  return SAU.idb;
+}
+// Les opérations passent l'une après l'autre : une copie posée puis effacée l'est dans cet ordre.
+function sauFile(fn){
+  var p=(SAU.file||Promise.resolve()).then(fn,fn);
+  SAU.file=p.catch(function(){});
+  return p;
+}
+function sauTx(mode,fn){
+  return sauIdb().then(function(db){return new Promise(function(ok,ko){
+    var t=db.transaction('copies',mode), st=t.objectStore('copies'), r;
+    try{r=fn(st)}catch(e){ko(e);return}
+    t.oncomplete=function(){ok(r&&typeof r==='object'&&'result' in r?r.result:r)};
+    t.onerror=function(){ko(t.error)};t.onabort=function(){ko(t.error)};
+  })});
+}
+function sauEnVue(){return !(typeof adminVueActive==='function'&&adminVueActive())}
+// Une copie de ce que cet onglet n'a pas pu écrire (elle remplace sa précédente et celles qu'il a reprises au chargement).
+function sauGarder(raison){
+  if(typeof currentUser==='undefined'||!currentUser||!userDataCache||!sauEnVue())return Promise.resolve(false);
+  var rec;
+  try{
+    rec={id:currentUser.uid+'|'+SAU.tab,uid:currentUser.uid,email:String(currentUser.email||''),at:Date.now(),raison:String(raison||''),
+      v:JD_SYNC.v,base:JD_SYNC.base?JSON.stringify(JD_SYNC.base):null,data:JSON.stringify(userDataCache)};
+  }catch(e){console.warn('copie de secours :',e);return Promise.resolve(false)}
+  SAU.garde=true;
+  var vieux=SAU.aEffacer.slice();SAU.aEffacer=[];
+  return sauFile(function(){return sauTx('readwrite',function(st){vieux.forEach(function(id){if(id!==rec.id)st.delete(id)});return st.put(rec)})})
+    .then(function(){sauRetirerLs(vieux.filter(function(id){return id!==rec.id}));SAU.gardeAt=rec.at;sauBandeau();return true},
+      function(e){SAU.aEffacer=SAU.aEffacer.concat(vieux);console.warn('copie de secours :',e);sauGarderVite(raison);sauBandeau();return false});
+}
+/* La copie rapide, quand la page se cache ou se ferme : localStorage écrit tout de suite (une copie posée dans IndexedDB à
+   ce moment-là n'a pas le temps de finir : la page rechargée ne la trouvait pas). Les données et la base, compressées
+   (fflate), une par onglet ; la même copie n'est pas réécrite (visibilitychange puis pagehide). */
+var SAU_LS='jd-secours:';
+function sauLsCle(id){return SAU_LS+id}
+function sauRetirerLs(ids){(ids||[]).forEach(function(id){try{localStorage.removeItem(sauLsCle(id))}catch(_){}})}
+function sauGarderVite(raison){
+  if(typeof currentUser==='undefined'||!currentUser||!userDataCache||!sauEnVue())return false;
+  try{
+    var s=JSON.stringify({v:JD_SYNC.v,base:JD_SYNC.base||null,data:userDataCache});
+    if(s===SAU.dernierVite)return true;
+    var rec={id:currentUser.uid+'|'+SAU.tab,uid:currentUser.uid,email:String(currentUser.email||''),at:Date.now(),raison:String(raison||''),
+      z:sauDispo()?'z1:'+sauB64(fflate.deflateSync(fflate.strToU8(s),{level:4})):s};
+    localStorage.setItem(sauLsCle(rec.id),JSON.stringify(rec));
+    SAU.dernierVite=s;SAU.garde=true;if(!SAU.gardeAt)SAU.gardeAt=rec.at;
+    return true;
+  }catch(e){console.warn('copie de secours (rapide) :',e);return false}
+}
+// Les copies de ce compte dans localStorage.
+function sauLsCopies(uid){
+  var L=[];
+  try{
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);if(!k||k.indexOf(SAU_LS+uid+'|')!==0)continue;
+      try{var o=JSON.parse(localStorage.getItem(k));if(o&&o.uid===uid&&typeof o.z==='string')L.push(o)}catch(_){}
+    }
+  }catch(_){}
+  return L;
+}
+// Les données et la base d'une copie (IndexedDB : deux chaînes JSON ; localStorage : une chaîne compressée).
+function sauRecLire(r){
+  if(typeof r.z==='string'){var o=JSON.parse(r.z.slice(0,3)==='z1:'?sauLireZ(r.z):r.z);return {D:o.data,B:o.base||null}}
+  return {D:JSON.parse(r.data),B:r.base?JSON.parse(r.base):null};
+}
+// Une écriture réussie : la copie de cet onglet (et celles reprises au chargement) ne sert plus.
+function sauEffacer(){
+  if(!SAU.garde&&!SAU.aEffacer.length)return;
+  var ids=SAU.aEffacer.slice();SAU.aEffacer=[];
+  if(SAU.garde&&typeof currentUser!=='undefined'&&currentUser)ids.push(currentUser.uid+'|'+SAU.tab);
+  SAU.garde=false;SAU.gardeAt=0;SAU.dernierVite=null;
+  sauSupprimer(ids);
+}
+function sauSupprimer(ids){
+  if(!ids||!ids.length)return;
+  sauRetirerLs(ids);
+  sauFile(function(){return sauTx('readwrite',function(st){ids.forEach(function(id){st.delete(id)})})}).catch(function(){});
+}
+/* Au chargement : les copies de ce compte (de cet appareil) se fusionnent avec ce que le serveur a — à trois voies avec la
+   base qu'elles gardent (ce qui a changé ici l'emporte, ce qui a changé ailleurs reste), sinon en n'ajoutant que ce qui
+   manque. Rend les données fusionnées, ou null. */
+async function sauRestaurer(uid,brut){
+  var L=[];
+  try{L=await sauFile(function(){return sauTx('readonly',function(st){return st.getAll()})})}catch(e){L=[]}
+  L=(L||[]).filter(function(r){return r&&r.uid===uid&&typeof r.data==='string'}).concat(sauLsCopies(uid)).sort(function(a,b){return a.at-b.at});
+  if(!L.length)return null;
+  var cur=brut, n=0, der=0, ids=[];
+  L.forEach(function(r){
+    var D,B=null;
+    // Une copie illisible (fflate absent, chaîne abîmée) reste là : elle n'est ni reprise ni effacée.
+    try{var X=sauRecLire(r);D=X.D;B=X.B;if(!D||typeof D!=='object')throw new Error('copie vide')}catch(e){console.warn('copie de secours illisible :',e);return}
+    if(ids.indexOf(r.id)<0)ids.push(r.id);
+    sauDeballer(D);if(B)sauDeballer(B);
+    if(jdCanon(D)===jdCanon(cur))return;
+    var b30=cur.before30, T;
+    if(B)T=jdFusion(D,cur,B).T;
+    else{T=jdCopie(cur);sauUnion(T,D)}
+    if(b30!==undefined)T.before30=b30;else delete T.before30;
+    if(jdCanon(T)===jdCanon(cur))return;
+    cur=T;n++;der=Math.max(der,r.at||0);
+  });
+  // Rien à reprendre (le serveur a déjà tout) : les copies s'effacent tout de suite ; sinon, après la première écriture réussie.
+  if(!n){sauSupprimer(ids);return null}
+  SAU.aEffacer=SAU.aEffacer.concat(ids);
+  SAU.restaure={n:n,at:der};
+  setTimeout(sauDireRestaure,2600);
+  return cur;
+}
+function sauQuand(ms){
+  try{
+    var d=new Date(ms), j=d.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris',weekday:'long',day:'numeric',month:'long'}),
+      h=d.toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});
+    return 'le '+j+' à '+h;
+  }catch(_){return ''}
+}
+function sauDireRestaure(){
+  var R=SAU.restaure;if(!R||typeof jdAlerte!=='function')return;
+  SAU.restaure=null;
+  jdAlerte({titre:'Tes changements sont revenus',type:'ok',
+    texte:'Des changements faits sur cet appareil'+(R.at?' (jusqu’au '+sauQuand(R.at).replace(/^le /,'')+')':'')+' n’étaient pas arrivés jusqu’au serveur. Minotor les avait gardés : ils sont de nouveau là, et partent maintenant.'});
+}
+
+/* ── 5. Ce que l'écriture dit : réussie, refusée (le bandeau, la copie) ── */
+function sauRaison(e){
+  var code=String((e&&e.code)||''), msg=String((e&&e.message)||e||'');
+  if(/maximum|exceeds|too (?:large|big)/i.test(msg))return 'gros';
+  if(/unavailable|deadline|network|offline|failed to get|timeout/i.test(code+' '+msg))return 'reseau';
+  if(/resource-exhausted|quota/i.test(code+' '+msg))return 'quota';
+  if(/permission/i.test(code+' '+msg))return 'droits';
+  if(/invalid|unsupported|nested arrays/i.test(code+' '+msg))return 'donnee';
+  return 'autre';
+}
+// Une écriture part (saveUserData) : tant qu'elle est en route, la page qui se ferme garde une copie (sauQuitte).
+function sauDebut(){SAU.vol=(SAU.vol||0)+1}
+function sauFin(){SAU.vol=Math.max(0,(SAU.vol||0)-1)}
+function sauReussi(){
+  sauFin();
+  var avant=!!SAU.echec;SAU.echec=null;
+  // Une autre écriture encore en route (plus récente) : la copie reste jusqu'à elle.
+  if(!SAU.vol)sauEffacer();
+  if(avant||document.getElementById('sau-b'))sauBandeau();
+}
+function sauEchoue(e){
+  sauFin();
+  var code=String((e&&e.code)||''), msg=String((e&&e.message)||e||'');
+  SAU.echec={code:code,msg:msg.slice(0,400),r:sauRaison(e),at:SAU.echec?SAU.echec.at:Date.now(),n:(SAU.echec?SAU.echec.n:0)+1};
+  sauGarder(SAU.echec.r);
+  // Hors ligne, l'écriture repart seule (jdEchec) : le bandeau attend la deuxième fois.
+  if(SAU.echec.r!=='reseau'||SAU.echec.n>1)sauBandeau();
+}
+// La page se cache ou se ferme pendant qu'une écriture attend, est en route ou a échoué : une copie, au cas où elle
+// n'irait pas au bout (une page fermée emporte l'écriture en route ; l'écriture qui aboutit ensuite efface la copie).
+function sauQuitte(){
+  if(SAU.echec||SAU.vol>0||(typeof saveEnAttente!=='undefined'&&saveEnAttente)){if(!sauGarderVite('page cachée'))sauGarder('page cachée')}
+}
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')sauQuitte()});
+window.addEventListener('pagehide',sauQuitte);
+
+var SAU_TXT={
+  gros:'Ton espace dépasse la taille maximale d’un document (1 Mo).',
+  reseau:'Le serveur ne répond pas pour l’instant : ils partiront dès que la connexion revient.',
+  quota:'Le serveur est saturé pour l’instant : Minotor réessaie toutes les minutes.',
+  droits:'Le serveur a refusé l’écriture (droits).',
+  donnee:'Le serveur a refusé une donnée de ton espace.',
+  autre:'Le serveur a refusé l’écriture.'
+};
+function sauBandeau(){
+  var b=document.getElementById('sau-b'), E=SAU.echec, P=!E&&SAU.taille>SAU.limite*SAU.alerte&&!SAU.ferme;
+  if(!E&&!P){if(b)b.hidden=true;return}
+  if(!b){
+    b=document.createElement('div');b.id='sau-b';b.className='sau-b';b.setAttribute('role','status');b.setAttribute('aria-live','polite');
+    b.setAttribute('data-casse','non');b.setAttribute('data-lx','non');document.body.appendChild(b);
+  }
+  var ic='<span class="sau-i" aria-hidden="true">!</span>', h;
+  if(E){
+    var garde=SAU.gardeAt?'Ils sont gardés sur cet appareil depuis '+sauHeure(SAU.gardeAt)+' : garde cette page ouverte ou reviens plus tard, rien ne se perd.'
+      :'Garde cette page ouverte : Minotor les garde en mémoire.';
+    h=ic+'<div class="sau-t"><b>Tes changements ne sont pas encore enregistrés</b><span data-tip="'+esc(E.msg||E.code)+'">'+esc(SAU_TXT[E.r]||SAU_TXT.autre)+' '+esc(garde)+'</span></div>'
+      +'<button type="button" class="sau-btn" onclick="sauReessayer()">Réessayer</button>';
+    b.className='sau-b ko';
+  }else{
+    h=ic+'<div class="sau-t"><b>Ton espace est presque plein</b><span>'+esc(Math.round(SAU.taille/1024))+' Ko sur 1 024 Ko : les carnets de trades en prennent la plus grande part. Préviens-nous, on t’aide à faire de la place.</span></div>'
+      +'<button type="button" class="sau-x" aria-label="Fermer" onclick="SAU.ferme=true;sauBandeau()">×</button>';
+    b.className='sau-b att';
+  }
+  if(b.innerHTML!==h)b.innerHTML=h;
+  b.hidden=false;
+}
+function sauHeure(ms){try{return new Date(ms).toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'})}catch(_){return ''}}
+function sauReessayer(){
+  var b=document.querySelector('#sau-b .sau-btn');if(b){b.disabled=true;b.textContent='Envoi…'}
+  try{JD_SYNC.essais=0;JD_SYNC.alerte=''}catch(_){}
+  if(userDataCache&&typeof saveUserData==='function'){saveUserData(userDataCache);if(typeof saveVider==='function')saveVider()}
+  setTimeout(function(){var x=document.querySelector('#sau-b .sau-btn');if(x){x.disabled=false;x.textContent='Réessayer'}},2500);
+}
+
+/* ── 6. Récupérer depuis une copie : n'ajoute que ce qui manque (jamais rien de retiré ni de remplacé) ── */
+// La clé des éléments d'une liste : 'id' (lignes, trades, règles…), 'date' (les séances), sinon rien (la liste reste telle quelle).
+function sauCleListe(L){
+  if(!L.length||!L.every(function(x){return x&&typeof x==='object'&&!Array.isArray(x)}))return null;
+  if(L.every(function(x){return x.id!=null&&x.id!==''}))return 'id';
+  if(L.every(function(x){return typeof x.date==='string'}))return 'date';
+  return null;
+}
+function sauCleDe(x,cle){return cle==='date'?String(x.date)+(x.sw?'|sw':''):String(x.id)}
+function sauVide(v){return v===undefined||v===null||v===''}
+function sauCompter(st,ch,n){
+  var c=ch.join('.');
+  if(/^accounts\.[^.]+$/.test(c))st.comptes+=n;
+  else if(/^accounts\.[^.]+\.[^.]+\.days$/.test(c))st.seances+=n;
+  else if(/\.tv\.trades$/.test(c))st.trades+=n;
+  else if(/^accounting\.(expenses|payouts)$/.test(c))st.lignes+=n;
+  else if(/^rituals\.[^.]+$/.test(c))st.equations+=n;
+  else if(/^risk\.days\.[^.]+$/.test(c))st.bilans+=n;
+  else st.autres+=n;
+  st.n+=n;
+}
+function sauUnion(c,p,st,ch){
+  st=st||{n:0,comptes:0,seances:0,trades:0,lignes:0,equations:0,bilans:0,autres:0};ch=ch||[];
+  if(Array.isArray(c)&&Array.isArray(p)){
+    if(!p.length)return st;
+    if(!c.length){p.forEach(function(x){c.push(jdCopie(x))});sauCompter(st,ch,p.length);return st}
+    var cle=sauCleListe(c);if(!cle||sauCleListe(p)!==cle)return st;
+    var idx={};c.forEach(function(x){var k=sauCleDe(x,cle);if(!(k in idx))idx[k]=x});
+    var n=0;
+    p.forEach(function(x){
+      var k=sauCleDe(x,cle);
+      if(k in idx){if(typeof idx[k]==='object'&&typeof x==='object')sauUnion(idx[k],x,st,ch.concat([k]));return}
+      var cp=jdCopie(x);idx[k]=cp;n++;
+      if(cle==='date'){var at=c.findIndex(function(y){return y&&typeof y.date==='string'&&y.date>x.date});if(at<0)c.push(cp);else c.splice(at,0,cp)}
+      else c.push(cp);
+    });
+    if(n){
+      sauCompter(st,ch,n);
+      if(ch[ch.length-1]==='trades'&&typeof tvTrier==='function'){var s=tvTrier(c);c.length=0;s.forEach(function(x){c.push(x)})}
+    }
+    return st;
+  }
+  if(c&&p&&typeof c==='object'&&typeof p==='object'&&!Array.isArray(c)&&!Array.isArray(p)){
+    Object.keys(p).forEach(function(k){
+      if(!ch.length&&(k==='before30'||k==='_v'||k==='__email'))return;
+      var v=p[k];if(sauVide(v))return;
+      if(!(k in c)||sauVide(c[k])){c[k]=jdCopie(v);sauCompter(st,ch.concat([k]),1);return}
+      if(typeof c[k]==='object'&&typeof v==='object')sauUnion(c[k],v,st,ch.concat([k]));
+    });
+  }
+  return st;
+}
+function sauProfilHTML(){
+  return '<div class="pf-pref sau-pf"><div><b>Récupérer depuis une copie</b><span>Un fichier téléchargé ici avant : Minotor n’y prend que ce qui manque à ton espace (séances, trades, comptabilité…), sans rien retirer ni remplacer.</span></div>'
+    +'<label class="settings-btn sau-imp">'+(typeof pfIco==='function'?pfIco('dl'):'')+'Choisir le fichier<input type="file" accept="application/json,.json" onchange="sauImporter(this)"></label></div>';
+}
+function sauResume(st){
+  var L=[];
+  if(st.comptes)L.push(st.comptes+' compte'+(st.comptes>1?'s':''));
+  if(st.seances)L.push(st.seances+' séance'+(st.seances>1?'s':''));
+  if(st.trades)L.push(st.trades+' trade'+(st.trades>1?'s':''));
+  if(st.lignes)L.push(st.lignes+' ligne'+(st.lignes>1?'s':'')+' de comptabilité');
+  if(st.equations)L.push(st.equations+' équation'+(st.equations>1?'s':'')+' du risque');
+  if(st.bilans)L.push(st.bilans+' bilan'+(st.bilans>1?'s':'')+' de Discipline');
+  if(st.autres)L.push(st.autres+' autre'+(st.autres>1?'s':'')+' élément'+(st.autres>1?'s':''));
+  return L;
+}
+async function sauImporter(inp){
+  var f=inp&&inp.files&&inp.files[0];if(inp)inp.value='';
+  if(!f)return;
+  var P;
+  try{P=JSON.parse(await f.text())}catch(e){jdAlerte({titre:'Ce fichier ne se lit pas',type:'err',texte:'Choisis le fichier JSON téléchargé dans Mon profil → Mes données (« minotor-mes-donnees-… »).'});return}
+  if(!P||typeof P!=='object'||Array.isArray(P)||!(P.accounts||P.accounting)){jdAlerte({titre:'Ce n’est pas une copie de Minotor',type:'err',texte:'Choisis le fichier téléchargé dans Mon profil → Mes données (« minotor-mes-donnees-… »).'});return}
+  sauDeballer(P);
+  var d=getUserData();if(!d)return;
+  var moi=String((typeof currentUser!=='undefined'&&currentUser&&currentUser.email)||'').toLowerCase(), sien=String(P.__email||'').toLowerCase();
+  if(sien&&moi&&sien!==moi){
+    var go=await jdConfirmer({titre:'Cette copie vient d’un autre compte',texte:'Elle a été téléchargée sur le compte '+sien+'. L’ajouter quand même à ton espace ?',ok:'L’ajouter',annuler:'Annuler'});
+    if(!go)return;
+  }
+  var T=jdCopie(d), st=sauUnion(T,P);
+  if(!st.n){jdAlerte({titre:'Rien ne manque',type:'ok',texte:'Tout ce que contient cette copie est déjà dans ton espace.'});return}
+  var ok=await jdConfirmer({titre:'Ajouter ce qui manque ?',texte:'La copie apporte '+sauResume(st).join(', ')+'. Rien de ce qui est déjà là n’est retiré ni remplacé.',ok:'Ajouter',annuler:'Annuler'});
+  if(!ok)return;
+  sauUnion(d,P);
+  try{if(typeof ensureAccountingShape==='function')ensureAccountingShape(d)}catch(_){}
+  saveUserData(d);if(typeof saveVider==='function')saveVider();
+  try{if(typeof jdSyncVue==='function')jdSyncVue()}catch(_){}
+  jdAlerte({titre:'C’est fait',type:'ok',texte:sauResume(st).join(', ')+' ajouté'+(st.n>1?'s':'')+' à ton espace.'});
+}
 /* ═══ COMPARATEUR DE PROP FIRMS ═══════════════════════════════════════
    Les données vivent dans Firestore, une fiche par firme :
      firmes/{id}        la firme, ses formules d'évaluation (evals) et ses
@@ -62502,7 +63058,10 @@ function admLecture(u){
   L.jours=Object.keys(jours).sort(); L.premSeance=L.jours[0]||''; L.derSeance=L.jours[L.jours.length-1]||'';
   L.fx={}; ADM_FX.forEach(function(f){var r={n:0,der:''};try{r=f.lit(d,L)||r}catch(_){}L.fx[f.id]=r});
   L.nFx=ADM_FX.filter(function(f){return L.fx[f.id].n>0}).length;
-  L.taille=admOctets(d);
+  // La taille stockée (outils/sauvegarde/ : les carnets compressés sont déballés à la lecture, leur poids réel est gardé).
+  var St=typeof sauTailleDe==='function'?sauTailleDe(d):null;
+  L.taille=St?St.tot:admOctets(d);
+  if(St)L.tailleTv=St.tv;
   if(ADM_MEMO)ADM_MEMO.set(d,L);
   return L;
 }

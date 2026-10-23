@@ -1,0 +1,33 @@
+/* ══════════ La sauvegarde (outils/sauvegarde/) : le bandeau d'une écriture qui échoue, récupérer depuis une copie ══════════
+   Le bandeau reste en bas de l'écran tant qu'une écriture est refusée (ou que l'espace approche 1 Mo) : la plaque de verre
+   d'Apple, une pastille ronde (rouge : pas enregistré ; orange : presque plein), le titre, la raison, « Réessayer ». */
+.sau-b{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4500;
+  display:flex;align-items:center;gap:14px;width:min(660px,calc(100vw - 32px));padding:13px 14px 13px 16px;border-radius:22px;
+  background:rgba(30,30,32,.94);-webkit-backdrop-filter:blur(30px) saturate(1.6);backdrop-filter:blur(30px) saturate(1.6);
+  border:1px solid rgba(255,255,255,.12);color:#F5F5F7;font:500 13.5px/1.42 -apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;
+  animation:sau-b-in .32s cubic-bezier(.2,.8,.2,1) both}
+.sau-b[hidden]{display:none}
+@keyframes sau-b-in{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
+.sau-i{flex:0 0 28px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:800 15px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;
+  color:#fff;background:#FF453A}
+.sau-b.att .sau-i{background:#FF9F43}
+.sau-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.sau-t b{font-weight:650;font-size:14.5px;color:#F5F5F7}
+.sau-t span{color:rgba(235,235,245,.68)}
+.sau-btn{flex:0 0 auto;min-height:36px;padding:0 16px;border-radius:999px;border:0;background:rgba(255,255,255,.13);color:#F5F5F7;
+  font:600 13.5px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;cursor:pointer}
+.sau-btn:hover{background:rgba(255,255,255,.2)}
+.sau-btn:disabled{opacity:.6;cursor:default}
+.sau-x{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#F5F5F7;font-size:18px;line-height:1;cursor:pointer}
+@media (max-width:560px){
+  .sau-b{left:12px;right:12px;width:auto;transform:none;bottom:max(12px,env(safe-area-inset-bottom));flex-wrap:wrap;animation-name:sau-b-in-m}
+  .sau-b .sau-t{flex-basis:calc(100% - 42px)}
+  .sau-btn{min-height:40px;width:100%}
+  .sau-x{width:40px;height:40px;flex-basis:40px}
+}
+@keyframes sau-b-in-m{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sau-b{animation:none}}
+html.v2-calme .sau-b{animation:none}
+/* Récupérer depuis une copie (Mon profil → Mes données) : le bouton ouvre le choix du fichier. */
+.sau-imp{cursor:pointer;position:relative}
+.sau-imp input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
