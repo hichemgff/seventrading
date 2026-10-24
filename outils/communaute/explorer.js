@@ -256,6 +256,7 @@ function exUneHTML(D){
   +'</section>';
 }
 function exUneCarteHTML(x,i,n){
+  if(x.k==='seance')return exUneSeanceHTML(x,i,n);
   var E=x.p?cmEnv(x.p):{}, p=x.p, uid=p?p.uid:x.k==='trader'?x.x.u.uid:x.uid, nom=p?(p.pseudo||sf.noms[p.uid]||'Trader'):x.k==='trader'?x.x.u.pseudo:(sf.noms[uid]||'Un trader');
   var pid=p?esc(p.id):'', U=esc(uid), lab='', ic='', h='', s='', meta='', vis='', act='', ouvre='';
   var extrait=function(t,max){t=String(t||'').replace(/\s+/g,' ').trim();return t.length>max?t.slice(0,max-1).replace(/\s+\S*$/,'')+'…':t};
@@ -267,16 +268,6 @@ function exUneCarteHTML(x,i,n){
     ouvre='cmlVoir(\''+U+'\')';
     vis='<span class="cm-une-live"><span class="cm-une-lr cml-live">'+svBouclier(uid,nom,'xl')+'</span><i class="cml-pastille" aria-hidden="true">EN DIRECT</i></span>';
     act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('direct')+'Voir sa séance</button>';
-  }else if(x.k==='seance'){
-    var pts=exPts(E), net=E.s&&E.s.net!=null?E.s.net:E.g?E.g.net:pts[pts.length-1], nT=E.s&&E.s.n||E.g&&E.g.n||0, up=Number(net)>=0;
-    var vrf=!!((E.g&&E.g.v)||(E.s&&E.s.v));
-    lab='La séance du jour'; ic='courbe';
-    h=esc((E.s&&E.s.titre)||('Sa séance du '+new Date((E.g&&E.g.iso||(E.s&&E.s.iso)||todayISO())+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));
-    s=txt?'« '+esc(extrait(txt,120))+' »':cmPl(nT,'trade')+(vrf?' · vérifiée par Tradovate':'');
-    ouvre='cmPostOuvrir(\''+pid+'\',\'une\')';
-    vis='<span class="cm-une-g" data-montant="seance"><span class="cm-une-gh"><b class="cm-une-net '+(up?'hausse':'baisse')+'">'+tvSigne(Number(net)||0)+'</b>'
-      +'<em>'+cmPl(nT,'trade')+(E.g&&E.g.sym?' · '+esc(E.g.sym):'')+'</em>'+(vrf&&typeof cmVerifieeHTML==='function'?cmVerifieeHTML({v:1}):'')+'</span>'+sfCourbe(pts,null,{h:200})+'</span>';
-    act='<button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('courbe')+'Voir la séance</button>';
   }else if(x.k==='payout'||x.k==='chal'){
     var Y=x.k==='payout'?E.pay:E.chal, f=Y&&(Y.f||'')||'';
     lab=x.k==='payout'?'Le payout de la semaine':'Challenge validé'; ic=x.k==='payout'?'payout':'check';
@@ -317,11 +308,225 @@ function exUneCarteHTML(x,i,n){
     +'<div class="cm-une-v" aria-hidden="true" onclick="'+ouvre+'">'+vis+'</div>'
   +'</article>';
 }
+/* ═══ LA SÉANCE DU JOUR, À LA UNE (24 octobre 2026, capture de l'utilisateur : « il faut que tu me changes le design de
+   ça ») ═══
+   La séance d'un trader se montre telle qu'elle s'est passée, et se rejoue. À gauche, la fiche : le titre, le trader (sa
+   photo, son niveau, « Vérifiée »), son compte et son contrat, ce qu'il en dit, quatre chiffres (trades, réussite,
+   meilleur trade, durée) et « Voir la séance », « Rejouer », ses likes et ses commentaires. À droite, l'écran : le net en
+   grand, puis les vraies bougies de son contrat avec ses entrées et ses sorties, et la courbe du P&L de la séance en
+   marches dessous (le dessin des vignettes d'À explorer, cmVgSvg, le même relevé gardé) ; les heures de Paris dessous.
+   Quand la carte est montrée, la séance se rejoue une fois (EX_UNE_RJ) : une tête de lecture et son heure balaient
+   l'écran, les bougies prennent leur couleur derrière elle (devant, la séance attend en gris), chaque trade entre puis sort
+   à son heure, et le net suit, marche après marche. Ensuite, la souris sur l'écran lit le P&L à chaque instant ; en
+   partant, le net de la séance revient. Sans bougies (une séance saisie sans relevé, une source muette), la courbe de la
+   séance en marches, rejouée de même. Rien ne bouge en mouvement réduit. */
+var EX_UNE_RJ={};
+function exUneQ(p,E){
+  var g=E.g&&typeof E.g==='object'&&Array.isArray(E.g.t)?E.g:null, s=E.s&&typeof E.s==='object'?E.s:null, S=g?cmGStats(g):null;
+  var num=function(v){return v!=null&&v!==''&&isFinite(v)?Number(v):null};
+  var n=num(s&&s.n)||(S?S.n:0), net=num(s&&s.net);
+  if(net==null)net=S?S.net:(exPts(E).slice(-1)[0]||0);
+  var win=num(s&&s.win); if(win==null&&S)win=S.win;
+  var best=num(s&&s.best); if(best==null&&S)best=S.best;
+  var d0=num(s&&s.d0), d1=num(s&&s.d1); if(d0==null&&S&&S.L.length){d0=S.d0;d1=S.d1}
+  var iso=String((g&&g.iso)||(s&&s.iso)||'').slice(0,10);
+  return {g:g, n:n, net:Math.round(net*100)/100, win:win, best:best, d0:d0, d1:d1, iso:iso,
+    titre:(s&&s.titre)||(iso?'Séance du '+cmDateC(iso):'Sa séance'),
+    sym:(g&&g.sym)||'', cpt:(g&&g.cpt)||(s&&Array.isArray(s.cpt)&&s.cpt[0])||'', f:(g&&g.f)||'',
+    vrf:!!((g&&Number(g.v)===1)||(s&&Number(s.v)===1)), pts:exPts(E),
+    dur:d0!=null&&d1!=null&&d1>d0?sfDuree(d1-d0):'',
+    plage:d0!=null&&d1!=null&&d1>=d0?sfHM(d0)+' → '+sfHM(d1):''};
+}
+function exUneFin0(Q){return cmPl(Q.n,'trade')+(Q.plage?' · '+Q.plage:'')}
+function exUneSeanceHTML(x,i,n){
+  var p=x.p, E=cmEnv(p), Q=exUneQ(p,E), pid=esc(p.id), uid=p.uid, nom=p.pseudo||sf.noms[p.uid]||'Trader';
+  var txt=String(sfTexte(p)||'').replace(/\s+/g,' ').trim(); if(txt.length>150)txt=txt.slice(0,149).replace(/\s+\S*$/,'')+'…';
+  var ouvre='cmPostOuvrir(\''+pid+'\',\'une\')', ton=Q.net>0?'hausse':Q.net<0?'baisse':'egal';
+  var jour=Q.iso?new Date(Q.iso+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,''):'';
+  var sous=[Q.cpt,Q.sym].filter(Boolean).join(' · '), logo=Q.f&&typeof fLogo==='function'?fLogo(Q.f,'sm'):'';
+  var cel=function(v,l,cls){return '<span class="cm-unes-c'+(cls?' '+cls:'')+'"><b>'+v+'</b><em>'+l+'</em></span>'};
+  var ks=cel(Q.n,Q.n>1?'trades':'trade')
+    +(Q.win!=null?cel(Q.win+'&nbsp;%','réussite'):'')
+    +(Q.best!=null?cel(cmCourt(Q.best),'meilleur trade',Q.best>0?'hausse':Q.best<0?'baisse':''):'')
+    +(Q.dur?cel(esc(Q.dur),'durée'):'');
+  var nL=sfLikes(p).length, nC=Number(p.nCom)||0;
+  return '<article class="cm-une k-seance'+(i===EX.une?' on':'')+'" role="listitem" aria-roledescription="carte" aria-label="'+(i+1)+' sur '+n+' : La séance du jour" data-i="'+i+'" data-pid="'+pid+'">'
+    +'<div class="cm-une-t">'
+      +'<span class="cm-une-l">'+cmI('courbe')+'La séance du jour'+(jour?'<i>'+esc(jour)+'</i>':'')+'</span>'
+      +'<h4 class="cm-une-h">'+esc(Q.titre)+'</h4>'
+      +'<span class="cm-une-q cm-unes-q">'+cmAv(uid,nom,'s')
+        +'<span class="cm-une-qt"><span class="cm-unes-nm">'+cmNomLien(uid,nom)+(typeof psSceauDe==='function'?psSceauDe(uid):'')+'</span>'
+          +(sous?'<em>'+logo+esc(sous)+'</em>':'')+'</span>'
+        +(Q.vrf&&typeof cmVerifieeHTML==='function'?cmVerifieeHTML({v:1}):'')+'</span>'
+      +(txt?'<p class="cm-une-s cm-unes-txt">« '+esc(txt)+' »</p>':'')
+      +'<span class="cm-sr">Net de la séance : '+tvSigne(Q.net)+'.</span>'
+      +'<div class="cm-unes-k" data-montant="seance">'+ks+'</div>'
+      +'<div class="cm-une-a"><button type="button" class="cm-btn c" onclick="'+ouvre+'">'+cmI('courbe')+'Voir la séance</button>'
+        +'<button type="button" class="cm-rond cm-unes-rj" onclick="exUneRejouer(this)" aria-label="Rejouer la séance" data-tip="Rejouer la séance">'+cmI('rejouer')+'</button>'
+        +'<span class="cm-unes-re" role="img" aria-label="'+esc(cmPl(nL,'like')+', '+cmPl(nC,'commentaire'))+'">'+cmI('coeurp')+'<b>'+nL+'</b>'+cmI('bulle')+'<b>'+nC+'</b></span></div>'
+    +'</div>'
+    +'<div class="cm-une-v cm-unes-v" aria-hidden="true" onclick="'+ouvre+'">'
+      +'<span class="cm-unes-e" data-montant="seance">'
+        +'<span class="cm-unes-h"><b class="cm-unes-n '+ton+'">'+tvSigne(Q.net)+'</b><em class="cm-unes-r">'+esc(exUneFin0(Q))+'</em></span>'
+        +'<span class="cm-unes-z"><span class="cm-unes-cv"></span></span>'
+        +'<span class="cm-unes-ax"></span>'
+      +'</span>'
+    +'</div>'
+  +'</article>';
+}
+// L'heure de Paris d'un instant (en secondes) : un seul format, gardé (la tête de lecture la lit à chaque image).
+var EX_UNE_HMF=null;
+function exUneHM(t){
+  try{if(!EX_UNE_HMF)EX_UNE_HMF=new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'});return EX_UNE_HMF.format(new Date(t*1000))}
+  catch(_){return ''}
+}
+// La géométrie du dessin des bougies (celle de cmVgSvg : les bougies regroupées par k quand la séance est longue) : d'un
+// instant à son abscisse, et d'une abscisse à son instant.
+function exUneGeo(M,w){
+  var B=M.B, k=Math.max(1,Math.ceil(B.length/Math.max(12,Math.floor(w/5)))), S=[];
+  for(var i=0;i<B.length;i+=k)S.push(B[i][0]);
+  var pk=M.pas*k, n=S.length, cw=w/n;
+  var X=function(t){var l=0,r=n-1,j=-1;while(l<=r){var mi=(l+r)>>1;if(S[mi]<=t){j=mi;l=mi+1}else r=mi-1}
+    return j<0?0:Math.min(w,(j+Math.max(0,Math.min(1,(t-S[j])/pk)))*cw)};
+  var T=function(x){var j=Math.max(0,Math.min(n-1,Math.floor(x/cw)));return S[j]+Math.max(0,Math.min(1,x/cw-j))*pk};
+  return {X:X,T:T,t0:S[0],t1:S[n-1]+pk};
+}
+// Le P&L de la séance à un instant : la somme des trades sortis avant lui, et leur nombre.
+function exUneCum(M,t){var v=0,n=0;for(var i=1;i<M.cum.length;i++){if(M.cum[i].t<=t){v=M.cum[i].n;n=i}else break}return {v:v,n:n}}
+// Sans bougies : la courbe de la séance en marches (verte au-dessus de zéro, rouge en dessous), sur toute la place.
+function exUneMarchesSvg(P,w,h){
+  var mn=0,mx=0;P.forEach(function(v){if(v<mn)mn=v;if(v>mx)mx=v});
+  var rg=(mx-mn)||1, f=function(v){return Math.round(v*10)/10}, Y=function(v){return h*.08+(mx-v)/rg*h*.84}, z=Y(0), sx=w/Math.max(1,P.length-1), pg='', pr='';
+  var tr=function(v,d){if(v>0)pg+=d;else if(v<0)pr+=d};
+  for(var i=1;i<P.length;i++){
+    var x0=(i-1)*sx, x1=i*sx, a=P[i-1], b=P[i];
+    tr(a,'M'+f(x0)+' '+f(Y(a))+'H'+f(x1));
+    if((a>=0&&b>=0)||(a<=0&&b<=0))tr(a||b,'M'+f(x1)+' '+f(Y(a))+'V'+f(Y(b)));
+    else{tr(a,'M'+f(x1)+' '+f(Y(a))+'V'+f(z));tr(b,'M'+f(x1)+' '+f(z)+'V'+f(Y(b)))}
+  }
+  return '<svg class="cm-vg-s cm-unes-mc" viewBox="0 0 '+f(w)+' '+f(h)+'" preserveAspectRatio="none" focusable="false" aria-hidden="true">'
+    +'<g class="bd"><path class="z" d="M0 '+f(z)+'H'+f(w)+'"/><path class="bg" d="'+pg+'"/><path class="br" d="'+pr+'"/></g></svg>';
+}
+// Pose l'écran d'une carte à sa taille (sans rien rejouer).
+function exUnePoser(e){
+  var cv=e.querySelector('.cm-unes-cv'); if(!cv)return false;
+  var r=cv.getBoundingClientRect(), w=r.width, h=r.height; if(w<40||h<40)return false;
+  exUneStop(e);
+  var Q=e._Q, M=e._M, ax='';
+  if(M){
+    var o={hk:.66,b0:.72}, G=exUneGeo(M,w);
+    cv.innerHTML='<span class="cm-unes-l f">'+cmVgSvg(M,w,h,true,o)+'</span><span class="cm-unes-l v">'+cmVgSvg(M,w,h,true,o)+'</span>'
+      +'<span class="cm-unes-bl" style="top:72%">P&amp;L de la séance</span><span class="cm-unes-tete"><b></b></span>';
+    e._G={x:function(x){var t=G.T(x), C=exUneCum(M,t);return {v:C.v,n:C.n,hm:exUneHM(t)}}};
+    // les heures de Paris sous l'écran : chaque heure pleine (toutes les deux au-delà de cinq), jamais collée au bord
+    var pasH=3600; while((G.t1-G.t0)/pasH>5)pasH*=2;
+    for(var t=Math.ceil(G.t0/pasH)*pasH;t<G.t1;t+=pasH){var x=G.X(t);if(x>22&&x<w-22)ax+='<i style="left:'+(x/w*100).toFixed(2)+'%">'+exUneHM(t)+'</i>'}
+  }else{
+    var P=Q.pts.length>1?Q.pts:[0,Q.net];
+    cv.innerHTML='<span class="cm-unes-l f">'+exUneMarchesSvg(P,w,h)+'</span><span class="cm-unes-l v">'+exUneMarchesSvg(P,w,h)+'</span><span class="cm-unes-tete"><b></b></span>';
+    e._G={x:function(x){var j=Math.max(0,Math.min(P.length-1,Math.round(x/w*(P.length-1))));
+      return {v:P[j],n:j,hm:Q.d0!=null&&Q.d1!=null?sfHM(Q.d0+(Q.d1-Q.d0)*x/w):''}}};
+    if(Q.d0!=null&&Q.d1!=null)ax='<i class="g">'+sfHM(Q.d0)+'</i><i class="d">'+sfHM(Q.d1)+'</i>';
+    e.classList.add('sans');
+  }
+  e._w=w; e._ar=(h/w).toFixed(3);
+  var a=e.querySelector('.cm-unes-ax'); if(a)a.innerHTML=ax;
+  // pas encore rejouée pendant la visite : la séance attend en gris que sa carte soit montrée
+  var c=e.closest('.cm-une'); if(c&&!cmCalme()&&!EX_UNE_RJ[c.dataset.pid])e.classList.add('att');
+  e.classList.add('pret');
+  return true;
+}
+// Ce que dit l'écran : le net (sa couleur suit son signe ; avant le premier trade, il n'est ni vert ni rouge) et sa ligne.
+function exUneAff(e,v,n,txt){
+  var b=e.querySelector('.cm-unes-n'), r=e.querySelector('.cm-unes-r'), s=tvSigne(v), t=n?(v>0?'hausse':v<0?'baisse':'egal'):'nul';
+  if(b){if(b.textContent!==s)b.textContent=s;if(b.dataset.t!==t){b.dataset.t=t;b.className='cm-unes-n '+t}}
+  if(r&&r.textContent!==txt)r.textContent=txt;
+}
+function exUneFinal(e){var Q=e._Q;if(Q)exUneAff(e,Q.net,Q.n||1,exUneFin0(Q))}
+function exUneTete(e,x,hm){
+  var te=e.querySelector('.cm-unes-tete'); if(!te)return;
+  var b=te.firstChild, w=e._w||1;
+  if(!te._bw)te._bw=b.offsetWidth||44;
+  te.style.transform='translateX('+x.toFixed(1)+'px)';
+  b.style.transform='translateX('+Math.max(-x,Math.min(-te._bw/2,w-x-te._bw)).toFixed(1)+'px)';
+  if(b.textContent!==hm)b.textContent=hm;
+}
+function exUneStop(e){
+  if(e._raf){cancelAnimationFrame(e._raf);e._raf=0}
+  e.classList.remove('joue','scrub','att');
+  var v=e.querySelector('.cm-unes-l.v'); if(v)v.style.clipPath='';
+  exUneFinal(e);
+}
+// La séance se rejoue : la tête de lecture balaie l'écran, la séance prend sa couleur derrière elle, le net suit.
+function exUneJouer(e){
+  if(!e._G||!e._w||cmCalme())return;
+  exUneStop(e);
+  var Q=e._Q, w=e._w, vif=e.querySelector('.cm-unes-l.v'), D=Math.round(Math.max(2600,Math.min(4200,1800+(Q.n||0)*45))), t0=0;
+  var tot=Q.n||0, part=e._M?e._M.cum.length-1:tot;
+  if(vif)vif.style.clipPath='inset(-4px '+w.toFixed(1)+'px -4px -4px)';
+  exUneAff(e,0,0,'Avant le premier trade');
+  e.classList.add('joue');
+  var pas=function(now){
+    if(!e.isConnected){e._raf=0;return}
+    if(!t0)t0=now;
+    var k=Math.min(1,(now-t0)/D), x=w*(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2)*.94+w*.06*k, s=e._G.x(Math.min(w,x));
+    vif.style.clipPath='inset(-4px '+Math.max(0,w-x).toFixed(1)+'px -4px -4px)';
+    exUneTete(e,Math.min(w,x),s.hm);
+    exUneAff(e,s.v,s.n,s.n?'Trade '+Math.min(s.n,part)+' sur '+(tot||part)+(s.hm?' · '+s.hm:''):'Avant le premier trade'+(s.hm?' · '+s.hm:''));
+    if(k<1)e._raf=requestAnimationFrame(pas);
+    else{e._raf=0;exUneStop(e)}
+  };
+  e._raf=requestAnimationFrame(pas);
+}
+// La carte du moment est une séance, visible, pas encore rejouée pendant la visite : elle se rejoue.
+function exUneQuand(S){
+  S=S||document.querySelector('.cm-xp-une'); if(!S||!S.classList.contains('vu')||S.classList.contains('hors'))return;
+  var c=S.querySelector('.cm-une.k-seance.on'), e=c&&c.querySelector('.cm-unes-e'); if(!e||!e._G)return;
+  var pid=c.dataset.pid; if(EX_UNE_RJ[pid])return;
+  EX_UNE_RJ[pid]=1; exUneJouer(e);
+}
+function exUneRejouer(btn){
+  var c=btn.closest('.cm-une'), e=c&&c.querySelector('.cm-unes-e'); if(!e||!e._G)return;
+  if(c.dataset.pid)EX_UNE_RJ[c.dataset.pid]=1;
+  if(cmCalme()){exUneStop(e);return}
+  exUneJouer(e);
+}
+// La souris sur l'écran : le P&L de la séance à cet instant, comme l'appli Bourse ; en partant, le net de la séance.
+function exUneSurvol(ev){
+  var e=ev.currentTarget; if(ev.pointerType!=='mouse'||!e._G||e._raf)return;
+  var cv=e.querySelector('.cm-unes-cv'), r=cv&&cv.getBoundingClientRect(); if(!r||!r.width)return;
+  var x=ev.clientX-r.left;
+  if(x<0||x>r.width||ev.clientY<r.top||ev.clientY>r.bottom){exUneSortie(ev);return}
+  var s=e._G.x(x);
+  e.classList.add('scrub');
+  exUneTete(e,x,s.hm);
+  exUneAff(e,s.v,s.n,(s.hm?'À '+s.hm+' · ':'')+(s.n?'après '+cmPl(s.n,'trade'):'avant le premier trade'));
+}
+function exUneSortie(ev){var e=ev.currentTarget;if(!e||e._raf||!e.classList.contains('scrub'))return;e.classList.remove('scrub');exUneFinal(e)}
+// Les écrans des cartes séance : lus (le même relevé que la vignette de la séance), posés, suivis quand leur taille change.
+function exUneEcrans(S){
+  S.querySelectorAll('.cm-une.k-seance').forEach(function(c){
+    var e=c.querySelector('.cm-unes-e'); if(!e||e._lu)return; e._lu=1;
+    var p=socPost(c.dataset.pid); if(!p)return;
+    e._Q=exUneQ(p,cmEnv(p));
+    e.addEventListener('pointermove',exUneSurvol); e.addEventListener('pointerleave',exUneSortie);
+    if(!EX.uneRo&&'ResizeObserver' in window)EX.uneRo=new ResizeObserver(function(es){es.forEach(function(en){
+      var cv=en.target, e2=cv.closest('.cm-unes-e'); if(!e2||!e2._pose||!cv.isConnected)return;
+      var w=en.contentRect.width, h=en.contentRect.height; if(w<40||h<40)return;
+      if(Math.abs(w-(e2._w||0))>2||Math.abs(h/w-Number(e2._ar||0))>.02)exUnePoser(e2);
+    })});
+    var poser=function(){if(!e.isConnected)return;e._pose=1;if(exUnePoser(e))exUneQuand(c.closest('.cm-xp-une'));if(EX.uneRo)EX.uneRo.observe(e.querySelector('.cm-unes-cv'))};
+    var pid=c.dataset.pid;
+    if(e._Q.g&&typeof cmVgModele==='function')cmVgModele(pid).then(function(M){e._M=M||null;poser()},function(){poser()});
+    else poser();
+  });
+}
 // Le défilement seul : le point du moment se remplit (CSS), puis la carte suivante ; le survol, le focus, la pause
 // ou un geste l'arrêtent (une fois la main prise, il ne repart plus de la visite).
 function exUneLier(host){
   var S=host.querySelector('.cm-xp-une'); if(!S)return;
   var r=S.querySelector('.cm-xp-une-r'); if(!r)return;
+  exUneEcrans(S);
   // la carte du moment, sans glisser (la page s'est redessinée)
   if(EX.une){r.style.scrollBehavior='auto';r.scrollLeft=exUneX(r,EX.une);r.style.scrollBehavior=''}
   S.addEventListener('animationend',function(e){var t=e.target;if(t&&t.parentNode&&t.parentNode.classList&&t.parentNode.classList.contains('cm-xp-une-pt')&&S.classList.contains('auto')&&!S.classList.contains('pause'))exUneAller(1)});
@@ -338,7 +543,7 @@ function exUneLier(host){
   if('IntersectionObserver' in window){
     if(EX.uneObs)EX.uneObs.disconnect();
     // vue une fois : la courbe d'une séance se trace ; hors de l'écran, le défilement attend
-    EX.uneObs=new IntersectionObserver(function(es){es.forEach(function(en){S.classList.toggle('hors',!en.isIntersecting);if(en.isIntersecting){EX.uneVu=true;S.classList.add('vu')}})},{threshold:.35});
+    EX.uneObs=new IntersectionObserver(function(es){es.forEach(function(en){S.classList.toggle('hors',!en.isIntersecting);if(en.isIntersecting){EX.uneVu=true;S.classList.add('vu');exUneQuand(S)}})},{threshold:.35});
     EX.uneObs.observe(S);
   }else S.classList.add('vu');
 }
@@ -359,6 +564,8 @@ function exUnePoints(S,i){
     // le remplissage repart de zéro sur le point du moment
     var x=b.querySelector('i');if(x&&on){x.style.animation='none';void x.offsetWidth;x.style.animation=''}});
   [].forEach.call(S.querySelectorAll('.cm-une'),function(c,k){c.classList.toggle('on',k===i)});
+  // une séance qui arrive à l'écran se rejoue, une fois la carte posée
+  clearTimeout(EX.uneQt); EX.uneQt=setTimeout(function(){exUneQuand(S)},380);
 }
 // Un geste : la main est prise, le défilement s'arrête pour la visite.
 function exUneMain(){

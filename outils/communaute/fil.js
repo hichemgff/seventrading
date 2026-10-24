@@ -1648,7 +1648,8 @@ function cmVgModele(pid){
   return pr.then(function(M){CM.vgM[pid]=M;delete CM.vgAtt[pid];return M},function(){CM.vgM[pid]=null;delete CM.vgAtt[pid];return null});
 }
 // Le dessin, à la taille de sa place (w × h en pixels CSS) : les bougies en haut ; dessous (bande), la courbe du P&L.
-function cmVgSvg(M,w,h,bande){
+// o (facultatif) : hk, la part de la hauteur des bougies, et b0, où commence la bande (« À la une » d'Explorer).
+function cmVgSvg(M,w,h,bande,o){
   // Une longue séance : ses bougies regroupées par k (une bougie de 5 min devient une de 10, 15…) pour qu'elles gardent
   // 5 px au moins — la vignette reste lisible, sa forme ne change pas.
   var B=M.B, pas=M.pas, k=Math.max(1,Math.ceil(B.length/Math.max(12,Math.floor(w/5))));
@@ -1658,7 +1659,7 @@ function cmVgSvg(M,w,h,bande){
     B=R; pas=pas*k;
   }
   var n=B.length, cw=w/n, f=function(v){return Math.round(v*10)/10};
-  var hk=bande?h*.74:h, b0=h*.8, bh=h-b0, lo=Infinity, hi=-Infinity;
+  var hk=bande?h*((o&&o.hk)||.74):h, b0=h*((o&&o.b0)||.8), bh=h-b0, lo=Infinity, hi=-Infinity;
   B.forEach(function(b){if(b[3]<lo)lo=b[3];if(b[2]>hi)hi=b[2]});
   M.T.forEach(function(x){lo=Math.min(lo,x.ent,x.sor);hi=Math.max(hi,x.ent,x.sor)});
   var pad=(hi-lo)*.07||1; lo-=pad; hi+=pad;
