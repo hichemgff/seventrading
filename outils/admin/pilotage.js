@@ -239,8 +239,10 @@ var ADM_FX=[
     lit:function(d){var K=Object.keys(d.calNotes||{}).sort();return {n:K.length,der:K[K.length-1]||''}}},
   {id:'vocaux',nom:'Vocaux des séances',sf:'mic',u:['vocal','vocaux'],
     lit:function(d,L){return {n:L.vocaux,der:''}}},
-  {id:'dico',nom:'Dictionnaire (cartes et quiz)',sf:'book',u:['réponse','réponses'],
-    lit:function(d){var a=d.apprendre||{};return {n:Object.keys(a.cartes||{}).length+((a.quiz&&a.quiz.faits)||0),der:(a.serie&&a.serie.der)||''}}},
+  {id:'dico',nom:'Learning (leçons, cartes et quiz)',sf:'book',u:['geste','gestes'],
+    lit:function(d){var a=d.apprendre||{},L=a.lecons&&typeof a.lecons==='object'?a.lecons:{},lues=Object.keys(L).filter(function(k){return L[k]&&L[k].lu}),der=(a.serie&&a.serie.der)||'';
+      lues.forEach(function(k){if(String(L[k].lu)>der)der=String(L[k].lu)});
+      return {n:Object.keys(a.cartes||{}).length+((a.quiz&&a.quiz.faits)||0)+lues.length+((a.lquiz&&a.lquiz.faits)||0),der:der}}},
   {id:'monde',nom:'L’empire en 3D',sf:'globe',u:['XP','XP'],
     lit:function(d){var m=d.monde||{},n=Number(m.xp)||0;if(!n&&(m.guide||m.skin||m.mis))n=1;return {n:n,der:(m.mis&&m.mis.j)||''}}},
   {id:'commu',nom:'Communauté (pseudo choisi)',sf:'person_2',u:['pseudo','pseudos'],
@@ -1051,14 +1053,14 @@ var ADM_PAGES={home:['Tableau de bord','square_grid_2x2'],challenge:['Challenges
   risk:['Discipline','checkmark_shield'],riskday:['Discipline (un jour)','checkmark_shield'],stats:['Statistiques','chart_bar'],calendar:['Calendrier','calendar'],
   goals:['Objectifs','flag'],empire:['Empire','building_columns'],monde:['L’empire en 3D','globe'],'compta-global':['Comptabilité','money_dollar_circle'],
   'compta-mensuel':['Comptabilité, mois par mois','calendar_today'],payout:['Coffre-fort','lock_shield'],comparateur:['Comparateur','arrow_right_arrow_left'],sim:['Cycles','cart'],
-  dico:['Dictionnaire','book'],commu:['Communauté','person_2'],macro:['Macroéconomie','globe'],profil:['Mon profil','person_crop_circle'],seance:['Saisir ma séance','square_pencil'],
+  learning:['Learning','book'],dico:['Dictionnaire (avant Learning)','book'],commu:['Communauté','person_2'],macro:['Macroéconomie','globe'],profil:['Mon profil','person_crop_circle'],seance:['Saisir ma séance','square_pencil'],
   ajout:['Centre d’ajout (comptabilité)','plus_circle'],bilan:['Bilan pour le comptable','doc_on_doc'],visite:['Visite guidée','compass'],certificat:['Certificats','rosette']};
 var ADM_APP={ordi:'Ordinateur',tel:'Téléphone',tab:'Tablette'};
 function admUsage(){
   var M=admMembres(), LS=M.map(admLecture), E=admEvts(30), nM=M.length||1;
   // Les pages
   var pages=Object.keys(E.pages).map(function(k){var p=ADM_PAGES[k]||[k,'doc_text'];return {k:k,lab:p[0],sf:p[1],v:E.pages[k]}}).sort(function(a,b){return b.v-a.v});
-  var jamais=Object.keys(ADM_PAGES).filter(function(k){return k!=='riskday'&&k!=='macro'&&!E.pages[k]}).map(function(k){return ADM_PAGES[k][0]});
+  var jamais=Object.keys(ADM_PAGES).filter(function(k){return k!=='riskday'&&k!=='macro'&&k!=='dico'&&!E.pages[k]}).map(function(k){return ADM_PAGES[k][0]});
   var blocPages=admSec('Les pages les plus ouvertes',
     E.vus?admBarListe(pages.map(function(p){return {lab:p.lab,sf:p.sf,v:p.v,aff:admNum(p.v)+'<small>'+(E.sessions?Math.round(p.v/E.sessions*100)+' % des visites':'')+'</small>',tip:p.lab+' : ouverte dans '+admPl(p.v,'visite')+' sur 30 jours'}}),{vw:104})
       +(jamais.length&&pages.length?'<p class="adm-box-p">Pas ouvertes ces 30 derniers jours : '+esc(jamais.join(', '))+'.</p>':'')

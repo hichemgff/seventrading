@@ -41,6 +41,10 @@ const etats=[
  ['groupe linké',"var L=(getUserData().liens||[]);L.length&&lkOuvrir(L[0].id)"],
  ['objectifs',"switchView('goals')"],['obj cfg',"switchView('goals');objCfgOuvrir({})"],
  ['dictionnaire',"switchView('dico')"],
+ ['learning',"switchView('learning');lrnOnglet('accueil')"],['learning bibliothèque',"switchView('learning');LRN.ray='tous';LRN.niv=0;lrnOnglet('biblio')"],
+ ['learning entraînement',"switchView('learning');lrnOnglet('ent');lrnQzAction('lancer')"],['learning leçon',"lrnOuvrir('pf-drawdown')"],
+ ['learning schémas',"lrnOuvrir('lm-niveaux')"],['learning stratégie',"lrnOuvrir('st-silver')"],['learning annonce',"lrnOuvrir('ann-cpi')"],
+ ['learning parcours',"lrnParcoursOuvrir('debuter')"],
  ['compta',"switchView('compta-global')"],['compta journal',"switchView('compta-global');cpVue('j')"],['compta payouts',"switchView('compta-global');cpVue('j');cpOnglet('g','pay')"],['compta feuille',"switchView('compta-global');cpVue('j');var r=document.querySelector('#cp-j-g .cpj-r');r&&cpjOuvrir(r.dataset.t,r.dataset.id)"],['mois',"switchView('compta-mensuel')"],['ajout',"switchView('compta-global');cpaOuvrir('saisie','expense')"],
  ['stats',"switchView('stats')"],['cycles',"switchView('sim')"],['coffre',"switchView('payout')"],
  ['discipline',"switchView('risk')"],['disc cfg',"switchView('risk');dscCfgOuvrir()"],
@@ -164,7 +168,7 @@ for(const [nom,js] of etats){
       +'.cmx-n,.cmm-pt,.cmm-nav-n,.cmm-seg-n,.ps-chip-p,.ps-tab-n,'
       +'.sw-vo-e,.sw-feu3,.sw-sw,.eq-vo-e,.eq-fr-n>i,.eq-feu3,.eq-sa,.eq-cj-f,.eq-s3>i,.eq-etat>i,.eq-lv,.eq-ch-prog,.eq-ch-g,.eq-nv-f,.eq-cp-d,.eq-chn-s,.eq-fe-l,.eq-avv-bar,.eq-avv-nb,.eq-avv-e,.eq-avv-sq,.eq-avv-cr,.eq-avv-f,.eq-avv-gr>h4,.eq-avv-stop,.eq-avv-ch.fo,'
       +'.dsv-p,.dbf-p,.settings-btn-danger,.settings-btn.cpf-danger,.blown-btn,.jda-ok.rouge,.adm-b.ko,.adm-card-del,.cy2-b2.danger,.cpj-sup';
-    const HOTES=['sw','sw-f','acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','dico','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
+    const HOTES=['sw','sw-f','acc2','kal','kal-p','cp-g','cp-m','st2','vt-host','obj','obj-cfg','dsc','dsc-cfg','lrn','dc2-fiche','emp','cm','soc-profil','view-comparateur','mt','eq','account-page-host','view-lien','view-dashboard','view-home','view-sim','settings-modal','wizard-modal','chart-modal','adm-plus','admin-host','cpf-adm'];
     const hote=e=>{let a=e;while(a&&a!==document.body){if(a.id&&HOTES.includes(a.id))return '#'+a.id;a=a.parentElement}return ''};
     const nomDe=e=>{const cl=x=>[...(x.classList||[])].filter(c=>!/^jd-|^vu$|^fini$|^deja$|^ap-t-/.test(c));
       const c=cl(e).slice(0,3).join('.');let a=e.parentElement;while(a&&!cl(a).length&&!a.id)a=a.parentElement;

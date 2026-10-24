@@ -158,7 +158,7 @@ des cicatrices (et l'autopsie) et la section « Ton profil » (radar et signatur
   `closeSidebar();ouvrirRituel()` —, Mode Trading, Discipline) ; **Ma progression** (Statistiques, Calendrier, Objectifs,
   Empire) ; **Mon argent** (Comptabilité — la vue `compta-global`, anciennement « Vue globale » ; « Mois par mois »,
   `compta-mensuel`, n'a plus d'entrée de menu : c'est une vue de la page, choix de l'utilisateur, 16 octobre 2026 —,
-  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; **Apprendre** (Dictionnaire, `data-view="dico"`) ; puis Communauté seule, et Admin comme avant (plus d'entrée
+  Coffre-fort) ; **Prop firms** (Comparateur, Cycles) ; puis **Learning** (`data-view="learning"`, la bibliothèque du trader, le dictionnaire dedans : voir « Learning ») et Communauté, seules, et Admin comme avant (plus d'entrée
   Before 30 : un ancien lien `switchView('before30')` ramène à l'accueil). Icônes du
   nouveau design dans `JD_V2_ICONES` (`v2-body.js`, clé = `data-view`). **« Mode Trading »** (`data-view="trading"`,
   `closeSidebar();mtOuvrir()`, icône écran ; aussi la palette ⌘K — `_mt` — et G puis T dans l'aide) a pris la place de
@@ -1208,15 +1208,19 @@ analyses ne comptent plus les séances swing des comptes (voir « Les comptes en
     en tête,
     **à un clic** : elle n'est plus choisie d'office (19 octobre 2026 : le comparateur Swing ne montre déjà que les comptes qui
     gardent la nuit, et elle cacherait presque tout le forex, dont les comptes ont une perte max du jour) ; en entrant dans le
-    comparateur en Swing, les deux onglets se rangent par **le tri** « Adapté au swing » (`SWF2_TRI`, le bouton dit « Swing » ;
-    `swf2Avant`, appelé par `renderComparateur`) ; en Scalping, intentions et tris d'avant (`SWF2.avant`).
+    comparateur en Swing, les deux onglets se rangent **par popularité**, comme en Scalping (24 octobre 2026 : « Adapté au swing »
+    mettait en tête une firme que personne ne connaît ; voir « Le classement par popularité ») — **le tri** « Adapté au swing »
+    (`SWF2_TRI`, en tête du menu des tris, le bouton dit alors « Swing ») reste **à un clic**, et l'intention « Pour le swing »
+    gardée d'une visite à l'autre range toujours par lui (`swf2Avant`, appelé par `renderComparateur`) ; en Scalping, intentions
+    et tris d'avant (`SWF2.avant`).
   - **Le bandeau** (`swf2HeroHTML`) : « Trouve le compte qui va avec ton swing. » ; sa phrase dit ce que montre la liste
     (`swf2HeroTxt` : « N comptes d'évaluation chez N prop firms (N de futures, N de forex et de CFD, N de crypto) gardent ta
     position d'un jour à l'autre (N aussi le week-end), lus pour le swing… », un seul marché : « chez 5 prop firms de crypto ») ; la nuit, firme par firme, est dans le bandeau du comparateur
     Swing (`cpxSwingHTML`) — plus de phrase « 11 firmes sur 15 demandent d'être à plat » ni de « Les voir » (`swf2NuitHTML`
     retiré, 19 octobre 2026 : le comparateur Swing ne montre jamais une formule qui se ferme chaque soir) ; « À la une »
-    (le plus adapté au swing, le moins cher et le mieux noté de l'intention ; sur le financé, comptes en drawdown EOD, sans perte
-    max du jour, sans cohérence).
+    (le plus adapté au swing, le moins cher et le mieux noté de l'intention, **chez les dix prop firms les plus populaires de la
+    liste** — `cpfPopTop` ; une tuile sans offre notée se tait ; sur le financé, comptes en drawdown EOD, sans perte max du jour,
+    sans cohérence).
   - **Les cartes** : les pastilles à la place de la lecture Minotor (`cpxLectureHTML`) et de la ligne « La nuit · Le week-end »
     du mode swing du comparateur (`cpxSwLigneHTML` se tait : une seule ligne de la nuit par carte) ; la barre tient sur une ligne
     à 1 440 px (la recherche part de 140 px en mode Swing) ; **la liste** : une colonne « Pour le
@@ -2676,7 +2680,37 @@ match /mentions/{id} {
 
 ## Le comparateur de prop firms (menu Trading → Comparateur)
 
-- **Refait pour ne plus ressembler à mapropfirm.fr** (choix de l'utilisateur ; styles `outils/comparateur/cpx.css`, injecté après `cpf-pf.css`). Vue `comparateur` (`cpfListeHTML`) : bandeau « Trouve le compte qui te ressemble » et, en éval, **À la une** (le moins cher, la plus forte remise, le mieux noté ; en financé trois repères chiffrés) ; **intentions** (`CPF_PRESETS` + `CPX_INTENTS` : Petit budget, Les mieux notés, Sans constance, Pour débuter) ; **barre collante** `.cpx-bar` (Évaluation / Financé, rail des tailles `cpxTaille`, recherche, tri en liste maison `CPX_TRIS` dont « Objectif / drawdown », **Affiner**, cartes / liste `cpf.vueL`) — pas collante sur mobile ; ligne du nombre de comptes et des **filtres actifs** en pastilles retirables (`cpxActifsHTML`). Les offres en **cartes** (`cpxCarte`, 24 puis « Afficher plus », `cpf.nb`) : logo, formule, note, taille, prix et remise, objectif / drawdown / activation, et **la lecture Minotor** (`cpxLectureHTML` : objectif = N× le drawdown avec jauge verte / or / rouge, coût pour 1 000 $ de drawdown), code, « + Comparer » (`cpxSel`, A-D, barre de sélection puis **la fenêtre de comparaison** `cpfModalHTML`, « Face à face », refaite une deuxième fois à la demande de l'utilisateur : largeur selon le nombre de comptes, **notre choix** en tête (`.cpx-cw-ver` : médaille, compte meilleur sur le plus de critères — à égalité le moins cher, « Au coude à coude » —, ce qu'il gagne en mots), une **carte par compte** au dessin des offres (médaille du rang, lettre A-D, « Notre choix », logo, taille, prix et remise, « Meilleur sur N / M » en crans d'or, Voir la fiche, retirer `cpxRetirerCmp`), un rappel des comptes collé en haut une fois les cartes passées (`.cpx-cw-pin`, `cpxCwPin`), puis les critères par thème dans des **plaques de verre** à icône (Le prix, Les règles, La lecture Minotor, Le compte) : libellé au-dessus, un chiffre a sa **barre** (le meilleur en or avec ✓, « le plus bas / haut l'emporte »), une ligne identique pour tous tient en une valeur « pareil pour les N » ; « Seulement les différences » ; plein écran opaque et défilement horizontal à libellés fixes sur mobile ; `data-carre`) ; **le classement** : chaque carte porte son numéro dans le tri choisi (`cpxRangHTML`) — une **médaille ronde** frappée d'or / d'argent / de bronze sur le podium (anneau gravé, reflet), de verre sombre ensuite, posée sur le bord de la carte — aussi en première colonne de la liste ; en financé : profit split, drawdown, cohérence, news, fréquence, cap. Vue **liste** (`cpxLigne`, refaite) : une **bande de verre par offre**, comme une carte couchée (médaille, logo, formule et firme, tuile de taille, prix et remise, objectif, drawdown, activation, objectif / DD avec jauge, note, Comparer), lueur or / argent / bronze du podium, sur mobile médaille, nom · taille, prix et +. Un clic ouvre **la fiche** en panneau latéral (`cpfFicheHTML`, bas d'écran sur mobile) ; **Affiner** (`cpfAffinerHTML`) : tous les filtres de `cpfDefs` en pastilles avec leur nombre, budget max. Plus de tableau à colonnes ni de menus de filtres. **Guides** (`cpfGuidesHTML`) : bibliothèque, cartes à la couleur de la firme (`jdFirmeCouleur`, logo en filigrane), son meilleur point, Dès / Formules / note, filtres (`CPF_GFILTRES` : promo, EOD, sans activation, directs) et tri (A → Z, prix, note `cpfNoteFirme`). **Page d'un guide** (`cpfGuideHTML`), refaite une deuxième fois, **plus visuelle et animée** (choix de l'utilisateur ; styles `outils/comparateur/cpx-guide.css`, injecté après `cpx.css`) : bandeau vivant à la couleur de la firme (aurore qui dérive et suit la souris `--mx/--my`, grille en perspective, logo cerclé d'un anneau qui tourne `.cpx-gh-logo`, note Minotor en anneau qui se remplit, **ticket du code promo** à encoches avec reflet `.cpx-tk`), **l'essentiel** en six tuiles à icône (`CPX_GI`, `cpxGI`), navigation à icônes collante qui suit la lecture, sections numérotées « 01 »… (`cpfSec`, titres en noms : En bref, Les formules, Les règles, Styles de trading, Plateformes, Frais et contrats, Le compte financé, Notre avis, Bon à savoir, Questions) : En bref = texte, tailles et **carte d'identité** (`.cpx-id`) ; Les formules = **une carte par formule** qui la choisit (`.cpx-fm`, dès / à, plage de prix, DD, constance, activation, note) puis **une tuile par taille** (`.cpx-tl` : prix, barres objectif / drawdown, ×, contrats, DLL) et le tableau complet replié (`.cpx-det`) ; Les règles = **le drawdown dessiné** (`cpxDDGraphe` : solde sur 4 séances et seuil de liquidation EOD en marches / trailing / statique, tracé animé), objectif / DD par formule, constance en anneaux, news / **horloge de clôture** (`.cpx-hor`) / comptes ; Styles = barre autorisés / sous condition / interdits et tuiles à pastille ; Plateformes en tuiles à logo ; contrats par taille en barres ; Le compte financé = **frise** à 4 étapes qui s'allument (`.cpx-fr`) et tuiles à icône ; Notre avis = points forts / faibles, pour qui, notes en anneaux ; Bon à savoir = promo, inactivité, support, pays ; FAQ en accordéon. **Animations** : chaque bloc `.cpx-rv` paraît au défilement (`cpxGuideAnim` : IntersectionObserver → `cpxVoir` → `.vu`), enfants en cascade (`.cpx-st`, `--i`), barres `.cpx-bw` et anneaux `.cpx-ar` qui se dessinent, chiffres qui montent (`cpxCpt` / `cpxCompter`) ; `cpfGuideMaj` (changement de formule) redessine sans fondu (`.deja`) ; sans `.cpx-anim` (mouvement réduit, aperçu de l'admin) tout est en place. Seuls les intitulés de la FAQ restent des questions.
+- **Refait pour ne plus ressembler à mapropfirm.fr** (choix de l'utilisateur ; styles `outils/comparateur/cpx.css`, injecté après `cpf-pf.css`). Vue `comparateur` (`cpfListeHTML`) : bandeau « Trouve le compte qui te ressemble » et, en éval, **À la une** (la plus populaire, puis le moins cher et la plus forte remise chez les dix prop firms les plus populaires — voir « Le classement par popularité » ; en financé trois repères chiffrés) ; **intentions** (`CPF_PRESETS` + `CPX_INTENTS` : Petit budget, Les mieux notés, Sans constance, Pour débuter) ; **barre collante** `.cpx-bar` (Évaluation / Financé, rail des tailles `cpxTaille`, recherche (« Une firme… », de 118 px à toute la place qui reste : la barre tient sur une ligne à 1 440 px), tri en liste maison `CPX_TRIS` — **Popularité** par défaut, puis Prix, Note, Taille, Prop firm, Activation, « Objectif / drawdown » —, **Affiner**, cartes / liste `cpf.vueL`) — pas collante sur mobile ; ligne du nombre de comptes et des **filtres actifs** en pastilles retirables (`cpxActifsHTML`). Les offres en **cartes** (`cpxCarte`, 24 puis « Afficher plus », `cpf.nb`) : logo, formule, note, taille, prix et remise, objectif / drawdown / activation, et **la lecture Minotor** (`cpxLectureHTML` : objectif = N× le drawdown avec jauge verte / or / rouge, coût pour 1 000 $ de drawdown), code, « + Comparer » (`cpxSel`, A-D, barre de sélection puis **la fenêtre de comparaison** `cpfModalHTML`, « Face à face », refaite une deuxième fois à la demande de l'utilisateur : largeur selon le nombre de comptes, **notre choix** en tête (`.cpx-cw-ver` : médaille, compte meilleur sur le plus de critères — à égalité le moins cher, « Au coude à coude » —, ce qu'il gagne en mots), une **carte par compte** au dessin des offres (médaille du rang, lettre A-D, « Notre choix », logo, taille, prix et remise, « Meilleur sur N / M » en crans d'or, Voir la fiche, retirer `cpxRetirerCmp`), un rappel des comptes collé en haut une fois les cartes passées (`.cpx-cw-pin`, `cpxCwPin`), puis les critères par thème dans des **plaques de verre** à icône (Le prix, Les règles, La lecture Minotor, Le compte) : libellé au-dessus, un chiffre a sa **barre** (le meilleur en or avec ✓, « le plus bas / haut l'emporte »), une ligne identique pour tous tient en une valeur « pareil pour les N » ; « Seulement les différences » ; plein écran opaque et défilement horizontal à libellés fixes sur mobile ; `data-carre`) ; **le classement** : chaque carte porte son numéro dans le tri choisi (`cpxRangHTML`) — une **médaille ronde** frappée d'or / d'argent / de bronze sur le podium (anneau gravé, reflet), de verre sombre ensuite, posée sur le bord de la carte — aussi en première colonne de la liste ; en financé : profit split, drawdown, cohérence, news, fréquence, cap. Vue **liste** (`cpxLigne`, refaite) : une **bande de verre par offre**, comme une carte couchée (médaille, logo, formule et firme, tuile de taille, prix et remise, objectif, drawdown, activation, objectif / DD avec jauge, note, Comparer), lueur or / argent / bronze du podium, sur mobile médaille, nom · taille, prix et +. Un clic ouvre **la fiche** en panneau latéral (`cpfFicheHTML`, bas d'écran sur mobile) ; **Affiner** (`cpfAffinerHTML`) : tous les filtres de `cpfDefs` en pastilles avec leur nombre, budget max. Plus de tableau à colonnes ni de menus de filtres. **Guides** (`cpfGuidesHTML`) : bibliothèque, cartes à la couleur de la firme (`jdFirmeCouleur`, logo en filigrane), son meilleur point, Dès / Formules / note, filtres (`CPF_GFILTRES` : promo, EOD, sans activation, directs) et tri (**Popularité** par défaut, A → Z, prix, note `cpfNoteFirme`). **Page d'un guide** (`cpfGuideHTML`), refaite une deuxième fois, **plus visuelle et animée** (choix de l'utilisateur ; styles `outils/comparateur/cpx-guide.css`, injecté après `cpx.css`) : bandeau vivant à la couleur de la firme (aurore qui dérive et suit la souris `--mx/--my`, grille en perspective, logo cerclé d'un anneau qui tourne `.cpx-gh-logo`, note Minotor en anneau qui se remplit, **ticket du code promo** à encoches avec reflet `.cpx-tk`), **l'essentiel** en six tuiles à icône (`CPX_GI`, `cpxGI`), navigation à icônes collante qui suit la lecture, sections numérotées « 01 »… (`cpfSec`, titres en noms : En bref, Les formules, Les règles, Styles de trading, Plateformes, Frais et contrats, Le compte financé, Notre avis, Bon à savoir, Questions) : En bref = texte, tailles et **carte d'identité** (`.cpx-id`) ; Les formules = **une carte par formule** qui la choisit (`.cpx-fm`, dès / à, plage de prix, DD, constance, activation, note) puis **une tuile par taille** (`.cpx-tl` : prix, barres objectif / drawdown, ×, contrats, DLL) et le tableau complet replié (`.cpx-det`) ; Les règles = **le drawdown dessiné** (`cpxDDGraphe` : solde sur 4 séances et seuil de liquidation EOD en marches / trailing / statique, tracé animé), objectif / DD par formule, constance en anneaux, news / **horloge de clôture** (`.cpx-hor`) / comptes ; Styles = barre autorisés / sous condition / interdits et tuiles à pastille ; Plateformes en tuiles à logo ; contrats par taille en barres ; Le compte financé = **frise** à 4 étapes qui s'allument (`.cpx-fr`) et tuiles à icône ; Notre avis = points forts / faibles, pour qui, notes en anneaux ; Bon à savoir = promo, inactivité, support, pays ; FAQ en accordéon. **Animations** : chaque bloc `.cpx-rv` paraît au défilement (`cpxGuideAnim` : IntersectionObserver → `cpxVoir` → `.vu`), enfants en cascade (`.cpx-st`, `--i`), barres `.cpx-bw` et anneaux `.cpx-ar` qui se dessinent, chiffres qui montent (`cpxCpt` / `cpxCompter`) ; `cpfGuideMaj` (changement de formule) redessine sans fondu (`.deja`) ; sans `.cpx-anim` (mouvement réduit, aperçu de l'admin) tout est en place. Seuls les intitulés de la FAQ restent des questions.
+- **Le classement par popularité** (demande de l'utilisateur, 24 octobre 2026 : « refais le classement des prop firms, je ne sais
+  pas pourquoi tu mets en avant Static », « il n'y a même pas FTMO », « laisse DayTraders mais n'abuse pas à le mettre en premier »
+  — le tri par prix d'avant mettait en tête la formule Static de DayTraders.com, un 25K à 40 $) : **le comparateur s'ouvre rangé par
+  popularité**, dans les deux modes et les deux onglets (`cpf.tri` = `{k:'pop', s:-1}`, décroissant : les plus populaires d'abord ;
+  « Popularité » en tête de `CPX_TRIS`, les autres tris à un clic ; les intentions Sans constance et Pour débuter rangent aussi par
+  popularité, Petit budget par prix, Les mieux notés par note).
+  - **La popularité d'une firme** (`cpfPop(f)`, de 0 à 1) : **sa fréquentation sur PropFirmMatch** (`f.pop`, le nombre relevé dans
+    leurs listes le 24 octobre 2026 ; une fiche de Firestore sans `pop` prend celle des données de départ, `cpfPopDe`) et **ses avis
+    vérifiés** (Trustpilot : `trust.avis`, pondéré par `trust.note` ÷ 5 ; une note cachée par Trustpilot compte pour 4 sur 5), à
+    parts égales, chacun sur une échelle logarithmique (log₁₀(1 + pop) ÷ log₁₀(120 001) ; log₁₀(1 + avis) ÷ 5) ; un seul des deux :
+    lui seul (la fréquentation sans avis, pour 60 %).
+  - **Le classement** (`cpfTrierPop`) : une offre de chaque firme à son tour (les plus populaires d'abord), puis une deuxième, et
+    ainsi de suite — les premières cartes sont autant de firmes différentes, jamais vingt tailles d'une même firme ; chez une firme,
+    ses formules dans leur ordre, chacune à la taille la plus proche du 50K d'abord. La médaille du rang (`cpxRangHTML`) dit « 1er au
+    classement par popularité ».
+  - **À la une** (`cpxHeroHTML`) : « La plus populaire » (le n° 1 du classement), « Le moins cher » et « La plus forte remise »
+    **chez les dix prop firms les plus populaires de la liste** (`cpfPopTop`, leur bulle le dit) — jamais une firme que personne ne
+    connaît parce qu'elle vend un petit compte à 40 $ ; en Swing, de même (`swf2HeroHTML`).
+  - **Le bandeau du comparateur Swing** (`cpxSwingHTML`) range ses firmes et « Les N autres » par popularité ; **les guides** aussi
+    (`cpf.gt` = `pop` par défaut, « Popularité » en tête de leurs tris).
+  - La barre tient sur une ligne avec « Popularité » (la recherche part de 118 px, son texte d'attente est « Une firme… »).
+  - **Les listes de choix de la firme d'un compte** (le nouveau compte, l'onboarding, le centre d'ajout : `cpfFirmesCompte`) se rangent
+    aussi par popularité — l'étape « Chez qui tu trades ? » de l'onboarding en montre 18 puis « Voir les N autres prop firms »
+    (`OB_FIRMES_N`, `firmes-tout`), les grilles de logos du centre d'ajout 15 puis « +N » (`cpaLogosHTML`, `CPA_FIRMES_N`,
+    `cpaFirmesTout`) ; une firme choisie reste toujours en vue ; « Ordre d'affichage » (`ordre`) ne range plus que les autres listes (`cpfFirmes` : les cartes de Cycles, les
+    rayons de Learning). **Admin** → une firme → Pays et réputation : « Popularité (PropFirmMatch) » (`pop`). Dans Firestore, le
+    correctif `pop-2026-10-24` de `CPF_CORRECTIFS` pose `pop` là où il manque (une fois, par le premier admin).
+  - Tests : `comparateur.mjs` (le tri, les premières cartes d'autant de firmes dans l'ordre de leur popularité, DayTraders.com hors des
+    dix premières, À la une, la barre sur une ligne), `swfirmes.mjs` (la popularité et le classement recalculés à part, « Adapté au
+    swing » à un clic), `cpfswing.mjs`.
 - Cartes en **verre liquide** comme le reste de la maison (variables `--lg-*` de
   `outils/design/v6.css`) ; projecteur d'or au survol des cartes de guides (`SPOT` de `v3.js`).
 - Admin → onglet **« Prop firms du comparateur »** : liste, fiche éditable
@@ -4911,53 +4945,120 @@ ES et pétrole : seuils par avancement, plancher et plafond, heures en plusieurs
 paramètres ramenés sur 20, ta forme qui passe avant le feu —, relevés réels, stratégie, écran (voyants, fiches, chemin, Refaire
 mon équation), fiches v1 / v2 / v3 / v4, `empireGros` à 36 comptes ; 1440 900, 1280 800, 390 844, 360 740).
 
-### Le dictionnaire (`outils/apprendre/` : `lexique.js`, `dico.js`, `dico.css`)
+### Learning, la bibliothèque du trader (`outils/apprendre/` : `learning.js`, `learning.css`, `lecons-*.js`, et le dictionnaire `lexique.js`, `dico.js`, `dico.css`)
 
-Demandé par l'utilisateur : « une section dictionnaire avec le lexique du trader, un coin apprentissage ». Menu
-**Apprendre → Dictionnaire** (vue `dico`, juste avant Communauté ; icône `dico` de `JD_V2_ICONES`), palette ⌘K (la page
-« Dictionnaire du trader », et chaque terme dans le groupe « Lexique » — **seulement quand on cherche**, `q:1`), G puis D.
-Un seul hôte `#dico` (`data-casse="non"`) dessiné par `dicoRendre` ; tout est préfixé `dico` / `dc2-` (`dc-` est pris par les
-séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où `.dc2-pt`).
-- **Les données** (`lexique.js`) : `DICO_CATS` (9 catégories, chacune à sa couleur d'identité — les teintes vérifiées du
-  Mode Trading : Prop firms azur `#74B2F8`, Risque magenta `#FD6CD4`, Ordres argent `#DCDFE5`, Futures bleu `#4F76E2`,
-  Analyse violet `#A852F1`, Macro orange `#F87103`, Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier
-  `#8990A3` ; ni vert, ni rouge, ni or, ni turquoise), `DICO_TERMES` (**268 termes** — la fiche « TradingView » est retirée, 18 octobre 2026 — `{i, t, en, c, d, x, l, m, a}` : nom,
-  nom anglais, catégorie, définition en 1 à 3 phrases, exemple chiffré, termes liés, endroit de Minotor, mots de recherche)
-  et `DICO_MINOTOR` (clé → [libellé, ouverture] : équation, Discipline, challenges, financés, live, comparateur, stats,
-  calendrier, Mode Trading, comptabilité, coffre, objectifs, cycles). Des définitions, **jamais un conseil** ; aucune règle
-  d'une firme présentée comme générale (« selon la firme », « souvent »). Chiffres des contrats vérifiés (CME) : NQ 20 $ le
-  point / 5 $ le tick de 0,25, MNQ 2 $ / 0,50 $, ES 50 $ / 12,50 $, MES 5 $ / 1,25 $, YM 5 $, RTY 5 $ le tick de 0,10, CL
-  10 $ le tick, GC 10 $ le tick ; heures en New York et Paris. Un terme ajouté : identifiant unique, liens qui existent
-  (le test le vérifie), apostrophes typographiques.
-- **Au style d'Apple** (choix de l'utilisateur, 13 octobre 2026) : cartes de verre neutres (ni liseré, ni lueur, ni bordure à la couleur
-  de la catégorie) ; la couleur d'une catégorie (`--c`) ne va que dans sa tuile d'icône (`dicoCatLib` → `.dc2-pil` > `.dc2-ct` : le
-  symbole à sa couleur sur #2C2C2E, le nom en gris — terme du jour, fiche, carte mémoire, quiz) ou dans son point (`span.dc2-pt`, comme
-  celui d'un calendrier d'Apple — cartes, pastilles, paquets, suggestions, termes liés ; un `<i>` perdrait son fond dans les pastilles
-  d'apple.css) ; vert et rouge pleins seulement pour juste / faux ; pas d'or.
-- **Le pupitre** `.dc2-salle` (le verre sombre du site, sans sol, halo, faisceau ni point « en direct » ; le mot « LEXIQUE » géant, le
-  seul de la page ; le terme du jour sur une plaque grise) : titre, la recherche `#dc2-q` (la capsule de recherche d'Apple, combobox ; n'est jamais redessinée, garde la main ;
-  liste `.dc2-res` au popover de verre épais : flèches, Entrée = la fiche, Échap = ferme puis vide ; sans accents ni casse, nom > anglais > mots >
-  définition, `dicoScore` ; surlignage `dicoMarque`), « Cartes mémoire » / « Quiz » (défilent jusqu'au coin), **le terme du
-  jour** (`dicoDuJour` : un par jour de Paris, `(jour × 97 + 13) mod N`, tous vus avant qu'un revienne) et cinq instruments
-  (termes appris, à revoir aujourd'hui, série de jours, meilleur quiz, favoris).
-- **Les termes** : catégories en pastilles grises d'Apple avec leur point et leur nombre (le pouce gris quand elle est choisie ; + Favoris), index A → Z sur une piste grise (lettres vides éteintes ; un clic déplie
-  tout et y va), cartes `.dc2-c` rangées par lettre (36 puis « Voir les N autres » sans filtre ; une recherche les range par
-  pertinence), étoile `dicoFav`. **La fiche** `#dc2-fiche` (la feuille de verre épais d'Apple, sans mot géant ni liseré, posée sur `body`, z-index 2300, panneau à droite, bas d'écran sous
-  700 px) : catégorie, rang dans la liste, définition, l'exemple sur une plaque grise, les termes liés en capsules grises à point, « Dans Minotor » en ligne des Réglages (tuile grise, chevron ; ferme et ouvre l'écran),
-  état de la carte mémoire, Précédent / Suivant (et ← →), favori ; Échap, piège du focus, retour du focus.
-- **Le coin apprentissage** : **cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord puis des nouvelles tirées
-  du jour ; paquet par catégorie ; la carte se retourne en 3D — Espace / clic ; faces neutres #1C1C1E, l'avancement sur `apProg` —, « Je savais » en vert plein = `n+1`, revient dans
-  `DICO_INTERV[n]` jours (1, 3, 7, 16, 35, 90), « À revoir » en rouge plein = `n=0`, revient aujourd'hui et en fin de série ;
-  **apprise** à `n ≥ 2`) et **le quiz** (`dicoQzLancer` : 10 termes au hasard, distracteurs de la même catégorie, une question
-  sur deux « quel terme ? » — le terme est masqué dans la définition, `dicoMasque` — ou « que veut dire ? » ; touches 1 à 4 ;
-  correction expliquée à chaque question ; l'avancement en dix cases pleines (juste vert, faux rouge, en cours gris) ; une réponse = une ligne grise, la bonne et la mauvaise avec le rond plein d'Apple (`dicoMarqueRep` : vert et coche, rouge et croix, symbole blanc) ; le terme masqué en pavé gris ; le score dans l'anneau d'Activité `apAnneau` (justes en vert, fausses en rouge, séparées, bouts ronds) ; « Nouveau record » en `.ap-badge` ; la correction complète en liste, erreurs d'abord, avec les mêmes ronds, « Tu as répondu » en gris,
-  « Revoir mes erreurs en cartes »). Vert / rouge pleins seulement pour juste / faux ; pas d'or.
-- **Données** : `data.apprendre = {favs:[id], cartes:{id:{n, prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der,
-  max}}` (`dicoD`, écrit par `saveUserData`) ; la série compte les jours où une carte a été répondue ou un quiz fini.
-- Animations à l'arrivée (`window.dicoEntree` posé par `switchView`) : le mouvement d'Apple, fondus et glissés courts (mot, cartes en
-  cascade, instruments ; cascade au changement de catégorie `.dc2-casc`) ; les pistes ne se remplissent qu'à l'arrivée ; retournement
-  des cartes ; rien en mouvement réduit. Au doigt : cibles de 40 px. Injecté par `python3 outils/comparateur/injecte.py` (CSS avant
-  `responsive.css`, JS à la fin). Test : `dico.mjs`.
+Demande de l'utilisateur (23 octobre 2026) : « refais la section dictionnaire, nomme-la **Learning** et mets le dictionnaire
+dedans ; une bibliothèque de connaissances sur le trading » (le nom anglais est son choix). Le menu : **Learning** seule, après
+Cycles et avant Communauté (`data-view="learning"`, symbole `book` de `JD_V2_SF`, icône `learning` de `JD_V2_ICONES` ; plus de
+titre « Apprendre »). La vue `learning`, un seul hôte `#lrn` (`data-casse="non"`) dans `#view-learning`, dessiné par `lrnRendre`
+(préfixe `lrn`, état `LRN = {onglet, page, ray, niv, q, sel, pos, retour, io, qz, lq, ouvertA, _garde, _sync, _cible}`).
+**L'ancienne vue `dico` n'existe plus** : `switchView('dico')` ouvre Learning sur son onglet Dictionnaire (un ancien lien, la
+palette, G puis D). La palette ⌘K : « Learning » (groupe Aller à) ; quand on cherche, chaque terme (groupe « Lexique »), chaque
+leçon et chaque parcours (groupe « Learning », `q:1`). L'aide : G puis L (Learning), G puis D (Learning · Dictionnaire). L'admin
+compte la page `learning` (`ADM_PAGES`) et la fonction « Learning (leçons, cartes et quiz) » (`ADM_FX` `dico` : cartes, quiz,
+leçons lues, quiz des leçons). Des définitions et des méthodes décrites, **jamais un conseil d'achat ou de vente ni une promesse
+de gain** ; une règle de prop firm se dit « selon la firme ».
+- **Le pupitre** `.lrn-salle` (le verre du site ; le mot « LEARNING » géant, le seul de la page, `.lrn-s-mot` dans la liste des
+  mots géants d'`apple.css`) : « Learning · 63 leçons · 269 termes · 44 annonces », « La bibliothèque du trader » et sa phrase,
+  **la recherche de toute la bibliothèque** `#lrn-q` (combobox, jamais redessinée : elle garde la main ; la liste `#lrn-res`,
+  options `lrn-r-N` rangées en groupes `.lrn-res-g` — Leçons, Dans le dictionnaire, Prop firms, Parcours — ; sans accents ni
+  casse, le titre d'abord, `lrnChercher` / `lrnScoreL` ; flèches, Entrée, Échap ferme puis vide ; dans l'onglet Dictionnaire, elle
+  cherche les termes seulement et filtre la liste, `DICO.q`), et **ta progression** (`lrnHautMaj` : leçons lues dans l'anneau
+  d'Activité, parcours finis, termes appris, série). Puis **quatre onglets** (`LRN_ONGLETS`, le sélecteur segmenté d'Apple
+  `.lrn-tabs`, `role=tablist`, ← → Début Fin : le focus suit et l'onglet s'ouvre, `lrnOnglet(k, {focus, haut})` ; au téléphone,
+  leur nom court — Accueil, Leçons, Lexique, Réviser) :
+  - **Accueil** (`lrnAccueilHTML`) : « Commence ici » (le parcours « Débuter en prop firm ») ou **« Reprendre »** (la leçon en
+    cours, `data.apprendre.der`, et son parcours, `lrnPcEnCours`) ; **les parcours** (`LRN_PARCOURS`, 9 : Débuter en prop firm,
+    Maîtriser son risque, Du challenge au payout, Comprendre les futures, Lire le marché, Trader les jours d'annonces, Le mental
+    du trader, Mesurer pour progresser, Passer au swing ; chacun son anneau « lues / N ») ; **Aujourd'hui** (la leçon du jour,
+    `lrnDuJour` : une par jour de Paris, `(jour × 53 + 11) mod N`, hors stratégies ; le terme du jour du dictionnaire,
+    `dicoDuJour`) ; **les rayons** (12 tuiles, `LRN_RAYONS`) ; **réviser** (cartes mémoire, quiz du lexique, quiz des leçons).
+  - **Bibliothèque** (`lrnBiblioHTML`) : les rayons en pastilles (Tous, chacun, « Signets » `_sig`) et le niveau en sélecteur
+    segmenté (Tous · Débutant · Intermédiaire · Avancé, `role=radiogroup`) ; une carte par leçon (`lrnCarteHTML` : rayon, niveau,
+    minutes, état — commencée, lue —, signet) ; **l'annuaire des annonces** (rayon `annonces`, automatique : les 44 indicateurs
+    de `MT_NX_IND` du Mode Trading, par famille, impact et verdict pour le Nasdaq, `lrnAnnLigneHTML`) ; **les prop firms, une par
+    une** (rayon `firmes`, automatique : les firmes du comparateur, un clic ouvre son guide, `lrnFirmeOuvrir` →
+    `cpfAller('guide', id)`).
+  - **Dictionnaire** : le lexique de `dico.js` (voir plus bas) sous le titre « Le dictionnaire du trader ».
+  - **Entraînement** : six instruments (`lrnKsMaj` : leçons lues, termes appris, à revoir aujourd'hui, série, quiz du lexique,
+    quiz des leçons), les cartes mémoire et le quiz du lexique (`dico.js`), puis **le quiz des leçons** (`lrnQzLancer`, `#lrn-qz` :
+    dix questions des quiz des leçons, tes leçons lues d'abord, deux au plus par leçon ; touches 1 à 4 ; chaque réponse expliquée et
+    « Relire la leçon » ; la correction, erreurs d'abord, chacune avec sa leçon ; le record, `lquiz`).
+- **Les leçons** (`window.LRN_LECONS`, un fichier par rayon : `lecons-prop`, `-risque`, `-futures`, `-ordres`, `-marche`,
+  `-macro`, `-mental`, `-progres`, `-swing`, `-strategies` ; **63 leçons** — 10, 7, 6, 4, 7, 5, 6, 5, 3, 10 —, 24 pour débuter,
+  31 intermédiaires, 8 avancées ; 189 questions, 43 exemples chiffrés, 23 tableaux, 32 schémas). Une leçon : `{i, r (rayon), n
+  (niveau 1 à 3), t, s (chapeau), b (blocs), a (à retenir), q (quiz), d (termes du lexique), m (où ça sert dans Minotor), eq (une
+  stratégie de l'équation)}`. Les blocs : `['h', titre]`, `['p', texte]`, `['l', [puces]]`, `['o', [étapes]]`, `['x', titre,
+  [[libellé, valeur, ton]…], conclusion]` (un exemple chiffré : `ton` = `neg`, `ora`, `tot`…), `['i', type, texte]` (une note :
+  savoir, attention, astuce, minotor, idee, origine), `['t', [colonnes], [[cellules]…], légende]` (un tableau), `['s', {t:…}]`
+  (un schéma). Dans un texte : `**gras**`, `[[terme|libellé]]` (la fiche du lexique, `a.lrn-tl[data-ouvrir]`),
+  `{{leçon|libellé}}` (une autre leçon, `a.lrn-ll[data-lrn-ouvrir]`) ; un quiz : `[question, [réponses], n° de la bonne,
+  explication]` (les réponses dans un ordre fixe par leçon, `lrnOrdre`). Les montants « 3 000 $ », les apostrophes
+  typographiques. **Les stratégies** (`eq` = un id d'`EQ_STRATS`, `outils/equation/strategies.js`) : la leçon y ajoute la méthode
+  pas à pas, ses règles d'entrée, le marché qu'elle aime et ce qui la piège (`lrnStratHTML`). **Une annonce** (`ann-<clé>`,
+  `lrnAnnonces` sur `MT_NX_IND`) : ce qu'elle mesure, pourquoi elle compte, pour le Nasdaq d'habitude — un chiffre plus fort, plus
+  faible, et leur verdict (`MT_NX_V`) —, quand elle tombe (`LRN_ANN_QUAND`, heure de New York et de Paris), ses termes
+  (`LRN_ANN_TERMES`).
+- **Une leçon en pleine page** (`lrnOuvrir(id, {par, dePc, depuis})`, `#lrn-page` ; `#lrn-maison`, les onglets, caché) : sa barre
+  collée sous la barre du haut (`lrnBarreHTML` : « ‹ Learning » — « ‹ Le parcours » quand on vient d'un parcours —, le rayon ou
+  le parcours, « 3 / 10 », le signet, ‹ › vers la leçon voisine, la progression de lecture `#lrn-lb-pr`) ; l'en-tête (rayon,
+  niveau, minutes de lecture `lrnMinutes`, état ; les étapes du parcours en traits `.lrn-art-pcs`) ; **le sommaire** à gauche dès
+  1 180 px (`.lrn-toc`, la partie lue s'allume, `lrnProgMaj`) ; les blocs ; **À retenir** ; **le quiz de la leçon** (`#lrn-qzl`,
+  souris, touches 1 à 4 ou A à D, chaque réponse expliquée, « Recommencer » ; le meilleur score gardé, `lecons[id].q` / `qt`) ;
+  **Dans Minotor** (`LRN_MINOTOR` et `DICO_MINOTOR` : un clic mène à l'écran) ; **les termes de cette leçon** (`lrnTermesDe` :
+  ceux qu'elle nomme et ceux de son texte ; la fiche du lexique, à son tour, propose « Dans Learning » : `lrnLeconsDuTerme`) ;
+  la suite (la leçon suivante du rayon ou du parcours, « Parcours terminé »). **Elle est lue** quand sa fin (`#lrn-fin`) paraît
+  (au moins 6 s après l'ouverture, `lrnObsDemarrer`) ou que son quiz est fini (`lrnMarquerLue` ; un lecteur d'écran l'entend,
+  `#lrn-vif`). ← → passent à la voisine ; **Échap** (après la fiche d'un terme et la liste de la recherche) ou « ‹ » ramènent à
+  l'endroit quitté (`lrnFermerPage` : l'onglet à sa hauteur, `LRN.pos`, le focus sur ce qui l'a ouverte, `LRN.retour` — gardé tant
+  qu'on passe d'une page à l'autre ; une leçon ouverte depuis un parcours y revient, le focus sur son étape, `LRN._cible`). **Un
+  parcours** (`lrnParcoursOuvrir`) : son anneau, « Commencer » / « Continuer · leçon 3 » / « Revoir depuis le début », ses étapes
+  (lue, la suite). Le menu « Learning » ramène toujours aux onglets ; une autre vue range la page (`switchView` enveloppé).
+- **Les schémas** (`lrnSchema`, SVG aux classes de la feuille — le mode clair les suit) : `calc` (un calcul posé en cases),
+  `dd4` (les quatre drawdowns sur la même semaine), `barres`, `journee` (la journée de Paris, ses bandes et ses repères),
+  `courbes`, `bougies`, `profil` (de volume), `ruine` (un tableau : les séries de pertes, `lrnSerieProba`). Largeur `lrnScW` (640 px,
+  la largeur de l'écran moins 32 px au téléphone, 288 au moins) ; les étiquettes se placent sans se chevaucher ni sortir
+  (`lrnPlacer`, `lrnBoite`, `lrnCoupe`, mesurées par `lrnLarg`). **Les tableaux** de trois colonnes ou plus dont les cases disent
+  des phrases deviennent au téléphone une carte par ligne (`.lrn-tbl-c`, sous 620 px : chaque case précédée du nom de sa colonne,
+  `data-l`).
+- **Les données** (`lrnD`, dans `data.apprendre`, celles du dictionnaire) : `lecons = {id: {vu, lu (dates de Paris), q (meilleur
+  score), qt (questions)}}`, `signets = [id]`, `der = {id, at}` (la dernière ouverte, « Reprendre »), `lquiz = {meilleur, faits,
+  dernier, der}` ; une leçon lue et un quiz fini comptent dans la série du dictionnaire (`dicoSerieTouche`). Écrites par
+  `dicoSauver` (`saveUserData`). **Un autre appareil qui écrit le document** (`jdSyncVue`, enveloppé) : une page ouverte reste
+  ouverte (seul son état suit, `lrnEtatMaj`), les onglets se redessinent sans rejouer leur arrivée (`LRN._sync`).
+- **Au style d'Apple** : le verre du site, la couleur d'un rayon (`--c`, `LRN_RAYONS[].c` : les teintes du lexique et du Mode
+  Trading, ni vert, ni rouge, ni or) seulement dans ses tuiles d'icône ; le vert et le rouge pleins seulement pour juste / faux ;
+  l'or pour la seule action principale (« Commencer », « Continuer », `.lrn-or`) ; symboles façon SF Symbols (`LRN_SF`, `lrnIco`).
+  **En clair** (`clair.css`) : ce qui est posé à même la page (les blocs d'une leçon, les listes de l'accueil et de la
+  bibliothèque) est une plaque blanche à l'ombre douce. Arrivée en cascade (`window.lrnEntree`, `lrnCascade`), rien en mouvement
+  réduit ; au téléphone, cibles de 40 px. Injecté par `python3 outils/comparateur/injecte.py` (styles : `dico.css`, `learning.css`,
+  `survol.css` avant `responsive.css` ; code : `lexique.js`, les `lecons-*.js`, `dico.js`, `learning.js`, `survol.js`, à la fin).
+  **Piège de `clair.py`** : un commentaire posé juste devant un `@media` fait prendre le bloc pour une règle (les règles du bloc
+  n'ont plus de jumelle claire : le sommaire de la leçon, blanc sur blanc) — un commentaire se met dans le bloc, après l'accolade.
+- **Le dictionnaire, dans Learning** (`lexique.js`, `dico.js`, `dico.css` ; préfixe `dico` / `dc2-` — `dc-` est pris par les
+  séances, `.pt` est globale, d'où `.dc2-pt`) : `dicoRendre` ouvre Learning sur son onglet ; le pupitre, la recherche et le terme
+  du jour sont ceux de Learning.
+  - **Les données** (`lexique.js`) : `DICO_CATS` (9 catégories, chacune à sa couleur d'identité — Prop firms azur `#74B2F8`,
+    Risque magenta `#FD6CD4`, Ordres argent `#DCDFE5`, Futures bleu `#4F76E2`, Analyse violet `#A852F1`, Macro orange `#F87103`,
+    Statistiques lavande `#C2B5FD`, Psychologie rose `#FDBDD7`, Outils acier `#8990A3`), `DICO_TERMES` (**269 termes**, `{i, t,
+    en, c, d, x, l, m, a}` : nom, nom anglais, catégorie, définition en 1 à 3 phrases, exemple chiffré, termes liés, endroit de
+    Minotor, mots de recherche) et `DICO_MINOTOR` (clé → [libellé, ouverture]). Chiffres des contrats vérifiés (CME) : NQ 20 $ le
+    point / 5 $ le tick de 0,25, MNQ 2 $ / 0,50 $, ES 50 $ / 12,50 $, MES 5 $ / 1,25 $, YM 5 $, RTY 5 $ le tick de 0,10, CL 10 $ le
+    tick, GC 10 $ le tick ; heures en New York et Paris. Un terme ajouté : identifiant unique, liens qui existent, apostrophes
+    typographiques.
+  - **L'onglet** : les catégories en pastilles grises avec leur point et leur nombre (+ Favoris), l'index A → Z sur une piste
+    grise (lettres vides éteintes), les cartes `.dc2-c` rangées par lettre (36 puis « Voir les N autres » ; une recherche les range
+    par pertinence), l'étoile `dicoFav`. **La fiche** `#dc2-fiche` (la feuille de verre épais, posée sur `body`, z-index 2300,
+    panneau à droite, bas d'écran sous 700 px) : catégorie, rang, définition, l'exemple, les termes liés, « Dans Minotor »,
+    **« Dans Learning »** (trois leçons qui en parlent), la carte mémoire, Précédent / Suivant (← →), favori ; Échap, piège du
+    focus, retour du focus.
+  - **Réviser** : **les cartes mémoire** (`dicoMcPreparer` : 12 par série, les dues d'abord ; la carte se retourne en 3D — Espace /
+    clic ; « Je savais » = `n+1`, revient dans `DICO_INTERV[n]` jours — 1, 3, 7, 16, 35, 90 —, « À revoir » = `n=0` ; **apprise**
+    à `n ≥ 2`) et **le quiz du lexique** (`dicoQzLancer` : 10 termes, distracteurs de la même catégorie, « quel terme ? » — le terme
+    masqué, `dicoMasque` — ou « que veut dire ? » ; touches 1 à 4 ; le score dans l'anneau d'Activité ; la correction, « Revoir mes
+    erreurs en cartes »). Vert / rouge pleins seulement pour juste / faux.
+  - **Données** : `data.apprendre = {favs:[id], cartes:{id:{n, prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der,
+    max}, …}` (`dicoD`) ; la série compte les jours où une carte a été répondue, un quiz fini ou une leçon lue.
 - **Le dictionnaire au survol** (`outils/apprendre/survol.js` et `survol.css`, préfixe `lx`, état `LX` ; demande de l'utilisateur,
   16 octobre 2026 : « les termes qu'on retrouve dans Minotor Trading et qui sont dans le dictionnaire : quand il passe sa souris
   dessus, une explication du terme ») : partout dans l'app, un terme du lexique est souligné de pointillés discrets (le gris des
@@ -4987,10 +5088,23 @@ séances ; ne pas utiliser de classe courte : `.pt` était déjà globale, d'où
   fois dans un même texte (la bulle vient sur chacune de ses occurrences). **Jamais souligné** (`LX_HORS`) : champs, boutons, liens,
   `nav` (le menu), la barre du haut, la bande défilante, la palette, l'aide, les notifications, ce qui a déjà sa bulle (`data-tip`,
   `data-st`, `data-a2`), les listes et calendriers maison, `aria-hidden` (les mots géants), `inert`, les rôles interactifs, le
-  dictionnaire lui-même, l'admin, le monde, l'accès, le bilan et les certificats. Seulement à la souris (`hover:hover` et
+  dictionnaire lui-même et Learning (`#view-learning`, `#lrn` : ses leçons lient déjà leurs termes), l'admin, le monde, l'accès,
+  le bilan et les certificats. Seulement à la souris (`hover:hover` et
   `pointer:fine`) et dans le nouveau design : rien au doigt, rien dans l'ancien thème. **Mon profil → Préférences** : « Définitions au
   survol » (`lxProfilHTML`, `lxBascule` ; `localStorage` `jdLexique` = `off` les coupe, sur cet appareil). Lire tout ce qu'une session
   de test affiche : ~100 ms en ~35 tranches, la plus longue ~10 ms. Injecté juste après `dico.js`. Test : `lexique.mjs`.
+- **Tests** : `learning.mjs` (1440 × 900, puis 390 × 844 et 360 × 740 ; `JD_CLAIR=1` en clair) — le contenu (identifiants, liens qui
+  existent, réponses des quiz, jamais un conseil, aucune source interdite), le menu, le pupitre, les onglets au clavier, l'accueil,
+  la bibliothèque (rayons, niveau, signets, annonces, prop firms), une leçon en pleine page (sommaire, liens, quiz, lue au
+  défilement, signet, ← →, Échap et le focus, un autre appareil qui écrit), une stratégie, une annonce, un parcours, la recherche,
+  le quiz des leçons, « Dans Minotor », un ancien lien « dico », les données, les schémas (aucun texte qui en chevauche un autre
+  ni qui sort), les tableaux en cartes au téléphone, rien qui déborde, rien de natif, cibles de 40 px, mouvement réduit ; `dico.mjs`
+  (le dictionnaire et la révision dans Learning) ; `lexique.mjs` (le survol) ; `sources.mjs` (aucune source interdite dans
+  Learning) ; `apple.mjs` / `vert.mjs` / `clair.mjs` / `responsive.mjs` ont les états de Learning.
+- **À valider avec l'utilisateur** : le nom des quatre onglets et leurs noms courts au téléphone ; les neuf parcours et leur
+  ordre ; une leçon « lue » à la fin de sa page (6 s au moins) ou à la fin de son quiz ; la leçon du jour hors stratégies ; le quiz
+  des leçons (tes lectures d'abord, deux questions au plus par leçon) ; les niveaux de chaque leçon ; l'annuaire des annonces et les
+  guides des prop firms rangés dans la bibliothèque ; le menu sans titre « Apprendre ».
 
 ### Les objectifs (`outils/objectifs/objectifs.js` et `objectifs.css`)
 
@@ -6397,7 +6511,8 @@ node dscauto.mjs 1440 900 # la Discipline qui se coche toute seule : chaque règ
 node disc.mjs             # Discipline : la forme simplifiée (aucune phrase d'explication en vue, chacune en bulle et lue par un lecteur d'écran ; chiffres, anneau, cases et actions en vue), reprise des règles, bilan du soir par compte, Configurer (et 390 844, 360 740)
 node obj.mjs              # Objectifs : semaine / mois, cartes, historique, Configurer (bibliothèque, portée, cible), suppression, suggestions (et 390 844)
 node lexique.mjs          # le dictionnaire au survol : le moteur (formes, pluriel, sigles, faux amis), le HTML intact, ce qui n'est jamais souligné, une fois par texte, un texte ajouté / modifié / retiré, la bulle (définition, catégorie, dans l'écran, ne prend pas la souris, curseur), le clic sur le mot (sa fiche ; pas dans ce qui se clique, pas en sélectionnant, pas sur le texte neuf qu'un bouton redessine sous la souris), le défilement et le bouton qui la rangent, Mon profil → Préférences, le dictionnaire, l'ancien thème, la lecture en tranches, rien au doigt
-node dico.mjs 1440 900   # Dictionnaire : menu Apprendre, terme du jour, recherche qui garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz complet (score, correction, record, erreurs en cartes), palette et G puis D, rien ne déborde, cibles de 40 px, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
+node learning.mjs 1440 900 # Learning, la bibliothèque du trader : le contenu (63 leçons, identifiants, liens, quiz, jamais un conseil ni une source interdite), le menu, le pupitre, les onglets au clavier, l'accueil (Commence ici, Reprendre, parcours, aujourd'hui, rayons, réviser), la bibliothèque (rayons, niveau, signets, annonces, prop firms), une leçon en pleine page (sommaire, liens vers le dictionnaire et les leçons, quiz à la souris et au clavier, lue au défilement, signet, ← →, Échap qui ramène à l'endroit quitté et rend le focus, un autre appareil qui écrit), une stratégie, une annonce, un parcours, la recherche, le quiz des leçons, les données, les schémas sans chevauchement, les tableaux en cartes au téléphone ; rien qui déborde, rien de natif, cibles de 40 px, mouvement réduit (sans argument : aussi 390 844, 360 740 ; JD_CLAIR=1 en clair)
+node dico.mjs 1440 900   # le dictionnaire et la révision dans Learning : la recherche du haut qui filtre le lexique et garde la main (flèches, Entrée, Échap), catégories, A → Z, fiche (liés, Dans Minotor, Dans Learning, favori, ← →), cartes mémoire (retournement, répétition espacée, série), quiz du lexique (score, correction, record, erreurs en cartes), les anciens liens « dico », palette et G puis D, rien ne déborde, rien de natif (sans argument : aussi 390 844, 360 740, 1280 800)
 node stats2.mjs 1440 900   # Statistiques : le moteur sur des données construites à la main (espérance, profit factor, équilibre, quartiles, recul et temps pour le rattraper, sur-trading, durées, taille après une perte, perte max du jour, règle de constance du comparateur), seuils d'échantillon, l'essentiel en quatre chiffres (réussite en anneau d'Activité), le coach (une seule action dorée), les onglets au clavier (la réponse dans le libellé, sans point de couleur), chaque rubrique (question, réponse, blocs qui commencent par leur conclusion, détail repliable), période et jumelle, comptes linkés, heure de Paris, Discipline ; la forme simplifiée (rien de ce qui explique en vue, chaque phrase retrouvée dans sa bulle et lue par un lecteur d'écran, les chiffres et les actions en vue, ligne MESURE) ; style d'Apple (pupitre sans décor, plaques, blocs et cartes sans liseré, lueur ni mot géant, horloge sans cercle d'or ni rouge, anneaux d'issue d'Apple, aucune matière certificat, le vert et le rouge seulement pour un gain ou une perte) ; palette (graphiques pleins), rien ne déborde, cibles de 40 px, états vides et petits échantillons (et 390 844, 360 740)
 
 node coffre.mjs           # coffre-fort : trésor, courbe, vitrine et sceaux, compartiments par firme, justificatifs, dépôt (et 390 844)

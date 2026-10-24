@@ -21,7 +21,7 @@ const ferme=()=>p.evaluate(()=>{
   document.documentElement.classList.remove('cpf-bloque');
 });
 const etats=[];
-const vues=['home','dashboard','goals','dico','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
+const vues=['home','dashboard','goals','learning','dico','compta-global','compta-mensuel','stats','sim','payout','risk','calendar','empire','macro','commu','comparateur','admin'];
 vues.forEach(v=>etats.push(['vue '+v,`switchView('${v}')`]));
 etats.push(['funded',"openPhase('funded')"],['challenge',"openPhase('challenge')"]);
 etats.push(['page compte',"openAccountPage(Object.keys(getUserData().accounts)[0])"]);
@@ -45,6 +45,11 @@ etats.push(['compta journal',"switchView('compta-global');cpVue('j')"],['compta 
 etats.push(['discipline config',"switchView('risk');dscCfgOuvrir()"]);
 etats.push(['objectifs config',"switchView('goals');objCfgOuvrir({})"]);
 etats.push(['mode trading',"mtOuvrir()"]);
+// Learning : la bibliothèque, l'entraînement, une leçon et ses schémas, une stratégie, une annonce, un parcours.
+etats.push(['learning bibliothèque',"switchView('learning');LRN.ray='tous';LRN.niv=0;lrnOnglet('biblio')"],['learning entraînement',"switchView('learning');lrnOnglet('ent');lrnQzAction('lancer')"]);
+[['leçon','pf-drawdown'],['tableaux','or-types'],['schémas','lm-niveaux'],['bougies','lm-bougies'],['ruine','rq-ruine'],['stratégie','st-silver'],['annonce','ann-cpi']]
+  .forEach(([n,id])=>etats.push(['learning '+n,`lrnOuvrir('${id}')`]));
+etats.push(['learning parcours',"lrnParcoursOuvrir('debuter')"]);
 ['pilotage','comptes','pf','com','firmes'].forEach(t=>etats.push(['admin '+t,`switchView('admin');cpfAdmOnglet('${t}')`]));
 // Le Mode Trading : la bibliothèque, puis des blocs qui en viennent.
 etats.push(['mode trading bibliothèque',"mtOuvrir();mtBibOuvrir()"]);

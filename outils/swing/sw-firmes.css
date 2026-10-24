@@ -17,9 +17,9 @@ html.v2 .swf2-tu{flex:0 0 30px;width:30px;height:30px;box-sizing:border-box;bord
 html.v2 .swf2-tu svg{width:17px!important;height:17px!important}
 
 /* ─── Le bandeau du comparateur ─── */
-/* La barre tient sur une ligne en mode Swing (le tri « Swing » est plus large que « Prix », et la rangée des tailles va jusqu'au
-   300K) : la recherche part de 140 px au lieu de 160. */
-html.v2.jd-swing .cpf-zone .cpx-q{flex-basis:140px}
+/* La barre tient sur une ligne en mode Swing comme en Scalping (le tri « Popularité » ou « Swing », la rangée des tailles qui va
+   jusqu'au 300K) : la recherche part de 118 px, comme en Scalping, et prend la place qui reste. */
+html.v2.jd-swing .cpf-zone .cpx-q{flex-basis:118px}
 
 /* ─── Les intentions : « Pour le swing » en tête ; cinq colonnes quand elles tiennent, sinon « Pour le swing » sur toute la
    largeur au-dessus des quatre autres (l'enveloppe .swf2-intw est le conteneur : la grille suit sa largeur, menu ouvert ou non) ─── */

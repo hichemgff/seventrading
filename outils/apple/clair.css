@@ -96,17 +96,21 @@ html.v2.clair :is(.sidebar,#jdc#jdc#jdc#jdc#jdc){background:rgba(255,255,255,.76
   box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 44px -20px rgba(0,0,0,.2)!important}
 html.v2.clair :is(.v2-nav-ind,#jdc#jdc#jdc#jdc#jdc){background:rgba(0,0,0,.065)!important;box-shadow:none!important}
 /* Les plaques qui n'avaient pas d'ombre en sombre (leur teinte suffisait) : la même que les autres */
-html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.cpx-une-c,.cpx-int-c,.emp-hero,
+html.v2.clair :is(.ap-gr-b,.dc2-c,.cpx-c,.emp-k,.cp-f,.vt-s,.dsc-salle,.dsc-carte,.dsc-pl,.cm-seuil,.dc2-salle,.lrn-salle,.lrn-c,.lrn-pcc,.lrn-rep,.lrn-ks,.lrn-qzl,.lrn-nx,.lrn-auj-c,.cpx-une-c,.cpx-int-c,.emp-hero,
   .cp-passe,.cp-salle,.cpj-g,.dc2-coin-h,.dc2-plq,.a2-s.vt-salle,.a2-s.a2-mois-s,.mt-b,#eq-haut-s,.eq-bloc,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){box-shadow:var(--jd-ombre)!important}
 /* Les plaques dont le voile de lumière devenait un voile gris : blanches */
-html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+html.v2.clair :is(.a2-s.vt-salle,.a2-s.a2-mois-s,.vt-s,.st2-barre,.cpx-bar,.eq-bloc,#eq-haut-s,.eq-avis2,.eq-cj-l,.eq-vo,.lrn-auj-c,#jdc#jdc#jdc#jdc#jdc){background-color:#FFFFFF!important;background-image:none!important}
+/* Learning : ce qui est posé à même la page (les blocs d'une leçon, les listes de l'accueil et de la bibliothèque) est une
+   plaque blanche à l'ombre douce ; une tuile dans une plaque blanche (le pupitre) garde le gris du fond groupé */
+html.v2.clair :is(.lrn-ray-b,.lrn-rv,.lrn-f,.lrn-go,.lrn-pc-b,.lrn-ex,.lrn-note,.lrn-tab-w,.lrn-ar,.lrn-duo-c,.lrn-calc-c:not(.res),.lrn-dd,#jdc#jdc#jdc#jdc#jdc){background:#FFFFFF!important;box-shadow:var(--jd-ombre)!important}
+html.v2.clair :is(.lrn-ray-b,.lrn-rv,.lrn-f,.lrn-go,.lrn-pc-b,#jdc#jdc#jdc#jdc#jdc):hover{background:#F7F7FA!important}
 /* Le pouce des sélecteurs segmentés : blanc, l'ombre d'iOS (il glisse au-dessus de la piste) */
 html.v2.clair :is(.acc-seg,.phase-toggle,.chart-tabs,.outil-tabs,.jd-design-seg,.cpt-grp,.cpt-vue,.cpt-fil,.cp-seg,.obj-rail,.cp-rail,.ch-per,.cpa-mode,
   .hn-rail,.a2-rail,.kal-seg,.kal-portee,.vt-vit-tabs,.cy2-f-gam:not(.liste),.cpf-seg,.cpx-seg,.cpx-sw-seg,.cpx-tailles,.cpx-vues,.obj-c-mode,.pf-seg,.dsc-apj-p,
   .obj-per,.dsc-rail,.kal-rail,.soc-tabs,.sv-seg,.sp-e-seg,#view-admin .adm-nav,#view-admin .adm-seg,#cpf-adm .cpf-adm-secs,#jdc#jdc#jdc#jdc#jdc)>:is(.on,.active,[aria-selected=true],[aria-checked=true],[aria-pressed=true]){
   background:#FFFFFF!important;color:#1D1D1F!important;box-shadow:0 0 0 .5px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
 /* Les mots géants : plus discrets encore (le gris sur le blanc se voit plus que le blanc sur le noir) */
-html.v2.clair :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
+html.v2.clair :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
   .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#jdc#jdc#jdc#jdc#jdc){
@@ -158,7 +162,7 @@ html.v2.clair :is(.v2-tk-seau,.v2-tk.net.up .v2-tk-seau,.v2-tk.net.down .v2-tk-s
    (l'argent des ordres, le rose de la psychologie) se perdaient sur le blanc ; leur clarté plafonne, leur teinte reste */
 @supports (color:oklch(from red l c h)){
   html.v2.clair :is(.dc2-pt,#jdc){background:oklch(from var(--c,#8E8E93) min(l,.66) c h)}
-  html.v2.clair :is(.dc2-ct,#jdc){color:oklch(from var(--c,#8E8E93) min(l,.58) c h)}
+  html.v2.clair :is(.dc2-ct,.lrn-tu,#jdc){color:oklch(from var(--c,#8E8E93) min(l,.58) c h)}
 }
 /* ═══ La deuxième passe (18 octobre 2026, après « c'est mieux ») : ce qui sentait encore la conversion ═══ */
 /* Les pouces des sélecteurs segmentés des modules, posés sur leur piste : blancs, avec l'ombre d'iOS (sans elle, le pouce

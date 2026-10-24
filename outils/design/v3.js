@@ -246,7 +246,8 @@
     ['a','Comptabilité','compta',function(){switchView('compta-global')}],
     ['n','Comptabilité, mois par mois','mois',function(){switchView('compta-mensuel')}],
     ['v','Coffre-fort','coffre',function(){switchView('payout')}],
-    ['d','Dictionnaire','livre',function(){switchView('dico')}],
+    ['l','Learning','livre',function(){switchView('learning')}],
+    ['d','Learning · Dictionnaire','livre',function(){switchView('dico')}],
     ['u','Communauté','commu',function(){switchView('commu')}]
   ];
   // Les mêmes icônes au trait que la palette (⌘K).

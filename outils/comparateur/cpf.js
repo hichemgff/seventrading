@@ -10,8 +10,8 @@
    outils/comparateur/injecte.py depuis firmes.json).
    Lecture : tout compte connecté. Écriture : l'admin seul (règles Firestore). */
 var cpf={d:null,src:'depart',err:'',charge:false,vue:'liste',onglet:'eval',f:{},prixMax:'',preset:'',
-  tri:{eval:{k:'prix',s:1},fin:{k:'firme',s:1}},sel:[],modal:false,diff:false,
-  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'nom',
+  tri:{eval:{k:'pop',s:-1},fin:{k:'pop',s:-1}},sel:[],modal:false,diff:false,
+  guide:'',gPlan:{},gFin:{},q:'',vueL:'cartes',nb:24,fiche:'',aff:false,triPop:false,gf:'tout',gt:'pop',
   swing:false,swingDe:'',swingWe:false,swingAutres:false,marche:''};
 
 function cpfDonnees(){return cpf.d||CPF_DEPART}
@@ -178,7 +178,10 @@ function cpfFirmesMode(m){return cpfFirmes().filter(function(f){return cpfFirmeD
    Scalping, toutes sauf les formules du swing seul ; en mode Swing, toutes (un compte des deux modes peut être chez
    n'importe quelle firme, et « Ce compte l'autorise » d'Où swinguer garde la nuit là où la firme le permet). */
 function cpfPourCompte(f,p,m){return (m||cpfModeTableau())==='swing'||cpfPourScalping(f,p)}
-function cpfFirmesCompte(m){return cpfFirmes().filter(function(f){return ((f.evals||[]).concat(f.finances||[])).some(function(p){return cpfPourCompte(f,p,m)})})}
+// Les listes de choix de la firme d'un compte (nouveau compte, onboarding, centre d'ajout) : les plus populaires d'abord
+// (cpfPop, 24 octobre 2026 : avec les prop firms de PropFirmMatch, la liste passe de 29 à 80 firmes).
+function cpfFirmesCompte(m){return cpfFirmes().filter(function(f){return ((f.evals||[]).concat(f.finances||[])).some(function(p){return cpfPourCompte(f,p,m)})})
+  .sort(function(a,b){return cpfPop(b)-cpfPop(a)||String(a.nom).localeCompare(b.nom)})}
 // Le marché d'une firme, en mots.
 function cpfMarcheNom(f){return {forex:'Forex et CFD',crypto:'Crypto'}[cpfMarcheDe(f)]||'Futures'}
 /* Les marchés d'un membre : les futures toujours ; le forex et la crypto dès qu'il a un compte chez une firme de ce marché.
@@ -328,8 +331,8 @@ function cpfDefs(onglet){
 var CPF_PRESETS=[
   {k:'budget',l:'Budget (100 $)',t:function(o){return o.total!=null&&o.total<=100},tri:{k:'prix',s:1}},
   {k:'notes',l:'Meilleures notes',t:function(o){return cpfNote(o)>=8},tri:{k:'note',s:-1}},
-  {k:'sanscons',l:'Sans constance',t:function(o){return cpfConstanceCat(o.l)==='aucune'},tri:{k:'prix',s:1}},
-  {k:'debutant',l:'Débutant',t:function(o){return o.l.ddType==='EOD'&&cpfConstanceCat(o.l)==='aucune'&&!(Number(o.l.activation)>0)&&!o.l.dll},tri:{k:'prix',s:1}}
+  {k:'sanscons',l:'Sans constance',t:function(o){return cpfConstanceCat(o.l)==='aucune'},tri:{k:'pop',s:-1}},
+  {k:'debutant',l:'Débutant',t:function(o){return o.l.ddType==='EOD'&&cpfConstanceCat(o.l)==='aucune'&&!(Number(o.l.activation)>0)&&!o.l.dll},tri:{k:'pop',s:-1}}
 ];
 function cpfPasse(def,val,o){
   var v=def.v(o);
@@ -354,8 +357,52 @@ function cpfFiltrer(L,onglet,sauf){
     return true;
   });
 }
+/* La popularité d'une prop firm (le classement par défaut du comparateur, demande de l'utilisateur, 24 octobre 2026 : « refais
+   le classement des prop firms », « Static, je ne la connais pas », DayTraders gardé mais pas en tête) : sa fréquentation chez
+   les traders (f.pop, relevée sur PropFirmMatch le 24 octobre 2026) et ses avis vérifiés (Trustpilot : leur nombre, pondéré
+   par la note ; une note cachée par Trustpilot compte pour 4 sur 5), à parts égales, chacun sur une échelle logarithmique ;
+   un seul des deux : lui seul (la fréquentation sans avis, pour 60 %). Entre 0 et 1. Une fiche de Firestore sans pop prend
+   celle des données de départ. */
+var CPF_POP_LOG=Math.log10(1+120000);
+function cpfPopDe(f){
+  if(!f)return null;
+  if(f.pop!=null&&f.pop!=='')return Number(f.pop)||0;
+  var d=typeof CPF_DEPART!=='undefined'&&(CPF_DEPART.firmes||[]).find(function(x){return x.id===f.id});
+  return d&&d.pop!=null?Number(d.pop)||0:null;
+}
+function cpfPop(f){
+  if(!f)return 0;
+  var P=cpfPopDe(f), T=f.trust||{}, a=Number(T.avis)||0, n=T.note!=null&&T.note!==''?Number(T.note):null;
+  var sP=P>0?Math.min(1,Math.log10(1+P)/CPF_POP_LOG):null, sT=a>0?Math.min(1,Math.log10(1+a)/5)*(n>0?Math.min(5,n)/5:.8):null;
+  return sP!=null&&sT!=null?(sP+sT)/2:sT!=null?sT:sP!=null?.6*sP:0;
+}
+// Les firmes les plus populaires d'une liste d'offres (À la une ne montre qu'elles).
+function cpfPopTop(L,n){
+  var vu={}, F=[];
+  (L||[]).forEach(function(o){if(!vu[o.f.id]){vu[o.f.id]=1;F.push(o.f)}});
+  F.sort(function(a,b){return cpfPop(b)-cpfPop(a)||String(a.nom).localeCompare(b.nom)});
+  var top={};F.slice(0,n||10).forEach(function(f){top[f.id]=1});
+  return top;
+}
+/* Le classement par popularité, offre par offre : une offre de chaque firme à son tour (les plus populaires d'abord), puis
+   une deuxième, et ainsi de suite — les premières cartes sont autant de firmes différentes, jamais vingt tailles d'une même
+   firme. Chez une firme, ses formules dans leur ordre, chacune à la taille la plus proche du 50K d'abord. s = −1 (décroissant,
+   par défaut) : les plus populaires d'abord. */
+function cpfTrierPop(L,onglet,s){
+  var sc={}, rg={}, G={};
+  L.forEach(function(o){var id=o.f.id;if(sc[id]==null)sc[id]=cpfPop(o.f);(G[id]=G[id]||[]).push(o)});
+  var ecart=function(o){return Math.abs(Math.log((+o.l.t||50000)/50000))};
+  var idx=function(o){var P=(onglet==='fin'?o.f.finances:o.f.evals)||[], i=P.indexOf(o.p);return i<0?99:i};
+  Object.keys(G).forEach(function(id){
+    G[id].slice().sort(function(a,b){return (ecart(a)-ecart(b))||(idx(a)-idx(b))||(a.l.t-b.l.t)}).forEach(function(o,i){rg[o.id]=i});
+  });
+  return L.slice().sort(function(a,b){
+    return (rg[a.id]-rg[b.id])||(s<0?sc[b.f.id]-sc[a.f.id]:sc[a.f.id]-sc[b.f.id])||String(a.f.nom).localeCompare(b.f.nom)||(a.l.t-b.l.t);
+  });
+}
 function cpfTrier(L,onglet){
   var t=cpf.tri[onglet], s=t.s;
+  if(t.k==='pop')return cpfTrierPop(L,onglet,s);
   var cle={
     prix:function(o){return o.total==null?1e9:o.total}, note:function(o){var n=cpfNote(o);return n==null?-1:n},
     taille:function(o){return o.l.t}, firme:function(o){return o.f.nom.toLowerCase()+' '+o.p.nom.toLowerCase()},
@@ -546,17 +593,19 @@ function cpxMarcheDit(base){
 function cpxHeroHTML(on,base){
   var nF=cpfFirmes().length, cote='';
   if(on==='eval'){
-    var px=base.filter(function(o){return o.total!=null});
-    var cher=px.slice().sort(function(a,b){return a.total-b.total})[0];
-    var rem=px.slice().sort(function(a,b){return cpxRemise(b.l)-cpxRemise(a.l)||a.total-b.total})[0];
-    var note=px.filter(function(o){return cpfNote(o)!=null}).sort(function(a,b){return cpfNote(b)-cpfNote(a)||a.total-b.total})[0];
-    var une=function(o,lib,val){if(!o)return '';
-      return '<button type="button" class="cpx-une-c" onclick="cpxFiche(\''+cpfJs(o.id)+'\')"><span class="cpx-une-l">'+lib+'</span>'
+    // À la une : le n°1 du classement, puis le moins cher et la plus forte remise chez les dix prop firms les plus populaires
+    // (jamais une firme que personne ne connaît parce qu'elle vend un petit compte à 40 $).
+    var px=base.filter(function(o){return o.total!=null}), top=cpfPopTop(px,10), connus=px.filter(function(o){return top[o.f.id]});
+    var pop=cpfTrierPop(px,'eval',-1)[0];
+    var cher=connus.slice().sort(function(a,b){return a.total-b.total})[0];
+    var rem=connus.slice().sort(function(a,b){return cpxRemise(b.l)-cpxRemise(a.l)||a.total-b.total})[0];
+    var une=function(o,lib,val,tip){if(!o)return '';
+      return '<button type="button" class="cpx-une-c" onclick="cpxFiche(\''+cpfJs(o.id)+'\')"><span class="cpx-une-l"'+(tip?' data-tip="'+esc(tip)+'"':'')+'>'+lib+'</span>'
         +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+esc(o.p.nom)+' · '+cpfK(o.l.t)+'</b><small>'+esc(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
     cote='<div class="cpx-une">'
-      +une(cher,'Le moins cher',cpfUSD(cher&&cher.total,2))
-      +(rem&&cpxRemise(rem.l)>0?une(rem,'La plus forte remise','−'+cpxRemise(rem.l)+' %'):'')
-      +une(note,'Le mieux noté',note?(cpfNote(note)+'<small>/10</small>'):'')
+      +une(pop,'La plus populaire',pop?cpfUSD(pop.total,2):'','La prop firm la plus suivie par les traders et la plus notée sur Trustpilot')
+      +une(cher&&cher!==pop?cher:null,'Le moins cher',cpfUSD(cher&&cher.total,2),'Le compte le moins cher chez les dix prop firms les plus populaires')
+      +(rem&&cpxRemise(rem.l)>0?une(rem,'La plus forte remise','−'+cpxRemise(rem.l)+' %','La plus forte remise chez les dix prop firms les plus populaires'):'')
     +'</div>';
   }else{
     var n=function(t){return base.filter(t).length};
@@ -597,6 +646,7 @@ function cpxIntentsHTML(base){
 function cpxSwingHTML(on,tout){
   var sw=cpfBase(tout), parF={}, ordre=[];
   sw.forEach(function(o){if(!parF[o.f.id]){parF[o.f.id]={f:o.f,p:[]};ordre.push(o.f.id)}if(parF[o.f.id].p.indexOf(o.p)<0)parF[o.f.id].p.push(o.p)});
+  ordre.sort(function(a,b){return cpfPop(parF[b].f)-cpfPop(parF[a].f)||String(parF[a].f.nom).localeCompare(parF[b].f.nom)});
   var seg=function(v,lib){var o=cpf.swingWe===v;return '<button type="button" role="radio" aria-checked="'+o+'" tabindex="'+(o?0:-1)+'" class="'+(o?'on':'')+'" onclick="cpfSwingWe('+v+')">'+lib+'</button>'};
   var bouton=function(id){var x=parF[id];
     return '<button type="button" class="cpx-sw-fi" role="listitem" onclick="cpfAller(\'guide\',\''+cpfJs(id)+'\')" data-tip="'+esc('Le guide '+x.f.nom+(x.f.swingNote?' · '+x.f.swingNote:''))+'">'+cpfLogo(x.f,'xs')
@@ -604,7 +654,8 @@ function cpxSwingHTML(on,tout){
   var groupe=function(L,lib){return L.length?'<div class="cpx-sw-g"><span class="cpx-sw-gl">'+lib+'<i>'+L.length+'</i></span><div class="cpx-sw-f" role="list" aria-label="'+esc(lib)+'">'+L.map(bouton).join('')+'</div></div>':''};
   var firmes=CPF_MARCHES.map(function(m){return groupe(ordre.filter(function(id){return cpfMarcheDe(parF[id].f)===m[0]}),m[1])}).join('');
   // Celles qui n'y sont pas, du marché choisi : elles ferment tout chaque soir, ou le week-end (la nuit seule).
-  var duMarche=cpfFirmes().filter(function(f){return !parF[f.id]&&(!cpf.marche||cpf.marche===cpfMarcheDe(f))});
+  var duMarche=cpfFirmes().filter(function(f){return !parF[f.id]&&(!cpf.marche||cpf.marche===cpfMarcheDe(f))})
+    .sort(function(a,b){return cpfPop(b)-cpfPop(a)||String(a.nom).localeCompare(b.nom)});
   var nuitDe=function(f){return ((on==='fin'?f.finances:f.evals)||[]).some(function(p){var s=cpfSwing(p);return s&&s.nuit})};
   var nuitSeule=cpf.swingWe?duMarche.filter(nuitDe):[], autres=duMarche.filter(function(f){return !nuitDe(f)});
   var ligne=function(f,txt,ven){var h=cpfFlat(f);
@@ -642,8 +693,8 @@ function cpxSwSegTouche(e){
   cpfSwingWe(we);
   setTimeout(function(){var b=document.querySelector('#cpf-host .cpx-sw-we button.on');if(b)b.focus()},0);
 }
-var CPX_TRIS={eval:[['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
-  fin:[['firme','Prop firm'],['taille','Taille'],['split','Profit split'],['coh','Cohérence'],['dd','Drawdown'],['news','News']]};
+var CPX_TRIS={eval:[['pop','Popularité'],['prix','Prix'],['note','Note'],['taille','Taille'],['firme','Prop firm'],['activation','Activation'],['ratio','Objectif / drawdown']],
+  fin:[['pop','Popularité'],['firme','Prop firm'],['taille','Taille'],['split','Profit split'],['coh','Cohérence'],['dd','Drawdown'],['news','News']]};
 function cpxBarHTML(on,base,L){
   var f=cpf.f[on]||{}, ta=f.tailles||[], t=cpf.tri[on], tri=CPX_TRIS[on], tl=(tri.find(function(x){return x[0]===t.k})||tri[0])[1];
   var tailles=cpxRailTailles(base,ta);
@@ -656,7 +707,7 @@ function cpxBarHTML(on,base,L){
       +'<button type="button" class="'+(ta.length?'':'on')+'" onclick="cpxTaille(0)">Toutes</button>'
       +tailles.map(function(x){var o=ta.some(function(y){return +y===x});return '<button type="button" class="'+(o?'on':'')+'" onclick="cpxTaille('+x+')">'+cpfK(x)+'</button>'}).join('')
     +'</div>'
-    +'<label class="cpf-search cpx-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Une firme, une formule…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
+    +'<label class="cpf-search cpx-q"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg><input type="text" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="Une firme…" value="'+esc(cpf.q)+'" oninput="cpfChercher(this.value)" aria-label="Chercher une firme ou une formule"></label>'
     +'<div class="cpx-tri'+(cpf.triPop?' open':'')+'"><button type="button" class="cpx-b" aria-expanded="'+!!cpf.triPop+'" onclick="cpxTriPop(event)">'+cpxIc('tri')+'<span>'+esc(tl)+'</span><i>'+(t.s>0?'↑':'↓')+'</i></button>'
       +(cpf.triPop?'<div class="cpx-pop" role="menu" onclick="event.stopPropagation()">'+tri.map(function(x){
         var s=t.k===x[0];return '<button type="button" role="menuitem" class="'+(s?'on':'')+'" onclick="cpfTri(\''+x[0]+'\')">'+esc(x[1])+(s?'<i>'+(t.s>0?'croissant':'décroissant')+'</i>':'')+'</button>'}).join('')+'</div>':'')
@@ -845,7 +896,7 @@ function cpfAffinerHTML(){
 
 /* ─── Actions ─── */
 function cpfOnglet(o){cpf.onglet=o;cpf.triPop=false;cpf.fiche='';if(o==='fin')cpf.modal=false;cpxRe()}
-function cpfTri(k){var t=cpf.tri[cpf.onglet];if(t.k===k)t.s=-t.s;else{t.k=k;t.s=(k==='note'||k==='split')?-1:1}cpf.triPop=false;cpxRe()}
+function cpfTri(k){var t=cpf.tri[cpf.onglet];if(t.k===k)t.s=-t.s;else{t.k=k;t.s=(k==='note'||k==='split'||k==='pop')?-1:1}cpf.triPop=false;cpxRe()}
 function cpxTriPop(e){if(e)e.stopPropagation();cpf.triPop=!cpf.triPop;renderComparateur()}
 function cpxTaille(t){
   var f=cpf.f[cpf.onglet]=cpf.f[cpf.onglet]||{}, a=f.tailles||[];

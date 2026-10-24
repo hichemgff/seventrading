@@ -87,7 +87,7 @@ html.v2 :is(.cpf-gcard,#ap#ap#ap#ap):hover{background-image:none!important}
 html.v2 :is(.a2-ca,.vt-cp,.vt-ce,.st2-c,.cy2-f,.dsc-rv .dsc-ci,.cp-f,.kal-j,.v2-tilt,#ap#ap#ap#ap){--rx:0deg!important;--ry:0deg!important}
 
 /* ─── Les mots géants, à la manière d'Apple : lettres pleines, très discrètes ─── */
-html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.kal-salle .kal-k>.kal-s-mot,
+html.v2 :is(.cpt-mot,.cpt-s-mot,.a2-ca-mot,#acc2 .a2-pu>.vt-s-mot,.dc2-p-mot,.dc2-s-mot,.lrn-s-mot,.kal-salle .kal-k>.kal-s-mot,
   :is(#vt-host,#acc2) .vt-salle>.vt-s-mot,#soc-host .cc-mot,.cm-s-mot,.cp-salle .cp-bilan>.cp-s-mot,.cpd-dec .mot,.cpt-fh-dec .mot,
   .cy2-pl-dec .mot,.cy2-s-mot,.dsc-c-dec .mot,.dsc-pl-dec .mot,.dsc-s-mot,.emp-pl-dec .mot,.emp-s-mot,.obj-c-mot,.obj-pl-dec .mot,
   .obj-s-mot,#st2 .st2-pl-dec .mot,#st2 .st2-s-mot,#view-admin .adm-hero>.adm-s-mot,#ap#ap#ap#ap){

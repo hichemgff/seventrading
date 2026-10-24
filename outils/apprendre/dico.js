@@ -1,21 +1,19 @@
 /* ══════════════════════════════════════════════════════════════════
    LE DICTIONNAIRE — le lexique du trader et le coin apprentissage
-   (vue « dico », hôte #dico, données DICO_TERMES de lexique.js)
+   (dans Learning depuis le 23 octobre 2026 : learning.js, hôte #lrn ; données DICO_TERMES de lexique.js)
    Au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13
    octobre 2026) : cartes de verre neutres, la couleur d'une catégorie
    seulement dans sa tuile d'icône ou son point, vert et rouge pleins
    seulement pour juste / faux (« Je savais », « À revoir », le quiz).
-   En haut un pupitre (le mot « LEXIQUE » géant, le seul de la page) :
-   le titre, la recherche (#dc2-q, liste .dc2-res : flèches, Entrée,
-   Échap), le terme du jour (un par jour de Paris) et cinq instruments
-   (appris, à revoir, série, meilleur quiz, favoris).
-   Puis les catégories en pastilles, l'index A → Z, les termes en cartes ;
+   Le pupitre, la recherche (#lrn-q) et le terme du jour sont ceux de
+   Learning ; l'onglet Dictionnaire montre les catégories en pastilles,
+   l'index A → Z, les termes en cartes ;
    une fiche s'ouvre en panneau latéral (#dc2-fiche, bas d'écran au
    téléphone) : définition, exemple, termes liés, « Dans Minotor ».
-   Le coin apprentissage : cartes mémoire (répétition espacée) et quiz
+   L'onglet Entraînement : cartes mémoire (répétition espacée) et quiz
    de 10 questions. Données : data.apprendre = {favs:[], cartes:{id:{n,
    prochain}}, quiz:{meilleur, faits, dernier, der}, serie:{n, der, max}}.
-   La recherche n'est jamais redessinée : elle garde la main en tapant.
+   La recherche (celle de Learning) n'est jamais redessinée : elle garde la main en tapant.
    ══════════════════════════════════════════════════════════════════ */
 var DICO={cat:'tous',q:'',fav:false,tout:false,sel:-1,vus:[],ouvert:null,retour:null,
   mc:null,mcDeck:'tous',qz:null,qzDeck:'tous'};
@@ -151,73 +149,16 @@ function dicoListe(){
   return l;
 }
 
-/* ══════ Le rendu ══════ */
+/* ══════ Le rendu ══════
+   Learning (learning.js) dessine la page et ses onglets ; le dictionnaire remplit ses parties (#dc2-cats, #dc2-az,
+   #dc2-liste, #dc2-coin-mc, #dc2-coin-qz). Un ancien appel de dicoRendre ouvre Learning sur l'onglet Dictionnaire. */
 function dicoRendre(){
-  var h=document.getElementById('dico');if(!h)return;
-  if(!h.dataset.pret)dicoSquelette(h);
-  dicoHautMaj();dicoNavMaj();dicoListeMaj();dicoMcMaj();dicoQzMaj();
-  if(window.dicoEntree){
-    window.dicoEntree=0;
-    if(!dicoCalme()){h.classList.remove('dc2-anim');void h.offsetWidth;h.classList.add('dc2-anim');clearTimeout(DICO._an);DICO._an=setTimeout(function(){h.classList.remove('dc2-anim')},2400)}
-  }
+  if(typeof lrnRendre!=='function')return;
+  if(typeof LRN!=='undefined'){LRN.onglet='dico';LRN.page=null}
+  if(typeof currentView!=='undefined'&&currentView!=='learning'&&typeof switchView==='function')switchView('learning');else lrnRendre();
 }
-function dicoSquelette(h){
-  h.dataset.pret='1';
-  h.innerHTML='<section class="dc2-salle" id="dc2-salle" aria-label="Le lexique du trader">'
-    +'<div class="dc2-s-fond" aria-hidden="true"><b class="dc2-s-mot">LEXIQUE</b></div>'
-    +'<div class="dc2-s-g">'
-      +'<div class="dc2-sur">Apprendre · <span id="dc2-nb"></span></div>'
-      +'<h1>Le dictionnaire du trader</h1>'
-      +'<p class="dc2-s-p">Les mots des prop firms, des futures et du marché, expliqués simplement, avec des exemples chiffrés. Puis des cartes mémoire et un quiz pour les retenir.</p>'
-      +'<div class="dc2-q">'+dicoIco('loupe')
-        +'<input id="dc2-q" type="search" role="combobox" aria-expanded="false" aria-controls="dc2-res" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Chercher : drawdown, VWAP, FOMC…" aria-label="Chercher un terme">'
-        +'<div class="dc2-res" id="dc2-res" role="listbox" aria-label="Termes trouvés" hidden></div></div>'
-      +'<div class="dc2-raccs"><button type="button" class="dc2-btn" data-aller="dc2-coin-mc">'+dicoIco('cartes')+'Cartes mémoire</button>'
-        +'<button type="button" class="dc2-btn" data-aller="dc2-coin-qz">'+dicoIco('quiz')+'Quiz de 10 questions</button></div>'
-    +'</div>'
-    +'<div class="dc2-jour" id="dc2-jour"></div>'
-    +'<div class="dc2-ks" id="dc2-ks" data-carre></div>'
-  +'</section>'
-  +'<div class="dc2-bar">'
-    +'<div class="dc2-cats" id="dc2-cats" role="group" aria-label="Catégories"></div>'
-    +'<div class="dc2-az" id="dc2-az" role="group" aria-label="Index de A à Z"></div>'
-  +'</div>'
-  +'<section class="dc2-liste" id="dc2-liste" aria-label="Les termes"></section>'
-  +'<section class="dc2-coin" id="dc2-coin" aria-labelledby="dc2-coin-t">'
-    +'<div class="dc2-coin-h"><span class="dc2-tuile">'+dicoIco('cerveau')+'</span><div><h2 id="dc2-coin-t">Le coin apprentissage</h2>'
-      +'<p>Révise un peu chaque jour : une carte sue revient de plus en plus tard, une carte ratée revient vite.</p></div></div>'
-    +'<div class="dc2-coin-g"><div class="dc2-plq" id="dc2-coin-mc"></div><div class="dc2-plq" id="dc2-coin-qz"></div></div>'
-  +'</section>';
-  var q=h.querySelector('#dc2-q');
-  q.addEventListener('input',function(){DICO.q=q.value;DICO.sel=-1;DICO.tout=false;dicoListeMaj();dicoResMaj()});
-  q.addEventListener('keydown',dicoQTouche);
-  q.addEventListener('focus',function(){if(q.value.trim())dicoResMaj()});
-  q.addEventListener('blur',function(){setTimeout(function(){if(document.activeElement!==q)dicoResFermer()},120)});
-  h.addEventListener('click',dicoClic);
-  h.addEventListener('keydown',dicoToucheHote);
-}
-
-/* Le pupitre : le terme du jour et les instruments. */
-function dicoHautMaj(){
-  var a=dicoD(), t=dicoDuJour(), c=dicoCat(t.c), n=DICO_TERMES.length;
-  document.getElementById('dc2-nb').textContent=n+' termes';
-  var fav=dicoEstFav(t.i);
-  document.getElementById('dc2-jour').setAttribute('style',dicoStyle(t));
-  document.getElementById('dc2-jour').innerHTML='<div class="dc2-j-h"><span class="dc2-j-sur">'+dicoIco('calendrier')+'Le terme du jour · '+dicoE(dicoJourLib(dicoAuj()))+'</span>'
-      +dicoFavBtn(t.i,fav)+'</div>'
-    +dicoCatLib(c)
-    +'<b class="dc2-j-t">'+dicoT(t.t)+'</b>'+(t.en?'<em class="dc2-j-en">'+dicoT(t.en)+'</em>':'')
-    +'<p class="dc2-j-d">'+dicoT(t.d)+'</p>'
-    +'<button type="button" class="dc2-btn clair" data-ouvrir="'+t.i+'">Lire la fiche'+dicoIco('fleche')+'</button>';
-  var ap=dicoAppris(), dus=dicoDus('tous').length, se=dicoSerieVue(), q=a.quiz;
-  var k=function(cls,lab,val,sous,extra){return '<div class="dc2-k '+cls+'"><span>'+lab+'</span><b>'+val+'</b>'+(extra||'')+'<em>'+sous+'</em></div>'};
-  document.getElementById('dc2-ks').innerHTML=
-    k('appris','Termes appris',ap+'<small>/'+n+'</small>','Sus '+DICO_APPRIS+' fois de suite',dicoPiste(ap/n,'dc2-k-b'))
-   +k('revoir','À revoir aujourd’hui',dus,dus?'Les cartes qui reviennent':'Rien d’urgent')
-   +k('serie','Série',se+'<small> '+(se>1?'jours':'jour')+'</small>',(a.serie.max?'Record '+dicoPlur(a.serie.max,'jour'):'Un peu chaque jour'))
-   +k('quiz','Meilleur quiz',(q.faits?(q.meilleur||0):'—')+'<small>/10</small>',q.faits?dicoPlur(q.faits,'quiz fait','quiz faits'):'Pas encore tenté')
-   +k('favs','Favoris',a.favs.filter(dicoTerme).length,'Tes termes étoilés');
-}
+/* Après une carte répondue, un quiz fini ou un favori : le pupitre de Learning et ses instruments suivent. */
+function dicoHautMaj(){if(typeof lrnHautMaj==='function')lrnHautMaj()}
 /* La catégorie d'un terme : sa tuile d'icône (le symbole à la couleur de la catégorie, sur le gris d'Apple) et son nom en gris. */
 function dicoCatLib(c){return '<span class="dc2-pil" style="--c:'+c.c+'"><span class="dc2-ct">'+dicoIco(c.ic)+'</span>'+dicoE(c.n)+'</span>'}
 /* La piste de progression d'Apple (apProg du socle) : opaque, la part faite pleine et grise. */
@@ -230,6 +171,7 @@ function dicoFavBtn(id,on,cls){
 }
 /* Les catégories et l'index A → Z. */
 function dicoNavMaj(){
+  if(!document.getElementById('dc2-cats')||!document.getElementById('dc2-az'))return;
   var nb={tous:DICO_TERMES.length};DICO_TERMES.forEach(function(t){nb[t.c]=(nb[t.c]||0)+1});
   var nf=dicoD().favs.filter(dicoTerme).length;
   var b=function(k,lab,n,st,ic){var on=k==='_fav'?DICO.fav:(!DICO.fav&&DICO.cat===k);
@@ -322,12 +264,12 @@ function dicoClic(e){
     var k=el.dataset.cat;
     if(k==='_fav'){DICO.fav=!DICO.fav;if(DICO.fav)DICO.cat='tous'}else{DICO.fav=false;DICO.cat=k}
     DICO.tout=false;dicoNavMaj();dicoListeMaj();dicoCascade();
-    var cats=document.querySelector('#dico .dc2-cats [data-cat="'+k+'"]');if(cats)cats.focus();
+    var cats=document.querySelector('#lrn .dc2-cats [data-cat="'+k+'"]');if(cats)cats.focus();
     return;
   }
   if((el=e.target.closest('.dc2-l'))){if(el.disabled)return;dicoAllerLettre(el.dataset.lettre);return}
   if(e.target.closest('[data-plus]')){DICO.tout=true;dicoListeMaj();var bt=document.querySelectorAll('#dc2-liste .dc2-c-o')[DICO_PAGE];if(bt)bt.focus({preventScroll:true});return}
-  if(e.target.closest('[data-raz]')){DICO.q='';DICO.cat='tous';DICO.fav=false;DICO.tout=false;var q=document.getElementById('dc2-q');if(q)q.value='';dicoNavMaj();dicoListeMaj();dicoCascade();return}
+  if(e.target.closest('[data-raz]')){DICO.q='';DICO.cat='tous';DICO.fav=false;DICO.tout=false;var q=document.getElementById('lrn-q');if(q)q.value='';if(typeof LRN!=='undefined')LRN.q='';if(typeof lrnResFermer==='function')lrnResFermer();dicoNavMaj();dicoListeMaj();dicoCascade();return}
   if((el=e.target.closest('[data-aller]'))){var c=document.getElementById(el.dataset.aller);if(c){c.scrollIntoView({behavior:dicoCalme()?'auto':'smooth',block:'start'});var f=c.querySelector('button:not([disabled])');if(f)setTimeout(function(){f.focus({preventScroll:true})},dicoCalme()?0:450)}return}
   if((el=e.target.closest('[data-mc]'))){dicoMcAction(el.dataset.mc,el);return}
   if((el=e.target.closest('[data-qz]'))){dicoQzAction(el.dataset.qz,el);return}
@@ -344,7 +286,7 @@ function dicoToucheHote(e){
 function dicoAllerLettre(l){
   if(!DICO.tout&&DICO.cat==='tous'&&!DICO.fav&&!DICO.q.trim()){DICO.tout=true;dicoListeMaj()}
   var g=document.getElementById('dc2-l-'+l);if(!g)return;
-  var y=g.getBoundingClientRect().top+window.scrollY-130;
+  var y=g.getBoundingClientRect().top+window.scrollY-(typeof lrnHautBarre==='function'?lrnHautBarre()+76:130);
   window.scrollTo({top:Math.max(0,y),behavior:dicoCalme()?'auto':'smooth'});
   var b=g.querySelector('.dc2-c-o');if(b)setTimeout(function(){b.focus({preventScroll:true})},dicoCalme()?0:420);
 }
@@ -393,6 +335,8 @@ function dicoOuvrir(id,depuis){
       +((t.l||[]).length?'<div class="dc2-p-s"><h3>Termes liés</h3><div class="dc2-lies">'+t.l.map(function(i){var u=dicoTerme(i);if(!u)return '';var uc=dicoCat(u.c);
           return '<button type="button" class="dc2-lie" data-lie="'+i+'" style="'+dicoStyle(u)+'"><span class="dc2-pt"></span>'+dicoT(u.t)+'</button>'}).join('')+'</div></div>':'')
       +(m?'<div class="dc2-p-s"><h3>Dans Minotor</h3><button type="button" class="dc2-go" data-go="'+t.m+'"><span class="dc2-tuile">'+dicoIco(DICO_MIC[t.m]||'livre')+'</span><span><b>'+dicoE(m[0])+'</b><small>La notion y sert : ouvre-le</small></span>'+dicoIco('droite')+'</button></div>':'')
+      +(typeof lrnLeconsDuTerme==='function'?(function(){var L=lrnLeconsDuTerme(id).slice(0,3);return L.length?'<div class="dc2-p-s"><h3>Dans Learning</h3>'+L.map(function(l){
+          return '<button type="button" class="dc2-go" data-lrn-ouvrir="'+l.i+'"><span class="dc2-tuile">'+(typeof lrnIco==='function'?lrnIco('livre'):dicoIco('livre'))+'</span><span><b>'+dicoT(l.t)+'</b><small>'+dicoE(l.r==='annonces'?'L’annuaire des annonces':'La leçon · '+(typeof lrnMinutes==='function'?lrnMinutes(l)+' min':''))+'</small></span>'+dicoIco('droite')+'</button>'}).join('')+'</div>':''})():'')
       +'<div class="dc2-p-s"><h3>Ta carte mémoire</h3><p class="dc2-p-mc">'+dicoIco('cartes')+dicoE(etat)+'</p></div>'
     +'</div>'
     +'<footer class="dc2-p-f"><button type="button" class="dc2-btn sm" data-pas="-1" aria-label="Terme précédent"'+(pos<=0?' disabled':'')+'>'+dicoIco('gauche')+'<span>Précédent</span></button>'
@@ -409,7 +353,7 @@ function dicoFermer(){
   ov.classList.remove('on');document.documentElement.classList.remove('dc2-bloque');DICO.ouvert=null;
   var r=DICO.retour;DICO.retour=null;
   if(r&&document.contains(r)&&r.focus)r.focus({preventScroll:true});
-  else if(DICO._ouvrant){var b=document.querySelector('#dico [data-ouvrir="'+DICO._ouvrant+'"]');if(b)b.focus({preventScroll:true})}
+  else if(DICO._ouvrant){var b=document.querySelector('#lrn [data-ouvrir="'+DICO._ouvrant+'"]');if(b)b.focus({preventScroll:true})}
 }
 function dicoFicheClic(e){
   var el;
@@ -417,6 +361,7 @@ function dicoFicheClic(e){
   if((el=e.target.closest('[data-fav]'))){dicoFav(el.dataset.fav);return}
   if((el=e.target.closest('[data-lie]'))){dicoOuvrir(el.dataset.lie);return}
   if((el=e.target.closest('[data-pas]'))){dicoPas(+el.dataset.pas);return}
+  if((el=e.target.closest('[data-lrn-ouvrir]'))){var li=el.dataset.lrnOuvrir;DICO.retour=null;dicoFermer();if(typeof lrnOuvrir==='function')setTimeout(function(){lrnOuvrir(li)},40);return}
   if((el=e.target.closest('[data-go]'))){var m=DICO_MINOTOR[el.dataset.go];dicoFermer();if(m)setTimeout(function(){try{m[1]()}catch(x){console.error(x)}},60);return}
 }
 function dicoPas(n){
@@ -622,7 +567,7 @@ function dicoQzAction(k,el){
 
 /* Échap sur la page : ferme la fiche (son propre écouteur), sinon vide la recherche. */
 document.addEventListener('keydown',function(e){
-  if(e.key!=='Escape'||typeof currentView==='undefined'||currentView!=='dico')return;
+  if(e.key!=='Escape'||typeof currentView==='undefined'||currentView!=='learning')return;
   var ov=document.getElementById('dc2-fiche');
   if(ov&&ov.classList.contains('on')&&!document.querySelector('.jda-ov')){e.preventDefault();dicoFermer()}
 });
@@ -630,6 +575,6 @@ document.addEventListener('keydown',function(e){
 (function(){
   var sw=window.switchView;
   if(typeof sw!=='function'||sw._dico)return;
-  var w=function(v){if(v!=='dico')dicoFermer();return sw.apply(this,arguments)};
+  var w=function(v){if(v!=='dico'&&v!=='learning')dicoFermer();return sw.apply(this,arguments)};
   w._dico=1;window.switchView=w;
 })();

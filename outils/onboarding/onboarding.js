@@ -681,8 +681,12 @@ function obE_demo(e){
 }
 
 /* ── 5. Tes prop firms ── */
+// Les prop firms de l'étape « Chez qui tu trades ? » : les plus populaires d'abord (cpfFirmesCompte), les autres à un clic
+// (24 octobre 2026 : avec celles de PropFirmMatch, le comparateur en compte près de 80). Une firme choisie reste toujours en vue.
+var OB_FIRMES_N=18;
 function obE_firmes(e){
-  var S=OB.s, F=obFirmes();
+  var S=OB.s, F0=obFirmes(), tout=!!OB.firmesTout;
+  var F=tout?F0:F0.filter(function(f,i){return i<OB_FIRMES_N||S.firmes.indexOf(f.id)>=0}), reste=F0.length-F.length;
   var g=F.map(function(f){
     var on=S.firmes.indexOf(f.id)>=0, des=obDes(f);
     return '<button type="button" class="ob-firme'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-ob="bascule" data-k="firmes" data-v="'+obEsc(f.id)+'" data-f="firmes:'+obEsc(f.id)+'" style="--fc:'+(typeof jdFirmeCouleur==='function'?jdFirmeCouleur(f.nom):'#888')+'">'
@@ -696,6 +700,8 @@ function obE_firmes(e){
   var n=S.firmes.length;
   return obTete(e,'Chez qui tu trades ?','Leurs formules, leurs règles et leurs prix viennent du comparateur Minotor : tes comptes se rempliront tout seuls.')
     +'<div class="ob-grille g-firmes ob-st" style="--i:1">'+g+'</div>'
+    +(reste>0?'<button type="button" class="ob-firmes-plus ob-st" style="--i:2" data-ob="firmes-tout" data-f="firmes-tout" aria-label="Voir les '+reste+' autres prop firms du comparateur">'
+      +obIco('plus')+'<span>Voir les '+reste+' autres prop firms</span></button>':'')
     +'<p class="ob-compteur ob-st" style="--i:2" aria-live="polite">'+(n?obPlur(n,'prop firm choisie','prop firms choisies'):'Choisis-en une ou plusieurs.')+'</p>';
 }
 
@@ -1157,6 +1163,13 @@ var OB_ACT={
   'hm-x':function(v){var R=OB.s.regles;(R.perso||[]).splice(+v,1);obSauver();obScene(false)},
   'pose-c':function(v,c,t){var k=t.getAttribute('data-k'),C=OB.s.commu;if(k==='prive')C.prive=v==='oui';else C[k]=v;obSauver();obScene(false)},
   'sw-c':function(v,c,t){var k=t.getAttribute('data-k');OB.s.commu[k]=!OB.s.commu[k];obSauver();obScene(false)},
+  'firmes-tout':function(){
+    var n=OB_FIRMES_N, S=OB.s;
+    OB.firmesTout=true;obScene(false);
+    // le focus passe à la première firme montrée par ce clic
+    var L=obFirmes().filter(function(f,i){return i>=n&&S.firmes.indexOf(f.id)<0}), sc=OB.el&&OB.el.querySelector('#ob-scene');
+    var b=L.length&&sc&&sc.querySelector('[data-f="firmes:'+String(L[0].id).replace(/"/g,'')+'"]');if(b)b.focus({preventScroll:true});
+  },
   visite:function(){obFermer();setTimeout(function(){if(typeof tuOuvrir==='function')tuOuvrir({apres:'onboarding'})},obCalme()?0:380)},
   seul:function(){
     var d=getUserData();

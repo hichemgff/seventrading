@@ -80,14 +80,14 @@ function cpfGuidesHTML(){
   if(typeof cpfSwingInit==='function')cpfSwingInit();
   var GF=cpfGFiltres();if(!GF.some(function(x){return x[0]===cpf.gf}))cpf.gf='tout';
   var T=cpfFirmesMode(), F=T.filter(tests[cpf.gf]||tests.tout);
-  var cle={nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfNoteFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
+  var cle={pop:function(f){return -cpfPop(f)},nom:function(f){return f.nom.toLowerCase()},prix:function(f){var m=cpfStats(f).min;return m?m.prix:1e9},note:function(f){var n=cpfNoteFirme(f);return n==null?99:-n}}[cpf.gt]||function(f){return f.nom};
   F=F.slice().sort(function(a,b){var x=cle(a),y=cle(b);return x<y?-1:x>y?1:0});
   return '<div class="cpx-gl" data-casse="non">'
     +'<div class="cpx-hero cpx-gl-hero"><div class="cpx-hero-t"><span class="cpx-eye">Guides Minotor</span><h1>Chaque prop firm, lue <em>à la loupe</em>.</h1>'
       +'<p>'+(cpf.swing?'Les prop firms qui gardent ta position la nuit, en futures, en forex et en crypto : ':'Formules, drawdown, constance, payouts, frais et pays exclus : ')+T.length+' guides tirés des fiches que nous tenons à jour.</p></div></div>'
     +'<div class="cpx-gl-bar"><div class="cpx-chips">'+GF.map(function(x){var n=T.filter(tests[x[0]]).length;
         return '<button type="button" class="cpx-ch'+(cpf.gf===x[0]?' on':'')+'" aria-pressed="'+(cpf.gf===x[0])+'" onclick="cpf.gf=\''+x[0]+'\';renderComparateur()">'+esc(x[1])+'<i>'+n+'</i></button>'}).join('')+'</div>'
-      +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['nom','A → Z'],['prix','Prix d’entrée'],['note','Note']].map(function(x){
+      +'<div class="cpx-vues txt" role="group" aria-label="Trier les guides">'+[['pop','Popularité'],['nom','A → Z'],['prix','Prix d’entrée'],['note','Note']].map(function(x){
         return '<button type="button" class="'+(cpf.gt===x[0]?'on':'')+'" aria-pressed="'+(cpf.gt===x[0])+'" onclick="cpf.gt=\''+x[0]+'\';renderComparateur()">'+x[1]+'</button>'}).join('')+'</div></div>'
     +'<div class="cpx-gl-g">'+F.map(function(f){
       var s=cpfStats(f), pr=cpfPromoFirme(f), nE=cpfE(f).length, A=cpfPourContreAuto(f), g=cpfGuideTxt(f), pour=(g.pour&&g.pour[0])||A.pour[0]||'', note=cpfNoteFirme(f), m=cpfStatsMembres(f);

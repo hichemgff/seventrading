@@ -1,35 +1,35 @@
 /* ══════════════════════════════════════════════════════════════════
-   LE DICTIONNAIRE — la page (#dico) et la fiche d'un terme (#dc2-fiche)
+   LE DICTIONNAIRE — la page (#lrn) et la fiche d'un terme (#dc2-fiche)
    Au style d'Apple (iOS 26 / macOS 26 ; choix de l'utilisateur, 13 octobre
    2026) : le verre sombre du site, sans liseré, sans lueur, sans sol ni halo ;
    les libellés gris d'Apple ; la couleur d'une catégorie (--c) seulement dans
    sa tuile d'icône (le symbole à sa couleur, sur le gris d'Apple) ou son point ;
    vert et rouge pleins seulement pour juste / faux (« Je savais », « À revoir »,
    les réponses du quiz) ; les pistes et l'anneau du socle (apProg, apAnneau).
-   Le mot « LEXIQUE » géant du pupitre est le seul de la page.
+   Depuis le 23 octobre 2026, le dictionnaire vit dans Learning (learning.js, #lrn) : son onglet Dictionnaire
+   (catégories, A → Z, les termes), et l'onglet Entraînement (cartes mémoire, quiz). Le pupitre est celui de Learning.
    ══════════════════════════════════════════════════════════════════ */
-#dico,#dc2-fiche{--d-ink:#FFFFFF;--d-mute:rgba(235,235,245,.6);--d-mute2:rgba(235,235,245,.38);--d-filet:var(--lg-filet,rgba(255,255,255,.085));--d-sep:rgba(84,84,88,.6);
+#lrn,#dc2-fiche{--d-ink:#FFFFFF;--d-mute:rgba(235,235,245,.6);--d-mute2:rgba(235,235,245,.38);--d-filet:var(--lg-filet,rgba(255,255,255,.085));--d-sep:rgba(84,84,88,.6);
   --d-fill:rgba(118,118,128,.12);--d-fill2:rgba(118,118,128,.2);--d-tuile:#3A3A3C;--d-piste:#2C2C2E;
   --d-vert:#30D158;--d-rouge:#FF453A;--d-doux:cubic-bezier(.32,.72,0,1);--d-ressort:cubic-bezier(.34,1.36,.64,1);
   --d-verre:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))),var(--lg-teinte,rgba(20,20,22,.6));
   color:var(--d-ink);font-family:var(--v-sans,'Geist',system-ui,sans-serif);font-variant-numeric:tabular-nums}
-#dico{display:grid;gap:18px;padding:28px 0 64px;min-width:0}
-#dico *,#dc2-fiche *{box-sizing:border-box}
-#dico button,#dc2-fiche button{font:inherit;color:inherit;letter-spacing:0;text-transform:none;margin:0;-webkit-tap-highlight-color:transparent}
-#dico svg,#dc2-fiche svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-#dico :focus-visible,#dc2-fiche :focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
-#dico h1,#dico h2,#dico h3,#dc2-fiche h2,#dc2-fiche h3{text-transform:none;font-family:inherit}
+#lrn *,#dc2-fiche *{box-sizing:border-box}
+#lrn button,#dc2-fiche button{font:inherit;color:inherit;letter-spacing:0;text-transform:none;margin:0;-webkit-tap-highlight-color:transparent}
+#lrn svg,#dc2-fiche svg{flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#lrn :focus-visible,#dc2-fiche :focus-visible{outline:2px solid rgba(255,255,255,.72);outline-offset:2px}
+#lrn h1,#lrn h2,#lrn h3,#dc2-fiche h2,#dc2-fiche h3{text-transform:none;font-family:inherit}
 .dc2-plq,.dc2-c,.dc2-coin-h{background:var(--d-verre);border:1px solid var(--d-filet);box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))}
 /* le point d'une catégorie, comme celui d'un calendrier d'Apple */
 .dc2-pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c,#8E8E93);flex:0 0 auto}
 
 /* ── Les boutons (apple.css : la capsule de verre d'iOS 26) ── */
-#dico .dc2-btn,#dc2-fiche .dc2-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;white-space:nowrap;
+#lrn .dc2-btn,#dc2-fiche .dc2-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;cursor:pointer;white-space:nowrap;
   font-size:13.5px;font-weight:600;color:#FFFFFF;background:rgba(255,255,255,.075);border:0;transition:background .2s,transform .25s var(--d-ressort)}
-#dico .dc2-btn svg,#dc2-fiche .dc2-btn svg{width:16px;height:16px}
-#dico .dc2-btn:active{transform:scale(.97)}
-#dico .dc2-btn.sm,#dc2-fiche .dc2-btn.sm{min-height:34px;padding:0 13px;font-size:12.5px}
-#dico .dc2-btn.large{min-height:46px;padding:0 22px;font-size:14px}
+#lrn .dc2-btn svg,#dc2-fiche .dc2-btn svg{width:16px;height:16px}
+#lrn .dc2-btn:active{transform:scale(.97)}
+#lrn .dc2-btn.sm,#dc2-fiche .dc2-btn.sm{min-height:34px;padding:0 13px;font-size:12.5px}
+#lrn .dc2-btn.large{min-height:46px;padding:0 22px;font-size:14px}
 #dc2-fiche .dc2-btn[disabled]{opacity:.35;cursor:default}
 /* la tuile d'icône des réglages d'iOS : grise, le symbole blanc */
 .dc2-tuile{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;flex:0 0 auto;color:#FFFFFF;background:var(--d-tuile)}
@@ -39,35 +39,24 @@
 .dc2-ct{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;flex:0 0 auto;background:#2C2C2E;color:var(--c,#8E8E93)}
 .dc2-ct svg{width:15px;height:15px}
 /* l'étoile (apple.css : le bouton de verre rond, l'étoile jaune d'Apple quand elle est choisie) */
-#dico .dc2-fav,#dc2-fiche .dc2-fav{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;cursor:pointer;flex:0 0 auto;color:var(--d-mute);border:0;transition:color .2s,background .2s}
-#dico .dc2-fav svg,#dc2-fiche .dc2-fav svg{width:18px;height:18px}
-#dico .dc2-fav:hover,#dc2-fiche .dc2-fav:hover{color:#FFFFFF}
-#dico .dc2-fav[aria-pressed="true"] svg,#dc2-fiche .dc2-fav[aria-pressed="true"] svg{fill:currentColor}
+#lrn .dc2-fav,#dc2-fiche .dc2-fav{display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;border-radius:50%;cursor:pointer;flex:0 0 auto;color:var(--d-mute);border:0;transition:color .2s,background .2s}
+#lrn .dc2-fav svg,#dc2-fiche .dc2-fav svg{width:18px;height:18px}
+#lrn .dc2-fav:hover,#dc2-fiche .dc2-fav:hover{color:#FFFFFF}
+#lrn .dc2-fav[aria-pressed="true"] svg,#dc2-fiche .dc2-fav[aria-pressed="true"] svg{fill:currentColor}
 #dc2-fiche .dc2-fav.lg{width:auto;height:40px;padding:0 16px;gap:8px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;color:#FFFFFF}
 /* la capsule (apple.css arrondit à 50 % les boutons ronds : une capsule à libellé garderait des coins en ellipse) */
 html.v2 #dc2-fiche#dc2-fiche#dc2-fiche#dc2-fiche .dc2-fav.lg{border-radius:999px!important}
 .dc2-fav.pop svg{animation:dc2-pop .45s var(--d-ressort)}
 @keyframes dc2-pop{40%{transform:scale(1.3)}}
 
-/* ══════ Le pupitre ══════ */
-.dc2-salle{position:relative;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.9fr);gap:26px 34px;padding:30px 32px 0;border-radius:26px;overflow:hidden;isolation:isolate;
-  background-color:var(--lg-teinte,rgba(20,20,22,.6));background-image:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)));
-  border:1px solid var(--lg-filet,rgba(255,255,255,.085));box-shadow:var(--lg-arete,inset 0 1px 0 rgba(255,255,255,.12))}
-.dc2-s-fond{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-/* le mot géant (apple.css : les lettres pleines, très discrètes) */
-.dc2-s-mot{position:absolute;right:-1%;top:34%;transform:translateY(-50%);white-space:nowrap;
-  font-size:clamp(90px,14vw,216px);line-height:1;font-weight:800;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.07)}
-.dc2-s-g{min-width:0;display:flex;flex-direction:column;gap:12px;padding-bottom:4px}
-.dc2-sur{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--d-mute)}
-#dico .dc2-s-g h1{margin:0;font-size:clamp(28px,3.2vw,40px);line-height:1.08;font-weight:700;letter-spacing:-.025em;color:#FFFFFF}
-.dc2-s-p{margin:0;max-width:56ch;font-size:15px;line-height:1.5;color:var(--d-mute)}
+/* ══════ La recherche (dans le pupitre de Learning) ══════ */
 /* la recherche : la capsule de recherche d'Apple (apple.css lui donne la piste grise) */
 .dc2-q{position:relative;margin-top:6px;max-width:560px}
 .dc2-q>svg{position:absolute;left:16px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--d-mute);pointer-events:none;z-index:1}
-#view-dico .dc2-q input#dc2-q[type=search]{width:100%!important;height:46px!important;min-height:46px!important;padding:0 18px 0 46px!important;border-radius:999px!important;font-size:16px!important;
+#view-learning .dc2-q input#lrn-q[type=search]{width:100%!important;height:46px!important;min-height:46px!important;padding:0 18px 0 46px!important;border-radius:999px!important;font-size:16px!important;
   color:#FFFFFF!important;border:0!important;box-shadow:none!important;outline:none!important;-webkit-appearance:none;appearance:none}
-#view-dico .dc2-q input#dc2-q::placeholder{color:rgba(235,235,245,.38)!important}
-#view-dico .dc2-q input#dc2-q::-webkit-search-cancel-button{-webkit-appearance:none}
+#view-learning .dc2-q input#lrn-q::placeholder{color:rgba(235,235,245,.38)!important}
+#view-learning .dc2-q input#lrn-q::-webkit-search-cancel-button{-webkit-appearance:none}
 /* la liste des termes trouvés : le popover de verre épais d'Apple */
 .dc2-res{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:30;max-height:340px;overflow:auto;padding:6px;border-radius:18px;
   background:var(--ap-plaque,rgba(30,30,33,.94));-webkit-backdrop-filter:var(--ap-flou,blur(36px) saturate(190%));backdrop-filter:var(--ap-flou,blur(36px) saturate(190%));
@@ -78,39 +67,20 @@ html.v2 #dc2-fiche#dc2-fiche#dc2-fiche#dc2-fiche .dc2-fav.lg{border-radius:999px
 .dc2-r .dc2-r-c{margin-left:auto;font-size:12px;color:var(--d-mute2);white-space:nowrap;flex:0 0 auto}
 .dc2-r:hover,.dc2-r.sel{background:rgba(255,255,255,.1)}
 .dc2-r-vide{padding:12px;font-size:13px;color:var(--d-mute)}
-#dico mark{background:rgba(255,255,255,.18);color:#FFFFFF;border-radius:3px;padding:0 1px}
-.dc2-raccs{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px}
-/* le terme du jour : une plaque grise d'Apple dans le pupitre */
-.dc2-jour{position:relative;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:20px 22px 22px;border-radius:22px;min-width:0;overflow:hidden;background:var(--d-fill)}
-.dc2-j-h{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:-6px -8px 0 0}
-.dc2-j-sur{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--d-mute);min-width:0}
-.dc2-j-sur svg{width:15px;height:15px}
-.dc2-j-t{font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:#FFFFFF;overflow-wrap:anywhere;margin-top:2px}
-.dc2-j-en{font-style:normal;font-size:13.5px;color:var(--d-mute);margin-top:-4px}
-.dc2-j-d{margin:2px 0 6px;font-size:14.5px;line-height:1.5;color:rgba(235,235,245,.8);display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-/* les instruments, à filets */
-.dc2-ks{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -32px;border-top:1px solid var(--d-sep)}
-.dc2-k{position:relative;display:flex;flex-direction:column;gap:3px;padding:16px 20px 17px;min-width:0;border-left:1px solid var(--d-sep)}
-.dc2-k:first-child{border-left:0}
-.dc2-k>span{font-size:12px;font-weight:600;color:var(--d-mute)}
-.dc2-k>b{font-size:26px;line-height:1.1;font-weight:700;color:#FFFFFF;letter-spacing:-.02em;white-space:nowrap}
-.dc2-k>b small{font-size:.55em;font-weight:500;color:var(--d-mute)}
-.dc2-k>em{font-style:normal;font-size:12px;color:var(--d-mute2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dc2-k .dc2-k-b{margin:5px 0 2px}
-.dc2-k.serie>b{display:inline-flex;align-items:baseline;gap:4px}
+#lrn mark{background:rgba(255,255,255,.18);color:#FFFFFF;border-radius:3px;padding:0 1px}
 
 /* ══════ Les catégories et l'index (apple.css : les capsules grises d'Apple, le pouce gris quand elles sont choisies) ══════ */
 .dc2-bar{display:grid;gap:10px;min-width:0}
 .dc2-cats{display:flex;flex-wrap:wrap;gap:8px}
-#dico .dc2-cat{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px 0 12px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(235,235,245,.78);border:0;transition:color .2s,background .2s}
-#dico .dc2-cat svg{width:15px;height:15px}
-#dico .dc2-cat b{font-weight:500;font-size:12px;min-width:16px;text-align:center;color:var(--d-mute2)}
-#dico .dc2-cat[aria-pressed="true"] b{color:rgba(235,235,245,.72)}
+#lrn .dc2-cat{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px 0 12px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(235,235,245,.78);border:0;transition:color .2s,background .2s}
+#lrn .dc2-cat svg{width:15px;height:15px}
+#lrn .dc2-cat b{font-weight:500;font-size:12px;min-width:16px;text-align:center;color:var(--d-mute2)}
+#lrn .dc2-cat[aria-pressed="true"] b{color:rgba(235,235,245,.72)}
 /* l'index : une piste grise, une lettre par case */
 .dc2-az{display:flex;flex-wrap:wrap;gap:2px;padding:4px;border-radius:14px;background:var(--d-fill)}
-#dico .dc2-l{flex:1 1 0;min-width:28px;height:32px;border-radius:9px;border:0;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:#FFFFFF;transition:background .15s}
-#dico .dc2-l:hover:not([disabled]){background:rgba(255,255,255,.1)}
-#dico .dc2-l[disabled]{color:rgba(235,235,245,.22);cursor:default}
+#lrn .dc2-l{flex:1 1 0;min-width:28px;height:32px;border-radius:9px;border:0;background:transparent;cursor:pointer;font-size:13px;font-weight:600;color:#FFFFFF;transition:background .15s}
+#lrn .dc2-l:hover:not([disabled]){background:rgba(255,255,255,.1)}
+#lrn .dc2-l[disabled]{color:rgba(235,235,245,.22);cursor:default}
 
 /* ══════ La liste ══════ */
 .dc2-liste{display:grid;gap:22px;min-width:0}
@@ -124,13 +94,13 @@ html.v2 #dc2-fiche#dc2-fiche#dc2-fiche#dc2-fiche .dc2-fav.lg{border-radius:999px
 /* une carte d'Apple neutre : la catégorie dit sa couleur par son point seul */
 .dc2-c{position:relative;display:flex;border-radius:18px;min-width:0;overflow:hidden;transition:background-color .2s}
 .dc2-c:hover{background:var(--lg-voile,linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))),rgba(44,44,46,.7)}
-#dico .dc2-c-o{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:15px 8px 16px 17px;text-align:left;background:none;border:0;cursor:pointer}
+#lrn .dc2-c-o{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:15px 8px 16px 17px;text-align:left;background:none;border:0;cursor:pointer}
 .dc2-c-cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--d-mute)}
 .dc2-c-cat .dc2-pt{width:7px;height:7px}
 .dc2-c-t{font-size:16.5px;line-height:1.2;font-weight:600;color:#FFFFFF;overflow-wrap:anywhere}
 .dc2-c-en{font-style:normal;font-size:12.5px;color:var(--d-mute2);margin-top:-2px;overflow-wrap:anywhere}
 .dc2-c-d{font-size:13px;line-height:1.5;color:var(--d-mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#dico .dc2-c>.dc2-fav{position:relative;z-index:1;margin:8px 8px 0 0}
+#lrn .dc2-c>.dc2-fav{position:relative;z-index:1;margin:8px 8px 0 0}
 .dc2-plus{display:flex;justify-content:center}
 .dc2-vide{display:flex;flex-direction:column;align-items:center;gap:8px;padding:38px 18px;text-align:center;border-radius:20px;background:var(--d-fill);color:var(--d-mute)}
 .dc2-vide svg{width:26px;height:26px}
@@ -140,25 +110,25 @@ html.v2 #dc2-fiche#dc2-fiche#dc2-fiche#dc2-fiche .dc2-fav.lg{border-radius:999px
 /* ══════ Le coin apprentissage ══════ */
 .dc2-coin{display:grid;gap:14px;min-width:0;scroll-margin-top:120px}
 .dc2-coin-h{display:flex;align-items:center;gap:14px;padding:18px 20px;border-radius:22px}
-#dico .dc2-coin-h h2{margin:0;font-size:21px;font-weight:700;color:#FFFFFF;letter-spacing:-.02em}
+#lrn .dc2-coin-h h2{margin:0;font-size:21px;font-weight:700;color:#FFFFFF;letter-spacing:-.02em}
 .dc2-coin-h p{margin:3px 0 0;font-size:13.5px;color:var(--d-mute)}
 .dc2-coin-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
 .dc2-plq{position:relative;display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:24px;min-width:0;scroll-margin-top:120px}
 .dc2-plq-h{display:flex;align-items:flex-start;gap:12px;min-width:0}
 .dc2-plq-h>div{flex:1;min-width:0}
-#dico .dc2-plq-h h3{margin:0;font-size:17px;font-weight:600;color:#FFFFFF}
+#lrn .dc2-plq-h h3{margin:0;font-size:17px;font-weight:600;color:#FFFFFF}
 .dc2-plq-h p{margin:3px 0 0;font-size:13px;line-height:1.45;color:var(--d-mute)}
 /* les compteurs : la pastille grise d'Apple */
 .dc2-x-pil{flex:0 0 auto;align-self:center;height:24px;padding:0 10px;border-radius:999px;display:inline-flex;align-items:center;font-size:12px;font-weight:600;color:rgba(235,235,245,.72);background:#2C2C2E;white-space:nowrap}
 .dc2-dks{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0 -4px;padding-left:4px;padding-right:4px;scrollbar-width:thin;-webkit-mask-image:linear-gradient(90deg,#000 92%,transparent);mask-image:linear-gradient(90deg,#000 92%,transparent)}
-#dico .dc2-dk{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:500;border:0}
-#dico .dc2-dk .dc2-pt{width:7px;height:7px}
-#dico .dc2-dk[data-v="tous"] .dc2-pt{display:none}
+#lrn .dc2-dk{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:12.5px;font-weight:500;border:0}
+#lrn .dc2-dk .dc2-pt{width:7px;height:7px}
+#lrn .dc2-dk[data-v="tous"] .dc2-pt{display:none}
 /* la carte qui se retourne */
 .dc2-mc-pr{min-width:0}
 .dc2-mc-et{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--d-mute);margin-top:-6px}
 .dc2-mc-sc{perspective:1400px}
-#dico .dc2-mc-c{display:block;width:100%;height:290px;padding:0;border:0;background:none;cursor:pointer;text-align:left;border-radius:22px}
+#lrn .dc2-mc-c{display:block;width:100%;height:290px;padding:0;border:0;background:none;cursor:pointer;text-align:left;border-radius:22px}
 .dc2-mc-in{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s var(--d-doux)}
 .dc2-mc-c.ret .dc2-mc-in{transform:rotateY(180deg)}
 .dc2-mc-f{position:absolute;inset:0;display:flex;flex-direction:column;border-radius:22px;padding:22px;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;
@@ -175,21 +145,21 @@ html.v2 #dc2-fiche#dc2-fiche#dc2-fiche#dc2-fiche .dc2-fav.lg{border-radius:999px
 .dc2-mc-c.entre .dc2-mc-in{animation:dc2-carte .55s var(--d-doux)}
 @keyframes dc2-carte{from{opacity:0;transform:translateX(28px)}to{opacity:1}}
 .dc2-mc-act{display:flex;gap:10px}
-#dico .dc2-mc-act .dc2-btn{flex:1;min-height:46px}
+#lrn .dc2-mc-act .dc2-btn{flex:1;min-height:46px}
 /* « Je savais » / « À revoir » : le vert et le rouge d'Apple, pleins, le libellé blanc (apple.css force le verre des
    .dc2-btn : quatre identifiants) */
-html.v2 #dico#dico#dico#dico .dc2-btn.sus{background:#30D158!important;color:#FFFFFF!important;box-shadow:none!important}
-html.v2 #dico#dico#dico#dico .dc2-btn.sus:hover:not([disabled]){background:#2AC04F!important;color:#FFFFFF!important}
-html.v2 #dico#dico#dico#dico .dc2-btn.rev{background:#FF453A!important;color:#FFFFFF!important;box-shadow:none!important}
-html.v2 #dico#dico#dico#dico .dc2-btn.rev:hover:not([disabled]){background:#F03B31!important;color:#FFFFFF!important}
+html.v2 #lrn#lrn#lrn#lrn .dc2-btn.sus{background:#30D158!important;color:#FFFFFF!important;box-shadow:none!important}
+html.v2 #lrn#lrn#lrn#lrn .dc2-btn.sus:hover:not([disabled]){background:#2AC04F!important;color:#FFFFFF!important}
+html.v2 #lrn#lrn#lrn#lrn .dc2-btn.rev{background:#FF453A!important;color:#FFFFFF!important;box-shadow:none!important}
+html.v2 #lrn#lrn#lrn#lrn .dc2-btn.rev:hover:not([disabled]){background:#F03B31!important;color:#FFFFFF!important}
 .dc2-mc-fin,.dc2-qz-dep{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 8px 10px;text-align:center}
 .dc2-mc-fin>b{font-size:17px;color:#FFFFFF}
 .dc2-mc-fin>span,.dc2-qz-dep>p{max-width:46ch;font-size:13.5px;line-height:1.5;color:var(--d-mute);margin:0}
 /* l'anneau d'Activité (apAnneau du socle) : le score au centre, en blanc */
-#dico .dc2-an{flex:0 0 auto}
-#dico .dc2-an b{font-size:30px;font-weight:700;color:#FFFFFF;line-height:1;letter-spacing:-.02em}
-#dico .dc2-an b small{font-size:.5em;font-weight:500;color:var(--d-mute)}
-#dico .dc2-an em{font-style:normal;font-size:11px;font-weight:500;color:var(--d-mute);margin-top:3px}
+#lrn .dc2-an{flex:0 0 auto}
+#lrn .dc2-an b{font-size:30px;font-weight:700;color:#FFFFFF;line-height:1;letter-spacing:-.02em}
+#lrn .dc2-an b small{font-size:.5em;font-weight:500;color:var(--d-mute)}
+#lrn .dc2-an em{font-style:normal;font-size:11px;font-weight:500;color:var(--d-mute);margin-top:3px}
 /* le quiz */
 .dc2-qz-st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;border-top:1px solid var(--d-sep);border-bottom:1px solid var(--d-sep)}
 .dc2-qz-st>div{display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-left:1px solid var(--d-sep)}
@@ -216,21 +186,21 @@ html.v2 #dico#dico#dico#dico .dc2-btn.rev:hover:not([disabled]){background:#F03B
 .dc2-ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .dc2-ops.longs{grid-template-columns:1fr}
 /* une réponse : une ligne grise d'Apple ; la bonne et la mauvaise portent leur rond plein */
-#dico .dc2-op{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left;font-size:14px;line-height:1.4;color:#FFFFFF;
+#lrn .dc2-op{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 12px;border-radius:14px;cursor:pointer;text-align:left;font-size:14px;line-height:1.4;color:#FFFFFF;
   background:var(--d-fill);border:0;transition:background .2s,transform .2s var(--d-ressort),opacity .2s}
-#dico .dc2-op span{flex:1;min-width:0}
-#dico .dc2-op kbd{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;font:600 12px/1 var(--v-sans,inherit);color:#FFFFFF;background:var(--d-tuile);border:0}
-#dico .dc2-op:hover:not([aria-disabled]){background:var(--d-fill2)}
-#dico .dc2-op:active:not([aria-disabled]){transform:scale(.985)}
-#dico .dc2-op[aria-disabled]{cursor:default}
-#dico .dc2-op.juste,#dico .dc2-op.faux{background:var(--d-fill2)}
-#dico .dc2-op.eteint{opacity:.42}
+#lrn .dc2-op span{flex:1;min-width:0}
+#lrn .dc2-op kbd{flex:0 0 auto;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;font:600 12px/1 var(--v-sans,inherit);color:#FFFFFF;background:var(--d-tuile);border:0}
+#lrn .dc2-op:hover:not([aria-disabled]){background:var(--d-fill2)}
+#lrn .dc2-op:active:not([aria-disabled]){transform:scale(.985)}
+#lrn .dc2-op[aria-disabled]{cursor:default}
+#lrn .dc2-op.juste,#lrn .dc2-op.faux{background:var(--d-fill2)}
+#lrn .dc2-op.eteint{opacity:.42}
 .dc2-rep{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;flex:0 0 auto;color:#FFFFFF}
 .dc2-rep.ok{background:var(--d-vert)}
 .dc2-rep.ko{background:var(--d-rouge)}
-#dico .dc2-rep svg{width:17px;height:17px;stroke-width:2.6}
+#lrn .dc2-rep svg{width:17px;height:17px;stroke-width:2.6}
 /* dans une réponse, le rond garde sa taille (les libellés de la ligne prennent la place) */
-#dico .dc2-op>.dc2-rep{flex:0 0 24px;width:24px;min-width:24px}
+#lrn .dc2-op>.dc2-rep{flex:0 0 24px;width:24px;min-width:24px}
 .dc2-qz-ex{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:16px;background:var(--d-fill);animation:dc2-entre .4s var(--d-doux)}
 .dc2-qz-ex>b{display:inline-flex;align-items:center;gap:9px;font-size:14.5px;font-weight:600;color:#FFFFFF}
 .dc2-qz-ex p{margin:0;font-size:14px;line-height:1.5;color:rgba(235,235,245,.8)}
@@ -246,7 +216,7 @@ html.v2 #dico#dico#dico#dico .dc2-btn.rev:hover:not([disabled]){background:#F03B
 .dc2-corr li{display:flex;gap:12px;padding:12px 2px;border-bottom:1px solid var(--d-sep);min-width:0}
 .dc2-corr li>div{min-width:0;display:flex;flex-direction:column;gap:2px}
 .dc2-corr-i{margin-top:1px}
-#dico .dc2-corr-t{align-self:flex-start;padding:0;border:0;background:none;cursor:pointer;font-size:14.5px;font-weight:600;color:#FFFFFF;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px;min-height:24px}
+#lrn .dc2-corr-t{align-self:flex-start;padding:0;border:0;background:none;cursor:pointer;font-size:14.5px;font-weight:600;color:#FFFFFF;text-align:left;text-decoration:underline;text-decoration-color:rgba(255,255,255,.25);text-underline-offset:3px;min-height:24px}
 .dc2-corr small{font-size:12.5px;color:var(--d-mute)}
 .dc2-corr p{margin:0;font-size:13px;line-height:1.5;color:var(--d-mute)}
 
@@ -295,66 +265,40 @@ html.dc2-bloque,html.dc2-bloque body{overflow:hidden!important}
 /* ══════ L'arrivée : le mouvement d'Apple (fondus et glissés courts, la piste qui se remplit) ══════ */
 @keyframes dc2-entre{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes dc2-fondu-mot{from{opacity:0}}
-.dc2-anim .dc2-salle{animation:dc2-entre .6s var(--d-doux) both}
-.dc2-anim .dc2-s-mot{animation:dc2-fondu-mot 1s ease .1s both}
-.dc2-anim .dc2-s-g>*{animation:dc2-entre .55s var(--d-doux) both}
-.dc2-anim .dc2-s-g>*:nth-child(2){animation-delay:.05s}.dc2-anim .dc2-s-g>*:nth-child(3){animation-delay:.1s}.dc2-anim .dc2-s-g>*:nth-child(4){animation-delay:.15s}.dc2-anim .dc2-s-g>*:nth-child(5){animation-delay:.2s}
-.dc2-anim .dc2-jour{animation:dc2-entre .6s var(--d-doux) .16s both}
-.dc2-anim .dc2-k{animation:dc2-fondu .5s ease both;animation-delay:calc(.3s + var(--n,0)*50ms)}
-.dc2-anim .dc2-k:nth-child(2){--n:1}.dc2-anim .dc2-k:nth-child(3){--n:2}.dc2-anim .dc2-k:nth-child(4){--n:3}.dc2-anim .dc2-k:nth-child(5){--n:4}
 .dc2-anim .dc2-cat{animation:dc2-fondu .45s ease .25s both}
 :is(.dc2-anim,.dc2-casc) .dc2-c{animation:dc2-entre .45s var(--d-doux) both;animation-delay:calc(var(--i,0)*22ms + .08s)}
 .dc2-anim .dc2-c{animation-delay:calc(var(--i,0)*22ms + .4s)}
 .dc2-anim .dc2-plq,.dc2-anim .dc2-coin-h{animation:dc2-entre .6s var(--d-doux) .45s both}
 /* les pistes du socle ne se remplissent qu'à l'arrivée (pas à chaque carte répondue ni à chaque favori) */
-#dico:not(.dc2-anim) .ap-pg>i{animation:none!important}
-#dico.dc2-anim .dc2-k-b>i{animation-delay:.5s!important}
+#lrn:not(.dc2-anim) .ap-pg>i{animation:none!important}
 
 /* ══════ Les tailles ══════ */
 @media (max-width:1100px){
-  .dc2-salle{grid-template-columns:1fr;gap:20px}
-  .dc2-ks{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .dc2-k:nth-child(4){border-left:0}
-  .dc2-k:nth-child(n+4){border-top:1px solid var(--d-sep)}
   .dc2-coin-g{grid-template-columns:1fr}
 }
 @media (max-width:700px){
-  #dico{padding:18px 0 48px;gap:14px}
-  .dc2-salle{padding:20px 16px 0;border-radius:22px}
-  .dc2-s-mot{font-size:74px;top:12%;transform:none}
-  .dc2-s-p{font-size:14px}
-  .dc2-raccs .dc2-btn{flex:1 1 0;min-height:44px;padding:0 10px;font-size:13px}
-  .dc2-jour{padding:16px 16px 18px}
-  .dc2-j-t{font-size:24px}
-  .dc2-ks{grid-template-columns:repeat(2,minmax(0,1fr));margin:0 -16px}
-  .dc2-k{padding:12px 14px 13px}
-  .dc2-k:nth-child(n){border-left:1px solid var(--d-sep);border-top:1px solid var(--d-sep)}
-  .dc2-k:nth-child(odd){border-left:0}
-  .dc2-k:first-child{border-top:0;grid-column:1/-1}
-  .dc2-k:nth-child(2){border-left:0}.dc2-k:nth-child(3){border-left:1px solid var(--d-sep)}
-  .dc2-k:nth-child(4){border-left:0}.dc2-k:nth-child(5){border-left:1px solid var(--d-sep)}
-  .dc2-k>b{font-size:22px}
+
   .dc2-cats{flex-wrap:nowrap;overflow-x:auto;margin:0 -16px;padding:0 16px 4px;scrollbar-width:none}
   .dc2-cats::-webkit-scrollbar{display:none}
-  #dico .dc2-cat{flex:0 0 auto;min-height:40px}
+  #lrn .dc2-cat{flex:0 0 auto;min-height:40px}
   .dc2-az{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .dc2-az::-webkit-scrollbar{display:none}
-  #dico .dc2-l{flex:0 0 40px;width:40px;height:40px}
+  #lrn .dc2-l{flex:0 0 40px;width:40px;height:40px}
   #dc2-fiche .dc2-lie{min-height:40px}
   .dc2-grille{grid-template-columns:1fr;gap:10px}
   .dc2-plq{padding:16px;border-radius:20px}
   .dc2-plq-h{flex-wrap:wrap}
   .dc2-plq-h>div{flex:1 1 calc(100% - 52px)}
   .dc2-x-pil{order:3;margin-left:46px}
-  #dico .dc2-dk{min-height:40px}
-  #dico .dc2-mc-c{height:320px}
+  #lrn .dc2-dk{min-height:40px}
+  #lrn .dc2-mc-c{height:320px}
   .dc2-ops{grid-template-columns:1fr}
   .dc2-qz-fin{flex-direction:column;text-align:center}
   .dc2-qz-fin .dc2-qz-fa{justify-content:center}
   .dc2-qz-fa .dc2-btn{flex:1 1 auto}
   .dc2-coin-h{padding:14px 16px;align-items:flex-start}
-  #dico .dc2-btn.sm,#dc2-fiche .dc2-btn.sm{min-height:40px}
-  #dico .dc2-corr-t{min-height:40px;min-width:40px;display:flex;align-items:center}
+  #lrn .dc2-btn.sm,#dc2-fiche .dc2-btn.sm{min-height:40px}
+  #lrn .dc2-corr-t{min-height:40px;min-width:40px;display:flex;align-items:center}
   /* la fiche en bas d'écran : la feuille d'iOS */
   .dc2-p{top:auto;left:0;right:0;bottom:0;width:100%;max-height:88vh;max-height:88dvh;border-radius:28px 28px 0 0;animation-name:dc2-monte}
   @keyframes dc2-monte{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
@@ -365,12 +309,12 @@ html.dc2-bloque,html.dc2-bloque body{overflow:hidden!important}
   #dc2-fiche .dc2-fav.lg{flex:1;justify-content:center;min-height:44px}
 }
 @media (pointer:coarse){
-  #dico .dc2-btn.sm,#dico .dc2-cat,#dico .dc2-dk,#dc2-fiche .dc2-lie{min-height:40px}
-  #dico .dc2-l{min-height:40px}
+  #lrn .dc2-btn.sm,#lrn .dc2-cat,#lrn .dc2-dk,#dc2-fiche .dc2-lie{min-height:40px}
+  #lrn .dc2-l{min-height:40px}
 }
 
 /* ══════ Mouvement réduit : rien ne bouge ══════ */
 @media (prefers-reduced-motion:reduce){
-  #dico *,#dico *::before,#dico *::after,#dc2-fiche *,#dc2-fiche *::before,#dc2-fiche *::after{animation:none!important;transition:none!important}
+  #lrn *,#lrn *::before,#lrn *::after,#dc2-fiche *,#dc2-fiche *::before,#dc2-fiche *::after{animation:none!important;transition:none!important}
 }
-html.v2-calme #dico *,html.v2-calme #dico *::before,html.v2-calme #dico *::after,html.v2-calme #dc2-fiche *,html.v2-calme #dc2-fiche *::before,html.v2-calme #dc2-fiche *::after{animation:none!important;transition:none!important}
+html.v2-calme #lrn *,html.v2-calme #lrn *::before,html.v2-calme #lrn *::after,html.v2-calme #dc2-fiche *,html.v2-calme #dc2-fiche *::before,html.v2-calme #dc2-fiche *::after{animation:none!important;transition:none!important}

@@ -69,13 +69,15 @@ ok(await p.evaluate(()=>jdClair()),'Clair choisi : l\'appareil en sombre ne le c
 await p.evaluate(()=>closeSettings());await p.waitForTimeout(400);
 
 // ═══ 3. En clair, chaque vue se lit ═══
-const VUES=[['home'],['phase','challenge'],['phase','funded'],['fiche'],['stats'],['calendar'],['goals'],['payout'],['compta-global'],['risk'],['comparateur'],['sim'],['commu'],['dico'],['empire'],['profil'],['equation'],['trading']];
+const VUES=[['home'],['phase','challenge'],['phase','funded'],['fiche'],['stats'],['calendar'],['goals'],['payout'],['compta-global'],['risk'],['comparateur'],['sim'],['commu'],['dico'],['learning'],['js',"switchView('learning');LRN.ray='tous';LRN.niv=0;lrnOnglet('biblio')",'learning-biblio'],
+  ['js',"switchView('learning');lrnOnglet('ent');lrnQzAction('lancer')",'learning-ent'],['js',"lrnOuvrir('pf-drawdown')",'learning-lecon'],['js',"lrnOuvrir('lm-niveaux')",'learning-schemas'],
+  ['js',"lrnOuvrir('st-silver')",'learning-strategie'],['js',"lrnOuvrir('ann-cpi')",'learning-annonce'],['js',"lrnParcoursOuvrir('debuter')",'learning-parcours'],['empire'],['profil'],['equation'],['trading']];
 const R={};
 for(const v of VUES){
-  const nomv=v.join('-');
+  const nomv=v[2]||v.join('-');
   await p.evaluate(v=>{scrollTo(0,0);if(v[0]==='phase')openPhase(v[1]);else if(v[0]==='fiche'){openPhase('funded');const d=getUserData();openAccountPage(Object.keys(d.accounts).find(k=>/-F$/.test(k)&&d.accounts[k].state==='active'))}
     else if(v[0]==='equation'){const d=getUserData();d.eqProfil=d.eqProfil||{v:1,marche:'NQ',contrat:'micro',ampMin:60,heures:{sessions:['ouverture'],perso:[]},arbre:{challenge:1,funded:2,live:3},annonces:'reduis',maj:Date.now()};ouvrirRituel()}
-    else if(v[0]==='trading')mtOuvrir();else if(v[0]==='profil')openSettings();else switchView(v[0])},v);
+    else if(v[0]==='trading')mtOuvrir();else if(v[0]==='profil')openSettings();else if(v[0]==='js')(new Function(v[1]))();else switchView(v[0])},v);
   await p.waitForTimeout(v[0]==='equation'||v[0]==='trading'?2400:1500);await geler(p);
   const res={texte:[],sombre:[]};
   for(const y of [0,1,2]){

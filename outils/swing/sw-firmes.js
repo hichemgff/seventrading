@@ -260,10 +260,11 @@ function swf2Appliquer(sw){
   if(sw)swf2Icone();
 }
 /* Avant chaque dessin du comparateur : le mode est-il le même qu'au dessin d'avant ? En entrant dans le comparateur en mode
-   Swing (ou en passant en Swing), les deux onglets se rangent par le swing (le comparateur Swing ne montre déjà que les
-   formules qui gardent la nuit : l'intention « Pour le swing » reste à un clic, elle n'est plus choisie d'office — elle
-   cacherait le forex, dont les comptes ont presque tous une perte max du jour) ; en repassant en Scalping, le comparateur
-   retrouve l'intention et les tris qu'il avait. */
+   Swing (ou en passant en Swing), les deux onglets se rangent par popularité, comme en Scalping (24 octobre 2026 : le tri
+   « Adapté au swing » mettait en tête une firme que personne ne connaît ; il reste à un clic, et le comparateur Swing ne
+   montre déjà que les formules qui gardent la nuit ; l'intention « Pour le swing » aussi reste à un clic, elle n'est pas
+   choisie d'office — elle cacherait le forex, dont les comptes ont presque tous une perte max du jour) ; en repassant en
+   Scalping, le comparateur retrouve l'intention et les tris qu'il avait. */
 function swf2Avant(){
   if(typeof cpf==='undefined')return;
   var sw=swf2Sw(), etait=SWF2.modeVu==='swing';
@@ -271,12 +272,13 @@ function swf2Avant(){
   if(sw&&(!etait||SWF2.entree)){
     if(!etait)SWF2.avant={preset:cpf.preset,ev:Object.assign({},cpf.tri.eval),fi:Object.assign({},cpf.tri.fin)};
     if(!etait&&cpf.preset&&cpf.preset!=='swing')cpf.preset='';
-    cpf.tri.eval={k:'swing',s:-1};cpf.tri.fin={k:'swing',s:-1};cpf.nb=24;
+    // l'intention « Pour le swing » gardée d'une visite à l'autre range toujours par son tri (le swing)
+    cpf.tri.eval=cpf.preset==='swing'?{k:'swing',s:-1}:{k:'pop',s:-1};cpf.tri.fin={k:'pop',s:-1};cpf.nb=24;
   }else if(!sw&&etait){
     var A=SWF2.avant||{};
     if(cpf.preset==='swing')cpf.preset=A.preset&&A.preset!=='swing'?A.preset:'';
-    if(cpf.tri.eval.k==='swing')cpf.tri.eval=A.ev&&A.ev.k!=='swing'?A.ev:{k:'prix',s:1};
-    if(cpf.tri.fin.k==='swing')cpf.tri.fin=A.fi&&A.fi.k!=='swing'?A.fi:{k:'firme',s:1};
+    if(cpf.tri.eval.k==='swing')cpf.tri.eval=A.ev&&A.ev.k!=='swing'?A.ev:{k:'pop',s:-1};
+    if(cpf.tri.fin.k==='swing')cpf.tri.fin=A.fi&&A.fi.k!=='swing'?A.fi:{k:'pop',s:-1};
     cpf.nb=24;SWF2.avant=null;
   }
   SWF2.entree=false;SWF2.modeVu=sw?'swing':'scalping';
@@ -289,7 +291,10 @@ function swf2HeroHTML(on,base){
   base.forEach(function(o){vu[o.f.id]=1});
   var nF=Object.keys(vu).length, parmi='parmi les comptes qui gardent la nuit, en drawdown EOD ou statique sans perte max du jour.';
   if(on==='eval'){
-    var px=base.filter(function(o){return o.total!=null}), pour=px.filter(swf2Pour);
+    // Seulement chez les dix prop firms les plus populaires de la liste (cpfPopTop) : À la une ne met jamais en avant une firme
+    // que personne ne connaît (demande de l'utilisateur, 24 octobre 2026).
+    var px0=base.filter(function(o){return o.total!=null}), top=typeof cpfPopTop==='function'?cpfPopTop(px0,10):null;
+    var px=top?px0.filter(function(o){return top[o.f.id]}):px0, pour=px.filter(swf2Pour);
     var meil=px.slice().sort(swf2Cmp('eval'))[0];
     var cher=pour.slice().sort(function(a,b){return a.total-b.total||swf2Score(b,'eval')-swf2Score(a,'eval')})[0];
     var note=pour.filter(function(o){return cpfNote(o)!=null}).sort(function(a,b){return cpfNote(b)-cpfNote(a)||a.total-b.total})[0];
@@ -297,9 +302,9 @@ function swf2HeroHTML(on,base){
       return '<button type="button" class="cpx-une-c swf2-une" onclick="cpxFiche(\''+cpfJs(o.id)+'\')" aria-label="'+swf2E(lib+' : '+o.p.nom+' '+swf2K(o.l.t)+' chez '+o.f.nom+'. '+tip)+'"><span class="cpx-une-l" data-tip="'+swf2E(tip)+'">'+lib+'</span>'
         +'<span class="cpx-une-m">'+cpfLogo(o.f,'sm')+'<span><b>'+swf2E(o.p.nom)+' · '+swf2K(o.l.t)+'</b><small>'+swf2E(o.f.nom)+'</small></span></span><strong>'+val+'</strong></button>'};
     cote='<div class="cpx-une">'
-      +une(meil,'Le plus adapté au swing',meil?swf2Usd(meil.total,2):'',meil?'Le premier du tri « Adapté au swing » : '+swf2Lecture(meil,'eval').resume+'.':'')
-      +une(cher,'Le moins cher pour le swing',cher?swf2Usd(cher.total,2):'','Tout compris, '+parmi)
-      +une(note,'Le mieux noté pour le swing',note?(String(cpfNote(note)).replace('.',',')+'<small>/10</small>'):'','La note Minotor, '+parmi)
+      +une(meil,'Le plus adapté au swing',meil?swf2Usd(meil.total,2):'',meil?'Le premier du tri « Adapté au swing » chez les dix prop firms les plus populaires : '+swf2Lecture(meil,'eval').resume+'.':'')
+      +une(cher,'Le moins cher pour le swing',cher?swf2Usd(cher.total,2):'','Tout compris, chez les dix prop firms les plus populaires, '+parmi)
+      +une(note,'Le mieux noté pour le swing',note?(String(cpfNote(note)).replace('.',',')+'<small>/10</small>'):'','La note Minotor, chez les dix prop firms les plus populaires, '+parmi)
     +'</div>';
   }else{
     var n=function(t){return base.filter(t).length};

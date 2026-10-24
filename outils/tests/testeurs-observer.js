@@ -44,11 +44,11 @@
   const VUES={home:['accueil','Tableau de bord'],risk:['discipline','Discipline'],riskday:['discipline','Discipline'],stats:['stats','Statistiques'],
     calendar:['calendrier','Calendrier'],goals:['objectifs','Objectifs'],empire:['empire','Empire'],'compta-global':['compta','Comptabilité'],
     'compta-mensuel':['mois','Mois par mois'],payout:['coffre','Coffre-fort'],comparateur:['comparateur','Comparateur'],sim:['cycles','Cycles'],
-    dico:['dico','Dictionnaire'],commu:['communaute','Communauté'],account:['fiche','Fiche d’un compte'],lien:['groupe','Page d’un groupe linké'],
+    dico:['dico','Learning'],learning:['dico','Learning'],commu:['communaute','Communauté'],account:['fiche','Fiche d’un compte'],lien:['groupe','Page d’un groupe linké'],
     macro:['macro','Macroéconomie'],admin:['admin','Admin']};
   const NOMS_SECTIONS={accueil:'Tableau de bord',challenges:'Challenges',finances:'Financés',live:'Live',fiche:'Fiche d’un compte',ajout:'Ajouter un compte',
     equation:'Équation du risque',trading:'Mode Trading',discipline:'Discipline',stats:'Statistiques',calendrier:'Calendrier',objectifs:'Objectifs',
-    empire:'Empire',compta:'Comptabilité',mois:'Mois par mois',coffre:'Coffre-fort',comparateur:'Comparateur',cycles:'Cycles',dico:'Dictionnaire',
+    empire:'Empire',compta:'Comptabilité',mois:'Mois par mois',coffre:'Coffre-fort',comparateur:'Comparateur',cycles:'Cycles',dico:'Learning',
     communaute:'Communauté',groupe:'Page d’un groupe linké',profil:'Mon profil',palette:'Recherche (⌘K)',aide:'Aide des raccourcis',
     onboarding:'Configuration du compte',macro:'Macroéconomie',admin:'Admin'};
   // Une fenêtre que la liste ne connaît pas (une feuille, une boîte de dialogue) : ce qui couvre le milieu de l'écran,
