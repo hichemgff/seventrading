@@ -38,6 +38,25 @@ function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}cat
 // Les logos à choisir : ceux des comptes du mode (en Scalping, sans les programmes du swing seul). Lire un texte
 // (une capture, une facture) reconnaît toutes les firmes : cpaFirmes.
 function cpaFirmesMode(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte():cpaFirmes()}catch(_){return cpaFirmes()}}
+/* Les logos des prop firms à choisir (saisie rapide, payout, la firme d'une lecture) : les plus populaires d'abord
+   (cpfFirmesCompte), quinze en vue et les autres derrière « +N » (24 octobre 2026 : avec celles de PropFirmMatch, le
+   comparateur en compte près de 80). La firme choisie reste toujours en vue. btn(x) = le bouton d'une firme. */
+var CPA_FIRMES_N=15;
+function cpaLogosHTML(L,choisie,btn,cle,cls){
+  var tout=CPA.fTout&&CPA.fTout[cle], V=tout?L:L.filter(function(x,i){return i<CPA_FIRMES_N||(choisie&&choisie.id===x.id)}), reste=L.length-V.length;
+  return '<div class="cpa-firmes'+(cls?' '+cls:'')+'">'+V.map(btn).join('')
+    +(reste>0?'<button type="button" class="cpa-fi cpa-fi-plus" onclick="cpaFirmesTout(\''+cle+'\')" data-tip="Voir les '+reste+' autres prop firms" aria-label="Voir les '+reste+' autres prop firms"><b>+'+reste+'</b></button>':'')
+    +'</div>';
+}
+function cpaFirmesTout(cle){
+  CPA.fTout=CPA.fTout||{};CPA.fTout[cle]=true;
+  // le focus passe à la première firme montrée par ce clic, dans la même grille
+  var ae=document.activeElement, box=ae&&ae.closest&&ae.closest('.cpa-firmes'), ib=[].slice.call(document.querySelectorAll('#cpa .cpa-firmes')).indexOf(box);
+  var n=box?box.querySelectorAll('.cpa-fi:not(.cpa-fi-plus)').length:0;
+  if(typeof cpaRendre==='function')cpaRendre();
+  var b2=ib>=0&&document.querySelectorAll('#cpa .cpa-firmes')[ib], t=b2&&b2.querySelectorAll('.cpa-fi')[n];
+  if(t)t.focus({preventScroll:true});
+}
 function cpaFirmeDe(nom){
   var k=cpCle(nom);if(!k||k==='_')return null;
   var L=cpaFirmes();
@@ -215,10 +234,10 @@ function cpaGroupes(comptes){
 }
 function cpaPayHTML(){
   var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaFirmesMode(), M=cpaPMontants(), S=cpaSplit(p), choisis=cpaPComptes();
-  var logos='<div class="cpa-firmes">'+L.map(function(x){
+  var logos=cpaLogosHTML(L,F,function(x){
     var on=F&&F.id===x.id;
     return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaPFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
-  }).join('')+'</div>';
+  },'pay');
   var comptes=cpaComptesFinances(F?F.nom:p.firme);
   var pris=function(nom){return choisis.some(function(x){return x.toLowerCase()===nom.toLowerCase()})};
   var G=cpaGroupes(comptes);
@@ -350,10 +369,10 @@ function cpaPAjouter(){
 }
 function cpaRapideHTML(){
   var f=CPA.f, F=cpaFirmeDe(f.firme), L=cpaFirmesMode();
-  var logos='<div class="cpa-firmes">'+L.map(function(x){
+  var logos=cpaLogosHTML(L,F,function(x){
     var on=F&&F.id===x.id;
     return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaChoisirFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
-  }).join('')+'</div>';
+  },'dep');
   var plans=cpaPlans(F).filter(function(p){return typeof cpfPourCompte!=='function'||cpfPourCompte(F,p)}), plan=plans.find(function(p){return p.id===f.plan})||null;
   var tailles=plan?(plan.tailles||[]):[];
   var T=plan&&tailles.find(function(t){return Number(t.t)===Number(f.taille)});
@@ -1236,8 +1255,8 @@ function cpaCollerHTML(){
 /* Ce qui a été lu (un fichier, un texte, un tableau) et, pour des lignes sans prop firm, son choix d'un clic. */
 function cpaLusHTML(L){
   return L.length?'<ul class="cpa-lus">'+L.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
-    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmesMode().map(function(x){
-      return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
+    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em>'+cpaLogosHTML(cpaFirmesMode(),null,function(x){
+      return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'},'lu','mini')+'</div>':'')
     +cpaEcartHTML(l)
     +'</li>'}).join('')+'</ul>':'';
 }

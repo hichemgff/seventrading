@@ -2690,7 +2690,9 @@ match /mentions/{id} {
     (`cpf.gt` = `pop` par défaut, « Popularité » en tête de leurs tris).
   - La barre tient sur une ligne avec « Popularité » (la recherche part de 118 px, son texte d'attente est « Une firme… »).
   - **Les listes de choix de la firme d'un compte** (le nouveau compte, l'onboarding, le centre d'ajout : `cpfFirmesCompte`) se rangent
-    aussi par popularité ; « Ordre d'affichage » (`ordre`) ne range plus que les autres listes (`cpfFirmes` : les cartes de Cycles, les
+    aussi par popularité — l'étape « Chez qui tu trades ? » de l'onboarding en montre 18 puis « Voir les N autres prop firms »
+    (`OB_FIRMES_N`, `firmes-tout`), les grilles de logos du centre d'ajout 15 puis « +N » (`cpaLogosHTML`, `CPA_FIRMES_N`,
+    `cpaFirmesTout`) ; une firme choisie reste toujours en vue ; « Ordre d'affichage » (`ordre`) ne range plus que les autres listes (`cpfFirmes` : les cartes de Cycles, les
     rayons de Learning). **Admin** → une firme → Pays et réputation : « Popularité (PropFirmMatch) » (`pop`). Dans Firestore, le
     correctif `pop-2026-10-24` de `CPF_CORRECTIFS` pose `pop` là où il manque (une fois, par le premier admin).
   - Tests : `comparateur.mjs` (le tri, les premières cartes d'autant de firmes dans l'ordre de leur popularité, DayTraders.com hors des

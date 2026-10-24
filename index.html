@@ -13645,6 +13645,8 @@ html.cpa-bloque,html.cpa-bloque body{overflow:hidden!important}
 .cpa-fi .jd-flogo{width:32px;height:32px;border-radius:9px;background:transparent}
 .cpa-fi .jd-flogo img{padding:2px}
 .cpa-fi b{font-size:12px;color:#fff;color:light-dark(#1D1D1F,#fff)}
+/* « +N » : les autres prop firms du comparateur (cpaLogosHTML) */
+.cpa-fi.cpa-fi-plus b{font-size:13px;font-weight:600;color:rgba(235,235,245,.8);color:light-dark(rgba(60,60,67,.92),rgba(235,235,245,.8));font-variant-numeric:tabular-nums}
 .cpa-fi:hover{background:rgba(118,118,128,.26);background:light-dark(rgba(118,118,128,.143),rgba(118,118,128,.26))}
 .cpa-fi:active{transform:scale(.95)}
 .cpa-fi.on{background:rgba(118,118,128,.3);background:light-dark(rgba(118,118,128,.165),rgba(118,118,128,.3));border-color:#8E8E93}
@@ -20428,6 +20430,12 @@ html.ob-actif,html.ob-actif body{overflow:hidden!important}
 #ob .ob-ajout{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:52px;margin-top:12px;border-radius:999px;cursor:pointer;
   font-size:14px;font-weight:500;color:var(--ob-body);border:1px dashed rgba(255,255,255,.22);border:1px dashed light-dark(rgba(0,0,0,.165),rgba(255,255,255,.22));transition:color .2s,border-color .2s,background .2s}
 #ob .ob-ajout:hover{color:var(--ob-ink);border-color:rgba(255,255,255,.4);border-color:light-dark(rgba(0,0,0,.3),rgba(255,255,255,.4));background:rgba(255,255,255,.035);background:light-dark(rgba(0,0,0,.03),rgba(255,255,255,.035))}
+/* « Voir les N autres prop firms » (l'étape « Chez qui tu trades ? ») : la capsule de verre d'iOS 26 */
+#ob .ob-firmes-plus{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;padding:0 18px;
+  border-radius:999px;cursor:pointer;font-size:14px;font-weight:600;color:var(--ob-ink);background:rgba(255,255,255,.075);background:light-dark(rgba(0,0,0,.045),rgba(255,255,255,.075));border:1px solid rgba(255,255,255,.1);border:1px solid light-dark(rgba(0,0,0,.075),rgba(255,255,255,.1));transition:background .2s}
+#ob .ob-firmes-plus:hover{background:rgba(255,255,255,.12);background:light-dark(rgba(0,0,0,.072),rgba(255,255,255,.12))}
+#ob .ob-firmes-plus:focus-visible{outline:2px solid rgba(255,255,255,.8);outline:2px solid light-dark(rgba(0,0,0,.6),rgba(255,255,255,.8));outline-offset:2px}
+#ob .ob-firmes-plus .ob-ic{width:16px;height:16px;flex:0 0 16px}
 #ob .ob-vide{display:flex;flex-direction:column;align-items:center;gap:6px;padding:34px 20px;border-radius:22px;text-align:center;border:1.5px dashed rgba(255,255,255,.14);border:1.5px dashed light-dark(rgba(0,0,0,.105),rgba(255,255,255,.14))}
 #ob .ob-vide .ob-ic{width:26px;height:26px;color:var(--ob-body);margin-bottom:4px}
 #ob .ob-vide b{font-size:15px}
@@ -67409,6 +67417,25 @@ function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}cat
 // Les logos à choisir : ceux des comptes du mode (en Scalping, sans les programmes du swing seul). Lire un texte
 // (une capture, une facture) reconnaît toutes les firmes : cpaFirmes.
 function cpaFirmesMode(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte():cpaFirmes()}catch(_){return cpaFirmes()}}
+/* Les logos des prop firms à choisir (saisie rapide, payout, la firme d'une lecture) : les plus populaires d'abord
+   (cpfFirmesCompte), quinze en vue et les autres derrière « +N » (24 octobre 2026 : avec celles de PropFirmMatch, le
+   comparateur en compte près de 80). La firme choisie reste toujours en vue. btn(x) = le bouton d'une firme. */
+var CPA_FIRMES_N=15;
+function cpaLogosHTML(L,choisie,btn,cle,cls){
+  var tout=CPA.fTout&&CPA.fTout[cle], V=tout?L:L.filter(function(x,i){return i<CPA_FIRMES_N||(choisie&&choisie.id===x.id)}), reste=L.length-V.length;
+  return '<div class="cpa-firmes'+(cls?' '+cls:'')+'">'+V.map(btn).join('')
+    +(reste>0?'<button type="button" class="cpa-fi cpa-fi-plus" onclick="cpaFirmesTout(\''+cle+'\')" data-tip="Voir les '+reste+' autres prop firms" aria-label="Voir les '+reste+' autres prop firms"><b>+'+reste+'</b></button>':'')
+    +'</div>';
+}
+function cpaFirmesTout(cle){
+  CPA.fTout=CPA.fTout||{};CPA.fTout[cle]=true;
+  // le focus passe à la première firme montrée par ce clic, dans la même grille
+  var ae=document.activeElement, box=ae&&ae.closest&&ae.closest('.cpa-firmes'), ib=[].slice.call(document.querySelectorAll('#cpa .cpa-firmes')).indexOf(box);
+  var n=box?box.querySelectorAll('.cpa-fi:not(.cpa-fi-plus)').length:0;
+  if(typeof cpaRendre==='function')cpaRendre();
+  var b2=ib>=0&&document.querySelectorAll('#cpa .cpa-firmes')[ib], t=b2&&b2.querySelectorAll('.cpa-fi')[n];
+  if(t)t.focus({preventScroll:true});
+}
 function cpaFirmeDe(nom){
   var k=cpCle(nom);if(!k||k==='_')return null;
   var L=cpaFirmes();
@@ -67586,10 +67613,10 @@ function cpaGroupes(comptes){
 }
 function cpaPayHTML(){
   var p=CPA.p, F=cpaFirmeDe(p.firme), L=cpaFirmesMode(), M=cpaPMontants(), S=cpaSplit(p), choisis=cpaPComptes();
-  var logos='<div class="cpa-firmes">'+L.map(function(x){
+  var logos=cpaLogosHTML(L,F,function(x){
     var on=F&&F.id===x.id;
     return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaPFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
-  }).join('')+'</div>';
+  },'pay');
   var comptes=cpaComptesFinances(F?F.nom:p.firme);
   var pris=function(nom){return choisis.some(function(x){return x.toLowerCase()===nom.toLowerCase()})};
   var G=cpaGroupes(comptes);
@@ -67721,10 +67748,10 @@ function cpaPAjouter(){
 }
 function cpaRapideHTML(){
   var f=CPA.f, F=cpaFirmeDe(f.firme), L=cpaFirmesMode();
-  var logos='<div class="cpa-firmes">'+L.map(function(x){
+  var logos=cpaLogosHTML(L,F,function(x){
     var on=F&&F.id===x.id;
     return '<button type="button" class="cpa-fi'+(on?' on':'')+'" onclick="cpaChoisirFirme(\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'" aria-pressed="'+on+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>';
-  }).join('')+'</div>';
+  },'dep');
   var plans=cpaPlans(F).filter(function(p){return typeof cpfPourCompte!=='function'||cpfPourCompte(F,p)}), plan=plans.find(function(p){return p.id===f.plan})||null;
   var tailles=plan?(plan.tailles||[]):[];
   var T=plan&&tailles.find(function(t){return Number(t.t)===Number(f.taille)});
@@ -68607,8 +68634,8 @@ function cpaCollerHTML(){
 /* Ce qui a été lu (un fichier, un texte, un tableau) et, pour des lignes sans prop firm, son choix d'un clic. */
 function cpaLusHTML(L){
   return L.length?'<ul class="cpa-lus">'+L.slice(0,12).map(function(l){return '<li class="'+l.etat+'">'+cpaIco(l.etat==='ok'?'ok':'doc')+'<b>'+esc(l.nom)+'</b><span>'+esc(l.txt)+'</span>'
-    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em><div class="cpa-firmes mini">'+cpaFirmesMode().map(function(x){
-      return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'}).join('')+'</div></div>':'')
+    +(l.sansF&&l.lect?'<div class="cpa-lus-f"><em>'+(l.n>1?'Ces '+l.n+' lignes viennent de quelle prop firm ?':'De quelle prop firm ?')+'</em>'+cpaLogosHTML(cpaFirmesMode(),null,function(x){
+      return '<button type="button" class="cpa-fi" onclick="cpaFirmeLecture(\''+esc(l.lect)+'\',\''+esc(x.id)+'\')" data-tip="'+esc(x.nom)+'" aria-label="'+esc(x.nom)+'">'+(fLogo(x.nom)||'<b>'+esc(x.nom.slice(0,2))+'</b>')+'</button>'},'lu','mini')+'</div>':'')
     +cpaEcartHTML(l)
     +'</li>'}).join('')+'</ul>':'';
 }
@@ -118311,8 +118338,12 @@ function obE_demo(e){
 }
 
 /* ── 5. Tes prop firms ── */
+// Les prop firms de l'étape « Chez qui tu trades ? » : les plus populaires d'abord (cpfFirmesCompte), les autres à un clic
+// (24 octobre 2026 : avec celles de PropFirmMatch, le comparateur en compte près de 80). Une firme choisie reste toujours en vue.
+var OB_FIRMES_N=18;
 function obE_firmes(e){
-  var S=OB.s, F=obFirmes();
+  var S=OB.s, F0=obFirmes(), tout=!!OB.firmesTout;
+  var F=tout?F0:F0.filter(function(f,i){return i<OB_FIRMES_N||S.firmes.indexOf(f.id)>=0}), reste=F0.length-F.length;
   var g=F.map(function(f){
     var on=S.firmes.indexOf(f.id)>=0, des=obDes(f);
     return '<button type="button" class="ob-firme'+(on?' on':'')+'" role="checkbox" aria-checked="'+on+'" data-ob="bascule" data-k="firmes" data-v="'+obEsc(f.id)+'" data-f="firmes:'+obEsc(f.id)+'" style="--fc:'+(typeof jdFirmeCouleur==='function'?jdFirmeCouleur(f.nom):'#888')+'">'
@@ -118326,6 +118357,8 @@ function obE_firmes(e){
   var n=S.firmes.length;
   return obTete(e,'Chez qui tu trades ?','Leurs formules, leurs règles et leurs prix viennent du comparateur Minotor : tes comptes se rempliront tout seuls.')
     +'<div class="ob-grille g-firmes ob-st" style="--i:1">'+g+'</div>'
+    +(reste>0?'<button type="button" class="ob-firmes-plus ob-st" style="--i:2" data-ob="firmes-tout" data-f="firmes-tout" aria-label="Voir les '+reste+' autres prop firms du comparateur">'
+      +obIco('plus')+'<span>Voir les '+reste+' autres prop firms</span></button>':'')
     +'<p class="ob-compteur ob-st" style="--i:2" aria-live="polite">'+(n?obPlur(n,'prop firm choisie','prop firms choisies'):'Choisis-en une ou plusieurs.')+'</p>';
 }
 
@@ -118787,6 +118820,13 @@ var OB_ACT={
   'hm-x':function(v){var R=OB.s.regles;(R.perso||[]).splice(+v,1);obSauver();obScene(false)},
   'pose-c':function(v,c,t){var k=t.getAttribute('data-k'),C=OB.s.commu;if(k==='prive')C.prive=v==='oui';else C[k]=v;obSauver();obScene(false)},
   'sw-c':function(v,c,t){var k=t.getAttribute('data-k');OB.s.commu[k]=!OB.s.commu[k];obSauver();obScene(false)},
+  'firmes-tout':function(){
+    var n=OB_FIRMES_N, S=OB.s;
+    OB.firmesTout=true;obScene(false);
+    // le focus passe à la première firme montrée par ce clic
+    var L=obFirmes().filter(function(f,i){return i>=n&&S.firmes.indexOf(f.id)<0}), sc=OB.el&&OB.el.querySelector('#ob-scene');
+    var b=L.length&&sc&&sc.querySelector('[data-f="firmes:'+String(L[0].id).replace(/"/g,'')+'"]');if(b)b.focus({preventScroll:true});
+  },
   visite:function(){obFermer();setTimeout(function(){if(typeof tuOuvrir==='function')tuOuvrir({apres:'onboarding'})},obCalme()?0:380)},
   seul:function(){
     var d=getUserData();
