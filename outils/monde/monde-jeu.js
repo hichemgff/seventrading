@@ -86,13 +86,15 @@ function mdFermer(vite){
 }
 
 /* ── Construire le monde ── */
+var MD_ILES=['alpha','apex','bulenox','daytraders','elite-trader-funding','ffn','fundednext','lucid','mff','phidias','the5ers-futures','topstep','tpt','tradeday','tradeify'];
 function mdFirmesMonde(){
   var F=[];
   try{F=(typeof cpfFirmes==='function'?cpfFirmes(true):[])}catch(_){}
   if(!F.length&&typeof CPF_DEPART!=='undefined')F=(CPF_DEPART.firmes||[]);
   // Une île par prop firm de futures : les firmes de forex et de CFD, et celles de crypto, n'ont pas d'île (l'archipel reste
-  // le même pour tous, et l'anneau des îles a la place de ses quinze firmes).
-  return F.filter(function(f){return !f.marche||f.marche==='futures'}).map(function(f){return {id:f.id,nom:f.nom,logo:f.logo||''}}).sort(function(a,b){return a.id<b.id?-1:1});
+  // le même pour tous, et l'anneau des îles a la place de ses quinze firmes) ; les firmes de futures arrivées au comparateur
+  // depuis (celles de PropFirmMatch, 24 octobre 2026) n'en ont pas non plus : leurs comptes se bâtissent à Cnossos.
+  return F.filter(function(f){return (!f.marche||f.marche==='futures')&&MD_ILES.indexOf(f.id)>=0}).map(function(f){return {id:f.id,nom:f.nom,logo:f.logo||''}}).sort(function(a,b){return a.id<b.id?-1:1});
 }
 /* L'avancement d'un compte vers son objectif (pour le chantier d'un challenge en cours). */
 function mdAvancement(a){

@@ -279,6 +279,14 @@ var CPF_CORRECTIFS=[
        if(dep.guide&&dep.guide.scalping&&f.guide&&!f.guide.scalping){f.guide.scalping=cp(dep.guide.scalping);n++}
      }
      return n;
+   }},
+  /* Le classement par popularité (24 octobre 2026, demande de l'utilisateur : « refais le classement des prop firms », « Static, je
+     ne la connais pas ») : la popularité de chaque firme (pop, relevée sur PropFirmMatch, qui fait avec les avis Trustpilot le
+     classement par défaut du comparateur) posée là où elle manque. */
+  {id:'pop-2026-10-24',note:'La popularité des prop firms (le classement par défaut du comparateur)',
+   poser:function(c,f,dep){
+     if(dep.pop!=null&&dep.pop!==''&&(f.pop==null||f.pop==='')){f.pop=dep.pop;return 1}
+     return 0;
    }}
 ];
 // L'empreinte d'un texte (pour reconnaître un champ qui dit encore l'ancien texte, sans le recopier ici)
@@ -485,7 +493,7 @@ function cpfAdmInfos(){
       +cpfAdmChamp('Nom affiché','nom')
       +cpfAdmChamp('Identifiant','id','t',{ro:!!cpfAdm.id,aide:cpfAdm.id?'Fixe une fois la fiche créée.':'Lettres, chiffres et tirets.'})
       +cpfAdmChamp('Publiée dans le comparateur','publie','b',{txt:'Visible par les membres'})
-      +cpfAdmChamp('Ordre d’affichage','ordre','n')
+      +cpfAdmChamp('Ordre d’affichage','ordre','n',{aide:'L’ordre des cartes de Cycles et des rayons de Learning ; le comparateur et les listes de choix de la firme d’un compte se rangent par popularité.'})
       +cpfAdmChamp('Marché','marche','t',{sel:[['','Futures'],['forex','Forex et CFD'],['crypto','Crypto']],aide:'Le marché que dit chaque offre et que choisit le trader (Tout · Futures · Forex et CFD · Crypto). Le comparateur Scalping s’ouvre sur les futures.'})
       +'<div class="pf-champ pf-large">Logo<div class="cpf-adm-logo">'+cpfLogo(f,'lg')
         +'<label class="settings-btn cpf-fichier" tabindex="0" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.querySelector(\'input\').click()}">Choisir une image<input type="file" accept="image/*" hidden onchange="cpfAdmLogo(this.files[0])"></label>'
@@ -498,6 +506,7 @@ function cpfAdmInfos(){
       +cpfAdmChamp('Note Trustpilot','trust.note','n',{ph:'4.6'})
       +cpfAdmChamp('Nombre d’avis Trustpilot','trust.avis','n')
       +cpfAdmChamp('Lien Trustpilot','trust.url','t',{large:true})
+      +cpfAdmChamp('Popularité (PropFirmMatch)','pop','n',{ph:'43829',aide:'Les traders qui la suivent sur PropFirmMatch. Avec les avis Trustpilot, elle fait le classement par défaut du comparateur. Vide : celle des données de départ.'})
     +'</div>')
   +cpfSection('Règles générales','<div class="pf-grille">'
       +cpfAdmChamp('Comptes max','comptesMax','t',{ph:'5 simultanés',large:true})
