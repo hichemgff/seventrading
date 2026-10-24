@@ -2736,7 +2736,7 @@ match /mentions/{id} {
     le premier admin, avec leurs plateformes dans `_meta` (sans écraser un nom choisi dans l'admin) ; rien d'autre n'est réécrit.
   - **Les noms** : `CPF_PF_ALIAS` (« e2t », « mfp », « nordic », « fff », « ylos »… ; un tableau = plusieurs candidates, la marque
     de futures d'abord : « goat », « hola », « topone », « blueberry », « finotive », « tradingpit », « aqua ») et `CPA_ALIAS` (les
-    libellés de banque : AQUAFUTURES, FFF, YLOS, FTP, WSF, TRADINGPIT, E2T, MYFUNDEDPERPETUALS…). **Les noms trop courants**
+    libellés de banque : AQUAFUTURES, FFF, YLOS, FTP, WSF, TRADINGPIT, E2T, MFP, CTI… ; un site se lit aussi sans son extension). **Les noms trop courants**
     (`CPA_VAGUES` de `cpaFirmeTexte` : « For Traders », « Instant Funding », « Propr » ne comptent qu'écrits d'un seul tenant —
     « FORTRADERS », « instantfunding.io » —, « Leveraged » que suivi d'une forme de société — « Leveraged Ltd », « leveraged.com » —,
     et leur début coupé par une banque jamais ; leur site entier compte toujours) : une facture qui parle de « proprietary trading »
