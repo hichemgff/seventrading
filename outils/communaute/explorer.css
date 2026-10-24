@@ -131,15 +131,64 @@
 /* l'image : un écran sombre, plein, à droite ; un clic ouvre ce que la carte montre (le bouton fait la même chose) */
 .cm-une-v{position:relative;display:grid;place-items:center;min-width:0;min-height:0;overflow:hidden;background:#0E0E10;cursor:pointer}
 .cm-une-v>span{width:100%;height:100%;min-height:0}
-/* une séance : son net en grand, la courbe qui prend la place (elle se trace une fois, quand on la voit) */
-.cm-une-g{display:flex;flex-direction:column;gap:6px;padding:26px 0 22px}
-.cm-une-gh{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;padding:0 26px}
-.cm-une-net{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:44px;line-height:1;font-weight:700;font-variant-numeric:tabular-nums;color:#30D158}
-.cm-une-net.baisse{color:#FF453A}
-.cm-une-gh>em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--cm-mu)}
-.cm-une-g .cm-cv{flex:1 1 auto;height:auto!important;min-height:120px;margin:4px 0 0}
-.cm-xp-une:not(.vu) .cm-une-g .cm-cv svg{clip-path:inset(-20px 100% -20px 0)}
-.cm-xp-une.vu .cm-une-g .cm-cv svg{clip-path:inset(-20px -20px -20px 0)}
+/* ═══ LA SÉANCE DU JOUR (24 octobre 2026) : la fiche à gauche, l'écran de la séance qui se rejoue à droite ═══ */
+.cm-une.k-seance{grid-template-columns:minmax(0,.92fr) minmax(0,1.28fr);min-height:388px}
+.cm-une-l>i{font-style:normal;font-weight:600;color:rgba(235,235,245,.42)}
+.cm-une-l>i::before{content:'·';margin:0 6px 0 1px}
+.k-seance .cm-une-h{-webkit-line-clamp:2}
+.cm-unes-q{margin-top:4px;padding-top:0;gap:11px;width:100%}
+.cm-unes-q>.cm-av{flex:0 0 auto}
+.cm-unes-nm{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%}
+.cm-unes-nm .cm-nom{min-width:0}
+.cm-unes-q .cm-une-qt>em{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.cm-unes-q .cm-une-qt>em .jd-flogo{width:16px;height:16px;border-radius:5px;flex:0 0 auto}
+.cm-unes-q>.cm-vrf{flex:0 0 auto;margin-left:auto}
+.cm-unes-txt{font-size:14.5px;-webkit-line-clamp:2;margin-top:2px}
+/* quatre chiffres, à filets (un gain en vert, une perte en rouge : le meilleur trade ; le reste en blanc) */
+.cm-unes-k{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;width:100%;margin-top:auto;padding-top:16px;border-top:1px solid rgba(84,84,88,.34)}
+.cm-unes-c{display:flex;flex-direction:column;gap:2px;min-width:0;padding:0 14px}
+.cm-unes-c:first-child{padding-left:0}
+.cm-unes-c+.cm-unes-c{border-left:1px solid rgba(84,84,88,.34)}
+.cm-unes-c>b{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:20px;line-height:1.15;font-weight:700;color:#fff;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cm-unes-c.hausse>b{color:#30D158}.cm-unes-c.baisse>b{color:#FF453A}
+.cm-unes-c>em{font-style:normal;font-size:12px;line-height:1.3;color:var(--cm-mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-seance .cm-une-a{width:100%;align-items:center;margin-top:16px}
+.cm-unes-rj{flex:0 0 auto;width:40px;height:40px}
+.cm-unes-rj svg{width:17px;height:17px}
+.cm-unes-re{display:inline-flex;align-items:center;gap:5px;margin-left:auto;font-size:13.5px;font-weight:600;color:var(--cm-mu);font-variant-numeric:tabular-nums}
+.cm-unes-re svg{width:16px;height:16px;flex:0 0 auto}
+.cm-unes-re>svg:nth-of-type(2){margin-left:10px}
+.cm-unes-re>b{font-weight:600;color:var(--cm-mu)}
+/* l'écran : le net en grand, puis la séance (les bougies, ses trades, la courbe du P&L en marches), les heures dessous */
+.cm-une-v.cm-unes-v{display:block}
+.cm-unes-e{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;padding:24px 0 12px}
+.cm-unes-h{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;padding:0 24px;min-height:44px}
+.cm-unes-n{font-family:var(--ap-display,-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif);font-size:44px;line-height:1;font-weight:700;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:#fff}
+.cm-unes-n.hausse{color:#30D158}.cm-unes-n.baisse{color:#FF453A}.cm-unes-n.egal{color:#FF9F43}
+.cm-unes-r{font-style:normal;font-size:13.5px;font-weight:600;color:var(--cm-mu);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-unes-z{position:relative;flex:1 1 auto;min-height:150px;margin:16px 0 0;padding:0 18px}
+.cm-unes-cv{position:relative;display:block;width:100%;height:100%}
+.cm-unes-l{position:absolute;inset:0;display:block}
+.cm-unes-l .cm-vg-s{width:100%;height:100%}
+/* la séance qui attend (devant la tête de lecture) : ses bougies en gris plein, sans trades ni courbe */
+.cm-unes-l.f .cm-vg-s .cu,.cm-unes-l.f .cm-vg-s .cd{fill:#2C2C2E}
+.cm-unes-l.f .cm-vg-s .wu,.cm-unes-l.f .cm-vg-s .wd{stroke:#2C2C2E}
+.cm-unes-l.f .cm-vg-s .tt,.cm-unes-l.f .cm-vg-s .bg,.cm-unes-l.f .cm-vg-s .br{display:none}
+.cm-unes-l.f .cm-unes-mc .bd .z{display:block}
+.cm-unes-e.att .cm-unes-l.v{clip-path:inset(0 100% 0 0)}
+.cm-unes-mc .bg,.cm-unes-mc .br{stroke-width:2.6px}
+.cm-unes-bl{position:absolute;left:0;margin-top:2px;font-size:11px;line-height:1;font-weight:600;color:#8E8E93;pointer-events:none}
+/* la tête de lecture : un filet gris plein et l'heure de Paris dans sa capsule */
+.cm-unes-tete{position:absolute;left:0;top:-8px;bottom:0;width:0;opacity:0;pointer-events:none;will-change:transform}
+.cm-unes-tete::before{content:'';position:absolute;left:-.5px;top:24px;bottom:0;width:1px;background:#8E8E93}
+.cm-unes-tete>b{position:absolute;left:0;top:0;height:20px;padding:0 8px;border-radius:999px;background:#3A3A3C;color:#fff;font-size:11.5px;line-height:20px;font-weight:650;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-unes-e:is(.joue,.scrub) .cm-unes-tete{opacity:1}
+.cm-unes-ax{position:relative;display:block;height:15px;margin:8px 18px 0}
+.cm-unes-ax>i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:11px;line-height:15px;font-weight:600;color:#8E8E93;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cm-unes-ax>i.g{left:0;transform:none}.cm-unes-ax>i.d{right:0;left:auto;transform:none}
 /* un payout, un challenge, une analyse en image : l'image entière (le certificat se lit d'un bout à l'autre) */
 .cm-une-img{display:grid;place-items:center;padding:20px}
 .cm-une-img img{display:block;max-width:100%;max-height:100%;height:316px;width:auto;object-fit:contain;border-radius:12px;opacity:0;transition:opacity .3s}
@@ -287,12 +336,20 @@
   .cm-une-img img{height:214px}
   .cm-une-tr{flex-direction:row;gap:22px}
   .cm-une-tr .cm-ro.xl{width:104px;height:104px}.cm-une-tr .cm-ro.xl .cm-av{font-size:34px}
-  .cm-une-g{padding:20px 0 16px}
-  .cm-une-net{font-size:38px}
+  .cm-une.k-seance{grid-template-columns:minmax(0,1fr);min-height:0}
+  .k-seance .cm-une-v{height:290px}
+  .cm-unes-e{padding:20px 0 10px}
+  .cm-unes-h{padding:0 20px}
+  .cm-unes-n{font-size:38px}
+  .cm-unes-z{padding:0 14px;margin-top:12px}
+  .cm-unes-ax{margin:6px 14px 0}
+  .k-seance .cm-unes-k{margin-top:14px}
   .cm-xp-une-sq>i{height:520px}
 }
 @container cmxp (max-width:640px){
   .cm-xp-h h3{font-size:20px}
+  .cm-unes-k{grid-template-columns:repeat(2,minmax(0,1fr));justify-content:stretch;row-gap:12px}
+  .cm-unes-c:nth-child(3){padding-left:0;border-left:0}
   .cm-xp-une .cm-xp-h h3{font-size:24px}
   .cm-xp-pc{flex-basis:168px}
   .cm-xp-titre h2{font-size:30px}
@@ -318,6 +375,10 @@
   .cm-une-img img{height:196px}
   .cm-une-tr .cm-ro.xl{width:96px;height:96px}
   .cm-une-cit{padding:20px 22px}.cm-une-cit>span{font-size:17.5px;-webkit-line-clamp:6}
+  .k-seance .cm-une-v{height:270px}
+  .cm-unes-n{font-size:34px}
+  .cm-unes-c{padding:0 9px}
+  .cm-unes-c>b{font-size:17px}
   .cm-xp-une-sq{margin:0 -16px;padding:0 16px}
   .cm-xp-une-sq>i{flex-basis:calc(100% - 28px);height:470px;border-radius:24px}
   /* au doigt, on fait glisser : pas de ‹ ›, la pause reste */
@@ -343,5 +404,5 @@
   .cm-xp-une-pt>i{left:10px}
 }
 html.v2-calme .cm-xp-res.entre>*{animation:none}
-html.v2-calme .cm-xp-une .cm-une-g .cm-cv svg{clip-path:none!important;transition:none}
-@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}.cm-xp-une .cm-une-g .cm-cv svg{clip-path:none!important;transition:none}}
+html.v2-calme .cm-unes-e.att .cm-unes-l.v{clip-path:none}
+@media (prefers-reduced-motion:reduce){.cm-xp-res.entre>*{animation:none}.cm-xp-r{scroll-behavior:auto}.cm-unes-e.att .cm-unes-l.v{clip-path:none}}

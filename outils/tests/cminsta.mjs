@@ -372,7 +372,7 @@ ok(/^Tout \d+$/.test(X.ch[0])&&X.ch.some(c=>/^Séances \d+$/.test(c)),'les filtr
  await p.locator('#ex-mo .cm-tuile[data-pid="p10"]').screenshot({path:S+'shots/cmi_vignette_'+W+'.png'});
  await p.locator('#ex-mo').screenshot({path:S+'shots/cmi_mosaique_'+W+'.png'});}
 ok(await p.evaluate(()=>!/\$/.test([...document.querySelectorAll('.cm-xp-pc,.cm-xp-fc')].map(x=>x.innerText).join(' '))),'les traders et les prop firms : jamais un montant');
-ok(await p.evaluate(()=>!!document.querySelector('.cm-une.k-seance .cm-une-g[data-montant=seance] .cm-une-net')),'la séance à la une : son net publié (data-montant)');
+ok(await p.evaluate(()=>!!document.querySelector('.cm-une.k-seance .cm-unes-e[data-montant=seance] .cm-unes-n')&&!!document.querySelector('.cm-une.k-seance .cm-unes-k[data-montant=seance]')),'la séance à la une : son net publié et ses chiffres (data-montant)');
 await shot('explorer');await controle('Explorer');
 // À la une : le défilement seul, la pause, la main prise.
 await p.evaluate(()=>document.querySelector('.cm-xp-une').scrollIntoView({block:'center'}));await p.mouse.move(2,2);
