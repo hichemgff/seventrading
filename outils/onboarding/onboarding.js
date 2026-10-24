@@ -145,7 +145,13 @@ function obTeinte(){return typeof jdAvTeinte==='function'?jdAvTeinte(obUid()):21
 /* Les firmes qu'on propose : celles des comptes du style déclaré (cpfFirmesCompte du comparateur) — le Scalping seul n'a pas les
    programmes du swing seul (il a le forex et la crypto) ; qui déclare le swing (sw-ob.js, swbStyle) les a toutes. */
 function obModeComptes(){try{return typeof swbStyle==='function'&&swbStyle().sw?'swing':'scalping'}catch(_){return 'scalping'}}
-function obFirmes(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte(obModeComptes()):typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
+// Les prop firms à choisir, les plus populaires d'abord (cpfFirmesCompte) ; les contrats de « Ce que tu trades » sont des futures :
+// en Scalping, les firmes de futures passent devant celles de forex et de crypto.
+function obFirmes(){try{
+  var m=obModeComptes(), F=typeof cpfFirmesCompte==='function'?cpfFirmesCompte(m):typeof cpfFirmes==='function'?cpfFirmes():[];
+  if(m!=='swing'&&typeof cpfMarcheDe==='function')F=F.filter(function(f){return cpfMarcheDe(f)==='futures'}).concat(F.filter(function(f){return cpfMarcheDe(f)!=='futures'}));
+  return F;
+}catch(_){return []}}
 function obFirme(id){try{return id&&id!=='_autre'&&typeof cpfFirme==='function'?cpfFirme(id):null}catch(_){return null}}
 // Un compte démo s'entraîne sur une évaluation : ses formules sont celles d'un challenge.
 function obType(c){return c.ph==='challenge'||c.ph==='demo'?'eval':'fin'}

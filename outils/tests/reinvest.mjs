@@ -105,7 +105,7 @@ const pu=await p.evaluate(()=>{const q=s=>document.querySelector(s);return {sall
   eur:(q('#rv-salle .rv-eur')||{}).textContent,form:(q('#rv-salle .rv-form')||{}).textContent,defaut:!!q('#rv-salle .rv-defaut'),
   cartes:[...document.querySelectorAll('#rv-salle .rv-pc')].map(c=>c.querySelector('.rv-pc-m').textContent+'|'+c.querySelector('.rv-pc-r').textContent),
   ks:[...document.querySelectorAll('#rv-salle .rv-k')].map(k=>k.querySelector('.cy2-k-h').textContent.trim()+'='+k.querySelector(':scope>b').textContent),
-  up:document.querySelectorAll('#rv-salle .rv-ch-u').length,dn:document.querySelectorAll('#rv-salle .rv-ch-d').length,ligne:!!q('#rv-salle .rv-ch-l path'),
+  up:document.querySelectorAll('#rv-salle .rv-ch-u').length,dn:document.querySelectorAll('#rv-salle .rv-ch-d').length,dnAtt:new Set([50,30,8].map(n=>new Date(Date.parse(todayISO()+'T12:00:00Z')-n*864e5).toISOString().slice(0,7))).size,ligne:!!q('#rv-salle .rv-ch-l path'),
   eurAtt:eurC(621.2/jdTaux(getUserData())),livre:!!q('#rv-livre'),simple:simFmt(621.2)}});
 ok(pu.salle&&pu.h==='Ta cagnotte'&&pu.avant,'le pupitre « Ta cagnotte » (#rv-salle, data-casse="non") en haut de la page, avant celui du cycle');
 ok(proche(x.bal,621.2)&&proche(x.mis,810)&&proche(x.parC,188.8)&&proche(x.recu,2700)&&proche(x.dep,188.8)&&x.poche===0,
@@ -117,7 +117,8 @@ ok(/Mis de côté\s*\$810/.test(pu.form)&&/payé par la cagnotte\s*\$188\.80/.te
 ok(pu.defaut&&!x.pctChoisi&&x.pct===30&&!(await p.evaluate(()=>'reinvest' in getUserData())),'sans réglage : la part par défaut (30 %) est dite comme telle, et rien n’est écrit');
 ok(pu.cartes.length===3&&/^\$900/.test(pu.cartes[0])&&/\$270 à la cagnotte/.test(pu.cartes[0].replace(/\.00/g,'')),'payout par payout : 3 cartes, la plus récente d’abord ('+pu.cartes[0]+')');
 ok(pu.ks.length===6&&pu.ks[0]==='Payouts reçus=$2,700'&&/Ton rythme réel=7\s%/.test(pu.ks[5].replace(/\u00A0/g,' ')),'six instruments : '+pu.ks.join(' · '));
-ok(pu.up===3&&pu.dn>=3&&pu.ligne,'le grand livre en images : 3 mois de payouts, les dépenses sous l’axe, la cagnotte en trait ('+pu.up+' / '+pu.dn+')');
+// les dépenses payées par la cagnotte (il y a 50, 30 et 8 jours) tombent sur deux ou trois mois selon le jour du mois
+ok(pu.up===3&&pu.dn>=pu.dnAtt&&pu.ligne,'le grand livre en images : 3 mois de payouts, les dépenses sous l’axe, la cagnotte en trait ('+pu.up+' / '+pu.dn+', '+pu.dnAtt+' mois de dépenses attendus)');
 await shot('haut');
 
 // 1 bis. La forme simplifiée : ce qui explique ou redit passe dans une bulle, et reste lu par un lecteur d'écran

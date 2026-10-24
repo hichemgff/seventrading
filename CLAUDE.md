@@ -2698,6 +2698,47 @@ match /mentions/{id} {
   - Tests : `comparateur.mjs` (le tri, les premières cartes d'autant de firmes dans l'ordre de leur popularité, DayTraders.com hors des
     dix premières, À la une, la barre sur une ligne), `swfirmes.mjs` (la popularité et le classement recalculés à part, « Adapté au
     swing » à un clic), `cpfswing.mjs`.
+- **Les prop firms de PropFirmMatch** (demande de l'utilisateur, 24 octobre 2026 : « rajoute les mêmes firmes que propfirmmatch ») :
+  toutes celles des trois listes de PropFirmMatch (futures, forex et CFD, crypto) qui manquaient, **relevées sur leurs sources
+  officielles** (site, centre d'aide, conditions ; PropFirmMatch ou Trustpilot seulement pour recouper ou quand le site est
+  inaccessible, dit dans la note de la fiche — les prix de Moneta Funded en viennent, sauf deux confirmés à sa caisse) : **47
+  firmes, 232 formules, 1 174 tailles** — futures : Top One Futures, Goat Funded Futures, Blue Guardian Futures, AquaFunded
+  Futures, Blueberry Futures, Earn2Trade, Traders Launch, E8 Futures, The Trading Pit Futures, Funded Futures Family,
+  FuturesElite, Hola Prime Futures, Finotive Futures, Ylos Trading, FTMO Futures ; forex et CFD : Goat Funded Trader, BrightFunded,
+  Top One Trader, Blueberry Funded, AquaFunded, For Traders, Instant Funding, Audacity Capital, Lark Funding, FundedElite,
+  Finotive Funding, Funded Trading Plus, Hola Prime, ThinkCapital, Fintokei, RZR Funded, Nordic Funder, The Trading Pit, BEM
+  Funding, Moneta Funded, Ment Funding, Atmos Funded, Orion Funded, WSFunded, Tradeify FX, Leveraged ;
+  crypto : E8 Perpetuals, For Traders Crypto, WenCrypto, My Funded Perps, Kraken Prop, Propr. Chacune : son logo 72 × 72 (tiré de son
+  icône officielle), sa popularité PropFirmMatch (`pop`), ses avis Trustpilot, sa nuit (`swing`), ses règles du financé au format
+  que lit le moteur des payouts (tous passés par `fundedCycle` / `challengeCycle` sans anomalie), son guide pour le scalping.
+  - **Laissées de côté** : Trade The Pool (des actions seulement, pas un marché de Minotor), Axi Select (pas d'évaluation à acheter :
+    Axi copie tes trades sur ton propre compte réel), Darwinex Zero (un abonnement sans drawdown ni objectif : rien à classer par
+    prix ni par règles) ; la formule Prime de WSFunded (absente de sa caisse), Equities One-Step Daily de Nordic Funder (des actions).
+  - **Les données** : un compte « direct » d'une firme de forex garde sa constance = sa cohérence ; les plateformes nouvelles
+    (ATAS, BlackArrow, DeepCharts, E8 Terminal, Kraken Pro, MyFundedPerps, Propr, PropX, Quantower, ThinkTrader, TickBlaze,
+    Volumetrica ; PropX n'a pas de logo publié : ses initiales, le repli d'origine) ; **les abonnements au mois**
+    (`CPF_PF_MENSUEL` : une firme entière, ou la liste de ses formules mensuelles — FTMO Futures, Blueberry Futures, Earn2Trade,
+    Elite Daily de Top One Futures, One-Step Prime de Hola Prime Futures, sept formules de Funded Futures Family).
+  - **Firestore** : le correctif **`pfm-2026-10-24`** (`plateformes:true`, `ajoute` : `CPF_PFM_NOUVELLES`) les pose une fois, par
+    le premier admin, avec leurs plateformes dans `_meta` (sans écraser un nom choisi dans l'admin) ; rien d'autre n'est réécrit.
+  - **Les noms** : `CPF_PF_ALIAS` (« e2t », « mfp », « nordic », « fff », « ylos »… ; un tableau = plusieurs candidates, la marque
+    de futures d'abord : « goat », « hola », « topone », « blueberry », « finotive », « tradingpit », « aqua ») et `CPA_ALIAS` (les
+    libellés de banque : AQUAFUTURES, FFF, YLOS, FTP, WSF, TRADINGPIT, E2T, MYFUNDEDPERPETUALS…). **Les noms trop courants**
+    (`CPA_VAGUES` de `cpaFirmeTexte` : « For Traders », « Instant Funding », « Propr » ne comptent qu'écrits d'un seul tenant —
+    « FORTRADERS », « instantfunding.io » —, « Leveraged » que suivi d'une forme de société — « Leveraged Ltd », « leveraged.com » —,
+    et leur début coupé par une banque jamais ; leur site entier compte toujours) : une facture qui parle de « proprietary trading »
+    ou d'« instant funding » ne devient pas une dépense chez elles ; un nom lu dans le nom plus long d'une autre firme ne compte pas
+    pour lui (« Blue Guardian » dans « Blue Guardian Futures », « FTMO » dans « FTMO Futures »).
+  - **Les listes de choix** : l'onboarding met les firmes de futures d'abord en Scalping (`obFirmes`) ; le centre d'ajout, les firmes
+    des comptes et des lignes du membre d'abord (`cpaFirmesOrdre`), puis la popularité.
+  - **Cycles** : le catalogue d'un membre (`cpfPfCompleter`) ne reçoit que ce que Cycles peut lui montrer — le scalping des marchés où
+    il a des comptes (`cpfMarchesMembre`) et, s'il a le swing, ce qui garde la nuit (tous marchés) — : son document reste léger
+    (~175 Ko de catalogue pour un membre des futures, ~350 Ko avec le swing).
+  - **Le comparateur** : le rail des tailles garde six tailles au plus en futures (sept ailleurs : les choisies, puis les plus
+    courantes, `cpxRailTailles`) : la barre collante tient sur une ligne à 1 440 px.
+  - **Le monde** a toujours ses 15 îles (`MD_ILES`) ; un compte chez une nouvelle firme s'élève à Cnossos.
+  - Test : `pfm.mjs` (1440 900, 390 844 : les données, le moteur des payouts, les noms, le comparateur, le correctif, le monde, le
+    barème, les listes de choix).
 - Cartes en **verre liquide** comme le reste de la maison (variables `--lg-*` de
   `outils/design/v6.css`) ; projecteur d'or au survol des cartes de guides (`SPOT` de `v3.js`).
 - Admin → onglet **« Prop firms du comparateur »** : liste, fiche éditable
@@ -6465,7 +6506,8 @@ node graphe.mjs          # graphique de la séance (bougies simulées) : 5 minut
 node comparateur.mjs     # comparateur, guides, admin Firmes (et 390 844 pour mobile)
 node clairswing.mjs 1440 900 # le mode clair sur le mode Swing : le cockpit, Mes comptes et la fiche en Swing, une feuille de position, la Discipline, le comparateur, la Communauté, Mon profil, les sections Swing venues de main (Statistiques, Calendrier, Objectifs, comptabilité, coffre-fort, Empire, Cycles, Mode Trading) — chaque texte lisible, aucun bloc resté noir (clairaudit.mjs, le contrôle partagé avec clair.mjs)
 node cpfswing.mjs 1440 900 # les deux comparateurs : les données (les firmes de futures et leur nuit, les programmes du swing seul, le forex et la crypto — chaque firme son site, son levier, ce qu'on y trade, ses formules qui gardent la nuit, leurs prix, l'objectif de la 2e étape, la règle officielle, des plateformes connues ; les formules du forex fermées chaque soir une fois financé, seulement au Scalping), le Scalping d'abord (ouvert sur les futures, le marché Tout · Futures · Forex et CFD · Crypto au clavier, aucun programme du swing seul, le rail des tailles d'avant, « La clôture » — celle d'E8 Signature et de FundingPips sans l'option —, les guides et leurs mots pour le scalpeur), puis le Swing (seulement les comptes qui gardent la nuit, sur « Tout », La nuit · Nuit et week-end au clavier, les firmes rangées par marché, les autres repliées, le rail tenu sur une ligne, la fiche d'un compte de forex — levier, ce qu'on y trade, ses étapes —, la comparaison qui dit la nuit une fois), le marché remis à zéro au changement de mode, les guides de chaque mode, le Mode Trading (pas de flat pour un compte qui garde la nuit), le cockpit Swing (« Où swinguer » et le comparateur), les correctifs swing-2026-10, forex-2026-10-19, dd-solde-2026-10 et marches-2026-10 sur un Firestore d'avant le swing, d'après le swing, où le premier lot du forex est déjà posé et sur celui de la production du 19 octobre (`cpf-forex-prod.json` : une fois, par le premier admin ; les plateformes du forex et de la crypto sans écraser celles de l'admin), l'admin (Marché, Levier, swing seul, étapes), rien qui déborde, aucun title, rien de natif (et 390 844)
-node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur du mode (le Scalping sans le swing seul, et le forex ou la crypto seulement avec un compte chez une firme de ce marché — un compte HyroTrader y fait entrer la crypto, pas le forex ; le rangement par enseigne : Tradeify 247 n'est pas Tradeify, Apex Trader Funding reste Apex ; le Swing seulement les comptes qui gardent la nuit)
+node pftout.mjs           # Propfirms : toutes les formules et firmes du comparateur du mode (le Scalping sans le swing seul, et le forex ou la crypto seulement avec un compte chez une firme de ce marché — un compte HyroTrader y fait entrer la crypto, pas le forex ; le rangement par enseigne : Tradeify 247 n'est pas Tradeify, Apex Trader Funding reste Apex ; le Swing seulement les comptes qui gardent la nuit, et au catalogue ce que Cycles peut montrer)
+node pfm.mjs 1440 900     # les prop firms de PropFirmMatch : leurs données (logo, popularité, avis, formules, prix, nuit), le moteur des payouts sur chacune, les noms (surnoms, libellés de banque, noms trop courants), le comparateur, le correctif pfm-2026-10-24 (une fois, par le premier admin), le monde (Cnossos), le barème, l'onboarding (les futures d'abord), le centre d'ajout (les firmes du membre d'abord) (et 390 844)
 node pfcpf.mjs           # Propfirms ← comparateur : logos, prix reliés
 node logos.mjs           # logos des firmes : cartes, barre défilante, menus, compta, stats
 node logoforme.mjs       # aucun logo de firme étiré (toutes les vues, fenêtres et listes ; mesurés au repos, animations d'entrée finies ; et 390 844)

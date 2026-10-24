@@ -83,9 +83,9 @@ const FX=await p.evaluate(()=>{
   return {n:fx.length,pb,noms:fx.map(f=>f.nom),ferme:ferme.filter(x=>cpfForex(CPF_DEPART.firmes.find(f=>f.id===x.split('/')[0]))),seul};
 });
 ok(FX.n>=6&&!FX.pb.length,'le forex, les CFD et la crypto : '+FX.n+' prop firms ('+FX.noms.join(', ')+'), chacune son site, son levier, ses formules et leurs prix'+(FX.pb.length?' — '+FX.pb.join(' ; '):''));
-ok(FX.ferme.join()==='fundingpips/2-step-standard,fundingpips/2-step-pro,fundingpips/2-step-flex,fundingpips/1-step-flex,e8-markets/signature',
+ok(['fundingpips/2-step-standard','fundingpips/2-step-pro','fundingpips/2-step-flex','fundingpips/1-step-flex','e8-markets/signature'].every(x=>FX.ferme.includes(x)),
   'fermées chaque soir une fois financé, seulement au Scalping : FundingPips sans l’option Swing, E8 Signature ('+FX.ferme.join(', ')+')');
-ok(FX.seul.join()==='ftmo/2step-swing,fundingpips/2-step-standard-swing,fundingpips/2-step-pro-swing,fundingpips/2-step-flex-swing,fundingpips/1-step-flex-swing,alpha-capital-group/swing',
+ok(['ftmo/2step-swing','fundingpips/2-step-standard-swing','fundingpips/2-step-pro-swing','fundingpips/2-step-flex-swing','fundingpips/1-step-flex-swing','alpha-capital-group/swing'].every(x=>FX.seul.includes(x)),
   'pensés pour le swing seul, jamais au Scalping : le compte Swing de FTMO, FundingPips avec l’option Swing, Alpha Swing ('+FX.seul.join(', ')+')');
 
 // 2. Le comparateur du mode Scalping : ouvert sur les futures, le forex et la crypto à un clic, rien du swing
@@ -99,14 +99,15 @@ const sc=await p.evaluate(()=>{
     intents:[...document.querySelectorAll('#cpf-host .cpx-int b,#cpf-host .cpx-ints b')].map(b=>b.textContent),
     barre:Math.round(document.querySelector('#cpf-host .cpx-bar').getBoundingClientRect().height),
     tailles:[...document.querySelectorAll('#cpf-host .cpx-tailles button')].map(b=>b.textContent).join(' '),
-    fx:C.some(c=>/FTMO|FundingPips|E8 Markets/.test(c.textContent))};
+    fx:C.some(c=>/FTMO(?! Futures)|FundingPips|E8 Markets/.test(c.textContent))};
 });
 ok(!sc.swt&&!sc.bandeau&&!sc.pills&&!sc.lignes&&!sc.mk,'Scalping : ni interrupteur « Mode swing », ni bandeau de la nuit, ni pastille Swing, ni ligne « La nuit · Le week-end »');
 ok(sc.n===D.nScFut&&new RegExp('chez '+D.scFirmesFut+' prop firms de futures').test(sc.p||'')&&!sc.fx,'Scalping, ouvert sur les futures : '+sc.n+' comptes chez '+D.scFirmesFut+' prop firms de futures ('+sc.p+')');
 const seg0=await marcheSeg();
 ok(seg0===D.segSc.map(x=>x+':'+(x==='Futures')).join(),'Scalping : le marché en sélecteur, « Futures » choisi ('+seg0+')');
 ok(/scalping/i.test(sc.eye||'')&&!sc.intents.some(t=>/swing/i.test(t)),'Scalping : « Comparateur Minotor · scalping », et pas d’intention « Pour le swing » ('+sc.intents.join(', ')+')');
-ok(sc.tailles==='Toutes 25K 50K 75K 100K 150K 250K 300K','Scalping : le rail des tailles d’avant ('+sc.tailles+')');
+// six tailles au plus en futures (les plus courantes), parmi celles du rail d'avant
+ok(/^Toutes( \d+K)+$/.test(sc.tailles)&&sc.tailles.split(' ').length<=7&&sc.tailles.split(' ').slice(1).every(x=>[25,50,75,100,150,200,250,300].includes(parseInt(x))),'Scalping : le rail des tailles d’avant, six au plus ('+sc.tailles+')');
 if(W>=1280)ok(sc.barre<70,'Scalping : la barre du comparateur tient sur une ligne ('+sc.barre+' px)');
 await shot('0-scalping');
 // « Forex et CFD » à la souris : le forex du Scalping, ses formules qui se ferment chaque soir comprises, rien du swing seul
@@ -261,7 +262,7 @@ await p.evaluate(()=>{jdModeChoisir('swing',{sans:1});jdModeChoisir('scalping',{
 const gsc=await p.evaluate(()=>{const r={gf:cpf.gf,h:[...document.querySelectorAll('#cpf-host .cpx-gc h3')].map(h=>h.textContent),
   nFut:cpfFirmesMode('scalping').filter(f=>cpfFutures(f)).length,n:cpfFirmesMode('scalping').length,chips:cpfGFiltres().map(x=>x[1]).join(', ')};
   cpf.gf='tout';cpfAller('guides');r.tout=[...document.querySelectorAll('#cpf-host .cpx-gc h3')].map(h=>h.textContent);return r});
-ok(gsc.gf==='futures'&&gsc.h.length===gsc.nFut&&!gsc.h.some(t=>/The5ers Futures|FTMO|FundingPips/.test(t))&&/^Toutes, Futures, Forex et CFD/.test(gsc.chips),'Scalping, les guides : ouverts sur les '+gsc.h.length+' prop firms de futures, le marché en filtre ('+gsc.chips+')');
+ok(gsc.gf==='futures'&&gsc.h.length===gsc.nFut&&!gsc.h.some(t=>/The5ers Futures|^FTMO$|FundingPips/.test(t))&&/^Toutes, Futures, Forex et CFD/.test(gsc.chips),'Scalping, les guides : ouverts sur les '+gsc.h.length+' prop firms de futures, le marché en filtre ('+gsc.chips+')');
 ok(gsc.tout.length===gsc.n&&gsc.tout.indexOf('FTMO')>=0&&gsc.tout.indexOf('FundingPips')>=0&&gsc.tout.indexOf('The5ers Futures')<0,'… « Toutes » : '+gsc.tout.length+' prop firms, le forex compris, sans The5ers Futures (pensée pour le swing seul)');
 await p.evaluate(()=>cpfAller('guide','apex'));await pause(900);
 const gaSc=await p.evaluate(()=>({swg:!!document.querySelector('#cpf-host .cpx-swg'),btn:[...document.querySelectorAll('#cpf-host button')].some(b=>b.textContent==='Ses comptes dans le comparateur'),
@@ -351,28 +352,30 @@ await p.evaluate(()=>jdModeChoisir('scalping',{sans:1}));await pause(200);
 const corriger=async(etat)=>p.evaluate(async([etat,PROD])=>{
   const db={},cle=a=>a.filter(x=>typeof x==='string').join('/'),ecr=[];
   const fx=CPF_DEPART.firmes.filter(f=>f.marche==='forex').map(f=>f.id), cx=CPF_DEPART.firmes.filter(f=>f.marche==='crypto').map(f=>f.id), swf=['daytraders','the5ers-futures','elite-trader-funding'];
+  // les prop firms de PropFirmMatch (24 octobre 2026) n'étaient dans aucun de ces Firestore d'avant : le correctif pfm-2026-10-24 les ajoute
+  const nouv=typeof CPF_PFM_NOUVELLES!=='undefined'?CPF_PFM_NOUVELLES:[], avant=f=>nouv.indexOf(f.id)<0;
   const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
   if(etat==='prod'){
     // La production du 19 octobre : les firmes de futures, le forex d'avant (sans E8 Signature ni FundingPips sans l'option, son
     // drawdown en TRAIL, sans le swing seul de FTMO, d'Alpha et de FundingPips), pas de crypto ; tous les correctifs d'avant posés
-    CPF_DEPART.firmes.filter(f=>fx.indexOf(f.id)<0&&cx.indexOf(f.id)<0).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;db['firmes/'+f.id]=c});
+    CPF_DEPART.firmes.filter(f=>fx.indexOf(f.id)<0&&cx.indexOf(f.id)<0&&avant(f)).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;db['firmes/'+f.id]=c});
     PROD.firmes.forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;c.logo=(CPF_DEPART.firmes.find(x=>x.id===f.id)||{}).logo||'';db['firmes/'+f.id]=c});
     const pl={};PROD.plateformes.forEach(k=>{if(CPF_DEPART.plateformes[k])pl[k]=JSON.parse(JSON.stringify(CPF_DEPART.plateformes[k]))});
     db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:pl,correctifs:['apex-min-500','lucid-2026-10','tradeify-select-2026-10','swing-2026-10','forex-2026-10-19']};
   }else if(etat==='origine'){
     // Firestore d'avant le swing : les 12 firmes d'origine, sans swing, Take Profit Trader à 23h00
-    CPF_DEPART.firmes.filter(f=>swf.indexOf(f.id)<0&&fx.indexOf(f.id)<0&&cx.indexOf(f.id)<0).forEach(f=>{
+    CPF_DEPART.firmes.filter(f=>swf.indexOf(f.id)<0&&fx.indexOf(f.id)<0&&cx.indexOf(f.id)<0&&avant(f)).forEach(f=>{
       const c=JSON.parse(JSON.stringify(f));delete c.id;delete c.swingNote;delete c.swingSrc;delete c.swingSeul;delete c.marche;
       (c.evals||[]).concat(c.finances||[]).forEach(p=>{delete p.swing;delete p.swingSeul});if(f.id==='tpt')c.flat='23h00';if(f.id==='tradeify')c.flat='22h59';db['firmes/'+f.id]=c});
     db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:{},correctifs:['apex-min-500','lucid-2026-10','tradeify-select-2026-10']};
   }else if(etat==='lot1'){
     // Firestore où le premier correctif du forex (« forex-2026-10 ») a déjà posé ses trois firmes : les autres arrivent quand même
-    CPF_DEPART.firmes.filter(f=>(fx.indexOf(f.id)<0||['ftmo','the5ers','fundednext-cfd'].indexOf(f.id)>=0)&&cx.indexOf(f.id)<0).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;db['firmes/'+f.id]=c});
+    CPF_DEPART.firmes.filter(f=>(fx.indexOf(f.id)<0||['ftmo','the5ers','fundednext-cfd'].indexOf(f.id)>=0)&&cx.indexOf(f.id)<0&&avant(f)).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;db['firmes/'+f.id]=c});
     db['firmes/_meta']={releve:CPF_DEPART.releve,releveV:CPF_DEPART.releveV,plateformes:JSON.parse(JSON.stringify(CPF_DEPART.plateformes)),
       correctifs:['apex-min-500','lucid-2026-10','tradeify-select-2026-10','swing-2026-10','forex-2026-10']};
   }else{
     // Firestore d'après le swing (19 octobre) : les 15 firmes de futures, sans les programmes du swing seul ni le forex ; une plateforme renommée dans l'admin
-    CPF_DEPART.firmes.filter(f=>fx.indexOf(f.id)<0&&cx.indexOf(f.id)<0).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;delete c.swingSeul;delete c.marche;
+    CPF_DEPART.firmes.filter(f=>fx.indexOf(f.id)<0&&cx.indexOf(f.id)<0&&avant(f)).forEach(f=>{const c=JSON.parse(JSON.stringify(f));delete c.id;delete c.swingSeul;delete c.marche;
       (c.evals||[]).concat(c.finances||[]).forEach(p=>delete p.swingSeul);db['firmes/'+f.id]=c});
     const pl={};PROD.plateformes.forEach(k=>{if(CPF_DEPART.plateformes[k]&&['mt4','mt5','ctrader','dxtrade','matchtrader','tradelocker'].indexOf(k)<0)pl[k]=JSON.parse(JSON.stringify(CPF_DEPART.plateformes[k]))});
     const k0=Object.keys(pl)[0];pl[k0].nom='Nom choisi dans l’admin';

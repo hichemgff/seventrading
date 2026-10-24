@@ -35,9 +35,9 @@ ok(r.lucid&&r.lucid[0]==='Pro (DLL)'&&r.lucid.length===9,'gammes dans l\'ordre d
 ok(/Express OTP:false/.test(r.otp)&&/Express:true/.test(r.otp),'Phidias : mensuel, sauf OTP ('+r.otp+')');
 ok(r.listes>0&&r.rails>0,'rail pour ≤ 3 types courts, liste sinon ('+r.rails+' rails, '+r.listes+' listes)');
 // Choisir un type dans la liste
-const nom=await p.evaluate(()=>{const s=[...document.querySelectorAll('.cy2-f-gam.liste select')].find(x=>x.options.length===9);s.scrollIntoView({block:'center'});return s.closest('.cy2-f').querySelector('.cy2-f-t b').textContent});
+const nom=await p.evaluate(()=>{const s=[...document.querySelectorAll('.cy2-f-gam.liste select')].find(x=>x.options.length===9&&/Lucid/.test(x.closest('.cy2-f').querySelector('.cy2-f-t b').textContent));s.scrollIntoView({block:'center'});return s.closest('.cy2-f').querySelector('.cy2-f-t b').textContent});
 await p.waitForTimeout(300);
-await p.evaluate(()=>{const s=[...document.querySelectorAll('.cy2-f-gam.liste select')].find(x=>x.options.length===9);s.value=s.options[4].value;s.dispatchEvent(new Event('change',{bubbles:true}))});
+await p.evaluate(()=>{const s=[...document.querySelectorAll('.cy2-f-gam.liste select')].find(x=>x.options.length===9&&/Lucid/.test(x.closest('.cy2-f').querySelector('.cy2-f-t b').textContent));s.value=s.options[4].value;s.dispatchEvent(new Event('change',{bubbles:true}))});
 await p.waitForTimeout(400);
 const ch=await p.evaluate(n=>{const c=[...document.querySelectorAll('.cy2-f')].find(x=>x.querySelector('.cy2-f-t b').textContent===n);const s=c.querySelector('.cy2-f-gam.liste select');
   return {v:s.options[s.selectedIndex].text,note:c.querySelector('.cy2-f-note').textContent}},nom);
@@ -79,13 +79,15 @@ const sw=await p.evaluate(()=>{
   cpfFirmes().forEach(f=>(f.evals||[]).forEach(e=>{
     if(!(e.tailles||[]).some(t=>t.t&&cpfPrix(t)!=null))return;
     if(d.catalogueRetires&&d.catalogueRetires.includes(f.id+'/'+e.id))return;
+    // ce que Cycles peut montrer à ce membre : ce qui garde la nuit, et le scalping des marchés où il a des comptes
+    if(!cpfPourSwing(f,e)&&!(cpfPourScalping(f,e)&&cpfMarchesMembre(d)[cpfMarcheDe(f)]))return;
     if(!Object.keys(cat).some(x=>cat[x].cpf&&cat[x].cpf.f===f.id&&cat[x].cpf.p===e.id))manque.push(f.id+'/'+e.id);
   }));
   const noms=[...document.querySelectorAll('.cy2-f .cy2-f-t b')].map(b=>b.textContent);
   const attendues=cpfFirmes().filter(f=>(f.evals||[]).some(e=>cpfPourSwing(f,e)&&(e.tailles||[]).some(t=>t.t&&cpfPrix(t)!=null))).map(f=>f.nom);
   return {manque,noms,attendues};
 });
-ok(!sw.manque.length,'en Swing, toutes les formules au catalogue'+(sw.manque.length?' — manquent '+sw.manque.join(', '):''));
+ok(!sw.manque.length,'en Swing, toutes les formules que Cycles peut montrer au catalogue'+(sw.manque.length?' — manquent '+sw.manque.join(', '):''));
 ok(sw.attendues.every(n=>sw.noms.includes(n))&&!sw.noms.includes('Apex')&&!sw.noms.includes('Lucid'),
   'Cycles du Swing : les firmes qui gardent la nuit, sans Apex ni Lucid ('+sw.noms.join(' · ')+')');
 await p.screenshot({path:S+'shots/pftout-swing-'+W+'.png'});

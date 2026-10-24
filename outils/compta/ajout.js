@@ -33,16 +33,30 @@ var CPA_ALIAS={APEX:'Apex Trader Funding',APEXTRADERFUNDING:'Apex Trader Funding
   FXIFY:'FXIFY',BLUEGUARDIAN:'Blue Guardian',MAVEN:'Maven Trading',MAVENTRADING:'Maven Trading',MAVENTRADE:'Maven Trading',
   FUNDINGPIPS:'FundingPips',E8MARKETS:'E8 Markets',E8FUNDING:'E8 Markets',ALPHACAPITAL:'Alpha Capital Group',ALPHACAPITALGROUP:'Alpha Capital Group',
   HYROTRADER:'HyroTrader',BREAKOUTPROP:'Breakout',CRYPTOFUNDTRADER:'Crypto Fund Trader',BITFUNDED:'Bitfunded',
-  TRADEIFY247:'Tradeify 247',TRADEIFYCRYPTO:'Tradeify 247'};
+  TRADEIFY247:'Tradeify 247',TRADEIFYCRYPTO:'Tradeify 247',
+  // les prop firms de PropFirmMatch (24 octobre 2026)
+  AQUAFUTURES:'AquaFunded Futures',FFF:'Funded Futures Family',E2T:'Earn2Trade',YLOS:'Ylos Trading',FTP:'Funded Trading Plus',WSF:'WSFunded',MFP:'My Funded Perps',TRADINGPIT:'The Trading Pit Futures',TOPONEFUTURES:'Top One Futures',GOATFUNDEDFUTURES:'Goat Funded Futures'};
 function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
 // Les logos à choisir : ceux des comptes du mode (en Scalping, sans les programmes du swing seul). Lire un texte
 // (une capture, une facture) reconnaît toutes les firmes : cpaFirmes.
 function cpaFirmesMode(){try{return typeof cpfFirmesCompte==='function'?cpfFirmesCompte():cpaFirmes()}catch(_){return cpaFirmes()}}
-/* Les logos des prop firms à choisir (saisie rapide, payout, la firme d'une lecture) : les plus populaires d'abord
-   (cpfFirmesCompte), quinze en vue et les autres derrière « +N » (24 octobre 2026 : avec celles de PropFirmMatch, le
+/* Les logos des prop firms à choisir (saisie rapide, payout, la firme d'une lecture) : celles du membre, puis les plus
+   populaires (cpfFirmesCompte), quinze en vue et les autres derrière « +N » (24 octobre 2026 : avec celles de PropFirmMatch, le
    comparateur en compte près de 80). La firme choisie reste toujours en vue. btn(x) = le bouton d'une firme. */
 var CPA_FIRMES_N=15;
+// Les firmes du membre (ses comptes réels, ses lignes de comptabilité) passent devant, dans l'ordre de popularité ; un nom n'est
+// cherché qu'une fois (une comptabilité de mille lignes ne nomme qu'une poignée de firmes).
+function cpaFirmesOrdre(L){
+  var d=typeof getUserData==='function'?getUserData():null, M={}, vu={};
+  var voir=function(n){if(!n||vu[n])return;vu[n]=1;var f=typeof cpfPfTrouver==='function'?cpfPfTrouver(n):null;if(f)M[f.id]=1};
+  if(d){
+    Object.keys(d.accounts||{}).forEach(function(k){var a=d.accounts[k];if(!a||(typeof estDemo==='function'&&estDemo(a)))return;if(a.cpf&&a.cpf.f)M[a.cpf.f]=1;voir(a.propFirm)});
+    var A=d.accounting||{};(A.expenses||[]).concat(A.payouts||[]).forEach(function(r){voir(r&&r.propfirm)});
+  }
+  return L.filter(function(x){return M[x.id]}).concat(L.filter(function(x){return !M[x.id]}));
+}
 function cpaLogosHTML(L,choisie,btn,cle,cls){
+  L=cpaFirmesOrdre(L);
   var tout=CPA.fTout&&CPA.fTout[cle], V=tout?L:L.filter(function(x,i){return i<CPA_FIRMES_N||(choisie&&choisie.id===x.id)}), reste=L.length-V.length;
   return '<div class="cpa-firmes'+(cls?' '+cls:'')+'">'+V.map(btn).join('')
     +(reste>0?'<button type="button" class="cpa-fi cpa-fi-plus" onclick="cpaFirmesTout(\''+cle+'\')" data-tip="Voir les '+reste+' autres prop firms" aria-label="Voir les '+reste+' autres prop firms"><b>+'+reste+'</b></button>':'')
@@ -978,26 +992,48 @@ function cpaMontantsSignes(t,o){
   }
   return out;
 }
-/* La prop firm d'un texte : son nom, un alias ou son site — celle qui y revient le plus. */
-/* La prop firm qu'un texte nomme : son nom, un alias, son site — avec ou sans son extension (« DAYTRADERS », « THE5ERS ») —,
-   et le début d'un nom long que la banque a coupé (« FUNDED FUTURES NETW », « MYFUNDEDFUT », « TAKE PROFIT TRAD »). Un
-   libellé de banque colle souvent l'intermédiaire de paiement devant (« PADDLE.NET* APEXTRAD », « PAYPAL *TOPSTEP »). */
+/* La prop firm qu'un texte nomme (une facture, un mail, une ligne de relevé) — celle qui y revient le plus : son nom, un alias,
+   son site — avec ou sans son extension (« DAYTRADERS », « THE5ERS ») —, et le début d'un nom long que la banque a coupé
+   (« FUNDED FUTURES NETW », « MYFUNDEDFUT », « TAKE PROFIT TRAD »). Un libellé de banque colle souvent l'intermédiaire de
+   paiement devant (« PADDLE.NET* APEXTRAD », « PAYPAL *TOPSTEP »).
+   Un nom lu dans le nom plus long d'une autre firme ne compte pas pour lui (« Blue Guardian » dans « Blue Guardian Futures »,
+   « FTMO » dans « FTMO Futures »), sauf si sa firme a aussi ce nom plus long (un même site). Un nom qui est aussi une expression
+   courante (CPA_VAGUES : « for traders », « instant funding », « leveraged », « propr » de « proprietary ») ne compte qu'écrit
+   d'un seul tenant (« FORTRADERS », « instantfunding.io ») — 2 : seulement suivi d'une forme de société (« Leveraged Ltd »,
+   « leveraged.com ») — et son début coupé par une banque ne compte jamais ; son site entier compte toujours.
+   (24 octobre 2026 : près de 80 firmes dans le comparateur.) */
+var CPA_VAGUES={fortraders:1,instantfunding:1,leveraged:2,propr:1};
+var CPA_SOCIETE=/^(?:ltd|llc|inc|limited|gmbh|fzco|fze|fz|llp|plc|sro|sas|sarl|bv|pte|pty|corp|co|com|io|net|org|ai|trade|app)$/;
 function cpaFirmeTexte(texte){
   var T=cpaSansAccent(String(texte||'')).toLowerCase(), best=null, score=0;
+  var nk=function(w){return cpaSansAccent(w).toLowerCase().replace(/[^a-z0-9]/g,'')};
   var cands=cpaFirmes().map(function(f){var dom=f.site?String(f.site).replace(/^https?:\/\/(www\.)?/,'').split('/')[0]:'';
-    return {nom:f.nom,mots:[f.nom].concat(dom?[dom,dom.split('.')[0]]:[])}});
+    return {nom:f.nom,mots:[f.nom].concat(dom?[dom,dom.split('.')[0]]:[]),dom:nk(dom)}});
   Object.keys(CPA_ALIAS).forEach(function(a){var c=cands.find(function(x){return x.nom===CPA_ALIAS[a]});if(c&&a.length>3)c.mots.push(a)});
-  var Tc=T.replace(/[^a-z0-9]/g,'');
-  cands.forEach(function(c){
-    var sc=0, pre=0;
+  var Tc=T.replace(/[^a-z0-9]/g,''), Tw=(' '+T.replace(/[^a-z0-9]+/g,' ')+' ').split(' ');
+  // un nom courant compte d'un seul tenant (1), ou suivi d'une forme de société (2) ; son début coupé par une banque, jamais
+  var vagueOk=function(k){
+    var v=CPA_VAGUES[k];if(!v)return true;
+    for(var i=0;i<Tw.length;i++)if(Tw[i]===k&&(v===1||CPA_SOCIETE.test(Tw[i+1]||'')))return true;
+    return false;
+  };
+  var vaguePre=function(p){return Object.keys(CPA_VAGUES).some(function(v){return v.indexOf(p)===0||p.indexOf(v)===0})};
+  var occ=[];
+  cands.forEach(function(c,ci){c.mots.forEach(function(w){var k=nk(w);if(k.length<4||!vagueOk(k))return;
+    for(var i=Tc.indexOf(k);i>=0;i=Tc.indexOf(k,i+1))occ.push({s:i,e:i+k.length,ci:ci})})});
+  var couvert=function(o){return occ.some(function(p){
+    return p.ci!==o.ci&&p.e-p.s>o.e-o.s&&p.s<=o.s&&p.e>=o.e&&!occ.some(function(q){return q.ci===o.ci&&q.s===p.s&&q.e===p.e})})};
+  var sc=cands.map(function(){return 0});
+  occ.forEach(function(o){if(!couvert(o))sc[o.ci]+=o.e-o.s});
+  cands.forEach(function(c,ci){
+    var pre=0;
     c.mots.forEach(function(w){
-      var k=cpaSansAccent(w).toLowerCase().replace(/[^a-z0-9]/g,'');
+      var k=nk(w);
       if(k.length<4)return;
-      var n=Tc.split(k).length-1; sc+=n*k.length;
-      if(!n&&k.length>=10)for(var l=k.length-1;l>=9;l--)if(Tc.indexOf(k.slice(0,l))>=0){pre=Math.max(pre,l);break}
+      if(Tc.indexOf(k)<0&&k.length>=10)for(var l=k.length-1;l>=9;l--)if(Tc.indexOf(k.slice(0,l))>=0){if(!vaguePre(k.slice(0,l)))pre=Math.max(pre,l);break}
     });
-    sc=Math.max(sc,pre);
-    if(sc>score){score=sc;best=c.nom}
+    var v=Math.max(sc[ci],pre);
+    if(v>score){score=v;best=c.nom}
   });
   return best;
 }

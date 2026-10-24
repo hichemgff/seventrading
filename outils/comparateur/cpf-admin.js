@@ -170,6 +170,16 @@ async function cpfAdmAppliquerReleve(){
    Firestore, une seule fois, par le premier admin qui ouvre l'app — la fiche d'avant est copiée dans l'historique,
    puis _meta.correctifs retient le correctif. Un correctif ne touche que son champ, et seulement là où il manque : un
    texte déjà corrigé (ou modifié depuis dans l'admin) reste tel quel. ─── */
+// Les prop firms de PropFirmMatch ajoutées au comparateur le 24 octobre 2026 (le correctif pfm-2026-10-24 les pose dans Firestore).
+var CPF_PFM_NOUVELLES=[
+  'aquafunded-futures','aquafunded','atmos-funded','audacity-capital','bem-funding','blue-guardian-futures','blueberry-funded',
+  'blueberry-futures','brightfunded','e8-futures','e8-perpetuals','earn2trade','finotive-funding','finotive-futures','fintokei',
+  'for-traders-crypto','for-traders','ftmo-futures','funded-futures-family','funded-trading-plus','fundedelite','futureselite',
+  'goat-funded-futures','goat-funded-trader','hola-prime-futures','hola-prime','instant-funding','kraken-prop','lark-funding',
+  'leveraged','ment-funding','moneta-funded','my-funded-perps','nordic-funder','orion-funded','propr','rzr-funded',
+  'the-trading-pit-futures','the-trading-pit','thinkcapital','top-one-futures','top-one-trader','tradeify-fx','traders-launch',
+  'wencrypto','wsfunded','ylos-trading'
+];
 var CPF_CORRECTIFS=[
   {id:'apex-min-500',firme:'apex',type:'finances',champ:'cap',note:'Apex : minimum de 500 $ par demande de payout',
    manque:function(v){return !/\bmin\b/i.test(String(v||''))},corrige:function(v){return String(v||'').trim()+' - min $500'}},
@@ -287,7 +297,13 @@ var CPF_CORRECTIFS=[
    poser:function(c,f,dep){
      if(dep.pop!=null&&dep.pop!==''&&(f.pop==null||f.pop==='')){f.pop=dep.pop;return 1}
      return 0;
-   }}
+   }},
+  /* Les prop firms de PropFirmMatch qui manquaient (24 octobre 2026, demande de l'utilisateur : « rajoute les mêmes firmes que
+     PropFirmMatch ») : relevées sur leurs sites officiels, ajoutées telles que dans les données de départ (CPF_PFM_NOUVELLES), et
+     leurs plateformes dans _meta (sans écraser un nom choisi dans l'admin). Rien d'autre n'est réécrit. */
+  {id:'pfm-2026-10-24',note:'Les prop firms de PropFirmMatch qui manquaient (futures, forex et CFD, crypto)',plateformes:true,
+   ajoute:function(){return CPF_PFM_NOUVELLES.slice()},
+   poser:function(){return 0}}
 ];
 // L'empreinte d'un texte (pour reconnaître un champ qui dit encore l'ancien texte, sans le recopier ici)
 function cpfEmpreinte(v){var s=JSON.stringify(v==null?null:v),h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0}return (h>>>0).toString(36)}

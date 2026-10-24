@@ -243,7 +243,7 @@ const cor=await p.evaluate(async()=>{
   window.fbFns=sv.fbFns;window.fbDb=sv.fbDb;currentUser=sv.u;cpf.d=null;cpf.src='depart';cpf.meta=null;
   return r});
 ok(cor.membre.ecr===0&&!/min/.test(cor.membre.cap),'correctif : un membre ne touche jamais aux fiches ('+JSON.stringify(cor.membre)+')');
-ok(cor.toutes&&cor.une&&cor.histo===1&&cor.meta==='apex-min-500'&&cor.plateformes,'correctif : le premier admin pose « min $500 » sur les 8 tailles Apex, une copie dans l’historique, retenu dans _meta ('+JSON.stringify(cor)+')');
+ok(cor.toutes&&cor.une&&cor.histo===1&&String(cor.meta).split(',').includes('apex-min-500')&&cor.plateformes,'correctif : le premier admin pose « min $500 » sur les 8 tailles Apex, une copie dans l’historique, retenu dans _meta ('+JSON.stringify(cor)+')');
 ok(cor.deux&&cor.src==='firestore'&&cor.lu===500,'correctif : posé une seule fois ; le comparateur relu donne le minimum de $500 au cycle');
 // rien de natif, aucune bulle title, rien qui déborde
 const nat=await p.evaluate(()=>({title:[...document.querySelectorAll('#acc-dd [title]')].length,

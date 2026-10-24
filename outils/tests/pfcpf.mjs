@@ -17,8 +17,8 @@ await p.evaluate(()=>{
   // Un ancien catalogue modifié à la main : prix perso, reset saisi, et une gamme hors comparateur.
   const d=ensureSimShape(userDataCache);
   d.catalogue.APEXSTANDARD.offres[0].reset=12; d.catalogue.APEXSTANDARD.offres[0].prix=999;
-  d.catalogue.EARN2TRADE={nom:'Earn2Trade',gamme:'Gauntlet',recurrent:true,remise:0,tva:0,note:'',offres:[{id:'e2t',taille:50000,prix:170,prix5:0,plein:0,reset:0,activation:0,objectif:3000,perteMax:2000}]};
-  delete d.catalogue.EARN2TRADE.cpf;
+  d.catalogue.MAFIRME={nom:'Ma firme',gamme:'Gauntlet',recurrent:true,remise:0,tva:0,note:'',offres:[{id:'e2t',taille:50000,prix:170,prix5:0,plein:0,reset:0,activation:0,objectif:3000,perteMax:2000}]};
+  delete d.catalogue.MAFIRME.cpf;
   switchView('sim');
 });
 await p.waitForTimeout(800);
@@ -40,11 +40,11 @@ await shot('3-choisir');
 await p.click('.cpf-pf-m button[data-f="apex"][data-p="eod"]'); await p.waitForTimeout(500);
 console.log('ajout :',await p.evaluate(()=>{const c=getUserData().catalogue;const k=Object.keys(c).find(x=>c[x].cpf&&c[x].cpf.p==='eod');return k?k+' '+c[k].nom+' · '+c[k].gamme+' '+c[k].offres.length+' tailles':'non'}));
 // Délier puis relier la gamme perso
-await p.evaluate(()=>{cpfPfRelier('EARN2TRADE')}); await p.waitForTimeout(300);
+await p.evaluate(()=>{cpfPfRelier('MAFIRME')}); await p.waitForTimeout(300);
 await p.click('.cpf-pf-m button[data-f="mff"][data-p="rapid"]'); await p.waitForTimeout(400);
-console.log('reliée :',await p.evaluate(()=>{const g=getUserData().catalogue.EARN2TRADE;return JSON.stringify(g.cpf)+' '+g.offres.map(o=>o.prix).join(',')}));
-await p.evaluate(()=>{cpfPfDelier('EARN2TRADE')}); await p.waitForTimeout(200); await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(300);
-console.log('déliée :',await p.evaluate(()=>{const g=getUserData().catalogue.EARN2TRADE;return String(g.cpf)}));
+console.log('reliée :',await p.evaluate(()=>{const g=getUserData().catalogue.MAFIRME;return JSON.stringify(g.cpf)+' '+g.offres.map(o=>o.prix).join(',')}));
+await p.evaluate(()=>{cpfPfDelier('MAFIRME')}); await p.waitForTimeout(200); await p.click('.cpf-dlg [data-ok]'); await p.waitForTimeout(300);
+console.log('déliée :',await p.evaluate(()=>{const g=getUserData().catalogue.MAFIRME;return String(g.cpf)}));
 // Le comparateur change un prix : la page Propfirms suit
 await p.evaluate(async()=>{const f=JSON.parse(JSON.stringify(CPF_DEPART.firmes.find(x=>x.id==='apex')));f.evals[0].tailles[0].promo=11.11;__db['firmes/apex']=f;await cpfCharger(true)});
 await p.waitForTimeout(300);

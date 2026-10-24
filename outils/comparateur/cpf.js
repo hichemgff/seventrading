@@ -287,10 +287,13 @@ function cpxRailTailles(base,ta){
   var large=cpf.swing||cpf.marche!=='futures', rail=large?CPF_TAILLES_RAIL:CPF_TAILLES, n={};
   (base||[]).forEach(function(o){var t=+o.l.t;if(rail.indexOf(t)>=0)n[t]=(n[t]||0)+1});
   var L=Object.keys(n).map(Number);
-  if(large&&L.length>7){
+  // sept tailles au plus (six en futures, où le rail est plus large ; les choisies, puis les plus courantes) : la barre
+  // collante tient sur une ligne
+  var nMax=large?7:6;
+  if(L.length>nMax){
     var sel=(ta||[]).map(Number);
     L.sort(function(a,b){var sa=sel.indexOf(a)>=0,sb=sel.indexOf(b)>=0;if(sa!==sb)return sa?-1:1;return (n[b]-n[a])||(CPF_TAILLES_PRIO.indexOf(a)-CPF_TAILLES_PRIO.indexOf(b))});
-    L=L.slice(0,Math.max(7,sel.length));
+    L=L.slice(0,Math.max(nMax,sel.length));
   }
   return L.sort(function(a,b){return a-b});
 }

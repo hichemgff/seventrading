@@ -16,8 +16,15 @@ var CPF_PF_LIENS={TAKEPROFITTRADER:['tpt','profit-trader'],LUCID:['lucid','flex-
 // Les enseignes qui vendent leurs évaluations au mois (Phidias : sauf les formules « OTP »,
 // paiement unique ; Elite Trader Funding : Diamond Hands seulement, Direct to Funded se paie une fois).
 // Le membre corrige d'un geste (« Prix mensuel ») dans le catalogue.
-var CPF_PF_MENSUEL={tpt:1,tradeday:1,topstep:1,mff:1,ffn:1,alpha:1,phidias:1};
-function cpfPfMensuel(f,p){return f==='phidias'?!/-otp$/.test(String(p||'')):f==='elite-trader-funding'?String(p||'')==='diamond-hands':!!CPF_PF_MENSUEL[f]}
+// Les abonnements au mois : toutes les formules d'une firme (1), ou seulement celles qui sont nommées (les autres se paient une fois).
+var CPF_PF_MENSUEL={tpt:1,tradeday:1,topstep:1,mff:1,ffn:1,alpha:1,phidias:1,earn2trade:1,
+  'ftmo-futures':1,'blueberry-futures':1,'top-one-futures':['elite-daily'],'hola-prime-futures':['one-step-prime'],
+  'funded-futures-family':['prime','prime-standard','premier-eod','premier-eod-standard','premier-intraday','premier-intraday-standard','velocity']};
+function cpfPfMensuel(f,p){
+  if(f==='phidias')return !/-otp$/.test(String(p||''));
+  if(f==='elite-trader-funding')return String(p||'')==='diamond-hands';
+  var m=CPF_PF_MENSUEL[f];return Array.isArray(m)?m.indexOf(String(p||''))>=0:!!m;
+}
 
 function cpfPfNorm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
 var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',fundedfutures:'ffn',fundednext:'fundednext',topstep:'topstep',tradeday:'tradeday',lucid:'lucid',apex:'apex',alpha:'alpha',bulenox:'bulenox',phidias:'phidias',tradeify:'tradeify',
@@ -25,7 +32,15 @@ var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',
   ftmo:'ftmo',fundednextcfd:'fundednext-cfd',fundednextstellar:'fundednext-cfd',stellar:'fundednext-cfd',
   fxify:'fxify',blueguardian:'blue-guardian',maven:'maven-trading',maventrade:'maven-trading',
   fundingpips:'fundingpips',e8markets:'e8-markets',e8funding:'e8-markets',e8:'e8-markets',alphacapital:'alpha-capital-group',acg:'alpha-capital-group',
-  breakoutprop:'breakout',cryptofund:'crypto-fund-trader',cft:'crypto-fund-trader',tradeifycrypto:'tradeify-247'};
+  breakoutprop:'breakout',cryptofund:'crypto-fund-trader',cft:'crypto-fund-trader',tradeifycrypto:'tradeify-247',
+  // les prop firms de PropFirmMatch (24 octobre 2026)
+  aquafutures:'aquafunded-futures',aqua:['aquafunded-futures','aquafunded'],blueberry:['blueberry-futures','blueberry-funded'],
+  finotive:['finotive-futures','finotive-funding'],fff:'funded-futures-family',goatfunded:['goat-funded-futures','goat-funded-trader'],
+  goat:['goat-funded-futures','goat-funded-trader'],gft:'goat-funded-trader',hola:['hola-prime-futures','hola-prime'],
+  topone:['top-one-futures','top-one-trader'],tradingpit:['the-trading-pit-futures','the-trading-pit'],ylos:'ylos-trading',e2t:'earn2trade',
+  e8perps:'e8-perpetuals',e8perp:'e8-perpetuals',bem:'bem-funding',rzr:'rzr-funded',orion:'orion-funded',lark:'lark-funding',ftp:'funded-trading-plus',
+  wsf:'wsfunded',kraken:'kraken-prop',mfp:'my-funded-perps',audacity:'audacity-capital',nordic:'nordic-funder',moneta:'moneta-funded',
+  atmos:'atmos-funded'};
 /* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
 function cpfPfTrouver(nom){
   var n=cpfPfNorm(nom); if(!n)return null;
@@ -89,15 +104,15 @@ function cpfPfCompleter(data){
     var g=cat[k]; if(g.cpf&&g.cpf.f)return;
     var f=cpfPfTrouver(g.nom); if(f&&!nomDe[f.id])nomDe[f.id]=g.nom;
   });
-  // Les programmes du swing seul n'entrent au catalogue que d'un membre qui a le swing (jdASwing) ; le forex et la crypto, que
-  // d'un membre qui a le swing ou un compte chez une firme de ce marché (cpfMarchesMembre) : celui des futures seuls n'en a pas
-  // besoin (son document reste léger), et Cycles ne les lui montre pas.
+  // Seulement ce que Cycles peut montrer au membre (son document reste léger) : en Scalping, les formules du scalping des marchés
+  // où il a des comptes (cpfMarchesMembre : les futures toujours) ; s'il a le swing (jdASwing), en plus celles qui gardent la nuit,
+  // de tous les marchés (Cycles en Swing les montre toutes).
   var sw=typeof jdASwing==='function'?!!jdASwing(data):false, MM=typeof cpfMarchesMembre==='function'?cpfMarchesMembre(data):{futures:1};
   cpfFirmes().forEach(function(f){
     (f.evals||[]).forEach(function(p){
       var cle=f.id+'/'+p.id;
       if(pris[cle]||ret.indexOf(cle)>=0)return;
-      if(!sw&&(!cpfPourScalping(f,p)||!MM[cpfMarcheDe(f)]))return;
+      if(!(cpfPourScalping(f,p)&&MM[cpfMarcheDe(f)])&&!(sw&&cpfPourSwing(f,p)))return;
       if(!(p.tailles||[]).some(function(t){return t.t&&cpfPrix(t)!=null}))return;
       var k=('CPF'+f.id+p.id).toUpperCase().replace(/[^A-Z0-9]/g,''); while(cat[k])k+='X';
       if(!nomDe[f.id])nomDe[f.id]=f.nom;

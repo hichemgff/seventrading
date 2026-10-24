@@ -26,11 +26,11 @@ await p.waitForTimeout(2500);
 const E=await p.evaluate(()=>{const E=MD.enseignes;return {port:E.portiques.length,tot:E.totems.length,med:E.medaillons.length,mos:E.mosaiques.length,ban:E.bannieres,
   // le portique enjambe l'avenue : ses deux piliers sont sur un trottoir, loin des troncs
   piliers:E.portiques.every(q=>[-1,1].every(sg=>!!mdTrottoir(MD.W,q.x-q.uz*sg*5.3,q.z+q.ux*sg*5.3))),
-  labs:document.querySelectorAll('#md .md-lab.ile.lg .jd-flogo').length,ims:E.im.filter(Boolean).length}});
-ok(E.port===12&&E.tot===12&&E.med===12,'chaque île a ses propylées, sa stèle à Cnossos et son médaillon de pylône ('+E.port+', '+E.tot+', '+E.med+')');
+  labs:document.querySelectorAll('#md .md-lab.ile.lg .jd-flogo').length,ims:E.im.filter(Boolean).length,n:MD_ILES.length}});
+ok(E.port===E.n&&E.tot===E.n&&E.med===E.n,'chaque île a ses propylées, sa stèle à Cnossos et son médaillon de pylône ('+E.port+', '+E.tot+', '+E.med+')');
 ok(E.mos>=10&&E.ban>200,'les mosaïques des places ('+E.mos+') et les étendards aux braseros ('+E.ban+')');
 ok(E.piliers,'les colonnes des propylées sont posées sur les trottoirs');
-ok(E.labs===12,'les étiquettes des îles portent le logo de leur firme ('+E.labs+')');
+ok(E.labs===E.n,'les étiquettes des îles portent le logo de leur firme ('+E.labs+')');
 // Rien ne flotte : chaque arbre repose sur le point le plus bas de son emprise (le sol où l'on marche : un arbre de square
 // est sur la pelouse de sa parcelle, à hauteur du trottoir).
 const pose=await p.evaluate(()=>{let pire=0,n=0,qui='';(MD.arbres||[]).forEach(a=>{if(a.deco)return;n++;const r=.36*a.s;let m=mdSolMarche(MD.W,a.x,a.z).y;
