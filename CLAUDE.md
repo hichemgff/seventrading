@@ -2714,13 +2714,14 @@ match /mentions/{id} {
 - **Les prop firms de PropFirmMatch** (demande de l'utilisateur, 24 octobre 2026 : « rajoute les mêmes firmes que propfirmmatch ») :
   toutes celles des trois listes de PropFirmMatch (futures, forex et CFD, crypto) qui manquaient, **relevées sur leurs sources
   officielles** (site, centre d'aide, conditions ; PropFirmMatch ou Trustpilot seulement pour recouper ou quand le site est
-  inaccessible, dit dans la note de la fiche — les prix de Moneta Funded en viennent, sauf deux confirmés à sa caisse) : **47
-  firmes, 232 formules, 1 174 tailles** — futures : Top One Futures, Goat Funded Futures, Blue Guardian Futures, AquaFunded
+  inaccessible, dit dans la note de la fiche — les prix de Moneta Funded en viennent, sauf deux confirmés à sa caisse) : **48
+  firmes, 236 formules, 1 197 tailles** — futures : Top One Futures, Goat Funded Futures, Blue Guardian Futures, AquaFunded
   Futures, Blueberry Futures, Earn2Trade, Traders Launch, E8 Futures, The Trading Pit Futures, Funded Futures Family,
   FuturesElite, Hola Prime Futures, Finotive Futures, Ylos Trading, FTMO Futures ; forex et CFD : Goat Funded Trader, BrightFunded,
   Top One Trader, Blueberry Funded, AquaFunded, For Traders, Instant Funding, Audacity Capital, Lark Funding, FundedElite,
   Finotive Funding, Funded Trading Plus, Hola Prime, ThinkCapital, Fintokei, RZR Funded, Nordic Funder, The Trading Pit, BEM
-  Funding, Moneta Funded, Ment Funding, Atmos Funded, Orion Funded, WSFunded, Tradeify FX, Leveraged ;
+  Funding, Moneta Funded, Ment Funding, Atmos Funded, Orion Funded, WSFunded, Tradeify FX, Leveraged, City Traders
+  Imperium ;
   crypto : E8 Perpetuals, For Traders Crypto, WenCrypto, My Funded Perps, Kraken Prop, Propr. Chacune : son logo 72 × 72 (tiré de son
   icône officielle), sa popularité PropFirmMatch (`pop`), ses avis Trustpilot, sa nuit (`swing`), ses règles du financé au format
   que lit le moteur des payouts (tous passés par `fundedCycle` / `challengeCycle` sans anomalie), son guide pour le scalping.

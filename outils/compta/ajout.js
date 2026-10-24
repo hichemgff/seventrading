@@ -35,7 +35,7 @@ var CPA_ALIAS={APEX:'Apex Trader Funding',APEXTRADERFUNDING:'Apex Trader Funding
   HYROTRADER:'HyroTrader',BREAKOUTPROP:'Breakout',CRYPTOFUNDTRADER:'Crypto Fund Trader',BITFUNDED:'Bitfunded',
   TRADEIFY247:'Tradeify 247',TRADEIFYCRYPTO:'Tradeify 247',
   // les prop firms de PropFirmMatch (24 octobre 2026)
-  AQUAFUTURES:'AquaFunded Futures',FFF:'Funded Futures Family',E2T:'Earn2Trade',YLOS:'Ylos Trading',FTP:'Funded Trading Plus',WSF:'WSFunded',MFP:'My Funded Perps',TRADINGPIT:'The Trading Pit Futures',TOPONEFUTURES:'Top One Futures',GOATFUNDEDFUTURES:'Goat Funded Futures'};
+  AQUAFUTURES:'AquaFunded Futures',FFF:'Funded Futures Family',E2T:'Earn2Trade',YLOS:'Ylos Trading',FTP:'Funded Trading Plus',WSF:'WSFunded',CTI:'City Traders Imperium',MFP:'My Funded Perps',TRADINGPIT:'The Trading Pit Futures',TOPONEFUTURES:'Top One Futures',GOATFUNDEDFUTURES:'Goat Funded Futures'};
 function cpaFirmes(){try{return typeof cpfFirmes==='function'?cpfFirmes():[]}catch(_){return []}}
 // Les logos à choisir : ceux des comptes du mode (en Scalping, sans les programmes du swing seul). Lire un texte
 // (une capture, une facture) reconnaît toutes les firmes : cpaFirmes.

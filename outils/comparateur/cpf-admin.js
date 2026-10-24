@@ -173,12 +173,12 @@ async function cpfAdmAppliquerReleve(){
 // Les prop firms de PropFirmMatch ajoutées au comparateur le 24 octobre 2026 (le correctif pfm-2026-10-24 les pose dans Firestore).
 var CPF_PFM_NOUVELLES=[
   'aquafunded-futures','aquafunded','atmos-funded','audacity-capital','bem-funding','blue-guardian-futures','blueberry-funded',
-  'blueberry-futures','brightfunded','e8-futures','e8-perpetuals','earn2trade','finotive-funding','finotive-futures','fintokei',
-  'for-traders-crypto','for-traders','ftmo-futures','funded-futures-family','funded-trading-plus','fundedelite','futureselite',
-  'goat-funded-futures','goat-funded-trader','hola-prime-futures','hola-prime','instant-funding','kraken-prop','lark-funding',
-  'leveraged','ment-funding','moneta-funded','my-funded-perps','nordic-funder','orion-funded','propr','rzr-funded',
-  'the-trading-pit-futures','the-trading-pit','thinkcapital','top-one-futures','top-one-trader','tradeify-fx','traders-launch',
-  'wencrypto','wsfunded','ylos-trading'
+  'blueberry-futures','brightfunded','city-traders-imperium','e8-futures','e8-perpetuals','earn2trade','finotive-funding',
+  'finotive-futures','fintokei','for-traders-crypto','for-traders','ftmo-futures','funded-futures-family','funded-trading-plus',
+  'fundedelite','futureselite','goat-funded-futures','goat-funded-trader','hola-prime-futures','hola-prime','instant-funding',
+  'kraken-prop','lark-funding','leveraged','ment-funding','moneta-funded','my-funded-perps','nordic-funder','orion-funded','propr',
+  'rzr-funded','the-trading-pit-futures','the-trading-pit','thinkcapital','top-one-futures','top-one-trader','tradeify-fx',
+  'traders-launch','wencrypto','wsfunded','ylos-trading'
 ];
 var CPF_CORRECTIFS=[
   {id:'apex-min-500',firme:'apex',type:'finances',champ:'cap',note:'Apex : minimum de 500 $ par demande de payout',

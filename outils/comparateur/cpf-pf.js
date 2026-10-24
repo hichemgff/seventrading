@@ -39,8 +39,8 @@ var CPF_PF_ALIAS={takeprofit:'tpt',tpt:'tpt',mff:'mff',myfunded:'mff',ffn:'ffn',
   goat:['goat-funded-futures','goat-funded-trader'],gft:'goat-funded-trader',hola:['hola-prime-futures','hola-prime'],
   topone:['top-one-futures','top-one-trader'],tradingpit:['the-trading-pit-futures','the-trading-pit'],ylos:'ylos-trading',e2t:'earn2trade',
   e8perps:'e8-perpetuals',e8perp:'e8-perpetuals',bem:'bem-funding',rzr:'rzr-funded',orion:'orion-funded',lark:'lark-funding',ftp:'funded-trading-plus',
-  wsf:'wsfunded',kraken:'kraken-prop',mfp:'my-funded-perps',audacity:'audacity-capital',nordic:'nordic-funder',moneta:'moneta-funded',
-  atmos:'atmos-funded'};
+  wsf:'wsfunded',kraken:'kraken-prop',mfp:'my-funded-perps',cti:'city-traders-imperium',citytraders:'city-traders-imperium',audacity:'audacity-capital',
+  nordic:'nordic-funder',moneta:'moneta-funded',atmos:'atmos-funded'};
 /* La firme du comparateur derrière un nom saisi à la main (« Top Step », « Lucid »…). */
 function cpfPfTrouver(nom){
   var n=cpfPfNorm(nom); if(!n)return null;
