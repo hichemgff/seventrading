@@ -159,22 +159,22 @@ ok(!ATT.reels.some(n=>txtD.includes(n)),'Démo : aucun compte réel nommé ('+AT
 ok(!/Comptabilité|dépensé|reçus/.test(txtD),'Démo : ni comptabilité, ni dépenses, ni payouts reçus');
 // Résultat : pas de partage dans la Communauté, des jalons sans payout.
 await p.evaluate(()=>st2Onglet('gain'));await pause(300);
-const G1=await p.evaluate(()=>({part:!!document.querySelector('#st2-rub .st2-part'),leg:(document.querySelector('#st2-rub .st2-co-leg, #st2-rub [class*="leg"]')||{}).textContent||'',
-  txt:(document.getElementById('st2-rub')||{}).textContent||''}));
+const G1=await p.evaluate(()=>({part:!!document.querySelector('#st2-gain .st2-part'),leg:(document.querySelector('#st2-gain .st2-co-leg, #st2-gain [class*="leg"]')||{}).textContent||'',
+  txt:(document.getElementById('st2-gain')||{}).textContent||''}));
 ok(!G1.part,'Démo, le rapport de la semaine : pas de « Partager »');
 ok(/Validations et comptes cramés/.test(G1.txt)&&!/Payouts, validations/.test(G1.txt),'Démo, la courbe : les jalons sans payout (« Validations et comptes cramés »)');
 // Comptes : les issues des comptes démo, leurs prop firms, sans argent réel.
 await p.evaluate(()=>st2Onglet('comptes'));await pause(300);
-const C1=await p.evaluate(()=>{const r=document.getElementById('st2-rub');
+const C1=await p.evaluate(()=>{const r=document.getElementById('st2-comptes');
   const iss=(document.getElementById('st2-b-issues')||{}).textContent||'';
-  const pf=[...document.querySelectorAll('#st2-rub .st2-pf-dm .st2-pf-r .st2-pf-n b')].map(b=>b.textContent.trim());
+  const pf=[...document.querySelectorAll('#st2-comptes .st2-pf-dm .st2-pf-r .st2-pf-n b')].map(b=>b.textContent.trim());
   return {iss:iss.replace(/\s+/g,' '),rings:document.querySelectorAll('#st2-b-issues .st2-ring, #st2-b-issues [class*="st2-an"]').length,
     pf,compta:[...r.querySelectorAll('button')].some(b=>/Comptabilité/.test(b.textContent)),fi:/Financés payés/.test(r.textContent),
-    leg:(document.querySelector('#st2-rub .st2-pf-leg')||{}).textContent||''}});
+    leg:(document.querySelector('#st2-comptes .st2-pf-leg')||{}).textContent||''}});
 ok(/Validés en démo/.test(C1.iss)&&/1 validé · 1 cramé · 3 en cours/.test(C1.iss)&&/50\s?%/.test(C1.iss)&&!C1.fi,'Démo, ce que deviennent tes comptes démo : 1 validé, 1 cramé, 3 en cours, 50 % (ni financés ni payouts)');
 ok(C1.pf.includes('Apex')&&C1.pf.includes('Topstep')&&C1.pf.includes('Sans prop firm')&&C1.pf.length===3,'Démo, par prop firm : Apex, Topstep, Sans prop firm ('+C1.pf.join(', ')+')');
 ok(!C1.compta&&/validés/.test(C1.leg)&&/cramés/.test(C1.leg),'Démo, les comptes : pas de bouton « Comptabilité », la légende validés · cramés · en cours');
-await p.evaluate(()=>{const r=document.getElementById('st2-rub');if(r)window.scrollTo(0,r.getBoundingClientRect().top+scrollY-150)});await pause(300);
+await p.evaluate(()=>{const r=document.getElementById('st2-comptes');if(r)window.scrollTo(0,r.getBoundingClientRect().top+scrollY-150)});await pause(300);
 await shot('demo_comptes');
 // Le mois : seulement les mois démo.
 await p.evaluate(()=>{const b=document.querySelector('#st2 .st2-un');if(b)b.click()});await pause(300);
